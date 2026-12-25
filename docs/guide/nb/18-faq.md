@@ -304,6 +304,12 @@ En modell som er eksportert med vegg og tomt indre, består av to overflater: de
 
 Mer: [Gruppering](chapter:solids-and-holes#gruppering)
 
+### Kan jeg glatte ut et nett eller flytte enkeltpunkter?
+
+Nei. layerling er laget for eksakte legemer, så det finnes ikke noe verktøy for å glatte ut eller forme en overflate eller dra i enkeltpunkter. Glatt ut en skanning eller en figur i MeshLab eller Blender før du importerer den. Et sted på en del kan likevel repareres her: {{ui:editor.tool.deleteFace}} fjerner en kul eller en avrunding fra et legeme med eksakte flater, {{ui:faceTool.title}} skyver en plan flate ut eller inn, og {{ui:editor.tool.hull}} over to små bokser, én på hver side av et trinn, fyller trinnet. Det som stikker ut, skjærer du bort med en form som er satt til {{ui:inspector.hole}}.
+
+Mer: [Slette flater](chapter:edges-and-hollowing#deleting-faces) og [Skyve en flate ut eller inn](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
 ## Avrundinger og faser
 
 ### Hvordan runder jeg av hjørnene på en boks eller plate?

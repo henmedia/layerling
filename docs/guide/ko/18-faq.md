@@ -304,6 +304,12 @@ SVG는 높이 4 mm의 스케치 바디로 불러와지며 스케치 모드에서
 
 자세히 보기: [그룹화](chapter:solids-and-holes#grouping)
 
+### 메시를 매끄럽게 하거나 점을 하나씩 옮길 수 있나요?
+
+아니요. layerling은 정밀한 바디를 위한 프로그램이라서 표면을 매끄럽게 하거나 조각하는 도구, 점을 하나씩 끄는 도구가 없습니다. 스캔이나 피규어는 가져오기 전에 MeshLab이나 Blender에서 매끄럽게 다듬으세요. 부품의 한 부분은 여기서도 고칠 수 있습니다. ‘{{ui:editor.tool.deleteFace}}’는 정밀한 면이 있는 바디에서 튀어나온 부분이나 둥근 부분을 없애고, ‘{{ui:faceTool.title}}’은 평평한 면을 밖으로 밀어내거나 안으로 파냅니다. 단차의 양쪽에 작은 상자를 하나씩 놓고 ‘{{ui:editor.tool.hull}}’을 쓰면 단차가 메워집니다. 튀어나온 부분은 ‘{{ui:inspector.hole}}’으로 설정한 도형으로 잘라 냅니다.
+
+자세히 보기: [면 삭제](chapter:edges-and-hollowing#deleting-faces), [면 밀어내기 및 파내기](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
 ## 모깎기와 모따기
 
 ### 상자나 판의 모서리를 둥글게 만들려면 어떻게 하나요?

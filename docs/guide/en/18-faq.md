@@ -304,6 +304,12 @@ A model exported with a wall and an empty inside consists of two surfaces: the o
 
 More: [Grouping](chapter:solids-and-holes#grouping)
 
+### Can I smooth a mesh or move single points?
+
+No. layerling is made for exact bodies, so there is no tool to smooth or sculpt a surface or to drag single points. Smooth a scan or a figure in MeshLab or Blender before you import it. A spot on a part can still be repaired here: {{ui:editor.tool.deleteFace}} takes a bump or a rounding off a body with exact faces, {{ui:faceTool.title}} pushes a flat face out or in, and {{ui:editor.tool.hull}} over two small boxes, one on each side of a step, fills the step. What sticks out you cut away with a shape set to {{ui:inspector.hole}}.
+
+More: [Deleting faces](chapter:edges-and-hollowing#deleting-faces) and [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
 ## Fillets and chamfers
 
 ### How do I round the corners of a box or plate?

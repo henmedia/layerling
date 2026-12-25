@@ -304,6 +304,12 @@ Model, izvožen s steno in praznim notranjim delom, je sestavljen iz dveh površ
 
 Več: [Združevanje v skupino](chapter:telesa-in-luknje#zdruzevanje-v-skupino)
 
+### Ali lahko zgladim mrežo ali premikam posamezne točke?
+
+Ne. layerling je narejen za natančna telesa, zato nima orodja za glajenje ali oblikovanje površine ali za vlečenje posameznih točk. Skenirani model ali figuro pred uvozom zgladite v programu MeshLab ali Blender. Mesto na delu lahko vseeno popravite tukaj: {{ui:editor.tool.deleteFace}} odstrani izboklino ali zaokrožitev s telesa z natančnimi ploskvami, {{ui:faceTool.title}} povleče ravno ploskev navzven ali navznoter, {{ui:editor.tool.hull}} čez dva majhna kvadra, po enega na vsaki strani stopnice, pa stopnico zapolni. Kar štrli, odrežete z obliko, nastavljeno na {{ui:inspector.hole}}.
+
+Več: [Brisanje ploskev](chapter:robovi-in-izdolbljenje#brisanje-ploskev) in [Vlečenje ploskve navzven ali navznoter](chapter:izbiranje-in-razporejanje#vlecenje-ploskve-navzven-ali-navznoter)
+
 ## Zaokrožitve in posnetja
 
 ### Kako zaokrožim vogale kvadra ali plošče?

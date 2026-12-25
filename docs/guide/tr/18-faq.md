@@ -304,6 +304,12 @@ Duvarlı ve içi boş olarak dışa aktarılan bir model iki yüzeyden oluşur: 
 
 Daha fazla bilgi: [Gruplama](chapter:solids-and-holes#grouping)
 
+### Bir ağı pürüzsüzleştirebilir veya tek tek noktaları taşıyabilir miyim?
+
+Hayır. layerling tam gövdeler için yapılmıştır; bu yüzden bir yüzeyi pürüzsüzleştirecek veya yontacak ya da tek tek noktaları sürükleyecek bir araç yoktur. Bir taramayı veya figürü içe aktarmadan önce MeshLab ya da Blender'da pürüzsüzleştirin. Bir parçanın belli bir yerini yine de burada onarabilirsiniz: {{ui:editor.tool.deleteFace}}, tam yüzeyleri olan bir gövdeden bir çıkıntıyı veya yuvarlatmayı kaldırır; {{ui:faceTool.title}}, düz bir yüzeyi dışa veya içe iter; bir basamağın iki yanına birer tane konan iki küçük kutuya uygulanan {{ui:editor.tool.hull}} ise basamağı doldurur. Dışarı taşan kısmı, {{ui:inspector.hole}} olarak ayarlanmış bir şekille kesersiniz.
+
+Daha fazla bilgi: [Yüzeyleri silme](chapter:edges-and-hollowing#deleting-faces) ve [Bir yüzeyi dışa veya içe itme](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
 ## Yuvarlatmalar ve pahlar
 
 ### Bir kutunun veya plakanın köşelerini nasıl yuvarlarım?

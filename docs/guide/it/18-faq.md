@@ -304,6 +304,12 @@ Un modello esportato con una parete e un interno vuoto è formato da due superfi
 
 Per saperne di più: [Raggruppare](chapter:solids-and-holes#raggruppare)
 
+### Posso levigare una mesh o spostare singoli punti?
+
+No. layerling è fatto per corpi esatti, quindi non c'è uno strumento per levigare o scolpire una superficie né per trascinare singoli punti. Leviga una scansione o una figura in MeshLab o Blender prima di importarla. Un punto di un pezzo si può comunque riparare qui: {{ui:editor.tool.deleteFace}} toglie una sporgenza o un raccordo da un corpo con facce esatte, {{ui:faceTool.title}} spinge una faccia piana verso l'esterno o l'interno, e {{ui:editor.tool.hull}} su due piccole scatole, una per lato di un gradino, riempie il gradino. Ciò che sporge si taglia con una forma impostata su {{ui:inspector.hole}}.
+
+Per saperne di più: [Eliminare facce](chapter:edges-and-hollowing#eliminare-facce) e [Estrudere una faccia verso l’esterno o l’interno](chapter:select-and-arrange#estrudere-una-faccia-verso-l-esterno-o-l-interno)
+
 ## Raccordi e smussi
 
 ### Come arrotondo gli angoli di una scatola o di una piastra?

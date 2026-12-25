@@ -304,6 +304,12 @@ Um modelo exportado com parede e interior vazio tem duas superfícies: a casca e
 
 Mais informações: [Agrupamento](chapter:solids-and-holes#grouping)
 
+### Posso suavizar uma malha ou mover pontos isolados?
+
+Não. O layerling foi feito para corpos exatos, por isso não há uma ferramenta para suavizar ou esculpir uma superfície nem para arrastar pontos isolados. Suavize uma digitalização ou uma figura no MeshLab ou no Blender antes de a importar. Ainda assim, pode reparar aqui uma zona de uma peça: {{ui:editor.tool.deleteFace}} retira uma saliência ou um arredondamento de um corpo com faces exatas, {{ui:faceTool.title}} empurra uma face plana para fora ou para dentro, e {{ui:editor.tool.hull}} sobre duas caixas pequenas, uma de cada lado de um degrau, preenche o degrau. O que sobressai corta-se com uma forma definida como {{ui:inspector.hole}}.
+
+Mais informações: [Eliminar faces](chapter:edges-and-hollowing#deleting-faces) e [Empurrar uma face para fora ou para dentro](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
 ## Arredondamentos e chanfros
 
 ### Como arredondo os cantos de uma caixa ou placa?

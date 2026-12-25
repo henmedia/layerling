@@ -304,6 +304,12 @@ SVG は高さ 4 mm のスケッチボディとして入り、スケッチモー�
 
 くわしくは：[グループ化](chapter:solids-and-holes#grouping)
 
+### メッシュをなめらかにしたり、点を一つずつ動かしたりできますか？
+
+できません。layerling は正確なボディのためのソフトなので、表面をなめらかにしたり、粘土のように形を整えたり、点を一つずつドラッグしたりするツールはありません。スキャンやフィギュアは、インポートする前に MeshLab や Blender でなめらかにしてください。部品の一部を直すことはここでもできます。{{ui:editor.tool.deleteFace}}は、正確な面を持つボディからでっぱりや丸みを取り除きます。{{ui:faceTool.title}}は、平らな面を外に押し出したり内にへこませたりします。段差の両側に小さな箱を一つずつ置いて{{ui:editor.tool.hull}}を使うと、段差が埋まります。はみ出した部分は、{{ui:inspector.hole}}にした形で切り取ります。
+
+くわしくは：[面を削除する](chapter:edges-and-hollowing#deleting-faces)、[面を外に押し出す・内にへこませる](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
 ## フィレットと面取り
 
 ### 箱やプレートの角を丸めるにはどうしますか？

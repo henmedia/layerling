@@ -304,6 +304,12 @@ En model, der er eksporteret med væg og tomt indre, består af to overflader: d
 
 Mere: [Gruppering](chapter:solids-and-holes#gruppering)
 
+### Kan jeg udglatte et mesh eller flytte enkelte punkter?
+
+Nej. layerling er lavet til eksakte legemer, så der er intet værktøj til at udglatte eller modellere en overflade eller trække i enkelte punkter. Udglat en scanning eller en figur i MeshLab eller Blender, før du importerer den. Et sted på en del kan stadig udbedres her: {{ui:editor.tool.deleteFace}} fjerner en bule eller en runding fra et legeme med eksakte flader, {{ui:faceTool.title}} skubber en plan flade ud eller ind, og {{ui:editor.tool.hull}} over to små kasser, en på hver side af et trin, udfylder trinnet. Det, der stikker ud, skærer du væk med en form, der er sat til {{ui:inspector.hole}}.
+
+Mere: [Slet flader](chapter:edges-and-hollowing#slet-flader) og [Skub en flade ud eller ind](chapter:select-and-arrange#skub-en-flade-ud-eller-ind)
+
 ## Rundinger og faser
 
 ### Hvordan runder jeg hjørnerne på en kasse eller plade?
