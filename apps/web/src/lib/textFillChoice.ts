@@ -1,4 +1,5 @@
-import { DEFAULT_SKETCH_STROKE, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke } from "@/lib/sketchStroke";
+import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke } from "@/lib/sketchStroke";
+import { normalizeTagCable } from "@/lib/tagCable";
 import { textFillPatch, textKeyringsOf } from "@/lib/textGeometry";
 import { shapeHasShapeDeform } from "@/lib/workplaneShapes";
 import type { ShellEdges, SketchStroke, SketchStrokeAlign, WorkplaneShape } from "@/types/layerling";
@@ -55,10 +56,17 @@ export function textLineSettingsInView(textStroke: unknown): boolean {
 function offsetTextStroke(textStroke: unknown, distance: number, shrink: boolean, edges: ShellEdges): SketchStroke | null {
   const stroke = normalizeSketchStroke(textStroke);
   const align = shrink ? "shrink" : "grow";
-  if (!stroke) return { width: distance, align, join: edges === "sharp" ? "miter" : "round", cap: "flat" };
+  if (!stroke) return distance <= MAX_SKETCH_STROKE_WIDTH ? { width: distance, align, join: edges === "sharp" ? "miter" : "round", cap: "flat" } : null;
   // The corners stay the line's own: round ones round a mitred body would cut into its corners.
-  if (stroke.align === align) return { ...stroke, width: stroke.width + distance };
-  return stroke.align === "center" && !shrink ? { ...stroke, width: stroke.width + 2 * distance } : null;
+  if (stroke.align === align) {
+    const width = stroke.width + distance;
+    return width <= MAX_SKETCH_STROKE_WIDTH ? { ...stroke, width } : null;
+  }
+  if (stroke.align === "center" && !shrink) {
+    const width = stroke.width + 2 * distance;
+    return width <= MAX_SKETCH_STROKE_WIDTH ? { ...stroke, width } : null;
+  }
+  return null;
 }
 
 /**
@@ -78,7 +86,8 @@ function offsetTextStroke(textStroke: unknown, distance: number, shrink: boolean
  */
 export function textOffsetAsFill(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, sideways = false): WorkplaneShape | null {
   if (shape.kind !== "text" || (shape.bevel ?? 0) > 0) return null;
-  if (shapeHasShapeDeform(shape) || textKeyringsOf(shape).length > 0 || shape.textBack || shape.textBackFill) return null;
+  const hasCable = !shape.textCurved && !shape.textVertical && Boolean(normalizeTagCable(shape.textCable));
+  if (shapeHasShapeDeform(shape) || textKeyringsOf(shape).length > 0 || shape.textBack || shape.textBackFill || hasCable) return null;
   const grownBy = sideways ? 0 : distance;
   const height = shape.height + (shrink ? -2 : 2) * grownBy;
   if (distance < MIN_SKETCH_STROKE_WIDTH || height <= 0) return null;
