@@ -446,7 +446,7 @@ More: [Patterns: row and circle](chapter:select-and-arrange#patterns-row-and-cir
 
 ### How do I choose which half of a split gets the pegs?
 
-With {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} and {{ui:split.connectors.dovetail}}, the pegs, lip or tongue always stand on the half behind the cut plane's arrow (the minus half) and the holes, recess or groove go into the half the arrow points to (the plus half). Click {{ui:split.swapSides}} in the {{ui:split.title}} window to turn the plane round by 180° in place — the two halves swap roles without moving the cut. A dovetail swaps them by itself for a cut where the minus half has room for more of its grooves than the plus half, as on a part made thicker on one side of the cut, so every cut keeps its tongues.
+With {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} and {{ui:split.connectors.snaps}}, the pegs, lip, tongue or fins always stand on the half behind the cut plane's arrow (the minus half) and the holes, recess, groove or slot go into the half the arrow points to (the plus half). Click {{ui:split.swapSides}} in the {{ui:split.title}} window to turn the plane round by 180° in place — the two halves swap roles without moving the cut. A dovetail swaps them by itself for a cut where the minus half has room for more of its grooves than the plus half, as on a part made thicker on one side of the cut, so every cut keeps its tongues.
 
 More: [Splitting](chapter:solids-and-holes#splitting)
 
