@@ -150,6 +150,23 @@ describe("a cut Multicolor group in a file has the colours the view shows (gp33-
     expect(Object.keys(fileAreas(single.bytes).areas)).toHaveLength(1);
   });
 
+  it("a loose hole and a body of another colour cut into it show the part they run through", async () => {
+    const GREEN = "#16a34a";
+    // The label comes first, so the group itself is blue; hole and peg meet the red plate alone.
+    const group = await cutGroup(inlay());
+    const shown = shownAreas(group);
+    const loose = { ...hole(-14), id: "loose" };
+    const peg = body("peg", GREEN, -14, { size: 6, width: 6, depth: 6, height: 30, elevation: 10 });
+    for (const [other, rim] of [[loose, Math.PI * 6 * 20 - 2 * Math.PI * 9], [peg, 4 * 6 * 10]] as const) {
+      for (const [target, more] of [[group, 0], [groupedShape([group, body("other", BLUE, 60)])!, 2400]] as const) {
+        const { areas } = fileAreas((await meshExportFileInColors([target, other], "3mf", "t")).bytes);
+        expect(Math.abs(areas[BLUE] - shown[BLUE] - more)).toBeLessThan(1);
+        // The hole's circle is a polygon.
+        expect(Math.abs(areas[RED] - shown[RED] - rim)).toBeLessThan(4);
+      }
+    }
+  });
+
   it("an STL and bodies in one colour are written as before", async () => {
     const group = await cutGroup(side());
     for (const [shapes, format] of [[[group], "stl"], [[{ ...group, multicolor: undefined }, body("other", BLUE, 60)], "3mf"]] as const) {

@@ -950,7 +950,9 @@ function forColorFile(shape: WorkplaneShape): WorkplaneShape {
     const parts = shape.groupedShapes.map(forColorFile);
     return parts.some((part, index) => part !== shape.groupedShapes![index]) ? { ...shape, groupedShapes: parts } : shape;
   }
-  return orWithout(() => coloredGroupAsPaintedBody(shape), () => shape);
+  const body = orWithout(() => coloredGroupAsPaintedBody(shape), () => shape);
+  // One that shows a single colour stays as it is: as a plain body it would be joined with its neighbours.
+  return body.paint?.length ? body : shape;
 }
 
 /**
@@ -961,7 +963,10 @@ function forColorFile(shape: WorkplaneShape): WorkplaneShape {
 export async function meshExportFileInColors(...[shapes, format, title, thumbnail, options]: Parameters<typeof meshExportFileOffThread>) {
   if (format === "stl") return meshExportFileOffThread(shapes, format, title, thumbnail, options);
   await readyForGroupColors(shapes);
-  return meshExportFileOffThread(shapes.map(forColorFile), format, title, thumbnail, { ...options, colorOrder: exportColorOrder(shapes) });
+  const bodies = shapes.map(forColorFile);
+  // Only another shape can cut one, and with it the parts inside are asked for.
+  const groups = shapes.length > 1 ? shapes.map((shape, index) => (bodies[index] === shape ? null : shape)) : undefined;
+  return meshExportFileOffThread(bodies, format, title, thumbnail, { ...options, colorOrder: exportColorOrder(shapes), groups });
 }
 
 /** The body of a texture whose pattern is a part of its own, any other shape itself: the pattern's colour is no paint. */
