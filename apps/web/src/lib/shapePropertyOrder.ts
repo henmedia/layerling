@@ -5,7 +5,7 @@
  * holes, Gridfinity) keep their own order.
  */
 const SIZE_FIRST_KINDS: ReadonlySet<string> = new Set([
-  "box", "roundedBox", "cylinder", "ellipse", "polygon", "slot", "cone", "curvedCone", "pyramid", "trapezohedron", "wedge",
+  "box", "roundedBox", "cylinder", "shapedCylinder", "ellipse", "polygon", "slot", "cone", "curvedCone", "pyramid", "trapezohedron", "wedge",
   "sphere", "halfSphere", "paraboloid", "torus", "roundRoof", "tube", "ring", "star", "heart", "sector", "crescent", "head",
 ]);
 

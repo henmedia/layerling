@@ -10,7 +10,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 const TYPED_ABOVE_SLIDER_MAX_IDS: ReadonlySet<string> = new Set([
   "length", "width", "height", "diameter", "baseRadius", "topRadius", "outerDiameter", "innerDiameter", "starOuterSize", "starInnerSize",
   "crescentThickness", "honeycombCellSize", "honeycombWallThickness", "honeycombFrameWidth", "pattiesGap", "pattiesFrame", "pattiesChamfer",
-  "pattiesFanTop", "pattiesFanBottom", "pattiesFanSide", "bentTubeSize", "bentTubeBendRadius", "coveRadius", "eggHeight",
+  "pattiesFanTop", "pattiesFanBottom", "pattiesFanSide", "bentTubeSize", "bentTubeBendRadius", "coveRadius", "eggHeight", "shapedEdge",
 ]);
 
 /**

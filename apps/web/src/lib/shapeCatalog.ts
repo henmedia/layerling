@@ -8,6 +8,7 @@ import { normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
 import { normalizePyramidTop, pyramidDefaultDimensions } from "@/lib/pyramidGeometry";
 import { DEFAULT_TRAPEZOHEDRON_SIDES, normalizeTrapezohedronSides, trapezohedronDefaultDimensions } from "@/lib/trapezohedronShape";
 import { createLocalId } from "@/lib/localIds";
+import { normalizeShapedBottomMode, normalizeShapedBulge, normalizeShapedFullness, normalizeShapedRim, normalizeShapedSide, normalizeShapedWall, normalizeShapedWidest, SHAPED_CYLINDER_DEFAULTS } from "@/lib/shapedCylinder";
 import { DEFAULT_CURVED_CONE_BEND, DEFAULT_CURVED_CONE_TOP, normalizeCurvedConeBend, normalizeCurvedConeTop } from "@/lib/curvedCone";
 import { DEFAULT_EGG_CRACK_AT, DEFAULT_EGG_CRACK_DEPTH, DEFAULT_EGG_CRACK_WIDTH, DEFAULT_EGG_TEETH, DEFAULT_EGG_TOOTH_HEIGHT } from "@/lib/eggCrack";
 import { DEFAULT_EGG_BASE, DEFAULT_EGG_BEAD, DEFAULT_EGG_GAP, DEFAULT_EGG_HEIGHT, DEFAULT_EGG_HOLE, DEFAULT_EGG_NECK, DEFAULT_EGG_PARTS, DEFAULT_EGG_PITCH, DEFAULT_EGG_WALL, DEFAULT_EGG_WIDEST, DEFAULT_EGG_WIDTH, eggFootprint, eggSettings } from "@/lib/eggPlan";
@@ -408,6 +409,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   halfSphere: "shape.halfSphere",
   paraboloid: "shape.paraboloid",
   curvedCone: "shape.curvedCone",
+  shapedCylinder: "shape.shapedCylinder",
   head: "shape.head",
   torus: "shape.torus",
   tube: "shape.tube",
@@ -470,6 +472,7 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "round-roof", name: "Round Roof", src: "assets/editor/shape-icons-gray/round-roof.png", menuIcon: "assets/editor/shape-icons-gray/round-roof.png", kind: "roundRoof", color: "#67c4ce" },
   { id: "half-sphere", name: "Half Sphere", src: "assets/editor/shape-icons-gray/half-sphere.png", menuIcon: "assets/editor/shape-icons-gray/half-sphere.png", kind: "halfSphere", color: "#c9009a" },
   { id: "paraboloid", name: "Paraboloid", src: "assets/editor/shape-icons-gray/paraboloid.png", menuIcon: "assets/editor/shape-icons-gray/paraboloid.png", kind: "paraboloid", color: "#8fdc5a" },
+  { id: "shapedCylinder", name: "Shaped Cylinder", src: "assets/editor/shape-icons-gray/shapedCylinder.png", menuIcon: "assets/editor/shape-icons-gray/shapedCylinder.png", kind: "shapedCylinder", color: "#1f9d8f" },
   { id: "curvedCone", name: "Curved Cone", src: "assets/editor/shape-icons-gray/curvedCone.png", menuIcon: "assets/editor/shape-icons-gray/curvedCone.png", kind: "curvedCone", color: "#9b59b6" },
   { id: "egg", name: "Egg", src: "assets/editor/shape-icons-gray/egg.png", menuIcon: "assets/editor/shape-icons-gray/egg.png", kind: "egg", color: "#f2b84b" },
   { id: "head", name: "Head", src: "assets/editor/shape-icons-gray/head.png", menuIcon: "assets/editor/shape-icons-gray/head.png", kind: "head", color: "#d9a066" },
@@ -1188,6 +1191,8 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
   }
   if (kind === "bearing") return bearingFootprint({});
   if (kind === "curvedCone") return { width: 30, depth: 30, height: 30 };
+  // A wall of 10 mm under a bulge of 4.
+  if (kind === "shapedCylinder") return { width: 40, depth: 40, height: 14 };
   // A blank head, life size: 150 mm wide, 190 mm long, 230 mm from the neck to the crown.
   // About a goose egg: room for sweets once it is in halves.
   if (kind === "egg") return eggFootprint({});
@@ -1232,6 +1237,7 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
   if (kind === "halfSphere" || kind === "paraboloid") return { steps: 32 };
   if (kind === "cone") return { topRadius: 0, baseRadius: dimensions.width / 2 };
   if (kind === "curvedCone") return { curvedConeTop: DEFAULT_CURVED_CONE_TOP, curvedConeBend: DEFAULT_CURVED_CONE_BEND };
+  if (kind === "shapedCylinder") return { ...SHAPED_CYLINDER_DEFAULTS };
   if (kind === "keyhole") return { keyholeShank: DEFAULT_KEYHOLE_SHANK, keyholeLip: DEFAULT_KEYHOLE_LIP };
   if (kind === "arrow") return { arrowStyle: "straight", arrowShaft: DEFAULT_ARROW_SHAFT, arrowHead: DEFAULT_ARROW_HEAD, arrowHeadWidth: DEFAULT_ARROW_HEAD_WIDTH, arrowAngle: DEFAULT_ARROW_ANGLE, arrowDouble: false, arrowReverse: false };
   if (kind === "egg") {
@@ -1494,6 +1500,15 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     baseRadius: shape.baseRadius,
     curvedConeTop: shape.curvedConeTop,
     curvedConeBend: shape.curvedConeBend,
+    shapedTop: shape.shapedTop,
+    shapedBottom: shape.shapedBottom,
+    shapedBottomMode: shape.shapedBottomMode,
+    shapedTopRim: shape.shapedTopRim,
+    shapedBottomRim: shape.shapedBottomRim,
+    shapedWall: shape.shapedWall,
+    shapedSide: shape.shapedSide,
+    shapedWidest: shape.shapedWidest,
+    shapedFullness: shape.shapedFullness,
     keyholeShank: shape.keyholeShank,
     keyholeLip: shape.keyholeLip,
     arrowStyle: shape.arrowStyle,
@@ -2091,7 +2106,7 @@ export function clipboardShape(entry: unknown): WorkplaneShape | null {
 /** Every kind of body the editor builds; a Record so the compiler names any kind left out or added. */
 const KNOWN_SHAPE_KINDS: Record<ShapeKind, true> = {
   box: true, roundedBox: true, cylinder: true, slot: true, ellipse: true, sphere: true, sketch: true, scribble: true, cone: true, pyramid: true, trapezohedron: true,
-  roof: true, text: true, roundRoof: true, halfSphere: true, paraboloid: true, curvedCone: true, head: true, egg: true, torus: true, tube: true, bentTube: true,
+  roof: true, text: true, roundRoof: true, halfSphere: true, paraboloid: true, curvedCone: true, shapedCylinder: true, head: true, egg: true, torus: true, tube: true, bentTube: true,
   star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, bearing: true, patties: true, honeycomb: true, hinge: true,
   knurl: true, dovetail: true, skadis: true, screwBoss: true, snapFit: true, latch: true, rib: true, counterbore: true, countersink: true,
   doubleCountersink: true, finishingWasher: true, teardrop: true, keyhole: true, arrow: true, port: true, loft: true, vase: true, thread: true, spring: true,
@@ -2511,6 +2526,15 @@ export function makeShapeFromAsset(
     baseRadius: asset.kind === "cone" ? customization.baseRadius ?? width / 2 : undefined,
     curvedConeTop: asset.kind === "curvedCone" ? normalizeCurvedConeTop(customization.curvedConeTop) : undefined,
     curvedConeBend: asset.kind === "curvedCone" ? normalizeCurvedConeBend(customization.curvedConeBend) : undefined,
+    shapedTop: asset.kind === "shapedCylinder" ? normalizeShapedBulge(customization.shapedTop ?? SHAPED_CYLINDER_DEFAULTS.shapedTop) : undefined,
+    shapedBottom: asset.kind === "shapedCylinder" ? normalizeShapedBulge(customization.shapedBottom) : undefined,
+    shapedBottomMode: asset.kind === "shapedCylinder" ? normalizeShapedBottomMode(customization.shapedBottomMode) : undefined,
+    shapedTopRim: asset.kind === "shapedCylinder" ? normalizeShapedRim(customization.shapedTopRim ?? SHAPED_CYLINDER_DEFAULTS.shapedTopRim) : undefined,
+    shapedBottomRim: asset.kind === "shapedCylinder" ? normalizeShapedRim(customization.shapedBottomRim ?? SHAPED_CYLINDER_DEFAULTS.shapedBottomRim) : undefined,
+    shapedWall: asset.kind === "shapedCylinder" ? normalizeShapedWall(customization.shapedWall) ?? 0 : undefined,
+    shapedSide: asset.kind === "shapedCylinder" ? normalizeShapedSide(customization.shapedSide) : undefined,
+    shapedWidest: asset.kind === "shapedCylinder" ? normalizeShapedWidest(customization.shapedWidest) : undefined,
+    shapedFullness: asset.kind === "shapedCylinder" ? normalizeShapedFullness(customization.shapedFullness) : undefined,
     arrowStyle: asset.kind === "arrow" ? normalizeArrowStyle(customization.arrowStyle) : undefined,
     arrowShaft: asset.kind === "arrow" ? customization.arrowShaft ?? DEFAULT_ARROW_SHAFT : undefined,
     arrowHead: asset.kind === "arrow" ? customization.arrowHead ?? DEFAULT_ARROW_HEAD : undefined,

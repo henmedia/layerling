@@ -16,6 +16,7 @@ export type ShapeKind =
   | "halfSphere"
   | "paraboloid"
   | "curvedCone"
+  | "shapedCylinder"
   | "head"
   | "egg"
   | "screwBoss"
@@ -179,6 +180,23 @@ export type ShapeCustomization = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Shaped cylinder (shapedCylinder.ts): how far the top bulges out in the middle, mm; negative dishes it in. */
+  shapedTop?: number;
+  /** Shaped cylinder: the same for the bottom, outwards positive; read only while shapedBottomMode is "own". */
+  shapedBottom?: number;
+  /** Shaped cylinder: the bottom by itself (absent), in the same curve as the top ("follow") or its mirror image ("mirror"). */
+  shapedBottomMode?: "own" | "follow" | "mirror";
+  /** Shaped cylinder: the rounding of the upper and of the lower rim, mm; of the opening's rims too. */
+  shapedTopRim?: number;
+  shapedBottomRim?: number;
+  /** Shaped cylinder: the wall round an opening through the middle, mm; absent or 0 is solid. */
+  shapedWall?: number;
+  /** Shaped cylinder, seen from above: the back's curve, 100 round, 0 straight, down to -100 pushed in. */
+  shapedSide?: number;
+  /** Shaped cylinder: where it is widest, in per cent of the length from the back (20 to 80, 50 in the middle). */
+  shapedWidest?: number;
+  /** Shaped cylinder: how full the outline's curves are, 0 an ellipse to 100. */
+  shapedFullness?: number;
   /** Arrow (Discussion #2961): straight, or curved round a circle. */
   arrowStyle?: "straight" | "curved";
   /** Arrow: the width of the shaft, mm. */
@@ -1785,6 +1803,23 @@ export type WorkplaneShape = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Shaped cylinder (shapedCylinder.ts): how far the top bulges out in the middle, mm; negative dishes it in. */
+  shapedTop?: number;
+  /** Shaped cylinder: the same for the bottom, outwards positive; read only while shapedBottomMode is "own". */
+  shapedBottom?: number;
+  /** Shaped cylinder: the bottom by itself (absent), in the same curve as the top ("follow") or its mirror image ("mirror"). */
+  shapedBottomMode?: "own" | "follow" | "mirror";
+  /** Shaped cylinder: the rounding of the upper and of the lower rim, mm; of the opening's rims too. */
+  shapedTopRim?: number;
+  shapedBottomRim?: number;
+  /** Shaped cylinder: the wall round an opening through the middle, mm; absent or 0 is solid. */
+  shapedWall?: number;
+  /** Shaped cylinder, seen from above: the back's curve, 100 round, 0 straight, down to -100 pushed in. */
+  shapedSide?: number;
+  /** Shaped cylinder: where it is widest, in per cent of the length from the back (20 to 80, 50 in the middle). */
+  shapedWidest?: number;
+  /** Shaped cylinder: how full the outline's curves are, 0 an ellipse to 100. */
+  shapedFullness?: number;
   /** Arrow (Discussion #2961): straight, or curved round a circle. */
   arrowStyle?: "straight" | "curved";
   /** Arrow: the width of the shaft, mm. */

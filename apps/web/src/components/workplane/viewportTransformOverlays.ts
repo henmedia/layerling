@@ -23,6 +23,7 @@ import { turnArrowVector } from "@/lib/geometryRotation";
 import { outwardFaceNormal } from "@/lib/layFlat";
 import { CORNER_SIGNS, DEFAULT_ROUNDED_BOX_CORNER_FILLET, DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, normalizeCornerFillets, normalizeEndFillets } from "@/lib/roundedBoxGeometry";
 import { spreadRotateArrows, withRotateArrowRooms } from "@/lib/rotateArrowSpacing";
+import { isParametricShapedCylinder, shapedBulgeDots } from "@/lib/shapedCylinder";
 import { narrowEndWidth, normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope, slopeEndHeight } from "@/lib/slopeAlong";
 import { JOINED_FACE_REACH, litFaceHolds, nearestFaceTriangle, planarFaceTriangles, type LitFace } from "@/lib/rotationPivot";
 import { roundFaceTriangles } from "@/lib/roundFaceAxis";
@@ -523,12 +524,26 @@ export function syncTransformOverlay(
     far: project(footprintWorld.far),
     left: project(footprintWorld.left),
   };
-  const heightPoint = project(showLowerHandles ? lowerCenterWorld : upperCenterWorld);
-  // The middle of the face turned away from the camera, for the second height handle (Discussion #2710).
-  const farHeightPoint = project(showLowerHandles ? upperCenterWorld : lowerCenterWorld);
   // The dots of a body's own settings (slope, narrowing, corner radius) sit on the body itself: for one lying on its
   // side (Discussion #1838), whose handles stand upright on the workplane, they keep the body's own frame.
   const dotFrame = (frame.lying ? selectionFrameForShapes(shapes, selectedIds) : null) ?? frame;
+  // On a shaped cylinder the middle of a face is its bulge's: there stands that dot, on the face turned to the camera,
+  // and the height is pulled at the wall's edge.
+  const shapedDots = frame.singleShape && isParametricShapedCylinder(frame.singleShape) ? shapedBulgeDots(frame.singleShape) : null;
+  const turnedOver = Boolean(frame.singleShape?.mirrorY);
+  const shapedUpper = shapedDots && (turnedOver ? shapedDots.bottom : shapedDots.top);
+  const shapedLower = shapedDots && (turnedOver ? shapedDots.top : shapedDots.bottom);
+  const lowerFaceNear = frame.lying ? state.camera.position.clone().sub(dotFrame.center).dot(dotFrame.yAxis) < 0 : showLowerHandles;
+  const shapedNear = lowerFaceNear ? shapedLower : shapedUpper;
+  const bulgeKey = lowerFaceNear === turnedOver ? "bulge-top" : "bulge-bottom";
+  const upperHeightWorld = shapedDots && shapedUpper && !frame.lying ? framePoint(frame, shapedDots.rim.x, frame.min.y + shapedUpper.edge, shapedDots.rim.z) : upperCenterWorld;
+  const lowerHeightWorld = shapedDots && shapedLower && !frame.lying ? framePoint(frame, shapedDots.rim.x, frame.min.y + shapedLower.edge, shapedDots.rim.z) : lowerCenterWorld;
+  const heightPoint = project(showLowerHandles ? lowerHeightWorld : upperHeightWorld);
+  // The middle of the face turned away from the camera, for the second height handle (Discussion #2710).
+  const farHeightPoint = project(showLowerHandles ? upperHeightWorld : lowerHeightWorld);
+  const bulgePoint = shapedDots && shapedNear
+    ? project(framePoint(dotFrame, shapedDots.x, dotFrame.min.y + shapedNear.y, shapedDots.z))
+    : { x: 0, y: 0, visible: false };
   // Slope along (slopeAlong.ts): a dot on the top of the lower end, dragged up and down like the height.
   const slopeShape = frame.singleShape && shapeSupportsSlope(frame.singleShape) && typeof frame.singleShape.slopeEnd === "number" ? frame.singleShape : null;
   const slopePoint = (() => {
@@ -625,7 +640,7 @@ export function syncTransformOverlay(
       const midX = (dotFrame.min.x + dotFrame.max.x) / 2;
       const midZ = (dotFrame.min.z + dotFrame.max.z) / 2;
       const point = project(framePoint(dotFrame, midX + local.x, dotFrame.max.y, midZ + local.y));
-      const others = [bottom.nearLeft, bottom.nearRight, bottom.farRight, bottom.farLeft, mid.near, mid.right, mid.far, mid.left, heightPoint, slopePoint, narrowPoint, liftPoint].filter((other) => other.visible);
+      const others = [bottom.nearLeft, bottom.nearRight, bottom.farRight, bottom.farLeft, mid.near, mid.right, mid.far, mid.left, heightPoint, bulgePoint, slopePoint, narrowPoint, liftPoint].filter((other) => other.visible);
       const inward = project(framePoint(dotFrame, midX, dotFrame.max.y, midZ));
       const clear = handleClearOfOthers(point, { x: inward.x - point.x, y: inward.y - point.y }, others);
       return [{ point: clear, handle: { key: "corner-radius", className: "height-top slope-end", kind: "height" as const, x: clear.x, y: clear.y, title: t("transform.cornerRadius") } }];
@@ -640,7 +655,7 @@ export function syncTransformOverlay(
     const corners = own
       ? own.map((radius, index) => ({ key: `corner-radius-${index}`, radius, sx: CORNER_SIGNS[index].sx, sz: CORNER_SIGNS[index].sz }))
       : [{ key: "corner-radius", radius: plainBox ? 0 : Math.min(Math.max(0, cornerShape.cornerFillet ?? DEFAULT_ROUNDED_BOX_CORNER_FILLET), largest), sx: 1, sz: -1 }];
-    const others = [bottom.nearLeft, bottom.nearRight, bottom.farRight, bottom.farLeft, mid.near, mid.right, mid.far, mid.left, heightPoint, slopePoint, narrowPoint, liftPoint].filter((other) => other.visible);
+    const others = [bottom.nearLeft, bottom.nearRight, bottom.farRight, bottom.farLeft, mid.near, mid.right, mid.far, mid.left, heightPoint, bulgePoint, slopePoint, narrowPoint, liftPoint].filter((other) => other.visible);
     return corners.map(({ key, radius, sx, sz }) => {
       const edgeX = sx > 0 ? dotFrame.max.x - radius : dotFrame.min.x + radius;
       const edgeZ = sz > 0 ? dotFrame.max.z : dotFrame.min.z;
@@ -664,7 +679,7 @@ export function syncTransformOverlay(
     const point = project(framePoint(dotFrame, midX, dotFrame.max.y - top, dotFrame.max.z));
     // To leave room it slides down the front, along it left or right as the corner dots slide along their edge, or in
     // over the top: the first way that clears every other handle (seen from above the front's handles crowd together).
-    const others = [bottom.nearLeft, bottom.nearRight, bottom.farRight, bottom.farLeft, mid.near, mid.right, mid.far, mid.left, heightPoint, slopePoint, narrowPoint, liftPoint, ...cornerEntries.map((entry) => entry.point)].filter((other) => other.visible);
+    const others = [bottom.nearLeft, bottom.nearRight, bottom.farRight, bottom.farLeft, mid.near, mid.right, mid.far, mid.left, heightPoint, bulgePoint, slopePoint, narrowPoint, liftPoint, ...cornerEntries.map((entry) => entry.point)].filter((other) => other.visible);
     const ways = [
       project(framePoint(dotFrame, midX, dotFrame.min.y, dotFrame.max.z)),
       project(framePoint(dotFrame, dotFrame.min.x, dotFrame.max.y - top, dotFrame.max.z)),
@@ -877,6 +892,7 @@ export function syncTransformOverlay(
     { point: mid.far, handle: { key: "far-mid", className: `edge dark axis-${depthColour}`, kind: "scale" as const, x: mid.far.x, y: mid.far.y, title: t("transform.resize") } },
     { point: mid.left, handle: { key: "left-mid", className: `edge dark axis-${widthColour}`, kind: "scale" as const, x: mid.left.x, y: mid.left.y, title: t("transform.resize") } },
     { point: heightPoint, handle: { key: heightHandleKey, className: "height-top axis-z", kind: "height" as const, x: heightPoint.x, y: heightPoint.y, title: t("transform.height") } },
+    { point: bulgePoint, handle: { key: bulgeKey, className: "height-top slope-end", kind: "height" as const, x: bulgePoint.x, y: bulgePoint.y, title: t(bulgeKey === "bulge-bottom" ? "transform.bulgeBottom" : "transform.bulgeTop") } },
     { point: slopePoint, handle: { key: "slope-end", className: "height-top slope-end", kind: "height" as const, x: slopePoint.x, y: slopePoint.y, title: t("transform.slope") } },
     { point: narrowPoint, handle: { key: "narrow-end", className: "height-top slope-end", kind: "height" as const, x: narrowPoint.x, y: narrowPoint.y, title: t("transform.narrow") } },
     ...cornerEntries,

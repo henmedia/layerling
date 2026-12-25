@@ -37,6 +37,7 @@ import { createLocalId } from "@/lib/localIds";
 import { tubeProfilesOf } from "@/lib/tubeProfile";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
 import { canonicalizeShape, shapeDepth, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
+import { shapedOutlineIsRound } from "@/lib/shapedCylinder";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
 
 type Vec = { x: number; y: number; z: number };
@@ -538,13 +539,14 @@ export function holeDepth(face: Pick<PerforableFace, "thickness">, settings: Pic
 }
 
 /** Kinds that are round seen from above, so an own shape of one takes a round room on the face (#1235). */
-const ROUND_KINDS = new Set<ShapeKind>(["cylinder", "sphere", "halfSphere", "cone", "curvedCone", "head", "egg", "paraboloid", "tube", "ring", "torus", "counterbore", "countersink", "doubleCountersink", "finishingWasher"]);
+const ROUND_KINDS = new Set<ShapeKind>(["cylinder", "sphere", "halfSphere", "cone", "curvedCone", "head", "egg", "paraboloid", "tube", "ring", "torus", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "shapedCylinder"]);
 
 /** The footprint settings of a shape repeated over the face: its own width and depth, round for the round kinds. */
 export function holePatternCustomFootprint(shape: WorkplaneShape): Pick<HolePatternSettings, "customId" | "customWidth" | "customDepth" | "customRound"> {
   // A straight tube or ring with a square, hexagonal or octagonal outside (#2556) is not round: its corners reach past
   // the circle, so spacing it as round let neighbours overlap there (Antigravity, round 34).
-  const roundKind = ROUND_KINDS.has(shape.kind) && ((shape.kind !== "tube" && shape.kind !== "ring") || tubeProfilesOf(shape).profile === "round");
+  // A shaped cylinder (#3065) is round only while its outline is: a D or a bean is not.
+  const roundKind = ROUND_KINDS.has(shape.kind) && (shape.kind !== "shapedCylinder" || shapedOutlineIsRound(shape)) && ((shape.kind !== "tube" && shape.kind !== "ring") || tubeProfilesOf(shape).profile === "round");
   return { customId: shape.id, customWidth: shapeWidth(shape), customDepth: shapeDepth(shape), customRound: roundKind && Math.abs(shapeWidth(shape) - shapeDepth(shape)) < 1e-6 };
 }
 
