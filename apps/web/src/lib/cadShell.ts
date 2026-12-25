@@ -987,6 +987,15 @@ function shellBelowSlopedTop(cad: OcctKernel, solid: ShapeHandle, thickness: num
     const openLow = Math.min(...open.map((face) => cad.getBoundingBox(face, false).ymin));
     const floor = bounds.ymin + thickness;
     if (!(openLow - floor > thickness)) return undefined;
+    // The cavity floor sits level at bounds.ymin + thickness, so the body must stand on a flat horizontal bottom (#3043).
+    const solidFaces = cad.getSubShapes(solid, "face");
+    for (const face of solidFaces) made.push(face);
+    const hasFlatBottom = solidFaces.some((face) => {
+      if (!isFlatFace(cad, face, allowPlanarBspline)) return false;
+      const center = cad.getSurfaceCenterOfMass(face);
+      return Math.abs(center.y - bounds.ymin) <= flat && orientedFaceNormal(cad, face, center).y < -0.999;
+    });
+    if (!hasFlatBottom) return undefined;
     // The body cut across at a height: the face its slice lies on there, looking down.
     const across = (height: number) => {
       const slab = keep(cad.translate(keep(cad.makeBox(bounds.xmax - bounds.xmin + 2, 0.01, bounds.zmax - bounds.zmin + 2)), bounds.xmin - 1, height, bounds.zmin - 1));
@@ -1000,13 +1009,26 @@ function shellBelowSlopedTop(cad: OcctKernel, solid: ShapeHandle, thickness: num
       return below.length === 1 ? below[0] : null;
     };
     const lower = floor + (openLow - floor) * 0.25;
+    const middle = floor + (openLow - floor) * 0.5;
     const upper = floor + (openLow - floor) * 0.75;
     const low = across(lower);
     const high = across(upper);
     if (!low || !high) return undefined;
-    // Straight walls: the same outline low and high.
+    // Straight upright walls: the same outline stacked directly above itself, not tilted, sheared, twisted, or bulging (#3043).
     const lowArea = cad.getSurfaceArea(low);
-    if (!(Math.abs(cad.getSurfaceArea(high) - lowArea) <= lowArea * 1e-4)) return undefined;
+    const lowCenter = cad.getSurfaceCenterOfMass(low);
+    const centerSlack = Math.max(flat, Math.sqrt(lowArea) * 1e-4);
+    const matchesLow = (slice: ShapeHandle, height: number) => {
+      if (!(Math.abs(cad.getSurfaceArea(slice) - lowArea) <= lowArea * 1e-4)) return false;
+      const center = cad.getSurfaceCenterOfMass(slice);
+      if (Math.hypot(center.x - lowCenter.x, center.z - lowCenter.z) > centerSlack) return false;
+      const lifted = keep(cad.translate(low, 0, height - lower, 0));
+      const shared = orNull(() => cad.getSurfaceArea(keep(cad.common(lifted, slice)))) ?? 0;
+      return Math.abs(shared - lowArea) <= lowArea * 1e-4;
+    };
+    if (!matchesLow(high, upper)) return undefined;
+    const mid = across(middle);
+    if (!mid || !matchesLow(mid, middle)) return undefined;
     const bottom = keep(cad.translate(low, 0, bounds.ymin - lower, 0));
     return hollowedThroughOutline(cad, solid, bottom, bounds, thickness, ["top"], edges, made, keep, false);
   } catch (error) {
