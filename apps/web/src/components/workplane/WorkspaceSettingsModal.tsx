@@ -642,7 +642,7 @@ export function specialFieldsForShape(
   if (kind === "profileBar") {
     const type = normalizeProfileBarType(customization.profileBarType);
     const start = profileBarStartFields(type, dimensions.width, dimensions.height);
-    const { limits } = profileBarLayout({ ...start, width: dimensions.width, height: dimensions.height });
+    const { limits } = profileBarLayout({ ...start, ...customization, width: dimensions.width, height: dimensions.height });
     const slotted = type === "slotted";
     return [
       { type: "select", key: "profileBarType", label: t("prop.profileBarType"), defaultValue: "i", options: PROFILE_BAR_TYPES.map((value) => ({ value, label: t(`profileBar.${value}`) })) },

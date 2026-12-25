@@ -322,6 +322,8 @@ export function createProfileBarGeometry(shape: ProfileBarSection & { depth: num
   // (x, e, section y) -> (x, section y, depth / 2 - e), the frame the exact body is laid in too.
   geometry.applyMatrix4(new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, depth / 2, 0, 0, 0, 1));
   geometry.computeBoundingBox();
+  // A hole reaches below 0 by its clearance and stays there: set down on the plate, it had no room below and twice as much above.
+  if (shape.hole) geometry.userData.keepsItsHeight = true;
   return geometry;
 }
 

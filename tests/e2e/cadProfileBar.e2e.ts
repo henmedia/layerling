@@ -75,6 +75,26 @@ describe("the profile bar as an exact body", () => {
     }
   });
 
+  it("draws a hole where its exact body stands: the clearance below as well as above, also mirrored and turned", () => {
+    // Set down on the plate, the display mesh had no room below the bar and twice as much above it.
+    for (const [type, size] of BARS) {
+      for (const extra of [{}, { mirrorY: true }, { rotation: 30, elevation: 7 }, { rotationX: 90 }]) {
+        const { solid, expected } = body(bar(type, { ...size, ...extra, hole: true, profileBarClearance: 0.5 }));
+        const { positions } = cad.tessellate(cad.copy(solid), { linearDeflection: 0.005, angularDeflection: 0.3 });
+        const low = [Infinity, Infinity, Infinity];
+        const high = [-Infinity, -Infinity, -Infinity];
+        positions.forEach((value, index) => {
+          low[index % 3] = Math.min(low[index % 3], value);
+          high[index % 3] = Math.max(high[index % 3], value);
+        });
+        [...low, ...high].forEach((value, index) => expect(Math.abs(value - expected.bounds[index]), `${type} ${JSON.stringify(extra)}`).toBeLessThan(1e-3));
+      }
+      const mesh = meshForShape(bar(type, { ...size, hole: true, profileBarClearance: 0.5 })).vertices.map((vertex) => vertex[1]);
+      const { height } = bar(type, size);
+      expect([Math.min(...mesh), Math.max(...mesh)].map((value) => Number(value.toFixed(4)))).toEqual([-0.5, height + 0.5]);
+    }
+  });
+
   it("leaves the clearance all round a bar that lies in the slot of its copy", () => {
     const clearance = 0.3;
     for (const [type, size] of BARS) {

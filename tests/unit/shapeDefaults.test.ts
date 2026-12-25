@@ -134,6 +134,12 @@ describe("what is saved as default comes back in a new shape", () => {
     for (const [key, value] of Object.entries(patch)) expect(made[key], `${kind}.${key}`).toEqual(value);
   });
 
+  it("keeps both sides of a slotted profile bar that is not square, also where one is the start size", () => {
+    for (const [width, height] of [[30, 20], [20, 30], [30, 30]]) {
+      expect(roundTrip("profileBar", { profileBarType: "slotted", width, height })).toMatchObject({ width, height });
+    }
+  });
+
   it("starts a latch saved wider in the box that width gives", () => {
     const made = roundTrip("latch", { latchWidth: 30 });
     const standard = makeShapeFromAsset(shapeDefaultsAsset("latch")!);
