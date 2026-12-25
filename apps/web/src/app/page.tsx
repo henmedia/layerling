@@ -605,7 +605,7 @@ const NewerDesignDialog = lazyPanel(() => import("@/components/NewerDesignDialog
 
 /** Coarsening over-fine CAD meshes of a design that is opened: only asked for where a design is read from a file. */
 async function relieveOverFineCadMeshes<T extends { shapes: WorkplaneShape[]; history?: EditorHistoryEntry[] }>(project: T, remesh: RemeshCadBrep) {
-  return (await import("@/lib/cadMeshRelief")).relieveOverFineCadMeshes(project, remesh);
+  return (await loadRepairing(() => import("@/lib/cadMeshRelief"))).relieveOverFineCadMeshes(project, remesh);
 }
 
 let lylProjectModulePromise: Promise<typeof import("@/lib/lylProject")> | null = null;
@@ -727,7 +727,7 @@ function projectResourceRecordId(projectId: string, kind: ProjectShapeResourceRe
 }
 
 /** The kernel's worker is only loaded for a design that has a body to mesh lighter (lib/cadMeshRelief.ts). */
-const remeshCadBrepLater: RemeshCadBrep = (brep, deflection, capped) => import("@/lib/editorSketchCad").then(({ remeshCadBrep }) => remeshCadBrep(brep, deflection, capped));
+const remeshCadBrepLater: RemeshCadBrep = (brep, deflection, capped) => loadRepairing(() => import("@/lib/editorSketchCad")).then(({ remeshCadBrep }) => remeshCadBrep(brep, deflection, capped));
 
 /** A read that fails closes the database it came through: a connection left open blocks the next upgrade of it. */
 function closingOnFailure<T>(database: IDBDatabase, pending: Promise<T>) {
@@ -1984,7 +1984,7 @@ export default function Home() {
     const unsure = Boolean(found?.unsure);
     const mine = here ?? (existing && existing.id === activeProjectIdRef.current ? projectShapesByIdRef.current[existing.id] : undefined);
     const limit = parts && mine ? parts.limitWith(designPartsOf(mine), designPartsOf(theirs)) : null;
-    const joined = parts && here && !limit ? (await import("@/lib/serverDesignMerge")).mergedDesign(parts, here, theirs, { sameFile, unsure }) : null;
+    const joined = parts && here && !limit ? (await loadRepairing(() => import("@/lib/serverDesignMerge"))).mergedDesign(parts, here, theirs, { sameFile, unsure }) : null;
     const sidesThere = designSidesOf(restored);
     const known = parts?.knownSides() ?? null;
     const mineBeside = existing && known ? sidesHere(projectsRef.current.find((project) => project.id === existing.id) ?? existing) : null;
@@ -1994,7 +1994,7 @@ export default function Home() {
     // The state's own step has the workplane of the side it comes from.
     const stateWorkplane = (joined?.bodies === "mine" ? mineBeside : null)?.workplane ?? sidesThere.workplane;
     const placed = placementWorkplaneFingerprint(sides.workplane) !== placementWorkplaneFingerprint(stateWorkplane);
-    const together = placed ? { ...state, ...(await import("@/lib/serverDesignMerge")).withWorkplanePlaced(state, sides.workplane) } : state;
+    const together = placed ? { ...state, ...(await loadRepairing(() => import("@/lib/serverDesignMerge"))).withWorkplanePlaced(state, sides.workplane) } : state;
     // Before anything of here is written over, and after everything else that can fail.
     const [both, there] = [joined && designPartsOf(joined.state), designPartsOf(theirs)];
     const partsLost = found?.beside && both && !(sameNotes(both.notes, there.notes) && sameFiles(both.attachments, there.attachments));
@@ -5404,7 +5404,7 @@ export default function Home() {
         askHeightColours,
         // A DXF becomes sketch bodies of its outlines and loose holes (#774); the kernel that builds it loads only then.
         sketchFromProfile: async (profile, height) => {
-          const [{ cadShapeFromSketchProfile }, { canonicalizeShape }] = await Promise.all([import("@/lib/editorSketchCad"), import("@/lib/workplaneShapes")]);
+          const [{ cadShapeFromSketchProfile }, { canonicalizeShape }] = await Promise.all([loadRepairing(() => import("@/lib/editorSketchCad")), loadRepairing(() => import("@/lib/workplaneShapes"))]);
           return canonicalizeShape(await cadShapeFromSketchProfile(profile, height));
         },
       });
