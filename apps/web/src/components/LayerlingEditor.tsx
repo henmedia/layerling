@@ -4731,7 +4731,7 @@ export function LayerlingEditor({
     slipKept?: MoldSlipKept | null;
   }) | null>(null);
   /** The cable channel: the body, the two ends clicked on it, which end a click sets now, and its settings. */
-  const [cableTool, setCableTool] = useState<(CableChannelOptions & { targetId: string; entry: CableEnd | null; exit: CableEnd | null; picking: CableChannelEndName | null; busy: boolean; error: string | null }) | null>(null);
+  const [cableTool, setCableTool] = useState<(CableChannelOptions & { targetId: string; entry: CableEnd | null; exit: CableEnd | null; picking: CableChannelEndName | null; busy: boolean; error: string | null; /** The body as the ends were picked on it. */ pickedOn?: WorkplaneShape }) | null>(null);
   const [cableSearch, setCableSearch] = useState<{ working: boolean; result: CableChannelResult | null } | null>(null);
   /** The body as a grid for the search, kept while the body stays as it is: moving an end or a slider searches again at once. */
   const cableGridRef = useRef<{ key: string; grid: CableGrid | null; triangles: ArrayLike<number> } | null>(null);
@@ -14472,7 +14472,7 @@ export function LayerlingEditor({
       if (!pick || pick.shapeId !== current.targetId) return { ...current, error: t("cable.error.missed") };
       const end: CableEnd = { point: [pick.point.x, pick.point.y, pick.point.z], normal: [pick.normal.x, pick.normal.y, pick.normal.z] };
       const next = current.picking === "entry" ? { ...current, entry: end } : { ...current, exit: end };
-      return { ...next, error: null, picking: current.picking === "entry" && !current.exit ? "exit" : null };
+      return { ...next, pickedOn: shapesRef.current.find((shape) => shape.id === current.targetId), error: null, picking: current.picking === "entry" && !current.exit ? "exit" : null };
     });
   }, []);
 
@@ -14510,6 +14510,24 @@ export function LayerlingEditor({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cableTool?.targetId, cableTool?.entry, cableTool?.exit, cableTool?.picking, cableTool?.diameter, cableTool?.shape, cableTool?.width, cableTool?.upright, cableTool?.level, cableTool?.minBend, cableTool?.minWall, Boolean(cableTool), searchCableChannel, cableSceneKey]);
+
+  // The ends lie where the body was: moved, turned, resized or undone, the search still found a way between the old points,
+  // and the channel ended blind inside the body. They are picked again then, as the hole pattern's face is; recoloured,
+  // renamed or seen through, the body is where it was.
+  useEffect(() => {
+    if (!cableTool?.pickedOn || cableTool.busy) return;
+    const { pickedOn } = cableTool;
+    const now = shapes.find((shape) => shape.id === cableTool.targetId);
+    if (!now || now === pickedOn || projectShapesFingerprint([now]) === projectShapesFingerprint([pickedOn])) return;
+    const placed = (shape: WorkplaneShape) => projectShapesFingerprint([{ ...shape, name: "", color: "", transparent: undefined }]);
+    if (placed(now) === placed(pickedOn)) {
+      setCableTool((current) => (current ? { ...current, pickedOn: now } : current));
+      return;
+    }
+    setCableSearch(null);
+    setCableTool((current) => (current && !current.busy ? { ...current, entry: null, exit: null, picking: "entry", pickedOn: undefined } : current));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shapes, cableTool?.busy]);
 
   const applyCableTool = useCallback(() => {
     const path = cableSearch?.result;

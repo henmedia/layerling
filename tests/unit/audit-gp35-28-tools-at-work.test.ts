@@ -148,3 +148,31 @@ describe("audit gp35-28: pushing a face and the support rib at work", () => {
     }
   });
 });
+
+describe("audit gp35-28: a body changed under an open window", () => {
+  it("the cable channel's ends are picked again when the body is moved, and stay when it is only recoloured", async () => {
+    const { t } = await import("@/lib/i18n");
+    await openEditor({ width: 60, height: 30 });
+    await act(async () => tools().onCableChannel());
+    const pickEnds = async (x: number) => {
+      await act(async () => view().onLayFlatPick({ shapeId: "box", point: { x: x - 30, y: 15, z: 0 }, normal: { x: -1, y: 0, z: 0 } }));
+      await act(async () => view().onLayFlatPick({ shapeId: "box", point: { x, y: 30, z: 0 }, normal: { x: 0, y: 1, z: 0 } }));
+      await until(() => expect(button("primary")?.disabled).toBe(false));
+    };
+    await pickEnds(0);
+    expect(container!.textContent).not.toContain(t("cable.pickNow"));
+    // Seen through or not, it is where it was.
+    await press("t");
+    await settle(400);
+    expect(view().shapes[0].transparent).toBe(true);
+    expect(container!.textContent).not.toContain(t("cable.pickNow"));
+    await until(() => expect(button("primary")?.disabled).toBe(false));
+    await press("ArrowRight");
+    await settle(400);
+    const x = view().shapes[0].x;
+    expect(x).not.toBe(0);
+    expect(container!.textContent).toContain(t("cable.pickNow"));
+    expect(button("primary")!.disabled).toBe(true);
+    await pickEnds(x);
+  });
+});
