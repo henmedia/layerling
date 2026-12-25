@@ -142,15 +142,23 @@ function fittedSlopes(s: HouseRoofSettings, box: HouseRoofBox) {
   return { upper: tan(s.houseRoofPitch) * factor, lower: tan(s.houseRoofLowerPitch) * factor, factor };
 }
 
-/** The pitches the roof really has in its box; the very same numbers when the box is the one they made. */
+/**
+ * The pitches the roof really has in its box; the very same numbers when the box is the one they made. In a box so narrow
+ * or so flat that a slope is steeper or flatter than can be worked with, they stop there together, both changed by the
+ * same factor: it is their proportion that shapes a broken roof in its box, and stopped one by one they came out
+ * different each time the roof was read.
+ */
 export function houseRoofFittedPitches(fields: HouseRoofFields, box: HouseRoofBox): Pick<HouseRoofSettings, "houseRoofPitch" | "houseRoofLowerPitch"> {
   const s = houseRoofSettings(fields);
-  const { upper, lower, factor } = fittedSlopes(s, box);
-  if (!Number.isFinite(factor) || factor <= 0 || Math.abs(factor - 1) < 1e-9) return { houseRoofPitch: s.houseRoofPitch, houseRoofLowerPitch: s.houseRoofLowerPitch };
+  const broken = houseRoofIsBroken(s.houseRoofType);
+  const asked = fittedSlopes(s, box).factor;
+  const factor = Math.min(tan(STEEPEST) / tan(broken ? s.houseRoofLowerPitch : s.houseRoofPitch), Math.max(tan(FLATTEST) / tan(s.houseRoofPitch), asked));
+  if (!Number.isFinite(asked) || asked <= 0 || Math.abs(factor - 1) < 1e-9) return { houseRoofPitch: s.houseRoofPitch, houseRoofLowerPitch: s.houseRoofLowerPitch };
+  const pitch = (own: number) => Math.min(STEEPEST, Math.max(FLATTEST, degrees(tan(own) * factor)));
   return {
-    houseRoofPitch: degrees(upper),
+    houseRoofPitch: pitch(s.houseRoofPitch),
     // A roof without a break has no lower part to follow the box: its number waits for the next broken type.
-    houseRoofLowerPitch: houseRoofIsBroken(s.houseRoofType) ? degrees(lower) : s.houseRoofLowerPitch,
+    houseRoofLowerPitch: broken ? pitch(s.houseRoofLowerPitch) : s.houseRoofLowerPitch,
   };
 }
 
@@ -158,6 +166,29 @@ export function houseRoofFittedPitches(fields: HouseRoofFields, box: HouseRoofBo
 export function houseRoofHouse(fields: HouseRoofFields, box: Pick<HouseRoofBox, "width" | "depth">) {
   const overhang = houseRoofSettings(fields).houseRoofOverhang;
   return { length: Math.max(HOUSE_ROOF_MIN_HOUSE, box.width - 2 * overhang), width: Math.max(HOUSE_ROOF_MIN_HOUSE, box.depth - 2 * overhang) };
+}
+
+/**
+ * The measures the roof keeps in millimetres beside its box, stretched with it: its overhang along the ground (as far as
+ * the lesser of the two sides when they differ, since it is one number for both) and the upright edge at its eaves up
+ * the height. Left as they were, a roof at half its size had twice the edge and a flatter pitch.
+ */
+export function houseRoofScaledPatch(fields: HouseRoofFields, scaleX: number, scaleZ = scaleX, scaleHeight = scaleX): Pick<HouseRoofSettings, "houseRoofOverhang" | "houseRoofEdge"> {
+  const settings = houseRoofSettings(fields);
+  return {
+    houseRoofOverhang: Math.min(HOUSE_ROOF_LIMITS.houseRoofOverhang.max, settings.houseRoofOverhang * Math.min(scaleX, scaleZ)),
+    houseRoofEdge: Math.min(HOUSE_ROOF_LIMITS.houseRoofEdge.max, settings.houseRoofEdge * scaleHeight),
+  };
+}
+
+/** Whether `next` in its box is the body of `fields` in its own box stretched to that one, corner by corner. */
+export function houseRoofIsStretched(fields: HouseRoofFields, box: HouseRoofBox, next: HouseRoofFields, nextBox: HouseRoofBox): boolean {
+  const corners = (of: HouseRoofFields, size: HouseRoofBox) => [...new Set(houseRoofFaces(of, size).flat())];
+  const drawn = corners(fields, box).map((p) => ({ x: (p.x * nextBox.width) / box.width, y: (p.y * nextBox.height) / box.height, z: (p.z * nextBox.depth) / box.depth }));
+  const built = corners(next, nextBox);
+  const near = 1e-3 * Math.max(1, nextBox.width, nextBox.depth, nextBox.height);
+  const covers = (some: Point[], others: Point[]) => some.every((p) => others.some((q) => Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) <= near));
+  return covers(drawn, built) && covers(built, drawn);
 }
 
 /** What lies inside a plane: nx * x + ny * y + nz * z <= d, the normal facing out. */

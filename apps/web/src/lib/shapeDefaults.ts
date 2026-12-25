@@ -1,4 +1,5 @@
 import { normalizeHexColor } from "@/lib/coloredImport";
+import { houseRoofStartSize } from "@/lib/houseRoof";
 import { printerPlayShapeStart } from "@/lib/printerPlay";
 import { makeShapeFromAsset, toolbarShapeAssets, vesaPlate100Asset } from "@/lib/shapeCatalog";
 import { normalizeSkadisHookStyle, normalizeSkadisPart } from "@/lib/skadisGeometry";
@@ -43,6 +44,8 @@ const SHAPE_DEFAULT_FIELDS = [
   "bearingBore", "bearingOuterDiameter", "bearingWidth", "bearingClearance", "bearingRidgeDepth", "eggParts", "eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggGap", "eggNeck", "eggPitch", "eggTeeth", "eggToothHeight", "eggCrackAt", "eggCrackWidth", "eggCrackDepth",
   // Grade 1 & Grade 2 English Braille (Discussions #2908 & #2947).
   "brailleGrade", "brailleDotDiameter", "brailleDotHeight", "brailleDotSpacing", "brailleCellSpacing", "brailleLineSpacing", "braillePlate", "braillePlateThickness", "brailleMargin",
+  // The house roof (Discussion #2924); dropped until 25.12.2026, so a shed roof came back as a steep hip roof.
+  "houseRoofType", "houseRoofPitch", "houseRoofLowerPitch", "houseRoofBreak", "houseRoofHip", "houseRoofOverhang", "houseRoofEdge",
 ] as const;
 
 function sameValue(a: unknown, b: unknown): boolean {
@@ -124,6 +127,9 @@ export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCus
   if (keptLimit !== undefined) picked.maxDimension = keptLimit;
   const normalized = normalizeShapeCustomizations({ [shape.kind]: picked })[shape.kind];
   if (!normalized) return null;
+  // A house roof starts as high as its settings make it over its ground plan: one that is not (narrowed by its handles, or
+  // steeper than a setting may be) keeps its height even where it is the app's own.
+  if (shape.kind === "houseRoof" && normalized.height === undefined && !sameValue(houseRoofStartSize(normalized).height, shape.height)) normalized.height = shape.height;
   const compact = Object.fromEntries(Object.entries(normalized).filter(([, value]) => value !== undefined)) as ShapeCustomization;
   return Object.keys(compact).length > 0 ? compact : null;
 }

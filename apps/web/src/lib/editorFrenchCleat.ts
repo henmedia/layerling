@@ -5,7 +5,7 @@ import { FRENCH_CLEAT_DEFAULTS, frenchCleatPlan, normalizeFrenchCleatSettings, t
 import { t } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
 import { carryShapePivot } from "@/lib/rotationPivot";
-import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { hasToolName, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { canonicalizeShape, mirrorSign } from "@/lib/workplaneShapes";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
@@ -55,10 +55,8 @@ export function frenchCleatOf(shape: WorkplaneShape | null | undefined): FrenchC
   return shape?.frenchCleat ? normalizeFrenchCleatSettings(shape.frenchCleat) : null;
 }
 
-/** The name a French cleat gets, in the person's language. */
-export function frenchCleatName() {
-  return t("shape.frenchCleat");
-}
+/** The name a French cleat is stored under; shown in the person's language (shapeCatalog.ts, displayShapeName). */
+const FRENCH_CLEAT_NAME = "French cleat";
 
 /** A French cleat as a new shape, lying on the plate's middle (Discussion #1625): a group of its rails and their screw holes. */
 export async function frenchCleatShape(input: FrenchCleatSettings): Promise<WorkplaneShape> {
@@ -67,7 +65,7 @@ export async function frenchCleatShape(input: FrenchCleatSettings): Promise<Work
   const { group, failureNotice } = await buildGroupedShapeFromSelection(frenchCleatPieces(settings).map(({ shape }) => shape), Number.POSITIVE_INFINITY);
   if (!group) throw new Error(failureNotice || t("frenchCleat.failed"));
   // One colour, so that each rail is shown and exported as one body instead of its pieces.
-  return canonicalizeShape({ ...group, id: createLocalId("french-cleat"), name: frenchCleatName(), color: FRENCH_CLEAT_COLOR, multicolor: false, groupOperation: "group", frenchCleat: settings, elevation: 0 });
+  return canonicalizeShape({ ...group, id: createLocalId("french-cleat"), name: FRENCH_CLEAT_NAME, color: FRENCH_CLEAT_COLOR, multicolor: false, groupOperation: "group", frenchCleat: settings, elevation: 0 });
 }
 
 /**
@@ -77,7 +75,7 @@ export async function frenchCleatShape(input: FrenchCleatSettings): Promise<Work
 export async function regeneratedFrenchCleatShape(old: WorkplaneShape, settings: FrenchCleatSettings): Promise<WorkplaneShape> {
   const built = await frenchCleatShape(settings);
   const previous = frenchCleatOf(old);
-  const ownName = old.name !== frenchCleatName();
+  const ownName = !hasToolName(old, FRENCH_CLEAT_NAME, t("shape.frenchCleat"));
   let place = { x: old.x, z: old.z, elevation: old.elevation ?? 0 };
   if (previous) {
     // Its height as it stands: the person may have scaled it, and it turns about the middle of that.
