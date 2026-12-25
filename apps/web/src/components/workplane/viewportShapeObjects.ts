@@ -5,7 +5,7 @@ import { canPreviewColorOnShapes, shapeWithPreviewColor, type ColorPreview } fro
 import { callOffPartColorJob, callOffPartColorJobs, partColorJobOf, partColorJobsDone, partColorsCanWait, startPartColorJob, type PartColorJob } from "@/components/workplane/partColorJobs";
 import { showBusyWhile } from "@/lib/geometryWorker";
 import { partColorFaces, type PartColorFaces, type PartColorInput, type PartColorSource } from "@/lib/partColorFaces";
-import { acceleratedRaycast } from "three-mesh-bvh";
+import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
 import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
 import { groupShowsPartPaint } from "@/lib/groupPaint";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -128,7 +128,7 @@ import {
 import { fastCalmEdgesGeometry, fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
-import { buildImportedMeshGeometry, computeImportedBoundsTree, putGeometryOnBase, takePreparedImportedMeshGeometry } from "@/lib/importedMeshDisplay";
+import { buildImportedMeshGeometry, computeImportedBoundsTree, IMPORTED_MESH_BVH_OPTIONS, putGeometryOnBase, takePreparedImportedMeshGeometry } from "@/lib/importedMeshDisplay";
 import { RENDER_LAYER_HELPERS, sharedOverlayLineMaterial, sharedShapeGeometryCache, sharedEdgesGeometryCache, sharedShapeMaterialCache, type ShapeRenderRecord, type ThreeState, quaternionForShape, shapeCenter, measuredShapeExtent, measuredShapesExtent, projectShapeExtent, setObjectRenderLayer, freezeStaticObjectMatrices, trimSharedShapeGeometryCache, releaseSharedShapeGeometry, trimSharedShapeMaterialCache, releaseSharedShapeMaterials, disposeMaterialResource, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 
 export const MIN_SHAPE_SIZE = 0.01;
@@ -3827,17 +3827,40 @@ function geometryTriangleCount(geometry: THREE.BufferGeometry) {
     : Math.floor((position?.count ?? 0) / 3);
 }
 
-/** From this size a treated body's mesh gets a picking tree: a ray then costs 0.01 ms instead of 1 ms and up (14 ms at 400,000). */
+/** From this size a treated body's mesh gets a picking tree at the first ray: a ray then costs 0.01 ms instead of 1 ms and up (14 ms at 400,000). */
 export const TREATED_BVH_TRIANGLE_THRESHOLD = 20_000;
+
+/** So many rays go through a smaller treated body's triangles one by one before it gets a tree: building one takes as long as about five. */
+export const TREATED_PLAIN_RAYS = 5;
+
+const treatedRaySphere = new THREE.Sphere();
 
 /**
  * A body with edge treatments is rebuilt for every preview and every change, so it gets no tree up front.
- * A large one builds it the first time a ray is cast against it (the tape measure, placing a shape on it).
+ * A large one builds it the first time a ray is cast against it (the tape measure, placing a shape on it); one from
+ * BVH_PICKING_TRIANGLE_THRESHOLD up once more than TREATED_PLAIN_RAYS rays have met it, so a preview that is
+ * asked a few times pays nothing. That tree is indirect: the triangles keep the order faces are counted by.
  */
 export function enableLazyMeshPicking(mesh: THREE.Mesh, geometry: THREE.BufferGeometry) {
-  if (geometryTriangleCount(geometry) < TREATED_BVH_TRIANGLE_THRESHOLD) return;
+  const triangles = geometryTriangleCount(geometry);
+  if (triangles < BVH_PICKING_TRIANGLE_THRESHOLD) return;
+  const treeGeometry = geometry as THREE.BufferGeometry & { boundsTree?: unknown };
+  let plainRays = 0;
   mesh.raycast = function lazyAcceleratedRaycast(this: THREE.Mesh, raycaster, intersects) {
-    if (!(geometry as THREE.BufferGeometry & { boundsTree?: unknown }).boundsTree) computeImportedBoundsTree(geometry);
+    if (!treeGeometry.boundsTree) {
+      if (triangles >= TREATED_BVH_TRIANGLE_THRESHOLD) computeImportedBoundsTree(geometry);
+      else {
+        // A ray that passes the body by is no reason for a tree (three.js leaves such a body out the same way).
+        if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+        if (!raycaster.ray.intersectsSphere(treatedRaySphere.copy(geometry.boundingSphere!).applyMatrix4(this.matrixWorld))) return;
+        if (plainRays < TREATED_PLAIN_RAYS) {
+          plainRays += 1;
+          THREE.Mesh.prototype.raycast.call(this, raycaster, intersects);
+          return;
+        }
+        computeBoundsTree.call(geometry, { ...IMPORTED_MESH_BVH_OPTIONS, indirect: true });
+      }
+    }
     acceleratedRaycast.call(this, raycaster, intersects);
   };
 }
