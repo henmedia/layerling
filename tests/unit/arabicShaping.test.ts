@@ -68,3 +68,35 @@ describe("shapeText", () => {
     expect(chars(shapeText("ب‍"))).toEqual(["fe91"]);
   });
 });
+
+describe("numbers in right-to-left text", () => {
+  // As a browser shows the same line (Unicode Bidirectional Algorithm).
+  it("keeps a percent, currency or degree sign on its side of the number", () => {
+    expect(shapeText("הנחה 50%")).toBe("50% החנה");
+    expect(shapeText("מחיר $10")).toBe("$10 ריחמ");
+    expect(shapeText("מחיר 25₪")).toBe("25₪ ריחמ");
+    expect(shapeText("חום 20°")).toBe("20° םוח");
+  });
+
+  it("puts several numbers one after another from the right", () => {
+    expect(shapeText("חדר 10 20")).toBe("20 10 רדח");
+    expect(shapeText("عربي 10 20")).toBe("20 10 ﻲﺑﺮﻋ");
+    expect(shapeText("גיל 6 - 12")).toBe("12 - 6 ליג");
+  });
+
+  it("keeps decimals, times and dates in their order", () => {
+    expect(shapeText("גודל 3.5")).toBe("3.5 לדוג");
+    expect(shapeText("שעה 10:30")).toBe("10:30 העש");
+    expect(shapeText("عربي 24/12/2026")).toBe("24/12/2026 ﻲﺑﺮﻋ");
+  });
+
+  it("reads a line the way of its first letter, also when a number stands before it", () => {
+    expect(shapeText("50% הנחה")).toBe("החנה 50%");
+    expect(shapeText("3 عربي")).toBe("ﻲﺑﺮﻋ 3");
+  });
+
+  it("lays out a number after a right-to-left word inside a left-to-right line with that word", () => {
+    expect(shapeText("Size מידה 10 mm")).toBe("Size 10 הדימ mm");
+    expect(shapeText("שלום Model 10 20")).toBe("Model 10 20 םולש");
+  });
+});
