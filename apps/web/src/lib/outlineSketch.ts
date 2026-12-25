@@ -3,6 +3,7 @@ import { disposeManifold, manifoldFromMeshData } from "@/lib/editorBooleans";
 import type { MeshData } from "@/lib/editorMeshCore";
 import type { PlacementWorkplane } from "@/lib/placementWorkplane";
 import { meshOnWorkplane } from "@/lib/sectionSketch";
+import { noteManifoldFault } from "@/lib/manifoldHandle";
 
 /**
  * "Sketch from outline" (Discussion #2127): the outline of whole bodies seen straight onto a workplane, as closed
@@ -22,7 +23,8 @@ export function workplaneOutlineLoops(runtime: ManifoldToplevel, meshes: readonl
         // With the small openings of an imported mesh capped (#791), as everywhere a mesh becomes a body.
         solid = manifoldFromMeshData(runtime, { name: mesh.name, vertices: turned.vertices, faces });
         created.push(solid);
-      } catch {
+      } catch (error) {
+        if (noteManifoldFault(error)) throw error;
         continue;
       }
       if (solid.status() !== "NoError" || solid.numTri() < 1) continue;

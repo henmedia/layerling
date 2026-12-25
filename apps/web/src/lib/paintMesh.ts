@@ -29,7 +29,7 @@ import { meshForShape, sameShapeApartFromPlacement, type MeshData, type Vec3 } f
 import { DirectedEdgeTable } from "@/lib/edgeTable";
 import { cutAlongFacePaint, facetRises, PAINT_CUT_PREVIEW_TIME, PAINT_CUT_TIME, type FacetRises, type PaintCutMesh } from "@/lib/facePaintCut";
 import { closeSeams } from "@/lib/meshSeams";
-import { loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { loadedManifoldRuntime, manifoldBrokeOn, manifoldGaveUpOn, manifoldRevision, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { canPaintShape, normalizePaintStroke, paintStrokeCuts, pressureDiameter, type PaintStroke, type PaintToolSettings, type PaintVec3 } from "@/lib/paint";
 import { mirroredAxisCount, mirrorSign, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { gridfinityLabelTextGiven } from "@/lib/gridfinityGeometry";
@@ -387,7 +387,8 @@ function rebasedFaceStrokes(strokes: readonly PaintStroke[], from: WorkplaneShap
         const made = cutAlongFacePaint(runtime, target, placed, colors, below, tree.bvh, reachOf, cutTime);
         tooLong = made === "tooLong";
         cut = made === "tooLong" ? null : made;
-      } catch {
+      } catch (error) {
+        noteManifoldFault(error);
         // The kernel gave up: whole faces, as without it.
       }
     }
@@ -1256,7 +1257,8 @@ function cutAlong(runtime: ManifoldToplevel, mesh: WorkMesh, volume: Manifold): 
       mesh: { positions: closed.positions, faces: closed.faces, colors: closed.source.map((face) => mesh.colors[from[face]] ?? null) },
       inside,
     };
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error);
     return null;
   } finally {
     made.forEach((entry) => {
@@ -1525,7 +1527,8 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
               baseOf = null;
             }
           }
-        } catch {
+        } catch (error) {
+          noteManifoldFault(error);
           inside = null;
         } finally {
           made.forEach((entry) => {
@@ -1648,14 +1651,15 @@ function paintFontState(shape: WorkplaneShape) {
  */
 export function paintedBodyMesh(shape: WorkplaneShape): PaintedMesh | null {
   if (!shape.paint?.length || !canPaintShape(shape)) return null;
-  const runtime = loadedManifoldRuntime();
-  if (!runtime) {
+  const loaded = loadedManifoldRuntime();
+  if (!loaded) {
     try {
       requestManifoldRuntime();
     } catch {
       // The strokes colour whole faces.
     }
   }
+  const runtime = loaded && !manifoldGaveUpOn(shape.paint) ? loaded : null;
   const revision = manifoldRevision();
   const fontState = paintFontState(shape);
   const index = paintedMeshCache.findIndex((entry) => entry.revision === revision && entry.fontState === fontState && entry.shape.paint === shape.paint && sameShapeApartFromPlacement(entry.shape, shape));
@@ -1692,6 +1696,8 @@ export function paintedBodyMesh(shape: WorkplaneShape): PaintedMesh | null {
   } else {
     painted = paintMeshWithStrokes(runtime, paintBaseMesh(shape), strokes, size3(shape));
   }
+  // Kept under the lost kernel's revision: with the fresh one the strokes are laid again.
+  if (runtime && loadedManifoldRuntime() !== runtime) manifoldBrokeOn(strokes);
   paintedMeshCache.push({ shape: { ...shape }, revision, fontState, painted });
   while (paintedMeshCache.length > MAX_PAINTED_MESHES) paintedMeshCache.shift();
   // On a large body every stroke keeps a whole mesh: the oldest go once the faces kept pass the budget, the last two

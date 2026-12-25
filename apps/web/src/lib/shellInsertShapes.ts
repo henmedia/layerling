@@ -5,6 +5,7 @@ import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { SHELL_INSERT_RULE, shellInsertForSolids, type ShellInsertError, type ShellInsertFrontKind, type ShellInsertKnobKind } from "@/lib/shellInsert";
 import type { ShellRailKind } from "@/lib/shellRailLimits";
 import { canonicalizeShape, shapeDepth } from "@/lib/workplaneShapes";
+import { noteManifoldFault } from "@/lib/manifoldHandle";
 import type { ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /** How far in front of its box a loose insert is laid, in mm. */
@@ -57,7 +58,8 @@ export async function shellInsertForShapes(divided: WorkplaneShape, smooth: Work
     const shape = splitShapeFromWorldPositions(smooth, positions, createLocalId(`${smooth.id}-insert`), options.name);
     if (!shape) return { error: "tooSmall" };
     return { insert: canonicalizeShape({ ...shape, hidden: false, insertFor: { body: smooth.id, ...(options.rule !== undefined ? { rule: options.rule } : {}) } }), height: result.height, plate: result.plate, play: result.play };
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error);
     return { error: "kernel" };
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);

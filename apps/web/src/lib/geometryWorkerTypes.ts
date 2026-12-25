@@ -25,8 +25,10 @@ export type GeometryWorkerResponse =
     buffers: Float64Array[];
     /** The view's geometry for each of resultMeshes(task, result), in that order (lib/importedMeshDisplay.ts). */
     displays: Array<PreparedImportedMeshDisplay | null>;
+    /** The kernel's memory gave out on the way, though there is an answer: the worker is replaced. */
+    kernelLost?: boolean;
   }
-  | { requestId: number; ok: false; message: string; name: string }
+  | { requestId: number; ok: false; message: string; name: string; kernelLost?: boolean }
   /** How far a long task got (0 to 1), sent now and then before its answer; the layer check sends it. */
   | { requestId: number; progress: number };
 

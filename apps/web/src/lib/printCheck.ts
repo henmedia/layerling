@@ -14,6 +14,7 @@ import { overlappingExportClusters, type ExportBounds } from "@/lib/exportUnion"
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { surfaceMeshReport } from "@/lib/surfaceTextureMesh";
 import { isSupportRib } from "@/lib/supportRibMark";
+import { noteManifoldFault } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -521,7 +522,7 @@ function sectionArea(solid: ManifoldSolid, y: number, created: ManifoldSolid[]) 
   try {
     return Math.max(0, section.area());
   } finally {
-    section.delete();
+    disposeManifold(section);
   }
 }
 
@@ -564,7 +565,9 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
       let solid: ManifoldSolid | null = null;
       try {
         solid = shapeToManifoldSolid(runtime, shape, created);
-      } catch {
+      } catch (error) {
+        // Not this body's fault, and every body after it would be left out with it: the check says what happened.
+        if (noteManifoldFault(error)) throw error;
         solid = null;
       }
       if (solid) created.push(solid);

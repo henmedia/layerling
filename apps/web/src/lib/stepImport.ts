@@ -1,6 +1,7 @@
 import type { WorkplaneShape } from "@/types/layerling";
 import { importedShapeFromTriangleSoup } from "@/lib/stlImport";
-import { loadBrepWithOcct, occtKernel } from "@/lib/brepKernel";
+import { dropOcctKernel, loadBrepWithOcct, occtKernel } from "@/lib/brepKernel";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 
 export async function importedShapeFromStep(fileName: string, buffer: ArrayBuffer): Promise<WorkplaneShape> {
   const brep = await loadBrepWithOcct();
@@ -12,12 +13,18 @@ export async function importedShapeFromStep(fileName: string, buffer: ArrayBuffe
   const mark = occt?.checkpoint();
   try {
     return await readStep(brep, fileName, buffer);
+  } catch (error) {
+    // Here, for every caller: a saved design with a STEP file in it reads it on the page, where the next export or import
+    // ran on the kernel this one broke.
+    if (isKernelMemoryFault(error)) dropOcctKernel();
+    throw error;
   } finally {
     if (occt && mark !== undefined && occtKernel() === occt) {
       try {
         occt.releaseSince(mark);
-      } catch {
-        // A kernel that broke during the read was dropped by the caller; the error that stopped it is the one to report.
+      } catch (error) {
+        // The read is whole, but no other may run on a kernel that broke letting it go.
+        if (isKernelMemoryFault(error)) dropOcctKernel();
       }
     }
   }
@@ -74,6 +81,8 @@ async function readStep(brep: Awaited<ReturnType<typeof loadBrepWithOcct>>, file
   const normalized = brep.translate(flipped, [-(minX + maxX) / 2, -minY, -(minZ + maxZ) / 2]);
   const exported = brep.exportSTEP(normalized);
   const stepText = exported.ok ? await exported.value.text() : undefined;
+  // The triangles are read, so the body comes in without its exact shape; nothing more is asked of a kernel that broke.
+  if (!exported.ok && isKernelMemoryFault(exported.error.message)) dropOcctKernel();
 
   const shape = importedShapeFromTriangleSoup(fileName, positions, hasNormals ? normals : undefined, "step");
   if (shape.importedMesh && stepText) {

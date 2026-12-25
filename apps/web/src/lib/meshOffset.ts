@@ -1,6 +1,7 @@
 import type { ManifoldToplevel } from "manifold-3d";
 import { disposeManifold, manifoldFromMeshData, manifoldMeshToPositions } from "@/lib/editorBooleans";
 import { getManifoldRuntime, meshForShape, type ManifoldSolid } from "@/lib/editorMeshCore";
+import { noteManifoldFault } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -59,7 +60,8 @@ export async function meshOffsetPositions(shape: WorkplaneShape, distance: numbe
     // Shrunk to nothing, or not grown at all: no offset.
     if (result.status() !== "NoError" || result.isEmpty() || !(shrink ? after < before && after > 0 : after > before)) return { failed: true };
     return { positions: manifoldMeshToPositions(result.getMesh()) };
-  } catch {
+  } catch (error) {
+    if (noteManifoldFault(error)) throw error;
     return { failed: true };
   } finally {
     created.forEach(disposeManifold);

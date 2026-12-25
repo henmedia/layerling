@@ -375,15 +375,18 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
       }));
     return { shapes, assembly: true, tree, ...(joinedFrom ? { joinedFrom } : {}) };
   } finally {
+    let broken = false;
     handles.forEach((handle) => {
-      try { kernel.release(handle); } catch { /* already released with its document */ }
+      // Already released with its document, or the kernel is broken.
+      try { kernel.release(handle); } catch (error) { broken ||= isKernelMemoryFault(error); }
     });
     // Closing must not hide the error that stopped the read, nor lose parts already read; a kernel it finds broken
     // is dropped, so the next read starts a fresh one (Antigravity).
     try {
       doc.close();
     } catch (error) {
-      if (isKernelMemoryFault(error)) dropOcctKernel();
+      broken ||= isKernelMemoryFault(error);
     }
+    if (broken) dropOcctKernel();
   }
 }
