@@ -3,6 +3,7 @@ import manifoldModule from "manifold-3d";
 import * as THREE from "three";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { coloredGroupAsPaintedBody, readyForGroupColors } from "@/components/workplane/groupColorsAsPaint";
+import { partColorJobsDone } from "@/components/workplane/partColorJobs";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { buildPartColoredMeshGeometry, flushGroupDisplayMerges, forgetGroupDisplayMeshes, getPartColoredMeshGeometry, MAX_PART_COLORINGS_PER_MESH, onGroupDisplayReady, partColoredGeometryCache, partColorsDrawn, rebuildShapes } from "@/components/workplane/viewportShapeObjects";
 import { EXPORT_PICTURE_DEADLINE_MS, exportThumbnail } from "@/lib/backupDownload";
@@ -474,6 +475,22 @@ describe("the colours of a large cut group with a painted part", () => {
     rebuildShapes(state, [shape], [], true);
     await picture;
     expect(partColorsDrawn(state)).toBeNull();
+  });
+
+  it.each([["with the edge tools open", true], ["without them", false]])("are let go again of a bundle that could not be drawn, %s", async (_name, edges) => {
+    const [state, one] = [view(), group("whole")];
+    const broken = { ...one, id: "broken", multicolor: undefined, groupedShapes: undefined, importedMesh: { ...one.importedMesh!, get positions(): never { throw new Error("cannot be drawn"); } } } as unknown as WorkplaneShape;
+    const inside = copiesOf(one, 10);
+    const bundle = { ...group("bundle"), importedMesh: undefined, multicolor: undefined, groupOperation: "bundle", groupedShapes: [...inside, broken] } as unknown as WorkplaneShape;
+    inside.slice(0, 8).forEach((shape) => getPartColoredMeshGeometry(shape));
+    expect(() => rebuildShapes(state, [bundle], [], edges)).toThrow("cannot be drawn");
+    await settled();
+    expect(state.shapeLayer.children).toHaveLength(0);
+    expect(partColorJobsDone()).toBeNull();
+    expect(partColorsDrawn(state)).toBeNull();
+    rebuildShapes(state, [], [], edges);
+    inside.forEach((shape) => getPartColoredMeshGeometry(shape));
+    expect(partColoredGeometryCache.get(one.importedMesh!)!.size).toBeLessThanOrEqual(MAX_PART_COLORINGS_PER_MESH);
   });
 
   // Run once with 150 seeds; these are enough to go red without the rules (colorsNoLongerSought, colorsInUse).

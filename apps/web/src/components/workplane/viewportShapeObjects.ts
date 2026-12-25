@@ -2854,13 +2854,16 @@ export function withColorPreviewSuspended<T>(state: ThreeState | null, run: () =
 export function rebuildShapes(...[state, shapes, ...rest]: Parameters<typeof drawShapes>) {
   if (!state) return;
   const drawn: DrawnColors[] = [];
+  const asked = new Set<object>();
   drawnColors = drawn;
+  askedColorMeshes = asked;
   try {
     drawShapes(state, shapes, ...rest);
   } finally {
     drawnColors = null;
-    // Also where a body could not be drawn: those before it are.
-    settleDrawnColors(state, [...drawn, ...[...state.shapeRecords.values()].flatMap((record) => recordColors.get(record) ?? [])]);
+    askedColorMeshes = null;
+    // Also where a body could not be drawn: those before it are, and what it asked for itself is let go again.
+    settleDrawnColors(state, [...drawn, ...[...state.shapeRecords.values()].flatMap((record) => recordColors.get(record) ?? [])], asked);
   }
 }
 
@@ -2895,10 +2898,11 @@ function drawShapes(
     state.officialShapes = visibleShapes;
     visibleShapes.forEach((shape) => {
       const depthRank = shapeRank.get(shape.id) ?? 0;
-      const object = createShapeObject(shape, selected.has(shape.id), () => {
+      const { object, colors } = withDrawnColors(() => createShapeObject(shape, selected.has(shape.id), () => {
         state.needsRender = true;
-      }, false, undefined, depthRank);
+      }, false, undefined, depthRank));
       state.shapeLayer.add(object);
+      drawnColors?.push(...colors);
     });
 
     rebuildSelectionHelpers(state, shapes, selectedIds, workplane);
@@ -2956,13 +2960,9 @@ function drawShapes(
     }
 
     if (!record) {
-      const others = drawnColors;
-      const colors: DrawnColors[] = [];
-      drawnColors = colors;
-      const object = createShapeObject(shape, selectedShape, () => {
+      const { object, colors } = withDrawnColors(() => createShapeObject(shape, selectedShape, () => {
         state.needsRender = true;
-      }, true, undefined, depthRank);
-      drawnColors = others;
+      }, true, undefined, depthRank));
       state.shapeLayer.add(object);
       record = {
         object,
@@ -5275,6 +5275,21 @@ type DrawnColors = { mesh: GroupDisplayMesh; parts: WorkplaneShape[]; key: numbe
  */
 let drawnColors: DrawnColors[] | null = null;
 
+/** Every mesh the drawing going on has asked colours for, also for a body that then could not be drawn. */
+let askedColorMeshes: Set<object> | null = null;
+
+/** Draws one body, with the colours of its own: they count only once it stands in the view. */
+function withDrawnColors(draw: () => THREE.Group) {
+  const others = drawnColors;
+  const colors: DrawnColors[] = [];
+  drawnColors = colors;
+  try {
+    return { object: draw(), colors };
+  } finally {
+    drawnColors = others;
+  }
+}
+
 /** Those of the bodies drawn last, by their record: a body left as it was is not asked again. */
 const recordColors = new WeakMap<ShapeRenderRecord, DrawnColors[]>();
 
@@ -5292,14 +5307,15 @@ const colorsInUse = new WeakMap<object, Set<number | string>>();
 function noteDrawnColors(mesh: GroupDisplayMesh, parts: WorkplaneShape[], key: number | string, owed: boolean) {
   if (!drawnColors) return;
   drawnColors.push({ mesh, parts, key, owed });
+  askedColorMeshes?.add(mesh);
   colorsInUse.set(mesh, (colorsInUse.get(mesh) ?? new Set()).add(key));
 }
 
 /** After a drawing: what it does not use any more can go, and nobody needs to find it. */
-function settleDrawnColors(state: ThreeState, drawn: DrawnColors[]) {
+function settleDrawnColors(state: ThreeState, drawn: DrawnColors[], asked: Set<object>) {
   const before = viewColors.get(state) ?? [];
   viewColors.set(state, drawn);
-  const meshes = new Set([...before, ...drawn].map(({ mesh }) => mesh));
+  const meshes = new Set([...asked, ...[...before, ...drawn].map(({ mesh }) => mesh)]);
   meshes.forEach((mesh) => colorsInUse.delete(mesh));
   drawn.forEach(({ mesh, key }) => colorsInUse.set(mesh, (colorsInUse.get(mesh) ?? new Set()).add(key)));
   meshes.forEach((mesh) => dropColorsNotInUse(mesh));

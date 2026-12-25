@@ -28929,27 +28929,28 @@ export function LayerlingEditor({
   const imageExportRunningRef = useRef(false);
   const exportViewImage = useCallback(async (exportName: string, options: ViewImageOptions, destination: ExportDestination = "download") => {
     if (imageExportRunningRef.current) return;
-    await window.layerlingColorsDrawn?.();
-    if (imageExportRunningRef.current) return;
-    const dataUrl = window.layerlingCaptureImage?.(options) ?? "";
-    const comma = dataUrl.indexOf(",");
-    if (!dataUrl.startsWith("data:image/png") || comma < 0) {
-      setNotice(t("status.imageFailed"), true);
-      return;
-    }
-    const binary = atob(dataUrl.slice(comma + 1));
-    const bytes = new Uint8Array(binary.length);
-    for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
     imageExportRunningRef.current = true;
-    const savedOn = await deliverExportFile(projectExportFileName(exportName, "png"), new Blob([bytes], { type: "image/png" }), "image/png", destination).catch((error: unknown) => {
-      setNotice(error instanceof Error ? localizedError(error.message) : t("status.imageFailed"), true);
-      return undefined;
-    }).finally(() => {
+    try {
+      await window.layerlingColorsDrawn?.().catch(() => undefined);
+      const dataUrl = window.layerlingCaptureImage?.(options) ?? "";
+      const comma = dataUrl.indexOf(",");
+      if (!dataUrl.startsWith("data:image/png") || comma < 0) {
+        setNotice(t("status.imageFailed"), true);
+        return;
+      }
+      const binary = atob(dataUrl.slice(comma + 1));
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+      const savedOn = await deliverExportFile(projectExportFileName(exportName, "png"), new Blob([bytes], { type: "image/png" }), "image/png", destination).catch((error: unknown) => {
+        setNotice(error instanceof Error ? localizedError(error.message) : t("status.imageFailed"), true);
+        return undefined;
+      });
+      if (savedOn === undefined) return;
+      setTopPanel(null);
+      setNotice(savedOn ?? t("status.imageSaved"));
+    } finally {
       imageExportRunningRef.current = false;
-    });
-    if (savedOn === undefined) return;
-    setTopPanel(null);
-    setNotice(savedOn ?? t("status.imageSaved"));
+    }
   }, [deliverExportFile, setNotice]);
 
   /**
