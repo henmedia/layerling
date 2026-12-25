@@ -16,6 +16,8 @@ import type { BlendDetail } from "@/types/layerling";
 const CELLS: Record<BlendDetail, { width: number; side: number }> = { coarse: { width: 5, side: 50 }, medium: { width: 8, side: 75 }, fine: { width: 12, side: 110 } };
 /** With more cells than this round the fill's surface they get larger: time and memory. */
 const MAX_CELLS = 100_000;
+/** Cells along a side of the whole grid at most: with more the numbers of its edges are no longer exact. */
+const MAX_SIDE = 65_536;
 
 /**
  * The smooth minimum of any number of distances, over k: the same as the smallest once the others are further off by more
@@ -40,7 +42,7 @@ export function smoothMin(distances: readonly number[], k: number) {
 }
 
 /** A part's mesh to measure distances from, with the directions that tell inside from out at its faces, edges and corners. */
-type Part = { bvh: MeshBVH; box: THREE.Box3; faces: Float64Array; edges: Float64Array; corners: Float64Array };
+type Part = { bvh: MeshBVH; box: THREE.Box3; faces: Float64Array; edges: Float64Array; corners: Float64Array; /** The last place it was measured from, how far away that was, and its point nearest to it. */ last: { from: THREE.Vector3; distance: number; point: THREE.Vector3 } };
 
 function measuredPart(solid: Manifold): Part {
   const { vertProperties, numProp, triVerts, mergeFromVert, mergeToVert } = solid.getMesh();
@@ -75,7 +77,7 @@ function measuredPart(solid: Manifold): Part {
       beside.set(key, t + k);
     }
   }
-  return { bvh, box: bvh.getBoundingBox(new THREE.Box3()), faces, edges, corners };
+  return { bvh, box: bvh.getBoundingBox(new THREE.Box3()), faces, edges, corners, last: { from: new THREE.Vector3(), distance: -Infinity, point: new THREE.Vector3() } };
 }
 
 const nearest = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
@@ -83,8 +85,12 @@ const cornersOf = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()
 const share = new THREE.Vector3();
 
 /** The distance to a part, negative inside. Nearest to an edge or a corner, the faces round it say together which it is. */
-function signedDistance({ bvh, faces, edges, corners }: Part, p: THREE.Vector3) {
-  const near = bvh.closestPointToPoint(p, nearest)!;
+function signedDistance(part: Part, p: THREE.Vector3) {
+  const { bvh, faces, edges, corners, last } = part;
+  // One place asked for lies close to the one before, so what was nearest there bounds the search from here.
+  const near = (last.distance > -Infinity && bvh.closestPointToPoint(p, nearest, 0, last.point.distanceTo(p) * (1 + 1e-6) + 1e-9)) || bvh.closestPointToPoint(p, nearest)!;
+  last.from.copy(p);
+  last.point.copy(near.point);
   const index = bvh.geometry.index!.array, position = bvh.geometry.attributes.position.array;
   const t = near.faceIndex * 3;
   cornersOf.forEach((corner, k) => corner.fromArray(position, index[t + k] * 3));
@@ -97,7 +103,13 @@ function signedDistance({ bvh, faces, edges, corners }: Part, p: THREE.Vector3) 
   }
   const { x, y, z } = near.point;
   const out = from[start] * (p.x - x) + from[start + 1] * (p.y - y) + from[start + 2] * (p.z - z);
-  return out < 0 ? -near.distance : near.distance;
+  last.distance = out < 0 ? -near.distance : near.distance;
+  return last.distance;
+}
+
+/** What a part is away at least, without measuring: from its box, and from the last place it was measured from. */
+function leastDistance({ box, last }: Part, p: THREE.Vector3) {
+  return Math.max(box.distanceToPoint(p) || -Infinity, last.distance - last.from.distanceTo(p));
 }
 
 /** How far the fill's surface is laid inside the blended one: in the blend just enough to meet the walls at an angle that joins cleanly, and where the blend ends more, so that it does not run along a curved wall and leave splinters there. */
@@ -111,24 +123,55 @@ const STEEPEST = 1.4;
 /**
  * The fill as one function, negative inside: what lies under the blended surface where two parts are both near, down to a
  * little below the surface of the parts. Where it ends beside the blend and below, it ends inside a part. With `blended`
- * it is the blended surface alone.
+ * it is the blended surface alone. Only its sign and what is close to zero are exact: `room` says up to about how many
+ * cells away, the more the slower.
  */
-function fillOf(parts: Part[], radius: number, cell: number) {
+function fillOf(parts: Part[], radius: number, cell: number, room: number) {
   const unit = Math.min(cell, radius / 10);
   const p = new THREE.Vector3();
   const distances: number[] = [];
+  const others: Part[] = [];
+  /** With the nearest part `least` away, a part further off than this changes nothing: neither the blend nor where the fill ends. */
+  const beyond = (least: number) => Math.max(least, 0) + radius + (2 * Math.min(DEPTH, Math.max(0, -least / cell)) + room) * cell;
+  // Only the parts near a place are measured from there, or every point would look at all of a hundred parts: the space is
+  // divided into boxes, and each keeps the parts that count anywhere in it, the nearest first.
+  const boxSide = Math.max(radius, 8 * cell);
+  const boxes = new Map<number, Part[]>();
+  const middle = new THREE.Vector3();
+  const partsNear = (x: number, y: number, z: number) => {
+    const [i, j, k] = [Math.floor(x / boxSide), Math.floor(y / boxSide), Math.floor(z / boxSide)];
+    const key = i + BOX_ROW / 2 + BOX_ROW * (j + BOX_ROW / 2 + BOX_ROW * (k + BOX_ROW / 2));
+    let near = boxes.get(key);
+    if (!near) {
+      middle.set(i + 0.5, j + 0.5, k + 0.5).multiplyScalar(boxSide);
+      const sorted = parts.map((part) => ({ part, away: part.box.distanceToPoint(middle) })).sort((a, b) => a.away - b.away);
+      let least = Infinity;
+      for (const { part, away } of sorted) if (away < least) least = Math.min(least, signedDistance(part, middle));
+      // From the middle to a corner the nearest part may come as much closer as another one gets further away.
+      const reach = Math.max(least, 0) + radius + (2 * DEPTH + room) * cell + Math.sqrt(3) * boxSide;
+      boxes.set(key, near = sorted.filter(({ away }) => away <= reach).map(({ part }) => part));
+    }
+    return near;
+  };
   const at = (x: number, y: number, z: number, blended = false) => {
     p.set(x, y, z);
     distances.length = 0;
     let least = Infinity, second = Infinity;
-    for (const part of parts) {
-      // Too far off to count: how far its box is away will do.
-      const away = part.box.distanceToPoint(p);
-      const distance = away > Math.max(least, 0) + radius ? away : signedDistance(part, p);
+    const measure = (part: Part) => {
+      const distance = signedDistance(part, p);
       distances.push(distance);
       if (distance < least) [least, second] = [distance, least];
       else if (distance < second) second = distance;
+    };
+    // The nearest part first, then of the others only those near enough beside it.
+    others.length = 0;
+    for (const part of partsNear(x, y, z)) {
+      if (leastDistance(part, p) >= least) others.push(part);
+      else measure(part);
     }
+    for (const part of others) if (leastDistance(part, p) <= beyond(least)) measure(part);
+    // Whatever was left out is at least this far away. The distance to its box instead would jump from point to point.
+    second = Math.min(second, beyond(least));
     const joined = second < least + radius ? smoothMin(distances, radius) : least;
     if (blended) return joined;
     const added = Math.min(1, (least - joined) / unit);
@@ -140,6 +183,9 @@ function fillOf(parts: Part[], radius: number, cell: number) {
   };
   return at;
 }
+
+/** Boxes along each axis that have a number of their own. */
+const BOX_ROW = 2 ** 17;
 
 type Fill = ReturnType<typeof fillOf>;
 type Grid = { min: THREE.Vector3; cell: number; /** Cells along a side of the whole cube, a power of two. */ side: number };
@@ -326,19 +372,18 @@ export function blendSolids(runtime: ManifoldToplevel, solids: readonly Manifold
     const box = parts.reduce((all, part) => all.union(part.box), new THREE.Box3());
     const longest = Math.max(...box.getSize(new THREE.Vector3()).toArray());
     const around = longest + 2 * radius;
-    let cell = Math.min(radius / CELLS[detail].width, longest / CELLS[detail].side);
+    let cell = Math.max(Math.min(radius / CELLS[detail].width, longest / CELLS[detail].side), around / MAX_SIDE);
     for (;;) {
       const side = 2 ** Math.ceil(Math.log2(around / cell));
       // A little off the middle, so that the grid's points lie on no face or edge of a part.
       const min = box.getCenter(new THREE.Vector3()).subScalar((side * cell) / 2).add(new THREE.Vector3(0.0137, 0.0271, 0.0193).multiplyScalar(cell));
-      const fill = fillOf(parts, radius, cell);
       const grid = { min, cell, side };
-      const cubes = cubesOnSurface(fill, grid);
+      const cubes = cubesOnSurface(fillOf(parts, radius, cell, 12), grid);
       if (!cubes) {
         cell *= 1.5;
         continue;
       }
-      const { vertices, triangles } = fillMesh(fill, grid, cubes);
+      const { vertices, triangles } = fillMesh(fillOf(parts, radius, cell, 1), grid, cubes);
       if (!triangles.length) return runtime.Manifold.union([...solids]);
       const union = keep(runtime.Manifold.union([...solids]));
       const raw = keep(new runtime.Manifold(new runtime.Mesh({ numProp: 3, vertProperties: Float32Array.from(vertices), triVerts: Uint32Array.from(triangles) })));

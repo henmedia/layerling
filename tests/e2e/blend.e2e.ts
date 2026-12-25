@@ -1,8 +1,9 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
-import { buildBlendShapeFromSelection, canBlendShapes, restoreGroupedChildren, restoreGroupedChildrenForEdges } from "@/lib/editorBooleans";
+import { MeshBVH } from "three-mesh-bvh";
+import { buildBlendShapeFromSelection, canBlendShapes, restoreGroupedChildren, restoreGroupedChildrenForEdges, widestRadiusOfBlend } from "@/lib/editorBooleans";
 import { defaultBlendRadius, widestBlendRadius } from "@/lib/blendLimits";
-import { smoothMin } from "@/lib/blendShapes";
+import { blendSolids, smoothMin } from "@/lib/blendShapes";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { groupShowsPartColors } from "@/lib/groupColors";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
@@ -112,6 +113,9 @@ describe("Blend (#2166)", () => {
     const made = await blend(balls, { radius: 40 });
     expect(made.blendRadius).toBe(10);
     expect([solidOf(made).decompose().length, solidOf(made).genus()]).toEqual([1, 0]);
+    // Properties offers no more than that, also for parts that have been made larger or smaller with the blend.
+    expect(widestRadiusOfBlend(made)).toBeCloseTo(10, 6);
+    expect(widestRadiusOfBlend({ ...made, width: made.width! / 2, depth: made.depth! / 2, height: made.height / 2 })).toBeCloseTo(5, 6);
     expect(widestBlendRadius([body("plate", "box", 200, { height: 1 }), body("post", "cylinder", 10, { height: 40 })])).toBe(40);
   }, 60_000);
 
@@ -124,6 +128,37 @@ describe("Blend (#2166)", () => {
     expect(smoothMin([1, 2], 3)).toBeCloseTo(1 - (3 - 1) ** 2 / 12, 12);
     expect(smoothMin([9, 1, 4.5], 3)).toBe(1);
   }, 60_000);
+
+  it("measures the same with a tilted part in any order, whose box reaches further than itself", () => {
+    const parts = [
+      runtime.Manifold.cube([12, 12, 12], true),
+      runtime.Manifold.cylinder(16, 4, 4, 48).rotate([35, 20, 0]).translate([5, 3, 2]),
+      runtime.Manifold.sphere(6, 48).translate([-6, 2, 3]),
+    ];
+    const [one, other] = [parts, [...parts].reverse()].map((solids) => blendSolids(runtime, solids, 3, "medium"));
+    expect([one.status(), one.genus(), one.numTri()]).toEqual(["NoError", 0, other.numTri()]);
+    expect(one.volume()).toBeCloseTo(other.volume(), 6);
+  }, 60_000);
+
+  it("joins rods of three metres over half a millimetre", () => {
+    const rod = () => runtime.Manifold.cube([3000, 1, 1]);
+    const solid = blendSolids(runtime, [rod(), rod().translate([0, 1, 1])], 0.5, "fine");
+    expect([solid.status(), solid.decompose().length, solid.genus()]).toEqual(["NoError", 1, 0]);
+  }, 60_000);
+
+  it("measures from a part only where it is near, or a hundred of them took three minutes", () => {
+    const asked = vi.spyOn(MeshBVH.prototype, "closestPointToPoint");
+    const row = (count: number) => {
+      asked.mockClear();
+      const solid = blendSolids(runtime, Array.from({ length: count }, (_, i) => runtime.Manifold.cube([4, 4, 4]).translate([i * 5, 0, 0])), 2, "coarse");
+      expect(solid.status()).toBe("NoError");
+      return asked.mock.calls.length;
+    };
+    const [few, many] = [row(6), row(24)];
+    asked.mockRestore();
+    // Four times the parts and four times the places between them, but not sixteen times the work.
+    expect(many / few).toBeLessThan(7);
+  }, 120_000);
 
   it("lets the worker know when the kernel ran out of memory", async () => {
     const union = vi.spyOn(runtime.Manifold, "union").mockImplementation(() => { throw new WebAssembly.RuntimeError("memory access out of bounds"); });

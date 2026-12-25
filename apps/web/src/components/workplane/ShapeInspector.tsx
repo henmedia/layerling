@@ -476,6 +476,7 @@ import { SurfacePatternPicker } from "@/components/workplane/SurfacePatternPicke
 import { QR_BYTE_CAPACITY, qrByteLength, qrTextFits, type QrCodeSettings } from "@/lib/qrCode";
 import { ENERGY_CHAIN_SIZES, energyChainLength, energyChainSpec, linksForLength, MAX_CHAIN_PIN_PLAY, maxChainLinks, MIN_CHAIN_LINKS, MIN_CHAIN_PIN_PLAY, normalizeEnergyChain } from "@/lib/energyChain";
 import { BLEND_DETAILS, BLEND_RADIUS } from "@/lib/blendLimits";
+import { widestRadiusOfBlend } from "@/lib/editorBooleans";
 import type { EnergyChainSettings, EnergyChainSize } from "@/types/layerling";
 import type { ToolInsertSettings } from "@/lib/toolInsert";
 import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, foldingHandleMaxPin, foldingHandleMinReach, foldingHandleSize, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
@@ -16521,6 +16522,8 @@ export function BlendCard({ shape, workspace, disabled, onChange, onInteractionA
     if (radius !== null && radius !== shape.blendRadius) onChange({ radius });
   };
   const longest = Math.max(shape.width ?? shape.size, shape.depth ?? shape.size, shape.height);
+  // More than the parts have use for is brought down to that anyway: offered, it sprang back after a build for nothing.
+  const widest = useMemo(() => widestRadiusOfBlend(shape), [shape]);
   return (
     <div className="property-card" data-help-section-all="intersection">
       <div className="property-list cylinder-wrap-body">
@@ -16529,8 +16532,8 @@ export function BlendCard({ shape, workspace, disabled, onChange, onInteractionA
           label={t("inspector.blendRadius")}
           value={draft ?? shape.blendRadius ?? BLEND_RADIUS.min}
           min={BLEND_RADIUS.min}
-          max={Math.min(BLEND_RADIUS.max, Math.max(10, Math.ceil(longest / 2)))}
-          typedMax={BLEND_RADIUS.max}
+          max={Math.min(widest, Math.max(10, Math.ceil(longest / 2)))}
+          typedMax={widest}
           step={0.5}
           workspace={workspace}
           disabled={disabled}
