@@ -31,6 +31,7 @@ export function OffsetPanel({
   workspace,
   busy,
   error,
+  onSimplify,
   appliedFeatureCount,
   reversibleFeatureCount,
   historyOptions,
@@ -57,6 +58,8 @@ export function OffsetPanel({
   workspace: WorkplaneWorkspaceSettings;
   busy: boolean;
   error: string | null;
+  /** Opens Simplify mesh on the body that had too many triangles to be offset. */
+  onSimplify?: () => void;
   /** The treatments the body already has, to revert or edit (#237). */
   appliedFeatureCount: number;
   reversibleFeatureCount: number;
@@ -184,7 +187,13 @@ export function OffsetPanel({
         </div>
       ) : null}
 
-      {error ? <div className="edge-modifier-error" role="alert">{error} <NoticeHelpLink message={error} /></div> : null}
+      {error ? <div className="edge-modifier-error" role="alert">{error} <NoticeHelpLink message={error} />
+        {onSimplify ? (
+          <div className="tool-next-step">
+            <button type="button" data-testid="offset-simplify" disabled={busy} onClick={onSimplify}>{t("contextMenu.simplify")}</button>
+          </div>
+        ) : null}
+      </div> : null}
       <div className="edge-modifier-footer">
         <button type="button" className="secondary" disabled={busy} onClick={onCancel}>{t("common.cancel")}</button>
         <button type="button" className="primary" disabled={busy} onClick={onApply}>

@@ -1,0 +1,301 @@
+// @vitest-environment jsdom
+import { beforeAll, describe, expect, it } from "vitest";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { OcctKernel } from "occt-wasm";
+import type { CrossSection } from "manifold-3d";
+import { buildGroupedShapeFromSelection, buildIntersectionShapeFromSelection, restoreGroupedChildren, shapeToManifoldSolid } from "@/lib/editorBooleans";
+import { getManifoldRuntime, meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
+import { cadShapeFromSketchProfile } from "@/lib/editorSketchCad";
+import { offsetThroughOutlines, outlineOffsetPlan, type JoinParts } from "@/lib/outlineOffset";
+import { cadSketchRegions } from "@/lib/sketchCadProfile";
+import { sketchCadDeflection } from "@/lib/sketchCadDeflection";
+import type { SketchCadBuildRequest } from "@/lib/sketchCadTypes";
+import { pathWire } from "@/lib/sketchCadWire";
+import { sketchProfileFromSvg } from "@/lib/svgSketch";
+import { textOffsetAsFill } from "@/lib/textFillChoice";
+import { loadTextFonts } from "@/lib/textFonts";
+import type { ShellEdges, SketchProfile, SketchStroke, WorkplaneShape } from "@/types/layerling";
+
+/*
+ * Offset and Cut out through a body's outline (Facebook group, 25.12.2026): a text with a line, a sketch, an SVG and a
+ * group of them, each far over the 3,000 triangles the mesh way takes. What comes out must be the part grown by the
+ * distance and nothing else: the clearance is measured all round, and the outline is held against the part's own outline
+ * offset, so a sliver too many shows as well as room too little.
+ */
+
+let runtime: Awaited<ReturnType<typeof getManifoldRuntime>>;
+let kernel: OcctKernel;
+
+/** The sketch worker, with the real CAD kernel, in this process. */
+class InProcessSketchWorker {
+  onmessage: ((event: MessageEvent) => void) | null = null;
+  constructor() {
+    queueMicrotask(() => this.onmessage?.({ data: { type: "kernel-ready" } } as MessageEvent));
+  }
+  postMessage(request: SketchCadBuildRequest) {
+    queueMicrotask(() => this.onmessage?.({ data: this.answer(request) } as MessageEvent));
+  }
+  answer(request: SketchCadBuildRequest) {
+    try {
+      if (request.type !== "build" || request.stroke || request.revolve || request.sweep || request.loft) throw new Error("Only plain extrusions here");
+      const solids = cadSketchRegions(request.profile).map((region) => {
+        const face = kernel.makeFace(pathWire(kernel, region.outer));
+        return kernel.extrude(region.holes.length ? kernel.addHolesInFace(face, region.holes.map((hole) => pathWire(kernel, hole))) : face, 0, request.height, 0);
+      });
+      const solid = solids.length === 1 ? solids[0] : kernel.makeCompound(solids);
+      const deflection = sketchCadDeflection(request.profile);
+      const mesh = kernel.tessellate(solid, { linearDeflection: deflection.linear, angularDeflection: deflection.angular });
+      return { type: "built", requestId: request.requestId, positions: new Float32Array(mesh.positions), normals: new Float32Array(mesh.normals), indices: new Uint32Array(mesh.indices), triangleCount: mesh.triangleCount, brep: kernel.toBREP(solid), deflection };
+    } catch (error) {
+      return { type: "error", requestId: request.requestId, message: error instanceof Error ? error.message : String(error) };
+    } finally {
+      kernel.releaseAll();
+    }
+  }
+  terminate() {}
+}
+
+beforeAll(async () => {
+  (globalThis as unknown as { Worker: unknown }).Worker = InProcessSketchWorker;
+  setManifoldAssetBase(pathToFileURL(resolve("apps/web/public") + "/").href);
+  runtime = await getManifoldRuntime();
+  kernel = await OcctKernel.init({ wasm: join(dirname(fileURLToPath(import.meta.resolve("occt-wasm"))), "occt-wasm.wasm") });
+  await loadTextFonts();
+}, 60_000);
+
+const D = 0.2;
+const joinParts: JoinParts = async (parts) => (await buildGroupedShapeFromSelection(parts, 500_000)).group;
+const noExact = () => Promise.reject(new Error("no exact body"));
+const triangles = (shape: WorkplaneShape) => meshForShape(shape).faces.length;
+const stroke = (align: SketchStroke["align"], width: number, extra: Partial<SketchStroke> = {}): SketchStroke => ({ align, width, join: "round", cap: "flat", ...extra });
+
+function text(extra: Partial<WorkplaneShape> = {}): WorkplaneShape {
+  return { id: "t", name: "Text", kind: "text", color: "#cf101b", x: 5, z: -3, elevation: 1, rotation: 0, width: 60, depth: 14, size: 60, height: 3, text: "Name", ...extra } as WorkplaneShape;
+}
+
+/** A toothed disc with a round hole: `teeth` teeth, so 2 x `teeth` corners. */
+function toothed(teeth: number, radius = 40, tooth = 1): SketchProfile {
+  const points: SketchProfile["points"] = [];
+  const segments: SketchProfile["segments"] = [];
+  const ring = (count: number, at: (index: number) => [number, number], tag: string) => {
+    for (let index = 0; index < count; index += 1) {
+      const [x, z] = at(index);
+      points.push({ id: `${tag}${index}`, x, z, mode: "corner" });
+      segments.push({ id: `${tag}s${index}`, kind: "line", startId: `${tag}${index}`, endId: `${tag}${(index + 1) % count}` });
+    }
+  };
+  ring(teeth * 2, (index) => {
+    const angle = (index / teeth) * Math.PI;
+    const r = radius + (index % 2 ? tooth : 0);
+    return [r * Math.cos(angle), r * Math.sin(angle)];
+  }, "o");
+  ring(48, (index) => [10 * Math.cos((index / 48) * 2 * Math.PI), 10 * Math.sin((index / 48) * 2 * Math.PI)], "i");
+  return { points, segments };
+}
+
+/** The outline seen from above, holes and all, in x and -z. */
+function outlineOf(shape: WorkplaneShape): CrossSection {
+  const solid = shapeToManifoldSolid(runtime, shape, [])!;
+  expect(solid.status()).toBe("NoError");
+  const { min, max } = solid.boundingBox();
+  const upright = solid.rotate([90, 0, 0]);
+  const cut = upright.slice((min[1] + max[1]) / 2);
+  [solid, upright].forEach((item) => item.delete());
+  return cut;
+}
+
+/** The area where the body's outline and the part's own outline moved by `by` are not the same, over that outline's length. */
+function outlineError(part: WorkplaneShape, moved: WorkplaneShape, by: number, edges: ShellEdges = "round") {
+  const from = outlineOf(part);
+  const wanted = from.offset(by, edges === "sharp" ? "Miter" : "Round", 4, 64);
+  const got = outlineOf(moved);
+  const more = got.subtract(wanted);
+  const less = wanted.subtract(got);
+  const length = wanted.toPolygons().reduce((sum, ring) => sum + ring.reduce((part, [x, y], index) => part + Math.hypot(x - ring[(index + 1) % ring.length][0], y - ring[(index + 1) % ring.length][1]), 0), 0);
+  const error = (more.area() + less.area()) / length;
+  [from, wanted, got, more, less].forEach((item) => item.delete());
+  return error;
+}
+
+/** The room between the part and the cavity its grown copy leaves in a block. */
+function roomInCavity(part: WorkplaneShape, grown: WorkplaneShape) {
+  const body = shapeToManifoldSolid(runtime, part, [])!;
+  const cutter = shapeToManifoldSolid(runtime, grown, [])!;
+  expect(cutter.status()).toBe("NoError");
+  const { min, max } = cutter.boundingBox();
+  const block = runtime.Manifold.cube([max[0] - min[0] + 20, max[1] - min[1] + 20, max[2] - min[2] + 20], false).translate([min[0] - 10, min[1] - 10, min[2] - 10]);
+  const host = block.subtract(cutter);
+  const room = body.minGap(host, 2);
+  [body, cutter, block, host].forEach((solid) => solid.delete());
+  return room;
+}
+
+function expectGrownBy(part: WorkplaneShape, grown: WorkplaneShape | null, by = D) {
+  expect(grown).not.toBeNull();
+  expect(roomInCavity(part, grown!)).toBeGreaterThan(by - 0.01);
+  expect(roomInCavity(part, grown!)).toBeLessThan(by + 0.01);
+}
+
+function expectLevels(part: WorkplaneShape, moved: WorkplaneShape, by: number) {
+  expect(moved.height).toBeCloseTo(part.height + 2 * by, 3);
+  expect(moved.elevation ?? 0).toBeCloseTo((part.elevation ?? 0) - by, 3);
+}
+
+describe("a text with a line round its letters", () => {
+  const LONG = "The quick brown fox jumps over the lazy dog";
+  const strokes: [string, SketchStroke][] = [
+    ["Wider", stroke("grow", 0.4)],
+    ["Wider with mitred corners", stroke("grow", 0.4, { join: "miter" })],
+    ["Narrower", stroke("shrink", 0.15)],
+    ["Outline", stroke("center", 0.6)],
+    ["Outer line", stroke("outside", 0.6)],
+    ["Inner line", stroke("inside", 0.3)],
+  ];
+  it.each(strokes)("%s: a long text gets the clearance all round, and nothing else", async (_name, textStroke) => {
+    const part = text({ text: LONG, width: 240, depth: 12, size: 240, textStroke });
+    expect(triangles(part)).toBeGreaterThan(3000);
+    const grown = await offsetThroughOutlines(part, D, false, "round", joinParts);
+    expectGrownBy(part, grown);
+    expectLevels(part, grown!, D);
+    if (textStroke.join !== "miter") expect(outlineError(part, grown!, D)).toBeLessThan(0.012);
+  }, 60_000);
+
+  it("stays a text where the fill can say it, and goes by the outline where it cannot", () => {
+    const fill = (align: SketchStroke["align"], shrink = false) => textOffsetAsFill(text({ textStroke: stroke(align, 0.6) }), D, shrink, "round")?.textStroke;
+    expect(fill("grow")).toMatchObject({ align: "grow", width: 0.8 });
+    expect(fill("center")).toMatchObject({ align: "center", width: 1 });
+    expect(fill("shrink", true)).toMatchObject({ align: "shrink", width: 0.8 });
+    // A hairline lost to Narrower does not come back, nor does a counter that Wider closed open again.
+    for (const [align, shrink] of [["shrink", false], ["grow", true], ["center", true], ["outside", false], ["inside", false]] as const) expect(fill(align, shrink), `${align} ${shrink}`).toBeUndefined();
+  });
+
+  it("does not bring back what Narrower took away", async () => {
+    // Thin strokes go at this width; adding the numbers up would have drawn them again.
+    const part = text({ textStroke: stroke("shrink", 0.5), text: "Name" });
+    const grown = await offsetThroughOutlines(part, D, false, "round", joinParts);
+    expect(outlineError(part, grown!, D)).toBeLessThan(0.012);
+  });
+
+  it("shrinks a wider text", async () => {
+    const part = text({ textStroke: stroke("grow", 0.5) });
+    const smaller = await offsetThroughOutlines(part, D, true, "round", joinParts);
+    expectLevels(part, smaller!, -D);
+    expect(outlineError(part, smaller!, -D)).toBeLessThan(0.012);
+  });
+});
+
+describe("an extruded sketch or SVG", () => {
+  it("grows and shrinks far over the triangle limit, as an exact body", async () => {
+    const part = await cadShapeFromSketchProfile(toothed(420), 4);
+    expect(triangles(part)).toBeGreaterThan(3000);
+    const started = performance.now();
+    const grown = await offsetThroughOutlines({ ...part, id: "disc", name: "Disc", elevation: 2 }, D, false, "round", joinParts);
+    const took = performance.now() - started;
+    expect(grown).toMatchObject({ id: "disc", name: "Disc" });
+    expect(grown!.cadBrep).toBeTruthy();
+    expect(took).toBeLessThan(20_000);
+    expectGrownBy({ ...part, elevation: 2 }, grown);
+    expect(outlineError(part, grown!, D)).toBeLessThan(0.012);
+    const smaller = await offsetThroughOutlines(part, D, true, "sharp", joinParts);
+    expectLevels(part, smaller!, -D);
+    expect(outlineError(part, smaller!, -D, "sharp")).toBeLessThan(0.012);
+  }, 90_000);
+
+  it("takes the 2D kernel's own body where the CAD kernel cannot build the outline", async () => {
+    const part = await cadShapeFromSketchProfile(toothed(420), 4);
+    const grown = await offsetThroughOutlines(part, D, false, "round", joinParts, { extrude: noExact });
+    expect(grown!.cadBrep).toBeUndefined();
+    expectGrownBy(part, grown);
+    expect(outlineError(part, grown!, D)).toBeLessThan(0.012);
+  }, 60_000);
+
+  it("takes an SVG with many small pieces", async () => {
+    const dots = Array.from({ length: 90 }, (_, index) => `<circle cx="${(index % 15) * 6 + 4}" cy="${Math.floor(index / 15) * 6 + 4}" r="2"/>`).join("");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="92mm" height="40mm" viewBox="0 0 92 40">${dots}</svg>`;
+    const drawing = sketchProfileFromSvg(svg) as unknown as { profile?: SketchProfile } & SketchProfile;
+    const part = await cadShapeFromSketchProfile(drawing.profile ?? drawing, 2);
+    expect(triangles(part)).toBeGreaterThan(3000);
+    expectGrownBy(part, await offsetThroughOutlines(part, D, false, "round", joinParts));
+  }, 90_000);
+
+  it("keeps the turn, the mirror and the stretch of the body", async () => {
+    const plain = await cadShapeFromSketchProfile(toothed(9, 14, 3), 4);
+    for (const extra of [
+      { rotation: 25, rotationX: 90 },
+      { rotation: 200, rotationX: 40, rotationZ: -15 },
+      { mirrorX: true, rotation: 30 },
+      { width: plain.width * 2, depth: plain.depth * 0.7 },
+    ] as Partial<WorkplaneShape>[]) {
+      const part = { ...plain, x: 7, z: -11, elevation: 3, ...extra };
+      const grown = await offsetThroughOutlines(part, D, false, "round", joinParts);
+      expectGrownBy(part, grown);
+    }
+  }, 60_000);
+
+  it("keeps the height when it goes sideways only", async () => {
+    const part = await cadShapeFromSketchProfile(toothed(9, 14, 3), 4);
+    const wider = await offsetThroughOutlines(part, 1, false, "sharp", joinParts, { sideways: true });
+    expectLevels(part, wider!, 0);
+    expect(outlineError(part, wider!, 1, "sharp")).toBeLessThan(0.012);
+  });
+
+  it("leaves everything that is no plain extrusion to the CAD kernel", async () => {
+    const part = await cadShapeFromSketchProfile(toothed(9, 14, 3), 4);
+    const others: Partial<WorkplaneShape>[] = [
+      { extrudeTwist: 20 },
+      { taperTopWidth: 10 },
+      { sketchOperation: "revolve" },
+      { sketchOperation: "sweep" },
+      { edgeTreatments: [{ id: "e", kind: "fillet", edgeIds: [1], amount: 1 }] as unknown as WorkplaneShape["edgeTreatments"] },
+    ];
+    for (const extra of others) expect(outlineOffsetPlan(runtime, { ...part, ...extra }, D, false, "round"), JSON.stringify(extra)).toBeNull();
+    expect(await offsetThroughOutlines({ ...part, kind: "box", sketchProfile: undefined, importedMesh: undefined }, D, false, "round", joinParts)).toBeNull();
+    expect(await offsetThroughOutlines(text({ bevel: 0.5 }), D, false, "round", joinParts)).toBeNull();
+    // Nothing is left of a body thinner than twice the distance.
+    expect(await offsetThroughOutlines(part, 2.5, true, "round", joinParts)).toBeNull();
+  });
+});
+
+describe("a group of flat bodies", () => {
+  const texts = () => [
+    text({ id: "a", text: "Grandmother's kitchen", width: 130, size: 130, depth: 13, z: -20 }),
+    text({ id: "b", text: "since nineteen eighty-four", width: 130, size: 130, depth: 10, z: 0, textStroke: stroke("grow", 0.3) }),
+    text({ id: "c", text: "open every day but Sunday", width: 130, size: 130, depth: 10, z: 20, textStroke: stroke("center", 0.5) }),
+  ];
+
+  it("grows several texts together over the triangle limit", async () => {
+    const group = (await joinParts(texts()))!;
+    expect(triangles(group)).toBeGreaterThan(3000);
+    const grown = await offsetThroughOutlines(group, D, false, "round", joinParts);
+    expect(grown!.id).toBe(group.id);
+    expect(grown!.groupedShapes).toHaveLength(3);
+    expectGrownBy(group, grown);
+    expectLevels(group, grown!, D);
+  }, 120_000);
+
+  it("grows a group in a group, moved and turned as a whole", async () => {
+    const inner = (await joinParts(texts().slice(1)))!;
+    const outer = (await joinParts([texts()[0], inner]))!;
+    const part = { ...outer, x: outer.x + 12, rotation: 35, elevation: 6 };
+    expectGrownBy(part, await offsetThroughOutlines(part, D, false, "round", joinParts));
+  }, 120_000);
+
+  it("leaves a group with a hole, an intersection and a shrunk group to the other ways", async () => {
+    const plate = await cadShapeFromSketchProfile(toothed(9, 30, 3), 4);
+    const label = text({ id: "hole", width: 30, size: 30, depth: 8, x: 0, z: 18, elevation: -1, height: 8, hole: true });
+    const cut = (await joinParts([plate, label]))!;
+    expect(restoreGroupedChildren(cut).some((part) => part.hole)).toBe(true);
+    // Part by part the letters would have grown with the plate: a wider cut where a grown body has a narrower one.
+    expect(await offsetThroughOutlines(cut, D, false, "round", joinParts)).toBeNull();
+    const nested = (await joinParts([cut, text({ id: "far", z: 60 })]))!;
+    expect(await offsetThroughOutlines(nested, D, false, "round", joinParts)).toBeNull();
+    const common = (await buildIntersectionShapeFromSelection([plate, { ...plate, id: "other", x: plate.x + 5 }], 500_000)) as unknown as { group: WorkplaneShape | null };
+    expect(common.group).not.toBeNull();
+    expect(await offsetThroughOutlines({ ...common.group!, groupOperation: "intersection" }, D, false, "round", joinParts)).toBeNull();
+    expect(await offsetThroughOutlines((await joinParts(texts().slice(0, 2)))!, D, true, "round", joinParts)).toBeNull();
+    // And a group with a part that is not flat.
+    const boxed = (await joinParts([plate, { id: "box", name: "Box", kind: "box", color: "#111111", x: 60, z: 0, elevation: 0, size: 10, width: 10, depth: 10, height: 10, rotation: 0 } as WorkplaneShape]))!;
+    expect(await offsetThroughOutlines(boxed, D, false, "round", joinParts)).toBeNull();
+  }, 120_000);
+});

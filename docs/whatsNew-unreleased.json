@@ -105,5 +105,20 @@
       "de": "In der Textform stehen Prozent-, Währungs- und Gradzeichen jetzt auf der richtigen Seite ihrer Zahl, und mehrere Zahlen in einer Zeile behalten ihre Reihenfolge, so wie ein Browser sie zeigt.\n\nEin früher angelegter Text ändert sich, sobald du ihn bearbeitest.",
       "da": "I tekstformen står procent-, valuta- og gradtegn nu på den rigtige side af deres tal, og flere tal på samme linje beholder deres rækkefølge, sådan som en browser viser dem.\n\nEn tekst, du har lavet tidligere, ændrer sig, når du redigerer den."
     }
+  },
+  {
+    "title": {
+      "en": "Cut out long texts and logos with clearance",
+      "de": "Lange Texte und Logos mit Spiel ausschneiden",
+      "da": "Skær lange tekster og logoer ud med luft"
+    },
+    "body": {
+      "en": "Long texts, texts with an outline, sketches, SVGs and groups of them can now be cut out of a body with clearance, however many triangles they have. Before, they were refused above 3,000.\n\nIf an imported part is still too dense, the window has a button that opens \"Simplify mesh\" for exactly that part.",
+      "de": "Lange Texte, Texte mit Kontur, Skizzen, SVGs und Gruppen daraus lassen sich jetzt mit Spiel aus einem Körper ausschneiden, egal wie viele Dreiecke sie haben. Bisher war bei 3.000 Schluss.\n\nIst ein importiertes Teil trotzdem zu dicht, öffnet ein Knopf im Fenster „Netz vereinfachen“ genau für dieses Teil.",
+      "da": "Lange tekster, tekster med kontur, skitser, SVG'er og grupper af dem kan nu skæres ud af et legeme med luft omkring, uanset hvor mange trekanter de har. Før var grænsen 3.000.\n\nEr en importeret del stadig for tæt, åbner en knap i vinduet \"Forenkl mesh\" for netop den del."
+    },
+    "guide": {
+      "section": "cutOut"
+    }
   }
 ]

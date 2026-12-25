@@ -81,6 +81,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Kernel, groups and export
 
+- **Cut out and Offset: any lettering, sketch or SVG gets its clearance (Facebook group, Anas MA and Ramy Ashraf):** Cutting a long text out of a body with 0.2 mm of room was refused for its many triangles, and the message sent you to "Simplify mesh", which cannot be chosen for a text or with two bodies selected. A text with an outline, an outer or inner line, or letters made wider or narrower, an extruded sketch, an SVG, and a group of these without holes now grow through their outlines, however many triangles they have. The clearance measures within 0.01 mm all round, and the result stays an exact body where the CAD kernel can build the outline. Offset goes the same way when the kernel cannot, and there single bodies also shrink. For a mesh that is still too dense, the Cut out and Offset windows have a "Simplify mesh…" button that opens the tool on that very body, and a right-click on one of several selected bodies offers it too. A text or shape without a mesh of its own is told which settings help instead.
+
 - When the browser runs out of memory for the solid kernel, layerling now says so and recovers by itself: the next group, split, lid or mold works again without reloading the page. Before, the message was a raw "table index is out of bounds" or blamed the mesh ("could not group", "the mesh has gaps").
 
 - Print check, layer check and clearance check no longer pass over parts when the memory runs out in the middle. Before, the clearance check could report no collision although it had not looked at all parts.

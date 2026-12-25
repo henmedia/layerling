@@ -46,23 +46,41 @@ export function textLineSettingsInView(textStroke: unknown): boolean {
 }
 
 /**
- * A plain text offset as a text, for the letters whose body the kernel cannot offset - an A, B, M, N,
+ * The fill a text has once its body is `distance` larger (smaller) all round, or null where no fill of the letters is
+ * that body. "Wider" grown and "Narrower" shrunk add up, and an outline grown is a wider outline. The other way about
+ * they do not (Facebook group, 25.12.2026): letters made narrower and then grown are not letters made less narrow, as a
+ * hairline that went with the first does not come back, nor does a counter that closed open again; and a line outside
+ * or inside the letters grows on both of its sides, which no such line does. Those go by the outline itself (outlineOffset.ts).
+ */
+function offsetTextStroke(textStroke: unknown, distance: number, shrink: boolean, edges: ShellEdges): SketchStroke | null {
+  const stroke = normalizeSketchStroke(textStroke);
+  const align = shrink ? "shrink" : "grow";
+  if (!stroke) return { width: distance, align, join: edges === "sharp" ? "miter" : "round", cap: "flat" };
+  // The corners stay the line's own: round ones round a mitred body would cut into its corners.
+  if (stroke.align === align) return { ...stroke, width: stroke.width + distance };
+  return stroke.align === "center" && !shrink ? { ...stroke, width: stroke.width + 2 * distance } : null;
+}
+
+/**
+ * A text offset as a text, for the letters whose body the kernel cannot offset - an A, B, M, N,
  * W or 9 (Discussion #1037): the letters made wider (narrower) by the distance, as the "Wider" fill
  * does with the letters' own outlines, and the text as much taller (lower) at both ends, about its
- * middle. Sharp edges give mitred corners, round ones round corners. Null for any other shape, a text
- * that already has a fill mode or rounded lettering, and a distance too small for a fill or too large
- * for the text's height. Sideways only (#1057), the text keeps its height and place.
+ * middle. Sharp edges give mitred corners, round ones round corners; a text with a fill mode keeps the corners
+ * its line has, and takes this way where the fill can say the same thing (offsetTextStroke). Null for any other
+ * shape, rounded lettering, and a distance too small for a fill or too large for the text's height. Sideways only
+ * (#1057), the text keeps its height and place.
  * Null as well for a text the fill does not move with the letters: a taper, twist or lean is set against the
  * box and the height, which both grow, and a key ring hole, its ear and the text on a tag's back keep their size
  * and place - cut out with a clearance, the part then touched its own cavity. Those go through the kernel.
  */
 export function textOffsetAsFill(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, sideways = false): WorkplaneShape | null {
-  if (shape.kind !== "text" || normalizeSketchStroke(shape.textStroke) || (shape.bevel ?? 0) > 0) return null;
+  if (shape.kind !== "text" || (shape.bevel ?? 0) > 0) return null;
   if (shapeHasShapeDeform(shape) || textKeyringsOf(shape).length > 0 || shape.textBack || shape.textBackFill) return null;
   const grownBy = sideways ? 0 : distance;
   const height = shape.height + (shrink ? -2 : 2) * grownBy;
   if (distance < MIN_SKETCH_STROKE_WIDTH || height <= 0) return null;
-  const textStroke: SketchStroke = { width: distance, align: shrink ? "shrink" : "grow", join: edges === "sharp" ? "miter" : "round", cap: "flat" };
+  const textStroke = offsetTextStroke(shape.textStroke, distance, shrink, edges);
+  if (!textStroke) return null;
   return { ...shape, ...textFillPatch(shape, { textStroke }), height, elevation: (shape.elevation ?? 0) + (shrink ? grownBy : -grownBy) };
 }
 
