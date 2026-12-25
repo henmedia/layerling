@@ -136,5 +136,30 @@ for (const server of ["the Node route", "store.php"] as const) {
       await fs.mkdir(path.join(store, "Kiste"));
       expect(await ask("POST", { path: "Kiste", renameTo: "\u212Aiste" })).toMatchObject({ status: 200, path: "\u212Aiste" });
     });
+
+    it("answers with the name a folder really got when it ends with a dot", async () => {
+      // Windows leaves the dot away; everywhere else it is part of the name.
+      const name = windows ? "Parts" : "Parts.";
+      expect(await ask("POST", { folder: "Parts." })).toMatchObject({ status: 201, path: name });
+      expect(await onDisk()).toEqual([name]);
+      expect((await ask("POST", { folder: "Parts." })).status).toBe(409);
+      // Restoring a backup goes on with the name as it was sent.
+      const saved = await ask("POST", { path: "Parts.", fileName: "Box.lyl" }, design.slice().buffer);
+      expect(saved).toMatchObject({ status: 201 });
+      expect(await onDisk(name)).toEqual(["Box.lyl"]);
+      await fs.mkdir(path.join(store, "Other"));
+      expect(await ask("POST", { path: "Other", renameTo: "Rest. ." })).toMatchObject({ status: 200, path: windows ? "Rest" : "Rest. ." });
+      expect((await ask("GET", {})).folders?.map((folder) => folder.name)).toEqual([name, windows ? "Rest" : "Rest. ."]);
+      expect((await ask("GET", { path: name })).projects?.map((project) => project.fileName)).toEqual(["Box.lyl"]);
+      expect((await ask("DELETE", { path: "Parts.", deleteFolder: "1", recursive: "1" })).status).toBe(200);
+      expect(await onDisk()).toEqual([windows ? "Rest" : "Rest. ."]);
+    });
+
+    it("takes a new folder for the same place as one that is being changed, dot at the end or not", async () => {
+      if (!windows) return;
+      await fs.writeFile(path.join(store, ".Parts.dir.lock"), "somebody else");
+      expect((await ask("POST", { folder: "Parts." })).status).toBe(409);
+      expect(await onDisk()).toEqual([]);
+    });
   });
 }

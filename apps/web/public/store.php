@@ -605,6 +605,10 @@ function resolve_folder(string $root, string $requested, bool $mustExist = true)
     if ($resolved === false) {
         $resolved = realpath($candidate);
     }
+    if ($resolved === false && DIRECTORY_SEPARATOR !== '/') {
+        // handle_create_folder has made "Parts." as "Parts" here, and a restored backup goes on with the name it asked for.
+        $resolved = realpath($root . DIRECTORY_SEPARATOR . implode(DIRECTORY_SEPARATOR, array_map('folder_name_on_disk', $segments)));
+    }
     if ($resolved === false || !is_dir($resolved)) {
         fail('That folder is not on the server', 404);
     }
@@ -1709,6 +1713,15 @@ function handle_list(string $root, string $folder, ?string $studentsRoot = null)
     ]);
 }
 
+/**
+ * The name a new folder gets on this server. Windows knows no name with dots or blanks at the end: mkdir() fails for
+ * "Parts.", and one that Node makes all the same can neither be opened nor deleted in the Explorer.
+ */
+function folder_name_on_disk(string $name): string
+{
+    return DIRECTORY_SEPARATOR === '/' ? $name : rtrim($name, '. ');
+}
+
 /** Whether $folder already holds something called $name, upper and lower case aside, other than what is called $except. */
 function name_taken_in(string $folder, string $name, ?string $except = null): bool
 {
@@ -1730,7 +1743,7 @@ function handle_create_folder(string $root, string $folder, string $name): void
     if (!same_origin()) {
         fail('Shared projects only accept same-origin changes', 403);
     }
-    $name = js_trim($name);
+    $name = folder_name_on_disk(js_trim($name));
     if (!folder_name_ok($name)) {
         fail('That folder name is not allowed', 400);
     }
@@ -1766,7 +1779,7 @@ function handle_rename_folder(string $root, string $folder, string $name): void
     if (dirname($folder) === $root && basename($folder) === 'Custom shapes') {
         fail('The custom shapes folder cannot be renamed', 400);
     }
-    $name = js_trim($name);
+    $name = folder_name_on_disk(js_trim($name));
     if (!folder_name_ok($name)) {
         fail('That folder name is not allowed', 400);
     }

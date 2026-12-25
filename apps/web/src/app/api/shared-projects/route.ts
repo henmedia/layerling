@@ -7,7 +7,7 @@ import { designMatchesQuery, designQuery, nameMatchesQuery } from "@/lib/designS
 import { inspectLylProjectPackage, LYL_LIMITS, LYL_MEDIA_TYPE } from "@/lib/lylProject";
 import { originMatchesRequest } from "@/lib/sameOrigin";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
-import { storeFolderNameProblem } from "@/lib/storeFolderName";
+import { storeFolderNameOnDisk, storeFolderNameProblem } from "@/lib/storeFolderName";
 import { normalizeDesignDescription } from "@/lib/designDescription";
 import { acquireStoreLock, folderIsHeld, folderPlace, freshLocksIn, insist, isStoreLockName, releaseStoreLocks, STALE_LOCK_MS, type HeldStoreLock } from "@/lib/storeLock";
 import { temporaryName, temporaryStarts } from "@/lib/storeTemporary";
@@ -314,6 +314,10 @@ async function resolveFolder(root: string, requested: string | null, mustExist =
     resolved = await fs.realpath(path.join(root, ...asWritten)).catch(() => null);
   }
   if (!resolved) resolved = await fs.realpath(candidate).catch(() => null);
+  if (!resolved && process.platform === "win32") {
+    // createFolder has made "Parts." as "Parts" here, and a restored backup goes on with the name it asked for.
+    resolved = await fs.realpath(path.join(root, ...segments.map((segment) => storeFolderNameOnDisk(segment, true)))).catch(() => null);
+  }
   // Windows names a folder that is just being removed outside the store until the last one looking at it is through.
   if (resolved?.includes("\\$Extend\\$Deleted\\")) resolved = null;
   const rootReal = await fs.realpath(root);
@@ -1120,10 +1124,11 @@ function nameTakenIn(entries: readonly string[], name: string, except?: string) 
 
 /** Creating a folder is the one write that touches no project at all. */
 async function createFolder(root: string, folder: string, name: string) {
-  const wanted = name.trim();
-  if (storeFolderNameProblem(wanted, []) !== null) throw new RequestFailure("That folder name is not allowed", 400);
-  const target = path.join(folder, wanted);
-  if (await pathExists(target)) {
+  const asked = name.trim();
+  if (storeFolderNameProblem(asked, []) !== null) throw new RequestFailure("That folder name is not allowed", 400);
+  const target = path.join(folder, storeFolderNameOnDisk(asked, process.platform === "win32"));
+  // "Parts." itself may be there on Windows from a version that still made it.
+  if (await pathExists(target) || await pathExists(path.join(folder, asked))) {
     throw new RequestFailure("A folder of that name is already there", 409);
   }
   const lock = await acquireLock(root, folderPlace(target));
@@ -1152,7 +1157,7 @@ function isCustomShapesFolder(root: string, folder: string) {
 async function renameFolder(root: string, folder: string, name: string) {
   if (folder === root) throw new RequestFailure("The store folder itself cannot be renamed", 400);
   if (isCustomShapesFolder(root, folder)) throw new RequestFailure("The custom shapes folder cannot be renamed", 400);
-  const wanted = name.trim();
+  const wanted = storeFolderNameOnDisk(name.trim(), process.platform === "win32");
   if (storeFolderNameProblem(wanted, []) !== null) throw new RequestFailure("That folder name is not allowed", 400);
   const current = path.basename(folder);
   if (wanted === current) throw new RequestFailure("That folder is already called that", 409);
