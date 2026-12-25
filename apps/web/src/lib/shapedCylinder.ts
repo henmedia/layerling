@@ -130,6 +130,54 @@ function outlinePoints(width: number, depth: number, side: number, widest: numbe
   ];
 }
 
+/** The most the outline may turn from one point of its table to the next, in radians, before the points move closer together there. */
+const TABLE_TURN = 0.1;
+
+/**
+ * How far along the outline each point of its table lies: evenly spaced, and on an outline with tight ends - a long oval, a
+ * narrow bean - closer where it turns. Evenly spaced the points passed a tight end by: 210 mm came out 0.12 mm short.
+ */
+function tablePlaces(dense: Point[], along: Float64Array) {
+  const count = dense.length;
+  const even = Array.from({ length: TABLE }, (_, i) => (along[count] * i) / TABLE);
+  const turned = new Float64Array(count + 1);
+  for (let i = 0; i < count; i += 1) {
+    const [a, b, c] = [dense[(i + count - 1) % count], dense[i], dense[(i + 1) % count]];
+    const [ux, uz, vx, vz] = [b.x - a.x, b.z - a.z, c.x - b.x, c.z - b.z];
+    // Half of a corner's turn belongs to the piece before it, half to the one after.
+    const half = Math.abs(Math.atan2(ux * vz - uz * vx, ux * vx + uz * vz)) / 2;
+    if (i > 0) turned[i] += half;
+    turned[i + 1] += half;
+    if (i === 0) turned[count] += half;
+  }
+  for (let i = 0; i < count; i += 1) turned[i + 1] += turned[i];
+  let slot = 0;
+  let last = 0;
+  let sharpest = 0;
+  for (let i = 1; i <= TABLE; i += 1) {
+    const want = (along[count] * i) / TABLE;
+    while (slot + 1 < count && along[slot + 1] < want) slot += 1;
+    const now = turned[slot] + ((turned[slot + 1] - turned[slot]) * (want - along[slot])) / Math.max(1e-12, along[slot + 1] - along[slot]);
+    sharpest = Math.max(sharpest, now - last);
+    last = now;
+  }
+  if (sharpest <= TABLE_TURN) return even;
+  // Half of the points go by the way, half by the turn.
+  const share = (i: number) => along[i] / along[count] + turned[i] / turned[count];
+  slot = 0;
+  let places = even.map((_, i) => {
+    const want = (2 * i) / TABLE;
+    while (slot + 1 < count && share(slot + 1) < want) slot += 1;
+    return along[slot] + ((along[slot + 1] - along[slot]) * (want - share(slot))) / Math.max(1e-12, share(slot + 1) - share(slot));
+  });
+  // Where the bend changes at once the points close up over a few: the spline between them runs on smoothly.
+  for (let round = 0; round < 8; round += 1) {
+    const before = places;
+    places = before.map((place, i) => (i === 0 ? 0 : (before[i - 1] + 2 * place + (i + 1 < TABLE ? before[i + 1] : along[count])) / 4));
+  }
+  return places;
+}
+
 function buildOutline(width: number, depth: number, side: number, widest: number, fullness: number): ShapedOutline {
   const dense = outlinePoints(width, depth, side, widest, fullness);
   const count = dense.length;
@@ -140,9 +188,10 @@ function buildOutline(width: number, depth: number, side: number, widest: number
   }
   const xs = new Float64Array(TABLE);
   const zs = new Float64Array(TABLE);
+  const places = tablePlaces(dense, along);
   let slot = 0;
   for (let i = 0; i < TABLE; i += 1) {
-    const want = (along[count] * i) / TABLE;
+    const want = places[i];
     while (along[slot + 1] < want) slot += 1;
     const part = (want - along[slot]) / Math.max(1e-12, along[slot + 1] - along[slot]);
     const next = dense[(slot + 1) % count];
