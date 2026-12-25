@@ -85,8 +85,10 @@ const ZERO_WIDTH_JOINER = "‍";
 const ZERO_WIDTH_NON_JOINER = "‌";
 
 /** Scripts written right to left: Hebrew, Arabic and its extensions, Syriac, Thaana, and the presentation forms. */
-const RTL = /[֐-׿؀-ۿ܀-ݏݐ-ݿހ-޿ࢠ-ࣿיִ-﷿ﹰ-﻿]/u;
-const MARK = /^\p{Mn}$/u;
+const RTL = /[֐-׿؀-ۿ܀-ݏݐ-ݿހ-޿ࢠ-ࣿיִ-﷿ﹰ-\ufefc\u200f]/u;
+const MARK = /^[\p{Mn}\p{Me}]$/u;
+/** Invisible marks that only steer the order of a line: they are not drawn. */
+const DIRECTION_MARK = /[\u061c\u200e\u200f]/g;
 const LETTER_OR_DIGIT = /^[\p{L}\p{N}]$/u;
 const MIRRORED: Record<string, string> = { "(": ")", ")": "(", "[": "]", "]": "[", "{": "}", "}": "{", "<": ">", ">": "<", "«": "»", "»": "«" };
 
@@ -114,10 +116,14 @@ export function textNeedsShaping(text: string) {
  */
 type Bidi = "L" | "R" | "AL" | "EN" | "AN" | "ES" | "ET" | "CS" | "N";
 
-const ARABIC_LETTER = /[\u0600-\u07bf\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff]/;
+const ARABIC_LETTER = /[\u0600-\u07bf\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufefc]/;
 const NUMBER_TERMINATOR = /[#$%\u00a2-\u00a5\u00b0\u00b1\u066a\u2030-\u2034\u20a0-\u20cf]/;
 
 function bidiClass(char: string): Bidi {
+  if (char === "\u200e") return "L";
+  if (char === "\u200f") return "R";
+  // A mark with no letter before it takes the direction around it.
+  if (MARK.test(char)) return "N";
   if (/[\u0660-\u0669\u066b\u066c]/.test(char)) return "AN";
   // The Persian digits count as European ones, as do superscripts and fractions, so they stay with their number.
   if (/[0-9\u06f0-\u06f9]|\p{No}/u.test(char)) return "EN";
@@ -200,7 +206,7 @@ function joinsPrevious(char: string) {
  * characters comes back unchanged.
  */
 export function shapeText(text: string, hasGlyph: (char: string) => boolean = () => true): string {
-  if (!textNeedsShaping(text)) return text;
+  if (!textNeedsShaping(text)) return text.replace(DIRECTION_MARK, "");
   if (text.includes("\n")) {
     return text.split(/(\r?\n)/).map((part, index) => (index % 2 === 1 ? part : shapeText(part, hasGlyph))).join("");
   }
@@ -258,5 +264,5 @@ export function shapeText(text: string, hasGlyph: (char: string) => boolean = ()
   return order.map((index) => {
     const { char, marks } = shaped[index];
     return (levels[index] === 1 ? MIRRORED[char] ?? char : char) + marks.join("");
-  }).join("");
+  }).join("").replace(DIRECTION_MARK, "");
 }

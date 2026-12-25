@@ -99,4 +99,27 @@ describe("numbers in right-to-left text", () => {
     expect(shapeText("Size מידה 10 mm")).toBe("Size 10 הדימ mm");
     expect(shapeText("שלום Model 10 20")).toBe("Model 10 20 םולש");
   });
+
+  it("leaves a text with only a byte order mark as it is", () => {
+    expect(textNeedsShaping("\ufeff50%")).toBe(false);
+  });
+
+  it("follows the invisible direction marks and does not draw them", () => {
+    expect(shapeText("שלום C++\u200e")).toBe("C++ םולש");
+    expect(shapeText("שלום a!\u200f b")).toBe("b !a םולש");
+    expect(shapeText("\u061cעברית")).toBe("תירבע");
+  });
+
+  it("does not take the direction from a mark that has no letter", () => {
+    expect(shapeText("\u05b0Hello שלום")).toBe("\u05b0Hello םולש");
+  });
+
+  it("keeps a keycap together in right-to-left text", () => {
+    expect(shapeText("שלום 1\ufe0f\u20e3 2\ufe0f\u20e3")).toBe("2\ufe0f\u20e3 1\ufe0f\u20e3 םולש");
+  });
+
+  it("does not draw direction marks in text without right-to-left letters either", () => {
+    expect(shapeText("C++\u200e")).toBe("C++");
+    expect(shapeText("שלום\nC++\u200e")).toBe("םולש\nC++");
+  });
 });
