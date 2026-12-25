@@ -185,7 +185,7 @@ import {
 } from "@/lib/bearingGeometry";
 import { MAX_TEXT_LENGTH } from "@/lib/textLength";
 import { DEFAULT_KEYHOLE_LIP, DEFAULT_KEYHOLE_SHANK, MIN_KEYHOLE_LIP, MIN_KEYHOLE_MARGIN } from "@/lib/keyholeShape";
-import { MAX_PROFILE_BAR_CLEARANCE, MIN_PROFILE_BAR_SLOT, MIN_PROFILE_BAR_WALL, normalizeProfileBarType, PROFILE_BAR_TYPES, profileBarLayout, profileBarStartFields, profileBarStartSize } from "@/lib/profileBar";
+import { MAX_PROFILE_BAR_CLEARANCE, MIN_PROFILE_BAR_SLOT, MIN_PROFILE_BAR_WALL, normalizeProfileBarType, PROFILE_BAR_TYPES, profileBarDefaultsForType, profileBarLayout, profileBarStartFields, profileBarStartSize } from "@/lib/profileBar";
 import { DEFAULT_ARROW_ANGLE, DEFAULT_ARROW_HEAD, DEFAULT_ARROW_HEAD_WIDTH, DEFAULT_ARROW_SHAFT, MAX_ARROW_ANGLE, MIN_ARROW_ANGLE, MIN_ARROW_HEAD, MIN_ARROW_SHAFT } from "@/lib/arrowShape";
 import { DEFAULT_HIRTH_BORE, DEFAULT_HIRTH_TEETH, MAX_HIRTH_TEETH, MIN_HIRTH_TEETH, MIN_HIRTH_TOOTH_HEIGHT, hirthBoreLimit, hirthToothHeightLimit } from "@/lib/hirthGeometry";
 
@@ -2184,7 +2184,7 @@ export function WorkspaceSettingsModal({
                                   <span>{field.label}</span>
                                   <select
                                     value={String(effectiveValue)}
-                                    onChange={(event) => patchShapeCustomization(selectedShapeKind, { [field.key]: event.currentTarget.value, ...(field.key === "arrowStyle" ? { width: undefined, depth: undefined } : {}) })}
+                                    onChange={(event) => patchShapeCustomization(selectedShapeKind, { [field.key]: event.currentTarget.value, ...(field.key === "arrowStyle" ? { width: undefined, depth: undefined } : field.key === "profileBarType" ? profileBarDefaultsForType(selectedShapeCustomization, normalizeProfileBarType(event.currentTarget.value)) : {}) })}
                                   >
                                     {field.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                                   </select>

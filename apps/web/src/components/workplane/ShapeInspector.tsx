@@ -219,7 +219,7 @@ import { brickSettingsPatch } from "@/lib/brickEdit";
 import { BRAILLE_GRADES, BRAILLE_ISO_DEFAULTS, BRAILLE_ISO_RANGES, BRAILLE_LIMITS, BRAILLE_MAX_TEXT_LENGTH, brailleIsIsoDefault, brailleIsoOutOfRangeKeys, brailleLayout, brailleSettings, normalizeBrailleGrade, normalizeBrailleNumber, normalizeBraillePlate, normalizeBrailleText, type BrailleFields, type BrailleGrade, type BrailleIsoKey } from "@/lib/braille";
 import { brailleSettingsPatch } from "@/lib/brailleEdit";
 import { isLiblouisLoaded, loadLiblouis, onLiblouisReady, translateBrailleGrade2, translateBrailleGrade2Sync } from "@/lib/brailleLiblouis";
-import { MAX_PROFILE_BAR_CLEARANCE, MIN_PROFILE_BAR_SLOT, MIN_PROFILE_BAR_WALL, normalizeProfileBarClearance, normalizeProfileBarType, PROFILE_BAR_OMEGA_HEIGHTS, PROFILE_BAR_OMEGA_WIDTH, PROFILE_BAR_SLOTTED_SIZES, PROFILE_BAR_TYPES, profileBarLayout, profileBarOmegaHeight, profileBarOmegaPatch, profileBarSlottedPatch, profileBarSlottedSize, profileBarTypePatch } from "@/lib/profileBar";
+import { MAX_PROFILE_BAR_CLEARANCE, MIN_PROFILE_BAR_SLOT, MIN_PROFILE_BAR_WALL, normalizeProfileBarClearance, normalizeProfileBarType, PROFILE_BAR_OMEGA_HEIGHTS, PROFILE_BAR_OMEGA_WIDTH, PROFILE_BAR_SLOTTED_SIZES, PROFILE_BAR_TYPES, type ProfileBarType, profileBarDefaultsForType, profileBarLayout, profileBarOmegaHeight, profileBarOmegaPatch, profileBarSlottedPatch, profileBarSlottedSize, profileBarTypePatch } from "@/lib/profileBar";
 import { MAX_VESA_HOLE, MAX_VESA_THICKNESS, MIN_VESA_HOLE, MIN_VESA_THICKNESS, VESA_SPACINGS, maxVesaCorner, normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, vesaLayout, vesaMinSize } from "@/lib/vesaPlate";
 import { DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_BORDER, normalizeWindowFrameBar, normalizeWindowFrameCount, WINDOW_FRAME_MAX_BAR, WINDOW_FRAME_MAX_CELLS, WINDOW_FRAME_MIN_BAR, WINDOW_FRAME_THIN_BAR, windowFrameLayout } from "@/lib/windowFrameLayout";
 import { DEFAULT_PIPE_CLAMP_WALL, MAX_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_SLOT_PITCH, MAX_PIPE_CLAMP_SLOT_WIDTH, MAX_PIPE_CLAMP_SPACER_THICKNESS, MIN_PIPE_CLAMP_SPACER_THICKNESS, normalizePipeClampSpacer, normalizePipeClampSpacerThickness, MIN_PIPE_CLAMP_SLOT_DEPTH, MIN_PIPE_CLAMP_SLOT_PITCH, MIN_PIPE_CLAMP_SLOT_WIDTH, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, MAX_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_SCREW_ROWS, MAX_PIPE_CLAMP_WALL, MIN_PIPE_CLAMP_DIAMETER, MIN_PIPE_CLAMP_GAP, MIN_PIPE_CLAMP_PLAY, MIN_PIPE_CLAMP_SCREW_ROWS, MIN_PIPE_CLAMP_WALL, normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampScrewRows, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSingleEar, normalizePipeClampSinkHead, normalizePipeClampWall, PIPE_CLAMP_SCREW_SIZES, pipeClampPlan } from "@/lib/pipeClamp";
@@ -10189,7 +10189,10 @@ export function ShapeInspector({
   // What each value would be on a shape of this kind made new, with the saved defaults: the
   // small arrow next to a changed value takes it back there.
   const tubeIsWasher = isTubeWasher(shape);
-  const propertyDefaults = useMemo(() => shapePropertyDefaults(shape.kind, workspace, shape.kind === "gridfinity" ? normalizeGridfinityType(shape.gridfinityType) : undefined, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts), [shape.kind, workspace, shape.gridfinityType, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts]);
+  const barType = shape.kind === "profileBar" ? normalizeProfileBarType(shape.profileBarType) : undefined;
+  const barWidth = barType ? shapeWidth(shape) : 0;
+  const barHeight = barType ? shape.height : 0;
+  const propertyDefaults = useMemo(() => shapePropertyDefaults(shape.kind, workspace, shape.kind === "gridfinity" ? normalizeGridfinityType(shape.gridfinityType) : undefined, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, barType && { type: barType, width: barWidth, height: barHeight }), [shape.kind, workspace, shape.gridfinityType, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, barType, barWidth, barHeight]);
   const savedDefaults = workspace.shapeCustomizations[shape.kind];
   const defaultsToSave = shapeDefaultsFromShape(shape, workspace.shapeCustomizations, printerPlay);
   const sameDefaults = JSON.stringify(defaultsToSave ?? null) === JSON.stringify(savedDefaults && Object.keys(savedDefaults).length > 0 ? savedDefaults : null);
@@ -15987,6 +15990,7 @@ function GridfinityCompartmentsCard({
 }
 
 type PropertyDefaultValues = ReadonlyMap<string, number | string | boolean>;
+const BAR_WALLS: ReadonlySet<string> = new Set(["profileBarWeb", "profileBarFlange", "profileBarRadius", "profileBarSlot", "profileBarBore"]);
 
 /**
  * The rows that follow the printer's play (printerPlay.ts) say "from your fit test" under them while their value is the
@@ -16009,13 +16013,15 @@ function withFitTestNotes(properties: ShapePropertyConfig[], kind: WorkplaneShap
  * different things in them. Null for a shape that is not made from the toolbar: a sketch,
  * a mesh, a group.
  */
-function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: WorkplaneWorkspaceSettings, gridfinityType?: GridfinityType, printerPlay: number | null = null, washer = false, vesaSpacing?: number, eggParts?: EggParts) {
+function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: WorkplaneWorkspaceSettings, gridfinityType?: GridfinityType, printerPlay: number | null = null, washer = false, vesaSpacing?: number, eggParts?: EggParts, bar?: { type: ProfileBarType; width: number; height: number }) {
   const asset = washer && (kind === "tube" || kind === "ring") ? washerAsset : shapeDefaultsAsset(kind, vesaSpacing);
   if (!asset) return null;
   try {
     // A tray (#837) is held to a tray made new, its floor starting at 1.2 mm, and a bin or baseplate to its own type
     // where the defaults make a tray.
-    const saved = workspace.shapeCustomizations[kind];
+    const stored = workspace.shapeCustomizations[kind];
+    // A profile bar is held to a new one of its own type: an omega or a slotted one has a size and walls of its own (Discussion #1959).
+    const saved = bar ? profileBarDefaultsForType(stored, bar.type) : stored;
     const tray = gridfinityType === "tray" || (gridfinityType !== undefined && normalizeGridfinityType(saved?.gridfinityType) === "tray");
     // A clearance that follows the printer's play goes back to what the play gives, as a shape made now starts with.
     const fresh = makeShapeFromAsset(asset, undefined, withPrinterPlay(kind, tray ? { ...saved, gridfinityType } : eggParts ? { ...saved, eggParts } : saved, printerPlay));
@@ -16025,6 +16031,16 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
     });
     // An egg is held to one of its own parts, whose joint has rows and a gap of its own (Discussion #3018).
     if (eggParts) main.set("eggParts", normalizeEggParts(saved?.eggParts));
+    if (bar) {
+      main.set("profileBarType", normalizeProfileBarType(stored?.profileBarType));
+      // Its walls start by its size: a rail 15 mm high has 1.5 mm, and nothing to take back.
+      const sized = makeShapeFromAsset(asset, undefined, { ...saved, width: bar.width, height: bar.height });
+      getShapeProperties(sized, () => undefined, workspace).forEach((property) => {
+        if (property.type !== "text" && BAR_WALLS.has(property.id)) main.set(property.id, property.value);
+      });
+      // "Own size" is no choice to go back to; width and height have arrows of their own.
+      if (main.get("profileBarSize") === "own") main.delete("profileBarSize");
+    }
     // Its gap and its bead as they are set, not as the new egg's own size cuts them short: propertyFallback holds them to this one's.
     if (main.has("eggGap") && fresh.eggGap !== undefined) main.set("eggGap", fresh.eggGap);
     if (main.has("eggBead") && fresh.eggBead !== undefined) main.set("eggBead", fresh.eggBead);

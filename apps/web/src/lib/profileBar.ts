@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { extrudeOutlineGeometry, type OutlinePoint } from "@/lib/outlineExtrusion";
-import type { WorkplaneShape } from "@/types/layerling";
+import type { ShapeCustomization, WorkplaneShape } from "@/types/layerling";
 
 /**
  * The profile bar (Discussion #3039): a straight bar with the section of a rolled or extruded profile - an I or H beam,
@@ -403,6 +403,19 @@ export function profileBarTypePatch(shape: ProfileBarSection, type: ProfileBarTy
   if (type === "omega") return profileBarOmegaPatch(PROFILE_BAR_OMEGA_HEIGHTS[0]);
   if (current === "slotted" || current === "omega") return profileBarStartFields(type, shape.width, shape.height);
   return { profileBarType: type };
+}
+
+const hasOwnMeasures = (type: ProfileBarType) => type === "slotted" || type === "omega";
+
+/**
+ * The saved defaults of the profile bar for a bar of this type. The slotted profile and the omega have a size and measures
+ * of their own: what was saved for another type says nothing about them, nor theirs about the others.
+ */
+export function profileBarDefaultsForType(saved: ShapeCustomization | undefined, type: ProfileBarType): ShapeCustomization {
+  const before = normalizeProfileBarType(saved?.profileBarType);
+  const kept = { ...saved, profileBarType: type };
+  if (before === type || !(hasOwnMeasures(before) || hasOwnMeasures(type))) return kept;
+  return { ...kept, width: undefined, height: undefined, profileBarWeb: undefined, profileBarFlange: undefined, profileBarRadius: undefined, profileBarSlot: undefined, profileBarBore: undefined };
 }
 
 /**
