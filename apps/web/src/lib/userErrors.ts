@@ -24,6 +24,10 @@ type ErrorRule = {
 export const ERROR_RULES: ErrorRule[] = [
   // A design from a newer layerling with something this one does not know yet (lylProject.ts).
   { pattern: /^This design was saved with layerling ([\d.]+), newer than this layerling ([\d.]+)/, key: "error.newerDesign", values: (m) => ({ saved: m[1], current: m[2] }) },
+  // A .lyl file that cannot be opened (lylProject.ts): saved by a newer layerling, something else altogether, or cut short.
+  { pattern: /requires a newer layerling/, key: "error.lylNewer" },
+  { pattern: /^This file is not a layerling project$|^\.lyl file is not a valid package$|^\.lyl package is missing project\.json$/, key: "error.lylForeign" },
+  { pattern: /^\.lyl file is empty$|^\.lyl package (is missing its ZIP directory$|directory (is|entry is) (truncated|malformed)$)|^(project\.json|Legacy JSON project) is malformed$|^Could not expand \.lyl package:|^'[^']+' (is damaged|holds more than its directory says)$|failed its integrity check$/, key: "error.lylDamaged" },
   // Saving a design in the browser (page.tsx): too big for the project file, or no room left
   { pattern: /exceeds the 64 MB project file limit|too many stored assets for the project format|too many undo states for the project format/i, key: "error.projectTooLarge" },
   // One mesh, one body's edges or one stored file too big for the format: the history is not what is in the way.

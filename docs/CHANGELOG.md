@@ -49,7 +49,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Files and saving
 
-- **Custom shapes that cannot be read are named with the reason**, for example that a newer layerling saved the file. Before, only the file names were listed.
+- **Custom shapes that cannot be read are named with the reason**, for example that a newer layerling saved the file. Before, only the file names were listed. A layerling file that cannot be opened now says in the chosen language whether it is damaged, no layerling file at all, or made with a newer version.
 - **Folders on the server:** "Box" is no longer made beside "box", which would be one folder on Windows and in a backup. A backup brought back, or a folder put on the server, goes on in the folder that is there.
 - Section view: with "Move with the camera" on, the cut follows zooming and panning much faster on large bodies. A step on 200,000 triangles takes 2 ms instead of 90 ms.
 
