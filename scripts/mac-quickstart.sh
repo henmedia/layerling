@@ -100,7 +100,8 @@ fi
 cd "$INSTALL_PATH" || stop "Cannot open $INSTALL_PATH."
 INSTALL_PATH="$(pwd)"
 
-if [ ! -d node_modules ]; then
+# npm writes this file last: a first run that was broken off leaves node_modules without it, half filled.
+if [ ! -f node_modules/.package-lock.json ]; then
   step "Installing dependencies (npm install)..."
   # --no-save: install exactly what package-lock.json lists without rewriting it, so
   # a different npm version leaves no "local change" that would block the next update.
