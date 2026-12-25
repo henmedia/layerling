@@ -104,7 +104,8 @@ export function largeFaceColors(group: WorkplaneShape): string[] | null {
   }
 }
 
-let lastLarge: { mesh: NonNullable<WorkplaneShape["importedMesh"]>; parts: WorkplaneShape[]; geometry: THREE.BufferGeometry | null } | null = null;
+/** The coloured mesh of the last large group, by its mesh: let go with the group, or for the next large one. */
+let lastLarge = new WeakMap<object, { parts: WorkplaneShape[]; geometry: THREE.BufferGeometry | null }>();
 
 /** Whether a group's mesh is cut into bands for its twist: its colours are found on the mesh itself, and go over to the bands. */
 const isTwisted = (group: WorkplaneShape) => Boolean(group.importedMesh) && shapeHasExtrudeDeform(group) && twistBandCount(group.extrudeTwist ?? 0) > 1;
@@ -136,11 +137,12 @@ function groupLook(group: WorkplaneShape): GroupLook | null {
       return { body: { ...withFaceColors({ ...withoutParts(group), kind: "mesh", color: "" }, quick), color }, cut: false, color };
     }
   }
-  if (large && (lastLarge?.mesh !== mesh || lastLarge.parts !== group.groupedShapes)) {
-    lastLarge?.geometry?.dispose();
-    lastLarge = { mesh, parts: group.groupedShapes, geometry: buildPartColoredMeshGeometry(mesh, group.groupedShapes) };
+  if (large && lastLarge.get(mesh)?.parts !== group.groupedShapes) {
+    // It is never drawn: nothing to free on the graphics card.
+    lastLarge = new WeakMap();
+    lastLarge.set(mesh, { parts: group.groupedShapes, geometry: buildPartColoredMeshGeometry(mesh, group.groupedShapes) });
   }
-  const geometry = large ? lastLarge!.geometry : getPartColoredMeshGeometry({ ...group, importedMesh: mesh });
+  const geometry = large ? lastLarge.get(mesh)!.geometry : getPartColoredMeshGeometry({ ...group, importedMesh: mesh });
   if (!geometry) return null;
   const position = geometry.getAttribute("position");
   const color = geometry.getAttribute("color");
