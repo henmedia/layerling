@@ -170,7 +170,7 @@ export function onGroupDisplayReady(listener: () => void) {
 /** For a group's signature: changes when its merged body (or its colours) is ready, so only that group is built again. */
 function groupDisplayRoundOf(shape: WorkplaneShape) {
   const shown = displayGroupMeshes.get(shape.id);
-  const colorRound = shown?.mesh ? partColorRounds.get(shown.mesh) : undefined;
+  const colorRound = shown?.mesh ? partColorRoundOf(shown.mesh, shape.groupedShapes) : undefined;
   return colorRound ? `${shown!.round}:${colorRound}` : shown?.round ?? 0;
 }
 
@@ -1205,7 +1205,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
       mesh: shapeResourceId(shape.importedMesh),
       // A cut group in its parts' colours carries them in the geometry.
       partColors: !shape.hole && groupShowsPartColors(shape) ? partsResourceKey(shape.groupedShapes) : 0,
-      partColorRound: partColorRounds.get(shape.importedMesh),
+      partColorRound: partColorRoundOf(shape.importedMesh, shape.groupedShapes),
       taper,
       deform,
       preserve: preservesEdgeTreatmentSize(shape)
@@ -5233,7 +5233,7 @@ export function getPartColoredMeshGeometry(shape: WorkplaneShape): THREE.BufferG
   const geometry = buildPartColoredMeshGeometry(mesh, parts);
   keepPartColoring(mesh, key, geometry);
   // Found here before the worker had them: it need not go on, and the view can show them.
-  if (callOffPartColorJob(mesh, key)) queueMicrotask(() => tellPartColorsFound(mesh));
+  if (callOffPartColorJob(mesh, key)) queueMicrotask(() => tellPartColorsFound(mesh, key));
   return geometry;
 }
 
@@ -5248,8 +5248,25 @@ function keepPartColoring(mesh: GroupDisplayMesh, key: number | string, geometry
   }
 }
 
-/** How often colours found in the worker came for a mesh: its group is drawn anew then (shapeGeometrySignature). */
-const partColorRounds = new WeakMap<object, number>();
+/**
+ * How often colours came later, or were given up, by mesh and parts: the group is drawn anew then
+ * (shapeGeometrySignature), and only it, as its copies share the mesh.
+ */
+const partColorRounds = new WeakMap<object, Map<number | string, number>>();
+
+const partColorRoundOf = (mesh: object, parts: WorkplaneShape[] | undefined) => {
+  const rounds = partColorRounds.get(mesh);
+  return rounds && parts?.length ? rounds.get(partColorKey(parts)) : undefined;
+};
+
+function nextPartColorRound(mesh: object, key: number | string) {
+  const rounds = partColorRounds.get(mesh) ?? new Map<number | string, number>();
+  partColorRounds.set(mesh, rounds.set(key, (rounds.get(key) ?? 0) + 1));
+  groupDisplayChanges += 1;
+}
+
+/** Whose colours each body showed last, by mesh and id. */
+const partColorsShown = new WeakMap<object, Map<string, number | string>>();
 
 /**
  * Above this many triangles the colours of a cut group with a painted part take the page about 100 ms or more
@@ -5279,14 +5296,13 @@ function partColorJobFor(mesh: GroupDisplayMesh, parts: WorkplaneShape[], keepLa
     }
     if (geometry) keepPartColoring(mesh, key, geometry);
     // Where the worker failed the view finds them itself, drawn again.
-    tellPartColorsFound(mesh);
+    tellPartColorsFound(mesh, key);
   });
 }
 
-/** Has the view draw the groups with this mesh again. */
-function tellPartColorsFound(mesh: GroupDisplayMesh) {
-  partColorRounds.set(mesh, (partColorRounds.get(mesh) ?? 0) + 1);
-  groupDisplayChanges += 1;
+/** Has the view draw the groups with this mesh and these parts again. */
+function tellPartColorsFound(mesh: GroupDisplayMesh, key: number | string) {
+  nextPartColorRound(mesh, key);
   groupDisplayListeners.forEach((listener) => listener());
 }
 
@@ -5296,8 +5312,14 @@ function tellPartColorsFound(mesh: GroupDisplayMesh) {
  */
 function partColoredMeshGeometryOrLater(shape: WorkplaneShape): THREE.BufferGeometry | null {
   const mesh = shape.importedMesh;
-  if (!mesh || !shape.groupedShapes?.length || !partColorsMayTakeLong(mesh, shape.groupedShapes) || !partColorJobFor(mesh, shape.groupedShapes)) return getPartColoredMeshGeometry(shape);
-  return [...partColoredGeometryCache.get(mesh)?.values() ?? []].reverse().find(Boolean) ?? null;
+  if (!mesh || !shape.groupedShapes?.length) return null;
+  const shown = partColorsShown.get(mesh) ?? new Map<string, number | string>();
+  if (!partColorsMayTakeLong(mesh, shape.groupedShapes) || !partColorJobFor(mesh, shape.groupedShapes)) {
+    partColorsShown.set(mesh, shown.set(shape.id, partColorKey(shape.groupedShapes)));
+    return getPartColoredMeshGeometry(shape);
+  }
+  const before = shown.get(shape.id);
+  return (before !== undefined && partColoredGeometryCache.get(mesh)?.get(before)) || null;
 }
 
 /**
@@ -5322,12 +5344,14 @@ export async function partColorsOffThread(mesh: GroupDisplayMesh, parts: Workpla
  * any more; null when there are none.
  */
 export function partColorsDrawn(state: Pick<ThreeState, "shapeRecords">): Promise<void> | null {
+  // Found, they are drawn a moment later, by React.
+  const waits = () => [...state.shapeRecords.values()].some(({ shape, geometrySignature }) => shape.groupedShapes?.length && shapeGeometrySignature(shape) !== geometrySignature);
   const found = partColorJobsDone();
-  return found && found.then(async () => {
-    // React draws the view again a moment later.
-    const waits = () => [...state.shapeRecords.values()].some(({ shape, geometrySignature }) => shape.groupedShapes?.length && shapeGeometrySignature(shape) !== geometrySignature);
-    for (let round = 0; round < 40 && (round === 0 || waits()); round += 1) await new Promise((resolve) => setTimeout(resolve, 25));
-  });
+  if (!found && !waits()) return null;
+  return (async () => {
+    await found;
+    for (let round = 0; round < 40 && waits(); round += 1) await new Promise((resolve) => setTimeout(resolve, 25));
+  })();
 }
 
 /** Calls off the colours of groups that are not among the bodies drawn any more, or have others now. */
@@ -5340,10 +5364,7 @@ function callOffColorsNotDrawn(shapes: readonly WorkplaneShape[]) {
 
 /** callOffPartColorJobs; a group whose colours were given up is drawn anew when it is there again. */
 function callOffColorsBut(wanted: (job: PartColorJob) => boolean) {
-  for (const mesh of callOffPartColorJobs(wanted)) {
-    partColorRounds.set(mesh, (partColorRounds.get(mesh) ?? 0) + 1);
-    groupDisplayChanges += 1;
-  }
+  callOffPartColorJobs(wanted).forEach(({ mesh, key }) => nextPartColorRound(mesh, key));
 }
 
 /** Set while the view draws the bodies on the plate: they alone are drawn again when colours come later. */

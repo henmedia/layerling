@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { coloredGroupAsPaintedBody, readyForGroupColors } from "@/components/workplane/groupColorsAsPaint";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
-import { buildPartColoredMeshGeometry, flushGroupDisplayMerges, forgetGroupDisplayMeshes, getPartColoredMeshGeometry, onGroupDisplayReady, partColoredGeometryCache, partColorsDrawn, rebuildShapes } from "@/components/workplane/viewportShapeObjects";
+import { buildPartColoredMeshGeometry, flushGroupDisplayMerges, forgetGroupDisplayMeshes, getPartColoredMeshGeometry, MAX_PART_COLORINGS_PER_MESH, onGroupDisplayReady, partColoredGeometryCache, partColorsDrawn, rebuildShapes } from "@/components/workplane/viewportShapeObjects";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -252,6 +252,71 @@ describe("the colours of a large cut group with a painted part", () => {
     rebuildShapes(state, [pair], []);
     expect(drawn(state, "u")).not.toBeNull();
     expect(meshes()).toBeLessThan(apart);
+  });
+
+  it("are each copy's own where copies share their mesh, however many there are", async () => {
+    const state = view();
+    const one = group("c0");
+    const colors = ["#00ff00", "#ffff00", "#00ffff", "#ff00ff", "#ffffff", "#101010", "#808080", "#ff8800", "#0088ff", "#88ff00"];
+    expect(colors.length).toBeGreaterThan(MAX_PART_COLORINGS_PER_MESH);
+    const copies = colors.map((color, index) => ({ ...repainted(one, color), id: `c${index}`, name: `c${index}` }));
+    rebuildShapes(state, copies, []);
+    await settled();
+    let done = 0;
+    for (; worker().asked.length && done < 30; done += 1) {
+      worker().work();
+      await settled();
+      rebuildShapes(state, copies, []);
+      await settled();
+      // Each is in its own colours or in none yet.
+      for (const copy of copies) expect([null, truth(copy)], `${copy.id} after ${done}`).toContain(drawn(state, copy.id));
+    }
+    expect(done).toBe(colors.length);
+    for (const copy of copies) expect(drawn(state, copy.id), copy.id).toBe(truth(copy));
+  });
+
+  it("are not those of a copy painted anew just before", async () => {
+    const state = view();
+    const [a, b] = [group("ca"), { ...group("cb") }];
+    const copy = { ...b, importedMesh: a.importedMesh };
+    const was = truth(copy);
+    const workOff = async (shapes: WorkplaneShape[]) => {
+      await settled();
+      while (worker().asked.length) { worker().work(); await settled(); }
+      rebuildShapes(state, shapes, []);
+    };
+    rebuildShapes(state, [a, copy], []);
+    await workOff([a, copy]);
+    const red = repainted(a, "#ffff00");
+    rebuildShapes(state, [red, copy], []);
+    await workOff([red, copy]);
+    expect(drawn(state, "ca")).toBe(truth(red));
+    expect(drawn(state, "cb")).toBe(was);
+    const blue = repainted(copy, "#00ffff");
+    rebuildShapes(state, [red, blue], []);
+    expect(drawn(state, "cb")).toBe(was);
+    await workOff([red, blue]);
+    expect(drawn(state, "cb")).toBe(truth(blue));
+  });
+
+  it("come to a group inside a bundle as well", async () => {
+    const [state, inner] = [view(), group("in")];
+    const bundle = { ...group("out"), kind: "mesh", importedMesh: undefined, multicolor: undefined, groupOperation: "bundle", groupedShapes: [inner, part("beside", "#123456", 60)], width: 80, groupedBaseWidth: 80 } as unknown as WorkplaneShape;
+    rebuildShapes(state, [bundle], []);
+    expect(drawn(state, "out")).toBeNull();
+    await settled();
+    expect(worker().asked).toHaveLength(1);
+    // Drawn again for something else, it is still wanted.
+    rebuildShapes(state, [{ ...bundle, x: 5 }], []);
+    const picture = partColorsDrawn(state)!;
+    worker().work();
+    await settled();
+    // The colours are there and not drawn yet: a picture waits for that too.
+    expect(partColorsDrawn(state)).not.toBeNull();
+    rebuildShapes(state, [{ ...bundle, x: 5 }], []);
+    expect(drawn(state, "out")).toBe(truth(inner));
+    await picture;
+    expect(partColorsDrawn(state)).toBeNull();
   });
 
   it("are found while the group is drawn where that is quick, or it has no painted part", () => {

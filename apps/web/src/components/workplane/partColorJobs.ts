@@ -48,15 +48,14 @@ export function callOffPartColorJob(mesh: object, key: number | string): boolean
   return true;
 }
 
-/** Calls off all but those `wanted` and those a step waits for; gives the meshes that have none left. */
-export function callOffPartColorJobs(wanted: (job: PartColorJob) => boolean): Set<object> {
-  const without = new Set<object>();
+/** Calls off all but those `wanted` and those a step waits for; gives those called off. */
+export function callOffPartColorJobs(wanted: (job: PartColorJob) => boolean): PartColorJob[] {
+  const calledOff: PartColorJob[] = [];
   for (const [job, callOff] of [...jobs]) {
     if (job.waiting > 0 || wanted(job)) continue;
     jobs.delete(job);
     callOff();
-    without.add(job.mesh);
+    calledOff.push(job);
   }
-  for (const job of jobs.keys()) without.delete(job.mesh);
-  return without;
+  return calledOff;
 }
