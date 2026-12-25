@@ -250,7 +250,8 @@ export function brailleTriangles(shape: Sized): Float32Array {
         byKey.set(key, cached);
       } else {
         cached = manifoldTriangles(runtime, cacheSettings);
-        byKey.set(key, cached);
+        // Given up for the view, it is no answer to what is kept.
+        if (cached || manifoldFaults() === 0) byKey.set(key, cached);
         while (byKey.size > BRAILLE_CACHE_SIZE) byKey.delete(byKey.keys().next().value!);
       }
       base = cached ?? directBrailleTriangles(layout);

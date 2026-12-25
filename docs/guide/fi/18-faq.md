@@ -516,6 +516,12 @@ Yleensä 0,2–0,4 mm tulostimesta riippuen. Sovitustesti mittaa sen: tulosta pi
 
 Lisätietoja: [Tulostimesi välys: sovitustesti](chapter:printing#your-printer-s-play-the-fit-test)
 
+### Ruuvi sopii tulostettuun mutteriin, mutta ei kierrereikään. Miksi?
+
+{{ui:thread.bore}} leikataan samalla tavalla kuin {{ui:thread.nut}}, mutta sillä on omat asetuksensa eikä se peri mutterin asetuksia. Helpoin tapa: kopioi sopiva mutteri, vaihda {{ui:inspector.threadRole}} arvoon {{ui:thread.bore}}, jolloin {{ui:prop.clearance}} ja aksiaalivälys säilyvät, ja aseta pituus. Sen jälkeen {{ui:editor.tool.ungroup}} kappaleelle, vaihda vanha kierre tähän ja {{ui:editor.tool.group}} uudelleen. Paksun kappaleen läpi menevä kierre on pidempi kuin mutterissa ja pyörii raskaammin; jos se yhä jumittuu, lisää {{ui:prop.clearance}}-arvoon 0,1 mm.
+
+Lisätietoja: [Kierteet 3D-tulostukseen](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ### Voinko tarkistaa liikkuvat osat ennen tulostamista?
 
 layerling ei simuloi liikettä, niveliä eikä virtausta, mutta voit tarkistaa osat asento kerrallaan. {{ui:editor.tool.clearance}} näyttää jokaisesta parista, menevätkö osat päällekkäin, koskettavatko ne toisiaan vai ovatko ne liian lähekkäin. Aseta pyörivän osan kiertopiste akselille työkalulla {{ui:editor.tool.rotationPivot}}, kirjoita kulma kohtaan {{ui:inspector.rotation}} ja tarkista uudelleen. Näin löydät törmäykset vain niistä asennoista, joita kokeilet.

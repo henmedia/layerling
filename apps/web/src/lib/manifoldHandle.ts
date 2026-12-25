@@ -57,6 +57,8 @@ function isManifoldFault(error: unknown) {
 }
 
 let faults = 0;
+/** How often something was told to do without the kernel (manifoldGaveUpOn). */
+let gaveUps = 0;
 /** What the kernel broke on, how often, and at which loss last: a cache's key, or the object that is drawn. */
 type BrokenBy = { times: number; at: number };
 const brokenByKey = new Map<string, BrokenBy>();
@@ -103,7 +105,11 @@ export function manifoldBrokeOn(what: string | object) {
  * large for the kernel would break each new one, which draws it again as soon as it is there, for ever.
  */
 export function manifoldGaveUpOn(what: string | object) {
-  return ((typeof what === "string" ? brokenByKey.get(what) : brokenByObject.get(what))?.times ?? 0) >= 2;
+  // What is kept is not made without: a fresh kernel is asked each time, and where it breaks that is an error.
+  if (use === "keep") return false;
+  const gaveUp = ((typeof what === "string" ? brokenByKey.get(what) : brokenByObject.get(what))?.times ?? 0) >= 2;
+  if (gaveUp) gaveUps += 1;
+  return gaveUp;
 }
 
 /** How many runtimes were lost so far: the geometry worker compares it before and after a task. */
@@ -176,19 +182,101 @@ function withoutManifold<T>(draw: () => T): T {
 }
 
 /**
- * Builds what is kept or measured to be kept. Many bodies are a stand-in once the kernel broke on them, and until the
- * fresh one is there: a double pipe clamp its first ring, a text its plain letters. That is an error here, told as the
- * memory fault it comes from. Before any kernel was loaded everything is as it always was.
+ * What a body's mesh is asked for: to show it, or to store something by it. Neither is said by most callers, which take
+ * what the body's own code gives: an error for the fill of a back text, a stand-in for many others.
+ */
+let use: "view" | "keep" | null = null;
+
+/**
+ * What the page measures while it draws: handles, a panel, a sketch's references. A body the kernel breaks on would take
+ * the page down there, or break each new kernel for ever where it is measured again as soon as one is loaded: that body
+ * is measured as it is drawn then (drawnWithManifold), a filled text by its plain letters, the others as they are. Not
+ * for what is made or stored (madeToKeep); a cache both read asks measuresStandIns.
+ */
+export function measuredForView<T>(measure: () => T): T {
+  const before = use;
+  use = "view";
+  try {
+    return measure();
+  } finally {
+    use = before;
+  }
+}
+
+/** Whether a body measured now may be its stand-in: only for the view, and once a kernel broke. */
+export function measuresStandIns() {
+  return use === "view" && faults > 0;
+}
+
+export function measuringForView() {
+  return use === "view";
+}
+
+/**
+ * What is stored, or measured to store something by it: a body that would be a stand-in is an error in here, told as the
+ * memory fault it comes from. On the spot, nothing in it may wait. Within measuredForView it is a preview, for the view.
+ */
+export function madeToKeep<T>(make: () => T): T {
+  if (use === "view" || setAside) return make();
+  const before = use;
+  use = "keep";
+  try {
+    return make();
+  } finally {
+    use = before;
+  }
+}
+
+/** The geometry worker makes nothing but what is kept. */
+export function makeOnlyToKeep() {
+  use = "keep";
+}
+
+/** madeToKeep while the page draws, where an error would take it down: null for `of` when the kernel breaks on it, asked twice at most. */
+export function madeToKeepOrNull<T>(of: object, make: () => T): T | null {
+  if (manifoldGaveUpOn(of)) return null;
+  try {
+    return madeToKeep(make);
+  } catch (error) {
+    if (!isKernelMemoryFault(error)) throw error;
+    noteManifoldFault(error);
+    manifoldBrokeOn(of);
+    return null;
+  }
+}
+
+/** Counts what was told to do without the kernel: a mesh made in between may be a stand-in. */
+export function manifoldGiveUps() {
+  return gaveUps;
+}
+
+let standIns = 0;
+
+/** How many bodies were made as a stand-in where nobody said what for: a task on the page compares it before and after. */
+export function standInsMade() {
+  return standIns;
+}
+
+/**
+ * Builds one body's mesh. Many are a stand-in once the kernel broke on them, and until the fresh one is there: a double
+ * pipe clamp its first ring, a text its plain letters. In madeToKeep that is an error, elsewhere it is counted. Before
+ * any kernel broke everything is as it always was.
  */
 export function madeWhole<T>(make: () => T): T {
   if (setAside) return make();
   dropBrokenManifoldRuntime();
-  const before = faults;
-  const askedBefore = asked;
+  const before = [faults, asked, gaveUps];
   const made = make();
   dropBrokenManifoldRuntime();
-  if (faults !== before || (faults > 0 && !loaded && asked !== askedBefore)) throw new WebAssembly.RuntimeError("memory access out of bounds");
+  if (faults === before[0] && gaveUps === before[2] && !(faults > 0 && !loaded && asked !== before[1])) return made;
+  if (use === "keep") throw kernelBroke();
+  standIns += 1;
   return made;
+}
+
+/** The error of a kernel that broke, for whoever only finds out that it did. */
+export function kernelBroke() {
+  return new WebAssembly.RuntimeError("memory access out of bounds");
 }
 
 /**

@@ -12,9 +12,11 @@ import { alignBounds } from "@/lib/alignSize";
 import { shapesOntoOwnPlates } from "@/lib/buildPlates";
 import { clearPaintedMeshCache, paintColoursWholeFaces, paintStrokeAt } from "@/lib/paintMesh";
 import { groupedShape } from "@/lib/editorBooleans";
-import { boundsForShapes, clearUnplacedMeshCache, getManifoldRuntime, measuredForView, meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
+import { boundsForShapes, clearUnplacedMeshCache, getManifoldRuntime, meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { setLanguage } from "@/lib/i18n";
-import { drawnWithManifold, forgetManifoldRuntime, loadedManifoldRuntime, manifoldBrokeOn, manifoldFaults } from "@/lib/manifoldHandle";
+import { faceReadPositionsOffThread } from "@/lib/geometryWorker";
+import { lidGroupStretched } from "@/lib/lidGroup";
+import { drawnWithManifold, dropBrokenManifoldRuntime, forgetManifoldRuntime, loadedManifoldRuntime, madeToKeep, madeToKeepOrNull, manifoldBrokeOn, manifoldFaults, measuredForView, standInsMade } from "@/lib/manifoldHandle";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { textBackFit, textEdgeFootFloats, textEdgePieceLetters } from "@/lib/textFill";
 import { loadTextFonts } from "@/lib/textFonts";
@@ -321,7 +323,7 @@ describe("what is drawn with the kernel when it breaks", () => {
     const tilted = { x: { x: 1, y: 0, z: 0 }, y: { x: 0, y: Math.SQRT1_2, z: Math.SQRT1_2 }, z: { x: 0, y: -Math.SQRT1_2, z: Math.SQRT1_2 } };
     const line = letters("stored", { ...TEXTS[0][1], extrudeTwist: 30, rotationX: 45 });
     const ways: Array<[string, () => unknown]> = [
-      ["clamp", () => boundsForShapes([clamp("stored-clamp")])],
+      ["clamp", () => madeToKeep(() => boundsForShapes([clamp("stored-clamp")]))],
       ["aligned on the plate", () => alignBounds({ ...line })],
       ["aligned on a tilted workplane", () => alignBounds({ ...line }, tilted)],
       ["reach", () => measuredShapesExtent([{ ...line }], ...AXES, new THREE.Vector3(), true)],
@@ -365,6 +367,68 @@ describe("what is drawn with the kernel when it breaks", () => {
       expect(shapesOntoOwnPlates(plate, [{ ...body }], [body.id], bed), body.kind).toBeNull();
       await freshKernel();
     }
+  });
+
+  /* Antigravity's sixth round: the page went down where it measured a group with such a body, and some stand-ins still got through. */
+  const inGroup = (id: string, part: WorkplaneShape, more: Partial<WorkplaneShape> = {}) => ({ ...groupedShape([part, box10()])!, id, ...more });
+
+  it.each([["clamp", () => clamp("grouped-clamp")], ["line", () => letters("grouped-line", TEXTS[0][1])], ["back fill", () => letters("grouped-fill", TEXTS[4][1])]] as Array<[string, () => WorkplaneShape]>)("a group with a body that breaks the kernel is drawn, merged and asked for its lid without an error: %s", async (name, part) => {
+    await getManifoldRuntime();
+    const inner = inGroup(`inner-${name}`, part());
+    const outer = inGroup(`outer-${name}`, inner, { multicolor: false });
+    for (const missing of [false, true]) {
+      clearUnplacedMeshCache();
+      forgetGroupDisplayMeshes();
+      breakManifold(await getManifoldRuntime(), 1);
+      if (missing) dropBrokenManifoldRuntime();
+      expect(() => { rebuildShapes(viewState(), [outer, inner], []); flushGroupDisplayMerges(); }, `${name} ${missing}`).not.toThrow();
+      expect(() => madeToKeepOrNull(inner, () => lidGroupStretched(inner))).not.toThrow();
+      await freshKernel();
+    }
+    expect(madeToKeepOrNull({ ...inner }, () => lidGroupStretched(inner))).toBe(false);
+  });
+
+  it("no stand-in gets into what is kept: a frame drawn before, dots given up for the view, a channel in a bevelled tag", async () => {
+    const frame = canonicalizeShape({ ...shapes.find((entry) => entry.kind === "pictureFrame")!, id: "kept-frame" } as WorkplaneShape);
+    const hung = { ...frame, pictureFrame: { ...frame.pictureFrame!, pictures: "joined" } } as WorkplaneShape;
+    const dots = canonicalizeShape({ ...shapes.find((entry) => entry.kind === "braille")!, id: "kept-dots" } as WorkplaneShape);
+    const cable = letters("kept-cable", { ...TEXTS[5][1], textStroke: undefined, bevel: 0.4 });
+    for (const shape of [hung, dots, cable]) {
+      await getManifoldRuntime();
+      clearUnplacedMeshCache();
+      const whole = meshForShape(shape).faces.length;
+      for (let round = 0; round < 2; round += 1) {
+        clearUnplacedMeshCache();
+        breakManifold(await getManifoldRuntime(), 1);
+        measuredForView(() => meshForShape(shape));
+        // A frame kept as it was built asks the kernel for nothing: broken by another body then.
+        try { loadedManifoldRuntime()?.Manifold.cube(1); } catch { /* broken */ }
+        dropBrokenManifoldRuntime();
+        measuredForView(() => meshForShape(shape));
+        expect(() => madeToKeep(() => meshForShape(shape)), shape.id).toThrow();
+        await freshKernel();
+      }
+      measuredForView(() => meshForShape(shape));
+      expect(madeToKeep(() => meshForShape(shape)).faces.length, shape.id).toBe(whole);
+    }
+  });
+
+  it("a task on the page tells of a stand-in instead of handing it on", async () => {
+    const body = clamp("on-the-page");
+    clearUnplacedMeshCache();
+    breakManifold(await getManifoldRuntime(), 1);
+    const before = standInsMade();
+    meshForShape(body);
+    expect(standInsMade()).toBe(before + 1);
+    await freshKernel();
+    clearUnplacedMeshCache();
+    breakManifold(await getManifoldRuntime(), 1);
+    await expect(faceReadPositionsOffThread({ ...body })).rejects.toThrow("memory access out of bounds");
+    await freshKernel();
+    expect((await faceReadPositionsOffThread({ ...body })).length).toBeGreaterThan(0);
+    const after = standInsMade();
+    meshForShape({ ...body });
+    expect(standInsMade()).toBe(after);
   });
 
   it("a painted text of spaces only is drawn and chosen as without paint", async () => {

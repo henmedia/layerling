@@ -1,3 +1,4 @@
+import { kernelBroke, standInsMade } from "@/lib/manifoldHandle";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 import type { StretchOptions } from "@/lib/stretchPattern";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -119,9 +120,15 @@ function settle(requestId: number) {
 /** Runs a page fallback while honouring `signal`: a request called off before or during fallback never settles. */
 function runFallback<T>(fallback: () => Promise<T>, signal?: AbortSignal): Promise<T> {
   if (signal?.aborted) return new Promise<T>(() => {});
+  const before = standInsMade();
   return new Promise<T>((resolve, reject) => {
     Promise.resolve().then(() => (signal?.aborted ? undefined : fallback())).then(
-      (value) => { if (!signal?.aborted) resolve(value as T); },
+      (value) => {
+        if (signal?.aborted) return;
+        // The kernel broke and a body went in as its stand-in: told, as the worker tells it, instead of handed on.
+        if (standInsMade() !== before) reject(kernelBroke());
+        else resolve(value as T);
+      },
       (error) => { if (!signal?.aborted) reject(error); },
     );
   });

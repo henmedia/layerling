@@ -1,5 +1,6 @@
 "use client";
 
+import { manifoldRevision, measuredForView } from "@/lib/manifoldHandle";
 import { polygonCornerDot } from "@/lib/roundedPolygonGeometry";
 import { type Dispatch, type MutableRefObject, type SetStateAction } from "react";
 import * as THREE from "three";
@@ -1133,14 +1134,16 @@ export type PinnedSizeMark = DimensionMark & { shapeId: string; pinAxis: PinnedS
 export type PinnedSizeOverlayState = { width: number; height: number; marks: PinnedSizeMark[] };
 
 /** The parts of a closed group as they stand in the world, kept while the group stays as it is: drawn on every frame. */
-const restoredPartsCache = new WeakMap<WorkplaneShape, WorkplaneShape[]>();
+const restoredPartsCache = new WeakMap<WorkplaneShape, { revision: number; parts: WorkplaneShape[] }>();
 
 function restoredParts(group: WorkplaneShape) {
   const cached = restoredPartsCache.get(group);
-  if (cached) return cached;
+  // With each kernel anew: the group's size may have been measured by a part's stand-in.
+  const revision = manifoldRevision();
+  if (cached?.revision === revision) return cached.parts;
   // A hidden group's own flag is not handed down: restoreGroupedChildren stamps it on every part.
-  const parts = restoreGroupedChildren(group.hidden ? { ...group, hidden: false } : group);
-  restoredPartsCache.set(group, parts);
+  const parts = measuredForView(() => restoreGroupedChildren(group.hidden ? { ...group, hidden: false } : group));
+  restoredPartsCache.set(group, { revision, parts });
   return parts;
 }
 

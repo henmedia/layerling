@@ -8,8 +8,8 @@ const en = readFileSync(join(process.cwd(), "apps/web/src/lib/messages.en.ts"), 
 const de = readFileSync(join(process.cwd(), "apps/web/src/lib/messages.de.ts"), "utf8");
 
 describe("Antigravity round 35, fork I: editor", () => {
-  it("1: the text fallback of Offset checks the scene, MCP copyAs is strict, the checkbox text is neutral", () => {
-    expect(editor).toMatch(/if \(asFill\) \{\s*\/\/[^\n]*\n\s*const current = shapesRef\.current\.find/);
+  it("1: the outline fallback of Offset checks the scene, MCP copyAs is strict, the checkbox text is neutral", () => {
+    expect(editor).toMatch(/if \(asOutline\) \{\s*\/\/[^\n]*\n\s*const current = shapesRef\.current\.find/);
     expect(editor).toContain('copyAs must be "hole" or "solid"');
     expect(editor).toContain('Pass either copyAs: "solid" or asHole: true, not both');
     expect(en).toContain('"offset.copy": "Keep the original and add the offset body as a new body"');

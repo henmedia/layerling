@@ -32,6 +32,7 @@ export function CutOutPanel({
   onClearanceChange,
   onKeepBothChange,
   onSwap,
+  onSimplify,
   onApply,
   onCancel,
 }: {
@@ -47,6 +48,8 @@ export function CutOutPanel({
   onClearanceChange: (value: number) => void;
   onKeepBothChange: (keepBoth: boolean) => void;
   onSwap: () => void;
+  /** Opens Simplify mesh on the part, when it had too many triangles to be grown. */
+  onSimplify?: () => void;
   onApply: () => void;
   onCancel: () => void;
 }) {
@@ -103,7 +106,13 @@ export function CutOutPanel({
         <span>{t("cutOut.keepBoth")}</span>
       </label>
 
-      {error ? <div className="edge-modifier-error" role="alert">{cadModifierUserErrorMessage(error)} <NoticeHelpLink message={cadModifierUserErrorMessage(error)} /></div> : null}
+      {error ? <div className="edge-modifier-error" role="alert">{cadModifierUserErrorMessage(error)} <NoticeHelpLink message={cadModifierUserErrorMessage(error)} />
+        {onSimplify ? (
+          <div className="tool-next-step">
+            <button type="button" data-testid="cut-out-simplify" disabled={busy} onClick={onSimplify}>{t("contextMenu.simplify")}</button>
+          </div>
+        ) : null}
+      </div> : null}
       <div className="edge-modifier-footer">
         <button type="button" className="secondary" onClick={onCancel}>{t("common.cancel")}</button>
         <button type="button" className="primary" disabled={busy} onClick={onApply}>

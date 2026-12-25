@@ -46,7 +46,8 @@ import { clearPendingHistoryMeshRelief } from "@/lib/historyMeshRelief";
 import { clearDecodedImagePlates, forgetGroupDisplayMeshes } from "@/components/workplane/viewportShapeObjects";
 import { coloredGroupAsPaintedBody, lostItsColors, meshExportFileInColors as meshExportFileOffThread, movesEveryFace, readyForGroupColors, separateMeshPartsInColors as separateMeshParts, splitShapesByPlaneInColors as splitShapesByPlaneOffThread, withGroupColorBack, withGroupColorsAsPaint, withPaintedColorBack, withPaintSince } from "@/components/workplane/groupColorsAsPaint";
 import { DEFAULT_THREAD_PROFILE, defaultThreadHeadHeight, normalizeThreadHeadHeight, threadHeadHeightAfter, type ThreadSettings, threadCollarFields, threadCollarSettings, threadGripFields, threadGripSettings, threadDriveFields, threadDriveSettings, threadDriveSizeAfter, threadNaturalFootprint, threadNaturalHeight, threadSettings, threadStandardSize } from "@/lib/threadGeometry";
-import { textOffsetAsFill } from "@/lib/textFillChoice";
+import { offsetThroughOutlines } from "@/lib/outlineOffset";
+import { denseBodyMessage, MeshTooDenseError } from "@/lib/meshTooDense";
 import { curvedTextCentredOn, curvedTextCircleCentre, curvedTextPatch, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_SPACING, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_SPACING, textPathAsDrawn, textPathMiddle } from "@/lib/textGeometry";
 import { textPathFromParams, textPathFromSketch, textPathSketch } from "@/lib/textPath";
 import { isTextEdgeSide, normalizeTextEdge } from "@/lib/textEdge";
@@ -127,7 +128,7 @@ import { isUChannel, newUChannelLid, uChannelLidOf, uChannelLidPlay, withTheirLi
 import { DEFAULT_SBC_BOARD, MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
 import { DEFAULT_QR_WIDTH, MAX_QR_HEIGHT, MAX_QR_WIDTH, MIN_QR_ENGRAVED_PLATE_THICKNESS, MIN_QR_HEIGHT, MIN_QR_WIDTH, QR_BYTE_CAPACITY, QR_ERROR_CORRECTIONS, QR_STYLES, normalizeQrSettings, qrByteLength, qrMatrix, qrModuleSize, qrModuleTooSmall, qrTextFits, type QrCodeSettings, type QrErrorCorrection, type QrStyle } from "@/lib/qrCode";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT, picturePixels, type IconSource } from "@/lib/pictureIcon";
-import { forgetManifoldRuntime, loadedManifoldRuntime, manifoldFaults, manifoldRevision, onManifoldReady } from "@/lib/manifoldHandle";
+import { forgetManifoldRuntime, loadedManifoldRuntime, madeToKeep, madeToKeepOrNull, manifoldFaults, manifoldRevision, measuredForView, onManifoldReady } from "@/lib/manifoldHandle";
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
 import { SKETCH_POLYGON_DEFAULT_SIDES, SKETCH_STAR_DEFAULT_INNER_PERCENT, sketchPrimitiveGeometry, sketchPrimitiveStartSize } from "@/lib/sketchPrimitives";
 import { cloneSketchProfile, orderedSketchPaths, sketchWithPointMode, sketchWithSplitPoints, withSmoothHandlesAfterRemoval, withSmoothSketchHandles } from "@/lib/sketchSmoothHandles";
@@ -438,7 +439,7 @@ import { FACE_SKETCH_DEPTH, MAX_SECTION_SKETCH_SEGMENTS, outlineSketchProfile, s
 import { workplaneOutlineLoops } from "@/lib/outlineSketch";
 import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_VIEW_FACE, sectionSvgDocument, sliceMeshContours } from "@/lib/sectionSvg";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, MeasurementAccuracy, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
-import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, measuredForView, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
+import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
 import { withIdleSettingNote } from "@/lib/mcpIdleSettings";
 import { cutResultAnswer, cutResultNotice, cutResultWarning, joinedCutNews, type CutResultNews } from "@/lib/cutResultNotice";
 import { meshComponentShape, SEPARATE_PARTS_VERTEX_TOLERANCE } from "@/lib/separatedParts";
@@ -2498,7 +2499,7 @@ function laidFlatShapes(shapes: WorkplaneShape[], movable: WorkplaneShape[], nor
 function faceMiddleOf(shapes: WorkplaneShape[], pick: FacePick) {
   const shape = shapes.find((candidate) => candidate.id === pick.shapeId);
   if (!shape) return null;
-  const mesh = meshForShape(shape);
+  const mesh = madeToKeep(() => meshForShape(shape));
   return faceCentre(mesh.vertices, mesh.faces, pick.point, pick.normal);
 }
 
@@ -2572,7 +2573,7 @@ function selectionCenterOnWorkplane(shapes: WorkplaneShape[], workplane: Placeme
   const max = new THREE.Vector3(Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY);
 
   shapes.forEach((shape) => {
-    meshForShape(shape).vertices.forEach(([x, y, z]) => {
+    madeToKeep(() => meshForShape(shape)).vertices.forEach(([x, y, z]) => {
       const point = new THREE.Vector3(x, y, z);
       min.x = Math.min(min.x, point.dot(xAxis));
       min.y = Math.min(min.y, point.dot(yAxis));
@@ -4679,7 +4680,7 @@ export function LayerlingEditor({
    * finishes after its panel was closed (another tool opened) is dropped, not laid into the design nobody waits on.
    */
   const shellRunRef = useRef(0);
-  const [shellTool, setShellTool] = useState<{ mode?: "offset"; shrink?: boolean; sideways?: boolean; keepCopy?: boolean; copyAs?: OffsetCopyRole; thickness: number; openings: ShellOpenings; edges: ShellEdges; outward?: boolean; stack?: number; stackFoot?: ShellStackFoot | null; gridCells?: number; gridFit?: boolean; gridMagnets?: boolean; gridScrews?: boolean; gridColumns?: number; gridRows?: number; dividers?: ShellDividers | null; shelf?: number; shelfHeight?: number; shelfSlope?: boolean; shelfCount?: number; shelfSpacing?: number; floor?: number | null; openWall?: ShellOpenWall | null; busy: boolean; error: string | null } | null>(null);
+  const [shellTool, setShellTool] = useState<{ mode?: "offset"; shrink?: boolean; sideways?: boolean; keepCopy?: boolean; copyAs?: OffsetCopyRole; thickness: number; openings: ShellOpenings; edges: ShellEdges; outward?: boolean; stack?: number; stackFoot?: ShellStackFoot | null; gridCells?: number; gridFit?: boolean; gridMagnets?: boolean; gridScrews?: boolean; gridColumns?: number; gridRows?: number; dividers?: ShellDividers | null; shelf?: number; shelfHeight?: number; shelfSlope?: boolean; shelfCount?: number; shelfSpacing?: number; floor?: number | null; openWall?: ShellOpenWall | null; busy: boolean; error: string | null; simplifyId?: string } | null>(null);
   const shellToolKind = shellTool ? (shellTool.mode ?? "hollow") : null;
   useEffect(() => {
     shellRunRef.current += 1;
@@ -4694,7 +4695,7 @@ export function LayerlingEditor({
   // What the preview built last, with the key it was built for: kept in an instant when the tool is left (keepHollowing).
   const shellPreviewBuiltRef = useRef<{ key: string; shape: WorkplaneShape } | null>(null);
   /** Cut out (#927): `partId` stays, a copy of it grown by `clearance` is cut out of `hostId`. */
-  const [cutOutTool, setCutOutTool] = useState<{ partId: string; hostId: string; clearance: number; keepBoth: boolean; busy: boolean; error: string | null } | null>(null);
+  const [cutOutTool, setCutOutTool] = useState<{ partId: string; hostId: string; clearance: number; keepBoth: boolean; busy: boolean; error: string | null; simplifyId?: string } | null>(null);
   const [punchTool, setPunchTool] = useState<{ punchId: string; targetId: string; axis: SectionPlaneAxis; clearance: number; busy: boolean; error: string | null } | null>(null);
   /** Flexi joints (Liane's mail, 29.10.2026): the bodies `targetIds` are cut into links with a joint at every cut. */
   const [flexiTool, setFlexiTool] = useState<(FlexiToolSettings & { targetIds: string[]; busy: boolean; error: string | null }) | null>(null);
@@ -4723,6 +4724,8 @@ export function LayerlingEditor({
   const [cookieCutterTool, setCookieCutterTool] = useState<(CookieCutterSettings & { targetIds: string[]; busy: boolean; error: string | null }) | null>(null);
   const [adapterTool, setAdapterTool] = useState<{ settings: AdapterOptions; targetIds: string[]; busy: boolean; error: string | null } | null>(null);
   const [simplifyToolId, setSimplifyToolId] = useState<string | null>(null);
+  // The count the body has to come down to, when a tool that refused it for its triangles opened Simplify mesh.
+  const [simplifyFit, setSimplifyFit] = useState<number | undefined>(undefined);
   // "Keep overlapping bodies as they are" in the export window (#2489): off for every design that is opened, as a
   // file made so is not one to print.
   const [exportKeepOverlaps, setExportKeepOverlaps] = useState(false);
@@ -5861,7 +5864,9 @@ export function LayerlingEditor({
   // The body Hollow works on: the selected one, or the hollowed box inside it where a lid's parts were grouped with it
   // and its lids sit on the end that is up, so they can be made again with it.
   const selectedHasLid = useMemo(() => Boolean(selectedShape?.groupedShapes?.length && lidsAllOnTop(shapes, selectedShape)), [selectedShape, shapes]);
-  const shellBody = useMemo(() => (selectedShape ? (selectedHasLid ? lidGroupBody(selectedShape) : null) ?? selectedShape : null), [selectedShape, selectedHasLid]);
+  const shellBody = useMemo(() => (selectedShape ? (selectedHasLid ? madeToKeepOrNull(selectedShape, () => lidGroupBody(selectedShape)) : null) ?? selectedShape : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- measured again with each kernel that arrives
+    [selectedShape, selectedHasLid, manifoldRevision()]);
   // Its size for the limits and the inside: hollowed outward before, it is hollowed anew from its cavity (Discussion #2753).
   const shellSizeBody = useMemo(() => (shellBody ? shellSizingBody(shellBody) : null), [shellBody]);
   const shellPreviewTarget = shellTool && shellTool.mode !== "offset" && selectedShapes.length === 1 ? shellBody : null;
@@ -10258,8 +10263,8 @@ export function LayerlingEditor({
     if (!arrayTool || selectedShapes.length === 0) return;
     // A body locked (Ctrl+L) while the window was open: the pattern neither moves nor groups it (Antigravity round 36).
     if (refuseLockedSelection()) return;
-    const resolved = arraySettingsResolved(arrayTool, selectedShapes, shapes);
-    const copies = arrayCopies(selectedShapes, resolved);
+    const resolved = madeToKeep(() => arraySettingsResolved(arrayTool, selectedShapes, shapes));
+    const copies = madeToKeep(() => arrayCopies(selectedShapes, resolved));
     // A grid of one column and one row is the original alone.
     if (copies.length === 0) {
       setNotice(t("status.arrayNothing"));
@@ -10325,7 +10330,7 @@ export function LayerlingEditor({
   const setArrayFitGap = useCallback((gap: number) => {
     if (!arrayFitAxis || refuseLockedSelection()) return;
     // Measured here and not for the view: no letters that stand in for a text the kernel broke on.
-    const spans = measureArrayFitSpans();
+    const spans = madeToKeep(measureArrayFitSpans);
     if (!spans) return;
     const shift = arrayFitShift(spans.piece, spans.body, gap);
     if (Math.abs(shift) < 1e-9) return;
@@ -10456,7 +10461,7 @@ export function LayerlingEditor({
     const plate = at ? plateIndexAt(plates, at.origin.x, at.origin.z) : 0;
     const centering = at
       ? pasteAtShift(copies, at, snapGridStep(snapGridRef.current), { x: plateCenterX(plates, plate), z: plateCenterZ(plates, plate) })
-      : workspaceSettings.pasteCentered ? pasteCenteringShift(copies, placementWorkplaneRef.current) : null;
+      : workspaceSettings.pasteCentered ? madeToKeep(() => pasteCenteringShift(copies, placementWorkplaneRef.current)) : null;
     const placed = centering
       ? copies.map((shape) => ({
         ...shape,
@@ -11857,7 +11862,7 @@ export function LayerlingEditor({
       if (!goOn) {
         // An imported mesh has a way to its edges: Make exact, which takes far more triangles.
         const exactHint = !istGewinde && offersMakeExact(selectedShape) ? ` ${t("makeExact.denseHint")}` : "";
-        setNotice(t(istGewinde ? "status.threadTooDense" : "status.meshTooDense", denseCounts) + exactHint, true);
+        setNotice((istGewinde ? t("status.threadTooDense", denseCounts) : localizedError(denseBodyMessage(selectedShape.kind, offersMeshSimplify(selectedShape), triangleCount, CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT))) + exactHint, true);
         return;
       }
     }
@@ -12044,7 +12049,7 @@ export function LayerlingEditor({
       if (partInputs.some((part) => part.mesh && part.shape.kind === "vase")) {
         throw new Error(`This vase has ${triangleCount} triangles; hollowing and edge treatment stop at ${CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT}. Choose Hollow with wall under Build, and a lid on the Accessories card.`);
       }
-      throw new Error(`This mesh has ${triangleCount} triangles; interactive edge treatment stops at ${CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT}. For a shape from the catalogue, use its own parameters for now. For an imported part, import it as STEP or with fewer triangles.`);
+      throw new MeshTooDenseError(denseBodyMessage(shape.kind, offersMeshSimplify(shape), triangleCount, CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT));
     }
     const parts: CadModifierMeshPart[] = partInputs.map((part) => {
       if (part.brep) return { brep: part.brep, brepTransform: part.brepTransform, hole: Boolean(part.shape.hole) };
@@ -12617,6 +12622,11 @@ export function LayerlingEditor({
     return { shape: exact, report };
   }, [invalidateCadModifierSession, prepareCadModifierForMcp, postCadModifierRequestAsync]);
 
+  /** The parts of a group grown one by one through their outlines, joined into one body again. */
+  const joinOutlineParts = useCallback(async (parts: WorkplaneShape[]) => (
+    (await buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal)).group ?? null
+  ), []);
+
   /**
    * Offset (#919, #2559): every face of the body moved by `distance`, out or in. With `keepCopy` (true/"hole") the
    * body stays as it is and the offset one is a copy kept as a hole: the clearance to cut a press fit with. With
@@ -12636,7 +12646,9 @@ export function LayerlingEditor({
     const meshOffset = async () => {
       const made = await meshOffsetPositionsOffThread(source, distance, shrink);
       if ("tooDense" in made) {
-        throw new Error(t("offset.errorMeshTooDense", { count: formatTriangleCount(made.tooDense), limit: formatTriangleCount(MESH_OFFSET_MAX_TRIANGLES) }));
+        // A body with no mesh of its own is not sent to Simplify mesh, which cannot be chosen for it.
+        if (!offersMeshSimplify(source)) throw new MeshTooDenseError(localizedError(denseBodyMessage(source.kind, false, made.tooDense, MESH_OFFSET_MAX_TRIANGLES)));
+        throw new MeshTooDenseError(t("offset.errorMeshTooDense", { count: formatTriangleCount(made.tooDense), limit: formatTriangleCount(MESH_OFFSET_MAX_TRIANGLES) }));
       }
       const meshed = "positions" in made ? splitShapeFromWorldPositions(source, made.positions, source.id, source.name) : null;
       await readyForGroupColors([source]);
@@ -12662,25 +12674,29 @@ export function LayerlingEditor({
     try {
       return finished(await shellShape(source, distance, "none", edges, target, { shrink, sideways }), false);
     } catch (error) {
+      const tooDense = error instanceof MeshTooDenseError;
       const cannot = error instanceof Error && (error.message.includes("This body cannot be grown or shrunk by this distance") || error.message.includes("Timed out waiting for the CAD worker"));
-      if (!cannot) throw error;
-      // Some letters stop the kernel's offset (Discussion #1037); a plain text is then offset through its outlines.
-      // A script lettering the kernel does not finish in time goes the same way.
-      const asFill = textOffsetAsFill(source, distance, shrink, edges, sideways);
-      if (asFill) {
+      if (!cannot && !tooDense) throw error;
+      // Some letters stop the kernel's offset (Discussion #1037); a text is then offset through its outlines, and so is any
+      // other flat body or group of them. A lettering the kernel does not finish in time, or that has too many pieces
+      // for it, goes the same way (Facebook group, 25.12.2026).
+      const asOutline = await offsetThroughOutlines(source, distance, shrink, edges, joinOutlineParts, { sideways });
+      if (asOutline) {
         // The kernel may have run for up to a minute first: the body or project may have changed meanwhile (round 35).
         const current = shapesRef.current.find((candidate) => candidate.id === target.id);
         if (projectInfoRef.current.projectId !== sourceProjectId || !current || projectShapesFingerprint([current]) !== sourceFingerprint) {
           throw new Error("The object or project changed while it was being hollowed; try again");
         }
-        return finished(asFill, false);
+        return finished(asOutline.importedMesh && source.paint?.length && canPaintShape(asOutline) ? withRebasedPaint(source, asOutline) : asOutline, false);
       }
+      // Too dense for the kernel is too dense for the mesh way too, which takes fewer still: it is what names the count the
+      // body has to come down to, or simplifying to the kernel's limit led into a second refusal.
       if (sideways || !(offersMeshOffset(source) || offersMeshFallback(source))) throw error;
       const meshed = await meshOffset();
       if (!meshed) throw error;
       return finished(meshed, true);
     }
-  }, [shellShape]);
+  }, [joinOutlineParts, shellShape]);
 
   /*
    * Delete face (#451) goes the same way as hollowing: the body goes to the
@@ -12890,11 +12906,12 @@ export function LayerlingEditor({
       if (!shared.group) throw new Error(shared.failureNotice);
       piece = canonicalizeShape({ ...shared.group, name: t("cutOut.pieceName", { name: displayShapeName(host) }), color: host.color, finish: host.finish, transparent: host.transparent, groupOperation: "intersection" });
     }
-    // A plain text grows by the clearance through its letters' outlines ("Wider"), at once: the kernel's offset of a
-    // script lettering ran past the CAD worker's time limit (Facebook group, 01.12.2026).
-    const textHole = clearance > 0.0001 ? textOffsetAsFill(cloneWorkplaneShapeTreeWithFreshIds(part, "cutout"), clearance, false, "round") : null;
-    const hole = textHole
-      ? withHoleMode(textHole, true)
+    // A text, a sketch, an SVG or a group of them grows by the clearance through its outlines, at once: the kernel's
+    // offset of a script lettering ran past the CAD worker's time limit (Facebook group, 01.12.2026), and a longer one
+    // was refused for its many triangles (25.12.2026).
+    const outlineHole = clearance > 0.0001 ? await offsetThroughOutlines(cloneWorkplaneShapeTreeWithFreshIds(part, "cutout"), clearance, false, "round", joinOutlineParts) : null;
+    const hole = outlineHole
+      ? withHoleMode(outlineHole, true)
       : clearance > 0.0001
       ? (await offsetShape(part, clearance, false, "round", true).catch((error: unknown) => {
           // The panel names the part in front of a failure to grow it: two bodies are selected (Discussion #2799).
@@ -12915,7 +12932,7 @@ export function LayerlingEditor({
       mergeWarning: result.mergeWarning,
       closedHoles: result.closedHoles,
     };
-  }, [offsetShape]);
+  }, [joinOutlineParts, offsetShape]);
 
   const cutOutRunRef = useRef(0);
 
@@ -12994,7 +13011,9 @@ export function LayerlingEditor({
         const message = error instanceof Error
           ? (error.message.includes("Timed out waiting for the CAD worker") ? t("cutOut.errorTooSlow") : "grownPart" in error ? t("offset.errorBody", { name: displayShapeName(part), message: localizedError(error.message) }) : localizedError(error.message))
           : String(error);
-        setCutOutTool((current) => current ? { ...current, busy: false, error: message } : current);
+        // Too many triangles: Simplify mesh is one click away, where the part has a mesh it can take.
+        const simplifyId = error instanceof MeshTooDenseError && offersMeshSimplify(part) ? part.id : undefined;
+        setCutOutTool((current) => current ? { ...current, busy: false, error: message, simplifyId } : current);
       });
   }, [commitShapes, cutOutShape, cutOutTool]);
 
@@ -14624,7 +14643,8 @@ export function LayerlingEditor({
             // Translated once here; the panel shows the text as it is (a name in front must not be lost or wrapped again).
             const raw = error instanceof Error ? error.message : String(error);
             const message = cadModifierUserErrorMessage(raw) ?? localizedError(raw);
-            throw new Error(targets.length > 1 ? t("offset.errorBody", { name: displayShapeName(one), message }) : message);
+            const shown = targets.length > 1 ? t("offset.errorBody", { name: displayShapeName(one), message }) : message;
+            throw error instanceof MeshTooDenseError && offersMeshSimplify(one) ? new MeshTooDenseError(shown, one.id) : new Error(shown);
           }
         }
         return made;
@@ -14664,7 +14684,8 @@ export function LayerlingEditor({
           // A run given up meanwhile says nothing in the panel opened since.
           if (shellRunRef.current !== run) return;
           const message = error instanceof Error ? error.message : String(error);
-          setShellTool((current) => current ? { ...current, busy: false, error: message } : current);
+          const simplifyId = error instanceof MeshTooDenseError ? error.simplifyId : undefined;
+          setShellTool((current) => current ? { ...current, busy: false, error: message, simplifyId } : current);
         });
       return;
     }
@@ -15206,9 +15227,8 @@ export function LayerlingEditor({
    */
   useEffect(() => {
     if (historyViewState || projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || lidTool || openGroups.length || shellRebuildBusyRef.current || textureRebuildBusyRef.current) return;
-    const stale = shapes.find((shape) => !bodyLocked(shape) && Boolean(shape.groupedShapes?.length) && lidGroupStretched(shape)
-      && lidsAllOnTop(shapes, shape)
-      && lidGroupBody(shape) !== null && !bodyIsLeft(rebuildLeftRef.current, shape, shapes));
+    const stale = shapes.find((shape) => !bodyLocked(shape) && Boolean(shape.groupedShapes?.length) && lidsAllOnTop(shapes, shape)
+      && madeToKeepOrNull(shape, () => lidGroupStretched(shape) && lidGroupBody(shape) !== null) && !bodyIsLeft(rebuildLeftRef.current, shape, shapes));
     if (!stale) return;
     const timer = window.setTimeout(() => rebuildResized(stale), 450);
     return () => window.clearTimeout(timer);
@@ -15256,7 +15276,9 @@ export function LayerlingEditor({
   const lidRoomsAsked = Boolean(lidTool && ((lidTool.labelSide !== "none" && lidLabelsFit(lidTool)) || (lidTool.split !== "none" && lidSplitFits(lidTool)) || (lidTool.clickBumps && (lidClickBumpsOnFits(lidTool) || lidSlideStopsFit(lidTool)))));
   // A body that a lid's parts were grouped with is measured as the box inside it, which the Lid tool makes the lid for:
   // its knuckles stand over the rim.
-  const lidRoomTargets = useMemo(() => lidNeckTargets.map((shape) => (shape.groupedShapes?.length && lidsAllOnTop(shapes, shape) ? lidGroupBody(shape, isLidBox) : null) ?? shape), [lidNeckTargets, shapes]);
+  const lidRoomTargets = useMemo(() => lidNeckTargets.map((shape) => (shape.groupedShapes?.length && lidsAllOnTop(shapes, shape) ? madeToKeepOrNull(shape, () => lidGroupBody(shape, isLidBox)) : null) ?? shape),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- measured again with each kernel that arrives
+    [lidNeckTargets, shapes, manifoldRevision()]);
   const lidRoomsKey = useMemo(() => lidRoomsAsked && lidRoomTargets.length ? projectShapesFingerprint(lidRoomTargets) : null, [lidRoomsAsked, lidRoomTargets]);
   useEffect(() => {
     if (!lidRoomsKey) {
@@ -15807,7 +15829,7 @@ export function LayerlingEditor({
     commitShapes(
       shapes.map((shape) =>
         selected.has(shape.id) && !shape.locked
-          ? snapShapeFootprintToVisibleGrid(shape, meshAabb(shape), workspaceSettings)
+          ? snapShapeFootprintToVisibleGrid(shape, madeToKeep(() => meshAabb(shape)), workspaceSettings)
           : shape,
       ),
       selectedIds,
@@ -21890,8 +21912,28 @@ export function LayerlingEditor({
       return;
     }
     closeConflictingTools("simplify");
+    setSimplifyFit(undefined);
     setSimplifyToolId(selectedShape.id);
   }, [busyBodyPanel, closeConflictingTools, refuseBodyLockedSelection, selectedShape, selectedShapes.length, simplifyToolShape]);
+
+  /**
+   * Simplify mesh on one body whatever is selected: it is selected alone and the tool that stood open closes. For the
+   * offer after an import, the way out of Cut out and Offset, and a right-click on one body of several (Facebook group, 25.12.2026).
+   */
+  const openSimplifyFor = useCallback((id: string, fitTriangles?: number) => {
+    // The body as it is by now: gone, locked or too small since, or the History view is open, and nothing opens.
+    const current = shapesRef.current.find((shape) => shape.id === id);
+    if (!current || !offersMeshSimplify(current) || bodyLocked(current) || historyViewStateRef.current) return;
+    if (busyBodyPanelRef.current) {
+      setNotice(t("status.faceToolOtherTool"));
+      return;
+    }
+    closeConflictingTools("simplify");
+    selectedIdsRef.current = [id];
+    setSelectedIds([id]);
+    setSimplifyFit(fitTriangles);
+    setSimplifyToolId(id);
+  }, [closeConflictingTools]);
 
   const [makeExactBusy, setMakeExactBusy] = useState(false);
   // Make exact at work, from the offer or MCP (the ref) or from the tool (the state, as last drawn): one runs at a time,
@@ -30506,19 +30548,7 @@ export function LayerlingEditor({
       setNotice(`${importMessage} ${warning}`, "stay", heaviest
         ? {
           label: t("status.largeMeshesSimplify"),
-          run: () => {
-            // The body as it is by now: gone, locked or too small since, or the History view is open, and nothing opens.
-            const current = shapesRef.current.find((shape) => shape.id === heaviest.id);
-            if (!current || !offersMeshSimplify(current) || bodyLocked(current) || historyViewStateRef.current) return;
-            if (busyBodyPanelRef.current) {
-              setNotice(t("status.faceToolOtherTool"));
-              return;
-            }
-            closeConflictingTools("simplify");
-            selectedIdsRef.current = [heaviest.id];
-            setSelectedIds([heaviest.id]);
-            setSimplifyToolId(heaviest.id);
-          },
+          run: () => openSimplifyFor(heaviest.id),
           also: guide,
         }
         : guide);
@@ -30527,7 +30557,7 @@ export function LayerlingEditor({
       if (committed) void offerExactAfterImport(committed);
     }
     return { importedIds: importedShapes.map((shape) => shape.id), failures, warning };
-  }, [askHeightColours, closeConflictingTools, commitShapes, offerExactAfterImport, onOpenLylProjectFile, ontoActivePlate]);
+  }, [askHeightColours, commitShapes, offerExactAfterImport, onOpenLylProjectFile, ontoActivePlate, openSimplifyFor]);
   importFilesRef.current = importFiles;
 
   const selectFiles = useCallback(
@@ -30606,7 +30636,7 @@ export function LayerlingEditor({
     if (!body || body.hole || body.locked) return null;
     const hasLid = shapes.some((shape) => shape.lidFor?.body === body.id && shape.id !== body.id);
     // Grouped with its lid's parts, it is the box inside the group that Hollow works on.
-    const box = body.groupedShapes?.length ? (lidsAllOnTop(shapes, body) ? lidGroupBody(body) : null) : body;
+    const box = body.groupedShapes?.length ? (lidsAllOnTop(shapes, body) ? madeToKeepOrNull(body, () => lidGroupBody(body)) : null) : body;
     const hollowed = box ? shellRebuildEntry(box) : null;
     const openTop = hollowed ? shellOpenSides(hollowed.feature.openings ?? "top").includes("top") : false;
     if (!hollowed && !hasLid) return null;
@@ -30627,11 +30657,11 @@ export function LayerlingEditor({
       const centre = curvedTextCircleCentre(text);
       const holding = shapes.filter((shape) => {
         if (shape.id === text.id || shape.hidden || shape.hole) return false;
-        const box = meshAabb(shape);
+        const box = madeToKeep(() => meshAabb(shape));
         return text.x >= box.minX && text.x <= box.maxX && text.z >= box.minZ && text.z <= box.maxZ;
       });
       const middle = (shape: WorkplaneShape) => {
-        const box = meshAabb(shape);
+        const box = madeToKeep(() => meshAabb(shape));
         return { x: (box.minX + box.maxX) / 2, z: (box.minZ + box.maxZ) / 2 };
       };
       const target = holding
@@ -31469,7 +31499,7 @@ export function LayerlingEditor({
    * Auswahl - der Viewport hat den angeklickten Koerper schon ausgewaehlt.
    */
   // `stack`: every body under the pointer, front to back; `listing`: the menu shows them for "Select other" (#804).
-  const [shapeContextMenu, setShapeContextMenu] = useState<{ x: number; y: number; onShape: boolean; stack: string[]; listing?: boolean; plateListing?: boolean; facePoint?: { x: number; y: number; z: number }; centreView?: () => void; pasteAt?: PasteSpot } | null>(null);
+  const [shapeContextMenu, setShapeContextMenu] = useState<{ x: number; y: number; onShape: boolean; shapeId?: string | null; stack: string[]; listing?: boolean; plateListing?: boolean; facePoint?: { x: number; y: number; z: number }; centreView?: () => void; pasteAt?: PasteSpot } | null>(null);
   const [menuHighlightIds, setMenuHighlightIds] = useState<string[]>([]);
   const closeShapeContextMenu = useCallback(() => {
     setShapeContextMenu(null);
@@ -31477,7 +31507,7 @@ export function LayerlingEditor({
   }, []);
   const openShapeContextMenu = useCallback((request: { shapeId: string | null; clientX: number; clientY: number; stackIds: string[]; inSelection?: boolean; facePoint?: { x: number; y: number; z: number }; centreView?: () => void; pasteAt?: PasteSpot }) => {
     // Empty space inside the selection frame counts as the selection, so it gets the full menu too (#1282).
-    setShapeContextMenu({ x: request.clientX, y: request.clientY, onShape: Boolean(request.shapeId) || Boolean(request.inSelection), stack: request.stackIds, facePoint: request.facePoint, centreView: request.centreView, pasteAt: request.pasteAt });
+    setShapeContextMenu({ x: request.clientX, y: request.clientY, onShape: Boolean(request.shapeId) || Boolean(request.inSelection), shapeId: request.shapeId, stack: request.stackIds, facePoint: request.facePoint, centreView: request.centreView, pasteAt: request.pasteAt });
     setMenuHighlightIds([]);
   }, []);
   // Locking (Ctrl+L, the outliner, the inspector) while a tool is open puts the tool down,
@@ -31688,6 +31718,9 @@ export function LayerlingEditor({
       );
     }
     if (single && offersMeshSimplify(single) && !bodyHeld) items.push({ key: "simplify", label: t("contextMenu.simplify"), separated: true, onSelect: startSimplifyTool });
+    // With several selected, as in Cut out: for the body that was right-clicked, which is then selected alone.
+    const clicked = single ? null : selectedShapes.find((shape) => shape.id === shapeContextMenu.shapeId);
+    if (clicked && offersMeshSimplify(clicked) && !bodyLocked(clicked)) items.push({ key: "simplify", label: t("contextMenu.simplify"), separated: true, onSelect: () => openSimplifyFor(clicked.id) });
     if (single && offersMakeExact(single) && !bodyHeld) items.push({ key: "makeExact", label: t("contextMenu.makeExact"), onSelect: () => { void makeSelectedExact(); } });
     if (!allHoles) {
       items.push(
@@ -32794,6 +32827,7 @@ export function LayerlingEditor({
         <MeshSimplifyPanel
           key={simplifyToolShape.id}
           shape={simplifyToolShape}
+          fitTriangles={simplifyFit}
           mouseScheme={workspaceSettings.mouseScheme}
           onApply={applySimplifyTool}
           onCancel={() => setSimplifyToolId(null)}
@@ -33134,6 +33168,7 @@ export function LayerlingEditor({
           onClearanceChange={(value) => setCutOutTool((current) => current ? { ...current, clearance: value, error: null } : current)}
           onKeepBothChange={(keepBoth) => setCutOutTool((current) => current ? { ...current, keepBoth, error: null } : current)}
           onSwap={() => setCutOutTool((current) => current ? { ...current, partId: current.hostId, hostId: current.partId, error: null } : current)}
+          onSimplify={cutOutTool.simplifyId ? () => openSimplifyFor(cutOutTool.simplifyId!, MESH_OFFSET_MAX_TRIANGLES) : undefined}
           onApply={applyCutOutTool}
           onCancel={() => { cutOutRunRef.current += 1; setCutOutTool(null); }}
         />
@@ -33168,6 +33203,7 @@ export function LayerlingEditor({
           workspace={workspaceSettings}
           busy={shellTool.busy}
           error={shellTool.error}
+          onSimplify={shellTool.simplifyId ? () => openSimplifyFor(shellTool.simplifyId!, MESH_OFFSET_MAX_TRIANGLES) : undefined}
           appliedFeatureCount={selectedShapes.length > 1 ? 0 : selectedEdgeFeatureCount}
           reversibleFeatureCount={selectedShapes.length > 1 ? 0 : selectedReversibleEdgeFeatureCount}
           historyOptions={selectedShapes.length > 1 ? [] : selectedEdgeHistoryOptions}

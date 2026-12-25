@@ -34,10 +34,10 @@ import { tapeLengthMover, type TapeLengthMover, type TapeLengthRefusal } from "@
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
 import { unselectedShapePivots } from "@/lib/rotationPivot";
-import { framingMeshForShape, measuredForView } from "@/lib/editorMeshCore";
+import { framingMeshForShape } from "@/lib/editorMeshCore";
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
-import { manifoldFaults, manifoldRevision } from "@/lib/manifoldHandle";
+import { madeToKeep, manifoldFaults, manifoldRevision, measuredForView } from "@/lib/manifoldHandle";
 import { isLiblouisLoaded } from "@/lib/brailleLiblouis";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { shapeDrillPointLength } from "@/lib/drillPoint";
@@ -3255,7 +3255,7 @@ function measuresByBox(shape: WorkplaneShape) {
 /** The mesh a body is measured by, or null where it cannot be built yet (a text before its font is there): a drag asks for every body near it. */
 function measuringMesh(shape: WorkplaneShape, toKeep: boolean) {
   try {
-    return toKeep ? framingMeshForShape(shape) : measuredForView(() => framingMeshForShape(shape));
+    return toKeep ? madeToKeep(() => framingMeshForShape(shape)) : measuredForView(() => framingMeshForShape(shape));
   } catch (error) {
     if (toKeep && isKernelMemoryFault(error)) throw error;
     return null;

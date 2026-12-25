@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { cuboidAlongAxes, type AlignAxes } from "@/lib/alignFrame";
 import { roundedAlignedValue } from "@/lib/alignRounding";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
-import { manifoldRevision } from "@/lib/manifoldHandle";
-import { forEachImportedMeshWorldPoint, measuresStandIns, meshAabb, framingMeshForShape, shapeAabb, type Cuboid } from "@/lib/editorMeshCore";
+import { madeToKeep, manifoldRevision, measuresStandIns } from "@/lib/manifoldHandle";
+import { forEachImportedMeshWorldPoint, meshAabb, framingMeshForShape, shapeAabb, type Cuboid } from "@/lib/editorMeshCore";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
@@ -161,8 +161,10 @@ export function alignBounds(shape: WorkplaneShape, axes: AlignAxes | null = null
   if (known) return { ...known };
   const measure = (part: WorkplaneShape) => (axes ? frameAabb(part, axes) : meshAabb(part));
   const hiddenOfCut = hiddenPartsOfCutGroup(shape);
-  const own = measure(withHiddenGroupPartsShown(shape));
-  const bounds = hiddenOfCut ? unionBounds(own, measure(hiddenOfCut)) : own;
+  const bounds = madeToKeep(() => {
+    const own = measure(withHiddenGroupPartsShown(shape));
+    return hiddenOfCut ? unionBounds(own, measure(hiddenOfCut)) : own;
+  });
   byAxes.set(key, { ...bounds });
   return bounds;
 }

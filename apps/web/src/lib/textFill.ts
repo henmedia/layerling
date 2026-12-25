@@ -673,7 +673,16 @@ function plainTextIsSolid(runtime: ManifoldToplevel, shape: WorkplaneShape, plai
 export function textDisplayGeometry(shape: WorkplaneShape): THREE.BufferGeometry {
   const geometry = textDisplayGeometryWithoutCable(shape);
   // A name tag's cable channel (Discussion #2887) is cut along the finished layer, whichever way it was built.
-  return shape.textCable ? withTagCableChannel(loadedManifoldRuntime(), shape, geometry) : geometry;
+  if (!shape.textCable) return geometry;
+  const runtime = loadedManifoldRuntime();
+  if (!runtime) {
+    try {
+      requestManifoldRuntime();
+    } catch {
+      // Without the channel where the runtime cannot be requested (e.g. headless unit tests).
+    }
+  }
+  return withTagCableChannel(runtime, shape, geometry);
 }
 
 function textDisplayGeometryWithoutCable(shape: WorkplaneShape): THREE.BufferGeometry {

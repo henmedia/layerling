@@ -2608,6 +2608,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "status.noPrintableSurface": "所选对象没有可打印表面",
   "status.onlyOnePart": "所选对象只有一个连通部件",
   "status.meshTooDense": "此网格有 {triangles} 个三角形。此工具可处理 {limit} 个；超过后内核耗时会超出值得等待的范围。对于形状库中的形状，暂时改用其自身设置。其他网格（例如导入的部件）可右键单击并选择“简化网格”来减少三角形；导入的部件也可以改用 STEP 格式导入。",
+  "status.textTooDense": "此文字有 {triangles} 个三角形，此工具可处理 {limit} 个。请取消文字在“斜角”“字母边缘”“锥度”和“扭曲与倾斜”中的设置，或将其拆分为较短的文字。",
+  "status.shapeTooDense": "此形状有 {triangles} 个三角形，此工具可处理 {limit} 个。它没有可简化的自有网格：请在其设置中选择较少的细节。在组中，请单独简化密集的部件。",
   "status.meshDenseAsk": "这个网格有 {triangles} 个三角形，超过了此工具所能承受的 {limit} 个。再多就可能要花上几分钟，页面可能卡死，你不得不关闭它时，还没保存的内容都会丢失。请先保存设计。\n\n仍要尝试吗？",
   "status.threadTooDense": "螺纹由 {triangles} 个三角形构成，对边处理来说过多，其上限为 {limit}。因此请在边处理之后再添加螺纹：先对实体倒角或倒圆，再加螺纹。属性面板中的头部倒角无需这样处理也能修整螺钉头的边缘。",
   "status.vaseTooDense": "这个花瓶有 {triangles} 个三角形，超过了抽壳和边处理能处理的 {limit} 个。花瓶自己就能变成空心，也有自己的盖子：在“构建”中选择“带壁的空心”，并在“配件”卡片上选择盖子。",
