@@ -12323,6 +12323,7 @@ export function WorkplaneViewport({
       setSectionSettings(next);
     };
     const onKey = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
       // Shift turns [ and ] into { and } on most keyboards. AltGr, which writes them on German keyboards, comes as Ctrl+Alt.
       const deeper = event.key === "]" || event.key === "}";
       if ((!deeper && event.key !== "[" && event.key !== "{") || (event.ctrlKey && !event.altKey) || event.metaKey) return;
@@ -12336,6 +12337,8 @@ export function WorkplaneViewport({
       const state = threeRef.current;
       // A held body or handle has taken the wheel for the drag already.
       if (!state || event.defaultPrevented || !event.altKey || event.ctrlKey || event.metaKey || !active() || editorEditKeysHeld()) return;
+      // Interactive Help explains and changes nothing: it holds [ and ] back, and the wheel does no more there (audit gp33-125).
+      if (document.body.classList.contains("help-mode")) return;
       if (!(event.target instanceof Node) || !state.renderer.domElement.parentElement?.contains(event.target)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
