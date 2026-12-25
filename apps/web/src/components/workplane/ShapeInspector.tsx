@@ -475,6 +475,7 @@ import { FontPicker } from "@/components/workplane/FontPicker";
 import { SurfacePatternPicker } from "@/components/workplane/SurfacePatternPicker";
 import { QR_BYTE_CAPACITY, qrByteLength, qrTextFits, type QrCodeSettings } from "@/lib/qrCode";
 import { ENERGY_CHAIN_SIZES, energyChainLength, energyChainSpec, linksForLength, MAX_CHAIN_PIN_PLAY, maxChainLinks, MIN_CHAIN_LINKS, MIN_CHAIN_PIN_PLAY, normalizeEnergyChain } from "@/lib/energyChain";
+import { BLEND_DETAILS, BLEND_RADIUS } from "@/lib/blendLimits";
 import type { EnergyChainSettings, EnergyChainSize } from "@/types/layerling";
 import type { ToolInsertSettings } from "@/lib/toolInsert";
 import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, foldingHandleMaxPin, foldingHandleMinReach, foldingHandleSize, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
@@ -746,7 +747,7 @@ import { DEFAULT_TAPER_DIMENSION_MAX, MAX_HIGH_RESOLUTION_SIDES, MAX_HIGH_RESOLU
 import { printerPresetById } from "@/lib/printBed";
 import { maxSideDrop, narrowBothEnds, narrowCrossWidth, narrowEndWidth, normalizeNarrowStart, normalizeSlopeCurve, normalizeSlopeFrom, normalizeSlopeSide, shapeHasNarrow, shapeHasSideDrop, shapeHasSlope, shapeSupportsNarrow, shapeSupportsSlope, SLOPE_MIN_END, slopeAlongWidth, slopeEndHeight, slopeSidesFor } from "@/lib/slopeAlong";
 import { DEFAULT_TAG_CABLE_DIAMETER, DEFAULT_TAG_CABLE_GRIP, MAX_TAG_CABLE_DIAMETER, MIN_TAG_CABLE_DIAMETER, maxTagCableGrip, minTagCableGrip, normalizeTagCable, tagCableOpening, tagCableThickness } from "@/lib/tagCable";
-import type { TagCable, TextLogo, BentTubeInnerProfile, BentTubeProfile, CustomSnapGrid, GearType, GridfinityCompartmentLabel, GridfinityType, GridSize, MeasurementAccuracy, ShapeCustomization, SketchProfile, SketchStroke, SketchStrokeAlign, SketchStrokeJoin, TextEdgeSide, ThreadDrive, ThreadHead, ThreadProfile, ThreadRole, WorkplaneShape, WorkplaneWorkspaceSettings, TagBack } from "@/types/layerling";
+import type { BlendDetail, TagCable, TextLogo, BentTubeInnerProfile, BentTubeProfile, CustomSnapGrid, GearType, GridfinityCompartmentLabel, GridfinityType, GridSize, MeasurementAccuracy, ShapeCustomization, SketchProfile, SketchStroke, SketchStrokeAlign, SketchStrokeJoin, TextEdgeSide, ThreadDrive, ThreadHead, ThreadProfile, ThreadRole, WorkplaneShape, WorkplaneWorkspaceSettings, TagBack } from "@/types/layerling";
 import { selectWholeValue } from "@/lib/numberField";
 import { formulaMatchesValue, formulaToRemember, withFieldFormula, type FieldFormulas } from "@/lib/fieldFormulas";
 import { useKeptColors, useRecentColors } from "@/lib/recentColors";
@@ -9768,6 +9769,7 @@ export function ShapeInspector({
   boxActions,
   onCentreTextOnCircle,
   onHullKeepHolesChange,
+  onBlendChange,
   onGroupHoleDiameters,
   canSeparateParts = false,
   onSeparateParts,
@@ -9856,6 +9858,8 @@ export function ShapeInspector({
   onCentreTextOnCircle?: () => void;
   /** A hull built again with its parts' holes kept open or filled (Discussion #1440). */
   onHullKeepHolesChange?: (keepHoles: boolean) => void;
+  /** A blend built again over another width or more or less finely (Discussion #2166). */
+  onBlendChange?: (options: { radius?: number; detail?: BlendDetail }) => void;
   /** The round holes of a group set to a new diameter, all or one (groupHoles.ts); built again by the editor. */
   onGroupHoleDiameters?: (change: GroupHoleChange) => void;
   canSeparateParts?: boolean;
@@ -10996,6 +11000,11 @@ export function ShapeInspector({
             </p>
           </div>
         </div>
+      ) : null}
+
+      {/* How far the parts of a blend flow into each other, and how finely it is worked out (Discussion #2166). */}
+      {shape.groupOperation === "blend" && onBlendChange ? (
+        <BlendCard shape={shape} workspace={workspace} disabled={frozen} onChange={onBlendChange} onInteractionActiveChange={onInteractionActiveChange} />
       ) : null}
 
       {/* The group's round holes: one diameter for all of them, or each its own (groupHoles.ts). */}
@@ -16490,6 +16499,69 @@ const DOUBLE_CLICK_MS = 2000;
  * them in or out and keeping their size (Discussion #2102); "One by one" lists the holes with a diameter each. A change
  * goes to the editor when a slider is let go or a value is typed, as the group is built again for it.
  */
+/** The settings of a blend (Discussion #2166). A drag of the slider builds it again once let go, a typed value at once. */
+export function BlendCard({ shape, workspace, disabled, onChange, onInteractionActiveChange }: {
+  shape: WorkplaneShape;
+  workspace: WorkplaneWorkspaceSettings;
+  disabled: boolean;
+  onChange: (options: { radius?: number; detail?: BlendDetail }) => void;
+  onInteractionActiveChange?: (active: boolean) => void;
+}) {
+  useLanguage();
+  const [draft, setDraft] = useState<number | null>(null);
+  const pendingRef = useRef<number | null>(null);
+  const draggingRef = useRef(false);
+  useEffect(() => {
+    pendingRef.current = null;
+    setDraft(null);
+  }, [shape]);
+  const send = () => {
+    const radius = pendingRef.current;
+    pendingRef.current = null;
+    if (radius !== null && radius !== shape.blendRadius) onChange({ radius });
+  };
+  const longest = Math.max(shape.width ?? shape.size, shape.depth ?? shape.size, shape.height);
+  return (
+    <div className="property-card" data-help-section-all="intersection">
+      <div className="property-list cylinder-wrap-body">
+        <RangeProperty
+          id="radius"
+          label={t("inspector.blendRadius")}
+          value={draft ?? shape.blendRadius ?? BLEND_RADIUS.min}
+          min={BLEND_RADIUS.min}
+          max={Math.min(BLEND_RADIUS.max, Math.max(10, Math.ceil(longest / 2)))}
+          typedMax={BLEND_RADIUS.max}
+          step={0.5}
+          workspace={workspace}
+          disabled={disabled}
+          onInteractionActiveChange={(active) => {
+            draggingRef.current = active;
+            onInteractionActiveChange?.(active);
+            if (!active) send();
+          }}
+          onChange={(value) => {
+            setDraft(value);
+            pendingRef.current = value;
+            if (!draggingRef.current) send();
+          }}
+        />
+        <SelectProperty
+          type="select"
+          label={t("inspector.surfaceDetail")}
+          value={shape.blendDetail ?? "medium"}
+          options={BLEND_DETAILS.map((detail) => ({ value: detail, label: t(`surfaceTexture.${detail}`) }))}
+          disabled={disabled}
+          onChange={(detail) => onChange({ detail: detail as BlendDetail })}
+        />
+        <p className="cylinder-wrap-hint">
+          {t("inspector.blendHint")}
+          <GuideHelpLink section="intersection" className="inspector-help-link" />
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function GroupHolesCard({
   shape,
   workspace,

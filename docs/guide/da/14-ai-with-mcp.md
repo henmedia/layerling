@@ -125,6 +125,7 @@ AI'en arbejder med de samme funktioner som dig, gennem den samme vej som din han
 | `layerling_boolean_cut` | skærer solider med huller |
 | `layerling_intersect_objects` | beholder kun hvad objekterne har til fælles (Fælles) |
 | `layerling_hull_objects` | pakker objekterne ind i ét konvekst legeme, som var de krympefolieret (Hylster) |
+| `layerling_blend_objects` | lader objekterne glide blødt over i hinanden med en rund udfyldning imellem (Sammensmelt) |
 | `layerling_make_adapter` | laver en adapter mellem to legemer: et nyt legeme fra enden af det ene til enden af det andet, massivt eller med gennemgang (Adapter) |
 | `layerling_cookie_cutter` | laver en småkageudstikker af objekterne: en væg med en skærekant og en kant rundt om det spejlede omrids (Småkageudstikker) |
 | `layerling_flexi_joints` | skærer et fladt legeme i stykker med led, der er printet på plads og svinger ud til siden eller folder op og ned (Flexi-led) |

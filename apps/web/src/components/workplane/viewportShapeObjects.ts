@@ -4040,7 +4040,7 @@ export function createShapeObject(
   if (shape.groupedShapes?.length && !shape.importedMesh) {
     // A plain group is drawn as one derived solid when the geometry kernel is ready. The original group and its
     // children remain untouched; until then (or if merging is unsupported) the established separate-part view stays.
-    if (shape.groupOperation !== "bundle" && shape.groupOperation !== "hull" && !shape.hole) {
+    if (shape.groupOperation !== "bundle" && shape.groupOperation !== "hull" && shape.groupOperation !== "blend" && !shape.hole) {
       const visibleParts = shape.groupedShapes.filter((part) => !part.hidden);
       const displayMesh = visibleParts.length === shape.groupedShapes.length ? displayMeshForGroup(shape) : null;
       if (displayMesh) {

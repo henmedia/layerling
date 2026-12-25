@@ -4,7 +4,7 @@ import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { splitBoltForShape, type BoltSplitOptions, type BoltSplitShapeResult } from "@/lib/boltSplit";
 import { buildsDiffer, BUILD_ID, isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { checkClearance, type ClearanceOptions, type ClearanceResult } from "@/lib/clearanceCheck";
-import { buildGroupedShapeFromSelection, exportSolidVolume, faceReadJoins, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapesByPlane, type ExportSolidVolume, type RebuildStretchedGroup, type GroupBuildResult, type SplitConnectorPreview, type SplitShapesOutcome } from "@/lib/editorBooleans";
+import { buildBlendShapeFromSelection, buildGroupedShapeFromSelection, type BlendBuildOptions, type HullBuildResult, exportSolidVolume, faceReadJoins, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapesByPlane, type ExportSolidVolume, type RebuildStretchedGroup, type GroupBuildResult, type SplitConnectorPreview, type SplitShapesOutcome } from "@/lib/editorBooleans";
 import { packValue, packedTransfer, unpackValue } from "@/lib/geometryTransfer";
 import type { AdapterResult } from "@/lib/adapterBody";
 import type { AdapterOptions } from "@/lib/adapterOptions";
@@ -374,6 +374,13 @@ export function buildGroupedShapeOffThread(selected: WorkplaneShape[], triangleL
     consumed: false,
     failureNotice: t("status.computeTimedOut"),
   }), signal);
+}
+
+/** buildBlendShapeFromSelection (lib/editorBooleans.ts) off the page: one to five seconds. */
+export function buildBlendShapeOffThread(selected: WorkplaneShape[], triangleLimit: number, options: BlendBuildOptions = {}, signal?: AbortSignal): Promise<HullBuildResult> {
+  const onPage = () => buildBlendShapeFromSelection(selected, triangleLimit, options);
+  if (containsText(selected)) return runFallback(onPage, signal);
+  return runGeometryTask<HullBuildResult>("blend", { selected, triangleLimit, options }, onPage, () => ({ group: null, failureNotice: t("status.computeTimedOut") }), signal);
 }
 
 type SplitPlane = Pick<ModelSplitPlane, "axis" | "normal" | "position">;

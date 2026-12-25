@@ -125,6 +125,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_boolean_cut` | 用孔切割實體 |
 | `layerling_intersect_objects` | 只保留物件共同的部分（交集） |
 | `layerling_hull_objects` | 把物件包成一個凸體，就像用收縮膜包住一樣（凸包） |
+| `layerling_blend_objects` | 讓物件之間以圓潤的填充平滑地融為一體（融合） |
 | `layerling_make_adapter` | 在兩個實體之間建立轉接件：從一個端面到另一個端面的新實體，實心或帶通道（轉接件） |
 | `layerling_cookie_cutter` | 用物件製作餅乾壓模：沿鏡像後的輪廓加上帶刃口的壁與平邊（餅乾壓模） |
 | `layerling_flexi_joints` | 把扁平實體切成數節，加上一體列印、可左右擺動或上下摺動的可撓關節（可撓關節） |

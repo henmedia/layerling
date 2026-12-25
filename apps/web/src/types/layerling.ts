@@ -1736,6 +1736,9 @@ export type LoftMiddleSection = {
   offsetZ?: number;
 };
 
+/** How finely a blend is worked out: the finer, the longer it takes (lib/blendShapes.ts). */
+export type BlendDetail = "coarse" | "medium" | "fine";
+
 /** What a group does with its parts when it is resized (Discussion #526); see WorkplaneShape.groupResize. */
 export type GroupResizeMode = "stretch" | "keepParts";
 
@@ -3083,7 +3086,7 @@ export type WorkplaneShape = {
    * them together: no cutting, every part keeps its colour and goes out as
    * its own body.
    */
-  groupOperation?: "group" | "intersection" | "hull" | "bundle" | "loft";
+  groupOperation?: "group" | "intersection" | "hull" | "blend" | "bundle" | "loft";
   /**
    * A support rib (Discussion #1385) keeps the id of the part it holds, as it was before any grouping
    * (localIdBase): its bridges are meant to reach into that part and to be thin, so the clearance and print
@@ -3142,6 +3145,9 @@ export type WorkplaneShape = {
    * grouped with its holes - where the hull would wrap and fill them. Left out, the hull fills them, as it always has.
    */
   hullKeepHoles?: boolean;
+  /** A blend only (Discussion #2166): over how many mm its parts flow into each other, and how finely; left out, medium. */
+  blendRadius?: number;
+  blendDetail?: BlendDetail;
   locked?: boolean;
   /**
    * Lock shape (#1277): the part still moves, turns and groups with others, but its size, settings,
