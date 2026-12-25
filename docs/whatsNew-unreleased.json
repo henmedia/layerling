@@ -120,6 +120,26 @@
     }
   },
   {
+    "title": {
+      "en": "Your model turning, as a video or a GIF",
+      "de": "Dein Modell dreht sich, als Video oder GIF",
+      "da": "Din model drejer rundt, som video eller GIF"
+    },
+    "body": {
+      "en": "The presentation has a new button beside the turntable: Save makes a file of one whole turn round your model, to send to a customer or show in a forum.\n\nPick a video of 12 seconds, or an animated GIF that plays by itself in many emails and forums. It starts from the angle and zoom you see and shows nothing but the model. Everything is made in your browser, nothing is uploaded.",
+      "de": "In der Präsentation gibt es neben dem Drehteller einen neuen Knopf: Speichern macht aus einer ganzen Umdrehung um dein Modell eine Datei, zum Verschicken an einen Kunden oder Zeigen in einem Forum.\n\nZur Wahl stehen ein Video von 12 Sekunden und ein bewegtes GIF, das in vielen Mails und Foren von selbst läuft. Es beginnt mit dem Blickwinkel und Zoom, den du siehst, und zeigt nur das Modell. Alles entsteht in deinem Browser, nichts wird hochgeladen.",
+      "da": "Præsentationen har fået en ny knap ved siden af drejeskiven: Gem laver en fil af én hel omdrejning om din model, til at sende til en kunde eller vise i et forum.\n\nVælg en video på 12 sekunder eller en animeret GIF, der afspilles af sig selv i mange mails og fora. Den begynder med den vinkel og zoom, du ser, og viser kun modellen. Alt bliver lavet i din browser, intet bliver uploadet."
+    },
+    "topic": {
+      "en": "View",
+      "de": "Ansicht",
+      "da": "Visning"
+    },
+    "guide": {
+      "chapter": "start"
+    }
+  },
+  {
     "topic": {
       "en": "Files",
       "de": "Dateien",
@@ -201,9 +221,9 @@
       "da": "Farvede grupper beholder deres farver"
     },
     "body": {
-      "en": "A group with a hole cut into it can show the colours of its parts (Multicolor). It now keeps them when you round or bevel its edges, hollow it (walls inward), delete faces, simplify it or split it. New faces change colour where the parts meet.\n\nThe picture shows a red and a blue box as one group: rounded first, then hollowed.",
-      "de": "Eine Gruppe mit ausgeschnittener Bohrung kann die Farben ihrer Teile zeigen (Mehrfarbig). Jetzt behält sie diese auch, wenn du Kanten verrundest oder fast, die Gruppe aushöhlst (Wände nach innen), Flächen löschst, sie vereinfachst oder teilst. Neue Flächen wechseln die Farbe dort, wo die Teile aneinanderstoßen.\n\nDas Bild zeigt einen roten und einen blauen Quader als eine Gruppe: erst verrundet, dann ausgehöhlt.",
-      "da": "En gruppe med et udskåret hul kan vise farverne på sine dele (Multifarve). Nu beholder den dem også, når du afrunder eller affaser kanter, udhuler gruppen (vægge indad), sletter flader, forenkler den eller deler den. Nye flader skifter farve dér, hvor delene mødes.\n\nBilledet viser en rød og en blå kasse som én gruppe: først afrundet, så udhulet."
+      "en": "A group with a hole cut into it can show the colours of its parts (Multicolor). It now keeps them when you round or bevel its edges, hollow it (walls inward), delete faces, simplify it or split it. New faces change colour where the parts meet.\n\nA painted body keeps its colours too when you cut a hole into it, group it, split it or simplify it. A 3MF or OBJ file of a coloured group shows the same colours as the view. With very large painted bodies, the editor no longer stands still for several seconds.\n\nThe picture shows a red and a blue box as one group: rounded first, then hollowed.",
+      "de": "Eine Gruppe mit ausgeschnittener Bohrung kann die Farben ihrer Teile zeigen (Mehrfarbig). Jetzt behält sie diese auch, wenn du Kanten verrundest oder fast, die Gruppe aushöhlst (Wände nach innen), Flächen löschst, sie vereinfachst oder teilst. Neue Flächen wechseln die Farbe dort, wo die Teile aneinanderstoßen.\n\nAuch ein bemalter Körper behält seine Farben, wenn du ein Loch hineinschneidest, ihn gruppierst, teilst oder vereinfachst. 3MF- und OBJ-Dateien einer bunten Gruppe zeigen dieselben Farben wie die Ansicht. Bei sehr großen bemalten Körpern bleibt der Editor dabei nicht mehr mehrere Sekunden stehen.\n\nDas Bild zeigt einen roten und einen blauen Quader als eine Gruppe: erst verrundet, dann ausgehöhlt.",
+      "da": "En gruppe med et udskåret hul kan vise farverne på sine dele (Multifarve). Nu beholder den dem også, når du afrunder eller affaser kanter, udhuler gruppen (vægge indad), sletter flader, forenkler den eller deler den. Nye flader skifter farve dér, hvor delene mødes.\n\nOgså en malet figur beholder sine farver, når du skærer et hul i den, grupperer, deler eller forenkler den. En 3MF- eller OBJ-fil af en farvet gruppe viser de samme farver som visningen. Ved meget store malede figurer står editoren ikke længere stille i flere sekunder.\n\nBilledet viser en rød og en blå kasse som én gruppe: først afrundet, så udhulet."
     },
     "guide": {
       "chapter": "solids"
@@ -212,6 +232,26 @@
       "file": "group-colours.jpg",
       "width": 1200,
       "height": 700
+    }
+  },
+  {
+    "topic": {
+      "en": "Hollowing",
+      "de": "Aushöhlen",
+      "da": "Udhuling"
+    },
+    "title": {
+      "en": "Hollow follows slightly tipped shapes too",
+      "de": "Aushöhlen folgt auch leicht gekippten Formen",
+      "da": "Udhuling følger også let vippede figurer"
+    },
+    "body": {
+      "en": "When a box or cylinder is tipped by only a few degrees, the cavity now follows its sides, and the walls are equally thick everywhere. Before, up to about 20°, the cavity went straight down and could tear one side open.\n\nRound bodies with a rounded rim, tubes, and bores that end inside the body now come out with clean walls too. Where the wall thickness does not fit, the panel says so instead of building a faulty body.",
+      "de": "Ist ein Quader oder Zylinder nur um ein paar Grad gekippt, folgt der Hohlraum jetzt seinen Seiten, und die Wände sind überall gleich dick. Bisher ging der Hohlraum bis etwa 20° senkrecht nach unten und konnte eine Seite aufreißen.\n\nAuch runde Körper mit verrundetem Rand, Rohre und Bohrungen, die im Körper enden, kommen jetzt mit sauberen Wänden heraus. Passt die Wandstärke nicht hinein, sagt das Fenster das, statt einen fehlerhaften Körper zu bauen.",
+      "da": "Er en kasse eller cylinder kun vippet nogle få grader, følger hulrummet nu dens sider, og væggene er lige tykke overalt. Før gik hulrummet op til cirka 20° lodret ned og kunne rive en side op.\n\nOgså runde figurer med afrundet kant, rør og boringer, der ender inde i figuren, får nu pæne vægge. Er der ikke plads til vægtykkelsen, siger vinduet det i stedet for at lave en figur med fejl."
+    },
+    "guide": {
+      "chapter": "edges"
     }
   },
   {
@@ -312,26 +352,6 @@
     },
     "guide": {
       "chapter": "sketches"
-    }
-  },
-  {
-    "title": {
-      "en": "Your model turning, as a video or a GIF",
-      "de": "Dein Modell dreht sich, als Video oder GIF",
-      "da": "Din model drejer rundt, som video eller GIF"
-    },
-    "body": {
-      "en": "The presentation has a new button beside the turntable: Save makes a file of one whole turn round your model, to send to a customer or show in a forum.\n\nPick a video of 12 seconds, or an animated GIF that plays by itself in many emails and forums. It starts from the angle and zoom you see and shows nothing but the model. Everything is made in your browser, nothing is uploaded.",
-      "de": "In der Präsentation gibt es neben dem Drehteller einen neuen Knopf: Speichern macht aus einer ganzen Umdrehung um dein Modell eine Datei, zum Verschicken an einen Kunden oder Zeigen in einem Forum.\n\nZur Wahl stehen ein Video von 12 Sekunden und ein bewegtes GIF, das in vielen Mails und Foren von selbst läuft. Es beginnt mit dem Blickwinkel und Zoom, den du siehst, und zeigt nur das Modell. Alles entsteht in deinem Browser, nichts wird hochgeladen.",
-      "da": "Præsentationen har fået en ny knap ved siden af drejeskiven: Gem laver en fil af én hel omdrejning om din model, til at sende til en kunde eller vise i et forum.\n\nVælg en video på 12 sekunder eller en animeret GIF, der afspilles af sig selv i mange mails og fora. Den begynder med den vinkel og zoom, du ser, og viser kun modellen. Alt bliver lavet i din browser, intet bliver uploadet."
-    },
-    "topic": {
-      "en": "View",
-      "de": "Ansicht",
-      "da": "Visning"
-    },
-    "guide": {
-      "chapter": "start"
     }
   },
   {
