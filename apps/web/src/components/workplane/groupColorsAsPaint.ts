@@ -24,6 +24,7 @@ import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { canPaintShape, type PaintStroke, type PaintVec3 } from "@/lib/paint";
 import { dividedImportedMesh, facesBelow, paintBaseMesh, paintBodyMatrix, rebasePaintStrokes, withRebasedPaint } from "@/lib/paintMesh";
 import { withFaceColors } from "@/lib/pieceOfPaintedBody";
+import { separateMeshParts } from "@/lib/separatedParts";
 import { paintFaceRuns } from "@/lib/slicerPaint";
 import { isSurfacePatternBundle } from "@/lib/surfaceTextureShape";
 import { canonicalizeShape, preservesEdgeTreatmentSize, shapeDepth, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
@@ -889,6 +890,9 @@ export async function splitShapesByPlaneInColors(...[targets, plane, stillCurren
   await readyForGroupColors(targets);
   return splitShapesByPlaneOffThread(targets, plane, stillCurrent, signal, connectors, stretch, rebuildGroup, stretchOptions, coloredGroupAsPaintedBody);
 }
+
+/** separateMeshParts, the pieces of a cut group showing its parts' colours keeping them as paint: a piece of several has no one colour. */
+export const separateMeshPartsInColors = (shape: WorkplaneShape) => separateMeshParts(coloredGroupAsPaintedBody(shape));
 
 /** A body as it goes into a file that keeps colours: a cut group showing its parts' colours as one painted body, in a bundle too. */
 function forColorFile(shape: WorkplaneShape): WorkplaneShape {

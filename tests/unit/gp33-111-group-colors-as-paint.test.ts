@@ -376,6 +376,6 @@ describe("the editor's steps on a Multicolor cut group (gp33-111)", () => {
   });
 
   it("waits for the kernel that divides shared faces before it asks for the colours", () => {
-    expect(times("await readyForGroupColors(")).toBe(3);
+    expect(times("await readyForGroupColors(")).toBe(4);
   });
 });
