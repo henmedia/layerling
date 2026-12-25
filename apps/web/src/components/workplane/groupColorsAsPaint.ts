@@ -22,7 +22,7 @@ import { gridfinityLabelColor } from "@/lib/gridfinityLetterColor";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { canPaintShape, type PaintStroke, type PaintVec3 } from "@/lib/paint";
-import { dividedImportedMesh, paintBaseMesh, paintBodyMatrix, rebasePaintStrokes, withRebasedPaint } from "@/lib/paintMesh";
+import { dividedImportedMesh, facesBelow, paintBaseMesh, paintBodyMatrix, rebasePaintStrokes, withRebasedPaint } from "@/lib/paintMesh";
 import { withFaceColors } from "@/lib/pieceOfPaintedBody";
 import { paintFaceRuns } from "@/lib/slicerPaint";
 import { isSurfacePatternBundle } from "@/lib/surfaceTextureShape";
@@ -455,9 +455,9 @@ function facesBeside(mesh: MeshData): (face: number) => number[] {
  * below as the next part lies where the new surface was added outside them all, in an inner corner. Where that does not
  * work out or takes too long, colorTornFaces has them. Gives back the body, divided or as it was, and its faces' colours.
  * With `since` the body has had other steps since it was a group: null where the parts do not lie in it any more, and a
- * part's colour that shows nowhere now counts as the one its faces have.
+ * part's colour changed on the body since is the one its faces have now (solidsAsSince).
  */
-function colorNewFaces(body: WorkplaneShape, colors: (string | undefined)[], solids: PartColorSolid[], painted: boolean, since = false): { body: WorkplaneShape; colors: (string | undefined)[] } | null {
+function colorNewFaces(body: WorkplaneShape, colors: (string | undefined)[], solids: PartColorSolid[], painted: boolean, since: { seen: readonly ColorPair[] | null } | null = null): { body: WorkplaneShape; colors: (string | undefined)[] } | null {
   const first = solids[0].color;
   if (solids.every((solid) => exportColorKey(solid.color) === exportColorKey(first))) return { body, colors: colors.map((color) => color ?? first) };
   // In the body's own frame, the one its mesh can be divided in.
@@ -469,7 +469,7 @@ function colorNewFaces(body: WorkplaneShape, colors: (string | undefined)[], sol
     solid.box = solid.probe.geometry.boundingBox!;
   });
   const parts = partFinder(solids);
-  if (since && !solidsAsSince(mesh, colors, solids, parts.partAt)) return null;
+  if (since && !solidsAsSince(mesh, colors, solids, parts.partAt, since.seen)) return null;
   const triangle = new THREE.Triangle();
   const corners = [triangle.a, triangle.b, triangle.c];
   const [middle, normal, down, point] = [0, 1, 2, 3].map(() => new THREE.Vector3());
@@ -589,28 +589,68 @@ function colorNewFaces(body: WorkplaneShape, colors: (string | undefined)[], sol
   return { body, colors };
 }
 
-/** Faces looked at to see whether the parts still lie in a body, and in which colours. */
-const SINCE_SAMPLES = 400;
+/** Up to how many faces of each colour are looked at to see where they lay before, and in which colour. */
+const SINCE_SAMPLES = 200;
 
-/** Gives the parts the colours their faces have now, where one shows nowhere any more; false when the body does not lie where they do. */
-function solidsAsSince(mesh: MeshData, colors: readonly (string | undefined)[], solids: PartColorSolid[], partAt: (point: THREE.Vector3) => { color: string; away: number }): boolean {
-  const known = colors.flatMap((color, face) => (color === undefined ? [] : [face]));
+/** Ground that had the colour `was` and has `now`. */
+type ColorPair = { was: string; now: string; area: number };
+
+/** Some faces of each colour, so that a small part is not passed over beside a large one, and for how many each stands. */
+function facesToAsk(colors: readonly (string | undefined)[]): { face: number; weight: number }[] {
+  const facesOf = new Map<string, number[]>();
+  colors.forEach((color, face) => {
+    if (color === undefined) return;
+    const faces = facesOf.get(color);
+    if (faces) faces.push(face);
+    else facesOf.set(color, [face]);
+  });
+  return [...facesOf.values()].flatMap((faces) => {
+    const weight = Math.max(1, faces.length / SINCE_SAMPLES);
+    return Array.from({ length: Math.min(faces.length, SINCE_SAMPLES) }, (_, at) => ({ face: faces[Math.floor(at * weight)], weight }));
+  });
+}
+
+/** The ground of a body that no stroke of faces has: brought back from before a step it has the body's colour of now, which can be that of a stroke of then too. */
+const OWN_GROUND = "";
+
+/** The colours a body had and has now where the two lie on each other: `before` and `now` stand in the same place. */
+function colorPairs(before: WorkplaneShape, now: WorkplaneShape): ColorPair[] {
+  const had = faceColorsOf(before);
+  const has = faceColorsOf(now).map((color) => color ?? now.color);
+  const mesh = paintBaseMesh(now);
+  const into = paintBodyMatrix(before).invert().multiply(paintBodyMatrix(now));
+  const flipped = into.determinant() < 0;
+  const asked = facesToAsk(has);
+  const vertices = asked.flatMap(({ face }) => mesh.faces[face].map((corner) => new THREE.Vector3(...mesh.vertices[corner]).applyMatrix4(into)));
+  const faces = asked.map((_, at) => (flipped ? [at * 3, at * 3 + 2, at * 3 + 1] : [at * 3, at * 3 + 1, at * 3 + 2]) as [number, number, number]);
+  const below = facesBelow({ name: now.name, vertices: vertices.map((vertex) => vertex.toArray()), faces }, paintBaseMesh(before));
+  return asked.flatMap(({ face, weight }, at) => {
+    const under = below[at];
+    if (under === undefined) return [];
+    return [{ was: had[under] ?? OWN_GROUND, now: has[face], area: weight * new THREE.Triangle(vertices[at * 3], vertices[at * 3 + 1], vertices[at * 3 + 2]).getArea() }];
+  });
+}
+
+/**
+ * Gives the parts the colours their faces have now; false when the body does not lie where they do. `seen`: what became
+ * of the colours the group showed, where a part has paint of its own and its faces do not say what became of its colour.
+ */
+function solidsAsSince(mesh: MeshData, colors: readonly (string | undefined)[], solids: PartColorSolid[], partAt: (point: THREE.Vector3) => { color: string; away: number }, seen: readonly ColorPair[] | null): boolean {
   const triangle = new THREE.Triangle();
   const [middle, normal] = [new THREE.Vector3(), new THREE.Vector3()];
-  const pairs: { was: string; now: string; area: number }[] = [];
+  const pairs: ColorPair[] = [];
   let [all, inside] = [0, 0];
-  for (let at = 0; at < known.length; at += Math.max(1, Math.floor(known.length / SINCE_SAMPLES))) {
-    const face = mesh.faces[known[at]];
-    [triangle.a, triangle.b, triangle.c].forEach((corner, side) => corner.fromArray(mesh.vertices[face[side]]));
-    const area = triangle.getArea();
+  for (const { face, weight } of facesToAsk(colors)) {
+    [triangle.a, triangle.b, triangle.c].forEach((corner, side) => corner.fromArray(mesh.vertices[mesh.faces[face][side]]));
+    const area = triangle.getArea() * weight;
     if (area < 1e-9) continue;
     triangle.getNormal(normal);
     const { color, away } = partAt(triangle.getMidpoint(middle).addScaledVector(normal, -BELOW_FACE));
     all += area;
     if (away < BELOW_FACE) inside += area;
-    pairs.push({ was: color, now: colors[known[at]]!, area });
+    pairs.push({ was: color, now: colors[face]!, area });
   }
-  const now = colorsSince(pairs, colors);
+  const now = colorsSince(seen ?? pairs);
   const same = pairs.reduce((sum, pair) => sum + (exportColorKey(now(pair.was)) === exportColorKey(pair.now) ? pair.area : 0), 0);
   // Walls laid outside lie in none of them but have their colours, and a painted part has other ones but lies there.
   if (Math.max(inside, same) < all * 0.6) return false;
@@ -618,19 +658,18 @@ function solidsAsSince(mesh: MeshData, colors: readonly (string | undefined)[], 
   return true;
 }
 
-/** What a colour has become: itself while it shows on the body (`present`), else the one most of the area it had has now. */
-function colorsSince(pairs: readonly { was: string; now: string; area: number }[], present: readonly (string | undefined)[]): (color: string) => string {
-  const shows = new Set([...new Set(present)].map((color) => color && exportColorKey(color)));
+/** What a colour has become: the one most of its ground has now, itself where none of that is seen. */
+function colorsSince(pairs: readonly ColorPair[]): (color: string) => string {
   const areas = new Map<string, Map<string, number>>();
   for (const { was, now, area } of pairs) {
     const key = exportColorKey(was) ?? was;
-    if (shows.has(key)) continue;
     const list = areas.get(key) ?? new Map<string, number>();
     areas.set(key, list.set(now, (list.get(now) ?? 0) + area));
   }
   return (color) => {
     const list = areas.get(exportColorKey(color) ?? color);
-    return list ? [...list].reduce((best, next) => (next[1] > best[1] ? next : best))[0] : color;
+    const most = list ? [...list].reduce((best, next) => (next[1] > best[1] ? next : best))[0] : color;
+    return exportColorKey(most) === exportColorKey(color) ? color : most;
   };
 }
 
@@ -750,7 +789,9 @@ function withPartColorsOnNewFaces(source: WorkplaneShape, made: WorkplaneShape):
   const solids = partsByMatrix(group) ?? multicolorExportSolids(group, false);
   if (!solids) return made;
   try {
-    const colored = colorNewFaces({ ...laid, paint: undefined }, known, solids, group.groupedShapes!.some(hasPaintedPart), true);
+    const painted = group.groupedShapes!.some(hasPaintedPart);
+    const look = painted ? groupLook(group) : null;
+    const colored = colorNewFaces({ ...laid, paint: undefined }, known, solids, painted, { seen: look && colorPairs(look.body, source) });
     if (!colored) return made;
     const body = withFaceColors({ ...colored.body, paint: undefined }, colored.colors.map((color) => color ?? made.color));
     const paint = [...(body.paint ?? []), ...(made.paint ?? []).filter((stroke) => stroke.mode !== "faces")];
@@ -826,20 +867,28 @@ export function withGroupColorBack(restored: WorkplaneShape, before: WorkplaneSh
   return exportColorOrder([before]).includes(exportColorKey(before.color) ?? "") ? restored : { ...restored, color: before.color };
 }
 
+/** A painted body brought back from before a step in its own colour of then, to build it again: withPaintSince gives it that of now, and tells what became of each. */
+export function withPaintedColorBack(restored: WorkplaneShape, before: WorkplaneShape): WorkplaneShape {
+  return faceStrokes(restored).length ? { ...restored, color: before.color } : restored;
+}
+
 /**
  * The paint of a body made of such a group when it is hollowed again: `made` has the colours fresh from the parts, on
- * its new walls too, and what was painted on `stale` since goes on top. Null where the colours were changed on `stale`:
- * then its paint goes over as any body's does. Which of them is the body's own and which are paint can change with the
- * size where the group shows its own colour nowhere (groupLook).
+ * its new walls too, each as it was changed on `stale` since, and what was painted there by hand goes on top. Null where
+ * `stale` has other colours than that: then its paint goes over as any body's does. Which of them is the body's own and
+ * which are paint can change with the size where the group shows its own colour nowhere (groupLook).
  */
 export function withColorsBuiltAgain(stale: WorkplaneShape, made: WorkplaneShape): WorkplaneShape | null {
+  if (!faceStrokes(made).length || !faceStrokes(stale).length) return null;
   const colorsOf = (shape: WorkplaneShape) => [...new Set([shape.color, ...faceStrokes(shape).map((stroke) => stroke.color)].map((color) => exportColorKey(color)))].sort().join();
-  if (!faceStrokes(made).length || colorsOf(stale) !== colorsOf(made)) return null;
-  const sameOwn = exportColorKey(stale.color) === exportColorKey(made.color);
-  // Rubbed out, a place has the body's own colour: that of `stale`, also where `made` has another one.
+  const now = colorsSince(colorPairs(made, stale));
+  const fresh = { ...made, color: now(OWN_GROUND) || made.color, paint: faceStrokes(made).map((stroke) => ({ ...stroke, color: stroke.color && now(stroke.color) })) };
+  if (colorsOf(stale) !== colorsOf(fresh)) return null;
+  const sameOwn = exportColorKey(stale.color) === exportColorKey(fresh.color);
+  // Rubbed out, a place has the body's own colour: that of `stale`, also where `fresh` has another one.
   const since = (stale.paint ?? []).filter((stroke) => stroke.mode !== "faces").map((stroke) => (sameOwn || stroke.color || stroke.mode === "gaps" ? stroke : { ...stroke, color: stale.color }));
   // `made` can have some of them already, from a fillet's picture of the body.
-  return { ...made, paint: [...faceStrokes(made), ...rebasePaintStrokes(since, stale, made)] };
+  return { ...fresh, paint: [...fresh.paint, ...rebasePaintStrokes(since, stale, made)] };
 }
 
 /**
@@ -858,10 +907,10 @@ function coloredSince(stale: WorkplaneShape, made: WorkplaneShape): WorkplaneSha
     const group = groupBehind(stale);
     if (group && showedOneColor(group)) return { ...made, color: stale.color, paint: [...faceStrokes(made), ...rebasePaintStrokes(stale.paint ?? [], stale, made)] };
   }
-  if (!stale.paint?.length) return { ...made, paint: undefined };
+  if (!stale.paint?.length) return { ...made, color: stale.color, paint: undefined };
   const again = withColorsBuiltAgain(stale, made);
   if (again) return again;
-  if (!faceStrokes(stale).length || !faceStrokes(made).length) return withRebasedPaint(stale, made);
+  if (!faceStrokes(stale).length || !faceStrokes(made).length) return withRebasedPaint(stale, { ...made, color: stale.color });
   const colored = withEveryFaceColored(made);
   const laid = withRebasedPaint({ ...withEveryFaceColored(stale) }, { ...made, color: stale.color, paint: undefined });
   const now = faceColorsOf(laid);
@@ -873,7 +922,7 @@ function coloredSince(stale: WorkplaneShape, made: WorkplaneShape): WorkplaneSha
     [triangle.a, triangle.b, triangle.c].forEach((corner, side) => corner.fromArray(mesh.vertices[mesh.faces[face][side]]));
     return [{ was: was[face]!, now: color, area: triangle.getArea() }];
   });
-  const since = colorsSince(pairs, now);
+  const since = colorsSince(pairs);
   const body = withFaceColors({ ...laid, paint: undefined }, now.map((color, face) => color ?? since(was[face] ?? made.color)));
   const strokes = rebasePaintStrokes(stale.paint.filter((stroke) => stroke.mode !== "faces"), stale, made);
   return { ...body, paint: [...(body.paint ?? []), ...strokes] };

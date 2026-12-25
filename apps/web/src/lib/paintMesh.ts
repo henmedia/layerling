@@ -1853,6 +1853,16 @@ export function paintedExportFaceColors(mesh: MeshData, shape: WorkplaneShape | 
   }
 }
 
+/** The face of `painted` each face of `mesh` lies on (colorsOfFacesBelow), both in one frame. */
+export function facesBelow(mesh: MeshData, painted: MeshData): (number | undefined)[] {
+  const tree = paintedFaceTree(painted);
+  try {
+    return colorsOfFacesBelow(mesh, painted, painted.faces.map((_, face) => face), tree.bvh);
+  } finally {
+    tree.dispose();
+  }
+}
+
 /** A painted mesh's faces in a tree to ask for the nearest; `bvh` gives a face by its place in the mesh. */
 function paintedFaceTree(painted: MeshData) {
   const positions = new Float32Array(painted.vertices.length * 3);

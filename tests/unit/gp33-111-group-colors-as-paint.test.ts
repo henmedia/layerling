@@ -306,10 +306,11 @@ describe("a Multicolor cut group as one painted body (gp33-111)", () => {
     const dot = (color?: string): PaintStroke => ({ mode: "circle", ...(color ? { color } : {}), size: [stale.width!, stale.height, stale.depth!], point: [-10, 20, 8], normal: [0, 1, 0], diameter: 3 }) as PaintStroke;
     const again = withColorsBuiltAgain({ ...stale, paint: [...stale.paint!, dot(GREEN), dot()] }, { ...fresh, paint: [...fresh.paint!, dot(GREEN)] })!;
     expect(again.paint!.filter((stroke) => stroke.mode !== "faces").map((stroke) => stroke.color?.toUpperCase())).toEqual([GREEN, RED]);
-    // A colour changed since is the user's: the paint as it is now goes over.
-    expect(withColorsBuiltAgain({ ...stale, color: GREEN }, fresh)).toBeNull();
-    expect(withColorsBuiltAgain({ ...stale, color: BLUE }, fresh)).toBeNull();
-    expect(withColorsBuiltAgain({ ...stale, paint: stale.paint!.map((stroke) => ({ ...stroke, color: GREEN })) }, fresh)).toBeNull();
+    // A colour changed since is the user's: the fresh ones change with it.
+    const { [RED]: red, [BLUE]: blue } = painted(fresh);
+    expectSameAreas(painted(withColorsBuiltAgain({ ...stale, color: GREEN }, fresh)!), { [GREEN]: red, [BLUE]: blue });
+    expectSameAreas(painted(withColorsBuiltAgain({ ...stale, color: BLUE }, fresh)!), { [BLUE]: red + blue });
+    expectSameAreas(painted(withColorsBuiltAgain({ ...stale, paint: stale.paint!.map((stroke) => ({ ...stroke, color: GREEN })) }, fresh)!), { [RED]: red, [GREEN]: blue });
   });
 
   it("a pattern that is a part of its own is no paint: laid again in another colour, or without the part, nothing is lost", () => {
@@ -366,6 +367,9 @@ describe("the editor's steps on a Multicolor cut group (gp33-111)", () => {
     expect(times("return withPaintSince(stale, placed);")).toBe(2);
     // And a step taken off.
     expect(times("return withPaintSince(source, target);")).toBe(1);
+    // Built again from the state before in its colour of then.
+    expect(times("withPaintedColorBack(restoreShapeBeforeEdgeTreatment(shapeInHollowingPose(stale, newest.appliedFrame), newest), newest.before)")).toBe(1);
+    expect(times("withPaintedColorBack(withGroupColorBack(restoreShapeBeforeEdgeTreatment(shapeInHollowingPose(stale, reference.appliedFrame), source), source.before), source.before)")).toBe(1);
     expect(times("withGroupColorBack(")).toBe(3);
   });
 

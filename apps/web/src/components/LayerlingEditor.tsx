@@ -44,7 +44,7 @@ import { gridfinityLabelLayout, gridfinityLabelSlot, gridfinityLabelWithText, gr
 import { shellWallsSource } from "@/components/workplane/ShellWallsOverlay";
 import { clearPendingHistoryMeshRelief } from "@/lib/historyMeshRelief";
 import { forgetGroupDisplayMeshes } from "@/components/workplane/viewportShapeObjects";
-import { coloredGroupAsPaintedBody, lostItsColors, readyForGroupColors, splitShapesByPlaneInColors as splitShapesByPlaneOffThread, withGroupColorBack, withGroupColorsAsPaint, withPaintSince } from "@/components/workplane/groupColorsAsPaint";
+import { coloredGroupAsPaintedBody, lostItsColors, readyForGroupColors, splitShapesByPlaneInColors as splitShapesByPlaneOffThread, withGroupColorBack, withGroupColorsAsPaint, withPaintedColorBack, withPaintSince } from "@/components/workplane/groupColorsAsPaint";
 import { DEFAULT_THREAD_PROFILE, defaultThreadHeadHeight, normalizeThreadHeadHeight, threadHeadHeightAfter, type ThreadSettings, threadCollarFields, threadCollarSettings, threadGripFields, threadGripSettings, threadDriveFields, threadDriveSettings, threadDriveSizeAfter, threadNaturalFootprint, threadNaturalHeight, threadSettings, threadStandardSize } from "@/lib/threadGeometry";
 import { textOffsetAsFill } from "@/lib/textFillChoice";
 import { curvedTextCentredOn, curvedTextCircleCentre, curvedTextPatch, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_SPACING, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_SPACING, textPathAsDrawn, textPathMiddle } from "@/lib/textGeometry";
@@ -15066,7 +15066,7 @@ export function LayerlingEditor({
     // that fillet comes off first, the body is hollowed again as it stood under it, and the fillet goes on again.
     const newest = edgeTreatmentsAfterShell(stale)?.at(-1);
     if (newest && edgeTreatmentsAfterShell(stale)?.some(laidTurned)) {
-      const under = await rehollowedShapeRef.current?.(restoreShapeBeforeEdgeTreatment(shapeInHollowingPose(stale, newest.appliedFrame), newest), watched, replace);
+      const under = await rehollowedShapeRef.current?.(withPaintedColorBack(restoreShapeBeforeEdgeTreatment(shapeInHollowingPose(stale, newest.appliedFrame), newest), newest.before), watched, replace);
       if (!under) return null;
       const placed = canonicalizeShape(rebuiltInPoseOf(await relaidAfterShell(under, newest, replace !== undefined), stale, newest.appliedFrame));
       return withPaintSince(stale, placed);
@@ -15082,7 +15082,7 @@ export function LayerlingEditor({
       ? { ...reference, before: { ...entry.before, kind: "ellipse" as const } }
       : reference;
     // In the pose of its hollowing: the open sides belong to the body, however it was turned since (#2024).
-    const before = withGroupColorBack(restoreShapeBeforeEdgeTreatment(shapeInHollowingPose(stale, reference.appliedFrame), source), source.before);
+    const before = withPaintedColorBack(withGroupColorBack(restoreShapeBeforeEdgeTreatment(shapeInHollowingPose(stale, reference.appliedFrame), source), source.before), source.before);
     if (Math.abs(shapeWidth(before) - width) > 0.05 || Math.abs(shapeDepth(before) - depth) > 0.05) return null;
     // Fillets and chamfers laid after the hollowing go on again, on the same edges of the fresh walls.
     const after = edgeTreatmentsAfterShell(stale) ?? [];

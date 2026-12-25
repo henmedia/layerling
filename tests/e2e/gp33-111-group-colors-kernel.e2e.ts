@@ -4,7 +4,7 @@ import manifoldModule from "manifold-3d";
 import { JSDOM } from "jsdom";
 import * as THREE from "three";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { withColorsBuiltAgain, withGroupColorBack, withGroupColorsAsPaint, withPaintSince } from "@/components/workplane/groupColorsAsPaint";
+import { withColorsBuiltAgain, withGroupColorBack, withGroupColorsAsPaint, withPaintedColorBack, withPaintSince } from "@/components/workplane/groupColorsAsPaint";
 import type { CadModifierEdge, CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
 import { cloneWorkplaneShapeSnapshot, compactEdgeTreatmentHistory, restoreShapeBeforeEdgeTreatment, edgeTreatmentAppliedFrame } from "@/lib/edgeTreatmentHistory";
 import { buildGroupedShapeFromSelection, groupedShape } from "@/lib/editorBooleans";
@@ -258,8 +258,10 @@ describe("a Multicolor cut group worked on by the kernel keeps its colours (gp33
     expect(areaOf(faces, RED, floor)).toBeCloseTo(28.5 * 17, 1);
     expect(areaOf(faces, BLUE, floor)).toBeGreaterThan(28.5 * 17 - 12.1 * 9.1);
     expect(areaOf(faces, GREEN)).toBeGreaterThan(38);
-    // Colours changed on the hollowed body stay changed: then its own paint goes over instead.
-    expect(withColorsBuiltAgain({ ...stale, paint: stale.paint.map((entry) => ({ ...entry, color: GREEN })) }, placed)).toBeNull();
+    // A colour changed on the hollowed body stays changed, on the new walls too.
+    const changed = facesOf(withColorsBuiltAgain({ ...stale, paint: once.paint!.map((entry) => ({ ...entry, color: GREEN })) }, placed)!);
+    expect(areaOf(changed, BLUE)).toBe(0);
+    expect(areaOf(changed, GREEN, floor)).toBeCloseTo(areaOf(faces, BLUE, floor), 3);
   });
 
   it("hollowed, turned, rounded and given another wall, the new inside has each part's colour", async () => {
@@ -643,5 +645,54 @@ describe("the next step on a body that was a Multicolor group (gp33-113)", () =>
     const hollowed = await step(rounded, "shell", 3, none, TOP);
     const history = rounded.edgeTreatmentHistory!.map((entry) => ({ ...entry, before: broken }));
     expect(withGroupColorsAsPaint({ ...rounded, edgeTreatmentHistory: history }, hollowed)).toBe(hollowed);
+  });
+
+  /** The body with each of its colours changed as `to` says, as the colour list does. */
+  const recolored = (shape: WorkplaneShape, to: Record<string, string>): WorkplaneShape => ({ ...shape, color: to[shape.color.toLowerCase()] ?? shape.color, paint: shape.paint?.map((stroke) => ({ ...stroke, color: stroke.color && (to[stroke.color.toLowerCase()] ?? stroke.color) })) });
+  const YELLOW = "#ffcc00";
+  const inLeft = ({ middle }: Face) => middle.x < -10.01, inMiddle = ({ middle }: Face) => Math.abs(middle.x) < 9.99, inRight = ({ middle }: Face) => middle.x > 10.01;
+  const three = () => group([box("red", RED, -20), box("green", GREEN, 0), box("blue", BLUE, 20), hole(20)]);
+  function expectThirds(shape: WorkplaneShape, [left, middle, right]: string[]) {
+    expectSingleBody(shape);
+    const faces = facesOf(shape);
+    for (const [part, own] of [[inLeft, left], [inMiddle, middle], [inRight, right]] as const) {
+      const all = faces.filter(part).reduce((sum, { area }) => sum + area, 0);
+      expect(all).toBeGreaterThan(500);
+      expect(all - areaOf(faces, own, part)).toBeLessThan(0.05);
+    }
+  }
+
+  it.each([
+    ["red to green and green to yellow", { [RED]: GREEN, [GREEN]: YELLOW }, [GREEN, YELLOW, BLUE]],
+    ["red and blue exchanged", { [RED]: BLUE, [BLUE]: RED }, [BLUE, GREEN, RED]],
+    ["all three passed on", { [RED]: GREEN, [GREEN]: BLUE, [BLUE]: RED }, [GREEN, BLUE, RED]],
+    ["red to a colour another part has", { [RED]: GREEN }, [GREEN, GREEN, BLUE]],
+  ] as [string, Record<string, string>, string[]][])("round 3, 2: %s on the body goes on into new faces, another wall and a step taken off", async (_name, to, expected) => {
+    const body = await three();
+    const rounded = await step(body, "fillet", 2, frontTop);
+    expectThirds(await step(recolored(rounded, to), "shell", 2, none, TOP), expected);
+    const hollowed = await step(rounded, "shell", 2, none, TOP);
+    // Built again from the state before, as rehollowedShape has it: with the group first, and with the fillet between.
+    for (const stale of [recolored(hollowed, to), recolored(await step(body, "shell", 2, none, TOP), to)]) {
+      const { before } = stale.edgeTreatmentHistory!.at(-1)!;
+      const again = withPaintedColorBack(withGroupColorBack(restoreShapeBeforeEdgeTreatment(stale, stale.edgeTreatmentHistory!.at(-1)!), before), before);
+      expectThirds(withPaintSince(stale, await step(again, "shell", 3, none, TOP)), expected);
+    }
+    expectThirds(takenOff(recolored(hollowed, to), 1), expected);
+  });
+
+  it("round 3, 2: a small part's new colour is found among many faces, a part's own paint does not pass for its colour", async () => {
+    const ball = await group([box("red", RED, -25, { kind: "sphere", width: 40, depth: 40, height: 40, size: 40 }), box("blue", BLUE, 0), hole(4)]);
+    const rounded = await step(ball, "fillet", 1, edgeWhere((x, y, z) => x > 9.9 && z > 9.9));
+    const made = await step(recolored(rounded, { [BLUE]: YELLOW }), "fillet", 1, edgeWhere((x, y, z) => x > 9.9 && z < -9.9));
+    expect(areaOf(facesOf(made), BLUE)).toBe(0);
+    const stroke = { mode: "fill", size: [20, 20, 20], point: [0, 10, -10], normal: [0, 0, -1], angle: 170, color: YELLOW } as PaintStroke;
+    const mesh = meshForShape(box("red", RED, -10));
+    const part = { ...splitShapeFromWorldPositions(box("red", RED, -10), mesh.faces.flatMap((face) => face.flatMap((corner) => mesh.vertices[corner])), "red", "red")!, paint: [stroke] };
+    const painted = await group([part, box("blue", BLUE, 10), hole(10)]);
+    const second = await step(await step(painted, "fillet", 2, edgeWhere((x, y, z) => x > 19.9 && y > 19.9)), "shell", 2, none, TOP);
+    const floor = ({ normal, middle }: Face) => normal.y > 0.99 && Math.abs(middle.y - 2) < 0.01;
+    expect(areaOf(facesOf(second), YELLOW, floor)).toBe(0);
+    expect(areaOf(facesOf(second), BLUE, floor)).toBeGreaterThan(150);
   });
 });
