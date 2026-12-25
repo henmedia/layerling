@@ -349,17 +349,18 @@ function rebasedFaceStrokes(strokes: readonly PaintStroke[], from: WorkplaneShap
   let twisted: number[] | null | undefined;
   const bands = () => (twisted === undefined ? (twisted = from.importedMesh && old.faces.length !== from.importedMesh.triangleCount ? twistedFaceSources(from) : null) : twisted);
   for (const stroke of strokes) {
-    if (stroke.mode !== "faces" || !stroke.faces) continue;
+    const count = stroke.faceCount;
+    if (stroke.mode !== "faces" || !stroke.faces || count === undefined) continue;
     const color = stroke.color ? stroke.color.toLowerCase() : null;
-    if (stroke.faceCount === old.faces.length) {
+    if (count === old.faces.length) {
       if (color && !order.includes(color)) order.push(color);
       for (let at = 0; at + 1 < stroke.faces.length; at += 2) colors.fill(color, stroke.faces[at], stroke.faces[at] + stroke.faces[at + 1]);
       continue;
     }
-    const map = from.importedMesh && stroke.faceCount === from.importedMesh.triangleCount ? bands() : null;
+    const map = from.importedMesh && count === from.importedMesh.triangleCount ? bands() : null;
     if (!map || map.length !== old.faces.length) continue;
     if (color && !order.includes(color)) order.push(color);
-    const named = new Uint8Array(stroke.faceCount);
+    const named = new Uint8Array(count);
     for (let at = 0; at + 1 < stroke.faces.length; at += 2) named.fill(1, stroke.faces[at], stroke.faces[at] + stroke.faces[at + 1]);
     for (let face = 0; face < map.length; face += 1) if (named[map[face]]) colors[face] = color;
   }
