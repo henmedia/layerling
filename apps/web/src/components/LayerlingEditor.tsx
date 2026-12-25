@@ -250,7 +250,7 @@ import { getEditorProfile, profileBooleanValue, profileToolVisible } from "@/lib
 import { simpleModeKeepsTool } from "@/lib/simpleMode";
 import { useSimpleMode } from "@/lib/useSimpleMode";
 import { useFooterRoom } from "@/lib/useFooterRoom";
-import { meshSimplifySourcePositions, simplifiedMeshShape, simplifiedWithoutItsPaint } from "@/lib/simplifiedMeshShape";
+import { meshSimplifySourcePositions, simplifiedWithoutItsPaint } from "@/lib/simplifiedMeshShape";
 import { CAD_MODIFIER_MAX_SHARP_ANGLE, CAD_WORKER_RESTARTED_MESSAGE, CAD_MODIFIER_REQUEST_TIMEOUT_MS, CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT, cadModifierPrepareTimeoutMs, cadModifierShellTimeoutMs, cadModifierTimeoutMessage, cadModifierSizeRefusal, cadModifierUserErrorMessage, cadModifierWorkerFailureMessage, cadModifierCandidateEdge, cadModifierPresetValues, cadModifierPreviewKey, cadPreviewSettings, cadPreviewStillWanted, defaultCadModifierTangentChain, rescueSharpAngleForEdges, selectableCadModifierEdge, type CadModifierRequestPhase } from "@/lib/cadModifierRuntime";
 import { cadFaceWall, toggledFaces } from "@/lib/cadFaceWall";
 import { isThinFace, thinFacesWith } from "@/lib/cadThinFaces";
@@ -449,7 +449,7 @@ import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenW
 import { HOLLOW_GRID_PLAIN_ONLY, HollowGridRefusal, notOnGrid } from "@/lib/hollowGridLimits";
 import { exactBehindMesh, hollowAskOf, hollowedAsMesh, KernelRefusals, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
-import { adapterForShapesOffThread, buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
+import { adapterForShapesOffThread, buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
@@ -21955,21 +21955,27 @@ export function LayerlingEditor({
     });
   }, [setNotice, takeExactOffer]);
 
-  const applySimplifyTool = useCallback((positions: number[], keepEdges: boolean) => {
+  const applySimplifyTool = useCallback(async (positions: number[], keepEdges: boolean, signal: AbortSignal) => {
     const target = simplifyToolShape;
     if (!target?.importedMesh || bodyLocked(target)) return;
+    const sourceProjectId = projectInfoRef.current.projectId;
+    await readyForGroupColors([target]);
+    if (signal.aborted) return;
     const painted = coloredGroupAsPaintedBody(target);
     // Its own triangles count: as a painted body it can have more, where the colours divide them.
-    const simplified = positions.length / 9 < target.importedMesh.triangleCount ? simplifiedMeshShape(painted, positions) : null;
-    if (!simplified?.importedMesh) return;
+    const simplified = positions.length / 9 < target.importedMesh.triangleCount ? await simplifiedMeshShapeOffThread(painted, positions, signal).catch((error: unknown) => {
+      setNotice(error instanceof Error && error.message ? localizedError(error.message) : t("simplify.failed"), true);
+      return null;
+    }) : null;
+    if (!simplified?.importedMesh || signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || !shapesRef.current.includes(target)) return;
     const done = t(keepEdges ? "status.meshSimplifiedEdgesKept" : "status.meshSimplified", { before: formatTriangleCount(target.importedMesh.triangleCount), after: formatTriangleCount(simplified.importedMesh.triangleCount) });
     commitShapes(
-      shapes.map((shape) => (shape.id === target.id ? simplified : shape)),
+      shapesRef.current.map((shape) => (shape.id === target.id ? simplified : shape)),
       [simplified.id],
       simplifiedWithoutItsPaint(painted, simplified) ? `${done}. ${t("status.paintCleared")}` : done,
     );
     setSimplifyToolId(null);
-  }, [commitShapes, shapes, simplifyToolShape]);
+  }, [commitShapes, setNotice, simplifyToolShape]);
 
   const separateSelectedParts = useCallback(() => {
     if (selectedShapes.length !== 1 || !selectedShape) {
@@ -26391,7 +26397,10 @@ export function LayerlingEditor({
           throw new Error("The object changed while simplifying; run the command again");
         }
         const painted = coloredGroupAsPaintedBody(target);
-        const simplified = result.positions.length / 9 < source.triangleCount ? simplifiedMeshShape(painted, result.positions) : null;
+        const simplified = result.positions.length / 9 < source.triangleCount ? await simplifiedMeshShapeOffThread(painted, result.positions) : null;
+        if (projectInfoRef.current.projectId !== sourceProjectId || findShape(target.id) !== target) {
+          throw new Error("The object changed while simplifying; run the command again");
+        }
         if (!simplified) throw new Error("The mesh cannot be simplified any further without changing its form");
         commitShapes(
           currentShapes().map((shape) => (shape.id === target.id ? simplified : shape)),

@@ -15,6 +15,7 @@ import { checkPrint, type PrintCheckOptions, type PrintCheckResult } from "@/lib
 import { overhangFigures, type OverhangFigures } from "@/lib/overhangFigures";
 import { checkLayers, type LayerCheckOptions, type LayerCheckResult } from "@/lib/layerCheck";
 import { partColorFaces, type PartColorFaces, type PartColorInput } from "@/lib/partColorFaces";
+import { simplifiedMeshShape } from "@/lib/simplifiedMeshShape";
 import { resultMeshes, type GeometryTask, type GeometryWorkerRequest, type GeometryWorkerResponse } from "@/lib/geometryWorkerTypes";
 import { gridfinityHasLabelText } from "@/lib/gridfinityGeometry";
 import { rememberPreparedDisplay } from "@/lib/importedMeshDisplay";
@@ -760,6 +761,19 @@ export async function simplifyKeptSourceOffThread(positions: ArrayLike<number>, 
   // The worker started anew in between and keeps nothing: once more, with the mesh.
   const second = await ask(true);
   return "missing" in second ? runFallback(onPage, signal) : second;
+}
+
+/**
+ * simplifiedMeshShape off the page for a body with paint read from a file: finding the simplified faces' colours took the
+ * page up to 7 s. Called off, it is stopped at once and never answers.
+ */
+export function simplifiedMeshShapeOffThread(shape: WorkplaneShape, positions: number[], signal?: AbortSignal): Promise<WorkplaneShape | null> {
+  const onPage = async () => simplifiedMeshShape(shape, positions);
+  if (!shape.paint?.some((stroke) => stroke.mode === "faces")) return runFallback(onPage, signal);
+  // The steps before keep whole meshes of their own, and the simplified body has none of them.
+  return runGeometryTask<WorkplaneShape | null>("simplifyPainted", { shape: { ...shape, edgeTreatmentHistory: undefined }, positions }, onPage, () => {
+    throw new Error(t("status.computeTimedOut"));
+  }, signal, false, undefined, false, true);
 }
 
 /** Whether work can go to the worker now: without one it runs on the page. */

@@ -25,6 +25,7 @@ import { meshHollowPositions, type MeshHollowHow } from "@/lib/meshHollow";
 import { meshOffsetPositions } from "@/lib/meshOffset";
 import { partColorFaces, type PartColorInput } from "@/lib/partColorFaces";
 import { sectionShellPositions } from "@/lib/sectionShell";
+import { simplifiedMeshShape } from "@/lib/simplifiedMeshShape";
 import { openWallPositions, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { forgetSimplifySources, simplifyKeptSource, simplifyTrianglePositions, type SimplifyOptions } from "@/lib/meshSimplify";
 import { importedShapesFromObj } from "@/lib/objImport";
@@ -184,6 +185,9 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "openWall") {
       const { outer, hollowed, settings, wall, openSides } = args as { outer: WorkplaneShape; hollowed: WorkplaneShape; settings: ShellOpenWall; wall: number; openSides: ShellSide[] };
       result = await openWallPositions(outer, hollowed, settings, wall, openSides);
+    } else if (request.task === "simplifyPainted") {
+      const { shape, positions } = args as { shape: WorkplaneShape; positions: number[] };
+      result = simplifiedMeshShape(shape, positions);
     } else if (request.task === "partColors") {
       result = partColorFaces(args as PartColorInput);
     } else if (request.task === "simplifyForget") {
