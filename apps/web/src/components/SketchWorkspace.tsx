@@ -3590,18 +3590,24 @@ export function SketchWorkspace({
     return points.map((point) => ({ x: Number(point.x.toFixed(4)) || 0, z: Number(point.z.toFixed(4)) || 0 }));
   }, [partsHidden, referenceFootprints, referenceShapes, referenceSlices]);
   // Where construction lines cross other lines (#229): a point snaps there like to a corner of a body underneath.
-  // While a selection moves these are not used (it snaps through moveSnap, worked out as the move starts, and the
-  // ring on a snapped point is not drawn), so they stay as the sketch was instead of being worked out again at
-  // every pointer move: 8 ms a move on a sketch of 2,000 points, 36 ms on one of 9,600 (Antigravity round 37).
-  const snapSourceProfile = pointerAction?.kind === "move-selection" ? profile : displayProfile;
+  // While a drag runs, ownSnapPoints is unused (move-selection uses moveSnap, move-point uses movingPointSnapTargets,
+  // and resize/rotate/handle/bend drags snap to the grid only), so it stays on `profile` instead of being worked out
+  // again at every pointer move. Only move-point can shift a construction-line crossing while snapping to crossings.
+  const snapSourceProfile = pointerAction ? profile : displayProfile;
+  const crossingSourceProfile = pointerAction?.kind === "move-point" ? displayProfile : snapSourceProfile;
   const crossingSnapPoints = useMemo(
-    () => constructionCrossings(snapSourceProfile).map((point) => ({ x: Number(point.x.toFixed(4)) || 0, z: Number(point.z.toFixed(4)) || 0 })),
-    [snapSourceProfile],
+    () => constructionCrossings(crossingSourceProfile).map((point) => ({ x: Number(point.x.toFixed(4)) || 0, z: Number(point.z.toFixed(4)) || 0 })),
+    [crossingSourceProfile],
   );
   // The middles of the sketch's own lines and the centres of its circles (#624).
   const ownSnapPoints = useMemo(() => sketchSnapPoints(snapSourceProfile), [snapSourceProfile]);
   const snapTargets = useMemo(() => [...referenceSnapPoints, ...crossingSnapPoints, ...ownSnapPoints], [crossingSnapPoints, ownSnapPoints, referenceSnapPoints]);
-  const hoverOnReference = hover ? snapTargets.some((point) => point.x === hover.x && point.z === hover.z) : false;
+  const hoverOnReference = !hover ? false
+    : pointerAction?.kind === "move-point"
+      ? referenceSnapPoints.some((point) => point.x === hover.x && point.z === hover.z)
+        || crossingSnapPoints.some((point) => point.x === hover.x && point.z === hover.z)
+        || movingPointSnapTargets(movingSnap, displayProfile, pointerAction.pointId).some((point) => point.x === hover.x && point.z === hover.z)
+    : snapTargets.some((point) => point.x === hover.x && point.z === hover.z);
   // What the middle of a moved selection snaps to (#1236), worked out once as the move starts.
   // Helping lines to the points the drawn or dragged point is level with, or straight above or below (Discussion #1782).
   const alignSubject = pointerAction?.kind === "move-point"
