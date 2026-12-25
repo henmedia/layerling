@@ -1071,12 +1071,12 @@ function hollowedThroughOutline(
     // Where the walls round the outline and round a hole leave no room, the cavity is nothing, and a body pushed up again
     // passes for hollowed by its own small difference. Straight pieces lie up to OUTLINE_DEFLECTION beside their curve,
     // and leave splinters up to that wide. The wall is too thick then.
-    if (outlines.length > 1) {
-      const bent = asPolygon && Math.abs(cad.getVolume(prisms[0]) - cad.getVolume(solid)) > cad.getVolume(solid) * 1e-6;
-      const volume = cavities.reduce((sum, cavity) => sum + cad.getVolume(cavity), 0);
-      const upright = cavities.reduce((sum, cavity) => sum + cad.getSurfaceArea(cavity), 0) - (2 * volume) / (high - low);
-      if (!(2 * volume > upright * (bent ? OUTLINE_DEFLECTION : 1e-6))) return null;
-    }
+    const cavityVolume = cavities.reduce((sum, cavity) => sum + cad.getVolume(cavity), 0);
+    const bent = asPolygon && Math.abs(cad.getVolume(prisms[0]) - cad.getVolume(solid)) > cad.getVolume(solid) * 1e-6;
+    const upright = cavities.reduce((sum, cavity) => sum + cad.getSurfaceArea(cavity), 0) - (2 * cavityVolume) / (high - low);
+    if (outlines.length > 1 && !(2 * cavityVolume > upright * (bent ? OUTLINE_DEFLECTION : 1e-6))) return null;
+    // What a cavity standing upright in the body takes away.
+    const taken = (cavityVolume * (Math.min(high, bounds.ymax) - Math.max(low, bounds.ymin))) / (high - low);
     for (const prism of prisms) {
       // The cut comes back as a compound around the one solid; the hollowed body is that solid. Open at both ends,
       // nothing joins the wall round the outline to the walls round its holes (a letter with a counter), nor the two
@@ -1088,6 +1088,8 @@ function hollowedThroughOutline(
       if (solids.length !== 1 && !parted) continue;
       const whole = solids.every((part) => shapeIsValid(cad, part) && cad.getVolume(part) > 0);
       const volume = whole ? solids.reduce((sum, part) => sum + cad.getVolume(part), 0) : 0;
+      // "Valid" all the same: a tube from a coarse file, open at the top, that kept most of its cavity filled.
+      if (rebuildPrism && Math.abs(cad.getVolume(prism) - taken - volume) > cad.getVolume(prism) * 1e-4) continue;
       if (volume > 0 && volume < cad.getVolume(solid) * (1 - 1e-6)) return parted ? cad.makeCompound(solids) : solids[0];
     }
     return null;

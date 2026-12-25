@@ -157,3 +157,17 @@ describe("gp33-119: a rounding the wall swallows is not turned inside out", () =
     }
   });
 });
+
+describe("gp33-119: the cavity takes away what it should", () => {
+  // The kernel called it valid with 18,300 mm3 while it was drawn open along hundreds of edges and with less than nothing in it.
+  it("a tube from a coarse file, open at the top", async () => {
+    await prepare(meshPart(cad.cut(coarseRod(20, 0, 24, 16), coarseRod(12, -1, 25, 16))));
+    const body = await hollowed(3.8, "top");
+    expectSound(body);
+    // The cavity reaches from the wall at the bottom through the top, and is as wide all the way.
+    const slices = [5, 12, 23].map((y) => cad.getVolume(cad.common(body, cad.translate(cad.makeBox(50, 0.5, 50), -25, y, -25))));
+    const floor = cad.getVolume(cad.common(body, cad.translate(cad.makeBox(50, 0.5, 50), -25, 1, -25)));
+    for (const slice of slices) expect(slice).toBeCloseTo(slices[0], 1);
+    expect(floor - slices[0]).toBeGreaterThan(10);
+  });
+});
