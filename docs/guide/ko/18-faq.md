@@ -504,6 +504,12 @@ Creality Print처럼 분리된 바디의 색상을 가져오지 못하는 슬라
 
 자세히 보기: [여러 색상으로 칠하기](chapter:shapes#painting-in-several-colours)
 
+### TPU와 PETG 같은 두 재료를 서로 잘 붙어 있게 출력하려면 어떻게 하나요?
+
+슬라이서에서 **beam interlocking**(빔 맞물림)을 켜세요. 두 필라멘트가 맞닿는 곳에서 서로의 안으로 파고드는 빔을 출력하고, 몇 레이어마다 방향을 바꿉니다. OrcaSlicer, Bambu Studio, PrusaSlicer 2.9에 있으며 기본값은 꺼짐입니다. layerling에서는 틈 없이 맞닿은 바디 두 개가 필요합니다. {{ui:editor.tool.split}} 도구로 부품을 나누고({{ui:split.connectors}}: {{ui:split.connectors.none}}), 각 절반에 다른 색을 준 다음 3MF로 내보내세요. 슬라이서에서는 둘을 한 오브젝트의 파트로 유지하세요. 모델 자체로도 고정하려면 대신 {{ui:split.connectors.dovetail}} 항목을 선택하고, {{ui:split.connectorClearance}} 값을 0으로 하고, {{ui:split.dovetailChamfers}} 옵션을 끄세요. 재료 조합마다 붙는 정도가 다르니 먼저 작은 시험 조각을 출력해 보세요.
+
+자세히 보기: [분할](chapter:solids-and-holes#splitting)
+
 ### 부품끼리 서로 맞지 않습니다. 유격(여유 공간)을 얼마나 줘야 하나요?
 
 프린터에 따라 보통 0.2~0.4 mm 정도입니다. 맞춤 테스트를 출력해 측정할 수 있습니다. 구멍 7개가 뚫린 작은 판을 출력한 뒤 핀이 여전히 돌아가는 가장 빡빡한 구멍을 찾아 그 값을 내 프린터의 유격 값으로 입력하세요. 이후 새로 만드는 뚜껑, 도브테일, 나사산은 이 값을 기준으로 시작합니다.

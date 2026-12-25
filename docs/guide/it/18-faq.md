@@ -504,6 +504,12 @@ Se il tuo slicer, per esempio Creality Print, non riprende i colori di corpi sep
 
 Per saperne di più: [Dipingere in più colori](chapter:shapes#dipingere-in-piu-colori)
 
+### Come stampo due materiali, per esempio TPU e PETG, in modo che restino uniti?
+
+Attiva il **beam interlocking** (incastro a travi) nello slicer: dove i due filamenti si toccano, stampa travi dell'uno dentro l'altro e ne cambia la direzione ogni pochi strati. Lo hanno OrcaSlicer, Bambu Studio e PrusaSlicer 2.9; di base è disattivato. Da layerling servono due corpi che si toccano senza spazio: taglia il pezzo con {{ui:editor.tool.split}}, con {{ui:split.connectors}} su {{ui:split.connectors.none}}, dai a ogni metà un colore suo ed esporta in 3MF. Nello slicer tieni i due come parti di un solo oggetto. Se vuoi che tenga anche il modello stesso, scegli invece {{ui:split.connectors.dovetail}}, metti {{ui:split.connectorClearance}} a 0 e disattiva {{ui:split.dovetailChamfers}}. Stampa prima un piccolo pezzo di prova, perché non tutte le coppie di materiali tengono allo stesso modo.
+
+Per saperne di più: [Dividere](chapter:solids-and-holes#dividere)
+
 ### Le mie parti non si incastrano. Quanto gioco serve?
 
 Di solito da 0,2 a 0,4 mm, a seconda della stampante. La prova di accoppiamento lo misura: stampa la piccola piastra con sette fori, trova il foro più stretto in cui il perno gira ancora e inserisci quel valore come gioco della tua stampante. I nuovi coperchi, le code di rondine e le filettature partono poi da quel valore.

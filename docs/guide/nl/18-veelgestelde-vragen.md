@@ -504,6 +504,12 @@ Neemt je slicer, bijvoorbeeld Creality Print, de kleuren van losse lichamen niet
 
 Meer: [In meerdere kleuren beschilderen](chapter:vormen#in-meerdere-kleuren-beschilderen)
 
+### Hoe print ik twee materialen, zoals TPU en PETG, zodat ze aan elkaar blijven zitten?
+
+Zet in de slicer **beam interlocking** (vergrendeling met balkjes) aan: waar de twee filamenten elkaar raken, print hij balkjes van het ene in het andere en wisselt hij om de paar lagen hun richting. OrcaSlicer, Bambu Studio en PrusaSlicer 2.9 hebben het; standaard staat het uit. Uit layerling zijn daarvoor twee lichamen nodig die elkaar zonder spleet raken: deel het onderdeel met {{ui:editor.tool.split}}, met {{ui:split.connectors}} op {{ui:split.connectors.none}}, geef elke helft een eigen kleur en exporteer 3MF. Houd ze in de slicer samen als delen van één object. Moet het model zelf ze ook vasthouden, kies dan {{ui:split.connectors.dovetail}}, zet {{ui:split.connectorClearance}} op 0 en schakel {{ui:split.dovetailChamfers}} uit. Print eerst een klein proefstuk, want niet elk paar materialen houdt even goed.
+
+Meer: [Splitsen](chapter:lichamen-en-gaten#splitsen)
+
 ### Mijn onderdelen passen niet in elkaar. Hoeveel speling hebben ze nodig?
 
 Meestal 0,2 tot 0,4 mm, afhankelijk van de printer. De pastest meet het: print de kleine plaat met zeven gaten, zoek het krapste gat waarin de pen nog draait, en vul die waarde in als de speling van je printer. Nieuwe deksels, zwaluwstaarten en schroefdraden gaan daar dan van uit.

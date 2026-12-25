@@ -504,6 +504,12 @@ Importierst du die 3MF in ein Bambu-Studio-Projekt, das schon offen ist? Dann be
 
 Mehr dazu: [In mehreren Farben bemalen](chapter:formen#in-mehreren-farben-bemalen)
 
+### Wie drucke ich zwei Materialien, etwa TPU und PETG, so dass sie zusammenhalten?
+
+Schalte im Slicer **Beam Interlocking** (Strahlverzahnung) ein: Wo sich die beiden Filamente berühren, druckt er Stege des einen in das andere und wechselt alle paar Schichten ihre Richtung. OrcaSlicer, Bambu Studio und PrusaSlicer 2.9 können das; ab Werk ist es aus. Aus layerling brauchst du dafür zwei Körper, die sich ohne Spalt berühren: Zerlege das Teil mit {{ui:editor.tool.split}}, {{ui:split.connectors}} auf {{ui:split.connectors.none}}, gib jeder Hälfte eine eigene Farbe und exportiere 3MF. Lass im Slicer beide als Teile eines Objekts zusammen. Soll es auch im Modell selbst halten, wähle stattdessen {{ui:split.connectors.dovetail}}, stelle {{ui:split.connectorClearance}} auf 0 und schalte {{ui:split.dovetailChamfers}} aus. Drucke zuerst ein kleines Probestück, denn nicht jedes Materialpaar hält gleich gut.
+
+Mehr dazu: [Teilen](chapter:koerper-und-aussparungen#teilen)
+
 ### Meine Teile passen nicht ineinander. Wie viel Spiel brauchen sie?
 
 Meist 0,2 bis 0,4 mm, je nach Drucker. Die Passprobe misst es: Drucke die kleine Platte mit sieben Löchern, suche das engste Loch, in dem sich der Stift noch dreht, und trage diesen Wert als Spiel deines Druckers ein. Neue Deckel, Schwalbenschwänze und Gewinde gehen dann von ihm aus.

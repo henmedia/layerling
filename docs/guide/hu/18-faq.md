@@ -504,6 +504,12 @@ Ha a szeletelője, például a Creality Print, nem veszi át a különálló tes
 
 Bővebben: [Festés több színben](chapter:shapes#festes-toebb-szinben)
 
+### Hogyan nyomtatok két anyagot, például TPU-t és PETG-t úgy, hogy összetartsanak?
+
+Kapcsold be a szeletelőben a **beam interlocking** (gerendás összekapcsolás) beállítást: ahol a két filament összeér, mindkettőből gerendákat nyomtat a másikba, és néhány rétegenként megváltoztatja az irányukat. Az OrcaSlicer, a Bambu Studio és a PrusaSlicer 2.9 tudja; alapból ki van kapcsolva. A layerlingből ehhez két, hézag nélkül érintkező test kell: vágd ketté az alkatrészt a {{ui:editor.tool.split}} eszközzel, a {{ui:split.connectors}} beállítása {{ui:split.connectors.none}} legyen, adj mindkét félnek saját színt, és exportálj 3MF-et. A szeletelőben hagyd meg mindkettőt egyetlen objektum részeként. Ha maga a modell is tartsa őket, válaszd inkább ezt: {{ui:split.connectors.dovetail}}, állítsd a {{ui:split.connectorClearance}} értékét 0-ra, és kapcsold ki ezt: {{ui:split.dovetailChamfers}}. Előbb nyomtass egy kis próbadarabot, mert nem minden anyagpár tart egyformán jól.
+
+Bővebben: [Kettévágás](chapter:solids-and-holes#kettevagas)
+
 ### Nem illenek egymásba az alkatrészeim. Mekkora hézag kell nekik?
 
 Általában 0,2–0,4 mm, a nyomtatótól függően. Az illesztési próba megméri: nyomtasd ki a hét lyukas kis lapot, keresd meg a legszűkebb lyukat, amelyben a csap még forog, és ezt az értéket add meg a nyomtatód hézagaként. Az új fedelek, fecskefarkak és menetek ezután ebből indulnak ki.

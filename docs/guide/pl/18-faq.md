@@ -504,6 +504,12 @@ Jeśli twój slicer, na przykład Creality Print, nie przejmuje kolorów osobnyc
 
 Więcej: [Malowanie w wielu kolorach](chapter:shapes#malowanie-w-wielu-kolorach)
 
+### Jak wydrukować dwa materiały, na przykład TPU i PETG, żeby trzymały się razem?
+
+Włącz w slicerze **beam interlocking** (zazębianie belkami): tam, gdzie stykają się oba filamenty, drukuje belki jednego w drugim i co kilka warstw zmienia ich kierunek. Mają to OrcaSlicer, Bambu Studio i PrusaSlicer 2.9; domyślnie jest wyłączone. Z layerlinga potrzebne są dwie bryły stykające się bez szczeliny: podziel część narzędziem {{ui:editor.tool.split}}, z ustawieniem {{ui:split.connectors}} na {{ui:split.connectors.none}}, nadaj każdej połowie własny kolor i wyeksportuj 3MF. W slicerze zostaw obie jako części jednego obiektu. Jeśli ma je trzymać także sam model, wybierz zamiast tego {{ui:split.connectors.dovetail}}, ustaw {{ui:split.connectorClearance}} na 0 i wyłącz {{ui:split.dovetailChamfers}}. Najpierw wydrukuj małą próbkę, bo nie każda para materiałów trzyma się równie dobrze.
+
+Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
+
 ### Moje części nie pasują do siebie. Ile luzu potrzebują?
 
 Zwykle od 0,2 do 0,4 mm, zależnie od drukarki. Mierzy to test pasowania: wydrukuj małą płytkę z siedmioma otworami, znajdź najciaśniejszy otwór, w którym trzpień jeszcze się obraca, i wpisz tę wartość jako luz swojej drukarki. Nowe pokrywki, jaskółcze ogony i gwinty zaczynają wtedy od niej.

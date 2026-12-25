@@ -8,6 +8,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Position boxes look different from size boxes (Discussion #3042, jwv2d7r4kn-star):** The numbers that say where a selection stands now have a dashed edge and the axis in front, **X** 58.55 for example: the distances to the origin, the height above the workplane and the way moved. The sizes keep their solid edge and the bare number. With **Dimension boxes in axis colours** on, both kinds looked the same before.
 
+- **FAQ: printing two materials so they hold together (Discussion #3050, lshantz):** A new question under Printing and export, in all guide languages: beam interlocking in the slicer does it, with two touching bodies from Split, and a dovetail without clearance adds a hold in the model itself.
+
 ## 1.214.0
 
 ### Shapes

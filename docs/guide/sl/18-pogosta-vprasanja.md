@@ -504,6 +504,12 @@ Uvažaš 3MF v projekt Bambu Studia, ki je že odprt? Potem Bambu Studio obdrži
 
 Več: [Barvanje v več barvah](chapter:oblike#barvanje-v-vec-barvah)
 
+### Kako natisnem dva materiala, na primer TPU in PETG, da držita skupaj?
+
+V rezalniku vklopi **beam interlocking** (prepletanje z gredami): kjer se filamenta stikata, natisne grede enega v drugega in vsakih nekaj plasti zamenja njihovo smer. Imajo ga OrcaSlicer, Bambu Studio in PrusaSlicer 2.9; privzeto je izklopljen. Iz layerlinga za to potrebuješ dve telesi, ki se stikata brez reže: razdeli del z orodjem {{ui:editor.tool.split}}, pri čemer je {{ui:split.connectors}} nastavljeno na {{ui:split.connectors.none}}, daj vsaki polovici svojo barvo in izvozi 3MF. V rezalniku naj obe ostaneta dela enega predmeta. Če naj ju drži tudi sam model, raje izberi {{ui:split.connectors.dovetail}}, nastavi {{ui:split.connectorClearance}} na 0 in izklopi {{ui:split.dovetailChamfers}}. Najprej natisni majhen preizkusni kos, saj vsi pari materialov ne držijo enako dobro.
+
+Več: [Rezanje](chapter:telesa-in-luknje#rezanje)
+
 ### Moji deli se ne prilegajo drug v drugega. Koliko zračnosti potrebujejo?
 
 Običajno od 0,2 do 0,4 mm, odvisno od tiskalnika. Izmeri jo preizkus ujemanja: natisni majhno ploščo s sedmimi luknjami, poišči najtesnejšo luknjo, v kateri se zatič še vrti, in to vrednost vpiši kot zračnost svojega tiskalnika. Novi pokrovi, lastovičji repi in navoji potem izhajajo iz nje.

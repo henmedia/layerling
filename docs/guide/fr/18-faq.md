@@ -504,6 +504,12 @@ Si votre trancheur, par exemple Creality Print, ne reprend pas les couleurs de c
 
 Pour en savoir plus : [Peindre en plusieurs couleurs](chapter:shapes#peindre-en-plusieurs-couleurs)
 
+### Comment imprimer deux matériaux, par exemple TPU et PETG, pour qu'ils tiennent ensemble ?
+
+Activez le **beam interlocking** (imbrication par poutres) dans le slicer : là où les deux filaments se touchent, il imprime des poutres de chacun dans l'autre et change leur direction toutes les quelques couches. OrcaSlicer, Bambu Studio et PrusaSlicer 2.9 le proposent ; il est désactivé par défaut. Il lui faut deux corps qui se touchent sans espace : coupez la pièce avec {{ui:editor.tool.split}}, {{ui:split.connectors}} réglé sur {{ui:split.connectors.none}}, donnez à chaque moitié sa propre couleur et exportez en 3MF. Dans le slicer, gardez les deux comme parties d'un même objet. Pour que le modèle lui-même les retienne aussi, choisissez plutôt {{ui:split.connectors.dovetail}}, mettez {{ui:split.connectorClearance}} à 0 et désactivez {{ui:split.dovetailChamfers}}. Imprimez d'abord une petite pièce d'essai, car toutes les paires de matériaux ne tiennent pas aussi bien.
+
+Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
+
 ### Mes pièces ne s'emboîtent pas. De quel jeu ont-elles besoin ?
 
 En général de 0,2 à 0,4 mm, selon l'imprimante. Le test d'ajustement le mesure : imprimez la petite plaque à sept trous, trouvez le trou le plus serré dans lequel la tige tourne encore, et saisissez cette valeur comme jeu de votre imprimante. Les nouveaux couvercles, queues d'aronde et filetages partent ensuite de cette valeur.

@@ -504,6 +504,12 @@ layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同�
 
 更多：[多色上色](chapter:shapes#painting-in-several-colours)
 
+### 怎樣列印 TPU 和 PETG 這樣的兩種材料，讓它們牢固地連在一起？
+
+在切片軟體中開啟 **beam interlocking**（樑互鎖）：在兩種線材接觸的地方，它會把各自的樑列印進對方，並每隔幾層改變方向。OrcaSlicer、Bambu Studio 和 PrusaSlicer 2.9 都有這個功能，預設關閉。layerling 這邊需要兩個無間隙接觸的實體：用{{ui:editor.tool.split}}切開零件，把{{ui:split.connectors}}設為{{ui:split.connectors.none}}，給每一半設定各自的顏色，然後匯出 3MF。在切片軟體中，讓兩者保持為同一個物件的零件。如果希望模型本身也能把它們扣住，請改選{{ui:split.connectors.dovetail}}，把{{ui:split.connectorClearance}}設為 0，並關閉{{ui:split.dovetailChamfers}}。請先列印一個小測試件，因為並非每對材料都結合得一樣好。
+
+更多：[分割](chapter:solids-and-holes#splitting)
+
 ### 我的零件裝不進彼此。需要多少間隙？
 
 通常是 0.2 到 0.4 mm，視印表機而定。配合測試可以量出它：列印有七個孔的小板，找出插銷在裡面還轉得動的最緊的孔，把這個值填為你的印表機間隙。之後新建的蓋子、鳩尾榫和螺紋都會以它為起點。

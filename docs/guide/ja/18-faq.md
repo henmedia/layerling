@@ -504,6 +504,12 @@ layerlingの3MFには専用のプレートは入っていません。Bambu Studi
 
 くわしくは：[いろいろな色でペイントする](chapter:shapes#painting-in-several-colours)
 
+### TPU と PETG のような 2 つの材料を、しっかりくっつくように印刷するにはどうしますか？
+
+スライサーで **beam interlocking**（ビームのかみ合わせ）をオンにします。2 つのフィラメントが接するところで、互いの中に食い込むビームを印刷し、数レイヤーごとに向きを変えます。OrcaSlicer、Bambu Studio、PrusaSlicer 2.9 にあり、初期設定ではオフです。layerling 側では、すき間なく接する 2 つのボディが必要です。{{ui:editor.tool.split}}でパーツを分け（{{ui:split.connectors}}は{{ui:split.connectors.none}}）、それぞれに別の色を付けて 3MF で書き出します。スライサーでは、両方を 1 つのオブジェクトのパーツのままにしてください。モデル自体でも固定したいときは、代わりに{{ui:split.connectors.dovetail}}を選び、{{ui:split.connectorClearance}}を 0 にして、{{ui:split.dovetailChamfers}}をオフにします。材料の組み合わせによって付き方が違うので、まず小さな試し刷りをしてください。
+
+くわしくは：[分割](chapter:solids-and-holes#splitting)
+
 ### パーツどうしがうまくはまりません。どれくらいすき間が必要ですか？
 
 プリンターにもよりますが、ふつうは 0.2〜0.4 mm です。はめあいテストで測ることができます。7 つの穴が開いた小さな板をプリントし、ピンがまだ回るいちばんきつい穴を見つけて、その数字をプリンターの誤差として入力します。そのあと作る新しいふた、ありみぞ、ねじはその値から始まります。

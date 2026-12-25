@@ -504,6 +504,12 @@ Si tu laminador, por ejemplo Creality Print, no toma los colores de cuerpos sepa
 
 Más información: [Pintar en varios colores](chapter:shapes#pintar-en-varios-colores)
 
+### ¿Cómo imprimo dos materiales, como TPU y PETG, para que queden bien unidos?
+
+Activa el **beam interlocking** (entrelazado de vigas) en el laminador: donde se tocan los dos filamentos, imprime vigas de cada uno dentro del otro y cambia su dirección cada pocas capas. Lo tienen OrcaSlicer, Bambu Studio y PrusaSlicer 2.9; de fábrica está desactivado. De layerling necesita dos cuerpos que se toquen sin hueco: corta la pieza con {{ui:editor.tool.split}}, con {{ui:split.connectors}} en {{ui:split.connectors.none}}, da a cada mitad su propio color y exporta en 3MF. En el laminador, mantén las dos como partes de un mismo objeto. Si quieres que el propio modelo también las sujete, elige {{ui:split.connectors.dovetail}}, pon {{ui:split.connectorClearance}} a 0 y desactiva {{ui:split.dovetailChamfers}}. Imprime antes una pequeña pieza de prueba, porque no todos los pares de materiales se unen igual de bien.
+
+Más información: [Dividir](chapter:solids-and-holes#dividir)
+
 ### Mis piezas no encajan entre sí. ¿Cuánta holgura necesitan?
 
 Normalmente de 0,2 a 0,4 mm, según la impresora. La prueba de ajuste la mide: imprime la placa pequeña con siete orificios, busca el orificio más estrecho en el que la espiga todavía gira e introduce ese valor como holgura de tu impresora. A partir de entonces, las nuevas tapas, colas de milano y roscas parten de él.

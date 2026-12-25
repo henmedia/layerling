@@ -504,6 +504,12 @@ Se o seu fatiador, por exemplo o Creality Print, não aproveitar as cores de cor
 
 Mais informações: [Pintar com várias cores](chapter:shapes#painting-in-several-colours)
 
+### Como imprimo dois materiais, como TPU e PETG, para que fiquem bem presos?
+
+Ative o **beam interlocking** (encaixe por vigas) no fatiador: onde os dois filamentos se tocam, imprime vigas de um dentro do outro e muda a direção delas a cada poucas camadas. O OrcaSlicer, o Bambu Studio e o PrusaSlicer 2.9 têm esta função; por predefinição está desativada. Do layerling precisa de dois corpos que se toquem sem folga: corte a peça com {{ui:editor.tool.split}}, com {{ui:split.connectors}} em {{ui:split.connectors.none}}, dê a cada metade uma cor própria e exporte em 3MF. No fatiador, mantenha ambos como partes de um só objeto. Para que o próprio modelo também os segure, escolha antes {{ui:split.connectors.dovetail}}, ponha {{ui:split.connectorClearance}} a 0 e desative {{ui:split.dovetailChamfers}}. Imprima primeiro uma pequena peça de teste, pois nem todos os pares de materiais prendem igualmente bem.
+
+Mais informações: [Dividir](chapter:solids-and-holes#dividir)
+
 ### As minhas peças não encaixam umas nas outras. De quanta folga precisam?
 
 Normalmente 0,2 a 0,4 mm, conforme a impressora. O teste de encaixe mede-a: imprime a pequena placa com sete furos, encontra o furo mais apertado em que o pino ainda roda e introduz esse valor como folga da tua impressora. As novas tampas, os encaixes em cauda de andorinha e as roscas passam então a partir dele.

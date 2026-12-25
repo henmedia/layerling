@@ -504,6 +504,12 @@ Hvis din slicer, f.eks. Creality Print, ikke overtager farverne fra separate emn
 
 Mere: [Mal i flere farver](chapter:shapes#mal-i-flere-farver)
 
+### Hvordan printer jeg to materialer, f.eks. TPU og PETG, så de holder sammen?
+
+Slå **beam interlocking** (sammenlåsning med bjælker) til i sliceren: Hvor de to filamenter rører hinanden, printer den bjælker af det ene ind i det andet og skifter deres retning med få lags mellemrum. OrcaSlicer, Bambu Studio og PrusaSlicer 2.9 har det; som standard er det slået fra. Fra layerling kræver det to legemer, der rører hinanden uden mellemrum: Del emnet med {{ui:editor.tool.split}}, med {{ui:split.connectors}} sat til {{ui:split.connectors.none}}, giv hver halvdel sin egen farve, og eksportér 3MF. Behold begge som dele af ét objekt i sliceren. Skal selve modellen også holde dem fast, så vælg {{ui:split.connectors.dovetail}} i stedet, sæt {{ui:split.connectorClearance}} til 0, og slå {{ui:split.dovetailChamfers}} fra. Print først et lille prøvestykke, for ikke alle materialepar holder lige godt.
+
+Mere: [Deling](chapter:solids-and-holes#deling)
+
 ### Mine dele passer ikke ind i hinanden. Hvor meget spillerum har de brug for?
 
 Som regel 0,2 til 0,4 mm, afhængigt af printeren. Pasprøven måler det: print den lille plade med syv huller, find det strammeste hul, som stiften stadig kan drejes i, og indtast den værdi som din printers spillerum. Nye låg, svalehaler og gevind tager så udgangspunkt i den.

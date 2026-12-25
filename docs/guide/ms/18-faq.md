@@ -504,6 +504,12 @@ Jika slicer anda, seperti Creality Print, tidak mengambil alih warna badan beras
 
 Lagi: [Mengecat dalam beberapa warna](chapter:shapes#painting-in-several-colours)
 
+### Bagaimanakah saya mencetak dua bahan, seperti TPU dan PETG, supaya melekat bersama?
+
+Hidupkan **beam interlocking** (saling kunci rasuk) dalam slicer: di tempat dua filamen bersentuhan, ia mencetak rasuk setiap satu ke dalam yang lain dan menukar arahnya setiap beberapa lapisan. OrcaSlicer, Bambu Studio dan PrusaSlicer 2.9 memilikinya; secara lalai ia dimatikan. Daripada layerling, ia memerlukan dua jasad yang bersentuhan tanpa celah: potong bahagian itu dengan {{ui:editor.tool.split}}, dengan {{ui:split.connectors}} ditetapkan kepada {{ui:split.connectors.none}}, beri setiap separuh warna sendiri dan eksport 3MF. Dalam slicer, kekalkan kedua-duanya sebagai bahagian satu objek. Supaya model itu sendiri turut memegangnya, pilih {{ui:split.connectors.dovetail}} sebagai ganti, tetapkan {{ui:split.connectorClearance}} kepada 0 dan matikan {{ui:split.dovetailChamfers}}. Cetak kepingan ujian kecil dahulu, kerana tidak semua pasangan bahan melekat sama baik.
+
+Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
+
 ### Bahagian saya tidak muat antara satu sama lain. Berapakah kelegaan yang diperlukan?
 
 Biasanya 0.2 hingga 0.4 mm, bergantung pada pencetak. Ujian padanan mengukurnya: cetak plat kecil dengan tujuh lubang, cari lubang paling ketat yang masih membolehkan pin berpusing di dalamnya, dan masukkan nilai itu sebagai kelonggaran pencetak anda. Penutup, sambungan dovetail dan ulir baharu kemudian akan bermula daripadanya.

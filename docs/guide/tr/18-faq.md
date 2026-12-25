@@ -504,6 +504,12 @@ Creality Print gibi dilimleyiciniz ayrı gövdelerin renklerini devralmıyorsa t
 
 Daha fazla bilgi: [Birden fazla renkte boyama](chapter:shapes#painting-in-several-colours)
 
+### TPU ve PETG gibi iki malzemeyi birbirini tutacak şekilde nasıl yazdırırım?
+
+Dilimleyicide **beam interlocking** (kirişli kenetleme) seçeneğini açın: iki filamentin birbirine değdiği yerde birinin kirişlerini diğerinin içine yazdırır ve yönlerini birkaç katmanda bir değiştirir. OrcaSlicer, Bambu Studio ve PrusaSlicer 2.9'da vardır; varsayılan olarak kapalıdır. layerling'den bunun için boşluksuz değen iki gövde gerekir: parçayı {{ui:editor.tool.split}} ile bölün ({{ui:split.connectors}}: {{ui:split.connectors.none}}), her yarıya kendi rengini verin ve 3MF olarak dışa aktarın. Dilimleyicide ikisini tek bir nesnenin parçaları olarak tutun. Modelin kendisi de tutsun istiyorsanız bunun yerine {{ui:split.connectors.dovetail}} seçin, {{ui:split.connectorClearance}} değerini 0 yapın ve {{ui:split.dovetailChamfers}} seçeneğini kapatın. Önce küçük bir deneme parçası yazdırın, çünkü her malzeme çifti aynı ölçüde iyi tutmaz.
+
+Daha fazla bilgi: [Bölme](chapter:solids-and-holes#boelme)
+
 ### Parçalarım birbirine geçmiyor. Ne kadar boşluk payına ihtiyaçları var?
 
 Yazıcıya bağlı olarak genellikle 0,2 ila 0,4 mm. Uyum testi bunu ölçer: yedi delikli küçük plakayı yazdırın, pimin hâlâ içinde dönebildiği en sıkı deliği bulun ve bu değeri yazıcınızın boşluk payı olarak girin. Yeni kapaklar, kırlangıç kuyruğu geçmeler ve vidalı dişler bu değerden başlar.

@@ -504,6 +504,12 @@ Hvis sliceren din, som Creality Print, ikke tar over fargene på separate legeme
 
 Mer: [Male i flere farger](chapter:shapes#painting-in-several-colours)
 
+### Hvordan skriver jeg ut to materialer, for eksempel TPU og PETG, slik at de holder sammen?
+
+Slå på **beam interlocking** (sammenlåsing med bjelker) i sliceren: Der de to filamentene berører hverandre, skriver den ut bjelker av det ene inn i det andre og bytter retning på dem med få lags mellomrom. OrcaSlicer, Bambu Studio og PrusaSlicer 2.9 har det; som standard er det av. Fra layerling trengs to legemer som berører hverandre uten mellomrom: Del emnet med {{ui:editor.tool.split}}, med {{ui:split.connectors}} satt til {{ui:split.connectors.none}}, gi hver halvdel sin egen farge og eksporter 3MF. Behold begge som deler av ett objekt i sliceren. Skal selve modellen også holde dem fast, velger du {{ui:split.connectors.dovetail}} i stedet, setter {{ui:split.connectorClearance}} til 0 og slår av {{ui:split.dovetailChamfers}}. Skriv ut et lite prøvestykke først, for ikke alle materialpar holder like godt.
+
+Mer: [Deling](chapter:solids-and-holes#deling)
+
 ### Delene mine passer ikke inn i hverandre. Hvor mye klaring trenger de?
 
 Vanligvis 0,2 til 0,4 mm, avhengig av skriveren. Pasningstesten måler det: skriv ut den lille platen med sju hull, finn det trangeste hullet pinnen fortsatt kan dreies i, og skriv inn den verdien som skriverens spillrom. Nye lokk, svalehaler og gjenger tar da utgangspunkt i det.

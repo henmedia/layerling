@@ -504,6 +504,12 @@ Om din slicer, till exempel Creality Print, inte tar över färgerna från separ
 
 Mer: [Måla i flera färger](chapter:shapes#mala-i-flera-faerger)
 
+### Hur skriver jag ut två material, till exempel TPU och PETG, så att de håller ihop?
+
+Slå på **beam interlocking** (sammanlåsning med balkar) i slicern: där de två filamenten möts skriver den ut balkar av det ena in i det andra och byter riktning på dem med några lagers mellanrum. OrcaSlicer, Bambu Studio och PrusaSlicer 2.9 har det; som standard är det avstängt. Från layerling behövs två kroppar som ligger mot varandra utan glipa: dela delen med {{ui:editor.tool.split}}, med {{ui:split.connectors}} satt till {{ui:split.connectors.none}}, ge varje halva en egen färg och exportera 3MF. Behåll båda som delar av ett objekt i slicern. Ska själva modellen också hålla ihop dem väljer du {{ui:split.connectors.dovetail}} i stället, sätter {{ui:split.connectorClearance}} till 0 och stänger av {{ui:split.dovetailChamfers}}. Skriv ut en liten provbit först, eftersom alla materialpar inte håller lika bra.
+
+Mer: [Dela](chapter:solids-and-holes#dela)
+
 ### Mina delar passar inte i varandra. Hur mycket spelrum behöver de?
 
 Oftast 0,2 till 0,4 mm, beroende på skrivaren. Passningstestet mäter det: skriv ut den lilla plattan med sju hål, hitta det trängsta hålet där stiftet fortfarande går att vrida, och ange det värdet som din skrivares spel. Nya lock, laxstjärtar och gängor utgår sedan från det.

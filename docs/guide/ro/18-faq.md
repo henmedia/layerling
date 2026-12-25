@@ -504,6 +504,12 @@ Dacă slicerul tău, de exemplu Creality Print, nu preia culorile corpurilor sep
 
 Mai mult: [Pictarea în mai multe culori](chapter:shapes#painting-in-several-colours)
 
+### Cum imprim două materiale, de exemplu TPU și PETG, ca să țină împreună?
+
+Activează în slicer **beam interlocking** (îmbinare cu grinzi): acolo unde se ating cele două filamente, imprimă grinzi din fiecare în celălalt și le schimbă direcția la fiecare câteva straturi. Îl au OrcaSlicer, Bambu Studio și PrusaSlicer 2.9; implicit este dezactivat. Din layerling are nevoie de două corpuri care se ating fără spațiu: taie piesa cu {{ui:editor.tool.split}}, cu {{ui:split.connectors}} pe {{ui:split.connectors.none}}, dă fiecărei jumătăți o culoare proprie și exportă 3MF. În slicer, păstrează-le pe amândouă ca părți ale unui singur obiect. Dacă vrei să le țină și modelul însuși, alege în schimb {{ui:split.connectors.dovetail}}, pune {{ui:split.connectorClearance}} pe 0 și dezactivează {{ui:split.dovetailChamfers}}. Imprimă mai întâi o mică piesă de probă, fiindcă nu toate perechile de materiale țin la fel de bine.
+
+Mai mult: [Divizare](chapter:solids-and-holes#divizare)
+
 ### Piesele mele nu se potrivesc una în alta. Cât joc au nevoie?
 
 De obicei 0,2 până la 0,4 mm, în funcție de imprimantă. Testul de potrivire îl măsoară: printează placa mică cu șapte găuri, găsește cea mai strâmtă gaură în care știftul încă se rotește și introdu această valoare ca joc al imprimantei tale. Capacele, cozile de rândunică și filetele noi pornesc apoi de la ea.

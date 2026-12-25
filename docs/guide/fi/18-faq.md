@@ -504,6 +504,12 @@ Jos viipalointiohjelmasi, kuten Creality Print, ei ota erillisten kappaleiden v�
 
 Lisätietoja: [Maalaaminen usealla värillä](chapter:shapes#painting-in-several-colours)
 
+### Miten tulostan kaksi materiaalia, esimerkiksi TPU:n ja PETG:n, niin että ne pysyvät yhdessä?
+
+Ota viipalointiohjelmassa käyttöön **beam interlocking** (palkkilukitus): siinä, missä kaksi filamenttia koskettavat, se tulostaa palkkeja kummastakin toisen sisään ja vaihtaa niiden suuntaa muutaman kerroksen välein. Se on OrcaSlicerissa, Bambu Studiossa ja PrusaSlicer 2.9:ssä; oletuksena se on pois päältä. layerlingistä siihen tarvitaan kaksi kappaletta, jotka koskettavat toisiaan ilman rakoa: jaa osa työkalulla {{ui:editor.tool.split}}, kun {{ui:split.connectors}} on {{ui:split.connectors.none}}, anna kummallekin puolikkaalle oma väri ja vie 3MF. Pidä molemmat viipalointiohjelmassa saman objektin osina. Jos haluat, että myös itse malli pitää ne yhdessä, valitse sen sijaan {{ui:split.connectors.dovetail}}, aseta {{ui:split.connectorClearance}} arvoon 0 ja poista {{ui:split.dovetailChamfers}} käytöstä. Tulosta ensin pieni koekappale, sillä kaikki materiaaliparit eivät pidä yhtä hyvin.
+
+Lisätietoja: [Jakaminen](chapter:solids-and-holes#jakaminen)
+
 ### Osani eivät mahdu toisiinsa. Paljonko välystä ne tarvitsevat?
 
 Yleensä 0,2–0,4 mm tulostimesta riippuen. Sovitustesti mittaa sen: tulosta pieni seitsemän reiän levy, etsi tiukin reikä, jossa tappi vielä pyörii, ja syötä kyseinen arvo tulostimesi välykseksi. Uudet kannet, lastanpäät ja kierteet alkavat sen jälkeen tästä arvosta.

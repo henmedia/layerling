@@ -504,6 +504,12 @@ Pokud váš slicer, například Creality Print, nepřevezme barvy samostatných 
 
 Více: [Malování více barvami](chapter:shapes#malovani-vice-barvami)
 
+### Jak vytisknu dva materiály, například TPU a PETG, aby držely pohromadě?
+
+Zapněte ve sliceru **beam interlocking** (propojení nosníky): tam, kde se oba filamenty dotýkají, tiskne nosníky jednoho do druhého a každých několik vrstev mění jejich směr. Mají ho OrcaSlicer, Bambu Studio a PrusaSlicer 2.9; ve výchozím stavu je vypnuté. Z layerlingu k tomu potřebujete dvě tělesa, která se dotýkají bez mezery: rozdělte díl nástrojem {{ui:editor.tool.split}}, s volbou {{ui:split.connectors}} na {{ui:split.connectors.none}}, dejte každé polovině vlastní barvu a exportujte 3MF. Ve sliceru nechte obě jako části jednoho objektu. Má-li je držet i samotný model, zvolte místo toho {{ui:split.connectors.dovetail}}, nastavte {{ui:split.connectorClearance}} na 0 a vypněte {{ui:split.dovetailChamfers}}. Nejdřív vytiskněte malý zkušební kus, protože ne každá dvojice materiálů drží stejně dobře.
+
+Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
+
 ### Moje díly do sebe nepasují. Jak velkou vůli potřebují?
 
 Obvykle 0,2 až 0,4 mm, podle tiskárny. Změří ji test vůle: vytiskněte malou destičku se sedmi otvory, najděte nejtěsnější otvor, ve kterém se kolík ještě otáčí, a tuto hodnotu zadejte jako vůli své tiskárny. Nová víčka, rybinové spoje a závity z ní pak vycházejí.

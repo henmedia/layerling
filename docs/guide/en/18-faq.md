@@ -504,6 +504,12 @@ If your slicer, such as Creality Print, does not take over the colours of separa
 
 More: [Painting in several colours](chapter:shapes#painting-in-several-colours)
 
+### How do I print two materials, such as TPU and PETG, so they hold together?
+
+Switch on **beam interlocking** in the slicer: where the two filaments touch, it prints beams of each into the other and changes their direction every few layers. OrcaSlicer, Bambu Studio and PrusaSlicer 2.9 have it; it is off by default. From layerling it needs two bodies that touch without a gap: cut the part with {{ui:editor.tool.split}}, with {{ui:split.connectors}} set to {{ui:split.connectors.none}}, give each half a colour of its own and export 3MF. In the slicer, keep both as parts of one object. For a hold in the model itself as well, choose {{ui:split.connectors.dovetail}} instead, set {{ui:split.connectorClearance}} to 0 and switch off {{ui:split.dovetailChamfers}}. Print a small test piece first, as not every pair of materials holds equally well.
+
+More: [Splitting](chapter:solids-and-holes#splitting)
+
 ### My parts do not fit into each other. How much clearance do they need?
 
 Usually 0.2 to 0.4 mm, depending on the printer. The fit test measures it: print the small plate with seven holes, find the tightest hole the pin still turns in, and enter that value as your printer's play. New lids, dovetails and threads then start from it.
