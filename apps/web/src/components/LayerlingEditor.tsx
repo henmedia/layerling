@@ -11808,6 +11808,8 @@ export function LayerlingEditor({
       return;
     }
     edgeRelayRef.current = null;
+    // An "Edit" called off before its edges were there left its size and edge numbers for the next body (Audit gp35-27).
+    edgeModifierPresetRef.current = null;
     invalidateCadModifierSession();
     stopCruise();
     const appliedEdgeTreatmentCount = edgeTreatmentFeatureCount(selectedShape);
@@ -11997,9 +11999,9 @@ export function LayerlingEditor({
     if (!request || !selectedShape || selectedShape.id !== request.shapeId) return;
     if ((selectedShape.edgeTreatmentHistory?.length ?? 0) !== request.historyLength) return;
     edgeEditRequestRef.current = null;
-    edgeModifierPresetRef.current = request.preset;
     startEdgeModifier(request.preset.kind, { allowBusy: true });
-    // After the start, which forgets what an earlier "Edit" left.
+    // After the start, which forgets what an earlier "Edit" left; the worker answers later than this.
+    edgeModifierPresetRef.current = request.preset;
     edgeRelayRef.current = request.relay?.length ? { shapeId: request.shapeId, historyLength: request.historyLength, entries: request.relay, poseTarget: request.relayPoseTarget } : null;
   }, [edgeEditRound, selectedShape, startEdgeModifier]);
 
