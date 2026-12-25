@@ -3529,7 +3529,8 @@ export function sharedShapeGeometry(key: string, create: () => THREE.BufferGeome
     sharedShapeGeometryCache.set(key, cached);
     return cached.geometry;
   }
-  const geometry = putGeometryOnBase(create());
+  const created = create();
+  const geometry = putGeometryOnBase(created, Boolean(created.userData.ownNormals));
   geometry.userData.cached = true;
   geometry.userData.sharedShapeGeometryKey = key;
   sharedShapeGeometryCache.set(key, { geometry, users: 0 });
@@ -3614,10 +3615,43 @@ function paintMaterials(shape: WorkplaneShape, material: THREE.MeshStandardMater
   return colors?.length ? [material, ...colors.map((color) => sharedShapeMaterial({ ...shape, color }, false, selected, depthRank))] : material;
 }
 
+/** Whether a mesh has a triangle its own normals round off; known by the mesh, which never changes. */
+const meshRoundedOff = new WeakMap<object, boolean>();
+
+function hasRoundedNormals(mesh: NonNullable<WorkplaneShape["importedMesh"]>) {
+  const known = meshRoundedOff.get(mesh);
+  if (known !== undefined) return known;
+  const { normals, positions } = mesh;
+  let rounded = false;
+  if (normals && normals.length === positions.length) {
+    for (let corner = 0; corner + 8 < normals.length && !rounded; corner += 9) {
+      for (let axis = corner; axis < corner + 3; axis += 1) {
+        if (Math.abs(normals[axis] - normals[axis + 3]) > 1e-3 || Math.abs(normals[axis] - normals[axis + 6]) > 1e-3) rounded = true;
+      }
+    }
+  }
+  meshRoundedOff.set(mesh, rounded);
+  return rounded;
+}
+
+/**
+ * Whether a body is lit as a round one while it has no paint, for paint to leave it so. A mesh is by its own normals: an
+ * STL is flat, a body of the CAD kernel round. The other shapes show each face flat, but for those three.js rounds off
+ * and those whose bands of a twist or a slope are (taperGeometryForShape).
+ */
+export function shownRoundWithoutPaint(shape: WorkplaneShape): boolean {
+  if (Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || shapeHasAlongDeform(shape)) return true;
+  // A taper works the normals of a mesh out anew, face by face.
+  if (shape.importedMesh) return !shapeHasTaper(shape) && hasRoundedNormals(shape.importedMesh);
+  if (shapeFlare(shape)) return false;
+  if (shape.kind === "cylinder" || shape.kind === "ellipse") return shapeCylinderSlice(shape) === undefined;
+  return shape.kind === "sphere" || shape.kind === "cone";
+}
+
 /**
  * A painted body's geometry, in the frame of its object as addMesh sets it: the faces of its painted mesh
- * (paintMesh.ts) in one group per colour, the body's own colour first, its normals creased at 30° as a
- * plain body's are smooth round a cylinder and sharp at a box's edges. Null when there is nothing to draw.
+ * (paintMesh.ts) in one group per colour, the body's own colour first. Round where the body without paint is, with
+ * normals creased at 30°, smooth round a cylinder and sharp at its rim. Null when there is nothing to draw.
  */
 function paintedBodyGeometry(shape: WorkplaneShape): THREE.BufferGeometry | null {
   const painted = paintedBodyMesh(shape);
@@ -3657,8 +3691,10 @@ function paintedBodyGeometry(shape: WorkplaneShape): THREE.BufferGeometry | null
     starts[group] = to;
   });
   indexed.setIndex(new THREE.BufferAttribute(index, 1));
-  const geometry = toCreasedNormals(indexed, Math.PI / 6);
+  const round = shownRoundWithoutPaint(shape);
+  const geometry = round ? toCreasedNormals(indexed, Math.PI / 6) : indexed.toNonIndexed();
   if (geometry !== indexed) indexed.dispose();
+  geometry.userData.ownNormals = round;
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
   geometry.userData.paintColors = colors;

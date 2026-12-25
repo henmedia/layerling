@@ -29,7 +29,7 @@ function asBefore(painted: PaintedMesh) {
     if (index.length > start) indexed.addGroup(start, index.length - start, materialIndex);
   });
   indexed.setIndex(index);
-  return { geometry: putGeometryOnBase(toCreasedNormals(indexed, Math.PI / 6)), colors };
+  return { geometry: putGeometryOnBase(toCreasedNormals(indexed, Math.PI / 6), true), colors };
 }
 
 function painted(segments: number, colorOf: (face: number) => string | null | undefined): PaintedMesh {
