@@ -22,7 +22,7 @@ import { canonicalizeShape } from "@/lib/workplaneShapes";
 // v1.213.0.lyl was written by v1.213.0 itself: every library shape (without the snap lock, whose tongue was changed
 // afterwards), the shapes new since v1.207.0 turned and painted, and bodies with work on them: cut Multicolor groups,
 // groups in a group, rounded, bevelled, hollowed, stretched, textured, painted and cut, and sketches. For groups the
-// figures hold the parts as they come out when opened and the colours the view shows. The edge numbers of these bodies
+// figures hold the parts as they come out when opened and the colours the view shows, for every body its own colour. The edge numbers of these bodies
 // are held by releasedEdges.e2e.ts.
 // When a change to released bodies is intended and named in the changelog, renew the figures with
 //   RELEASED_DESIGNS_UPDATE=1 (run this file once; RELEASED_DESIGNS_UPDATE=v1.213.0 renews those figures alone), and review the diff of the .json before committing.
@@ -36,7 +36,7 @@ const SETS = [
   { design: "v1.213.0", figures: "v1.213.0", loaded: true },
 ];
 
-type Print = { shown?: Record<string, number>; parts?: Print[]; name?: string; kind?: string; faces?: number; vol?: number; lo?: number[]; hi?: number[]; paint?: Record<string, number>; error?: string };
+type Print = { color?: string; shown?: Record<string, number>; parts?: Print[]; name?: string; kind?: string; faces?: number; vol?: number; lo?: number[]; hi?: number[]; paint?: Record<string, number>; error?: string };
 
 function fingerprint(shape: WorkplaneShape): Print {
   try {
@@ -61,7 +61,7 @@ function fingerprint(shape: WorkplaneShape): Print {
       });
       paint = sums;
     }
-    return { faces: mesh.faces.length, vol: Math.abs(vol6) / 6, lo, hi, paint };
+    return { color: shape.color, faces: mesh.faces.length, vol: Math.abs(vol6) / 6, lo, hi, paint };
   } catch (error) {
     return { error: String(error).slice(0, 200) };
   }
@@ -103,6 +103,8 @@ function differences(name: string, was: Print, now: Print): string[] {
   for (let i = 0; i < 3; i++) {
     if (!close(was.lo![i], now.lo![i], 1e-6) || !close(was.hi![i], now.hi![i], 1e-6)) { out.push(`${name}: bounding box [${was.lo}]..[${was.hi}] -> [${now.lo}]..[${now.hi}]`); break; }
   }
+  // The body's own colour, which its unpainted faces ("none") have; the figures of v1.207.0 hold none.
+  if (was.color && was.color !== now.color) out.push(`${name}: colour ${was.color} -> ${now.color}`);
   const colours = new Set([...Object.keys(was.paint ?? {}), ...Object.keys(now.paint ?? {})]);
   for (const colour of colours) {
     // The recorded areas are rounded to 0.001 mm² per triangle sum, so allow that much.
