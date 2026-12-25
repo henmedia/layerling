@@ -6,10 +6,10 @@ import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFOR
 import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_SCALES, BRICK_STUDS, type BrickNumberKey } from "@/lib/brick";
 import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, isValidBrailleCells, type BrailleNumberKey } from "@/lib/braille";
 import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
-export { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
+export { forgetPassingFonts, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
 import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, sanitizeStoredTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
 import { normalizeFlushLayer } from "@/lib/flushLayers";
-import { customFontEntry, registerCustomFont } from "@/lib/textFonts";
+import { customFontEntry, forgetPassingFonts, registerCustomFont } from "@/lib/textFonts";
 import { AsyncInflate, strFromU8, strToU8 } from "fflate";
 import { inflateBounded, MAX_DEFLATE_RATIO } from "@/lib/boundedUnzip";
 import { boundedProjectZip, forgetDeflatedProjectEntries, type LazyZipFile } from "@/lib/boundedProjectZip";
@@ -57,7 +57,8 @@ import { findSketchOutlineIntersection } from "@/lib/sketchProfileValidation";
 import { isReferenceImageOpacity } from "@/lib/referenceImage";
 import { isThreadProfile } from "@/lib/threadProfiles";
 import { PORT_PROFILES } from "@/lib/portGeometry";
-import { normalizePaintStroke, PAINT_MAX_STROKES } from "@/lib/paint";
+import { normalizePaintStroke, PAINT_MAX_STROKES, type PaintStroke } from "@/lib/paint";
+import { paintFileParts, paintStrokeLength } from "@/lib/paintFiles";
 import { MAX_GEAR_TEETH, MIN_GEAR_TEETH } from "@/lib/gearGeometry";
 import { GRIDFINITY_LABEL_FONTS, GRIDFINITY_LABEL_OUTSIDE_KEYS, GRIDFINITY_LABEL_TEXT_KEYS, MAX_GRIDFINITY_LABEL_TEXT_LENGTH, MAX_GRIDFINITY_OUTLINE_POINTS, normalizeGridfinityLabelOutside, withoutStaleBaseplateMagnets } from "@/lib/gridfinityGeometry";
 import type { PortProfile } from "@/types/layerling";
@@ -88,14 +89,18 @@ export const LYL_ATTACHMENTS_FORMAT_VERSION = 3;
 // are all text stays a version 3 file. Which version each type needs is the `formatVersion` column
 // of ATTACHMENT_TYPES in projectAttachments.ts.
 export const LYL_FILE_TYPES_FORMAT_VERSION = 4;
-/** The newest format this layerling reads. */
 // Version 5 keeps one's own height picture of a surface texture or a vase (settings `imageOwn` and `patternImage`,
 // up to 350 KB of text each) as a file of the package, stored once, instead of in every body that has it in every
 // undo state: a hundred states with one such body were 70 MB of project.json, past its limit. A layerling that
 // reads version 4 would find the settings without their picture, so it refuses the package. Written only for a
 // design that has such a picture; every other design stays the version it was.
 export const LYL_SETTING_PICTURES_FORMAT_VERSION = 5;
-export const LYL_NEWEST_READABLE_FORMAT_VERSION = LYL_SETTING_PICTURES_FORMAT_VERSION;
+// Version 6 keeps the paint of a finely painted body in files of the package, each stored once, for the same
+// reason: an imported model in colours has some megabytes of paint, written into every undo state
+// and packed again at every save. Written only for a design with that much paint (PAINT_FILES_FROM_CHARS).
+export const LYL_PAINT_FILES_FORMAT_VERSION = 6;
+/** The newest format this layerling reads. */
+export const LYL_NEWEST_READABLE_FORMAT_VERSION = LYL_PAINT_FILES_FORMAT_VERSION;
 export const LYL_OLDEST_READABLE_FORMAT_VERSION = 1;
 // Exported via lylConstants.ts so lightweight start-page UI does not pull the full packer.
 
@@ -132,9 +137,9 @@ const FEATURE_TYPES = new Set([
   "group", "boolean-subtraction", "boolean-intersection", "mirror", "sketch-extrusion", "sketch-revolve", "sketch-sweep", "fillet", "chamfer", "chamfillet", "shell", "delete-face", "offset",
 ]);
 
-type LylAssetKind = "source" | "derived-mesh" | "brep" | "image" | "display-edges" | "attachment";
+type LylAssetKind = "source" | "derived-mesh" | "brep" | "image" | "display-edges" | "attachment" | "paint";
 
-const LYL_ASSET_KINDS: readonly LylAssetKind[] = ["source", "derived-mesh", "brep", "image", "display-edges", "attachment"];
+const LYL_ASSET_KINDS: readonly LylAssetKind[] = ["source", "derived-mesh", "brep", "image", "display-edges", "attachment", "paint"];
 
 /** A file the design carries: its name, and the asset that holds its bytes (two names may share one asset). */
 export type LylAttachmentV3 = { id: string; fileName: string; assetId: string };
@@ -321,7 +326,7 @@ function validateFonts(fonts: unknown) {
 
 export type LylProjectDocumentV1 = {
   schema: typeof LYL_SCHEMA_ID | typeof LEGACY_LYL_SCHEMA_ID;
-  formatVersion: 1 | 2 | 3 | 4 | 5;
+  formatVersion: 1 | 2 | 3 | 4 | 5 | 6;
   minimumReaderVersion: number;
   createdWithVersion: string;
   metadata: {
@@ -473,6 +478,8 @@ export type ImportLylOptions = {
    * opens again; it comes back with a history of one entry, as after "Delete history".
    */
   currentStateOnly?: boolean;
+  /** The design is stored or compared, not opened: its fonts are there until forgetPassingFonts. */
+  inPassing?: boolean;
 };
 
 type ArchiveFiles = Record<string, Uint8Array>;
@@ -624,11 +631,50 @@ async function storeSettingPictures<T>(value: T, builder: LylArchiveBuilder): Pr
   return value;
 }
 
+const PAINT_MEDIA_TYPE = "application/vnd.layerling.paint-strokes";
+/**
+ * From this many characters of paint in all undo states together on, it goes into files. That is what every save has to
+ * write and pack, some 200 ms for so much. A design below it, and one passed on with its current state only, is a file
+ * every layerling with paint can read.
+ */
+const PAINT_FILES_FROM_CHARS = 2 * 1024 * 1024;
+/** A package has 4,096 files at most, and the bodies need theirs. Paint past this many files stays inline. */
+const PAINT_FILES_MAX = 1000;
+
+/** How long the paint of a state is; the states of a history stay the same lists from save to save. */
+const paintCharsOfState = new WeakMap<readonly WorkplaneShape[], number>();
+
+function paintLengthOf(shapes: readonly WorkplaneShape[]): number {
+  const known = paintCharsOfState.get(shapes);
+  if (known !== undefined) return known;
+  let chars = 0;
+  for (const shape of shapes) {
+    for (const stroke of shape.paint ?? []) chars += paintStrokeLength(stroke);
+    if (shape.groupedShapes) chars += paintLengthOf(shape.groupedShapes);
+    for (const entry of shape.edgeTreatmentHistory ?? []) chars += paintLengthOf([entry.before]);
+  }
+  paintCharsOfState.set(shapes, chars);
+  return chars;
+}
+
+/** A body's paint with the strokes in files of the package, as far as they fill one; `strokesAssetId` stands for the strokes in it. */
+async function withPaintStored(paint: readonly PaintStroke[], builder: LylArchiveBuilder): Promise<Array<PaintStroke | { strokesAssetId: string }>> {
+  const { files, rest } = paintFileParts(paint);
+  const stored: Array<PaintStroke | { strokesAssetId: string }> = [];
+  for (const { strokes } of files) {
+    const file = await builder.addPaintStrokes(strokes);
+    if (file) stored.push({ strokesAssetId: file.id });
+    else stored.push(...strokes);
+  }
+  return [...stored, ...rest];
+}
+
 function extensionForAsset(kind: LylAssetKind, mediaType: string, sourceFormat?: ProjectAssetSourceFormat) {
   if (kind === "source" && sourceFormat) return sourceFormat === "step" ? "step" : sourceFormat;
   if (kind === "derived-mesh") return "lylmesh";
   if (kind === "display-edges") return "lyledges";
   if (kind === "brep") return "brep";
+  if (kind === "paint") return "lylpaint";
   if (kind === "attachment") return attachmentTypeForMediaType(mediaType)?.extension ?? "bin";
   if (mediaType.includes("png")) return "png";
   if (mediaType.includes("jpeg")) return "jpg";
@@ -985,6 +1031,9 @@ class LylArchiveBuilder {
   readonly assets: LylAssetRecordV1[] = [];
   readonly sourceIdMap = new Map<string, string>();
   private readonly recordByKindAndHash = new Map<string, LylAssetRecordV1>();
+  private paintFiles = 0;
+  /** Whether the design has so much paint that it goes into files (PAINT_FILES_FROM_CHARS). */
+  paintInFiles = false;
   private recorded: Array<{ record: LylAssetRecordV1; bytes: Uint8Array | LazyZipFile }> | null = null;
 
   /** Runs `work` and returns which assets it registered, so a later save can register them again without redoing the work. */
@@ -1007,6 +1056,7 @@ class LylArchiveBuilder {
       this.files[record.path] = bytes;
       this.assets.push(record);
       this.recordByKindAndHash.set(key, record);
+      if (record.kind === "paint") this.paintFiles += 1;
     }
   }
 
@@ -1041,6 +1091,7 @@ class LylArchiveBuilder {
     this.files[path] = bytes;
     this.assets.push(record);
     this.recordByKindAndHash.set(key, record);
+    if (kind === "paint") this.paintFiles += 1;
     this.recorded?.push({ record, bytes });
     return record;
   }
@@ -1099,6 +1150,13 @@ class LylArchiveBuilder {
 
   addDerivedMesh(mesh: NonNullable<WorkplaneShape["importedMesh"]>) {
     return this.addCachedAsset(mesh, "derived-mesh", () => encodeMeshCache(mesh), "application/vnd.layerling.mesh", {}, true);
+  }
+
+  /** Null where the package has its share of such files. */
+  async addPaintStrokes(strokes: readonly PaintStroke[]) {
+    const payload = await encodedAssetPayload(strokes, () => strToU8(JSON.stringify(strokes)), true);
+    if (this.paintFiles >= PAINT_FILES_MAX && !this.recordByKindAndHash.has(`paint:${payload.sha256}`)) return null;
+    return this.registerAsset("paint", payload, PAINT_MEDIA_TYPE, {});
   }
 
   addDisplayEdges(edges: CadDisplayEdge[]) {
@@ -1191,6 +1249,7 @@ async function serializeShapeNode(
     ...baseDefinition
   } = canonicalizeShape(shape);
   const definition: Record<string, unknown> = await withSettingPicturesStored({ ...baseDefinition } as Record<string, unknown>, builder);
+  if (builder.paintInFiles && shape.paint?.length) definition.paint = await withPaintStored(shape.paint, builder);
   // Display edges are the largest part of a CAD object and stay identical across
   // undo states, so they live in a deduplicated asset instead of in every state.
   const cadDisplayEdgesAssetId = cadDisplayEdges?.length ? (await builder.addDisplayEdges(cadDisplayEdges)).id : undefined;
@@ -1682,6 +1741,9 @@ export async function exportLylProject(input: LylProjectExportInput) {
   });
   const builder = new LylArchiveBuilder();
   const stateShapes = exportEntries.map((entry) => entry.shapes);
+  // States of the same content are written once, and so counted once.
+  const paintedStates = new Map(exportEntries.map((entry) => [entry.fingerprint, entry.shapes]));
+  builder.paintInFiles = [...paintedStates.values()].reduce((chars, shapes) => chars + paintLengthOf(shapes), 0) >= PAINT_FILES_FROM_CHARS;
   const designFonts = embeddedFonts(stateShapes);
   await builder.addSources(input.assets, referencedSourceAssetIds(stateShapes));
   // The files of the design (#820) become assets of the kind "attachment", and the document lists them
@@ -1696,7 +1758,8 @@ export async function exportLylProject(input: LylProjectExportInput) {
   // states of an unchanged history come out the same on every save, and a long
   // history of a design with many bodies took most of a second to rebuild.
   const sourceKey = [...builder.sourceIdMap].map(([id, archiveId]) => `${id}>${archiveId}`).join(",")
-    + "|" + [...sourceAssetsByArchiveId].map(([id, record]) => `${id}:${record.sourceFormat ?? ""}`).join(",");
+    + "|" + [...sourceAssetsByArchiveId].map(([id, record]) => `${id}:${record.sourceFormat ?? ""}`).join(",")
+    + (builder.paintInFiles ? "|paint" : "");
   const stateTexts: string[] = [];
   const freshStates = new Map<string, LylStateV1>();
   const stateIdByFingerprint = new Map<string, string>();
@@ -1764,15 +1827,17 @@ export async function exportLylProject(input: LylProjectExportInput) {
   const tapeMeasurements = normalizeSavedTape(input.tapeMeasurements === undefined ? readTape(input.projectId) : input.tapeMeasurements);
   const selectedWorkplaneId = placementWorkplaneIsBase(placementWorkplane) ? "workplane-base" : "workplane-active";
   const settingPicturesVersion = builder.assets.some((asset) => asset.mediaType === SETTING_PICTURE_MEDIA_TYPE) ? LYL_SETTING_PICTURES_FORMAT_VERSION : 0;
+  const filesVersion = builder.assets.some((asset) => asset.kind === "paint") ? LYL_PAINT_FILES_FORMAT_VERSION : settingPicturesVersion;
   const document: Omit<LylProjectDocumentV1, "states"> & { states: typeof STATES_PLACEHOLDER } = {
     schema: LYL_SCHEMA_ID,
     // Only a design that has attachments is a version 3 package, or version 4 when one of them is of a
     // type that came with version 4: a layerling that does not know them refuses it (see
     // LYL_ATTACHMENTS_FORMAT_VERSION and LYL_FILE_TYPES_FORMAT_VERSION) instead of dropping the files
     // at its next save. Every other design is written exactly as before.
-    // A design with a picture of a setting kept as a file is a version 5 package (LYL_SETTING_PICTURES_FORMAT_VERSION).
-    formatVersion: Math.max(attachmentsFormatVersion(attachments) ?? LYL_FORMAT_VERSION, settingPicturesVersion) as LylProjectDocumentV1["formatVersion"],
-    minimumReaderVersion: Math.max(attachmentsFormatVersion(attachments) ?? LYL_MINIMUM_READER_VERSION, settingPicturesVersion),
+    // A design with a picture of a setting kept as a file is a version 5 package (LYL_SETTING_PICTURES_FORMAT_VERSION),
+    // one with a body's paint kept in files a version 6 package (LYL_PAINT_FILES_FORMAT_VERSION).
+    formatVersion: Math.max(attachmentsFormatVersion(attachments) ?? LYL_FORMAT_VERSION, filesVersion) as LylProjectDocumentV1["formatVersion"],
+    minimumReaderVersion: Math.max(attachmentsFormatVersion(attachments) ?? LYL_MINIMUM_READER_VERSION, filesVersion),
     createdWithVersion: LYL_CREATED_WITH_VERSION,
     metadata: {
       ...(input.projectId ? { projectId: input.projectId } : {}),
@@ -2140,7 +2205,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   }
   // Paint on the body (paint.ts): strokes, each of which must be one.
   if (definition.paint !== undefined) {
-    if (!Array.isArray(definition.paint) || definition.paint.length > PAINT_MAX_STROKES || definition.paint.some((stroke) => !normalizePaintStroke(stroke))) {
+    if (!Array.isArray(definition.paint) || definition.paint.length > PAINT_MAX_STROKES || definition.paint.some((stroke) => !soundStoredStrokes.has(stroke as object) && !normalizePaintStroke(stroke))) {
       throw new Error(`${label}.paint must be a list of at most ${PAINT_MAX_STROKES} paint strokes`);
     }
   }
@@ -3421,6 +3486,47 @@ function validateFeatureGraph(features: unknown, activeObjectIds: Set<string>) {
   }
 }
 
+/** Strokes read from a file of the package and found to be such; every undo state has the same objects. */
+const soundStoredStrokes = new WeakSet<object>();
+const archiveStrokes = new WeakMap<ArchiveFiles, Map<string, PaintStroke[]>>();
+
+function archivePaintStrokes(files: ArchiveFiles, record: LylAssetRecordV1, label: string): PaintStroke[] {
+  let known = archiveStrokes.get(files);
+  if (!known) archiveStrokes.set(files, known = new Map());
+  let strokes = known.get(record.path);
+  if (!strokes) {
+    let read: unknown;
+    try {
+      read = parseJsonBytes(files[record.path]);
+    } catch {
+      // Not a list of strokes either.
+    }
+    if (!Array.isArray(read) || read.length > PAINT_MAX_STROKES || !read.every(normalizePaintStroke)) throw new Error(`Object '${label}' has damaged paint`);
+    strokes = read as PaintStroke[];
+    for (const stroke of strokes) soundStoredStrokes.add(stroke);
+    known.set(record.path, strokes);
+  }
+  return strokes;
+}
+
+/**
+ * Puts the strokes that were stored in files back into a body's paint; see withPaintStored. Of a file that is only listed
+ * (validateDocumentAndAssets) no more is checked than that it is one.
+ */
+function restorePaint(definition: Record<string, unknown>, formatVersion: number, assetById: ReadonlyMap<string, LylAssetRecordV1>, files: ArchiveFiles, label: string) {
+  const { paint } = definition;
+  const isFile = (stroke: unknown): stroke is { strokesAssetId: unknown } => Boolean(stroke) && typeof stroke === "object" && (stroke as { strokesAssetId?: unknown }).strokesAssetId !== undefined;
+  if (!Array.isArray(paint) || !paint.some(isFile)) return;
+  if (formatVersion < LYL_PAINT_FILES_FORMAT_VERSION) throw new Error(`Project format ${formatVersion} does not carry paint in files`);
+  if (paint.length > PAINT_MAX_STROKES) throw new Error(`Object '${label}' has too many paint strokes`);
+  definition.paint = paint.flatMap((stroke) => {
+    if (!isFile(stroke)) return [stroke];
+    const record = typeof stroke.strokesAssetId === "string" ? assetById.get(stroke.strokesAssetId) : undefined;
+    if (!record || record.kind !== "paint") throw new Error(`Object '${label}' is missing some of its paint`);
+    return files[record.path] ? archivePaintStrokes(files, record, label) : [];
+  });
+}
+
 /** With `listed` (lylPackageFitsItsDirectory) only how long each file is is known of all; `files` holds those kept without deflate. */
 async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles, listed: ReadonlyMap<string, number> | null = null) {
   const document = objectRecord(raw, "project.json") as unknown as LylProjectDocumentV1;
@@ -3502,6 +3608,7 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles, list
       const nodeId = stringValue(node?.nodeId, `states[${stateIndex}].nodes[${nodeIndex}].nodeId`);
       if (nodeById.has(nodeId)) throw new Error(`State '${stateId}' contains duplicate node ID '${nodeId}'`);
       const definition = objectRecord(node.definition, `node '${nodeId}'.definition`);
+      restorePaint(definition, document.formatVersion, assetById, files, nodeId);
       const objectId = validateShapeDefinition(definition, `node '${nodeId}'`);
       if (node.objectId !== objectId) throw new Error(`Node '${nodeId}' objectId does not match its shape definition`);
       if (node.importedMesh) {
@@ -4440,7 +4547,7 @@ export async function importLylProject(input: ArrayBuffer | Uint8Array, options:
   const { files, validated } = await readPackagedLyl(bytes, options.currentStateOnly === true);
   // The letters a design brought along: its texts draw in their own font, even where the font
   // is not installed. A complete font kept in this browser wins over them.
-  validateFonts(validated.document.fonts).forEach((font) => registerCustomFont(font, false));
+  validateFonts(validated.document.fonts).forEach((font) => registerCustomFont(font, false, options.inPassing));
   const savedWith = validated.document.createdWithVersion;
   let restored: LylRestoredProject;
   try {

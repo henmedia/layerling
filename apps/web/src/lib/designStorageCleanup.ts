@@ -13,6 +13,8 @@ export const PER_DESIGN_STORAGE_PREFIXES = [
   "layerling.drawingInfo.",
   "layerling.designDescription.",
   "layerling.serverBase.",
+  // "Make default" of the first versions, kept under the design it was pressed in; ".global" since, which is no design's.
+  "layerling.workspaceDefault.",
 ] as const;
 
 /** What stands beside a design, by its key; not what is known of its server file. */

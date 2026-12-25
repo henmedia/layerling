@@ -21,6 +21,16 @@ const seen = vi.hoisted(() => ({
   refuses: false,
   /** How many it still takes before it refuses one. */
   refusesAfter: Infinity,
+  /** While set, a write waits for it (gp33-126). */
+  holdWrites: null as null | Promise<void>,
+  waiting: 0,
+  /** The half drawn sketches of the browser: what is there, and every write of one. */
+  sketch: null as unknown,
+  sketches: [] as { id: string; profile: { points: unknown[] } }[],
+  /** The versions put under "Earlier versions". */
+  kept: [] as { projectId: string; bytes: Uint8Array }[],
+  /** How often what packing keeps ready was let go. */
+  forgotten: 0,
 }));
 const view = () => seen.view as ViewProps;
 
@@ -37,6 +47,20 @@ vi.mock("@/components/workplane/TopActionPanel", async (original) => ({
     seen.panel = props;
     return null;
   },
+}));
+vi.mock("@/lib/sketchDraftStore", async (original) => ({
+  ...(await original<object>()),
+  loadSketchDraft: async (id: string) => (seen.sketch ? { ...seen.sketch, id } : null),
+  saveSketchDraft: async (draft: { id: string; profile: { points: unknown[] } }) => void seen.sketches.push(draft),
+  deleteSketchDraft: async () => undefined,
+}));
+vi.mock("@/lib/lylProject", async (original) => {
+  const real = await original<typeof import("@/lib/lylProject")>();
+  return { ...real, forgetProjectPackingCaches: () => { seen.forgotten += 1; real.forgetProjectPackingCaches(); } };
+});
+vi.mock("@/lib/fileBackups", async (original) => ({
+  ...(await original<object>()),
+  addFileBackup: async (version: { projectId: string; bytes: Uint8Array }) => void seen.kept.push(version),
 }));
 vi.mock("@/lib/projectShapesDb", async (original) => {
   const answer = (value: () => unknown, done: () => void) => {
@@ -76,6 +100,15 @@ vi.mock("@/lib/projectShapesDb", async (original) => {
               transaction.error = new DOMException("full", "QuotaExceededError");
               open += 1;
               void Promise.resolve().then(() => (transaction.onabort as (() => void) | undefined)?.());
+              return {};
+            }
+            if (seen.holdWrites) {
+              open += 1;
+              seen.waiting += 1;
+              void seen.holdWrites.then(() => {
+                run(() => void seen.stored.set(record.id, record));
+                open -= 1;
+              });
               return {};
             }
             return run(() => void seen.stored.set(record.id, record));
@@ -281,7 +314,7 @@ beforeEach(async () => {
   window.history.replaceState(null, "", "/");
   (window as unknown as { layerlingCaptureCanvasAsync: () => Promise<string> }).layerlingCaptureCanvasAsync = async () => PICTURE;
   Object.assign(server, { bytes: new Uint8Array(), revision: 1, fileName: "Part.lyl", uploads: [], tried: 0, refuse: null, etag: true });
-  Object.assign(seen, { view: null, panel: null, refuses: false, refusesAfter: Infinity });
+  Object.assign(seen, { view: null, panel: null, refuses: false, refusesAfter: Infinity, holdWrites: null, waiting: 0, sketch: null, sketches: [], kept: [] });
   seen.stored.clear();
   await elsewhere(() => {});
 });
@@ -1416,5 +1449,291 @@ describe("Audit gp33-53: rulers, tape, title block and workplane settings of a s
     await elsewhere(() => undefined, { cornerRulers: [ruler(3)] });
     await openCard();
     expect(hereToo()).toMatch(/^tape 10; rulers 3; /);
+  });
+});
+
+/* A .lyl opened while a design is open, as by a drop, the file manager or an AI: the editor is taken down at once. */
+describe("Audit gp33-126: another design takes the open one's place", () => {
+  type Launch = (params: { files: { getFile: () => Promise<File> }[] }) => void;
+  let launch: Launch = () => undefined;
+  let other: Uint8Array;
+  beforeEach(async () => {
+    (window as unknown as { launchQueue?: object }).launchQueue = { setConsumer: (consumer: Launch) => { launch = consumer; } };
+    const mine = [server.bytes, server.revision] as const;
+    await elsewhere((held) => { held.shapes = [box("b", 70)]; });
+    other = server.bytes;
+    [server.bytes, server.revision] = mine;
+  });
+  afterEach(() => { delete (window as unknown as { launchQueue?: object }).launchQueue; });
+
+  /** Opens the other design; `change` is made in the last moment before the editor goes over to it. */
+  async function switchOver(change: () => unknown) {
+    let go = () => {};
+    seen.holdWrites = new Promise((resolve) => { go = resolve; });
+    seen.waiting = 0;
+    await act(async () => launch({ files: [{ getFile: async () => new File([other.slice() as Uint8Array<ArrayBuffer>], "Other.lyl") }] }));
+    await until(() => seen.waiting > 0, "the other design's write");
+    await change();
+    seen.holdWrites = null;
+    go();
+    // No clock moves: nothing that waits for a pause gets its turn before the switch.
+    for (let turn = 0; turn < 400 && !view().shapes.some((shape) => shape.id === "b"); turn += 1) {
+      await act(async () => { await new Promise((resolve) => realPause(resolve, 5)); });
+    }
+    expect(view().shapes.map((shape) => shape.id)).toEqual(["b"]);
+  }
+  /** A design of this browser with one box, open in the editor. */
+  async function openLocal() {
+    await openStartPage();
+    await act(async () => launch({ files: [{ getFile: async () => new File([server.bytes.slice() as Uint8Array<ArrayBuffer>], "Local.lyl") }] }));
+    await until(() => document.querySelector(".editor-stage.active") && seen.view && view().shapes.length > 0, "the editor");
+    await pass(3000);
+    return designs().find((design) => !design.sharedProject)!.id;
+  }
+
+  it("the change made in the last moment is stored, once, and the design opened is as its file", async () => {
+    const id = await openLocal();
+    const before = seen.stored.get(id)!.revision;
+    await switchOver(() => width(33));
+    await pass(3000);
+    const after = seen.stored.get(id)!;
+    expect(await storedCopy(id)).toBe("a33 [] []");
+    expect(after.revision).toBeGreaterThan(before);
+    await finish();
+    expect(seen.stored.get(id)).toBe(after);
+    const [opened] = designs().filter((design) => design.id !== id);
+    expect(await storedCopy(opened.id)).toBe("b70 [] []");
+    expect(here()).toBe("b70 [] []");
+  });
+
+  it("nothing changed: nothing is stored or sent anew", async () => {
+    const id = await openLocal();
+    const before = seen.stored.get(id);
+    await switchOver(() => undefined);
+    await finish();
+    expect(seen.stored.get(id)).toBe(before);
+    expect(server.tried).toBe(0);
+  });
+
+  it("the sketch still being drawn is kept", async () => {
+    const id = await openLocal();
+    await home2();
+    const { emptySketchProfile } = await import("@/lib/editorSketchCad");
+    const { horizontalPlacementWorkplane } = await import("@/lib/placementWorkplane");
+    seen.sketch = { operation: "extrude", profile: { ...emptySketchProfile(), points: [{ id: "p", x: 1, z: 2 }] }, workplane: horizontalPlacementWorkplane(), editingId: null, turn: null, anchor: null, savedAt: 1 };
+    await reload(`/?editor=1&project=${id}`);
+    await until(() => document.querySelector(".sketch-workspace, [class*=sketch]"), "the sketch");
+    // Drawn a moment ago: its own pause is not over.
+    seen.sketches.length = 0;
+    seen.sketch = null;
+    await switchOver(() => undefined);
+    expect(seen.sketches.map((draft) => [draft.id, draft.profile.points.length])).toContainEqual([id, 1]);
+  });
+  const home2 = () => act(async () => document.querySelector<HTMLButtonElement>(`button[aria-label="${t("editor.homeDashboard")}"]`)!.click());
+
+  it("a design deleted before the switch does not come back", async () => {
+    const id = await openLocal();
+    await switchOver(async () => {
+      await width(33);
+      localStorage.setItem(`layerling.deletedDesign.${id}`, String(Date.now()));
+      seen.stored.delete(id);
+    });
+    await finish();
+    expect([seen.stored.has(id), designs().some((design) => design.id === id)]).toEqual([false, false]);
+  });
+
+  /** A backup with a newer version of the design is put in, and the question about it stands open. */
+  async function askAboutBackup() {
+    const { zipSync } = await import("fflate");
+    const mine = [server.bytes, server.revision] as const;
+    await elsewhere((held) => { held.shapes = [box("a", 90)]; }, { modifiedAt: Date.now() + 86_400_000 });
+    const zip = zipSync({ "Part.lyl": server.bytes }, { level: 0 });
+    [server.bytes, server.revision] = mine;
+    const input = host!.querySelector<HTMLInputElement>("input.hidden-file-input[multiple]")!;
+    Object.defineProperty(input, "files", { value: [new File([zip as Uint8Array<ArrayBuffer>], "layerling-backup.zip")], configurable: true });
+    await act(async () => void input.dispatchEvent(new Event("change", { bubbles: true })));
+    await until(() => document.querySelector(".backup-differs-dialog"), "the question");
+  }
+  const replaceIt = () => act(async () => document.querySelector<HTMLButtonElement>(".backup-differs-dialog .dashboard-confirm-save")!.click());
+  const leave = async () => {
+    await home2();
+    await until(() => !document.querySelector(".editor-stage.active"), "the start page");
+    await pass(3000);
+  };
+  const otherTab = (change: (list: Record<string, unknown>[]) => Record<string, unknown>[]) => act(async () => {
+    const value = JSON.stringify(change(designs() as never));
+    localStorage.setItem("layerling.projects", value);
+    window.dispatchEvent(new StorageEvent("storage", { key: "layerling.projects", newValue: value }));
+  });
+
+  it("replaced from a backup: what the editor behind the start page still held is in the version kept, and does not go over the backup's", async () => {
+    const id = await openLocal();
+    await leave();
+    await askAboutBackup();
+    // Renamed in another tab while the question stands open.
+    await otherTab((list) => list.map((entry) => (entry.id === id ? { ...entry, name: "Renamed", cardAt: Date.now() } : entry)));
+    await width(44);
+    await replaceIt();
+    await finish();
+    expect(seen.kept.map((version) => version.projectId)).toEqual([id]);
+    expect(look(await unpack(seen.kept[0].bytes))).toBe("a44 [] []");
+    expect([await storedCopy(id), designs().map((design) => design.name)]).toEqual(["a90 [] []", ["Renamed"]]);
+    expect(said()).toContain(t("notice.backupReplaced", { count: 1 }));
+  });
+
+  it("deleted in another tab while the question stands open, or while its version is stored: it stays deleted", async () => {
+    const id = await openLocal();
+    await leave();
+    const gone = async () => {
+      localStorage.setItem(`layerling.deletedDesign.${id}`, String(Date.now()));
+      seen.stored.delete(id);
+      await otherTab((list) => list.filter((entry) => entry.id !== id));
+    };
+    const before = seen.stored.get(id)!;
+    await askAboutBackup();
+    await gone();
+    await replaceIt();
+    await finish();
+    expect([seen.stored.has(id), designs().length]).toEqual([false, 0]);
+    // The same again, with the deletion while the backup's version is on its way into the browser.
+    localStorage.clear();
+    window.localStorage.setItem(LEGACY_PROJECT_SHAPES_MIGRATED_KEY, "1");
+    await reload("/").catch(() => undefined);
+    const second = await openLocal();
+    expect(before.id).toBe(id);
+    await leave();
+    await askAboutBackup();
+    let go = () => {};
+    seen.holdWrites = new Promise((resolve) => { go = resolve; });
+    seen.waiting = 0;
+    await replaceIt();
+    await until(() => seen.waiting > 0, "the backup's version on its way");
+    localStorage.setItem(`layerling.deletedDesign.${second}`, String(Date.now()));
+    seen.stored.delete(second);
+    await otherTab((list) => list.filter((entry) => entry.id !== second));
+    seen.holdWrites = null;
+    go();
+    await finish();
+    expect([seen.stored.has(second), designs().some((design) => design.id === second)]).toEqual([false, false]);
+  });
+
+  it("the fonts of a design put in from a backup are stored with it, and are no fonts of the designs opened later", async () => {
+    await openLocal();
+    await leave();
+    const { strFromU8, unzipSync, zipSync } = await import("fflate");
+    const { customFontList, registerCustomFont, unregisterCustomFont } = await import("@/lib/textFonts");
+    const letter = { ha: 700, x_min: 0, x_max: 600, o: "m 0 0 l 600 0 l 300 700 l 0 0 " };
+    const id = `custom:${"a".repeat(16)}`;
+    registerCustomFont({ id, name: "Mine", data: { glyphs: { A: letter, b: letter, " ": { ...letter, o: "" } }, familyName: "Mine", ascender: 800, descender: -200, underlinePosition: -100, underlineThickness: 50, boundingBox: { xMin: 0, xMax: 600, yMin: 0, yMax: 700 }, resolution: 1000, original_font_information: {} } as never }, true);
+    const mine = [server.bytes, server.revision] as const;
+    await elsewhere((held) => { held.shapes = [{ ...box("t", 20), kind: "text", text: "Ab", font: id } as never]; });
+    const fontsOf = (lyl: Uint8Array) => (JSON.parse(strFromU8(unzipSync(lyl)["project.json"])).fonts ?? []).map((font: { id: string }) => font.id);
+    expect(fontsOf(server.bytes)).toEqual([id]);
+    const zip = zipSync({ "Part.lyl": server.bytes }, { level: 0 });
+    [server.bytes, server.revision] = mine;
+    unregisterCustomFont(id);
+    const known = customFontList().map((font) => font.id);
+    localStorage.setItem("layerling.projects", "[]");
+    await reload("/");
+    const input = host!.querySelector<HTMLInputElement>("input.hidden-file-input[multiple]")!;
+    Object.defineProperty(input, "files", { value: [new File([zip as Uint8Array<ArrayBuffer>], "layerling-backup.zip")], configurable: true });
+    await act(async () => void input.dispatchEvent(new Event("change", { bubbles: true })));
+    await until(() => designs().length === 1, "the design from the backup");
+    await finish();
+    expect(fontsOf(seen.stored.get(designs()[0].id)!.lylPackage)).toEqual([id]);
+    expect(customFontList().map((font) => font.id)).toEqual(known);
+  });
+
+  it("the version kept is the stored one, not a copy of it", async () => {
+    const id = await openLocal();
+    await leave();
+    await askAboutBackup();
+    const stored = seen.stored.get(id)!.lylPackage;
+    await replaceIt();
+    await finish();
+    expect(seen.kept[0].bytes).toBe(stored);
+  });
+
+  it("a backup made on the start page lets go of what packing it kept ready; with a design open that stays", async () => {
+    // jsdom's own Blob takes no bytes here.
+    const jsdomBlob = Blob;
+    const nodeBlob = (await import("node:buffer")).Blob;
+    URL.createObjectURL ??= () => "blob:backup";
+    URL.revokeObjectURL ??= () => {};
+    const id = await openLocal();
+    await leave();
+    const backUp = async () => {
+      seen.forgotten = 0;
+      vi.stubGlobal("Blob", nodeBlob);
+      const button = [...host!.querySelectorAll<HTMLButtonElement>(".dashboard-backup-button")].find((entry) => entry.textContent === t("dashboard.backupAll"))!;
+      await act(async () => button.click());
+      await until(() => said().includes(".zip"), "the backup").finally(() => vi.stubGlobal("Blob", jsdomBlob));
+      await finish();
+    };
+    // The editor behind the start page still has the design.
+    await backUp();
+    expect(seen.forgotten).toBe(0);
+    await reload("/");
+    await until(() => host!.querySelector(".dashboard-backup-button"), "the start page");
+    // Its card has another name than the package: it is packed anew.
+    await otherTab((list) => list.map((entry) => (entry.id === id ? { ...entry, name: "Renamed", cardAt: Date.now() } : entry)));
+    await backUp();
+    expect(seen.forgotten).toBeGreaterThan(0);
+  });
+
+  it("a backup with a design of a newer layerling says that this is why it cannot be read", async () => {
+    await openLocal();
+    await leave();
+    const { strFromU8, strToU8, unzipSync, zipSync } = await import("fflate");
+    const files = unzipSync(server.bytes);
+    const document = JSON.parse(strFromU8(files["project.json"]));
+    files["project.json"] = strToU8(JSON.stringify({ ...document, formatVersion: 99, minimumReaderVersion: 99, createdWithVersion: "99.0.0" }));
+    const input = host!.querySelector<HTMLInputElement>("input.hidden-file-input[multiple]")!;
+    Object.defineProperty(input, "files", { value: [new File([zipSync({ "Later.lyl": zipSync(files) }, { level: 0 }) as Uint8Array<ArrayBuffer>], "layerling-backup.zip")], configurable: true });
+    await act(async () => void input.dispatchEvent(new Event("change", { bubbles: true })));
+    const { LYL_CREATED_WITH_VERSION: current } = await import("@/lib/lylConstants");
+    await until(() => said().includes(t("error.newerDesign", { saved: "99.0.0", current })), "the reason");
+    expect(designs()).toHaveLength(1);
+  });
+
+  it("a server design: the last change is stored and goes to the server once", async () => {
+    await openStartPage();
+    await openCard();
+    const id = designs()[0].id;
+    await switchOver(() => width(30));
+    await finish();
+    expect([server.uploads, await storedCopy(id)]).toEqual([["a30 [] []"], "a30 [] []"]);
+  });
+
+  it("an untouched server design sends nothing", async () => {
+    await openStartPage();
+    await openCard();
+    const stored = seen.stored.get(designs()[0].id);
+    await switchOver(() => undefined);
+    await finish();
+    expect([server.tried, designs().filter((design) => design.sharedProject).length, seen.stored.get(stored!.id) === stored]).toEqual([0, 1, true]);
+  });
+
+  it("a server design changed while a value is still held: stored, and sent once", async () => {
+    await openStartPage();
+    await openCard();
+    const id = designs()[0].id;
+    await switchOver(async () => {
+      await act(async () => (view() as unknown as { onInteractionActiveChange: (active: boolean) => void }).onInteractionActiveChange(true));
+      await width(31);
+    });
+    await finish();
+    expect([await storedCopy(id), server.uploads]).toEqual(["a31 [] []", ["a31 [] []"]]);
+  });
+
+  it("a note typed in the last moment goes along", async () => {
+    await openStartPage();
+    await openCard();
+    const id = designs()[0].id;
+    await switchOver(() => act(async () => (view() as unknown as { onNoteAdd: (point: object) => void }).onNoteAdd({ x: 1, y: 0, z: 1 })));
+    await finish();
+    const { importLylProject } = await import("@/lib/lylProject");
+    expect((await importLylProject(seen.stored.get(id)!.lylPackage.slice())).history.at(-1)!.notes).toHaveLength(1);
+    expect(server.uploads.length).toBe(1);
   });
 });

@@ -51,7 +51,7 @@ describe("removeDesignStorage", () => {
 
   // A new store that keeps something beside a design must be added to the list, or its leftovers stay.
   it("knows every per-design storage prefix of the source", () => {
-    const sources = ["designView.ts", "selectionSets.ts", "cornerRulerStore.ts", "tapeStore.ts", "drawingInfo.ts", "designDescription.ts", "serverDesignParts.ts"]
+    const sources = ["designView.ts", "selectionSets.ts", "cornerRulerStore.ts", "tapeStore.ts", "drawingInfo.ts", "designDescription.ts", "serverDesignParts.ts", "../components/WorkplaneViewport.tsx"]
       .map((name) => readFileSync(`apps/web/src/lib/${name}`, "utf8")).join("\n");
     const used = [...sources.matchAll(/_PREFIX = "(layerling\.[A-Za-z]+\.)"/g)].map((match) => match[1]);
     expect(used.length).toBeGreaterThanOrEqual(PER_DESIGN_STORAGE_PREFIXES.length);
