@@ -327,6 +327,10 @@ async function resolveFolder(root: string, requested: string | null, mustExist =
   if (resolved !== rootReal && !resolved.startsWith(rootReal + path.sep)) {
     throw new RequestFailure("That folder is not allowed", 400);
   }
+  // Windows gives ".users" a second, short name without the dot ("USERS~1"): realpath says what it is really called.
+  if (process.platform === "win32" && path.relative(rootReal, resolved).split(path.sep).some((name) => name.startsWith("."))) {
+    throw new RequestFailure("That folder name is not allowed", 400);
+  }
   if (!(await isFolder(resolved))) throw new RequestFailure("That folder is not on the server", 404);
   // Same folder, but under the root the caller passed in. When the root sits behind a link (on macOS /var is a link to
   // /private/var), the real path would make every folder look outside the store to the callers that compare it with root.

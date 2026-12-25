@@ -617,6 +617,10 @@ function resolve_folder(string $root, string $requested, bool $mustExist = true,
     if ($resolved !== $root && strpos($resolved, $root . DIRECTORY_SEPARATOR) !== 0) {
         fail('That folder is not allowed', 400);
     }
+    // Windows gives ".users" a second, short name without the dot ("USERS~1"): realpath says what it is really called.
+    if (DIRECTORY_SEPARATOR !== '/' && strpos(substr($resolved, strlen($root)), DIRECTORY_SEPARATOR . '.') !== false) {
+        fail('That folder name is not allowed', 400);
+    }
     return $resolved;
 }
 

@@ -81,6 +81,22 @@ for (const server of ["the Node route", "store.php"] as const) {
       await fs.mkdir(store);
     });
 
+    // Windows gives a folder a second, short name on many disks, and that one has no dot in front.
+    it("does not open a hidden folder under the short name Windows gives it", async () => {
+      await fs.mkdir(path.join(store, ".users", "anna"), { recursive: true });
+      await fs.writeFile(path.join(store, ".users", "anna", "Vase.lyl"), "PK");
+      await fs.mkdir(path.join(store, "A folder with a long name"));
+      for (const at of [".users/anna", "USERS~1/anna", "USERS~1"]) {
+        const listed = await ask("GET", { path: at });
+        expect([at, listed.status >= 400, listed.projects ?? []]).toEqual([at, true, []]);
+        expect([at, (await ask("POST", { path: at, folder: "New" })).status >= 400]).toEqual([at, true]);
+        expect([at, (await ask("DELETE", { path: at, deleteFolder: "1", recursive: "1" })).status >= 400]).toEqual([at, true]);
+      }
+      expect(await fs.readdir(path.join(store, ".users", "anna"))).toEqual(["Vase.lyl"]);
+      // Folders that are no secret open as before.
+      expect((await ask("GET", { path: "A folder with a long name" })).status).toBe(200);
+    });
+
     it("refuses a drawing with control characters, which XML does not allow and which can hide what it does", async () => {
       const drawing = (attribute: string) => `<?xml version="1.0" encoding="ISO-2022-JP"?><svg xmlns="http://www.w3.org/2000/svg"${attribute}><path d="M0 0"/></svg>`;
       const hidden = drawing(' o\u001b(Bnload="x()"');
