@@ -175,4 +175,16 @@ describe("audit gp35-28: a body changed under an open window", () => {
     expect(button("primary")!.disabled).toBe(true);
     await pickEnds(x);
   });
+
+  it("the mold is checked again for the body as it is now, once", async () => {
+    await openEditor();
+    await act(async () => tools().onMold());
+    await until(() => expect(seen.checked).toHaveLength(1));
+    await press("ArrowRight");
+    await until(() => expect(seen.checked).toHaveLength(2));
+    expect(seen.checked[1].x).toBe(view().shapes[0].x);
+    expect(seen.checked[1].x).not.toBe(0);
+    await settle(600);
+    expect(seen.checked).toHaveLength(2);
+  });
 });

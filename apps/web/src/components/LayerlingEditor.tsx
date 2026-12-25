@@ -14265,20 +14265,28 @@ export function LayerlingEditor({
   }, [moldTool]);
 
   // The live check of a mold (every kind but the die): a moment after the last change, off the page; a newer change calls the older off.
-  const moldCheckKey = moldTool && moldTool.kind !== "die"
+  // The bodies themselves are part of the key, as with the lid: moved or resized with the panel open, they are checked again.
+  const moldCheckKey = useMemo(() => moldTool && moldTool.kind !== "die"
     // Without the settings of the mixing sheet (MOLD_SHEET_SETTINGS): they change no body, `moldSheet` below follows them.
-    ? JSON.stringify({ ...moldTool, busy: undefined, error: undefined, analysis: undefined, figures: undefined, analysing: undefined, replaceGroup: undefined, regenerateOf: undefined, output: undefined, openingKind: undefined, pendingOpenings: undefined, allowance: undefined, mixA: undefined, mixB: undefined, price: undefined, density: undefined })
-    : null;
+    ? JSON.stringify({ ...moldTool, busy: undefined, error: undefined, analysis: undefined, figures: undefined, analysing: undefined, replaceGroup: undefined, regenerateOf: undefined, output: undefined, openingKind: undefined, pendingOpenings: undefined, allowance: undefined, mixA: undefined, mixB: undefined, price: undefined, density: undefined, bodies: projectShapesFingerprint(shapes.filter((shape) => moldTool.targetIds.includes(shape.id))) })
+    : null, [moldTool, shapes]);
+  const moldCheckedBodiesRef = useRef<string | null>(null);
   // The sheet's settings as they are when the check starts; it is not started again for them.
   const moldSheetSettingsRef = useRef<Pick<MoldOptions, (typeof MOLD_SHEET_SETTINGS)[number]> | null>(null);
   moldSheetSettingsRef.current = moldTool ? { allowance: moldTool.allowance, mixA: moldTool.mixA, mixB: moldTool.mixB, price: moldTool.price, density: moldTool.density } : null;
   useEffect(() => {
-    if (!moldCheckKey) return;
-    const current = JSON.parse(moldCheckKey) as MoldOptions & { targetIds: string[] };
+    if (!moldCheckKey) {
+      moldCheckedBodiesRef.current = null;
+      return;
+    }
+    const current = JSON.parse(moldCheckKey) as MoldOptions & { targetIds: string[]; bodies: string };
     const targets = shapesRef.current.filter((shape) => current.targetIds.includes(shape.id));
     if (!targets.length) return;
     const controller = new AbortController();
-    setMoldTool((tool) => tool ? { ...tool, analysing: true } : tool);
+    // What was found on the body as it was goes: its marks and its middle, from which a click sets an opening, are not there any more.
+    const changed = moldCheckedBodiesRef.current !== null && moldCheckedBodiesRef.current !== current.bodies;
+    moldCheckedBodiesRef.current = current.bodies;
+    setMoldTool((tool) => tool ? { ...tool, analysing: true, ...(changed ? { analysis: null, figures: null, pendingOpenings: undefined } : {}) } : tool);
     const timer = window.setTimeout(() => {
       void analyseMoldOffThread(targets, { ...normalizeMoldOptions({ ...current, ...moldSheetSettingsRef.current }, MOLD_DEFAULTS), slipPlate: moldPlateOf(workspaceSettingsRef.current) }, controller.signal).then((result) => {
         if (controller.signal.aborted) return;
