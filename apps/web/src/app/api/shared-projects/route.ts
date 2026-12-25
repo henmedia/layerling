@@ -1079,7 +1079,8 @@ async function storeDesigns(root: string) {
     if (depth > 0) {
       const key = folderKey(root, folder);
       allFolders.push(key);
-      if (entries.length === 0) emptyFolders.push(key);
+      // A backup takes along nothing else that may lie there: a file for a slicer, a lock.
+      if (!entries.some((entry) => entry.isDirectory() || (entry.isFile() && /\.(lyl|skf)$/i.test(entry.name)))) emptyFolders.push(key);
     }
     const subfolders = entries
       .filter((entry) => entry.isDirectory() && !(depth === 0 && entry.name === CUSTOM_SHAPES_FOLDER))
@@ -1096,7 +1097,7 @@ async function storeDesigns(root: string) {
   return { designs, emptyFolders, allFolders, truncated };
 }
 
-/** Every design with the folder it is in, and the folders with nothing in them, for "Download all". */
+/** Every design with the folder it is in, and the folders with neither a design nor a folder in them, for "Download all". */
 async function allDesigns(root: string) {
   const { designs, emptyFolders, truncated } = await storeDesigns(root);
   const thumbnailNames: SharedThumbnailNames = new Map();

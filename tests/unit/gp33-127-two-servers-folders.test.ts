@@ -107,5 +107,17 @@ for (const server of ["the Node route", "store.php"] as const) {
       }
       expect(await onDisk()).toEqual(["Box.lyl"]);
     });
+
+    it("names for a backup every folder that holds no design and no folder", async () => {
+      await fs.mkdir(path.join(store, "nothing"));
+      await fs.mkdir(path.join(store, "lock"));
+      await fs.writeFile(path.join(store, "lock", "Box.lyl.lock"), "token");
+      await fs.mkdir(path.join(store, "slicer"));
+      await fs.writeFile(path.join(store, "slicer", "Box.stl"), "solid x\nendsolid x\n");
+      await fs.mkdir(path.join(store, "outer", "inner"), { recursive: true });
+      await fs.mkdir(path.join(store, "design"));
+      await fs.writeFile(path.join(store, "design", "Box.lyl"), design);
+      expect((await ask("GET", { all: "1" })).emptyFolders).toEqual(["lock", "nothing", "outer/inner", "slicer"]);
+    });
   });
 }

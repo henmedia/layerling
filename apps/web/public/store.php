@@ -1567,7 +1567,8 @@ function search_store(string $root, string $term): void
 }
 
 /**
- * Every design in the store with the folder it is in, and the folders with nothing in them. The same bounds as the
+ * Every design in the store with the folder it is in, and the folders with neither a design nor a folder in them: a
+ * backup takes along nothing else that may lie there (a file for a slicer, a lock). The same bounds as the
  * search; the custom shapes keep their own folder and are shapes, not designs.
  *
  * @return array{designs: list<array{folder: string, entry: string}>, emptyFolders: list<string>, truncated: bool}
@@ -1590,10 +1591,8 @@ function store_designs(string $root): array
         if ($depth > 0) {
             $key = folder_key($root, $folder);
             $allFolders[] = $key;
-            if ($entries === []) {
-                $emptyFolders[] = $key;
-            }
         }
+        $designsBefore = count($designs);
         $subfolders = [];
         foreach ($entries as $entry) {
             $full = $folder . DIRECTORY_SEPARATOR . $entry;
@@ -1611,6 +1610,9 @@ function store_designs(string $root): array
                 $designs[] = ['folder' => $folder, 'entry' => $entry];
             }
         }
+        if ($depth > 0 && $subfolders === [] && count($designs) === $designsBefore) {
+            $emptyFolders[] = $key;
+        }
         usort($subfolders, 'compare_names');
         foreach ($subfolders as $entry) {
             $walk($folder . DIRECTORY_SEPARATOR . $entry, $depth + 1);
@@ -1621,7 +1623,7 @@ function store_designs(string $root): array
     return ['designs' => $designs, 'emptyFolders' => $emptyFolders, 'allFolders' => $allFolders, 'truncated' => $truncated];
 }
 
-/** What "Back up all" on the start page's server tab packs: every design with its folder, and the empty folders. */
+/** What "Back up all" on the start page's server tab packs: every design with its folder, and the folders without one. */
 function handle_all_designs(string $root): void
 {
     $store = store_designs($root);
