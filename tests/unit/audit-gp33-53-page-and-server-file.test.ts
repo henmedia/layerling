@@ -1617,6 +1617,33 @@ describe("Audit gp33-126: another design takes the open one's place", () => {
     expect([seen.stored.has(second), designs().some((design) => design.id === second)]).toEqual([false, false]);
   });
 
+  it("the fonts of a design put in from a backup are stored with it, and are no fonts of the designs opened later", async () => {
+    await openLocal();
+    await leave();
+    const { strFromU8, unzipSync, zipSync } = await import("fflate");
+    const { customFontList, registerCustomFont, unregisterCustomFont } = await import("@/lib/textFonts");
+    const letter = { ha: 700, x_min: 0, x_max: 600, o: "m 0 0 l 600 0 l 300 700 l 0 0 " };
+    const id = `custom:${"a".repeat(16)}`;
+    registerCustomFont({ id, name: "Mine", data: { glyphs: { A: letter, b: letter, " ": { ...letter, o: "" } }, familyName: "Mine", ascender: 800, descender: -200, underlinePosition: -100, underlineThickness: 50, boundingBox: { xMin: 0, xMax: 600, yMin: 0, yMax: 700 }, resolution: 1000, original_font_information: {} } as never }, true);
+    const mine = [server.bytes, server.revision] as const;
+    await elsewhere((held) => { held.shapes = [{ ...box("t", 20), kind: "text", text: "Ab", font: id } as never]; });
+    const fontsOf = (lyl: Uint8Array) => (JSON.parse(strFromU8(unzipSync(lyl)["project.json"])).fonts ?? []).map((font: { id: string }) => font.id);
+    expect(fontsOf(server.bytes)).toEqual([id]);
+    const zip = zipSync({ "Part.lyl": server.bytes }, { level: 0 });
+    [server.bytes, server.revision] = mine;
+    unregisterCustomFont(id);
+    const known = customFontList().map((font) => font.id);
+    localStorage.setItem("layerling.projects", "[]");
+    await reload("/");
+    const input = host!.querySelector<HTMLInputElement>("input.hidden-file-input[multiple]")!;
+    Object.defineProperty(input, "files", { value: [new File([zip as Uint8Array<ArrayBuffer>], "layerling-backup.zip")], configurable: true });
+    await act(async () => void input.dispatchEvent(new Event("change", { bubbles: true })));
+    await until(() => designs().length === 1, "the design from the backup");
+    await finish();
+    expect(fontsOf(seen.stored.get(designs()[0].id)!.lylPackage)).toEqual([id]);
+    expect(customFontList().map((font) => font.id)).toEqual(known);
+  });
+
   it("the version kept is the stored one, not a copy of it", async () => {
     const id = await openLocal();
     await leave();

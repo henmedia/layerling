@@ -737,7 +737,7 @@ function closingOnFailure<T>(database: IDBDatabase, pending: Promise<T>) {
   });
 }
 
-async function loadProjectShapes(projectId: string, options: { currentStateOnly?: boolean } = {}) {
+async function loadProjectShapes(projectId: string, options: { currentStateOnly?: boolean; inPassing?: boolean } = {}) {
   const database = await openProjectShapesDb();
   const record = await closingOnFailure(database, new Promise<ProjectShapeRecord | null>((resolve, reject) => {
     const transaction = database.transaction(PROJECT_SHAPES_STORE_NAME, "readonly");
@@ -5107,7 +5107,7 @@ export default function Home() {
       try {
         const design = readBackupDesign(bytes, entries[index]);
         const { importLylProject } = await loadLylProject();
-        const restored = await importLylProject(design.bytes);
+        const restored = await importLylProject(design.bytes, { inPassing: true });
         // A restore keeps the creation time of a design, so the same name and creation time means it is already here (#407).
         const restoredName = restored.projectName || projectNameFromFileName(entries[index].name);
         // Here only as working copies of server files that are gone from the server (deleted from another computer):
@@ -5121,7 +5121,7 @@ export default function Home() {
           // designs, forum RalphD05) is filled from the backup in place instead of blocking it.
           const emptyCard = cards.find((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === restoredName);
           const storedHere = emptyCard && restored.shapes.length > 0
-            ? await loadProjectShapes(emptyCard.id).then((record) => record ? { shapes: record.shapes } : null, () => "unreadable" as const)
+            ? await loadProjectShapes(emptyCard.id, { inPassing: true }).then((record) => record ? { shapes: record.shapes } : null, () => "unreadable" as const)
             : undefined;
           if (emptyCard && storedHere !== undefined && backupRefillsDesign(storedHere, restored.shapes.length)) {
             takeOutOfEditor(emptyCard.id);
@@ -5171,7 +5171,7 @@ export default function Home() {
           const fromBackup = { content: designContentFingerprint(restored), modifiedAt: restored.modifiedAt };
           let difference: ReturnType<typeof backupDifference> = "same";
           for (const [position, version] of versions.entries()) {
-            const stored = await loadProjectShapes(version.id).catch(() => null);
+            const stored = await loadProjectShapes(version.id, { inPassing: true }).catch(() => null);
             // One that cannot be read is left as it is.
             const found = stored ? backupDifference({ content: designContentFingerprint(stored), revision: version.revision ?? version.updatedAt }, fromBackup) : "same";
             if (found === "same") {
@@ -5250,7 +5250,7 @@ export default function Home() {
           const card = found ?? asked;
           const design = readBackupDesign(bytes, entries[index]);
           const { importLylProject } = await loadLylProject();
-          const restored = await importLylProject(design.bytes);
+          const restored = await importLylProject(design.bytes, { inPassing: true });
           if (choice === "replace") {
             takeOutOfEditor(card.id);
             await settledProjectSaves(projectShapeSaveQueuesRef.current, card.id);
@@ -5356,6 +5356,7 @@ export default function Home() {
     const restoredWithVersions = withVersions(restoredText + (newerNote && !/[.!?。]$/.test(restoredText) ? "." : "") + newerNote);
     setDashboardNotice(restoredWithVersions + ((emptyNote || shapesNote || serverProblem) && !/[.!?。]$/.test(restoredWithVersions) ? "." : "") + emptyNote + shapesNote + (serverProblem ? ` ${serverProblem}` : ""));
     } finally {
+      lylProjectModuleLoaded?.forgetPassingFonts();
       restoreBusyRef.current = false;
     }
   }, [claimStoredWriteRevision, clearUnsavedProject, dashboardSection, designFolders, newDesignsGoToServer, placeNewDesign, projects, refreshSharedProjects, serverAnswer, storeFolderPath, updateProjectSnapshot]);
