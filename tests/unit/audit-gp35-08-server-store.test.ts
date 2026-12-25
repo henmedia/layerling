@@ -1,0 +1,101 @@
+import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { copyFileSync, promises as fs } from "node:fs";
+import net from "node:net";
+import os from "node:os";
+import path from "node:path";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { DELETE, GET, POST } from "@/app/api/shared-projects/route";
+
+/*
+ * What the two servers of the shared designs let into the store and out of it: the Node route here, and store.php in a
+ * PHP of its own where one is installed. Both are asked the same and answer the same.
+ */
+
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 30_000 });
+
+const SHARED_PROJECTS_ENV = "LAYERLING_SHARED_PROJECTS_DIR";
+
+const hasPhp = (() => {
+  try {
+    execFileSync("php", ["-v"], { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+})();
+
+let base = "";
+let previous: string | undefined;
+let php: ChildProcess | null = null;
+let phpAddress = "";
+
+beforeAll(async () => {
+  previous = process.env[SHARED_PROJECTS_ENV];
+  base = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "layerling-gp35-08-")));
+  if (!hasPhp) return;
+  await fs.mkdir(path.join(base, "php"));
+  copyFileSync(path.join(process.cwd(), "apps/web/public/store.php"), path.join(base, "php", "store.php"));
+  const port = await new Promise<number>((resolve) => {
+    const probe = net.createServer().listen(0, "127.0.0.1", () => {
+      const { port: free } = probe.address() as net.AddressInfo;
+      probe.close(() => resolve(free));
+    });
+  });
+  const env = { ...process.env };
+  delete env[SHARED_PROJECTS_ENV];
+  // The program itself: what `php` names can be a starter whose child would outlive it.
+  const program = execFileSync("php", ["-r", "echo PHP_BINARY;"], { encoding: "utf8" });
+  php = spawn(program, ["-S", `127.0.0.1:${port}`, "-t", path.join(base, "php")], { env, stdio: "ignore" });
+  phpAddress = `http://127.0.0.1:${port}/store.php`;
+  for (let attempt = 0; attempt < 100 && !(await fetch(phpAddress).catch(() => null)); attempt += 1) await new Promise((resolve) => setTimeout(resolve, 50));
+});
+
+afterAll(async () => {
+  php?.kill();
+  if (previous === undefined) delete process.env[SHARED_PROJECTS_ENV];
+  else process.env[SHARED_PROJECTS_ENV] = previous;
+  await fs.rm(base, { recursive: true, force: true }).catch(() => undefined);
+});
+
+type Answer = { status: number; error?: string; path?: string; projects?: unknown[] };
+
+for (const server of ["the Node route", "store.php"] as const) {
+  describe.skipIf(server === "store.php" && !hasPhp)(server, () => {
+    let store = "";
+    const ask = async (method: "GET" | "POST" | "DELETE", query: Record<string, string>, body?: Uint8Array<ArrayBuffer>): Promise<Answer> => {
+      const address = server === "store.php" ? phpAddress : "http://localhost/api/shared-projects";
+      const headers = new Headers({ Origin: new URL(address).origin });
+      const url = `${address}?${new URLSearchParams(query)}`;
+      const response = server === "store.php" ? await fetch(url, { method, headers, body }) : await { GET, POST, DELETE }[method](new Request(url, { method, headers, body }));
+      return { status: response.status, ...await response.json() as object };
+    };
+    const saveExport = (exportFile: string, text: string) => ask("POST", { exportFile }, new TextEncoder().encode(text));
+
+    beforeEach(async () => {
+      store = path.join(base, "php", "store");
+      if (server === "the Node route") {
+        store = path.join(base, "node");
+        process.env[SHARED_PROJECTS_ENV] = store;
+      }
+      await fs.rm(store, { recursive: true, force: true });
+      await fs.mkdir(store);
+    });
+
+    it("refuses a drawing with control characters, which XML does not allow and which can hide what it does", async () => {
+      const drawing = (attribute: string) => `<?xml version="1.0" encoding="ISO-2022-JP"?><svg xmlns="http://www.w3.org/2000/svg"${attribute}><path d="M0 0"/></svg>`;
+      const hidden = drawing(' o\u001b(Bnload="x()"');
+      // This is what a program that goes by the encoding named in the file reads.
+      expect(new TextDecoder("iso-2022-jp").decode(new TextEncoder().encode(hidden))).toContain(' onload="x()"');
+      expect((await saveExport("hidden.svg", hidden)).status).toBe(400);
+      expect((await saveExport("plain.svg", drawing(' width="5mm"\r\n\t'))).status).toBe(201);
+      expect(await fs.readdir(store).then((names) => names.filter((name) => name.endsWith(".svg")))).toEqual(["plain.svg"]);
+    });
+
+    it("refuses a mesh or a drawing that is a page behind a form feed", async () => {
+      for (const name of ["page.stl", "page.obj", "page.dxf"]) {
+        expect([name, (await saveExport(name, "\f\n<html><body>x</body></html>")).status]).toEqual([name, 400]);
+      }
+      expect((await saveExport("part.obj", "\f# part\nv 0 0 0\n")).status).toBe(201);
+    });
+  });
+}

@@ -1453,8 +1453,9 @@ function exportFileName(requestedName: string) {
  */
 function exportBytesAcceptable(extension: string, bytes: Uint8Array): boolean {
   const startsWith = (signature: number[]) => signature.every((byte, index) => bytes[index] === byte);
-  // The bytes as they are (latin1), as PHP reads them; a BOM, blanks and NULs in front are skipped.
-  const head = Buffer.from(bytes.subarray(0, 4096)).toString("latin1").replace(/^[\xEF\xBB\xBF \t\r\n\0]+/, "");
+  // The bytes as they are (latin1), as PHP reads them; a BOM, blanks and NULs in front are skipped,
+  // and a form feed, which a browser that guesses the kind of a file skips as well.
+  const head = Buffer.from(bytes.subarray(0, 4096)).toString("latin1").replace(/^[\xEF\xBB\xBF \t\r\n\f\v\0]+/, "");
   switch (extension) {
     case "png":
       return startsWith([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -1480,7 +1481,9 @@ function svgIsPlainDrawing(bytes: Uint8Array) {
   } catch {
     return false;
   }
-  if (svg.includes("\0")) return false;
+  // XML knows no control characters but tab and line ends. An escape character among them can change the letters after
+  // it, by the encoding the file names, so that a browser reads something else than what is checked here.
+  if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(svg)) return false;
   if (/<!DOCTYPE|<!ENTITY|<\?(?!xml[\s?])|javascript\s*:|(?:^|[\s/"'>])on[a-z]+\s*=|href\s*=|url\s*\(/i.test(svg)) return false;
   const allowed = new Set(["svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "text", "tspan", "title", "desc", "metadata"]);
   const tags = Array.from(svg.matchAll(/<\s*([A-Za-z_][\w:.\-]*)/g), (match) => match[1].toLowerCase());

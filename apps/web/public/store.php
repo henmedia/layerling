@@ -2242,7 +2242,8 @@ function export_file_name(string $requested): ?string
  */
 function export_bytes_acceptable(string $extension, string $bytes): bool
 {
-    $head = ltrim(substr($bytes, 0, 4096), "\xEF\xBB\xBF \t\r\n\0");
+    // A browser that guesses the kind of a file skips a form feed as it skips a blank.
+    $head = ltrim(substr($bytes, 0, 4096), "\xEF\xBB\xBF \t\r\n\f\v\0");
     switch ($extension) {
         case 'png':
             return strncmp($bytes, "\x89PNG\r\n\x1a\n", 8) === 0;
@@ -2263,7 +2264,9 @@ function export_bytes_acceptable(string $extension, string $bytes): bool
 /** An SVG made only of shapes, text and their descriptions, with nothing in it that runs or loads. */
 function svg_is_plain_drawing(string $svg): bool
 {
-    if (strpos($svg, "\0") !== false || preg_match('//u', $svg) !== 1) {
+    // XML knows no control characters but tab and line ends. An escape character among them can change the letters after
+    // it, by the encoding the file names, so that a browser reads something else than what is checked here.
+    if (preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', $svg) !== 0 || preg_match('//u', $svg) !== 1) {
         return false;
     }
     if (preg_match('/<!DOCTYPE|<!ENTITY|<\?(?!xml[\s?])|javascript\s*+:|(?:^|[\s\/"\'>])on[a-z]++\s*+=|href\s*+=|url\s*+\(/iu', $svg) !== 0) {
