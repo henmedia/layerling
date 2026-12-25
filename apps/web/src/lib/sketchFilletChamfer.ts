@@ -20,7 +20,7 @@ export type CornerGeometryInfo = {
   angleRad: number;
 };
 
-export function getCornerGeometryInfo(profile: SketchProfile, pointId: string): CornerGeometryInfo | null {
+export function getCornerGeometryInfo(profile: SketchProfile, pointId: string, minSide = 0.05): CornerGeometryInfo | null {
   const point = profile.points.find((p) => p.id === pointId);
   if (!point) return null;
 
@@ -47,7 +47,7 @@ export function getCornerGeometryInfo(profile: SketchProfile, pointId: string): 
   const dz2 = p2.z - point.z;
   const len2 = Math.hypot(dx2, dz2);
 
-  if (len1 < 0.05 || len2 < 0.05) return null;
+  if (len1 < minSide || len2 < minSide) return null;
 
   const v1 = { x: dx1 / len1, z: dz1 / len1 };
   const v2 = { x: dx2 / len2, z: dz2 / len2 };
@@ -83,7 +83,7 @@ export function applySketchChamfer(
   /** What the neighbouring corners leave of each side, when several corners are treated at once. */
   maxSetback?: number,
 ): CornerTreatmentResult | null {
-  const info = getCornerGeometryInfo(profile, pointId);
+  const info = getCornerGeometryInfo(profile, pointId, maxSetback !== undefined ? 1e-4 : 0.05);
   if (!info) return null;
 
   const { point, seg1, seg2, v1, v2, len1, len2 } = info;
@@ -163,7 +163,7 @@ export function applySketchFillet(
   /** What the neighbouring corners leave of each side, when several corners are treated at once. */
   maxSetback?: number,
 ): CornerTreatmentResult | null {
-  const info = getCornerGeometryInfo(profile, pointId);
+  const info = getCornerGeometryInfo(profile, pointId, maxSetback !== undefined ? 1e-4 : 0.05);
   if (!info) return null;
 
   const { point, seg1, seg2, v1, v2, len1, len2, angleRad } = info;
