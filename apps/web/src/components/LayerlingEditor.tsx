@@ -166,7 +166,7 @@ import { buildSupportRib, normalizeSupportRib, readSupportRibSettings, supportRi
 import { normalizeStencilBridgeTool, readStencilBridgeToolSettings, stencilBridgeBase, stencilBridgeBoxes, stencilBridgeLevels, stencilBridgePlan, writeStencilBridgeToolSettings, STENCIL_BRIDGE_POSITIONS, type StencilBridgePlan, type StencilBridgePosition, type StencilBridgeToolSettings } from "@/lib/stencilBridgeTool";
 import { faceToolBodies, faceToolBody } from "@/lib/faceToolBody";
 import { DEFAULT_HOLE_PATTERN, HOLE_PATTERN_MAX_HOLES, HOLE_PATTERN_MAX_PER_ROW, HOLE_PATTERN_MAX_SEED, holeCenterApplies, holeCenterTakesOwnSize, holeTiltRadians, normalizeHolePattern, type HolePatternSettings } from "@/lib/holePattern";
-import { holePatternCustomFootprint, holePatternScrewPatch, holePatternScrewSizes, holePatternShapes, isRoundWallFace, normalizeHolePatternOn, readHolePatternFace, readPerforableFace, type HolePatternFace, type HolePatternPlan, type PerforableFace } from "@/lib/holePatternShapes";
+import { holePatternAsksKernel, holePatternCustomFootprint, holePatternScrewPatch, holePatternScrewSizes, holePatternShapes, isRoundWallFace, normalizeHolePatternOn, readHolePatternFace, readPerforableFace, type HolePatternFace, type HolePatternPlan, type PerforableFace } from "@/lib/holePatternShapes";
 import { honeycombReplacementParts } from "@/lib/honeycombMigration";
 import { groupNeedsThreadRecut, threadRecutGroup } from "@/lib/groupThreadRecut";
 import { groupsStretchedInstead, groupsToKeepParts, keptPartsGroup } from "@/lib/groupKeepParts";
@@ -5904,7 +5904,8 @@ export function LayerlingEditor({
         return { ...current, dividers: scoops.length > 0 ? { ...rest, scoops } : rest, error: null };
       }),
     };
-  }, [shellPreviewTarget, shellSizeBody, shellWallsOffered, shellWallsDividers, shellWallsThickness]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- measured again with each kernel that arrives
+  }, [shellPreviewTarget, shellSizeBody, shellWallsOffered, shellWallsDividers, shellWallsThickness, manifoldRevision()]);
   const shellPreviewFingerprint = useMemo(() => (shellPreviewTarget ? projectShapesFingerprint([shellPreviewTarget]) : null), [shellPreviewTarget]);
   const shellPreviewShape = shellPreview && shellPreviewTarget && shellPreview.targetId === shellPreviewTarget.id && shellPreview.fingerprint === shellPreviewFingerprint
     ? shellPreview.shape
@@ -6066,11 +6067,12 @@ export function LayerlingEditor({
     // Only the sketch view shows them; outside it every body would be projected for nothing.
     if (!sketchActive) return shapes;
     const tilted = (shape: WorkplaneShape) => Boolean(shape.rotationX || shape.rotationZ);
+    const projected = (...body: Parameters<typeof sketchReferenceShapeOnWorkplane>) => measuredForView(() => sketchReferenceShapeOnWorkplane(...body));
     if (revolveSketchFront) {
       // A picture lying on the plate stays under the profile as it lies, to be drawn over; one that stands is seen from the front (Discussion #2993).
       return shapes.map((shape) => shape.hidden || shape.id === editingSketchShapeId || (isNonSolidShape(shape) && !(isReferenceImage(shape) && tilted(shape)))
         ? shape
-        : sketchReferenceShapeOnWorkplane(shape, revolveReferenceWorkplane));
+        : projected(shape, revolveReferenceWorkplane));
     }
     // A sketch started on another build plate lies on the plate's own plane, moved to that plate's middle (#1660): the
     // bodies are shown as on the base plate, only moved by as much.
@@ -6080,15 +6082,16 @@ export function LayerlingEditor({
     if (sketchMirrorAbout) {
       return shapes.map((shape) => shape.hidden || shape.id === editingSketchShapeId || (isNonSolidShape(shape) && !isReferenceImage(shape))
         ? shape
-        : sketchReferenceShapeOnWorkplane(shape, activeSketchWorkplane, !onBase, sketchMirrorAbout));
+        : projected(shape, activeSketchWorkplane, !onBase, sketchMirrorAbout));
     }
     // On the base plate a body that only stands turned about the vertical keeps its plain outline;
     // one that lies tilted (laid flat, stood on an edge) shows as it sits there, not as it was made (#231).
     if (onBase && !shapes.some(tilted)) return plateShift && (plateShift.x || plateShift.z) ? shapes.map(onPlate) : shapes;
     return shapes.map((shape) => shape.hidden || shape.id === editingSketchShapeId || (onBase && !tilted(shape))
       ? onPlate(shape)
-      : sketchReferenceShapeOnWorkplane(shape, activeSketchWorkplane, !onBase));
-  }, [activeSketchWorkplane, editingSketchShapeId, revolveReferenceWorkplane, revolveSketchFront, shapes, sketchActive, sketchMirrorAbout, workspaceSettings]);
+      : projected(shape, activeSketchWorkplane, !onBase));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- measured again with each kernel that arrives
+  }, [activeSketchWorkplane, editingSketchShapeId, revolveReferenceWorkplane, revolveSketchFront, shapes, sketchActive, sketchMirrorAbout, workspaceSettings, manifoldRevision()]);
   // The pictures among them that came projected onto the plane and that the sketch looks at (Discussion #2993).
   const sketchReferencePictures = useMemo(() => {
     const pictures: Record<string, SketchReferencePicture> = {};
@@ -7342,7 +7345,7 @@ export function LayerlingEditor({
     const base = cadModifierBaseShapeRef.current;
     if (!edgePreviewShape || !base) return null;
     try {
-      return plateEdgeOverhang(base, edgePreviewShape, overhangAngle);
+      return measuredForView(() => plateEdgeOverhang(base, edgePreviewShape, overhangAngle));
     } catch {
       return null;
     }
@@ -11434,7 +11437,7 @@ export function LayerlingEditor({
     const stretchOptions = stretchOptionsOf(splitSession);
     const straight = { axis: splitPlane.axis, normal: splitPlane.normal, position: splitPlane.position };
     // Beside the keep-shape zones, as the stretch itself is made (keepShapeZone.ts).
-    const clear = stretchPlaneClearOfZones(splitSession.stretchFlipped ? flipSplitPlaneSide(straight) : straight, splitTargetShapes, shapesRef.current, { length, fill: stretchOptions.fill, period: stretchOptions.period });
+    const clear = measuredForView(() => stretchPlaneClearOfZones(splitSession.stretchFlipped ? flipSplitPlaneSide(straight) : straight, splitTargetShapes, shapesRef.current, { length, fill: stretchOptions.fill, period: stretchOptions.period }));
     if (!clear) return;
     const plane = clear.plane;
     const targets = splitTargetShapes;
@@ -17105,27 +17108,29 @@ export function LayerlingEditor({
       return;
     }
     const custom = tool.settings.form === "custom" ? holePatternCustomShape(shapesRef.current, tool.sourceId, tool.settings.customId) : null;
-    let plan: ReturnType<typeof holePatternShapes>;
-    try {
-      plan = holePatternShapes(
-        tool.face,
-        custom ? { ...tool.settings, ...holePatternCustomFootprint(custom) } : tool.settings,
-        t("holePattern.holeName"),
-        undefined,
-        custom,
-      );
-    } catch (error) {
-      setNotice(localizedThrownError(error), true);
-      return;
-    }
-    if (plan.tooMany || plan.holes.length === 0) {
-      setNotice(t(plan.tooMany ? "status.holePatternTooMany" : "status.holePatternNone"));
-      return;
-    }
+    const settings = custom ? { ...tool.settings, ...holePatternCustomFootprint(custom) } : tool.settings;
     setHolePatternTool({ ...tool, busy: true });
     const run = holePatternApplyRunRef.current;
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
+    const notBusy = () => setHolePatternTool((current) => (current ? { ...current, busy: false } : current));
+    let plan: ReturnType<typeof holePatternShapes>;
+    try {
+      // Just lost to a fault, the kernel is waited for: without it the frame or the top layer would be missing.
+      if (holePatternAsksKernel(tool.face, settings)) await getManifoldRuntime();
+      if (holePatternApplyRunRef.current !== run) return;
+      plan = holePatternShapes(tool.face, settings, t("holePattern.holeName"), undefined, custom);
+    } catch (error) {
+      if (holePatternApplyRunRef.current !== run) return;
+      notBusy();
+      setNotice(localizedThrownError(error), true);
+      return;
+    }
+    if (plan.tooMany || plan.holes.length === 0) {
+      notBusy();
+      setNotice(t(plan.tooMany ? "status.holePatternTooMany" : "status.holePatternNone"));
+      return;
+    }
     let result: Awaited<ReturnType<typeof holePatternGroup>>;
     try {
       result = await holePatternGroup(source, plan);
@@ -17133,7 +17138,7 @@ export function LayerlingEditor({
       if (holePatternApplyRunRef.current !== run) return;
       // The worker died or a step threw: the panel must not stay busy for good.
       const message = error instanceof Error ? localizedError(error.message) : String(error);
-      setHolePatternTool((current) => (current ? { ...current, busy: false } : current));
+      notBusy();
       setNotice(message, true);
       return;
     }
@@ -17145,7 +17150,7 @@ export function LayerlingEditor({
       return;
     }
     if (!result.group) {
-      setHolePatternTool((current) => (current ? { ...current, busy: false } : current));
+      notBusy();
       setNotice(localizedError(result.failureNotice));
       return;
     }
@@ -18726,7 +18731,7 @@ export function LayerlingEditor({
     const run = intersectPreviewRunRef.current + 1;
     intersectPreviewRunRef.current = run;
     const timer = window.setTimeout(async () => {
-      if (intersectPreviewTriangles(operands) > INTERSECT_PREVIEW_MAX_TRIANGLES) {
+      if (measuredForView(() => intersectPreviewTriangles(operands)) > INTERSECT_PREVIEW_MAX_TRIANGLES) {
         setIntersectPreviewShape(null);
         setNotice(t("status.intersectPreviewTooBig"));
         return;
@@ -18831,7 +18836,7 @@ export function LayerlingEditor({
   }, [closeClearanceCheck, otherToolPanelOpen]);
   const clearanceToolOpenRef = useRef(false);
   clearanceToolOpenRef.current = Boolean(clearanceTool);
-  const canCheckClearance = useMemo(() => clearanceSourceShapes(selectedShapes.length ? selectedShapes : shapes).length > 0, [selectedShapes, shapes]);
+  const canCheckClearance = useMemo(() => measuredForView(() => clearanceSourceShapes(selectedShapes.length ? selectedShapes : shapes)).length > 0, [selectedShapes, shapes]);
 
   // The print check (Druck prüfen): it only reads the design. Its thin walls are painted red on the bodies while its
   // result is fresh; it stands where the clearance check stands, so only one of the two is open.
@@ -21721,7 +21726,7 @@ export function LayerlingEditor({
   const energyChainControls = useMemo(() => {
     const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? energyChainOf(selectedShape) : null;
     return settings && selectedShape
-      ? { settings, footprint: energyChainFootprint(selectedShape), plate: { width: workspaceSettings.width, depth: workspaceSettings.depth }, onRegenerate: regenerateSelectedEnergyChain }
+      ? { settings, footprint: measuredForView(() => energyChainFootprint(selectedShape)), plate: { width: workspaceSettings.width, depth: workspaceSettings.depth }, onRegenerate: regenerateSelectedEnergyChain }
       : null;
   }, [regenerateSelectedEnergyChain, selectedShape, selectedShapes.length, workspaceSettings.depth, workspaceSettings.width]);
 
@@ -24434,6 +24439,7 @@ export function LayerlingEditor({
         if (isRoundWallFace(read.face) && holeTiltRadians(settings) !== 0) throw new Error("holeTilt needs a flat face for now; on a round wall the holes point straight at the axis");
         if (params.centerHole === true && !holeCenterApplies(settings)) throw new Error("centerHole needs arrangement perimeter or corners (not rack)");
         if (mcpOptionalNumber(params.centerHoleSize) !== undefined && params.centerHole === true && !holeCenterTakesOwnSize(settings)) throw new Error("centerHoleSize needs form round, square, hexagon or teardrop without a counterbore or countersink");
+        if (holePatternAsksKernel(read.face, settings)) await getManifoldRuntime();
         const plan = holePatternShapes(read.face, settings, t("holePattern.holeName"), undefined, custom);
         if (plan.wall?.noTeardrop) throw new Error("form teardrop needs a flat face or a round wall that stands upright (its axis within 45 degrees of vertical)");
         if (plan.tooMany) throw new Error("That would be too many holes; make them bigger or the spacing wider");

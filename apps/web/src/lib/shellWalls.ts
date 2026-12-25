@@ -1,5 +1,6 @@
 import type { ManifoldToplevel } from "manifold-3d";
-import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { drawnWithManifold, freeManifold, loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { MAX_SHELL_DIVIDER_WALLS, MAX_SHELL_POCKETS, MAX_SHELL_POCKET_POINTS, MIN_SHELL_POCKET_POINT_TARGET, SHELL_POCKET_POINT_BUDGET, type ShellDividerWall, type ShellScoop } from "@/lib/shellGridLimits";
 
 /*
@@ -270,7 +271,7 @@ function kernelRegions(runtime: ManifoldToplevel, inner: Point[], walls: Point[]
     const loops = open.toPolygons().map((polygon) => dropDuplicates(polygon.map(([x, z]) => ({ x, z })))).filter((loop) => loop.length >= 3 && Math.abs(signedArea(loop)) > 0.01);
     return regionsOfLoops(loops);
   } finally {
-    made.forEach((value) => value.delete());
+    made.forEach((value) => freeManifold(value));
   }
 }
 
@@ -443,10 +444,12 @@ export function shellPocketOutlines(runtime: ManifoldToplevel, loops: ReadonlyAr
       if (rounded.length >= 3) outlines.push(rounded);
     }
     return outlines;
-  } catch {
+  } catch (error) {
+    // No pockets is no answer of a kernel that broke: they would be missing in the box.
+    if (isKernelMemoryFault(error)) throw error;
     return [];
   } finally {
-    made.forEach((value) => value.delete());
+    made.forEach((value) => freeManifold(value));
   }
 }
 
@@ -501,9 +504,15 @@ export function shellSplitWall(compartment: Pick<ShellCompartment, "minX" | "max
 
 /**
  * The room the dividers set by hand are measured in: the inside of the box, `width` by `depth` mm, and the compartments
- * that walls of this `thickness` leave open in it. Null when the inside is too small to hold a compartment.
+ * that walls of this `thickness` leave open in it. Null when the inside is too small to hold a compartment. For the
+ * panel and the view: where the kernel breaks on slanted walls, the room is shown with its straight ones.
  */
 export function shellWallRoom(width: number, depth: number, walls: readonly ShellDividerWall[], thickness: number): ShellWallRoom | null {
+  if (!walls.some((wall) => wall.slant)) return wallRoom(width, depth, walls, thickness);
+  return drawnWithManifold(() => `shell-walls:${JSON.stringify([width, depth, walls, thickness])}`, () => wallRoom(width, depth, walls, thickness));
+}
+
+function wallRoom(width: number, depth: number, walls: readonly ShellDividerWall[], thickness: number): ShellWallRoom | null {
   if (!(width >= MIN_COMPARTMENT_SPAN) || !(depth >= MIN_COMPARTMENT_SPAN)) return null;
   const outline: Point[] = [{ x: 0, z: 0 }, { x: width, z: 0 }, { x: width, z: depth }, { x: 0, z: depth }];
   const half = thickness / 2;
