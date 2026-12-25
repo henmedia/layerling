@@ -119,5 +119,22 @@ for (const server of ["the Node route", "store.php"] as const) {
       await fs.writeFile(path.join(store, "design", "Box.lyl"), design);
       expect((await ask("GET", { all: "1" })).emptyFolders).toEqual(["lock", "nothing", "outer/inner", "slicer"]);
     });
+
+    it("renames no folder to the name of one beside it that differs in upper and lower case only", async () => {
+      await fs.mkdir(path.join(store, "Kiste"));
+      await fs.mkdir(path.join(store, "Other"));
+      // The Kelvin sign is a k in lower case, and yet another file name on Windows too.
+      expect((await ask("POST", { path: "Other", renameTo: "\u212Aiste" })).status).toBe(409);
+      expect((await ask("POST", { path: "Other", renameTo: "KISTE" })).status).toBe(409);
+      expect(await onDisk()).toEqual(["Kiste", "Other"]);
+    });
+
+    it("still changes the spelling of a folder's own name", async () => {
+      await fs.mkdir(path.join(store, "box"));
+      expect(await ask("POST", { path: "box", renameTo: "Box" })).toMatchObject({ status: 200, path: "Box" });
+      expect(await onDisk()).toEqual(["Box"]);
+      await fs.mkdir(path.join(store, "Kiste"));
+      expect(await ask("POST", { path: "Kiste", renameTo: "\u212Aiste" })).toMatchObject({ status: 200, path: "\u212Aiste" });
+    });
   });
 }

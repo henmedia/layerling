@@ -1709,6 +1709,21 @@ function handle_list(string $root, string $folder, ?string $studentsRoot = null)
     ]);
 }
 
+/** Whether $folder already holds something called $name, upper and lower case aside, other than what is called $except. */
+function name_taken_in(string $folder, string $name, ?string $except = null): bool
+{
+    // A PHP without mbstring still knows the letters beyond A to Z here.
+    $same = static fn(string $entry): bool => function_exists('mb_strtolower')
+        ? mb_strtolower($entry, 'UTF-8') === mb_strtolower($name, 'UTF-8')
+        : preg_match('/^' . preg_quote($name, '/') . '$/iuD', $entry) === 1;
+    foreach (@scandir($folder) ?: [] as $entry) {
+        if ($entry !== '.' && $entry !== '..' && $entry !== $except && $same($entry)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 /** Creating a folder is the one write that touches no project at all. */
 function handle_create_folder(string $root, string $folder, string $name): void
 {
@@ -1764,7 +1779,8 @@ function handle_rename_folder(string $root, string $folder, string $name): void
     $sameFolder = hold_folder($root, $folder, $target);
     // A disk that ignores case finds the folder itself under the new name when only the spelling changes: there its
     // parent's listing says whether it is called that already.
-    if ($sameFolder ? in_array($name, @scandir($parent) ?: [], true) : path_exists($target)) {
+    // On one that does not, a second folder that differs in case only would be one with this on Windows and in a backup.
+    if ($sameFolder ? in_array($name, @scandir($parent) ?: [], true) : path_exists($target) || name_taken_in($parent, $name, $current)) {
         fail('A folder of that name is already there', 409);
     }
     relocate_folder($folder, $target, 'The folder could not be renamed');
@@ -1801,17 +1817,7 @@ function handle_move_folder(string $root, string $folder, string $requestedTarge
     $name = basename($folder);
     $destination = $target . DIRECTORY_SEPARATOR . $name;
     hold_folder($root, $folder, $destination);
-    $lowerName = function_exists('mb_strtolower') ? mb_strtolower($name, 'UTF-8') : strtolower($name);
-    foreach (@scandir($target) ?: [] as $entry) {
-        if ($entry === '.' || $entry === '..') {
-            continue;
-        }
-        $lowerEntry = function_exists('mb_strtolower') ? mb_strtolower($entry, 'UTF-8') : strtolower($entry);
-        if ($lowerEntry === $lowerName) {
-            fail('A folder of that name is already there', 409);
-        }
-    }
-    if (path_exists($destination)) {
+    if (path_exists($destination) || name_taken_in($target, $name)) {
         fail('A folder of that name is already there', 409);
     }
     relocate_folder($folder, $destination, 'The folder could not be moved');

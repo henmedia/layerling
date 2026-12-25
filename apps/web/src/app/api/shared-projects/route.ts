@@ -1113,6 +1113,11 @@ async function allDesigns(root: string) {
   );
 }
 
+/** Whether a folder's `entries` already have something called `name`, upper and lower case aside, other than `except`. */
+function nameTakenIn(entries: readonly string[], name: string, except?: string) {
+  return entries.some((entry) => entry !== except && entry.toLowerCase() === name.toLowerCase());
+}
+
 /** Creating a folder is the one write that touches no project at all. */
 async function createFolder(root: string, folder: string, name: string) {
   const wanted = name.trim();
@@ -1155,7 +1160,9 @@ async function renameFolder(root: string, folder: string, name: string) {
   return holdFolder(root, folder, target, async (sameFolder) => {
     // A disk that ignores case finds the folder itself under the new name when only the spelling changes: there its
     // parent's listing says whether it is called that already.
-    if (sameFolder ? (await fs.readdir(path.dirname(folder))).includes(wanted) : await pathExists(target)) {
+    // On one that does not, a second folder that differs in case only would be one with this on Windows and in a backup.
+    const beside = await fs.readdir(path.dirname(folder)).catch(diskFailure(new RequestFailure("The folder could not be renamed", 500)));
+    if (sameFolder ? beside.includes(wanted) : await pathExists(target) || nameTakenIn(beside, wanted, current)) {
       throw new RequestFailure("A folder of that name is already there", 409);
     }
     await relocateFolder(folder, target, "The folder could not be renamed");
@@ -1184,10 +1191,7 @@ async function moveFolder(root: string, folder: string, requestedTarget: string)
   const destination = path.join(target, name);
   return holdFolder(root, folder, destination, async () => {
     const existing = await fs.readdir(target).catch(diskFailure(new RequestFailure("The folder could not be moved", 500)));
-    if (
-      existing.some((entry) => entry.toLowerCase() === name.toLowerCase())
-      || await pathExists(destination)
-    ) {
+    if (nameTakenIn(existing, name) || await pathExists(destination)) {
       throw new RequestFailure("A folder of that name is already there", 409);
     }
     await relocateFolder(folder, destination, "The folder could not be moved");
