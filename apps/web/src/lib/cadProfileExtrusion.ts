@@ -50,7 +50,7 @@ import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { cornerReliefArcs, shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { curvedConeSection } from "@/lib/curvedCone";
-import { SHAPED_CYLINDER_KEYS, type ShapedCylinderFields } from "@/lib/shapedCylinder";
+import { SHAPED_CYLINDER_KEYS, type ShapedCylinderFields } from "@/lib/shapedCylinderSettings";
 import { eggFields, eggIsTurned, eggLoop, eggPlan, eggWholeOutline } from "@/lib/eggPlan";
 import { headLoftStations, headSection } from "@/lib/headShape";
 import { trapezohedronFaces } from "@/lib/trapezohedronShape";

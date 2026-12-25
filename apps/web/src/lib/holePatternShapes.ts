@@ -37,7 +37,7 @@ import { createLocalId } from "@/lib/localIds";
 import { tubeProfilesOf } from "@/lib/tubeProfile";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
 import { canonicalizeShape, shapeDepth, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
-import { shapedOutlineIsRound } from "@/lib/shapedCylinder";
+import { shapedOutlineIsRound } from "@/lib/shapedCylinderSettings";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
 
 type Vec = { x: number; y: number; z: number };

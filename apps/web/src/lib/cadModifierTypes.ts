@@ -14,7 +14,7 @@ import type { LatchFields } from "@/lib/latchShape";
 import type { BrickSettings } from "@/lib/brick";
 import type { BrailleSettings } from "@/lib/braille";
 import type { EggFields } from "@/lib/eggPlan";
-import type { ShapedCylinderSolidFields } from "@/lib/shapedCylinder";
+import type { ShapedCylinderSolidFields } from "@/lib/shapedCylinderSettings";
 import type { CagedLadderSolidFields, EntryStairsSolidFields, GratingPlatformSolidFields } from "@/lib/modelPartSolid";
 import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, GridfinityLabelCorner, GridfinityLabelOutside, GridfinityOpening, GridfinityOutlinePoint, GridfinityType, ShellEdges, ShellOpenings } from "@/types/layerling";
 
