@@ -44,7 +44,7 @@ export const LIBRARY_TOOL_IDS: ReadonlySet<string> = new Set(["threadInsert", "m
  * that no section names lands in "other", at the end, so a new shape is never missing from the library.
  */
 export const SHAPE_LIBRARY_SECTIONS: readonly { id: Exclude<ShapeLibrarySectionId, "other">; shapes: readonly string[] }[] = [
-  { id: "basic", shapes: ["box", "roundedBox", "cylinder", "slot", "ellipse", "polygon", "wedge", "cove", "sphere", "cone", "curvedCone", "pyramid", "trapezohedron", "roof", "round-roof", "half-sphere", "paraboloid", "head", "egg", "torus", "sector", "arrow"] },
+  { id: "basic", shapes: ["box", "roundedBox", "cylinder", "slot", "ellipse", "polygon", "wedge", "cove", "profileBar", "sphere", "cone", "curvedCone", "pyramid", "trapezohedron", "roof", "round-roof", "half-sphere", "paraboloid", "head", "egg", "torus", "sector", "arrow"] },
   { id: "vessels", shapes: ["loft", "tube", "bentTube", "vase", "planter", "lampshade"] },
   { id: "holes", shapes: ["counterbore", "countersink", "teardrop", "port", "keyhole", "threadInsert", "magnetPocket"] },
   { id: "connections", shapes: ["thread", "washer", "finishingWasher", "hinge", "foldingHandle", "dovetail", "pipeClamp"] },

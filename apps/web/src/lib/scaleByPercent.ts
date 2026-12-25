@@ -1,3 +1,4 @@
+import { profileBarScaledPatch } from "@/lib/profileBar";
 import { arrowScaledPatch } from "@/lib/arrowShape";
 import * as THREE from "three";
 import { CAGED_LADDER_KEYS, CAGED_LADDER_LIMITS, cagedLadderNaturalSize, cagedLadderSettings } from "@/lib/cagedLadder";
@@ -240,6 +241,7 @@ export function scaleShapesByPercent(
       // A house roof's overhang and edge grow with it, so it keeps its pitch (Discussion #2924).
       ...(shape.kind === "houseRoof" ? houseRoofScaledPatch(shape, factor) : {}),
       ...(shape.kind === "arrow" ? arrowScaledPatch(shape, factor, factor) : {}),
+      ...(shape.kind === "profileBar" ? profileBarScaledPatch(shape, factor, factor) : {}),
       height,
       x: cleanNearZero(next.x, 0.0005),
       z: cleanNearZero(next.z, 0.0005),

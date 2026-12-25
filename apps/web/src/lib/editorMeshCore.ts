@@ -24,6 +24,7 @@ import { createCoveGeometry } from "@/lib/coveGeometry";
 import { archPartFormerTriangles, archPartIndexedBody, createArchPartGeometry, type ArchPartBody, type FormerArchPartJoin } from "@/lib/archPartShape";
 import { createPictureFrameGeometry } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
+import { createProfileBarGeometry } from "@/lib/profileBar";
 import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry, pipeClampNeedsKernel } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
@@ -1033,6 +1034,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "windowFrame":
       geometry = createWindowFrameGeometry({ ...shape, width, depth, height });
+      break;
+    case "profileBar":
+      geometry = createProfileBarGeometry({ ...shape, width, depth, height });
       break;
     case "vesaPlate":
       geometry = createVesaPlateGeometry({ ...shape, width, depth, height });

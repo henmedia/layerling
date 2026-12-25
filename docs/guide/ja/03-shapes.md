@@ -21,7 +21,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 ライブラリにあるシェイプは次のとおりです。
 
-- **{{ui:library.section.basic}}：** {{ui:shape.box}}、{{ui:shape.roundedBox}}、{{ui:shape.cylinder}}、{{ui:shape.slot}}、{{ui:shape.ellipse}}、{{ui:shape.polygon}}（3〜24 辺）、{{ui:shape.wedge}}、{{ui:shape.cove}}、{{ui:shape.roof}}、{{ui:shape.sphere}}、{{ui:shape.cone}}、{{ui:shape.curvedCone}}（側面がトランペットのように内側へそったり、ドームのように外側へふくらんだりします。{{ui:prop.curvedConeTop}}と{{ui:prop.curvedConeBend}}で形を決められ、ほかの正確なボディと同じように中空にしたりフィレットを付けたりできます）、{{ui:shape.pyramid}}（3〜24 辺なので、三角錐も作れます）、{{ui:shape.trapezohedron}}（3〜24面、2倍の数の平らな凧形面を持ちます。既定の5は十面体サイコロになり、3面で高さを幅の約1.0607倍にすると頂点で立つ立方体になります）、{{ui:shape.roundRoof}}、{{ui:shape.halfSphere}}、{{ui:shape.paraboloid}}（丸い先端に向かって細くなるドームで、高さが中心軸からのきょりの 2 乗に合わせて下がります）、{{ui:shape.head}}（顔、バイザー、目の穴のない、なめらかな頭または兜の素体で、コスプレ用のヘルメットやマネキンを作るのに使えます。{{ui:prop.headCrown}}、{{ui:prop.headJaw}}、{{ui:prop.headNeck}}、{{ui:prop.headTop}}で、卵形から釣り鐘形、まっすぐな筒までに変えられ、長さは好きなだけにでき、ほかの正確なボディと同じく、中空にしたり、オフセットしたり、切り抜きに使ったりできます）、{{ui:shape.egg}}（中身の詰まった卵、または {{ui:prop.eggParts}} でお菓子を入れられる中空の2つの半分。ねじ、差し込み、はめ込みで閉じ、すぐ印刷できるように横に並びます。{{ui:prop.eggWidest}}、{{ui:prop.eggBase}}、{{ui:prop.eggHole}} で形をさらに調整できます。{{ui:eggParts.crack}} と {{ui:eggParts.broken}} ではギザギザのひびが入り、一周する溝または2つの殻になります）、{{ui:shape.torus}}、{{ui:shape.sector}}、{{ui:shape.arrow}}。
+- **{{ui:library.section.basic}}：** {{ui:shape.box}}、{{ui:shape.roundedBox}}、{{ui:shape.cylinder}}、{{ui:shape.slot}}、{{ui:shape.ellipse}}、{{ui:shape.polygon}}（3〜24 辺）、{{ui:shape.wedge}}、{{ui:shape.cove}}、{{ui:shape.profileBar}}、{{ui:shape.roof}}、{{ui:shape.sphere}}、{{ui:shape.cone}}、{{ui:shape.curvedCone}}（側面がトランペットのように内側へそったり、ドームのように外側へふくらんだりします。{{ui:prop.curvedConeTop}}と{{ui:prop.curvedConeBend}}で形を決められ、ほかの正確なボディと同じように中空にしたりフィレットを付けたりできます）、{{ui:shape.pyramid}}（3〜24 辺なので、三角錐も作れます）、{{ui:shape.trapezohedron}}（3〜24面、2倍の数の平らな凧形面を持ちます。既定の5は十面体サイコロになり、3面で高さを幅の約1.0607倍にすると頂点で立つ立方体になります）、{{ui:shape.roundRoof}}、{{ui:shape.halfSphere}}、{{ui:shape.paraboloid}}（丸い先端に向かって細くなるドームで、高さが中心軸からのきょりの 2 乗に合わせて下がります）、{{ui:shape.head}}（顔、バイザー、目の穴のない、なめらかな頭または兜の素体で、コスプレ用のヘルメットやマネキンを作るのに使えます。{{ui:prop.headCrown}}、{{ui:prop.headJaw}}、{{ui:prop.headNeck}}、{{ui:prop.headTop}}で、卵形から釣り鐘形、まっすぐな筒までに変えられ、長さは好きなだけにでき、ほかの正確なボディと同じく、中空にしたり、オフセットしたり、切り抜きに使ったりできます）、{{ui:shape.egg}}（中身の詰まった卵、または {{ui:prop.eggParts}} でお菓子を入れられる中空の2つの半分。ねじ、差し込み、はめ込みで閉じ、すぐ印刷できるように横に並びます。{{ui:prop.eggWidest}}、{{ui:prop.eggBase}}、{{ui:prop.eggHole}} で形をさらに調整できます。{{ui:eggParts.crack}} と {{ui:eggParts.broken}} ではギザギザのひびが入り、一周する溝または2つの殻になります）、{{ui:shape.torus}}、{{ui:shape.sector}}、{{ui:shape.arrow}}。
 - **{{ui:library.section.vessels}}：** 四角から丸へなど、1 つの輪郭から別の輪郭へつなぐ{{ui:shape.loft}}、{{ui:shape.tube}}、あいだを曲げながら最大 12 本のまっすぐなパイプをつなぐ{{ui:shape.bentTube}}、{{ui:shape.vase}}、{{ui:vase.purposePot}}、{{ui:prop.vaseLamp}}。
 - **{{ui:library.section.holes}}：** ねじの頭用の{{ui:shape.counterbore}}と{{ui:shape.countersink}}、横向きの穴用の{{ui:shape.teardrop}}、USB・HDMI・DisplayPort・RJ45 コネクター用の{{ui:shape.port}}。{{ui:threadInsert.title}}と{{ui:magnetPocket.title}}は、選んだボディに直接穴を切り抜きます（デザインの中にドラッグして置くものではありません）。{{ui:shape.keyhole}} を使うと、部品を壁の釘やネジに掛けられます。
 - **{{ui:library.section.connections}}：** {{ui:shape.thread}}（全ねじ棒、ねじ、ナット、めねじ穴）、皿ねじの下に敷く{{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}、組み立てたまま一度に印刷できる{{ui:shape.hinge}}、{{ui:shape.foldingHandle}}（平らに折りたためる持ち手で、そのまま印刷できます）、{{ui:shape.dovetail}}、{{ui:shape.pipeClamp}}。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
@@ -526,3 +526,15 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 半分や殻は、すぐ印刷できるように横に並びます。{{ui:inspector.separateParts}}で 2 つのオブジェクトになります。どちらもすでに中空で、厚さは{{ui:prop.bentTubeWall}}で決まります。どの形でも卵は正確なボディで、STEP エクスポートでもそのように書き出されます。一体の卵は{{ui:editor.tool.hollow}}で中空にします。ひびがある卵で壁を{{ui:shell.direction.inward}}作ると、三角形のメッシュになります。
 
 ![手前は、ねじで合わさる 2 つの半分からなる卵、その奥はギザギザのひびが入った一体の卵。横の設定には幅、高さ、パーツ、最も太い位置があります。](shot:egg)
+
+## 形材バー
+
+{{ui:library.section.basic}}にある{{ui:shape.profileBar}}は、構造用形材の断面を持つまっすぐなバーで、フレーム、レール、補強に使えます。{{ui:prop.profileBarType}}で断面を選びます：{{ui:profileBar.i}}、{{ui:profileBar.t}}、{{ui:profileBar.u}}、{{ui:profileBar.z}}、{{ui:profileBar.l}}、{{ui:profileBar.slotted}}。
+
+- {{ui:prop.width}}と{{ui:prop.height}}は断面の外側の寸法、{{ui:prop.length}}はバーの長さです。{{ui:prop.profileBarWeb}}は立っている部分の厚さ、{{ui:prop.profileBarFlange}}はそれに直交する板の厚さで、{{ui:prop.profileBarRadius}}はその間の角を丸めます。幅と高さが同じI形がH形です。U形ではウェブが底、フランジが両側の壁になります。
+- {{ui:profileBar.slotted}}：{{ui:prop.profileBarSize}}で20、30、40 mmを選べ、各面に溝が付きます。{{ui:prop.profileBarSlot}}、{{ui:prop.profileBarLip}}、{{ui:prop.profileBarBore}}は変更できます。溝の寸法はメーカーごとに違うので、先に使うナットを測ってください。
+- バーを別のパーツの中で滑らせるには、バーをコピーし、コピーを穴に変えて、そのパーツとグループ化します。{{ui:prop.profileBarClearance}}は穴の断面を各側に広げます。長さは変わらないので、穴の両端をパーツから少しはみ出させてください。
+
+どの断面も正確なボディです。エッジを丸めたり面取りしたりでき、STEP書き出しでもそのまま書き出されます。
+
+![6種類の断面を並べたところ：I、T、U、Z、Lと溝付きフレーム。](shot:profile-bar)

@@ -28,6 +28,7 @@ import { createTeardropGeometry, teardropHeightForTipAngle } from "@/lib/teardro
 import { createPortGeometry } from "@/lib/portGeometry";
 import { createLoftGeometry } from "@/lib/loftGeometry";
 import { createArrowGeometry } from "@/lib/arrowShape";
+import { createProfileBarGeometry } from "@/lib/profileBar";
 import { createScrewHoleGeometry } from "@/lib/screwHoleGeometry";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
 import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
@@ -620,6 +621,15 @@ describe("palette icons", () => {
         height: 8,
         dovetailNeckWidth: 16,
       }),
+    });
+    render({
+      // An I beam seen from its end, a little turned, so the section reads at once (Discussion #3039).
+      name: "apps/web/public/assets/editor/shape-icons-gray/profileBar.png",
+      height: 20,
+      lay: false,
+      azimuth: 32,
+      elevation: 22,
+      build: () => createProfileBarGeometry({ width: 20, height: 20, depth: 34, profileBarType: "i", profileBarWeb: 4, profileBarFlange: 4, profileBarRadius: 1.5 }),
     });
     render({
       // A post with its hole and four gussets, from above so the hole shows.

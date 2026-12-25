@@ -66,6 +66,7 @@ import { loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from 
 import { createArchPartGeometry } from "@/lib/archPartShape";
 import { createPictureFrameGeometry, pictureFrameKernelRevision } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
+import { createProfileBarGeometry } from "@/lib/profileBar";
 import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry, pipeClampNeedsKernel } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
@@ -641,6 +642,13 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     vesaSpacing: shape.vesaSpacing,
     vesaHole: shape.vesaHole,
     vesaCorner: shape.vesaCorner,
+    profileBarType: shape.profileBarType,
+    profileBarWeb: shape.profileBarWeb,
+    profileBarFlange: shape.profileBarFlange,
+    profileBarRadius: shape.profileBarRadius,
+    profileBarSlot: shape.profileBarSlot,
+    profileBarBore: shape.profileBarBore,
+    profileBarClearance: shape.profileBarClearance,
     pipeClampDiameter: shape.pipeClampDiameter,
     pipeClampPlay: shape.pipeClampPlay,
     pipeClampWall: shape.pipeClampWall,
@@ -975,8 +983,8 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     // The drill point as built: a solid, the double countersink and a tapered body keep a flat end (drillPoint.ts).
     drillPoint: shapeDrillPointAngle(shape),
     portProfile: shape.portProfile,
-    // A dovetail cut-out grows by its clearance, so body and socket differ.
-    dovetailHole: shape.kind === "dovetail" ? Boolean(shape.hole) : undefined,
+    // A dovetail or profile bar cut-out grows by its clearance, so body and socket differ.
+    dovetailHole: shape.kind === "dovetail" || shape.kind === "profileBar" ? Boolean(shape.hole) : undefined,
     cornerFillet: shape.cornerFillet,
     polygonFlat: shape.polygonFlat ? true : undefined,
     cornerFillets: shape.cornerFillets,
@@ -1489,6 +1497,13 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     vesaSpacing: shape.vesaSpacing,
     vesaHole: shape.vesaHole,
     vesaCorner: shape.vesaCorner,
+    profileBarType: shape.profileBarType,
+    profileBarWeb: shape.profileBarWeb,
+    profileBarFlange: shape.profileBarFlange,
+    profileBarRadius: shape.profileBarRadius,
+    profileBarSlot: shape.profileBarSlot,
+    profileBarBore: shape.profileBarBore,
+    profileBarClearance: shape.profileBarClearance,
     pipeClampDiameter: shape.pipeClampDiameter,
     pipeClampPlay: shape.pipeClampPlay,
     pipeClampWall: shape.pipeClampWall,
@@ -1825,8 +1840,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     // The drill point as built: a solid, the double countersink and a tapered body keep a flat end (drillPoint.ts).
     drillPoint: shapeDrillPointAngle(shape),
     portProfile: shape.portProfile,
-    // A dovetail cut-out grows by its clearance, so body and socket differ.
-    dovetailHole: shape.kind === "dovetail" ? Boolean(shape.hole) : undefined,
+    // A dovetail or profile bar cut-out grows by its clearance, so body and socket differ.
+    dovetailHole: shape.kind === "dovetail" || shape.kind === "profileBar" ? Boolean(shape.hole) : undefined,
     cornerFillet: shape.cornerFillet,
     polygonFlat: shape.polygonFlat ? true : undefined,
     cornerFillets: shape.cornerFillets,
@@ -4532,6 +4547,9 @@ export function createShapeObject(
     case "windowFrame":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createWindowFrameGeometry({ ...shape, width, depth, height })), material, shape);
       break;
+    case "profileBar":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createProfileBarGeometry({ ...shape, width, depth, height })), material, shape);
+      break;
     case "vesaPlate":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createVesaPlateGeometry({ ...shape, width, depth, height })), material, shape);
       break;
@@ -5149,7 +5167,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
-    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "egg", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "houseRoof", "gratingPlatform", "brick", "braille", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
+    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "egg", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "profileBar", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "houseRoof", "gratingPlatform", "brick", "braille", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
   const frameTriangleCount = shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;

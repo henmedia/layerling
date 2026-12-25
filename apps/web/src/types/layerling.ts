@@ -55,6 +55,7 @@ export type ShapeKind =
   | "ring"
   | "wedge"
   | "cove"
+  | "profileBar"
   | "polygon"
   | "icosahedron"
   | "ruler"
@@ -443,6 +444,20 @@ export type ShapeCustomization = {
   vesaSpacing?: number;
   vesaHole?: number;
   vesaCorner?: number;
+  /** Profile bar: its section - i, t, u, z, l or slotted (lib/profileBar). */
+  profileBarType?: "i" | "t" | "u" | "z" | "l" | "slotted";
+  /** Profile bar: web thickness in mm; on a U the floor, on a slotted profile the diagonal webs. */
+  profileBarWeb?: number;
+  /** Profile bar: flange thickness in mm; on a slotted profile the lips beside the slots. */
+  profileBarFlange?: number;
+  /** Profile bar: radius of the inner corners in mm; on a slotted profile of the four outer ones. */
+  profileBarRadius?: number;
+  /** Slotted profile bar: the slots' opening in mm. */
+  profileBarSlot?: number;
+  /** Slotted profile bar: diameter of the bore through the middle in mm, 0 for none. */
+  profileBarBore?: number;
+  /** Profile bar as a hole: how much its section grows on every side, in mm. */
+  profileBarClearance?: number;
   /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves, wall strap or P-clip. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
@@ -2079,6 +2094,20 @@ export type WorkplaneShape = {
   vesaSpacing?: number;
   vesaHole?: number;
   vesaCorner?: number;
+  /** Profile bar: its section - i, t, u, z, l or slotted (lib/profileBar). */
+  profileBarType?: "i" | "t" | "u" | "z" | "l" | "slotted";
+  /** Profile bar: web thickness in mm; on a U the floor, on a slotted profile the diagonal webs. */
+  profileBarWeb?: number;
+  /** Profile bar: flange thickness in mm; on a slotted profile the lips beside the slots. */
+  profileBarFlange?: number;
+  /** Profile bar: radius of the inner corners in mm; on a slotted profile of the four outer ones. */
+  profileBarRadius?: number;
+  /** Slotted profile bar: the slots' opening in mm. */
+  profileBarSlot?: number;
+  /** Slotted profile bar: diameter of the bore through the middle in mm, 0 for none. */
+  profileBarBore?: number;
+  /** Profile bar as a hole: how much its section grows on every side, in mm. */
+  profileBarClearance?: number;
   /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves, wall strap or P-clip. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
