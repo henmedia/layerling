@@ -661,6 +661,8 @@ function parsedSettings(args) {
 
 /** Words an older design still has and an answer still names, though none is made anew (brick.ts, BRICK_LEGACY_TYPES). */
 const olderSettingWords = { brickType: ["axle", "pin", "beam", "crank"] };
+/** Another word for a listed one: the interface says "Counterclockwise" (Discussion #3055), the design keeps "anticlockwise". */
+const sameSettingWords = new Map([["ratchetDirection counterclockwise", "anticlockwise"]]);
 /** The editor answers a size it does not know itself, and reads some written another way. */
 const wordsTheEditorChecks = new Set(["threadSize", "washer"]);
 
@@ -679,7 +681,7 @@ function withReadableValues(args, schema) {
     if (!setting || wordsTheEditorChecks.has(key) || value === undefined || value === null || value === "") continue;
     const text = String(value).trim();
     if (setting.enum) {
-      const word = [...setting.enum, ...(olderSettingWords[key] ?? [])].find((entry) => String(entry).toLowerCase() === text.toLowerCase());
+      const word = [...setting.enum, ...(olderSettingWords[key] ?? [])].find((entry) => String(entry).toLowerCase() === text.toLowerCase()) ?? sameSettingWords.get(`${key} ${text.toLowerCase()}`);
       if (word === undefined) refuse(key, `one of ${setting.enum.join(", ")}`, value);
       if (word !== value) read[key] = word;
     } else if (typeof value === "string" && (setting.type === "number" || setting.type === "integer")) {
