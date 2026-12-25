@@ -26,6 +26,7 @@ import { screwHoleFields } from "@/lib/screwHoleSizes";
 import { canonicalizeShape, isNonSolidShape, shapeDepth, shapeHasShapeDeform, shapeWidth, shellRebuildEntry, shellSizingBody } from "@/lib/workplaneShapes";
 import { textLetterSize, textLetterSizePatch } from "@/lib/nameTag";
 import { MAX_TEXT_SPACING, MIN_TEXT_SPACING } from "@/lib/textGeometry";
+import { noteManifoldFault } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -7515,7 +7516,8 @@ export async function lidTopForShapes(targets: readonly WorkplaneShape[]): Promi
     const runtime = await getManifoldRuntime();
     const body = lidBody(runtime, targets, created);
     return body ? { round: lidTopRound(runtime, body) } : null;
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error);
     return null;
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);
@@ -7613,7 +7615,8 @@ export async function lidRoomsForShapes(targets: readonly WorkplaneShape[]): Pro
       outline: (outline.toPolygons() as Point[][]).map((polygon) => polygon.map(scene)),
       rooms: lidRooms(opening.toPolygons() as Point[][]).map((room) => ({ points: room.points.map(scene), centre: scene(room.centre) })),
     };
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error);
     return null;
   } finally {
     Array.from(new Set(created)).forEach((value) => disposeManifold(value as ManifoldSolid));
@@ -7848,6 +7851,7 @@ export async function lidForShapes(targets: readonly WorkplaneShape[], given: Li
     }));
     return { lid, magnets: { posts, pockets, ...(screws ? { cornerScrews: screws } : {}) }, ...extras };
   } catch (error) {
+    noteManifoldFault(error);
     return { lid: null, error: lidErrorMessage({ code: "kernel", message: error instanceof Error ? error.message : String(error ?? "") }) };
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);

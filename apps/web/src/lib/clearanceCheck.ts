@@ -10,6 +10,7 @@ import { printerPlayStart } from "@/lib/printerPlay";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { supportRibHolds } from "@/lib/supportRibMark";
 import { isNonSolidShape } from "@/lib/workplaneShapes";
+import { noteManifoldFault } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -720,7 +721,9 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
       let solid: ManifoldSolid | null = null;
       try {
         solid = shapeToManifoldSolid(runtime, shape, created);
-      } catch {
+      } catch (error) {
+        // Left out without a word, this body and every one after it would count as clear of the others.
+        if (noteManifoldFault(error)) throw error;
         solid = null;
       }
       if (!solid) continue;
@@ -807,7 +810,8 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
           const kind = volume > 0 ? "touching" : classifyClearanceGap(gap, options.threshold);
           if (kind === "touching") result.touching.push({ a: a.key, b: b.key, point: found ? pointA : null });
           else (kind === "tight" ? result.tight : result.fine).push({ a: a.key, b: b.key, gapMm: gap, pointA, pointB, direction: clearanceDirection(pointA, pointB) });
-        } catch {
+        } catch (error) {
+          if (noteManifoldFault(error)) throw error;
           result.unchecked.push({ a: a.key, b: b.key, reason: "failed" });
         }
       }

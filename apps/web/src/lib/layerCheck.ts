@@ -12,6 +12,7 @@ import { OVERHANG_PLATE_TOLERANCE } from "@/lib/overhangLimits";
 import { printCheckOpenMeshes } from "@/lib/printCheck";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { supportRibHolds } from "@/lib/supportRibMark";
+import { noteManifoldFault } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -1149,7 +1150,9 @@ export async function checkLayers(source: readonly WorkplaneShape[], given: Part
       let solid: ManifoldSolid | null = null;
       try {
         solid = shapeToManifoldSolid(runtime, shape, created);
-      } catch {
+      } catch (error) {
+        // Not an open mesh, and every body after it would be called one as well: the check says what happened.
+        if (noteManifoldFault(error)) throw error;
         solid = null;
       }
       if (solid) created.push(solid);

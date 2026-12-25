@@ -4,6 +4,7 @@ import { createLocalId } from "@/lib/localIds";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { stencilBridges } from "@/lib/stencilBridges";
 import { canonicalizeShape, shapeHasShapeDeform } from "@/lib/workplaneShapes";
+import { noteManifoldFault } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
 import type { CrossSection } from "manifold-3d";
 
@@ -181,7 +182,8 @@ export async function stencilBridgePlan(shapes: readonly WorkplaneShape[], setti
       let solid: ManifoldSolid;
       try {
         solid = manifoldFromMeshData(runtime, mesh);
-      } catch {
+      } catch (error) {
+        noteManifoldFault(error);
         return { ok: false, reason: "failed" };
       }
       created.push(solid);

@@ -89,7 +89,9 @@ export type GroupBuildResult = {
 type IntersectionAttempt =
   | { status: "success"; group: WorkplaneShape }
   | { status: "empty" }
-  | { status: "unsupported" };
+  | { status: "unsupported" }
+  /** The kernel's memory gave out: no other way is tried, and the reason is told. */
+  | { status: "failed"; failureNotice: string };
 
 export type IntersectionBuildResult = {
   group: WorkplaneShape | null;
@@ -561,7 +563,8 @@ function widenedCutter(runtime: ManifoldToplevel | null, padded: WorkplaneShape)
       if (!created.includes(solid)) created.push(solid);
       throw error;
     }
-  } catch {
+  } catch (error) {
+    if (noteManifoldFault(error)) throw error;
     return null;
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);
@@ -1490,14 +1493,14 @@ export function manifoldFromMeshData(runtime: ManifoldToplevel, data: MeshData):
     solid = manifoldOfMeshData(runtime, data);
     if (solid.status() === "NoError") return withTouchingShellsWhole(runtime, data, solid);
   } catch (error) {
-    refusal = error;
-  }
-  const repair = closeSmallMeshHoles(data);
     // Not a refusal: nothing more can be asked of this kernel, least of all the same mesh with its openings capped.
     if (noteManifoldFault(error)) {
       disposeManifold(solid);
       throw error;
     }
+    refusal = error;
+  }
+  const repair = closeSmallMeshHoles(data);
   if (repair.closed > 0) {
     try {
       const repaired = manifoldOfMeshData(runtime, repair.mesh);
@@ -1677,7 +1680,8 @@ function readAsGroupMesh(runtime: ManifoldToplevel, solid: ManifoldSolid, areas:
     kept.merge();
     const again = trackManifold(created, runtime.Manifold.ofMesh(kept));
     return again.status() === "NoError" ? { again, volume: near ? volume : solid.volume() } : null;
-  } catch {
+  } catch (error) {
+    if (noteManifoldFault(error)) throw error;
     // The kernel does not only answer with a status: a mesh that is no closed surface it throws out.
     return null;
   } finally {
@@ -1796,7 +1800,8 @@ function archPartManifold(runtime: ManifoldToplevel, shape: WorkplaneShape, crea
     const own = trackManifold(created, runtime.Manifold.ofMesh(mesh));
     if (own.status() !== "NoError" || own.numTri() < 1) return null;
     return trackManifold(created, own.transform(manifoldTransformFromMatrix(body.placement)));
-  } catch {
+  } catch (error) {
+    if (noteManifoldFault(error)) throw error;
     return null;
   } finally {
     disposeManifold(mesh);
@@ -1888,14 +1893,16 @@ export function withWholeArchParts(runtime: ManifoldToplevel, shapes: WorkplaneS
           best = other;
           damage = suffers;
         }
-      } catch {
+      } catch (error) {
+        if (noteManifoldFault(error)) throw error;
         // This way does not join; the next one may.
       }
     }
     return best;
   } catch (error) {
-    // Without the look for dents (the kernel out of memory, say) the body stays the one joined as always. An error of that join itself is the caller's.
-    if (!best) throw error;
+    // Without the look for dents the body stays the one joined as always. An error of that join itself is the caller's, and a
+    // kernel out of memory too: the body joined before lies in that memory and cannot be read any more.
+    if (!best || noteManifoldFault(error)) throw error;
     return best;
   } finally {
     ({ archPartJoin, solidsKept } = outer);
@@ -2262,8 +2269,9 @@ export async function splitShapeByPlane(shape: WorkplaneShape, plane: SplitPlane
       disposeManifold(pinsMesh);
     }
   } catch (error) {
+    const lost = noteManifoldFault(error);
     const message = error instanceof Error ? error.message : String(error ?? "");
-    return { parts: null, error: openHolesError(holeTally) ?? (message ? t("split.error.kernel", { message: localizedErrorDetail(message) }) : t("split.error.kernelUnknown")) };
+    return { parts: null, error: (lost ? null : openHolesError(holeTally)) ?? (message ? t("split.error.kernel", { message: localizedErrorDetail(message) }) : t("split.error.kernelUnknown")) };
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);
   }
@@ -2485,8 +2493,9 @@ export async function stretchShapeByPlane(
       disposeManifold(mesh);
     }
   } catch (error) {
+    const lost = noteManifoldFault(error);
     const message = error instanceof Error ? error.message : String(error ?? "");
-    return { parts: null, error: openHolesError(holeTally) ?? (message ? t("split.error.kernel", { message: localizedErrorDetail(message) }) : t("split.error.kernelUnknown")) };
+    return { parts: null, error: (lost ? null : openHolesError(holeTally)) ?? (message ? t("split.error.kernel", { message: localizedErrorDetail(message) }) : t("split.error.kernelUnknown")) };
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);
   }
@@ -2551,7 +2560,8 @@ export async function previewSplitConnectors(targets: readonly WorkplaneShape[],
         // Lying as soon as one cut face lies.
         snaps = { upright: (snaps?.upright ?? true) && planSnaps.upright };
       }
-    } catch {
+    } catch (error) {
+      noteManifoldFault(error);
       // The split will say what went wrong with this body.
     } finally {
       Array.from(new Set(created)).forEach(disposeManifold);
@@ -3540,7 +3550,9 @@ async function unionOverlappingExportMeshesRaw(shapes: WorkplaneShape[], meshes:
           vereinigt = paintCutGroupMesh(shapes[gruppe[0]], vereinigt) ?? vereinigt;
         }
       }
-    } catch {
+    } catch (error) {
+      // A file with bodies left unjoined would say the bodies are at fault; the export says what happened instead.
+      if (noteManifoldFault(error)) throw error;
       vereinigt = null;
     } finally {
       Array.from(new Set(created)).forEach(disposeManifold);
@@ -3692,7 +3704,8 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
       if (!runtime || !entry.data) return entry;
       try {
         entry.solid = normalizedMeshManifold(runtime, entry.data, sharedCutterCreated);
-      } catch {
+      } catch (error) {
+        if (noteManifoldFault(error)) throw error;
         entry.solid = null;
       }
       return entry;
@@ -3716,7 +3729,8 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
             // A building part from the body the kernel joined, as its cutter is (widenedCutter), or a skin was left (#2899).
             body = (solids[index].kind === "archPart" && !paintedMeshes[index] ? archPartManifold(runtime, solids[index], created) : null)
               ?? normalizedMeshManifold(runtime, mesh, created);
-          } catch {
+          } catch (error) {
+            if (noteManifoldFault(error)) throw error;
             body = null;
           }
         }
@@ -3747,7 +3761,9 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
             else emptied = true;
           }
         }
-      } catch {
+      } catch (error) {
+        // Not a hole that would not cut: every one after it would be left out as well.
+        if (noteManifoldFault(error)) throw error;
         result = null;
       } finally {
         Array.from(new Set(created)).forEach(disposeManifold);
@@ -4488,7 +4504,8 @@ async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: M
           else leer = true;
         }
       }
-    } catch {
+    } catch (error) {
+      if (noteManifoldFault(error)) throw error;
       rest = null;
       leer = false;
     } finally {
@@ -4700,7 +4717,8 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
       return null;
     }
     return group;
-  } catch {
+  } catch (error) {
+    if (noteManifoldFault(error)) throw error;
     return null;
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);
@@ -4786,7 +4804,8 @@ function manifoldUnionMeshShapeWithRuntime(
     const positions = manifoldMeshToPositions(result.getMesh());
     const group = meshPositionsToGroupShape(selection, solids, positions, "grouped-manifold-union", groupChildren);
     return isUsableBooleanGroup(group, mergedSourceMesh.faces.length, false) ? group : null;
-  } catch {
+  } catch (error) {
+    if (noteManifoldFault(error)) throw error;
     return null;
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);
@@ -4803,7 +4822,8 @@ async function manifoldUnionMeshShape(
   try {
     const runtime = await getManifoldRuntime();
     return runWithHoleFillTally(holeTally, () => manifoldUnionMeshShapeWithRuntime(selection, triangleLimit, groupChildren, options, runtime));
-  } catch {
+  } catch (error) {
+    if (noteManifoldFault(error)) throw error;
     return null;
   }
 }
@@ -5206,7 +5226,8 @@ async function manifoldBundleCutShape(selected: WorkplaneShape[], triangleLimit:
       const group = meshPositionsToGroupShape(selected, solids, positions, "grouped-bundle-cut", groupChildren);
       return isUsableBooleanGroup(group, sourceMesh.faces.length, false) ? group : null;
     });
-  } catch {
+  } catch (error) {
+    if (noteManifoldFault(error)) throw error;
     return null;
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);
@@ -5317,7 +5338,8 @@ async function manifoldIntersectionMeshShape(plan: IntersectionPlan, triangleLim
     return group && isUsableBooleanGroup(group, sourceTriangleCount, false)
       ? { status: "success", group: asIntersectionGroup(group) }
       : { status: "unsupported" };
-  } catch {
+  } catch (error) {
+    if (noteManifoldFault(error)) return { status: "failed", failureNotice: localizedErrorDetail((error as Error).message) };
     return { status: "unsupported" };
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);
@@ -5396,6 +5418,9 @@ export async function buildIntersectionShapeFromSelection(groupable: WorkplaneSh
     return { group: null, empty: true, failureNotice: "" };
   }
 
+  if (manifoldAttempt.status === "failed") {
+    return { group: null, empty: false, failureNotice: manifoldAttempt.failureNotice };
+  }
   const hollowAttempt = bvhIntersectionMeshShape(plan, HOLLOW_INTERSECTION, "grouped-hollow-intersection");
   if (hollowAttempt.status === "success") {
     return { group: withSharedSeeThrough(hollowAttempt.group, groupable), empty: false, failureNotice: "" };
@@ -5492,8 +5517,8 @@ export async function buildHullShapeFromSelection(groupable: WorkplaneShape[], t
     return group
       ? { group: withSharedSeeThrough({ ...group, name: "Hull", hole: holesOnly, ...(keepHoles ? { hullKeepHoles: true } : {}) }, children), failureNotice: "" }
       : { group: null, failureNotice: t("status.hullFailed") };
-  } catch {
-    return { group: null, failureNotice: t("status.hullFailed") };
+  } catch (error) {
+    return { group: null, failureNotice: noteManifoldFault(error) ? localizedErrorDetail((error as Error).message) : t("status.hullFailed") };
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);
   }
@@ -6606,6 +6631,16 @@ export async function buildGroupedShapeFromSelection(selected: WorkplaneShape[],
   const hasHole = booleanSelection.some((shape) => shape.hole) || selected.some(isBundleWithHole);
   const hasImportedMesh = booleanSelection.some((shape) => Boolean(shape.importedMesh) && !stretchedTextBodies.has(shape));
   const boxBooleanSelection = hasSolid && hasHole ? expandGroupsForBoxBoolean(selected) : [];
+  try {
+    return await groupedShapeFromSelection(selected, triangleLimit);
+  } catch (error) {
+    // The kernel's memory gave out: a refusal with its reason, as after a timeout (geometryWorker.ts), which every caller tells.
+    if (!noteManifoldFault(error)) throw error;
+    return { group: null, booleanSelection: [], hasSolid: false, hasHole: false, hasImportedMesh: false, consumed: false, failureNotice: localizedErrorDetail((error as Error).message) };
+  }
+}
+
+async function groupedShapeFromSelection(selected: WorkplaneShape[], triangleLimit: number): Promise<GroupBuildResult> {
   // Der Boolesche Kern rechnet auf der geflachten Auswahl, aber das Ergebnis
   // soll trotzdem die urspruenglichen, ungeflachten Formen als seine
   // "groupedShapes" tragen - sonst geht eine mitgebrachte Gruppe (z. B. vier
@@ -6740,7 +6775,8 @@ export async function splitShapeIntoHeightBands(shape: WorkplaneShape, plan: Hei
       }
     }
     return parts;
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error);
     return null;
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);

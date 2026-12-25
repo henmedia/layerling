@@ -4,6 +4,7 @@ import { MeshBVH } from "three-mesh-bvh";
 import { EdgeTable } from "@/lib/edgeTable";
 import { weldOnGrid } from "@/lib/gridWeld";
 import type { Vec3 } from "@/lib/editorMeshCore";
+import { noteManifoldFault } from "@/lib/manifoldHandle";
 
 /*
  * Split by colour: a body with colours on its faces (painted in the editor, or a 3MF whose triangles carry colours) cut
@@ -208,7 +209,8 @@ function bodyOf(runtime: ManifoldToplevel, mesh: { vertices: Vec3[]; faces: [num
     const body = runtime.Manifold.ofMesh(kernelMesh);
     created.push(body);
     return body.status() === "NoError" && body.numTri() > 0 && body.volume() > 0 ? body : null;
-  } catch {
+  } catch (error) {
+    if (noteManifoldFault(error)) throw error;
     return null;
   }
 }

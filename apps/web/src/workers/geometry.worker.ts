@@ -16,6 +16,7 @@ import { checkLayers, type LayerCheckOptions } from "@/lib/layerCheck";
 import { splitShapesByColors } from "@/lib/colorSplitShapes";
 import { buildGroupedShapeFromSelection, exportSolidVolume, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapeIntoHeightBands } from "@/lib/editorBooleans";
 import { getManifoldRuntime, setManifoldAssetBase } from "@/lib/editorMeshCore";
+import { dropBrokenManifoldRuntime, manifoldFaults, noteManifoldFault } from "@/lib/manifoldHandle";
 import { packValue, packedTransfer, unpackValue, viewTransfer } from "@/lib/geometryTransfer";
 import { resultMeshes, type GeometryWorkerRequest, type GeometryWorkerResponse } from "@/lib/geometryWorkerTypes";
 import type { HeightColourPlan } from "@/lib/threemfImport";
@@ -64,6 +65,15 @@ self.onmessage = (event: MessageEvent<GeometryWorkerRequest>) => {
 
 async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
   const request = event.data;
+  const faultsBefore = manifoldFaults();
+  /**
+   * Whether Manifold's memory gave out in this task, whatever became of the error: a task may answer in words of its own or
+   * with a stand-in. What the worker keeps lies in that memory, so the page replaces it (geometryWorker.ts).
+   */
+  const kernelLost = () => {
+    dropBrokenManifoldRuntime();
+    return manifoldFaults() !== faultsBefore;
+  };
   try {
     setManifoldAssetBase(request.assetBase);
     await setLanguage(request.language, false);
@@ -215,11 +225,13 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     // A file's bytes or a face read's positions are handed over, not copied: made for this answer and kept nowhere here,
     // unlike what other tasks give back (a simplified mesh stays kept under its key for the next count).
     if (request.task === "meshExport" || request.task === "face" || request.task === "partColors") transfer.push(...viewTransfer(result, transfer));
-    post({ requestId: request.requestId, ok: true, payload: packed.value, buffers: packed.buffers, displays }, transfer);
+    post({ requestId: request.requestId, ok: true, payload: packed.value, buffers: packed.buffers, displays, ...(kernelLost() ? { kernelLost: true } : {}) }, transfer);
   } catch (error) {
+    noteManifoldFault(error);
     post({
       requestId: request.requestId,
       ok: false,
+      ...(kernelLost() ? { kernelLost: true } : {}),
       message: error instanceof Error ? error.message : String(error ?? ""),
       name: error instanceof Error ? error.name : "Error",
     });

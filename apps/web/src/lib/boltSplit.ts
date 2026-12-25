@@ -10,6 +10,7 @@ import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { threadDriveRadius, threadSettings } from "@/lib/threadGeometry";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { freeManifold, noteManifoldFault } from "@/lib/manifoldHandle";
 import type { MeasurementAccuracy, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 type LengthWorkspace = Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] };
@@ -473,11 +474,12 @@ export async function splitBoltForShape(shape: WorkplaneShape, given?: Partial<B
     }
     return { parts, pins: split.pins.length, pinDiameter: split.pinDiameter, pinLength: split.pinLength, headPinLength: split.headPinLength, placed: split.placed, filament: split.filament };
   } catch (error) {
+    noteManifoldFault(error);
     return { parts: null, error: t("boltSplit.error.kernel", { message: localizedErrorDetail(error instanceof Error ? error.message : String(error ?? "")) }) };
   } finally {
     Array.from(new Set(created)).forEach((value) => {
       try {
-        value.delete?.();
+        freeManifold(value);
       } catch {
         // Already freed.
       }
