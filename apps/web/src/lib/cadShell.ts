@@ -523,8 +523,9 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     if (torn !== null || insideOut !== null) {
       const smoothed = shellWithoutRounds(cad, solid, thickness, openings, edges);
       if (smoothed) return smoothed;
-      if (torn !== null) return cad.copy(torn);
-      if (insideOut !== null && skinOf(cad, target, insideOut) !== "broken") return cad.copy(insideOut);
+      const skin = insideOut !== null ? skinOf(cad, target, insideOut) : "broken";
+      const last = skin === "sound" ? insideOut : torn ?? (skin === "torn" ? insideOut : null);
+      if (last !== null) return cad.copy(last);
     }
     if (slopedTop) {
       const belowBspline = shellBelowSlopedTop(cad, solid, thickness, open, edges, true);

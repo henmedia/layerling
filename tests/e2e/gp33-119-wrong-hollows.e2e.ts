@@ -166,6 +166,32 @@ describe("gp33-119: a rounding the wall swallows is not turned inside out", () =
     expect(gaps).toBe(true);
   });
 
+  it("a sound body goes before one drawn with gaps, also with a face the kernel left as moved", () => {
+    const solid = rounded(bored(), [20], 1.5);
+    const sound = shellSolid(cad, solid, 2, "bottom");
+    const gaps = shellSolid(cad, solid, 1.9, "bottom");
+    // The kernel's first body, sound, has a face it left as "that other one, moved", the second is coarsely drawn with gaps.
+    let first: ShapeHandle | null = null;
+    const moved = new Set<ShapeHandle>();
+    const kernel = new Proxy(cad, {
+      get(real, name) {
+        const own = Reflect.get(real, name);
+        if (typeof own !== "function") return own;
+        return (...given: unknown[]) => {
+          if (name === "defeature") throw new Error("not taken off");
+          if (name === "shell") return first === null ? (first = cad.copy(sound)) : cad.copy(gaps);
+          if (name === "surfaceType" && moved.has(given[0] as ShapeHandle)) return "offset";
+          const got = own.apply(real, given);
+          if (name === "getSubShapes" && given[0] === first && given[1] === "face") moved.add(got[0]);
+          if (name !== "tessellate" || (given[1] as { linearDeflection: number }).linearDeflection < 0.1 || Math.abs(cad.getVolume(given[0] as ShapeHandle) - cad.getVolume(gaps)) > 1e-6) return got;
+          return { ...got, indices: got.indices.slice(0, -60) };
+        };
+      },
+    });
+    expect(cad.getVolume(shellSolid(kernel, solid, 2, "bottom"))).toBeCloseTo(cad.getVolume(sound), 6);
+    expect(moved.size).toBeGreaterThan(0);
+  });
+
   it("a plate with a boss from a file, open at the bottom", async () => {
     await prepare(meshPart(cad.fuse(cad.translate(cad.makeBox(40, 6, 40), -20, 0, -20), coarseRod(9, 5, 20, 48))));
     const plain = [await hollowed(1.5, "bottom"), await hollowed(2, "bottom")].map((body) => cad.getVolume(body));
