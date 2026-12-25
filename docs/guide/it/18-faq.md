@@ -516,6 +516,12 @@ Di solito da 0,2 a 0,4 mm, a seconda della stampante. La prova di accoppiamento 
 
 Per saperne di più: [Il gioco della tua stampante: la prova di accoppiamento](chapter:printing#il-gioco-della-tua-stampante-la-prova-di-accoppiamento)
 
+### La vite entra nel dado stampato ma non nel foro filettato. Perché?
+
+Un {{ui:thread.bore}} è tagliato come un {{ui:thread.nut}}, ma ha impostazioni proprie e non prende quelle del dado. Il modo più semplice: duplica il dado che calza, imposta {{ui:inspector.threadRole}} su {{ui:thread.bore}}, che mantiene {{ui:prop.clearance}} e il gioco assiale, e regola la lunghezza. Poi {{ui:editor.tool.ungroup}} sul pezzo, sostituisci il vecchio filetto con questo e {{ui:editor.tool.group}} di nuovo. Un filetto attraverso un pezzo spesso è più lungo che in un dado e gira più duro; se si blocca ancora, aggiungi 0,1 mm a {{ui:prop.clearance}}.
+
+Per saperne di più: [Filettature per la stampa 3D](chapter:threads-and-mechanics#filettature-per-la-stampa-3d)
+
 ### Posso controllare le parti mobili prima di stamparle?
 
 layerling non simula movimenti, snodi o flussi, ma puoi controllare le parti una posizione alla volta. {{ui:editor.tool.clearance}} mostra per ogni coppia se le parti si sovrappongono, si toccano o sono troppo strette. Per una parte che ruota, metti il punto di rotazione sull'asse con {{ui:editor.tool.rotationPivot}}, scrivi un angolo in {{ui:inspector.rotation}} e controlla di nuovo. Così trovi le collisioni solo nelle posizioni che provi.

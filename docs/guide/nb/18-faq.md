@@ -516,6 +516,12 @@ Vanligvis 0,2 til 0,4 mm, avhengig av skriveren. Pasningstesten måler det: skri
 
 Mer: [Skriverens spillrom: pasningstesten](chapter:printing#your-printer-s-play-the-fit-test)
 
+### Skruen passer i den printede mutteren, men ikke i gjengehullet. Hvorfor?
+
+Et {{ui:thread.bore}} skjæres på samme måte som en {{ui:thread.nut}}, men har egne innstillinger og tar ikke over mutterens. Det enkleste: dupliser mutteren som passer, sett {{ui:inspector.threadRole}} til {{ui:thread.bore}}, så {{ui:prop.clearance}} og aksialt spillrom blir beholdt, og still inn lengden. Bruk så {{ui:editor.tool.ungroup}} på delen, bytt den gamle gjengen med denne og {{ui:editor.tool.group}} igjen. En gjenge gjennom en tykk del er lengre enn i en mutter og går tyngre; stopper den fortsatt, legg til 0,1 mm på {{ui:prop.clearance}}.
+
+Mer: [Gjenger for 3D-utskrift](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ### Kan jeg kontrollere bevegelige deler før jeg skriver dem ut?
 
 layerling simulerer ikke bevegelse, ledd eller strømning, men du kan kontrollere delene én stilling om gangen. {{ui:editor.tool.clearance}} viser for hvert par om delene overlapper, berører hverandre eller står for tett. For en del som dreier, setter du rotasjonspunktet på aksen med {{ui:editor.tool.rotationPivot}}, skriver en vinkel under {{ui:inspector.rotation}} og kontrollerer på nytt. Slik finner du bare kollisjoner i de stillingene du prøver.

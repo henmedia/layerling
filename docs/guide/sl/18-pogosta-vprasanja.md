@@ -516,6 +516,12 @@ Običajno od 0,2 do 0,4 mm, odvisno od tiskalnika. Izmeri jo preizkus ujemanja: 
 
 Več: [Zračnost tvojega tiskalnika: preizkus ujemanja](chapter:tiskanje#zracnost-tvojega-tiskalnika-preizkus-ujemanja)
 
+### Vijak se prilega natisnjeni matici, ne pa navojni luknji. Zakaj?
+
+{{ui:thread.bore}} se izreže enako kot {{ui:thread.nut}}, vendar ima svoje nastavitve in ne prevzame nastaviv matice. Najlažje: podvoji matico, ki se prilega, nastavi {{ui:inspector.threadRole}} na {{ui:thread.bore}}, pri čemer se {{ui:prop.clearance}} in osna zračnost ohranita, ter nastavi dolžino. Nato pri delu {{ui:editor.tool.ungroup}}, zamenjaj stari navoj s tem in znova {{ui:editor.tool.group}}. Navoj skozi debel del je daljši kot v matici in se vrti težje; če se še vedno zatika, dodaj 0,1 mm pri {{ui:prop.clearance}}.
+
+Več: [Navoji za 3D-tisk](chapter:navoji-in-mehanika#navoji-za-3d-tisk)
+
 ### Ali lahko gibljive dele preverim pred tiskanjem?
 
 layerling ne simulira gibanja, zgibov ali pretoka, lahko pa dele preverjaš položaj za položajem. {{ui:editor.tool.clearance}} za vsak par pokaže, ali se dela prekrivata, dotikata ali sta preblizu skupaj. Pri delu, ki se vrti, z orodjem {{ui:editor.tool.rotationPivot}} postavi vrtišče na os, pod {{ui:inspector.rotation}} vpiši kot in preveri znova. Tako najdeš trke samo v položajih, ki jih preizkusiš.

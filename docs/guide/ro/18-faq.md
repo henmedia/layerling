@@ -516,6 +516,12 @@ De obicei 0,2 până la 0,4 mm, în funcție de imprimantă. Testul de potrivire
 
 Mai mult: [Jocul imprimantei tale: testul de potrivire](chapter:printing#your-printer-s-play-the-fit-test)
 
+### Șurubul se potrivește în piulița printată, dar nu în gaura filetată. De ce?
+
+O {{ui:thread.bore}} este tăiată la fel ca o {{ui:thread.nut}}, dar are setări proprii și nu le preia pe cele ale piuliței. Cel mai simplu: duplică piulița care se potrivește, pune {{ui:inspector.threadRole}} pe {{ui:thread.bore}}, ceea ce păstrează {{ui:prop.clearance}} și jocul axial, apoi setează lungimea. După aceea {{ui:editor.tool.ungroup}} la piesă, înlocuiește filetul vechi cu acesta și {{ui:editor.tool.group}} din nou. Un filet printr-o piesă groasă este mai lung decât într-o piuliță și se rotește mai greu; dacă tot se blochează, adaugă 0,1 mm la {{ui:prop.clearance}}.
+
+Mai mult: [Filete pentru printare 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ### Pot verifica piesele mobile înainte de a le printa?
 
 layerling nu simulează mișcări, articulații sau curgeri, dar poți verifica piesele poziție cu poziție. {{ui:editor.tool.clearance}} arată pentru fiecare pereche dacă piesele se suprapun, se ating sau sunt prea strânse. La o piesă care se rotește, pune pivotul pe axă cu {{ui:editor.tool.rotationPivot}}, scrie un unghi la {{ui:inspector.rotation}} și verifică din nou. Așa găsești coliziuni doar în pozițiile pe care le încerci.

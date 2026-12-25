@@ -516,6 +516,12 @@ Som regel 0,2 til 0,4 mm, afhængigt af printeren. Pasprøven måler det: print 
 
 Mere: [Din printers spillerum: pasprøven](chapter:printing#din-printers-spillerum-paspr-ven)
 
+### Min skrue passer i den printede møtrik, men ikke i gevindhullet. Hvorfor?
+
+Et {{ui:thread.bore}} skæres på samme måde som en {{ui:thread.nut}}, men har sine egne indstillinger og overtager ikke møtrikkens. Det nemmeste: dupliker den møtrik, der passer, sæt {{ui:inspector.threadRole}} til {{ui:thread.bore}}, så {{ui:prop.clearance}} og aksialspillet bevares, og indstil længden. Brug derefter {{ui:editor.tool.ungroup}} på emnet, skift det gamle gevind ud med dette og {{ui:editor.tool.group}} igen. Et gevind gennem et tykt emne er længere end i en møtrik og går tungere; stopper det stadig, så læg 0,1 mm til {{ui:prop.clearance}}.
+
+Mere: [Gevind til 3D-print](chapter:threads-and-mechanics#gevind-til-3d-print)
+
 ### Kan jeg kontrollere bevægelige dele, før jeg printer dem?
 
 layerling simulerer ikke bevægelse, led eller strømning, men du kan kontrollere delene én stilling ad gangen. {{ui:editor.tool.clearance}} viser for hvert par, om delene overlapper, rører hinanden eller sidder for tæt. Sæt rotationspunktet på aksen med {{ui:editor.tool.rotationPivot}} for en del, der drejer, skriv en vinkel under {{ui:inspector.rotation}}, og kontrollér igen. Det finder kun kollisioner i de stillinger, du prøver.

@@ -516,6 +516,12 @@ En général de 0,2 à 0,4 mm, selon l'imprimante. Le test d'ajustement le mesur
 
 Pour en savoir plus : [Le jeu de votre imprimante : le test d'ajustement](chapter:printing#le-jeu-de-votre-imprimante-le-test-d-ajustement)
 
+### Ma vis entre dans l'écrou imprimé, mais pas dans le trou taraudé. Pourquoi ?
+
+Un {{ui:thread.bore}} est taillé comme un {{ui:thread.nut}}, mais il a ses propres réglages et ne reprend pas ceux de votre écrou. Le plus simple : dupliquez l'écrou qui convient, mettez {{ui:inspector.threadRole}} sur {{ui:thread.bore}}, ce qui conserve {{ui:prop.clearance}} et le jeu axial, puis réglez la longueur. Ensuite, {{ui:editor.tool.ungroup}} sur la pièce, remplacez l'ancien filetage par celui-ci et {{ui:editor.tool.group}} de nouveau. Un filetage à travers une pièce épaisse est plus long que dans un écrou et tourne plus dur ; s'il bloque encore, ajoutez 0,1 mm à {{ui:prop.clearance}}.
+
+Pour en savoir plus : [Filetages pour l'impression 3D](chapter:threads-and-mechanics#filetages-pour-l-impression-3d)
+
 ### Puis-je vérifier des pièces mobiles avant de les imprimer ?
 
 layerling ne simule ni les mouvements, ni les articulations, ni les écoulements, mais vous pouvez vérifier les pièces position par position. {{ui:editor.tool.clearance}} indique pour chaque paire si les pièces se chevauchent, se touchent ou sont trop serrées. Pour une pièce qui tourne, placez son pivot sur l'axe avec {{ui:editor.tool.rotationPivot}}, saisissez un angle sous {{ui:inspector.rotation}} et vérifiez à nouveau. Vous ne trouvez ainsi que les collisions des positions que vous essayez.

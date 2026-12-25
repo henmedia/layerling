@@ -516,6 +516,12 @@ Oftast 0,2 till 0,4 mm, beroende på skrivaren. Passningstestet mäter det: skri
 
 Mer: [Skrivarens spel: passningstestet](chapter:printing#skrivarens-spel-passningstestet)
 
+### Skruven passar i den utskrivna muttern men inte i det gängade hålet. Varför?
+
+Ett {{ui:thread.bore}} skärs på samma sätt som en {{ui:thread.nut}}, men har egna inställningar och tar inte över mutterns. Enklast: duplicera muttern som passar, ställ {{ui:inspector.threadRole}} på {{ui:thread.bore}}, så att {{ui:prop.clearance}} och axiellt spel behålls, och ställ in längden. Använd sedan {{ui:editor.tool.ungroup}} på delen, byt den gamla gängan mot denna och {{ui:editor.tool.group}} igen. En gänga genom en tjock del är längre än i en mutter och går trögare; stannar den fortfarande, lägg till 0,1 mm på {{ui:prop.clearance}}.
+
+Mer: [Gängor för 3D-utskrift](chapter:threads-and-mechanics#gaengor-foer-3d-utskrift)
+
 ### Kan jag kontrollera rörliga delar innan jag skriver ut dem?
 
 layerling simulerar inte rörelser, leder eller flöden, men du kan kontrollera delarna ett läge i taget. {{ui:editor.tool.clearance}} visar för varje par om delarna överlappar, rör vid varandra eller sitter för tätt. För en del som vrider sig sätter du rotationspunkten på axeln med {{ui:editor.tool.rotationPivot}}, skriver en vinkel under {{ui:inspector.rotation}} och kontrollerar igen. Så hittar du bara kollisioner i de lägen du provar.
