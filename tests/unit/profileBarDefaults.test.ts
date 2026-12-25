@@ -84,6 +84,16 @@ describe("the reset arrows of a profile bar", () => {
     expect(inspect({ profileBarType: "omega", height: 15, profileBarWeb: 3 }).reset(t("prop.profileBarWeb"))).toMatchObject({ profileBarWeb: 1.5 });
   });
 
+  it("shows none beside a measure that another wall holds down, where a click did nothing", () => {
+    const type = t("prop.profileBarType");
+    expect(inspect({ profileBarType: "i", profileBarFlange: 9 }).names).toEqual([t("prop.profileBarFlange")]);
+    expect(inspect({ profileBarType: "i", profileBarWeb: 18 }).names).toEqual([t("prop.profileBarWeb")]);
+    expect(inspect({ profileBarType: "u", profileBarWeb: 18 }).names).toEqual([type, t("prop.profileBarWeb")]);
+    expect(inspect({ profileBarType: "omega", profileBarSlot: 1 }).names).toEqual([type, t("prop.profileBarHat")]);
+    // A radius changed there goes back to the largest it has room for.
+    expect(inspect({ profileBarType: "i", profileBarFlange: 9, profileBarRadius: 0.5 }).reset(t("prop.profileBarRadius")).profileBarRadius).toBeCloseTo(0.95, 6);
+  });
+
   it("follows the saved bar where it has the same measures, and not where they mean something else", () => {
     const beam = { profileBarType: "t", width: 30, height: 30, profileBarWeb: 5 } as const;
     expect(inspect({ ...beam, profileBarType: "z" }, beam).names).toEqual([t("prop.profileBarType")]);
