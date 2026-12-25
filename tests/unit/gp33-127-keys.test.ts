@@ -4,9 +4,12 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { VaseDrawingWindow } from "@/components/workplane/VaseDrawingWindow";
+import { detailSnapshot } from "@/lib/detailLevel";
 import { blocksToolEnter } from "@/lib/editorKeyTargets";
 import { escapeWasHandled } from "@/lib/escapeHandled";
+import { setShapeAxisKeyHeld, shapeAxisKeyHeld, useShapeAxisKey } from "@/lib/shapeAxisKey";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { useDetailPeekKey } from "@/lib/useDetailLevel";
 import type { WorkplaneShape } from "@/types/layerling";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -71,6 +74,58 @@ describe("the vase's drawing window", () => {
       expect(heard).toHaveLength(5);
     } finally {
       window.removeEventListener("keydown", onWindow);
+      act(() => root.unmount());
+    }
+  });
+});
+
+describe("J and V held", () => {
+  function Probe() {
+    useShapeAxisKey();
+    useDetailPeekKey("editor");
+    return null;
+  }
+  const press = (type: "keydown" | "keyup", key: string) => act(() => {
+    document.body.dispatchEvent(new KeyboardEvent(type, { key, code: `Key${key.toUpperCase()}`, bubbles: true, cancelable: true }));
+  });
+  const held = () => [shapeAxisKeyHeld(), detailSnapshot("editor").peeking];
+
+  it("do nothing behind an open dialog or the start page, and let go as ever", () => {
+    const stage = document.body.appendChild(document.createElement("div"));
+    stage.className = "editor-stage active";
+    const root = createRoot(stage.appendChild(document.createElement("div")));
+    act(() => root.render(createElement(Probe)));
+    try {
+      press("keydown", "j");
+      press("keydown", "v");
+      expect(held()).toEqual([true, true]);
+      // A dialog that opens meanwhile does not leave them down.
+      const dialog = document.body.appendChild(document.createElement("div"));
+      dialog.setAttribute("aria-modal", "true");
+      press("keyup", "j");
+      press("keyup", "v");
+      expect(held()).toEqual([false, false]);
+      press("keydown", "j");
+      press("keydown", "v");
+      expect(held()).toEqual([false, false]);
+      press("keyup", "j");
+      press("keyup", "v");
+      dialog.remove();
+      stage.classList.remove("active");
+      press("keydown", "j");
+      press("keydown", "v");
+      expect(held()).toEqual([false, false]);
+      press("keyup", "j");
+      press("keyup", "v");
+      stage.classList.add("active");
+      // The presentation keeps the view's own keys.
+      document.documentElement.setAttribute("data-view-mode", "presentation");
+      press("keydown", "v");
+      expect(held()[1]).toBe(true);
+      press("keyup", "v");
+    } finally {
+      document.documentElement.removeAttribute("data-view-mode");
+      setShapeAxisKeyHeld(false);
       act(() => root.unmount());
     }
   });
