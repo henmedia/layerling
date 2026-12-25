@@ -74,6 +74,19 @@ function drawn(state: ThreeState, id: string): string | null {
   return colors;
 }
 const truth = (shape: WorkplaneShape) => colorsOf(buildPartColoredMeshGeometry(shape.importedMesh!, shape.groupedShapes!)!);
+/** The colours of all that is drawn, with the edge tools open too. */
+function allDrawn(state: ThreeState): string[] {
+  const colors: string[] = [];
+  state.shapeLayer.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (mesh.isMesh && mesh.geometry.getAttribute("color")) colors.push(colorsOf(mesh.geometry));
+  });
+  return colors.sort();
+}
+const COLORS = ["#00ff00", "#ffff00", "#00ffff", "#ff00ff", "#ffffff", "#101010", "#808080", "#ff8800", "#0088ff", "#88ff00", "#8800ff", "#ff0088"];
+/** Copies of one group in different paint, which share its mesh. */
+const copiesOf = (one: WorkplaneShape, count: number, first = 0) => COLORS.slice(0, count).map((color, index) => ({ ...repainted(one, color), id: `${one.id}-c${first + index}`, name: `c${index}` }));
+const bundleOf = (id: string, inside: WorkplaneShape[]) => ({ ...group(id), importedMesh: undefined, multicolor: undefined, groupOperation: "bundle", groupedShapes: [...inside, part("beside", "#123456", 60)], width: 80, groupedBaseWidth: 80 }) as unknown as WorkplaneShape;
 const settled = () => new Promise((resolve) => setTimeout(resolve, 5));
 const worker = () => StandInWorker.all.at(-1)!;
 
@@ -398,7 +411,72 @@ describe("the colours of a large cut group with a painted part", () => {
     }
   });
 
-  // Run once with a hundred seeds; these are enough to go red without the rule (colorsNoLongerSought).
+  it.each([["in one bundle", 9, false], ["in one bundle", 12, false], ["with the edge tools open", 9, true], ["with the edge tools open", 12, true]] as const)("are found once each for copies %s, %i of them, and let go of with them", async (where, count, edges) => {
+    const state = view();
+    const copies = copiesOf(group("m"), count);
+    const shapes = where === "in one bundle" ? [bundleOf("b", copies)] : copies;
+    const draw = () => rebuildShapes(state, shapes, [], edges);
+    draw();
+    await settled();
+    let done = 0;
+    for (; worker().asked.length && done < 40; done += 1) {
+      worker().work();
+      await settled();
+      draw();
+      await settled();
+    }
+    expect(done).toBe(count);
+    expect(allDrawn(state)).toEqual(copies.map(truth).sort());
+    expect(partColorsDrawn(state)).toBeNull();
+    // Nothing is looked for again by a drawing that needs nothing new, the edge tools opened or closed.
+    for (const other of [!edges, edges]) rebuildShapes(state, shapes, [], other);
+    await settled();
+    expect(worker().asked).toHaveLength(0);
+    // Nor when a step finds others on the same mesh meanwhile.
+    for (const color of ["#111111", "#222222", "#333333"]) getPartColoredMeshGeometry(repainted(copies[0], color));
+    draw();
+    await settled();
+    expect(worker().asked).toHaveLength(0);
+    const kept = partColoredGeometryCache.get(copies[0].importedMesh!)!;
+    expect(kept.size).toBeGreaterThanOrEqual(count);
+    rebuildShapes(state, [], [], edges);
+    expect(kept.size).toBeLessThanOrEqual(MAX_PART_COLORINGS_PER_MESH);
+  });
+
+  it.each([false, true])("are found once each after a drawing that broke off too (edge tools open: %s)", async (edges) => {
+    const state = view();
+    const copies = copiesOf(group("half"), 9);
+    const broken = { ...copies[0], id: "broken", importedMesh: undefined, get name(): never { throw new Error("broken"); } } as unknown as WorkplaneShape;
+    expect(() => rebuildShapes(state, [...copies, broken], [], edges)).toThrow("broken");
+    await settled();
+    let done = 0;
+    for (; worker().asked.length && done < 40; done += 1) {
+      worker().work();
+      await settled();
+      rebuildShapes(state, copies, [], edges);
+      await settled();
+    }
+    expect(done).toBe(9);
+    expect(allDrawn(state)).toEqual(copies.map(truth).sort());
+  });
+
+  it("hold a picture up until they are drawn with the edge tools open as well", async () => {
+    const [state, shape] = [view(), group("tools")];
+    rebuildShapes(state, [shape], [], true);
+    await settled();
+    let taken = false;
+    const picture = partColorsDrawn(state)!.then(() => { taken = true; });
+    worker().work();
+    await settled();
+    await settled();
+    expect(taken).toBe(false);
+    expect(partColorsDrawn(state)).not.toBeNull();
+    rebuildShapes(state, [shape], [], true);
+    await picture;
+    expect(partColorsDrawn(state)).toBeNull();
+  });
+
+  // Run once with 150 seeds; these are enough to go red without the rules (colorsNoLongerSought, colorsInUse).
   const SEEDS = 6;
   it("come to every group drawn, whatever happens meanwhile", async () => {
     const kernel = loadedManifoldRuntime()!;
@@ -410,18 +488,23 @@ describe("the colours of a large cut group with a painted part", () => {
       const state = view();
       const first = group(`r${seed}-0`);
       const copy = (index: number): WorkplaneShape => ({ ...first, id: `r${seed}-${index}` });
-      const bundled = { ...group(`r${seed}-9`), importedMesh: undefined, multicolor: undefined, groupOperation: "bundle", groupedShapes: [copy(10), part("beside", "#123456", 60)] } as unknown as WorkplaneShape;
+// Nine to twelve copies in one bundle, on the mesh of two more beside it.
+      const bundled = bundleOf(`r${seed}-9`, copiesOf(first, 9 + (seed % 4), 10));
+      let edges = false;
+      let steps = 0;
       const ball = (id: string, color: string, x: number, more = {}) => part(id, color, x, { kind: "sphere", size: 20, width: 20, depth: 20, height: 20, steps: 48, ...more });
       const uncut = { ...group(`r${seed}-4`), importedMesh: undefined, width: 32, depth: 20, height: 20, groupedBaseWidth: 32, groupedBaseDepth: 20, groupedBaseHeight: 20, groupedShapes: [ball("a", "#ff0000", -6, { paint: [{ ...stroke("#00ff00"), size: [20, 20, 20], point: [0, 20, 0] }] }), ball("b", "#0000ff", 6)] } as unknown as WorkplaneShape;
       let shapes = [first, copy(1), group(`r${seed}-2`), uncut, bundled];
       const before: WorkplaneShape[][] = [];
-      const draw = () => rebuildShapes(state, shapes, []);
+      const draw = () => rebuildShapes(state, shapes, [], edges);
       const undoable = (next: WorkplaneShape[]) => { before.push(shapes); shapes = next; };
       const log: string[] = [];
       const events: Record<string, () => unknown> = {
         kernelLost: () => forgetManifoldRuntime(),
         kernelReady: () => rememberManifoldRuntime(kernel),
         repaint: () => { const at = random(4); undoable(shapes.map((shape, index) => (index === at && shape.groupOperation !== "bundle" ? repainted(shape, palette[random(4)]) : shape))); },
+        repaintInside: () => { const at = random(9); undoable(shapes.map((shape) => (shape.groupOperation === "bundle" ? { ...shape, groupedShapes: shape.groupedShapes!.map((entry, index) => (index === at ? repainted(entry, palette[random(4)]) : entry)) } : shape))); },
+        edgeTools: () => { edges = !edges; },
         unpaint: () => { const at = random(3); undoable(shapes.map((shape, index) => (index === at && shape.importedMesh ? { ...shape, groupedShapes: shape.groupedShapes!.map((entry) => ({ ...entry, paint: undefined })) } : shape))); },
         smaller: () => { const at = random(3); undoable(shapes.map((shape, index) => (index === at && shape.importedMesh ? { ...shape, importedMesh: { ...shape.importedMesh, positions: shape.importedMesh.positions.slice(0, 9 * 1500), triangleCount: 1500 } } : shape))); },
         hide: () => { const at = random(shapes.length); undoable(shapes.map((shape, index) => (index === at ? { ...shape, hidden: !shape.hidden } : shape))); },
@@ -430,7 +513,7 @@ describe("the colours of a large cut group with a painted part", () => {
         move: () => { shapes = shapes.map((shape) => ({ ...shape, x: random(50) })); },
         forget: () => forgetGroupDisplayMeshes(shapes),
         find: () => { const one = shapes.find((shape) => shape.importedMesh); if (one) getPartColoredMeshGeometry(one); },
-        wait: () => { void readyForGroupColors(shapes.slice(0, 1)); },
+        wait: () => { steps += 1; void Promise.resolve(readyForGroupColors(shapes.slice(0, 1))).finally(() => { steps -= 1; }); },
         work: async () => { await settled(); if (!worker().terminated && worker().asked.length) { worker().work(); worked += 1; } },
         fail: async () => { await settled(); const request = worker().terminated ? undefined : worker().asked.shift(); if (request) worker().onmessage?.({ data: { requestId: request.requestId, ok: false, error: "no", buffers: [] } }); },
         // After a few crashes the page does without a worker for good: only in the last rounds.
@@ -450,37 +533,62 @@ describe("the colours of a large cut group with a painted part", () => {
       // The view draws when the kernel comes, when it is told, and when the design changed; then the worker works all off.
       rememberManifoldRuntime(kernel);
       draw();
+      const message = `seed ${seed}: ${log.join(" ")}`;
+      const workAll = async () => {
+        await settled();
+        for (; !worker().terminated && worker().asked.length; worked += 1) {
+          worker().work();
+          await settled();
+        }
+      };
+      const shown = shapes.filter((entry) => !entry.hidden);
+      const colored = shown.filter((shape) => shape.id !== uncut.id).flatMap((shape) => (shape.importedMesh ? [shape] : shape.groupedShapes!.filter((entry) => entry.importedMesh)));
       let round = 0;
-      for (let told = -1; round < 40 && (told !== redraws || (!worker().terminated && worker().asked.length)); round += 1) {
+      // What steps wait for first, which can be for bodies that are gone.
+      for (let more = 0; more < 100; more += 1) {
+        await workAll();
+        if (!steps) break;
+      }
+      expect(steps, message).toBe(0);
+      // The view was told meanwhile, of a merge that is done.
+      draw();
+      const workedBefore = worked;
+      for (let told = -1; round < 20 && told !== redraws; round += 1) {
         told = redraws;
         // Until the merge of a group not cut has run, which tells the view as well.
         await new Promise((resolve) => setTimeout(resolve, 270));
-        if (!worker().terminated && worker().asked.length) { worker().work(); worked += 1; }
-        await settled();
+        // Told, the view draws long before a job is done: one for a group merged after it was removed is called off.
+        if (redraws !== told) draw();
+        await workAll();
         if (redraws !== told) draw();
       }
-      for (const shape of shapes.filter((entry) => !entry.hidden)) {
-        // One not cut has the mesh of its parts merged for the view: as a view shows it that has only just come to it.
-        if (shape.id === uncut.id) {
-          const [other, same] = [view(), { ...shape, id: `${shape.id}-again` }];
+      // It comes to an end, and each body's colours are found once at the most.
+      expect(round, message).toBeLessThan(20);
+      expect(worked - workedBefore, message).toBeLessThanOrEqual(colored.length + shown.filter((shape) => shape.id === uncut.id).length);
+      const all = colored.map(truth);
+      // One not cut has the mesh of its parts merged for the view: as a view shows it that has only just come to it.
+      const last = shown.find((shape) => shape.id === uncut.id);
+      if (last) {
+        const [other, same] = [view(), { ...last, id: `${last.id}-again` }];
+        for (let more = 0; more < 3; more += 1) {
           rebuildShapes(other, [same], []);
           flushGroupDisplayMerges();
-          for (let more = 0; more < 3; more += 1) {
-            rebuildShapes(other, [same], []);
-            await settled();
-            if (!worker().terminated && worker().asked.length) worker().work();
-            await settled();
-          }
-          rebuildShapes(other, [same], []);
-          expect(drawn(other, same.id)).not.toBeNull();
-          expect(drawn(state, shape.id), `seed ${seed}: ${log.join(" ")}`).toBe(drawn(other, same.id));
-          continue;
+          await workAll();
         }
-        const colored = shape.importedMesh ? shape : shape.groupedShapes![0];
-        expect(drawn(state, shape.id), `seed ${seed}: ${log.join(" ")}`).toBe(truth(colored));
+        rebuildShapes(other, [same], []);
+        expect(drawn(other, same.id)).not.toBeNull();
+        all.push(drawn(other, same.id)!);
       }
-      // It comes to an end, and nothing is asked for once more for a drawing that changes nothing.
-      expect(round, `seed ${seed}: ${log.join(" ")}`).toBeLessThan(20);
+      // The same with the edge tools open and closed, with nothing left to find.
+      const after = worked;
+      for (const tools of [edges, !edges, edges]) {
+        edges = tools;
+        draw();
+        await workAll();
+        expect(allDrawn(state), message).toEqual([...all].sort());
+        if (!edges) for (const shape of shown.filter((entry) => entry.importedMesh)) expect(drawn(state, shape.id), message).toBe(truth(shape));
+      }
+      expect(worked, message).toBe(after);
       expect(partColorsDrawn(state)).toBeNull();
       rebuildShapes(state, [], []);
       forgetGroupDisplayMeshes();

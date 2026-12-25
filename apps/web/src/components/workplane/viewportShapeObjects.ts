@@ -282,7 +282,11 @@ function displayMeshForGroup(shape: WorkplaneShape): GroupDisplayMesh | null {
   // Multicolor switched on after the merge: the separate parts show the colours until they are worked out.
   if (groupShowsPartColors(shape) && !partColorsReady(known.mesh, shape.groupedShapes)) {
     if (partColorsMayTakeLong(known.mesh, shape.groupedShapes!)) partColoredMeshGeometryOrLater({ ...shape, importedMesh: known.mesh });
-    else scheduleGroupMerge(shape, key);
+    else {
+      // Found with the merge, and kept for the drawing that follows it.
+      noteDrawnColors(known.mesh, shape.groupedShapes!, partColorKey(shape.groupedShapes!), false);
+      scheduleGroupMerge(shape, key);
+    }
     if (!partColorsReady(known.mesh, shape.groupedShapes)) return null;
   }
   return known.mesh;
@@ -2849,14 +2853,14 @@ export function withColorPreviewSuspended<T>(state: ThreeState | null, run: () =
 
 export function rebuildShapes(...[state, shapes, ...rest]: Parameters<typeof drawShapes>) {
   if (!state) return;
-  owedColors = [];
+  const drawn: DrawnColors[] = [];
+  drawnColors = drawn;
   try {
     drawShapes(state, shapes, ...rest);
-    // Exactly what a body on the plate waits for is worked on; `owedColors` has that of bodies without a record.
-    const owed = [...owedColors, ...[...state.shapeRecords.values()].flatMap((record) => recordOwedColors.get(record) ?? [])];
-    callOffPartColorJobs((job) => owed.some(({ mesh, key }) => mesh === job.mesh && key === job.key));
   } finally {
-    owedColors = null;
+    drawnColors = null;
+    // Also where a body could not be drawn: those before it are.
+    settleDrawnColors(state, [...drawn, ...[...state.shapeRecords.values()].flatMap((record) => recordColors.get(record) ?? [])]);
   }
 }
 
@@ -2952,12 +2956,13 @@ function drawShapes(
     }
 
     if (!record) {
-      const owed: OwedColors[] = [];
-      owedColors = owed;
+      const others = drawnColors;
+      const colors: DrawnColors[] = [];
+      drawnColors = colors;
       const object = createShapeObject(shape, selectedShape, () => {
         state.needsRender = true;
       }, true, undefined, depthRank);
-      owedColors = [];
+      drawnColors = others;
       state.shapeLayer.add(object);
       record = {
         object,
@@ -2968,7 +2973,7 @@ function drawShapes(
         selected: selectedShape,
       };
       state.shapeRecords.set(shape.id, record);
-      if (owed.length) recordOwedColors.set(record, owed);
+      if (colors.length) recordColors.set(record, colors);
       recordDrawnWith.set(record, drawnWith);
       recordDepthRank.set(record, depthRank);
       return;
@@ -4493,7 +4498,7 @@ export function createShapeObject(
     case "mesh":
       if (shape.importedMesh) {
         const preserveEdgeSize = preservesEdgeTreatmentSize(shape);
-        const partColored = !preserveEdgeSize && !shape.hole && groupShowsPartColors(shape) ? (owedColors ? partColoredMeshGeometryOrLater(shape) : getPartColoredMeshGeometry(shape)) : null;
+        const partColored = !preserveEdgeSize && !shape.hole && groupShowsPartColors(shape) ? (drawnColors ? partColoredMeshGeometryOrLater(shape) : getPartColoredMeshGeometry(shape)) : null;
         addMesh(
           group,
           partColored ?? (preserveEdgeSize ? getPreservedImportedMeshGeometry(shape) : getImportedMeshGeometry(shape.importedMesh)),
@@ -5193,8 +5198,9 @@ export const partColoredGeometryCache = new WeakMap<object, Map<number | string,
  * Colourings kept per mesh, the most recently used last. Each is a colour array as long as the mesh (with cut faces its
  * own points too), and every colour a part went through on the colour picker was kept for as long as the mesh lived
  * (Antigravity, round 32). One dropped from here that is still drawn stays drawn and is disposed when it leaves the
- * scene, as any cached geometry; asked for again, it is built again. Not fewer: copies of one group share its mesh, and
- * more copies in different colours than kept here build their colours anew at every rebuild of the view.
+ * scene, as any cached geometry; asked for again, it is built again. Those the view draws are kept beyond that, however
+ * many copies of one group in different colours share its mesh (colorsInUse): thrown out, they were found anew at every
+ * drawing.
  */
 export const MAX_PART_COLORINGS_PER_MESH = 8;
 
@@ -5246,24 +5252,59 @@ function keepPartColoring(mesh: GroupDisplayMesh, key: number | string, geometry
   const byParts = partColoredGeometryCache.get(mesh) ?? new Map<number | string, THREE.BufferGeometry | null>();
   partColoredGeometryCache.set(mesh, byParts);
   byParts.set(key, geometry);
-  while (byParts.size > MAX_PART_COLORINGS_PER_MESH) {
-    const oldest = byParts.keys().next().value;
-    if (oldest === undefined) break;
-    byParts.delete(oldest);
+  dropColorsNotInUse(mesh, key);
+}
+
+/** Lets go of the oldest colourings above the limit, but for those the view draws and `found`, asked for just now. */
+function dropColorsNotInUse(mesh: object, found?: number | string) {
+  const byParts = partColoredGeometryCache.get(mesh);
+  if (!byParts || byParts.size <= MAX_PART_COLORINGS_PER_MESH) return;
+  const inUse = colorsInUse.get(mesh);
+  for (const key of [...byParts.keys()]) {
+    if (byParts.size <= MAX_PART_COLORINGS_PER_MESH) return;
+    if (key !== found && !inUse?.has(key)) byParts.delete(key);
   }
 }
 
-/** Colours a body on the plate was drawn without: they are being found in the worker (partColorJobs.ts). */
-type OwedColors = { mesh: GroupDisplayMesh; parts: WorkplaneShape[]; key: number | string };
+/** The colours of a cut group in a drawing; `owed` where it was drawn without them: they are being found in the worker (partColorJobs.ts). */
+type DrawnColors = { mesh: GroupDisplayMesh; parts: WorkplaneShape[]; key: number | string; owed: boolean };
 
 /**
- * Set while the view draws a body on the plate, to take down what it is drawn without. Null for whoever else builds a
- * body: it is not drawn again when colours come later, so it has them at once.
+ * Set while the view draws, to take down the colours it draws with and those it is drawn without. Null for whoever else
+ * builds a body: it is not drawn again when colours come later, so it has them at once.
  */
-let owedColors: OwedColors[] | null = null;
+let drawnColors: DrawnColors[] | null = null;
 
-/** What the bodies drawn last were drawn without, by their record. */
-const recordOwedColors = new WeakMap<ShapeRenderRecord, OwedColors[]>();
+/** Those of the bodies drawn last, by their record: a body left as it was is not asked again. */
+const recordColors = new WeakMap<ShapeRenderRecord, DrawnColors[]>();
+
+/** All of a view's last drawing, with those of bodies without a record (the edge tools draw every body anew). */
+const viewColors = new WeakMap<object, DrawnColors[]>();
+
+/**
+ * The colours the last drawing used, and those the one going on has asked for so far, by mesh. They are never thrown out
+ * (dropColorsNotInUse), so what a drawing asked for is found once: drawn again the same, it has all it needs or waits
+ * for the same jobs. That is what brings the drawing again after each job to an end.
+ */
+const colorsInUse = new WeakMap<object, Set<number | string>>();
+
+/** Takes down colours the view draws, and keeps them from here on. */
+function noteDrawnColors(mesh: GroupDisplayMesh, parts: WorkplaneShape[], key: number | string, owed: boolean) {
+  if (!drawnColors) return;
+  drawnColors.push({ mesh, parts, key, owed });
+  colorsInUse.set(mesh, (colorsInUse.get(mesh) ?? new Set()).add(key));
+}
+
+/** After a drawing: what it does not use any more can go, and nobody needs to find it. */
+function settleDrawnColors(state: ThreeState, drawn: DrawnColors[]) {
+  const before = viewColors.get(state) ?? [];
+  viewColors.set(state, drawn);
+  const meshes = new Set([...before, ...drawn].map(({ mesh }) => mesh));
+  meshes.forEach((mesh) => colorsInUse.delete(mesh));
+  drawn.forEach(({ mesh, key }) => colorsInUse.set(mesh, (colorsInUse.get(mesh) ?? new Set()).add(key)));
+  meshes.forEach((mesh) => dropColorsNotInUse(mesh));
+  callOffPartColorJobs((job) => drawn.some(({ mesh, key, owed }) => owed && mesh === job.mesh && key === job.key));
+}
 
 /**
  * Whether a body drawn without its colours has to be drawn again: nobody is finding the ones it needs now. Either they
@@ -5271,7 +5312,7 @@ const recordOwedColors = new WeakMap<ShapeRenderRecord, OwedColors[]>();
  * so none stays without colours that nobody finds, for whatever reason that came about.
  */
 const colorsNoLongerSought = (record: ShapeRenderRecord) =>
-  Boolean(recordOwedColors.get(record)?.some(({ mesh, parts, key }) => partColorKey(parts) !== key || !partColorJobOf(mesh, key)));
+  Boolean(recordColors.get(record)?.some(({ mesh, parts, key, owed }) => owed && (partColorKey(parts) !== key || !partColorJobOf(mesh, key))));
 
 /** Whose colours each body showed last, by mesh and id. */
 const partColorsShown = new WeakMap<object, Map<string, number | string>>();
@@ -5321,13 +5362,18 @@ function partColoredMeshGeometryOrLater(shape: WorkplaneShape): THREE.BufferGeom
   const mesh = shape.importedMesh;
   if (!mesh || !shape.groupedShapes?.length) return null;
   const shown = partColorsShown.get(mesh) ?? new Map<string, number | string>();
+  const key = partColorKey(shape.groupedShapes);
   if (!partColorsMayTakeLong(mesh, shape.groupedShapes) || !partColorJobFor(mesh, shape.groupedShapes)) {
-    partColorsShown.set(mesh, shown.set(shape.id, partColorKey(shape.groupedShapes)));
+    partColorsShown.set(mesh, shown.set(shape.id, key));
+    noteDrawnColors(mesh, shape.groupedShapes, key, false);
     return getPartColoredMeshGeometry(shape);
   }
-  owedColors?.push({ mesh, parts: shape.groupedShapes, key: partColorKey(shape.groupedShapes) });
+  noteDrawnColors(mesh, shape.groupedShapes, key, true);
   const before = shown.get(shape.id);
-  return (before !== undefined && partColoredGeometryCache.get(mesh)?.get(before)) || null;
+  const meanwhile = before === undefined ? null : partColoredGeometryCache.get(mesh)?.get(before);
+  if (before === undefined || !meanwhile) return null;
+  noteDrawnColors(mesh, shape.groupedShapes, before, false);
+  return meanwhile;
 }
 
 /**
@@ -5351,8 +5397,8 @@ export async function partColorsOffThread(mesh: GroupDisplayMesh, parts: Workpla
  * For a picture of the view: done when the groups whose colours are still being found are drawn in them, or will not be
  * any more; null when there are none.
  */
-export function partColorsDrawn(state: Pick<ThreeState, "shapeRecords">): Promise<void> | null {
-  const waits = () => [...state.shapeRecords.values()].some((record) => recordOwedColors.has(record));
+export function partColorsDrawn(state: object): Promise<void> | null {
+  const waits = () => Boolean(viewColors.get(state)?.some(({ owed }) => owed));
   if (!partColorJobsDone() && !waits()) return null;
   return (async () => {
     // Found, they are drawn a moment later, by React. By the clock: in a hidden tab every timer takes a second or more.
@@ -5407,12 +5453,12 @@ export function buildPartColoredMeshGeometry(
 /** A group's mesh and the surfaces of its parts, each in its colour, for partColorFaces; null with no part that shows. */
 export function partColorInput(mesh: NonNullable<WorkplaneShape["importedMesh"]>, parts: WorkplaneShape[]): PartColorInput | null {
   // A part that is such a group itself is needed in its colours at once.
-  const owed = owedColors;
-  owedColors = null;
+  const drawn = drawnColors;
+  drawnColors = null;
   try {
     return partColorInputOf(mesh, parts);
   } finally {
-    owedColors = owed;
+    drawnColors = drawn;
   }
 }
 
