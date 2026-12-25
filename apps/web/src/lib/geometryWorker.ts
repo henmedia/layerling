@@ -801,7 +801,10 @@ export function meshHollowPositionsOffThread(shape: WorkplaneShape, wall: number
  * off the page: a second or two for a few hundred cells.
  */
 export function openWallPositionsOffThread(outer: WorkplaneShape, hollowed: WorkplaneShape, settings: ShellOpenWall, wall: number, openSides: ShellSide[]): Promise<OpenWallResult> {
-  return runGeometryTask<OpenWallResult>("openWall", { outer, hollowed, settings, wall, openSides }, () => openWallPositions(outer, hollowed, settings, wall, openSides), () => {
+  const onPage = () => openWallPositions(outer, hollowed, settings, wall, openSides);
+  // The outside of a text hollowed is the text: it stays on the page, where the fonts are.
+  if (containsText([outer, hollowed])) return runFallback(onPage);
+  return runGeometryTask<OpenWallResult>("openWall", { outer, hollowed, settings, wall, openSides }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   });
 }
