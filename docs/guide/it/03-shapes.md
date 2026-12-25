@@ -542,4 +542,4 @@ Metà e gusci stanno affiancati, pronti per la stampa; {{ui:inspector.separatePa
 
 Ogni profilo è un corpo esatto: puoi raccordarne e smussarne gli spigoli, e l’esportazione STEP lo scrive come tale.
 
-![I sei profili affiancati: I, T, U, Z e L e il profilo scanalato.](shot:profile-bar)
+![I sette profili affiancati: I, T, U, Z e L, la guida DIN e il profilo scanalato.](shot:profile-bar)

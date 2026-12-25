@@ -541,4 +541,4 @@ Hälften und Schalen stehen druckfertig nebeneinander; {{ui:inspector.separatePa
 
 Jedes Profil ist ein exakter Körper: Du kannst seine Kanten verrunden und fasen, und der STEP-Export schreibt es als solchen.
 
-![Die sechs Profile nebeneinander: I, T, U, Z und L und das Nutprofil.](shot:profile-bar)
+![Die sieben Profile nebeneinander: I, T, U, Z und L, die Hutschiene und das Nutprofil.](shot:profile-bar)

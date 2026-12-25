@@ -542,4 +542,4 @@ Jumătățile și cojile stau una lângă alta, gata de imprimat; {{ui:inspector
 
 Fiecare profil este un corp exact: îi poți rotunji și teși muchiile, iar exportul STEP îl scrie ca atare.
 
-![Cele șase profile alăturate: I, T, U, Z și L și profilul canelat.](shot:profile-bar)
+![Cele șapte profile alăturate: I, T, U, Z și L, șina DIN și profilul canelat.](shot:profile-bar)

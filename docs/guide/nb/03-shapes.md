@@ -542,4 +542,4 @@ Halvdeler og skall står side ved side, klare for utskrift; {{ui:inspector.separ
 
 Hver profil er et eksakt legeme: du kan avrunde og avfase kantene, og STEP-eksporten skriver den som det.
 
-![De seks profilene side om side: I, T, U, Z og L og sporprofilen.](shot:profile-bar)
+![De sju profilene side om side: I, T, U, Z og L, DIN-skinnen og sporprofilen.](shot:profile-bar)

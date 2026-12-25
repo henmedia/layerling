@@ -542,4 +542,4 @@ Halvor och skal står bredvid varandra, klara att skriva ut; {{ui:inspector.sepa
 
 Varje profil är en exakt kropp: du kan runda och fasa dess kanter, och STEP-exporten skriver den så.
 
-![De sex profilerna sida vid sida: I, T, U, Z och L och spårprofilen.](shot:profile-bar)
+![De sju profilerna sida vid sida: I, T, U, Z och L, DIN-skenan och spårprofilen.](shot:profile-bar)

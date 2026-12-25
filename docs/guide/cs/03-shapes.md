@@ -541,4 +541,4 @@ Poloviny i skořápky stojí vedle sebe, připravené k tisku; {{ui:inspector.se
 
 Každý profil je přesné těleso: jeho hrany můžete zaoblit i zkosit a export STEP ho tak i zapíše.
 
-![Šest profilů vedle sebe: I, T, U, Z a L a drážkový profil.](shot:profile-bar)
+![Sedm profilů vedle sebe: I, T, U, Z a L, DIN lišta a drážkový profil.](shot:profile-bar)

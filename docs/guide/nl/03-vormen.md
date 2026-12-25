@@ -541,4 +541,4 @@ Helften en schalen staan naast elkaar, klaar om te printen; {{ui:inspector.separ
 
 Elk profiel is een exact lichaam: je kunt de randen afronden en afschuinen, en de STEP-export schrijft het ook zo weg.
 
-![De zes profielen naast elkaar: I, T, U, Z en L en het sleufprofiel.](shot:profile-bar)
+![De zeven profielen naast elkaar: I, T, U, Z en L, de DIN-rail en het sleufprofiel.](shot:profile-bar)

@@ -542,4 +542,4 @@ Metades e cascas ficam lado a lado, prontas para imprimir; {{ui:inspector.separa
 
 Cada perfil é um corpo exato: você pode arredondar e chanfrar suas arestas, e a exportação STEP o grava assim.
 
-![Os seis perfis lado a lado: I, T, U, Z e L e o perfil ranhurado.](shot:profile-bar)
+![Os sete perfis lado a lado: I, T, U, Z e L, o trilho DIN e o perfil ranhurado.](shot:profile-bar)
