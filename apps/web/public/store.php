@@ -616,6 +616,10 @@ function resolve_folder(string $root, string $requested, bool $mustExist = true,
     if ($resolved === false) {
         $resolved = realpath($candidate);
     }
+    // Windows drops dots at the end of a name, and realpath finds "Parts" for "Parts..", though not for "Parts.".
+    if (DIRECTORY_SEPARATOR !== '/' && $segments !== array_map('folder_name_on_disk', $segments)) {
+        $resolved = false;
+    }
     if ($resolved === false && $adding && DIRECTORY_SEPARATOR !== '/') {
         // handle_create_folder has made "Parts." as "Parts" here, and a restored backup goes on with the name it asked
         // for. Only what adds something finds it so: a delete or a rename must never reach a neighbour of another name.

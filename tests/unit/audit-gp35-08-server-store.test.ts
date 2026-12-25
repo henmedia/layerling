@@ -101,6 +101,21 @@ for (const server of ["the Node route", "store.php"] as const) {
       expect((await ask("GET", { path: "A folder with a long name" })).status).toBe(200);
     });
 
+    // Windows drops dots at the end of a name, and PHP found "Parts" for "Parts..": what is removed is never a neighbour.
+    it("does not take a folder for one whose name ends in dots", async () => {
+      await fs.mkdir(path.join(store, "Parts"));
+      await fs.writeFile(path.join(store, "Parts", "Vase.lyl"), "PK");
+      for (const at of ["Parts.", "Parts..", "Parts..."]) {
+        expect([at, (await ask("GET", { path: at })).status]).toEqual([at, 404]);
+        expect([at, (await ask("DELETE", { path: at, deleteFolder: "1", recursive: "1" })).status]).toEqual([at, 404]);
+        expect([at, (await ask("POST", { path: at, renameTo: "Other" })).status]).toEqual([at, 404]);
+      }
+      expect(await fs.readdir(path.join(store, "Parts"))).toEqual(["Vase.lyl"]);
+      // A restored backup goes on with the name it asked for.
+      expect((await ask("POST", { folder: "Lids.." })).status).toBe(201);
+      expect((await ask("POST", { path: "Lids..", folder: "Round" })).status).toBe(201);
+    });
+
     it("refuses a drawing with control characters, which XML does not allow and which can hide what it does", async () => {
       const drawing = (attribute: string) => `<?xml version="1.0" encoding="ISO-2022-JP"?><svg xmlns="http://www.w3.org/2000/svg"${attribute}><path d="M0 0"/></svg>`;
       const hidden = drawing(' o\u001b(Bnload="x()"');
