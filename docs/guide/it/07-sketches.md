@@ -25,12 +25,12 @@ In modalità Schizzo, la barra multifunzione è divisa in sezioni. Qui sotto ogn
 
 ::: icon=line {{ui:sketch.line}} | [[1]]
 Fai clic sui punti uno dopo l’altro.
-Tieni premuto [[Shift]] per agganciare la nuova linea a incrementi di 15°, comprese le direzioni orizzontale e verticale.
+Tieni premuto [[Maiusc]] per agganciare la nuova linea a incrementi di 15°, comprese le direzioni orizzontale e verticale.
 Un tocco su [[X]] o [[Y]] tiene invece la linea esattamente orizzontale o verticale finché non fai clic; una linea tratteggiata e un avviso in alto lo mostrano, e lo stesso tasto di nuovo la sblocca.
-Mentre disegni, la rotellina del mouse esegue lo zoom. Tieni premuto [[Z]] mentre la giri per allungare o accorciare un po' la linea: 0,01 mm per scatto, 0,1 mm se tieni premuto anche [[Shift]].
+Mentre disegni, la rotellina del mouse esegue lo zoom. Tieni premuto [[Z]] mentre la giri per allungare o accorciare un po' la linea: 0,01 mm per scatto, 0,1 mm se tieni premuto anche [[Maiusc]].
 => La lunghezza e l’angolo della nuova linea compaiono vicino al puntatore.
 Per digitare quanto deve essere lunga, vedi [Disegnare linee con valori numerici](#disegnare-linee-con-valori-numerici).
-> Un punto su cui fai clic finisce sulla griglia di aggancio impostata in {{ui:inspector.snapGrid}}, a meno che non si agganci a un angolo o a un punto medio vicino. Tenendo premuto [[Shift]] ha la precedenza il passo di 15°: la lunghezza procede comunque a passi di griglia, ma l’estremità può cadere tra le linee della griglia.
+> Un punto su cui fai clic finisce sulla griglia di aggancio impostata in {{ui:inspector.snapGrid}}, a meno che non si agganci a un angolo o a un punto medio vicino. Tenendo premuto [[Maiusc]] ha la precedenza il passo di 15°: la lunghezza procede comunque a passi di griglia, ma l’estremità può cadere tra le linee della griglia.
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
@@ -78,7 +78,7 @@ Inizia o termina un tratto su un’estremità aperta per proseguire quella linea
 
 > Finché non stai disegnando una linea, [[1]]–[[5]] selezionano uno strumento di disegno e [[6]]–[[8]] attivano e disattivano {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} e {{ui:sketch.bezierSplit}}; mentre ne tracci una, le cifre ne digitano la lunghezza (vedi sotto). Con {{ui:sketch.select}} e linee o punti selezionati, [[1]]–[[3]] li modificano invece: [[1]] rende dritte le linee e a spigolo i punti, [[2]] trasforma le linee in curve e [[3]] rende morbidi i punti. [[8]] separa le maniglie dei punti morbidi selezionati. Senza selezione scelgono lo strumento come prima.
 
-> Mentre tracci una linea, una curva o un arco, i tasti freccia spostano il punto successivo di un passo di griglia ([[Shift]] per un passo più grande, [[Alt]] per un passo fine), mostrando la linea di anteprima con lunghezza e angolo come di consueto; [[Enter]] posiziona il punto lì e muovendo di nuovo il mouse il controllo torna al puntatore.
+> Mentre tracci una linea, una curva o un arco, i tasti freccia spostano il punto successivo di un passo di griglia ([[Maiusc]] per un passo più grande, [[Alt]] per un passo fine), mostrando la linea di anteprima con lunghezza e angolo come di consueto; [[Enter]] posiziona il punto lì e muovendo di nuovo il mouse il controllo torna al puntatore.
 
 ### Forme
 
@@ -111,28 +111,28 @@ Se invece disegni una linea che attraversa altre linee, layerling inserisce un p
 Fai clic su un punto o una linea e trascinalo per spostarlo.
 Fai clic all’interno di un contorno chiuso per selezionare tutto il contorno; all’interno di un foro selezioni il foro.
 => Puoi trascinarlo o ridimensionarlo subito.
-Tieni premuto [[Shift]] e fai clic per aggiungere o rimuovere dalla selezione un punto, una linea o un contorno chiuso, così puoi spostarne diversi insieme.
-Trascina un riquadro nello spazio vuoto per selezionare tutto ciò che contiene; tieni premuto [[Shift]] mentre trascini per aggiungere alla selezione.
+Tieni premuto [[Maiusc]] e fai clic per aggiungere o rimuovere dalla selezione un punto, una linea o un contorno chiuso, così puoi spostarne diversi insieme.
+Trascina un riquadro nello spazio vuoto per selezionare tutto ciò che contiene; tieni premuto [[Maiusc]] mentre trascini per aggiungere alla selezione.
 Trascina una linea per spostarla dalle sue due estremità, oppure tutta la selezione se ne fa parte.
-I tasti freccia spostano la selezione di un passo della griglia, con [[Shift]] di un passo più ampio.
-Tieni premuto [[Shift]] mentre trascini per vincolare il movimento a un solo asse.
+I tasti freccia spostano la selezione di un passo della griglia, con [[Maiusc]] di un passo più ampio.
+Tieni premuto [[Maiusc]] mentre trascini per vincolare il movimento a un solo asse.
 Tocca [[X]] o [[Y]] mentre trascini per tenere lo spostamento su quell’asse finché non lasci; lo stesso tasto di nuovo lo sblocca.
 Gira la rotellina del mouse durante il trascinamento per portare l'elemento un passo più avanti nella direzione del trascinamento; quello che la rotellina aggiunge resta finché non rilasci.
 :::
 
 ::: Il riquadro attorno alla selezione
-Trascina una maniglia d’angolo per modificare insieme larghezza e altezza; tieni premuto [[Shift]] per mantenere le proporzioni e [[Alt]] per ridimensionare rispetto al centro (combinabile con [[Shift]]).
+Trascina una maniglia d’angolo per modificare insieme larghezza e altezza; tieni premuto [[Maiusc]] per mantenere le proporzioni e [[Alt]] per ridimensionare rispetto al centro (combinabile con [[Maiusc]]).
 Trascina una maniglia laterale per modificare una sola direzione (con [[Alt]], simmetricamente rispetto al centro).
 Fai clic sull’indicatore della larghezza o dell’altezza per digitare una nuova misura, anche come somma (“60+12.5”) o in percentuale (“150%”).
 Trascina le frecce curve oltre gli angoli per ruotare l’intera selezione attorno al proprio centro.
-=> Il valore sopra il puntatore mostra l’angolo; tenendo premuto [[Shift]] procede a scatti di 15°.
+=> Il valore sopra il puntatore mostra l’angolo; tenendo premuto [[Maiusc]] procede a scatti di 15°.
 => Mentre ruoti compare un anello: con il puntatore all’interno la rotazione scatta a incrementi di 22,5°, all’esterno procede a gradi interi, indipendentemente dalla griglia.
 [[R]] ruota un intero contorno chiuso di 45° a ogni pressione.
 Gira la rotellina del mouse mentre tieni una maniglia per rendere la selezione un passo più grande o più piccola, o per ruotarla di un passo in più. Nella rotazione uno scatto vale 0,1°, oppure 0,01° con [[Ctrl]], quindi si ottengono anche frazioni di grado.
 :::
 
 ::: La barra sopra lo schizzo
-{{ui:sketch.keepProportions}} mantiene le proporzioni senza [[Shift]]: angoli e lati ridimensionano allora allo stesso modo in entrambe le direzioni e, digitando una larghezza o un’altezza, cambia anche l’altra misura.
+{{ui:sketch.keepProportions}} mantiene le proporzioni senza [[Maiusc]]: angoli e lati ridimensionano allora allo stesso modo in entrambe le direzioni e, digitando una larghezza o un’altezza, cambia anche l’altra misura.
 => layerling ricorda l’interruttore.
 I campi X e Y mostrano dove si trova il centro della selezione, nell’unità dell’area di lavoro, a partire dall’origine dello schizzo. Digita un valore per spostarla esattamente lì, per esempio un foro a 12 mm dal centro. Y cresce verso l’alto, come nell’editor 3D.
 Con due o più contorni selezionati, la barra li allinea: a sinistra, al centro o a destra, e in alto, al centro o in basso, rispetto al riquadro che li racchiude tutti.
@@ -197,9 +197,9 @@ Trascina il fermaglio per spostarla; un clic sul fermaglio comprime la scheda.
 ### Vista e misure
 
 ::: Spostare la vista
-Sposta la vista con il tasto centrale del mouse oppure con [[Shift]] o [[Ctrl]] insieme al tasto destro, come nell’editor 3D. Anche trascinando con il tasto sinistro mentre tieni premuto [[Ctrl]] sposti la vista.
+Sposta la vista con il tasto centrale del mouse oppure con [[Maiusc]] o [[Ctrl]] insieme al tasto destro, come nell’editor 3D. Anche trascinando con il tasto sinistro mentre tieni premuto [[Ctrl]] sposti la vista.
 Senza tasto centrale, per esempio sul touchpad di un portatile, {{ui:camera.showScrollbars}} in {{ui:camera.controls}} dà allo schizzo le stesse due barre di scorrimento dell’editor 3D: una in basso e una lungo il bordo destro.
-Senza nulla selezionato, anche [[Ctrl]] e i tasti freccia la fanno scorrere: un decimo della vista a ogni pressione, metà anche con [[Shift]]; lo schizzo si sposta nella direzione indicata.
+Senza nulla selezionato, anche [[Ctrl]] e i tasti freccia la fanno scorrere: un decimo della vista a ogni pressione, metà anche con [[Maiusc]]; lo schizzo si sposta nella direzione indicata.
 [[Home]] mostra di nuovo l’intero piano di lavoro, [[F]] ingrandisce la selezione (senza selezione fa lo stesso di [[Home]]) e [[+]] e [[−]] ingrandiscono e rimpiccioliscono, come nell’editor 3D.
 Senza nulla selezionato, fai doppio clic su un punto vuoto per portarlo al centro della vista.
 > {{ui:workspace.doubleClickCentersView}} nelle impostazioni disattiva il doppio clic.
@@ -230,7 +230,7 @@ L’angolo si misura in senso antiorario a partire da destra: 0° verso destra, 
 
 ## Curvare un lato rettilineo
 
-Seleziona una linea retta e fai clic su {{ui:sketch.curveLine}} nella barra che appare: il lato si incurva verso l’esterno, come in Tinkercad, e mostra due maniglie. Trascinale per modellare la curva; più sono lontane, più la curva è pronunciata. Sotto il puntatore una maniglia diventa arancione e accoglie anche un clic appena accanto, così un'immagine di riferimento sotto non si sposta per sbaglio. {{ui:sketch.straightenLine}} rende di nuovo rettilineo il lato. Puoi arrotondare un punto selezionandolo e scegliendo {{ui:sketch.smooth}}: il punto riceve le proprie maniglie e le linee adiacenti diventano curve. Con tre o più punti selezionati, {{ui:sketch.curveThroughPoints}} nella barra traccia un’unica curva uniforme dal primo all’ultimo, passando per ogni punto intermedio, come la disegna lo strumento {{ui:sketch.smooth}}; le linee oltre le due estremità restano come sono. In altri programmi si chiama “Fit curve” o “Fit point spline”. La differenza: {{ui:sketch.curveLine}} incurva ogni lato selezionato per conto suo e mantiene gli angoli tra i lati, per un arco su un lato; {{ui:sketch.curveThroughPoints}} fa passare un’unica curva per i punti senza lasciare angoli, per levigare un bordo frastagliato ricalcato. Fai clic su una maniglia per selezionarla; poi i tasti freccia la spostano di un passo della griglia, oppure di un passo più ampio con [[Shift]], permettendoti di impostare la curva con precisione. {{ui:sketch.flipCurve}} porta la curvatura di un lato curvo dall'altra parte della retta tra i suoi estremi, quando si gonfia dal lato sbagliato. {{ui:sketch.splitHandles}} nella barra separa le maniglie di un punto curvo selezionato o di più punti e linee selezionati insieme in un solo passaggio di annullamento senza cambiare la forma; gli angoli netti senza maniglie e i punti bloccati restano invariati.
+Seleziona una linea retta e fai clic su {{ui:sketch.curveLine}} nella barra che appare: il lato si incurva verso l’esterno, come in Tinkercad, e mostra due maniglie. Trascinale per modellare la curva; più sono lontane, più la curva è pronunciata. Sotto il puntatore una maniglia diventa arancione e accoglie anche un clic appena accanto, così un'immagine di riferimento sotto non si sposta per sbaglio. {{ui:sketch.straightenLine}} rende di nuovo rettilineo il lato. Puoi arrotondare un punto selezionandolo e scegliendo {{ui:sketch.smooth}}: il punto riceve le proprie maniglie e le linee adiacenti diventano curve. Con tre o più punti selezionati, {{ui:sketch.curveThroughPoints}} nella barra traccia un’unica curva uniforme dal primo all’ultimo, passando per ogni punto intermedio, come la disegna lo strumento {{ui:sketch.smooth}}; le linee oltre le due estremità restano come sono. In altri programmi si chiama “Fit curve” o “Fit point spline”. La differenza: {{ui:sketch.curveLine}} incurva ogni lato selezionato per conto suo e mantiene gli angoli tra i lati, per un arco su un lato; {{ui:sketch.curveThroughPoints}} fa passare un’unica curva per i punti senza lasciare angoli, per levigare un bordo frastagliato ricalcato. Fai clic su una maniglia per selezionarla; poi i tasti freccia la spostano di un passo della griglia, oppure di un passo più ampio con [[Maiusc]], permettendoti di impostare la curva con precisione. {{ui:sketch.flipCurve}} porta la curvatura di un lato curvo dall'altra parte della retta tra i suoi estremi, quando si gonfia dal lato sbagliato. {{ui:sketch.splitHandles}} nella barra separa le maniglie di un punto curvo selezionato o di più punti e linee selezionati insieme in un solo passaggio di annullamento senza cambiare la forma; gli angoli netti senza maniglie e i punti bloccati restano invariati.
 
 Un punto mostra il suo tipo con la forma: un **cerchio** è un punto morbido, un **quadrato** è un punto le cui maniglie si muovono separatamente (maniglie divise), un **rombo** è un angolo senza maniglie.
 
@@ -258,13 +258,13 @@ Un angolo non viene mostrato se in quel punto si incontra una curva o se si unis
 
 Fai clic su un punto d’angolo e scegli {{ui:sketch.filletCorner}} oppure {{ui:sketch.chamferCorner}}. Compare un piccolo campo per impostare {{ui:sketch.filletRadius}} o {{ui:sketch.chamferDistance}}. Inserisci la misura e confermala con il segno di spunta. Lo strumento funziona sugli angoli formati da due linee rette. Il campo parte dall'ultima misura usata, distinta per raccordo e smusso, così l'angolo successivo riceve la stessa con un clic e [[Enter]].
 
-Puoi modificare più angoli insieme: selezionali tenendo premuto [[Shift]] e facendo clic su ciascuno, oppure racchiudili in un riquadro, quindi scegli {{ui:sketch.filletCorner}} o {{ui:sketch.chamferCorner}} dalla barra che appare. Tutti ricevono lo stesso raggio o la stessa distanza. Se due angoli selezionati condividono un lato, ciascuno può occupare al massimo il 45% di quel lato: un rettangolo arrotondato su tutti i lati risulterà quindi uniforme. I punti che non sono angoli tra due linee rette vengono esclusi e un messaggio indica quanti. Un riquadro attorno a un’intera forma, o un clic al suo interno, seleziona insieme angoli e linee; la barra propone allora {{ui:sketch.curveLine}} e {{ui:sketch.straightenLine}} per tutte le linee selezionate, accanto agli strumenti per gli angoli.
+Puoi modificare più angoli insieme: selezionali tenendo premuto [[Maiusc]] e facendo clic su ciascuno, oppure racchiudili in un riquadro, quindi scegli {{ui:sketch.filletCorner}} o {{ui:sketch.chamferCorner}} dalla barra che appare. Tutti ricevono lo stesso raggio o la stessa distanza. Se due angoli selezionati condividono un lato, ciascuno può occupare al massimo il 45% di quel lato: un rettangolo arrotondato su tutti i lati risulterà quindi uniforme. I punti che non sono angoli tra due linee rette vengono esclusi e un messaggio indica quanti. Un riquadro attorno a un’intera forma, o un clic al suo interno, seleziona insieme angoli e linee; la barra propone allora {{ui:sketch.curveLine}} e {{ui:sketch.straightenLine}} per tutte le linee selezionate, accanto agli strumenti per gli angoli.
 
 ![L’angolo in alto a sinistra è arrotondato con un raggio di 12 mm.](shot:sketch-fillet)
 
 ## Specchiare
 
-Seleziona punti e linee, facendo clic, tenendo premuto [[Shift]] mentre fai clic oppure trascinando un riquadro attorno agli elementi. Poi fai clic su {{ui:sketch.mirror}} nella barra e scegli l’asse: {{ui:sketch.mirrorLeftRight}} riflette rispetto all’asse verticale al centro della piastra; {{ui:sketch.mirrorTopBottom}} rispetto all’asse orizzontale; {{ui:sketch.mirrorAcrossLine}} rispetto a una linea retta dello schizzo che selezioni con un clic. La copia viene aggiunta dall’altro lato e l’originale resta dov’è; non sono collegati, quindi puoi modificarli separatamente. I punti che si trovano sull’asse vengono condivisi: se le estremità di un contorno a metà coincidono con l’asse, il contorno risultante si chiude. Puoi quindi disegnare metà di una staffa, selezionarla, specchiarla e creare il corpo. Una linea di costruzione è un buon asse. [[Esc]] annulla.
+Seleziona punti e linee, facendo clic, tenendo premuto [[Maiusc]] mentre fai clic oppure trascinando un riquadro attorno agli elementi. Poi fai clic su {{ui:sketch.mirror}} nella barra e scegli l’asse: {{ui:sketch.mirrorLeftRight}} riflette rispetto all’asse verticale al centro della piastra; {{ui:sketch.mirrorTopBottom}} rispetto all’asse orizzontale; {{ui:sketch.mirrorAcrossLine}} rispetto a una linea retta dello schizzo che selezioni con un clic. La copia viene aggiunta dall’altro lato e l’originale resta dov’è; non sono collegati, quindi puoi modificarli separatamente. I punti che si trovano sull’asse vengono condivisi: se le estremità di un contorno a metà coincidono con l’asse, il contorno risultante si chiude. Puoi quindi disegnare metà di una staffa, selezionarla, specchiarla e creare il corpo. Una linea di costruzione è un buon asse. [[Esc]] annulla.
 
 ## Linee di costruzione
 
@@ -359,7 +359,7 @@ Con {{ui:sketch.addImage}} puoi inserire una foto o un disegno sotto lo schizzo 
 
 In {{ui:sketch.imageAlign}} puoi correggere l’orientamento di una foto non scattata frontalmente:
 
-- **{{ui:sketch.imageRotation}}:** ruota l’immagine attorno al suo centro usando le frecce curve oltre i suoi angoli oppure inserendo un valore in gradi. Con [[Shift]] le frecce si agganciano a incrementi di 15°. Dentro l'anello che compare durante la rotazione si agganciano a incrementi di 22,5°, all'esterno a gradi interi.
+- **{{ui:sketch.imageRotation}}:** ruota l’immagine attorno al suo centro usando le frecce curve oltre i suoi angoli oppure inserendo un valore in gradi. Con [[Maiusc]] le frecce si agganciano a incrementi di 15°. Dentro l'anello che compare durante la rotazione si agganciano a incrementi di 22,5°, all'esterno a gradi interi.
 - **{{ui:sketch.centreImageX}}** e **{{ui:sketch.centreImageY}}:** posizionano il centro dell’immagine su X = 0 o Y = 0. Per una rotazione, X = 0 è l’asse e l’immagine risulta simmetrica rispetto a esso.
 - **{{ui:sketch.calibrateImage}}:** il pulsante è in alto, subito sotto l’anteprima; fai clic su due punti dell’immagine la cui distanza reale è nota, per esempio le estremità di un righello o un diametro noto, e inserisci la misura. L’immagine viene ridimensionata in modo uniforme per corrispondere alla distanza reale; il primo punto resta fermo.
 - **{{ui:sketch.cropImage}}:** le maniglie del riquadro ritagliano l’immagine invece di ridimensionarla. La parte tagliata resta memorizzata e ricompare con {{ui:sketch.uncropImage}} oppure trascinando di nuovo una maniglia verso l’esterno.
@@ -381,7 +381,7 @@ L'albero accanto a una casa, una figura davanti a uno sfondo affollato – dove 
 | Tasto | Effetto |
 | --- | --- |
 | [[Esc]] | disattiva lo strumento nota; altrimenti disattiva lo strumento (torna a {{ui:sketch.select}}), poi deseleziona tutto |
-| [[Delete]] | elimina l’elemento selezionato |
+| [[Canc]] | elimina l’elemento selezionato |
 | [[Ctrl]]+[[C]] | copia la selezione |
 | [[Ctrl]]+[[X]] | taglia la selezione |
 | [[Ctrl]]+[[V]] | incolla |
@@ -389,7 +389,7 @@ L'albero accanto a una casa, una figura davanti a uno sfondo affollato – dove 
 | [[Ctrl]]+[[Z]] | annulla |
 | [[Ctrl]]+[[A]] | seleziona tutti i punti e le linee |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
-| [[Shift]] | durante il disegno: aggancia la linea a incrementi di 15°; durante il trascinamento: vincola il movimento a un asse |
+| [[Maiusc]] | durante il disegno: aggancia la linea a incrementi di 15°; durante il trascinamento: vincola il movimento a un asse |
 | [[X]], [[Y]] | mentre disegni o trascini: tieni la linea o lo spostamento su quell’asse; lo stesso tasto di nuovo sblocca |
 | rotellina del mouse | durante il disegno: zoom, con [[Z]] premuto un po' più lungo o più corto; durante il trascinamento: un po' più lungo o più corto, con [[Z]] premuto zoom |
 | [[Alt]] | mentre metti o trascini un punto: solo sulla griglia, senza agganciarsi ad angoli e punti medi; con {{ui:sketch.select}}: clic su un punto alterna tra spigolo e punto morbido, trascinare una maniglia separa le maniglie, trascinare una linea la curva, trascinare una selezione di più parti ne trascina una copia |
@@ -399,6 +399,6 @@ L'albero accanto a una casa, una figura davanti a uno sfondo affollato – dove 
 | [[R]] | ruota lo schizzo chiuso di 45° |
 | [[Ctrl]]+[[L]] | blocca o sblocca il contorno selezionato o l’immagine di riferimento |
 | [[N]] | inserisci una nota: il clic successivo la mette nello schizzo |
-| [[Shift]]+[[N]] | mostra o nascondi le note |
+| [[Maiusc]]+[[N]] | mostra o nascondi le note |
 
 > **Suggerimento:** usa meno punti possibile. Un contorno con pochi punti posizionati bene produce un corpo più liscio di un contorno intricato con moltissimi punti.

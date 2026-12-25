@@ -23,26 +23,26 @@ In seguito, tutti i tuoi progetti compariranno nella pagina iniziale con un’im
 - **Al centro** si trova il piano di lavoro. Qui posizioni le forme, le modifichi e ne osservi il risultato.
 - **A destra** trovi le **proprietà** della forma selezionata: colore, dimensioni, posizione e tutto il resto. Inserire numeri è più preciso che trascinare.
 - **A sinistra** c’è la **barra della vista**, con il **cubo di orientamento** sopra. Ti permettono di muoverti nella scena; trovi maggiori informazioni in [Vista e piano di lavoro](chapter:view-and-workplane).
-- **Accanto alla barra della vista** si apre l’**elenco degli oggetti** ([[Ctrl]]+[[Shift]]+[[O]]), con tutte le forme del progetto. Maggiori informazioni in [Selezionare e disporre](chapter:select-and-arrange).
+- **Accanto alla barra della vista** si apre l’**elenco degli oggetti** ([[Ctrl]]+[[Maiusc]]+[[O]]), con tutte le forme del progetto. Maggiori informazioni in [Selezionare e disporre](chapter:select-and-arrange).
 - **In alto a sinistra nella vista** compare il **messaggio di stato** quando layerling ha qualcosa da dirti, per esempio che cosa si aspetta da te uno strumento. Quando non c’è nulla da dire, non c’è. Dopo un passo come un'unione dice in breve cosa è stato fatto e offre {{ui:shortcuts.undo}}; {{ui:workspace.showStepNotices}} nelle impostazioni disattiva questi messaggi.
 - Le **finestre degli strumenti** si aprono sopra il piano di lavoro quando avvii uno strumento come raccordo, serie o svuotamento. Spostale dalla barra del titolo quando coprono qualcosa.
 - **In cima alla finestra** puoi passare da {{ui:editor.modeGeometry}} a {{ui:editor.modeSketch}}, rinominare il progetto e scegliere la lingua e il tema.
 
 ## I pulsanti attorno all’area di lavoro
 
-Passa il puntatore su un pulsante per vederne il nome. Se non sai a cosa serve, fai clic su {{ui:interactiveHelp.title}} nell’area {{ui:editor.group.help}} ([[Shift]]+[[F1]]) e poi sul pulsante. Ecco quelli su cui si chiedono più spesso informazioni.
+Passa il puntatore su un pulsante per vederne il nome. Se non sai a cosa serve, fai clic su {{ui:interactiveHelp.title}} nell’area {{ui:editor.group.help}} ([[Maiusc]]+[[F1]]) e poi sul pulsante. Ecco quelli su cui si chiedono più spesso informazioni.
 
 ### Incolla
 
-{{ui:editor.tool.paste}} ([[Ctrl]]+[[V]]) aggiunge al progetto ciò che hai copiato con {{ui:editor.tool.copy}}. {{ui:common.duplicate}} copia e incolla in un solo passaggio. Incollando, ogni pezzo finisce un po' accanto a dove si trovava. I pezzi che arrivano da un altro programma possono finire lontano dal piano, e per questi c'è {{ui:workspace.pasteCentered}} nelle impostazioni, sotto {{ui:workspace.controls}}: incollando, i pezzi vengono messi insieme al centro del piano di lavoro e appoggiati su di esso. Per incollare in un punto preciso, fai clic destro lì e scegli {{ui:contextMenu.pasteHere}}, oppure punta il punto e premi [[Ctrl]]+[[Shift]]+[[V]]. Le parti arrivano insieme con il loro centro in quel punto e poggiano sul piano di lavoro. Con {{ui:inspector.snapGrid}} attivo, entrambi ne seguono i passi: la copia di un pezzo che sta sulla griglia sta anch'essa sulla griglia.
+{{ui:editor.tool.paste}} ([[Ctrl]]+[[V]]) aggiunge al progetto ciò che hai copiato con {{ui:editor.tool.copy}}. {{ui:common.duplicate}} copia e incolla in un solo passaggio. Incollando, ogni pezzo finisce un po' accanto a dove si trovava. I pezzi che arrivano da un altro programma possono finire lontano dal piano, e per questi c'è {{ui:workspace.pasteCentered}} nelle impostazioni, sotto {{ui:workspace.controls}}: incollando, i pezzi vengono messi insieme al centro del piano di lavoro e appoggiati su di esso. Per incollare in un punto preciso, fai clic destro lì e scegli {{ui:contextMenu.pasteHere}}, oppure punta il punto e premi [[Ctrl]]+[[Maiusc]]+[[V]]. Le parti arrivano insieme con il loro centro in quel punto e poggiano sul piano di lavoro. Con {{ui:inspector.snapGrid}} attivo, entrambi ne seguono i passi: la copia di un pezzo che sta sulla griglia sta anch'essa sulla griglia.
 
 ### Elimina
 
-{{ui:common.delete}} ([[Delete]]) rimuove le forme selezionate. {{ui:editor.tool.undo}} le ripristina.
+{{ui:common.delete}} ([[Canc]]) rimuove le forme selezionate. {{ui:editor.tool.undo}} le ripristina.
 
 ### Separa gruppo
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) separa il gruppo selezionato nelle forme che lo compongono.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Maiusc]]+[[G]]) separa il gruppo selezionato nelle forme che lo compongono.
 
 ### Impostazioni dello spazio di lavoro
 
@@ -90,7 +90,7 @@ In fondo alla finestra trovi {{ui:dashboard.sponsor}}, che porta alla pagina per
 
 ### Modalità concentrazione
 
-Su uno schermo piccolo la {{ui:focusMode.enter}} lascia al lavoro la riga del titolo e il piè di pagina: la attivano il pulsante con le due frecce verso l’esterno in alto a destra, [[Ctrl]]+[[Shift]]+[[F]] o la ricerca dei comandi. La barra multifunzione sale e la vista arriva fino al bordo della finestra. Una piccola barra sotto la barra multifunzione conserva la casetta per la pagina iniziale, le schede {{ui:editor.modeGeometry}} e {{ui:editor.modeSketch}}, la lente, le impostazioni e il pulsante con le due frecce verso l’interno, che chiude la modalità; trascina la barra dalla sua maniglia in un altro punto, un doppio clic sulla maniglia la rimette a posto. layerling ricorda la scelta in questo browser e, finché il browser riempie tutto lo schermo (F11), passa da solo alla modalità concentrazione.
+Su uno schermo piccolo la {{ui:focusMode.enter}} lascia al lavoro la riga del titolo e il piè di pagina: la attivano il pulsante con le due frecce verso l’esterno in alto a destra, [[Ctrl]]+[[Maiusc]]+[[F]] o la ricerca dei comandi. La barra multifunzione sale e la vista arriva fino al bordo della finestra. Una piccola barra sotto la barra multifunzione conserva la casetta per la pagina iniziale, le schede {{ui:editor.modeGeometry}} e {{ui:editor.modeSketch}}, la lente, le impostazioni e il pulsante con le due frecce verso l’interno, che chiude la modalità; trascina la barra dalla sua maniglia in un altro punto, un doppio clic sulla maniglia la rimette a posto. layerling ricorda la scelta in questo browser e, finché il browser riempie tutto lo schermo (F11), passa da solo alla modalità concentrazione.
 La barra mostra anche il nome del progetto; un clic sopra lo rinomina senza uscire dalla modalità concentrazione.
 
 ### Anteprima e presentazione

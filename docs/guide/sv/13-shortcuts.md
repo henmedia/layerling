@@ -34,7 +34,7 @@ Vilket kommando som helst i kommandosökningen kan läggas på en egen tangent: 
 
 1. Öppna {{ui:editor.keyboardShortcuts}} och klicka på {{ui:customKeys.add}} under {{ui:customKeys.title}} överst i fönstret.
 2. Skriv några bokstäver ur kommandot och klicka på det, eller tryck [[Enter]] för det översta.
-3. Tryck ned tangenten du vill använda, ensam eller ihop med [[Ctrl]], [[Alt]] eller [[Shift]]. Bokstäver, siffror och F1 till F12 kan ta ett kommando.
+3. Tryck ned tangenten du vill använda, ensam eller ihop med [[Ctrl]], [[Alt]] eller [[Skift]]. Bokstäver, siffror och F1 till F12 kan ta ett kommando.
 
 En tangent som redigeraren redan använder, som webbläsaren reserverar för sig själv (som [[Ctrl]]+[[W]]) eller som redan har ett av dina egna kommandon nekas, och fönstret berättar vad den gör. Klicka på en tangent i listan för att byta den, krysset bredvid för att ta bort den, eller {{ui:customKeys.removeAll}} för att börja om.
 
@@ -45,7 +45,7 @@ En tangent som redigeraren redan använder, som webbläsaren reserverar för sig
 
 ## Interaktiv hjälp
 
-Hittar du inte var det står om en knapp eller ett fält? Låt programmet visa vägen. Klicka på frågetecknet i området {{ui:editor.group.help}}, eller tryck [[Shift]]+[[F1]]. Muspekaren blir ett frågetecken, och det som ligger under den ramas in.
+Hittar du inte var det står om en knapp eller ett fält? Låt programmet visa vägen. Klicka på frågetecknet i området {{ui:editor.group.help}}, eller tryck [[Skift]]+[[F1]]. Muspekaren blir ett frågetecken, och det som ligger under den ramas in.
 
 - Klicka på en knapp, ett fält, en omkopplare, ett handtag, en grupp i verktygsfältet eller rubrikraden i ett fönster. Då händer **inte** det som knappen brukar göra. I stället öppnas ett litet fönster med elementets namn, en kort sammanfattning ur rätt avsnitt i den här handboken, upp till två fler ställen där det nämns och knappen {{ui:interactiveHelp.open}}.
 - Hjälpen gäller det element du pekade på, inte hela fönstret runt omkring. Ett element utan eget namn använder närmaste namngivna del omkring sig; inuti ett verktygsfönster faller den tillbaka på fönstrets eget frågetecken.
