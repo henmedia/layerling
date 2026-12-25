@@ -17,6 +17,8 @@ export type DesignFolder = {
   /** The folder it sits in; null at the top level. */
   parentId: string | null;
   createdAt: number;
+  /** When its name or its place was last changed; none since it was made. */
+  changedAt?: number;
 };
 
 export const DESIGN_FOLDERS_STORAGE_KEY = "layerling.designFolders";
@@ -45,6 +47,7 @@ export function normalizeDesignFolders(raw: unknown): DesignFolder[] {
       name,
       parentId: typeof candidate.parentId === "string" && candidate.parentId ? candidate.parentId : null,
       createdAt: typeof candidate.createdAt === "number" && Number.isFinite(candidate.createdAt) ? candidate.createdAt : 0,
+      ...(typeof candidate.changedAt === "number" && Number.isFinite(candidate.changedAt) ? { changedAt: candidate.changedAt } : {}),
     });
   }
   const byId = new Map(folders.map((folder) => [folder.id, folder]));
@@ -62,6 +65,34 @@ export function normalizeDesignFolders(raw: unknown): DesignFolder[] {
     }
   }
   return folders;
+}
+
+/**
+ * The folders of two tabs together (#3049): each tab writes the whole list, and one that was busy does not know what
+ * another made or renamed meanwhile. `folders` with those of `other` it lacks, each with the name and the place set
+ * last, and without what was deleted; a folder left inside a deleted one moves to the top level.
+ */
+export function joinDesignFolders(folders: readonly DesignFolder[], other: readonly DesignFolder[], isDeleted: (id: string) => boolean): DesignFolder[] {
+  const otherById = new Map(other.map((folder) => [folder.id, folder]));
+  const ids = new Set(folders.map((folder) => folder.id));
+  const joined = [
+    ...other.filter((folder) => !ids.has(folder.id)),
+    ...folders.map((folder) => {
+      const twin = otherById.get(folder.id);
+      return twin && (twin.changedAt ?? 0) > (folder.changedAt ?? 0) ? twin : folder;
+    }),
+  ];
+  return normalizeDesignFolders(joined.filter((folder) => !isDeleted(folder.id)));
+}
+
+/** Notes the time on every folder whose name or place is another one than `before`. */
+export function stampChangedFolders(before: readonly DesignFolder[], after: readonly DesignFolder[], now = Date.now()): DesignFolder[] {
+  const known = new Map(before.map((folder) => [folder.id, folder]));
+  return after.map((folder) => {
+    const old = known.get(folder.id);
+    if (!old || (old.name === folder.name && old.parentId === folder.parentId)) return folder;
+    return { ...folder, changedAt: Math.max(now, (old.changedAt ?? 0) + 1) };
+  });
 }
 
 /** The folder a design is in, or null when that folder does not exist (any more). */
