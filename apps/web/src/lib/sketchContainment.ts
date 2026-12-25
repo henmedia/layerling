@@ -38,11 +38,90 @@ function onOutline(point: PlanePoint, polygon: readonly PlanePoint[]) {
  * (a point the two share) are left out; the outline is inside when none is outside and at least
  * one is clearly in.
  */
-export function polygonInside(inner: readonly PlanePoint[], outer: readonly PlanePoint[]) {
-  let inside = 0;
-  for (const point of inner) {
+function polygonInsideDirect(inner: readonly PlanePoint[], outer: readonly PlanePoint[], start: number, inside: number) {
+  for (let i = start; i < inner.length; i += 1) {
+    const point = inner[i];
     if (onOutline(point, outer)) continue;
     if (!pointInPolygon(point, outer)) return false;
+    inside += 1;
+  }
+  return inside > 0;
+}
+
+export function polygonInside(inner: readonly PlanePoint[], outer: readonly PlanePoint[]) {
+  if (outer.length < 64 || inner.length * outer.length <= 4096) {
+    return polygonInsideDirect(inner, outer, 0, 0);
+  }
+  // Probe a few initial points without allocating buckets: most non-nested pairs reject on point 0.
+  const probeEnd = Math.min(inner.length, 4);
+  let inside = 0;
+  for (let i = 0; i < probeEnd; i += 1) {
+    const point = inner[i];
+    if (onOutline(point, outer)) continue;
+    if (!pointInPolygon(point, outer)) return false;
+    inside += 1;
+  }
+  if ((inner.length - probeEnd) * outer.length <= 4096) {
+    return polygonInsideDirect(inner, outer, probeEnd, inside);
+  }
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (const point of outer) {
+    if (!Number.isFinite(point.x) || !Number.isFinite(point.z)) {
+      return polygonInsideDirect(inner, outer, probeEnd, inside);
+    }
+    if (point.z < minZ) minZ = point.z;
+    if (point.z > maxZ) maxZ = point.z;
+  }
+  // Bucket outer edges into horizontal z-rows padded past the 2e-5 touch tolerance (plus ULP slack at large coordinates)
+  // so every edge that can touch or cross a point's horizontal ray lies in its row, giving identical results in O(N + M).
+  const bucketPad = Math.max(2e-5, Math.max(Math.abs(minZ), Math.abs(maxZ)) * 1e-12) * 1.1;
+  const lo = minZ - bucketPad;
+  const hi = maxZ + bucketPad;
+  const span = hi - lo;
+  if (!Number.isFinite(span) || !(span > 0) || !(maxZ > minZ)) {
+    return polygonInsideDirect(inner, outer, probeEnd, inside);
+  }
+  const rowCount = Math.min(256, Math.max(16, outer.length >> 3));
+  const rowOf = (z: number) => Math.min(rowCount - 1, Math.max(0, Math.floor(((z - lo) / span) * rowCount)));
+  const rows: number[][] = Array.from({ length: rowCount }, () => []);
+  for (let index = 0, previous = outer.length - 1; index < outer.length; previous = index, index += 1) {
+    const a = outer[previous];
+    const b = outer[index];
+    const eMinZ = a.z < b.z ? a.z : b.z;
+    const eMaxZ = a.z > b.z ? a.z : b.z;
+    const to = rowOf(eMaxZ + bucketPad);
+    for (let r = rowOf(eMinZ - bucketPad); r <= to; r += 1) rows[r].push(index);
+  }
+  for (let p = probeEnd; p < inner.length; p += 1) {
+    const point = inner[p];
+    if (!Number.isFinite(point.x) || !Number.isFinite(point.z)) {
+      if (onOutline(point, outer)) continue;
+      if (!pointInPolygon(point, outer)) return false;
+      inside += 1;
+      continue;
+    }
+    if (point.z < lo || point.z > hi) return false;
+    const bucket = rows[rowOf(point.z)];
+    let touching = false;
+    let hit = false;
+    for (let i = 0; i < bucket.length; i += 1) {
+      const index = bucket[i];
+      const before = outer[index === 0 ? outer.length - 1 : index - 1];
+      const current = outer[index];
+      if (!((before.z > point.z + 2e-5 && current.z > point.z + 2e-5) || (before.z < point.z - 2e-5 && current.z < point.z - 2e-5)
+        || (before.x > point.x + 2e-5 && current.x > point.x + 2e-5) || (before.x < point.x - 2e-5 && current.x < point.x - 2e-5))
+        && distanceToEdgeSquared(point, before, current) < 1e-10) {
+        touching = true;
+        break;
+      }
+      if ((current.z > point.z) !== (before.z > point.z)
+        && point.x < ((before.x - current.x) * (point.z - current.z)) / (before.z - current.z) + current.x) {
+        hit = !hit;
+      }
+    }
+    if (touching) continue;
+    if (!hit) return false;
     inside += 1;
   }
   return inside > 0;
