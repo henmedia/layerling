@@ -21,6 +21,12 @@ const seen = vi.hoisted(() => ({
   refuses: false,
   /** How many it still takes before it refuses one. */
   refusesAfter: Infinity,
+  /** While set, a write waits for it (gp33-126). */
+  holdWrites: null as null | Promise<void>,
+  waiting: 0,
+  /** The half drawn sketches of the browser: what is there, and every write of one. */
+  sketch: null as unknown,
+  sketches: [] as { id: string; profile: { points: unknown[] } }[],
 }));
 const view = () => seen.view as ViewProps;
 
@@ -37,6 +43,12 @@ vi.mock("@/components/workplane/TopActionPanel", async (original) => ({
     seen.panel = props;
     return null;
   },
+}));
+vi.mock("@/lib/sketchDraftStore", async (original) => ({
+  ...(await original<object>()),
+  loadSketchDraft: async (id: string) => (seen.sketch ? { ...seen.sketch, id } : null),
+  saveSketchDraft: async (draft: { id: string; profile: { points: unknown[] } }) => void seen.sketches.push(draft),
+  deleteSketchDraft: async () => undefined,
 }));
 vi.mock("@/lib/projectShapesDb", async (original) => {
   const answer = (value: () => unknown, done: () => void) => {
@@ -76,6 +88,15 @@ vi.mock("@/lib/projectShapesDb", async (original) => {
               transaction.error = new DOMException("full", "QuotaExceededError");
               open += 1;
               void Promise.resolve().then(() => (transaction.onabort as (() => void) | undefined)?.());
+              return {};
+            }
+            if (seen.holdWrites) {
+              open += 1;
+              seen.waiting += 1;
+              void seen.holdWrites.then(() => {
+                run(() => void seen.stored.set(record.id, record));
+                open -= 1;
+              });
               return {};
             }
             return run(() => void seen.stored.set(record.id, record));
@@ -281,7 +302,7 @@ beforeEach(async () => {
   window.history.replaceState(null, "", "/");
   (window as unknown as { layerlingCaptureCanvasAsync: () => Promise<string> }).layerlingCaptureCanvasAsync = async () => PICTURE;
   Object.assign(server, { bytes: new Uint8Array(), revision: 1, fileName: "Part.lyl", uploads: [], tried: 0, refuse: null, etag: true });
-  Object.assign(seen, { view: null, panel: null, refuses: false, refusesAfter: Infinity });
+  Object.assign(seen, { view: null, panel: null, refuses: false, refusesAfter: Infinity, holdWrites: null, waiting: 0, sketch: null, sketches: [] });
   seen.stored.clear();
   await elsewhere(() => {});
 });
@@ -1416,5 +1437,137 @@ describe("Audit gp33-53: rulers, tape, title block and workplane settings of a s
     await elsewhere(() => undefined, { cornerRulers: [ruler(3)] });
     await openCard();
     expect(hereToo()).toMatch(/^tape 10; rulers 3; /);
+  });
+});
+
+/* A .lyl opened while a design is open, as by a drop, the file manager or an AI: the editor is taken down at once. */
+describe("Audit gp33-126: another design takes the open one's place", () => {
+  type Launch = (params: { files: { getFile: () => Promise<File> }[] }) => void;
+  let launch: Launch = () => undefined;
+  let other: Uint8Array;
+  beforeEach(async () => {
+    (window as unknown as { launchQueue?: object }).launchQueue = { setConsumer: (consumer: Launch) => { launch = consumer; } };
+    const mine = [server.bytes, server.revision] as const;
+    await elsewhere((held) => { held.shapes = [box("b", 70)]; });
+    other = server.bytes;
+    [server.bytes, server.revision] = mine;
+  });
+  afterEach(() => { delete (window as unknown as { launchQueue?: object }).launchQueue; });
+
+  /** Opens the other design; `change` is made in the last moment before the editor goes over to it. */
+  async function switchOver(change: () => unknown) {
+    let go = () => {};
+    seen.holdWrites = new Promise((resolve) => { go = resolve; });
+    seen.waiting = 0;
+    await act(async () => launch({ files: [{ getFile: async () => new File([other.slice() as Uint8Array<ArrayBuffer>], "Other.lyl") }] }));
+    await until(() => seen.waiting > 0, "the other design's write");
+    await change();
+    seen.holdWrites = null;
+    go();
+    // No clock moves: nothing that waits for a pause gets its turn before the switch.
+    for (let turn = 0; turn < 400 && !view().shapes.some((shape) => shape.id === "b"); turn += 1) {
+      await act(async () => { await new Promise((resolve) => realPause(resolve, 5)); });
+    }
+    expect(view().shapes.map((shape) => shape.id)).toEqual(["b"]);
+  }
+  /** A design of this browser with one box, open in the editor. */
+  async function openLocal() {
+    await openStartPage();
+    await act(async () => launch({ files: [{ getFile: async () => new File([server.bytes.slice() as Uint8Array<ArrayBuffer>], "Local.lyl") }] }));
+    await until(() => document.querySelector(".editor-stage.active") && seen.view && view().shapes.length > 0, "the editor");
+    await pass(3000);
+    return designs().find((design) => !design.sharedProject)!.id;
+  }
+
+  it("the change made in the last moment is stored, once, and the design opened is as its file", async () => {
+    const id = await openLocal();
+    const before = seen.stored.get(id)!.revision;
+    await switchOver(() => width(33));
+    await pass(3000);
+    const after = seen.stored.get(id)!;
+    expect(await storedCopy(id)).toBe("a33 [] []");
+    expect(after.revision).toBeGreaterThan(before);
+    await finish();
+    expect(seen.stored.get(id)).toBe(after);
+    const [opened] = designs().filter((design) => design.id !== id);
+    expect(await storedCopy(opened.id)).toBe("b70 [] []");
+    expect(here()).toBe("b70 [] []");
+  });
+
+  it("nothing changed: nothing is stored or sent anew", async () => {
+    const id = await openLocal();
+    const before = seen.stored.get(id);
+    await switchOver(() => undefined);
+    await finish();
+    expect(seen.stored.get(id)).toBe(before);
+    expect(server.tried).toBe(0);
+  });
+
+  it("the sketch still being drawn is kept", async () => {
+    const id = await openLocal();
+    await home2();
+    const { emptySketchProfile } = await import("@/lib/editorSketchCad");
+    const { horizontalPlacementWorkplane } = await import("@/lib/placementWorkplane");
+    seen.sketch = { operation: "extrude", profile: { ...emptySketchProfile(), points: [{ id: "p", x: 1, z: 2 }] }, workplane: horizontalPlacementWorkplane(), editingId: null, turn: null, anchor: null, savedAt: 1 };
+    await reload(`/?editor=1&project=${id}`);
+    await until(() => document.querySelector(".sketch-workspace, [class*=sketch]"), "the sketch");
+    // Drawn a moment ago: its own pause is not over.
+    seen.sketches.length = 0;
+    seen.sketch = null;
+    await switchOver(() => undefined);
+    expect(seen.sketches.map((draft) => [draft.id, draft.profile.points.length])).toContainEqual([id, 1]);
+  });
+  const home2 = () => act(async () => document.querySelector<HTMLButtonElement>(`button[aria-label="${t("editor.homeDashboard")}"]`)!.click());
+
+  it("a design deleted before the switch does not come back", async () => {
+    const id = await openLocal();
+    await switchOver(async () => {
+      await width(33);
+      localStorage.setItem(`layerling.deletedDesign.${id}`, String(Date.now()));
+      seen.stored.delete(id);
+    });
+    await finish();
+    expect([seen.stored.has(id), designs().some((design) => design.id === id)]).toEqual([false, false]);
+  });
+
+  it("a server design: the last change is stored and goes to the server once", async () => {
+    await openStartPage();
+    await openCard();
+    const id = designs()[0].id;
+    await switchOver(() => width(30));
+    await finish();
+    expect([server.uploads, await storedCopy(id)]).toEqual([["a30 [] []"], "a30 [] []"]);
+  });
+
+  it("an untouched server design sends nothing", async () => {
+    await openStartPage();
+    await openCard();
+    const stored = seen.stored.get(designs()[0].id);
+    await switchOver(() => undefined);
+    await finish();
+    expect([server.tried, designs().filter((design) => design.sharedProject).length, seen.stored.get(stored!.id) === stored]).toEqual([0, 1, true]);
+  });
+
+  it("a server design changed while a value is still held: stored, and sent once", async () => {
+    await openStartPage();
+    await openCard();
+    const id = designs()[0].id;
+    await switchOver(async () => {
+      await act(async () => (view() as unknown as { onInteractionActiveChange: (active: boolean) => void }).onInteractionActiveChange(true));
+      await width(31);
+    });
+    await finish();
+    expect([await storedCopy(id), server.uploads]).toEqual(["a31 [] []", ["a31 [] []"]]);
+  });
+
+  it("a note typed in the last moment goes along", async () => {
+    await openStartPage();
+    await openCard();
+    const id = designs()[0].id;
+    await switchOver(() => act(async () => (view() as unknown as { onNoteAdd: (point: object) => void }).onNoteAdd({ x: 1, y: 0, z: 1 })));
+    await finish();
+    const { importLylProject } = await import("@/lib/lylProject");
+    expect((await importLylProject(seen.stored.get(id)!.lylPackage.slice())).history.at(-1)!.notes).toHaveLength(1);
+    expect(server.uploads.length).toBe(1);
   });
 });

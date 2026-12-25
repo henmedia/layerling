@@ -3079,6 +3079,11 @@ export default function Home() {
   }, [query, sharedProjects, sortMode]);
 
   const openEditor = (projectId: string | null, options: { allowMissingFromStorage?: boolean; keepQuery?: boolean } = {}) => {
+    // Another design takes the place of the open one (a file dropped into the editor, opened by an AI or from the file
+    // manager), and the editor is taken down with it: what waits there for a pause, a half drawn sketch too, is stored
+    // first. Here and not as the editor goes: it goes as well where its design was deleted or replaced by a backup.
+    const leaving = activeProjectIdRef.current;
+    if (leaving && leaving !== projectId) window.dispatchEvent(new Event(SAVE_NOW_EVENT));
     if (projectId && typeof window !== "undefined" && !options.allowMissingFromStorage) {
       const storedProjects = joinDesignLists(readProjects(), projectsRef.current, isDesignDeleted(deletedProjectIdsRef.current));
       const storedProject = storedProjects.find((project) => project.id === projectId);
@@ -3215,6 +3220,8 @@ export default function Home() {
     placementWorkplane: PlacementWorkplane;
     sketchPlacementWorkplane: PlacementWorkplane;
   }) => {
+    // Deleted meanwhile, here or in another tab: what its editor still hands on would bring its shapes back.
+    if (isDesignDeleted(deletedProjectIdsRef.current)(snapshot.projectId)) return;
     // Newer than every revision the design has, or the cache and the storage below would throw this edit away (#1652).
     const revision = nextProjectRevision(
       Date.now(),

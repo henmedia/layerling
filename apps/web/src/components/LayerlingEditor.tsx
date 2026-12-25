@@ -30133,7 +30133,15 @@ export function LayerlingEditor({
   // With a change still owed to the server, the picture for it is taken here: a layout clean-up runs before the view
   // is taken off the page, the one above after it. Without a picture (the view hidden, or gone already) the last one
   // kept of this design is used.
+  // What was changed with the last save on the way out, or while a value was held, the effect above has not seen.
+  const oweLastChangeRef = useRef(() => {});
+  oweLastChangeRef.current = () => {
+    const saved = serverSavedFingerprintRef.current;
+    if (!serverFileName || serverSavePendingRef.current || !saved || saved.projectId !== (projectId ?? null)) return;
+    serverSavePendingRef.current = projectSceneFingerprint(shapesRef.current, notesRef.current) + attachmentsFingerprint(projectAttachmentsRef.current) !== saved.fingerprint;
+  };
   useLayoutEffect(() => () => {
+    oweLastChangeRef.current();
     if (!serverSavePendingRef.current) return;
     serverSaveLeavingPictureRef.current = window.layerlingCaptureCanvasAsync?.().catch(() => "") ?? null;
   }, []);
