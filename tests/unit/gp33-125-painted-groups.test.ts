@@ -65,7 +65,8 @@ describe("package 125: a painted body's buffers", () => {
       for (const colorOf of cases) {
         const mesh = painted(segments, colorOf);
         given.painted = mesh;
-        const shape = { id: `s${segments}-${compared}`, name: "s", kind: "sphere", color: "#cccccc", x: 0, z: 0, elevation: 0, size: 20, width: 20, depth: 20, height: 20 + compared / 100, rotation: 0, paint: [{ mode: "fill", size: [20, 20, 20], point: [0, 20, 0], normal: [0, 1, 0], angle: 30 }] } as unknown as WorkplaneShape;
+        // Twisted: its normals are still worked out from the faces, not taken from the body without paint (gp33-130).
+        const shape = { id: `s${segments}-${compared}`, name: "s", kind: "sphere", color: "#cccccc", x: 0, z: 0, elevation: 0, size: 20, width: 20, depth: 20, height: 20 + compared / 100, rotation: 0, extrudeTwist: 5, paint: [{ mode: "fill", size: [20, 20, 20], point: [0, 20, 0], normal: [0, 1, 0], angle: 30 }] } as unknown as WorkplaneShape;
         const surface = createShapeObject(shape).children.find((child): child is THREE.Mesh => child instanceof THREE.Mesh && Boolean(child.userData.shapeSurface))!;
         const before = asBefore(mesh);
         expect(surface.geometry.groups).toEqual(before.geometry.groups);
