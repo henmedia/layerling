@@ -30,12 +30,12 @@ const underWay = new Map<string, Promise<boolean>>();
 export function repairProgramFile(error: unknown): Promise<boolean> {
   const path = typeof window === "undefined" ? null : damagedProgramFile(String(error), window.location.origin);
   if (!path) return Promise.resolve(false);
-  let repair = underWay.get(path);
-  if (!repair) {
-    const replace = () => replaceFile(path);
-    repair = (navigator.locks ? navigator.locks.request(`layerling-repair:${path}`, replace).catch(() => false) : replace()).finally(() => underWay.delete(path));
-    underWay.set(path, repair);
-  }
+  const running = underWay.get(path);
+  if (running) return running;
+  const replace = () => replaceFile(path);
+  const alone: Promise<boolean> = navigator.locks ? navigator.locks.request(`layerling-repair:${path}`, replace).catch(() => false) : replace();
+  const repair: Promise<boolean> = alone.finally(() => underWay.delete(path));
+  underWay.set(path, repair);
   return repair;
 }
 
