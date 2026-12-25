@@ -1009,6 +1009,15 @@ function hollowedThroughOutline(
       : bottom;
     const rebuilt = rebuildPrism ? [keep(cad.extrude(base, 0, bounds.ymax - bounds.ymin, 0))] : [];
     const prisms = asPolygon ? (rebuildPrism ? rebuilt : [solid]) : [solid, ...rebuilt];
+    // Where the walls round the outline and round a hole leave no room, the cavity is nothing, and a body pushed up again
+    // passes for hollowed by its own small difference. Straight pieces lie up to OUTLINE_DEFLECTION beside their curve,
+    // and leave splinters up to that wide. The wall is too thick then.
+    if (outlines.length > 1) {
+      const bent = asPolygon && Math.abs(cad.getVolume(prisms[0]) - cad.getVolume(solid)) > cad.getVolume(solid) * 1e-6;
+      const volume = cavities.reduce((sum, cavity) => sum + cad.getVolume(cavity), 0);
+      const upright = cavities.reduce((sum, cavity) => sum + cad.getSurfaceArea(cavity), 0) - (2 * volume) / (high - low);
+      if (!(2 * volume > upright * (bent ? OUTLINE_DEFLECTION : 1e-6))) return null;
+    }
     for (const prism of prisms) {
       // The cut comes back as a compound around the one solid; the hollowed body is that solid. Open at both ends,
       // nothing joins the wall round the outline to the walls round its holes (a letter with a counter), nor the two

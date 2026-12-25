@@ -157,6 +157,35 @@ describe("gp33-115: a cylinder with a rounded rim open at both ends", () => {
     }
   });
 
+  it.each([
+    ["the kernel's own tube", () => native(WIDE)],
+    ["a tube from a file", () => imported([...WIDE, WIDE[0]], 64, 0)],
+    ["a tube from a coarse file", () => imported([...WIDE, WIDE[0]], 24, 0)],
+  ] as const)("%s closed all round is refused once two walls fill it, and hollowed just before", (_, make) => {
+    const tube = make();
+    for (const wall of [4.01, 4.5, 7]) expect(() => shellSolid(cad, tube, wall, "none"), `${wall}`).toThrow(TOO_THICK_MESSAGE);
+    const thin = shellSolid(cad, tube, 3.8, "none");
+    expect(cad.isValid(thin)).toBe(true);
+    expect(cad.subShapeCount(thin, "shell")).toBe(2);
+    expect(cad.getVolume(tube) - cad.getVolume(thin)).toBeGreaterThan(400);
+  });
+
+  it("two walls that fill a tube exactly leave no splinters", () => {
+    expect(() => shellSolid(cad, native(WIDE), 4, "none")).toThrow(TOO_THICK_MESSAGE);
+    expect(() => shellSolid(cad, imported([...WIDE, WIDE[0]], 64, 0), 4, "none")).toThrow(TOO_THICK_MESSAGE);
+  });
+
+  it("a cavity stays, however small, where there is room for it", () => {
+    const slim = shellSolid(cad, native(WIDE), 3.999, "none");
+    expect(cad.subShapeCount(slim, "shell")).toBe(2);
+    const block = cad.makeBox(30, 12, 30);
+    const frame = single(cad.cut(block, cad.translate(cad.makeBox(14, 12, 14), 8, 0, 8)));
+    const corners = shellSolid(cad, frame, 4.1, "none");
+    // Two walls fill its sides, but not its corners.
+    expect(cad.subShapeCount(corners, "shell")).toBe(5);
+    expect(cad.isValid(corners)).toBe(true);
+  });
+
   it("a wall wider than the neck of a body leaves no pit at its end, but is refused", () => {
     const solid = native([[0, 0], [3.3, 0], [1.7, 1.6], [1.7, 4.4], [3.3, 6], [0, 6]]);
     expect(() => shellSolid(cad, solid, 2, "bottom")).toThrow(TOO_THICK_MESSAGE);
