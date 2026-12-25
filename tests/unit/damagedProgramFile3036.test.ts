@@ -202,6 +202,22 @@ describe("a damaged program file is replaced when it is needed (#3036)", () => {
     await expect(loadProgramPart(load)).resolves.toBe("editor");
   });
 
+  it("two repairs of one file at once leave the server's file, also when the server fails for one of them", async () => {
+    const storage = cacheStorage({ "layerling-v1": { [CHUNK]: CUT } });
+    vi.stubGlobal("caches", storage.caches);
+    // The browser's locks: one after the other, over all tabs.
+    let last: Promise<unknown> = Promise.resolve();
+    vi.stubGlobal("navigator", { locks: { request: (_name: string, work: () => Promise<unknown>) => (last = last.then(work)) } });
+    let asked = 0;
+    // The first answer fails, and later than the second one arrives.
+    vi.stubGlobal("fetch", () => new Promise((resolve, reject) => {
+      if (++asked === 1) setTimeout(() => reject(new TypeError("Failed to fetch")), 30);
+      else setTimeout(() => resolve(script(WHOLE)), 5);
+    }));
+    expect(await Promise.all([repairProgramFile(chunkError("missing")), repairProgramFile(chunkError("missing"))])).toEqual([false, true]);
+    expect(storage.text("layerling-v1")).toBe(WHOLE);
+  });
+
   it("asks for nothing when a file merely did not arrive", async () => {
     const fetchFile = vi.fn();
     vi.stubGlobal("fetch", fetchFile);

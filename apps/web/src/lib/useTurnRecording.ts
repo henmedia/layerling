@@ -91,7 +91,12 @@ export function useTurnRecording({ allowed, projectName, plateIds, download }: {
     setPercent(0);
     setState({ phase: "running" });
     try {
-      if (format === "video" && (await turnVideoKind()) === null) throw new TurnNoVideoError();
+      if (format === "video") {
+        const kind = await turnVideoKind();
+        // Asked again where the code had not loaded before: the menu then says what this browser writes.
+        setVideoKind(kind);
+        if (kind === null) throw new TurnNoVideoError();
+      }
       const made = await recordTurn(format, {
         signal: abort.signal,
         onProgress: (share) => setPercent(Math.min(99, Math.floor(share * 100))),

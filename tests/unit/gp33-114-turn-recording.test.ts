@@ -85,6 +85,8 @@ describe("saving the turn (Discussion #3031)", () => {
     window.removeEventListener("layerling:program-file-missing", missing);
     code.loads = true;
     await act(async () => { await expect(hold.now.save("video")).resolves.toMatchObject({ fileName: "Cup.mp4", format: "mp4" }); });
+    // The menu, open again in the same presentation, names the format now.
+    expect(hold.now.videoKind).toBe("mp4");
   });
 
   it("still says so of a browser that cannot", async () => {
