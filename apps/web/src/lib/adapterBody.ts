@@ -10,6 +10,7 @@ import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import { canonicalizeShape, withHoleMode } from "@/lib/workplaneShapes";
+import { freeManifold, noteManifoldFault } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -168,7 +169,7 @@ function readEnd(runtime: ManifoldToplevel, solid: ManifoldSolid, shape: Workpla
       middle: place(centroid(outline)),
     };
   } finally {
-    free.forEach((value) => value.delete?.());
+    free.forEach(freeManifold);
   }
 }
 
@@ -469,7 +470,7 @@ function passageOutline(runtime: ManifoldToplevel, end: End, options: AdapterOpt
     const clean = keep(drawnIn.simplify(0.002));
     loops = (clean.toPolygons() as Vec2[][]).filter((points) => points.length > 2 && signedArea(points) > 0.1);
   } finally {
-    free.forEach((value) => value.delete?.());
+    free.forEach(freeManifold);
   }
   if (!loops.length) throw new AdapterError("wallTooThick", name);
   const largest = loops.reduce((best, points) => (signedArea(points) > signedArea(best) ? points : best));
@@ -553,8 +554,9 @@ export async function adapterForShapes(targets: readonly WorkplaneShape[], given
     };
   } catch (error) {
     if (error instanceof AdapterError) return fail(error.code, error.body);
+    noteManifoldFault(error);
     return fail("kernel", undefined, error instanceof Error ? error.message : String(error ?? ""));
   } finally {
-    Array.from(new Set(created)).forEach((value) => value.delete?.());
+    Array.from(new Set(created)).forEach(freeManifold);
   }
 }

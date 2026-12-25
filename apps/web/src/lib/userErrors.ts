@@ -1,5 +1,5 @@
 import { hollowGridSettings } from "@/lib/hollowGridLimits";
-import { getLanguage, isInterfaceSentence, shownNumber, t } from "@/lib/i18n";
+import { getLanguage, isInterfaceSentence, numberLocale, shownNumber, t } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/messages.en";
 
 /*
@@ -11,7 +11,7 @@ import type { MessageKey } from "@/lib/messages.en";
  */
 
 function denseTriangleCounts(match: RegExpMatchArray) {
-  const format = new Intl.NumberFormat(getLanguage());
+  const format = new Intl.NumberFormat(numberLocale());
   return { triangles: format.format(Number(match[1])), limit: format.format(Number(match[2])) };
 }
 
@@ -24,6 +24,10 @@ type ErrorRule = {
 export const ERROR_RULES: ErrorRule[] = [
   // A design from a newer layerling with something this one does not know yet (lylProject.ts).
   { pattern: /^This design was saved with layerling ([\d.]+), newer than this layerling ([\d.]+)/, key: "error.newerDesign", values: (m) => ({ saved: m[1], current: m[2] }) },
+  // A .lyl file that cannot be opened (lylProject.ts): saved by a newer layerling, something else altogether, or cut short.
+  { pattern: /requires a newer layerling/, key: "error.lylNewer" },
+  { pattern: /^This file is not a layerling project$|^\.lyl file is not a valid package$|^\.lyl package is missing project\.json$/, key: "error.lylForeign" },
+  { pattern: /^\.lyl file is empty$|^\.lyl package (is missing its ZIP directory$|directory (is|entry is) (truncated|malformed)$)|^(project\.json|Legacy JSON project) is malformed$|^Could not expand \.lyl package:|^'[^']+' (is damaged|holds more than its directory says)$|failed its integrity check$/, key: "error.lylDamaged" },
   // Saving a design in the browser (page.tsx): too big for the project file, or no room left
   { pattern: /exceeds the 64 MB project file limit|too many stored assets for the project format|too many undo states for the project format/i, key: "error.projectTooLarge" },
   // One mesh, one body's edges or one stored file too big for the format: the history is not what is in the way.
@@ -36,7 +40,7 @@ export const ERROR_RULES: ErrorRule[] = [
     pattern: /Drawing views support up to ([\d,]+) triangles; these views have ([\d,]+)/i,
     key: "error.drawingTooManyTriangles",
     values: (m) => {
-      const format = new Intl.NumberFormat(getLanguage());
+      const format = new Intl.NumberFormat(numberLocale());
       return { limit: format.format(Number(m[1].replace(/,/g, ""))), count: format.format(Number(m[2].replace(/,/g, ""))) };
     },
   },
@@ -127,8 +131,9 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /memory fault and reset|incomplete validation function/i, key: "edge.errorKernelMemoryFault" },
   { pattern: /ran out of room and was restarted/i, key: "edge.errorKernelRestart" },
   // The kernel's memory gave out elsewhere, as in a STEP export: the browsers' own words for it (Chrome, Safari, Firefox,
-  // then the C++ library's). They came up raw; the sentence above speaks of the edge tool.
-  { pattern: /memory access out of bounds|out of bounds memory access|\bindex out of bounds|cannot enlarge memory|\bbad_alloc\b/i, key: "error.outOfMemory" },
+  // then the C++ library's). They came up raw; the sentence above speaks of the edge tool. "Aborted()" without a reason is
+  // the solid kernel's own word for an allocation that failed; with one it is a load that did.
+  { pattern: /memory access out of bounds|out of bounds memory access|\bindex (?:is )?out of bounds|cannot enlarge memory|\bbad_alloc\b|^Aborted\((?:OOM)?\)/i, key: "error.outOfMemory" },
   // An outward fillet or chamfer (Discussion #2775, cadOutwardEdge.ts); the edge panel says the same (cadModifierRuntime).
   { pattern: /outward fillet or chamfer needs a flat face/i, key: "edge.outwardFlatFaceOnly" },
   { pattern: /outward fillet or chamfer cannot be built/i, key: "edge.outwardFailed" },

@@ -3,7 +3,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  DELETED_DESIGN_PREFIX, isDesignMarkedDeleted, joinDesignLists, markDesignsDeleted, pruneDeletedDesignMarks, sameListBesidesTimes, stampChangedCards, withDesignsOfOtherTabs, withNewerCard,
+  DELETED_DESIGN_PREFIX, isDesignMarkedDeleted, joinDesignLists, markDesignsDeleted, mergedForStorage, pruneDeletedDesignMarks, sameListBesidesTimes, stampChangedCards, stampChangedFiles, withDesignsOfOtherTabs, withNewerCard, withNewerState,
 } from "@/lib/designListStorage";
 import { joinDesignFolders, moveDesignFolder, normalizeDesignFolders, renameDesignFolder, stampChangedFolders, type DesignFolder } from "@/lib/designFolders";
 
@@ -38,6 +38,27 @@ describe("the list of designs with several tabs open (#3049)", () => {
     expect(withNewerCard(onServer, { ...renamed, sharedProject: { fileName: "New.lyl", revision: "r2" } })).toBe(onServer);
     const same = card("a", { folderId: null });
     expect(stampChangedCards([card("a")], [same], 100)[0]).toBe(same);
+  });
+
+  /* Antigravity's second round, gap 5a: taken off the server at 30, a rename from before it was tied took the name back. */
+  it("a name from before a design was taken off the server is an older one, one from after it wins, whichever tab joins", () => {
+    const off = { ...card("a", { name: "From the server", folderId: null }), sharedAt: 30 };
+    const both = (other: Card & { sharedAt?: number }) => [withNewerState(off, other), withNewerState(other, off)].map(({ name, folderId }) => [name, folderId ?? null]);
+    const earlier = { ...card("a", { name: "Earlier", folderId: "f", cardAt: 10 }), sharedAt: 0 };
+    expect(both(earlier)).toEqual([["From the server", null], ["From the server", null]]);
+    const [later] = stampChangedCards([earlier], [{ ...earlier, name: "Later" }], 40);
+    expect(both(later)).toEqual([["Later", "f"], ["Later", "f"]]);
+    // Named again in the tab that took it off, by a clock that runs behind.
+    const [again] = stampChangedCards([off], [{ ...off, name: "Again" }], 5);
+    expect(again.cardAt).toBe(31);
+    expect([withNewerState(again, earlier), withNewerState(earlier, again), withNewerState(off, again)].map(({ name }) => name)).toEqual(["Again", "Again", "Again"]);
+    // A tab that runs an older layerling names no time at all.
+    const untold = card("a", { name: "Earlier" });
+    for (const known of [off, { ...off, cardAt: 10 }]) expect([withNewerState(untold, known), withNewerState(known, untold)].map(({ name }) => name)).toEqual(["From the server", "From the server"]);
+    // A tab that still has it on the server hears that it no longer is, with its name.
+    const tied = { ...card("a", { name: "Tied", cardAt: 35 }), sharedAt: 20, sharedProject: { fileName: "Tied.lyl", revision: "r1" } };
+    expect(withNewerState(tied, off)).toMatchObject({ name: "From the server", sharedAt: 30 });
+    expect(withNewerState(tied, off).sharedProject).toBeUndefined();
   });
 
   it("a mark per deleted design; one that does not fit is reported, an old one goes", () => {
@@ -191,5 +212,166 @@ describe("the start page with a second tab (#3049)", () => {
     localStorage.setItem(`${DELETED_DESIGN_PREFIX}f`, String(Date.now()));
     await otherTab(FOLDERS, JSON.stringify([folder("f"), folder("g", { parentId: "f" })]));
     expect(folders()).toEqual([folder("g")]);
+  });
+
+  /* Antigravity's second round, gap 5b: a folder the other tab put into the deleted one went to the top level with that tab's next write. */
+  it("deleting a folder moves out what another tab put in there meanwhile, and that tab's next list leaves it there", async () => {
+    await otherTab(FOLDERS, JSON.stringify([folder("top"), folder("f", { parentId: "top", changedAt: 5 }), folder("g")]));
+    // Written by the other tab, and this one has not heard of it yet.
+    const theirs = [folder("top"), folder("f", { parentId: "top", changedAt: 5 }), folder("g", { parentId: "f", changedAt: 7 }), folder("new", { parentId: "f" })];
+    localStorage.setItem(FOLDERS, JSON.stringify(theirs));
+    const click = (find: () => HTMLElement | null | undefined) => act(async () => { find()!.click(); await new Promise((done) => setTimeout(done, 30)); });
+    const cardOf = (name: string) => [...host.querySelectorAll(".local-folder-card")].find((entry) => entry.querySelector(".project-card-title")?.textContent === name);
+    await click(() => cardOf("top")?.querySelector<HTMLElement>(".project-card-open"));
+    await click(() => cardOf("f")?.querySelector<HTMLElement>(".project-menu-trigger"));
+    await click(() => [...cardOf("f")!.querySelectorAll<HTMLElement>("[role=menuitem]")].at(-1));
+    await click(() => document.querySelector<HTMLElement>(".dashboard-confirm-delete"));
+    const parents = () => Object.fromEntries(folders().map((entry) => [entry.id, entry.parentId]));
+    expect(parents()).toEqual({ top: null, g: "top", new: "top" });
+    await otherTab(FOLDERS, JSON.stringify(theirs));
+    expect(parents()).toEqual({ top: null, g: "top", new: "top" });
+  });
+
+  /* gp33-126 (Antigravity D2): what this tab has newer of a design is not taken back by another tab's older list. */
+  const tied = (revision: string) => ({ fileName: "a.lyl", revision, path: "" });
+  const one = (id = "a") => (JSON.parse(localStorage.getItem(KEY) ?? "[]") as Array<Record<string, unknown>>).find((entry) => entry.id === id)!;
+
+  it("a list with an older state of a design does not take the newer one back, and the two are quiet after one write", async () => {
+    await otherTab(KEY, JSON.stringify([design("a", { revision: 9, shapes: 4, placementElevation: 12 }), design("b")]));
+    writes = 0;
+    await otherTab(KEY, JSON.stringify([design("a", { revision: 5, shapes: 2 }), design("b", { name: "Renamed", cardAt: 7 })]));
+    expect(one()).toMatchObject({ revision: 9, shapes: 4, placementElevation: 12 });
+    expect(one("b").name).toBe("Renamed");
+    // The other tab's write, and the one that puts the newer state back. Taken over there and sent again it changes nothing.
+    expect(writes).toBe(2);
+    await otherTab(KEY, localStorage.getItem(KEY)!);
+    expect(writes).toBe(3);
+  });
+
+  it("a design put on the server stays tied to its file, whichever tab writes the list last", async () => {
+    await otherTab(KEY, JSON.stringify([design("a", { sharedAt: 50, sharedProject: tied("r2"), name: "On the server" }), design("b", { sharedAt: 0 })]));
+    await otherTab(KEY, JSON.stringify([design("a", { sharedAt: 0 }), design("b", { sharedAt: 0 })]));
+    expect(one()).toMatchObject({ sharedProject: tied("r2"), name: "On the server", sharedAt: 50 });
+    await otherTab(KEY, JSON.stringify([design("a", { sharedAt: 40, sharedProject: tied("r1") }), design("b", { sharedAt: 0 })]));
+    expect(one().sharedProject).toEqual(tied("r2"));
+    // Taken into the browser there, later: tied to nothing from now on.
+    await otherTab(KEY, JSON.stringify([design("a", { sharedAt: 60 }), design("b", { sharedAt: 0 })]));
+    expect(one().sharedProject).toBeUndefined();
+  });
+
+  it("a folder deleted here: a design another tab has just moved into it goes up into the folder it lay in, not to the top level", async () => {
+    await otherTab(FOLDERS, JSON.stringify([folder("f"), folder("g"), folder("in", { parentId: "f" })]));
+    await act(async () => {
+      // Written by the other tab a moment ago: the design moved into "in", which lies in "g" by now. This tab has not heard of it.
+      localStorage.setItem(KEY, JSON.stringify([design("a", { folderId: "in", cardAt: 9 }), design("b")]));
+      localStorage.setItem(FOLDERS, JSON.stringify([folder("f"), folder("g"), folder("in", { parentId: "g", changedAt: 9 })]));
+    });
+    const card = (name: string) => [...host.querySelectorAll<HTMLElement>(".local-folder-card")].find((entry) => entry.getAttribute("title")?.split("\n")[0] === name)!;
+    await act(async () => card("f").querySelector<HTMLButtonElement>("button")!.click());
+    await act(async () => card("in").querySelector<HTMLButtonElement>(".project-menu-trigger")!.click());
+    await act(async () => card("in").querySelector<HTMLButtonElement>("button.delete")!.click());
+    await act(async () => {
+      document.querySelector<HTMLButtonElement>("[aria-labelledby=delete-local-folder-title] .dashboard-confirm-delete")!.click();
+      await new Promise((done) => setTimeout(done, 30));
+    });
+    expect(folders().map((entry) => entry.id).sort()).toEqual(["f", "g"]);
+    expect(stored().find((entry) => entry.id === "a")?.folderId).toBe("g");
+  });
+
+  it("a tab with an older layerling says nothing of the time: the file it names is taken, as before, and nobody writes forever", async () => {
+    await otherTab(KEY, JSON.stringify([design("a", { sharedAt: 50, sharedProject: tied("r2") }), design("b", { sharedAt: 0 })]));
+    writes = 0;
+    const older = JSON.stringify((JSON.parse(localStorage.getItem(KEY)!) as Array<Record<string, unknown>>)
+      .map(({ sharedAt: _time, ...entry }) => (entry.id === "a" ? { ...entry, sharedProject: tied("r3") } : entry)));
+    await otherTab(KEY, older);
+    expect(one().sharedProject).toEqual(tied("r3"));
+    expect(writes).toBe(1);
+    expect(localStorage.getItem(KEY)).toBe(older);
+  });
+});
+
+describe("two tabs that both change designs, with news on its way (gp33-126)", () => {
+  type Design = Card & { revision: number; shapes: number; updatedAt: number; sharedAt?: number; sharedProject?: { fileName: string; revision: string } };
+  /** The browser's small storage and the tabs on it; a tab hears of a write only when its turn comes. */
+  function browser(first: Design[]) {
+    let stored = JSON.stringify(first);
+    let writes = 0;
+    const tabs = [0, 1].map(() => ({ list: JSON.parse(stored) as Design[], known: stored, waiting: [] as string[], busy: false }));
+    const read = () => JSON.parse(stored) as Design[];
+    /** The effect that saves the list. */
+    const save = (at: number) => {
+      const tab = tabs[at];
+      const storedById = new Map(read().map((entry) => [entry.id, entry]));
+      const mine = tab.list.map((entry) => ({ ...mergedForStorage(entry, storedById.get(entry.id)) }));
+      const next = JSON.stringify(mine);
+      if (sameListBesidesTimes(tab.known, next)) return;
+      stored = next;
+      tab.known = next;
+      tab.list = mine;
+      writes += 1;
+      tabs[1 - at].waiting.push(next);
+    };
+    const hear = (at: number) => {
+      const tab = tabs[at];
+      const heard = tab.waiting.shift();
+      if (heard === undefined) return false;
+      tab.known = stored;
+      const listed = joinDesignLists(read(), JSON.parse(heard) as Design[], never);
+      tab.list = joinDesignLists(listed, tab.list, never);
+      save(at);
+      return true;
+    };
+    return {
+      tabs,
+      change(at: number, id: string, how: (entry: Design) => Design, now: number) {
+        const before = tabs[at].list;
+        tabs[at].list = stampChangedCards(before, stampChangedFiles(before, before.map((entry) => (entry.id === id ? how(entry) : entry)), now), now);
+        save(at);
+      },
+      hear,
+      writes: () => writes,
+      stored: read,
+    };
+  }
+  const shown = (list: Design[]) => list.map((entry) => [entry.id, entry.name, entry.folderId ?? null, entry.revision, entry.shapes, entry.sharedProject?.revision ?? null]).sort();
+
+  it("every last change is in both, and they become quiet", () => {
+    let seed = 7;
+    const random = (below: number) => {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      return (seed >> 8) % below;
+    };
+    let most = 0;
+    for (let round = 0; round < 3000; round += 1) {
+      const here = browser(["a", "b", "c"].map((id) => ({ ...card(id), revision: 1, shapes: 1, updatedAt: 1, sharedAt: 0 })));
+      const last: Record<string, { name: string; file: string | null; revision: number }> = { a: { name: "a", file: null, revision: 1 }, b: { name: "b", file: null, revision: 1 }, c: { name: "c", file: null, revision: 1 } };
+      let now = 10;
+      for (let step = 0; step < 12; step += 1) {
+        const at = random(2);
+        const id = "abc"[random(3)];
+        now += 1;
+        const what = random(5);
+        if (what === 0) {
+          here.change(at, id, (entry) => ({ ...entry, revision: now, shapes: now, updatedAt: now }), now);
+          last[id].revision = now;
+        } else if (what === 1) {
+          here.change(at, id, (entry) => ({ ...entry, sharedProject: { fileName: `${id}.lyl`, revision: `r${now}` } }), now);
+          last[id].file = `r${now}`;
+        } else if (what === 2) {
+          here.change(at, id, (entry) => ({ ...entry, sharedProject: undefined }), now);
+          // Nothing changed in a tab that has not heard of the file: then it stays.
+          last[id].file = here.tabs[at].list.find((entry) => entry.id === id)!.sharedAt === now ? null : last[id].file;
+        } else here.hear(at);
+      }
+      const before = here.writes();
+      let turns = 0;
+      while ((here.hear(random(2)) || here.hear(0) || here.hear(1)) && turns < 60) turns += 1;
+      expect(turns, `round ${round}`).toBeLessThan(60);
+      most = Math.max(most, here.writes() - before);
+      expect(shown(here.tabs[0].list), `round ${round}`).toEqual(shown(here.tabs[1].list));
+      expect(shown(here.stored()), `round ${round}`).toEqual(shown(here.tabs[0].list));
+      for (const entry of here.stored()) expect([entry.revision, entry.sharedProject?.revision ?? null], `round ${round} ${entry.id}`).toEqual([last[entry.id].revision, last[entry.id].file]);
+    }
+    expect(most).toBeLessThan(12);
   });
 });

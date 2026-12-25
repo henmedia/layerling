@@ -57,6 +57,9 @@ export type LooseBricks = {
   plaster: Float64Array | null;
 };
 
+/** The names a loose brick and the plaster are stored under; shown in the person's language (shapeCatalog.ts, displayShapeName). */
+export const LOOSE_BRICK_NAME = "Loose brick";
+export const LOOSE_PLASTER_NAME = "Plaster over bricks";
 /** More bodies than this in one bundle make the editor slow to work with. */
 export const LOOSE_BRICKS_MAX = 1500;
 /** How far a brick reaches into the wall, mm, so that a slicer joins the two; at most half a joint, or it would reach into the brick round the corner. */
@@ -203,7 +206,7 @@ export function looseBricks(runtime: ManifoldToplevel, positions: ArrayLike<numb
     for (const { wall, id, whole, min, max } of flats) {
       const [lo, hi] = wall.upright ? shared : [min[1], max[1]];
       const corners = wall.corners.filter((corner) => laid.has(corner.other));
-      const strips = wall.edges.filter((edge) => laid.has(edge.other)).flatMap((edge) => edgeStrip(edge, wall, id, walls[edge.other], s.depth, s.brickJoint / 2));
+      const strips = wall.edges.filter((edge) => laid.has(edge.other)).flatMap((edge) => edgeStrip(edge, wall, id, walls[edge.other], s.depth, joint0 / 2));
       const open = strips.length ? keep(whole.subtract(keep(new runtime.CrossSection(strips, "NonZero")))) : whole;
       const courses = coursesOf(lo - joint0 / 2, hi + joint0 / 2, s, wall.upright ? 0 : id + 1);
       const from = min[0] - joint0 / 2, width = max[0] - min[0] + joint0;
@@ -239,7 +242,7 @@ export function looseBricks(runtime: ManifoldToplevel, positions: ArrayLike<numb
             })) continue;
             // Laid unevenly a brick lies up to half the depth deeper, as the relief's bricks do.
             const stands = s.depth * (1 - s.brickVary * BRICK_VARY_DEPTH * hash3(k + id * 7919, j, s.seed));
-            const embed = Math.min(EMBED, half);
+            const embed = Math.min(EMBED, half, joint0 / 2);
             const outline = part.area() > w * h * (1 - 1e-6) ? null : part.simplify(1e-4);
             if (outline) keep(outline);
             bricks.push({
@@ -347,8 +350,19 @@ function atCorner(runtime: ManifoldToplevel, keep: (section: CrossSection) => Cr
     const end = side > 0 ? max[0] : min[0];
     const gap = side * (at - end);
     if (gap < -1e-3 || gap > 2 * half + SLIVER) return piece;
-    const on = boxed(runtime, Math.min(end - side * 1e-3, at + side * depth), Math.max(min[1], corner.from), Math.max(end - side * 1e-3, at + side * depth), Math.min(max[1], corner.to));
-    return on ? keep(piece.add(keep(on))) : piece;
+    const tip = at + side * depth;
+    // As high as the brick is at its end: under a roof with bricks it is cut along the slope, and lower there; an opening
+    // at the corner cuts it in two there.
+    const on = piece.toPolygons().flatMap((ring) => ring.flatMap(([u, v], k): Vec2[][] => {
+      const [u2, v2] = ring[(k + 1) % ring.length];
+      if (Math.abs(u - end) > 1e-5 || Math.abs(u2 - end) > 1e-5) return [];
+      const [low, high] = [Math.max(Math.min(v, v2), corner.from), Math.min(Math.max(v, v2), corner.to)];
+      if (!(high - low > 1e-3)) return [];
+      // A little of it lies in the brick, so the two become one outline.
+      const part: Vec2[] = [[end, low], [tip, low], [tip, high], [end, high], [end - side * 1e-3, (low + high) / 2]];
+      return [side > 0 ? part : part.reverse()];
+    }));
+    return on.length ? keep(piece.add(keep(new runtime.CrossSection(on, "NonZero")))) : piece;
   }
   const back = corner.outward ? (right ? 2 * half : backFromEdge(half, corner.bend)) : depth * corner.bend + (right ? 2 * half : half);
   const off = boxed(runtime, Math.min(at - side * back, at + side * 1e-3), min[1] - 1, Math.max(at - side * back, at + side * 1e-3), max[1] + 1);

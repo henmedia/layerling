@@ -264,6 +264,8 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 {{ui:surfaceTexture.bricks}}で{{ui:inspector.surfacePatternPart}}をオンにすると、{{ui:inspector.surfaceBrickLoose}}でレンガを 1 個ずつ別のボディにできます。もとのボディはそのまま残り、レンガの間に目地として見えます。バンドルを開くと、レンガを個別に移動、着色、角丸め、削除できます。STEP ファイルでも正確な形のままです。{{ui:inspector.surfaceBrickSizes}}を上げると、粗い石のブロックのようにレンガと段の大きさが変わります。個別のレンガは平らな面だけに並び、最大 1500 個です。手で変更したレンガがあるときは、すべて並べ直す前にエディターが確認します。
 
+![窓のある壁と個別のレンガ。角のいくつかを取り除き、1 個を前に出し、2 個を別の色にしています。](shot:loose-bricks)
+
 {{ui:inspector.surfaceBrickPlaster}}を上げると、個別のレンガの上に古いしっくいの層ができ、不規則にはがれた部分からレンガが見えます。{{ui:inspector.surfaceBrickPlasterHole}}ではがれた部分の大きさ、{{ui:inspector.surfaceBrickPlasterDepth}}でレンガより張り出す量を決めます。しっくいは別のパーツなので、別の色で印刷できます。
 
 {{ui:surfaceTexture.timber}}と{{ui:surfaceTexture.stones}}は、鉄道模型やジオラマの建物などに向いています。{{ui:surfaceTexture.timber}}は壁から木のはりを浮き立たせ、あいだのしっくいを低くします。{{ui:inspector.surfaceSpacingTimber}}の間かくで柱が立ち、{{ui:inspector.surfaceTimberHeight}}の階ごとに土台とはりがあり、そのあいだに{{ui:inspector.surfaceTimberRails}}が通ります。{{ui:inspector.surfaceTimberBracing}}で枠の中にどれくらい木を入れるか選べます。{{ui:surfaceTexture.timberBraces}}は両はしから真ん中へ斜めに伸び、{{ui:surfaceTexture.timberCross}}はいちばん下の横木の下に入り、{{ui:surfaceTexture.timberKnee}}は上の角に入り、{{ui:surfaceTexture.timberMixed}}は古い家のように両はしに斜めのすじかい、あいだに X 字や角のすじかいを入れます。{{ui:inspector.surfaceTimberBeam}}と{{ui:inspector.surfaceDepthTimber}}ではりの幅と高さを決め、{{ui:inspector.surfaceTimberGrain}}で木目を付けられます。0 % で木目なし、50 % より下では細かい線がいくつも入り、それより上では太くて深い 2 本のみぞになって、かんなをかけた木からあらい板まで作れます。レンガと同じように、区画と階は下の角から上に向かって丸ごと収まるように少し調整されます。{{ui:surfaceTexture.stones}}はいろいろな大きさの石をざっくり段に積んだ古い石垣を作り、しっくいの目地が低く、石がそれぞれ少しずつふくらみます。{{ui:inspector.surfaceStoneRound}}は角のとがった割り石（0 %）から丸い川原の石（100 %）まで変えられ、{{ui:inspector.surfaceStoneVary}}、{{ui:inspector.surfaceBrickJoint}}、{{ui:inspector.surfaceSeed}}で石の大きさのちがい、目地の幅、並び方を決めます。どちらも 1 色の形だけなので、{{ui:inspector.surfacePatternPart}}を使うと木のはりや石だけを 2 色目の別パーツにできます。{{ui:surfaceTexture.allRound}}でゆるく曲がった壁に付けると、れんが、木骨組み、石積み、四角、三角は 45° までかたむいた面でも目地にそってきれいに切られます。そこでは模様を正面から見るので、れんがは少し長くなります。
@@ -524,7 +526,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 - {{ui:prop.width}}と{{ui:prop.height}}は、いつも閉じた卵の寸法です。2 つのパーツを横に並べると、もっと場所を取ります。{{ui:prop.eggWidest}}は、底からどの高さで卵が最も太くなるかを決めます。{{ui:prop.eggBase}}があると安定して立ちます。ないと、一体の卵はビルドプレートにほとんど触れません。{{ui:prop.eggHole}}は先端を通るひも用の穴で、一体の卵では下まで貫通します。
 - 2 つの半分は最も太い位置で分かれます。{{ui:eggParts.screw}}：ねじで留まります（{{ui:prop.pitch}}でねじ山の粗さが決まります）。{{ui:eggParts.slip}}：摩擦で留まります。{{ui:eggParts.click}}：突起が溝にパチンとはまります。このような卵は幅 20 mm 以上、高さ 30 mm 以上で、それより小さい卵はこの大きさまで拡大されます。
-- {{ui:prop.eggNeck}}は下半分が上半分に入る深さで、首が長いほどしっかり留まります。{{ui:prop.bearingClearance}}は両者の片側のすき間です。きつければ大きく、ゆるければ小さくします。新しい卵では、はめあいテスト（3D プリントの準備の章にあります）でプリンターの誤差を測ってあるときはその値から始まり、測っていなければ 0.2 mm から始まります。
+- {{ui:prop.eggNeck}}は下半分が上半分に入る深さで、首が長いほどしっかり留まります。{{ui:prop.bearingClearance}}は両者の片側のすき間です。きつければ大きく、ゆるければ小さくします。新しい卵では、はめあいテスト（3D プリントの準備の章にあります）でプリンターの誤差を測ってあるときはその値から始まり、測っていなければ 0.2 mm から始まります。差し込み式の半分どうしは摩擦だけで留まるため、その半分の値から始まります。はめ込み式の固さを決めるのはすき間ではなく{{ui:prop.eggBead}}です。はまらなければ小さく、外れやすければ大きくします。
 - {{ui:eggParts.crack}}：溝が卵のまわりをジグザグに一周します。{{ui:prop.eggCrackWidth}}と{{ui:prop.eggCrackDepth}}で調整します。{{ui:eggParts.broken}}：ギザギザの縁が互いにかみ合う、中空の 2 つの殻です。殻どうしを留める仕組みはありません。どちらの場合も、{{ui:prop.eggTeeth}}、{{ui:prop.eggToothHeight}}、{{ui:prop.eggCrackAt}}でひびの形が決まります。
 
 半分や殻は、すぐ印刷できるように横に並びます。{{ui:inspector.separateParts}}で 2 つのオブジェクトになります。どちらもすでに中空で、厚さは{{ui:prop.bentTubeWall}}で決まります。どの形でも卵は正確なボディで、STEP エクスポートでもそのように書き出されます。一体の卵は{{ui:editor.tool.hollow}}で中空にします。ひびがある卵で壁を{{ui:shell.direction.inward}}作ると、三角形のメッシュになります。

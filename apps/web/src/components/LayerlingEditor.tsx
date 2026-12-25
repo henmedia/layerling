@@ -43,7 +43,7 @@ import { GRIDFINITY_LABEL_OUTSIDE_KEYS, GRIDFINITY_SWALLOWTAIL_KEY_THICKNESS, MI
 import { gridfinityLabelLayout, gridfinityLabelSlot, gridfinityLabelWithText, gridfinityLabelsToFollow, gridfinityLabelsTooLow, gridfinitySceneWithLabelsFollowed, gridfinitySwapLabelPlateSizes, gridfinitySwapLabelPlates, gridfinitySwapLabelShapes } from "@/lib/gridfinitySwapLabelShapes";
 import { shellWallsSource } from "@/components/workplane/ShellWallsOverlay";
 import { clearPendingHistoryMeshRelief } from "@/lib/historyMeshRelief";
-import { forgetGroupDisplayMeshes } from "@/components/workplane/viewportShapeObjects";
+import { clearDecodedImagePlates, forgetGroupDisplayMeshes } from "@/components/workplane/viewportShapeObjects";
 import { coloredGroupAsPaintedBody, lostItsColors, meshExportFileInColors as meshExportFileOffThread, movesEveryFace, readyForGroupColors, separateMeshPartsInColors as separateMeshParts, splitShapesByPlaneInColors as splitShapesByPlaneOffThread, withGroupColorBack, withGroupColorsAsPaint, withPaintedColorBack, withPaintSince } from "@/components/workplane/groupColorsAsPaint";
 import { DEFAULT_THREAD_PROFILE, defaultThreadHeadHeight, normalizeThreadHeadHeight, threadHeadHeightAfter, type ThreadSettings, threadCollarFields, threadCollarSettings, threadGripFields, threadGripSettings, threadDriveFields, threadDriveSettings, threadDriveSizeAfter, threadNaturalFootprint, threadNaturalHeight, threadSettings, threadStandardSize } from "@/lib/threadGeometry";
 import { textOffsetAsFill } from "@/lib/textFillChoice";
@@ -127,7 +127,7 @@ import { isUChannel, newUChannelLid, uChannelLidOf, uChannelLidPlay, withTheirLi
 import { DEFAULT_SBC_BOARD, MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
 import { DEFAULT_QR_WIDTH, MAX_QR_HEIGHT, MAX_QR_WIDTH, MIN_QR_ENGRAVED_PLATE_THICKNESS, MIN_QR_HEIGHT, MIN_QR_WIDTH, QR_BYTE_CAPACITY, QR_ERROR_CORRECTIONS, QR_STYLES, normalizeQrSettings, qrByteLength, qrMatrix, qrModuleSize, qrModuleTooSmall, qrTextFits, type QrCodeSettings, type QrErrorCorrection, type QrStyle } from "@/lib/qrCode";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT, picturePixels, type IconSource } from "@/lib/pictureIcon";
-import { forgetManifoldRuntime, loadedManifoldRuntime, manifoldRevision, onManifoldReady } from "@/lib/manifoldHandle";
+import { forgetManifoldRuntime, loadedManifoldRuntime, manifoldFaults, manifoldRevision, onManifoldReady } from "@/lib/manifoldHandle";
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
 import { SKETCH_POLYGON_DEFAULT_SIDES, SKETCH_STAR_DEFAULT_INNER_PERCENT, sketchPrimitiveGeometry, sketchPrimitiveStartSize } from "@/lib/sketchPrimitives";
 import { cloneSketchProfile, orderedSketchPaths, sketchWithPointMode, sketchWithSplitPoints, withSmoothHandlesAfterRemoval, withSmoothSketchHandles } from "@/lib/sketchSmoothHandles";
@@ -438,7 +438,7 @@ import { FACE_SKETCH_DEPTH, MAX_SECTION_SKETCH_SEGMENTS, outlineSketchProfile, s
 import { workplaneOutlineLoops } from "@/lib/outlineSketch";
 import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_VIEW_FACE, sectionSvgDocument, sliceMeshContours } from "@/lib/sectionSvg";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, MeasurementAccuracy, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
-import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
+import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, measuredForView, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
 import { withIdleSettingNote } from "@/lib/mcpIdleSettings";
 import { cutResultAnswer, cutResultNotice, cutResultWarning, joinedCutNews, type CutResultNews } from "@/lib/cutResultNotice";
 import { meshComponentShape, SEPARATE_PARTS_VERTEX_TOLERANCE } from "@/lib/separatedParts";
@@ -452,11 +452,12 @@ import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenW
 import { HOLLOW_GRID_PLAIN_ONLY, HollowGridRefusal, notOnGrid } from "@/lib/hollowGridLimits";
 import { exactBehindMesh, hollowAskOf, hollowedAsMesh, KernelRefusals, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
-import { adapterForShapesOffThread, buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
+import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
+import { BLEND_DETAILS, BLEND_RADIUS } from "@/lib/blendLimits";
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
-import { clearMergedPlainGroupContentCache, cutterReachesBody, expandBundles, exportBundleScopeOf, cloneAsGroupChild, closedMeshSolid, shapeToManifoldSolid, splitShapesIntoPieces, splitShapesIntoGrid, withLooseDowelsClear, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, rebuiltGroupFinish, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, groupOpensAsDrawn, openEdgesAddedByEdgeTreatment, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
+import { clearMergedPlainGroupContentCache, cutterReachesBody, expandBundles, exportBundleScopeOf, cloneAsGroupChild, closedMeshSolid, shapeToManifoldSolid, splitShapesIntoPieces, splitShapesIntoGrid, withLooseDowelsClear, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canBlendShapes, type BlendBuildOptions, canHullShapes, buildHullShapeFromSelection, groupedShape, rebuiltGroupFinish, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, groupOpensAsDrawn, openEdgesAddedByEdgeTreatment, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
 import { boundsOverlap, meshBounds } from "@/lib/exportUnion";
 import { handleViewArrowKey } from "@/lib/viewArrowKeys";
 import { createKeyRepeatBatch } from "@/lib/keyRepeatBatch";
@@ -3010,7 +3011,7 @@ function partsApartFromCavities(mesh: MeshData) {
   return withCavitiesJoined(mesh, components, SEPARATE_PARTS_VERTEX_TOLERANCE, weld).length;
 }
 
-function separablePartCount(shape: WorkplaneShape) {
+export function separablePartCount(shape: WorkplaneShape) {
   // A hole with loose pieces (the dimples of a lid, one hole of six small ones) comes apart like a body (Discussion #2568).
   if (bodyLocked(shape)) return 0;
   // A vase is one body (moulded legs belong to it): counting the parts of its hundreds of thousands of triangles after
@@ -3026,8 +3027,11 @@ function separablePartCount(shape: WorkplaneShape) {
     const fontState = builtPartFontState(shape);
     const known = keep ? builtPartCounts.find((entry) => entry.fontState === fontState && sameShapeApartFromPlacement(entry.shape, shape)) : undefined;
     if (known) return known.count;
-    const count = partsApartFromCavities(meshForShape(shape));
-    if (keep) builtPartCounts.push({ shape: { ...shape }, count, fontState });
+    // Counted while the page is drawn, and again with each kernel that arrives: one that breaks on the body is no reason
+    // to take the page down, nor to break the next one for ever. A count made without it is not kept as one made with it.
+    const faults = manifoldFaults();
+    const count = measuredForView([shape], () => partsApartFromCavities(meshForShape(shape)));
+    if (keep && manifoldFaults() === faults) builtPartCounts.push({ shape: { ...shape }, count, fontState });
     if (builtPartCounts.length > 24) builtPartCounts.shift();
     return count;
   }
@@ -5216,6 +5220,7 @@ export function LayerlingEditor({
     clearMergedPlainGroupContentCache();
     // The painted meshes too: up to 16 whole meshes of a large painted body (Antigravity round 40, point 9).
     clearPaintedMeshCache();
+    clearDecodedImagePlates();
     clearPendingHistoryMeshRelief();
     releaseIdleGeometryWorker();
     releaseIdleSketchCadWorker();
@@ -5375,12 +5380,12 @@ export function LayerlingEditor({
     return next;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the session is read through its targets' key
   }, [shapes, splitTargetKey]);
-  const splitTargetPoints = useMemo(() => splitTargetShapes.flatMap((shape) => meshForShape(shape).vertices), [splitTargetShapes]);
+  const splitTargetPoints = useMemo(() => measuredForView(splitTargetShapes, () => splitTargetShapes.flatMap((shape) => meshForShape(shape).vertices)), [splitTargetShapes]);
   // Fitting to the printer plans for what is printed: loose holes among the targets are cut along but do not widen the
   // planned size, unless only holes are chosen (Antigravity round 32).
   const splitFitPoints = useMemo(() => {
     const printed = splitTargetShapes.filter((shape) => !shape.hole);
-    return printed.length && printed.length < splitTargetShapes.length ? printed.flatMap((shape) => meshForShape(shape).vertices) : splitTargetPoints;
+    return printed.length && printed.length < splitTargetShapes.length ? measuredForView(printed, () => printed.flatMap((shape) => meshForShape(shape).vertices)) : splitTargetPoints;
   }, [splitTargetPoints, splitTargetShapes]);
   // Split to fit (splitFit.ts): where the plate puts the planes, with the room the connectors chosen take off it.
   const splitFitConnectorKey = splitSession?.mode === "fit" ? JSON.stringify(splitSession.connectors) : "";
@@ -5803,18 +5808,18 @@ export function LayerlingEditor({
     },
     [effectiveAlignAnchorId, selectedShapes, workspaceSettings],
   );
-  const alignHandleStatuses = useMemo(() => (alignMode ? alignmentStatuses(alignSelection, effectiveAlignAnchorId, alignAxes, shapes) : []), [alignAxes, alignMode, alignSelection, effectiveAlignAnchorId, shapes]);
+  const alignHandleStatuses = useMemo(() => (alignMode ? measuredForView(alignSelection, () => alignmentStatuses(alignSelection, effectiveAlignAnchorId, alignAxes, shapes)) : []), [alignAxes, alignMode, alignSelection, effectiveAlignAnchorId, shapes]);
   // Align by size (#998) stretches no part past the largest size the settings allow, as scaling by percent.
   const alignSizeLimit = useCallback((shape: WorkplaneShape) => shapeDimensionLimit(workspaceSettingsRef.current, shape.kind, 1000), []);
   // The box the handles stand on along those axes, of the anchor or of the whole selection, from the shapes as they are (no preview).
   const alignFrameBounds = useMemo(() => {
     if (!alignMode || !alignAxes || selectedShapes.length < 2) return null;
     const anchor = effectiveAlignAnchorId ? alignSelection.find((shape) => shape.id === effectiveAlignAnchorId) : null;
-    return boundsForCuboids((anchor ? [anchor] : selectedShapes).map((shape) => alignBounds(shape, alignAxes)));
+    return measuredForView(alignSelection, () => boundsForCuboids((anchor ? [anchor] : selectedShapes).map((shape) => alignBounds(shape, alignAxes))));
   }, [alignAxes, alignMode, alignSelection, effectiveAlignAnchorId, selectedShapes]);
   // The copies a pattern would add, shown on the workplane until "Create".
   const arrayPreview = useMemo(
-    () => (arrayTool && selectedShapes.length > 0 ? arrayCopies(selectedShapes, arraySettingsResolved(arrayTool, selectedShapes, shapes)) : null),
+    () => (arrayTool && selectedShapes.length > 0 ? measuredForView(selectedShapes, () => arrayCopies(selectedShapes, arraySettingsResolved(arrayTool, selectedShapes, shapes))) : null),
     [arrayTool, selectedShapes, shapes],
   );
   // An own shape (#1235): the shape from the scene a hole pattern repeats, as it stands now.
@@ -6097,7 +6102,7 @@ export function LayerlingEditor({
     shapes.forEach((shape) => {
       // A plane set on a picture may run inside its thin plate: the picture is shown, not the cut (Discussion #2993).
       if (shape.hidden || shape.id === editingSketchShapeId || sketchReferencePictures[shape.id]) return;
-      const mesh = meshForShape(shape);
+      const mesh = measuredForView([shape], () => meshForShape(shape));
       if (!planeCutsPoints(mesh.vertices, (x, y, z) => placementWorkplaneHeight(activeSketchWorkplane, x, y, z))) return;
       const vertices = mesh.vertices.map(([x, y, z]) => {
         const local = placementWorkplaneCoordinates(activeSketchWorkplane, { x, y, z });
@@ -6119,7 +6124,7 @@ export function LayerlingEditor({
     return shapes
       .filter((shape) => !shape.hidden && !shape.hole && shape.id !== editingSketchShapeId && !isNonSolidShape(shape))
       .map((shape) => {
-        const mesh = meshForShape(shape);
+        const mesh = measuredForView([shape], () => meshForShape(shape));
         const vertices = mesh.vertices.map(([x, y, z]) => {
           const local = placementWorkplaneCoordinates(revolveSketchFront ? revolveReferenceWorkplane : activeSketchWorkplane, { x, y, z });
           return {
@@ -6404,8 +6409,8 @@ export function LayerlingEditor({
   );
   const arrayFitSpans = useMemo(() => {
     if (!arrayFitBody || !arrayFitAxis || selectedShapes.length === 0) return null;
-    const pieces = boundsForShapes(selectedShapes);
-    const body = boundsForShapes([arrayFitBody]);
+    const pieces = measuredForView(selectedShapes, () => boundsForShapes(selectedShapes));
+    const body = measuredForView([arrayFitBody], () => boundsForShapes([arrayFitBody]));
     return arrayFitAxis === "x"
       ? { piece: { min: pieces.minX, max: pieces.maxX }, body: { min: body.minX, max: body.maxX } }
       : { piece: { min: pieces.minZ, max: pieces.maxZ }, body: { min: body.minZ, max: body.maxZ } };
@@ -11630,7 +11635,8 @@ export function LayerlingEditor({
         }
         return;
       }
-      if (event.key === "Enter" && !blocksToolEnter(event.target)) {
+      // Not from a key still held down: the Enter that chose the tool in the command search went on to apply it.
+      if (event.key === "Enter" && !event.repeat && !blocksToolEnter(event.target)) {
         event.preventDefault();
         event.stopImmediatePropagation();
         void applySplit();
@@ -15696,7 +15702,7 @@ export function LayerlingEditor({
           return;
         }
         cancelEdgeModifier();
-      } else if (event.key === "Enter" && edgeModifier.preview && edgeModifier.selectedEdgeIds.length > 0 && !edgeModifier.busy && !edgeModifier.error) {
+      } else if (event.key === "Enter" && !event.repeat && edgeModifier.preview && edgeModifier.selectedEdgeIds.length > 0 && !edgeModifier.busy && !edgeModifier.error) {
         if (blocksToolEnter(event.target)) return;
         event.preventDefault();
         applyEdgeModifier();
@@ -19192,6 +19198,36 @@ export function LayerlingEditor({
     commitShapes([...shapesRef.current.filter((shape) => !operandIds.has(shape.id)), hull], hull.id, tPlural(groupable.length, "status.hulledMany", "status.hulledMany"));
   }, [refuseLockedSelection, commitShapes, selectedShapes, activeRotationPivot]);
 
+  /** Blend: the selected shapes flowing smoothly into each other, kept as a group to open again (Discussion #2166). */
+  const blendShapes = useCallback(async (groupable: WorkplaneShape[], options: BlendBuildOptions = {}, pivot: PivotPoint | null = null): Promise<{ ok: true; blend: WorkplaneShape } | { ok: false; message: string }> => {
+    if (!canBlendShapes(groupable)) return { ok: false, message: t("status.blendNeedsShapes") };
+    const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    setNotice(t("status.blending"), true);
+    let result: Awaited<ReturnType<typeof buildBlendShapeOffThread>>;
+    try {
+      result = await buildBlendShapeOffThread(groupable, workspaceSettingsRef.current.booleanTriangleLimit, options, geometryAbortRef.current?.signal);
+    } catch (error) {
+      return { ok: false, message: localizedThrownError(error, t("status.blendFailed")) };
+    }
+    if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
+      return { ok: false, message: t("status.blendChanged") };
+    }
+    if (!result.group) return { ok: false, message: localizedError(result.failureNotice) };
+    const operandIds = new Set(groupable.map((shape) => shape.id));
+    const blend = withSelectionPivot(canonicalizeShape(result.group), pivot);
+    if (!commitShapes([...shapesRef.current.filter((shape) => !operandIds.has(shape.id)), blend], blend.id, t("status.blendedMany", { count: groupable.length }))) {
+      return { ok: false, message: commitRefusalRef.current ?? t("status.blendChanged") };
+    }
+    return { ok: true, blend };
+  }, [commitShapes]);
+
+  const blendSelected = useCallback(async () => {
+    if (refuseLockedSelection()) return;
+    const made = await blendShapes(selectedShapes.filter((shape) => !isNonSolidShape(shape) && !shape.hidden), {}, activeRotationPivot);
+    if (!made.ok) setNotice(made.message, true);
+  }, [activeRotationPivot, blendShapes, refuseLockedSelection, selectedShapes]);
+
   /** Loft between two sketches: two sketch or SVG bodies become one body from the outline of one to the other, kept as a group. */
   const loftSketches = useCallback(async (only?: readonly WorkplaneShape[]) => {
     const fail = (message: string) => {
@@ -19660,13 +19696,15 @@ export function LayerlingEditor({
    * It also keeps what it does with its parts when it is resized (Discussion #526).
    */
   const rebuildGroupFromParts = useCallback(async (original: WorkplaneShape, parts: WorkplaneShape[], paintedInside?: readonly NewPartPaint[]): Promise<{ group: WorkplaneShape; mergeWarning: string } | { group: null; failure: string }> => {
-    const operation = original.groupOperation === "intersection" || original.groupOperation === "hull" || original.groupOperation === "bundle" || original.groupOperation === "loft" ? original.groupOperation : "group";
+    const operation = original.groupOperation === "intersection" || original.groupOperation === "hull" || original.groupOperation === "blend" || original.groupOperation === "bundle" || original.groupOperation === "loft" ? original.groupOperation : "group";
     let result: { group: WorkplaneShape | null; failureNotice?: string; mergeWarning?: string };
     try {
       result = operation === "intersection"
         ? await buildIntersectionShapeFromSelection(parts, workspaceSettingsRef.current.booleanTriangleLimit)
         : operation === "hull"
           ? await buildHullShapeFromSelection(parts, workspaceSettingsRef.current.booleanTriangleLimit, { keepHoles: Boolean(original.hullKeepHoles) })
+          : operation === "blend"
+          ? await buildBlendShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, { radius: original.blendRadius, detail: original.blendDetail }, geometryAbortRef.current?.signal)
           : operation === "loft"
           // A loft that is a hole gives its sketches back as holes, which make no loft: its Done was refused (GP34).
           ? await buildSketchLoftFromSelection(original.hole ? parts.map((part) => withHoleMode(part, false)) : parts)
@@ -20004,6 +20042,29 @@ export function LayerlingEditor({
       return { ok: false, message: commitRefusalRef.current ?? t("status.hullChanged") };
     }
     return { ok: true, hull: rebuilt };
+  }, [commitShapes, rebuildGroupFromParts]);
+
+  /** A blend built again over another width, or more or less finely, as one step. */
+  const setBlend = useCallback(async (blendId: string, options: BlendBuildOptions): Promise<{ ok: true; blend: WorkplaneShape } | { ok: false; message: string }> => {
+    const fail = (message: string) => {
+      setNotice(message, true);
+      return { ok: false as const, message };
+    };
+    const blend = shapesRef.current.find((shape) => shape.id === blendId);
+    if (!blend || blend.groupOperation !== "blend" || !blend.groupedShapes?.length) return fail(t("status.blendNeedsShapes"));
+    if (bodyLocked(blend)) return fail(bodyLockRefusalMessage([blend]));
+    const asked = canonicalizeShape({ ...blend, blendRadius: options.radius ?? blend.blendRadius, blendDetail: options.detail ?? blend.blendDetail });
+    const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    setNotice(t("status.blending"), true);
+    const result = await rebuildGroupFromParts(asked, restoreGroupedChildren(blend.hidden ? { ...blend, hidden: false } : blend));
+    if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) return fail(t("status.blendChanged"));
+    if (!result.group) return fail(result.failure);
+    const rebuilt = result.group;
+    if (!commitShapes(shapesRef.current.map((shape) => (shape.id === blendId ? rebuilt : shape)), blendId, t("status.blendSet", { size: statusLength(rebuilt.blendRadius ?? 0, workspaceSettingsRef.current) }))) {
+      return fail(commitRefusalRef.current ?? t("status.blendChanged"));
+    }
+    return { ok: true, blend: rebuilt };
   }, [commitShapes, rebuildGroupFromParts]);
 
   /**
@@ -21911,7 +21972,7 @@ export function LayerlingEditor({
     const target = simplifyToolShape;
     if (!target?.importedMesh || bodyLocked(target)) return;
     const sourceProjectId = projectInfoRef.current.projectId;
-    await readyForGroupColors([target]);
+    await readyForGroupColors([target], { signal });
     if (signal.aborted) return;
     const painted = coloredGroupAsPaintedBody(target);
     // Its own triangles count: as a painted body it can have more, where the colours divide them.
@@ -25575,7 +25636,7 @@ export function LayerlingEditor({
             startsAt: printerPlayStart(setting.id, play),
           })),
           ...(fitTest ? { fitTest } : {}),
-          note: "play is per side in mm, kept in this browser; null means not measured. It is the play of the printer chosen in the design's workspace settings (printer): playOf printer means that printer has a play of its own, noPrinter that it uses the play kept without a printer (setting play then gives the printer its own; clear takes away what is shown). New uses of the settings with takes perSide start from it, those with total from twice it (startsAt, before each tool holds it within its own field); takes own keeps its built-in start. Shapes already in a design never change.",
+          note: "play is per side in mm, kept in this browser; null means not measured. It is the play of the printer chosen in the design's workspace settings (printer): playOf printer means that printer has a play of its own, noPrinter that it uses the play kept without a printer (setting play then gives the printer its own; clear takes away what is shown). New uses of the settings with takes perSide start from it, those with total from twice it (startsAt, before each tool holds it within its own field); takes own keeps its built-in start. An egg whose halves slip together starts from half of egg.gap. Shapes already in a design never change.",
         };
       }
 
@@ -25704,6 +25765,27 @@ export function LayerlingEditor({
         const hull = canonicalizeShape({ ...result.group, groupOperation: "hull" });
         commitShapes([...currentShapes().filter((shape) => !ids.has(shape.id)), hull], hull.id, tPlural(groupable.length, "status.hulledMany", "status.hulledMany"));
         return { object: committedSummary(hull) };
+      }
+
+      if (command.action === "blend_objects") {
+        const ids = new Set(mcpObjectIds(params.ids));
+        const groupable = currentShapes().filter((shape) => ids.has(shape.id));
+        if (params.radius !== undefined && !(typeof params.radius === "number" && params.radius >= BLEND_RADIUS.min && params.radius <= BLEND_RADIUS.max)) throw new Error(`radius must be a number from ${BLEND_RADIUS.min} to ${BLEND_RADIUS.max} (mm)`);
+        const detail = BLEND_DETAILS.find((name) => name === params.detail);
+        if (params.detail !== undefined && !detail) throw new Error(`detail must be one of ${BLEND_DETAILS.join(", ")}`);
+        const options = { radius: params.radius as number | undefined, detail };
+        // One blend and a setting: that blend built again.
+        if (groupable.length === 1 && groupable[0].groupOperation === "blend" && (options.radius !== undefined || detail)) {
+          const changed = await setBlend(groupable[0].id, options);
+          if (!changed.ok) throw new Error(changed.message);
+          return { object: committedSummary(changed.blend) };
+        }
+        if (groupable.some((shape) => shape.locked)) throw new Error("Unlock every selected object before blending");
+        if (groupable.some((shape) => isNonSolidShape(shape))) throw new Error("A ruler isn't a solid and can't be part of a blend");
+        if (!canBlendShapes(groupable)) throw new Error("Pass two solids or more, or two holes or more, to blend");
+        const made = await blendShapes(groupable, options);
+        if (!made.ok) throw new Error(made.message);
+        return { object: committedSummary(made.blend) };
       }
 
       if (command.action === "cookie_cutter") {
@@ -30185,7 +30267,15 @@ export function LayerlingEditor({
   // With a change still owed to the server, the picture for it is taken here: a layout clean-up runs before the view
   // is taken off the page, the one above after it. Without a picture (the view hidden, or gone already) the last one
   // kept of this design is used.
+  // What was changed with the last save on the way out, or while a value was held, the effect above has not seen.
+  const oweLastChangeRef = useRef(() => {});
+  oweLastChangeRef.current = () => {
+    const saved = serverSavedFingerprintRef.current;
+    if (!serverFileName || serverSavePendingRef.current || !saved || saved.projectId !== (projectId ?? null)) return;
+    serverSavePendingRef.current = projectSceneFingerprint(shapesRef.current, notesRef.current) + attachmentsFingerprint(projectAttachmentsRef.current) !== saved.fingerprint;
+  };
   useLayoutEffect(() => () => {
+    oweLastChangeRef.current();
     if (!serverSavePendingRef.current) return;
     serverSaveLeavingPictureRef.current = window.layerlingCaptureCanvasAsync?.().catch(() => "") ?? null;
   }, []);
@@ -31728,6 +31818,7 @@ export function LayerlingEditor({
         onHistoryView={historyViewIndex === null ? openHistoryView : closeHistoryView}
         canGroup={!selectionLocked && selectedShapes.length > 1 && selectedShapes.every((shape) => !isNonSolidShape(shape))}
         canIntersect={!selectionLocked && canIntersectShapes(selectedShapes.filter((shape) => !isNonSolidShape(shape) && !shape.hidden))}
+        canBlend={!selectionLocked && canBlendShapes(selectedShapes.filter((shape) => !isNonSolidShape(shape) && !shape.hidden))}
         canHull={!selectionLocked && canHullShapes(selectedShapes.filter((shape) => !isNonSolidShape(shape) && !shape.hidden))}
         canAdapter={adapterTargets(selectedShapes).length === 2}
         adapterActive={Boolean(adapterTool)}
@@ -31852,6 +31943,7 @@ export function LayerlingEditor({
         onGroup={groupSelected}
         onBundle={bundleSelected}
         onIntersect={intersectFromToolbar}
+        onBlend={() => void blendSelected()}
         onHull={hullSelected}
         onCookieCutter={startCookieCutterTool}
         onAdapter={startAdapterTool}
@@ -32265,6 +32357,7 @@ export function LayerlingEditor({
           onUpdatePins={updatePins}
           boxActions={boxActions}
           onCentreTextOnCircle={centreCurvedTextOnBody}
+          onBlendChange={(id, options) => void setBlend(id, options)}
           onHullKeepHolesChange={(id, keepHoles) => void setHullKeepHoles(id, keepHoles)}
           onGroupHoleDiameters={(id, change) => void setGroupHoleDiameters(id, change)}
           canSeparateParts={canSeparateSelectedParts || selectedIsSingleBundle}

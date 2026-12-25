@@ -365,20 +365,21 @@ export async function loadGlyphsForText(text: string, font?: string): Promise<vo
  * from a file or from the computer is complete; one a design brought along holds only A to Z,
  * a to z and the other letters its texts use. A complete one always wins; the letters of several designs add up.
  */
-type CustomFontEntry = { id: string; name: string; data: FontData; complete: boolean; font: Font | null; revision: number };
+type CustomFontEntry = { id: string; name: string; data: FontData; complete: boolean; font: Font | null; revision: number; passing: boolean };
 
 let sansData: FontData | null = null;
 const customFonts = new Map<string, CustomFontEntry>();
 const customFontListeners = new Set<() => void>();
 
-export function registerCustomFont(typeface: CustomTypeface, complete: boolean) {
+/** `passing`: only for as long as a design is read and stored without being opened (forgetPassingFonts). */
+export function registerCustomFont(typeface: CustomTypeface, complete: boolean, passing = false) {
   const existing = customFonts.get(typeface.id);
   if (existing?.complete && !complete) return;
   let data = typeface.data;
   if (existing && !existing.complete && !complete) {
     data = { ...existing.data, glyphs: { ...(existing.data.glyphs as object), ...(typeface.data.glyphs as object) } } as FontData;
   }
-  customFonts.set(typeface.id, { id: typeface.id, name: existing?.complete ? existing.name : typeface.name, data, complete, font: null, revision: (existing?.revision ?? 0) + 1 });
+  customFonts.set(typeface.id, { id: typeface.id, name: existing?.complete ? existing.name : typeface.name, data, complete, font: null, revision: (existing?.revision ?? 0) + 1, passing: passing && (existing?.passing ?? true) });
   fontChanges += 1;
   customFontListeners.forEach((listener) => listener());
 }
@@ -390,6 +391,19 @@ export function registerCustomFont(typeface: CustomTypeface, complete: boolean) 
  */
 export function unregisterCustomFont(id: string) {
   if (!customFonts.delete(id)) return;
+  fontChanges += 1;
+  customFontListeners.forEach((listener) => listener());
+}
+
+/**
+ * Forgets the letters designs brought along that were only read and stored, as when a backup is put in: they stayed for
+ * the session, and every design opened later offered them as "from this design", with the letters missing that no text
+ * of theirs used. A font an opened design has brought too stays.
+ */
+export function forgetPassingFonts() {
+  const passing = [...customFonts.values()].filter((entry) => entry.passing);
+  if (!passing.length) return;
+  passing.forEach(({ id }) => customFonts.delete(id));
   fontChanges += 1;
   customFontListeners.forEach((listener) => listener());
 }

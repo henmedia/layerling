@@ -1,8 +1,8 @@
 import { withArchPartRegions } from "@/lib/archPartWall";
 import { cadShapeFromSketchProfile } from "@/lib/editorSketchCad";
 import { looseBricksOffThread } from "@/lib/geometryWorker";
-import { t } from "@/lib/i18n";
 import type { SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import { LOOSE_BRICK_NAME, LOOSE_PLASTER_NAME } from "@/lib/surfaceTextureLooseBricks";
 import { looseBrickColors, looseBricksBundle, surfacePatternColor, surfaceTextureInputAsync } from "@/lib/surfaceTextureShape";
 import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
 
@@ -28,7 +28,7 @@ export async function bodyWithLooseBricks(source: WorkplaneShape, previous: Work
   const before = looseBrickColors(previous);
   const color = settings.patternColor || before.brick || surfacePatternColor(settings, source.color);
   // The plaster starts in the wall's own colour, as the mortar.
-  const coat = plaster && { positions: plaster, color: before.plaster ?? source.color, name: t("surfaceTexture.plasterPart") };
-  const made = await looseBricksBundle(source, bricks, settings, { color, name: t("surfaceTexture.brickPart") }, coat, extrudedBrick);
+  const coat = plaster && { positions: plaster, color: before.plaster ?? source.color, name: LOOSE_PLASTER_NAME };
+  const made = await looseBricksBundle(source, bricks, settings, { color, name: LOOSE_BRICK_NAME }, coat, extrudedBrick);
   return { made, count: bricks.length, curved, tooMany };
 }

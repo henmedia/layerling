@@ -2,6 +2,7 @@ import type { ManifoldToplevel } from "manifold-3d";
 import { disposeManifold, manifoldFromMeshData, manifoldMeshToPositions } from "@/lib/editorBooleans";
 import { getManifoldRuntime, meshForShape, type ManifoldSolid, type MeshData, type Vec3 } from "@/lib/editorMeshCore";
 import { seededRandom } from "@/lib/surfaceTextureCracks";
+import { noteManifoldFault } from "@/lib/manifoldHandle";
 import type { ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -381,7 +382,8 @@ export async function openWallPositions(
     // Nothing was cut (the cells missed the wall), or nothing is left of it.
     if (result.status() !== "NoError" || result.isEmpty() || !(result.volume() < body.volume() - 1e-6)) return { failed: true };
     return { positions: manifoldMeshToPositions(result.getMesh()), cells: cells.length };
-  } catch {
+  } catch (error) {
+    if (noteManifoldFault(error)) throw error;
     return { failed: true };
   } finally {
     created.forEach(disposeManifold);

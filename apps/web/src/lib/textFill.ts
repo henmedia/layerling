@@ -8,7 +8,7 @@ import { cachedBackInside, fittedBackInside, tagLayerSolid } from "@/lib/tagBack
 import { extrudeOutline, type OutlinePoint } from "@/lib/gearGeometry";
 import { maxTextEdgeSize, normalizeTextEdge, textEdgeProfile, textEdgeSide, textHasEdge } from "@/lib/textEdge";
 import { loftedTextEdge } from "@/lib/textEdgeLoft";
-import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, manifoldFaults, manifoldGaveUpOn, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { normalizeSketchStroke, strokeRegion, type Keep } from "@/lib/sketchStroke";
 import { createTextGeometry, freeKeyringStrip, keyringBandCenter, keyringEarRadius, textFillExtent, textGlyphCharacters, textGlyphShapes, textKeyringCenters, textKeyringsOf, textLetterBox, textLetterOffset, textTakesPlate } from "@/lib/textGeometry";
 import { customFontRevision } from "@/lib/textFonts";
@@ -61,7 +61,7 @@ export function textFillComponents(runtime: ManifoldToplevel, shape: WorkplaneSh
     }
     return components.length ? components : null;
   } finally {
-    new Set(made).forEach((section) => section.delete());
+    new Set(made).forEach(freeManifold);
   }
 }
 
@@ -120,7 +120,7 @@ export function textOutlineReach(runtime: ManifoldToplevel, shape: WorkplaneShap
     // Seen from above the letters read along +x with their tops towards -z.
     return side === "right" ? reach.max[0] - middle.x : side === "left" ? middle.x - reach.min[0] : middle.z - reach.min[1];
   } finally {
-    new Set(made).forEach((section) => section.delete());
+    new Set(made).forEach(freeManifold);
   }
 }
 
@@ -192,7 +192,7 @@ export function textOutlineClearance(runtime: ManifoldToplevel, shape: Workplane
     }
     return Number.isFinite(furthest) ? furthest : null;
   } finally {
-    new Set(made).forEach((section) => section.delete());
+    new Set(made).forEach(freeManifold);
   }
 }
 
@@ -310,10 +310,12 @@ export function textFillClosedGeometry(runtime: ManifoldToplevel, shape: Workpla
       return solid ? indexedGeometry(solid.positions, solid.indices) : null;
     }
     return extrudedRegionGeometry(keep, region, shape.height);
-  } catch {
+  } catch (error) {
+    // The fill of a back text has no plain form (textDisplayGeometry): with a kernel that broke it stood as a dot in the file.
+    if (noteManifoldFault(error) && shape.textBackFill) throw error;
     return null;
   } finally {
-    new Set(made).forEach((item) => item.delete());
+    new Set(made).forEach(freeManifold);
   }
 }
 
@@ -366,7 +368,9 @@ function textBackInside(runtime: ManifoldToplevel, keep: Keep, shape: WorkplaneS
  * some of it is cut off at the outline all the same. Nothing of either without the 2D kernel.
  */
 export function textBackFit(runtime: ManifoldToplevel, shape: WorkplaneShape): { clipped: boolean; size?: number; empty?: boolean } {
-  if (!shape.textBack) return { clipped: false };
+  // By what it is made of: a tag's layers are read from its group anew each time.
+  const what = () => `back fit ${textBackSolidKey(shape)}`;
+  if (!shape.textBack || (manifoldFaults() > 0 && manifoldGaveUpOn(what()))) return { clipped: false };
   const made: { delete: () => void }[] = [];
   const keep = <T extends { delete: () => void }>(item: T): T => {
     made.push(item);
@@ -375,10 +379,11 @@ export function textBackFit(runtime: ManifoldToplevel, shape: WorkplaneShape): {
   try {
     const { region, clipped, size } = textBackInside(runtime, keep as Keep, shape);
     return { clipped, ...(size !== undefined ? { size } : {}), ...(!region ? { empty: true } : {}) };
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error, what());
     return { clipped: false };
   } finally {
-    new Set(made).forEach((item) => item.delete());
+    new Set(made).forEach(freeManifold);
   }
 }
 
@@ -465,8 +470,8 @@ function extrudedRegionGeometry(keep: <T extends { delete: () => void }>(item: T
   return geometry;
 }
 
-/** Whether the kernel takes the triangles of a geometry as a closed solid. */
-function geometryIsSolid(runtime: ManifoldToplevel, geometry: THREE.BufferGeometry): boolean {
+/** Whether the kernel takes the triangles of a geometry as a closed solid. `what`: what is drawn, should the kernel break on it (noteManifoldFault). */
+function geometryIsSolid(runtime: ManifoldToplevel, geometry: THREE.BufferGeometry, what?: string): boolean {
   const position = geometry.getAttribute("position");
   const index = geometry.getIndex();
   const vertCount = position.count;
@@ -527,9 +532,10 @@ function geometryIsSolid(runtime: ManifoldToplevel, geometry: THREE.BufferGeomet
     try {
       return solid.status() === "NoError" && solid.volume() > 0;
     } finally {
-      solid.delete();
+      freeManifold(solid);
     }
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error, what);
     return false;
   }
 }
@@ -598,10 +604,11 @@ export function textJoinedGeometry(runtime: ManifoldToplevel, shape: WorkplaneSh
       if (separate - joined.area() <= 1e-4 * Math.max(joined.area(), 1e-9)) return null;
     }
     return extrudedRegionGeometry(keep, keep(joined.simplify(1e-6)), shape.height);
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error, plainSolidKey(shape));
     return null;
   } finally {
-    new Set(made).forEach((item) => item.delete());
+    new Set(made).forEach(freeManifold);
   }
 }
 
@@ -650,7 +657,9 @@ function plainTextIsSolid(runtime: ManifoldToplevel, shape: WorkplaneShape, plai
     plainSolidCache.set(key, known);
     return known;
   }
-  const solid = geometryIsSolid(runtime, plain);
+  const solid = geometryIsSolid(runtime, plain, key);
+  // No answer of a kernel that broke on the way: a fresh one is asked.
+  if (loadedManifoldRuntime() !== runtime) return solid;
   plainSolidCache.set(key, solid);
   if (plainSolidCache.size > PLAIN_SOLID_CACHE_LIMIT) plainSolidCache.delete(plainSolidCache.keys().next().value!);
   return solid;
@@ -683,6 +692,7 @@ function textDisplayGeometryWithoutCable(shape: WorkplaneShape): THREE.BufferGeo
       return plain;
     }
     if ((shape.bevel ?? 0) > 0) return plain;
+    if (manifoldFaults() > 0 && manifoldGaveUpOn(plainSolidKey(shape))) return plain;
     if (shape.textCurved && !shape.textPath) {
       if (plainTextIsSolid(kernel, shape, plain)) return plain;
       const joined = textJoinedGeometry(kernel, shape, false);
@@ -848,7 +858,7 @@ export function textEdgeExportPieces(runtime: ManifoldToplevel, shape: Workplane
     }
     return pieces.length ? pieces : null;
   } finally {
-    new Set(made).forEach((item) => item.delete());
+    new Set(made).forEach(freeManifold);
   }
 }
 
@@ -862,15 +872,17 @@ export function joinedTextEdgePiece(runtime: ManifoldToplevel, piece: TextEdgePi
     made.push(joined);
     const mesh = manifoldTriangles(joined);
     return mesh && { ...mesh, part: piece.part };
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error);
     return null;
   } finally {
-    made.forEach((item) => item.delete());
+    made.forEach(freeManifold);
   }
 }
 
 /** The letters that reach into these pieces of a text's outline (TextEdgePiece.part), in reading order; "" where they are none, as in a plate or a logo, or cannot be told (textGlyphCharacters). */
 export function textEdgePieceLetters(runtime: ManifoldToplevel, shape: WorkplaneShape, parts: readonly number[]): string {
+  if (manifoldGaveUpOn(shape)) return "";
   const chars = textGlyphCharacters(shape);
   const glyphs = textGlyphShapes(shape);
   const made: CrossSection[] = [];
@@ -897,10 +909,11 @@ export function textEdgePieceLetters(runtime: ManifoldToplevel, shape: Workplane
       }
     }
     return [...found].sort(([a], [b]) => a - b).map(([, char]) => char).join("");
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error, shape);
     return "";
   } finally {
-    new Set(made).forEach((section) => section.delete());
+    new Set(made).forEach(freeManifold);
   }
 }
 
@@ -959,7 +972,7 @@ export function textEdgeGeometry(runtime: ManifoldToplevel, shape: WorkplaneShap
     const slabs = textEdgeSlabGeometry(runtime, keep, drawnEdgeSlabs(edge, size, shape.height), sectionAt);
     return slabs ? keepEdgeHeight(slabs, edge) : null;
   } finally {
-    new Set(made).forEach((item) => item.delete());
+    new Set(made).forEach(freeManifold);
   }
 }
 
@@ -977,7 +990,7 @@ export function textEdgeFootFloats(shape: WorkplaneShape): boolean | null {
   const known = footFloats.get(shape);
   if (known !== undefined) return known;
   const runtime = loadedManifoldRuntime();
-  if (!runtime) return null;
+  if (!runtime || manifoldGaveUpOn(shape)) return null;
   const made: { delete: () => void }[] = [];
   const keep = <T extends { delete: () => void }>(item: T): T => {
     made.push(item);
@@ -989,8 +1002,12 @@ export function textEdgeFootFloats(shape: WorkplaneShape): boolean | null {
     const floats = Boolean(region) && region!.decompose().map(keep).some((piece) => keep(piece.offset(-size, "Round", 2, 48)).area() <= 1e-9);
     footFloats.set(shape, floats);
     return floats;
+  } catch (error) {
+    // Asked for while the properties are drawn: a kernel that broke is no answer, and no reason to take the page down.
+    if (!noteManifoldFault(error, shape)) throw error;
+    return null;
   } finally {
-    new Set(made).forEach((item) => item.delete());
+    new Set(made).forEach(freeManifold);
   }
 }
 

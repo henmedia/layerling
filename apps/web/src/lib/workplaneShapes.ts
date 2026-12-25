@@ -1007,6 +1007,10 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   }
   // Only a hull keeps its parts' holes, and only when told to: false is the same as left out.
   if (next.hullKeepHoles !== true || next.groupOperation !== "hull") delete next.hullKeepHoles;
+  if (next.groupOperation !== "blend") {
+    delete next.blendRadius;
+    delete next.blendDetail;
+  }
   if (shape.sketchRevolve) {
     next.sketchRevolve = {
       startAngle: shape.sketchRevolve.startAngle,
@@ -1140,6 +1144,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.eggGap === b.eggGap &&
     a.eggNeck === b.eggNeck &&
     a.eggPitch === b.eggPitch &&
+    a.eggBead === b.eggBead &&
     a.eggTeeth === b.eggTeeth &&
     a.eggToothHeight === b.eggToothHeight &&
     a.eggCrackAt === b.eggCrackAt &&
@@ -1760,6 +1765,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     Boolean(a.multicolorFromPaint) === Boolean(b.multicolorFromPaint) &&
     a.groupResize === b.groupResize &&
     Boolean(a.hullKeepHoles) === Boolean(b.hullKeepHoles) &&
+    a.blendRadius === b.blendRadius &&
+    a.blendDetail === b.blendDetail &&
     // A rib's body, a stencil bridge and a breakaway base are marked for the print check (#1633): a change there is a change.
     a.supportRibFor === b.supportRibFor &&
     Boolean(a.stencilBridge) === Boolean(b.stencilBridge) &&

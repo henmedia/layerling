@@ -1,0 +1,338 @@
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import type { ManifoldToplevel } from "manifold-3d";
+import * as THREE from "three";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { separablePartCount } from "@/components/LayerlingEditor";
+import { shapeMeshFootprint } from "@/components/SketchWorkspace";
+import { createShapeObject, flushGroupDisplayMerges, forgetGroupDisplayMeshes, rebuildShapes } from "@/components/workplane/viewportShapeObjects";
+import { measuredShapeExtent, type ThreeState } from "@/components/workplane/ViewportOverlays";
+import { DEFAULT_PAINT_TOOL } from "@/lib/paint";
+import { paintStrokeAt } from "@/lib/paintMesh";
+import { groupedShape } from "@/lib/editorBooleans";
+import { clearUnplacedMeshCache, getManifoldRuntime, meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
+import { setLanguage } from "@/lib/i18n";
+import { drawnWithManifold, forgetManifoldRuntime, loadedManifoldRuntime, manifoldBrokeOn, manifoldFaults } from "@/lib/manifoldHandle";
+import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { textBackFit, textEdgeFootFloats, textEdgePieceLetters } from "@/lib/textFill";
+import { loadTextFonts } from "@/lib/textFonts";
+import { canonicalizeShape } from "@/lib/workplaneShapes";
+import type { WorkplaneShape } from "@/types/layerling";
+import { breakManifold } from "./breakManifold";
+
+/*
+ * Follow-up to gp33-123: shapes whose own code draws them plain after any error of the kernel said nothing of it. The
+ * plain shape stood, the dead kernel stayed, and a plain group kept its separate parts, until something else was changed.
+ */
+
+setManifoldAssetBase(pathToFileURL(path.resolve("node_modules/manifold-3d") + path.sep).href);
+vi.setConfig({ testTimeout: 60_000 });
+
+const box10 = () => canonicalizeShape({ id: "ten", name: "ten", kind: "box", color: "#d41721", x: 0, z: 0, elevation: 0, size: 10, width: 10, depth: 10, height: 10, rotation: 0 } as WorkplaneShape);
+const viewState = () => ({ scene: new THREE.Scene(), shapeLayer: new THREE.Group(), helperLayer: new THREE.Group(), shapeRecords: new Map(), sectionPlane: null, officialShapeLayerActive: false, needsRender: false }) as unknown as ThreeState;
+/** What stands in the view for the shape: how many corners, and where they lie. */
+function drawn(state: ThreeState, shape: WorkplaneShape) {
+  rebuildShapes(state, [shape], []);
+  const told: string[] = [];
+  state.shapeRecords.get(shape.id)!.object.traverse((child) => {
+    if (!(child instanceof THREE.Mesh)) return;
+    const at = child.geometry.getAttribute("position");
+    let sum = 0;
+    for (let index = 0; index < at.array.length; index += 1) sum += Math.abs(at.array[index]);
+    told.push(`${at.count}:${sum.toFixed(2)}`);
+  });
+  return told.join(" ");
+}
+const freshKernel = () => vi.waitFor(() => expect(loadedManifoldRuntime()).not.toBeNull());
+
+/** Settings that need the kernel, for kinds drawn without it as they come from the library. */
+const KERNEL_SETTINGS: Partial<Record<string, Partial<WorkplaneShape>>> = {
+  skadis: { skadisSnapLock: true },
+  pipeClamp: { pipeClampParts: "twoHalves", pipeClampDiameter2: 20 },
+  gridfinity: { gridfinityScoopBack: true, gridfinityScoopFront: true },
+  roundedBox: { boxFrame: true, topBottomFillet: 2 },
+  pictureFrame: { pictureFrame: { hangers: "two" } } as Partial<WorkplaneShape>,
+};
+
+const shapes: WorkplaneShape[] = [];
+beforeAll(async () => {
+  setLanguage("en");
+  await loadTextFonts();
+  for (const kind of new Set(toolbarShapeAssets.map((asset) => asset.kind))) {
+    const asset = toolbarShapeAssets.find((entry) => entry.kind === kind)!;
+    // Its marks are drawn on a canvas, which is not there.
+    if (kind === "ruler") continue;
+    shapes.push(canonicalizeShape({ ...makeShapeFromAsset(asset, { x: 0, z: 0 }), id: `drawn-${kind}`, ...KERNEL_SETTINGS[kind] } as WorkplaneShape));
+  }
+});
+
+describe("what is drawn with the kernel when it breaks", () => {
+  beforeEach(() => {
+    forgetGroupDisplayMeshes();
+    clearUnplacedMeshCache();
+    forgetManifoldRuntime();
+    vi.stubGlobal("window", { location: { href: "http://localhost/" }, dispatchEvent: () => true });
+  });
+  afterAll(() => vi.unstubAllGlobals());
+
+  it("is drawn whole again by a fresh one, for every shape of the library", async () => {
+    const used: string[] = [];
+    for (const shape of shapes) {
+      forgetManifoldRuntime();
+      const calls = breakManifold(await getManifoldRuntime(), Infinity);
+      const whole = drawn(viewState(), shape);
+      if (calls.calls === 0) continue;
+      for (const at of [1, Math.ceil(calls.calls / 2), calls.calls]) {
+        forgetManifoldRuntime();
+        // Each break by itself: a shape that broke two kernels is drawn without one, which the next test is about.
+        for (let other = 0; other < 64; other += 1) manifoldBrokeOn(`another ${other}`);
+        const faults = manifoldFaults();
+        breakManifold(await getManifoldRuntime(), at);
+        const state = viewState();
+        drawn(state, shape);
+        await freshKernel();
+        // Letters are kept once they are drawn: they do not ask the kernel again.
+        if (manifoldFaults() > faults) used.push(shape.kind);
+        expect(manifoldFaults(), `${shape.kind}, broken at call ${at}`).toBeLessThanOrEqual(faults + 1);
+        expect(drawn(state, shape), `${shape.kind}, broken at call ${at}`).toBe(whole);
+      }
+    }
+    expect([...new Set(used)].sort()).toEqual(["archPart", "braille", "brick", "cagedLadder", "entryStairs", "gratingPlatform", "gridfinity", "pictureFrame", "pipeClamp", "roundedBox", "skadis"]);
+  });
+
+  it("is drawn without the kernel once it broke two of them, not for ever anew", async () => {
+    for (const kind of ["brick", "archPart", "skadis", "pictureFrame", "roundedBox"]) {
+      const shape = { ...shapes.find((entry) => entry.kind === kind)!, id: `breaks-each-${kind}`, height: 33 };
+      const state = viewState();
+      const faults = manifoldFaults();
+      const broken = new Set<unknown>();
+      forgetManifoldRuntime();
+      for (let round = 0; round < 5; round += 1) {
+        const runtime = await getManifoldRuntime();
+        if (!broken.has(runtime)) breakManifold(runtime, 1);
+        broken.add(runtime);
+        expect(drawn(state, shape), kind).not.toBe("");
+        await freshKernel();
+      }
+      expect(manifoldFaults(), kind).toBe(faults + 2);
+    }
+  });
+
+  it("does not leave a plain group in its parts, nor the group waiting behind it", async () => {
+    const part = (id: string, x: number, height: number) => canonicalizeShape({ id, name: id, kind: "box", color: "#d41721", x, z: 0, elevation: 0, size: 10, width: 10, depth: 10, height, rotation: 0 } as WorkplaneShape);
+    const groups = ["one", "two"].map((id, index) => ({ ...groupedShape([part(`${id}-a`, 0, 11 + index), part(`${id}-b`, 5, 11 + index)])!, id }));
+    const state = viewState();
+    const inParts = () => groups.filter(({ id }) => state.shapeRecords.get(id)!.object.children.some((child) => child.userData.groupedShapeContent)).map(({ id }) => id);
+    breakManifold(await getManifoldRuntime(), 1);
+    rebuildShapes(state, groups, []);
+    flushGroupDisplayMerges();
+    rebuildShapes(state, groups, []);
+    expect(inParts()).toEqual(["one", "two"]);
+    await freshKernel();
+    rebuildShapes(state, groups, []);
+    flushGroupDisplayMerges();
+    rebuildShapes(state, groups, []);
+    expect(inParts()).toEqual([]);
+  });
+
+  it("keeps no stand-in for the export and the measures either", async () => {
+    const shape = { ...shapes.find((entry) => entry.kind === "brick")!, id: "measured" };
+    await getManifoldRuntime();
+    const whole = meshForShape(shape)!.faces.length;
+    clearUnplacedMeshCache();
+    forgetManifoldRuntime();
+    breakManifold(await getManifoldRuntime(), 1);
+    try { meshForShape(shape); } catch { /* told as a memory fault */ }
+    await getManifoldRuntime();
+    expect(meshForShape(shape)!.faces.length).toBe(whole);
+  });
+
+  /* Antigravity's second round, gap 4: the fill of a back text was drawn as a dot of 0.001 mm where its first call failed, and its properties threw. */
+  const letters = (id: string, more: Partial<WorkplaneShape>) => canonicalizeShape({ ...shapes.find((entry) => entry.kind === "text")!, id, text: "Ab", ...more } as WorkplaneShape);
+  const TEXTS: Array<[string, Partial<WorkplaneShape>]> = [
+    ["line", { textStroke: { width: 1, align: "outside", join: "round", cap: "round" } }],
+    ["plate", { textSilhouette: true }],
+    ["edge", { textEdge: { kind: "chamfer", size: 0.4, side: "both" } }],
+    ["back", { textStroke: { width: 3, align: "outside", join: "round", cap: "round" }, textBack: { text: "x", size: 5, depth: 0.4 } }],
+    ["back fill", { textStroke: { width: 3, align: "outside", join: "round", cap: "round" }, textBack: { text: "xyz", size: 5, depth: 0.4 }, textBackFill: true }],
+    ["tag with a channel", { textStroke: { width: 3, align: "outside", join: "round", cap: "round" }, textCable: { diameter: 3, grip: 0.5, play: 0.1 } }],
+  ];
+  const wide = (state: ThreeState, shape: WorkplaneShape) => {
+    rebuildShapes(state, [shape], []);
+    return new THREE.Box3().setFromObject(state.shapeRecords.get(shape.id)!.object).getSize(new THREE.Vector3()).x;
+  };
+
+  it.each(TEXTS)("a text with its %s is never a dot, and whole again with a fresh kernel", async (name, more) => {
+    const calls = breakManifold(await getManifoldRuntime(), Infinity);
+    const probe = letters(`${name}-probe`, more);
+    const whole = drawn(viewState(), probe);
+    expect(calls.calls, "it asks the kernel").toBeGreaterThan(0);
+    for (const at of [1, 2, 3, Math.ceil(calls.calls / 2), calls.calls]) {
+      forgetManifoldRuntime();
+      for (let other = 0; other < 64; other += 1) manifoldBrokeOn(`another ${other}`);
+      breakManifold(await getManifoldRuntime(), at);
+      // Not seen before: the back text inside an outline is kept once it is worked out.
+      const shape = letters(`${name}-${at}`, { ...more, height: probe.height + at / 100 });
+      const state = viewState();
+      expect(wide(state, shape), `broken at call ${at}`).toBeGreaterThan(3);
+      await freshKernel();
+      expect(drawn(state, shape).split(":")[0], `broken at call ${at}`).toBe(whole.split(":")[0]);
+      clearUnplacedMeshCache();
+      forgetManifoldRuntime();
+      breakManifold(await getManifoldRuntime(), at);
+      let mesh: ReturnType<typeof meshForShape> | null = null;
+      const before = manifoldFaults();
+      try { mesh = meshForShape(shape); } catch { /* told as a memory fault */ }
+      // The fill of a back text has no plain form: it says so, a worker's answer with a dot in it went into the file.
+      if (shape.textBackFill) expect(mesh === null || manifoldFaults() === before, `for the export, broken at call ${at}`).toBe(true);
+      if (mesh) expect(Math.max(...mesh.vertices.map(([x]) => x)) - Math.min(...mesh.vertices.map(([x]) => x)), `for the export, broken at call ${at}`).toBeGreaterThan(shape.textBackFill ? 1 : 5);
+    }
+  });
+
+  it("the fill of a back text that broke the kernel is told, not measured as a dot", async () => {
+    const fill = { ...TEXTS[4][1], textStroke: { width: 3.4, align: "outside", join: "round", cap: "round" } } as Partial<WorkplaneShape>;
+    breakManifold(await getManifoldRuntime(), 1);
+    expect(() => meshForShape(letters("told", fill))).toThrow("memory access out of bounds");
+    await freshKernel();
+    const across = (mesh: ReturnType<typeof meshForShape>) => Math.max(...mesh.vertices.map(([x]) => x)) - Math.min(...mesh.vertices.map(([x]) => x));
+    expect(across(meshForShape(letters("told", fill)))).toBeGreaterThan(1);
+  });
+
+  it.each([["line", TEXTS[0][1], 3], ["fill of a back text", TEXTS[4][1], 3]] as Array<[string, Partial<WorkplaneShape>, number]>)("its loose parts are counted without an error, anew with a fresh kernel, and break no more than two: a text with its %s", async (name, more, parts) => {
+    const of = (width: number) => letters(`parts-${name}`, { ...more, textStroke: { ...more.textStroke!, width } });
+    const once = of(3.61);
+    breakManifold(await getManifoldRuntime(), 1);
+    expect(separablePartCount(once)).toBe(2);
+    await freshKernel();
+    expect(separablePartCount(once)).toBe(parts);
+    // The editor counts again whenever a kernel arrives: one that breaks each time must not go on for ever.
+    const ever = of(3.62);
+    const faults = manifoldFaults();
+    const broken = new Set<unknown>();
+    for (let round = 0; round < 5; round += 1) {
+      const runtime = await getManifoldRuntime();
+      if (!broken.has(runtime)) breakManifold(runtime, 1);
+      broken.add(runtime);
+      expect(separablePartCount({ ...ever })).toBe(2);
+      await freshKernel();
+    }
+    expect(manifoldFaults()).toBe(faults + 2);
+  });
+
+  /* Antigravity's third round: what the page measures while it draws threw out of the drawing, or lost one kernel after the other. */
+  it.each([["line", TEXTS[0][1]], ["fill of a back text", TEXTS[4][1]]] as Array<[string, Partial<WorkplaneShape>]>)("is measured for the view without an error, and breaks no more than two kernels: a text with its %s", async (name, more) => {
+    const axes = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)] as const;
+    const box = canonicalizeShape({ id: "beside", name: "beside", kind: "box", color: "#d41721", x: 60, z: 0, elevation: 0, size: 10, width: 10, depth: 10, height: 10, rotation: 0 } as WorkplaneShape);
+    const groups = new Map<string, WorkplaneShape>();
+    const views: Array<[string, (text: WorkplaneShape) => number]> = [
+      ["reach", (text) => { const { min, max } = measuredShapeExtent({ ...text, rotation: 30 }, ...axes, new THREE.Vector3()); return max.x - min.x; }],
+      ["footprint", (text) => shapeMeshFootprint({ ...text })?.outlineD.length ?? 0],
+      ["hidden part", (text) => wide(viewState(), { ...groups.get(text.id)!, id: `hidden-${text.id}` })],
+    ];
+    for (const [index, [view, measure]] of views.entries()) {
+      const text = letters(`${name}-${view}`, { ...more, textStroke: { ...more.textStroke!, width: 3.8 + index / 100 } });
+      // Put together with plain letters: worked out once, the back text asks the kernel no more.
+      const group = groupedShape([{ ...letters(text.id, {}), hidden: true }, box])!;
+      groups.set(text.id, { ...group, groupedShapes: group.groupedShapes!.map((part) => (part.kind === "text" ? { ...part, ...more, textStroke: text.textStroke } : part)) });
+      forgetManifoldRuntime();
+      const faults = manifoldFaults();
+      const broken = new Set<unknown>();
+      for (let round = 0; round < 5; round += 1) {
+        const runtime = await getManifoldRuntime();
+        if (!broken.has(runtime)) breakManifold(runtime, 1);
+        broken.add(runtime);
+        expect(measure(text), `${view}, round ${round}`).toBeGreaterThan(3);
+        await freshKernel();
+      }
+      expect(manifoldFaults(), view).toBe(faults + 2);
+      // What is made of it still fails instead of taking the stand-in.
+      forgetManifoldRuntime();
+      breakManifold(await getManifoldRuntime(), 1);
+      expect(() => meshForShape(letters("made", { ...more, textStroke: { ...more.textStroke!, width: 3.9 + index / 100 } })), view).toThrow();
+      await freshKernel();
+    }
+  });
+
+  it("a painted text of spaces only is drawn and chosen as without paint", async () => {
+    await getManifoldRuntime();
+    const blank = { ...letters("blank", {}), text: "   " } as WorkplaneShape;
+    const stroke = paintStrokeAt(box10(), new THREE.Vector3(0, 10, 0), new THREE.Vector3(0, 1, 0), DEFAULT_PAINT_TOOL)!;
+    const painted = { ...blank, paint: [stroke] } as WorkplaneShape;
+    for (const chosen of [false, true]) {
+      let corners = 0;
+      createShapeObject(painted, chosen).traverse((node) => { corners += (node as THREE.Mesh).isMesh ? (node as THREE.Mesh).geometry.getAttribute("position")?.count ?? 0 : 0; });
+      let plain = 0;
+      createShapeObject(blank, chosen).traverse((node) => { plain += (node as THREE.Mesh).isMesh ? (node as THREE.Mesh).geometry.getAttribute("position")?.count ?? 0 : 0; });
+      expect(corners).toBe(plain);
+    }
+  });
+
+  it("a back text that breaks each kernel is not fitted for ever: its layer is read from the tag anew each time", async () => {
+    const tag = letters("fitted", { ...TEXTS[3][1], textStroke: { width: 3.71, align: "outside", join: "round", cap: "round" } });
+    forgetManifoldRuntime();
+    const faults = manifoldFaults();
+    const broken = new Set<unknown>();
+    for (let round = 0; round < 5; round += 1) {
+      const runtime = await getManifoldRuntime();
+      if (!broken.has(runtime)) breakManifold(runtime, 1);
+      broken.add(runtime);
+      expect(textBackFit(runtime, { ...tag, x: round, color: `#00000${round}` })).toEqual({ clipped: false });
+      await freshKernel();
+    }
+    expect(manifoldFaults()).toBe(faults + 2);
+  });
+
+  it.each(TEXTS)("a text with its %s whose very first call breaks the kernel is no dot", async (name, more) => {
+    // Another line each: a back text once worked out for an outline asks the kernel no more.
+    const shape = letters(`${name}-first`, { ...more, ...(more.textStroke ? { textStroke: { ...more.textStroke, width: 3.21 } } : {}) });
+    breakManifold(await getManifoldRuntime(), 1);
+    const faults = manifoldFaults();
+    expect(wide(viewState(), shape)).toBeGreaterThan(3);
+    expect(manifoldFaults()).toBe(faults + 1);
+    await freshKernel();
+  });
+
+  it("a text whose fill broke two kernels stands there in its plain letters", async () => {
+    const shape = letters("twice", TEXTS[0][1]);
+    const state = viewState();
+    for (let round = 0; round < 3; round += 1) {
+      forgetManifoldRuntime();
+      if (round < 2) breakManifold(await getManifoldRuntime(), 1);
+      else await getManifoldRuntime();
+      expect(wide(state, shape)).toBeGreaterThan(5);
+      await freshKernel();
+    }
+  });
+
+  it("the properties of a text ask a kernel that breaks and get no error", async () => {
+    const back = { ...TEXTS[3][1], height: 4 };
+    const edge = { textEdge: { kind: "chamfer", size: 0.4, side: "bottom" } } as Partial<WorkplaneShape>;
+    const asks: Array<[string, Partial<WorkplaneShape>, (runtime: ManifoldToplevel, shape: WorkplaneShape) => unknown, unknown]> = [
+      ["textBackFit", back, textBackFit, { clipped: false }],
+      ["textEdgePieceLetters", edge, (runtime, shape) => textEdgePieceLetters(runtime, shape, [0]), ""],
+      ["textEdgeFootFloats", edge, (_, shape) => textEdgeFootFloats(shape), null],
+    ];
+    for (const [name, more, ask, nothing] of asks) {
+      forgetManifoldRuntime();
+      const calls = breakManifold(await getManifoldRuntime(), Infinity);
+      const wanted = ask(loadedManifoldRuntime()!, letters(`${name}-whole`, { ...more, text: "Cd" }));
+      expect(calls.calls, name).toBeGreaterThan(1);
+      for (let at = 1; at <= Math.min(calls.calls, 12); at += 1) {
+        const faults = manifoldFaults();
+        forgetManifoldRuntime();
+        breakManifold(await getManifoldRuntime(), at);
+        const shape = letters(`${name}-${at}`, { ...more, text: `C${"defghijklmnop"[at]}` });
+        expect(ask(loadedManifoldRuntime()!, shape), `${name}, broken at call ${at}`).toEqual(nothing);
+        expect(manifoldFaults(), name).toBe(faults + 1);
+        await freshKernel();
+        expect(typeof ask(loadedManifoldRuntime()!, shape), name).toBe(typeof wanted);
+      }
+    }
+  });
+
+  it("lets every other error through", async () => {
+    await getManifoldRuntime();
+    expect(() => drawnWithManifold("wrong", () => { throw new TypeError("wrong"); })).toThrow("wrong");
+    expect(loadedManifoldRuntime()).not.toBeNull();
+  });
+});

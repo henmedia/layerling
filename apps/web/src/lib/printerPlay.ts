@@ -1,3 +1,4 @@
+import { eggGapStart } from "@/lib/eggPlan";
 import { parseLengthInput } from "@/lib/measurementUnits";
 import type { ShapeCustomization, ShapeKind } from "@/types/layerling";
 
@@ -156,6 +157,7 @@ export const PRINTER_PLAY_SETTINGS: readonly PrinterPlaySetting[] = [
   // printer's play when measured (per side), falling back to 0.4 mm when not measured.
   { id: "bearing.clearance", takes: "perSide", shape: { kind: "bearing", key: "bearingClearance", property: "bearingClearance" } },
   // The neck of a two-part egg in its other half (Discussion #3018), printed apart: screwed, slipped or clicked together, room per side.
+  // Halves that slip together are held by friction: they start from half the play (eggGapStart), where a shape's parts are known.
   { id: "egg.gap", takes: "perSide", shape: { kind: "egg", key: "eggGap", property: "eggGap" } },
 ];
 
@@ -173,12 +175,21 @@ export function printerPlayStart(id: PrinterPlaySettingId, play: number | null):
   return roundPlay(setting.takes === "total" ? 2 * play : play);
 }
 
-/** The shape settings that follow the play, as a shape of this kind made new gets them; empty without a play. */
-export function printerPlayShapeStart(kind: ShapeKind, play: number | null): ShapeCustomization {
+/** What a setting of a shape with these fields starts from: printerPlayStart, but an egg's gap goes by its parts and stays in its range. */
+function shapeSettingStart(id: PrinterPlaySettingId, play: number | null, fields?: Pick<ShapeCustomization, "eggParts">): number | null {
+  const start = printerPlayStart(id, play);
+  return id === "egg.gap" && start !== null ? eggGapStart(fields?.eggParts, play) : start;
+}
+
+/**
+ * The shape settings that follow the play, as a shape of this kind made new gets them; empty without a play. `fields`
+ * are the settings it is made with, for one whose start depends on them (an egg's parts).
+ */
+export function printerPlayShapeStart(kind: ShapeKind, play: number | null, fields?: Pick<ShapeCustomization, "eggParts">): ShapeCustomization {
   const start: Record<string, number> = {};
   for (const setting of PRINTER_PLAY_SETTINGS) {
     if (setting.shape?.kind !== kind) continue;
-    const value = printerPlayStart(setting.id, play);
+    const value = shapeSettingStart(setting.id, play, fields);
     if (value !== null) start[setting.shape.key] = value;
   }
   return start as ShapeCustomization;
@@ -189,7 +200,7 @@ export function printerPlayShapeStart(kind: ShapeKind, play: number | null): Sha
  * and where they say nothing, the printer's play. A value saved by hand wins: it was chosen for this kind.
  */
 export function withPrinterPlay(kind: ShapeKind, saved: ShapeCustomization | undefined, play: number | null): ShapeCustomization | undefined {
-  const start = printerPlayShapeStart(kind, play);
+  const start = printerPlayShapeStart(kind, play, saved);
   if (Object.keys(start).length === 0) return saved;
   const given = Object.fromEntries(Object.entries(saved ?? {}).filter(([, value]) => value !== undefined));
   return { ...start, ...given } as ShapeCustomization;
@@ -199,8 +210,8 @@ export function withPrinterPlay(kind: ShapeKind, saved: ShapeCustomization | und
  * Whether a field still shows the value it got from the fit test, for the small "from your fit test" beside it: there is
  * a play, the setting follows it, and the value is what the play gives (to a thousandth of a millimetre).
  */
-export function fromPrinterPlay(id: PrinterPlaySettingId, value: number, play: number | null): boolean {
-  const start = printerPlayStart(id, play);
+export function fromPrinterPlay(id: PrinterPlaySettingId, value: number, play: number | null, fields?: Pick<ShapeCustomization, "eggParts">): boolean {
+  const start = shapeSettingStart(id, play, fields);
   return start !== null && Number.isFinite(value) && Math.abs(value - start) < 5e-4;
 }
 

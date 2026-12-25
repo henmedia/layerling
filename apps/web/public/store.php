@@ -570,7 +570,7 @@ function folder_name_ok(string $segment): bool
  * must still sit inside the store. Anything else is answered with 400 rather
  * than repaired, because a path that needs repairing is not one we wrote.
  */
-function resolve_folder(string $root, string $requested, bool $mustExist = true): string
+function resolve_folder(string $root, string $requested, bool $mustExist = true, bool $adding = false): string
 {
     // Only plain spaces go here: a wide space at either end may belong to a folder made before those counted as
     // spaces, and each segment is trimmed below.
@@ -604,6 +604,11 @@ function resolve_folder(string $root, string $requested, bool $mustExist = true)
     }
     if ($resolved === false) {
         $resolved = realpath($candidate);
+    }
+    if ($resolved === false && $adding && DIRECTORY_SEPARATOR !== '/') {
+        // handle_create_folder has made "Parts." as "Parts" here, and a restored backup goes on with the name it asked
+        // for. Only what adds something finds it so: a delete or a rename must never reach a neighbour of another name.
+        $resolved = realpath($root . DIRECTORY_SEPARATOR . implode(DIRECTORY_SEPARATOR, array_map('folder_name_on_disk', $segments)));
     }
     if ($resolved === false || !is_dir($resolved)) {
         fail('That folder is not on the server', 404);
@@ -1567,7 +1572,8 @@ function search_store(string $root, string $term): void
 }
 
 /**
- * Every design in the store with the folder it is in, and the folders with nothing in them. The same bounds as the
+ * Every design in the store with the folder it is in, and the folders with neither a design nor a folder in them: a
+ * backup takes along nothing else that may lie there (a file for a slicer, a lock). The same bounds as the
  * search; the custom shapes keep their own folder and are shapes, not designs.
  *
  * @return array{designs: list<array{folder: string, entry: string}>, emptyFolders: list<string>, truncated: bool}
@@ -1590,10 +1596,8 @@ function store_designs(string $root): array
         if ($depth > 0) {
             $key = folder_key($root, $folder);
             $allFolders[] = $key;
-            if ($entries === []) {
-                $emptyFolders[] = $key;
-            }
         }
+        $designsBefore = count($designs);
         $subfolders = [];
         foreach ($entries as $entry) {
             $full = $folder . DIRECTORY_SEPARATOR . $entry;
@@ -1611,6 +1615,9 @@ function store_designs(string $root): array
                 $designs[] = ['folder' => $folder, 'entry' => $entry];
             }
         }
+        if ($depth > 0 && $subfolders === [] && count($designs) === $designsBefore) {
+            $emptyFolders[] = $key;
+        }
         usort($subfolders, 'compare_names');
         foreach ($subfolders as $entry) {
             $walk($folder . DIRECTORY_SEPARATOR . $entry, $depth + 1);
@@ -1621,7 +1628,7 @@ function store_designs(string $root): array
     return ['designs' => $designs, 'emptyFolders' => $emptyFolders, 'allFolders' => $allFolders, 'truncated' => $truncated];
 }
 
-/** What "Back up all" on the start page's server tab packs: every design with its folder, and the empty folders. */
+/** What "Back up all" on the start page's server tab packs: every design with its folder, and the folders without one. */
 function handle_all_designs(string $root): void
 {
     $store = store_designs($root);
@@ -1707,26 +1714,67 @@ function handle_list(string $root, string $folder, ?string $studentsRoot = null)
     ]);
 }
 
+/**
+ * The name a new folder gets on this server. Windows knows no name with dots or blanks at the end: mkdir() fails for
+ * "Parts.", and one that Node makes all the same can neither be opened nor deleted in the Explorer.
+ */
+function folder_name_on_disk(string $name): string
+{
+    return DIRECTORY_SEPARATOR === '/' ? $name : rtrim($name, '. ');
+}
+
+/** What $folder holds under $name, as it is written there: that very name first, else one that differs in case only; null when there is none. */
+function name_in_folder(string $folder, string $name, ?string $except = null): ?string
+{
+    // A PHP without mbstring still knows the letters beyond A to Z here.
+    $same = static fn(string $entry): bool => function_exists('mb_strtolower')
+        ? mb_strtolower($entry, 'UTF-8') === mb_strtolower($name, 'UTF-8')
+        : preg_match('/^' . preg_quote($name, '/') . '$/iuD', $entry) === 1;
+    $entries = array_filter(@scandir($folder) ?: [], static fn(string $entry): bool => $entry !== '.' && $entry !== '..' && $entry !== $except);
+    if (in_array($name, $entries, true)) {
+        return $name;
+    }
+    foreach ($entries as $entry) {
+        if ($same($entry)) {
+            return $entry;
+        }
+    }
+    return null;
+}
+
+/** Whether $folder already holds something called $name, upper and lower case aside, other than what is called $except. */
+function name_taken_in(string $folder, string $name, ?string $except = null): bool
+{
+    return name_in_folder($folder, $name, $except) !== null;
+}
+
 /** Creating a folder is the one write that touches no project at all. */
 function handle_create_folder(string $root, string $folder, string $name): void
 {
     if (!same_origin()) {
         fail('Shared projects only accept same-origin changes', 403);
     }
-    $name = js_trim($name);
+    $name = folder_name_on_disk(js_trim($name));
     if (!folder_name_ok($name)) {
         fail('That folder name is not allowed', 400);
     }
     $target = $folder . DIRECTORY_SEPARATOR . $name;
     // A file or symbolic link of that name is in the way as much as a folder (and is a 409 in the Node route too).
-    if (path_exists($target)) {
-        fail('A folder of that name is already there', 409);
+    // So is one that differs in case only: it would be one with this on Windows and in a backup. The custom shapes are found
+    // by their folder's exact name, so that one is made all the same. The answer names what is there, and the page goes on in it.
+    $custom = $folder === $root && $name === 'Custom shapes';
+    $there = path_exists($target) ? $name : null;
+    if (!$custom || $there !== null) {
+        $there = name_in_folder($folder, $name) ?? $there;
+    }
+    if ($there !== null) {
+        fail('A folder of that name is already there', 409, ['path' => folder_key($root, $folder . DIRECTORY_SEPARATOR . $there)]);
     }
     acquire_lock_in($root, folder_place($target));
     if (!@mkdir($target, 0775)) {
         clearstatcache(true, $target);
         if (path_exists($target)) {
-            fail('A folder of that name is already there', 409);
+            fail('A folder of that name is already there', 409, ['path' => folder_key($root, $target)]);
         }
         fail('The folder could not be created', 500);
     }
@@ -1749,7 +1797,7 @@ function handle_rename_folder(string $root, string $folder, string $name): void
     if (dirname($folder) === $root && basename($folder) === 'Custom shapes') {
         fail('The custom shapes folder cannot be renamed', 400);
     }
-    $name = js_trim($name);
+    $name = folder_name_on_disk(js_trim($name));
     if (!folder_name_ok($name)) {
         fail('That folder name is not allowed', 400);
     }
@@ -1762,7 +1810,8 @@ function handle_rename_folder(string $root, string $folder, string $name): void
     $sameFolder = hold_folder($root, $folder, $target);
     // A disk that ignores case finds the folder itself under the new name when only the spelling changes: there its
     // parent's listing says whether it is called that already.
-    if ($sameFolder ? in_array($name, @scandir($parent) ?: [], true) : path_exists($target)) {
+    // On one that does not, a second folder that differs in case only would be one with this on Windows and in a backup.
+    if ($sameFolder ? in_array($name, @scandir($parent) ?: [], true) : path_exists($target) || name_taken_in($parent, $name, $current)) {
         fail('A folder of that name is already there', 409);
     }
     relocate_folder($folder, $target, 'The folder could not be renamed');
@@ -1799,17 +1848,7 @@ function handle_move_folder(string $root, string $folder, string $requestedTarge
     $name = basename($folder);
     $destination = $target . DIRECTORY_SEPARATOR . $name;
     hold_folder($root, $folder, $destination);
-    $lowerName = function_exists('mb_strtolower') ? mb_strtolower($name, 'UTF-8') : strtolower($name);
-    foreach (@scandir($target) ?: [] as $entry) {
-        if ($entry === '.' || $entry === '..') {
-            continue;
-        }
-        $lowerEntry = function_exists('mb_strtolower') ? mb_strtolower($entry, 'UTF-8') : strtolower($entry);
-        if ($lowerEntry === $lowerName) {
-            fail('A folder of that name is already there', 409);
-        }
-    }
-    if (path_exists($destination)) {
+    if (path_exists($destination) || name_taken_in($target, $name)) {
         fail('A folder of that name is already there', 409);
     }
     relocate_folder($folder, $destination, 'The folder could not be moved');
@@ -2187,7 +2226,8 @@ function export_file_name(string $requested): ?string
     $stem = preg_replace('/[<>:"\/\\\\|?*\x00-\x1f]/', '_', $stem);
     $stem = js_collapse_whitespace($stem);
     $stem = ltrim(js_trim($stem), '. ');
-    $stem = first_characters($stem, 115);
+    // As in project_stem: the cut can fall right behind a blank.
+    $stem = js_trim(first_characters($stem, 115));
     return ($stem === '' ? 'Untitled export' : $stem) . '.' . $extension;
 }
 
@@ -2692,15 +2732,20 @@ foreach ($_GET as $value) {
     }
 }
 
+// HEAD is answered as GET, as the Node route does; PHP sends the headers alone.
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+if ($method === 'HEAD') {
+    $method = 'GET';
+}
+
 // The origins allowed to use the embedding messages `open` and `saved` (docs/EMBEDDING.md, Discussion #2536). Asked
 // by a framed editor only; answered before the folder is looked at, as the Node route does. An empty list keeps both
 // messages off.
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && ($_GET['embedHost'] ?? '') === '1') {
+if ($method === 'GET' && ($_GET['embedHost'] ?? '') === '1') {
     send_json(['embedHostOrigins' => embed_host_origins()]);
 }
 
 $root = store_root();
-$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 if ($root === null && is_dir(store_base_path())) {
     // The folder is there, but a signed-in user's own folder in it could not be made (LAYERLING_USER_HEADER):
@@ -2791,9 +2836,11 @@ if (is_teacher()) {
 // Everything below works inside one folder of the store. Which one comes from
 // the request and is resolved once, here, so no handler ever builds a path of
 // its own from something the browser sent.
+$adding = $method === 'POST'
+    && array_intersect_key($_GET, array_flip(['renameTo', 'moveFolderTo', 'moveTo', 'copyTo', 'renameFileTo', 'exportFile', 'settings'])) === [];
 $folder = $studentsRoot !== null && $studentsRest !== null
     ? resolve_folder($studentsRoot, $studentsRest)
-    : resolve_folder($root, (string) ($_GET['path'] ?? ''));
+    : resolve_folder($root, (string) ($_GET['path'] ?? ''), true, $adding);
 
 switch ($method) {
     case 'GET':

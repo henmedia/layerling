@@ -3,7 +3,7 @@ import { toCreasedNormals } from "@/lib/creasedNormals";
 import { shaftBore, shaftBoreRing, type ShaftBore, type ShaftBoreFields } from "@/lib/shaftBore";
 import { createHelicalShaftGeometry } from "@/lib/threadGeometry";
 import type { GearProfile, GearType, RatchetDirection, ThreadHand, WorkplaneShape } from "@/types/layerling";
-import { MIN_GEAR_TEETH, MAX_GEAR_TEETH, MIN_RATCHET_TOOTH_DEPTH, MAX_RATCHET_TOOTH_DEPTH } from "@/lib/shapeSettingLimits";
+import { MIN_GEAR_TEETH, MAX_GEAR_TEETH, MIN_RATCHET_TOOTH_DEPTH, MAX_RATCHET_TOOTH_DEPTH, ratchetDirectionOf } from "@/lib/shapeSettingLimits";
 
 export { MIN_GEAR_TEETH, MAX_GEAR_TEETH, MIN_RATCHET_TOOTH_DEPTH, MAX_RATCHET_TOOTH_DEPTH } from "@/lib/shapeSettingLimits";
 
@@ -1737,7 +1737,7 @@ export function normalizeRatchetToothDepth(value?: number) {
 }
 
 export function normalizeRatchetDirection(value?: string): RatchetDirection {
-  return value === "anticlockwise" ? "anticlockwise" : DEFAULT_RATCHET_DIRECTION;
+  return ratchetDirectionOf(value) ?? DEFAULT_RATCHET_DIRECTION;
 }
 
 export type RatchetGearOptions = Partial<Pick<WorkplaneShape, "teeth" | "ratchetToothDepth" | "ratchetDirection">>;

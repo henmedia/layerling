@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isMainScript } from "./is-main-script.mjs";
 
 // Builds the user guide: plain static pages from docs/guide/<language>/*.md,
 // written into apps/web/public so the export carries them next to the program.
@@ -203,7 +204,7 @@ export function renderInline(text, context) {
   work = work.replace(/\{\{value:([A-Za-z0-9_]+)\}\}/g, (_, name) => {
     const value = context.values?.[name];
     if (typeof value !== "number") throw new Error(`Unknown value {{value:${name}}}`);
-    return new Intl.NumberFormat(GUIDE_LANGUAGES[context.language].htmlLang, { maximumFractionDigits: 6, useGrouping: false }).format(value);
+    return new Intl.NumberFormat(LANGUAGE_INFO[context.language].numberLocale, { maximumFractionDigits: 6, useGrouping: false }).format(value);
   });
   // "+" joins keys, so [[Ctrl+K]] is two; on its own, [[+]] is the plus key.
   // A combination such as [[Ctrl]]+[[S]] keeps its left-to-right order on a right-to-left page too.
@@ -1374,6 +1375,6 @@ export async function buildGuide({ log = console.log } = {}) {
   return result;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (isMainScript(import.meta.url)) {
   await buildGuide();
 }

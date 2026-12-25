@@ -1,5 +1,6 @@
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
 import { shapeText } from "@/lib/arabicShaping";
+import { freeManifold } from "@/lib/manifoldHandle";
 import { ensureJapaneseGlyphs, textFont } from "@/lib/textFonts";
 import type { TagBack } from "@/types/layerling";
 
@@ -382,6 +383,6 @@ export function tagLayerSolid(region: CrossSection | null, pocket: CrossSection 
     }
     return indices.length ? { positions, indices } : null;
   } finally {
-    new Set(made).forEach((item) => item.delete());
+    new Set(made).forEach(freeManifold);
   }
 }

@@ -1,4 +1,5 @@
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
+import { freeManifold } from "@/lib/manifoldHandle";
 import { orderedCadSketchPaths, silhouetteSketchProfile, type OrderedCadSketchPath } from "@/lib/sketchCadProfile";
 import type { SketchProfile, SketchStroke, SketchStrokeAlign, SketchStrokeCap, SketchStrokeJoin } from "@/types/layerling";
 
@@ -234,7 +235,7 @@ export function strokedSketchProfile(runtime: ManifoldToplevel, profile: SketchP
     polygons = result.toPolygons();
     if (!polygons.length || result.area() <= 1e-9) return null;
   } finally {
-    new Set(made).forEach((section) => section.delete());
+    new Set(made).forEach(freeManifold);
   }
   const points: SketchProfile["points"] = [];
   const segments: SketchProfile["segments"] = [];
@@ -317,6 +318,6 @@ export function steppedEdgeWall(runtime: ManifoldToplevel, profile: SketchProfil
     }
     return indices.length ? { positions, indices } : null;
   } finally {
-    new Set(made).forEach((item) => item.delete());
+    new Set(made).forEach(freeManifold);
   }
 }

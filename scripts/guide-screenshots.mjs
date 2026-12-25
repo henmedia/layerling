@@ -2,10 +2,11 @@ import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { loadMessages } from "./build-guide.mjs";
 import { findChromium } from "./find-chromium.mjs";
 import { scenes } from "./guide-scenes.mjs";
+import { isMainScript } from "./is-main-script.mjs";
 
 // Takes the guide's pictures from the running program, once per language.
 //
@@ -336,7 +337,7 @@ async function run(edgePath, language, port) {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (isMainScript(import.meta.url)) {
   const EDGE = findChromium(["EDGE_PATH", "CHROME_PATH"]);
   if (!EDGE) {
     console.error("[guide-screenshots] No Chromium/Edge browser found. Set EDGE_PATH or CHROME_PATH.");

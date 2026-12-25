@@ -1,4 +1,4 @@
-import type { PortProfile } from "@/types/layerling";
+import type { PortProfile, RatchetDirection } from "@/types/layerling";
 
 /*
  * The limits a shape's settings are held to, for the shapes whose own module builds geometry. The shape defaults of
@@ -72,6 +72,13 @@ export const MAX_GEAR_TEETH = 500;
 /** Ratchet wheel (Discussion #2707): tooth depth as a share of tooth pitch. */
 export const MIN_RATCHET_TOOTH_DEPTH = 0.15;
 export const MAX_RATCHET_TOOTH_DEPTH = 1;
+/**
+ * The free direction a word names, or undefined for any other word. The interface says "Counterclockwise" since 1.214.0
+ * (Discussion #3055), so that is taken as well; what is saved stays "anticlockwise".
+ */
+export function ratchetDirectionOf(value: unknown): RatchetDirection | undefined {
+  return value === "counterclockwise" || value === "anticlockwise" ? "anticlockwise" : value === "clockwise" ? "clockwise" : undefined;
+}
 
 // Gridfinity (gridfinityGeometry.ts)
 /** The smallest capital the letters are fitted to, in mm: a shelf with less room for its text leaves the text out. */

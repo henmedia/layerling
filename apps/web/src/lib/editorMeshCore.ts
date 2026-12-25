@@ -78,7 +78,7 @@ import { roundSideCount } from "@/lib/roundSideCount";
 import { createThreadGeometry } from "@/lib/threadGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
 import { textDisplayGeometry } from "@/lib/textFill";
-import { loadedManifoldRuntime, rememberManifoldRuntime, setManifoldLoader } from "@/lib/manifoldHandle";
+import { dropBrokenManifoldRuntime, drawnWithManifold, loadedManifoldRuntime, rememberManifoldRuntime, setManifoldLoader } from "@/lib/manifoldHandle";
 import { meshForTwist, twistBandCount } from "@/lib/heightSlices";
 import { groupedContentScale, groupedPartSizeScale, scaleGroupedVertices } from "@/lib/groupScale";
 import { quaternionForShape } from "@/lib/geometryRotation";
@@ -136,6 +136,8 @@ export function setManifoldAssetBase(base: string) {
 }
 
 export function getManifoldRuntime() {
+  // One that broke without a word is not given out again.
+  dropBrokenManifoldRuntime();
   // Loaded or loading already: no new import of manifold.js on every boolean (Antigravity, round 20).
   if (manifoldRuntimePromise) return manifoldRuntimePromise;
   const assetBase = manifoldAssetBaseOverride ?? (typeof window === "undefined" ? "/" : new URL(".", window.location.href).href);
@@ -163,7 +165,7 @@ export function getManifoldRuntime() {
     });
   return manifoldRuntimePromise;
 }
-setManifoldLoader(getManifoldRuntime);
+setManifoldLoader(getManifoldRuntime, resetManifoldRuntime);
 
 function sanitizeName(name: string) {
   return name.replace(/[^a-z0-9_-]+/gi, "_") || "shape";
@@ -1273,6 +1275,18 @@ export function framingMeshForShape(shape: WorkplaneShape): MeshData {
   return meshForShape(shape);
 }
 
+/**
+ * What the page measures on these bodies while it draws: handles, a panel, a sketch's references. A kernel that breaks on
+ * one of them would take the page down there, or break each new one for ever where it is measured again as soon as it is
+ * loaded: they are measured as they are drawn then (drawnWithManifold), a filled text by its plain letters. Not for what
+ * is made or stored, which has to fail instead.
+ */
+export function measuredForView<T>(shapes: readonly WorkplaneShape[], measure: () => T): T {
+  return drawnWithManifold(() => `measured ${JSON.stringify(shapes.map(({ id: _id, name: _name, color: _color, x: _x, z: _z, elevation: _elevation, rotation: _rotation, rotationX: _rx, rotationZ: _rz, paint: _paint, ...made }) => made),
+    // The numbers of a mesh are only counted: written out, a million triangles were a hundred megabytes of text.
+    (_, value) => (Array.isArray(value) && value.length > 1000 ? value.length : ArrayBuffer.isView(value) ? value.byteLength : typeof value === "string" && value.length > 1000 ? `${value.length}:${value.slice(0, 200)}` : value))}`, measure);
+}
+
 /** The parts groupedContentMesh takes: the visible ones, a solid bundle's holes left out unless `withHoles`. */
 function groupedContentChildren(shape: WorkplaneShape, withHoles: boolean) {
   const leaveOutHoles = !withHoles && bundleLeavesOutHoles(shape);
@@ -1404,6 +1418,8 @@ function cachedUnplacedMesh(shape: WorkplaneShape) {
 }
 
 function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData) {
+  // A kernel that broke while the body was made left a plain stand-in: seen here, it counts as made without one.
+  dropBrokenManifoldRuntime();
   // A building part built before the kernel arrived is its pieces as they are, not yet one body: built again then.
   if (shape.kind === "archPart" && !loadedManifoldRuntime()) return;
   // So are entry stairs (Discussion #2602): their steps, planks, posts and rails overlap until the kernel joins them.

@@ -85,8 +85,10 @@ const ZERO_WIDTH_JOINER = "‍";
 const ZERO_WIDTH_NON_JOINER = "‌";
 
 /** Scripts written right to left: Hebrew, Arabic and its extensions, Syriac, Thaana, and the presentation forms. */
-const RTL = /[֐-׿؀-ۿ܀-ݏݐ-ݿހ-޿ࢠ-ࣿיִ-﷿ﹰ-﻿]/u;
-const MARK = /^\p{Mn}$/u;
+const RTL = /[֐-׿؀-ۿ܀-ݏݐ-ݿހ-޿ࢠ-ࣿיִ-﷿ﹰ-\ufefc\u200f]/u;
+const MARK = /^[\p{Mn}\p{Me}]$/u;
+/** Invisible marks that only steer the order of a line: they are not drawn. */
+const DIRECTION_MARK = /[\u061c\u200e\u200f]/g;
 const LETTER_OR_DIGIT = /^[\p{L}\p{N}]$/u;
 const MIRRORED: Record<string, string> = { "(": ")", ")": "(", "[": "]", "]": "[", "{": "}", "}": "{", "<": ">", ">": "<", "«": "»", "»": "«" };
 
@@ -107,17 +109,82 @@ export function textNeedsShaping(text: string) {
   return RTL.test(text);
 }
 
-type Dir = "L" | "R" | "N";
+/**
+ * What a character is to the order of a line, by the classes of the Unicode Bidirectional Algorithm (UAX #9): letters
+ * read left to right (L), right to left (R) and of Arabic (AL), digits (EN; the Arabic ones AN), signs that go with a
+ * number (ES + -, ET like % and the currencies, CS . , : /), and everything else (N).
+ */
+type Bidi = "L" | "R" | "AL" | "EN" | "AN" | "ES" | "ET" | "CS" | "N";
 
-/** The direction a character is read in: strong right to left, strong left to right (letters and digits), or neutral. */
-function directionOf(char: string): Dir {
-  const code = char.codePointAt(0) ?? 0;
-  // Digits keep their left-to-right order inside Arabic text.
-  if ((code >= 0x0660 && code <= 0x0669) || (code >= 0x06f0 && code <= 0x06f9)) return "L";
-  // Arabic comma, semicolon, question mark, per-mille signs and full stop are punctuation.
-  if (code === 0x060c || code === 0x061b || code === 0x061f || (code >= 0x066a && code <= 0x066d) || code === 0x06d4) return "N";
+const ARABIC_LETTER = /[\u0600-\u07bf\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufefc]/;
+const NUMBER_TERMINATOR = /[#$%\u00a2-\u00a5\u00b0\u00b1\u066a\u2030-\u2034\u20a0-\u20cf]/;
+
+function bidiClass(char: string): Bidi {
+  if (char === "\u200e") return "L";
+  if (char === "\u200f") return "R";
+  // A mark with no letter before it takes the direction around it.
+  if (MARK.test(char)) return "N";
+  if (/[\u0660-\u0669\u066b\u066c]/.test(char)) return "AN";
+  // The Persian digits count as European ones, as do superscripts and fractions, so they stay with their number.
+  if (/[0-9\u06f0-\u06f9]|\p{No}/u.test(char)) return "EN";
+  if (/[+\-\u2212]/.test(char)) return "ES";
+  if (NUMBER_TERMINATOR.test(char)) return "ET";
+  if (/[.,:/\u00a0\u060c\u202f\u2044]/.test(char)) return "CS";
+  if (ARABIC_LETTER.test(char)) return "AL";
   if (RTL.test(char)) return "R";
   return LETTER_OR_DIGIT.test(char) ? "L" : "N";
+}
+
+/**
+ * The level of each character of one line (UAX #9 without its embedding marks and bracket pairs): 0 and 2 read left to
+ * right, 1 right to left. The line reads the way of its first letter. A number keeps its sign, separators, percent or
+ * currency sign ("50%", "3.5", "10:30"), and numbers one after another in right-to-left text follow it from the right.
+ */
+function bidiLevels(classes: readonly Bidi[]): number[] {
+  const count = classes.length;
+  const first = classes.find((entry) => entry === "L" || entry === "R" || entry === "AL");
+  const base = first === undefined || first === "L" ? 0 : 1;
+  const types = [...classes];
+  // W2: a digit after an Arabic letter counts as an Arabic one.
+  let strong: Bidi = base ? "R" : "L";
+  for (let index = 0; index < count; index += 1) {
+    if (types[index] === "L" || types[index] === "R" || types[index] === "AL") strong = types[index];
+    else if (types[index] === "EN" && strong === "AL") types[index] = "AN";
+  }
+  // W4: one separator between two numbers of a kind belongs to them.
+  for (let index = 1; index + 1 < count; index += 1) {
+    const [before, type, after] = [types[index - 1], types[index], types[index + 1]];
+    if (before !== after) continue;
+    if ((before === "EN" && (type === "ES" || type === "CS")) || (before === "AN" && type === "CS")) types[index] = before;
+  }
+  // W5: so do percent and currency signs beside a number.
+  for (let index = 0; index < count; index += 1) {
+    if (types[index] !== "ET") continue;
+    let end = index;
+    while (end < count && types[end] === "ET") end += 1;
+    if ((index > 0 && types[index - 1] === "EN") || (end < count && types[end] === "EN")) types.fill("EN", index, end);
+    index = end - 1;
+  }
+  // W7: a number after a left-to-right letter is part of that text.
+  strong = base ? "R" : "L";
+  for (let index = 0; index < count; index += 1) {
+    if (types[index] === "L" || types[index] === "R" || types[index] === "AL") strong = types[index];
+    else if (types[index] === "EN" && strong === "L") types[index] = "L";
+  }
+  // N1, N2: what is left between two stretches of one direction belongs to it, else it reads the line's way. A number
+  // in right-to-left text counts as right to left here.
+  const neutral = (index: number) => ["ES", "ET", "CS", "N"].includes(types[index]);
+  const side = (index: number) => (index < 0 || index >= count ? base : types[index] === "L" ? 0 : 1);
+  const levels = types.map((type) => (type === "L" ? base * 2 : type === "R" || type === "AL" ? 1 : 2));
+  for (let index = 0; index < count; index += 1) {
+    if (!neutral(index)) continue;
+    let end = index;
+    while (end < count && neutral(end)) end += 1;
+    const direction = side(index - 1) === side(end) ? side(end) : base;
+    levels.fill(direction ? 1 : base * 2, index, end);
+    index = end - 1;
+  }
+  return levels;
 }
 
 /** Whether a letter joins to the one after it (dual-joining), judged by the letter alone. */
@@ -139,7 +206,7 @@ function joinsPrevious(char: string) {
  * characters comes back unchanged.
  */
 export function shapeText(text: string, hasGlyph: (char: string) => boolean = () => true): string {
-  if (!textNeedsShaping(text)) return text;
+  if (!textNeedsShaping(text)) return text.replace(DIRECTION_MARK, "");
   if (text.includes("\n")) {
     return text.split(/(\r?\n)/).map((part, index) => (index % 2 === 1 ? part : shapeText(part, hasGlyph))).join("");
   }
@@ -155,14 +222,14 @@ export function shapeText(text: string, hasGlyph: (char: string) => boolean = ()
   });
 
   // Contextual forms, in logical order.
-  const shaped: Array<{ char: string; marks: string[]; dir: Dir }> = [];
+  const shaped: Array<{ char: string; marks: string[]; bidi: Bidi }> = [];
   for (let index = 0; index < letters.length; index += 1) {
     const char = letters[index];
     if (char === ZERO_WIDTH_JOINER || char === ZERO_WIDTH_NON_JOINER) continue;
     const forms = FORMS[char];
-    const dir = directionOf(char);
+    const bidi = bidiClass(char);
     if (!forms) {
-      shaped.push({ char, marks: marksAfter[index], dir });
+      shaped.push({ char, marks: marksAfter[index], bidi });
       continue;
     }
     const previous = index > 0 ? letters[index - 1] : "";
@@ -172,46 +239,30 @@ export function shapeText(text: string, hasGlyph: (char: string) => boolean = ()
     if (char === LAM && next in LAM_ALEF) {
       const ligature = String.fromCodePoint(LAM_ALEF[next][joinedBefore ? 1 : 0]);
       if (hasGlyph(ligature)) {
-        shaped.push({ char: ligature, marks: [...marksAfter[index], ...marksAfter[index + 1]], dir });
+        shaped.push({ char: ligature, marks: [...marksAfter[index], ...marksAfter[index + 1]], bidi });
         index += 1;
         continue;
       }
     }
     const code = joinedBefore && joinedAfter ? forms[3] : joinedBefore ? forms[1] : joinedAfter ? forms[2] : forms[0];
     const form = code ? String.fromCodePoint(code) : char;
-    shaped.push({ char: hasGlyph(form) ? form : char, marks: marksAfter[index], dir });
+    shaped.push({ char: hasGlyph(form) ? form : char, marks: marksAfter[index], bidi });
   }
 
-  // Direction of the line: that of its first letter. Neutrals between two runs of one direction
-  // belong to it, any other neutral reads the line's way.
-  const lineDir: "L" | "R" = shaped.find((entry) => entry.dir !== "N")?.dir === "R" ? "R" : "L";
-  const resolved: Array<"L" | "R"> = shaped.map((entry) => (entry.dir === "N" ? lineDir : entry.dir));
-  for (let index = 0; index < shaped.length; index += 1) {
-    if (shaped[index].dir !== "N") continue;
-    let end = index;
-    while (end < shaped.length && shaped[end].dir === "N") end += 1;
-    const before: Dir = index > 0 ? shaped[index - 1].dir : lineDir;
-    const after: Dir = end < shaped.length ? shaped[end].dir : lineDir;
-    const dir: "L" | "R" = before === after && before !== "N" ? before : lineDir;
-    for (let fill = index; fill < end; fill += 1) resolved[fill] = dir;
-    index = end - 1;
+  // From the highest level down, every stretch at that level or above is turned round.
+  const levels = bidiLevels(shaped.map((entry) => entry.bidi));
+  const order = shaped.map((_, index) => index);
+  for (let level = 2; level > 0; level -= 1) {
+    for (let from = 0; from < order.length; from += 1) {
+      if (levels[order[from]] < level) continue;
+      let to = from;
+      while (to < order.length && levels[order[to]] >= level) to += 1;
+      for (let left = from, right = to - 1; left < right; left += 1, right -= 1) [order[left], order[right]] = [order[right], order[left]];
+      from = to;
+    }
   }
-
-  // Runs of one direction; a right-to-left run reads backwards, and so does the line when it is right to left.
-  const runs: Array<{ dir: "L" | "R"; entries: typeof shaped }> = [];
-  shaped.forEach((entry, index) => {
-    const dir = resolved[index];
-    const last = runs[runs.length - 1];
-    if (last && last.dir === dir) last.entries.push(entry);
-    else runs.push({ dir, entries: [entry] });
-  });
-  const ordered = lineDir === "R" ? [...runs].reverse() : runs;
-  let result = "";
-  ordered.forEach((run) => {
-    const entries = run.dir === "R" ? [...run.entries].reverse() : run.entries;
-    entries.forEach((entry) => {
-      result += (run.dir === "R" ? MIRRORED[entry.char] ?? entry.char : entry.char) + entry.marks.join("");
-    });
-  });
-  return result;
+  return order.map((index) => {
+    const { char, marks } = shaped[index];
+    return (levels[index] === 1 ? MIRRORED[char] ?? char : char) + marks.join("");
+  }).join("").replace(DIRECTION_MARK, "");
 }

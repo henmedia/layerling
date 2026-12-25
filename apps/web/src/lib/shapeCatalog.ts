@@ -1,3 +1,4 @@
+import { FAN_LABEL_KEYS, FAN_NAMES, FAN_ORDER } from "@/lib/fans";
 import { shaftBoreCustomization } from "@/lib/shaftBore";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { curvedTextPatch } from "@/lib/textGeometry";
@@ -9,7 +10,7 @@ import { DEFAULT_TRAPEZOHEDRON_SIDES, normalizeTrapezohedronSides, trapezohedron
 import { createLocalId } from "@/lib/localIds";
 import { DEFAULT_CURVED_CONE_BEND, DEFAULT_CURVED_CONE_TOP, normalizeCurvedConeBend, normalizeCurvedConeTop } from "@/lib/curvedCone";
 import { DEFAULT_EGG_CRACK_AT, DEFAULT_EGG_CRACK_DEPTH, DEFAULT_EGG_CRACK_WIDTH, DEFAULT_EGG_TEETH, DEFAULT_EGG_TOOTH_HEIGHT } from "@/lib/eggCrack";
-import { DEFAULT_EGG_BASE, DEFAULT_EGG_GAP, DEFAULT_EGG_HEIGHT, DEFAULT_EGG_HOLE, DEFAULT_EGG_NECK, DEFAULT_EGG_PARTS, DEFAULT_EGG_PITCH, DEFAULT_EGG_WALL, DEFAULT_EGG_WIDEST, DEFAULT_EGG_WIDTH, eggFootprint, eggSettings } from "@/lib/eggPlan";
+import { DEFAULT_EGG_BASE, DEFAULT_EGG_BEAD, DEFAULT_EGG_GAP, DEFAULT_EGG_HEIGHT, DEFAULT_EGG_HOLE, DEFAULT_EGG_NECK, DEFAULT_EGG_PARTS, DEFAULT_EGG_PITCH, DEFAULT_EGG_WALL, DEFAULT_EGG_WIDEST, DEFAULT_EGG_WIDTH, eggFootprint, eggSettings } from "@/lib/eggPlan";
 import { DEFAULT_HEAD_CROWN, DEFAULT_HEAD_JAW, DEFAULT_HEAD_NECK, DEFAULT_HEAD_TOP, normalizeHeadCrown, normalizeHeadJaw, normalizeHeadNeck, normalizeHeadTop } from "@/lib/headShape";
 import { DEFAULT_SCREW_BOSS_FASTENER, DEFAULT_SCREW_BOSS_SIZE, normalizeScrewBossFastener } from "@/lib/screwBoss";
 import { DEFAULT_LATCH_GRIP, DEFAULT_LATCH_WIDTH, latchBox, normalizeLatchPart } from "@/lib/latchShape";
@@ -1237,7 +1238,7 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
   if (kind === "egg") {
     return {
       eggParts: DEFAULT_EGG_PARTS, eggWidth: DEFAULT_EGG_WIDTH, eggHeight: DEFAULT_EGG_HEIGHT, eggWidest: DEFAULT_EGG_WIDEST, eggBase: DEFAULT_EGG_BASE,
-      eggHole: DEFAULT_EGG_HOLE, eggWall: DEFAULT_EGG_WALL, eggGap: DEFAULT_EGG_GAP, eggNeck: DEFAULT_EGG_NECK, eggPitch: DEFAULT_EGG_PITCH,
+      eggHole: DEFAULT_EGG_HOLE, eggWall: DEFAULT_EGG_WALL, eggGap: DEFAULT_EGG_GAP, eggNeck: DEFAULT_EGG_NECK, eggPitch: DEFAULT_EGG_PITCH, eggBead: DEFAULT_EGG_BEAD,
       eggTeeth: DEFAULT_EGG_TEETH, eggToothHeight: DEFAULT_EGG_TOOTH_HEIGHT, eggCrackAt: DEFAULT_EGG_CRACK_AT, eggCrackWidth: DEFAULT_EGG_CRACK_WIDTH, eggCrackDepth: DEFAULT_EGG_CRACK_DEPTH,
     };
   }
@@ -1514,6 +1515,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     eggGap: shape.eggGap,
     eggNeck: shape.eggNeck,
     eggPitch: shape.eggPitch,
+    eggBead: shape.eggBead,
     eggTeeth: shape.eggTeeth,
     eggToothHeight: shape.eggToothHeight,
     eggCrackAt: shape.eggCrackAt,
@@ -2529,6 +2531,7 @@ export function makeShapeFromAsset(
     eggGap: eggPatch?.eggGap,
     eggNeck: eggPatch?.eggNeck,
     eggPitch: eggPatch?.eggPitch,
+    eggBead: eggPatch?.eggBead,
     eggTeeth: eggPatch?.eggTeeth,
     eggToothHeight: eggPatch?.eggToothHeight,
     eggCrackAt: eggPatch?.eggCrackAt,
@@ -2969,6 +2972,7 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   Bundle: "shape.bundle",
   Intersection: "shape.intersection",
   Hull: "editor.tool.hull",
+  Blend: "editor.tool.blend",
   "Sketch extrusion": "shape.sketchExtrusion",
   "Sketch revolve": "shape.sketchRevolve",
   Cube: "shape.box",
@@ -2995,6 +2999,12 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   "SBC board": "sbcBoard.title",
   "Thread insert": "threadInsert.title",
   "Magnet pocket": "magnetPocket.title",
+  "Pin end piece": "energyChain.startPiece",
+  "Hole end piece": "energyChain.endPiece",
+  "Loose brick": "surfaceTexture.brickPart",
+  "Plaster over bricks": "surfaceTexture.plasterPart",
+  // A fan is called after its kind ("5015 blower").
+  ...Object.fromEntries(FAN_ORDER.map((fan) => [FAN_NAMES[fan], FAN_LABEL_KEYS[fan]])),
 };
 
 /**
@@ -3028,6 +3038,19 @@ const NUMBERED_NAME_KEYS: readonly (readonly [RegExp, MessageKey])[] = [
   [/^Screw hole (\d+) below$/, "fan.part.screwHoleBelow"],
 ];
 
+/** The name an energy chain is stored under ("Energy chain 10 × 15"), its size at the end. */
+const ENERGY_CHAIN_NAME = /^Energy chain (\d+ × \d+)$/;
+
+/**
+ * The interface wording of a numbered piece of an energy chain ("Link 3", "Door 1"), only while the body is that piece:
+ * anyone may have called a part of a cupboard "Door 1".
+ */
+function chainPieceLabel(shape: NamedShape, name: string, language: Language = getLanguage()): string | undefined {
+  const match = shape.energyChainPart ? /^(Link|Door) (\d+)$/.exec(name) : null;
+  if (!match) return undefined;
+  return match[1] === "Link" ? translate(language, "energyChain.link", { number: match[2] }) : `${translate(language, "energyChain.door")} ${match[2]}`;
+}
+
 /** The interface wording of a name the editor handed out itself, or undefined for any other name. */
 function generatedNameLabel(name: string, partsToo = true, language: Language = getLanguage()): string | undefined {
   const key = Object.prototype.hasOwnProperty.call(GENERATED_NAME_KEYS, name) ? GENERATED_NAME_KEYS[name] : undefined;
@@ -3037,7 +3060,8 @@ function generatedNameLabel(name: string, partsToo = true, language: Language = 
     const match = pattern.exec(name);
     if (match) return translate(language, numbered, { number: match[1] });
   }
-  return undefined;
+  const chain = ENERGY_CHAIN_NAME.exec(name);
+  return chain ? translate(language, "energyChain.name", { size: chain[1] }) : undefined;
 }
 
 let shapeAssetIndexCache: {
@@ -3067,7 +3091,7 @@ function shapeAssetIndex() {
 }
 
 /** What the name of a shape is worked out from. */
-export type NamedShape = Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "archPartModel" | "washer" | "defaultNameOf" | "nameTyped">;
+export type NamedShape = Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "archPartModel" | "washer" | "defaultNameOf" | "nameTyped" | "energyChainPart">;
 
 /** The shape as it was when the editor named it, for one a tool has made something else of since (`defaultNameOf`). */
 function asFirstNamed(shape: NamedShape): NamedShape {
@@ -3087,7 +3111,7 @@ export function displayShapeNameIn(language: Language, named: NamedShape): strin
   const name = named.name?.trim() ?? "";
   if (name && named.nameTyped === true) return name;
   const shape = asFirstNamed(named);
-  const generated = generatedNameLabel(name, true, language);
+  const generated = generatedNameLabel(name, true, language) ?? chainPieceLabel(shape, name, language);
   if (generated) return generated;
   const index = shapeAssetIndex();
   // A building part is called after its part of the catalogue, in German or English (archPartModelText).
@@ -3118,10 +3142,19 @@ export function hasOwnShapeName(named: NamedShape): boolean {
   if (named.nameTyped === true) return true;
   if (generatedNameLabel(name, false) !== undefined) return false;
   const shape = asFirstNamed(named);
+  if (chainPieceLabel(shape, name) !== undefined) return false;
   const index = shapeAssetIndex();
   if (index.byKindAndName.has(`${shape.kind}\0${name}`)) return false;
   const ofKind = index.byKind.get(shape.kind);
   return !ofKind || !ofKind.some((entry) => shapeAssetLabel(entry) === name);
+}
+
+/**
+ * Whether a body a tool made (a folding handle, an energy chain) still has the name the tool gave it: the English one it
+ * is stored under, or `shown`, its wording in the interface, which 1.214.0 and earlier stored instead.
+ */
+export function hasToolName(shape: WorkplaneShape, stored: string, shown: string): boolean {
+  return !shape.nameTyped && (shape.name === stored || shape.name === shown);
 }
 
 /**

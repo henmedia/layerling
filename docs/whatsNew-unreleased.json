@@ -1,6 +1,46 @@
 [
   {
     "title": {
+      "en": "Blend: shapes flow into each other",
+      "de": "Verschmelzen: Formen gehen weich ineinander über",
+      "da": "Sammensmelt: former går blødt over i hinanden"
+    },
+    "body": {
+      "en": "Select two shapes or more that touch or lie close together and click Blend in the Combine group. A rounded transition grows between them, as if they were made of clay: a nose on a head, a knob on a lid.\n\nYou set how wide it is in the panel. The rest keeps its flat faces and sharp edges, and the parts stay editable: open the blend like a group and move one.",
+      "de": "Wähle zwei oder mehr Formen aus, die sich berühren oder nah beieinander liegen, und klicke unter Verbinden auf Verschmelzen. Zwischen ihnen entsteht ein runder Übergang, als wären sie aus Ton: eine Nase an einem Kopf, ein Knauf auf einem Deckel.\n\nWie breit er ist, stellst du unter Eigenschaften ein. Der Rest behält ebene Flächen und scharfe Kanten, und die Teile bleiben bearbeitbar: Öffne das Ergebnis wie eine Gruppe und verschiebe eines.",
+      "da": "Vælg to eller flere former, der rører hinanden eller ligger tæt på hinanden, og klik på Sammensmelt under Kombinér. Mellem dem opstår en rund overgang, som om de var lavet af ler: en næse på et hoved, en knop på et låg.\n\nHvor bred den er, indstiller du i panelet. Resten beholder plane flader og skarpe kanter, og delene kan stadig redigeres: Åbn resultatet som en gruppe, og flyt en af dem."
+    },
+    "guide": {
+      "section": "intersection"
+    },
+    "image": {
+      "file": "blend.jpg",
+      "width": 1200,
+      "height": 534
+    }
+  },
+  {
+    "title": {
+      "en": "Loose bricks: take a wall apart brick by brick",
+      "de": "Lose Ziegel: eine Wand Stein für Stein verändern",
+      "da": "Løse mursten: lav en væg om sten for sten"
+    },
+    "body": {
+      "en": "The Bricks surface texture can now lay every brick as a body of its own. Switch on Pattern as its own part and then Loose bricks. The bricks interlock at the corners and are cut neatly at windows and gables.\n\nOpen the bundle to take bricks out, push one forward or give a few another colour: a ruin, an old house, a garden wall. Uneven sizes makes rough stone blocks of them.",
+      "de": "Das Muster Ziegel unter Oberfläche kann jetzt jeden Ziegel als eigenen Körper auflegen. Schalte dafür Muster als eigenes Teil und dann Lose Ziegel ein. Die Ziegel verzahnen sich an den Ecken und werden an Fenstern und Giebeln sauber geschnitten.\n\nÖffne das Bündel, um Ziegel herauszunehmen, einen vorzuziehen oder einigen eine andere Farbe zu geben: eine Ruine, ein altes Haus, eine Gartenmauer. Mit Ungleiche Größen werden daraus grobe Steinblöcke.",
+      "da": "Overfladestrukturen Mursten kan nu lægge hver sten som et selvstændigt legeme. Slå Mønster som en selvstændig del til og derefter Løse mursten. Stenene griber ind i hinanden ved hjørnerne og skæres pænt til ved vinduer og gavle.\n\nÅbn bundtet for at tage sten ud, skubbe en frem eller give nogle en anden farve: en ruin, et gammelt hus, en havemur. Med Ujævne størrelser bliver de til rå stenblokke."
+    },
+    "guide": {
+      "section": "surfaceTexture"
+    },
+    "image": {
+      "file": "loose-bricks.jpg",
+      "width": 1200,
+      "height": 534
+    }
+  },
+  {
+    "title": {
       "en": "Beams, channels and slotted profiles",
       "de": "Träger, Winkel und Nutprofile",
       "da": "Bjælker, vinkler og notprofiler"
@@ -12,6 +52,11 @@
     },
     "guide": {
       "section": "profileBar"
+    },
+    "image": {
+      "file": "profile-bar.jpg",
+      "width": 1200,
+      "height": 435
     }
   },
   {
@@ -27,6 +72,18 @@
     },
     "guide": {
       "chapter": "measuring"
+    }
+  },
+  {
+    "title": {
+      "en": "Hebrew and Arabic text: numbers in their place",
+      "de": "Hebräischer und arabischer Text: Zahlen stehen richtig",
+      "da": "Hebraisk og arabisk tekst: tallene står rigtigt"
+    },
+    "body": {
+      "en": "In the text shape, percent, currency and degree signs now stand on the right side of their number, and several numbers in one line keep their order, as a browser shows them.\n\nA text you made earlier changes once you edit it.",
+      "de": "In der Textform stehen Prozent-, Währungs- und Gradzeichen jetzt auf der richtigen Seite ihrer Zahl, und mehrere Zahlen in einer Zeile behalten ihre Reihenfolge, so wie ein Browser sie zeigt.\n\nEin früher angelegter Text ändert sich, sobald du ihn bearbeitest.",
+      "da": "I tekstformen står procent-, valuta- og gradtegn nu på den rigtige side af deres tal, og flere tal på samme linje beholder deres rækkefølge, sådan som en browser viser dem.\n\nEn tekst, du har lavet tidligere, ændrer sig, når du redigerer den."
     }
   }
 ]

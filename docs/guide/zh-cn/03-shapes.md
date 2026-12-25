@@ -264,6 +264,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 使用{{ui:surfaceTexture.bricks}}并打开{{ui:inspector.surfacePatternPart}}后，{{ui:inspector.surfaceBrickLoose}}会让每块砖成为单独的实体。原实体保持不变，在砖块之间显示为灰缝。打开捆绑即可移动、着色、倒圆或删除单块砖；它们始终是精确实体，在 STEP 文件中也是。{{ui:inspector.surfaceBrickSizes}}让砖块和砖层大小不一，如同粗石块。独立砖块只铺在平面上，最多 1500 块。如果有砖块被手动更改过，编辑器会在全部重新铺设前询问。
 
+![带窗户和独立砖块的墙：墙角取走了几块，一块向外突出，两块换了颜色。](shot:loose-bricks)
+
 {{ui:inspector.surfaceBrickPlaster}}会在独立砖块上铺一层旧灰泥，灰泥在不规则处剥落，露出砖块。{{ui:inspector.surfaceBrickPlasterHole}}决定剥落处的大小，{{ui:inspector.surfaceBrickPlasterDepth}}决定灰泥高出砖块多少。灰泥是单独的零件，因此可以用另一种颜色打印。
 
 {{ui:surfaceTexture.timber}}和{{ui:surfaceTexture.stones}}是为模型制作准备的，例如铁路模型或场景模型里的房子。{{ui:surfaceTexture.timber}}让木梁凸出墙面，梁间的灰泥较低：立柱间距为{{ui:inspector.surfaceSpacingTimber}}，每层（{{ui:inspector.surfaceTimberHeight}}）都有底梁和顶梁，中间横穿{{ui:inspector.surfaceTimberRails}}。{{ui:inspector.surfaceTimberBracing}}决定格里放多少木料：{{ui:surfaceTexture.timberBraces}}从两端向中间倾斜，{{ui:surfaceTexture.timberCross}}位于最低横档下面，{{ui:surfaceTexture.timberKnee}}在上方两角，{{ui:surfaceTexture.timberMixed}}则在两端放斜撑、中间放交叉撑和角撑，就像许多老房子那样。{{ui:inspector.surfaceTimberBeam}}和{{ui:inspector.surfaceDepthTimber}}决定梁的宽度和凸出高度，{{ui:inspector.surfaceTimberGrain}}给梁加上木纹：0 % 没有，低于 50 % 纹线更多更细，高于 50 % 是两道又宽又深的纹槽——从刨光的木料到粗糙的厚板。和砖纹一样，格宽和层高会略微取整，好让整格放得下，从底边开始向上。{{ui:surfaceTexture.stones}}砌出一面老墙：大小不一的石块排成粗略的层，灰缝较低，每块石头都略微隆起，各不相同。{{ui:inspector.surfaceStoneRound}}从棱角锋利的碎石（0 %）到圆润的卵石（100 %）；{{ui:inspector.surfaceStoneVary}}、{{ui:inspector.surfaceBrickJoint}}和{{ui:inspector.surfaceSeed}}决定石块差异多大、缝有多宽以及怎样排列。两者都只是形状、只有一种颜色，所以{{ui:inspector.surfacePatternPart}}可以把木梁或石块做成单独的部件，用第二种颜色打印。在略微弯曲的墙上使用 {{ui:surfaceTexture.allRound}} 时，砖块、木框架、石墙、方块和三角形在倾斜不超过 45° 的面上也会沿接缝干净地切出；这些面上的图案是从正前方投影的，所以砖块会略长一些。
@@ -524,7 +526,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 - {{ui:prop.width}}和{{ui:prop.height}}始终是合上的蛋的尺寸；两个部分并排放置会占更多地方。{{ui:prop.eggWidest}}设定蛋在离底部多高处最宽。{{ui:prop.eggBase}}让它站得稳；没有平底时，整体的蛋几乎碰不到打印平台。{{ui:prop.eggHole}}是穿过顶端的绳孔，整体的蛋会一直贯通到底部。
 - 两半在最宽处分开。{{ui:eggParts.screw}}：由螺纹把两半固定在一起（{{ui:prop.pitch}}决定螺纹有多粗）。{{ui:eggParts.slip}}：靠摩擦固定。{{ui:eggParts.click}}：凸棱卡入槽中。这样的蛋至少宽 20 mm、高 30 mm；更小的会放大到这个尺寸。
-- {{ui:prop.eggNeck}}是下半部伸入上半部的深度；颈部越长，固定越好。{{ui:prop.bearingClearance}}是两者之间每侧的空隙：太紧就加大，太松就减小。对于新建的蛋，用配合测试测出打印机的间隙后（见“打印”一章），它就从该值开始，否则从 0.2 mm 开始。
+- {{ui:prop.eggNeck}}是下半部伸入上半部的深度；颈部越长，固定越好。{{ui:prop.bearingClearance}}是两者之间每侧的空隙：太紧就加大，太松就减小。对于新建的蛋，用配合测试测出打印机的间隙后（见“打印”一章），它就从该值开始，否则从 0.2 mm 开始。插接的两半只靠摩擦固定，因此从该值的一半开始。卡扣的松紧由{{ui:prop.eggBead}}决定，而不是间隙：扣不上就减小，太容易松开就加大。
 - {{ui:eggParts.crack}}：一条槽沿锯齿线绕蛋一周，由{{ui:prop.eggCrackWidth}}和{{ui:prop.eggCrackDepth}}设定。{{ui:eggParts.broken}}：两片空心的蛋壳，锯齿状边缘彼此吻合，但没有固定它们的连接。在这两种情况下，{{ui:prop.eggTeeth}}、{{ui:prop.eggToothHeight}}和{{ui:prop.eggCrackAt}}都决定裂纹的形状。
 
 两半或两片蛋壳并排放置，可直接打印；{{ui:inspector.separateParts}}会把它们变成两个对象。它们本来就是空心的，厚度由{{ui:prop.bentTubeWall}}设定。无论哪种形式，蛋都是精确实体，STEP 导出也会照此写出。整体的蛋可用{{ui:editor.tool.hollow}}做成空心；如果带有裂纹且壁{{ui:shell.direction.inward}}生长，它会随之变成三角网格。

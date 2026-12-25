@@ -1,5 +1,6 @@
 "use client";
 
+import { unreadableShapeFilesText, type UnreadableShapeFile } from "@/lib/unreadableShapeFiles";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CustomShapeEntry, CustomShapeFolder, CustomShapeLocation } from "@/components/workplane/MyShapesSection";
 import {
@@ -436,11 +437,11 @@ export function useCustomShapes(options: CustomShapesOptions) {
   const loadMyShapeFiles = useCallback(async (files: File[]) => {
     let added = 0;
     let skipped = 0;
-    const failures: string[] = [];
+    const failures: UnreadableShapeFile[] = [];
     const packEntry = async (entry: { name: string; bytes: Uint8Array }) => {
       const restored = await importLylProject(entry.bytes);
       if (restored.shapes.length === 0) {
-        failures.push(entry.name);
+        failures.push({ name: entry.name });
         return;
       }
       const name = myShapeNameFromFile(entry.name, t("myShapes.defaultName"));
@@ -463,18 +464,18 @@ export function useCustomShapes(options: CustomShapesOptions) {
         const fromBackup = await restoreCustomShapesFromBackup(bytes);
         added += fromBackup.added;
         skipped += fromBackup.skipped;
-        failures.push(...fromBackup.unreadable);
+        failures.push(...fromBackup.unreadable.map((name, index) => ({ name, error: fromBackup.unreadableErrors?.[index] })));
         await refreshMyShapes();
         const known = fromBackup.added + fromBackup.skipped + fromBackup.unreadable.length;
         const loose = known + fromBackup.unlisted.length > 0
           ? fromBackup.unlisted
           : (await loadProgramPart(() => import("@/lib/projectBackup"))).unpackBackup(bytes);
-        if (loose.length === 0 && known === 0) failures.push(file.name);
+        if (loose.length === 0 && known === 0) failures.push({ name: file.name });
         for (const entry of loose) {
           try {
             await packEntry(entry);
-          } catch {
-            failures.push(entry.name);
+          } catch (error) {
+            failures.push({ name: entry.name, error });
           }
         }
       } catch (error) {
@@ -482,12 +483,12 @@ export function useCustomShapes(options: CustomShapesOptions) {
           setNotice(error.message);
           return;
         }
-        failures.push(file.name);
+        failures.push({ name: file.name, error });
       }
     }
     await refreshMyShapes();
     setNotice(failures.length
-      ? tPlural(added, "status.myShapesLoadFailed", "status.myShapesLoadFailed", { names: failures.join(", ") })
+      ? tPlural(added, "status.myShapesLoadFailed", "status.myShapesLoadFailed", { names: unreadableShapeFilesText(failures) })
       : skipped
         ? tPlural(added, "status.myShapesLoadedSkipped", "status.myShapesLoadedSkipped", { skipped })
         : tPlural(added, "status.myShapesLoaded", "status.myShapesLoaded"));

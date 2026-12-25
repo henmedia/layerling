@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight, Crosshair, Cuboid, Home, Minus, Plus } from "lucide-react";
 import { useState } from "react";
 import { GridEyeIcon } from "@/components/GridEyeIcon";
+import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { t } from "@/lib/i18n";
 import { comboLabel } from "@/lib/keyNames";
 import { useLanguage } from "@/lib/useLanguage";
@@ -82,6 +83,7 @@ export function SecondViewCameraBar(props: SecondViewCameraBarProps) {
           <GridEyeIcon size={25} strokeWidth={2.1} crossed={workplaneHidden} aria-hidden="true" />
         </button>
       </div>
+      <GuideHelpLink section="secondView" className="second-view-help" iconSize={20} />
     </div>
   );
 }

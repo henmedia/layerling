@@ -17,7 +17,7 @@ export type HistoryStepDescription = {
   detail?: HistoryStepDetail;
 };
 
-export type HistoryStepShapeName = Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "archPartModel" | "washer" | "defaultNameOf" | "nameTyped">;
+export type HistoryStepShapeName = Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "archPartModel" | "washer" | "defaultNameOf" | "nameTyped" | "energyChainPart">;
 
 /**
  * The shapes behind the named placeholders (`name`, `newName`) of a step, kept off the plain object
@@ -39,6 +39,7 @@ function shapeNameInfo(shape: WorkplaneShape): HistoryStepShapeName {
     ...(shape.washer ? { washer: shape.washer } : {}),
     ...(shape.defaultNameOf ? { defaultNameOf: shape.defaultNameOf } : {}),
     ...(shape.nameTyped ? { nameTyped: true } : {}),
+    ...(shape.energyChainPart ? { energyChainPart: shape.energyChainPart } : {}),
   };
 }
 

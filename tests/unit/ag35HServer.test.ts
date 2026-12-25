@@ -71,7 +71,7 @@ describe("38.1: a backup brings back a design deleted on the server", () => {
   it("working copies of server files alone count only while the files are on the server", () => {
     const restore = slice(page, "const restoreBackup = useCallback(", "const restoreBackupFromFolder");
     expect(restore).toContain("fetch(`${SHARED_PROJECTS_ENDPOINT}?all=1`");
-    expect(restore).toContain("if (!goneFromServer && backupDesignAlreadyThere(projects,");
+    expect(restore).toContain("if (!goneFromServer && backupDesignAlreadyThere(cards,");
     // An older server lists only the top folder: then nothing is concluded from the list.
     expect(restore).toContain("!Array.isArray(payload.emptyFolders) || payload.truncated) return null;");
   });

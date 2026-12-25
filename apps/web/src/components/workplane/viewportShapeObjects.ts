@@ -5,7 +5,7 @@ import { canPreviewColorOnShapes, shapeWithPreviewColor, type ColorPreview } fro
 import { callOffPartColorJob, callOffPartColorJobs, partColorJobOf, partColorJobsDone, partColorsCanWait, startPartColorJob, type PartColorJob } from "@/components/workplane/partColorJobs";
 import { showBusyWhile } from "@/lib/geometryWorker";
 import { partColorFaces, type PartColorFaces, type PartColorInput, type PartColorSource } from "@/lib/partColorFaces";
-import { acceleratedRaycast } from "three-mesh-bvh";
+import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
 import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
 import { groupShowsPartPaint } from "@/lib/groupPaint";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -62,7 +62,7 @@ import { createProfiledTubeGeometry, tubeProfilesOf, tubeUsesProfiledGeometry } 
 import { createThreadGeometry } from "@/lib/threadGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
 import { textDisplayGeometry } from "@/lib/textFill";
-import { loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { drawnWithManifold, loadedManifoldRuntime, manifoldBrokeOn, manifoldFaults, manifoldGaveUpOn, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { createArchPartGeometry } from "@/lib/archPartShape";
 import { createPictureFrameGeometry, pictureFrameKernelRevision } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
@@ -77,7 +77,7 @@ import { createBrickGeometry } from "@/lib/brickGeometry";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
 import { pictureFrameSettingsKey } from "@/lib/pictureFrame/frameSettings";
 import { buildGroupDisplayMesh, groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
-import { boundsForShapesOfVertices } from "@/lib/editorMeshCore";
+import { boundsForShapesOfVertices, measuredForView } from "@/lib/editorMeshCore";
 import { customFontRevision, fontChangeCount } from "@/lib/textFonts";
 import { rulerTicks } from "@/lib/rulerDimensions";
 import { horizontalPlacementWorkplane, placementWorkplaneFingerprint, placementWorkplaneIsBase, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
@@ -89,6 +89,7 @@ import { createPyramidGeometry } from "@/lib/pyramidGeometry";
 import { createTrapezohedronGeometry } from "@/lib/trapezohedronShape";
 import { bandLevels, positionsForTwist, trianglesForTwist, twistBandCount, twistEdgeLength } from "@/lib/heightSlices";
 import { toCreasedNormals } from "@/lib/creasedNormals";
+import { drawnSurface, normalsFromSurface, type DrawnSurface } from "@/lib/drawnNormals";
 import { canPaintShape } from "@/lib/paint";
 import { finishLook, shapeFinish, type ShapeFinishPattern } from "@/lib/shapeFinish";
 import {
@@ -129,7 +130,7 @@ import {
 import { fastCalmEdgesGeometry, fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
-import { buildImportedMeshGeometry, computeImportedBoundsTree, putGeometryOnBase, takePreparedImportedMeshGeometry } from "@/lib/importedMeshDisplay";
+import { buildImportedMeshGeometry, computeImportedBoundsTree, IMPORTED_MESH_BVH_OPTIONS, putGeometryOnBase, takePreparedImportedMeshGeometry } from "@/lib/importedMeshDisplay";
 import { RENDER_LAYER_HELPERS, sharedOverlayLineMaterial, sharedShapeGeometryCache, sharedEdgesGeometryCache, sharedShapeMaterialCache, type ShapeRenderRecord, type ThreeState, quaternionForShape, shapeCenter, measuredShapeExtent, measuredShapesExtent, projectShapeExtent, setObjectRenderLayer, freezeStaticObjectMatrices, trimSharedShapeGeometryCache, releaseSharedShapeGeometry, trimSharedShapeMaterialCache, releaseSharedShapeMaterials, disposeMaterialResource, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 
 export const MIN_SHAPE_SIZE = 0.01;
@@ -147,6 +148,8 @@ type GroupDisplayMesh = NonNullable<WorkplaneShape["importedMesh"]>;
 type GroupDisplayEntry = { key: string; mesh: GroupDisplayMesh | null; round: number };
 const displayGroupMeshes = new Map<string, GroupDisplayEntry>();
 const DISPLAY_GROUP_MESH_LIMIT = 512;
+/** The design drawn last, its hidden bodies too: a group of it keeps its merged body whatever the limit says. */
+let drawnDesign: readonly WorkplaneShape[] = [];
 /**
  * A group is merged this long after its last change, not while it is drawn: the union took 219 ms for 40 cylinders
  * and the part colours 2.6 s more, so a group being stretched or reshaped shows its separate parts and becomes
@@ -222,18 +225,52 @@ function mergeNextGroup() {
   const [id, { key, shape }] = next.value;
   pendingGroupMerges.delete(id);
   const known = displayGroupMeshes.get(id);
-  const mesh = known?.key === key ? known.mesh : buildGroupDisplayMesh(shape);
+  const faults = manifoldFaults();
+  const name = `group:${withoutKernelNumber(key)}`;
+  const mesh = known?.key === key ? known.mesh : manifoldGaveUpOn(name) ? null : buildGroupDisplayMesh(shape);
+  if (!mesh && known?.key !== key) {
+    if (manifoldFaults() !== faults) manifoldBrokeOn(name);
+    // The kernel broke on this group or on one before it: nothing is kept, the group asks again once a fresh one is there.
+    if (!loadedManifoldRuntime()) return true;
+  }
   // The part colours are the slow half: worked out here as well, not while the group is drawn.
   if (mesh && groupShowsPartColors(shape)) partColoredMeshGeometryOrLater({ ...shape, importedMesh: mesh });
   displayGroupMeshes.delete(id);
   displayGroupMeshes.set(id, { key, mesh, round: ++groupDisplayRound });
   groupDisplayChanges += 1;
-  while (displayGroupMeshes.size > DISPLAY_GROUP_MESH_LIMIT) {
-    const oldest = displayGroupMeshes.keys().next().value;
-    if (oldest === undefined) break;
-    displayGroupMeshes.delete(oldest);
-  }
+  trimGroupDisplayMeshes();
   return true;
+}
+
+/** The ids of the shapes and of all the parts within them. */
+function shapeIdsWithin(shapes: readonly WorkplaneShape[]) {
+  const ids = new Set<string>();
+  const walk = (list: readonly WorkplaneShape[]) => list.forEach((shape) => {
+    ids.add(shape.id);
+    if (shape.groupedShapes?.length) walk(shape.groupedShapes);
+  });
+  walk(shapes);
+  return ids;
+}
+
+/**
+ * Past the limit the merged bodies of groups no longer in the design go, the oldest first; Undo merges such a group
+ * again. One the design still has never goes: drawn without it, it asks for its merge at once, which would push out
+ * the next one, without end (a design with more groups than DISPLAY_GROUP_MESH_LIMIT did so).
+ * No limit on their triangles: merging one again takes 0.4 s for 45,000, 1.2 s with Multicolor, at an Undo.
+ */
+function trimGroupDisplayMeshes() {
+  if (displayGroupMeshes.size <= DISPLAY_GROUP_MESH_LIMIT) return;
+  const keep = shapeIdsWithin(drawnDesign);
+  for (const id of [...displayGroupMeshes.keys()].slice(0, -1)) {
+    if (displayGroupMeshes.size <= DISPLAY_GROUP_MESH_LIMIT) return;
+    if (!keep.has(id)) displayGroupMeshes.delete(id);
+  }
+}
+
+/** The groups whose merged body is kept, the oldest first: for tests. */
+export function groupDisplayMeshesKept() {
+  return [...displayGroupMeshes.keys()];
 }
 
 /**
@@ -242,12 +279,8 @@ function mergeNextGroup() {
  * display geometry) for the rest of the session.
  */
 export function forgetGroupDisplayMeshes(keepShapes: readonly WorkplaneShape[] = []) {
-  const keep = new Set<string>();
-  const walk = (list: readonly WorkplaneShape[]) => list.forEach((shape) => {
-    keep.add(shape.id);
-    if (shape.groupedShapes?.length) walk(shape.groupedShapes);
-  });
-  walk(keepShapes);
+  const keep = shapeIdsWithin(keepShapes);
+  drawnDesign = keepShapes;
   for (const id of [...pendingGroupMerges.keys()]) if (!keep.has(id)) pendingGroupMerges.delete(id);
   for (const id of [...displayGroupMeshes.keys()]) if (!keep.has(id) && displayGroupMeshes.delete(id)) groupDisplayChanges += 1;
   if (pendingGroupMerges.size === 0 && groupMergeTimer !== undefined) {
@@ -452,6 +485,7 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     eggGap: shape.eggGap,
     eggNeck: shape.eggNeck,
     eggPitch: shape.eggPitch,
+    eggBead: shape.eggBead,
     eggTeeth: shape.eggTeeth,
     eggToothHeight: shape.eggToothHeight,
     eggCrackAt: shape.eggCrackAt,
@@ -1307,6 +1341,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     eggGap: shape.eggGap,
     eggNeck: shape.eggNeck,
     eggPitch: shape.eggPitch,
+    eggBead: shape.eggBead,
     eggTeeth: shape.eggTeeth,
     eggToothHeight: shape.eggToothHeight,
     eggCrackAt: shape.eggCrackAt,
@@ -2868,6 +2903,7 @@ export function withColorPreviewSuspended<T>(state: ThreeState | null, run: () =
 
 export function rebuildShapes(...[state, shapes, ...rest]: Parameters<typeof drawShapes>) {
   if (!state) return;
+  drawnDesign = shapes;
   const drawn: DrawnColors[] = [];
   const asked = new Set<object>();
   drawnColors = drawn;
@@ -3496,6 +3532,11 @@ export function createSelectedGroundFootprint(shape: WorkplaneShape, workplane: 
   return group;
 }
 
+/** A drawing's key without the number of the kernel it was made with (manifoldRevision): the same for a fresh one. */
+function withoutKernelNumber(key: string) {
+  return key.replace(/([kK]ernel\\*":)\d+/g, (_match, field: string) => `${field}0`);
+}
+
 export function sharedShapeGeometry(key: string, create: () => THREE.BufferGeometry) {
   const cached = sharedShapeGeometryCache.get(key);
   if (cached) {
@@ -3503,7 +3544,8 @@ export function sharedShapeGeometry(key: string, create: () => THREE.BufferGeome
     sharedShapeGeometryCache.set(key, cached);
     return cached.geometry;
   }
-  const geometry = putGeometryOnBase(create());
+  const created = drawnWithManifold(withoutKernelNumber(key), create);
+  const geometry = putGeometryOnBase(created, Boolean(created.userData.ownNormals));
   geometry.userData.cached = true;
   geometry.userData.sharedShapeGeometryKey = key;
   sharedShapeGeometryCache.set(key, { geometry, users: 0 });
@@ -3588,10 +3630,89 @@ function paintMaterials(shape: WorkplaneShape, material: THREE.MeshStandardMater
   return colors?.length ? [material, ...colors.map((color) => sharedShapeMaterial({ ...shape, color }, false, selected, depthRank))] : material;
 }
 
+/** Whether a mesh has a triangle its own normals round off; known by the mesh, which never changes. */
+const meshRoundedOff = new WeakMap<object, boolean>();
+
+function hasRoundedNormals(mesh: NonNullable<WorkplaneShape["importedMesh"]>) {
+  const known = meshRoundedOff.get(mesh);
+  if (known !== undefined) return known;
+  const { normals, positions } = mesh;
+  let rounded = false;
+  if (normals && normals.length === positions.length) {
+    for (let corner = 0; corner + 8 < normals.length && !rounded; corner += 9) {
+      for (let axis = corner; axis < corner + 3; axis += 1) {
+        if (Math.abs(normals[axis] - normals[axis + 3]) > 1e-3 || Math.abs(normals[axis] - normals[axis + 6]) > 1e-3) rounded = true;
+      }
+    }
+  }
+  meshRoundedOff.set(mesh, rounded);
+  return rounded;
+}
+
+/**
+ * Whether a body is lit as a round one while it has no paint, for paint to leave it so. A mesh is by its own normals: an
+ * STL is flat, a body of the CAD kernel round. The other shapes show each face flat, but for those three.js rounds off
+ * and those whose bands of a twist or a slope are (taperGeometryForShape).
+ */
+export function shownRoundWithoutPaint(shape: WorkplaneShape): boolean {
+  if (Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || shapeHasAlongDeform(shape)) return true;
+  // A taper or a lean works the normals of a mesh out anew, face by face.
+  if (shape.importedMesh) return !shapeHasShapeDeform(shape) && hasRoundedNormals(shape.importedMesh);
+  if (shapeFlare(shape)) return false;
+  if (shape.kind === "cylinder" || shape.kind === "ellipse") return shapeCylinderSlice(shape) === undefined;
+  return shape.kind === "sphere" || shape.kind === "cone" || shape.kind === "scribble";
+}
+
+/** The drawn surface of bodies without their paint, by the geometry they share: a stroke added to a large body finds its tree. */
+const unpaintedSurfaces = new WeakMap<THREE.BufferGeometry, { frame: string; surface: DrawnSurface | null }>();
+
+/** A painted body as it is drawn without its paint, in the frame of paintedBodyGeometry. */
+function unpaintedSurface(shape: WorkplaneShape): DrawnSurface | null {
+  const object = createShapeObject({ ...shape, paint: undefined }, false, undefined, false);
+  try {
+    const meshes: THREE.Mesh[] = [];
+    object.traverse((node) => {
+      if (node.userData.shapeSurface) meshes.push(node as THREE.Mesh);
+    });
+    if (meshes.length !== 1) return null;
+    const [mesh] = meshes;
+    mesh.updateMatrix();
+    // addMesh sets every body down by half its height.
+    const matrix = new THREE.Matrix4().makeTranslation(0, shape.height / 2, 0).multiply(mesh.matrix);
+    const frame = matrix.elements.join();
+    const known = unpaintedSurfaces.get(mesh.geometry);
+    if (known?.frame === frame) return known.surface;
+    const surface = drawnSurface(mesh.geometry, matrix);
+    if (mesh.geometry.userData.cached) unpaintedSurfaces.set(mesh.geometry, { frame, surface });
+    return surface;
+  } finally {
+    disposeObject(object);
+  }
+}
+
+/**
+ * A round body's normals with its paint: those it has without (drawnNormals.ts). A twist or a slope is smoothed over its
+ * bands from the angles between them, with paint as without (taperGeometryForShape).
+ */
+function paintedRoundGeometry(shape: WorkplaneShape, indexed: THREE.BufferGeometry): THREE.BufferGeometry {
+  if (Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || shapeHasAlongDeform(shape)) return toCreasedNormals(indexed, Math.PI / 6);
+  const surface = unpaintedSurface(shape);
+  if (!surface) return toCreasedNormals(indexed, Math.PI / 6);
+  const geometry = indexed.toNonIndexed();
+  const lost = normalsFromSurface(geometry, surface);
+  if (lost.length === 0) return geometry;
+  // A face that is nowhere on the drawn body: as smooth as its neighbours.
+  const creased = toCreasedNormals(indexed, Math.PI / 6);
+  const normals = geometry.getAttribute("normal").array as Float32Array;
+  for (const face of lost) normals.set(creased.getAttribute("normal").array.subarray(face * 9, face * 9 + 9), face * 9);
+  creased.dispose();
+  return geometry;
+}
+
 /**
  * A painted body's geometry, in the frame of its object as addMesh sets it: the faces of its painted mesh
- * (paintMesh.ts) in one group per colour, the body's own colour first, its normals creased at 30° as a
- * plain body's are smooth round a cylinder and sharp at a box's edges. Null when there is nothing to draw.
+ * (paintMesh.ts) in one group per colour, the body's own colour first. Round where the body without paint is and as it is.
+ * Null when there is nothing to draw.
  */
 function paintedBodyGeometry(shape: WorkplaneShape): THREE.BufferGeometry | null {
   const painted = paintedBodyMesh(shape);
@@ -3601,20 +3722,40 @@ function paintedBodyGeometry(shape: WorkplaneShape): THREE.BufferGeometry | null
     if (color && !colors.includes(color)) colors.push(color);
   });
   const positions = new Float32Array(painted.vertices.length * 3);
-  painted.vertices.forEach(([x, y, z], index) => positions.set([x, y, z], index * 3));
-  const index: number[] = [];
+  let at = 0;
+  for (const vertex of painted.vertices) {
+    positions[at++] = vertex[0];
+    positions[at++] = vertex[1];
+    positions[at++] = vertex[2];
+  }
+  // The faces sorted by colour in two walks over them, not one walk per colour: each colour's count, then its place.
+  const groupOf = new Map<string | null, number>([null, ...colors].map((color, materialIndex) => [color, materialIndex]));
+  const starts = new Uint32Array(groupOf.size + 1);
+  painted.faces.forEach((_, faceIndex) => {
+    const group = groupOf.get(painted.colors[faceIndex] ?? null);
+    if (group !== undefined) starts[group + 1] += 3;
+  });
   const indexed = new THREE.BufferGeometry();
   indexed.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  [null, ...colors].forEach((color, materialIndex) => {
-    const start = index.length;
-    painted.faces.forEach((face, faceIndex) => {
-      if ((painted.colors[faceIndex] ?? null) === color) index.push(face[0], face[1], face[2]);
-    });
-    if (index.length > start) indexed.addGroup(start, index.length - start, materialIndex);
+  for (let group = 0; group < groupOf.size; group += 1) {
+    if (starts[group + 1] > 0) indexed.addGroup(starts[group], starts[group + 1], group);
+    starts[group + 1] += starts[group];
+  }
+  const index = new Uint32Array(starts[groupOf.size]);
+  painted.faces.forEach((face, faceIndex) => {
+    const group = groupOf.get(painted.colors[faceIndex] ?? null);
+    if (group === undefined) return;
+    let to = starts[group];
+    index[to++] = face[0];
+    index[to++] = face[1];
+    index[to++] = face[2];
+    starts[group] = to;
   });
-  indexed.setIndex(index);
-  const geometry = toCreasedNormals(indexed, Math.PI / 6);
+  indexed.setIndex(new THREE.BufferAttribute(index, 1));
+  const round = shownRoundWithoutPaint(shape);
+  const geometry = round ? paintedRoundGeometry(shape, indexed) : indexed.toNonIndexed();
   if (geometry !== indexed) indexed.dispose();
+  geometry.userData.ownNormals = round;
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
   geometry.userData.paintColors = colors;
@@ -3824,17 +3965,40 @@ function geometryTriangleCount(geometry: THREE.BufferGeometry) {
     : Math.floor((position?.count ?? 0) / 3);
 }
 
-/** From this size a treated body's mesh gets a picking tree: a ray then costs 0.01 ms instead of 1 ms and up (14 ms at 400,000). */
+/** From this size a treated body's mesh gets a picking tree at the first ray: a ray then costs 0.01 ms instead of 1 ms and up (14 ms at 400,000). */
 export const TREATED_BVH_TRIANGLE_THRESHOLD = 20_000;
+
+/** So many rays go through a smaller treated body's triangles one by one before it gets a tree: building one takes as long as about five. */
+export const TREATED_PLAIN_RAYS = 5;
+
+const treatedRaySphere = new THREE.Sphere();
 
 /**
  * A body with edge treatments is rebuilt for every preview and every change, so it gets no tree up front.
- * A large one builds it the first time a ray is cast against it (the tape measure, placing a shape on it).
+ * A large one builds it the first time a ray is cast against it (the tape measure, placing a shape on it); one from
+ * BVH_PICKING_TRIANGLE_THRESHOLD up once more than TREATED_PLAIN_RAYS rays have met it, so a preview that is
+ * asked a few times pays nothing. That tree is indirect: the triangles keep the order faces are counted by.
  */
 export function enableLazyMeshPicking(mesh: THREE.Mesh, geometry: THREE.BufferGeometry) {
-  if (geometryTriangleCount(geometry) < TREATED_BVH_TRIANGLE_THRESHOLD) return;
+  const triangles = geometryTriangleCount(geometry);
+  if (triangles < BVH_PICKING_TRIANGLE_THRESHOLD) return;
+  const treeGeometry = geometry as THREE.BufferGeometry & { boundsTree?: unknown };
+  let plainRays = 0;
   mesh.raycast = function lazyAcceleratedRaycast(this: THREE.Mesh, raycaster, intersects) {
-    if (!(geometry as THREE.BufferGeometry & { boundsTree?: unknown }).boundsTree) computeImportedBoundsTree(geometry);
+    if (!treeGeometry.boundsTree) {
+      if (triangles >= TREATED_BVH_TRIANGLE_THRESHOLD) computeImportedBoundsTree(geometry);
+      else {
+        // A ray that passes the body by is no reason for a tree (three.js leaves such a body out the same way).
+        if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+        if (!raycaster.ray.intersectsSphere(treatedRaySphere.copy(geometry.boundingSphere!).applyMatrix4(this.matrixWorld))) return;
+        if (plainRays < TREATED_PLAIN_RAYS) {
+          plainRays += 1;
+          THREE.Mesh.prototype.raycast.call(this, raycaster, intersects);
+          return;
+        }
+        computeBoundsTree.call(geometry, { ...IMPORTED_MESH_BVH_OPTIONS, indirect: true });
+      }
+    }
     acceleratedRaycast.call(this, raycaster, intersects);
   };
 }
@@ -3878,7 +4042,7 @@ export function createShapeObject(
   if (shape.groupedShapes?.length && !shape.importedMesh) {
     // A plain group is drawn as one derived solid when the geometry kernel is ready. The original group and its
     // children remain untouched; until then (or if merging is unsupported) the established separate-part view stays.
-    if (shape.groupOperation !== "bundle" && shape.groupOperation !== "hull" && !shape.hole) {
+    if (shape.groupOperation !== "bundle" && shape.groupOperation !== "hull" && shape.groupOperation !== "blend" && !shape.hole) {
       const visibleParts = shape.groupedShapes.filter((part) => !part.hidden);
       const displayMesh = visibleParts.length === shape.groupedShapes.length ? displayMeshForGroup(shape) : null;
       if (displayMesh) {
@@ -3912,7 +4076,7 @@ export function createShapeObject(
     // to fill the group's box (#1323).
     const hiddenParts = shape.groupedShapes.filter((child) => child.hidden);
     if (hiddenParts.length) {
-      const hidden = boundsForShapesOfVertices(hiddenParts);
+      const hidden = measuredForView(hiddenParts, () => boundsForShapesOfVertices(hiddenParts));
       contentBox.union(new THREE.Box3(new THREE.Vector3(hidden.minX, hidden.minY, hidden.minZ), new THREE.Vector3(hidden.maxX, hidden.maxY, hidden.maxZ)));
     }
     const contentSize = contentBox.getSize(new THREE.Vector3());
@@ -3936,18 +4100,19 @@ export function createShapeObject(
   const keepsOwnMaterial = keepsMaterialAcrossSelection(shape);
   const effectiveSelected = showEdges && !keepsOwnMaterial;
   const effectiveRank = keepsOwnMaterial ? 0 : depthRank;
-  const material = sharedShapeMaterial(shape, false, effectiveSelected, effectiveRank);
-
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
   const size = Math.min(width, depth);
   const height = shape.height;
-  const geometryCacheKey = shapeGeometrySignature(shape);
+  let geometryCacheKey = shapeGeometrySignature(shape);
+  // Before the material: a round body with paint is drawn once without it (unpaintedSurface), which clears the full
+  // material cache of what no mesh has yet.
+  const painted = shapeShowsPaint(shape) ? sharedShapeGeometry(geometryCacheKey, () => paintedBodyGeometry(shape) ?? new THREE.BufferGeometry()) : null;
+  const material = sharedShapeMaterial(shape, false, effectiveSelected, effectiveRank);
 
   // A painted body (paint.ts) is drawn from its mesh with the paint cut in, already tapered and twisted and in
   // millimetres: it is not stretched by the object, nor tapered once more by addMesh.
-  if (shapeShowsPaint(shape)) {
-    const painted = sharedShapeGeometry(geometryCacheKey, () => paintedBodyGeometry(shape) ?? new THREE.BufferGeometry());
+  if (painted) {
     if (painted.getAttribute("position")) {
       addMesh(group, painted, paintMaterials(shape, material, painted, effectiveSelected, effectiveRank), shapeWithoutDeform(shape));
       group.traverse((child) => {
@@ -3957,11 +4122,14 @@ export function createShapeObject(
       freezeStaticObjectMatrices(group);
       return group;
     }
+    // No mesh to paint, as a text of spaces only: drawn as without paint, not from the empty geometry kept for it.
+    geometryCacheKey = shapeGeometrySignature({ ...shape, paint: undefined });
   }
 
   // A flared shape (shapeFlare.ts) is built at its size: the flare reaches outside the frame by millimetres, so a
   // body stretched into the frame would stretch the flare with it.
   const flared = shapeFlare(shape) ? sharedShapeGeometry(geometryCacheKey, () => createFlaredShapeGeometry(shape) ?? new THREE.BufferGeometry()) : null;
+  if (flared && !flared.getAttribute("position")) geometryCacheKey = `unflared ${geometryCacheKey}`;
   if (flared?.getAttribute("position")) {
     addMesh(group, flared, material, shape);
   } else switch (shape.kind) {
@@ -4659,6 +4827,11 @@ function rememberDecodedImagePlate(dataUrl: string, image: HTMLImageElement) {
     if (oldest === undefined) break;
     decodedImagePlates.delete(oldest);
   }
+}
+
+/** Lets go of the decoded pictures: when the editor closes. */
+export function clearDecodedImagePlates() {
+  decodedImagePlates.clear();
 }
 
 export function createImagePlateMaterials(shape: WorkplaneShape, sideMaterial: THREE.MeshStandardMaterial, onTextureReady?: () => void) {

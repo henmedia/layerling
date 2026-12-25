@@ -34,7 +34,7 @@ import { tapeLengthMover, type TapeLengthMover, type TapeLengthRefusal } from "@
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
 import { unselectedShapePivots } from "@/lib/rotationPivot";
-import { framingMeshForShape } from "@/lib/editorMeshCore";
+import { framingMeshForShape, measuredForView } from "@/lib/editorMeshCore";
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { manifoldRevision } from "@/lib/manifoldHandle";
 import { isLiblouisLoaded } from "@/lib/brailleLiblouis";
@@ -3254,7 +3254,7 @@ function measuresByBox(shape: WorkplaneShape) {
 /** The mesh a body is measured by, or null where it cannot be built yet (a text before its font is there): a drag asks for every body near it. */
 function measuringMesh(shape: WorkplaneShape) {
   try {
-    return framingMeshForShape(shape);
+    return measuredForView([shape], () => framingMeshForShape(shape));
   } catch {
     return null;
   }

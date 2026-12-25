@@ -28,6 +28,15 @@ export function storeFolderNameProblem(name: string, existing: readonly string[]
 }
 
 /**
+ * The name a new folder gets on the server. Windows knows no name with dots or blanks at the end: one that Node makes
+ * all the same can neither be opened nor deleted in the Explorer. The names themselves stay allowed: a backup or a
+ * folder of this browser called "Parts." goes to the server as before. `folder_name_on_disk` in store.php is the same.
+ */
+export function storeFolderNameOnDisk(name: string, windows: boolean) {
+  return windows ? name.replace(/[. ]+$/, "") : name;
+}
+
+/**
  * A free name, so the dialog opens on something that can simply be confirmed. A name near the length limit is
  * shortened before its number: a number past the limit would be cut off again when the folders are read back.
  */

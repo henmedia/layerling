@@ -350,6 +350,26 @@ export function profileBarTypePatch(shape: ProfileBarSection, type: ProfileBarTy
   return { profileBarType: type };
 }
 
+/**
+ * Whether the bar `next` is the body `shape` is drawn as once it is stretched to the size of `next`. A slotted profile's
+ * slots and bore have one size for both ways, its chambers a share of their own for each size, and a hole's clearance stays
+ * in mm. An inner corner's rounding that stays round does not count, as on the other shapes (groupOpensAsDrawn).
+ */
+export function profileBarIsStretched(shape: ProfileBarSection, next: ProfileBarSection): boolean {
+  const scaleX = next.width / shape.width;
+  const scaleY = next.height / shape.height;
+  const near = 1e-3 * Math.max(1, next.width, next.height);
+  const same = (a: number, b: number) => Math.abs(a - b) <= near;
+  const drawn = profileBarOutline({ ...shape, profileBarRadius: 0 });
+  const built = profileBarOutline({ ...next, profileBarRadius: 0 });
+  if (Boolean(drawn.bore) !== Boolean(built.bore) || drawn.outline.length !== built.outline.length) return false;
+  if (drawn.bore && built.bore && !(same(drawn.bore.r * scaleX, built.bore.r) && same(drawn.bore.r * scaleY, built.bore.r))) return false;
+  return drawn.outline.every((piece, index) => {
+    const other = built.outline[index];
+    return piece.kind === "point" && other.kind === "point" && same(piece.x * scaleX, other.x) && same(piece.z * scaleY, other.z);
+  });
+}
+
 /** The measures of a bar that is stretched: its walls grow with the side they lie across, so it stays the section it is drawn as. */
 export function profileBarScaledPatch(shape: ProfileBarSection, scaleX: number, scaleY: number): Partial<WorkplaneShape> {
   const layout = profileBarLayout(shape);

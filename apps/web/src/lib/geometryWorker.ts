@@ -4,7 +4,7 @@ import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { splitBoltForShape, type BoltSplitOptions, type BoltSplitShapeResult } from "@/lib/boltSplit";
 import { buildsDiffer, BUILD_ID, isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { checkClearance, type ClearanceOptions, type ClearanceResult } from "@/lib/clearanceCheck";
-import { buildGroupedShapeFromSelection, exportSolidVolume, faceReadJoins, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapesByPlane, type ExportSolidVolume, type RebuildStretchedGroup, type GroupBuildResult, type SplitConnectorPreview, type SplitShapesOutcome } from "@/lib/editorBooleans";
+import { buildBlendShapeFromSelection, buildGroupedShapeFromSelection, type BlendBuildOptions, type HullBuildResult, exportSolidVolume, faceReadJoins, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapesByPlane, type ExportSolidVolume, type RebuildStretchedGroup, type GroupBuildResult, type SplitConnectorPreview, type SplitShapesOutcome } from "@/lib/editorBooleans";
 import { packValue, packedTransfer, unpackValue } from "@/lib/geometryTransfer";
 import type { AdapterResult } from "@/lib/adapterBody";
 import type { AdapterOptions } from "@/lib/adapterOptions";
@@ -221,13 +221,14 @@ function startWorker(): Promise<Worker | null> {
         } catch (error) {
           entry.reject(error instanceof Error ? error : new Error(String(error)));
         }
+        if (response.kernelLost) dropWorker(false);
         return;
       }
       const error = new Error(response.message);
       error.name = response.name;
       // Out of memory in the kernel: what it holds is not to be trusted any more, so the next task gets a fresh worker.
       // By name too: a loading that was "aborted" leaves the kernels sound.
-      if (/^(?:WebAssembly\.)?RuntimeError$|^OcctError$/.test(error.name) && isKernelMemoryFault(error)) dropWorker(false);
+      if (response.kernelLost || (/^(?:WebAssembly\.)?RuntimeError$|^OcctError$/.test(error.name) && isKernelMemoryFault(error))) dropWorker(false);
       entry.reject(error);
     };
     const crash = () => {
@@ -376,6 +377,13 @@ export function buildGroupedShapeOffThread(selected: WorkplaneShape[], triangleL
     consumed: false,
     failureNotice: t("status.computeTimedOut"),
   }), signal);
+}
+
+/** buildBlendShapeFromSelection (lib/editorBooleans.ts) off the page: one to five seconds. */
+export function buildBlendShapeOffThread(selected: WorkplaneShape[], triangleLimit: number, options: BlendBuildOptions = {}, signal?: AbortSignal): Promise<HullBuildResult> {
+  const onPage = () => buildBlendShapeFromSelection(selected, triangleLimit, options);
+  if (containsText(selected)) return runFallback(onPage, signal);
+  return runGeometryTask<HullBuildResult>("blend", { selected, triangleLimit, options }, onPage, () => ({ group: null, failureNotice: t("status.computeTimedOut") }), signal);
 }
 
 type SplitPlane = Pick<ModelSplitPlane, "axis" | "normal" | "position">;

@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { loftBetween, planeAxes, signedArea, type Vec2 } from "@/lib/adapterBody";
 import { disposeManifold, manifoldFromMeshData, manifoldMeshToPositions } from "@/lib/editorBooleans";
 import { getManifoldRuntime, meshForShape, type ManifoldSolid } from "@/lib/editorMeshCore";
+import { noteManifoldFault } from "@/lib/manifoldHandle";
 import type { ShellEdges, ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -203,11 +204,12 @@ export async function sectionShellPositions(
     const back = (solid: ManifoldSolid) => manifoldMeshToPositions(keep(solid.transform([u.x, u.y, u.z, 0, v.x, v.y, v.z, 0, normal.x, normal.y, normal.z, 0, 0, 0, 0, 1])).getMesh());
     // Part by part where a splinter is left out: Manifold.compose would drop a closed cavity, which is a part turned inward.
     return { positions: parts.length === found.length ? back(cutOut) : parts.map(back).flat() };
-  } catch {
+  } catch (error) {
+    if (noteManifoldFault(error)) throw error;
     return cannot;
   } finally {
     solids.forEach(disposeManifold);
-    sections.forEach((section) => section.delete?.());
+    sections.forEach(disposeManifold);
   }
 }
 

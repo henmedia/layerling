@@ -1,4 +1,5 @@
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
+import { freeManifold } from "@/lib/manifoldHandle";
 import { orderedCadSketchPaths, silhouetteSketchProfile } from "@/lib/sketchCadProfile";
 import { sampledPath, strokedSketchProfile, type Keep } from "@/lib/sketchStroke";
 import { freeKeyringCenter, freeKeyringExtent, freeKeyringStrip, isFreeKeyring, KEYRING_HOLE_EDGE_DISTANCE, keyringAlongLimit, keyringEarRadius, MAX_KEYRING_DIAMETER, MIN_KEYRING_DIAMETER, normalizeFreeKeyring, TEXT_KEYRING_SIDES } from "@/lib/textGeometry";
@@ -180,7 +181,7 @@ export function keyringSketchProfile(runtime: ManifoldToplevel, profile: SketchP
     if (holed.isEmpty() || holed.area() <= 1e-9) return null;
     polygons = holed.toPolygons();
   } finally {
-    new Set(made).forEach((section) => section.delete());
+    new Set(made).forEach(freeManifold);
   }
   const points: SketchProfile["points"] = [];
   const segments: SketchProfile["segments"] = [];

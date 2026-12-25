@@ -473,7 +473,7 @@ function manifestFolders(manifest: unknown) {
  * made when there is none; below the third level the shapes stay in the third. Packages without a list entry come back to the
  * caller, which can draw a picture for them.
  */
-export async function restoreCustomShapesFromBackup(bytes: Uint8Array): Promise<{ added: number; skipped: number; unlisted: BackupEntry[]; unreadable: string[] }> {
+export async function restoreCustomShapesFromBackup(bytes: Uint8Array): Promise<{ added: number; skipped: number; unlisted: BackupEntry[]; unreadable: string[]; unreadableErrors?: unknown[] }> {
   const { unpackCustomShapes } = await import("@/lib/projectBackup");
   const { entries, manifest } = unpackCustomShapes(bytes);
   if (entries.length === 0) return { added: 0, skipped: 0, unlisted: [], unreadable: [] };
@@ -504,6 +504,8 @@ export async function restoreCustomShapesFromBackup(bytes: Uint8Array): Promise<
   let skipped = 0;
   const unlisted: BackupEntry[] = [];
   const unreadable: string[] = [];
+  /** Why, for each of them in turn. */
+  const unreadableErrors: unknown[] = [];
   try {
     // The folders of the library first, the empty ones too, whether or not a shape can be read.
     for (const name of manifestFolders(manifest)) await folderFor(name);
@@ -535,6 +537,7 @@ export async function restoreCustomShapesFromBackup(bytes: Uint8Array): Promise<
       } catch (error) {
         if (!needsNewerLayerling(error)) {
           unreadable.push(name);
+          unreadableErrors.push(error);
           continue;
         }
       }
@@ -556,5 +559,5 @@ export async function restoreCustomShapesFromBackup(bytes: Uint8Array): Promise<
     // Also when the storage is full half-way: what is in by then shows in every tab.
     if (added > 0 || createdFolders > 0) announceChange();
   }
-  return { added, skipped, unlisted, unreadable };
+  return { added, skipped, unlisted, unreadable, ...(unreadableErrors.length > 0 ? { unreadableErrors } : {}) };
 }

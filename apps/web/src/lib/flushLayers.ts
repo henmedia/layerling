@@ -1,4 +1,5 @@
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
+import { freeManifold } from "@/lib/manifoldHandle";
 import type { FlushLayer, SketchStrokeJoin } from "@/types/layerling";
 
 /**
@@ -102,6 +103,6 @@ export function flushLayerSolid(runtime: ManifoldToplevel, region: CrossSection,
     }
     return indices.length ? { positions, indices } : null;
   } finally {
-    new Set(made).forEach((item) => item.delete());
+    new Set(made).forEach(freeManifold);
   }
 }

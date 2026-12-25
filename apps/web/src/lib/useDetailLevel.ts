@@ -3,7 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { pressedKey } from "@/lib/keyPressed";
 import { detailSnapshot, fullDetailSnapshot, setDetailPeek, subscribeDetail, type DetailFlags, type DetailView, type EditorDetail, type SketchDetail } from "@/lib/detailLevel";
-import { isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
+import { editorKeysHeld, isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
 
 /** The detail level of a view, and which aids it draws right now. */
 export function useDetailLevel(view: "editor"): { state: ReturnType<typeof detailSnapshot>["state"]; peeking: boolean; flags: DetailFlags<EditorDetail> };
@@ -35,6 +35,8 @@ export function useDetailPeekKey(view: DetailView) {
     const onKeyDown = (event: KeyboardEvent) => {
       if (pressedKey(event) !== "v" || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
       if (event.defaultPrevented || (isTypingTarget(event.target) && !isNonTextControl(event.target))) return;
+      // Only the start asks, as with J: letting go counts always.
+      if (editorKeysHeld()) return;
       held = true;
       stopWaiting();
       setDetailPeek(view, true);

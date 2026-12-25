@@ -22,7 +22,7 @@ import { surfaceTextOutline } from "@/lib/surfaceTextOutline";
 import { tagBackRegion } from "@/lib/tagBack";
 import { createTextGeometry } from "@/lib/textGeometry";
 import { KERNING_LETTERS } from "@/lib/textKerning";
-import { customFontEntry, customFontList, loadTextFonts, registerCustomFont, resetCustomFontsForTests, textFont, textFontLabel } from "@/lib/textFonts";
+import { customFontEntry, customFontList, forgetPassingFonts, loadTextFonts, registerCustomFont, resetCustomFontsForTests, textFont, textFontLabel } from "@/lib/textFonts";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -240,6 +240,20 @@ describe("fonts of one's own", () => {
     const entry = customFontEntry(typeface.id);
     expect(entry?.complete).toBe(false);
     expect(Object.keys(entry!.data.glyphs as object).sort()).toEqual(kept);
+    // Only read and stored, as when a backup is put in (gp33-126): there while it is packed again, gone with
+    // forgetPassingFonts, unless an opened design has brought it too.
+    resetCustomFontsForTests();
+    await importLylProject(bytes, { inPassing: true });
+    const packed = await exportLylProject({ ...restored, projectName: "Fonts" } as never);
+    expect((JSON.parse(strFromU8(unzipSync(packed)["project.json"])) as LylProjectDocumentV1).fonts).toEqual(document.fonts);
+    forgetPassingFonts();
+    expect(customFontList()).toHaveLength(0);
+    for (const options of [[{ inPassing: true }, {}], [{}, { inPassing: true }]]) {
+      resetCustomFontsForTests();
+      for (const option of options) await importLylProject(bytes, option);
+      forgetPassingFonts();
+      expect(customFontList()).toHaveLength(1);
+    }
     // The full font, added later in this browser, takes over from the design's letters.
     registerCustomFont(typeface, true);
     expect(customFontEntry(typeface.id)?.complete).toBe(true);

@@ -1,5 +1,8 @@
 import { normalizeHexColor } from "@/lib/coloredImport";
+import { houseRoofStartSize } from "@/lib/houseRoof";
+import { eggGapStart, normalizeEggBead } from "@/lib/eggPlan";
 import { printerPlayShapeStart } from "@/lib/printerPlay";
+import { normalizeProfileBarType, profileBarStartFields } from "@/lib/profileBar";
 import { makeShapeFromAsset, toolbarShapeAssets, vesaPlate100Asset } from "@/lib/shapeCatalog";
 import { normalizeSkadisHookStyle, normalizeSkadisPart } from "@/lib/skadisGeometry";
 import { normalizeShapeCustomizations } from "@/lib/workplaneSettings";
@@ -40,9 +43,11 @@ const SHAPE_DEFAULT_FIELDS = [
   // A flare at the foot or top (#2486).
   "flareBottom", "flareTop", "flareChamfer",
   // Print-in-place plain bearing (Discussion #2894).
-  "bearingBore", "bearingOuterDiameter", "bearingWidth", "bearingClearance", "bearingRidgeDepth", "eggParts", "eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggGap", "eggNeck", "eggPitch", "eggTeeth", "eggToothHeight", "eggCrackAt", "eggCrackWidth", "eggCrackDepth",
+  "bearingBore", "bearingOuterDiameter", "bearingWidth", "bearingClearance", "bearingRidgeDepth", "eggParts", "eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggGap", "eggNeck", "eggPitch", "eggBead", "eggTeeth", "eggToothHeight", "eggCrackAt", "eggCrackWidth", "eggCrackDepth",
   // Grade 1 & Grade 2 English Braille (Discussions #2908 & #2947).
   "brailleGrade", "brailleDotDiameter", "brailleDotHeight", "brailleDotSpacing", "brailleCellSpacing", "brailleLineSpacing", "braillePlate", "braillePlateThickness", "brailleMargin",
+  // The house roof (Discussion #2924); dropped until 25.12.2026, so a shed roof came back as a steep hip roof.
+  "houseRoofType", "houseRoofPitch", "houseRoofLowerPitch", "houseRoofBreak", "houseRoofHip", "houseRoofOverhang", "houseRoofEdge",
 ] as const;
 
 function sameValue(a: unknown, b: unknown): boolean {
@@ -121,11 +126,21 @@ export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCus
   // The pattern itself is a setting of the one card, which starts with 75 (Antigravity round 39, point 27): a plate of the
   // 100 pattern saves it, so "Save as default" is offered for it and a new plate comes with it.
   if (shape.kind === "vesaPlate") take("vesaSpacing", shape.vesaSpacing === 100 ? 100 : 75, 75);
-  SHAPE_DEFAULT_FIELDS.forEach((key) => take(key, (shape as Record<string, unknown>)[key], (app as Record<string, unknown>)[key]));
+  // A profile bar's walls start with what its type and size give them (Discussion #3039): the app's own bar is an I beam,
+  // whose 3 mm is a measure of its own on a slotted profile.
+  const start = shape.kind === "profileBar"
+    ? { ...app, ...profileBarStartFields(normalizeProfileBarType(shape.profileBarType), shapeWidth(shape), shape.height), profileBarType: app.profileBarType }
+    // An egg's gap starts by its parts (Discussion #3018), and one made before its bead could be set keeps that bead.
+    : shape.kind === "egg" ? { ...app, eggGap: eggGapStart(shape.eggParts, printerPlay) } : app;
+  if (shape.kind === "egg" && shape.eggParts === "click") shape = { ...shape, eggBead: normalizeEggBead(shape.eggBead) };
+  SHAPE_DEFAULT_FIELDS.forEach((key) => take(key, (shape as Record<string, unknown>)[key], (start as Record<string, unknown>)[key]));
   const keptLimit = existing[shape.kind]?.maxDimension;
   if (keptLimit !== undefined) picked.maxDimension = keptLimit;
   const normalized = normalizeShapeCustomizations({ [shape.kind]: picked })[shape.kind];
   if (!normalized) return null;
+  // A house roof starts as high as its settings make it over its ground plan: one that is not (narrowed by its handles, or
+  // steeper than a setting may be) keeps its height even where it is the app's own.
+  if (shape.kind === "houseRoof" && normalized.height === undefined && !sameValue(houseRoofStartSize(normalized).height, shape.height)) normalized.height = shape.height;
   const compact = Object.fromEntries(Object.entries(normalized).filter(([, value]) => value !== undefined)) as ShapeCustomization;
   return Object.keys(compact).length > 0 ? compact : null;
 }

@@ -1,4 +1,7 @@
 import { historyEntryResources, type EditorHistoryEntry } from "@/lib/editorHistory";
+import { paintFileParts } from "@/lib/paintFiles";
+import { objectResourceSignature, stringResourceSignature } from "@/lib/resourceSignature";
+import type { WorkplaneShape } from "@/types/layerling";
 
 /**
  * How much room the steps of the history take, and deleting single steps of it (memory 14.11.2026, after #1728: a
@@ -16,12 +19,39 @@ type EntryResources = { sceneBytes: number; resources: Map<string, number> };
 
 const entryResourceCache = new WeakMap<EditorHistoryEntry, EntryResources>();
 
+/** A shorter text of a picture stays in the scene, in the stored design too (lylProject.ts). */
+const PICTURE_MIN_CHARS = 2048;
+
+/**
+ * Texts that stand in the scene of a state while the stored design keeps them once: one's own height picture of a
+ * texture or a vase, and the paint of a finely painted body. Without this every step of a design with such a picture
+ * seemed to take a megabyte of its own, and "Delete the largest steps" took the whole history. What an edge step keeps
+ * is no part of the scene.
+ */
+function textsKeptOnce(shapes: readonly WorkplaneShape[], found: (key: string, bytes: number) => void) {
+  for (const shape of shapes) {
+    for (const settings of [shape.surfaceTexture, ...(shape.surfaceTextureLayers ?? []), shape.vase] as Array<{ imageOwn?: unknown; patternImage?: unknown } | undefined>) {
+      const data = ((settings?.imageOwn ?? settings?.patternImage) as { data?: unknown } | null | undefined)?.data;
+      if (typeof data === "string" && data.length >= PICTURE_MIN_CHARS) found(`picture:${stringResourceSignature(data).fingerprint}`, data.length * 2);
+    }
+    if (shape.paint?.length) {
+      for (const { strokes, chars } of paintFileParts(shape.paint).files) found(`paint:${objectResourceSignature(strokes).fingerprint}`, chars * 2);
+    }
+    if (shape.groupedShapes) textsKeptOnce(shape.groupedShapes, found);
+  }
+}
+
 function resourcesOf(entry: EditorHistoryEntry): EntryResources {
   const cached = entryResourceCache.get(entry);
   if (cached) return cached;
   const counted = historyEntryResources(entry.shapes);
   const notesBytes = entry.notes?.length ? JSON.stringify(entry.notes).length * 2 : 0;
-  const result = { sceneBytes: counted.sceneBytes + notesBytes, resources: counted.resources };
+  let sceneBytes = counted.sceneBytes;
+  textsKeptOnce(entry.shapes, (key, bytes) => {
+    sceneBytes -= bytes;
+    counted.resources.set(key, bytes);
+  });
+  const result = { sceneBytes: Math.max(0, sceneBytes) + notesBytes, resources: counted.resources };
   entryResourceCache.set(entry, result);
   return result;
 }

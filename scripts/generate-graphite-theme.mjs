@@ -25,6 +25,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { isMainScript } from "./is-main-script.mjs";
 
 const GRAPHITE = '[data-theme="dark"][data-palette="graphite"]';
 const SILVER = '[data-theme="light"][data-palette="silver"]';
@@ -303,7 +304,7 @@ export function readGraphiteSources(root) {
   return GRAPHITE_SOURCES.map((source) => readFileSync(path.join(root, source), "utf8")).join("\n");
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMainScript(import.meta.url)) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const sources = readGraphiteSources(root);
   mkdirSync(path.dirname(path.join(root, GRAPHITE_TARGET)), { recursive: true });

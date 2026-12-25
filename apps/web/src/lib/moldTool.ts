@@ -16,6 +16,7 @@ import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { MeasurementAccuracy, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { PRINTER_PRESETS } from "@/lib/printerPresets.generated";
 import { SLIP_CLIPS, SLIP_MAKES, slipMold, type SlipClips, type SlipMake, type SlipPartName, type SlipReport } from "@/lib/slipMold";
+import { freeManifold, noteManifoldFault } from "@/lib/manifoldHandle";
 
 /**
  * Molds and dies made from a part, the master, in one step (asked for in the Layerling User Group on Facebook):
@@ -2846,7 +2847,7 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     return { error: "kernel", message: error instanceof Error ? error.message : String(error ?? "") };
   } finally {
     Array.from(new Set(created)).forEach((value) => {
-      if (!handed.has(value)) value.delete?.();
+      if (!handed.has(value)) freeManifold(value);
     });
   }
 }
@@ -2978,14 +2979,15 @@ export async function analyseMoldForShapes(targets: readonly WorkplaneShape[], g
     if (!master) return { analysis: null, error: moldErrorMessage("notClosed") };
     return analyseMoldOfMaster(runtime, master, normalizeMoldOptions(given), created);
   } catch (error) {
+    noteManifoldFault(error);
     return { analysis: null, error: moldErrorMessage("kernel", error instanceof Error ? error.message : String(error ?? "")) };
   } finally {
-    Array.from(new Set(created)).forEach((value) => value.delete?.());
+    Array.from(new Set(created)).forEach(freeManifold);
   }
 }
 
 /** The master the geometry worker keeps for the mold panel's live check: its solid, and the ratings of its directions. */
-let keptMoldMaster: { key: number; master: ManifoldSolid; memo: MoldRatingMemo } | null = null;
+let keptMoldMaster: { key: number; runtime: ManifoldToplevel; master: ManifoldSolid; memo: MoldRatingMemo } | null = null;
 
 /**
  * analyseMoldForShapes for the panel, where the same master is checked after every change of a setting (Discussion
@@ -2997,7 +2999,8 @@ export async function analyseKeptMoldMaster(key: number, targets: readonly Workp
   const created: ManifoldSolid[] = [];
   try {
     const runtime = await getManifoldRuntime();
-    if (keptMoldMaster?.key !== key) {
+    // One of a kernel lost since is none: its body lies in that kernel's memory.
+    if (keptMoldMaster?.key !== key || keptMoldMaster.runtime !== runtime) {
       if (!targets) return { missing: true };
       forgetMoldMaster();
       if (!targets.some((shape) => !shape.hidden && !shape.hole && !isNonSolidShape(shape))) return { analysis: null, error: t("mold.error.needsBody") };
@@ -3008,23 +3011,25 @@ export async function analyseKeptMoldMaster(key: number, targets: readonly Workp
       } finally {
         // The bodies the master was joined from are not needed again (nor those made before one of them failed); the
         // master itself stays.
-        Array.from(new Set(parts)).filter((part) => part !== master).forEach((part) => part.delete?.());
+        Array.from(new Set(parts)).filter((part) => part !== master).forEach(freeManifold);
       }
       if (!master) return { analysis: null, error: moldErrorMessage("notClosed") };
-      keptMoldMaster = { key, master, memo: new Map() };
+      keptMoldMaster = { key, runtime, master, memo: new Map() };
     }
     return analyseMoldOfMaster(runtime, keptMoldMaster.master, normalizeMoldOptions(given), created, keptMoldMaster.memo);
   } catch (error) {
+    noteManifoldFault(error);
     return { analysis: null, error: moldErrorMessage("kernel", error instanceof Error ? error.message : String(error ?? "")) };
   } finally {
-    Array.from(new Set(created)).forEach((value) => value.delete?.());
+    Array.from(new Set(created)).forEach(freeManifold);
   }
 }
 
 /** The master kept for the panel is let go (the panel closed, or another master is checked). */
 export function forgetMoldMaster() {
-  keptMoldMaster?.master.delete?.();
+  const master = keptMoldMaster?.master;
   keptMoldMaster = null;
+  freeManifold(master);
 }
 
 /** The mold or die for the selected shapes, as new bodies beside them; the shapes stay as they are. */
@@ -3058,8 +3063,9 @@ export async function moldForShapes(targets: readonly WorkplaneShape[], given: M
     }
     return { parts: shapes, notes: moldNotes(result, options.kind, workspace), analysis: result.analysis ?? null, figures: options.kind === "die" ? null : moldFigures(result) };
   } catch (error) {
+    noteManifoldFault(error);
     return { parts: null, error: moldErrorMessage("kernel", error instanceof Error ? error.message : String(error ?? "")) };
   } finally {
-    Array.from(new Set(created)).forEach((value) => value.delete?.());
+    Array.from(new Set(created)).forEach(freeManifold);
   }
 }

@@ -1818,11 +1818,11 @@ const EXACT_EDGES_VOLUME_SHARE = 0.03;
 type SessionEdges = { handles: ShapeHandle[]; infos: CadModifierEdge[] };
 
 /**
- * The edges of `to` that the edges `ids` of `from` lie on, two bodies built from the same mesh; null when one lies on none,
- * or on one of another solid. Told by the ends, which lie on the mesh's corners in both, and by points between them, where
+ * Finds the edges of `to` that edges of `from` lie on, two bodies built from the same mesh; null when one lies on none, or
+ * on one of another solid. Told by the ends, which lie on the mesh's corners in both, and by points between them, where
  * the rim of a coarse mesh may be a wave a little off the circle.
  */
-function edgesInTheSamePlace(cad: OcctKernel, from: SessionEdges, ids: readonly number[], to: SessionEdges): number[] | null {
+function edgesInTheSamePlace(cad: OcctKernel, from: SessionEdges, to: SessionEdges): (ids: readonly number[]) => number[] | null {
   const boxes = to.infos.map((info) => {
     const box = { info, low: [Infinity, Infinity, Infinity], high: [-Infinity, -Infinity, -Infinity] };
     info.points.forEach((value, index) => {
@@ -1832,26 +1832,38 @@ function edgesInTheSamePlace(cad: OcctKernel, from: SessionEdges, ids: readonly 
     return box;
   });
   const infoById = new Map(from.infos.map((info) => [info.id, info]));
-  const found = new Set<number>();
-  for (const id of ids) {
-    const info = infoById.get(id);
-    if (!info || from.handles[id] === undefined) return null;
-    const { first, last } = cad.curveParameters(from.handles[id]);
-    const points = [0, 0.23, 0.5, 0.77, 1].map((share) => cad.curvePointAtParam(from.handles[id], first + (last - first) * share));
-    const vertices = points.map((point) => cad.makeVertex(point.x, point.y, point.z));
+  const edgeUnder = (info: CadModifierEdge): CadModifierEdge | null => {
+    const { first, last } = cad.curveParameters(from.handles[info.id]);
+    const points = [0, 0.23, 0.5, 0.77, 1].map((share) => cad.curvePointAtParam(from.handles[info.id], first + (last - first) * share));
     const reach = Math.max(1e-3, polylineLength(info.points) * 0.01);
-    let best: { id: number; off: number } | null = null;
-    for (const { info: candidate, low, high } of boxes) {
-      if (points.some((point) => [point.x, point.y, point.z].some((value, axis) => value < low[axis] - reach - 0.1 || value > high[axis] + reach + 0.1))) continue;
-      const off = vertices.map((vertex) => cad.distanceBetween(vertex, to.handles[candidate.id]));
-      if (Math.max(off[0], off[4]) > 1e-3 || Math.max(...off) > reach) continue;
-      const total = off.reduce((sum, value) => sum + value, 0);
-      if (!best || total < best.off) best = { id: candidate.id, off: total };
+    const near = boxes.filter(({ low, high }) => !points.some((point) => [point.x, point.y, point.z].some((value, axis) => value < low[axis] - reach - 0.1 || value > high[axis] + reach + 0.1)));
+    if (!near.length) return null;
+    const vertices: ShapeHandle[] = [];
+    try {
+      for (const point of points) vertices.push(cad.makeVertex(point.x, point.y, point.z));
+      let best: { info: CadModifierEdge; off: number } | null = null;
+      for (const { info: candidate } of near) {
+        const off = vertices.map((vertex) => cad.distanceBetween(vertex, to.handles[candidate.id]));
+        if (Math.max(off[0], off[4]) > 1e-3 || Math.max(...off) > reach) continue;
+        const total = off.reduce((sum, value) => sum + value, 0);
+        if (!best || total < best.off) best = { info: candidate, off: total };
+      }
+      return best && best.info;
+    } finally {
+      releaseHandles(cad, vertices);
     }
-    if (!best || (to.infos.find((candidate) => candidate.id === best!.id)?.owner ?? 0) !== (info.owner ?? 0)) return null;
-    found.add(best.id);
-  }
-  return [...found];
+  };
+  return (ids) => {
+    const found = new Set<number>();
+    for (const id of ids) {
+      const info = infoById.get(id);
+      if (!info || from.handles[id] === undefined) return null;
+      const under = edgeUnder(info);
+      if (!under || (under.owner ?? 0) !== (info.owner ?? 0)) return null;
+      found.add(under.id);
+    }
+    return [...found];
+  };
 }
 
 /**
@@ -2000,13 +2012,14 @@ function enterExactEdges(cad: OcctKernel, parts: CadModifierMeshPart[], picked: 
     edgeInfos = collected.edges.map((edge) => ({ ...edge, owner: owners[edge.id] ?? 0 }));
     const listed: SessionEdges = { handles: held.edgeHandles, infos: held.edgeInfos };
     const here: SessionEdges = { handles: edgeHandles, infos: edgeInfos };
-    const edgeIds = edgesInTheSamePlace(cad, listed, picked, here);
+    const under = edgesInTheSamePlace(cad, listed, here);
+    const edgeIds = under(picked);
     if (!edgeIds?.length) return null;
     entered = true;
     return {
       cad,
       edgeIds,
-      listed: (ids) => listed.infos.filter(({ id }) => edgesInTheSamePlace(cad, listed, [id], here)?.some((found) => ids.includes(found))).map(({ id }) => id),
+      listed: (ids) => listed.infos.filter(({ id }) => under([id])?.some((found) => ids.includes(found))).map(({ id }) => id),
       leave,
     };
   } catch (error) {
