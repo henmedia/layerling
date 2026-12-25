@@ -261,6 +261,26 @@
       "da": "Flytte og dreje"
     },
     "title": {
+      "en": "Drag a copy once, then repeat it",
+      "de": "Kopie einmal ziehen, dann wiederholen",
+      "da": "Træk en kopi én gang, og gentag så"
+    },
+    "body": {
+      "en": "Hold Alt and drag a shape, and you get a copy. Press Ctrl+D right after it, and the next copy goes the same way again. The same works for a turn at the turn arrows and for several parts at once.\n\nIf you want a copy in the same spot instead, click away, select the copy again and press Ctrl+D.",
+      "de": "Ziehst du eine Form mit gedrückter Alt-Taste, bekommst du eine Kopie. Drückst du gleich danach Strg+D, geht die nächste Kopie denselben Weg noch einmal. Das klappt auch beim Drehen an den Drehpfeilen und mit mehreren Teilen auf einmal.\n\nMöchtest du die Kopie lieber an derselben Stelle, klicke ins Leere, wähle die Kopie neu aus und drücke Strg+D.",
+      "da": "Hold Alt nede, og træk i en form, så får du en kopi. Tryk på Ctrl+D lige efter, så går den næste kopi samme vej igen. Det virker også, når du drejer med drejepilene, og med flere dele på én gang.\n\nVil du hellere have kopien samme sted, så klik ved siden af, vælg kopien igen, og tryk på Ctrl+D."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "topic": {
+      "en": "Moving and turning",
+      "de": "Bewegen und Drehen",
+      "da": "Flytte og dreje"
+    },
+    "title": {
       "en": "Pasted copies stay on the snap grid",
       "de": "Eingefügte Kopien bleiben auf dem Raster",
       "da": "Indsatte kopier bliver på gitteret"

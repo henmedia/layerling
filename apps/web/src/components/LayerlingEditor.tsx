@@ -190,7 +190,8 @@ import type { PrintCheckLine, PrintCheckSettings, PrintCheckToolState } from "./
 import { normalizePrintCheckOptions, printCheckFloating, printCheckSmallContacts, printCheckTopLevelId, printCheckWarnings, PRINT_CHECK_NOZZLE_LIMITS, readPrintCheckSettings, writePrintCheckSettings } from "@/lib/printCheck";
 import { deformKeepingZones, hasZoneDeform, keepShapeZonesForDeform, keepShapeZonesReaching, offersKeepShapeZone, scaleShapesByPercentKeepingZones, stretchPlaneClearOfZones } from "@/lib/keepShapeZone";
 import { MODEL_SCALE_RATIO_MAX, MODEL_SCALE_RATIO_MIN, modelScalePercent, type ModelScaleAxis } from "@/lib/modelScale";
-import { isSameSize, resizedCopy, SAME_SIZE, shapeSize, sizeFactorsBetween, type ShapeSize, type SizeFactors } from "@/lib/duplicateResize";
+import { chainOfDraggedCopies, chainOfDuplicates, type DuplicateChain, nextDuplicateDeltas, type ShapeMoveDelta, ZERO_MOVE_DELTA } from "@/lib/duplicateMove";
+import { resizedCopy } from "@/lib/duplicateResize";
 import { canToggleGroupColors, colorForParts, groupShowsPartColors } from "@/lib/groupColors";
 import { rememberGroupMulticolor, withRememberedMulticolor } from "@/lib/groupColorsMemory";
 import { levelsWithNewPaint, multicolorOfRebuiltGroup, withPaintOfClosedGroup, type NewPartPaint } from "@/lib/groupPaint";
@@ -1333,92 +1334,17 @@ function hollowMeshLaidIn(shape: WorkplaneShape, meshed: WorkplaneShape) {
   return bakedEdgeTreatmentPreview(shape.paint?.length && canPaintShape(plain) ? withRebasedPaint(shape, plain) : plain, shape);
 }
 
-type ShapeTransformSnapshot = {
-  x: number;
-  z: number;
-  elevation: number;
-  rotationQuaternion: THREE.Quaternion;
-  size: ShapeSize;
-};
-
-/**
- * Die Drehung backt bei fast jeder Form sofort ins Netz - danach steht
- * `shape.rotation` wieder auf 0, obwohl sich der Koerper sichtbar gedreht
- * hat. Die tatsaechlich seit der Entstehung aufgelaufene Drehung steckt dann
- * in `parametricSource` (`quaternionForShape`/`rotationFromQuaternion`, siehe
- * [[layerling-drehen-backt]]) - nur Text und Gruppen fuehren sie weiter im
- * eigenen Feld. Diese Quelle liefert in beiden Faellen dieselbe, vergleichbare
- * Drehung.
- */
-function shapeTransformSnapshot(shape: WorkplaneShape): ShapeTransformSnapshot {
-  return {
-    x: shape.x,
-    z: shape.z,
-    elevation: shape.elevation ?? 0,
-    rotationQuaternion: quaternionForShape(shape.parametricSource ?? shape),
-    size: shapeSize(shape),
-  };
-}
-
-type ShapeMoveDelta = {
-  dx: number;
-  dz: number;
-  delevation: number;
-  rotationDelta: THREE.Quaternion;
-  /** A resize of the copy, repeated like the move (Discussion #1072). */
-  sizeFactors: SizeFactors;
-};
-
-const ZERO_MOVE_DELTA: ShapeMoveDelta = { dx: 0, dz: 0, delevation: 0, rotationDelta: new THREE.Quaternion(), sizeFactors: SAME_SIZE };
-
-/** The part of a turn that goes about the vertical axis, in radians (the twist of the quaternion about Y). */
-function twistAboutVertical(quaternion: THREE.Quaternion) {
-  return Math.hypot(quaternion.y, quaternion.w) < 1e-9 ? 0 : 2 * Math.atan2(quaternion.y, quaternion.w);
-}
-
-/** A plane move turned about the vertical axis by `angle`. */
-function turnedOnPlane(dx: number, dz: number, angle: number) {
-  const cos = Math.cos(angle);
-  const sin = Math.sin(angle);
-  return { dx: dx * cos + dz * sin, dz: -dx * sin + dz * cos };
-}
-
-/**
- * The move a new copy gets: the move of the step before, turned about the vertical axis by that step's turn, as
- * Tinkercad repeats a duplicate. A move and a turn repeated this way lay the copies on a circle, not on a straight
- * line (Discussion #2822). Without a turn the move stays as it is.
- */
-function moveDeltaForNextCopy(delta: ShapeMoveDelta): ShapeMoveDelta {
-  return { ...delta, ...turnedOnPlane(delta.dx, delta.dz, twistAboutVertical(delta.rotationDelta)) };
-}
-
-function shapeMoveDeltaBetween(from: ShapeTransformSnapshot, to: ShapeTransformSnapshot): ShapeMoveDelta {
-  return {
-    dx: to.x - from.x,
-    dz: to.z - from.z,
-    delevation: to.elevation - from.elevation,
-    rotationDelta: to.rotationQuaternion.clone().multiply(from.rotationQuaternion.clone().invert()),
-    sizeFactors: sizeFactorsBetween(from.size, to.size),
-  };
-}
-
 function sameIdSet(a: readonly string[], b: readonly string[]) {
   if (a.length !== b.length) return false;
   const inA = new Set(a);
   return b.every((id) => inA.has(id));
 }
 
-function isZeroMoveDelta(delta: ShapeMoveDelta) {
-  const epsilon = 1e-6;
-  return Math.abs(delta.dx) < epsilon && Math.abs(delta.dz) < epsilon && Math.abs(delta.delevation) < epsilon
-    && !turnsAtAll(delta.rotationDelta) && isSameSize(delta.sizeFactors);
-}
-
 /**
  * Verschiebt und dreht eine Kopie um denselben Betrag, den ihre Vorlage seit
  * ihrer eigenen Entstehung erfahren hat. Die Verschiebung ist ein einfaches
  * Feld-Update; die Drehung nicht, weil sie bei den meisten Formen sofort
- * backt (siehe `shapeTransformSnapshot` oben). Bei Text und Gruppen bleibt
+ * backt (siehe `shapeTransformSnapshot` in duplicateMove.ts). Bei Text und Gruppen bleibt
  * die Drehung ein Feld und wird direkt weitergeschrieben. Bei allem anderen
  * wird der Zuwachs als neue Drehung eingetragen und derselbe Weg benutzt, der
  * auch einen echten Zieh-Griff backt (`bakeShapeTransformIntoMesh`) - so trifft
@@ -10202,8 +10128,10 @@ export function LayerlingEditor({
    * diese Kopien ausgewaehlt sind. Jede neue Kopie bekommt den Versatz ihrer
    * Vorlage; hat sich keine bewegt, wiederholt jede ihren letzten Versatz -
    * eine ganze Lage Teile stapelt sich so Lage fuer Lage.
+   *
+   * A copy dragged off with Alt begins such a chain too (Discussion #3038): it counts from its original.
    */
-  const smartDuplicateRef = useRef<{ id: string; baseline: ShapeTransformSnapshot; delta: ShapeMoveDelta }[] | null>(null);
+  const smartDuplicateRef = useRef<DuplicateChain | null>(null);
 
   // The chain ends once the selection leaves the copies, also by a click into empty space: selecting the copy
   // again and duplicating then gives a plain copy in the same spot, as in similar tools (Discussion #1691).
@@ -10217,16 +10145,8 @@ export function LayerlingEditor({
       setNotice(t("status.selectShapeFirst"));
       return;
     }
-    const chain = smartDuplicateRef.current;
-    const links = new Map((chain ?? []).map((link) => [link.id, link]));
-    const continuing = chain !== null && chain.length === selectedShapes.length && selectedShapes.every((shape) => links.has(shape.id));
-    const moved = selectedShapes.map((shape) => {
-      const link = continuing ? links.get(shape.id) : undefined;
-      return link ? shapeMoveDeltaBetween(link.baseline, shapeTransformSnapshot(shape)) : ZERO_MOVE_DELTA;
-    });
-    const repeatLast = continuing && moved.every(isZeroMoveDelta);
     const takenNames = shapeNamesIn(shapes);
-    const deltas = selectedShapes.map((shape, index) => moveDeltaForNextCopy(repeatLast ? links.get(shape.id)?.delta ?? ZERO_MOVE_DELTA : moved[index]));
+    const deltas = nextDuplicateDeltas(smartDuplicateRef.current, selectedShapes);
     // Copied together, so a support rib copied with its part stays its part's (cloneWorkplaneShapesWithFreshIds).
     const clones = cloneWorkplaneShapesWithFreshIds(selectedShapes, "copy");
     const duplicates = clones.map((clone, index) =>
@@ -10236,7 +10156,7 @@ export function LayerlingEditor({
       duplicates.map((shape) => shape.id),
       tPlural(duplicates.length, "status.duplicatedOne", "status.duplicatedMany"),
     );
-    smartDuplicateRef.current = duplicates.map((duplicate, index) => ({ id: duplicate.id, baseline: shapeTransformSnapshot(duplicate), delta: deltas[index] }));
+    smartDuplicateRef.current = chainOfDuplicates(duplicates, deltas);
   }, [commitShapes, hasSelection, selectedShapes, shapes]);
 
   /** The selection scaled by a percentage (#179), not laid in yet: the MCP action first makes sure that the drawers of its boxes can follow. */
@@ -10422,7 +10342,7 @@ export function LayerlingEditor({
     const clones = cloneWorkplaneShapesWithFreshIds(picked.map((entry) => entry.base), "copy");
     const duplicates = picked.map(({ patch }, at) => shapeWithInspectorPatch(withCopyName(clones[at]!, takenNames, copyNamePatterns()), patch, true));
     if (duplicates.length === 0) return;
-    smartDuplicateRef.current = null;
+    smartDuplicateRef.current = chainOfDraggedCopies(duplicates, picked.map((entry) => entry.base));
     // The pivot set for several shapes goes with the copies, which are selected now (as for a pattern).
     const pivotSet = rotationPivotStateRef.current;
     if (pivotSet && pivotSet.selectionKey === selectedIdsRef.current.join("|")) {
@@ -10452,7 +10372,7 @@ export function LayerlingEditor({
     const duplicates = cloneWorkplaneShapesWithFreshIds(found, "copy")
       .map((clone) => applyShapeMoveDelta(withCopyName(clone, takenNames, copyNamePatterns()), { ...ZERO_MOVE_DELTA, ...delta }));
     if (duplicates.length === 0) return;
-    smartDuplicateRef.current = null;
+    smartDuplicateRef.current = chainOfDraggedCopies(duplicates, found);
     commitShapes(
       [...current, ...duplicates],
       duplicates.map((shape) => shape.id),
