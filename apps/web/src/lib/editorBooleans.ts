@@ -10,7 +10,7 @@ import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { closeSmallMeshHoles } from "@/lib/meshHoleFill";
 import { meshConvexContainsBoxCenter } from "@/lib/meshConvexity";
 import type { ManifoldToplevel } from "manifold-3d";
-import { freeManifold, loadedManifoldRuntime, noteManifoldFault } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, manifoldGaveUpOn, noteManifoldFault } from "@/lib/manifoldHandle";
 import { ADDITION, Brush, Evaluator, HOLLOW_INTERSECTION, HOLLOW_SUBTRACTION, INTERSECTION, SUBTRACTION, type CSGOperation } from "three-bvh-csg";
 import * as THREE from "three";
 import { ownerCoveringTriangle } from "@/lib/partColorCover";
@@ -4845,8 +4845,14 @@ export function buildGroupDisplayMesh(shape: WorkplaneShape): NonNullable<Workpl
   const solids = displayMergeSolids(parts);
   if (!solids) return null;
   const canonicalParts = solids.sort((left, right) => left.id.localeCompare(right.id));
-  const merged = manifoldUnionMeshShapeWithRuntime(canonicalParts, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, canonicalParts, { requireImported: false }, runtime);
-  return merged?.importedMesh ?? null;
+  try {
+    const merged = manifoldUnionMeshShapeWithRuntime(canonicalParts, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, canonicalParts, { requireImported: false }, runtime);
+    return merged?.importedMesh ?? null;
+  } catch (error) {
+    // The group is drawn from its parts, as without the kernel.
+    if (!noteManifoldFault(error)) throw error;
+    return null;
+  }
 }
 
 /**
@@ -5048,6 +5054,8 @@ function mergedPlainGroupContentMesh(shape: WorkplaneShape, runtime: ManifoldTop
     return cached;
   }
 
+  if (manifoldGaveUpOn(key)) return null;
+
   const children = shape.groupedShapes ?? [];
   const visible = children.filter((child) => !child.hidden);
   if (visible.length === 0) return null;
@@ -5058,7 +5066,8 @@ function mergedPlainGroupContentMesh(shape: WorkplaneShape, runtime: ManifoldTop
   if (visible.length === 1) {
     const inner = mergedPlainGroupMeshWithRuntime(visible[0], runtime);
     if (!inner) {
-      cacheMergedPlainGroupContent(key, null);
+      // Not kept when the kernel was lost on the group inside: the fresh one is asked again.
+      if (loadedManifoldRuntime() === runtime) cacheMergedPlainGroupContent(key, null);
       return null;
     }
     const mesh: MeshData = unstretched
@@ -5115,8 +5124,9 @@ function mergedPlainGroupContentMesh(shape: WorkplaneShape, runtime: ManifoldTop
     const mesh = manifoldMeshToMeshData(result.getMesh(), shape.name);
     cacheMergedPlainGroupContent(key, mesh.faces.length > 0 ? mesh : null);
     return mesh.faces.length > 0 ? mesh : null;
-  } catch {
-    cacheMergedPlainGroupContent(key, null);
+  } catch (error) {
+    // Only what the kernel refuses is kept; what broke it is asked of a fresh one once more.
+    if (!noteManifoldFault(error, key)) cacheMergedPlainGroupContent(key, null);
     return null;
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);
@@ -5408,6 +5418,9 @@ export async function buildIntersectionShapeFromSelection(groupable: WorkplaneSh
   if (manifoldAttempt.status === "empty") {
     return { group: null, empty: true, failureNotice: "" };
   }
+  if (manifoldAttempt.status === "failed") {
+    return { group: null, empty: false, failureNotice: manifoldAttempt.failureNotice };
+  }
 
   const exactAttempt = bvhIntersectionMeshShape(plan, INTERSECTION, "grouped-intersection");
   if (exactAttempt.status === "success") {
@@ -5418,9 +5431,6 @@ export async function buildIntersectionShapeFromSelection(groupable: WorkplaneSh
     return { group: null, empty: true, failureNotice: "" };
   }
 
-  if (manifoldAttempt.status === "failed") {
-    return { group: null, empty: false, failureNotice: manifoldAttempt.failureNotice };
-  }
   const hollowAttempt = bvhIntersectionMeshShape(plan, HOLLOW_INTERSECTION, "grouped-hollow-intersection");
   if (hollowAttempt.status === "success") {
     return { group: withSharedSeeThrough(hollowAttempt.group, groupable), empty: false, failureNotice: "" };
@@ -6621,16 +6631,6 @@ function withMulticolorGroupsOpened(selection: WorkplaneShape[]): WorkplaneShape
 }
 
 export async function buildGroupedShapeFromSelection(selected: WorkplaneShape[], triangleLimit: number): Promise<GroupBuildResult> {
-  const holeTally: HoleFillTallyMap = new Map();
-  // What the group carries as its parts; the cut itself is made from what was selected.
-  const groupable = withMulticolorGroupsOpened(selected);
-  const booleanSelection = expandGroupsForBoolean(selected);
-  const hasSolid = booleanSelection.some((shape) => !shape.hole);
-  // A bundle's hole can sit in a bundle inside it, one level deeper than the selection is opened here: then the group
-  // was made as a plain one and cut nothing, while a second bundle with its hole on top made the same group cut (#1528).
-  const hasHole = booleanSelection.some((shape) => shape.hole) || selected.some(isBundleWithHole);
-  const hasImportedMesh = booleanSelection.some((shape) => Boolean(shape.importedMesh) && !stretchedTextBodies.has(shape));
-  const boxBooleanSelection = hasSolid && hasHole ? expandGroupsForBoxBoolean(selected) : [];
   try {
     return await groupedShapeFromSelection(selected, triangleLimit);
   } catch (error) {
@@ -6641,6 +6641,16 @@ export async function buildGroupedShapeFromSelection(selected: WorkplaneShape[],
 }
 
 async function groupedShapeFromSelection(selected: WorkplaneShape[], triangleLimit: number): Promise<GroupBuildResult> {
+  const holeTally: HoleFillTallyMap = new Map();
+  // What the group carries as its parts; the cut itself is made from what was selected.
+  const groupable = withMulticolorGroupsOpened(selected);
+  const booleanSelection = expandGroupsForBoolean(selected);
+  const hasSolid = booleanSelection.some((shape) => !shape.hole);
+  // A bundle's hole can sit in a bundle inside it, one level deeper than the selection is opened here: then the group
+  // was made as a plain one and cut nothing, while a second bundle with its hole on top made the same group cut (#1528).
+  const hasHole = booleanSelection.some((shape) => shape.hole) || selected.some(isBundleWithHole);
+  const hasImportedMesh = booleanSelection.some((shape) => Boolean(shape.importedMesh) && !stretchedTextBodies.has(shape));
+  const boxBooleanSelection = hasSolid && hasHole ? expandGroupsForBoxBoolean(selected) : [];
   // Der Boolesche Kern rechnet auf der geflachten Auswahl, aber das Ergebnis
   // soll trotzdem die urspruenglichen, ungeflachten Formen als seine
   // "groupedShapes" tragen - sonst geht eine mitgebrachte Gruppe (z. B. vier

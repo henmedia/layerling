@@ -8,7 +8,7 @@ import { cachedBackInside, fittedBackInside, tagLayerSolid } from "@/lib/tagBack
 import { extrudeOutline, type OutlinePoint } from "@/lib/gearGeometry";
 import { maxTextEdgeSize, normalizeTextEdge, textEdgeProfile, textEdgeSide, textHasEdge } from "@/lib/textEdge";
 import { loftedTextEdge } from "@/lib/textEdgeLoft";
-import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, manifoldFaults, manifoldGaveUpOn, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { normalizeSketchStroke, strokeRegion, type Keep } from "@/lib/sketchStroke";
 import { createTextGeometry, freeKeyringStrip, keyringBandCenter, keyringEarRadius, textFillExtent, textGlyphCharacters, textGlyphShapes, textKeyringCenters, textKeyringsOf, textLetterBox, textLetterOffset, textTakesPlate } from "@/lib/textGeometry";
 import { customFontRevision } from "@/lib/textFonts";
@@ -465,8 +465,8 @@ function extrudedRegionGeometry(keep: <T extends { delete: () => void }>(item: T
   return geometry;
 }
 
-/** Whether the kernel takes the triangles of a geometry as a closed solid. */
-function geometryIsSolid(runtime: ManifoldToplevel, geometry: THREE.BufferGeometry): boolean {
+/** Whether the kernel takes the triangles of a geometry as a closed solid. `what`: what is drawn, should the kernel break on it (noteManifoldFault). */
+function geometryIsSolid(runtime: ManifoldToplevel, geometry: THREE.BufferGeometry, what?: string): boolean {
   const position = geometry.getAttribute("position");
   const index = geometry.getIndex();
   const vertCount = position.count;
@@ -527,9 +527,10 @@ function geometryIsSolid(runtime: ManifoldToplevel, geometry: THREE.BufferGeomet
     try {
       return solid.status() === "NoError" && solid.volume() > 0;
     } finally {
-      solid.delete();
+      freeManifold(solid);
     }
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error, what);
     return false;
   }
 }
@@ -598,10 +599,11 @@ export function textJoinedGeometry(runtime: ManifoldToplevel, shape: WorkplaneSh
       if (separate - joined.area() <= 1e-4 * Math.max(joined.area(), 1e-9)) return null;
     }
     return extrudedRegionGeometry(keep, keep(joined.simplify(1e-6)), shape.height);
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error, plainSolidKey(shape));
     return null;
   } finally {
-    new Set(made).forEach((item) => item.delete());
+    new Set(made).forEach(freeManifold);
   }
 }
 
@@ -650,7 +652,9 @@ function plainTextIsSolid(runtime: ManifoldToplevel, shape: WorkplaneShape, plai
     plainSolidCache.set(key, known);
     return known;
   }
-  const solid = geometryIsSolid(runtime, plain);
+  const solid = geometryIsSolid(runtime, plain, key);
+  // No answer of a kernel that broke on the way: a fresh one is asked.
+  if (loadedManifoldRuntime() !== runtime) return solid;
   plainSolidCache.set(key, solid);
   if (plainSolidCache.size > PLAIN_SOLID_CACHE_LIMIT) plainSolidCache.delete(plainSolidCache.keys().next().value!);
   return solid;
@@ -683,6 +687,7 @@ function textDisplayGeometryWithoutCable(shape: WorkplaneShape): THREE.BufferGeo
       return plain;
     }
     if ((shape.bevel ?? 0) > 0) return plain;
+    if (manifoldFaults() > 0 && manifoldGaveUpOn(plainSolidKey(shape))) return plain;
     if (shape.textCurved && !shape.textPath) {
       if (plainTextIsSolid(kernel, shape, plain)) return plain;
       const joined = textJoinedGeometry(kernel, shape, false);

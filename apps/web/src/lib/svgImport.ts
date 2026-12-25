@@ -3,7 +3,7 @@ import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import { EdgeTable } from "@/lib/edgeTable";
 import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { createLocalId } from "@/lib/localIds";
-import { loadedManifoldRuntime, manifoldLoaderKnown, onManifoldReady, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, manifoldLoaderKnown, noteManifoldFault, onManifoldReady, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { svgLength, withReadableSvgMarkup } from "@/lib/svgMarkup";
 import { openingSvgTag, openingSvgTagAt } from "@/lib/svgScale";
 import type { ManifoldToplevel } from "manifold-3d";
@@ -2017,10 +2017,11 @@ function extrudeShapesWithKernel(
     // plain join does not have. Then the joined outlines are used as they are; if they are no cleaner, the result stays as it was.
     const plain = plainBody();
     return plain && isClean(plain.analysis) ? { ...plain, skippedShapes } : { positions, analysis, skippedShapes };
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error);
     return null;
   } finally {
-    new Set(made).forEach((item) => item.delete());
+    new Set(made).forEach(freeManifold);
   }
 }
 
