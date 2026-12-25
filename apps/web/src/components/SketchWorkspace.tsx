@@ -56,7 +56,8 @@ import { isChainDrawingTool, isSketchPanGesture, rightClickEndsChain, SKETCH_MAN
 import { pickTouchTarget, type TouchCandidate } from "@/lib/sketchTouch";
 import { isSketchPrimitive, sketchPrimitiveGeometry, sketchPrimitiveStartSize, type SketchPrimitive, type SketchPrimitiveOptions } from "@/lib/sketchPrimitives";
 import { groupedContentRanges, meshForShape } from "@/lib/editorMeshCore";
-import { keepsRoundFootprint, mirrorSign, resizedImportedMeshPositions } from "@/lib/workplaneShapes";
+import { isParametricShapedCylinder, shapedCylinderPlan, shapedOutlineIsRound } from "@/lib/shapedCylinder";
+import { keepsRoundFootprint, mirrorSign, resizedImportedMeshPositions, shapeLocalOffset } from "@/lib/workplaneShapes";
 import { tubeProfilesOf } from "@/lib/tubeProfile";
 import { loadedManifoldRuntime, manifoldRevision, onManifoldReady, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { meshTopSilhouette, silhouettePath, type SilhouetteLoop } from "@/lib/meshSilhouette";
@@ -543,11 +544,26 @@ export function referenceShapeTurn(shape: Pick<WorkplaneShape, "rotation">) {
   return -(shape.rotation ?? 0);
 }
 
+/**
+ * A shaped cylinder's outline, and its opening's if it has one, as they are seen from above where it stands; null for one that
+ * lies tilted or is no longer built from its settings.
+ */
+function shapedOutlinesFromAbove(shape: WorkplaneShape) {
+  if (!isParametricShapedCylinder(shape)) return null;
+  if ([shape.rotationX ?? 0, shape.rotationZ ?? 0].some((degrees) => Math.abs(Math.sin((degrees * Math.PI) / 180)) > 1e-6)) return null;
+  const { outer, opening } = shapedCylinderPlan({ width: shape.width, depth: shape.depth, height: shape.height }, shape);
+  return (opening ? [outer, opening] : [outer]).map((loop) => loop.map((p) => {
+    const { x, z } = shapeLocalOffset(shape, p.x, p.z);
+    return { x: shape.x + x, z: shape.z + z };
+  }));
+}
+
 function isRoundReference(shape: WorkplaneShape) {
   // A straight tube or ring with a square, hexagonal or octagonal outside (#2556) is not round: its outline comes from its mesh,
   // with its corners to snap to (Antigravity, round 34).
   if (shape.kind === "tube" || shape.kind === "ring") return tubeProfilesOf(shape).profile === "round";
   if (shape.kind === "egg") return keepsRoundFootprint(shape);
+  if (shape.kind === "shapedCylinder") return shapedOutlineIsRound(shape) && shapedOutlinesFromAbove(shape)?.length === 1;
   return ["cylinder", "sphere", "cone", "torus", "halfSphere", "head"].includes(shape.kind);
 }
 
@@ -744,6 +760,13 @@ export function shapeMeshFootprint(shape: WorkplaneShape): SketchReferenceFootpr
 
 function meshFootprint(shape: WorkplaneShape): SketchReferenceFootprint | null {
   if (shape.importedMesh || shape.kind === "box" || (isRoundReference(shape) && !shape.groupedShapes?.length)) return null;
+  // From its settings: of its own mesh the sketch would take the bottom face, which a rim takes in and a bulge leaves a dot of
+  // (4 mm of a 40 mm body), and a large one has more triangles than an outline is worked out from.
+  const shaped = shapedOutlinesFromAbove(shape);
+  if (shaped) {
+    const d = silhouettePath(shaped);
+    return { fillD: d, outlineD: d, world: true };
+  }
   let mesh: ReturnType<typeof meshForShape>;
   try {
     mesh = meshForShape(shape);
@@ -759,7 +782,7 @@ function meshFootprint(shape: WorkplaneShape): SketchReferenceFootprint | null {
   mesh.faces.forEach((face) => face.forEach((index) => positions.push(...mesh.vertices[index])));
   // An edge treatment on the bottom takes the bottom face in from the body's wall: the outline is the body as seen from above,
   // or a 10 mm square with its bottom edges chamfered showed as 9 mm (#1006).
-  const treated = Boolean(shape.edgeTreatments?.length || shape.edgeTreatmentHistory?.length);
+  const treated = Boolean(shape.edgeTreatments?.length || shape.edgeTreatmentHistory?.length) || shape.kind === "shapedCylinder";
   const footprint = footprintOfPositions(positions, (x, z) => ({ x, z }), Math.max(shape.width, shape.depth, shape.height), shape.height, treated);
   return footprint ? { ...footprint, world: true } : null;
 }
@@ -811,7 +834,7 @@ function groupMeshFootprint(shape: WorkplaneShape, mesh: ReturnType<typeof meshF
     // A part with more triangles than an outline is worked out from shows as its own box, the others keep their outline.
     const part = faces > REFERENCE_OUTLINE_TRIANGLE_LIMIT
       ? boxOfPositions(positions)
-      : footprintOfPositions(positions, (x, z) => ({ x, z }), Math.max(child.width, child.depth, child.height), child.height);
+      : footprintOfPositions(positions, (x, z) => ({ x, z }), Math.max(child.width, child.depth, child.height), child.height, child.kind === "shapedCylinder");
     if (part?.fillD) fills.push(part.fillD);
     if (part?.outlineD) outlines.push(part.outlineD);
   }
