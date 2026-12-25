@@ -240,6 +240,63 @@ describe("an extruded sketch or SVG", () => {
     expectGrownBy(part, await offsetThroughOutlines(part, D, false, "round", joinParts));
   }, 90_000);
 
+  /** A blob with a hole, both of curves, and beside it `dots` round dots of four curves each. */
+  function curved(dots: number, radius = 14): SketchProfile {
+    const points: SketchProfile["points"] = [];
+    const segments: SketchProfile["segments"] = [];
+    const ring = (cx: number, cz: number, radii: number[], tag: string) => {
+      const count = radii.length;
+      const at = radii.map((r, index) => [cx + r * Math.cos((index / count) * 2 * Math.PI), cz + r * Math.sin((index / count) * 2 * Math.PI)]);
+      at.forEach(([x, z], index) => {
+        const [px, pz] = at[(index + count - 1) % count];
+        const [nx, nz] = at[(index + 1) % count];
+        const [tx, tz] = [(nx - px) * 0.276, (nz - pz) * 0.276];
+        points.push({ id: `${tag}${index}`, x, z, mode: "smooth", handleIn: { x: x - tx, z: z - tz }, handleOut: { x: x + tx, z: z + tz } });
+        segments.push({ id: `${tag}s${index}`, kind: "curve", startId: `${tag}${index}`, endId: `${tag}${(index + 1) % count}` });
+      });
+    };
+    ring(0, 0, [radius, radius * 0.7, radius * 1.1, radius * 0.8], "o");
+    ring(0, 0, [radius * 0.4, radius * 0.4, radius * 0.4, radius * 0.4], "i");
+    for (let index = 0; index < dots; index += 1) ring(radius * 2 + (index % 10) * 5, Math.floor(index / 10) * 5, [2, 2, 2, 2], `d${index}-`);
+    return { points, segments };
+  }
+
+  it("takes an outline of curves, whose walls have points of the kernel's own half way up", async () => {
+    const plain = await cadShapeFromSketchProfile(curved(0), 6);
+    const levels = plain.importedMesh!.positions.filter((_, index) => index % 3 === 1);
+    expect(levels.some((y) => y > 0.1 && y < 5.9)).toBe(true);
+    for (const extra of [
+      {},
+      { rotation: 200, rotationX: 40, rotationZ: -15, mirrorX: true },
+      // The chords along its curves are stretched with it, off the curve by more than the kernel left them.
+      { width: plain.width * 4, depth: plain.depth * 2.5 },
+    ] as Partial<WorkplaneShape>[]) {
+      const part = { ...plain, x: 7, z: -11, elevation: 3, ...extra };
+      const grown = await offsetThroughOutlines(part, D, false, "round", joinParts);
+      expectGrownBy(part, grown);
+      expectExactBodyInPlace(grown!);
+      const smaller = await offsetThroughOutlines(part, D, true, "round", joinParts);
+      expectGrownBy(smaller!, part);
+    }
+  }, 90_000);
+
+  it("takes a drawing of many curves, over the triangle limit", async () => {
+    const part = await cadShapeFromSketchProfile(curved(60), 3);
+    expect(triangles(part)).toBeGreaterThan(4000);
+    expectGrownBy(part, await offsetThroughOutlines(part, D, false, "round", joinParts));
+  }, 90_000);
+
+  it("leaves a body with a step or a slope in small pieces to the CAD kernel", async () => {
+    // The mesh of a sketch body changed so that it is no straight extrusion: its top rim rounded in steps of 0.04 mm.
+    const plain = await cadShapeFromSketchProfile(toothed(9, 14, 3), 4);
+    const rounded = runtime.Manifold.union(Array.from({ length: 20 }, (_, index) => runtime.Manifold.cylinder(4 - 0.04 * (20 - index), 10 - 0.04 * index, 10 - 0.04 * index, 96)));
+    const mesh = rounded.getMesh();
+    const positions = Array.from(mesh.triVerts).flatMap((vertex) => [mesh.vertProperties[vertex * mesh.numProp], mesh.vertProperties[vertex * mesh.numProp + 2], -mesh.vertProperties[vertex * mesh.numProp + 1]]);
+    const stepped = { ...plain, width: 20, depth: 20, size: 20, importedMesh: { positions, baseWidth: 20, baseDepth: 20, baseHeight: 4, triangleCount: positions.length / 9, sourceFormat: "json" as const } };
+    expect(outlineOffsetPlan(runtime, stepped, D, false, "round")).toBeNull();
+    rounded.delete();
+  });
+
   it("keeps the turn, the mirror and the stretch of the body", async () => {
     const plain = await cadShapeFromSketchProfile(toothed(9, 14, 3), 4);
     for (const extra of [

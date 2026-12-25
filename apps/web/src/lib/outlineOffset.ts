@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { groupShowsPartColors } from "@/lib/groupColors";
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
+import { SKETCH_CAD_DEFLECTION } from "@/lib/cadModifierRuntime";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
 import type { MeshData } from "@/lib/editorMeshCore";
@@ -14,7 +15,7 @@ import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { sketchPoseOf } from "@/lib/sketchPlacement";
 import { MIN_SKETCH_STROKE_WIDTH, strokeEdgeChamfer } from "@/lib/sketchStroke";
 import { textOffsetAsFill } from "@/lib/textFillChoice";
-import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, shapeHasShapeDeform, withHoleMode } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, shapeDepth, shapeHasShapeDeform, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import type { ShellEdges, SketchProfile, WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -32,6 +33,17 @@ const TOP_BATCH = 2000;
 const MITER_LIMIT = 4;
 /** Two points on one level, in mm. */
 const LEVEL = 1e-3;
+
+/**
+ * How far a wall may lie beside the top's outline, in mm: along a curve the CAD kernel sets points of its own half way
+ * up, on the curve itself, where the top's edge is a chord off it by the deflection at most (0.05 mm for a sketch, see
+ * sketchCadDeflection.ts). A body stretched since has that stretched with it.
+ */
+function wallOff(shape: WorkplaneShape): number {
+  const mesh = shape.importedMesh;
+  const stretch = mesh ? Math.max(1, shapeWidth(shape) / mesh.baseWidth, shapeDepth(shape) / mesh.baseDepth) : 1;
+  return 1.2 * Math.max(SKETCH_CAD_DEFLECTION.linear, shape.cadMeshDeflection?.linear ?? 0) * (Number.isFinite(stretch) ? stretch : 1);
+}
 
 type Ring = [number, number][];
 
@@ -59,11 +71,15 @@ export function mayHaveFlatOutline(shape: WorkplaneShape): boolean {
   return strokeEdgeChamfer(shape.sketchProfile.stroke, shape.height) === 0;
 }
 
+/** A triangle as seen from above, turned counter-clockwise in x and z. */
+const seenFromAbove = (ring: Ring, twice: number): Ring => (twice > 0 ? ring : [ring[0], ring[2], ring[1]]);
+
 /**
- * The top of a mesh standing upright, as triangles seen from above, and its two levels. Null when it is not extruded
- * straight up: a corner between the two levels, or a side that leans.
+ * The top of a mesh standing upright, as triangles seen from above, its two levels, and the slivers its walls show from
+ * above where they stand a hair, up to `off`, beside the top's outline. Null when it is not extruded straight up: a side
+ * that leans, or a step between the two levels.
  */
-function straightTop(mesh: MeshData): { triangles: Ring[]; low: number; high: number } | null {
+function straightTop(mesh: MeshData, off: number): { triangles: Ring[]; walls: Ring[]; low: number; high: number } | null {
   let low = Infinity;
   let high = -Infinity;
   for (const [, y] of mesh.vertices) {
@@ -71,32 +87,48 @@ function straightTop(mesh: MeshData): { triangles: Ring[]; low: number; high: nu
     if (y > high) high = y;
   }
   if (!(high - low > 2 * LEVEL)) return null;
-  // 1 on top, -1 at the foot.
+  // 1 on top, -1 at the foot, 0 on a wall between them.
   const levels = new Int8Array(mesh.vertices.length);
   for (let index = 0; index < mesh.vertices.length; index += 1) {
     const y = mesh.vertices[index][1];
     if (high - y <= LEVEL) levels[index] = 1;
     else if (y - low <= LEVEL) levels[index] = -1;
-    else return null;
   }
   const triangles: Ring[] = [];
+  const walls: Ring[] = [];
+  let topArea = 0;
+  let sixVolume = 0;
+  let wallArea = 0;
   for (const [a, b, c] of mesh.faces) {
     const [ax, ay, az] = mesh.vertices[a];
     const [bx, by, bz] = mesh.vertices[b];
     const [cx, cy, cz] = mesh.vertices[c];
     // Twice the area seen from above; positive runs counter-clockwise in x and z.
     const twice = (bx - ax) * (cz - az) - (bz - az) * (cx - ax);
-    if (levels[a] === levels[b] && levels[b] === levels[c]) {
-      if (levels[a] === 1 && Math.abs(twice) > 1e-10) triangles.push(twice > 0 ? [[ax, az], [bx, bz], [cx, cz]] : [[ax, az], [cx, cz], [bx, bz]]);
+    sixVolume += (ay + by + cy - 3 * low) * twice;
+    if (levels[a] !== 0 && levels[a] === levels[b] && levels[b] === levels[c]) {
+      if (levels[a] === 1 && Math.abs(twice) > 1e-10) {
+        triangles.push(seenFromAbove([[ax, az], [bx, bz], [cx, cz]], twice));
+        topArea += Math.abs(twice) / 2;
+      }
       continue;
     }
     const nx = (by - ay) * (cz - az) - (bz - az) * (cy - ay);
     const nz = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
     // A side less than about half a degree off upright; a sliver has no direction to speak of.
     const length = Math.hypot(nx, twice, nz);
-    if (length > 1e-6 && Math.abs(twice) > 0.01 * length) return null;
+    wallArea += length / 2;
+    if (length <= 1e-6) continue;
+    if (Math.abs(twice) > 0.01 * length) {
+      const longest = Math.max(Math.hypot(bx - ax, bz - az), Math.hypot(cx - bx, cz - bz), Math.hypot(ax - cx, az - cz));
+      if (Math.abs(twice) > off * longest) return null;
+    }
+    if (Math.abs(twice) > 1e-6) walls.push(seenFromAbove([[ax, az], [bx, bz], [cx, cz]], twice));
   }
-  return triangles.length ? { triangles, low, high } : null;
+  if (!triangles.length) return null;
+  // Many small steps, each no wider than a wall may be off, are a slope or a rounding: the body then holds less than its top times its height.
+  if (Math.abs(Math.abs(sixVolume) / 6 - topArea * (high - low)) > off * wallArea) return null;
+  return { triangles, walls, low, high };
 }
 
 /**
@@ -117,7 +149,7 @@ export function outlineOffsetPlan(runtime: ManifoldToplevel, shape: WorkplaneSha
       point.set(x, y, z).applyQuaternion(back);
       return [point.x, point.y, point.z] as [number, number, number];
     }),
-  });
+  }, wallOff(shape));
   if (!top) return null;
   const height = top.high - top.low + (sideways ? 0 : (shrink ? -2 : 2) * distance);
   if (height <= LEVEL) return null;
@@ -128,11 +160,14 @@ export function outlineOffsetPlan(runtime: ManifoldToplevel, shape: WorkplaneSha
     return item;
   };
   try {
-    const parts: CrossSection[] = [];
-    for (let start = 0; start < top.triangles.length; start += TOP_BATCH) {
-      parts.push(keep(new runtime.CrossSection(top.triangles.slice(start, start + TOP_BATCH), "Positive")));
-    }
-    let region = parts.length === 1 ? parts[0] : keep(runtime.CrossSection.union(parts));
+    const joined = (rings: Ring[]) => {
+      const parts: CrossSection[] = [];
+      for (let start = 0; start < rings.length; start += TOP_BATCH) parts.push(keep(new runtime.CrossSection(rings.slice(start, start + TOP_BATCH), "Positive")));
+      return parts.length === 1 ? parts[0] : keep(runtime.CrossSection.union(parts));
+    };
+    let region = joined(top.triangles);
+    // The walls' slivers outside the top's outline are part of the body, those inside it are missing from it half way up.
+    if (top.walls.length) region = keep(shrink ? region.subtract(joined(top.walls)) : region.add(joined(top.walls)));
     // A hairline between two triangles of the top would come out of a shrink as a gash.
     if (shrink) region = keep(keep(region.offset(LEVEL, "Miter", MITER_LIMIT, 0)).offset(-LEVEL, "Miter", MITER_LIMIT, 0));
     const moved = keep(region.offset(shrink ? -distance : distance, edges === "sharp" ? "Miter" : "Round", MITER_LIMIT, 64));
