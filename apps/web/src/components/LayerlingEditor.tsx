@@ -20552,6 +20552,7 @@ export function LayerlingEditor({
       const first = await withOutline(settings);
       const more = await Promise.all(layers.map(withOutline));
       if (!first || more.some((layer) => !layer)) {
+        if (overtaken() || projectInfoRef.current.projectId !== sourceProjectId) return dropped();
         return t("status.surfaceNoText");
       }
       used = first;
@@ -20681,9 +20682,10 @@ export function LayerlingEditor({
       const layers = surfaceTexturePasteLayers(target, copied);
       const made = await makeSurfaceTexture(target, layers[0], layers.slice(1));
       if (projectInfoRef.current.projectId !== sourceProjectId) return;
+      // Overtaken by a newer texture on this body, which has a message of its own.
+      if (!made) return;
       // Changed meanwhile: the bodies still to come are not worked out for a design that is no longer there.
       if (shapesRef.current !== before) break;
-      if (!made) return;
       if (typeof made === "string") {
         failed = made;
         continue;
