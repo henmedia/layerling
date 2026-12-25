@@ -8,7 +8,7 @@ import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { normalizeSurfaceTexture, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { LOOSE_BRICKS_MAX, looseBricks, type LooseBrick } from "@/lib/surfaceTextureLooseBricks";
-import { laysLooseBricks, looseBricksBundle, looseBricksChanged, shapeUnderSurfaceTexture, surfaceTextureInput } from "@/lib/surfaceTextureShape";
+import { laysLooseBricks, looseBricksBundle, looseBricksChanged, reopenedLooseBricks, shapeUnderSurfaceTexture, surfaceTextureInput } from "@/lib/surfaceTextureShape";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -97,6 +97,49 @@ describe("where loose bricks lie", () => {
       expect(laid.length).toBeGreaterThan(50);
       expect(overlap(laid)).toBeLessThan(1e-6);
     }
+  });
+
+  it("ends the bricks round a gable's corner at the eaves", () => {
+    // Eaves at every height within a course: the piece that runs on round the corner goes no higher than the side wall.
+    for (const eaves of [18.5, 19.5, 20, 21, 22.3]) {
+      const gable: Vec2[] = [[-20, 0], [20, 0], [20, eaves], [0, 36], [-20, eaves]];
+      const { bricks: laid } = lay(prism([gable], 30));
+      expect(laid.length).toBeGreaterThan(50);
+      expect(overlap(laid)).toBeLessThan(1e-6);
+      // The roof's own bricks lean out over the eaves.
+      const all = runtime.Manifold.union(laid.filter(({ n }) => Math.abs(n[1]) < 1e-6).map((brick) => solidOf(brick)));
+      const beside = runtime.Manifold.cube([10, 40, 60]).translate([20.001, eaves + 1e-3, -30]);
+      expect(all.intersect(beside).volume()).toBeLessThan(1e-6);
+    }
+  });
+
+  it("keeps the bricks apart at corners that are not square", () => {
+    for (let sides = 3; sides <= 8; sides += 1) {
+      const ring = Array.from({ length: sides }, (_, k): Vec2 => [30 * Math.cos((k * 2 * Math.PI) / sides), 30 * Math.sin((k * 2 * Math.PI) / sides)]);
+      const lying = prism([ring], 25);
+      const standing = Float64Array.from({ length: lying.length }, (_, i) => (i % 3 === 0 ? lying[i] : i % 3 === 1 ? lying[i + 1] : -lying[i - 1]));
+      const { bricks: laid } = lay(standing, { edgeAngle: 20 });
+      expect(new Set(laid.map(({ n }) => n.map((value) => value.toFixed(2)).join())).size).toBe(sides);
+      expect(overlap(laid)).toBeLessThan(1e-6);
+    }
+  });
+
+  it("keeps the bricks apart along edges that are not upright", () => {
+    const all = { topFree: 0, bottomFree: 0 };
+    const round = lay(surfaceTextureInput(box()), all).bricks;
+    expect(new Set(round.map(({ n }) => n.map(Math.round).join())).size).toBe(6);
+    expect(overlap(round)).toBeLessThan(1e-6);
+    // A house with bricks on its roof, a step with an inner edge, a block on a slab with its inner edges all round.
+    const house: Vec2[] = [[-20, 0], [20, 0], [20, 20], [0, 36], [-20, 20]];
+    const step: Vec2[] = [[-20, 0], [20, 0], [20, 15], [0, 15], [0, 35], [-20, 35]];
+    const slope: Vec2[] = [[-30, 0], [30, 0], [30, 12], [5, 12], [-10, 40], [-30, 40]];
+    for (const outline of [house, step, slope]) expect(overlap(lay(prism([outline], 30), all).bricks)).toBeLessThan(1e-6);
+    const slab = runtime.Manifold.cube([80, 12, 80], true).add(runtime.Manifold.cube([30, 30, 30], true).translate([0, 20, 0]));
+    const { vertProperties, triVerts, numProp } = slab.getMesh();
+    const positions = Float64Array.from(Array.from(triVerts).flatMap((i) => [0, 1, 2].map((k) => vertProperties[i * numProp + k])));
+    const { bricks: laid } = lay(positions, all);
+    expect(laid.length).toBeGreaterThan(200);
+    expect(overlap(laid)).toBeLessThan(1e-6);
   });
 
   it("cuts the bricks at a window and along a gable, and lays none in a narrow reveal", () => {
@@ -226,6 +269,26 @@ describe("a body with loose bricks", () => {
     expect([under.width, under.depth, under.height].map((value) => Math.round(value! * 1e6) / 1e6)).toEqual([40, 30, 25]);
     expect(under.x).toBeCloseTo(parts[0].x, 3);
     expect(under.rotation).toBeCloseTo(parts[0].rotation, 2);
+  });
+
+  it("stays unchanged when a bundle resized or mirrored is opened and closed again", async () => {
+    const plain = await bundleOf(box());
+    const turned = await bundleOf(box({ rotation: 30 }));
+    const close = (bundle: WorkplaneShape, parts: WorkplaneShape[]): WorkplaneShape => ({ ...groupedShape(parts)!, id: bundle.id, name: bundle.name, groupOperation: "bundle", ...groupLinksOf(bundle, parts.length), ...reopenedLooseBricks(bundle) });
+    for (const bundle of [plain, turned]) {
+      for (const patch of [{ width: bundle.width! * 2 }, { height: bundle.height * 0.5 }, { mirrorX: true }, { mirrorZ: true, depth: bundle.depth! * 3, rotation: 40 }]) {
+        const resized = canonicalizeShape({ ...bundle, ...patch });
+        const parts = restoreGroupedChildren(resized);
+        const again = close(resized, parts);
+        expect(looseBricksChanged(again)).toBe(false);
+        // Once more, at the size it has now; and a brick moved in it still shows.
+        expect(looseBricksChanged(close(again, restoreGroupedChildren(again)))).toBe(false);
+        expect(looseBricksChanged(close(resized, parts.map((part, index) => (index === 5 ? { ...part, elevation: (part.elevation ?? 0) + 1 } : part))))).toBe(true);
+      }
+    }
+    const worked = { ...plain, groupedShapes: plain.groupedShapes!.map((part, index) => (index === 3 ? { ...part, x: part.x + 1 } : part)), width: plain.width! * 2 };
+    expect(looseBricksChanged(close(worked, restoreGroupedChildren(worked)))).toBe(true);
+    expect(reopenedLooseBricks(box())).toEqual({});
   });
 
   it("gives the plain body back", async () => {

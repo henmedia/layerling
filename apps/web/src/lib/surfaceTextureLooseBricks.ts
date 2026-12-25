@@ -23,7 +23,8 @@ import { prepareSurfaceBase } from "@/lib/surfaceTextureMesh";
  * every edge, whole courses go from the bottom of the walls to their top, and all upright walls share their courses.
  *
  * A brick is cut where a face ends or an opening begins. At an upright right-angled corner between two walls with bricks
- * the courses of the two run on to the corner by turns, as a bricklayer lays them, so no two bricks lie in each other.
+ * the courses of the two run on to the corner by turns, as a bricklayer lays them; along every other edge between two
+ * faces with bricks both keep clear of the other's, so no two bricks lie in each other.
  *
  * Everything is worked out in the inside frame (x right, y up, z to the viewer), in which the triangles come in.
  */
@@ -81,7 +82,10 @@ type Corner = {
   bend: number;
 };
 
-type Wall = { n: Vec3; u: Vec3; v: Vec3; d: number; upright: boolean; triangles: number[]; corners: Corner[] };
+/** Any other edge between two faces that get bricks (round a top, along a slope): from a to b in the face's own u and v. */
+type Edge = Pick<Corner, "other" | "outward" | "bend"> & { a: Vec2; b: Vec2; /** Along the face, square to the edge, away from it. */ out: Vec2 };
+
+type Wall = { n: Vec3; u: Vec3; v: Vec3; d: number; upright: boolean; triangles: number[]; corners: Corner[]; edges: Edge[] };
 
 /** The settings' bricks on a body's flat faces; `positions` its triangles in the inside frame. */
 export function looseBricks(runtime: ManifoldToplevel, positions: ArrayLike<number>, s: SurfaceTextureSettings): LooseBricks {
@@ -133,7 +137,7 @@ export function looseBricks(runtime: ManifoldToplevel, positions: ArrayLike<numb
     if (at < 0) {
       at = walls.length;
       const u: Vec3 = Math.abs(n[1]) > 0.999 ? [1, 0, 0] : unit([n[2], 0, -n[0]]);
-      walls.push({ n, u, v: unit(cross(n, u)), d, upright: Math.abs(n[1]) < 1e-4, triangles: [], corners: [] });
+      walls.push({ n, u, v: unit(cross(n, u)), d, upright: Math.abs(n[1]) < 1e-4, triangles: [], corners: [], edges: [] });
     }
     for (const t of triangles) {
       walls[at].triangles.push(t);
@@ -184,6 +188,8 @@ export function looseBricks(runtime: ManifoldToplevel, positions: ArrayLike<numb
     for (const { wall, id, free, min, max } of flats) {
       const [lo, hi] = wall.upright ? shared : [min[1], max[1]];
       const corners = wall.corners.filter((corner) => laid.has(corner.other));
+      const strips = wall.edges.filter((edge) => laid.has(edge.other)).flatMap((edge) => edgeStrip(edge, wall, id, walls[edge.other], s.depth, s.brickJoint / 2));
+      const open = strips.length ? keep(free.subtract(keep(new runtime.CrossSection(strips, "NonZero")))) : free;
       const courses = coursesOf(lo - joint0 / 2, hi + joint0 / 2, s, wall.upright ? 0 : id + 1);
       const from = min[0] - joint0 / 2, width = max[0] - min[0] + joint0;
       const repeat = BRICK_PERIOD[s.brickBond] * L0;
@@ -193,15 +199,14 @@ export function looseBricks(runtime: ManifoldToplevel, positions: ArrayLike<numb
       for (const [j, [bottom, top]] of courses.entries()) {
         if (top <= min[1] || bottom >= max[1]) continue;
         const half = Math.min(s.brickJoint / 2, 0.45 * Math.min(top - bottom, BRICK_SHORTEST[s.brickBond] * L));
-        const level = (bottom + top) / 2;
-        const ends = corners.filter((corner) => corner.from < level && corner.to > level);
+        const ends = corners.filter((corner) => corner.from < top - half && corner.to > bottom + half);
         for (const [k, [left, right]] of bricksOf(from, from + width, L, j, s, id).entries()) {
           const before = made.length;
           const brick = boxed(runtime, left + half, bottom + half, right - half, top - half);
-          let piece = brick ? keep(free.intersect(keep(brick))) : null;
+          let piece = brick ? keep(open.intersect(keep(brick))) : null;
           // A sliver at the wall's end is left out before the corner is made, so the brick beside it makes the corner.
           if (piece && !piece.isEmpty() && piece.bounds().max[0] - piece.bounds().min[0] < SLIVER) piece = null;
-          for (const corner of ends) piece = piece && !piece.isEmpty() ? atCorner(runtime, keep, piece, corner, id, j, s.depth, half) : null;
+          for (const corner of ends) piece = piece && !piece.isEmpty() ? atCorner(runtime, keep, piece, corner, id, j, (bottom + top) / 2, s.depth, half) : null;
           for (const part of piece && !piece.isEmpty() ? piece.decompose().map(keep) : []) {
             const b = part.bounds();
             const [w, h] = [b.max[0] - b.min[0], b.max[1] - b.min[1]];
@@ -240,11 +245,11 @@ function boxed(runtime: ManifoldToplevel, u0: number, v0: number, u1: number, v1
   return u1 - u0 > 1e-6 && v1 - v0 > 1e-6 ? new runtime.CrossSection([[[u0, v0], [u1, v0], [u1, v1], [u0, v1]]], "NonZero") : null;
 }
 
-/** The upright edges between two upright walls, noted on both. */
+/** The edges between two faces, noted on both: the upright ones between upright walls as corners, the others as edges. */
 function findCorners(walls: Wall[], wallOf: Int32Array, I: Uint32Array, point: (i: number) => Vec3) {
   const seen = new Map<string, { t: number; k: number }>();
   for (let t = 0; t < wallOf.length; t += 1) {
-    if (wallOf[t] < 0 || !walls[wallOf[t]].upright) continue;
+    if (wallOf[t] < 0) continue;
     for (let k = 0; k < 3; k += 1) {
       const a = I[t * 3 + k], b = I[t * 3 + ((k + 1) % 3)];
       const key = a < b ? `${a}|${b}` : `${b}|${a}`;
@@ -255,38 +260,75 @@ function findCorners(walls: Wall[], wallOf: Int32Array, I: Uint32Array, point: (
       }
       if (wallOf[known.t] === wallOf[t]) continue;
       const p = point(a), q = point(b);
-      if (Math.hypot(p[0] - q[0], p[2] - q[2]) > 1e-3) continue;
       for (const [mine, corner, theirs] of [[t, k, known.t], [known.t, known.k, t]]) {
         const wall = walls[wallOf[mine]], other = walls[wallOf[theirs]];
-        const at = dot(p, wall.u);
-        const side = dot(point(I[mine * 3 + ((corner + 2) % 3)]), wall.u) < at ? 1 : -1;
+        const inside = point(I[mine * 3 + ((corner + 2) % 3)]);
         const cos = Math.max(-1, Math.min(1, dot(wall.n, other.n)));
-        wall.corners.push({ other: wallOf[theirs], at, side, from: Math.min(p[1], q[1]), to: Math.max(p[1], q[1]), outward: side * dot(other.n, wall.u) > 0, bend: Math.sqrt((1 - cos) / Math.max(1e-9, 1 + cos)) });
+        const both = { other: wallOf[theirs], bend: Math.sqrt((1 - cos) / Math.max(1e-9, 1 + cos)) };
+        if (!wall.upright || !other.upright) {
+          const [a, b, c] = [p, q, inside].map((at): Vec2 => [dot(at, wall.u), dot(at, wall.v)]);
+          const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          if (long < 1e-6) continue;
+          const square: Vec2 = [(b[1] - a[1]) / long, (a[0] - b[0]) / long];
+          const away = square[0] * (c[0] - a[0]) + square[1] * (c[1] - a[1]) < 0 ? 1 : -1;
+          const out: Vec2 = [away * square[0], away * square[1]];
+          wall.edges.push({ ...both, a, b, out, outward: dot(other.n, wall.u) * out[0] + dot(other.n, wall.v) * out[1] > 0 });
+          continue;
+        }
+        const at = dot(p, wall.u);
+        const side = dot(inside, wall.u) < at ? 1 : -1;
+        const [from, to] = [Math.min(p[1], q[1]), Math.max(p[1], q[1])];
+        // An edge in more pieces is one corner.
+        const same = wall.corners.find((one) => one.other === both.other && one.side === side && Math.abs(one.at - at) < 1e-3 && one.from < to + 1e-3 && one.to > from - 1e-3);
+        if (same) [same.from, same.to] = [Math.min(same.from, from), Math.max(same.to, to)];
+        else wall.corners.push({ ...both, at, side, from, to, outward: side * dot(other.n, wall.u) > 0 });
       }
     }
   }
 }
 
+/** How far a brick stays back from an outer edge, so that the part of it in the wall ends where the other face's begins. */
+const backFromEdge = (half: number, bend: number) => Math.min(EMBED, half) * bend;
+
+/**
+ * What a face leaves free along an edge that is no upright corner. At an outer one that is next to nothing (see
+ * backFromEdge). In an inner one an upright wall's bricks run into a right angle and the other face's end a joint short
+ * of them; at another angle both end before the other's.
+ */
+function edgeStrip({ a, b, out, outward, bend, other }: Edge, wall: Wall, id: number, neighbour: Wall, depth: number, half: number): Vec2[][] {
+  const right = Math.abs(bend - 1) < 0.01;
+  if (!outward && right && (wall.upright === neighbour.upright ? id < other : wall.upright)) return [];
+  const back = outward ? backFromEdge(half, bend) : depth * bend + (right ? 2 * half : half);
+  if (back < 1e-6) return [];
+  // Longer than the edge at both ends, so that it also reaches round the end of a wall that stands on this face.
+  const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const along: Vec2 = [((b[0] - a[0]) / long) * back, ((b[1] - a[1]) / long) * back];
+  const corner = (end: Vec2, sign: number, off: number): Vec2 => [end[0] + sign * along[0] + off * out[0], end[1] + sign * along[1] + off * out[1]];
+  const ring = [corner(a, -1, 1e-3), corner(b, 1, 1e-3), corner(b, 1, -back), corner(a, -1, -back)];
+  // All the same way round, or two that lie over each other would cancel out.
+  return [along[0] * out[1] - along[1] * out[0] < 0 ? ring : ring.reverse()];
+}
+
 /**
  * A brick's piece where its wall meets another with bricks. Round a right-angled outer corner the courses of the two
  * walls run on over the other's bricks by turns, the other's ending a joint short of the edge; in an inner corner they
- * run into it by turns. At another angle no straight block fits round the corner: both walls end at an outer edge, and
- * before each other's bricks in an inner one.
+ * run into it by turns. At another angle, and where a course goes on for the most part above or below the corner, no
+ * straight block fits round it: both walls end at an outer edge, and before each other's bricks in an inner one.
  */
-function atCorner(runtime: ManifoldToplevel, keep: (section: CrossSection) => CrossSection, piece: CrossSection, corner: Corner, id: number, course: number, depth: number, half: number) {
-  const right = Math.abs(corner.bend - 1) < 0.01;
-  const runsOn = right && (course % 2 === 0) === id < corner.other;
+function atCorner(runtime: ManifoldToplevel, keep: (section: CrossSection) => CrossSection, piece: CrossSection, corner: Corner, id: number, course: number, level: number, depth: number, half: number) {
   const { min, max } = piece.bounds();
   const { at, side } = corner;
-  if (corner.outward ? !right : runsOn) return piece;
+  const right = Math.abs(corner.bend - 1) < 0.01 && corner.from < level && corner.to > level;
+  const runsOn = right && (course % 2 === 0) === id < corner.other;
+  if (runsOn && !corner.outward) return piece;
   if (runsOn) {
     const end = side > 0 ? max[0] : min[0];
     const gap = side * (at - end);
     if (gap < -1e-3 || gap > 2 * half + SLIVER) return piece;
-    const on = boxed(runtime, Math.min(end - side * 1e-3, at + side * depth), min[1], Math.max(end - side * 1e-3, at + side * depth), max[1]);
+    const on = boxed(runtime, Math.min(end - side * 1e-3, at + side * depth), Math.max(min[1], corner.from), Math.max(end - side * 1e-3, at + side * depth), Math.min(max[1], corner.to));
     return on ? keep(piece.add(keep(on))) : piece;
   }
-  const back = corner.outward ? 2 * half : depth * corner.bend + (right ? 2 * half : half);
+  const back = corner.outward ? (right ? 2 * half : backFromEdge(half, corner.bend)) : depth * corner.bend + (right ? 2 * half : half);
   const off = boxed(runtime, Math.min(at - side * back, at + side * 1e-3), min[1] - 1, Math.max(at - side * back, at + side * 1e-3), max[1] + 1);
   return off ? keep(piece.subtract(keep(off))) : piece;
 }
