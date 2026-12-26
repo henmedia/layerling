@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { GET, POST } from "@/app/api/shared-projects/route";
+import { userFolderName } from "@/lib/userFolderName";
 
 const SHARED_PROJECTS_ENV = "LAYERLING_SHARED_PROJECTS_DIR";
 const USER_HEADER_ENV = "LAYERLING_USER_HEADER";
@@ -108,9 +109,16 @@ describe("shared projects user isolation & streaming", () => {
   it("sanitizes identity and works with custom header names", async () => {
     process.env[USER_HEADER_ENV] = "Remote-User";
 
-    const userDir = path.join(sharedProjectsRoot, ".users", "test.user_special");
+    const specialFolder = userFolderName("  Test.User+Special  ")!;
+    expect(specialFolder).toMatch(/^test\.user_special~[0-9a-f]{16}$/);
+    const userDir = path.join(sharedProjectsRoot, ".users", specialFolder);
     await fs.mkdir(userDir, { recursive: true });
     await fs.writeFile(path.join(userDir, "Test.lyl"), "test data");
+
+    // Plain underscore name stays separate from the plus-sign name.
+    const underscoreDir = path.join(sharedProjectsRoot, ".users", "test.user_special");
+    await fs.mkdir(underscoreDir, { recursive: true });
+    await fs.writeFile(path.join(underscoreDir, "Other.lyl"), "other data");
 
     const res = await GET(projectRequest("http://localhost/api/shared-projects", {
       "remote-user": "  Test.User+Special  ",
