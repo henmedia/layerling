@@ -110,6 +110,22 @@ describe("a lid set closed on its box (real Manifold kernel)", () => {
     expect(lidBox.max[1] - lidBox.min[1]).toBeGreaterThan(12);
   });
 
+  it.each([["one lid", {}], ["two lids", { split: "each" }]] as [string, Partial<LidOptions>][])("takes the clips printed in place on the lid along: %s", async (_name, more) => {
+    const kernel = await runtime();
+    const { lid, box, result } = closedOn(kernel, openBox(kernel, { divider: "x" }), { type: "plug", latches: 1, latchInPlace: true, ...more });
+    const clips = result.latch!.clips!.transform([...result.closed!] as Mat4);
+    // They stay on the lid's pins as printed, clear of it, and hang in front of the box, not beside it.
+    expect(clips.intersect(lid).volume()).toBeLessThan(0.5);
+    const [clipBox, boxBox] = [clips.boundingBox(), box.boundingBox()];
+    expect(clipBox.min[0]).toBeGreaterThan(boxBox.min[0]);
+    expect(clipBox.max[0]).toBeLessThan(boxBox.max[0]);
+    expect(clipBox.max[1]).toBeLessThan(lid.boundingBox().max[1] + 1);
+    expect(clipBox.min[1]).toBeGreaterThan(boxBox.min[1]);
+    // Down where the box's cheeks hold them, and not in its wall.
+    expect(clips.intersect(kernel.Manifold.cube([200, 4, 200], true).translate([0, boxBox.max[1] - 12, 0])).volume()).toBeGreaterThan(1);
+    expect(clips.intersect(openBox(kernel)).volume()).toBeLessThan(0.5);
+  });
+
   it("lays the lids of a split box in a row as before when they go beside it", async () => {
     const kernel = await runtime();
     const body = openBox(kernel, { divider: "x" });
