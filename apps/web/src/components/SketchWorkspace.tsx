@@ -3603,11 +3603,13 @@ export function SketchWorkspace({
   const ownSnapPoints = useMemo(() => sketchSnapPoints(snapSourceProfile), [snapSourceProfile]);
   const snapTargets = useMemo(() => [...referenceSnapPoints, ...crossingSnapPoints, ...ownSnapPoints], [crossingSnapPoints, ownSnapPoints, referenceSnapPoints]);
   const hoverOnReference = !hover ? false
-    : pointerAction?.kind === "move-point"
+    : !pointerAction
+      ? snapTargets.some((point) => point.x === hover.x && point.z === hover.z)
+    : pointerAction.kind === "move-point"
       ? referenceSnapPoints.some((point) => point.x === hover.x && point.z === hover.z)
         || crossingSnapPoints.some((point) => point.x === hover.x && point.z === hover.z)
         || movingPointSnapTargets(movingSnap, displayProfile, pointerAction.pointId).some((point) => point.x === hover.x && point.z === hover.z)
-    : snapTargets.some((point) => point.x === hover.x && point.z === hover.z);
+    : false;
   // What the middle of a moved selection snaps to (#1236), worked out once as the move starts.
   // Helping lines to the points the drawn or dragged point is level with, or straight above or below (Discussion #1782).
   const alignSubject = pointerAction?.kind === "move-point"
@@ -4573,7 +4575,7 @@ export function SketchWorkspace({
               ? <line className="sketch-axis-lock-line axis-x" x1={-reach.halfWidth} y1={axisLockOrigin.z} x2={reach.halfWidth} y2={axisLockOrigin.z} pointerEvents="none" />
               : <line className="sketch-axis-lock-line axis-y" x1={axisLockOrigin.x} y1={-reach.halfDepth} x2={axisLockOrigin.x} y2={reach.halfDepth} pointerEvents="none" />
           ) : null}
-          {hover && hoverOnReference && pointerAction?.kind !== "move-selection" ? <circle className="sketch-reference-snap" cx={hover.x} cy={hover.z} r={7 * screenUnit} pointerEvents="none" /> : null}
+          {hover && hoverOnReference ? <circle className="sketch-reference-snap" cx={hover.x} cy={hover.z} r={7 * screenUnit} pointerEvents="none" /> : null}
           {moveSnapTarget ? <circle className="sketch-reference-snap" cx={moveSnapTarget.x} cy={moveSnapTarget.z} r={7 * screenUnit} pointerEvents="none" /> : null}
           {dropSnap ? <circle className="sketch-reference-snap" cx={dropSnap.x} cy={dropSnap.z} r={7 * screenUnit} pointerEvents="none" /> : null}
           {cruisePreviewPaths.length ? (
