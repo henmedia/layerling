@@ -81,6 +81,7 @@ describe("a text cut out with a clearance through its outlines (real manifold ke
     ["a key ring hole in the letters", { textKeyring: { side: "left", diameter: 3, offset: -6 } }],
     ["a text on the back", { textBack: { text: "back", size: 5, depth: 0.8 } }],
     ["the fill of a back text", { textBackFill: true, textBack: { text: "back", size: 5, depth: 0.8 } }],
+    ["a cable channel", { textCable: { diameter: 4, grip: 1, play: 0.2 }, height: 8 }],
   ];
   it.each(refused)("%s goes through the kernel", (_name, extra) => {
     expect(roomInCavity(text(extra))).toBeNull();
