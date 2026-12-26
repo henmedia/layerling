@@ -9,7 +9,122 @@ type ScreenPoint = { x: number; y: number };
 export const ROTATE_ARROW_GAP = 46;
 /** How far an arrow's picture reaches from its middle. */
 export const ROTATE_ARROW_REACH = 28;
+/** Minimum screen distance (px) from a rotate arrow's middle to a covering size box (and its pin). */
+export const ROTATE_ARROW_BOX_CLEARANCE = 22;
+/** Smooth lateral fade band (px) outside the clearance zone so turning or dragging never makes an arrow jump. */
+const ROTATE_ARROW_BOX_FADE = 40;
+/** Smooth radial fade band (px) when a box moves ahead of the arrow while zooming closely in. */
+const ROTATE_ARROW_BOX_NEAR_FADE = 85;
 const ROUNDS = 6;
+
+export type SizeBoxRect = { left: number; right: number; top: number; bottom: number };
+
+function smoothstep(edge0: number, edge1: number, value: number): number {
+  const t = Math.max(0, Math.min(1, (value - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * Smooth push along unit ray `(ux, uy)` from `(curX, curY)` to clear `box` by at least `clearance` px.
+ * Every point `(u, v)` on `box` in ray coordinates contributes `max(0, u + clearance) * w(|v|)` where `w` is 1
+ * inside `|v| <= clearance` and smoothly tapers to 0 over `ROTATE_ARROW_BOX_FADE` with zero derivative at both ends,
+ * so the maximum over the box is Lipschitz-continuous everywhere with no steep corner cliffs.
+ */
+function smoothBoxPushAlongRay(
+  curX: number,
+  curY: number,
+  ux: number,
+  uy: number,
+  box: SizeBoxRect,
+  clearance: number,
+): number {
+  const vx = -uy;
+  const vy = ux;
+  const corners: Array<[number, number]> = [
+    [box.left, box.top],
+    [box.right, box.top],
+    [box.right, box.bottom],
+    [box.left, box.bottom],
+  ];
+  const pts = corners.map(([cx, cy]) => {
+    const rx = cx - curX;
+    const ry = cy - curY;
+    return { u: rx * ux + ry * uy, v: rx * vx + ry * vy };
+  });
+  let minU = Number.POSITIVE_INFINITY;
+  let maxU = Number.NEGATIVE_INFINITY;
+  let minV = Number.POSITIVE_INFINITY;
+  let maxV = Number.NEGATIVE_INFINITY;
+  for (const p of pts) {
+    if (p.u < minU) minU = p.u;
+    if (p.u > maxU) maxU = p.u;
+    if (p.v < minV) minV = p.v;
+    if (p.v > maxV) maxV = p.v;
+  }
+  const outer = clearance + ROTATE_ARROW_BOX_FADE;
+  const nearOuter = clearance + ROTATE_ARROW_BOX_NEAR_FADE;
+  const latDist = minV > 0 ? minV : maxV < 0 ? -maxV : 0;
+  if (latDist >= outer || maxU <= -clearance || minU >= nearOuter) return 0;
+
+  let best = 0;
+  const evalPoint = (u: number, v: number) => {
+    const need = u + clearance;
+    if (need <= 0) return;
+    const av = Math.abs(v);
+    if (av >= outer) return;
+    const wLat = av <= clearance ? 1 : smoothstep(outer, clearance, av);
+    const candidate = need * wLat;
+    if (candidate > best) best = candidate;
+  };
+
+  for (let i = 0; i < 4; i += 1) {
+    const a = pts[i];
+    const b = pts[(i + 1) % 4];
+    evalPoint(a.u, a.v);
+    const dv = b.v - a.v;
+    if (Math.abs(dv) > 1e-6) {
+      for (const targetV of [-clearance, 0, clearance]) {
+        const t = (targetV - a.v) / dv;
+        if (t > 0 && t < 1) evalPoint(a.u + (b.u - a.u) * t, targetV);
+      }
+    }
+    // Sample intermediate points along the edge so any interior peak inside the fade band is captured smoothly.
+    for (let s = 1; s <= 7; s += 1) {
+      const t = s / 8;
+      evalPoint(a.u + (b.u - a.u) * t, a.v + dv * t);
+    }
+  }
+  if (best <= 0) return 0;
+  const wNear = minU <= clearance ? 1 : smoothstep(nearOuter, clearance, minU);
+  return best * wNear;
+}
+
+/**
+ * Moves any rotate arrow that a visible size box covers further out along its outward ray from `(baseX, baseY)`
+ * so its middle can be grabbed cleanly. Uses a smooth fade band outside `clearance` so turning, dragging or
+ * zooming the view glides continuously without jumping.
+ */
+export function clearRotateArrowsOfSizeBoxes<T extends ScreenPoint & { baseX: number; baseY: number }>(
+  arrows: readonly T[],
+  boxes: readonly SizeBoxRect[],
+  clearance = ROTATE_ARROW_BOX_CLEARANCE,
+): T[] {
+  if (boxes.length === 0) return arrows.map((arrow) => ({ ...arrow }));
+  return arrows.map((arrow) => {
+    const dx = arrow.x - arrow.baseX;
+    const dy = arrow.y - arrow.baseY;
+    const length = Math.hypot(dx, dy);
+    if (!Number.isFinite(length) || length < 1e-3) return { ...arrow };
+    const ux = dx / length;
+    const uy = dy / length;
+    let totalPush = 0;
+    for (const box of boxes) {
+      const push = smoothBoxPushAlongRay(arrow.x, arrow.y, ux, uy, box, clearance);
+      if (push > totalPush) totalPush = push;
+    }
+    return totalPush > 0 ? { ...arrow, x: arrow.x + ux * totalPush, y: arrow.y + uy * totalPush } : { ...arrow };
+  });
+}
 
 /** Moves arrows that stand closer than `gap` apart, each half the way along the line between them; the others stay. */
 export function spreadRotateArrows<T extends ScreenPoint>(arrows: readonly T[], gap = ROTATE_ARROW_GAP): T[] {
