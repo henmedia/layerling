@@ -31697,6 +31697,8 @@ export function LayerlingEditor({
         // No preview to be had yet - keep the change pending for the next round. Not once the editor is gone.
         serverSavePendingRef.current = true;
         if (preview.retry) scheduleServerSaveRetry(SERVER_SAVE_BUSY_MS);
+        // The browser's copy has the change, and the next opening of the design sends it: no other tab waits for this one.
+        else serverParts?.gaveUp();
         return;
       }
       const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(thumbnailDataUrl));
@@ -31757,6 +31759,9 @@ export function LayerlingEditor({
       } else if ((error as Error & { outdated?: boolean }).outdated) {
         // Opened from the server again while this was packed: taking that state over has decided what is still to send.
         if (serverParts?.waiting() || serverParts?.full) serverSavePendingRef.current = true;
+      } else if ((error as Error & { deleted?: boolean }).deleted) {
+        // Tried on for a design that is gone, the editor taken down would stay in memory with all of it for good.
+        serverParts?.gaveUp();
       } else {
         // A hiccup on the way, not a decision: keep the change pending and say
         // plainly what the server answered instead of falling silent.

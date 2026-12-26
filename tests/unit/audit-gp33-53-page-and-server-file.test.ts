@@ -33,6 +33,8 @@ const seen = vi.hoisted(() => ({
   holdRead: null as null | { id: string; go: Promise<void>; asked: number },
   /** How often what packing keeps ready was let go. */
   forgotten: 0,
+  /** How often a design was packed. */
+  packed: 0,
 }));
 const view = () => seen.view as ViewProps;
 
@@ -58,7 +60,11 @@ vi.mock("@/lib/sketchDraftStore", async (original) => ({
 }));
 vi.mock("@/lib/lylProject", async (original) => {
   const real = await original<typeof import("@/lib/lylProject")>();
-  return { ...real, forgetProjectPackingCaches: () => { seen.forgotten += 1; real.forgetProjectPackingCaches(); } };
+  return {
+    ...real,
+    forgetProjectPackingCaches: () => { seen.forgotten += 1; real.forgetProjectPackingCaches(); },
+    exportLylProject: (input: Parameters<typeof real.exportLylProject>[0]) => { seen.packed += 1; return real.exportLylProject(input); },
+  };
 });
 vi.mock("@/lib/fileBackups", async (original) => ({
   ...(await original<object>()),
@@ -328,7 +334,7 @@ beforeEach(async () => {
   window.history.replaceState(null, "", "/");
   (window as unknown as { layerlingCaptureCanvasAsync: () => Promise<string> }).layerlingCaptureCanvasAsync = async () => PICTURE;
   Object.assign(server, { bytes: new Uint8Array(), revision: 1, fileName: "Part.lyl", uploads: [], tried: 0, refuse: null, etag: true });
-  Object.assign(seen, { view: null, panel: null, refuses: false, refusesAfter: Infinity, holdWrites: null, waiting: 0, sketch: null, sketches: [], kept: [] });
+  Object.assign(seen, { view: null, panel: null, refuses: false, refusesAfter: Infinity, holdWrites: null, waiting: 0, sketch: null, sketches: [], kept: [], packed: 0 });
   seen.stored.clear();
   await elsewhere(() => {});
 });
@@ -1802,6 +1808,49 @@ describe("Audit gp33-126: another design takes the open one's place", () => {
     expect(server.uploads.length).toBe(1);
   });
 
+  /** Whether this page says it has something of the design to send, as another tab asks before it reads the file. */
+  async function saysItWillSend(id: string) {
+    let answers = 0;
+    const channel = new BroadcastChannel("layerling-server-designs");
+    channel.onmessage = ({ data }) => { if (data.kind === "open") answers += 1; };
+    channel.postMessage({ kind: "ask", projectId: id, tab: "other" });
+    await pass(300);
+    channel.close();
+    return answers > 0;
+  }
+  const capture = (picture: string) => { (window as unknown as { layerlingCaptureCanvasAsync: () => Promise<string> }).layerlingCaptureCanvasAsync = async () => picture; };
+
+  it("left without any picture of it: it says no more that it is sending, and the change goes once the design is opened again (gp37)", async () => {
+    capture("");
+    await openStartPage();
+    await openCard();
+    const id = designs()[0].id;
+    await switchOver(() => width(30));
+    await pass(20000);
+    expect([server.uploads, await storedCopy(id)]).toEqual([[], "a30 [] []"]);
+    expect(await saysItWillSend(id)).toBe(false);
+    capture(PICTURE);
+    await home2();
+    await tab("dashboard.tabServer");
+    await openCard();
+    expect(here()).toBe("a30 [] []");
+    await finish();
+    expect([server.uploads, await keptVersions()]).toEqual([["a30 [] []"], ["Part: b70 [] []"]]);
+  });
+
+  it.each([["offline", () => { throw new TypeError("Failed to fetch"); }], ["the server down", offline]])("left with %s: it goes on trying, says so, and sends once that is over (gp37)", async (_, refuse) => {
+    await openStartPage();
+    await openCard();
+    const id = designs()[0].id;
+    server.refuse = refuse;
+    await switchOver(() => width(30));
+    await pass(40000);
+    expect([server.uploads, await saysItWillSend(id)]).toEqual([[], true]);
+    server.refuse = null;
+    await pass(90000);
+    expect([server.uploads, await saysItWillSend(id)]).toEqual([["a30 [] []"], false]);
+  });
+
   const editorThere = () => document.querySelector(".editor-stage") !== null;
   /** Deletes the first card through its menu, as a click does. */
   async function deleteCard(card: string) {
@@ -1809,6 +1858,24 @@ describe("Audit gp33-126: another design takes the open one's place", () => {
     await act(async () => document.querySelector<HTMLButtonElement>(`${card} .project-card-menu .delete, ${card} .project-card-menu .danger`)!.click());
     await act(async () => document.querySelector<HTMLButtonElement>(".dashboard-confirm-delete")!.click());
   }
+
+  it("a server design with a change still to send, deleted on the start page: nothing is tried for it any more, and no editor without a design is left behind (gp37)", async () => {
+    await openStartPage();
+    await openCard();
+    const id = designs()[0].id;
+    server.refuse = offline;
+    await width(30);
+    await finish();
+    await home();
+    expect(editorThere()).toBe(true);
+    await deleteCard(".shared-project-card");
+    await until(() => designs().length === 0, "the deletion");
+    await pass(3000);
+    expect(editorThere()).toBe(false);
+    const packed = seen.packed;
+    await pass(200000);
+    expect([seen.packed - packed, server.uploads, await saysItWillSend(id), seen.stored.has(id)]).toEqual([0, [], false, false]);
+  });
 
   it("a server design opened while the server is still deleting its file: back to the start page, not into an editor without a design (gp37)", async () => {
     await openStartPage();

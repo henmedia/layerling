@@ -4571,17 +4571,20 @@ export default function Home() {
 
   const saveActiveProjectToShared = useCallback(async ({ exportName, bytes, thumbnailDataUrl, targetFileName, detached, packed: packedParts }: { exportName: string; bytes: Uint8Array; thumbnailDataUrl: string; targetFileName?: string; detached?: boolean; packed?: PackedDesignParts }) => {
     const projectId = activeProjectId;
-    if (!projectId || !projects.some((project) => project.id === projectId)) throw new Error(t("status.sharedNoProject"));
+    // Deleted for good it is only with the mark: a list another tab wrote can lack a design for a moment (#3049).
+    const isDeleted = () => projectId !== null && isDesignDeleted(deletedProjectIdsRef.current)(projectId);
+    if (!projectId || !projects.some((project) => project.id === projectId)) throw Object.assign(new Error(t("status.sharedNoProject")), { deleted: isDeleted() });
     const body = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
     const thumbnailResponse = await fetch(thumbnailDataUrl);
     const thumbnail = await thumbnailResponse.blob();
     if (thumbnail.type !== "image/png" || thumbnail.size === 0) throw new Error("Could not prepare the shared project thumbnail");
-    let failure: (Error & { conflict?: boolean; outdated?: boolean }) | null = null;
+    let failure: (Error & { conflict?: boolean; outdated?: boolean; deleted?: boolean }) | null = null;
     // Queued behind a rename or an earlier save still on its way: the name and revision are read when it is this one's turn.
     const savedProject = await queueSharedStep(projectId, async () => {
       const activeProject = projectsRef.current.find((project) => project.id === projectId);
       if (!activeProject) {
         failure = new Error(t("status.sharedNoProject"));
+        failure.deleted = isDeleted();
         return undefined;
       }
       // An earlier state from the History view goes into a new file only: never over the design's own server file, and
