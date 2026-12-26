@@ -728,18 +728,23 @@ function scaledWithKeptProportions(
 ): Partial<WorkplaneShape> {
   if (!keepsProportionsOnAxis(shape, axis) || "x" in patch || "z" in patch || "elevation" in patch) return patch;
   const draft = { ...shape, ...patch } as WorkplaneShape;
-  // A SKADIS cup's depth carries fixed hooks behind the cup (skadisHookDepth): scale only the cup's own depth so a
-  // round cup stays round and the hooks keep their size (GP35-66).
-  const isSkadisCup = shape.kind === "skadis" && normalizeSkadisPart(shape.skadisPart) === "cup" && !shape.importedMesh && !shape.groupedShapes?.length && (!shape.cadBrep || Boolean(shape.parametricSource));
-  const before = axis === "width" ? shapeWidth(shape) : axis === "depth" ? (isSkadisCup ? skadisHolderDepth(shapeDepth(shape), shape.skadisClearance) : shapeDepth(shape)) : shape.height;
-  const after = axis === "width" ? shapeWidth(draft) : axis === "depth" ? (isSkadisCup ? skadisHolderDepth(shapeDepth(draft), shape.skadisClearance) : shapeDepth(draft)) : draft.height;
+  // A SKADIS cup or bin's depth carries fixed hooks behind the holder (skadisHookDepth), and an openGrid board's depth
+  // encodes its fixed Full (6.8 mm) or Lite (4.0 mm) thickness: scale only the holder depth and never flip openGrid (GP35-66).
+  const plainSkadis = shape.kind === "skadis" && !shape.importedMesh && !shape.groupedShapes?.length && (!shape.cadBrep || Boolean(shape.parametricSource));
+  const skadisPart = plainSkadis ? normalizeSkadisPart(shape.skadisPart) : null;
+  const isSkadisHolder = skadisPart === "cup" || skadisPart === "bin";
+  const isOpenGrid = skadisPart === "openGrid";
+  const before = axis === "width" ? shapeWidth(shape) : axis === "depth" ? (isSkadisHolder ? skadisHolderDepth(shapeDepth(shape), shape.skadisClearance) : shapeDepth(shape)) : shape.height;
+  const after = axis === "width" ? shapeWidth(draft) : axis === "depth" ? (isSkadisHolder ? skadisHolderDepth(shapeDepth(draft), shape.skadisClearance) : shapeDepth(draft)) : draft.height;
   if (!(before > 0) || !(after > 0)) return patch;
   const factor = after / before;
   if (Math.abs(factor - 1) < 1e-6) return patch;
   const widthStep = factor * shapeWidth(shape) / Math.max(MIN_SHAPE_SIZE, shapeWidth(draft));
-  const targetDepth = isSkadisCup
-    ? ("depth" in patch ? shapeDepth(draft) : skadisDepthForHolder(skadisHolderDepth(shapeDepth(shape), shape.skadisClearance) * factor, shape.skadisClearance))
-    : factor * shapeDepth(shape);
+  const targetDepth = isOpenGrid
+    ? shapeDepth(shape)
+    : isSkadisHolder
+      ? ("depth" in patch ? shapeDepth(draft) : skadisDepthForHolder(skadisHolderDepth(shapeDepth(shape), shape.skadisClearance) * factor, shape.skadisClearance))
+      : factor * shapeDepth(shape);
   const depthStep = targetDepth / Math.max(MIN_SHAPE_SIZE, shapeDepth(draft));
   const heightStep = factor * shape.height / Math.max(MIN_SHAPE_SIZE, draft.height);
   // A cone's top radius, a pyramid's top face and a lean the typed measure left as they were follow by the same factor.
