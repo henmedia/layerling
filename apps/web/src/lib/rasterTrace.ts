@@ -152,31 +152,33 @@ export function fieldRings(field: Float32Array, width: number, height: number, t
     const t = to === from ? 0.5 : Math.min(1, Math.max(0, (threshold - from) / (to - from)));
     return down ? { x: x - 0.5, y: y + t - 0.5 } : { x: x + t - 0.5, y: y - 0.5 };
   };
-  // Every piece joins two crossings; every crossing lies on exactly two pieces.
-  const ends = new Map<number, number[]>();
-  const pieces: [number, number][] = [];
+  // Every piece joins two crossings; every crossing lies on at most two pieces (one per neighbouring grid cell).
+  // Flat typed arrays store the two incident piece indices (+1, so 0 = none) without per-crossing Map/Array allocations.
+  const end0 = new Uint32Array(2 * width * height);
+  const end1 = new Uint32Array(2 * width * height);
+  const pieceA: number[] = [];
+  const pieceB: number[] = [];
   const join = (a: number, b: number) => {
-    const piece = pieces.length;
-    pieces.push([a, b]);
-    for (const key of [a, b]) {
-      const list = ends.get(key);
-      if (list) list.push(piece);
-      else ends.set(key, [piece]);
-    }
+    const tag = pieceA.length + 1;
+    pieceA.push(a);
+    pieceB.push(b);
+    if (end0[a] === 0) end0[a] = tag; else end1[a] = tag;
+    if (end0[b] === 0) end0[b] = tag; else end1[b] = tag;
   };
   for (let y = 0; y < height - 1; y += 1) {
+    const row = y * width;
+    const nextRow = row + width;
     for (let x = 0; x < width - 1; x += 1) {
-      const topLeft = value(x, y) >= threshold;
-      const topRight = value(x + 1, y) >= threshold;
-      const bottomRight = value(x + 1, y + 1) >= threshold;
-      const bottomLeft = value(x, y + 1) >= threshold;
-      const kind = (topLeft ? 8 : 0) | (topRight ? 4 : 0) | (bottomRight ? 2 : 0) | (bottomLeft ? 1 : 0);
+      const vTL = field[row + x];
+      const vTR = field[row + x + 1];
+      const vBR = field[nextRow + x + 1];
+      const vBL = field[nextRow + x];
+      const kind = (vTL >= threshold ? 8 : 0) | (vTR >= threshold ? 4 : 0) | (vBR >= threshold ? 2 : 0) | (vBL >= threshold ? 1 : 0);
       if (kind === 0 || kind === 15) continue;
-      const top = 2 * (y * width + x);
-      const bottom = 2 * ((y + 1) * width + x);
-      const left = 2 * (y * width + x) + 1;
-      const right = 2 * (y * width + x + 1) + 1;
-      const middleInside = (value(x, y) + value(x + 1, y) + value(x + 1, y + 1) + value(x, y + 1)) / 4 >= threshold;
+      const top = 2 * (row + x);
+      const bottom = 2 * (nextRow + x);
+      const left = top + 1;
+      const right = top + 3;
       switch (kind) {
         case 1: case 14: join(left, bottom); break;
         case 2: case 13: join(bottom, right); break;
@@ -185,27 +187,30 @@ export function fieldRings(field: Float32Array, width: number, height: number, t
         case 6: case 9: join(top, bottom); break;
         case 7: case 8: join(top, left); break;
         case 5:
-          if (middleInside) { join(top, left); join(bottom, right); } else { join(top, right); join(left, bottom); }
+          if ((vTL + vTR + vBR + vBL) / 4 >= threshold) { join(top, left); join(bottom, right); } else { join(top, right); join(left, bottom); }
           break;
         case 10:
-          if (middleInside) { join(top, right); join(left, bottom); } else { join(top, left); join(bottom, right); }
+          if ((vTL + vTR + vBR + vBL) / 4 >= threshold) { join(top, right); join(left, bottom); } else { join(top, left); join(bottom, right); }
           break;
       }
     }
   }
-  const used = new Uint8Array(pieces.length);
+  const pieceCount = pieceA.length;
+  const used = new Uint8Array(pieceCount);
   const rings: Point[][] = [];
-  for (let start = 0; start < pieces.length; start += 1) {
+  for (let start = 0; start < pieceCount; start += 1) {
     if (used[start]) continue;
     const ring: Point[] = [];
     let piece = start;
-    let key = pieces[start][0];
+    let key = pieceA[start];
     while (!used[piece]) {
       used[piece] = 1;
       ring.push(crossing(key));
-      key = pieces[piece][0] === key ? pieces[piece][1] : pieces[piece][0];
-      const next = ends.get(key)!.find((candidate) => !used[candidate]);
-      if (next === undefined) break;
+      key = pieceA[piece] === key ? pieceB[piece] : pieceA[piece];
+      const c0 = end0[key] - 1;
+      const c1 = end1[key] - 1;
+      const next = c0 >= 0 && !used[c0] ? c0 : c1 >= 0 && !used[c1] ? c1 : -1;
+      if (next < 0) break;
       piece = next;
     }
     rings.push(ring);
