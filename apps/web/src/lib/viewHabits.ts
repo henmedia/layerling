@@ -3,7 +3,6 @@
  * of the view cube locks the view and whether the view centres on the part the properties panel leaves open. Chosen once, they hold for every design in this browser, old ones included,
  * and a design or file does not change them.
  */
-import { unknownStoredObjectKeys } from "@/lib/storedObjectExtras";
 import type { FlushFacesMode } from "@/types/layerling";
 
 export const VIEW_HABITS_STORAGE_KEY = "layerling.viewHabits";
@@ -96,8 +95,6 @@ export function readViewHabits(storage: Store | null = browserStorage()): ViewHa
   }
 }
 
-const KNOWN_VIEW_HABIT_KEYS = new Set(["flushFaces", "viewCubeSideLock", "viewCentredOnOpenArea", "flushHatch", "flushFlicker"]);
-
 /** Keeps whichever of these values the patch names; a patch without them changes nothing. */
 export function storeViewHabits(patch: unknown, storage: Store | null = browserStorage()) {
   const chosen = viewHabitsIn(patch);
@@ -116,9 +113,7 @@ export function storeViewHabits(patch: unknown, storage: Store | null = browserS
       unsaved = {};
       unsavedBaseOwn = undefined;
     }
-    const existingParsed = parsed(existingOwn);
-    const extras = unknownStoredObjectKeys(existingParsed, KNOWN_VIEW_HABIT_KEYS);
-    storage.setItem(VIEW_HABITS_STORAGE_KEY, JSON.stringify({ ...extras, ...viewHabitsIn(existingParsed), ...unsaved, ...chosen }));
+    storage.setItem(VIEW_HABITS_STORAGE_KEY, JSON.stringify({ ...viewHabitsIn(parsed(existingOwn)), ...unsaved, ...chosen }));
     unsaved = {};
     unsavedBaseOwn = undefined;
   } catch {

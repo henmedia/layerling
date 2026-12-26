@@ -3,7 +3,6 @@ import type { PerforableFace } from "@/lib/holePatternShapes";
 import { clearanceMeshShape } from "@/lib/clearanceCheck";
 import { shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { supportRibMark } from "@/lib/supportRibMark";
-import { readRawStoredObject, unknownStoredObjectKeys } from "@/lib/storedObjectExtras";
 import type { ManifoldSolid } from "@/lib/editorMeshCore";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -405,12 +404,9 @@ export function readSupportRibSettings(fallbackNozzle?: number): SupportRibSetti
   return normalizeSupportRib(base);
 }
 
-const KNOWN_SUPPORT_RIB_KEYS = new Set(Object.keys(DEFAULT_SUPPORT_RIB));
-
 export function writeSupportRibSettings(settings: SupportRibSettings) {
   try {
-    const extras = unknownStoredObjectKeys(readRawStoredObject(window.localStorage, SUPPORT_RIB_SETTINGS_KEY), KNOWN_SUPPORT_RIB_KEYS);
-    window.localStorage.setItem(SUPPORT_RIB_SETTINGS_KEY, JSON.stringify({ ...extras, ...settings, height: null }));
+    window.localStorage.setItem(SUPPORT_RIB_SETTINGS_KEY, JSON.stringify({ ...settings, height: null }));
   } catch {
     // Blocked storage: the settings hold until the page is closed.
   }

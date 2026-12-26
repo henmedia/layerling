@@ -1,5 +1,4 @@
 import type { CadModifierKind, CadModifierQuality } from "@/lib/cadModifierTypes";
-import { unknownStoredObjectKeys } from "@/lib/storedObjectExtras";
 
 /**
  * The edge tool's settings as last chosen in this browser, one set for chamfer, one for fillet and one for
@@ -63,16 +62,13 @@ export function readEdgeModifierSettings(kind: CadModifierKind): EdgeModifierSet
   return key ? sanitizeEdgeModifierSettings(readAll()[key], key) : {};
 }
 
-const KNOWN_EDGE_MODIFIER_KEYS = new Set(["amount", "sharpAngle", "chamferAngle", "quality", "onlyVisibleEdges", "concave"]);
-
 /** Keeps a changed setting of one tool, next to the ones kept before. */
 export function rememberEdgeModifierSetting(kind: CadModifierKind, patch: EdgeModifierSettings) {
   const key = edgeKind(kind);
   if (!key) return;
   try {
     const all = readAll();
-    const extras = unknownStoredObjectKeys(all[key], KNOWN_EDGE_MODIFIER_KEYS);
-    const next = { ...extras, ...sanitizeEdgeModifierSettings({ ...sanitizeEdgeModifierSettings(all[key], key), ...patch }, key) };
+    const next = sanitizeEdgeModifierSettings({ ...sanitizeEdgeModifierSettings(all[key], key), ...patch }, key);
     window.localStorage.setItem(EDGE_MODIFIER_SETTINGS_KEY, JSON.stringify({ ...all, [key]: next }));
   } catch {
     // Blocked storage: the tool starts with its defaults, as before.

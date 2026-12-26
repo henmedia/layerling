@@ -1,5 +1,4 @@
 import { MOLD_DEFAULTS, normalizeMoldOptions, type MoldOptions } from "@/lib/moldTool";
-import { readRawStoredObject, unknownStoredObjectKeys } from "@/lib/storedObjectExtras";
 
 const MOLD_SETTINGS_KEY = "layerling.moldTool";
 
@@ -19,13 +18,10 @@ export function readMoldSettings(): MoldOptions {
   }
 }
 
-const KNOWN_MOLD_KEYS = new Set(Object.keys(MOLD_DEFAULTS));
-
 export function writeMoldSettings(settings: MoldOptions) {
   try {
     const { ventsOff: _vents, sprueShiftX: _x, sprueShiftY: _y, openings: _openings, ...kept } = settings;
-    const extras = unknownStoredObjectKeys(readRawStoredObject(window.localStorage, MOLD_SETTINGS_KEY), KNOWN_MOLD_KEYS);
-    window.localStorage.setItem(MOLD_SETTINGS_KEY, JSON.stringify({ ...extras, ...kept }));
+    window.localStorage.setItem(MOLD_SETTINGS_KEY, JSON.stringify(kept));
   } catch {
     // Blocked storage: the defaults again next time.
   }

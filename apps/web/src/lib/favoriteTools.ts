@@ -1,7 +1,6 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { readRawStoredObject, unknownStoredObjectKeys } from "@/lib/storedObjectExtras";
 
 /**
  * Favourites (Discussion #2327): tools from any group of the 3D ribbon, gathered in one bar of their own. A right click
@@ -113,17 +112,13 @@ export function readFavoriteTools(): FavoriteTools {
   return cache;
 }
 
-const KNOWN_FAVORITE_TOOL_KEYS = new Set(["ids", "floating", "columns", "collapsed"]);
-
 export function writeFavoriteTools(next: FavoriteTools) {
   const value = normalizeFavoriteTools(next);
   cache = value;
   try {
-    const store = storage();
-    const extras = unknownStoredObjectKeys(readRawStoredObject(store, FAVORITE_TOOLS_STORAGE_KEY), KNOWN_FAVORITE_TOOL_KEYS);
     const isDefault = value.ids.length === 0 && !value.floating && value.columns === 0 && !value.collapsed;
-    if (isDefault && Object.keys(extras).length === 0) store?.removeItem(FAVORITE_TOOLS_STORAGE_KEY);
-    else store?.setItem(FAVORITE_TOOLS_STORAGE_KEY, JSON.stringify({ ...extras, ...value }));
+    if (isDefault) storage()?.removeItem(FAVORITE_TOOLS_STORAGE_KEY);
+    else storage()?.setItem(FAVORITE_TOOLS_STORAGE_KEY, JSON.stringify(value));
   } catch {
     // Without storage the favourites last as long as the page.
   }

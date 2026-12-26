@@ -11,7 +11,6 @@ import { displayShapeName } from "@/lib/shapeCatalog";
 import { supportRibHolds } from "@/lib/supportRibMark";
 import { isNonSolidShape } from "@/lib/workplaneShapes";
 import { noteManifoldFault } from "@/lib/manifoldHandle";
-import { unknownStoredObjectKeys } from "@/lib/storedObjectExtras";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -886,8 +885,6 @@ export function readClearanceSettings(play: number | null = null, storage: Stora
   }
 }
 
-const KNOWN_CLEARANCE_KEYS = new Set(["threshold", "splitParts"]);
-
 /**
  * Keeps what was changed (the threshold, the switch, or both) beside what this browser kept before. Only a threshold
  * set by hand is written, so one that was never touched keeps following the printer's play.
@@ -901,9 +898,8 @@ export function writeClearanceSettings(patch: Partial<Pick<ClearanceOptions, "th
     } catch {
       // A kept value that is no JSON is written over.
     }
-    const extras = unknownStoredObjectKeys(before, KNOWN_CLEARANCE_KEYS);
-    const next = Object.fromEntries(Object.entries({ ...before, ...patch }).filter(([key, value]) => KNOWN_CLEARANCE_KEYS.has(key) && value !== undefined));
-    storage.setItem(CLEARANCE_SETTINGS_KEY, JSON.stringify({ ...extras, ...next }));
+    const next = Object.fromEntries(Object.entries({ ...before, ...patch }).filter(([key, value]) => (key === "threshold" || key === "splitParts") && value !== undefined));
+    storage.setItem(CLEARANCE_SETTINGS_KEY, JSON.stringify(next));
   } catch {
     // Blocked storage: the settings hold until the page is closed.
   }

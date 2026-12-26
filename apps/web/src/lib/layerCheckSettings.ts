@@ -1,6 +1,5 @@
 import { layerCheckPlateCenters } from "@/lib/buildPlates";
 import { LAYER_CHECK_DEFAULTS, normalizeLayerCheckOptions, type LayerCheckOptions } from "@/lib/layerCheck";
-import { readRawStoredObject, unknownStoredObjectKeys } from "@/lib/storedObjectExtras";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 const LAYER_CHECK_SETTINGS_KEY = "layerling.layerCheck";
@@ -25,12 +24,9 @@ export function readLayerCheckSettings(nozzle = LAYER_CHECK_DEFAULTS.nozzle): St
   }
 }
 
-const KNOWN_LAYER_CHECK_KEYS = new Set([...Object.keys(LAYER_CHECK_DEFAULTS), "plateCenters", "round"]);
-
 export function writeLayerCheckSettings(settings: Stored) {
   try {
-    const extras = unknownStoredObjectKeys(readRawStoredObject(window.localStorage, LAYER_CHECK_SETTINGS_KEY), KNOWN_LAYER_CHECK_KEYS);
-    window.localStorage.setItem(LAYER_CHECK_SETTINGS_KEY, JSON.stringify({ ...extras, ...settings }));
+    window.localStorage.setItem(LAYER_CHECK_SETTINGS_KEY, JSON.stringify(settings));
   } catch {
     // Blocked storage: the settings hold until the page is closed.
   }

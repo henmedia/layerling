@@ -1,5 +1,4 @@
 import { normalizeSplitConnectorOptions, SPLIT_CONNECTOR_DEFAULTS, type SplitConnectorOptions } from "@/lib/splitConnectors";
-import { readRawStoredObject, unknownStoredObjectKeys } from "@/lib/storedObjectExtras";
 
 /**
  * The connector settings the Split tool remembers (Discussion #2428): what was last changed in the panel, kept in this
@@ -37,16 +36,13 @@ export function readSplitConnectorMemory(storage: Pick<Storage, "getItem"> | nul
   }
 }
 
-const KNOWN_SPLIT_CONNECTOR_KEYS = new Set(Object.keys(SPLIT_CONNECTOR_DEFAULTS));
-
 /** Keeps what a change in the panel set, next to what was kept before. */
 export function rememberSplitConnectors(patch: Memory, storage: Pick<Storage, "getItem" | "setItem"> | null = browserStorage()) {
   if (!storage) return;
   const { spots: _spots, ...kept } = patch;
   if (!Object.keys(kept).length) return;
   try {
-    const extras = unknownStoredObjectKeys(readRawStoredObject(storage, SPLIT_CONNECTORS_STORAGE_KEY), KNOWN_SPLIT_CONNECTOR_KEYS);
-    storage.setItem(SPLIT_CONNECTORS_STORAGE_KEY, JSON.stringify({ ...extras, ...readSplitConnectorMemory(storage), ...kept }));
+    storage.setItem(SPLIT_CONNECTORS_STORAGE_KEY, JSON.stringify({ ...readSplitConnectorMemory(storage), ...kept }));
   } catch {
     // A full or blocked storage only means nothing is remembered.
   }

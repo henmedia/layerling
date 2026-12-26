@@ -30,7 +30,6 @@ import { rememberFolderBackup } from "@/lib/backupState";
 import { designContentOffThread } from "@/lib/designContentOffThread";
 import { createLocalId } from "@/lib/localIds";
 import { sha256Hex } from "@/lib/projectAssets";
-import { readRawStoredObject, unknownStoredObjectKeys } from "@/lib/storedObjectExtras";
 
 const DB_NAME = "layerling-file-backups";
 const DB_VERSION = 1;
@@ -58,13 +57,10 @@ export function readFileBackupSettings(): FileBackupSettings {
   }
 }
 
-const KNOWN_FILE_BACKUP_SETTINGS_KEYS = new Set(["snapshotMinutes", "reminderDays", "folderHandle"]);
-
 export function writeFileBackupSettings(settings: FileBackupSettings) {
   const normalized = normalizeFileBackupSettings(settings);
   try {
-    const extras = unknownStoredObjectKeys(readRawStoredObject(window.localStorage, SETTINGS_KEY), KNOWN_FILE_BACKUP_SETTINGS_KEYS);
-    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...extras, ...normalized }));
+    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(normalized));
   } catch {
     // Without storage the defaults stay; nothing else depends on it.
   }
