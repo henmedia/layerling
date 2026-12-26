@@ -35,7 +35,10 @@ export function mcpRemoteSettings(env: Environment = process.env): McpRemoteSett
     token,
     allowedHosts: (env.LAYERLING_MCP_ALLOWED_HOSTS ?? "")
       .split(",")
-      .map((host) => hostOnly(host.trim()))
+      .map((host) => {
+        const trimmed = host.trim();
+        return hostOnly(readHost(trimmed) ?? trimmed);
+      })
       .filter(Boolean),
   };
 }
