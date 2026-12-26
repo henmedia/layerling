@@ -233,4 +233,73 @@ describe("Audit gp35-75: cross-tab sync of design favourites and descriptions", 
     toggleCardStar("Alpha");
     expect(new Set(readDesignFavorites().browser)).toEqual(new Set(["p-a", "p-b", "p-c", "p-d"]));
   });
+
+  it("re-reads only the named design description on cross-tab storage events instead of all 800", async () => {
+    const now = Date.now();
+    window.localStorage.setItem("layerling.language", "en");
+    window.localStorage.setItem("layerling.welcomeHidden", "1");
+    window.localStorage.setItem("layerling.lostDesignsLookedFor", String(now));
+    window.localStorage.setItem("layerling.designFolders", "[]");
+    window.localStorage.setItem(DESIGN_FAVORITES_STORAGE_KEY, JSON.stringify({ browser: [], server: [] }));
+    const projects = Array.from({ length: 800 }, (_, i) => ({
+      id: `d-${i}`,
+      name: `Design ${String(i).padStart(4, "0")}`,
+      createdAt: now - (800 - i) * 60_000,
+      updatedAt: now - i * 1_000,
+      shapes: 1,
+      accent: (["cyan", "green", "gold", "red"] as const)[i % 4],
+      revision: 1,
+    }));
+    window.localStorage.setItem("layerling.projects", JSON.stringify(projects));
+
+    const dom = await mountHome();
+
+    const descReads: string[] = [];
+    const origGetItem = Storage.prototype.getItem;
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(function (this: Storage, key: string) {
+      if (key.startsWith("layerling.designDescription.")) descReads.push(key);
+      return origGetItem.call(this, key);
+    });
+
+    // One description event from another tab must read only that one design's key.
+    writeDesignDescription("d-0", "updated-note-0");
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", {
+        key: "layerling.designDescription.d-0",
+        newValue: "updated-note-0",
+      }));
+    });
+    expect(descReads).toEqual(["layerling.designDescription.d-0"]);
+    const firstBtn = [...dom.querySelectorAll<HTMLButtonElement>(".project-card-open")].find(
+      (b) => b.querySelector(".project-card-title")?.textContent === "Design 0000",
+    );
+    expect(firstBtn?.getAttribute("aria-description")).toBe("updated-note-0");
+
+    // 20 description events must read only the 20 named keys, not 20 * 800 = 16,000, and batch cleanly.
+    descReads.length = 0;
+    act(() => {
+      for (let i = 1; i <= 20; i += 1) {
+        writeDesignDescription(`d-${i}`, `note-${i}`);
+        window.dispatchEvent(new StorageEvent("storage", {
+          key: `layerling.designDescription.d-${i}`,
+          newValue: `note-${i}`,
+        }));
+      }
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 120));
+    });
+    expect(descReads).toHaveLength(20);
+    expect(dom.querySelectorAll(".project-card-description-mark").length).toBe(21);
+
+    // An event for an unknown/deleted design id reads 0 keys.
+    descReads.length = 0;
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", {
+        key: "layerling.designDescription.not-in-list",
+        newValue: "ignored",
+      }));
+    });
+    expect(descReads).toEqual([]);
+  }, 15_000);
 });

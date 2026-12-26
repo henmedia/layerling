@@ -1523,17 +1523,71 @@ export default function Home() {
   }, []);
   const [dashboardSection, setDashboardSection] = useState<DashboardSection>("home");
   const [query, setQuery] = useState("");
-  // Bumped whenever a local design description is saved so search hits and card popovers re-read storage.
-  const [descriptionsChanged, setDescriptionsChanged] = useState(0);
-  useEffect(() => {
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === null || event.key.startsWith(DESIGN_DESCRIPTION_STORAGE_PREFIX)) {
-        setDescriptionsChanged((count) => count + 1);
+  // Bumped only when all local design descriptions must be re-read (e.g. localStorage.clear());
+  // single-key updates re-read only the named design instead of scanning every card.
+  const [descriptionsReloadAll, setDescriptionsReloadAll] = useState(0);
+  const [descriptionUpdates, setDescriptionUpdates] = useState<{
+    forBase: ReadonlyMap<string, string> | null;
+    values: ReadonlyMap<string, string>;
+  }>({ forBase: null, values: new Map() });
+  const baseDescriptionsRef = useRef<ReadonlyMap<string, string>>(new Map());
+  const updateDescriptions = useCallback((changes: ReadonlyArray<readonly [string, string]>) => {
+    const base = baseDescriptionsRef.current;
+    if (changes.length === 0) return;
+    setDescriptionUpdates((current) => {
+      const active = current.forBase === base ? current.values : null;
+      let next: Map<string, string> | null = null;
+      for (const [projectId, text] of changes) {
+        if (!base.has(projectId)) continue;
+        const prev = (next ?? active)?.has(projectId) ? (next ?? active)!.get(projectId) : base.get(projectId);
+        if (prev === text) continue;
+        if (!next) next = new Map(active ?? undefined);
+        next.set(projectId, text);
       }
+      return next ? { forBase: base, values: next } : current;
+    });
+  }, []);
+  useEffect(() => {
+    const pendingIds = new Set<string>();
+    let burstTimer: number | null = null;
+    const flushPending = () => {
+      burstTimer = null;
+      if (pendingIds.size === 0) return;
+      const base = baseDescriptionsRef.current;
+      const changes: Array<readonly [string, string]> = [];
+      for (const projectId of pendingIds) {
+        if (!base.has(projectId)) continue;
+        changes.push([projectId, readDesignDescription(projectId)]);
+      }
+      pendingIds.clear();
+      if (changes.length > 0) updateDescriptions(changes);
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null) {
+        pendingIds.clear();
+        if (burstTimer !== null) {
+          window.clearTimeout(burstTimer);
+          burstTimer = null;
+        }
+        setDescriptionsReloadAll((count) => count + 1);
+        return;
+      }
+      if (!event.key.startsWith(DESIGN_DESCRIPTION_STORAGE_PREFIX)) return;
+      const projectId = event.key.slice(DESIGN_DESCRIPTION_STORAGE_PREFIX.length);
+      if (!projectId || !baseDescriptionsRef.current.has(projectId)) return;
+      if (burstTimer !== null) {
+        pendingIds.add(projectId);
+        return;
+      }
+      updateDescriptions([[projectId, readDesignDescription(projectId)]]);
+      burstTimer = window.setTimeout(flushPending, 80);
     };
     window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      if (burstTimer !== null) window.clearTimeout(burstTimer);
+    };
+  }, [updateDescriptions]);
   // The design whose name and description are open in a window, from its card or from the editor (Discussion #2998).
   const [detailsDesignId, setDetailsDesignId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
@@ -3053,29 +3107,41 @@ export default function Home() {
     };
   }, [activeProjectId, editorLoading, projectShapesById, projects, view]);
 
+  // The designs of this browser that the folder counts, without the ones that live on the server.
+  // A project that lives on the server belongs in the folder, not twice in one view; if the server is
+  // out of reach the local copy is all there is, so then it appears here rather than vanishing.
+  const localDesigns = useMemo(() => (sharedProjectsEnabled ? projects.filter((project) => !project.sharedProject) : projects), [projects, sharedProjectsEnabled]);
+  const baseProjectDescriptions = useMemo(() => {
+    void descriptionsReloadAll;
+    return new Map(localDesigns.map((project) => [project.id, readDesignDescription(project.id)]));
+  }, [localDesigns, descriptionsReloadAll]);
+  baseDescriptionsRef.current = baseProjectDescriptions;
+  const projectDescriptions = useMemo(() => {
+    if (descriptionUpdates.forBase !== baseProjectDescriptions || descriptionUpdates.values.size === 0) {
+      return baseProjectDescriptions;
+    }
+    const merged = new Map(baseProjectDescriptions);
+    descriptionUpdates.values.forEach((text, id) => {
+      if (merged.has(id)) merged.set(id, text);
+    });
+    return merged;
+  }, [baseProjectDescriptions, descriptionUpdates]);
+
+  const normalizedQuery = designQuery(query);
+  const searchDescriptions = normalizedQuery ? projectDescriptions : null;
   const visibleProjects = useMemo(() => {
-    void descriptionsChanged;
-    const normalizedQuery = designQuery(query);
-    // A project that lives on the server belongs in the folder, not twice in
-    // one view. If the server is out of reach the local copy is all there is,
-    // so then it does appear here rather than vanishing with the folder.
-    const byLocation = sharedProjectsEnabled ? projects.filter((project) => !project.sharedProject) : projects;
     // A search looks through every folder; otherwise the open folder shows what is in it.
     const folderIds = normalizedQuery ? null : new Set(designFolders.map((folder) => folder.id));
     const filtered = normalizedQuery
-      ? byLocation.filter((project) => designMatchesQuery({ name: project.name, description: readDesignDescription(project.id) }, normalizedQuery))
-      : byLocation.filter((project) => (project.folderId && folderIds!.has(project.folderId) ? project.folderId : null) === openFolderId);
+      ? localDesigns.filter((project) => designMatchesQuery({ name: project.name, description: searchDescriptions!.get(project.id) ?? "" }, normalizedQuery))
+      : localDesigns.filter((project) => (project.folderId && folderIds!.has(project.folderId) ? project.folderId : null) === openFolderId);
     return sortDesigns(filtered, sortMode);
-  }, [descriptionsChanged, designFolders, openFolderId, projects, query, sharedProjectsEnabled, sortMode]);
+  }, [designFolders, localDesigns, normalizedQuery, openFolderId, searchDescriptions, sortMode]);
 
   const visibleFolders = useMemo(() => {
-    const normalizedQuery = designQuery(query);
     if (normalizedQuery) return designFolders.filter((folder) => nameMatchesQuery(folder.name, normalizedQuery)).sort((a, b) => a.name.localeCompare(b.name));
     return childFolders(designFolders, openFolderId);
-  }, [designFolders, openFolderId, query]);
-
-  // The designs of this browser that the folder counts, without the ones that live on the server.
-  const localDesigns = useMemo(() => (sharedProjectsEnabled ? projects.filter((project) => !project.sharedProject) : projects), [projects, sharedProjectsEnabled]);
+  }, [designFolders, normalizedQuery, openFolderId]);
 
   const createFolder = (name: string) => {
     // With new designs on the server, a folder belongs there too: one in the browser would only ever stay empty.
@@ -5983,7 +6049,7 @@ export default function Home() {
     if (text === readDesignDescription(projectId)) return;
     writeDesignDescription(projectId, text);
     describedSinceSaveRef.current.add(projectId);
-    setDescriptionsChanged((count) => count + 1);
+    updateDescriptions([[projectId, text]]);
     void sendDescriptionToServer(projectId);
   };
 
@@ -6124,7 +6190,7 @@ export default function Home() {
           onDuplicateSharedProject={(project, open) => void duplicateSharedProject(project, open)}
           onLoadSharedDescription={loadSharedDescription}
           onSaveSharedDescription={saveSharedDescription}
-          descriptionsChanged={descriptionsChanged}
+          projectDescriptions={projectDescriptions}
           onEditDesignDetails={setDetailsDesignId}
           designDetailsOpen={detailsDesign !== null}
           onImportFile={() => void pickDashboardImport()}
@@ -6497,7 +6563,7 @@ function Dashboard({
   onDuplicateSharedProject,
   onLoadSharedDescription,
   onSaveSharedDescription,
-  descriptionsChanged,
+  projectDescriptions,
   onEditDesignDetails,
   designDetailsOpen,
   onImportFile,
@@ -6597,7 +6663,7 @@ function Dashboard({
   onDuplicateSharedProject: (project: SharedProject, open?: boolean) => void;
   onLoadSharedDescription: (project: SharedProject) => Promise<ServerDescription | null>;
   onSaveSharedDescription: (project: SharedProject, loaded: ServerDescription, text: string) => Promise<boolean>;
-  descriptionsChanged: number;
+  projectDescriptions: ReadonlyMap<string, string>;
   /** Opens the window with a design's name and description (Discussion #2998). */
   onEditDesignDetails: (projectId: string) => void;
   /** That window is open: no card shows its description beside it. */
@@ -6809,10 +6875,6 @@ function Dashboard({
   const sharedProjectPendingDelete = shownSharedProjects.find((project) => sharedProjectKey(project) === sharedProjectPendingDeleteKey)
     ?? favoriteSharedProjects.find((project) => sharedProjectKey(project) === sharedProjectPendingDeleteKey)
     ?? null;
-  const projectDescriptions = useMemo(() => {
-    void descriptionsChanged;
-    return new Map(localDesigns.map((project) => [project.id, readDesignDescription(project.id)]));
-  }, [localDesigns, descriptionsChanged]);
 
   // What can be chosen is what the open list shows: the designs of this browser, or those of the server folder.
   // In the students' folder a teacher only reads (Discussion #2536): nothing there is moved, renamed or chosen.
