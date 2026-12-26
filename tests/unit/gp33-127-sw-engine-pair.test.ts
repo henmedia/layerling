@@ -10,7 +10,7 @@ const ORIGIN = "https://layerling.test";
 const STORED = { "/": "<app>", "/manifold.js": "js 1", "/manifold.wasm": "wasm 1", "/liblouis/liblouis.wasm": "louis 1" };
 type Path = keyof typeof STORED;
 
-async function worker(installedFrom: Partial<typeof STORED> = {}) {
+async function worker(installedFrom: Partial<typeof STORED> = {}, openPages: string[] = []) {
   const server: Record<string, string | null> = { ...STORED, ...installedFrom };
   const stores = new Map<string, Map<string, string>>();
   const open = (name: string) => {
@@ -42,31 +42,47 @@ async function worker(installedFrom: Partial<typeof STORED> = {}) {
     if (body === "down") return Promise.resolve(new Response("down", { status: 503 }));
     return body === null ? new Promise<Response>(() => {}) : Promise.resolve(new Response(body));
   };
+  /** Pages that were closed meanwhile. */
+  const gone = new Set<string>();
   const handlers = new Map<string, (event: Record<string, unknown>) => void>();
-  const self = { location: { origin: ORIGIN }, addEventListener: (type: string, handler: never) => handlers.set(type, handler), skipWaiting: async () => undefined, clients: { claim: async () => undefined } };
+  const self = { location: { origin: ORIGIN }, addEventListener: (type: string, handler: never) => handlers.set(type, handler), skipWaiting: async () => undefined, clients: { claim: async () => undefined, get: async (id: string) => (gone.has(id) ? undefined : { id }), matchAll: async () => openPages.map((id) => ({ id })) } };
   // Worked out at once: on a real thread a hash can outlast the simulated minute when the computer is busy.
   const crypto = { subtle: { digest: async (_name: string, data: ArrayBuffer) => createHash("sha256").update(new Uint8Array(data)).digest() } };
   class FakeRequest { constructor(readonly url: string) {} }
+  let version = "v1";
+  let built: Record<string, string> = STORED;
   const start = () => {
     const paths = Object.keys(STORED) as Path[];
-    const source = serviceWorkerSource("v1", paths, Object.fromEntries(paths.map((path) => [path, contentHash(STORED[path])])));
+    const source = serviceWorkerSource(version, paths, Object.fromEntries(paths.map((path) => [path, contentHash(built[path])])));
     new Function("self", "caches", "fetch", "Request", "Response", "crypto", source)(self, caches, fetchFile, FakeRequest, Response, crypto);
   };
-  start();
-  for (const step of ["install", "activate"]) {
-    const waits: Promise<unknown>[] = [];
-    handlers.get(step)!({ waitUntil: (promise: Promise<unknown>) => waits.push(promise) });
-    await Promise.all(waits);
-  }
-  asked.length = 0;
+  const install = async () => {
+    start();
+    for (const step of ["install", "activate"]) {
+      const waits: Promise<unknown>[] = [];
+      handlers.get(step)!({ waitUntil: (promise: Promise<unknown>) => waits.push(promise) });
+      await Promise.all(waits);
+    }
+    asked.length = 0;
+  };
+  await install();
   return {
     server,
     asked,
+    gone,
+    stores,
     restart: start,
+    /** A newer version arrives on the server and its service worker takes over. */
+    async update(name: string, files: Partial<typeof STORED>) {
+      version = name;
+      built = { ...built, ...files };
+      Object.assign(server, files);
+      await install();
+    },
     /** What `client` gets for `path`, or "waiting" when nothing came within a minute. */
     async get(path: Path, client = "page 1") {
       let answer: Promise<Response> | undefined;
-      handlers.get("fetch")!({ clientId: client, request: { method: "GET", url: ORIGIN + path, mode: "no-cors" }, respondWith: (promise: Promise<Response>) => { answer = promise; } });
+      handlers.get("fetch")!({ clientId: client, waitUntil: () => undefined, request: { method: "GET", url: ORIGIN + path, mode: "no-cors" }, respondWith: (promise: Promise<Response>) => { answer = promise; } });
       const outcome = Promise.race([answer!.then((response) => response.ok ? response.text() : `error ${response.status}`, () => "no connection"), new Promise<string>((resolve) => { setTimeout(() => resolve("waiting"), 60_000); })]);
       // Reading an answer takes real turns: they come between the seconds.
       for (let second = 0; second < 60; second += 1) {
@@ -129,11 +145,67 @@ describe("the boolean engine on a connection that hangs", () => {
     // A browser that does not say which page asks.
     sw.server["/manifold.js"] = null;
     expect(await sw.get("/manifold.js", "")).toBe("waiting");
-    // The service worker was stopped and started in between.
-    sw.server["/manifold.js"] = "js 1";
-    expect(await sw.get("/manifold.js", "page 3")).toBe("js 1");
+  });
+
+  it("still knows it after the browser stopped the service worker and started it again", async () => {
+    const sw = await worker();
+    expect(await sw.get("/manifold.js", "page 1")).toBe("js 1");
+    sw.server["/manifold.js"] = "js 2";
+    expect(await sw.get("/manifold.js", "page 2")).toBe("js 2");
     sw.restart();
-    expect(await sw.get("/manifold.wasm", "page 3")).toBe("waiting");
+    sw.server["/manifold.wasm"] = null;
+    expect(await sw.get("/manifold.wasm", "page 1")).toBe("wasm 1");
+    expect(await sw.get("/manifold.wasm", "page 2")).toBe("waiting");
+    // The stored .wasm of the older version stood in here, for the newer script.
+    sw.server["/manifold.wasm"] = "down";
+    expect(await sw.get("/manifold.wasm", "page 2")).toBe("error 503");
+    sw.server["/manifold.wasm"] = "offline";
+    expect(await sw.get("/manifold.wasm", "page 2")).toBe("no connection");
+  });
+
+  it("gives a page left open over an update the .wasm of its own .js, not the new version's", async () => {
+    const sw = await worker();
+    expect(await sw.get("/manifold.js", "old page")).toBe("js 1");
+    await sw.update("v2", { "/manifold.js": "js 2", "/manifold.wasm": "wasm 2" });
+    expect(await sw.get("/manifold.wasm", "old page")).toBe("wasm 1");
+    expect(await sw.get("/manifold.js", "new page")).toBe("js 2");
+    expect(await sw.get("/manifold.wasm", "new page")).toBe("wasm 2");
+    sw.server["/manifold.js"] = "offline";
+    sw.server["/manifold.wasm"] = "offline";
+    expect(await sw.get("/manifold.wasm", "old page")).toBe("wasm 1");
+    expect(await sw.get("/manifold.js", "offline page")).toBe("js 2");
+    expect(await sw.get("/manifold.wasm", "offline page")).toBe("wasm 2");
+  });
+
+  it("knows the .js of a page that was there before the first service worker, and of none that came past a later one", async () => {
+    const pages = ["first-page"];
+    const sw = await worker({}, pages);
+    pages.push("reloaded-page");
+    await sw.update("v2", { "/manifold.js": "js 2", "/manifold.wasm": "wasm 2" });
+    expect(await sw.get("/manifold.wasm", "first-page")).toBe("wasm 1");
+    sw.server["/manifold.wasm"] = "wasm 3";
+    expect(await sw.get("/manifold.wasm", "reloaded-page")).toBe("wasm 3");
+  });
+
+  it("gives a page left open over more updates than are kept no .wasm at all rather than a newer one", async () => {
+    const sw = await worker();
+    expect(await sw.get("/manifold.js", "old-page")).toBe("js 1");
+    for (const n of [2, 3, 4]) await sw.update(`v${n}`, { "/manifold.js": `js ${n}`, "/manifold.wasm": `wasm ${n}` });
+    expect(await sw.get("/manifold.wasm", "old-page")).toMatch(/^error|no connection/);
+    expect(await sw.get("/manifold.js", "new-page")).toBe("js 4");
+    expect(await sw.get("/manifold.wasm", "new-page")).toBe("wasm 4");
+  });
+
+  it("forgets the pages that are gone", async () => {
+    const sw = await worker();
+    const written = () => [...sw.stores.get("layerling-meta")!.keys()].filter((key) => key.includes("engine"));
+    await sw.get("/manifold.js", "page-1");
+    await sw.get("/manifold.js", "page-2");
+    expect(written()).toHaveLength(2);
+    sw.restart();
+    sw.gone.add("page-1");
+    await sw.get("/manifold.js", "page-3");
+    expect(written().map((key) => key.split("/").pop())).toEqual(["page-2", "page-3"]);
   });
 
   it("never hands the stored .wasm to a newer .js, also when the connection breaks off or the server is down in between", async () => {

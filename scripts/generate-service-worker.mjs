@@ -247,6 +247,7 @@ self.addEventListener("activate", (event) => {
       const url = new URL(request.url);
       if (!current.has(url.pathname + url.search)) await guide.delete(request);
     }
+    if (versions.length === 1) await noteFirstPages(meta);
     await self.clients.claim();
   })());
 });
@@ -327,39 +328,87 @@ async function networkFirst(request, path, timeoutMs = path.startsWith("/libloui
   return stored || (await fresh) || fetch(request);
 }
 
-// Whether the manifold.js a page or worker runs, by its client id, is the file this version has stored: false for one of
-// another version, undefined where that cannot be said. Gone when the browser stops this service worker; what is not
-// known waits for the server.
-const ownEngineScripts = new Map();
+// Which manifold.js a page or worker runs, by its client id: the script's content hash. Written down as well: the browser
+// stops this service worker whenever it is idle, and one of a newer version starts with nothing known.
+const engineScripts = new Map();
+const ENGINE_SCRIPT = "/__layerling-engine/";
 
 async function isOwnFile(path, response) {
   return Boolean(HASHES[path]) && (await hashOf(response)) === HASHES[path];
 }
 
-// The stored script counts as not known where a server in between has changed it: offline it is all there is.
-async function isOwnScript(path, response, stored) {
-  if (!HASHES[path] || !response.ok) return undefined;
-  const hash = await hashOf(response);
-  if (hash === HASHES[path]) return true;
-  return stored && hash === (await hashOf(stored)) ? undefined : false;
+async function rememberEngineScript(clientId, response) {
+  const hash = response.ok ? hashOf(response).catch(() => null) : Promise.resolve(null);
+  engineScripts.delete(clientId);
+  engineScripts.set(clientId, hash);
+  if (engineScripts.size > 50) engineScripts.delete(engineScripts.keys().next().value);
+  try {
+    const known = await hash;
+    const meta = await caches.open(META_CACHE);
+    if (known) await meta.put(ENGINE_SCRIPT + clientId, new Response(known));
+    // Those of pages and workers that are gone are not needed any more.
+    for (const request of await meta.keys()) {
+      const path = new URL(request.url).pathname;
+      if (!path.startsWith(ENGINE_SCRIPT)) continue;
+      const client = path.slice(ENGINE_SCRIPT.length);
+      if (!engineScripts.has(client) && !(await self.clients.get(client))) await meta.delete(request);
+    }
+  } catch {
+    // Storage full or unavailable: known for as long as this service worker runs.
+  }
 }
 
-// The boolean engine: once a page runs this version's own manifold.js, the stored manifold.wasm is the one it was built
-// with. So on a connection that hangs both can come from the store, and a newer script gets the server's .wasm or none:
-// with the stored one it would not start, and the page asks again once the server answers.
-async function engineFile(request, path, clientId) {
-  const stored = clientId ? await caches.match(path, { cacheName: CACHE }) : null;
-  const own = Boolean(stored) && (await isOwnFile(path, stored));
+// The first version on this computer: the pages it takes over have just come from the same server, with the same script,
+// before there was a service worker to see it.
+async function noteFirstPages(meta) {
+  if (!HASHES["/manifold.js"]) return;
+  try {
+    for (const { id } of await self.clients.matchAll({ includeUncontrolled: true, type: "all" })) {
+      if (!(await meta.match(ENGINE_SCRIPT + id))) await meta.put(ENGINE_SCRIPT + id, new Response(HASHES["/manifold.js"]));
+    }
+  } catch {
+    // Not known, then: the .wasm comes from the server.
+  }
+}
+
+async function engineScriptOf(clientId) {
+  if (!clientId) return null;
+  if (engineScripts.has(clientId)) return engineScripts.get(clientId);
+  try {
+    const written = await (await caches.open(META_CACHE)).match(ENGINE_SCRIPT + clientId);
+    return written ? await written.text() : null;
+  } catch {
+    return null;
+  }
+}
+
+// The boolean engine: manifold.js and manifold.wasm only work with each other. The script comes fresh, or from the store
+// where the connection hangs. The .wasm is the one a kept version has stored beside the very script the page runs, else
+// the server's or none: with a stored one of another version the engine would not start, or go wrong.
+async function engineFile(event, path) {
+  const { request, clientId } = event;
   if (path === "/manifold.js" && clientId) {
-    const response = await networkFirst(request, path, own ? ENGINE_TIMEOUT_MS : 0);
-    ownEngineScripts.delete(clientId);
-    ownEngineScripts.set(clientId, isOwnScript(path, response.clone(), stored).catch(() => undefined));
-    if (ownEngineScripts.size > 50) ownEngineScripts.delete(ownEngineScripts.keys().next().value);
+    const stored = await caches.match(path, { cacheName: CACHE });
+    const response = await networkFirst(request, path, stored && (await isOwnFile(path, stored)) ? ENGINE_TIMEOUT_MS : 0);
+    event.waitUntil(rememberEngineScript(clientId, response.clone()));
     return response;
   }
-  const known = await ownEngineScripts.get(clientId);
-  if (known === false) return fetch(request);
-  return own && known ? stored : networkFirst(request, path, 0);
+  const script = path === "/manifold.wasm" ? await engineScriptOf(clientId) : null;
+  if (!script) return networkFirst(request, path, 0);
+  const others = (await caches.keys()).filter((name) => name.startsWith("layerling-") && name !== META_CACHE && name !== FONT_CACHE && name !== GUIDE_CACHE && name !== CACHE);
+  for (const name of [CACHE, ...others]) {
+    const beside = await caches.match("/manifold.js", { cacheName: name });
+    const ofThisVersion = name === CACHE && script === HASHES["/manifold.js"];
+    if (!ofThisVersion && !(beside && (await hashOf(beside)) === script)) continue;
+    const stored = await caches.match(path, { cacheName: name });
+    if (!stored) continue;
+    // Stored as a server in between had changed it: the server is asked first, offline it is all there is.
+    if (name === CACHE && !(await isOwnFile(path, stored))) return networkFirst(request, path, 0);
+    return stored;
+  }
+  // No kept version has it: the server's, as long as that is still the one beside this script.
+  const now = await fetch("/manifold.js", { cache: "no-cache" }).catch(() => null);
+  return now && now.ok && (await hashOf(now)) !== script ? Response.error() : fetch(request);
 }
 
 // The Japanese typeface: stored by the first fetch, and from then on served from here. The files
@@ -409,7 +458,7 @@ self.addEventListener("fetch", (event) => {
   } else if (isImmutable(url.pathname)) {
     event.respondWith(storedFirst(request, url.pathname));
   } else if (PRECACHED.has(url.pathname) && url.pathname.startsWith("/manifold.")) {
-    event.respondWith(engineFile(request, url.pathname, event.clientId));
+    event.respondWith(engineFile(event, url.pathname));
   } else if (PRECACHED.has(url.pathname) || GUIDE_FILES.has(url.pathname)) {
     event.respondWith(networkFirst(request, url.pathname));
   }
