@@ -2409,7 +2409,7 @@ function skadisPartProperties(
           const nextFlush = value === "flush";
           const nextWidth = nextFlush ? T_CLIP_FLUSH_WIDTH : T_CLIP_HEAD_WIDTH;
           const nextDepth = tClipLength(nextFlush, board);
-          onUpdate({ width: nextWidth, depth: nextDepth, size: resizedShapeSize(nextWidth, nextDepth) }, { resizeAxis: "width" });
+          onUpdate({ width: nextWidth, depth: nextDepth, size: resizedShapeSize(nextWidth, nextDepth) }, { resizeAxis: "width", angle: true });
         },
       },
       {
@@ -2444,7 +2444,7 @@ function skadisPartProperties(
       ],
       onChange: (value) => {
         const next = value === "lite" ? (snap ? OPEN_GRID_SNAP_LITE : OPEN_GRID_LITE) : snap ? OPEN_GRID_SNAP_FULL : OPEN_GRID_FULL;
-        onUpdate({ depth: next }, { resizeAxis: "depth" });
+        onUpdate({ depth: next }, { resizeAxis: "depth", angle: true });
       },
     };
     if (snap) return [skadisPartChoice(shape, onUpdate, workspace), typeRow];
@@ -2568,7 +2568,7 @@ function skadisPartProperties(
         hint: t("skadis.joinerBoardHint"),
         onChange: (value) => {
           const next = normalizeSkadisBoard(value);
-          onUpdate({ skadisBoard: next, depth: plate + next }, { resizeAxis: "depth" });
+          onUpdate({ skadisBoard: next, depth: plate + next }, { resizeAxis: "depth", angle: true });
         },
       },
       {
@@ -4589,12 +4589,13 @@ function getShapePropertiesWithAppLimits(
     };
     // A screw size sets shaft, head and its depth or angle at once (ISO 273, DIN 974-1, ISO 15065); the length stays.
     const holeKind = shape.kind;
+    // Set by a table it takes no other size along ("Keep proportions"): the length grew with the head.
     const applyScrewHoleSize = (value: string) => {
       if (!isScrewHoleSize(value, holeKind)) return;
       const fields = screwHoleFields(holeKind, value, shape.height);
       // A slot keeps its length: only the head changes.
-      if (slot) onUpdate({ ...fields, ...slotSize(fields.width, slot.length) }, { resizeAxis: "width" });
-      else onUpdate({ ...fields, ...widthPatch(fields.width), depth: fields.depth, size: resizedShapeSize(fields.width, fields.depth) }, { resizeAxis: "width" });
+      if (slot) onUpdate({ ...fields, ...slotSize(fields.width, slot.length) }, { resizeAxis: "width", angle: true });
+      else onUpdate({ ...fields, ...widthPatch(fields.width), depth: fields.depth, size: resizedShapeSize(fields.width, fields.depth) }, { resizeAxis: "width", angle: true });
     };
     const screwHoleSize = screwHoleSizeFor(holeKind, {
       width: head,
@@ -4688,8 +4689,8 @@ function getShapePropertiesWithAppLimits(
         value: Boolean(slot),
         onChange: (value: boolean) => {
           const roundHead = Math.min(width, depth);
-          if (value) onUpdate({ screwHoleSlot: true, width: roundHead * 2, depth: roundHead, size: resizedShapeSize(roundHead * 2, roundHead) }, { resizeAxis: "width" });
-          else onUpdate({ screwHoleSlot: undefined, width: roundHead, depth: roundHead, size: resizedShapeSize(roundHead, roundHead) }, { resizeAxis: "width" });
+          if (value) onUpdate({ screwHoleSlot: true, width: roundHead * 2, depth: roundHead, size: resizedShapeSize(roundHead * 2, roundHead) }, { resizeAxis: "width", angle: true });
+          else onUpdate({ screwHoleSlot: undefined, width: roundHead, depth: roundHead, size: resizedShapeSize(roundHead, roundHead) }, { resizeAxis: "width", angle: true });
         },
       },
       ...(slot
@@ -4717,7 +4718,7 @@ function getShapePropertiesWithAppLimits(
     const applySize = (value: string) => {
       if (!isFinishingWasherSize(value)) return;
       const fields = finishingWasherFields(value);
-      onUpdate({ ...fields, ...widthPatch(fields.width), depth: fields.depth, size: resizedShapeSize(fields.width, fields.depth) }, { resizeAxis: "width" });
+      onUpdate({ ...fields, ...widthPatch(fields.width), depth: fields.depth, size: resizedShapeSize(fields.width, fields.depth) }, { resizeAxis: "width", angle: true });
     };
     const size = finishingWasherSizeFor({ width, height: shape.height, screwHoleShaft: measures.shaft * 2, screwHoleHeadDepth: measures.seatDepth, screwHoleAngle: angle });
     return [
@@ -6946,7 +6947,7 @@ function getShapePropertiesWithAppLimits(
     const applyNutPocket = (value: string) => {
       if (!isNutPocketSize(value)) return;
       const pocket = nutPocketFields(value, flat);
-      onUpdate({ ...widthPatch(pocket.width), depth: pocket.depth, size: resizedShapeSize(pocket.width, pocket.depth), height: pocket.height }, { resizeAxis: "width" });
+      onUpdate({ ...widthPatch(pocket.width), depth: pocket.depth, size: resizedShapeSize(pocket.width, pocket.depth), height: pocket.height }, { resizeAxis: "width", angle: true });
     };
     const nutPocketProperty: ShapePropertyConfig[] = Math.round(sides) === 6
       ? [{
@@ -8983,7 +8984,8 @@ function getShapePropertiesWithAppLimits(
         depth: next.depth,
         size: Math.max(next.width, next.depth),
         centerHoleSize: normalizeGearCenterHoleSize(shape.centerHoleSize, next.width, next.depth, shape.toothSize, profile),
-      }, { resizeAxis: "width" });
+        // Teeth, a rim or a worm's starts change the size at the same module: the thickness stays, "Keep proportions" or not.
+      }, nextModule === module ? { resizeAxis: "width", angle: true } : { resizeAxis: "width" });
     };
     const setGearWidth = (value: number) => {
       if (gearType === "rack") return setInvoluteSize(rackModule(value, teeth));

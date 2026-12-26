@@ -114,3 +114,40 @@ describe("audit gp35-38: a section of a transition keeps to its place between it
     expect(widths()).toEqual([12, 30]);
   });
 });
+
+describe("audit gp35-38: a size chosen from a table takes no other measure along with Keep proportions", () => {
+  const cases: Array<[string, () => WorkplaneShape, () => void]> = [
+    ["a nut pocket", () => make("polygon", { sides: 6 }), () => choose("M3")],
+    ["a screw hole's size", () => make("countersink", {}, { height: 20 }), () => choose("M8")],
+    ["a finishing washer's size", () => make("finishingWasher"), () => choose("M6")],
+    ["a T-clip's type", () => make("skadisTClip"), () => choose("flush")],
+    ["an openGrid board's type", () => make("skadisOpenGrid"), () => choose("lite")],
+    ["a joiner's board", () => make("skadisJoiner"), () => type("skadisBoard", "4")],
+    ["a gear's teeth", () => make("gear", { gearType: "involute" }), () => type("teeth", "30")],
+  ];
+  it.each(cases)("%s", (_name, start, change) => {
+    const before = start();
+    open(before);
+    change();
+    const free = size();
+    expect(free).not.toEqual([before.width, before.depth, before.height].map((value) => Math.round(value * 1000) / 1000));
+    open(before, true);
+    change();
+    expect(size()).toEqual(free);
+  });
+
+  it("a hole made a slot keeps its height", () => {
+    const before = make("counterbore");
+    open(before, true);
+    const toggle = [...host!.querySelectorAll<HTMLElement>("label.check-property")].find((entry) => /slot/i.test(entry.textContent!))!.querySelector("input")!;
+    act(() => toggle.click());
+    expect(size()).toEqual([before.width * 2, before.width, before.height]);
+  });
+
+  it("a width typed still scales the rest", () => {
+    const before = make("polygon", { sides: 6 });
+    open(before, true);
+    type("width", String(before.width * 2));
+    expect(latest.height).toBeCloseTo(before.height * 2, 3);
+  });
+});
