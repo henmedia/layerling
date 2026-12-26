@@ -27772,6 +27772,7 @@ export function LayerlingEditor({
           material,
           params.infillPercent === undefined ? DEFAULT_INFILL_PERCENT : (params.infillPercent as number),
           params.walls === undefined ? DEFAULT_WALLS : (params.walls as number),
+          volume.parts,
         );
         return {
           scope: requestedIds.length ? "ids" : pickIds.length ? "selection" : "design",
