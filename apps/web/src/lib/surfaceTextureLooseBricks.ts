@@ -156,6 +156,8 @@ export function looseBricks(runtime: ManifoldToplevel, positions: ArrayLike<numb
   findCorners(walls, wallOf, I, point);
 
   const made: CrossSection[] = [];
+  /** What is kept while the bricks are laid (`made` is given back after each). */
+  const kept: CrossSection[] = [];
   const keep = (section: CrossSection) => {
     made.push(section);
     return section;
@@ -196,11 +198,24 @@ export function looseBricks(runtime: ManifoldToplevel, positions: ArrayLike<numb
     const masked = maskTest(s.masks);
 
     const patches = s.brickPlaster > 0 && flats.length ? crumbled(runtime, keep, flats, s) : null;
+    // What is bare in a course, kept for the bricks beside each other in it: cut out of a whole wall's ragged edges for
+    // every brick anew, it took seconds.
+    const rows = new Map<string, CrossSection>();
     /** Whether a rectangle of a wall shows where the plaster is gone. */
     const shows = (id: number, u0: number, v0: number, u1: number, v1: number) => {
-      const spot = boxed(runtime, u0, v0, u1, v1);
       const bare = patches?.bare.get(id);
-      return Boolean(spot && bare && !keep(bare.intersect(keep(spot))).isEmpty());
+      if (!bare || bare.isEmpty()) return false;
+      const key = `${id}|${v0}|${v1}`;
+      let row = rows.get(key);
+      if (!row) {
+        const { min, max } = bare.bounds();
+        const band = boxed(runtime, min[0] - 1, v0, max[0] + 1, v1);
+        if (!band) return false;
+        kept.push(band, (row = bare.intersect(band)));
+        rows.set(key, row);
+      }
+      const spot = boxed(runtime, u0, v0, u1, v1);
+      return Boolean(spot && !keep(row.intersect(keep(spot))).isEmpty());
     };
     const bricks: LooseBrick[] = [];
     for (const { wall, id, whole, min, max } of flats) {
@@ -261,7 +276,7 @@ export function looseBricks(runtime: ManifoldToplevel, positions: ArrayLike<numb
     }
     return { bricks, curved, tooMany: false, plaster: patches ? plasterOver(runtime, flats, laid, patches, bricks, s) : null };
   } finally {
-    made.forEach((section) => section.delete());
+    [...made, ...kept].forEach((section) => section.delete());
   }
 }
 
@@ -520,18 +535,27 @@ function crumbled(runtime: ManifoldToplevel, keep: (section: CrossSection) => Cr
     const { min, max } = flats[at].free.isEmpty() ? { min: [0, 0], max: [0, 0] } : flats[at].free.bounds();
     return roundCorners({ id: flats[at].id, outline: patchOutline(min[0] + h(1) * (max[0] - min[0]), min[1] + h(2) * (max[1] - min[1]), radius * (0.5 + h(3)), k, s.seed) }, walls);
   });
-  const bareWith = (count: number) => new Map<number, CrossSection | null>(flats.map(({ id, free }) => {
-    const outlines = all.slice(0, count).flat().filter((patch) => patch.id === id).map(({ outline }) => outline);
-    return [id, outlines.length ? keep(keep(new runtime.CrossSection(outlines, "NonZero")).intersect(free)) : null];
+  type Bare = ReadonlyMap<number, CrossSection | null>;
+  /** The bare of `count` patches; those of `from` first ones are in `known` already, so no patch is joined twice. */
+  const bareWith = (count: number, from: number, known: Bare): Bare => new Map(flats.map(({ id, free }) => {
+    const outlines = all.slice(from, count).flat().filter((patch) => patch.id === id).map(({ outline }) => outline);
+    const before = known.get(id) ?? null;
+    if (!outlines.length) return [id, before];
+    const more = keep(keep(new runtime.CrossSection(outlines, "NonZero")).intersect(free));
+    return [id, before ? keep(before.add(more)) : more];
   }));
-  const share = (bare: ReadonlyMap<number, CrossSection | null>) => [...bare.values()].reduce((sum, section) => sum + (section?.area() ?? 0), 0) / Math.max(total, 1e-9);
-  let lo = 1, hi = PATCHES_MAX;
+  const share = (bare: Bare) => [...bare.values()].reduce((sum, section) => sum + (section?.area() ?? 0), 0) / Math.max(total, 1e-9);
+  // The smallest count that is enough: too few are bare with `lo - 1`, `under`.
+  let lo = 1, hi = PATCHES_MAX, under: Bare = new Map(), enough: Bare | null = null;
+  // About as many as cover the share, laid at random over each other.
+  let middle = Math.max(1, Math.min(PATCHES_MAX - 1, Math.ceil((-Math.log(s.brickPlaster) * total) / (3.7 * radius * radius))));
   while (lo < hi) {
-    const middle = (lo + hi) >> 1;
-    if (share(bareWith(middle)) < 1 - s.brickPlaster) lo = middle + 1;
-    else hi = middle;
+    const bare = bareWith(middle, lo - 1, under);
+    if (share(bare) < 1 - s.brickPlaster) [lo, under] = [middle + 1, bare];
+    else [hi, enough] = [middle, bare];
+    middle = (lo + hi) >> 1;
   }
-  return { list: all.slice(0, lo).flat(), bare: bareWith(lo) };
+  return { list: all.slice(0, lo).flat(), bare: enough ?? bareWith(lo, lo - 1, under) };
 }
 
 /** The layer of plaster, without its patches and without the bricks, as triangles in the inside frame; null when nothing is left. */
@@ -561,7 +585,10 @@ function plasterOver(runtime: ManifoldToplevel, flats: readonly Flat[], laid: Re
     });
     if (!slabs.length) return null;
     const wallOf = new Map(flats.map(({ id, wall }) => [id, wall]));
-    const off = patches.list.map(({ id, outline }) => pulled(keep(new runtime.CrossSection([outline], "NonZero")), wallOf.get(id)!, -2 * PLASTER_EMBED, high + 1));
+    // A wall's patches as one outline: hundreds of them, each pulled out and joined in space, took most of the time.
+    const outlines = new Map<number, Vec2[][]>();
+    for (const { id, outline } of patches.list) outlines.set(id, [...(outlines.get(id) ?? []), outline]);
+    const off = [...outlines].map(([id, rings]) => pulled(keep(new runtime.CrossSection(rings, "NonZero")), wallOf.get(id)!, -2 * PLASTER_EMBED, high + 1));
     for (const { center, u, v, n, size: [w, h, d], outline } of bricks) {
       // Smaller all round but at its back, which lies in the wall.
       const lap = Math.min(PLASTER_LAP, d / 4);
