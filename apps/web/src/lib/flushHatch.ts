@@ -1400,7 +1400,7 @@ export function flushHatchTexture(size = 32): THREE.DataTexture {
 }
 
 /** How many screen pixels one period of the stripes covers, measured along the face's own axes, before the steps. */
-const FLUSH_HATCH_PERIOD_PIXELS = 18;
+const FLUSH_HATCH_PERIOD_PIXELS = 30;
 /** Leaves the step once the period is this much finer or coarser: more than half a step, so nothing flips at a border. */
 const FLUSH_HATCH_STEP_HOLD = 0.6;
 

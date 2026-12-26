@@ -57,17 +57,17 @@ describe("the stripes of flush faces (Discussion #2406)", () => {
       const camera = new THREE.PerspectiveCamera(45, 1.5);
       camera.position.copy(pivot).add(new THREE.Vector3(0, 0.6, 0.8).multiplyScalar(distance));
       const pixels = spacingOfView(camera, pivot) / ((2 * distance * Math.tan(Math.PI / 8)) / 800);
-      expect(pixels).toBeGreaterThan(12);
-      expect(pixels).toBeLessThan(26);
+      expect(pixels).toBeGreaterThan(19);
+      expect(pixels).toBeLessThan(46);
     }
     for (const zoom of [0.2, 1, 3, 11, 60]) {
       const pixels = spacingOfView(new THREE.OrthographicCamera(-300, 300, 200, -200), pivot) * 2;
-      expect(pixels).toBeGreaterThan(12);
-      expect(pixels).toBeLessThan(26);
+      expect(pixels).toBeGreaterThan(19);
+      expect(pixels).toBeLessThan(46);
       const near = new THREE.OrthographicCamera(-300, 300, 200, -200);
       near.zoom = zoom;
-      expect(spacingOfView(near, pivot) * zoom * 2).toBeGreaterThan(12);
-      expect(spacingOfView(near, pivot) * zoom * 2).toBeLessThan(26);
+      expect(spacingOfView(near, pivot) * zoom * 2).toBeGreaterThan(19);
+      expect(spacingOfView(near, pivot) * zoom * 2).toBeLessThan(46);
     }
   });
 
@@ -75,7 +75,7 @@ describe("the stripes of flush faces (Discussion #2406)", () => {
     const pivot = new THREE.Vector3();
     const camera = new THREE.PerspectiveCamera(45, 1.5);
     // The distance at which the width stands exactly between two steps.
-    const border = (800 * 2 ** 2.5) / 18 / (2 * Math.tan(Math.PI / 8));
+    const border = (800 * 2 ** 2.5) / 30 / (2 * Math.tan(Math.PI / 8));
     const found = new Set<number>();
     for (let turn = 0; turn < 60; turn += 1) {
       camera.position.setFromSphericalCoords(border * (1 + (turn % 2 ? 1e-6 : -1e-6)), 0.3 + turn / 40, turn / 5);
