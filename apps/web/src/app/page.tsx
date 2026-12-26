@@ -5279,6 +5279,7 @@ export default function Home() {
     });
     for (let index = 0; index < entries.length; index += 1) {
       setDashboardNotice(t("notice.restoringBackup", { index: index + 1, total: entries.length }));
+      let restoreSidecars: (() => void) | null = null;
       try {
         const design = readBackupDesign(bytes, entries[index]);
         const { importLylProject } = await loadLylProject();
@@ -5316,11 +5317,15 @@ export default function Home() {
             const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
             // Before the save, which packs these values with the design. The card's own are replaced, none kept: what an
             // emptied card still had beside it is not the backup's (Antigravity round 28), as for a version taken below.
+            const beforeSides = designStorageValues(refilled.id);
             writeDesignView(refilled.id, restored.view ?? null);
             writeReplacedSidecars(refilled.id, restored);
+            const writtenSides = designStorageValues(refilled.id);
+            restoreSidecars = () => writeDesignStorageValues(beforeSides, { written: writtenSides });
             serverPartsOf(refilled.id).replaced();
             const saved = await saveProjectShapes(refilled.id, entry, projectShapeSaveContext(refilled), restoreSaveOptions());
             if (await deletedMeanwhile(refilled.id)) {
+              restoreSidecars = null;
               notKept += 1;
               continue;
             }
@@ -5329,6 +5334,7 @@ export default function Home() {
               delete next[refilled.id];
               return next;
             });
+            restoreSidecars = null;
             if (saved.historyTrimmed) restoredHistoryTrimmed.push({ name: refilled.name, ...saved.historyTrimmed });
             clearUnsavedProject(refilled.id, now);
             warnOfNewerDesign(refilled.name, restored.savedWithNewerVersion);
@@ -5404,6 +5410,7 @@ export default function Home() {
         warnOfNewerDesign(project.name, restored.savedWithNewerVersion);
         await showRestored(project, false, thumbnail, restored.shapes.length);
       } catch (error) {
+        restoreSidecars?.();
         if (error instanceof BackupTooLargeError) {
           if (toServer) void refreshSharedProjects();
           setDashboardNotice(error.message);
@@ -5417,6 +5424,7 @@ export default function Home() {
       const choice = await new Promise<BackupDiffersChoice>((resolve) => setBackupDiffersAsk({ names: differing.map((one) => one.name), resolve }));
       if (choice === "skip") alreadyThere += differing.length;
       for (const { index, card: asked, name } of choice === "skip" ? [] : differing) {
+        let restoreSidecars: (() => void) | null = null;
         try {
           // As it is after the question, which can stand open for long. One deleted meanwhile is not brought back.
           const found = cardsNow().find((project) => project.id === asked.id);
@@ -5458,10 +5466,14 @@ export default function Home() {
           const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
           // The version from the backup with what it kept beside it, and nothing of the replaced one's: what was added
           // after the backup (a saved view, a named selection, a measurement) goes with the version it belonged to.
+          const beforeSides = designStorageValues(taken.id);
           writeDesignView(taken.id, restored.view ?? null);
           writeReplacedSidecars(taken.id, restored);
+          const writtenSides = designStorageValues(taken.id);
+          restoreSidecars = () => writeDesignStorageValues(beforeSides, { written: writtenSides });
           serverPartsOf(taken.id).replaced();
           const saved = await saveProjectShapes(taken.id, entry, projectShapeSaveContext(taken), restoreSaveOptions());
+          restoreSidecars = null;
           if (choice === "replace" && await deletedMeanwhile(taken.id)) {
             notKept += 1;
             continue;
@@ -5485,6 +5497,7 @@ export default function Home() {
           warnOfNewerDesign(taken.name, restored.savedWithNewerVersion);
           await showRestored(taken, choice === "replace", design.thumbnail, restored.shapes.length);
         } catch (error) {
+          restoreSidecars?.();
           if (error instanceof BackupTooLargeError) {
             if (toServer) void refreshSharedProjects();
             setDashboardNotice(error.message);
