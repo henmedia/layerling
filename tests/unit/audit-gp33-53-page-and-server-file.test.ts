@@ -259,6 +259,9 @@ async function elsewhere(change: (held: Held) => void | Promise<void>, more: obj
 }
 
 async function openStartPage(ready = ".project-card", strict = false) {
+  // One page at a time: one left standing went on writing its designs into the list of every later test.
+  await act(async () => root?.unmount());
+  host?.remove();
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
@@ -1827,7 +1830,7 @@ describe("Audit gp33-126: another design takes the open one's place", () => {
   }
   const capture = (picture: string) => { (window as unknown as { layerlingCaptureCanvasAsync: () => Promise<string> }).layerlingCaptureCanvasAsync = async () => picture; };
 
-  it("left without any picture of it: it says no more that it is sending, and the change goes once the design is opened again (gp37)", async () => {
+  it.each([false, true])("left without any picture of it: it says no more that it is sending, and the change goes once the design is opened again (gp37, page loaded again: %s)", async (again) => {
     capture("");
     await openStartPage();
     await openCard();
@@ -1838,6 +1841,7 @@ describe("Audit gp33-126: another design takes the open one's place", () => {
     expect(await saysItWillSend(id)).toBe(false);
     capture(PICTURE);
     await home2();
+    if (again) await reload("/");
     await tab("dashboard.tabServer");
     await openCard();
     expect(here()).toBe("a30 [] []");

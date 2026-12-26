@@ -228,6 +228,6 @@ describe("Audit gp35r-F cross-read regressions", () => {
     expect(editor).not.toMatch(/^\s*import\b.*drawingTextOutlines/m);
     expect(editor).toContain("await buildDrawing(source, source.shapes, title, info, printPaper, format === \"pdf\")");
     expect(editor).toContain("await buildDrawing(source, source.shapes, projectName, { dimensions: [] }, \"A4\", false)");
-    expect(editor).toMatch(/outlineForPdf\s*\?\s*\(await import\("@\/lib\/drawingTextOutlines"\)\)\.drawingTextOutliner\(getLanguage\(\)\)\s*:\s*null/);
+    expect(editor).toMatch(/outlineForPdf\s*\?\s*\(await loadProgramPart\(\(\) => import\("@\/lib\/drawingTextOutlines"\)\)\)\.drawingTextOutliner\(getLanguage\(\)\)\s*:\s*null/);
   });
 });
