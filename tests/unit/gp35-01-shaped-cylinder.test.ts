@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { shapeMeshFootprint } from "@/components/SketchWorkspace";
 import { makeShapeFromAsset } from "@/lib/shapeCatalog";
 import { shapeDefaultsAsset } from "@/lib/shapeDefaults";
-import { createShapedCylinderGeometry, shapedHeightForEdge, type ShapedCylinderFields } from "@/lib/shapedCylinder";
+import { createShapedCylinderGeometry, rimArc, shapedCylinderPlan, shapedHeightForEdge, type ShapedCylinderFields } from "@/lib/shapedCylinder";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** Thirty-fifth whole-project check, package 01: the shaped cylinder (Discussion #3065). */
@@ -37,6 +37,18 @@ describe("a long shaped cylinder", () => {
     expect(Math.abs(body.depth - depth)).toBeLessThan(0.02);
     expect(Math.abs(body.height - height)).toBeLessThan(0.01);
     expect(body.folded).toBeLessThan(1e-5);
+  });
+});
+
+describe("the rim of a deep dish", () => {
+  it("touches the face: the search for the place no longer swings past it to and fro", () => {
+    const fields = { shapedTop: -59.55, shapedTopRim: 32.93, shapedBottomRim: 40.08 };
+    const plan = shapedCylinderPlan({ width: 85, depth: 85.62, height: 69 }, { ...fields, shapedBottom: 29.24 });
+    const face = { bulge: plan.top, outline: plan.outline };
+    for (const r of [plan.topRim, 25, 33]) for (const p of plan.outer) {
+      const arc = rimArc(face, p, p.into, r);
+      expect(Math.hypot(arc.x - arc.cx - r * arc.nx, arc.z - arc.cz - r * arc.nz)).toBeLessThan(1e-5);
+    }
   });
 });
 

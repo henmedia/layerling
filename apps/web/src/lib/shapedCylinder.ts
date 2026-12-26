@@ -395,15 +395,23 @@ export function rimArc(face: Face, p: Point, into: Point, r: number): RimArc {
   let x = cx;
   let z = cz;
   let at = faceAt(face, x, z);
+  // Each step goes as far as the last two say: on a dished face plain steps swing to and fro, for up to 40 rounds, and on a
+  // deep one with a large rim they never came to rest.
+  let [stepX, stepZ, share] = [0, 0, 1];
   for (let round = 0; round < (face.bulge === 0 || r === 0 ? 0 : 40); round += 1) {
     const long = Math.hypot(at.gx, 1, at.gz);
-    const nextX = cx - (r * at.gx) / long;
-    const nextZ = cz - (r * at.gz) / long;
-    const moved = Math.hypot(nextX - x, nextZ - z);
-    x = nextX;
-    z = nextZ;
+    const wayX = cx - (r * at.gx) / long - x;
+    const wayZ = cz - (r * at.gz) / long - z;
+    if (round > 0) {
+      const [turnX, turnZ] = [wayX - stepX, wayZ - stepZ];
+      const square = turnX * turnX + turnZ * turnZ;
+      if (square > 0) share = clamp((-share * (stepX * turnX + stepZ * turnZ)) / square, 0.2, 2);
+    }
+    [stepX, stepZ] = [wayX, wayZ];
+    x += share * wayX;
+    z += share * wayZ;
     at = faceAt(face, x, z);
-    if (moved < 1e-7) break;
+    if (Math.hypot(wayX, wayZ) < 1e-7) break;
   }
   const long = Math.hypot(at.gx, 1, at.gz);
   const ny = 1 / long;
