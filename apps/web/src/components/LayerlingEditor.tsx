@@ -13309,7 +13309,7 @@ export function LayerlingEditor({
   /** How long the bodies are along x and along z (the depth), as the flexi tool cuts them. */
   const flexiExtent = useCallback((targets: WorkplaneShape[]) => {
     const bounds = boundsForShapes(targets);
-    return { x: bounds.maxX - bounds.minX, z: bounds.maxZ - bounds.minZ };
+    return { x: bounds.maxX - bounds.minX, y: bounds.maxY - bounds.minY, z: bounds.maxZ - bounds.minZ };
   }, []);
 
   const startFlexiTool = useCallback(() => {
@@ -33376,7 +33376,7 @@ export function LayerlingEditor({
               const endMax = Math.max(1, Math.floor(nextLength / 2));
               // Another way of bending suggests its own joints and angle.
               const turned = patch.bend && patch.bend !== current.bend
-                ? { joints: patch.bend === "fold" ? automaticFoldJoints(nextLength) : automaticFlexiJoints(nextLength, nextAxis === "x" ? extent.z : nextAxis === "z" ? extent.x : Math.min(extent.x, extent.z)), swing: patch.bend === "fold" ? DEFAULT_FLEXI_FOLD : FLEXI_DEFAULTS.swing }
+                ? { joints: patch.bend === "fold" ? automaticFoldJoints(nextLength, extent.y, current.clearance) : automaticFlexiJoints(nextLength, nextAxis === "x" ? extent.z : nextAxis === "z" ? extent.x : Math.min(extent.x, extent.z)), swing: patch.bend === "fold" ? DEFAULT_FLEXI_FOLD : FLEXI_DEFAULTS.swing }
                 : {};
               const next = { ...current, ...turned, ...patch, error: null };
               return { ...next, start: Math.min(next.start, endMax), end: Math.min(next.end, endMax) };

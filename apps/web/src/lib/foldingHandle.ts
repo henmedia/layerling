@@ -59,10 +59,17 @@ function clamp(value: number, min: number, max: number) {
 }
 
 const hundredth = (value: number) => Math.round(value * 100) / 100;
+const hundredthUp = (value: number) => Math.ceil(value * 100 - 1e-9) / 100;
+const hundredthDown = (value: number) => Math.floor(value * 100 + 1e-9) / 100;
+
+/** The smallest thickness that leaves room for the smallest pin, its play and the eye's ring on both sides. */
+export function foldingHandleMinThickness(play: number) {
+  return Math.max(FOLDING_HANDLE_LIMITS.thickness.min, hundredthUp(FOLDING_HANDLE_LIMITS.pin.min + 2 * play + 2 * FOLDING_HANDLE_MIN_RING));
+}
 
 /** The largest pin that leaves the eye its ring: the thickness less the play round the pin and a ring on each side. */
 export function foldingHandleMaxPin(thickness: number, play: number) {
-  return clamp(hundredth(thickness - 2 * play - 2 * FOLDING_HANDLE_MIN_RING), FOLDING_HANDLE_LIMITS.pin.min, FOLDING_HANDLE_LIMITS.pin.max);
+  return clamp(hundredthDown(thickness - 2 * play - 2 * FOLDING_HANDLE_MIN_RING), FOLDING_HANDLE_LIMITS.pin.min, FOLDING_HANDLE_LIMITS.pin.max);
 }
 
 /** The shortest reach: the eye, a little arm, and the bar. */
@@ -83,8 +90,8 @@ export function normalizeFoldingHandleSettings(value?: Partial<Record<keyof Fold
     return clamp(Number.isFinite(parsed) ? parsed : FOLDING_HANDLE_DEFAULTS[key], limits.min, limits.max);
   };
   const mount = FOLDING_HANDLE_MOUNTS.includes(value.mount as FoldingHandleMount) ? (value.mount as FoldingHandleMount) : FOLDING_HANDLE_DEFAULTS.mount;
-  const thickness = number("thickness");
   const play = number("play");
+  const thickness = Math.max(number("thickness"), foldingHandleMinThickness(play));
   const grip = number("grip");
   return {
     mount,
