@@ -32,7 +32,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, גם לאורך קשת מעגלית או עקומה משלכם, {{ui:shape.braille}}, ה-{{ui:shape.nameTag}}, ה-{{ui:shape.iconTag}} וה-{{ui:shape.qrCode}}. עוד ב-[טקסט](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, ה-{{ui:shape.knurl}} לאחיזה, {{ui:shape.patties}}, לוח עם דגם לסטנסילים ולחותמות, ו-{{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** ה-{{ui:shape.ruler}}, שהוא כלי מדידה בלבד ואינו מופיע לעולם בייצוא.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (בתשעה סגנונות לחלונות, דלתות, גגות ושלטים), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} ו-{{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (בתשעה סגנונות לחלונות, דלתות, גגות ושלטים), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} ו-{{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** לבני הרכבה בפסיעת הבליטות המקובלת בכל גודל: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, שיפועים, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}} וכן לבנים גדולות ומיני.
 
 אפשר לקבל משולש בשתי דרכים: ה-{{ui:shape.polygon}} עם שלוש צלעות הוא משולש שווה שוקיים, ה-«Roof» של Tinkercad, וה-{{ui:shape.wedge}} הוא משולש ישר זווית. שניהם מנסרות משולשות אמיתיות. לחור משולש, שכפלו את הצורה, הקטינו את העותק, סמנו אותו כחור ויישרו אותו עם {{ui:editor.tool.centerOnWorkplane}} או {{ui:editor.tool.align}}. {{ui:editor.tool.align}} ממרכז {{ui:shape.polygon}} תלת-צלעי על המרכז הגאומטרי שלו ולא על תיבת התוחמת, בעוד {{ui:editor.tool.centerOnWorkplane}} ו-{{ui:shape.wedge}} משתמשים בתיבת התוחמת, התיבה הקטנה ביותר שמקיפה את הצורה, ולכן ריבוע שחצוי עדיין נחשב לריבוע שלם. חיפוש הפקודות ([[Ctrl]]+[[K]]) מוצא את שתי הצורות גם תחת «triangle», ואת המצולע תחת «roof». מאפייני הטריז מציגים גם את {{ui:prop.wedgeAngle}}, זווית השיפוע שלו ביחס למשטח. הקלידו זווית והגובה משתנה בהתאם באותו רוחב, וזה שימושי להגדרת מישור עבודה של פאה בזווית.
@@ -554,6 +554,18 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 כל פרופיל הוא גוף מדויק: אפשר לעגל ולקטום את הקצוות שלו, וייצוא STEP כותב אותו ככזה.
 
 ![שבעת הפרופילים זה לצד זה: I, ‏T, ‏U, ‏Z ו-L, פס DIN והפרופיל המחורץ.](shot:profile-bar)
+
+## פח גלי
+
+{{ui:shape.corrugatedSheet}} תחת {{ui:library.section.architecture}} מיועד לגגות ולקירות של דגמי בתים, האנגרים ומחסנים. {{ui:prop.corrugatedType}} בוחר את החתך: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} או {{ui:corrugated.seam}}.
+
+- {{ui:prop.width}} ו-{{ui:prop.height}} הם המידות החיצוניות של החתך, {{ui:prop.length}} נמדד לאורך הגלים. {{ui:prop.corrugatedThickness}} הוא עובי הפח עצמו.
+- {{ui:prop.corrugatedPitch}} הוא המרחק מפסגה אחת לבאה אחריה. לרוחב נכנס תמיד מספר שלם, ולכן הפח נבנה במרווח הקרוב ביותר שמתאים; השורה שמתחת להגדרה מציגה אותו. שני הקצוות מסתיימים שטוח: הניחו שני פחים זה לצד זה והדוגמה ממשיכה.
+- גלים קטנים מודפסים בשכיבה. העמידו פח עם גלים גדולים על קצהו, אחרת הפסגות צריכות תמיכות.
+
+הפח הוא גוף מדויק: אפשר לחתוך בו חורים ולעגל את הקצוות שלו, וייצוא STEP כותב אותו כך.
+
+![ארבעת הפחים זה לצד זה: גל, טרפזי, מצולע ותפר עומד.](shot:corrugated-sheet)
 
 ## גליל מתעצב
 

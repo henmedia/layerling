@@ -32,7 +32,7 @@ Hvad biblioteket tilbyder:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, også langs en cirkelbue eller din egen kurve, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} og {{ui:shape.qrCode}}. Mere i [Tekst](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} til greb, {{ui:shape.patties}}, en plade med mønster til skabeloner og stempler, og {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, som kun er et måleværktøj og aldrig vises i en eksport.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i ni stilarter til vinduer, døre, tage og skilte), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} og {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i ni stilarter til vinduer, døre, tage og skilte), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} og {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** byggeklodser med de almindelige knopper i alle størrelser: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, skråklodser, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}} samt store og mini-klodser.
 
 Du får en trekant på to måder: {{ui:shape.polygon}} med tre sider er en ligebenet trekant, Tinkercads "Roof", og {{ui:shape.wedge}} er en retvinklet trekant. Begge er ægte trekantede prismer. For et trekantet hul, kopier formen, gør kopien mindre, markér den som et hul og justér den med {{ui:editor.tool.centerOnWorkplane}} eller {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centrerer et tresidet {{ui:shape.polygon}} omkring dets eget geometriske centrum i stedet for begrænsningsboksen, mens {{ui:editor.tool.centerOnWorkplane}} og {{ui:shape.wedge}} bruger begrænsningsboksen, den mindste kasse der omslutter formen, så en halveret firkant stadig tæller som en hel firkant. Kommandosøgningen ([[Ctrl]]+[[K]]) finder også begge former under "triangle", og polygonet under "roof". Kilens egenskaber viser også {{ui:prop.wedgeAngle}}, vinklen på dens skrå side i forhold til pladen. Skriv en vinkel, så ændres højden til at passe ved samme bredde; det er praktisk, når et arbejdsplan på en flade skal stå skråt.
@@ -556,6 +556,18 @@ Halvdele og skaller står side om side, klar til print; {{ui:inspector.separateP
 Hver profil er et eksakt legeme: du kan afrunde og affase dens kanter, og STEP-eksporten skriver den som et sådant.
 
 ![De syv profiler side om side: I, T, U, Z og L, DIN-skinnen og notprofilen.](shot:profile-bar)
+
+## Bølgeplade
+
+{{ui:shape.corrugatedSheet}} under {{ui:library.section.architecture}} er til tage og vægge på modelhuse, haller og skure. {{ui:prop.corrugatedType}} vælger tværsnittet: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} eller {{ui:corrugated.seam}}.
+
+- {{ui:prop.width}} og {{ui:prop.height}} er tværsnittets ydre mål, {{ui:prop.length}} løber langs bølgerne. {{ui:prop.corrugatedThickness}} er tykkelsen på selve pladen.
+- {{ui:prop.corrugatedPitch}} er afstanden fra den ene bølgetop til den næste. Der er altid plads til et helt antal på tværs af bredden, så pladen bygges med den nærmeste afstand, der passer; linjen under indstillingen viser den. Begge kanter ender fladt: læg to plader ved siden af hinanden, og mønstret fortsætter.
+- Små bølger kan printes liggende. Stil en plade med store bølger på enden, ellers skal bølgetoppene have støtte.
+
+Pladen er et eksakt legeme: du kan skære huller i den og afrunde dens kanter, og STEP-eksporten skriver den som et.
+
+![De fire bølgeplader ved siden af hinanden: bølge, trapezplade, ribbeplade og stående fals.](shot:corrugated-sheet)
 
 ## Formbar cylinder
 

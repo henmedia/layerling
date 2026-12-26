@@ -32,7 +32,7 @@ summary: Библиотека фигур, размеры числами и ма�
 - {{ui:library.section.lettering}}: {{ui:shape.text}}, в том числе по дуге окружности или по своей кривой, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} и {{ui:shape.qrCode}}. Подробнее в разделе [Текст](chapter:text).
 - {{ui:library.section.decorative}}: {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} для захвата, {{ui:shape.patties}} — пластина с узором для трафаретов и штампов, а также {{ui:shape.pictureFrame}}.
 - {{ui:library.section.helpers}}: {{ui:shape.ruler}}, которая служит только для измерений и никогда не попадает в экспорт.
-- {{ui:library.section.architecture}}: {{ui:shape.archPart}} (в девяти стилях для окон, дверей, крыш и вывесок), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} и {{ui:shape.gratingPlatform}}.
+- {{ui:library.section.architecture}}: {{ui:shape.archPart}} (в девяти стилях для окон, дверей, крыш и вывесок), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} и {{ui:shape.gratingPlatform}}.
 - {{ui:library.section.bricks}}: детали конструктора с привычным шагом шипов любого размера: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, скосы, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}}, а также большие и мини-кирпичики.
 
 Треугольник получается двумя способами: {{ui:shape.polygon}} с тремя сторонами — это равнобедренный треугольник, «крыша» из Tinkercad, а {{ui:shape.wedge}} — прямоугольный. Оба — настоящие треугольные призмы. Для треугольного отверстия скопируйте фигуру, сделайте копию меньше, пометьте её как отверстие и выровняйте через {{ui:editor.tool.centerOnWorkplane}} или {{ui:editor.tool.align}}. {{ui:editor.tool.align}} центрирует трёхсторонний {{ui:shape.polygon}} по его собственному геометрическому центру, а не по габаритной коробке, тогда как {{ui:editor.tool.centerOnWorkplane}} и {{ui:shape.wedge}} используют габаритную коробку — наименьшую, в которую вписывается фигура, — поэтому урезанный вдвое квадрат всё равно считается целым. Поиск команд ([[Ctrl]]+[[K]]) тоже находит обе фигуры по слову «треугольник», а многоугольник — по слову «крыша». В свойствах клина есть и {{ui:prop.wedgeAngle}} — угол его скоса к столу. Введите угол, и высота подстроится при той же ширине; это удобно, чтобы наклонить рабочую плоскость на грани.
@@ -553,6 +553,18 @@ summary: Библиотека фигур, размеры числами и ма�
 Каждый профиль — точное тело: его рёбра можно скруглять и снимать с них фаску, и экспорт STEP записывает его таким же.
 
 ![Семь профилей рядом: I, T, U, Z и L, DIN-рейка и станочный профиль с пазами.](shot:profile-bar)
+
+## Волнистый лист
+
+{{ui:shape.corrugatedSheet}} в разделе {{ui:library.section.architecture}} нужен для крыш и стен моделей домов, ангаров и сараев. {{ui:prop.corrugatedType}} выбирает сечение: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} или {{ui:corrugated.seam}}.
+
+- {{ui:prop.width}} и {{ui:prop.height}} — наружные размеры сечения, {{ui:prop.length}} идёт вдоль волн. {{ui:prop.corrugatedThickness}} — толщина самого листа.
+- {{ui:prop.corrugatedPitch}} — расстояние от одного гребня до следующего. По ширине всегда помещается целое число, поэтому лист строится с ближайшим подходящим шагом; его показывает строка под настройкой. Оба края заканчиваются плоско: положите два листа рядом, и рисунок продолжится.
+- Мелкие волны печатаются лёжа. Лист с крупными волнами поставьте на торец, иначе гребням нужны поддержки.
+
+Лист — точное тело: в нём можно вырезать отверстия и скруглять его рёбра, и экспорт STEP записывает его таким же.
+
+![Четыре листа рядом: волна, трапециевидный, ребристый и со стоячим фальцем.](shot:corrugated-sheet)
 
 ## Фигурный цилиндр
 

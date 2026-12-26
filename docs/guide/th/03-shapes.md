@@ -32,7 +32,7 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}} รวมถึงแบบโค้งตามส่วนโค้งวงกลมหรือเส้นโค้งของคุณเอง, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} และ {{ui:shape.qrCode}} อ่านเพิ่มเติมได้ใน [ข้อความ](chapter:text)
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} สำหรับทำลวดลายกันลื่นที่ด้ามจับ {{ui:shape.patties}} แผ่นที่มีลวดลายสำหรับทำแผ่นฉลุลายและตราปั๊ม และ {{ui:shape.pictureFrame}}
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}} ซึ่งเป็นเครื่องมือวัดเพียงอย่างเดียวและจะไม่ปรากฏในการส่งออกไฟล์
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (ในเก้าสไตล์สำหรับหน้าต่าง ประตู หลังคา และป้าย), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} และ {{ui:shape.gratingPlatform}}
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (ในเก้าสไตล์สำหรับหน้าต่าง ประตู หลังคา และป้าย), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} และ {{ui:shape.gratingPlatform}}
 - **{{ui:library.section.bricks}}:** ตัวต่อแบบสวมเข้ากันที่ใช้ระยะปุ่มทั่วไป ในทุกขนาด: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, ตัวต่อลาด, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}} รวมถึงตัวต่อขนาดใหญ่และขนาดมินิ
 
 คุณสามารถสร้างรูปสามเหลี่ยมได้ 2 วิธี: {{ui:shape.polygon}} ที่มี 3 ด้านจะเป็นสามเหลี่ยมหน้าจั่วเหมือน "Roof" ใน Tinkercad และ {{ui:shape.wedge}} จะเป็นสามเหลี่ยมมุมฉาก ทั้งสองแบบเป็นปริซึมสามเหลี่ยมจริง หากต้องการทำรูสามเหลี่ยม ให้คัดลอกรูปทรง ปรับขนาดตัวสำเนาให้เล็กลง กำหนดให้เป็นรูเจาะ แล้วจัดแนวด้วย {{ui:editor.tool.centerOnWorkplane}} หรือ {{ui:editor.tool.align}} {{ui:editor.tool.align}} จะจัดกึ่งกลาง {{ui:shape.polygon}} แบบ 3 ด้านตามจุดศูนย์กลางทางเรขาคณิตของตัวมันเอง ไม่ใช่ตามกล่องขอบเขต ขณะที่ {{ui:editor.tool.centerOnWorkplane}} และ {{ui:shape.wedge}} จะใช้กล่องขอบเขต ซึ่งเป็นกล่องที่เล็กที่สุดที่ครอบรูปทรงนั้นไว้ ดังนั้นสี่เหลี่ยมจัตุรัสที่ถูกผ่าครึ่งก็ยังคงนับเป็นสี่เหลี่ยมจัตุรัสเต็มรูป การค้นหาคำสั่ง ([[Ctrl]]+[[K]]) ก็สามารถค้นหารูปทรงทั้งสองนี้ได้ด้วยคำว่า "triangle" และค้นหารูปหลายเหลี่ยมได้ด้วยคำว่า "roof" เช่นกัน ในคุณสมบัติของรูปลิ่มยังแสดงค่า {{ui:prop.wedgeAngle}} ซึ่งเป็นมุมเอียงเทียบกับฐานพิมพ์ เมื่อพิมพ์ค่ามุมลงไป ความสูงจะปรับตามให้สอดคล้องกันโดยใช้ความกว้างเดิม ซึ่งสะดวกมากสำหรับการตั้งค่าระนาบทำงานบนพื้นผิวตามมุมที่ต้องการ
@@ -554,6 +554,18 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 ทุกโปรไฟล์เป็นทรงตันที่แม่นยำ คุณลบมุมมนและลบมุมเฉียงที่ขอบได้ และการส่งออก STEP ก็บันทึกตามนั้น
 
 ![โปรไฟล์ทั้งเจ็ดแบบวางเรียงกัน: I, T, U, Z, L, ราง DIN และโปรไฟล์มีร่อง](shot:profile-bar)
+
+## แผ่นลอน
+
+{{ui:shape.corrugatedSheet}} ใน {{ui:library.section.architecture}} ใช้ทำหลังคาและผนังของบ้านจำลอง โรงงาน และโรงเก็บของ {{ui:prop.corrugatedType}} ใช้เลือกหน้าตัด: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} หรือ {{ui:corrugated.seam}}
+
+- {{ui:prop.width}} และ {{ui:prop.height}} คือขนาดภายนอกของหน้าตัด {{ui:prop.length}} วัดไปตามแนวลอน {{ui:prop.corrugatedThickness}} คือความหนาของตัวแผ่นเอง
+- {{ui:prop.corrugatedPitch}} คือระยะจากสันลอนหนึ่งถึงสันถัดไป ความกว้างจะมีลอนเป็นจำนวนเต็มเสมอ แผ่นจึงสร้างด้วยระยะที่ใกล้ที่สุดที่ลงตัว บรรทัดใต้การตั้งค่าจะแสดงค่านั้น ขอบทั้งสองข้างจบแบบเรียบ: วางสองแผ่นข้างกันแล้วลายจะต่อเนื่อง
+- ลอนเล็กพิมพ์แบบวางนอนได้ แผ่นที่มีลอนใหญ่ให้ตั้งขึ้นบนปลายแผ่น ไม่เช่นนั้นสันลอนจะต้องมีซัพพอร์ต
+
+แผ่นนี้เป็นวัตถุแบบแม่นยำ: เจาะรูและมนขอบได้ และการส่งออก STEP ก็เขียนเป็นแบบนั้น
+
+![แผ่นลอนทั้งสี่แบบวางเรียงกัน: ลอนคลื่น ลอนสี่เหลี่ยมคางหมู ลอนสัน และตะเข็บตั้ง](shot:corrugated-sheet)
 
 ## ทรงกระบอกปรับรูปได้
 

@@ -4,6 +4,7 @@ import { groupedShape, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { scaleShapesByPercentKeepingZones } from "@/lib/keepShapeZone";
 import { PROFILE_BAR_TYPES, profileBarStartFields, profileBarStartSize } from "@/lib/profileBar";
+import { CORRUGATED_TYPES, corrugatedStartFields } from "@/lib/corrugatedSheet";
 import { makeShapeFromAsset } from "@/lib/shapeCatalog";
 import { shapeDefaultsAsset } from "@/lib/shapeDefaults";
 import { canonicalizeShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
@@ -25,6 +26,7 @@ const made = (kind: string, more: Partial<WorkplaneShape> = {}) =>
   canonicalizeShape({ ...makeShapeFromAsset(shapeDefaultsAsset(kind as never)!), id: "body", x: 0, z: 0, elevation: 0, hole: false, ...more } as WorkplaneShape);
 
 const BODIES: Array<[string, WorkplaneShape]> = [
+  ...CORRUGATED_TYPES.map((type): [string, WorkplaneShape] => [`corrugated sheet ${type}`, made("corrugatedSheet", { width: 60, height: 3, depth: 60, size: 60, ...corrugatedStartFields(type, 3) })]),
   ...PROFILE_BAR_TYPES.map((type): [string, WorkplaneShape] => {
     const { width, height } = profileBarStartSize({ profileBarType: type });
     return [`profile bar ${type}`, made("profileBar", { width, height, depth: 60, size: 60, ...profileBarStartFields(type, width, height) })];
@@ -62,7 +64,7 @@ function stretchedInGroup(shape: WorkplaneShape, [w, h, d]: Factors) {
 
 /** The box and the shape's own measures. */
 const measures = (shape: WorkplaneShape) => Object.fromEntries(Object.entries({ ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) })
-  .filter(([key]) => /^(width|depth|height|profileBar|arrow|houseRoof|shaped|star)/.test(key) && key !== "shapeLocked")
+  .filter(([key]) => /^(width|depth|height|profileBar|corrugated|arrow|houseRoof|shaped|star)/.test(key) && key !== "shapeLocked")
   .map(([key, value]) => [key, typeof value === "number" ? Number(value.toFixed(3)) : value]));
 
 describe("a shape resized after a rounding comes back with its walls at the size it is drawn", () => {

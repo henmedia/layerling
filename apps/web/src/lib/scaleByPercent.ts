@@ -1,4 +1,5 @@
 import { profileBarScaledPatch } from "@/lib/profileBar";
+import { corrugatedScaledPatch } from "@/lib/corrugatedSheet";
 import { arrowScaledPatch } from "@/lib/arrowShape";
 import * as THREE from "three";
 import { CAGED_LADDER_KEYS, CAGED_LADDER_LIMITS, cagedLadderNaturalSize, cagedLadderSettings } from "@/lib/cagedLadder";
@@ -270,6 +271,7 @@ export function scaleShapesByPercent(
           ...(shape.kind === "shapedCylinder" ? shapedScaledPatch(shape, factor) : {}),
           ...(shape.kind === "arrow" ? arrowScaledPatch(shape, factor, factor) : {}),
           ...(shape.kind === "profileBar" ? profileBarScaledPatch(shape, factor, factor) : {}),
+          ...(shape.kind === "corrugatedSheet" ? corrugatedScaledPatch({ ...shape, width: shapeWidth(shape) }, factor, factor) : {}),
           height,
           x: cleanNearZero(next.x, 0.0005),
           z: cleanNearZero(next.z, 0.0005),
