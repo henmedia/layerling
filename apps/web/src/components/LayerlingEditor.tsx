@@ -5477,6 +5477,7 @@ export function LayerlingEditor({
     if (asset.id === qrCodeAsset.id) {
       setIconTagPanelOpen(false);
       setToolInsertPanelOpen(false);
+      iconTagReadRunRef.current += 1;
       setQrCodePanelOpen(true);
       return;
     }
@@ -5484,6 +5485,7 @@ export function LayerlingEditor({
     if (asset.id === toolInsertAsset.id) {
       setIconTagPanelOpen(false);
       setQrCodePanelOpen(false);
+      iconTagReadRunRef.current += 1;
       setToolInsertEditId(null);
       setToolInsertPanelOpen(true);
       return;
@@ -9601,12 +9603,14 @@ export function LayerlingEditor({
       if (asset.id === qrCodeAsset.id) {
         setIconTagPanelOpen(false);
         setToolInsertPanelOpen(false);
+        iconTagReadRunRef.current += 1;
         setQrCodePanelOpen(true);
         return;
       }
       if (asset.id === toolInsertAsset.id) {
         setIconTagPanelOpen(false);
         setQrCodePanelOpen(false);
+        iconTagReadRunRef.current += 1;
         setToolInsertEditId(null);
         setToolInsertPanelOpen(true);
         return;
@@ -21558,6 +21562,7 @@ export function LayerlingEditor({
       onEdit: () => {
         setIconTagPanelOpen(false);
         setQrCodePanelOpen(false);
+        iconTagReadRunRef.current += 1;
         setToolInsertEditId(id);
         setToolInsertPanelOpen(true);
       },

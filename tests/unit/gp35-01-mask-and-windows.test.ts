@@ -31,3 +31,12 @@ describe("a body marked as a mask that has too many triangles", () => {
     expect(editor).toMatch(/error instanceof SurfaceTextureMaskTooDenseError\) \{\s+return t\("status\.surfaceFailed", \{ error: `\$\{displayShapeName\(error\.shape\)\}: \$\{t\("status\.shapeTooDense"/);
   });
 });
+
+describe("a picture still being read for an icon tag", () => {
+  it("does not take the place of a QR code or tool insert window opened meanwhile", () => {
+    const opened = [...editor.matchAll(/\n +set(?:QrCode|ToolInsert)PanelOpen\(true\);/g)];
+    expect(opened.length).toBe(5);
+    // Counted up, as where the icon tag's own window opens: replaceIconSvg then finds that it is no longer wanted.
+    for (const { index } of opened) expect(editor.slice(index - 260, index)).toContain("iconTagReadRunRef.current += 1;");
+  });
+});
