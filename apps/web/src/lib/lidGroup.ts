@@ -3,7 +3,7 @@ import { plateCenterX, plateCenterZ, plateIndexAt, shapeMovedBy, type PlateWorks
 import { boundsForShapes, localGroupBounds } from "@/lib/editorMeshCore";
 import { restoreGroupedChildren } from "@/lib/editorBooleans";
 import { normalizeGridfinityType } from "@/lib/gridfinityGeometry";
-import { composedShapeRotation, quaternionForShape } from "@/lib/geometryRotation";
+import { composedShapeRotation, quaternionForShape, rotationPatchFromQuaternion } from "@/lib/geometryRotation";
 import { shapeBedFootprint } from "@/lib/printBed";
 import { groupedContentScale } from "@/lib/groupScale";
 import { hingeKnuckleRadius } from "@/lib/lidTool";
@@ -296,6 +296,26 @@ export function lidPartsTurned(parts: readonly WorkplaneShape[], centre: { x: nu
     const offset = new THREE.Vector3(part.x - centre.x, 0, part.z - centre.z).applyQuaternion(turn);
     return { ...part, ...composedShapeRotation({ rotation: degrees }, part), x: clean(centre.x + offset.x), z: clean(centre.z + offset.z) };
   });
+}
+
+/**
+ * `shape` moved from where Make lid lays it to print to its place on the box as it closes it (`closed`, Discussion
+ * #3069). It is turned as a body, not made anew, so with its turn set to 0 it is as it prints.
+ */
+export function lidClosedOnBox(shape: WorkplaneShape, closed: readonly number[]): WorkplaneShape {
+  const move = new THREE.Matrix4().fromArray([...closed]);
+  const centre = new THREE.Vector3(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z).applyMatrix4(move);
+  const clean = (value: number) => (Math.abs(value) < 1e-9 ? 0 : Math.round(value * 1e6) / 1e6);
+  const turn = new THREE.Quaternion().setFromRotationMatrix(move).multiply(quaternionForShape(shape));
+  return { ...shape, ...rotationPatchFromQuaternion(turn), x: clean(centre.x), z: clean(centre.z), elevation: clean(centre.y - shape.height / 2) };
+}
+
+/**
+ * Whether Make lid sets this lid on the box: asked for, and the lid closes it. A standard's cap made alone (`capOnly`)
+ * does not fit the body, so there is no fit to see and it lies beside it as ever.
+ */
+export function lidSetOnBox(options: { placeOnBox?: boolean }, made: { closed?: readonly number[]; screw?: { capOnly: unknown } }): boolean {
+  return options.placeOnBox === true && Boolean(made.closed) && !made.screw?.capOnly;
 }
 
 /**

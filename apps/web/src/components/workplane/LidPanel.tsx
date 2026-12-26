@@ -1400,8 +1400,14 @@ export function LidPanel({
         <span>{t("lid.centreOnPlate")}</span>
       </label>
       {settings.centreOnPlate && !replaces ? <span className="shell-openings-summary">{t("lid.centreOnPlateHint")}</span> : null}
+      {/* Beside the box as it prints is the ordinary case; on the box shows how the lid sits (Discussion #3069). Also for a lid there is: unticked, it is laid beside the box again. */}
+      <label className="edge-modifier-field offset-copy">
+        <input type="checkbox" checked={settings.placeOnBox} disabled={busy} onChange={(event) => onChange({ placeOnBox: event.target.checked })} data-testid="lid-place-on-box" />
+        <span>{t("lid.placeOnBox")}</span>
+      </label>
+      {settings.placeOnBox ? <span className="shell-openings-summary">{t("lid.placeOnBoxHint")}</span> : null}
       {/* The half turn with the hinge comes with or without the move to the middle (lidTurnsWithHinge). */}
-      {lidTurnsWithHinge(settings.hinge && hingeFits, settings.hingeSide, settings.stackTop) ? <span className="shell-openings-summary" data-testid="lid-hinge-turn-hint">{t("lid.hingeTurnHint")}</span> : null}
+      {!settings.placeOnBox && lidTurnsWithHinge(settings.hinge && hingeFits, settings.hingeSide, settings.stackTop) ? <span className="shell-openings-summary" data-testid="lid-hinge-turn-hint">{t("lid.hingeTurnHint")}</span> : null}
 
       {preview ? (
         <div className="lid-preview" data-testid="lid-preview">

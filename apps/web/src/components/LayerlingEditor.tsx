@@ -59,7 +59,7 @@ import { NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, textKerningPatch, textLetterSize
 import { DEFAULT_ICON_TAG_WIDTH, ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconWidthInFinished, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, isIconLayerBody, layersOnlyRecolored, normalizeIconTagCount } from "@/lib/iconTag";
 import { automaticFlexiJoints, automaticFoldJoints, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, normalizeFlexiOptions, type FlexiOptions } from "@/lib/flexiJoints";
 import { bodyIsLeft, changedMeanwhile, drawerRefusal, forgetLeft, leaveBody, partsLaidOver, partsRemadeNote, rebuildResizedBox, settleRefusedDrawer, withResizedDrawersRebuilt, workerStopped, type DrawerRebuildEditor } from "@/lib/drawerRebuild";
-import { drawerLidFacts, isLidBox, lidBodyUp, lidGroupBody, lidGroupWithBoxMetadata, lidLatchOnBox, lidGroupStretched, lidOnOtherEndOnly, lidOnTop, lidPartsOnBox, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetToPlateMiddle, lidsAllOnTop, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
+import { drawerLidFacts, isLidBox, lidBodyUp, lidClosedOnBox, lidGroupBody, lidGroupWithBoxMetadata, lidLatchOnBox, lidGroupStretched, lidOnOtherEndOnly, lidOnTop, lidPartsOnBox, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetOnBox, lidSetToPlateMiddle, lidsAllOnTop, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { shellInsertForShapes, shellInsertLaid, shellInsertRule } from "@/lib/shellInsertShapes";
 import { SHELL_INSERT_FRONT_KINDS, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_LID_ROOM, SHELL_INSERT_ROOF_ROOM } from "@/lib/shellInsert";
 import { LID_DEFAULTS, LID_TYPES, lidSlides, groupedWithMagnets, lidClickBumpsOnFits, lidSlideStopsFit, lidSplitFits, lidTargetsWithoutCorners, lidHingedBefore, lidPanelAsk, lidPreviewParts, type LidPreviewPart, lidLabelHoles, lidLabelsFit, lidLabelsMoved, lidDefaults, lidNeckFit, readLidCentreOnPlate, storeLidCentreOnPlate, lidNeckFitPatch, lidStandardThread, magnetPocketDepth, normalizeLidOptions, type LidOptions, type LidThreadStandard } from "@/lib/lidTool";
@@ -13917,6 +13917,10 @@ export function LayerlingEditor({
       if (gasket.rim) extras.push(t("status.lidGasketRim"));
     }
     const withExtras = (message: string) => [message, ...extras].join(" ");
+    // Set on the box as it closes it, to see the fit (Discussion #3069), rather than beside it as it prints. A standard's
+    // cap made alone does not fit the body and lies beside it as ever.
+    const onItsPlace = options.placeOnBox && lidSetOnBox(options, result) ? result.closed ?? null : null;
+    const onBoxMessage = () => t("status.lidMadeOnBox", { type: t(`lid.type.${options.type}`), option: t("lid.placeOnBox") });
     const handle = result.handle?.style ?? "none";
     // The click bumps' dimples and the finger notch are cut into the body as the magnets' pockets are.
     const bodyCuts = [...(result.clickBumps ? [result.clickBumps.dimples] : []), ...(result.handle?.notch ? [result.handle.notch] : []), ...(gasket ? [gasket.groove] : [])];
@@ -13949,7 +13953,8 @@ export function LayerlingEditor({
         ? screw.capOnly.reason === "size"
           ? t("status.lidMadeScrewCapOnly", { standard: standardName, diameter: millimetres(screw.diameter), measured: millimetres(screw.capOnly.diameter), neck: lidLen2(lidStandardThread(screw.standard as Exclude<LidThreadStandard, "own">).minor) })
           : t("status.lidMadeScrewCapOnlyNotRound", { standard: standardName, diameter: millimetres(screw.diameter) })
-        : t(options.stackTop ? "status.lidMadeUpright" : "status.lidMade", { type }));
+        : onItsPlace ? onBoxMessage() : t(options.stackTop ? "status.lidMadeUpright" : "status.lidMade", { type }));
+      if (onItsPlace) lid = lidClosedOnBox(lid, onItsPlace);
       lid = linked(lid, targets[0], []);
       if (into) into({ body: null, lid, loose: [], onBox: [], message });
       else {
@@ -13967,7 +13972,7 @@ export function LayerlingEditor({
         // Not an ordinary line: it stays, also where those are switched off.
         if (insertNotMade) setNotice(said, true);
       }
-      return { ok: true as const, id: lid.id, type: options.type, handle, ...(insertNotMade ? { insertNotMade } : {}), ...(result.lids && result.lids > 1 ? { lids: result.lids } : {}), ...(screwAnswer ? { screw: screwAnswer } : {}), ...(flipTopAnswer ? { flipTop: flipTopAnswer } : {}), ...(gripAnswer ? { grip: gripAnswer } : {}), ...(centred.dx || centred.dz ? { moved: centred } : {}) };
+      return { ok: true as const, id: lid.id, type: options.type, handle, ...(insertNotMade ? { insertNotMade } : {}), ...(result.lids && result.lids > 1 ? { lids: result.lids } : {}), ...(screwAnswer ? { screw: screwAnswer } : {}), ...(flipTopAnswer ? { flipTop: flipTopAnswer } : {}), ...(gripAnswer ? { grip: gripAnswer } : {}), ...(onItsPlace ? { onBox: true } : {}), ...(centred.dx || centred.dz ? { moved: centred } : {}) };
     }
     const posts = result.magnets?.posts ?? [];
     // A flush hinge's slots, a pivot lid's pin holes and a slide-in lid's grooves are cut into the body as the magnets'
@@ -14017,7 +14022,7 @@ export function LayerlingEditor({
     const cornerScrewValues = cornerScrews
       ? { size: options.cornerScrewSize, diameter: millimetres(Number(options.cornerScrewSize.slice(1))), hole: millimetres(cornerScrews.hole), depth: millimetres(cornerScrews.depth) }
       : null;
-    const cornerScrewNote = hinge && cornerScrews && cornerScrewCount > 0 && cornerScrewValues
+    const cornerScrewNote = (hinge || onItsPlace) && cornerScrews && cornerScrewCount > 0 && cornerScrewValues
       ? options.cornerScrewFastener === "insert"
         ? ` ${tPlural(cornerScrewCount, "status.lidCornerScrewsInsert", "status.lidCornerScrewsInsert", cornerScrewValues)}`
         : ` ${tPlural(cornerScrewCount, "status.lidCornerScrewsPlastic", "status.lidCornerScrewsPlastic", cornerScrewValues)}`
@@ -14028,7 +14033,10 @@ export function LayerlingEditor({
     // Under a rim rounded or chamfered, the thread or the lugs sit below the rounding and the cap reaches over it (#1426).
     const rimRounding = screw?.rimRounding ?? bayonet?.rimRounding ?? 0;
     const roundedRim = rimRounding > 0 ? ` ${t("status.lidRimRounded", { depth: millimetres(rimRounding) })}` : "";
-    const message = screw
+    const turnNote = turnFitted !== null && bayonet ? [t("status.lidBayonetTurnFitted", { asked: plainNum(turnFitted), turn: plainNum(bayonet.turn) })] : [];
+    const message = onItsPlace
+      ? [onBoxMessage() + roundedRim + cornerScrewNote, ...turnNote].join(" ")
+      : screw
       ? (screw.inside
         ? t("status.lidMadeScrewIn", { pitch: millimetres(screw.pitch), height: millimetres(screw.pitch * screw.turns), diameter: millimetres(screw.diameter) })
           // Open through, the lid is a threaded ring for a second tube (Discussion #2519).
@@ -14039,7 +14047,7 @@ export function LayerlingEditor({
       : bayonet
       ? [
         t("status.lidMadeBayonet", { count: bayonet.count, height: millimetres(bayonet.height), diameter: millimetres(bayonet.diameter), turn: plainNum(bayonet.turn) }) + roundedRim,
-        ...(turnFitted !== null ? [t("status.lidBayonetTurnFitted", { asked: plainNum(turnFitted), turn: plainNum(bayonet.turn) })] : []),
+        ...turnNote,
       ].join(" ")
       : slide
       ? options.type === "slideOver"
@@ -14069,8 +14077,15 @@ export function LayerlingEditor({
     // A lid hinged at the back or the front turned half round with what is printed on it or beside it (Discussion #2308),
     // so its hinge lies on the same side as the box's; a stacking top prints upright and is not turned. A gasket lies
     // beyond the lid and stays there: turned with it, it would come to lie on the box.
+    const printed = lid;
+    const printedOnLid = latch?.inPlace ? latch.clips : undefined;
     if (hinge && lidTurnsWithHinge(options.hinge, options.hingeSide, options.stackTop)) {
       ({ lid, loose } = lidTurnedWithHinge(lid, loose, (part) => onBox.has(part.id) || part.id === gasket?.ring.id));
+    }
+    // Onto the box from where it was before that half turn, with the clips printed in place on it.
+    if (onItsPlace) {
+      lid = lidClosedOnBox(printed, onItsPlace);
+      if (printedOnLid) loose = loose.map((part) => (part.id === printedOnLid.id ? lidClosedOnBox(printedOnLid, onItsPlace) : part));
     }
     lid = linked(lid, body, loose);
     if (into) into({ body, lid, loose, onBox: [...onBox], message: withClosedHolesNote(withExtras(message), grouped.closedHoles) });
@@ -14095,7 +14110,7 @@ export function LayerlingEditor({
       if (insertNotMade) setNotice(said, true);
     }
     return {
-      ok: true as const, id: lid.id, type: options.type, bodyId: body.id, ...(insertNotMade ? { insertNotMade } : {}), ...(centred.dx || centred.dz ? { moved: centred } : {}), magnets: magnetCount, posts: posts.length > 0,
+      ok: true as const, id: lid.id, type: options.type, bodyId: body.id, ...(insertNotMade ? { insertNotMade } : {}), ...(onItsPlace ? { onBox: true } : {}), ...(centred.dx || centred.dz ? { moved: centred } : {}), magnets: magnetCount, posts: posts.length > 0,
       ...(result.lids && result.lids > 1 ? { lids: result.lids } : {}),
       ...(cornerScrews ? { cornerScrews: { size: options.cornerScrewSize, fastener: options.cornerScrewFastener, head: options.cornerScrewHead, count: result.magnets?.pockets.length ?? 0, holeDiameter: cornerScrews.hole, holeDepth: cornerScrews.depth, lidHoleDiameter: cornerScrews.shaft, headDiameter: cornerScrews.head } } : {}), clickBumps: result.clickBumps?.count ?? slide?.bumps ?? 0, handle,
       ...(hinge ? { hinge: {
@@ -14176,7 +14191,10 @@ export function LayerlingEditor({
       }
       // Where the old lid lies, turned as it was turned; after a resize, beside the box again where the box now stands there.
       const boxBounds = boundsForShapes([body]);
-      const place = lidPlaceAgain(old, { x: plan.lid.x, z: plan.lid.z, elevation: plan.lid.elevation, width: shapeWidth(plan.lid), depth: shapeDepth(plan.lid) }, boxBounds, how.clear === true);
+      // A lid set on the box (Discussion #3069) is set on it anew, as the box is now, and one no longer set there goes where
+      // Make lid lays it: neither takes the old one's place and turn.
+      const anew = normalizeLidOptions(options).placeOnBox || normalizeLidOptions(link.options).placeOnBox;
+      const place = anew ? { x: plan.lid.x, z: plan.lid.z, elevation: plan.lid.elevation } : lidPlaceAgain(old, { x: plan.lid.x, z: plan.lid.z, elevation: plan.lid.elevation, width: shapeWidth(plan.lid), depth: shapeDepth(plan.lid) }, boxBounds, how.clear === true);
       const dx = place.x - plan.lid.x;
       const dz = place.z - plan.lid.z;
       const dy = (place.elevation ?? 0) - (plan.lid.elevation ?? 0);
@@ -14187,7 +14205,7 @@ export function LayerlingEditor({
       // Only a turn made by hand carries over (PR #2340): where the old lid was turned half round with its hinge and the
       // new one is not, or the other way round (Discussion #2308), the old one's turn is taken with that half turn undone
       // or added, as the new lid already is turned with its hinge or not.
-      const facing = remadeLidTurns(link.options) !== remadeLidTurns(options) ? lidPartsTurned([old], { x: old.x, z: old.z }, 180)[0] : old;
+      const facing = anew ? plan.lid : remadeLidTurns(link.options) !== remadeLidTurns(options) ? lidPartsTurned([old], { x: old.x, z: old.z }, 180)[0] : old;
       // The lid takes that turn: where it differs from the new one's only about the vertical, its loose parts beside it
       // turn round it by as much; those printed on the box (`lidLatchOnBox`) stay with the box, and a gasket ring stays
       // beyond the lid when turning would land it on the box.
@@ -14195,7 +14213,7 @@ export function LayerlingEditor({
       const loose = remadeLidLooseParts(plan.loose, shifted, onBox, place, aboutVertical ? (facing.rotation ?? 0) - (plan.lid.rotation ?? 0) : 0, boxBounds);
       const lid: WorkplaneShape = canonicalizeShape(carryPreservedShapeMetadata(old, {
         ...plan.lid, id: old.id, name: old.name, color: old.color, ...place, rotation: facing.rotation, rotationX: facing.rotationX, rotationZ: facing.rotationZ,
-        mirrorX: old.mirrorX, mirrorY: old.mirrorY, mirrorZ: old.mirrorZ, ...(old.locked ? { locked: old.locked } : {}),
+        ...(anew ? { mirrorX: undefined, mirrorY: undefined, mirrorZ: undefined } : { mirrorX: old.mirrorX, mirrorY: old.mirrorY, mirrorZ: old.mirrorZ }), ...(old.locked ? { locked: old.locked } : {}),
         ...(old.rotationPivot ? { rotationPivot: old.rotationPivot } : {}),
         ...(old.formulas ? { formulas: old.formulas } : {}),
         pinnedSizes: old.pinnedSizes, pinnedSelections: old.pinnedSelections,
@@ -14422,12 +14440,16 @@ export function LayerlingEditor({
           if (result.lid) {
             // Turned with its hinge as Make lid lays it out (lidTurnedWithHinge), so the preview shows the lid as it comes.
             const parts = lidPreviewParts(result);
-            if (!result.hinge || !lidTurnsWithHinge(asked.hinge, asked.hingeSide, asked.stackTop)) return done(parts, null);
+            // Set on the box, the lid shows there, with the clips printed in place on it (Discussion #3069).
+            const closed = lidSetOnBox(asked, result) ? result.closed ?? null : null;
+            const lidClips = result.latch?.inPlace ? result.latch.clips : undefined;
+            const shown = (list: LidPreviewPart[]) => done(closed ? list.map((part, index) => (part.role === "lid" || parts[index].shape === lidClips ? { ...part, shape: lidClosedOnBox(parts[index].shape, closed) } : part)) : list, null);
+            if (!result.hinge || !lidTurnsWithHinge(asked.hinge, asked.hingeSide, asked.stackTop)) return shown(parts);
             const clips = result.latch?.clips && lidLatchOnBox(result.latch.style) ? result.latch.clips : null;
             const beside = parts.filter((part) => part.role === "loose").map((part) => part.shape);
             const turned = lidTurnedWithHinge(result.lid, beside, (shape) => shape === clips || shape === result.gasket?.ring);
             let next = 0;
-            return done(parts.map((part) => part.role === "lid" ? { ...part, shape: turned.lid } : part.role === "loose" ? { ...part, shape: turned.loose[next++] } : part), null);
+            return shown(parts.map((part) => part.role === "lid" ? { ...part, shape: turned.lid } : part.role === "loose" ? { ...part, shape: turned.loose[next++] } : part));
           }
           return done(null, "text" in result ? t("lid.preview.text") : result.error);
         } catch {
@@ -27266,6 +27288,7 @@ export function LayerlingEditor({
             gasketRise: params.gasketRise,
             leaveOpenings: params.leaveOpenings,
             centreOnPlate: params.centreOnPlate,
+            placeOnBox: params.placeOnBox,
             labelSide: params.labelSide,
             labelTurn: params.labelTurn,
             labelSize: params.labelSize,
@@ -27289,7 +27312,7 @@ export function LayerlingEditor({
         const made = currentShapes().find((shape) => shape.id === result.id);
         const fitted = fittedToNeck !== null ? { fittedToNeck } : {};
         // How far Make lid moved the body and the lid into the middle of the plate (Discussion #2308), where it did.
-        const moved = "moved" in result && result.moved ? { moved: result.moved } : {};
+        const moved = { ...("onBox" in result && result.onBox ? { onBox: true } : {}), ...("moved" in result && result.moved ? { moved: result.moved } : {}) };
         // A lid that was there already and was made again, as the tool says (Antigravity round 27).
         const changed = { ...("changed" in result && result.changed ? { changed: true } : {}), ...("insertNotMade" in result && result.insertNotMade ? { insertNotMade: result.insertNotMade } : {}) };
         if (!("bodyId" in result)) return { object: made ? mcpShapeSummary(made) : { id: result.id }, type: result.type, ...changed, ...moved, ...("lids" in result && result.lids ? { lids: result.lids } : {}), ...(result.handle !== "none" ? { handle: result.handle } : {}), ...("screw" in result && result.screw ? { screw: result.screw } : {}), ...("flipTop" in result && result.flipTop ? { flipTop: result.flipTop } : {}), ...("grip" in result && result.grip ? { grip: result.grip } : {}), ...fitted };
