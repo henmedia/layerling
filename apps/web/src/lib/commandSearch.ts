@@ -12,7 +12,12 @@ export type SearchableCommand = {
   keywords?: readonly string[];
   /** A command that cannot run right now still shows up, just after equal hits. */
   enabled?: boolean;
+  /** One of a long row of small variants: it lets a tool found about as well stand first. */
+  yields?: boolean;
 };
+
+/** What a command that yields loses: a label hit falls behind a tool's keyword hit, and stays ahead of a mere group hit. */
+const YIELD = 2.5;
 
 /** How many recently used commands the empty search lists first. */
 export const RECENT_COMMAND_LIMIT = 5;
@@ -185,7 +190,7 @@ export function searchCommands<T extends SearchableCommand>(commands: readonly T
       if (score === 0) return;
       total += score;
     }
-    scored.push({ command, score: total, index });
+    scored.push({ command, score: command.yields ? total - YIELD : total, index });
   });
   return scored
     .sort((a, b) => b.score - a.score || Number(b.command.enabled !== false) - Number(a.command.enabled !== false) || a.index - b.index)

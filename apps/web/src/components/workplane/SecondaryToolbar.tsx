@@ -1621,6 +1621,7 @@ export function SecondaryToolbar({
         }, t("editor.group.arrange")),
         keywords: command.keywords,
         searchOnly: true,
+        yields: true,
       })) : []),
       ...VIEW_STEP_COMMANDS.map((command) => plain(
         command.id,
@@ -1628,7 +1629,7 @@ export function SecondaryToolbar({
         t("shortcuts.group.view"),
         true,
         () => runViewStep(command.step),
-        { keywords: command.keywords, searchOnly: true },
+        { keywords: command.keywords, searchOnly: true, yields: true },
       )),
     ];
     const shapesGroup = t("editor.group.shapes");
@@ -1670,7 +1671,6 @@ export function SecondaryToolbar({
       plain("look-onto-workplane", t("camera.lookOntoWorkplane"), t("shortcuts.group.view"), true, () => window.dispatchEvent(new Event("layerling:look-onto-workplane")), { icon: ScanEye }),
       // The view bar's buttons without a key of their own, so one taken out of the bar is still here (Antigravity round 39, point 29).
       ...VIEW_BAR_COMMANDS.map(({ id, label }) => plain(`view-bar-${id}`, t(label), t("shortcuts.group.view"), id !== "outlineSketch" || hasSelection, () => window.dispatchEvent(new CustomEvent(VIEW_BAR_COMMAND_EVENT, { detail: { id } })))),
-      ...stepCommands,
       ...combineTools.map((tool) => fromTool(tool, t("editor.group.combine"))),
       plain("ungroup-all", t("contextMenu.ungroupAll"), t("editor.group.combine"), canUngroupAll, onUngroupAll, {
         icon: ToolbarUngroupIcon,
@@ -1703,6 +1703,7 @@ export function SecondaryToolbar({
       ...viewModeCommands,
       plain("mode-sketch", t("palette.switchSketch"), t("palette.group.mode"), true, () => selectToolbarMode("sketch")),
       ...helpCommands,
+      ...stepCommands,
       ...objects.map((object) => plain(
         `object-${object.id}`,
         t("palette.selectObject", { name: object.name }),

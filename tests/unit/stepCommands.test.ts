@@ -3,7 +3,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { searchCommands } from "@/lib/commandSearch";
-import { isBindableCommandId, writeCustomShortcuts } from "@/lib/customShortcuts";
+import { customShortcutCommands, isBindableCommandId, writeCustomShortcuts } from "@/lib/customShortcuts";
 import { shownTurn } from "@/lib/geometryRotation";
 import { horizontalPlacementWorkplane, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { SELECTION_STEP_COMMANDS, stepAxisVector, VIEW_STEP_COMMANDS } from "@/lib/stepCommands";
@@ -173,6 +173,23 @@ describe("a step command on a key of your own", () => {
     await undo();
     expect(angles().Z).toBeCloseTo(0, 2);
     bodies().forEach((body, index) => expect(at(body).X).toBeCloseTo(start[index].X, 6));
+  });
+
+  it("lets the tools stand first in the command search", async () => {
+    await openEditor([{}]);
+    const commands = customShortcutCommands<{ id: string; label: string; group: string; keywords?: readonly string[]; enabled: boolean }>();
+    const found = (query: string) => searchCommands(commands, query).map(({ id }) => id);
+    for (const query of ["rotate", "drehen"]) {
+      expect(found(query)[0]).toBe("pivot");
+      expect(found(query)).toContain("step-turn-x-plus-45");
+    }
+    for (const query of ["view", "left", "links", "ansicht"]) {
+      const ids = found(query);
+      const firstStep = ids.findIndex((id) => id.startsWith("step-"));
+      expect(firstStep).toBeGreaterThan(ids.indexOf("view-bar-guide"));
+      if (query === "view") expect(firstStep).toBeGreaterThan(ids.indexOf("look-onto-workplane"));
+    }
+    expect(found("rotate x 45").slice(0, 2)).toEqual(["step-turn-x-plus-45", "step-turn-x-minus-45"]);
   });
 
   it("leaves a locked body alone, and says so with nothing selected", async () => {

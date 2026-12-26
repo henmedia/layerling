@@ -360,7 +360,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "palette.stepTurn": "선택 항목 회전: {step}",
   "palette.stepMove": "선택 항목을 그리드 한 칸 이동: {step}",
   "palette.stepOrbit": "시점 회전: {step}",
-  "palette.stepPan": "화면 이동: {step}",
+  "palette.stepPan": "시점 이동: {step}",
   "customKeys.title": "사용자 지정 단축키",
   "customKeys.intro": "도구, 도형, 작업 평면 중앙에 놓기, 도형 패널 등 명령 검색의 모든 명령을 원하는 키에 배정할 수 있습니다. 지정한 키는 이 브라우저에 보관됩니다.",
   "customKeys.add": "키 추가",
