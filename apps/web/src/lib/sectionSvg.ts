@@ -357,6 +357,16 @@ function sliceWelded(welded: WeldedSectionMesh, axis: SectionPlaneAxis, offset: 
     used.add(pieceKey(from, to));
     return from;
   };
+  const emitLoop = (ordered: readonly string[], closed: boolean) => {
+    const points = ordered.map((key) => {
+      const point = crossing.get(key)!;
+      return projectSectionPoint(by ? [point[0] - by[0], point[1] - by[1], point[2] - by[2]] : point, axis);
+    });
+    const tidy = tidyLoop(points, closed);
+    if (closed ? tidy.length >= 3 && Math.abs(loopArea(tidy)) > 1e-6 : tidy.length >= 2) {
+      loops.push({ points: tidy, closed });
+    }
+  };
   for (const piece of pieces) {
     if (used.has(pieceKey(piece.from, piece.to))) continue;
     used.add(pieceKey(piece.from, piece.to));
@@ -373,7 +383,7 @@ function sliceWelded(welded: WeldedSectionMesh, axis: SectionPlaneAxis, offset: 
       if (to === null) break;
       keys.push(to);
     }
-    let ordered = keys;
+    let ordered: readonly string[] = keys;
     if (!closed) {
       // An open mesh may start mid-contour depending on triangle order; walk backwards from the start so one open
       // boundary stays one continuous polyline instead of breaking into disconnected subpaths.
@@ -382,26 +392,26 @@ function sliceWelded(welded: WeldedSectionMesh, axis: SectionPlaneAxis, offset: 
       for (;;) {
         const from = takePrev(head);
         if (from === null) break;
-        if (from === keys[keys.length - 1]) {
-          closed = true;
-          break;
-        }
         prefix.push(from);
         head = from;
       }
-      if (prefix.length > 0) {
-        prefix.reverse();
-        ordered = prefix.concat(keys);
+      // A closed outline the open line only touches (a box with a sheet standing out from one edge) stays an outline
+      // of its own: wherever the line comes back to a point it has been at, the way round is taken out.
+      const line: string[] = [];
+      const placeOf = new Map<string, number>();
+      for (const key of prefix.reverse().concat(keys)) {
+        const place = placeOf.get(key);
+        if (place !== undefined) {
+          const ring = line.splice(place);
+          for (const passed of ring) placeOf.delete(passed);
+          emitLoop(ring, true);
+        }
+        placeOf.set(key, line.length);
+        line.push(key);
       }
+      ordered = line;
     }
-    const points = ordered.map((key) => {
-      const point = crossing.get(key)!;
-      return projectSectionPoint(by ? [point[0] - by[0], point[1] - by[1], point[2] - by[2]] : point, axis);
-    });
-    const tidy = tidyLoop(points, closed);
-    if (closed ? tidy.length >= 3 && Math.abs(loopArea(tidy)) > 1e-6 : tidy.length >= 2) {
-      loops.push({ points: tidy, closed });
-    }
+    emitLoop(ordered, closed);
   }
   return loops;
 }
