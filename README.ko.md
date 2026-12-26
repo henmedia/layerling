@@ -257,6 +257,8 @@ LAYERLING_SHARED_PROJECTS_DIR=/srv/layerling-projects npm run start
 
 인증 리버스 프록시(Authelia, oauth2-proxy, Cloudflare Access, HTTP Basic Auth 등) 뒤에서 사용할 때는 `LAYERLING_USER_HEADER`를 프록시가 설정하는 헤더 이름으로 지정하면(예: `LAYERLING_USER_HEADER=X-Forwarded-Email` 또는 Apache의 경우 `SetEnv LAYERLING_USER_HEADER Remote-User`) 각 사용자의 디자인을 `.users/<user>/` 경로로 격리합니다. 단, 이는 누구도 임의의 헤더를 서버에 직접 보낼 수 없도록 오직 해당 프록시를 통해서만 layerling에 접근할 수 있을 때만 안전합니다.
 
+단순한 로그인 이름(`a-z`, `0-9`, `_.-`, 최대 80자)과 일반 이메일 주소(`<local>@<domain>`, `<local>_at_<domain>`으로 저장)은 기존 폴더 이름을 그대로 유지합니다. 그 밖의 문자(움라우트, 비라틴 문자, `+`, 끝의 점 등)가 포함된 이름, Windows 장치 이름, 80자를 넘는 이름은 서로 다른 이름이 같은 폴더를 쓰지 않도록 `<readable>~<checksum>`(남는 ASCII 문자가 없으면 `user~<checksum>`) 형식을 사용하며, `LAYERLING_TEACHERS`도 전체 로그인 이름으로 비교합니다. 업데이트 후 이전 짧은 이름으로 된 기존 폴더는 자동으로 이동하거나 삭제되지 않습니다. 해당 사용자가 처음 로그인하면 서버가 새 폴더를 만들고 `.users/<old>`와 `.users/<new>`를 함께 알리는 로그 한 줄을 남깁니다. 이전 폴더의 소유자를 확인한 뒤 빈 `.users/<new>` 폴더를 지우고 `.users/<old>`를 `.users/<new>`로 이름 변경하세요(또는 파일을 `.users/<new>`로 옮기세요).
+
 #### Node 없이 사용하기: `store` 폴더
 
 정적 내보내기(웹 서버 위의 일반 파일들)로 설치한 경우 자체적으로 파일을 쓸 수 없습니다. 이 경우를 위해 내보내기 결과물에 `store.php`가 함께 제공됩니다. `index.html` 옆에 웹 서버가 쓸 수 있는 `store`라는 폴더를 만들면 위에서 설명한 것과 똑같은 공유 저장소(폴더 기능 포함)를 쓸 수 있습니다. 이 폴더가 없으면 기능은 보이지 않으며, 에디터 안의 짧은 안내에서 켜는 방법을 설명합니다. 웹 서버에 PHP가 필요합니다.

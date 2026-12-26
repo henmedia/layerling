@@ -281,6 +281,8 @@ vraagt je om te herladen of onder een andere naam op te slaan. Dit is gedeelde b
 
 Achter een authenticerende reverse proxy (zoals Authelia, oauth2-proxy, Cloudflare Access of HTTP Basic Auth) zet je `LAYERLING_USER_HEADER` op de header die je proxy instelt (bijv. `LAYERLING_USER_HEADER=X-Forwarded-Email` of in Apache `SetEnv LAYERLING_USER_HEADER Remote-User`) om de ontwerpen van elke gebruiker te scheiden in `.users/<user>/`. Dit is alleen veilig wanneer layerling uitsluitend via de proxy bereikbaar is, zodat niemand zelf willekeurige headers rechtstreeks naar de server kan sturen.
 
+Eenvoudige inlognamen (`a-z`, `0-9`, `_.-`, tot 80 tekens) en gewone e-mailadressen (`<lokaal>@<domein>`, opgeslagen als `<lokaal>_at_<domein>`) behouden hun mapnaam ongewijzigd. Namen met andere tekens (zoals trema's, niet-Latijnse schriften, `+` of punten aan het eind), Windows-apparaatnamen of namen langer dan 80 tekens krijgen `<leesbaar>~<controlesom>` (of `user~<controlesom>` als er geen ASCII-tekens overblijven) zodat verschillende namen nooit dezelfde map delen, en `LAYERLING_TEACHERS` vergelijkt op de volledige inlognaam. Na een update worden bestaande mappen onder een eerdere korte naam nooit automatisch verplaatst of verwijderd; zodra zo'n gebruiker zich voor het eerst aanmeldt, maakt de server de nieuwe map aan en schrijft één regel naar het serverlog met zowel `.users/<oud>` als `.users/<nieuw>`. Controleer van wie de eerdere map is, verwijder daarna de lege map `.users/<nieuw>` en hernoem `.users/<oud>` naar `.users/<nieuw>` (of verplaats de bestanden naar `.users/<nieuw>`).
+
 #### Zonder Node: de map `store`
 
 Een installatie die als statische export wordt aangeboden – gewone bestanden op een webserver – kan zelf niets wegschrijven.

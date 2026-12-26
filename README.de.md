@@ -309,6 +309,8 @@ Proxy mitschickt (z. B. `LAYERLING_USER_HEADER=X-Forwarded-Email`, in Apache `Se
 Das ist nur sicher, wenn layerling ausschließlich über den Proxy erreichbar ist, damit niemand den Header direkt an den
 Server schicken kann. Ohne die Einstellung bleibt alles wie bisher.
 
+Einfache Anmeldenamen (`a-z`, `0-9`, `_.-`, bis 80 Zeichen) und einfache E-Mail-Adressen (`<Name>@<Domain>`, als `<Name>_at_<Domain>`) behalten ihren bisherigen Ordnernamen. Namen mit anderen Zeichen (etwa Umlauten, nicht-lateinischen Schriften, `+` oder Punkten am Ende), Windows-Gerätenamen oder Namen über 80 Zeichen erhalten `<lesbarer-Teil>~<Prüfsumme>` (oder `user~<Prüfsumme>`, wenn kein ASCII-Teil bleibt), damit verschiedene Namen nie im selben Ordner landen, und `LAYERLING_TEACHERS` vergleicht den vollständigen Anmeldenamen. Nach einem Update werden vorhandene Ordner unter einem früheren Kurznamen nie automatisch verschoben oder gelöscht; meldet sich ein solcher Benutzer zum ersten Mal an, legt der Server den neuen Ordner an und schreibt eine Zeile ins Server-Log mit `.users/<alt>` und `.users/<neu>`. Prüfe, wem der frühere Ordner gehört, lösche dann den leeren Ordner `.users/<neu>` und benenne `.users/<alt>` in `.users/<neu>` um (oder verschiebe die Dateien in `.users/<neu>`).
+
 #### Ohne Node: der Ordner `store`
 
 Wird layerling als statischer Export ausgeliefert – also als reine Dateien auf einem Webserver –, kann es von sich aus

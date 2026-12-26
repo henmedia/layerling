@@ -25,9 +25,11 @@ services:
       # this site"): list the address people use. Normally the proxy just has to pass Host and X-Forwarded-Proto.
       # LAYERLING_ALLOWED_ORIGINS: "https://layerling.example.com"
       # Behind an authenticating reverse proxy (Authelia, oauth2-proxy, Cloudflare Access, Basic Auth, Caddy forward_auth):
-      # isolate each user's shared projects under .users/<user> by naming the header your proxy sets:
+      # isolate each user's shared projects under .users/<user> by naming the header your proxy sets (names with
+      # non-ASCII/special characters get .users/<readable>~<checksum>; earlier short folders are never moved
+      # automatically and are logged once with their old and new names on first sign-in):
       # LAYERLING_USER_HEADER: "X-Forwarded-Email"
-      # Signed-in names (comma-separated) that also read every user's folder, as a read-only "Students" folder:
+      # Signed-in names (comma-separated, matched by full name) that also read every user's folder, as a read-only "Students" folder:
       # LAYERLING_TEACHERS: "teacher@school.org"
       # Pages (full origins, comma-separated) that may frame this copy, open a design of the signed-in user and hear
       # when one was saved (docs/EMBEDDING.md). Off when empty:

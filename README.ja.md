@@ -283,6 +283,8 @@ LAYERLING_SHARED_PROJECTS_DIR=/srv/layerling-projects npm run start
 
 認証を行うリバースプロキシ（Authelia、oauth2-proxy、Cloudflare Access、HTTP Basic Auth など）の後ろでは、`LAYERLING_USER_HEADER` をプロキシが設定するヘッダーにすると（たとえば `LAYERLING_USER_HEADER=X-Forwarded-Email`、Apache なら `SetEnv LAYERLING_USER_HEADER Remote-User`）、各ユーザーのデザインを `.users/<user>/` に分けられます。これが安全なのは、layerling にプロキシ経由でしか到達できず、誰もサーバーに直接任意のヘッダーを送れない場合だけです。
 
+単純なログイン名（`a-z`、`0-9`、`_.-`、80 文字まで）と通常のメールアドレス（`<local>@<domain>` は `<local>_at_<domain>` として保存）は、これまでどおり同じフォルダー名を使います。それ以外の文字（ウムラウト、非ラテン文字、`+`、末尾のドットなど）を含む名前、Windows のデバイス名、80 文字を超える名前には `<readable>~<checksum>`（ASCII 部分が残らない場合は `user~<checksum>`）が割り当てられ、異なる名前が同じフォルダーを共有することはありません。`LAYERLING_TEACHERS` も完全なログイン名で比較されます。アップデート後に以前の短縮名のフォルダーが残っていても、自動で移動や削除は行われません。該当ユーザーが初めてサインインすると、サーバーは新しいフォルダーを作成し、`.users/<old>` と `.users/<new>` の両方を示す 1 行をサーバーログに出力します。元のフォルダーが誰のものか確認したうえで、空の `.users/<new>` を削除して `.users/<old>` を `.users/<new>` にリネームしてください（またはファイルを `.users/<new>` へ移動してください）。
+
 #### Node なしで：`store` フォルダー
 
 静的エクスポートとして配信するインストール、つまり Web サーバー上のただのファイルは、それ自体では何も書き込めません。その場合のために、
