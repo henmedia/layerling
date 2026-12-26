@@ -748,7 +748,14 @@ export function unitedFootprint(runtime: ManifoldToplevel, bodies: ReadonlyArray
 export function outlineFromLoops(loops: readonly OutlineLoop[]): { profile: SketchProfile; x: number; z: number } | null {
   const rings = loops
     .filter((loop) => loop.closed)
-    .map((loop) => loop.points.filter((point, index, all) => index === 0 || Math.hypot(point.u - all[index - 1].u, point.v - all[index - 1].v) >= MIN_POINT_GAP))
+    .map((loop) => {
+      const kept: Array<{ u: number; v: number }> = [];
+      for (const point of loop.points) {
+        const last = kept[kept.length - 1];
+        if (!last || Math.hypot(point.u - last.u, point.v - last.v) >= MIN_POINT_GAP) kept.push(point);
+      }
+      return kept;
+    })
     // The closing edge: the last point may lie on the first.
     .map((ring) => (ring.length > 1 && Math.hypot(ring[0].u - ring[ring.length - 1].u, ring[0].v - ring[ring.length - 1].v) < MIN_POINT_GAP ? ring.slice(0, -1) : ring))
     .filter((ring) => ring.length >= 3);
