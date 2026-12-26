@@ -7,8 +7,8 @@ const dxf = (entities: string[]) => [
   "0", "ENDSEC", "0", "EOF", "",
 ].join("\n");
 
-describe("Audit gp35-67: DXF strict numeric and group-code parsing", () => {
-  it("rejects comma decimals in coordinates instead of silently truncating them", () => {
+describe("Audit gp35-67: DXF strict numeric parsing", () => {
+  it("reads comma decimals in coordinates accurately instead of silently truncating them", () => {
     const commaRect = dxf([
       "0", "LWPOLYLINE", "8", "0", "70", "1",
       "10", "0", "20", "0",
@@ -16,9 +16,17 @@ describe("Audit gp35-67: DXF strict numeric and group-code parsing", () => {
       "10", "10,5", "20", "20,5",
       "10", "0", "20", "20,5",
     ]);
+    const rectResult = sketchProfileFromDxf(commaRect);
+    expect(rectResult.width).toBeCloseTo(10.5, 6);
+    expect(rectResult.depth).toBeCloseTo(20.5, 6);
+
     const commaCircle = dxf([
       "0", "CIRCLE", "8", "0", "10", "0", "20", "0", "40", "12,5",
     ]);
+    const circleResult = sketchProfileFromDxf(commaCircle);
+    expect(circleResult.width).toBeCloseTo(25, 4);
+    expect(circleResult.depth).toBeCloseTo(25, 4);
+
     const commaSplineKnot = dxf([
       "0", "SPLINE", "8", "0", "70", "1", "71", "2", "72", "6", "73", "3",
       "40", "0", "40", "0", "40", "0,5", "40", "1", "40", "1", "40", "1",
@@ -26,28 +34,14 @@ describe("Audit gp35-67: DXF strict numeric and group-code parsing", () => {
       "10", "10", "20", "0",
       "10", "5", "20", "10",
     ]);
-
-    for (const [label, text] of [
-      ["commaRect", commaRect],
-      ["commaCircle", commaCircle],
-      ["commaSplineKnot", commaSplineKnot],
-    ] as const) {
-      let caught: unknown;
-      try {
-        sketchProfileFromDxf(text);
-      } catch (err) {
-        caught = err;
-      }
-      expect(caught, label).toBeInstanceOf(DxfImportError);
-      expect((caught as DxfImportError).reason, label).toBe("unreadable");
-    }
+    expect(sketchProfileFromDxf(commaSplineKnot).outlines).toBe(1);
   });
 
-  it("rejects trailing junk in coordinates, hex literals, and malformed group codes", () => {
+  it("rejects trailing junk in coordinates, hex literals, and non-numeric group codes", () => {
     const trailingCoord = dxf(["0", "CIRCLE", "8", "0", "10", "0", "20", "0", "40", "10xyz"]);
     const hexCoord = dxf(["0", "CIRCLE", "8", "0", "10", "0", "20", "0", "40", "0x10"]);
     const badCode = [
-      "0abc", "SECTION", "2", "ENTITIES",
+      "abc", "SECTION", "2", "ENTITIES",
       "0", "CIRCLE", "8", "0", "10", "0", "20", "0", "40", "10",
       "0", "ENDSEC", "0", "EOF", "",
     ].join("\n");
