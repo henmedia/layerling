@@ -217,16 +217,22 @@ export function LayerCheckPanel({
   const kinds = [...new Set(all.map((finding) => finding.kind))];
   const parts = (() => {
     const namesById = new Map<string, string[]>();
+    const addName = (id: string, name?: string) => {
+      let names = namesById.get(id);
+      if (!names) {
+        names = [];
+        namesById.set(id, names);
+      }
+      if (name && !names.includes(name)) names.push(name);
+    };
     for (const finding of all) {
       const tokens = finding.partName ? finding.partName.split(" + ").filter(Boolean) : [];
-      for (const id of finding.partIds) {
-        let names = namesById.get(id);
-        if (!names) {
-          names = [];
-          namesById.set(id, names);
-        }
-        for (const name of tokens) {
-          if (!names.includes(name)) names.push(name);
+      if (finding.partIds.length > 1 && tokens.length === finding.partIds.length) {
+        finding.partIds.forEach((id, index) => addName(id, tokens[index]));
+      } else {
+        for (const id of finding.partIds) {
+          addName(id);
+          for (const name of tokens) addName(id, name);
         }
       }
     }
