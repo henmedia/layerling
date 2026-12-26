@@ -207,7 +207,7 @@ export function tidyLoop(points: SectionPoint[], closed: boolean): SectionPoint[
   // closed loop keeps at least three points.
   let changed = true;
   let result = distinct;
-  while (changed && result.length > 3) {
+  while (changed && result.length > (closed ? 3 : 2)) {
     changed = false;
     const total = result.length;
     const next: SectionPoint[] = [];
@@ -341,6 +341,22 @@ function sliceWelded(welded: WeldedSectionMesh, axis: SectionPlaneAxis, offset: 
     used.add(pieceKey(from, to));
     return to;
   };
+  let prevByEnd: Map<string, string[]> | null = null;
+  const takePrev = (to: string) => {
+    if (!prevByEnd) {
+      prevByEnd = new Map();
+      for (const piece of pieces) {
+        const list = prevByEnd.get(piece.to);
+        if (list) list.push(piece.from);
+        else prevByEnd.set(piece.to, [piece.from]);
+      }
+    }
+    const options = prevByEnd.get(to);
+    const from = options?.find((candidate) => !used.has(pieceKey(candidate, to)));
+    if (from === undefined) return null;
+    used.add(pieceKey(from, to));
+    return from;
+  };
   for (const piece of pieces) {
     if (used.has(pieceKey(piece.from, piece.to))) continue;
     used.add(pieceKey(piece.from, piece.to));
@@ -357,7 +373,28 @@ function sliceWelded(welded: WeldedSectionMesh, axis: SectionPlaneAxis, offset: 
       if (to === null) break;
       keys.push(to);
     }
-    const points = keys.map((key) => {
+    let ordered = keys;
+    if (!closed) {
+      // An open mesh may start mid-contour depending on triangle order; walk backwards from the start so one open
+      // boundary stays one continuous polyline instead of breaking into disconnected subpaths.
+      const prefix: string[] = [];
+      let head = keys[0];
+      for (;;) {
+        const from = takePrev(head);
+        if (from === null) break;
+        if (from === keys[keys.length - 1]) {
+          closed = true;
+          break;
+        }
+        prefix.push(from);
+        head = from;
+      }
+      if (prefix.length > 0) {
+        prefix.reverse();
+        ordered = prefix.concat(keys);
+      }
+    }
+    const points = ordered.map((key) => {
       const point = crossing.get(key)!;
       return projectSectionPoint(by ? [point[0] - by[0], point[1] - by[1], point[2] - by[2]] : point, axis);
     });
