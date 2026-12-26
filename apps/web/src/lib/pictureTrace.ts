@@ -1,5 +1,5 @@
 import { pictureShapePart } from "@/lib/pictureIcon";
-import { fieldRings, ringArea, shapeField, shrinkRaster, softened, type RasterPart, type RasterPixels } from "@/lib/rasterTrace";
+import { fieldRings, pinchedApart, ringArea, shapeField, shrinkRaster, softened, type RasterPart, type RasterPixels } from "@/lib/rasterTrace";
 
 /*
  * Trace (Nachzeichnen): a picture - a silhouette, a logo, a word - becomes outlines a person goes on
@@ -263,7 +263,7 @@ export type PreparedPicture = {
   fields: Partial<Record<RasterPart, Float32Array>>;
   contours: Map<string, Contour[]>;
   /** The background's colour (the colour at the picture's edge) and each pixel's distance from it, 0 to 1, once asked for. */
-  background?: { colour: [number, number, number]; distance: Float32Array };
+  background?: { colour: [number, number, number]; distance: Float32Array; transparent?: boolean };
   areas: Map<string, Contour | null>;
   /** How much of each pixel the regions drawn by hand take in and cut away, 0 to 1, for the regions last asked for. */
   regionCover?: { key: string; add: Float32Array | null; cut: Float32Array | null };
@@ -317,7 +317,9 @@ export function defaultThreshold(picture: PreparedPicture, part: TracePart) {
 
 /** The threshold the object starts with when it is chosen: half way to where the picture's colours split from the background's, a little off it at least. */
 export function defaultObjectThreshold(picture: PreparedPicture) {
-  const { distance } = backgroundOf(picture);
+  const background = backgroundOf(picture);
+  if (background.transparent) return 0.5;
+  const { distance } = background;
   const histogram = new Float64Array(256);
   distance.forEach((value) => { histogram[Math.min(255, Math.round(value * 255))] += 1; });
   let total = 0;
@@ -376,8 +378,18 @@ const median = (values: number[]) => {
   return sorted.length ? sorted[Math.floor(sorted.length / 2)] : 255;
 };
 
+/** Whether most of the picture's edge is transparent: the object then stands on transparency, not on a colour. */
+function hasTransparentBorder(pixels: RasterPixels) {
+  const edge = borderPixels(pixels.width, pixels.height);
+  if (!edge.length) return false;
+  let transparent = 0;
+  for (const index of edge) if (pixels.data[index * 4 + 3] < 128) transparent += 1;
+  return transparent * 2 > edge.length;
+}
+
 /** Whether the picture's edge is mostly of one colour, a background to tell an object from. */
 function hasEvenBorder(pixels: RasterPixels) {
+  if (hasTransparentBorder(pixels)) return true;
   const { colour } = backgroundColour(pixels);
   const edge = borderPixels(pixels.width, pixels.height);
   const even = edge.filter((index) => colourDistance(pixels.data, index, colour) < 0.1).length;
@@ -403,10 +415,16 @@ function backgroundColour(pixels: RasterPixels): { colour: [number, number, numb
 function backgroundOf(picture: PreparedPicture) {
   if (picture.background) return picture.background;
   const { width, height, data } = picture.pixels;
+  const transparent = hasTransparentBorder(picture.pixels);
   const { colour } = backgroundColour(picture.pixels);
   const distance = new Float32Array(width * height);
-  for (let index = 0; index < width * height; index += 1) distance[index] = colourDistance(data, index, colour);
-  picture.background = { colour, distance };
+  if (transparent) {
+    // On a transparent ground, opacity separates the object from the background so opaque white parts stay.
+    for (let index = 0; index < width * height; index += 1) distance[index] = data[index * 4 + 3] / 255;
+  } else {
+    for (let index = 0; index < width * height; index += 1) distance[index] = colourDistance(data, index, colour);
+  }
+  picture.background = { colour, distance, transparent };
   return picture.background;
 }
 
@@ -611,6 +629,13 @@ function madeByCut(contour: Contour, cover: Float32Array | null, picture: Prepar
   return x >= 0 && y >= 0 && x < picture.pixels.width && y < picture.pixels.height && cover[y * picture.pixels.width + x] > 0.5;
 }
 
+/** Marching-squares rings split at any pinched corners, with zero-area degenerate stubs (such as 1px stems) dropped. */
+function simpleFieldRings(field: Float32Array, width: number, height: number, threshold: number) {
+  return fieldRings(field, width, height, threshold)
+    .flatMap((ring) => pinchedApart(ring))
+    .filter((ring) => ring.length >= 3 && ringArea(ring) > 1e-9);
+}
+
 /**
  * The outlines for a part and a threshold, with the regions drawn by hand taken in and cut away; for the
  * object, its outlines and, apart, its holes. A hole a cut makes inside the shape is the cut's, not one
@@ -632,16 +657,16 @@ function contoursFor(picture: PreparedPicture, part: TracePart, threshold: numbe
   if (part === "object") {
     const fields = objectFields(picture, level, cover, covers.add);
     // Only a cut makes a hole in the object's own field.
-    outlines = contoursFromRings(fieldRings(fields.object, width + 2, height + 2, 0.5).filter((ring) => ring.length >= 3), (depth) => (depth % 2 === 1 ? "cut" : "outline"))
+    outlines = contoursFromRings(simpleFieldRings(fields.object, width + 2, height + 2, 0.5), (depth) => (depth % 2 === 1 ? "cut" : "outline"))
       .map((contour) => (contour.source === "cut" ? { ...contour, key: `c:${contour.key.slice(2)}` } : contour));
     // The holes' own lines: an outline round a patch of background, or (inside it) round an island of the object again.
-    holes = contoursFromRings(fieldRings(fields.holes, width + 2, height + 2, 0.5).filter((ring) => ring.length >= 3), (depth) => (depth % 2 === 0 ? "hole" : "outline"), 1);
+    holes = contoursFromRings(simpleFieldRings(fields.holes, width + 2, height + 2, 0.5), (depth) => (depth % 2 === 0 ? "hole" : "outline"), 1);
   } else {
     // The lasso's shape is what it took in, and nothing of the picture's own.
     const plain = part === "lasso" ? new Float32Array((width + 2) * (height + 2)) : picture.fields[part] ?? (picture.fields[part] = shapeField(picture.pixels, part));
     const taken = covers.add ? addedField(plain, covers.add, width, height, level) : plain;
     const field = cover ? cutField(taken, cover, width, height) : taken;
-    const all = contoursFromRings(fieldRings(field, width + 2, height + 2, level).filter((ring) => ring.length >= 3), (depth) => (depth % 2 === 1 ? "hole" : "outline")).map(asCut);
+    const all = contoursFromRings(simpleFieldRings(field, width + 2, height + 2, level), (depth) => (depth % 2 === 1 ? "hole" : "outline")).map(asCut);
     outlines = all.filter((contour) => contour.depth === 0 || contour.source === "cut");
     holes = all.filter((contour) => contour.depth > 0 && contour.source !== "cut");
   }
@@ -747,7 +772,7 @@ function areaContour(picture: PreparedPicture, area: TraceArea, tolerance: numbe
       for (let y = 0; y < height; y += 1) {
         for (let x = 0; x < width; x += 1) if (inArea[y * width + x]) field[(y + 1) * gridWidth + x + 1] = 1;
       }
-      const rings = fieldRings(softened(field, gridWidth, height + 2), gridWidth, height + 2, 0.5).filter((ring) => ring.length >= 3);
+      const rings = simpleFieldRings(softened(field, gridWidth, height + 2), gridWidth, height + 2, 0.5);
       const outer = contoursFromRings(rings, () => "area").filter((entry) => entry.depth === 0).sort((a, b) => b.area - a.area)[0];
       if (outer) contour = { ...outer, depth: 1, key: `a:${area.id}`, source: "area" };
     }
@@ -786,20 +811,25 @@ function keptContours(picture: PreparedPicture, settings: Omit<PictureTraceSetti
     ...areas,
   ];
   const lines = new Set(settings.lines ?? []);
-  // An island's hole: the smallest one a level up that it lies in.
-  const holeOf = (island: Contour) => candidates
-    .filter((hole) => hole.source !== "outline" && hole.depth === island.depth - 1 && hole.area > island.area && inside(island.inner, hole.samples))
+  // A nested contour's direct container: the smallest candidate one level up that encloses it.
+  const parentOf = (contour: Contour) => candidates
+    .filter((other) => other.depth === contour.depth - 1 && other.area > contour.area && inside(contour.inner, other.samples))
     .sort((a, b) => a.area - b.area)[0];
-  const kept: Contour[] = [];
-  for (const contour of candidates) {
-    if (removed.has(contour.key)) continue;
-    if (contour.source === "outline" && contour.depth >= 2) {
-      const hole = holeOf(contour);
-      if (hole && removed.has(hole.key)) continue;
-      if (hole && lines.has(hole.key)) lines.add(contour.key);
+  // Propagate removal and construction-line marks down through nested holes and islands (depth >= 2) in depth order.
+  const dropped = new Set(removed);
+  const byDepth = [...candidates].sort((a, b) => a.depth - b.depth);
+  for (const contour of byDepth) {
+    if (dropped.has(contour.key)) continue;
+    if (contour.depth >= 2) {
+      const parent = parentOf(contour);
+      if (parent && dropped.has(parent.key)) {
+        dropped.add(contour.key);
+        continue;
+      }
+      if (parent && lines.has(parent.key)) lines.add(contour.key);
     }
-    kept.push(contour);
   }
+  const kept = candidates.filter((contour) => !dropped.has(contour.key));
   return { contours: kept, rejected, lines };
 }
 
