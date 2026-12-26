@@ -287,9 +287,9 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     expect(commits).toHaveLength(1);
     expect(shapesRef.current[0]).toMatchObject({ x: 42, color: "#ff0000", sketchRevolve: { sweepAngle: 270 } });
 
-    // Now test Undo during debounce/build: must cancel cleanly without committing onto undone scene.
+    // Now test Undo of this revolve's own settings during debounce: must cancel cleanly without committing onto undone scene.
     scheduleRevolveShapeUpdate("rev-1", { sweepAngle: 360 });
-    historyJumpRef.current += 1;
+    shapesRef.current = [{ ...shapesRef.current[0], sketchRevolve: { sweepAngle: 180 } }];
     [...timers.values()][0]();
     timers.clear();
     await new Promise((r) => setTimeout(r, 10));

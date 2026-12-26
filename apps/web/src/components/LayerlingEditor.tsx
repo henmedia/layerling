@@ -9912,8 +9912,8 @@ export function LayerlingEditor({
       if (sketchFillUpdateRequestRef.current.get(id) === requestId) waitingFillRef.current.delete(id);
     };
     const sourceProjectId = projectInfoRef.current.projectId;
-    // The fill was chosen for this sketch and history step: once the sketch changes or Undo runs, it is left as it is.
-    const sketchOf = () => `${historyJumpRef.current}:${JSON.stringify(shapesRef.current.find((shape) => shape.id === id)?.sketchProfile ?? null)}`;
+    // The fill was chosen for this sketch: once the sketch changes, it is left as it is.
+    const sketchOf = () => JSON.stringify(shapesRef.current.find((shape) => shape.id === id)?.sketchProfile ?? null);
     const sourceSketch = sketchOf();
     const update = () => {
       sketchFillUpdateTimerRef.current.delete(id);
@@ -10031,7 +10031,7 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     const sketchOf = () => {
       const shape = shapesRef.current.find((candidate) => candidate.id === id);
-      return JSON.stringify([historyJumpRef.current, shape?.sketchProfile ?? null, shape?.sketchRevolve ?? null]);
+      return JSON.stringify([shape?.sketchProfile ?? null, shape?.sketchRevolve ?? null]);
     };
     const sourceSketch = sketchOf();
     const update = () => {
@@ -15217,7 +15217,6 @@ export function LayerlingEditor({
   const keepHollowing = useCallback(async (target: WorkplaneShape, tool: NonNullable<typeof shellTool>) => {
     const fingerprint = projectShapesFingerprint([target]);
     const sourceProjectId = projectInfoRef.current.projectId;
-    const sourceHistoryJump = historyJumpRef.current;
     // In the design it may be the group a lid's parts were put in with the box (lidGroupBody): that is what must not change.
     const standing = shapesRef.current.find((candidate) => candidate.id === target.id);
     if (!standing || standing.hidden || bodyLocked(standing) || historyViewStateRef.current) {
@@ -15235,19 +15234,25 @@ export function LayerlingEditor({
       const modifiedShape = built && built.key === key ? built.shape : await (atWork ?? hollowedWithTool(target, tool));
       const unchanged = () => {
         if (projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return false;
-        if (editorClosedRef.current || geometryAbortRef.current?.signal.aborted || historyJumpRef.current !== sourceHistoryJump) return false;
+        if (editorClosedRef.current || geometryAbortRef.current?.signal.aborted) return false;
         const now = shapesRef.current.find((candidate) => candidate.id === target.id);
         return Boolean(now) && !now!.hidden && !bodyLocked(now!) && projectShapesFingerprint([now!]) === standingFingerprint;
       };
+      const dropped = () => {
+        if (editorClosedRef.current || geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return false;
+        setNotice(t(historyViewStateRef.current ? "status.historyViewBlocksEdits" : "shell.errorProjectChanged"), true);
+        return false;
+      };
       // Changed or deleted in the meantime: nothing is laid over it.
-      if (!modifiedShape || !unchanged()) return false;
+      if (!modifiedShape) return false;
+      if (!unchanged()) return dropped();
       // A lid made for this body follows it: made again for the box as it is now, in the same step.
       const before = shapesRef.current;
       const next = await withPartsRemade(before.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
       await waitForInteractionEnd();
       if (editorClosedRef.current) return false;
       flushPendingInteractionHistory();
-      if (!unchanged()) return false;
+      if (!unchanged()) return dropped();
       if (lidGroup && (!next.remade || next.failed !== null)) {
         throw new Error(t("status.lidNotRemade", { reason: next.failed ?? t("lid.error.changed") }));
       }
@@ -20724,10 +20729,12 @@ export function LayerlingEditor({
     const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("status.blending"), true);
     const result = await rebuildGroupFromParts(asked, restoreGroupedChildren(blend.hidden ? { ...blend, hidden: false } : blend));
-    if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) {
+    await waitForInteractionEnd();
+    if (editorClosedRef.current || geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) {
       if (chain) chain.stopped = true;
       return { ok: false as const, message: t("status.blendChanged") };
     }
+    flushPendingInteractionHistory();
     if (historyViewStateRef.current) {
       if (chain) chain.stopped = true;
       return fail(t("status.historyViewBlocksEdits"));
@@ -20738,12 +20745,12 @@ export function LayerlingEditor({
     }
     if (!result.group) return fail(result.failure);
     const rebuilt = result.group;
-    if (!commitShapes(shapesRef.current.map((shape) => (shape.id === blendId ? rebuilt : shape)), blendId, t("status.blendSet", { size: statusLength(rebuilt.blendRadius ?? 0, workspaceSettingsRef.current) }))) {
+    if (!commitShapes(shapesRef.current.map((shape) => (shape.id === blendId ? rebuilt : shape)), selectedIdsRef.current, t("status.blendSet", { size: statusLength(rebuilt.blendRadius ?? 0, workspaceSettingsRef.current) }))) {
       return fail(commitRefusalRef.current ?? t("status.blendChanged"));
     }
     if (chain) chain.fingerprint = bodyFingerprint(blendId);
     return { ok: true, blend: rebuilt };
-  }, [commitShapes, rebuildGroupFromParts]);
+  }, [commitShapes, flushPendingInteractionHistory, rebuildGroupFromParts, waitForInteractionEnd]);
   const blendRunRef = useRef<Promise<unknown>>(Promise.resolve());
   const blendChainRef = useRef(new Map<string, { projectId: string | null; historyJump: number; fingerprint: string | null; stopped: boolean; last: Promise<unknown> }>());
   const setBlend = useCallback((blendId: string, options: BlendBuildOptions) => {
@@ -20851,10 +20858,12 @@ export function LayerlingEditor({
         }
         return result.group;
       });
-      if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) {
+      await waitForInteractionEnd();
+      if (editorClosedRef.current || geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) {
         chain.stopped = true;
         return;
       }
+      flushPendingInteractionHistory();
       if (historyViewStateRef.current) {
         chain.stopped = true;
         setNotice(t("status.historyViewBlocksEdits"));
@@ -20870,7 +20879,7 @@ export function LayerlingEditor({
         return;
       }
       if (rebuilt === group) return;
-      if (!commitShapes(shapesRef.current.map((shape) => (shape.id === groupId ? rebuilt : shape)), groupId, t("circle" in change ? "status.groupHoleCircleChanged" : "status.groupHolesResized"))) {
+      if (!commitShapes(shapesRef.current.map((shape) => (shape.id === groupId ? rebuilt : shape)), selectedIdsRef.current, t("circle" in change ? "status.groupHoleCircleChanged" : "status.groupHolesResized"))) {
         setNotice(commitRefusalRef.current ?? t("status.groupChanged"));
         return;
       }
@@ -20883,7 +20892,7 @@ export function LayerlingEditor({
       if (chain.last === settled && holeDiameterChainRef.current.get(groupId) === chain) holeDiameterChainRef.current.delete(groupId);
     });
     return run;
-  }, [commitShapes, rebuildGroupFromParts]);
+  }, [commitShapes, flushPendingInteractionHistory, rebuildGroupFromParts, waitForInteractionEnd]);
 
   /**
    * A bin's swappable labels made again after a change to the bin (Discussion #2509), where they lie, as part of the

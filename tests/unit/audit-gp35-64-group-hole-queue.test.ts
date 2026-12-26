@@ -13,10 +13,10 @@ type FakeShape = { id: string; x?: number; groupedShapes?: Array<{ id: string; d
 function harness(rebuild: (group: FakeShape, change: { all?: number }) => Promise<{ group: FakeShape | null; failure: string }>) {
   const source = readFileSync(join(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
   const start = source.indexOf("const holeDiameterRunRef = useRef");
-  const end = source.indexOf("}, [commitShapes, rebuildGroupFromParts]);", start);
+  const end = source.indexOf("}, [commitShapes, flushPendingInteractionHistory, rebuildGroupFromParts, waitForInteractionEnd]);", start);
   expect(start).toBeGreaterThan(0);
   expect(end).toBeGreaterThan(start);
-  const snippet = `${source.slice(start, end)}}, [commitShapes, rebuildGroupFromParts]);\nreturn setGroupHoleDiameters;`;
+  const snippet = `${source.slice(start, end)}}, [commitShapes, flushPendingInteractionHistory, rebuildGroupFromParts, waitForInteractionEnd]);\nreturn setGroupHoleDiameters;`;
   const code = ts.transpileModule(snippet, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
 
   const shapesRef = { current: [] as FakeShape[] };
@@ -30,7 +30,8 @@ function harness(rebuild: (group: FakeShape, change: { all?: number }) => Promis
   const commits: FakeShape[][] = [];
 
   const setGroupHoleDiameters = new Function(
-    "useRef", "useCallback", "shapesRef", "projectInfoRef", "historyJumpRef", "historyViewStateRef", "sketchActiveRef", "geometryAbortRef",
+    "useRef", "useCallback", "shapesRef", "selectedIdsRef", "projectInfoRef", "historyJumpRef", "historyViewStateRef", "sketchActiveRef", "geometryAbortRef", "editorClosedRef",
+    "waitForInteractionEnd", "flushPendingInteractionHistory",
     "commitRefusalRef", "setNotice", "t", "bodyLocked", "groupHeld", "bodyLockRefusalMessage",
     "projectShapesFingerprint", "withHoleDiameters", "rebuildGroupFromParts", "commitShapes",
     code,
@@ -38,11 +39,15 @@ function harness(rebuild: (group: FakeShape, change: { all?: number }) => Promis
     (current: unknown) => ({ current }),
     (callback: unknown) => callback,
     shapesRef,
+    { current: ["grp-1"] },
     projectInfoRef,
     historyJumpRef,
     historyViewStateRef,
     sketchActiveRef,
     geometryAbortRef,
+    { current: false },
+    async () => undefined,
+    () => undefined,
     commitRefusalRef,
     (msg: string) => notices.push(msg),
     (key: string) => key,

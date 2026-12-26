@@ -69,13 +69,13 @@ describe("audit gp35-64 round 2: B1 open sketch under 3D tab & B2 textured hollo
     const holeShapesRef = { current: [holeGroup] };
     const setGroupHoleDiameters = new Function(
       "useRef", "useCallback", "shapesRef", "selectedIdsRef", "projectInfoRef", "historyJumpRef", "historyViewStateRef",
-      "sketchActiveRef", "geometryAbortRef", "commitRefusalRef", "waitForInteractionEnd", "flushPendingInteractionHistory",
+      "sketchActiveRef", "geometryAbortRef", "editorClosedRef", "commitRefusalRef", "waitForInteractionEnd", "flushPendingInteractionHistory",
       "setNotice", "t", "bodyLocked", "groupHeld", "bodyLockRefusalMessage",
       "projectShapesFingerprint", "withHoleDiameters", "rebuildGroupFromParts", "commitShapes",
       holeCode,
     )(
       (v: unknown) => ({ current: v }), (cb: unknown) => cb, holeShapesRef, { current: ["g1"] }, { current: { projectId: "p1" } }, { current: 0 }, { current: null },
-      { current: true }, { current: new AbortController() }, { current: null }, async () => undefined, () => undefined,
+      { current: true }, { current: new AbortController() }, { current: false }, { current: null }, async () => undefined, () => undefined,
       () => undefined, (k: string) => k, () => false, () => false, () => "locked",
       (s: unknown) => JSON.stringify(s),
       async (g: typeof holeGroup, change: { all?: number }, rebuild: (orig: typeof holeGroup, parts: unknown[]) => Promise<unknown>) => {

@@ -35,7 +35,8 @@ function blendHarness(rebuild: (asked: FakeShape) => Promise<{ group: FakeShape 
   const commits: FakeShape[][] = [];
 
   const setBlend = new Function(
-    "useRef", "useCallback", "shapesRef", "projectInfoRef", "historyJumpRef", "historyViewStateRef", "sketchActiveRef", "geometryAbortRef",
+    "useRef", "useCallback", "shapesRef", "selectedIdsRef", "projectInfoRef", "historyJumpRef", "historyViewStateRef", "sketchActiveRef", "geometryAbortRef", "editorClosedRef",
+    "waitForInteractionEnd", "flushPendingInteractionHistory",
     "workspaceSettingsRef", "commitRefusalRef", "setNotice", "t", "bodyLocked",
     "bodyLockRefusalMessage", "canonicalizeShape", "blendStretch", "drawnBlendRadius", "projectShapesFingerprint",
     "rebuildGroupFromParts", "restoreGroupedChildren", "commitShapes", "statusLength",
@@ -44,11 +45,15 @@ function blendHarness(rebuild: (asked: FakeShape) => Promise<{ group: FakeShape 
     (current: unknown) => ({ current }),
     (callback: unknown) => callback,
     shapesRef,
+    { current: ["blend-1"] },
     projectInfoRef,
     historyJumpRef,
     historyViewStateRef,
     sketchActiveRef,
     geometryAbortRef,
+    { current: false },
+    async () => undefined,
+    () => undefined,
     workspaceSettingsRef,
     commitRefusalRef,
     (msg: string) => notices.push(msg),
