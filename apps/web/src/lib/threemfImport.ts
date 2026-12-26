@@ -29,15 +29,10 @@ type Matrix4x3 = readonly [
 
 const IDENTITY_M: Matrix4x3 = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
 
-function parseMatrix(attr: string | null, saved = false): Matrix4x3 {
+function parseMatrix(attr: string | null): Matrix4x3 {
   if (!attr) return IDENTITY_M;
-  const trimmed = attr.trim();
-  if (!trimmed) return IDENTITY_M;
-  const values = trimmed.split(/\s+/).map(Number);
-  if (values.length !== 12 || values.some((v) => !Number.isFinite(v))) {
-    if (saved) return IDENTITY_M;
-    throw new Error("3MF file contains an invalid transform");
-  }
+  const values = attr.trim().split(/\s+/).map(Number);
+  if (values.length !== 12 || values.some((v) => !Number.isFinite(v))) return IDENTITY_M;
   return values as unknown as Matrix4x3;
 }
 
@@ -48,13 +43,9 @@ function parseMatrix(attr: string | null, saved = false): Matrix4x3 {
  */
 const MILLIMETRES_PER_UNIT = new Map([["micron", 0.001], ["millimeter", 1], ["centimeter", 10], ["inch", 25.4], ["foot", 304.8], ["meter", 1000]]);
 
-function modelUnitScale(doc: Document, saved: boolean) {
-  const raw = (doc.documentElement?.getAttribute("unit") ?? "").trim().toLowerCase();
-  if (!raw) return 1;
-  const scale = MILLIMETRES_PER_UNIT.get(raw);
-  if (scale !== undefined) return scale;
-  if (saved) return 1;
-  throw new Error(`3MF file names an unknown unit: ${raw}`);
+function modelUnitScale(doc: Document) {
+  // No unit, or one the specification does not know, is millimetres: as the file was read so far.
+  return MILLIMETRES_PER_UNIT.get((doc.documentElement?.getAttribute("unit") ?? "").trim().toLowerCase()) ?? 1;
 }
 
 /**
@@ -626,7 +617,7 @@ function parseModelPart(bytes: Uint8Array, options: ThreeMfReadOptions): ModelPa
     doc,
     objects,
     properties: parseProperties(doc),
-    unitScale: options.ignoreUnit ? 1 : modelUnitScale(doc, saved),
+    unitScale: options.ignoreUnit ? 1 : modelUnitScale(doc),
     saved,
     fastAttrPrefix,
     fastVertices,
@@ -1338,7 +1329,7 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
         // Component first, then the transform of whatever contains it. The
         // first level of components are the slicer's parts of the object. The component's offset is in the unit of the
         // file it is written in, not of the file its object is in.
-        addObject(targetPart, targetPath, compId, compObj, combineTransforms(transform, transformInMillimetres(parseMatrix(comp.getAttribute("transform"), part.saved), part.unitScale)), depth + 1, {
+        addObject(targetPart, targetPath, compId, compObj, combineTransforms(transform, transformInMillimetres(parseMatrix(comp.getAttribute("transform")), part.unitScale)), depth + 1, {
           buildObjectId: context.buildObjectId,
           item: context.item,
           partId: context.partId ?? compId,
@@ -1371,7 +1362,7 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
     const item = items[i];
     const objectId = item.getAttribute("objectid");
     if (!objectId) continue;
-    const transform = transformInMillimetres(parseMatrix(item.getAttribute("transform"), main.saved), main.unitScale);
+    const transform = transformInMillimetres(parseMatrix(item.getAttribute("transform")), main.unitScale);
 
     const rawPath = rawComponentPath(item);
     const externalPath = rawPath ? resolvePackagePath(rawPath, mainPath, keyByLowerCase) : null;
