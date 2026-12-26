@@ -25450,6 +25450,7 @@ export function LayerlingEditor({
         }
         if (!target) throw new Error("align_objects requires target min/center/max");
         if (params.mode === "size") {
+          const beforeAlign = new Map(currentShapes().map((shape) => [shape.id, shape]));
           const sized = sizedShapesForSelection(currentShapes(), validIds, selectedForAlign, anchorId, axis, target, alignAxesForWorkplane(placementWorkplaneRef.current), alignSizeLimit);
           const message = sizedAlignmentMessage(sized, sizeAlignmentLabel(axis, target));
           if (sized.resized === 0) {
@@ -25458,6 +25459,9 @@ export function LayerlingEditor({
             setNotice(message);
           } else {
             commitShapes(sized.nextShapes, validIds, message);
+            // Groups that keep their holes and small parts are built again at their new size (#526) before the answer.
+            const keepingParts = groupsToKeepParts(beforeAlign, currentShapes());
+            if (keepingParts.length) await rebuildKeepingParts(keepingParts);
           }
           return {
             resized: sized.resized,
