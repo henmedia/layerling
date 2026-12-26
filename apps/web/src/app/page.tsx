@@ -5259,7 +5259,7 @@ export default function Home() {
     // Retry a transient QuotaExceededError once in a batch restore; once a retry still fails, stop waiting 350 ms on
     // every further design that hits full or refused storage.
     let allowQuotaRetry = true;
-    let restoredHistoryTrimmed: { kept: number; total: number } | undefined;
+    const restoredHistoryTrimmed: Array<{ name: string; kept: number; total: number }> = [];
     const restoreSaveOptions = () => ({
       retryQuota: allowQuotaRetry,
       onQuotaRetryFailed: () => {
@@ -5318,7 +5318,7 @@ export default function Home() {
               delete next[refilled.id];
               return next;
             });
-            if (saved.historyTrimmed) restoredHistoryTrimmed ??= saved.historyTrimmed;
+            if (saved.historyTrimmed) restoredHistoryTrimmed.push({ name: refilled.name, ...saved.historyTrimmed });
             clearUnsavedProject(refilled.id, now);
             warnOfNewerDesign(refilled.name, restored.savedWithNewerVersion);
             await showRestored(refilled, true, design.thumbnail, restored.shapes.length);
@@ -5378,7 +5378,6 @@ export default function Home() {
         if (restored.cornerRulers) writeCornerRulers(local.id, restored.cornerRulers);
         if (restored.tapeMeasurements) writeTape(local.id, restored.tapeMeasurements);
         const saved = await saveProjectShapes(local.id, entry, projectShapeSaveContext(local), restoreSaveOptions());
-        if (saved.historyTrimmed) restoredHistoryTrimmed ??= saved.historyTrimmed;
         let project = local;
         // A design the backup holds empty goes up without the picture of the shapes it lost (#2411).
         const thumbnail = restored.shapes.length > 0 ? design.thumbnail : null;
@@ -5390,6 +5389,7 @@ export default function Home() {
           project = outcome.project;
           if (outcome.problem && !serverProblem) serverProblem = outcome.problem;
         }
+        if (saved.historyTrimmed) restoredHistoryTrimmed.push({ name: project.name, ...saved.historyTrimmed });
         warnOfNewerDesign(project.name, restored.savedWithNewerVersion);
         await showRestored(project, false, thumbnail, restored.shapes.length);
       } catch (error) {
@@ -5455,7 +5455,7 @@ export default function Home() {
             notKept += 1;
             continue;
           }
-          if (saved.historyTrimmed) restoredHistoryTrimmed ??= saved.historyTrimmed;
+          if (saved.historyTrimmed) restoredHistoryTrimmed.push({ name: taken.name, ...saved.historyTrimmed });
           if (choice === "replace" && restored.shapes.length === 0) {
             knownDesignThumbnails.delete(taken.id);
             void deleteDesignThumbnail(taken.id);
@@ -5521,7 +5521,9 @@ export default function Home() {
       ? ` ${t("notice.backupEmptyInBackup", { count: emptyInBackup.length, names: emptyInBackup.join("; ") })}${shapesNote || serverProblem ? "." : ""}`
       : "";
     const restoredWithVersions = withVersions(restoredText + (newerNote && !/[.!?。]$/.test(restoredText) ? "." : "") + newerNote);
-    const trimmedNote = historyTrimmedText(restoredHistoryTrimmed);
+    const trimmedNote = restoredHistoryTrimmed
+      .map((trimmed) => `${trimmed.name}: ${historyTrimmedText(trimmed)}`)
+      .reduce((acc, part) => appendNoticeSentence(acc, part), "");
     setDashboardNotice(appendNoticeSentence(
       restoredWithVersions + ((emptyNote || shapesNote || serverProblem) && !/[.!?。]$/.test(restoredWithVersions) ? "." : "") + emptyNote + shapesNote + (serverProblem ? ` ${serverProblem}` : ""),
       trimmedNote,
