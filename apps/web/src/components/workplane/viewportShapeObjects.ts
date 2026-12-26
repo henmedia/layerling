@@ -4221,6 +4221,8 @@ export function createShapeObject(
   // Set for the parts inside a group or bundle: they are outlined in the colour of the selected body, not their own.
   outlineColor?: string,
   depthRank = 0,
+  // For a preview that draws lines of its own: the edge lines are not worked out.
+  skipEdgeLines = false,
 ): THREE.Group {
   const selectionOutlineColor = outlineColor ?? selectionOutlineColorForShape(shape);
   const group = new THREE.Group();
@@ -4229,6 +4231,7 @@ export function createShapeObject(
   group.userData.showEdges = showEdges;
   group.userData.selectionOutlineColor = selectionOutlineColor;
   group.userData.acceleratedPicking = acceleratedPicking;
+  if (skipEdgeLines) group.userData.skipEdgeLines = true;
   group.userData.tapeDimensions = [shapeWidth(shape), shape.height, shapeDepth(shape)] satisfies [number, number, number];
   attachTapeTopologyKey(group, shape);
   group.position.set(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z);
@@ -4253,7 +4256,7 @@ export function createShapeObject(
           // Said outright: a group saved without a choice shows its parts' colours, but with a mesh it would count
           // as one colour.
           multicolor: groupShowsPartColors(shape),
-        }, showEdges, onTextureReady, acceleratedPicking, selectionOutlineColor, depthRank);
+        }, showEdges, onTextureReady, acceleratedPicking, selectionOutlineColor, depthRank, skipEdgeLines);
         merged.userData.displayMesh = displayMesh;
         return merged;
       }
@@ -4265,7 +4268,7 @@ export function createShapeObject(
       .forEach((child) => {
         const childShape = groupChildAppearance(shape, child);
         const childRank = childDepthRank(depthRank, shape, child.id);
-        const childObject = createShapeObject(childShape, showEdges, onTextureReady, acceleratedPicking, selectionOutlineColor, childRank);
+        const childObject = createShapeObject(childShape, showEdges, onTextureReady, acceleratedPicking, selectionOutlineColor, childRank, skipEdgeLines);
         childObject.userData.groupChildId = child.id;
         content.add(childObject);
       });
@@ -5506,6 +5509,7 @@ export function addMesh(
 }
 
 export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, prepared: THREE.BufferGeometry, shape: WorkplaneShape) {
+  if (group.userData.skipEdgeLines) return;
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
@@ -5513,13 +5517,18 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
   const frameTriangleCount = shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;
+  // Painting cuts a body into many more triangles than it had, imported or not. The CAD kernel's own edges, drawn where a
+  // chosen body has them, cost nothing.
+  const cadEdgesShown = Boolean(group.userData.showEdges && shape.importedMesh && shape.cadDisplayEdgesVersion === 2 && shape.cadDisplayEdges?.length);
+  const paintedTriangleCount = prepared.userData.paintColors && !cadEdgesShown ? geometryTriangleCount(prepared) : 0;
   const skipHeavyImportedEdges = (Boolean(shape.importedMesh) && importedTriangleCount > IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT)
     || (shape.kind === "vase" && fittedVaseMesh(shape).triangleCount > IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT)
     // A picture frame with a pattern on its outer edge has thousands of stations: no line at each of them.
-    || frameTriangleCount > IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT;
+    || frameTriangleCount > IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT
+    || paintedTriangleCount > IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT;
   // The setting draws a line on every body, in the colour chosen.
   // "Show holes more clearly" (#662) gives every hole that line too, darker, and so does a hole colour (#3074).
-  const allEdgeLines = (edgeLineStyle.enabled || (holesOutlined() && Boolean(shape.hole))) && importedTriangleCount <= ALL_EDGE_LINES_IMPORTED_TRIANGLE_LIMIT && frameTriangleCount <= ALL_EDGE_LINES_IMPORTED_TRIANGLE_LIMIT;
+  const allEdgeLines = (edgeLineStyle.enabled || (holesOutlined() && Boolean(shape.hole))) && importedTriangleCount <= ALL_EDGE_LINES_IMPORTED_TRIANGLE_LIMIT && frameTriangleCount <= ALL_EDGE_LINES_IMPORTED_TRIANGLE_LIMIT && paintedTriangleCount <= ALL_EDGE_LINES_IMPORTED_TRIANGLE_LIMIT;
   if ((group.userData.showEdges || complexEdges || allEdgeLines) && (!skipHeavyImportedEdges || (allEdgeLines && !group.userData.showEdges))) {
     const selectedOutline = Boolean(group.userData.showEdges);
     const selectedRoundedBox = selectedOutline && shape.kind === "box" && Boolean(shape.radius && shape.radius > 0);
@@ -5527,7 +5536,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
     // Edge lines on every body are a help to tell dark parts apart, not a drawing: half strength
     // keeps them readable without the hard black frame they had.
     const edgeOpacity = selectedRoundedBox ? 0 : selectedOutline ? 0.98 : shape.hole ? (holesOutlined() ? 0.85 : 0.44) : allEdgeLines ? 0.5 : complexEdges ? 0.38 : shape.kind === "text" ? 0.86 : 0.2;
-    if (selectedOutline && shape.importedMesh && shape.cadDisplayEdgesVersion === 2 && Boolean(shape.cadDisplayEdges?.length)) {
+    if (cadEdgesShown) {
       addCadDisplayEdges(group, shape, edgeColor, edgeOpacity);
     } else {
       // Ein Gewinde bei einem Grad Schwelle waere ein Knaeuel aus zehntausenden

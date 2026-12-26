@@ -107,7 +107,7 @@ export function syncLidPreviewOverlay(state: ThreeState, parts: readonly LidPrev
     for (const part of parts) {
       const object = createShapeObject({ ...part.shape, hidden: false, hole: false }, false, () => {
         state.needsRender = true;
-      }, false);
+      }, false, undefined, 0, true);
       flatten(object, FILL[part.role], dark, part.role === "cut");
       object.userData.lidPreviewRole = part.role;
       group.add(object);
@@ -141,7 +141,7 @@ export function syncStretchPreviewOverlay(state: ThreeState, parts: readonly Wor
     for (const part of solids) {
       const object = createShapeObject({ ...part, hidden: false, hole: false }, false, () => {
         state.needsRender = true;
-      }, false);
+      }, false, undefined, 0, true);
       flatten(object, STRETCH_FILL, dark);
       group.add(object);
     }
