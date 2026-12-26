@@ -5,6 +5,7 @@ import { requestPersistentStorage } from "@/lib/persistentStorage";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { clearDesignOpening, forgetDesignOpening, markDesignOpening, takeUnfinishedOpening } from "@/lib/openingDesignGuard";
 import { editorAddress } from "@/lib/editorAddress";
+import { designInAddress, layStartBelow, showDesignAddress, showStartAddress } from "@/lib/startPageHistory";
 import { designMatchesQuery, designQuery, nameMatchesQuery } from "@/lib/designSearch";
 import { keepShownSelection, localDesignKey, selectionHasStale, serverDesignKey, toggleDesignSelection } from "@/lib/designSelection";
 import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileSpreadsheet, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, GraduationCap, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, Settings, SlidersHorizontal, Sparkles, Star, Trash2, X } from "lucide-react";
@@ -14,7 +15,7 @@ import { useStartPageFileDrop } from "@/lib/useStartPageFileDrop";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type DragEvent, type FormEvent, type ReactNode, type RefObject } from "react";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { scrollIntoViewSmooth } from "@/lib/scrollIntoView";
-import { modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { modalDialogsInFront, modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { moveMenuFocus } from "@/lib/menuKeys";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { useMovablePanel } from "@/lib/useMovablePanel";
@@ -2004,6 +2005,31 @@ export default function Home() {
   ), []);
   const viewRef = useRef(view);
   viewRef.current = view;
+  // The browser's Back and Forward between the start page and the design above it (lib/startPageHistory.ts).
+  /** The editor's own way to the start page, while it is up: false where it stays, as where its Home button is off. */
+  const leaveEditorRef = useRef<(() => boolean) | null>(null);
+  /** The editor is on that way because Back was pressed: Forward before it has left keeps it. */
+  const leavingByBackRef = useRef(false);
+  /** The strip about an earlier tab offers to close this one, which a browser allows only without a second entry. */
+  const closeOfferedRef = useRef(false);
+  const tellCloseOffered = useCallback((offered: boolean) => { closeOfferedRef.current = offered; }, []);
+  /** Counts the designs opened, for whoever waits to see whether one did. */
+  const editorsOpenedRef = useRef(0);
+  const historyMovedRef = useRef(() => {});
+  useEffect(() => {
+    const moved = () => historyMovedRef.current();
+    const firstInput = () => {
+      if (viewRef.current === "editor" && !(closeOfferedRef.current && window.history.length === 1)) layStartBelow();
+    };
+    window.addEventListener("popstate", moved);
+    window.addEventListener("pointerdown", firstInput, true);
+    window.addEventListener("keydown", firstInput, true);
+    return () => {
+      window.removeEventListener("popstate", moved);
+      window.removeEventListener("pointerdown", firstInput, true);
+      window.removeEventListener("keydown", firstInput, true);
+    };
+  }, []);
   /**
    * A step against a design's server file, run after the one still on its way (save, rename): each reads the file name
    * and revision the step before it left, so an autosave during a rename does not post to the old name, and a rename
@@ -2809,11 +2835,11 @@ export default function Home() {
       // reopening it straight away would crash the page again, so the start page comes first (#1157).
       const name = requestedProject.name;
       void languageReady.then(() => setDashboardNotice(t("notice.designDidNotOpen", { name }), true));
-      window.history.replaceState(null, "", "/");
+      showStartAddress();
     } else if (requestedProjectId && !requestedProject) {
       // A design that is not in this browser (deleted, or the address came from another one) opens no editor without a
       // design, where nothing would be stored: the start page comes, as when such a design is opened from the list.
-      window.history.replaceState(null, "", "/");
+      showStartAddress();
     } else if (params.has("codexBooleanCase") || params.get("editor") === "1") {
       if (requestedProject) {
         setActiveProjectId(requestedProject.id);
@@ -3071,7 +3097,7 @@ export default function Home() {
     setActiveProjectId(null);
     setView("dashboard");
     if (typeof window !== "undefined") {
-      window.history.replaceState(null, "", "/");
+      showStartAddress();
     }
   }, [activeProjectId, projects]);
 
@@ -3149,7 +3175,7 @@ export default function Home() {
           setEditorStarted(false);
           setEditorLoading(false);
           setView("dashboard");
-          window.history.replaceState(null, "", "/");
+          showStartAddress();
           return;
         }
         window.setTimeout(() => clearDesignOpening(safeLocalStorage(), activeProjectId), DESIGN_OPENED_AFTER_MS);
@@ -3218,7 +3244,7 @@ export default function Home() {
         setEditorStarted(false);
         setEditorLoading(false);
         setView("dashboard");
-        window.history.replaceState(null, "", "/");
+        showStartAddress();
       });
     return () => {
       canceled = true;
@@ -3384,7 +3410,7 @@ export default function Home() {
         setProjects(storedProjects);
         setActiveProjectId(null);
         setView("dashboard");
-        window.history.replaceState(null, "", "/");
+        showStartAddress();
         return;
       }
       setProjects(storedProjects.map((project) => (project.id === projectId ? { ...project, updatedAt: Date.now() } : project)));
@@ -3392,11 +3418,12 @@ export default function Home() {
       setProjects((current) => current.map((project) => (project.id === projectId ? { ...project, updatedAt: Date.now() } : project)));
     }
     startEditorTransition();
+    editorsOpenedRef.current += 1;
     setActiveProjectId(projectId);
     setEditorStarted(true);
     setView("editor");
     if (typeof window !== "undefined") {
-      window.history.replaceState(null, "", editorAddress(projectId, options.keepQuery ? window.location.search : undefined));
+      showDesignAddress(editorAddress(projectId, options.keepQuery ? window.location.search : undefined), closeOfferedRef.current);
     }
   };
 
@@ -5443,7 +5470,7 @@ export default function Home() {
       setActiveProjectId(null);
       if (viewRef.current !== "editor") return;
       setView("dashboard");
-      window.history.replaceState(null, "", "/");
+      showStartAddress();
     };
     /** Deleted while its version from the backup was being stored: it stays deleted, and nothing of it is left. */
     const deletedMeanwhile = async (projectId: string) => {
@@ -5915,8 +5942,82 @@ export default function Home() {
     setEditorLoading(false);
     setView("dashboard");
     if (typeof window !== "undefined") {
-      window.history.replaceState(null, "", "/");
+      showStartAddress();
     }
+  };
+
+  /** The editor has left for the start page: its Home button, or the browser's Back. */
+  const leftEditor = (leaving: { itemCount: number }) => {
+    const byBack = leavingByBackRef.current;
+    leavingByBackRef.current = false;
+    if (byBack && designInAddress()) return;
+    openDashboard(leaving);
+  };
+
+  /**
+   * Back or Forward was pressed; the address is already the other one. Whatever keeps the page where it is goes the
+   * same step the other way: an entry written anew instead would be passed over by the next Back.
+   */
+  historyMovedRef.current = () => {
+    const wanted = designInAddress();
+    if (viewRef.current === "editor") {
+      // Forward while Back was still on its way, or an address that names the open design anyway.
+      if (wanted) return;
+      // The editor is not up: a design still being read, or the page shown after an error. Nothing of it waits for a save.
+      if (!leaveEditorRef.current) {
+        if (modalDialogsInFront().some((dialog) => !dialog.classList.contains("safe-mode-screen"))) {
+          window.history.go(1);
+          return;
+        }
+        setBareEditorStart(false);
+        setEditorStarted(false);
+        openDashboard();
+        return;
+      }
+      // A window that waits for an answer covers the Home button too.
+      if (modalDialogsInFront().length > 0) {
+        window.history.go(1);
+        return;
+      }
+      // A click on Home takes a value being typed out of its field first, which puts it into the design.
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      window.setTimeout(() => {
+        if (viewRef.current !== "editor" || designInAddress()) return;
+        leavingByBackRef.current = true;
+        if (leaveEditorRef.current?.()) return;
+        leavingByBackRef.current = false;
+        window.history.go(1);
+      }, 0);
+      return;
+    }
+    if (!wanted) return;
+    if (!wanted.projectId) {
+      showStartAddress();
+      return;
+    }
+    // "Keep empty design?" is answered by going back into it; any other window on the start page is answered first.
+    if (emptyProjectPromptId) setEmptyProjectPromptId(null);
+    else if (modalDialogsInFront().length > 0) {
+      window.history.go(-1);
+      return;
+    }
+    if (importRunningRef.current || openingSharedRef.current) {
+      window.history.go(-1);
+      return;
+    }
+    const project = projectsRef.current.find((candidate) => candidate.id === wanted.projectId);
+    if (project?.sharedProject && sharedEnabledRef.current) {
+      // As a click on its card: the file may have a newer version by now.
+      const { fileName, path = "", revision } = project.sharedProject;
+      const listed = sharedProjectsRef.current.find((candidate) => candidate.fileName === fileName && (candidate.path ?? "") === path);
+      const before = editorsOpenedRef.current;
+      void openSharedProject(listed ?? { fileName, path, revision, name: project.name, updatedAt: project.updatedAt, size: 0 }).finally(() => {
+        // It did not open, and the start page says why.
+        if (editorsOpenedRef.current === before && designInAddress()) window.history.go(-1);
+      });
+      return;
+    }
+    openEditor(wanted.projectId, { keepQuery: true });
   };
 
   /** Deleting designs of this browser: one, or several that were chosen together on the start page (#886). */
@@ -6531,7 +6632,8 @@ export default function Home() {
               initialWorkspace={activeProject?.workspace ?? DEFAULT_WORKPLANE_WORKSPACE}
               initialPlacementElevation={activeProject?.placementElevation ?? 0}
               initialPlacementWorkplane={activeProject?.placementWorkplane}
-              onHome={openDashboard}
+              onHome={leftEditor}
+              leaveRef={leaveEditorRef}
               onOpenLylProjectFile={openLylProjectFromFile}
               onBackUpAllDesigns={() => {
                 // The save dialog comes first, while the click still counts; the start page then shows how it goes.
@@ -6624,7 +6726,7 @@ export default function Home() {
           )}
         </DashboardConfirmDialog>
       ) : null}
-      <TabPresenceNotice version={LYL_CREATED_WITH_VERSION} projectId={view === "editor" ? activeProjectId : null} />
+      <TabPresenceNotice version={LYL_CREATED_WITH_VERSION} projectId={view === "editor" ? activeProjectId : null} onCloseOffered={tellCloseOffered} />
     </>
   );
 }
