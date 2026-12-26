@@ -12089,7 +12089,7 @@ export function LayerlingEditor({
     if (!options.exact && triangleCount > CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT) {
       // A vase hollows itself and has its own lid; the message says where, rather than "edge treatment" (#1153).
       if (partInputs.some((part) => part.mesh && part.shape.kind === "vase")) {
-        throw new Error(`This vase has ${triangleCount} triangles; hollowing and edge treatment stop at ${CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT}. Choose Hollow with wall under Build, and a lid on the Accessories card.`);
+        throw new Error(`This vase has ${triangleCount} triangles; hollowing and edge treatment stop at ${CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT}. Switch Vase mode off and pick a lid on the Accessories card.`);
       }
       throw new MeshTooDenseError(denseBodyMessage(shape.kind, offersMeshSimplify(shape), triangleCount, CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT));
     }
