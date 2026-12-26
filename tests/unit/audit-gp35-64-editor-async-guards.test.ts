@@ -85,7 +85,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     envUndo.historyJumpRef.current += 1;
     await pUndo;
     expect(envUndo.commits).toHaveLength(0);
-    expect(envUndo.notices).toContain("status.groupChanged");
+    expect(envUndo.notices).toContain("threadInsert.status.changedWhile");
 
     // Case 2: Switch design (same object ref or copy) during wait -> no commit, no notice on new design.
     const envSwitch = makeEnv([target]);
@@ -178,10 +178,9 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     expect(del.commits).toHaveLength(0);
     expect(del.notices).toContain("shell.errorProjectChanged");
 
-    // Undo during shellShape -> must not commit.
-    const undo = await runCase((env) => { env.historyJumpRef.current += 1; });
-    expect(undo.commits).toHaveLength(0);
-    expect(undo.notices).toContain("shell.errorProjectChanged");
+    // Recolouring or unrelated Undo still lets makeStackLid land (F5); deleting the target drops with notice.
+    const recolor = await runCase((env) => { env.historyJumpRef.current += 1; });
+    expect(recolor.commits).toHaveLength(1);
 
     // History View opened during shellShape -> must show status.historyViewBlocksEdits, not drop silently.
     const hv = await runCase((env) => { env.historyViewStateRef.current = { index: 0 }; });
@@ -369,10 +368,10 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     historyJumpRef.current += 1;
     [...timers.values()][0]();
     timers.clear();
-    expect(notices).toEqual(["status.groupChanged"]);
+    expect(notices).toEqual(["threadInsert.status.changedWhile"]);
     expect(commits).toHaveLength(0);
 
-    // 2) Body modified during async icon build must drop with status.groupChanged (not leave status.buildingSketch stuck).
+    // 2) Body modified during async icon build must drop with threadInsert.status.changedWhile (not leave status.buildingSketch stuck).
     notices.length = 0;
     layerSelectedIcon({ finishedWidth: 45 });
     [...timers.values()][0]();
@@ -381,7 +380,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     releaseArea();
     await new Promise((r) => setTimeout(r, 15));
     expect(commits).toHaveLength(0);
-    expect(notices).toContain("status.groupChanged");
+    expect(notices).toContain("threadInsert.status.changedWhile");
   });
 
   it("regenerateSelectedEnergyChain, makeSelectedExact, fixKeyringTab, and applySimplifyTool drop with notice on change and respect Undo/unmount", async () => {
@@ -417,9 +416,9 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     ecRelease();
     await ecRun;
     expect(ecCommits).toHaveLength(0);
-    expect(ecNotices).toContain("status.groupChanged");
+    expect(ecNotices).toContain("threadInsert.status.changedWhile");
 
-    // 2) makeSelectedExact must notice status.groupChanged when target changes during build (clearing 'stay' notice!).
+    // 2) makeSelectedExact must notice makeExact.changed when target changes during build (clearing 'stay' notice!).
     const exCode = transpile(`${sliceBetween("const makeSelectedExact = useCallback(", "/** Make exact from the offer")}\nreturn makeSelectedExact;`);
     const exNotices: string[] = [];
     const exCommits: unknown[] = [];
@@ -449,9 +448,9 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     exRelease();
     await exRun;
     expect(exCommits).toHaveLength(0);
-    expect(exNotices).toContain("status.groupChanged");
+    expect(exNotices).toContain("makeExact.changed");
 
-    // 3) applySimplifyTool must drop on Undo of another body (same target ref!) and notify status.groupChanged.
+    // 3) applySimplifyTool must drop on Undo of another body (same target ref!) and notify threadInsert.status.changedWhile.
     const simCode = transpile(`${sliceBetween("const applySimplifyTool = useCallback(", "const separateSelectedParts = useCallback(")}\nreturn applySimplifyTool;`);
     const simNotices: string[] = [];
     const simCommits: unknown[] = [];
@@ -484,7 +483,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     simRelease();
     await simRun;
     expect(simCommits).toHaveLength(0);
-    expect(simNotices).toContain("status.groupChanged");
+    expect(simNotices).toContain("threadInsert.status.changedWhile");
     expect(simClosed).toBe(true);
   });
 
@@ -612,7 +611,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     releaseKeyring();
     await pFixDel;
     expect(fixDel.commits).toHaveLength(0);
-    expect(fixDel.notices).toContain("status.groupChanged");
+    expect(fixDel.notices).toContain("threadInsert.status.changedWhile");
 
     const fixUndo = makeFixEnv();
     const pFixUndo = fixUndo.fn();
@@ -620,7 +619,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     releaseKeyring();
     await pFixUndo;
     expect(fixUndo.commits).toHaveLength(0);
-    expect(fixUndo.notices).toContain("status.groupChanged");
+    expect(fixUndo.notices).toContain("threadInsert.status.changedWhile");
 
     // 2) pasteShape drops with status.pasteCancelled on Undo during clipboard read and silently on unmount
     const pasteCode = transpile(`${sliceBetween("const pasteShape = useCallback(", "pasteShapeRef.current = pasteShape;")}\nreturn pasteShape;`);
@@ -683,7 +682,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     releaseTxt();
     await pTxt;
     expect(txtCommits).toHaveLength(0);
-    expect(txtNotices).toContain("status.groupChanged");
+    expect(txtNotices).toContain("threadInsert.status.changedWhile");
 
     // 4) makeGridfinityLabels stops if design switches while awaiting gridfinityLabelRunsRef
     const lblCode = transpile(`${sliceBetween("const makeGridfinityLabels = useCallback(", "/**\n   * A swappable label's Text field")}\nreturn makeGridfinityLabels;`);
