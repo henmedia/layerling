@@ -10221,6 +10221,15 @@ export function LayerlingEditor({
     [commitShapes, setNotice, settleVases, updateShape],
   );
 
+  /** Puts the selected texts on one baseline (drucktipps3d forum 632966): a locked one stays, else the first selected. */
+  const alignSelectedBaselines = useCallback(() => {
+    const ids = selectedIdsRef.current;
+    const result = textsOnOneBaseline(shapesRef.current, ids);
+    const message = baselineAlignMessage(result);
+    if (result.moved) commitShapes(result.nextShapes, ids, message);
+    else setNotice(message);
+  }, [commitShapes]);
+
   /** Changes to several shapes in one undo step, from the panel of a selection - "Fit module" for two gears (#645). */
   const updateShapesTogether = useCallback(
     (changes: readonly { id: string; patch: ShapeUpdatePatch }[], message?: string) => {
@@ -11224,15 +11233,6 @@ export function LayerlingEditor({
     setAlignMode(true);
     setNotice(t("status.alignStart"));
   }, [alignMode, closeConflictingTools, selectedShapes]);
-
-  /** Puts the selected texts on one baseline (drucktipps3d forum 632966): a locked one stays, else the first selected. */
-  const alignSelectedBaselines = useCallback(() => {
-    const ids = selectedIdsRef.current;
-    const result = textsOnOneBaseline(shapesRef.current, ids);
-    const message = baselineAlignMessage(result);
-    if (result.moved) commitShapes(result.nextShapes, ids, message);
-    else setNotice(message);
-  }, [commitShapes]);
 
   const chooseAlignAnchor = useCallback(
     (id: string) => {

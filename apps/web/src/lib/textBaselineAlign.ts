@@ -16,9 +16,15 @@ const ALONG = 1 - 1e-4;
 
 type Vec = readonly [number, number, number];
 
-/** A straight line of letters has a baseline; curved, stacked, two-line and wrapped text, an empty one and a group have none. */
+/**
+ * A straight line of letters has a baseline; curved, stacked, two-line and wrapped text, an empty one and a group have
+ * none. Nor has a text from a design saved before 1.16.3 whose turn is baked into its mesh: its box no longer says where
+ * the letters stand.
+ */
 export function textHasBaseline(shape: WorkplaneShape): boolean {
+  const baked = shape.parametricSource;
   return shapeWithParametricSource(shape).kind === "text"
+    && !(baked && (baked.rotation || baked.rotationX || baked.rotationZ))
     && !shape.groupedShapes?.length
     && !shape.textCurved && !shape.textPath && !shape.textVertical && !shape.textTwoLines && !shape.cylinderWrap
     && Boolean((shape.text ?? "").trim());
@@ -90,12 +96,12 @@ export function textsOnOneBaseline(shapes: WorkplaneShape[], selectedIds: readon
   };
 }
 
-/** Whether all of these lie flat on one baseline without having their middles on one line too, as a row of the same words has. */
+/** Whether all of these stand on one baseline without having their middles on one line too, as a row of the same words has. */
 function shareBaseline(shapes: readonly WorkplaneShape[]): boolean {
-  if (shapes.length < 2 || !shapes.every((shape) => textHasBaseline(shape) && !shape.rotationX && !shape.rotationZ)) return false;
+  if (shapes.length < 2 || !shapes.every(textHasBaseline)) return false;
   const base = baselineOf(shapes[0]);
   if (!base) return false;
-  const middle = (shape: WorkplaneShape) => shape.x * base.up[0] + shape.z * base.up[2];
+  const middle = (shape: WorkplaneShape) => dot([shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z], base.up);
   return shapes.some((shape) => Math.abs(middle(shape) - middle(shapes[0])) > 0.01) && shapes.every((shape) => {
     const own = baselineOf(shape);
     return own !== null && dot(own.up, base.up) >= ALONG && Math.abs(dot(own.point, base.up) - dot(base.point, base.up)) <= 0.01;
@@ -116,7 +122,8 @@ export function sizesKeepingBaseline<T extends { id: string; patch: Partial<Work
     if (!before || !was || !now) return change;
     const distance = dot(was.point, was.up) - dot(now.point, was.up);
     if (Math.abs(distance) <= 1e-9) return change;
-    const { x, z } = moved({ ...before, ...change.patch }, was.up, distance);
-    return { ...change, patch: { ...change.patch, x, z } };
+    const { x, z, elevation } = moved({ ...before, ...change.patch }, was.up, distance);
+    // The height only where the line of an upright or tilted text needs it: a flat one keeps its patch free of it.
+    return { ...change, patch: { ...change.patch, x, z, ...(Math.abs(was.up[1]) < 1e-9 ? {} : { elevation }) } };
   });
 }

@@ -71,6 +71,10 @@ describe("texts on one baseline (drucktipps3d forum 632966)", () => {
     expect([result.moved, result.skipped]).toEqual([1, 1]);
     expect(result.nextShapes[1]).toBe(shapes[1]);
     expect(result.nextShapes[3]).toBe(box);
+    // A turn baked into the mesh of an old design: the box no longer says where the letters stand.
+    const { kind, width, depth, height, size, text, font } = shapes[0];
+    const baked = (rotation: number) => ({ ...shapes[0], kind: "imported", parametricSource: { kind, width, depth, height, size, text, font, rotation } }) as unknown as WorkplaneShape;
+    expect([textHasBaseline(baked(0)), textHasBaseline(baked(90))]).toEqual([true, false]);
     for (const extra of [{ textCurved: true }, { textVertical: true }, { textTwoLines: true }, { text: "  " }, { cylinderWrap: { diameter: 40 } }] as Partial<WorkplaneShape>[]) {
       expect(textHasBaseline({ ...shapes[0], ...extra })).toBe(false);
     }
@@ -116,6 +120,11 @@ describe("letter size of several texts", () => {
       return list.map((shape, index) => ({ ...shape, ...changes[index].patch }));
     };
     grow(shapes).forEach((shape) => expect(line(shape)[2]).toBeCloseTo(line(shapes[0])[2], 1));
+    // Upright texts stand on their line by their height.
+    const upright = [letter("a", 10, { rotationX: 90, elevation: 10 }), letter("g", 10, { rotationX: 90, elevation: 14, x: 20 })];
+    const standing = grow(textsOnOneBaseline(upright, ids(upright)).nextShapes);
+    expect(line(standing[1])[1]).toBeCloseTo(line(standing[0])[1], 2);
+    expect(line(standing[0])[1]).toBeCloseTo(line(upright[0])[1], 2);
     const loose = row();
     grow(loose).forEach((shape, index) => expect(shape.z).toBe(loose[index].z));
   });
