@@ -14,7 +14,7 @@ describe("audit gp4-11: save_project reads the project after the picture", () =>
     // history beside the new notes, assets and dates.
     const lastPictureAwait = save.indexOf("await projectThumbnailPngBytes(picture)");
     expect(lastPictureAwait).toBeGreaterThan(-1);
-    for (const read of ["historyViewStateRef.current", "historyRef.current", "shapesRef.current", "notesRef.current"]) {
+    for (const read of ["const view = historyViewStateRef.current;", "historyRef.current", "shapesRef.current", "notesRef.current"]) {
       expect(save.indexOf(read), read).toBeGreaterThan(lastPictureAwait);
     }
   });
