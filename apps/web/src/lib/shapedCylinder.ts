@@ -1082,7 +1082,7 @@ export function createShapedCylinderGeometry(width: number, height: number, dept
         const steps = rising + (over ? clamp(Math.ceil((widest - Math.PI / 2) / single), 1, 48) : 0);
         for (let step = 1; step <= steps; step += 1) {
           const ring = newRing();
-          for (const { from, into, arc } of arcs) {
+          for (const { into, arc } of arcs) {
             if (step === steps) { put(ring, arc.x, level + up * arc.lift, arc.z, arc.nx, up * arc.ny, arc.nz); continue; }
             const back = arc.nx * into.x + arc.nz * into.z;
             // The second direction of the arc's plane; the arc starts straight out of the wall.

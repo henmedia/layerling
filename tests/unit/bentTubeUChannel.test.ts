@@ -80,7 +80,7 @@ describe("the U channel and its lid, section by section", () => {
   it("the lid on the channel: apart by the play, the hook under the ridge", () => {
     for (const [w, h, t] of SIZES) {
       const channel = uChannelProfilePoints(w, h, t) as P[];
-      const r = uChannelRidge(w, h, t);
+      const r = uChannelRidge(h, t);
       for (const play of [0.1, 0.2, 0.3, 0.5]) {
         const lid = uChannelLidProfilePoints(w, h, t, play, false) as P[];
         // Plate on the sides' tops (they touch), everything else at least about the play apart.

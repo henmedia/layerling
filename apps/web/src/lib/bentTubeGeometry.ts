@@ -150,15 +150,15 @@ function outerInradius(profile: BentTubeProfile, size: number, quality: number, 
 }
 
 /** The U channel's ridge: how far it stands out from the side, as the wall and the height allow. */
-export function uChannelRidge(width: number, size: number, wall: number) {
+export function uChannelRidge(size: number, wall: number) {
   // 0.8 mm, more on a thick wall (half of it, at most 1.2 mm): the hook catches under it by at least half of it,
   // whatever the play. A low channel has room for less: the ridge and the hook below it take three times its depth.
   return clamp(Math.min(1.2, Math.max(0.8, wall / 2)), 0.2, Math.max(0.2, (size - wall) / 4));
 }
 
 /** The play the lid's hooks really keep: never more than half the ridge, so the hook still catches under it. */
-export function uChannelLidHookPlay(width: number, size: number, wall: number, play: number) {
-  return Math.min(Math.max(0, play), uChannelRidge(width, size, wall) / 2);
+export function uChannelLidHookPlay(size: number, wall: number, play: number) {
+  return Math.min(Math.max(0, play), uChannelRidge(size, wall) / 2);
 }
 
 /**
@@ -166,7 +166,7 @@ export function uChannelLidHookPlay(width: number, size: number, wall: number, p
  * sides `wall` thick, open on top, a 45-degree ridge `ridge` deep on the outside of each side just below the top.
  */
 export function uChannelProfilePoints(width: number, size: number, wall: number): Profile2D {
-  const w = width / 2, top = size / 2, r = uChannelRidge(width, size, wall);
+  const w = width / 2, top = size / 2, r = uChannelRidge(size, wall);
   return [
     [-w, -top], [w, -top],
     [w, top - 3 * r], [w + r, top - 2 * r], [w, top - r],
@@ -182,8 +182,8 @@ export function uChannelProfilePoints(width: number, size: number, wall: number)
  * as the lid is printed. Counter-clockwise either way.
  */
 export function uChannelLidProfilePoints(width: number, size: number, wall: number, play: number, printed = true): Profile2D {
-  const w = width / 2, top = size / 2, r = uChannelRidge(width, size, wall);
-  play = uChannelLidHookPlay(width, size, wall, play);
+  const w = width / 2, top = size / 2, r = uChannelRidge(size, wall);
+  play = uChannelLidHookPlay(size, wall, play);
   const inner = w + r + play;
   const outer = inner + wall;
   const tip = w + play;
