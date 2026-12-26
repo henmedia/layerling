@@ -14,6 +14,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **User guide, captions:** The captions of the eighteen new pictures in the user guide have been proofread in all 28 languages. They now use the same words as the program and the text around them, and a few that said something wrong are put right.
 
+- **brepjs 20.32.3 (from 20.32.2):** The new release only brings a newer flatbush (4.10.0), the search index of its 2D part. Nothing changes for designs; the CAD kernel and Manifold stay as they are. Checked against the package contents and with the kernel, edge number and STEP tests.
+
 - **Corrugated sheet (Discussion #2824; PR #3079 by @marcus040473):** A new shape under Houses & building parts for the roofs and walls of model houses, halls and sheds: wave, trapezoidal, ribbed or standing seam. Width, height, length, sheet thickness and pitch can be set. A whole number of corrugations always fits across the width and both edges end flat, so a second sheet beside it carries the pattern on. It is an exact body, so holes, fillets and the STEP export work on it.
 
 - **Lid closed on the box (Discussion #3069; PR #3075 by @marcus040473):** The Lid tool has a new choice, **Set the lid closed on the box**. Ticked, the lid comes out in its place on the box instead of beside it, a screw lid screwed on and a bayonet lid locked, so the fit can be seen, also in the section view. Parts that print loose stay beside the box. To print, untick it and make the lid again. In the AI bridge it is `placeOnBox`.
