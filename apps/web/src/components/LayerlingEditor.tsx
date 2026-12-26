@@ -7559,10 +7559,7 @@ export function LayerlingEditor({
         setNotice(t("status.historyViewBlocksEdits"));
         return;
       }
-      if (sketchActiveRef.current) {
-        setNotice(t("status.edgeRemoveChanged"));
-        return;
-      }
+      if (sketchActiveRef.current) return;
     }
     if (busyBodyPanelRef.current) {
       setNotice(t("status.faceToolOtherTool"));
@@ -8525,7 +8522,8 @@ export function LayerlingEditor({
       setSketchActivePointId(null);
     } catch (error) {
       // Left meanwhile: nothing of it is said in the next sketch.
-      if (geometryAbortRef.current?.signal.aborted || sketchSessionRef.current !== session) return;
+      if (geometryAbortRef.current?.signal.aborted) return;
+      if (sketchSessionRef.current !== session) return;
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.imageNotAdded"));
     }
   }, [commitSketchProfile, sketchActive, sketchProfile, sketchTool]);
@@ -8676,7 +8674,8 @@ export function LayerlingEditor({
       setSketchCruisePrimitive(null);
       setSketchTool("select");
     } catch (error) {
-      if (geometryAbortRef.current?.signal.aborted || sketchSessionRef.current !== session) return;
+      if (geometryAbortRef.current?.signal.aborted) return;
+      if (sketchSessionRef.current !== session) return;
       if (error instanceof SvgSketchImportError) {
         if (error.code === "too-complex") {
           setNotice(t("status.sketchSvgTooComplex", { limit: error.limit ?? MAX_SVG_SKETCH_SEGMENTS }));
@@ -17457,7 +17456,8 @@ export function LayerlingEditor({
     try {
       result = await holePatternGroup(source, plan);
     } catch (error: unknown) {
-      if (holePatternApplyRunRef.current !== run || geometryAbortRef.current?.signal.aborted) return;
+      if (holePatternApplyRunRef.current !== run) return;
+      if (geometryAbortRef.current?.signal.aborted) return;
       // The worker died or a step threw: the panel must not stay busy for good.
       const message = error instanceof Error ? localizedError(error.message) : String(error);
       notBusy();
@@ -22333,8 +22333,12 @@ export function LayerlingEditor({
       setNotice(t("status.historyViewBlocksEdits"));
       return;
     }
+    if (historyJumpRef.current !== sourceHistoryJump || sketchActiveRef.current) {
+      setNotice(t("status.qrCodeChanged"));
+      return;
+    }
     const currentTarget = shapesRef.current.find((shape) => shape.id === current.id);
-    if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || sketchActiveRef.current || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
+    if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
       setNotice(t("status.qrCodeChanged"));
       return;
     }
@@ -22567,8 +22571,12 @@ export function LayerlingEditor({
       setNotice(t("status.historyViewBlocksEdits"));
       return;
     }
+    if (historyJumpRef.current !== sourceHistoryJump || sketchActiveRef.current) {
+      setNotice(t("status.sbcBoardChanged"));
+      return;
+    }
     const currentTarget = shapesRef.current.find((shape) => shape.id === current.id);
-    if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || sketchActiveRef.current || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
+    if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
       setNotice(t("status.sbcBoardChanged"));
       return;
     }
