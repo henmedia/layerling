@@ -13899,7 +13899,7 @@ export function LayerlingEditor({
         ? tPlural(latch.count, "status.lidLatchesInPlaceOne", "status.lidLatchesInPlace", { pin: lidLen(latch.pin) })
         : tPlural(latch.count, "status.lidLatchesOne", "status.lidLatches", { pin: lidLen(latch.pin) })] : []),
       ...(result.clickBumps ? [t("status.lidClickBumps", { count: result.clickBumps.count })] : slide?.bumps ? [options.type === "slideOver" ? t("status.lidClickBumps", { count: slide.bumps }) : t("status.lidSlideBump")] : []),
-      ...(slide?.stops ? [t("status.lidSlideStops", { count: slide.stops })] : []),
+      ...(slide?.stops ? [t("status.lidSlideStops", { count: slide.stops })] : slide?.stopBumps ? [t("status.lidSlideEndStop")] : []),
       ...(result.handle?.style === "tab" ? [t("status.lidHandleTab")] : result.handle?.style === "notch" ? [t(slide ? "status.lidSlideGrip" : "status.lidHandleNotch")] : []),
       ...(screw?.flushBase ? [t("status.lidFlushBase", { diameter: lidLen2(screw.diameter) })] : []),
       ...(tether ? [t("status.lidTether", { length: lidLen2(tether.strap) })] : []),
@@ -14130,7 +14130,7 @@ export function LayerlingEditor({
         ringId: gasket.ring.id, ringWidth: Math.round(gasket.width * 1000) / 1000, ringHeight: Math.round(gasket.height * 1000) / 1000, ringLength: Math.round(gasket.length * 10) / 10,
         grooveWidth: options.gasketWidth, grooveDepth: options.gasketDepth, rimThickened: Math.round(gasket.added * 100) / 100,
       } } : {}),
-      ...(slide ? { slide: { side: slide.side, grooveDepth: Math.round(slide.depth * 1000) / 1000, wall: Math.round(slide.wall * 1000) / 1000, ...(slide.frame > 0 ? { frame: slide.frame } : {}), ...(slide.stops > 0 ? { stops: slide.stops } : {}) } } : {}),
+      ...(slide ? { slide: { side: slide.side, grooveDepth: Math.round(slide.depth * 1000) / 1000, wall: Math.round(slide.wall * 1000) / 1000, ...(slide.frame > 0 ? { frame: slide.frame } : {}), ...(slide.stopBumps > 0 ? { stops: slide.stops, stopBumps: slide.stopBumps } : {}) } } : {}),
     };
   }, [commitShapes, exactLid, lidGeometryTargets, selectedShapes, withInsertRemade]);
 
@@ -27241,6 +27241,8 @@ export function LayerlingEditor({
             clickBumpHeight: params.clickBumpHeight,
             clickBumpsOn: params.clickBumpsOn,
             slideStops: params.slideStops,
+            slideStopBumps: params.slideStopBumps,
+            slideStopHeight: params.slideStopHeight,
             handle: params.handle,
             notches: params.notches,
             threadPitch: params.threadPitch,

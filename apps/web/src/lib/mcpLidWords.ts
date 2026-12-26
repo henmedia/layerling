@@ -1,7 +1,7 @@
 import { mcpCheckEnum } from "@/lib/layerlingMcpProtocol";
 import {
   LID_CLICK_BUMPS_ON, LID_CORNER_SCREW_FASTENERS, LID_CORNER_SCREW_HEADS, LID_CORNER_SCREW_SIZES, LID_HANDLES, LID_HINGE_SIDES,
-  LID_HINGE_STYLES, LID_LABEL_SIDES, LID_LATCH_STYLES, LID_THREAD_STANDARDS, LID_TOP_EDGES,
+  LID_HINGE_STYLES, LID_LABEL_SIDES, LID_LATCH_STYLES, LID_SLIDE_STOP_BUMPS, LID_THREAD_STANDARDS, LID_TOP_EDGES,
 } from "@/lib/lidTool";
 
 const WORDS: Record<string, readonly string[]> = {
@@ -11,6 +11,7 @@ const WORDS: Record<string, readonly string[]> = {
   hingeSide: LID_HINGE_SIDES,
   hingeStyle: LID_HINGE_STYLES,
   clickBumpsOn: LID_CLICK_BUMPS_ON,
+  slideStopBumps: LID_SLIDE_STOP_BUMPS,
   labelSide: LID_LABEL_SIDES,
   handle: LID_HANDLES,
   topEdge: LID_TOP_EDGES,

@@ -65,7 +65,7 @@ describe("the settings of a shape, as the MCP server hands them on", () => {
 
 describe("the words of make_lid", () => {
   const lid = properties("layerling_make_lid");
-  const words = ["cornerScrewSize", "cornerScrewFastener", "cornerScrewHead", "hingeSide", "hingeStyle", "clickBumpsOn", "labelSide", "handle", "topEdge", "slideSide", "latchStyle", "threadStandard"];
+  const words = ["cornerScrewSize", "cornerScrewFastener", "cornerScrewHead", "hingeSide", "hingeStyle", "clickBumpsOn", "slideStopBumps", "labelSide", "handle", "topEdge", "slideSide", "latchStyle", "threadStandard"];
 
   it("are all taken as the tool lists them, and any other is refused", () => {
     // type, split and magnetShape are checked beside them (mcpValidateMakeLidParams).

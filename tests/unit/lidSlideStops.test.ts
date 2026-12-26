@@ -1,6 +1,6 @@
 import Module from "manifold-3d";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { lidForSolid, normalizeLidOptions, type LidOptions } from "@/lib/lidTool";
+import { lidForSolid, normalizeLidOptions, slideSlotRoom, type LidOptions } from "@/lib/lidTool";
 
 /* A slide-in lid that clicks at every divider across its way, and its finger grip behind the click bump (Discussion #3000). */
 
@@ -164,6 +164,132 @@ describe("a slide-in lid that clicks at every divider", () => {
     expect(normalizeLidOptions().slideStops).toBe(false);
     expect(normalizeLidOptions({ slideStops: true }).slideStops).toBe(true);
     expect(normalizeLidOptions({ slideStops: "yes" as unknown as boolean }).slideStops).toBe(false);
+  });
+});
+
+/** The stretches in which the shut lid is free on its way out, in tenths of a mm: each one's start and end. */
+function freeStretches(closed: Body, cut: Body, to: number) {
+  const free: [number, number][] = [];
+  let from: number | null = null;
+  for (let step = 0; step <= to * 10; step += 1) {
+    const out = step / 10;
+    const isFree = overlap(closed, cut, out) < 1e-6;
+    if (isFree && from === null) from = out;
+    if (!isFree && from !== null) {
+      free.push([from, out]);
+      from = null;
+    }
+  }
+  if (from !== null) free.push([from, to]);
+  return free;
+}
+/** How much of the lid meets the box at its worst on the way past `z`, where the lid's far end stands: how firm the click is. */
+function firmest(closed: Body, cut: Body, z: number) {
+  const start = z - closed.boundingBox().min[2];
+  let most = 0;
+  for (let step = -60; step <= 60; step += 2) most = Math.max(most, overlap(closed, cut, start + step / 10));
+  return most;
+}
+
+describe("softer clicks on the way, and one bump at the lid's far end", () => {
+  it("clicks softer at the dividers and as firmly shut", () => {
+    const body = pillbox();
+    const [plain, soft] = [null, 0.15].map((slideStopHeight) => made(body, { slideStopHeight }));
+    const [plainShut, softShut] = [plain, soft].map(({ lid }) => shut(body, lid));
+    expect(soft.slide).toMatchObject({ stops: 2, stopBumps: 2, bumps: 1 });
+    expect(firmest(softShut, soft.cut, 12)).toBeLessThan(0.3 * firmest(plainShut, plain.cut, 12));
+    // Shut, the bump at the slide-in end is the one it was: the lid meets the front wall as hard over its first way out.
+    expect(overlap(softShut, soft.cut, 1.2)).toBeCloseTo(overlap(plainShut, plain.cut, 1.2), 3);
+    // As high as the other bump unless set.
+    expect(made(body, { slideStopHeight: 0.4 }).lid.volume()).toBeCloseTo(plain.lid.volume(), 6);
+  });
+
+  it("clicks over each divider with one bump, and stops once more before it comes out", () => {
+    const body = pillbox();
+    const { lid, slide, cut } = made(body, { slideStopBumps: "one" });
+    expect(slide).toMatchObject({ stops: 2, stopBumps: 1, bumps: 1 });
+    const closed = shut(body, lid);
+    expect(overlap(closed, cut, 0)).toBeLessThan(1e-6);
+    const free = freeStretches(closed, cut, 80);
+    // Free shut, between the clicks at the two dividers and the front wall, and out: no short rest at a divider.
+    const long = free.filter(([start, end]) => end - start > 10);
+    expect(long.length).toBeGreaterThanOrEqual(3);
+    expect(free.filter(([start, end]) => start > 5 && end - start < 1.6)).toHaveLength(0);
+    // The last thing it meets is the front wall, a few mm before its far end has left the box.
+    const last = free[free.length - 1][0];
+    expect(last).toBeGreaterThan(68);
+    expect(last).toBeLessThan(76.4);
+  });
+
+  it("stops before it comes out of a box without dividers across its way too", () => {
+    const open = box(60, []);
+    const { lid, slide, cut } = made(open, { slideStopBumps: "one" });
+    expect(slide).toMatchObject({ stops: 0, stopBumps: 1 });
+    const closed = shut(open, lid);
+    expect(overlap(closed, cut, 0)).toBeLessThan(1e-6);
+    expect(overlap(closed, cut, 30)).toBeLessThan(1e-6);
+    expect(freeStretches(closed, cut, 60).at(-1)![0]).toBeGreaterThan(50);
+    expect(made(open, { slideStopBumps: "one", slideStops: false }).slide.stopBumps).toBe(0);
+    // Beside a divider that runs along the way, on both sides of it.
+    const along = box(60, [], [[-0.6, 0.6]]);
+    const beside = made(along, { slideStopBumps: "one" });
+    expect(beside.slide).toMatchObject({ stops: 0, stopBumps: 2 });
+    expect(overlap(shut(along, beside.lid), beside.cut, 0)).toBeLessThan(1e-6);
+  });
+
+  it("takes shorter compartments with one bump", () => {
+    const body = box(60, [[-23, -21.8]]);
+    expect(lidOf(body)).toMatchObject({ code: "slideStopsShort" });
+    const { lid, slide, cut } = made(body, { slideStopBumps: "one" });
+    expect(slide.stops).toBe(1);
+    expect(overlap(shut(body, lid), cut, 0)).toBeLessThan(1e-6);
+    expect(lidOf(box(60, [[-26, -24.8]]), { slideStopBumps: "one" })).toMatchObject({ code: "slideStopsShort" });
+  });
+
+  it("stops at dividers a little lower than the lid's cut, as far as its bumps reach", () => {
+    // The lid is 2 mm thick and the gap 0.2 mm, so its cut lies 2.2 mm below the rim, at 17.8 mm.
+    const low = (top: number) => keep(keep(box(78.4, []).add(block([-14, 1, -13.2], [14, top, -12]))).add(block([-14, 1, 12], [14, top, 13.2])));
+    for (const slideStopBumps of ["two", "one"] as const) {
+      for (const top of [17.74, 17.6, 17.46]) {
+        const body = low(top);
+        const { lid, slide, cut } = made(body, { slideStopBumps });
+        expect(slide.stops, `${slideStopBumps} ${top}`).toBe(2);
+        const closed = shut(body, lid);
+        expect(overlap(closed, cut, 0)).toBeLessThan(1e-6);
+        // It still clicks there, softer the lower the divider is.
+        expect(firmest(closed, cut, 12)).toBeGreaterThan(1e-6);
+      }
+      // Out of the bumps' reach they are no stop.
+      expect(made(low(17.3), { slideStopBumps }).slide.stops).toBe(0);
+    }
+    expect(made(low(17.6), { slideStopBumps: "one", slideStopHeight: 0.1 }).slide.stops).toBe(0);
+    // The bump at the slide-in end keeps off a lower divider as well.
+    const along = keep(box(60, []).add(block([-0.6, 1, -29], [0.6, 17.6, 29])));
+    const { lid, slide, cut } = made(along, { slideStops: false });
+    expect(slide.bumps).toBe(2);
+    expect(overlap(shut(along, lid), cut, 0)).toBeLessThan(1e-6);
+  });
+
+  it("leaves room over the slot of a framed lid for the higher bump, and goes with other sides", () => {
+    const options = normalizeLidOptions({ type: "slide", clickBumps: true, clickBumpHeight: 0.4, slideStops: true, slideStopHeight: 0.8 });
+    expect(slideSlotRoom(options)).toBeCloseTo(1, 9);
+    expect(slideSlotRoom({ ...options, slideStops: false })).toBeCloseTo(0.6, 9);
+    expect(slideSlotRoom({ ...options, slideStopHeight: 0.1 })).toBeCloseTo(0.6, 9);
+    const body = pillbox();
+    const framed = made(body, { slideFrame: 2.5, thickness: 3, slideStopBumps: "one", slideStopHeight: 0.8 });
+    expect(framed.slide).toMatchObject({ stops: 2, stopBumps: 1 });
+    expect(overlap(shut(body, framed.lid, 2.5), framed.cut, 0)).toBeLessThan(1e-6);
+    expect(made(body, { slideStopBumps: "one", slideSide: "back" }).slide.stops).toBe(2);
+    expect(made(body, { slideStopBumps: "one", slideSide: "right" }).slide).toMatchObject({ stops: 0 });
+  });
+
+  it("reads the settings, as before unless asked for", () => {
+    expect(normalizeLidOptions()).toMatchObject({ slideStopBumps: "two", slideStopHeight: null });
+    expect(normalizeLidOptions({ slideStopBumps: " One " })).toMatchObject({ slideStopBumps: "one" });
+    expect(normalizeLidOptions({ slideStopBumps: "three" })).toMatchObject({ slideStopBumps: "two" });
+    for (const [given, read] of [[0.1, 0.1], [0.8, 0.8], [0, 0.1], [-1, 0.1], [3, 0.8], ["0.25", 0.25], ["", null], [null, null], ["x", null]] as const) {
+      expect(normalizeLidOptions({ slideStopHeight: given }).slideStopHeight, String(given)).toBe(read);
+    }
   });
 });
 
