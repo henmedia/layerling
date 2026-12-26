@@ -20261,6 +20261,7 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     let overtaken = false;
+    let keepBaselines = false;
     const run = (async () => {
       // A drag writes its step just after it ends: the rebuild finishes that step, not the one before it.
       await new Promise((resolve) => window.setTimeout(resolve, 0));
@@ -20270,9 +20271,10 @@ export function LayerlingEditor({
         || historyViewStateRef.current
         || historyIndexRef.current !== historyRef.current.length - 1
       ) {
-        overtaken = projectInfoRef.current.projectId === sourceProjectId
-          && !historyViewStateRef.current
-          && historyIndexRef.current === historyRef.current.length - 1;
+        const sameProject = projectInfoRef.current.projectId === sourceProjectId;
+        const atTip = historyIndexRef.current === historyRef.current.length - 1;
+        overtaken = sameProject && !historyViewStateRef.current && atTip;
+        keepBaselines = sameProject && !atTip;
         return;
       }
       const replacements = new Map<string, WorkplaneShape>();
@@ -20310,7 +20312,7 @@ export function LayerlingEditor({
     })().finally(() => {
       keptPartsRunsRef.current.delete(key);
       if (overtaken) setKeptPartsRound((round) => round + 1);
-      else groups.forEach((group) => keptPartsBaselinesRef.current.delete(group.id));
+      else if (!keepBaselines) groups.forEach((group) => keptPartsBaselinesRef.current.delete(group.id));
     });
     keptPartsRunsRef.current.set(key, run);
     return run;
