@@ -516,6 +516,7 @@ Encaixa nos pinos das peças de montar que você já tem.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} faz uma placa lisa, {{ui:brick.studs.center}} uma placa deslocada. {{ui:brick.hollow}} dá os tubos que seguram os pinos de baixo; desligado, a parte de baixo fica maciça como numa placa base.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} dobra tudo, {{ui:brick.scale.mini}} reduz à metade.
 - {{ui:brick.play}} ajusta o encaixe à sua impressora: imprima primeiro um bloco 2 × 2 e teste-o em blocos que você tem. Apertado demais: aumente em 0,05; frouxo demais: diminua. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
+- {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 A caixa segue as configurações. Arrastar a caixa ou digitar um tamanho escolhe os pinos e placas inteiros mais próximos, então a peça nunca estica e continua encaixando em outros blocos. Imprima os blocos com os pinos para cima e sem suportes.
 

@@ -162,6 +162,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_estimate_print` | arvioi valinnan tai koko suunnitelman tilavuuden, painon ja filamentin kulutuksen: sekä umpinaisena kappaleena että karkeana arviona seinämien ja täytön kanssa kuten vienti-ikkunassa |
 | `layerling_check_clearance` | tarkistaa ennen tulostusta, mitkä osat menevät päällekkäin, koskettavat toisiaan tai jäävät vähimmäisrakoa lähemmäs (Tarkista väljyys), mukaan lukien saman kohteen erilliset osat |
 | `layerling_printer_play` | lukee, asettaa tai tyhjentää tulostimesi välyksen (asetusten kohta {{ui:workspace.printerPlay}}) ja asettaa sen mittaavan sovitustestin |
+| `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_check_print` | tarkistaa ennen tulostusta, mikä menisi pieleen: suuttimelle liian ohuet seinämät, ilmassa leijuvat osat, pieni kosketuspinta tulostusalustaan, ylitykset ja avoimet verkot (Tulostustarkistus) |
 | `layerling_check_layers` | leikkaa tulosteen kerroksiin ja luettelee kerros kerrokselta, mikä menisi pieleen: ylitykset, ilman tukea jäävät kohdat, sillat, ohuet seinämät, pienet saarekkeet ja osa tulostusalustan sisällä (Tulostusanalyysi) |
 | `layerling_split_bolt` | halkaisee ruuvin tai kierretangon pituussuunnassa akselin läpi ja asettaa molemmat puoliskot leikkuupinnoilleen tulostusta varten, halutessasi keskitystapeilla |

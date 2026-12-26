@@ -21,13 +21,17 @@ describe("Audit gp35-16: async library placers and boolean ops say so when the H
       ["const placeFan = useCallback(", "placeFanRef.current = placeFan;"],
       ["const placeFrenchCleat = useCallback(", "placeFrenchCleatRef.current = placeFrenchCleat;"],
       ["const placeEnergyChain = useCallback(", "placeEnergyChainRef.current = placeEnergyChain;"],
-      ["const placeFitTest = useCallback(", "const regenerateSelectedSbcBoard = useCallback("],
+      ["const placeTestPiece = useCallback(", "const placeFitTest = useCallback("],
     ]) {
       const body = sliceBetween(src, start, end);
       // An open sketch stays open under the 3D tab, where all of these work as ever.
       expect(body, start).not.toContain("sketchActiveRef.current");
       expect(body, start).toMatch(/droppedUnderHistory\(sourceProjectId\)|t\("status\.historyViewBlocksEdits"\)/);
     }
+
+    // Both fit tests, for the printer's play and for building bricks, are placed by placeTestPiece, checked above.
+    expect(sliceBetween(src, "const placeFitTest = useCallback(", "const placeBrickFitTest = useCallback(")).toContain("placeTestPiece(");
+    expect(sliceBetween(src, "const placeBrickFitTest = useCallback(", "const regenerateSelectedSbcBoard = useCallback(")).toContain("placeTestPiece(");
 
     const braille = sliceBetween(src, 'if (asset.kind === "braille" && normalizeBrailleGrade(customization?.brailleGrade)', "const shape = makeShapeFromAsset(asset");
     expect(braille).toContain("projectInfoRef.current.projectId !== sourceProjectId");

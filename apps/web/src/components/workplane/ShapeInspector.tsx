@@ -220,7 +220,7 @@ import { marbleTrackSettingsPatch } from "@/lib/marbleTrackEdit";
 import { houseRoofSettingsPatch, type HouseRoofHouseChange } from "@/lib/houseRoofEdit";
 import { GRATING_PLATFORM_EDGES, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_RAIL_KEY, gratingPlatformLayout, normalizeGratingPlatformBarsAlong, normalizeGratingPlatformGrating, normalizeGratingPlatformNumber, normalizeGratingPlatformOpening, type GratingPlatformFields, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatform";
 import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
-import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, brickGearPlan, brickHasFixedHeight, brickHasNoStuds, brickIsAdapter, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_SCALES, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, type BrickFields, type BrickNumberKey } from "@/lib/brick";
+import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, brickGearPlan, brickHasFixedHeight, brickHasNoStuds, brickIsAdapter, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_SCALES, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, type BrickFields, type BrickNumberKey, type BrickScale } from "@/lib/brick";
 import { brickSettingsPatch } from "@/lib/brickEdit";
 import { BRAILLE_GRADES, BRAILLE_ISO_DEFAULTS, BRAILLE_ISO_RANGES, BRAILLE_LIMITS, BRAILLE_MAX_TEXT_LENGTH, brailleIsIsoDefault, brailleIsoOutOfRangeKeys, brailleLayout, brailleSettings, normalizeBrailleGrade, normalizeBrailleNumber, normalizeBraillePlate, normalizeBrailleText, type BrailleFields, type BrailleGrade, type BrailleIsoKey } from "@/lib/braille";
 import { brailleSettingsPatch } from "@/lib/brailleEdit";
@@ -9992,6 +9992,7 @@ export function ShapeInspector({
   onBentTubeSegmentChange,
   onShapeDefaultsChange,
   onBrickFitForAll,
+  onMakeBrickFitTest,
 }: {
   shape: WorkplaneShape;
   snap: GridSize;
@@ -10134,6 +10135,8 @@ export function ShapeInspector({
   onShapeDefaultsChange?: (kind: WorkplaneShape["kind"], entry: ShapeCustomization | null) => void;
   /** Gives every building brick of the design this fit and keeps it for new ones (Discussion #2995). */
   onBrickFitForAll?: (fit: number) => void;
+  /** Puts the fit test for bricks of this scale on the plate (brickFitTest.ts, Discussion #2995). */
+  onMakeBrickFitTest?: (scale: BrickScale) => void;
 }) {
   useLanguage();
   const solidColor = shape.color;
@@ -11504,6 +11507,16 @@ export function ShapeInspector({
                   <span>{t("brick.playForAll")}</span>
                 </button>
                 <p className="cylinder-wrap-hint">{t("brick.playForAllHint")}</p>
+              </>
+            ) : null}
+            {shape.kind === "brick" && onMakeBrickFitTest ? (
+              <>
+                {/* It adds bricks of its own and leaves this one as it is, so a locked brick offers it too. */}
+                <button className="inspector-action-button" type="button" data-testid="brick-fit-test" onClick={() => onMakeBrickFitTest(brickSettings(shape).brickScale)}>
+                  <Plus size={17} strokeWidth={2.5} />
+                  <span>{t("workspace.fitTestMake")}</span>
+                </button>
+                <p className="cylinder-wrap-hint">{t("brick.fitTestHint")}</p>
               </>
             ) : null}
             {boltSplit && onBoltSplit ? (

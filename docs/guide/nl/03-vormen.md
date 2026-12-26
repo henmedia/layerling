@@ -515,6 +515,7 @@ Past op de noppen van de bouwstenen die je al hebt.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} geeft een tegel, {{ui:brick.studs.center}} een verspringplaat. {{ui:brick.hollow}} geeft de buisjes die de noppen eronder vasthouden; uitgeschakeld is de onderkant dicht, zoals bij een grondplaat.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} verdubbelt alles, {{ui:brick.scale.mini}} halveert het.
 - {{ui:brick.play}} stelt de passing af op je printer: print eerst een steen van 2 × 2 en probeer hem op stenen die je hebt. Te vast: 0,05 hoger; te los: lager. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
+- {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 Het kader volgt de instellingen. Aan het kader trekken of een getypte maat neemt de dichtstbijzijnde hele noppen en plaatjes, zodat het onderdeel nooit wordt uitgerekt en op andere stenen blijft passen. Print stenen met de noppen omhoog, zonder ondersteuning.
 
