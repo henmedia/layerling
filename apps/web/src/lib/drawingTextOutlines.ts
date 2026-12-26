@@ -41,19 +41,25 @@ const UNASSIGNED = "\u0378";
 const RIGHT_TO_LEFT = new Set(["ar", "he"]);
 const ISOLATE = "\u2068", ISOLATE_END = "\u2069";
 /** Text of its own direction inside a line: a title, a number or a date keeps its order whatever stands beside it. */
-export const isolated = (value: string) => `${ISOLATE}${value}${ISOLATE_END}`;
+export const isolated = (value: string) => `${ISOLATE}${value.replace(/[\u2066-\u2069]/g, "")}${ISOLATE_END}`;
 
 /**
  * The letters of a line from left to right as they stand (arabicShaping.ts without its joined forms), each isolated
- * piece ordered by itself: a private character holds its place among the words round it.
+ * piece ordered by itself: an unused private character holds its place among the words round it.
  */
 export function lettersAsTheyStand(text: string, rightToLeft: boolean): string {
-  const pieces: string[] = [];
-  const held = text.replace(/\u2068([^\u2068\u2069]*)\u2069/g, (_, piece: string) => String.fromCharCode(0xe000 + pieces.push(piece) - 1));
+  const pieces = new Map<string, string>();
+  let nextCode = 0xe000;
+  const held = text.replace(/\u2068([^\u2068\u2069]*)\u2069/g, (_, piece: string) => {
+    while (nextCode <= 0xf8ff && text.includes(String.fromCharCode(nextCode))) nextCode += 1;
+    const key = String.fromCharCode(nextCode++);
+    pieces.set(key, piece);
+    return key;
+  });
   const plain = () => false;
   // A reader turns a right-to-left word round letter by letter, so a mark stands before its letter here to follow it there.
   return shapeText(`${rightToLeft ? "\u200f" : "\u200e"}${held}`, plain)
-    .replace(/[\ue000-\uf8ff]/g, (c) => { const piece = pieces[c.charCodeAt(0) - 0xe000]; return piece === undefined ? c : shapeText(piece, plain); })
+    .replace(/[\ue000-\uf8ff]/g, (c) => { const piece = pieces.get(c); return piece === undefined ? c : shapeText(piece, plain); })
     .replace(/([\u0590-\u08ff])(\p{M}+)/gu, (_, letter: string, marks: string) => [...marks].reverse().join("") + letter);
 }
 

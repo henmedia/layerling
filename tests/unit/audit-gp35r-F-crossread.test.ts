@@ -1,7 +1,7 @@
 import { unzlibSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { drawingToPdf, generateDrawing, type DrawingLabels } from "@/lib/drawingExport";
-import { canvasLinePainter, drawingTextOutliner, outlinedLinesForPdf, type LinePainter } from "@/lib/drawingTextOutlines";
+import { canvasLinePainter, drawingTextOutliner, isolated, lettersAsTheyStand, outlinedLinesForPdf, type LinePainter } from "@/lib/drawingTextOutlines";
 import { MESSAGES_AR as ar } from "@/lib/messages.ar";
 
 const corners = [-20, 20].flatMap((x) => [-6, 6].flatMap((y) => [-10, 10].map((z) => [x, y, z] as [number, number, number])));
@@ -196,5 +196,14 @@ describe("Audit gp35r-F cross-read regressions", () => {
     expect(unpacked).toContain("<4E00>");
     expect(unpacked).toContain("<4F2B>");
     expect(many.draw(0, "0", "0", 10)).toContain("/F2_1 2000 Tf");
+  });
+
+  it("avoids PUA collisions and prevents isolate breakout in lettersAsTheyStand", () => {
+    // User PUA code points must never collide with internal isolate placeholders.
+    expect(lettersAsTheyStand(`${isolated("abc")} \uE000 ${isolated("def")}`, false)).toBe("abc \uE000 def");
+    // User text containing FSI/PDI cannot break out of isolated() in either canvas or text layer.
+    expect(isolated("Part\u2069Break")).toBe("\u2068PartBreak\u2069");
+    expect(lettersAsTheyStand(`${isolated("Part\u2069Break")} — أمامي · ${isolated("1:1")}`, true)).toBe("1:1 · يمامأ — PartBreak");
+    expect(lettersAsTheyStand(`${isolated("Motor \u2068v2\u2069")} — أمامي · ${isolated("1:1")}`, true)).toBe("1:1 · يمامأ — Motor v2");
   });
 });
