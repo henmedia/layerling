@@ -43,23 +43,21 @@ export function middleOnSideAlignmentState(
   target: AlignTarget,
   axes: AlignAxes | null = null,
 ): { aligned: boolean; wouldMove: boolean } {
-  const visible = selection.filter((shape) => !shape.hidden);
-  if (visible.length === 0) return { aligned: true, wouldMove: false };
-  const boundsById = new Map(visible.map((shape) => [shape.id, alignBounds(shape, axes)]));
-  const naturalById = new Map(visible.map((shape) => [shape.id, alignNaturalCenter(shape)]));
+  const boundsById = new Map(selection.map((shape) => [shape.id, alignBounds(shape, axes)]));
+  const naturalById = new Map(selection.map((shape) => [shape.id, alignNaturalCenter(shape)]));
   const anchorBounds = anchorId ? boundsById.get(anchorId) ?? null : null;
   const referenceBounds = anchorBounds ?? boundsForCuboids(Array.from(boundsById.values()));
   const referenceNatural = anchorBounds && anchorId ? naturalById.get(anchorId) ?? null : null;
   const targetValue = alignCoordinate(referenceBounds, axis, target, referenceNatural, axes);
 
-  const movers = visible.filter((shape) => shape.id !== anchorId);
+  const movers = selection.filter((shape) => shape.id !== anchorId);
   const aligned = movers.every((shape) => {
     const bounds = boundsById.get(shape.id);
     return bounds
       ? Math.abs(alignCoordinate(bounds, axis, "center", naturalById.get(shape.id) ?? null, axes) - targetValue) <= ALIGN_EPSILON
       : true;
   });
-  const wouldMove = visible.some((shape) => {
+  const wouldMove = selection.some((shape) => {
     if (shape.locked || shape.id === anchorId) return false;
     const bounds = boundsById.get(shape.id);
     return bounds
@@ -79,11 +77,9 @@ export function alignedShapesForSelection(
   axes: AlignAxes | null = null,
   middleOnSide = false,
 ): { nextShapes: WorkplaneShape[]; moved: number } {
-  const visibleSelection = selectedShapes.filter((shape) => !shape.hidden);
-  if (visibleSelection.length === 0) return { nextShapes: shapes, moved: 0 };
   const selected = new Set(selectedIds);
-  const boundsById = new Map(visibleSelection.map((shape) => [shape.id, alignBounds(shape, axes)]));
-  const naturalById = new Map(visibleSelection.map((shape) => [shape.id, alignNaturalCenter(shape)]));
+  const boundsById = new Map(selectedShapes.map((shape) => [shape.id, alignBounds(shape, axes)]));
+  const naturalById = new Map(selectedShapes.map((shape) => [shape.id, alignNaturalCenter(shape)]));
   const anchorBounds = anchorId ? boundsById.get(anchorId) ?? null : null;
   const referenceBounds = anchorBounds ?? boundsForCuboids(Array.from(boundsById.values()));
   const referenceNatural = anchorBounds && anchorId ? naturalById.get(anchorId) ?? null : null;
@@ -92,7 +88,7 @@ export function alignedShapesForSelection(
   let moved = 0;
 
   const nextShapes = shapes.map((shape) => {
-    if (!selected.has(shape.id) || shape.hidden || shape.locked || shape.id === anchorId) {
+    if (!selected.has(shape.id) || shape.locked || shape.id === anchorId) {
       return shape;
     }
     const bounds = boundsById.get(shape.id);

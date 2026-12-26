@@ -324,10 +324,8 @@ export function sizedShapesForSelection(
   axes: AlignAxes | null = null,
   maxSize: (shape: WorkplaneShape) => number = () => Number.POSITIVE_INFINITY,
 ): SizedSelection {
-  const visibleSelection = selectedShapes.filter((shape) => !shape.hidden);
-  if (visibleSelection.length === 0) return { nextShapes: shapes, resized: 0, skipped: 0 };
   const selected = new Set(selectedIds);
-  const boundsById = new Map(visibleSelection.map((shape) => [shape.id, boundsOf(shape, axes)]));
+  const boundsById = new Map(selectedShapes.map((shape) => [shape.id, boundsOf(shape, axes)]));
   const reference = referenceFor(boundsById, anchorId);
   const direction = (axes ?? WORLD_AXES)[axis];
   let resized = 0;
@@ -336,7 +334,7 @@ export function sizedShapesForSelection(
 
   const nextShapes = shapes.map((shape) => {
     // A U channel's lid takes its size from the channel: stretched here it would only be moved (#2977).
-    if (!selected.has(shape.id) || shape.hidden || bodyLocked(shape) || hasFixedSize(shape) || shape.id === anchorId || selectionHoldsFollowingLid(byId, [shape.id], true)) return shape;
+    if (!selected.has(shape.id) || bodyLocked(shape) || hasFixedSize(shape) || shape.id === anchorId || selectionHoldsFollowingLid(byId, [shape.id], true)) return shape;
     const bounds = boundsById.get(shape.id);
     if (!bounds || matches(bounds, reference, axis, target)) return shape;
     const wanted = wantedRange(bounds, reference, axis, target);
@@ -359,17 +357,15 @@ export function sizedShapesForSelection(
 
 /** Whether a dot in the size mode would change a part, and whether every part already has that size. */
 export function sizeAlignmentState(selection: WorkplaneShape[], anchorId: string | null, axis: AlignAxis, target: AlignTarget, axes: AlignAxes | null = null, scene: readonly WorkplaneShape[] = selection) {
-  const visible = selection.filter((shape) => !shape.hidden);
-  if (visible.length === 0) return { aligned: true, wouldChange: false };
   const byId = new Map(scene.map((shape) => [shape.id, shape]));
-  const boundsById = new Map(visible.map((shape) => [shape.id, boundsOf(shape, axes)]));
+  const boundsById = new Map(selection.map((shape) => [shape.id, boundsOf(shape, axes)]));
   const reference = referenceFor(boundsById, anchorId);
   const direction = (axes ?? WORLD_AXES)[axis];
-  const aligned = visible.every((shape) => {
+  const aligned = selection.every((shape) => {
     const bounds = boundsById.get(shape.id);
     return !bounds || shape.id === anchorId || matches(bounds, reference, axis, target);
   });
-  const wouldChange = visible.some((shape) => {
+  const wouldChange = selection.some((shape) => {
     if (bodyLocked(shape) || hasFixedSize(shape) || shape.id === anchorId || selectionHoldsFollowingLid(byId, [shape.id], true)) return false;
     const bounds = boundsById.get(shape.id);
     if (!bounds || matches(bounds, reference, axis, target)) return false;

@@ -2326,7 +2326,7 @@ function arrayFitBodyFor(pieces: WorkplaneShape[], shapes: WorkplaneShape[]) {
   const middleZ = (box.minZ + box.maxZ) / 2;
   let best: { shape: WorkplaneShape; area: number } | null = null;
   for (const shape of shapes) {
-    if (ids.has(shape.id) || shape.hole || shape.hidden || isNonSolidShape(shape)) continue;
+    if (ids.has(shape.id) || shape.hole || isNonSolidShape(shape)) continue;
     const body = boundsForShapes([shape]);
     if (middleX < body.minX || middleX > body.maxX || middleZ < body.minZ || middleZ > body.maxZ) continue;
     if (body.maxX - body.minX <= box.maxX - box.minX || body.maxZ - body.minZ <= box.maxZ - box.minZ) continue;
@@ -2471,11 +2471,9 @@ function nearestFaceNormal(shape: WorkplaneShape, direction: THREE.Vector3): THR
  * click on a face.
  */
 function laidFlatShapes(shapes: WorkplaneShape[], movable: WorkplaneShape[], normal: { x: number; y: number; z: number }, workplane: PlacementWorkplane): WorkplaneShape[] {
-  const active = movable.filter((shape) => !shape.hidden && !shape.locked);
-  if (active.length === 0) return shapes;
   const rotation = layFlatRotation(normal, workplane.normal);
-  const pivot = active.length > 1 ? madeToKeep(() => selectionCenterOnWorkplane(active, workplane)) : null;
-  const turned = new Map(active.map((shape) => [
+  const pivot = movable.length > 1 ? madeToKeep(() => selectionCenterOnWorkplane(movable, workplane)) : null;
+  const turned = new Map(movable.map((shape) => [
     shape.id,
     canonicalizeShape(bakeShapeTransformIntoMesh(canonicalizeShape({ ...shape, ...rotatedGeometryShapePatch(shape, rotation, pivot) }))),
   ]));
@@ -2663,13 +2661,12 @@ function bottomOfShapes(shapes: readonly WorkplaneShape[]) {
 }
 
 function alignmentStatuses(selection: WorkplaneShape[], anchorId: string | null, axes: AlignAxes | null = null, scene: readonly WorkplaneShape[] = selection): AlignHandleStatus[] {
-  const visible = selection.filter((shape) => !shape.hidden);
-  if (visible.length < 2) {
+  if (selection.length < 2) {
     return [];
   }
 
-  const boundsById = new Map(visible.map((shape) => [shape.id, alignBounds(shape, axes)]));
-  const naturalById = new Map(visible.map((shape) => [shape.id, alignNaturalCenter(shape)]));
+  const boundsById = new Map(selection.map((shape) => [shape.id, alignBounds(shape, axes)]));
+  const naturalById = new Map(selection.map((shape) => [shape.id, alignNaturalCenter(shape)]));
   const anchorBounds = anchorId ? boundsById.get(anchorId) ?? null : null;
   const referenceBounds = anchorBounds ?? boundsForCuboids(Array.from(boundsById.values()));
   const referenceNatural = anchorBounds && anchorId ? naturalById.get(anchorId) ?? null : null;
@@ -2677,11 +2674,11 @@ function alignmentStatuses(selection: WorkplaneShape[], anchorId: string | null,
   return ALIGN_AXES.flatMap((axis) =>
     ALIGN_TARGETS.map((target) => {
       const targetValue = alignCoordinate(referenceBounds, axis, target, referenceNatural, axes);
-      const aligned = visible.every((shape) => {
+      const aligned = selection.every((shape) => {
         const bounds = boundsById.get(shape.id);
         return bounds ? Math.abs(alignCoordinate(bounds, axis, target, naturalById.get(shape.id) ?? null, axes) - targetValue) <= ALIGN_EPSILON : true;
       });
-      const wouldMove = visible.some((shape) => {
+      const wouldMove = selection.some((shape) => {
         if (shape.locked || shape.id === anchorId) {
           return false;
         }
@@ -2689,8 +2686,8 @@ function alignmentStatuses(selection: WorkplaneShape[], anchorId: string | null,
         return bounds ? Math.abs(alignCoordinate(bounds, axis, target, naturalById.get(shape.id) ?? null, axes) - targetValue) > ALIGN_EPSILON : false;
       });
       const label = alignmentLabel(axis, target);
-      const size = sizeAlignmentState(visible, anchorId, axis, target, axes, scene);
-      const middle = target !== "center" ? middleOnSideAlignmentState(visible, anchorId, axis, target, axes) : null;
+      const size = sizeAlignmentState(selection, anchorId, axis, target, axes, scene);
+      const middle = target !== "center" ? middleOnSideAlignmentState(selection, anchorId, axis, target, axes) : null;
       return {
         axis,
         target,
@@ -2709,7 +2706,7 @@ function alignmentStatuses(selection: WorkplaneShape[], anchorId: string | null,
             title: middle.aligned ? t("align.middleAlready", { label }) : t("align.middleDo", { label }),
           },
         } : {}),
-        ...(target === "center" ? { spread: spreadStatus(visible, anchorId, axis, axes) } : {}),
+        ...(target === "center" ? { spread: spreadStatus(selection, anchorId, axis, axes) } : {}),
       };
     }),
   );
@@ -2718,9 +2715,8 @@ function alignmentStatuses(selection: WorkplaneShape[], anchorId: string | null,
 function effectiveAlignmentAnchorId(selection: WorkplaneShape[], requestedAnchorId: string | null) {
   // The plate, clicked as the reference, wins over a locked part: the part stays anyway.
   if (requestedAnchorId === ALIGN_PLATE_ID) return ALIGN_PLATE_ID;
-  const visible = selection.filter((shape) => !shape.hidden);
-  return visible.find((shape) => shape.locked)?.id
-    ?? (requestedAnchorId && visible.some((shape) => shape.id === requestedAnchorId) ? requestedAnchorId : null);
+  return selection.find((shape) => shape.locked)?.id
+    ?? (requestedAnchorId && selection.some((shape) => shape.id === requestedAnchorId) ? requestedAnchorId : null);
 }
 
 function mirrorAxisLabel(axis: AlignAxis) {
@@ -16461,12 +16457,12 @@ export function LayerlingEditor({
     // ungrouping did before (Discussion #1509); D drops every part on its own.
     const shared = modifiers?.together === true
       ? madeToKeep(() => translationToWorkplaneOfPoints(placementWorkplane, (visit) => shapes.forEach((shape) => {
-        if (selected.has(shape.id) && !shape.hidden && !shape.locked) forEachShapeWorldPoint(shape, visit);
+        if (selected.has(shape.id) && !shape.locked) forEachShapeWorldPoint(shape, visit);
       }), top))
       : null;
     commitShapes(
       shapes.map((shape) => {
-        if (!selected.has(shape.id) || shape.hidden || shape.locked) return shape;
+        if (!selected.has(shape.id) || shape.locked) return shape;
         const translation = shared ?? madeToKeep(() => translationToWorkplaneOfPoints(placementWorkplane, (visit) => forEachShapeWorldPoint(shape, visit), top));
         return {
           ...shape,
@@ -18701,11 +18697,7 @@ export function LayerlingEditor({
     }
     if (refuseLockedSelection()) return;
     const selected = new Set(selectedIds);
-    const movable = shapes.filter((shape) => selected.has(shape.id) && !shape.hidden && !shape.locked);
-    if (movable.length === 0) {
-      setNotice(t("status.selectShapeFirst"));
-      return;
-    }
+    const movable = shapes.filter((shape) => selected.has(shape.id));
     const workplane = placementWorkplaneRef.current;
     if (!placementWorkplaneIsBase(workplane)) {
       // On a face the middle is the point picked with W, and the move runs along that face (#805).
@@ -24563,7 +24555,6 @@ export function LayerlingEditor({
         const mover = all.find((shape) => shape.id === params.id);
         if (!mover) throw new Error("mate_faces point needs id of an existing object");
         if (mover.locked) throw new Error("Unlock the object before moving it");
-        if (mover.hidden) throw new Error("Show the object before moving it");
         const positionOf = (value: unknown, label: string) => {
           const raw = value && typeof value === "object" ? value as Record<string, unknown> : null;
           if (!raw || ![raw.x, raw.z, raw.elevation].every((entry) => typeof entry === "number" && Number.isFinite(entry))) {
@@ -24620,7 +24611,6 @@ export function LayerlingEditor({
         if (!mover || !target) throw new Error("mate_faces needs id and targetId of two existing objects");
         if (mover.id === target.id) throw new Error("mate_faces needs two different objects");
         if (mover.locked) throw new Error("Unlock the object before moving it");
-        if (mover.hidden || target.hidden) throw new Error("Show both objects before aligning faces");
         const faceOf = (shape: WorkplaneShape, side: unknown, label: string): FacePick => {
           if (typeof side !== "string" || !(side in LAY_FLAT_SIDES)) throw new Error(`mate_faces needs ${label} (bottom/top/left/right/front/back)`);
           const [x, y, z] = LAY_FLAT_SIDES[side as LayFlatSide];
@@ -24737,7 +24727,7 @@ export function LayerlingEditor({
         const requestedIds = mcpObjectIds(params.ids ?? params.id);
         const ids = new Set(requestedIds.length ? requestedIds : selectedIdsRef.current);
         const all = currentShapes();
-        const movable = all.filter((shape) => ids.has(shape.id) && !shape.hidden);
+        const movable = all.filter((shape) => ids.has(shape.id));
         if (movable.length === 0) throw new Error("lay_flat needs ids or a selection");
         if (movable.some((shape) => shape.locked)) throw new Error("Unlock the objects before laying them flat");
         const referenceId = typeof params.referenceId === "string" ? params.referenceId : movable[0].id;
@@ -24769,7 +24759,7 @@ export function LayerlingEditor({
         const requestedIds = mcpObjectIds(params.ids ?? params.id);
         const ids = new Set(requestedIds.length ? requestedIds : selectedIdsRef.current);
         const all = currentShapes();
-        const movable = all.filter((shape) => ids.has(shape.id) && !shape.hidden);
+        const movable = all.filter((shape) => ids.has(shape.id));
         if (movable.length === 0) throw new Error("place_on_face needs ids or a selection");
         if (movable.some((shape) => shape.locked)) throw new Error("Unlock the objects before moving them");
         const vec3 = (value: unknown) => (Array.isArray(value) && value.length === 3 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry))
@@ -24779,7 +24769,7 @@ export function LayerlingEditor({
         let normal = vec3(params.normal);
         if (!point || !normal || normal.lengthSq() < 1e-12) {
           const target = all.find((shape) => shape.id === params.targetId);
-          if (!target || target.hidden) throw new Error("place_on_face needs targetId (with targetFace) or point and normal");
+          if (!target) throw new Error("place_on_face needs targetId (with targetFace) or point and normal");
           if (ids.has(target.id)) throw new Error("place_on_face cannot set objects down on themselves");
           const side = mcpFaceSide(params.targetFace, "top");
           const [x, y, z] = LAY_FLAT_SIDES[side];
@@ -25501,7 +25491,7 @@ export function LayerlingEditor({
         if (!target && params.mode !== "spread") throw new Error("align_objects requires target min/center/max (or mode spread)");
         const requestedIds = mcpObjectIds(params.ids);
         const ids = requestedIds.length ? requestedIds : selectedIdsRef.current;
-        const selectedForAlign = currentShapes().filter((shape) => ids.includes(shape.id) && !shape.hidden);
+        const selectedForAlign = currentShapes().filter((shape) => ids.includes(shape.id));
         // With the plate as the reference one object is enough, as in the align tool: the plate is the second.
         const toPlate = params.anchorId === "plate";
         if (selectedForAlign.length < (toPlate ? 1 : 2)) throw new Error(toPlate ? "Select at least one object to align to the plate" : "Select at least two objects to align");

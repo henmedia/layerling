@@ -207,8 +207,7 @@ export function distributedShapesForSelection(
   gap: number | null = null,
 ): DistributeResult {
   const none = (problem: DistributeProblem | null): DistributeResult => ({ nextShapes: shapes, moved: 0, gaps: [], frameId: null, problem });
-  const visibleSelection = selectedShapes.filter((shape) => !shape.hidden);
-  const members: Member[] = visibleSelection.map((shape) => {
+  const members: Member[] = selectedShapes.map((shape) => {
     const bounds = alignBounds(shape, axes);
     return { shape, bounds, along: rangeAlong(bounds, axis), fixed: Boolean(shape.locked) || shape.id === anchorId };
   });

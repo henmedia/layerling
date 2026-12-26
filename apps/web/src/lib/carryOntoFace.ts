@@ -112,9 +112,12 @@ export function carriedOntoFace(
   /** Sunk into the face: the top of the selection, as it stands, on the point, so the parts go below it (#940). */
   sunk = false,
 ): Map<string, Partial<WorkplaneShape>> {
-  const moving = shapes.filter((shape) => ids.includes(shape.id) && !shape.hidden && !shape.locked);
+  const moving = shapes.filter((shape) => ids.includes(shape.id) && !shape.locked);
   const patches = new Map<string, Partial<WorkplaneShape>>();
   if (!moving.length) return patches;
+  // A hidden part of the selection comes along, but what is seen is what is set down.
+  const shown = moving.filter((shape) => !shape.hidden);
+  const measured = new Set((shown.length ? shown : moving).map((shape) => shape.id));
   const lead = moving.find((shape) => shape.id === leadId) ?? moving[0];
   // The lead as it would stand before its resting turn: a roof's "up" is its corner, not its polygon axis (#1956).
   const standing = quaternionForShape(lead).multiply(restingTurn(lead).invert());
@@ -141,6 +144,7 @@ export function carriedOntoFace(
   const v = new THREE.Vector3().crossVectors(up, u).normalize();
   const low: CarryExtent = { up: Infinity, upMax: -Infinity, uMin: Infinity, uMax: -Infinity, vMin: Infinity, vMax: -Infinity };
   moving.forEach((shape) => {
+    if (!measured.has(shape.id)) return;
     const ext = shapeExtentInBasis(shape, up, u, v);
     if (ext.up < low.up) low.up = ext.up;
     if (ext.upMax > low.upMax) low.upMax = ext.upMax;
@@ -168,6 +172,7 @@ export function carriedOntoFace(
   // After angle rounding (0.01°), re-seat the selection along the face normal so the real triangles touch the plane.
   let actualExtreme = sunk ? -Infinity : Infinity;
   placed.forEach(({ shape, rotated, x, z, elevation }) => {
+    if (!measured.has(shape.id)) return;
     const span = rotatedShapeNormalSpan(shape, rotated, x, z, elevation, faceUp);
     actualExtreme = sunk ? Math.max(actualExtreme, span.max) : Math.min(actualExtreme, span.min);
   });

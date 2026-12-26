@@ -38,7 +38,7 @@ function extremeAlong(shapes: readonly WorkplaneShape[], origin: THREE.Vector3, 
   return ext;
 }
 
-describe("Audit gp35-73: carriedOntoFace real-triangle contact and hidden/locked guards", () => {
+describe("Audit gp35-73: carriedOntoFace real-triangle contact, hidden and locked parts", () => {
   it("lands a multi-selection with a tilted cylinder flush on the face (not floating on OBB corners)", () => {
     const lead = shape({ id: "lead", x: 0, z: 0, elevation: 0, width: 10, depth: 10, height: 10 });
     const cyl = shape({
@@ -103,12 +103,13 @@ describe("Audit gp35-73: carriedOntoFace real-triangle contact and hidden/locked
     expect(Math.abs(minH)).toBeLessThanOrEqual(0.001);
   });
 
-  it("neither moves nor uses hidden or locked shapes as footprint reference", () => {
+  it("sets down what is seen: a hidden part comes along unmeasured, a locked one stays", () => {
     const vis = shape({ id: "vis", x: 0, z: 0, elevation: 0, width: 10, depth: 10, height: 10 });
     const hid = shape({ id: "hid", x: 100, z: 0, elevation: -50, width: 10, depth: 10, height: 10, hidden: true });
     const loc = shape({ id: "loc", x: -100, z: 0, elevation: -50, width: 10, depth: 10, height: 10, locked: true });
     const patches = carriedOntoFace([vis, hid, loc], ["vis", "hid", "loc"], { point: { x: 20, y: 15, z: 5 }, normal: { x: 0, y: 1, z: 0 } }, "vis", false);
-    expect(patches.has("hid")).toBe(false);
+    expect(patches.get("hid")?.x).toBeCloseTo(120, 5);
+    expect(patches.get("hid")?.elevation).toBeCloseTo(-35, 5);
     expect(patches.has("loc")).toBe(false);
     const placedVis = canonicalizeShape({ ...vis, ...patches.get("vis") });
     expect(placedVis.x).toBeCloseTo(20, 5);
