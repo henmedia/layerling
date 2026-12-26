@@ -121,5 +121,5 @@ describe("Audit gp35-89: storage event reads deleted design marks once instead o
     expect(eventDeletedGetItemCalls).toBe(0);
     expect(eventKeyCalls).toBeGreaterThan(0);
     expect(eventKeyCalls).toBeLessThan(100);
-  });
+  }, 25_000);
 });

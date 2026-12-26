@@ -61,7 +61,7 @@ import { applyAppTheme, getAppThemePreference, hasStoredAppTheme, readStoredAppT
 import type { EditorHistoryEntry } from "@/lib/editorHistory";
 import { signatureFromSerialized } from "@/lib/resourceSignature";
 import { notesForHistoryIndex } from "@/lib/workplaneNotes";
-import { detectLanguage, setLanguage, t, tPlural, translate, type Language } from "@/lib/i18n";
+import { detectLanguage, getLanguage, setLanguage, t, tPlural, translate, type Language } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
 import { saveWithLessHistoryIfNeeded } from "@/lib/historyTrim";
 import { describeSaveError, probeBrowserStorage, saveFailureKind, retryQuotaWrite, storageWriteRefused, storageProbeText } from "@/lib/saveFailureDiagnosis";
@@ -1465,7 +1465,7 @@ const OTHER_TAB_ASK_AGAIN_MS = 400;
 const KEPT_DESIGN_CHECK_MS = 3000;
 
 export default function Home() {
-  useLanguage();
+  const language = useLanguage();
   const [mounted, setMounted] = useState(false);
   const [view, setView] = useState<AppView>("dashboard");
   const [editorStarted, setEditorStarted] = useState(false);
@@ -1694,7 +1694,25 @@ export default function Home() {
   }, []);
   const [themePreference, setThemePreference] = useState<AppThemePreference>("system");
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedAppTheme>("light");
-  const [dashboardNotice, setDashboardNotice] = useState("");
+  const [dashboardNoticeState, setDashboardNoticeState] = useState<{ text: string; language: Language; keep: boolean }>({
+    text: "",
+    language: getLanguage(),
+    keep: false,
+  });
+  const dashboardNotice = dashboardNoticeState.text;
+  const setDashboardNotice = useCallback((text: string, keep = false) => {
+    setDashboardNoticeState({ text, language: getLanguage(), keep: Boolean(text) && keep });
+  }, []);
+  // Like the editor's status line, a start-page notice carries translated text rather than a key.
+  // Switching the language clears ordinary messages so stale-language text does not linger, but
+  // warnings about lost or unsaved work stay visible (Audit gp35-89).
+  useEffect(() => {
+    setDashboardNoticeState((current) => (
+      current.text && !current.keep && current.language !== language
+        ? { text: "", language, keep: false }
+        : current
+    ));
+  }, [language]);
   // A notice may carry one button, shown while that notice stands: a backup whose save dialog handed back no file
   // offers to make it a download instead (Facebook group, 12.11.2026).
   const [dashboardNoticeAction, setDashboardNoticeAction] = useState<{ notice: string; label: string; run: () => void } | null>(null);
@@ -2687,7 +2705,7 @@ export default function Home() {
     // A backup the page did not live to finish says where it stopped (#887).
     const interruptedBackup = takeInterruptedBackup();
     // Worded once the language is there: formatted now, a German start page would keep it in English (Antigravity round 32).
-    if (interruptedBackup) void languageReady.then(() => setDashboardNotice(t("notice.backupInterrupted", { ...interruptedBackup })));
+    if (interruptedBackup) void languageReady.then(() => setDashboardNotice(t("notice.backupInterrupted", { ...interruptedBackup }), true));
     void (async () => {
       const thumbnails = await loadDesignThumbnails();
       if (cancelled) return;
@@ -2770,7 +2788,7 @@ export default function Home() {
           if (project) markEntryStored(entry, await saveProjectShapes(projectId, entry, projectShapeSaveContext(project)));
           delete legacyShapesPendingRef.current[projectId];
         })).catch(() => {
-          setDashboardNotice(t("notice.projectShapesMigrateFailed"));
+          setDashboardNotice(t("notice.projectShapesMigrateFailed"), true);
         }).finally(() => {
           // The list is written again, now without the shapes that are stored.
           setProjects((current) => [...current]);
@@ -2779,7 +2797,7 @@ export default function Home() {
         // The rules did not load: the shapes stay in the list for the next visit, and an opening held back goes on.
         legacyShapesAwaitedRef.current = false;
         setProjectShapesById((current) => ({ ...current }));
-        setDashboardNotice(t("notice.projectShapesMigrateFailed"));
+        setDashboardNotice(t("notice.projectShapesMigrateFailed"), true);
       });
     }
 
@@ -2790,7 +2808,7 @@ export default function Home() {
       // The last opening of this design never finished, most likely the browser ran out of memory:
       // reopening it straight away would crash the page again, so the start page comes first (#1157).
       const name = requestedProject.name;
-      void languageReady.then(() => setDashboardNotice(t("notice.designDidNotOpen", { name })));
+      void languageReady.then(() => setDashboardNotice(t("notice.designDidNotOpen", { name }), true));
       window.history.replaceState(null, "", "/");
     } else if (requestedProjectId && !requestedProject) {
       // A design that is not in this browser (deleted, or the address came from another one) opens no editor without a
@@ -2890,7 +2908,7 @@ export default function Home() {
     // ("QuotaExceededError ... exceeded the quota") helps nobody.
     if (!writeProjectList(storage, PROJECTS_STORAGE_KEY, serialized)) {
       listNotStored();
-      setDashboardNotice(t("notice.projectListSaveFailed"));
+      setDashboardNotice(t("notice.projectListSaveFailed"), true);
       return;
     }
     projectsJsonRef.current = serialized;
@@ -3019,7 +3037,7 @@ export default function Home() {
         designFoldersJsonRef.current = serialized;
         markDeletionsLeft();
       } catch {
-        setDashboardNotice(t("notice.projectListSaveFailed"));
+        setDashboardNotice(t("notice.projectListSaveFailed"), true);
       }
     }
     if (serialized !== JSON.stringify(designFolders)) setDesignFolders((current) => (current === designFolders ? folders : current));
@@ -3111,7 +3129,7 @@ export default function Home() {
             // The list is written again, now without the shapes that are stored.
             setProjects((current) => [...current]);
           }).catch(() => {
-            setDashboardNotice(t("notice.projectShapesMigrateFailed"));
+            setDashboardNotice(t("notice.projectShapesMigrateFailed"), true);
           });
           return;
         }
@@ -3125,7 +3143,7 @@ export default function Home() {
           && !contentMissingShownRef.current.has(activeProjectId)) {
           clearDesignOpening(safeLocalStorage(), activeProjectId);
           contentMissingShownRef.current.add(activeProjectId);
-          setDashboardNotice(t("notice.designContentMissing", { name: activeProject.name }));
+          setDashboardNotice(t("notice.designContentMissing", { name: activeProject.name }), true);
           setActiveProjectId(null);
           // No empty editor is left behind the start page (with its canvas and its place in the AI bridge).
           setEditorStarted(false);
@@ -3188,14 +3206,14 @@ export default function Home() {
         if (canceled) return;
         // Live editor changes that came in while the read was pending stay as they are.
         if (projectShapesByIdRef.current[activeProjectId]) {
-          setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.projectShapesLoadFailed"));
+          setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.projectShapesLoadFailed"), true);
           return;
         }
         // It does not open as an empty design: the editor would save that empty design over the stored one at the
         // first change, the card would count 0 and a backup or a copy would take the empty one (#1638, #1639).
         // Back on the start page the stored design is untouched and can be opened again or without history.
         const reason = error instanceof Error ? localizedError(error.message) : t("notice.projectShapesLoadFailed");
-        setDashboardNotice(t("notice.designNotOpened", { name: activeProject.name, reason }));
+        setDashboardNotice(t("notice.designNotOpened", { name: activeProject.name, reason }), true);
         setActiveProjectId(null);
         setEditorStarted(false);
         setEditorLoading(false);
@@ -3596,7 +3614,7 @@ export default function Home() {
           const raw = error instanceof Error ? localizedError(error.message) : "";
           const reason = kind === "outOfMemory" ? raw || t("error.outOfMemory") : kind === "tooLarge" || kind === "partTooLarge" ? raw : "";
           const message = reason ? t("notice.projectShapesSaveFailedWhy", { reason }) : t("notice.projectShapesSaveFailed");
-          setDashboardNotice(message);
+          setDashboardNotice(message, true);
           setProjectSaveFailure({ message, at: Date.now() });
           unsavedProjectsRef.current.set(snapshot.projectId, Math.max(unsavedProjectsRef.current.get(snapshot.projectId) ?? 0, revision));
           // The error itself, in the note, the console and the bug report, so a screenshot says why the browser refused (#1639).
@@ -3740,7 +3758,7 @@ export default function Home() {
     ));
     projectShapeSaveQueuesRef.current[project.id] = queuedSave;
     void queuedSave.then((saved) => markEntryStored(entry, saved)).catch(() => {
-      setDashboardNotice(t("notice.projectShapesPrepareFailed"));
+      setDashboardNotice(t("notice.projectShapesPrepareFailed"), true);
     }).finally(() => {
       if (projectShapeSaveQueuesRef.current[project.id] === queuedSave) {
         delete projectShapeSaveQueuesRef.current[project.id];
@@ -3791,7 +3809,7 @@ export default function Home() {
         // Nothing is taken over, the older revision included, and no automatic save goes until the design is opened again.
         serverPartsOf(existing.id).refuse();
         const message = `${serverPartsLimitText(limit)} ${t("status.serverSaveStopped")}`;
-        setDashboardNotice(message);
+        setDashboardNotice(message, true);
         setOpenedMessage({ projectId: existing.id, text: message, wrong: true });
         openEditor(existing.id, { allowMissingFromStorage: true });
         return { ok: false, message };
@@ -3869,7 +3887,7 @@ export default function Home() {
       const message = [versionMessage, problem, ownVersion && ownVersionText(project, ownVersion), trimmedNotice]
         .filter((part): part is string => Boolean(part))
         .reduce((acc, part) => appendNoticeSentence(acc, part), "");
-      setDashboardNotice(message);
+      setDashboardNotice(message, Boolean(ownVersion || trimmedNotice));
       if (ownVersion) {
         if (saved.historyTrimmed) trimmedHistoryToldRef.current.add(project.id);
         setOpenedMessage({
@@ -4142,7 +4160,7 @@ export default function Home() {
       await refreshSharedProjects();
       return true;
     } catch (error) {
-      setDashboardNotice(error instanceof Error && error.message ? localizedError(error.message) : t("notice.saveSharedFailed"));
+      setDashboardNotice(error instanceof Error && error.message ? localizedError(error.message) : t("notice.saveSharedFailed"), true);
       await refreshSharedProjects();
       return false;
     }
@@ -4372,6 +4390,7 @@ export default function Home() {
         setDashboardNotice(
           appendNoticeSentence(t("notice.takenIntoBrowserKept", { name: sharedProject.name }), historyTrimmedText(saved.historyTrimmed))
             + (ownVersion ? ` ${ownVersionText(project, ownVersion)}` : ""),
+          true,
         );
         await refreshSharedProjects();
         return;
@@ -4385,7 +4404,7 @@ export default function Home() {
         const payload = removal ? await removal.json().catch(() => ({})) as { error?: string } : {};
         const reason = payload.error ? localizedError(payload.error) : t("notice.deleteSharedFailed");
         updateDesignFavorites((current) => migrateServerFavoriteToBrowser(current, { path: where, fileName }, project.id, true));
-        setDashboardNotice(appendNoticeSentence(`${t("notice.takenIntoBrowserKept", { name: sharedProject.name })} ${reason}${ownVersion ? ` ${ownVersionText(project, ownVersion)}` : ""}`, trimmedNotice));
+        setDashboardNotice(appendNoticeSentence(`${t("notice.takenIntoBrowserKept", { name: sharedProject.name })} ${reason}${ownVersion ? ` ${ownVersionText(project, ownVersion)}` : ""}`, trimmedNotice), Boolean(ownVersion || trimmedNotice));
         await refreshSharedProjects();
         return;
       }
@@ -4393,7 +4412,7 @@ export default function Home() {
       setSharedProjects((current) => current.filter((candidate) => !(candidate.fileName === fileName && (candidate.path ?? "") === where)));
       setSharedSearch((current) => current && { ...current, projects: current.projects.filter((candidate) => !(candidate.fileName === fileName && (candidate.path ?? "") === where)) });
       setSharedTotal((total) => (total === null ? null : Math.max(0, total - 1)));
-      setDashboardNotice(appendNoticeSentence(t("notice.takenIntoBrowser", { name: sharedProject.name }) + (ownVersion ? ` ${ownVersionText(project, ownVersion)}` : ""), trimmedNotice));
+      setDashboardNotice(appendNoticeSentence(t("notice.takenIntoBrowser", { name: sharedProject.name }) + (ownVersion ? ` ${ownVersionText(project, ownVersion)}` : ""), trimmedNotice), Boolean(ownVersion || trimmedNotice));
     };
     try {
       await readSharedInTurn(sharedProject, read);
@@ -4635,7 +4654,7 @@ export default function Home() {
       await refreshSharedProjects();
       setDashboardNotice(t("notice.savedToServer", { name: saved.name }));
     } catch (error) {
-      setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.saveSharedFailed"));
+      setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.saveSharedFailed"), true);
     }
   }, [projects, refreshSharedProjects]);
 
@@ -4711,7 +4730,7 @@ export default function Home() {
     }
     await refreshSharedProjects();
     const rootFolder = rootFolderId ? folders.find((folder) => folder.id === rootFolderId) : undefined;
-    if (failed > 0) setDashboardNotice(`${t("notice.sentAllPartial", { done, failed })} ${firstFailure}`);
+    if (failed > 0) setDashboardNotice(`${t("notice.sentAllPartial", { done, failed })} ${firstFailure}`, true);
     else if (targets.length === 0 && rootFolder) setDashboardNotice(t("notice.folderMadeOnServer", { name: rootFolder.name }));
     else setDashboardNotice(tPlural(done, "notice.sentAllOne", "notice.sentAllMany"));
   }, [designFolders, projects, putProjectOnServer, refreshSharedProjects, storeFolderPath]);
@@ -4743,7 +4762,7 @@ export default function Home() {
     const entry = projectShapeCacheEntry(project.revision ?? project.updatedAt, []);
     setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
     await saveProjectShapes(project.id, entry, projectShapeSaveContext(project)).then((saved) => markEntryStored(entry, saved)).catch(() => {
-      setDashboardNotice(t("notice.projectShapesPrepareFailed"));
+      setDashboardNotice(t("notice.projectShapesPrepareFailed"), true);
     });
 
     let binding: DashboardProject["sharedProject"];
@@ -4752,7 +4771,7 @@ export default function Home() {
       binding = { fileName: saved.fileName, revision: saved.revision, path: saved.path ?? targetPath };
     } catch (error) {
       // The design still exists, it just stays in this browser for now.
-      setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.saveSharedFailed"));
+      setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.saveSharedFailed"), true);
     }
     setProjects((current) => [{ ...project, sharedProject: binding }, ...current]);
     if (binding) void refreshSharedProjects();
@@ -5024,7 +5043,7 @@ export default function Home() {
     });
     const shapeCount = Math.max(0, shapeEntries.length - 1);
     if (designs.length === 0 && shapeCount === 0) {
-      setDashboardNotice(emptyBackupNotice(unreadableShapes));
+      setDashboardNotice(emptyBackupNotice(unreadableShapes), unreadableShapes.length > 0);
       return;
     }
     // Only custom shapes: asked once they are read, which is quick.
@@ -5054,7 +5073,7 @@ export default function Home() {
           ...(missing.length ? [t("notice.backupSkipped", { count: missing.length, names: missing.join("; ") })] : []),
           ...(empty.length ? [t("notice.backupEmptyDesigns", { count: empty.length, names: empty.join("; ") })] : []),
         ];
-        setDashboardNotice(joinNotices(notes));
+        setDashboardNotice(joinNotices(notes), missing.length > 0 || empty.length > 0);
       };
       if (await writeBackupTarget(target, zip, (name, packed) => handOverBackup(name, packed, finished))) finished();
     } catch (error) {
@@ -5240,7 +5259,7 @@ export default function Home() {
       writeBackupProgress(null);
       if (count === 0 && skipped.length === 0 && shapes.count === 0) {
         await dropBackupTarget(target);
-        setDashboardNotice(emptyBackupNotice(shapes.skipped, truncated));
+        setDashboardNotice(emptyBackupNotice(shapes.skipped, truncated), shapes.skipped.length > 0 || truncated);
         return;
       }
       const finished = () => {
@@ -5250,7 +5269,7 @@ export default function Home() {
         const parts = [done];
         if (left.length) parts.push(t("notice.backupSkipped", { count: left.length, names: left.join("; ") }));
         if (truncated) parts.push(t("notice.backupTruncated"));
-        setDashboardNotice(joinNotices(parts));
+        setDashboardNotice(joinNotices(parts), left.length > 0 || truncated);
       };
       if (await writeBackupTarget(target, writer.finish(), (name, zip) => handOverBackup(name, zip, finished))) finished();
     } catch (error) {
@@ -5717,7 +5736,7 @@ export default function Home() {
     setDashboardNotice(appendNoticeSentence(
       restoredWithVersions + ((emptyNote || shapesNote || serverProblem) && !/[.!?。]$/.test(restoredWithVersions) ? "." : "") + emptyNote + shapesNote + (serverProblem ? ` ${serverProblem}` : ""),
       trimmedNote,
-    ));
+    ), failed > 0 || notKept > 0 || emptyInBackup.length > 0 || restoredHistoryTrimmed.length > 0 || Boolean(serverProblem));
     } finally {
       lylProjectModuleLoaded?.forgetPassingFonts();
       restoreBusyRef.current = false;
@@ -6064,7 +6083,7 @@ export default function Home() {
       if (picture) {
         await updateProjectSnapshot({ image: picture, projectId: placed.id, shapes: placed.shapes }).catch(() => undefined);
       }
-      setDashboardNotice(appendNoticeSentence(t("notice.duplicated", { name: placed.name }) + (problem ? ` ${problem}` : ""), trimmedNotice));
+      setDashboardNotice(appendNoticeSentence(t("notice.duplicated", { name: placed.name }) + (problem ? ` ${problem}` : ""), trimmedNotice), Boolean(problem || trimmedNotice));
     } catch (error) {
       setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.duplicateFailed"));
     }
@@ -6197,7 +6216,7 @@ export default function Home() {
     // A TypeError is fetch without a connection: its English words help nobody.
     const text = error instanceof Error && error.message && !(error instanceof TypeError) ? localizedError(error.message) : fallback;
     if (viewRef.current === "editor" && activeProjectIdRef.current === projectId) setOpenedMessage({ projectId, text, wrong: true });
-    else setDashboardNotice(text);
+    else setDashboardNotice(text, true);
   };
 
   /**
