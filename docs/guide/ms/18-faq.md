@@ -280,6 +280,12 @@ Lagi: [Apabila layerling terasa perlahan](chapter:view-and-workplane#when-layerl
 
 Lagi: [Meringkaskan mesh yang diimport](chapter:files-and-saving#simplifying-an-imported-mesh) dan [Menjadikan mesh yang diimport tepat](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### Mesh saya mempunyai terlalu banyak segi tiga untuk dipotong. Adakah had itu tetap?
+
+Tidak. 250,000 segi tiga hanyalah tetapan lalai untuk memotong mesh yang diimport, supaya komputer yang lebih perlahan tidak terhenti. Simpan reka bentuk anda, kemudian klik butang dalam mesej yang menaikkan had; selepas pengumpulan, ia terus mengumpulkan semula. Anda juga boleh menetapkan {{ui:workspace.booleanTriangleLimit}} sendiri, dalam tetapan di bawah {{ui:workspace.appearance}}, sehingga 5 juta. Pada komputer yang pantas, lubang dalam mesh 600,000 segi tiga mengambil beberapa saat; dengan 2 juta, ia boleh mengambil 20 saat atau lebih dan beberapa GB memori. Jika itu terlalu berat untuk komputer anda, kurangkan mesh dahulu dengan {{ui:editor.tool.simplify}}.
+
+Lagi: [Meringkaskan mesh yang diimport](chapter:files-and-saving#simplifying-an-imported-mesh)
+
 ### Mengapa pemotongan gagal, atau mengapa mesh saya "tidak kedap air"?
 
 Sesuatu badan hanya boleh dipotong apabila permukaannya tertutup. Jika mesh yang diimport mempunyai celah, layerling menamakan bahagian itu dan bilangan tepi terbuka lalu mengabaikannya. Lubang kecil akan ditutup sendiri; lubang yang lebih besar perlu dibaiki dalam program asal model tersebut atau dalam alat pembaikan mesh. Pemeriksaan cetakan menunjukkan badan mana yang terbuka.

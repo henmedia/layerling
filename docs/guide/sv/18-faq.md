@@ -280,6 +280,12 @@ Mer: [När layerling känns långsamt](chapter:view-and-workplane#naer-layerling
 
 Mer: [Förenkla en importerad mesh](chapter:files-and-saving#foerenkla-en-importerad-mesh) och [Göra en importerad mesh exakt](chapter:files-and-saving#goera-en-importerad-mesh-exakt)
 
+### Mitt nät har för många trianglar för att skäras. Är det en fast gräns?
+
+Nej. De 250 000 trianglarna är bara standardvärdet för att skära i importerade nät, så att långsammare datorer inte hänger sig. Spara din design och klicka sedan på knappen i meddelandet som höjer gränsen; efter en gruppering grupperar den genast igen. Du kan också ställa in {{ui:workspace.booleanTriangleLimit}} själv, i inställningarna under {{ui:workspace.appearance}}, upp till 5 miljoner. På en snabb dator tar ett hål i ett nät med 600 000 trianglar några sekunder; med 2 miljoner kan det bli 20 sekunder eller mer och flera GB minne. Är det för mycket för din dator, minska först nätet med {{ui:editor.tool.simplify}}.
+
+Mer: [Förenkla en importerad mesh](chapter:files-and-saving#foerenkla-en-importerad-mesh)
+
 ### Varför misslyckas en skärning, eller varför är mitt nät ”inte vattentätt”?
 
 En kropp kan bara skäras när dess yta är sluten. Om en importerad mesh har glipor anger layerling vilken del det är och antalet öppna kanter, och utelämnar den. Små hål stänger det självt; större måste repareras i programmet som modellen kommer från eller i ett verktyg för reparation av mesh. Utskriftskontrollen visar vilken kropp som är öppen.

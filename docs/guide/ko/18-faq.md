@@ -280,6 +280,12 @@ layerling.com에 대한 브라우저 저장소가 손상되었을 가능성이 �
 
 자세히 보기: [가져온 메시 단순화하기](chapter:files-and-saving#simplifying-an-imported-mesh) 및 [가져온 메시를 정밀 변환하기](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### 메시의 삼각형이 너무 많아 잘라낼 수 없다고 합니다. 고정된 한도인가요?
+
+아니요. 삼각형 250,000개는 느린 컴퓨터가 멈추지 않도록 정해 둔, 가져온 메시를 잘라낼 때의 기본값일 뿐입니다. 디자인을 저장한 다음 메시지에서 한도를 올리는 버튼을 누르세요. 그룹화하던 중이었다면 바로 다시 그룹화합니다. 설정의 {{ui:workspace.appearance}}에서 {{ui:workspace.booleanTriangleLimit}} 값을 직접 500만까지 정할 수도 있습니다. 빠른 컴퓨터에서는 삼각형 600,000개짜리 메시에 구멍을 내는 데 몇 초가 걸립니다. 200만 개라면 20초 이상 걸리고 메모리를 몇 GB 쓸 수 있습니다. 컴퓨터에 너무 무겁다면 먼저 {{ui:editor.tool.simplify}}(으)로 메시를 줄이세요.
+
+자세히 보기: [가져온 메시 단순화하기](chapter:files-and-saving#simplifying-an-imported-mesh)
+
 ### 자르기가 실패하거나 메시에 “닫혀 있지 않음(not watertight)”이라고 뜨는 이유는 무엇인가요?
 
 바디는 표면이 완전히 닫혀 있어야만 자를 수 있습니다. 가져온 메시에 빈틈이 있으면 layerling은 해당 부품의 이름과 열린 모서리 수를 알려주고 작업에서 제외합니다. 작은 구멍은 자동으로 메우지만, 큰 구멍은 모델 원본 프로그램이나 메시 복구 도구에서 수리해야 합니다. 어떤 바디가 열려 있는지는 출력 점검에서 확인할 수 있습니다.

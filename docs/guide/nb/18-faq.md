@@ -280,6 +280,12 @@ Verktøyet {{ui:editor.tool.simplify}} beholder en andel av trekantene, slik at 
 
 Mer: [Forenkle et importert nett](chapter:files-and-saving#simplifying-an-imported-mesh) og [Gjøre et importert nett eksakt](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### Nettet mitt har for mange trekanter til å skjæres. Er det en fast grense?
+
+Nei. De 250 000 trekantene er bare standarden for å skjære i importerte nett, slik at tregere datamaskiner ikke henger seg opp. Lagre designet, og klikk så på knappen i meldingen som øker grensen; etter en gruppering grupperer den straks på nytt. Du kan også stille inn {{ui:workspace.booleanTriangleLimit}} selv, i innstillingene under {{ui:workspace.appearance}}, opptil 5 millioner. På en rask datamaskin tar et hull i et nett med 600 000 trekanter noen få sekunder; med 2 millioner kan det bli 20 sekunder eller mer og flere GB minne. Er det for mye for datamaskinen din, reduser nettet først med {{ui:editor.tool.simplify}}.
+
+Mer: [Forenkle et importert nett](chapter:files-and-saving#simplifying-an-imported-mesh)
+
 ### Hvorfor mislykkes en utskjæring, eller hvorfor er nettet mitt «ikke vanntett»?
 
 Et legeme kan bare skjæres ut når overflaten er lukket. Hvis et importert nett har åpninger, oppgir layerling delen og antallet åpne kanter og utelater den. Små hull lukker det selv; større må repareres i programmet modellen kom fra eller i et verktøy for nettreparasjon. Utskriftskontrollen viser hvilket legeme som er åpent.

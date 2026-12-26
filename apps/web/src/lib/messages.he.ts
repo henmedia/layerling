@@ -2743,6 +2743,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.deletedMany": "נמחקו {count} צורות",
   "status.deletedMany.two": "נמחקו שתי צורות ({count})",
   "status.cutTooComplex": "הגאומטריה הזו מורכבת מדי לחיתוך: {triangles} משולשים, המגבלה היא {limit}. יש לפשט את הרשת קודם, או להעלות את המגבלה בהגדרות סביבת העבודה.",
+  "status.raiseTriangleLimit": "העלאת המגבלה ל־{limit}",
+  "status.triangleLimitRaised": "רשתות מיובאות נחתכות עכשיו עד {limit} משולשים. חזרו על הצעד האחרון; רשת גדולה יכולה לקחת זמן מה.",
   "status.groupNotMerged": "קובץ, אבל לא מוזג לגוף מלא אחד: יחד לחלקים יש {triangles} משולשים, יותר מהמגבלה של {limit}. ייצוא שומר אותם חופפים, מה שסלייסרים מדווחים כשגיאות (קצוות non-manifold). יש להעלות את המגבלה בהגדרות סביבת העבודה או לפשט את הרשת, ואז לקבץ שוב.",
   "status.cutNotWatertightTooComplex": "הרשת הזו אינה אטומה, ועם {triangles} משולשים היא מורכבת מדי לחיתוך החלופי (מגבלה {limit}). יש לתקן או לפשט את הרשת קודם.",
   "status.cutNotClean": "החיתוך לא הצליח: לרשת המשולשים של אחד הגופים האלה יש פערים או פאות שחוצות זו את זו. «{tool}» הוא שם הגוף הפתוח. אם שני חלקים של קבוצה כמעט נפגשים שם, ישרו אותם במדויק.",

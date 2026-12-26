@@ -2766,6 +2766,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.deletedOne": "1 form borttagen",
   "status.deletedMany": "{count} former borttagna",
   "status.cutTooComplex": "Den här geometrin är för komplex för att skära: {triangles} trianglar, gränsen är {limit}. Decimera (förenkla) meshen först, eller höj gränsen i inställningarna för arbetsytan.",
+  "status.raiseTriangleLimit": "Höj gränsen till {limit}",
+  "status.triangleLimitRaised": "Importerade nät skärs nu upp till {limit} trianglar. Upprepa det senaste steget; ett stort nät kan ta en stund.",
   "status.groupNotMerged": "Grupperad, men inte sammanslagen till en solid: tillsammans har delarna {triangles} trianglar, vilket överstiger gränsen på {limit}. Vid export förblir de överlappande, vilket slicers rapporterar som fel (icke-manifolda kanter). Höj gränsen i inställningarna för arbetsytan eller förenkla meshen, och gruppera sedan igen.",
   "status.cutNotWatertightTooComplex": "Det här nätet är inte vattentätt, och med {triangles} trianglar är det för komplext för reservskärningen (gräns {limit}). Reparera eller decimera (förenkla) nätet först.",
   "status.cutNotClean": "Det gick inte att skära: nätet i en av dessa kroppar har luckor eller ytor som korsar varandra. ”{tool}” nämner den öppna kroppen. Om två delar i en grupp nästan möts där, justera dem exakt.",

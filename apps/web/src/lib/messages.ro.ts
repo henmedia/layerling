@@ -2738,6 +2738,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.deletedMany": "{count} de forme au fost șterse",
   "status.deletedMany.few": "{count} forme au fost șterse",
   "status.cutTooComplex": "Această geometrie este prea complexă pentru a fi tăiată: {triangles} de triunghiuri, limita este {limit}. Decimează (simplifică) mai întâi plasa sau mărește limita în setările spațiului de lucru.",
+  "status.raiseTriangleLimit": "Mărește limita la {limit}",
+  "status.triangleLimitRaised": "Plasele importate se taie acum până la {limit} de triunghiuri. Repetă ultimul pas; o plasă mare poate dura ceva timp.",
   "status.groupNotMerged": "Grupat, dar nefuzionat într-un singur corp: împreună, piesele au {triangles} de triunghiuri, mai multe decât limita de {limit}. Un export le păstrează suprapuse, iar slicerele raportează asta ca erori (muchii non-manifold). Mărește limita în setările spațiului de lucru sau simplifică plasa, apoi grupează din nou.",
   "status.cutNotWatertightTooComplex": "Această plasă nu este etanșă și, cu {triangles} de triunghiuri, este prea complexă pentru tăierea de rezervă (limita {limit}). Repară sau decimează (simplifică) mai întâi plasa.",
   "status.cutNotClean": "Nu s-a putut tăia: plasa unuia dintre aceste corpuri are goluri sau fețe care se intersectează. „{tool}” numește corpul deschis. Dacă două piese ale unui grup aproape se ating acolo, aliniază-le exact.",

@@ -464,6 +464,7 @@ import { COLOR_SPLIT_DEPTH_MAX } from "@/lib/colorSplit";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenWall, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { HOLLOW_GRID_PLAIN_ONLY, HollowGridRefusal, notOnGrid } from "@/lib/hollowGridLimits";
 import { exactBehindMesh, hollowAskOf, hollowedAsMesh, KernelRefusals, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
+import { raisedTriangleLimit } from "@/lib/triangleLimitNotice";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
 import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker, wholeOnThePage } from "@/lib/geometryWorker";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
@@ -19210,6 +19211,8 @@ export function LayerlingEditor({
     setWorkplaneMode(active);
   }, []);
 
+  // The grouping that stopped at the triangle limit, for the button in its message.
+  const groupAtLimitRef = useRef<{ message: string; ids: readonly string[] } | null>(null);
   const groupSelected = useCallback(async () => {
     const { selectedIds, selectedShapes } = liveSelection();
     // A locked part says why it stays out of a group, and the way round it, in place of the bare "Object locked".
@@ -19259,7 +19262,11 @@ export function LayerlingEditor({
         commitShapes(shapesRef.current.filter((shape) => !selected.has(shape.id)), null, t("status.groupedHoleConsumed"));
         return;
       }
-      setNotice(localizedError(result.failureNotice));
+      const message = localizedError(result.failureNotice);
+      // Stopped at the triangle limit: the message stays, and its button raises the limit and groups again (Discussion #3090).
+      const raisable = raisedTriangleLimit(message, workspaceSettingsRef.current.booleanTriangleLimit) !== null;
+      groupAtLimitRef.current = raisable ? { message, ids: selectedIds } : null;
+      setNotice(message, raisable ? "stay" : false);
       return;
     }
     const selected = new Set(selectedIds);
@@ -19270,6 +19277,20 @@ export function LayerlingEditor({
       result.openGapEdges ? t("status.cutLeftOpen", { count: result.openGapEdges }) : result.mergeWarning ?? withClosedHolesNote(tPlural(selectedShapes.length, "status.groupedMany", "status.groupedMany"), result.closedHoles),
     );
   }, [droppedUnderHistory, liveSelection, refuseLockedSelection, commitShapes, activeRotationPivot]);
+
+  /** The button of a message about the triangle limit: raises it, and groups again if that is what stopped and is still selected. */
+  const raiseTriangleLimit = useCallback((limit: number, message: string) => {
+    updateProjectWorkspaceSettings({ workspace: { ...workspaceSettingsRef.current, booleanTriangleLimit: limit }, snap: snapGridRef.current });
+    const stopped = groupAtLimitRef.current;
+    groupAtLimitRef.current = null;
+    const { selectedIds } = liveSelection();
+    if (stopped?.message === message && stopped.ids.length === selectedIds.length && stopped.ids.every((id) => selectedIds.includes(id))) {
+      dismissNotice();
+      void groupSelected();
+      return;
+    }
+    setNotice(t("status.triangleLimitRaised", { limit: formatTriangleCount(limit) }), true);
+  }, [dismissNotice, groupSelected, liveSelection, updateProjectWorkspaceSettings]);
 
   /** the usual bundle (Ctrl+B): the parts move, turn and scale together and stay what they are. */
   const bundleSelected = useCallback(() => {
@@ -33460,6 +33481,9 @@ export function LayerlingEditor({
   const memoryMeter = <HistoryMemoryMeter historyBytes={historyBytes} storage={browserStorage} overView={!meterInFooter} onOpen={showHistorySteps} />;
   const viewMemoryMeter = meterInFooter || viewMode.mode ? null : memoryMeter;
 
+  // A message that stopped at the triangle limit carries a button that raises it (Discussion #3090).
+  const noticeRaisedLimit = notice ? raisedTriangleLimit(notice, workspaceSettings.booleanTriangleLimit) : null;
+
   return (
     <div className={`layerling-editor ${historyViewState ? "history-view-active" : ""} ${focusMode.active ? "focus-mode" : ""}`}>
       <SecondaryToolbar
@@ -35390,6 +35414,11 @@ export function LayerlingEditor({
           <span className="editor-status-text">{notice}</span>
           {/* A message the guide's FAQ answers leads there, unless it carries a button of its own. */}
           {noticeAction ? null : <NoticeHelpLink message={notice} className="editor-status-help" />}
+          {!noticeAction && noticeRaisedLimit !== null ? (
+            <button className="editor-status-action" type="button" onClick={() => raiseTriangleLimit(noticeRaisedLimit, notice)}>
+              {t("status.raiseTriangleLimit", { limit: formatTriangleCount(noticeRaisedLimit) })}
+            </button>
+          ) : null}
           {!noticeAction && noticeReportsLastChange(noticeAt, lastHistoryChangeRef.current, historyIndex) ? (
             <button
               className="editor-status-action"

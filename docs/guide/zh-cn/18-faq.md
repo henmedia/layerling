@@ -280,6 +280,12 @@ STL 是由三角形组成的网格，非常大的网格会让编辑器变慢、�
 
 更多：[简化导入的网格](chapter:files-and-saving#simplifying-an-imported-mesh)和[将导入的网格转为精确实体](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### 我的网格三角形太多，无法切割。这是固定上限吗？
+
+不是。250,000 个三角形只是切割导入网格时的默认值，以免较慢的电脑卡住。先保存设计，再点击消息中提高上限的按钮；如果刚才是在编组，它会立即重新编组。你也可以在设置的{{ui:workspace.appearance}}中自行调整{{ui:workspace.booleanTriangleLimit}}，最高 500 万。在较快的电脑上，在 600,000 个三角形的网格上开一个孔只需几秒；200 万个三角形可能需要 20 秒或更久，并占用数 GB 内存。如果你的电脑吃不消，请先用{{ui:editor.tool.simplify}}减少网格的三角形。
+
+更多：[简化导入的网格](chapter:files-and-saving#simplifying-an-imported-mesh)
+
 ### 为什么切割会失败？为什么提示我的网格“不是封闭的”？
 
 只有表面封闭的实体才能被切割。如果导入的网格有缝隙，layerling 会指出是哪个部件以及开放边的数量，并将它排除在外。小孔它会自行补上；较大的孔必须在制作该模型的程序或网格修复工具中修复。打印检查会显示哪个实体是开放的。

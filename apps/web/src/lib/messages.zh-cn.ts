@@ -2649,6 +2649,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "status.deletedOne": "已删除 1 个形状",
   "status.deletedMany": "已删除 {count} 个形状",
   "status.cutTooComplex": "此几何过于复杂，无法切割：{triangles} 个三角形，上限为 {limit}。请先简化（减面）网格，或在“工作区设置”中提高上限。",
+  "status.raiseTriangleLimit": "将上限提高到 {limit}",
+  "status.triangleLimitRaised": "现在可切割最多 {limit} 个三角形的导入网格。请重复上一步；较大的网格可能需要一些时间。",
   "status.groupNotMerged": "已分组，但未合并为一个实体：各部件合计 {triangles} 个三角形，超过上限 {limit}。导出时它们会以重叠状态保留，切片软件会将其报告为错误（非流形边）。请在“工作区设置”中提高上限或简化网格，然后重新分组。",
   "status.cutNotWatertightTooComplex": "此网格不是封闭的，且有 {triangles} 个三角形，对备用切割方式来说过于复杂（上限 {limit}）。请先修复或简化（减面）网格。",
   "status.cutNotClean": "无法切割：其中一个实体的网格有缺口或相互交叉的面。“{tool}”会指出未封闭的实体。如果组中的两个部分在那里几乎重合，请将它们精确对齐。",

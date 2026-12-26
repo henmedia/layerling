@@ -280,6 +280,12 @@ More: [When layerling feels slow](chapter:view-and-workplane#when-layerling-feel
 
 More: [Simplifying an imported mesh](chapter:files-and-saving#simplifying-an-imported-mesh) and [Making an imported mesh exact](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### My mesh has too many triangles to cut. Is that a fixed limit?
+
+No. The 250,000 triangles are only the default for cutting imported meshes, so that slower computers do not freeze. Save your design, then click the button in the message that raises the limit; after grouping, it groups again right away. You can also set {{ui:workspace.booleanTriangleLimit}} yourself, in the settings under {{ui:workspace.appearance}}, to as much as 5 million. On a fast computer, a hole in a mesh of 600,000 triangles takes a few seconds; with 2 million it can be 20 seconds or more and several GB of memory. If that is too much for your computer, reduce the mesh with {{ui:editor.tool.simplify}} first.
+
+More: [Simplifying an imported mesh](chapter:files-and-saving#simplifying-an-imported-mesh)
+
 ### Why does a cut fail, or why is my mesh "not watertight"?
 
 A body can only be cut when its surface is closed. If an imported mesh has gaps, layerling names the part and the number of open edges and leaves it out. Small holes it closes itself; larger ones have to be repaired in the program the model came from or in a mesh repair tool. The print check shows which body is open.

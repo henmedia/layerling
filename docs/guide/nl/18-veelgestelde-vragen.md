@@ -280,6 +280,12 @@ Meer: [Als layerling traag aanvoelt](chapter:weergave-en-werkvlak#als-layerling-
 
 Meer: [Een geïmporteerde mesh vereenvoudigen](chapter:bestanden-en-opslaan#een-geimporteerde-mesh-vereenvoudigen) en [Een geïmporteerde mesh exact maken](chapter:bestanden-en-opslaan#een-geimporteerde-mesh-exact-maken)
 
+### Mijn mesh heeft te veel driehoeken om te snijden. Is dat een vaste limiet?
+
+Nee. De 250.000 driehoeken zijn alleen de standaard voor het snijden van geïmporteerde meshes, zodat tragere computers niet vastlopen. Sla je ontwerp op en klik dan in de melding op de knop die de limiet verhoogt; na het groeperen groepeert die meteen opnieuw. Je kunt {{ui:workspace.booleanTriangleLimit}} ook zelf instellen, in de instellingen onder {{ui:workspace.appearance}}, tot 5 miljoen. Op een snelle computer duurt een gat in een mesh van 600.000 driehoeken een paar seconden; bij 2 miljoen kan het 20 seconden of meer en meerdere GB geheugen zijn. Is dat te veel voor je computer, verklein de mesh dan eerst met {{ui:editor.tool.simplify}}.
+
+Meer: [Een geïmporteerde mesh vereenvoudigen](chapter:bestanden-en-opslaan#een-geimporteerde-mesh-vereenvoudigen)
+
 ### Waarom mislukt een snede, of waarom is mijn mesh "niet waterdicht"?
 
 Een lichaam kan alleen worden gesneden als zijn oppervlak gesloten is. Heeft een geïmporteerde mesh gaten in het oppervlak, dan noemt layerling het onderdeel en het aantal open randen en laat het weg. Kleine gaten sluit het zelf; grotere moeten worden gerepareerd in het programma waar het model vandaan komt, of in een hulpmiddel voor meshreparatie. De printcontrole toont welk lichaam open is.

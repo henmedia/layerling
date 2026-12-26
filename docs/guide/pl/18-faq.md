@@ -280,6 +280,12 @@ Więcej: [Gdy layerling działa wolno](chapter:view-and-workplane#gdy-layerling-
 
 Więcej: [Upraszczanie zaimportowanej siatki](chapter:files-and-saving#upraszczanie-zaimportowanej-siatki) i [Zamiana zaimportowanej siatki na dokładną bryłę](chapter:files-and-saving#zamiana-zaimportowanej-siatki-na-dokladna-bryle)
 
+### Moja siatka ma za dużo trójkątów, żeby ją ciąć. Czy to stały limit?
+
+Nie. 250 000 trójkątów to tylko wartość domyślna dla cięcia zaimportowanych siatek, żeby wolniejsze komputery się nie zawieszały. Zapisz projekt, a potem kliknij w komunikacie przycisk, który podnosi limit; po grupowaniu od razu grupuje jeszcze raz. Możesz też samodzielnie ustawić {{ui:workspace.booleanTriangleLimit}} w ustawieniach, w części {{ui:workspace.appearance}}, nawet do 5 milionów. Na szybkim komputerze otwór w siatce z 600 000 trójkątów zajmuje kilka sekund; przy 2 milionach może to być 20 sekund lub więcej i kilka GB pamięci. Jeśli to za dużo dla twojego komputera, najpierw zmniejsz siatkę narzędziem {{ui:editor.tool.simplify}}.
+
+Więcej: [Upraszczanie zaimportowanej siatki](chapter:files-and-saving#upraszczanie-zaimportowanej-siatki)
+
 ### Dlaczego cięcie się nie udaje albo dlaczego moja siatka „nie jest szczelna”?
 
 Bryłę można ciąć tylko wtedy, gdy jej powierzchnia jest zamknięta. Jeśli zaimportowana siatka ma luki, layerling podaje nazwę części i liczbę otwartych krawędzi i ją pomija. Małe dziury zamyka sam; większe trzeba naprawić w programie, z którego pochodzi model, albo w narzędziu do naprawy siatek. Sprawdzanie wydruku pokazuje, która bryła jest otwarta.

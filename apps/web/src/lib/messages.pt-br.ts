@@ -2687,6 +2687,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "status.deletedOne": "1 forma excluída",
   "status.deletedMany": "{count} formas excluídas",
   "status.cutTooComplex": "Esta geometria é complexa demais para cortar: {triangles} triângulos, o limite é {limit}. Simplifique a malha primeiro ou aumente o limite nas configurações da área de trabalho.",
+  "status.raiseTriangleLimit": "Aumentar o limite para {limit}",
+  "status.triangleLimitRaised": "Agora as malhas importadas são cortadas até {limit} triângulos. Repita o último passo; uma malha grande pode demorar um pouco.",
   "status.groupNotMerged": "Agrupado, mas não fundido num só sólido: juntas, as peças têm {triangles} triângulos, mais que o limite de {limit}. Uma exportação as mantém sobrepostas, o que os fatiadores apontam como erro (arestas não manifold). Aumente o limite nas configurações da área de trabalho ou simplifique a malha e agrupe de novo.",
   "status.cutNotWatertightTooComplex": "Esta malha não é fechada e, com {triangles} triângulos, é complexa demais para o corte alternativo (limite {limit}). Repare ou simplifique a malha primeiro.",
   "status.cutNotClean": "Não foi possível cortar: a malha de um destes sólidos tem falhas ou faces que se cruzam. “{tool}” indica o sólido aberto. Se duas peças de um grupo quase se tocam ali, alinhe-as exatamente.",

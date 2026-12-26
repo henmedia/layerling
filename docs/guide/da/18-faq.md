@@ -280,6 +280,12 @@ Mere: [Når layerling føles langsom](chapter:view-and-workplane#nar-layerling-f
 
 Mere: [Forenkling af et importeret mesh](chapter:files-and-saving#forenkling-af-et-importeret-mesh) og [Gør et importeret mesh eksakt](chapter:files-and-saving#g-r-et-importeret-mesh-eksakt)
 
+### Mit mesh har for mange trekanter til at blive skåret. Er det en fast grænse?
+
+Nej. De 250.000 trekanter er kun standarden for at skære i importerede meshes, så langsommere computere ikke går i stå. Gem dit design, og klik så på knappen i beskeden, der hæver grænsen; efter en gruppering grupperer den straks igen. Du kan også selv indstille {{ui:workspace.booleanTriangleLimit}} i indstillingerne under {{ui:workspace.appearance}}, helt op til 5 millioner. På en hurtig computer tager et hul i et mesh med 600.000 trekanter nogle få sekunder; med 2 millioner kan det være 20 sekunder eller mere og flere GB hukommelse. Er det for meget for din computer, så gør først meshet mindre med {{ui:editor.tool.simplify}}.
+
+Mere: [Forenkling af et importeret mesh](chapter:files-and-saving#forenkling-af-et-importeret-mesh)
+
 ### Hvorfor mislykkes en udskæring, eller hvorfor er mit mesh "ikke vandtæt"?
 
 Der kan kun skæres i et legeme, når dets overflade er lukket. Har et importeret mesh huller, navngiver layerling delen og antallet af åbne kanter og udelader den. Små huller lukker det selv; større skal repareres i det program, modellen kommer fra, eller i et værktøj til reparation af mesh. Printtjekket viser, hvilket legeme der er åbent.

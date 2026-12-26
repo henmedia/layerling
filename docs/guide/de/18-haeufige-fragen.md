@@ -280,6 +280,12 @@ Mehr dazu: [Wenn sich layerling langsam anfühlt](chapter:ansicht-und-arbeitsebe
 
 Mehr dazu: [Ein importiertes Netz vereinfachen](chapter:dateien-und-speichern#ein-importiertes-netz-vereinfachen) und [Ein importiertes Netz exakt machen](chapter:dateien-und-speichern#ein-importiertes-netz-exakt-machen)
 
+### Mein Netz hat zu viele Dreiecke zum Schneiden. Ist das eine feste Grenze?
+
+Nein. Die 250.000 Dreiecke sind nur die Voreinstellung für das Schneiden importierter Netze, damit langsamere Rechner nicht stehen bleiben. Speichere deinen Entwurf und klicke dann in der Meldung auf den Knopf, der die Grenze anhebt; nach dem Gruppieren gruppiert er gleich noch einmal. Du kannst {{ui:workspace.booleanTriangleLimit}} auch selbst einstellen, in den Einstellungen unter {{ui:workspace.appearance}}, bis 5 Millionen. Auf einem schnellen Rechner dauert ein Loch in einem Netz mit 600.000 Dreiecken ein paar Sekunden; bei 2 Millionen können es 20 Sekunden oder mehr und mehrere GB Arbeitsspeicher sein. Ist das für deinen Rechner zu viel, verkleinere das Netz zuerst mit {{ui:editor.tool.simplify}}.
+
+Mehr dazu: [Ein importiertes Netz vereinfachen](chapter:dateien-und-speichern#ein-importiertes-netz-vereinfachen)
+
 ### Warum klappt ein Schnitt nicht, oder warum ist mein Netz „nicht dicht“?
 
 Ein Körper lässt sich nur schneiden, wenn seine Oberfläche geschlossen ist. Hat ein importiertes Netz Lücken, nennt layerling das Teil und die Zahl der offenen Kanten und lässt es aus. Kleine Löcher schließt es selbst; größere müssen in dem Programm repariert werden, aus dem das Modell stammt, oder in einem Werkzeug zur Netzreparatur. Die Druckprüfung zeigt, welcher Körper offen ist.

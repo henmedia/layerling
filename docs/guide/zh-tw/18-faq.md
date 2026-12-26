@@ -280,6 +280,12 @@ STL 是由三角形組成的網格，非常大的網格會讓編輯器變慢、�
 
 更多：[簡化匯入的網格](chapter:files-and-saving#simplifying-an-imported-mesh)和[將匯入的網格轉為精確實體](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### 我的網格三角形太多，無法切割。這是固定上限嗎？
+
+不是。250,000 個三角形只是切割匯入網格時的預設值，以免較慢的電腦卡住。先儲存設計，再點選訊息中提高上限的按鈕；如果剛才是在建立群組，它會立即重新建立群組。你也可以在設定的{{ui:workspace.appearance}}中自行調整{{ui:workspace.booleanTriangleLimit}}，最高 500 萬。在較快的電腦上，在 600,000 個三角形的網格上開一個孔只需幾秒；200 萬個三角形可能需要 20 秒或更久，並占用數 GB 記憶體。如果你的電腦負荷不了，請先用{{ui:editor.tool.simplify}}減少網格的三角形。
+
+更多：[簡化匯入的網格](chapter:files-and-saving#simplifying-an-imported-mesh)
+
 ### 為什麼切割失敗？為什麼說我的網格「不是水密的」？
 
 只有表面封閉的實體才能切割。如果匯入的網格有缺口，layerling 會指出是哪個零件以及開放邊的數量，並把它排除在外。小洞它會自己補上；較大的洞必須在製作該模型的程式或網格修復工具中修復。列印檢查會顯示哪個實體是開放的。

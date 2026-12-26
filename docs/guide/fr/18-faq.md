@@ -280,6 +280,12 @@ Pour en savoir plus : [Quand layerling semble lent](chapter:view-and-workplane#q
 
 Pour en savoir plus : [Simplifier un maillage importé](chapter:files-and-saving#simplifier-un-maillage-importe) et [Rendre exact un maillage importé](chapter:files-and-saving#rendre-exact-un-maillage-importe)
 
+### Mon maillage a trop de triangles pour être découpé. Est-ce une limite fixe ?
+
+Non. Les 250 000 triangles ne sont que la valeur par défaut pour la découpe des maillages importés, afin que les ordinateurs plus lents ne se bloquent pas. Enregistrez votre design, puis cliquez dans le message sur le bouton qui relève la limite ; après un groupement, il groupe de nouveau aussitôt. Vous pouvez aussi régler {{ui:workspace.booleanTriangleLimit}} vous-même, dans les paramètres sous {{ui:workspace.appearance}}, jusqu’à 5 millions. Sur un ordinateur rapide, un trou dans un maillage de 600 000 triangles prend quelques secondes ; avec 2 millions, cela peut être 20 secondes ou plus et plusieurs Go de mémoire. Si c’est trop pour votre ordinateur, réduisez d’abord le maillage avec {{ui:editor.tool.simplify}}.
+
+Pour en savoir plus : [Simplifier un maillage importé](chapter:files-and-saving#simplifier-un-maillage-importe)
+
 ### Pourquoi une découpe échoue-t-elle, ou pourquoi mon maillage n'est-il « pas étanche » ?
 
 Un corps ne peut être découpé que si sa surface est fermée. Si un maillage importé a des trous, layerling nomme la pièce et le nombre d'arêtes ouvertes et la laisse de côté. Il ferme lui-même les petits trous ; les plus grands doivent être réparés dans le programme d'où vient le modèle ou dans un outil de réparation de maillage. La vérification d'impression montre quel corps est ouvert.

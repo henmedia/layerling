@@ -280,6 +280,12 @@ Työkalu {{ui:editor.tool.simplify}} säilyttää osan kolmioista, jolloin raska
 
 Lisätietoja: [Tuodun verkon yksinkertaistaminen](chapter:files-and-saving#simplifying-an-imported-mesh) ja [Tuodun verkon muuttaminen tarkaksi](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### Verkossani on liikaa kolmioita leikattavaksi. Onko raja kiinteä?
+
+Ei. 250 000 kolmiota on vain oletusarvo tuotujen verkkojen leikkaamiselle, jotta hitaammat tietokoneet eivät jumiudu. Tallenna suunnitelmasi ja napsauta sitten viestissä painiketta, joka nostaa rajan; ryhmittelyn jälkeen se ryhmittelee heti uudelleen. Voit myös säätää kohtaa {{ui:workspace.booleanTriangleLimit}} itse asetuksissa kohdassa {{ui:workspace.appearance}}, enintään 5 miljoonaan. Nopealla tietokoneella reikä 600 000 kolmion verkkoon vie muutaman sekunnin; 2 miljoonalla se voi viedä 20 sekuntia tai enemmän ja useita gigatavuja muistia. Jos se on tietokoneellesi liikaa, kevennä verkkoa ensin toiminnolla {{ui:editor.tool.simplify}}.
+
+Lisätietoja: [Tuodun verkon yksinkertaistaminen](chapter:files-and-saving#simplifying-an-imported-mesh)
+
 ### Miksi leikkaus epäonnistuu tai verkko on ”ei vesitiivis”?
 
 Kappaletta voi leikata vain, kun sen pinta on suljettu. Jos tuodussa verkossa on aukkoja, layerling ilmoittaa osan nimen ja avointen särmien määrän ja jättää sen pois. Pienet reiät se sulkee itse; suuremmat on korjattava ohjelmassa, josta malli on peräisin, tai verkonkorjaustyökalulla. Tulostustarkistus näyttää, mikä kappale on avoin.

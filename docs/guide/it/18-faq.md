@@ -280,6 +280,12 @@ Per saperne di più: [Quando layerling è lento](chapter:view-and-workplane#quan
 
 Per saperne di più: [Semplificare una mesh importata](chapter:files-and-saving#semplificare-una-mesh-importata) e [Rendere esatta una mesh importata](chapter:files-and-saving#rendere-esatta-una-mesh-importata)
 
+### La mia mesh ha troppi triangoli per essere tagliata. È un limite fisso?
+
+No. I 250.000 triangoli sono solo il valore predefinito per tagliare le mesh importate, così i computer più lenti non si bloccano. Salva il progetto, poi fai clic nel messaggio sul pulsante che alza il limite; dopo un raggruppamento, raggruppa subito di nuovo. Puoi anche impostare tu {{ui:workspace.booleanTriangleLimit}}, nelle impostazioni sotto {{ui:workspace.appearance}}, fino a 5 milioni. Su un computer veloce un foro in una mesh da 600.000 triangoli richiede pochi secondi; con 2 milioni possono servire 20 secondi o più e diversi GB di memoria. Se è troppo per il tuo computer, riduci prima la mesh con {{ui:editor.tool.simplify}}.
+
+Per saperne di più: [Semplificare una mesh importata](chapter:files-and-saving#semplificare-una-mesh-importata)
+
 ### Perché un taglio non riesce, o perché la mia mesh «non è a tenuta stagna»?
 
 Un corpo si può tagliare solo se la sua superficie è chiusa. Se una mesh importata ha delle aperture, layerling indica il pezzo e il numero di spigoli aperti e lo lascia fuori. I fori piccoli li chiude da solo; quelli più grandi vanno riparati nel programma da cui proviene il modello o in uno strumento di riparazione delle mesh. Il controllo di stampa mostra quale corpo è aperto.

@@ -280,6 +280,12 @@ Ayrıntılar: [layerling yavaş hissettirdiğinde](chapter:view-and-workplane#wh
 
 Daha fazla bilgi: [İçe aktarılan bir ağı sadeleştirme](chapter:files-and-saving#simplifying-an-imported-mesh) ve [İçe aktarılan bir ağı tam modele dönüştürme](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### Ağımda kesmek için çok fazla üçgen var. Bu sabit bir sınır mı?
+
+Hayır. 250.000 üçgen, yavaş bilgisayarlar donmasın diye içe aktarılan ağların kesilmesi için yalnızca varsayılan değerdir. Tasarımınızı kaydedin, sonra iletideki sınırı yükselten düğmeye tıklayın; gruplamadan sonra hemen yeniden gruplar. {{ui:workspace.booleanTriangleLimit}} değerini ayarlarda {{ui:workspace.appearance}} altında kendiniz de 5 milyona kadar ayarlayabilirsiniz. Hızlı bir bilgisayarda 600.000 üçgenli bir ağda delik açmak birkaç saniye sürer; 2 milyonda 20 saniye veya daha fazla sürebilir ve birkaç GB bellek gerekebilir. Bu, bilgisayarınız için fazlaysa ağı önce {{ui:editor.tool.simplify}} ile küçültün.
+
+Daha fazla bilgi: [İçe aktarılan bir ağı sadeleştirme](chapter:files-and-saving#simplifying-an-imported-mesh)
+
 ### Kesme işlemi neden başarısız oluyor veya ağım neden "su geçirmez değil"?
 
 Bir gövde yalnızca yüzeyi kapalı olduğunda kesilebilir. İçe aktarılan bir ağda boşluklar varsa layerling parçanın adını ve açık kenar sayısını belirtir ve onu dışarıda bırakır. Küçük delikleri kendisi kapatır; daha büyük olanların modelin geldiği programda veya bir ağ onarım aracında düzeltilmesi gerekir. Baskı kontrolü hangi gövdenin açık olduğunu gösterir.

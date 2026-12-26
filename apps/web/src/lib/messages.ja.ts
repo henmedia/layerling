@@ -2689,6 +2689,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.deletedOne": "シェイプを1個消しました",
   "status.deletedMany": "シェイプを{count}個消しました",
   "status.cutTooComplex": "このシェイプは複雑すぎて切り抜けません: 三角形が{triangles}個で、上限は{limit}個です。先にメッシュを簡略化（デシメート）するか、ワークスペース設定で上限を上げてください。",
+  "status.raiseTriangleLimit": "上限を{limit}に上げる",
+  "status.triangleLimitRaised": "読みこんだメッシュを{limit}三角形まで切り抜けるようになりました。直前の操作をもう一度行ってください。大きなメッシュは少し時間がかかることがあります。",
   "status.groupNotMerged": "グループ化しましたが、1つのソリッドにはまとめていません。パーツの三角形が合わせて{triangles}個あり、上限の{limit}個より多いためです。エクスポートでは重なったままになり、スライサーがエラー（非多様体エッジ）と報告します。ワークスペース設定で上限を上げるか、メッシュを簡略化してから、もう一度グループ化してください。",
   "status.cutNotWatertightTooComplex": "このメッシュは水密ではなく、三角形が{triangles}個あるため代替の切り抜きには複雑すぎます（上限{limit}個）。先にメッシュを修復または簡略化（デシメート）してください。",
   "status.cutNotClean": "切り抜けませんでした。どちらかのボディのメッシュにすき間や交わった面があります。閉じていないボディは「{tool}」です。グループの2つのパーツがそこですれすれに接している場合は、ぴったりそろえてください。",

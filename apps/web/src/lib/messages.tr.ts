@@ -2681,6 +2681,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.deletedOne": "1 şekil silindi",
   "status.deletedMany": "{count} şekil silindi",
   "status.cutTooComplex": "Bu geometri kesmek için çok karmaşık: {triangles} üçgen, sınır {limit}. Önce ağı sadeleştirin veya çalışma alanı ayarlarında sınırı yükseltin.",
+  "status.raiseTriangleLimit": "Sınırı {limit} yap",
+  "status.triangleLimitRaised": "İçe aktarılan ağlar artık {limit} üçgene kadar kesiliyor. Son adımı tekrarlayın; büyük bir ağ biraz sürebilir.",
   "status.groupNotMerged": "Gruplandı, ama tek bir katıya birleştirilmedi: parçaların toplam {triangles} üçgeni var, {limit} sınırından fazla. Dışa aktarım onları örtüşmüş halde tutar, dilimleyiciler bunu hata olarak bildirir (manifold olmayan kenarlar). Çalışma alanı ayarlarında sınırı yükseltin veya ağı sadeleştirin, sonra yeniden gruplayın.",
   "status.cutNotWatertightTooComplex": "Bu ağ su geçirmez değil ve {triangles} üçgenle yedek kesme için çok karmaşık (sınır {limit}). Önce ağı onarın veya sadeleştirin.",
   "status.cutNotClean": "Kesilemedi: bu gövdelerden birinin ağında boşluklar veya kesişen yüzeyler var. “{tool}” açık gövdeyi belirtir. Bir grubun iki parçası orada neredeyse birleşiyorsa bunları tam olarak hizalayın.",

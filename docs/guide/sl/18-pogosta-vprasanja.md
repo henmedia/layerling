@@ -280,6 +280,12 @@ Več: [Kadar se layerling zdi počasen](chapter:pogled-in-delovna-ravnina#kadar-
 
 Več: [Poenostavitev uvožene mreže](chapter:datoteke-in-shranjevanje#poenostavitev-uvozene-mreze) in [Uvoženo mrežo naredi natančno](chapter:datoteke-in-shranjevanje#uvozeno-mrezo-naredi-natancno)
 
+### Moja mreža ima preveč trikotnikov za rezanje. Je to stalna omejitev?
+
+Ne. 250.000 trikotnikov je samo privzeta vrednost za rezanje uvoženih mrež, da počasnejši računalniki ne zamrznejo. Shrani načrt in nato v sporočilu klikni gumb, ki poveča omejitev; po združevanju v skupino takoj združi še enkrat. {{ui:workspace.booleanTriangleLimit}} lahko nastaviš tudi sam v nastavitvah pod {{ui:workspace.appearance}}, do 5 milijonov. Na hitrem računalniku luknja v mreži s 600.000 trikotniki traja nekaj sekund; pri 2 milijonih je to lahko 20 sekund ali več in več GB pomnilnika. Če je to za tvoj računalnik preveč, mrežo najprej zmanjšaj z orodjem {{ui:editor.tool.simplify}}.
+
+Več: [Poenostavitev uvožene mreže](chapter:datoteke-in-shranjevanje#poenostavitev-uvozene-mreze)
+
 ### Zakaj rez ne uspe ali zakaj moja mreža »ni vodotesna«?
 
 Telo je mogoče rezati le, če je njegova površina zaprta. Če ima uvožena mreža vrzeli, layerling pove ime dela in število odprtih robov ter ga izpusti. Majhne luknje zapre sam; večje je treba popraviti v programu, iz katerega model prihaja, ali v orodju za popravljanje mrež. Preverjanje tiska pokaže, katero telo je odprto.

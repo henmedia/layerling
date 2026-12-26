@@ -280,6 +280,12 @@ Más información: [Cuando layerling va lento](chapter:view-and-workplane#cuando
 
 Más información: [Simplificar una malla importada](chapter:files-and-saving#simplificar-una-malla-importada) y [Hacer exacta una malla importada](chapter:files-and-saving#hacer-exacta-una-malla-importada)
 
+### Mi malla tiene demasiados triángulos para cortarla. ¿Es un límite fijo?
+
+No. Los 250.000 triángulos son solo el valor predeterminado para cortar mallas importadas, para que los ordenadores más lentos no se bloqueen. Guarda tu diseño y pulsa en el mensaje el botón que sube el límite; después de agrupar, vuelve a agrupar enseguida. También puedes ajustar {{ui:workspace.booleanTriangleLimit}} tú mismo, en los ajustes, en {{ui:workspace.appearance}}, hasta 5 millones. En un ordenador rápido, un agujero en una malla de 600.000 triángulos tarda unos segundos; con 2 millones pueden ser 20 segundos o más y varios GB de memoria. Si es demasiado para tu ordenador, reduce antes la malla con {{ui:editor.tool.simplify}}.
+
+Más información: [Simplificar una malla importada](chapter:files-and-saving#simplificar-una-malla-importada)
+
 ### ¿Por qué falla un corte, o por qué mi malla «no es estanca»?
 
 Un cuerpo solo se puede cortar si su superficie está cerrada. Si una malla importada tiene huecos, layerling nombra la pieza y el número de aristas abiertas y la deja fuera. Los agujeros pequeños los cierra él mismo; los más grandes hay que repararlos en el programa del que procede el modelo o en una herramienta de reparación de mallas. La comprobación de impresión muestra qué cuerpo está abierto.

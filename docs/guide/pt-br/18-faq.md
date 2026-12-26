@@ -280,6 +280,12 @@ Saiba mais: [Quando o layerling parece lento](chapter:view-and-workplane#when-la
 
 Saiba mais: [Simplificando uma malha importada](chapter:files-and-saving#simplifying-an-imported-mesh) e [Tornando exata uma malha importada](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### Minha malha tem triângulos demais para cortar. Esse limite é fixo?
+
+Não. Os 250.000 triângulos são apenas o padrão para cortar malhas importadas, para que computadores mais lentos não travem. Salve o projeto e clique, na mensagem, no botão que aumenta o limite; depois de um agrupamento, ele agrupa de novo na hora. Você também pode ajustar {{ui:workspace.booleanTriangleLimit}} por conta própria, nas configurações, em {{ui:workspace.appearance}}, até 5 milhões. Em um computador rápido, um furo em uma malha de 600.000 triângulos leva alguns segundos; com 2 milhões, podem ser 20 segundos ou mais e vários GB de memória. Se for demais para o seu computador, reduza antes a malha com {{ui:editor.tool.simplify}}.
+
+Saiba mais: [Simplificando uma malha importada](chapter:files-and-saving#simplifying-an-imported-mesh)
+
 ### Por que um corte falha, ou por que a minha malha "não é fechada"?
 
 Um sólido só pode ser cortado quando a superfície dele é fechada. Se uma malha importada tem frestas, o layerling informa o nome da peça e o número de arestas abertas e a deixa de fora. Os buracos pequenos ele mesmo fecha; os maiores precisam ser reparados no programa de onde veio o modelo ou em uma ferramenta de reparo de malhas. A verificação de impressão mostra qual sólido está aberto.
