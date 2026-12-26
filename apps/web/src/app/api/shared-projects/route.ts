@@ -293,6 +293,13 @@ function existingProjectFileName(requestedName: string) {
   return `${sharedProjectStem(requestedName)}${extension}`;
 }
 
+/** Windows gives ".secret.lyl" a second, short name without the dot ("SECRET~1.LYL"): realpath says what it is really called. */
+async function isHiddenWindowsAlias(filePath: string) {
+  if (process.platform !== "win32") return false;
+  const resolved = await fs.realpath(filePath).catch(() => null);
+  return resolved !== null && path.basename(resolved).startsWith(".");
+}
+
 /**
  * Turns the path from the query into a real directory inside the store.
  *
@@ -871,8 +878,8 @@ export async function GET(request: Request) {
     const requestedFile = requestUrl.searchParams.get("fileName");
     if (requestedFile) {
       const fileName = existingProjectFileName(requestedFile);
-      if (fileName !== requestedFile) return NextResponse.json({ error: "Invalid shared project name" }, { status: 400 });
       const filePath = path.join(folder, fileName);
+      if (fileName !== requestedFile || await isHiddenWindowsAlias(filePath)) return NextResponse.json({ error: "Invalid shared project name" }, { status: 400 });
       if (requestUrl.searchParams.get("thumbnail") === "1") {
         const stat = await regularFileStat(filePath);
         if (!stat) return NextResponse.json({ error: "Shared project was not found" }, { status: 404 });
@@ -1237,12 +1244,12 @@ async function moveProject(root: string, folder: string, requestedTarget: string
   const requested = requestUrl.searchParams.get("fileName") ?? "";
   if (!requested) throw new RequestFailure("Shared project name is required", 400);
   const fileName = existingProjectFileName(requested);
-  if (fileName !== requested) throw new RequestFailure("Invalid shared project name", 400);
+  const filePath = path.join(folder, fileName);
+  if (fileName !== requested || await isHiddenWindowsAlias(filePath)) throw new RequestFailure("Invalid shared project name", 400);
 
   const target = await resolveFolder(root, requestedTarget);
   if (target === folder) throw new RequestFailure("That project is already in this folder", 409);
 
-  const filePath = path.join(folder, fileName);
   const sourceLock = await acquireLock(root, filePath);
   let targetLock: HeldLock | null = null;
   try {
@@ -1291,12 +1298,12 @@ async function renameProjectFile(root: string, folder: string, requestedName: st
   const requested = requestUrl.searchParams.get("fileName") ?? "";
   if (!requested) throw new RequestFailure("Shared project name is required", 400);
   const fileName = existingProjectFileName(requested);
-  if (fileName !== requested) throw new RequestFailure("Invalid shared project name", 400);
+  const filePath = path.join(folder, fileName);
+  if (fileName !== requested || await isHiddenWindowsAlias(filePath)) throw new RequestFailure("Invalid shared project name", 400);
 
   const newFileName = safeProjectFileName(requestedName);
   if (newFileName === fileName) throw new RequestFailure("The project already has that name", 409);
 
-  const filePath = path.join(folder, fileName);
   const newPath = path.join(folder, newFileName);
   const sourceLock = await acquireLock(root, filePath);
   let newLock: HeldLock | null = null;
@@ -1359,12 +1366,12 @@ async function copyProject(root: string, folder: string, requestedName: string, 
   const requested = requestUrl.searchParams.get("fileName") ?? "";
   if (!requested) throw new RequestFailure("Shared project name is required", 400);
   const fileName = existingProjectFileName(requested);
-  if (fileName !== requested) throw new RequestFailure("Invalid shared project name", 400);
+  const filePath = path.join(folder, fileName);
+  if (fileName !== requested || await isHiddenWindowsAlias(filePath)) throw new RequestFailure("Invalid shared project name", 400);
 
   const copyFileName = safeProjectFileName(requestedName);
   if (copyFileName === fileName) throw new RequestFailure("The copy needs a name of its own", 409);
 
-  const filePath = path.join(folder, fileName);
   const sourceLock = await acquireLock(root, filePath);
   let copyLock: HeldLock | null = null;
   try {
@@ -1536,6 +1543,9 @@ async function saveExportFile(root: string, folder: string, requestedName: strin
   }
 
   const filePath = path.join(folder, fileName);
+  if (await isHiddenWindowsAlias(filePath)) {
+    throw new RequestFailure(`${fileName} is already in that folder`, 409);
+  }
   const temporaryPath = path.join(folder, temporaryName(fileName));
   const lock = await acquireLock(root, filePath);
   try {
@@ -1634,9 +1644,9 @@ export async function DELETE(request: Request) {
     const requestedFile = requestUrl.searchParams.get("fileName");
     if (!requestedFile) return NextResponse.json({ error: "Shared project name is required" }, { status: 400 });
     const fileName = existingProjectFileName(requestedFile);
-    if (fileName !== requestedFile) return NextResponse.json({ error: "Invalid shared project name" }, { status: 400 });
-
     const filePath = path.join(folder, fileName);
+    if (fileName !== requestedFile || await isHiddenWindowsAlias(filePath)) return NextResponse.json({ error: "Invalid shared project name" }, { status: 400 });
+
     lock = await acquireLock(root, filePath);
 
     const currentStat = await regularFileStat(filePath);
@@ -1723,6 +1733,9 @@ export async function POST(request: Request) {
     const requestedFileName = requestUrl.searchParams.get("fileName") ?? summary.projectName;
     const fileName = safeProjectFileName(requestedFileName);
     const filePath = path.join(folder, fileName);
+    if (await isHiddenWindowsAlias(filePath)) {
+      return NextResponse.json({ error: "Invalid shared project name" }, { status: 400 });
+    }
     temporaryPath = path.join(folder, temporaryName(fileName));
 
     lock = await acquireLock(root, filePath);
@@ -1745,6 +1758,9 @@ export async function POST(request: Request) {
     const otherSpelling = nameOnDisk === requestedFileName && nameOnDisk !== fileName && await isTheLockedFile(lock, path.join(folder, nameOnDisk));
     const legacyFileName = expectedRevision && savedBefore && !otherSpelling ? nameOnDisk : "";
     const legacyPath = legacyFileName ? path.join(folder, legacyFileName) : "";
+    if (legacyPath && await isHiddenWindowsAlias(legacyPath)) {
+      return NextResponse.json({ error: "Invalid shared project name" }, { status: 400 });
+    }
     if (legacyPath) legacyLock = await takeLock(legacyPath);
     const legacyStat = legacyPath ? await regularFileStat(legacyPath) : null;
     if (legacyStat) {

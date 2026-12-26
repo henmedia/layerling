@@ -500,6 +500,22 @@ function existing_project_file_name(string $requested): string
     return project_stem($requested) . $extension;
 }
 
+/** Windows gives ".secret.lyl" a second, short name without the dot ("SECRET~1.LYL"): realpath says what it is really called. */
+function is_hidden_windows_alias(string $filePath): bool
+{
+    if (DIRECTORY_SEPARATOR === '/') {
+        return false;
+    }
+    clearstatcache(true, $filePath);
+    $resolved = realpath($filePath);
+    if ($resolved === false) {
+        return false;
+    }
+    $slash = strrpos($resolved, DIRECTORY_SEPARATOR);
+    $base = $slash === false ? $resolved : substr($resolved, $slash + 1);
+    return $base !== '' && $base[0] === '.';
+}
+
 /**
  * An opaque token that changes whenever the file does. PHP only reports whole
  * seconds for the modification time, so this is coarser than the Node version.
@@ -1923,10 +1939,10 @@ function stream_file($handle): void
 function handle_download(string $root, string $folder, string $requested): void
 {
     $fileName = existing_project_file_name($requested);
-    if ($fileName !== $requested) {
+    $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
+    if ($fileName !== $requested || is_hidden_windows_alias($filePath)) {
         fail('Invalid shared project name', 400);
     }
-    $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
 
     if (($_GET['thumbnail'] ?? '') === '1') {
         $stat = regular_file_stat($filePath);
@@ -2104,6 +2120,9 @@ function handle_save(string $root, string $folder): void
     $requestedFileName = (string) ($_GET['fileName'] ?? packaged_project_name($receivedPath));
     $fileName = safe_project_file_name($requestedFileName);
     $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
+    if (is_hidden_windows_alias($filePath)) {
+        fail('Invalid shared project name', 400);
+    }
     $lock = acquire_lock_in($root, $filePath);
 
     $currentStat = regular_file_stat($filePath);
@@ -2126,6 +2145,9 @@ function handle_save(string $root, string $folder): void
         && is_the_locked_file($lock, $folder . DIRECTORY_SEPARATOR . $nameOnDisk);
     $legacyFileName = $expectedRevision !== null && $savedBefore && !$otherSpelling ? $nameOnDisk : '';
     $legacyPath = $legacyFileName === '' ? '' : $folder . DIRECTORY_SEPARATOR . $legacyFileName;
+    if ($legacyPath !== '' && is_hidden_windows_alias($legacyPath)) {
+        fail('Invalid shared project name', 400);
+    }
     if ($legacyPath !== '') {
         acquire_lock($legacyPath);
     }
@@ -2347,6 +2369,9 @@ function handle_save_export(string $root, string $folder, string $requested): vo
     }
 
     $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
+    if (is_hidden_windows_alias($filePath)) {
+        fail($fileName . ' is already in that folder', 409);
+    }
     acquire_lock_in($root, $filePath);
     $exists = regular_file_stat($filePath) !== null;
     if (!$exists && path_exists($filePath)) {
@@ -2476,11 +2501,11 @@ function handle_delete(string $root, string $folder): void
         fail('Shared project name is required', 400);
     }
     $fileName = existing_project_file_name($requested);
-    if ($fileName !== $requested) {
+    $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
+    if ($fileName !== $requested || is_hidden_windows_alias($filePath)) {
         fail('Invalid shared project name', 400);
     }
 
-    $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
     acquire_lock_in($root, $filePath);
 
     $currentStat = regular_file_stat($filePath);
@@ -2520,7 +2545,8 @@ function handle_move(string $root, string $folder, string $requestedTarget): voi
         fail('Shared project name is required', 400);
     }
     $fileName = existing_project_file_name($requested);
-    if ($fileName !== $requested) {
+    $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
+    if ($fileName !== $requested || is_hidden_windows_alias($filePath)) {
         fail('Invalid shared project name', 400);
     }
 
@@ -2529,7 +2555,6 @@ function handle_move(string $root, string $folder, string $requestedTarget): voi
         fail('That project is already in this folder', 409);
     }
 
-    $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
     acquire_lock_in($root, $filePath);
 
     $currentStat = regular_file_stat($filePath);
@@ -2587,7 +2612,8 @@ function handle_rename_file(string $root, string $folder, string $requestedName)
         fail('Shared project name is required', 400);
     }
     $fileName = existing_project_file_name($requested);
-    if ($fileName !== $requested) {
+    $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
+    if ($fileName !== $requested || is_hidden_windows_alias($filePath)) {
         fail('Invalid shared project name', 400);
     }
 
@@ -2596,7 +2622,6 @@ function handle_rename_file(string $root, string $folder, string $requestedName)
         fail('The project already has that name', 409);
     }
 
-    $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
     $newPath = $folder . DIRECTORY_SEPARATOR . $newFileName;
     $sourceLock = acquire_lock_in($root, $filePath);
 
@@ -2673,7 +2698,8 @@ function handle_copy(string $root, string $folder, string $requestedName): void
         fail('Shared project name is required', 400);
     }
     $fileName = existing_project_file_name($requested);
-    if ($fileName !== $requested) {
+    $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
+    if ($fileName !== $requested || is_hidden_windows_alias($filePath)) {
         fail('Invalid shared project name', 400);
     }
 
@@ -2682,7 +2708,6 @@ function handle_copy(string $root, string $folder, string $requestedName): void
         fail('The copy needs a name of its own', 409);
     }
 
-    $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
     $sourceLock = acquire_lock_in($root, $filePath);
 
     $currentStat = regular_file_stat($filePath);
