@@ -21,7 +21,30 @@ export function isWasmMemoryFaultMessage(message: string, errorName = "") {
   );
 }
 
-/** The same for a caught value of any kind, as a `catch (error)` gets it. */
+/** How far back the causes are followed: brepjs's own words, the OcctError, the trap itself. A chain may close on itself. */
+const MAX_CAUSES = 5;
+
+/**
+ * The memory fault in a caught value of any kind, or null: the error itself or one of its causes. brepjs catches what the
+ * kernel throws in importSTEP, exportSTEP and clone and gives back a plain object with words of its own, "Failed to load
+ * STEP file", and the kernel's error as its `cause`. Always an Error, so it can be thrown on.
+ */
+export function kernelFaultError(error: unknown): Error | null {
+  let told: string | null = null;
+  let link = error;
+  for (let depth = 0; depth < MAX_CAUSES && link !== undefined && link !== null; depth += 1) {
+    const { message, name, cause } = link as { message?: unknown; name?: unknown; cause?: unknown };
+    const text = typeof message === "string" ? message : String(link);
+    if (isWasmMemoryFaultMessage(text, typeof name === "string" ? name : "")) {
+      if (link instanceof Error) return link;
+      told ??= text;
+    }
+    link = cause;
+  }
+  return told === null ? null : new Error(told);
+}
+
+/** Whether there is one, for a caught value of any kind, as a `catch (error)` gets it. */
 export function isKernelMemoryFault(error: unknown) {
-  return isWasmMemoryFaultMessage(error instanceof Error ? error.message : String(error ?? ""), error instanceof Error ? error.name : "");
+  return kernelFaultError(error) !== null;
 }

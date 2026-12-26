@@ -1,7 +1,7 @@
 import type { WorkplaneShape } from "@/types/layerling";
 import { importedShapeFromTriangleSoup } from "@/lib/stlImport";
 import { dropOcctKernel, loadBrepWithOcct, occtKernel } from "@/lib/brepKernel";
-import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { isKernelMemoryFault, kernelFaultError } from "@/lib/kernelFault";
 
 export async function importedShapeFromStep(fileName: string, buffer: ArrayBuffer): Promise<WorkplaneShape> {
   const brep = await loadBrepWithOcct();
@@ -33,6 +33,9 @@ export async function importedShapeFromStep(fileName: string, buffer: ArrayBuffe
 async function readStep(brep: Awaited<ReturnType<typeof loadBrepWithOcct>>, fileName: string, buffer: ArrayBuffer): Promise<WorkplaneShape> {
   const imported = await brep.importSTEP(new Blob([buffer]));
   if (!imported.ok) {
+    // Under the fault's own name: by it the page replaces the worker (geometryWorker.ts).
+    const fault = kernelFaultError(imported.error);
+    if (fault) throw Object.assign(new Error(`Could not read STEP: ${fault.message}`), { name: fault.name });
     throw new Error(`Could not read STEP: ${String(imported.error.message ?? imported.error)}`);
   }
 
@@ -82,7 +85,7 @@ async function readStep(brep: Awaited<ReturnType<typeof loadBrepWithOcct>>, file
   const exported = brep.exportSTEP(normalized);
   const stepText = exported.ok ? await exported.value.text() : undefined;
   // The triangles are read, so the body comes in without its exact shape; nothing more is asked of a kernel that broke.
-  if (!exported.ok && isKernelMemoryFault(exported.error.message)) dropOcctKernel();
+  if (!exported.ok && isKernelMemoryFault(exported.error)) dropOcctKernel();
 
   const shape = importedShapeFromTriangleSoup(fileName, positions, hasNormals ? normals : undefined, "step");
   if (shape.importedMesh && stepText) {

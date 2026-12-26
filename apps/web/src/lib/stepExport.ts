@@ -8,7 +8,7 @@ import { flushPocketShape, joinedTextEdgePiece, textBackSection, textEdgeExportP
 import { textHasEdge } from "@/lib/textEdge";
 import { facetedSolid } from "@/lib/facetedSolid";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
-import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { isKernelMemoryFault, kernelFaultError } from "@/lib/kernelFault";
 import type { CadModifierProfilePart } from "@/lib/cadModifierTypes";
 import { preservesEdgeTreatmentSize, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import { cadBrepTransformForShape, cadModifierPrimitiveForAnalyticShape } from "@/lib/cadBakeMetadata";
@@ -26,7 +26,7 @@ import { gridfinityPartSolid } from "@/lib/gridfinitySolid";
 import { hirthPartSolid } from "@/lib/hirthSolid";
 import { enclosurePartSolid } from "@/lib/enclosureSolid";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
-import { applyCadTransform, isCadModifierWasmMemoryFault } from "@/lib/cadModifierRuntime";
+import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import { hingeWorldParts } from "@/lib/hingeParts";
 import { expandBundles, exportBundleScopeOf, groupOpensAsDrawn, restoreGroupedChildren, splitBoreTube } from "@/lib/editorBooleans";
 import { exportColorKey } from "@/lib/exportColors";
@@ -374,7 +374,7 @@ async function buildImportedBody(brep: Brep, shape: WorkplaneShape, cache?: Map<
   if (cache && cache.has(mesh.brepStep)) {
     body = cache.get(mesh.brepStep)!;
   } else {
-    const imported = await brep.importSTEP(new Blob([mesh.brepStep]));
+    const imported = orThrowBroken(await brep.importSTEP(new Blob([mesh.brepStep])));
     body = imported.ok ? imported.value as unknown as BrepSolid : null;
     if (cache) cache.set(mesh.brepStep, body);
   }
@@ -461,9 +461,16 @@ export function releaseKernelHandles(kernel: OcctKernel, handles: Array<ShapeHan
  * the next one loads a fresh kernel. Any other error only leaves this body out.
  */
 function throwIfKernelBroken(error: unknown) {
-  if (!isCadModifierWasmMemoryFault(error instanceof Error ? error.message : String(error ?? ""), error instanceof Error ? error.name : "")) return;
+  if (!isKernelMemoryFault(error)) return;
   dropOcctKernel();
   throw error;
+}
+
+/** The same for brepjs's importSTEP and clone, which catch the kernel's error and give it back in the result. */
+function orThrowBroken<T extends { ok: boolean; error?: unknown }>(result: T): T {
+  const fault = result.ok ? null : kernelFaultError(result.error);
+  if (fault) throwIfKernelBroken(fault);
+  return result;
 }
 
 /** Lets go of every handle made since `mark`; only a broken kernel stops the export there. */
@@ -1860,7 +1867,7 @@ async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: Skipp
     }
     // The pieces of a mesh cut one by one, cloned, as they belong to the compound.
     const madeFrom = describe(shape, `hole ${MESH_NOT_EXACT_REASON}: no sound body came out of its cut; cut omitted`);
-    const pieces = brep.getSolids(built.solid).map((solid) => brep.clone(solid));
+    const pieces = brep.getSolids(built.solid).map((solid) => orThrowBroken(brep.clone(solid)));
     const bodies = pieces.length > 1 && pieces.every((piece) => piece.ok) ? pieces.map((piece) => (piece as { value: unknown }).value as BrepSolid) : [built.solid];
     holes.push(...bodies.map((solid) => ({ box: builtAabb(solid, shape), solid, madeFrom })));
   }
@@ -2125,7 +2132,7 @@ function trackBrepSolids(brep: Brep, owned: Set<BrepSolid>): Brep {
  */
 function cloneForCut(brep: Brep, solid: BrepSolid): BrepSolid {
   try {
-    const copy = brep.clone(solid);
+    const copy = orThrowBroken(brep.clone(solid));
     return copy.ok ? copy.value as BrepSolid : solid;
   } catch (error) {
     throwIfKernelBroken(error);
@@ -2339,7 +2346,7 @@ function withoutSpecks(brep: Brep, joined: BrepSolid): BrepSolid {
   });
   if (kept.length === 0 || kept.length === solids.length) return joined;
   // Cloned, as the solids belong to the join and go with it: brepjs hands the same ones to whoever asks next.
-  const own = kept.length === 1 ? brep.clone(kept[0]) : null;
+  const own = kept.length === 1 ? orThrowBroken(brep.clone(kept[0])) : null;
   if (own && !own.ok) return joined;
   const result = (own ? own.value : brep.compound(kept)) as BrepSolid;
   deleteSolid(joined);
@@ -2437,7 +2444,7 @@ function joinOneByOne(brep: Brep, cluster: ScopePart[], name: string): ScopePart
     }
     // Cloned, as the solids belong to the compound.
     for (const solid of solids) {
-      const own = brep.clone(solid);
+      const own = orThrowBroken(brep.clone(solid));
       if (!own.ok) return cluster;
       bodies.push({ ...part, solid: own.value as BrepSolid, box: solidAabb(own.value as BrepSolid) ?? part.box });
     }
@@ -2500,7 +2507,7 @@ function joinTouchingParts(brep: Brep, parts: ScopePart[], name: string): ScopeP
     // Some joined, some not: each body that came out on its own. Cloned, as the solids belong to the compound.
     const apart: ScopePart[] = [];
     for (const solid of solids) {
-      const own = brep.clone(solid);
+      const own = orThrowBroken(brep.clone(solid));
       if (!own.ok) return cluster;
       apart.push({ ...joinedPart, solid: own.value as BrepSolid, box: solidAabb(own.value as BrepSolid) ?? box });
     }
