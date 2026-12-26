@@ -130,6 +130,7 @@ Esta é a lista longa: tudo o que o layerling faz, numa frase ou em poucas. Os c
 ## Visualizar
 
 - **Perspetiva ou de frente** – alterna entre a vista normal e uma plana, ortográfica, com o botão do cubo ao lado dos controlos de zoom, ou premindo **O**. A tua direção de visão e o enquadramento mantêm-se.
+- **Cor das formas de corte** – As formas de corte que ainda não foram agrupadas podem ser desenhadas na cor do seu sólido ou numa cor própria em vez de cinzento, com uma linha escura à volta; ao lado defines quão densas parecem.
 - **Rodar a vista no cubo** – arrastar o cubo de vista roda a vista como o botão direito do rato, com um dedo num tablet; um clique continua a saltar para esse lado, e um clique num canto ou numa aresta olha a partir dali. As teclas **1**–**6** também saltam, e **Shift+1**–**6** ainda aproximam da seleção.
 - **Quatro vistas guardadas por projeto** – **Shift+7**, **8**, **9** ou **0** guarda a vista exatamente como está (ângulo, deslocação, zoom), e a tecla sozinha repõe-na. Cada projeto guarda as suas, e um ficheiro `.lyl` guardado leva-as consigo. As seleções também podem ser guardadas com um nome na lista de objetos, e as definições da área de trabalho como até doze perfis, um por impressora, por exemplo.
 - **Olhar a direito para o plano de trabalho** – **P**, ou o botão ao lado de Colocar plano de trabalho na barra de vistas, roda a vista de frente para o plano de trabalho, também numa face inclinada, com a sua origem ao meio.

@@ -130,6 +130,7 @@ To je dolgi seznam: vse, kar layerling zmore, v enem ali nekaj stavkih. Prejšnj
 ## Pogled
 
 - **Perspektiva ali naravnost** – preklapljaj med običajnim pogledom in ravnim, ortografskim z gumbom kocke poleg kontrolnikov za povečavo ali s pritiskom na **O**. Smer gledanja in kadriranje se ohranita.
+- **Barva lukenj** – luknje, ki še niso združene v skupino, se lahko namesto sivo narišejo v barvi svojega telesa ali v lastni barvi, s temno črto okoli njih; zraven nastaviš, kako goste so videti.
 - **Vrti pogled ob kocki** – vlečenje kocke za usmerjanje vrti pogled kot desni gumb miške, na tabličnem računalniku z enim prstom; klik še vedno skoči na to stran, klik na oglišče ali rob pa pogleda od tam. Skačejo tudi tipke **1**–**6**, **Shift+1**–**6** pa še povečajo na izbiro.
 - **Štirje shranjeni pogledi na model** – **Shift+7**, **8**, **9** ali **0** shrani pogled natanko takšen, kot je (kot, zamik, povečava), sama tipka pa ga prikliče nazaj. Vsak model ima svoje, shranjena datoteka `.lyl` pa jih nosi s seboj. Tudi izbire lahko shraniš pod imenom na seznamu predmetov, nastavitve delovnega prostora pa kot do dvanajst profilov, na primer enega za vsak tiskalnik.
 - **Poglej naravnost na delovno ravnino** – **P** ali gumb poleg Postavi delovno ravnino v vrstici pogleda obrne pogled pravokotno na delovno ravnino, tudi na nagnjeni ploskvi, z njenim izhodiščem na sredini.

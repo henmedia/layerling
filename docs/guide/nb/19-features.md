@@ -130,6 +130,7 @@ Dette er den lange listen: alt layerling kan, i én eller noen få setninger. Ka
 ## Visning
 
 - **Perspektiv eller rett på** – bytt mellom den vanlige visningen og en flat, ortografisk med kubeknappen ved siden av zoomkontrollene, eller ved å trykke **O**. Synsretningen og utsnittet beholdes.
+- **Farge på hull** – Hull som ikke er gruppert ennå, kan tegnes i legemets farge eller i en egen farge i stedet for grått, med en mørk linje rundt; ved siden av stiller du inn hvor tette de ser ut.
 - **Drei visningen ved kuben** – å dra visningskuben dreier visningen som høyre museknapp, med én finger på et nettbrett; et klikk hopper fortsatt til den siden, og et klikk på et hjørne eller en kant ser derfra. Tastene **1**–**6** hopper også, og **Shift+1**–**6** zoomer i tillegg til utvalget.
 - **Fire lagrede visninger per design** – **Shift+7**, **8**, **9** eller **0** lagrer visningen nøyaktig slik den er (vinkel, panorering, zoom), og tasten alene henter den tilbake. Hvert design har sine egne, og en lagret `.lyl`-fil tar dem med. Utvalg kan også lagres under et navn i objektlisten, og arbeidsområdeinnstillingene som opptil tolv profiler, for eksempel én for hver skriver.
 - **Se rett på arbeidsplanet** – **P**, eller knappen ved siden av Plasser arbeidsplan i visningslinjen, dreier visningen vinkelrett på arbeidsplanet, også på en skrå flate, med origo i midten.

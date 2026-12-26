@@ -130,6 +130,7 @@ Inilah senarai panjang: semua yang boleh dilakukan layerling, dalam satu atau be
 ## Paparan
 
 - **Perspektif atau lurus** – tukar antara paparan biasa dan paparan rata, ortografik dengan butang kiub di sebelah kawalan zum, atau dengan menekan **O**. Arah pandangan dan bingkaian anda dikekalkan.
+- **Warna lubang** – Lubang yang belum dikumpulkan boleh dilukis dalam warna jasadnya atau warna anda sendiri dan bukannya kelabu, dengan garis gelap di sekelilingnya; di sebelahnya anda tetapkan sejauh mana ia kelihatan padat.
 - **Putar paparan pada kiub** – menyeret kiub pandangan memutar paparan seperti butang kanan tetikus, dengan satu jari pada tablet; klik masih melompat ke sisi itu, dan klik pada bucu atau tepi melihat dari situ. Kekunci **1**–**6** juga melompat, dan **Shift+1**–**6** turut mengezum ke pilihan.
 - **Empat paparan disimpan setiap reka bentuk** – **Shift+7**, **8**, **9** atau **0** menyimpan paparan tepat seperti sedia ada (sudut, anjakan, zum), dan kekunci itu sahaja mengembalikannya. Setiap reka bentuk menyimpan miliknya sendiri, dan fail `.lyl` yang disimpan membawanya bersama. Pilihan juga boleh disimpan di bawah nama dalam senarai objek, dan tetapan ruang kerja sebagai sehingga dua belas profil, satu untuk setiap pencetak misalnya.
 - **Lihat terus ke Workplane** – **P**, atau butang di sebelah Letakkan Platform kerja pada bar paparan, memutar paparan tegak lurus ke Workplane, juga pada permukaan condong, dengan asalannya di tengah.

@@ -130,6 +130,7 @@ Aceasta este lista lungă: tot ce poate face layerling, în una sau câteva prop
 ## Vizualizare
 
 - **Perspectivă sau din față** – comută între vederea normală și una plată, ortografică, cu butonul cub de lângă comenzile de zoom, sau apăsând **O**. Direcția de privire și încadrarea se păstrează.
+- **Culoarea găurilor** – găurile care nu sunt încă grupate pot fi desenate în culoarea corpului lor sau într-o culoare proprie în loc de gri, cu o linie închisă în jur; alături stabilești cât de dense arată.
 - **Rotește vederea din cub** – tragerea cubului de vizualizare rotește vederea ca butonul drept al mouse-ului, cu un deget pe tabletă; un clic sare în continuare la acea latură, iar un clic pe un colț sau o muchie privește de acolo. Tastele **1**–**6** sar și ele, iar **Shift+1**–**6** fac și zoom pe selecție.
 - **Patru vederi salvate per proiect** – **Shift+7**, **8**, **9** sau **0** salvează vederea exact cum este (unghi, deplasare, zoom), iar tasta singură o readuce. Fiecare proiect le are pe ale lui, iar un fișier `.lyl` salvat le poartă cu el. Și selecțiile pot fi păstrate sub un nume în lista de obiecte, iar setările spațiului de lucru ca până la douăsprezece profiluri, de exemplu câte unul pentru fiecare imprimantă.
 - **Privește drept pe planul de lucru** – **P**, sau butonul de lângă Plasează planul de lucru din bara de vizualizare, întoarce vederea drept pe planul de lucru, și pe o față înclinată, cu originea lui în mijloc.

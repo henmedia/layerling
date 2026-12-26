@@ -130,6 +130,7 @@ Det här är den långa listan: allt layerling kan göra, i en mening eller någ
 ## Visa
 
 - **Perspektiv eller rakt framifrån** – växla mellan den vanliga vyn och en platt, ortografisk med kubknappen bredvid zoomkontrollerna, eller genom att trycka **O**. Din blickriktning och inramning behålls.
+- **Hålens färg** – hål som ännu inte är grupperade kan ritas i kroppens färg eller i en egen färg i stället för grått, med en mörk linje runt om; bredvid ställer du in hur täta de ser ut.
 - **Vrid vyn vid kuben** – att dra i vykuben vrider vyn som höger musknapp, med ett finger på en surfplatta; ett klick hoppar fortfarande till den sidan, och ett klick på ett hörn eller en kant tittar därifrån. Tangenterna **1**–**6** hoppar också, och **Skift+1**–**6** zoomar dessutom till markeringen.
 - **Fyra sparade vyer per design** – **Skift+7**, **8**, **9** eller **0** sparar vyn exakt som den är (vinkel, panorering, zoom), och tangenten ensam tar tillbaka den. Varje design har sina egna, och en sparad `.lyl`-fil bär med sig dem. Markeringar kan också sparas under ett namn i objektlistan, och arbetsytans inställningar som upp till tolv profiler, till exempel en för varje skrivare.
 - **Titta rakt på arbetsytan** – **P**, eller knappen bredvid Placera arbetsyta i vyfältet, vrider vyn rakt mot arbetsytan, även på en lutande yta, med dess origo i mitten.

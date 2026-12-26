@@ -146,28 +146,28 @@ Hver ændring vises med det samme. Skiltet er et bundt: det flytter som ét, og 
 
 Tast navnene ind i {{ui:textLayers.names}}, ét pr. linje, op til hundrede. Knappen nedenunder siger hvor mange skilte den laver, for eksempel "Lav 12 navneskilte". Hvert skilt får de samme lag, bogstavstørrelse og nøgleringshul og er sit eget objekt; de lægges ud i rækker under det første, 5 mm fra hinanden. En almindelig tekst har navnelisten også, længere nede i dens indstillinger.
 
-## Ikon-tags
+## Ikonskilte
 
-Et ikon-tag er det samme tag med et SVG-ikon i stedet for bogstaver: et hjerte, en sky, en klubs logo. Ikonet øverst, under det det samme omrids lidt bredere i en anden farve, nederst en plade uden huller.
+Et ikonskilt er det samme skilt med et SVG-ikon i stedet for bogstaver: et hjerte, en sky, en klubs logo. Ikonet øverst, under det det samme omrids lidt bredere i en anden farve, nederst en plade uden huller.
 
-![Et ikon-tag: et hjerte øverst, en bredere kant i en anden farve og pladen med hul til nøglering.](shot:icon-tag)
+![Et ikonskilt: et hjerte øverst, en bredere kant i en anden farve og pladen med hul til nøglering.](shot:icon-tag)
 
-- **Et nyt ikon-tag:** vælg {{ui:shape.iconTag}} i formbiblioteket. Et lille vindue åbnes: klik på {{ui:iconTag.browse}}, vælg en SVG-fil, tjek billedet, tast {{ui:iconTag.width}} for tagget (på det bredeste sted, uden fligen til nøgleringen) og klik på {{ui:iconTag.ok}}. Tagget står i midten af pladen, i de samme lag som et nyt navneskilt.
+- **Et nyt ikonskilt:** vælg {{ui:shape.iconTag}} i formbiblioteket. Et lille vindue åbnes: klik på {{ui:iconTag.browse}}, vælg en SVG-fil, tjek billedet, tast {{ui:iconTag.width}} for skiltet (på det bredeste sted, uden fligen til nøgleringen) og klik på {{ui:iconTag.ok}}. Skiltet står i midten af pladen, i de samme lag som et nyt navneskilt.
 - **Fra en skitseform:** en importeret SVG, eller en skitse du tegnede, har {{ui:nameTag.makeLayers}} øverst i dens indstillinger.
 
 Kortet {{ui:iconTag.title}} øverst i indstillingerne rummer:
 
-- **{{ui:iconTag.replace}}:** sætter en anden SVGs ikon på tagget; lagene og bredden bevares.
-- **{{ui:iconTag.iconWidth}}:** hvor bredt det færdige tag er på det bredeste sted, uden fligen til nøgleringen, i mm. Ikonet og lagene over det nederste følger med og holder sig på linje; et bredere lag gør ikonet mindre, ikke tagget bredere.
+- **{{ui:iconTag.replace}}:** sætter en anden SVGs ikon på skiltet; lagene og bredden bevares.
+- **{{ui:iconTag.iconWidth}}:** hvor bredt det færdige skilt er på det bredeste sted, uden fligen til nøgleringen, i mm. Ikonet og lagene over det nederste følger med og holder sig på linje; et bredere lag gør ikonet mindre, ikke skiltet bredere.
 - **{{ui:nameTag.layers}}:** rækkerne som på et navneskilt - farve, hvor meget bredere, {{ui:nameTag.corners}}, højde og {{ui:nameTag.noHoles}}, **+** og **–**, to til seks lag. Den øverste række er ikonet selv.
 - **{{ui:nameTag.flush}}** og **{{ui:nameTag.flushDepth}}:** som på et navneskilt: ikonet og kanten sænkes ned i det nederste lag, og alle farver ender i én plan flade.
 - **{{ui:tagBack.front}} | {{ui:tagBack.back}}:** som på et navneskilt: tekst på undersiden, for eksempel et telefonnummer.
 - **{{ui:nameTag.keyring}}:** som på et navneskilt: et hul til en nøglering gennem alle lag, med en flig med rund ende på det nederste lag, ud over ikonet. {{ui:nameTag.keyringDiameter}} og {{ui:nameTag.keyringSide}} vælger størrelse og placering; {{ui:nameTag.side.free}} giver en flig af sin egen, som på et navneskilt. Fligen er lavet efter ikonet omrids, så på et meget ujævnt ikon skal du se, hvor den møder pladen. {{ui:nameTag.keyringAlong}} flytter fligen langs dens side, som på et navneskilt.
-- **{{ui:iconTag.count}}:** hvor mange tags du vil have, 1 til 100. {{ui:iconTag.fill}} regner det ud fra printerens plade valgt i indstillingerne, til små logoer en hel plade. Knappen nedenunder laver dem, 5 mm fra hinanden, lagt ud på midten af pladen; den første er tagget selv.
+- **{{ui:iconTag.count}}:** hvor mange skilte du vil have, 1 til 100. {{ui:iconTag.fill}} regner det ud fra printerens plade valgt i indstillingerne, til små logoer en hel plade. Knappen nedenunder laver dem, 5 mm fra hinanden, lagt ud på midten af pladen; den første er skiltet selv.
 
-SVG'en skal have lukkede omrids; en tegning med kun åbne linjer kan ikke blive et tag. En skitseform hvis fyld er en linje beholder den: arealet af den linje er ikonet.
+SVG'en skal have lukkede omrids; en tegning med kun åbne linjer kan ikke blive et skilt. En skitseform hvis fyld er en linje beholder den: arealet af den linje er ikonet.
 
-**Et billede (PNG eller JPG)** spores ind i et omrids, og forhåndsvisningen viser omridset. Under {{ui:iconTag.part}} vælger du, om {{ui:iconTag.part.dark}} eller {{ui:iconTag.part.light}} bliver ikonet; først er det den del, der ikke er baggrunden. Med gennemsigtig baggrund er der et tredje valg, {{ui:iconTag.part.whole}}: alt, hvad der ikke er gennemsigtigt, uanset farve, som én massiv form uden linjerne indeni. Er intet i billedet gennemsigtigt, er valget gråt. Gennemsigtige pixels hører aldrig til ikonet. En SVG der kun rummer ét billede, som Inkscape gemmer en importeret bitmap i, spores på samme måde. Omridset følger pixels, så et lille billede giver en ru kant: billeder på et par hundrede pixels eller flere virker bedst. {{ui:iconTag.replace}} åbner det samme vindue med billedet, så du også vælger delen der; en tegnet SVG kommer på tagget med det samme.
+**Et billede (PNG eller JPG)** spores ind i et omrids, og forhåndsvisningen viser omridset. Under {{ui:iconTag.part}} vælger du, om {{ui:iconTag.part.dark}} eller {{ui:iconTag.part.light}} bliver ikonet; først er det den del, der ikke er baggrunden. Med gennemsigtig baggrund er der et tredje valg, {{ui:iconTag.part.whole}}: alt, hvad der ikke er gennemsigtigt, uanset farve, som én massiv form uden linjerne indeni. Er intet i billedet gennemsigtigt, er valget gråt. Gennemsigtige pixels hører aldrig til ikonet. En SVG der kun rummer ét billede, som Inkscape gemmer en importeret bitmap i, spores på samme måde. Omridset følger pixels, så et lille billede giver en ru kant: billeder på et par hundrede pixels eller flere virker bedst. {{ui:iconTag.replace}} åbner det samme vindue med billedet, så du også vælger delen der; en tegnet SVG kommer på skiltet med det samme.
 
 ## QR-koder
 

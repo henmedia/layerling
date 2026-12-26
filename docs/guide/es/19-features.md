@@ -130,6 +130,7 @@ Esta es la lista larga: todo lo que layerling sabe hacer, en una frase o en unas
 ## Vista
 
 - **Perspectiva o de frente** – cambia entre la vista normal y una plana, ortográfica, con el botón del cubo junto a los controles de zoom, o pulsando **O**. Se conservan la dirección de la vista y el encuadre.
+- **Color de los orificios** – los orificios que aún no están agrupados se pueden dibujar en el color de su cuerpo o en un color propio en lugar de gris, con una línea oscura alrededor; al lado se ajusta lo densos que se ven.
 - **Girar la vista en el cubo** – arrastrar el cubo de vista gira la vista como el botón derecho del ratón, con un dedo en una tableta; un clic sigue saltando a ese lado, y un clic en una esquina o en una arista mira desde allí. Las teclas **1**–**6** también saltan, y **Mayús+1**–**6** además hacen zoom a la selección.
 - **Cuatro vistas guardadas por diseño** – **Mayús+7**, **8**, **9** o **0** guarda la vista exactamente como está (ángulo, desplazamiento, zoom), y la tecla sola la recupera. Cada diseño conserva las suyas, y un archivo `.lyl` guardado las lleva consigo. También se pueden guardar selecciones con un nombre en la lista de objetos, y los ajustes del espacio de trabajo como hasta doce perfiles, uno por impresora, por ejemplo.
 - **Mirar de frente al plano de trabajo** – **P**, o el botón junto a Colocar plano de trabajo en la barra de vista, pone la vista perpendicular al plano de trabajo, también sobre una cara inclinada, con su origen en el centro.

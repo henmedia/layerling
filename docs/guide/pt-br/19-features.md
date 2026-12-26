@@ -130,6 +130,7 @@ Esta é a lista longa: tudo o que o layerling faz, em uma frase ou em poucas. Os
 ## Visualizar
 
 - **Perspectiva ou de frente** – alterne entre a vista normal e uma plana, ortográfica, com o botão de cubo ao lado dos controles de zoom, ou pressionando **O**. Sua direção de visão e o enquadramento são mantidos.
+- **Cor dos buracos** – Buracos que ainda não foram agrupados podem ser desenhados na cor do corpo deles ou em uma cor própria em vez de cinza, com uma linha escura em volta; ao lado você ajusta o quanto eles parecem densos.
 - **Girar a vista no cubo** – arrastar o cubo de visualização gira a vista como o botão direito do mouse, com um dedo num tablet; um clique ainda pula para aquele lado, e um clique num canto ou numa aresta olha dali. As teclas **1**–**6** também pulam, e **Shift+1**–**6** ainda aproximam da seleção.
 - **Quatro vistas salvas por projeto** – **Shift+7**, **8**, **9** ou **0** salva a vista exatamente como está (ângulo, deslocamento, zoom), e a tecla sozinha a traz de volta. Cada projeto guarda as suas, e um arquivo `.lyl` salvo as leva junto. Seleções também podem ser guardadas com um nome na lista de objetos, e as configurações da área de trabalho como até doze perfis, um para cada impressora, por exemplo.
 - **Olhar direto para o plano de trabalho** – **P**, ou o botão ao lado de Posicionar plano de trabalho na barra da vista, gira a vista de frente para o plano de trabalho, também numa face inclinada, com a origem dele no meio.

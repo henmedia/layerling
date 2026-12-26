@@ -130,6 +130,7 @@ Bu uzun liste: layerling'in yapabildiği her şey, bir ya da birkaç cümleyle. 
 ## Görüntüleme
 
 - **Perspektif ya da düz** – yakınlaştırma denetimlerinin yanındaki küp düğmesiyle ya da **O**'ya basarak normal görünüm ile düz, ortografik bir görünüm arasında geçiş yapın. Bakış yönünüz ve kadrajınız korunur.
+- **Deliklerin rengi** – henüz gruplanmamış delikler gri yerine gövdelerinin renginde ya da kendi seçtiğiniz bir renkte, çevrelerinde koyu bir çizgiyle çizilebilir; ne kadar yoğun göründüklerini hemen yanında ayarlarsınız.
 - **Görünümü küpte döndürün** – görünüm küpünü sürüklemek görünümü sağ fare düğmesi gibi döndürür, tablette tek parmakla; bir tıklama yine o yüze atlar ve bir köşeye ya da kenara tıklama oradan bakar. **1**–**6** tuşları da atlar, **Shift+1**–**6** ayrıca seçime yakınlaştırır.
 - **Tasarım başına dört kayıtlı görünüm** – **Shift+7**, **8**, **9** ya da **0** görünümü tam olduğu gibi (açı, kaydırma, yakınlaştırma) kaydeder, tuşun kendisi onu geri getirir. Her tasarım kendi görünümlerini tutar ve kaydedilmiş bir `.lyl` dosyası onları taşır. Seçimler de nesne listesinde bir ad altında tutulabilir, çalışma alanı ayarları ise on ikiye kadar profil olarak, örneğin her yazıcı için bir tane.
 - **Çalışma düzlemine düz bakın** – **P** ya da görünüm çubuğunda Çalışma düzlemi yerleştir'in yanındaki düğme, görünümü eğik bir yüzeyde de, orijini ortada olacak şekilde çalışma düzlemine dik çevirir.

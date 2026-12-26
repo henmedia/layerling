@@ -130,6 +130,7 @@ To jest długa lista: wszystko, co potrafi layerling, w jednym lub kilku zdaniac
 ## Widok
 
 - **Perspektywa lub na wprost** – przełączaj między zwykłym widokiem a płaskim, ortogonalnym przyciskiem z sześcianem obok przycisków powiększenia albo klawiszem **O**. Kierunek patrzenia i kadr zostają zachowane.
+- **Kolor otworów** – Otwory, które nie są jeszcze zgrupowane, można rysować zamiast na szaro w kolorze ich bryły albo we własnym kolorze, z ciemną linią dookoła; obok ustawisz, jak gęsto wyglądają.
 - **Obracaj widok na kostce** – przeciąganie kostki widoku obraca widok jak prawy przycisk myszy, na tablecie jednym palcem; kliknięcie nadal przeskakuje na tę stronę, a kliknięcie narożnika lub krawędzi patrzy stamtąd. Klawisze **1**–**6** też przeskakują, a **Shift+1**–**6** dodatkowo przybliżają do zaznaczenia.
 - **Cztery zapisane widoki na projekt** – **Shift+7**, **8**, **9** lub **0** zapisuje widok dokładnie takim, jaki jest (kąt, przesunięcie, powiększenie), a sam klawisz go przywraca. Każdy projekt ma własne, a zapisany plik `.lyl` je zabiera. Zaznaczenia można też zachować pod nazwą na liście obiektów, a ustawienia obszaru roboczego jako do dwunastu profili, na przykład po jednym na drukarkę.
 - **Patrz prosto na płaszczyznę roboczą** – **P** albo przycisk obok Umieść płaszczyznę roboczą w pasku widoku obraca widok prostopadle na płaszczyznę roboczą, także na pochyłej ścianie, z jej początkiem pośrodku.

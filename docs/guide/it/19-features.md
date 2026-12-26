@@ -130,6 +130,7 @@ Questo è l'elenco lungo: tutto ciò che layerling sa fare, in una frase o poche
 ## Visualizzazione
 
 - **Prospettica o frontale** – passa dalla vista normale a una vista piatta, ortografica, con il pulsante del cubo accanto ai comandi dello zoom, o premendo **O**. La direzione di osservazione e l'inquadratura vengono mantenute.
+- **Colore dei fori** – i fori non ancora raggruppati si possono disegnare nel colore del loro corpo o in un colore personalizzato invece che in grigio, con una linea scura intorno; accanto si imposta quanto appaiono densi.
 - **Ruotare la vista con il cubo** – trascinando il cubo di orientamento la vista ruota come con il tasto destro del mouse, con un dito su un tablet; un clic salta ancora a quel lato, e un clic su un angolo o uno spigolo guarda da lì. Anche i tasti **1**–**6** saltano, e **Maiusc+1**–**6** ingrandiscono anche la selezione.
 - **Quattro viste salvate per progetto** – **Maiusc+7**, **8**, **9** o **0** salva la vista esattamente com'è (angolazione, spostamento, zoom), e il tasto da solo la richiama. Ogni progetto conserva le sue, e un file `.lyl` salvato le porta con sé. Anche le selezioni si possono conservare con un nome nell'elenco degli oggetti, e le impostazioni dell'area di lavoro come fino a dodici profili, uno per ogni stampante, per esempio.
 - **Guardare dritto sul piano di lavoro** – **P**, o il pulsante accanto a Posiziona il piano di lavoro nella barra della vista, gira la vista dritta sul piano di lavoro, anche su una faccia inclinata, con la sua origine al centro.

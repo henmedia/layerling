@@ -130,6 +130,7 @@ Tämä on pitkä luettelo: kaikki, mihin layerling pystyy, yhdellä tai muutamal
 ## Näkymä
 
 - **Perspektiivi tai suoraan edestä** – vaihda tavallisen näkymän ja tasaisen, ortografisen näkymän välillä zoomaussäätimien vieressä olevalla kuutiopainikkeella tai painamalla **O**. Katselusuuntasi ja rajauksesi säilyvät.
+- **Reikien väri** – reiät, joita ei ole vielä ryhmitelty, voi piirtää harmaan sijaan kappaleensa värillä tai omalla värillä, tumma viiva ympärillään; vieressä säädät, kuinka peittäviltä ne näyttävät.
 - **Käännä näkymää kuutiosta** – näkymäkuution vetäminen kääntää näkymää kuten hiiren oikea painike, tabletilla yhdellä sormella; napsautus siirtyy edelleen kyseiselle sivulle, ja kulman tai särmän napsautus katsoo sieltä. Näppäimet **1**–**6** siirtyvät myös, ja **Shift+1**–**6** myös zoomaa valintaan.
 - **Neljä tallennettua näkymää suunnitelmaa kohden** – **Shift+7**, **8**, **9** tai **0** tallentaa näkymän täsmälleen sellaisena kuin se on (kulma, panorointi, zoomaus), ja pelkkä näppäin palauttaa sen. Jokainen suunnitelma säilyttää omansa, ja tallennettu `.lyl`-tiedosto kantaa ne mukanaan. Myös valintoja voi säilyttää nimellä kohdeluettelossa ja työtilan asetuksia jopa kahtenatoista profiilina, esimerkiksi yksi kullekin tulostimelle.
 - **Katso suoraan työtasoon** – **P** tai näkymäpalkin Aseta työtaso -painikkeen vieressä oleva painike kääntää näkymän kohtisuoraan työtasoon, myös vinolla pinnalla, origo keskellä.

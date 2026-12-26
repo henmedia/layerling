@@ -130,6 +130,7 @@ Ez a hosszú lista: minden, amit a layerling tud, egy-két mondatban. Az előző
 ## Megjelenítés
 
 - **Perspektivikus vagy egyenes** – válts a normál nézet és egy lapos, ortografikus nézet között a nagyítási vezérlők melletti kocka gombbal, vagy az **O** megnyomásával. A nézési irányod és a kivágásod megmarad.
+- **Lyukak színe** – a még nem csoportosított lyukak szürke helyett a testük színében vagy egy saját színben is megjelenhetnek, sötét vonallal körülöttük; mellette állítod be, mennyire tömörnek látszanak.
 - **A nézet forgatása a kockánál** – a nézetkocka húzása úgy forgatja a nézetet, mint a jobb egérgomb, táblagépen egy ujjal; egy kattintás továbbra is arra az oldalra ugrik, egy sarokra vagy élre kattintva pedig onnan néz. Az **1**–**6** billentyűk is ugranak, a **Shift+1**–**6** pedig a kijelölésre is ránagyít.
 - **Tervenként négy mentett nézet** – a **Shift+7**, **8**, **9** vagy **0** pontosan úgy menti a nézetet, ahogy van (szög, eltolás, nagyítás), és a billentyű egymagában visszahozza. Minden terv a sajátjait tartja meg, és a mentett `.lyl` fájl magával viszi őket. A kijelölések is megtarthatók egy néven az objektumlistában, a munkaterület beállításai pedig legfeljebb tizenkét profilként, például nyomtatónként egyként.
 - **Egyenesen a munkasíkra nézni** – a **P**, vagy a nézetsávban a Munkasík elhelyezése melletti gomb egyenesen a munkasíkra fordítja a nézetet, ferde lapon is, az origójával középen.

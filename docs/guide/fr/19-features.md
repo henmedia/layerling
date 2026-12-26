@@ -130,6 +130,7 @@ Voici la longue liste : tout ce que layerling sait faire, en une phrase ou quelq
 ## Affichage
 
 - **Perspective ou de face** – passez de la vue normale à une vue plate, orthographique, avec le bouton cube à côté des commandes de zoom, ou en appuyant sur **O**. Votre direction de vue et votre cadrage sont gardés.
+- **Couleur des trous** – les trous qui ne sont pas encore groupés peuvent être dessinés dans la couleur de leur corps ou dans une couleur personnalisée au lieu du gris, avec une ligne sombre autour ; juste à côté, vous réglez leur opacité.
 - **Tourner la vue au cube** – faire glisser le cube de vue tourne la vue comme le bouton droit de la souris, d'un doigt sur une tablette ; un clic saute toujours sur ce côté, et un clic sur un coin ou une arête regarde depuis là. Les touches **1**–**6** sautent aussi, et **Maj+1**–**6** zooment en plus sur la sélection.
 - **Quatre vues enregistrées par design** – **Maj+7**, **8**, **9** ou **0** enregistre la vue exactement telle qu'elle est (angle, décalage, zoom), et la touche seule la ramène. Chaque design garde les siennes, et un fichier `.lyl` enregistré les emporte. Des sélections peuvent aussi être gardées sous un nom dans la liste des objets, et les réglages de l'espace de travail en jusqu'à douze profils, un par imprimante par exemple.
 - **Regarder le plan de travail de face** – **P**, ou le bouton à côté de Placer le plan de travail dans la barre de vue, tourne la vue droit sur le plan de travail, sur une face inclinée aussi, son origine au milieu.
