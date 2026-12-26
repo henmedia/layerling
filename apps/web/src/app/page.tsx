@@ -2619,7 +2619,7 @@ export default function Home() {
       setEditorStarted(true);
       setView("editor");
     }
-    void languageReady.then(() => { if (!cancelled) setMounted(true); });
+    void languageReady.then(() => setMounted(true));
     return () => { cancelled = true; };
   }, [startEditorTransition]);
 
@@ -5245,12 +5245,12 @@ export default function Home() {
               notKept += 1;
               continue;
             }
-            if (saved.historyTrimmed) restoredHistoryTrimmed ??= saved.historyTrimmed;
             setProjectShapesById((current) => {
               const next = { ...current };
               delete next[refilled.id];
               return next;
             });
+            if (saved.historyTrimmed) restoredHistoryTrimmed ??= saved.historyTrimmed;
             clearUnsavedProject(refilled.id, now);
             warnOfNewerDesign(refilled.name, restored.savedWithNewerVersion);
             await showRestored(refilled, true, design.thumbnail, restored.shapes.length);
