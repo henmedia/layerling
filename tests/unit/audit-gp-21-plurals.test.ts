@@ -40,12 +40,12 @@ describe("audit gp-21: Intl.PluralRules helper and plural forms", () => {
     expect(tPlural(101, "status.deletedOne", "status.deletedMany")).toBe("Izbrisan 101 predmet");
 
     await setLanguage("ar", false);
-    expect(tPlural(2, "status.deletedOne", "status.deletedMany")).toBe("حُذف جسمان (2)");
-    expect(tPlural(3, "status.deletedOne", "status.deletedMany")).toBe("حُذفت 3 أجسام");
-    expect(tPlural(11, "status.deletedOne", "status.deletedMany")).toBe("حُذف 11 جسمًا");
+    expect(tPlural(2, "status.deletedOne", "status.deletedMany")).toBe("حُذف شكلان (2)");
+    expect(tPlural(3, "status.deletedOne", "status.deletedMany")).toBe("حُذفت 3 أشكال");
+    expect(tPlural(11, "status.deletedOne", "status.deletedMany")).toBe("حُذف 11 شكلًا");
 
     await setLanguage("he", false);
-    expect(tPlural(2, "status.deletedOne", "status.deletedMany")).toBe("נמחקו שני גופים (2)");
+    expect(tPlural(2, "status.deletedOne", "status.deletedMany")).toBe("נמחקו שתי צורות (2)");
   });
 
   it("replaces all 10 English (s) messages with clean singular/plural pairs", async () => {
