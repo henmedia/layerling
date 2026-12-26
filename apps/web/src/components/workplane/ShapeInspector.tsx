@@ -479,7 +479,7 @@ import { BLEND_DETAILS, BLEND_RADIUS } from "@/lib/blendLimits";
 import { widestRadiusOfBlend } from "@/lib/editorBooleans";
 import type { EnergyChainSettings, EnergyChainSize } from "@/types/layerling";
 import type { ToolInsertSettings } from "@/lib/toolInsert";
-import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, foldingHandleMaxPin, foldingHandleMinReach, foldingHandleSize, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
+import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, foldingHandleMaxPin, foldingHandleMinReach, foldingHandleMinThickness, foldingHandleSize, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { FRENCH_CLEAT_LIMITS, FRENCH_CLEAT_PARTS, frenchCleatMaxHead, frenchCleatMaxScrews, frenchCleatMinHeight, frenchCleatSize, normalizeFrenchCleatSettings, type FrenchCleatSettings } from "@/lib/frenchCleat";
 import { FAN_LABEL_KEYS, FAN_ORDER, FANS, MAX_FAN_CLEARANCE, MAX_FAN_REACH, normalizeFanSettings, type FanSettings, type FanType } from "@/lib/fans";
 import { PATTIES_MIN_HEIGHT, pattiesBaseThickness, pattiesPlanOfShape, pattiesSettingsOfShape } from "@/lib/pattiesGeometry";
@@ -13681,6 +13681,7 @@ function FoldingHandleCard({ shapeId, controls, workspace, disabled, onInteracti
   const limits = {
     ...FOLDING_HANDLE_LIMITS,
     reach: { ...FOLDING_HANDLE_LIMITS.reach, min: foldingHandleMinReach(settings.thickness, settings.grip) },
+    thickness: { ...FOLDING_HANDLE_LIMITS.thickness, min: foldingHandleMinThickness(settings.play) },
     pin: { ...FOLDING_HANDLE_LIMITS.pin, max: foldingHandleMaxPin(settings.thickness, settings.play) },
   };
   const field = (key: keyof typeof FOLDING_HANDLE_LIMITS, label: MessageKey) => (
