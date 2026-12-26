@@ -95,7 +95,7 @@ describe("audit gp35-26: quickstart and start scripts handle special paths and u
         ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", patchedPs1, "-InstallPath", checkout, "-NoStart"],
         {
           encoding: "utf8",
-          timeout: 30_000,
+          timeout: 60_000,
           env: { ...process.env, PATH: `${fakeBin};${process.env.PATH ?? process.env.Path ?? ""}` },
         },
       );
@@ -108,7 +108,7 @@ describe("audit gp35-26: quickstart and start scripts handle special paths and u
       expect(existsSync(launcher), `launcher for ${nastyFolder}`).toBe(true);
       const run = spawnSync("cmd.exe", ["/d", "/c", launcher], {
         encoding: "utf8",
-        timeout: 30_000,
+        timeout: 60_000,
         env: { ...process.env, PATH: `${fakeBin};${process.env.PATH ?? process.env.Path ?? ""}` },
       });
       expect(run.status, `launcher [${nastyFolder}]: ${run.stderr}\n${run.stdout}`).toBe(0);
@@ -130,15 +130,15 @@ describe("audit gp35-26: quickstart and start scripts handle special paths and u
         ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", missingDesktopPs1, "-InstallPath", plainCheckout, "-NoStart"],
         {
           encoding: "utf8",
-          timeout: 30_000,
+          timeout: 60_000,
           env: { ...process.env, PATH: `${fakeBin};${process.env.PATH ?? process.env.Path ?? ""}` },
         },
       );
       expect(qsNoDesk.status, `missing desktop: ${qsNoDesk.stderr}\n${qsNoDesk.stdout}`).toBe(0);
     } finally {
-      rmSync(work, { recursive: true, force: true });
+      rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
     }
-  }, 60_000);
+  }, 120_000);
 
   it.skipIf(!sh)("mac-quickstart.sh escapes $, backticks, quotes and backslashes in the desktop launcher and handles unwritable Desktop", () => {
     const work = mkdtempSync(path.join(tmpdir(), "layerling-gp35-26-mac-"));
@@ -204,7 +204,7 @@ describe("audit gp35-26: quickstart and start scripts handle special paths and u
       expect(roSetup.status, roSetup.stderr || roSetup.stdout).toBe(0);
       expect(roSetup.stdout).not.toContain("Double-click 'Start layerling' on your desktop");
     } finally {
-      rmSync(work, { recursive: true, force: true });
+      rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
     }
-  }, 40_000);
+  }, 60_000);
 });

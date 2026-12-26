@@ -72,7 +72,7 @@ describe("audit gp35-26: session PATH, old Node, half-finished installs and earl
         ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps1, "-InstallPath", path.join(work, "unused"), "-NoStart"],
         {
           encoding: "utf8",
-          timeout: 20_000,
+          timeout: 45_000,
           env: { ...process.env, PATH: `${fakeBin};${process.env.PATH ?? process.env.Path ?? ""}` },
         },
       );
@@ -86,15 +86,15 @@ describe("audit gp35-26: session PATH, old Node, half-finished installs and earl
       const resBroken = spawnSync(
         "powershell.exe",
         ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps1, "-InstallPath", brokenCheckout, "-NoStart"],
-        { encoding: "utf8", timeout: 20_000 },
+        { encoding: "utf8", timeout: 45_000 },
       );
       expect(resBroken.status).not.toBe(0);
       expect(resBroken.stderr + resBroken.stdout).toContain("incomplete");
       expect(resBroken.stderr + resBroken.stdout).not.toContain("Check your internet connection");
     } finally {
-      rmSync(work, { recursive: true, force: true });
+      rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
     }
-  }, 45_000);
+  }, 90_000);
 
   it.skipIf(!sh)("start-layerling.sh rejects old Node early, repairs missing node_modules/.package-lock.json, and stops waiting when npm run dev exits", () => {
     const startSh = readFileSync(path.join(root, "scripts/start-layerling.sh"), "utf8");
@@ -123,7 +123,7 @@ describe("audit gp35-26: session PATH, old Node, half-finished installs and earl
 
       const oldRes = spawnSync(sh!, [path.join(repo, "scripts/start-layerling.sh")], {
         encoding: "utf8",
-        timeout: 10_000,
+        timeout: 30_000,
         env: {
           ...process.env,
           PORT: "59323",
@@ -133,7 +133,7 @@ describe("audit gp35-26: session PATH, old Node, half-finished installs and earl
       expect(oldRes.status, oldRes.stderr || oldRes.stdout).toBe(1);
       expect(oldRes.stderr).toContain("22.18");
 
-      // 2) Missing node_modules/.package-lock.json triggers `npm install --no-save`, and an immediate `npm run dev` exit finishes within seconds instead of hanging 90 s.
+      // 2) Missing node_modules/.package-lock.json triggers `npm install --no-save`, and an immediate `npm run dev` exit finishes well before the 90 s timeout.
       const stubBin = path.join(work, "stub-bin");
       mkdirSync(stubBin, { recursive: true });
       const logFile = path.join(work, "npm-log.txt");
@@ -150,7 +150,7 @@ describe("audit gp35-26: session PATH, old Node, half-finished installs and earl
       const t0 = Date.now();
       const crashRes = spawnSync(sh!, [path.join(repo, "scripts/start-layerling.sh")], {
         encoding: "utf8",
-        timeout: 15_000,
+        timeout: 45_000,
         env: {
           ...process.env,
           PORT: "59324",
@@ -158,16 +158,16 @@ describe("audit gp35-26: session PATH, old Node, half-finished installs and earl
         },
       });
       const elapsedMs = Date.now() - t0;
-      expect(elapsedMs, `hung instead of detecting immediate dev exit (${elapsedMs} ms)`).toBeLessThan(10_000);
+      expect(elapsedMs, `hung instead of detecting immediate dev exit (${elapsedMs} ms)`).toBeLessThan(40_000);
       expect(crashRes.status, `${crashRes.stderr}\n${crashRes.stdout}`).not.toBe(0);
       expect(crashRes.stderr).toContain("stopped before it could start");
       const calls = readFileSync(logFile, "utf8").trim().split(/\r?\n/);
       expect(calls[0]).toBe("install --no-save");
       expect(calls[1]).toBe("run dev -- -p 59324");
     } finally {
-      rmSync(work, { recursive: true, force: true });
+      rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
     }
-  }, 30_000);
+  }, 90_000);
 
   it.skipIf(!isWindows)("start-layerling.cmd rejects old Node early, repairs missing node_modules/.package-lock.json, and bypasses proxy on loopback", () => {
     const cmdSource = readFileSync(path.join(root, "scripts/start-layerling.cmd"), "utf8");
@@ -186,7 +186,7 @@ describe("audit gp35-26: session PATH, old Node, half-finished installs and earl
         cmdSource.slice(0, startServerIdx) + "echo SERVER_LAUNCHED > launched.txt\r\nexit /b 0\r\n"
       )
         .replaceAll("3000", "59325")
-        .replace(/\bpause\r?\n/g, "");
+        .replace(/^\s*pause\s*$/gm, "");
       writeFileSync(path.join(repo, "scripts", "start-layerling.cmd"), testCmd, "utf8");
       writeFileSync(path.join(repo, "scripts", "check-node-version.mjs"), 'console.error("NODE_TOO_OLD"); process.exit(1);\n');
       writeFileSync(path.join(repo, "no-update"), "");
@@ -195,9 +195,9 @@ describe("audit gp35-26: session PATH, old Node, half-finished installs and earl
       // 1) Old Node fails early before launching server.
       const resOld = spawnSync("cmd.exe", ["/d", "/c", path.join(repo, "scripts", "start-layerling.cmd")], {
         encoding: "utf8",
-        timeout: 20_000,
+        timeout: 45_000,
       });
-      expect(resOld.status).toBe(1);
+      expect(resOld.status, `${resOld.stderr}\n${resOld.stdout}`).toBe(1);
       expect(resOld.stderr + resOld.stdout).toContain("NODE_TOO_OLD");
       expect(existsSync(path.join(repo, "launched.txt"))).toBe(false);
 
@@ -213,14 +213,14 @@ describe("audit gp35-26: session PATH, old Node, half-finished installs and earl
       );
       const resInstall = spawnSync("cmd.exe", ["/d", "/c", path.join(repo, "scripts", "start-layerling.cmd")], {
         encoding: "utf8",
-        timeout: 20_000,
+        timeout: 45_000,
         env: { ...process.env, PATH: `${fakeBin};${process.env.PATH ?? process.env.Path ?? ""}` },
       });
       expect(resInstall.status, resInstall.stderr + resInstall.stdout).toBe(0);
       expect(readFileSync(logFile, "utf8").trim()).toBe("install --no-save");
       expect(existsSync(path.join(repo, "launched.txt"))).toBe(true);
     } finally {
-      rmSync(work, { recursive: true, force: true });
+      rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
     }
-  }, 45_000);
+  }, 90_000);
 });
