@@ -141,4 +141,21 @@ describe("sectionSvg open contour stitching and simplification", () => {
     const moveCommands = pathMatch![1].match(/M/g) ?? [];
     expect(moveCommands).toHaveLength(1);
   });
+
+  it("keeps the closed outline of a box whose edge an open sheet stands on, whichever comes first in the file", () => {
+    // Box 10 x 10 (x, z), y 0..10, with a sheet of two quads leaving its edge at (10, 10).
+    const ring: [number, number][] = [[0, 0], [10, 0], [10, 10], [0, 10], [14, 14], [18, 18]];
+    const vertices = [0, 10].flatMap((y) => ring.map(([x, z]) => [x, y, z] as [number, number, number]));
+    const wall = (a: number, b: number): [number, number, number][] => [[a, b, b + 6], [a, b + 6, a + 6]];
+    const box = [...wall(1, 0), ...wall(2, 1), ...wall(3, 2), ...wall(0, 3)];
+    for (const sheet of [[...wall(2, 4), ...wall(4, 5)], [...wall(4, 2), ...wall(5, 4)]]) {
+      for (const faces of [[...box, ...sheet], [...sheet, ...box], [...sheet.slice(2), ...box, ...sheet.slice(0, 2)]]) {
+        const loops = sliceMeshContours({ vertices, faces }, "y", 5);
+        const closed = loops.filter((loop) => loop.closed);
+        expect(closed).toHaveLength(1);
+        expect(closed[0].points).toHaveLength(4);
+        expect(loops.filter((loop) => !loop.closed)).toHaveLength(1);
+      }
+    }
+  });
 });
