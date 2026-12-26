@@ -14,6 +14,14 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Text: the letter size beside the text, and your own font for every new text (drucktipps3d forum, Kanal-Nautiker):** A selected text now shows its letter size next to it on the workplane, with its name, so it is not mistaken for the size of the box around the word. Click it to type another one, also as a calculation. "Save as default" now keeps a font of your own and the Japanese one too: before, they were dropped without a word and new texts went on starting in Sans. The own fonts are also in the list under Settings, Shape defaults. The guide says more clearly that the letter size is measured in X and Y and the height in Z.
 
+- **STEP export and Make exact: the straight walls of letters stay straight:** The curved walls of letters, gears and arches stand upright, but some were rebuilt as pieces of a sphere or a ring and bulged by up to 0.4 mm. They are cylinders now, or flat strips where no cylinder fits. Real spheres and rings stay what they are. Fillets and chamfers already in a design keep their edges, so where the straight wall would move one, the edge tool keeps the earlier face.
+
+- **Several bodies scaled on a wall, a slope or a turned workplane:** With the workplane on a wall, an underside or a slope, or turned on the plate, several selected bodies did not always grow the way the handle was pulled, and could leave the face they stand on. They now scale there as they do on the plate, also with typed sizes and with hidden bodies in the selection.
+
+- **A see-through ruler keeps its scale clear:** Made see-through with T, a ruler showed its scale under a grey veil, because the inside of its underside was drawn over it.
+
+- **AI bridge: a ruler or a reference image can no longer be made a hole:** It cuts nothing, and its scale or picture disappeared. `layerling_create_shape` and `layerling_update_object` now say so instead. `hole: false` still turns back one that already is a hole.
+
 ## 1.215.0
 
 ### If you run your own server: please read

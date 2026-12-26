@@ -58,5 +58,35 @@
     "guide": {
       "chapter": "text"
     }
+  },
+  {
+    "title": {
+      "en": "Letters in a STEP file: straight walls stay straight",
+      "de": "Buchstaben in der STEP-Datei: gerade Wände bleiben gerade",
+      "da": "Bogstaver i en STEP-fil: lige vægge forbliver lige"
+    },
+    "body": {
+      "en": "Some curved walls of letters, gears and arches bulged by up to 0.4 mm in a STEP file and after Make exact, because they were taken for pieces of a sphere. They now stand upright, as in your design.",
+      "de": "Manche gebogenen Wände von Buchstaben, Zahnrädern und Bögen waren in der STEP-Datei und nach „Exakt machen“ um bis zu 0,4 mm ausgebeult, weil sie für Teile einer Kugel gehalten wurden. Jetzt stehen sie senkrecht wie in deinem Entwurf.",
+      "da": "Nogle buede vægge i bogstaver, tandhjul og buer bulede op til 0,4 mm ud i en STEP-fil og efter »Gør eksakt«, fordi de blev taget for dele af en kugle. Nu står de lodret som i dit design."
+    },
+    "guide": {
+      "section": "exporting"
+    }
+  },
+  {
+    "title": {
+      "en": "Scale several bodies on a wall",
+      "de": "Mehrere Körper an einer Wand skalieren",
+      "da": "Skalér flere legemer på en væg"
+    },
+    "body": {
+      "en": "With the workplane on a wall, an underside or a slope, several selected bodies now grow the way you pull the handle and stay on their face, just as on the plate. Typed sizes work there too.",
+      "de": "Liegt die Arbeitsebene an einer Wand, einer Unterseite oder einer Schräge, wachsen mehrere ausgewählte Körper jetzt so, wie du am Griff ziehst, und bleiben auf ihrer Fläche stehen, genau wie auf der Platte. Auch eingetippte Maße wirken dort so.",
+      "da": "Ligger arbejdsplanet på en væg, en underside eller en skråning, vokser flere valgte legemer nu, som du trækker i håndtaget, og bliver på deres flade, ligesom på pladen. Indtastede mål virker også der."
+    },
+    "guide": {
+      "section": "selectionProperties"
+    }
   }
 ]
