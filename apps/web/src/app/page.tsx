@@ -9,6 +9,7 @@ import { designMatchesQuery, designQuery, nameMatchesQuery } from "@/lib/designS
 import { keepShownSelection, localDesignKey, selectionHasStale, serverDesignKey, toggleDesignSelection } from "@/lib/designSelection";
 import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileSpreadsheet, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, GraduationCap, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, Settings, SlidersHorizontal, Sparkles, Star, Trash2, X } from "lucide-react";
 import { cardMenuShouldOpenUp } from "@/lib/cardMenuPlacement";
+import { useIncrementalCardCount, useNearViewport } from "@/lib/lazyCardGrid";
 import { useStartPageFileDrop } from "@/lib/useStartPageFileDrop";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type DragEvent, type FormEvent, type ReactNode, type RefObject } from "react";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
@@ -3037,9 +3038,10 @@ export default function Home() {
     // so then it does appear here rather than vanishing with the folder.
     const byLocation = sharedProjectsEnabled ? projects.filter((project) => !project.sharedProject) : projects;
     // A search looks through every folder; otherwise the open folder shows what is in it.
+    const folderIds = normalizedQuery ? null : new Set(designFolders.map((folder) => folder.id));
     const filtered = normalizedQuery
       ? byLocation.filter((project) => designMatchesQuery({ name: project.name, description: readDesignDescription(project.id) }, normalizedQuery))
-      : byLocation.filter((project) => folderOfDesign(designFolders, project.folderId) === openFolderId);
+      : byLocation.filter((project) => (project.folderId && folderIds!.has(project.folderId) ? project.folderId : null) === openFolderId);
     return sortDesigns(filtered, sortMode);
   }, [descriptionsChanged, designFolders, openFolderId, projects, query, sharedProjectsEnabled, sortMode]);
 
@@ -5962,6 +5964,24 @@ export default function Home() {
     void sendDescriptionToServer(projectId);
   };
 
+  const projectDebugJson = useMemo(() => JSON.stringify(projects.map((project) => ({
+    id: project.id,
+    revision: project.revision,
+    shapes: project.shapes,
+    designShapes: projectShapesById[project.id]?.shapes.length ?? null,
+    thumbnail: Boolean(project.thumbnailUrl),
+    workspace: Boolean(project.workspace),
+    snapGrid: project.snapGrid ?? null,
+  }))), [projects, projectShapesById]);
+
+  const latestThumbnailUrl = useMemo(() => {
+    let latest: DashboardProject | null = null;
+    for (const project of projects) {
+      if (!latest || project.updatedAt > latest.updatedAt) latest = project;
+    }
+    return latest?.thumbnailUrl ?? null;
+  }, [projects]);
+
   if (!mounted) {
     return <StaticIntro />;
   }
@@ -5970,20 +5990,11 @@ export default function Home() {
   const activeProject = activeProjectId ? projects.find((project) => project.id === activeProjectId) ?? null : null;
   const activeProjectShapeEntry = activeProjectId ? projectShapesById[activeProjectId] : null;
   const canRenderEditor = !activeProjectId || (Boolean(activeProject) && Boolean(activeProjectShapeEntry));
-  const projectDebugSummary = projects.map((project) => ({
-    id: project.id,
-    revision: project.revision,
-    shapes: project.shapes,
-    designShapes: projectShapesById[project.id]?.shapes.length ?? null,
-    thumbnail: Boolean(project.thumbnailUrl),
-    workspace: Boolean(project.workspace),
-    snapGrid: project.snapGrid ?? null,
-  }));
 
   return (
     <>
       <pre data-codex-projects hidden>
-        {JSON.stringify(projectDebugSummary)}
+        {projectDebugJson}
       </pre>
       <input
         ref={dashboardImportInputRef}
@@ -6116,7 +6127,7 @@ export default function Home() {
           onSortModeChange={changeSortMode}
           onViewModeChange={changeViewMode}
           onWorkspace={openLatestProject}
-          latestThumbnailUrl={[...projects].sort((a, b) => b.updatedAt - a.updatedAt)[0]?.thumbnailUrl ?? null}
+          latestThumbnailUrl={latestThumbnailUrl}
         />
       ) : null}
       {fileOverStartPage ? (
@@ -6743,6 +6754,10 @@ function Dashboard({
   const searchResults = sharedProjectsEnabled && searchTerm ? sharedSearch : null;
   const searchHits = searchResults ? searchResults.projects.length + searchResults.folders.length : 0;
   const shownSharedProjects = searchResults ? searchResults.projects : sharedProjects;
+  const localCardBatch = useIncrementalCardCount(projects.length, `local|${openFolderId ?? ""}|${sortMode}|${query}`);
+  const sharedCardBatch = useIncrementalCardCount(shownSharedProjects.length, `shared|${sharedPath}|${sortMode}|${query}`);
+  const renderedProjects = localCardBatch.hasMore ? projects.slice(0, localCardBatch.visibleCount) : projects;
+  const renderedSharedProjects = sharedCardBatch.hasMore ? shownSharedProjects.slice(0, sharedCardBatch.visibleCount) : shownSharedProjects;
   // The store's own folder for custom shapes, at its top level: drawn apart, and always first.
   const isShapesFolder = (folder: SharedFolder) => folder.name === CUSTOM_SHAPES_FOLDER && !(folder.path ?? sharedPath);
   const shownSharedFolders = [...(searchResults ? searchResults.folders : sharedFolders)].sort((a, b) => Number(isShapesFolder(b)) - Number(isShapesFolder(a)));
@@ -7948,15 +7963,17 @@ function Dashboard({
                     </article>
                     );
                   })}
-                  {shownSharedProjects.map((project, index) => {
+                  {renderedSharedProjects.map((project, index) => {
                     const key = sharedProjectKey(project);
                     const where = project.path ?? "";
                     const isOpening = openingSharedKey === key;
                     const studentDesign = inStudentsFolder(where);
+                    const nearBatchEnd = sharedCardBatch.hasMore && index >= renderedSharedProjects.length - 8;
                     return (
                     <article
                       className={`project-card shared-project-card${isOpening ? " is-opening" : ""}${draggedSharedKey === key ? " dragging" : ""}${selecting ? " selectable" : ""}${selecting && selectedKeys.has(serverDesignKey(key)) ? " selected" : ""}`}
                       key={key}
+                      onFocusCapture={nearBatchEnd ? sharedCardBatch.revealMore : undefined}
                       draggable={!searchResults && !selecting && !isOpening && !studentDesign}
                       // With a description the box beside the card takes the place of the browser's own tooltip, and names the design too.
                       title={project.description ? (studentDesign ? t("shared.studentDesignHint") : undefined) : cardTooltip(project.name, studentDesign ? t("shared.studentDesignHint") : !searchResults && !selecting && t(canTakeIntoBrowser ? "shared.dragHintBrowserTab" : "shared.dragHint"))}
@@ -8065,6 +8082,7 @@ function Dashboard({
                   })}
                 </div>
               ) : null}
+              {sharedCardBatch.hasMore ? <div className="project-grid-sentinel" aria-hidden="true" ref={sharedCardBatch.sentinelRef} /> : null}
               {shownSharedProjects.length === 0 && shownSharedFolders.length === 0 ? (
                 <div className="project-empty">
                   <strong>{searchTerm
@@ -8266,10 +8284,11 @@ function Dashboard({
                       </article>
                     );
                   })}
-                  {projects.map((project) => (
+                  {renderedProjects.map((project, index) => (
                     <article
                       className={`project-card${draggedProjectId === project.id ? " dragging" : ""}${selecting ? " selectable" : ""}${selecting && selectedKeys.has(localDesignKey(project.id)) ? " selected" : ""}`}
                       key={project.id}
+                      onFocusCapture={localCardBatch.hasMore && index >= renderedProjects.length - 8 ? localCardBatch.revealMore : undefined}
                       draggable={!selecting}
                       // With a description the box beside the card takes the place of the browser's own tooltip, and names the design too.
                       title={projectDescriptions.get(project.id) ? undefined : cardTooltip(project.name, !selecting && t(sharedProjectsEnabled ? "dashboard.dragHintServerTab" : "shared.dragHint"))}
@@ -8363,6 +8382,7 @@ function Dashboard({
                   <span>{t(localSearch ? "dashboard.searchEmptyHint" : "dashboard.emptyHint")}</span>
                 </div>
               )}
+              {localCardBatch.hasMore ? <div className="project-grid-sentinel" aria-hidden="true" ref={localCardBatch.sentinelRef} /> : null}
               {openFolderId && !localSearch && projects.length === 0 && visibleFolders.length === 0 ? (
                 <div className="project-empty">
                   <strong>{t("dashboard.folderEmptyTitle")}</strong>
@@ -8976,17 +8996,28 @@ function MoveDialogFoot({ suggestName, problemOf, messageOf, onCreate, onCancel 
 }
 
 function ProjectPreview({ accent, thumbnailUrl, loading = false }: { accent: DashboardProject["accent"]; thumbnailUrl?: string | null; loading?: boolean }) {
+  const containerRef = useRef<HTMLSpanElement>(null);
   const [failedThumbnailUrl, setFailedThumbnailUrl] = useState<string | null>(null);
   const showThumbnail = Boolean(thumbnailUrl && thumbnailUrl !== failedThumbnailUrl);
+  const nearViewport = useNearViewport(containerRef, showThumbnail);
 
   useEffect(() => {
     setFailedThumbnailUrl(null);
   }, [thumbnailUrl]);
 
   return (
-    <span className={`project-preview accent-${accent}${loading ? " is-loading" : ""}`} aria-hidden="true">
-      {showThumbnail ? (
-        <img className="project-thumbnail-image" src={thumbnailUrl ?? ""} alt="" onError={() => setFailedThumbnailUrl(thumbnailUrl ?? null)} />
+    <span ref={containerRef} className={`project-preview accent-${accent}${loading ? " is-loading" : ""}`} aria-hidden="true">
+      {showThumbnail && nearViewport ? (
+        <img
+          className="project-thumbnail-image"
+          src={thumbnailUrl ?? ""}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailedThumbnailUrl(thumbnailUrl ?? null)}
+        />
+      ) : showThumbnail ? (
+        <span className="preview-grid" />
       ) : (
         <>
           <span className="preview-grid" />
