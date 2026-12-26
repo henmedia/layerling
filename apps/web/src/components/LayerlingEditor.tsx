@@ -307,7 +307,7 @@ import { buildSketchRevolveMesh, DEFAULT_SKETCH_REVOLVE_SETTINGS, normalizeSketc
 import { AppFooter } from "@/components/AppFooter";
 import { useFileAccept } from "@/lib/fileAccept";
 import { clipboardFonts, customFontIdsUsed, exportLylProject, registerClipboardFonts, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, lylThumbnailFiles } from "@/lib/lylProject";
-import { capturedDesignPicture, exportThumbnail, projectThumbnailPngBytes } from "@/lib/backupDownload";
+import { capturedDesignPicture, EXPORT_PICTURE_DEADLINE_MS, exportThumbnail, projectThumbnailPngBytes } from "@/lib/backupDownload";
 import { isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { createKernelGate, isKernelStatusMessage, warmKernelMessage, type KernelGate } from "@/lib/cadKernelGate";
 import { saveWithLessHistoryIfNeeded, serverSaveRetryDelay } from "@/lib/historyTrim";
@@ -28619,7 +28619,7 @@ export function LayerlingEditor({
         else if (requested !== undefined) throw new Error("history must be a number of steps or \"all\"");
         // The picture first: the shapes, history and view are read after it, at once with the notes, assets and
         // dates below, so an edit made while the picture is taken cannot leave the file half before and half after it.
-        const picture = await capturedDesignPicture();
+        const picture = await capturedDesignPicture(undefined, EXPORT_PICTURE_DEADLINE_MS);
         const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(picture));
         if (projectInfoRef.current.projectId !== sourceProjectId || projectInteractionActiveRef.current) {
           throw new Error("The project changed while saving; run the command again");
