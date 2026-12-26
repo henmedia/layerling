@@ -1096,6 +1096,8 @@ export type ShapeCustomizationMap = Partial<Record<ShapeKind, ShapeCustomization
 
 export type FlushFacesMode = "calm" | "flicker" | "hatch";
 
+export type HoleColorMode = "grey" | "body" | "custom";
+
 export type WorkplaneWorkspaceSettings = {
   width: number;
   depth: number;
@@ -1149,6 +1151,10 @@ export type WorkplaneWorkspaceSettings = {
    * 0 is automatic: 52 %, or 72 % with Show holes more clearly, as before the slider.
    */
   holeOpacity: number;
+  /** The colour loose holes are drawn in (Discussion #3074): grey as ever, the colour the body has as a solid, or holeColor. */
+  holeColorMode: HoleColorMode;
+  /** The colour of every hole while holeColorMode is "custom". */
+  holeColor: string;
   /** How overlapping coplanar faces of two bodies are drawn: calm (staggered depth offset), flicker (no depth bias, as before 1.209.0), or hatch (default: calm plus diagonal hatching on the selection's flush faces; #2902). */
   flushFaces: FlushFacesMode;
   showShadows: boolean;

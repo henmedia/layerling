@@ -43,6 +43,14 @@ describe("background, workplane and edge line settings", () => {
     expect(effectiveHoleOpacity({ holeOpacity: 25, strongHoles: true })).toBe(25);
   });
 
+  it("draws holes grey until a colour is chosen, and refuses what is none (Discussion #3074)", () => {
+    expect(DEFAULT_WORKPLANE_WORKSPACE.holeColorMode).toBe("grey");
+    expect(normalizeWorkspaceSettings({ gridColor: "#c08a12" })).toMatchObject({ holeColorMode: "grey", holeColor: "#dc5252" });
+    expect(normalizeWorkspaceSettings({ holeColorMode: "body" }).holeColorMode).toBe("body");
+    expect(normalizeWorkspaceSettings({ holeColorMode: "custom", holeColor: "#23a66f" })).toMatchObject({ holeColorMode: "custom", holeColor: "#23a66f" });
+    expect(normalizeWorkspaceSettings({ holeColorMode: "pink", holeColor: "red" })).toMatchObject({ holeColorMode: "grey", holeColor: "#dc5252" });
+  });
+
   it("defaults flushFaces to hatch, accepts calm/flicker/hatch, and reads legacy booleans (Discussion #2902)", () => {
     expect(DEFAULT_WORKPLANE_WORKSPACE.flushFaces).toBe("hatch");
     expect(normalizeWorkspaceSettings({ gridColor: "#c08a12" }).flushFaces).toBe("hatch");

@@ -130,6 +130,7 @@ This is the long list: everything layerling can do, in a sentence or a few. The 
 ## Viewing
 
 - **Perspective or straight-on** – switch between the normal view and a flat, orthographic one with the cube button beside the zoom controls, or by pressing **O**. Your viewing direction and framing are kept.
+- **Hole colour** – holes that are not grouped yet can be drawn in the colour of their body or in one colour of your own instead of grey, with a dark line round them; how solid they look is set beside it.
 - **Turn the view at the cube** – dragging the view cube turns the view like the right mouse button, with one finger on a tablet; a click still jumps to that side, and a click on a corner or an edge looks from there. Keys **1**–**6** jump too, and **Shift+1**–**6** also zoom to the selection.
 - **Four saved views per design** – **Shift+7**, **8**, **9** or **0** saves the view exactly as it is (angle, pan, zoom), and the key alone brings it back. Each design keeps its own, and a saved `.lyl` file carries them along. Selections can be kept under a name in the object list as well, and the workspace settings as up to twelve profiles, one for each printer for example.
 - **Look straight onto the workplane** – **P**, or the button next to Place workplane in the view bar, turns the view square onto the workplane, on a sloped face too, with its origin in the middle.

@@ -6,6 +6,7 @@ import {
   forgetGroupDisplayMeshes,
   rebuildShapes,
   setEdgeLineStyle,
+  setHoleColor,
   setRulerInchScale,
   setStrongHoles,
   setTextureLookShape,
@@ -96,6 +97,12 @@ describe("rebuildShapes passes over bodies left as they were", () => {
     rebuild("strong holes");
     setStrongHoles(true, 60);
     rebuild("hole opacity");
+    setHoleColor("body", "#dc5252");
+    rebuild("holes in their body's colour");
+    setHoleColor("custom", "#dc5252");
+    rebuild("holes in one colour");
+    setHoleColor("custom", "#23a66f");
+    rebuild("holes in another colour");
     setTextureLookShape("sphere");
     rebuild("texture look");
     setRulerInchScale(true);
@@ -121,6 +128,7 @@ describe("rebuildShapes passes over bodies left as they were", () => {
     selected = [];
     setEdgeLineStyle(false, "#654321");
     setStrongHoles(false, 0);
+    setHoleColor("grey", "#23a66f");
     setTextureLookShape(null);
     setRulerInchScale(false);
     rebuild("all back");

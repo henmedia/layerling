@@ -249,6 +249,8 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 
 下方的{{ui:workspace.holeOpacity}}設定孔繪製得有多實，範圍為 10% 到 90%。數值越低，越容易看出孔與實體相接的位置。預設為自動：52%，開啟{{ui:workspace.strongHoles}}時為 72%；按兩下滑桿即可恢復。
 
+{{ui:workspace.holeColor}}用來取代尚未組成群組的孔的灰色。{{ui:workspace.holeColorBody}}會以每個孔作為實體時的顏色來繪製，{{ui:workspace.holeColorCustom}}則以你在{{ui:workspace.holeColorOwn}}中選擇的顏色繪製所有孔。有顏色的孔周圍一律有深色線條，以免把它們當成透明實體，此時{{ui:workspace.strongHoles}}只會讓孔更不透明。改變的只有檢視，實體和匯出的內容都不變。
+
 {{ui:workspace.surfaceOpacityBelow}}只在從下方檢視時讓工作平面變淡：從100%（與從上方看相同）到只剩格線的0%。在滑桿上按兩下可回到100。
 
 {{ui:workspace.flushFaces}} 控制同一平面上表面的繪製方式。{{ui:workspace.flushFacesHatch}}（預設）在保持畫面穩定的同時，以斜向剖面線標記所選實體與所有其他可見實體重疊的平面；曲面以及超過 20,000 個三角形的非常精細的網格會被略過。{{ui:workspace.flushFacesCalm}} 使用同樣細微的深度偏移，讓孔洞、所選實體與未選實體的共面表面在沒有任何標記的情況下保持穩定不閃爍。{{ui:workspace.flushFacesFlicker}} 關閉深度偏移，使共面表面閃爍（效果因顯示卡與瀏覽器而異）。適用於此瀏覽器中的所有設計。當兩個實體的面齊平時，點按該位置會選取較小的實體；只有孔會優先於它，沒有孔時則是已選取的實體優先。那裡顯示的也是同一個實體（{{ui:workspace.flushFacesFlicker}}除外）。

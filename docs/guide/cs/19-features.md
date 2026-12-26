@@ -130,6 +130,7 @@ Tohle je dlouhý seznam: vše, co layerling umí, v jedné větě nebo několika
 ## Prohlížení
 
 - **Perspektiva nebo přímý pohled** – přepínejte mezi normálním pohledem a plochým, ortografickým, tlačítkem s krychlí vedle ovládání zoomu nebo klávesou **O**. Váš směr pohledu a záběr zůstanou zachovány.
+- **Barva děr** – díry, které ještě nejsou seskupené, lze místo šedé vykreslit v barvě jejich tělesa nebo ve vlastní barvě, s tmavou čarou kolem; hned vedle nastavíte, jak husté mají být.
 - **Otáčení pohledu na krychli** – tažení orientační krychle otáčí pohled jako pravé tlačítko myši, na tabletu jedním prstem; kliknutí stále skočí na danou stranu a kliknutí na roh nebo hranu pohlédne odtud. Skáčou i klávesy **1**–**6** a **Shift+1**–**6** také přiblíží na výběr.
 - **Čtyři uložené pohledy na návrh** – **Shift+7**, **8**, **9** nebo **0** uloží pohled přesně tak, jak je (úhel, posun, zoom) a samotná klávesa ho vrátí. Každý návrh si uchovává vlastní a uložený soubor `.lyl` je nese s sebou. Výběry lze uchovat pod názvem i v seznamu objektů a nastavení pracovního prostoru až jako dvanáct profilů, například jeden pro každou tiskárnu.
 - **Pohled přímo na pracovní rovinu** – **P**, nebo tlačítko vedle Umístit pracovní rovinu v liště pohledu, otočí pohled kolmo na pracovní rovinu, i na šikmou plochu, s jejím počátkem uprostřed.

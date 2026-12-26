@@ -130,6 +130,7 @@ Dit is de lange lijst: alles wat layerling kan, in een zin of een paar. De hoofd
 ## Weergave
 
 - **Perspectief of recht van voren** – wissel tussen de normale weergave en een vlakke, orthografische weergave met de kubusknop naast de zoomknoppen, of door op **O** te drukken. Je kijkrichting en uitsnede blijven behouden.
+- **Kleur van gaten** – gaten die nog niet gegroepeerd zijn, kun je in plaats van grijs in de kleur van hun lichaam of in een eigen kleur laten tekenen, met een donkere lijn eromheen; daarnaast stel je in hoe dicht ze eruitzien.
 - **De weergave draaien aan de kubus** – slepen aan de weergavekubus draait de weergave zoals de rechtermuisknop, op een tablet met één vinger; een klik springt nog steeds naar die zijde, en een klik op een hoek of rand kijkt vanaf daar. Toetsen **1**–**6** springen ook, en **Shift+1**–**6** zoomen daarbij in op de selectie.
 - **Vier opgeslagen weergaven per ontwerp** – **Shift+7**, **8**, **9** of **0** slaat de weergave precies op zoals ze is (hoek, positie, zoom), en de toets alleen brengt haar terug. Elk ontwerp heeft zijn eigen, en een opgeslagen `.lyl`-bestand neemt ze mee. Ook selecties kunnen onder een naam in de objectenlijst worden bewaard, en de instellingen als hooguit twaalf profielen, bijvoorbeeld één per printer.
 - **Recht op het werkvlak kijken** – **P**, of de knop naast Werkvlak plaatsen in de weergavebalk, draait de weergave recht op het werkvlak, ook op een schuin vlak, met zijn oorsprong in het midden.

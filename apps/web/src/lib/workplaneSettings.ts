@@ -89,7 +89,7 @@ import {
 import { MAX_EGG_CRACK_AT, MAX_EGG_CRACK_DEPTH, MAX_EGG_CRACK_WIDTH, MAX_EGG_TEETH, MAX_EGG_TOOTH_HEIGHT, MIN_EGG_CRACK_AT, MIN_EGG_CRACK_DEPTH, MIN_EGG_CRACK_WIDTH, MIN_EGG_TEETH, MIN_EGG_TOOTH_HEIGHT } from "@/lib/eggCrack";
 import { isShapedBottomMode, MAX_SHAPED_BULGE, MAX_SHAPED_RIM, MAX_SHAPED_WALL, MAX_SHAPED_WIDEST, MIN_SHAPED_WIDEST, normalizeShapedWall } from "@/lib/shapedCylinderSettings";
 import { isEggParts, MAX_EGG_BASE, MAX_EGG_BEAD, MAX_EGG_GAP, MAX_EGG_HOLE, MAX_EGG_NECK, MAX_EGG_PITCH, MAX_EGG_SIZE, MAX_EGG_WALL, MAX_EGG_WIDEST, MIN_EGG_BEAD, MIN_EGG_GAP, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIZE, MIN_EGG_WALL, MIN_EGG_WIDEST } from "@/lib/eggPlan";
-import type { CustomSnapGrid, CustomSnapGridSize, FlushFacesMode, GridSize, HistoryRetentionLimit, MeasurementAccuracy, ShapeCustomization, ShapeCustomizationMap, ShapeKind, WorkplaneWorkspaceSettings, MouseScheme } from "@/types/layerling";
+import type { CustomSnapGrid, CustomSnapGridSize, FlushFacesMode, GridSize, HistoryRetentionLimit, HoleColorMode, MeasurementAccuracy, ShapeCustomization, ShapeCustomizationMap, ShapeKind, WorkplaneWorkspaceSettings, MouseScheme } from "@/types/layerling";
 import { normalizeScaleForUnits } from "@/lib/measurementUnits";
 import { DEFAULT_IMPERIAL_GRID_BLOCK_PRESET, DEFAULT_METRIC_GRID_BLOCK_PRESET, DEFAULT_EDGE_LINE_COLOR, DEFAULT_LIGHT_AZIMUTH, DEFAULT_LIGHT_ELEVATION, DEFAULT_SKETCH_BACKGROUND, DEFAULT_SKETCH_GRID_COLOR, DEFAULT_SKETCH_PLATE_COLOR, DEFAULT_WORKPLANE_BACKGROUND, DEFAULT_WORKPLANE_GRID_COLOR, DEFAULT_WORKPLANE_SURFACE_COLOR, inchGridPresetMm } from "@/lib/workplaneGrid";
 import { isThreadProfile } from "@/lib/threadProfiles";
@@ -162,6 +162,9 @@ export function effectiveHoleOpacity(workspace: Pick<WorkplaneWorkspaceSettings,
   return workspace.holeOpacity || (workspace.strongHoles ? HOLE_OPACITY_AUTO_STRONG : HOLE_OPACITY_AUTO);
 }
 
+/** The colour of holes with a colour of one's own (#3074) until one is chosen; far from the grey, so the choice shows at once. */
+export const DEFAULT_HOLE_COLOR = "#dc5252";
+
 export const DEFAULT_WORKPLANE_WORKSPACE: WorkplaneWorkspaceSettings = {
   width: 200,
   depth: 200,
@@ -183,6 +186,8 @@ export const DEFAULT_WORKPLANE_WORKSPACE: WorkplaneWorkspaceSettings = {
   edgeColor: DEFAULT_EDGE_LINE_COLOR,
   strongHoles: false,
   holeOpacity: 0,
+  holeColorMode: "grey",
+  holeColor: DEFAULT_HOLE_COLOR,
   flushFaces: "hatch",
   showShadows: true,
   cameraInertia: true,
@@ -273,6 +278,13 @@ export const MOUSE_SCHEMES = ["layerling", "fusion", "solidworks", "slicer"] as 
 /** The mouse scheme a saved setting names; one it does not know leaves `fallback`. */
 export function normalizeMouseScheme(value: unknown, fallback: MouseScheme): MouseScheme {
   return MOUSE_SCHEMES.find((scheme) => scheme === value) ?? fallback;
+}
+
+export const HOLE_COLOR_MODES = ["grey", "body", "custom"] as const satisfies readonly HoleColorMode[];
+
+/** The colour holes are drawn in (#3074); anything unknown is the fallback. */
+export function normalizeHoleColorMode(value: unknown, fallback: HoleColorMode = "grey"): HoleColorMode {
+  return HOLE_COLOR_MODES.find((mode) => mode === value) ?? fallback;
 }
 
 export const FLUSH_FACES_MODES = ["calm", "flicker", "hatch"] as const satisfies readonly FlushFacesMode[];
@@ -1553,6 +1565,8 @@ function normalizeWorkspaceWithHabits(value: unknown, fallback: WorkplaneWorkspa
     edgeColor: colorOrDefault(candidate.edgeColor, fallback.edgeColor),
     strongHoles: booleanOrDefault(candidate.strongHoles, fallback.strongHoles),
     holeOpacity: holeOpacityOrAuto(candidate.holeOpacity, fallback.holeOpacity),
+    holeColorMode: normalizeHoleColorMode(candidate.holeColorMode, fallback.holeColorMode),
+    holeColor: colorOrDefault(candidate.holeColor, fallback.holeColor),
     flushFaces: habits.flushFaces ?? normalizeFlushFaces(
       candidate.flushFaces,
       (candidate as Record<string, unknown>).flushFlicker,

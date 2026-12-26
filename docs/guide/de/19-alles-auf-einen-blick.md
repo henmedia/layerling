@@ -130,6 +130,7 @@ Das ist die lange Liste: alles, was layerling kann, in einem Satz oder ein paar.
 ## Ansicht
 
 - **Perspektivisch oder gerade von vorn** – zwischen normaler und orthografischer Ansicht wechseln, über den Würfelknopf neben den Zoomtasten oder mit **O**. Blickrichtung und Ausschnitt bleiben erhalten.
+- **Farbe der Löcher** – Löcher, die noch nicht gruppiert sind, lassen sich statt in Grau in der Farbe ihres Körpers oder in einer eigenen Farbe zeichnen, mit einer dunklen Linie drumherum; daneben stellst du ein, wie dicht sie aussehen.
 - **Ansicht am Würfel drehen** – Ziehen am Ansichtswürfel dreht die Ansicht wie die rechte Maustaste, auf dem Tablet mit einem Finger; ein Klick springt weiter auf die gerade Seite, ein Klick auf eine Ecke oder Kante schaut von dort. Die Tasten **1**–**6** springen ebenfalls, **Umschalt+1**–**6** zoomen dabei auf die Auswahl.
 - **Vier gespeicherte Ansichten je Entwurf** – **Umschalt+7**, **8**, **9** oder **0** speichert die Ansicht genau so, wie sie ist (Blickwinkel, Ausschnitt, Zoom), und die Taste allein holt sie zurück. Jeder Entwurf hat seine eigenen, und eine gespeicherte `.lyl`-Datei nimmt sie mit. Auch Auswahlen lassen sich in der Objektliste unter einem Namen merken und die Einstellungen als bis zu zwölf Profile, zum Beispiel eines je Drucker.
 - **Gerade auf die Arbeitsebene schauen** – **P** oder der Knopf neben „Arbeitsebene setzen“ in der Ansichtsleiste dreht die Ansicht gerade auf die Arbeitsebene, auch auf einer schrägen Fläche, mit ihrem Ursprung in der Mitte.
