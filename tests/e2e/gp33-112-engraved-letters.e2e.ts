@@ -90,7 +90,8 @@ describe("a letter cut into a plate, from an STL", () => {
     const { positions, indices } = engraved("O", "Sans");
     const seen = watchSewing((faces) => faces.every(edgesKnown));
     const made = exactSolidFromMesh(cad, positions, indices, { requireCurved: true });
-    expect(seen).toEqual([true]);
+    // Twice: as it was found, and once more with its straight walls (meshSurfaceSegments.straightenWalls).
+    expect(seen).toEqual([true, true]);
     expect(made && cad.isValid(made.solid)).toBe(true);
     expect(made!.report.cylinder).toBeGreaterThan(0);
     expect(made!.report.facets).toBe(0);
