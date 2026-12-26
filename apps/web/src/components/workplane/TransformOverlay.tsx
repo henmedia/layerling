@@ -302,7 +302,9 @@ export function TransformOverlay({
       }
       dragPointerRef.current = null;
     };
-    const onPress = () => { pressTakenBackRef.current = false; };
+    const onPress = (event: PointerEvent) => {
+      if (event.button === 0 && event.isPrimary !== false) pressTakenBackRef.current = false;
+    };
     const onMove = (event: PointerEvent) => {
       const active = dragPointerRef.current;
       if (!active || event.pointerId !== active.pointerId) return;
@@ -363,7 +365,10 @@ export function TransformOverlay({
       onFinishTransform(event);
       return;
     }
-    if (event.type === "lostpointercapture") dragPointerRef.current = null;
+    if (event.type === "lostpointercapture") {
+      if (dragPointerRef.current !== null) pressTakenBackRef.current = true;
+      dragPointerRef.current = null;
+    }
     // A handle can be drawn anew under the pointer while it is dragged, so its hover is let go too.
     setLinkedFields("hover", []);
     setLinkedFields("drag", []);
@@ -644,6 +649,7 @@ export function TransformOverlay({
           data-wheel-step="length"
           onPointerDown={(event) => event.stopPropagation()}
           onFocus={(event) => selectWholeValue(event.currentTarget)}
+          onInput={(event) => onEditingDimensionChange(event.currentTarget.value)}
           onChange={(event) => onEditingDimensionChange(event.target.value)}
           onBlur={() => onCommitDimensionEdit()}
           onKeyDown={(event) => {
@@ -676,6 +682,7 @@ export function TransformOverlay({
           aria-label={entry.axis === "width" ? t("transform.cornerWidth") : t("transform.cornerDepth")}
           onPointerDown={(event) => event.stopPropagation()}
           onFocus={(event) => selectWholeValue(event.currentTarget)}
+          onInput={(event) => onEditingCornerChange(entry.axis, event.currentTarget.value)}
           onChange={(event) => onEditingCornerChange(entry.axis, event.target.value)}
           onBlur={(event) => {
             // Tab or a click into the other box keeps the pair open.
@@ -705,6 +712,7 @@ export function TransformOverlay({
             autoFocus
             inputMode="text"
             onFocus={(event) => selectWholeValue(event.currentTarget)}
+            onInput={(event) => onEditingRotationChange(event.currentTarget.value)}
             onChange={(event) => onEditingRotationChange(event.target.value)}
             onBlur={() => {
               if (!tickPressRef.current) onCommitRotationEdit();
@@ -765,7 +773,10 @@ export function TransformOverlay({
           onPointerCancel={finishTransform}
           onLostPointerCapture={finishTransform}
           onClick={(event) => {
-            if (locked || pressTakenBackRef.current) {
+            if (pressTakenBackRef.current) {
+              pressTakenBackRef.current = false;
+              event.stopPropagation();
+            } else if (locked) {
               event.stopPropagation();
             } else if (handle.kind === "lift") {
               event.stopPropagation();
@@ -805,7 +816,9 @@ export function TransformOverlay({
           onLostPointerCapture={finishTransform}
           onClick={(event) => {
             event.stopPropagation();
-            if (!locked && !pressTakenBackRef.current) {
+            if (pressTakenBackRef.current) {
+              pressTakenBackRef.current = false;
+            } else if (!locked) {
               onBeginRotationEdit(handle.key, handle.x + 34, handle.y - 28);
             }
           }}
