@@ -8605,8 +8605,7 @@ export function WorkplaneViewport({
       const middle = !pivot && drawn && turned.length > 1 && typedTurnChange(value, 0) !== 0
         ? turnCentreForFrame(drawn, shapesRef.current, placementWorkplaneRef.current, Boolean(plate))
         : null;
-      onInteractionActiveChange?.(true);
-      turned.forEach((id) => {
+      const turn = (id: string) => {
         const shape = shapesRef.current.find((entry) => entry.id === id);
         const rotationPatch = rotationPatchForAxis(edit.axis, value);
         if (plate && shape) {
@@ -8646,8 +8645,14 @@ export function WorkplaneViewport({
         const startQuaternion = quaternionForShape(shape);
         const delta = quaternionForShape({ ...shape, ...rotationPatch }).multiply(startQuaternion.clone().invert());
         onUpdateShape(id, { ...rotatedGeometryShapePatch(shape, delta, pivot), bakeTransform: true });
-      });
-      onInteractionActiveChange?.(false);
+      };
+      onInteractionActiveChange?.(true);
+      try {
+        turned.forEach(turn);
+      } finally {
+        // Also where a turn fails, or the editor goes on as if something were still being dragged.
+        onInteractionActiveChange?.(false);
+      }
     }
   }, [editingRotation, onInteractionActiveChange, onUpdateShape, rotationEditBase]);
 

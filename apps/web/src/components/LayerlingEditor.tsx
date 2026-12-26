@@ -2557,38 +2557,16 @@ function mateToolWithMode<T extends { step: "source" | "target" | "ready"; sourc
   return { ...tool, mode };
 }
 
-function selectionCenterOnWorkplane(shapes: WorkplaneShape[], workplane: PlacementWorkplane) {
+/** The middle several bodies turn about with the keys, and as they are laid flat: that of the frame drawn round them, a bundle's holes with it, so the arrow turns them about the same spot. */
+export function selectionCenterOnWorkplane(shapes: WorkplaneShape[], workplane: PlacementWorkplane) {
   const xAxis = new THREE.Vector3(workplane.xAxis.x, workplane.xAxis.y, workplane.xAxis.z).normalize();
   const yAxis = new THREE.Vector3(workplane.normal.x, workplane.normal.y, workplane.normal.z).normalize();
   const zAxis = new THREE.Vector3(workplane.zAxis.x, workplane.zAxis.y, workplane.zAxis.z).normalize();
-  const min = new THREE.Vector3(Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY);
-  const max = new THREE.Vector3(Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY);
-
-  shapes.forEach((shape) => {
-    madeToKeep(() => meshForShape(shape)).vertices.forEach(([x, y, z]) => {
-      const point = new THREE.Vector3(x, y, z);
-      min.x = Math.min(min.x, point.dot(xAxis));
-      min.y = Math.min(min.y, point.dot(yAxis));
-      min.z = Math.min(min.z, point.dot(zAxis));
-      max.x = Math.max(max.x, point.dot(xAxis));
-      max.y = Math.max(max.y, point.dot(yAxis));
-      max.z = Math.max(max.z, point.dot(zAxis));
-    });
-  });
-
-  if ([min.x, min.y, min.z, max.x, max.y, max.z].every(Number.isFinite)) {
-    return new THREE.Vector3()
-      .addScaledVector(xAxis, (min.x + max.x) / 2)
-      .addScaledVector(yAxis, (min.y + max.y) / 2)
-      .addScaledVector(zAxis, (min.z + max.z) / 2);
-  }
-
-  const bounds = boundsForShapes(shapes);
-  return new THREE.Vector3(
-    (bounds.minX + bounds.maxX) / 2,
-    (bounds.minY + bounds.maxY) / 2,
-    (bounds.minZ + bounds.maxZ) / 2,
-  );
+  const { min, max } = measuredShapesExtent(shapes, xAxis, yAxis, zAxis, new THREE.Vector3(), true);
+  return new THREE.Vector3()
+    .addScaledVector(xAxis, (min.x + max.x) / 2)
+    .addScaledVector(yAxis, (min.y + max.y) / 2)
+    .addScaledVector(zAxis, (min.z + max.z) / 2);
 }
 
 

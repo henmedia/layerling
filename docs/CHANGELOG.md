@@ -203,6 +203,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **J and V stay quiet behind an open dialog and on the start page.**
 
+- **Turning several bodies with the keys:** They turn about the same middle now as with the turn arrow. With a bundle among them whose hole reaches past its solid parts, or a group standing at an angle, the keys took another middle and the bodies ended up elsewhere. Lay flat goes by the same middle.
+
 ### Files and saving
 
 - **Custom shapes that cannot be read are named with the reason**, for example that a newer layerling saved the file. Before, only the file names were listed. A layerling file that cannot be opened now says in the chosen language whether it is damaged, no layerling file at all, or made with a newer version.
