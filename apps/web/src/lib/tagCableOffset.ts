@@ -50,6 +50,8 @@ export function offsetCableSection(cable: TagCable, height: number, distance: nu
   const low = shrink ? distance : -distance;
   const high = shrink ? height - distance : height + distance;
   if (!(high - low > HAIRLINE) || !(distance > 0)) return null;
+  // A channel that already reaches or breaks through the top splits the tag open there; the closed-roof section does not fit.
+  if (middle + radius * Math.SQRT2 >= height - HAIRLINE) return null;
   const lifted = (point: SectionPoint): SectionPoint => ({ z: point.z, y: point.y - low });
   const mirrored = (point: SectionPoint): SectionPoint => ({ z: -point.z, y: point.y });
   const round = shrink ? radius + distance : radius - distance;
