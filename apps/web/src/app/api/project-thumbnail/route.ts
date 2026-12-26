@@ -61,8 +61,8 @@ async function pruneThumbnails(keep: string) {
       .filter((name) => name.endsWith(".png"))
       .map(async (name) => {
         const filePath = path.join(THUMBNAIL_DIR, name);
-        const stat = await fs.stat(filePath).catch(() => null);
-        return stat?.isFile() ? { filePath, size: stat.size, mtimeMs: stat.mtimeMs } : null;
+        const stat = await fs.lstat(filePath).catch(() => null);
+        return stat && !stat.isSymbolicLink() && stat.isFile() ? { filePath, size: stat.size, mtimeMs: stat.mtimeMs } : null;
       }),
   );
   const existing = files.filter((file): file is NonNullable<typeof file> => file !== null);

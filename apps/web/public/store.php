@@ -879,9 +879,17 @@ function read_description(string $folder, string $fileName, array $stat, ?array 
  * The picture folder of a folder, made when it is missing. Never with the folder itself: that one is there, or it has
  * been renamed or removed, and must not come back empty.
  */
-function make_picture_folder(string $folder): void
+function make_picture_folder(string $folder): bool
 {
-    @mkdir($folder . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY, 0775);
+    $dir = $folder . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY;
+    if (is_own_folder($dir)) {
+        return true;
+    }
+    if (path_exists($dir)) {
+        return false;
+    }
+    @mkdir($dir, 0775);
+    return is_own_folder($dir);
 }
 
 /**
@@ -898,8 +906,7 @@ function carry_pictures(string $folder, string $fileName, array $stat, string $t
         $listings = null;
         $found = find_thumbnail($folder, $fileName, $stat, $listings, $extension);
         $wanted = $found !== null && ($extension === 'png' || file_size_of($found) <= MAX_DESCRIPTION_BYTES);
-        if ($wanted) {
-            make_picture_folder($toFolder);
+        if ($wanted && make_picture_folder($toFolder)) {
             $target = $extension === 'png' ? thumbnail_path($toFolder, $toName, $toRevision) : description_path($toFolder, $toName, $toRevision);
             $carried[$extension] = $copy ? @copy($found, $target) : @rename($found, $target);
         }
@@ -927,9 +934,14 @@ function with_description(array $record, string $description): array
  */
 function thumbnail_index(string $folder, ?string $onlyFor = null): array
 {
-    $index = ['png' => [], 'txt' => []];
+    $dir = $folder . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY;
+    $own = is_own_folder($dir);
+    $index = ['png' => [], 'txt' => [], 'own' => $own];
+    if (!$own) {
+        return $index;
+    }
     $prefix = $onlyFor === null ? '' : $onlyFor . '.';
-    foreach (@scandir($folder . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY) ?: [] as $name) {
+    foreach (@scandir($dir) ?: [] as $name) {
         if ($prefix !== '' && strncmp($name, $prefix, strlen($prefix)) !== 0) {
             continue;
         }
@@ -974,6 +986,15 @@ function thumbnails_of(string $folder, string $fileName, ?array &$listings = nul
  */
 function find_thumbnail(string $folder, string $fileName, array $stat, ?array &$listings = null, string $extension = 'png'): ?string
 {
+    if ($listings !== null && !isset($listings[$folder])) {
+        $listings[$folder] = thumbnail_index($folder);
+    }
+    $ownDir = $listings !== null
+        ? ($listings[$folder]['own'] ?? false)
+        : is_own_folder($folder . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY);
+    if (!$ownDir) {
+        return null;
+    }
     $exact = $extension === 'png'
         ? thumbnail_path($folder, $fileName, revision_for($stat))
         : description_path($folder, $fileName, revision_for($stat));
@@ -1007,6 +1028,9 @@ function find_thumbnail(string $folder, string $fileName, array $stat, ?array &$
  */
 function remove_thumbnails(string $folder, string $fileName, array $keepRevisions = [], array $extensions = ['png', 'txt']): void
 {
+    if (!is_own_folder($folder . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY)) {
+        return;
+    }
     // The descriptions beside the pictures go by the same rule.
     foreach ($extensions as $extension) {
         $keep = [];
@@ -2351,8 +2375,7 @@ function handle_save(string $root, string $folder): void
     $savedRevision = $pendingStat === null ? '' : revision_for($pendingStat);
 
     $thumbnailWritten = false;
-    if ($thumbnailBytes !== null) {
-        make_picture_folder($folder);
+    if ($thumbnailBytes !== null && make_picture_folder($folder)) {
         // Written beside its place first and moved there only once the project is: written straight onto its name,
         // a failed move in the same second at the same size took away the picture the project already had
         // (Antigravity round 33). Removed again unless the project below makes it into place.
@@ -2408,11 +2431,12 @@ function handle_save(string $root, string $folder): void
     remove_thumbnails($folder, $fileName, $thumbnailWritten ? [$finalRevision, $savedRevision] : []);
 
     // Also one written under this very name before: the save says what the description is now.
-    @unlink(description_path($folder, $fileName, $savedRevision));
-    @unlink(description_path($folder, $fileName, $finalRevision));
+    if (is_own_folder($folder . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY)) {
+        @unlink(description_path($folder, $fileName, $savedRevision));
+        @unlink(description_path($folder, $fileName, $finalRevision));
+    }
     if ($description !== '') {
-        make_picture_folder($folder);
-        if (@file_put_contents(description_path($folder, $fileName, $finalRevision), $description) === false) {
+        if (!make_picture_folder($folder) || @file_put_contents(description_path($folder, $fileName, $finalRevision), $description) === false) {
             $description = '';
         }
     }
@@ -2587,7 +2611,7 @@ function handle_read_settings(string $root, string $requested): void
 {
     $filePath = settings_path($root, $requested);
     $settings = null;
-    if (regular_file_stat($filePath) !== null) {
+    if (is_own_folder(dirname($filePath)) && regular_file_stat($filePath) !== null) {
         $decoded = json_decode((string) file_get_contents($filePath));
         if ($decoded instanceof stdClass) {
             $settings = $decoded;
@@ -2612,8 +2636,10 @@ function handle_save_settings(string $root, string $requested): void
         fail('The settings are not JSON', 400);
     }
     $folder = dirname($filePath);
-    if (!is_dir($folder) && !@mkdir($folder, 0775, true) && !is_dir($folder)) {
-        fail('The store folder is not writable by the web server', 500);
+    if (!is_own_folder($folder)) {
+        if (path_exists($folder) || (!@mkdir($folder, 0775, true) && !is_own_folder($folder))) {
+            fail('The store folder is not writable by the web server', 500);
+        }
     }
     $temporaryPath = $folder . DIRECTORY_SEPARATOR . '.' . $requested . '.' . bin2hex(random_bytes(8)) . '.tmp';
     cleanup_later($temporaryPath);
