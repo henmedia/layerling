@@ -271,42 +271,75 @@ function packedStream(entries: string, content: string): string {
 }
 
 const hexByte = (value: number) => value.toString(16).toUpperCase().padStart(2, "0");
+/** Decimal number without scientific notation (forbidden by PDF 1.4). */
+function pdfDecimal(value: number, digits: number): string {
+  if (!Number.isFinite(value)) return "0";
+  const fixed = value.toFixed(digits).replace(/\.?0+$/, "");
+  return fixed === "-0" || fixed === "" ? "0" : fixed;
+}
 /** The unseen letters all have one width, in thousandths of their size, and are stretched to the length of their line. */
 const UNSEEN_WIDTH = 500;
 
 /**
  * The outlined lines as PDF: `draw` paints line n with its left end at x, y (in points, as `size`), and `objects` are
- * the PDF objects behind it, the first one numbered `firstId`: the font of the unseen letters, what each of them says,
- * and a shape for each line. The font goes by the name `font`, the shapes by L1, L2 ...
+ * the PDF objects behind it, the first one numbered `firstId`: the font(s) of the unseen letters (split into banks of
+ * 255 single-byte codes, omitted when there are no letters), what each of them says, and a shape for each line. The
+ * first font goes by the name `font`, extra banks by `${font}_1` ..., and the shapes by L1, L2 ...
  */
 export function outlinedLinesForPdf(lines: readonly TextOutline[], firstId: number, font: string) {
   // From left to right as they stand: a reader turns right-to-left words round again when it copies them.
   const seen = lines.map((line) => [...line.letters]);
-  // One byte a letter: more than 255 different ones are far beyond a sheet's words, and only the search would miss them.
-  const letters = [...new Set(seen.flat())].slice(0, 255);
-  const code = new Map(letters.map((letter, i) => [letter, i + 1]));
-  const unicode = [
-    "/CIDInit /ProcSet findresource begin", "12 dict begin", "begincmap",
-    "/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def", "/CMapName /Adobe-Identity-UCS def", "/CMapType 2 def",
-    "1 begincodespacerange", "<00> <FF>", "endcodespacerange",
-    // A CMap lists at most 100 letters at a time.
-    ...Array.from({ length: Math.ceil(letters.length / 100) }, (_, block) => letters.slice(block * 100, block * 100 + 100)).flatMap((block) =>
-      [`${block.length} beginbfchar`, ...block.map((letter) => `<${hexByte(code.get(letter)!)}> <${utf16Hex(letter)}>`), "endbfchar"]),
-    "endcmap", "CMapName currentdict /CMap defineresource pop", "end", "end",
-  ].join("\n");
-  const names = letters.map((_, i) => `/u${i + 1}`);
-  const objects = [
-    `<< /Type /Font /Subtype /Type3 /FontBBox [0 -250 ${UNSEEN_WIDTH} 750] /FontMatrix [0.001 0 0 0.001 0 0] /Resources << >> /FirstChar 1 /LastChar ${letters.length} /Widths [${letters.map(() => UNSEEN_WIDTH).join(" ")}] /Encoding << /Type /Encoding /Differences [1 ${names.join(" ")}] >> /CharProcs << ${names.map((name) => `${name} ${firstId + 2} 0 R`).join(" ")} >> /ToUnicode ${firstId + 1} 0 R >>`,
-    packedStream("", unicode),
-    packedStream("", `${UNSEEN_WIDTH} 0 d0`),
-    ...lines.map((line) => packedStream(`/Type /XObject /Subtype /Form /BBox [${line.bounds.join(" ")}] /Resources << >> `, line.path ? `${line.path}\nf*` : "")),
-  ];
+  const letters = [...new Set(seen.flat())];
+  const banks = Array.from({ length: Math.ceil(letters.length / 255) }, (_, bank) => letters.slice(bank * 255, bank * 255 + 255));
+  const bankFont = (bank: number) => (bank === 0 ? font : `${font}_${bank}`);
+  const entry = new Map<string, { bank: number; code: number }>();
+  banks.forEach((bankLetters, bank) => bankLetters.forEach((letter, i) => entry.set(letter, { bank, code: i + 1 })));
+  const objects: string[] = [];
+  const fontEntries: string[] = [];
+  if (banks.length > 0) {
+    const charProcId = firstId + 2;
+    const charProc = packedStream("", `${UNSEEN_WIDTH} 0 d0`);
+    banks.forEach((bankLetters, bank) => {
+      const fontObjId = firstId + objects.length;
+      const toUnicodeId = fontObjId + 1;
+      const unicode = [
+        "/CIDInit /ProcSet findresource begin", "12 dict begin", "begincmap",
+        "/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def", "/CMapName /Adobe-Identity-UCS def", "/CMapType 2 def",
+        "1 begincodespacerange", "<00> <FF>", "endcodespacerange",
+        // A CMap lists at most 100 letters at a time.
+        ...Array.from({ length: Math.ceil(bankLetters.length / 100) }, (_, block) => bankLetters.slice(block * 100, block * 100 + 100)).flatMap((block, bIdx) =>
+          [`${block.length} beginbfchar`, ...block.map((letter, j) => `<${hexByte(bIdx * 100 + j + 1)}> <${utf16Hex(letter)}>`), "endbfchar"]),
+        "endcmap", "CMapName currentdict /CMap defineresource pop", "end", "end",
+      ].join("\n");
+      const names = bankLetters.map((_, i) => `/u${i + 1}`);
+      objects.push(
+        `<< /Type /Font /Subtype /Type3 /FontBBox [0 -250 ${UNSEEN_WIDTH} 750] /FontMatrix [0.001 0 0 0.001 0 0] /Resources << >> /FirstChar 1 /LastChar ${bankLetters.length} /Widths [${bankLetters.map(() => UNSEEN_WIDTH).join(" ")}] /Encoding << /Type /Encoding /Differences [1 ${names.join(" ")}] >> /CharProcs << ${names.map((name) => `${name} ${charProcId} 0 R`).join(" ")} >> /ToUnicode ${toUnicodeId} 0 R >>`,
+        packedStream("", unicode),
+      );
+      if (bank === 0) objects.push(charProc);
+      fontEntries.push(`/${bankFont(bank)} ${fontObjId} 0 R`);
+    });
+  }
+  const xObjectFirstId = firstId + objects.length;
+  for (const line of lines) {
+    objects.push(packedStream(`/Type /XObject /Subtype /Form /BBox [${line.bounds.join(" ")}] /Resources << >> `, line.path ? `${line.path}\nf*` : ""));
+  }
   const draw = (index: number, x: string, y: string, size: number) => {
-    const scale = Number((size / OUTLINE_UNITS).toFixed(7));
-    const codes = seen[index]!.flatMap((letter) => code.get(letter) ?? []);
-    const stretch = codes.length ? Number(((lines[index]!.width * 1000 * 100) / (codes.length * UNSEEN_WIDTH)).toFixed(3)) : 0;
-    const unseen = stretch > 0 ? ` BT /${font} ${OUTLINE_UNITS} Tf ${stretch} Tz <${codes.map(hexByte).join("")}> Tj ET` : "";
+    const scale = pdfDecimal(size / OUTLINE_UNITS, 7);
+    const mapped = seen[index]!.flatMap((letter) => entry.get(letter) ?? []);
+    const stretch = mapped.length ? pdfDecimal((lines[index]!.width * 1000 * 100) / (mapped.length * UNSEEN_WIDTH), 3) : "0";
+    let unseen = "";
+    if (Number(stretch) > 0) {
+      const runs: Array<{ bank: number; codes: number[] }> = [];
+      for (const item of mapped) {
+        const last = runs[runs.length - 1];
+        if (last && last.bank === item.bank) last.codes.push(item.code);
+        else runs.push({ bank: item.bank, codes: [item.code] });
+      }
+      const ops = runs.map((run) => `/${bankFont(run.bank)} ${OUTLINE_UNITS} Tf <${run.codes.map(hexByte).join("")}> Tj`).join(" ");
+      unseen = ` BT ${stretch} Tz ${ops} ET`;
+    }
     return `q ${scale} 0 0 ${scale} ${x} ${y} cm /L${index + 1} Do${unseen} Q`;
   };
-  return { objects, draw, resources: lines.map((_, i) => `/L${i + 1} ${firstId + 3 + i} 0 R`).join(" ") };
+  return { objects, draw, fonts: fontEntries.join(" "), resources: lines.map((_, i) => `/L${i + 1} ${xObjectFirstId + i} 0 R`).join(" ") };
 }

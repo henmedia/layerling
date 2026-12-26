@@ -915,6 +915,7 @@ export function drawingToPdf(drawing: GeneratedDrawing, language?: string): Uint
   const fontKey = (font: EastAsianFont) => `F${2 + fontsUsed.indexOf(font)}`;
   // Lines those fonts cannot write are drawn as outlines.
   const outlined = [...new Set(sheets.flatMap((sheet) => sheet.primitives.flatMap((p) => (p.kind === "text" && drawing.outlines?.has(p.text) ? [p.text] : []))))];
+  const outlinedIndex = new Map(outlined.map((text, index) => [text, index]));
   const lineWidth = (text: string) => drawing.outlines?.get(text)?.width ?? sheetTextWidth(text);
   // 1 catalog, 2 pages, 3 font, 4 info, then a page and its content for each sheet, then three for each East Asian font, then the outlined lines.
   const pageId = (index: number) => 5 + index * 2;
@@ -923,13 +924,13 @@ export function drawingToPdf(drawing: GeneratedDrawing, language?: string): Uint
   const shapes = outlined.length ? outlinedLinesForPdf(outlined.map((text) => drawing.outlines!.get(text)!), fontId(fontsUsed.length), outlineKey) : null;
   const textLine = (p: Label, height: number) => {
     const x = n(p.at[0] - (p.anchor === "middle" ? lineWidth(p.text) * p.size / 2 : 0)), y = n(height - p.at[1]);
-    const index = outlined.indexOf(p.text);
-    return shapes && index >= 0 ? shapes.draw(index, x, y, p.size * pt) : `BT 1 0 0 1 ${x} ${y} Tm ${pdfTextRuns(p.text, n(p.size), language, fontKey)} ET`;
+    const index = outlinedIndex.get(p.text);
+    return shapes && index !== undefined ? shapes.draw(index, x, y, p.size * pt) : `BT 1 0 0 1 ${x} ${y} Tm ${pdfTextRuns(p.text, n(p.size), language, fontKey)} ET`;
   };
   const streams = sheets.map((sheet) => sheet.primitives.map((p) => p.kind === "line"
     ? `${n(p.width)} w [${(p.dash ?? []).map(n).join(" ")}] 0 d ${n(p.a[0])} ${n(sheet.height - p.a[1])} m ${n(p.b[0])} ${n(sheet.height - p.b[1])} l S`
     : textLine(p, sheet.height)).join("\n") + "\n");
-  const fonts = ["/F1 3 0 R", ...fontsUsed.map((font, index) => `/${fontKey(font)} ${fontId(index)} 0 R`), ...(shapes ? [`/${outlineKey} ${fontId(fontsUsed.length)} 0 R`] : [])].join(" ");
+  const fonts = ["/F1 3 0 R", ...fontsUsed.map((font, index) => `/${fontKey(font)} ${fontId(index)} 0 R`), ...(shapes?.fonts ? [shapes.fonts] : [])].join(" ");
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>",
     `<< /Type /Pages /Kids [${sheets.map((_, index) => `${pageId(index)} 0 R`).join(" ")}] /Count ${sheets.length} >>`,

@@ -1,6 +1,7 @@
+import { unzlibSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { drawingToPdf, generateDrawing, type DrawingLabels } from "@/lib/drawingExport";
-import { canvasLinePainter, drawingTextOutliner, type LinePainter } from "@/lib/drawingTextOutlines";
+import { canvasLinePainter, drawingTextOutliner, outlinedLinesForPdf, type LinePainter } from "@/lib/drawingTextOutlines";
 import { MESSAGES_AR as ar } from "@/lib/messages.ar";
 
 const corners = [-20, 20].flatMap((x) => [-6, 6].flatMap((y) => [-10, 10].map((z) => [x, y, z] as [number, number, number])));
@@ -171,5 +172,29 @@ describe("Audit gp35r-F cross-read regressions", () => {
       paint("\u26a0\ufe0f 1\ufe0f\u20e3", 48, false);
       expect(drawn).toEqual(["\u26a0\ufe0e 1\ufe0e\u20e3"]);
     });
+  });
+
+  it("formats tiny outline scales without PDF-illegal scientific notation, omits empty Type3 fonts, and keeps all >255 distinct characters", () => {
+    const tiny = outlinedLinesForPdf([{ width: 1, path: "0 0 m 10 0 l 10 10 l h", bounds: [0, 0, 10, 10], letters: "A" }], 10, "F2");
+    const cmd = tiny.draw(0, "10", "10", 0.001);
+    expect(cmd).not.toMatch(/\de-\d/i);
+    expect(cmd).toContain("q 0.0000005 0 0 0.0000005 10 10 cm");
+
+    const empty = outlinedLinesForPdf([{ width: 0, path: "", bounds: [0, 0, 0, 0], letters: "" }], 10, "F2");
+    expect(empty.objects.join("\n")).not.toContain("/FirstChar 1 /LastChar 0");
+    expect(empty.objects.join("\n")).not.toContain("/Differences [1 ]");
+    expect(empty.resources).toBe("/L1 10 0 R");
+
+    const chars300 = Array.from({ length: 300 }, (_, i) => String.fromCodePoint(0x4e00 + i)).join("");
+    const many = outlinedLinesForPdf([{ width: 300, path: "0 0 m 10 0 l 10 10 l h", bounds: [0, 0, 10, 10], letters: chars300 }], 10, "F2");
+    const unpacked = many.objects.flatMap((obj) => {
+      const m = obj.match(/\/FlateDecode \/Length (\d+) >>\nstream\n/);
+      if (!m) return [];
+      return [new TextDecoder().decode(unzlibSync(Uint8Array.from(obj.slice(m.index! + m[0].length, m.index! + m[0].length + Number(m[1])), (c) => c.charCodeAt(0))))];
+    }).join("\n");
+    // Both the first (U+4E00) and the 300th (U+4F2B) distinct character must be in ToUnicode.
+    expect(unpacked).toContain("<4E00>");
+    expect(unpacked).toContain("<4F2B>");
+    expect(many.draw(0, "0", "0", 10)).toContain("/F2_1 2000 Tf");
   });
 });
