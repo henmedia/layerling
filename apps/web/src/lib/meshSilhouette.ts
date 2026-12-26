@@ -1,6 +1,8 @@
 import type { ManifoldToplevel } from "manifold-3d";
 import type { MeshData, Vec3 } from "@/lib/editorMeshCore";
 import { closedMeshSolid } from "@/lib/editorBooleans";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { freeManifold, noteManifoldFault } from "@/lib/manifoldHandle";
 import { closeSmallMeshHoles } from "@/lib/meshHoleFill";
 
 /** One closed loop of an outline seen from above, in the plate's x and z. */
@@ -13,9 +15,10 @@ const SILHOUETTE_SIMPLIFY = 0.005;
  * The outline of a closed body of loose triangles (x, y up, z) seen from above, as the kernel works it out: the union of all
  * its triangles laid flat, holes and all (Discussion #1366). An imported Benchy showed under a sketch as the strip of keel it
  * stands on, a small piece of the boat, where the boat seen from above is what one draws round. Null when the kernel does not
- * take the triangles as a closed body, or nothing is left.
+ * take the triangles as a closed body, or nothing is left. Null as well when the kernel broke on it, which is noted with
+ * `what`, the mesh (noteManifoldFault): the caller tells the two apart by manifoldFaults.
  */
-export function meshTopSilhouette(runtime: ManifoldToplevel, positions: ArrayLike<number>): SilhouetteLoop[] | null {
+export function meshTopSilhouette(runtime: ManifoldToplevel, positions: ArrayLike<number>, what?: object): SilhouetteLoop[] | null {
   const count = positions.length - (positions.length % 9);
   if (count < 9) return null;
   const vertices: Vec3[] = [];
@@ -29,7 +32,9 @@ export function meshTopSilhouette(runtime: ManifoldToplevel, positions: ArrayLik
       const candidate = closedMeshSolid(runtime, mesh);
       owned.push(candidate);
       return candidate.status() === "NoError" && candidate.numTri() >= 1 ? candidate : null;
-    } catch {
+    } catch (error) {
+      // No refusal: a kernel whose memory broke is not asked for the capped mesh as well.
+      if (isKernelMemoryFault(error)) throw error;
       return null;
     }
   };
@@ -56,12 +61,13 @@ export function meshTopSilhouette(runtime: ManifoldToplevel, positions: ArrayLik
       .filter((polygon) => polygon.length >= 3)
       .map((polygon) => polygon.map(([x, z]) => ({ x, z })));
     return loops.length ? loops : null;
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error, what);
     return null;
   } finally {
     [...new Set(owned)].reverse().forEach((object) => {
       try {
-        object.delete();
+        freeManifold(object);
       } catch {
         // Already gone.
       }
