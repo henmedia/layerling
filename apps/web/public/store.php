@@ -436,8 +436,8 @@ function is_teacher(): bool
 /** The rest of a path that goes into the students' folder (".users/anna" gives "anna"), or null when it does not. */
 function students_path_rest(string $requested): ?string
 {
-    $segments = explode('/', trim(trim(str_replace(chr(92), '/', $requested)), '/'));
-    if (trim($segments[0]) !== STUDENTS_FOLDER) {
+    $segments = explode('/', trim(js_trim(str_replace(chr(92), '/', $requested)), '/'));
+    if (js_trim($segments[0]) !== STUDENTS_FOLDER) {
         return null;
     }
     return implode('/', array_slice($segments, 1));
@@ -2329,7 +2329,7 @@ function handle_save(string $root, string $folder): void
     // The same for a design whose name holds a wide space from before those counted as spaces: it is opened under
     // that name and saved back under the name written today, checked against the revision of the one opened.
     $nameOnDisk = existing_project_file_name($requestedFileName);
-    $savedBefore = preg_match('/\.skf$/iD', trim($requestedFileName)) === 1
+    $savedBefore = preg_match('/\.skf$/iD', js_trim($requestedFileName)) === 1
         || ($nameOnDisk === $requestedFileName && $nameOnDisk !== $fileName);
     // "Box.LYL" is saved back as "Box.lyl". A file system that ignores case finds the same file under both names: then
     // it is written over like any other, with one lock, and nothing is removed afterwards - that would be the design
@@ -2992,21 +2992,7 @@ if ($method === 'GET' && ($_GET['embedHost'] ?? '') === '1') {
     send_json(['embedHostOrigins' => embed_host_origins()]);
 }
 
-$root = store_root();
-
-if ($root === null && is_dir(store_base_path())) {
-    // The folder is there, but a signed-in user's own folder in it could not be made (LAYERLING_USER_HEADER):
-    // the web server cannot write to it, which "create a folder" would not explain.
-    $notWritable = configured_store_path() !== null
-        ? 'The folder named in LAYERLING_SHARED_PROJECTS_DIR exists but the web server cannot write to it.'
-        : 'The "' . STORE_DIRECTORY . '" folder exists but the web server cannot write to it.';
-    if ($method === 'GET' && !isset($_GET['fileName'])) {
-        send_json(['enabled' => true, 'projects' => [], 'error' => $notWritable], 500);
-    }
-    fail($notWritable, 500);
-}
-
-if ($root === null) {
+if (!is_dir(store_base_path())) {
     // Not an error: the folder is the switch, and it is off.
     if ($method === 'GET') {
         send_json([
@@ -3018,18 +3004,6 @@ if ($root === null) {
         ]);
     }
     fail('Shared project storage is disabled', 404);
-}
-
-if (!is_writable($root)) {
-    if ($method === 'GET' && !isset($_GET['fileName'])) {
-        send_json([
-            'enabled'  => true,
-            'projects' => [],
-            'error'    => configured_store_path() !== null
-                ? 'The folder named in LAYERLING_SHARED_PROJECTS_DIR exists but the web server cannot write to it.'
-                : 'The "' . STORE_DIRECTORY . '" folder exists but the web server cannot write to it.',
-        ], 500);
-    }
 }
 
 if ($method === 'OPTIONS') {
@@ -3051,6 +3025,32 @@ if ($method === 'POST' && !same_origin()) {
         || (($_GET['copyTo'] ?? '') !== '')
         || (($_GET['renameFileTo'] ?? '') !== '');
     fail($isMutation ? 'Shared projects only accept same-origin changes' : 'Shared projects only accept same-origin saves', 403);
+}
+
+$root = store_root();
+
+if ($root === null) {
+    // The folder is there, but a signed-in user's own folder in it could not be made (LAYERLING_USER_HEADER):
+    // the web server cannot write to it, which "create a folder" would not explain.
+    $notWritable = configured_store_path() !== null
+        ? 'The folder named in LAYERLING_SHARED_PROJECTS_DIR exists but the web server cannot write to it.'
+        : 'The "' . STORE_DIRECTORY . '" folder exists but the web server cannot write to it.';
+    if ($method === 'GET' && !isset($_GET['fileName'])) {
+        send_json(['enabled' => true, 'projects' => [], 'error' => $notWritable], 500);
+    }
+    fail($notWritable, 500);
+}
+
+if (!is_writable($root)) {
+    if ($method === 'GET' && !isset($_GET['fileName'])) {
+        send_json([
+            'enabled'  => true,
+            'projects' => [],
+            'error'    => configured_store_path() !== null
+                ? 'The folder named in LAYERLING_SHARED_PROJECTS_DIR exists but the web server cannot write to it.'
+                : 'The "' . STORE_DIRECTORY . '" folder exists but the web server cannot write to it.',
+        ], 500);
+    }
 }
 
 ensure_store_guard($root);
