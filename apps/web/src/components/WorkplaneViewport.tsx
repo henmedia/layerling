@@ -90,7 +90,7 @@ import { rememberCameraView, useDesignViews } from "@/components/workplane/camer
 import { timedCameraDamping } from "@/lib/cameraInertia";
 import { applyCameraReach, boxInSceneReach, CAMERA_FOV, cameraMaxDistanceOf, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, keepCameraSound, panCameraTo, pictureBounds, presentationCameraOf, resetCamera, restorePresentationCamera, SCENE_REACH_LIMIT, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, viewDistanceOf, withinSceneReach, zoomCameraBy, type PresentationCameraSnapshot } from "@/components/workplane/cameraRig";
 import { goBackFromHeldView, holdView, letGoOfView, type HeldView } from "@/components/workplane/viewLock";
-import { hideViewAids, openTurnPictures, readTargetUpright, showWholeDesign } from "@/components/workplane/turnPictures";
+import { captureCleanImage, openTurnPictures, showWholeDesign } from "@/components/workplane/turnPictures";
 import type { TurnPictures } from "@/lib/turnRecording";
 import { applyViewCentre, glideInset, lensMayGlide, MAX_COVERED_SHARE, watchViewCover, withLensCentred, cameraRightInset } from "@/components/workplane/viewCentre";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
@@ -5223,25 +5223,28 @@ export function WorkplaneViewport({
         } finally {
           leftOut.forEach((object) => { object.visible = true; });
           if (leftOut.length) state.needsRender = true;
-          showViewAgain?.();
-          if (framed) {
-            state.camera.position.copy(saved.position);
-            state.controls.target.copy(saved.target);
-            state.camera.up.copy(saved.up);
-            state.camera.zoom = saved.zoom;
-            state.focusReach = saved.reach;
-            state.cameraTurn = saved.turn;
-            state.controls.maxDistance = saved.maxDistance;
-            state.controls.minZoom = saved.minZoom;
-            state.controls.maxZoom = saved.maxZoom;
-            state.sceneSpan = saved.sceneSpan;
-            state.camera.lookAt(saved.target);
-            state.camera.updateProjectionMatrix();
-            fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
-            state.camera.updateMatrixWorld();
-            state.needsRender = true;
+          try {
+            showViewAgain?.();
+          } finally {
+            if (framed) {
+              state.camera.position.copy(saved.position);
+              state.controls.target.copy(saved.target);
+              state.camera.up.copy(saved.up);
+              state.camera.zoom = saved.zoom;
+              state.focusReach = saved.reach;
+              state.cameraTurn = saved.turn;
+              state.controls.maxDistance = saved.maxDistance;
+              state.controls.minZoom = saved.minZoom;
+              state.controls.maxZoom = saved.maxZoom;
+              state.sceneSpan = saved.sceneSpan;
+              state.camera.lookAt(saved.target);
+              state.camera.updateProjectionMatrix();
+              fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
+              state.camera.updateMatrixWorld();
+              state.needsRender = true;
+            }
+            if (turned.length) turnTagsShown(state, turned);
           }
-          if (turned.length) turnTagsShown(state, turned);
         }
       }));
     };
@@ -5330,62 +5333,7 @@ export function WorkplaneViewport({
      * Hilfslinien, auf Wunsch ohne Hintergrund. Gezeichnet wird in ein eigenes
      * Bild mit doppelter Aufloesung; der Bildschirm bleibt, wie er ist.
      */
-    window.layerlingCaptureImage = ({ plate = true, transparent = false, scale = 2 } = {}) => {
-      const canvas = state.renderer.domElement;
-      const cssWidth = Math.max(1, canvas.clientWidth);
-      const cssHeight = Math.max(1, canvas.clientHeight);
-      const factor = Math.max(0.25, Math.min(scale, 4096 / Math.max(cssWidth, cssHeight)));
-      const width = Math.round(cssWidth * factor);
-      const height = Math.round(cssHeight * factor);
-      const target = new THREE.WebGLRenderTarget(width, height, { samples: 4, stencilBuffer: true });
-      target.texture.colorSpace = THREE.SRGBColorSpace;
-      const showAids = hideViewAids(state, state.camera, plate);
-      const background = state.scene.background;
-      const clearColor = state.renderer.getClearColor(new THREE.Color());
-      const clearAlpha = state.renderer.getClearAlpha();
-      if (transparent) {
-        state.scene.background = null;
-        state.renderer.setClearColor(0x000000, 0);
-      }
-      return centredPicture(() => withColorPreviewSuspended(state, () => {
-        try {
-          fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
-          state.camera.updateMatrixWorld();
-          state.renderer.setRenderTarget(target);
-          renderFrame(state);
-          const pixels = new Uint8Array(width * height * 4);
-          const out = document.createElement("canvas");
-          out.width = width;
-          out.height = height;
-          const context = out.getContext("2d");
-          if (!context) return "";
-          const image = context.createImageData(width, height);
-          readTargetUpright(state.renderer, target, pixels, image.data);
-          // Blended over nothing, a see-through pixel (the plate, a smoothed
-          // edge) comes back with its colour already multiplied by its alpha -
-          // darker. A PNG wants the colour itself.
-          if (transparent) {
-            const data = image.data;
-            for (let index = 0; index < data.length; index += 4) {
-              const alpha = data[index + 3];
-              if (alpha === 0 || alpha === 255) continue;
-              data[index] = Math.min(255, Math.round(data[index] * 255 / alpha));
-              data[index + 1] = Math.min(255, Math.round(data[index + 1] * 255 / alpha));
-              data[index + 2] = Math.min(255, Math.round(data[index + 2] * 255 / alpha));
-            }
-          }
-          context.putImageData(image, 0, 0);
-          return out.toDataURL("image/png");
-        } finally {
-          state.renderer.setRenderTarget(null);
-          target.dispose();
-          state.scene.background = background;
-          state.renderer.setClearColor(clearColor, clearAlpha);
-          showAids();
-          state.needsRender = true;
-        }
-      }));
-    };
+    window.layerlingCaptureImage = (options) => captureCleanImage(state, options);
     // The turntable's turn as pictures for a video or a GIF (Discussion #3031). The one on the screen waits meanwhile.
     window.layerlingTurnPictures = (side, onlyIds) => {
       const pictures = openTurnPictures(state, side, onlyIds);
