@@ -316,7 +316,11 @@ Anda melukis dua perkara pada helaian yang sama:
 
 - **Laluan** sebagai {{ui:sketch.construction}}: hidupkannya dan lukis garisan atau lengkung, satu rantaian, terbuka atau tertutup (rantaian tertutup menghasilkan gegelang). Laluan terletak rata dalam satah lakaran.
 
+![Lakaran untuk sapuan: keratan rentas sebagai garis luar tertutup, laluan sebagai garisan pembinaan putus-putus.](shot:sweep-sketch)
+
 Lukis keratan berhampiran hujung laluan tempat ia patut bermula; laluan bermula pada hujung yang paling hampir dengannya. Kemudian klik {{ui:sketch.finishSweep}}. Bucu daripada bahagian lurus menjadi sambungan temu serong (mitre), lengkung kekal licin, dan keratan kekal tegak sepanjang jalan. Jasadnya tepat, seperti yang tersemperit: fillet, serong dan eksport STEP berfungsi padanya. Jika garisan luar tertutup atau laluan tiada, atau terdapat beberapa laluan yang berasingan, layerling akan menyatakannya. Dengan {{ui:inspector.editSketch}} anda boleh kembali ke lakaran dan mengubah keratan atau laluan. Anda juga boleh mengimport laluan terus daripada SVG dengan {{ui:sketch.importSvgConstruction}} (garis terbuka dibenarkan) dan keratan rentas dengan {{ui:sketch.importSvg}}, kedua-duanya pada saiz daripada fail.
+
+![Jasad yang siap: keratan berongga mengikut laluan, dengan sambungan serong pada setiap sudut.](shot:sweep-body)
 
 **Keratan yang berubah saiz: {{ui:sketch.sweepEndSize}}.** Medan di bahagian atas, di sebelah menu untuk tepi pada laluan, menyatakan betapa besarnya keratan di hujung laluan, dalam peratus daripada permulaannya. 30 mengecil ke hujung, untuk tanduk, cangkuk atau dahan; 150 melebar, untuk corong atau muncung; 100 mengekalkan saiznya. Keratan berubah secara sekata di sepanjang laluan dan mengelilingi bahagian tengahnya, jadi tiub bulat kekal berpusat pada laluannya; apabila tepi kiri atau kanannya berada pada laluan, tepi itu kekal di situ. Dinding keratan berongga berubah dalam nisbah yang sama. Laluan mestilah terbuka dan sama ada diperbuat daripada garisan lurus sahaja, yang bucunya menjadi temu serong, atau daripada garisan dan lengkung yang bersambung tanpa bucu tajam. Di sepanjang lengkok, saiz berubah tepat mengikut panjang; di sepanjang lengkung lain, ia boleh mendahului atau ketinggalan sedikit di pertengahan, dan kembali tepat di penghujungnya.
 

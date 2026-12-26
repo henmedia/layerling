@@ -96,6 +96,8 @@ Dele, der skal kunne bevæge sig efter print - en flexi-drage, et hængsel print
 
 Hver linje nævner de to dele og, ved en spalte, dens bredde og hvor den ligger: {{ui:clearance.direction.side}} (i samme lag) eller {{ui:clearance.direction.layer}} (over eller under: der kan sliceren kun lade hele lag stå frie, så en spalte tyndere end ét lag lukker). Klik på en linje: kameraet kører derhen, begge dele får en kontur, og en linje med tallet markerer det smalleste sted. Par, der ligger mere end 5 mm fra hinanden, vises ikke. Intet i designet ændres: tjekket gemmer intet og efterlader intet at fortryde.
 
+![Tjek af spillerum: den ene stift har kun 0,20 mm plads og sidder for stramt, den anden passer.](shot:clearance-check)
+
 {{ui:clearance.threshold}} starter ved 0,3 mm; 0,3 er stramt, 0,4 almindeligt ved print-in-place. Ændres det, sorteres listen straks igen uden nyt tjek, og browseren husker værdien. {{ui:clearance.splitParts}} (slået til fra start) tjekker også de adskilte dele af ét objekt mod hinanden: en flexi-drage eller et hængsel importeret som én STL er ét objekt, men leddene er adskilte dele. De står i listen som "Navn · Del 2". En del i et hulrum i en anden, en kugle i et bur, er en del for sig.
 
 Ændrer du designet, mens vinduet er åbent, viser det {{ui:clearance.stale}}; klik på det eller på {{ui:clearance.checkAgain}}. [[Esc]] eller {{ui:clearance.close}} lukker vinduet. Også skalering ændrer afstandene: en flexi-model skaleret til 70 % beholder kun 70 % af sit spillerum, så tjek igen efter skalering.
@@ -135,6 +137,8 @@ Et referencepunkt er et bart mærke i rummet, som en blyantsmarkering eller et l
 ## Referencebilleder
 
 Et referencebillede er et billede at rette dele ind efter: læg et foto af et printkort i bunden af dets kasse, og placer afstandsstykker, huller og udskæringer til stik lige oven på det. Det er en hjælpelinje, ikke en form: det bliver aldrig printet eller eksporteret (STL, 3MF, OBJ, STEP, SVG), aldrig en del af en gruppe, en samling eller et snit, og printestimatet tæller det ikke med.
+
+![Billedet af et printkort som referencebillede på arbejdsplanet med fire afstandsstykker på hjørnerne.](shot:reference-image)
 
 - Åbn {{ui:editor.import}} og vælg {{ui:import.referenceImage}}, derefter et PNG-, JPG-, WebP-, GIF- eller BMP-billede. Det lægges på arbejdsplanet - på pladen eller på den flade, du satte arbejdsplanet på - med den længste side 100 mm, 40 % gennemsigtigt.
 - Flyt, drej og skaler det med håndtagene som enhver form. En form foran det vælges først, så arbejde oven på det griber ikke billedet.

@@ -96,6 +96,8 @@ Podržte [[Alt]] a klikněte na bod, chcete-li mezeru zadat sami, třeba 5 mm: t
 
 {{ui:editor.tool.mirror}}, [[M]] nebo příkaz v místní nabídce, převrátí výběr podle roviny: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} nebo {{ui:mirror.topBottom}}. Klikněte na odpovídající šipku osy. Pro souměrný díl stačí vytvořit polovinu, zkopírovat ji a kopii zrcadlit. Každá dvojice šipek a její čárkovaná čára má barvu své osy: červenou pro vlevo/vpravo, zelenou pro vpředu/vzadu a modrou pro nahoře/dole.
 
+![Zrcadlení: každá ze tří dvojitých šipek zrcadlí výběr podél své osy.](shot:mirror)
+
 Když jsou vybrané dva nebo více tvarů, klikněte nejprve na jeden z nich jako na referenci: zůstane na místě a nezrcadlí se, zatímco ostatní vybrané tvary se ozrcadlí přes rovinu procházející jeho středem (najetí na šipku zobrazí náhled). Druhé kliknutí na stejný tvar referenci zruší, kliknutí na jiný vybraný tvar vybere ten. Zamčený tvar ve výběru je referencí sám o sobě.
 
 ## Otáčení a střed otáčení
@@ -217,6 +219,8 @@ Malíři figurek vkládají do spojů vícedílné figurky malé kulaté magnety
 2. Klikněte na místo, rovnou plochu nebo vnější stěnu válce či trubky, jako u závitové vložky. Kroužek ukazuje kapsu: zelený, když má díl vedle 1 mm stěny a za ní hloubku, červený, když ne, s důvodem. Táhněte jím, zadejte jeho polohu nebo jej dejte doprostřed plochy.
 3. {{ui:magnetPocket.both}} (zpočátku zapnuto) hledá díl, který v tom místě přiléhá k ploše, nejvýš 1 mm daleko: druhou polovinu spoje, postavenou tak, jak pasuje. Dostane stejnou kapsu naproti, aby se magnety potkaly; ukáže ji druhý kroužek a řádek řekne, proč díl kapsu nedostane. Chcete-li se dostat k ploše, kterou zakrývá druhý díl, skryjte jej: kapsu přesto dostane. Zůstane skrytý, dokud ho znovu nezobrazíte.
 4. Teprve {{ui:magnetPocket.apply}} kapsy vyřízne. {{ui:threadInsert.repick}} vybere jiné místo. Potom nástroj zůstane na dílu otevřený pro další kapsu, v této nebo jiné velikosti, takže všechny magnety jednoho dílu uděláte najednou; každá kapsa je samostatný krok pro zpět. {{ui:threadInsert.done}} nebo [[Esc]] ho zavře. Když není nic vybráno, nástroj počká, až na díl kliknete.
+
+![Okno kapsy na magnet: kroužek ukazuje místo pro magnet a průhledný válec nahoře dostane stejnou kapsu.](shot:magnet-pocket)
 
 Každá kapsa je obyčejný otvor sloučený se svým dílem; {{ui:editor.tool.ungroup}} jej uvolní. Před vtlačením přiložte každý pár magnetů k sobě, aby se přitahoval, a označte vnější stranu. Nástroj Rozdělit má magnety také jako spojku. AI udělá totéž přes `layerling_magnet_pocket` (viz kapitola [AI s MCP](chapter:ai-with-mcp)).
 

@@ -74,6 +74,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - **{{ui:inspector.slope}}：** 讓頂部朝一端傾斜下降。{{ui:prop.slopeSide}} 選擇哪一端，{{ui:prop.slopeEnd}} 或 {{ui:prop.slopeAngle}} 決定降多低，{{ui:prop.slopeCurve}} 決定頂部是直的（0）、向上鼓起（大於 0）還是下凹（小於 0）。另一端保持實體的高度，除非 {{ui:prop.slopeFrom}} 設為 {{ui:slope.from.middle}}：此時兩端會從中間均勻下降。{{ui:prop.sideDrop}} 會降低兩條較長的邊，中間則保持原有高度。設定後，低端頂部會出現一個橘色圓點，像高度一樣上下拖曳即可調整。這可以做出沿長度方向降低的屋頂、坡道或斜切的管端。
 - **{{ui:inspector.narrow}}：** 從上方看，讓兩條長邊均勻地朝一端收攏，使該端留在中央。{{ui:prop.narrowSide}} 選擇哪一端，{{ui:prop.narrowEnd}} 設定該端寬度（0 為尖端），{{ui:prop.narrowStart}} 設定收窄沿長度從哪裡開始（寬端為 0 %，中間為 50 %），{{ui:prop.slopeCurve}} 決定兩側是直的（0）、像船頭一樣向外鼓（大於 0）還是向內收（小於 0）。它的橘色圓點位於窄端側面，可橫向拖曳。與 {{ui:inspector.slope}} 搭配使用，可以做出同時向下傾又向內收的船頭或屋脊。
 
+![兩個長方體：藍色的頂面向前傾斜，橙色的向兩端逐漸變窄。](shot:slope-and-narrow)
+
 ![一個由橘色方塊、藍色銷釘和孔組成的群組，被挖成單一實體。開啟多色後，銷釘保持藍色、方塊保持橘色，孔壁則採用方塊的顏色。](shot:group-multicolor)
 
 錐度與扭曲適用於大多數基本形狀。齒輪、螺紋、彈簧、Gridfinity、鉸鏈、角錐、彎管、淚滴孔、接口開口、螺絲頭刀具、花瓶、放樣、名牌與標尺等專用形狀不支援：它們有自己固定的尺寸，或者像角錐那樣本來就有自己的頂部。
@@ -322,6 +324,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 花瓶設定上方的 {{ui:inspector.vaseDraw}} 會在工作區上方開啟一個獨立的大視窗：在裡面以真實公釐親手繪製花瓶。拖曳標題列可移動視窗，拖曳角落可放大；檢視中的花瓶會跟隨每一次更改。{{ui:vaseDraw.tabProfile}} 從側面顯示花瓶：拖曳各點，最上面的點決定高度，最寬的點決定直徑；{{ui:vaseDraw.handle}} 給點一個角度，{{ui:vaseDraw.corner}} 讓它成為折角。{{ui:vaseDraw.tabSection}} 從上方顯示截面，{{ui:prop.vaseDrawSymmetry}} 會鏡像或重複你畫的內容。{{ui:vaseDraw.tabTwist}} 把旋轉畫成一條沿高度的曲線。繪圖軟體的 SVG 檔案可以成為截面或瓶身形狀，樣品花瓶的網格（STL、3MF、OBJ）可以成為瓶身形狀。可以把花瓶照片放在繪圖後面描繪，或用 {{ui:vaseDraw.takeOutline}} 擷取它的輪廓。{{ui:vaseDraw.trace}} 用設定做同樣的事：{{ui:vaseDraw.traceThreshold}} 決定實體要多明顯地與背景區分，{{ui:vaseDraw.tracePoints}}（3 到 40）和 {{ui:vaseDraw.traceCorners}}；新的瓶身形狀先以紅色顯示在照片上，按 {{ui:vaseDraw.traceApply}} 後成為花瓶的形狀。花瓶放在雜亂背景前（書架、房間）時，搜尋找不到它；這時用 **{{ui:vaseDraw.traceLasso}}** 抓住它：圍繞花瓶大致點擊，兩次點擊之間線條會自動沿邊緣走，點擊第一個點、按兩下或按 [[Enter]] 閉合。瓶身形狀隨後來自套索；{{ui:vaseDraw.traceLassoOff}} 讓搜尋重新尋找。滑鼠拖曳一次就是一步復原；拖曳時，檢視會粗略顯示花瓶。
 
+![繪製花瓶的視窗：毫米方格上帶有點的輪廓，旁邊是所選點的輸入欄位。](shot:vase-drawing)
+
 {{ui:inspector.vaseForm}}卡片頂部的{{ui:vase.purpose}}說明這個形體的用途：{{ui:shape.vase}}或{{ui:vase.purposePot}}（形狀庫裡也有花盆自己的圖塊）。花盆有自己的造型（{{ui:vase.profilePotClassic}}、{{ui:vase.profilePotTub}}、{{ui:vase.profilePotBowl}}）、真正的盆壁、排水孔和托盤，還有一張{{ui:vase.purposePot}}卡片，放著與它相關的一切。用{{ui:prop.vaseDrainHoles}}可以開啟或關閉這些孔；它下面的各列設定孔的數量和寬度。{{ui:prop.vaseDrainCenter}}在中間開一個單獨設定大小的孔；{{ui:prop.vaseDrainAround}}排在可調的{{ui:prop.vaseDrainRing}}上（為 0 時依底部大小選擇），從{{ui:prop.vaseDrainStartAngle}}開始。放不下的孔會被省去，檢查會說明原因。原因也會直接顯示在孔的設定項下方。{{ui:prop.vaseSaucer}}提供花盆所站的托盤，可選{{ui:vase.saucerFormPlate}}或{{ui:vase.saucerFormHug}}，水平的，或帶{{ui:prop.vaseSaucerRise}}，環抱半個花盆；{{ui:vase.saucerDocked}}是齊平裝在花盆下方、向下延續其輪廓的碗，用銷釘或磁鐵固定。{{ui:prop.vaseInnerPot}}加入一個底部有孔、澆水時可取出的內盆；即使花盆有鰭片或拱形，它也與內壁保持距離。{{ui:prop.vaseWallMount}}給花盆一個帶導軌的平背，並產生一個鎖在牆上的支架；花盆從上方插入，擋住螺絲。{{ui:vase.partsAssemble}}把托盤、內盆、蓋子或支架組裝在花盆周圍，查看是否合適，並互相檢查：卡片會列出每一對相互穿插的零件，或顯示{{ui:vase.assemblyFits}}{{ui:inspector.vasePartsMake}}會把它們重新擺開以便列印。
 
 {{ui:vase.purpose}}下的第三個選項是{{ui:prop.vaseLamp}}（形狀庫裡也有它自己的圖塊）。它有無需支撐即可列印的燈罩造型（{{ui:vase.profileShadeCone}}、{{ui:vase.profileShadeBell}}、{{ui:vase.profileShadeDome}}、{{ui:vase.profileShadeLantern}}、{{ui:vase.profileShadeDrum}}）、薄壁和燈座支架：設定{{ui:prop.vaseLampSpokes}}後，燈座周圍的板變成由輻條撐起的圓環，讓光線和熱空氣通過。{{ui:vase.lampOnBase}}把無底的燈罩放在一個單獨的底座上，底座裡裝 LED 圓片或螺口燈座（{{ui:prop.vaseLampBaseShape}}、{{ui:prop.vaseLampBaseHeight}}、{{ui:prop.vaseLampBaseRibs}}）；電線從底腳後面引出。{{ui:vase.lampWall}}做成壁燈：燈罩的前半部分帶平背，另有一塊帶螺絲孔的背板作為單獨零件。{{ui:prop.vaseLampBulb}}把常見燈泡（或你自己的尺寸）放進燈罩比對：列印檢查會說明它能否放下以及離罩壁有多近。在切片軟體的花瓶模式下，燈罩立在底座上或 LED 燈餅上方，列印時不帶底層。
@@ -422,6 +426,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 {{ui:shape.houseRoof}}是給模型房屋用的現成屋頂，位於{{ui:library.section.architecture}}。它以平整的底面著地，列印時不需要支撐，放到牆上即可。{{ui:houseRoof.type}}可選{{ui:houseRoof.type.gable}}、{{ui:houseRoof.type.hip}}（方形房屋上就是金字塔形）、{{ui:houseRoof.type.halfHip}}、下部較陡的{{ui:houseRoof.type.gambrel}}和{{ui:houseRoof.type.mansard}}，以及{{ui:houseRoof.type.shed}}。
 
+![六種屋頂類型並排放置。](shot:house-roofs)
+
 在{{ui:houseRoof.length}}和{{ui:houseRoof.width}}中輸入從牆外側量得的房屋尺寸：{{ui:houseRoof.overhang}}會加在四周，{{ui:houseRoof.pitch}}決定高度。也可以用控制點改變大小，坡度會跟著變。
 
 屋頂是實心的。要在裡面裝燈，請使用{{ui:editor.tool.hollow}}並打開底面。{{ui:inspector.surfaceTexture}}中的{{ui:surfaceTexture.roof}}可以鋪上木瓦或瓦片，老虎窗和煙囪可以放在斜面上。
@@ -456,6 +462,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 ### 格柵平台
 
 {{ui:shape.gratingPlatform}} 是用於模型工業建築的平台或走道，台面是鋼製格柵，四周有扶手。它和附護籠爬梯、入口階梯很搭配。它在 {{ui:library.section.architecture}} 下。它像列印時那樣平躺，產生一個連成一體的實體。{{ui:gratingPlatform.length}}、{{ui:gratingPlatform.width}}、{{ui:gratingPlatform.thickness}} 和 {{ui:gratingPlatform.frame}} 決定台面；格柵會自動填滿邊框內的區域。
+
+![三個鐵道模型零件：附護籠爬梯、入口階梯和帶欄杆的格柵平台。](shot:model-railway-parts)
 
 {{ui:gratingPlatform.grating}} 可選板上浮雕（主條立在 {{ui:gratingPlatform.reliefDepth}} 深的實心底板上，適合很小的比例）或鏤空（條與條之間是真正的開口，全部與邊框相連）。在兩者之間切換時，外輪廓、頂面和扶手保持不變。主條平均分布，所以每個間隙至少為 {{ui:gratingPlatform.gap}}；{{ui:gratingPlatform.barsAlong}} 將圖案旋轉 90°。{{ui:gratingPlatform.minimum}} 下面的一行顯示主條數量、實際間隙和橫條間距，並在鏤空格柵的條或間隙、或者扶手比列印下限還細時發出提醒。
 

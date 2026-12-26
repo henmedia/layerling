@@ -5,6 +5,7 @@ import { requestPersistentStorage } from "@/lib/persistentStorage";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { clearDesignOpening, forgetDesignOpening, markDesignOpening, takeUnfinishedOpening } from "@/lib/openingDesignGuard";
 import { editorAddress } from "@/lib/editorAddress";
+import { designInAddress, hasStartBelow, isFramed, keepStartBelow, layStartBelow, showDesignAddress, showStartAddress } from "@/lib/startPageHistory";
 import { designMatchesQuery, designQuery, nameMatchesQuery } from "@/lib/designSearch";
 import { keepShownSelection, localDesignKey, selectionHasStale, serverDesignKey, toggleDesignSelection } from "@/lib/designSelection";
 import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileSpreadsheet, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, GraduationCap, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, Settings, SlidersHorizontal, Sparkles, Star, Trash2, X } from "lucide-react";
@@ -14,7 +15,7 @@ import { useStartPageFileDrop } from "@/lib/useStartPageFileDrop";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type DragEvent, type FormEvent, type ReactNode, type RefObject } from "react";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { scrollIntoViewSmooth } from "@/lib/scrollIntoView";
-import { modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { modalDialogsInFront, modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { moveMenuFocus } from "@/lib/menuKeys";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { useMovablePanel } from "@/lib/useMovablePanel";
@@ -1333,6 +1334,9 @@ async function orphanedProjectRecords(listedIds: string[]) {
 /** The card pictures read from their own database, so a list read again from localStorage gets them back. */
 const knownDesignThumbnails = new Map<string, string>();
 
+/** An earlier tab in the background answered up to 4.9 s after the start of this one (gp35r-E). */
+const TAB_MAY_CLOSE_MS = 8000;
+
 /** Deleted in this tab or another one; `here`: what this tab deleted, also where the browser had no room for the mark. */
 const isDesignDeleted = (here?: ReadonlySet<string>, marked?: ReadonlySet<string>) => (projectId: string) => (
   Boolean(here?.has(projectId)) || (marked ? marked.has(projectId) : isDesignMarkedDeleted(projectId))
@@ -2004,6 +2008,89 @@ export default function Home() {
   ), []);
   const viewRef = useRef(view);
   viewRef.current = view;
+  // The browser's Back and Forward between the start page and the design above it (lib/startPageHistory.ts).
+  /** The editor's own way to the start page, while it is up: "stay" where it stays, "blur" while a field commits first. */
+  const leaveEditorRef = useRef<((afterBlur?: boolean) => "left" | "stay" | "blur") | null>(null);
+  /** The strip about an earlier tab offers to close this one, which a browser allows only without a second entry. */
+  const closeOfferedRef = useRef(false);
+  /** The user chose "Keep working here" or the browser refused window.close(): the offer will not come again. */
+  const closeDismissedRef = useRef(false);
+  /** Whether the user has already interacted inside the editor, so a deferred layStartBelow has user activation. */
+  const hadEditorInputRef = useRef(false);
+  const tryLayStartBelowRef = useRef(() => {});
+  /** The offer is there or can still come. */
+  const tabMayClose = () => closeOfferedRef.current || (!closeDismissedRef.current && performance.now() < TAB_MAY_CLOSE_MS);
+  const tellCloseOffered = useCallback((offered: boolean, dismissed = false) => {
+    const wasOffered = closeOfferedRef.current;
+    closeOfferedRef.current = offered;
+    if (dismissed) closeDismissedRef.current = true;
+    if ((wasOffered || dismissed) && !offered && hadEditorInputRef.current) tryLayStartBelowRef.current();
+  }, []);
+  /** Whether the start page has already been laid beneath this tab's history, so a hash entry never lays a second one. */
+  const startLaidRef = useRef(false);
+  /** Counts the designs opened, for whoever waits to see whether one did. */
+  const editorsOpenedRef = useRef(0);
+  const historyMovedRef = useRef(() => {});
+  useEffect(() => {
+    if (isFramed()) return;
+    startLaidRef.current = hasStartBelow();
+    let hashAboveDesign = false;
+    const moved = () => {
+      if (hasStartBelow()) startLaidRef.current = true;
+      if (!window.location.hash) hashAboveDesign = false;
+      historyMovedRef.current();
+    };
+    const onHashChange = (event: HashChangeEvent) => {
+      if (designInAddress() === null) {
+        hashAboveDesign = false;
+        return;
+      }
+      if (startLaidRef.current) {
+        keepStartBelow();
+        return;
+      }
+      try {
+        if (event.oldURL && designInAddress(new URL(event.oldURL).search) !== null) hashAboveDesign = true;
+      } catch {
+        hashAboveDesign = true;
+      }
+    };
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      if (hasStartBelow()) startLaidRef.current = true;
+      if ((viewRef.current === "editor") !== Boolean(designInAddress())) historyMovedRef.current();
+    };
+    let later: number | undefined;
+    const firstInput = () => {
+      if (viewRef.current !== "editor") return;
+      hadEditorInputRef.current = true;
+      if (hashAboveDesign) return;
+      if (!tabMayClose() || window.history.length > 1) {
+        layStartBelow();
+        if (hasStartBelow()) startLaidRef.current = true;
+      }
+      // Pressed before it is known whether the offer comes: caught up with then.
+      else if (!closeOfferedRef.current) {
+        window.clearTimeout(later);
+        later = window.setTimeout(firstInput, Math.max(TAB_MAY_CLOSE_MS - performance.now(), 0) + 20);
+      }
+    };
+    tryLayStartBelowRef.current = firstInput;
+    window.addEventListener("popstate", moved);
+    window.addEventListener("hashchange", onHashChange);
+    window.addEventListener("pageshow", onPageShow);
+    window.addEventListener("pointerdown", firstInput, true);
+    window.addEventListener("keydown", firstInput, true);
+    return () => {
+      tryLayStartBelowRef.current = () => {};
+      window.clearTimeout(later);
+      window.removeEventListener("popstate", moved);
+      window.removeEventListener("hashchange", onHashChange);
+      window.removeEventListener("pageshow", onPageShow);
+      window.removeEventListener("pointerdown", firstInput, true);
+      window.removeEventListener("keydown", firstInput, true);
+    };
+  }, []);
   /**
    * A step against a design's server file, run after the one still on its way (save, rename): each reads the file name
    * and revision the step before it left, so an autosave during a rename does not post to the old name, and a rename
@@ -2809,11 +2896,11 @@ export default function Home() {
       // reopening it straight away would crash the page again, so the start page comes first (#1157).
       const name = requestedProject.name;
       void languageReady.then(() => setDashboardNotice(t("notice.designDidNotOpen", { name }), true));
-      window.history.replaceState(null, "", "/");
+      showStartAddress();
     } else if (requestedProjectId && !requestedProject) {
       // A design that is not in this browser (deleted, or the address came from another one) opens no editor without a
       // design, where nothing would be stored: the start page comes, as when such a design is opened from the list.
-      window.history.replaceState(null, "", "/");
+      showStartAddress();
     } else if (params.has("codexBooleanCase") || params.get("editor") === "1") {
       if (requestedProject) {
         setActiveProjectId(requestedProject.id);
@@ -3071,7 +3158,7 @@ export default function Home() {
     setActiveProjectId(null);
     setView("dashboard");
     if (typeof window !== "undefined") {
-      window.history.replaceState(null, "", "/");
+      showStartAddress();
     }
   }, [activeProjectId, projects]);
 
@@ -3149,7 +3236,7 @@ export default function Home() {
           setEditorStarted(false);
           setEditorLoading(false);
           setView("dashboard");
-          window.history.replaceState(null, "", "/");
+          showStartAddress();
           return;
         }
         window.setTimeout(() => clearDesignOpening(safeLocalStorage(), activeProjectId), DESIGN_OPENED_AFTER_MS);
@@ -3218,7 +3305,7 @@ export default function Home() {
         setEditorStarted(false);
         setEditorLoading(false);
         setView("dashboard");
-        window.history.replaceState(null, "", "/");
+        showStartAddress();
       });
     return () => {
       canceled = true;
@@ -3384,7 +3471,7 @@ export default function Home() {
         setProjects(storedProjects);
         setActiveProjectId(null);
         setView("dashboard");
-        window.history.replaceState(null, "", "/");
+        showStartAddress();
         return;
       }
       setProjects(storedProjects.map((project) => (project.id === projectId ? { ...project, updatedAt: Date.now() } : project)));
@@ -3392,11 +3479,13 @@ export default function Home() {
       setProjects((current) => current.map((project) => (project.id === projectId ? { ...project, updatedAt: Date.now() } : project)));
     }
     startEditorTransition();
+    editorsOpenedRef.current += 1;
     setActiveProjectId(projectId);
     setEditorStarted(true);
     setView("editor");
     if (typeof window !== "undefined") {
-      window.history.replaceState(null, "", editorAddress(projectId, options.keepQuery ? window.location.search : undefined));
+      showDesignAddress(editorAddress(projectId, options.keepQuery ? window.location.search : undefined), tabMayClose());
+      if (hasStartBelow()) startLaidRef.current = true;
     }
   };
 
@@ -3776,7 +3865,7 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bareEditorStart, mounted]);
 
-  const openLylProjectFromFile = useCallback(async (file: File, sharedProject?: SharedProject, fileHandle?: LylFileHandle, options?: { name?: string; onSlow?: (message: string) => void; fileRevision?: string }) => {
+  const openLylProjectFromFile = useCallback(async (file: File, sharedProject?: SharedProject, fileHandle?: LylFileHandle, options?: { name?: string; onSlow?: (message: string) => void; fileRevision?: string; openIf?: () => boolean }) => {
     setDashboardNotice(t("notice.validatingFile", { name: file.name }));
     // An opening that does not end said nothing at all: "Validating …" stayed and nothing came (#1639). After a while
     // the notice says which step it is on, and so does the bug report, whose last messages are these.
@@ -3811,12 +3900,14 @@ export default function Home() {
         const message = `${serverPartsLimitText(limit)} ${t("status.serverSaveStopped")}`;
         setDashboardNotice(message, true);
         setOpenedMessage({ projectId: existing.id, text: message, wrong: true });
-        openEditor(existing.id, { allowMissingFromStorage: true });
+        if (!options?.openIf || options.openIf()) openEditor(existing.id, { allowMissingFromStorage: true });
         return { ok: false, message };
       }
-      const writeRevision = existing && !deletedProjectIdsRef.current.has(existing.id) ? await claimStoredWriteRevision(existing.id, now) : now;
+      // Deleted in this tab, or marked as deleted by another one.
+      const deleted = isDesignDeleted(deletedProjectIdsRef.current);
+      const writeRevision = existing && !deleted(existing.id) ? await claimStoredWriteRevision(existing.id, now) : now;
       // If the working copy was deleted while opening the server file, bind to a fresh local id so future saves are not dropped as deleted.
-      const activeExisting = existing && !deletedProjectIdsRef.current.has(existing.id) ? existing : undefined;
+      const activeExisting = existing && !deleted(existing.id) ? existing : undefined;
       const project: DashboardProject = {
         // Der Dateiname sticht den Namen im Paket: Auf der Karte steht der
         // Dateiname, und eine Kopie traegt den des Originals im Paket, bis der
@@ -3839,7 +3930,8 @@ export default function Home() {
       // A file saved with a view opens in it; the working copy of a server design keeps its own. Written before the
       // save: the package it stores, and the one that goes to the server, read these values, and written afterwards
       // they were missing from both until the design was next changed.
-      if (!existing) {
+      // A fresh one in place of a deleted working copy has nothing beside it either, and leaves nothing if it is not stored.
+      if (!activeExisting) {
         putBack = () => { takeBackDesignStorage(project.id); return dropOwnVersion(existing, ownVersion); };
         if (restored.view) writeDesignView(project.id, restored.view);
         if (restored.savedViews) writeSavedViews(project.id, restored.savedViews);
@@ -3848,12 +3940,27 @@ export default function Home() {
         if (restored.description) writeDesignDescription(project.id, restored.description);
         if (restored.cornerRulers) writeCornerRulers(project.id, restored.cornerRulers);
         if (restored.tapeMeasurements) writeTape(project.id, restored.tapeMeasurements);
+        // What was put together from here and the file goes with the bodies, which were too.
+        if (sidesJoined) {
+          writeTape(project.id, sides.tape);
+          writeCornerRulers(project.id, sides.rulers);
+          writeDesignDrawingInfo(project.id, sides.drawing);
+        }
       } else if (sharedProject) {
-        const { undo, whole } = writeJoinedSides(project.id, restored, existing.sharedProject?.revision !== sharedProject.revision, sides, sidesJoined);
+        const { undo, whole } = writeJoinedSides(project.id, restored, activeExisting.sharedProject?.revision !== sharedProject.revision, sides, sidesJoined);
         sidesWhole = whole;
         putBack = () => { undo(); return dropOwnVersion(existing, ownVersion); };
       }
       const saved = await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
+      if (activeExisting && deleted(project.id)) {
+        // Deleted while it was being stored: nothing of it stays, and the file opens as one that has no working copy.
+        putBack = null;
+        beforeOpeningRef.current.delete(project.id);
+        await deleteProjectShapes(project.id).catch(() => undefined);
+        removeDesignStorage([project.id]);
+        projectsRef.current = projectsRef.current.filter((entryProject) => entryProject.id !== project.id);
+        return await openLylProjectFromFile(file, sharedProject, fileHandle, options);
+      }
       markEntryStored(entry, saved);
       putBack = null;
       clearUnsavedProject(project.id, writeRevision);
@@ -3903,7 +4010,7 @@ export default function Home() {
         setOpenedMessage({ projectId: project.id, text: trimmedNotice, wrong: true, historyTrimmed: true });
       }
       warnOfNewerDesign(project.name, restored.savedWithNewerVersion);
-      openEditor(project.id, { allowMissingFromStorage: true });
+      if (!options?.openIf || options.openIf()) openEditor(project.id, { allowMissingFromStorage: true });
       return { ok: true, message };
     } catch (error) {
       await putBack?.();
@@ -3929,7 +4036,7 @@ export default function Home() {
     });
   }, [mounted]);
 
-  const openSharedProject = useCallback(async (sharedProject: SharedProject, heldByCaller = false) => {
+  const openSharedProject = useCallback(async (sharedProject: SharedProject, heldByCaller = false, openIf?: () => boolean) => {
     if (!heldByCaller) {
       if (openingSharedRef.current) return;
       openingSharedRef.current = true;
@@ -3961,11 +4068,11 @@ export default function Home() {
         // A student's design is read, never written (Discussion #2536): it opens as a copy of the teacher's, in their
         // own top folder (or this browser), named after the student, and the student's file stays as it was.
         const student = (live.path ?? "").split("/")[1] ?? "";
-        const opened = await openLylProjectFromFile(file, undefined, undefined, { name: student ? `${live.name} (${student})` : live.name });
+        const opened = await openLylProjectFromFile(file, undefined, undefined, { name: student ? `${live.name} (${student})` : live.name, openIf });
         if (opened.ok) setDashboardNotice(t("notice.openedStudentCopy", { name: live.name, student }));
         return;
       }
-      await openLylProjectFromFile(file, { ...live, revision }, undefined, { fileRevision: named || undefined });
+      await openLylProjectFromFile(file, { ...live, revision }, undefined, { fileRevision: named || undefined, openIf });
     };
     try {
       await readSharedInTurn(sharedProject, read);
@@ -4300,31 +4407,37 @@ export default function Home() {
     let putBack: (() => Promise<void>) | null = null;
     // A save or rename of the working copy still on its way to the server goes first, so the file fetched is the
     // newest, under the name it left (Antigravity round 35).
-    const read = async (live: SharedProject, workingId: string | null) => {
+    // `held`: what was read of a file that is gone from the server by now.
+    const read = async (live: SharedProject, workingId: string | null, held?: { bytes: ArrayBuffer; named?: string; picture: string | null }): Promise<void> => {
       const where = live.path ?? "";
       const fileName = live.fileName;
       const existing = workingId ? projectsRef.current.find((project) => project.id === workingId) : undefined;
-      const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(where, fileName)}`, { cache: "no-store" });
-      if (!response.ok) {
+      const response = held ? null : await fetch(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(where, fileName)}`, { cache: "no-store" });
+      if (response && !response.ok) {
         const payload = await response.json().catch(() => ({})) as { error?: string };
         throw new Error(payload.error ?? t("notice.openSharedFailed"));
       }
-      const named = response.headers.get("etag")?.replace(/^W\//, "").replace(/^"|"$/g, "");
+      const named = held ? held.named : response?.headers.get("etag")?.replace(/^W\//, "").replace(/^"|"$/g, "");
       const revision = named || live.revision;
       const { importLylProject } = await loadLylProject();
-      const restored = (await relieveOverFineCadMeshes(await importLylProject(await response.arrayBuffer()), remeshCadBrepLater)).project;
+      const bytes = held?.bytes ?? await response!.arrayBuffer();
+      const restored = (await relieveOverFineCadMeshes(await importLylProject(bytes), remeshCadBrepLater)).project;
       // The picture lives beside the file on the server and goes with it, so this browser keeps a copy of its own.
       const kept = existing?.thumbnailUrl;
       // Asked for at the revision just fetched: the card's address or the working copy's can name another one (a 404).
-      const picture = isInlineThumbnail(kept) ? kept : await projectThumbnailDataUrl(sharedProjectThumbnailUrl(SHARED_PROJECTS_ENDPOINT, { fileName, path: where, revision })).catch(() => null);
+      const picture = held ? held.picture : isInlineThumbnail(kept) ? kept : await projectThumbnailDataUrl(sharedProjectThumbnailUrl(SHARED_PROJECTS_ENDPOINT, { fileName, path: where, revision })).catch(() => null);
       const now = Date.now();
       // The file on the server goes afterwards: what does not fit beside the files and notes of here would be gone.
       const { limit, ownVersion, ownVersionTrimmed, theirs, state, merged, sides, sidesJoined, file: opened } = await joinedWithHere(existing, restored, named || undefined);
       putBack = () => dropOwnVersion(existing, ownVersion);
       if (limit) throw new Error(serverPartsLimitText(limit));
-      const writeRevision = existing ? await claimStoredWriteRevision(existing.id, now) : now;
+      // Deleted in this tab, or marked as deleted by another one.
+      const deleted = isDesignDeleted(deletedProjectIdsRef.current);
+      const writeRevision = existing && !deleted(existing.id) ? await claimStoredWriteRevision(existing.id, now) : now;
+      // If the working copy was deleted while fetching/reading the server file, bind to a fresh local id so localStorage does not drop it before DELETE.
+      const activeExisting = existing && !deleted(existing.id) ? existing : undefined;
       const project: DashboardProject = {
-        ...(existing ?? newProject(sharedProject.name, projectsRef.current.length, restored.shapes.length, null)),
+        ...(activeExisting ?? newProject(sharedProject.name, projectsRef.current.length, restored.shapes.length, null)),
         createdAt: restored.createdAt,
         updatedAt: writeRevision,
         revision: writeRevision,
@@ -4341,7 +4454,7 @@ export default function Home() {
       const entry: ProjectShapeCacheEntry = { ...state, revision: writeRevision };
       let undoSides: (() => void) | null = null;
       // Before the save, which packs these values with the design.
-      if (!existing) {
+      if (!activeExisting) {
         putBack = () => { takeBackDesignStorage(project.id); return dropOwnVersion(existing, ownVersion); };
         if (restored.view) writeDesignView(project.id, restored.view);
         if (restored.savedViews) writeSavedViews(project.id, restored.savedViews);
@@ -4350,13 +4463,35 @@ export default function Home() {
         if (restored.description) writeDesignDescription(project.id, restored.description);
         if (restored.cornerRulers) writeCornerRulers(project.id, restored.cornerRulers);
         if (restored.tapeMeasurements) writeTape(project.id, restored.tapeMeasurements);
+        if (sidesJoined) {
+          writeTape(project.id, sides.tape);
+          writeCornerRulers(project.id, sides.rulers);
+          writeDesignDrawingInfo(project.id, sides.drawing);
+        }
       } else {
         // The view stays the copy's own.
-        const { undo } = writeJoinedSides(project.id, restored, existing.sharedProject?.revision !== revision, sides, sidesJoined);
+        const { undo } = writeJoinedSides(project.id, restored, activeExisting.sharedProject?.revision !== revision, sides, sidesJoined);
         undoSides = undo;
         putBack = () => { undo(); return dropOwnVersion(existing, ownVersion); };
       }
       const saved = await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
+      // A tab of an older version deletes without a mark: what is stored tells.
+      const copyGone = async () => !(await storedProjectShapeIds().then((ids) => ids.includes(project.id), () => true)) || deleted(project.id);
+      // Marked here as well: the list would bring back its card, with nothing behind it.
+      const dropCopy = async () => {
+        deletedProjectIdsRef.current.add(project.id);
+        markDesignsDeleted([project.id]).forEach((id) => unmarkedDeletionsRef.current.add(id));
+        await deleteProjectShapes(project.id).catch(() => undefined);
+        removeDesignStorage([project.id]);
+        updateProjectsNow((current) => current.filter((candidate) => candidate.id !== project.id), false);
+      };
+      if (activeExisting && await copyGone()) {
+        // Deleted while it was being stored: nothing of it stays, and the server file is taken anew without a working copy.
+        putBack = null;
+        beforeOpeningRef.current.delete(project.id);
+        await dropCopy();
+        return await read(live, null, held);
+      }
       markEntryStored(entry, saved);
       // From here on the working copy holds the file's bodies: the version of here is only in its own copy, which stays.
       putBack = async () => { undoSides?.(); };
@@ -4366,8 +4501,8 @@ export default function Home() {
         : [project, ...current], false);
       // Persist the card list before unbinding or deleting the server file: if localStorage is full, keep the server copy untouched.
       if (!storeProjectListNow()) {
-        if (existing) {
-          updateProjectsNow((current) => current.map((candidate) => (candidate.id === existing.id ? existing : candidate)), false);
+        if (activeExisting) {
+          updateProjectsNow((current) => current.map((candidate) => (candidate.id === activeExisting.id ? activeExisting : candidate)), false);
         } else {
           updateProjectsNow((current) => current.filter((candidate) => candidate.id !== project.id), false);
           await deleteProjectShapes(project.id).catch(() => undefined);
@@ -4398,17 +4533,22 @@ export default function Home() {
         return;
       }
       // Stored here: now the file on the server can go, but only the one that was fetched.
-      const removal = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(where, fileName)}`, {
+      const removal = held ? null : await fetch(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(where, fileName)}`, {
         method: "DELETE",
         headers: { "If-Match": `"${revision}"` },
       }).catch(() => null);
-      if (!removal?.ok) {
+      if (!held && !removal?.ok) {
         const payload = removal ? await removal.json().catch(() => ({})) as { error?: string } : {};
         const reason = payload.error ? localizedError(payload.error) : t("notice.deleteSharedFailed");
         updateDesignFavorites((current) => migrateServerFavoriteToBrowser(current, { path: where, fileName }, project.id, true));
         setDashboardNotice(appendNoticeSentence(`${t("notice.takenIntoBrowserKept", { name: sharedProject.name })} ${reason}${ownVersion ? ` ${ownVersionText(project, ownVersion)}` : ""}`, trimmedNotice), true);
         await refreshSharedProjects();
         return;
+      }
+      // Another tab deleted the copy while the file was being removed: what was read is all there is of the design.
+      if (!held && await copyGone()) {
+        await dropCopy();
+        return await read(live, null, { bytes, named: named || undefined, picture });
       }
       updateDesignFavorites((current) => migrateServerFavoriteToBrowser(current, { path: where, fileName }, project.id, false));
       setSharedProjects((current) => current.filter((candidate) => !(candidate.fileName === fileName && (candidate.path ?? "") === where)));
@@ -5443,7 +5583,7 @@ export default function Home() {
       setActiveProjectId(null);
       if (viewRef.current !== "editor") return;
       setView("dashboard");
-      window.history.replaceState(null, "", "/");
+      showStartAddress();
     };
     /** Deleted while its version from the backup was being stored: it stays deleted, and nothing of it is left. */
     const deletedMeanwhile = async (projectId: string) => {
@@ -5915,8 +6055,94 @@ export default function Home() {
     setEditorLoading(false);
     setView("dashboard");
     if (typeof window !== "undefined") {
-      window.history.replaceState(null, "", "/");
+      showStartAddress();
     }
+  };
+
+  /** The editor has left for the start page: its Home button, or the browser's Back. */
+  const leftEditor = (leaving?: { itemCount: number; byBack?: boolean }) => {
+    if (leaving?.byBack && designInAddress()) return;
+    openDashboard(leaving);
+  };
+
+  /**
+   * Back or Forward was pressed; the address is already the other one. Whatever keeps the page where it is goes the
+   * same step the other way: an entry written anew instead would be passed over by the next Back.
+   */
+  historyMovedRef.current = () => {
+    if (isFramed()) return;
+    const wanted = designInAddress();
+    if (viewRef.current === "editor") {
+      // Forward while Back was still on its way, or an address that names the open design anyway.
+      if (wanted) return;
+      // The editor is not up: a design still being read, or the page shown after an error. Nothing of it waits for a save.
+      if (!leaveEditorRef.current) {
+        if (modalDialogsInFront().some((dialog) => !dialog.classList.contains("safe-mode-screen"))) {
+          window.history.go(1);
+          return;
+        }
+        setBareEditorStart(false);
+        setEditorStarted(false);
+        openDashboard();
+        return;
+      }
+      // A window that waits for an answer covers the Home button too.
+      if (modalDialogsInFront().length > 0) {
+        window.history.go(1);
+        return;
+      }
+      const outcome = leaveEditorRef.current();
+      if (outcome === "left") return;
+      if (outcome === "stay") {
+        window.history.go(1);
+        return;
+      }
+      window.setTimeout(() => {
+        if (viewRef.current !== "editor" || designInAddress()) return;
+        if (!leaveEditorRef.current) {
+          if (modalDialogsInFront().some((dialog) => !dialog.classList.contains("safe-mode-screen"))) {
+            window.history.go(1);
+            return;
+          }
+          setBareEditorStart(false);
+          setEditorStarted(false);
+          openDashboard();
+          return;
+        }
+        if (modalDialogsInFront().length > 0 || leaveEditorRef.current(true) !== "left") {
+          window.history.go(1);
+        }
+      }, 0);
+      return;
+    }
+    if (!wanted) return;
+    if (!wanted.projectId) {
+      showStartAddress();
+      return;
+    }
+    // "Keep empty design?" is answered by going back into it; any other window on the start page is answered first.
+    if (modalDialogsInFront().some((dialog) => dialog.getAttribute("aria-labelledby") !== "empty-project-title")) {
+      window.history.go(-1);
+      return;
+    }
+    if (emptyProjectPromptId) setEmptyProjectPromptId(null);
+    if (importRunningRef.current || openingSharedRef.current) {
+      window.history.go(-1);
+      return;
+    }
+    const project = projectsRef.current.find((candidate) => candidate.id === wanted.projectId);
+    if (project?.sharedProject && sharedEnabledRef.current) {
+      // As a click on its card: the file may have a newer version by now.
+      const { fileName, path = "", revision } = project.sharedProject;
+      const listed = sharedProjectsRef.current.find((candidate) => candidate.fileName === fileName && (candidate.path ?? "") === path);
+      const before = editorsOpenedRef.current;
+      void openSharedProject(listed ?? { fileName, path, revision, name: project.name, updatedAt: project.updatedAt, size: 0 }, false, () => Boolean(designInAddress())).finally(() => {
+        // It did not open, and the start page says why.
+        if (editorsOpenedRef.current === before && designInAddress()) window.history.go(-1);
+      });
+      return;
+    }
+    openEditor(wanted.projectId, { keepQuery: true });
   };
 
   /** Deleting designs of this browser: one, or several that were chosen together on the start page (#886). */
@@ -6531,7 +6757,8 @@ export default function Home() {
               initialWorkspace={activeProject?.workspace ?? DEFAULT_WORKPLANE_WORKSPACE}
               initialPlacementElevation={activeProject?.placementElevation ?? 0}
               initialPlacementWorkplane={activeProject?.placementWorkplane}
-              onHome={openDashboard}
+              onHome={leftEditor}
+              leaveRef={leaveEditorRef}
               onOpenLylProjectFile={openLylProjectFromFile}
               onBackUpAllDesigns={() => {
                 // The save dialog comes first, while the click still counts; the start page then shows how it goes.
@@ -6624,7 +6851,7 @@ export default function Home() {
           )}
         </DashboardConfirmDialog>
       ) : null}
-      <TabPresenceNotice version={LYL_CREATED_WITH_VERSION} projectId={view === "editor" ? activeProjectId : null} />
+      <TabPresenceNotice version={LYL_CREATED_WITH_VERSION} projectId={view === "editor" ? activeProjectId : null} onCloseOffered={tellCloseOffered} />
     </>
   );
 }

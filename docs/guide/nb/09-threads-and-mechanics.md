@@ -368,6 +368,8 @@ Det er enklere med {{ui:prop.tClipSeatHole}} i setets egenskaper: sett {{ui:prop
 - {{ui:vesaPlate.hole}} starter på 4,5 mm, som gir en M4-skrue litt spillerom for utskriften. For M3 kan du prøve 3,4 mm, og for M5 5,5 mm; skrivere er forskjellige, så skriv ut én plate og sjekk skruene før du skriver ut den store delen.
 - {{ui:vesaPlate.corner}} runder av de fire hjørnene, aldri så mye at et hull sitter igjen med mindre enn 2 mm plate.
 
+![En VESA-plate for hullmønsteret 75 × 75 mm, med innstillingene sine.](shot:vesa-plate)
+
 Hullene sitter alltid nøyaktig i mønsteret rundt midten av platen, uansett hvor stor den er. En plate som er mindre enn mønsteret pluss hullet og 4 mm i hver retning forblir lukket, og linjen under {{ui:vesaPlate.hole}} sier hvor stor den må være. Tegn det platen skal bære på den og kombiner de to, eller kopier platen for å lage en adapter mellom to fester.
 
 ## Hengsel
@@ -431,6 +433,8 @@ Resultatet er en bunt med deler (nett) som du skriver ut slik den ligger. Hvis d
 ## Rifling
 
 Formen {{ui:shape.knurl}} er et rundt grep med riller hele veien rundt, til knotter, stillhjul og verktøyhåndtak. Under {{ui:prop.knurlPattern}} velger du {{ui:knurl.straight}}, altså riller langs aksen som på en reguleringsknott, {{ui:knurl.diamond}}: to skrå rader med riller som krysser hverandre til små ruter, eller {{ui:knurl.round}}: riller og rygger langs aksen som en myk bølge av buer, et behagelig grep uten skarpe kanter. Runde riller holder seg grunnere enn halvparten av delingen, ellers ville ryggene bulet ut ved foten; en for stor dybde gir etter. Du stiller inn {{ui:prop.diameter}} og {{ui:prop.height}}, antall {{ui:prop.knurlCount}} og {{ui:prop.knurlDepth}}; for krysset rifling også {{ui:prop.knurlAngle}} mot aksen. {{ui:prop.knurlChamfer}} faser begge endene i 45 grader, som på en dreid knott; 0 lar dem være skarpe.
+
+![De tre mønstrene side om side: rett, krysset og rund.](shot:knurls)
 
 Rett og rund rifling er eksakte legemer, så kantene deres kan fases og avrundes. Krysset rifling forblir et nett, fordi det som eksakt legeme ville tatt nesten ett minutt å beregne med 30 riller. For å lage en knott på en aksling grupperer du riflingen med et hull, for eksempel en {{ui:shape.thread}} satt som gjenget hull. Riller som er grunnere enn 0,4 mm er det knapt noen skriver som klarer å skrive ut rent, og layerling legger dem ikke tettere enn 0,8 mm rundt grepet: et tynt grep får færre av dem.
 
@@ -513,6 +517,8 @@ Plasser paret der lokket møter boksveggen: foten til kroken under lokket, og ba
 ## Lås
 
 En klipslås som på batteriluken på et kamera, til å sette på en hvilken som helst boks eller et lokk selv. {{ui:shape.latch}} er to pinner, hver holdt av to vanger, og et klips med en fordypning i hver ende som klikker over begge. Med {{ui:prop.snapFitPart}} på {{ui:latch.both}} står den slik den sitter lukket, med lokket øverst: sett den på veggen slik at skjøten mellom boks og lokk går mellom de to pinnene, og bruk så {{ui:inspector.separateParts}} for å få boksens pinne, lokkets pinne og klipset. Grupper hver pinne med sin del. {{ui:latch.pins}} utelater klipset; {{ui:latch.clip}} er klipset alene, liggende på siden slik det skrives ut.
+
+![En lås på en boks og lokket: klipset klikker over de to pinnene.](shot:latch)
 
 {{ui:lid.latchWidth}} og {{ui:lid.latchGrip}} fungerer på samme måte som i lokkverktøyet, så et klips passer til alle låser laget med de samme to målene og samme {{ui:prop.latchSpacing}}. Lokkverktøyets låser har den minste, med mindre lokket har en stabletopp. {{ui:prop.latchSpacing}} er hvor langt fra hverandre de to pinnene står: et lengre klips rekker over et tykkere lokk. Vangene går inn i veggen i 45°, så de skrives ut på en stående vegg uten støtte; vangene på lokket er snudd opp ned, for et lokk som skrives ut opp ned.
 

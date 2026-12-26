@@ -718,12 +718,7 @@ export function cookieCutterFillets(runtime: ManifoldToplevel, profiles: ReturnT
       }
     }
     if (!terraces.length) return null;
-    const build = (withOverlap: boolean) => {
-      const pieces = terraces.map(({ ring, bottom, rise, hasBelow }) => {
-        const overlap = withOverlap && hasBelow ? rise * 0.5 : 0;
-        return keep(keep(ring.extrude(rise + overlap)).translate([0, 0, bottom - overlap]));
-      });
-      const solid = keep(runtime.Manifold.union(pieces));
+    const extract = (solid: ReturnType<ManifoldToplevel["Manifold"]["union"]>) => {
       const mesh = solid.getMesh();
       const count = mesh.vertProperties.length / mesh.numProp;
       const positions = new Float32Array(count * 3);
@@ -742,6 +737,14 @@ export function cookieCutterFillets(runtime: ManifoldToplevel, profiles: ReturnT
       }
       return { ok: solid.status() === "NoError", positions, indices };
     };
+    const build = (withOverlap: boolean) => {
+      const pieces = terraces.map(({ ring, bottom, rise, hasBelow }) => {
+        const overlap = withOverlap && hasBelow ? rise * 0.5 : 0;
+        return keep(keep(ring.extrude(rise + overlap)).translate([0, 0, bottom - overlap]));
+      });
+      const solid = keep(runtime.Manifold.union(pieces));
+      return { solid, ...extract(solid) };
+    };
     const plain = build(false);
     if (!plain.indices.length && plain.ok) return null;
     if (plain.ok && !filletMeshHasEdgeFault(plain.positions, plain.indices)) {
@@ -749,6 +752,16 @@ export function cookieCutterFillets(runtime: ManifoldToplevel, profiles: ReturnT
     }
     // Coplanar step faces left pinched non-manifold seams: re-extrude upper terraces overlapping into the one below.
     const overlapped = build(true);
+    if (overlapped.ok && overlapped.indices.length && !filletMeshHasEdgeFault(overlapped.positions, overlapped.indices)) {
+      return { positions: overlapped.positions, indices: overlapped.indices };
+    }
+    // Overlapping coplanar vertical walls can still leave zero-area collinear bridge slivers at a sharp corner: collapse them.
+    if (overlapped.ok && overlapped.indices.length) {
+      const simplified = extract(keep(overlapped.solid.simplify(1e-5)));
+      if (simplified.ok && simplified.indices.length && !filletMeshHasEdgeFault(simplified.positions, simplified.indices)) {
+        return { positions: simplified.positions, indices: simplified.indices };
+      }
+    }
     return overlapped.indices.length ? { positions: overlapped.positions, indices: overlapped.indices } : null;
   } finally {
     new Set(made).forEach((item) => item.delete());

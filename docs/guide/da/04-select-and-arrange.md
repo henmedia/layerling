@@ -98,6 +98,8 @@ Hold [[Alt]] nede og klik på punktet for selv at indtaste mellemrummet, fx 5 mm
 
 {{ui:editor.tool.mirror}} ([[M]], eller højreklik på markeringen og vælg den) vender markeringen over et plan: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} eller {{ui:mirror.topBottom}}. Klik den tilsvarende akse-pil. Det er handy for symmetriske dele: byg én halvdel, kopier den og spejl kopien. Hvert pilepar og dets stiplede linje har sin akses farve: rød for venstre/højre, grøn for for/bag og blå for op/ned.
 
+![Spejling: hver af de tre dobbeltpile spejler det valgte langs sin akse.](shot:mirror)
+
 Når to eller flere former er valgt, kan du først klikke på en af dem som reference: den bliver stående og spejles ikke, mens de øvrige valgte former spejles over planet gennem dens midte (at pege på en pil viser forhåndsvisningen). Et nyt klik på den samme form slipper den igen; et klik på en anden valgt form vælger den i stedet. En låst form i markeringen er automatisk reference.
 
 ## Rotation og indstilling af rotationspunkt
@@ -220,6 +222,8 @@ Figurmalere sætter små runde magneter i samlingerne på en figur i flere dele 
 2. Klik på stedet, en plan flade eller ydervæggen på en cylinder eller et rør, som ved gevindindsatsen. En ring viser lommen: grøn, hvor delen har 1 mm væg ved siden af og dybden bagved, rød, hvor ikke, med grunden. Træk den, skriv dens placering eller flyt den til midten af fladen.
 3. {{ui:magnetPocket.both}} (slået til fra start) leder efter den del, der ligger op ad fladen dér, højst 1 mm væk: den anden halvdel af samlingen, placeret som den passer. Den får samme lomme lige overfor, så magneterne mødes; en anden ring viser den, og en linje siger, hvorfor en del ingen får. For at nå en flade, som den anden del dækker, så skjul den del: den får stadig sin lomme. Den forbliver skjult, indtil du viser den igen.
 4. Først {{ui:magnetPocket.apply}} skærer lommerne. {{ui:threadInsert.repick}} vælger et andet sted. Bagefter bliver værktøjet åbent på delen til den næste lomme, i denne eller en anden størrelse, så alle en dels magneter kommer i på én gang; hver lomme er sit eget trin at fortryde. {{ui:threadInsert.done}} eller [[Esc]] lukker det. Er intet valgt, venter værktøjet på, at du klikker på delen.
+
+![Vinduet til magnetlommen: ringen viser stedet til magneten, og den gennemsigtige cylinder ovenpå får den samme lomme.](shot:magnet-pocket)
 
 Hver lomme er et almindeligt hul grupperet med sin del; {{ui:editor.tool.ungroup}} frigør det. Hold hvert par magneter sammen, så de tiltrækker hinanden, og marker ydersiden, før du trykker dem i. Del-værktøjet har også magneter som forbindelse. En AI gør det samme med `layerling_magnet_pocket` (se kapitlet [AI med MCP](chapter:ai-with-mcp)).
 

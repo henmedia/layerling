@@ -6,7 +6,7 @@ import { cadModifierPrimitiveForBakedShape, cadTransformFromMatrix, cadTransform
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { gridfinityFootprintPatch, normalizeGridfinityOutline, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { bearingFootprint, bearingFromSize } from "@/lib/bearingGeometry";
-import { MAX_EGG_SIZE, eggFootprint, eggSize, eggSizedPatch, isParametricEgg } from "@/lib/eggPlan";
+import { MAX_EGG_SIZE, eggFootprint, eggFromSize, eggHasHalves, eggScaledPatch, eggSize, eggSizedPatch, isParametricEgg } from "@/lib/eggPlan";
 import { isParametricLatch, latchFromSize } from "@/lib/latchShape";
 import { isParametricShapedCylinder, shapedBulgeDragPatch } from "@/lib/shapedCylinder";
 import { pulleyFootprint, pulleyFromSize, pulleySizedPatch } from "@/lib/pulleyGeometry";
@@ -923,8 +923,21 @@ function resizeShapeFromFrameHandleBox(
         const own = ownMeasureAlong(shape, axis);
         return own ? eggSizeAlong(shape, own, next) : next;
       };
-      if (signs.x) nextWidth = fitted(frame.xAxis, nextWidth);
-      if (signs.z) nextDepth = fitted(frame.zAxis, nextDepth);
+      const [ownX, ownY, ownZ] = [frame.xAxis, frame.yAxis, frame.zAxis].map((axis) => ownMeasureAlong(shape, axis));
+      if (uniformScale !== 1 && eggHasHalves(shape) && ownX && ownY && ownZ) {
+        // The halves' box does not grow by one factor (the room between them and the neck stay): both sides are what the
+        // scaled egg makes of them, before the middle is placed, or the side that stays crept along.
+        const now = eggSize(shape);
+        const own = signs.x && signs.z ? null : signs.x ? ownX : ownZ;
+        const asked = own ? eggFromSize(shape, { [own]: signs.x ? nextWidth : nextDepth }) : null;
+        const box = eggFootprint({ ...shape, ...eggScaledPatch(shape, !asked ? uniformScale : own === "height" ? asked.eggHeight / now.height : asked.eggWidth / now.width) });
+        nextWidth = box[ownX];
+        nextDepth = box[ownZ];
+        uniformScale = box[ownY] / Math.max(MIN_SHAPE_SIZE, frame.height);
+      } else {
+        if (signs.x) nextWidth = fitted(frame.xAxis, nextWidth);
+        if (signs.z) nextDepth = fitted(frame.zAxis, nextDepth);
+      }
     } else {
       let fitted = eggSizedPatch(shape, { ...(signs.x ? { width: nextWidth } : {}), ...(signs.z ? { depth: nextDepth } : {}) });
       // Split halves include a fixed spacing in total width (and a fixed neck in height): derive the proportional
@@ -1173,12 +1186,15 @@ export function resizeKeepingProportionsFromHeight(
     const own = leastOwnSizes(startShape);
     if (own) return Math.max(own.height / startShape.height, own.width / shapeWidth(startShape), own.depth / shapeDepth(startShape));
     const braillePlate = startShape.kind === "braille" && startShape.braillePlate !== false && !startShape.importedMesh && !startShape.cadBrep && !startShape.groupedShapes?.length;
-    if (startShape.kind !== "pulley" && startShape.kind !== "bearing" && !isParametricEgg(startShape) && startShape.kind !== "gridfinity" && !braillePlate && !isParametricBrick(startShape)) return 0;
+    if (isParametricEgg(startShape)) {
+      const nowOwn = eggSize(startShape);
+      const minOwn = eggSize({ ...startShape, eggWidth: MIN_SHAPE_SIZE, eggHeight: MIN_SHAPE_SIZE });
+      return Math.max(minOwn.width / Math.max(MIN_SHAPE_SIZE, nowOwn.width), minOwn.height / Math.max(MIN_SHAPE_SIZE, nowOwn.height));
+    }
+    if (startShape.kind !== "pulley" && startShape.kind !== "bearing" && startShape.kind !== "gridfinity" && !braillePlate && !isParametricBrick(startShape)) return 0;
     const small = { width: MIN_SHAPE_SIZE, depth: MIN_SHAPE_SIZE, height: MIN_SHAPE_SIZE };
     const size = startShape.kind === "pulley"
       ? pulleyFootprint({ ...startShape, ...pulleyFromSize(startShape, small) })
-      : isParametricEgg(startShape)
-        ? eggSizedPatch(startShape, small)
       : startShape.kind === "bearing"
         ? bearingFootprint({ ...startShape, ...bearingFromSize(startShape, small) })
         : braillePlate
@@ -1194,6 +1210,58 @@ export function resizeKeepingProportionsFromHeight(
   const anchor = frame.center.clone().addScaledVector(frame.yAxis, (resizingFromBottom ? frame.max.y : frame.min.y));
   const up = frame.yAxis.clone().normalize();
   if (Math.abs(up.y) < 0.01) anchor.y = selectionWorldYBounds(frame).min;
+  // A single axis-aligned parametric egg scales its own width and height equally from the dragged height so fixed
+  // halves spacing and neck length never skew its proportions or drift off the handle.
+  if (items.length === 1 && isParametricEgg(items[0].startShape)) {
+    const item = items[0];
+    const startShape = item.startShape;
+    const own = ownMeasureAlong(startShape, frame.yAxis);
+    if (own) {
+      const beforeOwn = eggSize(startShape);
+      const minOwn = eggSize({ ...startShape, eggWidth: MIN_SHAPE_SIZE, eggHeight: MIN_SHAPE_SIZE });
+      const maxOwn = eggSize({ ...startShape, eggWidth: MAX_EGG_SIZE, eggHeight: MAX_EGG_SIZE });
+      const minOwnScale = Math.min(1, Math.max(minOwn.width / Math.max(MIN_SHAPE_SIZE, beforeOwn.width), minOwn.height / Math.max(MIN_SHAPE_SIZE, beforeOwn.height)));
+      const limitForAxis = (axis: "width" | "depth" | "height") => (axis === own ? maxHeight : maxAcross);
+      const maxEggWByWidth = eggHasHalves(startShape)
+        ? eggFromSize(startShape, { width: limitForAxis("width") }).eggWidth
+        : limitForAxis("width");
+      const maxEggW = Math.min(maxOwn.width, limitForAxis("depth"), maxEggWByWidth);
+      const maxEggH = Math.min(maxOwn.height, eggFromSize(startShape, { height: limitForAxis("height") }).eggHeight);
+      const maxOwnScale = Math.max(1, Math.min(maxEggW / Math.max(MIN_SHAPE_SIZE, beforeOwn.width), maxEggH / Math.max(MIN_SHAPE_SIZE, beforeOwn.height)));
+      const absTarget = Math.max(MIN_SHAPE_SIZE, Math.abs(nextFrameHeight));
+      const askedOwn = own === "height"
+        ? eggFromSize(startShape, { height: absTarget }).eggHeight / Math.max(MIN_SHAPE_SIZE, beforeOwn.height)
+        : own === "depth"
+          ? absTarget / Math.max(MIN_SHAPE_SIZE, beforeOwn.width)
+          : eggFromSize(startShape, { width: absTarget }).eggWidth / Math.max(MIN_SHAPE_SIZE, beforeOwn.width);
+      const ownScale = clamp(askedOwn, minOwnScale, maxOwnScale);
+      const eggPatch = eggScaledPatch(startShape, ownScale);
+      const nextAxisExtent = own === "height" ? eggPatch.height! : own === "depth" ? eggPatch.depth! : eggPatch.width!;
+      const axisFactor = nextAxisExtent / Math.max(MIN_SHAPE_SIZE, frame.height);
+      const center = anchor.clone().add(item.startCenter.clone().sub(anchor).multiplyScalar(axisFactor));
+      let patch: Partial<WorkplaneShape> = {
+        ...eggPatch,
+        x: cleanNearZero(center.x, 0.0005),
+        z: cleanNearZero(center.z, 0.0005),
+        elevation: cleanNearZero(clamp(center.y - eggPatch.height! / 2, MIN_ELEVATION, MAX_ELEVATION), 0.0005),
+      };
+      if (Math.abs(up.y) < 0.01) {
+        const startBottom = worldBoxOfShapes([startShape]).min.y;
+        const delta = anchor.y + (startBottom - anchor.y) * axisFactor - worldBoxOfShapes([builtDraft(startShape, patch)]).min.y;
+        patch.elevation = cleanNearZero(clamp((patch.elevation ?? 0) + delta, MIN_ELEVATION, MAX_ELEVATION), 0.0005);
+      }
+      if (nextFrameHeight < 0) {
+        const across = up.clone().multiplyScalar(-2 * center.clone().sub(anchor).dot(up));
+        patch = {
+          ...patch,
+          x: cleanNearZero((patch.x ?? startShape.x) + across.x, 0.0005),
+          z: cleanNearZero((patch.z ?? startShape.z) + across.z, 0.0005),
+          elevation: cleanNearZero(clamp((patch.elevation ?? 0) + across.y, MIN_ELEVATION, MAX_ELEVATION), 0.0005),
+        };
+      }
+      return [{ id: item.id, patch }];
+    }
+  }
   return items.map((item) => {
     const center = anchor.clone().add(item.startCenter.clone().sub(anchor).multiplyScalar(factor));
     const sized = (size: number) => Math.round(Math.max(MIN_SHAPE_SIZE, size) * 1e6) / 1e6;
@@ -1232,6 +1300,17 @@ export function resizeKeepingProportionsFromHeight(
       patch.x = cleanNearZero((patch.x ?? item.startShape.x) + across.x, 0.0005);
       patch.z = cleanNearZero((patch.z ?? item.startShape.z) + across.z, 0.0005);
       patch.elevation = cleanNearZero(clamp((patch.elevation ?? 0) + across.y, MIN_ELEVATION, MAX_ELEVATION), 0.0005);
+    }
+    // The halves of an egg are not as high as the factor makes the rest (their neck keeps its length): the face towards
+    // the side that stays is held, or the egg came off the face it shares with the others.
+    if (isParametricEgg(item.startShape) && eggHasHalves(item.startShape) && Math.abs(up.y) > 0.999) {
+      const past = nextFrameHeight < 0;
+      const fromTop = up.y > 0 === resizingFromBottom;
+      const before = worldBoxOfShapes([item.startShape]);
+      const built = worldBoxOfShapes([builtDraft(item.startShape, patch)]);
+      const wanted = anchor.y + ((fromTop ? before.max.y : before.min.y) - anchor.y) * (past ? -factor : factor);
+      const face = fromTop !== past ? built.max.y : built.min.y;
+      patch.elevation = cleanNearZero(clamp((patch.elevation ?? 0) + wanted - face, MIN_ELEVATION, MAX_ELEVATION), 0.0005);
     }
     return { id: item.id, patch: hingeScaledPatch(item.startShape, patch) };
   });
@@ -1766,6 +1845,27 @@ export function scaleSelectionItems(
         patch: turnedItemScalePatch(item.startShape, frame, Math.abs(nextX.scale), Math.abs(nextZ.scale), uniformScale, nextItemCenter, heightAnchorY, sized, ownHeightStays),
       };
     }
+    if (
+      isParametricEgg(item.startShape)
+      && Math.abs(Math.abs(nextX.scale) - Math.abs(nextZ.scale)) < 1e-6
+      && Math.abs(itemUniformScale - Math.abs(nextX.scale)) < 1e-6
+      && Math.abs(itemUniformScale - 1) > 1e-9
+    ) {
+      const eggScaled = eggScaledPatch(item.startShape, itemUniformScale);
+      const draft: Partial<WorkplaneShape> = {
+        ...eggScaled,
+        x: cleanNearZero(nextItemCenter.x, 0.0005),
+        z: cleanNearZero(nextItemCenter.z, 0.0005),
+        elevation: cleanNearZero(nextItemCenter.y - (eggScaled.height ?? item.startShape.height) / 2, 0.0005),
+      };
+      const startBottom = worldBoxOfShapes([item.startShape]).min.y;
+      const wantedBottom = heightAnchorY + (startBottom - heightAnchorY) * itemUniformScale;
+      const delta = wantedBottom - worldBoxOfShapes([builtDraft(item.startShape, draft)]).min.y;
+      return {
+        id: item.id,
+        patch: { ...draft, elevation: cleanNearZero(clamp((draft.elevation ?? 0) + delta, MIN_ELEVATION, MAX_ELEVATION), 0.0005) },
+      };
+    }
     const width = sized(shapeWidth(item.startShape) * Math.abs(nextX.scale));
     const depth = sized(shapeDepth(item.startShape) * Math.abs(nextZ.scale));
     const actualScaleX = width / Math.max(MIN_SHAPE_SIZE, shapeWidth(item.startShape));
@@ -1909,15 +2009,24 @@ export function turnedItemScalePatch(
   const actualScaleZ = depth / Math.max(MIN_SHAPE_SIZE, shapeDepth(shape));
   const actualScaleY = height / Math.max(MIN_SHAPE_SIZE, shape.height);
   // A GT2 pulley (Discussion #1319) takes the sizes as teeth and belt width; its bottom is set below from what they give.
-  const patch: Partial<WorkplaneShape> = pulleySizedPatch(shape, {
-    ...scaledHorizontalShapePatch(shape, actualScaleX, actualScaleZ),
-    ...(height !== shape.height ? { height, ...boxFrameHeightFollowerPatch(shape, height) } : {}),
-    ...(proportionalAll ? scaledSlopePatch(shape, { x: actualScaleX, z: actualScaleZ, height: actualScaleY }) ?? {} : {}),
-    ...(proportionalAll && isParametricHouseRoof(shape) ? houseRoofScaledPatch(shape, actualScaleX, actualScaleZ, actualScaleY) : {}),
-    x: center.x,
-    z: center.z,
-    elevation: center.y - height / 2,
-  });
+  // A parametric egg scaled uniformly in all directions scales its own width and height equally so halves spacing/neck never skew it.
+  const eggScaled = isParametricEgg(shape) && proportionalAll ? eggScaledPatch(shape, widthScale) : null;
+  const patch: Partial<WorkplaneShape> = eggScaled
+    ? {
+        ...eggScaled,
+        x: center.x,
+        z: center.z,
+        elevation: center.y - (eggScaled.height ?? height) / 2,
+      }
+    : pulleySizedPatch(shape, {
+        ...scaledHorizontalShapePatch(shape, actualScaleX, actualScaleZ),
+        ...(height !== shape.height ? { height, ...boxFrameHeightFollowerPatch(shape, height) } : {}),
+        ...(proportionalAll ? scaledSlopePatch(shape, { x: actualScaleX, z: actualScaleZ, height: actualScaleY }) ?? {} : {}),
+        ...(proportionalAll && isParametricHouseRoof(shape) ? houseRoofScaledPatch(shape, actualScaleX, actualScaleZ, actualScaleY) : {}),
+        x: center.x,
+        z: center.z,
+        elevation: center.y - height / 2,
+      });
   const startBottom = worldBoxOfShapes([shape]).min.y;
   const wantedBottom = heightAnchorY + (startBottom - heightAnchorY) * uniformScale;
   const delta = wantedBottom - worldBoxOfShapes([builtDraft(shape, patch)]).min.y;

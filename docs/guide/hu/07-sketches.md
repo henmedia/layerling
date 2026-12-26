@@ -316,7 +316,11 @@ Ugyanarra a lapra két dolgot rajzolsz:
 
 - **A pályát** {{ui:sketch.construction}} segítségével: kapcsold be, és rajzolj vonalakat vagy görbéket, egyetlen láncot, nyitottat vagy zártat (a zárt lánc gyűrűt ad). A pálya laposan fekszik a vázlatsíkban.
 
+![A pálya menti kihúzás vázlata: a keresztmetszet zárt körvonal, a pálya szaggatott segédvonal.](shot:sweep-sketch)
+
 A keresztmetszetet a pályának annál a végénél rajzold, ahol kezdődnie kell; a pálya a hozzá legközelebbi végén kezdődik. Ezután kattints a {{ui:sketch.finishSweep}} gombra. Az egyenes darabokból álló sarok gérbe vágódik, egy görbe sima marad, és a keresztmetszet végig függőleges marad. A test pontos, mint egy kihúzott test: a lekerekítés, a letörés és a STEP-export működik rajta. Ha hiányzik egy zárt körvonal vagy egy pálya, vagy több különálló pálya van, a layerling jelzi. Az {{ui:inspector.editSketch}} gombbal visszatérhetsz a vázlathoz, és módosíthatod a keresztmetszetet vagy a pályát. A pályát közvetlenül SVG-ből is importálhatod a {{ui:sketch.importSvgConstruction}} gombbal (nyitott vonalak is megengedettek), a keresztmetszetet pedig a {{ui:sketch.importSvg}} gombbal, a fájlok méretében.
+
+![A kész test: az üreges profil követi a pályát, minden saroknál gérvágással.](shot:sweep-body)
 
 **Változó méretű keresztmetszet: {{ui:sketch.sweepEndSize}}.** A fenti mező, a pályára kerülő szél menüje mellett, azt adja meg, mekkora a keresztmetszet a pálya végén, a kezdeti méret százalékában. A 30 elvékonyodva fut ki, szarvhoz, kampóhoz vagy ághoz; a 150 kiszélesedik, tölcsérhez vagy fúvókához; a 100 megtartja a méretet. A keresztmetszet a pálya mentén egyenletesen és a közepe körül változik, így egy kerek cső a pályáján középen marad; ha a bal vagy a jobb széle van a pályán, az a szél ott marad. Az üreges keresztmetszet fala ugyanilyen arányban változik. A pályának nyitottnak kell lennie, és vagy csak egyenes vonalakból áll, amelyek sarkai gérbe vágódnak, vagy olyan vonalakból és görbékből, amelyek éles sarok nélkül csatlakoznak. Ív mentén a méret pontosan a hosszt követi; más görbe mentén menet közben kissé előrébb vagy hátrébb járhat, a végén pedig ismét pontos.
 

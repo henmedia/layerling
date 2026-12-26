@@ -368,6 +368,8 @@ A {{ui:shape.vesaPlate}} (alakzatkönyvtár, {{ui:library.section.systems}} alat
 - A {{ui:vesaPlate.hole}} 4,5 mm-ről indul, ami M4-es csavarhoz hagy némi játékot a nyomtatáshoz. M3-hoz próbálj 3,4 mm-t, M5-höz 5,5 mm-t; a nyomtatók eltérnek, ezért előbb nyomtass egy lapot és próbáld ki a csavarokat, mielőtt a nagy alkatrészt kinyomtatod.
 - A {{ui:vesaPlate.corner}} lekerekíti a négy sarkot, de soha nem annyira, hogy egy furat körül 2 mm-nél kevesebb anyag maradjon.
 
+![VESA-lap a 75 × 75 mm-es furatképhez, a beállításaival.](shot:vesa-plate)
+
 A furatok mindig pontosan a mintán ülnek a lap közepe körül, akármekkora is a lap. Ha a lap kisebb, mint a minta plusz a furat és irányonként 4 mm, akkor zárva marad, és a {{ui:vesaPlate.hole}} alatti sor megmutatja, mekkorának kell lennie. Rajzold rá, amit a lapnak tartania kell, és egyesítsd a kettőt, vagy másold le a lapot két tartó közötti adapterhez.
 
 ## Zsanér
@@ -433,6 +435,8 @@ Az eredmény tagok kötege (hálók), amelyet úgy nyomtatsz ki, ahogy fekszik. 
 ## Recézés
 
 A {{ui:shape.knurl}} körben hornyolt kerek fogantyú gombokhoz, recés kerekekhez és szerszámnyelekhez. A {{ui:prop.knurlPattern}} alatt választhatod az {{ui:knurl.straight}} mintát, a tengely menti hornyokat, mint egy szabályzógombon, a {{ui:knurl.diamond}} mintát: két ferde horonysor kis rombuszokká keresztezi egymást, vagy a {{ui:knurl.round}} mintát: a tengely mentén futó hornyok és bordák ívekből álló lágy hullámként, éles bordák nélküli kellemes fogás. A kerek hornyok fél osztásnál sekélyebbek maradnak, különben a bordák kidudorodnának a tövüknél; a túl nagy mélység enged. Beállítod az {{ui:prop.diameter}} és a {{ui:prop.height}} értékét, a {{ui:prop.knurlCount}} számát és a {{ui:prop.knurlDepth}} értékét; kereszt recézésnél a tengelyhez mért {{ui:prop.knurlAngle}} értékét is. A {{ui:prop.knurlChamfer}} mindkét véget 45 fokban letöri, mint egy esztergált gombon; a 0 élesen hagyja őket.
+
+![A három minta egymás mellett: egyenes, kereszt és kerek.](shot:knurls)
 
 Az egyenes és a kerek recézés pontos test, így az élei letörhetők és lekerekíthetők. A kereszt recézés háló marad, mert pontos testként 30 horonnyal majdnem egy percig tartana kiszámolni. Egy tengelyre kerülő gombhoz csoportosítsd a recézést egy lyukkal, például egy menetes furatnak beállított {{ui:shape.thread}} alakzattal. A 0,4 mm-nél sekélyebb hornyokat szinte egyik nyomtató sem nyomtatja tisztán, és a layerling a fogantyú körül nem teszi őket 0,8 mm-nél közelebb egymáshoz: egy vékony fogantyú kevesebbet kap belőlük.
 
@@ -515,6 +519,8 @@ Tedd a párt oda, ahol a fedél a doboz falával találkozik: a kampó talpát a
 ## Csat
 
 Kapcsos csat, mint egy fényképezőgép akkufedelén, amelyet magad teszel bármely dobozra vagy fedélre. A {{ui:shape.latch}} két csapból áll, mindegyik két pofa között, és egy kapocsból, amelynek mindkét végén fészek van, és mindkét csapra rápattan. Ha a {{ui:prop.snapFitPart}} értéke {{ui:latch.both}}, úgy áll, ahogy zárva ül, a fedél felül: tedd a falra úgy, hogy a doboz és a fedél közti illesztés a két csap között fusson, majd a {{ui:inspector.separateParts}} adja a doboz csapját, a fedél csapját és a kapcsot. Csoportosítsd mindegyik csapot a saját részével. A {{ui:latch.pins}} kihagyja a kapcsot; a {{ui:latch.clip}} csak a kapocs, az oldalán fekve, ahogy nyomtatódik.
+
+![Csat egy dobozon és a fedelén: a kapocs mindkét csapra rápattan.](shot:latch)
 
 A {{ui:lid.latchWidth}} és a {{ui:lid.latchGrip}} úgy működik, mint a fedél eszközben, így egy kapocs minden olyan csatra illik, amely ugyanezzel a két értékkel és ugyanazzal a {{ui:prop.latchSpacing}} értékkel készült. A fedél eszköz zárainál ez a legkisebb, hacsak a fedélnek nincs egymásra rakható teteje. A {{ui:prop.latchSpacing}} a két csap távolsága: a hosszabb kapocs vastagabb fedélen is átér. A pofák 45°-ban futnak a falba, így álló falon támasz nélkül nyomtathatók; a fedélé meg van fordítva a fejjel lefelé nyomtatott fedélhez.
 

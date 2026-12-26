@@ -368,6 +368,8 @@ The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}})
 - {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
 - {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
 
+![A VESA plate for the 75 × 75 mm hole pattern, with its settings.](shot:vesa-plate)
+
 The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
 ## Hinge
 
@@ -430,6 +432,8 @@ The result is a bundle of links (meshes) that you print as it lies. If you do no
 ## Knurling
 
 The {{ui:shape.knurl}} is a round grip with grooves all around, for knobs, thumb wheels and tool handles. Under {{ui:prop.knurlPattern}} you pick {{ui:knurl.straight}}, grooves along the axis as on a control knob, {{ui:knurl.diamond}}: two slanted rows of grooves cross into small diamonds, or {{ui:knurl.round}}: grooves and ridges along the axis as a soft wave of arcs, a pleasant grip without sharp ridges. Round grooves stay shallower than half a pitch, or the ridges would bulge at their foot; a depth too great gives way. You set the {{ui:prop.diameter}} and the {{ui:prop.height}}, the number of {{ui:prop.knurlCount}} and the {{ui:prop.knurlDepth}}; for crossed knurling also the {{ui:prop.knurlAngle}} to the axis. The {{ui:prop.knurlChamfer}} breaks both ends at 45 degrees, as on a turned knob; 0 leaves them sharp.
+
+![The three patterns side by side: straight, crossed and round.](shot:knurls)
 
 Straight and round knurling are exact bodies, so their edges can be broken and rounded. Crossed knurling stays a mesh, because as an exact body it would take almost a minute to compute with 30 grooves. For a knob on a shaft, group the knurl with a hole, such as a {{ui:shape.thread}} set as a tapped hole. Grooves shallower than 0.4 mm hardly any printer prints cleanly, and layerling does not set them closer than 0.8 mm around the grip: a thin grip gets fewer of them.
 
@@ -512,6 +516,8 @@ Put the pair where the lid meets the box wall: the hook's foot under the lid, th
 ## Latch
 
 A clip latch like on a camera battery box, to put on any box or lid yourself. The {{ui:shape.latch}} is two pins, each held by two cheeks, and a clip with a socket at each end that snaps over both. With {{ui:prop.snapFitPart}} on {{ui:latch.both}} it stands as it sits closed, the lid on top: put it on the wall so the seam between box and lid runs between the two pins, then {{ui:inspector.separateParts}} gives the box's pin, the lid's pin and the clip. Group each pin with its part. {{ui:latch.pins}} leaves the clip out; {{ui:latch.clip}} is the clip alone, lying on its side as it prints.
+
+![A latch on a box and its lid: the clip snaps over the two pins.](shot:latch)
 
 {{ui:lid.latchWidth}} and {{ui:lid.latchGrip}} work as in the lid tool, so a clip fits every latch made with the same two and the same {{ui:prop.latchSpacing}}. The lid tool's latches have the smallest one, unless the lid has a stacking top. {{ui:prop.latchSpacing}} is how far apart the two pins are: a longer clip reaches over a thicker lid. The cheeks run into the wall at 45°, so they print on an upright wall without supports; the lid's are turned over, for a lid printed upside down.
 

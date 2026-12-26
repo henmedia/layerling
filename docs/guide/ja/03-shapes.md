@@ -74,6 +74,8 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - **{{ui:inspector.slope}}：** 上面を片方のはしへ向かって低くします。{{ui:prop.slopeSide}}で低くするはしを選び、{{ui:prop.slopeEnd}}か{{ui:prop.slopeAngle}}でどれくらい低くするかを決め、{{ui:prop.slopeCurve}}で上面がまっすぐか（0）、上にふくらむか（0 より大きい）、下にへこむか（0 より小さい）を決めます。もう片方のはしはボディの高さのまま残ります（ただし{{ui:prop.slopeFrom}}を{{ui:slope.from.middle}}にした場合は、両はしが真ん中から均等に下がります）。{{ui:prop.sideDrop}}は 2 つの長い側面を下げ、真ん中はそのままの高さを保ちます。設定すると低いほうのはしの上にオレンジ色の点が現れ、高さと同じように上下にドラッグできます。長さ方向に下がっていく屋根やスロープ、斜めに切ったパイプのはしなどが作れます。
 - **{{ui:inspector.narrow}}：** 上から見て、2 つの長い辺を片方のはしへ向かって左右均等にせまくし、そのはしが真ん中に来るようにします。{{ui:prop.narrowSide}}で細くなるはしを選び、{{ui:prop.narrowEnd}}でその幅（0 にするととがった先になります）、{{ui:prop.narrowStart}}で長さのどこから細くし始めるか（広いほうのはしが 0 %、真ん中が 50 %）、{{ui:prop.slopeCurve}}で辺がまっすぐか（0）、船首のように外へふくらむか（0 より大きい）、内へくびれるか（0 より小さい）を決めます。オレンジ色の点は細いはしの横に出て、左右に動かせます。{{ui:inspector.slope}}といっしょに使うと、下がりながら同時に細くなる船首や尾根の形が作れます。
 
+![2つの直方体。青は上面が手前へ下がり、オレンジは両端へ向かって細くなります。](shot:slope-and-narrow)
+
 ![オレンジ色のブロック、青いピン、穴のグループを 1 つのボディに切り抜いた例。マルチカラーをオンにすると、ピンは青のまま、ブロックはオレンジ色のままで、穴の内側の壁はブロックの色になります。](shot:group-multicolor)
 
 テーパーとねじれは、ほとんどの基本シェイプで使えます。歯車、ねじ、ばね、Gridfinity、ヒンジ、角錐、曲がりパイプ、しずく型、ポート開口、ねじ頭用の穴（座ぐり・皿穴）、花びん、ロフト、ネームタグ、定規などの専用シェイプにはありません。これらは決まった寸法を持っていたり、角錐のように最初から独自の上端を持っていたりするためです。
@@ -322,6 +324,8 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 花びんの設定の上のほうにある{{ui:inspector.vaseDraw}}を押すと、作業エリアの上に専用の大きなウィンドウが開き、本当のミリメートルで自分で花びんを描けます。タイトルバーで動かし、角を引っ張って大きくでき、変更するたびに画面の花びんもすぐ変わります。{{ui:vaseDraw.tabProfile}}は横から見た形です。点をドラッグすると、いちばん上の点が高さ、いちばん広い点が直径になり、{{ui:vaseDraw.handle}}で点に傾きを、{{ui:vaseDraw.corner}}で折れ角を付けられます。{{ui:vaseDraw.tabSection}}は上から見た断面で、{{ui:prop.vaseDrawSymmetry}}を使うと描いた線を左右対称にしたりくり返したりできます。{{ui:vaseDraw.tabTwist}}では高さに沿ったねじれを曲線で描けます。お絵かきソフトで作った SVG ファイルは断面や全体の形にでき、見本になる花びんのメッシュ（STL・3MF・OBJ）は全体の形として読みこめます。花びんの写真を後ろに置いてなぞることもでき、{{ui:vaseDraw.takeOutline}}で輪郭を取り出せます。{{ui:vaseDraw.trace}}でも同じように設定しながら取り出せます。背景とのくっきり具合を決める{{ui:vaseDraw.traceThreshold}}、{{ui:vaseDraw.tracePoints}}（3〜40）、{{ui:vaseDraw.traceCorners}}があり、まず写真の上に赤い線で新しい形が表示され、{{ui:vaseDraw.traceApply}}を押すと花びんに反映されます。棚や部屋など背景がごちゃごちゃしていて自動で見つからないときは、**{{ui:vaseDraw.traceLasso}}**でつかまえられます。花びんのまわりに沿ってだいたいクリックしていくと、点と点のあいだの線が自動でふちをたどり、最初の点をクリックするかダブルクリック、または [[Enter]] で閉じます。するとそのなげなわから形が作られます（{{ui:vaseDraw.traceLassoOff}}でもういちど自動検索にもどせます）。マウスを 1 回ドラッグするごとに「元に戻す」の 1 回分になり、ドラッグしているあいだは画面にざっくりした形で表示されます。
 
+![花びんを描くウィンドウ。方眼の上に点のある輪郭、その横に選んだ点の入力欄があります。](shot:vase-drawing)
+
 {{ui:inspector.vaseForm}}カードのいちばん上にある{{ui:vase.purpose}}で、このボディを{{ui:shape.vase}}にするか{{ui:vase.purposePot}}にするか選べます（ライブラリにも植木鉢専用のタイルがあります）。植木鉢にすると、植木鉢向けの形（{{ui:vase.profilePotClassic}}、{{ui:vase.profilePotTub}}、{{ui:vase.profilePotBowl}}）、本物の壁、水ぬき穴、受け皿と、それに合わせた{{ui:vase.purposePot}}カードが出ます。{{ui:prop.vaseDrainHoles}}で水ぬき穴のオン・オフを切り替え、その下の行で穴の数と広さを決めます。{{ui:prop.vaseDrainCenter}}で、中央に別の大きさの穴をあけます。{{ui:prop.vaseDrainAround}}は調整できる{{ui:prop.vaseDrainRing}}（0なら底の大きさで決まります）の上に、{{ui:prop.vaseDrainStartAngle}}から並びます。入らない穴は省かれ、チェックがその理由を伝えます。理由は穴の項目のすぐ下にも表示されます。{{ui:prop.vaseSaucer}}では鉢をのせる皿を選べ、水平な{{ui:vase.saucerFormPlate}}や{{ui:vase.saucerFormHug}}（鉢を半分包む{{ui:prop.vaseSaucerRise}}を付けられます）、または鉢の下にすき間なく付いて下の輪郭をそのまま続けるおわん{{ui:vase.saucerDocked}}（ピンまたは磁石で止めます）が作れます。{{ui:prop.vaseInnerPot}}をオンにすると、水やりのときに持ち上げられる底に穴のあいたインナーポットが付き、鉢にひれやアーチがあっても内側の壁とのすき間を保ちます。{{ui:prop.vaseWallMount}}では鉢の背中を平らにしてレールを付け、壁にねじ止めするホルダーをいっしょに作ります（鉢を上から差しこむとねじがかくれます）。{{ui:vase.partsAssemble}}を押すと、受け皿やインナーポット、ふた、ホルダーを鉢のまわりに組み立てて合い具合を見られ、パーツどうしがぶつかっていないかも確かめられます。ぶつかる組み合わせがあればすべて名前が表示され、なければ{{ui:vase.assemblyFits}}と出ます。{{ui:inspector.vasePartsMake}}を押すともういちど印刷用にならびます。
 
 {{ui:vase.purpose}}の 3 つ目の選択肢は{{ui:prop.vaseLamp}}です（これもライブラリに専用のタイルがあります）。サポートなしで印刷できるシェードの形（{{ui:vase.profileShadeCone}}、{{ui:vase.profileShadeBell}}、{{ui:vase.profileShadeDome}}、{{ui:vase.profileShadeLantern}}、{{ui:vase.profileShadeDrum}}）、うすい壁、ソケット用の支えが付きます。{{ui:prop.vaseLampSpokes}}を使うとソケットのまわりの板がスポークで支えたリングになり、光やあたたかい空気が通ります。{{ui:vase.lampOnBase}}にすると底のないシェードが、中に LED ライトやねじ式ソケットを入れる専用の台座の上に乗ります（{{ui:prop.vaseLampBaseShape}}、{{ui:prop.vaseLampBaseHeight}}、{{ui:prop.vaseLampBaseRibs}}）。ケーブルは台の後ろから出ます。{{ui:vase.lampWall}}は壁掛けライトになり、シェードの前半分に平らな背中が付き、ねじ穴のある背板が別のパーツとして作られます。{{ui:prop.vaseLampBulb}}ではよく使われる電球（または自分の寸法）をシェードの中にあてはめてみられ、プリントチェックで入るかどうかと壁までのきょりを教えてくれます。スライサーの花びんモードでは、シェードを台座や LED ライトの上にかぶせて使うため、底の層（ボトムレイヤー）なしで印刷します。
@@ -422,6 +426,8 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 {{ui:shape.houseRoof}}は、模型の家にそのまま使える屋根です。{{ui:library.section.architecture}}にあります。平らな底面で寝ているのでサポートなしで印刷でき、壁の上に載せます。{{ui:houseRoof.type}}では、{{ui:houseRoof.type.gable}}、{{ui:houseRoof.type.hip}}（正方形の家ではピラミッド形）、{{ui:houseRoof.type.halfHip}}、下部が急な{{ui:houseRoof.type.gambrel}}と{{ui:houseRoof.type.mansard}}、{{ui:houseRoof.type.shed}}を選べます。
 
+![6種類の屋根を並べたところ。](shot:house-roofs)
+
 壁の外側で測った家の大きさを{{ui:houseRoof.length}}と{{ui:houseRoof.width}}に入力します。{{ui:houseRoof.overhang}}が四方に加わり、{{ui:houseRoof.pitch}}で高さが決まります。ハンドルでも大きさを変えられ、そのときは勾配が合わせて変わります。
 
 屋根は中まで詰まっています。中に明かりを入れるには、底面を開けて{{ui:editor.tool.hollow}}を使います。{{ui:inspector.surfaceTexture}}の{{ui:surfaceTexture.roof}}でこけら板や瓦を葺くことができ、ドーマーや煙突は斜面に載ります。
@@ -456,6 +462,8 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 ### グレーチング床の足場
 
 {{ui:shape.gratingPlatform}}は、模型の工場や産業建築のための踊り場や通路で、床は鋼製のグレーチング、まわりに手すりが付きます。背かご付きはしごや玄関階段とよく合います。{{ui:library.section.architecture}}にあります。印刷するときと同じく平らに置かれ、ひとつにつながった形になります。{{ui:gratingPlatform.length}}、{{ui:gratingPlatform.width}}、{{ui:gratingPlatform.thickness}}、{{ui:gratingPlatform.frame}}で床を決めます。枠の内側はグレーチングが自動で埋めます。
+
+![鉄道模型用の3つの部品。背かご付きはしご、玄関階段、手すりの付いたグレーチング床の足場です。](shot:model-railway-parts)
 
 {{ui:gratingPlatform.grating}}は、板の上のレリーフ(バーが深さ{{ui:gratingPlatform.reliefDepth}}の埋まった下地の上に立ちます。とても小さな縮尺向け)か、開口(バーの間に本当のすき間があり、どのバーも枠につながります)です。切り替えても、外形、上面、手すりは変わりません。主バーは均等に並ぶので、すき間はどれも{{ui:gratingPlatform.gap}}以上になります。{{ui:gratingPlatform.barsAlong}}で模様を90°回せます。{{ui:gratingPlatform.minimum}}の下の行に、バーの本数、実際のすき間、クロスバーの間隔が表示されます。開いたグレーチングのバーやすき間、または手すりが印刷の最小値より細いときは注意が出ます。
 

@@ -96,6 +96,8 @@ Teile, die sich nach dem Druck bewegen sollen - ein Flexi-Drache, ein am Stück 
 
 Jede Zeile nennt die beiden Teile und bei einem Spalt seine Breite und wo er liegt: {{ui:clearance.direction.side}} (in derselben Schicht) oder {{ui:clearance.direction.layer}} (darüber oder darunter: Dort kann der Slicer nur ganze Schichten frei lassen, ein Spalt dünner als eine Schicht geht also zu). Ein Klick auf eine Zeile fährt die Kamera hin, umrandet beide Teile und markiert die engste Stelle mit einer Linie und der Zahl. Paare, die weiter als 5 mm auseinanderliegen, stehen nicht in der Liste. Am Entwurf ändert sich nichts: Die Prüfung speichert nichts und hinterlässt nichts zum Rückgängigmachen.
 
+![Die Prüfung des Spiels: Ein Stift hat nur 0,20 mm Luft und sitzt zu eng, der andere passt.](shot:clearance-check)
+
 Das {{ui:clearance.threshold}} beginnt bei 0,3 mm; 0,3 ist knapp, 0,4 bei Print in Place üblich. Ändern sortiert die Liste sofort neu, ohne neue Prüfung, und der Browser merkt sich den Wert. {{ui:clearance.splitParts}} (anfangs an) prüft auch die getrennten Teile eines Objekts gegeneinander: Ein als eine STL importierter Flexi-Drache oder ein Scharnier ist ein Objekt, seine Glieder aber getrennte Teile. Sie stehen als „Name · Teil 2“ in der Liste. Ein Teil im Hohlraum eines anderen, etwa eine Kugel im Käfig, zählt als eigenes Teil.
 
 Änderst du den Entwurf, während das Fenster offen ist, steht dort {{ui:clearance.stale}}; ein Klick darauf oder auf {{ui:clearance.checkAgain}} prüft neu. [[Esc]] oder {{ui:clearance.close}} schließt das Fenster. Auch Skalieren ändert die Abstände: Ein auf 70 % verkleinertes Flexi-Modell hat nur noch 70 % seines Spiels, also nach dem Skalieren neu prüfen.
@@ -135,6 +137,8 @@ Ein Bezugspunkt ist eine bloße Markierung im Raum, wie ein Bleistiftstrich oder
 ## Referenzbilder
 
 Ein Referenzbild ist ein Bild, an dem du Teile ausrichtest: Leg das Foto einer Platine auf den Boden ihres Gehäuses und setz die Abstandshalter, Löcher und Ausschnitte für die Anschlüsse genau darauf. Es ist eine Hilfe, kein Körper: Es wird nie gedruckt, nie exportiert (STL, 3MF, OBJ, STEP, SVG), gehört nie zu einer Gruppe, einem Bündel oder einem Schnitt, und die Druckschätzung lässt es weg.
+
+![Das Bild einer Platine als Referenzbild auf der Arbeitsebene, mit vier Abstandshaltern auf den Ecken.](shot:reference-image)
 
 - Öffne {{ui:editor.import}} und wähle {{ui:import.referenceImage}}, dann ein PNG-, JPG-, WebP-, GIF- oder BMP-Bild. Es landet auf der Arbeitsebene - auf der Platte oder auf der Fläche, auf die du die Arbeitsebene gelegt hast -, mit der längeren Seite 100 mm und zu 40 % durchsichtig.
 - Verschieb, dreh und skalier es mit seinen Griffen wie jede Form. Ein Körper davor wird zuerst gewählt, du greifst also beim Arbeiten darauf nicht versehentlich das Bild.

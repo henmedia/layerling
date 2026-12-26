@@ -368,6 +368,8 @@ La {{ui:shape.vesaPlate}} (biblioteca de formas, en {{ui:library.section.systems
 - {{ui:vesaPlate.hole}} empieza en 4,5 mm, para un tornillo M4 con algo de holgura para la impresión. Para M3 prueba 3,4 mm y para M5 5,5 mm; cada impresora es distinta, así que imprime una placa y comprueba los tornillos antes de imprimir la pieza grande.
 - {{ui:vesaPlate.corner}} redondea las cuatro esquinas, pero nunca tanto que un agujero quede con menos de 2 mm de placa.
 
+![Una placa VESA para el patrón de agujeros de 75 × 75 mm, con sus ajustes.](shot:vesa-plate)
+
 Los agujeros siempre quedan en el patrón exacto alrededor del centro de la placa, sea cual sea su tamaño. Una placa más pequeña que el patrón más el agujero y 4 mm en cada dirección permanece cerrada, y la línea bajo {{ui:vesaPlate.hole}} indica cuánto debe medir. Dibuja encima lo que deba sujetar la placa y combina ambos, o copia la placa para hacer un adaptador entre dos soportes.
 
 ## Bisagra
@@ -431,6 +433,8 @@ El resultado es un conjunto de eslabones (mallas) que imprimes tal como está. S
 ## Moleteado
 
 El {{ui:shape.knurl}} es una empuñadura redonda con estrías alrededor, para pomos, ruedecillas y mangos de herramientas. En {{ui:prop.knurlPattern}} eliges {{ui:knurl.straight}}, con estrías a lo largo del eje como en el mando de un aparato; {{ui:knurl.diamond}}, en el que dos filas de estrías oblicuas se cruzan formando pequeños rombos, o {{ui:knurl.round}}, con estrías y crestas a lo largo del eje que forman una onda suave de arcos, un agarre agradable sin crestas vivas. Las estrías redondas se quedan menos profundas que medio paso, porque si no las crestas se abombarían en su base; si pones una profundidad excesiva, se reduce sola. Ajustas {{ui:prop.diameter}} y {{ui:prop.height}}, el número de {{ui:prop.knurlCount}} y {{ui:prop.knurlDepth}}; en el moleteado cruzado, también {{ui:prop.knurlAngle}} respecto al eje. {{ui:prop.knurlChamfer}} achaflana los dos extremos a 45 grados, como en un pomo torneado; con 0 quedan vivos.
+
+![Los tres patrones, uno junto a otro: recto, cruzado y redondo.](shot:knurls)
 
 El moleteado recto y el redondo son cuerpos exactos, así que sus aristas se pueden achaflanar y redondear. El cruzado sigue siendo una malla, porque como cuerpo exacto tardaría casi un minuto en calcularse con 30 estrías. Para un pomo sobre un eje, agrupa el moleteado con un orificio, por ejemplo una {{ui:shape.thread}} configurada como orificio roscado. Casi ninguna impresora imprime limpias las estrías de menos de 0,4 mm de profundidad, y layerling no las pone a menos de 0,8 mm unas de otras alrededor de la empuñadura: una empuñadura fina lleva menos.
 
@@ -513,6 +517,8 @@ Pon la pareja donde la tapa se encuentra con la pared: la base del gancho bajo l
 ## Cierre
 
 Un cierre de clip como el de la tapa de batería de una cámara, para poner tú mismo en cualquier caja o tapa. El {{ui:shape.latch}} son dos ejes, cada uno entre dos mejillas, y un clip con un alojamiento en cada extremo que encaja sobre ambos. Con {{ui:prop.snapFitPart}} en {{ui:latch.both}} queda tal como está cerrado, con la tapa arriba: ponlo en la pared de modo que la junta entre caja y tapa pase entre los dos ejes, y {{ui:inspector.separateParts}} da el eje de la caja, el de la tapa y el clip. Agrupa cada eje con su pieza. {{ui:latch.pins}} deja fuera el clip; {{ui:latch.clip}} es solo el clip, tumbado de lado como se imprime.
+
+![Un cierre en una caja y su tapa: el clip encaja sobre los dos ejes.](shot:latch)
 
 {{ui:lid.latchWidth}} y {{ui:lid.latchGrip}} funcionan como en la herramienta de tapa, así un clip sirve para todo cierre hecho con los mismos dos valores y la misma {{ui:prop.latchSpacing}}. Los cierres de la herramienta de tapa tienen la más pequeña, salvo que la tapa lleve arriba una bandeja para apilar. {{ui:prop.latchSpacing}} es la distancia entre los ejes: un clip más largo alcanza sobre una tapa más gruesa. Las mejillas entran en la pared a 45°, así se imprimen en una pared vertical sin soportes; las de la tapa van al revés, para una tapa impresa boca abajo.
 

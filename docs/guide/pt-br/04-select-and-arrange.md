@@ -96,6 +96,8 @@ Segure [[Alt]] e clique no ponto para digitar o espaço você mesmo, por exemplo
 
 {{ui:editor.tool.mirror}} ([[M]], ou clique com o botão direito na seleção e escolha a opção) inverte a seleção em relação a um plano: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} ou {{ui:mirror.topBottom}}. Clique na seta do eixo correspondente. Isso é prático para peças simétricas: construa uma metade, copie e espelhe a cópia. Cada par de setas e sua linha tracejada têm a cor do seu eixo: vermelho para esquerda/direita, verde para frente/trás e azul para cima/baixo.
 
+![Espelhamento: cada uma das três setas duplas espelha a seleção ao longo do seu eixo.](shot:mirror)
+
 Com duas ou mais formas selecionadas, clique primeiro em uma delas para torná-la a referência: ela fica no lugar e não é espelhada, enquanto as outras formas selecionadas são espelhadas pelo plano que passa pelo meio dela (passar o ponteiro sobre uma seta mostra a prévia). Um segundo clique na mesma forma a libera; um clique em outra forma selecionada escolhe essa. Uma forma bloqueada na seleção já é a referência por si só.
 
 ## Girando e definindo o ponto de rotação
@@ -217,6 +219,8 @@ Quem pinta miniaturas costuma encaixar pequenos ímãs redondos nas juntas de um
 2. Clique no ponto da peça, uma face plana ou a parede externa de um cilindro ou tubo, como para o inserto roscado. Um anel mostra o alojamento: verde onde a peça tem uma parede de 1 mm ao lado e a profundidade dele atrás, vermelho onde não tem, com o motivo. Arraste-o sobre a peça, digite a posição ou mova-o para o meio da face.
 3. A opção {{ui:magnetPocket.both}} (ligada no início) procura a peça que encontra a face naquele ponto, a no máximo 1 mm de distância: a outra metade da junta, posicionada onde se encaixa, como vêm do escultor as partes de uma figura. Essa peça recebe o mesmo alojamento de frente para este, para os dois ímãs se encontrarem; um segundo anel o mostra. Uma linha na janela dá o nome da peça ou explica por que ela não recebe nenhum (nenhuma peça ali, face curva, material insuficiente). Para alcançar uma face coberta pela outra peça, oculte essa peça: ela ainda recebe o alojamento e continua oculta até você mostrá-la de novo.
 4. Só {{ui:magnetPocket.apply}} corta os alojamentos. {{ui:threadInsert.repick}} escolhe outro ponto. Depois a ferramenta continua aberta na peça para o próximo alojamento, neste tamanho ou em outro, então todos os ímãs de uma peça entram de uma vez; cada alojamento é um passo próprio para desfazer. {{ui:threadInsert.done}} ou [[Esc]] a fecha. Aberta sem nada selecionado, a ferramenta espera você clicar na peça.
+
+![A janela do alojamento para ímã: o anel marca o lugar do ímã, e o cilindro transparente em cima recebe o mesmo alojamento.](shot:magnet-pocket)
 
 Cada alojamento é um buraco comum agrupado com a sua peça, como o furo do inserto roscado, e {{ui:editor.tool.ungroup}} o libera de novo. Antes de prensar os ímãs, junte cada par para que se atraiam e marque o lado que fica para fora, senão um ímã acaba invertido. Para já colocar ímãs nas duas metades de uma peça que você divide, a ferramenta de dividir traz isso como conector (veja o capítulo sobre sólidos e buracos). Uma IA pode fazer o mesmo pela ponte MCP com `layerling_magnet_pocket` (veja o capítulo [Construindo com uma IA](chapter:ai-with-mcp)).
 

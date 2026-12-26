@@ -316,7 +316,11 @@ Aynı çalışma sayfasında iki şey çizersiniz:
 
 - Bir {{ui:sketch.construction}} olarak **yol**: Bunu açın ve açık veya kapalı tek bir zincir halinde çizgiler veya eğriler çizin (kapalı bir zincir halka oluşturur). Yol, eskiz düzleminde düz olarak uzanır.
 
+![Süpürme için eskiz: kesit kapalı bir dış hat, yol ise kesikli bir yardımcı çizgi.](shot:sweep-sketch)
+
 Kesiti, yolun başlamasını istediğiniz ucunun yakınına çizin; yol kendisine en yakın uçtan başlar. Ardından {{ui:sketch.finishSweep}} düğmesine tıklayın. Düz parçalardan oluşan bir köşe gönye birleşime dönüşür, bir eğri pürüzsüz kalır ve kesit yol boyunca dik durur. Gövde, tıpkı ekstrüde edilmiş bir gövde gibi kesindir: Yuvarlatma, pah ve STEP dışa aktarımı üzerinde çalışır. Kapalı bir dış hat veya yol eksikse ya da birden fazla ayrı yol varsa layerling bunu bildirir. {{ui:inspector.editSketch}} ile eskize geri dönüp kesiti veya yolu değiştirebilirsiniz. Yolu doğrudan bir SVG dosyasından {{ui:sketch.importSvgConstruction}} ile (açık çizgilere izin verilir), kesiti de {{ui:sketch.importSvg}} ile dosyadaki boyutlarıyla içe aktarabilirsiniz.
+
+![Bitmiş gövde: içi boş profil yolu izler ve her köşede gönyeli birleşir.](shot:sweep-body)
 
 **Boyutu değişen kesit: {{ui:sketch.sweepEndSize}}.** Üst kısımda, yol üzerindeki kenar menüsünün yanında bulunan alan, kesitin yolun sonunda başlangıç boyutunun yüzde kaçı olacağını belirtir. 30 değeri bir boynuz, kanca veya dal için incelerek daralır; 150 bir huni veya nozül için genişler; 100 ise boyutunu korur. Kesit, yol boyunca ve merkezine göre eşit biçimde değişir; böylece yuvarlak bir boru yolu üzerinde ortalanmış kalır; sol veya sağ kenarı yol üzerindeyse o kenar yerinde kalır. İçi boş bir kesitin duvar kalınlığı da aynı oranda değişir. Yol açık olmalıdır ve ya yalnızca köşeleri gönye birleşim olan düz çizgilerden ya da keskin köşe olmadan birleşen çizgi ve eğrilerden oluşmalıdır. Bir yay boyunca boyut tam olarak uzunluğa göre değişir; başka herhangi bir eğri boyunca arada biraz önde veya geride kalabilir, ancak sonda tekrar doğru değere ulaşır.
 

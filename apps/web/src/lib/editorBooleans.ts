@@ -1,5 +1,5 @@
 
-import { eggHasHalves } from "@/lib/eggPlan";
+import { eggHasHalves, eggScaledPatch, isParametricEgg } from "@/lib/eggPlan";
 import { archPartSteadyBodies } from "@/lib/archPartShape";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { bentTubeParameterPatch, bentTubeProfileRadii, bentTubeSettings } from "@/lib/bentTubeGeometry";
@@ -6138,8 +6138,20 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       : null;
     // A pulley takes its stretched box as teeth/groove and belt/rope width, a bearing as outer diameter and axial width,
     // a hinge stretched the same all round keeps its pin and leaf in proportion (#2845), and braille adjusts only plate width/depth/thickness.
-    const parametricSizePatch = child.kind === "pulley" || child.kind === "bearing" || child.kind === "egg" || child.kind === "hinge" || child.kind === "braille" ? pulleySizedPatch(child, { width, depth, height }) : null;
+    const uniformPartScale = Math.abs(partScale.width - partScale.depth) <= 1e-6 * Math.max(1, partScale.width, partScale.depth)
+      && Math.abs(partScale.width - partScale.height) <= 1e-6 * Math.max(1, partScale.width, partScale.height);
+    const parametricSizePatch = isParametricEgg(child) && resized && uniformPartScale
+      ? eggScaledPatch(child, partScale.width)
+      : child.kind === "pulley" || child.kind === "bearing" || child.kind === "egg" || child.kind === "hinge" || child.kind === "braille"
+        ? pulleySizedPatch(child, { width, depth, height })
+        : null;
     const finalHeight = parametricSizePatch?.height ?? height;
+    // An egg's halves stand on their seam and their neck keeps its length, so their box is not as high as the group drew
+    // it: the plane they stand on stays, not the middle, or they came out floating over the plate or sunk into it.
+    if (uniformPartScale && isParametricEgg(child) && eggHasHalves(child)) {
+      const up = Boolean(child.mirrorY) !== Boolean(group.mirrorY) ? -1 : 1;
+      worldCenter.add(new THREE.Vector3(0, (up * (finalHeight - height)) / 2, 0).applyQuaternion(quaternionForShape(childRotation)));
+    }
     const restored: WorkplaneShape = {
       ...child,
       ...asEllipse,

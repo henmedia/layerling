@@ -190,13 +190,90 @@ function embed_host_origins(): array
     return array_keys($origins);
 }
 
+/** Maximum folder length matching folder_name_ok(), so teachers can open every student folder. */
+const USER_FOLDER_MAX_LENGTH = 80;
+const USER_FOLDER_HASH_LENGTH = 16;
+const USER_FOLDER_HASH_SEPARATOR = '~';
+const USER_FOLDER_READABLE_MAX = USER_FOLDER_MAX_LENGTH - 1 - USER_FOLDER_HASH_LENGTH;
+
+/**
+ * Decodes raw HTTP header or environment bytes into UTF-8. Valid UTF-8 stays as it is; invalid byte sequences
+ * (such as ISO-8859-1 / Latin-1 headers from older proxies) are converted from ISO-8859-1 to UTF-8. Mirrors
+ * decodeHeaderIdentity() in apps/web/src/lib/userFolderName.ts without optional PHP extensions.
+ */
+function decode_header_identity(string $raw): string
+{
+    if (preg_match('//u', $raw) === 1) {
+        return $raw;
+    }
+    $utf8 = '';
+    for ($index = 0, $length = strlen($raw); $index < $length; $index++) {
+        $byte = ord($raw[$index]);
+        if ($byte < 0x80) {
+            $utf8 .= $raw[$index];
+        } else {
+            $utf8 .= chr(0xC0 | ($byte >> 6)) . chr(0x80 | ($byte & 0x3F));
+        }
+    }
+    return $utf8;
+}
+
+/**
+ * Folds ASCII A-Z and Latin-1 uppercase (U+00C0..U+00D6, U+00D8..U+00DE) to lowercase without mbstring so Node and
+ * PHP always produce identical canonical identities and checksums. Unicode normal forms stay as sent.
+ */
+function fold_identity_case(string $value): string
+{
+    static $map = null;
+    if ($map === null) {
+        $map = [];
+        for ($byte = 0x41; $byte <= 0x5A; $byte++) {
+            $map[chr($byte)] = chr($byte + 0x20);
+        }
+        for ($byte = 0x80; $byte <= 0x9E; $byte++) {
+            if ($byte === 0x97) {
+                continue; // U+00D7 multiplication sign
+            }
+            $map["\xC3" . chr($byte)] = "\xC3" . chr($byte + 0x20);
+        }
+    }
+    return strtr($value, $map);
+}
+
+/** Canonical full identity for LAYERLING_TEACHERS and user folder checksums, or null when empty/whitespace only. */
+function canonical_user_identity(string $identity): ?string
+{
+    $decoded = decode_header_identity($identity);
+    $trimmed = js_trim($decoded);
+    if ($trimmed === '') {
+        return null;
+    }
+    return fold_identity_case($trimmed);
+}
+
+/**
+ * The folder name the earlier short-name rule produced for the raw HTTP header bytes, or null when it gave none.
+ * Used only to log an admin hint when an earlier folder exists beside a newly created user folder.
+ */
+function legacy_user_folder_name(string $rawIdentity): ?string
+{
+    $trimmed = trim($rawIdentity);
+    if ($trimmed === '') {
+        return null;
+    }
+    $safe = str_replace('@', '_at_', strtolower($trimmed));
+    $safe = (string) preg_replace('/[^a-z0-9_.-]/', '_', $safe);
+    $safe = trim($safe, '._-');
+    return $safe !== '' ? $safe : null;
+}
+
 /**
  * Detects the authenticated user when configured with LAYERLING_USER_HEADER.
  * If the setting is unset or empty, header-based user isolation is disabled.
  *
- * Returns a sanitized folder name if authenticated, or null if disabled / unauthenticated.
+ * Returns ['canonical' => ..., 'folder' => ..., 'legacyFolder' => ...] if authenticated, or null otherwise.
  */
-function authenticated_user_folder(): ?string
+function authenticated_user_info(): ?array
 {
     $userHeader = getenv('LAYERLING_USER_HEADER');
     if (!is_string($userHeader) || trim($userHeader) === '') {
@@ -217,7 +294,7 @@ function authenticated_user_folder(): ?string
         // signed-in user cannot pick someone else's folder. Only without a server
         // login (a proxy in front passes the header) is the header read below.
         foreach (['REMOTE_USER', 'REDIRECT_REMOTE_USER'] as $key) {
-            if (isset($_SERVER[$key]) && is_string($_SERVER[$key]) && trim($_SERVER[$key]) !== '') {
+            if (isset($_SERVER[$key]) && is_string($_SERVER[$key]) && canonical_user_identity($_SERVER[$key]) !== null) {
                 $identity = $_SERVER[$key];
                 break;
             }
@@ -244,27 +321,87 @@ function authenticated_user_folder(): ?string
         }
     }
 
-    if (!is_string($identity) || trim($identity) === '') {
+    if (!is_string($identity)) {
+        return null;
+    }
+    $canonical = canonical_user_identity($identity);
+    if ($canonical === null) {
+        return null;
+    }
+    $folder = user_folder_name($identity);
+    if ($folder === null) {
         return null;
     }
 
-    return user_folder_name($identity);
+    return [
+        'canonical'    => $canonical,
+        'folder'       => $folder,
+        'legacyFolder' => legacy_user_folder_name($identity),
+    ];
 }
 
-/** The folder a signed-in name gets, or null for an empty one. The Node route makes the same name. */
+/**
+ * Returns the authenticated user's folder name if configured and signed in, or null if disabled / unauthenticated.
+ */
+function authenticated_user_folder(): ?string
+{
+    $user = authenticated_user_info();
+    return $user === null ? null : $user['folder'];
+}
+
+/**
+ * The folder a signed-in name gets, or null for an empty one. Identical to userFolderName() in the Node route:
+ * lossless plain names and plain single-@ emails keep their existing folder; every other name gets its readable
+ * prefix plus `~` and a 16-hex SHA-256 checksum of the full canonical name, never empty and at most 80 characters.
+ */
 function user_folder_name(string $identity): ?string
 {
-    if (trim($identity) === '') {
+    $canonical = canonical_user_identity($identity);
+    if ($canonical === null) {
         return null;
     }
-    // Byte by byte on purpose, and the same folder as the Node route picks: Node reads a header one character per
-    // byte, so an umlaut sent as two bytes is two underscores there as well, and no byte past ASCII lower-cases
-    // into a letter on either side. Matching whole characters here would give another folder than Node's, and
-    // another one than a store already holds.
-    $safe = str_replace('@', '_at_', strtolower(trim($identity)));
-    $safe = preg_replace('/[^a-z0-9_.-]/', '_', $safe);
-    $safe = trim($safe, '._-');
-    return $safe !== '' ? $safe : null;
+
+    $devicePattern = '/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/iD';
+    if (
+        strlen($canonical) <= USER_FOLDER_MAX_LENGTH
+        && preg_match('/^[a-z0-9](?:[a-z0-9_.-]*[a-z0-9])?$/D', $canonical) === 1
+        && strpos($canonical, '_at_') === false
+        && preg_match($devicePattern, $canonical) !== 1
+    ) {
+        return $canonical;
+    }
+
+    $atPos = strpos($canonical, '@');
+    if ($atPos !== false && $atPos > 0 && $atPos < strlen($canonical) - 1 && strpos($canonical, '@', $atPos + 1) === false) {
+        $local = substr($canonical, 0, $atPos);
+        $domain = substr($canonical, $atPos + 1);
+        if (
+            preg_match('/^[a-z0-9][a-z0-9_.-]*$/D', $local) === 1
+            && preg_match('/^[a-z0-9_.-]*[a-z0-9]$/D', $domain) === 1
+        ) {
+            $expanded = $local . '_at_' . $domain;
+            if (
+                strlen($expanded) <= USER_FOLDER_MAX_LENGTH
+                && strpos($expanded, '_at_') === strrpos($expanded, '_at_')
+                && preg_match($devicePattern, $expanded) !== 1
+            ) {
+                return $expanded;
+            }
+        }
+    }
+
+    $hash = substr(hash('sha256', $canonical), 0, USER_FOLDER_HASH_LENGTH);
+    $readable = str_replace('@', '_at_', $canonical);
+    $readable = (string) preg_replace('/[^a-z0-9_.-]/u', '_', $readable);
+    $readable = trim($readable, '._-');
+    if (strlen($readable) > USER_FOLDER_READABLE_MAX) {
+        $readable = rtrim(substr($readable, 0, USER_FOLDER_READABLE_MAX), '._-');
+    }
+    $readable = (string) preg_replace('/^((?:con|prn|aux|nul|com[1-9]|lpt[1-9]))\./i', '$1_', $readable);
+    if ($readable === '') {
+        $readable = 'user';
+    }
+    return $readable . USER_FOLDER_HASH_SEPARATOR . $hash;
 }
 
 /** Where each signed-in user's own folder lies; to a teacher it is the read-only folder of the students. */
@@ -272,12 +409,12 @@ const STUDENTS_FOLDER = '.users';
 
 /**
  * Whether the signed-in user is named in LAYERLING_TEACHERS (Discussion #2536), separated by commas. Compared by
- * folder name, the one authenticated_user_folder gave: a second look at the header could be fooled where the
- * first one is not (REMOTE_USER of the web server wins over a header sent by the browser).
+ * full canonical identity from authenticated_user_info() so REMOTE_USER still wins over HTTP_REMOTE_USER and
+ * shortened folder names can never collide.
  */
 function is_teacher(): bool
 {
-    $me = authenticated_user_folder();
+    $me = authenticated_user_info();
     if ($me === null) {
         return false;
     }
@@ -289,7 +426,7 @@ function is_teacher(): bool
         return false;
     }
     foreach (explode(',', $teachers) as $name) {
-        if (user_folder_name($name) === $me) {
+        if (canonical_user_identity($name) === $me['canonical']) {
             return true;
         }
     }
@@ -337,14 +474,31 @@ function store_root(): ?string
         return null;
     }
 
-    $userFolder = authenticated_user_folder();
+    $user = authenticated_user_info();
 
     // 1. Authenticated: Scope to the user's isolated subfolder inside .users/
-    if ($userFolder !== null) {
+    if ($user !== null) {
         $usersBase = $base . DIRECTORY_SEPARATOR . '.users';
-        $userRoot = $usersBase . DIRECTORY_SEPARATOR . $userFolder;
-        if (!is_dir($userRoot) && !@mkdir($userRoot, 0775, true) && !is_dir($userRoot)) {
-            return null;
+        $userRoot = $usersBase . DIRECTORY_SEPARATOR . $user['folder'];
+        $created = false;
+        if (!is_dir($userRoot)) {
+            if (!is_dir($usersBase)) {
+                @mkdir($usersBase, 0775, true);
+            }
+            $created = @mkdir($userRoot, 0775, false);
+            if (!$created && !is_dir($userRoot)) {
+                return null;
+            }
+        }
+        if ($created && $user['legacyFolder'] !== null && $user['legacyFolder'] !== $user['folder']) {
+            $legacyPath = $usersBase . DIRECTORY_SEPARATOR . $user['legacyFolder'];
+            if (!@is_link($legacyPath) && @is_dir($legacyPath)) {
+                error_log(
+                    'shared-projects: created user folder .users/' . $user['folder']
+                    . '; an earlier folder .users/' . $user['legacyFolder']
+                    . ' exists. Nothing was moved automatically - if it belongs to this user, rename or merge it manually.'
+                );
+            }
         }
         $resolved = realpath($userRoot);
         return $resolved === false ? null : $resolved;

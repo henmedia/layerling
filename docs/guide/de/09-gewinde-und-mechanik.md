@@ -368,6 +368,8 @@ Die {{ui:shape.vesaPlate}} (Formenbibliothek, unter {{ui:library.section.systems
 - {{ui:vesaPlate.hole}} beginnt bei 4,5 mm, eine M4-Schraube mit etwas Spiel für den Druck. Für M3 probiere 3,4 mm, für M5 5,5 mm; Drucker unterscheiden sich, drucke also erst eine Platte und prüfe die Schrauben, bevor du das große Teil druckst.
 - {{ui:vesaPlate.corner}} rundet die vier Ecken, nie so weit, dass einem Loch weniger als 2 mm Platte bleiben.
 
+![Eine VESA-Platte für das Lochbild 75 × 75 mm mit ihren Einstellungen.](shot:vesa-plate)
+
 Die Löcher sitzen immer genau auf dem Lochbild um die Mitte der Platte, wie groß sie auch ist. Eine Platte, die kleiner ist als das Lochbild plus Loch und 4 mm in jede Richtung, bleibt zu, und die Zeile unter {{ui:vesaPlate.hole}} sagt, wie groß sie sein muss. Zeichne, was die Platte tragen soll, und kombiniere beides, oder kopiere die Platte für einen Adapter zwischen zwei Halterungen.
 ## Scharnier
 
@@ -430,6 +432,8 @@ Heraus kommt ein Bündel aus Gliedern (Netzen), das du so druckst, wie es liegt.
 ## Rändelung
 
 Die {{ui:shape.knurl}} ist ein runder Griff mit Rillen ringsum, für Drehknöpfe, Stellräder und Werkzeuggriffe. Unter {{ui:prop.knurlPattern}} wählst du {{ui:knurl.straight}}, also Rillen längs der Achse wie an einem Drehknopf, {{ui:knurl.diamond}}: Zwei schräge Rillenreihen kreuzen sich zu kleinen Rauten, oder {{ui:knurl.round}}: Rillen und Rippen längs der Achse als weiche Wellenkante aus Kreisbögen, ein angenehmer Griff ohne scharfe Grate. Die runden Rillen bleiben flacher als eine halbe Teilung, sonst würden die Rippen am Fuß bauchig; eine zu große Tiefe gibt darum nach. Du stellst {{ui:prop.diameter}} und {{ui:prop.height}} ein, die Zahl der {{ui:prop.knurlCount}} und die {{ui:prop.knurlDepth}}; bei der gekreuzten Rändelung dazu den {{ui:prop.knurlAngle}} zur Achse. Die {{ui:prop.knurlChamfer}} bricht beide Enden unter 45°, wie bei einem gedrehten Knopf; 0 lässt sie scharf.
+
+![Die drei Muster nebeneinander: gerade, gekreuzt und rund.](shot:knurls)
 
 Die gerade und die runde Rändelung sind exakte Körper, ihre Kanten lassen sich brechen und runden. Die gekreuzte bleibt ein Netz, denn als exakter Körper bräuchte sie bei 30 Rillen schon fast eine Minute zum Rechnen. Für einen Knopf auf einer Achse gruppierst du die Rändelung mit einer Bohrung, etwa einem {{ui:shape.thread}} als Gewindeloch. Rillen unter 0,4 mm Tiefe druckt kaum ein Drucker sauber, und enger als 0,8 mm am Umfang lässt layerling die Rillen gar nicht erst stehen: Ein dünner Griff bekommt entsprechend weniger.
 
@@ -512,6 +516,8 @@ Setz das Paar dorthin, wo Deckel und Kastenwand sich treffen: den Sockel des Hak
 ## Riegel
 
 Ein Klammer-Riegel wie an einem Kamera-Akkufach, den du selbst an jede Kiste und jeden Deckel setzt. Der {{ui:shape.latch}} besteht aus zwei Stiften, jeder zwischen zwei Wangen, und einer Klammer mit einer Aufnahme an jedem Ende, die über beide schnappt. Steht {{ui:prop.snapFitPart}} auf {{ui:latch.both}}, steht er so, wie er geschlossen sitzt, der Deckel oben: Setz ihn so an die Wand, dass die Fuge zwischen Kiste und Deckel zwischen den beiden Stiften liegt; {{ui:inspector.separateParts}} macht dann den Stift der Kiste, den des Deckels und die Klammer daraus. Gruppiere jeden Stift mit seinem Teil. {{ui:latch.pins}} lässt die Klammer weg, {{ui:latch.clip}} ist nur die Klammer, auf der Seite liegend, wie sie gedruckt wird.
+
+![Ein Riegel an einer Dose und ihrem Deckel: Die Klammer schnappt über beide Stifte.](shot:latch)
 
 {{ui:lid.latchWidth}} und {{ui:lid.latchGrip}} wirken wie im Deckel-Werkzeug, so passt eine Klammer auf jeden Riegel mit denselben beiden Werten und demselben {{ui:prop.latchSpacing}}. Die Riegel des Deckel-Werkzeugs haben den kleinsten, außer der Deckel hat oben eine Stapelmulde. Der {{ui:prop.latchSpacing}} ist, wie weit die beiden Stifte auseinander sind: Eine längere Klammer reicht über einen dickeren Deckel. Die Wangen laufen unter 45° in die Wand, so drucken sie an einer stehenden Wand ohne Stützen; die des Deckels sind umgedreht, für einen Deckel, der kopfüber gedruckt wird.
 

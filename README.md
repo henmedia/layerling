@@ -293,6 +293,8 @@ the browser, with a message that names it. This is shared file storage, not simu
 
 Behind an authenticating reverse proxy (such as Authelia, oauth2-proxy, Cloudflare Access, or HTTP Basic Auth), set `LAYERLING_USER_HEADER` to the header your proxy sets (e.g. `LAYERLING_USER_HEADER=X-Forwarded-Email` or in Apache `SetEnv LAYERLING_USER_HEADER Remote-User`) to isolate each user's designs into `.users/<user>/`. This is only safe when layerling can be reached through the proxy alone, so nobody can send arbitrary headers directly to the server.
 
+Plain login names (`a-z`, `0-9`, `_.-`, up to 80 characters) and plain email addresses (`<local>@<domain>`, stored as `<local>_at_<domain>`) keep their folder name as before. Names with other characters (such as umlauts, non-Latin scripts, `+` or trailing dots), Windows device names, or names over 80 characters get `<readable>~<checksum>` (or `user~<checksum>` if no ASCII characters remain) so different names never map to the same folder, and `LAYERLING_TEACHERS` compares the full login name. After an update, existing folders under an earlier short name are never moved or deleted automatically; the first time such a user signs in, the server creates the new folder and logs one line naming both `.users/<old>` and `.users/<new>`. Check which person owns the earlier folder, then remove the empty `.users/<new>` folder and rename `.users/<old>` to `.users/<new>` (or move the files into `.users/<new>`).
+
 #### Without Node: the `store` Folder
 
 An installation served as a static export – plain files on a web server – cannot write anything by itself. For that case

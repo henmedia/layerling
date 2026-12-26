@@ -368,6 +368,8 @@ Enklare är det med {{ui:prop.tClipSeatHole}} i sätets egenskaper: ställ in {{
 - {{ui:vesaPlate.hole}} börjar på 4,5 mm, en M4-skruv med lite spel för utskriften. För M3 prova 3,4 mm, för M5 5,5 mm; skrivare skiljer sig, så skriv först ut en provplatta.
 - {{ui:vesaPlate.corner}} rundar de fyra hörnen, aldrig så långt att ett hål får mindre än 2 mm platta kvar.
 
+![En VESA-platta för hålmönstret 75 × 75 mm, med sina inställningar.](shot:vesa-plate)
+
 Hålen ligger alltid exakt på mönstret kring plattans mitt, hur stor plattan än är. En platta som är mindre än mönstret plus hålet och 4 mm åt varje håll förblir sluten, och raden under {{ui:vesaPlate.hole}} säger hur stor den måste vara. Rita det som plattan ska bära på den och förena de två, eller kopiera plattan för en adapter mellan två fästen.
 
 ## Gångjärn
@@ -431,6 +433,8 @@ Resultatet blir en bunt av länkar (nät) som du skriver ut som den ligger. Blir
 ## Lättring
 
 {{ui:shape.knurl}} är ett runt grepp med spår runt om, för vred, tumhjul och verktygshandtag. Under {{ui:prop.knurlPattern}} väljer du {{ui:knurl.straight}}, spår längs axeln som på en ratt, {{ui:knurl.diamond}}: två sneda rader av spår som korsar varandra till små rutor, eller {{ui:knurl.round}}: spår och åsar längs axeln som en mjuk våg av cirkelbågar, ett behagligt grepp utan vassa kanter. Runda spår stannar grundare än halva delningen, annars skulle åsarna bukta ut vid sin fot; ett för stort djup viker undan. Du ställer in {{ui:prop.diameter}} och {{ui:prop.height}}, antalet {{ui:prop.knurlCount}} och {{ui:prop.knurlDepth}}; för kryssad lättring även {{ui:prop.knurlAngle}} mot axeln. {{ui:prop.knurlChamfer}} bryter båda ändarna i 45 grader, som på ett svarvat vred; 0 lämnar dem skarpa.
+
+![De tre mönstren sida vid sida: rak, kryssad och rund.](shot:knurls)
 
 Rak och rund lättring är exakta kroppar, så deras kanter kan fasas och avrundas. Kryssad lättring förblir ett nät, eftersom den som exakt kropp skulle ta nästan en minut att beräkna med 30 spår. För ett vred på en axel grupperar du lättringen med ett hål, till exempel en {{ui:shape.thread}} inställd som gängat hål. Spår grundare än 0,4 mm skriver nästan ingen skrivare ut rent, och layerling sätter dem inte tätare än 0,8 mm runt greppet: ett smalt grepp får färre av dem.
 
@@ -513,6 +517,8 @@ Placera paret där locket möter lådväggen: hakens fot under locket, fästets 
 ## Spänne
 
 Ett klämspänne som på batteriluckan till en kamera, att själv sätta på vilken låda eller vilket lock som helst. {{ui:shape.latch}} är två tappar, var och en mellan två kinder, och en klämma med ett säte i varje ände som snäpper över båda. Med {{ui:prop.snapFitPart}} på {{ui:latch.both}} står det som det sitter stängt, locket överst: sätt det på väggen så att fogen mellan låda och lock går mellan tapparna, så ger {{ui:inspector.separateParts}} lådans tapp, lockets tapp och klämman. Gruppera varje tapp med sin del. {{ui:latch.pins}} utelämnar klämman; {{ui:latch.clip}} är bara klämman, liggande på sidan som den skrivs ut.
+
+![Ett spänne på en låda och dess lock: klämman snäpper över båda tapparna.](shot:latch)
 
 {{ui:lid.latchWidth}} och {{ui:lid.latchGrip}} fungerar som i lockverktyget, så en klämma passar varje spänne med samma två värden och samma {{ui:prop.latchSpacing}}. Lockverktygets spännen har det minsta möjliga, om inte locket har en stapelbricka ovanpå. {{ui:prop.latchSpacing}} är hur långt isär tapparna sitter: en längre klämma når över ett tjockare lock. Kinderna går in i väggen i 45°, så de skrivs ut på en stående vägg utan stöd; lockets är vända, för ett lock som skrivs ut upp och ner.
 

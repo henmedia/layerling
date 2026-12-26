@@ -3,6 +3,7 @@ import { drawingInfoText, type DrawingInfo, type DrawingPrintPaper } from "@/lib
 import { GridWelder } from "@/lib/gridWeld";
 import { drawingRotation, isClosedOrientedMesh, projectDrawingMeshes, type DrawingLine, type DrawingMesh, type DrawingPoint, type DrawingPoint3, type DrawingProjection } from "@/lib/drawingProjection";
 import { dimensionRoom, drawingDimensionPrimitives, HALF_WIDTH_KANA, resolveDrawingDimensions, sheetTextWidth, WIDE_SHEET_LETTER, type ResolvedDrawingDimension } from "@/lib/drawingDimensions";
+import { isolated, outlinedLinesForPdf, type DrawingTextOutliner, type TextOutline, withoutAccents } from "@/lib/drawingTextOutlines";
 
 export type DrawingHole = { center: DrawingPoint; diameter: number };
 type Stroke = { kind: "line"; a: DrawingPoint; b: DrawingPoint; width: number; dash?: number[] };
@@ -25,12 +26,14 @@ export type DrawingSheet = {
 /**
  * The drawing on one sheet, all three views (the SVG), and `pages`, the sheets the PDF is printed
  * on: that same sheet, or pages of the printer's paper with the views split over them when the one sheet is bigger.
- * Where the PDF's fonts cannot write the sheet's words, the pages are in English (drawingLabelsForPdf).
+ * Lines the PDF's fonts cannot write are in `outlines`, by their text (drawingTextOutlines.ts); where nothing can
+ * outline them, the pages are in English (drawingLabelsForPdf).
  */
 export type GeneratedDrawing = DrawingSheet & {
   title: string; views: DrawingView[]; pages: DrawingSheet[];
   /** The dimensions picked by hand that are drawn, and how many were left out because they no longer fit the part. */
   dimensions: ResolvedDrawingDimension[]; droppedDimensions: number;
+  outlines?: ReadonlyMap<string, TextOutline>;
 };
 
 /** The words on the sheet. English is the default; the editor hands in the interface language's own. */
@@ -422,9 +425,16 @@ type SheetPlan = {
   tableInCell: boolean; tableWidth: number; tableHeight: number;
 };
 
+/**
+ * How a sheet's lines are measured, and put together from words of the interface and text typed by the user. `room` is
+ * what a line takes up where others are placed beside it.
+ */
+type SheetText = { width: (value: string) => number; room: (value: string) => number; line: (words: (own: (value: string) => string) => string) => string };
+const PLAIN_SHEET_TEXT: SheetText = { width: sheetTextWidth, room: sheetTextWidth, line: (words) => words((value) => value) };
+
 /** The bore table's column widths, from the widest entry of each column, and the table's width and height. */
-function boreTableSize(rows: readonly DrawingBoreRow[], labels: DrawingLabels) {
-  const width = (value: string) => textWidth(value) * TABLE_TEXT + 4;
+function boreTableSize(rows: readonly DrawingBoreRow[], labels: DrawingLabels, sheetText: SheetText) {
+  const width = (value: string) => sheetText.room(value) * TABLE_TEXT + 4;
   const columns = [
     Math.max(width(labels.id), ...rows.map((row) => width(row.id))),
     Math.max(width(labels.view), ...rows.map((row) => width(row.view))),
@@ -500,6 +510,8 @@ export function generateDrawing(
   today = new Date(),
   /** The paper the printer takes: every page of the PDF is this paper, or the drawing is the one bigger sheet. */
   printPaper: DrawingPrintPaper = "A4",
+  /** What draws the lines the PDF's fonts cannot write; without it (no canvas) they are written as well as those can. */
+  outliner: DrawingTextOutliner | null = null,
 ): GeneratedDrawing {
   const presets: { id: DrawingView["id"]; name: string; rotation: DrawingPoint3 }[] = [
     { id: "F", name: labels.front, rotation: [0, 0, 0] }, { id: "T", name: labels.top, rotation: [90, 0, 0] }, { id: "R", name: labels.right, rotation: [0, -90, 0] },
@@ -516,10 +528,10 @@ export function generateDrawing(
   }
   const printerPaper = PRINT_PAPERS[printPaper] ?? PRINT_PAPERS.A4;
   // The sheet and the PDF's pages of these views in these words; only this part depends on the words.
-  const layout = (sheetViews: DrawingView[], sheetLabels: DrawingLabels) => {
+  const layout = (sheetViews: DrawingView[], sheetLabels: DrawingLabels, sheetText = PLAIN_SHEET_TEXT) => {
     const sheetFor = (subset: DrawingView[], onPaper: typeof printerPaper | null) => {
       const rows = drawingBoreRows({ views: subset });
-      const plan = planSheet(subset, boreTableSize(rows, sheetLabels), onPaper);
+      const plan = planSheet(subset, boreTableSize(rows, sheetLabels, sheetText), onPaper);
       return plan ? { subset, rows, plan } : null;
     };
     const whole = sheetFor(sheetViews, null)!;
@@ -537,33 +549,59 @@ export function generateDrawing(
       }
     }
     const draw = (entry: NonNullable<typeof whole>, sheetNumber: number, sheetCount: number) =>
-      drawSheet(entry.subset, entry.rows, entry.plan, title, sheetLabels, info, today, sheetNumber, sheetCount);
+      drawSheet(entry.subset, entry.rows, entry.plan, title, sheetLabels, info, today, sheetNumber, sheetCount, sheetText);
     const single = draw(whole, 1, 1);
     return { single, pages: pagePlans[0] === whole ? [single] : pagePlans.map((entry, index) => draw(entry, index + 1, pagePlans.length)) };
   };
   const { single, pages } = layout(views, labels);
   // Words the PDF's fonts have no letters for (Russian, Arabic, Hebrew, Thai: Antigravity round 28) came out as
-  // "?????" all over the PDF; its pages are then laid out in English. The SVG keeps the interface language.
-  const pdfLabels = drawingLabelsForPdf(labels);
-  const pdfPages = pdfLabels === labels ? pages : layout(views.map((view) => ({ ...view, name: pdfLabels[VIEW_LABEL[view.id]] })), pdfLabels).pages;
-  return { ...single, title, views, pages: pdfPages, dimensions, droppedDimensions };
+  // "?????" all over the PDF. They are outlined in the device's fonts, and so is a title or name typed in such letters;
+  // without an outliner the pages are laid out in English. The SVG keeps the interface language either way.
+  const pdfLabels = drawingLabelsForPdf(labels, outliner);
+  const pdfViews = pdfLabels === labels ? views : views.map((view) => ({ ...view, name: pdfLabels[VIEW_LABEL[view.id]] }));
+  let pdfPages = pdfLabels === labels ? pages : layout(pdfViews, pdfLabels).pages;
+  const outlines = new Map<string, TextOutline>();
+  const needsOutline = (value: string) => outliner !== null && !pdfCanWrite(value, outliner.language);
+  if (outliner && pdfPages.some((page) => page.primitives.some((p) => p.kind === "text" && needsOutline(p.text)))) {
+    const width = (value: string) => {
+      const line = needsOutline(value) ? outliner.outline(value) : null;
+      if (!line) return sheetTextWidth(value);
+      outlines.set(value, line);
+      return line.width;
+    };
+    // Only an outlined line has the marks that keep a title or a date in its own order beside right-to-left words.
+    const line: SheetText["line"] = (words) => {
+      const plain = words((value) => value);
+      if (!needsOutline(plain)) return plain;
+      const wrapped = words(isolated);
+      return outliner.outline(wrapped) ? wrapped : plain;
+    };
+    // A line that only lacks accents keeps the room it always had, so the lines beside it stay where they were.
+    const room = (value: string) => (pdfCanWrite(value, outliner.language, true) ? sheetTextWidth(value) : width(value));
+    pdfPages = layout(pdfViews, pdfLabels, { width, room, line }).pages;
+    // Lines the layout did not have to measure.
+    for (const page of pdfPages) for (const p of page.primitives) if (p.kind === "text") width(p.text);
+  }
+  return { ...single, title, views, pages: pdfPages, dimensions, droppedDimensions, ...(outlines.size ? { outlines } : {}) };
 }
 
 const VIEW_LABEL = { F: "front", T: "top", R: "right" } as const;
 
 /**
  * The words for the PDF: these, when the PDF can write every letter of them - in Helvetica (WinAnsi, accents taken
- * off where it has no such letter) or in an East Asian font - otherwise the English ones.
+ * off where it has no such letter and nothing can outline it), in an East Asian font or as an outline in one of the device's fonts - otherwise
+ * the English ones.
  */
-export function drawingLabelsForPdf(labels: DrawingLabels): DrawingLabels {
+export function drawingLabelsForPdf(labels: DrawingLabels, outliner: DrawingTextOutliner | null = null): DrawingLabels {
   const words = Object.values(labels).flat().join("");
-  return [...words].every((c) => c === "?" || pdfText(c) !== "?" || eastAsianFont(c, undefined) !== null) ? labels : DRAWING_LABELS_EN;
+  return [...words].every((c) => c === "?" || pdfText(c) !== "?" || eastAsianFont(c, undefined) !== null || outliner?.has(c)) ? labels : DRAWING_LABELS_EN;
 }
 
 function drawSheet(
   views: readonly DrawingView[], boreRows: readonly DrawingBoreRow[], plan: SheetPlan, title: string, labels: DrawingLabels,
-  info: Partial<DrawingInfo>, today: Date, sheetNumber: number, sheetCount: number,
+  info: Partial<DrawingInfo>, today: Date, sheetNumber: number, sheetCount: number, sheetText: SheetText,
 ): DrawingSheet {
+  const textWidth = sheetText.width;
   const { width, height, paper, leftCell, rightCell, upperRow, lowerRow, upperAbove, lowerAbove, upperBelow, lowerBelow, tableInCell } = plan;
   // PDF's default user-space maximum is 200 inches per side.
   if (width > 5080 || height > 5080) throw new Error("The 1:1 drawing exceeds 5,080 mm. Select a smaller part.");
@@ -613,7 +651,7 @@ function drawSheet(
     const dy = y1 + 10, dx = x1 + 10;
     const viewTexts: Array<[number, number, number, number]> = [];
     const trackText = (at: DrawingPoint, value: string, size = 3, anchor?: "middle") => {
-      const w = textWidth(value) * size;
+      const w = sheetText.room(value) * size;
       const left = anchor === "middle" ? at[0] - w / 2 : at[0];
       viewTexts.push([left, at[1] - size, left + w, at[1]]);
     };
@@ -640,7 +678,7 @@ function drawSheet(
     }
     const captionChars = Array.from(title);
     const captionTitle = captionChars.length > 36 ? `${captionChars.slice(0, 33).join("")}...` : title;
-    const caption = `${captionTitle} — ${view.name} · 1:1`;
+    const caption = sheetText.line((own) => `${own(captionTitle)} — ${view.name} · ${own("1:1")}`);
     const cellWidth = view.id === "R" ? leftWidth : rightWidth;
     const captionAt: DrawingPoint = [ox, y1 + Math.max(20, (view.room?.bottom ?? 0) + 7)];
     const captionSize = Math.min(3, (cellWidth - 8) / textWidth(caption));
@@ -692,7 +730,7 @@ function drawSheet(
     });
   });
   if (boreRows.length) {
-    const { columns: widths } = boreTableSize(boreRows, labels);
+    const { columns: widths } = boreTableSize(boreRows, labels, sheetText);
     // In the cell beside the top view, centred in its row, or under the views; from the left frame.
     const tableX = LEFT;
     const tableTop = tableInCell ? lowerTop + (lowerRow - plan.tableHeight) / 2 : drawingBottom;
@@ -713,19 +751,19 @@ function drawSheet(
   line([blockX, titleTop + 25], [width - MARGIN, titleTop + 25]);
   line([blockX + blockWidth / 2, titleTop + 14], [blockX + blockWidth / 2, titleTop + 25]);
   for (let column = 1; column < 3; column++) line([blockX + blockWidth * column / 3, titleTop + 25], [blockX + blockWidth * column / 3, height - MARGIN]);
-  text([blockX + 3, titleTop + 4], `LAYERLING · ${paper ?? labels.customSheet} · ${labels.firstAngle}`, 2);
+  text([blockX + 3, titleTop + 4], sheetText.line((own) => `${paper ? own(`LAYERLING · ${paper}`) : `LAYERLING · ${labels.customSheet}`} · ${labels.firstAngle}`), 2);
   const displayChars = Array.from(title);
-  const displayTitle = displayChars.length > 64 ? `${displayChars.slice(0, 61).join("")}...` : title;
+  const displayTitle = sheetText.line((own) => own(displayChars.length > 64 ? `${displayChars.slice(0, 61).join("")}...` : title));
   text([blockX + 3, titleTop + 10], displayTitle, Math.min(4, (blockWidth - 6) / Math.max(1, textWidth(displayTitle))));
   // Number / revision and name / date as typed in the export window (forum, Lofo): a long entry shrinks to fit
   // its half of the block, as the title does, and an empty one keeps the dash the sheet always had.
   const filled = (value: string | undefined) => drawingInfoText(value) || "—";
   const cellText = (at: DrawingPoint, value: string) => text(at, value, Math.min(2.5, (blockWidth / 2 - 4) / Math.max(1, textWidth(value))));
   text([blockX + 2, titleTop + 17], labels.revision, 1.8);
-  cellText([blockX + 2, titleTop + 22], `${filled(info.number)} / ${filled(info.revision)}`);
+  cellText([blockX + 2, titleTop + 22], sheetText.line((own) => `${own(filled(info.number))} / ${own(filled(info.revision))}`));
   text([blockX + blockWidth / 2 + 2, titleTop + 17], labels.drawnBy, 1.8);
   const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  cellText([blockX + blockWidth / 2 + 2, titleTop + 22], `${filled(info.drawnBy)} / ${date}`);
+  cellText([blockX + blockWidth / 2 + 2, titleTop + 22], sheetText.line((own) => `${own(filled(info.drawnBy))} / ${own(date)}`));
   [ [labels.scale, "1:1"], [labels.units, "mm"], [labels.sheet, `${sheetNumber} / ${sheetCount}`] ].forEach(([label, value], i) => {
     const x = blockX + blockWidth * i / 3 + 2;
     text([x, titleTop + 28], label, 1.8); text([x, titleTop + 33], value, 2.5);
@@ -735,9 +773,6 @@ function drawSheet(
   labels.notesLines.forEach((note, i) => text([LEFT + 2, titleTop + 11 + i * 4], note, 1.8));
   return { width, height, primitives, paper };
 }
-
-// Helvetica advance widths, shared with the dimensions (drawingDimensions.ts).
-const textWidth = sheetTextWidth;
 
 function xml(value: string) {
   return value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
@@ -759,15 +794,19 @@ export function drawingToSvg(drawing: GeneratedDrawing): string {
 
 // Standard PDF Helvetica uses WinAnsi, with ASCII-only escaped literals so xref
 // offsets are byte-exact. SVG keeps the full Unicode title.
+const WIN_ANSI_EXTRAS: Record<string, number> = { "€": 128, "–": 150, "—": 151, "‘": 145, "’": 146, "“": 147, "”": 148 };
+const inWinAnsi = (c: string) => {
+  const code = c.codePointAt(0)!;
+  return WIN_ANSI_EXTRAS[c] !== undefined || (code >= 32 && code <= 126) || (code >= 160 && code <= 255);
+};
 function pdfText(value: string) {
-  const extras: Record<string, number> = { "€": 128, "–": 150, "—": 151, "‘": 145, "’": 146, "“": 147, "”": 148 };
   return [...value].map((c) => {
-    // Standard Helvetica lacks some Czech/Polish letters. Keep their base letter
-    // readable in PDF rather than writing '?'; SVG retains the original Unicode.
-    const printable = extras[c] !== undefined || c.codePointAt(0)! <= 255
-      ? c : c.normalize("NFD").replace(/\p{M}/gu, "").replace(/Ł/g, "L").replace(/ł/g, "l").replace(/ı/g, "i");
-    const code = extras[printable] ?? printable.codePointAt(0)!;
-    if (code > 255 || code < 32) return "?";
+    // Standard Helvetica lacks some Czech/Polish letters. Where they cannot be outlined, keep their base
+    // letter readable in PDF rather than writing '?'; SVG retains the original Unicode.
+    const printable = inWinAnsi(c) ? c : withoutAccents(c);
+    const extra = WIN_ANSI_EXTRAS[printable];
+    const code = extra ?? printable.codePointAt(0)!;
+    if (code > 255 || code < 32 || (extra === undefined && code >= 127 && code <= 159)) return "?";
     if (code > 126) return `\\${code.toString(8).padStart(3, "0")}`;
     return /[()\\]/.test(printable) ? `\\${printable}` : printable;
   }).join("");
@@ -798,6 +837,37 @@ function eastAsianFont(c: string, language: string | undefined): EastAsianFont |
   if (KANA.test(c)) return "ja";
   if (!WIDE_SHEET_LETTER.test(c) && !HALF_WIDTH_KANA.test(c)) return null;
   return language === "zh-cn" || language === "zh-tw" || language === "ko" ? language : "ja";
+}
+
+/** The letters of each East Asian character set, two bytes each: a character outside its own set is missing from the font. */
+const EAST_ASIAN_SETS: Record<EastAsianFont, { encoding: string; trail: number }> = {
+  "ja": { encoding: "euc-jp", trail: 0xa1 }, "zh-cn": { encoding: "gbk", trail: 0xa1 }, "zh-tw": { encoding: "big5", trail: 0x40 }, "ko": { encoding: "euc-kr", trail: 0xa1 },
+};
+const eastAsianLetters = new Map<EastAsianFont, ReadonlySet<string>>();
+function eastAsianFontHas(font: EastAsianFont, c: string) {
+  // Kana and Hangul are complete in their fonts; the older sets list only the common Hangul syllables.
+  if (KANA.test(c) || HANGUL.test(c)) return true;
+  let letters = eastAsianLetters.get(font);
+  if (!letters) {
+    const { encoding, trail } = EAST_ASIAN_SETS[font];
+    const found = new Set<string>();
+    try {
+      const decoder = new TextDecoder(encoding);
+      for (let lead = 0xa1; lead <= 0xfe; lead++) for (let second = trail; second <= 0xfe; second++) found.add(decoder.decode(Uint8Array.of(lead, second)));
+    } catch {
+      // A platform without this encoding: the font is taken to have the letter.
+    }
+    eastAsianLetters.set(font, letters = found);
+  }
+  return letters.size === 0 || letters.has(c);
+}
+
+/** Whether the PDF's own fonts have every letter of a line, with its accents or, with `plain`, without those they lack. */
+function pdfCanWrite(value: string, language: string | undefined, plain = false) {
+  return [...value].every((c) => {
+    const font = eastAsianFont(c, language);
+    return font ? eastAsianFontHas(font, c) : c === "?" || ((plain || inWinAnsi(c)) && pdfText(c) !== "?");
+  });
 }
 
 /**
@@ -840,23 +910,34 @@ export function drawingToPdf(drawing: GeneratedDrawing, language?: string): Uint
   const sheets = drawing.pages.length ? drawing.pages : [drawing];
   // Only the East Asian fonts a sheet has letters of, so other PDFs stay as they were.
   const used = new Set<EastAsianFont>();
-  for (const sheet of sheets) for (const p of sheet.primitives) if (p.kind === "text") for (const c of p.text) { const font = eastAsianFont(c, language); if (font) used.add(font); }
+  for (const sheet of sheets) for (const p of sheet.primitives) if (p.kind === "text" && !drawing.outlines?.has(p.text)) for (const c of p.text) { const font = eastAsianFont(c, language); if (font) used.add(font); }
   const fontsUsed = EAST_ASIAN_ORDER.filter((font) => used.has(font));
   const fontKey = (font: EastAsianFont) => `F${2 + fontsUsed.indexOf(font)}`;
-  const streams = sheets.map((sheet) => sheet.primitives.map((p) => p.kind === "line"
-    ? `${n(p.width)} w [${(p.dash ?? []).map(n).join(" ")}] 0 d ${n(p.a[0])} ${n(sheet.height - p.a[1])} m ${n(p.b[0])} ${n(sheet.height - p.b[1])} l S`
-    : `BT 1 0 0 1 ${n(p.at[0] - (p.anchor === "middle" ? textWidth(p.text) * p.size / 2 : 0))} ${n(sheet.height - p.at[1])} Tm ${pdfTextRuns(p.text, n(p.size), language, fontKey)} ET`).join("\n") + "\n");
-  // 1 catalog, 2 pages, 3 font, 4 info, then a page and its content for each sheet, then three for each East Asian font.
+  // Lines those fonts cannot write are drawn as outlines.
+  const outlined = [...new Set(sheets.flatMap((sheet) => sheet.primitives.flatMap((p) => (p.kind === "text" && drawing.outlines?.has(p.text) ? [p.text] : []))))];
+  const outlinedIndex = new Map(outlined.map((text, index) => [text, index]));
+  const lineWidth = (text: string) => drawing.outlines?.get(text)?.width ?? sheetTextWidth(text);
+  // 1 catalog, 2 pages, 3 font, 4 info, then a page and its content for each sheet, then three for each East Asian font, then the outlined lines.
   const pageId = (index: number) => 5 + index * 2;
   const fontId = (index: number) => pageId(sheets.length) + index * 3;
-  const fonts = ["/F1 3 0 R", ...fontsUsed.map((font, index) => `/${fontKey(font)} ${fontId(index)} 0 R`)].join(" ");
+  const outlineKey = `F${2 + fontsUsed.length}`;
+  const shapes = outlined.length ? outlinedLinesForPdf(outlined.map((text) => drawing.outlines!.get(text)!), fontId(fontsUsed.length), outlineKey) : null;
+  const textLine = (p: Label, height: number) => {
+    const x = n(p.at[0] - (p.anchor === "middle" ? lineWidth(p.text) * p.size / 2 : 0)), y = n(height - p.at[1]);
+    const index = outlinedIndex.get(p.text);
+    return shapes && index !== undefined ? shapes.draw(index, x, y, p.size * pt) : `BT 1 0 0 1 ${x} ${y} Tm ${pdfTextRuns(p.text, n(p.size), language, fontKey)} ET`;
+  };
+  const streams = sheets.map((sheet) => sheet.primitives.map((p) => p.kind === "line"
+    ? `${n(p.width)} w [${(p.dash ?? []).map(n).join(" ")}] 0 d ${n(p.a[0])} ${n(sheet.height - p.a[1])} m ${n(p.b[0])} ${n(sheet.height - p.b[1])} l S`
+    : textLine(p, sheet.height)).join("\n") + "\n");
+  const fonts = ["/F1 3 0 R", ...fontsUsed.map((font, index) => `/${fontKey(font)} ${fontId(index)} 0 R`), ...(shapes?.fonts ? [shapes.fonts] : [])].join(" ");
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>",
     `<< /Type /Pages /Kids [${sheets.map((_, index) => `${pageId(index)} 0 R`).join(" ")}] /Count ${sheets.length} >>`,
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
     `<< /Title ${pdfInfoText(drawing.title)} /Creator (Layerling) >>`,
     ...sheets.flatMap((sheet, index) => [
-      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(sheet.width)} ${n(sheet.height)}] /Resources << /Font << ${fonts} >> >> /Contents ${pageId(index) + 1} 0 R >>`,
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(sheet.width)} ${n(sheet.height)}] /Resources << /Font << ${fonts} >>${shapes ? ` /XObject << ${shapes.resources} >>` : ""} >> /Contents ${pageId(index) + 1} 0 R >>`,
       `<< /Length ${streams[index]!.length} >>\nstream\n${streams[index]}endstream`,
     ]),
     ...fontsUsed.flatMap((key, index) => {
@@ -867,6 +948,7 @@ export function drawingToPdf(drawing: GeneratedDrawing, language?: string): Uint
         `<< /Type /FontDescriptor /FontName /${font.name} ${font.descriptor} >>`,
       ];
     }),
+    ...(shapes?.objects ?? []),
   ];
   let output = "%PDF-1.4\n";
   const offsets = [0];
@@ -875,5 +957,6 @@ export function drawingToPdf(drawing: GeneratedDrawing, language?: string): Uint
   output += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
   output += offsets.slice(1).map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`).join("");
   output += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R /Info 4 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
-  return new TextEncoder().encode(output);
+  // One character per byte: everything is ASCII except the compressed outlines.
+  return Uint8Array.from(output, (c) => c.charCodeAt(0));
 }

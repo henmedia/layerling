@@ -96,6 +96,8 @@ Tartsd lenyomva az [[Alt]] billentyűt, és kattints a pontra, ha magad írnád 
 
 A {{ui:editor.tool.mirror}} ([[M]], vagy jobb kattintás a kijelölésen és kiválasztás) egy síkra tükrözi a kijelölést: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} vagy {{ui:mirror.topBottom}}. Kattints a megfelelő tengelynyílra. Ez szimmetrikus alkatrészeknél hasznos: építsd meg az egyik felét, másold le, és tükrözd a másolatot. Minden nyílpár és szaggatott vonala a tengelye színét viseli: piros a bal/jobb, zöld az elöl/hátul és kék a fent/lent irányhoz.
 
+![Tükrözés: a három kettős nyíl mindegyike a saját tengelye mentén tükrözi a kijelölést.](shot:mirror)
+
 Ha két vagy több forma van kijelölve, kattints először az egyikre hivatkozásként: az a helyén marad és nem tükröződik, a többi kijelölt forma pedig a közepén átmenő síkra tükröződik (egy nyílra mutatva megjelenik az előnézet). Ugyanarra a formára másodszor kattintva elengedi, egy másik kijelölt formára kattintva azt választja. A kijelölésben lévő zárolt forma magától hivatkozássá válik.
 
 ## Forgatás és a forgatási pont megadása
@@ -217,6 +219,8 @@ A figurafestők ragasztás helyett kis kerek mágneseket tesznek egy többrésze
 2. Kattints a helyre: egy sík lapra vagy egy henger vagy cső külső falára, mint a menetes betétnél. Egy gyűrű mutatja a fészket: zöld, ha mellette 1 mm fal és mögötte elég mélység van, piros, ha nem, az okkal együtt. Húzd, írd be a helyét, vagy tedd a lap közepére.
 3. A {{ui:magnetPocket.both}} (kezdetben bekapcsolva) megkeresi azt az alkatrészt, amely ott legfeljebb 1 mm-re a laphoz ér: az illesztés másik felét, úgy állva, ahogy illeszkedik. Ugyanazt a fészket kapja szemben, hogy a mágnesek találkozzanak; egy második gyűrű mutatja, egy sor pedig megmondja, miért nem kap egy alkatrész fészket. Ha a másik alkatrész eltakarja a lapot, rejtsd el azt az alkatrészt: a fészkét így is megkapja. Rejtve marad, amíg újra meg nem jeleníted.
 4. Csak a {{ui:magnetPocket.apply}} vágja ki a fészkeket. A {{ui:threadInsert.repick}} másik pontot választ. Utána az eszköz nyitva marad az alkatrészen a következő fészekhez, ebben vagy másik méretben, így egy alkatrész összes mágnese egy menetben elkészül; minden fészek külön visszavonható lépés. A {{ui:threadInsert.done}} vagy az [[Esc]] bezárja. Ha semmi sincs kiválasztva, az eszköz megvárja, hogy az alkatrészre kattints.
+
+![A mágnesfészek ablaka: a gyűrű jelzi a mágnes helyét, és a rajta álló átlátszó henger ugyanilyen fészket kap.](shot:magnet-pocket)
 
 Minden fészek egy közönséges lyuk, csoportosítva az alkatrészével; az {{ui:editor.tool.ungroup}} felszabadítja. A mágnesek bepréselése előtt tedd össze mindegyik párt, hogy vonzzák egymást, és jelöld meg a külső oldalt. A felosztó eszköz is kínál mágneseket kötőelemként. Egy MI ugyanezt teszi a `layerling_magnet_pocket` paranccsal (lásd a [MI és MCP](chapter:ai-with-mcp) fejezetet).
 

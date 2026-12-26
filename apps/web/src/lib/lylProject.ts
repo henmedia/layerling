@@ -2571,6 +2571,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
         throw new Error(`${label}.threadQuality is outside the supported range`);
       }
     }
+    if (definition.threadQualityAuto !== undefined && definition.threadQualityAuto !== null && typeof definition.threadQualityAuto !== "boolean") throw new Error(`${label}.threadQualityAuto must be true or false`);
     if (definition.threadHeadHeight !== undefined) {
       const threadHeadHeight = finiteNumber(definition.threadHeadHeight, `${label}.threadHeadHeight`);
       if (threadHeadHeight < 0 || threadHeadHeight > 480) throw new Error(`${label}.threadHeadHeight is outside the supported range`);
@@ -3119,6 +3120,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.pulleyThrustRing !== undefined && definition.pulleyThrustRing !== null && typeof definition.pulleyThrustRing !== "boolean") {
       throw new Error(`${label}.pulleyThrustRing must be a boolean`);
     }
+    if (definition.pulleyV2 !== undefined && definition.pulleyV2 !== null && typeof definition.pulleyV2 !== "boolean") throw new Error(`${label}.pulleyV2 must be true or false`);
     for (const key of ["pulleyGroove", "pulleyBearing"] as const) {
       if (definition[key] !== undefined && definition[key] !== null && typeof definition[key] !== "string") throw new Error(`${label}.${key} must be a name`);
     }
@@ -3134,6 +3136,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     for (const key of BEARING_NUMBER_KEYS) {
       if (definition[key] !== undefined && definition[key] !== null) finiteNumber(definition[key], `${label}.${key}`);
     }
+    if (definition.bearingV2 !== undefined && definition.bearingV2 !== null && typeof definition.bearingV2 !== "boolean") throw new Error(`${label}.bearingV2 must be true or false`);
   }
   if (kind === "profileBar") {
     // A profile bar (lib/profileBar): its measures are brought within what the section takes when it is built; only nonsense is refused.

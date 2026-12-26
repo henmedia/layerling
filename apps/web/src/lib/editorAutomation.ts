@@ -212,7 +212,7 @@ const booleanAutomationShapeConfigs: Record<
   egg: { name: "Egg", kind: "egg", color: "#f2b84b", width: 45, depth: 45, height: 60, props: { eggParts: "whole", eggWidth: 45, eggHeight: 60, eggWidest: 0.42, eggBase: 0, eggHole: 0, eggWall: 2, eggGap: 0.2, eggNeck: 8, eggPitch: 3, eggBead: 0.15, eggTeeth: 9, eggToothHeight: 0.18, eggCrackAt: 0.52, eggCrackWidth: 1.2, eggCrackDepth: 0.8 } },
   torus: { name: "Torus", kind: "torus", color: "#0098c7", width: 34, depth: 34, height: 8, props: { sides: 96 } },
   tube: { name: "Tube", kind: "tube", color: "#ce7013", width: 34, depth: 34, height: 28, props: { bevel: 6, sides: 96 } },
-  bearing: { name: "Bearing", kind: "bearing", color: "#7f8f9e", width: 22, depth: 22, height: 7, props: { bearingBore: 8, bearingOuterDiameter: 22, bearingWidth: 7, bearingClearance: 0.4, bearingRidgeDepth: 1.2 } },
+  bearing: { name: "Bearing", kind: "bearing", color: "#7f8f9e", width: 22, depth: 22, height: 7, props: { bearingBore: 8, bearingOuterDiameter: 22, bearingWidth: 7, bearingClearance: 0.4, bearingRidgeDepth: 1.2, bearingV2: true } },
 };
 
 function automationShape(key: string, overrides: Partial<WorkplaneShape> = {}) {

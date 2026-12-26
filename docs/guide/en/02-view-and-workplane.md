@@ -106,6 +106,8 @@ You can also keep four views of your own in each design. [[Shift]]+[[7]], [[Shif
 
 {{ui:detail.title}} in the view bar opens a slider for how much is drawn around your model, from {{ui:detail.level5}} to {{ui:detail.level1}}. {{ui:detail.level4}} leaves out the notes and the plate labels, {{ui:detail.level3}} also the reference points, the distances while moving and to the origin, and the height above the plate, {{ui:detail.level2}} also the dimensions at the selection, the snap guide lines and the axis arrows, and {{ui:detail.level1}} also the grid. {{ui:detail.distances}} covers the distances while moving, to the origin and the height above the plate, while {{ui:detail.dimensions}} covers the size boxes of the selection (width, depth, height) and the angles.
 
+![The detail level window: the slider at the top, and below it a switch for everything drawn around the model.](shot:detail-level)
+
 Below the slider every one of these has its own switch; change one, and the level is called {{ui:detail.own}}. {{ui:detail.handles}}, the squares and arrows at the selection, stay at every level until you switch them off here. What you switch off in the settings stays off at every level. Holding [[V]] shows everything for a moment, also what [[Q]] and [[Shift+Q]] have hidden. A field you click meanwhile stays open after you let go. Only the view changes: snapping and measuring work on, a measurement of the tape measure always stays, and neither the design nor an export changes. The sketch has its own slider, for notes, the edges of other parts, dimensions and grid, and this browser remembers both.
 
 ### A second view in its own window
@@ -143,6 +145,8 @@ New shapes align with the workplane. At first that is the base plate with the gr
 1. Press [[W]] or click {{ui:camera.placeWorkplane}}.
 2. Move the mouse over a face of a body. It lights up.
 3. A click puts the workplane there. Everything you add now sits on that face.
+
+![The workplane on the slope of a wedge: its grid follows the slope, and the new cylinder stands upright on it.](shot:workplane-on-slope)
 
 Click on the empty plate instead, and the workplane is the normal one again: the whole plate with its grid, the origin in the middle. Hold [[Alt]] while you click, and the workplane lies flat at the spot you clicked, on the snap grid. New shapes and a finished sketch, a revolved one too, then appear there rather than in the middle of the plate. While the workplane lies flat on the plate like this, the plate shows only its outline: two grids in the same plane would make a flickering pattern.
 

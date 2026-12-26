@@ -96,6 +96,8 @@ Części, które po druku mają się ruszać - smok flexi, zawias drukowany w ca
 
 Każdy wiersz podaje obie części, a dla szczeliny jej szerokość i położenie: {{ui:clearance.direction.side}} (w tej samej warstwie) lub {{ui:clearance.direction.layer}} (nad lub pod: tam slicer może zostawić wolne tylko całe warstwy, więc szczelina cieńsza niż jedna warstwa się zamknie). Kliknięcie wiersza przenosi tam kamerę, obrysowuje obie części i zaznacza najwęższe miejsce linią z liczbą. Pary oddalone o więcej niż 5 mm nie są wymieniane. Projekt się nie zmienia: sprawdzenie niczego nie zapisuje i nie zostawia niczego do cofnięcia.
 
+![Sprawdzanie luzu: jeden kołek ma tylko 0,20 mm miejsca i jest za ciasny, drugi jest w porządku.](shot:clearance-check)
+
 {{ui:clearance.threshold}} zaczyna się od 0,3 mm; 0,3 to ciasno, 0,4 to typowo przy druku w całości. Zmiana od razu przestawia listę bez nowego sprawdzania, a przeglądarka zapamiętuje wartość. {{ui:clearance.splitParts}} (na początku włączone) sprawdza też względem siebie osobne części jednego obiektu: smok flexi lub zawias zaimportowany jako jeden plik STL to jeden obiekt, ale jego ogniwa to osobne części. Na liście mają postać "Nazwa · Część 2". Część we wnęce innej, kulka w klatce, jest osobną częścią.
 
 Jeśli zmienisz projekt przy otwartym oknie, pojawi się {{ui:clearance.stale}}; kliknij to lub {{ui:clearance.checkAgain}}. [[Esc]] lub {{ui:clearance.close}} zamyka okno. Skalowanie też zmienia szczeliny: model flexi zmniejszony do 70 % zachowuje tylko 70 % swojego luzu, więc po skalowaniu sprawdź ponownie.
@@ -135,6 +137,8 @@ Punkt odniesienia to sam znak w przestrzeni, jak kreska ołówkiem albo punkt tr
 ## Obrazy referencyjne
 
 Obraz referencyjny to obraz, do którego wyrównujesz części: połóż zdjęcie płytki drukowanej na dnie jej obudowy i ustaw na nim dystanse, otwory i wycięcia na złącza. To pomoc, a nie bryła: nigdy nie jest drukowany ani eksportowany (STL, 3MF, OBJ, STEP, SVG), nigdy nie wchodzi do grupy, pakietu ani cięcia, a szacunek wydruku go pomija.
+
+![Zdjęcie płytki drukowanej jako obraz referencyjny na płaszczyźnie roboczej, z czterema dystansami w narożnikach.](shot:reference-image)
 
 - Otwórz {{ui:editor.import}} i wybierz {{ui:import.referenceImage}}, a potem obraz PNG, JPG, WebP, GIF lub BMP. Trafia na płaszczyznę roboczą - na płytę albo na ścianę, na której ustawiono płaszczyznę roboczą - z dłuższym bokiem 100 mm, w 40 % przezroczysty.
 - Przesuwaj go, obracaj i zmieniaj jego rozmiar uchwytami jak każdy kształt. Bryła przed nim jest wybierana pierwsza, więc praca na nim nie chwyta obrazu.

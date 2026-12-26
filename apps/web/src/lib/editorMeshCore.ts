@@ -999,6 +999,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         threadDepth: shape.threadDepth,
         threadFlankAngle: shape.threadFlankAngle,
         threadQuality: shape.threadQuality,
+        threadQualityAuto: shape.threadQualityAuto,
         threadHeadHeight: shape.threadHeadHeight,
         threadChamfer: shape.threadChamfer,
         threadChamferBottom: shape.threadChamferBottom,

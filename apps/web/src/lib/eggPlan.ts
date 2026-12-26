@@ -714,3 +714,22 @@ export function eggProportionPatch(fields: EggFields, patch: Partial<WorkplaneSh
     eggHeight: clamp(Math.round(now.height * factor * 1e6) / 1e6, minH, MAX_EGG_SIZE),
   };
 }
+
+/**
+ * Scales a parametric egg's own width and height by `factor`, clamping both together at its min/max limits so the
+ * closed egg keeps its proportions while its box follows. Fit play (`eggGap`), wall, neck and thread stay in mm.
+ */
+export function eggScaledPatch(shape: WorkplaneShape, factor: number): Partial<WorkplaneShape> {
+  if (!isParametricEgg(shape) || !Number.isFinite(factor) || factor <= 0) return {};
+  const now = eggSize(shape);
+  const jointed = hasJoint(normalizeEggParts(shape.eggParts));
+  const minW = jointed ? MIN_EGG_HALVES_WIDTH : MIN_EGG_SIZE;
+  const minH = jointed ? MIN_EGG_HALVES_HEIGHT : MIN_EGG_SIZE;
+  const minFactor = Math.min(1, Math.max(minW / now.width, minH / now.height));
+  const maxFactor = Math.max(1, Math.min(MAX_EGG_SIZE / now.width, MAX_EGG_SIZE / now.height));
+  const clamped = clamp(factor, minFactor, maxFactor);
+  const eggWidth = clamp(Math.round(now.width * clamped * 1e6) / 1e6, minW, MAX_EGG_SIZE);
+  const eggHeight = clamp(Math.round(now.height * clamped * 1e6) / 1e6, minH, MAX_EGG_SIZE);
+  const box = eggFootprint({ ...shape, eggWidth, eggHeight });
+  return { eggWidth, eggHeight, ...box, size: Math.max(box.width, box.depth) };
+}

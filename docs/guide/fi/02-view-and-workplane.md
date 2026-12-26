@@ -106,6 +106,8 @@ Voit myös tallentaa kuhunkin suunnitelmaan neljä omaa näkymää. [[Shift]]+[[
 
 Näkymäpalkin painike {{ui:detail.title}} avaa liukusäätimen sille, kuinka paljon mallisi ympärille piirretään tasolta {{ui:detail.level5}} tasolle {{ui:detail.level1}}. Taso {{ui:detail.level4}} jättää pois muistiinpanot ja alustan tekstit, taso {{ui:detail.level3}} lisäksi vertailupisteet, siirron aikaiset ja origon etäisyydet sekä korkeuden alustasta, taso {{ui:detail.level2}} lisäksi valinnan mitat, kohdistuksen apuviivat ja akselinuolet, ja taso {{ui:detail.level1}} vielä ruudukonkin. {{ui:detail.distances}} kattaa siirron aikaiset etäisyydet, etäisyydet origoon ja korkeuden alustasta, kun taas {{ui:detail.dimensions}} kattaa valinnan mittakentät (leveys, syvyys, korkeus) ja kulmat.
 
+![Yksityiskohtaisuuden ikkuna: ylhäällä liukusäädin ja sen alla kytkin kaikelle, mitä mallin ympärille piirretään.](shot:detail-level)
+
 Liukusäätimen alla jokaisella näistä on oma kytkimensä; jos muutat yhtä niistä, tason nimeksi tulee {{ui:detail.own}}. Valinnan neliöt ja nuolet eli {{ui:detail.handles}} pysyvät kaikilla tasoilla, kunnes kytket ne tästä pois. Asetuksista pois kytketyt asiat pysyvät poissa kaikilla tasoilla. [[V]]-näppäimen pitäminen pohjassa näyttää kaiken hetkeksi, myös sen minkä [[Q]] ja [[Shift+Q]] ovat piilottaneet. Sillä välin napsauttamasi kenttä jää auki, kun päästät näppäimestä irti. Vain näkymä muuttuu: kohdistus ja mittaus toimivat edelleen, mittanauhan mittaus säilyy aina, eikä suunnitelma tai vienti muutu. Luonnoksella on oma liukusäätimensä muistiinpanoille, muiden osien särmille, mitoille ja ruudukolle, ja tämä selain muistaa molemmat.
 
 ### Toinen näkymä omassa ikkunassaan
@@ -143,6 +145,8 @@ Uudet muodot kohdistuvat työtasoon. Aluksi se on ruudukkoinen perusalusta. Voit
 1. Paina [[W]]-näppäintä tai napsauta {{ui:camera.placeWorkplane}}.
 2. Vie hiiri jonkin kappaleen pinnan päälle. Se syttyy valoon.
 3. Napsautus asettaa työtason siihen. Kaikki, mitä nyt lisäät, asettuu kyseiselle pinnalle.
+
+![Työtaso kiilan vinolla pinnalla: sen ruudukko seuraa kaltevuutta, ja uusi sylinteri seisoo kohtisuorassa siihen nähden.](shot:workplane-on-slope)
 
 Jos napsautat sen sijaan tyhjää alustaa, työtaso on taas normaali: koko alusta ruudukkoineen, origo keskellä. Pidä [[Alt]] painettuna napsauttaessasi, niin työtaso asettuu litteästi napsauttamaasi kohtaan kohdistusruudukossa. Uudet muodot ja viimeistelty luonnos – myös pyöräytetty – ilmestyvät silloin siihen eivätkä alustan keskelle. Kun työtaso makaa näin litteänä alustan päällä, alustasta näkyy vain sen ääriviiva: kaksi samassa tasossa olevaa ruudukkoa muodostaisi välkkyvän kuvion.
 

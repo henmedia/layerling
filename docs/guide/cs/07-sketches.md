@@ -316,7 +316,11 @@ Na stejný list kreslíte dvě věci:
 
 - **Dráhu** jako {{ui:sketch.construction}}: zapněte ji a kreslete úsečky nebo křivky, jediný řetězec, otevřený nebo uzavřený (uzavřený řetězec dá prstenec). Dráha leží naplocho v rovině náčrtu.
 
+![Náčrt pro protažení podél dráhy: průřez jako uzavřený obrys, dráha jako čárkovaná konstrukční čára.](shot:sweep-sketch)
+
 Nakreslete průřez u toho konce dráhy, kde má začínat; dráha začíná od nejbližšího konce. Pak klikněte na {{ui:sketch.finishSweep}}. Roh z rovných kousků se stane pokosem, křivka zůstane hladká a průřez zůstává po celé délce svislý. Těleso je přesné jako vytažené: zaoblení, zkosení a export STEP fungují. Chybí-li uzavřený obrys nebo dráha, nebo je několik oddělených drah, layerling to řekne. Přes {{ui:inspector.editSketch}} se vrátíte do náčrtu a změníte průřez nebo dráhu. Dráhu můžete také importovat přímo ze souboru SVG pomocí {{ui:sketch.importSvgConstruction}} (otevřené čáry jsou povoleny) a průřez pomocí {{ui:sketch.importSvg}}, obojí ve velikosti ze souboru.
+
+![Hotové těleso: dutý profil sleduje dráhu, v každém rohu se zkosením na pokos.](shot:sweep-body)
 
 **Průřez, který mění velikost: {{ui:sketch.sweepEndSize}}.** Pole nahoře, vedle nabídky pro okraj na dráze, říká, jak velký je průřez na konci dráhy, v procentech velikosti na začátku. 30 se zužuje do tenka, pro roh, háček nebo větev; 150 se rozšiřuje, pro trychtýř nebo trysku; 100 si velikost zachová. Průřez se mění rovnoměrně podél dráhy a kolem svého středu, takže kulatá trubka zůstává vystředěná na své dráze; je-li na dráze jeho levý nebo pravý okraj, tento okraj tam zůstane. Stěna dutého průřezu se mění ve stejném poměru. Dráha musí být otevřená a skládá se buď jen z úseček, jejichž rohy se stanou pokosy, nebo z úseček a křivek, které na sebe navazují bez ostrého rohu. Podél oblouku se velikost řídí přesně délkou; podél jiné křivky může mezi konci mírně předbíhat nebo zaostávat a na konci je opět správná.
 

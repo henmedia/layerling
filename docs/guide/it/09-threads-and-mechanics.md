@@ -369,6 +369,8 @@ La {{ui:shape.vesaPlate}} (libreria delle forme, sotto {{ui:library.section.syst
 - {{ui:vesaPlate.hole}} parte da 4,5 mm, per una vite M4 con un po' di gioco per la stampa. Per M3 prova 3,4 mm, per M5 5,5 mm; le stampanti variano, quindi stampa prima una piastra e prova le viti prima di stampare il pezzo grande.
 - {{ui:vesaPlate.corner}} arrotonda i quattro angoli, ma mai al punto da lasciare meno di 2 mm di piastra attorno a un foro.
 
+![Una piastra VESA per lo schema di fori 75 × 75 mm, con le sue impostazioni.](shot:vesa-plate)
+
 I fori restano sempre esattamente sullo schema attorno al centro della piastra, qualunque sia la sua dimensione. Una piastra più piccola dello schema più il foro e 4 mm in ogni direzione resta chiusa, e la riga sotto {{ui:vesaPlate.hole}} indica quanto deve essere grande. Disegna sulla piastra ciò che deve sostenere e combina i due pezzi, oppure copia la piastra per creare un adattatore tra due supporti.
 
 ## Cerniera
@@ -432,6 +434,8 @@ Il risultato è un raggruppamento di maglie (mesh) da stampare così com'è. Se 
 ## Zigrinatura
 
 {{ui:shape.knurl}} è un’impugnatura rotonda con scanalature tutto attorno, adatta a manopole, rotelle e impugnature di utensili. In {{ui:prop.knurlPattern}} scegli {{ui:knurl.straight}}, con scanalature parallele all’asse come su una manopola di controllo; {{ui:knurl.diamond}}, con due file oblique che si incrociano formando piccoli rombi; oppure {{ui:knurl.round}}, con scanalature e creste parallele all’asse che creano un’onda morbida di archi, piacevole da impugnare e senza rilievi taglienti. Con la zigrinatura rotonda, le scanalature restano meno profonde della metà del passo, altrimenti le creste sporgerebbero alla base; se la profondità è eccessiva, viene ridotta. Imposta {{ui:prop.diameter}}, {{ui:prop.height}}, il numero di {{ui:prop.knurlCount}} e {{ui:prop.knurlDepth}}; per la zigrinatura incrociata, imposta anche {{ui:prop.knurlAngle}} rispetto all’asse. {{ui:prop.knurlChamfer}} smussa entrambe le estremità a 45°, come su una manopola tornita; 0 le lascia vive.
+
+![I tre motivi uno accanto all'altro: dritto, incrociato e arrotondato.](shot:knurls)
 
 Le zigrinature dritte e rotonde sono geometrie esatte, quindi puoi smussarne e raccordarne gli spigoli. La zigrinatura incrociata resta una mesh, perché calcolarla come geometria esatta con 30 scanalature richiederebbe quasi un minuto. Per creare una manopola da montare su un albero, raggruppa la zigrinatura con un foro, per esempio un {{ui:shape.thread}} impostato come foro filettato. Le scanalature più sottili di 0,4 mm difficilmente vengono stampate in modo pulito; inoltre layerling non ne dispone più di una ogni 0,8 mm attorno all’impugnatura, quindi una manopola sottile ne avrà meno.
 
@@ -514,6 +518,8 @@ Metti la coppia dove il coperchio incontra la parete: la base del gancio sotto i
 ## Chiusura
 
 Una chiusura a fermaglio come quella del vano batteria di una fotocamera, da mettere da te su qualsiasi scatola o coperchio. La {{ui:shape.latch}} è fatta di due perni, ognuno tra due guance, e di un fermaglio con una sede a ciascuna estremità che scatta su entrambi. Con {{ui:prop.snapFitPart}} su {{ui:latch.both}} sta come quando è chiusa, il coperchio sopra: mettila sulla parete in modo che la fessura tra scatola e coperchio passi tra i due perni, poi {{ui:inspector.separateParts}} dà il perno della scatola, quello del coperchio e il fermaglio. Raggruppa ogni perno con il suo pezzo. {{ui:latch.pins}} lascia fuori il fermaglio; {{ui:latch.clip}} è solo il fermaglio, steso su un fianco come si stampa.
+
+![Una chiusura su una scatola e il suo coperchio: il fermaglio scatta sopra i due perni.](shot:latch)
 
 {{ui:lid.latchWidth}} e {{ui:lid.latchGrip}} funzionano come nello strumento coperchio, così un fermaglio va su ogni chiusura fatta con gli stessi due valori e la stessa {{ui:prop.latchSpacing}}. Le chiusure dello strumento coperchio hanno quella minima, a meno che il coperchio non abbia il vassoio per impilare sopra. {{ui:prop.latchSpacing}} è la distanza tra i perni: un fermaglio più lungo arriva sopra un coperchio più spesso. Le guance entrano nella parete a 45°, così si stampano su una parete verticale senza supporti; quelle del coperchio sono capovolte, per un coperchio stampato a testa in giù.
 

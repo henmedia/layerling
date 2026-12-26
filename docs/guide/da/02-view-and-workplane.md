@@ -106,6 +106,8 @@ Du kan også gemme fire af dine egne visninger i hvert design. [[Shift]]+[[7]], 
 
 {{ui:detail.title}} i visningsbjælken åbner en skyder for, hvor meget der tegnes omkring din model, fra {{ui:detail.level5}} til {{ui:detail.level1}}. {{ui:detail.level4}} udelader noterne og pladens etiketter, {{ui:detail.level3}} også referencepunkterne, afstandene under flytning og til nulpunktet samt højden over pladen, {{ui:detail.level2}} også målene ved markeringen, snaplinjerne og aksepilene, og {{ui:detail.level1}} også gitteret. {{ui:detail.distances}} omfatter afstandene under flytning, til nulpunktet og højden over pladen, mens {{ui:detail.dimensions}} omfatter markeringens målefelter (bredde, dybde, højde) og vinklerne.
 
+![Vinduet til detaljeniveau: skyderen øverst og under den en kontakt til alt, hvad der tegnes rundt om modellen.](shot:detail-level)
+
 Under skyderen har hver af dem sin egen kontakt; ændrer du en, hedder niveauet {{ui:detail.own}}. {{ui:detail.handles}}, firkanterne og pilene ved markeringen, bliver på alle niveauer, indtil du slår dem fra her. Det, du slår fra i indstillingerne, er fra på alle niveauer. Holdes [[V]] nede, vises alt et øjeblik, også det, som [[Q]] og [[Shift+Q]] har skjult. Et felt, du klikker på imens, bliver åbent, når du slipper. Kun visningen ændres: snap og måling virker videre, målebåndets målinger bliver altid stående, og hverken designet eller en eksport ændres. Skitsen har sin egen skyder til noter, andre deles kanter, mål og gitter, og denne browser husker begge.
 
 ### En anden visning i sit eget vindue
@@ -143,6 +145,8 @@ Nye former justeres med arbejdsplanet. Til at starte med er det grundpladen med 
 1. Tryk [[W]] eller klik på {{ui:camera.placeWorkplane}}.
 2. Flyt musen over en flade på en form. Den lyser op.
 3. Et klik lægger arbejdsplanet der. Alt hvad du tilføjer nu sidder på den flade.
+
+![Arbejdsplanet på en kiles skrå flade: gitteret følger hældningen, og den nye cylinder står vinkelret på det.](shot:workplane-on-slope)
 
 Klik på den tomme plade i stedet, og arbejdsplanet er det normale igen: hele pladen med sit gitter, nulpunktet i midten. Hold [[Alt]] nede, mens du klikker, og arbejdsplanet ligger fladt på det sted du klikkede, på snapgitteret. Nye former og en færdig skitse, også en revolveret, vises så dér i stedet for i midten af pladen. Mens arbejdsplanet ligger fladt på pladen sådan, viser pladen kun sit omrids: to gitre i samme plan ville lave et flimrende mønster.
 

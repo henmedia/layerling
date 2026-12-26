@@ -96,6 +96,8 @@ Hold inne [[Alt]] og klikk på punktet for å skrive inn avstanden selv, for eks
 
 Verktøyet {{ui:editor.tool.mirror}} ([[M]], eller høyreklikk på utvalget og velg det) vender utvalget speilvendt over et plan: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} eller {{ui:mirror.topBottom}}. Klikk på den tilhørende aksepilen. Dette er praktisk for symmetriske deler: bygg den ene halvdelen, kopier den og speil kopien. Hvert pilpar og den stiplede linjen har aksens farge: rød for venstre/høyre, grønn for foran/bak og blå for opp/ned.
 
+![Speiling: hver av de tre dobbeltpilene speiler utvalget langs sin akse.](shot:mirror)
+
 Når to eller flere former er valgt, kan du først klikke på én av dem som referanse: den blir stående og speiles ikke, mens de andre valgte formene speiles over planet gjennom midten dens (peking på en pil viser forhåndsvisningen). Et nytt klikk på den samme formen slipper den igjen; et klikk på en annen valgt form velger den i stedet. En låst form i utvalget er referanse av seg selv.
 
 ## Rotere og sette rotasjonspunkt
@@ -217,6 +219,8 @@ Figurmalere setter små runde magneter inn i skjøtene på en flerdelt figur i s
 2. Klikk på stedet på delen – på en flat flate eller ytterveggen av en sylinder eller et rør, på samme måte som for gjengeinnsats. En ring viser lommen: grønn der delen har minst 1 mm vegg ved siden av den og dybden bak den, og rød der det ikke strekker til, med begrunnelse. Dra den over delen, skriv inn plasseringen, eller flytt den til midten av flaten.
 3. {{ui:magnetPocket.both}} (slått på fra start) ser etter delen som møter flaten på det stedet, høyst 1 mm unna: den andre halvdelen av skjøten, stående der den passer, slik delene av en figur kommer ferdig plassert. Den delen får den samme lommen rett overfor denne, slik at de to magnetene møtes; en annen ring viser den. En tekstlinje i vinduet navngir delen, eller sier hvorfor den ikke får noen (ingen del der, buet flate, for lite materiale). For å komme til en flate som dekkes av den andre delen, skjuler du den delen: den får lommen sin likevel. Den forblir skjult til du viser den igjen.
 4. Det er først {{ui:magnetPocket.apply}} som skjærer ut lommene. {{ui:threadInsert.repick}} velger et annet sted. Etterpå blir verktøyet stående åpent på delen for neste lomme, i denne eller en annen størrelse, så alle magnetene i en del lages i én omgang; hver lomme er et eget steg å angre. {{ui:threadInsert.done}} eller [[Esc]] lukker det. Er ingenting valgt, venter verktøyet på at du klikker på delen.
+
+![Vinduet for magnetlommen: ringen viser stedet for magneten, og den gjennomsiktige sylinderen oppå får den samme lommen.](shot:magnet-pocket)
 
 Hver lomme er et vanlig hull gruppert med delen sin, slik hullet til gjengeinnsatsen er, og {{ui:editor.tool.ungroup}} frigjør det igjen. Før du trykker magnetene inn, legger du hvert par sammen slik at de trekker hverandre til, og merker siden som vender utover – ellers havner én magnet feil vei. For å gi to halvdeler av en del du splitter magneter med én gang, har deleverktøyet dem som kobling (se kapittelet om massive former og hull). En KI kan gjøre det samme gjennom MCP-broen med `layerling_magnet_pocket` (se kapittelet [KI med MCP](chapter:ai-with-mcp)).
 

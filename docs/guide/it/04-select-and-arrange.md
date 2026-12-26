@@ -96,6 +96,8 @@ Tieni premuto [[Alt]] e fai clic sul punto per digitare tu la distanza, per esem
 
 {{ui:editor.tool.mirror}} ([[M]], oppure clic destro sulla selezione e scelta del comando) riflette la selezione rispetto a un piano: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} o {{ui:mirror.topBottom}}. Fai clic sulla freccia dell’asse corrispondente. È utile per le parti simmetriche: costruisci una metà, copiala e specchia la copia. Ogni coppia di frecce e la sua linea tratteggiata ha il colore del suo asse: rosso per sinistra/destra, verde per davanti/dietro e blu per sopra/sotto.
 
+![Specchiare: ognuna delle tre doppie frecce specchia la selezione lungo il suo asse.](shot:mirror)
+
 Con due o più forme selezionate, fai prima clic su una di esse per usarla come riferimento: resta al suo posto e non viene specchiata, mentre le altre forme selezionate si specchiano rispetto al piano passante per il suo centro (passando su una freccia si vede l'anteprima). Un secondo clic sulla stessa forma la rilascia; un clic su un'altra forma selezionata sceglie quella. Una forma bloccata nella selezione fa automaticamente da riferimento.
 
 ## Ruotare e impostare il punto di rotazione
@@ -217,6 +219,8 @@ Chi dipinge miniature mette piccoli magneti tondi nei giunti di una figura in pi
 2. Fai clic sul punto, una faccia piana o la parete esterna di un cilindro o di un tubo, come per l’inserto filettato. Un anello mostra la sede: verde se il pezzo ha 1 mm di parete accanto e la profondità dietro, rosso altrimenti, con il motivo. Trascinalo, scrivi la posizione o portalo al centro della faccia.
 3. {{ui:magnetPocket.both}} (attivo all’inizio) cerca il pezzo che tocca la faccia in quel punto, a 1 mm al massimo: l’altra metà del giunto, posizionata come si incastra. Riceve la stessa sede di fronte, così i due magneti si incontrano; un secondo anello la mostra, e una riga dice perché un pezzo non ne riceve. Per raggiungere una faccia coperta dall’altro pezzo, nascondi quel pezzo: riceve comunque la sua sede. Resta nascosto finché non lo mostri di nuovo.
 4. Solo {{ui:magnetPocket.apply}} scava le sedi. {{ui:threadInsert.repick}} sceglie un altro punto. Dopo lo strumento resta aperto sul pezzo per la sede successiva, in questa misura o in un’altra, così tutti i magneti di un pezzo si fanno in una volta; ogni sede è un passo a sé per annullare. {{ui:threadInsert.done}} o [[Esc]] lo chiude. Aperto senza nulla di selezionato, lo strumento aspetta che tu faccia clic sul pezzo.
+
+![La finestra della sede per magnete: l'anello segna il punto del magnete e il cilindro trasparente sopra riceve la stessa sede.](shot:magnet-pocket)
 
 Ogni sede è un foro normale raggruppato con il suo pezzo; {{ui:editor.tool.ungroup}} lo libera. Prima di inserire i magneti, avvicina ogni coppia perché si attragga e segna il lato esterno. Anche lo strumento Dividi offre i magneti come connettore. Un’IA fa lo stesso con `layerling_magnet_pocket` (vedi il capitolo [IA con MCP](chapter:ai-with-mcp)).
 

@@ -96,6 +96,8 @@ Díly, které se mají po tisku pohybovat - flexi drak, pant tištěný vcelku, 
 
 Každý řádek jmenuje oba díly a u mezery její šířku a polohu: {{ui:clearance.direction.side}} (ve stejné vrstvě) nebo {{ui:clearance.direction.layer}} (nad nebo pod: tam může slicer nechat volné jen celé vrstvy, takže mezera tenčí než jedna vrstva se zavře). Klepnutí na řádek přesune kameru na místo, orámuje oba díly a vyznačí nejužší místo čárou s číslem. Dvojice vzdálené víc než 5 mm se neuvádějí. Na návrhu se nic nemění: kontrola nic neukládá a nezanechává nic k vrácení.
 
+![Kontrola vůle: jeden čep má jen 0,20 mm místa a je příliš těsný, druhý je v pořádku.](shot:clearance-check)
+
 {{ui:clearance.threshold}} začíná na 0,3 mm; 0,3 je těsné, 0,4 obvyklé pro tisk vcelku. Změna hned znovu seřadí seznam bez nové kontroly a prohlížeč si hodnotu zapamatuje. {{ui:clearance.splitParts}} (na začátku zapnuto) kontroluje proti sobě i oddělené díly jednoho objektu: flexi drak nebo pant importovaný jako jedno STL je jeden objekt, ale jeho články jsou oddělené díly. V seznamu jsou jako „Název · Díl 2“. Díl v dutině jiného, třeba kulička v kleci, je samostatný díl.
 
 Když návrh změníte, zatímco je okno otevřené, ukáže se {{ui:clearance.stale}}; klepněte na to nebo na {{ui:clearance.checkAgain}}. [[Esc]] nebo {{ui:clearance.close}} okno zavře. Mezery mění i změna velikosti: flexi model zmenšený na 70 % má jen 70 % své vůle, po změně velikosti proto kontrolujte znovu.
@@ -135,6 +137,8 @@ Referenční bod je samostatná značka v prostoru, podobná rysce při práci v
 ## Referenční obrázky
 
 Referenční obrázek je obrázek, podle kterého zarovnáte díly: položte fotku desky plošných spojů na dno její krabičky a usaďte distanční sloupky, otvory a výřezy pro konektory přesně na ni. Je to pomůcka, ne těleso: nikdy se netiskne, nikdy neexportuje (STL, 3MF, OBJ, STEP, SVG), nikdy není součástí skupiny, seskupení ani řezu a odhad tisku ho vynechává.
+
+![Obrázek desky plošných spojů jako referenční obrázek na pracovní rovině, se čtyřmi distančními sloupky v rozích.](shot:reference-image)
 
 - Otevřete {{ui:editor.import}} a zvolte {{ui:import.referenceImage}}, pak obrázek PNG, JPG, WebP, GIF nebo BMP. Položí se na pracovní rovinu - na podložku, nebo na plochu, na kterou jste pracovní rovinu položili -, delší stranou 100 mm a ze 40 % průhledný.
 - Posouvejte, otáčejte a měňte ho úchyty jako každý tvar. Těleso před ním se vybere jako první, takže při práci na něm obrázek omylem nechytnete.

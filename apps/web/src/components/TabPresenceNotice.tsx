@@ -11,9 +11,14 @@ import { useLanguage } from "@/lib/useLanguage";
 /**
  * A strip at the bottom of the window when another layerling tab runs a newer
  * version, has the design open that this tab is editing, or was simply open
- * before this one. `projectId` is the design being edited, null on the start page.
+ * before this one. `projectId` is the design being edited, null on the start page. `onCloseOffered` hears whether
+ * "Close this tab" is on offer: a browser closes only a tab with a single history entry.
  */
-export function TabPresenceNotice({ version, projectId }: { version: string; projectId: string | null }) {
+export function TabPresenceNotice({ version, projectId, onCloseOffered }: {
+  version: string;
+  projectId: string | null;
+  onCloseOffered?: (offered: boolean, dismissed?: boolean) => void;
+}) {
   useLanguage();
   const [peers, setPeers] = useState<ReadonlyMap<string, TabPeer>>(() => new Map());
   const channelRef = useRef<BroadcastChannel | null>(null);
@@ -95,6 +100,9 @@ export function TabPresenceNotice({ version, projectId }: { version: string; pro
 
   const { newerVersion, sameProjectElsewhere, openedAfterAnother } = tabPresenceState(peers, version, projectId, startedAtRef.current);
   const showOpenedAfter = openedAfterAnother && !keepHere;
+  const closeOffered = !newerVersion && !sameProjectElsewhere && showOpenedAfter && !closeRefused;
+  const closeDismissed = keepHere || closeRefused;
+  useEffect(() => onCloseOffered?.(closeOffered, closeDismissed), [closeOffered, closeDismissed, onCloseOffered]);
   if (!newerVersion && !sameProjectElsewhere && !showOpenedAfter) return null;
 
   const closeThisTab = () => {

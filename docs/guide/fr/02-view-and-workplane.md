@@ -106,6 +106,8 @@ Vous pouvez aussi garder quatre vues à vous dans chaque design. [[Maj]]+[[7]], 
 
 {{ui:detail.title}}, dans la barre de vue, ouvre un curseur qui règle ce qui est dessiné autour de votre modèle, de {{ui:detail.level5}} à {{ui:detail.level1}}. {{ui:detail.level4}} retire les remarques et les étiquettes de la plaque, {{ui:detail.level3}} aussi les points de référence, les distances lors d'un déplacement et jusqu'à l'origine ainsi que la hauteur au-dessus du plateau, {{ui:detail.level2}} aussi les cotes de la sélection, les lignes d'accrochage et les flèches d'axe, et {{ui:detail.level1}} aussi la grille. {{ui:detail.distances}} regroupe les distances lors d'un déplacement, jusqu'à l'origine et la hauteur au-dessus du plateau, tandis que {{ui:detail.dimensions}} regroupe les cotes de la sélection (largeur, profondeur, hauteur) et les angles.
 
+![La fenêtre du niveau de détail : le curseur en haut et, dessous, un interrupteur pour tout ce qui est dessiné autour du modèle.](shot:detail-level)
+
 Sous le curseur, chacun de ces éléments a son propre interrupteur ; si vous en changez un, le niveau s'appelle {{ui:detail.own}}. {{ui:detail.handles}}, les carrés et flèches de la sélection, restent à tous les niveaux jusqu'à ce que vous les désactiviez ici. Ce que vous désactivez dans les réglages le reste à tous les niveaux. Maintenir [[V]] montre tout un instant, même ce que [[Q]] et [[Maj+Q]] ont masqué. Un champ sur lequel vous cliquez entre-temps reste ouvert quand vous relâchez. Seul l'affichage change : l'accrochage et la mesure continuent, les mesures du ruban à mesurer restent toujours visibles, et ni le design ni un export ne changent. L'esquisse a son propre curseur, pour les remarques, les arêtes des autres pièces, les cotes et la grille, et ce navigateur retient les deux.
 
 ### Une deuxième vue dans sa propre fenêtre
@@ -143,6 +145,8 @@ Les nouvelles formes s'alignent sur le plan de travail. Au début, c'est la plaq
 1. Appuyez sur [[W]] ou cliquez sur {{ui:camera.placeWorkplane}}.
 2. Déplacez la souris sur une face d'un corps. Il s'allume.
 3. Un clic y place le plan de travail. Tout ce que vous ajoutez repose désormais sur cette face.
+
+![Le plan de travail sur la pente d'un prisme : sa grille suit l'inclinaison et le nouveau cylindre s'y dresse perpendiculairement.](shot:workplane-on-slope)
 
 Cliquez plutôt sur la plaque vide et le plan de travail redevient le plan normal : toute la plaque avec sa grille, l'origine au milieu. Maintenez [[Alt]] enfoncé en cliquant et le plan de travail repose à plat à l'endroit sur lequel vous avez cliqué, sur la grille d'accrochage. De nouvelles formes et une esquisse terminée, également tournée, apparaissent alors là plutôt qu'au milieu de la planche. Alors que le plan de travail repose ainsi à plat sur la plaque, la plaque ne montre que son contour : deux grilles dans le même plan formeraient un motif scintillant.
 

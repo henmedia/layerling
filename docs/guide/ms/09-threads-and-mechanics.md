@@ -368,6 +368,8 @@ Lebih mudah dengan {{ui:prop.tClipSeatHole}} dalam sifat tapak: tetapkan {{ui:pr
 - {{ui:vesaPlate.hole}} bermula pada 4.5 mm, sesuai untuk skru M4 dengan sedikit ruang kelegaan cetakan. Untuk M3 cuba 3.4 mm, dan untuk M5 cuba 5.5 mm; setiap pencetak berbeza, jadi cetak satu plat dahulu dan uji skru sebelum mencetak bahagian yang besar.
 - {{ui:vesaPlate.corner}} membulatkan keempat-empat bucu, tetapi tidak pernah terlalu jauh sehingga lubang tinggal kurang daripada 2 mm plat.
 
+![Plat VESA untuk corak lubang 75 × 75 mm, dengan tetapannya.](shot:vesa-plate)
+
 Lubang sentiasa berada pada corak tepat di sekitar tengah plat, tidak kira sebesar mana pun plat itu. Plat yang lebih kecil daripada corak ditambah lubang dan 4 mm pada setiap arah akan kekal tertutup, dan baris di bawah {{ui:vesaPlate.hole}} menyatakan saiz minimum yang diperlukan. Lukis apa sahaja yang perlu disokong di atas plat dan gabungkan kedua-duanya, atau salin plat untuk membuat penyesuai antara dua pelekap.
 
 ## Engsel
@@ -431,6 +433,8 @@ Hasilnya ialah himpunan ruas (jejaring) yang anda cetak sebagaimana keadaannya. 
 ## Lorekan
 
 {{ui:shape.knurl}} ialah genggaman bulat beralur di sekelilingnya, untuk tombol, roda ibu jari dan pemegang alat. Di bawah {{ui:prop.knurlPattern}}, anda memilih {{ui:knurl.straight}}, iaitu alur di sepanjang paksi seperti pada tombol kawalan, {{ui:knurl.diamond}}: dua baris alur serong bersilang membentuk bentuk berlian kecil, atau {{ui:knurl.round}}: alur dan rabung di sepanjang paksi sebagai gelombang lengkok lembut, memberikan genggaman yang selesa tanpa rabung tajam. Alur bulat kekal lebih cetek daripada separuh jarak alur, jika tidak rabungnya akan membonjol di bahagian pangkal; kedalaman yang terlalu besar akan dihadkan. Anda menetapkan {{ui:prop.diameter}} dan {{ui:prop.height}}, bilangan {{ui:prop.knurlCount}} dan {{ui:prop.knurlDepth}}; untuk lorekan bersilang, juga {{ui:prop.knurlAngle}} terhadap paksi. {{ui:prop.knurlChamfer}} menyerongkan kedua-dua hujung pada 45 darjah, seperti pada tombol larik; nilai 0 membiarkannya tajam.
+
+![Tiga corak bersebelahan: lurus, bersilang dan bulat.](shot:knurls)
 
 Lorekan lurus dan bulat ialah jasad tepat, maka tepinya boleh diserongkan dan dibundarkan. Lorekan bersilang kekal sebagai jejaring, kerana sebagai jasad tepat ia mengambil masa hampir seminit untuk dikira dengan 30 alur. Untuk tombol pada aci, himpunkan lorekan dengan lubang, seperti {{ui:shape.thread}} yang ditetapkan sebagai lubang berulir. Alur yang lebih cetek daripada 0.4 mm sukar dicetak dengan bersih oleh hampir mana-mana pencetak, dan layerling tidak meletakkannya lebih rapat daripada 0.8 mm di sekeliling genggaman: genggaman yang nipis mendapat bilangan alur yang lebih sedikit.
 
@@ -513,6 +517,8 @@ Letakkan pasangan ini di tempat penutup bertemu dinding kotak: kaki cangkuk di b
 ## Selak
 
 Selak klip seperti pada kotak bateri kamera, untuk dipasang sendiri pada sebarang kotak atau penutup. {{ui:shape.latch}} terdiri daripada dua pin, setiap satunya dipegang oleh dua pipi, dan satu klip dengan soket di setiap hujung yang mengklik pada kedua-duanya. Dengan {{ui:prop.snapFitPart}} pada {{ui:latch.both}}, ia berdiri dalam keadaan tertutup dengan penutup di atas: letakkannya pada dinding supaya garisan sambungan antara kotak dan penutup berada di antara dua pin tersebut, kemudian {{ui:inspector.separateParts}} memberikan pin kotak, pin penutup dan klip. Kumpulkan setiap pin dengan bahagian masing-masing. {{ui:latch.pins}} tidak menyertakan klip; {{ui:latch.clip}} ialah klip sahaja, terbaring pada sisinya seperti kedudukan untuk dicetak.
+
+![Selak pada kotak dan tudungnya: klip mengetap pada kedua-dua pin.](shot:latch)
 
 {{ui:lid.latchWidth}} dan {{ui:lid.latchGrip}} berfungsi seperti dalam alat penutup, jadi klip muat pada setiap selak yang dibuat dengan kedua-dua nilai yang sama dan {{ui:prop.latchSpacing}} yang sama. Selak daripada alat penutup mempunyai jarak yang paling kecil, melainkan penutup itu mempunyai bahagian atas bertindan. {{ui:prop.latchSpacing}} ialah jarak antara dua pin tersebut: klip yang lebih panjang dapat merentangi penutup yang lebih tebal. Pipinya bersambung ke dinding pada sudut 45°, jadi ia dapat dicetak pada dinding menegak tanpa penyokong; pipi untuk penutup diterbalikkan, bagi penutup yang dicetak secara terbalik.
 

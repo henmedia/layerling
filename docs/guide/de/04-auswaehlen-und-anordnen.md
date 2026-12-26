@@ -96,6 +96,8 @@ Halte [[Alt]] und klicke den Punkt, um den Abstand selbst einzutippen, etwa 5 mm
 
 {{ui:editor.tool.mirror}} ([[M]], oder per Rechtsklick auf die Auswahl) kippt die Auswahl an einer Ebene: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} oder {{ui:mirror.topBottom}}. Klicke dazu auf den passenden Achsenpfeil. Das ist praktisch für symmetrische Teile: Baue eine Hälfte, kopiere sie und spiegele die Kopie. Jedes Pfeilpaar und seine gestrichelte Linie hat die Farbe seiner Achse: rot für links/rechts, grün für vorne/hinten und blau für oben/unten.
 
+![Spiegeln: Jeder der drei Doppelpfeile spiegelt die Auswahl entlang seiner Achse.](shot:mirror)
+
 Sind zwei oder mehr Formen ausgewählt, klicke zuerst eine davon an, um sie als Bezug zu wählen: Sie bleibt an ihrem Platz und wird nicht gespiegelt, während die anderen ausgewählten Formen an der Ebene durch ihre Mitte gespiegelt werden (beim Überfahren eines Pfeils erscheint die Vorschau). Ein zweiter Klick auf dieselbe Form lässt sie wieder los; ein Klick auf eine andere gewählte Form wählt diese. Eine gesperrte Form in der Auswahl ist von selbst der Bezug.
 
 ## Drehen und den Drehpunkt setzen
@@ -217,6 +219,8 @@ Figurenbemaler setzen kleine runde Magnete in die Fugen einer mehrteiligen Figur
 2. Klicke auf die Stelle am Teil, eine ebene Fläche oder die Außenwand eines Zylinders oder Rohrs, wie beim Gewindeeinsatz. Ein Ring zeigt die Tasche: grün, wo das Teil daneben 1 mm Wand und dahinter ihre Tiefe hat, rot, wo nicht, mit dem Grund. Ziehe ihn über das Teil, tippe seine Lage ein oder setze ihn in die Mitte der Fläche.
 3. {{ui:magnetPocket.both}} (anfangs an) sucht das Teil, das an dieser Stelle an der Fläche anliegt, höchstens 1 mm entfernt: die andere Hälfte der Fuge, so wie sie passt – so kommen die Teile einer Figur vom Bildhauer. Dieses Teil bekommt dieselbe Tasche gegenüber, damit sich die beiden Magnete treffen; ein zweiter Ring zeigt sie. Eine Zeile im Fenster nennt das Teil oder sagt, warum es keine bekommt (kein Teil da, eine gewölbte Fläche, zu wenig Material). Um eine Fläche zu erreichen, die das andere Teil verdeckt, blende dieses Teil aus: Es bekommt trotzdem seine Tasche. Es bleibt versteckt, bis du es wieder einblendest.
 4. Erst {{ui:magnetPocket.apply}} schneidet die Taschen. {{ui:threadInsert.repick}} wählt eine andere Stelle. Danach bleibt das Werkzeug am Teil offen für die nächste Tasche, in dieser oder einer anderen Größe, so gehen alle Magnete eines Teils in einem Durchgang; jede Tasche ist ein eigener Schritt zum Rückgängigmachen. {{ui:threadInsert.done}} oder [[Esc]] schließt es. Ist nichts ausgewählt, wartet das Werkzeug, bis du das Teil anklickst.
+
+![Das Fenster der Magnet-Tasche: Der Ring zeigt die Stelle für den Magneten, und der durchsichtige Zylinder darauf bekommt die gleiche Tasche.](shot:magnet-pocket)
 
 Jede Tasche ist eine gewöhnliche Aussparung, mit ihrem Teil gruppiert wie das Loch des Gewindeeinsatzes; {{ui:editor.tool.ungroup}} gibt sie wieder frei. Halte vor dem Eindrücken jedes Magnetpaar zusammen, sodass es sich anzieht, und markiere die Seite, die nach außen zeigt – sonst sitzt ein Magnet verkehrt herum. Um zwei Hälften eines Teils, das du teilst, gleich Magnete zu geben, hat das Teilen-Werkzeug sie als Verbinder (siehe das Kapitel über Körper und Aussparungen). Eine KI kann dasselbe über die MCP-Brücke mit `layerling_magnet_pocket` (siehe das Kapitel [KI mit MCP](chapter:ki-mit-mcp)).
 

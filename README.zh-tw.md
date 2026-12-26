@@ -309,6 +309,8 @@ layerling 會拒絕覆寫，並讓你重新載入或另存新檔。這是共用�
 
 在具身分驗證的反向代理後面（例如 Authelia、oauth2-proxy、Cloudflare Access 或 HTTP Basic Auth），將 `LAYERLING_USER_HEADER` 設為代理所設定的標頭（例如 `LAYERLING_USER_HEADER=X-Forwarded-Email`，或在 Apache 中 `SetEnv LAYERLING_USER_HEADER Remote-User`），即可將每位使用者的設計隔離到 `.users/<user>/`。這只有在 layerling 僅能透過該代理存取、沒有人能直接對伺服器傳送任意標頭時才安全。
 
+普通的登入名稱（`a-z`、`0-9`、`_.-`，最多 80 個字元）與一般電子郵件地址（`<local>@<domain>`，存為 `<local>_at_<domain>`）會維持原有資料夾名稱不變。含其他字元（例如變音字母、非拉丁文字、`+` 或結尾句點）的名稱、Windows 裝置名稱，以及超過 80 個字元的名稱，會使用 `<readable>~<checksum>`（若未留下任何 ASCII 字元則為 `user~<checksum>`），確保不同名稱不會共用同一資料夾；`LAYERLING_TEACHERS` 也會以完整登入名稱比對。更新後，原有的舊短名稱資料夾絕不會自動移動或刪除；該使用者首次登入時，伺服器會建立新資料夾，並在伺服器日誌中記錄一行提示，同時列出 `.users/<old>` 與 `.users/<new>`。請先確認舊資料夾屬於哪位使用者，再刪除空的 `.users/<new>` 並將 `.users/<old>` 重新命名為 `.users/<new>`（或將檔案移入 `.users/<new>`）。
+
 #### 不用 Node：`store` 資料夾
 
 以靜態匯出方式提供（Web 伺服器上的純檔案）的安裝無法自行寫入任何東西。針對這種情況，匯出中附帶了 `store.php`。

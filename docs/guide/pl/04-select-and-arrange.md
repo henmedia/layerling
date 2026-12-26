@@ -96,6 +96,8 @@ Przytrzymaj [[Alt]] i kliknij punkt, żeby samemu wpisać odstęp, np. 5 mm: ksz
 
 {{ui:editor.tool.mirror}} ([[M]] albo prawy klik na zaznaczeniu i wybór tej opcji) odbija zaznaczenie względem płaszczyzny: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} albo {{ui:mirror.topBottom}}. Kliknij odpowiednią strzałkę osi. Przydaje się przy częściach symetrycznych: zbuduj jedną połowę, skopiuj ją i odbij kopię. Każda para strzałek i jej przerywana linia ma kolor swojej osi: czerwony dla lewo/prawo, zielony dla przód/tył i niebieski dla góra/dół.
 
+![Odbicie lustrzane: każda z trzech podwójnych strzałek odbija zaznaczenie wzdłuż swojej osi.](shot:mirror)
+
 Gdy zaznaczone są co najmniej dwie figury, kliknij najpierw jedną z nich, aby uczynić ją odniesieniem: pozostanie na miejscu i nie zostanie odbita, a pozostałe zaznaczone figury odbiją się względem płaszczyzny przechodzącej przez jej środek (najechanie na strzałkę pokazuje podgląd). Drugie kliknięcie tej samej figury zwalnia ją, a kliknięcie innej zaznaczonej wybiera tę nową. Zablokowana figura w zaznaczeniu jest odniesieniem automatycznie.
 
 ## Obracanie i ustawianie punktu obrotu
@@ -217,6 +219,8 @@ Malarze figurek wklejają małe okrągłe magnesy w połączenia figurki z kilku
 2. Kliknij miejsce na części, płaską ścianę albo zewnętrzną ściankę walca lub rury, jak przy wkładce gwintowej. Pierścień pokazuje gniazdo: zielony tam, gdzie część ma obok niego 1 mm ścianki i za nim jego głębokość, czerwony tam, gdzie nie, razem z powodem. Przeciągnij go po części, wpisz jego położenie albo ustaw go na środku ściany.
 3. {{ui:magnetPocket.both}} (na początku włączone) szuka części, która w tym miejscu przylega do ściany, najwyżej 1 mm dalej: drugiej połowy połączenia, ustawionej tak, jak pasuje, tak jak części figurki wychodzą od rzeźbiarza. Ta część dostaje to samo gniazdo naprzeciwko, żeby oba magnesy się spotkały, a pokazuje je drugi pierścień. Wiersz w oknie podaje nazwę tej części albo mówi, dlaczego żadna gniazda nie dostaje (nie ma tam części, ściana jest zakrzywiona, za mało materiału). Aby dostać się do ściany zasłoniętej przez drugą część, ukryj tę część: i tak dostanie swoje gniazdo. Pozostaje ukryta, dopóki jej znów nie pokażesz.
 4. Dopiero {{ui:magnetPocket.apply}} wycina gniazda. {{ui:threadInsert.repick}} wybiera inne miejsce. Potem narzędzie zostaje otwarte na części dla następnego gniazda, w tym lub innym rozmiarze, więc wszystkie magnesy jednej części robisz za jednym razem; każde gniazdo to osobny krok do cofnięcia. {{ui:threadInsert.done}} lub [[Esc]] je zamyka. Otwarte bez zaznaczenia, narzędzie czeka, aż klikniesz część.
+
+![Okno gniazda na magnes: pierścień wskazuje miejsce magnesu, a przezroczysty walec na górze dostaje takie samo gniazdo.](shot:magnet-pocket)
 
 Każde gniazdo to zwykły otwór zgrupowany ze swoją częścią, tak jak otwór na wkładkę gwintową, a {{ui:editor.tool.ungroup}} znów go uwalnia. Przed wciśnięciem magnesów złóż każdą parę tak, żeby się przyciągała, i zaznacz stronę zwróconą na zewnątrz, inaczej jeden magnes trafi odwrotnie. Aby od razu dać magnesy dwóm połówkom dzielonej części, narzędzie dzielenia ma je jako łącznik (zobacz rozdział o bryłach i otworach). AI robi to samo przez mostek MCP poleceniem `layerling_magnet_pocket` (zobacz rozdział [AI z MCP](chapter:ai-with-mcp)).
 

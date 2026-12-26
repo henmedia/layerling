@@ -368,6 +368,8 @@ Snazší je {{ui:prop.tClipSeatHole}} ve vlastnostech sedla: nastavte {{ui:prop.
 - {{ui:vesaPlate.hole}} začíná na 4,5 mm, šroub M4 s malou vůlí pro tisk. Pro M3 zkuste 3,4 mm, pro M5 5,5 mm; tiskárny se liší, proto nejdřív vytiskněte zkušební desku.
 - {{ui:vesaPlate.corner}} zaoblí čtyři rohy, nikdy tak, aby u otvoru zbylo méně než 2 mm desky.
 
+![Deska VESA pro rozteč otvorů 75 × 75 mm a její nastavení.](shot:vesa-plate)
+
 Otvory leží vždy přesně na vzoru kolem středu desky, bez ohledu na její velikost. Deska menší než vzor plus otvor a 4 mm na každou stranu zůstane plná a řádek pod {{ui:vesaPlate.hole}} řekne, jak velká musí být. Nakreslete na desku, co má nést, a obojí spojte, nebo desku zkopírujte pro adaptér mezi dvěma držáky.
 ## Pant
 
@@ -430,6 +432,8 @@ Výsledkem je seskupení článků (sítí), které tisknete tak, jak leží. Kd
 ## Rýhované úchopy
 
 {{ui:shape.knurl}} je kulatý úchop pro ovladače, ruční kolečka a rukojeti. {{ui:prop.knurlPattern}} nabízí {{ui:knurl.straight}} podél osy, {{ui:knurl.diamond}} se dvěma křížícími se šikmými soustavami a {{ui:knurl.round}} s oblými podélnými vlnami pro měkký úchop. Oblé drážky musí být mělčí než polovina rozteče, jinak se vyboulují u paty; příliš velká hloubka se omezí. Zadejte {{ui:prop.diameter}}, {{ui:prop.height}}, {{ui:prop.knurlCount}}, {{ui:prop.knurlDepth}} a u křížení {{ui:prop.knurlAngle}} vůči ose. {{ui:prop.knurlChamfer}} zkosí oba konce pod 45°, nula zachová ostré hrany.
+
+![Tři vzory vedle sebe: přímý, křížový a oblý.](shot:knurls)
 
 Přímé a oblé rýhování mají přesnou geometrii pro úpravy hran. Křížové zůstává sítí, protože přesný výpočet 30 drážek by trval téměř minutu. Pro nasazení na hřídel odečtěte otvor, například {{ui:shape.thread}} v režimu závitového otvoru. Drážky mělčí než 0,4 mm se špatně tisknou. Rozteč po obvodu neklesá pod 0,8 mm, takže tenčí úchop má méně drážek.
 
@@ -512,6 +516,8 @@ Dejte pár tam, kde se víko potkává se stěnou: patku háčku pod víko, zád
 ## Přezka
 
 Přezka se sponou jako na krytu baterie fotoaparátu, kterou si sami dáte na jakoukoli krabici nebo víko. {{ui:shape.latch}} tvoří dva čepy, každý mezi dvěma bočnicemi, a spona s lůžkem na každém konci, která zaklapne přes oba. S {{ui:prop.snapFitPart}} na {{ui:latch.both}} stojí tak, jak sedí zavřená, víko nahoře: dejte ji na stěnu tak, aby spára mezi krabicí a víkem vedla mezi čepy, a {{ui:inspector.separateParts}} z ní udělá čep krabice, čep víka a sponu. Každý čep slučte s jeho dílem. {{ui:latch.pins}} sponu vynechá; {{ui:latch.clip}} je jen spona, ležící na boku, jak se tiskne.
+
+![Přezka na krabičce a jejím víku: spona zaklapne přes oba čepy.](shot:latch)
 
 {{ui:lid.latchWidth}} a {{ui:lid.latchGrip}} fungují jako v nástroji víka, takže spona pasuje na každou přezku se stejnými dvěma hodnotami a stejným nastavením {{ui:prop.latchSpacing}}. Přezky nástroje víka mají tuto rozteč nejmenší, pokud víko nemá nahoře stohovací vaničku. {{ui:prop.latchSpacing}} je vzdálenost čepů: delší spona dosáhne přes silnější víko. Bočnice vbíhají do stěny pod 45°, takže se tisknou na svislé stěně bez podpěr; ty na víku jsou otočené, pro víko tištěné vzhůru nohama.
 

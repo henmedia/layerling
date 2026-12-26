@@ -586,7 +586,7 @@ describe("two tabs of one browser stay as they were", () => {
   it("only the two ways that read the server file hand a state to the merge; the storage event does not", () => {
     expect(page.match(/\.came\(/g)).toHaveLength(2);
     expect(after(page, "const openLylProjectFromFile = useCallback(", 9000)).toContain("else serverPartsOf(project.id).came(merged ? theirs : entry, { ...file, shownHistory: entry.history });");
-    expect(after(page, "const takeSharedProjectIntoBrowser = useCallback(", 7000)).toContain("if (project.id === activeProjectIdRef.current) serverPartsOf(project.id).came(merged ? theirs : entry, {");
+    expect(after(page, "const takeSharedProjectIntoBrowser = useCallback(", 9000)).toContain("if (project.id === activeProjectIdRef.current) serverPartsOf(project.id).came(merged ? theirs : entry, {");
     const event = after(page, "if (event.key !== PROJECTS_STORAGE_KEY) return;", 2200);
     expect(event.slice(0, event.indexOf("window.addEventListener")).match(/serverPartsOf\(id\)\.\w+\(/g)).toEqual(["serverPartsOf(id).recorded(", "serverPartsOf(id).wroteElsewhere("]);
   });
@@ -624,7 +624,7 @@ describe("where the page and the editor use it", () => {
 
   it("asks for the limit before it stores the design or removes the server file", () => {
     inOrder(after(page, "const openLylProjectFromFile = useCallback(", 9000), "await joinedWithHere(existing, restored, ", "serverPartsOf(existing.id).refuse();", "return { ok: false, message };", "claimStoredWriteRevision(existing.id, now)");
-    inOrder(after(page, "const takeSharedProjectIntoBrowser = useCallback(", 9000), "await joinedWithHere(existing, restored, ", "claimStoredWriteRevision(existing.id, now)", "method: \"DELETE\"");
+    inOrder(after(page, "const takeSharedProjectIntoBrowser = useCallback(", 10000), "await joinedWithHere(existing, restored, ", "claimStoredWriteRevision(existing.id, now)", "method: \"DELETE\"");
   });
 
   it("sends no save packed before the last opening, and notes what one held once it went through", () => {

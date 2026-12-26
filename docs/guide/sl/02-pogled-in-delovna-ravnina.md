@@ -106,6 +106,8 @@ V vsakem načrtu lahko shraniš tudi štiri lastne poglede. [[Shift]]+[[7]], [[S
 
 {{ui:detail.title}} v vrstici pogleda odpre drsnik za to, koliko se riše okoli modela, od {{ui:detail.level5}} do {{ui:detail.level1}}. {{ui:detail.level4}} izpusti opombe in napise na plošči, {{ui:detail.level3}} tudi referenčne točke, razdalje pri premikanju in do izhodišča ter višino nad ploščo, {{ui:detail.level2}} tudi mere ob izboru, črte pripenjanja in puščice osi, {{ui:detail.level1}} pa tudi mrežo. {{ui:detail.distances}} zajema razdalje pri premikanju, do izhodišča in višino nad ploščo, {{ui:detail.dimensions}} pa polja mer izbire (širina, globina, višina) in kote.
 
+![Okno za raven podrobnosti: zgoraj drsnik, pod njim stikalo za vse, kar se riše okoli modela.](shot:detail-level)
+
 Pod drsnikom ima vsak od teh elementov svoje stikalo; če katero spremeniš, se raven imenuje {{ui:detail.own}}. {{ui:detail.handles}}, kvadratki in puščice ob izboru, ostanejo na vsaki ravni, dokler jih tu ne izklopiš. Kar izklopiš v nastavitvah, ostane izklopljeno na vsaki ravni. Držanje [[V]] za trenutek pokaže vse, tudi tisto, kar sta skrila [[Q]] in [[Shift+Q]]. Polje, ki ga medtem klikneš, po spustitvi ostane odprto. Spremeni se samo pogled: pripenjanje in merjenje delujeta naprej, meritve merilnega traku vedno ostanejo, zasnova in izvoz pa se ne spremenita. Skica ima svoj drsnik za opombe, robove drugih delov, mere in mrežo, ta brskalnik pa si zapomni oba.
 
 ### Drugi pogled v lastnem oknu
@@ -143,6 +145,8 @@ Nove oblike se ravnajo po delovni ravnini. Na začetku je to osnovna plošča z 
 1. Pritisni [[W]] ali klikni {{ui:camera.placeWorkplane}}.
 2. Z miško zapelji čez ploskev telesa. Poudari se.
 3. S klikom položiš delovno ravnino tja. Vse, kar zdaj dodaš, sedi na tej ploskvi.
+
+![Delovna ravnina na poševnini klina: njena mreža sledi naklonu, novi valj pa stoji pravokotno na njej.](shot:workplane-on-slope)
 
 Če pri tem klikneš na prosto ploščo, je delovna ravnina spet običajna: cela plošča z mrežo, izhodišče na sredini. Če med klikom držiš [[Alt]], delovna ravnina leži ravno na mestu, kamor si kliknil, zaskočena na mrežo. Nove oblike in dokončana skica, tudi vrtenina, tedaj nastanejo tam namesto na sredini plošče. Dokler delovna ravnina tako leži ploščato na plošči, osnovna plošča kaže samo še svoj rob: dve mreži v isti ravnini bi dali utripajoč vzorec.
 

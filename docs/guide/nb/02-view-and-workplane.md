@@ -106,6 +106,8 @@ Du kan også ta vare på fire egne visninger i hvert design. [[Shift]]+[[7]], [[
 
 {{ui:detail.title}} i visningslinjen åpner en glidebryter for hvor mye som tegnes rundt modellen, fra {{ui:detail.level5}} til {{ui:detail.level1}}. {{ui:detail.level4}} utelater notatene og teksten på utskriftsplaten, {{ui:detail.level3}} utelater i tillegg referansepunkter, avstander under flytting og til origo samt høyden over platen, {{ui:detail.level2}} utelater også målene ved utvalget, festehjelpelinjene og aksepilene, og {{ui:detail.level1}} utelater også rutenettet. {{ui:detail.distances}} dekker avstandene under flytting, til origo og høyden over platen, mens {{ui:detail.dimensions}} dekker størrelsesfeltene på utvalget (bredde, dybde, høyde) og vinklene.
 
+![Vinduet for detaljnivå: glidebryteren øverst, og under den en bryter for alt som tegnes rundt modellen.](shot:detail-level)
+
 Under glidebryteren har hver av disse sin egen bryter; endrer du én, kalles nivået {{ui:detail.own}}. {{ui:detail.handles}}, firkantene og pilene på utvalget, blir værende på hvert nivå til du slår dem av her. Det du slår av i innstillingene, forblir av på alle nivåer. Holder du inne [[V]], vises alt et øyeblikk, også det [[Q]] og [[Shift+Q]] har skjult. Et felt du klikker i mens du holder tasten, blir værende åpent etter at du slipper. Bare visningen endres: festing og måling fungerer videre, et mål fra målebåndet blir alltid liggende, og verken designet eller en eksport endres. Skissen har sin egen glidebryter for notater, kantene på andre deler, mål og rutenett, og denne nettleseren husker begge.
 
 ### En ekstra visning i eget vindu
@@ -143,6 +145,8 @@ Nye former retter seg etter arbeidsplanet. Til å begynne med er det grunnplaten
 1. Trykk på [[W]] eller klikk på {{ui:camera.placeWorkplane}}.
 2. Før musen over en flate på et legeme. Den lyser opp.
 3. Ett klikk legger arbeidsplanet der. Alt du legger til nå, legger seg på den flaten.
+
+![Arbeidsplanet på den skrå flaten av en kile: rutenettet følger hellingen, og den nye sylinderen står vinkelrett på det.](shot:workplane-on-slope)
 
 Klikker du i stedet på den tomme platen, er arbeidsplanet det vanlige igjen: hele platen med rutenettet sitt, origo i midten. Holder du [[Alt]] nede mens du klikker, legger arbeidsplanet seg flatt på stedet du klikket på, i festerutenettet. Nye former og en ferdig skisse, også en rotert skisse, dukker da opp der i stedet for midt på platen. Mens arbeidsplanet ligger flatt på platen slik, viser platen bare omrisset sitt: to rutenett i samme plan ville gitt et flimrende mønster.
 

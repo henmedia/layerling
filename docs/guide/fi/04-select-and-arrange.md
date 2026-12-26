@@ -96,6 +96,8 @@ Pidä [[Alt]] pohjassa ja napsauta pistettä kirjoittaaksesi välin itse, esimer
 
 Työkalu {{ui:editor.tool.mirror}} ([[M]], tai napsauta valintaa hiiren oikealla painikkeella ja valitse se) kääntää valinnan tason yli peilikuvaksi: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} tai {{ui:mirror.topBottom}}. Napsauta vastaavaa akselinuolta. Tämä on kätevää symmetrisille osille: rakenna yksi puolikas, kopioi se ja peilaa kopio. Jokaisella nuoliparilla ja sen katkoviivalla on akselinsa väri: punainen vasemmalle/oikealle, vihreä eteen/taakse ja sininen ylös/alas.
 
+![Peilaaminen: jokainen kolmesta kaksoisnuolesta peilaa valinnan oman akselinsa suunnassa.](shot:mirror)
+
 Kun vähintään kaksi muotoa on valittuna, napsauta ensin yhtä niistä viitteeksi: se pysyy paikallaan eikä peilaudu, kun taas muut valitut muodot peilautuvat sen keskikohdan kautta kulkevan tason yli (nuolen osoittaminen näyttää esikatselun). Toinen napsautus samaan muotoon vapauttaa sen, ja toisen valitun muodon napsautus valitsee sen. Valinnassa oleva lukittu muoto toimii viitteenä automaattisesti.
 
 ## Kiertäminen ja kiertopisteen asettaminen
@@ -217,6 +219,8 @@ Figuurimaalarit upottavat pieniä pyöreitä magneetteja moniosaisen hahmon liit
 2. Napsauta kohtaa osassa – tasaista pintaa tai sylinterin tai putken ulkoseinämää, kuten kierreholkissakin. Rengas näyttää taskun: vihreä silloin, kun osassa on 1 mm seinämä sen vieressä ja sen syvyys takana, punainen silloin, kun ei ole, ja kertoo syyn. Vedä sitä osan päällä, kirjoita sen paikka tai siirrä se pinnan keskelle.
 3. Valinta {{ui:magnetPocket.both}} (aluksi päällä) etsii osan, joka kohtaa pinnan tuossa kohdassa enintään 1 mm:n päässä: liitoksen toisen puoliskon, joka seisoo sopivassa kohdassa, kuten hahmon osat kuvanveistäjältä tullessaan. Tuo osa saa samanlaisen taskun tätä kohti, joten magneetit kohtaavat; toinen rengas näyttää sen. Ikkunassa oleva rivi nimeää osan tai kertoo, miksi se ei saa taskua (ei osaa siinä kohdassa, kaareva pinta, liian vähän materiaalia). Päästäksesi käsiksi pintaan, jota toinen osa peittää, piilota tuo osa: se saa silti taskunsa. Se pysyy piilotettuna, kunnes näytät sen jälleen.
 4. Vasta painike {{ui:magnetPocket.apply}} leikkaa taskut. {{ui:threadInsert.repick}} valitsee toisen paikan. Sen jälkeen työkalu pysyy auki osassa seuraavaa taskua varten, tässä tai toisessa koossa, joten osan kaikki magneetit tehdään kerralla; jokainen tasku on oma kumottava vaiheensa. {{ui:threadInsert.done}} tai [[Esc]] sulkee sen. Jos mitään ei ole valittu, työkalu odottaa, että napsautat osaa.
+
+![Magneettitaskun ikkuna: rengas näyttää magneetin paikan, ja päällä oleva läpinäkyvä sylinteri saa saman taskun.](shot:magnet-pocket)
 
 Jokainen tasku on tavallinen reikä ryhmiteltynä osansa kanssa, kuten kierreholkin reikäkin, ja työkalu {{ui:editor.tool.ungroup}} vapauttaa sen jälleen. Ennen kuin painat magneetit sisään, laita kukin pari yhteen niin, että ne vetävät toisiaan puoleensa, ja merkitse ulospäin jäävä puoli, muuten yksi magneetti menee väärinpäin. Jos haluat lisätä magneetit suoraan kahteen osaan jakamaasi kappaleeseen, Jaa-työkalussa ne löytyvät liittimenä (katso luku kiinteistä kappaleista ja rei’istä). Tekoäly voi tehdä saman MCP-sillan kautta työkalulla `layerling_magnet_pocket` (katso luku [Tekoäly ja MCP](chapter:ai-with-mcp)).
 

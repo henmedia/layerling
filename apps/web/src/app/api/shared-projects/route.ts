@@ -12,6 +12,7 @@ import { normalizeDesignDescription } from "@/lib/designDescription";
 import { acquireStoreLock, folderIsHeld, folderPlace, freshLocksIn, insist, isStoreLockName, releaseStoreLocks, STALE_LOCK_MS, type HeldStoreLock } from "@/lib/storeLock";
 import { temporaryName, temporaryStarts } from "@/lib/storeTemporary";
 import { EMBED_HOST_ORIGINS_ENV, parseHostOrigins } from "@/lib/embedHost";
+import { canonicalUserIdentity, decodeHeaderIdentity, legacyUserFolderName, userFolderName } from "@/lib/userFolderName";
 
 export const runtime = "nodejs";
 export const revalidate = false;
@@ -118,39 +119,48 @@ async function limitedBody(request: Request, limit: number, tooLarge: string) {
   return bytes;
 }
 
+type AuthenticatedUser = {
+  canonical: string;
+  folder: string;
+  legacyFolder: string | null;
+};
+
 /**
  * Detects the authenticated user when configured with LAYERLING_USER_HEADER.
  * If the setting is unset or empty, header-based user isolation is disabled.
  *
- * Returns a sanitized folder name if authenticated, or null if disabled / unauthenticated.
+ * Returns the canonical identity and folder name if authenticated, or null if disabled / unauthenticated.
  */
-function authenticatedUserFolder(request: Request): string | null {
+function authenticatedUser(request: Request): AuthenticatedUser | null {
   const headerName = process.env[USER_HEADER_ENV]?.trim();
   if (!headerName) {
     return null;
   }
 
-  const identity = request.headers.get(headerName);
-  return typeof identity === "string" ? userFolderName(identity) : null;
-}
-
-/** The folder a signed-in name gets, or null for an empty one. store.php makes the same name. */
-function userFolderName(identity: string): string | null {
-  if (identity.trim() === "") return null;
-  let safe = identity.trim().toLowerCase().replace(/@/g, "_at_");
-  safe = safe.replace(/[^a-z0-9_.-]/g, "_");
-  safe = safe.replace(/^[._-]+|[._-]+$/g, "");
-  return safe !== "" ? safe : null;
+  const raw = request.headers.get(headerName);
+  if (typeof raw !== "string") {
+    return null;
+  }
+  const decoded = decodeHeaderIdentity(raw);
+  const canonical = canonicalUserIdentity(decoded);
+  if (!canonical) {
+    return null;
+  }
+  const folder = userFolderName(decoded);
+  if (!folder) {
+    return null;
+  }
+  return { canonical, folder, legacyFolder: legacyUserFolderName(raw) };
 }
 
 /**
- * Whether the signed-in user is named in LAYERLING_TEACHERS (Discussion #2536). Compared by folder name, the one
- * the header already gave: a second look at the header could be fooled where the first one is not.
+ * Whether the signed-in user is named in LAYERLING_TEACHERS (Discussion #2536). Compared by full canonical identity
+ * from the configured header, never by a shortened folder name.
  */
 function isTeacher(request: Request) {
-  const me = authenticatedUserFolder(request);
+  const me = authenticatedUser(request);
   if (!me) return false;
-  return (process.env[TEACHERS_ENV] ?? "").split(",").map(userFolderName).includes(me);
+  return (process.env[TEACHERS_ENV] ?? "").split(",").map(canonicalUserIdentity).includes(me.canonical);
 }
 
 /** The rest of a path that goes into the students' folder (".users/anna" gives "anna"), or null when it does not. */
@@ -173,26 +183,66 @@ function refuseWritesToStudents(request: Request, requestUrl: URL) {
   }
 }
 
-function sharedProjectsDirectory(request?: Request) {
+type SharedProjectsLocation = {
+  root: string;
+  usersBase?: string;
+  userFolder?: string;
+  legacyFolder?: string | null;
+};
+
+function sharedProjectsLocation(request?: Request): SharedProjectsLocation | null {
   const configured = (process.env[SHARED_PROJECTS_ENV])?.trim();
   if (!configured) return null;
   const base = path.resolve(configured);
-  if (!request) return base;
-  const userFolder = authenticatedUserFolder(request);
-  if (userFolder) {
-    return path.join(base, ".users", userFolder);
+  if (!request) return { root: base };
+  const user = authenticatedUser(request);
+  if (user) {
+    const usersBase = path.join(base, STUDENTS_FOLDER);
+    return {
+      root: path.join(usersBase, user.folder),
+      usersBase,
+      userFolder: user.folder,
+      legacyFolder: user.legacyFolder,
+    };
   }
-  return base;
+  return { root: base };
+}
+
+function sharedProjectsDirectory(request?: Request) {
+  return sharedProjectsLocation(request)?.root ?? null;
 }
 
 /**
  * The store's own folder, made if it is missing. When that fails, the bare
  * system error ("EACCES: permission denied, mkdir '/data'") leaves people
  * guessing where the path came from (#114); say which setting it is and what
- * to mount.
+ * to mount. When creating a new user folder whose name changed from an earlier
+ * short folder that exists on disk, logs one hint line without moving anything.
  */
-async function ensureSharedRoot(root: string) {
+async function ensureSharedRoot(location: SharedProjectsLocation) {
+  const { root, usersBase, userFolder, legacyFolder } = location;
   try {
+    if (usersBase && userFolder) {
+      await fs.mkdir(usersBase, { recursive: true });
+      let created = false;
+      try {
+        await fs.mkdir(root);
+        created = true;
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException)?.code !== "EEXIST" || !(await isFolder(root))) {
+          throw error;
+        }
+      }
+      if (created && legacyFolder && legacyFolder !== userFolder) {
+        const legacyStat = await fs.lstat(path.join(usersBase, legacyFolder)).catch(() => null);
+        if (legacyStat?.isDirectory()) {
+          console.warn(
+            `shared-projects: created user folder .users/${userFolder}; an earlier folder .users/${legacyFolder} exists. Nothing was moved automatically - if it belongs to this user, rename or merge it manually.`,
+          );
+        }
+      }
+      return;
+    }
     await fs.mkdir(root, { recursive: true });
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
@@ -859,10 +909,11 @@ export async function GET(request: Request) {
       { headers: { "Cache-Control": "no-store" } },
     );
   }
-  const root = sharedProjectsDirectory(request);
-  if (!root) return disabledResponse();
+  const location = sharedProjectsLocation(request);
+  if (!location) return disabledResponse();
+  const { root } = location;
   try {
-    await ensureSharedRoot(root);
+    await ensureSharedRoot(location);
     const requestUrl = new URL(request.url);
     // A teacher's path that starts with ".users" reads in the students' folder, and only there (Discussion #2536).
     const teacher = isTeacher(request);
@@ -1633,13 +1684,14 @@ async function saveSettings(root: string, requested: string, request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const root = sharedProjectsDirectory(request);
-  if (!root) return NextResponse.json({ error: "Shared project storage is disabled" }, { status: 404 });
+  const location = sharedProjectsLocation(request);
+  if (!location) return NextResponse.json({ error: "Shared project storage is disabled" }, { status: 404 });
   if (!sameOriginRequest(request)) return NextResponse.json({ error: "Shared projects only accept same-origin deletes" }, { status: 403 });
+  const { root } = location;
 
   let lock: HeldLock | null = null;
   try {
-    await ensureSharedRoot(root);
+    await ensureSharedRoot(location);
     const requestUrl = new URL(request.url);
     refuseWritesToStudents(request, requestUrl);
     const folder = await resolveFolder(root, requestUrl.searchParams.get("path"));
@@ -1690,16 +1742,17 @@ export async function DELETE(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const root = sharedProjectsDirectory(request);
-  if (!root) return NextResponse.json({ error: "Shared project storage is disabled" }, { status: 404 });
+  const location = sharedProjectsLocation(request);
+  if (!location) return NextResponse.json({ error: "Shared project storage is disabled" }, { status: 404 });
   if (!sameOriginRequest(request)) return NextResponse.json({ error: "Shared projects only accept same-origin saves" }, { status: 403 });
+  const { root } = location;
 
   let lock: HeldLock | null = null;
   let legacyLock: HeldLock | null = null;
   let temporaryPath = "";
   let temporaryThumbnailPath = "";
   try {
-    await ensureSharedRoot(root);
+    await ensureSharedRoot(location);
     const requestUrl = new URL(request.url);
     refuseWritesToStudents(request, requestUrl);
     const adding = !["renameTo", "moveFolderTo", "moveTo", "copyTo", "renameFileTo", "exportFile", "settings"].some((key) => requestUrl.searchParams.has(key));

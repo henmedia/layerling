@@ -96,6 +96,8 @@ Deli, ki se morajo po tiskanju premikati - fleksi zmaj, tečaj, natisnjen v kosu
 
 Vsaka vrstica navede oba dela in pri razmiku njegovo širino in lego: {{ui:clearance.direction.side}} (v isti plasti) ali {{ui:clearance.direction.layer}} (zgoraj ali spodaj: tam lahko rezalnik pusti proste le cele plasti, zato se razmik, tanjši od ene plasti, zapre). Klik na vrstico pripelje kamero tja, obrobi oba dela in označi najožje mesto s črto in številom. Pari, ki so narazen več kot 5 mm, niso navedeni. Načrt se ne spremeni: preverjanje ničesar ne shrani in ne pusti ničesar za razveljavitev.
 
+![Preverjanje zračnosti: en zatič ima le 0,20 mm prostora in je pretesen, drugi je v redu.](shot:clearance-check)
+
 {{ui:clearance.threshold}} se začne pri 0,3 mm; 0,3 je tesno, 0,4 običajno za tiskanje v kosu. Sprememba takoj znova razvrsti seznam brez novega preverjanja, brskalnik pa si vrednost zapomni. {{ui:clearance.splitParts}} (na začetku vklopljeno) med seboj preveri tudi ločene dele enega predmeta: fleksi zmaj ali tečaj, uvožen kot en STL, je en predmet, njegovi členi pa so ločeni deli. V seznamu so kot »Ime · Del 2«. Del v votlini drugega, kroglica v kletki, je samostojen del.
 
 Če načrt spremeniš, medtem ko je okno odprto, se prikaže {{ui:clearance.stale}}; klikni to ali {{ui:clearance.checkAgain}}. [[Esc]] ali {{ui:clearance.close}} zapre okno. Tudi povečava spremeni razmike: fleksi model, pomanjšan na 70 %, ohrani le 70 % svoje zračnosti, zato po povečavi preveri znova.
@@ -135,6 +137,8 @@ Referenčna točka je zgolj oznaka v prostoru, kot svinčnikova črta ali točka
 ## Referenčne slike
 
 Referenčna slika je slika, po kateri poravnaš dele: položi fotografijo tiskanega vezja na dno njegovega ohišja in postavi distančnike, luknje in izreze za priključke natanko nanjo. Je pomoč, ne telo: nikoli se ne natisne, nikoli ne izvozi (STL, 3MF, OBJ, STEP, SVG), nikoli ni del skupine, svežnja ali reza, in ocena tiskanja jo izpusti.
+
+![Fotografija tiskanega vezja kot referenčna slika na delovni ravnini, s štirimi distančniki v vogalih.](shot:reference-image)
 
 - Odpri {{ui:editor.import}} in izberi {{ui:import.referenceImage}}, nato sliko PNG, JPG, WebP, GIF ali BMP. Pristane na delovni ravnini - na plošči ali na ploskvi, na katero si položil delovno ravnino -, z daljšo stranico 100 mm in 40 % prosojna.
 - Premikaj, vrti in spreminjaj jo z ročaji kot vsako obliko. Telo pred njo je izbrano prvo, zato pri delu na njej ne zgrabiš slike po nesreči.

@@ -46,7 +46,7 @@ import { clearPendingHistoryMeshRelief } from "@/lib/historyMeshRelief";
 import { clearDecodedImagePlates, forgetGroupDisplayMeshes } from "@/components/workplane/viewportShapeObjects";
 import { coloredGroupAsPaintedBody, lostItsColors, meshExportFileInColors as meshExportFileOffThread, movesEveryFace, readyForGroupColors, separateMeshPartsInColors as separateMeshParts, splitShapesByPlaneInColors as splitShapesByPlaneOffThread, withGroupColorBack, withGroupColorsAsPaint, withPaintedColorBack, withPaintSince } from "@/components/workplane/groupColorsAsPaint";
 import { DEFAULT_THREAD_PROFILE, defaultThreadHeadHeight, normalizeThreadHeadHeight, threadHeadHeightAfter, type ThreadSettings, threadCollarFields, threadCollarSettings, threadGripFields, threadGripSettings, threadDriveFields, threadDriveSettings, threadDriveSizeAfter, threadNaturalFootprint, threadNaturalHeight, threadSettings, threadStandardSize } from "@/lib/threadGeometry";
-import { offsetThroughOutlines } from "@/lib/outlineOffset";
+import { holdsCutCable, offsetThroughOutlines } from "@/lib/outlineOffset";
 import { denseBodyMessage, MeshTooDenseError } from "@/lib/meshTooDense";
 import { curvedTextCentredOn, curvedTextCircleCentre, curvedTextPatch, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_SPACING, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_SPACING, textPathAsDrawn, textPathMiddle } from "@/lib/textGeometry";
 import { textPathFromParams, textPathFromSketch, textPathSketch } from "@/lib/textPath";
@@ -254,7 +254,7 @@ import { simpleModeKeepsTool } from "@/lib/simpleMode";
 import { useSimpleMode } from "@/lib/useSimpleMode";
 import { useFooterRoom } from "@/lib/useFooterRoom";
 import { meshSimplifySourcePositions, simplifiedWithoutItsPaint } from "@/lib/simplifiedMeshShape";
-import { CAD_MODIFIER_MAX_SHARP_ANGLE, CAD_WORKER_RESTARTED_MESSAGE, CAD_MODIFIER_REQUEST_TIMEOUT_MS, CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT, cadModifierPrepareTimeoutMs, cadModifierShellTimeoutMs, cadModifierTimeoutMessage, cadModifierSizeRefusal, cadModifierUserErrorMessage, cadModifierWorkerFailureMessage, cadModifierCandidateEdge, cadModifierPresetValues, cadModifierPreviewKey, cadPreviewSettings, cadPreviewStillWanted, defaultCadModifierTangentChain, rescueSharpAngleForEdges, selectableCadModifierEdge, type CadModifierRequestPhase } from "@/lib/cadModifierRuntime";
+import { CAD_MODIFIER_MAX_SHARP_ANGLE, CAD_WORKER_RESTARTED_MESSAGE, CAD_MODIFIER_REQUEST_TIMEOUT_MS, CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT, cadModifierPrepareTimeoutMs, CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS, cadModifierShellTimeoutMs, cadModifierTimeoutMessage, cadModifierSizeRefusal, cadModifierUserErrorMessage, cadModifierWorkerFailureMessage, cadModifierCandidateEdge, cadModifierPresetValues, cadModifierPreviewKey, cadPreviewSettings, cadPreviewStillWanted, defaultCadModifierTangentChain, rescueSharpAngleForEdges, selectableCadModifierEdge, type CadModifierRequestPhase } from "@/lib/cadModifierRuntime";
 import { cadFaceWall, toggledFaces } from "@/lib/cadFaceWall";
 import { isThinFace, thinFacesWith } from "@/lib/cadThinFaces";
 import { createCadPreviewQueue } from "@/lib/cadPreviewQueue";
@@ -3381,6 +3381,8 @@ function applyMcpThreadSettings(
   // A standard size from mcpThreadSizeParams clears multi-start threads via `{ threadStarts: undefined }`,
   // which mcpShapeCustomization drops; forward the reset here so update_object matches the Inspector size menu.
   const resetStarts = "threadStarts" in params && params.threadStarts === undefined ? { threadStarts: undefined } : {};
+  // A quality asked for is chosen: it no longer follows the diameter. A thread saved before has no such mark and gets none.
+  if (shape.threadQualityAuto !== undefined && mcpOptionalNumber(params.threadQuality) !== undefined) shape = { ...shape, threadQualityAuto: false };
   const merged = threadSettings({ ...shape, ...resetStarts, threadHeadHeight: requestedHead ?? shape.threadHeadHeight });
   // Stand der Kopf auf seinem Normmass, waechst er mit dem Durchmesser mit -
   // sonst saesse nach einem Wechsel von M8 auf M5 der Kopf einer M8 auf einer
@@ -3689,6 +3691,7 @@ export function LayerlingEditor({
   initialPlacementElevation = 0,
   initialPlacementWorkplane,
   onHome,
+  leaveRef,
   onOpenLylProjectFile,
   onBackUpAllDesigns,
   onSaveSharedProject,
@@ -3729,7 +3732,9 @@ export function LayerlingEditor({
   initialWorkspace?: WorkplaneWorkspaceSettings;
   initialPlacementElevation?: number;
   initialPlacementWorkplane?: PlacementWorkplane;
-  onHome?: (leaving: { itemCount: number }) => void;
+  onHome?: (leaving: { itemCount: number; byBack?: boolean }) => void;
+  /** Filled while the editor is up: takes it to the start page as Home does, for the browser's Back. */
+  leaveRef?: { current: ((afterBlur?: boolean) => "left" | "stay" | "blur") | null };
   onOpenLylProjectFile?: (file: File, shared?: undefined, fileHandle?: LylFileHandle, options?: { name?: string; onSlow?: (message: string) => void }) => Promise<{ ok: boolean; message: string } | void> | { ok: boolean; message: string } | void;
   /** "Back up all" of the start page, for the reminder in the status line; it starts with the save dialog. */
   onBackUpAllDesigns?: () => void;
@@ -12676,7 +12681,7 @@ export function LayerlingEditor({
    */
   // `watched` is the body in the scene the result replaces; it is the shape
   // itself, except when a resized hollow body is hollowed again from its state before.
-  const shellShapeExact = useCallback(async (shape: WorkplaneShape, thickness: number, openings: ShellOpenings, edges: ShellEdges = "round", watched: WorkplaneShape | null = shape, offset?: { shrink: boolean; sideways?: boolean }, extras: { stack?: number; stackFoot?: ShellStackFoot | null; grid?: ShellGrid | null; dividers?: ShellDividers | null; shelf?: { width: number; height: number; slope?: boolean; count?: number; spacing?: number }; floor?: number | null; outward?: boolean; wanted?: AbortSignal } = {}) => {
+  const shellShapeExact = useCallback(async (shape: WorkplaneShape, thickness: number, openings: ShellOpenings, edges: ShellEdges = "round", watched: WorkplaneShape | null = shape, offset?: { shrink: boolean; sideways?: boolean; limitMs?: number }, extras: { stack?: number; stackFoot?: ShellStackFoot | null; grid?: ShellGrid | null; dividers?: ShellDividers | null; shelf?: { width: number; height: number; slope?: boolean; count?: number; spacing?: number }; floor?: number | null; outward?: boolean; wanted?: AbortSignal } = {}) => {
     // The wall outward (Discussion #2753): nothing of a box goes with it.
     const outward = !offset && extras.outward === true;
     const stack = outward ? 0 : extras.stack ?? 0;
@@ -12756,7 +12761,7 @@ export function LayerlingEditor({
       ...(offset?.sideways ? { offsetSideways: true } : {}),
       minDeflection: shape.cadMeshDeflection,
       sessionId: response.requestId,
-    }, [], cadModifierShellTimeoutMs(prepareTimeoutMs));
+    }, [], offset?.limitMs ?? cadModifierShellTimeoutMs(prepareTimeoutMs));
     const previewResponse = await asked.catch(async (error: unknown) => {
       // "Too thick" too: on such a mesh the kernel often manages a hair-thin wall and nothing more.
       // For a body the kernel has exactly it is a real answer: a thinner wall comes out exact.
@@ -12948,16 +12953,30 @@ export function LayerlingEditor({
       if (!meshed) throw new Error(t("offset.errorFailed"));
       return finished(meshed, true);
     }
+    // A name tag with a cable channel: the kernel goes first as for any body, but it stands still on most of them. So the
+    // way through the outline and the channel's section is worked out before, and the kernel then only gets a while.
+    const cableTag = !sideways && holdsCutCable(source)
+      ? await offsetThroughOutlines(source, distance, shrink, edges, joinOutlineParts, { keepPaint: copyRole !== "hole", cable: true }).catch(() => null)
+      : null;
     try {
-      return finished(await shellShape(source, distance, "none", edges, target, { shrink, sideways }), false);
+      return finished(await shellShape(source, distance, "none", edges, target, { shrink, sideways, ...(cableTag ? { limitMs: CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS } : {}) }), false);
     } catch (error) {
       const tooDense = error instanceof MeshTooDenseError;
-      const cannot = error instanceof Error && (error.message.includes("This body cannot be grown or shrunk by this distance") || error.message.includes("Timed out waiting for the CAD worker"));
+      const cannot = error instanceof Error && (error.message.includes("This body cannot be grown or shrunk by this distance") || error.message.includes("Timed out waiting for the CAD worker") || (cableTag !== null && error.message.includes("memory fault and reset")));
       if (!cannot && !tooDense) throw error;
+      // A group with a cable tag in it that the kernel refuses has come out of the mesh way so far and still does; only where
+      // that gives nothing, or the kernel gave no answer, its outlines are taken.
+      if (cableTag && offersMeshOffset(source) && error.message.includes("This body cannot be grown or shrunk by this distance")) {
+        const meshed = await meshOffset().catch((reason: unknown) => {
+          if (reason instanceof MeshTooDenseError) return null;
+          throw reason;
+        });
+        if (meshed) return finished(meshed, true);
+      }
       // Some letters stop the kernel's offset (Discussion #1037); a text is then offset through its outlines, and so is any
       // other flat body or group of them. A lettering the kernel does not finish in time, or that has too many pieces
       // for it, goes the same way (Facebook group, 25.12.2026).
-      const asOutline = await offsetThroughOutlines(source, distance, shrink, edges, joinOutlineParts, { sideways, keepPaint: copyRole !== "hole" });
+      const asOutline = await offsetThroughOutlines(source, distance, shrink, edges, joinOutlineParts, { sideways, keepPaint: copyRole !== "hole" }) ?? cableTag;
       if (asOutline) {
         // The kernel may have run for up to a minute first: the body or project may have changed meanwhile (round 35).
         const current = shapesRef.current.find((candidate) => candidate.id === target.id);
@@ -24791,6 +24810,7 @@ export function LayerlingEditor({
             threadDepth: threaded.threadDepth,
             threadFlankAngle: threaded.threadFlankAngle,
             threadQuality: threaded.threadQuality,
+            ...(threaded.threadQualityAuto === undefined ? {} : { threadQualityAuto: threaded.threadQualityAuto }),
             threadHeadHeight: threaded.threadHeadHeight,
             threadChamfer: threaded.threadChamfer,
             threadChamferBottom: threaded.threadChamferBottom,
@@ -30691,7 +30711,7 @@ export function LayerlingEditor({
    * off). `drawing` is null when there is no solid in it. Loose holes count even when only the part
    * they cut is chosen.
    */
-  const buildDrawing = useCallback(async (source: { shapes: WorkplaneShape[]; selection: boolean }, allShapes: WorkplaneShape[], title: string, info: Partial<DrawingInfo> = {}, printPaper: DrawingPrintPaper = "A4") => {
+  const buildDrawing = useCallback(async (source: { shapes: WorkplaneShape[]; selection: boolean }, allShapes: WorkplaneShape[], title: string, info: Partial<DrawingInfo> = {}, printPaper: DrawingPrintPaper = "A4", outlineForPdf = true) => {
     const scopedShapes = source.selection
       ? [...source.shapes, ...allShapes.filter((shape) => shape.hole && !source.shapes.some((selected) => selected.id === shape.id))]
       : source.shapes;
@@ -30707,6 +30727,7 @@ export function LayerlingEditor({
     }
     if (!visible.some((shape) => !shape.hole && !isNonSolidShape(shape))) return { drawing: null, hiddenNote };
     const { generateDrawing } = await import("@/lib/drawingExport");
+    const outliner = outlineForPdf ? (await import("@/lib/drawingTextOutlines")).drawingTextOutliner(getLanguage()) : null;
     const { solids, meshes: cutMeshes, cut, holeCutsFailed } = await wholeOnThePage(() => exportBodiesWithLooseHoles(visible));
     if (holeCutsFailed) throw new Error(t("status.drawingHoleCutFailed"));
     // Bodies that overlap are one body on paper, as in the 3D export and the section: drawn apart, the faces inside
@@ -30714,7 +30735,7 @@ export function LayerlingEditor({
     // (Antigravity round 34). The colour does not matter on a drawing, so all overlapping bodies are joined.
     const { meshes } = await unionOverlappingExportMeshes(solids, cutMeshes, cut);
     // The number, revision and name typed in the export window go into the title block (forum, Lofo).
-    return { drawing: generateDrawing(meshes, title, drawingLabelsInLanguage(), drawingInfoFor(projectInfoRef.current.projectId, info), new Date(), printPaper), hiddenNote };
+    return { drawing: generateDrawing(meshes, title, drawingLabelsInLanguage(), drawingInfoFor(projectInfoRef.current.projectId, info), new Date(), printPaper, outliner), hiddenNote };
   }, []);
 
   const drawingExportRunningRef = useRef(false);
@@ -30727,7 +30748,7 @@ export function LayerlingEditor({
     try {
       const title = exportName.trim() || projectName;
       // exportSource already has the loose holes that reach a selection, moved with it: no unmoved ones from the scene.
-      const { drawing, hiddenNote } = await buildDrawing(source, source.shapes, title, info, printPaper);
+      const { drawing, hiddenNote } = await buildDrawing(source, source.shapes, title, info, printPaper, format === "pdf");
       if (!drawing) {
         setNotice(hiddenNote ? t("status.exportOnlyHidden") : t(source.selection ? "status.selectSolidBeforeExport" : "status.addSolidBeforeExport"));
         return;
@@ -30756,7 +30777,7 @@ export function LayerlingEditor({
    */
   const loadDrawingViews = useCallback(async () => {
     const source = exportSource();
-    const { drawing, hiddenNote } = await buildDrawing(source, source.shapes, projectName, { dimensions: [] });
+    const { drawing, hiddenNote } = await buildDrawing(source, source.shapes, projectName, { dimensions: [] }, "A4", false);
     if (!drawing) throw new Error(hiddenNote ? t("status.exportOnlyHidden") : t(source.selection ? "status.selectSolidBeforeExport" : "status.addSolidBeforeExport"));
     return { views: drawing.views, selection: source.selection };
   }, [buildDrawing, exportSource, projectName]);
@@ -31697,18 +31718,49 @@ export function LayerlingEditor({
    * Kommt das Bild rechtzeitig, reist es mit; kommt es nicht, geht es eben
    * ohne, und die Uebersicht zeigt wie bisher das Bild von vorhin.
    */
+  const leaveRunRef = useRef(0);
+  const leaveTimerRef = useRef<number | null>(null);
+  const leaveByBackRef = useRef(false);
+  /** The latest way out. The first one's time limit holds for it too: pressed again and again, Home still leaves then. */
+  const leaveNowRef = useRef(() => {});
+  useEffect(() => {
+    if (editorOpen) return;
+    leaveRunRef.current += 1;
+    if (leaveTimerRef.current !== null) {
+      window.clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+    }
+  }, [editorOpen]);
+  useEffect(() => () => {
+    leaveRunRef.current += 1;
+    if (leaveTimerRef.current !== null) {
+      window.clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+    }
+  }, []);
+
   const leaveToDashboard = useCallback(() => {
     if (!onHome) return;
+    const run = ++leaveRunRef.current;
+    const byBack = leaveByBackRef.current;
     let left = false;
     const leave = () => {
-      if (left) return;
+      if (left || editorClosedRef.current || leaveRunRef.current !== run) return;
       left = true;
+      if (leaveTimerRef.current !== null) {
+        window.clearTimeout(leaveTimerRef.current);
+        leaveTimerRef.current = null;
+      }
       // Counted on the way out, so the start page can ask about a design left empty. Notes,
       // reference points and an open sketch with drawn work are something in it too.
       const sketchItems = sketchActiveRef.current && sketchHasWork(sketchHistoryRef.current[sketchHistoryIndexRef.current]) ? 1 : 0;
-      onHome({ itemCount: shapesRef.current.length + notesRef.current.length + sketchItems });
+      onHome({ itemCount: shapesRef.current.length + notesRef.current.length + sketchItems, ...(byBack ? { byBack: true } : {}) });
     };
-    window.setTimeout(leave, LEAVE_SNAPSHOT_DEADLINE_MS);
+    leaveNowRef.current = leave;
+    leaveTimerRef.current ??= window.setTimeout(() => {
+      leaveTimerRef.current = null;
+      leaveNowRef.current();
+    }, LEAVE_SNAPSHOT_DEADLINE_MS);
     // Der Entwurf auf dem Server wartet sonst auf den Fuenf-Sekunden-Takt. Wer
     // die Arbeitsflaeche verlaesst, ist fertig - dann soll er hochgeladen
     // werden, nicht gleich. Der Editor bleibt dabei im Baum stehen, also
@@ -31723,6 +31775,57 @@ export function LayerlingEditor({
     void saveToServerRef.current();
     void flushProjectSnapshot({ evenIfUnchanged: true }).finally(leave);
   }, [flushProjectSnapshot, onHome, saveProjectShapesNow]);
+
+  /** Whether the main button or a finger is down, over a slider for one: the focus alone does not tell, it stays afterwards. */
+  const pointerPressedRef = useRef(false);
+  useEffect(() => {
+    // A release outside the window is not heard; the next move shows that no button is down.
+    const look = (event: PointerEvent) => { pointerPressedRef.current = (event.buttons & 1) === 1; };
+    const released = () => { pointerPressedRef.current = false; };
+    const looks = ["pointerdown", "pointermove", "pointerup"] as const;
+    looks.forEach((kind) => window.addEventListener(kind, look, true));
+    window.addEventListener("pointercancel", released, true);
+    window.addEventListener("blur", released);
+    return () => {
+      looks.forEach((kind) => window.removeEventListener(kind, look, true));
+      window.removeEventListener("pointercancel", released, true);
+      window.removeEventListener("blur", released);
+    };
+  }, []);
+
+  // Home is off while a sketch is open, and out of reach in the middle of a drag: Back stays here then too.
+  useLayoutEffect(() => {
+    if (!leaveRef) return;
+    leaveRef.current = (afterBlur = false) => {
+      if (sketchOnScreenRef.current) {
+        // Pressed again before this step is taken back, Back leaves the page: the sketch is kept with its last lines.
+        sketchDraftWriteRef.current?.();
+        setNotice(t("status.sectionSketchFinishFirst"), true);
+        return "stay";
+      }
+      if (vaseBeingDragged()) return "stay";
+      if (!afterBlur) {
+        const active = document.activeElement;
+        // A click on Home takes a value being typed out of its field first; a slider being dragged is left alone.
+        if (active instanceof HTMLElement && isTypingTarget(active)) {
+          if (active instanceof HTMLInputElement && active.type === "range" && pointerPressedRef.current) return "stay";
+          active.blur();
+          return "blur";
+        }
+      }
+      if (projectInteractionActiveRef.current) return "stay";
+      leaveByBackRef.current = true;
+      try {
+        leaveToDashboard();
+      } finally {
+        leaveByBackRef.current = false;
+      }
+      return "left";
+    };
+    return () => {
+      leaveRef.current = null;
+    };
+  }, [leaveRef, leaveToDashboard, setNotice]);
 
   const insertLylDesign = useCallback(async (file: File) => {
     if (await insertDesignFile(file)) setTopPanel(null);

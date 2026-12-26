@@ -13,6 +13,7 @@ import { buildStrokedSketchSolid, chamferTopEdges } from "@/lib/cadSketchStroke"
 import { buildSweptSketchSolid } from "@/lib/cadSketchSweep";
 import { buildSketchLoftSolid } from "@/lib/cadSketchLoft";
 import { buildInsetSketchSolid } from "@/lib/cadSketchInset";
+import { cableTagSolid } from "@/lib/tagCableOffset";
 import { buildMessage } from "@/lib/buildStamp";
 import { meshTreatedBody } from "@/lib/cadMeshAccuracy";
 import { fromBrepSafe } from "@/lib/cadBrepSafety";
@@ -90,7 +91,8 @@ async function handleRequest(event: MessageEvent<SketchCadBuildRequest>) {
     } else {
       const regions = cadSketchRegions(request.profile);
       if (regions.length === 0) throw new Error("No closed profile found. Draw at least one closed loop and ensure it has no degenerate (zero-area) geometry.");
-      result = buildExtrudedSketchSolid(cad, regions, request.height);
+      const pulledUp = (height: number) => buildExtrudedSketchSolid(cad!, regions, height);
+      result = request.cable ? cableTagSolid(cad, pulledUp, request.cable.cut, request.cable.bounds) : pulledUp(request.height);
     }
     if (request.topChamfer && !request.revolve && !request.sweep && !request.loft) {
       const chamfered = chamferTopEdges(cad, result, request.height, request.topChamfer);
