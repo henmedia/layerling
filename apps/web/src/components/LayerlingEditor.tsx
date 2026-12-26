@@ -7725,6 +7725,7 @@ export function LayerlingEditor({
     invalidateCadModifierSession();
     setCruiseAsset(null);
     setCarryIds(null);
+    pasteKeyPendingRef.current = 0;
     setSketchCruisePrimitive(null);
     setNoteMode(false);
     setWorkplaneMode(false);
@@ -10553,6 +10554,7 @@ export function LayerlingEditor({
    * (Discussion #2203).
    */
   const pasteShape = useCallback(async (systemText?: string, at?: PasteSpot | null) => {
+    if (sketchActiveRef.current || historyViewStateRef.current) return;
     const sourceProjectId = projectInfoRef.current.projectId;
     // The newest copy wins, wherever it landed: this tab, another tab (local
     // storage) or another browser (system clipboard).
@@ -10562,6 +10564,7 @@ export function LayerlingEditor({
       readSharedClipboard(),
       systemText === undefined ? await readSystemClipboard() : systemClipboardShapes(systemText),
     ]);
+    if (sketchActiveRef.current || historyViewStateRef.current) return;
     const sourceClipboard = newest?.shapes ?? [];
     if (sourceClipboard.length === 0) {
       setNotice(t("status.clipboardEmpty"));
@@ -10606,7 +10609,7 @@ export function LayerlingEditor({
   // Ctrl+V counts; one into a field stays the field's.
   useEffect(() => {
     const handlePaste = (event: ClipboardEvent) => {
-      if (!pasteKeyPendingRef.current || isTypingTarget(event.target)) return;
+      if (!pasteKeyPendingRef.current || isTypingTarget(event.target) || sketchActiveRef.current || historyViewStateRef.current) return;
       pasteKeyPendingRef.current = 0;
       event.preventDefault();
       void pasteShapeRef.current(event.clipboardData?.getData("text/plain") ?? "", pasteKeyAtRef.current);
@@ -10778,6 +10781,7 @@ export function LayerlingEditor({
     if (cruiseAssetRef.current) setCruiseAsset(null);
     // A selection picked up with C would be set down on a face of the state shown (Antigravity round 38).
     setCarryIds(null);
+    pasteKeyPendingRef.current = 0;
     setNoteMode(false);
     setPivotPickMode(false);
     setLayFlatPickMode(false);
@@ -31767,6 +31771,7 @@ export function LayerlingEditor({
         window.setTimeout(() => {
           if (pasteKeyPendingRef.current !== press) return;
           pasteKeyPendingRef.current = 0;
+          if (sketchActiveRef.current || historyViewStateRef.current) return;
           void pasteShapeRef.current(undefined, at);
         }, PASTE_EVENT_WAIT_MS);
         return;
