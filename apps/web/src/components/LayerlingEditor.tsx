@@ -3634,8 +3634,7 @@ function mcpFaceSide(value: unknown, fallback: LayFlatSide, name = "targetFace")
  * of the body's own frame, snapped to its real face, the plane in that face's middle.
  */
 function mcpWorkplaneOnSide(target: WorkplaneShape, face: unknown, flip: boolean): PlacementWorkplane {
-  const side = typeof face === "string" ? face : "top";
-  if (!(side in LAY_FLAT_SIDES)) throw new Error("face must be top, bottom, left, right, front or back");
+  const side = mcpFaceSide(face, "top", "face");
   const quaternion = quaternionForShape(target);
   const [sx, sy, sz] = LAY_FLAT_SIDES[side as LayFlatSide];
   const normal = nearestFaceNormal(target, new THREE.Vector3(sx, sy, sz).applyQuaternion(quaternion)) ?? new THREE.Vector3(sx, sy, sz).applyQuaternion(quaternion);
@@ -27981,6 +27980,8 @@ export function LayerlingEditor({
       }
 
       if (command.action === "add_reference_points") {
+        if (params.points !== undefined && !Array.isArray(params.points)) throw new Error("points must be a list of { x, z, elevation }");
+        if (params.at !== undefined && params.at !== "center" && params.at !== "corners" && params.at !== "midpoints") throw new Error("at must be center, corners or midpoints");
         let positions: ReferencePosition[];
         if (Array.isArray(params.points)) {
           positions = params.points.map((entry) => {
@@ -28496,6 +28497,9 @@ export function LayerlingEditor({
       if (command.action === "set_section_view") {
         if (!window.layerlingSectionView) throw new Error("The section view is not available in this editor");
         mcpCheckFiniteNumbers(params, ["offset"]);
+        mcpCheckEnum(params.axis, ["x", "y", "z"], "axis", { caseInsensitive: true });
+        mcpCheckEnum(params.orientation, ["world", "workplane", "view"], "orientation", { caseInsensitive: true });
+        mcpCheckEnum(params.cutFace, SECTION_CUT_FACES, "cutFace", { caseInsensitive: true });
         const axis = params.axis === undefined ? undefined : mcpString(params.axis, "x").toLowerCase();
         if (axis !== undefined && axis !== "x" && axis !== "y" && axis !== "z") throw new Error("axis must be x, y or z");
         const offset = params.offset === undefined ? undefined : mcpNumber(params.offset, 0);
@@ -28522,6 +28526,7 @@ export function LayerlingEditor({
 
       if (command.action === "build_plates") {
         // The build plates of the design (Discussion #456), as the plate bar handles them. Plates count from 1 here.
+        mcpCheckEnum(params.action, ["list", "add", "rename", "remove", "move", "move_objects", "arrange", "layout", "show"], "action");
         const op = params.action === undefined ? "list" : mcpString(params.action, "list");
         const plateArg = (value: unknown, name: string) => {
           const number = Number(value);
@@ -28651,6 +28656,8 @@ export function LayerlingEditor({
         if (!importer) throw new Error("The import is not ready yet");
         const fileName = mcpString(params.fileName, "").trim();
         if (!fileName) throw new Error("fileName is required, with its extension (.obj, .stl, .3mf, .step, .svg, .dxf or .zip)");
+        if (params.text !== undefined && typeof params.text !== "string") throw new Error("text must be a string");
+        if (params.base64 !== undefined && typeof params.base64 !== "string") throw new Error("base64 must be a string");
         const hasText = typeof params.text === "string";
         const hasBase64 = typeof params.base64 === "string";
         if (hasText === hasBase64) throw new Error("Give the file either as text or as base64");
@@ -28677,6 +28684,7 @@ export function LayerlingEditor({
         // Ohne Angaben der Schnitt, wie er gerade eingestellt ist; die
         // Schnittansicht selbst bleibt dabei unberuehrt.
         mcpCheckFiniteNumbers(params, ["offset"]);
+        mcpCheckEnum(params.axis, ["x", "y", "z"], "axis", { caseInsensitive: true });
         const axisParam = params.axis === undefined ? undefined : mcpString(params.axis, "x").toLowerCase();
         if (axisParam !== undefined && axisParam !== "x" && axisParam !== "y" && axisParam !== "z") throw new Error("axis must be x, y or z");
         const current = window.layerlingSectionView?.({}).settings;
@@ -28784,6 +28792,7 @@ export function LayerlingEditor({
       if (command.action === "sketch_from_section") {
         // The cut's outlines as a sketch on the cut (#1022), the plane resolved as for the section SVG.
         mcpCheckFiniteNumbers(params, ["offset", "height"]);
+        mcpCheckEnum(params.axis, ["x", "y", "z"], "axis", { caseInsensitive: true });
         const axisParam = params.axis === undefined ? undefined : mcpString(params.axis, "x").toLowerCase();
         if (axisParam !== undefined && axisParam !== "x" && axisParam !== "y" && axisParam !== "z") throw new Error("axis must be x, y or z");
         const current = window.layerlingSectionView?.({}).settings;
@@ -28830,6 +28839,7 @@ export function LayerlingEditor({
         // The drawing the export window makes: three views at 1:1 with the overall sizes and the round
         // bores, from the same bodies as the export. ids limit it to those objects (holes still cut).
         const ids = mcpObjectIds(params.ids, "ids", viewedShapes());
+        mcpCheckEnum(params.format, ["svg", "pdf"], "format", { caseInsensitive: true });
         const format = params.format === undefined ? "svg" : mcpString(params.format, "svg").toLowerCase();
         if (format !== "svg" && format !== "pdf") throw new Error("format must be svg or pdf");
         const all = viewedShapes();
@@ -28888,6 +28898,9 @@ export function LayerlingEditor({
         // the silhouette from above, with view "footprint" only the outlines standing on the workplane (#692), or with
         // view "edges" the edges seen from above (#591); a design with too many of them gets the silhouette, and
         // the answer says `fellBack`.
+        mcpCheckEnum(params.format, ["stl", "3mf", "obj", "svg", "dxf", "step"], "format", { caseInsensitive: true });
+        mcpCheckEnum(params.view, ["silhouette", "footprint", "edges", "current"], "view", { caseInsensitive: true });
+        mcpCheckEnum(params.lines, ["edges", "hidden", "outline", "mesh"], "lines", { caseInsensitive: true });
         const format = params.format === undefined ? "stl" : mcpString(params.format, "stl").toLowerCase();
         if (format !== "stl" && format !== "3mf" && format !== "obj" && format !== "svg" && format !== "dxf" && format !== "step") throw new Error("format must be stl, 3mf, obj, svg, dxf or step");
         const svgView = params.view === undefined ? "silhouette" : mcpString(params.view, "silhouette").toLowerCase();
@@ -29113,6 +29126,10 @@ export function LayerlingEditor({
 
       if (command.action === "capture_image") {
         if (vaseBeingDragged()) throw new Error("Finish the current action before capturing an image");
+        if (params.face !== undefined && (typeof params.face !== "string" || !params.face.trim())) throw new Error("face must be a view name such as home, current, top or front-right");
+        if (params.clean !== undefined && typeof params.clean !== "boolean") throw new Error("clean must be true or false");
+        if (params.plate !== undefined && typeof params.plate !== "boolean") throw new Error("plate must be true or false");
+        if (params.transparent !== undefined && typeof params.transparent !== "boolean") throw new Error("transparent must be true or false");
         const face = mcpString(params.face, "current") as LayerlingMcpViewFace;
         const clean = params.clean === true || typeof params.plate === "boolean" || typeof params.transparent === "boolean";
         let image = await (window.layerlingCaptureView?.(face) ?? window.layerlingCaptureCanvas?.() ?? "");
