@@ -23,7 +23,7 @@ function transpile(snippet: string) {
 }
 
 describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
-  it("wrapSelectionAroundCylinder drops on Undo of another body, project switch, Sketch, or unmount and notices on change", async () => {
+  it("wrapSelectionAroundCylinder drops on Undo of another body, project switch, or unmount and notices on change", async () => {
     const snippet = `${sliceBetween("const wrapPendingRef = useRef(false);", "/** Puts a mesh's turn into its points")}\nreturn wrapSelectionAroundCylinder;`;
     const code = transpile(snippet);
     const makeEnv = (selectedShapes: Array<{ id: string; x: number }>) => {
@@ -127,7 +127,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
       const commits: unknown[] = [];
       const makeStackLid = new Function(
         "useCallback", "shellTool", "selectedShape", "selectedShapes", "shapesRef", "projectInfoRef",
-        "historyJumpRef", "historyViewStateRef", "sketchActiveRef", "geometryAbortRef", "shellRunRef",
+        "historyJumpRef", "historyViewStateRef", "geometryAbortRef", "shellRunRef", "droppedUnderHistory",
         "shellPreviewRunnerRef", "workspaceSettingsRef", "setShellTool", "setNotice", "t",
         "shellRebuildEntry", "restoreShapeBeforeEdgeTreatment", "shellRebuildReference", "shellStackFloor",
         "shapeWidth", "cloneWorkplaneShapeTreeWithFreshIds", "canonicalizeShape", "displayShapeName",
@@ -142,9 +142,9 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
         projectInfoRef,
         historyJumpRef,
         historyViewStateRef,
-        sketchActiveRef,
         geometryAbortRef,
         shellRunRef,
+        () => false,
         { current: { settled: () => Promise.resolve() } },
         { current: {} },
         () => undefined,
@@ -400,13 +400,13 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     const ecAbortRef = { current: new AbortController() };
     const regenEc = new Function(
       "useCallback", "selectedShapes", "selectedShape", "shapesRef", "projectInfoRef",
-      "historyJumpRef", "historyViewStateRef", "sketchActiveRef", "geometryAbortRef",
+      "historyJumpRef", "historyViewStateRef", "geometryAbortRef", "droppedUnderHistory",
       "workspaceSettingsRef", "energyChainOf", "projectShapesFingerprint", "regeneratedEnergyChainShape",
       "commitShapes", "setNotice", "t", "displayShapeName",
       ecCode,
     )(
       (cb: unknown) => cb, [ecTarget], ecTarget, ecShapesRef, ecProjectRef,
-      ecJumpRef, ecHvRef, ecSketchRef, ecAbortRef,
+      ecJumpRef, ecHvRef, ecAbortRef, () => false,
       { current: { width: 200, depth: 200 } }, () => ({}), (s: unknown) => JSON.stringify(s),
       async (cur: unknown) => { await ecGate; return cur; },
       (next: unknown) => { ecCommits.push(next); return true; },
@@ -488,7 +488,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     expect(simClosed).toBe(true);
   });
 
-  it("addShape Grade 2 braille drops when switching project, Undo, or entering Sketch while liblouis loads", async () => {
+  it("addShape Grade 2 braille drops when switching project while liblouis loads and lands under an open sketch on 3D tab", async () => {
     const snippet = `${sliceBetween("const addShape = useCallback(", "/** Sets the parts picked up with C")}\nreturn addShape;`;
     const code = transpile(snippet);
     let release!: () => void;
@@ -539,26 +539,23 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     expect(commits).toHaveLength(0);
   });
 
-  it("placeSbcBoard and addReferenceImageFile drop on Undo, Sketch, or unmount and do not flash errors on another design", async () => {
+  it("placeSbcBoard and addReferenceImageFile drop on project switch or unmount and do not flash errors on another design", async () => {
     const sbcCode = transpile(`${sliceBetween("const placeSbcBoard = useCallback(", "placeSbcBoardRef.current = placeSbcBoard;")}\nreturn placeSbcBoard;`);
     let rejectSbc!: (err: Error) => void;
     const sbcGate = new Promise<never>((_res, rej) => { rejectSbc = rej; });
     const projectInfoRef = { current: { projectId: "p1" as string | null } };
-    const historyJumpRef = { current: 0 };
-    const historyViewStateRef = { current: null as unknown };
-    const sketchActiveRef = { current: false };
     const geometryAbortRef = { current: new AbortController() };
     const notices: string[] = [];
     const commits: unknown[] = [];
 
     const placeSbcBoard = new Function(
-      "useCallback", "projectInfoRef", "historyJumpRef", "historyViewStateRef", "sketchActiveRef", "geometryAbortRef",
+      "useCallback", "projectInfoRef", "geometryAbortRef", "droppedUnderHistory",
       "setNotice", "t", "wholeOnThePage", "sbcBoardShape", "DEFAULT_SBC_BOARD", "workspaceSettingsRef",
       "placementWorkplaneRef", "canonicalizeShape", "placementPatchForNewShape", "newShapeOrigin",
       "commitShapes", "shapesRef", "displayShapeName", "localizedError",
       sbcCode,
     )(
-      (cb: unknown) => cb, projectInfoRef, historyJumpRef, historyViewStateRef, sketchActiveRef, geometryAbortRef,
+      (cb: unknown) => cb, projectInfoRef, geometryAbortRef, () => false,
       (m: string) => notices.push(m), (k: string) => k, () => sbcGate, () => ({}), "pi", { current: { booleanTriangleLimit: 100000 } },
       { current: {} }, (s: unknown) => s, () => ({}), () => ({ x: 0, y: 0, z: 0 }),
       (next: unknown) => { commits.push(next); return true; }, { current: [] }, () => "SBC", (m: string) => m,
@@ -632,7 +629,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     const pasteUndoCommits: unknown[] = [];
     const pasteJumpRef = { current: 0 };
     const pasteFn = new Function(
-      "useCallback", "projectInfoRef", "historyJumpRef", "historyViewStateRef", "sketchActiveRef", "geometryAbortRef",
+      "useCallback", "projectInfoRef", "historyJumpRef", "historyViewStateRef", "sketchOnScreenRef", "geometryAbortRef",
       "newestClipboard", "clipboardCopiedAtRef", "clipboard", "pageClipboard", "readSharedClipboard",
       "readSystemClipboard", "systemClipboardShapes", "setNotice", "t", "setClipboard", "shapeNamesIn",
       "shapesRef", "cloneWorkplaneShapesWithFreshIds", "withCopyName", "copyNamePatterns", "workspaceSettingsRef",
