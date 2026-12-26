@@ -26472,40 +26472,43 @@ export function LayerlingEditor({
         if (!under && !canTextureSurface(target)) throw new Error("This object cannot be textured; a bundle or a measuring tool has no body of its own");
         const source = under ?? target;
         // A choice the bridge does not know is refused rather than quietly replaced by the default.
-        ["textContent", "textFont"].forEach((key) => {
-          if (params[key] !== undefined && typeof params[key] !== "string") throw new Error(`${key} must be text`);
-        });
         const choices: Record<string, readonly string[]> = { pattern: SURFACE_TEXTURE_PATTERNS, profile: SURFACE_TEXTURE_PROFILES, direction: SURFACE_TEXTURE_DIRECTIONS, projection: SURFACE_TEXTURE_PROJECTIONS, axis: SURFACE_TEXTURE_AXES, detail: SURFACE_TEXTURE_DETAILS, topoStyle: SURFACE_TEXTURE_TOPO_STYLES, crackStyle: SURFACE_TEXTURE_CRACK_STYLES, crackStart: SURFACE_TEXTURE_CRACK_STARTS, carbonWeave: SURFACE_TEXTURE_CARBON_WEAVES, brickBond: SURFACE_TEXTURE_BRICK_BONDS, sidingBoards: SURFACE_TEXTURE_SIDING_BOARDS, roofType: SURFACE_TEXTURE_ROOF_TYPES, timberBracing: SURFACE_TEXTURE_TIMBER_BRACINGS, barkType: SURFACE_TEXTURE_BARK_TYPES, woodType: SURFACE_TEXTURE_WOOD_TYPES, woodCut: SURFACE_TEXTURE_WOOD_CUTS, image: SURFACE_TEXTURE_IMAGES, imageTiling: SURFACE_TEXTURE_TILINGS, bumpGrid: SURFACE_TEXTURE_BUMP_GRIDS, capStyle: SURFACE_TEXTURE_CAP_STYLES, capEdge: SURFACE_TEXTURE_CAP_EDGES };
-        Object.entries(choices).forEach(([key, allowed]) => {
-          if (params[key] !== undefined && !allowed.includes(String(params[key]))) throw new Error(`${key} must be one of ${allowed.join(", ")}`);
-        });
-        Object.keys(SURFACE_TEXTURE_LIMITS).forEach((key) => {
-          // The grain was only on or off once: true and false are still taken (see normalizeSurfaceTexture).
-          if (key === "timberGrain" && typeof params[key] === "boolean") return;
-          if (params[key] !== undefined && !Number.isFinite(mcpNumber(params[key], Number.NaN))) throw new Error(`${key} must be a number`);
-        });
-        ["keepEdges", "outside", "inside", "crackGold", "imageInvert", "tileFromBottom", "patternPart", "brickLoose", "discardBrickChanges"].forEach((key) => {
-          if (params[key] !== undefined && typeof params[key] !== "boolean") throw new Error(`${key} must be true or false`);
-        });
-        if (params.patternColor !== undefined && !(typeof params.patternColor === "string" && /^#[0-9a-f]{6}$/i.test(params.patternColor))) throw new Error("patternColor must be a colour as #rrggbb");
-        if (params.imageOwn !== undefined && !normalizeSurfaceTextureOwnImage(params.imageOwn)) {
-          throw new Error(`imageOwn must be { width, height, data }: whole numbers from 2 to ${SURFACE_TEXTURE_OWN_IMAGE_SIZE} and width × height grey values (0 to 255, a row at a time from the top) as Base64`);
-        }
-        if (params.image === "own" && params.imageOwn === undefined && !(under && target.surfaceTexture?.imageOwn)) throw new Error("image own needs imageOwn: the grey values of one's own image");
-        if (params.faces !== undefined) {
-          const named = `faces must be a list of ${SURFACE_TEXTURE_FACE_NAMES.join(", ")}, or faces picked in the editor ({ at, normal })`;
-          if (!Array.isArray(params.faces)) throw new Error(named);
-          params.faces.forEach((face: unknown) => {
-            if (typeof face === "string" ? !(SURFACE_TEXTURE_FACE_NAMES as readonly string[]).includes(face) : !normalizeSurfaceTextureFaces([face]).length) throw new Error(named);
-          });
-        }
         // A region drawn on a face (Discussion #1579) instead of faces: refused when it is no outline, or given with faces.
         const regionError = (given: Record<string, unknown>, where: string) => {
           if (given.region === undefined || given.region === null) return;
           if (!normalizeSurfaceTextureRegion(given.region)) throw new Error(`${where}region must be { face, points }: face one of ${SURFACE_TEXTURE_FACE_NAMES.join(", ")} (default top) or a normal [x, y, z], and points 3 to ${SURFACE_TEXTURE_MAX_REGION_POINTS} [x, y] in mm with an area`);
           if (Array.isArray(given.faces) && given.faces.length) throw new Error(`${where}region takes the place of faces: give one or the other`);
         };
-        regionError(params, "");
+        const validateSurfaceLayer = (given: Record<string, unknown>, where: string, hasKeptOwnImage: boolean) => {
+          ["textContent", "textFont"].forEach((key) => {
+            if (given[key] !== undefined && typeof given[key] !== "string") throw new Error(`${where}${key} must be text`);
+          });
+          Object.entries(choices).forEach(([key, allowed]) => {
+            if (given[key] !== undefined && !allowed.includes(String(given[key]))) throw new Error(`${where}${key} must be one of ${allowed.join(", ")}`);
+          });
+          Object.keys(SURFACE_TEXTURE_LIMITS).forEach((key) => {
+            // The grain was only on or off once: true and false are still taken (see normalizeSurfaceTexture).
+            if (key === "timberGrain" && typeof given[key] === "boolean") return;
+            if (given[key] !== undefined && !Number.isFinite(mcpNumber(given[key], Number.NaN))) throw new Error(`${where}${key} must be a number`);
+          });
+          ["keepEdges", "outside", "inside", "crackGold", "imageInvert", "tileFromBottom", "patternPart", "brickLoose", "discardBrickChanges", "textVertical"].forEach((key) => {
+            if (given[key] !== undefined && typeof given[key] !== "boolean") throw new Error(`${where}${key} must be true or false`);
+          });
+          if (given.patternColor !== undefined && !(typeof given.patternColor === "string" && /^#[0-9a-f]{6}$/i.test(given.patternColor))) throw new Error(`${where}patternColor must be a colour as #rrggbb`);
+          if (given.imageOwn !== undefined && !normalizeSurfaceTextureOwnImage(given.imageOwn)) {
+            throw new Error(`${where}imageOwn must be { width, height, data }: whole numbers from 2 to ${SURFACE_TEXTURE_OWN_IMAGE_SIZE} and width × height grey values (0 to 255, a row at a time from the top) as Base64`);
+          }
+          if (given.image === "own" && given.imageOwn === undefined && !hasKeptOwnImage) throw new Error(`${where}image own needs imageOwn: the grey values of one's own image`);
+          if (given.faces !== undefined) {
+            const named = `${where}faces must be a list of ${SURFACE_TEXTURE_FACE_NAMES.join(", ")}, or faces picked in the editor ({ at, normal })`;
+            if (!Array.isArray(given.faces)) throw new Error(named);
+            given.faces.forEach((face: unknown) => {
+              if (typeof face === "string" ? !(SURFACE_TEXTURE_FACE_NAMES as readonly string[]).includes(face) : !normalizeSurfaceTextureFaces([face]).length) throw new Error(named);
+            });
+          }
+          regionError(given, where);
+        };
+        validateSurfaceLayer(params, "", Boolean(under && target.surfaceTexture?.imageOwn));
         // Masks: the bodies named in `masks`, or else the bodies marked as masks that reach into this one. The kernel is
         // loaded first, so a group as a mask is its parts joined into one body, its holes cut out.
         await getManifoldRuntime().catch(() => null);
@@ -26541,15 +26544,13 @@ export function LayerlingEditor({
           layerSettings = await Promise.all(params.layers.map(async (entry: unknown, index: number) => {
             if (!entry || typeof entry !== "object") throw new Error(`layers[${index}] must be settings like the first layer's`);
             const given = entry as Record<string, unknown>;
-            if (given.pattern !== undefined && !SURFACE_TEXTURE_PATTERNS.includes(String(given.pattern) as never)) throw new Error(`layers[${index}].pattern must be one of ${SURFACE_TEXTURE_PATTERNS.join(", ")}`);
-            if (given.faces !== undefined && (!Array.isArray(given.faces) || given.faces.some((face) => (typeof face === "string" ? !(SURFACE_TEXTURE_FACE_NAMES as readonly string[]).includes(face) : !normalizeSurfaceTextureFaces([face]).length)))) {
-              throw new Error(`layers[${index}].faces must be a list of ${SURFACE_TEXTURE_FACE_NAMES.join(", ")}, or faces picked in the editor ({ at, normal })`);
-            }
-            regionError(given, `layers[${index}].`);
+            validateSurfaceLayer(given, `layers[${index}].`, false);
             const layer = { ...surfaceTextureToChange(given), masks };
             if (!surfaceTextureLayerPlaced(layer)) throw new Error(`layers[${index}] needs faces of its own (by name or as picked), a region, or a text: without them it would cover the first layer`);
             if (layer.pattern === "text") {
-              layer.textFont = mcpTextFont(layer.textFont) ?? layer.textFont;
+              const font = mcpTextFont(layer.textFont) ?? layer.textFont;
+              if (!isCustomFontId(font) && !SURFACE_TEXT_FONTS.includes(font)) throw new Error(`layers[${index}].textFont must be one of ${SURFACE_TEXT_FONTS.join(", ")}, or the name of a font of one's own`);
+              layer.textFont = font;
               layer.textOutline = await surfaceTextOutline({ content: layer.textContent, font: layer.textFont, size: layer.textSize, vertical: layer.textVertical });
               if (!layer.textOutline.length) throw new Error(`layers[${index}].textContent has no letters to write`);
             }
