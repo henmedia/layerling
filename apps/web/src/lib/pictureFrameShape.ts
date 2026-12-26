@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { freeManifold, loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 import { pictureFrameMesh } from "@/lib/pictureFrame/frameGeometry";
 import { pictureFrameHangerLayout, PICTURE_FRAME_KEYHOLE, type PictureFrameKeyhole } from "@/lib/pictureFrame/frameHangers";
 import { pictureFrameTurnAlong, pictureFrameTurnBar, pictureFrameTurnBox, pictureFrameTurnLayout, pictureFrameTurnStops, PICTURE_FRAME_TURN } from "@/lib/pictureFrame/frameHolders";
@@ -24,7 +25,13 @@ type Sized = { width?: number; depth?: number; height: number; size?: number };
 type FrameFields = { pictureFrame?: PictureFrameSettings };
 
 const BUILD_CACHE_SIZE = 12;
+const BUILD_CACHE_BYTES = 16 * 1024 * 1024;
 const buildCache = new Map<string, { triangles: Float32Array; size: { width: number; depth: number; height: number }; centre: { x: number; y: number } }>();
+
+export function clearPictureFrameCache() {
+  buildCache.clear();
+}
+registerSessionCacheCleanup(clearPictureFrameCache);
 
 /**
  * The frame at its own size in the editor's frame: its triangles, nine numbers each, centred in x and z and standing on
@@ -42,7 +49,11 @@ function naturalBuild(settings?: PictureFrameSettings | null) {
     }
   }
   const cached = buildCache.get(key);
-  if (cached) return cached;
+  if (cached) {
+    buildCache.delete(key);
+    buildCache.set(key, cached);
+    return cached;
+  }
   const { positions, indices } = withHangers(settings);
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, maxH = 0;
   for (let i = 0; i < positions.length; i += 3) {
@@ -68,7 +79,7 @@ function naturalBuild(settings?: PictureFrameSettings | null) {
   }
   const build = { triangles, size: { width: Math.max(0.01, maxX - minX), depth: Math.max(0.01, maxY - minY), height: Math.max(0.01, maxH) }, centre: { x: cx, y: cy } };
   buildCache.set(key, build);
-  while (buildCache.size > BUILD_CACHE_SIZE) buildCache.delete(buildCache.keys().next().value!);
+  trimByteLru(buildCache, BUILD_CACHE_SIZE, BUILD_CACHE_BYTES, (entry) => entry.triangles.byteLength);
   return build;
 }
 

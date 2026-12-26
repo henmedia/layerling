@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { CrossSection, Manifold, ManifoldToplevel } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { freeManifold, loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 import { brickAdapterSpots, brickAxleHoleSpots, brickBarPlan, brickGutterGroove, brickStepHeights, brickHingePlan, brickHollowGroups, brickWheelGroove, brickArchOpening, brickCrossHoleOutline, brickCrossOutline, brickFencePlan, brickFrameOpening, brickGearOutline, brickIsAdapter, brickIsMotionPart, brickBodyHeight, brickCells, brickGridX as gridX, brickGridZ as gridZ, brickMeasures, brickNaturalSize, brickPinHoles, brickPinSpots, brickRoundPlan, brickSettings, brickSlopeProfile, brickStudCentres, brickTubeSpots as tubeSpots, type BrickFields, type BrickMeasures, type BrickSettings } from "@/lib/brick";
 
 /**
@@ -422,7 +423,13 @@ function standIn(fields: BrickFields): Float32Array {
 }
 
 const BRICK_CACHE_SIZE = 32;
-const brickCache = new WeakMap<ManifoldToplevel, Map<string, Float32Array | null>>();
+const BRICK_CACHE_BYTES = 16 * 1024 * 1024;
+let brickCache = new WeakMap<ManifoldToplevel, Map<string, Float32Array | null>>();
+
+export function clearBrickGeometryCache() {
+  brickCache = new WeakMap();
+}
+registerSessionCacheCleanup(clearBrickGeometryCache);
 
 type Sized = BrickFields & { width?: number; depth?: number; height?: number; size?: number };
 
@@ -456,7 +463,7 @@ export function brickTriangles(shape: Sized): Float32Array {
     } else {
       cached = triangles(runtime, settings);
       byKey.set(key, cached);
-      while (byKey.size > BRICK_CACHE_SIZE) byKey.delete(byKey.keys().next().value!);
+      trimByteLru(byKey, BRICK_CACHE_SIZE, BRICK_CACHE_BYTES, (entry) => entry?.byteLength ?? 0);
     }
     base = cached ?? standIn(settings);
   } else {

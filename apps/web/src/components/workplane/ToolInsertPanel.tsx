@@ -10,6 +10,7 @@ import { editorWindowHome } from "@/lib/editorKeyTargets";
 import { TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertProblemText, toolPhotoSheet, type ToolDrawing } from "@/lib/editorToolInsert";
 import { numberLocale, t } from "@/lib/i18n";
 import { parseLengthInput } from "@/lib/measurementUnits";
+import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 import {
   DEFAULT_PAPER_FORMAT,
   MAX_PAPER_SIDE,
@@ -130,6 +131,16 @@ type Chosen = {
  */
 const chosenFor = new Map<string, Chosen>();
 const KEPT_CHOICES = 3;
+const KEPT_CHOICES_BYTES = 32 * 1024 * 1024;
+
+registerSessionCacheCleanup(() => {
+  chosenFor.clear();
+});
+
+function chosenBytes(chosen: Chosen) {
+  if (chosen.source.kind !== "photo") return 0;
+  return chosen.source.photo.data.byteLength + (chosen.source.url?.length ?? 0) * 2;
+}
 function pocketRingsSignature(rings: readonly PocketRing[]): string {
   return rings.map((ring) => ring.nodes.map((node) => [
     node.x,
@@ -145,7 +156,7 @@ function chosenKey(projectId: string | null | undefined, id: string, rings: read
 function rememberChosen(key: string, chosen: Chosen) {
   chosenFor.delete(key);
   chosenFor.set(key, chosen);
-  while (chosenFor.size > KEPT_CHOICES) chosenFor.delete(chosenFor.keys().next().value as string);
+  trimByteLru(chosenFor, KEPT_CHOICES, KEPT_CHOICES_BYTES, chosenBytes);
 }
 
 /**

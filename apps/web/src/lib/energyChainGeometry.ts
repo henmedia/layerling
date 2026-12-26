@@ -2,6 +2,7 @@ import type { CrossSection, Manifold, ManifoldToplevel } from "manifold-3d";
 import type { CadModifierEnergyChainPart, ChainFigure, ChainSolidPrim } from "@/lib/cadModifierTypes";
 import { CHAIN_SLABS, energyChainSpiral, type EnergyChainSpec } from "@/lib/energyChain";
 import { chainPieceFigures, chainPiecePrims, movedFigure, type ChainPieceFigures, type ChainPieceKind } from "@/lib/energyChainShapes";
+import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 
 /*
  * The energy chain's solids in the print frame (x along the chain, y across its height, z across its width, 0 on
@@ -160,17 +161,32 @@ export type ChainPieces = {
   exact: Record<ChainPieceKind, Omit<CadModifierEnergyChainPart, "key" | "transform" | "expected">>;
 };
 
+const RESOLVED_CACHE_SIZE = 6;
+const RESOLVED_CACHE_BYTES = 16 * 1024 * 1024;
 const resolved = new Map<string, ChainPieces>();
+
+export function clearEnergyChainGeometryCache() {
+  resolved.clear();
+}
+registerSessionCacheCleanup(clearEnergyChainGeometryCache);
+
+function chainPiecesBytes(pieces: ChainPieces) {
+  return pieces.meshes.link.byteLength + pieces.meshes.start.byteLength + pieces.meshes.end.byteLength + pieces.meshes.door.byteLength;
+}
 
 /** The pieces of this spec now, made already or made here with the runtime given; null when neither (the 2D kernel not loaded yet). */
 export function energyChainPiecesNow(runtime: ManifoldToplevel | null, spec: EnergyChainSpec, windows: boolean): ChainPieces | null {
   const key = JSON.stringify([spec, windows]);
   const known = resolved.get(key);
-  if (known) return known;
+  if (known) {
+    resolved.delete(key);
+    resolved.set(key, known);
+    return known;
+  }
   if (!runtime) return null;
   const pieces = buildPieces(runtime, spec, windows);
   resolved.set(key, pieces);
-  if (resolved.size > 6) resolved.delete(resolved.keys().next().value!);
+  trimByteLru(resolved, RESOLVED_CACHE_SIZE, RESOLVED_CACHE_BYTES, chainPiecesBytes);
   return pieces;
 }
 

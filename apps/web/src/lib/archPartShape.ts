@@ -1,6 +1,7 @@
 import type { ArchSolidPlan } from "@/lib/archPartSolid";
 import * as THREE from "three";
 import type { ManifoldToplevel } from "manifold-3d";
+import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 import {
   buildScene,
   CATEGORIES,
@@ -422,6 +423,16 @@ export type ArchPartBuild = {
 
 const buildCache = new Map<string, ArchPartBuild>();
 const BUILD_CACHE_SIZE = 24;
+const BUILD_CACHE_BYTES = 24 * 1024 * 1024;
+const JOINED_CACHE_BYTES = 24 * 1024 * 1024;
+
+function archBuildBytes(build: ArchPartBuild) {
+  return build.positions.byteLength
+    + (build.upright?.positions.byteLength ?? 0)
+    + build.pieces.byteLength
+    + build.colors.byteLength
+    + build.scene.part.stlTris.length * 72;
+}
 
 function buildKey(fields: ArchPartFields) {
   return JSON.stringify([archPartModelOf(fields.archPartModel).id, archPartParams(fields), fields.archPartPose === "print" ? "print" : "mount"]);
@@ -527,7 +538,7 @@ export function archPartBuild(fields: ArchPartFields): ArchPartBuild {
       : null,
   };
   buildCache.set(key, build);
-  while (buildCache.size > BUILD_CACHE_SIZE) buildCache.delete(buildCache.keys().next().value!);
+  trimByteLru(buildCache, BUILD_CACHE_SIZE, BUILD_CACHE_BYTES, archBuildBytes);
   return build;
 }
 
@@ -934,7 +945,18 @@ function picked(positions: ArrayLike<number>, triangles: readonly number[]) {
   return out;
 }
 
-const joinedCache = new WeakMap<ManifoldToplevel, Map<string, JoinedArchPart | null>>();
+let joinedCache = new WeakMap<ManifoldToplevel, Map<string, JoinedArchPart | null>>();
+
+export function clearArchPartCaches() {
+  buildCache.clear();
+  joinedCache = new WeakMap();
+}
+registerSessionCacheCleanup(clearArchPartCaches);
+
+function joinedArchPartBytes(entry: JoinedArchPart | null) {
+  if (!entry) return 0;
+  return entry.positions.byteLength + entry.points.byteLength + entry.corners.byteLength + entry.open.length * 8;
+}
 
 /** What a body is joined from: its triangles in the editor's frame, and in the generator's where there is one (see unionArchPartShells). */
 type JoinSource = { positions: Float32Array; upright: ArchPartBuild["upright"]; pieces: Int32Array; trim: boolean; key?: string };
@@ -965,7 +987,7 @@ function joinedBody({ positions, upright, pieces, trim, key }: JoinSource): Join
   }
   const joined = join();
   byKey.set(key, joined);
-  while (byKey.size > BUILD_CACHE_SIZE) byKey.delete(byKey.keys().next().value!);
+  trimByteLru(byKey, BUILD_CACHE_SIZE, JOINED_CACHE_BYTES, joinedArchPartBytes);
   return joined;
 }
 

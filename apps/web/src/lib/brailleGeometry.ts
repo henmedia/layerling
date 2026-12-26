@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { Manifold, ManifoldToplevel, Vec2 } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { freeManifold, loadedManifoldRuntime, manifoldFaults, manifoldGaveUpOn, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 import { brailleLayout, brailleSettings, translateGrade2SyncIfLoaded, type BrailleFields, type BrailleLayout } from "@/lib/braille";
 
 /*
@@ -210,7 +211,13 @@ function directBrailleTriangles(layout: BrailleLayout): Float32Array {
 }
 
 const BRAILLE_CACHE_SIZE = 32;
-const brailleCache = new WeakMap<ManifoldToplevel, Map<string, Float32Array | null>>();
+const BRAILLE_CACHE_BYTES = 16 * 1024 * 1024;
+let brailleCache = new WeakMap<ManifoldToplevel, Map<string, Float32Array | null>>();
+
+export function clearBrailleGeometryCache() {
+  brailleCache = new WeakMap();
+}
+registerSessionCacheCleanup(clearBrailleGeometryCache);
 
 type Sized = BrailleFields & { width?: number; depth?: number; height?: number; size?: number };
 
@@ -252,7 +259,7 @@ export function brailleTriangles(shape: Sized): Float32Array {
         cached = manifoldTriangles(runtime, cacheSettings);
         // Given up for the view, it is no answer to what is kept.
         if (cached || manifoldFaults() === 0) byKey.set(key, cached);
-        while (byKey.size > BRAILLE_CACHE_SIZE) byKey.delete(byKey.keys().next().value!);
+        trimByteLru(byKey, BRAILLE_CACHE_SIZE, BRAILLE_CACHE_BYTES, (entry) => entry?.byteLength ?? 0);
       }
       base = cached ?? directBrailleTriangles(layout);
     }

@@ -66,6 +66,7 @@
  * displayAxes.ts); positions come in and go out in the editor's inside frame.
  */
 
+import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 import {
   adjacency,
   baseMesh,
@@ -2487,7 +2488,12 @@ function imageValue(u: number, v: number, s: SurfaceTextureSettings, layout: Sur
  * (see refined), up to twice and more, and a picture softened for the edge asked for came out in steps of the grid that
  * was made - pixelated on a wavy vase (Discussion #1347).
  */
+const IMAGE_CACHE_SIZE = 8;
+const IMAGE_CACHE_BYTES = 16 * 1024 * 1024;
 const imageCache = new Map<string, GreyImage>();
+registerSessionCacheCleanup(() => {
+  imageCache.clear();
+});
 const SOFTEN_TO_MESH = 0.25;
 function textureImage(s: SurfaceTextureSettings, edge = 0, tileWidth = 1): GreyImage | null {
   const own = s.image === "own" ? s.imageOwn : null;
@@ -2500,10 +2506,14 @@ function textureImage(s: SurfaceTextureSettings, edge = 0, tileWidth = 1): GreyI
   const once = s.imageTiling === "once";
   const key = `${own ? ownImageKey(own) : s.image}|${radius}|${once}`;
   const cached = imageCache.get(key);
-  if (cached) return cached;
+  if (cached) {
+    imageCache.delete(key);
+    imageCache.set(key, cached);
+    return cached;
+  }
   const image = blurGreyImage(plain, radius, once);
-  if (imageCache.size > 8) imageCache.clear();
   imageCache.set(key, image);
+  trimByteLru(imageCache, IMAGE_CACHE_SIZE, IMAGE_CACHE_BYTES, (entry) => entry.data.byteLength);
   return image;
 }
 
