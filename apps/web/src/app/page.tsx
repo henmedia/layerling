@@ -1139,6 +1139,7 @@ async function deleteProjectShapes(projectId: string) {
   const database = await openProjectShapesDb();
   knownProjectResourceKeys.delete(projectId);
   newestRequestedRevision.delete(projectId);
+  seenStoredDesigns.delete(projectId);
   return closingOnFailure(database, new Promise<void>((resolve, reject) => {
     const transaction = database.transaction([PROJECT_SHAPES_STORE_NAME, PROJECT_SHAPE_RESOURCES_STORE_NAME], "readwrite");
     transaction.objectStore(PROJECT_SHAPES_STORE_NAME).delete(projectId);
@@ -2701,6 +2702,7 @@ export default function Home() {
         && !unsavedProjectsRef.current.has(project.id) && !legacyShapesPendingRef.current[project.id]).map((project) => project.id);
       stored.forEach((projectId) => seenStoredDesigns.add(projectId));
       if (!gone.length) return;
+      gone.forEach((projectId) => seenStoredDesigns.delete(projectId));
       forgetUnsavedDesigns(gone);
       updateProjectsNow((list) => list.filter((project) => !gone.includes(project.id)));
     };
