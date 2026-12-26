@@ -2009,8 +2009,8 @@ export default function Home() {
   const viewRef = useRef(view);
   viewRef.current = view;
   // The browser's Back and Forward between the start page and the design above it (lib/startPageHistory.ts).
-  /** The editor's own way to the start page, while it is up: false where it stays, as where its Home button is off. */
-  const leaveEditorRef = useRef<(() => boolean) | null>(null);
+  /** The editor's own way to the start page, while it is up: "stay" where it stays, "blur" while a field commits first. */
+  const leaveEditorRef = useRef<((afterBlur?: boolean) => "left" | "stay" | "blur") | null>(null);
   /** The strip about an earlier tab offers to close this one, which a browser allows only without a second entry. */
   const closeOfferedRef = useRef(false);
   /** The offer is there or can still come. */
@@ -6024,8 +6024,12 @@ export default function Home() {
         window.history.go(1);
         return;
       }
-      // A click on Home takes a value being typed out of its field first, which puts it into the design.
-      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      const outcome = leaveEditorRef.current();
+      if (outcome === "left") return;
+      if (outcome === "stay") {
+        window.history.go(1);
+        return;
+      }
       window.setTimeout(() => {
         if (viewRef.current !== "editor" || designInAddress()) return;
         if (!leaveEditorRef.current) {
@@ -6038,8 +6042,9 @@ export default function Home() {
           openDashboard();
           return;
         }
-        if (leaveEditorRef.current()) return;
-        window.history.go(1);
+        if (modalDialogsInFront().length > 0 || leaveEditorRef.current(true) !== "left") {
+          window.history.go(1);
+        }
       }, 0);
       return;
     }

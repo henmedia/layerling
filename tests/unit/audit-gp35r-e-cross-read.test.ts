@@ -362,9 +362,14 @@ async function go(step: number, ms = 1500) {
 }
 const inEditor = () => Boolean(document.querySelector(".editor-stage.active"));
 const address = () => `${window.location.pathname}${window.location.search}${window.location.hash}`;
+const outside = async () => {
+  await act(async () => { window.history.pushState(null, "", "/outside"); window.history.pushState(null, "", "/"); });
+  return window.history.length;
+};
 
 describe("repeated Back/Forward leave race (gp35r-E cross-read)", () => {
   it("Back -> Forward -> Back while snapshot is pending does not kick a reopened design back to the start page", async () => {
+    await outside();
     await openStartPage();
     await openCard();
     const there = address();
@@ -414,5 +419,54 @@ describe("repeated Back/Forward leave race (gp35r-E cross-read)", () => {
     await act(async () => captures[0](PICTURE));
     await pass(300);
     expect([inEditor(), address()]).toEqual([false, "/"]);
+  });
+});
+
+describe("Back blur during slider drag and open sketch (gp35r-E cross-read)", () => {
+  it("Back while dragging a range slider stays in the design and does not blur the slider", async () => {
+    await outside();
+    await openStartPage();
+    await openCard();
+    const there = address();
+    // Mirrors ShapeInspector RangeProperty <input type="range">: focus/pointerdown holds interaction, blur releases it.
+    const slider = document.createElement("input");
+    slider.type = "range";
+    slider.addEventListener("blur", () => view().onInteractionActiveChange?.(false));
+    document.querySelector(".editor-stage")!.appendChild(slider);
+    await act(async () => {
+      slider.focus();
+      view().onInteractionActiveChange?.(true);
+    });
+    expect(document.activeElement).toBe(slider);
+
+    await go(-1, 200);
+    await pass(400);
+    expect([inEditor(), address(), document.activeElement === slider]).toEqual([true, there, true]);
+
+    // After pointer release ends the drag, Back leaves normally even while the slider still has focus.
+    await act(async () => view().onInteractionActiveChange?.(false));
+    await go(-1, 500);
+    expect([inEditor(), address()]).toEqual([false, "/"]);
+  });
+
+  it("Back while a sketch is open does not blur a focused sketch input field", async () => {
+    const { emptySketchProfile } = await import("@/lib/editorSketchCad");
+    const { horizontalPlacementWorkplane } = await import("@/lib/placementWorkplane");
+    await openStartPage();
+    seen.sketch = { operation: "extrude", profile: { ...emptySketchProfile(), points: [{ id: "p", x: 1, z: 2 }] }, workplane: horizontalPlacementWorkplane(), editingId: null, turn: null, anchor: null, savedAt: 1 };
+    await openCard();
+    const there = address();
+    await until(() => document.querySelector(".sketch-workspace, [class*=sketch]"), "the sketch");
+    await pass(500);
+
+    const field = document.createElement("input");
+    document.querySelector(".editor-stage")!.appendChild(field);
+    let blurred = false;
+    field.addEventListener("blur", () => { blurred = true; });
+    field.focus();
+
+    await go(-1, 200);
+    await pass(200);
+    expect([inEditor(), address(), blurred, document.activeElement === field]).toEqual([true, there, false, true]);
   });
 });
