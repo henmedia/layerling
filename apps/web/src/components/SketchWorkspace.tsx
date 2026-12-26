@@ -668,22 +668,22 @@ function boundaryPath(points: Array<{ x: number; z: number }>, triangles: number
 }
 
 /** Each imported mesh's outline from above, kept until the mesh or its size changes: the kernel works it out once. */
-const silhouetteCache = new WeakMap<object, { key: string; edges: unknown; loops: SilhouetteLoop[] | null }>();
+const silhouetteCache = new WeakMap<object, { key: string; edges: unknown; history: unknown; loops: SilhouetteLoop[] | null }>();
 
 /** The outline of an imported mesh seen from above, in its own frame (Discussion #1366); null before the kernel is there or when it refuses the mesh. */
 function importedMeshSilhouette(shape: WorkplaneShape): SilhouetteLoop[] | null {
   const mesh = shape.importedMesh;
   if (!mesh) return null;
-  const key = `${shape.width}|${shape.depth}|${shape.height}|${shape.size}`;
+  const key = `${shape.width}|${shape.depth}|${shape.height}|${shape.size}|${shape.edgeResizeMode ?? ""}`;
   const cached = silhouetteCache.get(mesh);
-  if (cached && cached.key === key && cached.edges === shape.edgeTreatments) return cached.loops;
+  if (cached && cached.key === key && cached.edges === shape.edgeTreatments && cached.history === shape.edgeTreatmentHistory) return cached.loops;
   const runtime = loadedManifoldRuntime();
   if (!runtime) {
     requestManifoldRuntime();
     return null;
   }
   const loops = meshTopSilhouette(runtime, resizedImportedMeshPositions(shape));
-  silhouetteCache.set(mesh, { key, edges: shape.edgeTreatments, loops });
+  silhouetteCache.set(mesh, { key, edges: shape.edgeTreatments, history: shape.edgeTreatmentHistory, loops });
   return loops;
 }
 
@@ -809,9 +809,10 @@ function groupMeshFootprint(shape: WorkplaneShape, mesh: ReturnType<typeof meshF
       faces += 1;
     });
     // A part with more triangles than an outline is worked out from shows as its own box, the others keep their outline.
+    const treated = Boolean(child.edgeTreatments?.length || child.edgeTreatmentHistory?.length);
     const part = faces > REFERENCE_OUTLINE_TRIANGLE_LIMIT
       ? boxOfPositions(positions)
-      : footprintOfPositions(positions, (x, z) => ({ x, z }), Math.max(child.width, child.depth, child.height), child.height);
+      : footprintOfPositions(positions, (x, z) => ({ x, z }), Math.max(child.width, child.depth, child.height), child.height, treated);
     if (part?.fillD) fills.push(part.fillD);
     if (part?.outlineD) outlines.push(part.outlineD);
   }
