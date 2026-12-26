@@ -1,7 +1,7 @@
 import { offsetCarriedSince, poseCarriedSince } from "@/lib/shellRebuildPose";
 import { bentTubeSettings, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
 import { bearingSizedPatch } from "@/lib/bearingGeometry";
-import { eggSizedPatch, isParametricEgg } from "@/lib/eggPlan";
+import { eggScaledPatch, eggSizedPatch, isParametricEgg } from "@/lib/eggPlan";
 import { shapeBoxFrame } from "@/lib/boxFrame";
 import { arrowScaledPatch } from "@/lib/arrowShape";
 import { houseRoofScaledPatch } from "@/lib/houseRoof";
@@ -324,10 +324,12 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
     || Math.abs(height - before.height) > 1e-6
   );
   // An egg keeps its own width and height the same way.
+  const uniformStretch = Math.abs(stretch.x - stretch.z) <= 1e-6 * Math.max(1, stretch.x, stretch.z)
+    && Math.abs(stretch.x - stretch.height) <= 1e-6 * Math.max(1, stretch.x, stretch.height);
   const sized = resized && before.kind === "bearing" && !before.importedMesh && !before.cadBrep
     ? bearingSizedPatch(before, { width, depth, height })
     : resized && isParametricEgg(before)
-      ? eggSizedPatch(before, { width, depth, height })
+      ? (uniformStretch ? eggScaledPatch(before, stretch.x) : eggSizedPatch(before, { width, depth, height }))
       : null;
   const slopeSized = resized && shapeSupportsSlope(before)
     ? scaledSlopePatch(before, stretch)
