@@ -70,7 +70,7 @@ Saiba mais: [Formas personalizadas](chapter:shapes#formas-personalizadas), [Novo
 
 ### Como volto a um estado anterior?
 
-Desfazer volta passo a passo. A visualização do histórico mostra cada passo com um controle deslizante sem alterar o projeto, e pode criar um projeto novo a partir de qualquer um deles. Para um estado de mais cedo no mesmo dia ou da semana passada, a lista de versões anteriores abre uma versão antiga como projeto novo e deixa o atual como está.
+Desfazer volta passo a passo. A vista do histórico mostra cada passo com um controle deslizante sem alterar o projeto, e pode criar um projeto novo a partir de qualquer um deles. Para um estado de mais cedo no mesmo dia ou da semana passada, a lista de versões anteriores abre uma versão antiga como projeto novo e deixa o atual como está.
 
 Saiba mais: [Olhando para trás: a visualização do histórico](chapter:select-and-arrange#looking-back-the-history-view) e [Versões anteriores](chapter:files-and-saving#earlier-versions)
 
@@ -214,7 +214,7 @@ Saiba mais: [Histórico salvo](chapter:view-and-workplane#saved-history)
 
 ### O que faço quando o armazenamento do navegador está cheio?
 
-Não feche nem recarregue a aba: as suas alterações mais recentes só estão ali. Primeiro guarde uma cópia exportando como .lyl. O aviso vermelho no editor tem para isso o botão {{ui:notice.designNotSavedSaveCopy}}: ele baixa o projeto como está agora, sem o histórico, e funciona mesmo quando o armazenamento está cheio. Depois libere espaço: exclua passos na visualização do histórico, remova projetos de que não precisa mais, ou faça backup deles e exclua.
+Não feche nem recarregue a aba: as suas alterações mais recentes só estão ali. Primeiro guarde uma cópia exportando como .lyl. O aviso vermelho no editor tem para isso o botão {{ui:notice.designNotSavedSaveCopy}}: ele baixa o projeto como está agora, sem o histórico, e funciona mesmo quando o armazenamento está cheio. Depois libere espaço: exclua passos na vista do histórico, remova projetos de que não precisa mais, ou faça backup deles e exclua.
 
 Saiba mais: [Seus projetos, seu backup](chapter:files-and-saving#your-designs-your-backup)
 
@@ -232,7 +232,7 @@ Saiba mais: [Fazer backup e compartilhar](chapter:files-and-saving#backing-up-an
 
 ### Meu projeto está grande demais para salvar. E agora?
 
-O histórico e as malhas dele ocupam juntos espaço demais. O limite é de 64 MB para os dados do projeto em texto puro, antes de compactar; não é o tamanho do arquivo no disco, que pode chegar a 512 MB compactado. O texto precisa ser lido inteiro na aba do navegador e convertido em objetos, o que consome várias vezes o tamanho dele em memória, e uma aba recebe apenas alguns GB, não importa quanta RAM o computador tenha. Antes de avisar, o layerling já tentou com menos passos no histórico. Exclua o histórico na visualização do histórico, simplifique as malhas importadas mais pesadas ou salve um .lyl só com o estado atual. O aviso vermelho no editor tem o botão {{ui:historyView.delete}}, então não é preciso abrir a visualização do histórico para isso. Se a mensagem diz que um objeto é grande demais, uma única malha ou um arquivo importado ultrapassa o que um arquivo de projeto comporta: aí não é o histórico que atrapalha, e só ajuda simplificar essa malha ou retirar o objeto.
+O histórico e as malhas dele ocupam juntos espaço demais. O limite é de 64 MB para os dados do projeto em texto puro, antes de compactar; não é o tamanho do arquivo no disco, que pode chegar a 512 MB compactado. O texto precisa ser lido inteiro na aba do navegador e convertido em objetos, o que consome várias vezes o tamanho dele em memória, e uma aba recebe apenas alguns GB, não importa quanta RAM o computador tenha. Antes de avisar, o layerling já tentou com menos passos no histórico. Exclua o histórico na vista do histórico, simplifique as malhas importadas mais pesadas ou salve um .lyl só com o estado atual. O aviso vermelho no editor tem o botão {{ui:historyView.delete}}, então não é preciso abrir a vista do histórico para isso. Se a mensagem diz que um objeto é grande demais, uma única malha ou um arquivo importado ultrapassa o que um arquivo de projeto comporta: aí não é o histórico que atrapalha, e só ajuda simplificar essa malha ou retirar o objeto.
 
 Saiba mais: [Fazer backup e compartilhar](chapter:files-and-saving#backing-up-and-passing-on) e [Simplificando uma malha importada](chapter:files-and-saving#simplifying-an-imported-mesh)
 
@@ -274,7 +274,7 @@ Saiba mais: [Quando o layerling parece lento](chapter:view-and-workplane#when-la
 
 ## Modelos importados
 
-### "Simplificar malha" ou "Make exact": qual usar?
+### "Simplificar malha" ou "Tornar exato": qual usar?
 
 {{ui:editor.tool.simplify}} mantém uma parte dos triângulos, então um modelo pesado fica mais leve; ele continua sendo uma malha. {{ui:editor.tool.makeExact}} reconstrói um modelo feito de planos, cilindros, cones e esferas como um sólido CAD de verdade, para que arredondamentos e chanfros sigam arestas limpas e uma exportação STEP leve faces reais. Aceita até 400.000 triângulos; uma figura ou um escaneamento continua sendo uma malha. Para uma peça técnica grande: primeiro simplifique, com {{ui:simplify.keepEdges}} ativado, e depois torne-a exata.
 
@@ -398,7 +398,7 @@ Saiba mais: [Redimensionando por porcentagem](chapter:select-and-arrange#redimen
 
 ### Como recupero uma peça de um estado anterior?
 
-Abra a visualização do histórico, leve o controle deslizante até o estado que ainda tinha a peça, clique nela e escolha {{ui:historyView.bringBack}}. Uma cópia entra no projeto atual, do jeito que era e onde estava, com o horário no nome.
+Abra a vista do histórico, leve o controle deslizante até o estado que ainda tinha a peça, clique nela e escolha {{ui:historyView.bringBack}}. Uma cópia entra no projeto atual, do jeito que era e onde estava, com o horário no nome.
 
 Saiba mais: [Olhando para trás: a visualização do histórico](chapter:select-and-arrange#looking-back-the-history-view)
 
@@ -432,7 +432,7 @@ Selecione três peças ou mais, pressione [[L]] ({{ui:editor.tool.align}}) e cli
 
 Saiba mais: [Equal gaps](chapter:select-and-arrange#equal-gaps)
 
-### Como faço o fundo de um corpo esvaziado ficar mais grosso que suas paredes?
+### Como faço o fundo de um corpo vazado ficar mais grosso que suas paredes?
 
 Na janela {{ui:editor.tool.hollow}}, ative {{ui:shell.floorOwn}} e defina {{ui:shell.floorThickness}}, por exemplo 4 mm sob paredes de 2 mm. Se o corpo já estiver vazado, selecione-o e abra {{ui:faceTool.title}} no grupo {{ui:editor.section.mirrorPattern}}, clique no lado de dentro do fundo, escolha {{ui:faceTool.direction.out}}, deixe {{ui:faceTool.inset}} em 0 e defina {{ui:faceTool.depth}} como a espessura extra, por exemplo 2 mm para um fundo de 4 mm sob paredes de 2 mm. Depois clique em {{ui:faceTool.apply}}. O tamanho externo continua como está.
 
@@ -458,7 +458,7 @@ Saiba mais: [Transição](chapter:threads-and-mechanics#transicao)
 
 ### Como altero um texto depois de envolvê-lo em um cilindro?
 
-Ao envolver, o texto vira uma malha: as configurações de texto somem e ele não pode mais ser editado. Desfaça o envolvimento com {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), altere o texto plano e envolva-o de novo com o mesmo diâmetro; a visualização do histórico permite olhar mais para trás. Por segurança, duplique o texto plano antes de envolver e oculte a cópia: assim você sempre pode voltar a ele.
+Ao envolver, o texto vira uma malha: as configurações de texto somem e ele não pode mais ser editado. Desfaça o envolvimento com {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), altere o texto plano e envolva-o de novo com o mesmo diâmetro; a vista do histórico permite olhar mais para trás. Por segurança, duplique o texto plano antes de envolver e oculte a cópia: assim você sempre pode voltar a ele.
 
 Saiba mais: [Envolvendo em um cilindro](chapter:shapes#envolvendo-em-um-cilindro)
 
@@ -494,9 +494,9 @@ Um arquivo STL não tem unidade, só números. O layerling os grava em milímetr
 
 Saiba mais: [Exportando](chapter:files-and-saving#exporting)
 
-### Meu 3MF abre numa só placa no slicer. Como consigo uma placa por peça?
+### Meu 3MF abre numa só mesa no fatiador. Como consigo uma mesa por peça?
 
-O 3MF do layerling não traz placas próprias: o Bambu Studio e o OrcaSlicer só leem as placas de um 3MF junto com as configurações do projeto, e elas substituiriam seus próprios perfis de impressora, filamento e processo, por isso a exportação as deixa de fora. Depois de abrir o arquivo, aperte **Arrange** (A) no slicer: as peças que ocupam quase toda a mesa vão uma por placa. Ou escolha {{ui:export.platesEach}} em {{ui:export.plates}} na exportação: você recebe um ZIP com um 3MF por placa.
+O 3MF do layerling não traz mesas próprias: o Bambu Studio e o OrcaSlicer só leem as mesas de um 3MF junto com as configurações do projeto, e elas substituiriam seus próprios perfis de impressora, filamento e processo, por isso a exportação as deixa de fora. Depois de abrir o arquivo, aperte **Arrange** (A) no fatiador: as peças que ocupam quase toda a mesa vão uma por mesa. Ou escolha {{ui:export.platesEach}} em {{ui:export.plates}} na exportação: você recebe um ZIP com um 3MF por mesa.
 
 Saiba mais: [Exportando](chapter:files-and-saving#exporting)
 
@@ -566,7 +566,7 @@ Saiba mais: [Rodando por conta própria](chapter:offline-and-install#rodando-por
 
 ### Posso usar o layerling com uma turma escolar?
 
-Sim. Em layerling.com ou instalado como app offline, a turma começa sem contas nem login; {{ui:workspace.simpleMode}} (`?mode=simple`) enxuga a barra de ferramentas para alunos mais novos, {{ui:workspace.classicLook}} reproduz a grade e a iluminação do Tinkercad, e arquivos `.lyl` iniciais podem trazer [anotações](chapter:measuring-and-notes#notes) passo a passo e [{{ui:editor.attachments}}](chapter:files-and-saving#attachments). Se você hospedar o layerling por conta própria na rede da escola ou em um servidor na nuvem, `LAYERLING_SHARED_PROJECTS_DIR` com `LAYERLING_NEW_DESIGNS_ON_SERVER=always` mantém todos os projetos no servidor, os alunos podem abrir modelos com {{ui:dashboard.openCopy}}, e `LAYERLING_USER_HEADER` atrás de Basic Auth ou do SSO da escola isola cada aluno em `.users/<user>/` no servidor.
+Sim. Em layerling.com ou instalado como app offline, a turma começa sem contas nem login; {{ui:workspace.simpleMode}} (`?mode=simple`) enxuga a barra de opções para alunos mais novos, {{ui:workspace.classicLook}} reproduz a grade e a iluminação do Tinkercad, e arquivos `.lyl` iniciais podem trazer [anotações](chapter:measuring-and-notes#notes) passo a passo e [{{ui:editor.attachments}}](chapter:files-and-saving#attachments). Se você hospedar o layerling por conta própria na rede da escola ou em um servidor na nuvem, `LAYERLING_SHARED_PROJECTS_DIR` com `LAYERLING_NEW_DESIGNS_ON_SERVER=always` mantém todos os projetos no servidor, os alunos podem abrir modelos com {{ui:dashboard.openCopy}}, e `LAYERLING_USER_HEADER` atrás de Basic Auth ou do SSO da escola isola cada aluno em `.users/<user>/` no servidor.
 Com `LAYERLING_TEACHERS`, os professores indicados ali também veem uma pasta {{ui:shared.studentsFolder}} e abrem o projeto de cada aluno como cópia, sem alterar o arquivo do aluno.
 
 Saiba mais: [Usando o layerling em escolas e turmas](chapter:offline-and-install#using-layerling-in-schools-and-classes)
