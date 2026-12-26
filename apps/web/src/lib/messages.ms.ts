@@ -5095,7 +5095,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "textLayers.namesPlaceholder": "Anna\nBen\nCarla",
   "textBlock.title": "Blok teks",
   "textBlock.lines": "Baris",
-  "textBlock.linesPlaceholder": "LAYERLING\nIS THE\nBest",
+  "textBlock.linesPlaceholder": "LAYERLING\nYANG\nTerbaik",
   "textBlock.linesHint": "Satu baris bagi setiap baris, sehingga {max}: setiap baris menjadi teks tersendiri di bawah baris sebelumnya, menggunakan fon dan isian teks ini. Baris pertama menggantikan teks ini.",
   "textBlock.align": "Penjajaran",
   "textBlock.align.left": "Kiri",

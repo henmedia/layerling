@@ -1,5 +1,8 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { getLanguage, setLanguage } from "@/lib/i18n";
+import { projectExportFileName } from "@/lib/exportNames";
+import { getLanguage, LANGUAGES, setLanguage } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
 import { renderInline } from "../../scripts/build-guide.mjs";
 
@@ -42,5 +45,27 @@ describe("numbers in Arabic", () => {
     expect(renderInline("{{value:LIMIT}}", { language: "ar", values: { LIMIT: 0.005 } })).toBe("0.005");
     expect(asked).toEqual(["ar-AE"]);
     expect(renderInline("{{value:LIMIT}}", { language: "de", values: { LIMIT: 0.005 } })).toBe("0,005");
+  });
+});
+
+describe("dates in Arabic (audit gp37 F3)", () => {
+  it("are asked for with numberLocale everywhere, not with the bare language or the browser's own", () => {
+    const root = join(__dirname, "../../apps/web/src");
+    const raw = /(?:DateTimeFormat|toLocale(?:Date|Time)?String)\((?:language|undefined|getLanguage\(\))[,)]|(?:formatHistoryStateTime|historyStateClockLabel)\([^()]*, language\)/;
+    const found = readdirSync(root, { recursive: true, encoding: "utf8" })
+      .filter((file) => /\.tsx?$/.test(file) && !/messages\./.test(file))
+      .filter((file) => raw.test(readFileSync(join(root, file), "utf8")));
+    expect(found).toEqual([]);
+  });
+});
+
+describe("the word for a cut in the name of its SVG (audit gp37 F3)", () => {
+  it("is each language's own and one a file name may hold", () => {
+    for (const language of LANGUAGES) {
+      const messages = readFileSync(join(__dirname, `../../apps/web/src/lib/messages.${language}.ts`), "utf8");
+      const word = /"camera\.sectionFileSuffix": "([^"]*)"/.exec(messages)![1];
+      if (language !== "en") expect(word, language).not.toBe("section");
+      expect(projectExportFileName(word, "svg"), language).toBe(`${word}.svg`);
+    }
   });
 });

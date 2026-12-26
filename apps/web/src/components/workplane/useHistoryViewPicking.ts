@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatHistoryStateTime } from "@/components/workplane/historyViewNames";
 import { historyStateAt, type EditorHistoryEntry, type ResolvedHistoryState } from "@/lib/editorHistory";
 import { broughtBackShapes, historyStateClockLabel, historyViewLevels } from "@/lib/historyRestore";
-import { t, tPlural } from "@/lib/i18n";
+import { numberLocale, t, tPlural, type Language } from "@/lib/i18n";
 import { displayShapeName, withNewName } from "@/lib/shapeCatalog";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -13,7 +13,7 @@ type BringBackOptions = {
   closeView: () => void;
   /** Adds the copies to the design as one step, selected, with this message. */
   commit: (copies: WorkplaneShape[], message: string) => void;
-  language: string;
+  language: Language;
 };
 
 /**
@@ -103,11 +103,11 @@ export function useHistoryViewPicking(view: ResolvedHistoryState | null, { entri
     if (!state) return [];
     const originals = broughtBackShapes(state.shapes, ids);
     if (originals.length === 0) return [];
-    const clock = historyStateClockLabel(state.entry.at, language);
+    const clock = historyStateClockLabel(state.entry.at, numberLocale(language));
     const copies = originals.map((copy) => (
       clock ? withNewName(copy, t("historyView.copyName", { name: displayShapeName(copy), time: clock })) : copy
     ));
-    const time = formatHistoryStateTime(state.entry.at, language);
+    const time = formatHistoryStateTime(state.entry.at, numberLocale(language));
     const values = { name: displayShapeName(originals[0]), count: copies.length, time: time ?? "", index: state.index + 1 };
     closeView();
     commit(copies, time

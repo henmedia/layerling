@@ -62,7 +62,7 @@ import { applyAppTheme, getAppThemePreference, hasStoredAppTheme, readStoredAppT
 import type { EditorHistoryEntry } from "@/lib/editorHistory";
 import { signatureFromSerialized } from "@/lib/resourceSignature";
 import { notesForHistoryIndex } from "@/lib/workplaneNotes";
-import { detectLanguage, getRequestedLanguage, setLanguage, t, tPlural, translate, type Language } from "@/lib/i18n";
+import { detectLanguage, getRequestedLanguage, numberLocale, setLanguage, t, tPlural, translate, type Language } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
 import { saveWithLessHistoryIfNeeded } from "@/lib/historyTrim";
 import { describeSaveError, probeBrowserStorage, saveFailureKind, retryQuotaWrite, storageWriteRefused, storageProbeText } from "@/lib/saveFailureDiagnosis";
@@ -500,7 +500,7 @@ function dateFormatter(language: Language, style: "day" | "dayTime" | "dayTimeYe
   const key = `${language}|${style}`;
   let formatter = dateFormatters.get(key);
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat(language, style === "day"
+    formatter = new Intl.DateTimeFormat(numberLocale(language), style === "day"
       ? { month: "short", day: "numeric" }
       : { year: style === "dayTimeYear" ? "numeric" : undefined, month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
     dateFormatters.set(key, formatter);

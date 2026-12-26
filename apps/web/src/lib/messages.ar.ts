@@ -7829,7 +7829,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "camera.sectionMoveHint": "اسحب للتحريك؛ وأفلته عند زر المقطع أو انقر نقرًا مزدوجًا لإعادته",
   "camera.sectionExportSvg": "المقطع كملف SVG",
   "camera.sectionExportSvgHint": "حفظ الحدود الخارجية على مستوى القطع كملف SVG بمقياس 1:1، لليزر أو الراسمة أو كقالب",
-  "camera.sectionFileSuffix": "section",
+  "camera.sectionFileSuffix": "مقطع",
   "camera.sectionSeenFromRight": "منظورًا إليه من اليمين",
   "camera.sectionSeenFromTop": "منظورًا إليه من الأعلى",
   "camera.sectionSeenFromFront": "منظورًا إليه من الأمام",

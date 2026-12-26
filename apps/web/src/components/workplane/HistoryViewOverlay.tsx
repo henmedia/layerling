@@ -185,7 +185,7 @@ export function HistoryViewOverlay({
   }, [confirmOpen]);
   const max = Math.max(0, count - 1);
   const position = max > 0 ? `${(index / max) * 100}%` : "100%";
-  const time = formatHistoryStateTime(recordedAt, language);
+  const time = formatHistoryStateTime(recordedAt, numberLocale(language));
   const lastText = lastStep ? historyStepText(lastStep, accuracy) : t("historyView.lastStepNone");
   const nextText = nextStep ? historyStepText(nextStep, accuracy) : t("historyView.nextStepNone");
   const distance = index - liveIndex;

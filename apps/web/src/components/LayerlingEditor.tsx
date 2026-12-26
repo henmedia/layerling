@@ -23960,7 +23960,7 @@ export function LayerlingEditor({
         const bytes = await readFileBackupBytes(backup.id);
         if (!bytes) throw new Error("The backup's file is missing from this browser");
         if (!onOpenLylProjectFile) throw new Error(t("status.lylUnavailable"));
-        const name = t("backups.openedName", { name: fileBackupName(backup), when: new Date(backup.createdAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) });
+        const name = t("backups.openedName", { name: fileBackupName(backup), when: new Date(backup.createdAt).toLocaleString(numberLocale(), { dateStyle: "medium", timeStyle: "short" }) });
         const result = await onOpenLylProjectFile(new File([bytes as unknown as ArrayBuffer], `${name}.lyl`, { type: LYL_MEDIA_TYPE }), undefined, undefined, { name });
         if (result && result.ok === false) throw new Error(result.message);
         return { opened: name, kind: backup.kind, createdAt: new Date(backup.createdAt).toISOString() };

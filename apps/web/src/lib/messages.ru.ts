@@ -7735,7 +7735,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "camera.sectionMoveHint": "Перетащите, чтобы переместить; отпустите у кнопки разреза или дважды щёлкните, чтобы вернуть",
   "camera.sectionExportSvg": "Разрез в SVG",
   "camera.sectionExportSvgHint": "Сохранить контуры на плоскости разреза как SVG в масштабе 1:1 — для лазера, плоттера или шаблона",
-  "camera.sectionFileSuffix": "section",
+  "camera.sectionFileSuffix": "разрез",
   "camera.sectionSeenFromRight": "вид справа",
   "camera.sectionSeenFromTop": "вид сверху",
   "camera.sectionSeenFromFront": "вид спереди",

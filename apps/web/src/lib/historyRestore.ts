@@ -76,14 +76,14 @@ export function historyStatePartsTree(shape: WorkplaneShape): { parts?: HistoryS
  * state of today, the date with it for an older one. Null for a state from
  * before layerling recorded times.
  */
-export function historyStateClockLabel(at: number | undefined, language: string, now: number = Date.now()): string | null {
+export function historyStateClockLabel(at: number | undefined, locale: string, now: number = Date.now()): string | null {
   if (typeof at !== "number" || !Number.isFinite(at)) return null;
   const when = new Date(at);
   if (Number.isNaN(when.getTime())) return null;
   const today = new Date(now);
   const sameDay = !Number.isNaN(today.getTime()) && when.getFullYear() === today.getFullYear() && when.getMonth() === today.getMonth() && when.getDate() === today.getDate();
   try {
-    return new Intl.DateTimeFormat(language, sameDay ? { timeStyle: "short" } : { dateStyle: "short", timeStyle: "short" }).format(when);
+    return new Intl.DateTimeFormat(locale, sameDay ? { timeStyle: "short" } : { dateStyle: "short", timeStyle: "short" }).format(when);
   } catch {
     return sameDay ? when.toLocaleTimeString() : when.toLocaleString();
   }

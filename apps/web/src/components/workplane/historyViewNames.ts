@@ -19,12 +19,12 @@ export function requestHistoryStepList() {
  * Wann ein Stand entstanden ist, in der Sprache der Oberflaeche. Staende aus
  * Projekten von vor dieser Angabe haben keine Zeit; dann steht hier nichts.
  */
-export function formatHistoryStateTime(at: number | undefined, language: string) {
+export function formatHistoryStateTime(at: number | undefined, locale: string) {
   if (typeof at !== "number" || !Number.isFinite(at)) return null;
   const date = new Date(at);
   if (Number.isNaN(date.getTime())) return null;
   try {
-    return new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" }).format(date);
+    return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(date);
   } catch {
     return date.toLocaleString();
   }
