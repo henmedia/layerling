@@ -614,8 +614,8 @@ function drawSheet(
     line([x0, y1 + 1], [x0, dy + 2]); line([x1, y1 + 1], [x1, dy + 2]);
     line([x0, dy], [x1, dy]); arrow([x0, dy], [1, 0]); arrow([x1, dy], [-1, 0]);
     const widthText = dimension(p.width);
-    text([(x0 + x1) / 2 - 6, dy - 1.5], widthText);
-    trackText([(x0 + x1) / 2 - 6, dy - 1.5], widthText, 3);
+    text([(x0 + x1) / 2, dy - 1.5], widthText, 3, "middle");
+    trackText([(x0 + x1) / 2, dy - 1.5], widthText, 3, "middle");
     line([x1 + 1, y0], [dx + 2, y0]); line([x1 + 1, y1], [dx + 2, y1]);
     line([dx, y0], [dx, y1]); arrow([dx, y0], [0, 1]); arrow([dx, y1], [0, -1]);
     const heightText = dimension(p.height);

@@ -3964,7 +3964,7 @@ async function defaultSourceImporter(asset: ProjectAsset, options: { stl?: StlRe
   // reader of a package (backups, the start page's cards, custom shapes) does without them.
   if (asset.sourceFormat === "obj") {
     const { importedShapeFromObj } = await import("@/lib/objImport");
-    return importedShapeFromObj(asset.name, strFromU8(asset.bytes), true).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
+    return importedShapeFromObj(asset.name, strFromU8(asset.bytes), true, true).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
   }
   // Read as on import: CorelDRAW and some Windows tools save UTF-16 (#317), and the design keeps the file as it came.
   if (asset.sourceFormat === "svg") {

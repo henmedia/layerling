@@ -97,8 +97,10 @@ export function textOffsetAsFill(shape: WorkplaneShape, distance: number, shrink
   const edge = textHasEdge(shape) ? normalizeTextEdge(shape.textEdge) : undefined;
   let clampedEdge: WorkplaneShape["textEdge"];
   if (edge) {
-    const built = Math.min(edge.size, maxTextEdgeSize(shape.height, textEdgeSide(edge)));
+    const side = textEdgeSide(edge);
+    const built = Math.min(edge.size, maxTextEdgeSize(shape.height, side));
     if (built < MIN_TEXT_EDGE) return null;
+    if (shrink && built - maxTextEdgeSize(height, side) > 0.58 * distance) return null;
     if (built < edge.size) clampedEdge = { ...edge, size: built };
   }
   return { ...shape, ...textFillPatch(shape, { textStroke }), ...(clampedEdge ? { textEdge: clampedEdge } : {}), height, elevation: (shape.elevation ?? 0) + (shrink ? grownBy : -grownBy) };

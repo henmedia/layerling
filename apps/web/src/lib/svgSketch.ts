@@ -448,13 +448,22 @@ export function sketchImportFromSvg(
       }
     }
   }
-  if (![minX, maxX, minY, maxY].every(Number.isFinite)) {
+  const width = maxX - minX;
+  const depth = maxY - minY;
+  if (![minX, maxX, minY, maxY, width, depth].every(Number.isFinite)) {
     throw new SvgSketchImportError("invalid", "SVG contains non-finite coordinates");
   }
-  const centreX = (minX + maxX) / 2;
-  const centreY = (minY + maxY) / 2;
+  const centreX = minX / 2 + maxX / 2;
+  const centreY = minY / 2 + maxY / 2;
   const target = options.center ?? { x: 0, z: 0 };
-  const place = ({ x, y }: SvgPoint) => ({ x: x - centreX + target.x, z: y - centreY + target.z });
+  const place = ({ x, y }: SvgPoint) => {
+    const px = x - centreX + target.x;
+    const pz = y - centreY + target.z;
+    if (!Number.isFinite(px) || !Number.isFinite(pz)) {
+      throw new SvgSketchImportError("invalid", "SVG contains non-finite coordinates");
+    }
+    return { x: px, z: pz };
+  };
   const construction = Boolean(options.construction);
   const points: SketchPoint[] = [];
   const segments: SketchSegment[] = [];
