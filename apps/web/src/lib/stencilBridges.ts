@@ -497,6 +497,8 @@ export function stencilBridges(loops: readonly Loop[], options: StencilBridgeOpt
     }
     // Only parts that got no bridge at all fall back to individual prongs, after all other parts are placed so theirs do not shift.
     for (const index of missed) {
+      // One that a bridge of its neighbour already holds needs none of its own.
+      if (root(index) === root(hole)) continue;
       const best = bestForPart(index, true);
       for (const bridge of best?.bridges ?? []) {
         rects.push(bridge.rect);

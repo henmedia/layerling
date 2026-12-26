@@ -66,4 +66,19 @@ describe("Audit gp35-58: stencilBridges keeps 1.214.0 bridges on islands already
     const mid = middleOf(result.rects[0]);
     expect(Math.abs(mid[0])).toBeCloseTo(8, 3);
   });
+
+  it("adds no prong bridges to an island a neighbour's bridge already holds", () => {
+    const big: Rect = [[-40, -40], [40, -40], [40, 40], [-40, 40]];
+    const narrow: Rect = [[-12, -20], [12, -20], [12, 20], [-12, 20]];
+    const left: Rect = [[-30, -20], [-12.04, -20], [-12.04, 20], [-30, 20]];
+    const right: Rect = [[12.04, -20], [30, -20], [30, 20], [12.04, 20]];
+    const small: Rect = [[-3, 11], [3, 11], [3, 15], [-3, 15]];
+    const counts = [2, 3, 4].map((count) => {
+      const made = stencilBridges([big, narrow, left, right, hIsland, small], { width: 2, count });
+      expect(made.unheld).toBe(0);
+      return made.rects.length;
+    });
+    // As in 1.214.0.
+    expect(counts).toEqual([2, 3, 2]);
+  });
 });
