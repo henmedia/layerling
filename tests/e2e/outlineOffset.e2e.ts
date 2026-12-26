@@ -240,6 +240,101 @@ describe("an extruded sketch or SVG", () => {
     expectGrownBy(part, await offsetThroughOutlines(part, D, false, "round", joinParts));
   }, 90_000);
 
+  /** A blob with a hole, both of curves, and beside it `dots` round dots of four curves each. */
+  function curved(dots: number, radius = 14): SketchProfile {
+    const points: SketchProfile["points"] = [];
+    const segments: SketchProfile["segments"] = [];
+    const ring = (cx: number, cz: number, radii: number[], tag: string) => {
+      const count = radii.length;
+      const at = radii.map((r, index) => [cx + r * Math.cos((index / count) * 2 * Math.PI), cz + r * Math.sin((index / count) * 2 * Math.PI)]);
+      at.forEach(([x, z], index) => {
+        const [px, pz] = at[(index + count - 1) % count];
+        const [nx, nz] = at[(index + 1) % count];
+        const [tx, tz] = [(nx - px) * 0.276, (nz - pz) * 0.276];
+        points.push({ id: `${tag}${index}`, x, z, mode: "smooth", handleIn: { x: x - tx, z: z - tz }, handleOut: { x: x + tx, z: z + tz } });
+        segments.push({ id: `${tag}s${index}`, kind: "curve", startId: `${tag}${index}`, endId: `${tag}${(index + 1) % count}` });
+      });
+    };
+    ring(0, 0, [radius, radius * 0.7, radius * 1.1, radius * 0.8], "o");
+    ring(0, 0, [radius * 0.4, radius * 0.4, radius * 0.4, radius * 0.4], "i");
+    for (let index = 0; index < dots; index += 1) ring(radius * 2 + (index % 10) * 5, Math.floor(index / 10) * 5, [2, 2, 2, 2], `d${index}-`);
+    return { points, segments };
+  }
+
+  it("shrinks a drawing whose curved outlines overlap as one body, not cut along the walls inside it", async () => {
+    const [one, two] = [curved(0), curved(0)];
+    const moved = (at: { x: number; z: number }) => ({ x: at.x + 17, z: at.z + 6 });
+    const beside: SketchProfile = {
+      points: two.points.filter((point) => point.id.startsWith("o")).map((point) => ({ ...point, ...moved(point), id: `b${point.id}`, handleIn: moved(point.handleIn!), handleOut: moved(point.handleOut!) })),
+      segments: two.segments.filter((segment) => segment.id.startsWith("o")).map((segment) => ({ ...segment, id: `b${segment.id}`, startId: `b${segment.startId}`, endId: `b${segment.endId}` })),
+    };
+    const part = await cadShapeFromSketchProfile({ points: [...one.points.filter((point) => point.id.startsWith("o")), ...beside.points], segments: [...one.segments.filter((segment) => segment.id.startsWith("o")), ...beside.segments] }, 6);
+    const middle = shapeToManifoldSolid(runtime, part, []).rotate([90, 0, 0]);
+    const level = (middle.boundingBox().min[2] + middle.boundingBox().max[2]) / 2;
+    const outline = middle.slice(level);
+    expect(outline.decompose()).toHaveLength(1);
+    for (const distance of [0.2, 0.5, 1]) {
+      const plan = outlineOffsetPlan(runtime, part, distance, true, "round")!;
+      const wanted = outline.offset(-distance, "Round", 2, 64);
+      // Before, the walls inside left gashes: less area than asked, by twice the distance along each of them.
+      expect(Math.abs(plan.area - wanted.area()), String(distance)).toBeLessThan(0.01 * wanted.area());
+    }
+  });
+
+  it("leaves a body to the kernel where the top and foot of one of its pieces have no triangles", async () => {
+    const part = await cadShapeFromSketchProfile(curved(3), 6);
+    expect(outlineOffsetPlan(runtime, part, 0.2, false, "round")).not.toBeNull();
+    // As the CAD kernel draws a piece whose outlines cross: its walls only.
+    const mesh = part.importedMesh!;
+    const right = Math.max(...Array.from(mesh.positions).filter((_, index) => index % 3 === 0));
+    const kept = Array.from({ length: mesh.positions.length / 9 }, (_, face) => face).filter((face) => {
+      const at = (corner: number, axis: number) => mesh.positions[face * 9 + corner * 3 + axis];
+      const flat = Math.abs(at(0, 1) - at(1, 1)) < 1e-4 && Math.abs(at(1, 1) - at(2, 1)) < 1e-4;
+      return !(flat && [0, 1, 2].every((corner) => at(corner, 0) > right - 4.2));
+    });
+    expect(kept.length).toBeLessThan(mesh.positions.length / 9);
+    const positions = kept.flatMap((face) => Array.from(mesh.positions.slice(face * 9, face * 9 + 9)));
+    const normals = kept.flatMap((face) => Array.from(mesh.normals!.slice(face * 9, face * 9 + 9)));
+    const open = { ...part, id: "open", importedMesh: { ...mesh, positions, normals, triangleCount: kept.length } } as WorkplaneShape;
+    expect(outlineOffsetPlan(runtime, open, 0.2, false, "round")).toBeNull();
+  });
+
+  it("takes an outline of curves, whose walls have points of the kernel's own half way up", async () => {
+    const plain = await cadShapeFromSketchProfile(curved(0), 6);
+    const levels = plain.importedMesh!.positions.filter((_, index) => index % 3 === 1);
+    expect(levels.some((y) => y > 0.1 && y < 5.9)).toBe(true);
+    for (const extra of [
+      {},
+      { rotation: 200, rotationX: 40, rotationZ: -15, mirrorX: true },
+      // The chords along its curves are stretched with it, off the curve by more than the kernel left them.
+      { width: plain.width * 4, depth: plain.depth * 2.5 },
+    ] as Partial<WorkplaneShape>[]) {
+      const part = { ...plain, x: 7, z: -11, elevation: 3, ...extra };
+      const grown = await offsetThroughOutlines(part, D, false, "round", joinParts);
+      expectGrownBy(part, grown);
+      expectExactBodyInPlace(grown!);
+      const smaller = await offsetThroughOutlines(part, D, true, "round", joinParts);
+      expectGrownBy(smaller!, part);
+    }
+  }, 90_000);
+
+  it("takes a drawing of many curves, over the triangle limit", async () => {
+    const part = await cadShapeFromSketchProfile(curved(60), 3);
+    expect(triangles(part)).toBeGreaterThan(4000);
+    expectGrownBy(part, await offsetThroughOutlines(part, D, false, "round", joinParts));
+  }, 90_000);
+
+  it("leaves a body with a step or a slope in small pieces to the CAD kernel", async () => {
+    // The mesh of a sketch body changed so that it is no straight extrusion: its top rim rounded in steps of 0.04 mm.
+    const plain = await cadShapeFromSketchProfile(toothed(9, 14, 3), 4);
+    const rounded = runtime.Manifold.union(Array.from({ length: 20 }, (_, index) => runtime.Manifold.cylinder(4 - 0.04 * (20 - index), 10 - 0.04 * index, 10 - 0.04 * index, 96)));
+    const mesh = rounded.getMesh();
+    const positions = Array.from(mesh.triVerts).flatMap((vertex) => [mesh.vertProperties[vertex * mesh.numProp], mesh.vertProperties[vertex * mesh.numProp + 2], -mesh.vertProperties[vertex * mesh.numProp + 1]]);
+    const stepped = { ...plain, width: 20, depth: 20, size: 20, importedMesh: { positions, baseWidth: 20, baseDepth: 20, baseHeight: 4, triangleCount: positions.length / 9, sourceFormat: "json" as const } };
+    expect(outlineOffsetPlan(runtime, stepped, D, false, "round")).toBeNull();
+    rounded.delete();
+  });
+
   it("keeps the turn, the mirror and the stretch of the body", async () => {
     const plain = await cadShapeFromSketchProfile(toothed(9, 14, 3), 4);
     for (const extra of [
@@ -365,6 +460,17 @@ describe("a group of flat bodies", () => {
     expect(grown!.groupedShapes!.map((part) => part.color).sort()).toEqual(["#0000ff", "#0000ff", "#ff0000"]);
   }, 60_000);
 
+  it("keeps the paint of a painted part", async () => {
+    const plain = await cadShapeFromSketchProfile(toothed(9, 14, 3), 4);
+    const dot: NonNullable<WorkplaneShape["paint"]>[number] = { mode: "circle", color: "#00ff00", diameter: 4, size: [plain.width, plain.height, plain.depth], point: [12, 2, 0], normal: [0, 1, 0] };
+    const group = { ...(await joinParts([{ ...plain, id: "a", paint: [dot] }, { ...plain, id: "b", x: 40 }]))!, multicolor: true };
+    const paintOf = (shape: WorkplaneShape | null) => shape!.groupedShapes!.map((part) => part.paint?.length ?? 0).sort();
+    expect(paintOf(group)).toEqual([0, 1]);
+    expect(paintOf(await offsetThroughOutlines(group, D, false, "round", joinParts, { keepPaint: true }))).toEqual([0, 1]);
+    // A copy cut with is a hole, which shows no paint.
+    expect(paintOf(await offsetThroughOutlines(group, D, false, "round", joinParts))).toEqual([0, 0]);
+  }, 60_000);
+
   it("does not open a group of texts stretched unevenly, whose letters would come out narrower than drawn", async () => {
     const group = (await joinParts([text({ id: "a", text: "L", width: 20, size: 20, depth: 20, x: 0 }), text({ id: "b", text: "F", width: 20, size: 20, depth: 20, x: 25 })]))!;
     const wide = { ...group, width: shapeWidth(group) * 1.5 };
@@ -373,5 +479,17 @@ describe("a group of flat bodies", () => {
     const even = { ...group, width: shapeWidth(group) * 1.5, size: shapeWidth(group) * 1.5, depth: shapeDepth(group) * 1.5 };
     expect(groupOpensAsDrawn(even)).toBe(true);
     expectGrownBy(even, await offsetThroughOutlines(even, D, false, "round", joinParts));
+  }, 60_000);
+
+  it.each([["Outline", "center"], ["Wider", "grow"], ["Inner line", "inside"]] as const)("keeps the line round the letters as wide as a resized group draws it (%s)", async (_name, align) => {
+    const lined = (id: string, x: number, extra: Partial<WorkplaneShape> = {}) => text({ id, text: "Lf", width: 30, size: 30, depth: 20, x, textStroke: stroke(align, 1), ...extra });
+    const group = (await joinParts([lined("a", 0), lined("b", 32, { rotation: 20 })]))!;
+    for (const by of [2, 0.6]) {
+      const resized = { ...group, width: shapeWidth(group) * by, size: shapeWidth(group) * by, depth: shapeDepth(group) * by, height: group.height * by };
+      expectGrownBy(resized, await offsetThroughOutlines(resized, D, false, "round", joinParts));
+    }
+    // Other sizes in mm the group stretches go the kernel's way.
+    const ringed = (await joinParts([lined("a", 0, { textKeyring: { side: "left", diameter: 4, offset: 3, ear: true } as WorkplaneShape["textKeyring"] }), lined("b", 60)]))!;
+    expect(await offsetThroughOutlines({ ...ringed, width: shapeWidth(ringed) * 2, size: shapeWidth(ringed) * 2, depth: shapeDepth(ringed) * 2 }, D, false, "round", joinParts)).toBeNull();
   }, 60_000);
 });

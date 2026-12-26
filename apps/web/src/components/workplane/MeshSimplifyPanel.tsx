@@ -113,7 +113,8 @@ export function MeshSimplifyPanel({
     [asStanding, mesh, standingWidth, standingDepth, shape.height],
   );
   const sourceTriangles = Math.floor((positions?.length ?? 0) / 9);
-  const minTarget = Math.max(4, Math.ceil(sourceTriangles * MIN_KEEP_PERCENT / 100));
+  // One hundredth of a mesh of more than 300,000 triangles is still more than Cut out and Offset take: opened from there, the panel goes as low as that.
+  const minTarget = Math.max(4, Math.min(Math.ceil(sourceTriangles * MIN_KEEP_PERCENT / 100), fitTriangles ?? Infinity));
   const maxTarget = Math.max(minTarget, Math.floor(sourceTriangles * MAX_KEEP_PERCENT / 100));
   const clampTarget = (value: number) => Math.min(maxTarget, Math.max(minTarget, Math.round(value)));
 
