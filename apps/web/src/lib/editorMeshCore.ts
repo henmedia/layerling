@@ -1981,6 +1981,12 @@ function aabbOfShape(shape: WorkplaneShape, ofVertices: boolean): Cuboid {
   return { minX, maxX, minY, maxY, minZ, maxZ };
 }
 
+/** Every corner of a body in the world, as its box is measured (boundsForShapesOfVertices): a bundle with its holes. */
+export function forEachFramingWorldPoint(shape: WorkplaneShape, visit: (x: number, y: number, z: number) => void) {
+  if (forEachImportedMeshWorldPoint(shape, visit)) return;
+  for (const [x, y, z] of framingMeshForShape(shape).vertices) visit(x, y, z);
+}
+
 export function geometryFromMeshData(mesh: MeshData) {
   const positions: number[] = [];
   mesh.faces.forEach(([ai, bi, ci]) => {

@@ -392,17 +392,17 @@ export function ArrayPanel({
         </>
       )}
 
-      {overallSize ? (
-        <span className="shell-openings-summary">
-          {t("array.overallSize", {
-            width: formatLengthWithUnit(overallSize.x, workspace),
-            length: formatLengthWithUnit(overallSize.y, workspace),
-            height: formatLengthWithUnit(overallSize.z, workspace),
-          })}
-        </span>
-      ) : null}
-
       <div className="edge-modifier-footer">
+        {/* With the buttons, which stay in view: a grid's or a circle's fields are longer than the window. */}
+        {overallSize ? (
+          <span className="shell-openings-summary array-overall-size">
+            {t("array.overallSize", {
+              width: formatLengthWithUnit(overallSize.x, workspace),
+              length: formatLengthWithUnit(overallSize.y, workspace),
+              height: formatLengthWithUnit(overallSize.z, workspace),
+            })}
+          </span>
+        ) : null}
         <button type="button" className="secondary" onClick={onCancel}>{t("common.cancel")}</button>
         <button type="button" className="primary" onClick={onApply}>
           <Check size={17} />

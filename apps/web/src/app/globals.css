@@ -21043,6 +21043,16 @@ html[data-theme="dark"] .color-recent {
   background: inherit;
 }
 
+/* The pattern's overall size stays in view above the buttons (Discussion #3073). */
+.array-panel > .edge-modifier-footer {
+  flex-wrap: wrap;
+}
+
+.array-overall-size {
+  flex: 1 0 100%;
+  margin-top: 0;
+}
+
 /* The Split panel's buttons stay at its foot in the same way: a panel dragged low keeps them in view (Discussion #2158). */
 .split-panel > .split-panel-footer {
   position: sticky;

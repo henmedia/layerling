@@ -211,6 +211,7 @@ import { CANNOT_HOLLOW_MESSAGE, TOO_THICK_MESSAGE, MAX_SHELL_OUTWARD_WALL, SHELL
 import { createHollowWatch, HollowCalledOff, hollowCalledOff } from "@/lib/hollowCallOff";
 import { hollowedAlreadyRefusal } from "@/lib/hollowRoom";
 import { createLatestJobRunner, shellPreviewGroup, shellPreviewKey } from "@/lib/shellPreview";
+import { arrayOverallSize, boxFootprint, turnedFootprint, type ArrayFootprint, type ArrayPlacement } from "@/lib/arrayOverallSize";
 import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayLayerLifts, arrayPatched, arrayRings, arrayWithFit, arrayWithGap, arrayWithRingRadius, ringStepDegrees, clampArrayCount, gapStep, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
 import { keepDismissedOverhangs, overhangIdsToMoveBack, printerPresetById, shapeBedFootprint, type BedOverhang } from "@/lib/printBed";
 import { MAX_BUILD_PLATES, PLATE_GAP, layerCheckPlateCenters, plateCenterX, plateCenterZ, plateIndexAt, plateLayoutChangesHistory, plateRowsZ, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlate, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, freePlates, piecesOntoOwnPlates, plateMiddleOfShapes, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
@@ -447,7 +448,7 @@ import { FACE_SKETCH_DEPTH, MAX_SECTION_SKETCH_SEGMENTS, outlineSketchProfile, s
 import { workplaneOutlineLoops } from "@/lib/outlineSketch";
 import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_VIEW_FACE, sectionSvgDocument, sliceMeshContours } from "@/lib/sectionSvg";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, MeasurementAccuracy, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
-import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForShapesOfVertices, boundsForCuboids, meshAabb, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
+import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForShapesOfVertices, forEachFramingWorldPoint, boundsForCuboids, meshAabb, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
 import { withIdleSettingNote } from "@/lib/mcpIdleSettings";
 import { cutResultAnswer, cutResultNotice, cutResultWarning, joinedCutNews, type CutResultNews } from "@/lib/cutResultNotice";
 import { meshComponentShape, SEPARATE_PARTS_VERTEX_TOLERANCE } from "@/lib/separatedParts";
@@ -2351,13 +2352,16 @@ function arrayPieceSize(sources: WorkplaneShape[]) {
 }
 
 /**
- * How large the whole pattern gets, the originals and the copies together (#3073): what the bodies take up, by their
- * vertices as the group they become is sized. Holes only count where the pattern is of nothing else.
+ * What each original of a pattern takes up, for the size of the whole (#3073): the bodies, by their vertices as the
+ * group they become is sized. Holes only count where the pattern is of nothing else. Null: that one does not count.
  */
-function arrayOverallSize(pieces: WorkplaneShape[]) {
-  const bodies = pieces.filter((shape) => !shape.hole && !isNonSolidShape(shape));
-  const box = boundsForShapesOfVertices(bodies.length > 0 ? bodies : pieces);
-  return { x: box.maxX - box.minX, y: box.maxZ - box.minZ, z: box.maxY - box.minY };
+function arrayFootprints(sources: WorkplaneShape[], turned: boolean): (ArrayFootprint | null)[] {
+  const isBody = (shape: WorkplaneShape) => !shape.hole && !isNonSolidShape(shape);
+  const bodies = sources.some(isBody);
+  return sources.map((shape) => {
+    if (bodies && !isBody(shape)) return null;
+    return (turned ? turnedFootprint((visit) => forEachFramingWorldPoint(shape, visit)) : null) ?? boxFootprint(boundsForShapesOfVertices([shape]));
+  });
 }
 
 /** The pattern's settings with a fit to a body worked out into spacings; the body gone, they stay as they are. */
@@ -2372,13 +2376,23 @@ function arraySettingsResolved(settings: ArraySettings, sources: WorkplaneShape[
  * along the row, over the grid or turned around the circle centre. The originals stay put.
  */
 function arrayCopies(sources: WorkplaneShape[], asked: ArraySettings): WorkplaneShape[] {
+  return arrayPlacedCopies(sources, asked).copies;
+}
+
+/** The copies of a pattern, and where each stands seen from its original. */
+function arrayPlacedCopies(sources: WorkplaneShape[], asked: ArraySettings): { copies: WorkplaneShape[]; placements: ArrayPlacement[] } {
+  const placements: ArrayPlacement[] = [];
   const settings = arrayWithGap(asked, arrayPieceSize(sources));
   if (settings.mode === "grid") {
     // Each repeat copied as one set, so a lid, insert or rib repeated with its body is that copy's (Antigravity round 29).
     // Layers one above the other (#2740): the whole grid again, lifted; the first layer is the plain grid.
     const cells = [{ dx: 0, dz: 0 }, ...gridOffsets(settings)];
-    return arrayLayerLifts(settings).flatMap((lift, layer) => cells.flatMap(({ dx, dz }, cell) => (layer === 0 && cell === 0 ? [] : cloneWorkplaneShapesWithFreshIds(sources, "copy")
-      .map((clone) => ({ ...clone, x: clone.x + dx, z: clone.z + dz, elevation: lift ? (clone.elevation ?? 0) + lift : clone.elevation })))));
+    const copies = arrayLayerLifts(settings).flatMap((lift, layer) => cells.flatMap(({ dx, dz }, cell) => (layer === 0 && cell === 0 ? [] : cloneWorkplaneShapesWithFreshIds(sources, "copy")
+      .map((clone, at) => {
+        placements.push({ at, degrees: 0, dx, dy: lift, dz });
+        return { ...clone, x: clone.x + dx, z: clone.z + dz, elevation: lift ? (clone.elevation ?? 0) + lift : clone.elevation };
+      }))));
+    return { copies, placements };
   }
   // A circle may be several concentric rings (#2774); a row is one run of `count` pieces.
   const rings = settings.mode === "circle" ? arrayRings(settings).rings : [{ shift: 0, count: clampArrayCount(settings.count) }];
@@ -2398,11 +2412,13 @@ function arrayCopies(sources: WorkplaneShape[], asked: ArraySettings): Workplane
     sources.forEach((_source, at) => {
       const clone = clones[at]!;
       if (index === 0) {
+        placements.push({ at, degrees: 0, dx: out.x, dy: lift, dz: out.z });
         copies.push({ ...clone, x: clone.x + out.x, z: clone.z + out.z, elevation: (clone.elevation ?? 0) + lift });
         return;
       }
       if (settings.mode === "row") {
         const { dx, dy, dz } = rowOffset(settings, index);
+        placements.push({ at, degrees: 0, dx, dy, dz });
         copies.push({ ...clone, x: clone.x + dx, z: clone.z + dz, elevation: (clone.elevation ?? 0) + dy });
         return;
       }
@@ -2414,6 +2430,7 @@ function arrayCopies(sources: WorkplaneShape[], asked: ArraySettings): Workplane
       if (!settings.rotateCopies) {
         const turned = rotateAroundVertical(clone, center, degrees);
         const next = moveAlongRadius(turned, center, degrees, radiusChange);
+        placements.push({ at, degrees: 0, dx: next.x + out.x - clone.x, dy: rise, dz: next.z + out.z - clone.z });
         copies.push({ ...clone, x: next.x + out.x, z: next.z + out.z, elevation: (clone.elevation ?? 0) + rise });
         return;
       }
@@ -2426,10 +2443,11 @@ function arrayCopies(sources: WorkplaneShape[], asked: ArraySettings): Workplane
       const lifted = rise || radiusChange || shift
         ? canonicalizeShape({ ...rotated, x: placed.x + out.x, z: placed.z + out.z, elevation: (rotated.elevation ?? 0) + rise })
         : rotated;
+      placements.push({ at, degrees, dx: placed.x + out.x - rotated.x, dy: rise, dz: placed.z + out.z - rotated.z });
       copies.push(canonicalizeShape(bakeShapeTransformIntoMesh(lifted)));
     });
   }
-  return copies;
+  return { copies, placements };
 }
 
 
@@ -5886,13 +5904,21 @@ export function LayerlingEditor({
     return measuredForView(() => boundsForCuboids((anchor ? [anchor] : measuredOf(selectedShapes)).map((shape) => alignBounds(shape, alignAxes))));
   }, [alignAxes, alignMode, alignSelection, effectiveAlignAnchorId, selectedShapes]);
   // The copies a pattern would add, shown on the workplane until "Create".
-  const arrayPreview = useMemo(
-    () => (arrayTool && selectedShapes.length > 0 ? measuredForView(() => arrayCopies(selectedShapes, arraySettingsResolved(arrayTool, selectedShapes, shapes))) : null),
+  const arrayPlaced = useMemo(
+    () => (arrayTool && selectedShapes.length > 0 ? measuredForView(() => arrayPlacedCopies(selectedShapes, arraySettingsResolved(arrayTool, selectedShapes, shapes))) : null),
     [arrayTool, selectedShapes, shapes],
   );
+  const arrayPreview = arrayPlaced?.copies ?? null;
+  // How large the whole pattern gets (#3073): the originals are measured once, not at every step of a slider.
+  const arrayOpen = arrayTool !== null;
+  const arrayTurns = arrayTool?.mode === "circle" && arrayTool.rotateCopies;
+  const arrayFootprintsShown = useMemo(
+    () => (arrayOpen && selectedShapes.length > 0 ? measuredForView(() => arrayFootprints(selectedShapes, arrayTurns)) : null),
+    [arrayOpen, arrayTurns, selectedShapes],
+  );
   const arraySize = useMemo(
-    () => (arrayPreview ? measuredForView(() => arrayOverallSize([...selectedShapes, ...arrayPreview])) : null),
-    [arrayPreview, selectedShapes],
+    () => (arrayPlaced && arrayFootprintsShown && arrayTool ? arrayOverallSize(arrayFootprintsShown, arrayPlaced.placements, { x: arrayTool.centerX, y: arrayTool.centerY }) : null),
+    [arrayFootprintsShown, arrayPlaced, arrayTool],
   );
   // An own shape (#1235): the shape from the scene a hole pattern repeats, as it stands now.
   const holePatternCustom = useMemo(
