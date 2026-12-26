@@ -52,6 +52,8 @@ describe("the AI reads the measures a body was built with", () => {
     if (shape.profileBarType === "insert") shown.profileBarRadius = profileBarLayout({ ...shape, width: 20 }).radius;
     const own = Object.keys(told).filter((key) => /^(corrugated|profileBar)/.test(key) && typeof told[key] === "number");
     expect(own.length).toBeGreaterThan(1);
+    // Nor is one the properties show left out.
+    expect(Object.keys(shown).filter((key) => /^(corrugated|profileBar)/.test(key) && key !== "profileBarClearance" && !own.includes(key))).toEqual([]);
     for (const key of own) {
       expect(shown, key).toHaveProperty(key);
       expect(Math.abs(Number(told[key]) - shown[key]), `${key}: ${told[key]} / ${shown[key]}`).toBeLessThan(0.011);
