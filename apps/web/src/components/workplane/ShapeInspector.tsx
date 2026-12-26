@@ -764,8 +764,8 @@ import { FinishRows } from "@/components/workplane/FinishRows";
 import { canToggleGroupColors, groupShowsPartColors, multicolorByHand } from "@/lib/groupColors";
 import { rememberGroupMulticolor } from "@/lib/groupColorsMemory";
 import { groupCanKeepParts, offersGroupResize } from "@/lib/groupScale";
-import { carryShapePivot, heightPatchKeepingBase, shapePivotFromWorld, shapePivotOrCentre, shapePivotWorld, type PivotPoint } from "@/lib/rotationPivot";
-import { quaternionForShape, signedDegrees } from "@/lib/geometryRotation";
+import { carryShapePivot, shapePivotFromWorld, shapePivotOrCentre, shapePivotWorld, type PivotPoint } from "@/lib/rotationPivot";
+import { signedDegrees } from "@/lib/geometryRotation";
 import { isPlainMeasure, measureRuns, orientedMeasures, withOrientedMeasures, type MeasureField } from "@/lib/orientedMeasures";
 import { shapeIsTurned } from "@/lib/rotationPivot";
 import { rememberTubeTyped, tubeAfterTyped, tubeInnerDiameter, tubeKeptMeasure, tubeTyped, type TubeMeasure } from "@/lib/tubeDiameters";
@@ -6849,7 +6849,7 @@ function getShapePropertiesWithAppLimits(
       { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setDepth },
       { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setWidth },
       { id: "shapedEdge", label: t("prop.shapedEdge"), value: Math.round(edge * 1e4) / 1e4, min: MIN_SHAPE_SIZE, max: 160, hint: t("prop.shapedEdgeHint"), onChange: (value) => onUpdate(shapedCylinderPatch(shape, {}, value)) },
-      { id: "shapedTop", label: t("prop.shapedTop"), value: built(bulges.top, plan.top), min: range.top.min, max: range.top.max, step: 0.1, hint: t("prop.shapedTopHint"), onChange: (shapedTop) => onUpdate(shapedInspectorBulgePatch(shape, { shapedTop }, "top", edge)) },
+      { id: "shapedTop", label: t("prop.shapedTop"), value: built(bulges.top, plan.top), min: range.top.min, max: range.top.max, step: 0.1, hint: t("prop.shapedTopHint"), onChange: (shapedTop) => apply({ shapedTop }) },
       {
         type: "select",
         id: "shapedBottomMode",
@@ -6858,9 +6858,9 @@ function getShapePropertiesWithAppLimits(
         options: SHAPED_BOTTOM_MODES.map((mode) => ({ value: mode, label: t(`shapedBottomMode.${mode}`) })),
         hint: t("prop.shapedBottomModeHint"),
         // By itself again the bottom starts where the other two had it.
-        onChange: (value) => onUpdate(shapedInspectorBulgePatch(shape, { shapedBottomMode: normalizeShapedBottomMode(value), shapedBottom: bulges.bottom }, "bottom", edge)),
+        onChange: (value) => apply({ shapedBottomMode: normalizeShapedBottomMode(value), shapedBottom: bulges.bottom }),
       },
-      { id: "shapedBottom", label: t("prop.shapedBottom"), value: built(bulges.bottom, plan.bottom), min: range.bottom.min, max: range.bottom.max, step: 0.1, disabled: bulges.mode !== "own", hint: t(bulges.mode === "own" ? "prop.shapedBottomHint" : "prop.shapedBottomTiedHint"), onChange: (shapedBottom) => onUpdate(shapedInspectorBulgePatch(shape, { shapedBottom }, "bottom", edge)) },
+      { id: "shapedBottom", label: t("prop.shapedBottom"), value: built(bulges.bottom, plan.bottom), min: range.bottom.min, max: range.bottom.max, step: 0.1, disabled: bulges.mode !== "own", hint: t(bulges.mode === "own" ? "prop.shapedBottomHint" : "prop.shapedBottomTiedHint"), onChange: (shapedBottom) => apply({ shapedBottom }) },
       { id: "shapedTopRim", label: t("prop.shapedTopRim"), value: rims.top, min: 0, max: Math.max(rims.top, rimMax(rims.bottom)), step: 0.1, hint: t("prop.shapedRimHint"), onChange: (shapedTopRim) => apply({ shapedTopRim }) },
       { id: "shapedBottomRim", label: t("prop.shapedBottomRim"), value: rims.bottom, min: 0, max: Math.max(rims.bottom, rimMax(rims.top)), step: 0.1, hint: t("prop.shapedRimHint"), onChange: (shapedBottomRim) => apply({ shapedBottomRim }) },
       { type: "toggle", id: "shapedOpening", label: t("prop.shapedOpening"), value: wall !== undefined, onChange: (on) => apply({ shapedWall: on ? Math.min(DEFAULT_SHAPED_WALL, wallMax) : 0 }) },
@@ -18060,21 +18060,4 @@ export function SelectionInspector({
     </aside>
     </ShapeTargetContext.Provider>
   );
-}
-
-/**
- * Inspector bulge change on a Shaped Cylinder: upright bodies keep standing on the plate, while turned-over or tilted
- * ones hold the opposite face in place (matching `bulgeHandlePatch`), so increasing the world-top bulge does not push
- * the body down into the plate.
- */
-export function shapedInspectorBulgePatch(
-  shape: WorkplaneShape,
-  patch: Partial<ShapedCylinderFields>,
-  side: "top" | "bottom",
-  edge = shapedEdgeHeight(shape),
-): Partial<WorkplaneShape> {
-  const next = shapedCylinderPatch(shape, patch, edge);
-  const q = quaternionForShape(shape);
-  if (1 - 2 * (q.x * q.x + q.z * q.z) > 1 - 1e-6) return next;
-  return heightPatchKeepingBase(shape, next, (side === "top") === !shape.mirrorY ? "base" : "top");
 }
