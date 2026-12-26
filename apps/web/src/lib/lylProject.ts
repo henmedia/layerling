@@ -3542,8 +3542,10 @@ function archivePaintStrokes(files: ArchiveFiles, record: LylAssetRecordV1, labe
     } catch {
       // Not a list of strokes either.
     }
-    if (!Array.isArray(read) || read.length > PAINT_MAX_STORED_STROKES || !read.every(normalizePaintStroke)) throw new Error(`Object '${label}' has damaged paint`);
-    strokes = read as PaintStroke[];
+    if (!Array.isArray(read) || read.length > PAINT_MAX_STORED_STROKES) throw new Error(`Object '${label}' has damaged paint`);
+    const normalized = paintInHexColors(read as PaintStroke[]);
+    if (!normalized.every(normalizePaintStroke)) throw new Error(`Object '${label}' has damaged paint`);
+    strokes = normalized as PaintStroke[];
     for (const stroke of strokes) soundStoredStrokes.add(stroke);
     known.set(record.path, strokes);
   }
@@ -3565,12 +3567,12 @@ function restorePaint(definition: Record<string, unknown>, formatVersion: number
   }
   if (formatVersion < LYL_PAINT_FILES_FORMAT_VERSION) throw new Error(`Project format ${formatVersion} does not carry paint in files`);
   if (paint.length > PAINT_MAX_STORED_STROKES) throw new Error(`Object '${label}' has too many paint strokes`);
-  definition.paint = paint.flatMap((stroke) => {
+  definition.paint = paintInHexColors(paint.flatMap((stroke) => {
     if (!isFile(stroke)) return [stroke];
     const record = typeof stroke.strokesAssetId === "string" ? assetById.get(stroke.strokesAssetId) : undefined;
     if (!record || record.kind !== "paint") throw new Error(`Object '${label}' is missing some of its paint`);
     return files[record.path] ? archivePaintStrokes(files, record, label) : [];
-  });
+  }));
 }
 
 /** With `listed` (lylPackageFitsItsDirectory) only how long each file is is known of all; `files` holds those kept without deflate. */
