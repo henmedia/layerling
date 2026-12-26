@@ -30,14 +30,14 @@ afterEach(close);
 const asset = (id: string) => (Object.values(catalog) as unknown[]).flatMap((entry) => (Array.isArray(entry) ? entry : [entry])).find((entry) => (entry as { id?: string; kind?: string } | null)?.id === id && (entry as { kind?: string }).kind) as Parameters<typeof catalog.makeShapeFromAsset>[0];
 const make = (id: string, fields: ShapeCustomization = {}, patch: Partial<WorkplaneShape> = {}) => canonicalizeShape({ ...catalog.makeShapeFromAsset(asset(id), undefined, fields), id: "part", ...patch } as WorkplaneShape);
 
-function open(start: WorkplaneShape, lock = false, saved: typeof DEFAULT_WORKPLANE_WORKSPACE.shapeCustomizations = {}) {
+function open(start: WorkplaneShape, lock = false, saved: typeof DEFAULT_WORKPLANE_WORKSPACE.shapeCustomizations = {}, ws: Partial<typeof DEFAULT_WORKPLANE_WORKSPACE> = {}) {
   if (root) close();
   latest = start;
   function Panel() {
     const [shape, setShape] = useState(start);
     latest = shape;
     return createElement(inspector.ShapeInspector, {
-      shape, snap: 1, snapOpen: false, workspace: { ...DEFAULT_WORKPLANE_WORKSPACE, shapeCustomizations: saved },
+      shape, snap: 1, snapOpen: false, workspace: { ...DEFAULT_WORKPLANE_WORKSPACE, ...ws, shapeCustomizations: saved },
       onUpdate: (patch: Partial<WorkplaneShape>, options?: ShapeInspectorUpdateOptions) => setShape((now) => canonicalizeShape({ ...now, ...patchFromInspector(now, patch, options, lock, null) } as WorkplaneShape)),
       onSnapChange: vi.fn(), onSnapOpenChange: vi.fn(),
     });
@@ -46,7 +46,7 @@ function open(start: WorkplaneShape, lock = false, saved: typeof DEFAULT_WORKPLA
   document.body.appendChild(host);
   root = createRoot(host);
   act(() => root!.render(createElement(Panel)));
-  for (const header of host.querySelectorAll<HTMLElement>('.property-card-header[aria-expanded="false"]')) act(() => header.click());
+  for (const header of host.querySelectorAll<HTMLElement>('.property-card-header[aria-expanded="false"], .property-section-header[aria-expanded="false"]')) act(() => header.click());
 }
 
 const setValue = (input: HTMLInputElement | HTMLSelectElement, value: string) => {
@@ -266,5 +266,33 @@ describe("audit gp35-50 (7): RangeProperty drops its arrow-stepped draft when di
     show(45, true);
     show(45, false);
     expect(input().value).toBe("5");
+  });
+});
+
+describe("audit gp35-50 (8): skadisScrewSpacing steps cleanly across its 0..60 mm gap without jumping on blur", () => {
+  it.each([
+    ["mm", { units: "Metric (Default)" as const, scale: "1:1 (millimeters)" }, "60"],
+    ["cm", { units: "Metric (Default)" as const, scale: "1:10 (centimeters)" }, "6"],
+    ["in-dec", { units: "Imperial" as const, scale: "1:1 (inches)", inchFormat: "decimal" as const }, "2.36"],
+    ["in-frac", { units: "Imperial" as const, scale: "1:1 (inches)", inchFormat: "fraction" as const }, "2 23/64"],
+  ])("ArrowUp from 0 in %s shows %s immediately and stays the same on blur", (_label, ws, expected) => {
+    open(make("skadisBoard"), false, {}, ws);
+    const input = field("skadisScrewSpacing");
+    act(() => input.focus());
+    act(() => { input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true })); });
+    expect(input.value).toBe(expected);
+    act(() => input.blur());
+    expect(field("skadisScrewSpacing").value).toBe(expected);
+    expect(latest.skadisScrewSpacing).toBe(60);
+  });
+
+  it("ArrowDown from 60 mm shows 0 immediately", () => {
+    open(make("skadisBoard", { skadisScrewSpacing: 60 }));
+    const input = field("skadisScrewSpacing");
+    act(() => input.focus());
+    act(() => { input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })); });
+    expect(input.value).toBe("0");
+    act(() => input.blur());
+    expect(latest.skadisScrewSpacing).toBeUndefined();
   });
 });

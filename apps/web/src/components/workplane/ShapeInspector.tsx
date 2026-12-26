@@ -2678,6 +2678,7 @@ function skadisPartProperties(
         min: 0,
         max: MAX_SKADIS_SCREW_SPACING,
         step: 10,
+        gap: { from: 0, to: MIN_SKADIS_SCREW_SPACING, typedUp: true },
         hint: t("skadis.screwSpacingHint", { screws: layout.screws.length }),
         // Below the least spacing the value goes to 60 coming up from 0 and to 0 (corners only) coming down from 60, so
         // the stepper and the slider reach both.
