@@ -699,14 +699,15 @@ async function writeIntoBackupFolder(name: string, kind: FileBackupKind, bytes: 
   if (!folder) return "none";
   try {
     if (folder.queryPermission && (await folder.queryPermission({ mode: "readwrite" })) !== "granted") return "noPermission";
-    await writeBackupFile(folder, folderBackupName(name, at, kind), bytes, guard);
+    const written = folderBackupName(name, at, kind);
+    await writeBackupFile(folder, written, bytes, guard);
     if (guard.gaveUp) return "failed";
     // Only names this pattern made are counted and removed; anything else in the folder stays, and an empty file
     // keeps no place.
     if (folder.keys) {
       try {
         const { names, empty } = await folderNames(folder, (fileName) => isFolderBackupOf(fileName, name, kind));
-        for (const old of folderBackupsToRemove(names, name, kind, keep, empty)) {
+        for (const old of folderBackupsToRemove(names, name, kind, keep, empty, written)) {
           if (guard.gaveUp) return "failed";
           await folder.removeEntry(old).catch(() => undefined);
         }
@@ -739,14 +740,15 @@ export async function writeFullBackupIntoFolder(zip: Blob, at: Date = new Date()
     if (!folder) return "none";
     try {
       if (folder.queryPermission && (await folder.queryPermission({ mode: "readwrite" })) !== "granted") return "noPermission";
-      await writeBackupFile(folder, fullBackupFolderName(at, complete), zip, guard);
+      const written = fullBackupFolderName(at, complete);
+      await writeBackupFile(folder, written, zip, guard);
       if (guard.gaveUp) return "failed";
       // Only names this pattern made are counted and removed; anything else in the folder stays, and an empty file
       // keeps no place.
       if (folder.keys) {
         try {
           const { names, empty } = await folderNames(folder, isFullBackupFolderName);
-          for (const old of fullBackupsToRemove(names, undefined, empty)) {
+          for (const old of fullBackupsToRemove(names, undefined, empty, written)) {
             if (guard.gaveUp) return "failed";
             await folder.removeEntry(old).catch(() => undefined);
           }

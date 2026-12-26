@@ -837,6 +837,21 @@ function writeReplacedSidecars(projectId: string, restored: LylRestoredProject) 
   writeTape(projectId, restored.tapeMeasurements ?? null);
 }
 
+/**
+ * The same for a design brought back from its stored package: what still stands beside it here is newer and stays, what is
+ * missing comes from the package. The next save packs what stands here, so what is not put back would be gone for good.
+ */
+function writeMissingSidecars(projectId: string, restored: LylRestoredProject) {
+  if (restored.view && !readDesignView(projectId)) writeDesignView(projectId, restored.view);
+  if (restored.savedViews && !readSavedViews(projectId).some(Boolean)) writeSavedViews(projectId, restored.savedViews);
+  if (restored.selectionSets && !readSelectionSets(projectId).length) writeSelectionSets(projectId, restored.selectionSets);
+  const { number, revision, dimensions } = readDesignDrawingInfo(projectId);
+  if (restored.drawingInfo && !number && !revision && !dimensions?.length) writeDesignDrawingInfo(projectId, restored.drawingInfo);
+  if (restored.description && !readDesignDescription(projectId)) writeDesignDescription(projectId, restored.description);
+  if (restored.cornerRulers && !readCornerRulers(projectId).length) writeCornerRulers(projectId, restored.cornerRulers);
+  if (restored.tapeMeasurements && !readTape(projectId)) writeTape(projectId, restored.tapeMeasurements);
+}
+
 /** What a design has beside its scene here (lib/serverDesignParts.ts). */
 function sidesHere(project: DashboardProject): DesignSides {
   return designSidesOf({
@@ -1194,6 +1209,7 @@ async function recoverOrphanedProjects(listed: DashboardProject[]): Promise<Dash
     try {
       const { importLylProject } = await loadLylProject();
       const restored = await importLylProject(bytes);
+      writeMissingSidecars(projectId, restored);
       const updatedAt = Number.isFinite(restored.modifiedAt) ? restored.modifiedAt : (record.updatedAt ?? Date.now());
       recovered.push({
         id: projectId,
