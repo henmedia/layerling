@@ -4,6 +4,7 @@
  * tested on their own. The keys are a choice of this browser, kept in its storage like the theme.
  */
 
+import { keepsLetterKeys } from "@/lib/editorKeyTargets";
 import { pressedKey } from "@/lib/keyPressed";
 import { mergedLibraryId } from "@/lib/favoriteTools";
 
@@ -248,7 +249,8 @@ function isTextEntry(target: EventTarget | null) {
 
 /**
  * Runs the command on a key of your own, if the key is one: the editor's toolbar calls this for every key, before
- * anything else sees it. It keeps out of the way where the editor's own keys do - in a text field, behind a window
+ * anything else sees it. It keeps out of the way where the editor's own keys do - in a text field, in a list or window
+ * that keeps the letters typed in it (the fonts, the patterns, the list of updates), behind a window
  * that holds the keys (any open dialog marked aria-modal), behind the project overview, while `blocked` (a body is
  * being split), while the shortcut list waits for a key - and for a key whose command is not there now (a command of
  * the other mode, a shape that is gone). Otherwise the key is stopped, so nothing else answers it as well, and the
@@ -260,7 +262,7 @@ export function runCustomShortcutKey<T extends RunnableCommand>(
   options: { blocked?: boolean; unavailable?: (command: T) => void; allowed?: (id: string) => boolean } = {},
 ): boolean {
   if (event.repeat || event.isComposing || recording || options.blocked) return false;
-  if (isTextEntry(event.target)) return false;
+  if (isTextEntry(event.target) || keepsLetterKeys(event)) return false;
   if (typeof document !== "undefined") {
     if (document.querySelector('[aria-modal="true"]')) return false;
     const stage = document.querySelector(".editor-stage");

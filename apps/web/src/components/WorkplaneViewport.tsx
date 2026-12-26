@@ -12809,6 +12809,8 @@ export function WorkplaneViewport({
         resetPlacementWorkplane();
       } else if (!editsHeld && !dragging && key === "w" && !event.ctrlKey && !event.metaKey) {
         event.preventDefault();
+        // Held, a key that switches something would switch it on and off again with every repeat; so too below.
+        if (event.repeat) return;
         if (!event.shiftKey || !setPlacementWorkplaneAtSelection()) togglePlacementWorkplane();
       } else if (key === "f" && (event.ctrlKey || event.metaKey || event.altKey)) {
         // Ctrl+F is the browser's search and Alt+F its menu: not ours to take.
@@ -12828,14 +12830,16 @@ export function WorkplaneViewport({
         lookOntoWorkplane();
       } else if (key === "o" && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
         event.preventDefault();
-        toggleProjection();
+        if (!event.repeat) toggleProjection();
       } else if (key === "q" && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
         event.preventDefault();
+        if (event.repeat) return;
         const visible = dimensionsHiddenRef.current;
         showDimensions(visible);
         onNotice?.(t(visible ? "camera.dimensionsShown" : "camera.dimensionsHidden"));
       } else if (key === "q" && event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) {
         event.preventDefault();
+        if (event.repeat) return;
         const hidden = !handlesHiddenRef.current;
         setHandlesOff(hidden);
         if (!hidden) setDetail("editor", "handles", true);

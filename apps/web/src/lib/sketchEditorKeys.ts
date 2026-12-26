@@ -36,6 +36,8 @@ export function handleSketchEditorKey(event: KeyboardEvent, actions: SketchEdito
     event.preventDefault();
     action();
   };
+  /** Once per press, as in 3D (heldKeys.ts): held, the key would add a copy or switch back with every repeat. */
+  const runOnce = (action: () => void) => run(event.repeat ? () => undefined : action);
 
   if (event.key === "Escape") {
     // A crop, a calibration or the mirror panel that closes with this key is all it does.
@@ -49,16 +51,16 @@ export function handleSketchEditorKey(event: KeyboardEvent, actions: SketchEdito
     else if (key === "y" && !event.shiftKey) run(actions.redo);
     else if (key === "c" && !event.shiftKey) run(actions.copy);
     else if (key === "x" && !event.shiftKey) run(actions.cut);
-    else if (key === "v" && !event.shiftKey) run(actions.paste);
-    else if (key === "d" && !event.shiftKey) run(actions.duplicate);
+    else if (key === "v" && !event.shiftKey) runOnce(actions.paste);
+    else if (key === "d" && !event.shiftKey) runOnce(actions.duplicate);
     else if (key === "a" && !event.shiftKey) run(actions.selectAll);
-    else if (key === "l" && !event.shiftKey) run(actions.toggleLock);
-    else if (key === "i" && !event.shiftKey) run(actions.addImage);
+    else if (key === "l" && !event.shiftKey) runOnce(actions.toggleLock);
+    else if (key === "i" && !event.shiftKey) runOnce(actions.addImage);
     else if (SKETCH_SWALLOWED_CTRL_KEYS.has(key)) event.preventDefault();
   } else if (!shortcut && !event.altKey) {
     // By the letter, as every other key (a layout in another script is already read by the key's place).
     if (key === "r") run(actions.rotate45);
     // Shift+N shows or hides the notes, as in 3D; N alone places one.
-    else if (key === "n") run(event.shiftKey ? actions.toggleNotes : actions.toggleNoteTool);
+    else if (key === "n") runOnce(event.shiftKey ? actions.toggleNotes : actions.toggleNoteTool);
   }
 }

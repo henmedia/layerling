@@ -1501,7 +1501,9 @@ export function SecondaryToolbar({
     // (Antigravity, round 29): the ribbon decides, as it does for the favourites.
     return buildAllPaletteCommands().filter((command) => commandOfferedRef.current(command.id)).map((command) => {
       const shown = ownKeys[command.id] ? { ...command, shortcut: ownKeys[command.id].combo } : command;
-      return historyViewActive && !HISTORY_VIEW_COMMANDS.has(command.id)
+      // A view that is on can still be left there.
+      const leavesView = command.active && (command.id === "view-preview" || command.id === "view-presentation");
+      return historyViewActive && !leavesView && !HISTORY_VIEW_COMMANDS.has(command.id)
         ? { ...shown, enabled: false, reason: t("editor.needs.historyView") }
         : shown;
     });

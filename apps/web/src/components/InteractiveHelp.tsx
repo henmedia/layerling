@@ -12,8 +12,10 @@ import { getLanguage, t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 
-/** What stays itself while the mode is on: the window and the button that leaves the mode. */
-const EXEMPT = "[data-help-window], [data-help-exempt]";
+/** The list of updates: it holds no tool, only text to read beside the mode, so it scrolls, opens its links and closes. */
+const UPDATES = ".whats-new-window";
+/** What stays itself while the mode is on: the window, the button that leaves the mode and the list of updates. */
+const EXEMPT = `[data-help-window], [data-help-exempt], ${UPDATES}`;
 
 /** The events that would start or finish an action of the program; the mode keeps them from it. */
 const BLOCKED_POINTER_EVENTS = ["pointerdown", "pointerup", "mousedown", "mouseup", "dblclick", "auxclick", "contextmenu", "dragstart"] as const;
@@ -158,7 +160,8 @@ export function InteractiveHelp({ onExit }: { onExit: () => void }) {
         document.body.classList.remove("help-void");
         return;
       }
-      const under = elementAt(event.clientX, event.clientY, document.elementFromPoint(event.clientX, event.clientY));
+      const top = document.elementFromPoint(event.clientX, event.clientY);
+      const under = top?.closest(EXEMPT) ? top : elementAt(event.clientX, event.clientY, top);
       if (!under || under.closest(EXEMPT)) {
         setHover(null);
         document.body.classList.remove("help-void");
@@ -173,6 +176,8 @@ export function InteractiveHelp({ onExit }: { onExit: () => void }) {
     const keys = (event: KeyboardEvent) => {
       // A dialog keeps its keys, Esc too: it closes the dialog first, the next Esc leaves the mode.
       if (modalHoldsKeys()) return;
+      // Nor does the list of updates while it has the focus: Esc closes it first.
+      if (event.target instanceof Element && event.target.closest(UPDATES)) return;
       const { action, quiet } = helpKeyAction(event);
       if (action === "exit") {
         // An Escape already taken by a menu opened before help started (e.g. language or theme list) closes only that menu.

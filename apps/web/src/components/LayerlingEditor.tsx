@@ -43,6 +43,7 @@ import { bentTubeNaturalDimensions, normalizedBentTubeFields } from "@/lib/bentT
 import { GRIDFINITY_LABEL_OUTSIDE_KEYS, GRIDFINITY_SWALLOWTAIL_KEY_THICKNESS, MIN_GRIDFINITY_STRIP, gridfinityHasLabelText, gridfinityOutlineFit, gridfinityOutlineFromLoops, gridfinityOutlineToPlate, gridfinityPlan, gridfinityPlateFlat, gridfinityPlatePieceClips, gridfinityPlateSplitsWithClips, gridfinityPlateSplitsWithPuzzle, gridfinityPlatePieceKeys, gridfinityPaddingStripShapes, gridfinityPlatePieces, gridfinityPlateSplit, gridfinityPaddingStrips, gridfinityPlateToWorld, gridfinitySceneWithKeys, gridfinitySceneWithLabels, gridfinitySwapLabels, gridfinityLabelOutsideSlot, gridfinityLabelOutsideSet, gridfinitySceneWithPieces, gridfinitySwallowtailKeyCount, gridfinitySwallowtailKeyProfile, gridfinitySwallowtailKeys, GRIDFINITY_CLIP_LENGTH, MAX_GRIDFINITY_CLIP_COUNT, gridfinityClipCount, gridfinityClipProfile, gridfinityClips, gridfinitySceneWithClips } from "@/lib/gridfinityGeometry";
 import { gridfinityLabelLayout, gridfinityLabelSlot, gridfinityLabelWithText, gridfinityLabelsToFollow, gridfinityLabelsTooLow, gridfinitySceneWithLabelsFollowed, gridfinitySwapLabelPlateSizes, gridfinitySwapLabelPlates, gridfinitySwapLabelShapes } from "@/lib/gridfinitySwapLabelShapes";
 import { shellWallsSource } from "@/components/workplane/ShellWallsOverlay";
+import { heldKeyIsDone } from "@/lib/heldKeys";
 import { clearPendingHistoryMeshRelief } from "@/lib/historyMeshRelief";
 import { clearDecodedImagePlates, forgetGroupDisplayMeshes } from "@/components/workplane/viewportShapeObjects";
 import { coloredGroupAsPaintedBody, lostItsColors, meshExportFileInColors as meshExportFileOffThread, movesEveryFace, readyForGroupColors, separateMeshPartsInColors as separateMeshParts, splitShapesByPlaneInColors as splitShapesByPlaneOffThread, withGroupColorBack, withGroupColorsAsPaint, withPaintedColorBack, withPaintSince } from "@/components/workplane/groupColorsAsPaint";
@@ -4004,7 +4005,8 @@ export function LayerlingEditor({
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "F1" || !event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || editorEditKeysHeld()) return;
       event.preventDefault();
-      toggleInteractiveHelp();
+      // Held, the key would switch the mode on and off again with every repeat.
+      if (!event.repeat) toggleInteractiveHelp();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -4554,7 +4556,8 @@ export function LayerlingEditor({
   /** Whether a view can come now: in the 3D view or in an open sketch (Discussion #2954), not behind the start page. */
   const viewModeAllowedRef = useRef(true);
   const setViewModeRef = useRef<(next: ViewMode | null) => ViewMode | null>(viewMode.set);
-  setViewModeRef.current = (next) => (next !== null && !viewModeAllowedRef.current ? viewModeRef.current : viewMode.set(next));
+  // Not in the history view, whose bar the presentation would take away; a view that is on can still be left there.
+  setViewModeRef.current = (next) => (next !== null && (!viewModeAllowedRef.current || historyViewStateRef.current) ? viewModeRef.current : viewMode.set(next));
   // The presentation's turntable: the view turns slowly round the model until T, the button or the end of the presentation.
   const [turntable, setTurntable] = useState(false);
   const turntableRef = useRef(false);
@@ -4570,7 +4573,10 @@ export function LayerlingEditor({
       if (asked && (viewModeAllowedRef.current || viewModeRef.current)) {
         event.preventDefault();
         event.stopPropagation();
-        if (!event.repeat) setViewModeRef.current(nextViewMode(viewModeRef.current, asked));
+        if (event.repeat) return;
+        const next = nextViewMode(viewModeRef.current, asked);
+        if (next !== null && historyViewStateRef.current) setNotice(t("editor.needs.historyView"));
+        else setViewModeRef.current(next);
         return;
       }
       // T in the presentation starts or stops the turntable; outside it the key stays the editor's.
@@ -29267,6 +29273,7 @@ export function LayerlingEditor({
         if (params.turntable !== undefined && typeof params.turntable !== "boolean") throw new Error("turntable must be true or false");
         // Checked before the view changes, so a refused call leaves the editor as it was (Antigravity, review of the turntable).
         const askedMode = asked === undefined ? viewModeRef.current : asked === "off" ? null : asked;
+        if (askedMode !== null && askedMode !== viewModeRef.current && historyViewStateRef.current) throw new Error('The history view is open. Close it with layerling_set_history_view (open: false) before switching the preview or the presentation on; mode "off" works there.');
         if (params.turntable === true && sketchActiveRef.current) throw new Error("The turntable turns in the presentation of the 3D view only; a sketch is flat.");
         if (params.turntable === true && askedMode !== "presentation") throw new Error("The turntable turns in the presentation only: ask for mode presentation as well.");
         const save = params.save;
@@ -32537,7 +32544,13 @@ export function LayerlingEditor({
           // An Escape that closed a menu (language, theme, a favourite's) leaves the history view open, as in the editor.
           if (escapeWasHandled(event)) return;
           event.preventDefault();
-          closeHistoryView();
+          // A window opened there (export, attachments) closes first, as in the editor.
+          if (topPanel) setTopPanel(null);
+          else closeHistoryView();
+        } else if (shortcut && key === "e" && !event.shiftKey && !event.altKey) {
+          // Export works in the history view, so its key does too.
+          event.preventDefault();
+          if (!event.repeat) setTopPanel((panel) => (panel === "export" ? null : "export"));
         } else if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
           event.preventDefault();
           stepHistoryView(-1);
@@ -32793,6 +32806,11 @@ export function LayerlingEditor({
       // editor's own Ctrl keys are kept from the browser (bookmark, history, find) as they are otherwise.
       if (projectInteractionActiveRef.current) {
         if (shortcut && !event.altKey && ["c", "x", "d", "a", "b", "g", "l", "h", "e", "i", "y", "z"].includes(key)) event.preventDefault();
+        return;
+      }
+
+      if (heldKeyIsDone(event, key)) {
+        event.preventDefault();
         return;
       }
 

@@ -121,6 +121,19 @@ function goesAPageBackOrForward(event: KeyboardEvent) {
 /** What stops its keys without being a dialog: the interactive help's window, the pattern and font lists, a grip in the object list, the drawing board, the cards of what is new. */
 const KEEPS_ITS_KEYS = "[data-help-window], .pattern-picker, .font-picker-button, .font-picker-list, .outliner-drag-handle, .vase-drawing-window, .whats-new-window";
 
+/** Those of them that stop letters, digits and function keys as well (the grips in the object list keep their arrows only). */
+const KEEPS_LETTER_KEYS = "[data-help-window], .font-picker-button, .font-picker-list, .vase-drawing-window, .whats-new-window";
+
+/**
+ * Whether the part with the focus keeps this key from the editor. Its own listener comes too late for a key of your own,
+ * which is taken before anything else sees it: a letter typed to jump in the list of fonts ran a command.
+ */
+export function keepsLetterKeys(event: Pick<KeyboardEvent, "target" | "ctrlKey" | "metaKey">) {
+  if (typeof Element === "undefined" || !(event.target instanceof Element)) return false;
+  // The pattern list lets the shortcuts with Ctrl or Cmd through.
+  return Boolean(event.target.closest(KEEPS_LETTER_KEYS) || (!event.ctrlKey && !event.metaKey && event.target.closest(".pattern-picker")));
+}
+
 /**
  * Alt with the left or right arrow in a part that keeps its keys from the page: a dialog, or one of `KEEPS_ITS_KEYS`.
  * They stop the key before `keepAltFromBrowser` on the window sees it, so this one listens before them

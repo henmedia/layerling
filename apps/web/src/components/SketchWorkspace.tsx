@@ -3367,7 +3367,7 @@ export function SketchWorkspace({
       } else if (onToggleDrawSwitch && !activePoint && !pointerAction && SKETCH_SWITCH_KEYS[toolDigit]) {
         // 6 to 8 go on along the Draw group to its switches: Construction, From the middle, Split handles (#2679).
         event.preventDefault();
-        onToggleDrawSwitch(SKETCH_SWITCH_KEYS[toolDigit]);
+        if (!event.repeat) onToggleDrawSwitch(SKETCH_SWITCH_KEYS[toolDigit]);
       } else if (keyboardDrawingOrigin && ARROW_KEYS.has(event.key)) {
         // While a drawing tool has a pending next point, arrow keys steer the drawing cursor by the grid step
         // (Shift = larger step, Alt = fine step), and Enter places the point there (#2526).

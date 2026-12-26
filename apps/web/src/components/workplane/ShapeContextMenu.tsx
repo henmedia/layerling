@@ -152,7 +152,7 @@ export function ShapeContextMenu({ x, y, label, items, onClose }: {
             {item.label}
           </span>
           {item.note ? <small className="shape-context-menu-note">{item.note}</small> : null}
-          {item.shortcut ? <kbd>{mac ? item.shortcut.replace(/Ctrl\+/g, "⌘").replace(/Shift\+/g, "⇧") : comboLabel(item.shortcut, false)}</kbd> : null}
+          {item.shortcut ? <kbd>{mac ? item.shortcut.replace(/Ctrl\+/g, "⌘").replace(/Shift\+/g, "⇧").replace(/Alt\+/g, "⌥") : comboLabel(item.shortcut, false)}</kbd> : null}
         </button>
       ))}
     </div>
