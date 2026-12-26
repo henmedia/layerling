@@ -18448,17 +18448,28 @@ export function LayerlingEditor({
 
   // A resized group with a thread in it is cut again from its parts (Discussion #1066), so a tapped hole stays round and
   // keeps its size instead of being stretched with the body. It finishes the step that resized it: one Undo takes both
-  // back. Each size is cut once; Undo and Redo then leave the group as they bring it.
-  const threadRecutRef = useRef(new Set<string>());
+  // back. Each size is tried once for as long as the group has it. A cut that another change overtook is made once more
+  // for the design as it is then; while the history stands further back none is, as it would cut off the steps to redo.
+  const threadRecutRef = useRef(new Map<string, string>());
+  const [threadRecutRound, setThreadRecutRound] = useState(0);
   useEffect(() => {
-    if (historyViewState || projectInteractionActiveRef.current) return;
-    const recutKey = (shape: WorkplaneShape) => `${shape.id}:${shape.width}:${shape.depth}:${shape.height}`;
-    const pending = shapes.filter((shape) => !threadRecutRef.current.has(recutKey(shape)) && groupNeedsThreadRecut(shape));
+    // The end of a drag changes no shape, only this: the last size was drawn while the handle was still held.
+    if (historyViewState || projectInteractionActive || projectInteractionActiveRef.current) return;
+    const recutKey = (shape: WorkplaneShape) => `${shape.width}:${shape.depth}:${shape.height}`;
+    const tried = threadRecutRef.current;
+    if (tried.size > 0) {
+      const sizes = new Map(shapes.map((shape) => [shape.id, recutKey(shape)]));
+      tried.forEach((key, id) => { if (sizes.get(id) !== key) tried.delete(id); });
+    }
+    if (historyIndexRef.current !== historyRef.current.length - 1) return;
+    const pending = shapes.filter((shape) => tried.get(shape.id) !== recutKey(shape) && groupNeedsThreadRecut(shape));
     if (pending.length === 0) return;
-    pending.forEach((shape) => threadRecutRef.current.add(recutKey(shape)));
+    pending.forEach((shape) => tried.set(shape.id, recutKey(shape)));
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     void (async () => {
+      // A drag writes its step just after it ends: the cut finishes that step, not the one before it.
+      await new Promise((resolve) => window.setTimeout(resolve, 0));
       const replacements = new Map<string, WorkplaneShape>();
       for (const shape of pending) {
         // A stretched group with a thread inside it is cut again first, so its tapped hole stays round too.
@@ -18471,11 +18482,15 @@ export function LayerlingEditor({
         || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint
         || historyViewStateRef.current
         || historyIndexRef.current !== historyRef.current.length - 1
-      ) return;
-      replacements.forEach((shape) => threadRecutRef.current.add(recutKey(shape)));
+      ) {
+        pending.forEach((shape) => { if (tried.get(shape.id) === recutKey(shape)) tried.delete(shape.id); });
+        setThreadRecutRound((round) => round + 1);
+        return;
+      }
+      replacements.forEach((shape) => tried.set(shape.id, recutKey(shape)));
       commitShapes(shapesRef.current.map((shape) => replacements.get(shape.id) ?? shape), selectedIdsRef.current, undefined, undefined, true);
     })();
-  }, [commitShapes, historyViewState, shapes]);
+  }, [commitShapes, historyViewState, projectInteractionActive, shapes, threadRecutRound]);
 
   const centerSelectionOnWorkplane = useCallback(() => {
     if (!hasSelection) {
@@ -20111,12 +20126,17 @@ export function LayerlingEditor({
    * the same way at once share one run, so MCP can wait for the run the editor starts for the same step.
    */
   const keptPartsRunsRef = useRef(new Map<string, Promise<void>>());
+  // The group as it was before the resize, kept until its rebuild is done, as for the labels below: a rebuild that finds the
+  // design changed ends without a step, and the round after it starts from this, so the resize is not lost.
+  const keptPartsBaselinesRef = useRef(new Map<string, WorkplaneShape>());
+  const [keptPartsRound, setKeptPartsRound] = useState(0);
   const rebuildKeepingParts = useCallback((groups: readonly WorkplaneShape[]): Promise<void> => {
     const key = groups.map((group) => [group.id, shapeWidth(group), group.height, shapeDepth(group), group.groupedBaseWidth, group.groupedBaseHeight, group.groupedBaseDepth].join(":")).join("|");
     const running = keptPartsRunsRef.current.get(key);
     if (running) return running;
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
+    let overtaken = false;
     const run = (async () => {
       // A drag writes its step just after it ends: the rebuild finishes that step, not the one before it.
       await new Promise((resolve) => window.setTimeout(resolve, 0));
@@ -20141,7 +20161,10 @@ export function LayerlingEditor({
         || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint
         || historyViewStateRef.current
         || historyIndexRef.current !== historyRef.current.length - 1
-      ) return;
+      ) {
+        overtaken = true;
+        return;
+      }
       // A group that could not be built again stays stretched, and the notice says why.
       const message = failure || mergeWarning || (shrunkCount > 0 ? t("status.groupPartsShrunk", { name: shrunkName, count: shrunkCount }) : "");
       if (replacements.size === 0) {
@@ -20149,7 +20172,11 @@ export function LayerlingEditor({
         return;
       }
       commitShapes(shapesRef.current.map((shape) => replacements.get(shape.id) ?? shape), selectedIdsRef.current, message || undefined, undefined, true);
-    })().finally(() => keptPartsRunsRef.current.delete(key));
+    })().finally(() => {
+      keptPartsRunsRef.current.delete(key);
+      if (overtaken) setKeptPartsRound((round) => round + 1);
+      else groups.forEach((group) => keptPartsBaselinesRef.current.delete(group.id));
+    });
     keptPartsRunsRef.current.set(key, run);
     return run;
   }, [commitShapes, rebuildGroupFromParts]);
@@ -20326,7 +20353,12 @@ export function LayerlingEditor({
     // A mirrored or tapered group set to keep its parts stretches everything instead, and says so.
     const stretched = groupsStretchedInstead(before, shapes);
     if (stretched.length) setNotice(t("status.groupStretchedInstead", { name: displayShapeName(stretched[0]) }));
-    const pending = groupsToKeepParts(before, shapes);
+    const resized = keptPartsBaselinesRef.current;
+    if (seen.projectId !== projectId) resized.clear();
+    const beforeResize = resized.size ? new Map([...before, ...resized]) : before;
+    const pending = groupsToKeepParts(beforeResize, shapes);
+    resized.forEach((_, id) => { if (!pending.some((group) => group.id === id)) resized.delete(id); });
+    pending.forEach((group) => resized.set(group.id, beforeResize.get(group.id)!));
     if (pending.length) void rebuildKeepingParts(pending);
     const baselines = gridfinityLabelBaselinesRef.current;
     if (seen.projectId !== projectId) baselines.clear();
@@ -20335,7 +20367,7 @@ export function LayerlingEditor({
     const labelled = openGroupsRef.current.length ? [] : gridfinityLabelsToFollow(compared, shapes);
     baselines.forEach((_, id) => { if (!labelled.some(({ bin }) => bin.id === id)) baselines.delete(id); });
     if (labelled.length) void followGridfinityLabels(labelled);
-  }, [followGridfinityLabels, historyViewState, projectInteractionActive, rebuildKeepingParts, shapes]);
+  }, [followGridfinityLabels, historyViewState, keptPartsRound, projectInteractionActive, rebuildKeepingParts, shapes]);
 
   // Undo past an opening brings that group back, and deleting every part leaves
   // nothing to close: in both cases that level is over, with every level inside it.
@@ -21311,12 +21343,15 @@ export function LayerlingEditor({
   const iconLayerTimerRef = useRef<number | null>(null);
   const iconLayerRequestRef = useRef(0);
   const iconLayerPatchRef = useRef<{ id: string; projectId: string | null | undefined; patch: IconLayerPatch } | null>(null);
+  // What the build now running was asked for: a change that overtakes it takes that along, or it would be lost with it.
+  const iconLayerBuildingRef = useRef<typeof iconLayerPatchRef.current>(null);
   useEffect(() => () => {
     if (iconLayerTimerRef.current !== null) {
       window.clearTimeout(iconLayerTimerRef.current);
       iconLayerTimerRef.current = null;
     }
     iconLayerPatchRef.current = null;
+    iconLayerBuildingRef.current = null;
     iconLayerRequestRef.current += 1;
   }, [projectId]);
   const layerSelectedIcon = useCallback((patch: IconLayerPatch) => {
@@ -21324,8 +21359,11 @@ export function LayerlingEditor({
     const id = selectedShape.id;
     const scheduledProjectId = projectInfoRef.current.projectId;
     // Changes in one burst add up: a new width and then new layers both count.
-    const pending = iconLayerPatchRef.current;
-    iconLayerPatchRef.current = { id, projectId: scheduledProjectId, patch: pending?.id === id && pending.projectId === scheduledProjectId ? { ...pending.patch, ...patch } : patch };
+    const pending = iconLayerPatchRef.current ?? iconLayerBuildingRef.current;
+    const earlier = pending?.id === id && pending.projectId === scheduledProjectId ? { ...pending.patch } : {};
+    // A hole chosen after "Free" stands in for the tab that asked for.
+    if (patch.keyring !== undefined) delete earlier.keyringTab;
+    iconLayerPatchRef.current = { id, projectId: scheduledProjectId, patch: { ...earlier, ...patch } };
     if (iconLayerTimerRef.current !== null) window.clearTimeout(iconLayerTimerRef.current);
     const request = ++iconLayerRequestRef.current;
     iconLayerTimerRef.current = window.setTimeout(() => {
@@ -21347,6 +21385,7 @@ export function LayerlingEditor({
         return;
       }
       setNotice(t("status.buildingSketch"), true);
+      iconLayerBuildingRef.current = wanted;
       const sourceProjectId = projectInfoRef.current.projectId;
       const sourceFingerprint = projectShapesFingerprint([current]);
       void (async () => {
@@ -21389,7 +21428,8 @@ export function LayerlingEditor({
         })
         .catch((error) => {
           if (iconLayerRequestRef.current === request) setNotice(error instanceof Error ? localizedError(error.message) : t("status.sketchCannotExtrude"), true);
-        });
+        })
+        .finally(() => { if (iconLayerBuildingRef.current === wanted) iconLayerBuildingRef.current = null; });
     }, 250);
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
@@ -29169,7 +29209,7 @@ export function LayerlingEditor({
    * server is replaced only by a second press on the same name, which the notice asks for, so nothing is
    * overwritten by one click. Resolves to the server's notice, or null for a download.
    */
-  const serverExportReplaceRef = useRef("");
+  const serverExportReplaceRef = useRef<readonly string[]>([]);
   const deliverExportFile = useCallback(async (fileName: string, content: Blob | string, type: string, destination: ExportDestination): Promise<string | null> => {
     const blob = typeof content === "string" ? new Blob([content], { type }) : content;
     if (destination === "host") {
@@ -29187,13 +29227,13 @@ export function LayerlingEditor({
     const saveExportFile = parentCallbacksRef.current.onSaveExportFile;
     if (!saveExportFile) throw new Error(t("export.serverUnavailable"));
     try {
-      const message = await saveExportFile({ fileName, blob, overwrite: serverExportReplaceRef.current === fileName });
-      serverExportReplaceRef.current = "";
+      const message = await saveExportFile({ fileName, blob, overwrite: serverExportReplaceRef.current.includes(fileName) });
+      serverExportReplaceRef.current = [];
       return message;
     } catch (error) {
       if ((error as { exists?: boolean }).exists) {
-        serverExportReplaceRef.current = fileName;
-        throw new Error(t("export.serverExists", { name: fileName }));
+        serverExportReplaceRef.current = [fileName];
+        throw Object.assign(new Error(t("export.serverExists", { name: fileName })), { exists: true });
       }
       throw error;
     }
@@ -29287,9 +29327,37 @@ export function LayerlingEditor({
         setNotice(hiddenNote ? t("status.exportOnlyHidden") : t("status.addSolidBeforeExport"));
         return;
       }
-      // Pinned mtime (as in threemfExport.ts) so exporting the same plates twice gives byte-identical ZIP files.
-      const zipped = zipSync(files, { level: 0, mtime: new Date(1980, 0, 1) });
-      const savedOn = await deliverExportFile(projectExportFileName(exportName, "zip"), new Blob([zipped as BlobPart], { type: "application/zip" }), "application/zip", destination);
+      let savedOn: string | null = null;
+      try {
+        if (destination === "server") {
+          // The server's folder takes the plates as the files they are: a slicer that shares it opens those, not a ZIP. The
+          // ones already there are named together, and the next press replaces them with the ones just written.
+          const names = Object.keys(files);
+          const replace = serverExportReplaceRef.current;
+          const saved: string[] = [];
+          const there: string[] = [];
+          for (const name of names) {
+            serverExportReplaceRef.current = replace;
+            try {
+              saved.push(await deliverExportFile(name, new Blob([files[name] as BlobPart]), "", destination) ?? name);
+            } catch (error) {
+              if (!(error as { exists?: boolean }).exists) throw error;
+              there.push(name);
+            }
+          }
+          serverExportReplaceRef.current = there.length ? names : [];
+          if (there.length) throw new Error(t("export.serverExists", { name: there.join(", ") }));
+          savedOn = saved.join(" · ");
+        } else {
+          // Pinned mtime (as in threemfExport.ts) so exporting the same plates twice gives byte-identical ZIP files.
+          const zipped = zipSync(files, { level: 0, mtime: new Date(1980, 0, 1) });
+          savedOn = await deliverExportFile(projectExportFileName(exportName, "zip"), new Blob([zipped as BlobPart], { type: "application/zip" }), "application/zip", destination);
+        }
+      } catch (error) {
+        // Said here: nobody waits for this export, and the last plate's own message stood as if all were saved.
+        setNotice(error instanceof Error ? localizedError(error.message) : t("status.exportFailed", { label: format.toUpperCase() }), true);
+        return;
+      }
       setTopPanel(null);
       const splinterNote = totalSplinters > 0 ? ` ${t("status.exportSplinters", { count: totalSplinters })}` : "";
       if (anyUnionFailed) setNotice(t("status.exportUnionFailed"), true);
@@ -29769,7 +29837,8 @@ export function LayerlingEditor({
     setNotice(target === "shared" ? t("status.packagingShared") : t("status.packagingProject"));
     try {
       // Every file carries the picture of the design for other programs to show (#1226); the server needs it.
-      const thumbnailDataUrl = await capturedDesignPicture(partShapes?.map((shape) => shape.id));
+      // It does not go there without one, so it waits for the window to be shown again; a file is written without.
+      const thumbnailDataUrl = await capturedDesignPicture(partShapes?.map((shape) => shape.id), target === "shared" ? Infinity : undefined);
       if (target === "shared" && (!thumbnailDataUrl.startsWith("data:image/png;base64,") || thumbnailDataUrl.length <= 100)) {
         throw new Error("Could not capture the current project preview");
       }
