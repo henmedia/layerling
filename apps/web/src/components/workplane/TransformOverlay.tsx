@@ -302,7 +302,9 @@ export function TransformOverlay({
       }
       dragPointerRef.current = null;
     };
-    const onPress = () => { pressTakenBackRef.current = false; };
+    const onPress = (event: PointerEvent) => {
+      if (event.button === 0 && event.isPrimary !== false) pressTakenBackRef.current = false;
+    };
     const onMove = (event: PointerEvent) => {
       const active = dragPointerRef.current;
       if (!active || event.pointerId !== active.pointerId) return;
@@ -363,7 +365,10 @@ export function TransformOverlay({
       onFinishTransform(event);
       return;
     }
-    if (event.type === "lostpointercapture") dragPointerRef.current = null;
+    if (event.type === "lostpointercapture") {
+      if (dragPointerRef.current !== null) pressTakenBackRef.current = true;
+      dragPointerRef.current = null;
+    }
     // A handle can be drawn anew under the pointer while it is dragged, so its hover is let go too.
     setLinkedFields("hover", []);
     setLinkedFields("drag", []);
@@ -766,7 +771,10 @@ export function TransformOverlay({
           onPointerCancel={finishTransform}
           onLostPointerCapture={finishTransform}
           onClick={(event) => {
-            if (locked || pressTakenBackRef.current) {
+            if (pressTakenBackRef.current) {
+              pressTakenBackRef.current = false;
+              event.stopPropagation();
+            } else if (locked) {
               event.stopPropagation();
             } else if (handle.kind === "lift") {
               event.stopPropagation();
@@ -806,7 +814,9 @@ export function TransformOverlay({
           onLostPointerCapture={finishTransform}
           onClick={(event) => {
             event.stopPropagation();
-            if (!locked && !pressTakenBackRef.current) {
+            if (pressTakenBackRef.current) {
+              pressTakenBackRef.current = false;
+            } else if (!locked) {
               onBeginRotationEdit(handle.key, handle.x + 34, handle.y - 28);
             }
           }}
