@@ -28589,7 +28589,7 @@ export function LayerlingEditor({
         if (params.filaments !== undefined && (typeof params.filaments !== "object" || params.filaments === null || Array.isArray(params.filaments) || Object.keys(params.filaments).length !== Object.keys(filaments ?? {}).length)) {
           throw new Error(`filaments must map "#RRGGBB" colours to whole numbers from 1 to ${MAX_FILAMENT_NUMBER}, each number once`);
         }
-        const { bytes, bodies, triangles, merged, failed, splinters, filamentColors } = await meshExportFileOffThread(visible, format, liveProjectName, await exportThumbnail(format, scoped), { keepOverlaps: params.keepOverlaps === true, filaments });
+        const { bytes, bodies, triangles, merged, failed, splinters, filamentColors } = await meshExportFileOffThread(visible, format, liveProjectName, vaseBeingDragged() ? undefined : await exportThumbnail(format, scoped), { keepOverlaps: params.keepOverlaps === true, filaments });
         let binary = "";
         for (let index = 0; index < bytes.length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
         return {
@@ -28610,7 +28610,7 @@ export function LayerlingEditor({
       if (command.action === "save_project") {
         // The project the export window packs as .lyl, handed to the MCP server, which writes it where the caller
         // asked (#494). The editor's own save target is left as it is, so Ctrl+S goes on writing where it wrote.
-        if (projectInteractionActiveRef.current) throw new Error(t("status.finishBeforeSave"));
+        if (projectInteractionActiveRef.current || vaseBeingDragged()) throw new Error(t("status.finishBeforeSave"));
         const sourceProjectId = projectInfoRef.current.projectId;
         const requested = params.history;
         let historyLimit: LylHistoryLimit = workspaceSettingsRef.current.historyLimit;
@@ -28699,6 +28699,7 @@ export function LayerlingEditor({
       }
 
       if (command.action === "capture_image") {
+        if (vaseBeingDragged()) throw new Error("Finish the current action before capturing an image");
         const face = mcpString(params.face, "current") as LayerlingMcpViewFace;
         const clean = params.clean === true || typeof params.plate === "boolean" || typeof params.transparent === "boolean";
         let image = await (window.layerlingCaptureView?.(face) ?? window.layerlingCaptureCanvas?.() ?? "");
