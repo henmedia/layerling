@@ -101,6 +101,26 @@
   },
   {
     "title": {
+      "en": "Marble track: build your own marble run",
+      "de": "Murmelbahn: bau deine eigene Kugelbahn",
+      "da": "Kuglebane: byg din egen kuglebane"
+    },
+    "body": {
+      "en": "A new shape under Systems & templates: straight pieces, curves and spirals that fall evenly from one end to the other. Set the marble's size, the slope and the radius in the panel. With a flat floor small cars run on it, too.\n\nAll pieces of the same size fit each other. Two holes in each end take short pieces of filament that hold the track together.",
+      "de": "Eine neue Form unter Systeme & Vorlagen: Geraden, Kurven und Spiralen, die gleichmäßig von einem Ende zum anderen abfallen. Murmelgröße, Gefälle und Radius stellst du unter Eigenschaften ein. Mit flachem Boden fahren auch kleine Autos darauf.\n\nAlle Teile gleicher Größe passen aneinander. Zwei Löcher in jedem Ende nehmen kurze Stücke Filament auf, die die Bahn zusammenhalten.",
+      "da": "En ny form under Systemer og skabeloner: lige stykker, kurver og spiraler, der falder jævnt fra den ene ende til den anden. Kuglens størrelse, hældningen og radius indstiller du i panelet. Med flad bund kører også små biler på den.\n\nAlle dele af samme størrelse passer sammen. To huller i hver ende tager korte stykker filament, der holder banen sammen."
+    },
+    "guide": {
+      "section": "marbleTrack"
+    },
+    "image": {
+      "file": "marble-track.jpg",
+      "width": 1200,
+      "height": 996
+    }
+  },
+  {
+    "title": {
       "en": "Beams, channels and slotted profiles",
       "de": "Träger, Winkel und Nutprofile",
       "da": "Bjælker, vinkler og notprofiler"
@@ -271,21 +291,6 @@
     },
     "guide": {
       "section": "threads"
-    }
-  },
-  {
-    "title": {
-      "en": "Marble track: build your own marble run",
-      "de": "Murmelbahn: bau deine eigene Kugelbahn",
-      "da": "Kuglebane: byg din egen kuglebane"
-    },
-    "body": {
-      "en": "A new shape under Systems & templates: straight pieces, curves and spirals that fall evenly from one end to the other. Set the marble's size, the slope and the radius in the panel. With a flat floor small cars run on it, too.\n\nAll pieces of the same size fit each other. Two holes in each end take short pieces of filament that hold the track together.",
-      "de": "Eine neue Form unter Systeme & Vorlagen: Geraden, Kurven und Spiralen, die gleichmäßig von einem Ende zum anderen abfallen. Murmelgröße, Gefälle und Radius stellst du unter Eigenschaften ein. Mit flachem Boden fahren auch kleine Autos darauf.\n\nAlle Teile gleicher Größe passen aneinander. Zwei Löcher in jedem Ende nehmen kurze Stücke Filament auf, die die Bahn zusammenhalten.",
-      "da": "En ny form under Systemer og skabeloner: lige stykker, kurver og spiraler, der falder jævnt fra den ene ende til den anden. Kuglens størrelse, hældningen og radius indstiller du i panelet. Med flad bund kører også små biler på den.\n\nAlle dele af samme størrelse passer sammen. To huller i hver ende tager korte stykker filament, der holder banen sammen."
-    },
-    "guide": {
-      "section": "marbleTrack"
     }
   },
   {
