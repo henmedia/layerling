@@ -2822,6 +2822,7 @@ export function WorkplaneViewport({
   const [editingDimension, setEditingDimension] = useState<EditingDimension>(null);
   const [editingCorner, setEditingCorner] = useState<EditingCorner>(null);
   const [editingRotation, setEditingRotation] = useState<EditingRotation>(null);
+  const rotationEditedRef = useRef(false);
   const [tapeMode, setTapeMode] = useState(false);
   // A click on an edge measures the whole edge (the length of a circle, say); off, it sets a point on the edge (#308).
   const [tapeWholeEdges, setTapeWholeEdges] = useState(true);
@@ -8581,6 +8582,7 @@ export function WorkplaneViewport({
     setActiveRotationWheel(true);
     setRotationWheelAxis(axis);
     setRotationReadout(null);
+    rotationEditedRef.current = false;
     setEditingRotation({
       axis,
       handleKey,
@@ -8594,13 +8596,15 @@ export function WorkplaneViewport({
   // Applies what stands in the field, or the turn of a clicked tick (Discussion #3070) on from the angle the field opened with.
   const commitRotationEdit = useCallback((tickTurn?: number) => {
     const edit = editingRotation;
+    const edited = rotationEditedRef.current;
+    rotationEditedRef.current = false;
     if (!edit) {
       return;
     }
     const value = tickTurn === undefined ? parseMeasurementInput(edit.value) : rotationEditBase(edit.axis) + tickTurn;
-    // Left as it opened, the field turns nothing, even if an assistant or another tab has turned the body meanwhile:
-    // the old angle in it would turn the body back.
-    const untouched = tickTurn === undefined && edit.value.trim() === edit.original?.trim();
+    // Left untouched as it opened, the field turns nothing, even if an assistant or another tab has turned the body meanwhile;
+    // an explicitly typed angle (even equal to the opening text) always writes.
+    const untouched = tickTurn === undefined && !edited;
     if (Number.isFinite(value) && !untouched) {
       const pivot = pivotVector(rotationPivotRef.current);
       // One change for all bodies, as for a typed size (#259), or each update would start from the shapes as they were.
@@ -8668,6 +8672,7 @@ export function WorkplaneViewport({
   }, [commitRotationEdit, editingRotation]);
 
   const cancelRotationEdit = useCallback(() => {
+    rotationEditedRef.current = false;
     setEditingRotation(null);
     setEditingCorner(null);
     setPinnedMeasureKey(null);
@@ -13778,7 +13783,10 @@ export function WorkplaneViewport({
               onTabDimensionEdit={tabDimensionEdit}
               onCancelDimensionEdit={cancelDimensionEdit}
               onBeginRotationEdit={beginRotationEdit}
-              onEditingRotationChange={(value) => setEditingRotation((current) => (current ? { ...current, value } : current))}
+              onEditingRotationChange={(value) => {
+                rotationEditedRef.current = true;
+                setEditingRotation((current) => (current ? { ...current, value } : current));
+              }}
               onCommitRotationEdit={() => commitRotationEdit()}
               onTurnToTick={commitRotationEdit}
               onCancelRotationEdit={cancelRotationEdit}

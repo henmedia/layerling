@@ -705,6 +705,7 @@ export function TransformOverlay({
             autoFocus
             inputMode="text"
             onFocus={(event) => selectWholeValue(event.currentTarget)}
+            onInput={(event) => onEditingRotationChange(event.currentTarget.value)}
             onChange={(event) => onEditingRotationChange(event.target.value)}
             onBlur={() => {
               if (!tickPressRef.current) onCommitRotationEdit();
