@@ -34,7 +34,14 @@ export function textHasBaseline(shape: WorkplaneShape): boolean {
 /** Whether the button for it makes sense: two texts with a baseline, one of them free to move. */
 export function selectionTakesBaseline(shapes: readonly WorkplaneShape[]): boolean {
   const texts = shapes.filter(textHasBaseline);
-  return texts.length > 1 && texts.some((shape) => !shape.locked);
+  const reference = referenceText(texts);
+  return texts.some((shape) => shape !== reference && !shape.locked);
+}
+
+/** The text the others are lined up on: a locked one, else the first. A hidden one only where all are: nobody sees its line. */
+function referenceText(texts: readonly WorkplaneShape[]): WorkplaneShape | undefined {
+  const shown = measuredOf(texts);
+  return shown.find((shape) => shape.locked) ?? shown[0];
 }
 
 /** A point on the text's baseline in the world, and the direction from the feet of its letters to their heads. */
@@ -68,13 +75,13 @@ export type BaselineAlignResult = {
 };
 
 /**
- * Puts the selected texts on the baseline of one of them: `anchorId`, else a locked one, else the first in
- * `selectedIds`. Each moves only across its line, never along it. Everything else in the selection stays.
+ * Puts the selected texts on the baseline of one of them: `anchorId`, else a locked one that is not hidden, else the
+ * first such in `selectedIds`. Each moves only across its line, never along it. Everything else in the selection stays.
  */
 export function textsOnOneBaseline(shapes: WorkplaneShape[], selectedIds: readonly string[], anchorId: string | null = null): BaselineAlignResult {
   const byId = new Map(shapes.map((shape) => [shape.id, shape]));
   const texts = selectedIds.map((id) => byId.get(id)).filter((shape): shape is WorkplaneShape => Boolean(shape && textHasBaseline(shape)));
-  const reference = texts.find((shape) => shape.id === anchorId) ?? texts.find((shape) => shape.locked) ?? measuredOf(texts)[0];
+  const reference = texts.find((shape) => shape.id === anchorId) ?? referenceText(texts);
   const base = reference && texts.length > 1 ? baselineOf(reference) : null;
   if (!reference || !base) return { nextShapes: shapes, moved: 0, skipped: 0, referenceId: null };
   const places = new Map<string, Pick<WorkplaneShape, "x" | "z" | "elevation">>();

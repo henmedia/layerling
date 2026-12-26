@@ -64,6 +64,17 @@ describe("texts on one baseline (drucktipps3d forum 632966)", () => {
     expect(textsOnOneBaseline(shapes, ids(shapes), "j").referenceId).toBe("j");
   });
 
+  it("takes no hidden text for the line, a locked one either, and moves the hidden ones along", () => {
+    const shapes = row().map((shape, index) => (index === 0 ? { ...shape, hidden: true, locked: true } : index === 1 ? { ...shape, hidden: true } : shape));
+    const result = textsOnOneBaseline(shapes, ids(shapes));
+    expect(result.referenceId).toBe("g");
+    expect(result.nextShapes[0]).toBe(shapes[0]);
+    expect(line(result.nextShapes[1])[2]).toBeCloseTo(line(shapes[2])[2], 2);
+    // Named, a hidden one is it; and all hidden, the locked one of them.
+    expect(textsOnOneBaseline(shapes, ids(shapes), "a").referenceId).toBe("a");
+    expect(textsOnOneBaseline(shapes.map((shape) => ({ ...shape, hidden: true })), ["g", "b", "a"]).referenceId).toBe("a");
+  });
+
   it("leaves texts turned another way and everything that is no straight text", () => {
     const box = { ...letter("x", 10), id: "box", kind: "box", z: 30 } as WorkplaneShape;
     const shapes = [letter("a", 10), letter("b", 10, { rotation: 90, x: 20 }), letter("g", 10, { x: 40 }), box];
@@ -85,6 +96,9 @@ describe("texts on one baseline (drucktipps3d forum 632966)", () => {
     expect(selectionTakesBaseline([a, b])).toBe(true);
     expect(selectionTakesBaseline([a])).toBe(false);
     expect(selectionTakesBaseline([{ ...a, locked: true }, { ...b, locked: true }])).toBe(false);
+    // The one free text is the line itself: nothing would move.
+    expect(selectionTakesBaseline([{ ...a, locked: true, hidden: true }, b])).toBe(false);
+    expect(selectionTakesBaseline([{ ...a, locked: true }, { ...b, hidden: true }])).toBe(true);
   });
 });
 
