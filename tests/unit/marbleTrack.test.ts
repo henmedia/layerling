@@ -93,6 +93,31 @@ describe("the marble track's measures", () => {
     expect(layout.drop / 2).toBeCloseTo(4 + 18);
   });
 
+  it("lets the whole marble pass under the turn above, also without play, on tight turns and just past 350 degrees", () => {
+    for (const marbleTrackMarble of [3, 16, 50, 100]) for (const marbleTrackPlay of [0, 2, 5]) for (const marbleTrackWall of [0.8, 4, 20]) for (const marbleTrackRadius of [5, 120]) for (const marbleTrackAngle of [351, 720]) {
+      const layout = marbleTrackLayout({ marbleTrackType: "curve", marbleTrackFloor: "flat", marbleTrackSlope: 0, marbleTrackMarble, marbleTrackPlay, marbleTrackWall, marbleTrackRadius, marbleTrackAngle });
+      const rise = layout.slope * layout.radius;
+      const ball = marbleTrackMarble / 2;
+      // The marble at the channel's inner side, lying on the sloping floor.
+      const r = layout.radius - marbleTrackPlay / 2;
+      const incline = Math.atan(rise / r);
+      const [px, py, pz] = [r, ball * -Math.sin(incline), marbleTrackWall + ball * Math.cos(incline)];
+      let nearest = Infinity;
+      for (let u = -layout.width / 2; u <= layout.width / 2; u += layout.width / 60) for (let turn = -1; turn <= 1; turn += 0.01) {
+        const at = layout.radius + u;
+        nearest = Math.min(nearest, Math.hypot(at * Math.cos(turn) - px, at * Math.sin(turn) - py, rise * (turn + 2 * Math.PI) - pz));
+      }
+      expect(nearest - ball, JSON.stringify(layout.settings)).toBeGreaterThan(0);
+    }
+  });
+
+  it("keeps the upper end's holes below the top of a steep track", () => {
+    for (const fields of [{ marbleTrackMarble: 3, marbleTrackPlay: 0, marbleTrackSlope: 60 }, { marbleTrackMarble: 3, marbleTrackPlay: 0, marbleTrackSlope: 60, marbleTrackWall: 8, marbleTrackPinHole: 6 }] as MarbleTrackFields[]) {
+      const { pins, sectionHeight, slope } = marbleTrackLayout(fields);
+      if (pins) expect(pins.height + pins.radius + slope * pins.depth).toBeLessThanOrEqual(sectionHeight - 0.4 + 1e-6);
+    }
+  });
+
   it("keeps a curve wider than its track", () => {
     const layout = marbleTrackLayout({ marbleTrackType: "curve", marbleTrackRadius: 5 });
     expect(layout.warnings).toContain("radiusRaised");

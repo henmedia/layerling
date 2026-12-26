@@ -605,7 +605,7 @@ export type CadModifierEnclosurePart = (
   | { kind: "archPart"; fields: ArchSolidPlan }
   | { kind: "gratingPlatform"; fields: GratingPlatformSolidFields }
   | { kind: "entryStairs"; fields: EntryStairsSolidFields }
-  | { kind: "marbleTrack"; fields: MarbleTrackFields }
+  | { kind: "marbleTrack"; fields: MarbleTrackFields; stretch?: [number, number, number] }
   | { kind: "cagedLadder"; fields: CagedLadderSolidFields }
   | { kind: "brick"; fields: BrickSettings }
   | { kind: "braille"; fields: BrailleSettings }

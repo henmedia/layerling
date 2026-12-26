@@ -64,6 +64,9 @@ describe("the marble track's exact body", () => {
   it.each([
     ["turned and mirrored", { rotation: 35, rotationX: 20, mirrorX: true }],
     ["stretched", { width: 120, height: 30 }],
+    ["stretched and turned", { width: 140, depth: 50, height: 35, rotation: 30 }],
+    ["stretched, turned and mirrored", { width: 140, depth: 50, height: 35, rotation: 30, mirrorX: true }],
+    ["larger as a whole", { width: 300, depth: 300, height: 60, rotation: 75, rotationZ: 12 }],
   ] as [string, Partial<WorkplaneShape>][])("stands where the mesh stands, %s", (_name, place) => {
     const fields: MarbleTrackFields = { marbleTrackType: "curve", marbleTrackAngle: 135 };
     const size = marbleTrackNaturalSize(fields);

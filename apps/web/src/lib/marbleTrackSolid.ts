@@ -1,5 +1,6 @@
 import type { OcctKernel, ShapeHandle, SweepMode } from "occt-wasm";
 import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
+import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import { marbleTrackLayout, type MarbleTrackFields, type MarbleTrackLayout } from "@/lib/marbleTrack";
 
 /** SweepMode.FixedUp, by value: the STEP export runs this outside the worker, where occt-wasm is only a type. */
@@ -25,9 +26,15 @@ const Z_TO_Y_UP = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0];
 /** How far a cutter reaches past the face it cuts through. */
 const REACH = 1;
 
-/** The track's exact solid at the size its settings give, y up, standing on y = 0 and centred in x and z. Throws when the kernel cannot build it. */
-export function marbleTrackSolid(cad: OcctKernel, fields: MarbleTrackFields): ShapeHandle {
-  return withSolidHandles(cad, (own) => buildMarbleTrackSolid(cad, own, marbleTrackLayout(fields)));
+/** The track's exact solid at the size its settings give, or stretched from it, y up, standing on y = 0 and centred in x and z. Throws when the kernel cannot build it. */
+export function marbleTrackSolid(cad: OcctKernel, fields: MarbleTrackFields, stretch?: [number, number, number]): ShapeHandle {
+  return withSolidHandles(cad, (own) => {
+    const solid = buildMarbleTrackSolid(cad, own, marbleTrackLayout(fields));
+    if (!stretch) return solid;
+    const [x, y, z] = stretch;
+    const stretched = applyCadTransform(cad, solid, [x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0]);
+    return stretched === solid ? solid : own(stretched);
+  });
 }
 
 /** The cross-section as a wire, each point placed by `at`; `foot` is how far its underside lies below the track's own. */

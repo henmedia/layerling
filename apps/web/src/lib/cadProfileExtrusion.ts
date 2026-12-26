@@ -2820,8 +2820,9 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
     const fields = marbleTrackSettings(shape);
     const natural = marbleTrackNaturalSize(fields);
     const [sx, sy, sz] = [width / natural.width, height / natural.height, depth / natural.depth];
+    // Stretched on its own, before it is turned: the kernel makes no valid body of a curve stretched and turned in one step.
     const stretched = [sx, sy, sz].some((factor) => Math.abs(factor - 1) > 1e-6);
-    return { kind: "marbleTrack", fields, transform: profileTransformForShape(shape, stretched ? new THREE.Matrix4().makeScale(sx, sy, sz) : undefined) };
+    return { kind: "marbleTrack", fields, ...(stretched ? { stretch: [sx, sy, sz] as [number, number, number] } : {}), transform };
   }
   if (shape.kind === "egg") {
     // A whole egg is a turned profile (cadProfileForShapeKind); a cracked one and the halves are built at their own box, as their mesh is.

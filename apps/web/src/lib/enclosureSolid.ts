@@ -87,7 +87,7 @@ export function enclosurePartSolid(cad: OcctKernel, part: CadModifierEnclosurePa
     case "braille": solid = brailleSolid(cad, part.fields); break;
     case "egg": solid = eggBodySolid(cad, part.fields, options); break;
     case "shapedCylinder": solid = shapedCylinderSolid(cad, part.fields, options); break;
-    case "marbleTrack": solid = marbleTrackSolid(cad, part.fields); break;
+    case "marbleTrack": solid = marbleTrackSolid(cad, part.fields, part.stretch); break;
   }
   if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error(`The ${ENCLOSURE_PART_NAMES[part.kind]} is not a valid solid`);
   return solid;

@@ -103,6 +103,23 @@ export function marbleTrackSettings(fields: MarbleTrackFields): MarbleTrackSetti
   };
 }
 
+/** The least room above the marble under the turn above, also where the channel has no play. */
+const SPIRAL_CLEARANCE = 0.5;
+
+/**
+ * How far a spiral must fall in one turn, so that the marble passes under the turn above. Between two sloping floors the
+ * room is less than the height between them, the more so the further in the marble runs, where the track is steepest.
+ */
+function spiralLeastPitch(settings: MarbleTrackSettings, channel: number, radius: number) {
+  const { marbleTrackWall: wall, marbleTrackMarble: marble, marbleTrackPlay: play } = settings;
+  const room = marble + SPIRAL_CLEARANCE;
+  const around = 2 * Math.PI * (radius - play / 2);
+  // (pitch - wall) / hypot(1, pitch / around) = room, solved for the pitch.
+  const k = 1 - (room / around) ** 2;
+  const pitch = (wall + Math.sqrt(Math.max(0, wall * wall - k * (wall * wall - room * room)))) / k;
+  return Math.max(wall + channel, pitch);
+}
+
 /** Whether the track can stand solid on the plate: a spiral cannot, its turns lie above each other. */
 export function marbleTrackMayBeSolid(settings: MarbleTrackSettings) {
   return settings.marbleTrackType !== "curve" || settings.marbleTrackAngle <= MARBLE_TRACK_SOLID_MAX_ANGLE;
@@ -161,7 +178,7 @@ function pinRoom(layout: Omit<MarbleTrackLayout, "pins" | "bounds" | "warnings">
     const along = curved ? Math.atan2(depth, start) * layout.radius : depth;
     // Downhill from the upper end the track falls away from the hole; uphill from the lower one it rises.
     const v = height + down * slope * along;
-    const outside = Math.min(width / 2 - Math.abs(u), solid ? Infinity : v);
+    const outside = Math.min(width / 2 - Math.abs(u), sectionHeight - v, solid ? Infinity : v);
     const inside = settings.marbleTrackFloor === "round"
       ? Math.hypot(u, sectionHeight - v) - channel / 2
       : Math.hypot(Math.max(0, Math.abs(u) - channel / 2), Math.max(0, settings.marbleTrackWall - v));
@@ -193,7 +210,7 @@ export function marbleTrackLayout(fields: MarbleTrackFields): MarbleTrackLayout 
   let slope = settings.marbleTrackSlope / 100;
   if (!marbleTrackMayBeSolid(settings)) {
     // The turn below needs room for the marble under the track above.
-    const least = (wall + channel) / (2 * Math.PI * radius);
+    const least = spiralLeastPitch(settings, channel, radius) / (2 * Math.PI * radius);
     if (least > slope + 1e-9) {
       slope = least;
       warnings.push("slopeRaised");
