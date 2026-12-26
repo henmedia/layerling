@@ -824,6 +824,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "adapter.smooth": "Tranziție lină (%)",
   "adapter.reach": "Intrare în corpuri",
   "adapter.reachHint": "Lasă adaptorul să înceapă puțin în interiorul ambelor corpuri. Util la capete rotunde sau curbate.",
+  "adapter.pick": "Clic pe părți",
+  "adapter.pickNow": "Acum fă clic pe o parte a unuia dintre cele două corpuri …",
   "adapter.side": "Partea corpului {name}",
   "adapter.side.auto": "Automat",
   "adapter.side.autoFound": "Automat ({side})",

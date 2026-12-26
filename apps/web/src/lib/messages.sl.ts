@@ -673,6 +673,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "adapter.smooth": "Gladek prehod (%)",
   "adapter.reach": "Seganje v telesi",
   "adapter.reachHint": "Adapter se začne malo znotraj obeh teles. Uporabno pri okroglih ali izbočenih koncih.",
+  "adapter.pick": "Klikni na strani",
+  "adapter.pickNow": "Zdaj klikni na stran enega od obeh teles …",
   "adapter.side": "Stran telesa {name}",
   "adapter.side.auto": "Samodejno",
   "adapter.side.autoFound": "Samodejno ({side})",

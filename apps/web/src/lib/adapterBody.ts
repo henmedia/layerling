@@ -1,6 +1,6 @@
 import type { ManifoldToplevel } from "manifold-3d";
 import * as THREE from "three";
-import { ADAPTER_SIDES, adapterTargets, normalizeAdapterOptions, type AdapterOptions, type AdapterSide } from "@/lib/adapterOptions";
+import { ADAPTER_SIDE_AXES, ADAPTER_SIDES, adapterTargets, normalizeAdapterOptions, type AdapterOptions, type AdapterSide } from "@/lib/adapterOptions";
 import { manifoldMeshToPositions, targetsToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { quaternionForShape } from "@/lib/geometryRotation";
@@ -61,10 +61,6 @@ const PASSAGE_PAST = 1;
 /** The share of the way along the outline in a pairing by angle: keeps points on a wall that points at the middle apart. */
 const ALONG_SHARE = 0.15;
 
-const SIDE_AXES: Readonly<Record<AdapterSide, readonly [number, number, number]>> = {
-  top: [0, 1, 0], bottom: [0, -1, 0], left: [-1, 0, 0], right: [1, 0, 0], front: [0, 0, 1], back: [0, 0, -1],
-};
-
 class AdapterError extends Error {
   constructor(readonly code: AdapterErrorCode, readonly body?: string) {
     super(code);
@@ -115,7 +111,7 @@ const flatten = (points: readonly THREE.Vector3[], middle: THREE.Vector3, u: THR
 
 /** Reads one side of a body: its outline, the largest opening in it and how flat it is. Null where nothing is cut there. */
 function readEnd(runtime: ManifoldToplevel, solid: ManifoldSolid, shape: WorkplaneShape, side: AdapterSide, reach: number): End | null {
-  const normal = new THREE.Vector3(...SIDE_AXES[side]).applyQuaternion(quaternionForShape(shape)).normalize();
+  const normal = new THREE.Vector3(...ADAPTER_SIDE_AXES[side]).applyQuaternion(quaternionForShape(shape)).normalize();
   const { u, v } = planeAxes(normal);
   const free: Array<{ delete?: () => void }> = [];
   const keep = <T extends { delete?: () => void }>(value: T) => {

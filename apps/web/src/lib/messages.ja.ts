@@ -815,6 +815,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "adapter.smooth": "なめらかな移行 (%)",
   "adapter.reach": "ボディへの入り込み",
   "adapter.reachHint": "アダプターを両方のボディの少し内側から始めます。丸い端や曲面の端に便利です。",
+  "adapter.pick": "面をクリックして選ぶ",
+  "adapter.pickNow": "2 つのボディのどちらかの面をクリックしてください …",
   "adapter.side": "{name} の面",
   "adapter.side.auto": "自動",
   "adapter.side.autoFound": "自動 ({side})",

@@ -807,6 +807,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "adapter.smooth": "부드러운 전환 (%)",
   "adapter.reach": "바디 안으로 들어가기",
   "adapter.reachHint": "어댑터가 두 바디의 조금 안쪽에서 시작합니다. 둥글거나 휘어진 끝에 유용합니다.",
+  "adapter.pick": "면을 클릭해 선택",
+  "adapter.pickNow": "이제 두 바디 중 하나의 면을 클릭하세요…",
   "adapter.side": "{name}의 면",
   "adapter.side.auto": "자동",
   "adapter.side.autoFound": "자동 ({side})",

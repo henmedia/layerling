@@ -818,6 +818,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "adapter.smooth": "Vloeiende overgang (%)",
   "adapter.reach": "In de lichamen reiken",
   "adapter.reachHint": "Laat de adapter een stukje binnen beide lichamen beginnen. Handig bij ronde of gebogen uiteinden.",
+  "adapter.pick": "Zijden aanklikken",
+  "adapter.pickNow": "Klik nu op een zijde van een van de twee lichamen …",
   "adapter.side": "Zijde van {name}",
   "adapter.side.auto": "Automatisch",
   "adapter.side.autoFound": "Automatisch ({side})",

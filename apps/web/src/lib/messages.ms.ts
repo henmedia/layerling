@@ -807,6 +807,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "adapter.smooth": "Peralihan licin (%)",
   "adapter.reach": "Masuk ke dalam badan",
   "adapter.reachHint": "Penyesuai bermula sedikit di dalam kedua-dua badan. Berguna pada hujung yang bulat atau melengkung.",
+  "adapter.pick": "Klik pada sisi",
+  "adapter.pickNow": "Sekarang klik pada sisi salah satu daripada dua badan itu…",
   "adapter.side": "Sisi {name}",
   "adapter.side.auto": "Automatik",
   "adapter.side.autoFound": "Automatik ({side})",

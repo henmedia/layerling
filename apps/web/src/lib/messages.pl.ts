@@ -807,6 +807,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "adapter.smooth": "Gładkie przejście (%)",
   "adapter.reach": "Wejście w bryły",
   "adapter.reachHint": "Adapter zaczyna się nieco wewnątrz obu brył. Przydatne przy zaokrąglonych lub wypukłych końcach.",
+  "adapter.pick": "Kliknij strony",
+  "adapter.pickNow": "Teraz kliknij stronę jednej z dwóch brył …",
   "adapter.side": "Strona bryły {name}",
   "adapter.side.auto": "Automatycznie",
   "adapter.side.autoFound": "Automatycznie ({side})",

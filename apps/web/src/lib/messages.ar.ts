@@ -861,6 +861,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "adapter.smooth": "انتقال سلس (%)",
   "adapter.reach": "الامتداد داخل الجسمين",
   "adapter.reachHint": "يجعل الوصلة تبدأ قليلًا داخل الجسمين. مفيد عند الأطراف المستديرة أو المحدّبة.",
+  "adapter.pick": "النقر على الجوانب",
+  "adapter.pickNow": "انقر الآن على جانب من أحد الجسمين …",
   "adapter.side": "جانب {name}",
   "adapter.side.auto": "تلقائي",
   "adapter.side.autoFound": "تلقائي ({side})",

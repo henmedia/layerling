@@ -818,6 +818,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "adapter.smooth": "Weicher Übergang (%)",
   "adapter.reach": "In die Körper hinein",
   "adapter.reachHint": "Lässt den Adapter ein Stück innerhalb beider Körper beginnen. Nützlich an runden oder gewölbten Enden.",
+  "adapter.pick": "Seiten anklicken",
+  "adapter.pickNow": "Jetzt eine Seite an einem der beiden Körper anklicken …",
   "adapter.side": "Seite von {name}",
   "adapter.side.auto": "Automatisch",
   "adapter.side.autoFound": "Automatisch ({side})",

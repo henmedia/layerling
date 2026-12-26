@@ -807,6 +807,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "adapter.smooth": "Transição suave (%)",
   "adapter.reach": "Entrar nos corpos",
   "adapter.reachHint": "Faz o adaptador começar um pouco dentro dos dois corpos. Útil em extremidades redondas ou curvas.",
+  "adapter.pick": "Clicar nos lados",
+  "adapter.pickNow": "Clica agora num lado de um dos dois corpos …",
   "adapter.side": "Lado de {name}",
   "adapter.side.auto": "Automático",
   "adapter.side.autoFound": "Automático ({side})",

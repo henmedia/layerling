@@ -835,6 +835,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "adapter.smooth": "מעבר חלק (%)",
   "adapter.reach": "כניסה לתוך הגופים",
   "adapter.reachHint": "המתאם מתחיל מעט בתוך שני הגופים. שימושי בקצוות עגולים או מקומרים.",
+  "adapter.pick": "לחיצה על הצדדים",
+  "adapter.pickNow": "עכשיו ללחוץ על צד של אחד משני הגופים…",
   "adapter.side": "צד של {name}",
   "adapter.side.auto": "אוטומטי",
   "adapter.side.autoFound": "אוטומטי ({side})",

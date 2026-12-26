@@ -1075,6 +1075,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "adapter.smooth": "Hladký přechod (%)",
   "adapter.reach": "Zasahovat do těles",
   "adapter.reachHint": "Adaptér začne kousek uvnitř obou těles. Hodí se u zaoblených nebo klenutých konců.",
+  "adapter.pick": "Kliknout na strany",
+  "adapter.pickNow": "Teď klikněte na stranu jednoho z obou těles …",
   "adapter.side": "Strana tělesa {name}",
   "adapter.side.auto": "Automaticky",
   "adapter.side.autoFound": "Automaticky ({side})",

@@ -813,6 +813,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "adapter.smooth": "Mjuk övergång (%)",
   "adapter.reach": "In i kropparna",
   "adapter.reachHint": "Låter adaptern börja en bit in i båda kropparna. Användbart vid runda eller välvda ändar.",
+  "adapter.pick": "Klicka på sidorna",
+  "adapter.pickNow": "Klicka nu på en sida av en av de två kropparna …",
   "adapter.side": "Sida på {name}",
   "adapter.side.auto": "Automatiskt",
   "adapter.side.autoFound": "Automatiskt ({side})",

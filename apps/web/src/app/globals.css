@@ -4438,6 +4438,20 @@ html[data-theme="dark"] :is(.edge-modifier-field, .edge-modifier-check, .shape-s
   font-weight: 700;
 }
 
+/* The adapter panel's button that lets the sides be clicked on the bodies (#3057), with the line that asks for the click. */
+.adapter-pick .shell-opening-options button {
+  display: inline-flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Room between that button and the line under it. */
+.adapter-pick .cable-channel-picking {
+  margin-top: 6px;
+}
+
 /* The lid panel's button that fits the body to a standard's neck (issue #1482), under the line that measures its top. */
 .lid-neck-fit-button {
   display: inline-flex;

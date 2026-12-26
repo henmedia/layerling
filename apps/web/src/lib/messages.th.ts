@@ -807,6 +807,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "adapter.smooth": "การเปลี่ยนแบบนุ่มนวล (%)",
   "adapter.reach": "ยื่นเข้าไปในชิ้นงาน",
   "adapter.reachHint": "ให้อะแดปเตอร์เริ่มลึกเข้าไปในทั้งสองชิ้นเล็กน้อย มีประโยชน์กับปลายที่กลมหรือโค้ง",
+  "adapter.pick": "คลิกเลือกด้าน",
+  "adapter.pickNow": "ตอนนี้คลิกด้านหนึ่งของชิ้นใดชิ้นหนึ่งจากสองชิ้น …",
   "adapter.side": "ด้านของ {name}",
   "adapter.side.auto": "อัตโนมัติ",
   "adapter.side.autoFound": "อัตโนมัติ ({side})",

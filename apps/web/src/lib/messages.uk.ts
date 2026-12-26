@@ -841,6 +841,8 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "adapter.smooth": "Плавний перехід (%)",
   "adapter.reach": "Захід у тіла",
   "adapter.reachHint": "Перехідник починається трохи всередині обох тіл. Корисно для заокруглених або вигнутих кінців.",
+  "adapter.pick": "Клацнути по боках",
+  "adapter.pickNow": "Тепер клацніть на боці одного з двох тіл …",
   "adapter.side": "Бік: {name}",
   "adapter.side.auto": "Автоматично",
   "adapter.side.autoFound": "Автоматично ({side})",
