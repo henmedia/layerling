@@ -347,3 +347,72 @@ describe("takeSharedProjectIntoBrowser when working copy is deleted meanwhile (g
     expect([beside(), [...seen.stored.keys()]]).toEqual([[], []]);
   });
 });
+
+async function go(step: number, ms = 1500) {
+  await act(async () => {
+    const moved = new Promise<void>((resolve) => window.addEventListener("popstate", () => resolve(), { once: true }));
+    window.history.go(step);
+    for (let turn = 0; turn < 200; turn += 1) {
+      await vi.advanceTimersByTimeAsync(1);
+      if (await Promise.race([moved.then(() => true), new Promise<false>((resolve) => realPause(() => resolve(false), 1))])) return;
+    }
+    throw new Error("no step in the history");
+  });
+  if (ms) await pass(ms);
+}
+const inEditor = () => Boolean(document.querySelector(".editor-stage.active"));
+const address = () => `${window.location.pathname}${window.location.search}${window.location.hash}`;
+
+describe("repeated Back/Forward leave race (gp35r-E cross-read)", () => {
+  it("Back -> Forward -> Back while snapshot is pending does not kick a reopened design back to the start page", async () => {
+    await openStartPage();
+    await openCard();
+    const there = address();
+    const captures: Array<(img: string) => void> = [];
+    (window as unknown as { layerlingCaptureCanvasAsync: () => Promise<string> }).layerlingCaptureCanvasAsync = () => new Promise((resolve) => { captures.push(resolve); });
+
+    await go(-1, 50);
+    expect(captures).toHaveLength(1);
+    await go(1, 50);
+    await go(-1, 50);
+    expect(captures.length).toBeGreaterThanOrEqual(2);
+
+    // Second (latest) leave finishes: returns to the start page.
+    await act(async () => captures[1](PICTURE));
+    await until(() => !inEditor(), "start page after leave");
+
+    // User immediately goes Forward back into the design.
+    (window as unknown as { layerlingCaptureCanvasAsync: () => Promise<string> }).layerlingCaptureCanvasAsync = async () => PICTURE;
+    await go(1, 0);
+    await until(() => inEditor() && !document.querySelector(".shared-project-card.is-opening"), "reopened editor");
+
+    // Earlier stale leave resolves afterwards: must NOT kick the reopened design back to the start page.
+    await act(async () => captures[0](PICTURE));
+    await pass(1500);
+    expect([inEditor(), address()]).toEqual([true, there]);
+  });
+
+  it("Back -> Forward -> Home while Back snapshot is pending still leaves when Home finishes first", async () => {
+    await openStartPage();
+    await openCard();
+    const captures: Array<(img: string) => void> = [];
+    (window as unknown as { layerlingCaptureCanvasAsync: () => Promise<string> }).layerlingCaptureCanvasAsync = () => new Promise((resolve) => { captures.push(resolve); });
+
+    await go(-1, 50);
+    expect(captures).toHaveLength(1);
+    await go(1, 50);
+    await act(async () => document.querySelector<HTMLButtonElement>(`button[aria-label="${t("editor.homeDashboard")}"]`)!.click());
+    await pass(50);
+    expect(captures).toHaveLength(2);
+
+    // Home's snapshot resolves while Back's earlier snapshot is still pending.
+    await act(async () => captures[1](PICTURE));
+    await pass(300);
+    expect([inEditor(), address()]).toEqual([false, "/"]);
+
+    // Stale Back snapshot resolves later: stays cleanly on start page.
+    await act(async () => captures[0](PICTURE));
+    await pass(300);
+    expect([inEditor(), address()]).toEqual([false, "/"]);
+  });
+});

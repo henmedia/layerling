@@ -2011,8 +2011,6 @@ export default function Home() {
   // The browser's Back and Forward between the start page and the design above it (lib/startPageHistory.ts).
   /** The editor's own way to the start page, while it is up: false where it stays, as where its Home button is off. */
   const leaveEditorRef = useRef<(() => boolean) | null>(null);
-  /** The editor is on that way because Back was pressed: Forward before it has left keeps it. */
-  const leavingByBackRef = useRef(false);
   /** The strip about an earlier tab offers to close this one, which a browser allows only without a second entry. */
   const closeOfferedRef = useRef(false);
   /** The offer is there or can still come. */
@@ -5996,10 +5994,8 @@ export default function Home() {
   };
 
   /** The editor has left for the start page: its Home button, or the browser's Back. */
-  const leftEditor = (leaving: { itemCount: number }) => {
-    const byBack = leavingByBackRef.current;
-    leavingByBackRef.current = false;
-    if (byBack && designInAddress()) return;
+  const leftEditor = (leaving: { itemCount: number; byBack?: boolean }) => {
+    if (leaving.byBack && designInAddress()) return;
     openDashboard(leaving);
   };
 
@@ -6032,9 +6028,17 @@ export default function Home() {
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
       window.setTimeout(() => {
         if (viewRef.current !== "editor" || designInAddress()) return;
-        leavingByBackRef.current = true;
-        if (leaveEditorRef.current?.()) return;
-        leavingByBackRef.current = false;
+        if (!leaveEditorRef.current) {
+          if (modalDialogsInFront().some((dialog) => !dialog.classList.contains("safe-mode-screen"))) {
+            window.history.go(1);
+            return;
+          }
+          setBareEditorStart(false);
+          setEditorStarted(false);
+          openDashboard();
+          return;
+        }
+        if (leaveEditorRef.current()) return;
         window.history.go(1);
       }, 0);
       return;

@@ -3737,7 +3737,7 @@ export function LayerlingEditor({
   initialWorkspace?: WorkplaneWorkspaceSettings;
   initialPlacementElevation?: number;
   initialPlacementWorkplane?: PlacementWorkplane;
-  onHome?: (leaving: { itemCount: number }) => void;
+  onHome?: (leaving: { itemCount: number; byBack?: boolean }) => void;
   /** Filled while the editor is up: takes it to the start page as Home does, for the browser's Back; false where it stays. */
   leaveRef?: { current: (() => boolean) | null };
   onOpenLylProjectFile?: (file: File, shared?: undefined, fileHandle?: LylFileHandle, options?: { name?: string; onSlow?: (message: string) => void }) => Promise<{ ok: boolean; message: string } | void> | { ok: boolean; message: string } | void;
@@ -31668,18 +31668,47 @@ export function LayerlingEditor({
    * Kommt das Bild rechtzeitig, reist es mit; kommt es nicht, geht es eben
    * ohne, und die Uebersicht zeigt wie bisher das Bild von vorhin.
    */
+  const leaveRunRef = useRef(0);
+  const leaveTimerRef = useRef<number | null>(null);
+  const leaveByBackRef = useRef(false);
+  useEffect(() => {
+    if (editorOpen) return;
+    leaveRunRef.current += 1;
+    if (leaveTimerRef.current !== null) {
+      window.clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+    }
+  }, [editorOpen]);
+  useEffect(() => () => {
+    leaveRunRef.current += 1;
+    if (leaveTimerRef.current !== null) {
+      window.clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+    }
+  }, []);
+
   const leaveToDashboard = useCallback(() => {
     if (!onHome) return;
+    const run = ++leaveRunRef.current;
+    const byBack = leaveByBackRef.current;
+    if (leaveTimerRef.current !== null) {
+      window.clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+    }
     let left = false;
     const leave = () => {
-      if (left) return;
+      if (left || editorClosedRef.current || leaveRunRef.current !== run) return;
       left = true;
+      if (leaveTimerRef.current !== null) {
+        window.clearTimeout(leaveTimerRef.current);
+        leaveTimerRef.current = null;
+      }
       // Counted on the way out, so the start page can ask about a design left empty. Notes,
       // reference points and an open sketch with drawn work are something in it too.
       const sketchItems = sketchActiveRef.current && sketchHasWork(sketchHistoryRef.current[sketchHistoryIndexRef.current]) ? 1 : 0;
-      onHome({ itemCount: shapesRef.current.length + notesRef.current.length + sketchItems });
+      onHome({ itemCount: shapesRef.current.length + notesRef.current.length + sketchItems, ...(byBack ? { byBack: true } : {}) });
     };
-    window.setTimeout(leave, LEAVE_SNAPSHOT_DEADLINE_MS);
+    leaveTimerRef.current = window.setTimeout(leave, LEAVE_SNAPSHOT_DEADLINE_MS);
     // Der Entwurf auf dem Server wartet sonst auf den Fuenf-Sekunden-Takt. Wer
     // die Arbeitsflaeche verlaesst, ist fertig - dann soll er hochgeladen
     // werden, nicht gleich. Der Editor bleibt dabei im Baum stehen, also
@@ -31706,7 +31735,12 @@ export function LayerlingEditor({
         return false;
       }
       if (projectInteractionActiveRef.current || vaseBeingDragged()) return false;
-      leaveToDashboard();
+      leaveByBackRef.current = true;
+      try {
+        leaveToDashboard();
+      } finally {
+        leaveByBackRef.current = false;
+      }
       return true;
     };
     return () => {
