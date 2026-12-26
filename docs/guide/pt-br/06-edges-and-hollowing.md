@@ -285,6 +285,8 @@ Em {{ui:mold.mix}}, a janela diz o que preparar para o vazamento, para todos os 
 
 Enquanto o painel está aberto, o corpo aparece transparente, com o canal dentro dele e uma marca em cada ponta. O painel diz o comprimento do canal, a curva mais fechada e a parede mais fina, e em vermelho quando uma curva ou a parede teve de ficar menor que o pedido; um valor menor para {{ui:cable.minBend}} ou outra entrada ou saída ajuda então. {{ui:cable.pickAgain}} move uma ponta. {{ui:cable.apply}} corta o canal: ele vira um {{ui:shape.bentTube}} como buraco, agrupado com o corpo, então o corpo continua exato, e depois de desagrupar o tubo ainda pode ser alterado. Um tubo curvado tem no máximo onze curvas; um caminho que precisa de mais pede outra entrada ou saída. Enquanto o painel está aberto, o caminho é procurado de novo quando um furo é movido; depois de {{ui:cable.apply}} o tubo fica como está. Para contornar um furo movido mais tarde, apague o canal e crie-o de novo.
 
+![Um canal para cabo através de uma caixa: a caixa fica transparente, a bola verde marca a entrada, e a vermelha, a saída.](shot:cable-channel)
+
 {{ui:cable.shape}} define a seção: {{ui:cable.shapeRound}}, {{ui:cable.shapeSquare}} com seu {{ui:cable.side}}, ou {{ui:cable.shapeSlot}}, um retângulo achatado para um cabo flat, uma alça ou um cordão, com sua {{ui:cable.thickness}} e sua {{ui:cable.slotWidth}}. A fenda fica deitada na entrada; {{ui:cable.upright}} a coloca em pé. {{ui:cable.level}} move a saída para cima ou para baixo na sua face até a altura da entrada, para que um canal através de uma parede saia nivelado. Para várias aberturas em fila, faça uma, desagrupe, repita o tubo com {{ui:editor.tool.array}} e use {{ui:editor.tool.group}} de novo com o corpo.
 
 ## Deslocando corpos
@@ -316,6 +318,8 @@ Um arredondamento no caminho, um furo no lugar errado, um ressalto de que você 
 1. Selecione o corpo e clique em {{ui:editor.tool.deleteFace}}, ou clique com o botão direito no corpo e escolha no menu.
 2. Clique em cada face do que deve sair: as faces de uma aresta arredondada, a parede de um furo, o lado e o topo de um ressalto. Uma face escolhida se acende; outro clique a tira de novo. A janela da ferramenta conta as faces. Com [[Shift]], um clique pega a parede inteira: a face e toda face em que ela continua suavemente, como todas as faces da parede de um furo, mesmo onde uma parede redonda é formada por muitas faces pequenas.
 3. Clique em {{ui:deleteFace.apply}} ou pressione [[Delete]]. [[Esc]] fecha a ferramenta sem alterar nada.
+
+![A lateral e o topo da saliência estão escolhidos, e a janela conta duas faces.](shot:delete-faces)
 
 As faces ao redor das excluídas crescem até fechar o vão. Uma caixa com arestas de cima arredondadas ganha as arestas vivas de volta, um furo é preenchido, um ressalto some. O corpo continua exato, então pode ser arredondado e chanfrado de novo e a exportação STEP mantém as faces verdadeiras dele. [[Ctrl]]+[[Z]] desfaz a exclusão em um único passo. Ela também aparece listada em {{ui:edge.featureHistory}} junto com os arredondamentos e chanfros, onde {{ui:edge.revertAction}} a desfaz; não há {{ui:edge.editAction}} para ela. Em um grupo, o resultado é um único corpo, como em um tratamento de aresta.
 

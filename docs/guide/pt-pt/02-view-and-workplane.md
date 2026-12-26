@@ -106,6 +106,8 @@ Também podes guardar quatro vistas próprias em cada projeto. [[Shift]]+[[7]], 
 
 {{ui:detail.title}}, na barra de vistas, abre um controlo deslizante para o que é desenhado à volta do modelo, de {{ui:detail.level5}} a {{ui:detail.level1}}. {{ui:detail.level4}} retira as notas e as etiquetas da base, {{ui:detail.level3}} também os pontos de referência, as distâncias ao mover e até à origem e a altura acima da base, {{ui:detail.level2}} também as medidas da seleção, as linhas de ajuste e as setas dos eixos, e {{ui:detail.level1}} também a grelha. {{ui:detail.distances}} abrange as distâncias ao mover, até à origem e a altura acima da base, enquanto {{ui:detail.dimensions}} abrange as caixas de dimensões da seleção (largura, profundidade, altura) e os ângulos.
 
+![A janela do nível de detalhe: o controlo deslizante em cima e, por baixo, um interruptor para tudo o que é desenhado à volta do modelo.](shot:detail-level)
+
 Por baixo, cada um destes elementos tem o seu próprio interruptor; se mudar um, o nível chama-se {{ui:detail.own}}. {{ui:detail.handles}}, os quadrados e as setas da seleção, ficam em todos os níveis até os desativar aqui. O que desativar nas definições fica desativado em todos os níveis. Manter [[V]] premida mostra tudo por um momento, também o que [[Q]] e [[Shift+Q]] ocultaram. Um campo em que clique entretanto fica aberto depois de soltar. Só a vista muda: o ajuste e a medição continuam, as medições da fita métrica ficam sempre visíveis, e nem o projeto nem uma exportação mudam. O esboço tem o seu próprio controlo, para notas, arestas de outras peças, medidas e grelha, e este navegador memoriza ambos.
 
 ### Uma segunda vista numa janela própria
@@ -143,6 +145,8 @@ As novas formas ficam alinhadas com o plano de trabalho. Inicialmente, este coin
 1. Prime [[W]] ou clica em {{ui:camera.placeWorkplane}}.
 2. Move o ponteiro do rato sobre uma face de um sólido. A face fica realçada.
 3. Clica para colocar o plano de trabalho nessa face. Tudo o que acrescentares a partir desse momento fica assente nela.
+
+![O plano de trabalho na inclinação de uma cunha: a grelha acompanha a inclinação e o novo cilindro fica perpendicular a ela.](shot:workplane-on-slope)
 
 Se clicares numa zona vazia da base, o plano de trabalho volta a ser o normal: toda a base com a grelha, a origem ao centro. Se mantiveres [[Alt]] premido ao clicar, o plano de trabalho fica horizontal no ponto em que clicaste, ajustado à grelha. As novas formas e os esboços concluídos, incluindo os de revolução, passam a aparecer nesse local em vez de no centro da base. Quando o plano de trabalho está assim sobre a base, esta mostra apenas o contorno: duas grelhas no mesmo plano produziriam um efeito de cintilação.
 

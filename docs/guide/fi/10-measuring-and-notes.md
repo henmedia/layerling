@@ -96,6 +96,8 @@ Osat, joiden pitää liikkua tulostuksen jälkeen – nivelletty lohikäärme, p
 
 Jokainen rivi nimeää molemmat osat sekä raon tapauksessa sen leveyden ja sijainnin: {{ui:clearance.direction.side}} (saman kerroksen sisällä) tai {{ui:clearance.direction.layer}} (ylä- tai alapuolella: siellä viipalointiohjelma voi jättää vapaaksi vain kokonaisia kerroksia, joten yhtä kerrosta ohuempi rako umpeutuu). Napsauta riviä: kamera siirtyy kyseiseen kohtaan, molemmat osat saavat ääriviivan ja luvulla varustettu viiva merkitsee kapeimman kohdan. Yli 5 mm:n päässä toisistaan olevia pareja ei luetella. Suunnitelmassa ei muutu mikään: tarkistus ei tallenna mitään eikä jätä mitään kumottavaksi.
 
+![Väljyyden tarkistus: yhdellä tapilla on vain 0,20 mm tilaa ja se on liian tiukka, toinen on kunnossa.](shot:clearance-check)
+
 {{ui:clearance.threshold}} on aluksi 0,3 mm; 0,3 on tiukka, 0,4 tavallinen paikallaan tulostettavalle osalle. Arvon muuttaminen järjestää luettelon heti uudelleen ilman uutta tarkistusta, ja selain muistaa arvon. Valinta {{ui:clearance.splitParts}} (aluksi päällä) tarkistaa myös saman kohteen erilliset osat toisiaan vasten: yhtenä STL-tiedostona tuotu nivelletty lohikäärme tai sarana on yksi kohde, mutta sen lenkit ovat erillisiä osia. Ne luetellaan muodossa ”Nimi · Osa 2”. Toisen osan ontelossa oleva osa, kuten pallo häkissä, on oma osansa.
 
 Jos muutat suunnitelmaa paneelin ollessa auki, siinä näkyy {{ui:clearance.stale}}; napsauta sitä tai painiketta {{ui:clearance.checkAgain}}. [[Esc]] tai painike {{ui:clearance.close}} sulkee paneelin. Skaalaaminen muuttaa myös rakoja: 70 %:iin skaalattu nivelletty malli säilyttää 70 % raoistaan, joten tarkista uudelleen skaalaamisen jälkeen.
@@ -135,6 +137,8 @@ Vertailupiste on paljas merkki tilassa, kuten lyijykynän merkki tai merkintäpi
 ## Viitekuvat
 
 Viitekuva on kuva, jonka mukaan osia kohdistetaan: aseta valokuva piirilevystä kotelonsa pohjalle ja sijoita kiinnitystolpat, reiät ja liittimien aukot suoraan sen päälle. Se on apukuva, ei kappale: sitä ei koskaan tulosteta, ei koskaan viedä (STL, 3MF, OBJ, STEP, SVG), se ei koskaan kuulu ryhmään, nippuun tai leikkaukseen, ja tulostusarvio jättää sen pois.
+
+![Piirilevyn kuva viitekuvana työtasolla, neljä korotusholkkia sen kulmissa.](shot:reference-image)
 
 - Avaa {{ui:editor.import}} ja valitse {{ui:import.referenceImage}} sekä PNG-, JPG-, WebP-, GIF- tai BMP-kuva. Se laskeutuu työtasolle – tulostusalustalle tai pinnalle, jolle työtaso on asetettu – pidempi sivu 100 mm:n pituisena ja 40 % läpikuultavana.
 - Siirrä, käännä ja muuta sen kokoa kahvoilla kuten mitä tahansa muotoa. Sen edessä oleva kappale poimitaan ensin, joten sen päällä työskenteleminen ei tartu kuvaan.

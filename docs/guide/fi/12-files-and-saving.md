@@ -142,6 +142,8 @@ Valitse muoto **2D** (kun viet osoittimen sen päälle, siinä lukee Piirustus) 
 
 layerling piirtää etu-, päältä- ja oikean sivukuvan eurooppalaisen projektiotavan (first-angle) mukaisesti (oikea sivukuva etukuvan vasemmalla puolella, päältäkuva sen alapuolella) pienimmälle sopivalle ISO-arkille koosta A4 kokoon A0 – tai tätä suuremmalle, jos osa vaatii sen. Mittakaava on aina 1:1. Jokaisessa kuvannossa on sen kokonaisleveys ja -korkeus, ja piiloon jäävät särmät piirretään katkoviivalla. Kuvantosuunnan suuntaiset pyöreät poraukset saavat keskiristin ja tunnisteen (F1, T1, R1), ja taulukko luettelee niiden halkaisijan ja sijainnin mitattuna kuvannon vasemmasta alakulmasta. Oikean alakulman nimiössä ovat nimi, mittakaava, yksiköt, päiväys ja arkin numero. Arkin tekstit noudattavat käyttöliittymän kieltä.
 
+![Valmis piirustus: kuvannot oikealta, edestä ja ylhäältä sekä reikätaulukko ja otsikkotaulu.](shot:drawing-sheet)
+
 PDF piirretään paperille, jonka valitset kohdassa {{ui:export.drawing.paper}} (A4, A3, US Letter tai US Tabloid): suurempi piirustus jaetaan useammalle sivulle edelleen mittakaavassa 1:1, ja vain kuvanto, joka ei mahdu yhdellekään sivulle, jää yhdeksi suuremmaksi arkiksi. SVG pysyy aina yhtenä arkkina. Paperille tulostettu piirustus on nopea koon tarkistus ennen 3D-tulostusta, katso [Tulostaminen](chapter:printing).
 
 PDF- tai SVG-valinnan alla voit täyttää kentät {{ui:export.drawing.number}}, {{ui:export.drawing.revision}} ja {{ui:export.drawing.drawnBy}}; ne tulevat nimiöön, ja tyhjäksi jätetty kenttä näyttää viivan. Numero ja revisio säilyvät suunnitelman mukana myös sen `.lyl`-tiedostossa, ja nimesi säilyy tässä selaimessa kaikkia suunnitelmia varten. Päiväys on aina vientipäivä.

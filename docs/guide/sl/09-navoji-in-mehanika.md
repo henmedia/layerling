@@ -368,6 +368,8 @@ Preprosteje je z {{ui:prop.tClipSeatHole}} v lastnostih sedeža: nastavi {{ui:pr
 - {{ui:vesaPlate.hole}} se začne pri 4,5 mm, vijak M4 z malo prostora za tisk. Za M3 poskusi 3,4 mm, za M5 5,5 mm; tiskalniki se razlikujejo, zato najprej natisni preskusno ploščo.
 - {{ui:vesaPlate.corner}} zaokroži štiri vogale, nikoli tako, da bi luknji ostalo manj kot 2 mm plošče.
 
+![Plošča VESA za razpored lukenj 75 × 75 mm z nastavitvami.](shot:vesa-plate)
+
 Luknje so vedno natančno na vzorcu okoli sredine plošče, ne glede na njeno velikost. Plošča, manjša od vzorca plus luknja in 4 mm na vsaki strani, ostane zaprta, vrstica pod {{ui:vesaPlate.hole}} pa pove, kako velika mora biti.
 ## Tečaj
 
@@ -430,6 +432,8 @@ Rezultat je sveženj členov (mrež), ki ga natisneš, kot leži. Če ti razdeli
 ## Narebričenje
 
 {{ui:shape.knurl}} je okrogel ročaj z žlebiči naokrog, za vrtljive gumbe, nastavitvena kolesca in ročaje orodja. Pod {{ui:prop.knurlPattern}} izbereš {{ui:knurl.straight}}, torej žlebiče vzdolž osi kot na vrtljivem gumbu, {{ui:knurl.diamond}}: dve poševni vrsti žlebičev se križata v majhne rombe, ali {{ui:knurl.round}}: žlebiči in rebra vzdolž osi kot mehek valovit rob iz krožnih lokov, prijeten prijem brez ostrih grebenov. Okrogli žlebiči ostanejo plitvejši od polovice delitve, sicer bi rebra pri vznožju postala trebušasta; prevelika globina zato popusti. Nastaviš {{ui:prop.diameter}} in {{ui:prop.height}}, število {{ui:prop.knurlCount}} in {{ui:prop.knurlDepth}}; pri križnem narebričenju poleg tega {{ui:prop.knurlAngle}} glede na os. {{ui:prop.knurlChamfer}} posname oba konca pod 45°, kot pri stružnem gumbu; 0 jih pusti ostre.
+
+![Trije vzorci drug ob drugem: raven, križni in okrogel.](shot:knurls)
 
 Ravno in okroglo narebričenje sta natančni telesi, njuni robovi se lahko posnamejo in zaobljijo. Križno ostane mreža, saj bi ga kot natančno telo pri 30 žlebičih izračunavala skoraj minuto. Za gumb na osi narebričenje združiš v skupino z izvrtino, na primer z {{ui:shape.thread}} kot navojno luknjo. Žlebičev pod 0,4 mm globine skoraj noben tiskalnik ne natisne čisto, ožje od 0,8 mm na obodu pa layerling žlebičev sploh ne pusti: tanek ročaj dobi ustrezno manj.
 
@@ -512,6 +516,8 @@ Postavi par tja, kjer se pokrov sreča s steno: podnožje kljukice pod pokrov, h
 ## Zaponka
 
 Zaponka s sponko, kot na pokrovu baterije fotoaparata, ki jo sam postaviš na katero koli škatlo ali pokrov. {{ui:shape.latch}} sestavljata dva zatiča, vsak med dvema ličnicama, in sponka z ležiščem na vsakem koncu, ki se zaskoči čez oba. S {{ui:prop.snapFitPart}} na {{ui:latch.both}} stoji tako, kot sedi zaprta, pokrov zgoraj: postavi jo na steno tako, da stik med škatlo in pokrovom poteka med zatičema, nato {{ui:inspector.separateParts}} da zatič škatle, zatič pokrova in sponko. Vsak zatič združi s svojim delom. {{ui:latch.pins}} sponko izpusti; {{ui:latch.clip}} je samo sponka, ležeča na boku, kot se natisne.
+
+![Zaponka na škatli in njenem pokrovu: sponka se zaskoči čez oba zatiča.](shot:latch)
 
 {{ui:lid.latchWidth}} in {{ui:lid.latchGrip}} delujeta kot v orodju za pokrov, zato sponka ustreza vsaki zaponki z enakima vrednostma in enako nastavitvijo {{ui:prop.latchSpacing}}. Zaponke orodja za pokrov imajo najmanjšo, razen če ima pokrov zgoraj pladenj za zlaganje. {{ui:prop.latchSpacing}} je razdalja med zatičema: daljša sponka seže čez debelejši pokrov. Ličnice vstopajo v steno pod 45°, zato se natisnejo na pokončni steni brez podpor; tiste na pokrovu so obrnjene, za pokrov, natisnjen na glavo.
 

@@ -96,6 +96,8 @@ Mantén [[Alt]] y haz clic en el punto para escribir tú la separación, por eje
 
 {{ui:editor.tool.mirror}} ([[M]], o haz clic derecho en la selección y elígelo) refleja la selección respecto a un plano: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} o {{ui:mirror.topBottom}}. Haz clic en la flecha del eje correspondiente. Es muy práctico para piezas simétricas: construye una mitad, cópiala y refleja la copia. Cada par de flechas y su línea discontinua tiene el color de su eje: rojo para izquierda/derecha, verde para delante/detrás y azul para arriba/abajo.
 
+![Reflejar: cada una de las tres flechas dobles refleja la selección a lo largo de su eje.](shot:mirror)
+
 Con dos o más formas seleccionadas, haz clic primero en una de ellas para usarla como referencia: permanece en su sitio y no se refleja, mientras que las demás formas seleccionadas se reflejan respecto al plano que pasa por su centro (al pasar sobre una flecha se ve la vista previa). Un segundo clic en la misma forma la suelta; un clic en otra forma seleccionada la elige en su lugar. Una forma bloqueada en la selección actúa como referencia por sí sola.
 
 ## Girar y fijar el punto de giro
@@ -217,6 +219,8 @@ Quien pinta figuras pone pequeños imanes redondos en las uniones de una figura 
 2. Haz clic en el lugar, una cara plana o la pared exterior de un cilindro o tubo, como con el inserto roscado. Un anillo muestra el alojamiento: verde si la pieza tiene 1 mm de pared al lado y la profundidad detrás, rojo si no, con el motivo. Arrástralo, escribe su posición o llévalo al centro de la cara.
 3. {{ui:magnetPocket.both}} (activado al principio) busca la pieza que toca la cara en ese lugar, a 1 mm como mucho: la otra mitad de la unión, colocada como encaja. Recibe el mismo alojamiento enfrente para que los dos imanes se encuentren; un segundo anillo lo muestra, y una línea dice por qué una pieza no recibe ninguno. Para llegar a una cara que tapa la otra pieza, oculta esa pieza: igualmente recibe su alojamiento. Sigue oculta hasta que la vuelvas a mostrar.
 4. Solo {{ui:magnetPocket.apply}} hace los alojamientos. {{ui:threadInsert.repick}} elige otro punto. Después la herramienta sigue abierta en la pieza para el siguiente alojamiento, en este tamaño u otro, así que todos los imanes de una pieza entran de una vez; cada alojamiento es un paso propio para deshacer. {{ui:threadInsert.done}} o [[Esc]] la cierra. Si no hay nada seleccionado, la herramienta espera a que hagas clic en la pieza.
+
+![La ventana del alojamiento para imán: el anillo marca el lugar del imán y el cilindro transparente de encima recibe el mismo alojamiento.](shot:magnet-pocket)
 
 Cada alojamiento es un agujero normal agrupado con su pieza; {{ui:editor.tool.ungroup}} lo libera. Antes de meter los imanes, junta cada par para que se atraiga y marca la cara exterior. La herramienta de dividir también ofrece imanes como conector. Una IA hace lo mismo con `layerling_magnet_pocket` (ver el capítulo [IA con MCP](chapter:ai-with-mcp)).
 

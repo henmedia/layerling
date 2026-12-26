@@ -74,6 +74,8 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - **{{ui:inspector.slope}}:** 윗면을 한쪽 끝을 향해 비스듬히 내려가게 만듭니다. {{ui:prop.slopeSide}}로 내려갈 방향을 정하고, {{ui:prop.slopeEnd}} 또는 {{ui:prop.slopeAngle}}로 얼마나 낮아질지 설정하며, {{ui:prop.slopeCurve}}로 윗면이 직선(0), 위로 볼록(0보다 큼) 또는 아래로 오목(0보다 작음)하게 이어질지 정합니다. 반대쪽 끝은 바디의 원래 높이를 유지하지만, {{ui:prop.slopeFrom}}을 {{ui:slope.from.middle}}로 설정하면 양쪽 끝이 가운데에서 고르게 내려갑니다. {{ui:prop.sideDrop}}은 양쪽 긴 측면을 낮추며 가운데는 원래 높이를 유지합니다. 설정하고 나면 낮은 쪽 끝 상단에 주황색 점이 나타나며, 높이 핸들처럼 위아래로 드래그해 조절할 수 있습니다. 이를 이용해 길이 방향으로 높이가 낮아지는 지붕, 경사로 또는 비스듬히 잘린 파이프 끝단을 만들 수 있습니다.
 - **{{ui:inspector.narrow}}:** 위에서 내려다보았을 때 양쪽 긴 변을 한쪽 끝을 향해 고르게 모아 끝부분이 중앙에 모이게 만듭니다. {{ui:prop.narrowSide}}로 좁아질 방향을 고르고, {{ui:prop.narrowEnd}}로 끝단 너비(0이면 뾰족한 끝이 됨)를 정하며, {{ui:prop.narrowStart}}로 길이 중 어느 지점부터 좁아지기 시작할지(0 %는 넓은 쪽 끝, 50 %는 중간) 설정합니다. {{ui:prop.slopeCurve}}는 측면이 직선(0)인지, 뱃머리처럼 바깥으로 둥글게 나오는지(0보다 큼), 안으로 오목하게 들어가는지(0보다 작음) 결정합니다. 좁아지는 쪽 측면에는 좌우로 움직일 수 있는 주황색 점이 표시됩니다. {{ui:inspector.slope}} 기능과 함께 사용하면 높이가 낮아지면서 동시에 폭이 좁아지는 뱃머리나 용마루 형태를 만들 수 있습니다.
 
+![상자 두 개입니다. 파란 상자는 윗면이 앞쪽으로 내려가고, 주황색 상자는 양쪽 끝으로 갈수록 좁아집니다.](shot:slope-and-narrow)
+
 ![주황색 블록, 파란색 핀, 그리고 구멍을 그룹화해 하나의 바디로 자른 모습. 멀티컬러를 켜면 핀은 파란색을, 블록은 주황색을 유지하며 구멍으로 파인 벽면은 블록의 색상을 따릅니다.](shot:group-multicolor)
 
 테이퍼와 비틀기는 대부분의 기본 도형에서 작동합니다. 기어, 나사산, 스프링, Gridfinity, 경첩, 각뿔, 굽은 파이프, 물방울 구멍, 포트 구멍, 나사 머리 구멍 도구, 꽃병, 로프트, 네임택 및 눈금자 같은 특수 도형은 제외됩니다. 이들은 고유한 규격 치수를 갖거나 각뿔처럼 이미 고유의 꼭대기 형태를 가지고 있기 때문입니다.
@@ -322,6 +324,8 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 꽃병 설정 상단의 {{ui:inspector.vaseDraw}} 버튼을 누르면 작업 화면 위에 실제 밀리미터 단위로 직접 꽃병을 그릴 수 있는 큰 전용 창이 열립니다. 제목 표시줄로 창을 옮기고 모서리를 끌어 크기를 조절할 수 있으며, 그리는 모든 내용이 3D 화면의 꽃병에 실시간으로 반영됩니다. {{ui:vaseDraw.tabProfile}} 탭에서는 측면 윤곽을 그립니다. 조절점을 드래그할 수 있으며 맨 위 점이 높이를, 가장 넓은 점이 지름을 결정합니다. {{ui:vaseDraw.handle}}은 점에 곡선 기울기 핸들을 주고, {{ui:vaseDraw.corner}}는 날카롭게 꺾이는 꼭짓점을 만듭니다. {{ui:vaseDraw.tabSection}} 탭에서는 위에서 내려다본 단면 모양을 그리며 {{ui:prop.vaseDrawSymmetry}} 기능으로 대칭 복사하거나 원형으로 반복할 수 있습니다. {{ui:vaseDraw.tabTwist}} 탭에서는 높이에 따른 비틀림 정도를 곡선으로 그립니다. 그래픽 프로그램에서 만든 SVG 파일을 불러와 단면이나 측면 몸체 윤곽으로 쓸 수 있고, 기존 모델 꽃병 메시(STL, 3MF, OBJ)에서 몸체 윤곽을 추출해 쓸 수도 있습니다. 또한 꽃병 사진을 배경에 깔고 따라 그리거나 {{ui:vaseDraw.takeOutline}} 버튼으로 사진 속 윤곽선을 바로 추출할 수 있습니다. {{ui:vaseDraw.trace}} 옵션에서는 바디가 배경과 얼마나 뚜렷이 구분되어야 하는지 정하는 {{ui:vaseDraw.traceThreshold}}, 조절점 수인 {{ui:vaseDraw.tracePoints}}(3~40개) 및 {{ui:vaseDraw.traceCorners}} 값을 조정할 수 있습니다. 추출된 새 윤곽선은 먼저 사진 위에 빨간 선으로 표시되며, {{ui:vaseDraw.traceApply}} 버튼을 누르면 꽃병에 적용됩니다. 선반이나 방 안처럼 복잡한 배경 앞에 꽃병이 놓여 있어 자동 검색이 윤곽을 찾지 못할 때는 **{{ui:vaseDraw.traceLasso}}** 도구를 쓰세요. 꽃병 주위를 따라 대략 클릭하면 두 점 사이의 선이 바디 경계를 스스로 찾아 붙으며, 첫 번째 점을 클릭하거나 더블클릭 또는 [[Enter]]를 누르면 닫히면서 올가미에서 윤곽선이 추출됩니다. {{ui:vaseDraw.traceLassoOff}}를 누르면 다시 자동 검색 모드로 돌아갑니다. 마우스 드래그 한 번이 실행 취소 한 단계로 기록되며, 드래그하는 동안에는 꽃병이 간략하게 미리보기됩니다.
 
+![꽃병을 그리는 창입니다. 모눈 위에 점이 있는 윤곽이 있고, 옆에 선택한 점의 입력란이 있습니다.](shot:vase-drawing)
+
 {{ui:inspector.vaseForm}} 카드 맨 위의 {{ui:vase.purpose}} 메뉴에서는 이 바디의 용도를 고릅니다. 일반 {{ui:shape.vase}} 외에 {{ui:vase.purposePot}}을 선택할 수 있으며, 도형 라이브러리에도 화분 전용 타일이 따로 있습니다. 화분을 선택하면 화분 전용 몸체 모양({{ui:vase.profilePotClassic}}, {{ui:vase.profilePotTub}}, {{ui:vase.profilePotBowl}})과 함께 실제 벽 두께, 배수구, 물받이 접시가 제공되며 관련 설정이 담긴 {{ui:vase.purposePot}} 카드가 나타납니다. {{ui:prop.vaseDrainHoles}} 옵션으로 바닥 배수구를 켜고 끄며, 그 아래 행에서 구멍 수와 크기를 정합니다. {{ui:prop.vaseDrainCenter}}은 가운데에 따로 크기를 정하는 구멍을 냅니다. {{ui:prop.vaseDrainAround}}은 조절 가능한 {{ui:prop.vaseDrainRing}}(0이면 바닥 크기에 맞춤) 위에 {{ui:prop.vaseDrainStartAngle}}부터 놓입니다. 들어가지 않는 구멍은 빠지고, 점검이 그 이유를 알려 줍니다. 이유는 구멍 항목 바로 아래에도 표시됩니다. {{ui:prop.vaseSaucer}}는 화분이 놓이는 접시를 추가합니다. {{ui:vase.saucerFormPlate}} 형태나 {{ui:vase.saucerFormHug}} 형태 중 선택할 수 있으며, 평평하게 하거나 화분 아랫부분을 절반쯤 감싸 올라오는 {{ui:prop.vaseSaucerRise}} 높이를 줄 수 있습니다. {{ui:vase.saucerDocked}} 옵션은 화분 아래에 틈 없이 밀착되어 외곽선이 아래로 매끄럽게 이어지는 접시를 만들며, 핀이나 자석으로 고정됩니다. {{ui:prop.vaseInnerPot}} 옵션은 물을 줄 때 꺼낼 수 있도록 바닥에 구멍이 뚫린 내통 화분을 추가하며, 화분에 날개나 아치형 단면이 있는 곳에서도 내벽과의 간격을 일정하게 유지합니다. {{ui:prop.vaseWallMount}} 옵션은 화분 뒷면을 평평하게 만들고 레일을 달아 주며, 벽에 나사로 고정한 뒤 화분을 위에서 끼워 넣어 나사를 가릴 수 있는 벽걸이 브래킷을 함께 생성합니다. {{ui:vase.partsAssemble}} 버튼은 물받이 접시, 내통 화분, 뚜껑 또는 벽걸이 홀더를 화분 주변의 실제 결합 위치로 모아 잘 맞는지 보여 주고 부품 간 간섭 여부를 검사합니다. 카드에 서로 겹치거나 부딪히는 부품 쌍이 나열되거나, 문제가 없으면 {{ui:vase.assemblyFits}} 메시지가 뜹니다. {{ui:inspector.vasePartsMake}} 버튼을 누르면 다시 출력하기 좋게 바닥에 펼쳐 놓습니다.
 
 {{ui:vase.purpose}}의 세 번째 선택지는 {{ui:prop.vaseLamp}}입니다(이 역시 라이브러리에 전용 타일이 있습니다). 전등갓을 고르면 서포트 없이 출력 가능한 전등갓 형태({{ui:vase.profileShadeCone}}, {{ui:vase.profileShadeBell}}, {{ui:vase.profileShadeDome}}, {{ui:vase.profileShadeLantern}}, {{ui:vase.profileShadeDrum}}), 얇은 벽 및 전구 소켓 거치대가 제공됩니다. {{ui:prop.vaseLampSpokes}} 옵션을 켜면 소켓 주위의 원판이 살(Spoke)로 지지되는 고리 형태로 바뀌어 빛과 뜨거운 공기가 위아래로 잘 통합니다. {{ui:vase.lampOnBase}} 옵션은 바닥이 없는 전등갓을 LED 퍽이나 나사식 소켓이 들어가는 별도의 받침대 위에 올려놓습니다({{ui:prop.vaseLampBaseShape}}, {{ui:prop.vaseLampBaseHeight}}, {{ui:prop.vaseLampBaseRibs}} 설정 가능). 전원 케이블은 받침대 뒤쪽으로 빠져나갑니다. {{ui:vase.lampWall}} 옵션은 뒷면이 평평한 전등갓 앞쪽 절반과 나사 구멍이 뚫린 별도의 벽면 고정판으로 구성된 벽등을 만듭니다. {{ui:prop.vaseLampBulb}} 옵션은 일반 전구(또는 직접 입력한 전구 치수)를 전등갓 안에 가상으로 대보아 출력 점검 시 전구가 들어갈 공간이 충분한지, 벽면과 얼마나 가까운지 알려 줍니다. 슬라이서의 꽃병 모드로 출력할 때는 바닥 레이어 없이 출력해 받침대나 LED 퍽 위에 올려놓아 사용합니다.
@@ -422,6 +426,8 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 {{ui:shape.houseRoof}}은 모형 집에 바로 쓰는 지붕입니다. {{ui:library.section.architecture}}에 있습니다. 평평한 밑면으로 놓여 있어 서포트 없이 출력되며, 벽 위에 올리면 됩니다. {{ui:houseRoof.type}}에서 {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}}(정사각형 집 위에서는 피라미드), {{ui:houseRoof.type.halfHip}}, 아래쪽이 가파른 {{ui:houseRoof.type.gambrel}}과 {{ui:houseRoof.type.mansard}}, {{ui:houseRoof.type.shed}}을 고를 수 있습니다.
 
+![나란히 놓은 여섯 가지 지붕 종류입니다.](shot:house-roofs)
+
 벽 바깥쪽에서 잰 집 크기를 {{ui:houseRoof.length}}와 {{ui:houseRoof.width}}에 입력하세요. {{ui:houseRoof.overhang}}가 사방에 더해지고 {{ui:houseRoof.pitch}}가 높이를 정합니다. 핸들로도 크기를 바꿀 수 있으며, 그때는 기울기가 따라 바뀝니다.
 
 지붕은 속이 차 있습니다. 안에 조명을 넣으려면 밑면을 열고 {{ui:editor.tool.hollow}}를 사용하세요. {{ui:inspector.surfaceTexture}}의 {{ui:surfaceTexture.roof}}로 널이나 기와를 덮을 수 있고, 도머와 굴뚝은 경사면에 놓입니다.
@@ -456,6 +462,8 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 ### 그레이팅 플랫폼
 
 {{ui:shape.gratingPlatform}}은 모형 산업 건물을 위한 층계참이나 통로로, 바닥은 강철 그레이팅이고 둘레에 난간이 있습니다. 등받이울 사다리, 출입 계단과 잘 어울립니다. {{ui:library.section.architecture}}에 있습니다. 출력할 때처럼 평평하게 놓이며 하나로 이어진 바디가 됩니다. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}}, {{ui:gratingPlatform.frame}}로 바닥을 정합니다. 테두리 안쪽은 그레이팅이 저절로 채웁니다.
+
+![철도 모형용 부품 세 개입니다. 등받이울 사다리, 출입 계단, 난간이 있는 그레이팅 플랫폼입니다.](shot:model-railway-parts)
 
 {{ui:gratingPlatform.grating}}은 판 위의 부조(바가 깊이 {{ui:gratingPlatform.reliefDepth}}의 꽉 찬 받침 위에 섭니다. 아주 작은 축척용)이거나 뚫림(바 사이에 실제 틈이 있고 모든 바가 테두리에 이어집니다)입니다. 서로 바꿔도 바닥 크기, 윗면, 난간은 그대로입니다. 메인 바는 고르게 놓이므로 틈은 모두 {{ui:gratingPlatform.gap}} 이상입니다. {{ui:gratingPlatform.barsAlong}}은 무늬를 90° 돌립니다. {{ui:gratingPlatform.minimum}} 아래 줄에 바의 개수, 실제 틈, 크로스 바 간격이 나오며, 뚫린 그레이팅의 바나 틈, 또는 난간이 출력 최소값보다 얇으면 경고합니다.
 

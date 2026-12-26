@@ -96,6 +96,8 @@ Fără o placă, ține apăsat [[Shift]] și fă mai întâi clic pe un loc gol 
 
 {{ui:editor.tool.mirror}} ([[M]], sau fă clic dreapta pe selecție și alege-l) răstoarnă selecția peste un plan: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} sau {{ui:mirror.topBottom}}. Fă clic pe săgeata axei corespunzătoare. E util pentru piese simetrice: construiește o jumătate, copiază-o și oglindește copia. Fiecare pereche de săgeți și linia ei punctată au culoarea axei lor: roșu pentru stânga/dreapta, verde pentru față/spate și albastru pentru sus/jos.
 
+![Oglindirea: fiecare dintre cele trei săgeți duble oglindește selecția de-a lungul axei ei.](shot:mirror)
+
 Când sunt selectate două sau mai multe forme, fă clic mai întâi pe una dintre ele ca referință: rămâne pe loc și nu este oglindită, iar celelalte forme selectate se oglindesc față de planul care trece prin mijlocul ei (trecerea peste o săgeată arată previzualizarea). Al doilea clic pe aceeași formă o eliberează, iar un clic pe altă formă selectată o alege pe aceasta. O formă blocată din selecție este referință automat.
 
 ## Rotirea și setarea pivotului
@@ -217,6 +219,8 @@ Pictorii de figurine pun magneți rotunzi mici în îmbinările unei figurine di
 2. Fă clic pe locul de pe piesă, o față plană sau peretele exterior al unui cilindru sau tub, ca la inserția filetată. Un inel arată locașul: verde unde piesa are un perete de 1 mm lângă el și adâncimea lui în spate, roșu unde nu, cu motivul. Trage-l peste piesă, tastează locul lui sau mută-l în mijlocul feței.
 3. {{ui:magnetPocket.both}} (activat la început) caută piesa care atinge fața în acel loc, la cel mult 1 mm distanță: cealaltă jumătate a îmbinării, stând unde se potrivește, așa cum vin părțile unei figurine de la sculptor. Acea piesă primește același locaș cu fața spre aceasta, astfel încât cei doi magneți se întâlnesc; un al doilea inel o arată. O linie din fereastră numește piesa sau spune de ce nu primește niciun locaș (nicio piesă acolo, o față curbă, prea puțin material). Ca să ajungi la o față pe care o acoperă cealaltă piesă, ascunde acea piesă: își primește totuși locașul. Rămâne ascunsă până o afișezi din nou.
 4. Doar {{ui:magnetPocket.apply}} taie locașurile. {{ui:threadInsert.repick}} alege alt loc. Apoi unealta rămâne deschisă pe piesă pentru următorul locaș, în această mărime sau în alta, așa că toți magneții unei piese intră dintr-o dată; fiecare locaș e un pas separat la anulare. {{ui:threadInsert.done}} sau [[Esc]] o închide. Deschisă fără nimic selectat, unealta așteaptă să faci clic pe piesă.
+
+![Fereastra locașului pentru magnet: inelul arată locul magnetului, iar cilindrul transparent de deasupra primește același locaș.](shot:magnet-pocket)
 
 Fiecare locaș este o gaură obișnuită grupată cu piesa lui, ca gaura inserției filetate, iar {{ui:editor.tool.ungroup}} o eliberează din nou. Înainte de a presa magneții, pune fiecare pereche împreună astfel încât să se atragă și marchează partea care privește în afară, altfel un magnet ajunge cu fața greșită. Pentru a da imediat magneți celor două jumătăți ale unei piese pe care o împarți, unealta de împărțire îi are ca element de îmbinare (vezi capitolul despre corpuri și găuri). O inteligență artificială poate face același lucru prin puntea MCP cu `layerling_magnet_pocket` (vezi capitolul [AI cu MCP](chapter:ai-with-mcp)).
 

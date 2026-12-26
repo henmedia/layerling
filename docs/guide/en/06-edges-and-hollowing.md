@@ -285,6 +285,8 @@ Under {{ui:mold.mix}} the window says what to prepare for the pour, for every ki
 
 While the panel is open the body is seen through, with the channel inside it and a mark on each end. The panel says how long the channel is, its tightest bend and its thinnest wall, and in red when a bend or the wall had to be smaller than asked; a smaller value for {{ui:cable.minBend}} or another entry or exit helps then. {{ui:cable.pickAgain}} moves an end. {{ui:cable.apply}} cuts the channel in: it becomes a {{ui:shape.bentTube}} as a hole, grouped with the body, so the body stays exact, and after ungrouping the tube can still be changed. A bent tube has at most eleven bends; a way that needs more asks for another entry or exit. While the panel is open, the way is searched again when a hole is moved; after {{ui:cable.apply}} the tube stays as it is. To lead it round a hole moved later, delete the channel and make it again.
 
+![A cable channel through a box: the box is seen through, the green ball marks the entry, the red one the exit.](shot:cable-channel)
+
 {{ui:cable.shape}} sets the cross-section: {{ui:cable.shapeRound}}, {{ui:cable.shapeSquare}} with its {{ui:cable.side}}, or {{ui:cable.shapeSlot}}, a flat rectangle for a ribbon cable, a strap or a cord, with its {{ui:cable.thickness}} and {{ui:cable.slotWidth}}. The slot lies flat at the entry; {{ui:cable.upright}} stands it up. {{ui:cable.level}} moves the exit up or down its face to the height of the entry, so a channel through a wall comes out level. For several openings in a row, make one, ungroup it, repeat the tube with {{ui:editor.tool.array}} and {{ui:editor.tool.group}} it with the body again.
 
 ## Offsetting bodies
@@ -316,6 +318,8 @@ A fillet in the way, a hole in the wrong place, a boss you no longer need: {{ui:
 1. Select the body and click {{ui:editor.tool.deleteFace}}, or right-click the body and pick it from the menu.
 2. Click every face of what should go: the faces of a rounded edge, the wall of a hole, the side and the top of a boss. A picked face lights up; another click takes it out again. The tool window counts the faces. With [[Shift]] a click takes the whole wall: the face and every face it runs smoothly into, such as all the faces of a hole's wall, even where a round wall is made up of many small faces.
 3. Click {{ui:deleteFace.apply}} or press [[Delete]]. [[Esc]] closes the tool without changing anything.
+
+![The side and the top of the boss are picked, and the window counts two faces.](shot:delete-faces)
 
 The faces around the deleted ones grow until the gap is closed. A box with rounded top edges gets its sharp edges back, a hole is filled, a boss is gone. The body stays exact, so it can be filleted and chamfered again and the STEP export keeps its true faces. [[Ctrl]]+[[Z]] takes the deletion back in one step. It is also listed under {{ui:edge.featureHistory}} with the fillets and chamfers, where {{ui:edge.revertAction}} takes it back; there is no {{ui:edge.editAction}} for it. On a group, the result is a single body, as with an edge treatment.
 

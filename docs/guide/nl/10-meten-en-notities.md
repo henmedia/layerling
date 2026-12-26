@@ -96,6 +96,8 @@ Onderdelen die na het printen moeten bewegen - een flexi-draak, een in één kee
 
 Elke regel noemt de twee onderdelen en, bij een spleet, de breedte en waar die ligt: {{ui:clearance.direction.side}} (in dezelfde laag) of {{ui:clearance.direction.layer}} (erboven of eronder: daar kan de slicer alleen hele lagen vrijlaten, dus een spleet dunner dan één laag sluit). Klik op een regel: de camera gaat erheen, beide onderdelen krijgen een omlijning en een lijn met het getal markeert de smalste plek. Paren die verder dan 5 mm uit elkaar liggen, staan niet in de lijst. Het ontwerp verandert niet: de controle slaat niets op en laat niets achter om ongedaan te maken.
 
+![De controle van de speling: één pen heeft maar 0,20 mm ruimte en zit te krap, de andere is goed.](shot:clearance-check)
+
 De {{ui:clearance.threshold}} begint bij 0,3 mm; 0,3 is krap, 0,4 gebruikelijk bij print-in-place. Aanpassen sorteert de lijst meteen opnieuw, zonder nieuwe controle, en de browser onthoudt de waarde. {{ui:clearance.splitParts}} (aan bij de start) controleert ook de losse delen van één object tegen elkaar: een flexi-draak of scharnier dat als één STL is geïmporteerd, is één object, maar de schakels zijn losse delen. Ze staan in de lijst als "Naam · Deel 2". Een deel in een holte van een ander, een bal in een kooi, is een eigen deel.
 
 Verander je het ontwerp terwijl het venster open is, dan toont het {{ui:clearance.stale}}; klik daarop of op {{ui:clearance.checkAgain}}. [[Esc]] of {{ui:clearance.close}} sluit het venster. Ook schalen verandert de spleten: een flexi-model op 70 % houdt 70 % van zijn speling, dus controleer na het schalen opnieuw.
@@ -135,6 +137,8 @@ Een referentiepunt is een kaal merkteken in de ruimte, zoals een potloodstreep o
 ## Referentieafbeeldingen
 
 Een referentieafbeelding is een afbeelding om onderdelen op uit te lijnen: leg een foto van een printplaat op de bodem van haar behuizing en zet de afstandhouders, gaten en uitsparingen voor de aansluitingen er precies op. Het is een hulpmiddel, geen lichaam: ze wordt nooit geprint, nooit geëxporteerd (STL, 3MF, OBJ, STEP, SVG), hoort nooit bij een groep, een bundel of een snede, en de printschatting laat haar weg.
+
+![De foto van een printplaat als referentieafbeelding op het werkvlak, met vier afstandhouders op de hoeken.](shot:reference-image)
 
 - Open {{ui:editor.import}} en kies {{ui:import.referenceImage}}, daarna een PNG-, JPG-, WebP-, GIF- of BMP-afbeelding. Ze komt op het werkvlak - op de plaat, of op het vlak waar je het werkvlak op hebt gelegd -, met de langste zijde 100 mm, 40 % doorzichtig.
 - Verplaats, draai en schaal haar met haar grepen zoals elke vorm. Een lichaam ervoor wordt eerst gekozen, dus wie erop werkt, pakt niet per ongeluk de afbeelding.

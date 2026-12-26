@@ -96,6 +96,8 @@ Azoknak az alkatrészeknek, amelyeknek nyomtatás után mozogniuk kell - egy fle
 
 Minden sor megnevezi a két alkatrészt, résnél a szélességét és a helyét: {{ui:clearance.direction.side}} (ugyanabban a rétegben) vagy {{ui:clearance.direction.layer}} (felette vagy alatta: ott a szeletelő csak egész rétegeket hagyhat szabadon, így egy rétegnél vékonyabb rés bezárul). Egy sorra kattintva a kamera odamegy, mindkét alkatrész körvonalat kap, és egy vonal a számmal jelöli a legszűkebb helyet. Az 5 mm-nél távolabbi párok nem szerepelnek a listában. A terv nem változik: az ellenőrzés semmit sem ment, és nincs mit visszavonni.
 
+![A hézag ellenőrzése: az egyik csapnak csak 0,20 mm helye van, ez túl szoros, a másik rendben van.](shot:clearance-check)
+
 A(z) {{ui:clearance.threshold}} kezdetben 0,3 mm; a 0,3 szoros, a 0,4 az egyben nyomtatásnál szokásos. Módosítása azonnal újrarendezi a listát új ellenőrzés nélkül, és a böngésző megjegyzi az értéket. A(z) {{ui:clearance.splitParts}} (kezdetben bekapcsolva) egy objektum különálló részeit is ellenőrzi egymással szemben: egy egyetlen STL-ként importált flexi sárkány vagy zsanér egy objektum, de a tagjai különálló részek. Ezek „Név · 2. rész” formában szerepelnek. Egy másik üregében lévő rész, például egy golyó egy kalitkában, külön résznek számít.
 
 Ha a tervet módosítod, miközben az ablak nyitva van, megjelenik a(z) {{ui:clearance.stale}}; kattints rá vagy a(z) {{ui:clearance.checkAgain}} gombra. Az [[Esc]] vagy a(z) {{ui:clearance.close}} bezárja az ablakot. A méretezés is megváltoztatja a réseket: egy 70 %-ra kicsinyített flexi modell hézagának csak 70 %-a marad meg, ezért méretezés után ellenőrizz újra.
@@ -135,6 +137,8 @@ A referenciapont egy puszta jel a térben, mint egy ceruzajel vagy egy kijelöl�
 ## Mintaképek
 
 A mintakép egy kép, amelyhez a részeket igazíthatod: tedd egy áramköri lap fotóját a doboza aljára, és pontosan rá helyezd a távtartókat, a furatokat és a csatlakozók kivágásait. Segédlet, nem test: sosem nyomtatódik ki, sosem exportálódik (STL, 3MF, OBJ, STEP, SVG), sosem lesz része csoportnak, kötegnek vagy vágásnak, és a nyomtatási becslés sem számol vele.
+
+![Egy áramköri lap képe mintaképként a munkasíkon, a sarkain négy távtartóval.](shot:reference-image)
 
 - Nyisd meg az {{ui:editor.import}} ablakot, és válaszd a {{ui:import.referenceImage}} lehetőséget, majd egy PNG, JPG, WebP, GIF vagy BMP képet. A munkasíkra kerül - a tárgyasztalra vagy arra a felületre, amelyre a munkasíkot tetted -, a hosszabbik oldala 100 mm, 40 %-ban átlátszó.
 - A fogantyúival úgy mozgatod, forgatod és méretezed, mint bármelyik alakzatot. Az előtte lévő testet választja ki először, így ha rajta dolgozol, nem a képet fogod meg véletlenül.

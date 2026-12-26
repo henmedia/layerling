@@ -368,6 +368,8 @@ La {{ui:shape.vesaPlate}} (bibliothèque de formes, sous {{ui:library.section.sy
 - {{ui:vesaPlate.hole}} commence à 4,5 mm, une vis M4 avec un peu de jeu pour l'impression. Pour M3 essayez 3,4 mm, pour M5 5,5 mm ; les imprimantes diffèrent, imprimez donc d'abord une plaque d'essai.
 - {{ui:vesaPlate.corner}} arrondit les quatre coins, jamais au point de laisser moins de 2 mm de plaque autour d'un trou.
 
+![Une plaque VESA pour l'entraxe de 75 × 75 mm, avec ses réglages.](shot:vesa-plate)
+
 Les trous sont toujours exactement sur le motif autour du milieu de la plaque, quelle que soit sa taille. Une plaque plus petite que le motif plus le trou et 4 mm de chaque côté reste pleine, et la ligne sous {{ui:vesaPlate.hole}} dit quelle taille il lui faut. Dessinez dessus ce que la plaque doit porter et combinez les deux, ou copiez la plaque pour un adaptateur entre deux supports.
 ## Charnière
 
@@ -430,6 +432,8 @@ Le résultat est un regroupement de maillons (des maillages) que vous imprimez t
 ## Cylindre moleté
 
 Le {{ui:shape.knurl}} est une poignée ronde avec des rainures tout autour, pour les boutons, les molettes et les poignées d'outils. Sous {{ui:prop.knurlPattern}}, vous choisissez {{ui:knurl.straight}}, rainures le long de l'axe comme sur un bouton de commande, {{ui:knurl.diamond}} : deux rangées inclinées de rainures se croisant en petits losanges, ou {{ui:knurl.round}} : rainures et crêtes le long de l'axe comme une douce vague d'arcs, une prise agréable sans arêtes vives. Les rainures rondes restent moins profondes qu'un demi-pas, sinon les arêtes se renfleraient à leur pied ; une trop grande profondeur cède. Vous définissez le {{ui:prop.diameter}} et le {{ui:prop.height}}, le nombre de {{ui:prop.knurlCount}} et le {{ui:prop.knurlDepth}} ; pour le moletage croisé également le {{ui:prop.knurlAngle}} à l'axe. Le {{ui:prop.knurlChamfer}} casse les deux extrémités à 45 degrés, comme sur un bouton tourné ; 0 les laisse nets.
+
+![Les trois motifs côte à côte : droit, croisé et rond.](shot:knurls)
 
 Les moletages droits et ronds sont des corps exacts, leurs bords peuvent donc être cassés et arrondis. Le moletage croisé reste un maillage, car en tant que corps exact, il faudrait presque une minute pour calculer avec 30 rainures. Pour un bouton sur un arbre, regroupez la molette avec un trou, tel qu'un {{ui:shape.thread}} défini comme trou taraudé. Les rainures inférieures à 0,4 mm sont pratiquement impossibles à imprimer proprement, et layerling ne les place pas à moins de 0,8 mm autour du grip : un grip fin en obtient moins.
 
@@ -512,6 +516,8 @@ Placez la paire là où le couvercle rencontre la paroi : le socle du crochet so
 ## Loquet
 
 Un loquet à agrafe comme sur une trappe de batterie d'appareil photo, à poser soi-même sur n'importe quelle boîte ou couvercle. Le {{ui:shape.latch}} est fait de deux axes, chacun entre deux joues, et d'une agrafe avec un logement à chaque bout qui se clipse sur les deux. Avec {{ui:prop.snapFitPart}} sur {{ui:latch.both}}, il est tel qu'il est fermé, le couvercle en haut : placez-le sur la paroi de sorte que la jointure entre boîte et couvercle passe entre les deux axes, puis {{ui:inspector.separateParts}} donne l'axe de la boîte, celui du couvercle et l'agrafe. Groupez chaque axe avec sa pièce. {{ui:latch.pins}} laisse l'agrafe de côté ; {{ui:latch.clip}} est l'agrafe seule, couchée sur le côté comme elle s'imprime.
+
+![Un loquet sur une boîte et son couvercle : l'agrafe se clipse sur les deux axes.](shot:latch)
 
 {{ui:lid.latchWidth}} et {{ui:lid.latchGrip}} agissent comme dans l'outil couvercle : une agrafe va sur tout loquet fait avec les deux mêmes valeurs et le même {{ui:prop.latchSpacing}}. Les loquets de l'outil couvercle ont le plus petit écart, sauf si le couvercle a un plateau d'empilage dessus. {{ui:prop.latchSpacing}} est la distance entre les deux axes : une agrafe plus longue passe sur un couvercle plus épais. Les joues entrent dans la paroi à 45°, elles s'impriment donc sur une paroi debout sans support ; celles du couvercle sont retournées, pour un couvercle imprimé à l'envers.
 

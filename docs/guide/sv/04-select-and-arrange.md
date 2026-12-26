@@ -96,6 +96,8 @@ Håll [[Alt]] nere och klicka på punkten för att själv skriva in mellanrummet
 
 {{ui:editor.tool.mirror}} ([[M]], eller högerklicka på markeringen och välj där) spegelvänder markeringen över ett plan: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} eller {{ui:mirror.topBottom}}. Klicka på motsvarande axelpil. Det är praktiskt för symmetriska delar: bygg ena halvan, kopiera den och spegla kopian. Varje pilpar och dess streckade linje har sin axels färg: röd för vänster/höger, grön för fram/bak och blå för upp/ned.
 
+![Spegling: var och en av de tre dubbelpilarna speglar markeringen längs sin axel.](shot:mirror)
+
 När två eller flera former är markerade kan du först klicka på en av dem som referens: den står kvar och speglas inte, medan övriga markerade former speglas över planet genom dess mitt (hovring över en pil förhandsvisar resultatet). Ett andra klick på samma form släpper den igen; ett klick på en annan markerad form väljer den i stället. En låst form i markeringen är referens av sig själv.
 
 ## Vrida och ställa in rotationspunkten
@@ -217,6 +219,8 @@ Figurmålare sätter små runda magneter i fogarna på en figur i flera delar i 
 2. Klicka på platsen, en plan yta eller ytterväggen på en cylinder eller ett rör, som för gänginsatsen. En ring visar fickan: grön där delen har 1 mm vägg bredvid och djupet bakom, röd där den inte har det, med orsaken. Dra den, skriv dess läge eller flytta den till mitten av ytan.
 3. {{ui:magnetPocket.both}} (påslagen från början) letar efter delen som ligger an mot ytan där, högst 1 mm bort: andra halvan av fogen, placerad som den passar. Den får samma ficka mittemot, så att magneterna möts; en andra ring visar den, och en rad säger varför en del inte får någon. För att nå en yta som den andra delen täcker, dölj den delen: den får ändå sin ficka. Den förblir dold tills du visar den igen.
 4. Först {{ui:magnetPocket.apply}} skär fickorna. {{ui:threadInsert.repick}} väljer en annan plats. Efteråt står verktyget kvar öppet på delen för nästa ficka, i denna eller en annan storlek, så alla magneter i en del görs i ett svep; varje ficka är ett eget steg att ångra. {{ui:threadInsert.done}} eller [[Esc]] stänger det. Är inget markerat väntar verktyget på att du klickar på delen.
+
+![Fönstret för magnetfickan: ringen visar platsen för magneten och den genomskinliga cylindern ovanpå får samma ficka.](shot:magnet-pocket)
 
 Varje ficka är ett vanligt hål grupperat med sin del; {{ui:editor.tool.ungroup}} frigör det. Håll ihop varje par magneter så att de drar till sig varandra och märk utsidan innan du trycker i dem. Även Dela-verktyget har magneter som förbindning. En AI gör samma sak med `layerling_magnet_pocket` (se kapitlet [AI med MCP](chapter:ai-with-mcp)).
 

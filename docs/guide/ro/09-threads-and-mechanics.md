@@ -368,6 +368,8 @@ Mai simplu este cu {{ui:prop.tClipSeatHole}} în proprietățile locașului: set
 - {{ui:vesaPlate.hole}} pornește de la 4,5 mm, potrivit pentru un șurub M4 cu puțin joc pentru printare. Pentru M3 încearcă 3,4 mm, iar pentru M5 5,5 mm; imprimantele diferă, așa că printează o placă și verifică șuruburile înainte de a printa piesa mare.
 - {{ui:vesaPlate.corner}} rotunjește cele patru colțuri, dar niciodată atât de mult încât o gaură să rămână cu mai puțin de 2 mm de placă.
 
+![O placă VESA pentru găuri la 75 × 75 mm, cu setările ei.](shot:vesa-plate)
+
 Găurile stau mereu exact pe model, în jurul centrului plăcii, indiferent cât de mare este aceasta. O placă mai mică decât modelul plus gaura și câte 4 mm în fiecare direcție rămâne plină, iar rândul de sub {{ui:vesaPlate.hole}} arată cât de mare trebuie să fie. Desenează pe placă ce trebuie să susțină și combină cele două piese, sau copiază placa pentru un adaptor între două suporturi.
 
 ## Balama
@@ -431,6 +433,8 @@ Rezultatul este un pachet de zale (plase) pe care le printezi așa cum stau. Dac
 ## Moletare
 
 {{ui:shape.knurl}} este o priză rotundă cu caneluri de jur împrejur, pentru butoane, rotițe de deget și mânere de unelte. La {{ui:prop.knurlPattern}} alegi {{ui:knurl.straight}}, caneluri de-a lungul axei ca la un buton de comandă, {{ui:knurl.diamond}}: două rânduri oblice de caneluri se încrucișează în romburi mici, sau {{ui:knurl.round}}: caneluri și creste de-a lungul axei ca o undă moale de arcuri, o priză plăcută fără creste ascuțite. Canelurile rotunde rămân mai puțin adânci decât jumătate de pas, altfel crestele s-ar umfla la bază; o adâncime prea mare cedează. Setezi {{ui:prop.diameter}} și {{ui:prop.height}}, numărul de {{ui:prop.knurlCount}} și {{ui:prop.knurlDepth}}; pentru moletarea încrucișată și {{ui:prop.knurlAngle}} față de axă. {{ui:prop.knurlChamfer}} teșește ambele capete la 45 de grade, ca la un buton strunjit; 0 le lasă ascuțite.
+
+![Cele trei modele, unul lângă altul: drept, încrucișat și rotund.](shot:knurls)
 
 Moletarea dreaptă și cea rotundă sunt corpuri exacte, deci muchiile lor pot fi teșite și rotunjite. Moletarea încrucișată rămâne o plasă, deoarece ca un corp exact ar dura aproape un minut de calcul cu 30 de caneluri. Pentru un buton pe un arbore, grupează moletarea cu o gaură, cum ar fi un {{ui:shape.thread}} setat ca gaură filetată. Caneluri mai puțin adânci de 0,4 mm abia le printează curat vreo imprimantă, iar layerling nu le așază mai aproape de 0,8 mm în jurul prizei: o priză subțire primește mai puține.
 
@@ -513,6 +517,8 @@ Pune perechea acolo unde capacul întâlnește peretele cutiei: piciorul cârlig
 ## Închizătoare
 
 O închizătoare cu clemă, ca la o cutie de baterie de aparat foto, pe care o poți pune singur pe orice cutie sau capac. {{ui:shape.latch}} înseamnă două cuie, fiecare ținut de doi obraji, și o clemă cu câte un locaș la fiecare capăt, care se prinde peste amândouă. Cu {{ui:prop.snapFitPart}} pe {{ui:latch.both}}, stă așa cum se află închisă, cu capacul deasupra: pune-o pe perete astfel încât rostul dintre cutie și capac să treacă între cele două cuie, apoi {{ui:inspector.separateParts}} îți dă cuiul cutiei, cuiul capacului și clema. Grupează fiecare cui cu piesa lui. {{ui:latch.pins}} lasă clema deoparte; {{ui:latch.clip}} este doar clema, culcată pe o parte, așa cum se printează.
+
+![O închizătoare pe o cutie și capacul ei: clema se prinde peste cele două cuie.](shot:latch)
 
 {{ui:lid.latchWidth}} și {{ui:lid.latchGrip}} funcționează ca în unealta pentru capac, deci o clemă se potrivește pe fiecare închizătoare făcută cu aceleași două valori și cu aceeași valoare la {{ui:prop.latchSpacing}}. Închizătorile din unealta pentru capac au acolo valoarea cea mai mică, în afară de cazul în care capacul este unul pentru stivuire. {{ui:prop.latchSpacing}} este distanța dintre cele două cuie: o clemă mai lungă ajunge peste un capac mai gros. Obrajii intră în perete la 45°, deci se printează pe un perete vertical fără suporturi; cei ai capacului sunt întorși, pentru un capac printat cu fața în jos.
 

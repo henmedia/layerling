@@ -106,6 +106,8 @@ W każdym projekcie możesz też zachować cztery własne widoki. [[Shift]]+[[7]
 
 {{ui:detail.title}} na pasku widoku otwiera suwak określający, ile jest rysowane wokół modelu, od {{ui:detail.level5}} do {{ui:detail.level1}}. {{ui:detail.level4}} pomija notatki i etykiety płyty, {{ui:detail.level3}} także punkty odniesienia, odległości przy przesuwaniu i od początku układu oraz wysokość nad płytą, {{ui:detail.level2}} także wymiary zaznaczenia, linie przyciągania i strzałki osi, a {{ui:detail.level1}} także siatkę. {{ui:detail.distances}} obejmuje odległości przy przesuwaniu, od początku układu i wysokość nad płytą, natomiast {{ui:detail.dimensions}} obejmuje pola wymiarów zaznaczenia (szerokość, głębokość, wysokość) oraz kąty.
 
+![Okno poziomu szczegółów: u góry suwak, a pod nim przełącznik dla wszystkiego, co jest rysowane wokół modelu.](shot:detail-level)
+
 Pod suwakiem każdy z tych elementów ma własny przełącznik; po zmianie któregoś poziom nazywa się {{ui:detail.own}}. {{ui:detail.handles}}, czyli kwadraty i strzałki przy zaznaczeniu, zostają na każdym poziomie, dopóki ich tu nie wyłączysz. To, co wyłączysz w ustawieniach, pozostaje wyłączone na każdym poziomie. Przytrzymanie [[V]] na chwilę pokazuje wszystko, także to, co ukryły [[Q]] i [[Shift+Q]]. Pole kliknięte w tym czasie pozostaje otwarte po puszczeniu klawisza. Zmienia się tylko widok: przyciąganie i pomiary działają dalej, pomiary miarki są zawsze widoczne, a projekt i eksport się nie zmieniają. Szkic ma własny suwak dla notatek, krawędzi innych części, wymiarów i siatki, a ta przeglądarka pamięta oba.
 
 ### Drugi widok we własnym oknie
@@ -143,6 +145,8 @@ Nowe kształty ustawiają się na płaszczyźnie roboczej. Na początku to płyt
 1. Naciśnij [[W]] albo kliknij {{ui:camera.placeWorkplane}}.
 2. Najedź myszą na ścianę bryły. Podświetli się.
 3. Kliknięcie kładzie tam płaszczyznę roboczą. Wszystko, co teraz dodasz, stanie na tej ścianie.
+
+![Płaszczyzna robocza na pochyłości klina: jej siatka biegnie wzdłuż pochyłości, a nowy walec stoi na niej prostopadle.](shot:workplane-on-slope)
 
 Jeśli zamiast tego klikniesz pustą płytę, płaszczyzna robocza znów będzie zwykła: cała płyta z siatką, początek układu pośrodku. Jeśli podczas klikania przytrzymasz [[Alt]], płaszczyzna robocza położy się płasko w klikniętym miejscu, na siatce przyciągania. Nowe kształty i zakończony szkic, także obrotowy, pojawią się wtedy tam, a nie na środku płyty. Dopóki płaszczyzna robocza leży tak płasko na płycie, płyta pokazuje tylko swój obrys: dwie siatki w tej samej płaszczyźnie dawałyby migoczący wzór.
 

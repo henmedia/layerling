@@ -1430,3 +1430,328 @@ scenes["skadis-snap-peg"] = async (ctx) => {
   await quiet(ctx);
   await ctx.shot("skadis-snap-peg");
 };
+
+// Sections that had no picture until the thirty-fifth check.
+
+/** Frames these parts, then selects `shown` alone (nothing by default). */
+async function frameParts(ctx, ids, shown = []) {
+  await select(ctx, ids);
+  await frameSelection(ctx);
+  await select(ctx, shown);
+}
+
+/** Opens a tool that the shape library holds, by its tile. */
+async function openFromLibrary(ctx, label) {
+  await ctx.clickSelector(".shape-menu-trigger");
+  await ctx.wait(1200);
+  await ctx.click(label);
+  await ctx.wait(1500);
+}
+
+/** Clicks the picture at a place given in the editor's 1280 x 800 window, moving there first as a hand does. */
+async function pickAt(ctx, x, y) {
+  await ctx.mouse(x - 6, y - 4, "move");
+  await ctx.mouse(x, y, "move");
+  await ctx.mouse(x, y);
+  await ctx.wait(1200);
+}
+
+// Chapter 2: the workplane lying on a slope, and a cylinder put onto it.
+scenes["workplane-on-slope"] = async (ctx) => {
+  await freshEditor(ctx);
+  const ramp = await create(ctx, { kind: "box", x: 0, z: 0, width: 60, depth: 50, height: 36, color: BLUE });
+  await ctx.mcp("update_object", { id: ramp, slopeSide: "front", slopeEnd: 10 });
+  await ctx.wait(1500);
+  await ctx.mcp("set_workplane", { id: ramp, face: "top" });
+  const pin = await create(ctx, { kind: "cylinder", x: 0, z: 0, width: 16, depth: 16, height: 14, color: ORANGE });
+  await ctx.wait(1500);
+  await frameParts(ctx, [ramp, pin]);
+  await quiet(ctx);
+  await ctx.shot("workplane-on-slope");
+  await ctx.mcp("set_workplane", { reset: true });
+};
+
+scenes["detail-level"] = async (ctx) => {
+  await freshEditor(ctx);
+  const { box } = await sampleParts(ctx, 28);
+  await select(ctx, [box]);
+  await ctx.click(ctx.t("detail.title"), undefined, true);
+  await until(ctx, `Boolean(document.querySelector(".detail-popover"))`, "The detail level window");
+  await quiet(ctx, 2000);
+  await ctx.shot("detail-level");
+  await ctx.key("Escape");
+};
+
+// Chapter 3
+scenes["slope-and-narrow"] = async (ctx) => {
+  await freshEditor(ctx);
+  const sloped = await create(ctx, { kind: "box", x: -24, z: 24, width: 34, depth: 46, height: 28, color: BLUE });
+  await ctx.mcp("update_object", { id: sloped, slopeSide: "front", slopeEnd: 8 });
+  const boat = await create(ctx, { kind: "box", x: 26, z: -26, width: 30, depth: 64, height: 16, color: ORANGE });
+  await ctx.mcp("update_object", { id: boat, narrowSide: "front", narrowEnd: 4, narrowBoth: true, narrowCurve: 0.5 });
+  await ctx.wait(2500);
+  await frameParts(ctx, [sloped, boat], [sloped]);
+  await ctx.click(ctx.t("inspector.slope"));
+  await ctx.reveal(ctx.t("prop.slopeEnd"));
+  await quiet(ctx);
+  await ctx.shot("slope-and-narrow");
+};
+
+scenes["vase-drawing"] = async (ctx) => {
+  await freshEditor(ctx);
+  const vase = await create(ctx, { kind: "vase", x: 0, z: 0, color: BLUE });
+  await ctx.wait(2500);
+  await select(ctx, [vase]);
+  await frameSelection(ctx);
+  await ctx.click(ctx.t("inspector.vaseDraw"));
+  await ctx.wait(2500);
+  await quiet(ctx, 2000);
+  await ctx.shot("vase-drawing");
+};
+
+// The six roof types over the same house, gable to shed.
+scenes["house-roofs"] = async (ctx) => {
+  await freshEditor(ctx);
+  const colors = { gable: "#4f9fd0", hip: "#e8b84a", halfHip: "#6fb36f", gambrel: "#c97b63", mansard: "#8d7fc7", shed: "#d98cae" };
+  const ids = [];
+  for (const [index, [type, color]] of Object.entries(colors).entries()) {
+    // Two rows across the view: to the right is +x and -z there, towards the reader +x and +z.
+    const [right, near] = [(index % 3 - 1) * 58, index < 3 ? -34 : 34];
+    ids.push(await create(ctx, { kind: "houseRoof", houseRoofType: type, width: 48, depth: 40, ...(type === "shed" ? { houseRoofPitch: 22 } : {}), x: right + near, z: near - right, color }));
+  }
+  await ctx.wait(2500);
+  await frameParts(ctx, ids);
+  await ctx.click(ctx.t("camera.zoomIn"));
+  await quiet(ctx);
+  await ctx.shot("house-roofs");
+};
+
+scenes["model-railway-parts"] = async (ctx) => {
+  await freshEditor(ctx);
+  const ids = [
+    await create(ctx, { kind: "cagedLadder", height: 34, ladderCageEnd: 31, x: -10, z: 10, color: "#7f8f9e" }),
+    await create(ctx, { kind: "entryStairs", x: 0, z: 0, color: ORANGE }),
+    await create(ctx, { kind: "gratingPlatform", x: 12, z: -12, color: BLUE }),
+  ];
+  await ctx.wait(2500);
+  await frameParts(ctx, ids);
+  await ctx.click(ctx.t("camera.zoomIn"));
+  await quiet(ctx);
+  await ctx.shot("model-railway-parts");
+};
+
+// Chapter 4
+scenes["mirror"] = async (ctx) => {
+  await freshEditor(ctx);
+  const wedge = await create(ctx, { kind: "wedge", x: 0, z: 0, width: 40, depth: 30, height: 26, color: BLUE });
+  await select(ctx, [wedge]);
+  await frameSelection(ctx);
+  await ctx.click(ctx.t("camera.zoomOut"));
+  await ctx.click(ctx.t("editor.tool.mirror"));
+  await until(ctx, `document.querySelectorAll(".mirror-handle").length === 3`, "The mirror arrows");
+  await quiet(ctx, 2000);
+  await ctx.shot("mirror");
+  await ctx.key("Escape");
+};
+
+// A part on its base, see-through: the ring lies in the middle of the joint, and the part on top gets the same pocket.
+scenes["magnet-pocket"] = async (ctx) => {
+  await freshEditor(ctx);
+  const base = await create(ctx, { kind: "box", x: 0, z: 0, width: 44, depth: 44, height: 12, color: BLUE });
+  const upper = await create(ctx, { kind: "cylinder", x: 0, z: 0, elevation: 12.4, width: 28, depth: 28, height: 20, color: ORANGE });
+  await ctx.mcp("update_object", { id: upper, transparent: true });
+  await frameParts(ctx, [base, upper], [base]);
+  await openFromLibrary(ctx, ctx.t("magnetPocket.title"));
+  await until(ctx, `Boolean(document.querySelector(".magnet-pocket-panel"))`, "The magnet pocket window");
+  await ctx.chooseOption("10 \u00d7 3");
+  // The base's top beside the upper part first; the middle, which that part covers, by the button.
+  await pickAt(ctx, 480, 555);
+  await ctx.wait(1500);
+  await ctx.click(ctx.t("threadInsert.center"));
+  await until(ctx, `Boolean(document.querySelector(".magnet-pocket-panel .primary:not(:disabled)"))`, "The spot for the magnet");
+  await ctx.mouse(300, 700, "move");
+  await ctx.wait(2500);
+  await ctx.shot("magnet-pocket");
+};
+
+// Chapter 6
+scenes["cable-channel"] = async (ctx) => {
+  await freshEditor(ctx);
+  const body = await create(ctx, { kind: "box", x: 0, z: 0, width: 74, depth: 64, height: 36, color: BLUE });
+  await ctx.setViewportSize(ctx.WIDTH, 980);
+  try {
+    await select(ctx, [body]);
+    await frameSelection(ctx);
+    await ctx.click(ctx.t("editor.tool.cableChannel"));
+    await until(ctx, `Boolean(document.querySelector(".cable-channel-panel"))`, "The cable channel window");
+    await ctx.wait(1500);
+    await pickAt(ctx, 300, 560);
+    await pickAt(ctx, 720, 580);
+    await ctx.wait(4000);
+    await ctx.shot("cable-channel");
+  } finally {
+    await ctx.setViewportSize(ctx.WIDTH, ctx.HEIGHT);
+  }
+};
+
+scenes["delete-faces"] = async (ctx) => {
+  await freshEditor(ctx);
+  const box = await create(ctx, { kind: "box", x: 0, z: 0, width: 50, depth: 40, height: 20, color: BLUE });
+  const boss = await create(ctx, { kind: "cylinder", x: 0, z: 0, width: 20, depth: 20, height: 32, color: BLUE });
+  const group = await ctx.mcp("group_objects", { ids: [box, boss] });
+  await ctx.wait(2000);
+  await select(ctx, [group.object?.id ?? group.id]);
+  await frameSelection(ctx);
+  await ctx.click(ctx.t("editor.tool.deleteFace"));
+  await ctx.wait(4000);
+  await pickAt(ctx, 480, 420);
+  await pickAt(ctx, 480, 340);
+  await ctx.mouse(300, 660, "move");
+  await ctx.wait(1500);
+  await ctx.shot("delete-faces");
+};
+
+// Chapter 7: a channel swept round two corners, its sketch and the body.
+scenes["sweep"] = async (ctx) => {
+  await freshEditor(ctx);
+  const { object } = await ctx.mcp("sweep_sketch", { path: [[-40, 25], [-40, -20], [10, -20], [40, 10]], section: { kind: "rectangle", width: 12, height: 10, wall: 2 }, color: ORANGE });
+  await ctx.wait(2500);
+  await frameParts(ctx, [object.id]);
+  await quiet(ctx);
+  await ctx.shot("sweep-body");
+  await select(ctx, [object.id]);
+  await ctx.click(ctx.t("inspector.editSketch"));
+  await ctx.wait(3500);
+  for (let step = 0; step < 3; step += 1) await ctx.click(ctx.t("sketch.zoomIn"));
+  await ctx.shot("sweep-sketch");
+};
+
+// Chapter 9
+scenes["knurls"] = async (ctx) => {
+  await freshEditor(ctx);
+  const ids = [
+    await create(ctx, { kind: "knurl", x: -20, z: 20, knurlPattern: "straight", color: BLUE }),
+    await create(ctx, { kind: "knurl", x: 0, z: 0, knurlPattern: "diamond", color: ORANGE }),
+    await create(ctx, { kind: "knurl", x: 20, z: -20, knurlPattern: "round", color: GREEN }),
+  ];
+  await ctx.wait(2500);
+  await frameParts(ctx, ids);
+  await ctx.click(ctx.t("camera.zoomIn"));
+  await quiet(ctx);
+  await ctx.shot("knurls");
+};
+
+// On a box and its lid as it sits closed: the seam runs between the two pins, behind the clip.
+scenes["latch"] = async (ctx) => {
+  await freshEditor(ctx);
+  const ids = [
+    await create(ctx, { kind: "box", x: 0, z: 0, width: 46, depth: 34, height: 24, color: BLUE }),
+    await create(ctx, { kind: "box", x: 0, z: 0, elevation: 24, width: 46, depth: 34, height: 15, color: GREEN }),
+    await create(ctx, { kind: "latch", x: 0, z: 0, elevation: 11, color: ORANGE }),
+  ];
+  await ctx.wait(2000);
+  const { objects } = await ctx.mcp("list_objects");
+  await ctx.mcp("update_object", { id: ids[2], z: 17 + objects.find((one) => one.id === ids[2]).dimensions.depth / 2 });
+  await ctx.wait(1500);
+  await frameParts(ctx, ids);
+  await quiet(ctx);
+  await ctx.shot("latch");
+};
+
+shapeScene("vesa-plate", { kind: "vesaPlate", color: BLUE });
+
+// Chapter 10: a pin in its bore with too little room and a second one with enough; the tight row is clicked.
+scenes["clearance-check"] = async (ctx) => {
+  await freshEditor(ctx);
+  const plate = await create(ctx, { kind: "box", x: 0, z: 0, width: 60, depth: 34, height: 12, color: BLUE });
+  const bores = [];
+  for (const x of [-15, 15]) bores.push(await create(ctx, { kind: "cylinder", x, z: 0, width: 16, depth: 16, height: 12, hole: true }));
+  const group = await ctx.mcp("group_objects", { ids: [plate, ...bores] });
+  const base = group.object?.id ?? group.id;
+  await ctx.mcp("update_object", { id: base, name: ctx.t("shape.box") });
+  const pins = [
+    await create(ctx, { kind: "cylinder", x: -15, z: 0, width: 15.6, depth: 15.6, height: 26, color: ORANGE, name: `${ctx.t("shape.cylinder")} 1` }),
+    await create(ctx, { kind: "cylinder", x: 15, z: 0, width: 15, depth: 15, height: 26, color: GREEN, name: `${ctx.t("shape.cylinder")} 2` }),
+  ];
+  await ctx.wait(2000);
+  await frameParts(ctx, [base, ...pins]);
+  await ctx.click(ctx.t("editor.tool.clearance"));
+  await until(ctx, `Boolean(document.querySelector(".clearance-row.tight"))`, "The pair that is too tight");
+  await ctx.clickSelector(".clearance-row.tight");
+  await ctx.wait(1500);
+  await ctx.click(ctx.t("camera.zoomOut"));
+  await ctx.wait(3000);
+  await ctx.shot("clearance-check");
+};
+
+// A board drawn here, no photo of a real one: lying on the plate as a reference image, four standoffs on its holes.
+scenes["reference-image"] = async (ctx) => {
+  await freshEditor(ctx);
+  const base64 = await ctx.evaluate(`(() => {
+    // 85 x 56 mm at 12 pixels a millimetre.
+    const canvas = document.createElement("canvas");
+    canvas.width = 1020;
+    canvas.height = 672;
+    const pen = canvas.getContext("2d");
+    pen.scale(12, 12);
+    const box = (color, x, y, width, height) => { pen.fillStyle = color; pen.fillRect(x, y, width, height); };
+    const dot = (color, x, y, radius) => { pen.fillStyle = color; pen.beginPath(); pen.arc(x, y, radius, 0, Math.PI * 2); pen.fill(); };
+    box("#1f7a4d", 0, 0, 85, 56);
+    pen.strokeStyle = "#3aa06b";
+    pen.lineWidth = 0.5;
+    for (let line = 0; line < 9; line += 1) {
+      pen.beginPath();
+      pen.moveTo(12, 14 + line * 1.4);
+      pen.lineTo(26 + line, 14 + line * 1.4);
+      pen.lineTo(34 + line, 24 + line * 1.4);
+      pen.lineTo(66, 24 + line * 1.4);
+      pen.stroke();
+    }
+    for (let pin = 0; pin < 20; pin += 1) for (const row of [3, 5.5]) { box("#1b1b1b", 13 + pin * 2.54, row - 1.2, 2.4, 2.4); dot("#e8c25a", 14.2 + pin * 2.54, row, 0.6); }
+    box("#22262b", 27, 18, 16, 16);
+    box("#22262b", 50, 20, 10, 13);
+    box("#c4c9ce", 72, 12, 13, 14);
+    box("#c4c9ce", 72, 31, 13, 14);
+    box("#c4c9ce", 10, 48, 9, 8);
+    box("#c4c9ce", 32, 46, 15, 10);
+    for (const [x, y] of [[20, 40], [24, 40], [56, 44], [60, 44], [64, 44]]) box("#d8b98a", x, y, 2, 3.4);
+    for (const [x, y] of [[4, 4], [81, 4], [4, 52], [81, 52]]) { dot("#e8c25a", x, y, 3); dot("#fdfbf5", x, y, 1.5); }
+    return canvas.toDataURL("image/png").split(",")[1];
+  })()`);
+  const { object } = await ctx.mcp("reference_image", { base64, fileName: "board.png", name: ctx.t("referenceImage.title"), width: 85, x: 0, z: 0, opacity: 1 });
+  for (const [x, z] of [[-38.5, -24], [38.5, -24], [-38.5, 24], [38.5, 24]]) await create(ctx, { kind: "tube", x, z, width: 7, depth: 7, height: 6, wallThickness: 2, color: ORANGE });
+  await ctx.wait(2000);
+  await frameParts(ctx, [object.id], [object.id]);
+  await ctx.reveal(ctx.t("referenceImage.seeThrough"));
+  await quiet(ctx);
+  await ctx.shot("reference-image");
+};
+
+// Chapter 12: the drawing itself, as the SVG export writes it, shown on a page of its own.
+scenes["drawing-sheet"] = async (ctx) => {
+  await freshEditor(ctx);
+  await ctx.mcp("rename_project", { name: { de: "Halter", ar: "حامل" }[ctx.language] ?? "Bracket" });
+  const plate = await create(ctx, { kind: "box", x: 0, z: 0, width: 70, depth: 45, height: 12, color: BLUE });
+  const tower = await create(ctx, { kind: "box", x: -23, z: 0, width: 24, depth: 45, height: 30, color: BLUE });
+  const holes = [];
+  for (const [x, z] of [[0, -13], [20, -13], [0, 13], [20, 13]]) holes.push(await create(ctx, { kind: "cylinder", x, z, width: 6, depth: 6, height: 40, hole: true }));
+  // One bore from front to back through the upright part, so that two of the views have bores.
+  const across = await create(ctx, { kind: "cylinder", x: -25, z: 0, width: 8, depth: 8, height: 60, hole: true });
+  await ctx.mcp("update_object", { id: across, rotationX: 90, elevation: 20 - 30 });
+  holes.push(across);
+  const group = await ctx.mcp("group_objects", { ids: [plate, tower, ...holes] });
+  await ctx.wait(2500);
+  const { svg } = await ctx.mcp("export_drawing", { ids: [group.object?.id ?? group.id], format: "svg", drawingNumber: "1", revision: "A", drawnBy: "" });
+  await ctx.evaluate(`(() => {
+    const sheet = document.createElement("div");
+    sheet.id = "guide-sheet";
+    sheet.style.cssText = "position:fixed;inset:0;z-index:100000;background:#fff;display:flex;align-items:center;justify-content:center";
+    sheet.innerHTML = ${JSON.stringify(svg)}.replace(/^<\\?xml[^>]*>/, "");
+    const picture = sheet.querySelector("svg");
+    picture.style.cssText = "height:100%;width:auto;max-width:100%";
+    document.body.append(sheet);
+    return true;
+  })()`);
+  await ctx.wait(800);
+  await ctx.shot("drawing-sheet");
+};

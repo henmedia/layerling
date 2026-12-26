@@ -285,6 +285,8 @@ Sous {{ui:mold.mix}}, la fenêtre indique ce qu'il faut préparer pour la coulé
 
 Tant que le panneau est ouvert, le corps est vu en transparence, avec le passage à l'intérieur et une marque à chaque bout. Le panneau indique la longueur du passage, sa courbe la plus serrée et sa paroi la plus mince, en rouge quand une courbe ou la paroi a dû être plus petite que demandé ; réduire {{ui:cable.minBend}}, ou choisir une autre entrée ou sortie, aide alors. {{ui:cable.pickAgain}} déplace un bout. {{ui:cable.apply}} découpe le passage : il devient un {{ui:shape.bentTube}} en perçage, groupé avec le corps, qui reste donc exact, et une fois le groupe dissocié le tube reste modifiable. Un tube cintré a au plus onze courbes ; un chemin qui en demande plus réclame une autre entrée ou sortie. Tant que le panneau est ouvert, le chemin est recalculé quand un trou est déplacé ; après {{ui:cable.apply}}, le tube reste tel quel. Pour le faire passer autour d'un trou déplacé ensuite, supprimez le passage et créez-le à nouveau.
 
+![Un passage de câble à travers une boîte : la boîte est transparente, la boule verte marque l'entrée, la rouge la sortie.](shot:cable-channel)
+
 {{ui:cable.shape}} fixe la section : {{ui:cable.shapeRound}}, {{ui:cable.shapeSquare}} avec son {{ui:cable.side}}, ou {{ui:cable.shapeSlot}}, un rectangle plat pour un câble en nappe, une sangle ou un cordon, avec son {{ui:cable.thickness}} et sa {{ui:cable.slotWidth}}. La fente est couchée à l'entrée ; {{ui:cable.upright}} la met debout. {{ui:cable.level}} déplace la sortie vers le haut ou le bas de sa face jusqu'à la hauteur de l'entrée, pour qu'un conduit à travers une paroi sorte de niveau. Pour plusieurs ouvertures alignées, faites-en une, dégroupez-la, répétez le tube avec {{ui:editor.tool.array}} et {{ui:editor.tool.group}} à nouveau avec le corps.
 
 ## Décaler des corps
@@ -316,6 +318,8 @@ Un congé qui gêne, un trou au mauvais endroit, un bossage dont vous n'avez plu
 1. Sélectionnez le corps et cliquez sur {{ui:editor.tool.deleteFace}}, ou cliquez avec le bouton droit sur le corps et sélectionnez-le dans le menu.
 2. Cliquez sur chaque face de ce qui doit disparaître : les faces d'un bord arrondi, la paroi d'un trou, le côté et le dessus d'un bossage. Une face choisie s'allume ; un nouveau clic la retire. La fenêtre compte les faces. Avec [[Maj]], un clic prend toute la paroi : la face et toutes les faces dans lesquelles elle se prolonge en douceur, comme toutes les faces de la paroi d'un trou, même là où une paroi ronde se compose de nombreuses petites faces.
 3. Cliquez sur {{ui:deleteFace.apply}} ou appuyez sur [[Suppr]]. [[Esc]] ferme l'outil sans rien changer.
+
+![Le flanc et le dessus du bossage sont choisis, et la fenêtre compte deux faces.](shot:delete-faces)
 
 Les faces autour s'étendent jusqu'à refermer le vide. Un bloc aux bords supérieurs arrondis retrouve ses arêtes vives, un trou est comblé, un bossage disparaît. Le corps reste exact : il peut à nouveau recevoir des congés et des chanfreins, et l'export STEP garde ses vraies faces. [[Ctrl]]+[[Z]] annule la suppression en une étape. Elle figure aussi sous {{ui:edge.featureHistory}}, au même titre que les congés et les chanfreins, où {{ui:edge.revertAction}} l'annule ; il n'y a pas de {{ui:edge.editAction}} pour elle. Sur un groupe, le résultat est un seul corps, comme pour un traitement de bord.
 

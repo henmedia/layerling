@@ -106,6 +106,8 @@ Her tasarımda kendi dört görünümünüzü de saklayabilirsiniz. [[Shift]]+[[
 
 Görünüm çubuğundaki {{ui:detail.title}}, modelinizin etrafında ne kadar detay çizileceğini {{ui:detail.level5}} ile {{ui:detail.level1}} arasında ayarlayan bir kaydırıcı açar. {{ui:detail.level4}} notları ve plaka etiketlerini, {{ui:detail.level3}} ayrıca referans noktalarını, taşırken görünen mesafeleri, orijine olan mesafeleri ve plakanın üzerindeki yüksekliği, {{ui:detail.level2}} ayrıca seçimdeki ölçüleri, yakalama kılavuz çizgilerini ve eksen oklarını, {{ui:detail.level1}} ise bunlara ek olarak ızgarayı da gizler. {{ui:detail.distances}} taşırken görünen mesafeleri, orijine olan mesafeleri ve plakanın üzerindeki yüksekliği; {{ui:detail.dimensions}} ise seçimin ölçü kutularını (genişlik, derinlik, yükseklik) ve açıları kapsar.
 
+![Ayrıntı düzeyi penceresi: üstte kaydırıcı, altında modelin çevresine çizilen her şey için bir anahtar.](shot:detail-level)
+
 Kaydırıcının altında bunların her birinin kendi anahtarı vardır; birini değiştirdiğinizde düzey {{ui:detail.own}} adını alır. Seçimdeki kareler ve oklar olan {{ui:detail.handles}}, burada kapatmadığınız sürece her düzeyde kalır. Ayarlarda kapattığınız şeyler her düzeyde kapalı kalır. [[V]] tuşunu basılı tutmak, [[Q]] ve [[Shift+Q]] ile gizlenenler de dahil her şeyi bir anlığına gösterir. Bu sırada tıkladığınız bir alan, tuşu bıraktıktan sonra da açık kalır. Yalnızca görünüm değişir: yakalama ve ölçüm çalışmaya devam eder, şerit metrenin bir ölçümü her zaman kalır ve ne tasarım ne de bir dışa aktarma değişir. Çizimin notlar, diğer parçaların kenarları, ölçüler ve ızgara için kendi kaydırıcısı vardır ve bu tarayıcı her ikisini de hatırlar.
 
 ### Kendi penceresinde ikinci bir görünüm
@@ -143,6 +145,8 @@ Yeni şekiller çalışma düzlemiyle hizalanır. Başlangıçta bu, ızgaralı 
 1. [[W]] tuşuna basın veya {{ui:camera.placeWorkplane}} öğesine tıklayın.
 2. Fareyi bir gövdenin yüzeyi üzerinde gezdirin. Yüzey aydınlanır.
 3. Bir tıklama çalışma düzlemini oraya yerleştirir. Artık eklediğiniz her şey o yüzeyin üzerinde durur.
+
+![Bir kamanın eğimindeki çalışma düzlemi: ızgarası eğimi izler, yeni silindir de ona dik durur.](shot:workplane-on-slope)
 
 Bunun yerine boş taban tablasına tıklarsanız çalışma düzlemi yeniden normal düzlem olur: ızgarasıyla tüm tabla, orijin ortada. Tıklarken [[Alt]] tuşunu basılı tutarsanız çalışma düzlemi tıkladığınız noktada, yakalama ızgarası üzerinde düz bir şekilde durur. Yeni şekiller ve bitirilmiş bir eskiz (döndürülmüş olanlar dahil) artık tablanın ortası yerine orada görünür. Çalışma düzlemi bu şekilde taban tablasının üzerinde düz dururken tabla yalnızca dış hattını gösterir: aynı düzlemdeki iki ızgara titreyen bir desen oluştururdu.
 

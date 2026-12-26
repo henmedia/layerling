@@ -96,6 +96,8 @@ Bahagian yang patut bergerak selepas dicetak - naga lentur, engsel yang dicetak 
 
 Setiap baris menamakan kedua-dua bahagian dan, bagi sesuatu jurang, lebarnya serta tempat ia berada: {{ui:clearance.direction.side}} (dalam satu lapisan) atau {{ui:clearance.direction.layer}} (di atas atau di bawah: di situ penghiris hanya boleh membiarkan lapisan penuh kosong, jadi jurang yang lebih nipis daripada satu lapisan akan tertutup). Klik satu baris: kamera bergerak ke situ, kedua-dua bahagian digaris luar, dan satu garis bersama nombor menandakan tempat paling sempit. Pasangan yang lebih jauh daripada 5 mm tidak disenaraikan. Tiada apa-apa dalam reka bentuk berubah: pemeriksaan ini tidak menyimpan apa-apa dan tidak meninggalkan apa-apa untuk dibuat asal.
 
+![Pemeriksaan kelegaan: satu pin hanya ada ruang 0.20 mm dan terlalu ketat, yang satu lagi elok.](shot:clearance-check)
+
 {{ui:clearance.threshold}} bermula pada 0.3 mm; 0.3 adalah ketat, 0.4 lazim untuk cetakan di tempatnya. Mengubahnya menyusun senarai semula serta-merta, tanpa pemeriksaan baharu, dan pelayar menyimpan nilai tersebut. {{ui:clearance.splitParts}} (dihidupkan pada permulaan) turut memeriksa bahagian berasingan dalam satu objek antara satu sama lain: naga lentur atau engsel yang diimport sebagai satu STL ialah satu objek, tetapi sambungan-sambungannya ialah bahagian berasingan. Ia disenaraikan sebagai "Nama · Bahagian 2". Bahagian di dalam rongga bahagian lain, seperti bola di dalam sangkar, ialah bahagian tersendiri.
 
 Jika anda mengubah reka bentuk semasa panel dibuka, ia memaparkan {{ui:clearance.stale}}; kliknya atau {{ui:clearance.checkAgain}}. [[Esc]] atau {{ui:clearance.close}} menutup panel. Menskalakan turut mengubah jurang: model lentur yang diskalakan kepada 70 % mengekalkan 70 % daripada jurangnya, jadi periksa semula selepas menskalakan.
@@ -135,6 +137,8 @@ Titik rujukan ialah tanda kosong dalam ruang, seperti tanda pensel atau titik su
 ## Imej rujukan
 
 Imej rujukan ialah gambar untuk menjajarkan bahagian: letakkan foto papan litar pada dasar bekasnya, dan tempatkan tiang penjarak, lubang serta potongan penyambung tepat di atasnya. Ia hanyalah panduan, bukan jasad: ia tidak pernah dicetak, tidak pernah dieksport (STL, 3MF, OBJ, STEP, SVG), tidak pernah menjadi sebahagian daripada kumpulan, himpunan atau potongan, dan anggaran cetakan mengabaikannya.
+
+![Gambar papan litar sebagai gambar rujukan pada satah kerja, dengan empat tiang penyangga di sudutnya.](shot:reference-image)
 
 - Buka {{ui:editor.import}} dan pilih {{ui:import.referenceImage}}, kemudian pilih gambar PNG, JPG, WebP, GIF atau BMP. Gambar itu akan diletakkan pada satah kerja - pada plat, atau pada permukaan tempat anda menetapkan satah kerja - dengan sisi terpanjangnya berukuran 100 mm dan 40 % lut sinar.
 - Alih, putar dan ubah saiznya menggunakan pemegangnya seperti mana-mana bentuk. Jasad di hadapannya akan dipilih terlebih dahulu, jadi bekerja di atasnya tidak akan tersentuh gambar tersebut.

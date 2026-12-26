@@ -285,6 +285,8 @@ Pod {{ui:mold.mix}} okno pove, kaj pripraviti za vlivanje, za vsako vrsto razen 
 
 Dokler je plošča odprta, vidiš skozi telo, s kanalom v njem in oznako na vsakem koncu. Plošča pove, kako dolg je kanal, kako ozek je najožji lok in kako tanka najtanjša stena, z rdečo, ko sta morala biti lok ali stena manjša od želenih; takrat pomaga manjša vrednost pri {{ui:cable.minBend}} ali drug vhod ali izhod. {{ui:cable.pickAgain}} premakne konec. {{ui:cable.apply}} izreže kanal: postane {{ui:shape.bentTube}} kot luknja, združena s telesom, ki tako ostane natančno, in po razdružitvi lahko cev še spremeniš. Ukrivljena cev ima največ enajst lokov; pot, ki jih potrebuje več, zahteva drug vhod ali izhod. Dokler je plošča odprta, se pot ob premiku luknje poišče znova; po {{ui:cable.apply}} cev ostane, kakršna je. Če naj obide luknjo, premaknjeno pozneje, kanal izbriši in ga naredi znova.
 
+![Kabelski kanal skozi kvader: kvader je prozoren, zelena krogla označuje vhod, rdeča izhod.](shot:cable-channel)
+
 {{ui:cable.shape}} določi prerez: {{ui:cable.shapeRound}}, {{ui:cable.shapeSquare}} z njegovo {{ui:cable.side}} ali {{ui:cable.shapeSlot}}, ploščat pravokotnik za ploščati kabel, trak ali vrvico, z {{ui:cable.thickness}} in {{ui:cable.slotWidth}}. Reža na vhodu leži; {{ui:cable.upright}} jo postavi pokonci. {{ui:cable.level}} premakne izhod po njegovi ploskvi gor ali dol na višino vhoda, da kanal skozi steno pride ven vodoravno. Za več odprtin v vrsti naredi eno, razdruži skupino, ponovi cev z {{ui:editor.tool.array}} in jo spet {{ui:editor.tool.group}} s telesom.
 
 ## Odmik teles
@@ -316,6 +318,8 @@ Zaokrožitev, ki moti, luknja na napačnem mestu, izboklina, ki je ne potrebuje�
 1. Izberi telo in klikni {{ui:editor.tool.deleteFace}}, ali klikni z desnim gumbom na telo in izberi v meniju.
 2. Klikni vsako ploskev tistega, kar naj izgine: ploskve zaobljenega roba, steno luknje, stranico in vrh izbokline. Izbrana ploskev zasveti; ob ponovnem kliku jo spet odstraniš iz izbire. Okno šteje ploskve. S [[Shift]] klik vzame celotno steno: ploskev in vse ploskve, v katere gladko prehaja, na primer vse ploskve stene luknje, tudi kjer je okrogla stena sestavljena iz veliko majhnih ploskev.
 3. Klikni {{ui:deleteFace.apply}} ali pritisni [[Del]]. [[Esc]] zapre orodje, ne da bi kaj spremenil.
+
+![Izbrana sta plašč in vrh izbokline, okno pa šteje dve ploskvi.](shot:delete-faces)
 
 Okoliške ploskve rastejo, dokler se vrzel ne zapre. Kvader z zaobljenimi zgornjimi robovi dobi nazaj ostre robove, luknja se zapolni, izboklina izgine. Telo ostane natančno: lahko ga znova zaokrožiš in posnameš, izvoz STEP pa ohrani njegove prave ploskve. [[Ctrl]]+[[Z]] brisanje prekliče v enem koraku. Poleg tega je pod {{ui:edge.featureHistory}} tako kot zaokrožitve in posnetja, kjer ga prekliče {{ui:edge.revertAction}}; {{ui:edge.editAction}} zanj ni. Pri skupini iz tega nastane eno samo telo, kot pri obdelavi robov.
 

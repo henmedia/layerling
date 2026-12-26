@@ -96,6 +96,8 @@ Delar som ska kunna röra sig efter utskrift – en ledad flexi-drake, ett färd
 
 Varje rad anger de två delarna och för ett mellanrum dess bredd samt var det sitter: {{ui:clearance.direction.side}} (inom samma utskriftslager) eller {{ui:clearance.direction.layer}} (över eller under: där kan slicern bara lämna hela lager tomma, så ett mellanrum tunnare än ett lager växer igen). Klicka på en rad: kameran åker dit, båda delarna ramas in och en linje med måttet pekar ut det trängsta stället. Par som ligger mer än 5 mm isär listas inte. Inget i designen ändras: kontrollen sparar ingenting och lämnar inget att ångra.
 
+![Kontroll av spelrum: den ena tappen har bara 0,20 mm plats och sitter för trångt, den andra är bra.](shot:clearance-check)
+
 {{ui:clearance.threshold}} börjar på 0,3 mm; 0,3 är snävt, 0,4 är vanligt för utskrift på plats. Ändrar du värdet sorteras listan om genast utan ny beräkning, och webbläsaren minns värdet. {{ui:clearance.splitParts}} (påslagen från början) kontrollerar också lösa delar inuti ett och samma objekt mot varandra: en flexi-drake eller ett gångjärn som importerats som en enda STL är ett objekt, men länkarna är separata delar. De listas som ”Namn · Del 2”. En del inuti ett hålrum hos en annan, som en kula i en bur, räknas som egen del.
 
 Om du ändrar designen medan panelen är öppen visas {{ui:clearance.stale}}; klicka på den eller på {{ui:clearance.checkAgain}}. [[Esc]] eller {{ui:clearance.close}} stänger panelen. Skalning ändrar även mellanrummen: en flexi-modell som skalas ned till 70 % behåller bara 70 % av sitt spelrum, så kontrollera igen efter skalning.
@@ -135,6 +137,8 @@ En referenspunkt är en fri markering i rummet, som ett blyertsmärke eller en r
 ## Referensbilder
 
 En referensbild är en bild att rikta in delar efter: lägg ett foto av ett kretskort på botten av dess låda och placera distanser, skruvhål och kontaktöppningar rakt ovanpå. Den är ett hjälpmedel, inte en kropp: den skrivs aldrig ut, exporteras aldrig (STL, 3MF, OBJ, STEP, SVG), ingår aldrig i en grupp, bunt eller snitt, och materialberäkningen räknar inte med den.
+
+![Bilden av ett kretskort som referensbild på arbetsytan, med fyra distanser i hörnen.](shot:reference-image)
 
 - Öppna {{ui:editor.import}} och välj {{ui:import.referenceImage}}, därefter en PNG-, JPG-, WebP-, GIF- eller BMP-bild. Den landar på arbetsytan – på plattan eller på den yta du lagt arbetsytan på – med sin längsta sida på 100 mm och 40 % genomskinlig.
 - Flytta, vrid och ändra storlek på den med handtagen som med vilken form som helst. En kropp framför bilden väljs i första hand så att du inte råkar ta tag i bilden när du bygger ovanpå den.

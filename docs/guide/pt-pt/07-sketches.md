@@ -316,7 +316,11 @@ Desenhas duas coisas na mesma folha:
 
 - **O caminho** como {{ui:sketch.construction}}: ativa-o e desenha linhas ou curvas, uma única cadeia, aberta ou fechada (uma cadeia fechada origina um anel). O caminho fica plano no plano do esboço.
 
+![O esboço de um varrimento: a secção como contorno fechado, o caminho como linha de construção tracejada.](shot:sweep-sketch)
+
 Desenha a secção perto da extremidade do caminho onde deve começar; o caminho começa na extremidade mais próxima dela. Depois clica em {{ui:sketch.finishSweep}}. Um canto de troços retos torna-se numa meia-esquadria, uma curva mantém-se suave e a secção permanece direita ao longo de todo o percurso. O corpo é exato, como um corpo extrudido: o arredondamento, o chanfro e a exportação STEP funcionam nele. Se faltar um contorno fechado ou um caminho, ou se existirem vários caminhos separados, o layerling avisa. Com {{ui:inspector.editSketch}} podes voltar ao esboço e alterar a secção ou o caminho. Também podes importar o trajeto diretamente de um SVG com {{ui:sketch.importSvgConstruction}} (linhas abertas são permitidas) e a secção transversal com {{ui:sketch.importSvg}}, ambos no tamanho do ficheiro.
+
+![O corpo pronto: o perfil oco segue o caminho, com um corte em meia-esquadria em cada canto.](shot:sweep-body)
 
 **Uma secção que muda de tamanho: {{ui:sketch.sweepEndSize}}.** O campo no topo, ao lado do menu para a extremidade sobre o caminho, indica o tamanho da secção no fim do caminho, em percentagem do início. 30 afina até à ponta, para um corno, um gancho ou um ramo; 150 alarga, para um funil ou um bocal; 100 mantém o tamanho. A secção varia de forma uniforme ao longo do caminho e em torno do seu centro, pelo que um tubo redondo permanece centrado no caminho; com a extremidade esquerda ou direita no caminho, essa extremidade mantém-se lá. A parede de uma secção oca varia na mesma proporção. O caminho tem de ser aberto e composto apenas por linhas retas, cujos cantos se tornam meias-esquadrias, ou por linhas e curvas que se ligam sem cantos vivos. Ao longo de um arco o tamanho acompanha exatamente o comprimento; ao longo de qualquer outra curva pode adiantar-se ou atrasar-se ligeiramente a meio, ficando novamente exato no fim.
 

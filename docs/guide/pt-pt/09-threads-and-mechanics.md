@@ -368,6 +368,8 @@ A {{ui:shape.vesaPlate}} (biblioteca de formas, em {{ui:library.section.systems}
 - {{ui:vesaPlate.hole}} começa em 4,5 mm, para um parafuso M4 com alguma folga para a impressão. Para M3 experimenta 3,4 mm e para M5 5,5 mm; as impressoras variam, por isso imprime primeiro uma placa e verifica os parafusos antes de imprimires a peça grande.
 - {{ui:vesaPlate.corner}} arredonda os quatro cantos, nunca ao ponto de deixar um furo com menos de 2 mm de placa.
 
+![Uma placa VESA para o padrão de furos de 75 × 75 mm, com as suas definições.](shot:vesa-plate)
+
 Os furos ficam sempre no padrão exato em torno do centro da placa, seja qual for o tamanho. Uma placa menor do que o padrão mais o furo e 4 mm em cada direção fica fechada, e a linha por baixo de {{ui:vesaPlate.hole}} indica o tamanho mínimo necessário. Desenha sobre ela o que a placa deve suportar e combina os dois, ou copia a placa para fazer um adaptador entre dois suportes.
 
 ## Dobradiça
@@ -431,6 +433,8 @@ O resultado é um conjunto de elos (malhas) que imprimes tal como está. Se não
 ## Recartilhado
 
 O {{ui:shape.knurl}} é uma pega redonda com ranhuras a toda a volta, para botões rotativos, rodas de ajuste e cabos de ferramentas. Em {{ui:prop.knurlPattern}}, escolhes {{ui:knurl.straight}}, ranhuras ao longo do eixo como num botão de comando; {{ui:knurl.diamond}}, em que duas séries inclinadas de ranhuras se cruzam formando pequenos losangos; ou {{ui:knurl.round}}, ranhuras e cristas ao longo do eixo como uma onda suave de arcos, oferecendo uma pega agradável sem arestas vivas. As ranhuras redondas mantêm-se menos fundas do que metade do passo, caso contrário as cristas ficariam abauladas na base; uma profundidade excessiva é reduzida. Defines {{ui:prop.diameter}} e {{ui:prop.height}}, o número de {{ui:prop.knurlCount}} e {{ui:prop.knurlDepth}}; para o recartilhado cruzado, também {{ui:prop.knurlAngle}} em relação ao eixo. {{ui:prop.knurlChamfer}} chanfra ambas as extremidades a 45 graus, como num botão torneado; 0 deixa-as vivas.
+
+![Os três padrões lado a lado: reto, cruzado e arredondado.](shot:knurls)
 
 O recartilhado reto e o redondo são corpos exatos, pelo que as suas arestas podem ser chanfradas e arredondadas. O recartilhado cruzado mantém-se como malha, porque como corpo exato demoraria quase um minuto a calcular com 30 ranhuras. Para um botão num veio, agrupa o recartilhado com um furo, como uma {{ui:shape.thread}} definida como furo roscado. Quase nenhuma impressora imprime com nitidez ranhuras com menos de 0,4 mm de profundidade, e o layerling não as coloca a menos de 0,8 mm de distância à volta da pega: uma pega fina recebe menos ranhuras.
 
@@ -513,6 +517,8 @@ Coloca o par onde a tampa encontra a parede da caixa: o pé do gancho por baixo 
 ## Fecho de clipe
 
 Um fecho de clipe como o de uma caixa de baterias de câmara, para colocares tu próprio em qualquer caixa ou tampa. O {{ui:shape.latch}} é composto por dois pinos, cada um segurado por duas abas, e um clipe com um encaixe em cada extremidade que fecha por pressão sobre ambos. Com {{ui:prop.snapFitPart}} em {{ui:latch.both}}, apresenta-se na posição fechada, com a tampa em cima: coloca-o na parede de modo a que a junta entre a caixa e a tampa passe entre os dois pinos, e depois {{ui:inspector.separateParts}} devolve o pino da caixa, o pino da tampa e o clipe. Agrupa cada pino com a respetiva peça. {{ui:latch.pins}} deixa o clipe de fora; {{ui:latch.clip}} é apenas o clipe, deitado de lado tal como se imprime.
+
+![Um fecho numa caixa e na sua tampa: o clipe fecha por pressão sobre os dois pinos.](shot:latch)
 
 {{ui:lid.latchWidth}} e {{ui:lid.latchGrip}} funcionam como na ferramenta de tampa, pelo que um clipe serve em todos os fechos feitos com os mesmos dois valores e a mesma {{ui:prop.latchSpacing}}. Os fechos da ferramenta de tampa têm a distância mais pequena, a não ser que a tampa tenha um tabuleiro para empilhar em cima. {{ui:prop.latchSpacing}} é a distância entre os dois pinos: um clipe mais comprido alcança uma tampa mais espessa. As abas ligam-se à parede a 45°, para imprimirem numa parede vertical sem suportes; as da tampa estão invertidas, para uma tampa impressa virada ao contrário.
 

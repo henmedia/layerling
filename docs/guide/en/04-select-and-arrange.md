@@ -96,6 +96,8 @@ Hold [[Alt]] and click the dot to type the gap yourself, say 5 mm: the shapes li
 
 {{ui:editor.tool.mirror}} ([[M]], or right-click the selection and choose it) flips the selection across a plane: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} or {{ui:mirror.topBottom}}. Click the matching axis arrow. That is handy for symmetric parts: build one half, copy it and mirror the copy. Each pair of arrows and its dashed line has the colour of its axis: red for left/right, green for front/back and blue for top/bottom.
 
+![Mirroring: each of the three double arrows flips the selection along its axis.](shot:mirror)
+
 With two or more shapes selected, click one of them first to make it the reference: it stays in place and is not mirrored, while the other selected shapes mirror across the plane through its middle (hovering an arrow previews the result). A second click on the same shape lets it go again; a click on another selected shape picks that one instead. A locked shape in the selection is the reference by itself.
 
 ## Rotating and setting the pivot
@@ -217,6 +219,8 @@ Figure painters set small round magnets into the joints of a multi-part figure i
 2. Click the spot on the part, a flat face or the outside wall of a cylinder or tube, as for the thread insert. A ring shows the pocket: green where the part has a 1 mm wall beside it and its depth behind it, red where not, with the reason. Drag it over the part, type its place, or move it to the middle of the face.
 3. {{ui:magnetPocket.both}} (on at first) looks for the part that meets the face at that spot, at most 1 mm away: the other half of the joint, standing where it fits, as the parts of a figure come from the sculptor. That part gets the same pocket facing this one, so the two magnets meet; a second ring shows it. A line in the window names the part, or says why it gets none (no part there, a curved face, too little material). To reach a face the other part covers, hide that part: it still gets its pocket. It stays hidden until you show it again.
 4. Only {{ui:magnetPocket.apply}} cuts the pockets. {{ui:threadInsert.repick}} chooses another spot. Afterwards the tool stays open on the part for the next pocket, in this size or another, so all the magnets of a part go in one pass; each pocket is a step of its own for undo. {{ui:threadInsert.done}} or [[Esc]] closes it. Opened with nothing selected, the tool waits for you to click the part.
+
+![The magnet pocket window: the ring marks the spot for the magnet, and the see-through cylinder on top gets the same pocket.](shot:magnet-pocket)
 
 Each pocket is an ordinary hole grouped with its part, as the thread insert's hole is, and {{ui:editor.tool.ungroup}} frees it again. Before pressing the magnets in, put each pair together so they attract and mark the side that faces out, or one magnet ends up the wrong way round. To give two halves of a part you split magnets right away, the split tool has them as a connector (see the chapter on solids and holes). An AI can do the same through the MCP bridge with `layerling_magnet_pocket` (see the chapter [AI with MCP](chapter:ai-with-mcp)).
 

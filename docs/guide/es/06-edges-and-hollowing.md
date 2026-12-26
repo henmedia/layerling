@@ -285,6 +285,8 @@ En {{ui:mold.mix}}, la ventana indica qué preparar para la colada, para todos l
 
 Mientras el panel está abierto, el cuerpo se ve en transparencia, con el canal dentro y una marca en cada extremo. El panel dice cuánto mide el canal, su curva más cerrada y su pared más fina, en rojo cuando una curva o la pared han tenido que ser menores de lo pedido; entonces ayuda bajar {{ui:cable.minBend}} o poner otra entrada o salida. {{ui:cable.pickAgain}} mueve un extremo. {{ui:cable.apply}} corta el canal: se convierte en un {{ui:shape.bentTube}} como orificio, agrupado con el cuerpo, que así sigue siendo exacto, y al desagrupar el tubo aún se puede cambiar. Un tubo curvado tiene como mucho once curvas; un camino que necesita más pide otra entrada o salida. Mientras el panel está abierto, el camino se busca de nuevo cuando se mueve un agujero; después de {{ui:cable.apply}} el tubo queda como está. Para que rodee un agujero movido más tarde, borra el canal y vuelve a crearlo.
 
+![Un canal para cable a través de una caja: la caja se ve transparente, la bola verde marca la entrada y la roja la salida.](shot:cable-channel)
+
 {{ui:cable.shape}} fija la sección: {{ui:cable.shapeRound}}, {{ui:cable.shapeSquare}} con su {{ui:cable.side}}, o {{ui:cable.shapeSlot}}, un rectángulo plano para un cable plano, una correa o un cordón, con su {{ui:cable.thickness}} y su {{ui:cable.slotWidth}}. La ranura queda tumbada en la entrada; {{ui:cable.upright}} la pone de pie. {{ui:cable.level}} mueve la salida arriba o abajo en su cara hasta la altura de la entrada, para que un conducto a través de una pared salga a nivel. Para varias aberturas en fila, haz una, desagrúpala, repite el tubo con {{ui:editor.tool.array}} y vuelve a {{ui:editor.tool.group}} con el cuerpo.
 
 ## Desfasar cuerpos
@@ -316,6 +318,8 @@ Un redondeo que estorba, un orificio en el sitio equivocado, un saliente que ya 
 1. Selecciona el cuerpo y haz clic en {{ui:editor.tool.deleteFace}}, o haz clic derecho en el cuerpo y elige la opción en el menú.
 2. Haz clic en todas las caras de lo que quieras quitar: las caras de una arista redondeada, la pared de un orificio, el lateral y la parte superior de un saliente. Una cara elegida se resalta; otro clic la vuelve a quitar. La ventana cuenta las caras. Con [[Mayús]], un clic toma toda la pared: la cara y todas las caras en las que continúa suavemente, como todas las caras de la pared de un orificio, también donde una pared redonda está formada por muchas caras pequeñas.
 3. Haz clic en {{ui:deleteFace.apply}} o pulsa [[Supr]]. [[Esc]] cierra la herramienta sin cambiar nada.
+
+![El lateral y la parte superior del saliente están elegidos, y la ventana cuenta dos caras.](shot:delete-faces)
 
 Las caras que rodean a las eliminadas crecen hasta cerrar el hueco. Una caja con las aristas superiores redondeadas recupera sus aristas vivas, un orificio se rellena, un saliente desaparece. El cuerpo sigue siendo exacto, así que se puede volver a redondear y achaflanar, y la exportación STEP conserva sus caras reales. [[Ctrl]]+[[Z]] deshace la eliminación en un solo paso. También aparece en {{ui:edge.featureHistory}} junto con los redondeos y chaflanes, donde {{ui:edge.revertAction}} la deshace; para ella no hay {{ui:edge.editAction}}. En un grupo, el resultado es un único cuerpo, como con una operación de aristas.
 

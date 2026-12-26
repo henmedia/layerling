@@ -106,6 +106,8 @@ Además, en cada diseño puedes guardar cuatro vistas propias. [[Mayús]]+[[7]],
 
 {{ui:detail.title}}, en la barra de vista, abre un control deslizante para cuánto se dibuja alrededor del modelo, de {{ui:detail.level5}} a {{ui:detail.level1}}. {{ui:detail.level4}} quita las notas y los rótulos de la placa; {{ui:detail.level3}}, también los puntos de referencia, las distancias al mover y hasta el origen, y la altura sobre la placa; {{ui:detail.level2}}, también las medidas de la selección, las líneas de ajuste y las flechas de los ejes; y {{ui:detail.level1}}, también la cuadrícula. {{ui:detail.distances}} abarca las distancias al mover, hasta el origen y la altura sobre la placa, mientras que {{ui:detail.dimensions}} abarca los cuadros de medidas de la selección (ancho, fondo, alto) y los ángulos.
 
+![La ventana del nivel de detalle: arriba el control deslizante y debajo un interruptor para todo lo que se dibuja alrededor del modelo.](shot:detail-level)
+
 Debajo, cada uno de estos elementos tiene su propio interruptor; si cambias uno, el nivel se llama {{ui:detail.own}}. {{ui:detail.handles}}, los cuadrados y flechas de la selección, se quedan en todos los niveles hasta que los desactives aquí. Lo que desactivas en los ajustes queda desactivado en todos los niveles. Mantener pulsada [[V]] lo muestra todo un momento, también lo que [[Q]] y [[Mayús+Q]] han ocultado. Un campo en el que hagas clic mientras tanto sigue abierto al soltar. Solo cambia la vista: el ajuste y la medición siguen funcionando, las medidas de la cinta métrica siempre se ven, y no cambian ni el diseño ni la exportación. El boceto tiene su propio control, para notas, aristas de otras piezas, medidas y cuadrícula, y este navegador recuerda ambos.
 
 ### Una segunda vista en su propia ventana
@@ -143,6 +145,8 @@ Las formas nuevas se alinean con el plano de trabajo. Al principio es la placa b
 1. Pulsa [[W]] o haz clic en {{ui:camera.placeWorkplane}}.
 2. Pasa el ratón por encima de una cara de un cuerpo. La cara se ilumina.
 3. Un clic pone ahí el plano de trabajo. Todo lo que añadas a partir de ahora se apoya en esa cara.
+
+![El plano de trabajo sobre la pendiente de una cuña: su cuadrícula sigue la inclinación y el cilindro nuevo queda perpendicular a ella.](shot:workplane-on-slope)
 
 Si en cambio haces clic en la placa vacía, el plano de trabajo vuelve a ser el normal: toda la placa con su cuadrícula, el origen en el centro. Si mantienes pulsado [[Alt]] al hacer clic, el plano de trabajo queda horizontal en el punto donde has hecho clic, ajustado a la cuadrícula. Las formas nuevas y los bocetos terminados, también los de revolución, aparecen entonces ahí y no en el centro de la placa. Mientras el plano de trabajo esté así, tendido sobre la placa, la placa solo muestra su contorno: dos cuadrículas en el mismo plano formarían un dibujo que parpadea.
 

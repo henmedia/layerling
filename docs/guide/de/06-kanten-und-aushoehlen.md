@@ -285,6 +285,8 @@ Unter {{ui:mold.mix}} sagt das Fenster, was du für den Guss vorbereiten musst, 
 
 Solange das Fenster offen ist, siehst du durch den Körper hindurch, mit dem Kanal darin und einer Marke an jedem Ende. Das Fenster sagt, wie lang der Kanal ist, wie eng sein engster Bogen und wie dünn seine dünnste Wand, und das in Rot, wenn ein Bogen oder die Wand kleiner sein musste als gewünscht; dann hilft ein kleinerer Wert bei {{ui:cable.minBend}} oder ein anderer Eingang oder Ausgang. {{ui:cable.pickAgain}} versetzt ein Ende. {{ui:cable.apply}} schneidet den Kanal ein: Er wird ein {{ui:shape.bentTube}} als Aussparung, mit dem Körper gruppiert, der Körper bleibt also exakt, und nach dem Aufheben der Gruppe lässt sich das Rohr noch ändern. Ein gebogenes Rohr hat höchstens elf Bögen; ein Weg, der mehr braucht, verlangt einen anderen Eingang oder Ausgang. Solange das Fenster offen ist, wird der Weg neu gesucht, wenn ein Loch verschoben wird; nach {{ui:cable.apply}} bleibt das Rohr, wie es ist. Soll es um ein später verschobenes Loch herumführen, den Kanal löschen und neu anlegen.
 
+![Ein Kabelkanal durch einen Quader: Der Quader ist durchsichtig, die grüne Kugel zeigt den Eingang, die rote den Ausgang.](shot:cable-channel)
+
 {{ui:cable.shape}} legt den Querschnitt fest: {{ui:cable.shapeRound}}, {{ui:cable.shapeSquare}} mit seiner {{ui:cable.side}} oder {{ui:cable.shapeSlot}}, ein flaches Rechteck für ein Flachbandkabel, ein Band oder eine Schnur, mit {{ui:cable.thickness}} und {{ui:cable.slotWidth}}. Der Schlitz liegt am Eingang flach; {{ui:cable.upright}} stellt ihn auf. {{ui:cable.level}} schiebt den Ausgang auf seiner Fläche hinauf oder hinunter auf die Höhe des Eingangs, so kommt ein Kanal durch eine Wand waagerecht heraus. Für mehrere Öffnungen in einer Reihe einen Kanal machen, die Gruppe lösen, das Rohr mit {{ui:editor.tool.array}} wiederholen und wieder mit dem Körper {{ui:editor.tool.group}}.
 
 ## Körper versetzen
@@ -316,6 +318,8 @@ Eine Verrundung, die stört, ein Loch an der falschen Stelle, ein Zapfen, der ni
 1. Wähle den Körper aus und klicke auf {{ui:editor.tool.deleteFace}}, oder klicke mit der rechten Maustaste auf den Körper und wähle es im Menü.
 2. Klicke alle Flächen des Teils an, das weg soll: die Flächen einer gerundeten Kante, die Wand eines Lochs, Seite und Deckel eines Zapfens. Eine gewählte Fläche leuchtet auf; ein zweiter Klick nimmt sie wieder heraus. Das Fenster zählt die Flächen. Mit [[Umschalt]] nimmt ein Klick die ganze Wand: die Fläche und alle Flächen, in die sie glatt übergeht, etwa alle Flächen der Wand eines Lochs, auch wo eine runde Wand aus vielen kleinen Flächen besteht.
 3. Klicke auf {{ui:deleteFace.apply}} oder drücke [[Entf]]. [[Esc]] schließt das Werkzeug, ohne etwas zu ändern.
+
+![Mantel und Oberseite des Zapfens sind gewählt, und das Fenster zählt zwei Flächen.](shot:delete-faces)
 
 Die Flächen ringsum wachsen, bis die Lücke geschlossen ist. Ein Quader mit gerundeten Oberkanten bekommt seine scharfen Kanten zurück, ein Loch ist geschlossen, ein Zapfen ist weg. Der Körper bleibt exakt: Er lässt sich wieder verrunden und fasen, und der STEP-Export behält seine echten Flächen. [[Strg]]+[[Z]] nimmt das Löschen in einem Schritt zurück. Es steht außerdem unter {{ui:edge.featureHistory}} bei den Verrundungen und Fasen, wo {{ui:edge.revertAction}} es zurücknimmt; {{ui:edge.editAction}} gibt es dafür nicht. Bei einer Gruppe wird daraus ein einziger Körper, wie bei einer Kantenbearbeitung.
 

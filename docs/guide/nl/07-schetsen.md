@@ -316,7 +316,11 @@ Je tekent twee dingen op hetzelfde blad:
 
 - **Het pad** als {{ui:sketch.construction}}: zet haar aan en teken lijnen of krommen, één enkele reeks, open of gesloten (een gesloten reeks geeft een ring). Het pad ligt plat in het schetsvlak.
 
+![De schets om langs een pad te trekken: de doorsnede als gesloten omtrek, het pad als gestreepte hulplijn.](shot:sweep-sketch)
+
 Teken de doorsnede bij het uiteinde van het pad waar ze moet beginnen; het pad begint bij het uiteinde dat er het dichtst bij ligt. Klik dan op {{ui:sketch.finishSweep}}. Een hoek van rechte stukken wordt een verstek, een kromme blijft glad en de doorsnede blijft over de hele lengte rechtop. Het lichaam is exact, net als een omhooggetrokken lichaam: afronden, afschuinen en STEP-export werken erop. Ontbreekt een gesloten omtrek of een pad, of zijn er meerdere losse paden, dan zegt layerling het. Met {{ui:inspector.editSketch}} ga je terug naar de schets en verander je doorsnede of pad. Je kunt het pad ook rechtstreeks uit een SVG importeren met {{ui:sketch.importSvgConstruction}} (open lijnen zijn toegestaan) en de doorsnede met {{ui:sketch.importSvg}}, beide op de maat uit het bestand.
+
+![Het voltooide lichaam: het holle profiel volgt het pad, met een verstek in elke hoek.](shot:sweep-body)
 
 **Een doorsnede die van grootte verandert: {{ui:sketch.sweepEndSize}}.** Het veld bovenaan, naast het menu voor de rand op het pad, zegt hoe groot de doorsnede aan het einde van het pad is, in procenten van het begin. Met 30 loopt ze dun uit, voor een hoorn, een haak of een tak; met 150 wordt ze wijder, voor een trechter of een spuitmond; met 100 houdt ze haar grootte. De doorsnede verandert gelijkmatig langs het pad en rond haar midden, zodat een ronde buis gecentreerd op zijn pad blijft; ligt haar linker- of rechterrand op het pad, dan blijft die rand daar. De wand van een holle doorsnede verandert in dezelfde verhouding. Het pad moet open zijn en bestaat óf alleen uit rechte lijnen, waarvan de hoeken versteken worden, óf uit lijnen en krommen die zonder scherpe hoek op elkaar aansluiten. Langs een boog volgt de grootte precies de lengte; langs elke andere kromme kan ze onderweg iets voor- of achterlopen, en aan het einde klopt ze weer.
 
