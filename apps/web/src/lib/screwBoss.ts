@@ -228,13 +228,45 @@ export function screwBossMesh(shape: ScrewBossFields, sides = 48) {
   const bottom = ringAt(0, R);
   const middle = gussets ? ringAt(hg, R) : null;
   const top = ringAt(H, R);
+  // Above a wide gusset the straight chord between its two post edges sits at radius R * cos(delta).
+  // When the bore mouth reaches or crosses that chord, restore the round arc above the gusset so the
+  // top annulus stays simple and closed; bosses whose chord already clears the mouth stay unchanged.
+  const roundAboveGussets = gussets > 0 && R * Math.cos(delta) <= rh + chamfer + 1e-3;
+  const topOutline: number[] = [];
   // The post's wall: below the gussets' top only where no gusset stands; above it all round.
   for (let i = 0; i < m; i += 1) {
     const j = (i + 1) % m;
     const behindGusset = stations[i].side === -1 && stations[j].side === 1 && stations[i].gusset === stations[j].gusset;
+    topOutline.push(top[i]);
     if (middle) {
       if (!behindGusset) mesh.quad(bottom[i], bottom[j], middle[j], middle[i]);
-      mesh.quad(middle[i], middle[j], top[j], top[i]);
+      if (behindGusset && roundAboveGussets) {
+        const phi = gussetAngles[stations[i].gusset];
+        const minArcStep = Math.min((2 * Math.PI) / n, Math.acos(Math.min(0.999, (rh + chamfer + 1e-3) / R)));
+        const steps = Math.max(2, Math.ceil((2 * delta) / Math.max(0.05, minArcStep)));
+        const midChain = [middle[i]];
+        const topChain = [top[i]];
+        for (let step = 1; step < steps; step += 1) {
+          const angle = phi - delta + (2 * delta * step) / steps;
+          const x = R * Math.cos(angle);
+          const z = R * Math.sin(angle);
+          midChain.push(mesh.point(x, hg, z));
+          const topIdx = mesh.point(x, H, z);
+          topChain.push(topIdx);
+          topOutline.push(topIdx);
+        }
+        midChain.push(middle[j]);
+        topChain.push(top[j]);
+        // Close the horizontal crescent from the gusset's straight top edge out to the round post above.
+        for (let k = 1; k < midChain.length - 1; k += 1) {
+          mesh.tri(midChain[0], midChain[k + 1], midChain[k]);
+        }
+        for (let k = 0; k < midChain.length - 1; k += 1) {
+          mesh.quad(midChain[k], midChain[k + 1], topChain[k + 1], topChain[k]);
+        }
+      } else {
+        mesh.quad(middle[i], middle[j], top[j], top[i]);
+      }
     } else mesh.quad(bottom[i], bottom[j], top[j], top[i]);
   }
   // The gussets, and the floor's outline with them: the post's ring with each gusset's end put in.
@@ -286,7 +318,7 @@ export function screwBossMesh(shape: ScrewBossFields, sides = 48) {
     });
     void y;
   };
-  cap(top, mouth, H, true);
+  cap(topOutline, mouth, H, true);
   const holeTop = chamfer > 0 ? holeRing(H - chamfer, rh) : mouth;
   if (chamfer > 0) for (let k = 0; k < holeSides; k += 1) mesh.quad(mouth[k], mouth[(k + 1) % holeSides], holeTop[(k + 1) % holeSides], holeTop[k]);
   const floorY = through ? 0 : H - holeDepth;
