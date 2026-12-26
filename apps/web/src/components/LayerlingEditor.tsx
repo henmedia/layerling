@@ -150,7 +150,7 @@ import { MAX_PUNCH_CLEARANCE, MAX_PUNCH_SEGMENTS, punchAxisBetween, punchHoleSha
 import type { CookieCutterSettings } from "./workplane/CookieCutterPanel";
 import { COOKIE_CUTTER_SETTINGS_DEFAULTS, DEFAULT_SCALE_PERCENT_SETTINGS, LAYER_VIEW_DEFAULTS, normalizeCookieCutterSettings } from "./workplane/panelDefaults";
 import type { FlexiToolSettings } from "./workplane/FlexiPanel";
-import { ALL_MATE_AXES, concentricMotion, faceCentre, mateMotion, matePicksMoved, mateTurnsOver, pointMotion, pointTurnAboutAxis, pointTurnAboutPivot, turnedAbout, type FacePick, type MateAxes, type MateMode, type PointPick } from "@/lib/mateFaces";
+import { ALL_MATE_AXES, applyMateFaceMotion, faceCentre, matePicksMoved, mateTurnsOver, pointMotion, pointTurnAboutAxis, pointTurnAboutPivot, turnedAbout, type FacePick, type MateAxes, type MateMode, type PointPick } from "@/lib/mateFaces";
 import { roundFaceNear } from "@/lib/roundFaceAxis";
 import { carriedOntoFace } from "@/lib/carryOntoFace";
 import { CUSTOM_THREAD_INSERT, THREAD_INSERT_DEFAULT, THREAD_INSERT_SIZES, threadInsertSpec, type ThreadInsertSpec } from "@/lib/threadInsert";
@@ -2484,9 +2484,9 @@ function laidFlatShapes(shapes: WorkplaneShape[], movable: WorkplaneShape[], nor
     if (!next) return shape;
     return {
       ...next,
-      x: cleanNearZero(next.x + translation.x),
-      z: cleanNearZero(next.z + translation.z),
-      elevation: cleanNearZero((next.elevation ?? 0) + translation.y),
+      x: cleanNearZero(next.x + translation.x, 1e-6),
+      z: cleanNearZero(next.z + translation.z, 1e-6),
+      elevation: cleanNearZero((next.elevation ?? 0) + translation.y, 1e-6),
     };
   });
 }
@@ -2513,21 +2513,10 @@ function mateFaceCentres(shapes: WorkplaneShape[], source: FacePick, target: Fac
 
 function matedShapes(shapes: WorkplaneShape[], source: FacePick, target: FacePick, mode: MateMode, gap: number, centres: { source: THREE.Vector3; target: THREE.Vector3 } | null = null): WorkplaneShape[] {
   if (mode === "concentric" && (!source.axis || !target.axis)) return shapes;
-  const motion = mode === "concentric" && source.axis && target.axis
-    ? concentricMotion(source.axis, target.axis)
-    : mateMotion(source, target, mode, gap, centres, mode !== "point" && mateTurnsOver(source, target, mode) ? faceMiddleOf(shapes, source) : null);
-  return shapes.map((shape) => {
-    if (shape.id !== source.shapeId) return shape;
-    const turned = motion.rotation
-      ? canonicalizeShape({ ...shape, ...rotatedGeometryShapePatch(shape, motion.rotation, motion.pivot) })
-      : shape;
-    return canonicalizeShape({
-      ...turned,
-      x: cleanNearZero(turned.x + motion.translation.x),
-      z: cleanNearZero(turned.z + motion.translation.z),
-      elevation: cleanNearZero((turned.elevation ?? 0) + motion.translation.y),
-    });
-  });
+  const turnOverAbout = mode !== "concentric" && mode !== "point" && mateTurnsOver(source, target, mode) ? faceMiddleOf(shapes, source) : null;
+  return shapes.map((shape) => (shape.id !== source.shapeId
+    ? shape
+    : applyMateFaceMotion(shape, source, target, mode, gap, centres, turnOverAbout)));
 }
 
 /**
@@ -2538,9 +2527,9 @@ function pointMatedShapes(shapes: WorkplaneShape[], shapeId: string, source: Poi
   const motion = pointMotion(source, target, axes);
   return shapes.map((shape) => shape.id !== shapeId ? shape : canonicalizeShape({
     ...shape,
-    x: cleanNearZero(shape.x + motion.x),
-    z: cleanNearZero(shape.z + motion.z),
-    elevation: cleanNearZero((shape.elevation ?? 0) + motion.y),
+    x: cleanNearZero(shape.x + motion.x, 1e-6),
+    z: cleanNearZero(shape.z + motion.z, 1e-6),
+    elevation: cleanNearZero((shape.elevation ?? 0) + motion.y, 1e-6),
   }));
 }
 
@@ -16477,9 +16466,9 @@ export function LayerlingEditor({
         const translation = shared ?? madeToKeep(() => translationToWorkplaneOfPoints(placementWorkplane, (visit) => forEachShapeWorldPoint(shape, visit), top));
         return {
           ...shape,
-          x: cleanNearZero(shape.x + translation.x),
-          z: cleanNearZero(shape.z + translation.z),
-          elevation: cleanNearZero((shape.elevation ?? 0) + translation.y),
+          x: cleanNearZero(shape.x + translation.x, 1e-6),
+          z: cleanNearZero(shape.z + translation.z, 1e-6),
+          elevation: cleanNearZero((shape.elevation ?? 0) + translation.y, 1e-6),
         };
       }),
       selectedIds,
@@ -18724,7 +18713,7 @@ export function LayerlingEditor({
       const ids = new Set(movable.map((shape) => shape.id));
       commitShapes(
         shapes.map((shape) => (ids.has(shape.id)
-          ? { ...shape, x: cleanNearZero(shape.x + shift.x), z: cleanNearZero(shape.z + shift.z), elevation: cleanNearZero((shape.elevation ?? 0) + shift.y) }
+          ? { ...shape, x: cleanNearZero(shape.x + shift.x, 1e-6), z: cleanNearZero(shape.z + shift.z, 1e-6), elevation: cleanNearZero((shape.elevation ?? 0) + shift.y, 1e-6) }
           : shape)),
         selectedIds,
         tPlural(movable.length, "status.centeredOne", "status.centeredMany"),
@@ -18742,8 +18731,8 @@ export function LayerlingEditor({
       setNotice(t("status.nothingMeasurable"));
       return;
     }
-    const offsetX = cleanNearZero(offset.x);
-    const offsetZ = cleanNearZero(offset.z);
+    const offsetX = cleanNearZero(offset.x, 1e-6);
+    const offsetZ = cleanNearZero(offset.z, 1e-6);
     if (offsetX === 0 && offsetZ === 0) {
       setNotice(t("status.alreadyCentered"));
       return;
@@ -18751,7 +18740,7 @@ export function LayerlingEditor({
     const movableIds = new Set(movable.map((shape) => shape.id));
     commitShapes(
       shapes.map((shape) => (movableIds.has(shape.id)
-        ? { ...shape, x: cleanNearZero(shape.x + offsetX), z: cleanNearZero(shape.z + offsetZ) }
+        ? { ...shape, x: cleanNearZero(shape.x + offsetX, 1e-6), z: cleanNearZero(shape.z + offsetZ, 1e-6) }
         : shape)),
       selectedIds,
       tPlural(movable.length, "status.centeredOne", "status.centeredMany"),
