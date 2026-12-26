@@ -173,6 +173,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### View and handling
 
+- **Small steps as commands for keys of your own (asked by mail):** 26 new commands in the command search, each of which can go on a key under "Your own keys", made for macro keys and the dials of a control deck. Turn the selection about X, Y or Z by 1° or 45° either way, counted from where it stands (10° and a step of 45° make 55°); move it one grid step along X, Y or Z, whichever way the view is turned; turn or slide the view with the selection kept. Steps in quick succession on one key are one step to undo. In the command search they appear once something is typed, behind the tools. A 3D mouse's button panel lists them too. Guide in 28 languages.
+
 - **Turn to an angle with a click on its mark (Discussion #3070, dlguess):** A click on a curved turn arrow opens the number field with the rotation circle beside it. The circle's marks can now be clicked: the selection turns to the mark, by the same way as a number typed, as one step to undo. The mark under the pointer lights up, the needle swings to it and its angle stands beside it. Marks every 22.5°, with Shift every 11.25°; works with a finger too. It counts from where the body stands, as a drag on the circle does. Guide in 28 languages.
 
 - **Position boxes look different from size boxes (Discussion #3042, jwv2d7r4kn-star):** The numbers that say where a selection stands now have a dashed edge and the axis in front, **X** 58.55 for example: the distances to the origin, the height above the workplane and the way moved. The sizes keep their solid edge and the bare number. With **Dimension boxes in axis colours** on, both kinds looked the same before.

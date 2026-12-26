@@ -39,7 +39,7 @@ Každý příkaz z vyhledávání příkazů můžete dát na vlastní klávesu:
 Klávesa, kterou už používá editor, kterou si nechává prohlížeč (třeba [[Ctrl]]+[[W]]), nebo některá z vašich vlastních kláves se odmítne a okno řekne, k čemu slouží. Kliknutím na klávesu v seznamu ji změníte, křížkem vedle ní ji odeberete, {{ui:customKeys.removeAll}} začne znovu.
 
 - Klávesa spustí příkaz stejně jako vyhledávání příkazů. Když teď nejde, většinou proto, že nic není vybráno, řekne to stavový řádek.
-- Pro ovládací panel s otočnými knoflíky nebo pro makro klávesy jsou tu malé kroky jako příkazy: napiš „otočit“, „posunout“ nebo „pohled“. Otočí výběr kolem X, Y nebo Z o 1° nebo 45° z jeho současné polohy, posunou ho o krok mřížky podél osy, nebo otočí a posunou pohled, přičemž výběr zůstane. Jeden stisk je jeden krok.
+- Pro ovládací panel s otočnými knoflíky nebo pro makro klávesy jsou tu malé kroky jako příkazy: napište „otočit“, „posunout“ nebo „pohled“. Otočí výběr kolem X, Y nebo Z o 1° nebo 45° z jeho současné polohy, posunou ho o krok mřížky podél osy, nebo otočí a posunou pohled, přičemž výběr zůstane. Jeden stisk je jeden krok.
 - Vaše klávesy jsou vidět vedle svých příkazů ve vyhledávání příkazů a na vytištěném seznamu.
 - Zůstávají v tomto prohlížeči, stejně jako motiv. Klávesa pro nástroj náčrtu funguje v náčrtu, klávesa pro 3D editor mimo něj.
 - Když píšete do pole, vaše klávesy se drží stranou jako všechny ostatní.
