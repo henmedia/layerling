@@ -3,7 +3,7 @@ import { drawingInfoText, type DrawingInfo, type DrawingPrintPaper } from "@/lib
 import { GridWelder } from "@/lib/gridWeld";
 import { drawingRotation, isClosedOrientedMesh, projectDrawingMeshes, type DrawingLine, type DrawingMesh, type DrawingPoint, type DrawingPoint3, type DrawingProjection } from "@/lib/drawingProjection";
 import { dimensionRoom, drawingDimensionPrimitives, HALF_WIDTH_KANA, resolveDrawingDimensions, sheetTextWidth, WIDE_SHEET_LETTER, type ResolvedDrawingDimension } from "@/lib/drawingDimensions";
-import { isolated, outlinedLinesForPdf, type DrawingTextOutliner, type TextOutline } from "@/lib/drawingTextOutlines";
+import { isolated, outlinedLinesForPdf, type DrawingTextOutliner, type TextOutline, withoutAccents } from "@/lib/drawingTextOutlines";
 
 export type DrawingHole = { center: DrawingPoint; diameter: number };
 type Stroke = { kind: "line"; a: DrawingPoint; b: DrawingPoint; width: number; dash?: number[] };
@@ -425,13 +425,16 @@ type SheetPlan = {
   tableInCell: boolean; tableWidth: number; tableHeight: number;
 };
 
-/** How a sheet's lines are measured, and put together from words of the interface and text typed by the user. */
-type SheetText = { width: (value: string) => number; line: (words: (own: (value: string) => string) => string) => string };
-const PLAIN_SHEET_TEXT: SheetText = { width: sheetTextWidth, line: (words) => words((value) => value) };
+/**
+ * How a sheet's lines are measured, and put together from words of the interface and text typed by the user. `room` is
+ * what a line takes up where others are placed beside it.
+ */
+type SheetText = { width: (value: string) => number; room: (value: string) => number; line: (words: (own: (value: string) => string) => string) => string };
+const PLAIN_SHEET_TEXT: SheetText = { width: sheetTextWidth, room: sheetTextWidth, line: (words) => words((value) => value) };
 
 /** The bore table's column widths, from the widest entry of each column, and the table's width and height. */
 function boreTableSize(rows: readonly DrawingBoreRow[], labels: DrawingLabels, sheetText: SheetText) {
-  const width = (value: string) => sheetText.width(value) * TABLE_TEXT + 4;
+  const width = (value: string) => sheetText.room(value) * TABLE_TEXT + 4;
   const columns = [
     Math.max(width(labels.id), ...rows.map((row) => width(row.id))),
     Math.max(width(labels.view), ...rows.map((row) => width(row.view))),
@@ -568,7 +571,9 @@ export function generateDrawing(
     };
     // Only an outlined line has the marks that keep a title or a date in its own order beside right-to-left words.
     const line: SheetText["line"] = (words) => { const plain = words((value) => value); return needsOutline(plain) ? words(isolated) : plain; };
-    pdfPages = layout(pdfViews, pdfLabels, { width, line }).pages;
+    // A line that only lacks accents keeps the room it always had, so the lines beside it stay where they were.
+    const room = (value: string) => (pdfCanWrite(value, outliner.language, true) ? sheetTextWidth(value) : width(value));
+    pdfPages = layout(pdfViews, pdfLabels, { width, room, line }).pages;
     // Lines the layout did not have to measure.
     for (const page of pdfPages) for (const p of page.primitives) if (p.kind === "text") width(p.text);
   }
@@ -579,7 +584,7 @@ const VIEW_LABEL = { F: "front", T: "top", R: "right" } as const;
 
 /**
  * The words for the PDF: these, when the PDF can write every letter of them - in Helvetica (WinAnsi, accents taken
- * off where it has no such letter), in an East Asian font or as an outline in one of the device's fonts - otherwise
+ * off where it has no such letter and nothing can outline it), in an East Asian font or as an outline in one of the device's fonts - otherwise
  * the English ones.
  */
 export function drawingLabelsForPdf(labels: DrawingLabels, outliner: DrawingTextOutliner | null = null): DrawingLabels {
@@ -641,7 +646,7 @@ function drawSheet(
     const dy = y1 + 10, dx = x1 + 10;
     const viewTexts: Array<[number, number, number, number]> = [];
     const trackText = (at: DrawingPoint, value: string, size = 3, anchor?: "middle") => {
-      const w = textWidth(value) * size;
+      const w = sheetText.room(value) * size;
       const left = anchor === "middle" ? at[0] - w / 2 : at[0];
       viewTexts.push([left, at[1] - size, left + w, at[1]]);
     };
@@ -784,14 +789,14 @@ export function drawingToSvg(drawing: GeneratedDrawing): string {
 
 // Standard PDF Helvetica uses WinAnsi, with ASCII-only escaped literals so xref
 // offsets are byte-exact. SVG keeps the full Unicode title.
+const WIN_ANSI_EXTRAS: Record<string, number> = { "€": 128, "–": 150, "—": 151, "‘": 145, "’": 146, "“": 147, "”": 148 };
+const inWinAnsi = (c: string) => WIN_ANSI_EXTRAS[c] !== undefined || c.codePointAt(0)! <= 255;
 function pdfText(value: string) {
-  const extras: Record<string, number> = { "€": 128, "–": 150, "—": 151, "‘": 145, "’": 146, "“": 147, "”": 148 };
   return [...value].map((c) => {
-    // Standard Helvetica lacks some Czech/Polish letters. Keep their base letter
-    // readable in PDF rather than writing '?'; SVG retains the original Unicode.
-    const printable = extras[c] !== undefined || c.codePointAt(0)! <= 255
-      ? c : c.normalize("NFD").replace(/\p{M}/gu, "").replace(/Ł/g, "L").replace(/ł/g, "l").replace(/ı/g, "i");
-    const code = extras[printable] ?? printable.codePointAt(0)!;
+    // Standard Helvetica lacks some Czech/Polish letters. Where they cannot be outlined, keep their base
+    // letter readable in PDF rather than writing '?'; SVG retains the original Unicode.
+    const printable = inWinAnsi(c) ? c : withoutAccents(c);
+    const code = WIN_ANSI_EXTRAS[printable] ?? printable.codePointAt(0)!;
     if (code > 255 || code < 32) return "?";
     if (code > 126) return `\\${code.toString(8).padStart(3, "0")}`;
     return /[()\\]/.test(printable) ? `\\${printable}` : printable;
@@ -848,11 +853,11 @@ function eastAsianFontHas(font: EastAsianFont, c: string) {
   return letters.size === 0 || letters.has(c);
 }
 
-/** Whether the PDF's own fonts have every letter of a line (Helvetica with accents taken off where it lacks them). */
-function pdfCanWrite(value: string, language: string | undefined) {
+/** Whether the PDF's own fonts have every letter of a line, with its accents or, with `plain`, without those they lack. */
+function pdfCanWrite(value: string, language: string | undefined, plain = false) {
   return [...value].every((c) => {
     const font = eastAsianFont(c, language);
-    return font ? eastAsianFontHas(font, c) : c === "?" || pdfText(c) !== "?";
+    return font ? eastAsianFontHas(font, c) : c === "?" || ((plain || inWinAnsi(c)) && pdfText(c) !== "?");
   });
 }
 

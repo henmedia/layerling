@@ -191,7 +191,7 @@ describe("automatic drawing export", () => {
     expect(generateDrawing([meshFromGeometry(new THREE.BoxGeometry(240, 50, 20))], "Long").paper).toBe("ISO A3");
   });
 
-  it("keeps Czech labels in SVG and uses readable base letters for unsupported PDF accents", async () => {
+  it("keeps Czech labels in SVG and, where nothing can outline them (no canvas), uses readable base letters for unsupported PDF accents", async () => {
     const language = getLanguage();
     await setLanguage("cs");
     try {

@@ -3,8 +3,8 @@ import { shapeText } from "@/lib/arabicShaping";
 import { fieldRings } from "@/lib/rasterTrace";
 
 /**
- * Lines of a drawing the PDF's own fonts cannot write - Cyrillic, Greek, Arabic, Hebrew, Thai and whatever else a
- * title is typed in - as outlines. The browser draws the line on a canvas in the device's fonts, as it does on the SVG
+ * Lines of a drawing the PDF's own fonts cannot write - Cyrillic, Greek, Arabic, Hebrew, Thai, the accented
+ * letters Helvetica lacks (ě, ł, ő, ş) and whatever else a title is typed in - as outlines. The browser draws the line on a canvas in the device's fonts, as it does on the SVG
  * and in the interface: letters joined, marks stacked, right to left where the script runs that way. The edge of that
  * picture is traced (marching squares on the grey edge pixels, so finer than a pixel) and goes into the PDF as one
  * shape per line, which prints sharp at any size. No font file is loaded for it, and none is put into the PDF. Under
@@ -54,6 +54,9 @@ export function lettersAsTheyStand(text: string, rightToLeft: boolean): string {
     .replace(/[\ue000-\uf8ff]/g, (c) => { const piece = pieces[c.charCodeAt(0) - 0xe000]; return piece === undefined ? c : shapeText(piece, plain); })
     .replace(/([\u0590-\u08ff])(\p{M}+)/gu, (_, letter: string, marks: string) => [...marks].reverse().join("") + letter);
 }
+
+/** A letter without its accent, for where nothing better can be written: ě as e, ł as l. */
+export const withoutAccents = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").replace(/Ł/g, "L").replace(/ł/g, "l").replace(/ı/g, "i");
 
 type Point = { x: number; y: number };
 
@@ -199,8 +202,12 @@ export function drawingTextOutliner(language: string, paint: LinePainter | null 
     let line = lines.get(text);
     if (line === undefined) {
       // A letter no font has is a question mark, as in the PDF's own fonts, not an empty box; its marks go with it,
-      // since a font without the letter has none for them either.
-      const shown = text.replace(/(\P{M})(\p{M}*)/gu, (whole, letter: string) => (has(letter) ? whole : "?"));
+      // since a font without the letter has none for them either. An accented letter still has its plain one.
+      const shown = text.replace(/(\P{M})(\p{M}*)/gu, (whole, letter: string) => {
+        if (has(letter)) return whole;
+        const plain = withoutAccents(letter);
+        return plain && plain !== letter && [...plain].every(has) ? plain : "?";
+      });
       const small = paint(shown, PROBE_SIZE, rightToLeft);
       const size = small ? Math.min(TRACE_SIZE, Math.floor(MAX_CANVAS_WIDTH / (small.width / PROBE_SIZE))) : TRACE_SIZE;
       const painted = small && paint(shown, size, rightToLeft);

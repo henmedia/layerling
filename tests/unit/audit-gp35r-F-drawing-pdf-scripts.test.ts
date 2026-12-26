@@ -1,8 +1,10 @@
 import { unzlibSync } from "fflate";
+import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { drawingLabelsForPdf, drawingToPdf, drawingToSvg, DRAWING_LABELS_EN, generateDrawing, type DrawingLabels } from "@/lib/drawingExport";
 import { drawingTextOutliner, isMissingLetterBox, isolated, lettersAsTheyStand, tracedLine, type LinePainter, type PaintedLine } from "@/lib/drawingTextOutlines";
 import { MESSAGES_AR as ar } from "@/lib/messages.ar";
+import { MESSAGES_CS as cs } from "@/lib/messages.cs";
 import { MESSAGES_DE as de } from "@/lib/messages.de";
 import { MESSAGES_RU as ru } from "@/lib/messages.ru";
 
@@ -83,12 +85,41 @@ describe("the drawing's PDF in letters its own fonts lack", () => {
 
   it("writes the same bytes as without outlines for every line its fonts can write", () => {
     const calls: string[] = [];
-    for (const [title, language, messages] of [["Halter für Größe – 20 €", "de", de], ["Český díl", "de", de], ["取付プレート", "de", de], ["부품", "de", de]] as const) {
+    for (const [title, language, messages] of [["Halter für Größe – 20 €", "de", de], ["取付プレート", "de", de], ["부품", "de", de]] as const) {
       const labels = labelsOf(messages);
       const plain = drawingToPdf(generateDrawing([box], title, labels, { drawnBy: "Jürgen" }, DAY), language);
       expect(drawingToPdf(draw(title, labels, language, painter("\u0378", calls), { drawnBy: "Jürgen" }), language)).toEqual(plain);
     }
     expect(calls).toEqual([]);
+  });
+
+  it("outlines only the lines with accents Helvetica lacks, and keeps the base letter where the device lacks them too", () => {
+    const labels = labelsOf(cs);
+    const drawing = draw("Díl", labels, "cs");
+    const outlined = [...drawing.outlines!.keys()];
+    expect(outlined).toContain(labels.scale); // MĚŘÍTKO
+    const pdf = bytesAsText(drawingToPdf(drawing, "cs"));
+    expect(pdf).not.toContain("MER\\315TKO");
+    expect(unpacked(pdf).some((stream) => stream.includes("<011A>"))).toBe(true); // Ě in the text layer
+    // Every line without such letters is written as before, byte for byte, also beside one with them in the bore table.
+    const sheet = (file: string) => file.slice(file.indexOf("stream\n"), file.indexOf("endstream")).split("\n");
+    const plate = () => {
+      const shape = new THREE.Shape([[-30, -20], [30, -20], [30, 20], [-30, 20]].map(([x, y]) => new THREE.Vector2(x, y)));
+      shape.holes.push(new THREE.Path().absarc(0, 0, 6, 0, Math.PI * 2));
+      const geometry = new THREE.ExtrudeGeometry(shape, { depth: 8, bevelEnabled: false, curveSegments: 32 });
+      const at = geometry.getAttribute("position");
+      const vertices = Array.from({ length: at.count }, (_, i) => [at.getX(i), at.getY(i), at.getZ(i)] as [number, number, number]);
+      return { vertices, faces: Array.from({ length: at.count / 3 }, (_, i) => [i * 3, i * 3 + 1, i * 3 + 2] as [number, number, number]) };
+    };
+    const bored = (outliner: ReturnType<typeof drawingTextOutliner>) => sheet(bytesAsText(drawingToPdf(generateDrawing([plate()], "Díl", labels, {}, DAY, "A4", outliner), "cs")));
+    const before = bored(null), after = bored(drawingTextOutliner("cs", painter()));
+    expect(before.some((entry) => entry.includes("(Pohled) Tj"))).toBe(true);
+    expect(after).toHaveLength(before.length);
+    after.forEach((entry, i) => { if (!/ cm \/L\d+ Do/.test(entry)) expect(entry).toBe(before[i]); });
+    expect(after.filter((entry) => / cm \/L\d+ Do/.test(entry)).length).toBeGreaterThan(8);
+    const calls: string[] = [];
+    drawingTextOutliner("cs", painter("\u0378Řł", calls))!.outline("MĚŘÍTKO łuk");
+    expect(calls).toContain("MĚRÍTKO luk");
   });
 
   it("outlines a Chinese title whose letters the Japanese font lacks", () => {
