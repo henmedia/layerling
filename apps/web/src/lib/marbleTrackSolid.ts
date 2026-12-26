@@ -112,6 +112,7 @@ function buildMarbleTrackSolid(cad: OcctKernel, own: OwnShape, layout: MarbleTra
   }
   if (pins) {
     const heading = curved ? side * angle : 0;
+    const gap = curved && angle > 1.5 * Math.PI && angle < 2 * Math.PI ? 2 * Math.PI - angle : 0;
     const ends = [
       { x: 0, y: 0, z: drop, heading: 0, inwards: 1 },
       curved
@@ -121,8 +122,11 @@ function buildMarbleTrackSolid(cad: OcctKernel, own: OwnShape, layout: MarbleTra
     for (const end of ends) {
       const along = { x: Math.cos(end.heading) * end.inwards, y: Math.sin(end.heading) * end.inwards };
       for (const offset of [-pins.offset, pins.offset]) {
-        const mouth = { x: end.x - Math.sin(end.heading) * offset - along.x * REACH, y: end.y + Math.cos(end.heading) * offset - along.y * REACH, z: end.z + pins.height };
-        const upright = own(cad.makeCylinder(pins.radius, pins.depth + REACH));
+        // On a curve nearly closed into a full circle, the inner pin cutter must not reach across the gap into the opposite end.
+        const clear = gap > 0 ? Math.max(0, radius - side * offset - pins.radius) * Math.tan(gap) : Infinity;
+        const reach = clear <= REACH + 0.05 ? Math.min(REACH, Math.max(0.05, clear * 0.5)) : REACH;
+        const mouth = { x: end.x - Math.sin(end.heading) * offset - along.x * reach, y: end.y + Math.cos(end.heading) * offset - along.y * reach, z: end.z + pins.height };
+        const upright = own(cad.makeCylinder(pins.radius, pins.depth + reach));
         const lying = own(cad.rotate(upright, { point: ORIGIN, direction: { x: -along.y, y: along.x, z: 0 } }, Math.PI / 2));
         cutters.push(own(cad.translate(lying, mouth.x, mouth.y, mouth.z)));
       }
