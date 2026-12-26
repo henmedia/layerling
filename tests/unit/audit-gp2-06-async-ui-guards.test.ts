@@ -15,13 +15,13 @@ function sliceBetween(startMarker: string, endMarker: string) {
 describe("audit gp2-06: async races, hydration, sketch draft isolation, and UI/key guards", () => {
   it("captures shapes, notes, and historyToStore atomically after async thumbnail encoding in .lyl export, snapshots, and server saves", () => {
     const lylBlock = sliceBetween("const thumbnailDataUrl = await capturedDesignPicture(", "const { historyTrimmed } = await saveWithLessHistoryIfNeeded(exportedHistory.entries, exportedHistory.index, packDesign");
-    const pngPos = lylBlock.indexOf("await projectThumbnailPngBytes(thumbnailDataUrl)");
+    const pngPos = lylBlock.indexOf("await projectThumbnailPngBytes(resolvedThumbnail)");
     const historyPos = lylBlock.indexOf("historyToStore(shapesNow)");
     expect(pngPos).toBeGreaterThan(-1);
     expect(historyPos).toBeGreaterThan(pngPos);
 
     const snapshotBlock = sliceBetween("takeSnapshotRef.current = async () => {", "const pickProjectFile = useCallback");
-    const snapPngPos = snapshotBlock.indexOf("await projectThumbnailPngBytes(await capturedDesignPicture())");
+    const snapPngPos = snapshotBlock.indexOf("await projectThumbnailPngBytes(picture)");
     const snapHistoryPos = snapshotBlock.indexOf("historyToStore(shapesNow)");
     expect(snapPngPos).toBeGreaterThan(-1);
     expect(snapHistoryPos).toBeGreaterThan(snapPngPos);

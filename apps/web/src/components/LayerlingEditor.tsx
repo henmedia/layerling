@@ -10964,7 +10964,7 @@ export function LayerlingEditor({
     try {
       // Die Arbeitsflaeche zeigt gerade diesen Stand - also ist ihr Bild das
       // Bild fuer die Karte des neuen Projekts.
-      const picture = await (window.layerlingCaptureCanvasAsync?.() ?? Promise.resolve(""));
+      const picture = await capturedDesignPicture();
       const branch = editorHistoryBranch(historySnapshot, view.index, workspaceSnapshot.historyLimit);
       const time = historyStateNameSuffix(view.entry.at);
       const message = await createProjectFromState({
@@ -28901,7 +28901,14 @@ export function LayerlingEditor({
         else if (requested !== undefined) throw new Error("history must be a number of steps or \"all\"");
         // The picture first: the shapes, history and view are read after it, at once with the notes, assets and
         // dates below, so an edit made while the picture is taken cannot leave the file half before and half after it.
-        const picture = await capturedDesignPicture();
+        const capturedPicture = await capturedDesignPicture();
+        const liveWholeDesign = !historyViewStateRef.current;
+        if (liveWholeDesign && projectInfoRef.current.projectId === sourceProjectId && isDesignPreview(capturedPicture)) {
+          ownPreviewRef.current = { projectId: sourceProjectId, picture: capturedPicture };
+        }
+        const picture = isDesignPreview(capturedPicture)
+          ? capturedPicture
+          : (liveWholeDesign ? ownDesignPreview(ownPreviewRef.current, sourceProjectId) : null) ?? "";
         const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(picture));
         if (projectInfoRef.current.projectId !== sourceProjectId || projectInteractionActiveRef.current) {
           throw new Error("The project changed while saving; run the command again");
@@ -30056,12 +30063,21 @@ export function LayerlingEditor({
     setNotice(target === "shared" ? t("status.packagingShared") : t("status.packagingProject"));
     try {
       // Every file carries the picture of the design for other programs to show (#1226); the server needs it.
-      // It does not go there without one, so it waits for the window to be shown again; a file is written without.
+      // It does not go there without one, so it waits for the window to be shown again; a file falls back to the last
+      // preview taken of the live design instead of stripping thumbnail.png in a hidden window (Audit gp35-49).
+      const sourcePreviewProjectId = projectInfoRef.current.projectId;
+      const liveWholeDesign = !partShapes && !savingHistoryView;
       const thumbnailDataUrl = await capturedDesignPicture(partShapes?.map((shape) => shape.id), target === "shared" ? Infinity : undefined);
-      if (target === "shared" && (!thumbnailDataUrl.startsWith("data:image/png;base64,") || thumbnailDataUrl.length <= 100)) {
+      if (liveWholeDesign && projectInfoRef.current.projectId === sourcePreviewProjectId && isDesignPreview(thumbnailDataUrl)) {
+        ownPreviewRef.current = { projectId: sourcePreviewProjectId, picture: thumbnailDataUrl };
+      }
+      const resolvedThumbnail = isDesignPreview(thumbnailDataUrl)
+        ? thumbnailDataUrl
+        : (liveWholeDesign ? ownDesignPreview(ownPreviewRef.current, projectInfoRef.current.projectId) : null) ?? "";
+      if (target === "shared" && !isDesignPreview(resolvedThumbnail)) {
         throw new Error("Could not capture the current project preview");
       }
-      const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(thumbnailDataUrl));
+      const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(resolvedThumbnail));
       // Im Verlaufsblick geht der gezeigte Stand in die Datei, mit dem Verlauf
       // bis zu ihm - was danach kam, gehoert nicht zu diesem Stand.
       // Captured atomically after the async thumbnail encode so shapes, notes, and history[historyIndex] match.
@@ -30152,7 +30168,7 @@ export function LayerlingEditor({
         const packedScene = savingHistoryView || partShapes ? null : projectSceneFingerprint(shapesNow, notesNow) + attachmentsFingerprint(attachmentsNow);
         const tying = serverSaveProjectRef.current !== projectId;
         serverTyingSceneRef.current = tying ? packedScene : null;
-        const savedText = await saveSharedProject({ exportName: exportName.trim() || projectName, bytes, thumbnailDataUrl, detached: savingHistoryView || Boolean(partShapes), packed: packedParts });
+        const savedText = await saveSharedProject({ exportName: exportName.trim() || projectName, bytes, thumbnailDataUrl: resolvedThumbnail, detached: savingHistoryView || Boolean(partShapes), packed: packedParts });
         if (packedScene !== null && !tying) serverSavedByHandRef.current(packedScene);
         setNotice(withTrimmedNote(savedText), Boolean(trimmedNote));
       } else if (fileHandle) {
@@ -30286,7 +30302,15 @@ export function LayerlingEditor({
   takeSnapshotRef.current = async () => {
     const snapshotProjectId = projectInfoRef.current.projectId;
     if (!snapshotProjectId) return false;
-    const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(await capturedDesignPicture()));
+    const capturedPicture = await capturedDesignPicture();
+    if (projectInfoRef.current.projectId !== snapshotProjectId) return false;
+    if (isDesignPreview(capturedPicture)) {
+      ownPreviewRef.current = { projectId: snapshotProjectId, picture: capturedPicture };
+    }
+    const picture = isDesignPreview(capturedPicture)
+      ? capturedPicture
+      : ownDesignPreview(ownPreviewRef.current, snapshotProjectId) ?? "";
+    const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(picture));
     if (projectInfoRef.current.projectId !== snapshotProjectId) return false;
     const shapesNow = shapesRef.current;
     const notesNow = notesRef.current;
