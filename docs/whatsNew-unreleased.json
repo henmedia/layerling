@@ -188,5 +188,20 @@
     "guide": {
       "section": "historyView"
     }
+  },
+  {
+    "title": {
+      "en": "Large meshes: raise the limit with one click",
+      "de": "Große Netze: Grenze mit einem Klick anheben",
+      "da": "Store meshes: hæv grænsen med ét klik"
+    },
+    "body": {
+      "en": "If an imported mesh has too many triangles to cut a hole in it, the message now has a button that raises the limit and groups again right away. Before, you had to look for the setting yourself.\n\nHow long that takes and what your computer needs for it is in the FAQ.",
+      "de": "Hat ein importiertes Netz zu viele Dreiecke, um ein Loch hineinzuschneiden, hat die Meldung jetzt einen Knopf, der die Grenze anhebt und gleich noch einmal gruppiert. Vorher musstest du die Einstellung selbst suchen.\n\nWie lange das dauert und was dein Rechner dafür braucht, steht in den Häufigen Fragen.",
+      "da": "Har et importeret mesh for mange trekanter til at skære et hul i det, har beskeden nu en knap, der hæver grænsen og straks grupperer igen. Før skulle du selv finde indstillingen.\n\nHvor lang tid det tager, og hvad din computer skal bruge, står i de ofte stillede spørgsmål."
+    },
+    "guide": {
+      "section": "faqCutLimit"
+    }
   }
 ]
