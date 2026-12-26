@@ -90,7 +90,7 @@ Meer: [Back-up maken en doorgeven](chapter:bestanden-en-opslaan#back-up-maken-en
 
 ### Is er een app om te downloaden?
 
-layerling installeer je vanuit de browser: het krijgt dan een eigen pictogram en venster en start zonder netwerk. Er is geen installatieprogramma om te downloaden, en er komt er ook geen voor Windows, macOS, iOS, iPadOS, Linux of een ander systeem: de browserversie draait al op bijna elk platform, voor elk systeem zou bij elke update opnieuw een versie gebouwd moeten worden, dat kost geld, en apps voor Apple-apparaten kunnen alleen op Apple-apparaten worden gebouwd. Zulke versies zouden geen voordeel opleveren in snelheid, veiligheid of anders, eerder het tegendeel: ze brengen extra ballast mee, omdat elk daarvan een eigen webserver zou moeten meeleveren. Het origineel staat alleen op layerling.com. **Download of start geen "layerling"-installatieprogramma voor welk systeem ook van een andere website:** het komt niet van layerling en kan malware bevatten. Haal layerling voor de zekerheid altijd alleen van layerling.com. Wil je een eigen kopie draaien, dan is er een snelstart voor Windows en een Docker-image.
+layerling installeer je vanuit de browser: het krijgt dan een eigen pictogram en venster en start zonder netwerk. Er is geen installatieprogramma om te downloaden, en er komt er ook geen voor Windows, macOS, iOS, iPadOS, Linux of een ander systeem: de browserversie draait al op bijna elk platform, voor elk systeem zou bij elke update opnieuw een versie gebouwd moeten worden, dat kost geld, en apps voor Apple-apparaten kunnen alleen op Apple-apparaten worden gebouwd. Zulke versies zouden geen voordeel opleveren in snelheid, veiligheid of anders, eerder het tegendeel: ze brengen extra ballast mee, omdat elk daarvan een eigen webserver zou moeten meeleveren. Het origineel staat alleen op layerling.com. **Download of start geen "layerling"-installatieprogramma voor welk systeem ook van een andere website:** het komt niet van layerling en kan malware bevatten. Haal layerling voor de zekerheid altijd alleen van layerling.com. Wil je een eigen kopie draaien, dan is er een snelstart voor Windows, een voor de Mac en een Docker-image.
 
 Meer: [Installeren als app](chapter:offline-en-installeren#installeren-als-app) en [Zelf draaien](chapter:offline-en-installeren#zelf-draaien)
 
@@ -314,7 +314,7 @@ Meer: [Vlakken verwijderen](chapter:randen-en-uithollen#vlakken-verwijderen) en 
 
 ### Hoe rond ik de hoeken van een blok of plaat af?
 
-Voor een nieuw onderdeel neem je {{ui:shape.roundedBox}} uit {{ui:library.section.basic}} in plaats van {{ui:shape.box}}. {{ui:prop.cornerFillet}} in de eigenschappen, of de stip op het model, stelt de straal van de vier staande hoeken in, en die blijven rond als je de maat verandert. {{ui:prop.topBottomFillet}} rondt ook de randen boven en onder af; laat het op 0 voor een vlakke plaat. Bij een lichaam dat er al is: selecteer het, klik op {{ui:editor.tool.fillet}}, dan op {{ui:edge.verticalEdges}}, stel de maat in en klik op {{ui:edge.apply}}.
+Voor een nieuw onderdeel neem je {{ui:shape.roundedBox}} uit {{ui:library.section.basic}}, of een {{ui:shape.box}}, die dat wordt zodra je hem afrondt. {{ui:prop.cornerFillet}} in de eigenschappen, of de stip op het model, stelt de straal van de vier staande hoeken in, en die blijven rond als je de maat verandert. {{ui:prop.topBottomFillet}} rondt ook de randen boven en onder af; laat het op 0 voor een vlakke plaat. Bij een lichaam dat er al is: selecteer het, klik op {{ui:editor.tool.fillet}}, dan op {{ui:edge.verticalEdges}}, stel de maat in en klik op {{ui:edge.apply}}.
 
 Meer: [Randen afschuinen en afronden](chapter:randen-en-uithollen#randen-afschuinen-en-afronden)
 
@@ -446,7 +446,7 @@ Meer: [Patronen: rij en cirkel](chapter:selecteren-en-schikken#patronen-rij-en-c
 
 ### Hoe kies ik welke helft bij het splitsen de pennen krijgt?
 
-Bij {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} en {{ui:split.connectors.dovetail}} staan de pennen, de rand of de tong altijd op de helft achter de pijl van het snijvlak (de min-helft), en de gaten, uitsparing of groef in de helft waar de pijl naartoe wijst (de plus-helft). Klik in het venster {{ui:split.title}} op {{ui:split.swapSides}} om het vlak ter plekke 180° om te draaien — de twee helften wisselen van rol zonder dat de snede verschuift. Een zwaluwstaart wisselt ze vanzelf bij een snede waar de min-helft ruimte heeft voor meer groeven dan de plus-helft, zoals bij een onderdeel dat aan één kant van de snede dikker is gemaakt; zo houdt elke snede zijn tongen.
+Bij {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} en {{ui:split.connectors.snaps}} staan de pennen, de rand, de tong of de vinnen altijd op de helft achter de pijl van het snijvlak (de min-helft), en de gaten, uitsparing, groef of sleuf in de helft waar de pijl naartoe wijst (de plus-helft). Klik in het venster {{ui:split.title}} op {{ui:split.swapSides}} om het vlak ter plekke 180° om te draaien — de twee helften wisselen van rol zonder dat de snede verschuift. Een zwaluwstaart wisselt ze vanzelf bij een snede waar de min-helft ruimte heeft voor meer groeven dan de plus-helft, zoals bij een onderdeel dat aan één kant van de snede dikker is gemaakt; zo houdt elke snede zijn tongen.
 
 Meer: [Splitsen](chapter:lichamen-en-gaten#splitsen)
 
@@ -496,7 +496,7 @@ Meer: [Exporteren](chapter:bestanden-en-opslaan#exporteren)
 
 ### Mijn 3MF opent in de slicer op één plaat. Hoe krijg ik één plaat per onderdeel?
 
-De 3MF van layerling bevat geen eigen platen: Bambu Studio en OrcaSlicer lezen de platen uit een 3MF alleen samen met de projectinstellingen, en die zouden je eigen printer-, filament- en procesprofielen vervangen, daarom laat de export ze weg. Druk na het openen in de slicer op **Arrange** (A): onderdelen die het grootste deel van het bed innemen, komen één per plaat. Of kies bij het exporteren onder {{ui:export.plates}} {{ui:export.platesEach}}: je krijgt een ZIP met één 3MF per plaat.
+De 3MF van layerling bevat geen eigen platen: Bambu Studio en OrcaSlicer lezen de platen uit een 3MF alleen samen met de projectinstellingen, en die zouden je eigen printer-, filament- en procesprofielen vervangen, daarom laat de export ze weg. Druk na het openen in de slicer op **Arrange** (A): onderdelen die het grootste deel van het bed innemen, komen één per plaat. Of kies bij het exporteren onder {{ui:export.plates}} {{ui:export.platesEach}}: je krijgt een ZIP met één 3MF per plaat, of met {{ui:export.saveToShared}} de losse bestanden in de servermap.
 
 Meer: [Exporteren](chapter:bestanden-en-opslaan#exporteren)
 
