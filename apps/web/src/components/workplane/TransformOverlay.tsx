@@ -282,6 +282,9 @@ export function TransformOverlay({
   // The pointer dragging a handle: another finger or the pen on a handle moves and ends nothing meanwhile. It is let go
   // wherever that pointer is lifted, so a handle drawn anew under it mid-drag does not keep it.
   const dragPointerRef = useRef<{ pointerId: number; buttonBit: number } | null>(null);
+  // A drag taken back with the button still down (Escape, the window left): letting go of the button then is a click for
+  // the browser, and must not open the number field of the handle. Until the next press, or Enter or Space on a handle.
+  const pressTakenBackRef = useRef(false);
   useEffect(() => {
     const ended = (event: PointerEvent) => {
       if (event.pointerId !== dragPointerRef.current?.pointerId) return;
@@ -294,9 +297,12 @@ export function TransformOverlay({
       if (dragPointerRef.current !== null) {
         setLinkedFields("drag", []);
         setLinkedFields("hover", []);
+        pressTakenBackRef.current = true;
+        handlePressRef.current = null;
       }
       dragPointerRef.current = null;
     };
+    const onPress = () => { pressTakenBackRef.current = false; };
     const onMove = (event: PointerEvent) => {
       const active = dragPointerRef.current;
       if (!active || event.pointerId !== active.pointerId) return;
@@ -308,6 +314,7 @@ export function TransformOverlay({
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.isComposing || event.keyCode === 229) return;
+      if (event.key === "Enter" || event.key === " ") pressTakenBackRef.current = false;
       if (event.key !== "Escape" || dragPointerRef.current === null) return;
       // Only an Escape the view takes to cancel the drag lets the lock go: behind a dialog, on the start page, in help
       // mode (whose Escape leaves the mode, InteractiveHelp) or in a typed field the drag goes on, and so must the lock
@@ -317,6 +324,7 @@ export function TransformOverlay({
       if (!(target instanceof HTMLInputElement && target.type === "range") && isTypingTarget(target)) return;
       clear();
     };
+    window.addEventListener("pointerdown", onPress, true);
     window.addEventListener("pointerup", ended, true);
     window.addEventListener("pointercancel", ended, true);
     window.addEventListener("pointermove", onMove, true);
@@ -325,6 +333,7 @@ export function TransformOverlay({
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("keydown", onKeyDown, true);
     return () => {
+      window.removeEventListener("pointerdown", onPress, true);
       window.removeEventListener("pointerup", ended, true);
       window.removeEventListener("pointercancel", ended, true);
       window.removeEventListener("pointermove", onMove, true);
@@ -756,7 +765,7 @@ export function TransformOverlay({
           onPointerCancel={finishTransform}
           onLostPointerCapture={finishTransform}
           onClick={(event) => {
-            if (locked) {
+            if (locked || pressTakenBackRef.current) {
               event.stopPropagation();
             } else if (handle.kind === "lift") {
               event.stopPropagation();
@@ -796,7 +805,7 @@ export function TransformOverlay({
           onLostPointerCapture={finishTransform}
           onClick={(event) => {
             event.stopPropagation();
-            if (!locked) {
+            if (!locked && !pressTakenBackRef.current) {
               onBeginRotationEdit(handle.key, handle.x + 34, handle.y - 28);
             }
           }}

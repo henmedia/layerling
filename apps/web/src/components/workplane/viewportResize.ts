@@ -7,7 +7,7 @@ import { starSettingsForSize } from "@/lib/starGeometry";
 import { gridfinityFootprintPatch, normalizeGridfinityOutline, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { bearingFootprint, bearingFromSize } from "@/lib/bearingGeometry";
 import { eggSizedPatch, isParametricEgg } from "@/lib/eggPlan";
-import { isParametricShapedCylinder } from "@/lib/shapedCylinder";
+import { isParametricShapedCylinder, shapedBulgeDragPatch } from "@/lib/shapedCylinder";
 import { pulleyFootprint, pulleyFromSize, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { brickSizeAlong, brickSizedPatch } from "@/lib/brickResize";
 import { brailleLayout } from "@/lib/braille";
@@ -1744,4 +1744,15 @@ export function turnedItemScalePatch(
     z: cleanNearZero(center.z, 0.0005),
     elevation: cleanNearZero(clamp((patch.elevation ?? 0) + delta, MIN_ELEVATION, MAX_ELEVATION), 0.0005),
   };
+}
+
+/**
+ * One face of a shaped cylinder pulled at its dot. An upright body stays standing where it stands. A turned over or tilted
+ * one grows towards the dot: its other face stays in place, or the height was added about the middle and pushed the body
+ * through the plate it lies on.
+ */
+export function bulgeHandlePatch(start: WorkplaneShape, side: "top" | "bottom", moved: number): Partial<WorkplaneShape> {
+  const patch = shapedBulgeDragPatch(start, side, moved);
+  if (new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(start)).y > 1 - 1e-6) return patch;
+  return heightPatchKeepingBase(start, patch, (side === "top") === !start.mirrorY ? "base" : "top");
 }
