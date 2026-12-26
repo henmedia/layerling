@@ -49,8 +49,10 @@ export function lettersAsTheyStand(text: string, rightToLeft: boolean): string {
   const pieces: string[] = [];
   const held = text.replace(/\u2068([^\u2068\u2069]*)\u2069/g, (_, piece: string) => String.fromCharCode(0xe000 + pieces.push(piece) - 1));
   const plain = () => false;
+  // A reader turns a right-to-left word round letter by letter, so a mark stands before its letter here to follow it there.
   return shapeText(`${rightToLeft ? "\u200f" : "\u200e"}${held}`, plain)
-    .replace(/[\ue000-\uf8ff]/g, (c) => { const piece = pieces[c.charCodeAt(0) - 0xe000]; return piece === undefined ? c : shapeText(piece, plain); });
+    .replace(/[\ue000-\uf8ff]/g, (c) => { const piece = pieces[c.charCodeAt(0) - 0xe000]; return piece === undefined ? c : shapeText(piece, plain); })
+    .replace(/([\u0590-\u08ff])(\p{M}+)/gu, (_, letter: string, marks: string) => [...marks].reverse().join("") + letter);
 }
 
 type Point = { x: number; y: number };
@@ -196,8 +198,9 @@ export function drawingTextOutliner(language: string, paint: LinePainter | null 
   const outline = (text: string) => {
     let line = lines.get(text);
     if (line === undefined) {
-      // A letter no font has is a question mark, as in the PDF's own fonts, not an empty box.
-      const shown = [...text].map((c) => (has(c) ? c : "?")).join("");
+      // A letter no font has is a question mark, as in the PDF's own fonts, not an empty box; its marks go with it,
+      // since a font without the letter has none for them either.
+      const shown = text.replace(/(\P{M})(\p{M}*)/gu, (whole, letter: string) => (has(letter) ? whole : "?"));
       const small = paint(shown, PROBE_SIZE, rightToLeft);
       const size = small ? Math.min(TRACE_SIZE, Math.floor(MAX_CANVAS_WIDTH / (small.width / PROBE_SIZE))) : TRACE_SIZE;
       const painted = small && paint(shown, size, rightToLeft);

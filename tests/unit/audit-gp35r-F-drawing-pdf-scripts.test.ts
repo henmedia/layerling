@@ -107,6 +107,9 @@ describe("the drawing's PDF in letters its own fonts lack", () => {
     drawingTextOutliner("de", painter("\u0378Д", calls))!.outline("Деталь");
     expect(calls).toContain("?еталь");
     expect(calls.filter((line) => line.length > 1)).not.toContain("Деталь");
+    // The marks of a letter that is missing are not painted by themselves; those of the others stay.
+    drawingTextOutliner("de", painter("\u0378\u1b13", calls))!.outline("\u1b13\u1b36\u1b04 น้ำ");
+    expect(calls).toContain("? น้ำ");
   });
 
   it("knows the box by its frame, also with a code written in it", () => {
@@ -132,6 +135,8 @@ describe("the drawing's PDF in letters its own fonts lack", () => {
 
   it("keeps a date and a number in their order beside Arabic, on paper and in the text layer", () => {
     expect(lettersAsTheyStand(`${isolated("علي")} / ${isolated("2026-12-26")}`, true)).toBe("2026-12-26 / يلع");
+    // A mark stands before its letter, so that it follows it once the word is turned round.
+    expect(lettersAsTheyStand("يًا", true)).toBe("ا\u064bي");
     expect(lettersAsTheyStand(`${isolated("עברית (v2)")} — Vorne`, false)).toBe("(v2) תירבע — Vorne");
     const texts = pageTexts(draw("Part", labelsOf(ar), "ar", painter(), { drawnBy: "علي" }));
     expect(texts).toContain(`${isolated("علي")} / ${isolated("2026-12-26")}`);
