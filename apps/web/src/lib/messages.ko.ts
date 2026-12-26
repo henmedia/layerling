@@ -3444,6 +3444,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "inspector.gearPairMismatch": "이 기어들은 모듈 {a}과(와) 모듈 {b}로 서로 맞물리지 않습니다. 두 기어의 모듈을 같게 맞춰 주세요.",
   "inspector.gearPairHelixMismatch": "이 두 기어는 맞물리지 않습니다. 이빨의 비틀림 방향이나 각도가 맞지 않습니다. 외접 헬리컬 및 헤링본 기어는 크기가 같고 부호가 반대인 각도가 필요하며, 링 기어는 피니언과 같은 각도가 필요합니다.",
   "inspector.gearPairInternal": "링 기어와 피니언: 맞물리려면 중심 거리가 {distance}여야 합니다. 현재 중심 거리는 {current}입니다.",
+  "inspector.gearPairInternalTeeth": "링 기어와 피니언이 깔끔하게 맞물리지 않습니다. 인벌류트 치형에서는 피니언에 최소 9개, 링 기어에 피니언보다 최소 8개 더 많은 이빨이 필요합니다.",
   "inspector.gearPairFit": "모듈을 {module}(으)로 맞추면 현재 위치에서 바로 맞물립니다.",
   "inspector.gearPairFitApply": "두 기어 모듈 맞추기",
   "inspector.gearPairFitHint": "두 기어의 크기를 이 모듈에 맞게 조절하여 현재 위치에서 맞물리게 합니다. 톱니 수, 높이 및 중심 구멍은 유지됩니다.",

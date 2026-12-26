@@ -7751,6 +7751,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "error.lylDamaged": "Datoteka je poškodovana ali nepopolna.",
   "notice.newerDesignOpened": "Shranjena je bila z layerlingom {saved}, ti pa imaš {current}: novejše stvari, kot so lastne pisave, so tu lahko videti drugače. Ponovno naloži stran, da dobiš najnovejšo različico.",
   "inspector.gearPairInternal": "Notranji zobnik in pogonski zobnik: razmik središč {distance}, da se zazobita. Zdaj sta središči oddaljeni {current}.",
+  "inspector.gearPairInternalTeeth": "Notranji zobnik in pogonski zobnik se ne zazobita čisto: pri evolventnih zobeh potrebuje pogonski zobnik vsaj 9 zob, notranji zobnik pa vsaj 8 zob več od njega.",
   "inspector.gearPairFit": "Z modulom {module} bi se zazobila tam, kjer zdaj stojita.",
   "inspector.gearPairFitApply": "Prilagodi modul obeh",
   "inspector.gearPairFitHint": "Obema zobnikoma nastavi ta modul, da se zazobita na svojem mestu. Zobje, višina in središčna luknja ostanejo.",

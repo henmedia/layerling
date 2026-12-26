@@ -364,7 +364,7 @@ type GearPairShape = Pick<WorkplaneShape, "kind" | "gearProfile" | "gearType" | 
   & Partial<Pick<WorkplaneShape, "height" | "elevation" | "rotation" | "rotationX" | "rotationZ" | "helixAngle" | "ringRackHelixAngle" | "ringRackHerringbone" | "mirrorX" | "mirrorY" | "mirrorZ">>;
 
 export type WormPairMismatch = "module" | "starts" | "hand" | "diameterFactor";
-export type GearPairMismatch = "module" | "helix";
+export type GearPairMismatch = "module" | "helix" | "internalTeeth";
 
 export type WormPairPose = {
   /** Worm axis lies horizontally (within ~2 deg) and the wheel stands upright. */
@@ -484,6 +484,15 @@ export function involuteGearPair(a: GearPairShape, b: GearPairShape) {
   const teethA = normalizeGearTeeth(a.teeth);
   const teethB = normalizeGearTeeth(b.teeth);
   const [ring, pinion] = isRing(a) ? [teethA, teethB] : [teethB, teethA];
+  // An internal pair cannot run when the pinion is no smaller than the ring; with 20 deg involute teeth,
+  // tip-to-tip interference also sets in below 9 pinion teeth or fewer than 8 teeth between ring and pinion.
+  if (internal) {
+    if (gearToothProfile(a) === "round") {
+      if (ring <= pinion) return null;
+    } else if (ring - pinion < 8 || pinion < 9) {
+      return { modules, current, distance: null, internal, fitModule: null, worm: false as const, wormMismatch: null, wormPose: null, pairMismatch: "internalTeeth" as GearPairMismatch | null };
+    }
+  }
   // External helical and herringbone gears need equal angles of opposite sign; a ring gear needs the same angle as its pinion.
   const slantA = seenGearSlant(a);
   const slantB = seenGearSlant(b);
@@ -623,7 +632,7 @@ export function gearPairKeepPatches(fixed: GearResizeShape, other: GearResizeSha
       },
     };
   }
-  if (pair.pairMismatch === "helix") return null;
+  if (pair.pairMismatch === "helix" || pair.pairMismatch === "internalTeeth") return null;
   const [spurUx, spurUz] = apart > 1e-6 ? [dx / apart, dz / apart] : [1, 0];
   const isRing = (shape: GearPairShape) => normalizeGearType(shape.gearType) === "internal";
   const teethFixed = normalizeGearTeeth(fixed.teeth);

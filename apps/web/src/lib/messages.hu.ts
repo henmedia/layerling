@@ -3450,6 +3450,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "inspector.gearPairMismatch": "Ezek a fogaskerekek nem kapcsolódnak: az egyik modulja {a}, a másiké {b}. Adj meg mindkettőnek azonos modult.",
   "inspector.gearPairHelixMismatch": "Ez a két fogaskerék nem kapcsolódik: a fogak rossz irányba vagy eltérő szögben dőlnek. Két külső ferde vagy nyílfogazású kerékhez azonos nagyságú, ellentétes előjelű szög kell; belső fogazású keréknél ugyanaz a szög kell, mint a kiskeréknél.",
   "inspector.gearPairInternal": "Belső fogazású kerék és kiskerék: a kapcsolódáshoz {distance} tengelytávolság kell. A középpontjaik most {current} vannak egymástól.",
+  "inspector.gearPairInternalTeeth": "A belső fogazású kerék és a kiskerék nem kapcsolódik tisztán: evolvens fogaknál a kiskerékhez legalább 9 fog, a gyűrűhöz pedig legalább 8 foggal több kell.",
   "inspector.gearPairFit": "{module} modullal ott kapcsolódnának, ahol most állnak.",
   "inspector.gearPairFitApply": "Modul igazítása mindkettőn",
   "inspector.gearPairFitHint": "Mindkét fogaskereket erre a modulra méretezi, hogy a helyükön kapcsolódjanak. A fogak, a magasság és a középső furat marad.",
