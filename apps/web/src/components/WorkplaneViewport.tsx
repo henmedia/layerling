@@ -197,7 +197,7 @@ import { EMPTY_PROTRACTOR, pickProtractorFace, protractorPointCount, protractorF
 import { tapeAttachmentFromWorld, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, pickTapeSelectionFirst, tapeArcCentres, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, tapeElementOf, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
 export type { LayFlatPick } from "@/components/workplane/viewportPicking";
 import { companionItems, liftedPatches, movingItems, slidPatches, transformDragItem, turnedPatches, typedTurnCompanions } from "@/components/workplane/transformPatches";
-import { hiddenCompanions, measuredOf } from "@/lib/hiddenSelection";
+import { hiddenCompanions, loneMeasured, measuredOf } from "@/lib/hiddenSelection";
 import { MIN_ELEVATION, MAX_ELEVATION, bulgeHandlePatch, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, heightDragHasNewHeight, heightPatchesKeepingCenter, heightResizeLandedFaceY, patchKeepingFaceAcrossHeight, snapResizeSides, snapValue, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchKeepingWorldCenterWhenResized, diameterKeepsAxis, turnedLengthKeepingBottom, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleCompanions, companionHeights, companionsOfLoneResize, scaleSelectionItems, resizeKeepingProportionsFromHeight } from "./workplane/viewportResize";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
@@ -7913,11 +7913,16 @@ export function WorkplaneViewport({
     return (markFrame && sizeFrame ? ownSideForMark(markFrame, sizeFrame, markAxis)?.axis : null) ?? markAxis;
   }, []);
 
+  // The selected bodies the sizes on screen belong to: the visible ones, however many hidden ones are selected with them.
+  const sizedBodies = useCallback(() => measuredOf(selectedIdsRef.current.flatMap((id) => shapesRef.current.find((entry) => entry.id === id) ?? [])), []);
+  // The body whose held edge a size box remembers.
+  const resizeAnchorId = useCallback(() => loneMeasured(sizedBodies())?.id ?? selectedIdsRef.current[0], [sizedBodies]);
+
   // The calculation a box was last set from (#180), while it still gives the body's size; the
   // box then opens on the formula instead of the number, as the Properties field does.
   const formulaForDimensionMark = useCallback((mark: DimensionMark): string | undefined => {
     if (mark.axis !== "width" && mark.axis !== "depth" && mark.axis !== "height") return undefined;
-    const shape = shapesRef.current.find((entry) => entry.id === selectedIdsRef.current[0]);
+    const shape = sizedBodies()[0];
     if (!shape) return undefined;
     // The field the mark sets on a body turned on its side or laid flat is one of its own sides, as the size is.
     const axis = ownAxisForMark(shape, mark.axis);
@@ -7926,7 +7931,7 @@ export function WorkplaneViewport({
     const frame = selectionFrameForShapes([shape], [shape.id]);
     const extent = axis === "width" ? frame?.width ?? shapeWidth(shape) : axis === "depth" ? frame?.depth ?? shapeDepth(shape) : frame?.height ?? shape.height;
     return formulaMatchesMillimeters(formula, extent, parseMeasureMm) ? formula : undefined;
-  }, [ownAxisForMark]);
+  }, [ownAxisForMark, sizedBodies]);
 
   // Whether the framing square counts this size to the middle of the body: typing it then grows the body to both sides.
   const rulerCountsToMiddle = useCallback((axis: string) => {
@@ -7937,11 +7942,9 @@ export function WorkplaneViewport({
 
   // The calculation the lone selected body's height above the plate was set from (#180), if it still holds.
   const elevationFormulaFor = useCallback((elevation: number): string | undefined => {
-    if (selectedIdsRef.current.length !== 1) return undefined;
-    const shape = shapesRef.current.find((entry) => entry.id === selectedIdsRef.current[0]);
-    const formula = shape?.formulas?.[DIMENSION_FORMULA_FIELDS.elevation];
+    const formula = loneMeasured(sizedBodies())?.formulas?.[DIMENSION_FORMULA_FIELDS.elevation];
     return formulaMatchesMillimeters(formula, elevation, parseMeasureMm) ? formula : undefined;
-  }, []);
+  }, [sizedBodies]);
 
   // The selection's height above the plate as the lift arrow measures it, unrounded; null with nothing selected.
   const currentLiftElevation = useCallback((): number | null => {
@@ -7951,7 +7954,7 @@ export function WorkplaneViewport({
   }, []);
 
   const beginDimensionEdit = useCallback((mark: DimensionMark) => {
-    const id = selectedIdsRef.current[0];
+    const id = resizeAnchorId();
     const isCornerRulerMidpoint = rulerCountsToMiddle(mark.axis);
     if (id && (mark.axis === "width" || mark.axis === "depth" || mark.axis === "height") && !isCornerRulerMidpoint) {
       rememberResizeAnchor(id, mark.axis === "height" ? "height" : "scale", mark.handleKey);
@@ -7965,7 +7968,7 @@ export function WorkplaneViewport({
     const value = formula ?? mark.label;
     dimensionEditedRef.current = false;
     setEditingDimension({ key: mark.key, axis: mark.axis, x: mark.labelX, y: mark.labelY, label: mark.label, value, original: value });
-  }, [currentLiftElevation, elevationFormulaFor, formulaForDimensionMark, rememberResizeAnchor]);
+  }, [currentLiftElevation, elevationFormulaFor, formulaForDimensionMark, rememberResizeAnchor, resizeAnchorId]);
 
   const beginLiftEdit = useCallback((handleKey: string, x: number, y: number) => {
     if (suppressNextLiftEditRef.current) {
@@ -8189,8 +8192,8 @@ export function WorkplaneViewport({
     const edit = editingDimension;
     const edited = dimensionEditedRef.current;
     dimensionEditedRef.current = false;
-    const id = selectedIdsRef.current[0];
-    const shape = shapesRef.current.find((entry) => entry.id === id);
+    const sized = sizedBodies();
+    const shape = sized[0];
     if (!edit || !shape) {
       setEditingDimension(null);
       return;
@@ -8220,7 +8223,7 @@ export function WorkplaneViewport({
           const selectedShape = shapesRef.current.find((entry) => entry.id === selectedId);
           if (selectedShape) {
             const nextCenter = shapeCenter(selectedShape).addScaledVector(axis, delta);
-            const formula = selectedIdsRef.current.length === 1 ? formulaToRemember(edit.value) : null;
+            const formula = sized.length === 1 && selectedId === shape.id ? formulaToRemember(edit.value) : null;
             onUpdateShape(selectedId, {
               x: cleanNearZero(nextCenter.x, 0.0005),
               z: cleanNearZero(nextCenter.z, 0.0005),
@@ -8235,16 +8238,17 @@ export function WorkplaneViewport({
       setPinnedMeasureKey(null);
       return;
     }
-    if (selectedIdsRef.current.length > 1) {
+    // One visible body keeps its own rules, also with hidden ones selected: a diameter stays one, whole units stay whole.
+    if (sized.length > 1) {
       applyTypedSelectionSize([{ axis: edit.axis, text: edit.value }], keepProportions, aroundCenter);
     } else {
       const patch = dimensionPatchFor(shape, edit.axis, edit.value, keepProportions);
       // Alt+Enter keeps the middle up and down too, not only sideways (Discussion #2000).
-      if (patch) onUpdateShape(id, aroundCenter ? patchKeepingWorldCenter(shape, patch) : patch);
+      if (patch) onUpdateShape(shape.id, aroundCenter ? patchKeepingWorldCenter(shape, patch) : patch);
     }
     setEditingDimension(null);
     setPinnedMeasureKey(null);
-  }, [applyTypedSelectionSize, dimensionPatchFor, editingDimension, onInteractionActiveChange, onUpdateShape]);
+  }, [applyTypedSelectionSize, dimensionPatchFor, editingDimension, onInteractionActiveChange, onUpdateShape, sizedBodies]);
 
   /**
    * Tab in a dimension box (#300): the value is kept and the next box opens - width, depth, height, and round
@@ -8281,7 +8285,7 @@ export function WorkplaneViewport({
       suppressNextCornerEditRef.current = false;
       return;
     }
-    const id = selectedIdsRef.current[0];
+    const id = resizeAnchorId();
     const marks = (transformOverlayRef.current?.dimensions[handleKey] ?? []).filter((mark) => mark.axis === "width" || mark.axis === "depth");
     if (!id || marks.length === 0) return;
     // A round shape only has its diameter mark.
@@ -8304,7 +8308,7 @@ export function WorkplaneViewport({
         original: formulaForDimensionMark(mark) ?? mark.label,
       })),
     });
-  }, [beginDimensionEdit, formulaForDimensionMark, rememberResizeAnchor]);
+  }, [beginDimensionEdit, formulaForDimensionMark, rememberResizeAnchor, resizeAnchorId]);
 
   const commitCornerEdit = useCallback((aroundCenterOnce = false) => {
     const aroundCenter = aroundCenterOnce || growFromCenterRef.current;
@@ -8312,11 +8316,12 @@ export function WorkplaneViewport({
     const edit = editingCorner;
     const editedAxes = new Set(cornerEditedRef.current);
     cornerEditedRef.current.clear();
-    const shape = shapesRef.current.find((entry) => entry.id === selectedIdsRef.current[0]);
+    const sized = sizedBodies();
+    const shape = sized[0];
     setEditingCorner(null);
     setPinnedMeasureKey(null);
     if (!edit || !shape) return;
-    if (selectedIdsRef.current.length > 1) {
+    if (sized.length > 1) {
       applyTypedSelectionSize(edit.entries.filter((entry) => editedAxes.has(entry.axis)).map((entry) => ({ axis: entry.axis, text: entry.value })), false, aroundCenter);
       return;
     }
@@ -8333,7 +8338,7 @@ export function WorkplaneViewport({
       merged = { ...merged, ...patch };
     });
     if (Object.keys(merged).length > 0) onUpdateShape(shape.id, aroundCenter ? patchKeepingWorldCenter(shape, merged) : merged);
-  }, [applyTypedSelectionSize, dimensionPatchFor, editingCorner, onUpdateShape, ownAxisForMark]);
+  }, [applyTypedSelectionSize, dimensionPatchFor, editingCorner, onUpdateShape, ownAxisForMark, sizedBodies]);
 
   // The 3D view keeps focus on pointer down, so a click beside the boxes never
   // blurs them; any press outside the pair applies it, as leaving a field would.
