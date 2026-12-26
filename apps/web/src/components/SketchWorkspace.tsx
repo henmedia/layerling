@@ -251,16 +251,16 @@ type PointerAction =
   // `press` is where the pointer went down on the screen; the point only follows once the pointer has left the reach of a click (`dragging`, #1801).
   | { kind: "move-point"; pointerId: number; pointId: string; origin: { x: number; z: number }; current: { x: number; z: number }; press: { x: number; y: number }; dragging: boolean; toggle?: boolean }
   | { kind: "move-selection"; pointerId: number; origin: { x: number; z: number }; current: { x: number; z: number }; startPoints: SketchPoint[]; fromBox?: boolean; snappedTarget?: { x: number; z: number } | null; copy?: SketchClipboard }
-  | { kind: "resize-selection"; pointerId: number; handle: ResizeHandle; current: { x: number; z: number }; startPoints: SketchPoint[]; bounds: SelectionBounds; proportional?: boolean; fromCenter?: boolean; grab?: { x: number; z: number } }
+  | { kind: "resize-selection"; pointerId: number; handle: ResizeHandle; origin: { x: number; z: number }; current: { x: number; z: number }; startPoints: SketchPoint[]; bounds: SelectionBounds; proportional?: boolean; fromCenter?: boolean; grab?: { x: number; z: number } }
   | { kind: "move-handle"; pointerId: number; pointId: string; handle: "in" | "out"; current: { x: number; z: number }; press: { x: number; y: number }; dragging: boolean; split?: boolean }
   | { kind: "bend-segment"; pointerId: number; segmentId: string; amount: number; current: { x: number; z: number }; press: { x: number; y: number }; dragging: boolean }
   | { kind: "pan"; pointerId: number; clientX: number; clientY: number }
   | { kind: "marquee"; pointerId: number; origin: { x: number; z: number }; current: { x: number; z: number }; clientX: number; clientY: number }
   | { kind: "move-image"; pointerId: number; imageId: string; origin: { x: number; z: number }; current: { x: number; z: number }; start: SketchImage }
-  | { kind: "resize-image"; pointerId: number; imageId: string; handle: ResizeHandle; current: { x: number; z: number }; start: SketchImage }
+  | { kind: "resize-image"; pointerId: number; imageId: string; handle: ResizeHandle; origin: { x: number; z: number }; current: { x: number; z: number }; start: SketchImage; grab?: { x: number; z: number } }
   | { kind: "rotate-selection"; pointerId: number; pivot: { x: number; z: number }; start: { x: number; z: number }; current: { x: number; z: number }; startPoints: SketchPoint[]; snap: boolean; ring: number; corner: number; wheelDegrees?: number }
   | { kind: "rotate-image"; pointerId: number; imageId: string; startAngle: number; current: { x: number; z: number }; start: SketchImage; snap: boolean; ring: number; corner: number; wheelDegrees?: number }
-  | { kind: "crop-image"; pointerId: number; imageId: string; handle: ResizeHandle; current: { x: number; z: number }; start: SketchImage };
+  | { kind: "crop-image"; pointerId: number; imageId: string; handle: ResizeHandle; origin: { x: number; z: number }; current: { x: number; z: number }; start: SketchImage; grab?: { x: number; z: number } };
 
 /**
  * A run of arrow presses (#1930): the sketch draws the move itself, as it does for a drag, and hands
@@ -1329,6 +1329,7 @@ export function SketchWorkspace({
       return { ...profile, points: profile.points.map((point) => movedById.get(point.id) ?? point) };
     }
     if (pointerAction?.kind === "resize-selection") {
+      if (pointerAction.current.x === pointerAction.origin.x && pointerAction.current.z === pointerAction.origin.z) return profile;
       const resized = resizeSketchPoints(pointerAction.startPoints, pointerAction.bounds, pointerAction.handle, resizeTarget(pointerAction), pointerAction.proportional || keepProportions, Boolean(pointerAction.fromCenter));
       const resizedById = new Map(resized.map((point) => [point.id, point]));
       return { ...profile, points: profile.points.map((point) => resizedById.get(point.id) ?? point) };
@@ -1395,13 +1396,15 @@ export function SketchWorkspace({
       return images.map((image) => image.id === pointerAction.imageId ? { ...image, x: pointerAction.start.x + deltaX, z: pointerAction.start.z + deltaZ } : image);
     }
     if (pointerAction?.kind === "resize-image") {
-      return images.map((image) => image.id === pointerAction.imageId ? { ...image, ...resizeImage(pointerAction.start, pointerAction.handle, pointerAction.current) } : image);
+      if (pointerAction.current.x === pointerAction.origin.x && pointerAction.current.z === pointerAction.origin.z) return images;
+      return images.map((image) => image.id === pointerAction.imageId ? { ...image, ...resizeImage(pointerAction.start, pointerAction.handle, resizeTarget(pointerAction)) } : image);
     }
     if (pointerAction?.kind === "rotate-image") {
       return images.map((image) => image.id === pointerAction.imageId ? { ...image, ...turnedImage(pointerAction) } : image);
     }
     if (pointerAction?.kind === "crop-image") {
-      return images.map((image) => image.id === pointerAction.imageId ? { ...image, ...cropImage(pointerAction.start, pointerAction.handle, pointerAction.current) } : image);
+      if (pointerAction.current.x === pointerAction.origin.x && pointerAction.current.z === pointerAction.origin.z) return images;
+      return images.map((image) => image.id === pointerAction.imageId ? { ...image, ...cropImage(pointerAction.start, pointerAction.handle, resizeTarget(pointerAction)) } : image);
     }
     return images;
   }, [displayProfile.images, keyNudge, pointerAction, profile.images]);
@@ -2594,15 +2597,22 @@ export function SketchWorkspace({
       const lockOrigin = pointerAction.kind === "move-point" || pointerAction.kind === "move-selection" || pointerAction.kind === "bezier"
         ? pointerAction.origin
         : null;
-      // A frame handle stands off its edge: the edge is what lands on the grid, not the pointer.
-      const unsnapped = pointerAction.kind === "resize-selection" && pointerAction.grab ? unsnappedPointFromEvent(event) : null;
+      // A frame handle stands off its edge (or moved when a typed value was taken over): the edge is what lands on the grid, not the pointer.
+      const resizing = pointerAction.kind === "resize-selection" || pointerAction.kind === "resize-image" || pointerAction.kind === "crop-image";
+      const unsnapped = resizing && pointerAction.grab ? unsnappedPointFromEvent(event) : null;
       // Turning measures an angle around the pivot: a pointer on the grid made it jump in uneven steps, so an
       // exact 90° was out of reach on a 1 mm grid (forum, 621358). The angle snaps by itself instead.
       const turning = pointerAction.kind === "rotate-selection" || pointerAction.kind === "rotate-image";
       let current = turning
         ? unsnappedPointFromEvent(event) ?? point
-        : unsnapped && pointerAction.kind === "resize-selection" && pointerAction.grab
-        ? resizePointerOnGrid(unsnapped, pointerAction.grab, snapStep(snap), reach.halfWidth, reach.halfDepth)
+        : unsnapped && resizing && pointerAction.grab
+        ? resizePointerOnGrid(
+          unsnapped,
+          pointerAction.grab,
+          snapStep(snap),
+          pointerAction.kind === "resize-selection" ? reach.halfWidth : Math.max(reach.halfWidth, Math.abs(pointerAction.origin.x - pointerAction.grab.x)),
+          pointerAction.kind === "resize-selection" ? reach.halfDepth : Math.max(reach.halfDepth, Math.abs(pointerAction.origin.z - pointerAction.grab.z)),
+        )
         : lockOrigin
         ? dragTowards(lockOrigin, event, point, event.shiftKey, pointerAction.kind === "move-point" ? pointerAction.pointId : undefined)
         : point;
@@ -2698,7 +2708,9 @@ export function SketchWorkspace({
         t("sketch.shapeMoved"),
       );
     } else if (action.kind === "resize-selection") {
-      onTransformPoints(resizeSketchPoints(action.startPoints, action.bounds, action.handle, resizeTarget(action), action.proportional || keepProportionsRef.current, Boolean(action.fromCenter)), t("sketch.shapeResized"));
+      if (action.current.x !== action.origin.x || action.current.z !== action.origin.z) {
+        onTransformPoints(resizeSketchPoints(action.startPoints, action.bounds, action.handle, resizeTarget(action), action.proportional || keepProportionsRef.current, Boolean(action.fromCenter)), t("sketch.shapeResized"));
+      }
     } else if (action.kind === "move-point") {
       // Alt and a click, without a drag, turns a corner into a smooth point and back (#2820). Held during a drag, Alt
       // still keeps the point on the grid alone (#1659).
@@ -2718,14 +2730,18 @@ export function SketchWorkspace({
         }, t("sketch.imageMoved"));
       }
     } else if (action.kind === "resize-image") {
-      onUpdateImage(action.imageId, resizeImage(action.start, action.handle, action.current), t("sketch.imageResized"));
+      if (action.current.x !== action.origin.x || action.current.z !== action.origin.z) {
+        onUpdateImage(action.imageId, resizeImage(action.start, action.handle, resizeTarget(action)), t("sketch.imageResized"));
+      }
     } else if (action.kind === "rotate-selection") {
       const degrees = turnDegrees(action);
       if (Math.abs(degrees) > 1e-6) onTransformPoints(rotateSketchPointsAbout(action.startPoints, action.pivot, degrees), t("sketch.shapeRotated"));
     } else if (action.kind === "rotate-image") {
       onUpdateImage(action.imageId, turnedImage(action), t("sketch.imageRotated"));
     } else if (action.kind === "crop-image") {
-      onUpdateImage(action.imageId, cropImage(action.start, action.handle, action.current), t("sketch.imageCropped"));
+      if (action.current.x !== action.origin.x || action.current.z !== action.origin.z) {
+        onUpdateImage(action.imageId, cropImage(action.start, action.handle, resizeTarget(action)), t("sketch.imageCropped"));
+      }
     }
     setPointerAction(null);
   };
@@ -4556,7 +4572,14 @@ export function SketchWorkspace({
                       const startPoints = selected.pointIds.map((id) => profilePointById.get(id)).filter((entry): entry is SketchPoint => Boolean(entry)).map((entry) => ({ ...entry, handleIn: entry.handleIn ? { ...entry.handleIn } : undefined, handleOut: entry.handleOut ? { ...entry.handleOut } : undefined }));
                       const bounds = boundsForSketchPoints(startPoints, profile.segments);
                       if (!bounds) return;
-                      beginEntityDrag(event, { kind: "resize-selection", pointerId: event.pointerId, handle: handle.id, current: { x: handle.x, z: handle.z }, grab: handle.grab, startPoints, bounds, proportional: event.shiftKey, fromCenter: event.altKey });
+                      const press = unsnappedPointFromEvent(event);
+                      const edge = {
+                        x: handle.id.includes("w") ? bounds.minX : handle.id.includes("e") ? bounds.maxX : bounds.cx,
+                        z: handle.id.includes("n") ? bounds.minZ : handle.id.includes("s") ? bounds.maxZ : bounds.cz,
+                      };
+                      const current = press ?? { x: handle.x, z: handle.z };
+                      const grab = press ? { x: press.x - edge.x, z: press.z - edge.z } : handle.grab;
+                      beginEntityDrag(event, { kind: "resize-selection", pointerId: event.pointerId, handle: handle.id, origin: current, current, grab, startPoints, bounds, proportional: event.shiftKey, fromCenter: event.altKey });
                     }}
                   >
                     {selectionLocked ? <title>{t("status.objectLocked")}</title> : null}
@@ -4824,14 +4847,16 @@ export function SketchWorkspace({
                       return;
                     }
                     if (event.button !== 0) return;
-                    const point = pointFromEvent(event);
-                    if (!point) return;
+                    const press = unsnappedPointFromEvent(event);
+                    if (!press) return;
                     beginEntityDrag(event, {
                       kind: cropMode ? "crop-image" : "resize-image",
                       pointerId: event.pointerId,
                       imageId: selectedImage.id,
                       handle: handle.id,
-                      current: point,
+                      origin: press,
+                      current: press,
+                      grab: { x: press.x - handle.x, z: press.z - handle.z },
                       start: { ...selectedImage },
                     });
                   }}
