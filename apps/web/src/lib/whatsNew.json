@@ -41,7 +41,7 @@
         "body": {
           "en": "The new Shaped Cylinder under Basic shapes is a cylinder whose top and bottom bulge out or curve in, each by its own amount. Drag the dots over the middle or type the numbers; the height at the edge stays.\n\nThe rims can be rounded, and an opening through the middle makes a ring of it. Seen from above it can be a circle, an oval, a D or a bean: for knobs, buttons, bowls and grips.",
           "de": "Der neue Formbare Zylinder unter Grundformen ist ein Zylinder, dessen Ober- und Unterseite sich nach außen oder innen wölben, jede für sich. Zieh die Punkte über der Mitte oder gib die Zahlen ein, die Höhe am Rand bleibt.\n\nDie Kanten lassen sich runden, und eine Öffnung durch die Mitte macht daraus einen Ring. Von oben gesehen kann er ein Kreis, ein Oval, ein D oder eine Bohne sein: für Knöpfe, Drehknäufe, Schalen und Griffe.",
-          "da": "Den nye Formbar cylinder under Basiske former er en cylinder, hvis over- og underside buer ud eller ind, hver for sig. Træk i punkterne over midten, eller skriv tallene; højden ved kanten bliver.\n\nKanterne kan afrundes, og en åbning gennem midten gør den til en ring. Set ovenfra kan den være en cirkel, en oval, et D eller en bønne: til knapper, greb og skåle."
+          "da": "Den nye Formbar cylinder under Grundformer er en cylinder, hvis over- og underside buer ud eller ind, hver for sig. Træk i punkterne over midten, eller skriv tallene; højden ved kanten bliver.\n\nKanterne kan afrundes, og en åbning gennem midten gør den til en ring. Set ovenfra kan den være en cirkel, en oval, et D eller en bønne: til knapper, greb og skåle."
         },
         "guide": {
           "section": "shapedCylinder"
@@ -66,7 +66,7 @@
         "body": {
           "en": "The new Profile bar under Basic shapes gives you an I or H beam, a T bar, a U channel, a Z purlin, an L angle, an omega (DIN rail) or a slotted extrusion of 20, 30 or 40 mm. You set the size, the thicknesses and the radius.\n\nMake a copy of the bar a hole and group it with another part: it cuts the slot the bar slides in, with the clearance you choose.",
           "de": "Der neue Profilstab unter Grundformen liefert dir einen I- oder H-Träger, ein T-, U- oder Z-Profil, einen L-Winkel, eine Omega-Schiene (Hutschiene) oder ein Nutprofil mit 20, 30 oder 40 mm. Größe, Dicken und Radius stellst du ein.\n\nMache eine Kopie des Stabs zur Aussparung und gruppiere sie mit einem anderen Teil: Sie schneidet die Nut, in der der Stab gleitet, mit dem Spiel, das du wählst.",
-          "da": "Den nye Profilstang under Basiske former giver dig en I- eller H-bjælke, en T-, U- eller Z-profil, en L-vinkel, en omega (DIN-skinne) eller en notprofil på 20, 30 eller 40 mm. Du indstiller størrelse, tykkelser og radius.\n\nGør en kopi af stangen til et hul, og gruppér den med en anden del: Den skærer den not, stangen glider i, med det spillerum du vælger."
+          "da": "Den nye Profilstang under Grundformer giver dig en I- eller H-bjælke, en T-, U- eller Z-profil, en L-vinkel, en omega (DIN-skinne) eller en notprofil på 20, 30 eller 40 mm. Du indstiller størrelse, tykkelser og radius.\n\nGør en kopi af stangen til et hul, og gruppér den med en anden del: Den skærer den not, stangen glider i, med det spillerum du vælger."
         },
         "guide": {
           "section": "profileBar"
@@ -229,7 +229,7 @@
           "da": "Hidtil valgte du på en liste, hvilke sider adapteren forbinder. Med »Klik på siderne« klikker du nu på dem direkte på emnerne. Det er meget lettere på skrå eller drejede emner."
         },
         "guide": {
-          "chapter": "solids"
+          "section": "intersection"
         }
       },
       {
@@ -424,7 +424,7 @@
           "da": "Bogstaver, der er lavet enkeltvis, passer nu sammen som i et skrevet ord. Vælg flere tekster, og indstil én bogstavstørrelse for dem alle i panelet.\n\nKlik derefter på Justér på grundlinjen: De står alle på én linje, og halen på et g hænger under den. Ændrer du størrelsen senere, bliver rækken på sin linje."
         },
         "guide": {
-          "chapter": "text"
+          "section": "addingText"
         },
         "image": {
           "file": "letters-baseline.jpg",
@@ -441,12 +441,12 @@
         "title": {
           "en": "Icon tag: the whole picture as the icon",
           "de": "Symbolschild: das ganze Bild als Symbol",
-          "da": "Ikon-tag: hele billedet som ikon"
+          "da": "Ikonskilt: hele billedet som ikon"
         },
         "body": {
           "en": "A PNG on a transparent background can now become an icon tag as a whole: choose Whole picture under Traced from. Until now either the light or the dark parts of a drawing were missing.\n\nAnother file… on a finished tag now asks which part of a PNG or JPG you want, too. The tag keeps its layers, width and place.",
           "de": "Ein PNG mit transparentem Hintergrund kann jetzt als Ganzes zum Symbolschild werden: Wähle unter Nachgezeichnet aus die Option Ganzes Bild. Bisher fehlten entweder die hellen oder die dunklen Teile einer Zeichnung.\n\nAuch Andere Datei … an einem fertigen Schild fragt jetzt, welchen Teil eines PNG oder JPG du möchtest. Das Schild behält Schichten, Breite und Platz.",
-          "da": "En PNG med gennemsigtig baggrund kan nu blive til et ikon-tag som helhed: vælg Hele billedet under Sporet fra. Før manglede enten de lyse eller de mørke dele af en tegning.\n\nNår du vælger en anden fil til et færdigt tag, bliver du nu også spurgt, hvilken del af en PNG eller JPG du vil have. Tagget beholder lag, bredde og plads."
+          "da": "En PNG med gennemsigtig baggrund kan nu blive til et ikonskilt som helhed: vælg Hele billedet under Sporet fra. Før manglede enten de lyse eller de mørke dele af en tegning.\n\nNår du vælger en anden fil til et færdigt skilt, bliver du nu også spurgt, hvilken del af en PNG eller JPG du vil have. Skiltet beholder lag, bredde og plads."
         },
         "guide": {
           "section": "iconTag"
@@ -472,6 +472,9 @@
           "en": "In the text shape, percent, currency and degree signs now stand on the right side of their number, and several numbers in one line keep their order, as a browser shows them.\n\nA text you made earlier changes once you edit it.",
           "de": "In der Textform stehen Prozent-, Währungs- und Gradzeichen jetzt auf der richtigen Seite ihrer Zahl, und mehrere Zahlen in einer Zeile behalten ihre Reihenfolge, so wie ein Browser sie zeigt.\n\nEin früher angelegter Text ändert sich, sobald du ihn bearbeitest.",
           "da": "I tekstformen står procent-, valuta- og gradtegn nu på den rigtige side af deres tal, og flere tal på samme linje beholder deres rækkefølge, sådan som en browser viser dem.\n\nEn tekst, du har lavet tidligere, ændrer sig, når du redigerer den."
+        },
+        "guide": {
+          "section": "arabicHebrew"
         },
         "image": {
           "file": "rtl-numbers.jpg",
@@ -514,6 +517,9 @@
           "en": "Names and labels in Cyrillic, Greek, Arabic, Hebrew or Thai letters now appear in the PDF of a drawing as you typed them; before, there were question marks or English words. Polish, Czech, Hungarian, Romanian, Slovenian and Turkish keep all their accents. The text can still be searched and copied.",
           "de": "Namen und Beschriftungen in kyrillischer, griechischer, arabischer, hebräischer oder thailändischer Schrift stehen jetzt so in der PDF einer Zeichnung, wie du sie eingibst. Bisher standen dort Fragezeichen oder englische Wörter. Polnisch, Tschechisch, Ungarisch, Rumänisch, Slowenisch und Türkisch behalten alle Akzente. Der Text lässt sich weiterhin suchen und kopieren.",
           "da": "Navne og tekster med kyrilliske, græske, arabiske, hebraiske eller thailandske bogstaver står nu i en tegnings PDF, som du har skrevet dem; før stod der spørgsmålstegn eller engelske ord. Polsk, tjekkisk, ungarsk, rumænsk, slovensk og tyrkisk beholder alle accenter. Teksten kan stadig søges og kopieres."
+        },
+        "guide": {
+          "section": "drawingExport"
         }
       },
       {
