@@ -152,7 +152,7 @@ import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
 import { createEmbedHostLink, fetchEmbedHostOrigins, type EmbedHost, type EmbedHostLink, type EmbedHostOpenRequest } from "@/lib/embedHost";
 import { sendSavedWorkspaceDefaultsToServer, syncWorkspaceDefaultWithServer } from "@/lib/serverWorkspaceDefault";
-import { designsToRecover, hiddenCopiesOf, isDesignMarkedDeleted, isInlineThumbnail, joinDesignLists, LOST_DESIGNS_RECOVERED_KEY, markDesignsDeleted, mergedForStorage, orphanedProjectIds, projectListForLocalStorage, projectListsDiffer, pruneDeletedDesignMarks, sameListBesidesTimes, stampChangedCards, stampChangedFiles, validStoredProjectEntries, withDesignsOfOtherTabs, withStoredThumbnails, writeProjectList } from "@/lib/designListStorage";
+import { designsToRecover, hiddenCopiesOf, isDesignMarkedDeleted, isInlineThumbnail, joinDesignLists, LOST_DESIGNS_RECOVERED_KEY, LOST_DESIGNS_SIDECARS_DUE_KEY, markDesignsDeleted, mergedForStorage, orphanedProjectIds, projectListForLocalStorage, projectListsDiffer, pruneDeletedDesignMarks, sameListBesidesTimes, stampChangedCards, stampChangedFiles, validStoredProjectEntries, withDesignsOfOtherTabs, withStoredThumbnails, writeProjectList } from "@/lib/designListStorage";
 import { designStorageValues, removeDesignStorage, writeDesignStorageValues } from "@/lib/designStorageCleanup";
 import { deleteDesignThumbnail, loadDesignThumbnails, saveDesignThumbnail } from "@/lib/designThumbnailStore";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
@@ -859,11 +859,16 @@ function hasAnyDesignSidecar(projectId: string): boolean {
   }
 }
 
+type RecoveredSidecars = Pick<
+  LylRestoredProject,
+  "view" | "savedViews" | "selectionSets" | "drawingInfo" | "description" | "cornerRulers" | "tapeMeasurements"
+>;
+
 /**
  * Restores what the browser keeps beside a design from its stored package only when localStorage genuinely lost it
  * (none of the 7 sidecar keys exist). Never overwrites newer state or brings back sidecars the user cleared.
  */
-function writeRecoveredSidecars(projectId: string, restored: LylRestoredProject) {
+function writeRecoveredSidecars(projectId: string, restored: RecoveredSidecars) {
   if (hasAnyDesignSidecar(projectId)) return;
   if (restored.view) writeDesignView(projectId, restored.view);
   if (restored.savedViews) writeSavedViews(projectId, restored.savedViews);
@@ -1223,14 +1228,18 @@ async function loadProjectShapeRecord(projectId: string): Promise<ProjectShapeRe
  * the stored package; one that cannot be read is left where it is, and so is a second copy of a design that is
  * already back.
  */
-type RecoveredProject = { project: DashboardProject; restored: LylRestoredProject };
+type RecoveredProject = { project: DashboardProject; sidecars: RecoveredSidecars };
 
 async function recoverOrphanedProjects(listed: DashboardProject[]): Promise<RecoveredProject[]> {
   const deleted = isDesignDeleted();
   const candidates = (await orphanedProjectRecords(listed.map((project) => project.id))).filter((candidate) => !deleted(candidate.id));
   const recovered: RecoveredProject[] = [];
-  for (const { id: projectId, record, bytes } of designsToRecover(listed, candidates)) {
+  for (const { id: projectId, revision } of designsToRecover(listed, candidates)) {
     try {
+      const record = await loadProjectShapeRecord(projectId);
+      const stored = record?.lylPackage ?? record?.skfPackage;
+      if (!record || !stored) continue;
+      const bytes = stored instanceof Uint8Array ? stored : new Uint8Array(stored);
       const { importLylProject } = await loadLylProject();
       const restored = await importLylProject(bytes);
       if (isDesignDeleted()(projectId)) continue;
@@ -1244,7 +1253,7 @@ async function recoverOrphanedProjects(listed: DashboardProject[]): Promise<Reco
           shapes: restored.shapes.length,
           accent: PROJECT_ACCENTS[(listed.length + recovered.length) % PROJECT_ACCENTS.length],
           thumbnailUrl: null,
-          revision: record.revision,
+          revision,
           workspace: restored.workspace,
           snapGrid: restored.snapGrid,
           placementElevation: restored.placementElevation,
@@ -1252,7 +1261,15 @@ async function recoverOrphanedProjects(listed: DashboardProject[]): Promise<Reco
           sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
           folderId: null,
         },
-        restored,
+        sidecars: {
+          view: restored.view,
+          savedViews: restored.savedViews,
+          selectionSets: restored.selectionSets,
+          drawingInfo: restored.drawingInfo,
+          description: restored.description,
+          cornerRulers: restored.cornerRulers,
+          tapeMeasurements: restored.tapeMeasurements,
+        },
       });
     } catch {
       // Unreadable: it stays in the database untouched, nothing is lost by leaving it.
@@ -1280,16 +1297,16 @@ async function deleteHiddenCopies(designs: ReadonlyArray<Pick<DashboardProject, 
 /** The stored designs no card points to, with name and creation time read from their package. */
 async function orphanedProjectRecords(listedIds: string[]) {
   const orphans = orphanedProjectIds(listedIds, await storedProjectShapeIds());
-  const candidates: Array<{ id: string; name: string; createdAt: number; revision: number; record: ProjectShapeRecord; bytes: Uint8Array }> = [];
+  const candidates: Array<{ id: string; name: string; createdAt: number; revision: number }> = [];
   for (const projectId of orphans) {
     try {
       const record = await loadProjectShapeRecord(projectId);
       const stored = record?.lylPackage ?? record?.skfPackage;
       if (!record || !stored) continue;
-      const bytes = new Uint8Array(stored);
+      const bytes = stored instanceof Uint8Array ? stored : new Uint8Array(stored);
       const { inspectLylProjectPackage } = await loadLylProject();
       const summary = await inspectLylProjectPackage(bytes);
-      candidates.push({ id: projectId, name: summary.projectName, createdAt: summary.createdAt, revision: record.revision, record, bytes });
+      candidates.push({ id: projectId, name: summary.projectName, createdAt: summary.createdAt, revision: record.revision });
     } catch {
       // Unreadable: it stays in the database untouched, nothing is lost by leaving it.
     }
@@ -2510,11 +2527,22 @@ export default function Home() {
     pruneDeletedDesignMarks();
     let cancelled = false;
     const { projects: storedProjects, legacyShapes } = readStoredProjects();
-    let hadStoredList = true;
+    let restoreRecoveredSidecars = false;
     try {
       const rawProjects = window.localStorage.getItem(PROJECTS_STORAGE_KEY);
-      hadStoredList = rawProjects !== null;
       projectsJsonRef.current = rawProjects ?? "[]";
+      const sidecarsDue = window.localStorage.getItem(LOST_DESIGNS_SIDECARS_DUE_KEY) !== null;
+      const lookedFor = window.localStorage.getItem(LOST_DESIGNS_RECOVERED_KEY) !== null;
+      if (sidecarsDue || (rawProjects === null && !lookedFor)) {
+        restoreRecoveredSidecars = true;
+        if (!sidecarsDue) {
+          try {
+            window.localStorage.setItem(LOST_DESIGNS_SIDECARS_DUE_KEY, "1");
+          } catch {
+            // Keep going with the in-memory flag if localStorage refuses writes.
+          }
+        }
+      }
     } catch {
       projectsJsonRef.current = "[]";
     }
@@ -2537,30 +2565,54 @@ export default function Home() {
       } catch {
         // Without localStorage there is no list to have lost either.
       }
+      let recoveryDone = false;
       if (!recoveredBefore) {
-        recovered = await recoverOrphanedProjects(storedProjects).catch(() => []);
+        try {
+          recovered = await recoverOrphanedProjects(storedProjects);
+          recoveryDone = true;
+        } catch {
+          recovered = [];
+        }
         if (cancelled) return;
+      }
+      if (cancelled) return;
+      const listed = new Set([...projectsRef.current, ...readProjects()].map((project) => project.id));
+      const deleted = isDesignDeleted(deletedProjectIdsRef.current);
+      const kept = recovered.filter(({ project }) => !listed.has(project.id) && !deleted(project.id));
+      if (restoreRecoveredSidecars) {
+        for (const { project, sidecars } of kept) {
+          if (!isDesignDeleted(deletedProjectIdsRef.current)(project.id)) writeRecoveredSidecars(project.id, sidecars);
+        }
+      }
+      const addedCards = kept
+        .map(({ project }) => project)
+        .filter((project) => !isDesignDeleted(deletedProjectIdsRef.current)(project.id));
+      let listStored = true;
+      if (addedCards.length > 0) {
+        updateProjectsNow((current) => {
+          const currentListed = new Set(current.map((project) => project.id));
+          const currentDeleted = isDesignDeleted(deletedProjectIdsRef.current);
+          const added = addedCards.filter((project) => !currentListed.has(project.id) && !currentDeleted(project.id));
+          return withStoredThumbnails(added.length ? [...current, ...added] : current, knownDesignThumbnails);
+        }, false);
+        listStored = storeProjectListNow();
+      } else {
+        setProjects((current) => withStoredThumbnails(current, knownDesignThumbnails));
+      }
+      if (recoveryDone && listStored) {
         try {
           window.localStorage.setItem(LOST_DESIGNS_RECOVERED_KEY, String(Date.now()));
         } catch {
           // Then it looks again next time, which is what it did before.
         }
       }
-      if (cancelled) return;
-      const listed = new Set([...projectsRef.current, ...readProjects()].map((project) => project.id));
-      const deleted = isDesignDeleted(deletedProjectIdsRef.current);
-      const kept = recovered.filter(({ project }) => !listed.has(project.id) && !deleted(project.id));
-      if (!hadStoredList) {
-        for (const { project, restored } of kept) {
-          if (!isDesignDeleted(deletedProjectIdsRef.current)(project.id)) writeRecoveredSidecars(project.id, restored);
+      if ((recoveryDone && listStored) || recoveredBefore) {
+        try {
+          window.localStorage.removeItem(LOST_DESIGNS_SIDECARS_DUE_KEY);
+        } catch {
+          // Ignore storage write refusal.
         }
       }
-      setProjects((current) => {
-        const currentListed = new Set(current.map((project) => project.id));
-        const currentDeleted = isDesignDeleted(deletedProjectIdsRef.current);
-        const added = kept.map(({ project }) => project).filter((project) => !currentListed.has(project.id) && !currentDeleted(project.id));
-        return withStoredThumbnails(added.length ? [...current, ...added] : current, knownDesignThumbnails);
-      });
     })();
     const storedFolders = readDesignFolders();
     designFoldersJsonRef.current = JSON.stringify(storedFolders);
