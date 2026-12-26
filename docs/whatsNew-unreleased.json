@@ -153,5 +153,35 @@
     "guide": {
       "section": "profileBar"
     }
+  },
+  {
+    "title": {
+      "en": "Keep proportions: waves and walls grow along",
+      "de": "Proportionen beibehalten: Wellen und Wände wachsen mit",
+      "da": "Bevar proportioner: bølger og vægge vokser med"
+    },
+    "body": {
+      "en": "Corrugated sheets, profile bars, arrows, shaped cylinders and house roofs now keep their look when you resize them with their proportions kept. Before, a corrugated sheet at twice the size had twice as many waves.\n\nIt also works with typed sizes and with several bodies at once.",
+      "de": "Wellblech, Profilstab, Pfeil, Formbarer Zylinder und Hausdach behalten jetzt ihr Aussehen, wenn du beim Vergrößern die Proportionen beibehältst. Vorher hatte ein doppelt so großes Wellblech doppelt so viele Wellen.\n\nDas geht auch mit eingetippten Maßen und mit mehreren Körpern auf einmal.",
+      "da": "Bølgeplader, profilstænger, pile, formbare cylindre og hustage beholder nu deres udseende, når du ændrer størrelsen med bevarede proportioner. Før fik en dobbelt så stor bølgeplade dobbelt så mange bølger.\n\nDet virker også med indtastede mål og med flere legemer på én gang."
+    },
+    "guide": {
+      "section": "scaleByPercent"
+    }
+  },
+  {
+    "title": {
+      "en": "History: what a step really frees",
+      "de": "Verlauf: was ein Schritt wirklich freigibt",
+      "da": "Historik: hvad et trin virkelig frigør"
+    },
+    "body": {
+      "en": "“Delete largest steps” now goes by what a step really frees. Before, an imported mesh counted twice once the body was rounded or hollowed, and deleting its step could free nothing.",
+      "de": "„Größte Schritte löschen“ richtet sich jetzt danach, was ein Schritt wirklich freigibt. Vorher zählte ein importiertes Netz doppelt, sobald der Körper verrundet oder ausgehöhlt war, und das Löschen seines Schritts brachte manchmal nichts.",
+      "da": "»Slet de største trin« går nu efter, hvad et trin virkelig frigør. Før talte et importeret net dobbelt, så snart legemet var afrundet eller udhulet, og at slette dets trin frigjorde nogle gange ingenting."
+    },
+    "guide": {
+      "section": "historyView"
+    }
   }
 ]
