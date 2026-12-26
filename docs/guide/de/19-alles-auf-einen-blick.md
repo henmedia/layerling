@@ -80,6 +80,7 @@ Das ist die lange Liste: alles, was layerling kann, in einem Satz oder ein paar.
 - **Schutzkörper** – eine einfache Form wie Quader, Zylinder, Kugel oder Kegel, als Schutzkörper geschaltet, hält den Teil eines Körpers, in den sie ragt, exakt in seiner Größe, während der Rest um Prozent skaliert oder gestreckt wird: Ein Schraubenloch, ein Gewinde oder eine Beschriftung bleibt, wie es war, während das Gehäuse drumherum wächst.
 - **Größe angleichen** – Mit Alt auf einem Ausrichtungspunkt werden die Teile gestreckt statt verschoben: bis an die Kante eines anderen Teils oder auf seine Breite, Länge oder Höhe - etwa um einen Quader gegen einen gleich großen Zylinder zu tauschen.
 - **Gleiche Abstände** – Verschieden große Teile so verteilen, dass zwischen ihnen überall derselbe Abstand ist - zwischen den beiden äußeren, auf einem Brett mit demselben Abstand zum Rand oder Reihe für Reihe, etwa für ein Steckpuzzle; oder den Abstand eintippen.
+- **Buchstaben auf einer Linie** – Mehreren Texten auf einmal dieselbe Buchstabengröße geben und sie auf eine Grundlinie stellen: Einzeln angelegte Buchstaben stehen dann wie in einem geschriebenen Wort, der Bogen eines g hängt unter der Linie.
 
 ## Bearbeiten
 

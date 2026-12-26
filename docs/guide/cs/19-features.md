@@ -80,6 +80,7 @@ Tohle je dlouhý seznam: vše, co layerling umí, v jedné větě nebo několika
 - **Ochranné zóny** – jednoduchý tvar jako kvádr, válec, koule nebo kužel přepnutý na ochrannou zónu drží část tělesa, do které zasahuje, přesně v její velikosti, zatímco se zbytek mění v procentech nebo natahuje: otvor pro šroub, závit nebo popisek zůstane, jak byl, zatímco krabička kolem něj roste.
 - **Sjednocení velikostí** – podržte Alt na bodu zarovnání a díly se místo přesunu natáhnou: k boku jiného dílu nebo k jeho šířce, délce či výšce – například pro záměnu kvádru za válec stejné velikosti.
 - **Stejné mezery** – rozložte díly různých velikostí tak, aby mezera mezi nimi byla všude stejná – mezi dvěma krajními, na desce se stejnou mezerou u okrajů, nebo řádek po řádku, jako u kolíkové skládačky; nebo mezeru zadejte.
+- **Písmena na jedné lince** – dejte více textům najednou stejnou velikost písmen a postavte je na jedno účaří: písmena vytvořená po jednom pak stojí jako v napsaném slově a ocásek g visí pod linkou.
 
 ## Zdokonalování
 

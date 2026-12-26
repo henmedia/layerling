@@ -80,6 +80,7 @@ This is the long list: everything layerling can do, in a sentence or a few. The 
 - **Keep-shape zones** – a simple shape such as a box, cylinder, sphere or cone switched to a keep-shape zone holds the part of a body it reaches at its exact size while the rest is scaled by percent or stretched: a screw hole, a thread or a label stays as it was while the case around it grows.
 - **Match sizes** – Hold Alt on an align dot and the parts stretch instead of moving: to the side of another part, or to its width, length or height - to swap a box for a cylinder of the same size, for instance.
 - **Equal gaps** – Spread parts of different sizes so the space between them is the same everywhere - between the outer two, on a board with the same gap at its edges, or row by row, as for a peg puzzle; or type the gap.
+- **Letters on one line** – Give several texts the same letter size at once and put them on one baseline, so letters made one by one stand as in a written word, with the tail of a g below the line.
 
 ## Refining
 

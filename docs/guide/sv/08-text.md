@@ -24,6 +24,8 @@ Välj {{ui:shape.text}} i formbiblioteket och placera den. I fältet {{ui:prop.t
 
 Text är från början en enda kropp. Vill du hantera bokstäverna var för sig klickar du på {{ui:inspector.separateParts}}. Då blir varje bokstav en egen form.
 
+**Enstaka bokstäver på en linje:** {{ui:nameTag.letterSize}} är höjden på en stor bokstav, medan måtten på arbetsytan gäller ramen runt bokstäverna. Vid samma bokstavsstorlek har ett ”a” därför en lägre ram än ett ”b” eller ett ”g”. Ska bokstäver som är egna texter passa ihop markerar du alla och ställer in {{ui:nameTag.letterSize}} i panelen till höger, i stället för att ge ramarna samma mått. {{ui:inspector.alignBaseline}} i samma panel ställer sedan de markerade texterna på samma skrivlinje, med svansen på ett ”g” under den. En låst text står kvar, annars den som markerades först. Ta en rad i taget.
+
 **Flera rader:** En text innehåller en rad. För en skylt eller bricka med flera rader öppnar du kortet {{ui:textBlock.title}} längre ned i egenskaperna: skriv raderna under {{ui:textBlock.lines}}, välj {{ui:textBlock.align}} ({{ui:textBlock.align.left}}, {{ui:textBlock.align.center}} eller {{ui:textBlock.align.right}}), {{ui:textBlock.gap}} och {{ui:textBlock.step}} – vid 80 % blir varje rad en femtedel mindre än den ovanför. Knappen gör varje rad till en egen text under den ovanför, med den här textens typsnitt, höjd och fyllning; den första tar den här textens plats. Efteråt kan varje rad få egen storlek, typsnitt eller färg.
 
 Bokstävernas kanter kan också fasas eller avrundas, både raka och bågformade, se [Bryta kanter och gröpa ur kroppar](chapter:edges-and-hollowing). Använd små mått som 0,2 till 0,5 mm eftersom bokstavsstrecken är smala.

@@ -15,6 +15,7 @@ import { useInspectorCard } from "@/lib/inspectorCards";
 import { Info, Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, CopyCheck, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
 import { transparencySetting } from "@/lib/selectionTransparency";
 import { firstInnerShapeLocked, groupHeld, holdsShapeLock } from "@/lib/shapeLock";
+import { selectionTakesBaseline } from "@/lib/textBaselineAlign";
 import { allowsTypedAboveSliderMax, selectionSizeFields, selectionTakesSizes, typedSizeCeiling } from "@/lib/selectionSizes";
 import { createPortal } from "react-dom";
 import { leaveFieldForDrag } from "@/lib/blurActiveTextField";
@@ -17784,6 +17785,7 @@ function SelectionSizesCard({
             mixed={field.mixed}
             min={field.min}
             max={field.max}
+            typedMax={field.typedMax}
             step={field.step}
             workspace={workspace}
             disabled={disabled}
@@ -17841,6 +17843,7 @@ export function SelectionInspector({
   onSetColor,
   onUpdateShapes,
   onResizeParts,
+  onAlignBaseline,
   onFitGridfinityOutline,
   onToggleLocked,
   onToggleHidden,
@@ -17875,6 +17878,8 @@ export function SelectionInspector({
   onUpdateShapes?: (changes: readonly { id: string; patch: Partial<WorkplaneShape> }[], message?: string) => void;
   /** A size set for all selected parts of one kind (#2293): what each part's own field would change, in one step. */
   onResizeParts?: (changes: readonly SelectionPartChange[]) => void;
+  /** Two or more texts selected: put them on one baseline. */
+  onAlignBaseline?: () => void;
   /** A baseplate and one other shape selected: fit the plate into what the other stands on (#1061). */
   onFitGridfinityOutline?: (plateId: string, sourceId: string) => Promise<void> | void;
   onToggleLocked: () => void;
@@ -18080,6 +18085,11 @@ export function SelectionInspector({
         <SliderSnapContext.Provider value={snapGridStep(snap)}>
           <SelectionSizesCard shapes={shapes} workspace={workspace} disabled={anyLocked || shapes.some(holdsShapeLock)} onResizeParts={onResizeParts} onInteractionActiveChange={onInteractionActiveChange} />
         </SliderSnapContext.Provider>
+      ) : null}
+      {onAlignBaseline && selectionTakesBaseline(shapes) ? (
+        <button type="button" className="inspector-action-button" title={t("inspector.alignBaselineHint")} onClick={onAlignBaseline}>
+          {t("inspector.alignBaseline")}
+        </button>
       ) : null}
       {pivot && onPivotChange ? (
         <SliderSnapContext.Provider value={snapGridStep(snap)}>

@@ -125,7 +125,7 @@ Creating
 
 Changing and placing
 - `update_object` - size, position, rotation, colour, hole, lock, hide, folder, pivot, view-only `finish`, sketch/text fill, `settings`.
-- `align_objects` (align, same size, equal gaps), `mate_faces` (against, flush, concentric, points), `place_on_face` (keeps upside down), `lay_flat`, `scale_objects` (percent or model scale), `take_rotation_as_zero` (or align frame to a flat face).
+- `align_objects` (align, same size, equal gaps, `mode: "baseline"` for texts on one line), `mate_faces` (against, flush, concentric, points), `place_on_face` (keeps upside down), `lay_flat`, `scale_objects` (percent or model scale), `take_rotation_as_zero` (or align frame to a flat face).
 - `array_objects` (row, grid, circle, spiral), `set_workplane` (build on a face), `build_plates` (several plates in one design).
 
 Combining and cutting

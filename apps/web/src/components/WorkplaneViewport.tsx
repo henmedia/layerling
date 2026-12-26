@@ -53,6 +53,7 @@ import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
 import { shouldShowStudUnit } from "@/components/workplane/UnitsSwitch";
 import { SelectionInspector, ShapeInspector, SnapGridControl, TagSideViewContext, type GridfinityLabelTextControls, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type FoldingHandleControls, type FrenchCleatControls, type EnergyChainControls, type ToolInsertControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
 import type { NameTagStack } from "@/lib/nameTag";
+import { sizesKeepingBaseline } from "@/lib/textBaselineAlign";
 import { lazyPanel } from "@/lib/lazyPanel";
 import { SecondViewWindowFailed } from "@/components/workplane/SecondViewWindowFailed";
 import { appThemePalette, type AppThemePreference, type ResolvedAppTheme } from "@/lib/appTheme";
@@ -364,6 +365,8 @@ type WorkplaneViewportProps = {
   onSelectionColor?: (color: string) => void;
   /** Changes to several selected shapes in one step - "Fit module" for two gears (#645). */
   onSelectionUpdateShapes?: (changes: readonly { id: string; patch: Partial<WorkplaneShape> }[], message?: string) => void;
+  /** Puts the selected texts on one baseline. */
+  onSelectionAlignBaseline?: () => void;
   /** Fits the selected baseplate into the outline of the other selected shape (#1061). */
   onSelectionFitGridfinityOutline?: (plateId: string, sourceId: string) => Promise<void> | void;
   onSelectionLock?: () => void;
@@ -2618,6 +2621,7 @@ export function WorkplaneViewport({
   onSelectionHole,
   onSelectionColor,
   onSelectionUpdateShapes,
+  onSelectionAlignBaseline,
   onSelectionFitGridfinityOutline,
   onSelectionLock,
   onSelectionHide,
@@ -14112,14 +14116,17 @@ export function WorkplaneViewport({
           onSetHole={onSelectionHole}
           onSetColor={onSelectionColor}
           onUpdateShapes={onSelectionUpdateShapes}
+          onAlignBaseline={onSelectionAlignBaseline}
           onResizeParts={onSelectionUpdateShapes ? (parts) => {
             clearMoveDimensions();
             // No handle was used for these: every part keeps its own bottom, or the base it stands on when turned. The card has no
             // switches for keeping proportions or growing from the middle, so the ones a single part last had on stay out (#2893).
-            onSelectionUpdateShapes(parts.flatMap((part) => {
+            const sized = parts.flatMap((part) => {
               const shape = shapes.find((entry) => entry.id === part.id);
               return shape ? [{ id: part.id, patch: patchFromInspector(shape, part.patch, part.options, false, null, placementWorkplaneRef.current, false) }] : [];
-            }));
+            });
+            // Letters in a row on one baseline stay on it when their size changes.
+            onSelectionUpdateShapes(sizesKeepingBaseline(selectedShapesForInspector, sized));
           } : undefined}
           onFitGridfinityOutline={onSelectionFitGridfinityOutline}
           onToggleLocked={onSelectionLock}

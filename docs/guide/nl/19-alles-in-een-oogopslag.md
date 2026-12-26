@@ -80,6 +80,7 @@ Dit is de lange lijst: alles wat layerling kan, in een zin of een paar. De hoofd
 - **Beschermde zones** – een eenvoudige vorm zoals een doos, cilinder, bol of kegel die je tot beschermde zone maakt, houdt het deel van een lichaam waar hij in steekt precies op maat, terwijl de rest in procenten wordt geschaald of uitgerekt: een schroefgat, een schroefdraad of een opschrift blijft zoals het was, terwijl de behuizing eromheen groeit.
 - **Maten gelijkmaken** – Houd Alt ingedrukt op een uitlijnpunt en de onderdelen rekken uit in plaats van te verschuiven: tot de zijkant van een ander onderdeel, of tot zijn breedte, lengte of hoogte - om bijvoorbeeld een doos te ruilen voor een cilinder van dezelfde grootte.
 - **Gelijke tussenruimte** – Verdeel onderdelen van verschillende grootte zo dat de ruimte ertussen overal even groot is - tussen de twee buitenste, op een bord met dezelfde ruimte aan de randen, of rij voor rij, zoals bij een insteekpuzzel; of typ de tussenruimte in.
+- **Letters op één lijn** – Geef meerdere teksten in één keer dezelfde lettergrootte en zet ze op één basislijn: los gemaakte letters staan dan als in een geschreven woord, met de staart van een g onder de lijn.
 
 ## Verfijnen
 

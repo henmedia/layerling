@@ -54,6 +54,7 @@ import { isTextEdgeSide, normalizeTextEdge } from "@/lib/textEdge";
 import { tagBackArgument } from "@/lib/tagBack";
 import { DEFAULT_TEXT_LAYERS, layerTextKeyringArgument, placedKeyring, layerTextLayersError, normalizeTextLayers, resolveLayerTextKeyrings, tagFlushArgument, type NameTagKeyring, type TextLayer } from "@/lib/textLayers";
 import { limitedText } from "@/lib/textLength";
+import { selectionTakesBaseline, textHasBaseline, textsOnOneBaseline, type BaselineAlignResult } from "@/lib/textBaselineAlign";
 import { NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, textKerningPatch, textLetterSize, textLetterSizePatch, textShrinkPatch, textSpacingPatch } from "@/lib/nameTag";
 import { DEFAULT_ICON_TAG_WIDTH, ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconWidthInFinished, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, isIconLayerBody, layersOnlyRecolored, normalizeIconTagCount } from "@/lib/iconTag";
 import { automaticFlexiJoints, automaticFoldJoints, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, normalizeFlexiOptions, type FlexiOptions } from "@/lib/flexiJoints";
@@ -2590,6 +2591,13 @@ function alignmentLabel(axis: AlignAxis, target: AlignTarget) {
 }
 
 /** What Align by size says: how many parts took the size, and how many could not (#998). */
+/** What lining texts up on their baseline did: turned or mirrored ones have none in common with the rest and stay. */
+function baselineAlignMessage(result: BaselineAlignResult) {
+  const stayed = result.skipped ? t("status.baselineSkipped") : "";
+  if (result.moved) return [t("status.baselineAligned"), stayed].filter(Boolean).join(" ");
+  return stayed || t("status.baselineAlready");
+}
+
 function sizedAlignmentMessage(sized: { resized: number; skipped: number }, label: string) {
   if (sized.resized === 0 && sized.skipped === 0) return t("status.alreadySized");
   const done = sized.resized === 0 ? null : tPlural(sized.resized, "status.sizedOne", "status.sizedMany", { alignment: label });
@@ -11216,6 +11224,15 @@ export function LayerlingEditor({
     setAlignMode(true);
     setNotice(t("status.alignStart"));
   }, [alignMode, closeConflictingTools, selectedShapes]);
+
+  /** Puts the selected texts on one baseline (drucktipps3d forum 632966): a locked one stays, else the first selected. */
+  const alignSelectedBaselines = useCallback(() => {
+    const ids = selectedIdsRef.current;
+    const result = textsOnOneBaseline(shapesRef.current, ids);
+    const message = baselineAlignMessage(result);
+    if (result.moved) commitShapes(result.nextShapes, ids, message);
+    else setNotice(message);
+  }, [commitShapes]);
 
   const chooseAlignAnchor = useCallback(
     (id: string) => {
@@ -26113,6 +26130,32 @@ export function LayerlingEditor({
       }
 
       if (command.action === "align_objects") {
+        if (params.mode === "baseline") {
+          // Texts on one baseline, as the button of the selection panel: no axis and no side, the line of the letters gives both.
+          const wanted = mcpObjectIds(params.ids);
+          const textIds = (wanted.length ? wanted : selectedIdsRef.current).filter((id) => currentShapes().some((shape) => shape.id === id));
+          const texts = currentShapes().filter((shape) => textIds.includes(shape.id) && textHasBaseline(shape));
+          if (texts.length < 2) throw new Error("align_objects mode baseline needs at least two straight texts");
+          if (params.anchorId !== undefined && params.anchorId !== null && !texts.some((shape) => shape.id === params.anchorId)) {
+            throw new Error("align_objects mode baseline: anchorId must be one of the texts");
+          }
+          const result = textsOnOneBaseline(currentShapes(), textIds, typeof params.anchorId === "string" ? params.anchorId : null);
+          const message = baselineAlignMessage(result);
+          if (result.moved) {
+            commitShapes(result.nextShapes, textIds, message);
+          } else {
+            setSelectedIds(textIds);
+            selectedIdsRef.current = textIds;
+            setNotice(message);
+          }
+          return {
+            moved: result.moved,
+            skipped: result.skipped,
+            selectedIds: textIds,
+            anchorId: result.referenceId,
+            objects: result.nextShapes.filter((shape) => textIds.includes(shape.id)).map(mcpShapeSummary),
+          };
+        }
         const axis = params.axis === "x" || params.axis === "y" || params.axis === "z" ? params.axis : null;
         const target = params.target === "min" || params.target === "center" || params.target === "max" ? params.target : null;
         if (!axis) throw new Error("align_objects requires axis x/y/z");
@@ -26185,7 +26228,7 @@ export function LayerlingEditor({
             objects: (sized.resized ? currentShapes() : selectedForAlign).filter((shape) => validIds.includes(shape.id)).map(mcpShapeSummary),
           };
         }
-        if (params.mode !== undefined && params.mode !== "position") throw new Error("align_objects mode must be position, size or spread");
+        if (params.mode !== undefined && params.mode !== "position") throw new Error("align_objects mode must be position, size, spread or baseline");
         const middleOnSide = params.middleOnSide === true && target !== "center";
         const { nextShapes, moved } = alignedShapesForSelection(currentShapes(), validIds, selectedForAlign, anchorId, axis, target, alignAxesForWorkplane(placementWorkplaneRef.current), middleOnSide);
         if (moved === 0) {
@@ -33006,6 +33049,7 @@ export function LayerlingEditor({
     // Align from the menu at the pointer (Discussion #1275): with two or more parts, as the L key; locked parts stay put as there.
     const canAlign = selectedShapes.length >= 2 && !allLocked;
     if (canAlign) items.push({ key: "align", label: t("editor.tool.align"), shortcut: "L", separated: true, onSelect: toggleAlignMode });
+    if (selectionTakesBaseline(selectedShapes)) items.push({ key: "alignBaseline", label: t("inspector.alignBaseline"), title: t("inspector.alignBaselineHint"), onSelect: alignSelectedBaselines });
     const canMirrorMenu = selectedShapes.length > 0 && selectedShapes.some((shape) => !bodyLocked(shape));
     if (canMirrorMenu) {
       items.push({ key: "mirror", label: t("editor.tool.mirror"), shortcut: "M", separated: !canAlign, onSelect: toggleMirrorMode });
@@ -33355,6 +33399,8 @@ export function LayerlingEditor({
         onArray={toggleArrayTool}
         arrayActive={Boolean(arrayTool)}
         onScalePercent={toggleScalePercentTool}
+        canAlignBaseline={selectionTakesBaseline(selectedShapes)}
+        onAlignBaseline={alignSelectedBaselines}
         onCarryOntoFace={startCarry}
         scalePercentActive={Boolean(scalePercentTool)}
         rotationPivotActive={pivotPickMode || Boolean(activeRotationPivot)}
@@ -33727,6 +33773,7 @@ export function LayerlingEditor({
           onSelectionHole={setSelectionHoleMode}
           onSelectionColor={setSelectionColor}
           onSelectionUpdateShapes={updateShapesTogether}
+          onSelectionAlignBaseline={alignSelectedBaselines}
           onSelectionFitGridfinityOutline={fitGridfinityOutline}
           onSelectionLock={toggleLocked}
           onSelectionHide={toggleHidden}
