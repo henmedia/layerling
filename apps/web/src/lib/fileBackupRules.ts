@@ -158,13 +158,25 @@ const CLOCK_SET_BACK_MS = 10 * 60 * 1000;
 const stampTime = (stamp: string) => Date.parse(`${stamp.slice(0, 10)}T${stamp.slice(11).replaceAll("-", ":")}Z`);
 
 /**
- * Newest first. The names carry the local time, which goes back an hour in autumn and by several on a flight west: a copy
- * whose time is well after that of the one just written was made before it, and counts as older than all the others.
+ * Newest first. When UTC `File.lastModified` (`modifiedAt`) is available for every copy, it orders copies across
+ * DST fallbacks and timezone shifts where local-time filenames jump back; otherwise the local-time filename stamp
+ * is used. In either case, a copy whose time is well after `written` was made before a clock rollback and counts
+ * as older than all the others.
  */
-function newestCopyFirst<T extends { fileName: string; stamp: string }>(copies: T[], written: string | undefined): T[] {
-  const latest = stampTime(copies.find((copy) => copy.fileName === written)?.stamp ?? "") + CLOCK_SET_BACK_MS;
-  const before = (copy: T) => stampTime(copy.stamp) > latest;
-  return copies.sort((a, b) => Number(before(a)) - Number(before(b)) || b.stamp.localeCompare(a.stamp));
+function newestCopyFirst<T extends { fileName: string; stamp: string }>(
+  copies: T[],
+  written: string | undefined,
+  modifiedAt?: ReadonlyMap<string, number>,
+): T[] {
+  const useModified = Boolean(modifiedAt && copies.length > 0 && copies.every((copy) => {
+    const time = modifiedAt.get(copy.fileName);
+    return typeof time === "number" && Number.isFinite(time) && time > 0;
+  }));
+  const timeOf = (copy: T) => (useModified ? modifiedAt!.get(copy.fileName)! : stampTime(copy.stamp));
+  const writtenCopy = written ? copies.find((copy) => copy.fileName === written) : undefined;
+  const latest = writtenCopy ? timeOf(writtenCopy) + CLOCK_SET_BACK_MS : Number.NaN;
+  const before = (copy: T) => timeOf(copy) > latest;
+  return copies.sort((a, b) => Number(before(a)) - Number(before(b)) || (useModified ? timeOf(b) - timeOf(a) : 0) || b.stamp.localeCompare(a.stamp));
 }
 
 /**
@@ -173,13 +185,21 @@ function newestCopyFirst<T extends { fileName: string; stamp: string }>(copies: 
  * write that failed or never finished) is no copy: it neither keeps a place nor is removed here, so it never pushes
  * a good copy out (review of #2396). `written`, the copy just made, never goes.
  */
-export function folderBackupsToRemove(fileNames: readonly string[], name: string, kind: FileBackupKind, keep: number, empty: ReadonlySet<string> = new Set(), written?: string) {
+export function folderBackupsToRemove(
+  fileNames: readonly string[],
+  name: string,
+  kind: FileBackupKind,
+  keep: number,
+  empty: ReadonlySet<string> = new Set(),
+  written?: string,
+  modifiedAt?: ReadonlyMap<string, number>,
+) {
   const pattern = folderBackupPattern(name, kind);
   const ours = fileNames
     .filter((fileName) => !empty.has(fileName))
     .map((fileName) => ({ fileName, stamp: pattern.exec(fileName)?.[1] }))
     .filter((entry): entry is { fileName: string; stamp: string } => Boolean(entry.stamp));
-  return newestCopyFirst(ours, written).slice(Math.max(0, keep)).map((entry) => entry.fileName).filter((fileName) => fileName !== written);
+  return newestCopyFirst(ours, written, modifiedAt).slice(Math.max(0, keep)).map((entry) => entry.fileName).filter((fileName) => fileName !== written);
 }
 
 /**
@@ -205,12 +225,18 @@ export function isFullBackupFolderName(fileName: string) {
  * that cannot be read any more: at most one file more, until a complete one is written again. A name without the mark
  * counts as complete, so the backups made before there was one do. `written`, the backup just made, never goes.
  */
-export function fullBackupsToRemove(fileNames: readonly string[], keep = FULL_BACKUP_KEEP, empty: ReadonlySet<string> = new Set(), written?: string) {
+export function fullBackupsToRemove(
+  fileNames: readonly string[],
+  keep = FULL_BACKUP_KEEP,
+  empty: ReadonlySet<string> = new Set(),
+  written?: string,
+  modifiedAt?: ReadonlyMap<string, number>,
+) {
   const ours = newestCopyFirst(fileNames
     .filter((fileName) => !empty.has(fileName))
     .map((fileName) => FULL_BACKUP_NAME.exec(fileName))
     .filter((match): match is RegExpExecArray => match !== null)
-    .map(([fileName, stamp, incomplete]) => ({ fileName, stamp, complete: !incomplete })), written);
+    .map(([fileName, stamp, incomplete]) => ({ fileName, stamp, complete: !incomplete })), written, modifiedAt);
   const lastComplete = ours.find((entry) => entry.complete);
   return ours.slice(Math.max(0, keep)).filter((entry) => entry !== lastComplete && entry.fileName !== written).map((entry) => entry.fileName);
 }
