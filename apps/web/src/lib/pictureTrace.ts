@@ -389,11 +389,77 @@ function hasTransparentBorder(pixels: RasterPixels) {
 
 /** Whether the picture's edge is mostly of one colour, a background to tell an object from. */
 function hasEvenBorder(pixels: RasterPixels) {
-  if (hasTransparentBorder(pixels)) return true;
   const { colour } = backgroundColour(pixels);
   const edge = borderPixels(pixels.width, pixels.height);
   const even = edge.filter((index) => colourDistance(pixels.data, index, colour) < 0.1).length;
   return edge.length > 0 && even / edge.length > 0.6;
+}
+
+/**
+ * Whether a picture with a transparent border needs opacity-based object tracing instead of colour distance:
+ * only when the opaque rim bordering the transparent outside mixes background-coloured pixels (typically white)
+ * with non-background colours (e.g. a red+white sticker where colour distance erodes the white part), or when
+ * nothing opaque differs from the fallback background colour at all (e.g. an all-white shape on transparency).
+ * A coloured logo on an opaque white card with transparent margins has an all-white rim and a coloured interior,
+ * so it keeps colour distance and traces as the logo, as in 1.214.0.
+ */
+function useOpacityBackground(pixels: RasterPixels, colour: readonly [number, number, number]) {
+  if (!hasTransparentBorder(pixels)) return false;
+  const { width, height, data } = pixels;
+  const clearOutside = new Uint8Array(width * height);
+  const stack: number[] = [];
+  for (const index of borderPixels(width, height)) {
+    if (!clearOutside[index] && data[index * 4 + 3] < 128) {
+      clearOutside[index] = 1;
+      stack.push(index);
+    }
+  }
+  while (stack.length) {
+    const index = stack.pop()!;
+    const x = index % width;
+    const y = (index - x) / width;
+    if (x > 0 && !clearOutside[index - 1] && data[(index - 1) * 4 + 3] < 128) {
+      clearOutside[index - 1] = 1;
+      stack.push(index - 1);
+    }
+    if (x < width - 1 && !clearOutside[index + 1] && data[(index + 1) * 4 + 3] < 128) {
+      clearOutside[index + 1] = 1;
+      stack.push(index + 1);
+    }
+    if (y > 0 && !clearOutside[index - width] && data[(index - width) * 4 + 3] < 128) {
+      clearOutside[index - width] = 1;
+      stack.push(index - width);
+    }
+    if (y < height - 1 && !clearOutside[index + width] && data[(index + width) * 4 + 3] < 128) {
+      clearOutside[index + width] = 1;
+      stack.push(index + width);
+    }
+  }
+  let rimTotal = 0;
+  let rimMatchesBg = 0;
+  let opaqueDiffers = 0;
+  for (let y = 0; y < height; y += 1) {
+    const row = y * width;
+    for (let x = 0; x < width; x += 1) {
+      const index = row + x;
+      const offset = index * 4;
+      if (data[offset + 3] < 128) continue;
+      const apart = Math.hypot(data[offset] - colour[0], data[offset + 1] - colour[1], data[offset + 2] - colour[2]) / MAX_COLOUR_DISTANCE;
+      if (apart >= 0.05) opaqueDiffers += 1;
+      const onRim =
+        (x > 0 && clearOutside[index - 1]) ||
+        (x < width - 1 && clearOutside[index + 1]) ||
+        (y > 0 && clearOutside[index - width]) ||
+        (y < height - 1 && clearOutside[index + width]);
+      if (!onRim) continue;
+      rimTotal += 1;
+      if (apart < 0.1) rimMatchesBg += 1;
+    }
+  }
+  if (rimTotal === 0) return false;
+  const rimDiffersBg = rimTotal - rimMatchesBg;
+  if (rimMatchesBg / rimTotal >= 0.05 && rimDiffersBg / rimTotal >= 0.05) return true;
+  return opaqueDiffers < 4;
 }
 
 /** How far a pixel's colour lies from a colour, 0 to 1; a see-through pixel lies on the background. */
@@ -415,11 +481,12 @@ function backgroundColour(pixels: RasterPixels): { colour: [number, number, numb
 function backgroundOf(picture: PreparedPicture) {
   if (picture.background) return picture.background;
   const { width, height, data } = picture.pixels;
-  const transparent = hasTransparentBorder(picture.pixels);
   const { colour } = backgroundColour(picture.pixels);
+  const transparent = useOpacityBackground(picture.pixels, colour);
   const distance = new Float32Array(width * height);
   if (transparent) {
-    // On a transparent ground, opacity separates the object from the background so opaque white parts stay.
+    // On a transparent ground where background-coloured parts of the object touch transparency,
+    // opacity separates the object from the background so those opaque parts stay.
     for (let index = 0; index < width * height; index += 1) distance[index] = data[index * 4 + 3] / 255;
   } else {
     for (let index = 0; index < width * height; index += 1) distance[index] = colourDistance(data, index, colour);
