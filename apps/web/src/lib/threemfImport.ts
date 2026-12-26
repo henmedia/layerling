@@ -72,6 +72,16 @@ function mirrors(m: Matrix4x3) {
   return m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6]) + m[2] * (m[3] * m[7] - m[4] * m[6]) < 0;
 }
 
+/** Whether the transform's 3×3 linear part collapses every 3D shape to a point or 1D line (all row-pair cross products are zero). */
+function collapsesArea(m: Matrix4x3) {
+  if (isIdentity(m)) return false;
+  const crossZero = (a0: number, a1: number, a2: number, b0: number, b1: number, b2: number) =>
+    a1 * b2 === a2 * b1 && a2 * b0 === a0 * b2 && a0 * b1 === a1 * b0;
+  return crossZero(m[0], m[1], m[2], m[3], m[4], m[5])
+    && crossZero(m[3], m[4], m[5], m[6], m[7], m[8])
+    && crossZero(m[6], m[7], m[8], m[0], m[1], m[2]);
+}
+
 /** Farben und Namen einer Modelldatei, nach ihren Ressourcen-ids. */
 type PropertyGroups = {
   colorGroups: Map<string, Array<string | undefined>>;
@@ -961,10 +971,11 @@ function extractObjectMesh(
   const triangleCount = fastT ? fastT.count : triangleEls!.length;
 
   const plain = isIdentity(transform);
+  const collapsed = collapsesArea(transform);
   // Check raw vertex finiteness once per object so unreferenced non-finite vertices are still rejected on first visit
   // without re-scanning thousands of unreferenced vertices on every repeated item/component instance.
   const sparse = vertexCount > triangleCount * 3;
-  if (sparse && !part.validatedObjects.has(objectEl)) {
+  if ((sparse || collapsed) && !part.validatedObjects.has(objectEl)) {
     for (let i = 0; i < vertexCount; i += 1) {
       let x: number, y: number, z: number;
       if (fastV) {
@@ -986,7 +997,7 @@ function extractObjectMesh(
   if (!plain && vertexCount > 0 && transform.some((entry) => !Number.isFinite(entry))) {
     throw new Error("3MF contains a non-finite vertex");
   }
-  if (triangleCount === 0) return;
+  if (triangleCount === 0 || collapsed) return;
 
   const transformVertexAt = (i: number): [number, number, number] => {
     let x: number, y: number, z: number;
@@ -1277,42 +1288,50 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
   const noteMissing = (path: string, objectId: string) => out.missing.add(`${path}|${objectId}`);
 
   let visits = 0;
-  const addObject = (part: ModelPart, partPath: string, objectEl: Element, transform: Matrix4x3, depth: number, context: ObjectContext) => {
+  const visiting = new Set<string>();
+  const addObject = (part: ModelPart, partPath: string, objectId: string, objectEl: Element, transform: Matrix4x3, depth: number, context: ObjectContext) => {
+    const nodeKey = `${partPath}|${objectId}`;
+    if (visiting.has(nodeKey)) throw new Error("3MF file contains cyclic component references");
     if (depth > MAX_COMPONENT_DEPTH) return;
     if ((visits += 1) > MAX_COMPONENT_VISITS) throw tooManyParts();
-    if (objectEl.querySelector(":scope > mesh")) {
-      extractObjectMesh(objectEl, part, out, transform, context, slicer);
-      if (out.positions.length > MAX_GATHERED_TRIANGLES * 9) throw tooManyParts();
-      return;
-    }
-    objectEl.querySelectorAll(":scope > components > component").forEach((comp) => {
-      const compId = comp.getAttribute("objectid");
-      if (!compId) return;
-      const rawPath = rawComponentPath(comp);
-      const externalPath = rawPath ? resolvePackagePath(rawPath, partPath, keyByLowerCase) : null;
-      if (rawPath && !externalPath) {
-        noteMissing(rawPath, compId);
+    visiting.add(nodeKey);
+    try {
+      if (objectEl.querySelector(":scope > mesh")) {
+        extractObjectMesh(objectEl, part, out, transform, context, slicer);
+        if (out.positions.length > MAX_GATHERED_TRIANGLES * 9) throw tooManyParts();
         return;
       }
-      const targetPath = externalPath ?? partPath;
-      const targetPart = externalPath ? partFor(externalPath) : part;
-      const compObj = targetPart?.objects.get(compId);
-      if (!targetPart || !compObj) {
-        noteMissing(targetPath, compId);
-        return;
-      }
-      // Modifier, negative Volumen und Stuetzblocker sind keine Teile
-      // (Bambu Studio und OrcaSlicer schreiben sie als type="other").
-      if (!isPart(compObj)) return;
-      // Component first, then the transform of whatever contains it. The
-      // first level of components are the slicer's parts of the object. The component's offset is in the unit of the
-      // file it is written in, not of the file its object is in.
-      addObject(targetPart, targetPath, compObj, combineTransforms(transform, transformInMillimetres(parseMatrix(comp.getAttribute("transform")), part.unitScale)), depth + 1, {
-        buildObjectId: context.buildObjectId,
-        item: context.item,
-        partId: context.partId ?? compId,
+      objectEl.querySelectorAll(":scope > components > component").forEach((comp) => {
+        const compId = comp.getAttribute("objectid");
+        if (!compId) return;
+        const rawPath = rawComponentPath(comp);
+        const externalPath = rawPath ? resolvePackagePath(rawPath, partPath, keyByLowerCase) : null;
+        if (rawPath && !externalPath) {
+          noteMissing(rawPath, compId);
+          return;
+        }
+        const targetPath = externalPath ?? partPath;
+        const targetPart = externalPath ? partFor(externalPath) : part;
+        const compObj = targetPart?.objects.get(compId);
+        if (!targetPart || !compObj) {
+          noteMissing(targetPath, compId);
+          return;
+        }
+        // Modifier, negative Volumen und Stuetzblocker sind keine Teile
+        // (Bambu Studio und OrcaSlicer schreiben sie als type="other").
+        if (!isPart(compObj)) return;
+        // Component first, then the transform of whatever contains it. The
+        // first level of components are the slicer's parts of the object. The component's offset is in the unit of the
+        // file it is written in, not of the file its object is in.
+        addObject(targetPart, targetPath, compId, compObj, combineTransforms(transform, transformInMillimetres(parseMatrix(comp.getAttribute("transform")), part.unitScale)), depth + 1, {
+          buildObjectId: context.buildObjectId,
+          item: context.item,
+          partId: context.partId ?? compId,
+        });
       });
-    });
+    } finally {
+      visiting.delete(nodeKey);
+    }
   };
 
   const startItem = (objectId: string, objectEl: Element) => {
@@ -1328,7 +1347,7 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
     const referenced = new Set([...main.doc.querySelectorAll("component")].filter((comp) => !componentPath(comp)).map((comp) => comp.getAttribute("objectid")));
     main.objects.forEach((objectEl, id) => {
       if (referenced.has(id) || !isPart(objectEl)) return;
-      addObject(main, mainPath, objectEl, IDENTITY_M, 0, { buildObjectId: id, item: startItem(id, objectEl) });
+      addObject(main, mainPath, id, objectEl, IDENTITY_M, 0, { buildObjectId: id, item: startItem(id, objectEl) });
     });
     return out;
   }
@@ -1356,7 +1375,7 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
     // Skip support / other structural types
     if (!isPart(objectEl)) continue;
 
-    addObject(targetPart, targetPath, objectEl, transform, 0, { buildObjectId: objectId, item: startItem(objectId, objectEl) });
+    addObject(targetPart, targetPath, objectId, objectEl, transform, 0, { buildObjectId: objectId, item: startItem(objectId, objectEl) });
   }
 
   return out;
