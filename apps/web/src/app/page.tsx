@@ -5,7 +5,7 @@ import { requestPersistentStorage } from "@/lib/persistentStorage";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { clearDesignOpening, forgetDesignOpening, markDesignOpening, takeUnfinishedOpening } from "@/lib/openingDesignGuard";
 import { editorAddress } from "@/lib/editorAddress";
-import { designInAddress, layStartBelow, showDesignAddress, showStartAddress } from "@/lib/startPageHistory";
+import { designInAddress, hasStartBelow, isFramed, keepStartBelow, layStartBelow, showDesignAddress, showStartAddress } from "@/lib/startPageHistory";
 import { designMatchesQuery, designQuery, nameMatchesQuery } from "@/lib/designSearch";
 import { keepShownSelection, localDesignKey, selectionHasStale, serverDesignKey, toggleDesignSelection } from "@/lib/designSelection";
 import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileSpreadsheet, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, GraduationCap, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, Settings, SlidersHorizontal, Sparkles, Star, Trash2, X } from "lucide-react";
@@ -2016,15 +2016,47 @@ export default function Home() {
   /** The offer is there or can still come. */
   const tabMayClose = () => closeOfferedRef.current || performance.now() < TAB_MAY_CLOSE_MS;
   const tellCloseOffered = useCallback((offered: boolean) => { closeOfferedRef.current = offered; }, []);
+  /** Whether the start page has already been laid beneath this tab's history, so a hash entry never lays a second one. */
+  const startLaidRef = useRef(false);
   /** Counts the designs opened, for whoever waits to see whether one did. */
   const editorsOpenedRef = useRef(0);
   const historyMovedRef = useRef(() => {});
   useEffect(() => {
-    const moved = () => historyMovedRef.current();
+    if (isFramed()) return;
+    startLaidRef.current = hasStartBelow();
+    let hashAboveDesign = false;
+    const moved = () => {
+      if (hasStartBelow()) startLaidRef.current = true;
+      if (!window.location.hash) hashAboveDesign = false;
+      historyMovedRef.current();
+    };
+    const onHashChange = (event: HashChangeEvent) => {
+      if (designInAddress() === null) {
+        hashAboveDesign = false;
+        return;
+      }
+      if (startLaidRef.current) {
+        keepStartBelow();
+        return;
+      }
+      try {
+        if (event.oldURL && designInAddress(new URL(event.oldURL).search) !== null) hashAboveDesign = true;
+      } catch {
+        hashAboveDesign = true;
+      }
+    };
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      if (hasStartBelow()) startLaidRef.current = true;
+      if ((viewRef.current === "editor") !== Boolean(designInAddress())) historyMovedRef.current();
+    };
     let later: number | undefined;
     const firstInput = () => {
-      if (viewRef.current !== "editor") return;
-      if (!tabMayClose() || window.history.length > 1) layStartBelow();
+      if (viewRef.current !== "editor" || hashAboveDesign) return;
+      if (!tabMayClose() || window.history.length > 1) {
+        layStartBelow();
+        if (hasStartBelow()) startLaidRef.current = true;
+      }
       // Pressed before it is known whether the offer comes: caught up with then.
       else if (!closeOfferedRef.current) {
         window.clearTimeout(later);
@@ -2032,11 +2064,15 @@ export default function Home() {
       }
     };
     window.addEventListener("popstate", moved);
+    window.addEventListener("hashchange", onHashChange);
+    window.addEventListener("pageshow", onPageShow);
     window.addEventListener("pointerdown", firstInput, true);
     window.addEventListener("keydown", firstInput, true);
     return () => {
       window.clearTimeout(later);
       window.removeEventListener("popstate", moved);
+      window.removeEventListener("hashchange", onHashChange);
+      window.removeEventListener("pageshow", onPageShow);
       window.removeEventListener("pointerdown", firstInput, true);
       window.removeEventListener("keydown", firstInput, true);
     };
@@ -3435,6 +3471,7 @@ export default function Home() {
     setView("editor");
     if (typeof window !== "undefined") {
       showDesignAddress(editorAddress(projectId, options.keepQuery ? window.location.search : undefined), tabMayClose());
+      if (hasStartBelow()) startLaidRef.current = true;
     }
   };
 
@@ -3814,7 +3851,7 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bareEditorStart, mounted]);
 
-  const openLylProjectFromFile = useCallback(async (file: File, sharedProject?: SharedProject, fileHandle?: LylFileHandle, options?: { name?: string; onSlow?: (message: string) => void; fileRevision?: string }) => {
+  const openLylProjectFromFile = useCallback(async (file: File, sharedProject?: SharedProject, fileHandle?: LylFileHandle, options?: { name?: string; onSlow?: (message: string) => void; fileRevision?: string; openIf?: () => boolean }) => {
     setDashboardNotice(t("notice.validatingFile", { name: file.name }));
     // An opening that does not end said nothing at all: "Validating …" stayed and nothing came (#1639). After a while
     // the notice says which step it is on, and so does the bug report, whose last messages are these.
@@ -3849,7 +3886,7 @@ export default function Home() {
         const message = `${serverPartsLimitText(limit)} ${t("status.serverSaveStopped")}`;
         setDashboardNotice(message, true);
         setOpenedMessage({ projectId: existing.id, text: message, wrong: true });
-        openEditor(existing.id, { allowMissingFromStorage: true });
+        if (!options?.openIf || options.openIf()) openEditor(existing.id, { allowMissingFromStorage: true });
         return { ok: false, message };
       }
       // Deleted in this tab, or marked as deleted by another one.
@@ -3959,7 +3996,7 @@ export default function Home() {
         setOpenedMessage({ projectId: project.id, text: trimmedNotice, wrong: true, historyTrimmed: true });
       }
       warnOfNewerDesign(project.name, restored.savedWithNewerVersion);
-      openEditor(project.id, { allowMissingFromStorage: true });
+      if (!options?.openIf || options.openIf()) openEditor(project.id, { allowMissingFromStorage: true });
       return { ok: true, message };
     } catch (error) {
       await putBack?.();
@@ -3985,7 +4022,7 @@ export default function Home() {
     });
   }, [mounted]);
 
-  const openSharedProject = useCallback(async (sharedProject: SharedProject, heldByCaller = false) => {
+  const openSharedProject = useCallback(async (sharedProject: SharedProject, heldByCaller = false, openIf?: () => boolean) => {
     if (!heldByCaller) {
       if (openingSharedRef.current) return;
       openingSharedRef.current = true;
@@ -4017,11 +4054,11 @@ export default function Home() {
         // A student's design is read, never written (Discussion #2536): it opens as a copy of the teacher's, in their
         // own top folder (or this browser), named after the student, and the student's file stays as it was.
         const student = (live.path ?? "").split("/")[1] ?? "";
-        const opened = await openLylProjectFromFile(file, undefined, undefined, { name: student ? `${live.name} (${student})` : live.name });
+        const opened = await openLylProjectFromFile(file, undefined, undefined, { name: student ? `${live.name} (${student})` : live.name, openIf });
         if (opened.ok) setDashboardNotice(t("notice.openedStudentCopy", { name: live.name, student }));
         return;
       }
-      await openLylProjectFromFile(file, { ...live, revision }, undefined, { fileRevision: named || undefined });
+      await openLylProjectFromFile(file, { ...live, revision }, undefined, { fileRevision: named || undefined, openIf });
     };
     try {
       await readSharedInTurn(sharedProject, read);
@@ -6004,6 +6041,7 @@ export default function Home() {
    * same step the other way: an entry written anew instead would be passed over by the next Back.
    */
   historyMovedRef.current = () => {
+    if (isFramed()) return;
     const wanted = designInAddress();
     if (viewRef.current === "editor") {
       // Forward while Back was still on its way, or an address that names the open design anyway.
@@ -6054,11 +6092,11 @@ export default function Home() {
       return;
     }
     // "Keep empty design?" is answered by going back into it; any other window on the start page is answered first.
-    if (emptyProjectPromptId) setEmptyProjectPromptId(null);
-    else if (modalDialogsInFront().length > 0) {
+    if (modalDialogsInFront().some((dialog) => dialog.getAttribute("aria-labelledby") !== "empty-project-title")) {
       window.history.go(-1);
       return;
     }
+    if (emptyProjectPromptId) setEmptyProjectPromptId(null);
     if (importRunningRef.current || openingSharedRef.current) {
       window.history.go(-1);
       return;
@@ -6069,7 +6107,7 @@ export default function Home() {
       const { fileName, path = "", revision } = project.sharedProject;
       const listed = sharedProjectsRef.current.find((candidate) => candidate.fileName === fileName && (candidate.path ?? "") === path);
       const before = editorsOpenedRef.current;
-      void openSharedProject(listed ?? { fileName, path, revision, name: project.name, updatedAt: project.updatedAt, size: 0 }).finally(() => {
+      void openSharedProject(listed ?? { fileName, path, revision, name: project.name, updatedAt: project.updatedAt, size: 0 }, false, () => Boolean(designInAddress())).finally(() => {
         // It did not open, and the start page says why.
         if (editorsOpenedRef.current === before && designInAddress()) window.history.go(-1);
       });

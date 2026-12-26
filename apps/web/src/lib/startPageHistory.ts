@@ -8,7 +8,7 @@
 const START_BELOW = "layerlingStartBelow";
 
 /** In a page of somebody else the entries would go into that page's history: the address is only written over there. */
-function framed(): boolean {
+export function isFramed(): boolean {
   try {
     return window.parent !== window;
   } catch {
@@ -21,7 +21,7 @@ function state(): Record<string, unknown> {
   return current && typeof current === "object" ? current as Record<string, unknown> : {};
 }
 
-function startBelow(): boolean {
+export function hasStartBelow(): boolean {
   return state()[START_BELOW] === true;
 }
 
@@ -32,8 +32,8 @@ function write(how: "pushState" | "replaceState", address: string, below: boolea
 }
 
 /** What the address shows: a design (`projectId` is null in a bare `/?editor=1`), or null for the start page. */
-export function designInAddress(): { projectId: string | null } | null {
-  const params = new URLSearchParams(window.location.search);
+export function designInAddress(search = window.location.search): { projectId: string | null } | null {
+  const params = new URLSearchParams(search);
   return params.get("editor") === "1" || params.has("codexBooleanCase") ? { projectId: params.get("project") } : null;
 }
 
@@ -43,13 +43,20 @@ export function designInAddress(): { projectId: string | null } | null {
  * `layStartBelow` catches up later.
  */
 export function showDesignAddress(address: string, keepClosable = false) {
-  const over = framed() || startBelow() || designInAddress() !== null || (keepClosable && window.history.length === 1);
-  write(over ? "replaceState" : "pushState", address, over ? startBelow() : true);
+  const over = isFramed() || hasStartBelow() || designInAddress() !== null || (keepClosable && window.history.length === 1);
+  write(over ? "replaceState" : "pushState", address, over ? hasStartBelow() : true);
 }
 
 /** The start page is in front again, other than by Back. */
 export function showStartAddress() {
-  write("replaceState", "/", startBelow());
+  write("replaceState", "/", hasStartBelow());
+}
+
+/** Keeps the start-page marker on an in-design hash entry whose history.state was cleared by the browser. */
+export function keepStartBelow() {
+  if (isFramed() || hasStartBelow() || designInAddress() === null) return;
+  const address = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  write("replaceState", address, true);
 }
 
 /**
@@ -58,7 +65,7 @@ export function showStartAddress() {
  * entries added before anything was pressed.
  */
 export function layStartBelow() {
-  if (startBelow() || framed() || designInAddress() === null) return;
+  if (hasStartBelow() || isFramed() || designInAddress() === null) return;
   const address = `${window.location.pathname}${window.location.search}${window.location.hash}`;
   write("replaceState", "/", false);
   write("pushState", address, true);

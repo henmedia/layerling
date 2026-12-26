@@ -470,3 +470,110 @@ describe("Back blur during slider drag and open sketch (gp35r-E cross-read)", ()
     expect([inEditor(), address(), blurred, document.activeElement === field]).toEqual([true, there, false, true]);
   });
 });
+
+describe("history edge cases: hash, iframe, modal, cancelled Forward, bfcache (gp35r-E cross-read)", () => {
+  it("hash navigation inside an open design + click does not create a Back loop back into the design", async () => {
+    const length = await outside();
+    await openStartPage();
+    await openCard();
+    const there = address();
+    expect(window.history.length).toBe(length + 1);
+
+    // Hash change inside an open design clears history.state to null (as browsers do on #anchor navigation).
+    window.history.pushState(null, "", `${there}#section`);
+    window.dispatchEvent(new HashChangeEvent("hashchange", { oldURL: `http://localhost${there}`, newURL: `http://localhost${there}#section` }));
+    await act(async () => void document.body.dispatchEvent(new Event("pointerdown", { bubbles: true })));
+    await pass(100);
+    // Must not have pushed a fourth entry with a second "/" beneath the hash entry.
+    expect(window.history.length).toBe(length + 2);
+
+    // Back #1 drops the hash and stays in the design; Back #2 returns to "/"; Back #3 leaves to "/outside".
+    await go(-1, 200);
+    expect([inEditor(), address()]).toEqual([true, there]);
+    await go(-1, 500);
+    expect([inEditor(), address()]).toEqual([false, "/"]);
+    await go(-1, 200);
+    expect([inEditor(), address()]).toEqual([false, "/outside"]);
+  });
+
+  it("embedded in an iframe: popstate never calls history.go on the host page's shared history", async () => {
+    const originalParent = Object.getOwnPropertyDescriptor(window, "parent");
+    Object.defineProperty(window, "parent", { configurable: true, value: { postMessage() {} } });
+    const goSpy = vi.spyOn(window.history, "go").mockImplementation(() => {});
+    try {
+      await openStartPage();
+      await openCard();
+      const dialog = document.createElement("div");
+      dialog.setAttribute("aria-modal", "true");
+      document.body.appendChild(dialog);
+      try {
+        window.history.replaceState(null, "", "/");
+        await act(async () => void window.dispatchEvent(new PopStateEvent("popstate", { state: null })));
+        await pass(200);
+        expect(goSpy).not.toHaveBeenCalled();
+      } finally {
+        dialog.remove();
+      }
+    } finally {
+      goSpy.mockRestore();
+      if (originalParent) Object.defineProperty(window, "parent", originalParent);
+    }
+  });
+
+  it("another modal open on the start page still blocks Forward even while emptyProjectPromptId is set", async () => {
+    await outside();
+    await elsewhere((held) => { held.shapes = []; });
+    await openStartPage();
+    await openCard();
+    await go(-1, 500);
+    expect(inEditor()).toBe(false);
+    // The empty-design prompt is open; simulate another modal (e.g. confirm/settings) stacked over it.
+    const modal = document.createElement("div");
+    modal.setAttribute("aria-modal", "true");
+    document.body.appendChild(modal);
+    try {
+      await go(1, 300);
+      await pass(400);
+      expect([inEditor(), address()]).toEqual([false, "/"]);
+    } finally {
+      modal.remove();
+    }
+  });
+
+  it("Forward to a server design cancelled by Back before fetch finishes does not yank the user into the editor", async () => {
+    await outside();
+    await openStartPage();
+    await openCard();
+    await go(-1, 500);
+    expect([inEditor(), address()]).toEqual([false, "/"]);
+
+    let releaseFetch = () => {};
+    let fetched = false;
+    server.hold = () => new Promise<void>((resolve) => { fetched = true; releaseFetch = resolve; });
+    await go(1, 0);
+    await until(() => fetched, "server fetch started");
+
+    // User presses Back to cancel while the server file is still downloading.
+    await go(-1, 100);
+    expect([inEditor(), address()]).toEqual([false, "/"]);
+
+    server.hold = null;
+    releaseFetch();
+    await pass(1500);
+    expect([inEditor(), address()]).toEqual([false, "/"]);
+  });
+
+  it("bfcache restore (pageshow persisted) at '/' reconciles an editor that was left open", async () => {
+    await outside();
+    await openStartPage();
+    await openCard();
+    expect(inEditor()).toBe(true);
+    // Simulate cross-document bfcache restore directly at "/" (popstate does not fire on cross-document bfcache restore).
+    window.history.replaceState(null, "", "/");
+    const ev = new Event("pageshow") as Event & { persisted: boolean };
+    Object.defineProperty(ev, "persisted", { value: true });
+    await act(async () => void window.dispatchEvent(ev));
+    await pass(800);
+    expect([inEditor(), address()]).toEqual([false, "/"]);
+  });
+});
