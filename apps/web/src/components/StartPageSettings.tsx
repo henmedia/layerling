@@ -53,6 +53,15 @@ export function StartPageSettings({ onClose }: { onClose: () => void }) {
       latest.current = { ...latest.current, workspace: { ...latest.current.workspace, ...patch } };
       setWorkspace(latest.current.workspace);
     };
+    const syncWorkspaceDefault = () => {
+      const saved = readWorkspaceDefault();
+      const nextWorkspace = saved?.workspace ?? normalizeWorkspaceSettings(undefined);
+      const nextSnap = saved?.snap ?? DEFAULT_SNAP_GRID;
+      previousHabits = readViewHabits();
+      latest.current = { workspace: nextWorkspace, snap: nextSnap };
+      setWorkspace(nextWorkspace);
+      setSnap(nextSnap);
+    };
     const onStorage = (event: StorageEvent) => {
       if (
         event.key === null
@@ -63,7 +72,9 @@ export function StartPageSettings({ onClose }: { onClose: () => void }) {
         syncViewPrefs();
       }
       if (event.key === null || event.key === START_VIEW_STORAGE_KEY) syncStartView();
-      if (event.key === null || event.key === VIEW_HABITS_STORAGE_KEY || event.key === WORKSPACE_DEFAULT_STORAGE_KEY) {
+      if (event.key === null || event.key === WORKSPACE_DEFAULT_STORAGE_KEY) {
+        syncWorkspaceDefault();
+      } else if (event.key === VIEW_HABITS_STORAGE_KEY) {
         syncViewHabits();
       }
     };

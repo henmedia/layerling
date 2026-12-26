@@ -1,3 +1,4 @@
+import { viewHabitsIn } from "@/lib/viewHabits";
 import { DEFAULT_SNAP_GRID, normalizeSnapGrid, normalizeWorkspaceSettings } from "@/lib/workplaneSettings";
 import type { GridSize, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -21,7 +22,8 @@ export function normalizeWorkspaceProfileName(value: unknown): string {
 
 function ownSettings(workspace: unknown): WorkplaneWorkspaceSettings {
   // A design's plates are its own, as with "Make default" (#456).
-  return { ...normalizeWorkspaceSettings(workspace), plates: undefined, platesPerRow: undefined, filaments: undefined };
+  // Keep the profile's own view habits instead of overwriting them with window.localStorage (#2902).
+  return { ...normalizeWorkspaceSettings(workspace), ...viewHabitsIn(workspace), plates: undefined, platesPerRow: undefined, filaments: undefined };
 }
 
 export function normalizeWorkspaceProfiles(value: unknown): WorkspaceProfile[] {

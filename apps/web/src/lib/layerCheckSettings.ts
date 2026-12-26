@@ -13,7 +13,9 @@ type Stored = Omit<LayerCheckOptions, "buildVolume" | "plateCenters">;
 export function readLayerCheckSettings(nozzle = LAYER_CHECK_DEFAULTS.nozzle): Stored {
   try {
     const raw: unknown = JSON.parse(window.localStorage.getItem(LAYER_CHECK_SETTINGS_KEY) ?? "null");
-    const given = raw && typeof raw === "object" ? raw as Partial<Stored> : { nozzle };
+    const stored = raw && typeof raw === "object" && !Array.isArray(raw) ? raw as Partial<Stored> : null;
+    const hasNozzle = typeof stored?.nozzle === "number" && Number.isFinite(stored.nozzle);
+    const given = stored ? { ...stored, nozzle: hasNozzle ? stored.nozzle : nozzle } : { nozzle };
     const { buildVolume: _volume, plateCenters: _plates, ...settings } = normalizeLayerCheckOptions(given);
     return settings;
   } catch {

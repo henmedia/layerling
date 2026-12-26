@@ -140,8 +140,12 @@ export function MyShapesSection(props: MyShapesSectionProps) {
     try {
       const stored = readMyShapesCollapsed();
       if (stored !== null) setCollapsed(stored);
-      const open = JSON.parse(window.localStorage.getItem(OPEN_FOLDERS_STORAGE_KEY) ?? "[]") as unknown;
-      if (Array.isArray(open)) setOpenFolders(open.filter((id): id is string => typeof id === "string"));
+      try {
+        const open = JSON.parse(window.localStorage.getItem(OPEN_FOLDERS_STORAGE_KEY) ?? "[]") as unknown;
+        if (Array.isArray(open)) setOpenFolders(open.filter((id): id is string => typeof id === "string"));
+      } catch {
+        // Damaged open-folders list falls back alone without affecting the sort order.
+      }
       if (window.localStorage.getItem(ORDER_STORAGE_KEY) === "name") setOrder("name");
     } catch {
       // Blocked storage: the section starts folded while it holds nothing, the folders closed.

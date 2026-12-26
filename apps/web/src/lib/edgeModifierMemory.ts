@@ -50,7 +50,7 @@ export function sanitizeEdgeModifierSettings(value: unknown, kind: CadModifierKi
 function readAll(): Record<string, unknown> {
   try {
     const stored: unknown = JSON.parse(window.localStorage.getItem(EDGE_MODIFIER_SETTINGS_KEY) ?? "{}");
-    return stored && typeof stored === "object" ? (stored as Record<string, unknown>) : {};
+    return stored && typeof stored === "object" && !Array.isArray(stored) ? (stored as Record<string, unknown>) : {};
   } catch {
     return {};
   }
