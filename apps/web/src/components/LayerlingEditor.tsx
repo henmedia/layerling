@@ -29770,7 +29770,7 @@ export function LayerlingEditor({
         const printPaper: DrawingPrintPaper = drawingPrintPaper(params.paper);
         const { drawing, hiddenNote } = await buildDrawing({ shapes: chosen, selection: ids.length > 0 }, all, projectInfoRef.current.projectName, given, printPaper);
         if (!drawing) throw new Error(t(hiddenNote ? "status.exportOnlyHidden" : "status.addSolidBeforeExport"));
-        const { drawingToSvg, drawingToPdf, drawingBoreRows } = await import("@/lib/drawingExport");
+        const { drawingToSvg, drawingToPdf, drawingBoreRows } = await loadProgramPart(() => import("@/lib/drawingExport"));
         const round = (value: number) => Number(value.toFixed(3));
         const result: Record<string, unknown> = {
           sheet: drawing.paper ?? "custom",
@@ -29786,7 +29786,7 @@ export function LayerlingEditor({
         };
         // The corners and bore centres a dimension can join, per view, in the same frame as the bores.
         if (params.corners === true) {
-          const { drawingSnapTargets } = await import("@/lib/drawingDimensions");
+          const { drawingSnapTargets } = await loadProgramPart(() => import("@/lib/drawingDimensions"));
           result.corners = Object.fromEntries(drawing.views.map((view) => [view.id, drawingSnapTargets(view).points.slice(0, 500).map((point) => point.map(round))]));
         }
         if (format === "svg") result.svg = drawingToSvg(drawing);
@@ -30916,8 +30916,8 @@ export function LayerlingEditor({
       }
     }
     if (!visible.some((shape) => !shape.hole && !isNonSolidShape(shape))) return { drawing: null, hiddenNote };
-    const { generateDrawing } = await import("@/lib/drawingExport");
-    const outliner = outlineForPdf ? (await import("@/lib/drawingTextOutlines")).drawingTextOutliner(getLanguage()) : null;
+    const { generateDrawing } = await loadProgramPart(() => import("@/lib/drawingExport"));
+    const outliner = outlineForPdf ? (await loadProgramPart(() => import("@/lib/drawingTextOutlines"))).drawingTextOutliner(getLanguage()) : null;
     const { solids, meshes: cutMeshes, cut, holeCutsFailed } = await wholeOnThePage(() => exportBodiesWithLooseHoles(visible));
     if (holeCutsFailed) throw new Error(t("status.drawingHoleCutFailed"));
     // Bodies that overlap are one body on paper, as in the 3D export and the section: drawn apart, the faces inside
@@ -30943,7 +30943,7 @@ export function LayerlingEditor({
         setNotice(hiddenNote ? t("status.exportOnlyHidden") : t(source.selection ? "status.selectSolidBeforeExport" : "status.addSolidBeforeExport"));
         return;
       }
-      const { drawingToSvg, drawingToPdf } = await import("@/lib/drawingExport");
+      const { drawingToSvg, drawingToPdf } = await loadProgramPart(() => import("@/lib/drawingExport"));
       const plateEndings = source.plate === undefined ? [] : plateNameEndings(plateDisplayLabel(workspaceSettingsRef.current, source.plate), plateName(workspaceSettingsRef.current, source.plate));
       const filename = projectExportFileName(exportNameWithAddition(title, " drawing", plateEndings), format);
       const savedOn = format === "svg"

@@ -3,6 +3,7 @@ import { createLocalId } from "@/lib/localIds";
 import { crc32 } from "@/lib/crc32";
 import { CUSTOM_SHAPE_FOLDER_DEPTH, FOLDER_PATH_SEPARATOR, folderAncestry, folderDescendantIds } from "@/lib/customShapeFolders";
 import { storeFolderNameProblem } from "@/lib/storeFolderName";
+import { loadRepairing } from "@/lib/programFileRepair";
 import { backupEntryNames, backupFileName, CUSTOM_SHAPES_BACKUP_FOLDER, CUSTOM_SHAPES_MANIFEST, type BackupEntry } from "@/lib/projectBackupNames";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -474,12 +475,12 @@ function manifestFolders(manifest: unknown) {
  * caller, which can draw a picture for them.
  */
 export async function restoreCustomShapesFromBackup(bytes: Uint8Array): Promise<{ added: number; skipped: number; unlisted: BackupEntry[]; unreadable: string[]; unreadableErrors?: unknown[] }> {
-  const { unpackCustomShapes } = await import("@/lib/projectBackup");
+  const { unpackCustomShapes } = await loadRepairing(() => import("@/lib/projectBackup"));
   const { entries, manifest } = unpackCustomShapes(bytes);
   if (entries.length === 0) return { added: 0, skipped: 0, unlisted: [], unreadable: [] };
   const listed = new Map(manifestEntries(manifest).map((entry) => [entry.file, entry]));
   // Without the program part that reads designs (offline, a newer release on the server) the shapes go in unread, as they always did.
-  const lyl = listed.size > 0 ? await import("@/lib/lylProject").catch(() => null) : null;
+  const lyl = listed.size > 0 ? await loadRepairing(() => import("@/lib/lylProject")).catch(() => null) : null;
   const existing = await listMyShapes();
   const folders = await listMyShapeFolders();
   let createdFolders = 0;

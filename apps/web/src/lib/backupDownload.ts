@@ -1,6 +1,7 @@
 import { CUSTOM_SHAPES_FOLDER, listServerCustomShapes, readServerCustomShapeWithRevision } from "@/lib/customShapesServer";
 import { isAppleTouchDevice } from "@/lib/fileAccept";
 import { packCustomShapesBackup, type CustomShapeBackupItem } from "@/lib/myShapes";
+import { loadRepairing } from "@/lib/programFileRepair";
 import type { createBackupWriter } from "@/lib/projectBackup";
 import { backupEntryPaths, backupFolderPaths, backupThumbnailPath, type BackupEntry } from "@/lib/projectBackupNames";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
@@ -271,7 +272,7 @@ export async function serverCustomShapesBackupEntries() {
   if (!listed) throw new Error("Could not list the custom shapes on the server");
   if (listed.shapes.length === 0) return { entries: [] as BackupEntry[], count: 0, skipped: [] as string[] };
   // The fingerprint needs the mesh code, which the start page does not load otherwise.
-  const { customShapeFingerprint } = await import("@/lib/customShapePackage");
+  const { customShapeFingerprint } = await loadRepairing(() => import("@/lib/customShapePackage"));
   const shapes: CustomShapeBackupItem[] = [];
   const skipped: string[] = [];
   // The fingerprint measures texts in the font the shape brought; no design opened later is offered it.
@@ -287,7 +288,7 @@ export async function serverCustomShapesBackupEntries() {
         const downloaded = await readServerCustomShapeWithRevision(shape);
         bytes = downloaded.bytes;
         revision = downloaded.revision;
-        const { importLylProject, readingPassingFonts } = await import("@/lib/lylProject");
+        const { importLylProject, readingPassingFonts } = await loadRepairing(() => import("@/lib/lylProject"));
         fontsRead ??= readingPassingFonts();
         bodies = (await importLylProject(bytes, { inPassing: true })).shapes;
       } catch {

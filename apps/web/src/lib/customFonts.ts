@@ -5,6 +5,7 @@ import { commonJapaneseCharacters, level2JapaneseCharacters } from "@/lib/japane
 import type { Font as OpentypeFont, Glyph as OpentypeGlyph, GsubSubtable, GsubTable } from "opentype.js";
 import type { FontData } from "three/examples/jsm/loaders/FontLoader.js";
 import { arabicLetterForms, lamAlefLigatures, shapeText } from "@/lib/arabicShaping";
+import { loadRepairing } from "@/lib/programFileRepair";
 import { sha256Hex } from "@/lib/projectAssets";
 import { CUSTOM_FONT_PREFIX, isCustomFontId } from "@/lib/textFontNames";
 
@@ -798,7 +799,7 @@ export async function typefaceFromFontFile(bytes: ArrayBuffer, fileName: string,
   if (signature === "wOF2") throw new CustomFontError("font-woff2");
   if (signature === "ttcf") throw new CustomFontError("font-collection");
   if (signature === "wOFF") checkWoffBounds(bytes);
-  const opentype = await import("opentype.js");
+  const opentype = await loadRepairing(() => import("opentype.js"));
   // opentype.js 2.0.2 accepts `{ maxDecompressedSize }` at runtime; @types/opentype.js still types a single argument.
   const parse = (opentype.parse ?? opentype.default?.parse) as (buffer: ArrayBuffer, options?: { maxDecompressedSize?: number }) => OpentypeFont;
   const parseOptions = { maxDecompressedSize: MAX_CUSTOM_FONT_BYTES };
