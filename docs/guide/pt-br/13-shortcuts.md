@@ -53,6 +53,7 @@ Não acha onde ler sobre um botão ou um campo? Deixe o programa levar você at�
 - {{ui:interactiveHelp.open}} abre o guia nessa seção numa nova aba. Na nova aba, a seção fica com um contorno colorido, do título até o fim, para você ver onde ela começa e termina.
 - Se o guia não fala nada sobre o elemento, a janela diz isso e oferece {{ui:interactiveHelp.search}}.
 - [[Esc]], ou o ponto de interrogação de novo, sai do modo. Numa tela sensível ao toque não existe passar o mouse por cima: um toque num elemento abre a janela na hora.
+- A janela {{ui:whatsNew.footerLink}} continua funcionando normalmente enquanto o modo está ligado: você pode rolar, abrir os links e fechá-la. [[Esc]] fecha primeiro essa janela e só depois sai do modo.
 
 A janela se move pela barra de título, como as outras janelas. O programa encontra a seção pelo nome do elemento (o texto de um botão, o nome de um campo), porque este guia usa os nomes dos botões exatamente como aparecem no programa. Ele procura na mesma pesquisa da caixa no topo de cada página do guia, no idioma que você está usando, e roda inteiramente no seu navegador.
 

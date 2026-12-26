@@ -53,6 +53,7 @@ Vous ne trouvez pas où lire quelque chose sur un bouton ou un champ ? Laissez l
 - {{ui:interactiveHelp.open}} ouvre le guide à cet endroit dans un nouvel onglet. La section y est entourée d'une couleur, de son titre jusqu'à sa fin, pour que vous voyiez où elle commence et s'arrête.
 - Si le guide ne dit rien de l'élément, la fenêtre le dit et propose {{ui:interactiveHelp.search}}.
 - [[Esc]], ou de nouveau le point d'interrogation, quitte le mode. Sur un écran tactile, il n'y a pas de survol : un appui sur un élément ouvre directement la fenêtre.
+- La fenêtre {{ui:whatsNew.footerLink}} reste utilisable comme d'habitude pendant ce mode : vous pouvez la faire défiler, ouvrir ses liens et la fermer. [[Esc]] ferme d'abord cette fenêtre et ne quitte le mode qu'ensuite.
 
 La fenêtre se déplace par sa barre de titre comme les autres. Le programme trouve la section grâce au nom de l'élément - l'intitulé d'un bouton, le nom d'un champ - parce que ce guide écrit chaque bouton comme il s'appelle dans le programme. Il le cherche avec la même recherche que la zone en haut de chaque page du guide, dans la langue que vous utilisez, et tout se passe dans votre navigateur.
 

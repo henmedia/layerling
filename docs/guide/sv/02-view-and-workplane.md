@@ -274,9 +274,23 @@ Skissläget har sina egna färger: {{ui:workspace.sketchBackground}} för områd
 {{ui:workspace.objectSnap}} låter kanter och centrum på en form fästa mot andra former medan du drar den; rutnätsmenyn nere till höger har samma brytare. {{ui:workspace.cruise}} gör att en ny form följer muspekaren och landar på den yta den pekar på, som Cruise i Tinkercad; avslaget hamnar en ny form mitt på plattan. Mer i [Markera och ordna](chapter:select-and-arrange).
 {{ui:workspace.snapHighlight}} (i rutnätsmenyn: {{ui:inspector.snapHighlight}}) låter en tunn, genomskinlig skiva stå på varje linje som en form fastnar mot medan du drar eller ändrar storlek, kraftigare där en hel yta ligger i linje. Det är avstängt tills du slår på det.
 
+{{ui:workspace.pasteCentered}}: När du klistrar in placeras delarna samlat mitt på arbetsytan och släpps ned på den, i stället för där de kom ifrån. Praktiskt för delar som kopierats från andra program och annars kan hamna långt från plattan.
+
+{{ui:workspace.moveAlongShapeAxes}}: När en vriden eller lutad form är markerad flyttar piltangenterna, dragning och de röda, gröna och upp/ned-handtagen den längs dess egna axlar i stället för längs rutnätet, och de rosa stödlinjerna riktar in den mot former som är vridna på samma sätt. Håll ned [[J]] för att flytta längs rutnätet i stället.
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}}: Medan en vriden eller lutad form flyttas längs sina egna axlar (med [[J]] nedtryckt, eller med {{ui:workspace.moveAlongShapeAxes}} påslaget) visas en arbetsyta som är riktad efter formen. Den är bara ett stöd: arbetsytan och var nya former hamnar förblir som de är.
+
 ### Styrning: mus och kamera
 
 {{ui:workspace.zoomSpeed}} är ett reglage från långsam till snabb: hur fort mushjulet och styrplattan zoomar; zoomknapparna och tangenterna behåller sina egna små steg. {{ui:workspace.panSpeed}} är också ett reglage från långsam till snabb: hur fort vyn följer musen vid panorering; i mitten stannar punkten du griper tag i under pekaren. {{ui:workspace.cameraInertia}}: när du släpper musen fortsätter vyn att rotera eller glida ett ögonblick och stannar mjukt. Avslaget stannar vyn omedelbart, som i Tinkercad och Fusion 360.
+
+### Spara och exportera
+
+{{ui:workspace.stlAsDownload}}: Chrome och Edge skriver en STL/3MF till samma fil varje gång. Slå på det här för att få en vanlig nedladdning i stället: webbläsaren numrerar då filerna som namn (1).stl, namn (2).stl.
+
+{{ui:workspace.lylAsDownload}}: På vissa datorer lämnar Chrome och Edges spardialog ingen fil tillbaka. Slå på det här för att hoppa över den: Exportera > LYL, [[Ctrl]]+[[S]] och Spara som lägger då alltid designen i mappen Hämtade filer.
+
+{{ui:workspace.confirmTabClose}}: När en design är öppen gör stängning eller omladdning av fliken att webbläsarens egen fråga ”Vill du lämna webbplatsen?” visas. Dina designer sparas efter varje ändring oavsett, så frågan är bara en påminnelse. Formuleringen kommer från webbläsaren.
 
 ### Utseende: vyn
 

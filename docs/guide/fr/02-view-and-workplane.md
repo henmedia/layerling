@@ -274,9 +274,23 @@ La vue d'esquisse a ses propres couleurs : {{ui:workspace.sketchBackground}} pou
 {{ui:workspace.objectSnap}} laisse les bords et le centre d'une forme s'accrocher à d'autres formes pendant que vous la faites glisser ; le menu de la grille en bas à droite a le même commutateur. {{ui:workspace.cruise}} fait pendre une nouvelle forme au pointeur de la souris et la pose sur la face en dessous, comme Cruise dans Tinkercad ; désactivé, une nouvelle forme apparaît au milieu du plateau. Plus dans [Sélectionner et disposer](chapter:select-and-arrange).
 {{ui:workspace.snapHighlight}} (dans le menu de la grille : {{ui:inspector.snapHighlight}}) fait dresser un mince panneau transparent sur chaque ligne où une forme s'accroche pendant que vous la déplacez ou la redimensionnez, plus marqué là où toute une face s'aligne. C'est désactivé tant que vous ne l'activez pas.
 
+{{ui:workspace.pasteCentered}} : Au collage, les pièces sont placées ensemble au milieu du plan de travail et posées dessus, au lieu de rester là où elles étaient. Utile pour des pièces copiées depuis d'autres programmes, qui peuvent atterrir loin du plateau.
+
+{{ui:workspace.moveAlongShapeAxes}} : Quand une forme tournée ou inclinée est sélectionnée, les touches fléchées, le glisser et les poignées rouge, verte et haut/bas la déplacent selon ses propres axes au lieu de la grille, et les lignes de guidage roses l'alignent sur les formes tournées de la même façon. Maintenez [[J]] pour la déplacer plutôt selon la grille.
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}} : Pendant qu'une forme tournée ou inclinée se déplace selon ses propres axes ([[J]] maintenu, ou avec {{ui:workspace.moveAlongShapeAxes}} activé), un plan de travail aligné sur la forme s'affiche. Ce n'est qu'un repère : le plan de travail et l'endroit où vont les nouvelles formes restent tels quels.
+
 ### Commandes : souris et caméra
 
 {{ui:workspace.zoomSpeed}} est un curseur de lent à rapide : la vitesse de zoom de la molette et du pavé tactile ; les boutons et les touches de zoom gardent leurs petits pas. {{ui:workspace.panSpeed}} est aussi un curseur de lent à rapide : la vitesse à laquelle la vue suit la souris quand vous la décalez ; au milieu, le point saisi reste sous le pointeur. {{ui:workspace.cameraInertia}} : après avoir lâché la souris, la vue continue de tourner ou de se décaler un instant et ralentit doucement. Désactivée, elle s'arrête aussitôt, comme dans Tinkercad et Fusion 360.
+
+### Enregistrer et exporter
+
+{{ui:workspace.stlAsDownload}} : Chrome et Edge écrivent un STL/3MF à chaque fois dans le même fichier. Activez ceci pour obtenir un téléchargement ordinaire : le navigateur numérote alors les fichiers, nom (1).stl, nom (2).stl.
+
+{{ui:workspace.lylAsDownload}} : Sur certains PC, la fenêtre d'enregistrement de Chrome et Edge ne rend aucun fichier. Activez ceci pour vous en passer : Exporter > LYL, [[Ctrl]]+[[S]] et Enregistrer sous mettent alors toujours le design dans le dossier Téléchargements.
+
+{{ui:workspace.confirmTabClose}} : Quand un design est ouvert, le navigateur pose sa propre question « Quitter le site ? » à la fermeture ou au rechargement de l'onglet. Vos designs sont de toute façon enregistrés après chaque modification ; la question n'est qu'un rappel. Le texte est celui du navigateur.
 
 ### Apparence : la vue
 

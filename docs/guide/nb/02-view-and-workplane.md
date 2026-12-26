@@ -274,9 +274,23 @@ Skissevisningen har sine egne farger: {{ui:workspace.sketchBackground}} for vind
 {{ui:workspace.objectSnap}} lar kantene og midten av en form feste seg til andre former mens du drar den; rutenettmenyen nederst til høyre har den samme bryteren. {{ui:workspace.cruise}} gjør at en ny form henger på musepekeren og lander på flaten under den, som Cruise i Tinkercad; slått av dukker en ny form opp midt på platen. Mer i [Velge og ordne](chapter:select-and-arrange).
 {{ui:workspace.snapHighlight}} (i rutenettmenyen: {{ui:inspector.snapHighlight}}) lar en tynn, gjennomsiktig plate stå på hver linje en form fanges av mens du drar eller endrer størrelsen, kraftigere der en hel flate flukter. Det er av til du slår det på.
 
+{{ui:workspace.pasteCentered}}: Innliming setter delene midt på arbeidsplanet og slipper dem ned på det, samlet, i stedet for der de kom fra. Nyttig for deler kopiert fra andre programmer, som kan havne langt fra utskriftsplaten.
+
+{{ui:workspace.moveAlongShapeAxes}}: Når en dreid eller vippet form er valgt, flytter piltastene, draing og de røde, grønne og opp/ned-håndtakene den langs sine egne akser i stedet for langs rutenettet, og de rosa hjelpelinjene retter den inn mot former som er dreid på samme måte. Hold inne [[J]] for å flytte langs rutenettet i stedet.
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}}: Mens en dreid eller vippet form flyttes langs sine egne akser ([[J]] holdt inne, eller med {{ui:workspace.moveAlongShapeAxes}} på), vises et arbeidsplan som er rettet inn med formen. Det er bare en veiledning: arbeidsplanet og hvor nye former havner, forblir som de er.
+
 ### Kontroller: mus og kamera
 
 {{ui:workspace.zoomSpeed}} er en glidebryter fra sakte til raskt: hvor fort hjulet og styreflaten zoomer; zoomknappene og -tastene beholder sine egne små trinn. {{ui:workspace.panSpeed}} er også en glidebryter fra sakte til raskt: hvor fort visningen følger musen når du forskyver den; i midten blir punktet du tar tak i liggende under pekeren. {{ui:workspace.cameraInertia}}: etter at du slipper musen, dreier eller forskyver visningen seg litt videre og bremser mykt ned. Slått av stopper den med én gang, som i Tinkercad og Fusion 360.
+
+### Lagring og eksport
+
+{{ui:workspace.stlAsDownload}}: Chrome og Edge skriver en STL eller 3MF til den samme filen hver gang. Slå på dette for å få en vanlig nedlasting i stedet: da nummererer nettleseren filene, navn (1).stl, navn (2).stl.
+
+{{ui:workspace.lylAsDownload}}: På enkelte PC-er returnerer ikke lagringsdialogen i Chrome og Edge noen fil. Slå på dette for å hoppe over den: Eksporter > LYL, [[Ctrl]]+[[S]] og Lagre som legger da alltid designet i Nedlastinger-mappen.
+
+{{ui:workspace.confirmTabClose}}: Når et design er åpent, viser lukking eller ny innlasting av fanen nettleserens eget spørsmål «Forlat nettstedet?». Designene dine lagres uansett etter hver endring, så spørsmålet er bare en påminnelse. Ordlyden er nettleserens egen.
 
 ### Utseende: visningen
 

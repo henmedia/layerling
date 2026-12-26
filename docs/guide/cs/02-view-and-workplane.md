@@ -274,9 +274,23 @@ Pohled náčrtu má vlastní barvy: {{ui:workspace.sketchBackground}} pro okno k
 {{ui:workspace.objectSnap}} nechá okraje a střed tvaru při tažení přichytávat k jiným tvarům; nabídka mřížky vpravo dole má stejný přepínač. {{ui:workspace.cruise}} nechá nový tvar viset na ukazateli myši a položí ho na plochu pod ním, jako Cruise v Tinkercadu; vypnuté znamená, že se nový tvar objeví uprostřed podložky. Více v kapitole [Výběr a uspořádání](chapter:select-and-arrange).
 {{ui:workspace.snapHighlight}} (v nabídce mřížky: {{ui:inspector.snapHighlight}}) postaví při tažení nebo změně velikosti na každou čáru, ke které se tvar přichytí, tenkou průhlednou desku, výraznější tam, kde je zarovnaná celá stěna. Dokud ji nezapnete, je vypnuté.
 
+{{ui:workspace.pasteCentered}}: Při vložení se díly společně umístí doprostřed pracovní roviny a položí na ni, místo aby zůstaly tam, odkud přišly. Užitečné pro díly zkopírované z jiných programů, které mohou skončit daleko od podložky.
+
+{{ui:workspace.moveAlongShapeAxes}}: Je-li vybrán otočený nebo nakloněný tvar, šipky, tažení a červený, zelený a svislý ovládací bod (nahoru/dolů) ho posouvají podél jeho vlastních os místo podél mřížky a růžové vodicí čáry ho zarovnávají s tvary otočenými stejně. Podržením [[J]] se místo toho posouvá podél mřížky.
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}}: Když se otočený nebo nakloněný tvar posouvá podél vlastních os (při držení [[J]] nebo se zapnutým {{ui:workspace.moveAlongShapeAxes}}), zobrazí se pracovní rovina zarovnaná s tvarem. Slouží jen jako vodítko: pracovní rovina ani místo, kam se umisťují nové tvary, se nemění.
+
 ### Ovládání: myš a kamera
 
 {{ui:workspace.zoomSpeed}} je posuvník od pomalého po rychlé: jak rychle přibližuje kolečko a touchpad; tlačítka a klávesy přiblížení si ponechávají vlastní malé kroky. {{ui:workspace.panSpeed}} je také posuvník od pomalého po rychlé: jak rychle pohled při posouvání sleduje myš; uprostřed zůstává uchopený bod pod kurzorem. {{ui:workspace.cameraInertia}}: po puštění myši se pohled ještě chvíli otáčí nebo posouvá a jemně zpomalí. Vypnuté znamená, že se zastaví hned, jako v Tinkercadu a Fusion 360.
+
+### Ukládání a export
+
+{{ui:workspace.stlAsDownload}}: Chrome a Edge zapisují STL/3MF pokaždé do stejného souboru. Zapněte to, aby se místo toho stáhl běžný soubor: prohlížeč pak soubory očísluje, název (1).stl, název (2).stl.
+
+{{ui:workspace.lylAsDownload}}: Na některých počítačích okno pro uložení v Chrome a Edge nevrátí žádný soubor. Zapněte to, aby se vynechalo: Export > LYL, [[Ctrl]]+[[S]] a Uložit jako pak návrh vždy uloží do složky Stažené soubory.
+
+{{ui:workspace.confirmTabClose}}: Je-li otevřený návrh, prohlížeč se při zavření nebo obnovení karty zeptá vlastní otázkou „Opustit stránku?“. Návrhy se ukládají po každé změně tak či tak, otázka je jen připomínka. Znění určuje prohlížeč.
 
 ### Vzhled: pohled
 

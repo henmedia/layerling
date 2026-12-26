@@ -53,6 +53,7 @@ Du findest nicht, wo etwas über einen Knopf oder ein Feld steht? Lass dich vom 
 - {{ui:interactiveHelp.open}} öffnet die Anleitung an dieser Stelle in einem neuen Tab. Dort ist der Abschnitt farbig umrandet, von seiner Überschrift bis zu seinem Ende, so siehst du, wo er beginnt und aufhört.
 - Steht in der Anleitung nichts über das Element, sagt das Fenster es und bietet {{ui:interactiveHelp.search}} an.
 - [[Esc]] oder noch einmal das Fragezeichen beendet den Modus. Auf einem Touchscreen gibt es kein Darüberfahren: Ein Tippen auf ein Element öffnet das Fenster gleich.
+- Das Fenster {{ui:whatsNew.footerLink}} bleibt im Modus wie gewohnt bedienbar: Du kannst darin scrollen, Links öffnen und es schließen. [[Esc]] schließt zuerst dieses Fenster und beendet erst danach den Modus.
 
 Das Fenster lässt sich wie die anderen an seiner Titelleiste verschieben. Das Programm findet den Abschnitt über den Namen des Elements - die Beschriftung eines Knopfes, den Namen eines Feldes -, weil diese Anleitung jeden Knopf so schreibt, wie er im Programm heißt. Es schlägt ihn in derselben Suche nach wie das Suchfeld oben auf jeder Seite der Anleitung, in der Sprache, die du benutzt, und alles läuft in deinem Browser.
 

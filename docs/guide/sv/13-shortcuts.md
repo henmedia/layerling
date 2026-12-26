@@ -53,6 +53,7 @@ Hittar du inte var det står om en knapp eller ett fält? Låt programmet visa v
 - {{ui:interactiveHelp.open}} öppnar handboken på det avsnittet i en ny flik. Där ramas avsnittet in i färg, från rubriken till slutet, så att du ser precis var det börjar och slutar.
 - Om handboken ännu inte säger något om elementet talar fönstret om det och erbjuder {{ui:interactiveHelp.search}}.
 - [[Esc]], eller frågetecknet igen, avslutar läget. På en pekskärm finns ingen hovring: ett tryck på ett element öppnar hjälpfönstret direkt.
+- Fönstret {{ui:whatsNew.footerLink}} fungerar som vanligt medan läget är på: du kan rulla i det, öppna länkarna och stänga det. [[Esc]] stänger först fönstret och avslutar läget först därefter.
 
 Fönstret kan flyttas i rubrikraden som de andra fönstren. Programmet hittar rätt avsnitt via elementets namn – etiketten på en knapp eller namnet på ett fält – eftersom den här handboken alltid skriver knappar precis som de heter i programmet. Den använder samma sökindex som sökrutan överst på varje handbokssida, på det språk du har valt, och körs helt i din webbläsare.
 

@@ -53,6 +53,7 @@ Cannot find where to read about a button or a field? Let the program take you th
 - {{ui:interactiveHelp.open}} opens the guide at that section in a new tab. There the section is outlined in colour, from its heading to its end, so you see where it starts and stops.
 - If the guide says nothing about the element, the window says so and offers {{ui:interactiveHelp.search}}.
 - [[Esc]], or the question mark again, leaves the mode. On a touch screen there is no hover: a tap on an element opens the window straight away.
+- The window {{ui:whatsNew.footerLink}} keeps working as usual while the mode is on: you can scroll it, open its links and close it. [[Esc]] closes that window first and leaves the mode only after that.
 
 The window moves by its title bar like the other windows. The program finds the section by the name of the element - the label on a button, the name of a field - because this guide writes every button as it is called in the program. It looks it up in the same search as the box at the top of each guide page, in the language you are using, and runs entirely in your browser.
 

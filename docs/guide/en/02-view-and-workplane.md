@@ -274,9 +274,23 @@ The sketch view has its own colours: {{ui:workspace.sketchBackground}} for the w
 {{ui:workspace.objectSnap}} lets the edges and the centre of a shape snap to other shapes while you drag it; the grid menu at the bottom right has the same switch. {{ui:workspace.cruise}} makes a new shape hang on the mouse pointer and land on the face under it, like Cruise in Tinkercad; switched off, a new shape appears in the middle of the plate. More in [Selecting and arranging](chapter:select-and-arrange).
 {{ui:workspace.snapHighlight}} (in the grid menu: {{ui:inspector.snapHighlight}}) makes a thin see-through pane stand on every line a shape snaps to while you drag or resize it, stronger where a whole face lines up. It is off until you switch it on.
 
+{{ui:workspace.pasteCentered}}: A paste sets the parts in the middle of the workplane and drops them onto it, together, instead of where they came from. Useful for parts copied from other programs, which can land far from the plate.
+
+{{ui:workspace.moveAlongShapeAxes}}: With a turned or tilted shape selected, the arrow keys, dragging and the red, green and up/down handles move it along its own axes instead of along the grid, and the pink guides line it up with shapes turned the same way. Hold [[J]] to move along the grid instead.
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}}: While a turned or tilted shape moves along its own axes ([[J]] held, or with {{ui:workspace.moveAlongShapeAxes}} on), a workplane lined up with the shape is shown. It is only a guide: the workplane and where new shapes go stay as they are.
+
 ### Controls: mouse and camera
 
 {{ui:workspace.zoomSpeed}} is a slider from slow to fast: how fast the wheel and the trackpad zoom; the zoom buttons and keys keep their own small steps. {{ui:workspace.panSpeed}} is a slider from slow to fast too: how fast the view follows the mouse when you shift it; in the middle the point you grab stays under the cursor. {{ui:workspace.cameraInertia}}: after you let go of the mouse the view turns or shifts on for a moment and slows down gently. Switched off, it stops at once, as in Tinkercad and Fusion 360.
+
+### Saving and export
+
+{{ui:workspace.stlAsDownload}}: Chrome and Edge write an STL or 3MF into the same file each time. Switch this on to get a plain download instead: the browser then numbers the files, name (1).stl, name (2).stl.
+
+{{ui:workspace.lylAsDownload}}: On some PCs the save dialog of Chrome and Edge hands back no file. Switch this on to leave it out: Export > LYL, [[Ctrl]]+[[S]] and Save as then always put the design into the Downloads folder.
+
+{{ui:workspace.confirmTabClose}}: When a design is open, closing or reloading the tab brings up your browser's own question "Leave site?". Your designs are saved after every change either way, so the question is only a reminder. The wording is the browser's.
 
 ### Appearance: the view
 

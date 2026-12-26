@@ -274,9 +274,23 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 {{ui:workspace.objectSnap}} 让形状的边和中心在拖动时吸附到其他形状；右下角的网格菜单有同样的开关。{{ui:workspace.cruise}} 让新形状挂在鼠标指针上，并落在其下方的面上，类似 Tinkercad 的 Cruise；关闭时，新形状出现在平台中央。更多内容见[选择与排列](chapter:select-and-arrange)。
 {{ui:workspace.snapHighlight}}（网格菜单中为{{ui:inspector.snapHighlight}}）开启后，拖动或调整形状大小时，形状吸附到的每条线上会立起一块薄薄的透明板，整个面对齐的地方颜色更深。开启前默认关闭。
 
+{{ui:workspace.pasteCentered}}：粘贴时把零件放在工作平面中央并一起放到平面上，而不是放在原处。适合从其他程序复制来的零件，它们可能落在离工作平面很远的地方。
+
+{{ui:workspace.moveAlongShapeAxes}}：选中旋转或倾斜的形状时，方向键、拖动以及红色、绿色和上下控制柄会沿形状自身的轴移动它，而不是沿网格移动，粉色参考线会将它与以同样方式旋转的形状对齐。按住 [[J]] 则改为沿网格移动。
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}}：旋转或倾斜的形状沿自身的轴移动时（按住 [[J]]，或打开了{{ui:workspace.moveAlongShapeAxes}}），会显示一个与形状对齐的工作平面。它只是参考：工作平面和新形状放置的位置保持不变。
+
 ### 操作：鼠标与相机
 
 {{ui:workspace.zoomSpeed}} 是一个从慢到快的滑块：滚轮和触控板缩放的速度；缩放按钮和按键仍保持自己的小步距。{{ui:workspace.panSpeed}} 同样是一个从慢到快的滑块：平移时视图跟随鼠标的速度；居中时你抓住的点会一直停在光标下。{{ui:workspace.cameraInertia}}：松开鼠标后，视图会继续转动或平移一小会儿并平缓减速。关闭后它会立刻停住，与 Tinkercad 和 Fusion 360 相同。
+
+### 保存与导出
+
+{{ui:workspace.stlAsDownload}}：Chrome 和 Edge 每次都会把 STL/3MF 写入同一个文件。打开此选项则改为普通下载：浏览器会为文件编号，name (1).stl、name (2).stl。
+
+{{ui:workspace.lylAsDownload}}：在某些电脑上，Chrome 和 Edge 的保存窗口不会返回文件。打开此选项即可跳过它：导出 > LYL、[[Ctrl]]+[[S]] 和另存为都会把设计直接放进下载文件夹。
+
+{{ui:workspace.confirmTabClose}}：设计打开时，关闭或刷新标签页会弹出浏览器自己的“离开网站？”问题。无论哪种方式，你的设计都会在每次更改后保存，所以这个问题只是提醒。措辞由浏览器决定。
 
 ### 外观：视图
 

@@ -274,9 +274,23 @@ A vista de esboço tem suas próprias cores: {{ui:workspace.sketchBackground}} p
 {{ui:workspace.objectSnap}} faz as arestas e o centro de uma forma se encaixarem em outras formas enquanto você a arrasta; o menu da grade no canto inferior direito tem a mesma chave. {{ui:workspace.cruise}} faz uma nova forma acompanhar o ponteiro do mouse e pousar na face que estiver sob ele, como o Cruise no Tinkercad; desligado, uma nova forma aparece no meio da mesa. Mais em [Selecionar e organizar](chapter:select-and-arrange).
 {{ui:workspace.snapHighlight}} (no menu da grade: {{ui:inspector.snapHighlight}}) faz surgir um painel fino e transparente sobre cada linha à qual uma forma se encaixa enquanto você a arrasta ou redimensiona, mais forte onde uma face inteira se alinha. Fica desligado até você ligar.
 
+{{ui:workspace.pasteCentered}}: Ao colar, as peças vão para o meio do plano de trabalho e baixam até ele, juntas, em vez de ficarem onde estavam. Útil para peças copiadas de outros programas, que podem cair longe da mesa.
+
+{{ui:workspace.moveAlongShapeAxes}}: Com uma forma girada ou inclinada selecionada, as setas do teclado, o arraste e as alças vermelha, verde e de subir/descer a movem ao longo dos seus próprios eixos em vez de ao longo da grade, e as linhas-guia rosa a alinham com formas giradas do mesmo jeito. Segure [[J]] para mover ao longo da grade em vez disso.
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}}: Enquanto uma forma girada ou inclinada se move ao longo dos seus próprios eixos ([[J]] segurado, ou com {{ui:workspace.moveAlongShapeAxes}} ligado), aparece um plano de trabalho alinhado com a forma. É só uma guia: o plano de trabalho e o lugar onde as novas formas vão ficam como estão.
+
 ### Controles: mouse e câmera
 
 {{ui:workspace.zoomSpeed}} é um controle deslizante de lento a rápido: quão depressa a roda e o trackpad dão zoom; os botões e teclas de zoom mantêm os próprios pequenos passos. {{ui:workspace.panSpeed}} também é um controle de lento a rápido: com que rapidez a vista acompanha o mouse quando você a desloca; no meio, o ponto que você agarra fica sob o cursor. {{ui:workspace.cameraInertia}}: depois que você solta o mouse, a vista continua girando ou se deslocando por um instante e desacelera suavemente. Desligada, ela para na hora, como no Tinkercad e no Fusion 360.
+
+### Salvamento e exportação
+
+{{ui:workspace.stlAsDownload}}: Chrome e Edge escrevem o STL/3MF no mesmo arquivo todas as vezes. Ligue esta opção para fazer um download comum: o navegador então numera os arquivos, nome (1).stl, nome (2).stl.
+
+{{ui:workspace.lylAsDownload}}: Em alguns PCs, a janela de salvar do Chrome e do Edge não devolve nenhum arquivo. Ligue esta opção para pulá-la: Exportar > LYL, [[Ctrl]]+[[S]] e Salvar como passam a colocar o projeto sempre na pasta Downloads.
+
+{{ui:workspace.confirmTabClose}}: Com um projeto aberto, o navegador faz a própria pergunta "Sair do site?" ao fechar ou recarregar a aba. Seus projetos já são salvos após cada alteração, a pergunta é só um lembrete. O texto é do navegador.
 
 ### Aparência: a vista
 

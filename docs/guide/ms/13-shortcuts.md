@@ -53,6 +53,7 @@ Tidak pasti di mana hendak membaca tentang sesuatu butang atau medan? Biarkan pr
 - {{ui:interactiveHelp.open}} membuka panduan pada bahagian tersebut dalam tab baharu. Di sana bahagian tersebut digariskan dengan warna, dari tajuk hingga ke penghujungnya, supaya anda nampak di mana ia bermula dan berakhir.
 - Jika panduan tidak menyatakan apa-apa tentang elemen tersebut, tetingkap akan memaklumkannya dan menawarkan {{ui:interactiveHelp.search}}.
 - [[Esc]], atau klik tanda soal sekali lagi, akan keluar daripada mod ini. Pada skrin sentuh tiada fungsi apungan: ketikan pada elemen akan membuka tetingkap tersebut serta-merta.
+- Tetingkap {{ui:whatsNew.footerLink}} boleh digunakan seperti biasa semasa mod ini aktif: anda boleh menatalnya, membuka pautannya dan menutupnya. [[Esc]] menutup tetingkap itu dahulu, kemudian barulah keluar daripada mod.
 
 Tetingkap ini boleh digerakkan melalui bar tajuknya seperti tetingkap yang lain. Program mencari bahagian tersebut berdasarkan nama elemen - label pada butang, nama medan - kerana panduan ini menulis setiap butang sebagaimana ia dipanggil dalam program. Ia mencarinya menggunakan carian yang sama seperti kotak di bahagian atas setiap halaman panduan, dalam bahasa yang sedang anda gunakan, dan berjalan sepenuhnya dalam pelayar anda.
 

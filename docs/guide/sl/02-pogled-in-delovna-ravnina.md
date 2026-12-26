@@ -274,9 +274,23 @@ Skicirni pogled ima lastne barve: {{ui:workspace.sketchBackground}} za okno okol
 {{ui:workspace.objectSnap}} pusti robove in sredino oblike med vlečenjem pripenjati na druge oblike; meni mreže spodaj desno ima isto stikalo. {{ui:workspace.cruise}} pusti novo obliko viseti na kazalcu miške in jo položi na ploskev pod njim, kot Cruise v Tinkercadu; izklopljeno pomeni, da se nova oblika pojavi na sredini plošče. Več v poglavju [Izbiranje in razporejanje](chapter:izbiranje-in-razporejanje).
 {{ui:workspace.snapHighlight}} (v meniju mreže: {{ui:inspector.snapHighlight}}) postavi med vlečenjem ali spreminjanjem velikosti na vsako črto, h kateri se oblika pritegne, tanko prosojno ploščo, močnejšo tam, kjer se poravna cela ploskev. Izklopljeno je, dokler ga ne vklopiš.
 
+{{ui:workspace.pasteCentered}}: Ob lepljenju se deli skupaj postavijo na sredino delovne ravnine in spustijo nanjo, namesto da ostanejo tam, od koder so prišli. Uporabno za dele, kopirane iz drugih programov, ki lahko pristanejo daleč od plošče.
+
+{{ui:workspace.moveAlongShapeAxes}}: Ko je izbrana zavrtena ali nagnjena oblika, jo smerne tipke, vlečenje ter rdeča, zelena in ročica gor/dol premikajo vzdolž njenih lastnih osi namesto vzdolž mreže, roza vodilne črte pa jo poravnajo z oblikami, ki so zavrtene enako. Pridrži [[J]], da jo namesto tega premikaš vzdolž mreže.
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}}: Medtem ko se zavrtena ali nagnjena oblika premika vzdolž lastnih osi (s pridržano tipko [[J]] ali z vklopljenim {{ui:workspace.moveAlongShapeAxes}}), je prikazana delovna ravnina, poravnana z obliko. Je le pomoč: delovna ravnina in mesto, kamor gredo nove oblike, ostaneta, kot sta.
+
 ### Upravljanje: miška in kamera
 
 {{ui:workspace.zoomSpeed}} je drsnik od počasi do hitro: kako hitro približujeta kolesce in sledilna ploščica; gumbi in tipke za povečavo obdržijo svoje majhne korake. {{ui:workspace.panSpeed}} je prav tako drsnik od počasi do hitro: kako hitro pogled sledi miški, ko ga premikaš; na sredini ostane točka, ki jo primeš, pod kazalcem. {{ui:workspace.cameraInertia}}: ko spustiš miško, se pogled še malo vrti ali premika in nežno zavira. Izklopljeno pomeni, da se takoj ustavi, kot v Tinkercadu in Fusion 360.
+
+### Shranjevanje in izvoz
+
+{{ui:workspace.stlAsDownload}}: Chrome in Edge STL/3MF vsakič zapišeta v isto datoteko. Vklopi to za navaden prenos: brskalnik nato datoteke oštevilči, ime (1).stl, ime (2).stl.
+
+{{ui:workspace.lylAsDownload}}: Na nekaterih računalnikih okno za shranjevanje v Chrome in Edge ne vrne nobene datoteke. Vklopi to, da ga preskočiš: Izvoz > LYL, [[Ctrl]]+[[S]] in Shrani kot nato zasnovo vedno shranijo v mapo Prenosi.
+
+{{ui:workspace.confirmTabClose}}: Ko je projekt odprt, brskalnik ob zapiranju ali osvežitvi zavihka postavi svoje vprašanje »Zapustim stran?«. Projekti se po vsaki spremembi shranijo tako ali tako, vprašanje je le opomnik. Besedilo določi brskalnik.
 
 ### Videz: pogled
 

@@ -274,9 +274,23 @@ Sen alla oleva {{ui:workspace.holeOpacity}} määrittää, kuinka peittävinä r
 {{ui:workspace.objectSnap}} antaa muodon särmien ja keskipisteen tarttua muihin muotoihin vetäessäsi sitä; alaoikealla olevassa ruudukkovalikossa on sama kytkin. {{ui:workspace.cruise}} saa uuden muodon kulkemaan hiiren osoittimen mukana ja laskeutumaan alla olevalle pinnalle, kuten Tinkercadin Cruise; pois kytkettynä uusi muoto ilmestyy alustan keskelle. Lisää luvussa [Valitseminen ja järjestäminen](chapter:select-and-arrange).
 {{ui:workspace.snapHighlight}} (ruudukkovalikossa: {{ui:inspector.snapHighlight}}) nostaa vedettäessä tai kokoa muutettaessa jokaiselle viivalle, johon muoto tarttuu, ohuen läpinäkyvän levyn, voimakkaamman siellä, missä koko pinta on kohdakkain. Se on pois päältä, kunnes kytket sen päälle.
 
+{{ui:workspace.pasteCentered}}: Liittäminen asettaa osat työtason keskelle ja pudottaa ne sille yhdessä alkuperäisen sijainnin sijaan. Hyödyllistä muista ohjelmista kopioiduille osille, jotka voivat muuten päätyä kauas tulostusalustasta.
+
+{{ui:workspace.moveAlongShapeAxes}}: Kun käännetty tai kallistettu muoto on valittuna, nuolinäppäimet, vetäminen sekä punainen, vihreä ja ylös/alas-kahva siirtävät sitä sen omia akseleita pitkin ruudukon sijaan, ja vaaleanpunaiset apuviivat tasaavat sen samalla tavalla käännettyjen muotojen kanssa. Pidä [[J]] pohjassa siirtääksesi ruudukon suuntaisesti.
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}}: Kun käännetty tai kallistettu muoto liikkuu omia akseleitaan pitkin ([[J]] pohjassa tai kun {{ui:workspace.moveAlongShapeAxes}} on päällä), näytetään muodon suuntainen työtaso. Se on vain apuna: varsinainen työtaso ja uusien muotojen sijoituspaikka pysyvät ennallaan.
+
 ### Ohjaus: hiiri ja kamera
 
 {{ui:workspace.zoomSpeed}} on liukusäädin hitaasta nopeaan: kuinka nopeasti rulla ja ohjauslevy zoomaavat; zoomauspainikkeet ja -näppäimet säilyttävät omat pienet askelensa. {{ui:workspace.panSpeed}} on samoin liukusäädin hitaasta nopeaan: kuinka nopeasti näkymä seuraa hiirtä siirtäessäsi sitä; keskiasennossa tarttumasi piste pysyy osoittimen alla. {{ui:workspace.cameraInertia}}: kun päästät hiirestä irti, näkymä jatkaa kääntymistä tai siirtymistä hetken ja hidastuu pehmeästi. Pois kytkettynä se pysähtyy heti, kuten Tinkercadissa ja Fusion 360:ssä.
+
+### Tallennus ja vienti
+
+{{ui:workspace.stlAsDownload}}: Chrome ja Edge kirjoittavat STL- tai 3MF-tiedoston joka kerta samaan tiedostoon. Kytke tämä päälle saadaksesi tavallisen latauksen: selain numeroi tällöin tiedostot muotoon nimi (1).stl, nimi (2).stl.
+
+{{ui:workspace.lylAsDownload}}: Joillakin tietokoneilla Chromen ja Edgen tallennusikkuna ei palauta tiedostoa. Kytke tämä päälle ohittaaksesi ikkunan: Vie > LYL, [[Ctrl]]+[[S]] ja Tallenna nimellä tallentavat tällöin suunnitelman aina Ladatut tiedostot -kansioon.
+
+{{ui:workspace.confirmTabClose}}: Kun suunnitelma on auki, välilehden sulkeminen tai lataaminen uudelleen tuo näkyviin selaimen oman kysymyksen ”Poistutaanko sivustolta?”. Suunnitelmasi tallentuvat joka tapauksessa jokaisen muutoksen jälkeen, joten kysymys on vain muistutus. Teksti tulee selaimelta.
 
 ### Ulkoasu: näkymä
 

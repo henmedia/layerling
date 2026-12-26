@@ -53,6 +53,7 @@ Kan du ikke finde hvor du skal læse om en knap eller et felt? Lad programmet ta
 - {{ui:interactiveHelp.open}} åbner vejledningen ved det afsnit i en ny fane. Der er afsnittet markeret med farve, fra sin overskrift til sin slut, så du ser hvor det begynder og slutter.
 - Siger vejledningen intet om elementet, siger vinduet det og tilbyder {{ui:interactiveHelp.search}}.
 - [[Esc]], eller spørgsmålstegnet igen, forlader tilstanden. På en touchskærm er der intet hover: et tryk på et element åbner vinduet med det samme.
+- Vinduet {{ui:whatsNew.footerLink}} kan bruges som sædvanligt, mens tilstanden er slået til: du kan rulle i det, åbne dets links og lukke det. [[Esc]] lukker først vinduet og forlader først derefter tilstanden.
 
 Vinduet flyttes på sin titellinje som de andre vinduer. Programmet finder afsnittet ud fra elementets navn – teksten på en knap, navnet på et felt – fordi denne vejledning skriver hver knap som den hedder i programmet. Det slår det op i den samme søgning som feltet øverst på hver side i vejledningen, på det sprog du bruger, og kører helt i din browser.
 

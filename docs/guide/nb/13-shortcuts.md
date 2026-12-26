@@ -53,6 +53,7 @@ Finner du ikke ut hvor du kan lese om en knapp eller et felt? La programmet ta d
 - Knappen {{ui:interactiveHelp.open}} åpner veiledningen på det avsnittet i en ny fane. Der er avsnittet markert med en farget ramme fra overskriften til slutten, slik at du ser hvor det begynner og slutter.
 - Hvis veiledningen ikke sier noe om elementet, gir vinduet beskjed om det og tilbyr {{ui:interactiveHelp.search}}.
 - [[Esc]], eller spørsmålstegnet én gang til, avslutter modusen. På en berøringsskjerm kan du ikke holde pekeren over noe: et trykk på et element åpner vinduet med én gang.
+- Vinduet {{ui:whatsNew.footerLink}} kan brukes som vanlig mens modusen er på: du kan rulle i det, åpne lenkene og lukke det. [[Esc]] lukker først vinduet og avslutter modusen først etter det.
 
 Vinduet kan flyttes i tittellinjen slik som de andre vinduene. Programmet finner avsnittet ut fra navnet på elementet – teksten på en knapp, navnet på et felt – fordi denne veiledningen skriver navnet på hver knapp akkurat slik det står i programmet. Det slår det opp med det samme søket som feltet øverst på hver side i veiledningen, på språket du bruker, og alt kjører helt i nettleseren din.
 

@@ -53,6 +53,7 @@ Etkö löydä, missä kerrotaan tietystä painikkeesta tai kentästä? Anna ohje
 - Painike {{ui:interactiveHelp.open}} avaa käyttöoppaan kyseisen osion kohdalta uudelle välilehdelle. Siellä osio on kehystetty värillä otsikostaan loppuun saakka, joten näet, missä se alkaa ja päättyy.
 - Jos käyttöoppaassa ei kerrota kohteesta mitään, ikkuna ilmoittaa siitä ja tarjoaa painikkeen {{ui:interactiveHelp.search}}.
 - Näppäimellä [[Esc]] tai napsauttamalla kysymysmerkkiä uudelleen poistut tilasta. Kosketusnäytöllä osoitinta ei voi viedä päälle: kohteen napautus avaa ikkunan heti.
+- Ikkuna {{ui:whatsNew.footerLink}} toimii tavalliseen tapaan myös tilan ollessa päällä: voit vierittää sitä, avata sen linkkejä ja sulkea sen. [[Esc]] sulkee ensin ikkunan ja poistuu tilasta vasta sen jälkeen.
 
 Ikkunaa voi siirtää sen otsikkopalkista kuten muitakin ikkunoita. Ohjelma löytää oikean osion kohteen nimen perusteella – painikkeen tekstin tai kentän nimen avulla – koska tämä opas kirjoittaa jokaisen painikkeen juuri sellaisena kuin se ohjelmassa on. Se hakee osion samalla haulla kuin jokaisen opassivun yläreunassa oleva hakukenttä, käyttämälläsi kielellä, ja kaikki toimii kokonaan omassa selaimessasi.
 

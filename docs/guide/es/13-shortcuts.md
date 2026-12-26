@@ -53,6 +53,7 @@ Una tecla que el editor ya usa, una que el navegador guarda para sí (como [[Ctr
 - {{ui:interactiveHelp.open}} abre la guía por esa sección en una pestaña nueva. Allí la sección aparece enmarcada en color, desde su título hasta su final, para que veas dónde empieza y dónde termina.
 - Si la guía no dice nada del elemento, la ventana te lo indica y te ofrece {{ui:interactiveHelp.search}}.
 - [[Esc]], o volver a hacer clic en el signo de interrogación, sale de este modo. En una pantalla táctil no se puede pasar el ratón por encima: al tocar un elemento, la ventana se abre directamente.
+- La ventana {{ui:whatsNew.footerLink}} sigue funcionando como siempre mientras el modo está activo: puedes desplazarte por ella, abrir sus enlaces y cerrarla. [[Esc]] cierra primero esa ventana y solo después sale del modo.
 
 La ventana se mueve desde su barra de título, como las demás. El programa encuentra la sección por el nombre del elemento (el texto de un botón, el nombre de un campo), porque esta guía escribe cada botón tal como se llama en el programa. Lo busca con el mismo buscador que el cuadro de la parte superior de cada página de la guía, en el idioma que estés usando, y todo funciona dentro de tu navegador.
 

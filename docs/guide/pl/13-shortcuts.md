@@ -53,6 +53,7 @@ Nie wiesz, gdzie przeczytać o przycisku albo polu? Niech program sam Cię tam z
 - {{ui:interactiveHelp.open}} otwiera instrukcję w tej części w nowej karcie. Ta część jest tam obramowana kolorem, od nagłówka do końca, więc widzisz, gdzie się zaczyna i kończy.
 - Jeśli instrukcja nic nie mówi o elemencie, okno o tym informuje i oferuje {{ui:interactiveHelp.search}}.
 - [[Esc]] albo ponowne kliknięcie znaku zapytania wychodzi z trybu. Na ekranie dotykowym nie ma najeżdżania: stuknięcie elementu od razu otwiera okno.
+- Okno {{ui:whatsNew.footerLink}} działa w tym trybie jak zwykle: możesz je przewijać, otwierać odnośniki i je zamknąć. [[Esc]] najpierw zamyka to okno, a dopiero potem wychodzi z trybu.
 
 Okno przesuwa się za pasek tytułu jak inne okna. Program znajduje część instrukcji po nazwie elementu, czyli napisie na przycisku albo nazwie pola, bo ta instrukcja zapisuje każdy przycisk tak, jak nazywa się w programie. Szuka w tym samym wyszukiwaniu co pole na górze każdej strony instrukcji, w języku, którego używasz, i działa w całości w Twojej przeglądarce.
 

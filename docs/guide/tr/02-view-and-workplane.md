@@ -274,9 +274,23 @@ Altındaki {{ui:workspace.holeOpacity}}, deliklerin yüzde 10 ile 90 arasında n
 {{ui:workspace.objectSnap}}, bir şekli sürüklerken kenarlarının ve merkezinin diğer şekillere yakalanmasını sağlar; sağ alttaki ızgara menüsünde de aynı anahtar bulunur. {{ui:workspace.cruise}}, Tinkercad'deki Cruise gibi yeni bir şeklin fare imlecine takılıp altındaki yüzeye konmasını sağlar; kapatıldığında yeni şekil tablanın ortasında belirir. Ayrıntılar için [Seçme ve düzenleme](chapter:select-and-arrange) bölümüne bakın.
 {{ui:workspace.snapHighlight}} (ızgara menüsünde: {{ui:inspector.snapHighlight}}) bir şekli sürüklerken veya yeniden boyutlandırırken yapıştığı her çizgiye ince, saydam bir panel diker; bütün bir yüzün hizalandığı yerde daha belirgindir. Siz açana kadar kapalıdır.
 
+{{ui:workspace.pasteCentered}}: Yapıştırma işlemi parçaları geldikleri yer yerine birlikte çalışma düzleminin ortasına yerleştirir ve üzerine indirir. Tabladan uzağa düşebilen, başka programlardan kopyalanmış parçalar için kullanışlıdır.
+
+{{ui:workspace.moveAlongShapeAxes}}: Döndürülmüş veya eğik bir şekil seçiliyken ok tuşları, sürükleme ve kırmızı, yeşil ve yukarı/aşağı tutamaklar onu ızgara yerine kendi eksenleri boyunca taşır, pembe kılavuzlar da onu aynı şekilde döndürülmüş şekillerle hizalar. Bunun yerine ızgara boyunca taşımak için [[J]]'yi basılı tutun.
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}}: Döndürülmüş veya eğik bir şekil kendi eksenleri boyunca taşınırken ([[J]] basılıyken veya {{ui:workspace.moveAlongShapeAxes}} açıkken), şekille hizalı bir çalışma düzlemi gösterilir. Bu yalnızca bir kılavuzdur: çalışma düzlemi ve yeni şekillerin gideceği yer olduğu gibi kalır.
+
 ### Kontroller: fare ve kamera
 
 {{ui:workspace.zoomSpeed}} yavaştan hızlıya bir kaydırıcıdır: fare tekerleğinin ve dokunmatik yüzeyin yakınlaştırma hızını ayarlar; yakınlaştırma düğmeleri ve tuşları kendi küçük adımlarını korur. {{ui:workspace.panSpeed}} de yavaştan hızlıya bir kaydırıcıdır: görünümü kaydırdığınızda kameranın fareyi ne kadar hızlı takip edeceğini belirler; orta konumda tuttuğunuz nokta imlecin altında kalır. {{ui:workspace.cameraInertia}}: fareyi bıraktıktan sonra görünüm kısa bir süre daha dönmeye veya kaymaya devam edip yumuşakça yavaşlar. Kapatıldığında Tinkercad ve Fusion 360'ta olduğu gibi hemen durur.
+
+### Kaydetme ve dışa aktarma
+
+{{ui:workspace.stlAsDownload}}: Chrome ve Edge her seferinde bir STL veya 3MF'yi aynı dosyanın üzerine yazar. Bunun yerine normal bir indirme almak için bunu açın: tarayıcı dosyaları ad (1).stl, ad (2).stl şeklinde numaralandırır.
+
+{{ui:workspace.lylAsDownload}}: Bazı bilgisayarlarda Chrome ve Edge'in kaydetme iletişim kutusu dosya döndürmez. Bunu atlamak için bu seçeneği açın: Dışa aktar > LYL, [[Ctrl]]+[[S]] ve Farklı kaydet her zaman tasarımı İndirilenler klasörüne koyar.
+
+{{ui:workspace.confirmTabClose}}: Bir tasarım açıkken sekmeyi kapatmak veya yenilemek tarayıcınızın kendi "Siteden ayrıl?" sorusunu gösterir. Tasarımlarınız her değişiklikten sonra zaten kaydedildiği için bu soru yalnızca bir hatırlatmadır. İfade tarayıcıya aittir.
 
 ### Görünüm: görünüm ayarları
 

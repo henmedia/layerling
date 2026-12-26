@@ -274,9 +274,23 @@ Vederea schiței are culorile ei proprii: {{ui:workspace.sketchBackground}} pent
 {{ui:workspace.objectSnap}} lasă muchiile și centrul unei forme să se fixeze pe alte forme în timp ce o tragi; meniul grilei din dreapta jos are același comutator. {{ui:workspace.cruise}} face ca o formă nouă să atârne de indicatorul mouse-ului și să aterizeze pe fața de sub el, ca Cruise în Tinkercad; oprit, o formă nouă apare în mijlocul platformei. Mai multe în [Selectarea și aranjarea](chapter:select-and-arrange).
 {{ui:workspace.snapHighlight}} (în meniul grilei: {{ui:inspector.snapHighlight}}) ridică, în timp ce tragi sau redimensionezi, un panou subțire și transparent pe fiecare linie de care se prinde o formă, mai puternic unde se aliniază o față întreagă. Este oprit până îl pornești.
 
+{{ui:workspace.pasteCentered}}: O lipire așază piesele în mijlocul planului de lucru și le lasă să cadă pe el, împreună, în loc de locul de unde au venit. Util pentru piese copiate din alte programe, care pot ateriza departe de platformă.
+
+{{ui:workspace.moveAlongShapeAxes}}: Cu o formă rotită sau înclinată selectată, tastele săgeți, tragerea și mânerele roșu, verde și sus/jos o mută de-a lungul axelor ei proprii în loc de grilă, iar ghidajele roz o aliniază cu formele rotite la fel. Ține apăsat [[J]] pentru a muta de-a lungul grilei.
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}}: Cât timp o formă rotită sau înclinată se mută de-a lungul axelor ei proprii (cu [[J]] apăsat sau cu {{ui:workspace.moveAlongShapeAxes}} activat), se arată un plan de lucru aliniat cu forma. E doar un ghid: planul de lucru și locul unde apar formele noi rămân neschimbate.
+
 ### Comenzi: mouse și cameră
 
 {{ui:workspace.zoomSpeed}} este un cursor de la lent la rapid: cât de repede măresc rotița și trackpadul; butoanele și tastele de zoom își păstrează pașii mici proprii. {{ui:workspace.panSpeed}} este tot un cursor de la lent la rapid: cât de repede urmează vederea mouse-ul când o deplasezi; la mijloc, punctul pe care îl prinzi rămâne sub cursor. {{ui:workspace.cameraInertia}}: după ce eliberezi mouse-ul, vederea se rotește sau se deplasează încă puțin și încetinește lin. Oprită, se oprește imediat, ca în Tinkercad și Fusion 360.
+
+### Salvare și export
+
+{{ui:workspace.stlAsDownload}}: Chrome și Edge scriu de fiecare dată un STL sau 3MF în același fișier. Activează aceasta pentru o descărcare obișnuită: browserul numerotează atunci fișierele, nume (1).stl, nume (2).stl.
+
+{{ui:workspace.lylAsDownload}}: Pe unele PC-uri, dialogul de salvare din Chrome și Edge nu returnează niciun fișier. Activează aceasta pentru a-l sări: Exportă > LYL, [[Ctrl]]+[[S]] și Salvează ca pun apoi mereu proiectul în folderul Descărcări.
+
+{{ui:workspace.confirmTabClose}}: Când un proiect e deschis, închiderea sau reîncărcarea filei afișează întrebarea proprie a browserului „Părăsești site-ul?”. Proiectele tale se salvează după fiecare modificare oricum, deci întrebarea e doar o reamintire. Formularea aparține browserului.
 
 ### Aspect: vederea
 

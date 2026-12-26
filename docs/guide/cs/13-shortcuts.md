@@ -53,6 +53,7 @@ Nevíte, kde si o tlačítku nebo políčku přečíst? Nechte se k tomu zavést
 - {{ui:interactiveHelp.open}} otevře návod na této části v novém panelu. Část je tam barevně orámovaná od nadpisu až po konec, takže vidíte, kde začíná a končí.
 - Pokud o prvku návod nic neříká, okno to sdělí a nabídne {{ui:interactiveHelp.search}}.
 - [[Esc]] nebo další klepnutí na otazník režim ukončí. Na dotykové obrazovce nic nenajíždí: klepnutí na prvek okno otevře rovnou.
+- Okno {{ui:whatsNew.footerLink}} jde během tohoto režimu používat jako obvykle: můžete v něm posouvat, otevírat odkazy a zavřít ho. [[Esc]] zavře nejdřív okno a teprve potom ukončí režim.
 
 Okno se přesouvá za záhlaví jako ostatní. Program najde část podle názvu prvku - popisku tlačítka, názvu políčka - protože tento návod píše každé tlačítko tak, jak se jmenuje v programu. Hledá ho stejným vyhledáváním jako pole nahoře na každé stránce návodu, v jazyce, který používáte, a vše běží ve vašem prohlížeči.
 

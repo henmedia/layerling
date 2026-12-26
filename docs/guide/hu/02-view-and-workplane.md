@@ -274,9 +274,23 @@ A(z) {{ui:workspace.doubleClickOpensSketch}} azt állítja, hogy egy kihúzott v
 A(z) {{ui:workspace.objectSnap}} húzás közben más alakzatokhoz illeszti egy alakzat széleit és közepét; a jobb alsó rácsmenüben ugyanez a kapcsoló van. A(z) {{ui:workspace.cruise}} az új alakzatot az egérmutatón lógatja, és a mutató alatti lapra fekteti, mint a Cruise a Tinkercadben; kikapcsolva az új alakzat a tárgyasztal közepén jelenik meg. Bővebben a [Kijelölés és elrendezés](chapter:select-and-arrange) fejezetben.
 {{ui:workspace.snapHighlight}} (a rácsmenüben: {{ui:inspector.snapHighlight}}) vékony, átlátszó táblát állít minden olyan vonalra, amelyhez egy alakzat húzás vagy átméretezés közben hozzátapad, erősebben ott, ahol egy egész lap egy vonalba esik. Amíg be nem kapcsolod, ki van kapcsolva.
 
+{{ui:workspace.pasteCentered}}: A beillesztés a részeket a munkasík közepére teszi, és együtt rá is ejti őket, nem oda, ahonnan jöttek. Hasznos más programokból másolt részekhez, amelyek messze a tárgyasztaltól kerülhetnek.
+
+{{ui:workspace.moveAlongShapeAxes}}: Ha egy elforgatott vagy megdöntött alakzat van kijelölve, a nyílbillentyűk, a húzás, valamint a piros, a zöld és a fel/le fogantyú a saját tengelyei mentén mozgatja a rács helyett, a rózsaszín segédvonalak pedig az ugyanúgy elforgatott alakzatokhoz igazítják. Tartsd lenyomva a [[J]]-t, ha inkább a rács mentén mozgatnád.
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}}: Amíg egy elforgatott vagy megdöntött alakzat a saját tengelyei mentén mozog (lenyomott [[J]]-vel, vagy bekapcsolt {{ui:workspace.moveAlongShapeAxes}} beállítással), egy az alakzathoz igazított munkasík látszik. Ez csak segédlet: a munkasík és az új alakzatok helye nem változik.
+
 ### Kezelés: egér és kamera
 
 A(z) {{ui:workspace.zoomSpeed}} egy csúszka lassútól gyorsig: milyen gyorsan nagyít a görgő és az érintőpad; a nagyítás gombjai és billentyűi megtartják a saját kis lépéseiket. A(z) {{ui:workspace.panSpeed}} szintén csúszka lassútól gyorsig: milyen gyorsan követi a nézet az egeret eltoláskor; középen a megfogott pont a kurzor alatt marad. {{ui:workspace.cameraInertia}}: ha elengeded az egeret, a nézet még egy pillanatig forog vagy csúszik, és finoman lelassul. Kikapcsolva azonnal megáll, mint a Tinkercadben és a Fusion 360-ban.
+
+### Mentés és exportálás
+
+{{ui:workspace.stlAsDownload}}: A Chrome és az Edge minden alkalommal ugyanabba a fájlba írja az STL- vagy 3MF-fájlt. Kapcsold be, ha inkább egyszerű letöltést szeretnél: a böngésző ilyenkor számozza a fájlokat, név (1).stl, név (2).stl.
+
+{{ui:workspace.lylAsDownload}}: Egyes gépeken a Chrome és az Edge mentési ablaka nem ad vissza fájlt. Kapcsold be, hogy kimaradjon: az Exportálás > LYL, a [[Ctrl]]+[[S]] és a Mentés másként ilyenkor mindig a Letöltések mappába teszi a tervet.
+
+{{ui:workspace.confirmTabClose}}: Ha egy terv nyitva van, a lap bezárása vagy újratöltése előhozza a böngésző saját kérdését („Elhagyod a webhelyet?”). A terveid minden változtatás után mentődnek, így a kérdés csak emlékeztető. A szövege a böngészőé.
 
 ### Megjelenés: a nézet
 

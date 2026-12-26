@@ -53,6 +53,7 @@ Ne najdeš, kje prebrati o gumbu ali polju? Naj te program pripelje tja. Klikni 
 - {{ui:interactiveHelp.open}} odpre priročnik pri tem razdelku v novem zavihku. Tam je razdelek barvno obrobljen od naslova do konca, da vidiš, kje se začne in konča.
 - Če priročnik o elementu ne pove nič, okno to sporoči in ponudi {{ui:interactiveHelp.search}}.
 - [[Esc]] ali ponovno vprašaj konča način. Na zaslonu na dotik ni lebdenja: dotik elementa odpre okno takoj.
+- Okno {{ui:whatsNew.footerLink}} med tem načinom deluje kot običajno: lahko ga pomikaš, odpiraš povezave in ga zapreš. [[Esc]] najprej zapre to okno in šele nato konča način.
 
 Okno premakneš za naslovno vrstico kot druga. Program najde razdelek po imenu elementa - napisu na gumbu, imenu polja -, ker ta priročnik vsak gumb zapiše tako, kot se imenuje v programu. Išče ga z istim iskanjem kot polje na vrhu vsake strani priročnika, v jeziku, ki ga uporabljaš, in vse teče v tvojem brskalniku.
 

@@ -274,9 +274,23 @@ Widok szkicu ma własne kolory: {{ui:workspace.sketchBackground}} dla okna wokó
 {{ui:workspace.objectSnap}} sprawia, że krawędzie i środek kształtu przyciągają się podczas przeciągania do innych kształtów. Menu siatki w prawym dolnym rogu ma ten sam przełącznik. {{ui:workspace.cruise}} sprawia, że nowy kształt wisi na wskaźniku myszy i ląduje na ścianie pod nim, jak Cruise w Tinkercadzie. Po wyłączeniu nowy kształt pojawia się na środku płyty. Więcej w rozdziale [Zaznaczanie i rozmieszczanie](chapter:select-and-arrange).
 {{ui:workspace.snapHighlight}} (w menu siatki: {{ui:inspector.snapHighlight}}) sprawia, że podczas przeciągania lub zmiany rozmiaru na każdej linii, do której kształt się przyciąga, staje cienka, przezroczysta tafla, mocniejsza tam, gdzie wyrównała się cała ściana. Jest wyłączone, dopóki go nie włączysz.
 
+{{ui:workspace.pasteCentered}}: Wklejenie stawia części na środku płaszczyzny roboczej i opuszcza je na nią, razem, zamiast tam, skąd pochodzą. Przydaje się przy częściach skopiowanych z innych programów, które mogą wylądować daleko od płyty.
+
+{{ui:workspace.moveAlongShapeAxes}}: Gdy zaznaczony jest obrócony lub pochylony kształt, klawisze strzałek, przeciąganie oraz uchwyty czerwony, zielony i góra/dół przesuwają go wzdłuż jego własnych osi zamiast wzdłuż siatki, a różowe linie pomocnicze wyrównują go do kształtów obróconych tak samo. Przytrzymaj [[J]], aby zamiast tego przesuwać wzdłuż siatki.
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}}: Gdy obrócony lub pochylony kształt przesuwa się wzdłuż własnych osi (z przytrzymanym [[J]] albo z włączonym {{ui:workspace.moveAlongShapeAxes}}), wyświetlana jest płaszczyzna robocza wyrównana z kształtem. To tylko pomoc: płaszczyzna robocza i miejsce, w które trafiają nowe kształty, pozostają bez zmian.
+
 ### Sterowanie: mysz i kamera
 
 {{ui:workspace.zoomSpeed}} to suwak od wolno do szybko: jak szybko przybliżają kółko i touchpad. Przyciski i klawisze przybliżania zachowują własne małe kroki. {{ui:workspace.panSpeed}} to też suwak od wolno do szybko: jak szybko widok podąża za myszą przy przesuwaniu; w środku chwycony punkt zostaje pod kursorem. {{ui:workspace.cameraInertia}}: gdy puścisz mysz, widok jeszcze przez chwilę się obraca lub przesuwa i łagodnie zwalnia. Po wyłączeniu zatrzymuje się od razu, jak w Tinkercadzie i Fusion 360.
+
+### Zapis i eksport
+
+{{ui:workspace.stlAsDownload}}: Chrome i Edge za każdym razem zapisują STL/3MF do tego samego pliku. Włącz to, aby zamiast tego dostać zwykłe pobranie: przeglądarka numeruje wtedy pliki, nazwa (1).stl, nazwa (2).stl.
+
+{{ui:workspace.lylAsDownload}}: Na niektórych komputerach okno zapisu w Chrome i Edge nie zwraca żadnego pliku. Włącz to, aby je pominąć: Eksport > LYL, [[Ctrl]]+[[S]] i Zapisz jako zapisują wtedy projekt zawsze w folderze Pobrane.
+
+{{ui:workspace.confirmTabClose}}: Gdy projekt jest otwarty, zamknięcie albo przeładowanie karty wywołuje pytanie przeglądarki „Opuścić stronę?”. Projekty i tak zapisują się po każdej zmianie, więc to pytanie jest tylko przypomnieniem. Treść pytania pochodzi od przeglądarki.
 
 ### Wygląd: widok
 

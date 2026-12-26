@@ -53,6 +53,7 @@ Bir düğme veya alan hakkındaki açıklamayı nerede okuyacağınızı bulamı
 - {{ui:interactiveHelp.open}}, kılavuzu yeni bir sekmede doğrudan o bölümde açar. Orada bölüm, başlığından sonuna kadar renkli bir çerçeveyle vurgulanır; böylece nerede başlayıp nerede bittiğini görürsünüz.
 - Kılavuzda öğe hakkında bir bilgi yoksa, pencere bunu belirtir ve {{ui:interactiveHelp.search}} seçeneğini sunar.
 - [[Esc]] tuşuna basmak veya soru işaretine tekrar tıklamak bu moddan çıkar. Dokunmatik ekranda üzerine gelme (hover) yoktur: bir öğeye dokunmak pencereyi doğrudan açar.
+- {{ui:whatsNew.footerLink}} penceresi bu mod açıkken de her zamanki gibi çalışır: kaydırabilir, bağlantılarını açabilir ve kapatabilirsiniz. [[Esc]] önce bu pencereyi kapatır, moddan ancak ondan sonra çıkar.
 
 Pencere, diğer pencereler gibi başlık çubuğundan sürüklenerek taşınabilir. Program, ilgili bölümü öğenin adına göre — bir düğmedeki etiket, bir alanın adı — bulur; çünkü bu kılavuz her düğmeyi programda geçtiği adıyla yazar. Bunu, her kılavuz sayfasının üstündeki kutuyla aynı arama üzerinden, kullandığınız dilde arar ve tamamen tarayıcınızda çalışır.
 

@@ -53,6 +53,7 @@ Weet je niet waar je over een knop of een veld kunt lezen? Laat het programma je
 - {{ui:interactiveHelp.open}} opent de handleiding op die plek in een nieuw tabblad. Daar is het onderdeel met kleur omlijnd, van de kop tot het einde, zodat je ziet waar het begint en ophoudt.
 - Staat er niets over het element in de handleiding, dan zegt het venster dat en biedt het {{ui:interactiveHelp.search}} aan.
 - [[Esc]], of nog een keer het vraagteken, verlaat de modus. Op een aanraakscherm is er geen aanwijzen: een tik op een element opent het venster meteen.
+- Het venster {{ui:whatsNew.footerLink}} blijft gewoon bruikbaar terwijl de modus aanstaat: je kunt erin scrollen, de links openen en het sluiten. [[Esc]] sluit eerst dat venster en verlaat pas daarna de modus.
 
 Het venster verplaats je net als de andere aan zijn titelbalk. Het programma vindt het onderdeel via de naam van het element - het opschrift van een knop, de naam van een veld - omdat deze handleiding elke knop schrijft zoals hij in het programma heet. Het zoekt die op met dezelfde zoekfunctie als het zoekvak bovenaan elke pagina van de handleiding, in de taal die je gebruikt, en alles gebeurt in je browser.
 

@@ -53,6 +53,7 @@ Não encontras onde ler sobre um botão ou um campo? Deixa o programa levar-te a
 - {{ui:interactiveHelp.open}} abre o guia nessa secção num novo separador. Aí a secção fica contornada a cor, desde o título até ao fim, para que vejas onde começa e onde acaba.
 - Se o guia não disser nada sobre o elemento, a janela informa-o e apresenta {{ui:interactiveHelp.search}}.
 - [[Esc]], ou novamente o ponto de interrogação, sai do modo. Num ecrã tátil não existe passagem com o rato: um toque num elemento abre logo a janela.
+- A janela {{ui:whatsNew.footerLink}} continua a funcionar como habitualmente enquanto o modo está ativo: podes deslocar-te nela, abrir as ligações e fechá-la. [[Esc]] fecha primeiro essa janela e só depois sai do modo.
 
 A janela move-se pela barra de título como as outras janelas. O programa encontra a secção pelo nome do elemento - a legenda num botão, o nome de um campo - porque este guia escreve cada botão tal como se chama no programa. Procura-o na mesma pesquisa da caixa no topo de cada página do guia, no idioma que estás a usar, e funciona inteiramente no teu navegador.
 

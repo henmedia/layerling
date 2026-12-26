@@ -53,6 +53,7 @@ Nem találod, hol olvashatsz egy gombról vagy mezőről? Hadd vigyen oda a prog
 - A {{ui:interactiveHelp.open}} új lapon nyitja meg az útmutatót annál a résznél. Ott a rész színes körvonalat kap a címétől a végéig, így látod, hol kezdődik és hol ér véget.
 - Ha az útmutató semmit sem mond az elemről, az ablak jelzi, és felajánlja a {{ui:interactiveHelp.search}} lehetőséget.
 - Az [[Esc]] vagy ismét a kérdőjel kilép a módból. Érintőképernyőn nincs rámutatás: egy elemre koppintva azonnal megnyílik az ablak.
+- A(z) {{ui:whatsNew.footerLink}} ablak a mód közben is a szokásos módon használható: görgetheted, megnyithatod a hivatkozásait, és bezárhatod. Az [[Esc]] először ezt az ablakot zárja be, és csak utána lép ki a módból.
 
 Az ablak a címsoránál fogva mozgatható, mint a többi ablak. A program az elem neve alapján találja meg a részt – egy gomb felirata, egy mező neve alapján –, mert ez az útmutató minden gombot úgy ír, ahogy a programban hívják. Ugyanabban a keresőben keresi, mint az útmutató minden oldalának tetején lévő mező, az általad használt nyelven, és teljesen a böngésződben fut.
 

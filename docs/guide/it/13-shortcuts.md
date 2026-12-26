@@ -53,6 +53,7 @@ Non sai dove trovare le informazioni su un pulsante o un campo? Lascia che sia l
 - {{ui:interactiveHelp.open}} apre la guida in una nuova scheda direttamente alla sezione pertinente, evidenziata a colori dal titolo fino alla fine: puoi vedere subito dove inizia e dove termina.
 - Se la guida non contiene informazioni sull’elemento, la finestra te lo segnala e propone {{ui:interactiveHelp.search}}.
 - Premi [[Esc]] o fai di nuovo clic sul punto interrogativo per uscire dalla modalità. Sugli schermi tattili non c’è il passaggio del puntatore: tocca un elemento per aprire direttamente la finestra informativa.
+- La finestra {{ui:whatsNew.footerLink}} resta utilizzabile come sempre anche in questa modalità: puoi scorrerla, aprire i suoi link e chiuderla. [[Esc]] chiude prima questa finestra e solo dopo esce dalla modalità.
 
 Come le altre finestre, anche questa si sposta trascinandola dalla barra del titolo. L’applicazione trova la sezione in base al nome dell’elemento — l’etichetta di un pulsante o il nome di un campo — perché nella guida i pulsanti sono indicati con lo stesso nome usato nell’applicazione. La ricerca avviene con la stessa funzione disponibile in cima alle pagine della guida, nella lingua selezionata, e tutto funziona nel browser.
 

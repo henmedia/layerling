@@ -273,9 +273,23 @@ Skitsevisningen har sine egne farver: {{ui:workspace.sketchBackground}} for vind
 {{ui:workspace.objectSnap}} lader kantene og centrum af en form snappe til andre former, mens du trækker den; gittermenuen nederst til højre har den samme kontakt. {{ui:workspace.cruise}} får en ny form til at hænge ved musepegeren og lande på fladen under den, som Cruise i Tinkercad; slået fra dukker en ny form op i midten af pladen. Mere i [Valg og arrangering](chapter:select-and-arrange).
 {{ui:workspace.snapHighlight}} (i gittermenuen: {{ui:inspector.snapHighlight}}) lader en tynd, gennemsigtig rude stå på hver linje, en form fanges af, mens du trækker eller ændrer størrelsen, kraftigere hvor en hel flade flugter. Det er slået fra, indtil du slår det til.
 
+{{ui:workspace.pasteCentered}}: Når du indsætter, placeres delene sammen midt på arbejdsplanet og lægges ned på det, i stedet for at blive liggende, hvor de kom fra. Praktisk for dele kopieret fra andre programmer, som kan lande langt fra pladen.
+
+{{ui:workspace.moveAlongShapeAxes}}: Når en drejet eller vippet form er markeret, flytter piletasterne, træk og de røde, grønne og op/ned-håndtag den langs dens egne akser i stedet for langs gitteret, og de lyserøde hjælpelinjer justerer den efter former, der er drejet på samme måde. Hold [[J]] nede for at flytte langs gitteret i stedet.
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}}: Mens en drejet eller vippet form flyttes langs sine egne akser (med [[J]] holdt nede, eller med {{ui:workspace.moveAlongShapeAxes}} slået til), vises et arbejdsplan, der flugter med formen. Det er kun en hjælp: arbejdsplanet og stedet, hvor nye former havner, forbliver som de er.
+
 ### Betjening: mus og kamera
 
 {{ui:workspace.zoomSpeed}} er en skyder fra langsom til hurtig: hvor hurtigt hjulet og trackpad'en zoomer; zoomknapperne og tasterne beholder deres egne små trin. {{ui:workspace.panSpeed}} er også en skyder fra langsom til hurtig: hvor hurtigt visningen følger musen, når du flytter den; i midten bliver det punkt, du griber, under markøren. {{ui:workspace.cameraInertia}}: når du slipper musen, drejer eller flytter visningen sig videre et øjeblik og falder blødt af. Slået fra stopper den med det samme, som i Tinkercad og Fusion 360.
+
+### Gemme og eksportere
+
+{{ui:workspace.stlAsDownload}}: Chrome og Edge skriver en STL/3MF ind i den samme fil hver gang. Slå dette til for at få en almindelig download i stedet: browseren nummererer så filerne, navn (1).stl, navn (2).stl.
+
+{{ui:workspace.lylAsDownload}}: På nogle pc'er giver gem-vinduet i Chrome og Edge ingen fil tilbage. Slå dette til for at springe det over: Eksport > LYL, [[Ctrl]]+[[S]] og Gem som lægger så altid designet i mappen Overførsler.
+
+{{ui:workspace.confirmTabClose}}: Når et design er åbent, viser din browser sit eget spørgsmål, når du lukker fanen eller genindlæser den: „Vil du forlade denne side?“. Dine designs gemmes alligevel efter hver ændring, så spørgsmålet er blot en påmindelse. Formuleringen er browserens.
 
 ### Udseende: visningen
 

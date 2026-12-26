@@ -53,6 +53,7 @@ Nu găsești unde să citești despre un buton sau un câmp? Lasă programul să
 - {{ui:interactiveHelp.open}} deschide ghidul la acea secțiune într-o filă nouă. Acolo secțiunea este conturată cu culoare, de la titlu până la sfârșit, astfel încât vezi unde începe și unde se termină.
 - Dacă ghidul nu spune nimic despre element, fereastra spune acest lucru și oferă {{ui:interactiveHelp.search}}.
 - [[Esc]] sau din nou semnul de întrebare părăsește modul. Pe un ecran tactil nu există survolare: o atingere pe un element deschide fereastra imediat.
+- Fereastra {{ui:whatsNew.footerLink}} rămâne utilizabilă ca de obicei cât timp modul este activ: o poți derula, îi poți deschide linkurile și o poți închide. [[Esc]] închide întâi această fereastră și abia apoi părăsește modul.
 
 Fereastra se mută de bara ei de titlu, ca celelalte ferestre. Programul găsește secțiunea după numele elementului - eticheta de pe un buton, numele unui câmp - pentru că acest ghid scrie fiecare buton așa cum se numește în program. O caută în aceeași căutare ca și caseta din partea de sus a fiecărei pagini a ghidului, în limba pe care o folosești, și rulează în întregime în browserul tău.
 
