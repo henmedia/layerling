@@ -46,7 +46,7 @@ Fahre mit der Maus über einen Knopf, dann siehst du seinen Namen. Wenn du nicht
 
 ### Arbeitsbereich-Einstellungen
 
-{{ui:editor.workspaceSettings}} öffnet die Einstellungen der Arbeitsfläche: Einheit, Größe der Platte, Drucker, Raster, Farben, Licht und mehr. Mehr dazu in [Ansicht und Arbeitsebene](chapter:ansicht-und-arbeitsebene).
+{{ui:editor.workspaceSettings}} öffnet die Arbeitsbereich-Einstellungen: Einheit, Größe der Platte, Drucker, Raster, Farben, Licht und mehr. Mehr dazu in [Ansicht und Arbeitsebene](chapter:ansicht-und-arbeitsebene).
 
 ### Farbschema
 
