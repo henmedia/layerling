@@ -477,6 +477,7 @@ export function TopActionPanel({
       </header>
       {panel === "attachments" ? (
         <AttachmentsPanel
+          key={drawingProjectId ?? "none"}
           attachments={attachments}
           currentAttachments={currentAttachments}
           locked={attachmentsLocked}

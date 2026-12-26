@@ -12306,7 +12306,8 @@ function TagSideSwitch({ side, hasBack, backDisabled = false, onChange }: { side
  * lines are centred), the capitals' height, how deep the letters are sunk in and, if wanted, a colour that fills them.
  * Without any text the measures are greyed out.
  */
-export function TagBackFields({ back, layers, flush, font, followsTag, workspace, disabled, onChange, onInteractionActiveChange }: {
+export function TagBackFields({ shapeId, back, layers, flush, font, followsTag, workspace, disabled, onChange, onInteractionActiveChange }: {
+  shapeId?: string;
   back: TagBack | null;
   layers: TextLayer[];
   flush: TagFlush | null;
@@ -12329,6 +12330,15 @@ export function TagBackFields({ back, layers, flush, font, followsTag, workspace
     const normalized = value ? normalizeTagBack(value) : undefined;
     return normalized ? JSON.stringify({ ...normalized, font: undefined, clipped: undefined, fitted: undefined }) : "";
   };
+  useEffect(() => {
+    inFlightRef.current = [];
+    if (timer.current !== null) {
+      window.clearTimeout(timer.current);
+      timer.current = null;
+    }
+    setDraft(back?.text ?? "");
+    setKept({ size: back?.size ?? DEFAULT_BACK_SIZE, depth: back?.depth ?? DEFAULT_BACK_DEPTH, fill: back?.fill, ownFont: back?.ownFont });
+  }, [shapeId]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const incoming = backKey(back);
     const match = inFlightRef.current.indexOf(incoming);
@@ -12614,7 +12624,8 @@ function LogoLayerRow({ color, label, open, disabled, onToggle, onColor, onInter
  * A name tag's logo (Discussion #2604): closed while there is none. A file (SVG, or a picture traced as for the icon
  * tag) puts it beside the letters; its place and size, another file or none. Its colour is its row in the layers.
  */
-export function NameTagLogoFields({ logo, workspace, disabled, onChange, onInteractionActiveChange }: {
+export function NameTagLogoFields({ shapeId, logo, workspace, disabled, onChange, onInteractionActiveChange }: {
+  shapeId?: string;
   logo: TextLogo | undefined;
   workspace: WorkplaneWorkspaceSettings;
   disabled: boolean;
@@ -12626,9 +12637,14 @@ export function NameTagLogoFields({ logo, workspace, disabled, onChange, onInter
   const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const requestId = useRef(0);
-  useEffect(() => () => {
+  useEffect(() => {
     requestId.current += 1;
-  }, []);
+    setBusy(false);
+    setError("");
+    return () => {
+      requestId.current += 1;
+    };
+  }, [shapeId]);
   const read = (file: File) => {
     const token = ++requestId.current;
     setBusy(true);
@@ -12894,12 +12910,12 @@ function NameTagCard({
           {source.textCurved ? null : <TagSideSwitch side={tagSide.side} hasBack={Boolean(stack.back)} backDisabled={cableCut} onChange={tagSide.choose} />}
           {cableCut && !stack.back ? <p className="property-hint">{t("nameTag.cableBackNote")}</p> : null}
           {tagSide.side === "back" ? (
-            <TagBackFields back={stack.back} layers={layers} flush={stack.flush} font={source.font} followsTag workspace={workspace} disabled={disabled} onChange={(back) => onLayerText({ back, ...(back && source.textCable ? { cable: null } : {}) })} onInteractionActiveChange={onInteractionActiveChange} />
+            <TagBackFields key={shapeId} shapeId={shapeId} back={stack.back} layers={layers} flush={stack.flush} font={source.font} followsTag workspace={workspace} disabled={disabled} onChange={(back) => onLayerText({ back, ...(back && source.textCable ? { cable: null } : {}) })} onInteractionActiveChange={onInteractionActiveChange} />
           ) : (
             <>
               <ShapePropertyRows properties={properties} workspace={workspace} disabled={disabled} onInteractionActiveChange={onInteractionActiveChange} />
               {/* A logo beside the letters (Discussion #2604), for a straight line of letters only. */}
-              {textTakesLogo(source) ? <NameTagLogoFields logo={source.textLogo} workspace={workspace} disabled={disabled} onChange={(logo) => onLayerText({ logo })} onInteractionActiveChange={onInteractionActiveChange} /> : null}
+              {textTakesLogo(source) ? <NameTagLogoFields key={shapeId} shapeId={shapeId} logo={source.textLogo} workspace={workspace} disabled={disabled} onChange={(logo) => onLayerText({ logo })} onInteractionActiveChange={onInteractionActiveChange} /> : null}
             </>
           )}
           <LayerRows layers={layers} firstLabel={t("nameTag.letters")} logo={source.textLogo && textTakesLogo(source) ? { color: source.textLogo.color ?? DEFAULT_TEXT_LOGO_COLOR, onColor: (color) => onLayerText({ logo: { ...source.textLogo!, color } }) } : undefined} inlayDepth={stack.flush && layers.length > 1 ? flushDepthFor(stack.flush.depth, layers[layers.length - 1].height) : undefined} workspace={workspace} disabled={disabled} onChange={writeLayers} onInteractionActiveChange={onInteractionActiveChange} />
@@ -14072,13 +14088,21 @@ function IconTagCard({ shapeId, controls, layerSteps, workspace, disabled, onInt
     Boolean(patch.layers) && Object.keys(patch).every((key) => key === "layers") && layersOnlyRecolored(stack.layers, patch.layers!),
   );
   disabled = disabled || steps.held;
+  const replaceRunRef = useRef(0);
+  useEffect(() => {
+    replaceRunRef.current += 1;
+    setReplacing(false);
+    setReplaceError("");
+    return () => { replaceRunRef.current += 1; };
+  }, [shapeId]);
   const replace = (file: File) => steps.guard(() => replaceNow(file));
   const replaceNow = (file: File) => {
+    const run = ++replaceRunRef.current;
     setReplacing(true);
     setReplaceError("");
     onReplaceSvg(file)
-      .catch((reason) => setReplaceError(reason instanceof Error ? localizedError(reason.message) : String(reason)))
-      .finally(() => setReplacing(false));
+      .catch((reason) => { if (replaceRunRef.current === run) setReplaceError(reason instanceof Error ? localizedError(reason.message) : String(reason)); })
+      .finally(() => { if (replaceRunRef.current === run) setReplacing(false); });
   };
   const properties: ShapePropertyConfig[] = [
     // The finished width (Discussion #2059): the bottom layer's, without the key ring tab; the icon and the layers above give way to it.
@@ -14121,7 +14145,7 @@ function IconTagCard({ shapeId, controls, layerSteps, workspace, disabled, onInt
           />
           {controls.isTag ? <TagSideSwitch side={tagSide.side} hasBack={Boolean(stack.back)} onChange={tagSide.choose} /> : null}
           {tagSide.side === "back" && controls.isTag ? (
-            <TagBackFields back={stack.back} layers={stack.layers} flush={stack.flush} workspace={workspace} disabled={disabled} onChange={(back) => onLayer({ back })} onInteractionActiveChange={onInteractionActiveChange} />
+            <TagBackFields key={shapeId} shapeId={shapeId} back={stack.back} layers={stack.layers} flush={stack.flush} workspace={workspace} disabled={disabled} onChange={(back) => onLayer({ back })} onInteractionActiveChange={onInteractionActiveChange} />
           ) : (
             <>
               <button className="inspector-action-button" type="button" disabled={disabled || replacing} onClick={() => fileRef.current?.click()}>
@@ -14478,6 +14502,8 @@ export function VasePatternCard({
   const width = shape.width ?? shape.size;
   const depth = shape.depth ?? shape.size;
   const setVase = (patch: Partial<VaseSettings>) => applyVaseChange({ id: shape.id, width, depth, height: shape.height }, normalizeVaseSettings({ ...normalizeVaseSettings(vaseAsAsked({ id: shape.id, width, depth, height: shape.height, vase }).vase), ...patch }), (vasePatch) => onUpdate(vasePatch));
+  const setVaseRef = useRef(setVase);
+  setVaseRef.current = setVase;
   // One's own picture for the relief, from a file: drawn small and grey as a surface texture's own image is. It takes
   // the place of a text's picture, so the text goes.
   const loadPicture = async (file: File | undefined) => {
@@ -14489,7 +14515,7 @@ export function VasePatternCard({
       const picture = normalizeOwnPicture({ width: own.width, height: own.height, data: own.data });
       if (!picture) throw new Error("no picture");
       setPictureError("");
-      setVase({ patternImage: picture, patternText: "" });
+      setVaseRef.current({ patternImage: picture, patternText: "" });
     } catch (error) {
       if (pictureRequestId.current !== token) return;
       setPictureError(t("status.surfaceImageFailed", { error: localizedErrorDetail(error instanceof Error ? error.message : String(error)) }));
@@ -16814,12 +16840,17 @@ export function GroupHolesCard({
     if (!draggingRef.current) send();
   };
   useEffect(() => {
+    if (draggingRef.current) return;
     setDraftAll(null);
     setDraftOne(null);
     setDraftCircle(null);
   }, [shape]);
   useEffect(() => {
+    draggingRef.current = false;
     pendingRef.current = null;
+    setDraftAll(null);
+    setDraftOne(null);
+    setDraftCircle(null);
   }, [shape.id]);
   if (!holes.length) return null;
   const allSame = holes.every((hole) => Math.abs(hole.diameter - holes[0].diameter) < 1e-3);
