@@ -130,7 +130,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_cookie_cutter` | face o tăietoare de biscuiți din obiecte: un perete cu muchie tăietoare și un guler în jurul conturului oglindit (Cookie cutter) |
 | `layerling_flexi_joints` | taie un corp plat în zale cu articulații printate pe loc, care se mișcă în lateral sau se pliază în sus și în jos (Flexi joints) |
 | `layerling_make_lid` | face un capac pentru un corp deschis în partea de sus: introdus, peste margine sau plat, cu potrivirea pe care o alegi și cu magneți dacă vrei (Lid) |
-| `layerling_make_mold` | face o matriță sau o ștanță dintr-un model: o matriță în două părți pentru turnare (și în patru părți, turnată prin linia de îmbinare, cu o gaură pentru fitil), o cutie de turnare pentru silicon, o matriță-piele din silicon cu carcasa ei, o matriță cu miez pentru un vas, două carcase în care se toarnă jumătățile unei matrițe, o matriță de ipsos din bucăți pentru turnarea barbotinei cu cutii tipărite în care se toarnă, o matriță deschisă sau un poanson și o matriță pentru tablă; răspunde cu ce trebuie amestecat (Mold & die) |
+| `layerling_make_mold` | face o matriță sau o ștanță dintr-un model: o matriță în două părți pentru turnare (și în patru părți, turnată prin linia de îmbinare, cu o gaură pentru fitil), o cutie de turnare pentru silicon, o matriță-piele din silicon cu carcasa ei, o matriță cu miez pentru un vas, două carcase în care se toarnă jumătățile unei matrițe, o matriță de ipsos din bucăți pentru turnarea barbotinei cu cutii tipărite în care se toarnă, o matriță deschisă sau o ștanță și o matriță pentru tablă; răspunde cu ce trebuie amestecat (Matriță și ștanță) |
 | `layerling_make_cable_channel` | trece un canal rotund pentru un cablu prin corp, de la o intrare la o ieșire, găsindu-și singur drumul cu curbe line (Cable channel) |
 | `layerling_loft_sketches` | unește două corpuri din schiță într-o tranziție de la un contur la celălalt (Loft sketches) |
 | `layerling_separate_parts` | desparte o formă în părțile ei libere, un corp din schiță într-un corp pentru fiecare contur |
@@ -140,7 +140,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_change_edge_treatment` | dă o altă dimensiune unei teșituri sau rotunjiri pe care corpul o are deja; cele mai noi sunt refăcute |
 | `layerling_hollow_object` | scobește un corp cu un perete uniform |
 | `layerling_cut_out` | decupează un corp din altul ca să se potrivească: piesa rămâne, o copie mărită cu jocul este scăzută din celălalt corp; cu `keepBoth` piesa este o formă de tăiere, iar corpul este tăiat în două bucăți pe loc |
-| `layerling_punch` | ștanțează conturul unui corp, privit de-a lungul lui x, y sau z, direct prin altul; poansonul rămâne și nu trebuie să-l atingă |
+| `layerling_punch` | ștanțează conturul unui corp, privit de-a lungul lui x, y sau z, direct prin altul; ștanța rămâne și nu trebuie să-l atingă |
 | `layerling_offset_object` | construiește jocul unei potriviri presate: mărește sau micșorează un corp, ori adaugă copia mărită ca gaură, ori mută doar laturile |
 | `layerling_list_faces` | listează fețele unui corp exact |
 | `layerling_delete_faces` | șterge fețe și închide golul |
@@ -196,14 +196,14 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_measure_angle` | măsoară un unghi ca raportorul: la colțul a trei puncte, între două fețe plate sau al unei linii față de axe, și îl arată în vizualizare |
 | `layerling_saved_view` | salvează vizualizarea curentă sub tasta 7, 8, 9 sau 0 și revine la ea, ca Shift+tastă și tasta (doar vizualizarea); setează și vizualizarea de start a proiectelor noi; cu frame, apropie sau depărtează vizualizarea până când obiectele date, sau toate cele vizibile, o umplu, ca F |
 | `layerling_build_plates` | listează, adaugă, denumește, ordonează și elimină platformele de printare, mută obiecte pe o platformă și le aranjează pe platforme, ca bara de platforme |
-| `layerling_clear_history` | șterge definitiv toți pașii de anulare, ca butonul „Delete history” din vederea Istoric; are nevoie de `confirm: true` |
+| `layerling_clear_history` | șterge definitiv toți pașii de anulare, ca butonul „Șterge istoricul” din vederea Istoric; are nevoie de `confirm: true` |
 | `layerling_delete_history_steps` | șterge definitiv stări individuale din istoric, niciodată pe cea curentă, ca coșul de lângă un pas din lista vederii Istoric; are nevoie de `steps` și `confirm: true` |
 | `layerling_list_backups` | listează copiile de siguranță automate (Earlier versions) ale proiectului deschis sau, cu `all: true`, ale fiecărui proiect din acest browser |
 | `layerling_open_backup` | deschide o copie de siguranță după `id` ca proiect nou, niciodată legat de fișierul original |
 | `layerling_set_history_view` | privește înapoi la o stare anterioară a proiectului, ca vederea Istoric (proiectul real rămâne neatins; uneltele de modificare răspund cu o eroare până când este închisă) |
-| `layerling_restore_from_history` | readuce obiecte (și părți din interiorul grupurilor) dintr-o stare anterioară în proiect, ca copii, ca „Bring into design” din vederea Istoric - un singur pas pe care anularea îl poate desface |
-| `layerling_export_section_svg` | returnează conturele de pe un plan de secțiune ca SVG la 1:1, din aceleași corpuri ca exportul |
-| `layerling_sketch_from_section` | face o schiță din conturele de pe un plan de secțiune, așezată pe tăietură: deschisă în editor pentru modificare sau construită direct într-un corp de o înălțime dată |
+| `layerling_restore_from_history` | readuce obiecte (și părți din interiorul grupurilor) dintr-o stare anterioară în proiect, ca copii, ca „Adu în proiect” din vederea Istoric - un singur pas pe care anularea îl poate desface |
+| `layerling_export_section_svg` | returnează contururile de pe un plan de secțiune ca SVG la 1:1, din aceleași corpuri ca exportul |
+| `layerling_sketch_from_section` | face o schiță din contururile de pe un plan de secțiune, așezată pe tăietură: deschisă în editor pentru modificare sau construită direct într-un corp de o înălțime dată |
 | `layerling_sketch_from_face` | face o schiță din conturul unei laturi plate a unui obiect, cu găurile incluse, așezată pe acea latură: deschisă în editor pentru modificare sau construită direct într-un corp de o înălțime dată |
 | `layerling_sketch_from_outline` | face o schiță din conturul unor obiecte întregi, văzute direct spre planul de lucru curent, așezată pe el: deschisă în editor pentru modificare sau construită direct într-un corp de o înălțime dată |
 | `layerling_export_drawing` | face desenul de atelier al exportului „2D”: trei vederi la 1:1 pe o coală ISO, cu dimensiunile totale și un tabel al alezajelor rotunde, ca text SVG sau PDF |

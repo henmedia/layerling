@@ -238,4 +238,4 @@ Cu {{ui:braille.plate}} activată (implicit), punctele stau pe o placă plană (
 
 Pentru a proteja standardul braille, mânerele de dimensiune nu întind niciodată punctele: cu {{ui:braille.plate}} activată, tragerea sau introducerea lățimii ori adâncimii modifică doar placa pe acea axă (niciodată mai mică decât grila de puncte, punctele rămânând centrate), iar mânerul de înălțime modifică doar {{ui:braille.plateThickness}}. Editarea {{ui:braille.text}} păstrează dimensiunea personalizată a plăcii cât timp punctele încap și o mărește la nevoie; modificarea {{ui:braille.margin}} revine la o bordură uniformă pe toate cele patru laturi. Cu {{ui:braille.plate}} dezactivată, nu se afișează mânere de dimensiune. Până la 1200 de puncte, corpul este un solid CAD exact cu cupole sferice, astfel încât exportul STEP și uneltele pentru muchii funcționează direct.
 
-> **Sfat:** Imprimă cu o duză de 0,4 mm și așază placa plat pe patul de imprimare cu punctele în sus — așa ies cele mai fine și mai ușor de citit cupole.
+> **Sfat:** Imprimă cu o duză de 0,4 mm și așază placa plat pe platforma de printare cu punctele în sus — așa ies cele mai fine și mai ușor de citit cupole.
