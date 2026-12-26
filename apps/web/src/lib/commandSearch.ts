@@ -190,7 +190,9 @@ export function searchCommands<T extends SearchableCommand>(commands: readonly T
       if (score === 0) return;
       total += score;
     }
-    scored.push({ command, score: command.yields ? total - YIELD : total, index });
+    // A word inside a longer one, as in the scripts without spaces, still beats a group name (Antigravity round 2).
+    const score = command.yields && total > tokens.length ? Math.max(tokens.length + 0.5, total - YIELD) : total;
+    scored.push({ command, score, index });
   });
   return scored
     .sort((a, b) => b.score - a.score || Number(b.command.enabled !== false) - Number(a.command.enabled !== false) || a.index - b.index)

@@ -124,6 +124,13 @@ describe("the step commands", () => {
     expect(found("pan left")).toContain("step-view-pan-left");
   });
 
+  it("stay ahead of mere group hits where the words of a label are not spaced", () => {
+    for (const [label, group, query] of [["转动视图：← 15°", "视图与工作平面", "视图"], ["หมุนมุมมอง: ←", "มุมมองและระนาบงาน", "มุมมอง"]]) {
+      const listed = [{ id: "other", label: "X", group }, { id: "step", label, group, yields: true }];
+      expect(searchCommands(listed, query).map(({ id }) => id)).toEqual(["step", "other"]);
+    }
+  });
+
   it("count the axes as the interface does: Y away from the viewer, Z up", () => {
     const plate = horizontalPlacementWorkplane();
     expect(stepAxisVector("X", plate).toArray()).toEqual([1, 0, 0]);
