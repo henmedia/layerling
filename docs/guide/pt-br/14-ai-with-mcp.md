@@ -162,6 +162,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_estimate_print` | estima volume, peso e filamento para a seleção ou para o projeto inteiro: para um corpo maciço e como estimativa com paredes e preenchimento, como a janela de exportação |
 | `layerling_check_clearance` | verifica antes de imprimir quais peças se sobrepõem, se tocam ou ficam mais próximas que uma folga mínima (Verificar folga), inclusive as peças separadas de um objeto |
 | `layerling_printer_play` | lê, define ou limpa a folga da impressora ({{ui:workspace.printerPlay}} nas configurações) e coloca o teste de encaixe que a mede |
+| `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_check_print` | verifica antes de imprimir o que daria errado: paredes finas demais para o bico, peças flutuando, pouco contato com a mesa, saliências e malhas abertas (Verificar impressão) |
 | `layerling_check_layers` | corta a impressão em camadas e lista camada por camada o que daria errado: saliências, pontos sem apoio, pontes, paredes finas, pequenas ilhas, uma peça dentro da mesa (Análise de impressão) |
 | `layerling_split_bolt` | divide um parafuso ou barra roscada ao comprido pelo eixo e deita as duas metades sobre as faces cortadas para impressão, opcionalmente com pinos de centralização |

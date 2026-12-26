@@ -508,6 +508,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 - {{ui:brick.studs}}：{{ui:brick.studs.none}} はタイル、{{ui:brick.studs.center}} はずらしプレートになります。{{ui:brick.hollow}} は下のポッチをつかむチューブを付けます。オフにすると、基礎板のように裏面が詰まります。
 - {{ui:brick.scale}}：{{ui:brick.scale.large}} はすべてを 2 倍に、{{ui:brick.scale.mini}} は半分にします。
 - {{ui:brick.play}} はお使いのプリンターに合わせてはめ合いを調整します。まず 2 × 2 のブロックを印刷し、お持ちのブロックに試してください。きつい場合は 0.05 上げ、ゆるい場合は下げます。{{ui:brick.playForAll}}：{{ui:brick.playForAllHint}}
+- {{ui:workspace.fitTestMake}}：{{ui:brick.fitTestHint}}
 
 枠は設定に従います。枠をドラッグしたりサイズを入力したりすると、最も近い整数個のポッチとプレートに合うため、パーツは決して引き伸ばされず他のブロックにもそのままはまります。ブロックはポッチを上にして、サポートなしで印刷してください。
 

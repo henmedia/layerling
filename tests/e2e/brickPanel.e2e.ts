@@ -27,14 +27,14 @@ afterEach(() => {
   root = null;
 });
 
-function mount(assetId = "brick", fields: Partial<WorkplaneShape> = {}, onUpdate: (patch: Partial<WorkplaneShape>) => void = () => {}, onBrickFitForAll?: (fit: number) => void) {
+function mount(assetId = "brick", fields: Partial<WorkplaneShape> = {}, onUpdate: (patch: Partial<WorkplaneShape>) => void = () => {}, onBrickFitForAll?: (fit: number) => void, onMakeBrickFitTest?: (scale: string) => void) {
   const asset = libraryShapeAssets.find((entry) => entry.id === assetId)!;
   const shape = { ...makeShapeFromAsset(asset, { x: 0, z: 0, elevation: 0 }), ...fields } as WorkplaneShape;
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
   act(() => {
-    root!.render(createElement(ShapeInspector, { shape, snap: DEFAULT_SNAP_GRID, snapOpen: false, workspace: DEFAULT_WORKPLANE_WORKSPACE, onUpdate, onBrickFitForAll, onSnapChange: () => {}, onSnapOpenChange: () => {} }));
+    root!.render(createElement(ShapeInspector, { shape, snap: DEFAULT_SNAP_GRID, snapOpen: false, workspace: DEFAULT_WORKPLANE_WORKSPACE, onUpdate, onBrickFitForAll, onMakeBrickFitTest, onSnapChange: () => {}, onSnapOpenChange: () => {} }));
   });
   return { panel: container, shape };
 }
@@ -71,6 +71,17 @@ describe("the building brick in the settings panel", () => {
     expect(fits).toEqual([0.15]);
     act(() => root?.unmount());
     expect(button(mount("brick", { locked: true }, () => {}, () => {}).panel)!.disabled).toBe(true);
+    act(() => root?.unmount());
+    expect(button(mount().panel)).toBeNull();
+  });
+
+  it("makes the brick fit test in the brick's own scale, from a locked brick too (Discussion #2995)", () => {
+    const scales: string[] = [];
+    const button = (panel: HTMLElement) => panel.querySelector<HTMLButtonElement>("[data-testid=brick-fit-test]");
+    const { panel } = mount("brick", { brickScale: "large", locked: true }, () => {}, undefined, (scale) => scales.push(scale));
+    expect(button(panel)!.textContent).toBe("Make fit test");
+    act(() => button(panel)!.click());
+    expect(scales).toEqual(["large"]);
     act(() => root?.unmount());
     expect(button(mount().panel)).toBeNull();
   });

@@ -508,6 +508,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - {{ui:brick.studs}}：{{ui:brick.studs.none}} 得到平滑板，{{ui:brick.studs.center}} 得到錯位板。{{ui:brick.hollow}} 產生抓住下方凸點的圓管；關閉後底面是實心的，和底板一樣。
 - {{ui:brick.scale}}：{{ui:brick.scale.large}} 把一切放大一倍，{{ui:brick.scale.mini}} 縮小一半。
 - {{ui:brick.play}} 讓配合適應你的印表機：先列印一塊 2 × 2 的磚，在你已有的積木上試一試。太緊就增加 0.05，太鬆就減小。{{ui:brick.playForAll}}：{{ui:brick.playForAllHint}}
+- {{ui:workspace.fitTestMake}}：{{ui:brick.fitTestHint}}
 
 外框跟隨設定。拖曳外框或輸入尺寸會取最接近的整顆凸點和整層薄板，因此零件永遠不會被拉伸，依然適配其他積木。列印時凸點朝上，無需支撐。
 

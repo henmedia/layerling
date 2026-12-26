@@ -403,9 +403,10 @@ import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
 import { cagedLadderUpdatePatch } from "@/lib/cagedLadderEdit";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
-import { BRICK_CHANGE_KEYS, brickIsCutter, normalizeBrickType } from "@/lib/brick";
+import { BRICK_CHANGE_KEYS, BRICK_SCALES, brickIsCutter, normalizeBrickType, type BrickScale } from "@/lib/brick";
 import { brickCreatePatch, brickUpdatePatch } from "@/lib/brickEdit";
 import { withKeptBrickFit } from "@/lib/brickFit";
+import { brickFitTestBricks, brickFitTestShape } from "@/lib/brickFitTest";
 import { BRAILLE_KEYS, normalizeBrailleGrade } from "@/lib/braille";
 import { brailleCreatePatch, brailleUpdatePatch, fillMissingGrade2BrailleCells, hasMissingGrade2BrailleCells, missingGrade2BrailleKey } from "@/lib/brailleEdit";
 import { isLiblouisLoaded, loadLiblouis, onLiblouisReady } from "@/lib/brailleLiblouis";
@@ -22624,15 +22625,15 @@ export function LayerlingEditor({
   placeEnergyChainRef.current = placeEnergyChain;
 
   /**
-   * The fit test (fitTest.ts) that measures the printer's play: on the plate new shapes land on, in front of what stands
-   * there already when its middle is taken, selected. The settings window's button and the MCP tool place it; it returns
-   * the new bundle, or why it could not be made, as the notice says it.
+   * A test piece made by `build`: on the plate new shapes land on, in front of what stands there already when its middle
+   * is taken, selected, `added` said when it is there. It returns the new bundle, or why it could not be made, as the
+   * notice says it.
    */
-  const placeFitTest = useCallback(async (pinBase?: boolean): Promise<{ shape: WorkplaneShape } | { error: string }> => {
+  const placeTestPiece = useCallback(async (build: () => Promise<WorkplaneShape>, added: string): Promise<{ shape: WorkplaneShape } | { error: string }> => {
     const sourceProjectId = projectInfoRef.current.projectId;
     setNotice(t("fitTest.building"), true);
     try {
-      const built = await wholeOnThePage(() => fitTestShape(workspaceSettingsRef.current.booleanTriangleLimit, undefined, { base: pinBase ?? fitTestPinBaseChosen() }));
+      const built = await wholeOnThePage(build);
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return { error: t("fitTest.failed") };
       if (droppedUnderHistory(sourceProjectId)) return { error: t("status.historyViewBlocksEdits") };
       // Always on the plate, never on a face the workplane was set on: it is printed as it lies.
@@ -22641,7 +22642,7 @@ export function LayerlingEditor({
       const taken = shapesRef.current.filter((shape) => !shape.hidden && !isNonSolidShape(shape)).map((shape) => meshAabb(shape));
       const spot = fitTestSpot({ width: built.width, depth: built.depth }, origin, taken);
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, base, { ...origin, x: spot.x, z: spot.z }) });
-      if (!commitShapes([...shapesRef.current, shape], [shape.id], t("status.fitTestAdded"))) {
+      if (!commitShapes([...shapesRef.current, shape], [shape.id], added)) {
         return { error: commitRefusalRef.current ?? t("fitTest.failed") };
       }
       return { shape };
@@ -22653,6 +22654,22 @@ export function LayerlingEditor({
       return { error: message };
     }
   }, [droppedUnderHistory, buildPlates, commitShapes, setNotice]);
+
+  /** The fit test (fitTest.ts) that measures the printer's play: the settings window's button and the MCP tool place it. */
+  const placeFitTest = useCallback(
+    (pinBase?: boolean) => placeTestPiece(() => fitTestShape(workspaceSettingsRef.current.booleanTriangleLimit, undefined, { base: pinBase ?? fitTestPinBaseChosen() }), t("status.fitTestAdded")),
+    [placeTestPiece],
+  );
+
+  /** The fit test for building bricks (brickFitTest.ts, Discussion #2995): the brick panel's button and the MCP tool place it. */
+  const placeBrickFitTest = useCallback(
+    (scale: BrickScale) =>
+      placeTestPiece(
+        () => brickFitTestShape(workspaceSettingsRef.current.booleanTriangleLimit, scale),
+        t("status.brickFitTestAdded", { field: t("brick.play"), button: t("brick.playForAll") }),
+      ),
+    [placeTestPiece],
+  );
 
   /** The SBC board card: another board, clearance or reach, made again where the selected board stands. */
   const regenerateSelectedSbcBoard = useCallback(async (settings: SbcBoardSettings) => {
@@ -26858,6 +26875,18 @@ export function LayerlingEditor({
         };
       }
 
+      if (command.action === "brick_fit_test") {
+        // The fit test for building bricks, as the brick panel's button places it (brickFitTest.ts, Discussion #2995).
+        if (params.brickScale !== undefined && !BRICK_SCALES.includes(params.brickScale as BrickScale)) throw new Error(`brickScale must be one of ${BRICK_SCALES.join(", ")}`);
+        const made = await placeBrickFitTest((params.brickScale as BrickScale | undefined) ?? "normal");
+        if ("error" in made) throw new Error(made.error);
+        const pieces = made.shape.groupedShapes ?? [];
+        return {
+          object: mcpShapeSummary(made.shape),
+          bricks: brickFitTestBricks().map(({ fit, label }, index) => ({ id: pieces[index]?.id ?? null, brickPlay: fit, label })),
+        };
+      }
+
       if (command.action === "layer_icon") {
         const svg = typeof params.svg === "string" && params.svg.trim() ? params.svg : null;
         const id = typeof params.id === "string" ? params.id : null;
@@ -29823,6 +29852,7 @@ export function LayerlingEditor({
     }
   }, [
     placeFitTest,
+    placeBrickFitTest,
     holePatternGroup,
     alignSizeLimit,
     buildSectionSvg,
@@ -33677,6 +33707,7 @@ export function LayerlingEditor({
           onDropMyShape={historyViewState || presentationOn ? undefined : (id, point) => void insertMyShape(id, point).catch(noticeError)}
           onDropFiles={historyViewState || presentationOn ? undefined : (files) => void dropFiles(files)}
           onMakeFitTest={() => void placeFitTest()}
+          onMakeBrickFitTest={(scale) => void placeBrickFitTest(scale)}
           onAlignAnchorChange={chooseAlignAnchor}
           onAlignPreview={previewAlignSelection}
           onAlignPreviewClear={clearAlignPreview}

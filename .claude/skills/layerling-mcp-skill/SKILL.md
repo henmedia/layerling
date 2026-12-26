@@ -142,7 +142,7 @@ Body features
 - `make_exact` (mesh to exact CAD body), `simplify_mesh` (fewer triangles).
 
 Checking and measuring
-- `check_print`, `check_layers`, `show_overhangs`, `check_clearance`, `printer_play`, `estimate_print`.
+- `check_print`, `check_layers`, `show_overhangs`, `check_clearance`, `printer_play`, `brick_fit_test` (six small bricks, each with another `brickPlay` and its number, to print and try), `estimate_print`.
 - `measurements` (tape measure), `measure_angle` (protractor), `measure_section`.
 - `add_reference_points`, `list_reference_points`, `remove_reference_points` - marks in space, never printed.
 - `add_guide_lines`, `list_guide_lines`, `remove_guide_lines` - non-printing snap lines along edges or coordinates.

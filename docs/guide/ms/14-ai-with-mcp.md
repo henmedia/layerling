@@ -162,6 +162,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_estimate_print` | menganggarkan isi padu, berat dan filamen bagi pilihan atau keseluruhan reka bentuk: untuk jasad pepejal, dan sebagai anggaran kasar dengan dinding dan pengisian seperti tetingkap eksport |
 | `layerling_check_clearance` | menyemak sebelum mencetak bahagian mana yang bertindih, bersentuhan atau menghampiri kurang daripada jurang minimum (Semak kelegaan), termasuk bahagian berasingan bagi satu objek |
 | `layerling_printer_play` | membaca, menetapkan atau mengosongkan kelonggaran pencetak ({{ui:workspace.printerPlay}} dalam tetapan) dan meletakkan ujian padanan yang mengukurnya |
+| `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_check_print` | menyemak sebelum mencetak perkara yang mungkin bermasalah: dinding terlalu nipis untuk muncung, bahagian terapung, sentuhan kecil dengan plat, juluran dan jejaring terbuka (Semakan cetakan) |
 | `layerling_check_layers` | memotong cetakan kepada lapisan dan menyenaraikan perkara yang mungkin bermasalah lapisan demi lapisan: juluran, tempat tanpa sokongan, jambatan, dinding nipis, pulau kecil, bahagian di dalam plat (Analisis cetakan) |
 | `layerling_split_bolt` | membelah skru atau rod berbebenang secara memanjang melalui paksinya dan membaringkan kedua-dua belah di atas permukaan potongannya untuk cetakan, secara pilihan dengan pin pemusat |

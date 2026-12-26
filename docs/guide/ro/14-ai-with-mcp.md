@@ -162,6 +162,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_estimate_print` | estimează volumul, greutatea și filamentul pentru selecție sau pentru tot proiectul: pentru un corp plin și, ca estimare aproximativă, cu pereți și umplere, ca fereastra de export |
 | `layerling_check_clearance` | verifică înainte de printare ce piese se suprapun, se ating sau se apropie mai mult decât un spațiu minim (Check clearance), inclusiv piesele separate ale unui singur obiect |
 | `layerling_printer_play` | citește, setează sau șterge jocul imprimantei ({{ui:workspace.printerPlay}} din setări) și plasează testul de potrivire care îl măsoară |
+| `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_check_print` | verifică înainte de printare ce ar putea merge prost: pereți prea subțiri pentru duză, piese plutitoare, contact mic cu platforma, surplombe și plase deschise (Print check) |
 | `layerling_check_layers` | taie printarea în straturi și listează strat cu strat ce ar putea merge prost: surplombe, locuri fără suport, punți, pereți subțiri, insule mici, o piesă în platformă (Print analysis) |
 | `layerling_split_bolt` | desparte un șurub sau o tijă filetată pe lungime, prin axa ei, și pune ambele jumătăți pe fețele lor de tăiere pentru printare, opțional cu coloane de centrare |

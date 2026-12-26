@@ -2952,6 +2952,17 @@ export const tools = [
     },
   },
   {
+    name: "layerling_brick_fit_test",
+    description: "Place the fit test for building bricks, as \"Make fit test\" in a brick's settings does (Discussion #2995): six bricks of 2 x 2 studs (mini scale: 4 x 2), each drawn with another fit (brickPlay -0.05, 0, 0.05, 0.10, 0.15 and 0.20 mm) and with that number raised on its front, in one bundle, selected, on the plate new shapes land on, in front of what stands there. Printed studs up without supports and tried on bricks the person has, the number on the brick that holds best is the brickPlay for this printer. Bricks already in the design do not change. Returns object and bricks (id, brickPlay and label of each).",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        brickScale: { type: "string", enum: ["normal", "large", "mini"], description: "The scale of the bricks to test for. Default normal." },
+      },
+    },
+  },
+  {
     name: "layerling_check_print",
     description: "Check what would go wrong when printing, as the editor's Print check does: thin walls (below two lines of the nozzle, so 0.8 mm with a 0.4 mm nozzle: the slicer leaves them out or prints them weak), floating parts (touching neither the plate nor another part within 0.05 mm, printed in the air), small contact with the plate (less than 0.5 mm² of footprint per mm of height: a sphere, a cone on its tip), overhangs (the figures of Show overhangs at its angle) and imported meshes with open or non-manifold edges. Takes ids, else the selection, else every visible body, as an export does; overlapping bodies are joined first, as the slicer joins them. Changes nothing. Returns minimumWallMm, warnings (how many of the five checks found something), thinWalls (thinnestMm, areaMm2, places with id, name and `at`), floating, smallContact, overhangs, openMeshes, pieces and unchecked.",
     inputSchema: {
