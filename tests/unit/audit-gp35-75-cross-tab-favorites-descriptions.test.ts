@@ -113,4 +113,57 @@ describe("Audit gp35-75: cross-tab sync of design favourites and descriptions", 
     );
     expect(alphaBtn?.getAttribute("aria-description")).toBe("cross-tab-note");
   });
+
+  it("keeps favourites in memory when localStorage is emptied and writes all of them back on the next star", async () => {
+    const now = Date.now();
+    window.localStorage.setItem("layerling.language", "en");
+    window.localStorage.setItem("layerling.welcomeHidden", "1");
+    window.localStorage.setItem("layerling.lostDesignsLookedFor", String(now));
+    window.localStorage.setItem("layerling.designFolders", "[]");
+    window.localStorage.setItem(DESIGN_FAVORITES_STORAGE_KEY, JSON.stringify({ browser: ["p-a", "p-b"], server: [] }));
+    window.localStorage.setItem("layerling.projects", JSON.stringify([
+      { id: "p-a", name: "Alpha", createdAt: now - 3000, updatedAt: now - 3000, shapes: 1, accent: "cyan", revision: 1 },
+      { id: "p-b", name: "Beta", createdAt: now - 2000, updatedAt: now - 2000, shapes: 2, accent: "green", revision: 1 },
+      { id: "p-c", name: "Gamma", createdAt: now - 1000, updatedAt: now - 1000, shapes: 3, accent: "gold", revision: 1 },
+    ]));
+
+    const dom = await mountHome();
+    const favTitles = () => [...dom.querySelectorAll(".dashboard-favorites .project-card-title")].map((e) => e.textContent);
+    expect(favTitles()).toEqual(["Beta", "Alpha"]);
+
+    // Another tab clears localStorage completely (key === null).
+    window.localStorage.clear();
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", { key: null }));
+    });
+    expect(favTitles()).toEqual(["Beta", "Alpha"]);
+
+    // Starring Gamma must keep Alpha and Beta alongside Gamma rather than writing only ["p-c"].
+    const starCard = (name: string) => {
+      const card = [...dom.querySelectorAll(".project-grid .project-card")].find(
+        (c) => c.querySelector(".project-card-title")?.textContent === name,
+      )!;
+      act(() => {
+        card.querySelector<HTMLButtonElement>(".project-menu-trigger")!.click();
+      });
+      act(() => {
+        dom.querySelector<HTMLButtonElement>(".project-card-menu button")!.click();
+      });
+    };
+    starCard("Gamma");
+    expect(readDesignFavorites().browser).toEqual(["p-a", "p-b", "p-c"]);
+
+    // Even without a storage event, a missing key on the next toggle keeps in-memory favourites.
+    window.localStorage.removeItem(DESIGN_FAVORITES_STORAGE_KEY);
+    starCard("Gamma");
+    expect(readDesignFavorites().browser).toEqual(["p-a", "p-b"]);
+
+    // Explicitly clearing the last star in another tab (valid empty JSON, not null) still syncs to empty.
+    const emptyPayload = JSON.stringify({ browser: [], server: [] });
+    window.localStorage.setItem(DESIGN_FAVORITES_STORAGE_KEY, emptyPayload);
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", { key: DESIGN_FAVORITES_STORAGE_KEY, newValue: emptyPayload }));
+    });
+    expect(favTitles()).toEqual([]);
+  });
 });

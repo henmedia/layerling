@@ -96,13 +96,22 @@ function safeBrowserStorage(): Storage | null {
   }
 }
 
+export function parseDesignFavorites(raw: string | null | undefined): DesignFavorites | null {
+  if (typeof raw !== "string" || !raw) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    return normalizeDesignFavorites(parsed);
+  } catch {
+    return null;
+  }
+}
+
 export function readDesignFavorites(storage?: Pick<Storage, "getItem"> | null): DesignFavorites {
   const store = storage === undefined ? safeBrowserStorage() : storage;
   if (!store) return emptyDesignFavorites();
   try {
-    const raw = store.getItem(DESIGN_FAVORITES_STORAGE_KEY);
-    if (!raw) return emptyDesignFavorites();
-    return normalizeDesignFavorites(JSON.parse(raw));
+    return parseDesignFavorites(store.getItem(DESIGN_FAVORITES_STORAGE_KEY)) ?? emptyDesignFavorites();
   } catch {
     return emptyDesignFavorites();
   }

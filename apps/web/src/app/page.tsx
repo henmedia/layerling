@@ -79,7 +79,7 @@ import {
   isServerFavorite,
   migrateBrowserFavoriteToServer,
   migrateServerFavoriteToBrowser,
-  readDesignFavorites,
+  parseDesignFavorites,
   removeBrowserFavorites,
   removeServerFavorite,
   removeServerFavoritesUnderFolder,
@@ -1439,12 +1439,16 @@ export default function Home() {
   useEffect(() => {
     const syncFavorites = () => {
       const storage = safeLocalStorage();
+      let raw: string | null = null;
       try {
-        designFavoritesJsonRef.current = storage?.getItem(DESIGN_FAVORITES_STORAGE_KEY) ?? null;
+        raw = storage?.getItem(DESIGN_FAVORITES_STORAGE_KEY) ?? null;
       } catch {
-        designFavoritesJsonRef.current = null;
+        return;
       }
-      const stored = readDesignFavorites(storage);
+      // Missing or unreadable storage must not wipe in-memory favourites (clearing the last star writes valid JSON).
+      const stored = parseDesignFavorites(raw);
+      if (!stored) return;
+      designFavoritesJsonRef.current = raw;
       designFavoritesRef.current = stored;
       setDesignFavorites(stored);
     };
@@ -1461,9 +1465,12 @@ export default function Home() {
     if (storage) {
       try {
         const raw = storage.getItem(DESIGN_FAVORITES_STORAGE_KEY);
-        if (raw !== designFavoritesJsonRef.current) {
-          designFavoritesJsonRef.current = raw;
-          base = readDesignFavorites(storage);
+        if (raw !== null && raw !== designFavoritesJsonRef.current) {
+          const stored = parseDesignFavorites(raw);
+          if (stored) {
+            designFavoritesJsonRef.current = raw;
+            base = stored;
+          }
         }
       } catch {
         // Keep in-memory favourites when storage cannot be read.
