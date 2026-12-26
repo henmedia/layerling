@@ -46,7 +46,7 @@ describe("Antigravity round 38, fork A: editor", () => {
 
   it("M13: the lid and flexi panels pass a run check that closing the panel ends", () => {
     expect(callback("applyLidTool")).toContain("changeLid(lidPanelAsk(options), targets, stillWanted)");
-    expect(callback("applyFlexiTool")).toContain("}, targets, stillWanted).then((result) => {\n      if (!stillWanted()) return;");
+    expect(callback("applyFlexiTool")).toMatch(/\}, targets, stillWanted\)\.then\(\(result\) => \{\s*(?:if \(droppedUnderHistory\([^)]*\)\) return;\s*)?if \(!stillWanted\(\)\) return;/);
     expect(editor).toContain("if (!lidToolOpen) lidApplyRunRef.current += 1;");
     expect(editor).toContain("if (!flexiToolOpen) flexiApplyRunRef.current += 1;");
     expect(callback("makeLid")).toContain("const changed = () => !stillWanted() ||");

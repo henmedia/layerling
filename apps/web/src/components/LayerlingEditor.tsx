@@ -4152,6 +4152,7 @@ export function LayerlingEditor({
   const threadInsertRunRef = useRef(0);
   const threadInsertPickAbortRef = useRef<AbortController | null>(null);
   // Bumped (or aborted) when these tools close: an Apply still at work then lays nothing in (Antigravity round 28).
+  const moldApplyRunRef = useRef(0);
   const moldApplyAbortRef = useRef<AbortController | null>(null);
   const cableApplyRunRef = useRef(0);
   // Counts up when the lid or flexi panel closes: a lid or joints still being made for it are not laid in (Antigravity round 38).
@@ -10757,7 +10758,7 @@ export function LayerlingEditor({
       setNotice(t("status.historyViewEmpty"));
       return false;
     }
-    runsAtHistoryRef.current = new Map([deleteFaceRunRef, iconTagCreateRunRef, qrCodeCreateRunRef, toolInsertCreateRunRef].map((ref) => [ref, ref.current]));
+    runsAtHistoryRef.current = new Map([deleteFaceRunRef, iconTagCreateRunRef, qrCodeCreateRunRef, toolInsertCreateRunRef, faceToolApplyRunRef, supportRibApplyRunRef, threadInsertRunRef, cableApplyRunRef, lidApplyRunRef, moldApplyRunRef, flexiApplyRunRef, shellRunRef, cutOutRunRef, punchRunRef, cookieCutterRunRef, adapterRunRef].map((ref) => [ref, ref.current]));
     if (cruiseAssetRef.current) setCruiseAsset(null);
     // A selection picked up with C would be set down on a face of the state shown (Antigravity round 38).
     setCarryIds(null);
@@ -10783,10 +10784,13 @@ export function LayerlingEditor({
     setCableTool(null);
     setScalePercentTool(null);
     setSimplifyToolId(null);
+    lidApplyRunRef.current += 1;
     setLidTool(null);
-    moldApplyAbortRef.current?.abort();
+    moldApplyRunRef.current += 1;
     setMoldTool(null);
+    flexiApplyRunRef.current += 1;
     setFlexiTool(null);
+    shellRunRef.current += 1;
     setToolInsertPanelOpen(false);
     // The other body tools, their previews and the windows that change the design went on standing over the state
     // shown too (Antigravity round 35).
@@ -13136,10 +13140,12 @@ export function LayerlingEditor({
       return;
     }
     const { clearance, keepBoth } = cutOutTool;
+    const sourceProjectId = projectInfoRef.current.projectId;
     const run = ++cutOutRunRef.current;
     setCutOutTool((current) => current ? { ...current, busy: true, error: null } : current);
     void cutOutShape(part, host, clearance, keepBoth)
       .then(({ group, piece, ...news }) => {
+        if (droppedUnderHistory(sourceProjectId, cutOutRunRef, run)) return;
         if (cutOutRunRef.current !== run) return;
         // Keep both pieces: the cutting shape has done its work and goes.
         const remaining = shapesRef.current.filter((shape) => shape.id !== host.id && !(piece && shape.id === part.id));
@@ -13151,6 +13157,7 @@ export function LayerlingEditor({
         setCutOutTool(null);
       })
       .catch((error: unknown) => {
+        if (droppedUnderHistory(sourceProjectId, cutOutRunRef, run)) return;
         if (cutOutRunRef.current !== run) return;
         // Growing the part in the kernel that does not finish said only that the worker was restarted.
         const message = error instanceof Error
@@ -13160,7 +13167,7 @@ export function LayerlingEditor({
         const simplifyId = error instanceof MeshTooDenseError && offersMeshSimplify(part) ? part.id : undefined;
         setCutOutTool((current) => current ? { ...current, busy: false, error: message, simplifyId } : current);
       });
-  }, [commitShapes, cutOutShape, cutOutTool]);
+  }, [commitShapes, cutOutShape, cutOutTool, droppedUnderHistory]);
 
   // The panel belongs to the two selected bodies; another selection or conflicting tool closes it.
   // Another selection, or a body hidden or locked meanwhile, closes it; a running step finishes first (Antigravity round 35).
@@ -13277,21 +13284,24 @@ export function LayerlingEditor({
       return;
     }
     const { axis, clearance } = punchTool;
+    const sourceProjectId = projectInfoRef.current.projectId;
     const run = ++punchRunRef.current;
     setPunchTool((current) => current ? { ...current, busy: true, error: null } : current);
     void punchShape(punch, target, axis, clearance)
       .then(({ group, ...news }) => {
+        if (droppedUnderHistory(sourceProjectId, punchRunRef, run)) return;
         if (punchRunRef.current !== run) return;
         const remaining = shapesRef.current.filter((shape) => shape.id !== target.id);
         commitShapes(group ? [...remaining, group] : remaining, group ? group.id : punch.id, cutResultNotice(t("status.punchDone", { punch: displayShapeName(punch), target: displayShapeName(target) }), { group, ...news }));
         setPunchTool(null);
       })
       .catch((error: unknown) => {
+        if (droppedUnderHistory(sourceProjectId, punchRunRef, run)) return;
         if (punchRunRef.current !== run) return;
         const message = error instanceof Error ? localizedError(error.message) : String(error);
         setPunchTool((current) => current ? { ...current, busy: false, error: message } : current);
       });
-  }, [commitShapes, punchShape, punchTool]);
+  }, [commitShapes, droppedUnderHistory, punchShape, punchTool]);
 
   useEffect(() => {
     const otherToolOpen = Boolean(
@@ -13393,6 +13403,7 @@ export function LayerlingEditor({
     const extent = madeToKeep(() => flexiExtent(targets));
     const length = axis === "x" ? extent.x : axis === "z" ? extent.z : Math.max(extent.x, extent.z);
     const endMax = Math.max(1, Math.floor(length / 2));
+    const sourceProjectId = projectInfoRef.current.projectId;
     setFlexiTool((current) => current ? { ...current, busy: true, error: null } : current);
     const run = flexiApplyRunRef.current;
     const stillWanted = () => flexiApplyRunRef.current === run;
@@ -13406,17 +13417,19 @@ export function LayerlingEditor({
       start: evenLinks ? undefined : Math.min(start, endMax),
       end: evenLinks ? undefined : Math.min(end, endMax),
     }, targets, stillWanted).then((result) => {
+      if (droppedUnderHistory(sourceProjectId, flexiApplyRunRef, run)) return;
       if (!stillWanted()) return;
       if (result.ok) setFlexiTool(null);
       else setFlexiTool((current) => current ? { ...current, busy: false, error: result.message } : current);
     }).catch((error: unknown) => {
+      if (droppedUnderHistory(sourceProjectId, flexiApplyRunRef, run)) return;
       if (!stillWanted()) return;
       // A build that threw (the worker, the kernel): the panel would stay busy for good, and held by the selection.
       const message = localizedError(error instanceof Error ? error.message : String(error));
       setNotice(message, true);
       setFlexiTool((current) => current ? { ...current, busy: false, error: message } : current);
     });
-  }, [flexiExtent, flexiTool, makeFlexi]);
+  }, [droppedUnderHistory, flexiExtent, flexiTool, makeFlexi]);
   const flexiToolOpen = Boolean(flexiTool);
   useEffect(() => {
     if (!flexiToolOpen) flexiApplyRunRef.current += 1;
@@ -14166,20 +14179,23 @@ export function LayerlingEditor({
       return;
     }
     const { targetIds: _ids, busy: _busy, error: _error, ...options } = lidTool;
+    const sourceProjectId = projectInfoRef.current.projectId;
     setLidTool((current) => current ? { ...current, busy: true, error: null } : current);
     // What the panel does not show is not asked for (lidPanelAsk), as its preview asks.
     const run = lidApplyRunRef.current;
     const stillWanted = () => lidApplyRunRef.current === run;
     void changeLid(lidPanelAsk(options), targets, stillWanted).then((result) => {
+      if (droppedUnderHistory(sourceProjectId, lidApplyRunRef, run)) return;
       if (!stillWanted()) return;
       if (result.ok) setLidTool(null);
       else setLidTool((current) => current ? { ...current, busy: false, error: result.message } : current);
     }).catch((error: unknown) => {
+      if (droppedUnderHistory(sourceProjectId, lidApplyRunRef, run)) return;
       if (!stillWanted()) return;
       // The worker died or a step threw: the panel must not stay busy for good.
       setLidTool((current) => current ? { ...current, busy: false, error: localizedError(error instanceof Error ? error.message : String(error)) } : current);
     });
-  }, [changeLid, lidTool]);
+  }, [changeLid, droppedUnderHistory, lidTool]);
   const lidToolOpen = Boolean(lidTool);
   useEffect(() => {
     if (!lidToolOpen) lidApplyRunRef.current += 1;
@@ -14266,9 +14282,9 @@ export function LayerlingEditor({
    * they print, the master left as it is. The same code the MCP action uses.
    */
   // `signal`: the panel was closed meanwhile (Antigravity round 28); the mold is not laid in then, and nothing is said.
-  const makeMold = useCallback(async (given?: Partial<Record<keyof MoldOptions, unknown>>, only?: readonly WorkplaneShape[], replaceGroup?: string | null, signal?: AbortSignal) => {
+  const makeMold = useCallback(async (given?: Partial<Record<keyof MoldOptions, unknown>>, only?: readonly WorkplaneShape[], replaceGroup?: string | null, signal?: AbortSignal, stillWanted: () => boolean = () => true) => {
     const fail = (message: string) => {
-      setNotice(message);
+      if (stillWanted()) setNotice(message);
       return { ok: false as const, message };
     };
     const targets = (only ?? selectedShapes).filter((shape) => !isNonSolidShape(shape) && !shape.hidden);
@@ -14282,7 +14298,7 @@ export function LayerlingEditor({
     setNotice(t("mold.working"), true);
     const result = await moldForShapesOffThread(targets, options, signal, workspaceSettingsRef.current);
     // A text is moulded on the page, which does not hear the signal.
-    if (signal?.aborted) return { ok: false as const, message: "" };
+    if (signal?.aborted || !stillWanted()) return { ok: false as const, message: "" };
     if (!result.parts) return fail(result.error);
     if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) return fail(t("lid.error.changed"));
     // Beside the master, moved on along x past whatever already stands there (an earlier mold of the same master).
@@ -14358,24 +14374,46 @@ export function LayerlingEditor({
       return;
     }
     const { targetIds: _ids, busy: _busy, error: _error, analysis: _analysis, figures: _figures, analysing: _analysing, replaceGroup, regenerateOf: _of, openingKind: _openingKind, pendingOpenings: _pending, ...options } = moldTool;
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const run = ++moldApplyRunRef.current;
     setMoldTool((current) => current ? { ...current, busy: true, error: null } : current);
     moldApplyAbortRef.current?.abort();
     const controller = new AbortController();
     moldApplyAbortRef.current = controller;
-    void makeMold(options, targets, replaceGroup, controller.signal).then((result) => {
+    let done = false;
+    const onAbort = () => {
+      if (done) return;
+      done = true;
+      droppedUnderHistory(sourceProjectId, moldApplyRunRef, run);
+    };
+    controller.signal.addEventListener("abort", onAbort, { once: true });
+    void makeMold(options, targets, replaceGroup, controller.signal, () => moldApplyRunRef.current === run).then((result) => {
+      controller.signal.removeEventListener("abort", onAbort);
+      if (moldApplyAbortRef.current === controller) moldApplyAbortRef.current = null;
+      if (done) return;
+      done = true;
+      if (droppedUnderHistory(sourceProjectId, moldApplyRunRef, run)) return;
       // Closed meanwhile: a panel opened since is not this one.
-      if (controller.signal.aborted) return;
+      if (controller.signal.aborted || moldApplyRunRef.current !== run) return;
       if (result.ok) setMoldTool(null);
       else setMoldTool((current) => current ? { ...current, busy: false, error: result.message } : current);
     }).catch((error: unknown) => {
-      if (controller.signal.aborted) return;
+      controller.signal.removeEventListener("abort", onAbort);
+      if (moldApplyAbortRef.current === controller) moldApplyAbortRef.current = null;
+      if (done) return;
+      done = true;
+      if (droppedUnderHistory(sourceProjectId, moldApplyRunRef, run)) return;
+      if (controller.signal.aborted || moldApplyRunRef.current !== run) return;
       // The worker died or a step threw: the panel must not stay busy for good.
       setMoldTool((current) => current ? { ...current, busy: false, error: localizedError(error instanceof Error ? error.message : String(error)) } : current);
     });
-  }, [makeMold, moldTool]);
+  }, [droppedUnderHistory, makeMold, moldTool]);
   // Cancel, X, Escape or the toolbar button while the mold is worked out: it is called off and not laid in (Antigravity round 28).
   useEffect(() => {
-    if (!moldTool) moldApplyAbortRef.current?.abort();
+    if (!moldTool) {
+      moldApplyRunRef.current += 1;
+      moldApplyAbortRef.current?.abort();
+    }
   }, [moldTool]);
 
   // The live check of a mold (every kind but the die): a moment after the last change, off the page; a newer change calls the older off.
@@ -14641,7 +14679,23 @@ export function LayerlingEditor({
     const { pickedOn } = cableTool;
     const now = shapes.find((shape) => shape.id === cableTool.targetId);
     if (!now || now === pickedOn || projectShapesFingerprint([now]) === projectShapesFingerprint([pickedOn])) return;
-    const placed = (shape: WorkplaneShape) => projectShapesFingerprint([{ ...shape, name: "", color: "", transparent: undefined }]);
+    const withoutMetadata = (shape: WorkplaneShape): WorkplaneShape => ({
+      ...shape,
+      name: "",
+      nameTyped: undefined,
+      defaultNameOf: undefined,
+      color: "",
+      transparent: undefined,
+      finish: undefined,
+      listFolder: undefined,
+      pinnedSizes: undefined,
+      pinnedSelections: undefined,
+      multicolor: undefined,
+      multicolorFromPaint: undefined,
+      gridfinityLabelColor: undefined,
+      ...(shape.groupedShapes ? { groupedShapes: shape.groupedShapes.map(withoutMetadata) } : {}),
+    });
+    const placed = (shape: WorkplaneShape) => projectShapesFingerprint([withoutMetadata(shape)]);
     if (placed(now) === placed(pickedOn)) {
       setCableTool((current) => (current ? { ...current, pickedOn: now } : current));
       return;
@@ -14659,19 +14713,22 @@ export function LayerlingEditor({
       setCableTool(null);
       return;
     }
+    const sourceProjectId = projectInfoRef.current.projectId;
     setCableTool((current) => current ? { ...current, busy: true, error: null } : current);
     const run = cableApplyRunRef.current;
     const stillWanted = () => cableApplyRunRef.current === run;
     void makeCableChannel(target, path, normalizeCableOptions(cableTool), stillWanted)
       .then(() => {
+        if (droppedUnderHistory(sourceProjectId, cableApplyRunRef, run)) return;
         if (stillWanted()) setCableTool(null);
       })
       .catch((error: unknown) => {
+        if (droppedUnderHistory(sourceProjectId, cableApplyRunRef, run)) return;
         if (!stillWanted()) return;
         const message = error instanceof Error ? localizedError(error.message) : String(error);
         setCableTool((current) => current ? { ...current, busy: false, error: message } : current);
       });
-  }, [cableSearch?.result, cableTool, makeCableChannel]);
+  }, [cableSearch?.result, cableTool, droppedUnderHistory, makeCableChannel]);
   // Closed while the channel is cut (Cancel, Escape, the toolbar button): the cut is not laid in (Antigravity round 28).
   const cableToolOpen = Boolean(cableTool);
   useEffect(() => {
@@ -14806,6 +14863,7 @@ export function LayerlingEditor({
       return;
     }
     const { thickness, openings, edges } = shellTool;
+    const sourceProjectId = projectInfoRef.current.projectId;
     setShellTool((current) => current ? { ...current, busy: true, error: null } : current);
     const run = shellRunRef.current;
     if (shellTool.mode === "offset") {
@@ -14835,6 +14893,7 @@ export function LayerlingEditor({
         return made;
       })()
         .then((results) => {
+          if (droppedUnderHistory(sourceProjectId, shellRunRef, run)) return;
           // The panel was closed (another tool opened) while the kernel worked: the offset nobody waits for is not laid in.
           if (shellRunRef.current !== run) return;
           // A body changed, moved or removed while the others were being offset: nothing is replaced (all or nothing).
@@ -14866,6 +14925,7 @@ export function LayerlingEditor({
           setShellTool(null);
         })
         .catch((error: unknown) => {
+          if (droppedUnderHistory(sourceProjectId, shellRunRef, run)) return;
           // A run given up meanwhile says nothing in the panel opened since.
           if (shellRunRef.current !== run) return;
           const message = error instanceof Error ? error.message : String(error);
@@ -14882,7 +14942,6 @@ export function LayerlingEditor({
     const standingFingerprint = standing ? projectShapesFingerprint([standing]) : null;
     const targetFingerprint = projectShapesFingerprint([target]);
     const lidGroup = Boolean(standing?.groupedShapes?.length && targetFingerprint !== standingFingerprint);
-    const sourceProjectId = projectInfoRef.current.projectId;
     const targetStillAsAsked = () => {
       const now = shapesRef.current.find((candidate) => candidate.id === target.id);
       return Boolean(now) && !now!.hidden && !bodyLocked(now) && projectShapesFingerprint([now!]) === standingFingerprint
@@ -14891,6 +14950,7 @@ export function LayerlingEditor({
     const key = shellPreviewKey(targetFingerprint, shellTool);
     void shellPreviewRunnerRef.current.request(key, (wanted) => hollowedWithTool(target, shellTool, wanted), { retryFailed: true, group: shellPreviewGroup(targetFingerprint, shellTool) })
       .then(async (modifiedShape) => {
+        if (droppedUnderHistory(sourceProjectId, shellRunRef, run)) return;
         if (shellRunRef.current !== run) return;
         if (!modifiedShape) {
           setShellTool((current) => current ? { ...current, busy: false } : current);
@@ -14905,6 +14965,7 @@ export function LayerlingEditor({
         const before = shapesRef.current;
         const next = await withPartsRemade(before.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
         await waitForInteractionEnd();
+        if (droppedUnderHistory(sourceProjectId, shellRunRef, run)) return;
         if (shellRunRef.current !== run || editorClosedRef.current) return;
         flushPendingInteractionHistory();
         if (!targetStillAsAsked()) throw changedMeanwhile();
@@ -14927,11 +14988,12 @@ export function LayerlingEditor({
         setShellTool(null);
       })
       .catch((error: unknown) => {
+        if (droppedUnderHistory(sourceProjectId, shellRunRef, run)) return;
         if (shellRunRef.current !== run) return;
         const message = error instanceof HollowCalledOff ? null : shellToolErrorText(error, target);
         setShellTool((current) => current ? { ...current, busy: false, error: message } : current);
       });
-  }, [commitShapes, flushPendingInteractionHistory, hollowedWithTool, offsetShape, refuseBodyLockedSelection, selectedShape, selectedShapes, shellBody, shellTool, shellToolErrorText, waitForInteractionEnd, withPartsRemade]);
+  }, [commitShapes, droppedUnderHistory, flushPendingInteractionHistory, hollowedWithTool, offsetShape, refuseBodyLockedSelection, selectedShape, selectedShapes, shellBody, shellTool, shellToolErrorText, waitForInteractionEnd, withPartsRemade]);
 
   /*
    * The preview (Discussion #1811): a moment after the panel's settings come to rest the body is hollowed with them and
@@ -15113,6 +15175,7 @@ export function LayerlingEditor({
     void shellPreviewRunnerRef.current.settled()
       .then(() => shellShape(lid, wall, "top", shellTool.edges, null, undefined, { stack }))
       .then((made) => {
+        if (droppedUnderHistory(sourceProjectId, shellRunRef, run)) return;
         if (shellRunRef.current !== run) return;
         if (projectInfoRef.current.projectId === sourceProjectId && !historyViewStateRef.current) {
           commitShapes([...shapesRef.current, made], made.id, t("status.shelled", { size: statusLength(wall, workspaceSettingsRef.current) }));
@@ -15120,10 +15183,11 @@ export function LayerlingEditor({
         setShellTool(null);
       })
       .catch((error: unknown) => {
+        if (droppedUnderHistory(sourceProjectId, shellRunRef, run)) return;
         const message = error instanceof Error ? localizedError(error.message) : String(error);
         if (shellRunRef.current === run) setShellTool((current) => current ? { ...current, busy: false, error: message } : current);
       });
-  }, [commitShapes, selectedShape, selectedShapes.length, shellShape, shellTool]);
+  }, [commitShapes, droppedUnderHistory, selectedShape, selectedShapes.length, shellShape, shellTool]);
 
   // The panel belongs to one selected body; a new selection closes it.
   useEffect(() => {
@@ -16955,10 +17019,12 @@ export function LayerlingEditor({
     const run = threadInsertRunRef.current;
     try {
       const built = await buildGroupedShapeOffThread([live, ...spots.flatMap((spot) => makeMagnetPocketHoles(spot, spec, workspaceSettingsRef.current))], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+      if (droppedUnderHistory(projectId, threadInsertRunRef, run)) return;
       if (threadInsertRunRef.current !== run) return;
       const builtPartner = partner && built.group
         ? await groupMagnetPartner(partner.live, makeMagnetPocketHoles(partner.state.face, spec, workspaceSettingsRef.current), (parts) => buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal))
         : null;
+      if (droppedUnderHistory(projectId, threadInsertRunRef, run)) return;
       if (threadInsertRunRef.current !== run) return;
       if (projectInfoRef.current.projectId !== projectId || fingerprint !== projectShapesFingerprint(shapesRef.current)) {
         setThreadInsertTool(null);
@@ -16987,11 +17053,12 @@ export function LayerlingEditor({
             : t(threadInsertFourCorners ? "magnetPocket.status.createdCorners" : "magnetPocket.status.created", { size }), joinedCutNews(built, builtPartner)),
       );
     } catch (error) {
+      if (droppedUnderHistory(projectId, threadInsertRunRef, run)) return;
       if (threadInsertRunRef.current !== run) return;
       setThreadInsertTool((current) => (current ? { ...current, busy: false } : current));
       setNotice(localizedError(error instanceof Error ? error.message : String(error)), true);
     }
-  }, [magnetPocketSpec, magnetPocketBoth, magnetPartner, threadInsertFourCorners, threadInsertCornerSpots, nextThreadInsertSpot, commitShapes]);
+  }, [magnetPocketSpec, magnetPocketBoth, magnetPartner, threadInsertFourCorners, threadInsertCornerSpots, nextThreadInsertSpot, commitShapes, droppedUnderHistory]);
 
   const applyThreadInsert = useCallback(async () => {
     const tool = threadInsertTool;
@@ -17028,6 +17095,7 @@ export function LayerlingEditor({
     try {
       const holes = (threadInsertCornerSpots?.length ? threadInsertCornerSpots : [tool.face]).map((spot) => makeThreadInsertHole(spot, spec));
       const built = await buildGroupedShapeOffThread([live, ...holes], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+      if (droppedUnderHistory(projectId, threadInsertRunRef, run)) return;
       if (threadInsertRunRef.current !== run) return;
       if (projectInfoRef.current.projectId !== projectId || fingerprint !== projectShapesFingerprint(shapesRef.current)) {
         setThreadInsertTool(null);
@@ -17048,11 +17116,12 @@ export function LayerlingEditor({
         cutResultNotice(t(holes.length > 1 ? "threadInsert.status.createdCorners" : "threadInsert.status.created", { size: spec.name === CUSTOM_THREAD_INSERT ? `Ø${formatLengthWithUnit(spec.d3, insertWs)}` : spec.name, diameter: formatLengthWithUnit(spec.d3, insertWs), depth: formatLengthWithUnit(spec.L, insertWs) }), built),
       );
     } catch (error) {
+      if (droppedUnderHistory(projectId, threadInsertRunRef, run)) return;
       if (threadInsertRunRef.current !== run) return;
       setThreadInsertTool((current) => (current ? { ...current, busy: false } : current));
       setNotice(localizedError(error instanceof Error ? error.message : String(error)), true);
     }
-  }, [threadInsertTool, threadInsertSizeSpec, threadInsertCornerSpots, threadInsertCornersProblem, nextThreadInsertSpot, commitShapes, applyMagnetPocket]);
+  }, [threadInsertTool, threadInsertSizeSpec, threadInsertCornerSpots, threadInsertCornersProblem, nextThreadInsertSpot, commitShapes, applyMagnetPocket, droppedUnderHistory]);
 
   // The body was changed while the tool stood open (resized, say): read its new mesh and put the spot back on it; if the
   // old spot cannot be found on the new body the tool waits for a new pick. While the hole is made it waits: Apply sees the
@@ -17755,12 +17824,14 @@ export function LayerlingEditor({
         color: source.color,
       });
     } catch (error) {
+      if (droppedUnderHistory(sourceProjectId, faceToolApplyRunRef, run)) return;
       if (faceToolApplyRunRef.current !== run) return;
       setFaceTool((current) => (current ? { ...current, busy: false } : current));
       setNotice(t("status.faceToolFailed", { message: localizedError(error instanceof Error ? error.message : String(error)) }), true);
       return;
     }
     // Closed meanwhile (Cancel, Escape, another selection): what was built is not laid in (Antigravity round 28).
+    if (droppedUnderHistory(sourceProjectId, faceToolApplyRunRef, run)) return;
     if (faceToolApplyRunRef.current !== run) return;
     const parts = bodies.filter((body) => body !== null);
     if (parts.length < bodies.length) {
@@ -17784,11 +17855,13 @@ export function LayerlingEditor({
     try {
       result = await buildGroupedShapeOffThread([source, ...parts.map((part) => ({ ...part, transparent: source.transparent }))], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
     } catch (error) {
+      if (droppedUnderHistory(sourceProjectId, faceToolApplyRunRef, run)) return;
       if (faceToolApplyRunRef.current !== run) return;
       setFaceTool((current) => (current ? { ...current, busy: false } : current));
       setNotice(t("status.faceToolFailed", { message: localizedError(error instanceof Error ? error.message : String(error)) }), true);
       return;
     }
+    if (droppedUnderHistory(sourceProjectId, faceToolApplyRunRef, run)) return;
     if (faceToolApplyRunRef.current !== run) return;
     if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
       setFaceTool(null);
@@ -17807,7 +17880,7 @@ export function LayerlingEditor({
       editableGroup.id,
       cutResultNotice(createdMessage, result),
     );
-  }, [commitShapes, faceTool]);
+  }, [commitShapes, droppedUnderHistory, faceTool]);
   const faceToolOpen = Boolean(faceTool);
   useEffect(() => {
     if (!faceToolOpen) faceToolApplyRunRef.current += 1;
@@ -17986,6 +18059,7 @@ export function LayerlingEditor({
       const runtime = await getManifoldRuntime();
       built = buildSupportRib(runtime, tool.face, tool.settings, source);
     } catch {
+      if (droppedUnderHistory(sourceProjectId, supportRibApplyRunRef, run)) return;
       if (supportRibApplyRunRef.current !== run) return;
       // The kernel did not load or threw: the panel would stay busy for good.
       setSupportRibTool((current) => (current ? { ...current, busy: false } : current));
@@ -17993,6 +18067,7 @@ export function LayerlingEditor({
       return;
     }
     // Closed meanwhile (Cancel, Escape, another selection): the rib is not laid in (Antigravity round 28).
+    if (droppedUnderHistory(sourceProjectId, supportRibApplyRunRef, run)) return;
     if (supportRibApplyRunRef.current !== run) return;
     if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
       // The design changed while the kernel loaded: the rib belongs to the body as it was.
@@ -18023,7 +18098,7 @@ export function LayerlingEditor({
       }
     }
     commitShapes([...shapesRef.current, rib], rib.id, message);
-  }, [commitShapes, supportRibTool]);
+  }, [commitShapes, droppedUnderHistory, supportRibTool]);
   const supportRibToolOpen = Boolean(supportRibTool);
   useEffect(() => {
     if (!supportRibToolOpen) supportRibApplyRunRef.current += 1;
@@ -19592,7 +19667,7 @@ export function LayerlingEditor({
    */
   const makeCookieCutter = useCallback(async (given?: Partial<Record<keyof CookieCutterOptions, unknown>>, only?: readonly WorkplaneShape[], stillWanted?: () => boolean) => {
     const fail = (message: string) => {
-      setNotice(message);
+      if (!stillWanted || stillWanted()) setNotice(message);
       return { ok: false as const, message };
     };
     const targets = (only ?? selectedShapes).filter((shape) => !isNonSolidShape(shape) && !shape.hidden);
@@ -19727,20 +19802,23 @@ export function LayerlingEditor({
     } catch {
       // Not kept for next time, but built all the same.
     }
+    const sourceProjectId = projectInfoRef.current.projectId;
     const run = ++cookieCutterRunRef.current;
     setCookieCutterTool((current) => current ? { ...current, busy: true, error: null } : current);
     void makeCookieCutter({ plate: support === "plate" ? plate : 0, fillet, imprint, mirror }, targets, () => cookieCutterRunRef.current === run).then((result) => {
+      if (droppedUnderHistory(sourceProjectId, cookieCutterRunRef, run)) return;
       if (cookieCutterRunRef.current !== run) return;
       if (result.ok) setCookieCutterTool(null);
       else setCookieCutterTool((current) => current ? { ...current, busy: false, error: result.message } : current);
     }).catch((error: unknown) => {
+      if (droppedUnderHistory(sourceProjectId, cookieCutterRunRef, run)) return;
       if (cookieCutterRunRef.current !== run) return;
       // The worker died or a step threw: the panel must not stay busy for good.
       const message = error instanceof Error ? localizedError(error.message) : String(error);
       setCookieCutterTool((current) => current ? { ...current, busy: false, error: message } : current);
       setNotice(message, true);
     });
-  }, [cookieCutterTool, makeCookieCutter]);
+  }, [cookieCutterTool, droppedUnderHistory, makeCookieCutter]);
 
   const cookieCutterToolOpen = Boolean(cookieCutterTool);
   useEffect(() => {
@@ -19824,20 +19902,23 @@ export function LayerlingEditor({
     } catch {
       // Not kept for next time, but made all the same.
     }
+    const sourceProjectId = projectInfoRef.current.projectId;
     const run = ++adapterRunRef.current;
     setAdapterTool((current) => current ? { ...current, busy: true, error: null } : current);
     void makeAdapter(settings, targets, () => adapterRunRef.current === run).then((result) => {
+      if (droppedUnderHistory(sourceProjectId, adapterRunRef, run)) return;
       if (adapterRunRef.current !== run) return;
       if (result.ok) setAdapterTool(null);
       else setAdapterTool((current) => current ? { ...current, busy: false, error: result.message } : current);
     }).catch((error: unknown) => {
+      if (droppedUnderHistory(sourceProjectId, adapterRunRef, run)) return;
       if (adapterRunRef.current !== run) return;
       // The worker died or a step threw: the panel must not stay busy for good.
       const message = error instanceof Error ? localizedError(error.message) : String(error);
       setAdapterTool((current) => current ? { ...current, busy: false, error: message } : current);
       setNotice(message, true);
     });
-  }, [adapterTool, makeAdapter]);
+  }, [adapterTool, droppedUnderHistory, makeAdapter]);
 
   const adapterToolOpen = Boolean(adapterTool);
   useEffect(() => {
