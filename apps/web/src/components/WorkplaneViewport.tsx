@@ -147,7 +147,7 @@ import { guideLines, referencePoints } from "@/lib/workplaneNotes";
 import { guideLineAxisTargets, guideLineIntersections, noteToGuideLine, type GuideLineSegment } from "@/lib/guideLines";
 import { pivotHeightRange, pivotPlateReach } from "@/lib/zoomPivot";
 import { pointerReach } from "@/lib/pointerReach";
-import { whenPointerLifts } from "@/lib/pressFollowUp";
+import { isSecondPress, whenPointerLifts, type Press } from "@/lib/pressFollowUp";
 import type { PointPick } from "@/lib/mateFaces";
 import { syncPointMarks, type PointMark } from "@/components/workplane/viewportPointMarks";
 import { litFaceVertices, syncFaceMarks, type FaceMark } from "@/components/workplane/viewportFaceMarks";
@@ -3520,6 +3520,7 @@ export function WorkplaneViewport({
   // The magnetic lasso being laid: its clicks and the line along the edges between them (paintMagnet.ts), and the line
   // ahead to the pointer. The view stays where it is meanwhile, as the clicks are places in it.
   const paintMagnetRef = useRef<PaintMagnetDraft | null>(null);
+  const paintMagnetPressRef = useRef<Press | null>(null);
   // The view and the body the lasso's picture was taken of. Its clicks are pixels of that picture: once the camera
   // moved (view cube, keys, scroll bars, resize) or the body changed (undo, clear paint), they would land on another
   // place of the model, so the lasso is thrown away instead (Antigravity round 32).
@@ -10194,6 +10195,9 @@ export function WorkplaneViewport({
         if (paint.mode === "magnet") {
           // Each click lays the line on to it along the edges; a double click, or one on the first point, closes it.
           const spot = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+          const press = { x: event.clientX, y: event.clientY, at: performance.now() };
+          const secondPress = isSecondPress(paintMagnetPressRef.current, press, pointerReach(6));
+          paintMagnetPressRef.current = press;
           let draft = paintMagnetRef.current;
           if (draft && paintMagnetStale()) {
             // The view moved since the first click: the clicks so far go, this one starts a new lasso.
@@ -10202,12 +10206,12 @@ export function WorkplaneViewport({
           }
           if (draft && draft.anchors.length >= 3) {
             const first = draft.anchors[0];
-            if (event.detail >= 2 || Math.hypot(first.x - spot.x, first.y - spot.y) <= 8) {
+            if (secondPress || Math.hypot(first.x - spot.x, first.y - spot.y) <= 8) {
               endPaintMagnet(true);
               return;
             }
           }
-          if (event.detail >= 2) return;
+          if (secondPress) return;
           if (!draft) {
             const picture = paintMagnetPicture(state, paint.shapeId);
             if (!picture) return;

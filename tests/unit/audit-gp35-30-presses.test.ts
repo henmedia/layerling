@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { whenPointerLifts } from "@/lib/pressFollowUp";
+import { isSecondPress, whenPointerLifts } from "@/lib/pressFollowUp";
 
 const viewport = readFileSync("apps/web/src/components/WorkplaneViewport.tsx", "utf8");
+const sketch = readFileSync("apps/web/src/components/SketchWorkspace.tsx", "utf8");
 
 function between(source: string, from: string, to: string) {
   const start = source.indexOf(from);
@@ -47,5 +48,25 @@ describe("Audit gp35-30: W while something is dragged", () => {
     expect(viewport).toContain("const dragging = Boolean(transformRef.current || dragRef.current || marqueeRef.current);");
     expect(viewport).toContain("} else if (!editsHeld && !dragging && event.altKey && !event.ctrlKey && !event.metaKey && isLetterPressed(event, \"w\")) {");
     expect(keys).toContain("} else if (!editsHeld && !dragging && key === \"w\"");
+  });
+});
+
+describe("Audit gp35-30: a double click closes the magnetic lasso", () => {
+  it("is told by the time and place of the presses: pointerdown carries no click count", () => {
+    const first = { x: 100, y: 100, at: 1000 };
+    expect(isSecondPress(null, first, 6)).toBe(false);
+    expect(isSecondPress(first, { x: 103, y: 101, at: 1200 }, 6)).toBe(true);
+    // Too late, or another spot: two clicks.
+    expect(isSecondPress(first, { x: 100, y: 100, at: 1450 }, 6)).toBe(false);
+    expect(isSecondPress(first, { x: 107, y: 100, at: 1100 }, 6)).toBe(false);
+  });
+
+  it("is asked for by both lassos, and by neither through event.detail", () => {
+    const paint = between(viewport, "if (paint.mode === \"magnet\") {", "if (paint.mode === \"lasso\") {");
+    const trace = between(sketch, "// Trace's Cut away and magnetic lasso:", "// Trace's Pick areas:");
+    for (const block of [paint, trace]) {
+      expect(block).toContain("isSecondPress(");
+      expect(block).not.toContain("event.detail");
+    }
   });
 });
