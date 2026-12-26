@@ -49,7 +49,7 @@ function polygonInsideDirect(inner: readonly PlanePoint[], outer: readonly Plane
 }
 
 export function polygonInside(inner: readonly PlanePoint[], outer: readonly PlanePoint[]) {
-  if (outer.length < 64 || inner.length * outer.length <= 4096) {
+  if (outer.length < 64 || inner.length < 28 || inner.length * outer.length <= 4096) {
     return polygonInsideDirect(inner, outer, 0, 0);
   }
   // Probe a few initial points without allocating buckets: most non-nested pairs reject on point 0.
@@ -61,7 +61,7 @@ export function polygonInside(inner: readonly PlanePoint[], outer: readonly Plan
     if (!pointInPolygon(point, outer)) return false;
     inside += 1;
   }
-  if ((inner.length - probeEnd) * outer.length <= 4096) {
+  if (inner.length - probeEnd < 24 || (inner.length - probeEnd) * outer.length <= 4096) {
     return polygonInsideDirect(inner, outer, probeEnd, inside);
   }
   let minZ = Infinity;
@@ -84,14 +84,21 @@ export function polygonInside(inner: readonly PlanePoint[], outer: readonly Plan
   }
   const rowCount = Math.min(256, Math.max(16, outer.length >> 3));
   const rowOf = (z: number) => Math.min(rowCount - 1, Math.max(0, Math.floor(((z - lo) / span) * rowCount)));
+  const maxEntries = outer.length * 4;
+  let entries = 0;
   const rows: number[][] = Array.from({ length: rowCount }, () => []);
   for (let index = 0, previous = outer.length - 1; index < outer.length; previous = index, index += 1) {
     const a = outer[previous];
     const b = outer[index];
     const eMinZ = a.z < b.z ? a.z : b.z;
     const eMaxZ = a.z > b.z ? a.z : b.z;
+    const from = rowOf(eMinZ - bucketPad);
     const to = rowOf(eMaxZ + bucketPad);
-    for (let r = rowOf(eMinZ - bucketPad); r <= to; r += 1) rows[r].push(index);
+    entries += to - from + 1;
+    if (entries > maxEntries) {
+      return polygonInsideDirect(inner, outer, probeEnd, inside);
+    }
+    for (let r = from; r <= to; r += 1) rows[r].push(index);
   }
   for (let p = probeEnd; p < inner.length; p += 1) {
     const point = inner[p];
