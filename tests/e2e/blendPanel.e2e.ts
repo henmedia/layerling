@@ -1,0 +1,51 @@
+// @vitest-environment jsdom
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { BlendCard } from "@/components/workplane/ShapeInspector";
+import { mcpShapeSummary } from "@/lib/editorMcpSummary";
+import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import type { WorkplaneShape } from "@/types/layerling";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+/** The settings of a blend (Discussion #2166): the width at the size the blend has now. */
+beforeAll(() => {
+  Element.prototype.scrollTo ??= () => {};
+});
+
+let root: Root | null = null;
+let container: HTMLDivElement | null = null;
+afterEach(() => {
+  act(() => root?.unmount());
+  container?.remove();
+  container = null;
+  root = null;
+});
+
+const part = (id: string, x: number): WorkplaneShape => canonicalizeShape({ id, name: id, kind: "box", color: "#e64b3c", x, z: 0, elevation: 0, rotation: 0, size: 20, width: 20, depth: 20, height: 20 } as WorkplaneShape);
+const blend = (over: Partial<WorkplaneShape> = {}) => canonicalizeShape({
+  ...part("blend", 0), kind: "group", groupOperation: "blend", blendRadius: 4, width: 40, size: 40,
+  groupedBaseWidth: 40, groupedBaseDepth: 20, groupedBaseHeight: 20, groupedShapes: [part("a", -10), part("b", 10)], ...over,
+} as WorkplaneShape);
+const doubled = { width: 80, depth: 40, height: 40, size: 80 };
+
+function show(shape: WorkplaneShape, onChange: (options: { radius?: number }) => void = () => {}) {
+  if (!root) {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+  }
+  act(() => root!.render(createElement(BlendCard, { shape, workspace: DEFAULT_WORKPLANE_WORKSPACE, disabled: false, onChange })));
+  return container!.querySelector<HTMLInputElement>("input[type=range]")!;
+}
+
+describe("the settings of a blend", () => {
+  it("show the width at the size the blend has now, to an assistant too", () => {
+    expect(show(blend()).value).toBe("4");
+    expect(show(blend(doubled)).value).toBe("8");
+    expect(mcpShapeSummary(blend())).toMatchObject({ blendRadius: 4 });
+    expect(mcpShapeSummary(blend(doubled))).toMatchObject({ blendRadius: 8 });
+  });
+});

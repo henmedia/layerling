@@ -475,7 +475,7 @@ import { FontPicker } from "@/components/workplane/FontPicker";
 import { SurfacePatternPicker } from "@/components/workplane/SurfacePatternPicker";
 import { QR_BYTE_CAPACITY, qrByteLength, qrTextFits, type QrCodeSettings } from "@/lib/qrCode";
 import { ENERGY_CHAIN_SIZES, energyChainLength, energyChainSpec, linksForLength, MAX_CHAIN_PIN_PLAY, maxChainLinks, MIN_CHAIN_LINKS, MIN_CHAIN_PIN_PLAY, normalizeEnergyChain } from "@/lib/energyChain";
-import { BLEND_DETAILS, BLEND_RADIUS } from "@/lib/blendLimits";
+import { BLEND_DETAILS, BLEND_RADIUS, drawnBlendRadius } from "@/lib/blendLimits";
 import { widestRadiusOfBlend } from "@/lib/editorBooleans";
 import type { EnergyChainSettings, EnergyChainSize } from "@/types/layerling";
 import type { ToolInsertSettings } from "@/lib/toolInsert";
@@ -16623,7 +16623,7 @@ export function BlendCard({ shape, workspace, disabled, onChange, onInteractionA
   const send = () => {
     const radius = pendingRef.current;
     pendingRef.current = null;
-    if (radius !== null && radius !== shape.blendRadius) onChange({ radius });
+    if (radius !== null && radius !== drawnBlendRadius(shape)) onChange({ radius });
   };
   const longest = Math.max(shape.width ?? shape.size, shape.depth ?? shape.size, shape.height);
   // More than the parts have use for is brought down to that anyway: offered, it sprang back after a build for nothing.
@@ -16637,7 +16637,7 @@ export function BlendCard({ shape, workspace, disabled, onChange, onInteractionA
         <RangeProperty
           id="radius"
           label={t("inspector.blendRadius")}
-          value={draft ?? shape.blendRadius ?? BLEND_RADIUS.min}
+          value={draft ?? drawnBlendRadius(shape) ?? BLEND_RADIUS.min}
           min={BLEND_RADIUS.min}
           max={Math.min(widest, Math.max(10, Math.ceil(longest / 2)))}
           typedMax={widest}

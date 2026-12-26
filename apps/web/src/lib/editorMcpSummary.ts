@@ -10,6 +10,7 @@ import { customFontList } from "@/lib/textFonts";
 import { isCustomFontId } from "@/lib/customFonts";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { offersGroupResize } from "@/lib/groupScale";
+import { drawnBlendRadius } from "@/lib/blendLimits";
 import { shapePivotWorld, type PivotPoint } from "@/lib/rotationPivot";
 import { MCP_SHAPE_SETTING_KEYS, mcpThreadSizeName } from "@/lib/mcpShapeSettings";
 import { DEFAULT_SKETCH_STROKE, normalizeSketchStroke } from "@/lib/sketchStroke";
@@ -252,7 +253,7 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     // A hull: whether its parts' own holes stay open (Discussion #1440).
     ...(shape.groupOperation === "hull" ? { keepHoles: Boolean(shape.hullKeepHoles) } : {}),
     // A blend: how its parts flow into each other (Discussion #2166).
-    ...(shape.groupOperation === "blend" ? { blendRadius: shape.blendRadius, blendDetail: shape.blendDetail ?? "medium" } : {}),
+    ...(shape.groupOperation === "blend" ? { blendRadius: drawnBlendRadius(shape), blendDetail: shape.blendDetail ?? "medium" } : {}),
     importedTriangles: shape.importedMesh?.triangleCount ?? 0,
     cadDisplayEdgeCount: shape.cadDisplayEdges?.length ?? null,
     sketchPointCount: shape.sketchProfile?.points.length ?? 0,
