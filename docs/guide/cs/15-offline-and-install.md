@@ -5,7 +5,7 @@ summary: Spouštění Layerlingu jako běžné aplikace, práce bez připojení 
 
 ## Instalace jako aplikace
 
-Layerling lze nainstalovat jako běžný program. Získá vlastní ikonu a okno bez adresního řádku. Po první návštěvě se spustí i **bez internetu**. Projekty zůstávají na vašem počítači. Instalace se vyplatí: aplikace se spouští rychleji, protože se nemusí pokaždé znovu stahovat, funguje bez internetu a odlehčuje serveru. Nic neztratíte, protože layerling vám dál oznámí, když vyjde nová verze. To chrání i vaše návrhy: Safari na Macu, iPhonu a iPadu maže uložená data webu, který se sedm dní nenavštívil, ale ne data nainstalované aplikace.
+layerling lze nainstalovat jako běžný program. Získá vlastní ikonu a okno bez adresního řádku. Po první návštěvě se spustí i **bez internetu**. Projekty zůstávají na vašem počítači. Instalace se vyplatí: aplikace se spouští rychleji, protože se nemusí pokaždé znovu stahovat, funguje bez internetu a odlehčuje serveru. Nic neztratíte, protože layerling vám dál oznámí, když vyjde nová verze. To chrání i vaše návrhy: Safari na Macu, iPhonu a iPadu maže uložená data webu, který se sedm dní nenavštívil, ale ne data nainstalované aplikace.
 
 Poprvé si layerling na pozadí uloží svou kopii pro práci offline (asi 100 MB). Jakmile je hotová, ohlásí to vpravo dole karta {{ui:offlineReady.title}}. Než poprvé odpojíte připojení, počkejte na ni.
 
@@ -14,7 +14,7 @@ Podporuje-li to prohlížeč, zobrazí se na úvodní stránce nabídka {{ui:ins
 - **Chrome a Edge:** klikněte na instalační ikonu vpravo v adresním řádku nebo zvolte instalaci aplikace v nabídce prohlížeče.
 - **Safari na Macu:** nabídka Soubor, potom Přidat do Docku.
 - **Safari na iPhonu a iPadu:** ikona sdílení, potom Přidat na plochu.
-- **Firefox:** ve Windows od verze 143 klikněte vpravo v adresním řádku na ikonu „Přidat panel na systémový hlavní panel“; v anonymním okně chybí. Vaše projekty zůstanou. Jinde Layerling funguje bez připojení v běžné kartě.
+- **Firefox:** ve Windows od verze 143 klikněte vpravo v adresním řádku na ikonu „Přidat panel na systémový hlavní panel“; v anonymním okně chybí. Vaše projekty zůstanou. Jinde layerling funguje bez připojení v běžné kartě.
 
 Nabídku instalace zavřete pomocí {{ui:installHint.dismiss}}. Opětovné spuštění nainstalované aplikace v Chrome nebo Edge přenese dopředu její otevřené okno místo vytváření dalšího.
 
@@ -22,7 +22,7 @@ Na počítači se nainstalovaný layerling v Chrome nebo Edge také zaregistruje
 
 ## Aktualizace
 
-Novou verzi Layerling oznámí na úvodní stránce. Přes {{ui:dashboard.updateBannerLink}} si přečtete změny. Číslo verze je vpravo dole. Nová verze se načte obnovením stránky.
+Novou verzi layerling oznámí na úvodní stránce. Přes {{ui:dashboard.updateBannerLink}} si přečtete změny. Číslo verze je vpravo dole. Nová verze se načte obnovením stránky.
 
 Na layerling.com i jiných webových serverech otevřená stránka rozpoznává aktualizace sama. Verzi ověřuje průběžně, při návratu do karty i tehdy, když zmizí potřebný programový soubor. Pokud se mezitím instalovala nová verze, karta vpravo dole ukáže její novinky. {{ui:newVersion.reload}} nejprve uloží otevřený projekt do prohlížeče a potom stránku obnoví. Projekt se vrátí do původního stavu. {{ui:newVersion.later}} oznámení odloží o 15 minut. Obnovení příliš neodkládejte: stará stránka by mohla načíst nekompatibilní součást nové verze. Stejné oznámení se objeví i při takovém nesouladu. CAD workery načítané až při prvním použití sdělují své sestavení; liší-li se od stránky, vyžádá si aplikace obnovení dříve, než spolu začnou chybně komunikovat.
 
@@ -36,7 +36,7 @@ Pokud potřebujete jen několik, ponechá {{ui:common.languageChoose}} na konci 
 
 ## Vlastní provoz
 
-Layerling je svobodný software pod licencí AGPL-3.0. Můžete jej provozovat na vlastním počítači nebo serveru, například v dílně, kroužku či škole. Možnosti podrobně popisuje [README na GitHubu](https://github.com/henmedia/layerling/blob/main/README.md#getting-started):
+layerling je svobodný software pod licencí AGPL-3.0. Můžete jej provozovat na vlastním počítači nebo serveru, například v dílně, kroužku či škole. Možnosti podrobně popisuje [README na GitHubu](https://github.com/henmedia/layerling/blob/main/README.md#getting-started):
 
 - **Rychlé spuštění ve Windows:** jediný příkaz PowerShellu nainstaluje potřebné součásti a vytvoří zástupce na ploše. Pokud už server běží, další dvojklik otevře pouze stránku, nikoli druhý server.
 - **Docker:** pro NAS a domácí servery bez samostatné instalace Node.js. Každé vydání má připravený obraz `henmedia/layerling` na Docker Hubu i `ghcr.io/henmedia/layerling`, pro amd64 a arm64. Spustíte jej příkazem `docker run -d -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails henmedia/layerling:latest`; na NASu jej vyhledejte v registru správce kontejnerů. Svazek `layerling-thumbnails` uchovává náhledové obrázky úvodní stránky i přes aktualizaci; bez něj po každém novém vytvoření kontejneru chybí, dokud návrh neotevřete.
@@ -48,7 +48,7 @@ Most MCP pro AI asistenty je dostupný pouze ve vývojovém serveru nebo v kopii
 
 layerling nevyžaduje účet ani registraci, takže třída může začít hned v prohlížeči nebo v nainstalované offline aplikaci. Vestavěné kódy tříd, přihlašování žáků ani kontrolní seznamy splněných cvičení nejsou záměrně součástí layerlingu, jeho nastavení a serverové volby ale pokrývají běžné školní scénáře:
 
-- **Známé ovládání a přehledná lišta nástrojů:** {{ui:workspace.classicLook}} nastaví bílou pracovní rovinu, milimetrovou mřížku, linie hran a horní osvětlení známé z Tinkercadu a {{ui:workspace.selectBeforeMoving}} zabrání nechtěnému posunutí. Pro mladší žáky zúží {{ui:workspace.simpleMode}} (odkaz končící na `?mode=simple` nebo `LAYERLING_SIMPLE_MODE=always` na serveru) pás karet i knihovnu tvarů na základní nástroje, zvětší tlačítka a odstraní z úvodní stránky externí odkazy. Na vlastním serveru lze pomocí `LAYERLING_EDITOR_PROFILE` přizpůsobit jednotlivé nástroje na pásu karet a výchozí hodnoty pro každou třídu.
+- **Známé ovládání a přehledná lišta nástrojů:** {{ui:workspace.classicLook}} nastaví bílou pracovní rovinu, milimetrovou mřížku, linie hran a horní osvětlení známé z Tinkercadu a {{ui:workspace.selectBeforeMoving}} zabrání nechtěnému posunutí. Pro mladší žáky zúží {{ui:workspace.simpleMode}} (odkaz končící na `?mode=simple` nebo `LAYERLING_SIMPLE_MODE=always` na serveru) pás nástrojů i knihovnu tvarů na základní nástroje, zvětší tlačítka a odstraní z úvodní stránky externí odkazy. Na vlastním serveru lze pomocí `LAYERLING_EDITOR_PROFILE` přizpůsobit jednotlivé nástroje na pásu nástrojů a výchozí hodnoty pro každou třídu.
 - **Výchozí návrhy a zadání úloh:** Soubor `.lyl` nenese jen 3D tělesa a jejich historii, ale také připnuté [poznámky](chapter:measuring-and-notes) na pracovní rovině nebo na dílech a [{{ui:editor.attachments}}](chapter:files-and-saving) (pracovní listy jako `.md`, `.txt`, obrázky nebo PDF). Rozdejte žákům rozpracovaný soubor `.lyl`, který si otevřou, nebo jej uložte do sdílené složky na serveru, kde žáci zvolí {{ui:dashboard.openCopy}}, takže každý pracuje ve vlastní kopii a šablonu nezmění.
 - **Centrální úložiště ve školní síti nebo na serveru:** Na sdílených počítačích v učebně, kde se úložiště prohlížeče maže nebo kde si žáci střídají místa, spusťte layerling s `LAYERLING_SHARED_PROJECTS_DIR` a `LAYERLING_NEW_DESIGNS_ON_SERVER=always` (viz [`docs/docker`](https://github.com/henmedia/layerling/blob/main/docs/docker/README.md)), aby volba {{ui:dashboard.newOnServer}} zůstala trvale zapnutá a každý návrh se ukládal jako soubor `.lyl` na server.
 - **Samostatné složky pro žáky a přehled pro učitele:** V důvěryhodné místní síti učebny umožní podsložky pro jednotlivé třídy nebo žáky ve sdílené složce serveru učiteli otevřít libovolný návrh přímo z úvodní stránky, když někdo potřebuje pomoci. Tam, kde se mají žáci přihlašovat a vidět jen své vlastní soubory, předřaďte před layerling ověřovací reverzní proxy (HTTP Basic Auth nebo školní SSO, například Authelia, oauth2-proxy či Cloudflare Access) a nastavte `LAYERLING_USER_HEADER`: každý žák dostane oddělenou složku `.users/<user>/`, zatímco učitel může v adresáři serveru prohlížet, doplňovat nebo otevírat libovolné soubory `.users/<user>/*.lyl`.

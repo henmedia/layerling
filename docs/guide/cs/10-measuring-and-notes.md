@@ -3,7 +3,7 @@ title: Měření a poznámky
 summary: Měření vzdáleností, pravítko a úhelník, vzdálenosti od počátku, poznámky připojené k dílu a referenční body pro přichytávání.
 ---
 
-Přesné modelování vyžaduje měření. Layerling nabízí několik nástrojů, které se do exportu nezahrnují. Tloušťku stěn a mezery uvnitř dílu nejsnáze změříte v [pohledu v řezu](chapter:view-and-workplane) pomocí {{ui:camera.sectionMeasure}}.
+Přesné modelování vyžaduje měření. layerling nabízí několik nástrojů, které se do exportu nezahrnují. Tloušťku stěn a mezery uvnitř dílu nejsnáze změříte v [pohledu v řezu](chapter:view-and-workplane) pomocí {{ui:camera.sectionMeasure}}.
 
 ## Měření vzdáleností
 
@@ -134,13 +134,13 @@ Referenční bod je samostatná značka v prostoru, podobná rysce při práci v
 
 ## Referenční obrázky
 
-Referenční obrázek je obrázek, podle kterého zarovnáte díly: položte fotku desky plošných spojů na dno její krabičky a usaďte distanční sloupky, otvory a výřezy pro konektory přesně na ni. Je to pomůcka, ne těleso: nikdy se netiskne, nikdy neexportuje (STL, 3MF, OBJ, STEP, SVG), nikdy není součástí skupiny, svazku ani řezu a odhad tisku ho vynechává.
+Referenční obrázek je obrázek, podle kterého zarovnáte díly: položte fotku desky plošných spojů na dno její krabičky a usaďte distanční sloupky, otvory a výřezy pro konektory přesně na ni. Je to pomůcka, ne těleso: nikdy se netiskne, nikdy neexportuje (STL, 3MF, OBJ, STEP, SVG), nikdy není součástí skupiny, seskupení ani řezu a odhad tisku ho vynechává.
 
 - Otevřete {{ui:editor.import}} a zvolte {{ui:import.referenceImage}}, pak obrázek PNG, JPG, WebP, GIF nebo BMP. Položí se na pracovní rovinu - na podložku, nebo na plochu, na kterou jste pracovní rovinu položili -, delší stranou 100 mm a ze 40 % průhledný.
 - Posouvejte, otáčejte a měňte ho úchyty jako každý tvar. Těleso před ním se vybere jako první, takže při práci na něm obrázek omylem nechytnete.
 - {{ui:referenceImage.seeThrough}} v jeho nastavení ho zeslabí od plně viditelného po sotva patrný.
-- {{ui:referenceImage.calibrate}} mu dá skutečnou velikost jako ve skice: klikněte na dva body obrázku, jejichž skutečnou vzdálenost znáte - třeba dva montážní otvory desky - a zadejte tuto vzdálenost do pole {{ui:referenceImage.distance}}. Obrázek si zachová proporce i střed.
-- Ve skice na podložce je obrázek vidět pod vaší kresbou: na svém místě, ve své velikosti a natočení, zrcadlený, pokud jste ho zrcadlili, a s nastavením {{ui:referenceImage.seeThrough}}, takže ho můžete obkreslit. Stojící obrázek, třeba fotka průčelí domu, je stejně vidět ve skice na stěně, se kterou je rovnoběžný: nejdřív na tu stěnu položte pracovní rovinu klávesou [[W]]. Při pohledu šikmo nebo zezadu ukáže obrázek jen svůj obrys.
+- {{ui:referenceImage.calibrate}} mu dá skutečnou velikost jako v náčrtu: klikněte na dva body obrázku, jejichž skutečnou vzdálenost znáte - třeba dva montážní otvory desky - a zadejte tuto vzdálenost do pole {{ui:referenceImage.distance}}. Obrázek si zachová proporce i střed.
+- V náčrtu na podložce je obrázek vidět pod vaší kresbou: na svém místě, ve své velikosti a natočení, zrcadlený, pokud jste ho zrcadlili, a s nastavením {{ui:referenceImage.seeThrough}}, takže ho můžete obkreslit. Stojící obrázek, třeba fotka průčelí domu, je stejně vidět v náčrtu na stěně, se kterou je rovnoběžný: nejdřív na tu stěnu položte pracovní rovinu klávesou [[W]]. Při pohledu šikmo nebo zezadu ukáže obrázek jen svůj obrys.
 - Zamkněte ho zámkem v záhlaví jeho nastavení a zůstane na místě: kliknutí pak jím procházejí na podložku. K odemčení ho vyberte v seznamu objektů.
 - Obrázek je v souboru návrhu uložen jednou, ať se kopíruje nebo vrací kolikrát chce. Velký obrázek zvětší soubor o tolik; hlášení při přidání uvede jeho velikost.
 - AI ho přidá, posune, kalibruje, zeslabí a zamkne pomocí `layerling_reference_image`. S `trace` obrázek obkreslí do tělesa náčrtu, které na něm stojí, jako {{ui:sketch.traceImage}} v náčrtu.

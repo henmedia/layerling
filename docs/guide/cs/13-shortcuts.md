@@ -47,7 +47,7 @@ Klávesa, kterou už používá editor, kterou si nechává prohlížeč (třeba
 
 Nevíte, kde si o tlačítku nebo políčku přečíst? Nechte se k tomu zavést programem. Klikněte na otazník v oblasti {{ui:editor.group.help}} nebo stiskněte [[Shift]]+[[F1]]. Ukazatel se změní na otazník a to, co je pod ním, dostane rámeček.
 
-- Klikněte na tlačítko, políčko, přepínač, úchyt, skupinu pásu karet nebo na záhlaví okna. Nestane se to, co obvykle. Místo toho se otevře malé okno s názvem prvku, krátkým shrnutím části tohoto návodu, která o něm pojednává, až dvěma dalšími místy, kde se zmiňuje, a tlačítkem {{ui:interactiveHelp.open}}.
+- Klikněte na tlačítko, políčko, přepínač, úchyt, skupinu pásu nástrojů nebo na záhlaví okna. Nestane se to, co obvykle. Místo toho se otevře malé okno s názvem prvku, krátkým shrnutím části tohoto návodu, která o něm pojednává, až dvěma dalšími místy, kde se zmiňuje, a tlačítkem {{ui:interactiveHelp.open}}.
 - Nápověda se týká prvku, na který jste ukázali, ne celého okna kolem něj. Prvek bez vlastního názvu použije nejbližší název kolem sebe; uvnitř okna se vrátí k otazníku tohoto okna.
 - {{ui:interactiveHelp.open}} otevře návod na této části v novém panelu. Část je tam barevně orámovaná od nadpisu až po konec, takže vidíte, kde začíná a končí.
 - Pokud o prvku návod nic neříká, okno to sdělí a nabídne {{ui:interactiveHelp.search}}.

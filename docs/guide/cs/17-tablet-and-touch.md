@@ -38,7 +38,7 @@ Krychle pohledu vlevo nahoře otáčí pohled, když za ni táhnete, a klepnutí
 
 Kolem výběru leží úchyty velikosti, šipky otáčení a šipky posunu těsně u sebe, takže prst snadno chytí ten nesprávný. Tlačítko s ukazující rukou v liště pohledu volí, co prst dělá: {{ui:camera.touchHandles.all}}, {{ui:camera.touchHandles.move}}, {{ui:camera.touchHandles.size}}, {{ui:camera.touchHandles.turn}} nebo {{ui:camera.touchHandles.off}}, každé klepnutí přepne na další. Ostatní úchyty zmizí; v režimu velikosti nebo otáčení prst na tělese těleso jen vybere a už ho neposune. {{ui:camera.touchHandles.off}} skryje všechny, aby se žádný nechytil omylem: prst na tělese je dál posouvá a rozměry napíšete do polí vpravo. Prohlížeč si volbu pamatuje. Stejně jako {{ui:camera.touchRotate}} se tlačítko ukazuje jen na zařízení s dotykovou obrazovkou.
 
-V režimu skici kreslí {{ui:sketch.freehand}} perem nebo prstem jako na papír; po zvednutí se z čáry stanou body skici, které můžete upravit, viz [Skici](chapter:sketches).
+V režimu náčrtu kreslí {{ui:sketch.freehand}} perem nebo prstem jako na papír; po zvednutí se z čáry stanou body náčrtu, které můžete upravit, viz [Náčrty](chapter:sketches).
 
 Pokud se tělesa posouvají, protože se jich dotknou děti nebo spěchající ruce, zapněte v nastavení {{ui:workspace.selectBeforeMoving}}: těleso pak musí být nejprve vybráno a teprve další tažení ho přesune.
 
@@ -48,7 +48,7 @@ Pokud se tělesa posouvají, protože se jich dotknou děti nebo spěchající r
 - **Vaše projekty jsou v prohlížeči** (pokud si layerling neprovozujete sami a nenastavíte serverovou složku). Nemáte účet a nic se nenahrává. Safari má vlastní pravidlo proti sledování: smaže, co si web uložil, pokud jste ho sedm dní nenavštívili v Safari. Webová aplikace na ploše je z tohoto pravidla vyňata, jak ho popisuje WebKit. To je další důvod používat aplikaci z plochy a zálohovat důležitou práci: {{ui:dashboard.backupAll}} na úvodní stránce sbalí všechny projekty do jednoho souboru.
 - **Soubory.** Safari nechá stránku zapisovat do souboru jen přes stažení, proto {{ui:editor.export}} uloží soubor do Stažených v aplikaci Soubory a [[Ctrl]]+[[S]] na klávesnici ho stáhne znovu; viz [Soubory a ukládání](chapter:files-and-saving).
 - **Zálohy.** {{ui:dashboard.backupAll}} předá soubor ZIP nabídce sdílení; „Uložit do Souborů“ ho uloží do zvolené složky.
-- **Klávesnice není potřeba.** Každý nástroj má tlačítko na pásu karet a číselné pole otevře klávesnici na obrazovce. Klávesnice u iPadu přidá [klávesové zkratky](chapter:shortcuts). Políčko s hodnotou vedle tělesa otevře své číselné pole až druhým klepnutím: první ho jen označí, takže prst, který na něj omylem dopadne, nevyvolá klávesnici.
+- **Klávesnice není potřeba.** Každý nástroj má tlačítko na pásu nástrojů a číselné pole otevře klávesnici na obrazovce. Klávesnice u iPadu přidá [klávesové zkratky](chapter:shortcuts). Políčko s hodnotou vedle tělesa otevře své číselné pole až druhým klepnutím: první ho jen označí, takže prst, který na něj omylem dopadne, nevyvolá klávesnici.
 
 ## Dílny s dětmi
 
