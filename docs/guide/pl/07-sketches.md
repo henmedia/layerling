@@ -180,6 +180,7 @@ Podłóż pod szkic obraz wzorcowy, aby go obrysować, zobacz [Obraz jako wzorze
 => Wklejona i zduplikowana geometria ląduje obok oryginału z odstępem co najmniej 10 mm, o pełne kroki siatki przyciągania, w wolnym miejscu, w którym nie dotyka żadnej istniejącej linii, więc nigdy nie łączy się z tym, co już jest.
 => Zostaje zaznaczona, więc możesz od razu przeciągnąć ją na miejsce.
 => Aby położyć kopię dokładnie tam, gdzie chcesz, zaznacz kilka elementów, przytrzymaj [[Alt]] (na Macu [[Option]]) i przeciągnij jedną z ich linii lub wnętrze ich ramki. Pojedyncza zaznaczona linia zostaje tym przeciągnięciem wygięta.
+=> Jeśli potem naciśniesz [[Ctrl]]+[[D]], następna kopia pójdzie o tyle samo dalej w tę samą stronę, jak w edytorze 3D: jedno przeciągnięcie i kilka naciśnięć daje cały rząd. Tak samo jest z kopią, którą przesuniesz po zduplikowaniu. Takie kopie mogą też dotykać innych linii lub je przecinać. Gdy tylko zaznaczysz coś innego albo obrócisz kopię lub zmienisz jej rozmiar, następna znów trafi w wolne miejsce.
 {{ui:sketch.undo}} i {{ui:sketch.redo}} cofają krok i przywracają go.
 :::
 

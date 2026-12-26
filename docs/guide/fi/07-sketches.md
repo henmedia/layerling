@@ -180,6 +180,7 @@ Toiminnot {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.du
 => Liitetty ja monistettu geometria asettuu alkuperäisen viereen vähintään 10 mm välin päähän, kohdistusruudukon täysin askelin, vapaaseen kohtaan, jossa se ei kosketa olemassa olevia viivoja, joten se ei koskaan liity jo piirrettyyn muotoon.
 => Se pysyy valittuna, joten voit vetää sen heti paikalleen.
 => Kun haluat sijoittaa kopion haluamaasi kohtaan, valitse useita osia, pidä [[Alt]] (Macissa [[Option]]) painettuna ja vedä jotakin niiden viivaa tai niiden kehyksen sisältä. Yksittäinen valittu viiva sen sijaan taipuu tällä vedolla.
+=> Jos painat sen jälkeen [[Ctrl]]+[[D]], seuraava kopio jatkaa saman matkan samaan suuntaan, kuten 3D-editorissa: yksi veto ja muutama painallus tekee kokonaisen rivin. Sama koskee kopiota, jota siirsit monistamisen jälkeen. Tällaiset kopiot saavat myös koskettaa tai leikata muita viivoja. Heti kun valitset jotain muuta tai käännät kopiota tai muutat sen kokoa, seuraava menee taas vapaaseen kohtaan.
 Painikkeet {{ui:sketch.undo}} ja {{ui:sketch.redo}} siirtyvät askeleen taakse- ja eteenpäin.
 :::
 

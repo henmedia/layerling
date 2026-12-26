@@ -180,6 +180,7 @@ Placez une image modèle sous l'esquisse pour la décalquer, voir [Une image com
 => La géométrie collée et dupliquée se pose à côté de l'original avec un espace d'au moins 10 mm, par pas entiers de la grille d'accrochage, sur un endroit libre où elle ne touche aucune ligne existante, de sorte qu'elle ne soit jamais jointe à ce qui est déjà là.
 => Elle reste sélectionnée, vous pouvez donc la faire glisser directement en place.
 => Pour placer une copie où vous voulez, sélectionnez plusieurs éléments, maintenez [[Alt]] ([[Option]] sur Mac) et faites glisser l’une de leurs lignes ou l’intérieur de leur cadre. Une ligne sélectionnée seule est au contraire courbée par ce glissement.
+=> Si vous appuyez ensuite sur [[Ctrl]]+[[D]], la copie suivante continue du même déplacement, comme dans l’éditeur 3D : un glissement et quelques appuis donnent toute une rangée. Il en va de même pour une copie que vous avez déplacée après l’avoir dupliquée. Ces copies peuvent aussi toucher ou croiser d’autres lignes. Dès que vous sélectionnez autre chose, ou que vous tournez ou redimensionnez la copie, la suivante se pose de nouveau sur un endroit libre.
 {{ui:sketch.undo}} et {{ui:sketch.redo}} reviennent d'une étape en arrière et avancent de nouveau.
 :::
 

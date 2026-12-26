@@ -180,6 +180,7 @@ Položi sliko predloge pod skico, da jo prerišeš, glej [Slika kot predloga](#s
 => Prilepljena in podvojena geometrija pristane z vsaj 10 mm razmika ob izvirniku, v celih korakih mreže pripenjanja, na prostem mestu, kjer se ne dotika nobene obstoječe črte, tako da se nikoli ne poveže z obstoječim.
 => Ostane izbrana, tako da jo lahko takoj povlečeš na mesto.
 => Da kopijo postaviš, kamor želiš, izberi več delov, drži [[Alt]] (na Macu [[Option]]) in povleci eno od njihovih črt ali znotraj njihovega okvira. Posamezna izbrana črta se s tem potegom namesto tega ukrivi.
+=> Če nato pritisneš [[Ctrl]]+[[D]], gre naslednja kopija za enak premik naprej, kot v 3D-urejevalniku: en poteg in nekaj pritiskov naredi celo vrsto. Enako velja za kopijo, ki jo po podvajanju premakneš. Take kopije se lahko tudi dotikajo drugih črt ali jih križajo. Ko izbereš kaj drugega ali kopijo zavrtiš ali ji spremeniš velikost, gre naslednja spet na prosto mesto.
 {{ui:sketch.undo}} in {{ui:sketch.redo}} gresta korak nazaj in spet naprej.
 :::
 

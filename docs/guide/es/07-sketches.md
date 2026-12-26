@@ -180,6 +180,7 @@ Pon una imagen de plantilla debajo del boceto para calcarla; consulta [Una image
 => Lo que pegas o duplicas aparece junto al original, a 10 mm de distancia como mínimo, en pasos enteros de la cuadrícula de ajuste, en un hueco libre donde no toca ninguna línea existente, de modo que nunca se une a lo que ya hay.
 => Se queda seleccionado, para que puedas arrastrarlo directamente a su sitio.
 => Para poner una copia donde quieras, selecciona varias partes, mantén [[Alt]] ([[Option]] en Mac) y arrastra una de sus líneas o el interior de su marco. Una sola línea seleccionada se curva con ese arrastre.
+=> Si después pulsas [[Ctrl]]+[[D]], la copia siguiente avanza lo mismo en la misma dirección, como en el editor 3D: con un arrastre y unas pulsaciones sale una fila entera. Lo mismo vale para una copia que hayas movido después de duplicarla. Estas copias también pueden tocar o cruzar otras líneas. En cuanto seleccionas otra cosa, o giras la copia o cambias su tamaño, la siguiente vuelve a colocarse en un hueco libre.
 {{ui:sketch.undo}} y {{ui:sketch.redo}} dan un paso atrás y vuelven a avanzar.
 :::
 

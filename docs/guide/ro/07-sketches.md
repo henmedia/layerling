@@ -180,6 +180,7 @@ Pune o imagine șablon sub schiță ca s-o copiezi, vezi [O imagine ca șablon](
 => Geometria lipită și cea duplicată ajunge lângă original, la cel puțin 10 mm distanță, în pași întregi ai grilei de fixare, într-un loc liber unde nu atinge nicio linie existentă, așa că nu se unește niciodată cu ce se află deja acolo.
 => Rămâne selectată, așa că o poți trage direct la locul ei.
 => Ca să pui o copie unde vrei, selectează mai multe părți, ține apăsat [[Alt]] ([[Option]] pe Mac) și trage una dintre liniile lor sau interiorul cadrului. O singură linie selectată se curbează în schimb la această tragere.
+=> Dacă apeși apoi [[Ctrl]]+[[D]], copia următoare merge mai departe cu aceeași deplasare, ca în editorul 3D: o tragere și câteva apăsări fac un rând întreg. La fel este și cu o copie pe care ai mutat-o după duplicare. Astfel de copii pot și să atingă sau să traverseze alte linii. De îndată ce selectezi altceva sau rotești ori redimensionezi copia, următoarea ajunge din nou într-un loc liber.
 {{ui:sketch.undo}} și {{ui:sketch.redo}} fac un pas înapoi și din nou înainte.
 :::
 

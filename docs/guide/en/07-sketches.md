@@ -180,6 +180,7 @@ Put a template picture under the sketch to trace it, see [A picture as template]
 => Pasted and duplicated geometry lands next to the original with a gap of at least 10 mm, in whole steps of the snap grid, on a free spot where it touches no existing line, so it never gets joined to what is already there.
 => It stays selected, so you can drag it straight into place.
 => To put a copy where you want it, select several parts, hold [[Alt]] ([[Option]] on a Mac) and drag one of their lines or the space inside their frame. A single selected line is bent by that drag instead.
+=> If you then press [[Ctrl]]+[[D]], the next copy goes on the same way, as in the 3D editor: one drag and a few presses make a whole row. The same goes for a copy you moved after duplicating it. Such copies may also touch or cross other lines. Once you select something else, or turn or resize the copy, the next one goes on a free spot again.
 {{ui:sketch.undo}} and {{ui:sketch.redo}} take a step back and forward again.
 :::
 

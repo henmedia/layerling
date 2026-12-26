@@ -302,6 +302,8 @@ import { joinOpenEnds, openEndPoints } from "@/lib/sketchPointJoin";
 import { mirrorSketchSelection, SKETCH_MIRROR_HORIZONTAL, SKETCH_MIRROR_VERTICAL, sketchMirrorAxisThroughSegment } from "@/lib/sketchMirror";
 import { relateSketchLine, type SketchLineRelation } from "@/lib/sketchLineRelation";
 import { copySketchSelection, freeSketchPasteOffset, pasteSketchClipboard, type SketchClipboard } from "@/lib/sketchClipboard";
+import { repeatSketchDuplicate, sketchDuplicateChainSelected, startSketchDuplicateChain, type SketchDuplicateChain } from "@/lib/sketchDuplicateRepeat";
+import { sketchFarthestReach } from "@/lib/sketchBoard";
 import { sketchSelectedPointIds, sketchSelectionCount, toggleSketchSelection } from "@/lib/sketchSelection";
 import { applySketchCorners } from "@/lib/sketchFilletChamfer";
 import { rememberSketchCornerSize } from "@/lib/sketchCornerMemory";
@@ -8785,22 +8787,35 @@ export function LayerlingEditor({
     setNotice(t("status.sketchCut"));
   }, [deleteSelectedSketchEntity, sketchProfile, sketchSelection]);
 
+  /** The copy made last by Duplicate or by a drag with Alt, for the next Duplicate to repeat its move (Discussion #3081). */
+  const sketchDuplicateRef = useRef<SketchDuplicateChain | null>(null);
+
+  // As in 3D, the chain ends once the selection leaves the copy, also by a click into empty space (Discussion #1691).
+  useEffect(() => {
+    const chain = sketchDuplicateRef.current;
+    if (chain && !sketchDuplicateChainSelected(chain, sketchSelection)) sketchDuplicateRef.current = null;
+  }, [sketchSelection]);
+
+  /** Lays a copy in and selects it. Gives back where it went and the sketch with it, or null where it was turned away. */
   const insertSketchCopy = useCallback((source: SketchClipboard, message: string, at?: { x: number; z: number }) => {
     const { width, depth } = workspaceSettingsRef.current;
     const plate = { minX: -width / 2, maxX: width / 2, minZ: -depth / 2, maxZ: depth / 2 };
     const offset = at ?? freeSketchPasteOffset(sketchProfile, source, plate, snapGridStep(snapGridRef.current));
     const pasted = pasteSketchClipboard(sketchProfile, source, offset, createLocalId);
     // Turned away: nothing was added, so nothing new is selected (Antigravity round 38).
-    if (!commitSketchProfile(pasted.profile, message)) return;
+    if (!commitSketchProfile(pasted.profile, message)) return null;
     setSketchActivePointId(null);
     // A lone picture is selected as one, so its settings show for the copy as they did for the original.
     const loneImage = pasted.imageIds.length === 1 && !pasted.pointIds.length && !pasted.segmentIds.length ? pasted.imageIds[0] : null;
-    setSketchSelection(loneImage ? { kind: "image", id: loneImage } : { kind: "multiple", pointIds: pasted.pointIds, segmentIds: pasted.segmentIds, imageIds: pasted.imageIds });
+    const selection: SketchSelection = loneImage ? { kind: "image", id: loneImage } : { kind: "multiple", pointIds: pasted.pointIds, segmentIds: pasted.segmentIds, imageIds: pasted.imageIds };
+    setSketchSelection(selection);
+    return { offset, profile: pasted.profile, selection };
   }, [commitSketchProfile, sketchProfile]);
 
   // Alt and a drag (Discussion #2951): the copy lands where it was let go.
   const dropSketchCopy = useCallback((source: SketchClipboard, offset: { x: number; z: number }) => {
-    insertSketchCopy(source, t("status.sketchDuplicated"), offset);
+    const laid = insertSketchCopy(source, t("status.sketchDuplicated"), offset);
+    if (laid) sketchDuplicateRef.current = startSketchDuplicateChain(laid.profile, laid.selection, source, { total: offset, step: offset, repeats: true });
   }, [insertSketchCopy]);
 
   const pasteSketchSelection = useCallback(() => {
@@ -8812,14 +8827,22 @@ export function LayerlingEditor({
   }, [insertSketchCopy, sketchClipboard]);
 
   // Like the 3D editor's duplicate, but moved clear of the original: a copy on
-  // top of it would be invisible and welded to it where their lines cross.
+  // top of it would be invisible and welded to it where their lines cross. A copy that was dragged off with Alt, or
+  // moved after it was made, has its move repeated instead, as in 3D (Discussion #3081).
   const duplicateSketchSelection = useCallback(() => {
+    const repeat = repeatSketchDuplicate(sketchDuplicateRef.current, sketchProfile, sketchSelection, sketchFarthestReach(workspaceSettingsRef.current));
+    if (repeat) {
+      const laid = insertSketchCopy(repeat.source, t("status.sketchDuplicated"), repeat.total);
+      if (laid) sketchDuplicateRef.current = startSketchDuplicateChain(laid.profile, laid.selection, repeat.source, { total: repeat.total, step: repeat.step, repeats: true });
+      return;
+    }
     const copied = copySketchSelection(sketchProfile, sketchSelection);
     if (!copied) {
       setNotice(t("status.selectSketchGeometry"));
       return;
     }
-    insertSketchCopy(copied, t("status.sketchDuplicated"));
+    const laid = insertSketchCopy(copied, t("status.sketchDuplicated"));
+    if (laid) sketchDuplicateRef.current = startSketchDuplicateChain(laid.profile, laid.selection, copied, { total: laid.offset, step: laid.offset, repeats: false });
   }, [insertSketchCopy, sketchProfile, sketchSelection]);
 
   // Mirror (#512): copies the selection to the other side of an axis; the originals stay.

@@ -180,6 +180,7 @@ Vložte pod náčrt předlohový obrázek k obkreslení, viz [Obrázek jako pře
 => Vložená a duplikovaná geometrie se umístí vedle originálu s mezerou alespoň 10 mm, v celých krocích rastru, na volné místo, kde se nedotýká žádné existující čáry, takže se nikdy nespojí s tím, co už v náčrtu je.
 => Zůstává vybraná, takže ji můžete hned přetáhnout na místo.
 => Kopii umístíte přesně tam, kam chcete, když vyberete více částí, podržíte [[Alt]] (na Macu [[Option]]) a táhnete za některou z jejich čar nebo uvnitř jejich rámečku. Jediná vybraná čára se tímto tahem místo toho ohne.
+=> Když pak stisknete [[Ctrl]]+[[D]], další kopie se posune o stejný kus dál, jako ve 3D editoru: jedno tažení a pár stisknutí vytvoří celou řadu. Totéž platí pro kopii, kterou jste po duplikování posunuli. Takové kopie se mohou i dotýkat jiných čar nebo je křížit. Jakmile vyberete něco jiného nebo kopii otočíte či změníte její velikost, další se zase umístí na volné místo.
 {{ui:sketch.undo}} a {{ui:sketch.redo}} vrátí krok zpět a znovu vpřed.
 :::
 

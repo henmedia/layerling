@@ -180,6 +180,7 @@ Letakkan gambar templat di bawah lakaran untuk menekapnya, lihat [Gambar sebagai
 => Geometri yang ditampal dan diduplikasi mendarat di sebelah yang asal dengan jarak sekurang-kurangnya 10 mm, dalam langkah penuh grid snap, di tempat kosong yang tidak menyentuh mana-mana garis sedia ada, jadi ia tidak pernah bercantum dengan apa yang sudah ada.
 => Ia kekal dipilih, supaya anda boleh terus menyeretnya ke tempatnya.
 => Untuk meletakkan salinan di tempat yang anda mahu, pilih beberapa bahagian, tahan [[Alt]] ([[Option]] pada Mac) dan seret salah satu garisannya atau ruang di dalam bingkainya. Satu garisan yang dipilih sahaja akan dibengkokkan oleh seretan itu.
+=> Jika anda kemudian menekan [[Ctrl]]+[[D]], salinan seterusnya bergerak sejauh itu lagi ke arah yang sama, seperti dalam editor 3D: satu seretan dan beberapa tekanan menghasilkan satu baris penuh. Begitu juga dengan salinan yang anda gerakkan selepas menduplikasinya. Salinan begini juga boleh menyentuh atau melintasi garisan lain. Sebaik sahaja anda memilih sesuatu yang lain, atau memutar salinan atau mengubah saiznya, salinan seterusnya diletakkan di tempat kosong semula.
 {{ui:sketch.undo}} dan {{ui:sketch.redo}} mengundur dan maju semula satu langkah.
 :::
 

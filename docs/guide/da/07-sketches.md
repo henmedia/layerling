@@ -180,6 +180,7 @@ Læg et skabelonbillede under skitsen for at tegne det op, se [Et billede som sk
 => Indsat og duplikeret geometri lander ved siden af originalen med mindst 10 mm mellemrum, i hele gittertrin, på en fri plads hvor den ikke rører nogen eksisterende linje, så den aldrig bliver samlet med det der allerede er der.
 => Den forbliver valgt, så du kan trække den direkte på plads.
 => Vil du sætte en kopi, hvor du vil have den, så vælg flere dele, hold [[Alt]] ([[Option]] på en Mac) nede, og træk i en af deres linjer eller inde i deres ramme. En enkelt valgt linje bøjes i stedet af det træk.
+=> Trykker du derefter på [[Ctrl]]+[[D]], går den næste kopi lige så langt videre samme vej, som i 3D-editoren: ét træk og nogle få tryk giver en hel række. Det samme gælder en kopi, du har flyttet efter duplikeringen. Sådanne kopier må også røre eller krydse andre linjer. Så snart du vælger noget andet, eller drejer kopien eller ændrer dens størrelse, kommer den næste igen på en fri plads.
 {{ui:sketch.undo}} og {{ui:sketch.redo}} går et trin tilbage og frem igen.
 :::
 

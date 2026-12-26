@@ -180,6 +180,7 @@ Inserisci un’immagine modello sotto lo schizzo per ricalcarla, vedi [Usare un�
 => Gli elementi incollati o duplicati finiscono accanto all’originale con uno spazio di almeno 10 mm, a passi interi della griglia di aggancio, in un punto libero dove non toccano alcuna linea esistente, così non vengono mai uniti a ciò che è già presente.
 => Restano selezionati, così puoi trascinarli subito al loro posto.
 => Per mettere una copia dove vuoi, seleziona più parti, tieni premuto [[Alt]] ([[Option]] su Mac) e trascina una delle loro linee o l’interno del riquadro. Una sola linea selezionata viene invece curvata da questo trascinamento.
+=> Se poi premi [[Ctrl]]+[[D]], la copia successiva prosegue dello stesso spostamento, come nell’editor 3D: un trascinamento e qualche pressione bastano per un’intera fila. Lo stesso vale per una copia che hai spostato dopo averla duplicata. Queste copie possono anche toccare o incrociare altre linee. Appena selezioni qualcos’altro, oppure ruoti o ridimensioni la copia, la successiva torna su un punto libero.
 {{ui:sketch.undo}} e {{ui:sketch.redo}} fanno un passo indietro e di nuovo avanti.
 :::
 

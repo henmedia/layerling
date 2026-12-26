@@ -180,6 +180,7 @@ Legg et malbilde under skissen for å tegne etter det, se [Et bilde som mal](#a-
 => Innlimt og duplisert geometri havner ved siden av originalen med minst 10 mm mellomrom, i hele trinn på festerutenettet, på en ledig plass der den ikke berører noen eksisterende linje, slik at den aldri blir koblet sammen med det som allerede er der.
 => Den forblir valgt, slik at du kan dra den rett på plass.
 => Vil du sette en kopi der du vil ha den, velger du flere deler, holder [[Alt]] ([[Option]] på Mac) og drar i en av linjene eller inne i rammen. Én enkelt valgt linje bøyes i stedet av dette draget.
+=> Trykker du deretter på [[Ctrl]]+[[D]], går neste kopi like langt videre samme vei, som i 3D-redigeringen: ett drag og noen få trykk gir en hel rekke. Det samme gjelder en kopi du har flyttet etter at du dupliserte den. Slike kopier kan også berøre eller krysse andre linjer. Så snart du velger noe annet, eller dreier kopien eller endrer størrelsen på den, havner den neste på en ledig plass igjen.
 {{ui:sketch.undo}} og {{ui:sketch.redo}} går ett trinn tilbake og frem igjen.
 :::
 

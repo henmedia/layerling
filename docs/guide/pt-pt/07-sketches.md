@@ -180,6 +180,7 @@ Coloca uma imagem de modelo por baixo do esboço para a contornar; consulta [Uma
 => A geometria colada e duplicada fica ao lado da original com uma folga de pelo menos 10 mm, em passos inteiros da grelha de encaixe, num espaço livre onde não toca em nenhuma linha existente, pelo que nunca fica unida ao que já lá está.
 => Mantém-se selecionada, para a poderes arrastar logo para o sítio.
 => Para colocares uma cópia onde queres, seleciona várias partes, mantém [[Alt]] ([[Option]] no Mac) premido e arrasta uma das suas linhas ou o interior da moldura. Uma única linha selecionada é, em vez disso, curvada por esse arrastamento.
+=> Se depois premires [[Ctrl]]+[[D]], a cópia seguinte avança o mesmo na mesma direção, como no editor 3D: um arrastamento e alguns toques fazem uma fila inteira. O mesmo vale para uma cópia que moveste depois de a duplicar. Estas cópias também podem tocar ou cruzar outras linhas. Assim que selecionas outra coisa, ou rodas ou redimensionas a cópia, a seguinte volta a ir para um espaço livre.
 {{ui:sketch.undo}} e {{ui:sketch.redo}} recuam e avançam um passo.
 :::
 

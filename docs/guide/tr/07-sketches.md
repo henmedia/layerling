@@ -180,6 +180,7 @@ Bir şey seçiliyken bu düğme seçimi siler.
 => Yapıştırılan ve çoğaltılan geometri, orijinalinin yanına en az 10 mm boşlukla, yakalama ızgarasının tam adımlarıyla, mevcut hiçbir çizgiye dokunmayan boş bir yere konur; böylece orada zaten bulunanlarla asla birleşmez.
 => Seçili kalır, böylece doğrudan yerine sürükleyebilirsiniz.
 => Bir kopyayı istediğiniz yere koymak için birden çok parça seçin, [[Alt]] (Mac’te [[Option]]) tuşunu basılı tutun ve çizgilerinden birini ya da çerçevelerinin içini sürükleyin. Tek başına seçili bir çizgi ise bu sürüklemeyle bükülür.
+=> Ardından [[Ctrl]]+[[D]] tuşlarına basarsanız sonraki kopya, 3D düzenleyicide olduğu gibi aynı yönde aynı mesafe kadar ilerler: bir sürükleme ve birkaç basış bütün bir sıra oluşturur. Çoğalttıktan sonra taşıdığınız bir kopya için de aynısı geçerlidir. Bu kopyalar başka çizgilere dokunabilir veya onları kesebilir. Başka bir şey seçtiğinizde ya da kopyayı döndürdüğünüzde veya boyutunu değiştirdiğinizde, sonraki kopya yeniden boş bir yere konur.
 {{ui:sketch.undo}} ve {{ui:sketch.redo}} bir adım geri alır ve tekrar ileri gider.
 :::
 

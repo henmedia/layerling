@@ -180,6 +180,7 @@ Leg een sjabloonafbeelding onder de schets om die over te trekken, zie [Een afbe
 => Geplakte en gedupliceerde geometrie komt naast het origineel terecht met minstens 10 mm tussenruimte, in hele stappen van het uitlijnraster, op een vrije plek waar ze geen bestaande lijn raakt, zodat ze nooit vastgemaakt wordt aan wat er al staat.
 => Ze blijft geselecteerd, zodat je haar meteen op haar plek kunt slepen.
 => Wil je een kopie precies plaatsen, selecteer dan meerdere delen, houd [[Alt]] ([[Option]] op een Mac) ingedrukt en sleep een van hun lijnen of de ruimte binnen hun kader. Eén afzonderlijk geselecteerde lijn wordt door die sleep juist gebogen.
+=> Druk je daarna op [[Ctrl]]+[[D]], dan gaat de volgende kopie hetzelfde stuk verder, zoals in de 3D-editor: één keer slepen en een paar keer drukken geeft een hele rij. Dat geldt ook voor een kopie die je na het dupliceren hebt verplaatst. Zulke kopieën mogen andere lijnen ook raken of kruisen. Zodra je iets anders selecteert, of de kopie draait of van grootte verandert, komt de volgende weer op een vrije plek.
 {{ui:sketch.undo}} en {{ui:sketch.redo}} gaan een stap terug en weer vooruit.
 :::
 

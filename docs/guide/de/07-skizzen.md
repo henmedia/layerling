@@ -180,6 +180,7 @@ Ein Vorlagenbild unter die Skizze legen, um es nachzuzeichnen, siehe [Ein Bild a
 => Eingefügtes und Dupliziertes landet mit mindestens 10 mm Abstand neben dem Original, in ganzen Rasterschritten, an einer freien Stelle, an der es keine vorhandene Linie berührt, so dass es nie mit dem Bestehenden verbunden wird.
 => Es bleibt ausgewählt, so dass du es gleich an seinen Platz ziehen kannst.
 => Um eine Kopie gleich an ihren Platz zu bringen, wähle mehrere Teile, halte [[Alt]] (am Mac [[Option]]) und ziehe an einer ihrer Linien oder in ihrem Rahmen. Eine einzeln ausgewählte Linie wird mit diesem Zug stattdessen gebogen.
+=> Drückst du danach [[Strg]]+[[D]], geht die nächste Kopie um dasselbe Stück weiter, wie im 3D-Editor: Einmal ziehen und ein paar Mal drücken ergibt eine ganze Reihe. Das gilt auch für eine Kopie, die du nach dem Duplizieren verschoben hast. Solche Kopien dürfen andere Linien auch berühren oder kreuzen. Sobald du etwas anderes auswählst oder die Kopie drehst oder ihre Größe änderst, kommt die nächste wieder auf eine freie Stelle.
 {{ui:sketch.undo}} und {{ui:sketch.redo}} gehen einen Schritt zurück und wieder vor.
 :::
 

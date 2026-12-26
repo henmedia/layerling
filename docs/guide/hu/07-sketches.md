@@ -180,6 +180,7 @@ A {{ui:editor.tool.copy}}, a {{ui:editor.tool.paste}}, a {{ui:editor.tool.duplic
 => A beillesztett és a duplikált geometria legalább 10 mm-es hézaggal, az illesztőrács egész lépéseiben az eredeti mellé kerül, egy szabad helyre, ahol nem ér hozzá meglévő vonalhoz, így sosem kapcsolódik ahhoz, ami már ott van.
 => Kijelölve marad, így azonnal a helyére húzhatod.
 => Ha a másolatot a kívánt helyre akarod tenni, jelölj ki több részt, tartsd lenyomva az [[Alt]] billentyűt (Macen [[Option]]), és húzd valamelyik vonalukat vagy a keretük belsejét. Az egyedül kijelölt vonal ettől a húzástól inkább meggörbül.
+=> Ha ezután megnyomod a [[Ctrl]]+[[D]] billentyűket, a következő másolat ugyanannyival megy tovább ugyanabba az irányba, mint a 3D-szerkesztőben: egy húzás és néhány lenyomás egy egész sort ad. Ugyanez érvényes arra a másolatra is, amelyet a duplikálás után mozgattál el. Az ilyen másolatok más vonalakhoz is hozzáérhetnek, vagy keresztezhetik őket. Amint mást jelölsz ki, vagy elforgatod vagy átméretezed a másolatot, a következő megint szabad helyre kerül.
 A {{ui:sketch.undo}} és a {{ui:sketch.redo}} egy lépést visszalép, illetve újra előrelép.
 :::
 
