@@ -30377,7 +30377,8 @@ export function LayerlingEditor({
                 if (saved.length && error instanceof Error) throw new Error(`${saved.join(" · ")}. ${localizedError(error.message)}`);
                 throw error;
               }
-              if (!sameBytes(previouslySaved.get(name), bytes)) there.push(name);
+              if (sameBytes(previouslySaved.get(name), bytes)) savedNow.set(name, bytes);
+              else there.push(name);
             }
           }
           if (there.length) {

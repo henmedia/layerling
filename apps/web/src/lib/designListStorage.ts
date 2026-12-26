@@ -203,6 +203,24 @@ export function isDesignMarkedDeleted(id: string, storage?: Pick<Storage, "getIt
   }
 }
 
+/**
+ * All design (and folder) ids currently marked deleted in `storage`, read in a single pass over its keys.
+ * Matches `isDesignMarkedDeleted(id, storage)` for every id without querying storage per design.
+ */
+export function readDeletedDesignMarks(storage?: Pick<Storage, "length" | "key">): Set<string> {
+  const marked = new Set<string>();
+  try {
+    const store = storage ?? window.localStorage;
+    for (let index = 0; index < store.length; index += 1) {
+      const key = store.key(index);
+      if (key?.startsWith(DELETED_DESIGN_PREFIX)) marked.add(key.slice(DELETED_DESIGN_PREFIX.length));
+    }
+  } catch {
+    // Without storage, no design is marked deleted (same as isDesignMarkedDeleted).
+  }
+  return marked;
+}
+
 /** Takes away the marks no open tab can still need. */
 export function pruneDeletedDesignMarks(now = Date.now()) {
   try {
