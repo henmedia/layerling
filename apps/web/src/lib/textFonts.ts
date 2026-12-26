@@ -463,10 +463,11 @@ export function fontChangeCount() {
   return fontChanges;
 }
 
-/** The display name of a text's font: a built-in name, a font of one's own, or null when it is missing. */
+/** The display name of a text's font: a built-in name, a font of one's own, or null when it is missing or goes again in a moment. */
 export function textFontLabel(id: string | undefined) {
   if (!isCustomFontId(id)) return id ?? "Multilanguage";
-  return customFonts.get(id)?.name ?? null;
+  const font = customFonts.get(id);
+  return font && !font.passing ? font.name : null;
 }
 
 /** Forgets every font of one's own - for tests, which share this module's state. */
