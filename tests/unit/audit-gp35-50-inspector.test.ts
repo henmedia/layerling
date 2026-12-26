@@ -77,6 +77,11 @@ function choose(value: string, label?: string) {
 }
 const size = () => [latest.width, latest.depth, latest.height].map((value) => Math.round(value * 1000) / 1000);
 const arrows = () => [...host!.querySelectorAll<HTMLElement>(".property-reset")].map((entry) => entry.closest<HTMLElement>("[data-property]")?.dataset.property ?? entry.parentElement!.textContent!);
+const pressReset = (id: string) => {
+  const arrow = host!.querySelector<HTMLElement>(`[data-property="${id}"] .property-reset`);
+  if (arrow) act(() => arrow.click());
+  return Boolean(arrow);
+};
 
 describe("audit gp35-50 (1): loftMiddleRange keeps close neighbours and low bodies keep a valid height range", () => {
   const section = (at: number, width: number) => ({ at, outline: "round" as const, width, depth: width, corner: 0, sides: 6, offsetX: 0, offsetZ: 0 });
@@ -214,5 +219,19 @@ describe("audit gp35-50 (5): no dead reset arrows on starInnerSize, eggCrackWidt
     choose("M8");
     const select = [...host!.querySelectorAll<HTMLSelectElement>("label.select-property select")].find((entry) => entry.value === "M8")!;
     expect(select.closest("label")!.querySelector(".property-reset")).toBeNull();
+  });
+});
+
+describe("audit gp35-50 (6): a fresh rope pulley has no GT2 flange or hub reset arrows", () => {
+  it("only shows a reset arrow on Groove for a new rope pulley", () => {
+    open(make("ropePulley"));
+    expect(arrows().filter((name) => !name.startsWith("Groove"))).toEqual([]);
+  });
+
+  it("resets a changed rope pulley flange back to 1.5 mm rather than GT2's 1 mm", () => {
+    open(make("ropePulley"));
+    type("pulleyFlange", "2.5");
+    expect(pressReset("pulleyFlange")).toBe(true);
+    expect(latest.pulleyFlange).toBeCloseTo(1.5, 6);
   });
 });
