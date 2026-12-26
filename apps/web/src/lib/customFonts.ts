@@ -723,12 +723,19 @@ function finiteOr(value: unknown, fallback: number) {
   return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
 
+const MAX_UNUSED_HINTING_TABLE_BYTES = 1024 * 1024;
+const COLOR_TABLE_TAGS = new Set([0x434f4c52, 0x4350414c]); // "COLR", "CPAL"
+const HINTING_TABLE_TAGS = new Set([0x6670676d, 0x70726570, 0x63767420]); // "fpgm", "prep", "cvt "
+
 /**
- * Returns a copy of an SFNT or WOFF 1.0 font with its COLR/CPAL table directory tags masked so opentype.js skips them,
- * or null when no such tables are present. We only extract monochrome outlines; opentype.js 2.0.2 reads CPAL's unsigned
- * numColorRecords with signed parseShort(), throwing RangeError on fonts like Windows Segoe UI Emoji (65,429 records).
+ * Returns a copy of an SFNT or WOFF 1.0 font with matching table directory tags masked so opentype.js skips them,
+ * or null when no table matches. Both SFNT and WOFF 1.0 store tag at +0 and uncompressed table length at +12.
  */
-function withoutColorTables(bytes: ArrayBuffer, signature: string): ArrayBuffer | null {
+function maskFontTables(
+  bytes: ArrayBuffer,
+  signature: string,
+  shouldMask: (tag: number, uncompressedLength: number) => boolean,
+): ArrayBuffer | null {
   const isWoff = signature === "wOFF";
   const isSfnt = signature === "\x00\x01\x00\x00" || signature === "true" || signature === "typ1" || signature === "OTTO";
   if (!isWoff && !isSfnt) return null;
@@ -737,15 +744,14 @@ function withoutColorTables(bytes: ArrayBuffer, signature: string): ArrayBuffer 
   if (bytes.byteLength < dirStart) return null;
   const view = new DataView(bytes);
   const numTables = Math.min(view.getUint16(isWoff ? 12 : 4, false), Math.floor((bytes.byteLength - dirStart) / stride));
-  const COLR = 0x434f4c52;
-  const CPAL = 0x4350414c;
   const MASK = 0x5f5f5f5f; // "____"
   let copy: ArrayBuffer | null = null;
   let copyView: DataView | null = null;
   for (let index = 0; index < numTables; index += 1) {
     const offset = dirStart + index * stride;
     const tag = view.getUint32(offset, false);
-    if (tag !== COLR && tag !== CPAL) continue;
+    const length = view.getUint32(offset + 12, false);
+    if (!shouldMask(tag, length)) continue;
     if (!copy) {
       copy = bytes.slice(0);
       copyView = new DataView(copy);
@@ -755,21 +761,61 @@ function withoutColorTables(bytes: ArrayBuffer, signature: string): ArrayBuffer 
   return copy;
 }
 
+/**
+ * Checks a WOFF 1.0 header and table directory before opentype.js decompresses anything: a small compressed file can
+ * declare tables far past MAX_CUSTOM_FONT_BYTES (opentype.js allows up to 128 MB by default).
+ */
+function checkWoffBounds(bytes: ArrayBuffer) {
+  if (bytes.byteLength < 44) throw new CustomFontError("font-unreadable");
+  const view = new DataView(bytes);
+  const numTables = view.getUint16(12, false);
+  const totalSfntSize = view.getUint32(16, false);
+  if (totalSfntSize > MAX_CUSTOM_FONT_BYTES) throw new CustomFontError("font-too-large");
+  if (44 + numTables * 20 > bytes.byteLength) throw new CustomFontError("font-unreadable");
+  let totalOrig = 0;
+  for (let index = 0; index < numTables; index += 1) {
+    const entry = 44 + index * 20;
+    const offset = view.getUint32(entry + 4, false);
+    const compLength = view.getUint32(entry + 8, false);
+    const origLength = view.getUint32(entry + 12, false);
+    if (offset + compLength > bytes.byteLength || compLength > origLength) {
+      throw new CustomFontError("font-unreadable");
+    }
+    totalOrig += origLength;
+    if (totalOrig > MAX_CUSTOM_FONT_BYTES) throw new CustomFontError("font-too-large");
+  }
+}
+
+/**
+ * Returns a copy of an SFNT or WOFF 1.0 font with its COLR/CPAL table directory tags masked so opentype.js skips them,
+ * or null when no such tables are present. We only extract monochrome outlines; opentype.js 2.0.2 reads CPAL's unsigned
+ * numColorRecords with signed parseShort(), throwing RangeError on fonts like Windows Segoe UI Emoji (65,429 records).
+ */
+function withoutColorTables(bytes: ArrayBuffer, signature: string): ArrayBuffer | null {
+  return maskFontTables(bytes, signature, (tag) => COLOR_TABLE_TAGS.has(tag));
+}
+
 export async function typefaceFromFontFile(bytes: ArrayBuffer, fileName: string, runtime?: ManifoldToplevel): Promise<CustomTypeface> {
   if (bytes.byteLength > MAX_CUSTOM_FONT_BYTES) throw new CustomFontError("font-too-large");
   const signature = new TextDecoder("latin1").decode(new Uint8Array(bytes, 0, Math.min(4, bytes.byteLength)));
   if (signature === "wOF2") throw new CustomFontError("font-woff2");
   if (signature === "ttcf") throw new CustomFontError("font-collection");
+  if (signature === "wOFF") checkWoffBounds(bytes);
   const opentype = await import("opentype.js");
-  const parse = opentype.parse ?? opentype.default?.parse;
+  // opentype.js 2.0.2 accepts `{ maxDecompressedSize }` at runtime; @types/opentype.js still types a single argument.
+  const parse = (opentype.parse ?? opentype.default?.parse) as (buffer: ArrayBuffer, options?: { maxDecompressedSize?: number }) => OpentypeFont;
+  const parseOptions = { maxDecompressedSize: MAX_CUSTOM_FONT_BYTES };
+  // Hinting bytecode tables (fpgm/prep/cvt) are never used for 3D glyph outlines, yet opentype.js eagerly unpacks them
+  // into JS number arrays; masking any oversized (>1 MB) one stops compressed WOFF bombs from burning memory and seconds.
+  const prepared = maskFontTables(bytes, signature, (tag, length) => HINTING_TABLE_TAGS.has(tag) && length > MAX_UNUSED_HINTING_TABLE_BYTES) ?? bytes;
   let font: OpentypeFont;
   try {
-    font = parse(bytes);
+    font = parse(prepared, parseOptions);
   } catch {
-    const stripped = withoutColorTables(bytes, signature);
+    const stripped = withoutColorTables(prepared, signature);
     if (!stripped) throw new CustomFontError("font-unreadable");
     try {
-      font = parse(stripped);
+      font = parse(stripped, parseOptions);
     } catch {
       throw new CustomFontError("font-unreadable");
     }

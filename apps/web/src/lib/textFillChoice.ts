@@ -1,5 +1,6 @@
 import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke } from "@/lib/sketchStroke";
 import { normalizeTagCable } from "@/lib/tagCable";
+import { maxTextEdgeSize, MIN_TEXT_EDGE, normalizeTextEdge, textEdgeSide, textHasEdge } from "@/lib/textEdge";
 import { textFillPatch, textKeyringsOf } from "@/lib/textGeometry";
 import { shapeHasShapeDeform } from "@/lib/workplaneShapes";
 import type { ShellEdges, SketchStroke, SketchStrokeAlign, WorkplaneShape } from "@/types/layerling";
@@ -87,12 +88,21 @@ function offsetTextStroke(textStroke: unknown, distance: number, shrink: boolean
 export function textOffsetAsFill(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, sideways = false): WorkplaneShape | null {
   if (shape.kind !== "text" || (shape.bevel ?? 0) > 0) return null;
   const hasCable = !shape.textCurved && !shape.textVertical && Boolean(normalizeTagCable(shape.textCable));
-  if (shapeHasShapeDeform(shape) || textKeyringsOf(shape).length > 0 || shape.textBack || shape.textBackFill || hasCable) return null;
+  if (shapeHasShapeDeform(shape) || textKeyringsOf(shape).length > 0 || shape.textBack || shape.textBackFill || shape.textFlush?.pocket || hasCable) return null;
   const grownBy = sideways ? 0 : distance;
   const height = shape.height + (shrink ? -2 : 2) * grownBy;
   if (distance < MIN_SKETCH_STROKE_WIDTH || height <= 0) return null;
   const textStroke = offsetTextStroke(shape.textStroke, distance, shrink, edges);
   if (!textStroke) return null;
-  return { ...shape, ...textFillPatch(shape, { textStroke }), height, elevation: (shape.elevation ?? 0) + (shrink ? grownBy : -grownBy) };
+  const edge = textHasEdge(shape) ? normalizeTextEdge(shape.textEdge) : undefined;
+  let clampedEdge: WorkplaneShape["textEdge"];
+  if (edge) {
+    const side = textEdgeSide(edge);
+    const built = Math.min(edge.size, maxTextEdgeSize(shape.height, side));
+    if (built < MIN_TEXT_EDGE) return null;
+    if (shrink && built - maxTextEdgeSize(height, side) > 0.58 * distance) return null;
+    if (built < edge.size) clampedEdge = { ...edge, size: built };
+  }
+  return { ...shape, ...textFillPatch(shape, { textStroke }), ...(clampedEdge ? { textEdge: clampedEdge } : {}), height, elevation: (shape.elevation ?? 0) + (shrink ? grownBy : -grownBy) };
 }
 

@@ -3682,11 +3682,15 @@ html[data-theme="dark"] .edge-modifier-quick-actions button.active:hover:not(:di
 }
 
 .shell-opening-options button {
+  min-width: 0;
   min-height: 30px;
-  padding: 0 8px;
+  padding: 4px 8px;
   color: #6d5133;
   font-size: 12px;
   font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  hyphens: auto;
   background: #fbf8f4;
   border: 1px solid #d8c8b7;
   border-radius: 7px;
@@ -5566,10 +5570,11 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
 
 .visibility-dropdown-help {
   display: flex;
+  flex-wrap: wrap;
   padding: 7px 8px 1px;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 3px 5px;
   color: #84715d;
   font-size: 9px;
   font-weight: 700;
@@ -6608,7 +6613,7 @@ html[data-simple-mode="on"]:not([data-toolbar-size], [data-simple-mode-enlarge="
 }
 
 .export-file-section {
-  grid-template-columns: 72px minmax(0, 1fr);
+  grid-template-columns: minmax(72px, max-content) minmax(0, 1fr);
   align-items: center;
 }
 
@@ -16692,6 +16697,11 @@ html[data-theme="dark"] .workspace-reset-row button {
     padding-inline: 8px;
   }
 
+  .workspace-settings-search {
+    margin-inline: -8px;
+    padding-inline: 8px;
+  }
+
   .workspace-settings-nav button {
     padding-inline: 9px;
   }
@@ -19006,7 +19016,7 @@ html[data-theme="dark"] .theme-check {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
+  padding: 10px 10px;
   /* The title bar moves the panel. */
   cursor: grab;
   touch-action: none;
@@ -19017,9 +19027,23 @@ html[data-theme="dark"] .theme-check {
 .outliner-title-wrap {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
   font-size: 13px;
   font-weight: 700;
+}
+
+.outliner-title-wrap > strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.outliner-title-wrap > :not(strong),
+.outliner-header-actions {
+  flex-shrink: 0;
 }
 
 .outliner-header-icon {
@@ -19034,20 +19058,6 @@ html[data-theme="dark"] .theme-check {
 
   .outliner-title-wrap {
     gap: 4px;
-    min-width: 0;
-    overflow: hidden;
-  }
-
-  .outliner-title-wrap > strong {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .outliner-title-wrap > :not(strong),
-  .outliner-header-actions {
-    flex-shrink: 0;
   }
 
   .outliner-header-icon {
@@ -23669,4 +23679,17 @@ html[data-theme="dark"] .shape-inspector .energy-chain-tip {
 }
 html[data-theme="dark"] .shape-inspector .energy-chain-tip-bubble {
   background: #2b2621;
+}
+
+/* Arabic and Hebrew keep the unmirrored layout, while each text element uses
+   plaintext bidi so trailing punctuation (., ?, !, :, …) sits at the left end
+   of RTL text instead of jumping to its start on the right. Setting text-align:
+   left on html replaces the root start default so labels, headings and grid
+   items stay beside their icons/controls without overriding centered buttons. */
+html[lang="ar"],
+html[lang="he"] {
+  text-align: left;
+}
+:where(html[lang="ar"], html[lang="he"]) :where(p, h1, h2, h3, h4, li, dt, dd, strong, small, label, button, a, span, summary, .edge-modifier-selection-help) {
+  unicode-bidi: plaintext;
 }

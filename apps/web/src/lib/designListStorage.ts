@@ -142,6 +142,13 @@ export function designsToRecover<T extends RecoveryCandidate>(listed: ReadonlyAr
  */
 export const LOST_DESIGNS_RECOVERED_KEY = "layerling.lostDesignsLookedFor";
 
+/**
+ * Set at start when localStorage holds no design list yet and lost-design recovery is still due, so an interruption
+ * (a new design created before the scan finishes, a reload, or a second tab) still restores sidecars until recovery
+ * has written them and persisted the recovered cards.
+ */
+export const LOST_DESIGNS_SIDECARS_DUE_KEY = "layerling.lostDesignsSidecarsDue";
+
 /** The hidden copies of a design that is being deleted: same name and creation time, as designsToRecover counts them. */
 export function hiddenCopiesOf(design: { name: string; createdAt: number }, candidates: ReadonlyArray<RecoveryCandidate>): string[] {
   return candidates.filter((candidate) => candidate.name === design.name && candidate.createdAt === design.createdAt).map((candidate) => candidate.id);

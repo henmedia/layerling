@@ -69,6 +69,9 @@ export function historyViewMcpCommand(action: string, params: Record<string, unk
 
   if (action === "delete_history_steps") {
     const entries = context.entries();
+    if (params.steps !== undefined && (!Array.isArray(params.steps) || params.steps.some((value) => typeof value !== "number" || !Number.isInteger(value)))) {
+      throw new Error("steps must be a list of whole state numbers");
+    }
     const raw = Array.isArray(params.steps) ? params.steps : [];
     const steps = raw.filter((value): value is number => typeof value === "number" && Number.isInteger(value));
     if (steps.length === 0) throw new Error("Give the indexes of the states to delete in `steps` (layerling_set_history_view with steps: true lists them)");
@@ -83,6 +86,12 @@ export function historyViewMcpCommand(action: string, params: Record<string, unk
   }
 
   if (action === "set_history_view") {
+    if (params.open !== undefined && params.open !== null && typeof params.open !== "boolean") throw new Error("open must be true or false");
+    if (params.apply !== undefined && params.apply !== null && typeof params.apply !== "boolean") throw new Error("apply must be true or false");
+    if (params.steps !== undefined && params.steps !== null && typeof params.steps !== "boolean") throw new Error("steps must be true or false");
+    if (params.index !== undefined && params.index !== null && !(typeof params.index === "number" && Number.isInteger(params.index))) {
+      throw new Error("index must be a whole state number");
+    }
     const entries = context.entries();
     const showing = context.showing();
     if (params.apply === true) {

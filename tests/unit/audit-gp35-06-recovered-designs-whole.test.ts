@@ -124,6 +124,7 @@ describe("designs brought back after the browser lost its small store", () => {
     writeDesignDescription("lost", "Holder, now for the right wall");
     await openStartPage();
     expect(readDesignDescription("lost")).toBe("Holder, now for the right wall");
-    expect(readSelectionSets("lost")).toEqual(beside.selectionSets);
+    // A remaining sidecar proves localStorage was not wiped: absent sidecars were cleared and stay cleared.
+    expect(readSelectionSets("lost")).toEqual([]);
   }, 60_000);
 });

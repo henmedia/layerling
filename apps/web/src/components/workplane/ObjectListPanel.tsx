@@ -985,7 +985,7 @@ export function ObjectListPanel({
             ) : (
               <div className="outliner-label-group" onDoubleClick={() => startFolderRename(folder)}>
                 <span className="outliner-shape-name" title={folder}>{folder}</span>
-                <span className="outliner-shape-kind">{`${t("folders.kind")} · ${all.length}`}</span>
+                <span className="outliner-shape-kind" title={`${t("folders.kind")} · ${all.length}`}>{`${t("folders.kind")} · ${all.length}`}</span>
               </div>
             )}
           </div>
@@ -1165,7 +1165,7 @@ export function ObjectListPanel({
                   ) : null}
                   {displayName}
                 </span>
-                <span className="outliner-shape-kind">{subtitle}</span>
+                <span className="outliner-shape-kind" title={subtitle}>{subtitle}</span>
               </div>
             )}
           </div>
@@ -1278,7 +1278,7 @@ export function ObjectListPanel({
             {collapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
           </button>
           <ListTree size={16} aria-hidden="true" className="outliner-header-icon" />
-          <strong>{t("outliner.title")}</strong>
+          <strong title={t("outliner.title")}>{t("outliner.title")}</strong>
           <span className="outliner-count-badge">{plateFilter ? `${plateShapes.length}/${shapes.length}` : shapes.length}</span>
         </div>
         <div className="outliner-header-actions">

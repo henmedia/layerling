@@ -862,7 +862,7 @@ export function clearanceStartThreshold(play: number | null) {
 
 function storedClearanceSettings(storage: Storage): Partial<ClearanceOptions> {
   const stored: unknown = JSON.parse(storage.getItem(CLEARANCE_SETTINGS_KEY) ?? "{}");
-  return stored && typeof stored === "object" ? stored as Partial<ClearanceOptions> : {};
+  return stored && typeof stored === "object" && !Array.isArray(stored) ? stored as Partial<ClearanceOptions> : {};
 }
 
 /**
@@ -874,7 +874,11 @@ export function readClearanceSettings(play: number | null = null, storage: Stora
   try {
     if (!storage) throw new Error("no storage");
     const stored = storedClearanceSettings(storage);
-    const { threshold, splitParts } = normalizeClearanceOptions({ threshold: start, ...stored });
+    const hasThreshold = typeof stored.threshold === "number" && Number.isFinite(stored.threshold);
+    const { threshold, splitParts } = normalizeClearanceOptions({
+      ...stored,
+      threshold: hasThreshold ? stored.threshold : start,
+    });
     return { threshold, splitParts };
   } catch {
     return { threshold: start, splitParts: true };

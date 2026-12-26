@@ -22,7 +22,7 @@ describe("audit gp9-06: tool panels clear busy state if an off-thread worker rej
   it("applyHolePattern catches worker rejections and clears holePatternTool.busy", () => {
     const body = callback("applyHolePattern");
     expect(body).toContain("try {");
-    expect(body).toMatch(/catch \(error: unknown\) \{\s*if \(holePatternApplyRunRef\.current !== run\) return;/);
+    expect(body).toMatch(/catch \(error: unknown\) \{\s*(?:if \(droppedUnderHistory\([^)]*\)\) return;\s*)?if \(holePatternApplyRunRef\.current !== run\) return;/);
     expect(body).toContain("setHolePatternTool((current) => (current ? { ...current, busy: false } : current));");
   });
 

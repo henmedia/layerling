@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { importedShapesFromObj } from "@/lib/objImport";
+import { importedShapeFromObj, importedShapesFromObj } from "@/lib/objImport";
 
 describe("audit gp5-29: objImport damaged files", () => {
-  it("does not overflow centerX/centerZ to Infinity for extreme finite coordinates", () => {
+  it("does not overflow centerX/centerZ to Infinity for extreme finite Float32 coordinates, and rejects Float32-overflowing fresh imports while keeping saved designs openable", () => {
     const source = [
-      "v 1e308 0 1e308",
-      "v 1.5e308 0 1e308",
-      "v 1e308 10 1.5e308",
+      "v 1e38 0 1e38",
+      "v 1.5e38 0 1e38",
+      "v 1e38 10 1.5e38",
       "f 1 2 3",
     ].join("\n");
     const { shapes } = importedShapesFromObj("extreme.obj", source, [], { keepPosition: true });
@@ -14,7 +14,17 @@ describe("audit gp5-29: objImport damaged files", () => {
     const shape = shapes[0];
     expect(Number.isFinite(shape.x)).toBe(true);
     expect(Number.isFinite(shape.z)).toBe(true);
-    expect(shape.importedMesh?.positions.every(Number.isFinite)).toBe(true);
+    expect(shape.importedMesh?.positions.every((v) => Number.isFinite(Math.fround(v)))).toBe(true);
+
+    const beyondFloat32 = [
+      "v 1e308 0 1e308",
+      "v 1.5e308 0 1e308",
+      "v 1e308 10 1.5e308",
+      "f 1 2 3",
+    ].join("\n");
+    expect(() => importedShapesFromObj("huge.obj", beyondFloat32, [], { keepPosition: true })).toThrow(/^OBJ /);
+    const saved = importedShapeFromObj("huge.obj", beyondFloat32, true, true);
+    expect(saved.importedMesh?.positions.every(Number.isFinite)).toBe(true);
   });
 
   it("leaves out a very long face that repeats three points, without a stack overflow or minutes of work", () => {

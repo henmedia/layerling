@@ -663,12 +663,17 @@ export function cookieCutterFillets(runtime: ManifoldToplevel, profiles: ReturnT
       if (!(tall > 1e-6)) return;
       const steps = Math.max(2, Math.min(20, Math.round(tall / FILLET_STEP)));
       const rise = tall / steps;
+      let hasBelow = false;
       for (let step = 0; step < steps; step += 1) {
         const reach = tall * (1 - (step + 1) / steps);
         if (reach <= 1e-6) break;
         const ring = keep(keep(keep(base.offset(reach, "Round", 2, 48)).subtract(base)).intersect(clip));
         if (ring.area() <= 1e-9) continue;
-        pieces.push(keep(keep(ring.extrude(rise)).translate([0, 0, bottom + rise * step])));
+        // Overlap each upper terrace slightly into the one below so Manifold fuses them instead of
+        // leaving pinched non-manifold seams along coplanar step faces.
+        const overlap = hasBelow ? rise * 0.5 : 0;
+        pieces.push(keep(keep(ring.extrude(rise + overlap)).translate([0, 0, bottom + rise * step - overlap])));
+        hasBelow = true;
       }
     };
     // Outside the outer wall, on the rim.
