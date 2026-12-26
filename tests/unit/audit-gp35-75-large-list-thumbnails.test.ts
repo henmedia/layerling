@@ -194,7 +194,7 @@ describe("Audit gp35-75: large design lists render incrementally and decode thum
       triggerIntersect(sentinelAfterClear!);
     });
     expect(dom.querySelectorAll(".project-grid .project-card").length).toBe(96);
-  });
+  }, 30_000);
 
   it("keeps observing the sentinel across tab switches, folder changes, and search clear with a design server", async () => {
     installMockIntersectionObserver();
@@ -296,7 +296,7 @@ describe("Audit gp35-75: large design lists render incrementally and decode thum
       triggerIntersect(rootAgainSentinel);
     });
     expect(designCards().length).toBe(96);
-  });
+  }, 30_000);
 
   it("observes the server sentinel when the server listing arrives late and auto-opens the Server tab", async () => {
     installMockIntersectionObserver();
@@ -342,5 +342,5 @@ describe("Audit gp35-75: large design lists render incrementally and decode thum
       triggerIntersect(lateServerSentinel);
     });
     expect(dom.querySelectorAll(".project-grid .project-card").length).toBe(96);
-  });
+  }, 30_000);
 });

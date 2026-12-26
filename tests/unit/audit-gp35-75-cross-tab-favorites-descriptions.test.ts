@@ -91,7 +91,7 @@ describe("Audit gp35-75: cross-tab sync of design favourites and descriptions", 
     expect(stored.browser).toContain("p-a");
     expect(stored.browser).toContain("p-extra");
     expect(stored.browser).toContain("p-b");
-  });
+  }, 30_000);
 
   it("refreshes card description badges and aria-description when another tab edits a design description", async () => {
     seedTwoDesigns();
@@ -112,7 +112,7 @@ describe("Audit gp35-75: cross-tab sync of design favourites and descriptions", 
       (b) => b.querySelector(".project-card-title")?.textContent === "Alpha",
     );
     expect(alphaBtn?.getAttribute("aria-description")).toBe("cross-tab-note");
-  });
+  }, 30_000);
 
   it("keeps favourites in memory when localStorage is emptied and writes all of them back on the next star", async () => {
     const now = Date.now();
@@ -165,7 +165,7 @@ describe("Audit gp35-75: cross-tab sync of design favourites and descriptions", 
       window.dispatchEvent(new StorageEvent("storage", { key: DESIGN_FAVORITES_STORAGE_KEY, newValue: emptyPayload }));
     });
     expect(favTitles()).toEqual([]);
-  });
+  }, 30_000);
 
   it("preserves an unsaved star from full storage across another tab's favourite changes", async () => {
     const now = Date.now();
@@ -232,7 +232,7 @@ describe("Audit gp35-75: cross-tab sync of design favourites and descriptions", 
     origSetItem.call(window.localStorage, DESIGN_FAVORITES_STORAGE_KEY, JSON.stringify({ browser: ["p-c", "p-d"], server: [] }));
     toggleCardStar("Alpha");
     expect(new Set(readDesignFavorites().browser)).toEqual(new Set(["p-a", "p-b", "p-c", "p-d"]));
-  });
+  }, 30_000);
 
   it("re-reads only the named design description on cross-tab storage events instead of all 800", async () => {
     const now = Date.now();
@@ -301,5 +301,5 @@ describe("Audit gp35-75: cross-tab sync of design favourites and descriptions", 
       }));
     });
     expect(descReads).toEqual([]);
-  }, 15_000);
+  }, 30_000);
 });

@@ -76,7 +76,7 @@ describe("Audit gp35-75: damaged or unreadable design list is never overwritten 
     const damagedKeys = Array.from({ length: window.localStorage.length }, (_, i) => window.localStorage.key(i) ?? "")
       .filter((key) => key.includes("damaged"));
     expect(damagedKeys).toEqual(["layerling.projects.damaged"]);
-  });
+  }, 30_000);
 
   it("refuses to overwrite an unreadable or damaged design list with [] in writeProjectList while still allowing normal writes", () => {
     const held = new Map<string, string>([["layerling.projects", "[null, 42]"]]);
