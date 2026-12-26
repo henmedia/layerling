@@ -22,6 +22,8 @@ import {
  */
 
 const settingsUrl = () => `${SHARED_PROJECTS_ENDPOINT}?settings=default`;
+/** Fired on window when this browser took over the default workspace from the server store. */
+export const WORKSPACE_DEFAULT_PULLED_EVENT = "layerling:workspace-default-pulled";
 
 type StoredDefault = { workspace: unknown; snap: unknown };
 
@@ -79,6 +81,7 @@ export async function syncWorkspaceDefaultWithServer(storage: Storage | null | u
       try {
         if (typeof window !== "undefined" && storage === window.localStorage) {
           window.dispatchEvent(new Event(VIEW_HABITS_CHANGED_EVENT));
+          window.dispatchEvent(new Event(WORKSPACE_DEFAULT_PULLED_EVENT));
         }
       } catch {
         // Ignore restricted localStorage access when notifying same-tab listeners.
