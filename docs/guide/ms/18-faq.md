@@ -526,7 +526,7 @@ Lagi: [Kelonggaran pencetak anda: ujian padanan](chapter:printing#your-printer-s
 
 {{ui:thread.bore}} dipotong dengan cara yang sama seperti {{ui:thread.nut}}, tetapi mempunyai tetapan sendiri dan tidak mengambil tetapan nat anda. Cara paling mudah: gandakan nat yang muat, tukar {{ui:inspector.threadRole}} kepada {{ui:thread.bore}}, yang mengekalkan {{ui:prop.clearance}} dan kelonggaran paksi, lalu tetapkan panjangnya. Kemudian {{ui:editor.tool.ungroup}} bahagian itu, gantikan ulir lama dengan yang ini dan {{ui:editor.tool.group}} semula. Ulir melalui bahagian tebal lebih panjang daripada dalam nat dan lebih ketat dipusing; jika masih tersekat, tambah 0.1 mm pada {{ui:prop.clearance}}.
 
-Lagi: [Benang untuk percetakan 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
+Lagi: [Ulir untuk percetakan 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
 
 ### Bolehkah saya memeriksa bahagian yang bergerak sebelum mencetaknya?
 

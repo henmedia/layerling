@@ -38,7 +38,7 @@ Tudingkan tetikus pada butang untuk melihat namanya. Jika anda tidak pasti fungs
 
 ### Padam
 
-{{ui:common.delete}} ([[Delete]]) membuang bentuk yang dipilih. {{ui:editor.tool.undo}} mengembalikannya semula.
+{{ui:common.delete}} ([[Del]]) membuang bentuk yang dipilih. {{ui:editor.tool.undo}} mengembalikannya semula.
 
 ### Nyahkumpul
 

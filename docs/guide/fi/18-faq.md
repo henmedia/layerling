@@ -518,7 +518,7 @@ Lisätietoja: [Jakaminen](chapter:solids-and-holes#jakaminen)
 
 ### Osani eivät mahdu toisiinsa. Paljonko välystä ne tarvitsevat?
 
-Yleensä 0,2–0,4 mm tulostimesta riippuen. Sovitustesti mittaa sen: tulosta pieni seitsemän reiän levy, etsi tiukin reikä, jossa tappi vielä pyörii, ja syötä kyseinen arvo tulostimesi välykseksi. Uudet kannet, lastanpäät ja kierteet alkavat sen jälkeen tästä arvosta.
+Yleensä 0,2–0,4 mm tulostimesta riippuen. Sovitustesti mittaa sen: tulosta pieni seitsemän reiän levy, etsi tiukin reikä, jossa tappi vielä pyörii, ja syötä kyseinen arvo tulostimesi välykseksi. Uudet kannet, lohenpyrstöt ja kierteet alkavat sen jälkeen tästä arvosta.
 
 Lisätietoja: [Tulostimesi välys: sovitustesti](chapter:printing#your-printer-s-play-the-fit-test)
 

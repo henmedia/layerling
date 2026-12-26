@@ -429,6 +429,13 @@ const FORMER_HEADING_IDS = {
   "novo-projeto-a-partir-da-selecao": ["novo-desenho-a-partir-da-selecao"],
   "rodar-e-definir-o-ponto-de-rotacao": ["rodar-e-definir-o-pivo"],
   "targyasztalok": ["nyomtatotalcak"],
+  "lohenpyrstoe": ["lastanpaeae"],
+  "omat-pikanaeppaeimet": ["omat-naeppaeimet"],
+  "luknja-za-navojni-vlozek": ["luknja-za-navojno-vlozko"],
+  "porocilo-o-napaki": ["prijava-napake"],
+  "moj-3mf-se-v-rezalniku-odpre-na-eni-plosci-kako-dobim-plosco-za-vsak-kos": ["moj-3mf-se-v-slicerju-odpre-na-eni-plosci-kako-dobim-plosco-za-vsak-kos"],
+  "ulir": ["benang"],
+  "ulir-untuk-percetakan-3d": ["benang-untuk-percetakan-3d"],
 };
 
 export function renderBlocks(markdown, context) {

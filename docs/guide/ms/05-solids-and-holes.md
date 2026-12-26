@@ -28,7 +28,7 @@ Beginilah cara anda menghasilkan:
 - **Gerekan:** silinder sebagai lubang yang menembusi jasad.
 - **Slot:** kotak memanjang sebagai lubang di bahagian tepi.
 - **Poket:** lubang yang tidak menembusi sepenuhnya.
-- **Bebenang dalam bahagian:** lubang berbebenang sebagai lubang, lihat [Bebenang dan mekanik](chapter:threads-and-mechanics).
+- **Ulir dalam bahagian:** lubang berulir sebagai lubang, lihat [Ulir dan mekanik](chapter:threads-and-mechanics).
 
 Jika terdapat beberapa pepejal dalam kumpulan, semuanya dicantumkan. Dua pepejal yang bersentuhan menjadi satu bahagian tunggal.
 
