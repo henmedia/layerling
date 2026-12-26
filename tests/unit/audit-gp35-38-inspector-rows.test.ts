@@ -151,3 +151,41 @@ describe("audit gp35-38: a size chosen from a table takes no other measure along
     expect(latest.height).toBeCloseTo(before.height * 2, 3);
   });
 });
+
+describe("audit gp35-38: a slope or a narrowing with nothing lowered is none after a change of size either", () => {
+  const box = () => make("box", {}, { width: 20, depth: 20, height: 20 });
+
+  it("a side, a curve or a start chosen for the slope alone", () => {
+    for (const set of [() => choose("left"), () => type("slopeCurve", "20"), () => choose("arch"), () => { type("slopeEnd", "10"); type("slopeEnd", "20"); }, () => { type("slopeAngle", "20"); type("slopeAngle", "0"); }]) {
+      open(box());
+      set();
+      expect(latest.slopeSide).toBeDefined();
+      type("height", "40");
+      expect(latest.height).toBe(40);
+      expect(shapeHasSlope(latest)).toBe(false);
+    }
+  });
+
+  it("a side, a start or a curve chosen for the narrowing alone", () => {
+    for (const set of [() => choose("backFront"), () => type("narrowStart", "30"), () => type("narrowCurve", "20"), () => { type("narrowEnd", "10"); type("narrowEnd", "20"); }]) {
+      open(box());
+      set();
+      expect(latest.narrowSide).toBeDefined();
+      type("width", "40");
+      type("length", "40");
+      expect(size()).toEqual([40, 40, 20]);
+      expect(shapeHasNarrow(latest)).toBe(false);
+    }
+  });
+
+  it("a set slope and narrowing keep their numbers when the side changes", () => {
+    open(box());
+    type("slopeEnd", "8");
+    choose("left");
+    expect(latest.slopeEnd).toBe(8);
+    type("narrowEnd", "5");
+    choose("leftRight");
+    expect(latest.narrowEnd).toBe(5);
+    expect(shapeHasSlope(latest) && shapeHasNarrow(latest)).toBe(true);
+  });
+});

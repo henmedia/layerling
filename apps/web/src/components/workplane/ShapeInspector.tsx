@@ -10412,6 +10412,9 @@ export function ShapeInspector({
   const slopeRun = slopeFrom === "middle" ? slopeLength / 2 : slopeLength;
   const slopeAngle = (Math.atan2(deformBody.height - slopeEndValue, Math.max(1e-6, slopeRun)) * 180) / Math.PI;
   const slopeMaxAngle = (Math.atan2(deformBody.height - Math.min(SLOPE_MIN_END, deformBody.height), Math.max(1e-6, slopeRun)) * 180) / Math.PI;
+  // An end as high as the body is no slope and stays unset: kept as a number, the next change of height made a slope of it.
+  const slopeEndOf = (end: number | undefined) => (end !== undefined && Math.abs(end - deformBody.height) <= 1e-6 ? undefined : end);
+  const slopeKept = slopeEndOf(deformBody.slopeEnd);
   const slopeProperties: ShapePropertyConfig[] = !slopeShown ? [] : [
     {
       type: "select",
@@ -10419,7 +10422,7 @@ export function ShapeInspector({
       label: t("prop.slopeSide"),
       value: slopeSide,
       options: slopeSidesFor(deformBody.kind).map((side) => ({ value: side, label: t(`slope.side.${side}`) })),
-      onChange: (value) => onUpdate({ slopeSide: normalizeSlopeSide(deformBody.kind, value), slopeEnd: deformBody.slopeEnd ?? deformBody.height }),
+      onChange: (value) => onUpdate({ slopeSide: normalizeSlopeSide(deformBody.kind, value), slopeEnd: slopeKept }),
     },
     {
       id: "slopeEnd",
@@ -10429,7 +10432,7 @@ export function ShapeInspector({
       max: deformBody.height,
       step: 0.1,
       hint: t("slope.endHint"),
-      onChange: (slopeEnd) => onUpdate({ slopeEnd: Math.min(deformBody.height, Math.max(Math.min(SLOPE_MIN_END, deformBody.height), slopeEnd)), slopeSide: deformBody.slopeSide ?? slopeSide }),
+      onChange: (slopeEnd) => onUpdate({ slopeEnd: slopeEndOf(Math.min(deformBody.height, Math.max(Math.min(SLOPE_MIN_END, deformBody.height), slopeEnd))), slopeSide: deformBody.slopeSide ?? slopeSide }),
     },
     {
       id: "slopeAngle",
@@ -10440,7 +10443,7 @@ export function ShapeInspector({
       step: 0.5,
       onChange: (angle) => {
         const drop = Math.tan((Math.min(89.9, Math.max(0, angle)) * Math.PI) / 180) * slopeRun;
-        onUpdate({ slopeEnd: Math.max(Math.min(SLOPE_MIN_END, deformBody.height), deformBody.height - drop), slopeSide: deformBody.slopeSide ?? slopeSide });
+        onUpdate({ slopeEnd: slopeEndOf(Math.max(Math.min(SLOPE_MIN_END, deformBody.height), deformBody.height - drop)), slopeSide: deformBody.slopeSide ?? slopeSide });
       },
     },
     {
@@ -10451,7 +10454,7 @@ export function ShapeInspector({
       max: 100,
       step: 1,
       hint: t("slope.curveHint"),
-      onChange: (percent) => onUpdate({ slopeCurve: normalizeSlopeCurve(percent / 100), slopeEnd: deformBody.slopeEnd ?? deformBody.height, slopeSide: deformBody.slopeSide ?? slopeSide }),
+      onChange: (percent) => onUpdate({ slopeCurve: normalizeSlopeCurve(percent / 100), slopeEnd: slopeKept, slopeSide: deformBody.slopeSide ?? slopeSide }),
     },
     {
       type: "select",
@@ -10460,7 +10463,7 @@ export function ShapeInspector({
       value: slopeFrom,
       hint: slopeFrom === "arch" ? t("slope.fromArchHint") : t("slope.fromHint"),
       options: [{ value: "end", label: t("slope.from.end") }, { value: "middle", label: t("slope.from.middle") }, { value: "arch", label: t("slope.from.arch") }],
-      onChange: (value) => onUpdate({ slopeFrom: normalizeSlopeFrom(value), slopeEnd: deformBody.slopeEnd ?? deformBody.height, slopeSide: deformBody.slopeSide ?? slopeSide }),
+      onChange: (value) => onUpdate({ slopeFrom: normalizeSlopeFrom(value), slopeEnd: slopeKept, slopeSide: deformBody.slopeSide ?? slopeSide }),
     },
     {
       id: "sideDrop",
@@ -10491,7 +10494,9 @@ export function ShapeInspector({
   const narrowSide = normalizeSlopeSide(deformBody.kind, deformBody.narrowSide);
   const narrowFull = narrowCrossWidth({ ...deformBody, narrowSide });
   const narrowBoth = narrowBothEnds(deformBody);
-  const narrowKeep = { narrowEnd: deformBody.narrowEnd ?? narrowFull, narrowSide: deformBody.narrowSide ?? narrowSide, narrowBoth: deformBody.narrowBoth };
+  // As wide as the body is no narrowing and stays unset, as the slope's full height above.
+  const narrowEndOf = (end: number | undefined) => (end !== undefined && Math.abs(end - narrowFull) <= 1e-6 ? undefined : end);
+  const narrowKeep = { narrowEnd: narrowEndOf(deformBody.narrowEnd), narrowSide: deformBody.narrowSide ?? narrowSide, narrowBoth: deformBody.narrowBoth };
   const narrowShown = shapeSupportsNarrow(shape) || narrowUnderTexture;
   // Both ends (Discussion #2764) are a choice of their own per axis: back and front, or left and right (a round roof or a wedge only the first).
   const narrowAxes = slopeSidesFor(deformBody.kind).includes("left") ? (["backFront", "leftRight"] as const) : (["backFront"] as const);
@@ -10512,7 +10517,7 @@ export function ShapeInspector({
         // The other axis has another full width: a narrowing that was set keeps its share of it.
         const full = narrowCrossWidth({ ...deformBody, narrowSide: side });
         const share = deformBody.narrowEnd === undefined ? 1 : narrowEndWidth({ ...deformBody, narrowSide }) / Math.max(1e-9, narrowFull);
-        onUpdate({ narrowSide: side, narrowBoth: both || undefined, narrowEnd: Math.round(full * share * 100) / 100 });
+        onUpdate({ narrowSide: side, narrowBoth: both || undefined, narrowEnd: share >= 1 - 1e-9 ? undefined : Math.round(full * share * 100) / 100 });
       },
     },
     {
@@ -10524,7 +10529,7 @@ export function ShapeInspector({
       max: narrowFull,
       step: 0.1,
       hint: t("narrow.endHint"),
-      onChange: (narrowEnd) => onUpdate({ ...narrowKeep, narrowEnd: Math.min(narrowFull, Math.max(0, narrowEnd)) }),
+      onChange: (narrowEnd) => onUpdate({ ...narrowKeep, narrowEnd: narrowEndOf(Math.min(narrowFull, Math.max(0, narrowEnd))) }),
     },
     {
       id: "narrowStart",
