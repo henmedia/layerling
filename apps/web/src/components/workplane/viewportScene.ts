@@ -25,6 +25,7 @@ import { RENDER_LAYER_HELPERS, type ShapeRenderRecord, type ThreeState, pointCut
 import { RENDER_LAYER_MODIFIERS, RENDER_LAYER_PREVIEWS, clamp, pullModifierEdgeTowardCamera, shownShapes, WORKPLANE_LABEL_FONT_STACK } from "./viewportShapeObjects";
 import { CAMERA_DAMPING_PER_60HZ_FRAME } from "@/lib/cameraInertia";
 import { resizePickHighlights } from "@/components/workplane/historyPickHighlight";
+import { releaseDisposeListeners, trackDisposeListeners } from "@/components/workplane/rendererListeners";
 
 export const WORKPLANE_WIDTH = 200;
 export const WORKPLANE_DEPTH = 140;
@@ -230,6 +231,7 @@ export function viewPixelRatioFor(state: ThreeState, devicePixelRatio: number) {
 export function createThreeScene(host: HTMLDivElement): ThreeState {
   installSafariBufferUploads();
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: false, stencil: true });
+  trackDisposeListeners(renderer);
   renderer.localClippingEnabled = true;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(host.clientWidth, host.clientHeight);
@@ -1932,6 +1934,7 @@ export function disposeViewportScene(scene: THREE.Object3D, renderer: Pick<THREE
   });
   unwatchCachedGeometries(scene);
   renderer.dispose();
+  releaseDisposeListeners(renderer);
   renderer.forceContextLoss();
 }
 
