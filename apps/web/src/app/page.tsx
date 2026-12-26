@@ -157,7 +157,7 @@ import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
 import { createEmbedHostLink, fetchEmbedHostOrigins, type EmbedHost, type EmbedHostLink, type EmbedHostOpenRequest } from "@/lib/embedHost";
 import { sendSavedWorkspaceDefaultsToServer, syncWorkspaceDefaultWithServer } from "@/lib/serverWorkspaceDefault";
-import { designsToRecover, hiddenCopiesOf, inspectProjectListStorage, isDesignMarkedDeleted, isInlineThumbnail, joinDesignLists, LOST_DESIGNS_RECOVERED_KEY, LOST_DESIGNS_SIDECARS_DUE_KEY, markDesignsDeleted, mergedForStorage, orphanedProjectIds, projectListForLocalStorage, projectListsDiffer, pruneDeletedDesignMarks, sameListBesidesTimes, stampChangedCards, stampChangedFiles, validStoredProjectEntries, withDesignsOfOtherTabs, withStoredThumbnails, writeProjectList } from "@/lib/designListStorage";
+import { designsToRecover, hiddenCopiesOf, inspectProjectListStorage, isDesignMarkedDeleted, isInlineThumbnail, joinDesignLists, LOST_DESIGNS_RECOVERED_KEY, LOST_DESIGNS_SIDECARS_DUE_KEY, markDesignsDeleted, mergedForStorage, orphanedProjectIds, projectListForLocalStorage, projectListsDiffer, pruneDeletedDesignMarks, readDeletedDesignMarks, sameListBesidesTimes, stampChangedCards, stampChangedFiles, validStoredProjectEntries, withDesignsOfOtherTabs, withStoredThumbnails, writeProjectList } from "@/lib/designListStorage";
 import { designStorageValues, removeDesignStorage, takeBackDesignStorage, writeDesignStorageValues } from "@/lib/designStorageCleanup";
 import { deleteDesignThumbnail, loadDesignThumbnails, saveDesignThumbnail } from "@/lib/designThumbnailStore";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
@@ -1247,7 +1247,7 @@ async function loadProjectShapeRecord(projectId: string): Promise<ProjectShapeRe
 type RecoveredProject = { project: DashboardProject; sidecars: RecoveredSidecars };
 
 async function recoverOrphanedProjects(listed: DashboardProject[]): Promise<RecoveredProject[]> {
-  const deleted = isDesignDeleted();
+  const deleted = isDesignDeleted(undefined, readDeletedDesignMarks());
   const candidates = (await orphanedProjectRecords(listed.map((project) => project.id))).filter((candidate) => !deleted(candidate.id));
   const recovered: RecoveredProject[] = [];
   for (const { id: projectId, revision } of designsToRecover(listed, candidates)) {
@@ -1334,19 +1334,19 @@ async function orphanedProjectRecords(listedIds: string[]) {
 const knownDesignThumbnails = new Map<string, string>();
 
 /** Deleted in this tab or another one; `here`: what this tab deleted, also where the browser had no room for the mark. */
-const isDesignDeleted = (here?: ReadonlySet<string>) => (projectId: string) => (
-  Boolean(here?.has(projectId)) || isDesignMarkedDeleted(projectId)
+const isDesignDeleted = (here?: ReadonlySet<string>, marked?: ReadonlySet<string>) => (projectId: string) => (
+  Boolean(here?.has(projectId)) || (marked ? marked.has(projectId) : isDesignMarkedDeleted(projectId))
 );
 
 /** The list as it is stored, or the one a storage event brings along. Without the designs that were deleted. */
-function readStoredProjects(listed?: string | null) {
+function readStoredProjects(listed?: string | null, deleted?: (projectId: string) => boolean) {
   const legacyShapes: Record<string, { revision: number; shapes: WorkplaneShape[] }> = {};
   if (typeof window === "undefined") return { projects: [] as DashboardProject[], legacyShapes };
   try {
     const parsed: unknown = JSON.parse((listed === undefined ? window.localStorage.getItem(PROJECTS_STORAGE_KEY) : listed) ?? "[]");
-    const deleted = isDesignDeleted();
+    const isDeleted = deleted ?? isDesignDeleted(undefined, readDeletedDesignMarks());
     const projects = validStoredProjectEntries<StoredDashboardProject>(parsed)
-      .filter((project) => !deleted(project.id as string))
+      .filter((project) => !isDeleted(project.id as string))
       .map((project, index) => {
         const id = project.id as string;
         const updatedAt = typeof project.updatedAt === "number" ? project.updatedAt : Date.now();
@@ -1417,8 +1417,8 @@ function projectForStorage(project: DashboardProject): DashboardProject {
 
 /** What goes into the list: the designs of this tab, and those another tab has put there meanwhile (#3049). */
 function mergeProjectsForStorage(projects: DashboardProject[], deletedHere: ReadonlySet<string>) {
-  const deleted = isDesignDeleted(deletedHere);
-  const storedProjects = readProjects();
+  const deleted = isDesignDeleted(deletedHere, readDeletedDesignMarks());
+  const storedProjects = readStoredProjects(undefined, deleted).projects;
   const storedById = new Map(storedProjects.map((project) => [project.id, project]));
   const mine = projects.filter((project) => !deleted(project.id)).map((project) => mergedForStorage(project, storedById.get(project.id)));
   return withDesignsOfOtherTabs(mine, storedProjects.filter((project) => !deletedHere.has(project.id))).map(projectForStorage);
@@ -2970,12 +2970,12 @@ export default function Home() {
       } catch {
         projectsJsonRef.current = event.newValue ?? "[]";
       }
-      const deleted = isDesignDeleted(deletedProjectIdsRef.current);
-      const { projects: stored, legacyShapes } = readStoredProjects();
+      const deleted = isDesignDeleted(deletedProjectIdsRef.current, readDeletedDesignMarks());
+      const { projects: stored, legacyShapes } = readStoredProjects(undefined, deleted);
       const moved = stored.filter(({ id }) => legacyShapesPendingRef.current[id] && !legacyShapes[id]).map(({ id }) => id);
       if (moved.length) void dropMovedShapes(moved).catch(() => undefined);
       // Written over by this tab before it heard of it, the other tab's list is only in the event (#3049).
-      const listed = joinDesignLists(stored, readStoredProjects(event.newValue).projects, deleted);
+      const listed = joinDesignLists(stored, readStoredProjects(event.newValue, deleted).projects, deleted);
       // The effect that saves the list puts back what the stored one lacks.
       const joined = (mine: DashboardProject[]) => withStoredThumbnails(joinDesignLists(listed, mine, deleted), knownDesignThumbnails);
       const next = joined(projectsRef.current);
@@ -3011,7 +3011,7 @@ export default function Home() {
   useEffect(() => {
     if (!mounted) return;
     // With what another tab has put there meanwhile, as for the designs (#3049).
-    const folders = joinDesignFolders(designFolders, readDesignFolders(), isDesignDeleted(deletedProjectIdsRef.current));
+    const folders = joinDesignFolders(designFolders, readDesignFolders(), isDesignDeleted(deletedProjectIdsRef.current, readDeletedDesignMarks()));
     const serialized = JSON.stringify(folders);
     if (!sameListBesidesTimes(designFoldersJsonRef.current, serialized)) {
       try {
@@ -3033,7 +3033,7 @@ export default function Home() {
       } catch {
         designFoldersJsonRef.current = event.newValue ?? "[]";
       }
-      const deleted = isDesignDeleted(deletedProjectIdsRef.current);
+      const deleted = isDesignDeleted(deletedProjectIdsRef.current, readDeletedDesignMarks());
       const listed = joinDesignFolders(readDesignFolders(), readDesignFolders(event.newValue), deleted);
       // The effect above puts back what the stored list lacks.
       setDesignFolders((mine) => joinDesignFolders(listed, mine, deleted));
@@ -3282,11 +3282,11 @@ export default function Home() {
   const deleteFolder = (folderId: string) => {
     // With what another tab has stored and this one has not heard of yet: a design moved into the folder there goes up
     // with the others, and into the folder it lies in by now. Read before the mark, which takes it out of every list.
-    const deleted = isDesignDeleted(deletedProjectIdsRef.current);
+    const deleted = isDesignDeleted(deletedProjectIdsRef.current, readDeletedDesignMarks());
     const folders = joinDesignFolders(designFolders, readDesignFolders(), deleted);
     const folder = folders.find((entry) => entry.id === folderId);
     if (!folder) return;
-    const stored = readProjects();
+    const stored = readStoredProjects(undefined, deleted).projects;
     markFoldersDeleted([folderId]);
     setDesignFolders((current) => {
       // A folder another tab put in there and this one hears of only now is moved out as well, and says when.
@@ -3359,7 +3359,8 @@ export default function Home() {
     const leaving = activeProjectIdRef.current;
     if (leaving && leaving !== projectId) window.dispatchEvent(new Event(SAVE_NOW_EVENT));
     if (projectId && typeof window !== "undefined" && !options.allowMissingFromStorage) {
-      const storedProjects = joinDesignLists(readProjects(), projectsRef.current, isDesignDeleted(deletedProjectIdsRef.current));
+      const deleted = isDesignDeleted(deletedProjectIdsRef.current, readDeletedDesignMarks());
+      const storedProjects = joinDesignLists(readStoredProjects(undefined, deleted).projects, projectsRef.current, deleted);
       const storedProject = storedProjects.find((project) => project.id === projectId);
       if (!storedProject) {
         setProjects(storedProjects);
@@ -4694,7 +4695,8 @@ export default function Home() {
     }
     // As they are after the uploads: here or in another tab, a design or a folder may have come into one of them (#3049).
     const nowFolders = foldersNow();
-    const staying = joinDesignLists(readProjects(), projectsRef.current, isDesignDeleted(deletedProjectIdsRef.current))
+    const stayingDeleted = isDesignDeleted(deletedProjectIdsRef.current, readDeletedDesignMarks());
+    const staying = joinDesignLists(readStoredProjects(undefined, stayingDeleted).projects, projectsRef.current, stayingDeleted)
       .filter((project) => !project.sharedProject && !moved.has(project.id));
     const emptied = foldersEmptiedByMove(nowFolders, staying, scope);
     if (emptied.size > 0) {
@@ -5407,7 +5409,7 @@ export default function Home() {
     };
     /** The designs that were here when the restore began, as they are by now: renamed, moved or deleted meanwhile, in another tab too. */
     const cardsNow = () => {
-      const [live, deleted] = [new Map(projectsRef.current.map((project) => [project.id, project])), isDesignDeleted(deletedProjectIdsRef.current)];
+      const [live, deleted] = [new Map(projectsRef.current.map((project) => [project.id, project])), isDesignDeleted(deletedProjectIdsRef.current, readDeletedDesignMarks())];
       return projects.flatMap((project) => (deleted(project.id) ? [] : live.get(project.id) ?? []));
     };
     /**
