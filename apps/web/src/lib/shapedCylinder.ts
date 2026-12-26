@@ -461,17 +461,33 @@ const plans = remember<ShapedCylinderPlan>(48);
 const chordOf = (width: number, depth: number) => clamp(Math.min(width, depth) / 3000, 0.0015, 0.01);
 
 /** From about this many triangles on the mesh gets coarser, little by little: some tools take 20,000 at the most. */
-const FINE_TRIANGLES = 16_000;
+const FINE_TRIANGLES = 19_000;
 
 /**
- * The chords of a mesh that would have `triangles` of them with `fine`: `around` the outline and `across` it, over the rims
- * and the faces. One body goes over into the next without a jump. Beside the humps of a pushed in side a face bends
- * most round the outline: there first the rows across give way.
+ * The chords of a mesh whose triangle upper bound stays at or under `FINE_TRIANGLES`: `around` the outline and `across` it,
+ * over the rims and the faces. One body goes over into the next without a jump. Beside the humps of a pushed in side a face
+ * bends most round the outline: there the rows across give way somewhat faster while the outline still shrinks too.
  */
-function meshChords(fine: number, triangles: number, side: number) {
-  const less = Math.max(1, triangles / FINE_TRIANGLES);
-  const across = Math.min(less ** (1 + clamp(-side / 20, 0, 1)), Math.max(4, less));
-  return { around: (fine * less * less) / across, across: fine * across };
+function meshChords(fine: number, side: number, trianglesAt: (around: number, across: number) => number) {
+  if (trianglesAt(fine, fine) <= FINE_TRIANGLES) return { around: fine, across: fine };
+  const bias = 0.35 * clamp(-side / 20, 0, 1);
+  const pair = (t: number) => ({ around: fine * t ** (1 - bias), across: fine * t ** (1 + bias) });
+  const over = (t: number) => {
+    const { around, across } = pair(t);
+    return trianglesAt(around, across) > FINE_TRIANGLES;
+  };
+  let low = 1;
+  let high = 2;
+  while (over(high) && high < 1e6) {
+    low = high;
+    high *= 2;
+  }
+  for (let i = 0; i < 24; i += 1) {
+    const middle = (low + high) / 2;
+    if (over(middle)) low = middle;
+    else high = middle;
+  }
+  return pair(high);
 }
 
 /** The exact body's splines go by points this much further off the straight line between two; the humps of a pushed in side need more of them. */
@@ -480,22 +496,47 @@ const wovenChord = (side: number) => (side < 0 ? 4 : 10);
 /** How much longer one step of the exact body's splines may be than the one before it, as a share of the way between. */
 const STEP_GROWTH = 0.4;
 
+const ROUND_SLOTS = 48;
+
+/** Speed and bend sampled along each span of the half-outline, shared by `roundAbout` and the triangle budget. */
+function outlineSpans(outline: ShapedOutline) {
+  const marks = outline.corners.filter((t) => t <= TABLE / 2 + 1e-9);
+  const spans = marks.slice(1).map((to, i) => {
+    const from = marks[i];
+    const step = (to - from) / ROUND_SLOTS;
+    return Array.from({ length: ROUND_SLOTS }, (_, s) => {
+      const p = outline.at(from + step * (s + 0.5));
+      const speed = Math.hypot(p.dx, p.dz);
+      const bend = Math.abs(p.dx * p.ddz - p.dz * p.ddx) / Math.max(1e-12, speed ** 3);
+      return { speed, bend, step };
+    });
+  });
+  return { marks, spans };
+}
+
+/** Uncapped upper bound on `roundAbout`'s vertex count for `chord`, smooth even past the 64-step cap on 400-500 mm bodies. */
+function outlineCountBound(spans: ReturnType<typeof outlineSpans>["spans"], girth: number, chord: number) {
+  const base = 64 / girth ** 2;
+  let half = 0;
+  for (const span of spans) {
+    let sum = 0;
+    for (const { speed, bend, step } of span) sum += speed * Math.sqrt(bend / (8 * chord) + base) * step;
+    half += Math.max(6, sum + 1);
+  }
+  return 2 * (half + 2);
+}
+
 /**
  * Parameters round the outline, closer where it bends more, the same left and right. `graded`: for splines, which swing out
  * where a long step follows a short one, the steps grow little by little; at the widest place of a body that is widest near
  * its front they swung 0.2 mm past it.
  */
 function roundAbout(outline: ShapedOutline, girth: number, chord: number, graded = false) {
-  const marks = outline.corners.filter((t) => t <= TABLE / 2 + 1e-9);
+  const { marks, spans } = outlineSpans(outline);
   const result: number[] = [];
-  const slots = 48;
-  const pull = (t: number) => {
-    const p = outline.at(t);
-    const speed = Math.hypot(p.dx, p.dz);
-    const bend = Math.abs(p.dx * p.ddz - p.dz * p.ddx) / Math.max(1e-12, speed ** 3);
-    return { speed, by: speed * Math.sqrt(bend / (8 * chord) + 64 / girth ** 2) };
-  };
-  const pulls = marks.slice(1).map((to, i) => Array.from({ length: slots }, (_, s) => pull(marks[i] + ((to - marks[i]) * (s + 0.5)) / slots)));
+  const slots = ROUND_SLOTS;
+  const base = 64 / girth ** 2;
+  const pulls = spans.map((span) => span.map(({ speed, bend }) => ({ speed, by: speed * Math.sqrt(bend / (8 * chord) + base) })));
   if (graded) {
     // Where the bend changes at once - at the widest place, off the middle - the spline can only cut across: over a short way.
     for (let i = 1; i < pulls.length; i += 1) {
@@ -535,8 +576,10 @@ type Asked = { width: number; depth: number; top: number; bottom: number; topRim
 /** The body for a wall of any height: `at(edge)` says how far the faces reach over and under it. */
 function bodyOf({ width, depth, topRim, bottomRim, side, widest, fullness, ...asked }: Asked) {
   const outline = outlines([width, depth, side, widest, fullness].join("|"), () => buildOutline(width, depth, side, widest, fullness));
+  const fine = chordOf(width, depth);
   // The mesh's own corners: the box is exactly as large as what is drawn.
-  const spots = roundAbout(outline, width + depth, chordOf(width, depth)).map((t) => outline.at(t));
+  const spotTs = roundAbout(outline, width + depth, fine);
+  const spots = spotTs.map((t) => outline.at(t));
 
   // The opening: the outline moved in by the wall, the same all round. It stops where a corner of it would get sharp.
   // Moved in by more than the middle lies from any of its tangents, it would no longer run round the middle either.
@@ -578,29 +621,49 @@ function bodyOf({ width, depth, topRim, bottomRim, side, widest, fullness, ...as
   };
   /** Steeper than this the faces would stand on end where the outline comes near to the middle. */
   const steepest = shortest * 1.5;
-  // As many rows as the mesh is given below, from the bulges and the rims asked for.
-  const fine = chordOf(width, depth);
+  // Upper bound on the mesh's rows (with per-rim/face step floors, Math.ceil margins, and smooth turn-on at rim/bulge = 0).
   const loops = wall === null ? 1 : 2;
-  const rows = [[asked.top, topRim], [asked.bottom, bottomRim]].reduce((sum, [wanted, rim]) => {
-    const bulge = clamp(wanted, -steepest, steepest);
-    const turn = Math.PI / 2 + Math.atan(Math.max(0, -2 * bulge) / shortest);
-    return sum + loops * turn * Math.sqrt(Math.max(0, Math.min(rim, ball, under(bulge))) / (8 * fine)) + Math.sqrt(Math.abs(bulge) / (4 * fine));
-  }, loops);
-  const chords = meshChords(fine, 2 * spots.length * rows, side);
-  const { outer, opening } = holds(chords.around > fine ? roundAbout(outline, width + depth, chords.around).map((t) => outline.at(t)) : spots);
-  const woven = holds(roundAbout(outline, width + depth, chordOf(width, depth) * wovenChord(side), true).map((t) => outline.at(t)));
-  const places = opening ? [...outer, ...opening] : outer;
+  const spans = outlineSpans(outline).spans;
+  const slopeBase = Math.max(about, 1e-6);
+  const rimRows = (turn: number, rim: number, across: number) => {
+    const v = (turn * turn * rim) / (8 * across);
+    return Math.min(96, 2 + (81 + v * v) ** 0.25);
+  };
+  const rowsAt = (across: number) =>
+    [[asked.top, topRim], [asked.bottom, bottomRim]].reduce((sum, [wanted, askedRim]) => {
+      const bulge = clamp(wanted, -steepest, steepest);
+      const rim = Math.max(0, Math.min(askedRim, ball));
+      const face = Math.min(40, 1 + Math.sqrt(10 + Math.abs(bulge) / (4 * across))) - (wall === null ? 0.5 : 0);
+      const steepTurn = Math.PI / 2 + Math.atan((2 * (wall === null ? Math.max(0, -bulge) : Math.abs(bulge))) / slopeBase);
+      const rims = rimRows(steepTurn, rim, across) + (wall === null ? 0 : rimRows(Math.PI / 2, rim, across));
+      return sum + rims + face;
+    }, loops);
+  const chords = meshChords(fine, side, (around, across) => 2 * outlineCountBound(spans, width + depth, around) * rowsAt(across));
+  const base = holds(spots);
+  const meshTs = chords.around > fine ? roundAbout(outline, width + depth, chords.around) : spotTs;
+  const halfMeshTs = meshTs.slice(0, meshTs.length / 2 + 1);
+  const defaultMesh = chords.around > fine ? holds(meshTs.map((t) => outline.at(t))) : base;
+  const woven = holds(roundAbout(outline, width + depth, fine * wovenChord(side), true).map((t) => outline.at(t)));
+  // Sample the symmetric half-outline every 2 deg + corners (95 pts) so straight clearance and box height never miss flat-side peaks or drift with coarsening.
+  const sampledTs = [
+    ...Array.from({ length: TABLE / 4 + 1 }, (_, i) => i * 2),
+    ...outline.corners.filter((t) => t <= TABLE / 2 + 1e-9),
+  ];
+  const sampled = holds(sampledTs.map((t) => outline.at(t)));
+  const places = sampled.opening ? [...sampled.outer, ...sampled.opening] : sampled.outer;
+  const placeTs = sampled.opening ? [...sampledTs, ...sampledTs] : sampledTs;
+  const placeOpening = sampled.opening ? [...sampledTs.map(() => false), ...sampledTs.map(() => true)] : sampledTs.map(() => false);
   /** Whether a dished face keeps its order with a rim of `r`: seen from above none of the strips the mesh lays over it, from the touching balls to the middle or to the opening, folds over. */
   const ordered = (face: Face, r: number) => {
-    const from = outer.map((p) => rimArc(face, p, p.into, r));
-    const to = opening?.map((p) => rimArc(face, p, p.into, r));
+    const from = base.outer.map((p) => rimArc(face, p, p.into, r));
+    const to = base.opening?.map((p) => rimArc(face, p, p.into, r));
     const turn = (a: Point, b: Point, c: Point) => (b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x);
     const { centre } = outline;
-    return outer.every((_, i) => {
-      const j = (i + 1) % outer.length;
+    return base.outer.every((_, i) => {
+      const j = (i + 1) % base.outer.length;
       // The same strip without a rim says which way it goes, and how wide it is.
-      if (!to || !opening) return turn(centre, from[i], from[j]) > 0.02 * turn(centre, outer[i], outer[j]);
-      return turn(from[i], from[j], to[j]) > 0.02 * turn(outer[i], outer[j], opening[j]) && turn(from[i], to[j], to[i]) > 0.02 * turn(outer[i], opening[j], opening[i]);
+      if (!to || !base.opening) return turn(centre, from[i], from[j]) > 0.02 * turn(centre, base.outer[i], base.outer[j]);
+      return turn(from[i], from[j], to[j]) > 0.02 * turn(base.outer[i], base.outer[j], base.opening[j]) && turn(from[i], to[j], to[i]) > 0.02 * turn(base.outer[i], base.opening[j], base.opening[i]);
     });
   };
   /** The largest rim a face takes, up to `r`; kept, as the search for a height asks for the same one again and again. */
@@ -649,10 +712,67 @@ function bodyOf({ width, depth, topRim, bottomRim, side, widest, fullness, ...as
       rims = full.map((r) => r * low);
       made = arcs(rims);
     }
-    const reach = [0, 1].map((i) => made.reduce((most, pair, k) => Math.max(most, arcTop(pair[i], places[k].into, rims[i])), wall === null ? faces[i].bulge : -Infinity));
-    return { top, bottom, topRim: rims[0], bottomRim: rims[1], up: reach[0], down: reach[1], edge };
+    const reach = [0, 1].map((i) => {
+      let bestVal = wall === null ? faces[i].bulge : -Infinity;
+      let bestK = -1;
+      for (let k = 0; k < made.length; k += 1) {
+        const value = arcTop(made[k][i], places[k].into, rims[i]);
+        if (value > bestVal) { bestVal = value; bestK = k; }
+      }
+      if (bestK < 0) return { val: bestVal, t: null as number | null };
+      const t0 = placeTs[bestK];
+      const isOpening = placeOpening[bestK];
+      const atT = (t: number) => {
+        const p = outline.at(t);
+        const into = inward(p);
+        const q = isOpening ? { x: p.x + into.x * inset, z: p.z + into.z * inset } : p;
+        const dir = isOpening ? { x: -into.x, z: -into.z } : into;
+        return arcTop(rimArc(faces[i], q, dir, rims[i]), dir, rims[i]);
+      };
+      // Golden-section refinement over +-2 deg (14 evaluations -> 0.012 deg bracket).
+      const phi = (Math.sqrt(5) - 1) / 2;
+      let low = Math.max(0, t0 - 2);
+      let high = Math.min(TABLE / 2, t0 + 2);
+      let a = high - phi * (high - low);
+      let b = low + phi * (high - low);
+      let fa = atT(a);
+      let fb = atT(b);
+      for (let round = 0; round < 12; round += 1) {
+        if (fa > fb) { high = b; b = a; fb = fa; a = high - phi * (high - low); fa = atT(a); }
+        else { low = a; a = b; fa = fb; b = low + phi * (high - low); fb = atT(b); }
+      }
+      const peakT = fa > fb ? a : b;
+      const peakVal = Math.max(fa, fb);
+      return peakVal > bestVal ? { val: peakVal, t: peakT } : { val: bestVal, t: t0 };
+    });
+    return { top, bottom, topRim: rims[0], bottomRim: rims[1], up: reach[0].val, down: reach[1].val, topAt: reach[0].t, bottomAt: reach[1].t, edge };
   };
-  return { at, outline, outer, opening, woven, chord: chords.across, wall, limits: { ball, bulge: steepest, wall: wallLimit, dish: (edge: number) => Math.max(0, (edge - Math.min(MIN_THICKNESS, edge * 0.5)) / deep) } };
+  /** Place a mesh vertex at any off-corner top/bottom peak so the display mesh hits the exact box height too. */
+  const meshAt = (peaks: Array<number | null>) => {
+    const ts = [...halfMeshTs];
+    const locked = outline.corners.filter((t) => t <= TABLE / 2 + 1e-9);
+    let changed = false;
+    for (const peak of peaks) {
+      if (peak === null || peak <= 0.02 || peak >= TABLE / 2 - 0.02) continue;
+      let idx = -1;
+      for (let i = 0; i + 1 < ts.length; i += 1) {
+        if (ts[i] <= peak && peak <= ts[i + 1]) { idx = i; break; }
+      }
+      if (idx < 0) continue;
+      const [left, right, gap] = [peak - ts[idx], ts[idx + 1] - peak, ts[idx + 1] - ts[idx]];
+      if (Math.min(left, right) < 0.02) continue;
+      const isLocked = (v: number) => locked.some((c) => Math.abs(c - v) < 1e-4);
+      if (left < 0.35 * gap && !isLocked(ts[idx])) ts[idx] = peak;
+      else if (right < 0.35 * gap && !isLocked(ts[idx + 1])) ts[idx + 1] = peak;
+      else ts.splice(idx + 1, 0, peak);
+      locked.push(peak);
+      changed = true;
+    }
+    if (!changed) return defaultMesh;
+    const full = [...ts, ...ts.slice(1, -1).reverse().map((t) => TABLE - t)];
+    return holds(full.map((t) => outline.at(t)));
+  };
+  return { at, meshAt, outline, woven, chord: chords.across, wall, limits: { ball, bulge: steepest, wall: wallLimit, dish: (edge: number) => Math.max(0, (edge - Math.min(MIN_THICKNESS, edge * 0.5)) / deep) } };
 }
 
 /** Where a rising `value` passes 0 between `low`, below it, and `high`: secant steps kept inside the two, a stale end counted for half. */
@@ -732,9 +852,10 @@ function buildPlan(asked: Asked, height: number): ShapedCylinderPlan {
     }
   }
   const made = body.at(edge, flatter);
+  const { outer, opening } = body.meshAt([made.topAt, made.bottomAt]);
   const wallHeight = edge + Math.min(0, made.up) + Math.min(0, made.down);
   return {
-    width: asked.width, depth: asked.depth, height, outline: body.outline, outer: body.outer, opening: body.opening, woven: body.woven, chord: body.chord,
+    width: asked.width, depth: asked.depth, height, outline: body.outline, outer, opening, woven: body.woven, chord: body.chord,
     round: asked.side === 100 && asked.widest === 50 && asked.fullness === 0,
     top: made.top, bottom: made.bottom, topRim: made.topRim, bottomRim: made.bottomRim,
     foot: made.down, edge: made.down + edge,
