@@ -13594,7 +13594,7 @@ export function LayerlingEditor({
     if (changesBody && targets.some((shape) => shape.groupOperation === "bundle")) return fail(t("lid.error.magnetsBundle"));
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
-    const changed = () => !stillWanted() || projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint;
+    const changed = () => !stillWanted() || projectInfoRef.current.projectId !== sourceProjectId || (!into && projectShapesFingerprint(shapesRef.current) !== sourceFingerprint);
     // The box, the new lid, their loose parts and the box's loose insert, moved together into the middle of the plate the
     // box stands on (Discussion #2308), so the lid laid beside the box does not reach past the plate. A locked body stays.
     let centred = { dx: 0, dz: 0 };
@@ -13953,6 +13953,7 @@ export function LayerlingEditor({
     let remade = 0;
     let failed: string | null = null;
     let last: { message: string; result: Awaited<ReturnType<typeof makeLid>>; ids: Map<string, string> } | null = null;
+    const sourceProjectId = projectInfoRef.current.projectId;
     for (const old of lids) {
       const link = old.lidFor!;
       const lockedLoose = (link.parts ?? []).some((id) => {
@@ -13963,6 +13964,8 @@ export function LayerlingEditor({
         failed = t("status.objectLocked");
         continue;
       }
+      const liveOld = shapesRef.current.find((candidate) => candidate.id === old.id);
+      const liveOldFingerprint = liveOld ? projectShapesFingerprint([liveOld]) : null;
       // Grouped with the lid's parts, the box inside the group has an id of its own.
       // Its pins stay on the group outside, not on the box in it (Discussion #2464).
       const inner: WorkplaneShape = { ...body, id: createLocalId(`${body.id}-body`), pinnedSizes: undefined, pinnedSelections: undefined };
@@ -13976,6 +13979,17 @@ export function LayerlingEditor({
       if (!result.ok || !plan) {
         failed = result.ok ? "" : result.message;
         continue;
+      }
+      if (projectInfoRef.current.projectId !== sourceProjectId) {
+        failed = t("lid.error.changed");
+        continue;
+      }
+      if (liveOldFingerprint !== null) {
+        const currentOld = shapesRef.current.find((candidate) => candidate.id === old.id);
+        if (!currentOld || projectShapesFingerprint([currentOld]) !== liveOldFingerprint) {
+          failed = t("lid.error.changed");
+          continue;
+        }
       }
       // Where the old lid lies, turned as it was turned; after a resize, beside the box again where the box now stands there.
       const boxBounds = boundsForShapes([body]);
@@ -14853,18 +14867,18 @@ export function LayerlingEditor({
     // The body as it stood at Apply (for a box grouped with its lid, the group standing in the design): still there,
     // unchanged, unlocked and shown, in the same design, outside the History view. A result built for it (from the
     // preview or waited for) is laid in only then (Antigravity round 36).
-    const standingFingerprint = (() => {
-      const standing = shapesRef.current.find((candidate) => candidate.id === target.id);
-      return standing ? projectShapesFingerprint([standing]) : null;
-    })();
+    const standing = shapesRef.current.find((candidate) => candidate.id === target.id);
+    const standingFingerprint = standing ? projectShapesFingerprint([standing]) : null;
+    const targetFingerprint = projectShapesFingerprint([target]);
+    const lidGroup = Boolean(standing?.groupedShapes?.length && targetFingerprint !== standingFingerprint);
     const sourceProjectId = projectInfoRef.current.projectId;
     const targetStillAsAsked = () => {
       const now = shapesRef.current.find((candidate) => candidate.id === target.id);
       return Boolean(now) && !now!.hidden && !bodyLocked(now) && projectShapesFingerprint([now!]) === standingFingerprint
         && projectInfoRef.current.projectId === sourceProjectId && !historyViewStateRef.current;
     };
-    const key = shellPreviewKey(projectShapesFingerprint([target]), shellTool);
-    void shellPreviewRunnerRef.current.request(key, (wanted) => hollowedWithTool(target, shellTool, wanted), { retryFailed: true, group: shellPreviewGroup(projectShapesFingerprint([target]), shellTool) })
+    const key = shellPreviewKey(targetFingerprint, shellTool);
+    void shellPreviewRunnerRef.current.request(key, (wanted) => hollowedWithTool(target, shellTool, wanted), { retryFailed: true, group: shellPreviewGroup(targetFingerprint, shellTool) })
       .then(async (modifiedShape) => {
         if (shellRunRef.current !== run) return;
         if (!modifiedShape) {
@@ -14883,6 +14897,10 @@ export function LayerlingEditor({
         if (shellRunRef.current !== run || editorClosedRef.current) return;
         flushPendingInteractionHistory();
         if (!targetStillAsAsked()) throw changedMeanwhile();
+        // Without its lid made again, a lid-group box would lose its knuckles/posts/latches (matches drawerRebuild.ts).
+        if (lidGroup && (!next.remade || next.failed !== null)) {
+          throw new Error(t("status.lidNotRemade", { reason: next.failed ?? t("lid.error.changed") }));
+        }
         // A box with rails and no drawer, or with the old one, is not what was asked for: nothing is changed then.
         const refusal = drawerRefusal(modifiedShape, next);
         if (refusal) throw new Error(refusal);
@@ -14986,6 +15004,7 @@ export function LayerlingEditor({
       return false;
     }
     const standingFingerprint = projectShapesFingerprint([standing]);
+    const lidGroup = Boolean(standing.groupedShapes?.length && fingerprint !== standingFingerprint);
     const built = shellPreviewBuiltRef.current;
     const key = shellPreviewKey(fingerprint, tool);
     // The preview at work for these settings goes on after the panel has closed, and is waited for.
@@ -15007,6 +15026,9 @@ export function LayerlingEditor({
       if (editorClosedRef.current) return false;
       flushPendingInteractionHistory();
       if (!unchanged()) return false;
+      if (lidGroup && (!next.remade || next.failed !== null)) {
+        throw new Error(t("status.lidNotRemade", { reason: next.failed ?? t("lid.error.changed") }));
+      }
       const refusal = drawerRefusal(modifiedShape, next);
       if (refusal) throw new Error(refusal);
       // The turn baked in: notes pinned to the body stay where they were on it (Antigravity round 28).
@@ -27448,6 +27470,9 @@ export function LayerlingEditor({
         if (editorClosedRef.current) throw new Error("The object changed while hollowing; run the command again");
         flushPendingInteractionHistory();
         if (!hollowTargetUnchanged()) throw new Error("The object changed while hollowing; run the command again");
+        if (body !== target && (!lids.remade || lids.failed !== null)) {
+          throw new Error(`${t("status.lidNotRemade", { reason: lids.failed ?? t("lid.error.changed") })} Nothing was changed.`);
+        }
         const refusal = drawerRefusal(modifiedShape, lids);
         if (refusal) throw new Error(`${refusal} Nothing was changed.`);
         // The turn baked in: notes pinned to the body stay where they were on it (Antigravity round 28).
