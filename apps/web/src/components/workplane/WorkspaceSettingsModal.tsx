@@ -945,9 +945,13 @@ export function WorkspaceSettingsModal({
     depth: selectedShapeCustomization.depth ?? selectedShapeAppDefaults.depth,
     height: selectedShapeCustomization.height ?? selectedShapeAppDefaults.height,
   };
-  // A font added or removed while this window is open, here or in another tab, is in the list at once.
+  // The own fonts come with the editor; opened from the start page this window reads them itself. One that arrives later joins the list.
   const [, setFontRound] = useState(0);
-  useEffect(() => onCustomFontsChanged(() => setFontRound((round) => round + 1)), []);
+  useEffect(() => {
+    const stop = onCustomFontsChanged(() => setFontRound((round) => round + 1));
+    void import("@/lib/customFontStore").then(({ loadMissingCustomFonts }) => loadMissingCustomFonts()).catch(() => undefined);
+    return stop;
+  }, []);
   const selectedShapeSpecialFields = specialFieldsForShape(selectedShapeKind, selectedShapeEffectiveDimensions, selectedShapeCustomization, printerPlay);
   // The fields whose starting value comes from the fit test: their line says so instead of "App".
   const selectedShapePlayStart = printerPlayShapeStart(selectedShapeKind, printerPlay, selectedShapeCustomization) as Record<string, number | undefined>;

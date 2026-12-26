@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { shownNumber, t } from "@/lib/i18n";
-import { applyOnPressOutside } from "@/lib/blurActiveTextField";
+import { applyOnPressOutside, keepTypingOnPress } from "@/lib/blurActiveTextField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { selectWholeValue } from "@/lib/numberField";
 
@@ -71,7 +71,7 @@ export function LetterSizeTag({ x, y, label, formula, disabled, armed, accept, o
     setDraft(text);
   };
   return (
-    <label className="letter-size-tag editing" style={place} onPointerDown={(event) => event.stopPropagation()}>
+    <label className="letter-size-tag editing" style={place} onPointerDown={(event) => event.stopPropagation()} onMouseDown={keepTypingOnPress}>
       <span>{name}</span>
       <input
         value={draft}

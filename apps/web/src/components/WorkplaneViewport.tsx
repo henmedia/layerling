@@ -8408,8 +8408,9 @@ export function WorkplaneViewport({
   const letterSizeTag = letterSizeText && letterSizeMm !== null
     ? {
         shapeId: letterSizeText.id,
-        label: formatMeasure(letterSizeMm, workspace.accuracy),
-        formula: formulaMatchesMillimeters(letterSizeFormula, letterSizeMm, parseMeasureMm) ? letterSizeFormula : undefined,
+        // With the units handed in: the shared ones are set only after this render.
+        label: formatLengthMm(letterSizeMm, workspace.accuracy, workspace),
+        formula: formulaMatchesMillimeters(letterSizeFormula, letterSizeMm, (text) => displayToMillimeters(parseLengthInput(text, workspace), workspace)) ? letterSizeFormula : undefined,
         onCommit: (typed: string) => commitLetterSize(letterSizeText.id, typed),
       }
     : null;

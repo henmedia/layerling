@@ -11590,7 +11590,7 @@ html[data-theme="dark"] .rotation-angle-badge {
   position: absolute;
   left: 0;
   top: 0;
-  z-index: 3;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 6px;

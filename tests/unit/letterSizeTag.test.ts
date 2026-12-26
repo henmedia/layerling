@@ -60,6 +60,15 @@ describe("the letter size beside a selected text (forum, 633052)", () => {
     expect(onCommit).not.toHaveBeenCalled();
   });
 
+  it("keeps the field open on a press on its name", () => {
+    draw();
+    open();
+    const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    act(() => { host.querySelector("label span")!.dispatchEvent(down); });
+    expect(down.defaultPrevented).toBe(true);
+    expect(field()).not.toBeNull();
+  });
+
   it("opens with the calculation, waits for a finger's second tap, and stays shut on a locked text", () => {
     draw({ formula: "10+4.2" });
     open();
@@ -81,5 +90,7 @@ describe("the letter size beside a selected text (forum, 633052)", () => {
     expect(letterSizeTagPoint({ x: 400, y: 300 }, 80, 14, [box(420, 330), box(390, 305)], area).y).toBe(360);
     expect(letterSizeTagPoint({ x: 400, y: 300 }, 80, 14, [box(600, 300)], area).y).toBe(300);
     expect(letterSizeTagPoint({ x: 790, y: 700 }, 80, 14, [], area)).toEqual({ x: 720, y: 586 });
+    // A view narrower than the tag: in its middle.
+    expect(letterSizeTagPoint({ x: 140, y: 300 }, 100, 14, [], { left: 50, right: 230, top: 0, bottom: 600 }).x).toBe(140);
   });
 });

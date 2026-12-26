@@ -203,6 +203,12 @@ export async function loadStoredCustomFonts() {
   await registerStoredFonts(false);
 }
 
+/** The same for a window that may open before the editor was loaded (the settings on the start page): registers only what is not here yet. */
+export async function loadMissingCustomFonts() {
+  followOtherTabs();
+  await registerStoredFonts(true);
+}
+
 /** The BroadcastChannel constructor this tab already subscribed to for cross-tab font updates. */
 let followedBroadcastChannel: typeof BroadcastChannel | null = null;
 
