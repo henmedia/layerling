@@ -28,8 +28,10 @@ export type DrawingTextOutliner = {
 export const OUTLINE_UNITS = 2000;
 /** Pixels per em. The sheet's largest letters are 4 mm, so one pixel is at most 0.025 mm and the traced edge about a tenth of that; a 600 dpi printer's dot is 0.042 mm. */
 const TRACE_SIZE = 160;
-/** The widest canvas every browser takes; a longer line is painted smaller, and the sheet shrinks it to its cell anyway. */
+/** The widest and tallest canvas every browser takes; a longer or taller line is painted smaller, and the sheet shrinks it to its cell anyway. */
 const MAX_CANVAS_WIDTH = 8000;
+const MAX_CANVAS_HEIGHT = 2000;
+const painterMeasure = new WeakMap<LinePainter, (text: string, size: number, rightToLeft: boolean) => { width: number; height: number } | null>();
 /** How far, in pixels, the outline may leave the traced edge. */
 const TOLERANCE = 0.12;
 const PROBE_SIZE = 48;
@@ -88,7 +90,7 @@ export function tracedLine(painted: PaintedLine, size: number, letters: string):
   const scale = OUTLINE_UNITS / size;
   const parts: string[] = [];
   let left = Infinity, bottom = Infinity, right = -Infinity, top = -Infinity;
-  for (const ring of fieldRings(Float32Array.from(alpha), width, height, 127.5)) {
+  for (const ring of fieldRings(new Float32Array(alpha), width, height, 127.5)) {
     if (ring.length < 3) continue;
     // Halved at the point farthest from the first, since a closed line has no ends of its own to keep.
     let far = 0, most = -1;
@@ -137,6 +139,7 @@ export function canvasLinePainter(language: string): LinePainter | null {
   const canvas = document.createElement("canvas");
   // Which of the national forms a Han letter takes follows the language.
   canvas.lang = language;
+  const release = () => { canvas.width = 0; canvas.height = 0; };
   let context: CanvasRenderingContext2D | null = null;
   try {
     context = canvas.getContext("2d", { willReadFrequently: true });
@@ -145,36 +148,68 @@ export function canvasLinePainter(language: string): LinePainter | null {
   }
   if (!context) return null;
   const ctx = context;
-  // A browser set to resist fingerprinting returns white or noise for every canvas: the PDF then stays as it was without outlines.
-  canvas.width = 16; canvas.height = 8;
-  ctx.fillRect(0, 0, 8, 8);
-  const check = ctx.getImageData(0, 0, 16, 8).data;
-  for (let i = 0; i < 128; i += 1) if ((check[i * 4 + 3]! >= 128) !== (i % 16 < 8)) return null;
-  return (text, size, rightToLeft) => {
-    // Resizing the canvas resets its context, so the settings are made for measuring and again for drawing.
-    const prepare = () => {
-      ctx.font = `${size}px Helvetica, Arial, sans-serif`;
-      ctx.textAlign = "left";
-      ctx.textBaseline = "alphabetic";
-      ctx.direction = rightToLeft ? "rtl" : "ltr";
-      ctx.fillStyle = "#000";
-    };
+  // A browser set to resist fingerprinting returns white or noise, or throws SecurityError on readback: the PDF then stays as it was without outlines.
+  try {
+    canvas.width = 16; canvas.height = 8;
+    ctx.fillRect(0, 0, 8, 8);
+    const check = ctx.getImageData(0, 0, 16, 8).data;
+    for (let i = 0; i < 128; i += 1) if ((check[i * 4 + 3]! >= 128) !== (i % 16 < 8)) return null;
+  } catch {
+    return null;
+  } finally {
+    release();
+  }
+  // Resizing the canvas resets its context, so the settings are made for measuring and again for drawing.
+  const prepare = (size: number, rightToLeft: boolean) => {
+    ctx.font = `${size}px Helvetica, Arial, sans-serif`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.direction = rightToLeft ? "rtl" : "ltr";
+    ctx.fillStyle = "#000";
+  };
+  const layoutBox = (text: string, size: number, rightToLeft: boolean) => {
     // An emoji is asked for in its black and white form: a coloured one would leave a filled disc.
     const drawn = text.replace(/\p{Emoji_Presentation}(?!\ufe0f|\ufe0e)/gu, "$&\ufe0e");
-    prepare();
+    prepare(size, rightToLeft);
     const box = ctx.measureText(drawn);
-    const originX = Math.ceil(Math.max(0, box.actualBoundingBoxLeft)) + 3;
-    const baseline = Math.ceil(Math.max(0, box.actualBoundingBoxAscent)) + 3;
-    canvas.width = originX + Math.ceil(Math.max(0, box.actualBoundingBoxRight)) + 3;
-    canvas.height = baseline + Math.ceil(Math.max(0, box.actualBoundingBoxDescent)) + 3;
-    prepare();
-    ctx.fillText(drawn, originX, baseline);
-    const { width, height } = canvas;
-    const data = ctx.getImageData(0, 0, width, height).data;
-    const alpha = new Uint8Array(width * height);
-    for (let y = 1; y < height - 1; y += 1) for (let x = 1; x < width - 1; x += 1) alpha[y * width + x] = data[(y * width + x) * 4 + 3]!;
-    return { width, height, alpha, originX, baseline, advance: box.width };
+    const left = box.actualBoundingBoxLeft, right = box.actualBoundingBoxRight;
+    const ascent = box.actualBoundingBoxAscent, descent = box.actualBoundingBoxDescent;
+    if (!Number.isFinite(box.width) || !Number.isFinite(left) || !Number.isFinite(right) || !Number.isFinite(ascent) || !Number.isFinite(descent)) return null;
+    const originX = Math.ceil(Math.max(0, left)) + 3;
+    const baseline = Math.ceil(Math.max(0, ascent)) + 3;
+    const width = originX + Math.ceil(Math.max(0, right)) + 3;
+    const height = baseline + Math.ceil(Math.max(0, descent)) + 3;
+    return width > 0 && height > 0 ? { drawn, originX, baseline, width, height, advance: box.width } : null;
   };
+  const painter: LinePainter = (text, size, rightToLeft) => {
+    try {
+      const box = layoutBox(text, size, rightToLeft);
+      if (!box) return null;
+      canvas.width = box.width;
+      canvas.height = box.height;
+      prepare(size, rightToLeft);
+      ctx.fillText(box.drawn, box.originX, box.baseline);
+      const { width, height } = canvas;
+      if (width <= 0 || height <= 0) return null;
+      const data = ctx.getImageData(0, 0, width, height).data;
+      const alpha = new Uint8Array(width * height);
+      for (let y = 1; y < height - 1; y += 1) for (let x = 1; x < width - 1; x += 1) alpha[y * width + x] = data[(y * width + x) * 4 + 3]!;
+      return { width, height, alpha, originX: box.originX, baseline: box.baseline, advance: box.advance };
+    } catch {
+      return null;
+    } finally {
+      release();
+    }
+  };
+  painterMeasure.set(painter, (text, size, rightToLeft) => {
+    try {
+      const box = layoutBox(text, size, rightToLeft);
+      return box ? { width: box.width, height: box.height } : null;
+    } catch {
+      return null;
+    }
+  });
+  return painter;
 }
 
 /** Marks, spaces and joining controls: never painted alone, so not looked for alone either. */
@@ -208,9 +243,12 @@ export function drawingTextOutliner(language: string, paint: LinePainter | null 
         const plain = withoutAccents(letter);
         return plain && plain !== letter && [...plain].every(has) ? plain : "?";
       });
-      const small = paint(shown, PROBE_SIZE, rightToLeft);
-      const size = small ? Math.min(TRACE_SIZE, Math.floor(MAX_CANVAS_WIDTH / (small.width / PROBE_SIZE))) : TRACE_SIZE;
-      const painted = small && paint(shown, size, rightToLeft);
+      const measure = painterMeasure.get(paint);
+      const box = measure ? measure(shown, PROBE_SIZE, rightToLeft) : paint(shown, PROBE_SIZE, rightToLeft);
+      const maxForWidth = box && box.width > 0 ? Math.floor(MAX_CANVAS_WIDTH / (box.width / PROBE_SIZE)) : TRACE_SIZE;
+      const maxForHeight = box && box.height > 0 ? Math.floor(MAX_CANVAS_HEIGHT / (box.height / PROBE_SIZE)) : TRACE_SIZE;
+      const size = Math.max(1, Math.min(TRACE_SIZE, maxForWidth, maxForHeight));
+      const painted = box && paint(shown, size, rightToLeft);
       line = painted ? tracedLine(painted, size, lettersAsTheyStand(text, rightToLeft)) : null;
       lines.set(text, line);
     }

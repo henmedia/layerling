@@ -570,7 +570,12 @@ export function generateDrawing(
       return line.width;
     };
     // Only an outlined line has the marks that keep a title or a date in its own order beside right-to-left words.
-    const line: SheetText["line"] = (words) => { const plain = words((value) => value); return needsOutline(plain) ? words(isolated) : plain; };
+    const line: SheetText["line"] = (words) => {
+      const plain = words((value) => value);
+      if (!needsOutline(plain)) return plain;
+      const wrapped = words(isolated);
+      return outliner.outline(wrapped) ? wrapped : plain;
+    };
     // A line that only lacks accents keeps the room it always had, so the lines beside it stay where they were.
     const room = (value: string) => (pdfCanWrite(value, outliner.language, true) ? sheetTextWidth(value) : width(value));
     pdfPages = layout(pdfViews, pdfLabels, { width, room, line }).pages;
