@@ -1093,33 +1093,9 @@ function fittedTiltWithRings(
     }
     return low;
   };
-  // Every step up the transition must advance along the section's tilted upward normal; otherwise an
-  // offset opposing the tilt turns the swept tube backwards and inverts the solid inside-out.
-  const advances = (tilted: LoftMeasures, lift: number) => {
-    const dx = topMiddle.x - bottomMiddle.x;
-    const dz = topMiddle.z - bottomMiddle.z;
-    if (Math.abs(dx) <= 1e-9 && Math.abs(dz) <= 1e-9) return true;
-    const dt = 1 / 24;
-    let prevShare = 0;
-    let prevNormal = topLipNormal({ tiltX: 0, tiltZ: 0 });
-    for (let step = 1; step <= 24; step += 1) {
-      const t = step * dt;
-      const share = loftEaseShare(t, tilted.smooth);
-      const ds = share - prevShare;
-      const mx = dx * ds;
-      const my = lift * dt;
-      const mz = dz * ds;
-      const normal = topLipNormal({ tiltX: tilted.tiltX * t, tiltZ: tilted.tiltZ * t });
-      if (mx * prevNormal.x + my * prevNormal.y + mz * prevNormal.z <= 1e-6) return false;
-      if (mx * normal.x + my * normal.y + mz * normal.z <= 1e-6) return false;
-      prevShare = share;
-      prevNormal = normal;
-    }
-    return true;
-  };
   const fits = (tilted: LoftMeasures) => {
     const lift = liftFor(tilted);
-    return lift >= minLift && lowest(tilted, lift) >= 0 && advances(tilted, lift);
+    return lift >= minLift && lowest(tilted, lift) >= 0;
   };
   // A frame made lower after the tilt was set would push the wall under the plate: the tilt then
   // gives way until it fits.
