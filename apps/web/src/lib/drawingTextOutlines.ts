@@ -1,0 +1,260 @@
+import { zlibSync } from "fflate";
+import { shapeText } from "@/lib/arabicShaping";
+import { fieldRings } from "@/lib/rasterTrace";
+
+/**
+ * Lines of a drawing the PDF's own fonts cannot write - Cyrillic, Greek, Arabic, Hebrew, Thai and whatever else a
+ * title is typed in - as outlines. The browser draws the line on a canvas in the device's fonts, as it does on the SVG
+ * and in the interface: letters joined, marks stacked, right to left where the script runs that way. The edge of that
+ * picture is traced (marching squares on the grey edge pixels, so finer than a pixel) and goes into the PDF as one
+ * shape per line, which prints sharp at any size. No font file is loaded for it, and none is put into the PDF. Under
+ * each shape lies its text in letters that paint nothing, so the line is still found, selected and copied.
+ */
+
+/** A line as painted: how opaque each pixel is (0-255, with an empty border), where the line starts and how far it runs. */
+export type PaintedLine = { width: number; height: number; alpha: ArrayLike<number>; originX: number; baseline: number; advance: number };
+/** Draws `text` in letters `size` pixels high (the em). */
+export type LinePainter = (text: string, size: number, rightToLeft: boolean) => PaintedLine | null;
+
+/** A line's outline in OUTLINE_UNITS per em, y up from the baseline. */
+export type TextOutline = { /** How far the line runs, in em. */ width: number; path: string; bounds: [number, number, number, number]; /** Its letters from left to right as they stand. */ letters: string };
+export type DrawingTextOutliner = {
+  language: string;
+  /** Whether the device has a font with this letter. */
+  has: (char: string) => boolean;
+  outline: (text: string) => TextOutline | null;
+};
+
+export const OUTLINE_UNITS = 2000;
+/** Pixels per em. The sheet's largest letters are 4 mm, so one pixel is at most 0.025 mm and the traced edge about a tenth of that; a 600 dpi printer's dot is 0.042 mm. */
+const TRACE_SIZE = 160;
+/** The widest canvas every browser takes; a longer line is painted smaller, and the sheet shrinks it to its cell anyway. */
+const MAX_CANVAS_WIDTH = 8000;
+/** How far, in pixels, the outline may leave the traced edge. */
+const TOLERANCE = 0.12;
+const PROBE_SIZE = 48;
+/** Never assigned a character, so what is painted for it is what the device shows for a letter it has no font for. */
+const UNASSIGNED = "\u0378";
+
+const RIGHT_TO_LEFT = new Set(["ar", "he"]);
+const ISOLATE = "\u2068", ISOLATE_END = "\u2069";
+/** Text of its own direction inside a line: a title, a number or a date keeps its order whatever stands beside it. */
+export const isolated = (value: string) => `${ISOLATE}${value}${ISOLATE_END}`;
+
+/**
+ * The letters of a line from left to right as they stand (arabicShaping.ts without its joined forms), each isolated
+ * piece ordered by itself: a private character holds its place among the words round it.
+ */
+export function lettersAsTheyStand(text: string, rightToLeft: boolean): string {
+  const pieces: string[] = [];
+  const held = text.replace(/\u2068([^\u2068\u2069]*)\u2069/g, (_, piece: string) => String.fromCharCode(0xe000 + pieces.push(piece) - 1));
+  const plain = () => false;
+  return shapeText(`${rightToLeft ? "\u200f" : "\u200e"}${held}`, plain)
+    .replace(/[\ue000-\uf8ff]/g, (c) => { const piece = pieces[c.charCodeAt(0) - 0xe000]; return piece === undefined ? c : shapeText(piece, plain); });
+}
+
+type Point = { x: number; y: number };
+
+/** The line through the points that stays within `tolerance` of all of them (Douglas-Peucker); the ends stay. */
+function thinned(points: readonly Point[], tolerance: number): Point[] {
+  const keep = new Uint8Array(points.length);
+  keep[0] = keep[points.length - 1] = 1;
+  const open: Array<[number, number]> = [[0, points.length - 1]];
+  for (let part = open.pop(); part; part = open.pop()) {
+    const [from, to] = part;
+    const a = points[from]!, b = points[to]!;
+    const dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy);
+    let farthest = -1, most = tolerance;
+    for (let i = from + 1; i < to; i += 1) {
+      const p = points[i]!;
+      const away = length > 1e-9 ? Math.abs((p.x - a.x) * dy - (p.y - a.y) * dx) / length : Math.hypot(p.x - a.x, p.y - a.y);
+      if (away > most) { most = away; farthest = i; }
+    }
+    if (farthest < 0) continue;
+    keep[farthest] = 1;
+    open.push([from, farthest], [farthest, to]);
+  }
+  return points.filter((_, i) => keep[i]);
+}
+
+/** The painted line's edge as PDF path operators. The rings run either way round, so they are filled by the even-odd rule. */
+export function tracedLine(painted: PaintedLine, size: number, letters: string): TextOutline {
+  const { width, height, alpha, originX, baseline } = painted;
+  const scale = OUTLINE_UNITS / size;
+  const parts: string[] = [];
+  let left = Infinity, bottom = Infinity, right = -Infinity, top = -Infinity;
+  for (const ring of fieldRings(Float32Array.from(alpha), width, height, 127.5)) {
+    if (ring.length < 3) continue;
+    // Halved at the point farthest from the first, since a closed line has no ends of its own to keep.
+    let far = 0, most = -1;
+    ring.forEach((p, i) => { const away = Math.hypot(p.x - ring[0]!.x, p.y - ring[0]!.y); if (away > most) { most = away; far = i; } });
+    const closed = [...thinned(ring.slice(0, far + 1), TOLERANCE), ...thinned([...ring.slice(far), ring[0]!], TOLERANCE).slice(1, -1)];
+    // fieldRings counts from an extra border pixel, hence the 1.
+    const points = closed.map((p) => [Math.round((p.x + 1 - originX) * scale), Math.round((baseline - p.y - 1) * scale)] as const)
+      .filter((p, i, all) => { const before = all[(i + all.length - 1) % all.length]!; return p[0] !== before[0] || p[1] !== before[1]; });
+    if (points.length < 3) continue;
+    for (const [x, y] of points) { left = Math.min(left, x); right = Math.max(right, x); bottom = Math.min(bottom, y); top = Math.max(top, y); }
+    parts.push(`${points.map(([x, y], i) => `${x} ${y} ${i ? "l" : "m"}`).join("\n")}\nh`);
+  }
+  return { width: painted.advance / size, path: parts.join("\n"), bounds: parts.length ? [left, bottom, right, top] : [0, 0, 0, 0], letters };
+}
+
+type Ink = { left: number; top: number; right: number; bottom: number };
+const isInk = (painted: PaintedLine, x: number, y: number) => painted.alpha[y * painted.width + x]! >= 128;
+function inkOf(painted: PaintedLine): Ink | null {
+  let ink: Ink | null = null;
+  for (let y = 0; y < painted.height; y += 1) for (let x = 0; x < painted.width; x += 1) {
+    if (!isInk(painted, x, y)) continue;
+    ink = ink ? { left: Math.min(ink.left, x), top: ink.top, right: Math.max(ink.right, x), bottom: y } : { left: x, top: y, right: x, bottom: y };
+  }
+  return ink;
+}
+
+/**
+ * Whether `painted` is the box a device draws for a letter it has no font for: the same frame as the box of a character
+ * that does not exist. Only the frame counts, since Firefox writes the letter's own code into it.
+ */
+export function isMissingLetterBox(painted: PaintedLine, box: PaintedLine): boolean {
+  const a = inkOf(painted), b = inkOf(box);
+  if (!a) return true;
+  if (!b || Math.abs(painted.advance - box.advance) > 0.01) return false;
+  const width = a.right - a.left, height = a.bottom - a.top;
+  if (width !== b.right - b.left || height !== b.bottom - b.top || a.left - painted.originX !== b.left - box.originX || a.top - painted.baseline !== b.top - box.baseline) return false;
+  const same = (x: number, y: number) => isInk(painted, a.left + x, a.top + y) === isInk(box, b.left + x, b.top + y);
+  for (let x = 0; x <= width; x += 1) if (!same(x, 0) || !same(x, height)) return false;
+  for (let y = 0; y <= height; y += 1) if (!same(0, y) || !same(width, y)) return false;
+  return true;
+}
+
+/** The painter on a canvas of the page, or null where there is none (tests, a worker) or the browser hands out no true pixels. */
+export function canvasLinePainter(language: string): LinePainter | null {
+  if (typeof document === "undefined") return null;
+  const canvas = document.createElement("canvas");
+  // Which of the national forms a Han letter takes follows the language.
+  canvas.lang = language;
+  let context: CanvasRenderingContext2D | null = null;
+  try {
+    context = canvas.getContext("2d", { willReadFrequently: true });
+  } catch {
+    return null;
+  }
+  if (!context) return null;
+  const ctx = context;
+  // A browser set to resist fingerprinting returns white or noise for every canvas: the PDF then stays as it was without outlines.
+  canvas.width = 16; canvas.height = 8;
+  ctx.fillRect(0, 0, 8, 8);
+  const check = ctx.getImageData(0, 0, 16, 8).data;
+  for (let i = 0; i < 128; i += 1) if ((check[i * 4 + 3]! >= 128) !== (i % 16 < 8)) return null;
+  return (text, size, rightToLeft) => {
+    // Resizing the canvas resets its context, so the settings are made for measuring and again for drawing.
+    const prepare = () => {
+      ctx.font = `${size}px Helvetica, Arial, sans-serif`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.direction = rightToLeft ? "rtl" : "ltr";
+      ctx.fillStyle = "#000";
+    };
+    // An emoji is asked for in its black and white form: a coloured one would leave a filled disc.
+    const drawn = text.replace(/\p{Emoji_Presentation}(?!\ufe0f|\ufe0e)/gu, "$&\ufe0e");
+    prepare();
+    const box = ctx.measureText(drawn);
+    const originX = Math.ceil(Math.max(0, box.actualBoundingBoxLeft)) + 3;
+    const baseline = Math.ceil(Math.max(0, box.actualBoundingBoxAscent)) + 3;
+    canvas.width = originX + Math.ceil(Math.max(0, box.actualBoundingBoxRight)) + 3;
+    canvas.height = baseline + Math.ceil(Math.max(0, box.actualBoundingBoxDescent)) + 3;
+    prepare();
+    ctx.fillText(drawn, originX, baseline);
+    const { width, height } = canvas;
+    const data = ctx.getImageData(0, 0, width, height).data;
+    const alpha = new Uint8Array(width * height);
+    for (let y = 1; y < height - 1; y += 1) for (let x = 1; x < width - 1; x += 1) alpha[y * width + x] = data[(y * width + x) * 4 + 3]!;
+    return { width, height, alpha, originX, baseline, advance: box.width };
+  };
+}
+
+/** Marks, spaces and joining controls: never painted alone, so not looked for alone either. */
+const NOT_ALONE = /^[\p{M}\p{Z}\p{Cc}\p{Cf}]$/u;
+
+/** The outlines of a drawing in `language`, or null where nothing can paint them. */
+export function drawingTextOutliner(language: string, paint: LinePainter | null = canvasLinePainter(language)): DrawingTextOutliner | null {
+  if (!paint) return null;
+  const rightToLeft = RIGHT_TO_LEFT.has(language);
+  const known = new Map<string, boolean>();
+  const lines = new Map<string, TextOutline | null>();
+  let missingBox: PaintedLine | null | undefined;
+  const has = (char: string) => {
+    if (NOT_ALONE.test(char)) return true;
+    let found = known.get(char);
+    if (found === undefined) {
+      missingBox ??= paint(UNASSIGNED, PROBE_SIZE, false);
+      const painted = paint(char, PROBE_SIZE, false);
+      found = Boolean(painted && !(missingBox ? isMissingLetterBox(painted, missingBox) : !inkOf(painted)));
+      known.set(char, found);
+    }
+    return found;
+  };
+  const outline = (text: string) => {
+    let line = lines.get(text);
+    if (line === undefined) {
+      // A letter no font has is a question mark, as in the PDF's own fonts, not an empty box.
+      const shown = [...text].map((c) => (has(c) ? c : "?")).join("");
+      const small = paint(shown, PROBE_SIZE, rightToLeft);
+      const size = small ? Math.min(TRACE_SIZE, Math.floor(MAX_CANVAS_WIDTH / (small.width / PROBE_SIZE))) : TRACE_SIZE;
+      const painted = small && paint(shown, size, rightToLeft);
+      line = painted ? tracedLine(painted, size, lettersAsTheyStand(text, rightToLeft)) : null;
+      lines.set(text, line);
+    }
+    return line;
+  };
+  return { language, has, outline };
+}
+
+const utf16Hex = (value: string) => Array.from({ length: value.length }, (_, i) => value.charCodeAt(i).toString(16).toUpperCase().padStart(4, "0")).join("");
+/** A compressed stream, one character per byte: the PDF is put together as text and its offsets count characters. */
+function packedStream(entries: string, content: string): string {
+  const bytes = zlibSync(new TextEncoder().encode(content), { level: 9 });
+  let packed = "";
+  for (let i = 0; i < bytes.length; i += 8192) packed += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return `<< ${entries}/Filter /FlateDecode /Length ${bytes.length} >>\nstream\n${packed}\nendstream`;
+}
+
+const hexByte = (value: number) => value.toString(16).toUpperCase().padStart(2, "0");
+/** The unseen letters all have one width, in thousandths of their size, and are stretched to the length of their line. */
+const UNSEEN_WIDTH = 500;
+
+/**
+ * The outlined lines as PDF: `draw` paints line n with its left end at x, y (in points, as `size`), and `objects` are
+ * the PDF objects behind it, the first one numbered `firstId`: the font of the unseen letters, what each of them says,
+ * and a shape for each line. The font goes by the name `font`, the shapes by L1, L2 ...
+ */
+export function outlinedLinesForPdf(lines: readonly TextOutline[], firstId: number, font: string) {
+  // From left to right as they stand: a reader turns right-to-left words round again when it copies them.
+  const seen = lines.map((line) => [...line.letters]);
+  // One byte a letter: more than 255 different ones are far beyond a sheet's words, and only the search would miss them.
+  const letters = [...new Set(seen.flat())].slice(0, 255);
+  const code = new Map(letters.map((letter, i) => [letter, i + 1]));
+  const unicode = [
+    "/CIDInit /ProcSet findresource begin", "12 dict begin", "begincmap",
+    "/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def", "/CMapName /Adobe-Identity-UCS def", "/CMapType 2 def",
+    "1 begincodespacerange", "<00> <FF>", "endcodespacerange",
+    // A CMap lists at most 100 letters at a time.
+    ...Array.from({ length: Math.ceil(letters.length / 100) }, (_, block) => letters.slice(block * 100, block * 100 + 100)).flatMap((block) =>
+      [`${block.length} beginbfchar`, ...block.map((letter) => `<${hexByte(code.get(letter)!)}> <${utf16Hex(letter)}>`), "endbfchar"]),
+    "endcmap", "CMapName currentdict /CMap defineresource pop", "end", "end",
+  ].join("\n");
+  const names = letters.map((_, i) => `/u${i + 1}`);
+  const objects = [
+    `<< /Type /Font /Subtype /Type3 /FontBBox [0 -250 ${UNSEEN_WIDTH} 750] /FontMatrix [0.001 0 0 0.001 0 0] /Resources << >> /FirstChar 1 /LastChar ${letters.length} /Widths [${letters.map(() => UNSEEN_WIDTH).join(" ")}] /Encoding << /Type /Encoding /Differences [1 ${names.join(" ")}] >> /CharProcs << ${names.map((name) => `${name} ${firstId + 2} 0 R`).join(" ")} >> /ToUnicode ${firstId + 1} 0 R >>`,
+    packedStream("", unicode),
+    packedStream("", `${UNSEEN_WIDTH} 0 d0`),
+    ...lines.map((line) => packedStream(`/Type /XObject /Subtype /Form /BBox [${line.bounds.join(" ")}] /Resources << >> `, line.path ? `${line.path}\nf*` : "")),
+  ];
+  const draw = (index: number, x: string, y: string, size: number) => {
+    const scale = Number((size / OUTLINE_UNITS).toFixed(7));
+    const codes = seen[index]!.flatMap((letter) => code.get(letter) ?? []);
+    const stretch = codes.length ? Number(((lines[index]!.width * 1000 * 100) / (codes.length * UNSEEN_WIDTH)).toFixed(3)) : 0;
+    const unseen = stretch > 0 ? ` BT /${font} ${OUTLINE_UNITS} Tf ${stretch} Tz <${codes.map(hexByte).join("")}> Tj ET` : "";
+    return `q ${scale} 0 0 ${scale} ${x} ${y} cm /L${index + 1} Do${unseen} Q`;
+  };
+  return { objects, draw, resources: lines.map((_, i) => `/L${i + 1} ${firstId + 3 + i} 0 R`).join(" ") };
+}

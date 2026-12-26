@@ -30675,6 +30675,7 @@ export function LayerlingEditor({
     }
     if (!visible.some((shape) => !shape.hole && !isNonSolidShape(shape))) return { drawing: null, hiddenNote };
     const { generateDrawing } = await import("@/lib/drawingExport");
+    const { drawingTextOutliner } = await import("@/lib/drawingTextOutlines");
     const { solids, meshes: cutMeshes, cut, holeCutsFailed } = await wholeOnThePage(() => exportBodiesWithLooseHoles(visible));
     if (holeCutsFailed) throw new Error(t("status.drawingHoleCutFailed"));
     // Bodies that overlap are one body on paper, as in the 3D export and the section: drawn apart, the faces inside
@@ -30682,7 +30683,7 @@ export function LayerlingEditor({
     // (Antigravity round 34). The colour does not matter on a drawing, so all overlapping bodies are joined.
     const { meshes } = await unionOverlappingExportMeshes(solids, cutMeshes, cut);
     // The number, revision and name typed in the export window go into the title block (forum, Lofo).
-    return { drawing: generateDrawing(meshes, title, drawingLabelsInLanguage(), drawingInfoFor(projectInfoRef.current.projectId, info), new Date(), printPaper), hiddenNote };
+    return { drawing: generateDrawing(meshes, title, drawingLabelsInLanguage(), drawingInfoFor(projectInfoRef.current.projectId, info), new Date(), printPaper, drawingTextOutliner(getLanguage())), hiddenNote };
   }, []);
 
   const drawingExportRunningRef = useRef(false);
