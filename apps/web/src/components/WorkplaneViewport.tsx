@@ -199,7 +199,7 @@ import { tapeAttachmentFromWorld, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS
 export type { LayFlatPick } from "@/components/workplane/viewportPicking";
 import { companionItems, liftedPatches, movingItems, slidPatches, transformDragItem, turnedPatches, typedTurnCompanions } from "@/components/workplane/transformPatches";
 import { hiddenCompanions, measuredOf } from "@/lib/hiddenSelection";
-import { MIN_ELEVATION, MAX_ELEVATION, bulgeHandlePatch, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, heightDragHasNewHeight, heightPatchesKeepingCenter, heightResizeLandedFaceY, patchKeepingFaceAcrossHeight, snapResizeSides, snapValue, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchKeepingWorldCenterWhenResized, diameterKeepsAxis, turnedLengthKeepingBottom, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleCompanions, companionHeights, companionsOfLoneResize, companionsOfTypedSize, scaleSelectionItems, resizeKeepingProportionsFromHeight } from "./workplane/viewportResize";
+import { MIN_ELEVATION, MAX_ELEVATION, bulgeHandlePatch, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, heightDragHasNewHeight, heightPatchesKeepingCenter, heightResizeLandedFaceY, patchKeepingFaceAcrossHeight, snapResizeSides, snapValue, selectionHeightAnchor, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchKeepingWorldCenterWhenResized, diameterKeepsAxis, turnedLengthKeepingBottom, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleCompanions, companionHeights, companionsOfLoneResize, companionsOfTypedSize, scaleSelectionItems, resizeKeepingProportionsFromHeight } from "./workplane/viewportResize";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
@@ -2429,7 +2429,7 @@ export function resizeSelectionToSizes(
   signs: ResizeSigns,
   maxSize: number,
   uniformScale = 1,
-  heightAnchorY = selectionWorldYBounds(frame).min,
+  heightAnchor = selectionHeightAnchor(frame),
   companions: TransformDragItem[] = [],
 ) {
   const axisSize = (current: number, size: number | undefined) => (
@@ -2440,8 +2440,8 @@ export function resizeSelectionToSizes(
   const activeSigns = { x: sizes.width === undefined ? 0 : signs.x, z: sizes.depth === undefined ? 0 : signs.z };
   const nextCenter = resizeCenterFromAnchor(frame, resizeAnchorPointForFrame(frame, activeSigns), activeSigns, nextX.size, nextZ.size);
   return [
-    ...scaleSelectionItems(frame, items, nextX, nextZ, uniformScale, nextCenter, heightAnchorY, 0, maxSize),
-    ...scaleCompanions(frame, companions, nextX, nextZ, uniformScale, nextCenter, heightAnchorY),
+    ...scaleSelectionItems(frame, items, nextX, nextZ, uniformScale, nextCenter, heightAnchor, 0, maxSize),
+    ...scaleCompanions(frame, companions, nextX, nextZ, uniformScale, nextCenter, heightAnchor),
   ];
 }
 
@@ -8177,9 +8177,8 @@ export function WorkplaneViewport({
       // and put back where they had stood before the width moved them.
       const signs = anchor?.signs ?? { x: 0, z: 0 };
       const uniformScale = height !== undefined ? height / Math.max(MIN_SHAPE_SIZE, frame.height) : 1;
-      const yBounds = selectionWorldYBounds(frame);
-      const heightAnchorY = aroundCenter ? (yBounds.min + yBounds.max) / 2 : anchor?.pressedY === "bottom" ? yBounds.max : yBounds.min;
-      patches.push(...resizeSelectionToSizes(frame, items, sizes, signs, maxSize, uniformScale, heightAnchorY, companions));
+      const heightAnchor = selectionHeightAnchor(frame, aroundCenter ? "middle" : anchor?.pressedY === "bottom" ? "high" : "low");
+      patches.push(...resizeSelectionToSizes(frame, items, sizes, signs, maxSize, uniformScale, heightAnchor, companions));
     } else if (height !== undefined) {
       const fromBottom = anchor?.pressedY === "bottom";
       const heightPatches = [...items, ...companions].map((item) => ({ id: item.id, patch: resizeShapeAlongFrameNormal(item.startShape, frame, height as number, fromBottom) }));

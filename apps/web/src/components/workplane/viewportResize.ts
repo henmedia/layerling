@@ -30,7 +30,7 @@ import { canonicalizeShape, cleanNearZero, isOvalFootprint, keepsRoundFootprint,
 import { type DimensionMark, type RotationAxis, type RotationPlaneView, type RotationWheelView, type TransformHandleKind } from "@/components/workplane/TransformOverlay";
 import type { WorkplaneShape } from "@/types/layerling";
 import { directionIsOwnShapeAxis } from "@/lib/geometryRotation";
-import { measuredShapeExtent, projectShapeExtent, quaternionForShape, shapeCenter } from "@/components/workplane/ViewportOverlays";
+import { measuredShapeExtent, measuredShapesExtent, projectShapeExtent, quaternionForShape, shapeCenter } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, boxDimensionsAlongAxes, clamp, selectionFrameForShapes } from "./viewportShapeObjects";
 import { framePoint, frameLocalPoint, selectionFrameCorners } from "./viewportTransformOverlays";
 
@@ -342,6 +342,30 @@ export function selectionWorldYBounds(frame: SelectionFrame) {
   const min = cleanNearZero(Math.min(...corners.map((corner) => corner.y)));
   const max = cleanNearZero(Math.max(...corners.map((corner) => corner.y)));
   return { min, max, height: Math.max(MIN_SHAPE_SIZE, max - min) };
+}
+
+/**
+ * The way a selection's bodies stand on, which its height is held along: up, but away from the workplane where several
+ * bodies are scaled on one that is not level (a wall, a slope, the underside of a part). Held by their lowest points
+ * there, they slid along the wall or grew into it. One body on its own keeps to its lowest point however it lies.
+ */
+function heightHoldAxis(frame: SelectionFrame) {
+  return frame.singleShape || frame.yAxis.y > 1 - 1e-6 ? new THREE.Vector3(0, 1, 0) : frame.yAxis.clone().normalize();
+}
+
+/** Where a selection's height is held from, measured along heightHoldAxis: the side it stands on, its middle or its far side. */
+export function selectionHeightAnchor(frame: SelectionFrame, from: "low" | "middle" | "high" = "low") {
+  const axis = heightHoldAxis(frame);
+  if (axis.y === 1) {
+    const { min, max } = selectionWorldYBounds(frame);
+    return from === "middle" ? frame.center.y : from === "low" ? min : max;
+  }
+  return frame.center.dot(axis) + (from === "middle" ? 0 : from === "low" ? frame.min.y : frame.max.y);
+}
+
+/** Whether a frame's axes are the world's own, so a body that is not turned has its width along x and its depth along z. */
+function frameOnWorldAxes(frame: SelectionFrame) {
+  return frame.xAxis.x > 1 - 1e-6 && frame.yAxis.y > 1 - 1e-6 && frame.zAxis.z > 1 - 1e-6;
 }
 
 export function resizeSignsForHandle(handleKey: string): ResizeSigns {
@@ -1210,10 +1234,10 @@ export function resizeKeepingProportionsFromHeight(
   }));
   const factor = clamp(scale, Math.min(1, Math.max(least, MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, smallest))), Math.max(1, largest));
   // The middle of the face that stays where it is: everything grows away from it. A body whose height runs along the
-  // plate (a cylinder on its side) keeps its bottom instead, as with a corner handle.
+  // plate (a cylinder on its side) keeps its bottom instead, as with a corner handle. Several on a wall grow from it.
   const anchor = frame.center.clone().addScaledVector(frame.yAxis, (resizingFromBottom ? frame.max.y : frame.min.y));
   const up = frame.yAxis.clone().normalize();
-  if (Math.abs(up.y) < 0.01) anchor.y = selectionWorldYBounds(frame).min;
+  if (frame.singleShape && Math.abs(up.y) < 0.01) anchor.y = selectionWorldYBounds(frame).min;
   // A single axis-aligned parametric egg scales its own width and height equally from the dragged height so fixed
   // halves spacing and neck length never skew its proportions or drift off the handle.
   if (items.length === 1 && isParametricEgg(items[0].startShape)) {
@@ -1271,7 +1295,7 @@ export function resizeKeepingProportionsFromHeight(
   function grown(item: TransformDragItem, factor: number): { id: string; patch: Partial<WorkplaneShape> } {
     const center = anchor.clone().add(item.startCenter.clone().sub(anchor).multiplyScalar(factor));
     const sized = (size: number) => Math.round(Math.max(MIN_SHAPE_SIZE, size) * 1e6) / 1e6;
-    const patch = turnedItemScalePatch(item.startShape, frame, factor, factor, factor, center, anchor.y, sized);
+    const patch = turnedItemScalePatch(item.startShape, frame, factor, factor, factor, center, anchor.dot(heightHoldAxis(frame)), sized);
     if (isParametricBrick(item.startShape) && Math.abs(up.y) > 0.999) {
       const own = ownMeasureAlong(item.startShape, frame.yAxis);
       const ownCurrent = own ? ownAxisSize(item.startShape, own) : frame.height;
@@ -1807,7 +1831,7 @@ export function resizeSelectionFromHandle(
     // A text's letters keep their thickness and a pipe clamp its height, as on their own.
     heightFollows = (shape) => keepsProportionsOnAxis(shape, "height") && !isParametricPipeClamp(shape);
   }
-  const heightAnchorY = altKey ? frame.center.y : selectionWorldYBounds(frame).min;
+  const heightAnchor = selectionHeightAnchor(frame, altKey ? "middle" : "low");
 
   const centerSigns = { x: nextX.flipped ? -signs.x : signs.x, z: nextZ.flipped ? -signs.z : signs.z };
   const nextCenter = altKey
@@ -1815,8 +1839,8 @@ export function resizeSelectionFromHandle(
     : resizeCenterFromAnchor(frame, transform.scaleAnchorPoint ?? resizeAnchorPointForFrame(frame, signs), centerSigns, nextX.size, nextZ.size);
 
   return [
-    ...scaleSelectionItems(frame, transform.items, nextX, nextZ, uniformScale, nextCenter, heightAnchorY, step, maxSize, heightFollows),
-    ...scaleCompanions(frame, transform.companions, nextX, nextZ, uniformScale, nextCenter, heightAnchorY, heightFollows),
+    ...scaleSelectionItems(frame, transform.items, nextX, nextZ, uniformScale, nextCenter, heightAnchor, step, maxSize, heightFollows),
+    ...scaleCompanions(frame, transform.companions, nextX, nextZ, uniformScale, nextCenter, heightAnchor, heightFollows),
   ];
 }
 
@@ -1828,10 +1852,10 @@ export function scaleCompanions(
   nextZ: { size: number; scale: number },
   uniformScale: number,
   nextCenter: THREE.Vector3,
-  heightAnchorY: number,
+  heightAnchor: number,
   heightFollows?: (shape: WorkplaneShape) => boolean,
 ) {
-  return companions?.length ? scaleSelectionItems(frame, companions, nextX, nextZ, uniformScale, nextCenter, heightAnchorY, 0, Infinity, heightFollows, Boolean(frame.singleShape && shapeIsTurned(frame.singleShape))) : [];
+  return companions?.length ? scaleSelectionItems(frame, companions, nextX, nextZ, uniformScale, nextCenter, heightAnchor, 0, Infinity, heightFollows, Boolean(frame.singleShape && shapeIsTurned(frame.singleShape))) : [];
 }
 
 /** The hidden bodies of a selection whose height is dragged. */
@@ -1898,7 +1922,8 @@ export function scaleSelectionItems(
   nextZ: { size: number; scale: number },
   uniformScale: number,
   nextCenter: THREE.Vector3,
-  heightAnchorY: number,
+  /** As selectionHeightAnchor gives it. */
+  heightAnchor: number,
   step: number,
   maxSize: number,
   heightFollows?: (shape: WorkplaneShape) => boolean,
@@ -1918,12 +1943,13 @@ export function scaleSelectionItems(
     // to a different factor and the layers of an imported drawing no longer fitted into one another (Discussion #1416).
     const sized = (size: number) => (items.length === 1 ? snapDimension(size, step, MIN_SHAPE_SIZE, maxSize) : clamp(size, MIN_SHAPE_SIZE, maxSize));
     // A turned body (a cylinder laid on its side) grows along its own axes as far as the selection grows along them,
-    // or the stretch along X went to its own width while its length ran along X (#1645).
-    if (shapeIsTurned(item.startShape) || ownFrame) {
+    // or the stretch along X went to its own width while its length ran along X (#1645). So does one that is not turned
+    // where the selection stands on a wall or on a workplane turned on the plate: the frame's axes are not its own there.
+    if (shapeIsTurned(item.startShape) || ownFrame || !frameOnWorldAxes(frame)) {
       return {
         id: item.id,
         // Turned, a text's thickness lies along another axis than the frame's height: its own is held.
-        patch: turnedItemScalePatch(item.startShape, frame, Math.abs(nextX.scale), Math.abs(nextZ.scale), uniformScale, nextItemCenter, heightAnchorY, sized, ownHeightStays),
+        patch: hingeScaledPatch(item.startShape, turnedItemScalePatch(item.startShape, frame, Math.abs(nextX.scale), Math.abs(nextZ.scale), uniformScale, nextItemCenter, heightAnchor, sized, ownHeightStays)),
       };
     }
     if (
@@ -1940,7 +1966,7 @@ export function scaleSelectionItems(
         elevation: cleanNearZero(nextItemCenter.y - (eggScaled.height ?? item.startShape.height) / 2, 0.0005),
       };
       const startBottom = worldBoxOfShapes([item.startShape]).min.y;
-      const wantedBottom = heightAnchorY + (startBottom - heightAnchorY) * itemUniformScale;
+      const wantedBottom = heightAnchor + (startBottom - heightAnchor) * itemUniformScale;
       const delta = wantedBottom - worldBoxOfShapes([builtDraft(item.startShape, draft)]).min.y;
       return {
         id: item.id,
@@ -1961,7 +1987,7 @@ export function scaleSelectionItems(
     return {
       id: item.id,
       // From the shape the drag began with, not step by step on the shape as it is (a pin held at its least size would stay small).
-      patch: hingeScaledPatch(item.startShape, patchWithUniformHeightScale(item.startShape, patch, itemUniformScale, heightAnchorY)),
+      patch: hingeScaledPatch(item.startShape, patchWithUniformHeightScale(item.startShape, patch, itemUniformScale, heightAnchor)),
     };
   });
 }
@@ -2048,7 +2074,8 @@ function scalesToRound(shape: WorkplaneShape, axis: "width" | "depth", scale: nu
  * grows by as much as the stretch lengthens the axis it runs along: a cylinder laid along X grows longer with the
  * handles on X and thicker with those on Z. A body turned at a slant gets the nearest it can: a slanting stretch
  * would be a shear, which no size of its own can show. It keeps its bottom where it was, so nothing sinks into the plate;
- * with Shift (`uniformScale`) the selection grows in height too and its bottom moves with it.
+ * with Shift (`uniformScale`) the selection grows in height too and its bottom moves with it. On a wall or a slope that
+ * is the side it stands on (heightHoldAxis).
  */
 export function turnedItemScalePatch(
   shape: WorkplaneShape,
@@ -2057,7 +2084,8 @@ export function turnedItemScalePatch(
   scaleZ: number,
   uniformScale: number,
   center: THREE.Vector3,
-  heightAnchorY: number,
+  /** As selectionHeightAnchor gives it. */
+  heightAnchor: number,
   sized: (size: number) => number,
   ownHeightStays = false,
   round = keepsRoundFootprint(shape),
@@ -2108,14 +2136,15 @@ export function turnedItemScalePatch(
         z: center.z,
         elevation: center.y - height / 2,
       });
-  const startBottom = worldBoxOfShapes([shape]).min.y;
-  const wantedBottom = heightAnchorY + (startBottom - heightAnchorY) * uniformScale;
-  const delta = wantedBottom - worldBoxOfShapes([builtDraft(shape, patch)]).min.y;
+  const axis = heightHoldAxis(frame);
+  const bottomOf = (body: WorkplaneShape) => (axis.y === 1 ? worldBoxOfShapes([body]).min.y : measuredShapesExtent([body], axis, axis, axis, new THREE.Vector3()).min.x);
+  const wantedBottom = heightAnchor + (bottomOf(shape) - heightAnchor) * uniformScale;
+  const delta = wantedBottom - bottomOf(builtDraft(shape, { ...patch, x: center.x, z: center.z }));
   return {
     ...patch,
-    x: cleanNearZero(center.x, 0.0005),
-    z: cleanNearZero(center.z, 0.0005),
-    elevation: cleanNearZero(clamp((patch.elevation ?? 0) + delta, MIN_ELEVATION, MAX_ELEVATION), 0.0005),
+    x: cleanNearZero(center.x + axis.x * delta, 0.0005),
+    z: cleanNearZero(center.z + axis.z * delta, 0.0005),
+    elevation: cleanNearZero(clamp((patch.elevation ?? 0) + axis.y * delta, MIN_ELEVATION, MAX_ELEVATION), 0.0005),
   };
 }
 
