@@ -96,8 +96,8 @@ describe("audit gp4-04: counted messages use the plural form of the language", (
     expect(translatePlural("pl", 3, "status.sketchMadeConstruction", "status.sketchManyMadeConstruction")).toBe("Zmieniono 3 linie na konstrukcyjne");
     expect(translatePlural("ar", 2, "status.sketchMadeSolid", "status.sketchManyMadeSolid")).toBe("تم تحويل خطين (2) إلى خطوط عادية");
     expect(translatePlural("cs", 3, "status.addedToGroup", "status.addedManyToGroup", { group: "G" })).toBe("Přidány 3 díly do „G“");
-    expect(translatePlural("ro", 20, "notice.movedManyToFolder", "notice.movedManyToFolder", { folder: "F" })).toBe("20 de designuri mutate în folderul F.");
-    expect(translatePlural("ro", 3, "notice.movedManyToRoot", "notice.movedManyToRoot")).toBe("3 designuri mutate la nivelul de sus.");
+    expect(translatePlural("ro", 20, "notice.movedManyToFolder", "notice.movedManyToFolder", { folder: "F" })).toBe("20 de proiecte mutate în folderul F.");
+    expect(translatePlural("ro", 3, "notice.movedManyToRoot", "notice.movedManyToRoot")).toBe("3 proiecte mutate la nivelul de sus.");
     expect(historyStepTextIn("ru", { key: "historyStep.copiesOf", values: { count: 3, name: "Box" } })).toBe("Сделаны 3 копии Box");
     expect(historyStepTextIn("sl", { key: "historyStep.grouped", values: { count: 2, name: "G" } })).toBe("Združena 2 objekta v G");
     expect(historyStepTextIn("he", { key: "historyStep.splitOne", values: { count: 2, name: "Box" } })).toBe("Box פוצל לשני גופים (2)");
