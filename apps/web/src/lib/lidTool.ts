@@ -342,6 +342,11 @@ export type LidOptions = {
    */
   centreOnPlate: boolean;
   /**
+   * Whether the lid is set on the box as it closes it, to see the fit, rather than laid beside it as it prints
+   * (Discussion #3069). What prints loose stays beside the box; a cap that does not fit the body lies beside it too.
+   */
+  placeOnBox: boolean;
+  /**
    * Whether the lid is split into several lids over the dividers of a box with compartments (asked in the drucktipps3d.de
    * forum): `none` one lid over the whole opening, `each` one lid for each compartment of the row, `custom` as many lids
    * as `splitCounts` has numbers, each over that many compartments of the row. The row runs along the side with the
@@ -462,7 +467,7 @@ export const LID_DEFAULTS: LidOptions = {
   flipTop: false, flipTopOpening: 8, topEdge: "square", topEdgeSize: 1, gripNotches: 0, gripWidth: 8, gripDepth: 1.5, slideSide: "front", slideFrame: 0,
   latches: 0, latchBack: false, latchSides: 0, latchWidth: DEFAULT_LID_LATCH_WIDTH, latchGrip: DEFAULT_LID_LATCH_GRIP, latchInPlace: false,
   latchStyle: "clip", turnLength: DEFAULT_LID_TURN_LENGTH, hookLength: DEFAULT_LID_HOOK_LENGTH, drawClamp: DEFAULT_LID_DRAW_CLAMP, snapUndercut: DEFAULT_LID_SNAP_UNDERCUT, boltDiameter: 6, boltPlay: 0.3, boltTravel: 4, sliderWidth: 22, sliderPlay: 0.3, latchLabel: "OPEN", stackTop: false, gasket: false, gasketWidth: DEFAULT_LID_GASKET_WIDTH, gasketDepth: DEFAULT_LID_GASKET_DEPTH, gasketRise: DEFAULT_LID_GASKET_RISE, leaveOpenings: true,
-  labelSide: "none", labelTurn: 0, labelSize: 0, labelSpacing: 0, labels: [], centreOnPlate: true, split: "none", splitCounts: [],
+  labelSide: "none", labelTurn: 0, labelSize: 0, labelSpacing: 0, labels: [], centreOnPlate: true, placeOnBox: false, split: "none", splitCounts: [],
 };
 /**
  * What a lid starts from with this printer's play (printerPlay.ts): the gap per side and the hinge pin's play take it,
@@ -1231,6 +1236,8 @@ export function normalizeLidOptions(value?: Partial<Record<keyof LidOptions, unk
   if (value?.latchInPlace === true || value?.latchInPlace === "true") result.latchInPlace = true;
   if (value?.centreOnPlate === false || value?.centreOnPlate === "false") result.centreOnPlate = false;
   else if (value?.centreOnPlate === true || value?.centreOnPlate === "true") result.centreOnPlate = true;
+  if (value?.placeOnBox === false || value?.placeOnBox === "false") result.placeOnBox = false;
+  else if (value?.placeOnBox === true || value?.placeOnBox === "true") result.placeOnBox = true;
   const latchStyle = typeof value?.latchStyle === "string" ? value.latchStyle.trim() : "";
   if ((LID_LATCH_STYLES as readonly string[]).includes(latchStyle)) result.latchStyle = latchStyle as LidLatchStyle;
   const turnLength = finiteNumber(value?.turnLength);
@@ -1523,6 +1530,20 @@ export function stackLatchPin(measures: Pick<LidLatchMeasures, "reach" | "cheekR
 
 /** Turned over about the x axis: y and z change sign, nothing is mirrored. */
 const TURNED_OVER: Mat4 = [1, 0, 0, 0, 0, -1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1];
+
+/** Moves done one after the other, the last one given first, as one matrix (by columns, as `Mat4` is). */
+function movesJoined(...moves: readonly (readonly number[])[]): number[] {
+  return moves.reduce<number[]>((left, right) => Array.from({ length: 16 }, (_, at) => {
+    const [column, row] = [Math.floor(at / 4), at % 4];
+    return [0, 1, 2, 3].reduce((sum, index) => sum + left[index * 4 + row] * right[column * 4 + index], 0);
+  }), [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+}
+
+/** A shift as a matrix. */
+const shifted = (x: number, y: number, z: number): Mat4 => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
+
+/** A turn, a matrix without a shift, the other way round. */
+const turnedBack = (turn: readonly number[]): number[] => Array.from({ length: 16 }, (_, at) => turn[(at % 4) * 4 + Math.floor(at / 4)]);
 
 /** The cross-section of a clip printed in place on the lid, its socket on the lid's pin closed (see `lidLatchInPlaceParts`), in the clip's frame. */
 function latchInPlaceSection(runtime: ManifoldToplevel, parts: ReturnType<typeof lidLatchInPlaceParts>, created: { delete?: () => void }[]) {
@@ -4531,7 +4552,13 @@ export type LidLabel = { index: number; text: string; point: [number, number, nu
  */
 export type LidGasket = { groove: ManifoldSolid; rim: ManifoldSolid | null; ring: ManifoldSolid; width: number; height: number; length: number; added: number };
 
-export type LidResult = { gasket?: LidGasket; lid: ManifoldSolid; lids?: number; labels?: LidLabel[]; rooms?: [number, number][]; leaning?: boolean; openings?: number; magnets?: LidMagnets; cornerScrews?: LidCornerScrews; hinge?: LidHinge; latch?: LidLatch; clickBumps?: LidClickBumps; handle?: LidHandleResult; screw?: LidScrew; bayonet?: LidBayonet; slide?: LidSlide; tether?: LidTether; flipTop?: LidFlipTop; grip?: LidGrip } | { error: LidError };
+/**
+ * The move that takes the lid from where it lies to print to its place on the body as it closes it (Discussion #3069): a
+ * turn and a shift in the scene's frame, a 4 by 4 matrix by columns. What is printed in place on the lid goes with it.
+ */
+export type LidClosed = readonly number[];
+
+export type LidResult = { gasket?: LidGasket; lid: ManifoldSolid; lids?: number; labels?: LidLabel[]; rooms?: [number, number][]; leaning?: boolean; openings?: number; magnets?: LidMagnets; cornerScrews?: LidCornerScrews; hinge?: LidHinge; latch?: LidLatch; clickBumps?: LidClickBumps; handle?: LidHandleResult; screw?: LidScrew; bayonet?: LidBayonet; slide?: LidSlide; tether?: LidTether; flipTop?: LidFlipTop; grip?: LidGrip; closed?: LidClosed } | { error: LidError };
 
 /** Where a lid cuts the body to find its top: just below the rim, so a rim that is a hair uneven still counts as the top. */
 /**
@@ -4686,7 +4713,7 @@ function splitLidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid
       if ("error" in result) return result;
       results.push(result);
     }
-    return splitLidsJoined(runtime, body, results, owners, alongX, labelled ? rooms.map((part): [number, number] => [part.centre[0] - outlineMiddle[0], -(part.centre[1] - outlineMiddle[1])]) : []);
+    return splitLidsJoined(runtime, body, results, owners, alongX, labelled ? rooms.map((part): [number, number] => [part.centre[0] - outlineMiddle[0], -(part.centre[1] - outlineMiddle[1])]) : [], options.placeOnBox);
   } finally {
     // What the pieces' lids handed back is joined into new solids: none of it is handed on.
     results.forEach((result) => lidResultSolids(result).forEach((solid) => solid.delete?.()));
@@ -4815,7 +4842,7 @@ function doorLidsForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid
         totalOpenings = 0;
       }
     }
-    return splitLidsJoined(runtime, body, results, owners, alongX, labelled ? rooms.map((part): [number, number] => [part.centre[0] - outlineMiddle[0], -(part.centre[1] - outlineMiddle[1])]) : [], true, totalOpenings);
+    return splitLidsJoined(runtime, body, results, owners, alongX, labelled ? rooms.map((part): [number, number] => [part.centre[0] - outlineMiddle[0], -(part.centre[1] - outlineMiddle[1])]) : [], options.placeOnBox, true, totalOpenings);
   } finally {
     // What the pieces' lids handed back is joined into new solids: none of it is handed on.
     results.forEach((result) => lidResultSolids(result).forEach((solid) => solid.delete?.()));
@@ -4839,9 +4866,10 @@ function lidResultSolids(result: Exclude<LidResult, { error: LidError }>): Manif
  * the back to the front, one behind the other along its right side, the row's middle at the box's. The pins printed
  * apart become one, as long as the row of hinges, lying in front of everything else. `owners` gives for each piece's
  * compartments the box's compartment (its labels' numbers), `rooms` the box's compartments' middles for a labelled lid.
+ * With `placeOnBox` the lids lie as they close the box instead of in a row, so one move sets them all on it.
  * Nothing handed in is handed back: the caller lets go of the pieces' results.
  */
-function splitLidsJoined(runtime: ManifoldToplevel, body: ManifoldSolid, results: readonly Exclude<LidResult, { error: LidError }>[], owners: readonly number[][], alongX: boolean, rooms: [number, number][], doors = false, totalOpenings?: number): LidResult {
+function splitLidsJoined(runtime: ManifoldToplevel, body: ManifoldSolid, results: readonly Exclude<LidResult, { error: LidError }>[], owners: readonly number[][], alongX: boolean, rooms: [number, number][], placeOnBox: boolean, doors = false, totalOpenings?: number): LidResult {
   const created: { delete?: () => void }[] = [];
   const handed = new Set<unknown>();
   const joined = (solids: readonly (ManifoldSolid | null | undefined)[]): ManifoldSolid | null => {
@@ -4876,19 +4904,30 @@ function splitLidsJoined(runtime: ManifoldToplevel, body: ManifoldSolid, results
       return shift;
     });
     const moved = (solid: ManifoldSolid, index: number) => keep(created, solid.translate(shifts[index]));
-    const lid = hand(joined(results.map((result, index) => moved(result.lid, index))))!;
+    // Set on the box (Discussion #3069), the lids are one body turned over with a single move, so they lie to one another
+    // as they close the box, not in a row: each where the first one's move takes it onto its own piece of the box. What
+    // prints loose beside them stays in its row.
+    const closed = results[0].closed;
+    const lidShifts = placeOnBox && closed && results.every((result) => result.closed)
+      ? results.map((result): [number, number, number] => {
+        const by = movesJoined(turnedBack([...closed.slice(0, 12), 0, 0, 0, 1]), shifted(...([12, 13, 14].map((at) => result.closed![at] - closed[at]) as [number, number, number])));
+        return [by[12], by[13], by[14]];
+      })
+      : shifts;
+    const withLid = (solid: ManifoldSolid, index: number) => keep(created, solid.translate(lidShifts[index]));
+    const lid = hand(joined(results.map((result, index) => withLid(result.lid, index))))!;
     // Labels: on the lid, moved with it, numbered as the box's compartments are.
     const labels: LidLabel[] = results.flatMap((result, index) => (result.labels ?? []).map((label) => ({
       ...label,
       index: owners[index][label.index] ?? label.index,
-      point: [label.point[0] + shifts[index][0], label.point[1] + shifts[index][1], label.point[2] + shifts[index][2]] as [number, number, number],
+      point: [label.point[0] + lidShifts[index][0], label.point[1] + lidShifts[index][1], label.point[2] + lidShifts[index][2]] as [number, number, number],
     })));
     let latch: LidLatch | undefined;
     const latched = results.filter((result) => result.latch);
     if (latched.length) {
       const sample = latched[0].latch!;
       const clipsLoose = sample.style === undefined || sample.style === "clip" || sample.style === "slider";
-      const clips = joined(results.map((result, index) => (result.latch?.clips ? (clipsLoose ? moved(result.latch.clips, index) : result.latch.clips) : null)));
+      const clips = joined(results.map((result, index) => (result.latch?.clips ? (result.latch.inPlace ? withLid(result.latch.clips, index) : clipsLoose ? moved(result.latch.clips, index) : result.latch.clips) : null)));
       const sliderLabels = results.flatMap((result, index) => (result.latch?.labels ?? []).map((spot) => ({
         ...spot,
         point: [spot.point[0] + shifts[index][0], spot.point[1] + shifts[index][1], spot.point[2] + shifts[index][2]] as [number, number, number],
@@ -4970,6 +5009,7 @@ function splitLidsJoined(runtime: ManifoldToplevel, body: ManifoldSolid, results
     const openings = totalOpenings ?? results.reduce((sum, result) => sum + (result.openings ?? 0), 0);
     return {
       lid,
+      ...(placeOnBox && closed ? { closed } : {}),
       lids: results.length,
       ...(labels.length ? { labels, rooms } : {}),
       ...(results.some((result) => result.leaning) ? { leaning: true } : {}),
@@ -5130,7 +5170,8 @@ function slideLidForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given:
       const cuts = back.transform(UP_TO_SCENE);
       result.lid.delete?.();
       result.slide.cuts.delete?.();
-      return { ...result, lid, slide: { ...result.slide, cuts, slope: Math.round(slope.degrees * 10) / 10 } };
+      const closed = result.closed ? movesJoined(result.closed, shifted(0, -lift, 0)) : undefined;
+      return { ...result, lid, ...(closed ? { closed } : {}), slide: { ...result.slide, cuts, slope: Math.round(slope.degrees * 10) / 10 } };
     } catch (error) {
       pending.forEach((value) => value.delete?.());
       throw error;
@@ -5172,7 +5213,7 @@ function lidTurned(result: LidResult, degrees: number): LidResult {
   if ("error" in result) return result;
   const cos = Math.cos((degrees * Math.PI) / 180);
   const sin = Math.sin((degrees * Math.PI) / 180);
-  const { lid, labels, magnets, hinge, latch, clickBumps, handle, screw, bayonet, slide, tether, gasket, ...rest } = result;
+  const { lid, labels, magnets, hinge, latch, clickBumps, handle, screw, bayonet, slide, tether, gasket, closed, ...rest } = result;
   // Every solid is turned before any is handed on: if one fails, those turned and those still to turn are freed, none left behind.
   const given = [lid, magnets?.posts, hinge?.knuckles, hinge?.pin, hinge?.cuts, hinge?.plugs, latch?.body, latch?.clips, clickBumps?.dimples, handle?.notch, screw?.thread, bayonet?.lugs, slide?.cuts, tether?.part, tether?.bead, gasket?.groove, gasket?.rim, gasket?.ring]
     .filter((value): value is ManifoldSolid => Boolean(value));
@@ -5188,8 +5229,11 @@ function lidTurned(result: LidResult, degrees: number): LidResult {
   const solid = <T extends ManifoldSolid | null>(value: T): T => (value ? (turnedOf.get(value) as T) : value);
   const place = <T extends { x: number; z: number }>(value: T): T => ({ ...value, x: value.x * cos + value.z * sin, z: -value.x * sin + value.z * cos });
   const point = ([x, y, z]: [number, number, number]): [number, number, number] => [x * cos + z * sin, y, -x * sin + z * cos];
+  // Turned back square, closed there, and turned as the box stands again.
+  const standing = [cos, 0, -sin, 0, 0, 1, 0, 0, sin, 0, cos, 0, 0, 0, 0, 1];
   return {
     ...rest,
+    ...(closed ? { closed: movesJoined(standing, closed, turnedBack(standing)) } : {}),
     lid: solid(lid),
     ...(labels ? { labels: labels.map((label) => ({ ...label, point: point(label.point), turn: (label.turn ?? 0) + degrees })) } : {}),
     ...(magnets ? { magnets: { posts: solid(magnets.posts), postParts: magnets.postParts.map((part) => ({ ...place(part), rotation: part.rotation + degrees })), pockets: magnets.pockets.map((pocket) => ({ ...place(pocket), ...(pocket.hex ? { hex: { rotation: pocket.hex.rotation + degrees } } : {}) })) } } : {}),
@@ -6880,6 +6924,15 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       box.min[2] - lidBox.min[2],
     ];
     const placed = keep(created, turned.translate(shift));
+    // The way back from there onto the body (Discussion #3069): taken back beside it, turned over again and, on a rim that
+    // slopes, tilted as the rim is.
+    const closed: LidClosed = movesJoined(
+      UP_TO_SCENE,
+      ...(tilt ? [turnedBack(slopeLevelled(tilt.a, tilt.b))] : []),
+      ...(stackTop ? [] : [TURNED_OVER]),
+      shifted(-shift[0], -shift[1], -shift[2]),
+      SCENE_TO_UP,
+    );
     // The labels' places on the lid as it lies: over each compartment's middle, in the plate's top (on the plate as it
     // prints, to be cut mirrored) or in its underside, inside the compartment's lip or on a lip that is solid.
     const labels: LidLabel[] = [];
@@ -7128,7 +7181,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     // finds each label's compartment again by it when the box has other compartments.
     const roomMiddles = labels.length ? rooms.map((room): [number, number] => [room.centre[0] - outlineMiddle[0], -(room.centre[1] - outlineMiddle[1])]) : [];
     const gripResult = grip as LidGrip | null;
-    const extras = { ...(gasketResult ? { gasket: gasketResult } : {}), ...(gripResult ? { grip: gripResult } : {}), ...(labels.length ? { labels, rooms: roomMiddles } : {}), ...(hinge ? { hinge } : {}), ...(latch ? { latch } : {}), ...(clickBumps ? { clickBumps } : {}), ...(handle ? { handle } : {}), ...(screwResult ? { screw: screwResult } : {}), ...(bayonetResult ? { bayonet: bayonetResult } : {}), ...(slideResult ? { slide: slideResult } : {}), ...(tetherResult ? { tether: tetherResult } : {}), ...(flipTopResult ? { flipTop: flipTopResult } : {}), ...(lean ? { leaning: true } : {}), ...(through ? { openings: through.count } : {}) };
+    const extras = { closed, ...(gasketResult ? { gasket: gasketResult } : {}), ...(gripResult ? { grip: gripResult } : {}), ...(labels.length ? { labels, rooms: roomMiddles } : {}), ...(hinge ? { hinge } : {}), ...(latch ? { latch } : {}), ...(clickBumps ? { clickBumps } : {}), ...(handle ? { handle } : {}), ...(screwResult ? { screw: screwResult } : {}), ...(bayonetResult ? { bayonet: bayonetResult } : {}), ...(slideResult ? { slide: slideResult } : {}), ...(tetherResult ? { tether: tetherResult } : {}), ...(flipTopResult ? { flipTop: flipTopResult } : {}), ...(lean ? { leaning: true } : {}), ...(through ? { openings: through.count } : {}) };
     if (!options.magnets && !screws) return { lid, ...extras };
     handed.add(posts);
     // Back in the scene's frame: up is y, and the frame's y is the scene's z turned round.
@@ -7408,7 +7461,7 @@ export type LidShapeLatch = { body: WorkplaneShape; clips?: WorkplaneShape; coun
  */
 export type LidShapeGasket = { groove: WorkplaneShape; rim: WorkplaneShape | null; ring: WorkplaneShape; width: number; height: number; length: number; added: number };
 
-export type LidShapeResult = { gasket?: LidShapeGasket; lid: WorkplaneShape; lids?: number; labels?: LidLabel[]; rooms?: [number, number][]; leaning?: boolean; openings?: number; magnets?: LidShapeMagnets; hinge?: LidShapeHinge; latch?: LidShapeLatch; clickBumps?: LidShapeClickBumps; handle?: LidShapeHandle; screw?: LidShapeScrew; bayonet?: LidShapeBayonet; slide?: LidShapeSlide; tether?: LidShapeTether; flipTop?: LidFlipTop; grip?: LidGrip } | { lid: null; error: string };
+export type LidShapeResult = { gasket?: LidShapeGasket; lid: WorkplaneShape; lids?: number; labels?: LidLabel[]; rooms?: [number, number][]; leaning?: boolean; openings?: number; magnets?: LidShapeMagnets; hinge?: LidShapeHinge; latch?: LidShapeLatch; clickBumps?: LidShapeClickBumps; handle?: LidShapeHandle; screw?: LidShapeScrew; bayonet?: LidShapeBayonet; slide?: LidShapeSlide; tether?: LidShapeTether; flipTop?: LidFlipTop; grip?: LidGrip; closed?: LidClosed } | { lid: null; error: string };
 
 /**
  * What Make lid is asked for from the lid panel's settings: what the panel does not show is not asked for. Click bumps,
@@ -7810,7 +7863,7 @@ export async function lidForShapes(targets: readonly WorkplaneShape[], given: Li
       if (!groove || !ring || (result.gasket.rim && !rim)) return { lid: null, error: lidErrorMessage({ code: "empty" }) };
       gasket = { groove: canonicalizeShape({ ...groove, hole: true, hidden: false }), rim: rim ? canonicalizeShape({ ...rim, hidden: false }) : null, ring: canonicalizeShape({ ...ring, hidden: false }), width, height, length, added };
     }
-    const extras = { ...(gasket ? { gasket } : {}), ...(result.lids ? { lids: result.lids } : {}), ...(result.labels ? { labels: result.labels, rooms: result.rooms ?? [] } : {}), ...(hinge ? { hinge } : {}), ...(latch ? { latch } : {}), ...(clickBumps ? { clickBumps } : {}), ...(handle ? { handle } : {}), ...(screw ? { screw } : {}), ...(bayonet ? { bayonet } : {}), ...(slide ? { slide } : {}), ...(tether ? { tether } : {}), ...(result.flipTop ? { flipTop: result.flipTop } : {}), ...(result.grip ? { grip: result.grip } : {}), ...(result.leaning ? { leaning: true } : {}), ...(result.openings ? { openings: result.openings } : {}) };
+    const extras = { ...(gasket ? { gasket } : {}), ...(result.lids ? { lids: result.lids } : {}), ...(result.labels ? { labels: result.labels, rooms: result.rooms ?? [] } : {}), ...(hinge ? { hinge } : {}), ...(latch ? { latch } : {}), ...(clickBumps ? { clickBumps } : {}), ...(handle ? { handle } : {}), ...(screw ? { screw } : {}), ...(bayonet ? { bayonet } : {}), ...(slide ? { slide } : {}), ...(tether ? { tether } : {}), ...(result.closed ? { closed: result.closed } : {}), ...(result.flipTop ? { flipTop: result.flipTop } : {}), ...(result.grip ? { grip: result.grip } : {}), ...(result.leaning ? { leaning: true } : {}), ...(result.openings ? { openings: result.openings } : {}) };
     if (!result.magnets) return { lid, ...extras };
     const screws = result.cornerScrews;
     const postName = t(screws ? "lid.cornerScrewPosts" : "lid.magnetPosts", { name: displayShapeName(source) });

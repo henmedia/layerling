@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { WorkplaneShape } from "@/types/layerling";
-import { lidLatchOnBox, lidPartsTurned, lidSetMoved, lidSetToPlateMiddle, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
+import { lidLatchOnBox, lidPartsTurned, lidSetMoved, lidSetOnBox, lidSetToPlateMiddle, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { normalizeLidOptions } from "@/lib/lidTool";
 import { shapeBedFootprint } from "@/lib/printBed";
 import { sceneShape } from "@/lib/shapeCatalog";
@@ -88,5 +88,25 @@ describe("Make lid: box and lid in the middle of the plate", () => {
     expect(turned.loose[0]).toMatchObject({ id: "pin", x: 100, z: -40, rotation: 180 });
     // Turned with the lid, the bolts would have landed 200 mm to the right of where they print.
     expect(turned.loose[1]).toBe(bolts);
+  });
+});
+
+describe("Make lid: the lid set on the box (Discussion #3069)", () => {
+  const closed = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+
+  it("is off unless it is switched on: beside the box is how the lid prints best", () => {
+    expect(normalizeLidOptions().placeOnBox).toBe(false);
+    expect(normalizeLidOptions({ placeOnBox: true }).placeOnBox).toBe(true);
+    expect(normalizeLidOptions({ placeOnBox: "true" }).placeOnBox).toBe(true);
+    expect(normalizeLidOptions({ placeOnBox: false }, { ...normalizeLidOptions(), placeOnBox: true }).placeOnBox).toBe(false);
+    expect(normalizeLidOptions({ placeOnBox: "yes" }).placeOnBox).toBe(false);
+  });
+
+  it("leaves a standard's cap that does not fit the body beside it", () => {
+    expect(lidSetOnBox({ placeOnBox: true }, { closed })).toBe(true);
+    expect(lidSetOnBox({ placeOnBox: true }, { closed, screw: { capOnly: null } })).toBe(true);
+    expect(lidSetOnBox({ placeOnBox: true }, { closed, screw: { capOnly: { reason: "size", diameter: 60 } } })).toBe(false);
+    expect(lidSetOnBox({ placeOnBox: true }, {})).toBe(false);
+    expect(lidSetOnBox({}, { closed })).toBe(false);
   });
 });
