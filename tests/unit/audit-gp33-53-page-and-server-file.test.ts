@@ -1801,4 +1801,78 @@ describe("Audit gp33-126: another design takes the open one's place", () => {
     expect((await importLylProject(seen.stored.get(id)!.lylPackage.slice())).history.at(-1)!.notes).toHaveLength(1);
     expect(server.uploads.length).toBe(1);
   });
+
+  const editorThere = () => document.querySelector(".editor-stage") !== null;
+  /** Deletes the first card through its menu, as a click does. */
+  async function deleteCard(card: string) {
+    await act(async () => document.querySelector<HTMLButtonElement>(`${card} .project-menu-trigger`)!.click());
+    await act(async () => document.querySelector<HTMLButtonElement>(`${card} .project-card-menu .delete, ${card} .project-card-menu .danger`)!.click());
+    await act(async () => document.querySelector<HTMLButtonElement>(".dashboard-confirm-delete")!.click());
+  }
+
+  it("a server design opened while the server is still deleting its file: back to the start page, not into an editor without a design (gp37)", async () => {
+    await openStartPage();
+    await openCard();
+    await home();
+    let go = () => {};
+    const deleting = new Promise<void>((resolve) => { go = resolve; });
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const response = await answer(input, init);
+      if (init?.method === "DELETE") await deleting;
+      return response;
+    }) as typeof fetch;
+    const file = server.bytes;
+    await deleteCard(".shared-project-card");
+    await pass(200);
+    server.bytes = file;
+    await openCard();
+    go();
+    await until(() => designs().length === 0, "the deletion");
+    await pass(1000);
+    expect([editorThere(), new URLSearchParams(window.location.search).get("editor"), document.querySelector(".dashboard-legal") !== null]).toEqual([false, null, true]);
+  });
+
+  it("the open design deleted here, in another tab, or replaced from a backup: no editor without a design is left behind the start page, and the next one opens (gp37)", async () => {
+    const id = await openLocal();
+    await leave();
+    expect(editorThere()).toBe(true);
+    await askAboutBackup();
+    await replaceIt();
+    await finish();
+    expect([designs().map((design) => design.id), editorThere()]).toEqual([[id], false]);
+    const open = async () => {
+      await act(async () => document.querySelector<HTMLButtonElement>(".project-card:not(.shared-project-card) .project-card-open")!.click());
+      await until(() => document.querySelector(".editor-stage.active") && view().shapes.length > 0, "the editor");
+      await pass(3000);
+      expect(here()).toBe("a90 [] []");
+      await leave();
+      expect(editorThere()).toBe(true);
+    };
+    await tab("dashboard.tabBrowser");
+    await open();
+    await deleteCard(".project-card");
+    await pass(500);
+    expect([designs().length, editorThere()]).toEqual([0, false]);
+    const second = await openLocal2();
+    await leave();
+    localStorage.setItem(`layerling.deletedDesign.${second}`, String(Date.now()));
+    await otherTab((list) => list.filter((entry) => entry.id !== second));
+    await pass(500);
+    expect([designs().length, editorThere()]).toEqual([0, false]);
+  });
+  const openLocal2 = async () => {
+    await act(async () => launch({ files: [{ getFile: async () => new File([server.bytes.slice() as Uint8Array<ArrayBuffer>], "Local.lyl") }] }));
+    await until(() => document.querySelector(".editor-stage.active") && view().shapes.length > 0, "the editor");
+    await pass(3000);
+    return designs().find((design) => !design.sharedProject)!.id;
+  };
+
+  it("an editor at a bare address, in a browser without any design, still comes and gets a design of its own (gp37)", async () => {
+    window.history.replaceState(null, "", "/?editor=1");
+    await openStartPage(".editor-stage.active");
+    await until(() => designs().length === 1, "its design");
+    await pass(3000);
+    expect(document.querySelector(".editor-stage.active")).not.toBeNull();
+    expect(new URLSearchParams(window.location.search).get("project")).toBe(designs()[0].id);
+  });
 });

@@ -4156,6 +4156,11 @@ export default function Home() {
     });
     if (activeProjectIdRef.current && projectIds.includes(activeProjectIdRef.current)) {
       setActiveProjectId(null);
+      // Opened while the server was deleting its file: an editor without a design would store nothing of what is made in it.
+      if (viewRef.current === "editor") {
+        setView("dashboard");
+        showStartAddress();
+      }
     }
     projectIds.forEach((projectId) => {
       if (!STATIC_EXPORT_BUILD) void fetch(`/api/project-thumbnail?projectId=${encodeURIComponent(projectId)}`, { method: "DELETE" }).catch(() => undefined);
@@ -6547,7 +6552,9 @@ export default function Home() {
   const detailsDesign = detailsDesignId ? projects.find((project) => project.id === detailsDesignId) ?? null : null;
   const activeProject = activeProjectId ? projects.find((project) => project.id === activeProjectId) ?? null : null;
   const activeProjectShapeEntry = activeProjectId ? projectShapesById[activeProjectId] : null;
-  const canRenderEditor = !activeProjectId || (Boolean(activeProject) && Boolean(activeProjectShapeEntry));
+  // Without a design only where one is on its way (a bare /?editor=1): behind the start page, once the open design was
+  // deleted or replaced, an empty editor kept a canvas and a place in the AI bridge, and stored nothing.
+  const canRenderEditor = activeProjectId ? Boolean(activeProject && activeProjectShapeEntry) : view === "editor";
 
   return (
     <>
