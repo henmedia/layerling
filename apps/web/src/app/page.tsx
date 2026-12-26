@@ -61,7 +61,7 @@ import { applyAppTheme, getAppThemePreference, hasStoredAppTheme, readStoredAppT
 import type { EditorHistoryEntry } from "@/lib/editorHistory";
 import { signatureFromSerialized } from "@/lib/resourceSignature";
 import { notesForHistoryIndex } from "@/lib/workplaneNotes";
-import { detectLanguage, getLanguage, setLanguage, t, tPlural, translate, type Language } from "@/lib/i18n";
+import { detectLanguage, getRequestedLanguage, setLanguage, t, tPlural, translate, type Language } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
 import { saveWithLessHistoryIfNeeded } from "@/lib/historyTrim";
 import { describeSaveError, probeBrowserStorage, saveFailureKind, retryQuotaWrite, storageWriteRefused, storageProbeText } from "@/lib/saveFailureDiagnosis";
@@ -1696,12 +1696,12 @@ export default function Home() {
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedAppTheme>("light");
   const [dashboardNoticeState, setDashboardNoticeState] = useState<{ text: string; language: Language; keep: boolean }>({
     text: "",
-    language: getLanguage(),
+    language: getRequestedLanguage(),
     keep: false,
   });
   const dashboardNotice = dashboardNoticeState.text;
   const setDashboardNotice = useCallback((text: string, keep = false) => {
-    setDashboardNoticeState({ text, language: getLanguage(), keep: Boolean(text) && keep });
+    setDashboardNoticeState({ text, language: getRequestedLanguage(), keep: Boolean(text) && keep });
   }, []);
   // Like the editor's status line, a start-page notice carries translated text rather than a key.
   // Switching the language clears ordinary messages so stale-language text does not linger, but
@@ -1724,7 +1724,7 @@ export default function Home() {
   }, [dashboardNotice]);
   const noticeNoBackupChosen = useCallback((retryAsDownload: () => void) => {
     const notice = t("notice.backupNothingChosen");
-    setDashboardNotice(notice);
+    setDashboardNotice(notice, true);
     setDashboardNoticeAction({ notice, label: t("status.saveAsDownload"), run: retryAsDownload });
   }, []);
   // A finished backup ZIP without a picked file: a download, or on an iPhone or iPad the share sheet with "Save to
@@ -1763,12 +1763,12 @@ export default function Home() {
       if (result === "saved") return true;
       if (result === "needsTap" && !retried) {
         const notice = t("notice.backupShareReady", { name: fileName });
-        setDashboardNotice(notice);
+        setDashboardNotice(notice, true);
         setDashboardNoticeAction({ notice, label: t("status.backupShareNow"), run: () => void oneBackupAtATime(async () => { if (settle(await shareBackupFile(file), true)) onSaved(); }) });
         return false;
       }
       const notice = t(result === "cancelled" ? "notice.backupShareCancelled" : "notice.backupShareFailed");
-      setDashboardNotice(notice);
+      setDashboardNotice(notice, true);
       setDashboardNoticeAction({ notice, label: t("status.saveAsDownload"), run: () => {
         downloadBackup(zip, fileName);
         onSaved();
@@ -3889,7 +3889,7 @@ export default function Home() {
       const message = [versionMessage, problem, ownVersion && ownVersionText(project, ownVersion), trimmedNotice]
         .filter((part): part is string => Boolean(part))
         .reduce((acc, part) => appendNoticeSentence(acc, part), "");
-      setDashboardNotice(message, Boolean(ownVersion || trimmedNotice));
+      setDashboardNotice(message, Boolean(problem || ownVersion || trimmedNotice));
       if (ownVersion) {
         if (saved.historyTrimmed) trimmedHistoryToldRef.current.add(project.id);
         setOpenedMessage({
@@ -4406,7 +4406,7 @@ export default function Home() {
         const payload = removal ? await removal.json().catch(() => ({})) as { error?: string } : {};
         const reason = payload.error ? localizedError(payload.error) : t("notice.deleteSharedFailed");
         updateDesignFavorites((current) => migrateServerFavoriteToBrowser(current, { path: where, fileName }, project.id, true));
-        setDashboardNotice(appendNoticeSentence(`${t("notice.takenIntoBrowserKept", { name: sharedProject.name })} ${reason}${ownVersion ? ` ${ownVersionText(project, ownVersion)}` : ""}`, trimmedNotice), Boolean(ownVersion || trimmedNotice));
+        setDashboardNotice(appendNoticeSentence(`${t("notice.takenIntoBrowserKept", { name: sharedProject.name })} ${reason}${ownVersion ? ` ${ownVersionText(project, ownVersion)}` : ""}`, trimmedNotice), true);
         await refreshSharedProjects();
         return;
       }
@@ -5082,7 +5082,7 @@ export default function Home() {
       writeBackupProgress(null);
       // The file picked first is empty yet: it goes again, so no ZIP of nothing stays behind (round 23).
       await dropBackupTarget(target);
-      setDashboardNotice(t("notice.backupFailed", { reason: error instanceof Error ? localizedError(error.message) : String(error) }));
+      setDashboardNotice(t("notice.backupFailed", { reason: error instanceof Error ? localizedError(error.message) : String(error) }), true);
     }
   }, [designFolders, localDesigns, noticeNoBackupChosen, handOverBackup, oneBackupAtATime, packBackup]);
   const backupAllProjects = useCallback(() => oneBackupAtATime(() => backupProjects(null)), [backupProjects, oneBackupAtATime]);
@@ -5223,7 +5223,7 @@ export default function Home() {
         autoBackupTriedRef.current = 0;
       }
     } catch (error) {
-      setDashboardNotice(t("notice.backupFailed", { reason: error instanceof Error ? localizedError(error.message) : String(error) }));
+      setDashboardNotice(t("notice.backupFailed", { reason: error instanceof Error ? localizedError(error.message) : String(error) }), true);
     }
     void backupAllIntoFolder();
   }, [backupAllIntoFolder]);
@@ -5277,7 +5277,7 @@ export default function Home() {
     } catch (error) {
       writeBackupProgress(null);
       await dropBackupTarget(target);
-      setDashboardNotice(t("notice.backupFailed", { reason: error instanceof Error ? localizedError(error.message) : String(error) }));
+      setDashboardNotice(t("notice.backupFailed", { reason: error instanceof Error ? localizedError(error.message) : String(error) }), true);
     }
   }, [noticeNoBackupChosen, handOverBackup, oneBackupAtATime]);
 
@@ -5600,7 +5600,7 @@ export default function Home() {
         restoreSidecars?.();
         if (error instanceof BackupTooLargeError) {
           if (toServer) void refreshSharedProjects();
-          setDashboardNotice(error.message);
+          setDashboardNotice(error.message, true);
           return;
         }
         failed += 1;
@@ -5687,7 +5687,7 @@ export default function Home() {
           restoreSidecars?.();
           if (error instanceof BackupTooLargeError) {
             if (toServer) void refreshSharedProjects();
-            setDashboardNotice(error.message);
+            setDashboardNotice(error.message, true);
             return;
           }
           failed += 1;
