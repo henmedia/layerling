@@ -285,6 +285,8 @@ Di bawah {{ui:mold.mix}}, tetingkap menyatakan bahan yang perlu disediakan untuk
 
 Semasa panel dibuka, jasad menjadi lut sinar dengan saluran di dalamnya dan tanda pada setiap hujung. Panel menyatakan panjang saluran, selekoh paling ketat dan dinding paling nipisnya, dan berwarna merah apabila selekoh atau dinding terpaksa menjadi lebih kecil daripada yang diminta; nilai {{ui:cable.minBend}} yang lebih kecil atau titik masuk atau keluar yang lain boleh membantu ketika itu. {{ui:cable.pickAgain}} menggerakkan satu hujung. {{ui:cable.apply}} memotong masuk saluran tersebut: ia menjadi {{ui:shape.bentTube}} sebagai lubang yang dikumpulkan bersama jasad, jadi jasad kekal tepat, dan selepas dinyahkumpul tiub itu masih boleh diubah. Tiub bengkok mempunyai paling banyak sebelas selekoh; laluan yang memerlukan lebih banyak selekoh memerlukan titik masuk atau keluar yang lain. Selagi panel terbuka, laluan dicari semula apabila lubang dialihkan; selepas {{ui:cable.apply}} tiub kekal seperti itu. Untuk mengelilingi lubang yang dialihkan kemudian, padam saluran dan buat semula.
 
+![Saluran kabel melalui sebuah kotak: kotak itu lut sinar, bola hijau menandakan tempat masuk, bola merah tempat keluar.](shot:cable-channel)
+
 {{ui:cable.shape}} menetapkan keratan rentas: {{ui:cable.shapeRound}}, {{ui:cable.shapeSquare}} dengan {{ui:cable.side}}, atau {{ui:cable.shapeSlot}}, segi empat tepat leper untuk kabel reben, tali pengikat atau tali, dengan {{ui:cable.thickness}} dan {{ui:cable.slotWidth}}. Slot berbaring rata di pintu masuk; {{ui:cable.upright}} menegakkannya. {{ui:cable.level}} mengalihkan jalan keluar ke atas atau ke bawah pada mukanya ke ketinggian pintu masuk, jadi saluran menembusi dinding keluar mendatar. Untuk beberapa bukaan dalam satu baris, buat satu, leraikan kumpulan, ulang tiub dengan {{ui:editor.tool.array}} dan {{ui:editor.tool.group}} semula dengan badan.
 
 ## Mengofset jasad
@@ -316,6 +318,8 @@ Filet yang menghalang, lubang di tempat yang salah, atau bonjolan yang tidak lag
 1. Pilih jasad dan klik {{ui:editor.tool.deleteFace}}, atau klik kanan pada jasad itu dan pilihnya daripada menu.
 2. Klik setiap muka bahagian yang ingin dibuang: muka bagi tepi membulat, dinding lubang, serta bahagian sisi dan atas bonjolan. Muka yang dipilih akan menyala; klik sekali lagi untuk membatalkan pilihannya. Tetingkap alat akan mengira bilangan muka tersebut. Dengan menekan [[Shift]], satu klik akan memilih keseluruhan dinding: muka itu dan setiap muka yang bersambung licin dengannya, seperti semua muka pada dinding lubang, walaupun dinding bulat itu terdiri daripada banyak muka kecil.
 3. Klik {{ui:deleteFace.apply}} atau tekan [[Del]]. [[Esc]] menutup alat tanpa mengubah apa-apa.
+
+![Sisi dan bahagian atas bonjolan telah dipilih, dan tetingkap mengira dua muka.](shot:delete-faces)
 
 Muka-muka di sekeliling muka yang dipadam akan memanjang sehingga jurang tertutup. Kotak dengan tepi atas membulat akan mendapat semula tepi tajamnya, lubang akan tertutup, dan bonjolan akan hilang. Jasad kekal tepat, jadi ia boleh difilet dan diserong semula dan eksport STEP mengekalkan muka sebenarnya. [[Ctrl]]+[[Z]] membatalkan pemadaman tersebut dalam satu langkah. Ia juga disenaraikan di bawah {{ui:edge.featureHistory}} bersama filet dan serong, di mana {{ui:edge.revertAction}} mengembalikannya; tiada {{ui:edge.editAction}} untuk tindakan ini. Pada sesuatu kumpulan, hasilnya menjadi satu jasad tunggal, sama seperti rawatan tepi.
 

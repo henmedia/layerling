@@ -368,6 +368,8 @@ Helpommin onnistuu istukan ominaisuuksien kohdalla {{ui:prop.tClipSeatHole}}: as
 - {{ui:vesaPlate.hole}} on aluksi 4,5 mm, mikä antaa M4-ruuville hieman pelivaraa tulostukseen. Kokeile M3-ruuville 3,4 mm ja M5-ruuville 5,5 mm; tulostimet eroavat toisistaan, joten tulosta yksi levy ja kokeile ruuveja ennen ison osan tulostamista.
 - {{ui:vesaPlate.corner}} pyöristää neljä kulmaa, mutta ei koskaan niin paljon, että reiän ympärille jäisi alle 2 mm levyä.
 
+![VESA-levy 75 × 75 mm:n reikäkuviolle ja sen asetukset.](shot:vesa-plate)
+
 Reiät pysyvät aina tarkasti kuviossaan levyn keskikohdan ympärillä koosta riippumatta. Jos levy on pienempi kuin kuvio plus reikä ja 4 mm kumpaankin suuntaan, se jää umpinaiseksi, ja {{ui:vesaPlate.hole}}-kentän alla oleva rivi kertoo tarvittavan koon. Piirrä levylle se, mitä sen tulee kannatella, ja yhdistä ne, tai kopioi levy sovittimeksi kahden kiinnikkeen väliin.
 
 ## Sarana
@@ -431,6 +433,8 @@ Lopputuloksena on nippu paloja (verkkoja), jotka tulostat sellaisinaan. Jos et p
 ## Uurteitus
 
 {{ui:shape.knurl}} on pyöreä tartuntapinta, jossa on urat ympäriinsä nuppeja, peukalopyöriä ja työkalujen kahvoja varten. Kohdassa {{ui:prop.knurlPattern}} valitset vaihtoehdon {{ui:knurl.straight}} (akselin suuntaiset urat kuten säätönupissa), {{ui:knurl.diamond}} (kaksi vinoa urariviä risteää pieniksi vinoneliöiksi) tai {{ui:knurl.round}} (urat ja harjanteet akselin suuntaisena pehmeänä kaarien aaltona, miellyttävä ote ilman teräviä harjanteita). Pyöreät urat pysyvät alle puolessa jaosta, muuten harjanteet pullistuisivat tyvestään; liian suuri syvyys joustaa. Asetat arvot {{ui:prop.diameter}} ja {{ui:prop.height}}, määrän {{ui:prop.knurlCount}} ja arvon {{ui:prop.knurlDepth}}; ristiin uurretussa lisäksi kulman {{ui:prop.knurlAngle}} akseliin nähden. {{ui:prop.knurlChamfer}} viistää molemmat päät 45 asteessa kuten sorvatussa nupissa; 0 jättää ne teräviksi.
+
+![Kolme kuviota vierekkäin: suora, ristiin uurrettu ja pyöreä.](shot:knurls)
 
 Suora ja pyöreä uurteitus ovat tarkkoja kappaleita, joten niiden särmiä voi viistää ja pyöristää. Ristiin uurrettu jää verkoksi, koska tarkkana kappaleena sen laskenta 30 uralla kestäisi lähes minuutin. Jos haluat nupin akseliin, ryhmitä uurteitus reiän kanssa, esimerkiksi kierteitetyksi reiäksi asetetun muodon {{ui:shape.thread}} kanssa. Alle 0,4 mm syviä uria tuskin mikään tulostin tulostaa siististi, eikä layerling aseta niitä tiheämpään kuin 0,8 mm:n välein tartuntapinnan ympärillä: ohut varsi saa niitä vähemmän.
 
@@ -513,6 +517,8 @@ Aseta pari kohtaan, jossa kansi kohtaa kotelon seinämän: koukun jalka kannen a
 ## Salpa
 
 Kameran paristokotelon kaltainen kiinnikesalpa, jonka voit lisätä mihin tahansa koteloon tai kanteen itse. {{ui:shape.latch}} koostuu kahdesta tapista, joista kumpaakin kannattelee kaksi korvaketta, sekä kiinnikkeestä, jonka kummassakin päässä on kolo molempien yli napsauttamista varten. Kun {{ui:prop.snapFitPart}} on asetettu arvoon {{ui:latch.both}}, se seisoo suljetussa asennossa kansi päällä: aseta se seinämälle niin, että kotelon ja kannen välinen sauma kulkee kahden tapin välistä, ja käytä painiketta {{ui:inspector.separateParts}} saadaksesi kotelon tapin, kannen tapin ja kiinnikkeen. Ryhmitä kumpikin tappi oman osansa kanssa. {{ui:latch.pins}} jättää kiinnikkeen pois; {{ui:latch.clip}} on pelkkä kiinnike kyljellään siinä asennossa kuin se tulostuu.
+
+![Salpa rasiassa ja sen kannessa: kiinnike napsahtaa molempien tappien yli.](shot:latch)
 
 {{ui:lid.latchWidth}} ja {{ui:lid.latchGrip}} toimivat samoin kuin kansityökalussa, joten kiinnike sopii jokaiseen salpaan, jossa on samat kaksi arvoa ja sama {{ui:prop.latchSpacing}}. Kansityökalun salvoissa se on pienin mahdollinen, ellei kannessa ole pinottavaa yläosaa. {{ui:prop.latchSpacing}} määrittää, kuinka kaukana kaksi tappia ovat toisistaan: pidempi kiinnike yltää paksumman kannen yli. Korvakkeet liittyvät seinämään 45°:n kulmassa, joten ne tulostuvat pystysuoralla seinämällä ilman tukia; kannen korvakkeet ovat käännettyinä ympäri ylösalaisin tulostettavaa kantta varten.
 

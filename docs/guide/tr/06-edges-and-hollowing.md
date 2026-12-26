@@ -285,6 +285,8 @@ Pencere {{ui:mold.mix}} altında {{ui:mold.kind.die}} dışındaki her tür içi
 
 Panel açıkken gövde yarı saydam görünür; içinde kanal, her iki ucunda da birer işaret yer alır. Panel kanalın uzunluğunu, en dar bükülmesini ve en ince duvar kalınlığını gösterir; bir bükülme veya duvar istenenden küçük olmak zorunda kaldıysa bunu kırmızıyla belirtir; bu durumda {{ui:cable.minBend}} için daha küçük bir değer veya başka bir giriş ya da çıkış noktası yardımcı olur. {{ui:cable.pickAgain}} bir ucu taşır. {{ui:cable.apply}} kanalı gövdeye açar: kanal, gövdeyle gruplanmış bir delik olarak {{ui:shape.bentTube}} haline gelir; böylece gövde tam olarak korunur ve grubu çözdükten sonra boru yine de değiştirilebilir. Bükülmüş bir boruda en fazla on bir bükülme olabilir; daha fazlasını gerektiren bir yol için başka bir giriş veya çıkış seçilmesi istenir. Panel açıkken bir delik taşındığında yol yeniden aranır; {{ui:cable.apply}} sonrasında boru olduğu gibi kalır. Sonradan taşınan bir deliğin etrafından dolaşması için kanalı silip yeniden oluşturun.
 
+![Bir kutunun içinden geçen kablo kanalı: kutu saydamdır, yeşil top girişi, kırmızı top çıkışı gösterir.](shot:cable-channel)
+
 {{ui:cable.shape}} kesiti belirler: {{ui:cable.shapeRound}}, {{ui:cable.side}} değeriyle {{ui:cable.shapeSquare}} ya da şerit kablo, kayış veya ip için düz bir dikdörtgen olan {{ui:cable.shapeSlot}}, {{ui:cable.thickness}} ve {{ui:cable.slotWidth}} ile. Yarık girişte yatık durur; {{ui:cable.upright}} onu dik koyar. {{ui:cable.level}} çıkışı kendi yüzeyinde girişin yüksekliğine kadar yukarı veya aşağı kaydırır; böylece bir duvardan geçen kanal düz çıkar. Bir sırada birkaç açıklık için birini yapın, grubu çözün, boruyu {{ui:editor.tool.array}} ile çoğaltın ve gövdeyle yeniden {{ui:editor.tool.group}} yapın.
 
 ## Gövdeleri öteleme
@@ -316,6 +318,8 @@ Yolunuza çıkan bir radyus, yanlış yerdeki bir delik veya artık gerek duymad
 1. Gövdeyi seçin ve {{ui:editor.tool.deleteFace}} öğesine tıklayın ya da gövdeye sağ tıklayıp menüden seçin.
 2. Kaldırılacak unsurun her yüzeyine tıklayın: yuvarlatılmış bir kenarın yüzeyleri, bir deliğin duvarı, bir çıkıntının yan ve üst yüzeyleri. Seçilen bir yüzey aydınlanır; tekrar tıklamak seçimi kaldırır. Araç penceresi seçilen yüzeyleri sayar. [[Shift]] tuşuyla yapılan bir tıklama tüm duvarı seçer: tıklanan yüzeyi ve yuvarlak bir duvarın çok sayıda küçük yüzeyden oluştuğu durumlarda bile bir deliğin duvarındaki tüm yüzeyler gibi bu yüzeyin pürüzsüz biçimde devam ettiği her yüzeyi kapsar.
 3. {{ui:deleteFace.apply}} düğmesine tıklayın veya [[Delete]] tuşuna basın. [[Esc]] hiçbir değişiklik yapmadan aracı kapatır.
+
+![Çıkıntının yanı ve üstü seçili, pencere iki yüzey sayıyor.](shot:delete-faces)
 
 Silinen yüzeylerin çevresindeki yüzeyler, boşluk kapanana kadar uzar. Üst kenarları yuvarlatılmış bir kutu keskin kenarlarını geri kazanır, bir delik dolar, bir çıkıntı ortadan kalkar. Gövde tam yapısını korur; böylece yeniden radyus ve pah kırılabilir ve STEP dışa aktarımında gerçek yüzeylerini muhafaza eder. [[Ctrl]]+[[Z]] silme işlemini tek adımda geri alır. Ayrıca radyuslar ve pahlarla birlikte {{ui:edge.featureHistory}} altında listelenir ve buradan {{ui:edge.revertAction}} ile geri alınabilir; bu işlem için {{ui:edge.editAction}} bulunmaz. Bir grupta uygulandığında sonuç, tıpkı kenar işlemlerinde olduğu gibi tek bir gövde olur.
 

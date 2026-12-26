@@ -286,6 +286,8 @@ Under {{ui:mold.mix}} fortæller vinduet, hvad du skal gøre klar til støbninge
 
 Mens panelet er åbent, ser du gennem legemet, med kanalen indeni og et mærke i hver ende. Panelet fortæller, hvor lang kanalen er, dens skarpeste bøjning og dens tyndeste væg, med rødt, når en bøjning eller væggen måtte blive mindre end ønsket; så hjælper en mindre værdi ved {{ui:cable.minBend}} eller en anden ind- eller udgang. {{ui:cable.pickAgain}} flytter en ende. {{ui:cable.apply}} skærer kanalen ind: den bliver et {{ui:shape.bentTube}} som hul, grupperet med legemet, så legemet forbliver eksakt, og efter at gruppen er opløst, kan røret stadig ændres. Et bøjet rør har højst elleve bøjninger; en vej, der kræver flere, beder om en anden ind- eller udgang. Mens panelet er åbent, søges vejen igen, når et hul flyttes; efter {{ui:cable.apply}} bliver røret, som det er. Skal det gå uden om et hul, der flyttes senere, så slet kanalen og lav den igen.
 
+![En kabelkanal gennem en kasse: kassen er gennemsigtig, den grønne kugle viser indgangen og den røde udgangen.](shot:cable-channel)
+
 {{ui:cable.shape}} bestemmer tværsnittet: {{ui:cable.shapeRound}}, {{ui:cable.shapeSquare}} med sin {{ui:cable.side}}, eller {{ui:cable.shapeSlot}}, et fladt rektangel til et fladkabel, en strop eller en snor, med {{ui:cable.thickness}} og {{ui:cable.slotWidth}}. Slidsen ligger fladt ved indgangen; {{ui:cable.upright}} stiller den op. {{ui:cable.level}} flytter udgangen op eller ned ad sin flade til indgangens højde, så en kanal gennem en væg kommer vandret ud. Til flere åbninger på række: lav én, opløs gruppen, gentag røret med {{ui:editor.tool.array}} og {{ui:editor.tool.group}} det med kroppen igen.
 
 ## Forskyd legemer
@@ -317,6 +319,8 @@ En runding i vejen, et hul på det forkerte sted, et buldug du ikke har brug for
 1. Vælg formen og klik på {{ui:editor.tool.deleteFace}}, eller højreklik formen og vælg det fra menuen.
 2. Klik hver flade af det der skal væk: fladerne af en runding, væggen i et hul, siden og toppen af et buldug. En valgt flade lyser op; endnu et klik tager den ud igen. Vinduet tæller fladerne. Med [[Shift]] tager et klik hele væggen: fladen og alle flader, den glider jævnt over i, fx alle fladerne i et huls væg, også hvor en rund væg består af mange små flader.
 3. Klik på {{ui:deleteFace.apply}} eller tryk [[Delete]]. [[Esc]] lukker værktøjet uden at ændre noget.
+
+![Siden og toppen af knasten er valgt, og vinduet tæller to flader.](shot:delete-faces)
 
 Fladerne omkring de slettede vokser, indtil hullet er lukket. En kasse med rundede topkanter får sine skarpe kanter tilbage, et hul bliver fyldt, et buldug er væk. Formen bevarer sin eksakte form, så den kan faseres og rundes igen, og STEP-eksporten beholder dens sande flader. [[Ctrl]]+[[Z]] tager sletningen tilbage i ét skridt. Den står også under {{ui:edge.featureHistory}} sammen med runder og faser, hvor {{ui:edge.revertAction}} tager den tilbage; der er ingen {{ui:edge.editAction}} til den. På en gruppe er resultatet ét legeme, som ved en kantbehandling.
 

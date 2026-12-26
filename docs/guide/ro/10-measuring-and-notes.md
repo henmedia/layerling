@@ -96,6 +96,8 @@ Piesele care trebuie să se miște după printare - un dragon flexi, o balama pr
 
 Fiecare rând numește cele două piese și, pentru un spațiu, lățimea lui și unde se află: {{ui:clearance.direction.side}} (în cadrul unui strat) sau {{ui:clearance.direction.layer}} (deasupra sau dedesubt: acolo slicerul poate lăsa libere doar straturi întregi, deci un spațiu mai subțire decât un strat se închide). Fă clic pe un rând: camera merge acolo, ambele piese sunt conturate, iar o linie cu număr marchează locul cel mai îngust. Perechile mai îndepărtate de 5 mm nu sunt listate. Nimic din proiect nu se schimbă: verificarea nu salvează nimic și nu lasă nimic de anulat.
 
+![Verificarea jocului: un știft are doar 0,20 mm loc și este prea strâns, celălalt este în regulă.](shot:clearance-check)
+
 {{ui:clearance.threshold}} începe la 0,3 mm; 0,3 este strâns, 0,4 este uzual pentru o printare pe loc. Schimbarea lui sortează lista din nou imediat, fără o nouă verificare, iar browserul păstrează valoarea. {{ui:clearance.splitParts}} (pornit la început) verifică între ele și piesele separate ale unui singur obiect: un dragon flexi sau o balama importată ca un singur STL este un singur obiect, dar zalele lui sunt piese separate. Ele sunt listate ca „Nume · Part 2”. O piesă din interiorul unei cavități a alteia, o bilă într-o colivie, este o piesă de sine stătătoare.
 
 Dacă schimbi proiectul cât timp panoul este deschis, acesta arată {{ui:clearance.stale}}; fă clic pe asta sau pe {{ui:clearance.checkAgain}}. [[Esc]] sau {{ui:clearance.close}} închide panoul. Scalarea schimbă și golurile: un model flexi scalat la 70 % păstrează 70 % din golurile lui, așa că verifică din nou după scalare.
@@ -135,6 +137,8 @@ Un punct de referință este un semn gol în spațiu, ca un semn de creion sau u
 ## Imagini de referință
 
 O imagine de referință este o poză pe care aliniezi piese: așază fotografia unei plăci cu circuite pe podeaua carcasei ei și plasează distanțierele, găurile și decupările conectorilor chiar pe ea. Este un ghid, nu un corp: nu se printează niciodată, nu se exportă niciodată (STL, 3MF, OBJ, STEP, SVG), nu face niciodată parte dintr-un grup, un pachet sau o decupare, iar estimarea printării o lasă deoparte.
+
+![Fotografia unei plăci electronice ca imagine de referință pe planul de lucru, cu patru distanțiere la colțuri.](shot:reference-image)
 
 - Deschide {{ui:editor.import}} și alege {{ui:import.referenceImage}}, apoi o imagine PNG, JPG, WebP, GIF sau BMP. Ea ajunge pe planul de lucru - pe platformă sau pe fața pe care ai pus planul de lucru - cu latura mai lungă de 100 mm, 40 % transparentă.
 - Mut-o, rotește-o și redimensionează-o cu mânerele ei ca pe orice formă. Un corp aflat în fața ei este ales primul, așa că lucrul deasupra ei nu prinde imaginea.

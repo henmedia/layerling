@@ -368,6 +368,8 @@ Det er nemmere med {{ui:prop.tClipSeatHole}} i sædets egenskaber: sæt {{ui:pro
 - {{ui:vesaPlate.hole}} starter på 4,5 mm, hvilket passer til en M4-skrue med lidt spillerum til printet. Til M3 kan du prøve 3,4 mm og til M5 5,5 mm; printere er forskellige, så print først én plade og tjek skruerne, før du printer den store del.
 - {{ui:vesaPlate.corner}} runder de fire hjørner, men aldrig så meget, at et hul får mindre end 2 mm plade tilbage.
 
+![En VESA-plade til hulmønsteret 75 × 75 mm med sine indstillinger.](shot:vesa-plate)
+
 Hullerne sidder altid nøjagtigt i mønsteret omkring midten af pladen, uanset hvor stor den er. En plade, der er mindre end mønsteret plus hullet og 4 mm i hver retning, forbliver lukket, og linjen under {{ui:vesaPlate.hole}} viser, hvor stor den skal være. Tegn det, pladen skal bære, og kombiner de to, eller kopiér pladen til en adapter mellem to beslag.
 
 ## Hængsel
@@ -431,6 +433,8 @@ Resultatet er et bundt af stykker (meshes), der printes som de ligger. Kan du ik
 ## Rifling
 
 {{ui:shape.knurl}} er et rundt greb med riller hele vejen rundt, til knopper, fingerhjul og værktøjshåndtag. Under {{ui:prop.knurlPattern}} vælger du {{ui:knurl.straight}}, riller langs aksen som på en kontrolknop, {{ui:knurl.diamond}}: to skrånende rækker af riller krydser til små diamanter, eller {{ui:knurl.round}}: riller og rygge langs aksen som en blød bølge af buer, et behageligt greb uden skarpe rygge. Runde riller forbliver smallere end halvdelen af delingen, ellers ville rygge bule ud ved foden; en for stor dybde giver efter. Du sætter {{ui:prop.diameter}} og {{ui:prop.height}}, antallet af {{ui:prop.knurlCount}} og {{ui:prop.knurlDepth}}; for krydset rifling også {{ui:prop.knurlAngle}} til aksen. {{ui:prop.knurlChamfer}} bryder begge ender ved 45 grader, som på en drejet knop; 0 lader dem være skarpe.
+
+![De tre mønstre side om side: lige, krydset og rund.](shot:knurls)
 
 Lige og rund rifling er eksakte former, så deres kanter kan brydes og rundes. Krydset rifling forbliver et mesh, fordi det som eksakt form ville tage næsten et minut at beregne med 30 riller. Til en knop på en aksel, gruppér rilringen med et hul, såsom et {{ui:shape.thread}} sat som gevindhul. Riller smallere end 0,4 mm printer næsten ingen printer rent, og layerling sætter dem ikke tættere end 0,8 mm rundt om grebet: et tyndt greb får færre af dem.
 
@@ -513,6 +517,8 @@ Sæt parret, hvor låget møder kassens væg: krogens fod under låget, låsens 
 ## Lukke
 
 En clipslukke som på batteridækslet på et kamera, som du selv sætter på enhver kasse eller ethvert låg. {{ui:shape.latch}} er to stifter, hver mellem to kinder, og en clips med en holder i hver ende, der klikker over begge. Med {{ui:prop.snapFitPart}} på {{ui:latch.both}} står den, som den sidder lukket, låget øverst: sæt den på væggen, så samlingen mellem kasse og låg løber mellem de to stifter, og {{ui:inspector.separateParts}} giver kassens stift, lågets stift og clipsen. Gruppér hver stift med sin del. {{ui:latch.pins}} udelader clipsen; {{ui:latch.clip}} er kun clipsen, liggende på siden, som den printes.
+
+![En lukke på en æske og dens låg: clipsen klikker over de to stifter.](shot:latch)
 
 {{ui:lid.latchWidth}} og {{ui:lid.latchGrip}} virker som i låg-værktøjet, så en clips passer til alle lukker lavet med de samme to værdier og den samme {{ui:prop.latchSpacing}}. Låg-værktøjets lukker har den mindste, medmindre låget har en stablebakke foroven. {{ui:prop.latchSpacing}} er, hvor langt stifterne er fra hinanden: en længere clips når over et tykkere låg. Kinderne løber ind i væggen i 45°, så de printes på en lodret væg uden støtte; lågets er vendt om, til et låg, der printes på hovedet.
 

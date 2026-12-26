@@ -96,6 +96,8 @@ Maintenez [[Alt]] et cliquez sur le point pour saisir l'écart vous-même, par e
 
 {{ui:editor.tool.mirror}} ([[M]], ou cliquez avec le bouton droit sur la sélection et choisissez-la) retourne la sélection sur un plan : {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} ou {{ui:mirror.topBottom}}. Cliquez sur la flèche de l'axe correspondant. C'est pratique pour les pièces symétriques : construisez une moitié, copiez-la et mettez la copie en miroir. Chaque paire de flèches et sa ligne pointillée ont la couleur de leur axe : rouge pour gauche/droite, vert pour avant/arrière et bleu pour haut/bas.
 
+![La mise en miroir : chacune des trois doubles flèches retourne la sélection le long de son axe.](shot:mirror)
+
 Lorsque deux formes ou plus sont sélectionnées, cliquez d'abord sur l'une d'elles pour en faire la référence : elle reste en place et n'est pas retournée, tandis que les autres formes sélectionnées sont retournées par rapport au plan passant par son milieu (le survol d'une flèche en montre l'aperçu). Un second clic sur la même forme la relâche ; un clic sur une autre forme sélectionnée la choisit à sa place. Une forme verrouillée dans la sélection sert automatiquement de référence.
 
 ## Rotation et réglage du pivot
@@ -217,6 +219,8 @@ Les peintres de figurines collent de petits aimants ronds dans les jointures d�
 2. Cliquez sur l’endroit voulu, une face plane ou la paroi extérieure d’un cylindre ou d’un tube, comme pour l’insert fileté. Un anneau montre le logement : vert si la pièce a 1 mm de paroi à côté et la profondeur derrière, rouge sinon, avec la raison. Faites-le glisser, tapez sa position ou placez-le au milieu de la face.
 3. {{ui:magnetPocket.both}} (activé au départ) cherche la pièce qui touche la face à cet endroit, à 1 mm au plus : l’autre moitié de la jointure, placée comme elle s’emboîte. Elle reçoit le même logement en face, pour que les deux aimants se rencontrent ; un second anneau le montre, et une ligne dit pourquoi une pièce n’en reçoit pas. Pour atteindre une face que l’autre pièce recouvre, masquez cette pièce : elle reçoit quand même son logement. Elle reste masquée jusqu’à ce que vous la réaffichiez.
 4. Seul {{ui:magnetPocket.apply}} creuse les logements. {{ui:threadInsert.repick}} choisit un autre endroit. Ensuite l’outil reste ouvert sur la pièce pour le logement suivant, dans cette taille ou une autre, si bien que tous les aimants d’une pièce se font en une fois ; chaque logement est une étape à part pour l’annulation. {{ui:threadInsert.done}} ou [[Esc]] le ferme. Ouvert sans rien de sélectionné, l’outil attend que vous cliquiez sur la pièce.
+
+![La fenêtre du logement d’aimant : l'anneau marque la place de l'aimant, et le cylindre transparent posé dessus reçoit le même logement.](shot:magnet-pocket)
 
 Chaque logement est un trou ordinaire groupé avec sa pièce ; {{ui:editor.tool.ungroup}} le libère. Avant d’enfoncer les aimants, assemblez chaque paire pour qu’elle s’attire et marquez la face extérieure. L’outil de découpe propose aussi les aimants comme connecteur. Une IA fait de même avec `layerling_magnet_pocket` (voir le chapitre [IA avec MCP](chapter:ai-with-mcp)).
 

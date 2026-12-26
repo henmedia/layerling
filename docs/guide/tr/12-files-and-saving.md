@@ -142,6 +142,8 @@ Bir rengin gösterdiği her alan kapalı bir dış hatta sahiptir ve iki gövden
 
 layerling; ön, üst ve sağ yan görünümleri birinci açı izdüşüm düzeninde (sağ yan görünüm ön görünümün solunda, üst görünüm ise altında olacak şekilde) A4'ten A0'a kadar sığan en küçük ISO kağıda veya parça gerektiriyorsa daha büyük bir kağıda çizer. Ölçek her zaman 1:1'dir. Her görünüm toplam genişliğini ve yüksekliğini taşır ve göremediğiniz kenarlar kesikli çizgiyle gösterilir. Bir görünüm yönüne paralel uzanan yuvarlak delikler bir eksen artısı ve etiket (F1, T1, R1) alır ve bir tablo, görünümün sol alt köşesinden ölçülen çaplarını ve konumlarını listeler. Sağ alt köşedeki antette ad, ölçek, birimler, tarih ve sayfa numarası yer alır. Kağıttaki metinler arayüz dilini takip eder.
 
+![Bitmiş bir teknik resim: sağdan, önden ve üstten görünüş, deliklerin tablosu ve antet.](shot:drawing-sheet)
+
 PDF, {{ui:export.drawing.paper}} altında seçtiğiniz A4, A3, US Letter veya US Tabloid kağıdına çizilir: daha büyük bir çizim yine 1:1 ölçekte birden fazla sayfaya bölünür ve yalnızca hiçbir sayfaya sığmayan bir görünüm tek bir büyük kağıt olarak kalır. SVG her zaman tek kağıt olarak kalır. Kağıda basıldığında bu çizim 3D baskıdan önce boyutları hızlıca kontrol etmek için kullanışlıdır; bkz. [3D baskıya hazırlık](chapter:printing).
 
 PDF veya SVG'nin altında {{ui:export.drawing.number}}, {{ui:export.drawing.revision}} ve {{ui:export.drawing.drawnBy}} alanlarını doldurabilirsiniz; bunlar antete eklenir ve boş bırakılan bir alan tire gösterir. Numara ve revizyon, `.lyl` dosyasında da olmak üzere tasarımla birlikte saklanır; adınız ise bu tarayıcıda her tasarım için korunur. Tarih her zaman dışa aktarma günüdür.

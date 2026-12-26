@@ -368,6 +368,8 @@ Yuvanın özelliklerindeki {{ui:prop.tClipSeatHole}} ile daha kolay: {{ui:prop.t
 - {{ui:vesaPlate.hole}} 4,5 mm ile başlar; bu, baskı payıyla birlikte bir M4 vida içindir. M3 için 3,4 mm, M5 için 5,5 mm deneyin; yazıcılar farklılık gösterir, bu yüzden büyük parçayı basmadan önce bir plaka basıp vidaları kontrol edin.
 - {{ui:vesaPlate.corner}} dört köşeyi yuvarlatır, ancak hiçbir zaman bir deliğin etrafında 2 mm'den az plaka bırakacak kadar ileri gitmez.
 
+![75 × 75 mm delik düzeni için bir VESA plakası ve ayarları.](shot:vesa-plate)
+
 Plaka ne kadar büyük olursa olsun, delikler her zaman plakanın ortasına göre tam desende durur. Desen artı delik çapı ve her yönde 4 mm'den küçük bir plaka kapalı kalır; {{ui:vesaPlate.hole}} altındaki satır ne kadar büyük olması gerektiğini söyler. Plakanın taşıması gereken parçayı üzerine çizip ikisini birleştirin veya iki montaj arasında bir adaptör yapmak için plakayı kopyalayın.
 
 ## Menteşe
@@ -431,6 +433,8 @@ Sonuç, olduğu gibi yatırıp basacağınız bir halkalar grubudur (ağ nesnele
 ## Tırtıl
 
 {{ui:shape.knurl}}, düğmeler, ayar tekerlekleri ve alet sapları için çevresi boyunca oluklara sahip yuvarlak bir tutamaktır. {{ui:prop.knurlPattern}} altında üç seçenekten birini belirleyebilirsiniz: bir kumanda düğmesindeki gibi eksen boyunca uzanan oluklar için {{ui:knurl.straight}}, küçük baklava dilimleri oluşturacak şekilde kesişen iki eğik oluk sırası için {{ui:knurl.diamond}} veya keskin sırtlar olmadan hoş bir tutuş sunan, yaylardan oluşan yumuşak bir dalga biçiminde eksen boyunca uzanan oluklar ve sırtlar için {{ui:knurl.round}}. Yuvarlak oluklar yarım adımdan daha sığ kalır, aksi halde sırtlar tabanlarında şişer; aşırı derinlik kendiliğinden küçülür. {{ui:prop.diameter}} ve {{ui:prop.height}} değerlerinin yanı sıra {{ui:prop.knurlCount}} ve {{ui:prop.knurlDepth}} değerlerini; çapraz tırtıl için de eksene göre {{ui:prop.knurlAngle}} değerini ayarlarsınız. {{ui:prop.knurlChamfer}}, tornalanmış bir düğmede olduğu gibi her iki ucu 45 dereceyle pahlar; 0 değeri uçları keskin bırakır.
+
+![Üç desen yan yana: düz, çapraz ve yuvarlak.](shot:knurls)
 
 Düz ve yuvarlak tırtıllar tam geometrik gövdelerdir, bu yüzden kenarları pahlanabilir ve yuvarlatılabilir. Çapraz tırtıl ise ağ (mesh) olarak kalır; çünkü 30 oluklu tam bir gövde olarak hesaplanması neredeyse bir dakika sürerdi. Bir mil üzerine takılacak düğme için tırtılı, örneğin dişli delik olarak ayarlanmış bir {{ui:shape.thread}} gibi bir delikle gruplandırın. 0,4 mm'den daha sığ olukları neredeyse hiçbir yazıcı temiz basamaz ve layerling olukları tutamak çevresinde 0,8 mm'den daha yakın yerleştirmez: ince bir tutamak daha az oluk alır.
 
@@ -513,6 +517,8 @@ Kol, içeri girerken geçme derinliği kadar esner. {{ui:prop.snapFitThickness}}
 ## Mandal
 
 Kamera pil kutusundaki gibi, herhangi bir kutuya veya kapağa kendiniz ekleyebileceğiniz klipsli bir mandal. {{ui:shape.latch}}, her biri iki yanak tarafından tutulan iki pimden ve her iki ucunda ikisinin üzerine geçerek kilitlenen birer yuva bulunan klipsten oluşur. {{ui:prop.snapFitPart}} değeri {{ui:latch.both}} iken kapak üstte, kapalı konumda durur: kutu ile kapak arasındaki birleşim çizgisi iki pimin arasından geçecek şekilde duvara yerleştirin, ardından {{ui:inspector.separateParts}} kutunun pimini, kapağın pimini ve klipsi ayırır. Her pimi kendi parçasıyla gruplayın. {{ui:latch.pins}} klipsi hariç tutar; {{ui:latch.clip}} ise basılacağı şekilde yan yatmış hâlde yalnızca klipstir.
+
+![Bir kutuda ve kapağında mandal: klips iki pimin üzerine geçip kilitlenir.](shot:latch)
 
 {{ui:lid.latchWidth}} ve {{ui:lid.latchGrip}} kapak aracındaki gibi çalışır; bu sayede bir klips, aynı iki değerle ve aynı {{ui:prop.latchSpacing}} değeriyle yapılmış her mandala uyar. Kapağın istifleme üstü yoksa kapak aracının mandalları en küçük değeri kullanır. {{ui:prop.latchSpacing}} iki pimin birbirinden ne kadar uzak olduğunu belirler: daha uzun bir klips daha kalın bir kapağın üzerinden uzanır. Yanaklar duvara 45° açıyla birleşir, böylece dik bir duvarda desteksiz basılırlar; kapağın yanakları ise ters çevrilerek basılan bir kapak için ters yönde konumlandırılmıştır.
 

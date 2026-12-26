@@ -106,6 +106,8 @@ Du kannst in jedem Entwurf außerdem vier eigene Ansichten festhalten. [[Umschal
 
 {{ui:detail.title}} in der Ansichtsleiste öffnet einen Regler dafür, wie viel rund um dein Modell gezeichnet wird, von {{ui:detail.level5}} bis {{ui:detail.level1}}. {{ui:detail.level4}} lässt die Notizen und die Beschriftung der Platte weg, {{ui:detail.level3}} auch die Bezugspunkte, die Abstände beim Verschieben und zum Ursprung sowie die Höhe über der Platte, {{ui:detail.level2}} auch die Maße an der Auswahl, die Fanglinien und die Achsenpfeile und {{ui:detail.level1}} auch das Gitter. {{ui:detail.distances}} umfasst die Abstände beim Verschieben, zum Ursprung und die Höhe über der Platte, während {{ui:detail.dimensions}} die Maßfelder der Auswahl (Breite, Tiefe, Höhe) und die Winkel umfasst.
 
+![Das Fenster für den Detailgrad: oben der Regler, darunter ein Schalter für alles, was rund um das Modell gezeichnet wird.](shot:detail-level)
+
 Unter dem Regler hat jedes davon einen eigenen Schalter; änderst du einen, heißt die Stufe {{ui:detail.own}}. {{ui:detail.handles}}, die Quadrate und Pfeile an der Auswahl, bleiben auf jeder Stufe, bis du sie hier ausschaltest. Was du in den Einstellungen ausschaltest, bleibt auf jeder Stufe aus. Gehaltenes [[V]] zeigt kurz alles, auch was [[Q]] und [[Umschalt+Q]] ausgeblendet haben. Ein Feld, das du dabei anklickst, bleibt nach dem Loslassen offen. Es ändert sich nur die Ansicht: Fangen und Messen gehen weiter, Messungen des Maßbands bleiben immer stehen, und weder der Entwurf noch ein Export ändert sich. Die Skizze hat ihren eigenen Regler, für Notizen, Kanten anderer Teile, Maße und Gitter, und dieser Browser merkt sich beide.
 
 ### Eine zweite Ansicht im eigenen Fenster
@@ -143,6 +145,8 @@ Neue Formen richten sich nach der Arbeitsebene. Anfangs ist das die Grundplatte 
 1. Drücke [[W]] oder klicke auf {{ui:camera.placeWorkplane}}.
 2. Fahre mit der Maus über eine Fläche eines Körpers. Sie wird hervorgehoben.
 3. Ein Klick legt die Arbeitsebene dorthin. Alles, was du jetzt hinzufügst, sitzt auf dieser Fläche.
+
+![Die Arbeitsebene auf der Schräge eines Keils: Ihr Raster folgt der Schräge, und der neue Zylinder steht senkrecht darauf.](shot:workplane-on-slope)
 
 Klickst du dabei auf die freie Platte, ist die Arbeitsebene wieder die normale: die ganze Platte mit ihrem Raster, der Ursprung in der Mitte. Hältst du beim Klicken [[Alt]] gedrückt, liegt die Arbeitsebene flach an der Stelle, auf die du geklickt hast, am Raster eingerastet. Neue Formen und eine fertige Skizze, auch ein Drehkörper, entstehen dann dort statt in der Mitte der Platte. Solange die Arbeitsebene so flach auf der Platte liegt, zeigt die Grundplatte nur noch ihren Rand: Zwei Gitter in derselben Ebene würden ein flimmerndes Muster ergeben.
 

@@ -106,6 +106,8 @@ Puoi salvare anche quattro viste personalizzate in ogni progetto. [[Maiusc]]+[[7
 
 {{ui:detail.title}}, nella barra della vista, apre un cursore che regola quanto viene disegnato attorno al modello, da {{ui:detail.level5}} a {{ui:detail.level1}}. {{ui:detail.level4}} toglie le note e le etichette del piano, {{ui:detail.level3}} anche i punti di riferimento, le distanze durante lo spostamento e dall'origine e l'altezza sopra la piastra, {{ui:detail.level2}} anche le misure della selezione, le linee di aggancio e le frecce degli assi, e {{ui:detail.level1}} anche la griglia. {{ui:detail.distances}} comprende le distanze durante lo spostamento, dall'origine e l'altezza sopra la piastra, mentre {{ui:detail.dimensions}} comprende i riquadri delle dimensioni della selezione (larghezza, profondità, altezza) e gli angoli.
 
+![La finestra del livello di dettaglio: in alto il cursore e sotto un interruttore per tutto ciò che viene disegnato intorno al modello.](shot:detail-level)
+
 Sotto il cursore ognuno di questi elementi ha il suo interruttore; se ne cambi uno, il livello si chiama {{ui:detail.own}}. {{ui:detail.handles}}, i quadratini e le frecce della selezione, restano a ogni livello finché non le disattivi qui. Ciò che disattivi nelle impostazioni resta disattivato a ogni livello. Tenendo premuto [[V]] si vede tutto per un momento, anche ciò che [[Q]] e [[Maiusc+Q]] hanno nascosto. Un campo su cui fai clic nel frattempo resta aperto quando lasci il tasto. Cambia solo la vista: l'aggancio e la misura continuano a funzionare, le misure del metro restano sempre visibili, e né il progetto né un'esportazione cambiano. Lo schizzo ha il suo cursore, per note, bordi delle altre parti, misure e griglia, e questo browser ricorda entrambi.
 
 ### Una seconda vista in una finestra separata
@@ -143,6 +145,8 @@ Le nuove forme si allineano al piano di lavoro. Inizialmente è la piastra di ba
 1. Premi [[W]] oppure fai clic su {{ui:camera.placeWorkplane}}.
 2. Sposta il mouse sopra una faccia di un corpo. La faccia si illumina.
 3. Fai clic per posizionare lì il piano di lavoro. Da quel momento, tutto ciò che aggiungi si appoggia a quella faccia.
+
+![Il piano di lavoro sulla pendenza di un cuneo: la sua griglia segue l'inclinazione e il nuovo cilindro vi sta perpendicolare.](shot:workplane-on-slope)
 
 Fai invece clic sulla piastra vuota e il piano di lavoro torna quello normale: tutta la piastra con la sua griglia, l'origine al centro. Tieni premuto [[Alt]] mentre fai clic e il piano di lavoro si dispone in orizzontale nel punto che hai selezionato, agganciandosi alla griglia. Le nuove forme e gli schizzi completati, compresi quelli ottenuti con una rotazione, compariranno in quel punto invece che al centro della piastra. Quando il piano di lavoro è orizzontale sulla piastra, questa mostra soltanto il proprio contorno: due griglie sullo stesso piano produrrebbero uno sfarfallio.
 

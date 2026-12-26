@@ -106,6 +106,8 @@ Un proiect se deschide așa cum l-ai lăsat: unghiul, mărirea și poziția vizu
 
 {{ui:detail.title}} din bara de vizualizare deschide un cursor pentru cât se desenează în jurul modelului tău, de la {{ui:detail.level5}} la {{ui:detail.level1}}. {{ui:detail.level4}} omite notițele și etichetele platformei, {{ui:detail.level3}} și punctele de reper, distanțele de la mutare și până la origine, precum și înălțimea deasupra platformei, {{ui:detail.level2}} și cotele de la selecție, liniile ajutătoare de fixare și săgețile axelor, iar {{ui:detail.level1}} și grila. {{ui:detail.distances}} cuprinde distanțele la mutare, până la origine și înălțimea deasupra platformei, iar {{ui:detail.dimensions}} cuprinde casetele cu dimensiunile selecției (lățime, adâncime, înălțime) și unghiurile.
 
+![Fereastra nivelului de detaliu: sus cursorul, iar sub el un comutator pentru tot ce se desenează în jurul modelului.](shot:detail-level)
+
 Sub cursor, fiecare dintre acestea are propriul comutator; schimbă unul și nivelul se numește {{ui:detail.own}}. {{ui:detail.handles}}, pătratele și săgețile de la selecție, rămân la fiecare nivel până le oprești aici. Ce oprești în setări rămâne oprit la fiecare nivel. Ținând apăsat [[V]], se arată totul pentru un moment, inclusiv ce au ascuns [[Q]] și [[Shift+Q]]. Un câmp pe care faci clic între timp rămâne deschis după ce îl dai drumul. Se schimbă doar vizualizarea: fixarea și măsurarea merg mai departe, o măsurătoare a ruletei rămâne mereu, iar nici proiectul, nici o exportare nu se schimbă. Schița are propriul cursor, pentru notițe, muchiile altor piese, cote și grilă, iar acest browser le reține pe amândouă.
 
 ### O a doua vizualizare în propria fereastră
@@ -143,6 +145,8 @@ Formele noi se aliniază cu planul de lucru. Inițial acesta este placa de bază
 1. Apasă [[W]] sau fă clic pe {{ui:camera.placeWorkplane}}.
 2. Mută mouse-ul peste o față a unui corp. Aceasta se luminează.
 3. Un clic pune planul de lucru acolo. Tot ce adaugi acum stă pe acea față.
+
+![Planul de lucru pe panta unei pene: grila lui urmează înclinarea, iar noul cilindru stă perpendicular pe ea.](shot:workplane-on-slope)
 
 Fă în schimb clic pe platforma goală, iar planul de lucru este din nou cel normal: toată platforma cu grila ei, originea la mijloc. Ține apăsat [[Alt]] când faci clic, iar planul de lucru se așază plat în locul pe care ai făcut clic, pe grila de fixare. Formele noi și o schiță terminată, și una revoluționată, apar atunci acolo, nu la mijlocul platformei. Cât timp planul de lucru stă plat pe platformă în acest fel, platforma își arată doar conturul: două grile în același plan ar face un model care pâlpâie.
 

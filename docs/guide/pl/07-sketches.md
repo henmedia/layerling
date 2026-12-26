@@ -316,7 +316,11 @@ Na tym samym arkuszu rysujesz dwie rzeczy:
 
 - **Ścieżkę** jako {{ui:sketch.construction}}: włącz ją i narysuj linie albo krzywe, jeden łańcuch, otwarty lub zamknięty (zamknięty łańcuch daje pierścień). Ścieżka leży płasko w płaszczyźnie szkicu.
 
+![Szkic do przeciągnięcia po ścieżce: przekrój jako zamknięty obrys, ścieżka jako przerywana linia konstrukcyjna.](shot:sweep-sketch)
+
 Narysuj przekrój blisko tego końca ścieżki, od którego ma się zaczynać. Ścieżka zaczyna się od końca, który leży najbliżej przekroju. Potem kliknij {{ui:sketch.finishSweep}}. Narożnik z prostych odcinków staje się ścięciem na ukos, krzywa zostaje gładka, a przekrój przez całą drogę stoi pionowo. Bryła jest dokładna, tak jak wyciągnięta: działają na niej zaokrąglenie, fazowanie i eksport STEP. Jeśli brakuje zamkniętego konturu albo ścieżki albo jest kilka oddzielnych ścieżek, layerling o tym informuje. Przez {{ui:inspector.editSketch}} możesz wrócić do szkicu i zmienić przekrój albo ścieżkę. Ścieżkę możesz też zaimportować wprost z pliku SVG przez {{ui:sketch.importSvgConstruction}} (otwarte linie są dozwolone), a przekrój przez {{ui:sketch.importSvg}}, oba w rozmiarze z pliku.
+
+![Gotowa bryła: pusty w środku profil biegnie po ścieżce, z połączeniem na ucios w każdym narożniku.](shot:sweep-body)
 
 **Przekrój, który zmienia rozmiar: {{ui:sketch.sweepEndSize}}.** Pole na górze, obok menu krawędzi leżącej na ścieżce, określa, jak duży jest przekrój na końcu ścieżki, w procentach rozmiaru na początku. 30 sprawia, że przekrój zwęża się ku końcowi, na róg, hak albo gałąź; 150 rozszerza go, na lejek albo dyszę; 100 zachowuje jego rozmiar. Przekrój zmienia się równomiernie wzdłuż ścieżki i wokół swojego środka, więc okrągła rura pozostaje wyśrodkowana na swojej ścieżce; jeśli na ścieżce leży jego lewa albo prawa krawędź, ta krawędź tam zostaje. Ścianka pustego w środku przekroju zmienia się w tej samej proporcji. Ścieżka musi być otwarta i składać się albo z samych prostych odcinków, których narożniki stają się ścięciami na ukos, albo z linii i krzywych, które łączą się bez ostrego narożnika. Wzdłuż łuku rozmiar zmienia się dokładnie zgodnie z długością; wzdłuż każdej innej krzywej może po drodze nieco wyprzedzać lub się spóźniać, a na końcu znów się zgadza.
 

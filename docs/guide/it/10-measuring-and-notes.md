@@ -96,6 +96,8 @@ Le parti che devono muoversi dopo la stampa - un drago flexi, una cerniera stamp
 
 Ogni riga nomina le due parti e, per una fessura, la sua larghezza e dove si trova: {{ui:clearance.direction.side}} (nello stesso strato) o {{ui:clearance.direction.layer}} (sopra o sotto: lì lo slicer può lasciare liberi solo strati interi, quindi una fessura più sottile di uno strato si chiude). Un clic su una riga porta la telecamera sul punto, evidenzia il contorno delle due parti e segna il punto più stretto con una linea e il valore. Le coppie distanti più di 5 mm non sono elencate. Il progetto non cambia: il controllo non salva nulla e non lascia nulla da annullare.
 
+![Il controllo del gioco: un perno ha solo 0,20 mm di spazio ed è troppo stretto, l'altro va bene.](shot:clearance-check)
+
 {{ui:clearance.threshold}} parte da 0,3 mm; 0,3 è stretto, 0,4 è usuale per la stampa già montata. Cambiarlo riordina subito l'elenco senza un nuovo controllo, e il browser ricorda il valore. {{ui:clearance.splitParts}} (attivo all'inizio) controlla tra loro anche le parti separate di un oggetto: un drago flexi o una cerniera importati come un unico STL sono un oggetto, ma le loro maglie sono parti separate. Compaiono come "Nome · Parte 2". Una parte dentro la cavità di un'altra, una sfera in una gabbia, è una parte a sé.
 
 Se modifichi il progetto mentre la finestra è aperta, compare {{ui:clearance.stale}}; fai clic lì o su {{ui:clearance.checkAgain}}. [[Esc]] o {{ui:clearance.close}} chiude la finestra. Anche il ridimensionamento cambia le distanze: un modello flexi ridotto al 70 % mantiene solo il 70 % del suo gioco, quindi controlla di nuovo dopo il ridimensionamento.
@@ -135,6 +137,8 @@ Un punto di riferimento è un semplice segno nello spazio, come una tacca fatta 
 ## Immagini di riferimento
 
 Un’immagine di riferimento è una fotografia da usare per allineare le parti: puoi appoggiare, per esempio, la foto di una scheda elettronica sul fondo del suo contenitore e posizionare direttamente su di essa i distanziatori, i fori e le aperture per i connettori. È una guida, non un corpo: non viene mai stampata né esportata (STL, 3MF, OBJ, STEP, SVG), non entra in un gruppo, un insieme o un taglio e non viene conteggiata nella stima di stampa.
+
+![La foto di un circuito stampato come immagine di riferimento sul piano di lavoro, con quattro distanziali agli angoli.](shot:reference-image)
 
 - Apri {{ui:editor.import}}, scegli {{ui:import.referenceImage}} e seleziona un’immagine PNG, JPG, WebP, GIF o BMP. Viene posizionata sul piano di lavoro, sulla piastra oppure sulla faccia su cui hai disposto il piano, con il lato più lungo di 100 mm e una trasparenza del 40 %.
 - Spostala, ruotala e ridimensionala con le maniglie, come qualsiasi forma. Se davanti all’immagine c’è un corpo, viene selezionato prima quello: lavorando sopra la foto non la afferrerai per sbaglio.

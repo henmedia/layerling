@@ -285,6 +285,8 @@ Verktøyet {{ui:editor.tool.cableChannel}} legger en rund tunnel gjennom et lege
 
 Mens panelet er åpent, vises legemet gjennomsiktig, med kanalen inni og et merke i hver ende. Panelet sier hvor lang kanalen er, den krappeste bøyen og den tynneste veggen, og viser dette i rødt når en bøy eller veggen måtte være mindre enn ønsket; da hjelper en lavere verdi for {{ui:cable.minBend}} eller en annen inngang eller utgang. Knappen {{ui:cable.pickAgain}} flytter en ende. {{ui:cable.apply}} skjærer kanalen inn: den blir et {{ui:shape.bentTube}} som et hull, gruppert med legemet, slik at legemet forblir eksakt, og etter at gruppen er delt opp, kan røret fortsatt endres. Et bøyd rør har høyst elleve bøyer; en bane som trenger flere, krever en annen inngang eller utgang. Mens panelet er åpent, søkes veien på nytt når et hull flyttes; etter {{ui:cable.apply}} blir røret som det er. Skal det gå rundt et hull som flyttes senere, slett kanalen og lag den på nytt.
 
+![En kabelkanal gjennom en boks: boksen er gjennomsiktig, den grønne kulen viser inngangen, den røde utgangen.](shot:cable-channel)
+
 {{ui:cable.shape}} bestemmer tverrsnittet: {{ui:cable.shapeRound}}, {{ui:cable.shapeSquare}} med sin {{ui:cable.side}}, eller {{ui:cable.shapeSlot}}, et flatt rektangel for en flatkabel, en stropp eller en snor, med {{ui:cable.thickness}} og {{ui:cable.slotWidth}}. Spalten ligger flatt ved inngangen; {{ui:cable.upright}} reiser den opp. {{ui:cable.level}} flytter utgangen opp eller ned langs flaten sin til inngangens høyde, så en kanal gjennom en vegg kommer vannrett ut. For flere åpninger på rad: lag én, del opp gruppen, gjenta røret med {{ui:editor.tool.array}} og {{ui:editor.tool.group}} det med kroppen igjen.
 
 ## Forskyve legemer
@@ -316,6 +318,8 @@ En avrunding som er i veien, et hull på feil sted, en forhøyning du ikke lenge
 1. Velg legemet og klikk på {{ui:editor.tool.deleteFace}}, eller høyreklikk på legemet og velg det fra menyen.
 2. Klikk på alle flatene til det som skal bort: flatene til en avrundet kant, veggen i et hull, siden og toppen på en forhøyning. En valgt flate lyser opp; et nytt klikk fjerner den fra utvalget igjen. Verktøyvinduet teller flatene. Med [[Shift]] tar et klikk med hele veggen: flaten og alle flatene den går jevnt over i, for eksempel alle flatene i veggen til et hull, også der en rund vegg består av mange små flater.
 3. Klikk på {{ui:deleteFace.apply}} eller trykk [[Delete]]. [[Esc]] lukker verktøyet uten å endre noe.
+
+![Siden og toppen av knasten er valgt, og vinduet teller to flater.](shot:delete-faces)
 
 Flatene rundt de slettede vokser til åpningen er lukket. En boks med avrundede toppkanter får tilbake de skarpe kantene sine, et hull fylles igjen, og en forhøyning forsvinner. Legemet forblir eksakt, så det kan avrundes og fases på nytt, og STEP-eksporten beholder de ekte flatene sine. [[Ctrl]]+[[Z]] angrer slettingen i ett trinn. Den står også oppført under {{ui:edge.featureHistory}} sammen med avrundingene og fasene, der {{ui:edge.revertAction}} tar den tilbake; det finnes ingen {{ui:edge.editAction}} for den. På en gruppe blir resultatet ett enkelt legeme, akkurat som ved en kantbehandling.
 

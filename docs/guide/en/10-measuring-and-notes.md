@@ -96,6 +96,8 @@ Parts that should move after printing - a flexi dragon, a hinge printed in place
 
 Each row names the two parts and, for a gap, its width and where it lies: {{ui:clearance.direction.side}} (within one layer) or {{ui:clearance.direction.layer}} (above or below: there the slicer can only leave whole layers free, so a gap thinner than one layer closes). Click a row: the camera goes there, both parts are outlined, and a line with the number marks the narrowest place. Pairs further apart than 5 mm are not listed. Nothing in the design changes: the check saves nothing and leaves nothing to undo.
 
+![The clearance check: one pin has only 0.20 mm of room and is too tight, the other one is fine.](shot:clearance-check)
+
 {{ui:clearance.threshold}} starts at 0.3 mm; 0.3 is tight, 0.4 usual for a print in place. Changing it sorts the list again at once, without a new check, and the browser keeps the value. {{ui:clearance.splitParts}} (on to start) checks the separate parts of one object against each other too: a flexi dragon or a hinge imported as one STL is one object, but its links are separate parts. They are listed as "Name · Part 2". A part inside a cavity of another, a ball in a cage, is a part of its own.
 
 If you change the design while the panel is open, it shows {{ui:clearance.stale}}; click that or {{ui:clearance.checkAgain}}. [[Esc]] or {{ui:clearance.close}} closes the panel. Scaling changes the gaps too: a flexi model scaled to 70 % keeps 70 % of its gaps, so check again after scaling.
@@ -135,6 +137,8 @@ A reference point is a bare mark in space, like a pencil mark or a layout point 
 ## Reference images
 
 A reference image is a picture to line parts up on: lay a photo of a circuit board on the floor of its case, and place the standoffs, holes and connector cut-outs right on it. It is a guide, not a body: it is never printed, never exported (STL, 3MF, OBJ, STEP, SVG), never part of a group, a bundle or a cut, and the print estimate leaves it out.
+
+![The picture of a circuit board as a reference image on the workplane, with four standoffs set on its corners.](shot:reference-image)
 
 - Open {{ui:editor.import}} and choose {{ui:import.referenceImage}}, then a PNG, JPG, WebP, GIF or BMP picture. It lands on the workplane - on the plate, or on the face you set the workplane on - with its longer side 100 mm, 40 % see-through.
 - Move, turn and resize it with its handles like any shape. A body in front of it is picked first, so working on top of it does not grab the picture.

@@ -96,6 +96,8 @@ Las piezas que deben moverse después de imprimir - un dragón flexi, una bisagr
 
 Cada fila nombra las dos piezas y, para una separación, su anchura y dónde está: {{ui:clearance.direction.side}} (en la misma capa) o {{ui:clearance.direction.layer}} (encima o debajo: ahí el laminador solo puede dejar libres capas enteras, así que una separación más fina que una capa se cierra). Un clic en una fila lleva la cámara allí, perfila las dos piezas y marca el punto más estrecho con una línea y el número. Las parejas a más de 5 mm no aparecen. El diseño no cambia: la comprobación no guarda nada ni deja nada que deshacer.
 
+![La comprobación de la holgura: un pasador solo tiene 0,20 mm de espacio y va demasiado justo; el otro está bien.](shot:clearance-check)
+
 {{ui:clearance.threshold}} empieza en 0,3 mm; 0,3 es justo, 0,4 lo habitual para imprimir en su sitio. Cambiarlo reordena la lista al momento, sin nueva comprobación, y el navegador recuerda el valor. {{ui:clearance.splitParts}} (activado al principio) comprueba también entre sí las piezas separadas de un mismo objeto: un dragón flexi o una bisagra importados como un solo STL son un objeto, pero sus eslabones son piezas separadas. Aparecen como "Nombre · Pieza 2". Una pieza dentro de una cavidad de otra, una bola en una jaula, es una pieza aparte.
 
 Si cambias el diseño con la ventana abierta, muestra {{ui:clearance.stale}}; haz clic ahí o en {{ui:clearance.checkAgain}}. [[Esc]] o {{ui:clearance.close}} cierra la ventana. Escalar también cambia las separaciones: un modelo flexi reducido al 70 % conserva solo el 70 % de su holgura, así que vuelve a comprobar después de escalar.
@@ -135,6 +137,8 @@ Un punto de referencia es una simple marca en el espacio, como una raya de lápi
 ## Imágenes de referencia
 
 Una imagen de referencia es una imagen sobre la que alinear piezas: coloca la foto de una placa de circuito en el fondo de su caja y sitúa encima los separadores, los orificios y los recortes de los conectores. Es una guía, no un cuerpo: nunca se imprime ni se exporta (STL, 3MF, OBJ, STEP, SVG), nunca forma parte de un grupo, un conjunto o un corte, y la estimación de impresión no la cuenta.
+
+![La foto de una placa electrónica como imagen de referencia en el plano de trabajo, con cuatro separadores en las esquinas.](shot:reference-image)
 
 - Abre {{ui:editor.import}} y elige {{ui:import.referenceImage}}; después, una imagen PNG, JPG, WebP, GIF o BMP. Se coloca sobre el plano de trabajo (en la placa o en la cara en la que pusiste el plano de trabajo) con 100 mm en su lado más largo y con un 40 % de transparencia.
 - Muévela, gírala y cambia su tamaño con sus tiradores como cualquier forma. Un cuerpo situado delante se selecciona primero, así que trabajar encima de ella no agarra la imagen.

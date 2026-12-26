@@ -368,6 +368,8 @@ De {{ui:shape.vesaPlate}} (vormenbibliotheek, onder {{ui:library.section.systems
 - {{ui:vesaPlate.hole}} begint op 4,5 mm, een M4-schroef met wat speling voor het printen. Probeer voor M3 3,4 mm en voor M5 5,5 mm; printers verschillen, print dus eerst een proefplaat.
 - {{ui:vesaPlate.corner}} rondt de vier hoeken af, nooit zo ver dat een gat minder dan 2 mm plaat overhoudt.
 
+![Een VESA-plaat voor het gatenpatroon van 75 × 75 mm, met de instellingen.](shot:vesa-plate)
+
 De gaten zitten altijd precies op het patroon rond het midden van de plaat, hoe groot ze ook is. Een plaat kleiner dan het patroon plus gat en 4 mm aan elke kant blijft dicht, en de regel onder {{ui:vesaPlate.hole}} zegt hoe groot ze moet zijn. Teken erop wat de plaat moet dragen en combineer beide, of kopieer de plaat voor een adapter tussen twee steunen.
 ## Scharnier
 
@@ -430,6 +432,8 @@ Het resultaat is een bundel schakels (meshes) die je print zoals hij ligt. Beval
 ## Kartel
 
 De {{ui:shape.knurl}} is een ronde greep met groeven rondom, voor knoppen, duimwielen en gereedschapshandvatten. Onder {{ui:prop.knurlPattern}} kies je {{ui:knurl.straight}}, groeven langs de as zoals op een regelknop, {{ui:knurl.diamond}}: twee schuine rijen groeven kruisen elkaar tot kleine ruitjes, of {{ui:knurl.round}}: groeven en ribbels langs de as als een zachte golf van bogen, een prettige grip zonder scherpe ribbels. Ronde groeven blijven ondieper dan een halve steek, anders zouden de ribbels aan hun voet uitstulpen; een te grote diepte geeft mee. Je stelt de {{ui:prop.diameter}} en de {{ui:prop.height}} in, het aantal {{ui:prop.knurlCount}} en de {{ui:prop.knurlDepth}}; bij gekruiste kartels ook de {{ui:prop.knurlAngle}} ten opzichte van de as. De {{ui:prop.knurlChamfer}} breekt beide uiteinden onder 45 graden, zoals op een gedraaide knop; 0 laat ze scherp.
+
+![De drie patronen naast elkaar: recht, gekruist en rond.](shot:knurls)
 
 Rechte en ronde kartels zijn exacte lichamen, dus de randen kunnen worden gebroken en afgerond. Gekruiste kartels blijven een mesh, omdat het als exact lichaam met 30 groeven bijna een minuut zou duren om te berekenen. Voor een knop op een as groepeer je de kartel met een gat, zoals een {{ui:shape.thread}} ingesteld als getapt gat. Groeven ondieper dan 0,4 mm print bijna geen printer netjes, en layerling zet ze rondom de greep niet dichter dan 0,8 mm bij elkaar: een dunne greep krijgt er minder.
 
@@ -512,6 +516,8 @@ Zet het paar waar deksel en doos elkaar raken: de voet van de haak onder het dek
 ## Sluiting
 
 Een klemsluiting zoals op een batterijvak van een camera, om zelf op elke doos of elk deksel te zetten. De {{ui:shape.latch}} bestaat uit twee pennen, elk tussen twee wangen, en een klem met aan elk eind een kom die over beide klikt. Met {{ui:prop.snapFitPart}} op {{ui:latch.both}} staat hij zoals hij gesloten zit, het deksel boven: zet hem zo op de wand dat de naad tussen doos en deksel tussen de twee pennen loopt; {{ui:inspector.separateParts}} geeft dan de pen van de doos, die van het deksel en de klem. Groepeer elke pen met zijn deel. {{ui:latch.pins}} laat de klem weg; {{ui:latch.clip}} is alleen de klem, op zijn kant zoals hij geprint wordt.
+
+![Een sluiting op een doos en het deksel: de klem klikt over beide pennen.](shot:latch)
 
 {{ui:lid.latchWidth}} en {{ui:lid.latchGrip}} werken zoals in het dekselgereedschap, dus een klem past op elke sluiting met dezelfde twee waarden en dezelfde {{ui:prop.latchSpacing}}. De sluitingen van het dekselgereedschap hebben de kleinste, tenzij het deksel bovenop een stapelbak heeft. {{ui:prop.latchSpacing}} is hoe ver de pennen uit elkaar staan: een langere klem reikt over een dikker deksel. De wangen lopen onder 45° de wand in, zodat ze zonder steun op een staande wand printen; die van het deksel zijn omgedraaid, voor een deksel dat ondersteboven geprint wordt.
 

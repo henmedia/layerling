@@ -106,6 +106,8 @@ Je kunt in elk ontwerp ook vier eigen weergaven bewaren. [[Shift]]+[[7]], [[Shif
 
 {{ui:detail.title}} in de weergavebalk opent een schuif voor hoeveel er rond je model wordt getekend, van {{ui:detail.level5}} tot {{ui:detail.level1}}. {{ui:detail.level4}} laat de notities en de plaatlabels weg, {{ui:detail.level3}} ook de referentiepunten, de afstanden bij het verplaatsen en tot de oorsprong en de hoogte boven de plaat, {{ui:detail.level2}} ook de maten bij de selectie, de vastkliklijnen en de aspijlen, en {{ui:detail.level1}} ook het raster. {{ui:detail.distances}} omvat de afstanden bij het verplaatsen, tot de oorsprong en de hoogte boven de plaat, terwijl {{ui:detail.dimensions}} de maatvelden van de selectie (breedte, diepte, hoogte) en de hoeken omvat.
 
+![Het venster voor het detailniveau: bovenaan de schuifregelaar en daaronder een schakelaar voor alles wat rond het model wordt getekend.](shot:detail-level)
+
 Onder de schuif heeft elk daarvan een eigen schakelaar; wijzig je er een, dan heet het niveau {{ui:detail.own}}. {{ui:detail.handles}}, de vierkantjes en pijlen bij de selectie, blijven op elk niveau tot je ze hier uitzet. Wat je in de instellingen uitzet, blijft op elk niveau uit. [[V]] ingedrukt houden toont even alles, ook wat [[Q]] en [[Shift+Q]] hebben verborgen. Een veld dat je intussen aanklikt, blijft na het loslaten open. Alleen de weergave verandert: vastklikken en meten werken door, metingen van het meetlint blijven altijd staan, en het ontwerp en een export veranderen niet. De schets heeft een eigen schuif, voor notities, randen van andere onderdelen, maten en raster, en deze browser onthoudt beide.
 
 ### Een tweede weergave in een eigen venster
@@ -143,6 +145,8 @@ Nieuwe vormen richten zich naar het werkvlak. In het begin is dat de grondplaat 
 1. Druk op [[W]] of klik op {{ui:camera.placeWorkplane}}.
 2. Beweeg de muis over een vlak van een lichaam. Het licht op.
 3. Een klik legt het werkvlak daar neer. Alles wat je nu toevoegt, staat op dat vlak.
+
+![Het werkvlak op de helling van een wig: het raster volgt de helling en de nieuwe cilinder staat er loodrecht op.](shot:workplane-on-slope)
 
 Klik je in plaats daarvan op de lege plaat, dan is het werkvlak weer het gewone: de hele plaat met zijn raster, de oorsprong in het midden. Houd je [[Alt]] ingedrukt terwijl je klikt, dan ligt het werkvlak plat op de plek waar je klikte, op het uitlijnraster. Nieuwe vormen en een afgeronde schets, ook een omwentelingsschets, verschijnen dan daar in plaats van in het midden van de plaat. Zolang het werkvlak zo plat op de plaat ligt, toont de plaat alleen zijn omtrek: twee rasters in hetzelfde vlak zouden een flikkerend patroon geven.
 

@@ -142,6 +142,8 @@ Alege formatul **2D** (ține cursorul deasupra lui și spune Drawing) și, sub n
 
 layerling desenează vederile din față, de sus și din dreapta în dispunerea primului unghi (partea dreaptă în stânga vederii din față, vederea de sus sub ea) pe cea mai mică coală ISO care se potrivește, de la A4 la A0, sau pe una mai mare dacă piesa o cere. Este mereu la 1:1. Fiecare vedere poartă lățimea și înălțimea totală, iar muchiile pe care nu le poți vedea sunt întrerupte. Alezajele rotunde paralele cu o direcție de vedere primesc o cruce de centru și o etichetă (F1, T1, R1), iar un tabel listează diametrul și poziția lor, măsurate din colțul stânga-jos al vederii. Cartușul din colțul dreapta-jos conține numele, scara, unitățile, data și numărul colii. Cuvintele de pe coală urmează limba interfeței.
 
+![Un desen gata făcut: vedere din dreapta, din față și de sus, cu tabelul găurilor și indicatorul.](shot:drawing-sheet)
+
 PDF-ul este desenat pe hârtia pe care o alegi sub {{ui:export.drawing.paper}}, A4, A3, US Letter sau US Tabloid: un desen mai mare este împărțit pe mai multe pagini de acest fel, tot la 1:1, și doar o vedere care nu încape pe nicio pagină păstrează o coală mai mare. SVG-ul rămâne mereu o singură coală. Printat pe hârtie, desenul este o verificare rapidă a dimensiunii înainte de printul 3D, vezi [Pregătirea pentru printarea 3D](chapter:printing).
 
 Sub PDF sau SVG poți completa {{ui:export.drawing.number}}, {{ui:export.drawing.revision}} și {{ui:export.drawing.drawnBy}}; acestea intră în cartuș, iar un câmp lăsat gol arată o liniuță. Numărul și revizia rămân la proiect, inclusiv în fișierul său `.lyl`, iar numele tău este păstrat în acest browser pentru fiecare proiect. Data este mereu ziua exportului.

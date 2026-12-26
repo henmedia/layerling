@@ -285,6 +285,8 @@ A(z) {{ui:editor.tool.cableChannel}} kerek járatot vezet egy testen át egy ká
 
 Amíg a panel nyitva van, a test átlátszó, benne a csatornával és mindkét végén egy jellel. A panel megmutatja a csatorna hosszát, a legszűkebb ívet és a legvékonyabb falat, pirossal, ha egy ívnek vagy a falnak kisebbnek kellett lennie a kértnél; ilyenkor egy kisebb {{ui:cable.minBend}} érték vagy egy másik be- vagy kimenet segít. A(z) {{ui:cable.pickAgain}} áthelyez egy véget. A(z) {{ui:cable.apply}} bevágja a csatornát: {{ui:shape.bentTube}} lesz belőle lyukként, a testtel csoportosítva, így a test pontos marad, és a csoport bontása után a cső még módosítható. Egy hajlított csőnek legfeljebb tizenegy íve van; egy ennél többet igénylő út másik be- vagy kimenetet kér. Amíg a panel nyitva van, egy furat elmozdításakor az út újra kiszámítódik; a(z) {{ui:cable.apply}} után a cső úgy marad. Ha egy később elmozdított furatot kell megkerülnie, töröld a csatornát, és készítsd el újra.
 
+![Kábelcsatorna egy dobozon át: a doboz átlátszó, a zöld golyó a bemenetet, a piros a kimenetet jelzi.](shot:cable-channel)
+
 {{ui:cable.shape}} adja meg a keresztmetszetet: {{ui:cable.shapeRound}}, {{ui:cable.shapeSquare}} a {{ui:cable.side}} értékével, vagy {{ui:cable.shapeSlot}}, lapos téglalap szalagkábelhez, pánthoz vagy zsinórhoz, {{ui:cable.thickness}} és {{ui:cable.slotWidth}} értékkel. A rés a bemenetnél fekszik; {{ui:cable.upright}} felállítja. {{ui:cable.level}} a kimenetet a lapján fel vagy le tolja a bemenet magasságába, így a falon átmenő csatorna vízszintesen jön ki. Több nyíláshoz egy sorban készíts egyet, bontsd fel a csoportot, ismételd a csövet a(z) {{ui:editor.tool.array}} eszközzel, majd {{ui:editor.tool.group}} újra a testtel.
 
 ## Testek eltolása
@@ -316,6 +318,8 @@ Egy útban lévő lekerekítés, egy rossz helyen lévő lyuk, egy már nem kell
 1. Jelöld ki a testet, és kattints a {{ui:editor.tool.deleteFace}} gombra, vagy kattints jobb gombbal a testre, és válaszd a menüből.
 2. Kattints mindarra a lapra, aminek el kell tűnnie: egy lekerekített él lapjaira, egy lyuk falára, egy csap oldalára és tetejére. A kiválasztott lap kivilágosodik; egy újabb kattintás kiveszi. Az ablak számolja a lapokat. [[Shift]] lenyomásával egy kattintás az egész falat kijelöli: a lapot és minden lapot, amelybe simán átmegy, például egy lyuk falának összes lapját, akkor is, ha egy kerek fal sok kis lapból áll.
 3. Kattints a {{ui:deleteFace.apply}} gombra, vagy nyomd meg a [[Delete]] billentyűt. Az [[Esc]] bezárja az eszközt, változtatás nélkül.
+
+![A kiemelkedés oldala és teteje ki van választva, és az ablak két lapot számol.](shot:delete-faces)
 
 A törölt lapok körüli lapok addig nőnek, amíg a rés be nem zárul. Egy lekerekített felső élű doboz visszakapja éles éleit, egy lyuk betöltődik, egy csap eltűnik. A test pontos marad, így újra lekerekíthető és letörhető, és a STEP-export megőrzi valódi lapjait. A [[Ctrl]]+[[Z]] egy lépésben visszavonja a törlést. Az {{ui:edge.featureHistory}} alatt is szerepel a lekerekítésekkel és letörésekkel együtt, ahol az {{ui:edge.revertAction}} visszavonja; {{ui:edge.editAction}} nincs hozzá. Csoporton az eredmény egyetlen test, mint egy élkezelésnél.
 

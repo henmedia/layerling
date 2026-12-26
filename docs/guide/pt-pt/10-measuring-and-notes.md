@@ -96,6 +96,8 @@ As peças que devem mover-se após a impressão — um dragão articulado, uma d
 
 Cada linha indica o nome das duas peças e, para uma folga, a sua largura e onde se situa: {{ui:clearance.direction.side}} (dentro de uma camada) ou {{ui:clearance.direction.layer}} (acima ou abaixo: aí o fatiador só consegue deixar camadas inteiras livres, pelo que uma folga mais fina do que uma camada fecha). Clica numa linha: a câmara vai até lá, ambas as peças ficam contornadas e uma linha com o número marca o ponto mais estreito. Pares mais afastados do que 5 mm não são listados. Nada muda no projeto: a verificação não guarda nada e não deixa nada para desfazer.
 
+![A verificação das folgas: um pino tem só 0,20 mm de espaço e está demasiado apertado, o outro está bem.](shot:clearance-check)
+
 {{ui:clearance.threshold}} começa em 0,3 mm; 0,3 é justo, 0,4 é habitual para uma impressão articulada no lugar. Alterá-lo reordena logo a lista, sem uma nova verificação, e o navegador guarda o valor. {{ui:clearance.splitParts}} (ligado de início) verifica também as partes separadas de um mesmo objeto umas contra as outras: um dragão articulado ou uma dobradiça importados como um único STL são um objeto, mas os seus elos são partes separadas. São listados como "Nome · Parte 2". Uma parte dentro da cavidade de outra, como uma bola numa gaiola, é uma parte autónoma.
 
 Se alterares o projeto enquanto o painel está aberto, aparece {{ui:clearance.stale}}; clica nisso ou em {{ui:clearance.checkAgain}}. [[Esc]] ou {{ui:clearance.close}} fecha o painel. Redimensionar à escala também altera as folgas: um modelo articulado reduzido a 70 % mantém 70 % das suas folgas, por isso volta a verificar depois de escalares.
@@ -135,6 +137,8 @@ Um ponto de referência é uma simples marca no espaço, como uma marca a lápis
 ## Imagens de referência
 
 Uma imagem de referência é uma imagem para alinhar peças: coloca a fotografia de uma placa de circuito no fundo da respetiva caixa e posiciona os espaçadores, furos e recortes dos ligadores diretamente sobre ela. É um guia, não um corpo: nunca é impressa, nunca é exportada (STL, 3MF, OBJ, STEP, SVG), nunca faz parte de um grupo, de um conjunto nem de um corte, e a estimativa de impressão exclui-a.
+
+![A fotografia de uma placa de circuito como imagem de referência no plano de trabalho, com quatro espaçadores nos cantos.](shot:reference-image)
 
 - Abre {{ui:editor.import}} e escolhe {{ui:import.referenceImage}} e, em seguida, uma imagem PNG, JPG, WebP, GIF ou BMP. A imagem fica colocada no plano de trabalho — na base, ou na face onde definiste o plano de trabalho — com 100 mm no lado maior e 40 % transparente.
 - Move-a, roda-a e redimensiona-a com as suas alças como qualquer forma. Um corpo à frente dela é selecionado primeiro, pelo que trabalhar por cima dela não agarra a imagem.

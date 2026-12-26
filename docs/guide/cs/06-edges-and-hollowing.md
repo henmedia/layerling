@@ -285,6 +285,8 @@ V části {{ui:mold.mix}} okno říká, co si pro lití připravit, u každého 
 
 Dokud je panel otevřený, těleso je průhledné, s kanálem uvnitř a značkou na každém konci. Panel ukáže délku kanálu, nejostřejší oblouk a nejtenčí stěnu, červeně, když musel být oblouk nebo stěna menší, než bylo žádáno; pak pomůže menší hodnota u {{ui:cable.minBend}} nebo jiný vstup či výstup. {{ui:cable.pickAgain}} přesune konec. {{ui:cable.apply}} kanál vyřízne: stane se z něj {{ui:shape.bentTube}} jako výřez, sloučená s tělesem, takže těleso zůstane přesné, a po zrušení skupiny se trubka dá ještě změnit. Ohnutá trubka má nejvýš jedenáct oblouků; cesta, která jich potřebuje víc, chce jiný vstup nebo výstup. Dokud je panel otevřený, cesta se po posunutí otvoru hledá znovu; po {{ui:cable.apply}} zůstane trubka, jak je. Má-li obejít otvor posunutý později, kanál smažte a vytvořte znovu.
 
+![Kabelový kanál skrz kvádr: kvádr je průhledný, zelená koule označuje vstup, červená výstup.](shot:cable-channel)
+
 {{ui:cable.shape}} určuje průřez: {{ui:cable.shapeRound}}, {{ui:cable.shapeSquare}} s jeho {{ui:cable.side}}, nebo {{ui:cable.shapeSlot}}, plochý obdélník pro plochý kabel, pásek nebo šňůrku, s {{ui:cable.thickness}} a {{ui:cable.slotWidth}}. Štěrbina leží u vstupu naplocho; {{ui:cable.upright}} ji postaví. {{ui:cable.level}} posune výstup po jeho ploše nahoru nebo dolů do výšky vstupu, takže kanál stěnou vyjde vodorovně. Pro více otvorů v řadě udělejte jeden, zrušte skupinu, zopakujte trubku nástrojem {{ui:editor.tool.array}} a znovu použijte {{ui:editor.tool.group}} s tělesem.
 
 ## Odsazení těles
@@ -316,6 +318,8 @@ Zaoblení, které překáží, otvor na špatném místě, výstupek, který už
 1. Vyberte těleso a zvolte {{ui:editor.tool.deleteFace}} v pásu nástrojů nebo nabídce pravého tlačítka.
 2. Klikněte na každou plochu toho, co má zmizet: plochy zaoblené hrany, stěnu otvoru, bok a vršek výstupku. Vybraná plocha se zvýrazní; dalším kliknutím ji z výběru odeberete. Okno plochy počítá. Se [[Shift]] vezme kliknutí celou stěnu: plochu a všechny plochy, do kterých plynule přechází, například všechny plochy stěny otvoru, i tam, kde se kulatá stěna skládá z mnoha malých ploch.
 3. Klikněte na {{ui:deleteFace.apply}} nebo stiskněte [[Delete]]. [[Esc]] nástroj zavře, aniž by se cokoli změnilo.
+
+![Vybraný je plášť i horní plocha výstupku a okno počítá dvě plochy.](shot:delete-faces)
 
 Okolní plochy se rozšíří, až se mezera uzavře. Kvádr se zaoblenými horními hranami dostane zpět ostré hrany, otvor se zaplní, výstupek zmizí. Těleso zůstane přesné: lze ho znovu zaoblit a zkosit a export do STEP zachová jeho skutečné plochy. [[Ctrl]]+[[Z]] smazání vrátí jedním krokem. Smazání je také v části {{ui:edge.featureHistory}} stejně jako zaoblení a zkosení, kde ho {{ui:edge.revertAction}} vrátí; {{ui:edge.editAction}} pro něj není. Sloučený celek se přitom změní na jediné těleso, stejně jako při úpravě hran.
 

@@ -316,7 +316,11 @@ You draw two things on the same sheet:
 
 - **The path** as a {{ui:sketch.construction}}: switch it on and draw lines or curves, one chain, open or closed (a closed chain gives a ring). The path lies flat in the sketch plane.
 
+![The sketch for a sweep: the cross-section as a closed outline, the path as a dashed construction line.](shot:sweep-sketch)
+
 Draw the section near the end of the path where it should start; the path starts at the end nearest to it. Then click {{ui:sketch.finishSweep}}. A corner of straight pieces becomes a mitre, a curve stays smooth, and the section stays upright all the way. The body is exact, like an extruded one: fillet, chamfer and the STEP export work on it. If a closed outline or a path is missing, or there are several separate paths, layerling says so. With {{ui:inspector.editSketch}} you can return to the sketch and change the section or the path. You can also import the path directly from an SVG with {{ui:sketch.importSvgConstruction}} (open lines are allowed) and the cross-section with {{ui:sketch.importSvg}}, both at the size given in the files.
+
+![The finished body: the hollow section follows the path, with a mitre at each corner.](shot:sweep-body)
 
 **A section that changes size: {{ui:sketch.sweepEndSize}}.** The field at the top, beside the menu for the edge on the path, says how large the section is at the end of the path, in percent of its start. 30 runs out thinner, for a horn, a hook or a branch; 150 widens, for a funnel or a nozzle; 100 keeps its size. The section changes evenly along the path and about its middle, so a round tube stays centred on its path; with its left or right edge on the path, that edge stays there. The wall of a hollow section changes in the same proportion. The path has to be open and is either made of straight lines only, whose corners become mitres, or of lines and curves that join without a sharp corner. Along an arc the size goes exactly by the length; along any other curve it can run slightly ahead or behind in between, and it is right again at the end.
 

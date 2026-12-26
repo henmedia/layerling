@@ -285,6 +285,8 @@ Onder {{ui:mold.mix}} vertelt het venster wat je voor het gieten moet klaarzette
 
 Zolang het paneel open is, kijk je door de vorm heen, met het kanaal erin en een merkteken aan elk eind. Het paneel zegt hoe lang het kanaal is, hoe krap de krapste bocht en hoe dun de dunste wand, in rood als een bocht of de wand kleiner moest dan gevraagd; dan helpt een kleinere waarde bij {{ui:cable.minBend}} of een andere in- of uitgang. {{ui:cable.pickAgain}} verplaatst een eind. {{ui:cable.apply}} snijdt het kanaal in: het wordt een {{ui:shape.bentTube}} als gat, gegroepeerd met de vorm, die dus exact blijft, en na het opheffen van de groep is de buis nog te wijzigen. Een gebogen buis heeft hoogstens elf bochten; een weg die meer nodig heeft, vraagt om een andere in- of uitgang. Zolang het paneel open is, wordt de weg opnieuw gezocht als een gat wordt verplaatst; na {{ui:cable.apply}} blijft de buis zoals hij is. Moet hij om een later verplaatst gat heen, verwijder dan het kanaal en maak het opnieuw.
 
+![Een kabelkanaal door een blok: het blok is doorzichtig, de groene bol geeft de ingang aan, de rode de uitgang.](shot:cable-channel)
+
 {{ui:cable.shape}} bepaalt de doorsnede: {{ui:cable.shapeRound}}, {{ui:cable.shapeSquare}} met zijn {{ui:cable.side}}, of {{ui:cable.shapeSlot}}, een platte rechthoek voor een lintkabel, een band of een koord, met {{ui:cable.thickness}} en {{ui:cable.slotWidth}}. De sleuf ligt plat bij de ingang; {{ui:cable.upright}} zet hem rechtop. {{ui:cable.level}} schuift de uitgang op zijn vlak omhoog of omlaag naar de hoogte van de ingang, zodat een kanaal door een wand waterpas uitkomt. Voor meerdere openingen op een rij: maak er één, hef de groep op, herhaal de buis met {{ui:editor.tool.array}} en {{ui:editor.tool.group}} hem weer met het lichaam.
 
 ## Lichamen verschuiven
@@ -316,6 +318,8 @@ Een afronding die in de weg zit, een gat op de verkeerde plek, een nok die je ni
 1. Selecteer het lichaam en klik op {{ui:editor.tool.deleteFace}}, of klik met de rechtermuisknop op het lichaam en kies het in het menu.
 2. Klik op elk vlak van wat weg moet: de vlakken van een afgeronde rand, de wand van een gat, de zijkant en de bovenkant van een nok. Een gekozen vlak licht op; nog een klik haalt het er weer uit. Het venster telt de vlakken. Met [[Shift]] neemt een klik de hele wand: het vlak en alle vlakken waar het glad in overgaat, zoals alle vlakken van de wand van een gat, ook waar een ronde wand uit veel kleine vlakken bestaat.
 3. Klik op {{ui:deleteFace.apply}} of druk op [[Delete]]. [[Esc]] sluit het gereedschap zonder iets te veranderen.
+
+![De zijkant en de bovenkant van de nok zijn gekozen en het venster telt twee vlakken.](shot:delete-faces)
 
 De vlakken eromheen groeien tot de opening dicht is. Een blok met afgeronde bovenranden krijgt zijn scherpe randen terug, een gat is dicht, een nok is weg. Het lichaam blijft exact: je kunt het weer afronden en afschuinen, en de STEP-export houdt zijn echte vlakken. [[Ctrl]]+[[Z]] draait het verwijderen in één stap terug. Het staat ook onder {{ui:edge.featureHistory}} bij de afrondingen en afschuiningen, waar {{ui:edge.revertAction}} het terugdraait; {{ui:edge.editAction}} is er niet voor. Bij een groep wordt het resultaat één lichaam, zoals bij een randbewerking.
 

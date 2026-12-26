@@ -96,6 +96,8 @@ Aralığı örneğin 5 mm olarak kendiniz yazmak için [[Alt]] tuşunu basılı 
 
 {{ui:editor.tool.mirror}} ([[M]] veya seçime sağ tıklayıp seçerek) seçimi bir düzlem boyunca ters çevirir: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} veya {{ui:mirror.topBottom}}. İlgili eksen okuna tıklayın. Bu, simetrik parçalar için çok kullanışlıdır: bir yarısını oluşturun, kopyalayın ve kopyayı aynalayın. Her ok çifti ve kesikli çizgisi kendi ekseninin rengindedir: sol/sağ için kırmızı, ön/arka için yeşil ve üst/alt için mavi.
 
+![Aynalama: üç çift yönlü okun her biri seçimi kendi ekseni boyunca aynalar.](shot:mirror)
+
 İki veya daha fazla şekil seçiliyken önce birine tıklayıp onu referans yapabilirsiniz: yerinde kalır ve aynalanmaz, diğer seçili şekiller ise onun ortasından geçen düzleme göre aynalanır (bir okun üzerine gelince önizleme görünür). Aynı şekle ikinci kez tıklamak referansı bırakır; başka bir seçili şekle tıklamak onu seçer. Seçimdeki kilitli bir şekil kendiliğinden referans olur.
 
 ## Döndürme ve pivotu ayarlama
@@ -217,6 +219,8 @@ Figür boyacıları, çok parçalı bir figürü boyama ve kargolama için sök�
 2. Dişli burçta olduğu gibi düz bir yüzeyde veya bir silindir ya da borunun dış duvarında parça üzerindeki noktaya tıklayın. Bir halka yuvayı gösterir: parçada yanında 1 mm duvar ve arkasında derinliği kadar malzeme varsa yeşil, yoksa nedeniyle birlikte kırmızı olur. Parça üzerinde sürükleyin, yerini yazın veya yüzeyin ortasına taşıyın.
 3. {{ui:magnetPocket.both}} (başlangıçta açıktır), o noktada yüzeye temas eden, en fazla 1 mm uzaklıktaki parçayı arar: heykeltraştan çıkan bir figürün parçaları gibi, yerine oturduğu yerde duran eklemin diğer yarısını. O parça da buna bakan aynı yuvayı alır, böylece iki mıknatıs birbirini karşılar; ikinci bir halka bunu gösterir. Pencerede bir satır o parçanın adını yazar veya neden yuva almadığını söyler (orada parça yok, kavisli yüzey, yetersiz malzeme). Diğer parçanın örttüğü bir yüzeye ulaşmak için o parçayı gizleyin: yine de kendi yuvasını alır. Siz tekrar gösterene kadar gizli kalır.
 4. Yalnızca {{ui:magnetPocket.apply}} yuvaları keser. {{ui:threadInsert.repick}} başka bir nokta seçer. Ardından araç sonraki yuva için parça üzerinde açık kalır, bu ya da başka bir boyutta; böylece bir parçanın bütün mıknatısları tek seferde açılır ve her yuva ayrı bir geri alma adımıdır. {{ui:threadInsert.done}} ya da [[Esc]] aracı kapatır. Hiçbir şey seçili değilken açılırsa araç, parçaya tıklamanızı bekler.
+
+![Mıknatıs yuvası penceresi: halka mıknatısın yerini gösterir, üstteki saydam silindir de aynı yuvayı alır.](shot:magnet-pocket)
 
 Her yuva, dişli burcun deliği gibi kendi parçasıyla gruplanmış sıradan bir deliktir ve {{ui:editor.tool.ungroup}} onu tekrar serbest bırakır. Mıknatısları yerlerine bastırmadan önce her çifti birbirini çekecek şekilde bir araya getirin ve dışa bakan tarafını işaretleyin, yoksa bir mıknatıs ters takılabilir. Böldüğünüz bir parçanın iki yarısına hemen mıknatıs eklemek için bölme aracında mıknatıslar bağlantı elemanı olarak mevcuttur (katılar ve delikler bölümüne bakın). Bir yapay zeka da MCP köprüsü üzerinden `layerling_magnet_pocket` ile aynı işlemi yapabilir (bkz. [MCP ile Yapay Zeka](chapter:ai-with-mcp) bölümü).
 

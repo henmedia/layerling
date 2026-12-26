@@ -106,6 +106,8 @@ Du kan dessutom spara fyra egna vyer i varje design. [[Skift]]+[[7]], [[Skift]]+
 
 {{ui:detail.title}} i vyfältet öppnar ett reglage för hur mycket som ritas runt din modell, från {{ui:detail.level5}} till {{ui:detail.level1}}. {{ui:detail.level4}} utelämnar anteckningarna och plattans etiketter, {{ui:detail.level3}} även referenspunkterna, avstånden vid flytt och till origo samt höjden över plattan, {{ui:detail.level2}} även måtten vid markeringen, fästlinjerna och axelpilarna, och {{ui:detail.level1}} även rutnätet. {{ui:detail.distances}} omfattar avstånden vid flytt, till origo och höjden över plattan, medan {{ui:detail.dimensions}} omfattar markeringens måttrutor (bredd, djup, höjd) och vinklarna.
 
+![Fönstret för detaljnivå: reglaget överst och under det en brytare för allt som ritas runt modellen.](shot:detail-level)
+
 Under reglaget har var och en av dem en egen brytare; ändrar du en heter nivån {{ui:detail.own}}. {{ui:detail.handles}}, rutorna och pilarna vid markeringen, är kvar på alla nivåer tills du stänger av dem här. Det du stänger av i inställningarna är av på alla nivåer. Håller du ned [[V]] visas allt en stund, även det som [[Q]] och [[Skift+Q]] har dolt. Ett fält du klickar på under tiden förblir öppet när du släpper. Bara vyn ändras: fästning och mätning fungerar vidare, måttbandets mätningar syns alltid, och varken designen eller en export ändras. Skissen har ett eget reglage, för anteckningar, andra delars kanter, mått och rutnät, och den här webbläsaren minns båda.
 
 ### En andra vy i ett eget fönster
@@ -143,6 +145,8 @@ Nya former rättar sig efter arbetsytan. Från start är det grundplattan med ru
 1. Tryck [[W]] eller klicka på {{ui:camera.placeWorkplane}}.
 2. För musen över en yta på en kropp. Den tänds.
 3. Ett klick lägger arbetsytan där. Allt du lägger till nu hamnar på den ytan.
+
+![Arbetsytan på en kils sluttning: rutnätet följer lutningen och den nya cylindern står vinkelrätt mot det.](shot:workplane-on-slope)
 
 Klickar du i stället på den tomma plattan är arbetsytan den vanliga igen: hela plattan med sitt rutnät, origo i mitten. Håller du [[Alt]] nedtryckt medan du klickar lägger sig arbetsytan plant på stället du klickade på, fäst mot rutnätet. Nya former och en avslutad skiss – även en roterad – hamnar då där i stället för mitt på plattan. När arbetsytan ligger plant på plattan på det här viset visar plattan bara sin ytterkant: två rutnät i samma plan skulle flimra.
 

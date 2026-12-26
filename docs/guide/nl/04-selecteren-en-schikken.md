@@ -96,6 +96,8 @@ Houd [[Alt]] ingedrukt en klik op de punt om de tussenruimte zelf in te typen, b
 
 {{ui:editor.tool.mirror}} ([[M]], of klik met rechts op de selectie en kies het) klapt de selectie om over een vlak: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} of {{ui:mirror.topBottom}}. Klik op de bijbehorende aspijl. Dat is handig voor symmetrische onderdelen: bouw één helft, kopieer die en spiegel de kopie. Elk paar pijlen en de stippellijn ervan heeft de kleur van zijn as: rood voor links/rechts, groen voor voor/achter en blauw voor boven/onder.
 
+![Spiegelen: elk van de drie dubbele pijlen spiegelt de selectie langs zijn as.](shot:mirror)
+
 Zijn er twee of meer vormen geselecteerd, klik er dan eerst één aan als referentie: die blijft op haar plaats en wordt niet gespiegeld, terwijl de andere geselecteerde vormen worden gespiegeld over het vlak door haar midden (aanwijzen van een pijl toont het voorbeeld). Een tweede klik op dezelfde vorm laat haar weer los; een klik op een andere geselecteerde vorm kiest die. Een vergrendelde vorm in de selectie is vanzelf de referentie.
 
 ## Draaien en het draaipunt instellen
@@ -217,6 +219,8 @@ Figuurschilders zetten kleine ronde magneten in de verbindingen van een figuur u
 2. Klik op de plek, een plat vlak of de buitenwand van een cilinder of buis, zoals bij de draadinzet. Een ring toont de kamer: groen als het deel ernaast 1 mm wand en erachter de diepte heeft, rood als dat niet zo is, met de reden. Sleep hem, typ zijn plaats of zet hem in het midden van het vlak.
 3. {{ui:magnetPocket.both}} (eerst aan) zoekt het deel dat daar tegen het vlak ligt, hoogstens 1 mm weg: de andere helft van de verbinding, staand zoals het past. Het krijgt dezelfde kamer ertegenover, zodat de magneten elkaar raken; een tweede ring toont die, en een regel zegt waarom een deel er geen krijgt. Om een vlak te bereiken dat het andere deel bedekt, verberg je dat deel: het krijgt toch zijn kamer. Het blijft verborgen tot je het weer toont.
 4. Pas {{ui:magnetPocket.apply}} maakt de kamers. {{ui:threadInsert.repick}} kiest een andere plek. Daarna blijft het gereedschap open op het deel voor de volgende kamer, in deze of een andere maat, zodat alle magneten van een deel in één keer gaan; elke kamer is een eigen stap om ongedaan te maken. {{ui:threadInsert.done}} of [[Esc]] sluit het. Is er niets geselecteerd, dan wacht het gereedschap tot je op het deel klikt.
+
+![Het venster van de magneetkamer: de ring geeft de plek van de magneet aan en de doorzichtige cilinder erbovenop krijgt dezelfde kamer.](shot:magnet-pocket)
 
 Elke kamer is een gewoon gat, gegroepeerd met zijn deel; {{ui:editor.tool.ungroup}} maakt het weer vrij. Houd voor het indrukken elk paar tegen elkaar zodat ze elkaar aantrekken, en markeer de buitenkant. Ook het gereedschap Splitsen heeft magneten als verbinding. Een AI doet hetzelfde met `layerling_magnet_pocket` (zie het hoofdstuk [AI met MCP](chapter:ai-met-mcp)).
 

@@ -96,6 +96,8 @@ Deler som skal kunne bevege seg etter utskrift – en flexi-drage, et hengsel sk
 
 Hver rad navngir de to delene, og for en spalte oppgis bredden og hvor den ligger: {{ui:clearance.direction.side}} (innenfor ett lag) eller {{ui:clearance.direction.layer}} (over eller under: der kan sliceren bare la hele lag stå åpne, så en spalte som er tynnere enn ett lag, lukkes). Klikk på en rad: kameraet flytter seg dit, begge delene får kontur, og en linje med tallet markerer det smaleste stedet. Par som ligger lenger fra hverandre enn 5 mm, listes ikke opp. Ingenting i designet endres: kontrollen lagrer ingenting og etterlater ingenting i angrehistorikken.
 
+![Kontroll av klaring: den ene pinnen har bare 0,20 mm plass og er for trang, den andre er i orden.](shot:clearance-check)
+
 {{ui:clearance.threshold}} starter på 0,3 mm; 0,3 er stramt, og 0,4 er vanlig for utskrift i ett stykke (print in place). Endrer du verdien, sorteres listen på nytt med én gang uten en ny kontroll, og nettleseren husker verdien. Innstillingen {{ui:clearance.splitParts}} (på fra start) kontrollerer også separate deler inni ett og samme objekt mot hverandre: en flexi-drage eller et hengsel importert som én STL er ett objekt, men leddene er separate deler. De listes opp som «Navn · Del 2». En del inni et hulrom i en annen, som en kule i et bur, regnes som en egen del.
 
 Hvis du endrer designet mens panelet er åpent, viser det {{ui:clearance.stale}}; klikk på den meldingen eller på {{ui:clearance.checkAgain}}. [[Esc]] eller {{ui:clearance.close}} lukker panelet. Skalering endrer spaltene også: en flexi-modell skalert til 70 % beholder 70 % av spaltene sine, så kontroller på nytt etter skalering.
@@ -135,6 +137,8 @@ Et referansepunkt er bare et merke i rommet, som et blyantmerke eller et rissepu
 ## Referansebilder
 
 Et referansebilde er et bilde du kan rette inn deler etter: legg et bilde av et kretskort på bunnen av dekselet sitt, og plasser avstandsstykker, hull og utsparinger for kontakter rett oppå det. Det er et hjelpemiddel, ikke et legeme: det blir aldri skrevet ut, aldri eksportert (STL, 3MF, OBJ, STEP, SVG), er aldri en del av en gruppe, en bunt eller et kutt, og utskriftsberegningen utelater det.
+
+![Bildet av et kretskort som referansebilde på arbeidsplanet, med fire avstandsstykker på hjørnene.](shot:reference-image)
 
 - Åpne {{ui:editor.import}} og velg {{ui:import.referenceImage}}, deretter et PNG-, JPG-, WebP-, GIF- eller BMP-bilde. Det havner på arbeidsplanet – på platen, eller på flaten du har lagt arbeidsplanet på – med den lengste siden på 100 mm og 40 % gjennomsiktig.
 - Flytt, drei og endre størrelsen på det med håndtakene slik som på enhver form. Et legeme foran det velges først, slik at du ikke tar tak i bildet ved en feil når du jobber oppå det.

@@ -285,6 +285,8 @@ Työkalu {{ui:editor.tool.cableChannel}} vie kappaleen läpi pyöreän tunnelin 
 
 Kun paneeli on auki, kappale näkyy läpikuultavana, kanava sen sisällä ja merkki kummassakin päässä. Paneeli kertoo kanavan pituuden, tiukimman mutkan ja ohuimman seinämän – punaisella, jos mutka tai seinämä jäi pyydettyä pienemmäksi; pienempi arvo asetukselle {{ui:cable.minBend}} tai toinen sisäänmeno tai ulostulo auttaa silloin. Painike {{ui:cable.pickAgain}} siirtää päätä. Painike {{ui:cable.apply}} leikkaa kanavan kappaleeseen: siitä tulee reikänä oleva muoto {{ui:shape.bentTube}}, joka ryhmitetään kappaleen kanssa, joten kappale pysyy tarkkana ja ryhmän purkamisen jälkeen putkea voi yhä muokata. Taivutetussa putkessa on enintään yksitoista mutkaa; reitti, joka vaatii niitä enemmän, pyytää toista sisäänmenoa tai ulostuloa. Kun paneeli on auki, reitti haetaan uudelleen, kun reikää siirretään; kohdan {{ui:cable.apply}} jälkeen putki pysyy sellaisenaan. Jos sen pitää kiertää myöhemmin siirretty reikä, poista kanava ja tee se uudelleen.
 
+![Kaapelikanava laatikon läpi: laatikko näkyy läpikuultavana, vihreä pallo merkitsee sisäänmenon ja punainen ulostulon.](shot:cable-channel)
+
 {{ui:cable.shape}} määrää poikkileikkauksen: {{ui:cable.shapeRound}}, {{ui:cable.shapeSquare}} ja sen {{ui:cable.side}}, tai {{ui:cable.shapeSlot}}, litteä suorakulmio lattakaapelille, hihnalle tai narulle, ja sen {{ui:cable.thickness}} ja {{ui:cable.slotWidth}}. Rako on sisäänmenossa vaakana; {{ui:cable.upright}} nostaa sen pystyyn. {{ui:cable.level}} siirtää ulostuloa pintaansa pitkin ylös tai alas sisäänmenon korkeudelle, jolloin seinän läpi kulkeva kanava tulee ulos vaakasuorana. Useampi aukko rivissä: tee yksi, pura ryhmä, toista putki toiminnolla {{ui:editor.tool.array}} ja {{ui:editor.tool.group}} se taas kappaleen kanssa.
 
 ## Kappaleiden siirtymä (offset)
@@ -316,6 +318,8 @@ Tiellä oleva pyöristys, väärässä paikassa oleva reikä, tarpeeton kohouma:
 1. Valitse kappale ja napsauta työkalua {{ui:editor.tool.deleteFace}}, tai napsauta kappaletta hiiren oikealla painikkeella ja valitse se valikosta.
 2. Napsauta jokaista poistettavan muodon pintaa: pyöristetyn särmän pintoja, reiän seinämää tai kohouman sivua ja yläpintaa. Valittu pinta syttyy korostettuna; uusi napsautus poistaa sen valinnasta. Työkaluikkuna laskee pinnat. Kun pidät näppäintä [[Shift]] pohjassa, napsautus valitsee koko seinämän: pinnan ja kaikki pinnat, joihin se jatkuu sulavasti, kuten reiän koko sisäseinämän silloinkin, kun pyöreä seinämä koostuu monista pienistä pinnoista.
 3. Napsauta painiketta {{ui:deleteFace.apply}} tai paina [[Delete]]. [[Esc]] sulkee työkalun muuttamatta mitään.
+
+![Nystyn kylki ja yläpinta on valittu, ja ikkuna laskee kaksi pintaa.](shot:delete-faces)
 
 Poistettujen pintojen ympärillä olevat pinnat jatkavat kasvamistaan, kunnes aukko sulkeutuu. Laatikko, jonka yläsärmät oli pyöristetty, saa terävät särmänsä takaisin, reikä täyttyy ja kohouma katoaa. Kappale pysyy tarkkana, joten sen voi pyöristää ja viistää uudelleen ja STEP-vienti säilyttää sen oikeat pinnat. [[Ctrl]]+[[Z]] peruu poiston yhdellä askeleella. Se listataan myös kohdassa {{ui:edge.featureHistory}} yhdessä pyöristysten ja viisteiden kanssa, jossa painike {{ui:edge.revertAction}} peruu sen; painiketta {{ui:edge.editAction}} ei ole sille. Ryhmässä lopputuloksena on yksi kappale kuten särmäkäsittelyssäkin.
 

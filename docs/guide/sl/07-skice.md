@@ -316,7 +316,11 @@ Na isti list narišeš dve stvari:
 
 - **Pot** kot {{ui:sketch.construction}}: vklopi jo in riši črte ali krivulje, eno samo verigo, odprto ali sklenjeno (sklenjena veriga da obroč). Pot leži ravno v ravnini skice.
 
+![Skica za vleko vzdolž poti: prerez kot sklenjen obris, pot kot črtkana konstrukcijska črta.](shot:sweep-sketch)
+
 Prerez nariši ob tisti konec poti, kjer naj se začne; pot se začne na koncu, ki mu je najbližje. Nato klikni {{ui:sketch.finishSweep}}. Vogal iz ravnih kosov postane zareza na gerung, krivulja ostane gladka, prerez pa ostane pokonci po vsej poti. Telo je natančno kot potegnjeno: zaobljenje, posnetje roba in izvoz STEP delujejo. Če manjka sklenjen obris ali pot, ali je več ločenih poti, layerling to pove. Z {{ui:inspector.editSketch}} se vrneš v skico in spremeniš prerez ali pot. Pot lahko uvoziš tudi neposredno iz datoteke SVG z {{ui:sketch.importSvgConstruction}} (odprte črte so dovoljene), prerez pa z {{ui:sketch.importSvg}}, oboje v velikosti iz datoteke.
+
+![Končano telo: votli profil sledi poti, v vsakem vogalu z zajeralnim spojem.](shot:sweep-body)
 
 **Prerez, ki spreminja velikost: {{ui:sketch.sweepEndSize}}.** Polje zgoraj, ob meniju za rob na poti, pove, kako velik je prerez na koncu poti, v odstotkih začetne velikosti. 30 se proti koncu stanjša, za rog, kavelj ali vejo; 150 se razširi, za lijak ali šobo; 100 ohrani velikost. Prerez se spreminja enakomerno vzdolž poti in okoli svoje sredine, zato okrogla cev ostane na sredini svoje poti; če je na poti njegov levi ali desni rob, ta rob ostane tam. Stena votlega prereza se spremeni v enakem razmerju. Pot mora biti odprta in je sestavljena bodisi samo iz ravnih črt, katerih vogali postanejo zareze na gerung, bodisi iz črt in krivulj, ki se stikajo brez ostrega vogala. Vzdolž loka velikost natančno sledi dolžini; vzdolž katere koli druge krivulje lahko vmes nekoliko prehiteva ali zaostaja, na koncu pa je spet prava.
 

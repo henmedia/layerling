@@ -285,6 +285,8 @@ Sotto {{ui:mold.mix}} la finestra indica cosa preparare per la colata, per ogni 
 
 Finché il pannello è aperto il corpo si vede in trasparenza, con il canale all'interno e un segno a ogni estremità. Il pannello indica quanto è lungo il canale, la sua curva più stretta e la parete più sottile, in rosso quando una curva o la parete hanno dovuto essere più piccole del richiesto; allora aiuta un valore più piccolo per {{ui:cable.minBend}} o un altro ingresso o un'altra uscita. {{ui:cable.pickAgain}} sposta un'estremità. {{ui:cable.apply}} taglia il canale: diventa un {{ui:shape.bentTube}} come foro, raggruppato con il corpo, che resta così esatto, e dopo aver separato il gruppo il tubo si può ancora modificare. Un tubo curvo ha al massimo undici curve; un percorso che ne richiede di più chiede un altro ingresso o un'altra uscita. Finché il pannello è aperto, il percorso viene ricalcolato quando si sposta un foro; dopo {{ui:cable.apply}} il tubo resta com'è. Per farlo passare attorno a un foro spostato in seguito, elimina il canale e crealo di nuovo.
 
+![Un canale per cavo attraverso un blocco: il blocco è trasparente, la sfera verde segna l'ingresso, quella rossa l'uscita.](shot:cable-channel)
+
 {{ui:cable.shape}} stabilisce la sezione: {{ui:cable.shapeRound}}, {{ui:cable.shapeSquare}} con il suo {{ui:cable.side}}, oppure {{ui:cable.shapeSlot}}, un rettangolo piatto per un cavo piatto, una cinghia o un cordino, con {{ui:cable.thickness}} e {{ui:cable.slotWidth}}. La fessura è distesa all'entrata; {{ui:cable.upright}} la mette in piedi. {{ui:cable.level}} sposta l'uscita in su o in giù sulla sua faccia fino all'altezza dell'entrata, così un canale attraverso una parete esce in piano. Per più aperture in fila, creane una, separa il gruppo, ripeti il tubo con {{ui:editor.tool.array}} e usa di nuovo {{ui:editor.tool.group}} con il corpo.
 
 ## Offset dei corpi
@@ -316,6 +318,8 @@ Un raccordo che intralcia, un foro nel posto sbagliato o una sporgenza che non s
 1. Seleziona il corpo e fai clic su {{ui:editor.tool.deleteFace}}, oppure fai clic destro sul corpo e scegli il comando dal menu.
 2. Fai clic su tutte le facce della parte da eliminare: quelle di uno spigolo arrotondato, la parete di un foro oppure il lato e la sommità di una sporgenza. Le facce selezionate si illuminano; un altro clic le deseleziona. La finestra mostra il numero di facce selezionate. Con [[Maiusc]] un clic prende l'intera parete: la faccia e tutte le facce in cui prosegue dolcemente, come tutte le facce della parete di un foro, anche dove una parete rotonda è fatta di molte piccole facce.
 3. Fai clic su {{ui:deleteFace.apply}} o premi [[Canc]]. [[Esc]] chiude lo strumento senza modificare nulla.
+
+![Il fianco e la cima della sporgenza sono scelti e la finestra conta due facce.](shot:delete-faces)
 
 Le facce attorno a quelle eliminate si estendono fino a chiudere il vuoto. Una scatola con i bordi superiori arrotondati riacquista gli spigoli vivi; un foro viene riempito e una sporgenza scompare. Il corpo resta una geometria esatta: puoi applicare di nuovo raccordi e smussi e l’esportazione STEP ne conserva le facce reali. [[Ctrl]]+[[Z]] annulla l’eliminazione in un solo passaggio. L’operazione compare anche in {{ui:edge.featureHistory}} insieme a raccordi e smussi; {{ui:edge.revertAction}} la annulla. Per questa operazione non è disponibile {{ui:edge.editAction}}. Su un gruppo, il risultato è un corpo unico, come con un trattamento degli spigoli.
 

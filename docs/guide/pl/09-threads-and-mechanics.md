@@ -368,6 +368,8 @@ Prościej z {{ui:prop.tClipSeatHole}} we właściwościach gniazda: ustaw {{ui:p
 - {{ui:vesaPlate.hole}} zaczyna się od 4,5 mm — to otwór pod śrubę M4 z niewielkim luzem na wydruk. Dla M3 wypróbuj 3,4 mm, a dla M5 5,5 mm; drukarki różnią się od siebie, więc wydrukuj najpierw jedną płytkę i sprawdź śruby przed wydrukiem dużej części.
 - {{ui:vesaPlate.corner}} zaokrągla cztery narożniki, ale nigdy tak bardzo, aby przy otworze zostało mniej niż 2 mm płytki.
 
+![Płytka VESA dla rozstawu otworów 75 × 75 mm z ustawieniami.](shot:vesa-plate)
+
 Otwory zawsze leżą w dokładnym układzie wokół środka płytki, niezależnie od jej rozmiaru. Płytka mniejsza niż układ plus średnica otworu i 4 mm w każdym kierunku pozostaje pełna, a wiersz pod {{ui:vesaPlate.hole}} podaje minimalny wymagany rozmiar. Narysuj na płytce to, co ma podtrzymywać, i połącz obie części, albo skopiuj płytkę, aby zrobić adapter między dwoma uchwytami.
 
 ## Zawias
@@ -431,6 +433,8 @@ Wynikiem jest pakiet ogniw (siatek), który drukujesz tak, jak leży. Jeśli pod
 ## Radełkowanie
 
 {{ui:shape.knurl}} to okrągły uchwyt z rowkami dookoła, na pokrętła, kółka do kręcenia kciukiem i rękojeści narzędzi. W {{ui:prop.knurlPattern}} wybierasz {{ui:knurl.straight}}, czyli rowki wzdłuż osi jak na pokrętle regulacyjnym, {{ui:knurl.diamond}}: dwa skośne rzędy rowków krzyżują się w małe romby, albo {{ui:knurl.round}}: rowki i grzbiety wzdłuż osi jako łagodna fala z łuków, przyjemny chwyt bez ostrych grzbietów. Okrągłe rowki zostają płytsze niż pół podziałki, bo inaczej grzbiety wybrzuszałyby się u podstawy. Zbyt duża głębokość ustępuje. Ustawiasz {{ui:prop.diameter}} i {{ui:prop.height}}, liczbę: {{ui:prop.knurlCount}} i {{ui:prop.knurlDepth}}, a dla radełka krzyżowego także {{ui:prop.knurlAngle}} względem osi. {{ui:prop.knurlChamfer}} łamie oba końce pod kątem 45 stopni, jak na toczonym pokrętle. 0 zostawia je ostre.
+
+![Trzy wzory obok siebie: prosty, krzyżowy i okrągły.](shot:knurls)
 
 Radełko proste i okrągłe to dokładne bryły, więc ich krawędzie można łamać i zaokrąglać. Radełko krzyżowe zostaje siatką, bo jako dokładna bryła z 30 rowkami liczyłoby się prawie minutę. Do pokrętła na wał zgrupuj radełko z otworem, na przykład z kształtem {{ui:shape.thread}} ustawionym jako otwór gwintowany. Rowków płytszych niż 0,4 mm prawie żadna drukarka nie wydrukuje czysto, a layerling nie ustawia ich gęściej niż co 0,8 mm na obwodzie uchwytu: cienki uchwyt dostaje ich mniej.
 
@@ -513,6 +517,8 @@ Postaw parę tam, gdzie pokrywka spotyka się ze ścianką: podstawę haczyka po
 ## Zapięcie
 
 Zapięcie z klipsem jak na klapce baterii aparatu, do samodzielnego założenia na dowolne pudełko lub pokrywkę. {{ui:shape.latch}} to dwa kołki, każdy między dwoma policzkami, i klips z gniazdem na każdym końcu, który zatrzaskuje się na obu. Z {{ui:prop.snapFitPart}} ustawionym na {{ui:latch.both}} stoi tak, jak siedzi zamknięte, pokrywka na górze: postaw je na ścianie tak, by szczelina między pudełkiem a pokrywką biegła między kołkami, a {{ui:inspector.separateParts}} da kołek pudełka, kołek pokrywki i klips. Zgrupuj każdy kołek z jego częścią. {{ui:latch.pins}} pomija klips; {{ui:latch.clip}} to sam klips, leżący na boku, tak jak się drukuje.
+
+![Zapięcie na pudełku i jego pokrywce: klips zatrzaskuje się na obu kołkach.](shot:latch)
 
 {{ui:lid.latchWidth}} i {{ui:lid.latchGrip}} działają jak w narzędziu pokrywki, więc klips pasuje do każdego zapięcia z tymi samymi dwiema wartościami i tym samym ustawieniem {{ui:prop.latchSpacing}}. Zapięcia narzędzia pokrywki mają ten rozstaw najmniejszy, chyba że pokrywka ma u góry tacę do układania. {{ui:prop.latchSpacing}} to odległość między kołkami: dłuższy klips sięga przez grubszą pokrywkę. Policzki wchodzą w ścianę pod kątem 45°, więc drukują się na pionowej ścianie bez podpór; te na pokrywce są odwrócone, dla pokrywki drukowanej do góry nogami.
 

@@ -106,6 +106,8 @@ Minden tervben négy saját nézetet is megőrizhetsz. A [[Shift]]+[[7]], [[Shif
 
 A nézetsáv {{ui:detail.title}} gombja csúszkát nyit, amely megadja, mennyi minden látszik a modell körül, a(z) {{ui:detail.level5}} és a(z) {{ui:detail.level1}} között. A(z) {{ui:detail.level4}} elhagyja a jegyzeteket és a tárgyasztal feliratait, a(z) {{ui:detail.level3}} a referenciapontokat, a mozgatáskori és az origótól mért távolságokat, valamint a tárgyasztal feletti magasságot is, a(z) {{ui:detail.level2}} a kijelölés méreteit, az illesztési vonalakat és a tengelynyilakat is, a(z) {{ui:detail.level1}} pedig a rácsot is. A(z) {{ui:detail.distances}} a mozgatáskori, az origótól mért távolságokat és a tárgyasztal feletti magasságot foglalja magában, míg a(z) {{ui:detail.dimensions}} a kijelölés méretmezőit (szélesség, mélység, magasság) és a szögeket.
 
+![A részletesség ablaka: felül a csúszka, alatta egy-egy kapcsoló mindenhez, ami a modell köré rajzolódik.](shot:detail-level)
+
 A csúszka alatt mindegyiknek saját kapcsolója van; ha egyet átállítasz, a szint neve {{ui:detail.own}}. A kijelölés négyzetei és nyilai ({{ui:detail.handles}}) minden szinten megmaradnak, amíg itt ki nem kapcsolod őket. Amit a beállításokban kikapcsolsz, minden szinten kikapcsolva marad. A [[V]] nyomva tartása rövid időre mindent megmutat, azt is, amit a [[Q]] és a [[Shift+Q]] elrejtett. Ha közben egy mezőre kattintasz, az az elengedés után is nyitva marad. Csak a nézet változik: az illesztés és a mérés tovább működik, a mérőszalag mérései mindig látszanak, és sem a terv, sem az export nem változik. A vázlatnak saját csúszkája van a jegyzetekhez, más részek éleihez, a méretekhez és a rácshoz, és ez a böngésző mindkettőt megjegyzi.
 
 ### Második nézet saját ablakban
@@ -143,6 +145,8 @@ Az új alakzatok a munkasíkhoz igazodnak. Kezdetben ez az alaplap a rácsával.
 1. Nyomd meg a [[W]] billentyűt, vagy kattints a {{ui:camera.placeWorkplane}} gombra.
 2. Vidd az egeret egy test egyik lapja fölé. Kivilágosodik.
 3. Egy kattintás oda teszi a munkasíkot. Minden, amit most hozzáadsz, ezen a lapon ül.
+
+![A munkasík egy ék lejtőjén: a rácsa követi a lejtést, az új henger pedig merőlegesen áll rajta.](shot:workplane-on-slope)
 
 Ha ehelyett az üres tárgyasztalra kattintasz, a munkasík újra a megszokott lesz: a teljes tárgyasztal a rácsával, az origó középen. Ha kattintás közben lenyomva tartod a [[Alt]] billentyűt, a munkasík laposan oda kerül, ahová kattintottál, az illesztőrácsra. Az új alakzatok és egy befejezett vázlat, a forgatott is, ezután ott jelennek meg, nem a tárgyasztal közepén. Amíg a munkasík így laposan a tárgyasztalon fekszik, a tárgyasztal csak a körvonalát mutatja: két rács ugyanabban a síkban vibráló mintát adna.
 

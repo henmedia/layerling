@@ -96,6 +96,8 @@ Baskıdan sonra hareket etmesi gereken parçaların — esnek bir ejderha, yerin
 
 Her satır iki parçanın adını ve bir boşluk söz konusuysa genişliğini ve konumunu belirtir: {{ui:clearance.direction.side}} (tek bir katman içinde) veya {{ui:clearance.direction.layer}} (üstte veya altta: dilimleyici burada yalnızca tam katmanları boş bırakabilir, bu nedenle bir katmandan ince bir boşluk kapanır). Bir satıra tıklayın: kamera oraya gider, her iki parça da dış hatlarıyla vurgulanır ve sayıyı içeren bir çizgi en dar yeri işaretler. Birbirinden 5 mm'den daha uzak olan çiftler listelenmez. Tasarımda hiçbir şey değişmez: kontrol hiçbir şey kaydetmez ve geri alınacak bir işlem bırakmaz.
 
+![Boşluk kontrolü: bir pimin yalnızca 0,20 mm yeri var ve çok sıkı, öteki uygun.](shot:clearance-check)
+
 {{ui:clearance.threshold}} başlangıçta 0,3 mm'dir; 0,3 dardır, yerinde baskı için genellikle 0,4 kullanılır. Bu değeri değiştirmek yeni bir kontrol yapmadan listeyi hemen yeniden sıralar ve tarayıcı bu değeri saklar. {{ui:clearance.splitParts}} (başlangıçta açıktır) tek bir nesnenin ayrı parçalarını da birbirine karşı kontrol eder: tek bir STL olarak içe aktarılan esnek bir ejderha veya menteşe tek bir nesnedir, ancak halkaları ayrı parçalardır. Bunlar "Ad · Parça 2" şeklinde listelenir. Başka bir parçanın oyuğu içindeki bir parça, örneğin kafes içindeki bir top, kendi başına bir parçadır.
 
 Panel açıkken tasarımda değişiklik yaparsanız {{ui:clearance.stale}} görünür; buna veya {{ui:clearance.checkAgain}} düğmesine tıklayın. [[Esc]] veya {{ui:clearance.close}} paneli kapatır. Ölçeklendirme boşlukları da değiştirir: %70 oranında ölçeklenen esnek bir model boşluklarının %70'ini korur, bu nedenle ölçeklendirdikten sonra tekrar kontrol edin.
@@ -135,6 +137,8 @@ Referans noktası, atölyedeki bir kurşun kalem işareti veya yerleşim noktas�
 ## Referans görselleri
 
 Referans görseli, parçaları üzerine hizalamak için kullanılan bir resimdir: örneğin bir devre kartının fotoğrafını kutusunun tabanına yerleştirip yükseltici ayakları, delikleri ve konektör açıklıklarını doğrudan üzerine konumlandırabilirsiniz. Bu bir kılavuzdur, gövde değildir: hiçbir zaman yazdırılmaz, hiçbir zaman dışa aktarılmaz (STL, 3MF, OBJ, STEP, SVG), hiçbir zaman bir grubun, paketin veya kesimin parçası olmaz ve baskı tahmini onu hesaba katmaz.
+
+![Çalışma düzleminde referans görseli olarak bir devre kartının fotoğrafı, köşelerinde dört ara parçasıyla.](shot:reference-image)
 
 - {{ui:editor.import}} menüsünü açıp {{ui:import.referenceImage}} seçeneğini belirleyin, ardından bir PNG, JPG, WebP, GIF veya BMP resmi seçin. Resim, çalışma düzleminin üzerine — tablanın veya çalışma düzlemini ayarladığınız yüzeyin üzerine — uzun kenarı 100 mm ve %40 saydam olacak şekilde yerleşir.
 - Herhangi bir şekil gibi tutamaçlarıyla taşıyın, döndürün ve yeniden boyutlandırın. Önündeki bir gövde önce seçilir; bu nedenle üzerinde çalışırken yanlışlıkla resmi tutmazsınız.

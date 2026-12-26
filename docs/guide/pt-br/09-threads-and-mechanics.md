@@ -368,6 +368,8 @@ A {{ui:shape.vesaPlate}} (biblioteca de formas, em {{ui:library.section.systems}
 - {{ui:vesaPlate.hole}} começa em 4,5 mm, um parafuso M4 com alguma folga para a impressão. Para M3 tente 3,4 mm, e para M5 tente 5,5 mm; as impressoras variam, então imprima uma placa e teste os parafusos antes de imprimir a peça grande.
 - {{ui:vesaPlate.corner}} arredonda os quatro cantos, mas nunca a ponto de deixar um furo com menos de 2 mm de placa.
 
+![Uma placa VESA para o padrão de furos de 75 × 75 mm, com seus ajustes.](shot:vesa-plate)
+
 Os furos ficam sempre no padrão exato em volta do centro da placa, seja qual for o tamanho dela. Uma placa menor que o padrão mais o furo e 4 mm em cada direção permanece fechada, e a linha abaixo de {{ui:vesaPlate.hole}} informa o tamanho mínimo necessário. Desenhe sobre ela o que a placa deve sustentar e combine os dois, ou copie a placa para fazer um adaptador entre dois suportes.
 
 ## Dobradiça
@@ -431,6 +433,8 @@ O resultado é um conjunto de elos (malhas) que você imprime como está deitado
 ## Serrilhado
 
 O {{ui:shape.knurl}} é uma empunhadura redonda com ranhuras por toda a volta, para botões, discos de ajuste e cabos de ferramentas. Em {{ui:prop.knurlPattern}} você escolhe {{ui:knurl.straight}}, ranhuras ao longo do eixo como em um botão de controle; {{ui:knurl.diamond}}, em que duas fileiras inclinadas de ranhuras se cruzam em pequenos losangos; ou {{ui:knurl.round}}, ranhuras e cristas ao longo do eixo como uma onda suave de arcos, uma pegada agradável sem arestas vivas. Ranhuras redondas ficam mais rasas que meio passo, senão as cristas estufariam na base; uma profundidade grande demais cede. Você define {{ui:prop.diameter}} e {{ui:prop.height}}, a quantidade em {{ui:prop.knurlCount}} e a {{ui:prop.knurlDepth}}; no serrilhado cruzado também o {{ui:prop.knurlAngle}} em relação ao eixo. {{ui:prop.knurlChamfer}} quebra as duas pontas a 45 graus, como em uma peça torneada; 0 as deixa vivas.
+
+![Os três padrões lado a lado: reto, cruzado e redondo.](shot:knurls)
 
 Serrilhado reto e redondo são corpos exatos, então suas arestas podem ser quebradas e arredondadas. Serrilhado cruzado continua sendo uma malha, porque como corpo exato levaria quase um minuto para calcular com 30 ranhuras. Para um botão em um eixo, agrupe o serrilhado com um buraco, como uma {{ui:shape.thread}} definida como furo roscado. Ranhuras mais rasas que 0,4 mm quase nenhuma impressora imprime limpas, e o layerling não as coloca mais próximas que 0,8 mm ao redor da empunhadura: uma empunhadura fina recebe menos delas.
 
@@ -513,6 +517,8 @@ Coloque o par onde a tampa encontra a parede da caixa: a base do gancho sob a ta
 ## Trava de clipe
 
 Uma trava de clipe como a de uma caixa de bateria de câmera, para colocar por conta própria em qualquer caixa ou tampa. A {{ui:shape.latch}} consiste em dois pinos, cada um segurado por duas bochechas, e um clipe com um encaixe em cada ponta que trava sobre os dois. Com {{ui:prop.snapFitPart}} em {{ui:latch.both}}, ela fica como fecha, com a tampa em cima: coloque-a na parede de modo que a emenda entre caixa e tampa passe entre os dois pinos, depois {{ui:inspector.separateParts}} dá o pino da caixa, o pino da tampa e o clipe. Agrupe cada pino com sua peça. {{ui:latch.pins}} deixa o clipe de fora; {{ui:latch.clip}} é o clipe sozinho, deitado de lado como é impresso.
+
+![Uma trava em uma caixa e sua tampa: o clipe trava sobre os dois pinos.](shot:latch)
 
 {{ui:lid.latchWidth}} e {{ui:lid.latchGrip}} funcionam como na ferramenta de tampa, então um clipe serve em toda trava feita com os mesmos dois valores e a mesma {{ui:prop.latchSpacing}}. As travas da ferramenta de tampa têm a menor, a não ser que a tampa tenha um topo empilhável. {{ui:prop.latchSpacing}} é a distância entre os dois pinos: um clipe mais comprido alcança sobre uma tampa mais grossa. As bochechas entram na parede a 45°, para imprimir em uma parede em pé sem suportes; as da tampa são viradas, para uma tampa impressa de cabeça para baixo.
 

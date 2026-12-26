@@ -96,6 +96,8 @@ Les pièces qui doivent bouger après l'impression - un dragon flexi, une charni
 
 Chaque ligne nomme les deux pièces et, pour un écart, sa largeur et sa position : {{ui:clearance.direction.side}} (dans la même couche) ou {{ui:clearance.direction.layer}} (au-dessus ou en dessous : le trancheur ne peut y laisser libres que des couches entières, un écart plus fin qu'une couche se referme donc). Un clic sur une ligne amène la caméra à l'endroit, entoure les deux pièces et marque l'endroit le plus étroit d'une ligne avec la valeur. Les paires éloignées de plus de 5 mm ne sont pas listées. Le modèle ne change pas : la vérification n'enregistre rien et ne laisse rien à annuler.
 
+![La vérification du jeu : un axe n'a que 0,20 mm de place et serre trop, l'autre convient.](shot:clearance-check)
+
 Le {{ui:clearance.threshold}} commence à 0,3 mm ; 0,3 est serré, 0,4 courant pour l'impression en place. Le modifier retrie la liste aussitôt, sans nouvelle vérification, et le navigateur garde la valeur. {{ui:clearance.splitParts}} (activé au départ) vérifie aussi les pièces séparées d'un même objet entre elles : un dragon flexi ou une charnière importés comme un seul STL sont un objet, mais leurs maillons sont des pièces séparées. Elles apparaissent comme « Nom · Pièce 2 ». Une pièce dans une cavité d'une autre, une bille dans une cage, est une pièce à part.
 
 Si vous modifiez le modèle pendant que la fenêtre est ouverte, elle affiche {{ui:clearance.stale}} ; cliquez dessus ou sur {{ui:clearance.checkAgain}}. [[Esc]] ou {{ui:clearance.close}} ferme la fenêtre. La mise à l'échelle change aussi les écarts : un modèle flexi réduit à 70 % garde 70 % de son jeu, vérifiez donc à nouveau après la mise à l'échelle.
@@ -135,6 +137,8 @@ Un point de référence est une marque nue dans l'espace, comme une marque de cr
 ## Images de référence
 
 Une image de référence est une image sur laquelle aligner des pièces : posez la photo d'une carte électronique au fond de son boîtier et placez les entretoises, les trous et les découpes des connecteurs exactement dessus. C'est un repère, pas un corps : elle n'est jamais imprimée, jamais exportée (STL, 3MF, OBJ, STEP, SVG), ne fait jamais partie d'un groupe, d'un regroupement ou d'une découpe, et l'estimation d'impression l'ignore.
+
+![La photo d'un circuit imprimé comme image de référence sur le plan de travail, avec quatre entretoises à ses coins.](shot:reference-image)
 
 - Ouvrez {{ui:editor.import}} et choisissez {{ui:import.referenceImage}}, puis une image PNG, JPG, WebP, GIF ou BMP. Elle se pose sur le plan de travail - sur le plateau, ou sur la face où vous avez posé le plan de travail -, son grand côté à 100 mm, transparente à 40 %.
 - Déplacez, tournez et redimensionnez-la avec ses poignées comme toute forme. Un corps devant elle est choisi en premier : en travaillant dessus, vous n'attrapez pas l'image par mégarde.

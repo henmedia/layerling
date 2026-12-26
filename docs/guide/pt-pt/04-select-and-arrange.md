@@ -96,6 +96,8 @@ Mantém [[Alt]] premido e clica no ponto para introduzires tu o espaçamento, di
 
 {{ui:editor.tool.mirror}} ([[M]], ou clica com o botão direito na seleção e escolhe a opção) inverte a seleção através de um plano: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} ou {{ui:mirror.topBottom}}. Clica na seta do eixo correspondente. Isto é útil para peças simétricas: constróis uma metade, copias e espelhas a cópia. Cada par de setas e a sua linha tracejada têm a cor do seu eixo: vermelho para esquerda/direita, verde para frente/trás e azul para cima/baixo.
 
+![Espelhar: cada uma das três setas duplas espelha a seleção ao longo do seu eixo.](shot:mirror)
+
 Com duas ou mais formas selecionadas, clique primeiro numa delas para a tornar a referência: mantém-se no lugar e não é espelhada, enquanto as outras formas selecionadas são espelhadas pelo plano que passa pelo seu meio (passar o ponteiro sobre uma seta mostra a pré-visualização). Um segundo clique na mesma forma liberta-a; um clique noutra forma selecionada escolhe essa. Uma forma bloqueada na seleção é automaticamente a referência.
 
 ## Rodar e definir o ponto de rotação
@@ -217,6 +219,8 @@ Os pintores de miniaturas colocam pequenos ímanes redondos nas juntas de uma fi
 2. Clica no ponto da peça, numa face plana ou na parede exterior de um cilindro ou tubo, tal como para o inserto roscado. Um anel mostra o alojamento: verde onde a peça tem uma parede de 1 mm ao lado e a profundidade necessária por trás; vermelho caso contrário, indicando o motivo. Arrasta-o sobre a peça, introduz a sua posição ou move-o para o centro da face.
 3. {{ui:magnetPocket.both}} (ativado inicialmente) procura a peça que encosta à face nesse ponto, a no máximo 1 mm de distância: a outra metade da junta, posicionada onde encaixa, tal como as peças de uma figura vêm do escultor. Essa peça recebe o mesmo alojamento virado para este, para que os dois ímanes se encontrem; um segundo anel mostra-o. Uma linha na janela indica o nome da peça ou explica porque é que não recebe nenhum (sem peça nesse local, face curva, material insuficiente). Para alcançar uma face tapada pela outra peça, oculta essa peça: continuará a receber o seu alojamento. Permanecerá oculta até a voltares a mostrar.
 4. Só ao clicar em {{ui:magnetPocket.apply}} é que os alojamentos são cortados. {{ui:threadInsert.repick}} escolhe outro local. Depois a ferramenta continua aberta na peça para o alojamento seguinte, neste tamanho ou noutro, por isso todos os ímanes de uma peça entram de uma só vez; cada alojamento é um passo próprio para anular. {{ui:threadInsert.done}} ou [[Esc]] fecha-a. Aberta sem nada selecionado, a ferramenta espera que clique na peça.
+
+![A janela do alojamento para íman: o anel marca o lugar do íman e o cilindro transparente em cima recebe o mesmo alojamento.](shot:magnet-pocket)
 
 Cada alojamento é um furo normal agrupado com a sua peça, tal como o furo do inserto roscado, e {{ui:editor.tool.ungroup}} liberta-o novamente. Antes de pressionar os ímanes para dentro, junta cada par de modo a que se atraiam e marca o lado que fica voltado para fora, caso contrário um íman pode ficar ao contrário. Para colocar logo ímanes nas duas metades de uma peça que dividires, a ferramenta de divisão inclui-os como conector (consulta o capítulo sobre sólidos e furos). Uma IA pode fazer o mesmo através da ponte MCP com `layerling_magnet_pocket` (consulta o capítulo [IA com MCP](chapter:ai-with-mcp)).
 
