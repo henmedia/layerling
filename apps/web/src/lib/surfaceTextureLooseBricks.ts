@@ -628,7 +628,8 @@ function plasterOver(runtime: ManifoldToplevel, flats: readonly Flat[], laid: Re
     const cut = keep(keep(keep(runtime.Manifold.union(slabs)).subtract(keep(runtime.Manifold.union(off)))).simplify(0.01));
     // Crumbs left between a brick and a patch, far below what a nozzle lays, would be loose bodies of their own in a file.
     const pieces = cut.decompose().map(keep);
-    const large = pieces.filter((piece) => piece.volume() >= SLIVER ** 3);
+    const crumbFloor = SLIVER * SLIVER * Math.min(SLIVER, Math.max(0.05, s.brickPlasterDepth));
+    const large = pieces.filter((piece) => piece.volume() >= crumbFloor);
     const layer = large.length === pieces.length ? cut : keep(runtime.Manifold.compose(large));
     const { vertProperties, triVerts, numProp } = layer.getMesh();
     return triVerts.length ? Float64Array.from({ length: triVerts.length * 3 }, (_, i) => vertProperties[triVerts[Math.floor(i / 3)] * numProp + (i % 3)]) : null;
