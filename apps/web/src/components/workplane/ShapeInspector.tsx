@@ -10241,7 +10241,9 @@ export function ShapeInspector({
   // small arrow next to a changed value takes it back there.
   const tubeIsWasher = isTubeWasher(shape);
   const bar = shape.kind === "profileBar" ? shape : undefined;
-  const propertyDefaults = useMemo(() => shapePropertyDefaults(shape.kind, workspace, shape.kind === "gridfinity" ? normalizeGridfinityType(shape.gridfinityType) : undefined, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar), [shape.kind, workspace, shape.gridfinityType, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar]);
+  const skadisPart = shape.kind === "skadis" && normalizeSkadisPart(shape.skadisPart) !== "hook" ? normalizeSkadisPart(shape.skadisPart) : undefined;
+  const flatSpring = shape.kind === "spring" && shape.springForm === "flat" ? shape.springPattern === "spiral" ? "spiral" as const : "flat" as const : undefined;
+  const propertyDefaults = useMemo(() => shapePropertyDefaults(shape.kind, workspace, shape.kind === "gridfinity" ? normalizeGridfinityType(shape.gridfinityType) : undefined, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, flatSpring), [shape.kind, workspace, shape.gridfinityType, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, flatSpring]);
   const savedDefaults = workspace.shapeCustomizations[shape.kind];
   const defaultsToSave = shapeDefaultsFromShape(shape, workspace.shapeCustomizations, printerPlay);
   const sameDefaults = JSON.stringify(defaultsToSave ?? null) === JSON.stringify(savedDefaults && Object.keys(savedDefaults).length > 0 ? savedDefaults : null);
@@ -16082,7 +16084,7 @@ function withFitTestNotes(properties: ShapePropertyConfig[], kind: WorkplaneShap
  * different things in them. Null for a shape that is not made from the toolbar: a sketch,
  * a mesh, a group.
  */
-function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: WorkplaneWorkspaceSettings, gridfinityType?: GridfinityType, printerPlay: number | null = null, washer = false, vesaSpacing?: number, eggParts?: EggParts, bar?: WorkplaneShape) {
+function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: WorkplaneWorkspaceSettings, gridfinityType?: GridfinityType, printerPlay: number | null = null, washer = false, vesaSpacing?: number, eggParts?: EggParts, bar?: WorkplaneShape, skadisPart?: SkadisPart, spring?: "flat" | "spiral") {
   const asset = washer && (kind === "tube" || kind === "ring") ? washerAsset : shapeDefaultsAsset(kind, vesaSpacing);
   if (!asset) return null;
   try {
@@ -16092,14 +16094,22 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
     // A profile bar is held to a new one of its own type: an omega or a slotted one has a size and walls of its own (Discussion #1959).
     const saved = bar ? profileBarDefaultsForType(stored, normalizeProfileBarType(bar.profileBarType)) : stored;
     const tray = gridfinityType === "tray" || (gridfinityType !== undefined && normalizeGridfinityType(saved?.gridfinityType) === "tray");
+    // A SKADIS part and a flat or spiral spring are held to a new one of their own: the hook's box and the coil's turns are not
+    // theirs. Measures saved for another form of spring are not either.
+    const ownForm = skadisPart ? { ...saved, skadisPart }
+      : spring ? { ...((saved?.springForm === "flat" ? saved.springPattern === "spiral" ? "spiral" : "flat" : "coil") === spring ? saved : { ...saved, width: undefined, depth: undefined, height: undefined, springTurns: undefined, springWire: undefined }), springForm: "flat" as const, springPattern: spring === "spiral" ? "spiral" as const : undefined }
+        : saved;
     // A clearance that follows the printer's play goes back to what the play gives, as a shape made now starts with.
-    const fresh = makeShapeFromAsset(asset, undefined, withPrinterPlay(kind, tray ? { ...saved, gridfinityType } : eggParts ? { ...saved, eggParts } : saved, printerPlay));
+    const fresh = makeShapeFromAsset(asset, undefined, withPrinterPlay(kind, tray ? { ...saved, gridfinityType } : eggParts ? { ...saved, eggParts } : ownForm, printerPlay));
     const main = new Map<string, number | string | boolean>();
     getShapeProperties(fresh, () => undefined, workspace).forEach((property) => {
       if (property.type !== "text") main.set(property.id, property.value);
     });
     // An egg is held to one of its own parts, whose joint has rows and a gap of its own (Discussion #3018).
     if (eggParts) main.set("eggParts", normalizeEggParts(saved?.eggParts));
+    // The choice of the part or the form itself still goes back to the kind's own.
+    if (skadisPart) main.set("skadisPart", normalizeSkadisPart(saved?.skadisPart));
+    if (spring) main.set("springForm", saved?.springForm === "flat" ? saved.springPattern === "spiral" ? "spiral" : "flat" : "coil");
     if (bar) {
       main.set("profileBarType", normalizeProfileBarType(stored?.profileBarType));
       // Its walls start by its size: a rail 15 mm high has 1.5 mm, and nothing to take back. Each is held to what this bar's

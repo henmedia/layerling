@@ -214,3 +214,27 @@ describe("audit gp35-38: a new shape from saved defaults is the one they were sa
     expect(shapeDefaultsFromShape(make("torus"))).toBeNull();
   });
 });
+
+describe("audit gp35-38: a part just made has no reset arrow to another part's values", () => {
+  it.each(["skadisBin", "skadisCup", "skadisBoard", "skadisRail", "skadisRailPeg", "skadisOpenGrid", "skadisOpenGridSnap", "skadisOpenGridConnector", "skadisTClip", "skadisTClipSeat", "skadisJoiner", "skadisEdgeJoiner", "skadisSnapPeg"])("%s", (id) => {
+    open(make(id));
+    // The choice of the part itself still goes back to the hook.
+    expect(arrows().filter((name) => !name.startsWith("Part"))).toEqual([]);
+  });
+
+  it("a board from the library with a hook saved as the default", () => {
+    // It starts with what is saved, as every new one does: the arrows lead there and nowhere else.
+    const saved = { width: 45, height: 60 };
+    open(make("skadisBoard", saved), false, { skadis: saved });
+    expect(arrows().filter((name) => !name.startsWith("Part"))).toEqual([]);
+  });
+
+  it("a spring just made flat or a spiral", () => {
+    for (const form of ["flat", "spiral"]) {
+      open(make("spring"));
+      choose(form);
+      expect(latest.springForm).toBe("flat");
+      expect(arrows().filter((name) => !name.startsWith("Form"))).toEqual([]);
+    }
+  });
+});
