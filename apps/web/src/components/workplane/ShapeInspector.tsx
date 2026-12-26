@@ -3228,6 +3228,7 @@ function getShapePropertiesWithAppLimits(
         value: starInnerSize,
         min: 0.1,
         max: Math.max(0.1, outerSize - 0.1),
+        typedMax: Math.max(0.1, outerSize - 0.1),
         step: 0.1,
         onChange: (value) => onUpdate({ starInnerSize: normalizeStarInnerSize(value, outerSize) }),
       },
@@ -6741,7 +6742,7 @@ function getShapePropertiesWithAppLimits(
         { id: "eggCrackAt", label: t("prop.eggCrackAt"), value: crack.middle, min: crack.lowest, max: crack.highest, hint: t("prop.eggCrackAtHint"), onChange: (value: number) => applyEgg({ eggCrackAt: normalizeEggCrackAt(value / plan.eggHeight) }) },
       ] : []),
       ...(crack?.groove ? [
-        { id: "eggCrackWidth", label: t("prop.eggCrackWidth"), value: crack.groove.width, min: Math.min(MIN_EGG_CRACK_WIDTH, crack.groove.widthLimit), max: Math.min(MAX_EGG_CRACK_WIDTH, crack.groove.widthLimit), step: 0.1, onChange: (value: number) => applyEgg({ eggCrackWidth: normalizeEggCrackWidth(value) }) },
+        { id: "eggCrackWidth", label: t("prop.eggCrackWidth"), value: crack.groove.width, min: Math.min(MIN_EGG_CRACK_WIDTH, crack.groove.widthLimit), max: Math.min(MAX_EGG_CRACK_WIDTH, crack.groove.widthLimit), typedMax: Math.min(MAX_EGG_CRACK_WIDTH, crack.groove.widthLimit), step: 0.1, onChange: (value: number) => applyEgg({ eggCrackWidth: normalizeEggCrackWidth(value) }) },
         { id: "eggCrackDepth", label: t("prop.eggCrackDepth"), value: crack.groove.depth, min: Math.min(MIN_EGG_CRACK_DEPTH, crack.groove.depthLimit), max: Math.min(MAX_EGG_CRACK_DEPTH, crack.groove.depthLimit), step: 0.1, onChange: (value: number) => applyEgg({ eggCrackDepth: normalizeEggCrackDepth(value) }) },
       ] : []),
       {
@@ -16170,7 +16171,7 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
       if (main.get("profileBarSize") === "own") main.delete("profileBarSize");
     }
     // "Custom" is no choice to go back to either: it sets nothing.
-    for (const id of ["screwHoleSize", "nutPocketSize"]) if (main.get(id) === "custom") main.delete(id);
+    for (const id of ["screwHoleSize", "nutPocketSize", "portPreset", "threadSize"]) if (main.get(id) === "custom") main.delete(id);
     // Its gap and its bead as they are set, not as the new egg's own size cuts them short: propertyFallback holds them to this one's.
     if (main.has("eggGap") && fresh.eggGap !== undefined) main.set("eggGap", fresh.eggGap);
     if (main.has("eggBead") && fresh.eggBead !== undefined) main.set("eggBead", fresh.eggBead);

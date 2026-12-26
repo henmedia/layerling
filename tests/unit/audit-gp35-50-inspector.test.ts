@@ -187,3 +187,32 @@ describe("audit gp35-50 (4): coil spring reset arrows do not point to saved flat
     expect(arrows()).toEqual([]);
   });
 });
+
+describe("audit gp35-50 (5): no dead reset arrows on starInnerSize, eggCrackWidth, portPreset or threadSize", () => {
+  it("hides the starInnerSize reset arrow when the default exceeds the star's outer size", () => {
+    open(make("star", {}, { width: 10, depth: 10, starInnerSize: 9.9 }));
+    expect(arrows()).not.toContain("starInnerSize");
+  });
+
+  it("hides the eggCrackWidth reset arrow when a saved default exceeds the crack width limit", () => {
+    const saved = { eggCrackWidth: 8 };
+    open(make("egg", { eggWidth: 25, eggHeight: 35, eggParts: "crack", ...saved }), false, { egg: saved });
+    expect(arrows()).not.toContain("eggCrackWidth");
+  });
+
+  it("hides the portPreset reset arrow when saved port defaults resolve to Custom", () => {
+    const saved = { width: 15 };
+    open(make("port", saved), false, { port: saved });
+    choose("usbC");
+    const select = [...host!.querySelectorAll<HTMLSelectElement>("label.select-property select")].find((entry) => entry.value === "usbC")!;
+    expect(select.closest("label")!.querySelector(".property-reset")).toBeNull();
+  });
+
+  it("hides the threadSize reset arrow when saved thread defaults resolve to Custom", () => {
+    const saved = { threadDiameter: 7.5 };
+    open(make("thread", saved), false, { thread: saved });
+    choose("M8");
+    const select = [...host!.querySelectorAll<HTMLSelectElement>("label.select-property select")].find((entry) => entry.value === "M8")!;
+    expect(select.closest("label")!.querySelector(".property-reset")).toBeNull();
+  });
+});
