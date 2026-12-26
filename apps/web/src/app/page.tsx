@@ -6928,9 +6928,11 @@ function Dashboard({
     ? t("shared.folderNameBadStart")
     : folderProblem === "chars"
       ? t("shared.folderNameBadChars")
-      : folderProblem === "taken"
-        ? t("shared.folderNameTaken")
-        : "";
+      : folderProblem === "reserved"
+        ? t("error.folderNameNotAllowed")
+        : folderProblem === "taken"
+          ? t("shared.folderNameTaken")
+          : "";
 
   const projectPendingMove = sharedProjects.find((project) => sharedProjectKey(project) === projectPendingMoveKey)
     ?? favoriteSharedProjects.find((project) => sharedProjectKey(project) === projectPendingMoveKey)
@@ -6966,9 +6968,11 @@ function Dashboard({
     ? t("shared.folderNameBadStart")
     : problem === "chars"
       ? t("shared.folderNameBadChars")
-      : problem === "taken"
-        ? t("shared.folderNameTaken")
-        : "");
+      : problem === "reserved"
+        ? t("error.folderNameNotAllowed")
+        : problem === "taken"
+          ? t("shared.folderNameTaken")
+          : "");
   const localFolderProblem = localFolderDialog
     ? designFolderNameProblem(
       designFolders,

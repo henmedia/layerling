@@ -13,9 +13,15 @@ import { sliceStartSafe } from "@/lib/exportNames";
 /** What a name may not contain, on any of the systems this can run on. */
 export const STORE_FOLDER_UNSAFE = "<>:\"|?*/\\";
 
+/**
+ * Bare Windows device names (also with trailing dots or spaces): refused on every
+ * system when making or renaming a folder so a store can move between them.
+ */
+const WINDOWS_DEVICE_FOLDER_NAME = /^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])[. ]*$/i;
+
 export const STORE_FOLDER_NAME_LIMIT = 80;
 
-export type StoreFolderProblem = "empty" | "start" | "chars" | "taken";
+export type StoreFolderProblem = "empty" | "start" | "chars" | "reserved" | "taken";
 
 export function storeFolderNameProblem(name: string, existing: readonly string[]): StoreFolderProblem | null {
   const trimmed = name.trim();
@@ -23,6 +29,7 @@ export function storeFolderNameProblem(name: string, existing: readonly string[]
   if (trimmed.startsWith(".")) return "start";
   if (trimmed.length > STORE_FOLDER_NAME_LIMIT) return "chars";
   if ([...trimmed].some((character) => STORE_FOLDER_UNSAFE.includes(character) || character.charCodeAt(0) < 32)) return "chars";
+  if (WINDOWS_DEVICE_FOLDER_NAME.test(trimmed)) return "reserved";
   if (existing.some((folder) => folder.toLowerCase() === trimmed.toLowerCase())) return "taken";
   return null;
 }

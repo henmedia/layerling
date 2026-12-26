@@ -566,7 +566,7 @@ function utf16_length(string $text): int
     return $length;
 }
 
-function folder_name_ok(string $segment): bool
+function folder_name_ok(string $segment, bool $allowReserved = false): bool
 {
     if ($segment === '' || $segment === '.' || $segment === '..' || $segment[0] === '.') {
         return false;
@@ -583,6 +583,11 @@ function folder_name_ok(string $segment): bool
         if (ord($segment[$index]) < 32) {
             return false;
         }
+    }
+    // Bare Windows device names (also with trailing dots or spaces) are refused on every system when making or
+    // renaming a folder, while folders that already exist under such a name stay reachable ($allowReserved = true).
+    if (!$allowReserved && preg_match('/^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])[. ]*$/iD', $segment) === 1) {
+        return false;
     }
     return true;
 }
@@ -612,7 +617,7 @@ function resolve_folder(string $root, string $requested, bool $mustExist = true,
         // As a folder made before wide spaces counted as spaces is called: only the plain spaces at its ends go.
         $asWritten[] = trim($segment);
         $segment = js_trim($segment);
-        if (!folder_name_ok($segment)) {
+        if (!folder_name_ok($segment, true)) {
             fail('That folder name is not allowed', 400);
         }
         $segments[] = $segment;
@@ -626,7 +631,7 @@ function resolve_folder(string $root, string $requested, bool $mustExist = true,
     $resolved = false;
     if (
         $asWritten !== $segments
-        && count(array_filter($asWritten, 'folder_name_ok')) === count($asWritten)
+        && count(array_filter($asWritten, static fn(string $segment): bool => folder_name_ok($segment, true))) === count($asWritten)
         && (DIRECTORY_SEPARATOR === '/' || $asWritten === array_map('folder_name_on_disk', $asWritten))
     ) {
         // Such a folder is listed, so it must still open; it is held to the same checks below. It is looked for first:

@@ -56,9 +56,11 @@ function folderProblemMessage(name: string, taken: string[]) {
     ? t("shared.folderNameBadStart")
     : problem === "chars"
       ? t("shared.folderNameBadChars")
-      : problem === "taken"
-        ? t("shared.folderNameTaken")
-        : "";
+      : problem === "reserved"
+        ? t("error.folderNameNotAllowed")
+        : problem === "taken"
+          ? t("shared.folderNameTaken")
+          : "";
 }
 
 /** One custom shape tile button: click puts it in, drag drops it onto the workplane. Reused by "Recently used" (#2664). */
