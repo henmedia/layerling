@@ -12742,7 +12742,10 @@ export function WorkplaneViewport({
       // as they are (audit gp17-08).
       const editsHeld = editorEditKeysHeld();
       // W waits until what is being dragged is let go: the workplane tool would take the pointer from it halfway.
-      const dragging = Boolean(transformRef.current || dragRef.current || marqueeRef.current);
+      const dragging = Boolean(
+        transformRef.current || dragRef.current || marqueeRef.current || moldDragRef.current || splitDragRef.current
+        || pivotDragCleanupRef.current || paintBrushRef.current || paintLassoRef.current || gridfinityDividerDragRef.current,
+      );
       let nextSnap: GridSize | null;
       if (event.key === "Escape" && (transformRef.current || dragRef.current || marqueeRef.current || moldDragRef.current || splitDragRef.current || pivotDragCleanupRef.current || paintBrushRef.current || paintLassoRef.current || gridfinityDividerDragRef.current)) {
         event.preventDefault();

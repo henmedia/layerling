@@ -44,8 +44,10 @@ describe("Audit gp35-30: the camera after a long press on a body", () => {
 
 describe("Audit gp35-30: W while something is dragged", () => {
   it("neither opens the workplane tool nor puts the workplane back", () => {
+    const guard = between(viewport, "const editsHeld = editorEditKeysHeld();", "if (event.key === \"Escape\"");
+    expect(guard).toContain("const dragging = Boolean(");
+    expect(guard).toContain("transformRef.current || dragRef.current || marqueeRef.current");
     const keys = between(viewport, "isLetterPressed(event, \"w\")", "} else if (key === \"f\" && (event.ctrlKey");
-    expect(viewport).toContain("const dragging = Boolean(transformRef.current || dragRef.current || marqueeRef.current);");
     expect(viewport).toContain("} else if (!editsHeld && !dragging && event.altKey && !event.ctrlKey && !event.metaKey && isLetterPressed(event, \"w\")) {");
     expect(keys).toContain("} else if (!editsHeld && !dragging && key === \"w\"");
   });
