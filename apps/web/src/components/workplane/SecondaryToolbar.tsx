@@ -12,6 +12,7 @@ import { pressedKey } from "@/lib/keyPressed";
 import { copiedSurfaceTexture } from "@/lib/surfaceTextureMemory";
 import { editorEditKeysHeld, editorKeysHeld } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
+import { moveMenuFocus } from "@/lib/menuKeys";
 import { parseMeasurementInput } from "@/lib/measurementUnits";
 import { FOCUS_MODE_CHANGE_EVENT, FOCUS_MODE_SHORTCUT } from "@/lib/focusMode";
 import type { ViewMode } from "@/lib/viewMode";
@@ -1152,7 +1153,11 @@ export function SecondaryToolbar({
     };
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.isComposing || escapeWasHandled(event) || editorKeysHeld() || viewModeRef.current) return;
+      event.preventDefault();
       markEscapeHandled(event);
+      if (sketchSvgMenuRef.current?.contains(document.activeElement)) {
+        sketchSvgMenuRef.current.querySelector<HTMLButtonElement>(".sketch-import-svg-toggle")?.focus({ preventScroll: true });
+      }
       setSketchSvgMenuOpen(false);
     };
     const closeOnViewportChange = () => setSketchSvgMenuOpen(false);
@@ -1199,7 +1204,11 @@ export function SecondaryToolbar({
     // Ahead of the editor, which would otherwise take the selection away with the same key (Antigravity, round 20).
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.isComposing || escapeWasHandled(event) || editorKeysHeld() || viewModeRef.current) return;
+      event.preventDefault();
       markEscapeHandled(event);
+      if (visibilityMenuRef.current?.contains(document.activeElement)) {
+        visibilityMenuRef.current.querySelector<HTMLButtonElement>(".visibility-menu-trigger")?.focus({ preventScroll: true });
+      }
       setVisibilityOpen(false);
     };
     const closeOnViewportChange = () => setVisibilityOpen(false);
@@ -2128,7 +2137,20 @@ export function SecondaryToolbar({
       <div className="toolbar-spacer" />
       <div className="tool-group right" inert={historyViewActive}>
         {simpleMode || !ribbonGroupShown("visibility", ribbonHidden) ? null : (
-        <div className="toolbar-section compact toolbar-visibility-section" data-group="visibility" {...foldProps("visibility", 5)} style={{ order: sectionOrder.visibility }} ref={visibilityMenuRef}>
+        <div
+          className="toolbar-section compact toolbar-visibility-section"
+          data-group="visibility"
+          {...foldProps("visibility", 5)}
+          style={{ order: sectionOrder.visibility }}
+          ref={visibilityMenuRef}
+          onKeyDown={(event) => {
+            if (!visibilityOpen) return;
+            const menu = visibilityMenuRef.current?.querySelector<HTMLElement>(".visibility-dropdown");
+            if (!menu || !moveMenuFocus(menu, event)) return;
+            event.stopPropagation();
+            event.nativeEvent.stopPropagation();
+          }}
+        >
           <div className="toolbar-section-label">{t("editor.group.visibility")}</div>
           {collapseBox(t("editor.group.visibility"), ToolbarHideSelectedIcon)}
           <div className="toolbar-section-tools">
@@ -2330,7 +2352,17 @@ export function SecondaryToolbar({
                       <Split />
                     </button>
                     {onSketchImportSvg ? (
-                      <span className="visibility-trigger-wrap" ref={sketchSvgMenuRef}>
+                      <span
+                        className="visibility-trigger-wrap"
+                        ref={sketchSvgMenuRef}
+                        onKeyDown={(event) => {
+                          if (!sketchSvgMenuOpen) return;
+                          const menu = sketchSvgMenuRef.current?.querySelector<HTMLElement>(".visibility-dropdown");
+                          if (!menu || !moveMenuFocus(menu, event)) return;
+                          event.stopPropagation();
+                          event.nativeEvent.stopPropagation();
+                        }}
+                      >
                         <button
                           className={`toolbar-icon sketch-tool-icon sketch-import-svg-toggle ${sketchSvgMenuOpen ? "active" : ""}`}
                           type="button"

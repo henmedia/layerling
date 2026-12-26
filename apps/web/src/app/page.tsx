@@ -13,6 +13,7 @@ import { useStartPageFileDrop } from "@/lib/useStartPageFileDrop";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type DragEvent, type FormEvent, type ReactNode, type RefObject } from "react";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { moveMenuFocus } from "@/lib/menuKeys";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 import { AppFooter } from "@/components/AppFooter";
@@ -6648,10 +6649,22 @@ function Dashboard({
       closeAllMenus();
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || escapeWasHandled(event) || modalHoldsKeys()) return;
-      event.preventDefault();
-      markEscapeHandled(event);
-      closeAllMenus();
+      if (event.defaultPrevented || event.isComposing || modalHoldsKeys()) return;
+      if (event.key === "Escape") {
+        if (escapeWasHandled(event)) return;
+        event.preventDefault();
+        markEscapeHandled(event);
+        const menu = document.querySelector<HTMLElement>(".project-card-menu");
+        const trigger = menu?.closest(".project-card")?.querySelector<HTMLButtonElement>(".project-menu-trigger");
+        const returnFocus = Boolean(menu && document.activeElement && menu.contains(document.activeElement));
+        closeAllMenus();
+        if (returnFocus) trigger?.focus({ preventScroll: true });
+        return;
+      }
+      if (event.target instanceof Element && event.target.closest(".project-card-menu, .project-menu-trigger")) {
+        const menu = event.target.closest(".project-card")?.querySelector<HTMLElement>(".project-card-menu") ?? null;
+        if (moveMenuFocus(menu, event)) event.stopPropagation();
+      }
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -7819,6 +7832,7 @@ function Dashboard({
                         className="project-menu-trigger"
                         type="button"
                         aria-label={t("shared.folderOptionsFor", { name: folder.name })}
+                        aria-haspopup="menu"
                         aria-expanded={openFolderMenuName === folder.name}
                         title={t("shared.folderOptions")}
                         onClick={() => {
@@ -7968,6 +7982,7 @@ function Dashboard({
                         className="project-menu-trigger"
                         type="button"
                         aria-label={t("shared.optionsFor", { name: project.name })}
+                        aria-haspopup="menu"
                         aria-expanded={openSharedProjectMenuKey === key}
                         title={t("shared.options")}
                         onClick={() => {
@@ -8119,6 +8134,7 @@ function Dashboard({
                               className="project-menu-trigger"
                               type="button"
                               aria-label={t("shared.folderOptionsFor", { name: folder.name })}
+                              aria-haspopup="menu"
                               aria-expanded={openLocalFolderMenuId === folder.id}
                               title={t("shared.folderOptions")}
                               onClick={() => {
@@ -8258,6 +8274,7 @@ function Dashboard({
                         className="project-menu-trigger"
                         type="button"
                         aria-label={t("dashboard.projectOptionsFor", { name: project.name })}
+                        aria-haspopup="menu"
                         aria-expanded={openProjectMenuId === project.id}
                         title={t("dashboard.projectOptions")}
                         onClick={() => {

@@ -17468,6 +17468,15 @@ html[data-theme="dark"] .top-action-body .open-lyl-project-button .import-extern
   color: #b9a58f;
 }
 
+html[data-theme="dark"] .import-drop-zone svg {
+  color: #e8dac9;
+}
+
+html[data-theme="dark"] .import-drop-zone span,
+html[data-theme="dark"] .open-lyl-project-button small {
+  color: #c7b49e;
+}
+
 html[data-theme="dark"] .workspace-printer-info {
   color: #b9a58f;
 }
@@ -21656,6 +21665,13 @@ html[data-theme="dark"] [data-help-hover] {
   left: 84px;
   z-index: 260;
   width: min(360px, calc(100vw - 28px));
+}
+
+/* Narrow screens: the 84 px desktop offset pushed the help window and its X close button off the right edge. */
+@media (max-width: 520px) {
+  .interactive-help-window {
+    left: 14px;
+  }
 }
 
 .interactive-help-note,
