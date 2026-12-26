@@ -12735,11 +12735,24 @@ export function LayerlingEditor({
     if (!offset && !outward && offersMeshHollow(shape) && (refused || meshHollowRoute(shape) === "mesh")) return hollowedOnMesh(shape, thickness, openings, edges, watched, extras, hollowTargetStanding(watched), { levels: byLevels });
     // A wall outward round a name tag with a cable channel: the kernel stands still on most of them, as at Offset. So the
     // wall is made from the tag's outlines first, while the worker prepares, and the kernel then only gets a while.
-    const [{ response, sourceParts, prepareTimeoutMs }, cableTag] = await Promise.all([
-      prepareCadModifierForMcp(shape, 25),
+    const [prepared, cableTag] = await Promise.all([
+      prepareCadModifierForMcp(shape, 25).catch((error: unknown) => {
+        if (outward && error instanceof MeshTooDenseError) return error;
+        throw error;
+      }),
       outward ? cableTagWallParts(shape, thickness, edges).catch(() => null) : null,
     ]);
     if (cableTag && extras.wanted?.aborted) throw new HollowCalledOff();
+    // Letters of too many triangles for the kernel: the tag's own exact body goes to the worker, and only for that wall.
+    const tooDense = prepared instanceof MeshTooDenseError ? prepared : null;
+    if (tooDense && !cableTag) throw tooDense;
+    const prepareExactTag = async () => {
+      const limit = cadModifierPrepareTimeoutMs(0, cableTag!.tag.length);
+      const ready = await postCadModifierRequestAsync({ type: "prepare", parts: cableTag!.tag, sharpAngle: 25 }, [], limit);
+      if (ready.type !== "ready") throw new Error("The CAD worker did not return an edge list");
+      return { response: ready, sourceParts: [shape], prepareTimeoutMs: limit };
+    };
+    const { response, sourceParts, prepareTimeoutMs } = prepared instanceof MeshTooDenseError ? await prepareExactTag() : prepared;
     const loftCavity = offset || outward ? null : loftShellCavity(shape, thickness);
     const request = {
       type: "preview" as const,
@@ -12767,15 +12780,16 @@ export function LayerlingEditor({
     };
     const timeoutMs = cadModifierShellTimeoutMs(prepareTimeoutMs);
     const fromOutlines = cableTag ? await postCadModifierRequestAsync({ ...request, shellTag: cableTag, sessionId: response.requestId }, [], timeoutMs).catch((error: unknown) => {
-      if (cadWorkerCouldNot(error)) return null;
+      if (cadWorkerCouldNot(error) && !tooDense) return null;
       throw error;
     }) : null;
     // The panel has moved on: the kernel is not kept busy with it.
     if (cableTag && extras.wanted?.aborted) throw new HollowCalledOff();
     // The kernel that ran out of time or fell over on it holds the tag no more.
-    const sessionId = cableTag && !fromOutlines ? (await prepareCadModifierForMcp(shape, 25)).response.requestId : response.requestId;
-    const asked = postCadModifierRequestAsync({ ...request, sessionId }, [], (await offset?.limitMs) ?? (fromOutlines || (outward && isCutCableTag(shape)) ? CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS : timeoutMs));
-    const previewResponse = await asked.catch(async (error: unknown) => {
+    const sessionId = tooDense ? response.requestId : cableTag && !fromOutlines ? (await prepareCadModifierForMcp(shape, 25)).response.requestId : response.requestId;
+    const asked = tooDense && fromOutlines ? Promise.resolve(fromOutlines) : postCadModifierRequestAsync({ ...request, sessionId }, [], (await offset?.limitMs) ?? (fromOutlines || (outward && isCutCableTag(shape)) ? CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS : timeoutMs));
+    // Now and then the kernel answers with nothing in it.
+    const previewResponse = await asked.then((answer) => (fromOutlines && answer.type === "preview" && answer.indices.length === 0 ? fromOutlines : answer)).catch(async (error: unknown) => {
       if (fromOutlines && cadWorkerCouldNot(error)) return fromOutlines;
       // "Too thick" too: on such a mesh the kernel often manages a hair-thin wall and nothing more.
       // For a body the kernel has exactly it is a real answer: a thinner wall comes out exact.
@@ -12979,7 +12993,7 @@ export function LayerlingEditor({
     } catch (error) {
       const cableTag = await throughChannel;
       const tooDense = error instanceof MeshTooDenseError;
-      const cannot = error instanceof Error && (error.message.includes("This body cannot be grown or shrunk by this distance") || error.message.includes("Timed out waiting for the CAD worker") || (cableTag !== null && error.message.includes("memory fault and reset")));
+      const cannot = error instanceof Error && (error.message.includes("This body cannot be grown or shrunk by this distance") || error.message.includes("Timed out waiting for the CAD worker") || (cableTag !== null && ["memory fault and reset", "returned an empty body"].some((message) => error.message.includes(message))));
       if (!cannot && !tooDense) throw error;
       // A group with a cable tag in it that the kernel refuses has come out of the mesh way so far and still does; only where
       // that gives nothing, or the kernel gave no answer, its outlines are taken.

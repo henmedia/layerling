@@ -91,9 +91,12 @@ describe("Audit gp35r-B: the section of an offset cable channel", () => {
     // Shorter only where both ways give the same body: shrunk with round edges, and with that body ready.
     expect(offset).toContain('ready && shrink && edges === "round" ? CAD_MODIFIER_CABLE_SHRINK_TIMEOUT_MS');
     expect(offset).toContain(": ready || (sideways && isCutCableTag(source)) ? CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS : undefined)");
-    expect(offset).toContain('cableTag !== null && error.message.includes("memory fault and reset")');
+    expect(offset).toContain('cableTag !== null && ["memory fault and reset", "returned an empty body"]');
     // Any other body keeps all the time it had, hollowed outward too.
     expect(editor).toContain("(await offset?.limitMs) ?? (fromOutlines || (outward && isCutCableTag(shape)) ? CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS : timeoutMs)");
+    // Walls outward: a tag of too many triangles goes as its own exact body, and an answer with nothing in it is not taken.
+    expect(editor).toContain("tooDense && fromOutlines ? Promise.resolve(fromOutlines)");
+    expect(editor).toContain('fromOutlines && answer.type === "preview" && answer.indices.length === 0 ? fromOutlines : answer');
     const worker = readFileSync(join(process.cwd(), "apps/web/src/workers/cadModifier.worker.ts"), "utf8");
     expect(worker).toContain("The CAD kernel hit a memory fault and reset.");
   });

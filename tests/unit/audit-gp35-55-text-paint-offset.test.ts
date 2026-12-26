@@ -81,7 +81,7 @@ describe("Audit gp35-55: keepPaint rebases and strips paint on texts taking text
 
   it("does not gate LayerlingEditor's outline-offset paint rebase on asOutline.importedMesh", () => {
     const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
-    const start = editor.indexOf("const asOutline = await offsetThroughOutlines(");
+    const start = editor.indexOf("const asOutline = cableTag ?? await offsetThroughOutlines(");
     expect(start).toBeGreaterThan(0);
     const snippet = editor.slice(start, start + 900);
     expect(snippet).not.toContain("asOutline.importedMesh");

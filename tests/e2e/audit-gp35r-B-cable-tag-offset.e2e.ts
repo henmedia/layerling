@@ -305,6 +305,16 @@ describe("Audit gp35r-B: the offset of a name tag with a cable channel", () => {
     expect(Math.min(...gaps.filter((gap) => gap > 0.05))).toBeGreaterThan(0.97);
   }, 60_000);
 
+  it("moves only the sides of a whole tag, layer by layer", async () => {
+    const group = (await joinParts(layers("Anna")))!;
+    const grown = await offsetThroughOutlines(group, 0.5, false, "round", joinParts, { sideways: true, cable: true });
+    expect(grown).not.toBeNull();
+    expect(grown!.height).toBeCloseTo(group.height, 3);
+    expect(grown!.elevation).toBeCloseTo(group.elevation ?? 0, 3);
+    expect(grown!.width).toBeCloseTo(group.width! + 1, 1);
+    expect(exactBody(grown!.groupedShapes!.find((part) => part.kind !== "text")!).solids).toBe(1);
+  }, 60_000);
+
   it("leaves a tag to the kernel unless it is asked for, and one the channel passes by as it was", async () => {
     expect(await offsetThroughOutlines(tag("Tom"), 0.5, false, "round", joinParts)).toBeNull();
     expect(await offsetThroughOutlines((await joinParts(layers("Tom")))!, 0.5, false, "round", joinParts)).toBeNull();
