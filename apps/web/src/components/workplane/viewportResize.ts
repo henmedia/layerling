@@ -6,8 +6,9 @@ import { cadModifierPrimitiveForBakedShape, cadTransformFromMatrix, cadTransform
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { gridfinityFootprintPatch, normalizeGridfinityOutline, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { bearingFootprint, bearingFromSize } from "@/lib/bearingGeometry";
-import { eggSizedPatch, isParametricEgg } from "@/lib/eggPlan";
-import { isParametricShapedCylinder } from "@/lib/shapedCylinder";
+import { MAX_EGG_SIZE, eggFootprint, eggSize, eggSizedPatch, isParametricEgg } from "@/lib/eggPlan";
+import { isParametricLatch, latchFromSize } from "@/lib/latchShape";
+import { isParametricShapedCylinder, shapedBulgeDragPatch } from "@/lib/shapedCylinder";
 import { pulleyFootprint, pulleyFromSize, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { brickSizeAlong, brickSizedPatch } from "@/lib/brickResize";
 import { brailleLayout } from "@/lib/braille";
@@ -17,11 +18,13 @@ import { type SelectionFrame } from "@/lib/liftGeometry";
 import { type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { edgeSnapGuide, snapResizeEdge, type EdgeSnapTarget, type HeightSnapBox, type MoveWallSnap, type ObjectSnapGuide, type SnapBox } from "@/lib/objectSnap";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
+import { scaledSlopePatch } from "@/lib/edgeTreatmentHistory";
+import { houseRoofScaledPatch } from "@/lib/houseRoof";
 import { footprintFollowerPatch, scaledHorizontalShapePatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { POSITION_TYPED_LIMIT } from "@/lib/workplaneSettings";
 import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
-import { MIN_SKADIS_EDGE_JOINER_HEIGHT, MIN_SKADIS_EDGE_JOINER_WIDTH, MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart, skadisEdgeJoinerDepth, skadisHasSnapLock, skadisSnapLockBox } from "@/lib/skadisGeometry";
+import { MIN_SKADIS_EDGE_JOINER_HEIGHT, MIN_SKADIS_EDGE_JOINER_WIDTH, MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart, skadisDepthForHolder, skadisEdgeJoinerDepth, skadisHasSnapLock, skadisHolderDepth, skadisHookDepth, skadisSnapLockBox } from "@/lib/skadisGeometry";
 import { keepsProportionsOnAxis } from "@/lib/keepProportions";
 import { canonicalizeShape, cleanNearZero, isOvalFootprint, keepsRoundFootprint, staysRoundWhenSized, mirroredAxisCount, mirrorSign, proportionalResizeScale, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth } from "@/lib/workplaneShapes";
 import { type DimensionMark, type RotationAxis, type RotationPlaneView, type RotationWheelView, type TransformHandleKind } from "@/components/workplane/TransformOverlay";
@@ -68,6 +71,24 @@ function isParametricClampedSkadis(shape: WorkplaneShape) {
     && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
 }
 
+/** SKADIS cup or bin whose depth includes fixed hooks behind the holder (`skadisHookDepth`). */
+function isParametricSkadisHolder(shape: WorkplaneShape) {
+  if (shape.kind !== "skadis" || shape.importedMesh || shape.groupedShapes?.length || (shape.cadBrep && !shape.parametricSource)) return false;
+  const part = normalizeSkadisPart(shape.skadisPart);
+  return part === "cup" || part === "bin";
+}
+
+/** openGrid board whose depth encodes fixed Full (6.8 mm) or Lite (4.0 mm) thickness. */
+function isParametricOpenGrid(shape: WorkplaneShape) {
+  return shape.kind === "skadis" && normalizeSkadisPart(shape.skadisPart) === "openGrid"
+    && !shape.importedMesh && !shape.groupedShapes?.length && (!shape.cadBrep || Boolean(shape.parametricSource));
+}
+
+/** Parametric house roof whose overhang and eaves edge scale proportionally to preserve roof pitch. */
+function isParametricHouseRoof(shape: WorkplaneShape) {
+  return shape.kind === "houseRoof" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+}
+
 /** A building brick built from its settings (never stretched): whole studs and plates. */
 function isParametricBrick(shape: WorkplaneShape) {
   return shape.kind === "brick" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
@@ -83,6 +104,7 @@ function isParametricSized(shape: WorkplaneShape) {
   return isParametricBrick(shape)
     || isParametricBraille(shape)
     || isParametricEgg(shape)
+    || isParametricLatch(shape)
     || isParametricShapedCylinder(shape)
     || ((shape.kind === "bearing" || shape.kind === "pulley") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length);
 }
@@ -93,6 +115,7 @@ function hasOwnParametricSetting(shape: WorkplaneShape, patch: Partial<Workplane
   if (shape.kind === "brick") return keys.some((key) => key.startsWith("brick"));
   if (shape.kind === "braille") return keys.some((key) => key.startsWith("braille"));
   if (shape.kind === "egg") return keys.some((key) => key.startsWith("egg"));
+  if (shape.kind === "latch") return keys.some((key) => key.startsWith("latch"));
   if (shape.kind === "shapedCylinder") return keys.some((key) => key.startsWith("shaped"));
   if (shape.kind === "bearing") return keys.some((key) => key.startsWith("bearing"));
   if (shape.kind === "pulley") return keys.some((key) => key === "teeth" || key === "centerHoleSize" || key.startsWith("pulley"));
@@ -614,6 +637,11 @@ export function patchWithUniformHeightScale(
       height: merged.height,
     });
   }
+  if (isParametricLatch(shape) && merged.height !== undefined && wantedWidth !== undefined) {
+    // latchFromSize above already raised base.height when width grew; size height against original shape.height * scale
+    // so the height is not scaled twice (GP35-66).
+    merged = pulleySizedPatch(shape, { ...merged, width: wantedWidth, height: Math.max(MIN_SHAPE_SIZE, shape.height * scale) });
+  }
   const scaledFrame = selectionFrameForShapes([builtDraft(shape, merged)], [shape.id]);
   if (!scaledFrame) {
     return merged;
@@ -630,10 +658,11 @@ export function patchWithUniformHeightScale(
  * A sloped brick one row deep has no studs, so its height changes when its length alone is pulled. The box patch was
  * placed for the old height: the middle goes half the difference along the brick's own upright, so its base (upside
  * down its top) stays where it is. Lying on its side, the brick sank 0.9 mm under the plate or rose above it (o2gp-91).
+ * A shaped cylinder with an opening is as high as its bulge reaches over the opening, so a smaller width lowers it as well.
  */
 function sizedPatchKeepingBase(shape: WorkplaneShape, box: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
   const sized = pulleySizedPatch(shape, box);
-  if (!isParametricBrick(shape) || sized.height === undefined || box.elevation === undefined) return sized;
+  if (!(isParametricBrick(shape) || shape.kind === "shapedCylinder") || sized.height === undefined || box.elevation === undefined) return sized;
   if (box.height !== undefined && Math.abs(box.height - shape.height) > 1e-6) return sized;
   const grown = sized.height - shape.height;
   if (Math.abs(grown) < 1e-6) return sized;
@@ -734,47 +763,118 @@ function resizeShapeFromFrameHandleBox(
   const draggedOwn = lying && Boolean(signs.x) !== Boolean(signs.z) ? ownMeasureAlong(shape, signs.x ? frame.xAxis : frame.zAxis) : null;
   const otherOwn = lying && Boolean(signs.x) !== Boolean(signs.z) ? ownMeasureAlong(shape, signs.x ? frame.zAxis : frame.xAxis) : null;
   const sideKeepsProportions = keepOnSides && Boolean(signs.x) !== Boolean(signs.z) && (!draggedOwn || keepsProportionsOnAxis(shape, draggedOwn));
+  const uprightSkadisHolder = !lying && isParametricSkadisHolder(shape);
+  const uprightOpenGrid = !lying && isParametricOpenGrid(shape);
   if (shiftKey && signs.x && signs.z) {
-    const scale = proportionalResizeScale(width, depth, nextWidth, nextDepth);
-    const minScale = MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, Math.min(width, depth));
-    const maxScale = maxSize / Math.max(MIN_SHAPE_SIZE, width, depth);
-    const limitedScale = clamp(scale, Math.min(minScale, maxScale), maxScale);
-    nextWidth = snapDimension(width * limitedScale, step, MIN_SHAPE_SIZE, maxSize);
-    nextDepth = snapDimension(depth * limitedScale, step, MIN_SHAPE_SIZE, maxSize);
-    if (nudge) {
-      // The wheel grows the width by its step and the depth in proportion, keeping both inside [MIN_SHAPE_SIZE, maxSize].
-      const minGrow = MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, Math.min(nextWidth, nextDepth));
-      const maxGrow = maxSize / Math.max(MIN_SHAPE_SIZE, nextWidth, nextDepth);
-      const grown = clamp((nextWidth + nudge) / Math.max(MIN_SHAPE_SIZE, nextWidth), Math.min(minGrow, maxGrow), maxGrow);
-      nextWidth *= grown;
-      nextDepth *= grown;
-    }
-    uniformScale = nextWidth / Math.max(MIN_SHAPE_SIZE, width);
-    // Past the opposite corner both sides cross together.
-    flipX = flipZ = flipX || flipZ;
-  } else if (sideKeepsProportions) {
-    // With Keep proportions a side handle takes the other side and the height along (Discussion #2758).
-    const otherFixed = Boolean(otherOwn && !keepsProportionsOnAxis(shape, otherOwn));
-    const rawScale = signs.x ? nextWidth / Math.max(MIN_SHAPE_SIZE, width) : nextDepth / Math.max(MIN_SHAPE_SIZE, depth);
-    const ownLeast = leastOwnSizes(shape);
-    const minOwnScale = ownLeast ? Math.min(1, Math.max(ownLeast.height / shape.height, ownLeast.width / shapeWidth(shape), ownLeast.depth / shapeDepth(shape))) : 0;
-    const scale = Math.max(
-      minOwnScale,
-      otherFixed
-        ? sideHandleScale(rawScale, signs.x ? width : depth, frame.height, maxSize)
-        : sideHandleScale(rawScale, width, depth, maxSize),
-    );
-    // Where the side that follows reaches a limit, the pulled one stops with it.
-    if (signs.x) {
-      nextWidth = clamp(width * scale, MIN_SHAPE_SIZE, maxSize);
-      if (!otherFixed) nextDepth = clamp(depth * scale, MIN_SHAPE_SIZE, maxSize);
+    if (uprightOpenGrid) {
+      // An openGrid board's depth is its fixed Full (6.8 mm) or Lite (4.0 mm) thickness: scale width and height only.
+      const scale = nextWidth / Math.max(MIN_SHAPE_SIZE, width);
+      const minScale = MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, width);
+      const maxScale = maxSize / Math.max(MIN_SHAPE_SIZE, width);
+      const limitedScale = clamp(scale, Math.min(minScale, maxScale), maxScale);
+      nextWidth = snapDimension(width * limitedScale, step, MIN_SHAPE_SIZE, maxSize);
+      if (nudge) {
+        nextWidth = clamp(nextWidth + nudge, MIN_SHAPE_SIZE, maxSize);
+      }
+      nextDepth = depth;
+      flipZ = false;
+      uniformScale = nextWidth / Math.max(MIN_SHAPE_SIZE, width);
+    } else if (uprightSkadisHolder) {
+      // Scale only the cup/bin's own depth so fixed hooks stay put and a round cup never turns oval (GP35-66).
+      const hookDepth = skadisHookDepth(shape.skadisClearance);
+      const holder = skadisHolderDepth(depth, shape.skadisClearance);
+      const nextHolder = Math.max(MIN_SHAPE_SIZE, nextDepth - hookDepth);
+      const scale = proportionalResizeScale(width, holder, nextWidth, nextHolder);
+      const minScale = MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, Math.min(width, holder));
+      const maxHolderScale = Math.max(MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, holder), (maxSize - hookDepth) / Math.max(MIN_SHAPE_SIZE, holder));
+      const maxScale = Math.min(maxSize / Math.max(MIN_SHAPE_SIZE, width), maxHolderScale);
+      const limitedScale = clamp(scale, Math.min(minScale, maxScale), maxScale);
+      nextWidth = snapDimension(width * limitedScale, step, MIN_SHAPE_SIZE, maxSize);
+      if (nudge) {
+        const currentHolder = Math.max(MIN_SHAPE_SIZE, holder * (nextWidth / Math.max(MIN_SHAPE_SIZE, width)));
+        const minGrow = MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, Math.min(nextWidth, currentHolder));
+        const maxGrow = Math.min(maxSize / Math.max(MIN_SHAPE_SIZE, nextWidth), Math.max(1, (maxSize - hookDepth) / currentHolder));
+        const grown = clamp((nextWidth + nudge) / Math.max(MIN_SHAPE_SIZE, nextWidth), Math.min(minGrow, maxGrow), maxGrow);
+        nextWidth *= grown;
+      }
+      uniformScale = nextWidth / Math.max(MIN_SHAPE_SIZE, width);
+      nextDepth = clamp(skadisDepthForHolder(holder * uniformScale, shape.skadisClearance), MIN_SHAPE_SIZE, maxSize);
+      flipX = flipZ = flipX || flipZ;
     } else {
-      nextDepth = clamp(depth * scale, MIN_SHAPE_SIZE, maxSize);
-      if (!otherFixed) nextWidth = clamp(width * scale, MIN_SHAPE_SIZE, maxSize);
+      const scale = proportionalResizeScale(width, depth, nextWidth, nextDepth);
+      const minScale = MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, Math.min(width, depth));
+      const maxScale = maxSize / Math.max(MIN_SHAPE_SIZE, width, depth);
+      const limitedScale = clamp(scale, Math.min(minScale, maxScale), maxScale);
+      nextWidth = snapDimension(width * limitedScale, step, MIN_SHAPE_SIZE, maxSize);
+      nextDepth = snapDimension(depth * limitedScale, step, MIN_SHAPE_SIZE, maxSize);
+      if (nudge) {
+        // The wheel grows the width by its step and the depth in proportion, keeping both inside [MIN_SHAPE_SIZE, maxSize].
+        const minGrow = MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, Math.min(nextWidth, nextDepth));
+        const maxGrow = maxSize / Math.max(MIN_SHAPE_SIZE, nextWidth, nextDepth);
+        const grown = clamp((nextWidth + nudge) / Math.max(MIN_SHAPE_SIZE, nextWidth), Math.min(minGrow, maxGrow), maxGrow);
+        nextWidth *= grown;
+        nextDepth *= grown;
+      }
+      uniformScale = nextWidth / Math.max(MIN_SHAPE_SIZE, width);
+      // Past the opposite corner both sides cross together.
+      flipX = flipZ = flipX || flipZ;
     }
-    // A text's height is the thickness of its letters, not a size of its picture (#724); when lying on its side,
-    // the upright axis is the letter height, so it scales while the thickness stays fixed.
-    if (keepsProportionsOnAxis(shape, "height") || otherFixed) uniformScale = scale;
+  } else if (sideKeepsProportions) {
+    if (uprightOpenGrid) {
+      if (signs.x) {
+        const scale = sideHandleScale(nextWidth / Math.max(MIN_SHAPE_SIZE, width), width, frame.height, maxSize);
+        nextWidth = clamp(width * scale, MIN_SHAPE_SIZE, maxSize);
+        nextDepth = depth;
+        uniformScale = scale;
+      } else {
+        nextDepth = depth;
+        flipZ = false;
+      }
+    } else if (uprightSkadisHolder) {
+      const hookDepth = skadisHookDepth(shape.skadisClearance);
+      const holder = skadisHolderDepth(depth, shape.skadisClearance);
+      const rawScale = signs.x
+        ? nextWidth / Math.max(MIN_SHAPE_SIZE, width)
+        : Math.max(MIN_SHAPE_SIZE, nextDepth - hookDepth) / Math.max(MIN_SHAPE_SIZE, holder);
+      const ownLeast = leastOwnSizes(shape);
+      const minOwnScale = ownLeast
+        ? Math.min(1, Math.max(ownLeast.height / shape.height, ownLeast.width / shapeWidth(shape), skadisHolderDepth(ownLeast.depth, shape.skadisClearance) / Math.max(MIN_SHAPE_SIZE, holder)))
+        : 0;
+      const maxHolderScale = Math.max(MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, holder), (maxSize - hookDepth) / Math.max(MIN_SHAPE_SIZE, holder));
+      const maxSideScale = Math.min(maxSize / Math.max(MIN_SHAPE_SIZE, width), maxHolderScale);
+      const minSideScale = MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, Math.min(width, holder));
+      const scale = Math.max(minOwnScale, clamp(rawScale, Math.min(minSideScale, maxSideScale), maxSideScale));
+      nextWidth = clamp(width * scale, MIN_SHAPE_SIZE, maxSize);
+      nextDepth = clamp(skadisDepthForHolder(holder * scale, shape.skadisClearance), MIN_SHAPE_SIZE, maxSize);
+      uniformScale = scale;
+    } else {
+      // With Keep proportions a side handle takes the other side and the height along (Discussion #2758).
+      const otherFixed = Boolean(otherOwn && !keepsProportionsOnAxis(shape, otherOwn));
+      const rawScale = signs.x ? nextWidth / Math.max(MIN_SHAPE_SIZE, width) : nextDepth / Math.max(MIN_SHAPE_SIZE, depth);
+      const ownLeast = leastOwnSizes(shape);
+      const minOwnScale = ownLeast ? Math.min(1, Math.max(ownLeast.height / shape.height, ownLeast.width / shapeWidth(shape), ownLeast.depth / shapeDepth(shape))) : 0;
+      const scale = Math.max(
+        minOwnScale,
+        otherFixed
+          ? sideHandleScale(rawScale, signs.x ? width : depth, frame.height, maxSize)
+          : sideHandleScale(rawScale, width, depth, maxSize),
+      );
+      // Where the side that follows reaches a limit, the pulled one stops with it.
+      if (signs.x) {
+        nextWidth = clamp(width * scale, MIN_SHAPE_SIZE, maxSize);
+        if (!otherFixed) nextDepth = clamp(depth * scale, MIN_SHAPE_SIZE, maxSize);
+      } else {
+        nextDepth = clamp(depth * scale, MIN_SHAPE_SIZE, maxSize);
+        if (!otherFixed) nextWidth = clamp(width * scale, MIN_SHAPE_SIZE, maxSize);
+      }
+      // A text's height is the thickness of its letters, not a size of its picture (#724); when lying on its side,
+      // the upright axis is the letter height, so it scales while the thickness stays fixed.
+      if (keepsProportionsOnAxis(shape, "height") || otherFixed) uniformScale = scale;
+    }
+  } else if (uprightOpenGrid && signs.z) {
+    // openGrid thickness is chosen via Full/Lite, not dragged with the depth handle.
+    nextDepth = depth;
+    flipZ = false;
   }
   // A Gridfinity bin or baseplate is whole grid units (a tray's size is free): the box is rounded to them before the
   // middle is placed, so the side that is not dragged stays where it is.
@@ -826,10 +926,52 @@ function resizeShapeFromFrameHandleBox(
       if (signs.x) nextWidth = fitted(frame.xAxis, nextWidth);
       if (signs.z) nextDepth = fitted(frame.zAxis, nextDepth);
     } else {
-      const fitted = eggSizedPatch(shape, { ...(signs.x ? { width: nextWidth } : {}), ...(signs.z ? { depth: nextDepth } : {}) });
+      let fitted = eggSizedPatch(shape, { ...(signs.x ? { width: nextWidth } : {}), ...(signs.z ? { depth: nextDepth } : {}) });
+      // Split halves include a fixed spacing in total width (and a fixed neck in height): derive the proportional
+      // height scale from the egg's own width rather than the outer box so eggWidth and eggHeight scale alike.
+      if (uniformScale !== 1) {
+        const beforeOwn = eggSize(shape);
+        const afterOwn = eggSize({ ...shape, ...fitted });
+        const rawOwnScale = afterOwn.width / Math.max(MIN_SHAPE_SIZE, beforeOwn.width);
+        const minOwn = eggSize({ ...shape, eggWidth: MIN_SHAPE_SIZE, eggHeight: MIN_SHAPE_SIZE });
+        const maxOwn = eggSize({ ...shape, eggWidth: MAX_EGG_SIZE, eggHeight: MAX_EGG_SIZE });
+        const minScale = Math.min(1, Math.max(minOwn.width / Math.max(MIN_SHAPE_SIZE, beforeOwn.width), minOwn.height / Math.max(MIN_SHAPE_SIZE, beforeOwn.height)));
+        const maxScale = Math.max(1, Math.min(maxOwn.width / Math.max(MIN_SHAPE_SIZE, beforeOwn.width), maxOwn.height / Math.max(MIN_SHAPE_SIZE, beforeOwn.height)));
+        const ownScale = clamp(rawOwnScale, minScale, maxScale);
+        const targetBox = eggFootprint({ ...shape, eggWidth: beforeOwn.width * ownScale, eggHeight: beforeOwn.height * ownScale });
+        fitted = { ...fitted, width: targetBox.width, depth: targetBox.depth };
+        uniformScale = targetBox.height / Math.max(MIN_SHAPE_SIZE, frame.height);
+      }
       nextWidth = fitted.width ?? nextWidth;
       nextDepth = fitted.depth ?? nextDepth;
     }
+  }
+  // A latch's width and height drive latchWidth and latchSpacing while depth stays fixed, so pins and sockets never turn oval.
+  if (!lying && isParametricLatch(shape) && (signs.x || signs.z)) {
+    const fitted = latchFromSize(shape, { ...(signs.x ? { width: nextWidth } : {}) });
+    nextWidth = fitted.width;
+    nextDepth = fitted.depth;
+    if (signs.z) flipZ = false;
+    if (uniformScale !== 1) {
+      uniformScale = Math.abs(nextWidth - width) < 1e-6 ? 1 : nextWidth / Math.max(MIN_SHAPE_SIZE, width);
+    }
+  }
+  if (lying && isParametricLatch(shape) && (signs.x || signs.z)) {
+    const ownX = ownMeasureAlong(shape, frame.xAxis);
+    const ownZ = ownMeasureAlong(shape, frame.zAxis);
+    const wanted: { width?: number; height?: number } = {};
+    if (signs.x && (ownX === "width" || ownX === "height")) wanted[ownX] = nextWidth;
+    if (signs.z && (ownZ === "width" || ownZ === "height")) wanted[ownZ] = nextDepth;
+    const fitted = latchFromSize(shape, wanted);
+    if (ownX) {
+      nextWidth = fitted[ownX];
+      if (ownX === "depth") flipX = false;
+    }
+    if (ownZ) {
+      nextDepth = fitted[ownZ];
+      if (ownZ === "depth") flipZ = false;
+    }
+    uniformScale = 1;
   }
   // A pipe clamp's width and depth come from its pipe, wall, gap and screw settings (Discussion #2523): keep them
   // fixed before placing the middle so dragging a corner handle neither stretches the frame nor slides the clamp.
@@ -940,6 +1082,13 @@ function resizeShapeFromFrameHandleBox(
           ...boxFrameHeightFollowerPatch(shape, dims.height),
         }
       : {};
+    const slopeFollow = uniformScale !== 1
+      ? scaledSlopePatch(shape, {
+          x: dims.width / Math.max(MIN_SHAPE_SIZE, shapeWidth(shape)),
+          z: dims.depth / Math.max(MIN_SHAPE_SIZE, shapeDepth(shape)),
+          height: dims.height / Math.max(MIN_SHAPE_SIZE, shape.height),
+        }) ?? {}
+      : {};
     return {
       x: cleanNearZero(center.x, 0.0005),
       z: cleanNearZero(center.z, 0.0005),
@@ -949,6 +1098,7 @@ function resizeShapeFromFrameHandleBox(
       height: dims.height,
       size: resizedShapeSize(dims.width, dims.depth),
       ...frameFollow,
+      ...slopeFollow,
     };
   }
   // A body lying on its side on a level workplane (Discussion #1838): its handles stand upright on the workplane,
@@ -969,18 +1119,25 @@ function resizeShapeFromFrameHandleBox(
       staysRoundWhenSized(shape),
     );
   }
+  const scaleX = nextWidth / Math.max(MIN_SHAPE_SIZE, width);
+  const scaleZ = nextDepth / Math.max(MIN_SHAPE_SIZE, depth);
+  const proportionalFollow: Partial<WorkplaneShape> = uniformScale !== 1
+    ? {
+        ...(scaledSlopePatch(shape, { x: scaleX, z: scaleZ, height: uniformScale }) ?? {}),
+        ...(isParametricHouseRoof(shape) ? houseRoofScaledPatch(shape, scaleX, scaleZ, uniformScale) : {}),
+      }
+    : {};
   if (shapeHasTaper(shape)) {
-    const scaleX = nextWidth / Math.max(MIN_SHAPE_SIZE, width);
-    const scaleZ = nextDepth / Math.max(MIN_SHAPE_SIZE, depth);
     const scaled = scaledHorizontalShapePatch(shape, scaleX, scaleZ);
     return patchWithUniformHeightScale(shape, {
       ...scaled,
+      ...proportionalFollow,
       x: cleanNearZero(nextCenter.x, 0.0005),
       z: cleanNearZero(nextCenter.z, 0.0005),
       elevation: cleanNearZero(nextCenter.y - shape.height / 2, 0.0005),
     }, uniformScale, heightAnchorY);
   }
-  return patchWithUniformHeightScale(shape, resizedShapePatchFromFrame(shape, nextCenter, nextWidth, nextDepth), uniformScale, heightAnchorY);
+  return patchWithUniformHeightScale(shape, { ...resizedShapePatchFromFrame(shape, nextCenter, nextWidth, nextDepth), ...proportionalFollow }, uniformScale, heightAnchorY);
 }
 
 /** The factor a side handle gives with Keep proportions: the side that follows stays within the size limits. */
@@ -1005,7 +1162,7 @@ export function resizeKeepingProportionsFromHeight(
 ) {
   // A Gridfinity bin or baseplate is whole units; a tray's sizes are free.
   const fixed = (shape: WorkplaneShape) => shape.kind === "gridfinity" && normalizeGridfinityType(shape.gridfinityType) !== "tray";
-  if (items.some(({ startShape }) => !keepsProportionsOnAxis(startShape, "height") || isParametricPipeClamp(startShape) || fixed(startShape))) return null;
+  if (items.some(({ startShape }) => !keepsProportionsOnAxis(startShape, "height") || isParametricPipeClamp(startShape) || isParametricLatch(startShape) || fixed(startShape))) return null;
   const scale = Math.abs(nextFrameHeight) / Math.max(MIN_SHAPE_SIZE, frame.height);
   const smallest = Math.min(frame.width, frame.depth, frame.height);
   // The height has the arrow's limit, the other two that of the handles across the plate; a body beyond one of them
@@ -1328,6 +1485,21 @@ export function resizeShapeAlongFrameNormal(
       return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, mapped, resizingFromBottom));
     }
   }
+  // A latch keeps its pins and sockets round: width and height drive latchWidth/latchSpacing while depth stays fixed.
+  if (isParametricLatch(shape)) {
+    const own = ownMeasureAlong(shape, frame.yAxis);
+    if (own === "depth") return {};
+    if (own) {
+      const mapped = mappedParametricFrameHeight(
+        frame,
+        ownAxisSize(shape, own),
+        nextFrameHeight,
+        (asked) => latchFromSize(shape, { [own]: asked })[own],
+        () => latchFromSize(shape, { [own]: MIN_SHAPE_SIZE })[own],
+      );
+      return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, mapped, resizingFromBottom));
+    }
+  }
   // An egg (Discussion #3018) keeps its own width and height within what its halves need before anchoring.
   if (isParametricEgg(shape)) {
     const own = ownMeasureAlong(shape, frame.yAxis);
@@ -1620,7 +1792,7 @@ export function scaleSelectionItems(
  */
 export function cornerKeepsBothSides(shape: WorkplaneShape) {
   // A pipe clamp keeps its width and depth (Discussion #2523), and a building brick snaps to whole studs.
-  if (staysRoundWhenSized(shape) || isParametricEgg(shape) || shape.kind === "thread" || isParametricPipeClamp(shape) || isParametricBrick(shape)) return false;
+  if (staysRoundWhenSized(shape) || isParametricEgg(shape) || isParametricLatch(shape) || shape.kind === "thread" || isParametricPipeClamp(shape) || isParametricBrick(shape)) return false;
   if (shape.kind === "gridfinity") {
     const type = normalizeGridfinityType(shape.gridfinityType);
     return type === "tray" || (type === "baseplate" && Boolean(normalizeGridfinityOutline(shape.gridfinityOutline)));
@@ -1725,12 +1897,23 @@ export function turnedItemScalePatch(
     else widthScale = depthScale = widthLeads ? widthScale : depthScale;
   }
   const width = sized(shapeWidth(shape) * widthScale);
-  const depth = sized(shapeDepth(shape) * depthScale);
+  const proportional = Math.abs(widthScale - depthScale) < 1e-6 && Math.abs(widthScale - 1) > 1e-9;
+  const proportionalAll = proportional && Math.abs(heightScale - widthScale) < 1e-6;
+  const depth = isParametricOpenGrid(shape)
+    ? shapeDepth(shape)
+    : isParametricSkadisHolder(shape) && proportional
+      ? sized(skadisDepthForHolder(skadisHolderDepth(shapeDepth(shape), shape.skadisClearance) * depthScale, shape.skadisClearance))
+      : sized(shapeDepth(shape) * depthScale);
   const height = Math.abs(heightScale - 1) < 1e-9 ? shape.height : sized(shape.height * heightScale);
+  const actualScaleX = width / Math.max(MIN_SHAPE_SIZE, shapeWidth(shape));
+  const actualScaleZ = depth / Math.max(MIN_SHAPE_SIZE, shapeDepth(shape));
+  const actualScaleY = height / Math.max(MIN_SHAPE_SIZE, shape.height);
   // A GT2 pulley (Discussion #1319) takes the sizes as teeth and belt width; its bottom is set below from what they give.
   const patch: Partial<WorkplaneShape> = pulleySizedPatch(shape, {
-    ...scaledHorizontalShapePatch(shape, width / Math.max(MIN_SHAPE_SIZE, shapeWidth(shape)), depth / Math.max(MIN_SHAPE_SIZE, shapeDepth(shape))),
+    ...scaledHorizontalShapePatch(shape, actualScaleX, actualScaleZ),
     ...(height !== shape.height ? { height, ...boxFrameHeightFollowerPatch(shape, height) } : {}),
+    ...(proportionalAll ? scaledSlopePatch(shape, { x: actualScaleX, z: actualScaleZ, height: actualScaleY }) ?? {} : {}),
+    ...(proportionalAll && isParametricHouseRoof(shape) ? houseRoofScaledPatch(shape, actualScaleX, actualScaleZ, actualScaleY) : {}),
     x: center.x,
     z: center.z,
     elevation: center.y - height / 2,
@@ -1744,4 +1927,15 @@ export function turnedItemScalePatch(
     z: cleanNearZero(center.z, 0.0005),
     elevation: cleanNearZero(clamp((patch.elevation ?? 0) + delta, MIN_ELEVATION, MAX_ELEVATION), 0.0005),
   };
+}
+
+/**
+ * One face of a shaped cylinder pulled at its dot. An upright body stays standing where it stands. A turned over or tilted
+ * one grows towards the dot: its other face stays in place, or the height was added about the middle and pushed the body
+ * through the plate it lies on.
+ */
+export function bulgeHandlePatch(start: WorkplaneShape, side: "top" | "bottom", moved: number): Partial<WorkplaneShape> {
+  const patch = shapedBulgeDragPatch(start, side, moved);
+  if (new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(start)).y > 1 - 1e-6) return patch;
+  return heightPatchKeepingBase(start, patch, (side === "top") === !start.mirrorY ? "base" : "top");
 }

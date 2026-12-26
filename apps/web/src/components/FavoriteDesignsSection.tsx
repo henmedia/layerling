@@ -72,7 +72,7 @@ export function FavoriteDesignsSection({
               onClick={item.onOpen}
             >
               {item.preview}
-              <span className="project-card-title" translate="no">{item.name}</span>
+              <span className="project-card-title" translate="no" dir="auto">{item.name}</span>
               <span className="project-card-meta">{item.meta}</span>
             </button>
             <FavoriteStarMark />
@@ -81,6 +81,7 @@ export function FavoriteDesignsSection({
               className="project-menu-trigger"
               type="button"
               aria-label={item.optionsLabel}
+              aria-haspopup="menu"
               aria-expanded={item.menuOpen}
               title={item.optionsTitle}
               onClick={item.onToggleMenu}

@@ -25,7 +25,7 @@ describe("Antigravity round 39, fork B", () => {
   it("3: a dimension box left as it opened applies nothing, and the height's formula is matched on the real height", () => {
     expect(overlayTypes).toMatch(/export type EditingDimension = \{[^}]*original: string;/);
     const commit = body(viewport, "const commitDimensionEdit = useCallback(", 1600);
-    expect(commit).toContain("if (edit.value.trim() === edit.original.trim()) {");
+    expect(commit).toContain("if (!edited) {");
     const begin = body(viewport, "const beginDimensionEdit = useCallback(", 1400);
     expect(begin).toContain("elevationFormulaFor(currentLiftElevation() ?? parseMeasureMm(mark.label))");
     expect(begin).toContain("value, original: value });");

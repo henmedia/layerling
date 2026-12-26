@@ -17,6 +17,9 @@ if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then
   echo "Node.js was not found. Install it from https://nodejs.org, or run the quickstart line from the guide, then start layerling again." >&2
   exit 1
 fi
+if [ -f scripts/check-node-version.mjs ]; then
+  node scripts/check-node-version.mjs || exit 1
+fi
 # Another port: PORT=3100 scripts/start-layerling.sh
 PORT="${PORT:-3000}"
 URL="http://127.0.0.1:$PORT/"
@@ -108,28 +111,58 @@ elif [ -z "$LAYERLING_UPDATED" ] && [ -d .git ] && command -v git >/dev/null 2>&
   fi
 fi
 
-npm run dev -- -p "$PORT" &
+if [ ! -f node_modules/.package-lock.json ]; then
+  echo "Installing dependencies..."
+  if ! npm install --no-save; then
+    echo "Dependencies could not be installed - check your internet connection," >&2
+    echo "then run \"npm install\" in this folder once and start layerling again." >&2
+    exit 1
+  fi
+fi
+
+stop_mark=$(node -p 'require("path").join(require("os").tmpdir(), `layerling-start-${process.pid}-${Date.now()}.exit`).replace(/\\/g, "/")' 2>/dev/null || true)
+[ -n "$stop_mark" ] && rm -f "$stop_mark"
+(
+  npm run dev -- -p "$PORT" &
+  child=$!
+  trap 'kill "$child" 2>/dev/null; wait "$child"; exit' INT TERM
+  wait "$child"
+  status=$?
+  [ -n "$stop_mark" ] && printf '%s\n' "$status" > "$stop_mark"
+  exit "$status"
+) &
 server=$!
-trap 'kill "$server" 2>/dev/null' INT TERM
+trap '[ -n "$stop_mark" ] && rm -f "$stop_mark"; kill "$server" 2>/dev/null' INT TERM
 
 echo "Waiting for the server to come up..."
-if PORT="$PORT" node -e '
+PORT="$PORT" STOP_MARK="$stop_mark" node -e '
+  const fs = require("fs");
   const net = require("net");
+  const mark = process.env.STOP_MARK;
   let tries = 0;
   const attempt = () => {
+    if (mark && fs.existsSync(mark)) process.exit(2);
     const socket = net.connect(Number(process.env.PORT), "127.0.0.1");
     socket.on("connect", () => { socket.destroy(); process.exit(0); });
     socket.on("error", () => {
       socket.destroy();
+      if (mark && fs.existsSync(mark)) process.exit(2);
       if (++tries >= 90) process.exit(1);
       setTimeout(attempt, 1000);
     });
   };
   attempt();
-'; then
+'
+wait_status=$?
+if [ "$wait_status" -eq 0 ]; then
   open_browser
+elif [ "$wait_status" -eq 2 ]; then
+  echo "layerling stopped before it could start. Look at the messages above for errors." >&2
 else
-  echo "layerling did not start within 90 seconds. Look at the messages above for errors."
+  echo "layerling did not start within 90 seconds. Look at the messages above for errors." >&2
 fi
 
 wait "$server"
+server_status=$?
+[ -n "$stop_mark" ] && rm -f "$stop_mark"
+exit "$server_status"

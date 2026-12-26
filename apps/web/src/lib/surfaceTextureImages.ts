@@ -6,6 +6,7 @@
  */
 
 import { SURFACE_IMAGE_OUTLINE_MAX_POINTS, SURFACE_IMAGE_OUTLINE_UNITS } from "@/lib/surfaceImageOutline";
+import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 
 /** The ready images, by the name the settings keep. */
 export const SURFACE_TEXTURE_IMAGE_PRESETS = ["topography", "wood", "woodRift", "guilloche", "terrazzo", "craquelure", "cord", "moire", "mosaic", "folds", "fingerprint", "rosettes", "spiral", "dartboard", "circles", "treeRings"] as const;
@@ -549,17 +550,24 @@ export function surfaceTextureOwnImage(rgba: ArrayLike<number>, width: number, h
   }
   // Clearly dark (a quarter of white at most, as black or navy ink is): a picture of all tones keeps its own.
   const darkDrawing = clear > 0 && opacity > 0 && ink / opacity < 64;
+  const greyAt = (x: number, y: number) => {
+    const o = (y * width + x) * 4;
+    return (darkDrawing ? 255 - brightness(o) : brightness(o)) * (rgba[o + 3] / 255);
+  };
   for (let y = 0; y < height; y += 1) {
     const ty = Math.min(h - 1, Math.floor((y * h) / height));
     for (let x = 0; x < width; x += 1) {
       const tx = Math.min(w - 1, Math.floor((x * w) / width));
-      const o = (y * width + x) * 4;
-      const grey = (darkDrawing ? 255 - brightness(o) : brightness(o)) * (rgba[o + 3] / 255);
-      sum[ty * w + tx] += grey;
+      sum[ty * w + tx] += greyAt(x, y);
       count[ty * w + tx] += 1;
     }
   }
-  const data = Uint8Array.from(sum, (value, i) => Math.round(count[i] ? value / count[i] : 0));
+  const data = Uint8Array.from(sum, (value, i) => {
+    if (count[i]) return Math.round(value / count[i]);
+    const tx = i % w;
+    const ty = (i - tx) / w;
+    return Math.round(greyAt(Math.min(width - 1, Math.floor((tx * width) / w)), Math.min(height - 1, Math.floor((ty * height) / h))));
+  });
   return { width: w, height: h, data: bytesToBase64(data) };
 }
 
@@ -575,15 +583,26 @@ export function ownImageKey(own: SurfaceTextureOwnImage) {
   return `${own.width}x${own.height}:${(h >>> 0).toString(36)}`;
 }
 
+const OWN_CACHE_SIZE = 4;
+const OWN_CACHE_BYTES = 16 * 1024 * 1024;
 const ownCache = new Map<string, GreyImage>();
+
+export function clearOwnSurfaceTextureImages() {
+  ownCache.clear();
+}
+registerSessionCacheCleanup(clearOwnSurfaceTextureImages);
 
 /** One's own image as grey values to sample (kept for the last few images). */
 export function ownGreyImage(own: SurfaceTextureOwnImage): GreyImage {
   const key = ownImageKey(own);
   const cached = ownCache.get(key);
-  if (cached) return cached;
+  if (cached) {
+    ownCache.delete(key);
+    ownCache.set(key, cached);
+    return cached;
+  }
   const image = { width: own.width, height: own.height, data: base64ToBytes(own.data) };
-  if (ownCache.size > 4) ownCache.clear();
   ownCache.set(key, image);
+  trimByteLru(ownCache, OWN_CACHE_SIZE, OWN_CACHE_BYTES, (entry) => entry.data.byteLength);
   return image;
 }

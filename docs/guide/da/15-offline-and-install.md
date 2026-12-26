@@ -22,7 +22,7 @@ På en computer registrerer en installeret layerling i Chrome eller Edge også s
 
 ## Opdateringer
 
-Når en nyere version findes, viser layerling det på startsiden. Gennem {{ui:dashboard.updateBannerLink}} læser du hvad der er ændret. Versionsnummeret er nederst til højre. Efter at have genindlæst siden har du den nye version.
+Når en nyere version findes, viser layerling det på startsiden. Gennem {{ui:dashboard.updateBannerLink}} læser du hvad der er ændret. Versionsnummeret er nederst til højre. På layerling.com har du den nye version, når du genindlæser siden. En kopi, der kører på din egen computer, viser i stedet {{ui:dashboard.updateBannerLocalLink}}: luk vinduet "layerling server" og start layerling igen med "Start layerling", så henter den selv opdateringen.
 
 På layerling.com og på andre webservere lægger en åben side selv mærke til en opdatering. Den spørger serveren om dens version nu og da, når du kommer tilbage til fanen, og med det samme hvis en programfil den har brug for er forsvundet. Når noget nyt er installeret i mellemtiden, siger et kort i nederste højre hjørne det og lister hvad der er nyt. {{ui:newVersion.reload}} skriver designet du har åbent i browseren først og indlæser så siden igen; designet kommer tilbage som du forlod det. {{ui:newVersion.later}} holder kortet tilbage i 15 minutter. Genindlæs snart: en side der bliver på den gamle version kan indlæse dele af den nye der ikke passer. Det samme kort vises når det allerede er sket: CAD-arbejderne, som kun indlæses når du først har brug for dem, siger hvilken build de er fra, og hvis det ikke er sidens egen - efter en opdatering, eller med en gemt kopi af en ældre version - beder kortet om en genindlæsning før de to misforstår hinanden.
 

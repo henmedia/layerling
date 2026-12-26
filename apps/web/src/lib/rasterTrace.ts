@@ -152,31 +152,33 @@ export function fieldRings(field: Float32Array, width: number, height: number, t
     const t = to === from ? 0.5 : Math.min(1, Math.max(0, (threshold - from) / (to - from)));
     return down ? { x: x - 0.5, y: y + t - 0.5 } : { x: x + t - 0.5, y: y - 0.5 };
   };
-  // Every piece joins two crossings; every crossing lies on exactly two pieces.
-  const ends = new Map<number, number[]>();
-  const pieces: [number, number][] = [];
+  // Every piece joins two crossings; every crossing lies on at most two pieces (one per neighbouring grid cell).
+  // Flat typed arrays store the two incident piece indices (+1, so 0 = none) without per-crossing Map/Array allocations.
+  const end0 = new Uint32Array(2 * width * height);
+  const end1 = new Uint32Array(2 * width * height);
+  const pieceA: number[] = [];
+  const pieceB: number[] = [];
   const join = (a: number, b: number) => {
-    const piece = pieces.length;
-    pieces.push([a, b]);
-    for (const key of [a, b]) {
-      const list = ends.get(key);
-      if (list) list.push(piece);
-      else ends.set(key, [piece]);
-    }
+    const tag = pieceA.length + 1;
+    pieceA.push(a);
+    pieceB.push(b);
+    if (end0[a] === 0) end0[a] = tag; else end1[a] = tag;
+    if (end0[b] === 0) end0[b] = tag; else end1[b] = tag;
   };
   for (let y = 0; y < height - 1; y += 1) {
+    const row = y * width;
+    const nextRow = row + width;
     for (let x = 0; x < width - 1; x += 1) {
-      const topLeft = value(x, y) >= threshold;
-      const topRight = value(x + 1, y) >= threshold;
-      const bottomRight = value(x + 1, y + 1) >= threshold;
-      const bottomLeft = value(x, y + 1) >= threshold;
-      const kind = (topLeft ? 8 : 0) | (topRight ? 4 : 0) | (bottomRight ? 2 : 0) | (bottomLeft ? 1 : 0);
+      const vTL = field[row + x];
+      const vTR = field[row + x + 1];
+      const vBR = field[nextRow + x + 1];
+      const vBL = field[nextRow + x];
+      const kind = (vTL >= threshold ? 8 : 0) | (vTR >= threshold ? 4 : 0) | (vBR >= threshold ? 2 : 0) | (vBL >= threshold ? 1 : 0);
       if (kind === 0 || kind === 15) continue;
-      const top = 2 * (y * width + x);
-      const bottom = 2 * ((y + 1) * width + x);
-      const left = 2 * (y * width + x) + 1;
-      const right = 2 * (y * width + x + 1) + 1;
-      const middleInside = (value(x, y) + value(x + 1, y) + value(x + 1, y + 1) + value(x, y + 1)) / 4 >= threshold;
+      const top = 2 * (row + x);
+      const bottom = 2 * (nextRow + x);
+      const left = top + 1;
+      const right = top + 3;
       switch (kind) {
         case 1: case 14: join(left, bottom); break;
         case 2: case 13: join(bottom, right); break;
@@ -185,27 +187,30 @@ export function fieldRings(field: Float32Array, width: number, height: number, t
         case 6: case 9: join(top, bottom); break;
         case 7: case 8: join(top, left); break;
         case 5:
-          if (middleInside) { join(top, left); join(bottom, right); } else { join(top, right); join(left, bottom); }
+          if ((vTL + vTR + vBR + vBL) / 4 >= threshold) { join(top, left); join(bottom, right); } else { join(top, right); join(left, bottom); }
           break;
         case 10:
-          if (middleInside) { join(top, right); join(left, bottom); } else { join(top, left); join(bottom, right); }
+          if ((vTL + vTR + vBR + vBL) / 4 >= threshold) { join(top, right); join(left, bottom); } else { join(top, left); join(bottom, right); }
           break;
       }
     }
   }
-  const used = new Uint8Array(pieces.length);
+  const pieceCount = pieceA.length;
+  const used = new Uint8Array(pieceCount);
   const rings: Point[][] = [];
-  for (let start = 0; start < pieces.length; start += 1) {
+  for (let start = 0; start < pieceCount; start += 1) {
     if (used[start]) continue;
     const ring: Point[] = [];
     let piece = start;
-    let key = pieces[start][0];
+    let key = pieceA[start];
     while (!used[piece]) {
       used[piece] = 1;
       ring.push(crossing(key));
-      key = pieces[piece][0] === key ? pieces[piece][1] : pieces[piece][0];
-      const next = ends.get(key)!.find((candidate) => !used[candidate]);
-      if (next === undefined) break;
+      key = pieceA[piece] === key ? pieceB[piece] : pieceA[piece];
+      const c0 = end0[key] - 1;
+      const c1 = end1[key] - 1;
+      const next = c0 >= 0 && !used[c0] ? c0 : c1 >= 0 && !used[c1] ? c1 : -1;
+      if (next < 0) break;
       piece = next;
     }
     rings.push(ring);
@@ -351,7 +356,7 @@ export function ringCrossesItself(ring: Point[]) {
  * parts of a picture that meet in one point make a figure eight, which the kernel cannot make a
  * face of, and as two rings it is the same area.
  */
-function pinchedApart(ring: Point[]): Point[][] {
+export function pinchedApart(ring: Point[]): Point[][] {
   const points = ring.filter((point, index) => {
     const next = ring[(index + 1) % ring.length];
     return ring.length < 2 || point.x !== next.x || point.y !== next.y;
@@ -393,6 +398,75 @@ function simpleStraightenedRings(ring: Point[], tolerance: number): Point[][] {
 
 const coordinate = (value: number) => String(Math.round(value * 100) / 100);
 
+/** Whether two segments strictly cross each other (touching at a corner or side is not a crossing). */
+function segmentsCross(a: Point, b: Point, c: Point, d: Point) {
+  const side = (p: Point, q: Point, r: Point) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+  const d1 = side(c, d, a), d2 = side(c, d, b), d3 = side(a, b, c), d4 = side(a, b, d);
+  return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+}
+
+/**
+ * Which rings strictly cross another ring, by their index in `rings`. Uses a spatial grid so dense
+ * drawings are checked quickly; returns an empty set when no two distinct rings cross (rings that
+ * merely touch at a corner or side are left alone).
+ */
+function interRingCrossings(rings: readonly Point[][]): Set<number> {
+  if (rings.length < 2) return new Set();
+  type Seg = { ring: number; a: Point; b: Point };
+  const segs: Seg[] = [];
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, totalLength = 0;
+  for (let r = 0; r < rings.length; r += 1) {
+    const ring = rings[r];
+    const n = ring.length;
+    for (let i = 0; i < n; i += 1) {
+      const a = ring[i], b = ring[(i + 1) % n];
+      segs.push({ ring: r, a, b });
+      if (a.x < minX) minX = a.x;
+      if (a.x > maxX) maxX = a.x;
+      if (a.y < minY) minY = a.y;
+      if (a.y > maxY) maxY = a.y;
+      totalLength += Math.hypot(b.x - a.x, b.y - a.y);
+    }
+  }
+  const n = segs.length;
+  if (n < 6) return new Set();
+  const size = Math.max(totalLength / n, Math.hypot(maxX - minX, maxY - minY) / Math.sqrt(n), 1e-9);
+  const columns = Math.floor((maxX - minX) / size) + 1;
+  const buckets = new Map<number, number[]>();
+  for (let i = 0; i < n; i += 1) {
+    const { a, b } = segs[i];
+    const x0 = Math.floor((Math.min(a.x, b.x) - minX) / size), x1 = Math.floor((Math.max(a.x, b.x) - minX) / size);
+    const y0 = Math.floor((Math.min(a.y, b.y) - minY) / size), y1 = Math.floor((Math.max(a.y, b.y) - minY) / size);
+    for (let y = y0; y <= y1; y += 1) {
+      for (let x = x0; x <= x1; x += 1) {
+        const key = y * columns + x;
+        const list = buckets.get(key);
+        if (list) list.push(i);
+        else buckets.set(key, [i]);
+      }
+    }
+  }
+  const crossing = new Set<number>();
+  for (const list of buckets.values()) {
+    for (let p = 0; p < list.length; p += 1) {
+      const s1 = segs[list[p]];
+      for (let q = p + 1; q < list.length; q += 1) {
+        const s2 = segs[list[q]];
+        if (s1.ring === s2.ring) continue;
+        if (crossing.has(s1.ring) && crossing.has(s2.ring)) continue;
+        if (segmentsCross(s1.a, s1.b, s2.a, s2.b)) {
+          crossing.add(s1.ring);
+          crossing.add(s2.ring);
+        }
+      }
+    }
+  }
+  return crossing;
+}
+
+/** Maximum SVG path commands allowed during inter-ring refinement (matches svgImport MAX_SVG_PATH_COMMANDS). */
+const MAX_REFINED_PATH_COMMANDS = 50_000;
+
 /**
  * The closed lines round one part of a picture, straightened, in the pixels of the picture as it
  * was traced (shrunk to MAX_RASTER_TRACE_SIDE at most; its size comes along): x to the right, y
@@ -410,13 +484,50 @@ export function traceRasterRings(source: RasterPixels, options: RasterTraceOptio
   const rings = fieldRings(field, width + 2, height + 2, threshold).filter((ring) => ring.length >= 3 && ringArea(ring) >= speck);
   if (!rings.length) throw new Error(RASTER_TRACE_EMPTY);
   let tolerance = FIRST_TOLERANCE;
-  let lines: Point[][] = [];
+  let piecesByRing: Point[][][] = [];
   for (;;) {
-    lines = rings.flatMap((ring) => simpleStraightenedRings(ring, tolerance)).filter((ring) => ring.length >= 3);
-    const segments = lines.reduce((sum, ring) => sum + ring.length, 0);
+    piecesByRing = rings.map((ring) => simpleStraightenedRings(ring, tolerance).filter((piece) => piece.length >= 3));
+    const segments = piecesByRing.reduce((sum, list) => sum + list.reduce((s, ring) => s + ring.length, 0), 0);
     if (segments <= maxSegments || tolerance >= MAX_TOLERANCE) break;
     tolerance = Math.min(MAX_TOLERANCE, tolerance * 1.35);
   }
+  // Straightening close thin rings independently can make neighbouring outlines cross each other:
+  // refine only the rings involved in a true inter-ring crossing, stopping before pushing past the SVG import limit.
+  const commandsOf = (list: readonly Point[][]) => list.reduce((sum, ring) => sum + ring.length + 1, 0);
+  let totalCommands = piecesByRing.reduce((sum, list) => sum + commandsOf(list), 0);
+  if (piecesByRing.length > 1 && totalCommands < MAX_REFINED_PATH_COMMANDS) {
+    const tolerances = rings.map(() => tolerance);
+    for (let round = 0; round < 10; round += 1) {
+      const flat: Point[][] = [];
+      const owners: number[] = [];
+      piecesByRing.forEach((list, owner) => {
+        for (const piece of list) {
+          flat.push(piece);
+          owners.push(owner);
+        }
+      });
+      const crossing = interRingCrossings(flat);
+      if (crossing.size === 0) break;
+      const toRefine = new Set<number>();
+      crossing.forEach((index) => toRefine.add(owners[index]));
+      const updates: Array<{ owner: number; tol: number; pieces: Point[][] }> = [];
+      let nextCommands = totalCommands;
+      for (const owner of toRefine) {
+        const next = tolerances[owner] > FIRST_TOLERANCE / 4 ? tolerances[owner] / 2 : 0;
+        if (next === tolerances[owner]) continue;
+        const pieces = (next > 0 ? simpleStraightenedRings(rings[owner], next) : pinchedApart(rings[owner])).filter((piece) => piece.length >= 3);
+        nextCommands += commandsOf(pieces) - commandsOf(piecesByRing[owner]);
+        updates.push({ owner, tol: next, pieces });
+      }
+      if (!updates.length || nextCommands > MAX_REFINED_PATH_COMMANDS) break;
+      for (const update of updates) {
+        tolerances[update.owner] = update.tol;
+        piecesByRing[update.owner] = update.pieces;
+      }
+      totalCommands = nextCommands;
+    }
+  }
+  const lines = piecesByRing.flat();
   if (!lines.length) throw new Error(RASTER_TRACE_EMPTY);
   return { rings: lines, width, height };
 }

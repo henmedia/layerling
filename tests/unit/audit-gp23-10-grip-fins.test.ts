@@ -30,7 +30,7 @@ function uiKeys(line: string): string[] {
 describe("audit gp23-10: grip fins paragraph in chapter 5 across all 27 languages", () => {
   it("has a translated grip fins paragraph between magnets and spotsPlace with English UI marks and numbers", () => {
     const enLines = readChapter05("en").replace(/\r\n/g, "\n").split("\n");
-    const enSnapLine = enLines.find((line) => line.includes("{{ui:split.connectors.snaps}}"));
+    const enSnapLine = enLines.find((line) => line.startsWith("{{ui:split.connectors.snaps}}"));
     expect(enSnapLine).toBeDefined();
     const expectedUiKeys = [...uiKeys(enSnapLine!)].sort();
     expect(expectedUiKeys).toEqual([
@@ -45,7 +45,8 @@ describe("audit gp23-10: grip fins paragraph in chapter 5 across all 27 language
     for (const language of LANGUAGES) {
       const lines = readChapter05(language).replace(/\r\n/g, "\n").split("\n");
       const magnetsIndex = lines.findIndex((line) => line.includes("{{ui:split.connectors.magnets}}"));
-      const snapsIndex = lines.findIndex((line) => line.includes("{{ui:split.connectors.snaps}}"));
+      // The paragraph of its own; a sentence before it may name the fins too.
+      const snapsIndex = lines.findIndex((line, index) => index > magnetsIndex && line.includes("{{ui:split.connectors.snaps}}"));
       const spotsIndex = lines.findIndex((line) => line.includes("{{ui:split.spotsPlace}}"));
 
       expect(magnetsIndex, `${language}: magnets paragraph`).toBeGreaterThan(-1);

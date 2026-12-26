@@ -3,10 +3,15 @@ import { bentTubeSettings, normalizeBentTubeInnerProfile } from "@/lib/bentTubeG
 import { bearingSizedPatch } from "@/lib/bearingGeometry";
 import { eggSizedPatch, isParametricEgg } from "@/lib/eggPlan";
 import { shapeBoxFrame } from "@/lib/boxFrame";
+import { arrowScaledPatch } from "@/lib/arrowShape";
+import { houseRoofScaledPatch } from "@/lib/houseRoof";
+import { profileBarScaledPatch } from "@/lib/profileBar";
+import { shapedScaledPatch } from "@/lib/shapedCylinder";
+import { starSettingsForSize } from "@/lib/starGeometry";
 import { shapePivotFromWorld, shapePivotWorld } from "@/lib/rotationPivot";
 import { PRESERVED_SHAPE_METADATA_KEYS } from "@/lib/shapeMetadataCarry";
 import { normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope, slopeAlongWidth } from "@/lib/slopeAlong";
-import { canonicalizeShape, hollowStretchSincePicture, keepsRoundFootprint, shapeHasTaper, shapeTaperDimensions, withHoleMode } from "@/lib/workplaneShapes";
+import { canonicalizeShape, hollowStretchSincePicture, keepsRoundFootprint, shapeDepth, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import type { EdgeTreatmentHistoryEntry, WorkplaneShape } from "@/types/layerling";
 
 export function edgeTreatmentAppliedFrame(shape: WorkplaneShape): NonNullable<EdgeTreatmentHistoryEntry["appliedFrame"]> {
@@ -261,6 +266,18 @@ function scaledRestoredParamsPatch(before: WorkplaneShape, stretch: { x: number;
   }
   if (before.extrudeTopOffsetX) patch.extrudeTopOffsetX = before.extrudeTopOffsetX * scaleX;
   if (before.extrudeTopOffsetZ) patch.extrudeTopOffsetZ = before.extrudeTopOffsetZ * scaleZ;
+  // Walls, heads, edges, bulges and points kept in millimetres stretch with the body, as in a stretched group
+  // (restoreGroupedChildren): it is drawn that way.
+  if (before.kind === "profileBar" && (Math.abs(scaleX - 1) > 1e-6 || Math.abs(scaleY - 1) > 1e-6)) Object.assign(patch, profileBarScaledPatch(before, scaleX, scaleY));
+  if (before.kind === "arrow" && (Math.abs(scaleX - 1) > 1e-6 || Math.abs(scaleZ - 1) > 1e-6)) Object.assign(patch, arrowScaledPatch(before, scaleX, scaleZ));
+  if (before.kind === "houseRoof") Object.assign(patch, houseRoofScaledPatch(before, scaleX, scaleZ, scaleY));
+  if (before.kind === "shapedCylinder") Object.assign(patch, shapedScaledPatch(before, scaleX, scaleZ, scaleY));
+  if (before.kind === "star") {
+    const [width, depth] = [shapeWidth(before), shapeDepth(before)];
+    // It becomes round at its larger side, also where only its depth was pulled.
+    const ownScaleZ = Number.isFinite(stretch.z) && stretch.z > 0 ? stretch.z : 1;
+    Object.assign(patch, starSettingsForSize({ ...before, width, depth }, width * scaleX, depth * ownScaleZ));
+  }
   if ((before.kind === "box" || before.kind === "roundedBox") && before.boxFrame) {
     const frame = shapeBoxFrame(before);
     if (frame) {

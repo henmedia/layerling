@@ -42,7 +42,7 @@
 
 - **いつもの感覚で組み立てる** – シェイプをプレートにドラッグし、穴に変え、グループ化し、整列し、ほかのパーツにスナップし、Alt を押しながらドラッグしてコピーします。必要なら正確なサイズと位置を入力でき、作業平面はどの面にも置け、シェイプはななめの面にも置けます。長いオブジェクト一覧はフォルダーで整理できます。
 - **エッジを仕上げる** – どのエッジも面取りやフィレットにでき、凹型フィレットでえぐることも、あとから変更や取り消しもできます。ジオメトリは正確なままです。
-- **描いて形にする** – 正確な長さと角度のスケッチを、押し出し、回転、スイープ、ロフトでボディにします。写真を線にトレースすることもできます。ボディを均一な壁に中空化し、平面で分割したり伸ばしたりでき、オフセット、打ち抜き、凸包、アダプター、ブーリアン交差もあります。
+- **描いて形にする** – 正確な長さと角度のスケッチを、押し出し、回転、スイープ、ロフトでボディにします。写真を線にトレースすることもできます。ボディを均一な壁に中空化し、平面で分割したり伸ばしたりでき、オフセット、打ち抜き、凸包、ブレンド、アダプター、ブーリアン交差もあります。
 - **ぴったり合うパーツ** – ねじ山（メートル、UNC/UNF、G、NPT）、ねじ、ナット、ねじ穴、ヒートセットインサートや磁石用の穴、はめ込み式、ラッチ式、パッキン付きのふた、そのままプリントできるヒンジとケーブルチェーン、歯車（ウォームとつづみ形ウォームホイールを含む）、GT2・V 溝・ローププーリー（任意でスラストリングや玉軸受座付き）、そして印刷前のすき間チェック。
 - **すぐ使える部品とツール** – 100 を超えるシェイプとツール：Gridfinity のビンとベースプレート、Raspberry Pi ボードとコネクターの切り欠き、ファン、ばね、花びん、穴パターンと表面テクスチャ、型、クッキー型、フレキシ人形、ネームタグ。
 - **きれいに印刷する** – 230 を超えるプリンターのビルドプレート、1 つのデザインに複数のプレート、マーク表示されるオーバーハング、薄い壁や浮いたパーツを見つけるプリントチェック、サポートリブ、多色プリント向けのペイント。
@@ -124,8 +124,8 @@ layerling を**更新**したいときは、いつでもまったく同じ行を
 手作業でやりたいですか？ PowerShell を開いて、次を実行します：
 
 ```powershell
-cd $env:USERPROFILE\layerling
-npm run dev
+cd -LiteralPath "$env:USERPROFILE\layerling"
+npm.cmd run dev
 ```
 
 それから自分で `http://127.0.0.1:3000/` を開きます。どちらの場合も、そのウィンドウで `Ctrl+C` を押すと止まります。
@@ -165,7 +165,7 @@ docker rm layerling
 docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails --restart unless-stopped ghcr.io/henmedia/layerling:latest
 ```
 
-`docker inspect layerling | grep image.version` で、コンテナーが実際にどのバージョンで動いているかがわかります。サーバーのストレージ用にフォルダーをマウントしていた場合は、同じ `-v` オプションをもう一度付けてください。
+`docker inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' layerling` で、コンテナーが実際にどのバージョンで動いているかがわかります。サーバーのストレージ用にフォルダーをマウントしていた場合は、同じ `-v` オプションをもう一度付けてください。
 
 イメージを自分でビルドするには、同梱の [`Dockerfile`](docker/Dockerfile) と [`compose.yml`](docker/compose.yml) を使います：
 
@@ -190,7 +190,7 @@ docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/
 
 **アプリとしてのインストールとオフラインでの利用には、https と静的エクスポートが必要です。** ブラウザーがアプリをインストールしてオフライン用に保持するのは、`https://` か `localhost` の場合だけです。ふつうの `http://192.168.x.x:3000` のアドレスでは、どちらも提案しません（そこでは layerling はインストールの案内を隠します）。https であっても、オフライン用のファイル（`sw.js`）が書き込まれるのは静的エクスポート（[静的ホスティング](#静的ホスティングweb-サーバー上のただのファイルとして)を参照）の中だけで、サーバー版を動かすこのイメージには含まれません。ネットワーク上でインストールとオフラインでの利用をするには、静的エクスポートを https で配信してください。コンテナーの前に https のアドレスを置くには、証明書（たとえば mkcert のもの）を付けた Caddy や nginx などのリバースプロキシを使います。
 
-イメージは本番モードで `node apps/web/server.js` を動かすので、オンにしない限り MCP ブリッジはそこではオフです（[NAS やサーバー上のコピーに AI クライアントからアクセスさせる](#nas-やサーバー上のコピーに-ai-クライアントからアクセスさせる)を参照）。共有のプロジェクトフォルダーを提供するには、書き込みのできるディレクトリをバインドし、`compose.yml` の `LAYERLING_SHARED_PROJECTS_DIR` に、それをマウントしたコンテナー内のパスを設定します。たとえば `./shared-projects:/shared-projects` と `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"` です（[ネットワーク上で共有するデザイン](#ネットワーク上で共有するデザイン)を参照）。コンテナーは番号 999 のユーザーで動くので、そのユーザーがフォルダーに書き込めなければなりません：`sudo chown 999:999 ./shared-projects` を実行するか、サービスに `user: "1000:1000"`（自分のユーザーとグループの番号。`id -u` と `id -g` でわかります）を追加して、コンテナーを自分として動かします。これをしないと、フォルダーはスタートページに表示されますが、そこには何も保存できません。変更したあとは `docker compose up -d` を実行してください：`docker compose restart` では古い設定のままです。`docker exec <container> printenv LAYERLING_SHARED_PROJECTS_DIR` で、使われている設定がわかります。
+イメージは本番モードで `node apps/web/server.js` を動かすので、オンにしない限り MCP ブリッジはそこではオフです（[NAS やサーバー上のコピーに AI クライアントからアクセスさせる](#nas-やサーバー上のコピーに-ai-クライアントからアクセスさせる)を参照）。共有のプロジェクトフォルダーを提供するには、書き込みのできるディレクトリをバインドし、`compose.yml` の `LAYERLING_SHARED_PROJECTS_DIR` に、それをマウントしたコンテナー内のパスを設定します。たとえば `./shared-projects:/shared-projects` と `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"` です（`docker/compose.yml` の相対パスは `compose.yml` の隣を基準に解決されるため、チェックアウト内では `./shared-projects` は `docker/shared-projects` を指します。[ネットワーク上で共有するデザイン](#ネットワーク上で共有するデザイン)を参照）。コンテナーは番号 999 のユーザーで動くので、そのユーザーがフォルダーに書き込めなければなりません：`sudo chown 999:999 docker/shared-projects` を実行するか、サービスに `user: "1000:1000"`（自分のユーザーとグループの番号。`id -u` と `id -g` でわかります）を追加して、コンテナーを自分として動かします。これをしないと、フォルダーはスタートページに表示されますが、そこには何も保存できません。変更したあとは `docker compose -f docker/compose.yml up -d` を実行してください：`docker compose -f docker/compose.yml restart` では古い設定のままです。`docker exec <container> printenv LAYERLING_SHARED_PROJECTS_DIR` で、使われている設定がわかります。
 
 すべてのデザインをそのフォルダーに置き、ブラウザーには何も置かないようにするには、独自の compose ファイルと、設定を確認し、フォルダーをバックアップし、失敗した更新をロールバックする更新用スクリプトの付いた、英語とドイツ語の完全なガイドがあります：[docs/docker](docs/docker/README.md)。Jürgen Keller が書いたものです。`LAYERLING_NEW_DESIGNS_ON_SERVER: "always"` にすると、デザインを作るものはすべてサーバーのフォルダーに入ります：タイル、ファイルを開くことや取り込むこと、バックアップの復元（フォルダーごと）、複製、履歴から取った状態です。スタートページの「新しいフォルダー」もサーバーのフォルダーを作ります。
 
@@ -482,7 +482,7 @@ Grok Build は xAI のコマンドラインツール（`grok`）で、プロジ�
 
 If a user gave you this repository and asked you to set up layerling so that they can build with you through MCP:
 
-1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
+1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `powershell -ExecutionPolicy Bypass -File scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
 2. Start layerling with `npm run dev` in that folder, as a process that keeps running in the background. It serves `http://127.0.0.1:3000/`, and you can only build while it runs.
 3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex and Antigravity use the templates in `docs/mcp/` and the sections above. Antigravity reads MCP servers only from its global `~/.gemini/config/mcp_config.json`, so the path there must be absolute.
 4. Install the skill from `docs/skills/layerling-mcp-skill` where your client looks for skills. Claude Code (`.claude/skills`) and Antigravity (`.agents/skills`) find the copies in the repo by themselves.
@@ -564,7 +564,7 @@ layerling は SketchForge-3D の改変版で、**GNU Affero General Public Licen
 （`AGPL-3.0-only`）。元のものと同じライセンスです。[LICENSE](LICENSE) を参照してください。
 
 layerling を改変し、改変版をネットワーク越しに人々に使わせる場合、ライセンスの第 13 条により、対応する
-ソースコードをその人たちに提供する必要があります。ダッシュボードには、まさにそのための **Source** リンクがあります：ビルド時に
+ソースコードをその人たちに提供する必要があります。ダッシュボードには、まさにそのための **GitHub** リンクがあります：ビルド時に
 `NEXT_PUBLIC_SOURCE_CODE_URL` に、そのビルドのもとになったソースの公開 URL を設定してください。
 
 英語点字グレード 2（UEB）の変換には [liblouis](https://github.com/liblouis/liblouis) 3.40.0（`apps/web/public/liblouis/` に改変なしで WebAssembly ビルドしたもの）を使用しており、**GNU Lesser General Public License v2.1 or later**（`LGPL-2.1-or-later`、`apps/web/public/liblouis/COPYING.LESSER` を参照）の下でライセンスされています。

@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { cameraSceneSpanOf, fitCameraDepthRange, pictureBounds } from "@/components/workplane/cameraRig";
 import { renderFrame } from "@/components/workplane/renderFrame";
-import { withColorPreviewSuspended } from "@/components/workplane/viewportShapeObjects";
+import { withLensCentred } from "@/components/workplane/viewCentre";
+import { applySectionClipping, overhangUniforms, RENDER_LAYER_PREVIEWS, withColorPreviewSuspended } from "@/components/workplane/viewportShapeObjects";
 import { RENDER_LAYER_HELPERS, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import { turnPictureSize, type TurnPictures } from "@/lib/turnRecording";
 
@@ -14,23 +15,75 @@ export function hideViewAids(state: ThreeState, camera: THREE.Camera, plate: boo
     state.cadFaceLayer ?? null,
     state.flushHatchLayer,
     state.helperLayer,
+    state.splitLayer ?? null,
     state.transformGuideLayer,
     state.moveDimensionLayer,
     state.originDimensionLayer,
     state.cornerRulerLayer,
     state.modifierLayer,
     state.sectionPlaneHelper,
+    state.scene.getObjectByName("FaceMarks") ?? null,
     plate ? null : state.workplaneLayer,
   ];
   const hidden = helpers.filter((object): object is THREE.Object3D => Boolean(object?.visible));
   hidden.forEach((object) => { object.visible = false; });
-  // Helpers drawn straight into the scene (the wrap card's cylinder, the previews) are on the helper layer.
+  // Helpers and tool previews drawn straight into the scene sit on the helper and preview layers.
   const helpersWereOn = camera.layers.isEnabled(RENDER_LAYER_HELPERS);
+  const previewsWereOn = camera.layers.isEnabled(RENDER_LAYER_PREVIEWS);
   camera.layers.disable(RENDER_LAYER_HELPERS);
+  camera.layers.disable(RENDER_LAYER_PREVIEWS);
   return () => {
     hidden.forEach((object) => { object.visible = true; });
     if (helpersWereOn) camera.layers.enable(RENDER_LAYER_HELPERS);
+    if (previewsWereOn) camera.layers.enable(RENDER_LAYER_PREVIEWS);
   };
+}
+
+/**
+ * For the design's own picture (its card, the server copy, the one in its file): the bodies whole and by themselves. The
+ * cut of the section view or the layer view with its face, the aids and the overhang stripes are only ways to look at
+ * it, and go; returns what brings them all back. Pictures asked for on purpose show the view as it stands.
+ */
+export function showWholeDesign(state: ThreeState) {
+  const cut = state.sectionPlane;
+  const lowerCut = state.renderer.clippingPlanes;
+  const overhangs = overhangUniforms.uOverhangOn.value;
+  const cutFace = state.sectionCapGroup?.visible ? state.sectionCapGroup : null;
+  const showAids = hideViewAids(state, state.camera, true);
+  let cutCleared = false;
+  let lowerCutCleared = false;
+  const restore = () => {
+    try {
+      if (cutFace) cutFace.visible = true;
+      overhangUniforms.uOverhangOn.value = overhangs;
+      try {
+        if (cutCleared) applySectionClipping(state, cut);
+      } finally {
+        if (lowerCutCleared) state.renderer.clippingPlanes = lowerCut;
+      }
+    } finally {
+      showAids();
+      state.needsRender = true;
+    }
+  };
+  try {
+    if (cut) {
+      cutCleared = true;
+      applySectionClipping(state, null);
+    }
+    lowerCutCleared = true;
+    state.renderer.clippingPlanes = [];
+    overhangUniforms.uOverhangOn.value = 0;
+    if (cutFace) cutFace.visible = false;
+  } catch (error) {
+    try {
+      restore();
+    } catch {
+      // View aids are back via restore's own finally; rethrow the original error.
+    }
+    throw error;
+  }
+  return restore;
 }
 
 /** The drawn target as picture rows from the top; WebGL counts them from the bottom. `pixels` is room to read into. */
@@ -39,6 +92,83 @@ export function readTargetUpright(renderer: THREE.WebGLRenderer, target: THREE.W
   renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels);
   const row = width * 4;
   for (let y = 0; y < height; y += 1) out.set(pixels.subarray((height - 1 - y) * row, (height - y) * row), y * row);
+}
+
+/**
+ * A clean picture of the view, as posted to a forum: only the bodies, optionally with the build plate,
+ * without handles, selection frames or guides, and optionally without a background. Drawn into its own
+ * higher-resolution target so the screen stays untouched.
+ */
+export function captureCleanImage(
+  state: ThreeState,
+  { plate = true, transparent = false, scale = 2 }: { plate?: boolean; transparent?: boolean; scale?: number } = {},
+): string {
+  const canvas = state.renderer.domElement;
+  const cssWidth = Math.max(1, canvas.clientWidth);
+  const cssHeight = Math.max(1, canvas.clientHeight);
+  const factor = Math.max(0.25, Math.min(scale, 4096 / Math.max(cssWidth, cssHeight)));
+  const width = Math.round(cssWidth * factor);
+  const height = Math.round(cssHeight * factor);
+  state.needsRender = true;
+  return withLensCentred(state.camera, canvas.clientWidth, canvas.clientHeight, () => withColorPreviewSuspended(state, () => {
+    const target = new THREE.WebGLRenderTarget(width, height, { samples: 4, stencilBuffer: true });
+    target.texture.colorSpace = THREE.SRGBColorSpace;
+    const background = state.scene.background;
+    let savedClear: { color: THREE.Color; alpha: number } | null = null;
+    let showAids: (() => void) | null = null;
+    let targetBound = false;
+    try {
+      showAids = hideViewAids(state, state.camera, plate);
+      if (transparent) {
+        const color = state.renderer.getClearColor(new THREE.Color());
+        const alpha = state.renderer.getClearAlpha();
+        state.scene.background = null;
+        state.renderer.setClearColor(0x000000, 0);
+        savedClear = { color, alpha };
+      }
+      fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
+      state.camera.updateMatrixWorld();
+      targetBound = true;
+      state.renderer.setRenderTarget(target);
+      renderFrame(state);
+      const pixels = new Uint8Array(width * height * 4);
+      const out = document.createElement("canvas");
+      out.width = width;
+      out.height = height;
+      const context = out.getContext("2d");
+      if (!context) return "";
+      const image = context.createImageData(width, height);
+      readTargetUpright(state.renderer, target, pixels, image.data);
+      // Blended over nothing, a see-through pixel (the plate, a smoothed
+      // edge) comes back with its colour already multiplied by its alpha -
+      // darker. A PNG wants the colour itself.
+      if (transparent) {
+        const data = image.data;
+        for (let index = 0; index < data.length; index += 4) {
+          const alpha = data[index + 3];
+          if (alpha === 0 || alpha === 255) continue;
+          data[index] = Math.min(255, Math.round(data[index] * 255 / alpha));
+          data[index + 1] = Math.min(255, Math.round(data[index + 1] * 255 / alpha));
+          data[index + 2] = Math.min(255, Math.round(data[index + 2] * 255 / alpha));
+        }
+      }
+      context.putImageData(image, 0, 0);
+      return out.toDataURL("image/png");
+    } finally {
+      showAids?.();
+      state.scene.background = background;
+      state.needsRender = true;
+      try {
+        if (targetBound) state.renderer.setRenderTarget(null);
+      } finally {
+        try {
+          if (savedClear) state.renderer.setClearColor(savedClear.color, savedClear.alpha);
+        } finally {
+          target.dispose();
+        }
+      }
+    }
+  }));
 }
 
 /**
@@ -94,21 +224,24 @@ export function openTurnPictures(state: ThreeState, side: number, onlyIds?: read
       const { head } = state.lights;
       const lightHome = head.parent;
       const targetBefore = state.renderer.getRenderTarget();
-      const showAids = hideViewAids(state, camera, false);
+      let showAids: (() => void) | null = null;
+      let targetBound = false;
       try {
+        showAids = hideViewAids(state, camera, false);
         camera.add(head, head.target);
         state.scene.add(camera);
         camera.updateMatrixWorld();
+        targetBound = true;
         state.renderer.setRenderTarget(target);
         renderFrame({ renderer: state.renderer, scene: state.scene, camera, shapeLayer: state.shapeLayer, shapeRecords: state.shapeRecords, sectionPlane: state.sectionPlane });
         readTargetUpright(state.renderer, target, pixels, image.data);
       } finally {
-        state.renderer.setRenderTarget(targetBefore);
         state.scene.remove(camera);
         if (lightHome) lightHome.add(head, head.target);
         else camera.remove(head, head.target);
-        showAids();
+        showAids?.();
         state.needsRender = true;
+        if (targetBound) state.renderer.setRenderTarget(targetBefore);
       }
       context.putImageData(image, 0, 0);
       return image;

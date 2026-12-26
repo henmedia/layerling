@@ -681,17 +681,27 @@ async function isStill(file: LylFileHandle, seen: File) {
   return now !== null && now.size === seen.size && now.lastModified === seen.lastModified;
 }
 
-/** The names in the backup folder, and which of those `ours` picks out are empty files (a write that never ended). */
+/** The names in the backup folder, which of `ours` are empty files, and each non-empty file's UTC `lastModified`. */
 export async function folderNames(folder: DirectoryHandle, ours: (fileName: string) => boolean) {
   const names: string[] = [];
   const empty = new Set<string>();
-  if (!folder.keys) return { names, empty };
+  const modifiedAt = new Map<string, number>();
+  if (!folder.keys) return { names, empty, modifiedAt };
   for await (const entry of folder.keys()) names.push(entry);
   for (const fileName of names.filter(ours)) {
-    const size = await folder.getFileHandle(fileName).then((handle) => handle.getFile()).then((file) => file.size).catch(() => null);
-    if (size === 0) empty.add(fileName);
+    const file = await folder.getFileHandle(fileName).then((handle) => handle.getFile()).catch(() => null);
+    // An entry that cannot be read (locked by another tab/scanner or removed mid-scan) is not a verified copy:
+    // treat it like an empty file so it neither claims a kept slot nor gets deleted nor drops mtime ordering.
+    if (!file) {
+      empty.add(fileName);
+      continue;
+    }
+    if (file.size === 0) empty.add(fileName);
+    else if (typeof file.lastModified === "number" && Number.isFinite(file.lastModified) && file.lastModified > 0) {
+      modifiedAt.set(fileName, file.lastModified);
+    }
   }
-  return { names, empty };
+  return { names, empty, modifiedAt };
 }
 
 async function writeIntoBackupFolder(name: string, kind: FileBackupKind, bytes: Uint8Array, at: Date, keep: number, guard: GiveUp = { gaveUp: false }): Promise<FolderOutcome> {
@@ -699,14 +709,15 @@ async function writeIntoBackupFolder(name: string, kind: FileBackupKind, bytes: 
   if (!folder) return "none";
   try {
     if (folder.queryPermission && (await folder.queryPermission({ mode: "readwrite" })) !== "granted") return "noPermission";
-    await writeBackupFile(folder, folderBackupName(name, at, kind), bytes, guard);
+    const written = folderBackupName(name, at, kind);
+    await writeBackupFile(folder, written, bytes, guard);
     if (guard.gaveUp) return "failed";
     // Only names this pattern made are counted and removed; anything else in the folder stays, and an empty file
     // keeps no place.
     if (folder.keys) {
       try {
-        const { names, empty } = await folderNames(folder, (fileName) => isFolderBackupOf(fileName, name, kind));
-        for (const old of folderBackupsToRemove(names, name, kind, keep, empty)) {
+        const { names, empty, modifiedAt } = await folderNames(folder, (fileName) => isFolderBackupOf(fileName, name, kind));
+        for (const old of folderBackupsToRemove(names, name, kind, keep, empty, written, modifiedAt)) {
           if (guard.gaveUp) return "failed";
           await folder.removeEntry(old).catch(() => undefined);
         }
@@ -739,14 +750,15 @@ export async function writeFullBackupIntoFolder(zip: Blob, at: Date = new Date()
     if (!folder) return "none";
     try {
       if (folder.queryPermission && (await folder.queryPermission({ mode: "readwrite" })) !== "granted") return "noPermission";
-      await writeBackupFile(folder, fullBackupFolderName(at, complete), zip, guard);
+      const written = fullBackupFolderName(at, complete);
+      await writeBackupFile(folder, written, zip, guard);
       if (guard.gaveUp) return "failed";
       // Only names this pattern made are counted and removed; anything else in the folder stays, and an empty file
       // keeps no place.
       if (folder.keys) {
         try {
-          const { names, empty } = await folderNames(folder, isFullBackupFolderName);
-          for (const old of fullBackupsToRemove(names, undefined, empty)) {
+          const { names, empty, modifiedAt } = await folderNames(folder, isFullBackupFolderName);
+          for (const old of fullBackupsToRemove(names, undefined, empty, written, modifiedAt)) {
             if (guard.gaveUp) return "failed";
             await folder.removeEntry(old).catch(() => undefined);
           }

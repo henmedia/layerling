@@ -11,7 +11,7 @@ layerling je program za konstruiranje za 3D-tisk, ki teče kar v brskalniku. Del
 
 Odpri [layerling.com](https://layerling.com/). Na začetni strani klikni {{ui:dashboard.createDesign}}. Odpre se urejevalnik s prazno delovno ravnino, mrežo, na kateri nastane vse.
 
-Če že imaš datoteko, ki jo želiš urejati naprej, izberi {{ui:dashboard.importGeometry}}. To deluje z načrti programa layerling (`.lyl`) prav tako kot z datotekami STL, OBJ, 3MF, STEP ali SVG. Datoteko lahko tudi povlečeš iz upravitelja datotek na začetno stran.
+Če že imaš datoteko, ki jo želiš urejati naprej, izberi {{ui:dashboard.importGeometry}}. To deluje z načrti programa layerling (`.lyl`) prav tako kot z datotekami STL, OBJ, 3MF, STEP, SVG, DXF, PNG ali JPG. Datoteko lahko tudi povlečeš iz upravitelja datotek na začetno stran.
 
 Vsi tvoji načrti se pozneje pojavijo na začetni strani s sličico predogleda. Shranjeni so v pomnilniku brskalnika in se ob vsaki spremembi samodejno shranijo. Zato gumba za shranjevanje ni. **layerling ne prevzema odgovornosti za načrte, shranjene v brskalniku.** Brskalnik lahko odpove ali pa posodobitev brskalnika povzroči težave, zato načrte od časa do časa varnostno kopiraj z {{ui:dashboard.backupAll}} na začetni strani ali jih shrani kot datoteke. Varnostno kopijo vrneš z {{ui:dashboard.restoreBackup}}. Kako načrte spraviš v datoteko in jih deliš z drugimi, piše v poglavju [Datoteke in shranjevanje](chapter:datoteke-in-shranjevanje). Če želiš opomnik, v nastavitvah (zobnik v naslovni vrstici) vklopi {{ui:workspace.confirmTabClose}}: brskalnik potem vpraša, preden se zavihek z odprtim načrtom zapre ali osveži. Nastavitev velja za vsak načrt v tem brskalniku.
 
@@ -38,7 +38,7 @@ Z miško se ustavi nad gumbom in videl boš njegovo ime. Če nisi prepričan, ka
 
 ### Izbriši
 
-{{ui:common.delete}} ([[Delete]]) odstrani izbrane oblike. {{ui:editor.tool.undo}} jih vrne.
+{{ui:common.delete}} ([[Del]]) odstrani izbrane oblike. {{ui:editor.tool.undo}} jih vrne.
 
 ### Razdruži
 
@@ -62,7 +62,7 @@ Ime projekta ({{ui:confirm.projectName}}) je čisto na vrhu. Klikni nanj, vpiši
 
 ### Možnosti vidnosti
 
-{{ui:editor.visibilityOptions}}, puščica ob ikoni očesa, vsebuje, kar lahko prikažeš ali skriješ: seznam objektov, vse skrito, opombe in previse tiska. Več v poglavju [Izbiranje in razporejanje](chapter:izbiranje-in-razporejanje).
+{{ui:editor.visibilityOptions}}, puščica ob ikoni očesa, vsebuje, kar lahko prikažeš ali skriješ: seznam objektov, vse skrito, vse razen izbora ({{ui:contextMenu.hideOthers}}), opombe in previse tiska. Več v poglavju [Izbiranje in razporejanje](chapter:izbiranje-in-razporejanje).
 
 ### Skrij izbrano
 
@@ -86,7 +86,7 @@ Stikalo **mm | in** ob {{ui:inspector.snapGrid}} spremeni enoto, mrežo plošče
 
 ### Noga okna
 
-Na dnu okna: {{ui:dashboard.sponsor}} vodi na stran, kjer lahko podpreš projekt; {{ui:dashboard.userGuide}} odpre ta priročnik; {{ui:dashboard.forum}} vodi na mesto za vprašanja, zamisli in poročila o napakah (razprave na GitHubu, v nemščini forum drucktipps3d); {{ui:editor.bugReport}} naredi ZIP za poročilo o napaki; {{ui:dashboard.projectOnGitHub}} vodi do projekta na GitHubu, številka različice pa odpre opombe ob izdaji. Povezavi na podatke o ponudniku in na varstvo zasebnosti pripadata tistemu, ki upravlja kopijo layerlinga, ki jo uporabljaš. Na začetni strani {{ui:dashboard.shortcutsLink}} odpre seznam bližnjic na tipkovnici, kolofon in pravilnik o zasebnosti pa sta v majhni vrstici spodaj, ob opombi o blagovni znamki.
+Na dnu okna: {{ui:dashboard.sponsor}} vodi na stran, kjer lahko podpreš projekt; {{ui:dashboard.userGuide}} odpre ta priročnik; {{ui:dashboard.faq}} v njem odpre stran s pogostimi vprašanji; {{ui:dashboard.forum}} vodi na mesto za vprašanja, zamisli in poročila o napakah (razprave na GitHubu, v nemščini forum drucktipps3d); **Facebook** vodi do tamkajšnje skupine uporabnikov; {{ui:editor.bugReport}} naredi ZIP za poročilo o napaki; **GitHub** vodi do projekta na GitHubu, številka različice pa odpre opombe ob izdaji. Povezavi na podatke o ponudniku in na varstvo zasebnosti pripadata tistemu, ki upravlja kopijo layerlinga, ki jo uporabljaš. Na začetni strani {{ui:dashboard.shortcutsLink}} odpre seznam bližnjic na tipkovnici, kolofon in pravilnik o zasebnosti pa sta v majhni vrstici spodaj, ob opombi o blagovni znamki.
 
 ### Način osredotočenja
 

@@ -497,6 +497,15 @@ export function FavoriteContextMenu({ menu, favorites, onClose }: { menu: Favori
       window.removeEventListener("blur", onClose);
     };
   }, [before, onClose]);
+  useEffect(() => {
+    const menuEl = ref.current;
+    return () => {
+      const now = document.activeElement;
+      if (before?.isConnected && (!now || now === document.body || menuEl?.contains(now))) {
+        before.focus({ preventScroll: true });
+      }
+    };
+  }, [before]);
   const isFavorite = favorites.ids.includes(menu.id);
   const index = favorites.ids.indexOf(menu.id);
   const upright = favorites.floating && favoriteColumns(favorites.columns, favorites.ids.length) === 1;

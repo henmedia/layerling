@@ -90,7 +90,7 @@ Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-w
 
 ### Gibt es eine App zum Herunterladen?
 
-layerling wird aus dem Browser heraus installiert: Es hat dann ein eigenes Symbol und ein eigenes Fenster und startet ohne Netz. Ein Installationsprogramm zum Herunterladen gibt es nicht, und es wird auch keines für Windows, macOS, iOS, iPadOS, Linux oder ein anderes System geben: Die Browser-Version läuft schon auf fast jeder Plattform, für jedes System müsste bei jedem Update eine eigene Version neu gebaut werden, das kostet Geld, und Apps für Apple-Geräte lassen sich nur auf Apple-Geräten bauen. Solche Versionen brächten weder bei der Geschwindigkeit noch bei der Sicherheit oder sonst irgendeinen Vorteil, eher das Gegenteil: Sie brächten zusätzlichen Ballast mit, weil jede einen eigenen Webserver mitliefern müsste. Das Original gibt es nur auf layerling.com. **Lade kein „layerling“-Installationsprogramm für irgendein System von einer anderen Seite herunter und führe keines aus:** Es stammt nicht von layerling und kann Schadsoftware enthalten. Um auf der sicheren Seite zu sein, beziehe layerling immer nur von layerling.com. Für eine eigene Kopie gibt es einen Schnellstart für Windows und ein Docker-Image.
+layerling wird aus dem Browser heraus installiert: Es hat dann ein eigenes Symbol und ein eigenes Fenster und startet ohne Netz. Ein Installationsprogramm zum Herunterladen gibt es nicht, und es wird auch keines für Windows, macOS, iOS, iPadOS, Linux oder ein anderes System geben: Die Browser-Version läuft schon auf fast jeder Plattform, für jedes System müsste bei jedem Update eine eigene Version neu gebaut werden, das kostet Geld, und Apps für Apple-Geräte lassen sich nur auf Apple-Geräten bauen. Solche Versionen brächten weder bei der Geschwindigkeit noch bei der Sicherheit oder sonst irgendeinen Vorteil, eher das Gegenteil: Sie brächten zusätzlichen Ballast mit, weil jede einen eigenen Webserver mitliefern müsste. Das Original gibt es nur auf layerling.com. **Lade kein „layerling“-Installationsprogramm für irgendein System von einer anderen Seite herunter und führe keines aus:** Es stammt nicht von layerling und kann Schadsoftware enthalten. Um auf der sicheren Seite zu sein, beziehe layerling immer nur von layerling.com. Für eine eigene Kopie gibt es einen Schnellstart für Windows, einen für den Mac und ein Docker-Image.
 
 Mehr dazu: [Als App installieren](chapter:offline-und-installieren#als-app-installieren) und [Selbst betreiben](chapter:offline-und-installieren#selbst-betreiben)
 
@@ -314,7 +314,7 @@ Mehr dazu: [Flächen löschen](chapter:kanten-und-aushoehlen#flaechen-loeschen) 
 
 ### Wie runde ich die Ecken eines Quaders oder einer Platte ab?
 
-Für ein neues Teil nimm {{ui:shape.roundedBox}} aus {{ui:library.section.basic}} statt {{ui:shape.box}}. {{ui:prop.cornerFillet}} in den Eigenschaften oder der Punkt am Modell stellt den Radius der vier senkrechten Ecken ein, und sie bleiben rund, wenn du die Größe änderst. {{ui:prop.topBottomFillet}} rundet auch die Kanten oben und unten; für eine flache Platte lass es auf 0. Bei einem Körper, den es schon gibt: wähle ihn, klicke {{ui:editor.tool.fillet}}, dann {{ui:edge.verticalEdges}}, stelle die Größe ein und klicke {{ui:edge.apply}}.
+Für ein neues Teil nimm {{ui:shape.roundedBox}} aus {{ui:library.section.basic}} oder einen {{ui:shape.box}}, der dazu wird, sobald du ihn rundest. {{ui:prop.cornerFillet}} in den Eigenschaften oder der Punkt am Modell stellt den Radius der vier senkrechten Ecken ein, und sie bleiben rund, wenn du die Größe änderst. {{ui:prop.topBottomFillet}} rundet auch die Kanten oben und unten; für eine flache Platte lass es auf 0. Bei einem Körper, den es schon gibt: wähle ihn, klicke {{ui:editor.tool.fillet}}, dann {{ui:edge.verticalEdges}}, stelle die Größe ein und klicke {{ui:edge.apply}}.
 
 Mehr dazu: [Kanten fasen und verrunden](chapter:kanten-und-aushoehlen#kanten-fasen-und-verrunden)
 
@@ -446,7 +446,7 @@ Mehr dazu: [Muster: Reihe und Kreis](chapter:auswaehlen-und-anordnen#muster-reih
 
 ### Wie wähle ich, welche Hälfte beim Teilen die Zapfen bekommt?
 
-Bei {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} und {{ui:split.connectors.dovetail}} sitzen Zapfen, Kragen oder Feder immer auf der Hälfte hinter dem Pfeil der Schnittebene (der Minus-Hälfte), und Löcher, Aussparung oder Nut in der Hälfte, auf die der Pfeil zeigt (der Plus-Hälfte). Klicke im Fenster {{ui:split.title}} auf {{ui:split.swapSides}}, um die Ebene an Ort und Stelle um 180° zu drehen – die Hälften tauschen die Rollen, ohne dass der Schnitt sich verschiebt. Ein Schwalbenschwanz tauscht sie bei einem Schnitt von selbst, wenn die Minus-Hälfte für mehr seiner Nuten Platz hat als die Plus-Hälfte, etwa bei einem Teil, das nur auf einer Seite des Schnitts verdickt ist; so behält jeder Schnitt seine Leisten.
+Bei {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} und {{ui:split.connectors.snaps}} sitzen Zapfen, Kragen, Feder oder Finnen immer auf der Hälfte hinter dem Pfeil der Schnittebene (der Minus-Hälfte), und Löcher, Aussparung, Nut oder Schlitz in der Hälfte, auf die der Pfeil zeigt (der Plus-Hälfte). Klicke im Fenster {{ui:split.title}} auf {{ui:split.swapSides}}, um die Ebene an Ort und Stelle um 180° zu drehen – die Hälften tauschen die Rollen, ohne dass der Schnitt sich verschiebt. Ein Schwalbenschwanz tauscht sie bei einem Schnitt von selbst, wenn die Minus-Hälfte für mehr seiner Nuten Platz hat als die Plus-Hälfte, etwa bei einem Teil, das nur auf einer Seite des Schnitts verdickt ist; so behält jeder Schnitt seine Leisten.
 
 Mehr dazu: [Teilen](chapter:koerper-und-aussparungen#teilen)
 
@@ -496,7 +496,7 @@ Mehr dazu: [Exportieren](chapter:dateien-und-speichern#exportieren)
 
 ### Mein 3MF öffnet sich im Slicer auf einer Platte. Wie bekomme ich eine Platte je Teil?
 
-Das 3MF von layerling enthält keine eigenen Platten: Bambu Studio und OrcaSlicer lesen die Platten aus einem 3MF nur zusammen mit dessen Projekteinstellungen, und die würden deine eigenen Drucker-, Filament- und Prozessprofile ersetzen, deshalb lässt der Export sie weg. Drücke nach dem Öffnen im Slicer **Anordnen** (Arrange, A): Teile, die den größten Teil des Druckbetts brauchen, kommen je eines auf eine Platte. Oder wähle im Export unter {{ui:export.plates}} {{ui:export.platesEach}}: Du bekommst eine ZIP-Datei mit einem 3MF je Platte.
+Das 3MF von layerling enthält keine eigenen Platten: Bambu Studio und OrcaSlicer lesen die Platten aus einem 3MF nur zusammen mit dessen Projekteinstellungen, und die würden deine eigenen Drucker-, Filament- und Prozessprofile ersetzen, deshalb lässt der Export sie weg. Drücke nach dem Öffnen im Slicer **Anordnen** (Arrange, A): Teile, die den größten Teil des Druckbetts brauchen, kommen je eines auf eine Platte. Oder wähle im Export unter {{ui:export.plates}} {{ui:export.platesEach}}: Du bekommst eine ZIP-Datei mit einem 3MF je Platte, mit {{ui:export.saveToShared}} die einzelnen Dateien im Serverordner.
 
 Mehr dazu: [Exportieren](chapter:dateien-und-speichern#exportieren)
 

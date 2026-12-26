@@ -11,7 +11,7 @@ layerling on suoraan selaimessa toimiva suunnitteluohjelma 3D-tulostukseen. Rake
 
 Avaa [layerling.com](https://layerling.com/). Napsauta aloitussivulla painiketta {{ui:dashboard.createDesign}}. Editori avautuu tyhjän työtason kanssa – se on ruudukko, jolla kaikki muotoutuu.
 
-Jos sinulla on jo tiedosto, jolla haluat jatkaa, valitse toiminto {{ui:dashboard.importGeometry}}. Se toimii sekä layerling-suunnitelmien (`.lyl`) että STL-, OBJ-, 3MF-, STEP- ja SVG-tiedostojen kanssa. Voit myös vetää tiedoston tiedostonhallinnasta aloitussivulle.
+Jos sinulla on jo tiedosto, jolla haluat jatkaa, valitse toiminto {{ui:dashboard.importGeometry}}. Se toimii sekä layerling-suunnitelmien (`.lyl`) että STL-, OBJ-, 3MF-, STEP-, SVG-, DXF-, PNG- ja JPG-tiedostojen kanssa. Voit myös vetää tiedoston tiedostonhallinnasta aloitussivulle.
 
 Kaikki suunnitelmasi näkyvät myöhemmin aloitussivulla esikatselukuvan kera. Ne pysyvät selaimesi tallennustilassa ja tallentuvat automaattisesti jokaisen muutoksen jälkeen, joten tallennuspainiketta ei ole. **layerling ei vastaa selaimessa säilytettävistä suunnitelmista.** Selain voi kaatua tai selaimen päivitys voi aiheuttaa ongelmia, joten varmuuskopioi suunnitelmasi ajoittain aloitussivun toiminnolla {{ui:dashboard.backupAll}} tai tallenna ne tiedostoina. Varmuuskopion palautat toiminnolla {{ui:dashboard.restoreBackup}}. Suunnitelmien pakkaaminen tiedostoon ja jakaminen eteenpäin käsitellään luvussa [Tiedostot ja tallentaminen](chapter:files-and-saving). Jos kaipaat muistutusta, ota asetuksissa (otsikkorivin hammasratas) käyttöön valinta {{ui:workspace.confirmTabClose}}: selain kysyy tällöin vahvistuksen, ennen kuin avoinna olevan suunnitelman sisältävä välilehti suljetaan tai ladataan uudelleen. Asetus koskee jokaista tämän selaimen suunnitelmaa.
 
@@ -62,7 +62,7 @@ Suunnitelman nimi ({{ui:confirm.projectName}}) on aivan ylhäällä. Napsauta si
 
 ### Näkyvyysasetukset
 
-{{ui:editor.visibilityOptions}}, eli silmäkuvakkeen vieressä oleva nuoli, sisältää kaiken näytettävän ja piilotettavan: kohdeluettelon, kaikki piilottamasi kohteet, muistiinpanot ja tulosteen ylitykset. Lue lisää luvusta [Valinta ja järjestäminen](chapter:select-and-arrange).
+{{ui:editor.visibilityOptions}}, eli silmäkuvakkeen vieressä oleva nuoli, sisältää kaiken näytettävän ja piilotettavan: kohdeluettelon, kaikki piilottamasi kohteet, kaiken muun paitsi valinnan ({{ui:contextMenu.hideOthers}}), muistiinpanot ja tulosteen ylitykset. Lue lisää luvusta [Valinta ja järjestäminen](chapter:select-and-arrange).
 
 ### Piilota valitut
 
@@ -86,7 +86,7 @@ Kohdan {{ui:inspector.snapGrid}} vieressä oleva **mm | in** -kytkin vaihtaa tä
 
 ### Alatunniste
 
-Ikkunan alareunassa: {{ui:dashboard.sponsor}} vie sivulle, jolla voit tukea projektia; {{ui:dashboard.userGuide}} avaa tämän oppaan; {{ui:dashboard.forum}} vie kysymysten, ideoiden ja virheilmoitusten keskustelupaikkaan (GitHub-keskusteluihin, saksaksi drucktipps3d-foorumille); {{ui:editor.bugReport}} luo ZIP-paketin virheilmoitusta varten; {{ui:dashboard.projectOnGitHub}} vie GitHub-projektiin, ja versionumero avaa julkaisutiedot. Oikeudellisiin tietoihin ja tietosuojaselosteeseen johtavat linkit kuuluvat sille, joka ylläpitää käyttämääsi layerling-asennusta. Aloitussivulla {{ui:dashboard.shortcutsLink}} avaa pikanäppäinten luettelon, ja julkaisijatiedot ja tietosuojaseloste ovat pienellä rivillä alla, tavaramerkkihuomautuksen vieressä.
+Ikkunan alareunassa: {{ui:dashboard.sponsor}} vie sivulle, jolla voit tukea projektia; {{ui:dashboard.userGuide}} avaa tämän oppaan; {{ui:dashboard.faq}} avaa sen usein kysyttyjen kysymysten sivun; {{ui:dashboard.forum}} vie kysymysten, ideoiden ja virheilmoitusten keskustelupaikkaan (GitHub-keskusteluihin, saksaksi drucktipps3d-foorumille); **Facebook** vie sikäläiseen käyttäjäryhmään; {{ui:editor.bugReport}} luo ZIP-paketin virheilmoitusta varten; **GitHub** vie GitHub-projektiin, ja versionumero avaa julkaisutiedot. Oikeudellisiin tietoihin ja tietosuojaselosteeseen johtavat linkit kuuluvat sille, joka ylläpitää käyttämääsi layerling-asennusta. Aloitussivulla {{ui:dashboard.shortcutsLink}} avaa pikanäppäinten luettelon, ja julkaisijatiedot ja tietosuojaseloste ovat pienellä rivillä alla, tavaramerkkihuomautuksen vieressä.
 
 ### Keskittymistila
 

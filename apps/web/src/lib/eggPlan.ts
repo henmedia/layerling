@@ -687,3 +687,30 @@ export function eggSizedPatch(shape: WorkplaneShape, patch: Partial<WorkplaneSha
   const box = eggFootprint({ ...shape, ...sized });
   return { ...patch, ...sized, ...box, size: Math.max(box.width, box.depth) };
 }
+
+/**
+ * Scales `eggWidth` and `eggHeight` together when one of them changes with "Keep proportions" on
+ * (stopping where either reaches its own limit so the egg keeps its ratio).
+ */
+export function eggProportionPatch(fields: EggFields, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  const changed = (["eggWidth", "eggHeight"] as const).filter(
+    (key) => typeof patch[key] === "number" && Number.isFinite(patch[key]),
+  );
+  if (changed.length !== 1) return patch;
+  const now = eggSize(fields);
+  const asked = changed[0] === "eggWidth"
+    ? (patch.eggWidth as number) / now.width
+    : (patch.eggHeight as number) / now.height;
+  if (!Number.isFinite(asked) || asked <= 0) return patch;
+  const jointed = hasJoint(normalizeEggParts(fields.eggParts));
+  const minW = jointed ? MIN_EGG_HALVES_WIDTH : MIN_EGG_SIZE;
+  const minH = jointed ? MIN_EGG_HALVES_HEIGHT : MIN_EGG_SIZE;
+  const minFactor = Math.min(1, Math.max(minW / now.width, minH / now.height));
+  const maxFactor = Math.max(1, Math.min(MAX_EGG_SIZE / now.width, MAX_EGG_SIZE / now.height));
+  const factor = clamp(asked, minFactor, maxFactor);
+  return {
+    ...patch,
+    eggWidth: clamp(Math.round(now.width * factor * 1e6) / 1e6, minW, MAX_EGG_SIZE),
+    eggHeight: clamp(Math.round(now.height * factor * 1e6) / 1e6, minH, MAX_EGG_SIZE),
+  };
+}

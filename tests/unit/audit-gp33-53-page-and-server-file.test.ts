@@ -1292,6 +1292,31 @@ describe("Audit gp33-53: a server design taken into the browser", () => {
     expect((await keptVersions()).sort()).toEqual([`${COPY}: a30 [] []`, "Part: a50 [] []"]);
     expect(said()).toContain(t("notice.ownVersionKept", { name: "Part", copy: COPY }));
   });
+
+  // Audit gp35-65: the list takes the copy and refuses the design a moment later: the version of here is only in that copy.
+  it("with bodies changed on both sides and the list of designs refused after the copy: the copy stays", async () => {
+    await openStartPage();
+    await openCard();
+    server.refuse = offline;
+    await width(30);
+    await finish();
+    await reload();
+    await elsewhere((held) => { held.shapes[0] = { ...held.shapes[0], width: 50 }; });
+    const store = Storage.prototype.setItem;
+    let lists = 0;
+    const refusing = vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
+      if (key === "layerling.projects" && value.includes(COPY) && (lists += 1) > 1) throw new DOMException("full", "QuotaExceededError");
+      store.call(this, key, value);
+    });
+    try {
+      await expect(take()).rejects.toThrow(t("notice.projectListSaveFailed"));
+    } finally {
+      refusing.mockRestore();
+    }
+    expect(lists).toBeGreaterThan(1);
+    expect(await keptVersions()).toContain(`${COPY}: a30 [] []`);
+    expect(said()).toContain(t("notice.ownVersionKept", { name: "Part", copy: COPY }));
+  });
 });
 
 /*

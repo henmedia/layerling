@@ -274,14 +274,17 @@ describe("colour preview on swatch hover (Discussion #2917)", () => {
 
   it("suspends colour preview in all canvas, thumbnail and MCP capture helpers", () => {
     const viewport = readFileSync("apps/web/src/components/WorkplaneViewport.tsx", "utf8");
+    const turnPictures = readFileSync("apps/web/src/components/workplane/turnPictures.ts", "utf8");
     const captureCanvas = viewport.slice(viewport.indexOf("window.layerlingCaptureCanvas ="), viewport.indexOf("const takeDesignPicture ="));
     const designPicture = viewport.slice(viewport.indexOf("const takeDesignPicture ="), viewport.indexOf("window.layerlingCaptureCanvasAsync ="));
     const captureView = viewport.slice(viewport.indexOf("window.layerlingCaptureView ="), viewport.indexOf("window.layerlingCaptureImage ="));
     const captureImage = viewport.slice(viewport.indexOf("window.layerlingCaptureImage ="), viewport.indexOf("perfRef.current.lastSample ="));
+    const cleanImage = turnPictures.slice(turnPictures.indexOf("export function captureCleanImage"), turnPictures.indexOf("export function openTurnPictures"));
 
     expect(captureCanvas).toContain("withColorPreviewSuspended");
     expect(designPicture).toContain("withColorPreviewSuspended");
     expect(captureView).toContain("withColorPreviewSuspended");
-    expect(captureImage).toContain("withColorPreviewSuspended");
+    expect(captureImage).toContain("captureCleanImage(state, options)");
+    expect(cleanImage).toContain("withColorPreviewSuspended");
   });
 });

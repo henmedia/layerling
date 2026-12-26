@@ -193,6 +193,11 @@ export function getLanguage(): Language {
   return current;
 }
 
+/** The language currently active or being loaded. */
+export function getRequestedLanguage(): Language {
+  return requested;
+}
+
 /** The language the person chose themselves in this visit, or null (Antigravity round 33). */
 let chosen: Language | null = null;
 

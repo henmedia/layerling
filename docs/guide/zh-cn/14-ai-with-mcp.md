@@ -109,12 +109,12 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_place_on_face` | 把对象放到另一个对象的某个面上，斜面也可以，如同 C 键 |
 | `layerling_perforate_face` | 在平面上或绕圆柱、圆管、孔的侧壁切出孔阵列；孔仍作为孔与实体分组在一起 |
 | `layerling_thread_insert` | 在平面上或圆柱、圆管的外侧壁上做出热熔螺纹嵌件的孔（M2 至 M8、1/4-20 或自定义尺寸），事先检查孔旁的壁厚和孔后的深度是否足够；孔仍作为孔与实体分组在一起 |
-| `layerling_magnet_pocket` | 在平面或圆柱、圆管外壁上为圆形磁铁（2 × 1 到 12 × 3 毫米或自定义尺寸）挖槽，下方带较窄的胶槽，检查方式相同，并在此处贴合的零件上正对着挖同样的槽；每个槽都是与零件编组的孔 |
+| `layerling_magnet_pocket` | 在平面或圆柱、圆管外壁上为圆形磁铁（2 × 1 到 12 × 3 毫米或自定义尺寸）挖槽，下方带较窄的胶槽，检查方式相同，并在此处贴合的零件上正对着挖同样的槽；每个槽都是与零件分组的孔 |
 | `layerling_sweep_sketch` | 沿一条由点构成的路径拉出矩形或圆形截面，成为一个精确实体；闭合路径会形成圆环 |
 | `layerling_push_face` | 把平面推出，或在其中挖出凹槽，也可同时处理同一实体的多个面（`targetFaces`），可设置距边缘的内缩和圆角半径；新部分是一个与实体分组的草图实体，使用 `separate` 时则为独立的自由实体 |
 | `layerling_paint` | 为多色打印给实体的部分表面上自己的颜色（上色）：把面填充到锐利边缘、圆斑、沿路径的画笔笔触、某一高度的水平带、在平面视图中画的套索，或填补零散小缝隙；橡皮擦、全部清除；随实体保存，并在 3MF 中写成已上色的面 |
 | `layerling_support_rib` | 在以一条棱边倾斜打印的零件下表面下方立一条薄支撑肋，带一层高的连接桥（支撑肋） |
-| `layerling_stencil_bridges` | 用与板组合在一起、宽度和高度可设的连接桥固定文字穿透的板中会掉出的部分（模板连接桥） |
+| `layerling_stencil_bridges` | 用与板分组在一起、宽度和高度可设的连接桥固定文字穿透的板中会掉出的部分（模板连接桥） |
 | `layerling_mate_faces` | 把一个对象的面贴到另一个对象的面，可面对面或齐平，把两个圆形面放到同一轴线上，或将一个点（或最多三对点）移动到目标点上 |
 | `layerling_open_group` | 打开分组，以便逐个修改其部件，打开的分组内也可再打开分组 |
 | `layerling_close_group` | 再次关闭分组（“完成”）或取消 |
@@ -163,7 +163,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_check_clearance` | 打印前检查哪些部件重叠、接触或间距小于最小间隙，也检查同一对象中彼此分离的部件 |
 | `layerling_printer_play` | 读取、设置或清除打印机间隙（设置中的{{ui:workspace.printerPlay}}），并放置用来测量它的配合测试件 |
 | `layerling_check_print` | 打印前检查会出什么问题：对喷嘴来说过薄的壁、悬空的零件、与平台接触过少、悬垂和开放网格 |
-| `layerling_check_layers` | 把打印件切成层，逐层列出会出问题的地方：悬垂、无支撑区域、桥接、薄壁、小岛、陷入热床的零件（打印分析） |
+| `layerling_check_layers` | 把打印件切成层，逐层列出会出问题的地方：悬垂、无支撑区域、桥接、薄壁、小岛、陷入打印平台的零件（打印分析） |
 | `layerling_split_bolt` | 沿轴线把螺钉或螺杆纵向剖成两半，并以剖切面朝下平放以便打印，可选加定位销 |
 | `layerling_add_reference_points` | 标记参考点——可位于对象的中心、角或边中点，也可位于精确位置——形状会吸附到这些点 |
 | `layerling_list_reference_points` | 列出参考点及其 id 和位置 |
@@ -172,18 +172,18 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_list_guide_lines` | 列出辅助线及其 ID 和端点 |
 | `layerling_remove_guide_lines` | 按 ID 或全部删除辅助线 |
 | `layerling_list_notes` | 读取用户的备注，包括文字、每条所附着的实体，以及它是否是给 AI 的请求 |
-| `layerling_wait_for_notes` | 等待你在注释上勾选 {{ui:note.forAi}}，并立即转交该请求 |
-| `layerling_add_note` | 在模型上放一条备注，附着在对象上或自由放在工作板上 |
+| `layerling_wait_for_notes` | 等待你在备注上勾选 {{ui:note.forAi}}，并立即转交该请求 |
+| `layerling_add_note` | 在模型上放一条备注，附着在对象上或自由放在打印平台上 |
 | `layerling_update_note` | 修改一条备注或回复它；回复会关闭请求 |
 | `layerling_remove_notes` | 按 id 删除备注 |
 | `layerling_inspect_errors` | 显示最后一条消息和最后一个错误，以及本次会话的消息和错误 |
 | `layerling_wrap_around_cylinder` | 把平躺的实体（例如 SVG 或文字）包裹到圆柱上，可向外，也可向内作为雕刻；用 `ids` 可把多个实体一起绕同一根轴包裹 |
-| `layerling_take_rotation_as_zero` | 把旋转后的网格的当前姿态设为零：实体保持原位，角度为 0；普通的组会在原位重新组合，各部件保留尺寸；传入平面的 `point` 和 `normal` 时，则在不移动实体的情况下将边框对齐到该面（0° 时也可） |
+| `layerling_take_rotation_as_zero` | 把旋转后的网格的当前姿态设为零：实体保持原位，角度为 0；普通的组会在原位重新分组，各部件保留尺寸；传入平面的 `point` 和 `normal` 时，则在不移动实体的情况下将边框对齐到该面（0° 时也可） |
 | `layerling_texture_surface` | 给实体加上表面纹理：凹槽、滚花、蜂窝或凸点，用于防滑或美观，之后还可以修改或去除 |
 | `layerling_simplify_mesh` | 减少导入网格的三角面数，可缩减到百分比比例或指定三角面数量 |
 | `layerling_make_exact` | 将导入网格转为精确的 CAD 实体：平面、圆柱面、圆锥面、球面和圆环面成为真正的面，边能干净地倒圆角，STEP 也会带上它们 |
 | `layerling_save_custom_shape` | 把实体保存为自定义形状，可存到服务器或浏览器，以便插入其他设计 |
-| `layerling_new_design_from_selection` | 仅用所选物体（或 `ids`）新建设计，保持当前打开的设计不变 |
+| `layerling_new_design_from_selection` | 仅用所选实体（或 `ids`）新建设计，保持当前打开的设计不变 |
 | `layerling_list_custom_shapes` | 列出服务器和浏览器中的自定义形状 |
 | `layerling_insert_custom_shape` | 把自定义形状插入当前设计，可指定 x/z 位置 |
 | `layerling_delete_custom_shape` | 移除自定义形状；已插入的实体保留 |
@@ -192,7 +192,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_view_mode` | 开关预览（隐藏工具栏和面板，保留工作平面）或演示（仅显示模型，全屏）；把一圈旋转保存为视频或动态 GIF |
 | `layerling_detail_level` | 读取或设置编辑器或草图的细节级别：模型周围绘制多少辅助显示（仅改变视图） |
 | `layerling_set_section_view` | 沿一个平面把视图剖开以便查看内部（仅改变视图，不会真正切开任何东西） |
-| `layerling_measurements` | 显示或隐藏卷尺的测量，并列出它们及其长度，并像 [[Q]] 一样隐藏或显示所选对象周围的尺寸，并可为其中一个测量输入长度，像点击其数字一样移动其一端的物体 |
+| `layerling_measurements` | 显示或隐藏卷尺的测量，并列出它们及其长度，并像 [[Q]] 一样隐藏或显示所选对象周围的尺寸，并可为其中一个测量输入长度，像点击其数字一样移动其一端的实体 |
 | `layerling_measure_angle` | 像量角器一样测量角度：三点的顶点处、两个平面之间或线相对于坐标轴，并在视图中显示 |
 | `layerling_saved_view` | 把当前视图保存在按键 7、8、9 或 0 下，并可回到该视图，如同 Shift+按键和单独按该键（仅改变视图）；也可设置新设计的起始视图；用 frame 缩放视图，使指定对象或全部可见对象充满视图，如同 F |
 | `layerling_build_plates` | 列出、添加、命名、排序和删除打印板，把对象移到某个打印板并分布到各打印板上，如同打印板栏 |

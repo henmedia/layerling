@@ -73,3 +73,13 @@ export function sketchEditChange(
   const posed = sketchPosed(body);
   return posed === opened.body.posed && (posed || !(body.edgeTreatments?.length || body.sketchPose)) ? "notes" : "sketch";
 }
+
+/** What a sketch's body is built from: the drawing, the kind of body and, for a revolve, its settings. */
+export type SketchInput = { profile: SketchProfile; operation: SketchOperation; revolve: Partial<SketchRevolveSettings> };
+
+/** Whether a body built from `built` is still the one the open sketch asks for (Audit gp35-27). */
+export function sameSketchInput(built: SketchInput, now: SketchInput) {
+  return built.operation === now.operation
+    && (now.operation !== "revolve" || orderedJson(normalizeSketchRevolveSettings(built.revolve)) === orderedJson(normalizeSketchRevolveSettings(now.revolve)))
+    && orderedJson(cloneSketchProfile(built.profile)) === orderedJson(cloneSketchProfile(now.profile));
+}

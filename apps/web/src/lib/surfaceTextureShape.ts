@@ -443,19 +443,28 @@ function isConvexMask(shape: WorkplaneShape) {
   );
 }
 
+/** A body marked as a mask that has too many triangles to be one: the texture would cover what it is to keep clear. */
+export class SurfaceTextureMaskTooDenseError extends Error {
+  constructor(readonly shape: WorkplaneShape, readonly triangles: number) {
+    super(`${shape.name} has too many faces to be a mask`);
+    this.name = "SurfaceTextureMaskTooDenseError";
+  }
+}
+
 /**
  * A body as a mask, with its box, where it stands in the design (inside frame). A convex body is
  * given by the planes of its faces, pointing out; faces of one plane give it once. Any other body,
  * a tube say, is given by the triangles of its surface, so its hollow stays outside the mask. Null
- * when the body has too many faces to test quickly.
+ * when the body has no faces; one with too many to test quickly throws SurfaceTextureMaskTooDenseError.
  */
 export function surfaceTextureMaskOf(shape: WorkplaneShape, mode: SurfaceTextureMaskMode): SurfaceTextureMask | null {
   // A group's parts joined into one body, as for its own texture, where the kernel is loaded; else its parts as they
   // are, which the test of a mask of any shape takes as well (an overlap counts as inside).
   const mesh = madeToKeep(() => (shape.groupedShapes?.length ? mergedPlainGroupMesh(shape) : null) ?? meshForShape(shape));
   if (!mesh.vertices.length) return null;
-  if (!isConvexMask(shape)) {
-    if (!mesh.faces.length || mesh.faces.length > SURFACE_TEXTURE_MAX_MASK_TRIANGLES) return null;
+  const byTriangles = (): SurfaceTextureMask | null => {
+    if (!mesh.faces.length) return null;
+    if (mesh.faces.length > SURFACE_TEXTURE_MAX_MASK_TRIANGLES) throw new SurfaceTextureMaskTooDenseError(shape, mesh.faces.length);
     const box = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
     mesh.vertices.forEach(([x, y, z]) => {
       box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.min(box[2], z);
@@ -464,7 +473,8 @@ export function surfaceTextureMaskOf(shape: WorkplaneShape, mode: SurfaceTexture
     const triangles: number[] = [];
     for (const face of mesh.faces) for (const index of face) triangles.push(...mesh.vertices[index]);
     return { mode, planes: [], triangles, box };
-  }
+  };
+  if (!isConvexMask(shape)) return byTriangles();
   const centroid = [0, 0, 0];
   const box = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
   mesh.vertices.forEach(([x, y, z]) => {
@@ -494,7 +504,9 @@ export function surfaceTextureMaskOf(shape: WorkplaneShape, mode: SurfaceTexture
     seen.add(key);
     planes.push(nx, ny, nz, d);
   }
-  if (!planes.length || planes.length > SURFACE_TEXTURE_MAX_MASK_PLANES * 4) return null;
+  if (!planes.length) return null;
+  // A sphere in fine detail has more planes than are tested: then by its triangles, as a body that is not convex.
+  if (planes.length > SURFACE_TEXTURE_MAX_MASK_PLANES * 4) return byTriangles();
   return { mode, planes, box };
 }
 

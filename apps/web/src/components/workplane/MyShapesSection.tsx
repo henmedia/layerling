@@ -56,9 +56,11 @@ function folderProblemMessage(name: string, taken: string[]) {
     ? t("shared.folderNameBadStart")
     : problem === "chars"
       ? t("shared.folderNameBadChars")
-      : problem === "taken"
-        ? t("shared.folderNameTaken")
-        : "";
+      : problem === "reserved"
+        ? t("error.folderNameNotAllowed")
+        : problem === "taken"
+          ? t("shared.folderNameTaken")
+          : "";
 }
 
 /** One custom shape tile button: click puts it in, drag drops it onto the workplane. Reused by "Recently used" (#2664). */
@@ -138,8 +140,12 @@ export function MyShapesSection(props: MyShapesSectionProps) {
     try {
       const stored = readMyShapesCollapsed();
       if (stored !== null) setCollapsed(stored);
-      const open = JSON.parse(window.localStorage.getItem(OPEN_FOLDERS_STORAGE_KEY) ?? "[]") as unknown;
-      if (Array.isArray(open)) setOpenFolders(open.filter((id): id is string => typeof id === "string"));
+      try {
+        const open = JSON.parse(window.localStorage.getItem(OPEN_FOLDERS_STORAGE_KEY) ?? "[]") as unknown;
+        if (Array.isArray(open)) setOpenFolders(open.filter((id): id is string => typeof id === "string"));
+      } catch {
+        // Damaged open-folders list falls back alone without affecting the sort order.
+      }
       if (window.localStorage.getItem(ORDER_STORAGE_KEY) === "name") setOrder("name");
     } catch {
       // Blocked storage: the section starts folded while it holds nothing, the folders closed.

@@ -11,7 +11,7 @@ layerling er et designprogram til 3D-print der kører direkte i din browser. Du 
 
 Åbn [layerling.com](https://layerling.com/). Klik på {{ui:dashboard.createDesign}} på startsiden. Editoren åbner med et tomt arbejdsplan, det gitter som alt tager form på.
 
-Har du allerede en fil du vil fortsætte med, så brug {{ui:dashboard.importGeometry}}. Det virker for layerling-designs (`.lyl`) samt STL-, OBJ-, 3MF-, STEP- eller SVG-filer. Du kan også trække filen fra din filhåndtering over på startsiden.
+Har du allerede en fil du vil fortsætte med, så brug {{ui:dashboard.importGeometry}}. Det virker for layerling-designs (`.lyl`) samt STL-, OBJ-, 3MF-, STEP-, SVG-, DXF-, PNG- eller JPG-filer. Du kan også trække filen fra din filhåndtering over på startsiden.
 
 Alle dine designs vises senere på startsiden med et forhåndsbillede. De gemmes i din browsers lager og gemmes automatisk efter hver ændring, så der er ingen gem-knap. Hvordan du pakker designs i en fil og giver dem videre er dækket i [Filer og lagring](chapter:files-and-saving). Hvis du ønsker en påmindelse, så slå {{ui:workspace.confirmTabClose}} til i indstillingerne (tandhjulet i titelrækken): Browseren spørger så, før en fane med et åbent design lukkes eller genindlæses. Indstillingen gælder for alle designs i denne browser.
 Men sikkerhedskopiér dine designs ind imellem: en browser kan fejle, og en browseropdatering kan give problemer, og **layerling påtager sig intet ansvar for designs, der opbevares i browseren.** Det gør du fra startsiden med {{ui:dashboard.backupAll}}, eller du gemmer designs som filer. En sikkerhedskopi hentes tilbage med {{ui:dashboard.restoreBackup}}.
@@ -63,7 +63,7 @@ Designets navn ({{ui:confirm.projectName}}) står helt øverst. Klik på det, sk
 
 ### Visningsmuligheder
 
-{{ui:editor.visibilityOptions}}, pilen ved siden af øjet, rummer det, du kan vise eller skjule: listen over objekter, alt du har skjult, noterne og udhænget i printet. Mere i [Vælg og arranger](chapter:select-and-arrange).
+{{ui:editor.visibilityOptions}}, pilen ved siden af øjet, rummer det, du kan vise eller skjule: listen over objekter, alt du har skjult, alt undtagen markeringen ({{ui:contextMenu.hideOthers}}), noterne og udhænget i printet. Mere i [Vælg og arranger](chapter:select-and-arrange).
 
 ### Skjul valgte
 
@@ -87,7 +87,7 @@ Kontakten **mm | in** ved siden af {{ui:inspector.snapGrid}} ændrer enheden, pl
 
 ### Sidefoden
 
-Nederst i vinduet: {{ui:dashboard.sponsor}} fører til siden, hvor du kan støtte projektet; {{ui:dashboard.userGuide}} åbner denne vejledning; {{ui:dashboard.forum}} fører til stedet for spørgsmål, idéer og fejlrapporter (diskussionerne på GitHub, på tysk forummet hos drucktipps3d); {{ui:editor.bugReport}} laver en ZIP til en fejlrapport; {{ui:dashboard.projectOnGitHub}} fører til projektet på GitHub, og versionsnummeret åbner udgivelsesnoterne. Linkene til impressum og privatlivspolitik hører til den, der driver den kopi af layerling, du bruger. På startsiden åbner {{ui:dashboard.shortcutsLink}} listen over tastaturgenveje, og kolofon og privatlivspolitik står i den lille linje nedenunder ved siden af varemærkebemærkningen.
+Nederst i vinduet: {{ui:dashboard.sponsor}} fører til siden, hvor du kan støtte projektet; {{ui:dashboard.userGuide}} åbner denne vejledning; {{ui:dashboard.faq}} åbner dens side med hyppige spørgsmål; {{ui:dashboard.forum}} fører til stedet for spørgsmål, idéer og fejlrapporter (diskussionerne på GitHub, på tysk forummet hos drucktipps3d); **Facebook** fører til brugergruppen dér; {{ui:editor.bugReport}} laver en ZIP til en fejlrapport; **GitHub** fører til projektet på GitHub, og versionsnummeret åbner udgivelsesnoterne. Linkene til impressum og privatlivspolitik hører til den, der driver den kopi af layerling, du bruger. På startsiden åbner {{ui:dashboard.shortcutsLink}} listen over tastaturgenveje, og kolofon og privatlivspolitik står i den lille linje nedenunder ved siden af varemærkebemærkningen.
 
 ### Fokustilstand
 

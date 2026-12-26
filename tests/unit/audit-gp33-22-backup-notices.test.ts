@@ -59,8 +59,8 @@ describe("Audit gp33-22: what a backup says of the custom shapes", () => {
     expect(emptyBackupNotice(["A"], true)).toMatch(/missing from the backup: A\. .*truncated/);
     expect(emptyBackupNotice([], true)).toMatch(/^The backup is incomplete/);
     const page = readFileSync(resolve(process.cwd(), "apps/web/src/app/page.tsx"), "utf8");
-    expect(page).toContain("setDashboardNotice(emptyBackupNotice(shapes.skipped, truncated))");
-    expect(page).toContain("setDashboardNotice(emptyBackupNotice(unreadableShapes))");
+    expect(page).toContain("setDashboardNotice(emptyBackupNotice(shapes.skipped, truncated)");
+    expect(page).toContain("setDashboardNotice(emptyBackupNotice(unreadableShapes)");
     expect(page).toContain("restoredShapesNotice(shapes)");
   });
 

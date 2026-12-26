@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { groupShowsPartColors } from "@/lib/groupColors";
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
+import { SKETCH_CAD_DEFLECTION } from "@/lib/cadModifierRuntime";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
 import type { MeshData } from "@/lib/editorMeshCore";
@@ -8,13 +9,18 @@ import { getManifoldRuntime, meshForShape } from "@/lib/editorMeshCore";
 import { cadShapeFromSketchProfile, shapeFromCadMesh } from "@/lib/editorSketchCad";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { freeManifold, madeToKeep, noteManifoldFault } from "@/lib/manifoldHandle";
+import { canPaintShape } from "@/lib/paint";
+import { withRebasedPaint } from "@/lib/paintMesh";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { outlineSketchProfile } from "@/lib/sectionSketch";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { sketchPoseOf } from "@/lib/sketchPlacement";
-import { MIN_SKETCH_STROKE_WIDTH, strokeEdgeChamfer } from "@/lib/sketchStroke";
+import { MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, strokeEdgeChamfer } from "@/lib/sketchStroke";
+import { textHasEdge } from "@/lib/textEdge";
 import { textOffsetAsFill } from "@/lib/textFillChoice";
-import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, shapeHasShapeDeform, withHoleMode } from "@/lib/workplaneShapes";
+import { textKeyringsOf } from "@/lib/textGeometry";
+import { textLogoOf } from "@/lib/textLogo";
+import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, shapeDepth, shapeHasShapeDeform, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import type { ShellEdges, SketchProfile, WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -32,6 +38,17 @@ const TOP_BATCH = 2000;
 const MITER_LIMIT = 4;
 /** Two points on one level, in mm. */
 const LEVEL = 1e-3;
+
+/**
+ * How far a wall may lie beside the top's outline, in mm: along a curve the CAD kernel sets points of its own half way
+ * up, on the curve itself, where the top's edge is a chord off it by the deflection at most (0.05 mm for a sketch, see
+ * sketchCadDeflection.ts). A body stretched since has that stretched with it.
+ */
+function wallOff(shape: WorkplaneShape): number {
+  const mesh = shape.importedMesh;
+  const stretch = mesh ? Math.max(1, shapeWidth(shape) / mesh.baseWidth, shapeDepth(shape) / mesh.baseDepth) : 1;
+  return 1.2 * Math.max(SKETCH_CAD_DEFLECTION.linear, shape.cadMeshDeflection?.linear ?? 0) * (Number.isFinite(stretch) ? stretch : 1);
+}
 
 type Ring = [number, number][];
 
@@ -59,11 +76,15 @@ export function mayHaveFlatOutline(shape: WorkplaneShape): boolean {
   return strokeEdgeChamfer(shape.sketchProfile.stroke, shape.height) === 0;
 }
 
+/** A triangle as seen from above, turned counter-clockwise in x and z. */
+const seenFromAbove = (ring: Ring, twice: number): Ring => (twice > 0 ? ring : [ring[0], ring[2], ring[1]]);
+
 /**
- * The top of a mesh standing upright, as triangles seen from above, and its two levels. Null when it is not extruded
- * straight up: a corner between the two levels, or a side that leans.
+ * The top of a mesh standing upright, as triangles seen from above, its two levels, and the slivers its walls show from
+ * above where they stand a hair, up to `off`, beside the top's outline. Null when it is not extruded straight up: a side
+ * that leans, or a step between the two levels.
  */
-function straightTop(mesh: MeshData): { triangles: Ring[]; low: number; high: number } | null {
+function straightTop(mesh: MeshData, off: number): { triangles: Ring[]; walls: Ring[]; widest: number; low: number; high: number } | null {
   let low = Infinity;
   let high = -Infinity;
   for (const [, y] of mesh.vertices) {
@@ -71,32 +92,59 @@ function straightTop(mesh: MeshData): { triangles: Ring[]; low: number; high: nu
     if (y > high) high = y;
   }
   if (!(high - low > 2 * LEVEL)) return null;
-  // 1 on top, -1 at the foot.
+  // 1 on top, -1 at the foot, 0 on a wall between them.
   const levels = new Int8Array(mesh.vertices.length);
   for (let index = 0; index < mesh.vertices.length; index += 1) {
     const y = mesh.vertices[index][1];
     if (high - y <= LEVEL) levels[index] = 1;
     else if (y - low <= LEVEL) levels[index] = -1;
-    else return null;
   }
   const triangles: Ring[] = [];
+  const walls: Ring[] = [];
+  let topArea = 0;
+  let sixVolume = 0;
+  let sixSideways = 0;
+  let wallArea = 0;
+  let widest = 0;
+  const [middle] = mesh.vertices[0];
+  const midY = (low + high) / 2;
   for (const [a, b, c] of mesh.faces) {
     const [ax, ay, az] = mesh.vertices[a];
     const [bx, by, bz] = mesh.vertices[b];
     const [cx, cy, cz] = mesh.vertices[c];
     // Twice the area seen from above; positive runs counter-clockwise in x and z.
     const twice = (bx - ax) * (cz - az) - (bz - az) * (cx - ax);
-    if (levels[a] === levels[b] && levels[b] === levels[c]) {
-      if (levels[a] === 1 && Math.abs(twice) > 1e-10) triangles.push(twice > 0 ? [[ax, az], [bx, bz], [cx, cz]] : [[ax, az], [cx, cz], [bx, bz]]);
+    sixVolume += (ay + by + cy - 3 * midY) * twice;
+    if (levels[a] !== 0 && levels[a] === levels[b] && levels[b] === levels[c]) {
+      if (levels[a] === 1 && Math.abs(twice) > 1e-10) {
+        triangles.push(seenFromAbove([[ax, az], [bx, bz], [cx, cz]], twice));
+        topArea += Math.abs(twice) / 2;
+      }
       continue;
     }
     const nx = (by - ay) * (cz - az) - (bz - az) * (cy - ay);
     const nz = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
     // A side less than about half a degree off upright; a sliver has no direction to speak of.
     const length = Math.hypot(nx, twice, nz);
-    if (length > 1e-6 && Math.abs(twice) > 0.01 * length) return null;
+    wallArea += length / 2;
+    sixSideways += (ax + bx + cx - 3 * middle) * nx;
+    if (length <= 1e-6) continue;
+    if (Math.abs(twice) > 0.01 * length) {
+      const longest = Math.max(Math.hypot(bx - ax, bz - az), Math.hypot(cx - bx, cz - bz), Math.hypot(ax - cx, az - cz));
+      if (Math.abs(twice) > off * longest) return null;
+    }
+    if (Math.abs(twice) > 1e-6) {
+      walls.push(seenFromAbove([[ax, az], [bx, bz], [cx, cz]], twice));
+      widest = Math.max(widest, Math.abs(twice) / Math.max(Math.hypot(bx - ax, bz - az), Math.hypot(cx - bx, cz - bz), Math.hypot(ax - cx, az - cz)));
+    }
   }
-  return triangles.length ? { triangles, low, high } : null;
+  if (!triangles.length) return null;
+  // Many small steps, each no wider than a wall may be off, are a slope or a rounding: the body then holds less than its top times its height.
+  if (Math.abs(Math.abs(sixVolume) / 6 - topArea * (high - low)) > off * wallArea) return null;
+  // A closed body holds the same measured upwards (here with a minus) and sideways. A top the CAD kernel could not lay triangles on (a drawing
+  // that crosses itself) is missing from the first only, and its part of the outline would be left out.
+  if (Math.abs(sixVolume + sixSideways) / 6 > Math.max(1e-5 * topArea, 1e-3) * (high - low)) return null;
+  return { triangles, walls, widest, low, high };
 }
 
 /**
@@ -105,7 +153,7 @@ function straightTop(mesh: MeshData): { triangles: Ring[]; low: number; high: nu
  * Null for a body that is no straight extrusion of one outline, and when nothing is left of it.
  */
 export function outlineOffsetPlan(runtime: ManifoldToplevel, shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, sideways = false): OutlineOffsetPlan | null {
-  if (!(distance >= MIN_SKETCH_STROKE_WIDTH) || !mayHaveFlatOutline(shape)) return null;
+  if (!(distance >= MIN_SKETCH_STROKE_WIDTH) || !mayHaveFlatOutline(shape) || textHasEdge(shape)) return null;
   const { rotation, rotationX = 0, rotationZ = 0 } = sketchPoseOf(shape);
   const turn = { rotation, rotationX, rotationZ };
   const back = quaternionForShape({ ...shape, ...turn }).invert();
@@ -117,7 +165,7 @@ export function outlineOffsetPlan(runtime: ManifoldToplevel, shape: WorkplaneSha
       point.set(x, y, z).applyQuaternion(back);
       return [point.x, point.y, point.z] as [number, number, number];
     }),
-  });
+  }, wallOff(shape));
   if (!top) return null;
   const height = top.high - top.low + (sideways ? 0 : (shrink ? -2 : 2) * distance);
   if (height <= LEVEL) return null;
@@ -128,11 +176,16 @@ export function outlineOffsetPlan(runtime: ManifoldToplevel, shape: WorkplaneSha
     return item;
   };
   try {
-    const parts: CrossSection[] = [];
-    for (let start = 0; start < top.triangles.length; start += TOP_BATCH) {
-      parts.push(keep(new runtime.CrossSection(top.triangles.slice(start, start + TOP_BATCH), "Positive")));
-    }
-    let region = parts.length === 1 ? parts[0] : keep(runtime.CrossSection.union(parts));
+    const joined = (rings: Ring[]) => {
+      const parts: CrossSection[] = [];
+      for (let start = 0; start < rings.length; start += TOP_BATCH) parts.push(keep(new runtime.CrossSection(rings.slice(start, start + TOP_BATCH), "Positive")));
+      return parts.length === 1 ? parts[0] : keep(runtime.CrossSection.union(parts));
+    };
+    let region = joined(top.triangles);
+    // The walls' slivers outside the top's outline are part of the body, those inside it are missing from it half way up.
+    if (top.walls.length && !shrink) region = keep(region.add(joined(top.walls)));
+    // Only along the rim: where outlines of a drawing overlap, one's walls run through the inside of the other.
+    if (top.walls.length && shrink) region = keep(region.subtract(keep(joined(top.walls).subtract(keep(region.offset(-(top.widest + LEVEL), "Miter", MITER_LIMIT, 0))))));
     // A hairline between two triangles of the top would come out of a shrink as a gash.
     if (shrink) region = keep(keep(region.offset(LEVEL, "Miter", MITER_LIMIT, 0)).offset(-LEVEL, "Miter", MITER_LIMIT, 0));
     const moved = keep(region.offset(shrink ? -distance : distance, edges === "sharp" ? "Miter" : "Round", MITER_LIMIT, 64));
@@ -217,7 +270,7 @@ type Extrude = (profile: SketchProfile, height: number) => Promise<WorkplaneShap
 
 /** A flat body offset through its outline, standing where it stood: an exact body of the grown sketch, or its mesh. */
 export async function outlineOffsetShape(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, sideways = false, extrude: Extrude = cadShapeFromSketchProfile): Promise<WorkplaneShape | null> {
-  if (!mayHaveFlatOutline(shape)) return null;
+  if (!mayHaveFlatOutline(shape) || textHasEdge(shape)) return null;
   const plan = outlineOffsetPlan(await getManifoldRuntime(), shape, distance, shrink, edges, sideways);
   if (!plan) return null;
   const exact = plan.profile ? await extrude(plan.profile, plan.height).catch(() => null) : null;
@@ -240,13 +293,41 @@ export async function outlineOffsetShape(shape: WorkplaneShape, distance: number
 /** Joins the grown parts of a group into one body again; null when that fails. */
 export type JoinParts = (parts: WorkplaneShape[]) => Promise<WorkplaneShape | null>;
 
+/**
+ * A straight text out of a resized group with the line round its letters as wide as the group draws it: opened, its box
+ * has the group's stretch and its line its old width, so its letters are not those of the group. Null for a text with
+ * other sizes in mm (a key ring, a logo, a letter edge, the layers of a name tag) or whose scaled line would be clamped.
+ * Curved text brings its line along, unless its edge, cable or clamped line would change.
+ */
+function withLineOfGroup(opened: WorkplaneShape, before: WorkplaneShape): WorkplaneShape | null {
+  if (opened.kind !== "text") return opened;
+  const wider = shapeWidth(opened) / shapeWidth(before);
+  const sameLetters = Math.abs(wider - 1) <= 1e-6;
+  if (sameLetters && Math.abs(opened.height / before.height - 1) <= 1e-6) return opened;
+  if (opened.textEdge || opened.textFlush || opened.textBack || opened.textBackFill || opened.textCable || opened.textPlate) return null;
+  if (sameLetters) return opened;
+  if (textKeyringsOf(opened).length || textLogoOf(opened)) return null;
+  const stroke = normalizeSketchStroke(before.textStroke);
+  if (!stroke) return opened;
+  const width = stroke.width * wider;
+  if (width < MIN_SKETCH_STROKE_WIDTH - 1e-9 || width > MAX_SKETCH_STROKE_WIDTH + 1e-9) return null;
+  if (opened.textCurved) {
+    const after = normalizeSketchStroke(opened.textStroke);
+    if (!after || Math.abs(after.width - width) > Math.max(1e-3, 1e-3 * width)) return null;
+    return opened;
+  }
+  return { ...opened, textStroke: { ...stroke, width } };
+}
+
 /** The parts of a group of solids only, groups inside it opened too; null when anything else is among them. */
 function solidPartsOf(group: WorkplaneShape): WorkplaneShape[] | null {
   // A plain group often says nothing of how it is put together. One with a body of its own is no longer its parts joined.
   if (group.hole || (group.groupOperation ?? "group") !== "group") return null;
   if (shapeHasShapeDeform(group) || group.edgeTreatments?.length || group.cadBrep || group.surfaceTexture || group.cylinderWrap || group.vase || !groupOpensAsDrawn(group)) return null;
   const parts: WorkplaneShape[] = [];
-  for (const part of restoreGroupedChildren(group)) {
+  for (const [index, opened] of restoreGroupedChildren(group).entries()) {
+    const part = withLineOfGroup(opened, group.groupedShapes![index]);
+    if (!part) return null;
     // A hidden part would be gone from the group that is built anew.
     if (part.hidden || part.hole) return null;
     if (!part.groupedShapes?.length) {
@@ -266,17 +347,21 @@ function solidPartsOf(group: WorkplaneShape): WorkplaneShape[] | null {
  * A body offset through its outlines: a text by its own fill where that is the same thing (textOffsetAsFill), any other
  * flat text, sketch or SVG by outlineOffsetShape, and a group of such solids part by part. The last only grown: what is
  * grown together is what each part grown gives joined, but a body with a hole in it, an intersection and a shrunk group
- * are not the same part by part. Null for everything else, which is then the CAD kernel's.
+ * are not the same part by part. Null for everything else, which is then the CAD kernel's. With `keepPaint` the painted
+ * parts of a group keep their paint, laid on the grown surface as offsetShape lays that of a single body; a hole shows none.
  */
-export async function offsetThroughOutlines(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, join: JoinParts, { sideways = false, extrude }: { sideways?: boolean; extrude?: Extrude } = {}): Promise<WorkplaneShape | null> {
+export async function offsetThroughOutlines(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, join: JoinParts, { sideways = false, keepPaint = false, extrude }: { sideways?: boolean; keepPaint?: boolean; extrude?: Extrude } = {}): Promise<WorkplaneShape | null> {
   if (!shape.groupedShapes?.length) {
-    return textOffsetAsFill(shape, distance, shrink, edges, sideways) ?? await outlineOffsetShape(shape, distance, shrink, edges, sideways, extrude);
+    const moved = textOffsetAsFill(shape, distance, shrink, edges, sideways) ?? await outlineOffsetShape(shape, distance, shrink, edges, sideways, extrude);
+    if (!moved) return null;
+    if (!keepPaint) return moved.paint?.length ? { ...moved, paint: undefined } : moved;
+    return shape.paint?.length && canPaintShape(moved) ? withRebasedPaint(shape, moved) : moved;
   }
   const parts = shrink ? null : solidPartsOf(shape);
   if (!parts) return null;
   const grown: WorkplaneShape[] = [];
   for (const part of parts) {
-    const larger = await offsetThroughOutlines(part, distance, false, edges, join, { sideways, extrude });
+    const larger = await offsetThroughOutlines(part, distance, false, edges, join, { sideways, keepPaint, extrude });
     if (!larger) return null;
     grown.push(cloneWorkplaneShapeTreeWithFreshIds(larger, "offset"));
   }

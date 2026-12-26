@@ -12,6 +12,7 @@ import { freeManifold, loadedManifoldRuntime, manifoldFaults, manifoldGaveUpOn, 
 import { normalizeSketchStroke, strokeRegion, type Keep } from "@/lib/sketchStroke";
 import { createTextGeometry, freeKeyringStrip, keyringBandCenter, keyringEarRadius, textFillExtent, textGlyphCharacters, textGlyphShapes, textKeyringCenters, textKeyringsOf, textLetterBox, textLetterOffset, textTakesPlate } from "@/lib/textGeometry";
 import { customFontRevision } from "@/lib/textFonts";
+import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 import type { TextEdge, TextKeyringSide, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -287,6 +288,10 @@ export function textFillClosedGeometry(runtime: ManifoldToplevel, shape: Workpla
       // the snapping and the export each ask for the same body: it is built once and remembered.
       const key = textBackSolidKey(shape);
       const known = backSolidCache.get(key);
+      if (known !== undefined) {
+        backSolidCache.delete(key);
+        backSolidCache.set(key, known);
+      }
       const solid = known !== undefined ? known : (() => {
         if (shape.textBackFill) return tagLayerSolid(null, null, 0, 0, textBackInside(runtime, keep as Keep, shape).region, shape.height);
         const own = textBodyRegion(runtime, keep as Keep, shape);
@@ -297,7 +302,7 @@ export function textFillClosedGeometry(runtime: ManifoldToplevel, shape: Workpla
       })();
       if (known === undefined) {
         backSolidCache.set(key, solid);
-        if (backSolidCache.size > 16) backSolidCache.delete(backSolidCache.keys().next().value!);
+        trimByteLru(backSolidCache, BACK_SOLID_CACHE_SIZE, BACK_SOLID_CACHE_BYTES, (entry) => (entry ? entry.positions.byteLength + entry.indices.byteLength : 0));
       }
       return solid ? indexedGeometry(solid.positions, solid.indices) : null;
     }
@@ -340,7 +345,14 @@ function textPlateRegion(runtime: ManifoldToplevel, keep: Keep, shape: Workplane
  * A bottom layer with back text, or its fill, as built: by what it is made of, not where it stands or its colour, and by
  * which letters its fonts had (customFontRevision), so a tag opened before its font arrived is built again once it has.
  */
+const BACK_SOLID_CACHE_SIZE = 16;
+const BACK_SOLID_CACHE_BYTES = 96 * 1024 * 1024;
 const backSolidCache = new Map<string, { positions: Float32Array; indices: Uint32Array } | null>();
+
+export function clearTextBackSolidCache() {
+  backSolidCache.clear();
+}
+registerSessionCacheCleanup(clearTextBackSolidCache);
 
 function textBackSolidKey(shape: WorkplaneShape) {
   const { id: _id, name: _name, color: _color, x: _x, z: _z, elevation: _elevation, rotation: _rotation, rotationX: _rx, rotationZ: _rz, locked: _locked, hidden: _hidden, ...made } = shape;

@@ -238,4 +238,4 @@ Med {{ui:braille.plate}} på (standard) står punktene på en flat plate (2 mm t
 
 For å bevare punktskriftstandarden strekker størrelseshåndtakene aldri punktene: med {{ui:braille.plate}} på endrer draing eller inntasting av bredde eller dybde bare platen langs den aksen (aldri mindre enn punktrutenettet, med punktene midtstilt), og høydehåndtaket endrer bare {{ui:braille.plateThickness}}. Redigering av {{ui:braille.text}} beholder en egendefinert platestørrelse så lenge punktene får plass og utvider den ved behov; å endre {{ui:braille.margin}} gjenoppretter jevn kant på alle fire sider. Med {{ui:braille.plate}} av vises ingen størrelseshåndtak. Med opptil 1200 punkter er kroppen en eksakt CAD-solid med sfæriske kupler, så STEP-eksport og kantverktøy virker direkte på den.
 
-> **Tips:** Skriv ut med en 0,4 mm dyse og legg platen flatt på byggeplaten med punktene opp – det gir de jevneste og mest lesbare kuplene.
+> **Tips:** Skriv ut med en 0,4 mm dyse og legg platen flatt på utskriftsplaten med punktene opp – det gir de jevneste og mest lesbare kuplene.

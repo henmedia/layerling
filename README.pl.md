@@ -42,7 +42,7 @@ Za darmo, bez konta, bez instalacji: otwórz **https://layerling.com/** i buduj.
 
 - **Buduj tak, jak to znasz** – przeciągaj kształty na płytę, zamieniaj je w otwory, grupuj, wyrównuj, przyciągaj do innych części, przeciągnięcie z Alt robi kopię. Wpisuj dokładne wymiary i położenia, gdy ich potrzebujesz, ustawiaj płaszczyznę roboczą na dowolnej ścianie, stawiaj kształty na skośnych ścianach. Foldery utrzymują porządek na długiej liście obiektów.
 - **Wykończ krawędzie** – sfazuj albo zaokrąglij każdą krawędź, także wklęsło, a później zmień ją lub usuń. Geometria pozostaje dokładna.
-- **Rysuj i formuj** – szkice z dokładnymi długościami i kątami, wyciągane, obracane, prowadzone wzdłuż ścieżki albo łączone przejściem w bryły; zdjęcie odrysowane w linie. Wydrąż bryłę do równej ścianki, podziel ją płaszczyzną albo rozciągnij w tym miejscu, odsuń, wykrój, otocz, połącz dwie bryły adapterem, wyznacz część wspólną.
+- **Rysuj i formuj** – szkice z dokładnymi długościami i kątami, wyciągane, obracane, prowadzone wzdłuż ścieżki albo łączone przejściem w bryły; zdjęcie odrysowane w linie. Wydrąż bryłę do równej ścianki, podziel ją płaszczyzną albo rozciągnij w tym miejscu, odsuń, wykrój, otocz, stapiaj, połącz dwie bryły adapterem, wyznacz część wspólną.
 - **Części, które do siebie pasują** – gwinty (metryczne, UNC/UNF, G i NPT), śruby, nakrętki i otwory gwintowane, otwory na wkładki wtapiane i magnesy, pokrywki zatrzaskowe, z zaczepem lub z uszczelką, zawiasy i prowadniki kabli drukowane w całości, koła zębate (w tym przekładnie ślimakowe z wklęsłą ślimacznicą), koła pasowe GT2, z rowkiem klinowym i linowe (z opcjonalnymi pierścieniami oporowymi lub gniazdami na łożyska kulkowe) oraz sprawdzenie luzów przed drukiem.
 - **Gotowi pomocnicy** – ponad sto kształtów i narzędzi: pojemniki i podstawki Gridfinity, płytki Raspberry Pi i wycięcia na złącza, wentylatory, sprężyny, wazony, wzory otworów i tekstury powierzchni, formy odlewnicze, foremki do ciastek, figurki flexi, plakietki z imieniem.
 - **Drukuj dobrze** – ponad 230 płyt drukarek, kilka płyt na jeden projekt, zaznaczone nawisy, sprawdzanie wydruku, które znajduje cienkie ścianki i wiszące części, żebra podporowe oraz malowanie kolorami do druku wielokolorowego.
@@ -124,8 +124,8 @@ Jeśli Twój skrót utworzyła starsza wersja skryptu, uruchom wiersz jeszcze ra
 Wolisz zrobić to ręcznie? Otwórz PowerShell i uruchom:
 
 ```powershell
-cd $env:USERPROFILE\layerling
-npm run dev
+cd -LiteralPath "$env:USERPROFILE\layerling"
+npm.cmd run dev
 ```
 
 potem sam otwórz `http://127.0.0.1:3000/`. `Ctrl+C` w tym oknie zatrzymuje go w obu przypadkach.
@@ -165,7 +165,7 @@ docker rm layerling
 docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails --restart unless-stopped ghcr.io/henmedia/layerling:latest
 ```
 
-`docker inspect layerling | grep image.version` pokazuje, którą wersję naprawdę uruchamia kontener. Jeśli zamontowałeś folder dla magazynu na serwerze, dodaj ponownie tę samą opcję `-v`.
+`docker inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' layerling` pokazuje, którą wersję naprawdę uruchamia kontener. Jeśli zamontowałeś folder dla magazynu na serwerze, dodaj ponownie tę samą opcję `-v`.
 
 Aby zamiast tego samemu zbudować obraz, użyj dołączonych plików [`Dockerfile`](docker/Dockerfile) i [`compose.yml`](docker/compose.yml):
 
@@ -190,7 +190,7 @@ Codzienne polecenia:
 
 **Instalacja jako aplikacja i praca offline wymagają https oraz eksportu statycznego.** Przeglądarka instaluje aplikację i zachowuje ją do pracy offline tylko pod adresem `https://` albo na `localhost`. Pod zwykłym adresem `http://192.168.x.x:3000` nie oferuje ani jednego, ani drugiego (layerling ukrywa tam swoją wskazówkę o instalacji). Nawet z https pliki offline (`sw.js`) są zapisywane tylko w eksporcie statycznym (zobacz [Hosting statyczny](#hosting-statyczny-zwykłe-pliki-na-serwerze-www)), a nie w tym obrazie, który uruchamia wersję serwerową. Do instalacji i pracy offline w sieci serwuj eksport statyczny przez https. Aby mieć adres https przed kontenerem, użyj odwrotnego proxy, takiego jak Caddy albo nginx, z certyfikatem (na przykład z mkcert).
 
-Obraz uruchamia `node apps/web/server.js` w trybie produkcyjnym, więc mostek MCP jest tam wyłączony, dopóki go nie włączysz (zobacz [Dostęp klienta AI do kopii na NAS-ie lub serwerze](#dostęp-klienta-ai-do-kopii-na-nas-ie-lub-serwerze)). Aby udostępnić wspólny folder projektów, podepnij katalog z prawem zapisu i ustaw w `compose.yml` zmienną `LAYERLING_SHARED_PROJECTS_DIR` na ścieżkę wewnątrz kontenera, pod którą jest zamontowany, na przykład `./shared-projects:/shared-projects` z `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"` (zobacz [Wspólne projekty w sieci](#wspólne-projekty-w-sieci)). Kontener działa jako użytkownik o numerze 999, więc ten użytkownik musi mieć prawo zapisu do folderu: `sudo chown 999:999 ./shared-projects` albo dodaj do usługi `user: "1000:1000"` (numery Twojego użytkownika i grupy, pokazują je `id -u` i `id -g`), żeby kontener działał jako Ty. Bez tego folder pokazuje się na stronie startowej, ale nic nie da się w nim zapisać. Po zmianie uruchom `docker compose up -d`: `docker compose restart` zachowuje stare ustawienie. `docker exec <kontener> printenv LAYERLING_SHARED_PROJECTS_DIR` pokazuje to, które obowiązuje.
+Obraz uruchamia `node apps/web/server.js` w trybie produkcyjnym, więc mostek MCP jest tam wyłączony, dopóki go nie włączysz (zobacz [Dostęp klienta AI do kopii na NAS-ie lub serwerze](#dostęp-klienta-ai-do-kopii-na-nas-ie-lub-serwerze)). Aby udostępnić wspólny folder projektów, podepnij katalog z prawem zapisu i ustaw w `compose.yml` zmienną `LAYERLING_SHARED_PROJECTS_DIR` na ścieżkę wewnątrz kontenera, pod którą jest zamontowany, na przykład `./shared-projects:/shared-projects` z `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"` (ścieżki względne w `docker/compose.yml` liczą się względem `compose.yml`, więc `./shared-projects` oznacza w repozytorium `docker/shared-projects`; zobacz [Wspólne projekty w sieci](#wspólne-projekty-w-sieci)). Kontener działa jako użytkownik o numerze 999, więc ten użytkownik musi mieć prawo zapisu do folderu: `sudo chown 999:999 docker/shared-projects` albo dodaj do usługi `user: "1000:1000"` (numery Twojego użytkownika i grupy, pokazują je `id -u` i `id -g`), żeby kontener działał jako Ty. Bez tego folder pokazuje się na stronie startowej, ale nic nie da się w nim zapisać. Po zmianie uruchom `docker compose -f docker/compose.yml up -d`: `docker compose -f docker/compose.yml restart` zachowuje stare ustawienie. `docker exec <kontener> printenv LAYERLING_SHARED_PROJECTS_DIR` pokazuje to, które obowiązuje.
 
 Aby trzymać każdy projekt w tym folderze, a żadnego w przeglądarce, jest pełny poradnik po angielsku i niemiecku z własnym plikiem compose i skryptem aktualizacji, który sprawdza konfigurację, robi kopię zapasową folderu i cofa nieudaną aktualizację: [docs/docker](docs/docker/README.md), autorstwa Jürgena Kellera. Z `LAYERLING_NEW_DESIGNS_ON_SERVER: "always"` wszystko, co tworzy projekt, trafia do folderu na serwerze: kafelek, otwarcie albo import pliku, przywrócenie kopii zapasowej (z jej folderami), duplikowanie i stan wzięty z historii, a Nowy folder na stronie startowej tworzy folder na serwerze.
 
@@ -490,7 +490,7 @@ Grok Build, narzędzie wiersza poleceń od xAI (`grok`), odczytuje też plik `.m
 
 If a user gave you this repository and asked you to set up layerling so that they can build with you through MCP:
 
-1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
+1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `powershell -ExecutionPolicy Bypass -File scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
 2. Start layerling with `npm run dev` in that folder, as a process that keeps running in the background. It serves `http://127.0.0.1:3000/`, and you can only build while it runs.
 3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex and Antigravity use the templates in `docs/mcp/` and the sections above. Antigravity reads MCP servers only from its global `~/.gemini/config/mcp_config.json`, so the path there must be absolute.
 4. Install the skill from `docs/skills/layerling-mcp-skill` where your client looks for skills. Claude Code (`.claude/skills`) and Antigravity (`.agents/skills`) find the copies in the repo by themselves.
@@ -571,7 +571,7 @@ layerling jest zmodyfikowaną wersją SketchForge-3D i jest udostępniany na lic
 (`AGPL-3.0-only`), tej samej co oryginał. Zobacz [LICENSE](LICENSE).
 
 Jeśli modyfikujesz layerling i pozwalasz ludziom korzystać ze zmodyfikowanej wersji przez sieć, sekcja 13 licencji wymaga, abyś
-zaoferował im odpowiadający jej kod źródłowy. Panel ma do tego odnośnik **Source**: ustaw
+zaoferował im odpowiadający jej kod źródłowy. Panel ma do tego odnośnik **GitHub**: ustaw
 `NEXT_PUBLIC_SOURCE_CODE_URL` podczas budowania na publiczny adres źródeł, z których powstał Twój build.
 
 Tłumaczenie angielskiego brajla stopnia 2 (UEB) korzysta z [liblouis](https://github.com/liblouis/liblouis) 3.40.0 (zbudowanego bez zmian do WebAssembly w `apps/web/public/liblouis/`), na licencji **GNU Lesser General Public License v2.1 or later** (`LGPL-2.1-or-later`; zob. `apps/web/public/liblouis/COPYING.LESSER`).

@@ -329,7 +329,7 @@ Gumb konturo vklopi že ob odpiranju okna, zato je kljukica že postavljena; ods
 - **Odprta črta** postane trak, sredinsko na črti. Pod {{ui:sketch.strokeCap}} izbereš, kako izgledata njena konca: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (podaljšan za pol širine) ali {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} velja za oboje: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} ali {{ui:sketch.strokeJoin.bevel}}.
 
-Skica obdrži narisano črto. Ko jo spet odpreš, črto in konturo spreminjaš naprej, brez kljukice pa se spet zgradi ploskev. Krivulje se pri tem razstavijo na kratke ravne kose.
+Skica obdrži narisano črto. Ko jo spet odpreš, črto in konturo spreminjaš naprej, brez kljukice pa se spet zgradi ploskev. Na zaprtem obrisu krivulje običajno ostanejo prave krivulje; na odprti črti, pri posnetih vogalih ali pri vrtenju se razstavijo na kratke ravne kose.
 
 Pri vrtenju je poteza tanka stena: steno vaze ali skodelice nariši kot **eno odprto črto** levo od osi, obkljukaj {{ui:sketch.stroke}} in nastavi debelino, vrtenje pa zavrti ta trak. Kar sega čez os, se pri njej odreže.
 
@@ -343,7 +343,7 @@ Zaokrožitve in posnetja na robovih se pri ponovni gradnji izgubijo. {{ui:inspec
 
 ## Poševne stene, za štampiljke
 
-Izvlečena skica ima navpične stene. Štampiljka, matrica za vtiskovanje ali prebijalo pa zahteva poševne, zunaj in znotraj, z enako debelino stene po vsej višini. Layerling za izvlek nima kota nagiba, pri preprostih obrisih pa pridemo do cilja z {{ui:inspector.taper}}. En način, ki deluje:
+Izvlečena skica ima navpične stene. Štampiljka, matrica za vtiskovanje ali prebijalo pa zahteva poševne, zunaj in znotraj, z enako debelino stene po vsej višini. layerling za izvlek nima kota nagiba, pri preprostih obrisih pa pridemo do cilja z {{ui:inspector.taper}}. En način, ki deluje:
 
 1. Nariši obris z luknjo, ki jo potrebuje, in iz njega naredi telo. Telo podvoji ([[Ctrl]]+[[D]]).
 2. Pri prvem telesu vklopi {{ui:prop.sketchSilhouette}}, da je luknja zapolnjena, in z {{ui:inspector.taper}} mu daj širše dno kot vrh.
@@ -382,7 +382,7 @@ Drevo ob hiši, figura pred nemirnim ozadjem – kjer nobena barva ne loči obli
 | Tipka | Učinek |
 | --- | --- |
 | [[Esc]] | odloži orodje za opombe; sicer odloži orodje (nazaj na {{ui:sketch.select}}), nato prekliči izbor |
-| [[Delete]] | izbriši izbrani element |
+| [[Del]] | izbriši izbrani element |
 | [[Ctrl]]+[[C]] | kopiraj izbor |
 | [[Ctrl]]+[[X]] | izreži izbor |
 | [[Ctrl]]+[[V]] | prilepi |

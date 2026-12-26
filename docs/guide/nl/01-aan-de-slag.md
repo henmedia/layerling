@@ -11,7 +11,7 @@ layerling is een ontwerpprogramma voor 3D-printen dat gewoon in je browser draai
 
 Open [layerling.com](https://layerling.com/). Klik op de startpagina op {{ui:dashboard.createDesign}}. De editor opent met een leeg werkvlak, het raster waarop alles vorm krijgt.
 
-Heb je al een bestand waarmee je verder wilt, gebruik dan {{ui:dashboard.importGeometry}}. Dat werkt voor layerling-ontwerpen (`.lyl`) en ook voor STL-, OBJ-, 3MF-, STEP- en SVG-bestanden. Je kunt het bestand ook vanuit je bestandsbeheer naar de startpagina slepen.
+Heb je al een bestand waarmee je verder wilt, gebruik dan {{ui:dashboard.importGeometry}}. Dat werkt voor layerling-ontwerpen (`.lyl`) en ook voor STL-, OBJ-, 3MF-, STEP-, SVG-, DXF-, PNG- en JPG-bestanden. Je kunt het bestand ook vanuit je bestandsbeheer naar de startpagina slepen.
 
 Al je ontwerpen verschijnen later op de startpagina met een voorbeeldafbeelding. Ze worden bewaard in de opslag van je browser en na elke wijziging automatisch opgeslagen, dus er is geen knop om op te slaan. **layerling neemt geen verantwoordelijkheid voor ontwerpen die in de browser bewaard worden.** Een browser kan haperen, of een browserupdate kan problemen geven, dus maak af en toe een back-up van je ontwerpen met {{ui:dashboard.backupAll}} op de startpagina, of sla ze op als bestanden. Een back-up komt terug met {{ui:dashboard.restoreBackup}}. Hoe je ontwerpen in een bestand verpakt en doorgeeft, lees je in [Bestanden en opslaan](chapter:bestanden-en-opslaan). Wil je een herinnering, zet dan {{ui:workspace.confirmTabClose}} aan in de instellingen (het tandwiel in de titelregel): de browser vraagt dan om bevestiging voordat een tabblad met een open ontwerp wordt gesloten of herladen. Deze instelling geldt voor elk ontwerp in deze browser.
 
@@ -62,7 +62,7 @@ De naam van het ontwerp ({{ui:confirm.projectName}}) staat helemaal bovenaan. Kl
 
 ### Zichtbaarheidsopties
 
-{{ui:editor.visibilityOptions}}, de pijl naast het oog, bevat wat je kunt tonen of verbergen: de lijst met objecten, alles wat je verborgen hebt, de notities en de overhangen van de print. Meer in [Selecteren en schikken](chapter:selecteren-en-schikken).
+{{ui:editor.visibilityOptions}}, de pijl naast het oog, bevat wat je kunt tonen of verbergen: de lijst met objecten, alles wat je verborgen hebt, alles behalve de selectie ({{ui:contextMenu.hideOthers}}), de notities en de overhangen van de print. Meer in [Selecteren en schikken](chapter:selecteren-en-schikken).
 
 ### Selectie verbergen
 
@@ -86,7 +86,7 @@ De schakelaar **mm | in** naast {{ui:inspector.snapGrid}} verandert de eenheid, 
 
 ### De voettekst
 
-Onderaan het venster: {{ui:dashboard.sponsor}} leidt naar de pagina waar je het project kunt steunen; {{ui:dashboard.userGuide}} opent deze handleiding; {{ui:dashboard.forum}} leidt naar de plek voor vragen, ideeën en foutmeldingen (de discussies op GitHub, in het Duits het forum van drucktipps3d); {{ui:editor.bugReport}} maakt een ZIP voor een foutmelding; {{ui:dashboard.projectOnGitHub}} leidt naar het project op GitHub, en het versienummer opent de versienotities. De links naar het impressum en het privacybeleid horen bij wie de kopie van layerling beheert die je gebruikt. Op de startpagina opent {{ui:dashboard.shortcutsLink}} de lijst met sneltoetsen, en colofon en privacybeleid staan in de kleine regel eronder, naast de merkvermelding.
+Onderaan het venster: {{ui:dashboard.sponsor}} leidt naar de pagina waar je het project kunt steunen; {{ui:dashboard.userGuide}} opent deze handleiding; {{ui:dashboard.faq}} opent daarin de pagina met veelgestelde vragen; {{ui:dashboard.forum}} leidt naar de plek voor vragen, ideeën en foutmeldingen (de discussies op GitHub, in het Duits het forum van drucktipps3d); **Facebook** leidt naar de gebruikersgroep daar; {{ui:editor.bugReport}} maakt een ZIP voor een foutmelding; **GitHub** leidt naar het project op GitHub, en het versienummer opent de versienotities. De links naar het impressum en het privacybeleid horen bij wie de kopie van layerling beheert die je gebruikt. Op de startpagina opent {{ui:dashboard.shortcutsLink}} de lijst met sneltoetsen, en colofon en privacybeleid staan in de kleine regel eronder, naast de merkvermelding.
 
 ### Focusmodus
 

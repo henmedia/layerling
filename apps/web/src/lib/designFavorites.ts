@@ -88,26 +88,97 @@ export function normalizeDesignFavorites(raw: unknown): DesignFavorites {
   return { browser, server };
 }
 
+function safeBrowserStorage(): Storage | null {
+  try {
+    return typeof window !== "undefined" ? window.localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+export function parseDesignFavorites(raw: string | null | undefined): DesignFavorites | null {
+  if (typeof raw !== "string" || !raw) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    return normalizeDesignFavorites(parsed);
+  } catch {
+    return null;
+  }
+}
+
 export function readDesignFavorites(storage?: Pick<Storage, "getItem"> | null): DesignFavorites {
-  const store = storage === undefined ? (typeof window !== "undefined" ? window.localStorage : null) : storage;
+  const store = storage === undefined ? safeBrowserStorage() : storage;
   if (!store) return emptyDesignFavorites();
   try {
-    const raw = store.getItem(DESIGN_FAVORITES_STORAGE_KEY);
-    if (!raw) return emptyDesignFavorites();
-    return normalizeDesignFavorites(JSON.parse(raw));
+    return parseDesignFavorites(store.getItem(DESIGN_FAVORITES_STORAGE_KEY)) ?? emptyDesignFavorites();
   } catch {
     return emptyDesignFavorites();
   }
 }
 
-export function writeDesignFavorites(favorites: DesignFavorites, storage?: Pick<Storage, "setItem"> | null): void {
-  const store = storage === undefined ? (typeof window !== "undefined" ? window.localStorage : null) : storage;
-  if (!store) return;
+export function writeDesignFavorites(favorites: DesignFavorites, storage?: Pick<Storage, "setItem"> | null): boolean {
+  const store = storage === undefined ? safeBrowserStorage() : storage;
+  if (!store) return false;
   try {
     store.setItem(DESIGN_FAVORITES_STORAGE_KEY, JSON.stringify(favorites));
+    return true;
   } catch {
     // Storage may be full or disabled; the in-memory state still works for this session.
+    return false;
   }
+}
+
+/**
+ * Reapplies this tab's unsaved favourite changes (`current` relative to `lastStored`) on top of
+ * a newer `stored` list written by another tab, so stars made while storage was full survive sync.
+ */
+export function mergeUnsavedFavorites(
+  stored: DesignFavorites,
+  lastStored: DesignFavorites,
+  current: DesignFavorites,
+): DesignFavorites {
+  const lastBrowser = new Set(lastStored.browser);
+  const currentBrowser = new Set(current.browser);
+  const removedBrowser = new Set(lastStored.browser.filter((id) => !currentBrowser.has(id)));
+  const addedBrowser = current.browser.filter((id) => !lastBrowser.has(id));
+  const browser: string[] = [];
+  const seenBrowser = new Set<string>();
+  for (const id of stored.browser) {
+    if (removedBrowser.has(id) || seenBrowser.has(id)) continue;
+    seenBrowser.add(id);
+    browser.push(id);
+  }
+  for (const id of addedBrowser) {
+    if (seenBrowser.has(id)) continue;
+    seenBrowser.add(id);
+    browser.push(id);
+  }
+
+  const lastServerByKey = new Map(lastStored.server.map((entry) => [serverFavoriteKey(entry), entry]));
+  const currentServerByKey = new Map(current.server.map((entry) => [serverFavoriteKey(entry), entry]));
+  const removedServer = new Set([...lastServerByKey.keys()].filter((key) => !currentServerByKey.has(key)));
+  const addedServer = current.server.filter((entry) => !lastServerByKey.has(serverFavoriteKey(entry)));
+  const server: ServerFavoriteDesign[] = [];
+  const seenServer = new Set<string>();
+  for (const entry of stored.server) {
+    const key = serverFavoriteKey(entry);
+    if (removedServer.has(key) || seenServer.has(key)) continue;
+    seenServer.add(key);
+    const localEntry = currentServerByKey.get(key);
+    const prevEntry = lastServerByKey.get(key);
+    const changedLocally = localEntry && prevEntry && JSON.stringify(localEntry) !== JSON.stringify(prevEntry);
+    const changedRemotely = prevEntry && JSON.stringify(entry) !== JSON.stringify(prevEntry);
+    server.push(changedLocally && !changedRemotely ? localEntry : entry);
+  }
+  for (const entry of addedServer) {
+    const key = serverFavoriteKey(entry);
+    if (seenServer.has(key)) continue;
+    seenServer.add(key);
+    server.push(entry);
+  }
+
+  return { browser, server };
 }
 
 export function isBrowserFavorite(favorites: DesignFavorites, projectId: string): boolean {

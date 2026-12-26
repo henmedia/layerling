@@ -421,20 +421,36 @@ export function profileBarDefaultsForType(saved: ShapeCustomization | undefined,
 /**
  * Whether the bar `next` is the body `shape` is drawn as once it is stretched to the size of `next`. A slotted profile's
  * slots and bore have one size for both ways, its chambers a share of their own for each size, and a hole's clearance stays
- * in mm. An inner corner's rounding that stays round does not count, as on the other shapes (groupOpensAsDrawn).
+ * in mm. An inner corner's rounding that stays round does not count, as on the other shapes (groupOpensAsDrawn), but one
+ * the bar has no room for does: cut short, up to a quarter of the drawn bar was missing.
  */
 export function profileBarIsStretched(shape: ProfileBarSection, next: ProfileBarSection): boolean {
   const scaleX = next.width / shape.width;
   const scaleY = next.height / shape.height;
-  const near = 1e-3 * Math.max(1, next.width, next.height);
-  const same = (a: number, b: number) => Math.abs(a - b) <= near;
+  const nearX = 1e-3 * Math.max(1, next.width);
+  const nearY = 1e-3 * Math.max(1, next.height);
+  const sameX = (a: number, b: number) => Math.abs(a - b) <= nearX;
+  const sameY = (a: number, b: number) => Math.abs(a - b) <= nearY;
   const drawn = profileBarOutline({ ...shape, profileBarRadius: 0 });
   const built = profileBarOutline({ ...next, profileBarRadius: 0 });
   if (Boolean(drawn.bore) !== Boolean(built.bore) || drawn.outline.length !== built.outline.length) return false;
-  if (drawn.bore && built.bore && !(same(drawn.bore.r * scaleX, built.bore.r) && same(drawn.bore.r * scaleY, built.bore.r))) return false;
+  const drawnLayout = profileBarLayout(shape);
+  const builtLayout = profileBarLayout(next);
+  // The straight piece beside a rounding is as long on a bar of any size.
+  if (builtLayout.radius < drawnLayout.radius * Math.sqrt(scaleX * scaleY) - EDGE_REST - Math.min(nearX, nearY)) return false;
+  // A thin wall or slot clamped at its minimum thickness (or limit) is thicker than drawn even when small beside the bar's box.
+  const even = Math.sqrt(Math.max(1e-6, scaleX * scaleY));
+  const wallScale = (axis: "x" | "y" | "even") => (axis === "x" ? scaleX : axis === "y" ? scaleY : even);
+  const wallKept = (before: number, after: number, scale: number) => Math.abs(before * scale - after) <= 1e-3 * Math.max(MIN_PROFILE_BAR_WALL, after);
+  const [webAxis, flangeAxis] = drawnLayout.type === "slotted" ? (["even", "even"] as const)
+    : drawnLayout.type === "omega" ? (["even", "y"] as const)
+      : drawnLayout.type === "u" ? (["y", "x"] as const) : (["x", "y"] as const);
+  if (!wallKept(drawnLayout.web, builtLayout.web, wallScale(webAxis)) || !wallKept(drawnLayout.flange, builtLayout.flange, wallScale(flangeAxis))) return false;
+  if (drawnLayout.slot > 0 && !wallKept(drawnLayout.slot, builtLayout.slot, drawnLayout.type === "omega" ? scaleX : even)) return false;
+  if (drawn.bore && built.bore && !(sameX(drawn.bore.r * scaleX, built.bore.r) && sameY(drawn.bore.r * scaleY, built.bore.r))) return false;
   return drawn.outline.every((piece, index) => {
     const other = built.outline[index];
-    return piece.kind === "point" && other.kind === "point" && same(piece.x * scaleX, other.x) && same(piece.z * scaleY, other.z);
+    return piece.kind === "point" && other.kind === "point" && sameX(piece.x * scaleX, other.x) && sameY(piece.z * scaleY, other.z);
   });
 }
 

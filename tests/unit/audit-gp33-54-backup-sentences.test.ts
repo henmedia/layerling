@@ -49,7 +49,7 @@ describe("Audit gp33-54: the message of a backup keeps its sentences apart", () 
 
   it("is how the start page puts both backups' messages together", () => {
     const page = readFileSync(resolve(process.cwd(), "apps/web/src/app/page.tsx"), "utf8");
-    expect(page).toContain("setDashboardNotice(joinNotices(notes))");
-    expect(page).toContain("setDashboardNotice(joinNotices(parts))");
+    expect(page).toContain("setDashboardNotice(joinNotices(notes)");
+    expect(page).toContain("setDashboardNotice(joinNotices(parts)");
   });
 });

@@ -293,6 +293,21 @@ text.drawing-dimensions-line {
   cursor: pointer;
 }
 
+/* Narrow screens: match the vase drawing window so the 84 px desktop offset never pushes the close button off-screen. */
+@media (max-width: 900px) {
+  .edge-modifier-panel.drawing-dimensions-window {
+    top: 8px;
+    left: 8px;
+    z-index: 60;
+    width: calc(100vw - 16px);
+    min-width: 0;
+    height: calc(100dvh - 16px);
+    min-height: 0;
+    max-height: calc(100dvh - 16px);
+    resize: none;
+  }
+}
+
 @media (max-width: 760px) {
   .drawing-dimensions-body {
     flex-direction: column;

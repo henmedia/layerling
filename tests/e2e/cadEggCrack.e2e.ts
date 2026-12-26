@@ -131,4 +131,14 @@ describe("the cracked egg as an exact body", () => {
     const closed = cad.fuse(lower, upper);
     expect(cad.getVolume(closed)).toBeCloseTo(volume, Math.max(0, 3 - Math.round(Math.log10(volume))));
   });
+
+  // Without a string hole the upper shell's inside ends on the axis; the height's last digit put its arc beside it, and
+  // about every sixteenth broken egg, most of them with a wall of its own, was refused by the kernel.
+  it("broken: closed at the tip, whatever its wall", { timeout: 120000 }, () => {
+    const fields: EggFields = { eggParts: "broken", eggWidth: 27.21, eggHeight: 27.06, eggWidest: 0.55, eggWall: 5.83, eggTeeth: 3, eggToothHeight: 0.16 };
+    const pair = eggBodySolid(cad, fields);
+    expect(cad.getSubShapes(pair, "solid")).toHaveLength(2);
+    expect(cad.isValid(pair)).toBe(true);
+    expect(Math.abs(meshFacts(fields).volume / cad.getVolume(pair) - 1)).toBeLessThan(0.02);
+  });
 });

@@ -9,9 +9,9 @@ layerling 是一款直接在瀏覽器中執行的 3D 列印設計程式。你用
 
 ## 建立設計
 
-開啟 [layerling.com](https://layerling.com/)。在起始頁點擊 {{ui:dashboard.createDesign}}。編輯器會開啟一個空白的工作平面，也就是所有東西成形所在的網格。
+開啟 [layerling.com](https://layerling.com/)。在起始頁點擊 {{ui:dashboard.createDesign}}。編輯器會開啟一個空白的工作平面，也就是所有東西成形所在的格線。
 
-如果你已經有想接著做的檔案，請用 {{ui:dashboard.importGeometry}}。它支援 layerling 設計（`.lyl`），也支援 STL、OBJ、3MF、STEP 或 SVG 檔案。也可以把檔案從檔案管理員拖到起始頁上。
+如果你已經有想接著做的檔案，請用 {{ui:dashboard.importGeometry}}。它支援 layerling 設計（`.lyl`），也支援 STL、OBJ、3MF、STEP、SVG、DXF、PNG 或 JPG 檔案。也可以把檔案從檔案管理員拖到起始頁上。
 
 你所有的設計之後都會出現在起始頁，並附有預覽圖。這些設計存放在瀏覽器的儲存空間，每次變更後自動儲存，所以沒有儲存按鈕。**layerling 不對存放在瀏覽器裡的設計負責。** 瀏覽器可能故障，瀏覽器更新也可能帶來問題，所以請不時用起始頁的 {{ui:dashboard.backupAll}} 備份設計，或把它們存成檔案。備份可以用 {{ui:dashboard.restoreBackup}} 還原。如何把設計打包成檔案並轉交他人，見[檔案與儲存](chapter:files-and-saving)。 如果想要一個提醒，請在設定（標題列中的齒輪）中開啟{{ui:workspace.confirmTabClose}}：之後在關閉或重新整理有開啟設計的分頁之前，瀏覽器會先詢問。這項設定對此瀏覽器中的每個設計都有效。
 
@@ -25,7 +25,7 @@ layerling 是一款直接在瀏覽器中執行的 3D 列印設計程式。你用
 - **左側**是檢視列，上方是視圖立方體。它們帶你在場景中移動，詳見[視圖與工作平面](chapter:view-and-workplane)。
 - **檢視列旁邊**會開啟**物件清單**（[[Ctrl]]+[[Shift]]+[[O]]），列出設計中的所有形狀。詳見[選取與排列](chapter:select-and-arrange)。
 - **視圖左上角**會出現**狀態訊息**，在 layerling 有話要告訴你時顯示，例如某個工具正等著你做什麼。沒有要說的，它就不出現。 在合併等步驟之後，它會簡要說明剛才做了什麼，並提供{{ui:shortcuts.undo}}；在設定中關閉{{ui:workspace.showStepNotices}}即可不再顯示這些提示。
-- **工具視窗**會在你啟動圓角、陣列或挖空等工具時，於工作平面上方開啟。擋住內容時，拖曳標題列把它移開。
+- **工具視窗**會在你啟動圓角、陣列或抽殼等工具時，於工作平面上方開啟。擋住內容時，拖曳標題列把它移開。
 - **最上方**可以切換 {{ui:editor.modeGeometry}} 與 {{ui:editor.modeSketch}}、重新命名設計，並選擇語言與配色方案。
 
 ## 工作區周圍的按鈕
@@ -38,7 +38,7 @@ layerling 是一款直接在瀏覽器中執行的 3D 列印設計程式。你用
 
 ### 刪除
 
-{{ui:common.delete}}（[[Delete]]）會移除所選形狀。{{ui:editor.tool.undo}} 可以把它們找回來。
+{{ui:common.delete}}（[[Del]]）會移除所選形狀。{{ui:editor.tool.undo}} 可以把它們找回來。
 
 ### 取消群組
 
@@ -46,7 +46,7 @@ layerling 是一款直接在瀏覽器中執行的 3D 列印設計程式。你用
 
 ### 工作區設定
 
-{{ui:editor.workspaceSettings}} 會開啟工作區的設定：單位、平台大小、印表機、網格、顏色、光源等。詳見[視圖與工作平面](chapter:view-and-workplane)。
+{{ui:editor.workspaceSettings}} 會開啟工作區的設定：單位、平台大小、印表機、格線、顏色、光源等。詳見[視圖與工作平面](chapter:view-and-workplane)。
 
 ### 主題
 
@@ -62,7 +62,7 @@ layerling 是一款直接在瀏覽器中執行的 3D 列印設計程式。你用
 
 ### 顯示選項
 
-{{ui:editor.visibilityOptions}}，也就是眼睛圖示旁的箭頭，裡面是你可以顯示或隱藏的內容：物件清單、你隱藏的所有東西、備註，以及列印的懸垂。詳見[選取與排列](chapter:select-and-arrange)。
+{{ui:editor.visibilityOptions}}，也就是眼睛圖示旁的箭頭，裡面是你可以顯示或隱藏的內容：物件清單、你隱藏的所有東西、選取項目以外的所有東西（{{ui:contextMenu.hideOthers}}）、備註，以及列印的懸垂。詳見[選取與排列](chapter:select-and-arrange)。
 
 ### 隱藏所選
 
@@ -82,22 +82,22 @@ layerling 是一款直接在瀏覽器中執行的 3D 列印設計程式。你用
 
 ### 單位與比例
 
-{{ui:inspector.snapGrid}} 旁的開關 **mm | in** 會為這份設計更改單位、平台網格與吸附步距。當設計中包含積木或正在使用 **stud** 單位時，旁邊還會出現第三個按鈕 {{icon:BrickUnitIcon}}。目前單位的按鈕會顯示你在設定中選擇的比例（以 cm、m 或 ft 取代 mm 或 in），其提示文字會列出完整比例，例如 1:10（公分）。
+{{ui:inspector.snapGrid}} 旁的開關 **mm | in** 會為這份設計更改單位、平台格線與吸附步距。當設計中包含積木或正在使用 **stud** 單位時，旁邊還會出現第三個按鈕 {{icon:BrickUnitIcon}}。目前單位的按鈕會顯示你在設定中選擇的比例（以 cm、m 或 ft 取代 mm 或 in），其提示文字會列出完整比例，例如 1:10（公分）。
 
 ### 頁尾
 
-視窗底部：{{ui:dashboard.sponsor}} 通往可以贊助本專案的頁面；{{ui:dashboard.userGuide}} 開啟本指南；{{ui:dashboard.forum}} 通往提問、分享想法與回報錯誤的地方（GitHub 上的討論區，德語使用者則是 drucktipps3d 論壇）；{{ui:editor.bugReport}} 會產生一份回報錯誤用的 ZIP；{{ui:dashboard.projectOnGitHub}} 通往 GitHub 上的專案，版本號則會開啟版本說明。法律聲明與隱私權政策的連結，屬於你所使用的那份 layerling 的營運者。在開始頁面，{{ui:dashboard.shortcutsLink}}會開啟鍵盤快速鍵清單，版權資訊與隱私權政策位於下方的小行中，在商標說明旁邊。
+視窗底部：{{ui:dashboard.sponsor}} 通往可以贊助本專案的頁面；{{ui:dashboard.userGuide}} 開啟本指南；{{ui:dashboard.faq}} 開啟其中的常見問題頁面；{{ui:dashboard.forum}} 通往提問、分享想法與回報錯誤的地方（GitHub 上的討論區，德語使用者則是 drucktipps3d 論壇）；**Facebook** 通往那裡的使用者社群；{{ui:editor.bugReport}} 會產生一份回報錯誤用的 ZIP；**GitHub** 通往 GitHub 上的專案，版本號則會開啟版本說明。法律聲明與隱私權政策的連結，屬於你所使用的那份 layerling 的營運者。在開始頁面，{{ui:dashboard.shortcutsLink}}會開啟鍵盤快速鍵清單，版權資訊與隱私權政策位於下方的小行中，在商標說明旁邊。
 
 ### 專注模式
 
-在小螢幕上，{{ui:focusMode.enter}}把標題列和頁尾讓給工作區：右上角帶兩個向外箭頭的按鈕、[[Ctrl]]+[[Shift]]+[[F]] 或指令搜尋都可以開啟它。功能區上移，檢視一直延伸到視窗邊緣。功能區下方的小工具列保留了返回起始頁的房子圖示、{{ui:editor.modeGeometry}} 和 {{ui:editor.modeSketch}} 分頁、放大鏡、設定以及帶兩個向內箭頭的按鈕（用於退出專注模式）；拖動小工具列的把手可以把它移到別處，雙擊把手可放回原位。layerling 會在此瀏覽器中記住這個選擇；當瀏覽器佔滿整個螢幕（F11）時，會自動進入專注模式。
+在小螢幕上，{{ui:focusMode.enter}}把標題列和頁尾讓給工作區：右上角帶兩個向外箭頭的按鈕、[[Ctrl]]+[[Shift]]+[[F]] 或命令搜尋都可以開啟它。功能區上移，檢視一直延伸到視窗邊緣。功能區下方的小工具列保留了返回起始頁的房子圖示、{{ui:editor.modeGeometry}} 和 {{ui:editor.modeSketch}} 分頁、放大鏡、設定以及帶兩個向內箭頭的按鈕（用於退出專注模式）；拖動小工具列的把手可以把它移到別處，雙擊把手可放回原位。layerling 會在此瀏覽器中記住這個選擇；當瀏覽器佔滿整個螢幕（F11）時，會自動進入專注模式。
 該列也會顯示設計的名稱；點一下即可在不離開專注模式的情況下重新命名設計。
 
 ### 預覽與簡報
 
 想不受編輯器干擾地檢視模型時，按 [[Ctrl]]+[[Alt]]+[[P]] 開啟{{ui:viewMode.preview}}：功能區、標題列、頁尾、物件清單、屬性和相機列都會隱藏，帶格線的工作平面和視圖方塊保留。按 [[Ctrl]]+[[Alt]]+[[F]] 開啟{{ui:viewMode.presentation}}：只留下模型，沒有工作平面和選取，瀏覽器全螢幕顯示，適合展示設計或擷取乾淨的螢幕畫面。再按同一鍵、[[Esc]] 或右上角的按鈕即可恢復原狀；兩者也都在命令搜尋中。在開啟的草圖中也可使用：預覽中可以繼續繪製，[[Esc]] 先結束線條、工具和選取，然後才結束視圖；簡報只顯示圖形，可以移動和縮放，沒有轉盤。 在簡報中，按 [[T]] 或點選 {{ui:viewMode.turntable}} 按鈕，視圖會繞模型緩慢旋轉，適合展示或錄製簡短的螢幕影片；用滑鼠拖曳可暫停。有多個列印平台時，轉盤會繞目前平台上的零件旋轉；離開簡報時，會回到先前的視角與縮放。旁邊的 {{ui:viewMode.save}} 會把完整的一圈做成可以傳送的檔案，例如傳給客戶：12 秒的影片，或在許多郵件和論壇中自動播放的動態 GIF。它從目前看到的角度和縮放開始，只顯示模型，並以設計的名稱命名；按 [[Esc]] 取消。
 
-![預覽模式：只剩下帶格線的工作平面、視圖立方體與模型，右上角有「離開預覽」按鈕。](shot:preview-mode)
+![預覽模式：只剩下帶格線的工作平面、視圖立方體與模型，右上角有「結束預覽」按鈕。](shot:preview-mode)
 
 ## 你的第一個零件
 
@@ -125,6 +125,6 @@ layerling 是一款直接在瀏覽器中執行的 3D 列印設計程式。你用
 
 ## 從設計到列印
 
-零件做好後，點擊 {{ui:editor.export}}，選擇 STL 或 3MF 並下載檔案。用你的切片軟體開啟它，例如 Bambu Studio、PrusaSlicer、OrcaSlicer 或 Cura。如果在設定中選好印表機，你在建模時就能看出零件是否放得下列印床。詳見[列印](chapter:printing)。
+零件做好後，點擊 {{ui:editor.export}}，選擇 STL 或 3MF 並下載檔案。用你的切片軟體開啟它，例如 Bambu Studio、PrusaSlicer、OrcaSlicer 或 Cura。如果在設定中選好印表機，你在建模時就能看出零件是否放得下列印平台。詳見[列印](chapter:printing)。
 
 > **提示：** 如果你來自 Tinkercad，會很快上手：平台、形狀、實體與孔、群組、對齊與鏡像的用法幾乎相同。新的東西主要是倒角與圓角、抽殼、螺紋與草圖。 你自己的 Tinkercad 設計也可以帶過來，見 [檔案、儲存與分享](chapter:files-and-saving)。

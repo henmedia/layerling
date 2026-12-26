@@ -112,6 +112,18 @@ function apply(m: Matrix, point: DxfImportPoint): DxfImportPoint {
   return { x: m[0] * point.x + m[2] * point.y + m[4], y: m[1] * point.x + m[3] * point.y + m[5] };
 }
 
+const DXF_FLOAT_RE = /^[+-]?(?:\d+[.,]?\d*|[.,]\d+)(?:[eE][+-]?\d+)?$/;
+
+function cleanDxfNumber(value: string) {
+  return value.trim().replace(/[\s\0]+$/, "");
+}
+
+function parseDxfFloat(value: string): number {
+  const cleaned = cleanDxfNumber(value);
+  if (!DXF_FLOAT_RE.test(cleaned)) return Number.NaN;
+  return Number(cleaned.replace(",", "."));
+}
+
 function readPairs(text: string): Pair[] {
   const lines = text.split(/\r\n|\r|\n/);
   const pairs: Pair[] = [];
@@ -126,14 +138,15 @@ function readPairs(text: string): Pair[] {
 }
 
 const num = (value: string | undefined, fallback = 0) => {
-  const parsed = Number.parseFloat(value ?? "");
+  if (value === undefined) return fallback;
+  const parsed = parseDxfFloat(value);
   return Number.isFinite(parsed) ? parsed : fallback;
 };
 const coord = (value: string | undefined, fallback = 0) => {
   if (value === undefined) return fallback;
-  const trimmed = value.trim();
-  if (!trimmed) return fallback;
-  const parsed = Number.parseFloat(trimmed);
+  const cleaned = cleanDxfNumber(value);
+  if (!cleaned) return fallback;
+  const parsed = parseDxfFloat(cleaned);
   if (!Number.isFinite(parsed)) throw new DxfImportError("unreadable", "The DXF file could not be read");
   return parsed;
 };

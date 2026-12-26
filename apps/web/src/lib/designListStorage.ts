@@ -49,12 +49,63 @@ export function withStoredThumbnails<T extends ListedProject>(projects: T[], thu
   return changed ? next : projects;
 }
 
+/** Backup of a damaged `layerling.projects` text kept once so it is never silently lost. */
+export const DAMAGED_PROJECTS_STORAGE_KEY = "layerling.projects.damaged";
+
+/** Whether a stored `layerling.projects` string is damaged rather than an empty or readable list. */
+export function isDamagedProjectListJson(raw: string): boolean {
+  if (!raw.trim()) return false;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return true;
+    return parsed.length > 0 && validStoredProjectEntries(parsed).length === 0;
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * Checks whether `key` currently holds a damaged or unreadable design list.
+ * When damaged, keeps the raw text once under `backupKey` (one key, never growing or overwritten).
+ */
+export function inspectProjectListStorage(
+  storage: (Pick<Storage, "setItem"> & Partial<Pick<Storage, "getItem">>) | null | undefined,
+  key: string,
+  backupKey = DAMAGED_PROJECTS_STORAGE_KEY,
+): "ok" | "damaged" | "unreadable" {
+  if (!storage) return "unreadable";
+  if (typeof storage.getItem !== "function") return "ok";
+  let raw: string | null;
+  try {
+    raw = storage.getItem(key);
+  } catch {
+    return "unreadable";
+  }
+  if (raw === null || !isDamagedProjectListJson(raw)) return "ok";
+  try {
+    if (storage.getItem(backupKey) === null) {
+      storage.setItem(backupKey, raw);
+    }
+  } catch {
+    // Full or restricted storage must not throw while preserving the raw text.
+  }
+  return "damaged";
+}
+
 /**
  * Writes the list, or reports that it could not. The old list stays where it is when the new one does not fit:
  * removing it first frees nothing a replacing write would not free anyway, and left nothing at all when the
- * write failed after it.
+ * write failed after it. A damaged or unreadable stored list is never overwritten with `"[]"`.
  */
-export function writeProjectList(storage: Pick<Storage, "setItem">, key: string, serialized: string): boolean {
+export function writeProjectList(
+  storage: (Pick<Storage, "setItem"> & Partial<Pick<Storage, "getItem">>) | null | undefined,
+  key: string,
+  serialized: string,
+): boolean {
+  if (!storage) return false;
+  const state = inspectProjectListStorage(storage, key);
+  if (state === "unreadable") return false;
+  if (state === "damaged" && serialized === "[]") return false;
   try {
     storage.setItem(key, serialized);
     return true;
@@ -90,6 +141,13 @@ export function designsToRecover<T extends RecoveryCandidate>(listed: ReadonlyAr
  * (#3049), so every browser looks once more.
  */
 export const LOST_DESIGNS_RECOVERED_KEY = "layerling.lostDesignsLookedFor";
+
+/**
+ * Set at start when localStorage holds no design list yet and lost-design recovery is still due, so an interruption
+ * (a new design created before the scan finishes, a reload, or a second tab) still restores sidecars until recovery
+ * has written them and persisted the recovered cards.
+ */
+export const LOST_DESIGNS_SIDECARS_DUE_KEY = "layerling.lostDesignsSidecarsDue";
 
 /** The hidden copies of a design that is being deleted: same name and creation time, as designsToRecover counts them. */
 export function hiddenCopiesOf(design: { name: string; createdAt: number }, candidates: ReadonlyArray<RecoveryCandidate>): string[] {
@@ -143,6 +201,24 @@ export function isDesignMarkedDeleted(id: string, storage?: Pick<Storage, "getIt
   } catch {
     return false;
   }
+}
+
+/**
+ * All design (and folder) ids currently marked deleted in `storage`, read in a single pass over its keys.
+ * Matches `isDesignMarkedDeleted(id, storage)` for every id without querying storage per design.
+ */
+export function readDeletedDesignMarks(storage?: Pick<Storage, "length" | "key">): Set<string> {
+  const marked = new Set<string>();
+  try {
+    const store = storage ?? window.localStorage;
+    for (let index = 0; index < store.length; index += 1) {
+      const key = store.key(index);
+      if (key?.startsWith(DELETED_DESIGN_PREFIX)) marked.add(key.slice(DELETED_DESIGN_PREFIX.length));
+    }
+  } catch {
+    // Without storage, no design is marked deleted (same as isDesignMarkedDeleted).
+  }
+  return marked;
 }
 
 /** Takes away the marks no open tab can still need. */

@@ -22,7 +22,7 @@ Na komputerze zainstalowany layerling w Chrome albo Edge rejestruje się też ja
 
 ## Aktualizacje
 
-Gdy jest nowsza wersja, layerling pokazuje to na stronie startowej. Przez {{ui:dashboard.updateBannerLink}} przeczytasz, co się zmieniło. Numer wersji jest w prawym dolnym rogu. Po przeładowaniu strony masz nową wersję.
+Gdy jest nowsza wersja, layerling pokazuje to na stronie startowej. Przez {{ui:dashboard.updateBannerLink}} przeczytasz, co się zmieniło. Numer wersji jest w prawym dolnym rogu. Na layerling.com po przeładowaniu strony masz nową wersję. Kopia działająca na Twoim komputerze pokazuje zamiast tego {{ui:dashboard.updateBannerLocalLink}}: zamknij okno „layerling server” i uruchom layerling ponownie przez „Start layerling”, a sama pobierze aktualizację.
 
 Na layerling.com i na innych serwerach WWW otwarta strona sama zauważa aktualizację. Co jakiś czas pyta serwer o jego wersję, gdy wracasz do karty, a od razu, gdy zniknie potrzebny jej plik programu. Gdy w międzyczasie zainstalowano coś nowego, informuje o tym karta w prawym dolnym rogu, z listą nowości. {{ui:newVersion.reload}} najpierw zapisuje otwarty projekt w przeglądarce, a potem wczytuje stronę ponownie. Projekt wraca taki, jakim go zostawiłeś. {{ui:newVersion.later}} wstrzymuje kartę na 15 minut. Odśwież wkrótce: strona, która zostaje na starej wersji, może wczytać części nowej, które do niej nie pasują. Ta sama karta pojawia się, gdy to już się stało: procesy CAD, które wczytują się dopiero przy pierwszej potrzebie, mówią, z której kompilacji pochodzą, a jeśli nie jest to kompilacja strony (po aktualizacji albo przy zapisanej kopii starszej wersji), karta prosi o odświeżenie, zanim obie się nie zrozumieją.
 

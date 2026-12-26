@@ -517,19 +517,40 @@ export function useCustomShapes(options: CustomShapesOptions) {
   const folderIdForMcp = useCallback(async (path: string | undefined, location: CustomShapeLocation) => {
     const names = (path ?? "").split(FOLDER_PATH_SEPARATOR).map((name) => name.trim()).filter(Boolean);
     if (names.length > CUSTOM_SHAPE_FOLDER_DEPTH) throw new Error(`"${path}" is ${names.length} folders deep; folders go ${CUSTOM_SHAPE_FOLDER_DEPTH} levels deep`);
+    const existingIds: Array<string | null> = [];
+    let probeParent: string | null | undefined = null;
     for (const name of names) {
-      if (storeFolderNameProblem(name, []) !== null) throw new Error(`"${name}" cannot be a folder name: no leading dot, no slashes, quotation marks or < > : | ? *, at most 80 characters`);
+      const problem = storeFolderNameProblem(name, []);
+      if (problem !== null && problem !== "reserved") {
+        throw new Error(`"${name}" cannot be a folder name: no leading dot, no slashes, quotation marks or < > : | ? *, at most 80 characters`);
+      }
+      let existing: string | undefined;
+      if (probeParent !== undefined) {
+        const currentParent: string | null = probeParent;
+        existing = location === "server"
+          ? (serverShapesRef.current?.folders ?? []).find((folder) => folder.toLowerCase() === joinFolderPath(serverFolderPath(currentParent), name).toLowerCase())
+          : myFoldersRef.current.find((folder) => folder.parentId === currentParent && folder.name.toLowerCase() === name.toLowerCase())?.id;
+      }
+      if (existing) {
+        const nextParent: string = location === "server" ? serverFolderId(existing) : existing;
+        probeParent = nextParent;
+        existingIds.push(nextParent);
+      } else {
+        if (problem === "reserved") {
+          throw new Error(`"${name}" cannot be a folder name: reserved Windows device names (CON, PRN, AUX, NUL, COM1-COM9, LPT1-LPT9) are not allowed`);
+        }
+        probeParent = undefined;
+        existingIds.push(null);
+      }
     }
     let parentId: string | null = null;
-    for (const name of names) {
-      const existing = location === "server"
-        ? (serverShapesRef.current?.folders ?? []).find((folder) => folder.toLowerCase() === joinFolderPath(serverFolderPath(parentId), name).toLowerCase())
-        : myFoldersRef.current.find((folder) => folder.parentId === parentId && folder.name.toLowerCase() === name.toLowerCase())?.id;
-      if (existing) {
-        parentId = location === "server" ? serverFolderId(existing) : existing;
+    for (let index = 0; index < names.length; index += 1) {
+      const found = existingIds[index];
+      if (found) {
+        parentId = found;
         continue;
       }
-      parentId = await createShapeFolder(name, location, parentId);
+      parentId = await createShapeFolder(names[index], location, parentId);
     }
     return parentId;
   }, [createShapeFolder]);

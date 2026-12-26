@@ -249,10 +249,17 @@ function uncutGroupLook(group: WorkplaneShape): GroupLook | null {
 
 /** The colour of each face of a body painted with strokes of faces alone, undefined where none of them lies. */
 function faceColorsOf(shape: WorkplaneShape): (string | undefined)[] {
-  const colors = new Array<string | undefined>(twistedFaceSources(shape)?.length ?? shape.importedMesh?.triangleCount ?? 0).fill(undefined);
+  const bands = twistedFaceSources(shape);
+  const colors = new Array<string | undefined>(bands?.length ?? shape.importedMesh?.triangleCount ?? 0).fill(undefined);
   for (const stroke of shape.paint ?? []) {
-    if (stroke.faceCount !== colors.length || !stroke.faces) continue;
-    for (let at = 0; at + 1 < stroke.faces.length; at += 2) colors.fill(stroke.color, stroke.faces[at], stroke.faces[at] + stroke.faces[at + 1]);
+    if (stroke.mode !== "faces" || !stroke.faces) continue;
+    if (stroke.faceCount === colors.length) {
+      for (let at = 0; at + 1 < stroke.faces.length; at += 2) colors.fill(stroke.color, stroke.faces[at], stroke.faces[at] + stroke.faces[at + 1]);
+    } else if (bands && shape.importedMesh && stroke.faceCount === shape.importedMesh.triangleCount) {
+      const named = new Uint8Array(stroke.faceCount);
+      for (let at = 0; at + 1 < stroke.faces.length; at += 2) named.fill(1, stroke.faces[at], stroke.faces[at] + stroke.faces[at + 1]);
+      for (let face = 0; face < bands.length; face += 1) if (named[bands[face]]) colors[face] = stroke.color;
+    }
   }
   return colors;
 }
@@ -787,7 +794,7 @@ function coloredByGroup(group: WorkplaneShape, made: WorkplaneShape, newSurface:
   if (!group.groupedShapes?.length) return newSurface ? withPartColorsOnNewFaces(group, made) : made;
   // A group in one colour, whose paint the step has laid already, and a bundle go as they are, without their parts.
   if (group.hole || group.groupOperation === "bundle" || !groupShowsPartColors(group)) {
-    return canonicalizeShape({ ...made, groupedShapes: undefined, groupedBaseWidth: undefined, groupedBaseDepth: undefined, groupedBaseHeight: undefined, multicolor: undefined });
+    return canonicalizeShape({ ...made, groupedShapes: undefined, groupOperation: undefined, groupedBaseWidth: undefined, groupedBaseDepth: undefined, groupedBaseHeight: undefined, multicolor: undefined });
   }
   const plain = withoutParts(made);
   const look = groupLook(group);

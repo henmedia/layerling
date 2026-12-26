@@ -73,7 +73,8 @@ describe("layer check: overhang places", () => {
 
   it("reports a nose leaning 60 degrees as one overhang over all its layers", async () => {
     const result = await check((kernel, keep) => nose(kernel, keep, 60, [0, 0, 0]));
-    expectFindings(result, [{ kind: "overhang", level: "problem", from: 2, to: 50, value: 60.002800864005195, area: 140.03090798854828, point: [18.76201477094339, 5.1, -10] }]);
+    // Full horizontal overhang step area over layers 2..50: 20 * 10 * tan(60°) * 49/50 ≈ 339.48 mm² (previously pinned the sliver past hintReach only, 140.03 mm²).
+    expectFindings(result, [{ kind: "overhang", level: "problem", from: 2, to: 50, value: 60.002800864005195, area: 339.48195844888687, point: [18.76201477094339, 5.1, -10] }]);
     expect(result.findings[0].action).toBe("layFlat");
   });
 
@@ -86,11 +87,12 @@ describe("layer check: overhang places", () => {
     const result = await check((kernel, keep) => keep(kernel.Manifold.union([
       nose(kernel, keep, 65, [0, 0, 0]), ...island(kernel, keep, [45, 0, 0]), ...island(kernel, keep, [0, 45, 0]), nose(kernel, keep, 50, [45, 45, 0]),
     ])));
+    // Full horizontal overhang step areas over layers 2..50: 65° ≈ 420.32 mm², 50° ≈ 233.58 mm² (previously pinned only the sliver past hintReach, 220.87 and 34.13 mm²).
     expectFindings(result, [
-      { kind: "overhang", level: "problem", from: 2, to: 50, value: 65.00166023903408, area: 220.8723060786724, point: [20.824295343609332, 5.1, -10] },
+      { kind: "overhang", level: "problem", from: 2, to: 50, value: 65.00166023903408, area: 420.3233563899994, point: [20.824295343609332, 5.1, -10] },
       { kind: "unsupported", level: "problem", from: 21, to: 21, value: 90, area: 16, point: [15, 4.1, -50] },
       { kind: "unsupported", level: "problem", from: 21, to: 21, value: 90, area: 16, point: [60, 4.1, -5] },
-      { kind: "overhang", level: "hint", from: 2, to: 50, value: 50.005988021198505, area: 34.13265347480774, point: [61.06052869973722, 5.1, -55] },
+      { kind: "overhang", level: "hint", from: 2, to: 50, value: 50.005988021198505, area: 233.58370393514635, point: [61.06052869973722, 5.1, -55] },
     ]);
     // Each part alone gives the same angle: a neighbour on the plate changes nothing.
     const alone = await check((kernel, keep) => nose(kernel, keep, 65, [0, 0, 0]));

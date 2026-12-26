@@ -430,6 +430,30 @@ describe("plaster over loose bricks", () => {
     expect(solid(lay(surfaceTextureInput(box()), { brickPlaster: 0.9, masks: [mask] }).plaster!).boundingBox().max[0]).toBeLessThan(0.01);
   }, 60_000);
 
+  it("has no broken edges where a gable meets its roof, and no loose crumbs", () => {
+    // Two layers that ended in the very same edge left slivers of a few millionths of a millimetre there: an edge with four faces in a file.
+    const fourFaced = (positions: ArrayLike<number>) => {
+      const corner = (i: number) => [0, 1, 2].map((k) => Math.round(positions[i * 3 + k] * 1e4)).join();
+      const uses = new Map<string, number>();
+      for (let i = 0; i < positions.length / 3; i += 3) {
+        const at = [corner(i), corner(i + 1), corner(i + 2)];
+        if (new Set(at).size < 3) continue;
+        at.forEach((a, k) => {
+          const key = [a, at[(k + 1) % 3]].sort().join("|");
+          uses.set(key, (uses.get(key) ?? 0) + 1);
+        });
+      }
+      return [...uses.values()].filter((count) => count !== 2).length;
+    };
+    const house: Vec2[] = [[-20, 0], [20, 0], [20, 20], [0, 36], [-20, 20]];
+    const flat: Vec2[] = [[-16.75, 0], [16.75, 0], [16.75, 11.5], [0, 27.5], [-16.75, 11.5]];
+    for (const [outline, long] of [[house, 30], [flat, 34.5]] as const) for (let seed = 1; seed <= 4; seed += 1) {
+      const { plaster } = lay(prism([outline as Vec2[]], long), { topFree: 0, brickPlaster: 0.6, brickPlasterHole: 10, seed });
+      expect(fourFaced(plaster!)).toBe(0);
+      expect(Math.min(...solid(plaster!).decompose().map((piece) => piece.volume()))).toBeGreaterThan(0.05);
+    }
+  }, 60_000);
+
   it("comes right after the body in a colour of its own, which may change without a question", async () => {
     const bundle = await bundleOf(box(), { brickPlaster: 0.6 });
     const parts = bundle.groupedShapes!;

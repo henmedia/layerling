@@ -1697,9 +1697,11 @@ function applySplitDovetails(runtime: ManifoldToplevel, positive: ManifoldSolid,
   const held = throughAll ? null : unionOf(runtime, holding, created);
   const grooved = framedPositive.subtract(held ?? grooves);
   created.push(grooved);
+  const cleanedGrooved = dropSplitSlivers(runtime, grooved);
+  created.push(...cleanedGrooved.created);
   tongues = tonguesGoingOn(runtime, plan, framedPositive, framedNegative, tongues, held ?? cut, reach, options, created);
   const toWorld = fromSplitFrame(plan.frame);
-  const cutPositive = grooved.transform(toWorld);
+  const cutPositive = (cleanedGrooved.solid ?? grooved).transform(toWorld);
   created.push(cutPositive);
   // Join in the plane's frame where `tongues` was trimmed against `framedNegative`: transforming `tongues` back to
   // world space first introduces floating-point drift on angled cuts, turning the trimmed foot into zero-volume sliver

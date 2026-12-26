@@ -1766,10 +1766,48 @@ async function buildGroupScopeOnce(
   return buildScope(brep, openedGroupParts(shape), skipped, budget, true, join);
 }
 
-/** A hole as the body it takes away. A group of nothing but holes is their body, also one inside it; one with solids keeps the holes that cut them. */
-function holesAsSolids(shape: WorkplaneShape): WorkplaneShape {
-  const onlyHoles = shape.groupedShapes?.every((child) => child.hidden || child.hole);
-  return { ...shape, hole: false, ...(onlyHoles ? { groupedShapes: shape.groupedShapes!.map(holesAsSolids) } : {}) };
+/**
+ * Collects the cutters of a hole-only group that does not open as drawn (stretched unevenly over a turned part or
+ * curved text). Collecting in the group's own frame keeps `hole: true` on every part — so corner reliefs, drill
+ * points, screw-boss pockets and tube holes keep their hole geometry instead of being built as solids — then
+ * stretches and places each cutter into world space.
+ */
+async function collectStretchedGroupHoles(
+  brep: Brep,
+  shape: WorkplaneShape,
+  skipped: SkippedShape[],
+  budget: ExactExportBudget,
+): Promise<ScopeHole[] | null> {
+  const rawChildren = shape.groupedShapes ?? [];
+  const visibleChildren = rawChildren.filter((child) => !child.hidden);
+  if (visibleChildren.length === 0 || visibleChildren.some((child) => child.kind === "thread")) return null;
+  const stretch = groupedContentScale(shape, localGroupBounds(rawChildren));
+  const localSkipped: SkippedShape[] = [];
+  markOpenedByTheCut(shape, rawChildren);
+  const localHoles: ScopeHole[] = [];
+  await collectHoles(brep, visibleChildren, localSkipped, localHoles, budget);
+  const transformed: ScopeHole[] = [];
+  let allOk = localHoles.length > 0 || localSkipped.length === 0;
+  if (allOk) {
+    for (const hole of localHoles) {
+      const placed = transformGroupSolid(brep, hole.solid, shape, stretch);
+      if (!placed) {
+        allOk = false;
+        break;
+      }
+      transformed.push({ ...hole, solid: placed, box: builtAabb(placed, shape), rebuildShape: undefined });
+    }
+  }
+  if (allOk) {
+    skipped.push(...localSkipped);
+    return transformed;
+  }
+  if (occtKernel()) {
+    const cached = budget.importedStepCache ? new Set(budget.importedStepCache.values()) : null;
+    for (const hole of transformed) if (!cached?.has(hole.solid)) deleteSolid(hole.solid);
+    for (const hole of localHoles) if (!cached?.has(hole.solid)) deleteSolid(hole.solid);
+  }
+  return null;
 }
 
 /**
@@ -1783,15 +1821,23 @@ async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: Skipp
   for (const shape of withBundlesOpened(shapes).map((entry) => entry.shape).filter((s) => s.hole)) {
     const source = stepSourceForShape(shape);
     if (source === "unsupported" && isOpenableGroup(shape)) {
+      const rawVisible = (shape.groupedShapes ?? []).filter((child) => !child.hidden);
       const children = openedGroupParts(shape);
       if (children.some((child) => !child.hole)) {
         const inner = await buildOpenableGroupScope(brep, shape, skipped, budget);
         holes.push(...inner.map((part) => ({ box: part.box, solid: part.solid })));
       } else if (!groupOpensAsDrawn(shape)) {
-        // The editor cuts with such a group as it is drawn, its turned parts and letters stretched along: its parts are
-        // built as bodies at their own size, and what comes out is stretched (opened, the hole was up to 40 % off).
-        const inner = await buildOpenableGroupScope(brep, holesAsSolids(shape), skipped, budget);
-        holes.push(...inner.map((part) => ({ box: part.box, solid: part.solid })));
+        if (rawVisible.some((child) => !child.hole)) {
+          // A group of solids turned into a hole cuts with its solid body stretched as drawn.
+          const inner = await buildOpenableGroupScope(brep, { ...shape, hole: false }, skipped, budget);
+          holes.push(...inner.map((part) => ({ box: part.box, solid: part.solid })));
+        } else {
+          // A hole-only group stretched unevenly cuts with its holes collected at their own size (keeping `hole: true`
+          // so corner reliefs, drill points, screw-boss pockets and tube holes keep their hole form), then stretched.
+          const stretched = await collectStretchedGroupHoles(brep, shape, skipped, budget);
+          if (stretched) holes.push(...stretched);
+          else await collectHoles(brep, children, skipped, holes, budget);
+        }
       } else {
         // Nothing is cut in here, so the holes are stretched one by one also where a group of solids is scaled whole: a
         // drill tip, a corner relief and a tube's bore are only there as long as the part is a hole.

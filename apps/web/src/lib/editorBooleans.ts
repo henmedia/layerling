@@ -50,7 +50,7 @@ import { starSettingsForSize } from "@/lib/starGeometry";
 import { normalizeTClipSeatWall } from "@/lib/skadisGeometry";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cutsAsHoleInGroup, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
-import { meshSurfaceAreas } from "@/lib/printEstimate";
+import { meshSurfaceAreas, type BodyVolumeAreas } from "@/lib/printEstimate";
 import { createLocalId, derivedLocalId } from "@/lib/localIds";
 import { boundsOverlap, exportColorGroups, meshBounds, overlappingExportClusters } from "@/lib/exportUnion";
 import type { BlendDetail, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -3792,14 +3792,17 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
 export async function exportSolidVolume(source: readonly WorkplaneShape[]) {
   const { visible } = visibleExportShapes(source);
   const { solids, meshes: cut, cut: wasCut, holeCutsFailed } = await exportBodiesWithLooseHoles(visible);
-  if (solids.length === 0) return { volumeMm3: 0, sideMm2: 0, flatMm2: 0, solids: 0, bodies: 0, unionFailed: 0 };
+  if (solids.length === 0) return { volumeMm3: 0, sideMm2: 0, flatMm2: 0, parts: [] as BodyVolumeAreas[], solids: 0, bodies: 0, unionFailed: 0 };
   const { meshes, gescheitert } = await unionOverlappingExportMeshes(solids, cut, wasCut);
-  const volumeMm3 = meshes.reduce((sum, mesh) => sum + Math.abs(closedMeshVolume(mesh.vertices, mesh.faces)), 0);
-  // The surface, for the estimate with walls and infill (#320).
-  const areas = meshes.map((mesh) => meshSurfaceAreas(mesh.vertices, mesh.faces));
-  const sideMm2 = areas.reduce((sum, area) => sum + area.sideMm2, 0);
-  const flatMm2 = areas.reduce((sum, area) => sum + area.flatMm2, 0);
-  return { volumeMm3, sideMm2, flatMm2, solids: solids.length, bodies: meshes.length, unionFailed: gescheitert + holeCutsFailed };
+  // The volume and surface per body, so thin bodies clamp their own skin instead of stealing infill from thick ones (#320).
+  const parts: BodyVolumeAreas[] = meshes.map((mesh) => ({
+    volumeMm3: Math.abs(closedMeshVolume(mesh.vertices, mesh.faces)),
+    ...meshSurfaceAreas(mesh.vertices, mesh.faces),
+  }));
+  const volumeMm3 = parts.reduce((sum, part) => sum + part.volumeMm3, 0);
+  const sideMm2 = parts.reduce((sum, part) => sum + part.sideMm2, 0);
+  const flatMm2 = parts.reduce((sum, part) => sum + part.flatMm2, 0);
+  return { volumeMm3, sideMm2, flatMm2, parts, solids: solids.length, bodies: meshes.length, unionFailed: gescheitert + holeCutsFailed };
 }
 
 export type ExportSolidVolume = Awaited<ReturnType<typeof exportSolidVolume>>;

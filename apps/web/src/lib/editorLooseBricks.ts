@@ -1,6 +1,6 @@
 import { withArchPartRegions } from "@/lib/archPartWall";
 import { cadShapeFromSketchProfile } from "@/lib/editorSketchCad";
-import { looseBricksOffThread } from "@/lib/geometryWorker";
+import { looseBricksOffThread, wholeOnThePage } from "@/lib/geometryWorker";
 import type { SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { LOOSE_BRICK_NAME, LOOSE_PLASTER_NAME } from "@/lib/surfaceTextureLooseBricks";
 import { looseBrickColors, looseBricksBundle, surfacePatternColor, surfaceTextureInputAsync } from "@/lib/surfaceTextureShape";
@@ -23,7 +23,7 @@ async function extrudedBrick(outline: [number, number][][], height: number) {
  * null when no face gets one, or when they would be `tooMany`.
  */
 export async function bodyWithLooseBricks(source: WorkplaneShape, previous: WorkplaneShape, settings: SurfaceTextureSettings, shapes: readonly WorkplaneShape[]) {
-  const positions = await surfaceTextureInputAsync(source);
+  const positions = await wholeOnThePage(() => surfaceTextureInputAsync(source));
   const { bricks, curved, tooMany, plaster } = await looseBricksOffThread(positions, withArchPartRegions(settings, previous, shapes, positions));
   const before = looseBrickColors(previous);
   const color = settings.patternColor || before.brick || surfacePatternColor(settings, source.color);

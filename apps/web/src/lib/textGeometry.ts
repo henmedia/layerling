@@ -45,7 +45,7 @@ export function displayTextOf(shape: Pick<WorkplaneShape, "text" | "font">) {
   // Also without shaping: the invisible direction marks a copied text can bring would be drawn as "?".
   if (!textNeedsShaping(text)) return shapeText(text) || " ";
   const glyphs = (textFont(shape.font ?? "Multilanguage").data as { glyphs?: Record<string, unknown> }).glyphs ?? {};
-  return shapeText(text, (char) => Boolean(glyphs[char]));
+  return shapeText(text, (char) => Boolean(glyphs[char])) || " ";
 }
 
 /** The space between letters (#594), in per cent of the letter size, either way. */
@@ -180,7 +180,7 @@ export function straightTextShapes(shape: Pick<WorkplaneShape, "text" | "font" |
         maxX = Math.max(maxX, point.x);
       }));
       // Each line is centred on the middle of its own letters; the second stands one leading below the first.
-      const shift = Number.isFinite(minX) ? -(minX + maxX) / 2 : 0;
+      const shift = Number.isFinite(minX) ? -(minX / 2 + maxX / 2) : 0;
       glyphs.forEach((glyph) => translateGlyph(glyph, shift, -index * cap * TEXT_LINE_LEADING));
       shapes.push(...glyphs);
     });
@@ -206,7 +206,7 @@ export function straightTextShapes(shape: Pick<WorkplaneShape, "text" | "font" |
       top -= cap + gap;
       continue;
     }
-    glyphs.forEach((glyph) => translateGlyph(glyph, -(minX + maxX) / 2, top - maxY));
+    glyphs.forEach((glyph) => translateGlyph(glyph, -(minX / 2 + maxX / 2), top - maxY));
     shapes.push(...glyphs);
     top -= maxY - minY + gap;
   }
@@ -775,13 +775,21 @@ function curvedColumnLayout(shape: WorkplaneShape, text: string, radius: number,
 
 export function buildCurvedText(shape: WorkplaneShape): THREE.BufferGeometry | null {
   const { options, glyphs } = curvedTextLayout(shape);
-  const placed = glyphs.map(({ char, matrix }) => new TextGeometry(char, options).applyMatrix4(matrix));
+  const placed: THREE.BufferGeometry[] = [];
+  for (const { char, matrix } of glyphs) {
+    const piece = new TextGeometry(char, options);
+    if (!piece.getAttribute("position")?.count) {
+      piece.dispose();
+      continue;
+    }
+    placed.push(piece.applyMatrix4(matrix));
+  }
   if (!placed.length) return null;
   const merged = mergeGeometries(placed, false);
   placed.forEach((glyph) => glyph.dispose());
   merged.computeBoundingBox();
   const box = merged.boundingBox;
-  if (box) merged.translate(0, -box.min.y, 0);
+  if (box && !box.isEmpty()) merged.translate(0, -box.min.y, 0);
   return merged;
 }
 
@@ -802,7 +810,7 @@ export function curvedTextTight(shape: Pick<WorkplaneShape, "textArcTight" | "te
 function curvedExtent(geometry: THREE.BufferGeometry, tight: boolean) {
   geometry.computeBoundingBox();
   const box = geometry.boundingBox;
-  if (!box) return null;
+  if (!box || box.isEmpty()) return null;
   if (tight) {
     return {
       width: Math.max(0.1, box.max.x - box.min.x),

@@ -1,10 +1,97 @@
 import * as THREE from "three";
+import { forEachShapeWorldPoint } from "@/lib/editorMeshCore";
 import { quaternionForShape, rotatedGeometryShapePatch } from "@/lib/geometryRotation";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { madeToKeep, manifoldRevision } from "@/lib/manifoldHandle";
 import { placementWorkplaneFromSurface, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
+import { fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
 import { cleanNearZero, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 type Vec = { x: number; y: number; z: number };
+type CarryExtent = { up: number; upMax: number; uMin: number; uMax: number; vMin: number; vMax: number };
+type NormalSpan = { min: number; max: number };
+
+const carryExtentCache = new WeakMap<WorkplaneShape, Map<string, CarryExtent>>();
+const rotatedNormalSpanCache = new WeakMap<WorkplaneShape, Map<string, NormalSpan>>();
+const MAX_CACHE_ENTRIES = 16;
+
+function visitRealOrFramePoints(shape: WorkplaneShape, visit: (x: number, y: number, z: number) => void) {
+  let any = false;
+  try {
+    madeToKeep(() => forEachShapeWorldPoint(shape, (x, y, z) => {
+      any = true;
+      visit(x, y, z);
+    }));
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    any = false;
+  }
+  if (!any) {
+    frameCorners(shape).forEach((corner) => visit(corner.x, corner.y, corner.z));
+  }
+}
+
+function shapeExtentInBasis(shape: WorkplaneShape, up: THREE.Vector3, u: THREE.Vector3, v: THREE.Vector3): CarryExtent {
+  const key = `${manifoldRevision()}|${textFontsLoaded() ? 1 : 0}|${fontChangeCount()}|${up.x.toFixed(6)},${up.y.toFixed(6)},${up.z.toFixed(6)}|${u.x.toFixed(6)},${u.y.toFixed(6)},${u.z.toFixed(6)}`;
+  let byKey = carryExtentCache.get(shape);
+  const cached = byKey?.get(key);
+  if (cached) return cached;
+  const extent: CarryExtent = { up: Infinity, upMax: -Infinity, uMin: Infinity, uMax: -Infinity, vMin: Infinity, vMax: -Infinity };
+  visitRealOrFramePoints(shape, (x, y, z) => {
+    const a = x * up.x + y * up.y + z * up.z;
+    const b = x * u.x + y * u.y + z * u.z;
+    const c = x * v.x + y * v.y + z * v.z;
+    if (a < extent.up) extent.up = a;
+    if (a > extent.upMax) extent.upMax = a;
+    if (b < extent.uMin) extent.uMin = b;
+    if (b > extent.uMax) extent.uMax = b;
+    if (c < extent.vMin) extent.vMin = c;
+    if (c > extent.vMax) extent.vMax = c;
+  });
+  if (!byKey) {
+    byKey = new Map();
+    carryExtentCache.set(shape, byKey);
+  }
+  if (byKey.size >= MAX_CACHE_ENTRIES) byKey.clear();
+  byKey.set(key, extent);
+  return extent;
+}
+
+function rotatedShapeNormalSpan(
+  original: WorkplaneShape,
+  rotated: Partial<WorkplaneShape>,
+  x: number,
+  z: number,
+  elevation: number,
+  faceUp: THREE.Vector3,
+): NormalSpan {
+  const rx = rotated.rotationX ?? original.rotationX ?? 0;
+  const ry = rotated.rotation ?? original.rotation;
+  const rz = rotated.rotationZ ?? original.rotationZ ?? 0;
+  const key = `${manifoldRevision()}|${textFontsLoaded() ? 1 : 0}|${fontChangeCount()}|${rx},${ry},${rz}|${faceUp.x.toFixed(6)},${faceUp.y.toFixed(6)},${faceUp.z.toFixed(6)}`;
+  let byKey = rotatedNormalSpanCache.get(original);
+  let base = byKey?.get(key);
+  if (!base) {
+    const atOrigin: WorkplaneShape = { ...original, ...rotated, x: 0, z: 0, elevation: 0 };
+    let min = Infinity;
+    let max = -Infinity;
+    visitRealOrFramePoints(atOrigin, (px, py, pz) => {
+      const h = px * faceUp.x + py * faceUp.y + pz * faceUp.z;
+      if (h < min) min = h;
+      if (h > max) max = h;
+    });
+    base = { min, max };
+    if (!byKey) {
+      byKey = new Map();
+      rotatedNormalSpanCache.set(original, byKey);
+    }
+    if (byKey.size >= MAX_CACHE_ENTRIES) byKey.clear();
+    byKey.set(key, base);
+  }
+  const offset = x * faceUp.x + elevation * faceUp.y + z * faceUp.z;
+  return { min: base.min + offset, max: base.max + offset };
+}
 
 /**
  * the usual Cruise for parts already placed (#195): the selection is set down on a face - its
@@ -26,9 +113,12 @@ export function carriedOntoFace(
   /** Sunk into the face: the top of the selection, as it stands, on the point, so the parts go below it (#940). */
   sunk = false,
 ): Map<string, Partial<WorkplaneShape>> {
-  const moving = shapes.filter((shape) => ids.includes(shape.id));
+  const moving = shapes.filter((shape) => ids.includes(shape.id) && !shape.locked);
   const patches = new Map<string, Partial<WorkplaneShape>>();
   if (!moving.length) return patches;
+  // A hidden part of the selection comes along, but what is seen is what is set down.
+  const shown = moving.filter((shape) => !shape.hidden);
+  const measured = new Set((shown.length ? shown : moving).map((shape) => shape.id));
   const lead = moving.find((shape) => shape.id === leadId) ?? moving[0];
   // The lead as it would stand before its resting turn: a roof's "up" is its corner, not its polygon axis (#1956).
   const standing = quaternionForShape(lead).multiply(restingTurn(lead).invert());
@@ -49,34 +139,53 @@ export function carriedOntoFace(
   const turn = wanted.multiply(leadTurn.clone().invert()).normalize();
   const turned = Math.abs(Math.abs(turn.w) - 1) > 1e-12;
 
-  // The foot: the lowest level of the selection along `up`, in the middle of what it covers there.
+  // The foot: the lowest level of the selection's real triangles along `up`, in the middle of what it covers there.
   const side = Math.abs(up.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
   const u = new THREE.Vector3().crossVectors(up, side).normalize();
   const v = new THREE.Vector3().crossVectors(up, u).normalize();
-  const low = { up: Infinity, upMax: -Infinity, uMin: Infinity, uMax: -Infinity, vMin: Infinity, vMax: -Infinity };
-  moving.forEach((shape) => frameCorners(shape).forEach((corner) => {
-    low.up = Math.min(low.up, corner.dot(up));
-    low.upMax = Math.max(low.upMax, corner.dot(up));
-    low.uMin = Math.min(low.uMin, corner.dot(u));
-    low.uMax = Math.max(low.uMax, corner.dot(u));
-    low.vMin = Math.min(low.vMin, corner.dot(v));
-    low.vMax = Math.max(low.vMax, corner.dot(v));
-  }));
+  const low: CarryExtent = { up: Infinity, upMax: -Infinity, uMin: Infinity, uMax: -Infinity, vMin: Infinity, vMax: -Infinity };
+  moving.forEach((shape) => {
+    if (!measured.has(shape.id)) return;
+    const ext = shapeExtentInBasis(shape, up, u, v);
+    if (ext.up < low.up) low.up = ext.up;
+    if (ext.upMax > low.upMax) low.upMax = ext.upMax;
+    if (ext.uMin < low.uMin) low.uMin = ext.uMin;
+    if (ext.uMax > low.uMax) low.uMax = ext.uMax;
+    if (ext.vMin < low.vMin) low.vMin = ext.vMin;
+    if (ext.vMax > low.vMax) low.vMax = ext.vMax;
+  });
   const foot = up.clone().multiplyScalar(sunk ? low.upMax : low.up)
     .addScaledVector(u, (low.uMin + low.uMax) / 2)
     .addScaledVector(v, (low.vMin + low.vMax) / 2);
   const shift = new THREE.Vector3(target.point.x, target.point.y, target.point.z).sub(foot);
 
-  moving.forEach((shape) => {
+  const placed = moving.map((shape) => {
     const rotated: Partial<WorkplaneShape> = turned ? rotatedGeometryShapePatch(shape, turn, foot) : {};
-    const x = (rotated.x ?? shape.x) + shift.x;
-    const z = (rotated.z ?? shape.z) + shift.z;
-    const elevation = (rotated.elevation ?? shape.elevation ?? 0) + shift.y;
+    return {
+      shape,
+      rotated,
+      x: (rotated.x ?? shape.x) + shift.x,
+      z: (rotated.z ?? shape.z) + shift.z,
+      elevation: (rotated.elevation ?? shape.elevation ?? 0) + shift.y,
+    };
+  });
+
+  // After angle rounding (0.01°), re-seat the selection along the face normal so the real triangles touch the plane.
+  let actualExtreme = sunk ? -Infinity : Infinity;
+  placed.forEach(({ shape, rotated, x, z, elevation }) => {
+    if (!measured.has(shape.id)) return;
+    const span = rotatedShapeNormalSpan(shape, rotated, x, z, elevation, faceUp);
+    actualExtreme = sunk ? Math.max(actualExtreme, span.max) : Math.min(actualExtreme, span.min);
+  });
+  const targetPlane = target.point.x * faceUp.x + target.point.y * faceUp.y + target.point.z * faceUp.z;
+  const normalFix = Number.isFinite(actualExtreme) ? targetPlane - actualExtreme : 0;
+
+  placed.forEach(({ shape, rotated, x, z, elevation }) => {
     patches.set(shape.id, {
       ...rotated,
-      x: cleanNearZero(x, 0.0005),
-      z: cleanNearZero(z, 0.0005),
-      elevation: cleanNearZero(elevation, 0.0005),
+      x: cleanNearZero(x + faceUp.x * normalFix, 1e-6),
+      z: cleanNearZero(z + faceUp.z * normalFix, 1e-6),
+      elevation: cleanNearZero(elevation + faceUp.y * normalFix, 1e-6),
     });
   });
   return patches;

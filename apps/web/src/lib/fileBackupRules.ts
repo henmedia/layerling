@@ -152,20 +152,65 @@ export function isFolderBackupOf(fileName: string, name: string, kind: FileBacku
   return folderBackupPattern(name, kind).test(fileName);
 }
 
+/** Two tabs may write within moments of each other; a time further ahead than this is that of a clock set back since. */
+const CLOCK_SET_BACK_MS = 10 * 60 * 1000;
+/** Every time zone lies within UTC-12..UTC+14; an mtime further from the name's time read as UTC is a copy time, not the backup's. */
+const MAX_MTIME_STAMP_DRIFT_MS = 15 * 60 * 60 * 1000;
+/** How long a copy may take to be written after its name was made. */
+const MAX_WRITE_MS = 5 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+
+const stampTime = (stamp: string) => Date.parse(`${stamp.slice(0, 10)}T${stamp.slice(11).replaceAll("-", ":")}Z`);
+
+/**
+ * Newest first. When UTC `File.lastModified` (`modifiedAt`) is available for every copy and lies as far from the
+ * filename's timestamp read as UTC as with the copy just written, or one hour off (clock change), it orders copies
+ * across a DST fallback where local-time filenames jump back; otherwise (e.g. a copied/unpacked folder whose mtimes
+ * are copy times) the filename stamp is used. In either case, a copy whose time is well after `written` was made before a clock rollback and counts as older
+ * than all the others.
+ */
+function newestCopyFirst<T extends { fileName: string; stamp: string }>(
+  copies: T[],
+  written: string | undefined,
+  modifiedAt?: ReadonlyMap<string, number>,
+): T[] {
+  const writtenCopy = written ? copies.find((copy) => copy.fileName === written) : undefined;
+  const driftOf = (copy: T) => {
+    const time = modifiedAt?.get(copy.fileName);
+    return typeof time === "number" && time > 0 ? time - stampTime(copy.stamp) : Number.NaN;
+  };
+  const drift = copies.length ? driftOf(writtenCopy ?? copies[0]) : Number.NaN;
+  const useModified = Math.abs(drift) <= MAX_MTIME_STAMP_DRIFT_MS && copies.every((copy) => {
+    const off = Math.abs(driftOf(copy) - drift);
+    return off <= MAX_WRITE_MS || Math.abs(off - HOUR_MS) <= MAX_WRITE_MS;
+  });
+  const timeOf = (copy: T) => (useModified ? modifiedAt!.get(copy.fileName)! : stampTime(copy.stamp));
+  const latest = writtenCopy ? timeOf(writtenCopy) + CLOCK_SET_BACK_MS : Number.NaN;
+  const before = (copy: T) => timeOf(copy) > latest;
+  return copies.sort((a, b) => Number(before(a)) - Number(before(b)) || (useModified ? timeOf(b) - timeOf(a) : 0) || b.stamp.localeCompare(a.stamp));
+}
+
 /**
  * The copies of one design and kind in the backup folder that go, oldest first, so that `keep` stay. Only names
  * this very pattern made count: anything else in the folder is never touched. An empty file (`empty`, left by a
  * write that failed or never finished) is no copy: it neither keeps a place nor is removed here, so it never pushes
- * a good copy out (review of #2396).
+ * a good copy out (review of #2396). `written`, the copy just made, never goes.
  */
-export function folderBackupsToRemove(fileNames: readonly string[], name: string, kind: FileBackupKind, keep: number, empty: ReadonlySet<string> = new Set()) {
+export function folderBackupsToRemove(
+  fileNames: readonly string[],
+  name: string,
+  kind: FileBackupKind,
+  keep: number,
+  empty: ReadonlySet<string> = new Set(),
+  written?: string,
+  modifiedAt?: ReadonlyMap<string, number>,
+) {
   const pattern = folderBackupPattern(name, kind);
   const ours = fileNames
     .filter((fileName) => !empty.has(fileName))
     .map((fileName) => ({ fileName, stamp: pattern.exec(fileName)?.[1] }))
-    .filter((entry): entry is { fileName: string; stamp: string } => Boolean(entry.stamp))
-    .sort((a, b) => b.stamp.localeCompare(a.stamp));
-  return ours.slice(Math.max(0, keep)).map((entry) => entry.fileName);
+    .filter((entry): entry is { fileName: string; stamp: string } => Boolean(entry.stamp));
+  return newestCopyFirst(ours, written, modifiedAt).slice(Math.max(0, keep)).map((entry) => entry.fileName).filter((fileName) => fileName !== written);
 }
 
 /**
@@ -189,17 +234,22 @@ export function isFullBackupFolderName(fileName: string) {
  * An empty file (`empty`) is no backup: it neither keeps a place nor is removed here (review of #2396).
  * The newest complete one stays even when `keep` newer ones are incomplete, as the only one that may still hold a shape
  * that cannot be read any more: at most one file more, until a complete one is written again. A name without the mark
- * counts as complete, so the backups made before there was one do.
+ * counts as complete, so the backups made before there was one do. `written`, the backup just made, never goes.
  */
-export function fullBackupsToRemove(fileNames: readonly string[], keep = FULL_BACKUP_KEEP, empty: ReadonlySet<string> = new Set()) {
-  const ours = fileNames
+export function fullBackupsToRemove(
+  fileNames: readonly string[],
+  keep = FULL_BACKUP_KEEP,
+  empty: ReadonlySet<string> = new Set(),
+  written?: string,
+  modifiedAt?: ReadonlyMap<string, number>,
+) {
+  const ours = newestCopyFirst(fileNames
     .filter((fileName) => !empty.has(fileName))
     .map((fileName) => FULL_BACKUP_NAME.exec(fileName))
     .filter((match): match is RegExpExecArray => match !== null)
-    .map(([fileName, stamp, incomplete]) => ({ fileName, stamp, complete: !incomplete }))
-    .sort((a, b) => b.stamp.localeCompare(a.stamp));
+    .map(([fileName, stamp, incomplete]) => ({ fileName, stamp, complete: !incomplete })), written, modifiedAt);
   const lastComplete = ours.find((entry) => entry.complete);
-  return ours.slice(Math.max(0, keep)).filter((entry) => entry !== lastComplete).map((entry) => entry.fileName);
+  return ours.slice(Math.max(0, keep)).filter((entry) => entry !== lastComplete && entry.fileName !== written).map((entry) => entry.fileName);
 }
 
 /**

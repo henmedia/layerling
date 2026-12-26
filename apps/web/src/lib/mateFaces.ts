@@ -1,7 +1,10 @@
 import * as THREE from "three";
+import { quaternionForShape, rotatedGeometryShapePatch } from "@/lib/geometryRotation";
 import { joinedOverEdges } from "@/lib/rotationPivot";
 import type { RoundFaceAxis } from "@/lib/roundFaceAxis";
 import { convexHull } from "@/lib/screenHull";
+import { canonicalizeShape, cleanNearZero } from "@/lib/workplaneShapes";
+import type { WorkplaneShape } from "@/types/layerling";
 
 type Vec = { x: number; y: number; z: number };
 
@@ -34,6 +37,22 @@ export type PointPick = { shapeId: string | null; point: Vec };
 export type MateAxes = { x: boolean; y: boolean; z: boolean };
 
 export const ALL_MATE_AXES: MateAxes = { x: true, y: true, z: true };
+
+/**
+ * Whether a body a spot was picked on is another by now (`prints`: each body as it was when picked, `printNow`: as it is,
+ * null when gone): the spots are places in the world, so on a moved body they lie where it was (Audit gp35-27).
+ */
+export function matePicksMoved(
+  tool: { sourceId: string; source: FacePick | null; target: FacePick | null; sourcePoint: PointPick | null; targetPoint: PointPick | null; pivot: Vec | null; prints?: Record<string, string> },
+  printNow: (id: string) => string | null,
+) {
+  const picked = [tool.source?.shapeId, tool.target?.shapeId, tool.sourcePoint?.shapeId, tool.targetPoint?.shapeId, tool.pivot ? tool.sourceId : null];
+  return picked.some((id) => {
+    const print = id ? tool.prints?.[id] : undefined;
+    const now = id && print !== undefined ? printNow(id) : null;
+    return now !== null && now !== print;
+  });
+}
 
 /**
  * How far "Point to point" moves the body, in world space: the step from the
@@ -256,4 +275,57 @@ export function pointTurnAboutAxis(pivot: Vec, axisPoint: Vec, source: Vec, targ
 export function turnedAbout(point: Vec, rotation: THREE.Quaternion, pivot: Vec): THREE.Vector3 {
   const origin = vector(pivot);
   return vector(point).sub(origin).applyQuaternion(rotation).add(origin);
+}
+
+/**
+ * Applies a face or concentric mate motion to `shape`: turns it by the shortest rotation, then
+ * recomputes the final translation from the actual rounded Euler angles of the turned body so
+ * the mated face centre / picked point (or cylinder axis) lands on the target within sub-micron
+ * precision instead of drifting from 0.01° angle rounding or 0.005 mm near-zero snapping.
+ */
+export function applyMateFaceMotion(
+  shape: WorkplaneShape,
+  source: FacePick,
+  target: FacePick,
+  mode: MateMode,
+  gap = 0,
+  centres: { source: Vec; target: Vec } | null = null,
+  turnOverAbout: Vec | null = null,
+): WorkplaneShape {
+  if (mode === "concentric" && (!source.axis || !target.axis)) return shape;
+  const motion = mode === "concentric" && source.axis && target.axis
+    ? concentricMotion(source.axis, target.axis)
+    : mateMotion(source, target, mode, gap, centres, turnOverAbout);
+  const turned = motion.rotation
+    ? canonicalizeShape({ ...shape, ...rotatedGeometryShapePatch(shape, motion.rotation, motion.pivot) })
+    : shape;
+  let translation = motion.translation;
+  if (motion.rotation) {
+    const c0 = new THREE.Vector3(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z);
+    const c1 = new THREE.Vector3(turned.x, (turned.elevation ?? 0) + turned.height / 2, turned.z);
+    const actualTurn = quaternionForShape(turned).multiply(quaternionForShape(shape).invert());
+    const landedOf = (point: Vec) => vector(point).sub(c0).applyQuaternion(actualTurn).add(c1);
+    if (mode === "concentric" && source.axis && target.axis) {
+      const targetDir = vector(target.axis.direction).normalize();
+      const landed = landedOf(source.axis.point);
+      const offset = vector(target.axis.point).sub(landed);
+      translation = offset.addScaledVector(targetDir, -offset.dot(targetDir));
+    } else {
+      const targetNormal = vector(target.normal).normalize();
+      const anchor = centres ? centres.source : motion.pivot;
+      const landed = landedOf(anchor);
+      const distance = vector(target.point).dot(targetNormal) + gap - landed.dot(targetNormal);
+      translation = targetNormal.clone().multiplyScalar(distance);
+      if (centres) {
+        const sideways = vector(centres.target).sub(landed.clone().add(translation));
+        translation.add(sideways.addScaledVector(targetNormal, -sideways.dot(targetNormal)));
+      }
+    }
+  }
+  return canonicalizeShape({
+    ...turned,
+    x: cleanNearZero(turned.x + translation.x, 1e-6),
+    z: cleanNearZero(turned.z + translation.z, 1e-6),
+    elevation: cleanNearZero((turned.elevation ?? 0) + translation.y, 1e-6),
+  });
 }

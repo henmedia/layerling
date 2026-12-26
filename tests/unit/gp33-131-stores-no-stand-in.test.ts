@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cylinderWrappedShapes, separateShapeParts, trianglesToWrap } from "@/components/LayerlingEditor";
 import { coloredGroupAsPaintedBody, readyForGroupColors, withGroupColorsAsPaint } from "@/components/workplane/groupColorsAsPaint";
-import { getPartColoredMeshGeometry } from "@/components/workplane/viewportShapeObjects";
+import { getPartColoredMeshGeometry, selectionFrameForShapes, turnCentreForFrame } from "@/components/workplane/viewportShapeObjects";
 import { buildGroupedShapeFromSelection, buildHullShapeFromSelection, buildIntersectionShapeFromSelection, exportBodiesWithLooseHoles, groupedShape } from "@/lib/editorBooleans";
 import { clearUnplacedMeshCache, getManifoldRuntime, meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { wholeOnThePage } from "@/lib/geometryWorker";
@@ -238,6 +238,55 @@ describe("what is stored of a body the kernel broke on", () => {
     }
     const bundling = editorSource();
     expect(bundling.slice(bundling.indexOf("const bundleSelected = useCallback"), bundling.indexOf("const choosePortPresetWithScrewHoles"))).toContain("madeToKeep(() => groupedShape(selectedShapes))");
+  });
+
+  it("what is turned about, marked or pinned to is measured on the whole body", () => {
+    // The box of a whole body, or an error: "a bundle has the size of its parts as they are" says so of the measuring.
+    const editor = editorSource();
+    const within = (from: string, to: string) => editor.slice(editor.indexOf(from), editor.indexOf(to, editor.indexOf(from)));
+    expect(within("const rotateSelectedBy = useCallback", "const nextShapes")).toContain("madeToKeep(() => selectionCenterOnWorkplane(rotatableShapes, placementWorkplane))");
+    for (const [action, measured] of [
+      ["add_reference_points", "madeToKeep(() => unionReferenceBoxes(targets.map(meshAabb)))"],
+      ["add_guide_lines", "madeToKeep(() => unionReferenceBoxes(targets.map(meshAabb)))"],
+      ["add_note", "madeToKeep(() => meshAabb(target))"],
+    ]) {
+      const at = `command.action === "${action}"`;
+      expect(editor.split(at).length, action).toBe(2);
+      expect(editor.slice(editor.indexOf(at)).split("command.action ===")[1], action).toContain(measured);
+    }
+  });
+
+  it("the middle several bodies turn about by an arrow or a typed angle is that of the bodies as they are", async () => {
+    const parts = [body("pipeClamp", { pipeClampParts: "twoHalves", pipeClampDiameter2: 20, rotation: 30 }), box("beside", 5, { x: 40 })];
+    const ids = parts.map((part) => part.id);
+    const middle = (toKeep: boolean) => {
+      // New objects each time: what was measured of a body is kept with it.
+      const shapes = parts.map((part) => ({ ...part }));
+      const frame = selectionFrameForShapes(shapes, ids)!;
+      try {
+        return (toKeep ? turnCentreForFrame(frame, shapes) : frame.center).toArray().map((at) => at.toFixed(3)).join();
+      } catch (error) {
+        expect(isKernelMemoryFault(error)).toBe(true);
+        return "refused";
+      }
+    };
+    await getManifoldRuntime();
+    const whole = middle(true);
+    let standIns = 0;
+    for (const state of STATES) {
+      await after(state, parts[0]);
+      if (middle(false) !== whole) standIns += 1;
+      const got = middle(true);
+      if (state === "drawn without" || got !== "refused") expect(got, state).toBe(whole);
+    }
+    expect(standIns).toBeGreaterThan(0);
+    const viewport = readFileSync(path.resolve("apps/web/src/components/WorkplaneViewport.tsx"), "utf8");
+    // Both ways a drag of the arrow begins, and the typed angle, which closes its field first.
+    expect(viewport.match(/kind === "rotate" \? turnCentreForFrame\(frame, shapesRef\.current, activeWorkplane\)/g)).toHaveLength(2);
+    const typed = viewport.slice(viewport.indexOf("const commitRotationEdit = useCallback"), viewport.indexOf("const cancelRotationEdit = useCallback"));
+    const at = (text: string) => { expect(typed, text).toContain(text); return typed.indexOf(text); };
+    expect(at("setEditingRotation(null)")).toBeLessThan(at("turnCentreForFrame(drawn"));
+    expect(at("turnCentreForFrame(drawn")).toBeLessThan(at("onInteractionActiveChange?.(true)"));
   });
 
   it("a whole body made at the second try is kept: the commit asks nothing of the first", () => {

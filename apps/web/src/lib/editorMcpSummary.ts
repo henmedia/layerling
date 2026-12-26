@@ -2,6 +2,7 @@
 import { shapeFinish } from "@/lib/shapeFinish";
 import { paintColors } from "@/lib/paint";
 import { loftEffectiveLips, loftMeasures } from "@/lib/loftGeometry";
+import { normalizeShapedFullness, normalizeShapedRim, normalizeShapedSide, normalizeShapedWall, normalizeShapedWidest, shapedBulges, shapedCylinderPlan } from "@/lib/shapedCylinder";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { tubeProfileHasRoundCurve, tubeProfilesOf } from "@/lib/tubeProfile";
 import { tubeInnerDiameter } from "@/lib/tubeDiameters";
@@ -10,6 +11,7 @@ import { customFontList } from "@/lib/textFonts";
 import { isCustomFontId } from "@/lib/customFonts";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { offersGroupResize } from "@/lib/groupScale";
+import { drawnBlendRadius } from "@/lib/blendLimits";
 import { shapePivotWorld, type PivotPoint } from "@/lib/rotationPivot";
 import { MCP_SHAPE_SETTING_KEYS, mcpThreadSizeName } from "@/lib/mcpShapeSettings";
 import { DEFAULT_SKETCH_STROKE, normalizeSketchStroke } from "@/lib/sketchStroke";
@@ -150,6 +152,8 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
   }
   // Ein Uebergang meldet seine Enden so, wie der Koerper sie zeigt, nicht wie sie gespeichert sind (#188).
   if (shape.kind === "loft") Object.assign(settings, mcpLoftSettings(shape));
+  // A shaped cylinder reports its bulges, rims and wall as built (shapedCylinderPlan), matching ShapeInspector.
+  if (shape.kind === "shapedCylinder" && !shape.importedMesh && !shape.groupedShapes?.length) Object.assign(settings, mcpShapedCylinderSettings(shape));
   // Durchmesser und Steigung sagen einer KI nicht, dass hier ein G1/2 steht;
   // der Name aus dem Groessenmenue sagt es, und er laesst sich zuruecksenden.
   const threadSize = mcpThreadSizeName(shape);
@@ -207,6 +211,19 @@ function mcpGroupParts(parts: WorkplaneShape[], left: { parts: number }): Pick<L
   return { ...(inFull < parts.length ? { childrenInBrief: parts.length - inFull } : {}), children };
 }
 
+/** A surface texture as the AI reads it: settings without raw pixel data or letter outlines, matching texture_surface. */
+function mcpSurfaceTextureSummary(shape: WorkplaneShape) {
+  const texture = shape.surfaceTexture;
+  if (!texture) return undefined;
+  const { masks, textOutline: _outline, imageOwn, ...rest } = texture;
+  return {
+    ...rest,
+    imageOwn: imageOwn ? { width: imageOwn.width, height: imageOwn.height } : null,
+    masks: masks.length,
+    changeable: Boolean(surfaceTextureEntry(shape)),
+  };
+}
+
 export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary {
   return shapeSummary(shape, { parts: MCP_PARTS_IN_FULL });
 }
@@ -250,13 +267,15 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     // What a group does with its parts when it is resized (Discussion #526).
     ...(offersGroupResize(shape) ? { groupResize: shape.groupResize ?? "stretch" } : {}),
     // A hull: whether its parts' own holes stay open (Discussion #1440).
-    ...(shape.groupOperation === "hull" ? { keepHoles: Boolean(shape.hullKeepHoles) } : {}),
+    ...(shape.groupOperation === "hull" && shape.groupedShapes?.length ? { keepHoles: Boolean(shape.hullKeepHoles) } : {}),
     // A blend: how its parts flow into each other (Discussion #2166).
-    ...(shape.groupOperation === "blend" ? { blendRadius: shape.blendRadius, blendDetail: shape.blendDetail ?? "medium" } : {}),
+    ...(shape.groupOperation === "blend" && shape.groupedShapes?.length ? { blendRadius: drawnBlendRadius(shape), blendDetail: shape.blendDetail ?? "medium" } : {}),
     importedTriangles: shape.importedMesh?.triangleCount ?? 0,
     cadDisplayEdgeCount: shape.cadDisplayEdges?.length ?? null,
     sketchPointCount: shape.sketchProfile?.points.length ?? 0,
     sketchSegmentCount: shape.sketchProfile?.segments.length ?? 0,
+    ...(shape.sketchOperation ? { sketchOperation: shape.sketchOperation } : {}),
+    ...(shape.sketchRevolve?.smoothness ? { revolveSmoothness: shape.sketchRevolve.smoothness } : {}),
     ...(shape.sketchProfile && shape.sketchOperation !== "revolve" && shape.sketchOperation !== "sweep"
       ? { sketchStroke: shape.sketchProfile.stroke ?? null, silhouette: Boolean(shape.sketchProfile.silhouette), sketchInset: shape.sketchProfile.inset ?? null }
       : {}),
@@ -265,9 +284,12 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     // A name tag's key ring hole (#215), on the layers it goes through; the bottom one carries the ear.
     ...(shape.kind === "text" && shape.textKeyring ? { textKeyring: shape.textKeyring } : {}),
     ...(shape.kind === "text" && shape.textKeyring2 ? { textKeyring2: shape.textKeyring2 } : {}),
+    ...(shape.textCable ? { textCable: shape.textCable } : {}),
+    ...((shape.textFlush ?? shape.sketchProfile?.flush) ? { textFlush: shape.textFlush ?? shape.sketchProfile!.flush } : {}),
     // The text on a tag's back, and the part that fills it with a colour.
     ...(shape.textBack ? { textBack: shape.textBack } : {}),
     ...(shape.textBackFill ? { textBackFill: true } : {}),
+    ...(shape.cylinderWrap ? { cylinderWrap: shape.cylinderWrap } : {}),
     ...(shape.transparent ? { transparent: true } : {}),
     ...(shape.keepShapeZone ? { keepShapeZone: true } : {}),
     // A rounded box's own radius at each corner (back left, back right, front right, front left); cornerFillet set
@@ -292,8 +314,8 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     ...(shape.frenchCleat ? { frenchCleat: shape.frenchCleat } : {}),
     // The settings only: the pockets' outlines are long and say nothing a caller needs.
     ...(shape.toolInsert ? { toolInsert: { settings: shape.toolInsert.settings, pockets: shape.toolInsert.pockets.rings.length } } : {}),
-    // A surface texture: its settings, the masks as a count, and whether the body under it is kept to change or remove it.
-    ...(shape.surfaceTexture ? { surfaceTexture: { ...shape.surfaceTexture, masks: shape.surfaceTexture.masks.length, changeable: Boolean(surfaceTextureEntry(shape)) } } : {}),
+    // A surface texture: its settings (without raw pixel data or letter outlines), masks as a count, and whether it can still be changed.
+    ...(shape.surfaceTexture ? { surfaceTexture: mcpSurfaceTextureSummary(shape) } : {}),
     ...(shape.surfaceTextureLayers?.length ? { surfaceTextureLayers: shape.surfaceTextureLayers.map((layer) => ({ pattern: layer.pattern, faces: layer.faces.length, ...(layer.region ? { region: layer.region.points.length } : {}) })) } : {}),
     // Paint (paint.ts): how many strokes the body carries and the colours they show.
     ...(shape.paint?.length ? { paint: { strokes: shape.paint.length, colors: paintColors(shape) } } : {}),
@@ -357,5 +379,23 @@ function mcpLoftSettings(shape: WorkplaneShape): Record<string, string | number>
     loftTwist: m.twist, loftTiltX: m.tiltX, loftTiltZ: m.tiltZ, loftSmooth: m.smooth, loftSegments: m.segments,
     // Sections between the ends (#1034) go out as JSON text, as the flat answer has no lists; it is taken back as such.
     ...(m.middles.length ? { loftSections: JSON.stringify(m.middles), loftThrough: m.through } : {}),
+  };
+}
+
+/** The shaped cylinder's values as built (shapedCylinderPlan), matching ShapeInspector. */
+function mcpShapedCylinderSettings(shape: WorkplaneShape): Record<string, string | number> {
+  const plan = shapedCylinderPlan({ width: shapeWidth(shape), depth: shapeDepth(shape), height: shape.height }, shape);
+  const bulges = shapedBulges(shape);
+  const built = (asked: number, made: number) => (Math.abs(asked - made) < 0.005 ? asked : Math.floor(made * 100 + 1e-6) / 100);
+  return {
+    shapedTop: built(bulges.top, plan.top),
+    shapedBottom: built(bulges.bottom, plan.bottom),
+    shapedBottomMode: bulges.mode,
+    shapedTopRim: built(normalizeShapedRim(shape.shapedTopRim), plan.topRim),
+    shapedBottomRim: built(normalizeShapedRim(shape.shapedBottomRim), plan.bottomRim),
+    shapedWall: plan.wall === null ? 0 : built(normalizeShapedWall(shape.shapedWall) ?? plan.wall, plan.wall),
+    shapedSide: normalizeShapedSide(shape.shapedSide),
+    shapedWidest: normalizeShapedWidest(shape.shapedWidest),
+    shapedFullness: normalizeShapedFullness(shape.shapedFullness),
   };
 }

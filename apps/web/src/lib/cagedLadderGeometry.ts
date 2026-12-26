@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { ManifoldToplevel } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { freeManifold, loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 import { cagedLadderLayout, type CagedLadderFields, type CagedLadderLayout } from "@/lib/cagedLadder";
 
 /**
@@ -202,7 +203,13 @@ function loose(pieces: Piece[]) {
 }
 
 const LADDER_JOINED_CACHE_SIZE = 24;
-const ladderJoinedCache = new WeakMap<ManifoldToplevel, Map<string, Float32Array | null>>();
+const LADDER_JOINED_CACHE_BYTES = 96 * 1024 * 1024;
+let ladderJoinedCache = new WeakMap<ManifoldToplevel, Map<string, Float32Array | null>>();
+
+export function clearCagedLadderCache() {
+  ladderJoinedCache = new WeakMap();
+}
+registerSessionCacheCleanup(clearCagedLadderCache);
 
 function ladderCacheKey(layout: CagedLadderLayout) {
   return JSON.stringify([layout.height, layout.settings]);
@@ -246,7 +253,7 @@ export function cagedLadderTriangles(shape: Sized): Float32Array {
     } else {
       cached = joined(runtime, ladderPieces(layout));
       byKey.set(key, cached);
-      while (byKey.size > LADDER_JOINED_CACHE_SIZE) byKey.delete(byKey.keys().next().value!);
+      trimByteLru(byKey, LADDER_JOINED_CACHE_SIZE, LADDER_JOINED_CACHE_BYTES, (entry) => entry?.byteLength ?? 0);
     }
     base = cached ?? loose(ladderPieces(layout));
   } else {

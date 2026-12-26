@@ -88,11 +88,13 @@ export function ThemeSwitch() {
               <button
                 key={option.value}
                 type="button"
-                role="menuitem"
+                role="menuitemradio"
+                aria-checked={isSelected}
                 className={`theme-dropdown-item${isSelected ? " active" : ""}`}
                 onClick={() => {
                   setAppTheme(option.value);
                   setIsOpen(false);
+                  buttonRef.current?.focus({ preventScroll: true });
                 }}
               >
                 <span className="theme-item-label">{t(THEME_LABEL_KEYS[option.value])}</span>

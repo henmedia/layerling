@@ -215,7 +215,29 @@ export function LayerCheckPanel({
   const shown = filterFindings(all, { kinds: state.filterKind ? [state.filterKind] : null, partId: state.filterPart || null });
   const counts = countFindings(all);
   const kinds = [...new Set(all.map((finding) => finding.kind))];
-  const parts = [...new Map(all.flatMap((finding) => finding.partIds.map((id) => [id, finding.partName] as const))).entries()];
+  const parts = (() => {
+    const namesById = new Map<string, string[]>();
+    const addName = (id: string, name?: string) => {
+      let names = namesById.get(id);
+      if (!names) {
+        names = [];
+        namesById.set(id, names);
+      }
+      if (name && !names.includes(name)) names.push(name);
+    };
+    for (const finding of all) {
+      const tokens = finding.partName ? finding.partName.split(" + ").filter(Boolean) : [];
+      if (finding.partIds.length > 1 && tokens.length === finding.partIds.length) {
+        finding.partIds.forEach((id, index) => addName(id, tokens[index]));
+      } else {
+        for (const id of finding.partIds) {
+          addName(id);
+          for (const name of tokens) addName(id, name);
+        }
+      }
+    }
+    return [...namesById.entries()].map(([id, names]) => [id, names.join(" + ")] as const);
+  })();
   const count = result?.layers.length ?? 0;
   const layerInfo = result?.layers[view.layer - 1];
   const active = all.find((finding) => finding.id === state.activeId) ?? null;

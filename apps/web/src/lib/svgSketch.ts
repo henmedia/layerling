@@ -7,6 +7,7 @@ import {
 } from "@/lib/svgImport";
 import { physicalSvgFactor, scaleSvgText } from "@/lib/svgScale";
 import { cadSketchRegions, finelySampledPath } from "@/lib/sketchCadProfile";
+import { freeManifold } from "@/lib/manifoldHandle";
 import type { ManifoldToplevel } from "manifold-3d";
 import type { SketchPoint, SketchProfile, SketchSegment, WorkplaneShape } from "@/types/layerling";
 
@@ -447,13 +448,22 @@ export function sketchImportFromSvg(
       }
     }
   }
-  if (![minX, maxX, minY, maxY].every(Number.isFinite)) {
+  const width = maxX - minX;
+  const depth = maxY - minY;
+  if (![minX, maxX, minY, maxY, width, depth].every(Number.isFinite)) {
     throw new SvgSketchImportError("invalid", "SVG contains non-finite coordinates");
   }
-  const centreX = (minX + maxX) / 2;
-  const centreY = (minY + maxY) / 2;
+  const centreX = minX / 2 + maxX / 2;
+  const centreY = minY / 2 + maxY / 2;
   const target = options.center ?? { x: 0, z: 0 };
-  const place = ({ x, y }: SvgPoint) => ({ x: x - centreX + target.x, z: y - centreY + target.z });
+  const place = ({ x, y }: SvgPoint) => {
+    const px = x - centreX + target.x;
+    const pz = y - centreY + target.z;
+    if (!Number.isFinite(px) || !Number.isFinite(pz)) {
+      throw new SvgSketchImportError("invalid", "SVG contains non-finite coordinates");
+    }
+    return { x: px, z: pz };
+  };
   const construction = Boolean(options.construction);
   const points: SketchPoint[] = [];
   const segments: SketchSegment[] = [];
@@ -546,7 +556,7 @@ export function svgBarOverlap(runtime: ManifoldToplevel, profile: SketchProfile)
     sections.push(joined);
     return added - joined.area();
   } finally {
-    sections.forEach((section) => section.delete());
+    sections.forEach(freeManifold);
   }
 }
 
@@ -636,6 +646,6 @@ export function untangledSketchProfile(runtime: ManifoldToplevel, profile: Sketc
     }));
     return { profile: { ...profile, ...sketchFromPieceRings(rings, ({ x, y }) => ({ x, z: y })) }, area: section.area() };
   } finally {
-    section.delete();
+    freeManifold(section);
   }
 }

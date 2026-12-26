@@ -38,13 +38,14 @@ services:
       # LAYERLING_MCP_TOKEN: "a-long-random-secret-of-at-least-16-characters"
       # LAYERLING_MCP_ALLOWED_HOSTS: "layerling.example.com"   # only for a real domain, e.g. behind a reverse proxy
     # With the shared folder: the container runs as the user with the number 999, which must be allowed to write
-    # to the mounted folder ("sudo chown 999:999 ./shared-projects"), or run it as yourself with:
+    # to the mounted folder ("sudo chown 999:999 docker/shared-projects" from the repo root, since relative paths
+    # resolve next to this compose.yml), or run it as yourself with:
     # user: "1000:1000"   # your own numbers: id -u and id -g
     volumes:
       # The preview pictures of the start page. In a named volume they survive a rebuild or update; Docker
       # fills it from the image the first time, so it belongs to the container's user without a chown.
       - layerling-thumbnails:/app/.codex/project-thumbnails
-      # - ./shared-projects:/shared-projects:z
+      # - ./shared-projects:/shared-projects:z   # next to this compose.yml (docker/shared-projects in a checkout)
 
 volumes:
   layerling-thumbnails:

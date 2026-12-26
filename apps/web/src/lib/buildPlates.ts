@@ -574,7 +574,7 @@ export function shapesOntoOwnPlates(
       const turned = { ...shape, rotation: normalizeDegrees(rotation) };
       const footprint = shapeBedFootprint(turned);
       return shapeMovedBy(turned, -(footprint.minX + footprint.maxX) / 2, -(footprint.minZ + footprint.maxZ) / 2);
-    }).find((candidate) => bedOverhangs([{ ...candidate, hidden: false }], bed.width, bed.depth, undefined, bed.round).length === 0);
+    }).find((candidate) => bedOverhangs([{ ...candidate, hidden: false }], bed.width, bed.depth, undefined, bed.round, 0, 0, false).length === 0);
     if (!centred) return null;
     placed.set(id, shapeMovedBy(centred, plateCenterX(after, used[index]), plateCenterZ(after, used[index])));
   }

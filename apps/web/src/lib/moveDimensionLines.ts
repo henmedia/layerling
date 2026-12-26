@@ -240,3 +240,28 @@ export function typedMoveDelta(value: number, starts: readonly number[]): number
   const maximum = Math.min(...starts.map((start) => POSITION_TYPED_LIMIT - start));
   return Math.min(Math.max(value, minimum), Math.max(minimum, maximum));
 }
+
+/** How far, in millimetres, a body may stand from the end of its shown way: coordinates are tidied when they are kept. */
+const WAY_END_TOLERANCE = 0.01;
+
+/** Whether the bodies still stand where the shown way brought them; after an undo or another move they do not. */
+export function moveDimensionHolds(
+  way: {
+    deltaX: number;
+    deltaZ: number;
+    items: ReadonlyArray<{ id: string; startX: number; startZ: number }>;
+    lift?: { axis: { x: number; y: number; z: number }; delta: number; items: ReadonlyArray<{ id: string; centerX: number; centerY: number; centerZ: number }> };
+  },
+  shapes: ReadonlyArray<{ id: string; x: number; z: number; elevation?: number; height: number }>,
+): boolean {
+  const near = (value: number, target: number) => Math.abs(value - target) <= WAY_END_TOLERANCE;
+  const standsAt = (id: string, x: number, z: number, centerY?: number) => {
+    const shape = shapes.find((entry) => entry.id === id);
+    return Boolean(shape) && near(shape!.x, x) && near(shape!.z, z) && (centerY === undefined || near((shape!.elevation ?? 0) + shape!.height / 2, centerY));
+  };
+  const lift = way.lift;
+  if (lift) {
+    return lift.items.every((item) => standsAt(item.id, item.centerX + lift.axis.x * lift.delta, item.centerZ + lift.axis.z * lift.delta, item.centerY + lift.axis.y * lift.delta));
+  }
+  return way.items.every((item) => standsAt(item.id, item.startX + way.deltaX, item.startZ + way.deltaZ));
+}

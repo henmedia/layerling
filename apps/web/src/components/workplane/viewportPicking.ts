@@ -13,6 +13,7 @@ import { roundFaceTriangles, type RoundFaceAxis } from "@/lib/roundFaceAxis";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
 import { isSyntheticCameraDragRelease } from "@/lib/rightClick";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
+import type { PlacementWorkplane } from "@/lib/placementWorkplane";
 import { wallsInBand, wallTargetsFromHits, type MoveWallSnap, type SideWalls, type SnapBox, type WallHit } from "@/lib/objectSnap";
 
 /**
@@ -184,6 +185,43 @@ export function shapesUnderPointer(state: ThreeState, shapes: readonly Workplane
   return ids;
 }
 
+/** What a press means: the surface under it, or `beside` it the nearest one within the pointer's reach. */
+function pressedSurface(
+  state: ThreeState,
+  shapes: readonly WorkplaneShape[],
+  clientX: number,
+  clientY: number,
+  pointerType: string,
+  preferIds: readonly string[],
+): { hit: THREE.Intersection; beside: boolean } | null {
+  const tolerance = pointerType === "touch" ? PICK_TOLERANCE_PIXELS_TOUCH : PICK_TOLERANCE_PIXELS;
+  const rect = aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
+
+  const pickable = pickableShapeHit(state, shapes);
+  const pickableHits = intersectShapeLayer(state).filter(pickable);
+  if (pickableHits.length > 0) {
+    // A copy lies exactly on its original, a hole the height of its plate is flush with it (#484, #774, #2406).
+    return { hit: inPressOrder(pickableHits, shapes, preferIds)[0], beside: false };
+  }
+
+  // A press that just misses still means the body next to it: a thin wall or
+  // a small part is hard to hit exactly. So the same test runs once more on
+  // a small ring around the pointer - but no further. The middle of a bore
+  // or the gap between two parts of a group is empty space and stays so.
+  let nearest: THREE.Intersection | null = null;
+  for (let step = 0; step < PICK_TOLERANCE_RAYS; step += 1) {
+    const angle = (step / PICK_TOLERANCE_RAYS) * Math.PI * 2;
+    state.pointer.x = ((clientX + Math.cos(angle) * tolerance - rect.left) / rect.width) * 2 - 1;
+    state.pointer.y = -((clientY + Math.sin(angle) * tolerance - rect.top) / rect.height) * 2 + 1;
+    setPickRayFromCamera(state.raycaster, state.pointer, state.camera);
+    const nearHits = intersectShapeLayer(state).filter(pickable);
+    const near = nearHits.length > 0 ? inPressOrder(nearHits, shapes, preferIds)[0] : undefined;
+    if (near && (!nearest || near.distance < nearest.distance)) nearest = near;
+  }
+
+  return nearest && { hit: nearest, beside: true };
+}
+
 export function pickShapeAt(
   state: ThreeState,
   shapes: readonly WorkplaneShape[],
@@ -193,37 +231,42 @@ export function pickShapeAt(
   /** The selected bodies: where several lie at the same spot, the press means the one already selected (#484). */
   preferIds: readonly string[] = [],
 ) {
-  const tolerance = pointerType === "touch" ? PICK_TOLERANCE_PIXELS_TOUCH : PICK_TOLERANCE_PIXELS;
-  const rect = aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
+  return (pressedSurface(state, shapes, clientX, clientY, pointerType, preferIds)?.hit.object.userData.shapeId as string | undefined) ?? null;
+}
 
-  const pickable = pickableShapeHit(state, shapes);
-  const pickableHits = intersectShapeLayer(state).filter(pickable);
-  if (pickableHits.length > 0) {
-    // A copy lies exactly on its original, a hole the height of its plate is flush with it (#484, #774, #2406).
-    const front = inPressOrder(pickableHits, shapes, preferIds)[0];
-    return front.object.userData.shapeId as string;
-  }
+/**
+ * Where a press on this body took hold of it: the spot under the pointer or, for a press just beside the body that
+ * still means it (pickShapeAt), the point on the pointer's own ray as deep as the ring hit. Null where the pointer
+ * is on another body.
+ */
+export function pressedSpotOf(
+  state: ThreeState,
+  shapes: readonly WorkplaneShape[],
+  clientX: number,
+  clientY: number,
+  pointerType: string,
+  shapeId: string,
+): THREE.Vector3 | null {
+  aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
+  const hit = firstShapeHit(state);
+  if (hit?.object.userData.shapeId === shapeId) return hit.point;
+  const pressed = pressedSurface(state, shapes, clientX, clientY, pointerType, [shapeId]);
+  if (!pressed?.beside || pressed.hit.object.userData.shapeId !== shapeId) return null;
+  const ray = pointerRayFor(state, clientX, clientY);
+  const view = state.camera.getWorldDirection(new THREE.Vector3());
+  const facing = view.dot(ray.direction);
+  if (!(facing > 1e-6)) return pressed.hit.point;
+  return ray.at(view.dot(pressed.hit.point.clone().sub(ray.origin)) / facing, new THREE.Vector3());
+}
 
-  // A press that just misses still means the body next to it: a thin wall or
-  // a small part is hard to hit exactly. So the same test runs once more on
-  // a small ring around the pointer - but no further. The middle of a bore
-  // or the gap between two parts of a group is empty space and stays so.
-  let nearestId: string | null = null;
-  let nearestDistance = Number.POSITIVE_INFINITY;
-  for (let step = 0; step < PICK_TOLERANCE_RAYS; step += 1) {
-    const angle = (step / PICK_TOLERANCE_RAYS) * Math.PI * 2;
-    state.pointer.x = ((clientX + Math.cos(angle) * tolerance - rect.left) / rect.width) * 2 - 1;
-    state.pointer.y = -((clientY + Math.sin(angle) * tolerance - rect.top) / rect.height) * 2 + 1;
-    setPickRayFromCamera(state.raycaster, state.pointer, state.camera);
-    const nearHits = intersectShapeLayer(state).filter(pickable);
-    const near = nearHits.length > 0 ? inPressOrder(nearHits, shapes, preferIds)[0] : undefined;
-    if (near && near.distance < nearestDistance) {
-      nearestId = near.object.userData.shapeId as string;
-      nearestDistance = near.distance;
-    }
-  }
-
-  return nearestId;
+/** Lifts `workplane` along its normal to pass through `point`. */
+export function liftedDragWorkplane(workplane: PlacementWorkplane, point: THREE.Vector3): PlacementWorkplane {
+  const normal = new THREE.Vector3(workplane.normal.x, workplane.normal.y, workplane.normal.z);
+  const origin = new THREE.Vector3(workplane.origin.x, workplane.origin.y, workplane.origin.z);
+  const lift = normal.dot(point.clone().sub(origin));
+  if (!(Math.abs(lift) > 1e-6)) return workplane;
+  origin.addScaledVector(normal, lift);
+  return { ...workplane, origin: { x: origin.x, y: origin.y, z: origin.z } };
 }
 
 /**

@@ -42,7 +42,7 @@ Gratis, inget konto, inget att installera: öppna **https://layerling.com/** och
 
 - **Bygg som du är van vid** – dra former till byggplattan, gör dem till hål, gruppera, rikta in, fäst mot andra delar, Alt-dra för en kopia. Skriv in exakta mått och positioner när du behöver dem, lägg arbetsytan på valfri yta, sätt ner former på lutande ytor. Mappar håller ordning i en lång objektlista.
 - **Finputsa kanterna** – fasa eller runda av valfri kant, runda den konkavt och ändra eller ta bort den senare. Geometrin förblir exakt.
-- **Rita och forma** – skisser med exakta längder och vinklar, extruderade, roterade, svepta eller loftade till kroppar; ett foto spårat till linjer. Gröp ur en kropp till en jämn vägg, dela eller sträck den vid ett plan, förskjut, stansa, hölje, adapter, snitt.
+- **Rita och forma** – skisser med exakta längder och vinklar, extruderade, roterade, svepta eller loftade till kroppar; ett foto spårat till linjer. Gröp ur en kropp till en jämn vägg, dela eller sträck den vid ett plan, förskjut, stansa, hölje, smält ihop, adapter, snitt.
 - **Delar som passar ihop** – gängor (metriska, UNC/UNF, G och NPT), skruvar, muttrar och gängade hål, hål för värmeinsatser och magneter, lock som snäpper, låser fast eller tätar med en packning, gångjärn och kabelkedjor som skrivs ut färdiga, kugghjul (inklusive snäckskruvar och globoidsnäckhjul), GT2-, V-spår- och linskivor (med valfria tryckringar eller kullagersäten) samt en kontroll av spelrum innan du skriver ut.
 - **Färdiga hjälpmedel** – över hundra former och verktyg: Gridfinity-lådor och bottenplattor, Raspberry Pi-kort och urtag för kontakter, fläktar, fjädrar, vaser, hålmönster och ytstrukturer, gjutformar, pepparkaksformar, flexifigurer, namnskyltar.
 - **Skriv ut med bra resultat** – fler än 230 skrivarplattor, flera plattor per design, markerade överhäng, en utskriftskontroll som hittar tunna väggar och svävande delar, stödribbor och färgmålning för flerfärgsutskrifter.
@@ -113,8 +113,8 @@ Om din genväg skapades av en äldre version av skriptet kör du enradskommandot
 Föredrar du att göra det för hand? Öppna PowerShell och kör:
 
 ```powershell
-cd $env:USERPROFILE\layerling
-npm run dev
+cd -LiteralPath "$env:USERPROFILE\layerling"
+npm.cmd run dev
 ```
 
 och öppna sedan `http://127.0.0.1:3000/` själv. `Ctrl+C` i det fönstret stoppar servern i båda fallen.
@@ -154,7 +154,7 @@ docker rm layerling
 docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails --restart unless-stopped ghcr.io/henmedia/layerling:latest
 ```
 
-`docker inspect layerling | grep image.version` visar vilken version containern faktiskt kör. Om du monterade en mapp för serverlagring lägger du till samma `-v`-flagga igen.
+`docker inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' layerling` visar vilken version containern faktiskt kör. Om du monterade en mapp för serverlagring lägger du till samma `-v`-flagga igen.
 
 Om du vill bygga avbildningen själv i stället använder du de medföljande filerna [`Dockerfile`](docker/Dockerfile) och [`compose.yml`](docker/compose.yml):
 
@@ -179,7 +179,7 @@ Vardagskommandon:
 
 **Appinstallation och offlineanvändning kräver https och den statiska exporten.** En webbläsare installerar en app och behåller den för offlineanvändning enbart på `https://` eller på `localhost`; på en vanlig `http://192.168.x.x:3000`-adress erbjuder den ingetdera (layerling döljer sitt installationstips där). Även med https skrivs offlinefilerna (`sw.js`) bara ut i den statiska exporten (se [Statisk hosting: vanliga filer på en webbserver](#statisk-hosting-vanliga-filer-på-en-webbserver)), inte i den här avbildningen som kör serverversionen. För installation och offlineanvändning i ett nätverk levererar du den statiska exporten över https; för en https-adress framför containern använder du en omvänd proxy som Caddy eller nginx med ett certifikat (till exempel från mkcert).
 
-Avbildningen kör `node apps/web/server.js` i produktionsläge, så MCP-bryggan är avstängd där om du inte slår på den (se [Låta en AI-klient nå en kopia på en NAS eller server](#låta-en-ai-klient-nå-en-kopia-på-en-nas-eller-server)). För att erbjuda en delad projektmapp monterar du en skrivbar katalog och sätter `LAYERLING_SHARED_PROJECTS_DIR` i `compose.yml` till sökvägen inne i containern där den är monterad, till exempel `./shared-projects:/shared-projects` med `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"` (se [Delade designer i ett nätverk](#delade-designer-i-ett-nätverk)). Containern körs som användaren med nummer 999, så den användaren måste ha rätt att skriva i mappen: `sudo chown 999:999 ./shared-projects`, eller lägg till `user: "1000:1000"` på tjänsten (dina egna användar- och gruppnummer; `id -u` och `id -g` visar dem) så att containern körs som du. Utan det visas mappen på startsidan men ingenting kan sparas där. Efter en ändring kör du `docker compose up -d`: `docker compose restart` behåller den gamla inställningen. `docker exec <container> printenv LAYERLING_SHARED_PROJECTS_DIR` visar vilken som används.
+Avbildningen kör `node apps/web/server.js` i produktionsläge, så MCP-bryggan är avstängd där om du inte slår på den (se [Låta en AI-klient nå en kopia på en NAS eller server](#låta-en-ai-klient-nå-en-kopia-på-en-nas-eller-server)). För att erbjuda en delad projektmapp monterar du en skrivbar katalog och sätter `LAYERLING_SHARED_PROJECTS_DIR` i `compose.yml` till sökvägen inne i containern där den är monterad, till exempel `./shared-projects:/shared-projects` med `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"` (relativa sökvägar i `docker/compose.yml` utgår från `compose.yml`, så `./shared-projects` betyder `docker/shared-projects` i en klonad mapp; se [Delade designer i ett nätverk](#delade-designer-i-ett-nätverk)). Containern körs som användaren med nummer 999, så den användaren måste ha rätt att skriva i mappen: `sudo chown 999:999 docker/shared-projects`, eller lägg till `user: "1000:1000"` på tjänsten (dina egna användar- och gruppnummer; `id -u` och `id -g` visar dem) så att containern körs som du. Utan det visas mappen på startsidan men ingenting kan sparas där. Efter en ändring kör du `docker compose -f docker/compose.yml up -d`: `docker compose -f docker/compose.yml restart` behåller den gamla inställningen. `docker exec <container> printenv LAYERLING_SHARED_PROJECTS_DIR` visar vilken som används.
 
 För att lägga varje design i den mappen och ingen i webbläsaren finns en komplett guide på engelska och tyska med en egen compose-fil och ett uppdateringsskript som kontrollerar konfigurationen, säkerhetskopierar mappen och rullar tillbaka en misslyckad uppdatering: [docs/docker](docs/docker/README.md), skriven av Jürgen Keller. Med `LAYERLING_NEW_DESIGNS_ON_SERVER: "always"` hamnar allt som skapar en design i servermappen: rutan, att öppna eller importera en fil, att återställa en säkerhetskopia (med dess mappar), att duplicera och ett tillstånd hämtat från historiken, och Ny mapp på startsidan skapar en servermapp.
 
@@ -422,7 +422,7 @@ Grok Build, xAI:s kommandoradsverktyg (`grok`), läser också projektets `.mcp.j
 
 If a user gave you this repository and asked you to set up layerling so that they can build with you through MCP:
 
-1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
+1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `powershell -ExecutionPolicy Bypass -File scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
 2. Start layerling with `npm run dev` in that folder, as a process that keeps running in the background. It serves `http://127.0.0.1:3000/`, and you can only build while it runs.
 3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex and Antigravity use the templates in `docs/mcp/` and the sections above. Antigravity reads MCP servers only from its global `~/.gemini/config/mcp_config.json`, so the path there must be absolute.
 4. Install the skill from `docs/skills/layerling-mcp-skill` where your client looks for skills. Claude Code (`.claude/skills`) and Antigravity (`.agents/skills`) find the copies in the repo by themselves.
@@ -489,6 +489,6 @@ Copyright (C) 2026 SketchForge contributors.
 
 layerling är en modifierad version av SketchForge-3D och är licensierat under **GNU Affero General Public License v3.0 only** (`AGPL-3.0-only`) – samma licens som originalet. Se [LICENSE](LICENSE).
 
-Om du modifierar layerling och låter människor använda den modifierade versionen över ett nätverk kräver avsnitt 13 i licensen att du erbjuder dem motsvarande källkod. Startsidan har en **Source**-länk för just detta: sätt `NEXT_PUBLIC_SOURCE_CODE_URL` vid byggtillfället till den publika URL:en för källkoden som ditt bygge kom ifrån.
+Om du modifierar layerling och låter människor använda den modifierade versionen över ett nätverk kräver avsnitt 13 i licensen att du erbjuder dem motsvarande källkod. Startsidan har en **GitHub**-länk för just detta: sätt `NEXT_PUBLIC_SOURCE_CODE_URL` vid byggtillfället till den publika URL:en för källkoden som ditt bygge kom ifrån.
 
 Översättningen till engelsk punktskrift grad 2 (UEB) använder [liblouis](https://github.com/liblouis/liblouis) 3.40.0 (byggt oförändrat till WebAssembly i `apps/web/public/liblouis/`), licensierat under **GNU Lesser General Public License v2.1 or later** (`LGPL-2.1-or-later`; se `apps/web/public/liblouis/COPYING.LESSER`).

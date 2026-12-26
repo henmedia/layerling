@@ -329,7 +329,7 @@ A gomb az ablak megnyitásakor rögtön bekapcsolja a körvonalat, így a pipa m
 - Egy **nyitott vonalból** csík lesz, a vonalra középre igazítva. A {{ui:sketch.strokeCap}} adja meg, hogyan néznek ki a végei: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (fél vastagsággal hosszabb) vagy {{ui:sketch.strokeCap.round}}.
 - A {{ui:sketch.strokeJoin}} mindkettőre vonatkozik: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} vagy {{ui:sketch.strokeJoin.bevel}}.
 
-A vázlat megtartja a megrajzolt vonalat. Nyisd meg újra, és tovább módosíthatod a vonalat és a vastagságot; vedd ki a pipát, és újra a felület épül meg. A görbék ehhez rövid egyenes darabokra bomlanak.
+A vázlat megtartja a megrajzolt vonalat. Nyisd meg újra, és tovább módosíthatod a vonalat és a vastagságot; vedd ki a pipát, és újra a felület épül meg. Zárt körvonalon a görbék normál esetben valódi görbék maradnak; nyitott vonalon, letört sarkokkal vagy forgatásnál rövid egyenes darabokra bomlanak.
 
 Forgatásnál a vonal vékony fal: rajzold meg egy váza vagy egy pohár falát **egyetlen nyitott vonalként** a tengelytől balra, kapcsold be a {{ui:sketch.stroke}} gombot, és állítsd be a vastagságot, a forgatás pedig ezt a sávot forgatja körbe. Ami a tengelyen átnyúlik, azt ott levágja.
 

@@ -82,7 +82,7 @@ import { createSpringGeometry } from "@/lib/springGeometry";
 import { textDisplayGeometry } from "@/lib/textFill";
 import { signatureFromSerialized } from "@/lib/resourceSignature";
 import { dropBrokenManifoldRuntime, drawnWithManifold, loadedManifoldRuntime, madeWhole, manifoldFaults, manifoldGiveUps, measuresStandIns, measuringForView, rememberManifoldRuntime, setManifoldLoader } from "@/lib/manifoldHandle";
-import { meshForTwist, twistBandCount } from "@/lib/heightSlices";
+import { countSlicedFacesForTwist, meshForTwist, TWIST_MAX_SUBDIVIDE_FACES, twistBandCount } from "@/lib/heightSlices";
 import { groupedContentScale, groupedPartSizeScale, scaleGroupedVertices } from "@/lib/groupScale";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { canonicalizeShape, deformsAboutOrigin, extrudeTwistPivot, meshYawDegrees, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, shapeHasShapeDeform, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
@@ -1772,6 +1772,49 @@ function importedMeshForShape(shape: WorkplaneShape, frame?: DeformFrame): MeshD
   return transformMesh({ name: sanitizeName(shape.name), vertices, faces }, shape, frame);
 }
 
+type TwistedFaceCountEntry = { width: number; depth: number; height: number; twist: number; preserve: boolean; count: number | null };
+const twistedFaceCounts = new WeakMap<object, TwistedFaceCountEntry[]>();
+const MAX_TWISTED_COUNTS_PER_MESH = 16;
+
+function cachedTwistedFaceCount(shape: WorkplaneShape): { hit: boolean; count: number | null } {
+  const mesh = shape.importedMesh;
+  if (!mesh) return { hit: false, count: null };
+  const list = twistedFaceCounts.get(mesh);
+  if (!list) return { hit: false, count: null };
+  const width = shapeWidth(shape);
+  const depth = shapeDepth(shape);
+  const height = shape.height;
+  const twist = shape.extrudeTwist ?? 0;
+  const preserve = preservesEdgeTreatmentSize(shape);
+  for (let i = list.length - 1; i >= 0; i -= 1) {
+    const entry = list[i];
+    if (entry.width === width && entry.depth === depth && entry.height === height && entry.twist === twist && entry.preserve === preserve) {
+      if (i !== list.length - 1) list.push(...list.splice(i, 1));
+      return { hit: true, count: entry.count };
+    }
+  }
+  return { hit: false, count: null };
+}
+
+function storeTwistedFaceCount(shape: WorkplaneShape, count: number | null) {
+  const mesh = shape.importedMesh;
+  if (!mesh) return;
+  let list = twistedFaceCounts.get(mesh);
+  if (!list) {
+    list = [];
+    twistedFaceCounts.set(mesh, list);
+  }
+  const width = shapeWidth(shape);
+  const depth = shapeDepth(shape);
+  const height = shape.height;
+  const twist = shape.extrudeTwist ?? 0;
+  const preserve = preservesEdgeTreatmentSize(shape);
+  const existing = list.findIndex((entry) => entry.width === width && entry.depth === depth && entry.height === height && entry.twist === twist && entry.preserve === preserve);
+  if (existing >= 0) list.splice(existing, 1);
+  list.push({ width, depth, height, twist, preserve, count });
+  if (list.length > MAX_TWISTED_COUNTS_PER_MESH) list.shift();
+}
+
 /**
  * A twisted body of one mesh is cut into bands before it is turned (transformMesh): the triangle of its mesh each face of
  * meshForShape comes from, in their order. Null for a body that is not twisted, whose faces are its triangles.
@@ -1784,7 +1827,46 @@ export function twistedFaceSources(shape: WorkplaneShape): number[] | null {
   for (let i = 0; i + 2 < positions.length; i += 3) vertices.push([positions[i], positions[i + 1], positions[i + 2]]);
   for (let i = 0; i + 2 < vertices.length; i += 3) faces.push([i, i + 1, i + 2]);
   const extent = deformFrameOf(vertices);
-  return extent ? meshForTwist(vertices, faces, extent.minY, extent.maxY, shape.extrudeTwist ?? 0).sources : null;
+  const sources = extent ? meshForTwist(vertices, faces, extent.minY, extent.maxY, shape.extrudeTwist ?? 0).sources : null;
+  storeTwistedFaceCount(shape, sources?.length ?? null);
+  return sources;
+}
+
+/**
+ * Number of faces `twistedFaceSources(shape)` produces, cached per imported mesh + size + twist so repeated
+ * `showsForeignPaint` checks take O(1) and large twisted meshes skip allocating the sliced mesh.
+ */
+export function twistedFaceCount(shape: WorkplaneShape): number | null {
+  const mesh = shape.importedMesh;
+  if (!mesh || !shapeHasExtrudeDeform(shape) || twistBandCount(shape.extrudeTwist ?? 0) <= 1) return null;
+  const cached = cachedTwistedFaceCount(shape);
+  if (cached.hit) return cached.count;
+  const preserve = preservesEdgeTreatmentSize(shape);
+  const posLen = Math.floor(mesh.positions.length / 9) * 9;
+  if (!preserve && posLen >= 9 && (posLen / 9) * 4 > TWIST_MAX_SUBDIVIDE_FACES) {
+    const scaleX = shapeWidth(shape) / Math.max(0.001, mesh.baseWidth);
+    const scaleY = shape.height / Math.max(0.001, mesh.baseHeight);
+    const scaleZ = shapeDepth(shape) / Math.max(0.001, mesh.baseDepth);
+    const raw = importedRawBox(mesh.positions, posLen, mesh);
+    const y0 = raw.minY * scaleY;
+    const y1 = raw.maxY * scaleY;
+    const count = countSlicedFacesForTwist(
+      mesh.positions,
+      scaleX,
+      scaleY,
+      scaleZ,
+      Math.min(y0, y1),
+      Math.max(y0, y1),
+      shape.extrudeTwist ?? 0,
+    );
+    if (count * 4 > TWIST_MAX_SUBDIVIDE_FACES) {
+      storeTwistedFaceCount(shape, count);
+      return count;
+    }
+  }
+  const count = twistedFaceSources(shape)?.length ?? null;
+  storeTwistedFaceCount(shape, count);
+  return count;
 }
 
 /** An imported mesh that is one piece of a whole, deformed in the frame of that whole (see importedMeshDeformFrame). */

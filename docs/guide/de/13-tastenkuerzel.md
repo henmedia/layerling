@@ -3,7 +3,7 @@ title: Tastenkürzel
 summary: Alle Tasten auf einen Blick – direkt aus dem Programm übernommen, damit die Liste immer stimmt.
 ---
 
-Die Kürzel wirken, solange die Arbeitsfläche den Fokus hat. Beim Tippen in einem Feld halten sie sich heraus. Auf dem Mac gilt überall dort [[Cmd]], wo hier [[Strg]] steht. Die Tasten heißen wie auf der Tastatur deiner Sprache. Ein Buchstabe ist der Buchstabe auf deiner Tastatur; auf einer Tastatur mit anderer Schrift (kyrillisch, griechisch, arabisch, hebräisch) zählt die Taste an der Stelle des lateinischen Buchstabens.
+Die Kürzel wirken, solange die Arbeitsebene den Fokus hat. Beim Tippen in einem Feld halten sie sich heraus. Auf dem Mac gilt überall dort [[Cmd]], wo hier [[Strg]] steht. Die Tasten heißen wie auf der Tastatur deiner Sprache. Ein Buchstabe ist der Buchstabe auf deiner Tastatur; auf einer Tastatur mit anderer Schrift (kyrillisch, griechisch, arabisch, hebräisch) zählt die Taste an der Stelle des lateinischen Buchstabens.
 
 Im Editor öffnet {{ui:editor.keyboardShortcuts}} im Bereich {{ui:editor.group.help}} dieselbe Liste als Fenster. Der Druckerknopf im Fenster ({{ui:shortcuts.print}}) druckt die Liste für sich, schwarz auf weiß, die ganze Liste auf einer Seite A4 oder Letter in drei Spalten, als Kurzübersicht zum Hinlegen; der Druckdialog des Browsers bietet auch an, sie als PDF zu speichern.
 
@@ -20,7 +20,7 @@ Du findest ein Werkzeug nicht? Drücke [[Strg]]+[[K]] oder klicke auf die Lupe i
 - Die Suche versteht das deutsche und das englische Wort und ignoriert Groß- und Kleinschreibung und Umlaute: „aushoehlen“ findet {{ui:editor.tool.hollow}}. Die Suche funktioniert in jeder Schrift: Ein Name wird so gefunden, wie er in der Sprache der Oberfläche steht („円柱“ auf Japanisch). Voll- und Halbbreite, Katakana und Hiragana sowie Akzente gelten als gleich.
 - Jeder Eintrag zeigt die Tasten, die dasselbe tun, und die Gruppe des Menübands, in der er liegt, so lernst du, wo er sitzt.
 - Ausgegraute Einträge lassen sich gerade nicht ausführen, meist weil nichts ausgewählt ist. Sie bleiben in der Liste, damit die Suche trotzdem verrät, wo das Werkzeug liegt.
-- Der Name einer Form fügt diese Form auf die Arbeitsfläche ein, genau wie ein Klick im Formenmenü.
+- Der Name einer Form fügt diese Form auf die Arbeitsebene ein, genau wie ein Klick im Formenmenü.
 - Bei leerem Feld stehen die zuletzt benutzten Befehle oben.
 - Der Name eines Körpers in deinem Entwurf findet diesen Körper und wählt ihn aus, praktisch bei Entwürfen mit vielen Teilen. Körper erscheinen erst, sobald du etwas tippst.
 - Eine selbst gespeicherte eigene Form findest du ebenfalls über ihren Namen, sobald du etwas tippst, und ein Klick fügt sie ein wie im Formenfenster.

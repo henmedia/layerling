@@ -8,6 +8,7 @@
 import type { ManifoldToplevel } from "manifold-3d";
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
+import { normalizeHexColor } from "@/lib/coloredImport";
 import { meshForShape, twistedFaceSources, type MeshData, type Vec3 } from "@/lib/editorMeshCore";
 import { exportColorKey } from "@/lib/exportColors";
 import { canPaintShape, type PaintStroke, type PaintVec3 } from "@/lib/paint";
@@ -129,22 +130,46 @@ export function recoloredSolid(runtime: ManifoldToplevel, mesh: KernelMesh, shap
 }
 
 /**
- * A piece (its mesh as `colors` names its faces) with the colours that are not its own as paint, one stroke per colour. A
- * twisted body's paint names the faces of its bands (paintBaseMesh): `colors` are those of its mesh's triangles or of the bands.
+ * A piece (its mesh as `colors` names its faces) with the colours that are not its own as paint, one stroke per colour.
+ * On a twisted body, strokes are stored by mesh triangles whenever every band of each triangle shares one colour so the
+ * paint survives changing the twist; otherwise by the bands. Every stroke colour is normalized to lowercase "#rrggbb".
  */
 export function withFaceColors(piece: WorkplaneShape, colors: readonly string[] | null): WorkplaneShape {
   if (!colors || !piece.importedMesh) return piece;
+  const hexCache = new Map<string, string>();
+  const hexOf = (value: string) => {
+    const known = hexCache.get(value);
+    if (known !== undefined) return known;
+    const hex = normalizeHexColor(value) ?? `#${new THREE.Color(value.trim()).getHexString()}`;
+    hexCache.set(value, hex);
+    return hex;
+  };
+  const triangleCount = piece.importedMesh.triangleCount;
   const bands = twistedFaceSources(piece);
-  if (bands && colors.length !== bands.length && colors.length === piece.importedMesh.triangleCount) {
-    const ofMesh = colors;
-    colors = bands.map((face) => ofMesh[face]);
+  let resolved: ReadonlyArray<string | undefined>;
+  if (bands && colors.length === bands.length) {
+    const ofMesh = new Array<string | undefined>(triangleCount);
+    let uniform = true;
+    for (let face = 0; face < bands.length; face += 1) {
+      const src = bands[face];
+      const hex = hexOf(colors[face]);
+      if (ofMesh[src] === undefined) ofMesh[src] = hex;
+      else if (ofMesh[src] !== hex) {
+        uniform = false;
+        break;
+      }
+    }
+    resolved = uniform ? ofMesh : colors.map(hexOf);
+  } else if (colors.length === triangleCount) {
+    resolved = colors.map(hexOf);
+  } else {
+    return piece;
   }
-  if (colors.length !== (bands?.length ?? piece.importedMesh.triangleCount) || colors.length > PAINT_MAX_FACE_COUNT) return piece;
-  const own = exportColorKey(piece.color);
+  if (resolved.length > PAINT_MAX_FACE_COUNT) return piece;
+  const own = piece.color ? hexOf(piece.color) : null;
   const facesOf = new Map<string, number[]>();
-  colors.forEach((entry, face) => {
-    if (exportColorKey(entry) === own) return;
-    const color = entry.toLowerCase();
+  resolved.forEach((color, face) => {
+    if (!color || color === own) return;
     const faces = facesOf.get(color);
     if (faces) faces.push(face);
     else if (facesOf.size < PAINT_MAX_STROKES) facesOf.set(color, [face]);
@@ -152,7 +177,7 @@ export function withFaceColors(piece: WorkplaneShape, colors: readonly string[] 
   if (!facesOf.size) return piece;
   // As withSlicerPaint and normalizePaintStroke keep them.
   const size = [shapeWidth(piece), piece.height, shapeDepth(piece)].map((entry) => Number(Math.max(1e-4, entry).toFixed(4))) as PaintVec3;
-  const paint = [...facesOf].map(([color, faces]): PaintStroke => ({ mode: "faces", color, size: [...size], faces: paintFaceRuns(faces), faceCount: colors.length }));
+  const paint = [...facesOf].map(([color, faces]): PaintStroke => ({ mode: "faces", color, size: [...size], faces: paintFaceRuns(faces), faceCount: resolved.length }));
   return { ...piece, paint };
 }
 

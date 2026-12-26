@@ -559,19 +559,36 @@ class FlatNodes {
     return best;
   }
 
-  of(point: Point2) {
+  private onSide(point: Point2): Point2 {
     let [x, y] = point;
-    const known = this.near(point);
-    if (known >= 0) return known;
-    for (const [nx, ny, offset] of this.flat.sides) {
+    let bestSide = -1;
+    let bestDist = SNAP;
+    for (let i = 0; i < 3; i += 1) {
+      const [nx, ny, offset] = this.flat.sides[i];
+      const dist = Math.abs(nx * x + ny * y - offset);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestSide = i;
+      }
+    }
+    if (bestSide >= 0) {
+      const [nx, ny, offset] = this.flat.sides[bestSide];
       const inside = nx * x + ny * y - offset;
-      if (Math.abs(inside) >= SNAP) continue;
       x -= nx * inside;
       y -= ny * inside;
-      const beside = this.near([x, y]);
-      return beside >= 0 ? beside : this.add([x, y]);
     }
-    return this.add([x, y]);
+    return [x, y];
+  }
+
+  register(point: Point2) {
+    const placed = this.onSide(point);
+    if (this.near(placed) < 0) this.add(placed);
+  }
+
+  of(point: Point2) {
+    const placed = this.onSide(point);
+    const known = this.near(placed);
+    return known >= 0 ? known : this.add(placed);
   }
 }
 
@@ -595,6 +612,10 @@ function trianglesOf(runtime: ManifoldToplevel, flat: FlatTriangle, pieces: read
     }
   }
   const axis = sumX <= sumY ? 0 : 1;
+  for (const point of every) {
+    clock.tick();
+    nodes.register(point);
+  }
   const along = every.map((point) => {
     clock.tick();
     return { point, node: nodes.of(point) };

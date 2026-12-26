@@ -42,7 +42,7 @@
 
 - **ابنِ بالطريقة التي تعرفها** – اسحب الأشكال إلى اللوحة، وحوّلها إلى ثقوب، وجمّع، وحاذِ، والتقط إلى أجزاء أخرى، واسحب مع Alt لعمل نسخة. اكتب المقاسات والمواضع الدقيقة عندما تحتاج إليها، وضع سطح العمل على أي وجه، وأنزل الأشكال على الأوجه المائلة. وتُبقي المجلدات قائمة الأجسام الطويلة مرتبة.
 - **أنهِ الحواف** – اشطف أي حافة أو نعّمها، ونعّمها بشكل مقعّر، وغيّرها أو أزلها لاحقًا. تبقى الهندسة دقيقة.
-- **ارسم وشكّل** – رسومات تخطيطية بأطوال وزوايا دقيقة، تُبثق أو تُدوَّر أو تُسحب على مسار أو تُنتقل بين رسمين لتصير أجسامًا؛ وصورة تُحوَّل إلى خطوط. فرّغ جسمًا إلى جدار متساوٍ، وقسّمه أو مدّده عند مستوى، وأزِحه، وثقّبه، واصنع الغلاف، وصِل جسمين بوصلة، وخذ التقاطع.
+- **ارسم وشكّل** – رسومات تخطيطية بأطوال وزوايا دقيقة، تُبثق أو تُدوَّر أو تُسحب على مسار أو تُنتقل بين رسمين لتصير أجسامًا؛ وصورة تُحوَّل إلى خطوط. فرّغ جسمًا إلى جدار متساوٍ، وقسّمه أو مدّده عند مستوى، وأزِحه، وثقّبه، واصنع الغلاف، وامزج، وصِل جسمين بوصلة، وخذ التقاطع.
 - **أجزاء تتركّب معًا** – أسنان لولبية (مترية وUNC/UNF وG وNPT)، وبراغي وصواميل وثقوب ملولبة، وثقوب لحشوات ملولبة حرارية ولمغناطيسات، وأغطية تُغلق بالضغط أو بمزلاج أو بحلقة إحكام، ومفصلات وسلاسل كابلات تُطبع في مكانها، وتروس (منها نقل الحركة بالبريمة الدودية والترس الدودي المقعّر)، وبكرات GT2 وبكرات بمجرى V وبكرات للحبال (مع حلقات دفع أو مقاعد لمحامل الكريات اختياريًا)، وفحص للخلوص قبل الطباعة.
 - **أدوات جاهزة** – أكثر من مئة شكل وأداة: صناديق وألواح أساس Gridfinity، ولوحات Raspberry Pi وفتحات للموصلات، ومراوح، ونوابض، ومزهريات، وأنماط ثقوب وملمس للأسطح، وقوالب، وقطّاعات كعك، وتماثيل مرنة، وبطاقات أسماء.
 - **اطبع بشكل جيد** – أكثر من 230 لوح طابعة، وعدة ألواح للتصميم الواحد، وبروزات مميّزة، وفحص للطباعة يجد الجدران الرقيقة والأجزاء الطائرة، وأضلاع دعم، وتلوين للطباعة متعددة الألوان.
@@ -124,8 +124,8 @@ irm https://raw.githubusercontent.com/henmedia/layerling/main/scripts/windows-qu
 تفضّل القيام بذلك يدويًا؟ افتح PowerShell وشغّل:
 
 ```powershell
-cd $env:USERPROFILE\layerling
-npm run dev
+cd -LiteralPath "$env:USERPROFILE\layerling"
+npm.cmd run dev
 ```
 
 ثم افتح `http://127.0.0.1:3000/` بنفسك. و`Ctrl+C` في تلك النافذة يوقفه في الحالتين.
@@ -165,7 +165,7 @@ docker rm layerling
 docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails --restart unless-stopped ghcr.io/henmedia/layerling:latest
 ```
 
-يُظهر `docker inspect layerling | grep image.version` الإصدار الذي تشغّله الحاوية فعلًا. وإذا ربطت مجلدًا لتخزين الخادم، فأضف خيار `-v` نفسه مرة أخرى.
+يُظهر `docker inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' layerling` الإصدار الذي تشغّله الحاوية فعلًا. وإذا ربطت مجلدًا لتخزين الخادم، فأضف خيار `-v` نفسه مرة أخرى.
 
 لبناء الصورة بنفسك بدلًا من ذلك، استخدم الملفين المرفقين [`Dockerfile`](docker/Dockerfile) و[`compose.yml`](docker/compose.yml):
 
@@ -190,7 +190,7 @@ docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/
 
 **التثبيت كتطبيق والاستخدام دون اتصال يحتاجان إلى https وإلى التصدير الثابت.** لا يثبّت المتصفح تطبيقًا ولا يحتفظ به للاستخدام دون اتصال إلا على `https://` أو على `localhost`؛ أما على عنوان `http://192.168.x.x:3000` عادي فلا يعرض أيًّا منهما (ويخفي layerling هناك تلميح التثبيت). وحتى مع https، لا تُكتب ملفات العمل دون اتصال (`sw.js`) إلا في التصدير الثابت (انظر [الاستضافة الثابتة](#الاستضافة-الثابتة-ملفات-عادية-على-خادم-ويب))، لا في هذه الصورة التي تشغّل نسخة الخادم. للتثبيت والاستخدام دون اتصال على شبكة، قدّم التصدير الثابت عبر https؛ وللحصول على عنوان https أمام الحاوية، استخدم وكيلًا عكسيًا مثل Caddy أو nginx مع شهادة (من mkcert مثلًا).
 
-تشغّل الصورة `node apps/web/server.js` في وضع الإنتاج، لذا يكون جسر MCP متوقفًا فيها ما لم تشغّله (انظر [السماح لعميل ذكاء اصطناعي بالوصول إلى نسخة على NAS أو خادم](#السماح-لعميل-ذكاء-اصطناعي-بالوصول-إلى-نسخة-على-nas-أو-خادم)). لتوفير مجلد مشاريع مشترك، اربط دليلًا قابلًا للكتابة واضبط `LAYERLING_SHARED_PROJECTS_DIR` في `compose.yml` على المسار داخل الحاوية حيث رُبط، مثلًا `./shared-projects:/shared-projects` مع `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"` (انظر [التصاميم المشتركة على الشبكة](#التصاميم-المشتركة-على-الشبكة)). تعمل الحاوية بالمستخدم ذي الرقم 999، لذا يجب أن يُسمح لهذا المستخدم بالكتابة في المجلد: `sudo chown 999:999 ./shared-projects`، أو أضف `user: "1000:1000"` إلى الخدمة (أرقام مستخدمك ومجموعتك، ويُظهرها `id -u` و`id -g`) حتى تعمل الحاوية باسمك. ومن دون ذلك يظهر المجلد في صفحة البداية لكن لا يمكن حفظ أي شيء فيه. بعد تغييره، شغّل `docker compose up -d`: فالأمر `docker compose restart` يُبقي الإعداد القديم. ويُظهر `docker exec <container> printenv LAYERLING_SHARED_PROJECTS_DIR` الإعداد المستخدم.
+تشغّل الصورة `node apps/web/server.js` في وضع الإنتاج، لذا يكون جسر MCP متوقفًا فيها ما لم تشغّله (انظر [السماح لعميل ذكاء اصطناعي بالوصول إلى نسخة على NAS أو خادم](#السماح-لعميل-ذكاء-اصطناعي-بالوصول-إلى-نسخة-على-nas-أو-خادم)). لتوفير مجلد مشاريع مشترك، اربط دليلًا قابلًا للكتابة واضبط `LAYERLING_SHARED_PROJECTS_DIR` في `compose.yml` على المسار داخل الحاوية حيث رُبط، مثلًا `./shared-projects:/shared-projects` مع `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"` (تُفسَّر المسارات النسبية في `docker/compose.yml` بالنسبة لموقع `compose.yml`، لذا يعني `./shared-projects` المسار `docker/shared-projects` في نسخة المستودع؛ انظر [التصاميم المشتركة على الشبكة](#التصاميم-المشتركة-على-الشبكة)). تعمل الحاوية بالمستخدم ذي الرقم 999، لذا يجب أن يُسمح لهذا المستخدم بالكتابة في المجلد: `sudo chown 999:999 docker/shared-projects`، أو أضف `user: "1000:1000"` إلى الخدمة (أرقام مستخدمك ومجموعتك، ويُظهرها `id -u` و`id -g`) حتى تعمل الحاوية باسمك. ومن دون ذلك يظهر المجلد في صفحة البداية لكن لا يمكن حفظ أي شيء فيه. بعد تغييره، شغّل `docker compose -f docker/compose.yml up -d`: فالأمر `docker compose -f docker/compose.yml restart` يُبقي الإعداد القديم. ويُظهر `docker exec <container> printenv LAYERLING_SHARED_PROJECTS_DIR` الإعداد المستخدم.
 
 لحفظ كل تصميم في ذلك المجلد وعدم حفظ أي منها في المتصفح، يوجد دليل كامل بالإنجليزية والألمانية مع ملف compose خاص به وسكربت تحديث يفحص الإعدادات ويحفظ نسخة من المجلد ويتراجع عن التحديث الفاشل: [docs/docker](docs/docker/README.md)، كتبه Jürgen Keller. ومع `LAYERLING_NEW_DESIGNS_ON_SERVER: "always"` يذهب كل ما ينشئ تصميمًا إلى مجلد الخادم: البطاقة، وفتح ملف أو استيراده، واستعادة نسخة احتياطية (مع مجلداتها)، والتكرار، وحالة مأخوذة من السجل؛ و"مجلد جديد" في صفحة البداية ينشئ مجلدًا على الخادم.
 
@@ -490,7 +490,7 @@ Grok Build، أداة سطر الأوامر من xAI (`grok`)، تقرأ أيض�
 
 If a user gave you this repository and asked you to set up layerling so that they can build with you through MCP:
 
-1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
+1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `powershell -ExecutionPolicy Bypass -File scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
 2. Start layerling with `npm run dev` in that folder, as a process that keeps running in the background. It serves `http://127.0.0.1:3000/`, and you can only build while it runs.
 3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex and Antigravity use the templates in `docs/mcp/` and the sections above. Antigravity reads MCP servers only from its global `~/.gemini/config/mcp_config.json`, so the path there must be absolute.
 4. Install the skill from `docs/skills/layerling-mcp-skill` where your client looks for skills. Claude Code (`.claude/skills`) and Antigravity (`.agents/skills`) find the copies in the repo by themselves.
@@ -571,7 +571,7 @@ Copyright (C) 2026 SketchForge contributors.
 (`AGPL-3.0-only`) – الترخيص نفسه للأصل. انظر [LICENSE](LICENSE).
 
 إذا عدّلت layerling وسمحت للناس باستخدام النسخة المعدّلة عبر شبكة، فإن البند 13 من الترخيص يلزمك بأن
-توفّر لهم الكود المصدري المقابل. تحمل لوحة التحكم رابط **Source** لهذا الغرض بالضبط: اضبط
+توفّر لهم الكود المصدري المقابل. تحمل لوحة التحكم رابط **GitHub** لهذا الغرض بالضبط: اضبط
 `NEXT_PUBLIC_SOURCE_CODE_URL` وقت البناء على العنوان العام للكود المصدري الذي جاءت منه نسختك.
 
 تستخدم ترجمة برايل الإنجليزية من الدرجة الثانية (UEB) مكتبة [liblouis](https://github.com/liblouis/liblouis) 3.40.0 (المبنية دون تعديل إلى WebAssembly في `apps/web/public/liblouis/`)، والمرخصة بموجب **GNU Lesser General Public License v2.1 or later** (`LGPL-2.1-or-later`؛ انظر `apps/web/public/liblouis/COPYING.LESSER`).

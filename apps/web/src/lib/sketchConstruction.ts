@@ -78,6 +78,9 @@ export function crossingOfPieces(a: readonly [Plane, Plane], b: readonly [Plane,
  * that is a point already is not listed again.
  */
 export function constructionCrossings(profile: SketchProfile): Plane[] {
+  if (!profile.segments.some((segment) => isConstructionSegment(segment) && (segment.kind ?? "line") === "line")) {
+    return [];
+  }
   const pointById = new Map(profile.points.map((point) => [point.id, point]));
   const straight = profile.segments.flatMap((segment) => {
     if ((segment.kind ?? "line") !== "line") return [];
@@ -85,6 +88,7 @@ export function constructionCrossings(profile: SketchProfile): Plane[] {
     const end = pointById.get(segment.endId);
     return start && end ? [{ segment, start, end }] : [];
   });
+  if (straight.length < 2) return [];
   const crossings: Plane[] = [];
   // Points and crossings found so far, in cells twice the distance at which two count as one: a point that near lies
   // in the same cell or a neighbouring one, so only those are gone through, not every point of the sketch for every

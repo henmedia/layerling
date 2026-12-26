@@ -286,7 +286,7 @@ En skitse uden noget i lukkes blot af {{ui:sketch.finishSketch}}, som af {{ui:sk
 Hvert lukket omrids skal være entydigt. Mødes tre eller flere linjer, så det ikke er til at se, for eksempel to hjørner af et rektangel forbundet ad en ekstra vej, bygger {{ui:sketch.finishSketch}} ingenting: punkterne får røde ringe, indtil du sletter de overflødige linjer dér. To omrids, der kun deler ét punkt, er i orden. Linjer uden for et lukket omrids, fx en ende, der stikker ud, hører ikke med til legemet, og meddelelsen siger, hvor mange der var. En side uden længde, opstået ved at trække et punkt hen på naboen, foldes væk.
 
 Ligger arbejdsplanet på siden af en form, tegner du den måde du ser på den side: op i skitsen er også op på den færdige form. Det svage omrids af formen i skitsevisningen viser hvor den står. Hvis arbejdsplanet skærer gennem en form, viser skitsevisningen omridset af det snit i stedet, så en hul form vises som en ring og du kan justere skitsen med dens vægge. Et punkt du sætter eller trækker tæt på et hjørne af disse omrids snapper præcis på det; en lille blå ring viser det. Sådan tager du kanter af andre former med i skitsen, selv når arbejdsplanet ikke ligger præcis på dem. For at spore rundt om eksisterende arbejde slår du {{ui:sketch.showPartEdges}} til (lagknappen i visningsknapperne til venstre): alle kanter på formerne tegnes så på skitseplanet, tynde og svage, som om du kiggede gennem dem, uanset hvilken højde de ligger på. Et plan der står lodret, sat på en frontflade for eksempel, viser forsiden på denne måde. Valget gemmes i browseren.
-Knappen med lagene i visningslinjen har tre tilstande: delene med alle deres kanter, kun deres blege omrids, eller helt skjult, når de bare er i vejen; skjulte dele fanges der ikke til. Et punkt, du tegner eller trækker tæt på højden eller siden af et andet punkt i skitsen, retter sig ind efter det, og en stiplet blå linje viser det; [[Alt]] holder punktet til gitteret alene. Et klik inden for en markerings ramme, på ingen af dens linjer, slipper markeringen, så du ikke behøver zoome ud for at finde et tomt sted.
+Knappen med lagene i visningsbjælken har tre tilstande: delene med alle deres kanter, kun deres blege omrids, eller helt skjult, når de bare er i vejen; skjulte dele fanges der ikke til. Et punkt, du tegner eller trækker tæt på højden eller siden af et andet punkt i skitsen, retter sig ind efter det, og en stiplet blå linje viser det; [[Alt]] holder punktet til gitteret alene. Et klik inden for en markerings ramme, på ingen af dens linjer, slipper markeringen, så du ikke behøver zoome ud for at finde et tomt sted.
 
 ![Omridset er blevet til en form. Hjørnet er rundet.](shot:sketch-result)
 
@@ -329,7 +329,7 @@ Knappen slår stregen til, når den åbner vinduet, så fluebenet er allerede sa
 - En **åben linje** bliver til en stribe, centreret på linjen. {{ui:sketch.strokeCap}} sætter hvordan dens ender ser ud: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (længere med halv bredde) eller {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} gælder for begge: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} eller {{ui:sketch.strokeJoin.bevel}}.
 
-Skitsen beholder den tegnede linje. Åbn den igen og du fortsætter med at ændre linje og streg; fjern krydset og arealet bygges igen. Kurver brydes i korte lige stykker til det. En revolvering har ingen streg.
+Skitsen beholder den tegnede linje. Åbn den igen og du fortsætter med at ændre linje og streg; fjern krydset og arealet bygges igen. På et lukket omrids forbliver kurver normalt ægte kurver; på en åben linje, med affasede hjørner eller i en revolvering brydes de i korte lige stykker. En revolvering har ingen streg.
 
 I en revolvering er stregen en tynd væg: tegn væggen af en vase eller et krus som **én åben linje** til venstre for aksen, kryds {{ui:sketch.stroke}} og sæt bredden, så drejer revolveringen båndet. Det der når hen over aksen, skæres af ved den.
 
@@ -343,7 +343,7 @@ Fas og rund på kanterne forsvinder, når formen bygges igen. {{ui:inspector.tap
 
 ## Skrå vægge, til stempler
 
-En ekstruderet skitse har lodrette vægge. Et stempel, en prægeform eller en dor ønsker skrå, udvendig og indvendig, med samme vægtykkelse hele vejen. Layerling har ingen draft-vinkel til en ekstrudering, men for almindelige omrids får {{ui:inspector.taper}} dig derhen. En måde der virker:
+En ekstruderet skitse har lodrette vægge. Et stempel, en prægeform eller en dor ønsker skrå, udvendig og indvendig, med samme vægtykkelse hele vejen. layerling har ingen draft-vinkel til en ekstrudering, men for almindelige omrids får {{ui:inspector.taper}} dig derhen. En måde der virker:
 
 1. Tegn omridset med det hul det har brug for og lav en form af det. Duplikér formen ([[Ctrl]]+[[D]]).
 2. På den første form, slå {{ui:prop.sketchSilhouette}} til, så hullet fyldes, og giv den en bredere bund end top med {{ui:inspector.taper}}.

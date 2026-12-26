@@ -8,6 +8,8 @@
  * entry and the third follows (Discussion #2062), see tubeAfterTyped.
  */
 
+import { registerSessionCacheCleanup } from "@/lib/sessionCacheRelease";
+
 /** The thinnest wall a tube can have, in mm. */
 export const MIN_TUBE_WALL = 0.5;
 
@@ -79,13 +81,24 @@ export function tubeTypedWith(typed: readonly TubeTyped[], measure: TubeMeasure,
   return [{ measure, value: tubeMeasures(after)[measure] }, ...typed.filter((entry) => entry.measure !== measure)];
 }
 
+const MAX_TUBE_TYPED_SHAPES = 256;
 const typedByShape = new Map<string, TubeTyped[]>();
+registerSessionCacheCleanup(() => {
+  typedByShape.clear();
+});
 
 /** What was typed for this shape in this session, the latest first. */
 export function tubeTyped(shapeId: string): readonly TubeTyped[] {
-  return typedByShape.get(shapeId) ?? [];
+  const known = typedByShape.get(shapeId);
+  if (!known) return [];
+  typedByShape.delete(shapeId);
+  typedByShape.set(shapeId, known);
+  return known;
 }
 
 export function rememberTubeTyped(shapeId: string, measure: TubeMeasure, after: TubeDiameters) {
-  typedByShape.set(shapeId, tubeTypedWith(tubeTyped(shapeId), measure, after));
+  const next = tubeTypedWith(typedByShape.get(shapeId) ?? [], measure, after);
+  typedByShape.delete(shapeId);
+  typedByShape.set(shapeId, next);
+  while (typedByShape.size > MAX_TUBE_TYPED_SHAPES) typedByShape.delete(typedByShape.keys().next().value!);
 }

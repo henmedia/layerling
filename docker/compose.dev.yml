@@ -2,7 +2,7 @@ services:
   layerling-dev:
     image: node:24-bookworm-slim
     working_dir: /workspace
-    command: ["sh", "-c", "test -d node_modules || npm ci; exec npm run dev"]
+    command: ["sh", "-c", "(test -f node_modules/.package-lock.json || npm ci) && exec npm run dev"]
     ports:
       - "3000:3000"
     environment:

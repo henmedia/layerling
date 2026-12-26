@@ -23,7 +23,7 @@ export async function shapesForHourlyBackup() {
  * mostly runs while a design is open, so the names wait until `tellNow`: the start page is in front, and no notice
  * stands there whose button is still to be clicked (another notice would take the button away).
  */
-export function useShapesLeftOut(tellNow: boolean, tell: (notice: string) => void) {
+export function useShapesLeftOut(tellNow: boolean, tell: (notice: string, keep?: boolean) => void) {
   const toldRef = useRef(new Set<string>());
   const [waiting, setWaiting] = useState<Array<{ id: string; name: string }>>([]);
   const tellRef = useRef(tell);
@@ -31,7 +31,7 @@ export function useShapesLeftOut(tellNow: boolean, tell: (notice: string) => voi
   useEffect(() => {
     if (!tellNow || waiting.length === 0) return;
     const names = waiting.map((shape) => (shape.id === WHOLE_LIBRARY ? unreadableLibraryName() : shape.name));
-    tellRef.current(t("notice.backupSkipped", { count: names.length, names: names.join("; ") }));
+    tellRef.current(t("notice.backupSkipped", { count: names.length, names: names.join("; ") }), true);
     setWaiting([]);
   }, [tellNow, waiting]);
   /** What a backup that is written had to leave out. */

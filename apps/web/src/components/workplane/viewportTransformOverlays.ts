@@ -545,7 +545,8 @@ export function syncTransformOverlay(
     ? project(framePoint(dotFrame, shapedDots.x, dotFrame.min.y + shapedNear.y, shapedDots.z))
     : { x: 0, y: 0, visible: false };
   // Slope along (slopeAlong.ts): a dot on the top of the lower end, dragged up and down like the height.
-  const slopeShape = frame.singleShape && shapeSupportsSlope(frame.singleShape) && typeof frame.singleShape.slopeEnd === "number" ? frame.singleShape : null;
+  // With a side chosen it is there before the end is lowered.
+  const slopeShape = frame.singleShape && shapeSupportsSlope(frame.singleShape) && (typeof frame.singleShape.slopeEnd === "number" || frame.singleShape.slopeSide !== undefined) ? frame.singleShape : null;
   const slopePoint = (() => {
     if (!slopeShape) return { x: 0, y: 0, visible: false };
     const side = normalizeSlopeSide(slopeShape.kind, slopeShape.slopeSide);
@@ -557,7 +558,7 @@ export function syncTransformOverlay(
     return project(world);
   })();
   // Narrow along: a dot on the narrow end's side, dragged across like a width.
-  const narrowShape = frame.singleShape && shapeSupportsNarrow(frame.singleShape) && typeof frame.singleShape.narrowEnd === "number" ? frame.singleShape : null;
+  const narrowShape = frame.singleShape && shapeSupportsNarrow(frame.singleShape) && (typeof frame.singleShape.narrowEnd === "number" || frame.singleShape.narrowSide !== undefined) ? frame.singleShape : null;
   const narrowPoint = (() => {
     if (!narrowShape) return { x: 0, y: 0, visible: false };
     const side = normalizeSlopeSide(narrowShape.kind, narrowShape.narrowSide);

@@ -42,7 +42,7 @@ Gratis, geen account, niets te installeren: open **https://layerling.com/** en g
 
 - **Bouwen zoals je het kent** – sleep vormen naar het printbed, maak er gaten van, groepeer, lijn uit, snap op andere onderdelen, sleep met Alt voor een kopie. Typ exacte maten en posities in als je die nodig hebt, zet het werkvlak op elk vlak, zet vormen neer op schuine vlakken. Met mappen blijft een lange objectenlijst overzichtelijk.
 - **Randen afwerken** – schuin elke rand af of rond hem af, ook hol, en pas hem later aan of haal de bewerking weg. De geometrie blijft exact.
-- **Tekenen en vormgeven** – schetsen met exacte lengtes en hoeken, geëxtrudeerd, gewenteld, langs een pad getrokken of als overgang tussen schetsen tot lichamen gemaakt; een foto omgezet in lijnen. Hol een lichaam uit tot een gelijkmatige wand, splits of rek het op een vlak, offset, pons, omhulsel, adapter, doorsnijding.
+- **Tekenen en vormgeven** – schetsen met exacte lengtes en hoeken, geëxtrudeerd, gewenteld, langs een pad getrokken of als overgang tussen schetsen tot lichamen gemaakt; een foto omgezet in lijnen. Hol een lichaam uit tot een gelijkmatige wand, splits of rek het op een vlak, offset, pons, omhulsel, samensmelten, adapter, doorsnijding.
 - **Onderdelen die op elkaar passen** – schroefdraad (metrisch, UNC/UNF, G en NPT), schroeven, moeren en getapte gaten, gaten voor warm in te drukken inzetstukken en magneten, deksels die vastklikken, sluiten of afdichten met een afdichting, scharnieren en kabelrupsen die in één keer worden geprint, tandwielen (waaronder worm- en globoidale wormwielaandrijvingen), GT2-, V-groef- en touwpoelies (optioneel met steunringen of kogellagerzittingen), en een controle van de speling voordat je print.
 - **Kant-en-klare hulpmiddelen** – ruim honderd vormen en gereedschappen: Gridfinity-bakken en grondplaten, Raspberry Pi-borden en uitsparingen voor aansluitingen, ventilatoren, veren, vazen, gatenpatronen en oppervlaktestructuren, mallen, uitsteekvormen, flexi-figuren, naambordjes.
 - **Goed printen** – meer dan 230 printerplaten, meerdere platen per ontwerp, gemarkeerde overhangen, een printcontrole die dunne wanden en zwevende delen vindt, ondersteuningsribben en kleuren aanbrengen voor meerkleurenprints.
@@ -124,8 +124,8 @@ Is je snelkoppeling gemaakt door een oudere versie van het script, voer de regel
 Doe je het liever met de hand? Open PowerShell en voer uit:
 
 ```powershell
-cd $env:USERPROFILE\layerling
-npm run dev
+cd -LiteralPath "$env:USERPROFILE\layerling"
+npm.cmd run dev
 ```
 
 en open daarna zelf `http://127.0.0.1:3000/`. `Ctrl+C` in dat venster stopt het in beide gevallen.
@@ -165,7 +165,7 @@ docker rm layerling
 docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails --restart unless-stopped ghcr.io/henmedia/layerling:latest
 ```
 
-`docker inspect layerling | grep image.version` laat zien welke versie de container echt draait. Heb je een map gekoppeld voor de serveropslag, geef dan dezelfde `-v`-optie opnieuw mee.
+`docker inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' layerling` laat zien welke versie de container echt draait. Heb je een map gekoppeld voor de serveropslag, geef dan dezelfde `-v`-optie opnieuw mee.
 
 Wil je de image liever zelf bouwen, gebruik dan het meegeleverde [`Dockerfile`](docker/Dockerfile) en [`compose.yml`](docker/compose.yml):
 
@@ -190,7 +190,7 @@ Dagelijkse commando's:
 
 **Installeren als app en offline gebruik vereisen https, en de statische export.** Een browser installeert een app en bewaart haar voor offline gebruik alleen op `https://` of op `localhost`; op een gewoon `http://192.168.x.x:3000`-adres biedt hij geen van beide aan (layerling verbergt daar zijn installatiehint). Zelfs met https worden de offline-bestanden (`sw.js`) alleen in de statische export geschreven (zie [Statische hosting: gewone bestanden op een webserver](#statische-hosting-gewone-bestanden-op-een-webserver)), niet in deze image, die de serverversie draait. Voor installeren en offline gebruik in een netwerk bied je de statische export via https aan; voor een https-adres vóór de container gebruik je een reverse proxy zoals Caddy of nginx met een certificaat (bijvoorbeeld van mkcert).
 
-De image draait `node apps/web/server.js` in productiemodus, dus de MCP-brug staat daar uit tenzij je hem aanzet (zie [Een AI-client toegang geven tot een kopie op een NAS of server](#een-ai-client-toegang-geven-tot-een-kopie-op-een-nas-of-server)). Om een gedeelde projectmap aan te bieden, koppel je een beschrijfbare map en zet je `LAYERLING_SHARED_PROJECTS_DIR` in `compose.yml` op het pad binnen de container waar die gekoppeld is, bijvoorbeeld `./shared-projects:/shared-projects` met `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"` (zie [Gedeelde ontwerpen in een netwerk](#gedeelde-ontwerpen-in-een-netwerk)). De container draait als de gebruiker met nummer 999, en die moet in de map mogen schrijven: `sudo chown 999:999 ./shared-projects`, of voeg `user: "1000:1000"` aan de service toe (je eigen gebruikers- en groepsnummers, `id -u` en `id -g` tonen ze), dan draait de container als jij. Zonder dit verschijnt de map op de startpagina, maar kan er niets in worden opgeslagen. Voer na een wijziging `docker compose up -d` uit: `docker compose restart` houdt de oude instelling aan. `docker exec <container> printenv LAYERLING_SHARED_PROJECTS_DIR` toont de instelling die in gebruik is.
+De image draait `node apps/web/server.js` in productiemodus, dus de MCP-brug staat daar uit tenzij je hem aanzet (zie [Een AI-client toegang geven tot een kopie op een NAS of server](#een-ai-client-toegang-geven-tot-een-kopie-op-een-nas-of-server)). Om een gedeelde projectmap aan te bieden, koppel je een beschrijfbare map en zet je `LAYERLING_SHARED_PROJECTS_DIR` in `compose.yml` op het pad binnen de container waar die gekoppeld is, bijvoorbeeld `./shared-projects:/shared-projects` met `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"` (relatieve paden in `docker/compose.yml` gelden ten opzichte van `compose.yml`, dus `./shared-projects` betekent `docker/shared-projects` in een checkout; zie [Gedeelde ontwerpen in een netwerk](#gedeelde-ontwerpen-in-een-netwerk)). De container draait als de gebruiker met nummer 999, en die moet in de map mogen schrijven: `sudo chown 999:999 docker/shared-projects`, of voeg `user: "1000:1000"` aan de service toe (je eigen gebruikers- en groepsnummers, `id -u` en `id -g` tonen ze), dan draait de container als jij. Zonder dit verschijnt de map op de startpagina, maar kan er niets in worden opgeslagen. Voer na een wijziging `docker compose -f docker/compose.yml up -d` uit: `docker compose -f docker/compose.yml restart` houdt de oude instelling aan. `docker exec <container> printenv LAYERLING_SHARED_PROJECTS_DIR` toont de instelling die in gebruik is.
 
 Om elk ontwerp in die map te bewaren en geen enkel in de browser, is er een volledige handleiding in het Engels en Duits met een eigen compose-bestand en een updatescript dat de instellingen controleert, de map veiligstelt en een mislukte update terugdraait: [docs/docker](docs/docker/README.md), geschreven door Jürgen Keller. Met `LAYERLING_NEW_DESIGNS_ON_SERVER: "always"` gaat alles wat een ontwerp maakt naar de servermap: de tegel, een bestand openen of importeren, een back-up terugzetten (met zijn mappen), dupliceren en een stand uit de geschiedenis; Nieuwe map op de startpagina maakt een servermap.
 
@@ -480,7 +480,7 @@ Grok Build, het opdrachtregelprogramma van xAI (`grok`), leest ook de `.mcp.json
 
 If a user gave you this repository and asked you to set up layerling so that they can build with you through MCP:
 
-1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
+1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `powershell -ExecutionPolicy Bypass -File scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
 2. Start layerling with `npm run dev` in that folder, as a process that keeps running in the background. It serves `http://127.0.0.1:3000/`, and you can only build while it runs.
 3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex and Antigravity use the templates in `docs/mcp/` and the sections above. Antigravity reads MCP servers only from its global `~/.gemini/config/mcp_config.json`, so the path there must be absolute.
 4. Install the skill from `docs/skills/layerling-mcp-skill` where your client looks for skills. Claude Code (`.claude/skills`) and Antigravity (`.agents/skills`) find the copies in the repo by themselves.
@@ -562,7 +562,7 @@ layerling is een aangepaste versie van SketchForge-3D en valt onder de **GNU Aff
 (`AGPL-3.0-only`) – dezelfde licentie als het origineel. Zie [LICENSE](LICENSE).
 
 Pas je layerling aan en laat je mensen de aangepaste versie via een netwerk gebruiken, dan verplicht artikel 13 van de
-licentie je om hun de bijbehorende broncode aan te bieden. Het dashboard heeft precies daarvoor een **Source**-link: zet
+licentie je om hun de bijbehorende broncode aan te bieden. Het dashboard heeft precies daarvoor een **GitHub**-link: zet
 `NEXT_PUBLIC_SOURCE_CODE_URL` bij het bouwen op de openbare URL van de broncode waaruit je build is gemaakt.
 
 De vertaling naar Engelse braille graad 2 (UEB) gebruikt [liblouis](https://github.com/liblouis/liblouis) 3.40.0 (ongewijzigd naar WebAssembly gebouwd in `apps/web/public/liblouis/`), onder de **GNU Lesser General Public License v2.1 or later** (`LGPL-2.1-or-later`; zie `apps/web/public/liblouis/COPYING.LESSER`).

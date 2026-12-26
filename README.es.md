@@ -42,7 +42,7 @@ Gratis, sin cuenta, sin instalar nada: abre **https://layerling.com/** y constru
 
 - **Construir como ya sabes** – arrastra formas a la placa, conviértelas en orificios, agrupa, alinea, ajústalas a otras piezas y arrastra con Alt para copiar. Escribe medidas y posiciones exactas cuando las necesites, coloca el plano de trabajo en cualquier cara y apoya las formas sobre caras inclinadas. Las carpetas mantienen ordenada una lista de objetos larga.
 - **Acabar las aristas** – achaflana o redondea cualquier arista, hazla cóncava y cámbiala o quítala más tarde. La geometría sigue siendo exacta.
-- **Dibujar y dar forma** – bocetos con longitudes y ángulos exactos, que extruyes, revolucionas, barres o haces pasar de uno a otro para crear cuerpos; una foto convertida en líneas. Vacía un cuerpo con una pared uniforme, divídelo o estíralo en un plano, desfásalo, troquélalo, crea su envolvente, une dos cuerpos con un adaptador o intersécalo.
+- **Dibujar y dar forma** – bocetos con longitudes y ángulos exactos, que extruyes, revolucionas, barres o haces pasar de uno a otro para crear cuerpos; una foto convertida en líneas. Vacía un cuerpo con una pared uniforme, divídelo o estíralo en un plano, desfásalo, troquélalo, crea su envolvente, fúndelo con otro, une dos cuerpos con un adaptador o intersécalo.
 - **Piezas que encajan** – roscas (métricas, UNC/UNF, G y NPT), tornillos, tuercas y orificios roscados, orificios para insertos térmicos y para imanes, tapas que encajan, se cierran o sellan con una junta, bisagras y cadenas portacables que se imprimen ya montadas, engranajes (incluidos tornillos sin fin y coronas sin fin acanaladas), poleas GT2, de garganta en V y para cuerda (con anillos de empuje o alojamientos para rodamiento de bolas opcionales), y una comprobación de holguras antes de imprimir.
 - **Ayudas ya preparadas** – más de cien formas y herramientas: cajas y bases Gridfinity, placas Raspberry Pi y recortes para conectores, ventiladores, muelles, jarrones, patrones de orificios y texturas de superficie, moldes, cortadores de galletas, figuras flexi, rótulos con nombre.
 - **Imprimir bien** – más de 230 placas de impresión, varias placas por diseño, voladizos marcados, una comprobación de impresión que encuentra paredes finas y piezas flotantes, nervios de soporte y pintura en color para impresiones multicolor.
@@ -125,8 +125,8 @@ Si tu acceso directo lo creó una versión anterior del script, ejecuta la líne
 ¿Prefieres hacerlo a mano? Abre PowerShell y ejecuta:
 
 ```powershell
-cd $env:USERPROFILE\layerling
-npm run dev
+cd -LiteralPath "$env:USERPROFILE\layerling"
+npm.cmd run dev
 ```
 
 y abre tú mismo `http://127.0.0.1:3000/`. En cualquier caso, `Ctrl+C` en esa ventana lo detiene.
@@ -166,7 +166,7 @@ docker rm layerling
 docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails --restart unless-stopped ghcr.io/henmedia/layerling:latest
 ```
 
-`docker inspect layerling | grep image.version` muestra qué versión ejecuta de verdad el contenedor. Si montaste una carpeta para el almacenamiento del servidor, vuelve a añadir la misma opción `-v`.
+`docker inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' layerling` muestra qué versión ejecuta de verdad el contenedor. Si montaste una carpeta para el almacenamiento del servidor, vuelve a añadir la misma opción `-v`.
 
 Si prefieres construir tú la imagen, usa el [`Dockerfile`](docker/Dockerfile) y el [`compose.yml`](docker/compose.yml) incluidos:
 
@@ -191,7 +191,7 @@ Si prefieres construir tú la imagen, usa el [`Dockerfile`](docker/Dockerfile) y
 
 **Instalarlo como aplicación y usarlo sin conexión requiere https y la exportación estática.** Un navegador instala una aplicación y la guarda para usarla sin conexión solo en `https://` o en `localhost`; en una dirección `http://192.168.x.x:3000` normal no ofrece ninguna de las dos cosas (layerling oculta ahí su sugerencia de instalación). Incluso con https, los archivos para usarlo sin conexión (`sw.js`) solo se escriben en la exportación estática (mira [Alojamiento estático](#alojamiento-estático-archivos-en-un-servidor-web)), no en esta imagen, que ejecuta la versión de servidor. Para instalarlo y usarlo sin conexión en una red, sirve la exportación estática por https; para tener una dirección https delante del contenedor, usa un proxy inverso como Caddy o nginx con un certificado (por ejemplo, de mkcert).
 
-La imagen ejecuta `node apps/web/server.js` en modo de producción, así que el puente MCP está desactivado salvo que lo actives (mira [Conectar un cliente de IA a una copia en un NAS o servidor](#conectar-un-cliente-de-ia-a-una-copia-en-un-nas-o-servidor)). Para ofrecer una carpeta de proyectos compartida, monta un directorio con permiso de escritura y pon en `LAYERLING_SHARED_PROJECTS_DIR`, en `compose.yml`, la ruta dentro del contenedor en la que está montado; por ejemplo, `./shared-projects:/shared-projects` con `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"` (mira [Diseños compartidos en una red](#diseños-compartidos-en-una-red)). El contenedor se ejecuta como el usuario con el número 999, así que ese usuario tiene que poder escribir en la carpeta: `sudo chown 999:999 ./shared-projects`, o añade `user: "1000:1000"` al servicio (tus propios números de usuario y grupo, que muestran `id -u` e `id -g`) para que el contenedor se ejecute como tú. Si no, la carpeta aparece en la página de inicio, pero no se puede guardar nada en ella. Después de cambiarlo, ejecuta `docker compose up -d`: `docker compose restart` mantiene el ajuste antiguo. `docker exec <contenedor> printenv LAYERLING_SHARED_PROJECTS_DIR` muestra el que está en uso.
+La imagen ejecuta `node apps/web/server.js` en modo de producción, así que el puente MCP está desactivado salvo que lo actives (mira [Conectar un cliente de IA a una copia en un NAS o servidor](#conectar-un-cliente-de-ia-a-una-copia-en-un-nas-o-servidor)). Para ofrecer una carpeta de proyectos compartida, monta un directorio con permiso de escritura y pon en `LAYERLING_SHARED_PROJECTS_DIR`, en `compose.yml`, la ruta dentro del contenedor en la que está montado; por ejemplo, `./shared-projects:/shared-projects` con `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"` (las rutas relativas en `docker/compose.yml` se resuelven junto a `compose.yml`, así que `./shared-projects` equivale a `docker/shared-projects` en una copia del repositorio; mira [Diseños compartidos en una red](#diseños-compartidos-en-una-red)). El contenedor se ejecuta como el usuario con el número 999, así que ese usuario tiene que poder escribir en la carpeta: `sudo chown 999:999 docker/shared-projects`, o añade `user: "1000:1000"` al servicio (tus propios números de usuario y grupo, que muestran `id -u` e `id -g`) para que el contenedor se ejecute como tú. Si no, la carpeta aparece en la página de inicio, pero no se puede guardar nada en ella. Después de cambiarlo, ejecuta `docker compose -f docker/compose.yml up -d`: `docker compose -f docker/compose.yml restart` mantiene el ajuste antiguo. `docker exec <contenedor> printenv LAYERLING_SHARED_PROJECTS_DIR` muestra el que está en uso.
 
 Para guardar todos los diseños en esa carpeta y ninguno en el navegador, hay una guía completa en inglés y alemán, con su propio archivo compose y un script de actualización que comprueba la configuración, hace una copia de seguridad de la carpeta y deshace una actualización fallida: [docs/docker](docs/docker/README.md), escrita por Jürgen Keller. Con `LAYERLING_NEW_DESIGNS_ON_SERVER: "always"`, todo lo que crea un diseño va a la carpeta del servidor: la tarjeta «Crear nuevo diseño 3D», abrir o importar un archivo, restaurar una copia de seguridad (con sus carpetas), duplicar y un estado sacado del historial; y «Nueva carpeta», en la página de inicio, crea una carpeta en el servidor.
 
@@ -483,7 +483,7 @@ Grok Build, la herramienta de línea de comandos de xAI (`grok`), también lee e
 
 If a user gave you this repository and asked you to set up layerling so that they can build with you through MCP:
 
-1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
+1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `powershell -ExecutionPolicy Bypass -File scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
 2. Start layerling with `npm run dev` in that folder, as a process that keeps running in the background. It serves `http://127.0.0.1:3000/`, and you can only build while it runs.
 3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex and Antigravity use the templates in `docs/mcp/` and the sections above. Antigravity reads MCP servers only from its global `~/.gemini/config/mcp_config.json`, so the path there must be absolute.
 4. Install the skill from `docs/skills/layerling-mcp-skill` where your client looks for skills. Claude Code (`.claude/skills`) and Antigravity (`.agents/skills`) find the copies in the repo by themselves.
@@ -565,7 +565,7 @@ layerling es una versión modificada de SketchForge-3D y se distribuye bajo la *
 (`AGPL-3.0-only`), la misma licencia que el original. Mira [LICENSE](LICENSE).
 
 Si modificas layerling y dejas que otras personas usen la versión modificada a través de una red, la sección 13 de la licencia te obliga a
-ofrecerles el código fuente correspondiente. El panel lleva un enlace **Source** precisamente para eso: al construir, pon en
+ofrecerles el código fuente correspondiente. El panel lleva un enlace **GitHub** precisamente para eso: al construir, pon en
 `NEXT_PUBLIC_SOURCE_CODE_URL` la dirección pública del código fuente del que sale tu construcción.
 
 La traducción al braille inglés de grado 2 (UEB) utiliza [liblouis](https://github.com/liblouis/liblouis) 3.40.0 (compilado sin cambios a WebAssembly en `apps/web/public/liblouis/`), con licencia **GNU Lesser General Public License v2.1 or later** (`LGPL-2.1-or-later`; véase `apps/web/public/liblouis/COPYING.LESSER`).
