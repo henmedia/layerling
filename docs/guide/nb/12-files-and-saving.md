@@ -142,7 +142,7 @@ Velg formatet **2D** (holder du pekeren over det, står det Tegning) og, under f
 
 layerling tegner visningen forfra, ovenfra og fra høyre i europeisk projeksjon (first-angle: høyre side til venstre for visningen forfra, visningen ovenfra under den) på det minste ISO-arket som passer, fra A4 til A0, eller et større ark hvis delen trenger det. Den er alltid i 1:1. Hver visning viser sin samlede bredde og høyde, og kanter du ikke kan se, er stiplet. Runde boringer som går parallelt med en visningsretning, får et senterkryss og en merkelapp (F1, T1, R1), og en tabell lister opp diameter og plassering, målt fra det nederste venstre hjørnet i visningen. Tittelfeltet nederst i høyre hjørne inneholder navn, målestokk, enheter, dato og arknummer. Teksten på arket følger språket i grensesnittet.
 
-![En ferdig tegning: sett fra høyre, forfra og ovenfra, med tabellen over hullene og tittelfeltet.](shot:drawing-sheet)
+![En ferdig tegning: sett fra høyre, forfra og ovenfra, med tabellen over boringene og tittelfeltet.](shot:drawing-sheet)
 
 PDF-en tegnes på papiret du velger under {{ui:export.drawing.paper}}, A4, A3, US Letter eller US Tabloid: en større tegning deles over flere slike sider, fortsatt i 1:1, og bare en visning som ikke får plass på noen side, beholder ett større ark. SVG-en forblir alltid ett ark. Skrevet ut på papir gir tegningen en rask kontroll av størrelsen før 3D-utskriften, se [Forberede 3D-utskrift](chapter:printing).
 

@@ -142,7 +142,7 @@ Choisissez le format **2D** (survolez-le et il est écrit Dessin) et, sous le no
 
 layerling dessine les vues de face, de dessus et de droite selon une disposition au premier angle (le côté droit à gauche de la vue de face, la vue de dessus en dessous) sur la plus petite feuille ISO adaptée, du A4 au A0, ou une plus grande si la pièce en a besoin. C'est toujours à 1:1. Chaque vue a sa largeur et sa hauteur globales, et les bords que vous ne pouvez pas voir sont en pointillés. Les alésages ronds parallèles à une direction de vue reçoivent une croix centrale et une étiquette (F1, T1, R1), et un tableau répertorie leur diamètre et leur position, mesurés à partir du coin inférieur gauche de la vue. Le cartouche dans le coin inférieur droit contient le nom, l'échelle, les unités, la date et le numéro de feuille. Les mots sur la feuille suivent la langue de l'interface.
 
-![Un dessin terminé : vues de droite, de face et de dessus, avec le tableau des perçages et le cartouche.](shot:drawing-sheet)
+![Un dessin terminé : vues de droite, de face et de dessus, avec le tableau des alésages et le cartouche.](shot:drawing-sheet)
 
 Le PDF est dessiné sur le papier choisi sous {{ui:export.drawing.paper}}, A4, A3, US Letter ou US Tabloid : un dessin plus grand est réparti sur plusieurs pages, toujours à 1:1, et seule une vue qui ne tient sur aucune page garde une feuille plus grande. Le SVG reste toujours sur une feuille. Imprimé sur papier, le dessin permet un contrôle rapide des dimensions avant l'impression 3D, voir [Préparation à l'impression 3D](chapter:printing).
 

@@ -368,7 +368,7 @@ Enklare är det med {{ui:prop.tClipSeatHole}} i sätets egenskaper: ställ in {{
 - {{ui:vesaPlate.hole}} börjar på 4,5 mm, en M4-skruv med lite spel för utskriften. För M3 prova 3,4 mm, för M5 5,5 mm; skrivare skiljer sig, så skriv först ut en provplatta.
 - {{ui:vesaPlate.corner}} rundar de fyra hörnen, aldrig så långt att ett hål får mindre än 2 mm platta kvar.
 
-![En VESA-platta för hålmönstret 75 × 75 mm, med sina inställningar.](shot:vesa-plate)
+![En VESA-platta för hålbilden 75 × 75 mm, med sina inställningar.](shot:vesa-plate)
 
 Hålen ligger alltid exakt på mönstret kring plattans mitt, hur stor plattan än är. En platta som är mindre än mönstret plus hålet och 4 mm åt varje håll förblir sluten, och raden under {{ui:vesaPlate.hole}} säger hur stor den måste vara. Rita det som plattan ska bära på den och förena de två, eller kopiera plattan för en adapter mellan två fästen.
 

@@ -142,7 +142,7 @@ Escolha o formato **2D** (passe o mouse sobre ele e aparece Desenho) e, abaixo d
 
 layerling desenha as vistas frontal, superior e lateral direita na projeção no primeiro diedro (a lateral direita à esquerda da vista frontal, a vista superior abaixo dela) na menor folha ISO em que caiba, de A4 até A0, ou uma maior se a peça precisar. É sempre em 1:1. Cada vista traz a largura e a altura totais, e as arestas que não se veem ficam tracejadas. Furos redondos paralelos a uma direção de vista recebem uma cruz de centro e uma etiqueta (F1, T1, R1), e uma tabela lista o diâmetro e a posição deles, medidos a partir do canto inferior esquerdo da vista. O carimbo no canto inferior direito traz o nome, a escala, as unidades, a data e o número da folha. As palavras na folha seguem o idioma da interface.
 
-![Um desenho pronto: vistas direita, frontal e superior, com a tabela dos furos e a legenda.](shot:drawing-sheet)
+![Um desenho pronto: vistas lateral direita, frontal e superior, com a tabela dos furos e o carimbo.](shot:drawing-sheet)
 
 O PDF é desenhado no papel que você escolher em {{ui:export.drawing.paper}}, A4, A3, US Letter ou US Tabloid: um desenho maior é dividido em várias páginas desse papel, ainda em 1:1, e apenas uma vista que não caiba em nenhuma página mantém uma folha maior. O SVG sempre fica em uma única folha. Impresso em papel, o desenho serve para conferir rapidamente o tamanho antes da impressão 3D, veja [Preparação para a impressão 3D](chapter:printing).
 

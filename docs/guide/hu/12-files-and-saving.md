@@ -142,7 +142,7 @@ Válaszd a **2D** formátumot (ha fölé viszed az egeret, a Rajz felirat jeleni
 
 A layerling az elöl-, felül- és jobb oldalnézetet európai vetítési elrendezésben rajzolja meg (a jobb oldalnézet az elölnézettől balra, a felülnézet alatta), a legkisebb olyan ISO lapon A4-től A0-ig, amelyre ráfér, vagy egy nagyobbon, ha az alkatrésznek az kell. Mindig 1:1 méretarányú. Minden nézet a befoglaló szélességét és magasságát mutatja, a nem látható élek szaggatottak. Az egyik nézetiránnyal párhuzamosan futó kerek furatok középkeresztet és jelet kapnak (F1, T1, R1), egy táblázat pedig felsorolja az átmérőjüket és a helyzetüket, a nézet bal alsó sarkától mérve. A jobb alsó sarokban lévő szövegmező a nevet, a méretarányt, a mértékegységet, a dátumot és a lapszámot tartalmazza. A lapon lévő szavak a kezelőfelület nyelvét követik.
 
-![Egy kész rajz: jobb oldali, elöl- és felülnézet, a furatok táblázatával és a szövegmezővel.](shot:drawing-sheet)
+![Egy kész rajz: jobb oldal-, elöl- és felülnézet, a furatok táblázatával és a szövegmezővel.](shot:drawing-sheet)
 
 A PDF arra a papírra készül, amelyet itt választasz: {{ui:export.drawing.paper}}, A4, A3, US Letter vagy US Tabloid. A nagyobb rajz több oldalra kerül, továbbra is 1:1 méretarányban, és csak az a nézet kap egyetlen nagyobb lapot, amely egyik oldalra sem fér rá. Az SVG mindig egy lap marad. Papírra nyomtatva a rajz gyors méretellenőrzés a 3D nyomtatás előtt, lásd [Előkészítés 3D nyomtatásra](chapter:printing).
 

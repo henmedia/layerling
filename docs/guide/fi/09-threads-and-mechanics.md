@@ -518,7 +518,7 @@ Aseta pari kohtaan, jossa kansi kohtaa kotelon seinämän: koukun jalka kannen a
 
 Kameran paristokotelon kaltainen kiinnikesalpa, jonka voit lisätä mihin tahansa koteloon tai kanteen itse. {{ui:shape.latch}} koostuu kahdesta tapista, joista kumpaakin kannattelee kaksi korvaketta, sekä kiinnikkeestä, jonka kummassakin päässä on kolo molempien yli napsauttamista varten. Kun {{ui:prop.snapFitPart}} on asetettu arvoon {{ui:latch.both}}, se seisoo suljetussa asennossa kansi päällä: aseta se seinämälle niin, että kotelon ja kannen välinen sauma kulkee kahden tapin välistä, ja käytä painiketta {{ui:inspector.separateParts}} saadaksesi kotelon tapin, kannen tapin ja kiinnikkeen. Ryhmitä kumpikin tappi oman osansa kanssa. {{ui:latch.pins}} jättää kiinnikkeen pois; {{ui:latch.clip}} on pelkkä kiinnike kyljellään siinä asennossa kuin se tulostuu.
 
-![Salpa rasiassa ja sen kannessa: kiinnike napsahtaa molempien tappien yli.](shot:latch)
+![Salpa kotelossa ja sen kannessa: kiinnike napsahtaa molempien tappien yli.](shot:latch)
 
 {{ui:lid.latchWidth}} ja {{ui:lid.latchGrip}} toimivat samoin kuin kansityökalussa, joten kiinnike sopii jokaiseen salpaan, jossa on samat kaksi arvoa ja sama {{ui:prop.latchSpacing}}. Kansityökalun salvoissa se on pienin mahdollinen, ellei kannessa ole pinottavaa yläosaa. {{ui:prop.latchSpacing}} määrittää, kuinka kaukana kaksi tappia ovat toisistaan: pidempi kiinnike yltää paksumman kannen yli. Korvakkeet liittyvät seinämään 45°:n kulmassa, joten ne tulostuvat pystysuoralla seinämällä ilman tukia; kannen korvakkeet ovat käännettyinä ympäri ylösalaisin tulostettavaa kantta varten.
 

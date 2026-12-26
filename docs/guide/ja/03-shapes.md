@@ -74,7 +74,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - **{{ui:inspector.slope}}：** 上面を片方のはしへ向かって低くします。{{ui:prop.slopeSide}}で低くするはしを選び、{{ui:prop.slopeEnd}}か{{ui:prop.slopeAngle}}でどれくらい低くするかを決め、{{ui:prop.slopeCurve}}で上面がまっすぐか（0）、上にふくらむか（0 より大きい）、下にへこむか（0 より小さい）を決めます。もう片方のはしはボディの高さのまま残ります（ただし{{ui:prop.slopeFrom}}を{{ui:slope.from.middle}}にした場合は、両はしが真ん中から均等に下がります）。{{ui:prop.sideDrop}}は 2 つの長い側面を下げ、真ん中はそのままの高さを保ちます。設定すると低いほうのはしの上にオレンジ色の点が現れ、高さと同じように上下にドラッグできます。長さ方向に下がっていく屋根やスロープ、斜めに切ったパイプのはしなどが作れます。
 - **{{ui:inspector.narrow}}：** 上から見て、2 つの長い辺を片方のはしへ向かって左右均等にせまくし、そのはしが真ん中に来るようにします。{{ui:prop.narrowSide}}で細くなるはしを選び、{{ui:prop.narrowEnd}}でその幅（0 にするととがった先になります）、{{ui:prop.narrowStart}}で長さのどこから細くし始めるか（広いほうのはしが 0 %、真ん中が 50 %）、{{ui:prop.slopeCurve}}で辺がまっすぐか（0）、船首のように外へふくらむか（0 より大きい）、内へくびれるか（0 より小さい）を決めます。オレンジ色の点は細いはしの横に出て、左右に動かせます。{{ui:inspector.slope}}といっしょに使うと、下がりながら同時に細くなる船首や尾根の形が作れます。
 
-![2つの直方体。青は上面が手前へ下がり、オレンジは両端へ向かって細くなります。](shot:slope-and-narrow)
+![2 つの直方体。青は上面が手前へ下がり、オレンジは両端へ向かって細くなります。](shot:slope-and-narrow)
 
 ![オレンジ色のブロック、青いピン、穴のグループを 1 つのボディに切り抜いた例。マルチカラーをオンにすると、ピンは青のまま、ブロックはオレンジ色のままで、穴の内側の壁はブロックの色になります。](shot:group-multicolor)
 
@@ -426,7 +426,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 {{ui:shape.houseRoof}}は、模型の家にそのまま使える屋根です。{{ui:library.section.architecture}}にあります。平らな底面で寝ているのでサポートなしで印刷でき、壁の上に載せます。{{ui:houseRoof.type}}では、{{ui:houseRoof.type.gable}}、{{ui:houseRoof.type.hip}}（正方形の家ではピラミッド形）、{{ui:houseRoof.type.halfHip}}、下部が急な{{ui:houseRoof.type.gambrel}}と{{ui:houseRoof.type.mansard}}、{{ui:houseRoof.type.shed}}を選べます。
 
-![6種類の屋根を並べたところ。](shot:house-roofs)
+![6 種類の屋根を並べたところ。](shot:house-roofs)
 
 壁の外側で測った家の大きさを{{ui:houseRoof.length}}と{{ui:houseRoof.width}}に入力します。{{ui:houseRoof.overhang}}が四方に加わり、{{ui:houseRoof.pitch}}で高さが決まります。ハンドルでも大きさを変えられ、そのときは勾配が合わせて変わります。
 
@@ -463,7 +463,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 {{ui:shape.gratingPlatform}}は、模型の工場や産業建築のための踊り場や通路で、床は鋼製のグレーチング、まわりに手すりが付きます。背かご付きはしごや玄関階段とよく合います。{{ui:library.section.architecture}}にあります。印刷するときと同じく平らに置かれ、ひとつにつながった形になります。{{ui:gratingPlatform.length}}、{{ui:gratingPlatform.width}}、{{ui:gratingPlatform.thickness}}、{{ui:gratingPlatform.frame}}で床を決めます。枠の内側はグレーチングが自動で埋めます。
 
-![鉄道模型用の3つの部品。背かご付きはしご、玄関階段、手すりの付いたグレーチング床の足場です。](shot:model-railway-parts)
+![鉄道模型用の 3 つの部品。背かご付きはしご、玄関階段、手すりの付いたグレーチング床の足場です。](shot:model-railway-parts)
 
 {{ui:gratingPlatform.grating}}は、板の上のレリーフ(バーが深さ{{ui:gratingPlatform.reliefDepth}}の埋まった下地の上に立ちます。とても小さな縮尺向け)か、開口(バーの間に本当のすき間があり、どのバーも枠につながります)です。切り替えても、外形、上面、手すりは変わりません。主バーは均等に並ぶので、すき間はどれも{{ui:gratingPlatform.gap}}以上になります。{{ui:gratingPlatform.barsAlong}}で模様を90°回せます。{{ui:gratingPlatform.minimum}}の下の行に、バーの本数、実際のすき間、クロスバーの間隔が表示されます。開いたグレーチングのバーやすき間、または手すりが印刷の最小値より細いときは注意が出ます。
 

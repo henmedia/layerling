@@ -517,7 +517,7 @@ Setz das Paar dorthin, wo Deckel und Kastenwand sich treffen: den Sockel des Hak
 
 Ein Klammer-Riegel wie an einem Kamera-Akkufach, den du selbst an jede Kiste und jeden Deckel setzt. Der {{ui:shape.latch}} besteht aus zwei Stiften, jeder zwischen zwei Wangen, und einer Klammer mit einer Aufnahme an jedem Ende, die über beide schnappt. Steht {{ui:prop.snapFitPart}} auf {{ui:latch.both}}, steht er so, wie er geschlossen sitzt, der Deckel oben: Setz ihn so an die Wand, dass die Fuge zwischen Kiste und Deckel zwischen den beiden Stiften liegt; {{ui:inspector.separateParts}} macht dann den Stift der Kiste, den des Deckels und die Klammer daraus. Gruppiere jeden Stift mit seinem Teil. {{ui:latch.pins}} lässt die Klammer weg, {{ui:latch.clip}} ist nur die Klammer, auf der Seite liegend, wie sie gedruckt wird.
 
-![Ein Riegel an einer Dose und ihrem Deckel: Die Klammer schnappt über beide Stifte.](shot:latch)
+![Ein Riegel an einer Kiste und ihrem Deckel: Die Klammer schnappt über beide Stifte.](shot:latch)
 
 {{ui:lid.latchWidth}} und {{ui:lid.latchGrip}} wirken wie im Deckel-Werkzeug, so passt eine Klammer auf jeden Riegel mit denselben beiden Werten und demselben {{ui:prop.latchSpacing}}. Die Riegel des Deckel-Werkzeugs haben den kleinsten, außer der Deckel hat oben eine Stapelmulde. Der {{ui:prop.latchSpacing}} ist, wie weit die beiden Stifte auseinander sind: Eine längere Klammer reicht über einen dickeren Deckel. Die Wangen laufen unter 45° in die Wand, so drucken sie an einer stehenden Wand ohne Stützen; die des Deckels sind umgedreht, für einen Deckel, der kopfüber gedruckt wird.
 

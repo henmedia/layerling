@@ -220,7 +220,7 @@ Les peintres de figurines collent de petits aimants ronds dans les jointures d�
 3. {{ui:magnetPocket.both}} (activé au départ) cherche la pièce qui touche la face à cet endroit, à 1 mm au plus : l’autre moitié de la jointure, placée comme elle s’emboîte. Elle reçoit le même logement en face, pour que les deux aimants se rencontrent ; un second anneau le montre, et une ligne dit pourquoi une pièce n’en reçoit pas. Pour atteindre une face que l’autre pièce recouvre, masquez cette pièce : elle reçoit quand même son logement. Elle reste masquée jusqu’à ce que vous la réaffichiez.
 4. Seul {{ui:magnetPocket.apply}} creuse les logements. {{ui:threadInsert.repick}} choisit un autre endroit. Ensuite l’outil reste ouvert sur la pièce pour le logement suivant, dans cette taille ou une autre, si bien que tous les aimants d’une pièce se font en une fois ; chaque logement est une étape à part pour l’annulation. {{ui:threadInsert.done}} ou [[Esc]] le ferme. Ouvert sans rien de sélectionné, l’outil attend que vous cliquiez sur la pièce.
 
-![La fenêtre du logement d’aimant : l'anneau marque la place de l'aimant, et le cylindre transparent posé dessus reçoit le même logement.](shot:magnet-pocket)
+![La fenêtre du logement d’aimant : l’anneau marque la place de l’aimant, et le cylindre transparent posé dessus reçoit le même logement.](shot:magnet-pocket)
 
 Chaque logement est un trou ordinaire groupé avec sa pièce ; {{ui:editor.tool.ungroup}} le libère. Avant d’enfoncer les aimants, assemblez chaque paire pour qu’elle s’attire et marquez la face extérieure. L’outil de découpe propose aussi les aimants comme connecteur. Une IA fait de même avec `layerling_magnet_pocket` (voir le chapitre [IA avec MCP](chapter:ai-with-mcp)).
 

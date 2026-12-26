@@ -142,7 +142,7 @@ Pilih format **2D** (arahkan kursor ke atasnya dan ia memaparkan Lukisan) dan, d
 
 layerling melukis pandangan hadapan, atas dan sisi kanan dalam susun atur unjuran sudut pertama (sisi kanan di sebelah kiri pandangan hadapan, pandangan atas di bawahnya) pada helaian ISO terkecil yang muat, daripada A4 hingga A0, atau helaian yang lebih besar jika bahagian itu memerlukannya. Ia sentiasa berskala 1:1. Setiap pandangan memaparkan lebar dan tinggi keseluruhannya, dan pinggir yang tidak kelihatan dilukis putus-putus. Lubang gerudi bulat yang selari dengan arah pandangan mendapat silang tengah dan label (F1, T1, R1), dan satu jadual menyenaraikan diameter serta kedudukannya, diukur dari bucu bawah kiri pandangan. Blok tajuk di bucu bawah kanan memuatkan nama, skala, unit, tarikh dan nombor helaian. Perkataan pada helaian mengikut bahasa antara muka.
 
-![Lukisan yang siap: pandangan kanan, hadapan dan atas, dengan jadual lubang dan blok tajuk.](shot:drawing-sheet)
+![Lukisan yang siap: pandangan sisi kanan, hadapan dan atas, dengan jadual lubang dan blok tajuk.](shot:drawing-sheet)
 
 PDF dilukis pada kertas yang anda pilih di bawah {{ui:export.drawing.paper}}, iaitu A4, A3, US Letter atau US Tabloid: lukisan yang lebih besar akan dibahagikan kepada beberapa halaman kertas tersebut, masih pada skala 1:1, dan hanya pandangan yang tidak muat pada mana-mana halaman sahaja yang mengekalkan satu helaian lebih besar. SVG sentiasa kekal sebagai satu helaian. Apabila dicetak di atas kertas, lukisan ini merupakan semakan saiz yang pantas sebelum cetakan 3D, lihat [Persediaan untuk cetakan 3D](chapter:printing).
 

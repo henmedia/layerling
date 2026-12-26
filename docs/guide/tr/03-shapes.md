@@ -463,7 +463,7 @@ Açıklıklar kalanı paylaşır ve hepsi aynı boydadır. {{ui:windowFrame.divi
 
 {{ui:shape.gratingPlatform}}, maket sanayi yapıları için bir sahanlık ya da yürüme yoludur; döşemesi çelik çubuk ızgaradır ve çevresinde korkuluklar vardır. Kafesli merdiven ve giriş merdiveniyle iyi uyum sağlar. {{ui:library.section.architecture}} altında bulursunuz. Basıldığı gibi yatay durur ve tek parça bir gövde olarak çıkar. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} ve {{ui:gratingPlatform.frame}} döşemeyi belirler; ızgara çerçevenin içindeki alanı kendiliğinden doldurur.
 
-![Model demiryolu için üç parça: korkuluklu merdiven, giriş merdiveni ve korkuluklarıyla ızgaralı platform.](shot:model-railway-parts)
+![Model demiryolu için üç parça: kafesli merdiven, giriş merdiveni ve korkuluklarıyla ızgaralı platform.](shot:model-railway-parts)
 
 {{ui:gratingPlatform.grating}} ya plaka üzerinde kabartmadır (çubuklar {{ui:gratingPlatform.reliefDepth}} derinliğinde dolu bir tabanın üstünde durur; çok küçük ölçekler için) ya da açıktır (çubuklar arasında gerçek boşluklar vardır, hepsi çerçeveye bağlıdır). Birinden diğerine geçince taban alanı, üst yüz ve korkuluklar aynı kalır. Ana çubuklar eşit dağıtılır, böylece her boşluk en az {{ui:gratingPlatform.gap}} olur; {{ui:gratingPlatform.barsAlong}} deseni 90° döndürür. {{ui:gratingPlatform.minimum}} altındaki satır çubuk sayısını, gerçek boşluklarını ve enine çubukların aralığını verir; açık bir ızgaranın çubukları ya da boşlukları veya korkuluk baskı alt sınırından inceyse uyarır.
 

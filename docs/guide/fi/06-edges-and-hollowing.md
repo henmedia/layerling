@@ -319,7 +319,7 @@ Tiellä oleva pyöristys, väärässä paikassa oleva reikä, tarpeeton kohouma:
 2. Napsauta jokaista poistettavan muodon pintaa: pyöristetyn särmän pintoja, reiän seinämää tai kohouman sivua ja yläpintaa. Valittu pinta syttyy korostettuna; uusi napsautus poistaa sen valinnasta. Työkaluikkuna laskee pinnat. Kun pidät näppäintä [[Shift]] pohjassa, napsautus valitsee koko seinämän: pinnan ja kaikki pinnat, joihin se jatkuu sulavasti, kuten reiän koko sisäseinämän silloinkin, kun pyöreä seinämä koostuu monista pienistä pinnoista.
 3. Napsauta painiketta {{ui:deleteFace.apply}} tai paina [[Delete]]. [[Esc]] sulkee työkalun muuttamatta mitään.
 
-![Nystyn kylki ja yläpinta on valittu, ja ikkuna laskee kaksi pintaa.](shot:delete-faces)
+![Kohouman kylki ja yläpinta on valittu, ja ikkuna laskee kaksi pintaa.](shot:delete-faces)
 
 Poistettujen pintojen ympärillä olevat pinnat jatkavat kasvamistaan, kunnes aukko sulkeutuu. Laatikko, jonka yläsärmät oli pyöristetty, saa terävät särmänsä takaisin, reikä täyttyy ja kohouma katoaa. Kappale pysyy tarkkana, joten sen voi pyöristää ja viistää uudelleen ja STEP-vienti säilyttää sen oikeat pinnat. [[Ctrl]]+[[Z]] peruu poiston yhdellä askeleella. Se listataan myös kohdassa {{ui:edge.featureHistory}} yhdessä pyöristysten ja viisteiden kanssa, jossa painike {{ui:edge.revertAction}} peruu sen; painiketta {{ui:edge.editAction}} ei ole sille. Ryhmässä lopputuloksena on yksi kappale kuten särmäkäsittelyssäkin.
 

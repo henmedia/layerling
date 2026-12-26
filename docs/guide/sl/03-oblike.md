@@ -426,7 +426,7 @@ Najprej postavi dele, nato steni daj površinski vzorec: opeke, kamni, deske in 
 
 {{ui:shape.houseRoof}} je gotova streha za model hiše. Najdeš jo pod {{ui:library.section.architecture}}. Leži na ravni spodnji strani, zato se natisne brez podpor, in jo postaviš na stene. {{ui:houseRoof.type}} ponuja {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (nad kvadratno hišo je to piramida), {{ui:houseRoof.type.halfHip}}, {{ui:houseRoof.type.gambrel}} in {{ui:houseRoof.type.mansard}} s strmim spodnjim delom ter {{ui:houseRoof.type.shed}}.
 
-![Šest vrst strehe drugo ob drugi.](shot:house-roofs)
+![Šest vrst strehe ena ob drugi.](shot:house-roofs)
 
 V {{ui:houseRoof.length}} in {{ui:houseRoof.width}} vpiši velikost hiše, merjeno po zunanji strani sten: {{ui:houseRoof.overhang}} se doda z vseh strani, {{ui:houseRoof.pitch}} pa določa višino. Velikost spremeniš tudi z ročicami, naklon se takrat prilagodi.
 

@@ -516,9 +516,9 @@ Sæt parret, hvor låget møder kassens væg: krogens fod under låget, låsens 
 
 ## Lukke
 
-En clipslukke som på batteridækslet på et kamera, som du selv sætter på enhver kasse eller ethvert låg. {{ui:shape.latch}} er to stifter, hver mellem to kinder, og en clips med en holder i hver ende, der klikker over begge. Med {{ui:prop.snapFitPart}} på {{ui:latch.both}} står den, som den sidder lukket, låget øverst: sæt den på væggen, så samlingen mellem kasse og låg løber mellem de to stifter, og {{ui:inspector.separateParts}} giver kassens stift, lågets stift og clipsen. Gruppér hver stift med sin del. {{ui:latch.pins}} udelader clipsen; {{ui:latch.clip}} er kun clipsen, liggende på siden, som den printes.
+Et clipslukke som på batteridækslet på et kamera, som du selv sætter på enhver kasse eller ethvert låg. {{ui:shape.latch}} er to stifter, hver mellem to kinder, og en clips med en holder i hver ende, der klikker over begge. Med {{ui:prop.snapFitPart}} på {{ui:latch.both}} står det, som det sidder lukket, låget øverst: sæt det på væggen, så samlingen mellem kasse og låg løber mellem de to stifter, og {{ui:inspector.separateParts}} giver kassens stift, lågets stift og clipsen. Gruppér hver stift med sin del. {{ui:latch.pins}} udelader clipsen; {{ui:latch.clip}} er kun clipsen, liggende på siden, som den printes.
 
-![En lukke på en æske og dens låg: clipsen klikker over de to stifter.](shot:latch)
+![Et lukke på en kasse og dens låg: clipsen klikker over de to stifter.](shot:latch)
 
 {{ui:lid.latchWidth}} og {{ui:lid.latchGrip}} virker som i låg-værktøjet, så en clips passer til alle lukker lavet med de samme to værdier og den samme {{ui:prop.latchSpacing}}. Låg-værktøjets lukker har den mindste, medmindre låget har en stablebakke foroven. {{ui:prop.latchSpacing}} er, hvor langt stifterne er fra hinanden: en længere clips når over et tykkere låg. Kinderne løber ind i væggen i 45°, så de printes på en lodret væg uden støtte; lågets er vendt om, til et låg, der printes på hovedet.
 

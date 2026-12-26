@@ -316,7 +316,7 @@ Na tym samym arkuszu rysujesz dwie rzeczy:
 
 - **Ścieżkę** jako {{ui:sketch.construction}}: włącz ją i narysuj linie albo krzywe, jeden łańcuch, otwarty lub zamknięty (zamknięty łańcuch daje pierścień). Ścieżka leży płasko w płaszczyźnie szkicu.
 
-![Szkic do przeciągnięcia po ścieżce: przekrój jako zamknięty obrys, ścieżka jako przerywana linia konstrukcyjna.](shot:sweep-sketch)
+![Szkic po krzywych: przekrój jako zamknięty obrys, ścieżka jako przerywana linia konstrukcyjna.](shot:sweep-sketch)
 
 Narysuj przekrój blisko tego końca ścieżki, od którego ma się zaczynać. Ścieżka zaczyna się od końca, który leży najbliżej przekroju. Potem kliknij {{ui:sketch.finishSweep}}. Narożnik z prostych odcinków staje się ścięciem na ukos, krzywa zostaje gładka, a przekrój przez całą drogę stoi pionowo. Bryła jest dokładna, tak jak wyciągnięta: działają na niej zaokrąglenie, fazowanie i eksport STEP. Jeśli brakuje zamkniętego konturu albo ścieżki albo jest kilka oddzielnych ścieżek, layerling o tym informuje. Przez {{ui:inspector.editSketch}} możesz wrócić do szkicu i zmienić przekrój albo ścieżkę. Ścieżkę możesz też zaimportować wprost z pliku SVG przez {{ui:sketch.importSvgConstruction}} (otwarte linie są dozwolone), a przekrój przez {{ui:sketch.importSvg}}, oba w rozmiarze z pliku.
 

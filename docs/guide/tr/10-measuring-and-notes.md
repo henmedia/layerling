@@ -138,7 +138,7 @@ Referans noktası, atölyedeki bir kurşun kalem işareti veya yerleşim noktas�
 
 Referans görseli, parçaları üzerine hizalamak için kullanılan bir resimdir: örneğin bir devre kartının fotoğrafını kutusunun tabanına yerleştirip yükseltici ayakları, delikleri ve konektör açıklıklarını doğrudan üzerine konumlandırabilirsiniz. Bu bir kılavuzdur, gövde değildir: hiçbir zaman yazdırılmaz, hiçbir zaman dışa aktarılmaz (STL, 3MF, OBJ, STEP, SVG), hiçbir zaman bir grubun, paketin veya kesimin parçası olmaz ve baskı tahmini onu hesaba katmaz.
 
-![Çalışma düzleminde referans görseli olarak bir devre kartının fotoğrafı, köşelerinde dört ara parçasıyla.](shot:reference-image)
+![Çalışma düzleminde referans görseli olarak bir devre kartının fotoğrafı, köşelerinde dört ara parçayla.](shot:reference-image)
 
 - {{ui:editor.import}} menüsünü açıp {{ui:import.referenceImage}} seçeneğini belirleyin, ardından bir PNG, JPG, WebP, GIF veya BMP resmi seçin. Resim, çalışma düzleminin üzerine — tablanın veya çalışma düzlemini ayarladığınız yüzeyin üzerine — uzun kenarı 100 mm ve %40 saydam olacak şekilde yerleşir.
 - Herhangi bir şekil gibi tutamaçlarıyla taşıyın, döndürün ve yeniden boyutlandırın. Önündeki bir gövde önce seçilir; bu nedenle üzerinde çalışırken yanlışlıkla resmi tutmazsınız.

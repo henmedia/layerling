@@ -319,7 +319,7 @@ En avrunding som er i veien, et hull på feil sted, en forhøyning du ikke lenge
 2. Klikk på alle flatene til det som skal bort: flatene til en avrundet kant, veggen i et hull, siden og toppen på en forhøyning. En valgt flate lyser opp; et nytt klikk fjerner den fra utvalget igjen. Verktøyvinduet teller flatene. Med [[Shift]] tar et klikk med hele veggen: flaten og alle flatene den går jevnt over i, for eksempel alle flatene i veggen til et hull, også der en rund vegg består av mange små flater.
 3. Klikk på {{ui:deleteFace.apply}} eller trykk [[Delete]]. [[Esc]] lukker verktøyet uten å endre noe.
 
-![Siden og toppen av knasten er valgt, og vinduet teller to flater.](shot:delete-faces)
+![Siden og toppen av forhøyningen er valgt, og vinduet teller to flater.](shot:delete-faces)
 
 Flatene rundt de slettede vokser til åpningen er lukket. En boks med avrundede toppkanter får tilbake de skarpe kantene sine, et hull fylles igjen, og en forhøyning forsvinner. Legemet forblir eksakt, så det kan avrundes og fases på nytt, og STEP-eksporten beholder de ekte flatene sine. [[Ctrl]]+[[Z]] angrer slettingen i ett trinn. Den står også oppført under {{ui:edge.featureHistory}} sammen med avrundingene og fasene, der {{ui:edge.revertAction}} tar den tilbake; det finnes ingen {{ui:edge.editAction}} for den. På en gruppe blir resultatet ett enkelt legeme, akkurat som ved en kantbehandling.
 

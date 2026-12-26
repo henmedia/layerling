@@ -463,7 +463,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 {{ui:shape.gratingPlatform}} 是用于模型工业建筑的平台或走道，台面是钢制格栅，四周有扶手。它和带护笼爬梯、入口台阶很搭配。它在 {{ui:library.section.architecture}} 下。它像打印时那样平躺，生成一个连成一体的实体。{{ui:gratingPlatform.length}}、{{ui:gratingPlatform.width}}、{{ui:gratingPlatform.thickness}} 和 {{ui:gratingPlatform.frame}} 决定台面；格栅会自动填满边框内的区域。
 
-![三个铁路模型零件：带护笼爬梯、入口台阶和带栏杆的格栅平台。](shot:model-railway-parts)
+![三个铁路模型零件：带护笼爬梯、入口台阶和带扶手的格栅平台。](shot:model-railway-parts)
 
 {{ui:gratingPlatform.grating}} 可选板上浮雕（主条立在 {{ui:gratingPlatform.reliefDepth}} 深的实心底板上，适合很小的比例）或镂空（条与条之间是真正的开口，全部与边框相连）。在两者之间切换时，外轮廓、顶面和扶手保持不变。主条均匀分布，所以每个间隙至少为 {{ui:gratingPlatform.gap}}；{{ui:gratingPlatform.barsAlong}} 将图案旋转 90°。{{ui:gratingPlatform.minimum}} 下面的一行显示主条数量、实际间隙和横条间距，并在镂空格栅的条或间隙、或者扶手比打印下限还细时发出提醒。
 

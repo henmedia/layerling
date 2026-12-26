@@ -96,7 +96,7 @@ Bahagian yang patut bergerak selepas dicetak - naga lentur, engsel yang dicetak 
 
 Setiap baris menamakan kedua-dua bahagian dan, bagi sesuatu jurang, lebarnya serta tempat ia berada: {{ui:clearance.direction.side}} (dalam satu lapisan) atau {{ui:clearance.direction.layer}} (di atas atau di bawah: di situ penghiris hanya boleh membiarkan lapisan penuh kosong, jadi jurang yang lebih nipis daripada satu lapisan akan tertutup). Klik satu baris: kamera bergerak ke situ, kedua-dua bahagian digaris luar, dan satu garis bersama nombor menandakan tempat paling sempit. Pasangan yang lebih jauh daripada 5 mm tidak disenaraikan. Tiada apa-apa dalam reka bentuk berubah: pemeriksaan ini tidak menyimpan apa-apa dan tidak meninggalkan apa-apa untuk dibuat asal.
 
-![Pemeriksaan kelegaan: satu pin hanya ada ruang 0.20 mm dan terlalu ketat, yang satu lagi elok.](shot:clearance-check)
+![Pemeriksaan kelegaan: satu pin hanya ada ruang 0.20 mm dan terlalu ketat, yang satu lagi baik.](shot:clearance-check)
 
 {{ui:clearance.threshold}} bermula pada 0.3 mm; 0.3 adalah ketat, 0.4 lazim untuk cetakan di tempatnya. Mengubahnya menyusun senarai semula serta-merta, tanpa pemeriksaan baharu, dan pelayar menyimpan nilai tersebut. {{ui:clearance.splitParts}} (dihidupkan pada permulaan) turut memeriksa bahagian berasingan dalam satu objek antara satu sama lain: naga lentur atau engsel yang diimport sebagai satu STL ialah satu objek, tetapi sambungan-sambungannya ialah bahagian berasingan. Ia disenaraikan sebagai "Nama · Bahagian 2". Bahagian di dalam rongga bahagian lain, seperti bola di dalam sangkar, ialah bahagian tersendiri.
 

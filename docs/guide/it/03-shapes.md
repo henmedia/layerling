@@ -463,7 +463,7 @@ Esempio (scala N): 3,6 mm fino alla soglia in 3 alzate, 6,5 mm liberi, pedate di
 
 {{ui:shape.gratingPlatform}} è un ballatoio o una passerella per edifici industriali in scala, con un grigliato d'acciaio come piano e parapetti tutt'intorno. Si abbina bene alla scala alla marinara con gabbia e alla scala d'ingresso. La trovi in {{ui:library.section.architecture}}. Sta distesa come si stampa ed è un unico corpo. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} e {{ui:gratingPlatform.frame}} definiscono il piano; il grigliato riempie da solo il campo dentro il telaio.
 
-![Tre pezzi per il modellismo ferroviario: la scala alla marinara con gabbia, la scala d'ingresso e la piattaforma con grigliato e ringhiere.](shot:model-railway-parts)
+![Tre pezzi per il modellismo ferroviario: la scala alla marinara con gabbia, la scala d'ingresso e la piattaforma con grigliato e parapetti.](shot:model-railway-parts)
 
 {{ui:gratingPlatform.grating}} è un rilievo su una piastra (le barre stanno su una base piena, profonda {{ui:gratingPlatform.reliefDepth}}, per le scale molto piccole) oppure aperto (vere aperture tra le barre, tutte unite al telaio). Passando dall'uno all'altro restano uguali l'ingombro, il piano superiore e i parapetti. Le barre portanti sono distribuite in modo uniforme, così ogni spazio è almeno {{ui:gratingPlatform.gap}}; {{ui:gratingPlatform.barsAlong}} ruota il disegno di 90°. La riga sotto {{ui:gratingPlatform.minimum}} indica il numero di barre, il loro spazio reale e la distanza delle barre trasversali, e avverte quando le barre o gli spazi di un grigliato aperto, o il parapetto, sono più sottili del minimo di stampa.
 
