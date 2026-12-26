@@ -60,7 +60,6 @@ import {
   DEFAULT_THREAD_HEAD,
   DEFAULT_THREAD_PITCH,
   DEFAULT_THREAD_PROFILE,
-  DEFAULT_THREAD_QUALITY,
   DEFAULT_THREAD_ROLE,
   MAX_THREAD_CLEARANCE,
   MAX_THREAD_DIAMETER,
@@ -69,6 +68,7 @@ import {
   MIN_THREAD_DIAMETER,
   MIN_THREAD_QUALITY,
   threadPitchLimits,
+  threadQualityForDiameter,
   defaultThreadChamfer,
 } from "@/lib/threadGeometry";
 import {
@@ -517,7 +517,7 @@ export function specialFieldsForShape(
       { type: "number", key: "threadAxialClearance", label: t("prop.axialClearance"), defaultValue: defaults.threadAxialClearance ?? DEFAULT_THREAD_AXIAL_CLEARANCE, min: 0, max: threadAxialClearanceLimit(defaults.threadPitch ?? DEFAULT_THREAD_PITCH), step: 0.05, unit: "mm" },
       { type: "number", key: "threadBoltClearance", label: t("prop.boltClearance"), defaultValue: defaults.threadBoltClearance ?? DEFAULT_THREAD_BOLT_CLEARANCE, min: MIN_THREAD_BOLT_CLEARANCE, max: MAX_THREAD_BOLT_CLEARANCE, unit: "mm" },
       { type: "number", key: "threadChamfer", label: t("prop.chamfer"), defaultValue: defaults.threadChamfer ?? defaultThreadChamfer(defaults.threadPitch ?? DEFAULT_THREAD_PITCH, defaults.threadProfile ?? DEFAULT_THREAD_PROFILE, defaults.threadRole ?? DEFAULT_THREAD_ROLE), min: 0, max: 40, unit: "mm" },
-      { type: "number", key: "threadQuality", label: t("prop.quality"), defaultValue: defaults.threadQuality ?? DEFAULT_THREAD_QUALITY, min: MIN_THREAD_QUALITY, max: MAX_THREAD_QUALITY, step: 6 },
+      { type: "number", key: "threadQuality", label: t("prop.quality"), defaultValue: threadQualityForDiameter(diameter, customization.threadProfile ?? defaults.threadProfile ?? DEFAULT_THREAD_PROFILE, customization.threadFlankAngle ?? defaults.threadFlankAngle), min: MIN_THREAD_QUALITY, max: MAX_THREAD_QUALITY, step: 6 },
     );
     return fields;
   }

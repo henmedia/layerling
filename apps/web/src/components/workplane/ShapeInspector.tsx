@@ -154,6 +154,7 @@ import {
   threadHeadHeightLimits,
   threadNaturalHeight,
   threadPitchLimits,
+  threadQualityFields,
   threadSettings,
   threadStandardSize,
   threadSizeById,
@@ -7750,7 +7751,9 @@ function getShapePropertiesWithAppLimits(
       if (patch.pitch !== undefined && patch.depth === undefined && settings.profile === "custom") next.depth = settings.depth * (next.pitch / settings.pitch);
       next.flankAngle = normalizeThreadFlankAngle(next.flankAngle);
       next.depth = normalizeThreadDepth(next.depth, next.pitch, next.diameter, next.flankAngle);
-      next.quality = normalizeThreadQuality(next.quality);
+      // Without a quality chosen, a new thread's follows the diameter and profile; one saved before keeps its number.
+      const qualityFields = threadQualityFields(shape, patch.quality, next.diameter, next.profile, next.flankAngle);
+      next.quality = normalizeThreadQuality(qualityFields.threadQuality);
       next.chamfer = normalizeThreadChamfer(next.chamfer, { role: next.role, diameter: next.diameter, pitch: next.pitch, profile: next.profile, clearance: next.clearance });
       next.chamferLow = normalizeThreadChamfer(next.chamferLow, { role: next.role, diameter: next.diameter, pitch: next.pitch, profile: next.profile, clearance: next.clearance });
       const headBase = { role: next.role, head: next.head, diameter: next.diameter, pitch: next.pitch };
@@ -7811,7 +7814,7 @@ function getShapePropertiesWithAppLimits(
         // Only an own profile has them; a shape that had set them keeps them while another profile is chosen.
         threadDepth: next.profile === "custom" ? next.depth : shape.threadDepth,
         threadFlankAngle: next.profile === "custom" ? next.flankAngle : shape.threadFlankAngle,
-        threadQuality: next.quality,
+        ...qualityFields,
         threadHeadHeight: next.headHeight,
         threadChamfer: next.chamfer,
         threadChamferBottom: next.chamferLow,

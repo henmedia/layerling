@@ -2239,6 +2239,7 @@ export function cadModifierThreadForShape(shape: WorkplaneShape): CadModifierThr
     threadDepth: shape.threadDepth,
     threadFlankAngle: shape.threadFlankAngle,
     threadQuality: shape.threadQuality,
+    threadQualityAuto: shape.threadQualityAuto,
     threadHeadHeight: shape.threadHeadHeight,
     threadChamfer: shape.threadChamfer,
     threadChamferBottom: shape.threadChamferBottom,

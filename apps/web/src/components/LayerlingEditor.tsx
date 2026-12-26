@@ -3388,6 +3388,8 @@ function applyMcpThreadSettings(
   // A standard size from mcpThreadSizeParams clears multi-start threads via `{ threadStarts: undefined }`,
   // which mcpShapeCustomization drops; forward the reset here so update_object matches the Inspector size menu.
   const resetStarts = "threadStarts" in params && params.threadStarts === undefined ? { threadStarts: undefined } : {};
+  // A quality asked for is chosen: it no longer follows the diameter. A thread saved before has no such mark and gets none.
+  if (shape.threadQualityAuto !== undefined && mcpOptionalNumber(params.threadQuality) !== undefined) shape = { ...shape, threadQualityAuto: false };
   const merged = threadSettings({ ...shape, ...resetStarts, threadHeadHeight: requestedHead ?? shape.threadHeadHeight });
   // Stand der Kopf auf seinem Normmass, waechst er mit dem Durchmesser mit -
   // sonst saesse nach einem Wechsel von M8 auf M5 der Kopf einer M8 auf einer
@@ -24785,6 +24787,7 @@ export function LayerlingEditor({
             threadDepth: threaded.threadDepth,
             threadFlankAngle: threaded.threadFlankAngle,
             threadQuality: threaded.threadQuality,
+            ...(threaded.threadQualityAuto === undefined ? {} : { threadQualityAuto: threaded.threadQualityAuto }),
             threadHeadHeight: threaded.threadHeadHeight,
             threadChamfer: threaded.threadChamfer,
             threadChamferBottom: threaded.threadChamferBottom,

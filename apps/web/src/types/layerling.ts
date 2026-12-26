@@ -2025,6 +2025,8 @@ export type WorkplaneShape = {
   pulleyHubHeight?: number;
   /** GT2 pulley: the hub's diameter. */
   pulleyHubDiameter?: number;
+  /** Pulley: the shoulder of its bearing seat clears the bearing's inner ring (lib/pulleyGeometry); missing on one saved before, which keeps its narrow hole. */
+  pulleyV2?: true;
   /** Print-in-place bearing (Discussion #2894): inner bore diameter in mm (8 mm for a 608). */
   bearingBore?: number;
   /** Print-in-place bearing: outer diameter in mm (22 mm for a 608). */
@@ -2035,6 +2037,8 @@ export type WorkplaneShape = {
   bearingClearance?: number;
   /** Print-in-place bearing: radial depth of the 45-degree V-ridge locking inner and outer rings axially, in mm. */
   bearingRidgeDepth?: number;
+  /** Bearing: rings with as many sides as its size and play need (lib/bearingGeometry); missing on one saved before, which keeps its 64. */
+  bearingV2?: true;
   gearType?: GearType;
   helixAngle?: number;
   helixQuality?: number;
@@ -2082,6 +2086,8 @@ export type WorkplaneShape = {
   threadDepth?: number;
   threadFlankAngle?: number;
   threadQuality?: number;
+  /** Thread: true while its quality follows the diameter, false once one was chosen (lib/threadGeometry); missing on one saved before, which keeps its number. */
+  threadQualityAuto?: boolean;
   threadHeadHeight?: number;
   threadChamfer?: number;
   /** The chamfer at the bottom end; without it the bottom end has the same chamfer as the top. */
