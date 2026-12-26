@@ -11,7 +11,7 @@ layerling är ett designprogram för 3D-utskrift som körs direkt i webbläsaren
 
 Öppna [layerling.com](https://layerling.com/). Klicka på {{ui:dashboard.createDesign}} på startsidan. Redigeraren öppnas med en tom arbetsyta, rutnätet där allting tar form.
 
-Om du redan har en fil att fortsätta arbeta med väljer du {{ui:dashboard.importGeometry}}. Det fungerar för layerling-designer (`.lyl`) liksom för STL-, OBJ-, 3MF-, STEP- och SVG-filer. Du kan också dra filen från filhanteraren till startsidan.
+Om du redan har en fil att fortsätta arbeta med väljer du {{ui:dashboard.importGeometry}}. Det fungerar för layerling-designer (`.lyl`) liksom för STL-, OBJ-, 3MF-, STEP-, SVG-, DXF-, PNG- eller JPG-filer. Du kan också dra filen från filhanteraren till startsidan.
 
 Alla dina designer visas senare på startsidan med en förhandsgranskningsbild. De lagras i webbläsarens lokala utrymme och sparas automatiskt efter varje ändring, så det finns ingen spara-knapp. **layerling tar inget ansvar för designer som lagras i webbläsaren.** En webbläsare kan krascha eller få problem efter en uppdatering, så säkerhetskopiera dina designer då och då med {{ui:dashboard.backupAll}} på startsidan eller spara dem som filer. En säkerhetskopia läses tillbaka med {{ui:dashboard.restoreBackup}}. Hur du packar designer i en fil och delar dem vidare beskrivs i [Filer och lagring](chapter:files-and-saving). Om du vill ha en påminnelse slår du på {{ui:workspace.confirmTabClose}} i inställningarna (kugghjulet i rubrikraden): då frågar webbläsaren innan en flik med en öppen design stängs eller laddas om. Inställningen gäller för alla designer i den här webbläsaren.
 
@@ -62,7 +62,7 @@ Designens namn ({{ui:confirm.projectName}}) står längst upp. Klicka på det, s
 
 ### Visningsalternativ
 
-{{ui:editor.visibilityOptions}}, pilen bredvid ögat, samlar vad du kan visa eller dölja: objektlistan, allt som du har dolt, anteckningar och överhäng vid utskrift. Mer i [Markera och ordna](chapter:select-and-arrange).
+{{ui:editor.visibilityOptions}}, pilen bredvid ögat, samlar vad du kan visa eller dölja: objektlistan, allt som du har dolt, allt utom markeringen ({{ui:contextMenu.hideOthers}}), anteckningar och överhäng vid utskrift. Mer i [Markera och ordna](chapter:select-and-arrange).
 
 ### Dölj markerade
 
@@ -86,7 +86,7 @@ Omkopplaren **mm | in** bredvid {{ui:inspector.snapGrid}} byter enhet, plattans 
 
 ### Sidfoten
 
-Längst ned i fönstret: {{ui:dashboard.sponsor}} leder till sidan där du kan stödja projektet; {{ui:dashboard.userGuide}} öppnar den här handboken; {{ui:dashboard.forum}} leder till platsen för frågor, idéer och felrapporter (diskussionerna på GitHub, på tyska forumet hos drucktipps3d); {{ui:editor.bugReport}} skapar en ZIP-fil för en felrapport; {{ui:dashboard.projectOnGitHub}} leder till projektet på GitHub, och versionsnumret öppnar versionsfakta. Länkarna till kolofon och integritetspolicy tillhör den som driver den kopia av layerling du använder. På startsidan öppnar {{ui:dashboard.shortcutsLink}} listan med kortkommandon, och kontaktuppgifter och integritetspolicy står i den lilla raden under, bredvid varumärkesanmärkningen.
+Längst ned i fönstret: {{ui:dashboard.sponsor}} leder till sidan där du kan stödja projektet; {{ui:dashboard.userGuide}} öppnar den här handboken; {{ui:dashboard.faq}} öppnar dess sida med vanliga frågor; {{ui:dashboard.forum}} leder till platsen för frågor, idéer och felrapporter (diskussionerna på GitHub, på tyska forumet hos drucktipps3d); **Facebook** leder till användargruppen där; {{ui:editor.bugReport}} skapar en ZIP-fil för en felrapport; **GitHub** leder till projektet på GitHub, och versionsnumret öppnar versionsfakta. Länkarna till kolofon och integritetspolicy tillhör den som driver den kopia av layerling du använder. På startsidan öppnar {{ui:dashboard.shortcutsLink}} listan med kortkommandon, och kontaktuppgifter och integritetspolicy står i den lilla raden under, bredvid varumärkesanmärkningen.
 
 ### Fokusläge
 

@@ -22,7 +22,7 @@ Na počítači se nainstalovaný layerling v Chrome nebo Edge také zaregistruje
 
 ## Aktualizace
 
-Novou verzi layerling oznámí na úvodní stránce. Přes {{ui:dashboard.updateBannerLink}} si přečtete změny. Číslo verze je vpravo dole. Nová verze se načte obnovením stránky.
+Novou verzi layerling oznámí na úvodní stránce. Přes {{ui:dashboard.updateBannerLink}} si přečtete změny. Číslo verze je vpravo dole. Na layerling.com získáte novou verzi po obnovení stránky. Kopie běžící na vašem vlastním počítači místo toho zobrazí {{ui:dashboard.updateBannerLocalLink}}: zavřete okno „layerling server“ a spusťte layerling znovu pomocí „Start layerling“ a aktualizaci si stáhne sama.
 
 Na layerling.com i jiných webových serverech otevřená stránka rozpoznává aktualizace sama. Verzi ověřuje průběžně, při návratu do karty i tehdy, když zmizí potřebný programový soubor. Pokud se mezitím instalovala nová verze, karta vpravo dole ukáže její novinky. {{ui:newVersion.reload}} nejprve uloží otevřený projekt do prohlížeče a potom stránku obnoví. Projekt se vrátí do původního stavu. {{ui:newVersion.later}} oznámení odloží o 15 minut. Obnovení příliš neodkládejte: stará stránka by mohla načíst nekompatibilní součást nové verze. Stejné oznámení se objeví i při takovém nesouladu. CAD workery načítané až při prvním použití sdělují své sestavení; liší-li se od stránky, vyžádá si aplikace obnovení dříve, než spolu začnou chybně komunikovat.
 

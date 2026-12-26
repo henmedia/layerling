@@ -329,7 +329,7 @@ Przycisk włącza kontur już przy otwieraniu okna, więc pole jest od razu zazn
 - **Otwarta linia** staje się paskiem, wyśrodkowanym na linii. {{ui:sketch.strokeCap}} ustawia wygląd jej końców: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (dłuższe o połowę szerokości) albo {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} dotyczy obu: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} albo {{ui:sketch.strokeJoin.bevel}}.
 
-Szkic zachowuje narysowaną linię. Otwórz go ponownie, a dalej będziesz zmieniać linię i obrys. Odznacz pole, a znów zostanie zbudowana powierzchnia. Krzywe są do tego dzielone na krótkie proste odcinki.
+Szkic zachowuje narysowaną linię. Otwórz go ponownie, a dalej będziesz zmieniać linię i obrys. Odznacz pole, a znów zostanie zbudowana powierzchnia. W zamkniętym obrysie krzywe zazwyczaj pozostają prawdziwymi krzywymi; na otwartej linii, ze ściętymi narożnikami albo przy obrocie są dzielone na krótkie proste odcinki.
 
 W obrocie obrys to cienka ścianka: narysuj ściankę wazonu albo kubka jako **jedną otwartą linię** po lewej stronie osi, zaznacz {{ui:sketch.stroke}} i ustaw szerokość, a obrót obróci ten pasek. To, co sięga za oś, zostaje na niej obcięte.
 

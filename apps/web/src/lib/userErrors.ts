@@ -274,6 +274,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /The drawer rails do not fit into this box/i, key: "shell.errorRailsNoRoom" },
   { pattern: /The drawer rails could not be built on this body/i, key: "shell.errorRailsFailed" },
   { pattern: /This body cannot be grown or shrunk by this distance/i, key: "offset.errorFailed" },
+  { pattern: /This revolved body is a helix and only a mesh/i, key: "edge.errorHelixMesh" },
   // Since occt-wasm 5.24.1 a kernel failure without text names its OCCT exception (andymai/occt-wasm#583), such as
   // "makeBox: Standard_DomainError": no English words around it, so it gets the sentence for an unknown error here.
   { pattern: /\b(?:Standard|StdFail)_[A-Za-z]\w*/, key: "error.unknown", values: (m) => ({ detail: m.input ?? m[0] }) },
