@@ -7640,7 +7640,9 @@ export function WorkplaneViewport({
         if (transform.items.length === 1) {
           const next = resizeShapeFromFrameHandle(transform, worldPoint, transform.handleKey, shiftKey || proportionLockRef.current, altKey, step, maxSize, freeAxes, proportionLockRef.current);
           onUpdateShape(transform.id, next);
-          const along = companionsOfLoneResize(transform, next, placementWorkplaneRef.current);
+          // Shift keeps the proportions at a corner only.
+          const signs = transform.scaleSigns ?? resizeSignsForHandle(transform.handleKey);
+          const along = companionsOfLoneResize(transform, next, placementWorkplaneRef.current, proportionLockRef.current || (shiftKey && signs.x !== 0 && signs.z !== 0));
           if (along.length) updateShapeBatch(along);
         } else {
           updateShapeBatch(resizeSelectionFromHandle(transform, worldPoint, transform.handleKey, shiftKey || proportionLockRef.current, altKey, step, maxSize, freeAxes, proportionLockRef.current));
@@ -8188,8 +8190,8 @@ export function WorkplaneViewport({
   }, [onInteractionActiveChange, onUpdateShape]);
 
   /** A size typed at the one visible body; hidden ones of the selection grow by what became of it, in the same step. */
-  const applyLoneTypedSize = useCallback((shape: WorkplaneShape, patch: Partial<WorkplaneShape>) => {
-    const along = companionsOfTypedSize(shape, patch, companionItems(shapesRef.current, selectedIdsRef.current), placementWorkplaneRef.current);
+  const applyLoneTypedSize = useCallback((shape: WorkplaneShape, patch: Partial<WorkplaneShape>, keepsProportions = false) => {
+    const along = companionsOfTypedSize(shape, patch, companionItems(shapesRef.current, selectedIdsRef.current), placementWorkplaneRef.current, keepsProportions);
     if (along.length === 0) {
       onUpdateShape(shape.id, patch);
       return;
@@ -8262,7 +8264,7 @@ export function WorkplaneViewport({
     } else {
       const patch = dimensionPatchFor(shape, edit.axis, edit.value, keepProportions);
       // Alt+Enter keeps the middle up and down too, not only sideways (Discussion #2000).
-      if (patch) applyLoneTypedSize(shape, aroundCenter ? patchKeepingWorldCenter(shape, patch) : patch);
+      if (patch) applyLoneTypedSize(shape, aroundCenter ? patchKeepingWorldCenter(shape, patch) : patch, keepProportions);
     }
     setEditingDimension(null);
     setPinnedMeasureKey(null);

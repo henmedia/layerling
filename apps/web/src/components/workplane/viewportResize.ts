@@ -1862,7 +1862,7 @@ export function companionHeights(transform: TransformDragState, nextFrameHeight:
  * The hidden bodies of a selection whose one visible body was pulled at a side or a corner: that body keeps to its own
  * rules (a round one stays round, a bin whole units), so they grow by what became of it, from the point that stayed.
  */
-export function companionsOfLoneResize(transform: Pick<TransformDragState, "startShape" | "selectionFrame" | "companions" | "handleKey" | "scaleSigns">, patch: Partial<WorkplaneShape>, workplane?: PlacementWorkplane) {
+export function companionsOfLoneResize(transform: Pick<TransformDragState, "startShape" | "selectionFrame" | "companions" | "handleKey" | "scaleSigns">, patch: Partial<WorkplaneShape>, workplane?: PlacementWorkplane, keepsProportions?: boolean) {
   if (!transform.companions?.length) return [];
   const before = transform.selectionFrame;
   const after = selectionFrameForShapes([builtDraft(transform.startShape, patch)], [transform.startShape.id], workplane);
@@ -1881,8 +1881,8 @@ export function companionsOfLoneResize(transform: Pick<TransformDragState, "star
   const center = before.center.clone().addScaledVector(before.xAxis, moved.dot(before.xAxis)).addScaledVector(before.zAxis, moved.dot(before.zAxis));
   const nextX = along(before.xAxis, signs.x, before.width, after.width);
   const nextZ = along(before.zAxis, signs.z, before.depth, after.depth);
-  // On its own a corner leaves the height and a typed height the sides: where all three changed, the proportions were kept.
-  const proportional = [nextX.scale, nextZ.scale, upScale].every((scale) => Math.abs(Math.abs(scale) - 1) > 1e-6);
+  // Only the caller knows: a shaped cylinder with an opening changes its height for its wall, without the proportions kept too.
+  const proportional = keepsProportions === undefined ? undefined : keepsProportions && Math.abs(upScale - 1) > 1e-6;
   const patches = scaleCompanions(before, transform.companions, nextX, nextZ, upScale, center, heightAnchorY, undefined, proportional);
   if (Math.abs(before.yAxis.y) > 1 - 1e-6) return patches;
   // A leaning body grows along its leaning axes: the others go by their middles, for a bottom stands on no level there.
@@ -1899,13 +1899,13 @@ export function companionsOfLoneResize(transform: Pick<TransformDragState, "star
 }
 
 /** The same where the one visible body took a typed size, which holds an edge or its middle as its own rules say. */
-export function companionsOfTypedSize(shape: WorkplaneShape, patch: Partial<WorkplaneShape>, companions: TransformDragItem[], workplane?: PlacementWorkplane) {
+export function companionsOfTypedSize(shape: WorkplaneShape, patch: Partial<WorkplaneShape>, companions: TransformDragItem[], workplane?: PlacementWorkplane, keepsProportions?: boolean) {
   const before = companions.length ? selectionFrameForShapes([shape], [shape.id], workplane) : null;
   const after = before && selectionFrameForShapes([builtDraft(shape, patch)], [shape.id], workplane);
   // The body took the number as the size it has: nothing grows.
   if (!before || !after || (["width", "height", "depth"] as const).every((side) => Math.abs(after[side] - before[side]) < 1e-6)) return [];
   const transform = { startShape: shape, selectionFrame: before, companions, handleKey: "", scaleSigns: { x: 0, z: 0 } };
-  return companionsOfLoneResize(transform, patch, workplane);
+  return companionsOfLoneResize(transform, patch, workplane, keepsProportions);
 }
 
 /** Every body of a selection scaled with its frame: the sizes and the spaces between them grow alike. */

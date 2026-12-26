@@ -150,7 +150,7 @@ describe("a selection scaled as one takes its hidden bodies along", () => {
     expect(update).toContain("transform.companions,");
     expect(update).toContain("heightPatchesKeepingCenter(movingItems(transform), ");
     expect(update).toContain("companionHeights(transform, nextFrameHeight, resizingFromBottom)");
-    expect(part("const updateTransform = useCallback(", "const suppressLiftEditAfterDrag")).toContain("companionsOfLoneResize(transform, next, placementWorkplaneRef.current)");
+    expect(part("const updateTransform = useCallback(", "const suppressLiftEditAfterDrag")).toContain("companionsOfLoneResize(transform, next, placementWorkplaneRef.current, ");
     expect(part("const applyTypedSelectionSize = useCallback(", "const commitDimensionEdit")).toContain("companionItems(shapesRef.current, ids)");
   });
 });

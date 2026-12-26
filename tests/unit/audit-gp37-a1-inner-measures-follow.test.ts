@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { patchFromInspector, resizeSelectionToSizes } from "@/components/WorkplaneViewport";
 import { companionItems, transformDragItem } from "@/components/workplane/transformPatches";
 import {
-  companionsOfLoneResize, resizeAnchorPointForFrame, resizeKeepingProportionsFromHeight, resizeSelectionFromHandle, resizeShapeFromFrameHandle, resizeSignsForHandle, selectionHeightAnchor,
+  companionsOfLoneResize, companionsOfTypedSize, resizeAnchorPointForFrame, resizeKeepingProportionsFromHeight, resizeSelectionFromHandle, resizeShapeFromFrameHandle, resizeSignsForHandle, selectionHeightAnchor,
   type TransformDragState,
 } from "@/components/workplane/viewportResize";
 import { selectionFrameForShapes } from "@/components/workplane/viewportShapeObjects";
@@ -151,11 +151,27 @@ describe("the measures inside a body", () => {
   it("follow in a hidden body beside the one that is dragged, and stay where that one grows higher alone", () => {
     const hidden = { ...BODIES["corrugated sheet"](), hidden: true, x: 100 };
     const { transform, to } = drag([besides, hidden], "near-right");
-    const along = (patch: Partial<WorkplaneShape>) => applied(hidden, companionsOfLoneResize(transform, patch));
-    const shifted = along(resizeShapeFromFrameHandle(transform, to(2), "near-right", true, false, 0, 2000));
+    const along = (patch: Partial<WorkplaneShape>, keep: boolean) => applied(hidden, companionsOfLoneResize(transform, patch, undefined, keep));
+    const shifted = along(resizeShapeFromFrameHandle(transform, to(2), "near-right", true, false, 0, 2000), true);
     near([shapeWidth(shifted), shifted.corrugatedPitch!, shifted.corrugatedThickness!], [120, 15, 1.6]);
-    const taller = along({ height: 40, elevation: 0 });
+    const taller = along({ height: 40, elevation: 0 }, false);
     near([shapeWidth(taller), taller.height, taller.corrugatedPitch!, taller.corrugatedThickness!], [60, 6, 7.5, 0.8]);
+  });
+
+  it("stay in a hidden body beside a cylinder with an opening, whose own wall changes its height without the proportions", () => {
+    const open = BODIES["shaped cylinder with an opening"]();
+    const hidden = { ...BODIES["corrugated sheet"](), hidden: true, x: 150 };
+    const { transform, to } = drag([open, hidden], "near-right");
+    for (const [shift, pitch] of [[false, 7.5], [true, 15]] as const) {
+      const patch = resizeShapeFromFrameHandle(transform, to(2), "near-right", shift, false, 0, 2000);
+      expect(Math.abs((patch.height ?? open.height) - open.height)).toBeGreaterThan(0.1);
+      expect(applied(hidden, companionsOfLoneResize(transform, patch, undefined, shift)).corrugatedPitch).toBeCloseTo(pitch, 3);
+    }
+    // The same for a typed width.
+    for (const [keep, pitch] of [[false, 7.5], [true, 15]] as const) {
+      const patch = patchFromInspector(open, { width: 200 }, { resizeAxis: "width" }, keep, null);
+      expect(applied(hidden, companionsOfTypedSize(open, patch, transform.companions!, undefined, keep)).corrugatedPitch).toBeCloseTo(pitch, 3);
+    }
   });
 
   it("stay as they are without the proportions kept", () => {
