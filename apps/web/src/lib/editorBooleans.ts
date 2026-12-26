@@ -6145,6 +6145,12 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
         ? pulleySizedPatch(child, { width, depth, height })
         : null;
     const finalHeight = parametricSizePatch?.height ?? height;
+    // An egg's halves stand on their seam and their neck keeps its length, so their box is not as high as the group drew
+    // it: the plane they stand on stays, not the middle, or they came out floating over the plate or sunk into it.
+    if (uniformPartScale && isParametricEgg(child) && eggHasHalves(child)) {
+      const up = Boolean(child.mirrorY) !== Boolean(group.mirrorY) ? -1 : 1;
+      worldCenter.add(new THREE.Vector3(0, (up * (finalHeight - height)) / 2, 0).applyQuaternion(quaternionForShape(childRotation)));
+    }
     const restored: WorkplaneShape = {
       ...child,
       ...asEllipse,
