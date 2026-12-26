@@ -28325,6 +28325,7 @@ export function LayerlingEditor({
         const result = await checkClearanceOffThread(source, options);
         const mm = (value: number) => Number(value.toFixed(3));
         const point = (p: readonly number[]) => ({ x: mm(p[0]), z: mm(p[2]), elevation: mm(p[1]) });
+        const tightGaps = new Set(result.tight);
         return {
           scope: requestedIds.length ? "ids" : pickIds.length ? "selection" : "design",
           threshold: options.threshold,
@@ -28335,7 +28336,7 @@ export function LayerlingEditor({
           touching: result.touching.map((touch) => ({ a: touch.a, b: touch.b, point: touch.point ? point(touch.point) : null })),
           near: [...result.tight, ...result.fine]
             .sort((p, q) => p.gapMm - q.gapMm)
-            .map((gap) => ({ a: gap.a, b: gap.b, gapMm: mm(gap.gapMm), tooTight: gap.gapMm < options.threshold, direction: gap.direction, pointA: point(gap.pointA), pointB: point(gap.pointB) })),
+            .map((gap) => ({ a: gap.a, b: gap.b, gapMm: mm(gap.gapMm), tooTight: tightGaps.has(gap), direction: gap.direction, pointA: point(gap.pointA), pointB: point(gap.pointB) })),
           clearCount: result.clearCount,
           unchecked: result.unchecked,
           note: result.tooFew

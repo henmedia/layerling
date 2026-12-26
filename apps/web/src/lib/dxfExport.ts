@@ -189,6 +189,11 @@ function isRoundCircle(radius: number) {
   return Number.isFinite(radius) && radius >= MIN_ARC_RADIUS && radius <= MAX_ARC_RADIUS;
 }
 
+/** Radial fit tolerance: DXF_FIT_TOLERANCE for normal radii (>= 1 mm), scaled down for sub-mm contours so tiny ellipses do not collapse into circles. */
+function radialFitTolerance(radius: number) {
+  return Math.min(DXF_FIT_TOLERANCE, Math.max(1e-4, radius * 0.01));
+}
+
 /** The whole loop as one circle, when every corner lies on it and every side is short enough to be a curve. */
 function wholeCircle(points: readonly Point[]) {
   if (points.length < 8) return null;
@@ -197,9 +202,10 @@ function wholeCircle(points: readonly Point[]) {
   // Once round, one way: a loop that turns back or goes round twice is no circle.
   const around = runAround(points, 0, points.length, points.length, circle.center, circle.radius);
   if (around.sign === 0 || Math.abs(Math.abs(around.total) - Math.PI * 2) > 1e-3) return null;
+  const radialTol = radialFitTolerance(circle.radius);
   for (let index = 0; index < points.length; index += 1) {
     const point = points[index];
-    if (Math.abs(distance(point, circle.center) - circle.radius) > DXF_FIT_TOLERANCE) return null;
+    if (Math.abs(distance(point, circle.center) - circle.radius) > radialTol) return null;
     if (sagitta(distance(point, points[(index + 1) % points.length]), circle.radius) > DXF_ROUND_SAGITTA) return null;
   }
   return circle;
@@ -502,6 +508,49 @@ function dxfNumber(value: number) {
   return text === "-0.0" ? "0.0" : text;
 }
 
+function dxfEntitiesBounds(entities: readonly DxfEntity[]) {
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  const include = (x: number, y: number) => {
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  };
+  for (const entity of entities) {
+    if (entity.type === "line") {
+      include(entity.from[0], entity.from[1]);
+      include(entity.to[0], entity.to[1]);
+    } else if (entity.type === "circle") {
+      include(entity.center[0] - entity.radius, entity.center[1] - entity.radius);
+      include(entity.center[0] + entity.radius, entity.center[1] + entity.radius);
+    } else {
+      const ends = dxfEntityEnds(entity)!;
+      include(ends[0][0], ends[0][1]);
+      include(ends[1][0], ends[1][1]);
+      const sweep = ((entity.endAngle - entity.startAngle) % 360 + 360) % 360;
+      for (const cardinal of [0, 90, 180, 270]) {
+        const delta = ((cardinal - entity.startAngle) % 360 + 360) % 360;
+        if (delta <= sweep + 1e-7) {
+          const rad = (cardinal * Math.PI) / 180;
+          include(entity.center[0] + entity.radius * Math.cos(rad), entity.center[1] + entity.radius * Math.sin(rad));
+        }
+      }
+    }
+  }
+  return { minX, minY, maxX, maxY };
+}
+
+function shiftDxfEntities(entities: readonly DxfEntity[], dx: number, dy: number): DxfEntity[] {
+  return entities.map((entity) => {
+    if (entity.type === "line") return { type: "line", from: [entity.from[0] + dx, entity.from[1] + dy], to: [entity.to[0] + dx, entity.to[1] + dy] };
+    if (entity.type === "circle") return { type: "circle", center: [entity.center[0] + dx, entity.center[1] + dy], radius: entity.radius };
+    return { ...entity, center: [entity.center[0] + dx, entity.center[1] + dy] };
+  });
+}
+
 /**
  * The DXF of closed outlines: turned so the front is at the bottom (the page's y runs to the front, DXF's
  * y to the back), moved so the drawing's lower left corner is at 0,0, the round parts as arcs and circles.
@@ -523,15 +572,19 @@ export function outlinesToDxf({ loops }: DxfOutlines): DxfResult {
   }));
   if (!Number.isFinite(minX)) throw new Error("DXF export contains no readable contours");
   const moved = flipped.map((loop) => loop.map(([x, y]): DxfPoint => [x - minX, y - minY]));
-  const entities = moved.flatMap((loop) => dxfLoopEntities(loop));
+  let entities = moved.flatMap((loop) => dxfLoopEntities(loop));
   if (entities.length === 0) throw new Error("DXF export contains no readable contours");
+  const entityBounds = dxfEntitiesBounds(entities);
+  if (Math.abs(entityBounds.minX) > 1e-9 || Math.abs(entityBounds.minY) > 1e-9) {
+    entities = shiftDxfEntities(entities, -entityBounds.minX, -entityBounds.minY);
+  }
   const counts = {
     lines: entities.filter((entity) => entity.type === "line").length,
     arcs: entities.filter((entity) => entity.type === "arc").length,
     circles: entities.filter((entity) => entity.type === "circle").length,
   };
-  const width = maxX - minX;
-  const height = maxY - minY;
+  const width = entityBounds.maxX - entityBounds.minX;
+  const height = entityBounds.maxY - entityBounds.minY;
   return { dxf: dxfDocument(entities, { width, height }), entities, counts, width, height };
 }
 

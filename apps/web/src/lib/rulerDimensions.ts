@@ -567,7 +567,7 @@ export function rulerTicks(length: number, inches = false): RulerTick[] {
   const ticks: RulerTick[] = [];
   if (!Number.isFinite(length) || !(length > 0)) return ticks;
   if (inches) {
-    const last = Math.floor((length / MM_PER_INCH) * 16);
+    const last = Math.floor((length / MM_PER_INCH) * 16 + 1e-6);
     for (let step = 0; step <= last; step += 1) {
       const whole = step % 16 === 0;
       const height = whole ? 0.62 : step % 8 === 0 ? 0.5 : step % 4 === 0 ? 0.42 : step % 2 === 0 ? 0.34 : 0.26;
@@ -575,7 +575,7 @@ export function rulerTicks(length: number, inches = false): RulerTick[] {
     }
     return ticks;
   }
-  const last = Math.floor(length);
+  const last = Math.floor(length + 1e-6);
   for (let value = 0; value <= last; value += 1) {
     const ten = value % 10 === 0;
     ticks.push({ offset: value, height: ten ? 0.62 : value % 5 === 0 ? 0.42 : 0.26, ...(ten ? { label: String(value) } : {}) });

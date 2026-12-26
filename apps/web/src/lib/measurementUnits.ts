@@ -470,8 +470,9 @@ export function resolveMeasurementInput(raw: string | number, current: number) {
 }
 
 export function formatMeasurementNumber(value: number, accuracy: MeasurementAccuracy, _step?: number) {
+  if (Math.abs(value) < 0.5e-6) return (0).toFixed(accuracy);
   let decimals = accuracy;
-  while (decimals < 6 && value !== 0 && Math.abs(value) < 0.5 * 10 ** -decimals) {
+  while (decimals < 6 && Math.abs(value) < 0.5 * 10 ** -decimals) {
     decimals += 1;
   }
   const zeroThreshold = 0.5 * 10 ** -decimals;
@@ -566,7 +567,11 @@ export function formatLengthWithUnit(
   const unit = lengthDisplayUnit(workspace);
   const shown = valueMm / unit.millimetersPerUnit;
   if (unit.label === "in" && showsInchFractions(workspace)) return `${formatFractionalInches(shown)} ${unit.label}`;
-  const rounded = Number(shown.toFixed(Math.max(unit.label === "mm" ? 1 : 2, workspace.accuracy)));
+  let decimals = Math.max(unit.label === "mm" ? 1 : 2, workspace.accuracy);
+  if (Math.abs(shown) >= 0.5e-6) {
+    while (decimals < 6 && Math.abs(shown) < 0.5 * 10 ** -decimals) decimals += 1;
+  }
+  const rounded = Number(shown.toFixed(decimals));
   return `${(Object.is(rounded, -0) ? 0 : rounded).toLocaleString(numberLocale(), { maximumFractionDigits: 6 })} ${unit.label}`;
 }
 
