@@ -165,6 +165,11 @@ export function MeshSimplifyPanel({
   // The panel leaves the settings panel free, so the body's name and size stay in view.
   const [rightInset, setRightInset] = useState(16);
   const percent = sourceTriangles > 0 ? target / sourceTriangles * 100 : 0;
+  const minPercent = sourceTriangles > 0 ? minTarget / sourceTriangles * 100 : MIN_KEEP_PERCENT;
+  const subPercent = minPercent < MIN_KEEP_PERCENT;
+  const sliderMin = subPercent ? Math.floor(minPercent * 10) / 10 : MIN_KEEP_PERCENT;
+  const sliderValue = target <= minTarget ? sliderMin : subPercent ? Math.round(percent * 10) / 10 : Math.round(percent);
+  const percentLabel = percent < 1 ? `${Number(percent.toFixed(percent < 0.1 ? 2 : 1))} %` : `${Math.round(percent)} %`;
 
   // A mesh that changed under the panel (applied, undone) starts over at half of what it has now.
   useEffect(() => {
@@ -554,12 +559,12 @@ export function MeshSimplifyPanel({
           <span>{t("simplify.keep")}</span>
           <input
             type="range"
-            min={MIN_KEEP_PERCENT}
+            min={sliderMin}
             max={MAX_KEEP_PERCENT}
-            step={1}
-            value={Math.round(percent)}
+            step={subPercent ? 0.1 : 1}
+            value={sliderValue}
             disabled={applying}
-            aria-valuetext={`${Math.round(percent)} %`}
+            aria-valuetext={percentLabel}
             onChange={(event) => setTarget(clampTarget(sourceTriangles * Number(event.currentTarget.value) / 100))}
           />
         </label>

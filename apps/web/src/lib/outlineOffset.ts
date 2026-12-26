@@ -15,9 +15,11 @@ import { carryShapePivot } from "@/lib/rotationPivot";
 import { outlineSketchProfile } from "@/lib/sectionSketch";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { sketchPoseOf } from "@/lib/sketchPlacement";
-import { MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, strokeEdgeChamfer } from "@/lib/sketchStroke";
+import { MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, strokeEdgeChamfer } from "@/lib/sketchStroke";
+import { textHasEdge } from "@/lib/textEdge";
 import { textOffsetAsFill } from "@/lib/textFillChoice";
 import { textKeyringsOf } from "@/lib/textGeometry";
+import { textLogoOf } from "@/lib/textLogo";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, shapeDepth, shapeHasShapeDeform, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import type { ShellEdges, SketchProfile, WorkplaneShape } from "@/types/layerling";
 
@@ -105,13 +107,14 @@ function straightTop(mesh: MeshData, off: number): { triangles: Ring[]; walls: R
   let wallArea = 0;
   let widest = 0;
   const [middle] = mesh.vertices[0];
+  const midY = (low + high) / 2;
   for (const [a, b, c] of mesh.faces) {
     const [ax, ay, az] = mesh.vertices[a];
     const [bx, by, bz] = mesh.vertices[b];
     const [cx, cy, cz] = mesh.vertices[c];
     // Twice the area seen from above; positive runs counter-clockwise in x and z.
     const twice = (bx - ax) * (cz - az) - (bz - az) * (cx - ax);
-    sixVolume += (ay + by + cy - 3 * low) * twice;
+    sixVolume += (ay + by + cy - 3 * midY) * twice;
     if (levels[a] !== 0 && levels[a] === levels[b] && levels[b] === levels[c]) {
       if (levels[a] === 1 && Math.abs(twice) > 1e-10) {
         triangles.push(seenFromAbove([[ax, az], [bx, bz], [cx, cz]], twice));
@@ -150,7 +153,7 @@ function straightTop(mesh: MeshData, off: number): { triangles: Ring[]; walls: R
  * Null for a body that is no straight extrusion of one outline, and when nothing is left of it.
  */
 export function outlineOffsetPlan(runtime: ManifoldToplevel, shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, sideways = false): OutlineOffsetPlan | null {
-  if (!(distance >= MIN_SKETCH_STROKE_WIDTH) || !mayHaveFlatOutline(shape)) return null;
+  if (!(distance >= MIN_SKETCH_STROKE_WIDTH) || !mayHaveFlatOutline(shape) || textHasEdge(shape)) return null;
   const { rotation, rotationX = 0, rotationZ = 0 } = sketchPoseOf(shape);
   const turn = { rotation, rotationX, rotationZ };
   const back = quaternionForShape({ ...shape, ...turn }).invert();
@@ -267,7 +270,7 @@ type Extrude = (profile: SketchProfile, height: number) => Promise<WorkplaneShap
 
 /** A flat body offset through its outline, standing where it stood: an exact body of the grown sketch, or its mesh. */
 export async function outlineOffsetShape(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, sideways = false, extrude: Extrude = cadShapeFromSketchProfile): Promise<WorkplaneShape | null> {
-  if (!mayHaveFlatOutline(shape)) return null;
+  if (!mayHaveFlatOutline(shape) || textHasEdge(shape)) return null;
   const plan = outlineOffsetPlan(await getManifoldRuntime(), shape, distance, shrink, edges, sideways);
   if (!plan) return null;
   const exact = plan.profile ? await extrude(plan.profile, plan.height).catch(() => null) : null;
@@ -293,18 +296,27 @@ export type JoinParts = (parts: WorkplaneShape[]) => Promise<WorkplaneShape | nu
 /**
  * A straight text out of a resized group with the line round its letters as wide as the group draws it: opened, its box
  * has the group's stretch and its line its old width, so its letters are not those of the group. Null for a text with
- * other sizes in mm (a key ring, a letter edge, the layers of a name tag). Curved text brings its line along.
+ * other sizes in mm (a key ring, a logo, a letter edge, the layers of a name tag) or whose scaled line would be clamped.
+ * Curved text brings its line along, unless its edge, cable or clamped line would change.
  */
 function withLineOfGroup(opened: WorkplaneShape, before: WorkplaneShape): WorkplaneShape | null {
-  if (opened.kind !== "text" || opened.textCurved) return opened;
+  if (opened.kind !== "text") return opened;
   const wider = shapeWidth(opened) / shapeWidth(before);
   const sameLetters = Math.abs(wider - 1) <= 1e-6;
   if (sameLetters && Math.abs(opened.height / before.height - 1) <= 1e-6) return opened;
   if (opened.textEdge || opened.textFlush || opened.textBack || opened.textBackFill || opened.textCable || opened.textPlate) return null;
   if (sameLetters) return opened;
-  if (textKeyringsOf(opened).length) return null;
-  const stroke = normalizeSketchStroke(opened.textStroke);
-  return stroke ? { ...opened, textStroke: { ...stroke, width: stroke.width * wider } } : opened;
+  if (textKeyringsOf(opened).length || textLogoOf(opened)) return null;
+  const stroke = normalizeSketchStroke(before.textStroke);
+  if (!stroke) return opened;
+  const width = stroke.width * wider;
+  if (width < MIN_SKETCH_STROKE_WIDTH - 1e-9 || width > MAX_SKETCH_STROKE_WIDTH + 1e-9) return null;
+  if (opened.textCurved) {
+    const after = normalizeSketchStroke(opened.textStroke);
+    if (!after || Math.abs(after.width - width) > Math.max(1e-3, 1e-3 * width)) return null;
+    return opened;
+  }
+  return { ...opened, textStroke: { ...stroke, width } };
 }
 
 /** The parts of a group of solids only, groups inside it opened too; null when anything else is among them. */
@@ -340,16 +352,18 @@ function solidPartsOf(group: WorkplaneShape): WorkplaneShape[] | null {
  */
 export async function offsetThroughOutlines(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, join: JoinParts, { sideways = false, keepPaint = false, extrude }: { sideways?: boolean; keepPaint?: boolean; extrude?: Extrude } = {}): Promise<WorkplaneShape | null> {
   if (!shape.groupedShapes?.length) {
-    return textOffsetAsFill(shape, distance, shrink, edges, sideways) ?? await outlineOffsetShape(shape, distance, shrink, edges, sideways, extrude);
+    const moved = textOffsetAsFill(shape, distance, shrink, edges, sideways) ?? await outlineOffsetShape(shape, distance, shrink, edges, sideways, extrude);
+    if (!moved) return null;
+    if (!keepPaint) return moved.paint?.length ? { ...moved, paint: undefined } : moved;
+    return shape.paint?.length && canPaintShape(moved) ? withRebasedPaint(shape, moved) : moved;
   }
   const parts = shrink ? null : solidPartsOf(shape);
   if (!parts) return null;
   const grown: WorkplaneShape[] = [];
   for (const part of parts) {
-    const larger = await offsetThroughOutlines(part, distance, false, edges, join, { sideways, extrude });
+    const larger = await offsetThroughOutlines(part, distance, false, edges, join, { sideways, keepPaint, extrude });
     if (!larger) return null;
-    const painted = keepPaint && part.paint?.length && larger.importedMesh && canPaintShape(larger) ? withRebasedPaint(part, larger) : larger;
-    grown.push(cloneWorkplaneShapeTreeWithFreshIds(painted, "offset"));
+    grown.push(cloneWorkplaneShapeTreeWithFreshIds(larger, "offset"));
   }
   const joined = grown.length === 1 ? grown[0] : await join(grown);
   if (!joined) return null;
