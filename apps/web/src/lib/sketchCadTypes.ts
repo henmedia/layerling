@@ -1,4 +1,5 @@
 import type { CadModifierDeflection } from "@/lib/cadModifierTypes";
+import type { CableCut } from "@/lib/tagCableOffset";
 import type { SketchLoftSection } from "@/lib/cadSketchLoft";
 import type { SketchInset, SketchProfile, SketchRevolveSmoothness, SketchStroke } from "@/types/layerling";
 
@@ -31,6 +32,8 @@ export type SketchCadBuildRequest = SketchCadRemeshRequest | {
   topChamfer?: number;
   /** Set for a loft between two sketches: its two ends, each placed where its body stands; `profile` is the bottom one, for the fineness. */
   loft?: { bottom: SketchLoftSection; top: SketchLoftSection };
+  /** Set for a name tag with a cable channel that was offset (tagCableOffset.ts): the channel is cut along the outline's prism. */
+  cable?: { cut: CableCut; bounds: { minX: number; maxX: number; minZ: number; maxZ: number } };
 };
 
 /** The message of the error the worker answers with when the kernel cannot chamfer a cutting edge along the outline. */

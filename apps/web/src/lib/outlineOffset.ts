@@ -2,11 +2,13 @@ import * as THREE from "three";
 import { groupShowsPartColors } from "@/lib/groupColors";
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
 import { SKETCH_CAD_DEFLECTION } from "@/lib/cadModifierRuntime";
+import { profileTransformForShape } from "@/lib/cadProfileExtrusion";
+import { cadTransformToMatrix } from "@/lib/cadBakeMetadata";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
 import type { MeshData } from "@/lib/editorMeshCore";
 import { getManifoldRuntime, meshForShape } from "@/lib/editorMeshCore";
-import { cadShapeFromSketchProfile, shapeFromCadMesh } from "@/lib/editorSketchCad";
+import { cadShapeFromCableTag, cadShapeFromSketchProfile, shapeFromCadMesh } from "@/lib/editorSketchCad";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { freeManifold, madeToKeep, noteManifoldFault } from "@/lib/manifoldHandle";
 import { canPaintShape } from "@/lib/paint";
@@ -16,12 +18,14 @@ import { outlineSketchProfile } from "@/lib/sectionSketch";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { sketchPoseOf } from "@/lib/sketchPlacement";
 import { MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, strokeEdgeChamfer } from "@/lib/sketchStroke";
+import { normalizeTagCable, tagCableCircle } from "@/lib/tagCable";
+import { cutCableFromPrism, growsPastItsCorners, offsetCableSection, type CableCut } from "@/lib/tagCableOffset";
 import { textHasEdge } from "@/lib/textEdge";
 import { textOffsetAsFill } from "@/lib/textFillChoice";
-import { textKeyringsOf } from "@/lib/textGeometry";
+import { textKeyringsOf, textLetterOffset } from "@/lib/textGeometry";
 import { textLogoOf } from "@/lib/textLogo";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, shapeDepth, shapeHasShapeDeform, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
-import type { ShellEdges, SketchProfile, WorkplaneShape } from "@/types/layerling";
+import type { ShellEdges, SketchProfile, TagCable, WorkplaneShape } from "@/types/layerling";
 
 /*
  * Offset and Cut out through a body's outline (Facebook group, 25.12.2026): a text, a sketch or an SVG extruded straight
@@ -36,6 +40,9 @@ const SIMPLIFY_STEPS = [0.002, 0.005, 0.01];
 const TOP_BATCH = 2000;
 /** As the line round a sketch or a text (sketchStroke.ts). */
 const MITER_LIMIT = 4;
+/** How far a corner by a cable channel may lie from the old body, times the distance; a corner of three walls lies up to twice as far. */
+const ROUND_REACH = 2.5;
+const SHARP_REACH = Math.hypot(MITER_LIMIT, 1);
 /** Two points on one level, in mm. */
 const LEVEL = 1e-3;
 
@@ -59,7 +66,9 @@ export type OutlineOffsetPlan = {
   /** The same outline extruded by the 2D kernel, from 0 to `height`, y up. */
   positions: Float32Array;
   indices: Uint32Array;
-  area: number;
+  volume: number;
+  /** The channel of a name tag, to be cut along the outline pulled up. */
+  cable?: CableCut;
   bounds: { minX: number; maxX: number; minZ: number; maxZ: number };
   height: number;
   /** The level of the body's middle, which an offset leaves where it is. */
@@ -74,6 +83,32 @@ export function mayHaveFlatOutline(shape: WorkplaneShape): boolean {
   if (!shape.sketchProfile) return false;
   if ((shape.sketchOperation ?? (shape.sketchRevolve ? "revolve" : "extrude")) !== "extrude") return false;
   return strokeEdgeChamfer(shape.sketchProfile.stroke, shape.height) === 0;
+}
+
+/**
+ * The cable channel a name tag has cut into its underside (tagCable.ts); curved and upright letters keep theirs uncut, and
+ * the fill of a text on the back is a body of its own the channel only passes.
+ */
+export function cutCableOf(shape: WorkplaneShape): TagCable | null {
+  return shape.kind === "text" && !shape.textCurved && !shape.textVertical && !shape.textBackFill ? normalizeTagCable(shape.textCable) : null;
+}
+
+/** Whether a body is such a tag, or a group with one in it. */
+export function holdsCutCable(shape: WorkplaneShape): boolean {
+  return shape.groupedShapes?.length ? shape.groupedShapes.some(holdsCutCable) : cutCableOf(shape) !== null;
+}
+
+/** Where the channel of a tag runs once its turn is taken off; null where it does not lie along the outline's x. */
+function cableLineOf(shape: WorkplaneShape, back: THREE.Quaternion): Pick<CableCut, "z" | "turnedOver"> | null {
+  const matrix = new THREE.Matrix4().makeRotationFromQuaternion(back);
+  const own = profileTransformForShape(shape);
+  if (own) matrix.multiply(cadTransformToMatrix(own));
+  const across = textLetterOffset(shape).z;
+  const [middle, along, up] = [[0, 0], [1, 0], [0, 1]].map(([x, y]) => new THREE.Vector3(x, y, across).applyMatrix4(matrix));
+  along.sub(middle);
+  up.sub(middle);
+  if (Math.abs(Math.abs(along.x) - 1) > 1e-6 || Math.abs(Math.abs(up.y) - 1) > 1e-6) return null;
+  return { z: middle.z, turnedOver: up.y < 0 };
 }
 
 /** A triangle as seen from above, turned counter-clockwise in x and z. */
@@ -150,25 +185,33 @@ function straightTop(mesh: MeshData, off: number): { triangles: Ring[]; walls: R
 /**
  * The outline of a flat body grown (or shrunk) by `distance`, with the height as much larger (smaller) at both ends unless
  * `sideways`. Taken from the body's own mesh, so a line round it, a stretch, a mirror and a key ring hole are all in it.
- * Null for a body that is no straight extrusion of one outline, and when nothing is left of it.
+ * Null for a body that is no straight extrusion of one outline, and when nothing is left of it. With `cable` a name tag's
+ * channel is grown along with it; without, a tag it cuts into is no straight extrusion.
  */
-export function outlineOffsetPlan(runtime: ManifoldToplevel, shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, sideways = false): OutlineOffsetPlan | null {
+export function outlineOffsetPlan(runtime: ManifoldToplevel, shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, sideways = false, cableToo = false): OutlineOffsetPlan | null {
   if (!(distance >= MIN_SKETCH_STROKE_WIDTH) || !mayHaveFlatOutline(shape) || textHasEdge(shape)) return null;
   const { rotation, rotationX = 0, rotationZ = 0 } = sketchPoseOf(shape);
   const turn = { rotation, rotationX, rotationZ };
   const back = quaternionForShape({ ...shape, ...turn }).invert();
-  const world = madeToKeep(() => meshForShape(shape));
+  // Sides only stays the CAD kernel's on such a tag.
+  const channel = cableToo && !sideways ? cutCableOf(shape) : null;
+  const world = madeToKeep(() => meshForShape(channel ? { ...shape, textCable: undefined } : shape));
   const point = new THREE.Vector3();
-  const top = straightTop({
-    ...world,
-    vertices: world.vertices.map(([x, y, z]) => {
+  const upright = (mesh: MeshData) => ({
+    ...mesh,
+    vertices: mesh.vertices.map(([x, y, z]) => {
       point.set(x, y, z).applyQuaternion(back);
       return [point.x, point.y, point.z] as [number, number, number];
     }),
-  }, wallOff(shape));
+  });
+  const top = straightTop(upright(world), wallOff(shape));
   if (!top) return null;
   const height = top.high - top.low + (sideways ? 0 : (shrink ? -2 : 2) * distance);
   if (height <= LEVEL) return null;
+  const section = channel ? offsetCableSection(channel, top.high - top.low, distance, shrink, edges) : null;
+  const line = section && section !== "gone" ? cableLineOf(shape, back) : null;
+  if (channel && !(section === "gone" || line)) return null;
+  const cable = section && section !== "gone" && line ? { section, ...line } : undefined;
 
   const made: { delete(): void }[] = [];
   const keep = <T extends { delete(): void }>(item: T): T => {
@@ -199,7 +242,9 @@ export function outlineOffsetPlan(runtime: ManifoldToplevel, shape: WorkplaneSha
       profile = sketch.profile;
       break;
     }
-    const solid = keep(outline.extrude(height));
+    const { min, max } = outline.bounds();
+    const pulledUp = keep(outline.extrude(height));
+    const solid = cable ? cutCableFromPrism(runtime, keep, pulledUp, cable, min[0], max[0]) : pulledUp;
     if (solid.status() !== "NoError" || solid.numTri() < 1) return null;
     const mesh = solid.getMesh();
     const count = mesh.vertProperties.length / mesh.numProp;
@@ -216,8 +261,13 @@ export function outlineOffsetPlan(runtime: ManifoldToplevel, shape: WorkplaneSha
       indices[index + 1] = mesh.triVerts[index + 2];
       indices[index + 2] = mesh.triVerts[index + 1];
     }
-    const { min, max } = outline.bounds();
-    return { profile, positions, indices, area, bounds: { minX: min[0], maxX: max[0], minZ: min[1], maxZ: max[1] }, height, middle: (top.low + top.high) / 2, turn };
+    if (channel && cable && !shrink) {
+      const before = upright(madeToKeep(() => meshForShape(shape)));
+      // The new body stands on 0, the old one's underside `distance` higher.
+      const old = Float64Array.from(before.faces.flatMap((face) => face.flatMap((index) => [before.vertices[index][0], before.vertices[index][1] - top.low + distance, before.vertices[index][2]])));
+      if (growsPastItsCorners(old, positions, cable.z, tagCableCircle(channel).radius + distance, (edges === "sharp" ? SHARP_REACH : ROUND_REACH) * distance)) return null;
+    }
+    return { profile, positions, indices, volume: cable ? solid.volume() : area * height, ...(cable ? { cable } : {}), bounds: { minX: min[0], maxX: max[0], minZ: min[1], maxZ: max[1] }, height, middle: (top.low + top.high) / 2, turn };
   } catch (error) {
     if (noteManifoldFault(error)) throw error;
     return null;
@@ -243,8 +293,7 @@ function builtAsPlanned(built: WorkplaneShape, plan: OutlineOffsetPlan) {
   const { minX, maxX, minZ, maxZ } = plan.bounds;
   const near = (a: number | undefined, b: number) => Math.abs((a ?? 0) - b) <= 0.05;
   if (!built.importedMesh || !near(built.width, maxX - minX) || !near(built.depth, maxZ - minZ) || !near(built.height, plan.height)) return false;
-  const volume = plan.area * plan.height;
-  return Math.abs(enclosedVolume(built.importedMesh.positions) - volume) <= Math.max(0.01 * volume, 1e-3);
+  return Math.abs(enclosedVolume(built.importedMesh.positions) - plan.volume) <= Math.max(0.01 * plan.volume, 1e-3);
 }
 
 /**
@@ -266,14 +315,15 @@ function bodyOfPlan(plan: OutlineOffsetPlan, exact: WorkplaneShape | null): Work
   return { ...mesh, sketchProfile: exact.sketchProfile, sketchOperation: exact.sketchOperation, sketchPose: undefined };
 }
 
-type Extrude = (profile: SketchProfile, height: number) => Promise<WorkplaneShape>;
+type Extrude = (profile: SketchProfile, height: number, cable?: { cut: CableCut; bounds: OutlineOffsetPlan["bounds"] }) => Promise<WorkplaneShape | null>;
+const extrudeOnKernel: Extrude = (profile, height, cable) => (cable ? cadShapeFromCableTag(profile, height, cable) : cadShapeFromSketchProfile(profile, height));
 
 /** A flat body offset through its outline, standing where it stood: an exact body of the grown sketch, or its mesh. */
-export async function outlineOffsetShape(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, sideways = false, extrude: Extrude = cadShapeFromSketchProfile): Promise<WorkplaneShape | null> {
+export async function outlineOffsetShape(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, sideways = false, extrude: Extrude = extrudeOnKernel, cable = false): Promise<WorkplaneShape | null> {
   if (!mayHaveFlatOutline(shape) || textHasEdge(shape)) return null;
-  const plan = outlineOffsetPlan(await getManifoldRuntime(), shape, distance, shrink, edges, sideways);
+  const plan = outlineOffsetPlan(await getManifoldRuntime(), shape, distance, shrink, edges, sideways, cable);
   if (!plan) return null;
-  const exact = plan.profile ? await extrude(plan.profile, plan.height).catch(() => null) : null;
+  const exact = plan.profile ? await extrude(plan.profile, plan.height, plan.cable && { cut: plan.cable, bounds: plan.bounds }).catch(() => null) : null;
   const body = bodyOfPlan(plan, exact && builtAsPlanned(exact, plan) ? exact : null);
   if (!body) return null;
   const center = new THREE.Vector3(body.x, plan.middle, body.z).applyQuaternion(quaternionForShape({ ...body, ...plan.turn }));
@@ -349,10 +399,11 @@ function solidPartsOf(group: WorkplaneShape): WorkplaneShape[] | null {
  * grown together is what each part grown gives joined, but a body with a hole in it, an intersection and a shrunk group
  * are not the same part by part. Null for everything else, which is then the CAD kernel's. With `keepPaint` the painted
  * parts of a group keep their paint, laid on the grown surface as offsetShape lays that of a single body; a hole shows none.
+ * A name tag with a channel cut into it is the CAD kernel's first, as it always was, and only taken with `cable`.
  */
-export async function offsetThroughOutlines(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, join: JoinParts, { sideways = false, keepPaint = false, extrude }: { sideways?: boolean; keepPaint?: boolean; extrude?: Extrude } = {}): Promise<WorkplaneShape | null> {
+export async function offsetThroughOutlines(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, join: JoinParts, { sideways = false, keepPaint = false, cable = false, extrude }: { sideways?: boolean; keepPaint?: boolean; cable?: boolean; extrude?: Extrude } = {}): Promise<WorkplaneShape | null> {
   if (!shape.groupedShapes?.length) {
-    const moved = textOffsetAsFill(shape, distance, shrink, edges, sideways) ?? await outlineOffsetShape(shape, distance, shrink, edges, sideways, extrude);
+    const moved = textOffsetAsFill(shape, distance, shrink, edges, sideways) ?? await outlineOffsetShape(shape, distance, shrink, edges, sideways, extrude, cable);
     if (!moved) return null;
     if (!keepPaint) return moved.paint?.length ? { ...moved, paint: undefined } : moved;
     return shape.paint?.length && canPaintShape(moved) ? withRebasedPaint(shape, moved) : moved;
@@ -361,7 +412,7 @@ export async function offsetThroughOutlines(shape: WorkplaneShape, distance: num
   if (!parts) return null;
   const grown: WorkplaneShape[] = [];
   for (const part of parts) {
-    const larger = await offsetThroughOutlines(part, distance, false, edges, join, { sideways, keepPaint, extrude });
+    const larger = await offsetThroughOutlines(part, distance, false, edges, join, { sideways, keepPaint, cable, extrude });
     if (!larger) return null;
     grown.push(cloneWorkplaneShapeTreeWithFreshIds(larger, "offset"));
   }
