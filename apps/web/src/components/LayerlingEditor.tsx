@@ -3784,7 +3784,7 @@ export function LayerlingEditor({
   /** Whether the design's card has no picture; the editor then takes one once the design is open. */
   isProjectThumbnailMissing?: (projectId: string) => Promise<boolean>;
   /** What the import that opened this design left out or has to say, from the start page. */
-  openedMessage?: { projectId: string; text: string; wrong: boolean } | null;
+  openedMessage?: { projectId: string; text: string; wrong: boolean; historyTrimmed?: boolean } | null;
   /** The last failed autosave, so the editor can say so; `at` makes a repeat failure show again. */
   projectSaveFailure?: { message: string; at: number; historyTrimmed?: boolean } | null;
   /** Why the newest state of this design could not be stored, while it could not (#1652): a note stays up until a save gets through. */
@@ -9575,7 +9575,13 @@ export function LayerlingEditor({
     if (!openedMessage || openedMessage.projectId !== projectId || openedMessageSaidRef.current === openedMessage) return;
     const timer = window.setTimeout(() => {
       openedMessageSaidRef.current = openedMessage;
-      setNotice(openedMessage.text, openedMessage.wrong ? "stay" : true);
+      setNotice(
+        openedMessage.text,
+        openedMessage.wrong ? "stay" : true,
+        openedMessage.historyTrimmed
+          ? { label: t("notice.projectHistoryTrimmedOpen"), run: () => openHistoryStepListRef.current() }
+          : null,
+      );
     }, 900);
     return () => window.clearTimeout(timer);
   }, [editorLanguage, openedMessage, projectId, setNotice, shapes]);

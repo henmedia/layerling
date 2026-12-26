@@ -16,10 +16,10 @@ const database = vi.hoisted(() => ({
   stored: new Map<string, { id: string; revision: number; updatedAt: number; lylPackage: Uint8Array }>(),
   maxPutBytes: Infinity,
 }));
-const editorProps = vi.hoisted(() => [] as Array<{ projectId: string | null; projectSaveFailure?: { message: string; at: number; historyTrimmed?: boolean } | null }>);
+const editorProps = vi.hoisted(() => [] as Array<{ projectId: string | null; openedMessage?: { projectId: string; text: string; wrong: boolean; historyTrimmed?: boolean } | null }>);
 
 vi.mock("@/components/LayerlingEditor", () => ({
-  LayerlingEditor: (props: { projectId: string | null; projectSaveFailure?: { message: string; at: number; historyTrimmed?: boolean } | null }) => {
+  LayerlingEditor: (props: { projectId: string | null; openedMessage?: { projectId: string; text: string; wrong: boolean; historyTrimmed?: boolean } | null }) => {
     editorProps.push(props);
     return null;
   },
@@ -255,8 +255,10 @@ describe("Finding 1: trimmed history is announced on open, duplicate and restore
     }, 15_000);
 
     const lastEditor = editorProps[editorProps.length - 1];
-    expect(lastEditor.projectSaveFailure?.historyTrimmed).toBe(true);
-    expect(lastEditor.projectSaveFailure?.message).toMatch(/4 of 8 history steps/);
+    expect(lastEditor.openedMessage?.projectId).toBe(lastEditor.projectId);
+    expect(lastEditor.openedMessage?.wrong).toBe(true);
+    expect(lastEditor.openedMessage?.historyTrimmed).toBe(true);
+    expect(lastEditor.openedMessage?.text).toMatch(/4 of 8 history steps/);
   }, 30_000);
 
   it("tells the user when duplicating a design trims history on save", async () => {

@@ -2298,7 +2298,7 @@ export default function Home() {
     }
   };
   // What an import on this page has to say beyond "done", for the editor it opens: the notice here is hidden behind it.
-  const [openedMessage, setOpenedMessage] = useState<{ projectId: string; text: string; wrong: boolean } | null>(null);
+  const [openedMessage, setOpenedMessage] = useState<{ projectId: string; text: string; wrong: boolean; historyTrimmed?: boolean } | null>(null);
   const [projectSaveFailure, setProjectSaveFailure] = useState<{ message: string; at: number; historyTrimmed?: boolean } | null>(null);
   // Designs whose newest state could not be stored (#1652): the revision that failed, until a newer save gets through. While
   // one is listed, closing or reloading the tab asks first, and the editor keeps a red note up.
@@ -3713,10 +3713,16 @@ export default function Home() {
         .reduce((acc, part) => appendNoticeSentence(acc, part), "");
       setDashboardNotice(message);
       if (ownVersion) {
-        setOpenedMessage({ projectId: project.id, text: appendNoticeSentence(ownVersionText(project, ownVersion), trimmedNotice), wrong: true });
+        if (saved.historyTrimmed) trimmedHistoryToldRef.current.add(project.id);
+        setOpenedMessage({
+          projectId: project.id,
+          text: appendNoticeSentence(ownVersionText(project, ownVersion), trimmedNotice),
+          wrong: true,
+          ...(saved.historyTrimmed ? { historyTrimmed: true } : {}),
+        });
       } else if (trimmedNotice) {
         trimmedHistoryToldRef.current.add(project.id);
-        setProjectSaveFailure({ message: trimmedNotice, at: Date.now(), historyTrimmed: true });
+        setOpenedMessage({ projectId: project.id, text: trimmedNotice, wrong: true, historyTrimmed: true });
       }
       warnOfNewerDesign(project.name, restored.savedWithNewerVersion);
       openEditor(project.id, { allowMissingFromStorage: true });
@@ -5857,7 +5863,7 @@ export default function Home() {
       if (open) {
         if (trimmedNotice) {
           trimmedHistoryToldRef.current.add(placed.id);
-          setProjectSaveFailure({ message: trimmedNotice, at: Date.now(), historyTrimmed: true });
+          setOpenedMessage({ projectId: placed.id, text: trimmedNotice, wrong: true, historyTrimmed: true });
         }
         openEditor(placed.id, { allowMissingFromStorage: true });
       }
