@@ -132,6 +132,11 @@
     },
     "guide": {
       "section": "iconTag"
+    },
+    "image": {
+      "file": "icon-tag-whole-picture.jpg",
+      "width": 1200,
+      "height": 488
     }
   },
   {
@@ -147,6 +152,11 @@
     },
     "guide": {
       "section": "rotating"
+    },
+    "image": {
+      "file": "turn-to-mark.jpg",
+      "width": 1200,
+      "height": 560
     }
   },
   {
@@ -177,6 +187,11 @@
     },
     "guide": {
       "chapter": "measuring"
+    },
+    "image": {
+      "file": "position-boxes.jpg",
+      "width": 1200,
+      "height": 600
     }
   },
   {
@@ -189,6 +204,11 @@
       "en": "In the text shape, percent, currency and degree signs now stand on the right side of their number, and several numbers in one line keep their order, as a browser shows them.\n\nA text you made earlier changes once you edit it.",
       "de": "In der Textform stehen Prozent-, Währungs- und Gradzeichen jetzt auf der richtigen Seite ihrer Zahl, und mehrere Zahlen in einer Zeile behalten ihre Reihenfolge, so wie ein Browser sie zeigt.\n\nEin früher angelegter Text ändert sich, sobald du ihn bearbeitest.",
       "da": "I tekstformen står procent-, valuta- og gradtegn nu på den rigtige side af deres tal, og flere tal på samme linje beholder deres rækkefølge, sådan som en browser viser dem.\n\nEn tekst, du har lavet tidligere, ændrer sig, når du redigerer den."
+    },
+    "image": {
+      "file": "rtl-numbers.jpg",
+      "width": 1200,
+      "height": 538
     }
   },
   {
@@ -204,6 +224,11 @@
     },
     "guide": {
       "section": "cutOut"
+    },
+    "image": {
+      "file": "cut-out-lettering.jpg",
+      "width": 1200,
+      "height": 745
     }
   },
   {
