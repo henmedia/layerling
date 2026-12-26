@@ -3,7 +3,8 @@
 import { ArchiveRestore, ChevronLeft, ChevronRight, CornerLeftUp, Download, FilePlus2, FolderOpen, ListOrdered, LoaderCircle, Pause, Play, RotateCcw, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
-import { markEscapeHandled } from "@/lib/escapeHandled";
+import { modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { pressedKey } from "@/lib/keyPressed";
 import type { EditorHistoryEntry } from "@/lib/editorHistory";
 import type { HistoryStepDescription } from "@/lib/historyStepDescription";
@@ -167,6 +168,20 @@ export function HistoryViewOverlay({
       if (!now || now === document.body) sliderRef.current?.focus({ preventScroll: true });
     }
     hadConfirmRef.current = confirmOpen;
+  }, [confirmOpen]);
+  // Cancel an open delete confirmation on Escape even when focus moved outside the bar (e.g. clicking the 3D view).
+  useEffect(() => {
+    if (!confirmOpen) return;
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || escapeWasHandled(event) || modalHoldsKeys()) return;
+      event.preventDefault();
+      event.stopPropagation();
+      markEscapeHandled(event);
+      setConfirmingSteps(null);
+      setConfirmingDelete(false);
+    };
+    document.addEventListener("keydown", onEscape);
+    return () => document.removeEventListener("keydown", onEscape);
   }, [confirmOpen]);
   const max = Math.max(0, count - 1);
   const position = max > 0 ? `${(index / max) * 100}%` : "100%";

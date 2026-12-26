@@ -3,6 +3,8 @@
 import { ChevronDown, ChevronUp, Download } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
+import { modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 import type { SaveFailureKind } from "@/lib/saveFailureDiagnosis";
 import { useLanguage } from "@/lib/useLanguage";
@@ -59,6 +61,8 @@ export function UnsavedDesignBanner({ unsaved, historyLength, onDeleteHistory, o
   heightRef.current = () => movable.panelRef.current?.offsetHeight ?? 0;
   // Asked before the history goes, as the History view asks.
   const [deleteAsked, setDeleteAsked] = useState(false);
+  const deleteHistoryBtnRef = useRef<HTMLButtonElement>(null);
+  const restoreDeleteFocusRef = useRef(false);
   // What was folded away: the reason, not the wording alone, since the browser's own words fill in a moment later.
   const reason = unsaved.writeRefused ? "writeRefused" : unsaved.kind;
   const [foldedFor, setFoldedFor] = useState<string | null>(null);
@@ -77,6 +81,24 @@ export function UnsavedDesignBanner({ unsaved, historyLength, onDeleteHistory, o
   useEffect(() => {
     if (!canDeleteHistory && deleteAsked) setDeleteAsked(false);
   }, [canDeleteHistory, deleteAsked]);
+  useEffect(() => {
+    if (!deleteAsked || !canDeleteHistory) return;
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || escapeWasHandled(event) || modalHoldsKeys()) return;
+      event.preventDefault();
+      event.stopPropagation();
+      markEscapeHandled(event);
+      restoreDeleteFocusRef.current = true;
+      setDeleteAsked(false);
+    };
+    document.addEventListener("keydown", onEscape);
+    return () => document.removeEventListener("keydown", onEscape);
+  }, [deleteAsked, canDeleteHistory]);
+  useEffect(() => {
+    if (deleteAsked || !restoreDeleteFocusRef.current) return;
+    restoreDeleteFocusRef.current = false;
+    deleteHistoryBtnRef.current?.focus({ preventScroll: true });
+  }, [deleteAsked, canDeleteHistory]);
   const classes = `unsaved-design-banner${folded ? " folded" : ""}${movable.moved ? " floating" : ""}${movable.dragging ? " moving" : ""}`;
 
   if (folded) {
@@ -128,7 +150,7 @@ export function UnsavedDesignBanner({ unsaved, historyLength, onDeleteHistory, o
           <strong id="unsaved-delete-title">{t("historyView.deleteTitle")}</strong>
           <span id="unsaved-delete-body">{t("historyView.deleteBody")}</span>
           <div className="unsaved-design-buttons">
-            <button type="button" autoFocus onClick={() => setDeleteAsked(false)}>{t("common.cancel")}</button>
+            <button type="button" autoFocus onClick={() => { restoreDeleteFocusRef.current = true; setDeleteAsked(false); }}>{t("common.cancel")}</button>
             <button
               type="button"
               className="danger"
@@ -162,6 +184,7 @@ export function UnsavedDesignBanner({ unsaved, historyLength, onDeleteHistory, o
           ) : null}
           {canDeleteHistory ? (
             <button
+              ref={deleteHistoryBtnRef}
               type="button"
               className={onSaveCopy ? "secondary" : undefined}
               data-testid="unsaved-design-delete-history"
