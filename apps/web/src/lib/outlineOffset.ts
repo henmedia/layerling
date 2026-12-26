@@ -16,6 +16,7 @@ import { outlineSketchProfile } from "@/lib/sectionSketch";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { sketchPoseOf } from "@/lib/sketchPlacement";
 import { MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, strokeEdgeChamfer } from "@/lib/sketchStroke";
+import { textHasEdge } from "@/lib/textEdge";
 import { textOffsetAsFill } from "@/lib/textFillChoice";
 import { textKeyringsOf } from "@/lib/textGeometry";
 import { textLogoOf } from "@/lib/textLogo";
@@ -106,13 +107,14 @@ function straightTop(mesh: MeshData, off: number): { triangles: Ring[]; walls: R
   let wallArea = 0;
   let widest = 0;
   const [middle] = mesh.vertices[0];
+  const midY = (low + high) / 2;
   for (const [a, b, c] of mesh.faces) {
     const [ax, ay, az] = mesh.vertices[a];
     const [bx, by, bz] = mesh.vertices[b];
     const [cx, cy, cz] = mesh.vertices[c];
     // Twice the area seen from above; positive runs counter-clockwise in x and z.
     const twice = (bx - ax) * (cz - az) - (bz - az) * (cx - ax);
-    sixVolume += (ay + by + cy - 3 * low) * twice;
+    sixVolume += (ay + by + cy - 3 * midY) * twice;
     if (levels[a] !== 0 && levels[a] === levels[b] && levels[b] === levels[c]) {
       if (levels[a] === 1 && Math.abs(twice) > 1e-10) {
         triangles.push(seenFromAbove([[ax, az], [bx, bz], [cx, cz]], twice));
@@ -151,7 +153,7 @@ function straightTop(mesh: MeshData, off: number): { triangles: Ring[]; walls: R
  * Null for a body that is no straight extrusion of one outline, and when nothing is left of it.
  */
 export function outlineOffsetPlan(runtime: ManifoldToplevel, shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, sideways = false): OutlineOffsetPlan | null {
-  if (!(distance >= MIN_SKETCH_STROKE_WIDTH) || !mayHaveFlatOutline(shape)) return null;
+  if (!(distance >= MIN_SKETCH_STROKE_WIDTH) || !mayHaveFlatOutline(shape) || textHasEdge(shape)) return null;
   const { rotation, rotationX = 0, rotationZ = 0 } = sketchPoseOf(shape);
   const turn = { rotation, rotationX, rotationZ };
   const back = quaternionForShape({ ...shape, ...turn }).invert();
@@ -268,7 +270,7 @@ type Extrude = (profile: SketchProfile, height: number) => Promise<WorkplaneShap
 
 /** A flat body offset through its outline, standing where it stood: an exact body of the grown sketch, or its mesh. */
 export async function outlineOffsetShape(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, sideways = false, extrude: Extrude = cadShapeFromSketchProfile): Promise<WorkplaneShape | null> {
-  if (!mayHaveFlatOutline(shape)) return null;
+  if (!mayHaveFlatOutline(shape) || textHasEdge(shape)) return null;
   const plan = outlineOffsetPlan(await getManifoldRuntime(), shape, distance, shrink, edges, sideways);
   if (!plan) return null;
   const exact = plan.profile ? await extrude(plan.profile, plan.height).catch(() => null) : null;
