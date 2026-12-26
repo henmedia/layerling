@@ -53,7 +53,7 @@ import { DEFAULT_SKETCH_BACKGROUND, DEFAULT_SKETCH_GRID_COLOR, DEFAULT_SKETCH_PL
 import { sketchPartsInFrame } from "@/lib/sketchFrameParts";
 import { closestPointOnSketchSegment, type SketchSegmentPlacement } from "@/lib/sketchPointRefinement";
 import { isChainDrawingTool, isSketchPanGesture, rightClickEndsChain, SKETCH_MANUAL_MAX_ZOOM, SKETCH_MAX_ZOOM, SKETCH_WHEEL_ZOOM_BOOST, SKETCH_MIN_ZOOM, sketchPinchZoomFactor, sketchWheelZoomFactor, zoomSketchViewAt, type SketchView } from "@/lib/sketchPointerControls";
-import { pickTouchTarget, type TouchCandidate } from "@/lib/sketchTouch";
+import { pickTouchTarget, SKETCH_TOUCH_REACH_PX, type TouchCandidate } from "@/lib/sketchTouch";
 import { isSketchPrimitive, sketchPrimitiveGeometry, sketchPrimitiveStartSize, type SketchPrimitive, type SketchPrimitiveOptions } from "@/lib/sketchPrimitives";
 import { groupedContentRanges, meshForShape } from "@/lib/editorMeshCore";
 import { isParametricShapedCylinder, shapedCylinderPlan, shapedOutlineIsRound } from "@/lib/shapedCylinder";
@@ -1267,6 +1267,15 @@ export function SketchWorkspace({
   }, [depth, svgSize.height, svgSize.width, width]);
   // "Keep proportions" (#653): the frame's handles and typed sizes stretch both ways alike, as Shift does on a corner.
   const [keepProportions, setKeepProportions] = useState(false);
+  const [coarsePointer, setCoarsePointer] = useState(() => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches);
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const media = window.matchMedia("(pointer: coarse)");
+    const sync = () => setCoarsePointer(media.matches);
+    sync();
+    media.addEventListener?.("change", sync);
+    return () => media.removeEventListener?.("change", sync);
+  }, []);
   const keepProportionsRef = useRef(false);
   keepProportionsRef.current = keepProportions;
   useEffect(() => {
@@ -4500,6 +4509,11 @@ export function SketchWorkspace({
             const depthLabel = formatDimension(selectedGeometryBounds.depth, workspace.accuracy);
             const widthPill = dimensionPillSize(widthLabel, screenUnit, 18);
             const depthPill = dimensionPillSize(depthLabel, screenUnit, 18);
+            // On touch screens, keep the depth pill at least a finger's reach (24 px) clear of the right handle so
+            // Chromium touch hit-test adjustment does not redirect drags on handle-e into the pill (GP35-66).
+            const depthPillOffset = coarsePointer
+              ? Math.max(34 * screenUnit, handleSize / 2 + SKETCH_TOUCH_REACH_PX.handle * screenUnit + depthPill.width / 2)
+              : 34 * screenUnit;
             return (
               // While a line is picked as the mirror axis (#512) the frame lets the click through to the lines.
               <g className="sketch-geometry-selection" pointerEvents={mirrorPicking || relatePicking ? "none" : undefined}>
@@ -4546,7 +4560,7 @@ export function SketchWorkspace({
                 />
                 {([
                   { axis: "x" as const, label: widthLabel, pill: widthPill, at: { x: selectedGeometryBounds.cx, z: selectedGeometryBounds.minZ - selectionFrameGap - labelOffset } },
-                  { axis: "z" as const, label: depthLabel, pill: depthPill, at: { x: selectedGeometryBounds.maxX + selectionFrameGap + 34 * screenUnit, z: selectedGeometryBounds.cz } },
+                  { axis: "z" as const, label: depthLabel, pill: depthPill, at: { x: selectedGeometryBounds.maxX + selectionFrameGap + depthPillOffset, z: selectedGeometryBounds.cz } },
                 ]).map(({ axis, label, pill, at }) => {
                   const editable = selected?.kind === "multiple" && !selectionLocked;
                   return (
