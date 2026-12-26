@@ -32,7 +32,7 @@ Ce que propose la bibliothèque :
 - **{{ui:library.section.lettering}} :** {{ui:shape.text}}, également selon un arc de cercle ou votre propre courbe, le {{ui:shape.braille}}, le {{ui:shape.nameTag}}, le {{ui:shape.iconTag}} et le {{ui:shape.qrCode}}. Plus dans [Texte](chapter:text).
 - **{{ui:library.section.decorative}} :** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, le {{ui:shape.knurl}} pour les poignées, {{ui:shape.patties}}, une plaque à motif pour pochoirs et tampons, et le {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}} :** la {{ui:shape.ruler}}, qui n'est qu'un outil de mesure et n'apparaît jamais dans une exportation.
-- **{{ui:library.section.architecture}} :** {{ui:shape.archPart}} (en neuf styles pour fenêtres, portes, toits et enseignes), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} et {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}} :** {{ui:shape.archPart}} (en neuf styles pour fenêtres, portes, toits et enseignes), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} et {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}} :** briques à emboîter au pas de tenons habituel, dans toutes les tailles : {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, pentes, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}} ainsi que grandes briques et mini-briques.
 
 Vous obtenez un triangle de deux manières : le {{ui:shape.polygon}} à trois côtés est un triangle isocèle, le "Toit" de Tinkercad, et le {{ui:shape.wedge}} est un triangle rectangle. Les deux sont de véritables prismes triangulaires. Pour un trou triangulaire, copiez la forme, réduisez la taille de la copie, marquez-la comme un trou et alignez-la avec {{ui:editor.tool.centerOnWorkplane}} ou {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centre un {{ui:shape.polygon}} à trois côtés sur son propre centre géométrique plutôt que sur son cadre de délimitation, tandis que {{ui:editor.tool.centerOnWorkplane}} et {{ui:shape.wedge}} utilisent le cadre de délimitation, le plus petit cadre qui entoure la forme, de sorte qu'un carré divisé en deux compte toujours comme un carré entier. La recherche par commande ([[Ctrl]]+[[K]]) trouve également les deux formes sous « triangle », et le polygone sous « toit ». Les propriétés du coin affichent aussi {{ui:prop.wedgeAngle}}, l'angle de sa pente par rapport à la plaque. Saisissez un angle et la hauteur s'adapte pour la même largeur, pratique pour incliner un plan de travail posé sur une face.
@@ -516,6 +516,7 @@ S'adapte aux tenons des briques de construction que vous avez déjà.
 - {{ui:brick.studs}} : {{ui:brick.studs.none}} donne une plaque lisse, {{ui:brick.studs.center}} une plaque décalée. {{ui:brick.hollow}} donne les tubes qui saisissent les tenons du dessous ; désactivé, le dessous est plein comme sur une plaque de base.
 - {{ui:brick.scale}} : {{ui:brick.scale.large}} double tout, {{ui:brick.scale.mini}} divise tout par deux.
 - {{ui:brick.play}} règle l'ajustement à votre imprimante : imprimez d'abord une brique 2 × 2 et essayez-la sur des briques que vous avez. Trop serré, augmentez de 0,05 ; trop lâche, diminuez. {{ui:brick.playForAll}} : {{ui:brick.playForAllHint}}
+- {{ui:workspace.fitTestMake}} : {{ui:brick.fitTestHint}}
 
 Le cadre suit les réglages. Tirer sur le cadre ou saisir une taille prend les tenons et plaques entiers les plus proches, de sorte que la pièce n'est jamais étirée et s'adapte toujours aux autres briques. Imprimez les briques tenons vers le haut, sans supports.
 
@@ -553,6 +554,18 @@ Moitiés et coquilles sont posées côte à côte, prêtes à imprimer ; {{ui:in
 Chaque profilé est un corps exact : vous pouvez arrondir et chanfreiner ses arêtes, et l’export STEP l’écrit comme tel.
 
 ![Les sept profilés côte à côte : I, T, U, Z et L, le rail DIN et le profilé rainuré.](shot:profile-bar)
+
+## Tôle ondulée
+
+{{ui:shape.corrugatedSheet}} sous {{ui:library.section.architecture}} sert de toiture et de bardage pour des maisons, halles et hangars miniatures. {{ui:prop.corrugatedType}} choisit la section : {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} ou {{ui:corrugated.seam}}.
+
+- {{ui:prop.width}} et {{ui:prop.height}} sont les dimensions extérieures de la section, {{ui:prop.length}} suit les ondulations. {{ui:prop.corrugatedThickness}} est l'épaisseur de la tôle elle-même.
+- {{ui:prop.corrugatedPitch}} est la distance d'une crête à la suivante. La largeur contient toujours un nombre entier d'ondes : la tôle est donc construite avec le pas le plus proche qui convient ; la ligne sous le réglage l'indique. Les deux bords finissent à plat : placez deux tôles côte à côte et le motif continue.
+- Les petites ondulations s'impriment à plat. Dressez sur son extrémité une tôle à grandes ondulations, sinon ses crêtes ont besoin de supports.
+
+La tôle est un corps exact : vous pouvez y découper des trous et arrondir ses arêtes, et l'export STEP l'écrit comme tel.
+
+![Les quatre tôles côte à côte : ondulée, trapézoïdale, nervurée et à joint debout.](shot:corrugated-sheet)
 
 ## Cylindre modelable
 

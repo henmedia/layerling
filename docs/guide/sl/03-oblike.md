@@ -32,7 +32,7 @@ Kaj ponuja knjižnica:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, tudi na krožnem loku ali lastni krivulji, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} in {{ui:shape.qrCode}}. Več v poglavju [Besedilo](chapter:besedilo).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} za ročaje, {{ui:shape.patties}}, plošča z vzorcem za šablone in žige, ter {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, ki je samo merilno orodje in se v nobenem izvozu ne pojavi.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (v devetih slogih za okna, vrata, strehe in izveske), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} in {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (v devetih slogih za okna, vrata, strehe in izveske), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} in {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** gradniki z običajnimi čepki v vseh velikostih: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, strešniki, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}} ter veliki in mini gradniki.
 
 Trikotnik dobiš na dva načina: {{ui:shape.polygon}} s tremi stranicami je enakokraki trikotnik, »streha« iz Tinkercada, {{ui:shape.wedge}} pa pravokotni. Oba sta prava trikotna prizma. Za trikotno luknjo oblike kopiraš, kopijo narediš manjšo, jo označiš kot luknjo in jo poravnaš z {{ui:editor.tool.centerOnWorkplane}} ali {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centrira tristrani {{ui:shape.polygon}} na njegovo lastno geometrijsko središče namesto na obdajajočo škatlo, medtem ko {{ui:editor.tool.centerOnWorkplane}} in {{ui:shape.wedge}} uporabljata obdajajočo škatlo, torej najmanjši kvader, ki obdaja obliko; razpolovljen kvadrat zato še vedno velja kot cel kvadrat. Z iskanjem ukazov ([[Ctrl]]+[[K]]) najdeš obe obliki tudi pod »trikotnik«, mnogokotnik pa pod »streha«. Lastnosti klina kažejo tudi {{ui:prop.wedgeAngle}}, kot njegove poševnine glede na ploščo. Vpiši kot in višina se pri enaki širini ustrezno spremeni, kar je priročno za nagib delovne ravnine na ploskvi.
@@ -516,6 +516,7 @@ Ustreza zatičem kock, ki jih že imaš.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} naredi gladko ploščico, {{ui:brick.studs.center}} zamaknjeno ploščico. {{ui:brick.hollow}} da cevke, ki primejo čepke spodaj; ko je izklopljeno, je spodnja stran polna kot pri osnovni plošči.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} podvoji vse, {{ui:brick.scale.mini}} prepolovi.
 - {{ui:brick.play}} prilagodi ujem tvojemu tiskalniku: najprej natisni gradnik 2 × 2 in ga preizkusi na gradnikih, ki jih imaš. Pretesno: povečaj za 0,05; preohlapno: zmanjšaj. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
+- {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 Okvir sledi nastavitvam. Vlečenje okvirja ali vpis velikosti vzame najbližje cele čepke in ploščice, tako da se del nikoli ne raztegne in še naprej ustreza drugim gradnikom. Gradnike tiskaj s čepki navzgor in brez podpor.
 
@@ -553,6 +554,18 @@ Polovici ali lupini stojita druga ob drugi, pripravljeni za tisk; {{ui:inspector
 Vsak profil je natančno telo: njegove robove lahko zaokrožiš in posnameš, izvoz STEP pa ga tako tudi zapiše.
 
 ![Sedem profilov drug ob drugem: I, T, U, Z in L, letev DIN ter utorni profil.](shot:profile-bar)
+
+## Valovita pločevina
+
+{{ui:shape.corrugatedSheet}} v razdelku {{ui:library.section.architecture}} je za strehe in stene modelov hiš, hal in lop. {{ui:prop.corrugatedType}} izbere prerez: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} ali {{ui:corrugated.seam}}.
+
+- {{ui:prop.width}} in {{ui:prop.height}} sta zunanji meri prereza, {{ui:prop.length}} teče vzdolž valov. {{ui:prop.corrugatedThickness}} je debelina same pločevine.
+- {{ui:prop.corrugatedPitch}} je razdalja od enega grebena do naslednjega. Na širino gre vedno celo število, zato se pločevina zgradi z najbližjim razmikom, ki se izide; pokaže ga vrstica pod nastavitvijo. Oba robova se končata ravno: položi dve pločevini eno ob drugo in vzorec teče naprej.
+- Majhni valovi se natisnejo leže. Pločevino z velikimi valovi postavi na konec, sicer grebeni potrebujejo podpore.
+
+Pločevina je natančno telo: vanjo lahko režeš luknje in zaobliš njene robove, izvoz STEP pa jo tako tudi zapiše.
+
+![Štiri pločevine druga ob drugi: val, trapezna, rebrasta in s stoječim zgibom.](shot:corrugated-sheet)
 
 ## Oblikovani valj
 

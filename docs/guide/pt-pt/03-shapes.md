@@ -32,7 +32,7 @@ O que a biblioteca oferece:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, também ao longo de um arco circular ou de uma curva tua, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} e {{ui:shape.qrCode}}. Mais em [Texto](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} para pegas antiderrapantes, {{ui:shape.patties}}, uma placa com um padrão para moldes e carimbos, e a {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, que é apenas uma ferramenta de medição e nunca aparece numa exportação.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (em nove estilos para janelas, portas, telhados e tabuletas), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} e {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (em nove estilos para janelas, portas, telhados e tabuletas), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} e {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** blocos de encaixe com o passo de pinos habitual em todos os tamanhos: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, inclinados, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}} e blocos grandes e mini.
 
 Obténs um triângulo de duas formas: {{ui:shape.polygon}} com três lados é um triângulo isósceles, o «Roof» do Tinkercad, e {{ui:shape.wedge}} é um triângulo retângulo. Ambos são verdadeiros prismas triangulares. Para fazer um furo triangular, copia a forma, torna a cópia mais pequena, marca-a como furo e alinha-a com {{ui:editor.tool.centerOnWorkplane}} ou {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centra um {{ui:shape.polygon}} de três lados no seu próprio centro geométrico em vez da caixa delimitadora, enquanto {{ui:editor.tool.centerOnWorkplane}} e {{ui:shape.wedge}} usam a caixa delimitadora, a caixa mais pequena que envolve a forma, pelo que um quadrado dividido ao meio ainda conta como um quadrado inteiro. A pesquisa de comandos ([[Ctrl]]+[[K]]) também encontra ambas as formas por «triângulo», e o polígono por «telhado». As propriedades da cunha também mostram {{ui:prop.wedgeAngle}}, o ângulo da sua inclinação em relação à placa. Escreve um ângulo e a altura ajusta-se mantendo a mesma largura, o que é útil para definir um plano de trabalho inclinado numa face.
@@ -516,6 +516,7 @@ Encaixa nos pinos das peças de encaixe que já tens.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} faz uma placa lisa, {{ui:brick.studs.center}} uma placa desfasada. {{ui:brick.hollow}} dá os tubos que seguram os pinos de baixo; desligado, a parte de baixo fica maciça como numa placa de base.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} duplica tudo, {{ui:brick.scale.mini}} reduz para metade.
 - {{ui:brick.play}} ajusta o encaixe à sua impressora: imprima primeiro um bloco 2 × 2 e experimente-o em blocos que já tenha. Demasiado apertado: aumente 0,05; demasiado folgado: diminua. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
+- {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 A caixa segue as definições. Arrastar a caixa ou escrever um tamanho escolhe os pinos e placas inteiros mais próximos, pelo que a peça nunca estica e continua a encaixar noutros blocos. Imprima os blocos com os pinos para cima e sem suportes.
 
@@ -553,6 +554,18 @@ Metades e cascas ficam lado a lado, prontas a imprimir; {{ui:inspector.separateP
 Cada perfil é um corpo exato: podes arredondar e chanfrar as suas arestas, e a exportação STEP grava-o assim.
 
 ![Os sete perfis lado a lado: I, T, U, Z e L, a calha DIN e o perfil ranhurado.](shot:profile-bar)
+
+## Chapa ondulada
+
+{{ui:shape.corrugatedSheet}}, em {{ui:library.section.architecture}}, serve para telhados e paredes de casas, pavilhões e barracões em miniatura. {{ui:prop.corrugatedType}} escolhe a secção: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} ou {{ui:corrugated.seam}}.
+
+- {{ui:prop.width}} e {{ui:prop.height}} são as medidas exteriores da secção, {{ui:prop.length}} segue ao longo das ondas. {{ui:prop.corrugatedThickness}} é a espessura da própria chapa.
+- {{ui:prop.corrugatedPitch}} é a distância de uma crista à seguinte. Na largura cabe sempre um número inteiro, por isso a chapa é construída com o passo mais próximo que encaixa; a linha por baixo da definição mostra qual é. As duas margens terminam planas: ponha duas chapas lado a lado e o padrão continua.
+- As ondas pequenas imprimem-se com a chapa deitada. Ponha ao alto, sobre a ponta, uma chapa de ondas grandes; caso contrário as cristas precisam de suportes.
+
+A chapa é um corpo exato: pode cortar furos nela e arredondar as suas arestas, e a exportação STEP grava-a como tal.
+
+![As quatro chapas lado a lado: ondulada, trapezoidal, nervurada e de junta agrafada.](shot:corrugated-sheet)
 
 ## Cilindro moldável
 

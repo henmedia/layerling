@@ -32,7 +32,7 @@ Co oferuje biblioteka:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, także wzdłuż łuku okręgu lub własnej krzywej, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} i {{ui:shape.qrCode}}. Więcej w rozdziale [Tekst](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} na uchwyty, {{ui:shape.patties}}, płytka ze wzorem na szablony i stemple, oraz {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, która jest tylko narzędziem pomiarowym i nigdy nie trafia do eksportu.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (w dziewięciu stylach do okien, drzwi, dachów i szyldów), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} oraz {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (w dziewięciu stylach do okien, drzwi, dachów i szyldów), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} oraz {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** klocki łączone na zwykłych wypustkach w każdym rozmiarze: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, skosy, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}} oraz duże i mini klocki.
 
 Trójkąt dostaniesz na dwa sposoby: {{ui:shape.polygon}} z trzema bokami to trójkąt równoramienny, „Dach” z Tinkercada, a {{ui:shape.wedge}} to trójkąt prostokątny. Oba są prawdziwymi graniastosłupami trójkątnymi. Aby zrobić trójkątny otwór, skopiuj kształt, zmniejsz kopię, oznacz ją jako otwór i wyrównaj przyciskiem {{ui:editor.tool.centerOnWorkplane}} albo {{ui:editor.tool.align}}. {{ui:editor.tool.align}} wyśrodkowuje trzyboczny {{ui:shape.polygon}} względem jego własnego środka geometrycznego, a nie prostopadłościanu otaczającego, natomiast {{ui:editor.tool.centerOnWorkplane}} i {{ui:shape.wedge}} korzystają z prostopadłościanu otaczającego, czyli najmniejszego pudełka mieszczącego kształt, więc przepołowiony kwadrat nadal liczy się jak cały kwadrat. Wyszukiwanie poleceń ([[Ctrl]]+[[K]]) znajduje oba kształty także pod hasłem „trójkąt”, a wielokąt pod hasłem „dach”. Właściwości klina pokazują też {{ui:prop.wedgeAngle}}, kąt jego skosu względem stołu. Wpisz kąt, a wysokość dopasuje się przy tej samej szerokości; przydaje się to do ustawienia płaszczyzny roboczej na ścianie pod kątem.
@@ -516,6 +516,7 @@ Pasuje na wypustki klocków, które już masz.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} daje gładką płytkę, {{ui:brick.studs.center}} przesuniętą płytkę. {{ui:brick.hollow}} daje rurki, które chwytają wypustki poniżej; po wyłączeniu spód jest pełny jak w płycie konstrukcyjnej.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} podwaja wszystko, {{ui:brick.scale.mini}} zmniejsza o połowę.
 - {{ui:brick.play}} dopasowuje pasowanie do twojej drukarki: najpierw wydrukuj klocek 2 × 2 i wypróbuj go na klockach, które masz. Za ciasno: zwiększ o 0,05; za luźno: zmniejsz. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
+- {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 Ramka podąża za ustawieniami. Przeciąganie ramki lub wpisanie rozmiaru wybiera najbliższą pełną liczbę wypustek i płytek, dzięki czemu część nigdy się nie rozciąga i nadal pasuje do innych klocków. Drukuj klocki wypustkami do góry, bez podpór.
 
@@ -553,6 +554,18 @@ Połówki i skorupki stoją obok siebie, gotowe do druku; {{ui:inspector.separat
 Każdy profil jest dokładną bryłą: możesz zaokrąglać i fazować jego krawędzie, a eksport STEP tak go zapisuje.
 
 ![Siedem profili obok siebie: I, T, U, Z i L, szyna DIN oraz profil rowkowy.](shot:profile-bar)
+
+## Blacha falista
+
+{{ui:shape.corrugatedSheet}} w sekcji {{ui:library.section.architecture}} służy na dachy i ściany modeli domów, hal i szop. {{ui:prop.corrugatedType}} wybiera przekrój: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} lub {{ui:corrugated.seam}}.
+
+- {{ui:prop.width}} i {{ui:prop.height}} to zewnętrzne wymiary przekroju, {{ui:prop.length}} biegnie wzdłuż fal. {{ui:prop.corrugatedThickness}} to grubość samej blachy.
+- {{ui:prop.corrugatedPitch}} to odległość od jednego grzbietu do następnego. Na szerokości zawsze mieści się liczba całkowita, więc blacha powstaje z najbliższym pasującym rozstawem; pokazuje go wiersz pod ustawieniem. Oba brzegi kończą się płasko: połóż dwie blachy obok siebie, a wzór biegnie dalej.
+- Małe fale można drukować na leżąco. Blachę o dużych falach postaw na końcu, inaczej grzbiety potrzebują podpór.
+
+Blacha jest dokładną bryłą: możesz wycinać w niej otwory i zaokrąglać jej krawędzie, a eksport STEP zapisuje ją jako taką.
+
+![Cztery blachy obok siebie: fala, trapezowa, żebrowana i na rąbek stojący.](shot:corrugated-sheet)
 
 ## Walec kształtowany
 

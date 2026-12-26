@@ -32,7 +32,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - **{{ui:library.section.lettering}}：** {{ui:shape.text}}，也可沿圓弧或自繪曲線排列，以及 {{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}} 與 {{ui:shape.qrCode}}。更多內容見[文字](chapter:text)。
 - **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、用於握持的 {{ui:shape.knurl}}、{{ui:shape.patties}}（一塊用於鏤空模板和印章的圖案板），以及 {{ui:shape.pictureFrame}}。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}，它只是量測工具，永遠不會出現在匯出檔案中。
-- **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（提供九種風格，用於窗戶、門、屋頂和招牌）、{{ui:shape.houseRoof}}、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.entryStairs}} 和 {{ui:shape.gratingPlatform}}。
+- **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（提供九種風格，用於窗戶、門、屋頂和招牌）、{{ui:shape.houseRoof}}、{{ui:shape.corrugatedSheet}}、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.entryStairs}} 和 {{ui:shape.gratingPlatform}}。
 - **{{ui:library.section.bricks}}：** 採用常見凸點間距的扣合積木，各種尺寸都有： {{ui:brick.entry.plate}}、{{ui:brick.entry.tile}}、{{ui:brick.entry.jumper}}、{{ui:brick.entry.corner}}、{{ui:brick.entry.baseplate}}、{{ui:shape.brick}}、斜坡、{{ui:brick.entry.ridge}}、{{ui:brick.entry.round}}、{{ui:brick.entry.cone}}、{{ui:brick.entry.arch}}、{{ui:brick.entry.steps}}、{{ui:brick.entry.gutter}}、{{ui:brick.entry.pinHole}}，以及大號與迷你積木。
 
 要得到三角形有兩種方式：三邊的 {{ui:shape.polygon}} 是等腰三角形，也就是 Tinkercad 的「Roof」；{{ui:shape.wedge}} 則是直角三角形。兩者都是真正的三角柱。想挖出三角形孔，可複製該形狀、把副本縮小、標記為孔，再用 {{ui:editor.tool.centerOnWorkplane}} 或 {{ui:editor.tool.align}} 對齊。{{ui:editor.tool.align}} 會按三邊 {{ui:shape.polygon}} 自身的幾何中心而非邊界框來置中，而 {{ui:editor.tool.centerOnWorkplane}} 和 {{ui:shape.wedge}} 則使用邊界框，也就是包住形狀的最小方框，所以切掉一半的正方形仍算作完整正方形。命令搜尋（[[Ctrl]]+[[K]]）在「triangle」下也找得到這兩種形狀，在「roof」下則找得到多邊形。楔形的屬性裡還有{{ui:prop.wedgeAngle}}，即其斜面與平台的夾角。輸入一個角度，高度會在寬度不變的情況下隨之改變，便於把面上的工作平面設成一定的傾角。
@@ -516,6 +516,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - {{ui:brick.studs}}：{{ui:brick.studs.none}} 得到平滑板，{{ui:brick.studs.center}} 得到錯位板。{{ui:brick.hollow}} 產生抓住下方凸點的圓管；關閉後底面是實心的，和底板一樣。
 - {{ui:brick.scale}}：{{ui:brick.scale.large}} 把一切放大一倍，{{ui:brick.scale.mini}} 縮小一半。
 - {{ui:brick.play}} 讓配合適應你的印表機：先列印一塊 2 × 2 的磚，在你已有的積木上試一試。太緊就增加 0.05，太鬆就減小。{{ui:brick.playForAll}}：{{ui:brick.playForAllHint}}
+- {{ui:workspace.fitTestMake}}：{{ui:brick.fitTestHint}}
 
 外框跟隨設定。拖曳外框或輸入尺寸會取最接近的整顆凸點和整層薄板，因此零件永遠不會被拉伸，依然適配其他積木。列印時凸點朝上，無需支撐。
 
@@ -553,6 +554,18 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 每種型材都是精確實體：可以為它的邊倒圓和倒角，STEP 匯出也會照樣寫出。
 
 ![並排的七種型材：I、T、U、Z、L、DIN 導軌和帶槽型材。](shot:profile-bar)
+
+## 浪板
+
+{{ui:library.section.architecture}} 中的 {{ui:shape.corrugatedSheet}} 用於模型房屋、廠房和棚屋的屋頂與牆面。{{ui:prop.corrugatedType}} 選擇截面：{{ui:corrugated.wave}}、{{ui:corrugated.trapezoid}}、{{ui:corrugated.rib}} 或 {{ui:corrugated.seam}}。
+
+- {{ui:prop.width}} 和 {{ui:prop.height}} 是截面的外部尺寸，{{ui:prop.length}} 沿波紋方向。{{ui:prop.corrugatedThickness}} 是板材本身的厚度。
+- {{ui:prop.corrugatedPitch}} 是從一個波峰到下一個波峰的距離。寬度內總是容納整數個波，因此板材會以最接近的合適波距產生；設定下方的一行會顯示該值。兩側邊緣都以平面結束：把兩塊板並排放置，圖案就會延續。
+- 小波紋可以平放列印。波紋較大的板請豎立在端面上，否則波峰需要支撐。
+
+此板是精確實體：可以在上面開孔、為邊緣倒圓角，STEP 匯出也會以精確實體寫出。
+
+![四種浪板並排：波浪形、梯形、帶肋和立邊咬合。](shot:corrugated-sheet)
 
 ## 可塑圓柱體
 

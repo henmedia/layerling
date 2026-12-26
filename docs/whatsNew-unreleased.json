@@ -141,6 +141,81 @@
   },
   {
     "title": {
+      "en": "Corrugated sheet for roofs and walls",
+      "de": "Wellblech für Dächer und Wände",
+      "da": "Bølgeplade til tage og vægge"
+    },
+    "body": {
+      "en": "For model houses, halls and sheds there is a new shape under “Houses & building parts”: corrugated sheet as a wave, with trapezoidal ribs, with ribs or with standing seams.\n\nThe edges always end flat, so you can lay several sheets side by side and the pattern runs on. You can cut windows and doors into it and round its edges.",
+      "de": "Für Modellhäuser, Hallen und Schuppen gibt es unter „Häuser & Bauteile“ eine neue Form: Wellblech als Welle, Trapezblech, Rippenblech oder mit Stehfalz.\n\nDie Ränder enden immer flach. So kannst du mehrere Bleche nebeneinanderlegen, und das Muster läuft weiter. Fenster und Türen lassen sich hineinschneiden, Kanten verrunden.",
+      "da": "Til modelhuse, haller og skure er der en ny form under »Huse og husdele«: bølgeplade som bølge, trapezplade, ribbeplade eller med stående fals.\n\nKanterne ender altid fladt, så du kan lægge flere plader ved siden af hinanden, og mønsteret fortsætter. Du kan skære vinduer og døre ud i den og afrunde kanterne."
+    },
+    "guide": {
+      "section": "corrugatedSheet"
+    }
+  },
+  {
+    "title": {
+      "en": "See the lid closed on the box",
+      "de": "Den Deckel geschlossen auf der Box sehen",
+      "da": "Se låget lukket på kassen"
+    },
+    "body": {
+      "en": "“Make lid” can now set the lid closed on the box, so you see how it fits before you print. A screw lid is screwed on, a bayonet lid is locked. With the section view you can look inside.\n\nTo print, untick it and make the lid again. It then lies beside the box as before.",
+      "de": "„Deckel machen“ kann den Deckel jetzt geschlossen auf die Box setzen. So siehst du vor dem Drucken, wie er sitzt. Ein Schraubdeckel ist zugeschraubt, ein Bajonettdeckel verriegelt. Mit der Schnittansicht kannst du hineinsehen.\n\nZum Drucken nimmst du den Haken weg und machst den Deckel neu. Dann liegt er wie bisher neben der Box.",
+      "da": "»Lav låg« kan nu sætte låget lukket på kassen, så du ser, hvordan det passer, før du printer. Et skruelåg er skruet på, et bajonetlåg er låst. Med snitvisningen kan du se indenfor.\n\nTil print fjerner du fluebenet og laver låget igen. Så ligger det ved siden af kassen som før."
+    },
+    "guide": {
+      "section": "lid"
+    }
+  },
+  {
+    "title": {
+      "en": "Slide-in lid: softer clicks on the way",
+      "de": "Schiebedeckel: weicher klicken unterwegs",
+      "da": "Skydelåg: blødere klik undervejs"
+    },
+    "body": {
+      "en": "On a box with compartments, you can now set how firmly the slide-in lid clicks at each divider, apart from the click that keeps the box shut. One bump instead of two wears the dividers less.\n\nThe same bump also keeps the lid from falling out when you open it all the way, even on a box without dividers.",
+      "de": "Bei einer Kiste mit Fächern stellst du jetzt ein, wie fest der Schiebedeckel an jeder Trennwand klickt, getrennt von dem Klick, der die Kiste geschlossen hält. Eine Noppe statt zwei nutzt die Trennwände weniger ab.\n\nDieselbe Noppe verhindert auch, dass der Deckel beim ganz Öffnen herausfällt, auch bei einer Kiste ohne Trennwände.",
+      "da": "På en kasse med rum kan du nu indstille, hvor fast skydelåget klikker ved hver skillevæg, adskilt fra det klik, der holder kassen lukket. Én knop i stedet for to slider mindre på skillevæggene.\n\nDen samme knop forhindrer også, at låget falder ud, når du åbner det helt, også på en kasse uden skillevægge."
+    },
+    "guide": {
+      "section": "lid"
+    }
+  },
+  {
+    "title": {
+      "en": "Building bricks: find the right fit",
+      "de": "Bausteine: die richtige Passung finden",
+      "da": "Byggeklodser: find den rette pasning"
+    },
+    "body": {
+      "en": "A brick's settings have a new button that puts six small test bricks on the plate. Each has another fit, and its number stands on the front.\n\nPrint them, try them on bricks you have, and use the number of the one that holds best for all your bricks.",
+      "de": "In den Einstellungen eines Bausteins gibt es einen neuen Knopf, der sechs kleine Probesteine auf die Platte legt. Jeder hat eine andere Passung, und die Zahl steht vorn drauf.\n\nDruck sie aus, probiere sie an Steinen, die du hast, und nimm die Zahl des Steins, der am besten hält, für alle deine Bausteine.",
+      "da": "I indstillingerne for en byggeklods er der en ny knap, som lægger seks små prøveklodser på pladen. Hver har sin egen pasning, og tallet står på forsiden.\n\nPrint dem, prøv dem på klodser, du har, og brug tallet fra den, der holder bedst, til alle dine klodser."
+    },
+    "guide": {
+      "section": "brick"
+    }
+  },
+  {
+    "title": {
+      "en": "Adapter: just click on the sides",
+      "de": "Adapter: die Seiten einfach anklicken",
+      "da": "Adapter: klik blot på siderne"
+    },
+    "body": {
+      "en": "Until now you chose from a list which sides the adapter joins. With “Click on the sides” you now click on them right on the bodies. That is much easier on tilted or turned bodies.",
+      "de": "Bisher hast du in einer Liste gewählt, welche Seiten der Adapter verbindet. Mit „Seiten anklicken“ klickst du sie jetzt direkt an den Körpern an. Bei schrägen oder gedrehten Körpern ist das viel einfacher.",
+      "da": "Hidtil valgte du på en liste, hvilke sider adapteren forbinder. Med »Klik på siderne« klikker du nu på dem direkte på emnerne. Det er meget lettere på skrå eller drejede emner."
+    },
+    "guide": {
+      "chapter": "solids"
+    }
+  },
+  {
+    "title": {
       "en": "Icon tag: the whole picture as the icon",
       "de": "Symbolschild: das ganze Bild als Symbol",
       "da": "Ikon-tag: hele billedet som ikon"

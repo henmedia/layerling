@@ -32,7 +32,7 @@ Amit a tár kínál:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, körív vagy saját görbe mentén is, a(z) {{ui:shape.braille}}, a(z) {{ui:shape.nameTag}}, a(z) {{ui:shape.iconTag}} és a(z) {{ui:shape.qrCode}}. Bővebben a [Szöveg](chapter:text) fejezetben.
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, a fogantyúkhoz való {{ui:shape.knurl}}, a {{ui:shape.patties}}, egy mintás lap sablonokhoz és bélyegzőkhöz, valamint a {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** a(z) {{ui:shape.ruler}}, amely csak mérőeszköz, és sosem kerül bele egy exportba.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (kilenc stílusban ablakokhoz, ajtókhoz, tetőkhöz és cégérekhez), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} és {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (kilenc stílusban ablakokhoz, ajtókhoz, tetőkhöz és cégérekhez), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} és {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** a szokásos bütyökkiosztású összekapcsolható kockák minden méretben: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, tetőelemek, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}} valamint nagy és mini kockák.
 
 Háromszöget kétféleképpen kapsz: a háromoldalú {{ui:shape.polygon}} egyenlő szárú háromszög, a Tinkercad „Roof” (tető) alakzata, az {{ui:shape.wedge}} pedig derékszögű háromszög. Mindkettő valódi háromszög alapú hasáb. Háromszög alakú lyukhoz másold le az alakzatot, kisebbítsd a másolatot, jelöld lyuknak, és igazítsd a {{ui:editor.tool.centerOnWorkplane}} vagy az {{ui:editor.tool.align}} paranccsal. Az {{ui:editor.tool.align}} a háromoldalú {{ui:shape.polygon}} alakzatot a saját geometriai középpontjára igazítja a befoglaló doboza helyett, míg a {{ui:editor.tool.centerOnWorkplane}} és az {{ui:shape.wedge}} a befoglaló dobozt használja, vagyis az alakzatot körülvevő legkisebb dobozt, így egy félbevágott négyzet is egész négyzetnek számít. A parancskereső ([[Ctrl]]+[[K]]) mindkét alakzatot megtalálja a „háromszög” szóra, a sokszöget pedig a „tető” szóra is. Az ék tulajdonságai a {{ui:prop.wedgeAngle}} értéket is mutatják, a lejtő szögét a tálcához képest. Írj be egy szöget, és a magasság ugyanakkora szélesség mellett hozzáigazodik; ez jól jön, ha egy felületen lévő munkasíkot ferdére akarsz állítani.
@@ -516,6 +516,7 @@ Illeszkedik a már meglévő építőkockáid bütykeire.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} sima lapot ad, {{ui:brick.studs.center}} eltolt lapot. {{ui:brick.hollow}} adja a csöveket, amelyek az alatta lévő bütyköket fogják; kikapcsolva az alsó oldal tömör, mint az alaplapnál.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} mindent megkétszerez, {{ui:brick.scale.mini}} megfelez.
 - {{ui:brick.play}} a nyomtatódhoz igazítja az illesztést: előbb nyomtass egy 2 × 2-es kockát, és próbáld ki a meglévő kockáidon. Túl szoros: emeld 0,05-tel; túl laza: csökkentsd. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
+- {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 A keret követi a beállításokat. A keret húzása vagy egy beírt méret a legközelebbi egész bütyköket és lapokat veszi fel, így az alkatrész sosem nyúlik meg és továbbra is illik más kockákra. A kockákat bütykökkel felfelé nyomtasd, támaszok nélkül.
 
@@ -553,6 +554,18 @@ A {{ui:shape.profileBar}} a {{ui:library.section.basic}} részben egyenes rúd, 
 Minden profil pontos test: az éleit lekerekítheted és letörheted, és a STEP-export is így írja ki.
 
 ![A hét profil egymás mellett: I, T, U, Z és L, a DIN-sín, valamint a hornyolt profil.](shot:profile-bar)
+
+## Hullámlemez
+
+A(z) {{ui:shape.corrugatedSheet}} a(z) {{ui:library.section.architecture}} részben modellházak, csarnokok és fészerek tetejéhez és falához való. A(z) {{ui:prop.corrugatedType}} választja ki a keresztmetszetet: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} vagy {{ui:corrugated.seam}}.
+
+- {{ui:prop.width}} és {{ui:prop.height}} a keresztmetszet külső mérete, a(z) {{ui:prop.length}} a hullámok mentén fut. A(z) {{ui:prop.corrugatedThickness}} magának a lemeznek a vastagsága.
+- A(z) {{ui:prop.corrugatedPitch}} az egyik hullámhegytől a következőig mért távolság. A szélességbe mindig egész szám fér, ezért a lemez a legközelebbi illeszkedő hullámközzel épül; a beállítás alatti sor mutatja. Mindkét széle laposan végződik: tegyél két lemezt egymás mellé, és a minta folytatódik.
+- A kis hullámok fekve nyomtathatók. A nagy hullámú lemezt állítsd a végére, különben a hullámhegyek alá támasz kell.
+
+A lemez pontos test: lyukakat vághatsz bele és lekerekítheted az éleit, a STEP-export pedig így is írja ki.
+
+![A négy lemez egymás mellett: hullám, trapézlemez, bordás és állókorcos.](shot:corrugated-sheet)
 
 ## Formázható henger
 

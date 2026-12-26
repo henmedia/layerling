@@ -1401,6 +1401,24 @@ scenes["profile-bar"] = async (ctx) => {
   await quiet(ctx);
   await ctx.shot("profile-bar");
 };
+// The four corrugated sheets side by side, their section to the viewer; the ribbed one shows its settings (Discussion #2824).
+scenes["corrugated-sheet"] = async (ctx) => {
+  await freshEditor(ctx);
+  const colors = { wave: "#4f9fd0", trapezoid: "#c97b63", rib: "#6fb36f", seam: "#9aa3ab" };
+  const pitches = { wave: 12, trapezoid: 20, rib: 30, seam: 20 };
+  const places = { wave: [-34, -36], trapezoid: [34, -36], rib: [34, 36], seam: [-34, 36] };
+  const ids = [];
+  for (const [type, [x, z]] of Object.entries(places)) {
+    ids.push(await create(ctx, { kind: "corrugatedSheet", corrugatedType: type, height: 5, corrugatedPitch: pitches[type], x, z, color: colors[type] }));
+  }
+  await ctx.wait(3000);
+  await select(ctx, ids);
+  await frameSelection(ctx);
+  await select(ctx, [ids[2]]);
+  await ctx.reveal(ctx.t("prop.corrugatedPitch"));
+  await quiet(ctx);
+  await ctx.shot("corrugated-sheet");
+};
 // A dome, a dish, a ring and a bean out of the one shape (Discussion #3065).
 scenes["shaped-cylinder"] = async (ctx) => {
   await freshEditor(ctx);

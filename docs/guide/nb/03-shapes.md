@@ -32,7 +32,7 @@ Dette tilbyr biblioteket:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, også langs en sirkelbue eller din egen kurve, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} og {{ui:shape.qrCode}}. Mer i [Tekst](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} for grep, {{ui:shape.patties}}, en plate med mønster til sjablonger og stempler, og {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, som bare er et måleverktøy og aldri kommer med i en eksport.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i ni stiler for vinduer, dører, tak og skilt), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} og {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i ni stiler for vinduer, dører, tak og skilt), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} og {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** byggeklosser med de vanlige knottene i alle størrelser: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, skråklosser, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}} samt store og mini-klosser.
 
 Du får en trekant på to måter: {{ui:shape.polygon}} med tre sider er en likebeint trekant, Tinkercads «Roof», og {{ui:shape.wedge}} er en rettvinklet trekant. Begge er ekte trekantede prismer. For å lage et trekantet hull kopierer du formen, gjør kopien mindre, merker den som et hull og justerer den med {{ui:editor.tool.centerOnWorkplane}} eller {{ui:editor.tool.align}}. {{ui:editor.tool.align}} sentrerer et tresidet {{ui:shape.polygon}} på sitt eget geometriske sentrum i stedet for den omsluttende boksen, mens {{ui:editor.tool.centerOnWorkplane}} og {{ui:shape.wedge}} bruker den omsluttende boksen, den minste boksen som omslutter formen, slik at et halvert kvadrat fortsatt teller som et helt kvadrat. Kommandosøket ([[Ctrl]]+[[K]]) finner også begge formene under «triangle», og polygonet under «roof». Egenskapene til kilen viser også {{ui:prop.wedgeAngle}}, vinkelen skråflaten danner mot platen. Skriv inn en vinkel, så endrer høyden seg til å passe ved samme bredde, noe som er praktisk når du vil sette et flatearbeidsplan i en bestemt vinkel.
@@ -516,6 +516,7 @@ Passer på knottene til byggeklossene du allerede har.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} gir en flis, {{ui:brick.studs.center}} en forskjøvet plate. {{ui:brick.hollow}} gir rørene som griper knottene under; slått av er undersiden massiv som på en grunnplate.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} dobler alt, {{ui:brick.scale.mini}} halverer det.
 - {{ui:brick.play}} tilpasser pasningen til skriveren din: Skriv først ut en 2 × 2-kloss og prøv den på klosser du har. For stram: øk med 0,05; for løs: senk. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
+- {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 Rammen følger innstillingene. Drar du i rammen eller skriver inn en størrelse, tar delen nærmeste hele knotter og plater, så den aldri strekkes og fortsatt passer på andre klosser. Skriv ut klosser med knottene opp og uten støtter.
 
@@ -553,6 +554,18 @@ Halvdeler og skall står side ved side, klare for utskrift; {{ui:inspector.separ
 Hver profil er et eksakt legeme: du kan avrunde og avfase kantene, og STEP-eksporten skriver den som det.
 
 ![De sju profilene side om side: I, T, U, Z og L, DIN-skinnen og sporprofilen.](shot:profile-bar)
+
+## Bølgeplate
+
+{{ui:shape.corrugatedSheet}} under {{ui:library.section.architecture}} er til tak og vegger på modellhus, haller og skur. {{ui:prop.corrugatedType}} velger tverrsnittet: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} eller {{ui:corrugated.seam}}.
+
+- {{ui:prop.width}} og {{ui:prop.height}} er de ytre målene på tverrsnittet, {{ui:prop.length}} går langs bølgene. {{ui:prop.corrugatedThickness}} er tykkelsen på selve platen.
+- {{ui:prop.corrugatedPitch}} er avstanden fra den ene bølgetoppen til den neste. Det er alltid plass til et helt antall over bredden, så platen bygges med den nærmeste avstanden som passer; linjen under innstillingen viser den. Begge kantene ender flatt: legg to plater side om side, og mønsteret fortsetter.
+- Små bølger kan skrives ut liggende. Still en plate med store bølger på høykant, på enden, ellers trenger bølgetoppene støtte.
+
+Platen er et eksakt legeme: du kan skjære hull i den og avrunde kantene, og STEP-eksporten skriver den som det.
+
+![De fire bølgeplatene side om side: bølge, trapesplate, ribbeplate og stående fals.](shot:corrugated-sheet)
 
 ## Formbar sylinder
 

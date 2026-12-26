@@ -30,6 +30,7 @@ import { createPortGeometry } from "@/lib/portGeometry";
 import { createLoftGeometry } from "@/lib/loftGeometry";
 import { createArrowGeometry } from "@/lib/arrowShape";
 import { createProfileBarGeometry } from "@/lib/profileBar";
+import { createCorrugatedSheetGeometry } from "@/lib/corrugatedSheet";
 import { createScrewHoleGeometry } from "@/lib/screwHoleGeometry";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
 import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
@@ -642,6 +643,15 @@ describe("palette icons", () => {
       azimuth: 32,
       elevation: 22,
       build: () => createProfileBarGeometry({ width: 20, height: 20, depth: 34, profileBarType: "i", profileBarWeb: 4, profileBarFlange: 4, profileBarRadius: 1.5 }),
+    });
+    render({
+      // A piece of corrugated iron seen from its end, few and high waves so they still read at icon size (Discussion #2824).
+      name: "apps/web/public/assets/editor/shape-icons-gray/corrugatedSheet.png",
+      height: 7,
+      lay: false,
+      azimuth: 28,
+      elevation: 30,
+      build: () => createCorrugatedSheetGeometry({ width: 36, height: 7, depth: 30, corrugatedType: "wave", corrugatedThickness: 1.8, corrugatedPitch: 12 }),
     });
     render({
       // A post with its hole and four gussets, from above so the hole shows.

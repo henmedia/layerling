@@ -2,7 +2,7 @@
 
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
-import { Check, LoaderCircle, X } from "lucide-react";
+import { Check, LoaderCircle, MousePointerClick, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { ADAPTER_INSIDES, ADAPTER_LIMITS, ADAPTER_SIDES, type AdapterOptions, type AdapterSide, type AdapterSideChoice } from "@/lib/adapterOptions";
 import { t } from "@/lib/i18n";
@@ -11,26 +11,31 @@ import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 /**
  * Adapter: which side of each of the two bodies it goes to, what it is like inside and how its walls run. The preview in the
- * viewport shows it as it would come out; `found` are the sides taken where they are left to it.
+ * viewport shows it as it would come out; `found` are the sides taken where they are left to it. While `picking`, a click on
+ * either body in the viewport sets its side, as its list does.
  */
 export function AdapterPanel({
   names,
   settings,
   found,
+  picking,
   workspace,
   busy,
   error,
   onChange,
+  onPicking,
   onApply,
   onCancel,
 }: {
   names: readonly [string, string];
   settings: AdapterOptions;
   found: readonly [AdapterSide, AdapterSide] | null;
+  picking: boolean;
   workspace: WorkplaneWorkspaceSettings;
   busy: boolean;
   error: string | null;
   onChange: (patch: Partial<AdapterOptions>) => void;
+  onPicking: (picking: boolean) => void;
   onApply: () => void;
   onCancel: () => void;
 }) {
@@ -116,6 +121,15 @@ export function AdapterPanel({
         onChange={(value) => onChange({ reach: value })}
       />
       <span className="shell-openings-summary">{t("adapter.reachHint")}</span>
+
+      <div className="edge-modifier-field shell-openings adapter-pick">
+        <div className="shell-opening-options">
+          <button type="button" className={picking ? "active" : ""} aria-pressed={picking} disabled={busy} onClick={() => onPicking(!picking)}>
+            <MousePointerClick size={16} aria-hidden="true" />{t("adapter.pick")}
+          </button>
+        </div>
+        {picking ? <span className="cable-channel-picking" role="status">{t("adapter.pickNow")}</span> : null}
+      </div>
 
       {(["sideA", "sideB"] as const).map((key, index) => (
         <label key={key} className="edge-modifier-field">

@@ -32,7 +32,7 @@ Wat de bibliotheek te bieden heeft:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, ook langs een cirkelboog of een eigen curve, {{ui:shape.braille}}, het {{ui:shape.nameTag}}, het {{ui:shape.iconTag}} en de {{ui:shape.qrCode}}. Meer in [Tekst](chapter:tekst).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, de {{ui:shape.knurl}} voor handgrepen, {{ui:shape.patties}}, een plaat met een patroon voor sjablonen en stempels, en de {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** de {{ui:shape.ruler}}, die alleen een meetinstrument is en nooit in een export terechtkomt.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in negen stijlen voor ramen, deuren, daken en uithangborden), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} en {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in negen stijlen voor ramen, deuren, daken en uithangborden), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} en {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** klembouwstenen met de gangbare noppenmaat in elke grootte: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, dakpannen, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}}, en grote en ministenen.
 
 Een driehoek krijg je op twee manieren: de {{ui:shape.polygon}} met drie zijden is een gelijkbenige driehoek, het "Roof" van Tinkercad, en de {{ui:shape.wedge}} is een rechthoekige driehoek. Beide zijn echte driehoekige prisma's. Voor een driehoekig gat kopieer je de vorm, maak je de kopie kleiner, markeer je hem als gat en lijn je hem uit met {{ui:editor.tool.centerOnWorkplane}} of {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centreert een driezijdige {{ui:shape.polygon}} op zijn eigen geometrische middelpunt in plaats van de omhullende doos, terwijl {{ui:editor.tool.centerOnWorkplane}} en {{ui:shape.wedge}} de omhullende doos gebruiken, de kleinste doos waar de vorm in past, dus een gehalveerd vierkant telt nog steeds als een heel vierkant. Opdrachten zoeken ([[Ctrl]]+[[K]]) vindt beide vormen ook onder "driehoek", en de veelhoek onder "dak". In de eigenschappen van de wig staat ook {{ui:prop.wedgeAngle}}, de hoek van de schuine kant ten opzichte van de plaat. Typ een hoek en de hoogte past zich aan bij dezelfde breedte, handig om een werkvlak op een vlak schuin te zetten.
@@ -515,6 +515,7 @@ Past op de noppen van de bouwstenen die je al hebt.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} geeft een tegel, {{ui:brick.studs.center}} een verspringplaat. {{ui:brick.hollow}} geeft de buisjes die de noppen eronder vasthouden; uitgeschakeld is de onderkant dicht, zoals bij een grondplaat.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} verdubbelt alles, {{ui:brick.scale.mini}} halveert het.
 - {{ui:brick.play}} stelt de passing af op je printer: print eerst een steen van 2 × 2 en probeer hem op stenen die je hebt. Te vast: 0,05 hoger; te los: lager. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
+- {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 Het kader volgt de instellingen. Aan het kader trekken of een getypte maat neemt de dichtstbijzijnde hele noppen en plaatjes, zodat het onderdeel nooit wordt uitgerekt en op andere stenen blijft passen. Print stenen met de noppen omhoog, zonder ondersteuning.
 
@@ -552,6 +553,18 @@ Helften en schalen staan naast elkaar, klaar om te printen; {{ui:inspector.separ
 Elk profiel is een exact lichaam: je kunt de randen afronden en afschuinen, en de STEP-export schrijft het ook zo weg.
 
 ![De zeven profielen naast elkaar: I, T, U, Z en L, de DIN-rail en het sleufprofiel.](shot:profile-bar)
+
+## Golfplaat
+
+{{ui:shape.corrugatedSheet}} onder {{ui:library.section.architecture}} is voor daken en wanden van modelhuizen, hallen en schuren. Met {{ui:prop.corrugatedType}} kies je de doorsnede: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} of {{ui:corrugated.seam}}.
+
+- {{ui:prop.width}} en {{ui:prop.height}} zijn de buitenmaten van de doorsnede, {{ui:prop.length}} loopt langs de golven. {{ui:prop.corrugatedThickness}} is de dikte van de plaat zelf.
+- {{ui:prop.corrugatedPitch}} is de afstand van de ene golftop tot de volgende. Over de breedte past altijd een heel aantal, daarom wordt de plaat gebouwd met de dichtstbijzijnde afstand die past; de regel onder de instelling toont die. Beide randen eindigen vlak: leg twee platen naast elkaar en het patroon loopt door.
+- Kleine golven print je liggend. Zet een plaat met grote golven op zijn kopse kant, anders hebben de golven steun nodig.
+
+De plaat is een exact lichaam: je kunt er gaten in snijden en de randen afronden, en de STEP-export schrijft hem ook zo.
+
+![De vier golfplaten naast elkaar: golf, trapeziumplaat, ribbenplaat en felsnaad.](shot:corrugated-sheet)
 
 ## Vormbare cilinder
 

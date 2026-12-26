@@ -32,7 +32,7 @@ Kütüphanenin sundukları:
 - **{{ui:library.section.lettering}}:** dairesel bir yay ya da kendi eğriniz boyunca da yerleştirilebilen {{ui:shape.text}}, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} ve {{ui:shape.qrCode}}. Ayrıntılar için bkz. [Metin](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, tutamak yüzeyleri için {{ui:shape.knurl}}, şablonlar ile damgalar için desenli bir plaka olan {{ui:shape.patties}} ve {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** yalnızca bir ölçüm aracı olan ve dışa aktarımlarda asla yer almayan {{ui:shape.ruler}}.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (pencereler, kapılar, çatılar ve tabelalar için dokuz üslupta), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} ve {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (pencereler, kapılar, çatılar ve tabelalar için dokuz üslupta), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} ve {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** olağan çıkıntı aralığındaki geçmeli bloklar, her boyutta: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, eğimli bloklar, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}} ile büyük ve mini bloklar.
 
 Üçgen elde etmenin iki yolu vardır: üç kenarlı {{ui:shape.polygon}} bir ikizkenar üçgendir — Tinkercad'deki "Roof" gibi — ve {{ui:shape.wedge}} bir dik üçgendir. İkisi de gerçek üçgen prizmadır. Üçgen bir delik için şekli kopyalayın, kopyayı küçültün, delik olarak işaretleyin ve {{ui:editor.tool.centerOnWorkplane}} veya {{ui:editor.tool.align}} ile hizalayın. {{ui:editor.tool.align}}, üç kenarlı bir {{ui:shape.polygon}} şeklini sınır kutusu yerine kendi geometrik merkezine göre ortalar; {{ui:editor.tool.centerOnWorkplane}} ve {{ui:shape.wedge}} ise şeklin sınır kutusunu — yani onu çevreleyen en küçük kutuyu — kullanır, bu nedenle ikiye bölünmüş bir kare hâlâ tam bir kare olarak hesaplanır. Komut araması ([[Ctrl]]+[[K]]) da her iki şekli "üçgen" ("triangle"), çokgeni ise "çatı" ("roof") aramalarında bulur. Takozun özelliklerinde eğimin plakaya göre açısı olan {{ui:prop.wedgeAngle}} da yer alır. Bir açı girdiğinizde genişlik aynı kalarak yükseklik buna uyacak biçimde değişir; bu da eğimli bir yüzey çalışma düzlemi ayarlamak için kullanışlıdır.
@@ -516,6 +516,7 @@ Zaten sahip olduğunuz yapı taşlarının çıkıntılarına uyar.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} düz plaka, {{ui:brick.studs.center}} kaydırılmış plaka verir. {{ui:brick.hollow}}, alttaki çıkıntıları kavrayan tüpleri verir; kapatılınca alt yüz taban plakasındaki gibi dolu olur.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} her şeyi iki katına çıkarır, {{ui:brick.scale.mini}} yarıya indirir.
 - {{ui:brick.play}} geçmeyi yazıcınıza göre ayarlar: önce 2 × 2 bir blok yazdırın ve elinizdeki bloklarda deneyin. Çok sıkıysa 0,05 artırın; çok gevşekse azaltın. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
+- {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 Çerçeve ayarları izler. Çerçeveyi sürüklemek veya bir boyut yazmak en yakın tam çıkıntı ve plaka sayısını alır; böylece parça hiçbir zaman uzatılmaz ve diğer bloklara oturmaya devam eder. Blokları çıkıntılar yukarıda, destek olmadan yazdırın.
 
@@ -553,6 +554,18 @@ Yarımlar ve kabuklar yazdırılmaya hazır yan yana durur; {{ui:inspector.separ
 Her profil kesin bir gövdedir: kenarlarını yuvarlatabilir ve pah kırabilirsiniz, STEP dışa aktarımı da onu böyle yazar.
 
 ![Yan yana yedi profil: I, T, U, Z ve L, DIN rayı ile kanallı profil.](shot:profile-bar)
+
+## Oluklu sac
+
+{{ui:library.section.architecture}} altındaki {{ui:shape.corrugatedSheet}}, model evlerin, hangarların ve barakaların çatıları ve duvarları içindir. {{ui:prop.corrugatedType}} kesiti seçer: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} veya {{ui:corrugated.seam}}.
+
+- {{ui:prop.width}} ve {{ui:prop.height}} kesitin dış ölçüleridir, {{ui:prop.length}} dalgalar boyunca uzanır. {{ui:prop.corrugatedThickness}} sacın kendi kalınlığıdır.
+- {{ui:prop.corrugatedPitch}} bir tepeden sonrakine olan mesafedir. Genişliğe her zaman tam sayıda dalga sığar, bu yüzden sac uyan en yakın aralıkla oluşturulur; ayarın altındaki satır bunu gösterir. İki kenar da düz biter: iki sacı yan yana koyun, desen devam eder.
+- Küçük dalgalar yatık yazdırılır. Büyük dalgalı bir sacı ucunun üzerine dikin, yoksa tepelere destek gerekir.
+
+Sac kesin bir gövdedir: içine delik açabilir ve kenarlarını yuvarlatabilirsiniz, STEP dışa aktarımı da onu böyle yazar.
+
+![Dört sac yan yana: dalgalı, trapez, nervürlü ve kenetli.](shot:corrugated-sheet)
 
 ## Şekillendirilebilir silindir
 

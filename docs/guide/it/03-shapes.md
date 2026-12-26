@@ -32,7 +32,7 @@ La libreria contiene:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, anche disposto lungo un arco circolare o una curva propria, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} e {{ui:shape.qrCode}}. Altre informazioni in [Testo](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} per le impugnature, {{ui:shape.patties}}, una piastra a motivo per stencil e timbri, e la {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, che è solo uno strumento di misura e non compare mai nelle esportazioni.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in nove stili per finestre, porte, tetti e insegne), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} e {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in nove stili per finestre, porte, tetti e insegne), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} e {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** mattoncini a incastro con il passo dei bottoncini più comune, in ogni misura: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, spioventi, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}} e mattoncini grandi e mini.
 
 Puoi ottenere un triangolo in due modi: {{ui:shape.polygon}} con tre lati crea un triangolo isoscele, il “Tetto” di Tinkercad; {{ui:shape.wedge}} crea invece un triangolo rettangolo. Entrambi sono veri prismi triangolari. Per creare un foro triangolare, duplica la forma, rimpicciolisci la copia, impostala come foro e allineala con {{ui:editor.tool.centerOnWorkplane}} o {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centra un {{ui:shape.polygon}} a tre lati sul suo centro geometrico anziché sul riquadro d’ingombro, mentre {{ui:editor.tool.centerOnWorkplane}} e {{ui:shape.wedge}} usano il riquadro d’ingombro, cioè il più piccolo parallelepipedo che contiene la forma; perciò anche un quadrato tagliato a metà viene considerato un quadrato intero. La ricerca dei comandi ([[Ctrl]]+[[K]]) trova entrambe le forme anche cercando “triangolo”, e il poligono cercando “tetto”. Le proprietà del cuneo mostrano anche {{ui:prop.wedgeAngle}}, l'angolo della sua pendenza rispetto al piatto. Digita un angolo e l'altezza cambia di conseguenza a parità di larghezza, utile per inclinare un piano di lavoro su una faccia.
@@ -516,6 +516,7 @@ Si incastra sui bottoncini dei mattoncini da costruzione che hai già.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} dà una piastrella, {{ui:brick.studs.center}} una piastra sfalsata. {{ui:brick.hollow}} dà i tubi che stringono i bottoncini sottostanti; se è disattivato, il lato inferiore è pieno come in una piastra di base.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} raddoppia tutto, {{ui:brick.scale.mini}} lo dimezza.
 - {{ui:brick.play}} regola l'incastro sulla tua stampante: stampa prima un mattoncino 2 × 2 e provalo su mattoncini che hai già. Troppo stretto: aumentalo di 0,05; troppo largo: diminuiscilo. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
+- {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 Il riquadro segue le impostazioni. Trascinando il riquadro o digitando una misura il pezzo prende i bottoncini e le piastre interi più vicini, così non si stira mai e continua a incastrarsi sugli altri mattoncini. Stampa i mattoncini con i bottoncini verso l'alto, senza supporti.
 
@@ -553,6 +554,18 @@ Metà e gusci stanno affiancati, pronti per la stampa; {{ui:inspector.separatePa
 Ogni profilo è un corpo esatto: puoi raccordarne e smussarne gli spigoli, e l’esportazione STEP lo scrive come tale.
 
 ![I sette profili affiancati: I, T, U, Z e L, la guida DIN e il profilo scanalato.](shot:profile-bar)
+
+## Lamiera ondulata
+
+{{ui:shape.corrugatedSheet}} in {{ui:library.section.architecture}} serve per tetti e pareti di case, capannoni e rimesse in miniatura. {{ui:prop.corrugatedType}} sceglie la sezione: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} o {{ui:corrugated.seam}}.
+
+- {{ui:prop.width}} e {{ui:prop.height}} sono le misure esterne della sezione, {{ui:prop.length}} corre lungo le onde. {{ui:prop.corrugatedThickness}} è lo spessore della lamiera stessa.
+- {{ui:prop.corrugatedPitch}} è la distanza da una cresta alla successiva. Nella larghezza ce ne sta sempre un numero intero, quindi la lamiera viene costruita con il passo più vicino che ci sta; la riga sotto l'impostazione lo mostra. I due bordi finiscono piatti: metti due lamiere fianco a fianco e il motivo continua.
+- Le onde piccole si stampano in piano. Metti in piedi, su un'estremità, una lamiera con onde grandi, altrimenti le creste hanno bisogno di supporti.
+
+La lamiera è un corpo esatto: puoi tagliarvi dei fori e raccordare i suoi spigoli, e l'esportazione STEP la scrive come tale.
+
+![Le quattro lamiere fianco a fianco: ondulata, grecata, nervata e aggraffata.](shot:corrugated-sheet)
 
 ## Cilindro modellabile
 

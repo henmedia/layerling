@@ -32,7 +32,7 @@ Was die Bibliothek bietet:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, auch auf einem Kreisbogen oder einer eigenen Kurve, {{ui:shape.braille}}, das {{ui:shape.nameTag}}, das {{ui:shape.iconTag}} und der {{ui:shape.qrCode}}. Mehr im Kapitel [Text](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, die {{ui:shape.knurl}} für Griffe, {{ui:shape.patties}}, eine Platte mit Muster für Schablonen und Stempel, und der {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** das {{ui:shape.ruler}}, das nur ein Messwerkzeug ist und in keinem Export auftaucht.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in neun Stilen für Fenster, Türen, Dächer und Schilder), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} und {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in neun Stilen für Fenster, Türen, Dächer und Schilder), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} und {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** Klemmbausteine im üblichen Noppenmaß in jeder Größe: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, Dachsteine, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}} sowie große und Mini-Steine.
 
 Ein Dreieck bekommst du auf zwei Wegen: Der {{ui:shape.polygon}} mit drei Seiten ist ein gleichschenkliges Dreieck, das „Dach“ aus Tinkercad, der {{ui:shape.wedge}} ein rechtwinkliges. Beide sind echte Dreiecksprismen. Für ein dreieckiges Loch kopierst du die Form, machst die Kopie kleiner, markierst sie als Aussparung und richtest sie mit {{ui:editor.tool.centerOnWorkplane}} oder {{ui:editor.tool.align}} aus. {{ui:editor.tool.align}} zentriert einen dreiseitigen {{ui:shape.polygon}} auf seinen eigenen geometrischen Mittelpunkt statt auf den Umgrenzungskasten, während {{ui:editor.tool.centerOnWorkplane}} und der {{ui:shape.wedge}} den Umgrenzungskasten nutzen, also den kleinsten Quader, der die Form umschließt; ein halbiertes Quadrat gilt deshalb weiter als ganzes Quadrat. Mit der Befehlssuche ([[Strg]]+[[K]]) findest du beide Formen auch unter „Dreieck“ und den {{ui:shape.polygon}} unter „Dach“. In den Eigenschaften des Keils steht außerdem {{ui:prop.wedgeAngle}}, der Winkel seiner Schräge zur Platte. Tippst du einen Winkel ein, ändert sich die Höhe passend bei gleicher Breite. Das hilft, wenn du eine Arbeitsebene auf einer Fläche schräg stellen willst.
@@ -515,6 +515,7 @@ Passt auf die Noppen von Klemmbausteinen, die du schon hast.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} ergibt eine Fliese, {{ui:brick.studs.center}} eine Versatzplatte. {{ui:brick.hollow}} gibt die Röhren, die die Noppen darunter halten; ausgeschaltet ist die Unterseite voll wie bei einer Grundplatte.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} verdoppelt alles, {{ui:brick.scale.mini}} halbiert es.
 - {{ui:brick.play}} stellt die Passung auf deinen Drucker ein: Drucke zuerst einen 2 × 2-Stein und probiere ihn an Steinen, die du hast. Zu fest: um 0,05 erhöhen; zu locker: senken. {{ui:brick.playForAll}} setzt den gefundenen Wert bei allen Bausteinen im Entwurf ein, und neue Steine fangen damit an, auch in neuen Entwürfen. Gesperrte Steine und Steine in Gruppen behalten ihre Passung.
+- {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 Der Rahmen folgt den Einstellungen. Ziehen am Rahmen oder eine getippte Größe nimmt die nächsten ganzen Noppen und Platten: Das Teil wird nie verzerrt und passt weiter auf andere Steine. Steine mit den Noppen nach oben drucken, ohne Stützen.
 
@@ -552,6 +553,18 @@ Hälften und Schalen stehen druckfertig nebeneinander; {{ui:inspector.separatePa
 Jedes Profil ist ein exakter Körper: Du kannst seine Kanten verrunden und fasen, und der STEP-Export schreibt es als solchen.
 
 ![Die sieben Profile nebeneinander: I, T, U, Z und L, die Hutschiene und das Nutprofil.](shot:profile-bar)
+
+## Wellblech
+
+{{ui:shape.corrugatedSheet}} unter {{ui:library.section.architecture}} ist für Dächer und Wände von Modellhäusern, Hallen und Schuppen. Unter {{ui:prop.corrugatedType}} wählst du den Querschnitt: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} oder {{ui:corrugated.seam}}.
+
+- {{ui:prop.width}} und {{ui:prop.height}} sind die Außenmaße des Querschnitts, {{ui:prop.length}} läuft entlang der Wellen. {{ui:prop.corrugatedThickness}} ist die Dicke des Blechs selbst.
+- {{ui:prop.corrugatedPitch}} ist der Abstand von einer Welle zur nächsten. Über die Breite passt immer eine ganze Zahl, deshalb wird das Blech mit dem nächstliegenden passenden Abstand gebaut; die Zeile unter der Einstellung zeigt ihn. Beide Ränder enden flach: Leg zwei Bleche nebeneinander, und das Muster läuft weiter.
+- Kleine Wellen lassen sich liegend drucken. Stell ein Blech mit großen Wellen auf die Stirnseite, sonst brauchen die Wellen Stützen.
+
+Das Blech ist ein exakter Körper: Du kannst Löcher hineinschneiden und seine Kanten verrunden, und der STEP-Export schreibt es als solchen.
+
+![Die vier Wellbleche nebeneinander: Welle, Trapezblech, Rippenblech und Stehfalz.](shot:corrugated-sheet)
 
 ## Formbarer Zylinder
 

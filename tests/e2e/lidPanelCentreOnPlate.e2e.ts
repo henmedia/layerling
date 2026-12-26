@@ -39,6 +39,7 @@ function mount(settings: Partial<LidOptions> = {}, replaces = false) {
   return container;
 }
 
+const onBox = (panel: HTMLElement) => panel.querySelector<HTMLInputElement>("[data-testid=lid-place-on-box]")!;
 const centre = (panel: HTMLElement) => panel.querySelector<HTMLInputElement>("[data-testid=lid-centre-on-plate]")!;
 const turnHint = (panel: HTMLElement) => panel.querySelector("[data-testid=lid-hinge-turn-hint]");
 const text = (panel: HTMLElement) => panel.textContent ?? "";
@@ -71,5 +72,18 @@ describe("the lid's panel: middle of the plate and the hinge's half turn", () =>
     expect(centre(changed).disabled).toBe(true);
     expect(centre(changed).checked).toBe(false);
     expect(text(changed)).not.toContain("move together into the middle");
+  });
+
+  it("offers to set the lid on the box, off to begin with, also for a lid that is there already (Discussion #3069)", () => {
+    const fresh = mount({ hinge: true, hingeSide: "back" });
+    expect(onBox(fresh).checked).toBe(false);
+    expect(text(fresh)).not.toContain("stay beside the box");
+    act(() => root?.unmount());
+    // Set on the box, the lid is not turned with its hinge, and the panel does not say so.
+    const ticked = mount({ hinge: true, hingeSide: "back", placeOnBox: true }, true);
+    expect(onBox(ticked).checked).toBe(true);
+    expect(onBox(ticked).disabled).toBe(false);
+    expect(text(ticked)).toContain("stay beside the box");
+    expect(turnHint(ticked)).toBeNull();
   });
 });

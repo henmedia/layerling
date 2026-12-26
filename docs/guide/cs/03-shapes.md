@@ -32,7 +32,7 @@ Knihovna nabízí:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, i po oblouku nebo po vlastní křivce, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} a {{ui:shape.qrCode}}, viz [Text](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} pro úchopy, {{ui:shape.patties}}, deska se vzorem pro šablony a razítka, a {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, které pouze měří a neexportuje se.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (v devíti stylech pro okna, dveře, střechy a štíty), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} a {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (v devíti stylech pro okna, dveře, střechy a štíty), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} a {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** stavebnicové kostky v obvyklém rozměru výstupků v každé velikosti: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, střechy, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}} a velké a mini kostky.
 
 Trojúhelník získáte dvěma způsoby. {{ui:shape.polygon}} se třemi stranami tvoří rovnoramenný trojúhelník, obdobu střechy v Tinkercadu. {{ui:shape.wedge}} má pravoúhlý trojúhelník. Oba jsou skutečné trojboké hranoly. Pro trojúhelníkový otvor tvar zkopírujte, zmenšete, přepněte na výřez a zarovnejte přes {{ui:editor.tool.centerOnWorkplane}} nebo {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centruje trojstranný {{ui:shape.polygon}} na jeho vlastní geometrický střed, nikoli podle ohraničujícího kvádru, zatímco {{ui:editor.tool.centerOnWorkplane}} a {{ui:shape.wedge}} používají ohraničující kvádr — nejmenší kvádr obklopující tvar, takže i polovina čtverce má stejné krajní rozměry jako celý čtverec. Vyhledávání [[Ctrl]]+[[K]] najde oba tvary i pod názvem „triangle“ a mnohoúhelník pod názvem „roof“. Vlastnosti klínu ukazují také {{ui:prop.wedgeAngle}}, úhel jeho šikmé plochy vůči podložce. Zadejte úhel a výška se při stejné šířce přizpůsobí, což se hodí k naklonění pracovní roviny na ploše.
@@ -515,6 +515,7 @@ Pasuje na čepy stavebnicových kostek, které už máte.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} dá hladkou destičku, {{ui:brick.studs.center}} posunovací destičku. {{ui:brick.hollow}} přidá trubičky, které drží výstupky pod kostkou; když je vypnete, spodek je plný jako u základní desky.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} všechno zdvojnásobí, {{ui:brick.scale.mini}} zmenší na polovinu.
 - {{ui:brick.play}} přizpůsobí vůli vaší tiskárně: nejdřív vytiskněte kostku 2 × 2 a vyzkoušejte ji na kostkách, které máte. Příliš pevně: zvyšte o 0,05; příliš volně: snižte. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
+- {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 Rámeček se řídí nastavením. Tažení za rámeček nebo zadaný rozměr vezme nejbližší celé výstupky a destičky, takže se díl nikdy neroztáhne a dál pasuje na jiné kostky. Kostky tiskněte výstupky nahoru, bez podpěr.
 
@@ -552,6 +553,18 @@ Poloviny i skořápky stojí vedle sebe, připravené k tisku; {{ui:inspector.se
 Každý profil je přesné těleso: jeho hrany můžete zaoblit i zkosit a export STEP ho tak i zapíše.
 
 ![Sedm profilů vedle sebe: I, T, U, Z a L, DIN lišta a drážkový profil.](shot:profile-bar)
+
+## Vlnitý plech
+
+{{ui:shape.corrugatedSheet}} v části {{ui:library.section.architecture}} je na střechy a stěny modelů domů, hal a kůlen. {{ui:prop.corrugatedType}} vybírá průřez: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} nebo {{ui:corrugated.seam}}.
+
+- {{ui:prop.width}} a {{ui:prop.height}} jsou vnější rozměry průřezu, {{ui:prop.length}} běží podél vln. {{ui:prop.corrugatedThickness}} je tloušťka samotného plechu.
+- {{ui:prop.corrugatedPitch}} je vzdálenost od jednoho hřebene k dalšímu. Na šířku se vždy vejde celý počet, proto se plech postaví s nejbližší roztečí, která vyjde; ukazuje ji řádek pod nastavením. Oba okraje končí naplocho: položte dva plechy vedle sebe a vzor pokračuje.
+- Malé vlny se dají tisknout naležato. Plech s velkými vlnami postavte na konec, jinak hřebeny potřebují podpěry.
+
+Plech je přesné těleso: můžete do něj řezat otvory a zaoblovat jeho hrany a export STEP ho tak také zapíše.
+
+![Čtyři plechy vedle sebe: vlna, trapézový, žebrovaný a se stojatou drážkou.](shot:corrugated-sheet)
 
 ## Tvarovatelný válec
 

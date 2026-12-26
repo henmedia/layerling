@@ -32,7 +32,7 @@ Apa yang ditawarkan oleh pustaka:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, juga sepanjang lengkok bulatan atau lengkung anda sendiri, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} dan {{ui:shape.qrCode}}. Lanjut dalam [Teks](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} untuk cengkaman, {{ui:shape.patties}}, iaitu plat bercorak untuk stensil dan cop, serta {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, yang hanya merupakan alat pengukur dan tidak pernah muncul dalam eksport.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (dalam sembilan gaya untuk tingkap, pintu, bumbung dan papan tanda), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} dan {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (dalam sembilan gaya untuk tingkap, pintu, bumbung dan papan tanda), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} dan {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** blok sambung dengan jarak tonjolan lazim dalam setiap saiz: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, cerun, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}} serta blok besar dan mini.
 
 Anda boleh mendapatkan segi tiga melalui dua cara: {{ui:shape.polygon}} dengan tiga sisi ialah segi tiga sama kaki, iaitu "Roof" dalam Tinkercad, manakala {{ui:shape.wedge}} ialah segi tiga bersudut tegak. Kedua-duanya ialah prisma segi tiga sebenar. Untuk lubang segi tiga, salin bentuk tersebut, kecilkan salinannya, tandakannya sebagai lubang dan jajarkannya dengan {{ui:editor.tool.centerOnWorkplane}} atau {{ui:editor.tool.align}}. {{ui:editor.tool.align}} memusatkan {{ui:shape.polygon}} tiga sisi pada pusat geometrinya sendiri dan bukan kotak sempadannya, manakala {{ui:editor.tool.centerOnWorkplane}} dan {{ui:shape.wedge}} menggunakan kotak sempadan, iaitu kotak terkecil yang merangkumi bentuk itu, maka segi empat sama yang dibelah dua masih dikira sebagai segi empat sama penuh. Carian arahan ([[Ctrl]]+[[K]]) juga menemui kedua-dua bentuk ini di bawah "triangle", dan poligon di bawah "roof". Sifat baji turut memaparkan {{ui:prop.wedgeAngle}}, iaitu sudut kecondongannya terhadap plat. Taip suatu sudut dan ketinggiannya berubah mengikut kelebaran yang sama, yang sangat berguna untuk menetapkan satah kerja permukaan pada sudut tertentu.
@@ -516,6 +516,7 @@ Muat pada bonjolan blok binaan yang anda sudah ada.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} menghasilkan jubin, {{ui:brick.studs.center}} plat berimbang. {{ui:brick.hollow}} memberi tiub yang memegang tonjolan di bawah; apabila dimatikan, bahagian bawah padat seperti pada plat asas.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} menggandakan segalanya, {{ui:brick.scale.mini}} memotongnya separuh.
 - {{ui:brick.play}} melaraskan kesesuaian kepada pencetak anda: cetak blok 2 × 2 dahulu dan cuba pada blok yang anda ada. Terlalu ketat, naikkan 0.05; terlalu longgar, turunkan. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
+- {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 Kotak mengikut tetapan. Menyeret kotak atau menaip saiz mengambil bilangan bulat tonjolan dan plat yang terdekat, jadi bahagian itu tidak pernah diregangkan dan tetap muat pada blok lain. Cetak blok dengan tonjolan ke atas, tanpa sokongan.
 
@@ -553,6 +554,18 @@ Belahan dan cangkerang terletak bersebelahan, sedia dicetak; {{ui:inspector.sepa
 Setiap profil ialah jasad tepat: anda boleh membulatkan dan menyerongkan tepinya, dan eksport STEP menulisnya begitu.
 
 ![Tujuh profil sebelah-menyebelah: I, T, U, Z dan L, rel DIN serta profil beralur.](shot:profile-bar)
+
+## Kepingan beralun
+
+{{ui:shape.corrugatedSheet}} di bawah {{ui:library.section.architecture}} ialah bumbung dan dinding untuk model rumah, dewan dan bangsal. {{ui:prop.corrugatedType}} memilih keratan: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} atau {{ui:corrugated.seam}}.
+
+- {{ui:prop.width}} dan {{ui:prop.height}} ialah ukuran luar keratan, {{ui:prop.length}} menyusuri alun. {{ui:prop.corrugatedThickness}} ialah tebal kepingan itu sendiri.
+- {{ui:prop.corrugatedPitch}} ialah jarak dari satu puncak ke puncak berikutnya. Bilangan bulat sentiasa muat merentasi lebar, jadi kepingan dibina dengan jarak terdekat yang muat; baris di bawah tetapan menunjukkannya. Kedua-dua tepi berakhir rata: letakkan dua kepingan bersebelahan dan corak itu bersambung.
+- Alun kecil boleh dicetak secara baring. Dirikan kepingan beralun besar pada hujungnya, jika tidak puncaknya memerlukan sokongan.
+
+Kepingan ini ialah jasad tepat: anda boleh memotong lubang padanya dan membulatkan tepinya, dan eksport STEP menulisnya sedemikian.
+
+![Empat kepingan bersebelahan: alun, trapezoid, berusuk dan kelim tegak.](shot:corrugated-sheet)
 
 ## Silinder boleh bentuk
 

@@ -84,7 +84,7 @@ describe("layerling .lyl project packages", () => {
   it("round-trips every supported native shape kind and editable properties", async () => {
     const nativeKinds: ShapeKind[] = [
       "box", "cylinder", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "roof", "text", "roundRoof",
-      "halfSphere", "shapedCylinder", "torus", "tube", "gear", "thread", "spring", "ring", "wedge", "cove", "profileBar", "polygon", "icosahedron", "ruler",
+      "halfSphere", "shapedCylinder", "torus", "tube", "gear", "thread", "spring", "ring", "wedge", "cove", "profileBar", "corrugatedSheet", "polygon", "icosahedron", "ruler",
     ];
     const shapes = nativeKinds.map((kind, index) => shape(kind, `${kind}-${index}`, {
       hole: index === 2,
@@ -101,6 +101,9 @@ describe("layerling .lyl project packages", () => {
       helixAngle: kind === "gear" ? -30 : undefined,
       helixQuality: kind === "gear" ? 24 : undefined,
       text: kind === "text" ? "Editable" : undefined,
+      corrugatedType: kind === "corrugatedSheet" ? "rib" : undefined,
+      corrugatedThickness: kind === "corrugatedSheet" ? 0.7 : undefined,
+      corrugatedPitch: kind === "corrugatedSheet" ? 11 : undefined,
       sketchProfile: kind === "sketch" ? {
         points: [
           { id: "p1", x: 0, z: 0 },

@@ -102,4 +102,26 @@ describe("audit gp5-42: ShellPanel divider cap with shelf and stack together", (
     expect(Number(slider!.max)).toBeCloseTo(42.75, 2);
     expect(host.textContent).toContain(t("shell.dividerHeightStackHint", { room: "5.25 mm" }));
   });
+
+  it("keeps a height typed a hair below the full one, and takes the full height as the full one (Discussion #3000)", () => {
+    const heights: (number | undefined)[] = [];
+    // The full height ends just past the slider's last step of 0.5 mm.
+    const host = renderPanel({ dividerFullHeight: 48.06, dividers: { x: 1, z: 0, height: 20 }, onDividersChange: (dividers) => heights.push(dividers?.height) });
+    const field = findDividerHeightSlider(host)!.closest("label")!.querySelector<HTMLInputElement>('input:not([type="range"])')!;
+    const type = (text: string) => {
+      act(() => field.focus());
+      act(() => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, text);
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      act(() => field.blur());
+      return heights.at(-1);
+    };
+    expect(type("48.02")).toBeCloseTo(48.02, 6);
+    expect(type("47.97")).toBeCloseTo(47.97, 6);
+    // The slider's last step still means the full height, and so does the height itself.
+    expect(type("48")).toBeUndefined();
+    expect(type("20.3")).toBeCloseTo(20.3, 6);
+    expect(type("48.06")).toBeUndefined();
+  });
 });

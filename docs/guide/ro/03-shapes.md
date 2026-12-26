@@ -32,7 +32,7 @@ Ce oferă biblioteca:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, și de-a lungul unui arc de cerc sau al unei curbe proprii, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} și {{ui:shape.qrCode}}. Mai multe în [Text](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} pentru prindere, {{ui:shape.patties}}, o placă cu model pentru șabloane și ștampile, și {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, care este doar o unealtă de măsurare și nu apare niciodată într-un export.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (în nouă stiluri pentru ferestre, uși, acoperișuri și firme), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} și {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (în nouă stiluri pentru ferestre, uși, acoperișuri și firme), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} și {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** cărămizi de îmbinat cu pasul obișnuit al nopilor, în orice mărime: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, pante, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}} și cărămizi mari și mini.
 
 Un triunghi se obține în două feluri: {{ui:shape.polygon}} cu trei laturi este un triunghi isoscel, „Roof” din Tinkercad, iar {{ui:shape.wedge}} este un triunghi dreptunghic. Ambele sunt prisme triunghiulare adevărate. Pentru o gaură triunghiulară, copiază forma, fă copia mai mică, marchează-o ca gaură și aliniază-o cu {{ui:editor.tool.centerOnWorkplane}} sau {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centrează un {{ui:shape.polygon}} cu trei laturi pe propriul centru geometric, nu pe caseta de încadrare, în timp ce {{ui:editor.tool.centerOnWorkplane}} și {{ui:shape.wedge}} folosesc caseta de încadrare, cea mai mică casetă care cuprinde forma, așa că un pătrat înjumătățit contează tot ca pătrat întreg. Căutarea de comenzi ([[Ctrl]]+[[K]]) găsește ambele forme și sub „triangle”, iar poligonul sub „roof”. Proprietățile penei arată și {{ui:prop.wedgeAngle}}, unghiul pantei ei față de platformă. Scrie un unghi și înălțimea se schimbă potrivit, la aceeași lățime, ceea ce este util pentru a așeza un plan de lucru pe o față, în unghi.
@@ -516,6 +516,7 @@ Se potrivește pe butonii pieselor de construcție pe care le ai deja.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} face o placă netedă, {{ui:brick.studs.center}} o placă decalată. {{ui:brick.hollow}} dă tuburile care prind nopii de dedesubt; oprit, partea de jos este plină ca la o placă de bază.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} dublează totul, {{ui:brick.scale.mini}} îl înjumătățește.
 - {{ui:brick.play}} potrivește ajustajul la imprimanta ta: printează mai întâi o cărămidă 2 × 2 și încearc-o pe cărămizi pe care le ai. Prea strâns: mărește cu 0,05; prea larg: micșorează. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
+- {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 Cadrul urmează setările. Tragerea cadrului sau introducerea unei mărimi ia cel mai apropiat număr întreg de nopi și plăci, astfel piesa nu se întinde niciodată și se potrivește în continuare pe alte cărămizi. Printează cărămizile cu nopii în sus, fără suporturi.
 
@@ -553,6 +554,18 @@ Jumătățile și cojile stau una lângă alta, gata de imprimat; {{ui:inspector
 Fiecare profil este un corp exact: îi poți rotunji și teși muchiile, iar exportul STEP îl scrie ca atare.
 
 ![Cele șapte profile alăturate: I, T, U, Z și L, șina DIN și profilul canelat.](shot:profile-bar)
+
+## Tablă ondulată
+
+{{ui:shape.corrugatedSheet}} din {{ui:library.section.architecture}} este pentru acoperișuri și pereți de case, hale și șoproane în miniatură. {{ui:prop.corrugatedType}} alege secțiunea: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} sau {{ui:corrugated.seam}}.
+
+- {{ui:prop.width}} și {{ui:prop.height}} sunt dimensiunile exterioare ale secțiunii, {{ui:prop.length}} merge de-a lungul ondulațiilor. {{ui:prop.corrugatedThickness}} este grosimea tablei în sine.
+- {{ui:prop.corrugatedPitch}} este distanța de la o creastă la următoarea. Pe lățime încape mereu un număr întreg, așa că tabla se construiește cu cel mai apropiat pas care se potrivește; rândul de sub setare îl arată. Ambele margini se termină plat: pune două table una lângă alta și modelul continuă.
+- Ondulațiile mici se tipăresc culcat. Așază în picioare, pe capăt, o tablă cu ondulații mari, altfel crestele au nevoie de suporturi.
+
+Tabla este un corp exact: poți tăia găuri în ea și îi poți rotunji muchiile, iar exportul STEP o scrie ca atare.
+
+![Cele patru table una lângă alta: ondulată, trapezoidală, nervurată și cu fălț în picioare.](shot:corrugated-sheet)
 
 ## Cilindru modelabil
 
