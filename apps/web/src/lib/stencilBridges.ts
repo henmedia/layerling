@@ -284,7 +284,7 @@ function rectsMeet(a: Rect, b: Rect) {
  * part to - or null if nothing is there to hold it to, or the bridge would touch any other outline or bridge, or run
  * so close beside an edge that the gap left between them is too narrow to cut.
  */
-function bridgeAt(outline: Outline, index: number, obstacles: readonly number[], angle: number, width: number, placed: readonly Rect[], placedBoxes: readonly Box[]): Bridge | null {
+function bridgeAt(outline: Outline, index: number, obstacles: readonly number[], angle: number, width: number, placed: readonly Rect[], placedBoxes: readonly Box[], prongs = false): Bridge | null {
   const part = outline.loops[index];
   const d: P = [Math.cos(angle), Math.sin(angle)];
   const n: P = [-d[1], d[0]];
@@ -350,21 +350,30 @@ function bridgeAt(outline: Outline, index: number, obstacles: readonly number[],
     return null;
   };
   const direct = tryAt(middle);
-  if (direct || !(high - low > 1e-4)) return direct;
+  if (direct || !prongs || !(high - low > 1e-4)) return direct;
   // A concave part (such as an "H" or a "U") has separate prongs at `reach` with empty air between them:
-  // fall back to each maximal side or isolated prong tip along `reach`, widest first.
+  // fall back to each maximal contiguous side or isolated prong tip along `reach`, widest first.
   const isTop = (corner: P) => corner[0] * d[0] + corner[1] * d[1] >= reach - 1e-4;
   const candidates: Array<{ across: number; span: number }> = [];
-  for (let i = 0; i < part.length; i += 1) {
-    const a = part[i];
-    if (!isTop(a)) continue;
-    const b = part[i + 1 < part.length ? i + 1 : 0];
-    const aa = a[0] * n[0] + a[1] * n[1];
-    if (isTop(b)) {
-      const ba = b[0] * n[0] + b[1] * n[1];
-      candidates.push({ across: (aa + ba) / 2, span: Math.abs(ba - aa) });
-    } else if (!isTop(part[i === 0 ? part.length - 1 : i - 1])) {
-      candidates.push({ across: aa, span: 0 });
+  const startOff = part.findIndex((corner) => !isTop(corner));
+  if (startOff >= 0) {
+    let i = 0;
+    while (i < part.length) {
+      if (!isTop(part[(startOff + i) % part.length])) {
+        i += 1;
+        continue;
+      }
+      let runLow = Infinity;
+      let runHigh = -Infinity;
+      while (i < part.length) {
+        const cur = part[(startOff + i) % part.length];
+        if (!isTop(cur)) break;
+        const across = cur[0] * n[0] + cur[1] * n[1];
+        if (across < runLow) runLow = across;
+        if (across > runHigh) runHigh = across;
+        i += 1;
+      }
+      candidates.push({ across: (runLow + runHigh) / 2, span: runHigh - runLow });
     }
   }
   candidates.sort((x, y) => y.span - x.span || Math.abs(x.across - middle) - Math.abs(y.across - middle));
@@ -456,7 +465,7 @@ export function stencilBridges(loops: readonly Loop[], options: StencilBridgeOpt
       return at;
     };
     const join = (a: number, b: number) => group.set(root(a), root(b));
-    for (const index of parts) {
+    const bestForPart = (index: number, prongs: boolean) => {
       const obstacles = reachable.filter((loop) => loop !== index);
       const spread = (2 * Math.PI) / count;
       let best: { total: number; bridges: Bridge[] } | null = null;
@@ -464,13 +473,31 @@ export function stencilBridges(loops: readonly Loop[], options: StencilBridgeOpt
       // enough to take a bridge (a slanting side lies between the steps); the turn whose bridges are shortest together wins.
       const turns = [...Array.from({ length: Math.ceil(steps / count) }, (_, step) => Math.PI / 2 + (step * ANGLE_STEP * Math.PI) / 180), ...squareToSides(outline.loops[index], width)];
       for (const base of turns) {
-        const found = Array.from({ length: count }, (_, k) => bridgeAt(outline, index, obstacles, base + k * spread, width, rects, rectBoxes)).filter((bridge): bridge is Bridge => bridge !== null);
+        const found = Array.from({ length: count }, (_, k) => bridgeAt(outline, index, obstacles, base + k * spread, width, rects, rectBoxes, prongs)).filter((bridge): bridge is Bridge => bridge !== null);
         if (found.length === 0) continue;
         // A turn that leaves a bridge out counts as worse than any that has them all.
         const total = found.reduce((sum, bridge) => sum + bridge.length, 0) + (count - found.length) * 1e6;
         // Only clearly shorter beats upright: a round part is as short every way but for its facets.
         if (!best || total < best.total - Math.max(0.05, best.total * 0.02)) best = { total, bridges: found };
       }
+      return best;
+    };
+    const missed: number[] = [];
+    for (const index of parts) {
+      const best = bestForPart(index, false);
+      if (!best) {
+        missed.push(index);
+        continue;
+      }
+      for (const bridge of best.bridges) {
+        rects.push(bridge.rect);
+        rectBoxes.push(boxOf(bridge.rect));
+        join(index, bridge.target);
+      }
+    }
+    // Only parts that got no bridge at all fall back to individual prongs, after all other parts are placed so theirs do not shift.
+    for (const index of missed) {
+      const best = bestForPart(index, true);
       for (const bridge of best?.bridges ?? []) {
         rects.push(bridge.rect);
         rectBoxes.push(boxOf(bridge.rect));
@@ -482,15 +509,19 @@ export function stencilBridges(loops: readonly Loop[], options: StencilBridgeOpt
     for (;;) {
       const loose = parts.filter((index) => root(index) !== root(hole));
       if (loose.length === 0) break;
-      let best: { bridge: Bridge; from: number } | null = null;
-      for (const index of loose) {
-        const obstacles = reachable.filter((loop) => loop !== index);
-        const ways = [...Array.from({ length: steps }, (_, step) => Math.PI / 2 + (step * ANGLE_STEP * Math.PI) / 180), ...squareToSides(outline.loops[index], width)];
-        for (const way of ways) {
-          const bridge = bridgeAt(outline, index, obstacles, way, width, rects, rectBoxes);
-          if (bridge && root(bridge.target) !== root(index) && (!best || bridge.length < best.bridge.length)) best = { bridge, from: index };
+      const shortestLoose = (prongs: boolean) => {
+        let found: { bridge: Bridge; from: number } | null = null;
+        for (const index of loose) {
+          const obstacles = reachable.filter((loop) => loop !== index);
+          const ways = [...Array.from({ length: steps }, (_, step) => Math.PI / 2 + (step * ANGLE_STEP * Math.PI) / 180), ...squareToSides(outline.loops[index], width)];
+          for (const way of ways) {
+            const bridge = bridgeAt(outline, index, obstacles, way, width, rects, rectBoxes, prongs);
+            if (bridge && root(bridge.target) !== root(index) && (!found || bridge.length < found.bridge.length)) found = { bridge, from: index };
+          }
         }
-      }
+        return found;
+      };
+      const best = shortestLoose(false) ?? shortestLoose(true);
       if (!best) {
         unheld += loose.length;
         break;
