@@ -352,7 +352,7 @@ import { latchBox, latchPartSwitch, latchPlan, normalizeLatchPart } from "@/lib/
 import { pipeClampPlan } from "@/lib/pipeClamp";
 import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
 import { mcpCheckLidWords } from "@/lib/mcpLidWords";
-import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
+import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpNonSolidRefusal, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, referencePoints } from "@/lib/workplaneNotes";
 import { activePlateSpan, GUIDE_LINE_EDGES, guideLinesForBox, type GuideLineEdge, type GuideLineSegment } from "@/lib/guideLines";
@@ -24545,7 +24545,7 @@ export function LayerlingEditor({
         if (typeof params.transparent === "boolean") patch.transparent = transparencySetting(target, params.transparent);
         // A keep-shape zone for scaling (keepShapeZone.ts), see-through as in the properties unless asked otherwise.
         if (typeof params.keepShapeZone === "boolean") {
-          if (params.keepShapeZone && !offersKeepShapeZone({ ...target, ...patch } as WorkplaneShape)) throw new Error("Only a plain box, cylinder, ellipse, sphere, half sphere, cone or pyramid can be a keep-shape zone: not a group, a mesh or a textured body");
+          if (params.keepShapeZone && !offersKeepShapeZone({ ...target, ...patch } as WorkplaneShape)) throw new Error("Only a plain box, cylinder, ellipse, sphere, half sphere, cone or pyramid can be a keep-shape zone: not a group, a mesh, a reference image or a textured body");
           patch.keepShapeZone = params.keepShapeZone || undefined;
           if (params.keepShapeZone && typeof params.transparent !== "boolean") patch.transparent = true;
         }
@@ -25500,15 +25500,16 @@ export function LayerlingEditor({
         const requestedIds = mcpObjectIds(params.ids ?? params.id);
         const ids = new Set(requestedIds.length ? requestedIds : selectedIdsRef.current);
         const all = currentShapes();
-        const movable = all.filter((shape) => ids.has(shape.id));
+        // In the order they were given: the first one that is not hidden is the reference.
+        const movable = [...ids].map((id) => all.find((shape) => shape.id === id)).filter((shape): shape is WorkplaneShape => Boolean(shape));
         if (movable.length === 0) throw new Error("lay_flat needs ids or a selection");
         if (movable.some((shape) => shape.locked)) throw new Error("Unlock the objects before laying them flat");
         if (params.referenceId !== undefined && params.referenceId !== null && typeof params.referenceId !== "string") throw new Error("lay_flat referenceId must be an object id");
         if (params.normal !== undefined && params.normal !== null && !(Array.isArray(params.normal) && params.normal.length === 3 && params.normal.every((value) => typeof value === "number" && Number.isFinite(value)))) {
           throw new Error("lay_flat normal must be [x, y, z]");
         }
-        const referenceId = typeof params.referenceId === "string" ? params.referenceId : measuredOf(movable)[0].id;
-        const reference = movable.find((shape) => shape.id === referenceId) ?? measuredOf(movable)[0];
+        const reference = typeof params.referenceId === "string" ? movable.find((shape) => shape.id === params.referenceId) : measuredOf(movable)[0];
+        if (!reference) throw new Error("lay_flat referenceId must be one of the objects to lay flat");
         const side = typeof params.face === "string" && params.face in LAY_FLAT_SIDES ? params.face as LayFlatSide : null;
         const rawNormal = Array.isArray(params.normal) ? params.normal : null;
         let direction: THREE.Vector3 | null = null;
@@ -25536,7 +25537,8 @@ export function LayerlingEditor({
         const requestedIds = mcpObjectIds(params.ids ?? params.id);
         const ids = new Set(requestedIds.length ? requestedIds : selectedIdsRef.current);
         const all = currentShapes();
-        const movable = all.filter((shape) => ids.has(shape.id));
+        // In the order they were given, as the C key takes them: the first one that is not hidden leads.
+        const movable = [...ids].map((id) => all.find((shape) => shape.id === id)).filter((shape): shape is WorkplaneShape => Boolean(shape));
         if (movable.length === 0) throw new Error("place_on_face needs ids or a selection");
         if (movable.some((shape) => shape.locked)) throw new Error("Unlock the objects before moving them");
         const vec3 = (value: unknown) => (Array.isArray(value) && value.length === 3 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry))
@@ -25578,6 +25580,7 @@ export function LayerlingEditor({
         const target = mcpTargetShape(params.targetId ?? params.id);
         if (!target) throw new Error("perforate_face needs targetId (or exactly one selected object)");
         if (bodyLocked(target)) throw new Error("Unlock the object before perforating it");
+        if (target.hidden) throw new Error("Show the object before perforating it");
         if (target.hole || isNonSolidShape(target)) throw new Error("perforate_face needs a solid body, not a hole");
         const vec3 = (value: unknown) => (Array.isArray(value) && value.length === 3 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry))
           ? new THREE.Vector3(value[0] as number, value[1] as number, value[2] as number)
@@ -26100,6 +26103,7 @@ export function LayerlingEditor({
         if (missing.length) throw new Error(`No object with id ${missing.join(", ")}`);
         const sources = targets as WorkplaneShape[];
         if (sources.some((shape) => bodyLocked(shape))) throw new Error("Unlock the objects before adding stencil bridges");
+        if (sources.some((shape) => shape.hidden)) throw new Error("Show the objects before adding stencil bridges");
         if (sources.some((shape) => isNonSolidShape(shape)) || sources.every((shape) => shape.hole)) throw new Error("stencil_bridges needs a solid body, not only holes");
         const given = (key: string) => mcpOptionalNumber(params[key]);
         if (params.position !== undefined && !STENCIL_BRIDGE_POSITIONS.includes(params.position as StencilBridgePosition)) {
@@ -26150,6 +26154,7 @@ export function LayerlingEditor({
         const target = mcpTargetShape(params.targetId ?? params.id);
         if (!target) throw new Error("support_rib needs targetId (or exactly one selected object)");
         if (bodyLocked(target)) throw new Error("Unlock the object before adding a support rib");
+        if (target.hidden) throw new Error("Show the object before adding a support rib");
         if (target.hole || isNonSolidShape(target)) throw new Error("support_rib needs a solid body, not a hole");
         const vec3 = (value: unknown) => (Array.isArray(value) && value.length === 3 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry))
           ? new THREE.Vector3(value[0] as number, value[1] as number, value[2] as number)
@@ -26234,6 +26239,7 @@ export function LayerlingEditor({
         const target = mcpTargetShape(params.targetId ?? params.id);
         if (!target) throw new Error("push_face needs targetId (or exactly one selected object)");
         if (bodyLocked(target)) throw new Error("Unlock the object before pushing its face");
+        if (target.hidden) throw new Error("Show the object before pushing its face");
         if (target.hole || isNonSolidShape(target)) throw new Error("push_face needs a solid body, not a hole");
         const targetFaces = mcpPushFaceTargets(params);
         const picks = (targetFaces ?? [mcpFacePoint(params) ?? mcpFaceSide(params.targetFace, "top")]).map((face): McpFacePoint => {
@@ -26434,7 +26440,8 @@ export function LayerlingEditor({
         const groupable = currentShapes().filter((shape) => ids.has(shape.id));
         if (groupable.length < 2) throw new Error("Select at least two objects to group");
         if (groupable.some((shape) => shape.locked)) throw new Error("Unlock every selected object before grouping");
-        if (groupable.some((shape) => isNonSolidShape(shape))) throw new Error("A ruler isn't a solid and can't be grouped");
+        const notSolid = mcpNonSolidRefusal(groupable, "can't be grouped");
+        if (notSolid) throw new Error(notSolid);
         const sourceFingerprint = projectShapesFingerprint(currentShapes());
         const sourceProjectId = projectInfoRef.current.projectId;
         const result = await buildGroupedShapeOffThread(groupable, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
@@ -26460,7 +26467,8 @@ export function LayerlingEditor({
         const parts = currentShapes().filter((shape) => ids.has(shape.id));
         if (parts.length < 2) throw new Error("Pass at least two objects to bundle");
         if (parts.some((shape) => shape.locked)) throw new Error("Unlock every object before bundling");
-        if (parts.some((shape) => isNonSolidShape(shape))) throw new Error("A ruler isn't a solid and can't be bundled");
+        const notSolid = mcpNonSolidRefusal(parts, "can't be bundled");
+        if (notSolid) throw new Error(notSolid);
         const group = madeToKeep(() => groupedShape(parts));
         if (!group) throw new Error("Could not bundle these objects");
         const bundle = canonicalizeShape({ ...group, ...nameForNewGroup(parts, "Bundle"), groupOperation: "bundle" });
@@ -27148,7 +27156,8 @@ export function LayerlingEditor({
         const ids = new Set(mcpObjectIds(params.ids));
         const groupable = currentShapes().filter((shape) => ids.has(shape.id));
         if (groupable.some((shape) => shape.locked)) throw new Error("Unlock every selected object before intersecting");
-        if (groupable.some((shape) => isNonSolidShape(shape))) throw new Error("A ruler isn't a solid and can't be intersected");
+        const notSolid = mcpNonSolidRefusal(groupable, "can't be intersected");
+        if (notSolid) throw new Error(notSolid);
         if (!canIntersectShapes(groupable)) throw new Error("Pass two solids, or a solid and a hole, to intersect");
         const sourceFingerprint = projectShapesFingerprint(currentShapes());
         const sourceProjectId = projectInfoRef.current.projectId;
@@ -27180,7 +27189,8 @@ export function LayerlingEditor({
           return { object: committedSummary(changed.hull) };
         }
         if (groupable.some((shape) => shape.locked)) throw new Error("Unlock every selected object before making a hull");
-        if (groupable.some((shape) => isNonSolidShape(shape))) throw new Error("A ruler isn't a solid and can't be part of a hull");
+        const notSolid = mcpNonSolidRefusal(groupable, "can't be part of a hull");
+        if (notSolid) throw new Error(notSolid);
         if (!canHullShapes(groupable)) throw new Error("Pass two objects or more to make a hull");
         const sourceFingerprint = projectShapesFingerprint(currentShapes());
         const sourceProjectId = projectInfoRef.current.projectId;
@@ -27197,10 +27207,10 @@ export function LayerlingEditor({
       if (command.action === "blend_objects") {
         const ids = new Set(mcpObjectIds(params.ids));
         const groupable = currentShapes().filter((shape) => ids.has(shape.id));
-        if (params.radius !== undefined && !(typeof params.radius === "number" && params.radius >= BLEND_RADIUS.min && params.radius <= BLEND_RADIUS.max)) throw new Error(`radius must be a number from ${BLEND_RADIUS.min} to ${BLEND_RADIUS.max} (mm)`);
+        if (params.radius !== undefined && params.radius !== null && !(typeof params.radius === "number" && params.radius >= BLEND_RADIUS.min && params.radius <= BLEND_RADIUS.max)) throw new Error(`radius must be a number from ${BLEND_RADIUS.min} to ${BLEND_RADIUS.max} (mm)`);
         const detail = BLEND_DETAILS.find((name) => name === params.detail);
-        if (params.detail !== undefined && !detail) throw new Error(`detail must be one of ${BLEND_DETAILS.join(", ")}`);
-        const options = { radius: params.radius as number | undefined, detail };
+        if (params.detail !== undefined && params.detail !== null && !detail) throw new Error(`detail must be one of ${BLEND_DETAILS.join(", ")}`);
+        const options = { radius: typeof params.radius === "number" ? params.radius : undefined, detail };
         // One blend and a setting: that blend built again.
         if (groupable.length === 1 && groupable[0].groupOperation === "blend" && (options.radius !== undefined || detail)) {
           const changed = await setBlend(groupable[0].id, options);
@@ -27208,7 +27218,8 @@ export function LayerlingEditor({
           return { object: committedSummary(changed.blend) };
         }
         if (groupable.some((shape) => shape.locked)) throw new Error("Unlock every selected object before blending");
-        if (groupable.some((shape) => isNonSolidShape(shape))) throw new Error("A ruler isn't a solid and can't be part of a blend");
+        const notSolid = mcpNonSolidRefusal(groupable, "can't be part of a blend");
+        if (notSolid) throw new Error(notSolid);
         if (!canBlendShapes(groupable)) throw new Error("Pass two solids or more, or two holes or more, to blend");
         const made = await blendShapes(groupable, options);
         if (!made.ok) throw new Error(made.message);
@@ -27499,6 +27510,7 @@ export function LayerlingEditor({
         if (!target) throw new Error("Pass the id of the body to run the cable channel through");
         if (target.hole || isNonSolidShape(target)) throw new Error(t("cable.error.needsBody"));
         if (bodyLocked(target)) throw new Error("Unlock the body before cutting a cable channel into it");
+        if (target.hidden) throw new Error("Show the body before cutting a cable channel into it");
         if (target.groupOperation === "bundle") throw new Error("A bundle is not one body; group it (layerling_group_objects) or cut the channel into one of its parts");
         const coordinates = (value: unknown, name: string): CableVec3 => {
           const point = value as { x?: unknown; y?: unknown; z?: unknown } | null;
@@ -27586,9 +27598,8 @@ export function LayerlingEditor({
         if (operands.some((shape) => bodyLocked(shape))) {
           throw new Error("Unlock every boolean operand before cutting");
         }
-        if (operands.some((shape) => isNonSolidShape(shape))) {
-          throw new Error("A ruler isn't a solid and can't be a boolean operand");
-        }
+        const notSolid = mcpNonSolidRefusal(operands, "can't be a boolean operand");
+        if (notSolid) throw new Error(notSolid);
         const sourceFingerprint = projectShapesFingerprint(currentShapes());
         const sourceProjectId = projectInfoRef.current.projectId;
         const result = await buildGroupedShapeOffThread(operands, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
@@ -27983,7 +27994,8 @@ export function LayerlingEditor({
         if (targets.length === 0) throw new Error("No objects to split - pass ids or select solids first");
         if (targets.some((shape) => bodyLocked(shape))) throw new Error("A locked object cannot be split - unlock it first");
         if (targets.some((shape) => shape.hidden)) throw new Error("A hidden object cannot be split - show it first");
-        if (targets.some((shape) => isNonSolidShape(shape))) throw new Error("A ruler isn't a solid and can't be split");
+        const notSolid = mcpNonSolidRefusal(targets, "can't be split");
+        if (notSolid) throw new Error(notSolid);
         // Like the panel's "Align to workplane" (#644): the workplane sets the axis and the tilt.
         const alongWorkplane = params.alongWorkplane === undefined ? undefined : mcpString(params.alongWorkplane, "");
         if (alongWorkplane !== undefined && alongWorkplane !== "parallel" && alongWorkplane !== "acrossX" && alongWorkplane !== "acrossY") {
@@ -28425,6 +28437,7 @@ export function LayerlingEditor({
         const target = findShape(params.id);
         if (!target) throw new Error("Object not found");
         if (target.groupOperation === "bundle") throw new Error("A bundle is not one body; group it (layerling_group_objects) or delete faces of its parts one by one");
+        if (target.hidden) throw new Error("Show the object before deleting its faces");
         const faceIds = [...new Set(mcpNumberArray(params.faceIds))];
         if (faceIds.length === 0) throw new Error("Give faceIds from layerling_list_faces");
         const { shape: modifiedShape, deletedIds } = await deleteFacesShape(target, faceIds);
@@ -28559,6 +28572,8 @@ export function LayerlingEditor({
         // As the Offset tool refuses them (Antigravity round 38).
         if (bodyLocked(target)) throw new Error("Unlock the object before offsetting it");
         if (target.hidden) throw new Error("Show the object before offsetting it");
+        const notSolid = mcpNonSolidRefusal([target], "can't be offset");
+        if (notSolid) throw new Error(notSolid);
         mcpCheckPositiveNumbers(params, ["distance"]);
         mcpCheckEnum(params.edges, ["round", "sharp"], "edges");
         const distance = Math.min(10, Math.max(0.01, mcpNumber(params.distance, 0.2)));
@@ -28589,6 +28604,7 @@ export function LayerlingEditor({
         const part = findShape(params.partId);
         const host = findShape(params.hostId);
         if (!part || !host) throw new Error("Object not found: pass partId and hostId of two solids");
+        if (part.hidden || host.hidden) throw new Error("Show both objects before cutting one out of the other");
         mcpCheckFiniteNumbers(params, ["clearance"]);
         if (typeof params.clearance === "number" && (params.clearance < 0 || params.clearance > 10)) throw new Error("clearance must be from 0 to 10 mm");
         if (params.keepBoth !== undefined && params.keepBoth !== null && typeof params.keepBoth !== "boolean") throw new Error("keepBoth must be true or false");
@@ -28607,6 +28623,7 @@ export function LayerlingEditor({
         const punch = findShape(params.punchId);
         const target = findShape(params.targetId);
         if (!punch || !target) throw new Error("Object not found: pass punchId and targetId of two solids");
+        if (punch.hidden || target.hidden) throw new Error("Show both objects before punching one through the other");
         mcpCheckEnum(params.direction, ["x", "y", "z"], "direction", { caseInsensitive: true });
         mcpCheckFiniteNumbers(params, ["clearance"]);
         if (typeof params.clearance === "number" && (params.clearance < 0 || params.clearance > MAX_PUNCH_CLEARANCE)) throw new Error(`clearance must be from 0 to ${MAX_PUNCH_CLEARANCE} mm`);
@@ -28726,7 +28743,8 @@ export function LayerlingEditor({
         };
         // `group: true` groups the originals and the copies as the Pattern window's box does (#828); left out, they stay loose.
         if (params.group !== true) return looseResult(tPlural(copies.length, "status.arrayCreated", "status.arrayCreated"));
-        if (sources.some((shape) => isNonSolidShape(shape))) return looseResult(tPlural(copies.length, "status.arrayCreated", "status.arrayCreated"), "A ruler isn't a solid and can't be grouped, so the pieces stay loose");
+        const notSolid = mcpNonSolidRefusal(sources, "can't be grouped, so the pieces stay loose");
+        if (notSolid) return looseResult(tPlural(copies.length, "status.arrayCreated", "status.arrayCreated"), notSolid);
         const pieces = [...sources, ...copies];
         const sourceFingerprint = projectShapesFingerprint(currentShapes());
         const sourceProjectId = projectInfoRef.current.projectId;
@@ -28753,15 +28771,18 @@ export function LayerlingEditor({
       if (command.action === "apply_edge_treatment") {
         const target = findShape(params.id);
         if (!target) throw new Error("Object not found");
-        if (isNonSolidShape(target)) throw new Error("A ruler isn't a solid and has no edges to treat");
+        const notSolid = mcpNonSolidRefusal([target], "has no edges to treat");
+        if (notSolid) throw new Error(notSolid);
         if (bodyLocked(target)) throw new Error("Unlock the object before treating its edges");
+        if (target.hidden) throw new Error("Show the object before treating its edges");
         return applyCadModifierForMcp(target, params);
       }
 
       if (command.action === "change_edge_treatment") {
         const target = findShape(params.id);
         if (!target) throw new Error("Object not found");
-        if (isNonSolidShape(target)) throw new Error("A ruler isn't a solid and has no edges to treat");
+        const notSolid = mcpNonSolidRefusal([target], "has no edges to treat");
+        if (notSolid) throw new Error(notSolid);
         if (bodyLocked(target)) throw new Error("Unlock the object before treating its edges");
         return changeEdgeTreatmentForMcp(target, params);
       }
@@ -29279,7 +29300,8 @@ export function LayerlingEditor({
       }
 
       if (command.action === "detail_level") {
-        const view = params.view ?? (sketchActiveRef.current ? "sketch" : "editor");
+        // With a sketch open behind it, the 3D tab shows the 3D view.
+        const view = params.view ?? (sketchOnScreenRef.current ? "sketch" : "editor");
         if (view !== "editor" && view !== "sketch") throw new Error("view must be editor or sketch");
         if (params.level !== undefined) {
           if (!isDetailLevel(params.level)) throw new Error("level must be a whole number from 1 (only the model) to 5 (everything)");

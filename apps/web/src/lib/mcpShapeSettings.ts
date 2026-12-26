@@ -1186,8 +1186,15 @@ export function mcpArrowStyleChange(target: WorkplaneShape, patch: Partial<Workp
   return { ...change, ...patch };
 }
 
+/** Why a call does not take a ruler or a reference image, naming the one it was given; null where all are solids or holes. */
+export function mcpNonSolidRefusal(shapes: readonly Pick<WorkplaneShape, "kind" | "imagePlate">[], reason: string): string | null {
+  const guide = shapes.find((shape) => isNonSolidShape(shape));
+  return guide ? `${guide.imagePlate ? "A reference image" : "A ruler"} isn't a solid and ${reason}` : null;
+}
+
 /** Whether a body is a hole, as asked for: not a ruler or a reference image, which cuts nothing and lost its scale or picture. */
 export function mcpHoleSetting(shape: Pick<WorkplaneShape, "kind" | "imagePlate">, hole: boolean) {
-  if (hole && isNonSolidShape(shape)) throw new Error(`${shape.imagePlate ? "A reference image" : "A ruler"} isn't a solid and can't be a hole`);
+  const refusal = hole ? mcpNonSolidRefusal([shape], "can't be a hole") : null;
+  if (refusal) throw new Error(refusal);
   return hole;
 }

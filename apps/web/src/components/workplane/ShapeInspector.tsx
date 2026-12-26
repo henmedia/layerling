@@ -3156,7 +3156,8 @@ function getShapePropertiesWithAppLimits(
       { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setDepth },
       { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setWidth },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
-      ...firstRoundingProperties(shape, width, depth, onUpdate),
+      // A reference image is a box by its kind alone: its picture takes no rounding.
+      ...(shape.imagePlate ? [] : firstRoundingProperties(shape, width, depth, onUpdate)),
       // Set as a hole, its corners may get room for a part with sharp corners (Discussion #2296).
       ...cornerReliefProperties(shape, onUpdate),
       ...boxFrameProperties(shape, width, depth, onUpdate),
@@ -10412,7 +10413,8 @@ export function ShapeInspector({
    */
   const shapeIgnoresTaper = !shapeSupportsTaper(shape.kind);
   // A name tag only gets distorted by taper, twist and lean: its cards stay away (#225). A plain text keeps them (#238).
-  const showTaperCards = !shapeIgnoresTaper && !shape.layeredText;
+  // Nor is a reference image, a box by its kind alone, tapered, twisted, sloped or narrowed.
+  const showTaperCards = !shapeIgnoresTaper && !shape.layeredText && !shape.imagePlate;
   const threadRoleProperty = isThread ? findSelectProperty(properties, "threadRole") : null;
   const threadHeadProperty = isThread ? findSelectProperty(properties, "threadHead") : null;
   const threadNutShapeProperty = isThread ? findSelectProperty(properties, "threadNutShape") : null;
@@ -10561,7 +10563,7 @@ export function ShapeInspector({
   const narrowUnderTexture = Boolean(textureBase && shapeHasNarrow(textureBase));
   const wrapBodies = useMemo(() => [wrapBodyShape ?? shape], [wrapBodyShape, shape]);
   const deformBody = textureBase && (slopeUnderTexture || narrowUnderTexture) ? textureBase : shape;
-  const slopeShown = shapeSupportsSlope(shape) || slopeUnderTexture;
+  const slopeShown = (shapeSupportsSlope(shape) && !shape.imagePlate) || slopeUnderTexture;
   const slopeSide = normalizeSlopeSide(deformBody.kind, deformBody.slopeSide);
   const slopeLength = slopeAlongWidth(slopeSide) ? shapeWidth(deformBody) : shapeDepth(deformBody);
   const slopeEndValue = slopeEndHeight(deformBody);
@@ -10655,7 +10657,7 @@ export function ShapeInspector({
   // As wide as the body is no narrowing and stays unset, as the slope's full height above.
   const narrowEndOf = (end: number | undefined) => (end !== undefined && end >= narrowFull - 1e-6 ? undefined : end);
   const narrowKeep = { narrowEnd: narrowEndOf(deformBody.narrowEnd), narrowSide: deformBody.narrowSide ?? narrowSide, narrowBoth: deformBody.narrowBoth };
-  const narrowShown = shapeSupportsNarrow(shape) || narrowUnderTexture;
+  const narrowShown = (shapeSupportsNarrow(shape) && !shape.imagePlate) || narrowUnderTexture;
   // Both ends (Discussion #2764) are a choice of their own per axis: back and front, or left and right (a round roof or a wedge only the first).
   const narrowAxes = slopeSidesFor(deformBody.kind).includes("left") ? (["backFront", "leftRight"] as const) : (["backFront"] as const);
   const narrowChoice = narrowBoth ? (slopeAlongWidth(narrowSide) ? "leftRight" : "backFront") : narrowSide;

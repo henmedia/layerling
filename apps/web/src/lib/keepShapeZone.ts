@@ -34,9 +34,9 @@ function isLooseGroup(shape: WorkplaneShape) {
   return Boolean(shape.groupedShapes?.length) && !(shape.kind === "mesh" && shape.importedMesh);
 }
 
-/** Whether this body can be marked as a keep-shape zone. */
+/** Whether this body can be marked as a keep-shape zone: not a reference image, a box only by its kind. */
 export function offersKeepShapeZone(shape: WorkplaneShape | null | undefined) {
-  return Boolean(shape && KEEP_SHAPE_ZONE_KINDS.includes(shape.kind) && !shape.groupedShapes?.length && !shape.importedMesh && !shape.surfaceTexture);
+  return Boolean(shape && KEEP_SHAPE_ZONE_KINDS.includes(shape.kind) && !isNonSolidShape(shape) && !shape.groupedShapes?.length && !shape.importedMesh && !shape.surfaceTexture);
 }
 
 /** Whether this body is a marked keep-shape zone. */
