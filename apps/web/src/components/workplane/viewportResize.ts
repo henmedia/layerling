@@ -1846,7 +1846,7 @@ export function companionHeights(transform: TransformDragState, nextFrameHeight:
  * The hidden bodies of a selection whose one visible body was pulled at a side or a corner: that body keeps to its own
  * rules (a round one stays round, a bin whole units), so they grow by what became of it, from the point that stayed.
  */
-export function companionsOfLoneResize(transform: TransformDragState, patch: Partial<WorkplaneShape>, workplane?: PlacementWorkplane) {
+export function companionsOfLoneResize(transform: Pick<TransformDragState, "startShape" | "selectionFrame" | "companions" | "handleKey" | "scaleSigns">, patch: Partial<WorkplaneShape>, workplane?: PlacementWorkplane) {
   if (!transform.companions?.length) return [];
   const before = transform.selectionFrame;
   const after = selectionFrameForShapes([builtDraft(transform.startShape, patch)], [transform.startShape.id], workplane);
@@ -1878,6 +1878,16 @@ export function companionsOfLoneResize(transform: TransformDragState, patch: Par
     const height = builtDraft(startShape, patch).height;
     return { id, patch: { ...patch, x: cleanNearZero(middle.x, 0.0005), z: cleanNearZero(middle.z, 0.0005), elevation: cleanNearZero(clamp(middle.y - height / 2, MIN_ELEVATION, MAX_ELEVATION), 0.0005) } };
   });
+}
+
+/** The same where the one visible body took a typed size, which holds an edge or its middle as its own rules say. */
+export function companionsOfTypedSize(shape: WorkplaneShape, patch: Partial<WorkplaneShape>, companions: TransformDragItem[], workplane?: PlacementWorkplane) {
+  const before = companions.length ? selectionFrameForShapes([shape], [shape.id], workplane) : null;
+  const after = before && selectionFrameForShapes([builtDraft(shape, patch)], [shape.id], workplane);
+  // The body took the number as the size it has: nothing grows.
+  if (!before || !after || (["width", "height", "depth"] as const).every((side) => Math.abs(after[side] - before[side]) < 1e-6)) return [];
+  const transform = { startShape: shape, selectionFrame: before, companions, handleKey: "", scaleSigns: { x: 0, z: 0 } };
+  return companionsOfLoneResize(transform, patch, workplane);
 }
 
 /** Every body of a selection scaled with its frame: the sizes and the spaces between them grow alike. */
