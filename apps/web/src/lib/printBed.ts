@@ -1,5 +1,8 @@
+import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { flaredHalfExtents } from "@/lib/flaredShapeGeometry";
+import { MAX_SECTOR_ANGLE, normalizeSectorAngle } from "@/lib/sectorGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
+import { MAX_TORUS_ANGLE, normalizeTorusAngle } from "@/lib/torusShape";
 import * as THREE from "three";
 import { boundsForShapesOfVertices, forEachImportedMeshWorldPoint, meshAabb, meshForShape } from "@/lib/editorMeshCore";
 import { quaternionForShape } from "@/lib/geometryRotation";
@@ -235,6 +238,7 @@ export function bedOverhangs(
   round = false,
   originX = 0,
   originZ = 0,
+  measureUpright = true,
 ): BedOverhang[] {
   const halfWidth = width / 2;
   const halfDepth = depth / 2;
@@ -270,6 +274,7 @@ export function bedOverhangs(
   const meshOf = (shape: WorkplaneShape) => meshExtentOf(shape, round, originX, originZ);
   // The lowest point really printed, found only when some body's box is too tall: the boxes reach lower than the
   // bodies, so only bodies whose box starts below the lowest mesh found so far are measured.
+  const tightUpright = (shape: WorkplaneShape) => measureUpright && uprightMeshTighterThanBox(shape);
   let meshBase: number | null = null;
   const lowestPrinted = () => {
     if (meshBase !== null) return meshBase;
@@ -277,7 +282,7 @@ export function bedOverhangs(
     for (const shape of [...printed].sort((a, b) => (boundsByShape.get(a)?.minY ?? 0) - (boundsByShape.get(b)?.minY ?? 0))) {
       const boxLow = boundsByShape.get(shape)?.minY ?? 0;
       if (boxLow >= lowest) break;
-      lowest = Math.min(lowest, turnedAtASlant(shape) ? (meshOf(shape)?.minY ?? boxLow) : boxLow);
+      lowest = Math.min(lowest, turnedAtASlant(shape) || tightUpright(shape) ? (meshOf(shape)?.minY ?? boxLow) : boxLow);
     }
     meshBase = Number.isFinite(lowest) ? lowest : boxBase;
     return meshBase;
@@ -295,9 +300,10 @@ export function bedOverhangs(
     let sides = round ? { left: 0, right: 0, back: 0, front: 0 } : sidesOf(footprint);
     let edge = round ? Math.max(0, roundBedReach(footprint) - halfWidth) : 0;
     let top = height ? Math.max(0, shapeBounds.maxY - boxBase - height) : 0;
-    // An upright body turned by quarters fills its box out to its sides on a square plate: only a round plate, a
+    // An upright body turned by quarters fills its box out to its sides on a square plate, except partial arcs and
+    // non-box-filling outlines (sector, star, crescent, gear, partial cylinder/torus): only those, a round plate, a
     // body turned at a slant, a deformed body or a cylinder-wrapped arc can gain from its mesh, which is costly to measure on a large one.
-    if (Math.max(sides.left, sides.right, sides.back, sides.front, edge, top) > BED_EDGE_TOLERANCE && (round || turnedAtASlant(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape) || Boolean(shape.cylinderWrap) || Boolean(shapeFlare(shape)))) {
+    if (Math.max(sides.left, sides.right, sides.back, sides.front, edge, top) > BED_EDGE_TOLERANCE && (round || turnedAtASlant(shape) || tightUpright(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape) || Boolean(shape.cylinderWrap) || Boolean(shapeFlare(shape)))) {
       const mesh = meshOf(shape);
       if (mesh) {
         if (!round) {
@@ -320,6 +326,18 @@ export function bedOverhangs(
     }
   }
   return overhangs;
+}
+
+/** Whether an upright body leaves empty space inside its box, so the plate warning should check its mesh. */
+function uprightMeshTighterThanBox(shape: WorkplaneShape): boolean {
+  if (shape.kind === "star" || shape.kind === "crescent" || shape.kind === "gear") return true;
+  if (shape.kind === "sector") return normalizeSectorAngle(shape.sectorAngle) < MAX_SECTOR_ANGLE;
+  if (shape.kind === "cylinder") return shapeCylinderSlice(shape) !== undefined;
+  if (shape.kind === "torus") {
+    return normalizeTorusAngle(shape.torusRingAngle) < MAX_TORUS_ANGLE
+      || normalizeTorusAngle(shape.torusAngle) < MAX_TORUS_ANGLE;
+  }
+  return false;
 }
 
 /** Whether a body is turned other than by quarter turns, so its turned box reaches past its own corners. */

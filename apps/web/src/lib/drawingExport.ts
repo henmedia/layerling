@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { drawingInfoText, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
 import { GridWelder } from "@/lib/gridWeld";
-import { drawingRotation, projectDrawingMeshes, type DrawingMesh, type DrawingPoint, type DrawingPoint3, type DrawingProjection } from "@/lib/drawingProjection";
+import { drawingRotation, isClosedOrientedMesh, projectDrawingMeshes, type DrawingMesh, type DrawingPoint, type DrawingPoint3, type DrawingProjection } from "@/lib/drawingProjection";
 import { dimensionRoom, drawingDimensionPrimitives, HALF_WIDTH_KANA, resolveDrawingDimensions, sheetTextWidth, WIDE_SHEET_LETTER, type ResolvedDrawingDimension } from "@/lib/drawingDimensions";
 
 export type DrawingHole = { center: DrawingPoint; diameter: number };
@@ -147,6 +147,10 @@ export function findDrawingHoles(meshes: readonly DrawingMesh[], rotation: Drawi
       vz[i] = (e[2]! * x + e[6]! * y + e[10]! * z + e[14]!) * w - center[2];
     }
     // The upright wall triangles first; a body without any (most bodies seen from most sides) is done here.
+    const x0 = count > 0 ? vx[0]! : 0;
+    const y0 = count > 0 ? vy[0]! : 0;
+    const z0 = count > 0 ? vz[0]! : 0;
+    let signedVolume6 = 0;
     const wallFaces: number[] = [];
     const wallNormals: THREE.Vector3[] = [];
     const wallMidpoints: THREE.Vector3[] = [];
@@ -156,6 +160,7 @@ export function findDrawingHoles(meshes: readonly DrawingMesh[], rotation: Drawi
       const ux = vx[ib]! - vx[ia]!, uy = vy[ib]! - vy[ia]!, uz = vz[ib]! - vz[ia]!;
       const wx = vx[ic]! - vx[ia]!, wy = vy[ic]! - vy[ia]!, wz = vz[ic]! - vz[ia]!;
       const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+      signedVolume6 += (vx[ia]! - x0) * nx + (vy[ia]! - y0) * ny + (vz[ia]! - z0) * nz;
       const lengthSq = nx * nx + ny * ny + nz * nz;
       if (lengthSq < 1e-18) continue;
       const scale = 1 / (Math.sqrt(lengthSq) || 1);
@@ -173,6 +178,11 @@ export function findDrawingHoles(meshes: readonly DrawingMesh[], rotation: Drawi
       const id = welder.id(Math.round(vx[i]! * 100000), Math.round(vy[i]! * 100000), Math.round(vz[i]! * 100000));
       if (welder.added) firstOf.push(i);
       ids[i] = firstOf[id]!;
+    }
+    // A closed imported mesh wound inside out as a whole has negative signed volume: turn its wall normals outward
+    // so bores stay bores and round posts are not mistaken for bores. Open surfaces keep their original normals.
+    if (signedVolume6 < -1e-9 && isClosedOrientedMesh(mesh.faces, ids)) {
+      for (const normal of wallNormals) normal.negate();
     }
     const corner = new Map<number, THREE.Vector3>();
     const vertices = (id: number) => {

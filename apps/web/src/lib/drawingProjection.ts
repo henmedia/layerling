@@ -46,6 +46,41 @@ export function drawingRotation(rotation: DrawingRotation) {
  * triangle edge that faces the viewer on at least one side instead of only the sharp and silhouette ones: the
  * triangle mesh as a picture (Discussion #2103); edges with only back faces on both sides are behind anyway.
  */
+/**
+ * Whether every directed edge of `faces` (in welded vertex ids) cancels with an opposite edge: true for a closed,
+ * consistently oriented mesh, false for an open surface (whose signed volume has no reliable sign).
+ */
+export function isClosedOrientedMesh(faces: readonly (readonly [number, number, number])[], ids: Int32Array): boolean {
+  let s1 = 0;
+  let s2 = 0;
+  let nonDegenerate = false;
+  const edge = (u: number, v: number) => {
+    const lo = u < v ? u : v;
+    const hi = u < v ? v : u;
+    const h1 = Math.imul(lo ^ 0x9e3779b1, 0x85ebca6b) ^ Math.imul(hi ^ 0xc2b2ae35, 0x27d4eb2f);
+    const h2 = Math.imul(lo ^ 0x165667b1, 0x27d4eb2f) ^ Math.imul(hi ^ 0x85ebca6b, 0x165667b1);
+    if (u < v) {
+      s1 = (s1 + h1) | 0;
+      s2 = (s2 + h2) | 0;
+    } else {
+      s1 = (s1 - h1) | 0;
+      s2 = (s2 - h2) | 0;
+    }
+  };
+  for (let f = 0; f < faces.length; f += 1) {
+    const face = faces[f]!;
+    const a = ids[face[0]]!;
+    const b = ids[face[1]]!;
+    const c = ids[face[2]]!;
+    if (a === b || b === c || c === a) continue;
+    nonDegenerate = true;
+    edge(a, b);
+    edge(b, c);
+    edge(c, a);
+  }
+  return nonDegenerate && s1 === 0 && s2 === 0;
+}
+
 export function projectDrawingMeshes(meshes: readonly DrawingMesh[], rotation: DrawingRotation, precise = false, triangles = false): DrawingProjection {
   const triangleCount = meshes.reduce((sum, mesh) => sum + mesh.faces.length, 0);
   if (!triangleCount) throw new Error("This view has no solid geometry");
@@ -92,9 +127,25 @@ export function projectDrawingMeshes(meshes: readonly DrawingMesh[], rotation: D
       ids[index] = welder.id(Math.round(point[0] * 100000), Math.round(point[1] * 100000), Math.round(point[2] * 100000));
       if (welder.added) points.push(new THREE.Vector3(point[0], point[1], point[2]).applyMatrix4(matrix));
     }
+    // A closed mesh wound inside out as a whole has negative signed volume: orient its face normals outward so
+    // front-facing mesh lines and silhouette rims match the sound winding.
+    let signedVolume6 = 0;
+    let hasOrigin = false;
+    let ox = 0, oy = 0, oz = 0;
     for (const face of mesh.faces) {
       const a = ids[face[0]], b = ids[face[1]], c = ids[face[2]];
       if (a === undefined || b === undefined || c === undefined || a < 0 || b < 0 || c < 0) throw new Error("Drawing source contains an invalid triangle");
+      const pa = points[a]!, pb = points[b]!, pc = points[c]!;
+      if (!hasOrigin) { ox = pa.x; oy = pa.y; oz = pa.z; hasOrigin = true; }
+      const ux = pb.x - pa.x, uy = pb.y - pa.y, uz = pb.z - pa.z;
+      const wx = pc.x - pa.x, wy = pc.y - pa.y, wz = pc.z - pa.z;
+      signedVolume6 += (pa.x - ox) * (uy * wz - uz * wy) + (pa.y - oy) * (uz * wx - ux * wz) + (pa.z - oz) * (ux * wy - uy * wx);
+    }
+    const flipped = signedVolume6 < -1e-9 && isClosedOrientedMesh(mesh.faces, ids);
+    for (const face of mesh.faces) {
+      const a = ids[face[0]]!;
+      const b = flipped ? ids[face[2]]! : ids[face[1]]!;
+      const c = flipped ? ids[face[1]]! : ids[face[2]]!;
       // The normal as THREE.Vector3 works it out (cross, then times one over the length), number for number.
       const pa = points[a]!, pb = points[b]!, pc = points[c]!;
       const ux = pb.x - pa.x, uy = pb.y - pa.y, uz = pb.z - pa.z;
