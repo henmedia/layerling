@@ -23,6 +23,7 @@ import { editorKeysHeld } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { moveMenuFocus } from "@/lib/menuKeys";
 import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
+import { ribbonLabel } from "@/lib/ribbonLabel";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 import { endedNearStart, noteDragStart } from "@/lib/wiggleClick";
 
@@ -238,9 +239,8 @@ export function FavoritesRibbonGroup({ items, foldBox, sectionProps }: {
         onPointerUp={onPointerUp}
         onPointerCancel={dropPress}
         onLostPointerCapture={dropPress}
-      >
-        {t("favorites.title")}
-      </div>
+        {...ribbonLabel(t("favorites.title"))}
+      />
       {foldBox}
       <div className="toolbar-section-tools">
         <FavoriteSlots items={items} vertical={false} />

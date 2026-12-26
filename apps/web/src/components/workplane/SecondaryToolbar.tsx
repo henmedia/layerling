@@ -37,6 +37,7 @@ import { ribbonGroupShown, setRibbonLayout, shownInRibbon, useRibbonHidden } fro
 import { ribbonSectionOrders, sketchRibbonSectionOrders, useRibbonOrder } from "@/lib/ribbonOrder";
 import { ribbonToolOrderFor, sortByRibbonToolOrder, useRibbonToolOrder } from "@/lib/ribbonToolOrder";
 import { ribbonCollapsePriority, ribbonFoldOf, useRibbonFold } from "@/lib/ribbonFold";
+import { ribbonLabel } from "@/lib/ribbonLabel";
 import { normalizePolygonSides, normalizeStarInnerPercent, SKETCH_POLYGON_MAX_SIDES, SKETCH_POLYGON_MIN_SIDES, SKETCH_STAR_MAX_INNER_PERCENT, SKETCH_STAR_MIN_INNER_PERCENT } from "@/lib/sketchPrimitives";
 import { SketchBoltCircleIcon, SketchEllipseIcon, SketchHalfCircleIcon, SketchPieSliceIcon, ToolbarAlignIcon, ToolbarMoldIcon, ToolbarAttachmentsIcon, ToolbarBuildPlatesIcon, ToolbarCenterOnWorkplaneIcon, ToolbarChamferIcon, ToolbarCaretDownIcon, ToolbarAdapterIcon, ToolbarCookieCutterIcon, ToolbarFlexiIcon, ToolbarLidIcon,
   ToolbarCableChannelIcon, ToolbarCopyIcon, ToolbarDuplicateIcon, ToolbarDropToWorkplaneIcon, ToolbarBundleIcon, ToolbarGroupIcon, ToolbarGuideIcon, ToolbarHideSelectedIcon, ToolbarHomeIcon, ToolbarImportIcon, ToolbarIntersectionIcon,ToolbarClearanceIcon, ToolbarPrintCheckIcon, ToolbarLayerCheckIcon, ToolbarBlendIcon, ToolbarHullIcon, ToolbarLoftSketchesIcon, ToolbarKeyboardIcon, ToolbarFilletIcon, ToolbarHistoryIcon, ToolbarHollowIcon, ToolbarOffsetIcon, ToolbarCutOutIcon, ToolbarPunchIcon, ToolbarDeleteFaceIcon, ToolbarSimplifyIcon, ToolbarMakeExactIcon, ToolbarSurfaceTextureIcon, ToolbarPaintIcon, ToolbarMirrorIcon, ToolbarRotationPivotIcon, ToolbarPatternIcon, ToolbarHolePatternIcon, ToolbarFaceToolIcon, ToolbarSupportRibIcon, ToolbarStencilBridgeIcon, ToolbarConstructionLineIcon, ToolbarMiddleLineIcon, ToolbarLayFlatIcon, ToolbarMateFacesIcon, ToolbarNoteIcon, ToolbarSplitIcon, ToolbarPasteIcon, ToolbarRedoIcon, ToolbarSnapGridIcon, ToolbarSettingsIcon, ToolbarShapeAddIcon, ToolbarTrashIcon, ToolbarUngroupIcon, ToolbarUndoIcon, ToolbarVectorExportIcon } from "../icons";
@@ -2105,14 +2106,14 @@ export function SecondaryToolbar({
       <div className="tool-group left">
         {ribbonGroupShown("clipboard", ribbonHidden, clipboardShown) ? (
         <div className="toolbar-section" data-group="clipboard" {...foldProps("clipboard", 2)} style={{ order: sectionOrder.clipboard }} inert={historyViewActive}>
-          <div className="toolbar-section-label" title={t("editor.group.clipboard")}>{t("editor.group.clipboard")}</div>
+          <div className="toolbar-section-label" title={t("editor.group.clipboard")} {...ribbonLabel(t("editor.group.clipboard"))} />
           {collapseBox(t("editor.group.clipboard"), ToolbarPasteIcon)}
           <div className="toolbar-section-tools">{clipboardShown.map(renderToolButton)}</div>
         </div>
         ) : null}
         {ribbonGroupShown("history", ribbonHidden, historyShown) ? (
         <div className="toolbar-section" data-group="history" {...foldProps("history", 3)} style={{ order: sectionOrder.history }}>
-          <div className="toolbar-section-label" title={t("editor.group.history")}>{t("editor.group.history")}</div>
+          <div className="toolbar-section-label" title={t("editor.group.history")} {...ribbonLabel(t("editor.group.history"))} />
           {collapseBox(t("editor.group.history"), ToolbarUndoIcon, historyShown.find((tool) => tool.id === "undo"))}
           <div className="toolbar-section-tools">{historyShown.map(renderToolButton)}</div>
         </div>
@@ -2190,7 +2191,7 @@ export function SecondaryToolbar({
             event.nativeEvent.stopPropagation();
           }}
         >
-          <div className="toolbar-section-label" title={t("editor.group.visibility")}>{t("editor.group.visibility")}</div>
+          <div className="toolbar-section-label" title={t("editor.group.visibility")} {...ribbonLabel(t("editor.group.visibility"))} />
           {collapseBox(t("editor.group.visibility"), ToolbarHideSelectedIcon)}
           <div className="toolbar-section-tools">
             {visibilityShown.map(renderToolButton)}
@@ -2312,28 +2313,28 @@ export function SecondaryToolbar({
         )}
         {ribbonGroupShown("combine", ribbonHidden, combineShown) ? (
         <div className="toolbar-section" data-group="combine" {...foldProps("combine", 6)} style={{ order: sectionOrder.combine }}>
-          <div className="toolbar-section-label" title={t("editor.group.combine")}>{t("editor.group.combine")}</div>
+          <div className="toolbar-section-label" title={t("editor.group.combine")} {...ribbonLabel(t("editor.group.combine"))} />
           {collapseBox(t("editor.group.combine"), ToolbarGroupIcon)}
           <div className="toolbar-section-tools">{combineShown.map(renderToolButton)}</div>
         </div>
         ) : null}
         {modifyGroups.map((entry) => ribbonGroupShown(entry.group, ribbonHidden, entry.shown) ? (
         <div key={entry.group} className="toolbar-section" data-group={entry.group} data-collapse={foldProps(entry.group, entry.priority)["data-collapse"]} data-fold={foldProps(entry.group, entry.priority)["data-fold"]} style={{ order: sectionOrder[entry.group] }}>
-          <div className="toolbar-section-label" title={entry.label}>{entry.label}</div>
+          <div className="toolbar-section-label" title={entry.label} {...ribbonLabel(entry.label)} />
           {collapseBox(entry.label, MODIFY_SECTION_ICONS[entry.section])}
           <div className="toolbar-section-tools">{entry.shown.map(renderToolButton)}</div>
         </div>
         ) : null)}
         {ribbonGroupShown("arrange", ribbonHidden, arrangeShown) ? (
         <div className="toolbar-section" data-group="arrange" {...foldProps("arrange", 4)} style={{ order: sectionOrder.arrange }}>
-          <div className="toolbar-section-label" title={t("editor.group.arrange")}>{t("editor.group.arrange")}</div>
+          <div className="toolbar-section-label" title={t("editor.group.arrange")} {...ribbonLabel(t("editor.group.arrange"))} />
           {collapseBox(t("editor.group.arrange"), ToolbarAlignIcon)}
           <div className="toolbar-section-tools">{arrangeShown.map(renderToolButton)}</div>
         </div>
         ) : null}
         {ribbonGroupShown("print", ribbonHidden, printShown) ? (
         <div className="toolbar-section" data-group="print" {...foldProps("print", 4.5)} style={{ order: sectionOrder.print }}>
-          <div className="toolbar-section-label" title={t("editor.group.print")}>{t("editor.group.print")}</div>
+          <div className="toolbar-section-label" title={t("editor.group.print")} {...ribbonLabel(t("editor.group.print"))} />
           {collapseBox(t("editor.group.print"), ToolbarPrintCheckIcon)}
           <div className="toolbar-section-tools">{printShown.map(renderToolButton)}</div>
         </div>
@@ -2341,7 +2342,7 @@ export function SecondaryToolbar({
       </div>
       {ribbonGroupShown("manage", ribbonHidden, fileShown) ? (
       <div className="toolbar-section toolbar-actions-section" data-group="manage" {...foldProps("manage", 1)} style={{ order: sectionOrder.manage }}>
-        <div className="toolbar-section-label" title={t("editor.group.file")}>{t("editor.group.file")}</div>
+        <div className="toolbar-section-label" title={t("editor.group.file")} {...ribbonLabel(t("editor.group.file"))} />
         {collapseBox(t("editor.group.file"), ToolbarVectorExportIcon)}
         <div className="action-buttons">
           {fileShown.map(renderFileButton)}
@@ -2575,12 +2576,12 @@ export function SecondaryToolbar({
                   </div>
                 </div>
                 <div className="toolbar-section sketch-clipboard-section" data-group="clipboard" data-collapse="1" style={{ order: sketchSectionOrder.clipboard }}>
-                  <div className="toolbar-section-label" title={t("editor.group.clipboard")}>{t("editor.group.clipboard")}</div>
+                  <div className="toolbar-section-label" title={t("editor.group.clipboard")} {...ribbonLabel(t("editor.group.clipboard"))} />
                   {collapseBox(t("editor.group.clipboard"), ToolbarPasteIcon)}
                   <div className="toolbar-section-tools">{sketchClipboardTools.map(renderToolButton)}</div>
                 </div>
                 <div className="toolbar-section sketch-history-section" data-group="history" data-collapse="2" style={{ order: sketchSectionOrder.history }}>
-                  <div className="toolbar-section-label" title={t("editor.group.history")}>{t("editor.group.history")}</div>
+                  <div className="toolbar-section-label" title={t("editor.group.history")} {...ribbonLabel(t("editor.group.history"))} />
                   {collapseBox(t("editor.group.history"), ToolbarUndoIcon, { id: "sketch-undo", label: t("sketch.undo"), icon: ToolbarUndoIcon, action: onSketchUndo, enabled: sketchCanUndo })}
                   <div className="toolbar-section-tools">
                     <button className={`toolbar-icon ${sketchCanUndo ? "" : "disabled"}`} type="button" aria-label={t("sketch.undo")} title={`${t("status.undo")} (${comboLabel(COMMAND_SHORTCUTS["sketch-undo"])})`} onClick={onSketchUndo} disabled={!sketchCanUndo}>
