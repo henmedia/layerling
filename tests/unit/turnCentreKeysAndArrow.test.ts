@@ -26,6 +26,8 @@ const CASES: Array<[string, () => WorkplaneShape[]]> = [
   ["a bundle whose hole reaches out", () => [bundle(), box("beside", 10, { x: -40 })]],
   ["that bundle turned", () => [bundle(30), box("beside", 10, { x: -40 })]],
   ["plain bodies, one turned", () => [box("a", 20, { rotation: 45 }), box("b", 10, { x: 50, rotation: 20, rotationX: 10 })]],
+  ["with a hidden one picked in the list", () => [box("a", 20), box("b", 10, { x: 50 }), box("far", 10, { x: 200, hidden: true })]],
+  ["one visible, leaning, and a hidden one", () => [box("a", 20, { rotationX: 25, taperTopScale: 0.4 }), box("far", 10, { x: 200, hidden: true })]],
   ["a round one and a hole", () => [box("c", 20, { kind: "cylinder", rotation: 45 }), box("d", 8, { x: 40, z: 25, hole: true })]],
 ];
 
@@ -39,6 +41,10 @@ describe("the middle several bodies turn about", () => {
       const keys = selectionCenterOnWorkplane(shapes, workplane);
       expect(keys.distanceTo(arrow), JSON.stringify([keys, arrow])).toBeLessThan(1e-6);
     }
+  });
+
+  it("is that of the hidden ones where nothing else is selected", () => {
+    expect(selectionCenterOnWorkplane([box("a", 10, { hidden: true }), box("b", 10, { x: 40, hidden: true })], PLATE).x).toBeCloseTo(20, 6);
   });
 
   it("has the bundle's hole in it", () => {

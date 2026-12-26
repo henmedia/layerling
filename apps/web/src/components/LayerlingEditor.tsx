@@ -238,7 +238,7 @@ import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cloneWorkplaneS
 import { normalizeRibStyle, ribFootSwitch, ribGussetWallKeepingPlace, ribLengthKeepingPatch, ribThicknessOnFootPatch } from "@/lib/rib";
 import { pasteAtShift, pasteCenteringShift, pasteNudged, type PasteSpot } from "@/lib/pasteCentering";
 import { faceWorkplaneCenteringShift, workplaneCenteringOffset, workplaneFootprintBounds } from "@/lib/workplaneCentering";
-import { measuredShapesExtent, pruneUnusedSharedViewportResources } from "@/components/workplane/ViewportOverlays";
+import { measuredShapesExtent, pruneUnusedSharedViewportResources, shapeCenter } from "@/components/workplane/ViewportOverlays";
 import { bakeCadMetadataForShapeTransform, cadBrepTransformForShape, cadModifierPrimitiveForAnalyticShape, cadModifierPrimitiveForBakedShape, importedStepPartForShape } from "@/lib/cadBakeMetadata";
 import { hasOneToOneCadComponentMapping } from "@/lib/cadModifierGroups";
 import { EXACT_SINCE_MESH_NUMBERED, cadGridfinitySegmentCount, cadModifierEnclosureForShape, hasExactSinceMeshNumberedPart, meshNumberedEdgeEntry, cadModifierGridfinityForShape, cadModifierHelicalGearForShape, cadModifierHirthForShape, cadModifierEnergyChainForShape, cadModifierProfileForShape, cadModifierSpringForShape, cadModifierThreadForShape, cadProfileExpectation, cadProfileSegmentCount, textGlyphProfiles, withinExactProfileLimit } from "@/lib/cadProfileExtrusion";
@@ -2558,7 +2558,11 @@ function mateToolWithMode<T extends { step: "source" | "target" | "ready"; sourc
 }
 
 /** The middle several bodies turn about with the keys, and as they are laid flat: that of the frame drawn round them, a bundle's holes with it, so the arrow turns them about the same spot. */
-export function selectionCenterOnWorkplane(shapes: WorkplaneShape[], workplane: PlacementWorkplane) {
+export function selectionCenterOnWorkplane(selection: WorkplaneShape[], workplane: PlacementWorkplane) {
+  // Hidden bodies picked in the object list turn with the others here, but the frame stands round the visible ones; a single one has its own middle.
+  const visible = selection.filter((shape) => !shape.hidden);
+  if (visible.length === 1) return shapeCenter(visible[0]);
+  const shapes = visible.length ? visible : selection;
   const xAxis = new THREE.Vector3(workplane.xAxis.x, workplane.xAxis.y, workplane.xAxis.z).normalize();
   const yAxis = new THREE.Vector3(workplane.normal.x, workplane.normal.y, workplane.normal.z).normalize();
   const zAxis = new THREE.Vector3(workplane.zAxis.x, workplane.zAxis.y, workplane.zAxis.z).normalize();
