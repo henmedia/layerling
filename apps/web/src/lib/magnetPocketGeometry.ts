@@ -1,12 +1,16 @@
 import * as THREE from "three";
 import { t } from "@/lib/i18n";
-import { HOLE_OVERSHOOT } from "@/lib/holePatternShapes";
+import { meshAabb } from "@/lib/editorMeshCore";
+import { HOLE_OVERSHOOT, readHolePatternFace } from "@/lib/holePatternShapes";
 import { magnetHoleSizeName, magnetPocketMeasures, magnetSizeName, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { placementPatchForNewShape } from "@/lib/placementWorkplane";
+import { rayTriangleDistance } from "@/lib/rayTriangle";
+import { nearestFaceTriangle } from "@/lib/rotationPivot";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { bodyLocked } from "@/lib/shapeLock";
 import type { ThreadInsertSpec } from "@/lib/threadInsert";
-import { roundWallRimSag, type ThreadInsertFace } from "@/lib/threadInsertGeometry";
-import { canonicalizeShape, withHoleMode } from "@/lib/workplaneShapes";
+import { measureThreadInsert, roundWallRimSag, type ThreadInsertFace } from "@/lib/threadInsertGeometry";
+import { canonicalizeShape, isNonSolidShape, withHoleMode } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -29,6 +33,11 @@ const vec3 = (v: Vec) => new THREE.Vector3(v.x, v.y, v.z);
 export const MAGNET_PARTNER_REACH = 1;
 /** How far behind the face the search starts, in mm, so a partner that reaches a hair into the part is found too. */
 const MAGNET_PARTNER_BACK = 0.3;
+/**
+ * How far a face may be off the direction it is asked for by rounding alone, as a sine: a design keeps turns to a
+ * hundredth of a degree, so where two parts lie on each other each of their six angles is up to 0.005 degrees off.
+ */
+const MAGNET_FACE_SKEW = Math.sin((6 * 0.005 * Math.PI) / 180);
 
 /**
  * The pocket as the thread insert's check and ring take a hole: its width, its depth and the wall it wants. A six-sided
@@ -118,7 +127,6 @@ export function makeMagnetPocketHoles(face: ThreadInsertFace, spec: MagnetPocket
 export function findMagnetPartnerSpot(triangles: ArrayLike<number>, point: Vec, normal: Vec): { point: Vec; normal: Vec; distance: number } | null {
   const n = vec3(normal).normalize();
   const start = vec3(point).addScaledVector(n, -MAGNET_PARTNER_BACK);
-  const ray = new THREE.Ray(start, n);
   const reach = MAGNET_PARTNER_BACK + MAGNET_PARTNER_REACH;
   const a = new THREE.Vector3();
   const b = new THREE.Vector3();
@@ -126,8 +134,6 @@ export function findMagnetPartnerSpot(triangles: ArrayLike<number>, point: Vec, 
   const ab = new THREE.Vector3();
   const ac = new THREE.Vector3();
   const facing = new THREE.Vector3();
-  const hit = new THREE.Vector3();
-  let best: THREE.Vector3 | null = null;
   let bestDistance = Infinity;
   for (let i = 0; i + 8 < triangles.length; i += 9) {
     a.set(triangles[i], triangles[i + 1], triangles[i + 2]);
@@ -137,14 +143,11 @@ export function findMagnetPartnerSpot(triangles: ArrayLike<number>, point: Vec, 
     const length = facing.length();
     // Only a surface turned back at the face: the other part's side of the joint, not its far side.
     if (length < 1e-12 || facing.dot(n) / length > -0.5) continue;
-    if (!ray.intersectTriangle(a, b, c, false, hit)) continue;
-    const distance = hit.distanceTo(start);
-    if (distance <= reach && distance < bestDistance) {
-      bestDistance = distance;
-      best = hit.clone();
-    }
+    const distance = rayTriangleDistance(triangles, i, start.x, start.y, start.z, n.x, n.y, n.z);
+    if (distance >= 0 && distance <= reach && distance < bestDistance) bestDistance = distance;
   }
-  if (!best) return null;
+  if (bestDistance === Infinity) return null;
+  const best = start.clone().addScaledVector(n, bestDistance);
   return { point: { x: best.x, y: best.y, z: best.z }, normal: { x: -n.x, y: -n.y, z: -n.z }, distance: bestDistance - MAGNET_PARTNER_BACK };
 }
 
@@ -154,6 +157,60 @@ export function boxNearPoint(box: { minX: number; maxX: number; minY: number; ma
   return point.x >= box.minX - reach && point.x <= box.maxX + reach
     && point.y >= box.minY - reach && point.y <= box.maxY + reach
     && point.z >= box.minZ - reach && point.z <= box.maxZ + reach;
+}
+
+/**
+ * The face at a point looking along `normal`, read along its own direction where `normal` is that but for rounding
+ * (MAGNET_FACE_SKEW): a part placed on a turned one, or a direction given with four decimals. Read a hair askew, the spot
+ * was laid a hair off the part, whose own face was then all the depth it had. A face that truly slopes is read as asked.
+ */
+export function readMagnetFace(triangles: ArrayLike<number>, point: Vec, normal: Vec) {
+  const asked = vec3(normal).normalize();
+  const hit = nearestFaceTriangle(triangles, point, asked);
+  if (hit < 0) return readHolePatternFace(triangles, point, normal);
+  const [a, b, c] = [0, 3, 6].map((corner) => new THREE.Vector3(triangles[hit * 9 + corner], triangles[hit * 9 + corner + 1], triangles[hit * 9 + corner + 2]));
+  const own = b.sub(a).cross(c.sub(a)).normalize();
+  const near = own.dot(asked) > 0 && a.crossVectors(own, asked).length() <= MAGNET_FACE_SKEW;
+  return readHolePatternFace(triangles, point, near ? own : normal);
+}
+
+/** The part that meets a spot and its face there, or why there is none: no part, or one that is neither flat nor round there. */
+export type MagnetPartner =
+  | { state: "missing" }
+  | { state: "unreadable"; shape: WorkplaneShape }
+  | { state: "found"; shape: WorkplaneShape; face: ThreadInsertFace };
+
+/**
+ * The part that meets the spot `face` stands at, among `shapes`, for the tool's window and the AI's command alike: the
+ * nearest surface of another solid part that faces back at it, a hidden part too - the face where two parts meet is covered
+ * by the other one, which is hidden to reach it. `read` gives a part's triangles in the scene; null calls the search off,
+ * and the answer is null then.
+ */
+export async function findMagnetPartner(
+  shapes: readonly WorkplaneShape[],
+  sourceId: string,
+  face: ThreadInsertFace,
+  read: (shape: WorkplaneShape) => Promise<ArrayLike<number> | null>,
+): Promise<MagnetPartner | null> {
+  const { origin: point, normal } = face.workplane;
+  let best: { shape: WorkplaneShape; spot: NonNullable<ReturnType<typeof findMagnetPartnerSpot>>; triangles: ArrayLike<number> } | null = null;
+  for (const shape of shapes) {
+    if (shape.id === sourceId || shape.hole || isNonSolidShape(shape) || !boxNearPoint(meshAabb(shape), point)) continue;
+    const triangles = await read(shape);
+    if (!triangles) return null;
+    const spot = findMagnetPartnerSpot(triangles, point, normal);
+    if (spot && (!best || spot.distance < best.spot.distance)) best = { shape, spot, triangles };
+  }
+  if (!best) return { state: "missing" };
+  const at = readMagnetFace(best.triangles, best.spot.point, best.spot.normal);
+  return at.ok ? { state: "found", shape: best.shape, face: at.face } : { state: "unreadable", shape: best.shape };
+}
+
+/** Whether the part that meets the spot gets the same pocket on its `face`: not while it is locked, and only with the wall and the depth for it. */
+export function checkMagnetPartner(shape: WorkplaneShape, face: ThreadInsertFace, insert: ThreadInsertSpec) {
+  const measured = measureThreadInsert(face, insert);
+  const locked = bodyLocked(shape);
+  return { measured, locked, allowed: measured.allowed && !locked };
 }
 
 /**

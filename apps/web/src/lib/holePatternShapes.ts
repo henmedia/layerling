@@ -30,6 +30,7 @@ import {
 } from "@/lib/holePattern";
 import { placementPatchForNewShape, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { facetOfCurvedSurface } from "@/lib/protractor";
+import { rayTriangleDistance } from "@/lib/rayTriangle";
 import { nearestFaceTriangle, planarFaceTriangles } from "@/lib/rotationPivot";
 import { roundFaceTriangles, type RoundFaceAxis } from "@/lib/roundFaceAxis";
 import { isCountersinkOf, screwHoleFields, screwHoleSizesFor, type ScrewHoleSize } from "@/lib/screwHoleSizes";
@@ -376,20 +377,7 @@ function nearestRayHit(triangles: Float64Array, origin: THREE.Vector3, direction
   const ox = origin.x, oy = origin.y, oz = origin.z;
   const dx = direction.x, dy = direction.y, dz = direction.z;
   for (let o = 0; o + 8 < triangles.length; o += 9) {
-    const ax = triangles[o], ay = triangles[o + 1], az = triangles[o + 2];
-    const e1x = triangles[o + 3] - ax, e1y = triangles[o + 4] - ay, e1z = triangles[o + 5] - az;
-    const e2x = triangles[o + 6] - ax, e2y = triangles[o + 7] - ay, e2z = triangles[o + 8] - az;
-    const px = dy * e2z - dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y - dy * e2x;
-    const det = e1x * px + e1y * py + e1z * pz;
-    if (Math.abs(det) < 1e-12) continue;
-    const inv = 1 / det;
-    const tx = ox - ax, ty = oy - ay, tz = oz - az;
-    const b1 = (tx * px + ty * py + tz * pz) * inv;
-    if (b1 < -1e-9 || b1 > 1 + 1e-9) continue;
-    const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x;
-    const b2 = (dx * qx + dy * qy + dz * qz) * inv;
-    if (b2 < -1e-9 || b1 + b2 > 1 + 1e-9) continue;
-    const distance = (e2x * qx + e2y * qy + e2z * qz) * inv;
+    const distance = rayTriangleDistance(triangles, o, ox, oy, oz, dx, dy, dz);
     if (distance > 1e-5 && distance < nearest) nearest = distance;
   }
   return Number.isFinite(nearest) ? nearest : null;

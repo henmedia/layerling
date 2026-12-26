@@ -2,14 +2,16 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
 import * as THREE from "three";
 import type { WorkplaneShape } from "@/types/layerling";
-import { buildGroupedShapeFromSelection } from "@/lib/editorBooleans";
+import { buildGroupedShapeFromSelection, faceReadPositions } from "@/lib/editorBooleans";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { readHolePatternFace } from "@/lib/holePatternShapes";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
-import { magnetPocketMeasures, normalizeMagnetPocketSpec } from "@/lib/magnetPocket";
-import { findMagnetPartnerSpot, magnetInsertSpec, makeMagnetPocketHole } from "@/lib/magnetPocketGeometry";
+import { magnetPocketMeasures, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
+import { checkMagnetPartner, findMagnetPartner, findMagnetPartnerSpot, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHole, makeMagnetPocketHoles, readMagnetFace } from "@/lib/magnetPocketGeometry";
+import { placementPatchForNewShape } from "@/lib/placementWorkplane";
 import { measureThreadInsert } from "@/lib/threadInsertGeometry";
+import { canonicalizeShape } from "@/lib/workplaneShapes";
 
 /*
  * The Magnet pocket tool on two parts of a joint standing where they fit: a lower block and an upper one resting on it.
@@ -133,5 +135,101 @@ describe("the magnet pocket tool on a joint", () => {
     const measured = measureThreadInsert(read.face, magnetInsertSpec(spec));
     expect(measured.allowed).toBe(false);
     expect(measured.depthShort).toBe(true);
+  });
+});
+
+/*
+ * A pin standing on a base with nothing between them, the magnet in the middle of its round foot: the pin was said to have
+ * no material there. Found, checked and cut as the window and the AI's command do it, each part must lose the pocket and
+ * its glue well and nothing else, on one line through both, as deep as asked.
+ */
+describe("the magnet pocket tool on a pin standing on its base", () => {
+  const part = (id: string, extra: Partial<WorkplaneShape>) => canonicalizeShape({ ...base, id, name: id, kind: "box", elevation: 0, width: 44, depth: 44, height: 12, ...extra } as WorkplaneShape);
+  const pinOf = (extra: Partial<WorkplaneShape> = {}) => part("pin", { kind: "cylinder", width: 28, depth: 28, size: 28, height: 20, elevation: 12, ...extra });
+  const top = new THREE.Vector3(0, 1, 0);
+  const side = new THREE.Vector3(1, 0, 0);
+  const turned = { rotation: 20, rotationX: 41, rotationZ: -17, x: 13.7, z: -8.2, elevation: 21.3 };
+
+  it.each([
+    ["with nothing between them", {}, top, "base", 0, {}, false],
+    ["a hair into each other", {}, top, "base", -0.01, {}, false],
+    ["a hair apart", {}, top, "base", 0.01, {}, false],
+    ["0.4 mm apart, the pin hidden", {}, top, "base", 0.4, {}, true],
+    ["picked on the pin's foot", {}, top, "pin", 0, {}, false],
+    ["six-sided", {}, top, "base", 0, { shape: "hex" }, false],
+    ["without a glue well, a small one", {}, top, "base", 0, { diameter: 4, height: 2, well: false }, false],
+    ["on a base turned every way", turned, top, "base", 0, {}, true],
+    ["six-sided on a base turned every way, picked on the pin", turned, top, "pin", 0, { shape: "hex" }, false],
+    ["on a side wall of the base", {}, side, "base", 0, { diameter: 6, height: 2 }, false],
+    ["on a side wall of a base turned every way", turned, side, "base", 0, { diameter: 6, height: 2, shape: "hex" }, false],
+  ] as [string, Partial<WorkplaneShape>, THREE.Vector3, "base" | "pin", number, Partial<MagnetPocketSpec>, boolean][])("%s", async (_name, turn, way, picked, gap, size, hidden) => {
+    const spec = normalizeMagnetPocketSpec({ diameter: 10, height: 3, ...size });
+    const measures = magnetPocketMeasures(spec);
+    const insert = magnetInsertSpec(spec);
+    const lower = part("base", turn);
+    const quaternion = new THREE.Quaternion().setFromEuler(new THREE.Euler(...[turn.rotationX ?? 0, turn.rotation ?? 0, turn.rotationZ ?? 0].map(THREE.MathUtils.degToRad) as [number, number, number], "XYZ"));
+    const out = way.clone().applyQuaternion(quaternion);
+    const joint = new THREE.Vector3(lower.x, (lower.elevation ?? 0) + 6, lower.z).addScaledVector(out, way === top ? 6 : 22);
+    const faceAt = async (shape: WorkplaneShape, point: THREE.Vector3, normal: THREE.Vector3) => {
+      const read = readMagnetFace(await faceReadPositions(shape), point, normal);
+      if (!read.ok) throw new Error(`no face: ${read.reason}`);
+      return read.face;
+    };
+    const lowerFace = await faceAt(lower, joint, out);
+    const foot = joint.clone().addScaledVector(out, gap);
+    const upper = canonicalizeShape({ ...pinOf({ hidden }), ...placementPatchForNewShape(pinOf(), lowerFace.workplane, foot) });
+    const [source, other] = picked === "base" ? [lower, upper] : [upper, lower];
+    const face = picked === "base" ? lowerFace : await faceAt(upper, foot, out.clone().negate());
+    expect(measureThreadInsert(face, insert).allowed).toBe(true);
+    const partner = await findMagnetPartner([lower, upper], source.id, face, faceReadPositions);
+    if (partner?.state !== "found") throw new Error("no partner");
+    expect(partner.shape.id).toBe(other.id);
+    expect(checkMagnetPartner(partner.shape, partner.face, insert).allowed).toBe(true);
+
+    const build = (parts: WorkplaneShape[]) => buildGroupedShapeFromSelection(parts, 500_000);
+    const cut = await build([source, ...makeMagnetPocketHoles(face, spec)]);
+    const cutOther = await groupMagnetPartner(partner.shape, makeMagnetPocketHoles(partner.face, spec), build);
+    expect(Boolean(cutOther.group?.hidden)).toBe(hidden);
+    const created: ManifoldSolid[] = [];
+    const [across, along] = [new THREE.Vector3(0, 0, 1), side.clone().cross(way).lengthSq() > 0.5 ? side.clone() : top.clone()].map((axis) => axis.applyQuaternion(quaternion));
+    for (const [before, group, from, into] of [[source, cut.group, picked === "base" ? joint : foot, picked === "base" ? -1 : 1], [other, cutOther.group, picked === "base" ? foot : joint, picked === "base" ? 1 : -1]] as const) {
+      if (!group) throw new Error("no group");
+      const whole = solidOf({ ...before, hidden: false }, created);
+      const after = solidOf({ ...group, hidden: false }, created);
+      expect(after.status()).toBe("NoError");
+      const gone = whole.subtract(after);
+      // Round the spot, from 2 micrometres below the face: a group's corners are kept to a ten-thousandth, which leaves a
+      // skin that thin all over the body.
+      const direction = out.clone().multiplyScalar(into);
+      const placed = new THREE.Matrix4().compose(from.clone().addScaledVector(direction, 0.002), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), direction), new THREE.Vector3(1, 1, 1));
+      const room = runtime.Manifold.cylinder(9, measures.pocketWidest / 2 + 0.5, measures.pocketWidest / 2 + 0.5, 64);
+      const around = room.transform(placed.toArray() as Parameters<typeof room.transform>[0]);
+      const removed = gone.intersect(around);
+      created.push(gone, room, around, removed);
+      // Nothing is gone or added anywhere else.
+      expect(gone.volume() - removed.volume()).toBeLessThan(0.6);
+      expect(Math.abs(whole.volume() - after.volume() - removed.volume())).toBeLessThan(0.6);
+      const area = spec.shape === "hex" ? (Math.sqrt(3) / 2) * measures.pocketDiameter ** 2 : Math.PI * (measures.pocketDiameter / 2) ** 2;
+      const volume = area * measures.pocketDepth + Math.PI * (measures.wellDiameter / 2) ** 2 * measures.wellDepth;
+      expect(removed.volume() / volume).toBeGreaterThan(0.98);
+      expect(removed.volume() / volume).toBeLessThan(1.005);
+      // It starts at the joint, goes straight into this part and lies on the one line through both.
+      const mesh = removed.getMesh();
+      const reach = (axis: THREE.Vector3) => {
+        const values = [];
+        for (let i = 0; i < mesh.vertProperties.length; i += mesh.numProp) values.push(new THREE.Vector3(mesh.vertProperties[i], mesh.vertProperties[i + 1], mesh.vertProperties[i + 2]).sub(from).dot(axis));
+        return [Math.min(...values), Math.max(...values)];
+      };
+      const [near, far] = reach(direction);
+      expect(Math.abs(near)).toBeLessThan(0.006);
+      expect(Math.abs(far - measures.totalDepth)).toBeLessThan(0.006);
+      for (const axis of [across, along]) {
+        const [low, high] = reach(axis);
+        expect(Math.abs(low + high) / 2).toBeLessThan(0.02);
+        expect(high - low).toBeGreaterThan(measures.pocketDiameter * 0.99);
+        expect(high - low).toBeLessThan(measures.pocketWidest + 0.02);
+      }
+    }
+    dispose(created);
   });
 });
