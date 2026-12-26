@@ -4473,7 +4473,9 @@ export default function Home() {
         putBack = () => { undo(); return dropOwnVersion(existing, ownVersion); };
       }
       const saved = await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
-      if (activeExisting && deleted(project.id)) {
+      // A tab of an older version deletes without a mark. The file on the server goes next, so the copy has to be here.
+      const stillHere = !activeExisting || await storedProjectShapeIds().then((ids) => ids.includes(project.id), () => true);
+      if (activeExisting && (!stillHere || deleted(project.id))) {
         // Deleted while it was being stored: nothing of it stays, and the server file is taken anew without a working copy.
         putBack = null;
         beforeOpeningRef.current.delete(project.id);
