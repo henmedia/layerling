@@ -422,6 +422,13 @@ const FORMER_HEADING_IDS = {
   "mon-3mf-s-ouvre-sur-un-seul-plateau-dans-le-trancheur-comment-obtenir-un-plateau-par-piece": ["mon-3mf-s-ouvre-sur-un-seul-plateau-dans-le-slicer-comment-obtenir-un-plateau-par-piece"],
   "comment-mes-couleurs-arrivent-elles-dans-le-trancheur": ["comment-mes-couleurs-arrivent-elles-dans-le-slicer"],
   "mi-3mf-se-abre-en-una-sola-placa-en-el-laminador-como-consigo-una-placa-por-pieza": ["mi-3mf-se-abre-en-una-sola-placa-en-el-slicer-como-consigo-una-placa-por-pieza"],
+  "profilna-balka": ["profilniy-brus"],
+  "kub-vida": ["kub-orientatsii"],
+  "gibkiy-kabel-kanal": ["kabel-kanal"],
+  "olhando-para-tras-a-vista-do-historico": ["olhando-para-tras-a-visualizacao-do-historico"],
+  "novo-projeto-a-partir-da-selecao": ["novo-desenho-a-partir-da-selecao"],
+  "rodar-e-definir-o-ponto-de-rotacao": ["rodar-e-definir-o-pivo"],
+  "targyasztalok": ["nyomtatotalcak"],
 };
 
 export function renderBlocks(markdown, context) {

@@ -72,7 +72,7 @@ Saiba mais: [Formas personalizadas](chapter:shapes#formas-personalizadas), [Novo
 
 Desfazer volta passo a passo. A vista do histórico mostra cada passo com um controle deslizante sem alterar o projeto, e pode criar um projeto novo a partir de qualquer um deles. Para um estado de mais cedo no mesmo dia ou da semana passada, a lista de versões anteriores abre uma versão antiga como projeto novo e deixa o atual como está.
 
-Saiba mais: [Olhando para trás: a visualização do histórico](chapter:select-and-arrange#looking-back-the-history-view) e [Versões anteriores](chapter:files-and-saving#earlier-versions)
+Saiba mais: [Olhando para trás: a vista do histórico](chapter:select-and-arrange#looking-back-the-history-view) e [Versões anteriores](chapter:files-and-saving#earlier-versions)
 
 ### O STL e o 3MF podem ir direto para a pasta do meu projeto? E como volto a ter um download?
 
@@ -400,7 +400,7 @@ Saiba mais: [Redimensionando por porcentagem](chapter:select-and-arrange#redimen
 
 Abra a vista do histórico, leve o controle deslizante até o estado que ainda tinha a peça, clique nela e escolha {{ui:historyView.bringBack}}. Uma cópia entra no projeto atual, do jeito que era e onde estava, com o horário no nome.
 
-Saiba mais: [Olhando para trás: a visualização do histórico](chapter:select-and-arrange#looking-back-the-history-view)
+Saiba mais: [Olhando para trás: a vista do histórico](chapter:select-and-arrange#looking-back-the-history-view)
 
 ### Como coloco um furo no meio de um triângulo?
 
