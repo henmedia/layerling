@@ -10616,6 +10616,7 @@ export function LayerlingEditor({
   const pasteShape = useCallback(async (systemText?: string, at?: PasteSpot | null) => {
     if (sketchOnScreenRef.current || historyViewStateRef.current) return;
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     // The newest copy wins, wherever it landed: this tab, another tab (local
     // storage) or another browser (system clipboard).
     const newest = newestClipboard([
@@ -10639,7 +10640,7 @@ export function LayerlingEditor({
       setNotice(t("status.historyViewBlocksEdits"));
       return;
     }
-    if (projectInfoRef.current.projectId !== sourceProjectId) {
+    if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump) {
       setNotice(t("status.pasteCancelled"));
       return;
     }

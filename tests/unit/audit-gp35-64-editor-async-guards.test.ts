@@ -23,7 +23,7 @@ function transpile(snippet: string) {
 }
 
 describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
-  it("wrapSelectionAroundCylinder drops on Undo of another body, project switch, or unmount and notices on change", async () => {
+  it("wrapSelectionAroundCylinder lands across an Undo of another body and drops on project switch or unmount and notices on change", async () => {
     const snippet = `${sliceBetween("const wrapPendingRef = useRef(false);", "/** Puts a mesh's turn into its points")}\nreturn wrapSelectionAroundCylinder;`;
     const code = transpile(snippet);
     const makeEnv = (selectedShapes: Array<{ id: string; x: number }>) => {
@@ -84,8 +84,8 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     const pUndo = envUndo.fn(20, false);
     envUndo.historyJumpRef.current += 1;
     await pUndo;
-    expect(envUndo.commits).toHaveLength(0);
-    expect(envUndo.notices).toContain("threadInsert.status.changedWhile");
+    // The body itself is as it was asked for, so the finished work is not thrown away (as in 1.214.0).
+    expect(envUndo.commits).toHaveLength(1);
 
     // Case 2: Switch design (same object ref or copy) during wait -> no commit, no notice on new design.
     const envSwitch = makeEnv([target]);
@@ -215,7 +215,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
 
     const scheduleRevolveShapeUpdate = new Function(
       "window", "useCallback", "sketchRevolveUpdateTimerRef", "sketchRevolveUpdateRequestRef", "waitingRevolveRef",
-      "shapesRef", "projectInfoRef", "historyJumpRef", "sketchActiveRef", "historyViewStateRef", "editorClosedRef",
+      "shapesRef", "projectInfoRef", "historyJumpRef", "sketchOnScreenRef", "historyViewStateRef", "editorClosedRef",
       "notesRef", "selectedIdsRef", "rebuiltBodyMayLand", "setNotice", "t", "revolvedShapeWithSettings",
       "sketchRebuildDropsTreatments", "notesOnRebuiltBody", "commitShapes", "localizedError", "projectShapesFingerprint",
       code,
@@ -482,8 +482,9 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     simJumpRef.current += 1;
     simRelease();
     await simRun;
-    expect(simCommits).toHaveLength(0);
-    expect(simNotices).toContain("threadInsert.status.changedWhile");
+    // Only another body was undone: the simplified mesh lands.
+    expect(simCommits).toHaveLength(1);
+    expect(simNotices).not.toContain("threadInsert.status.changedWhile");
     expect(simClosed).toBe(true);
   });
 
@@ -618,8 +619,8 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     fixUndo.historyJumpRef.current += 1;
     releaseKeyring();
     await pFixUndo;
-    expect(fixUndo.commits).toHaveLength(0);
-    expect(fixUndo.notices).toContain("threadInsert.status.changedWhile");
+    // The tag and its tab are as they were: an Undo of another body does not stop it.
+    expect(fixUndo.commits).toHaveLength(1);
 
     // 2) pasteShape drops with status.pasteCancelled on Undo during clipboard read and silently on unmount
     const pasteCode = transpile(`${sliceBetween("const pasteShape = useCallback(", "pasteShapeRef.current = pasteShape;")}\nreturn pasteShape;`);
@@ -681,8 +682,8 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     txtJumpRef.current += 1;
     releaseTxt();
     await pTxt;
-    expect(txtCommits).toHaveLength(0);
-    expect(txtNotices).toContain("threadInsert.status.changedWhile");
+    // Only another body was undone: the text is as it was asked for, and its layers land.
+    expect(txtCommits).toHaveLength(1);
 
     // 4) makeGridfinityLabels stops if design switches while awaiting gridfinityLabelRunsRef
     const lblCode = transpile(`${sliceBetween("const makeGridfinityLabels = useCallback(", "/**\n   * A swappable label's Text field")}\nreturn makeGridfinityLabels;`);

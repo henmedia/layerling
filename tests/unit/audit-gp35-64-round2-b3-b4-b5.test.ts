@@ -53,6 +53,9 @@ ${keepPiece}`;
           notesRef: { current: [] },
           placementWorkplaneRef: { current: null },
           projectInfoRef: { current: { projectId: "p1" } },
+          document: { activeElement: null },
+          isTypingTarget: () => false,
+          isNonTextControl: () => false,
           projectInteractionActiveRef: { current: false },
           interactionHistoryStartRef: { current: "" },
           interactionHistoryChangedRef: { current: false },
@@ -212,6 +215,9 @@ ${blendAndHolePiece}`;
           notesRef: { current: [] },
           placementWorkplaneRef: { current: null },
           projectInfoRef: { current: { projectId: "p1" } },
+          document: { activeElement: null },
+          isTypingTarget: () => false,
+          isNonTextControl: () => false,
           projectInteractionActiveRef,
           interactionHistoryStartRef,
           interactionHistoryChangedRef,
@@ -373,7 +379,7 @@ ${blendAndHolePiece}`;
         shapesRef: fillShapesRef,
         projectInfoRef: { current: { projectId: "p1" } },
         historyJumpRef: fillJumpRef,
-        sketchActiveRef: { current: false },
+        sketchOnScreenRef: { current: false },
         historyViewStateRef: { current: null },
         editorClosedRef: { current: false },
         notesRef: { current: [] },
@@ -429,7 +435,7 @@ ${blendAndHolePiece}`;
         shapesRef: revShapesRef,
         projectInfoRef: { current: { projectId: "p1" } },
         historyJumpRef: revJumpRef,
-        sketchActiveRef: { current: false },
+        sketchOnScreenRef: { current: false },
         historyViewStateRef: { current: null },
         editorClosedRef: { current: false },
         notesRef: { current: [] },
@@ -463,5 +469,28 @@ ${blendAndHolePiece}`;
     await new Promise((r) => setTimeout(r, 15));
     expect(revCommits).toHaveLength(1);
     expect(revShapesRef.current[0]).toMatchObject({ id: "rev-1", sketchRevolve: { sweepAngle: 270 } });
+  });
+});
+
+describe("gp35-64: a cursor left standing in a number field is no drag", () => {
+  const waitWith = (changed: boolean, typing: boolean) => {
+    const piece = editorSource("const waitForInteractionEnd = useCallback(", "  useEffect(() => {\n    wakeInteractionWaiters();");
+    const { waitForInteractionEnd } = editorPiece<{ waitForInteractionEnd: () => Promise<void> }>(piece, () => ({
+      window: { addEventListener: () => undefined, removeEventListener: () => undefined },
+      document: { activeElement: {} },
+      isTypingTarget: () => typing,
+      isNonTextControl: () => false,
+      projectInteractionActiveRef: { current: true },
+      interactionHistoryChangedRef: { current: changed },
+      interactionEndWaitersRef: { current: new Set() },
+      editorClosedRef: { current: false },
+    }), "{ waitForInteractionEnd }")();
+    return Promise.race([waitForInteractionEnd().then(() => "at once"), new Promise((resolve) => setTimeout(() => resolve("waits"), 20))]);
+  };
+
+  it("lays finished holes in at once while a field only has the focus, and still waits for a drag or a typed change", async () => {
+    expect(await waitWith(false, true)).toBe("at once");
+    expect(await waitWith(false, false)).toBe("waits");
+    expect(await waitWith(true, true)).toBe("waits");
   });
 });

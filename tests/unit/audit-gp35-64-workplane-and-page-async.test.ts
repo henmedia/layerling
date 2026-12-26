@@ -322,7 +322,7 @@ describe("audit gp35-64: workplane components and page.tsx async guards", () => 
     const cleared: string[] = [];
 
     const openProjectWithoutHistory = new Function(
-      "window", "projects", "projectsRef", "deletedProjectIdsRef", "setDashboardNotice", "t",
+      "window", "safeLocalStorage", "projects", "projectsRef", "deletedProjectIdsRef", "setDashboardNotice", "t",
       "settledProjectSaves", "projectShapeSaveQueuesRef", "markDesignOpening", "clearDesignOpening",
       "loadProjectShapes", "claimStoredWriteRevision", "loadEditorHistory", "projectShapeCacheEntry",
       "serverPartsOf", "designPartsOf", "bodiesFingerprint", "markEntryStored", "saveProjectShapes",
@@ -331,6 +331,7 @@ describe("audit gp35-64: workplane components and page.tsx async guards", () => 
       code,
     )(
       { localStorage: {}, setTimeout: globalThis.setTimeout.bind(globalThis) },
+      () => ({}),
       projectsRef.current,
       projectsRef,
       deletedProjectIdsRef,
