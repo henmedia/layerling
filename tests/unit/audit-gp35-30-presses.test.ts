@@ -78,3 +78,11 @@ describe("Audit gp35-30: the slicer scheme beside the painted body", () => {
     expect(brush).toContain("if (paint.mode === \"circle\") onPaintPickRef.current?.(null);");
   });
 });
+
+describe("Audit gp35-30: the pointer leaves the view", () => {
+  it("takes the hover marks of the section measure and the protractor with it", () => {
+    const leave = between(viewport, "const handlePointerLeave = useCallback(", "const finishDrag = useCallback(");
+    expect(leave).toContain("sectionMeasureRef.current = { ...sectionMeasureRef.current, hover: null };");
+    expect(leave).toContain("storeProtractorModel({ ...protractorModelRef.current, hoverPoint: null, hoverFace: null });");
+  });
+});

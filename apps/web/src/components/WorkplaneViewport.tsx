@@ -11383,6 +11383,13 @@ export function WorkplaneViewport({
     if (tapeModeRef.current && (tapeModelRef.current.hover || tapeModelRef.current.hoverElement)) {
       storeTapeModel({ ...tapeModelRef.current, hover: null, hoverElement: null });
     }
+    if (sectionMeasureRef.current.hover) {
+      sectionMeasureRef.current = { ...sectionMeasureRef.current, hover: null };
+      if (threeRef.current) threeRef.current.needsRender = true;
+    }
+    if (protractorModelRef.current.hoverPoint || protractorModelRef.current.hoverFace) {
+      storeProtractorModel({ ...protractorModelRef.current, hoverPoint: null, hoverFace: null });
+    }
     if (matePointHoverRef.current) {
       matePointHoverRef.current = null;
       syncPointMarks(threeRef.current, matePointPickRef.current?.marks ?? []);
@@ -11395,7 +11402,7 @@ export function WorkplaneViewport({
       cadFaceHoverRef.current = null;
       syncCadFaceLayer(threeRef.current, cadFacePickRef.current, resolvedThemeRef.current, null);
     }
-  }, [clearModifierEdgeHover, placePaintCursor, storeTapeModel]);
+  }, [clearModifierEdgeHover, placePaintCursor, storeProtractorModel, storeTapeModel]);
 
   const finishDrag = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
