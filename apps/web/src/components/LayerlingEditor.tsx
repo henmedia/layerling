@@ -156,7 +156,7 @@ import { carriedOntoFace } from "@/lib/carryOntoFace";
 import { CUSTOM_THREAD_INSERT, THREAD_INSERT_DEFAULT, THREAD_INSERT_SIZES, threadInsertSpec, type ThreadInsertSpec } from "@/lib/threadInsert";
 import { cornerSpotsApart, faceSpotsInCorners, faceWithSpotFromCorner, makeThreadInsertHole, measureThreadInsert, spotFromCorner, threadInsertSurfaceCenter, type SpotCorner, type ThreadInsertFace } from "@/lib/threadInsertGeometry";
 import type { MagnetPartnerState } from "./workplane/MagnetPocketPanel";
-import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SHAPES, magnetPocketMeasures, magnetSizeLabel, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
+import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SHAPES, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_GAP, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_HEIGHT, magnetPocketMeasures, magnetSizeLabel, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { boxNearPoint, findMagnetPartnerSpot, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHoles } from "@/lib/magnetPocketGeometry";
 import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintColoursWholeFaces, paintedBodyMesh, paintLassoStroke, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, withPaintFinished, withRebasedPaint, type PaintBrushSample, type PaintLassoView } from "@/lib/paintMesh";
 import { canPaintShape, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, paintStrokeCuts, PAINT_MAX_STROKES, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
@@ -165,7 +165,7 @@ import { DEFAULT_FACE_TOOL, facesThickness, faceToolSettingsOn, normalizeFaceToo
 import { buildSupportRib, normalizeSupportRib, readSupportRibSettings, supportRibFace, supportRibShape, writeSupportRibSettings, type SupportRibFace, type SupportRibPlan, type SupportRibSettings } from "@/lib/supportRib";
 import { normalizeStencilBridgeTool, readStencilBridgeToolSettings, stencilBridgeBase, stencilBridgeBoxes, stencilBridgeLevels, stencilBridgePlan, writeStencilBridgeToolSettings, STENCIL_BRIDGE_POSITIONS, type StencilBridgePlan, type StencilBridgePosition, type StencilBridgeToolSettings } from "@/lib/stencilBridgeTool";
 import { faceToolBodies, faceToolBody } from "@/lib/faceToolBody";
-import { DEFAULT_HOLE_PATTERN, HOLE_PATTERN_MAX_HOLES, HOLE_PATTERN_MAX_PER_ROW, HOLE_PATTERN_MAX_SEED, holeCenterApplies, holeCenterTakesOwnSize, holeTiltRadians, normalizeHolePattern, type HolePatternSettings } from "@/lib/holePattern";
+import { DEFAULT_HOLE_PATTERN, HOLE_PATTERN_MAX_EDGE_BORDER, HOLE_PATTERN_MAX_HOLES, HOLE_PATTERN_MAX_HOLE_TILT, HOLE_PATTERN_MAX_MARGIN, HOLE_PATTERN_MAX_PERIMETER_START, HOLE_PATTERN_MAX_PER_ROW, HOLE_PATTERN_MAX_SEED, HOLE_PATTERN_MAX_SIZE, HOLE_PATTERN_MAX_SPACING, HOLE_PATTERN_MIN_SIZE, HOLE_PATTERN_TOP_LAYER_MIN, holeCenterApplies, holeCenterTakesOwnSize, holeTiltRadians, normalizeHolePattern, type HolePatternSettings } from "@/lib/holePattern";
 import { holePatternAsksKernel, holePatternCustomFootprint, holePatternScrewPatch, holePatternScrewSizes, holePatternShapes, isRoundWallFace, normalizeHolePatternOn, readHolePatternFace, readPerforableFace, type HolePatternFace, type HolePatternPlan, type PerforableFace } from "@/lib/holePatternShapes";
 import { honeycombReplacementParts } from "@/lib/honeycombMigration";
 import { groupNeedsThreadRecut, threadRecutGroup } from "@/lib/groupThreadRecut";
@@ -307,7 +307,8 @@ import { buildSketchRevolveMesh, DEFAULT_SKETCH_REVOLVE_SETTINGS, normalizeSketc
 import { AppFooter } from "@/components/AppFooter";
 import { useFileAccept } from "@/lib/fileAccept";
 import { clipboardFonts, customFontIdsUsed, exportLylProject, registerClipboardFonts, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, lylThumbnailFiles } from "@/lib/lylProject";
-import { capturedDesignPicture, exportThumbnail, projectThumbnailPngBytes } from "@/lib/backupDownload";
+import { capturedDesignPicture, EXPORT_PICTURE_DEADLINE_MS, exportThumbnail, projectThumbnailPngBytes } from "@/lib/backupDownload";
+import { isShapedBottomMode, normalizeShapedBottomMode, normalizeShapedWall, shapedBulges } from "@/lib/shapedCylinderSettings";
 import { isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { createKernelGate, isKernelStatusMessage, warmKernelMessage, type KernelGate } from "@/lib/cadKernelGate";
 import { saveWithLessHistoryIfNeeded, serverSaveRetryDelay } from "@/lib/historyTrim";
@@ -477,7 +478,7 @@ import { readCornerRulers } from "@/lib/cornerRulerStore";
 import { readTape } from "@/lib/tapeStore";
 import { DRAWING_PRINT_PAPERS, drawingInfoFor, drawingPrintPaper, normalizeDrawingDimensions, readDesignDrawingInfo, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
 import { drawingLabelsInLanguage } from "@/lib/drawingLabels";
-import { DEFAULT_TEXT_BLOCK_GAP, offersTextBlock, TEXT_BLOCK_ALIGNS, textBlockFor, textBlockLines, type TextBlockAlign, type TextBlockOptions } from "@/lib/textBlock";
+import { DEFAULT_TEXT_BLOCK_GAP, MAX_TEXT_BLOCK_GAP, MAX_TEXT_BLOCK_STEP, MIN_TEXT_BLOCK_STEP, offersTextBlock, TEXT_BLOCK_ALIGNS, textBlockFor, textBlockLines, type TextBlockAlign, type TextBlockOptions } from "@/lib/textBlock";
 import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, nameTagsFor, tagSourceForBack, offersIconLayers, iconLayerStack, iconTagArea, layeredIconShape, iconTagCopies, svgIconArea, iconTagFromSvg, recoloredTagLayers, keyringTabShape, keyringTabTag, keyringTabAt, keyringTabPlace, textFreeKeyring, textFreeKeyringPlace, iconFreeKeyring, iconFreeKeyringPlace } from "@/lib/editorTextTags";
 import { groupLinksOf, groupMarksOf } from "@/lib/groupMarks";
 import { blocksToolEnter, editorEditKeysHeld, editorKeysHeld, isNonTextControl, isTypingTarget, keepAltArrowInWindows, keepAltFromBrowser } from "@/lib/editorKeyTargets";
@@ -3633,8 +3634,7 @@ function mcpFaceSide(value: unknown, fallback: LayFlatSide, name = "targetFace")
  * of the body's own frame, snapped to its real face, the plane in that face's middle.
  */
 function mcpWorkplaneOnSide(target: WorkplaneShape, face: unknown, flip: boolean): PlacementWorkplane {
-  const side = typeof face === "string" ? face : "top";
-  if (!(side in LAY_FLAT_SIDES)) throw new Error("face must be top, bottom, left, right, front or back");
+  const side = mcpFaceSide(face, "top", "face");
   const quaternion = quaternionForShape(target);
   const [sx, sy, sz] = LAY_FLAT_SIDES[side as LayFlatSide];
   const normal = nearestFaceNormal(target, new THREE.Vector3(sx, sy, sz).applyQuaternion(quaternion)) ?? new THREE.Vector3(sx, sy, sz).applyQuaternion(quaternion);
@@ -22609,6 +22609,7 @@ export function LayerlingEditor({
     const workspace = view
       ? workspaceAcrossHistory(historyRef.current, historyIndexRef.current, view.index, workspaceSettingsRef.current)
       : workspaceSettingsRef.current;
+    const workplane = view ? view.placementWorkplane : placementWorkplaneRef.current;
     return {
       projectId: projectInfo.projectId,
       projectName: projectInfo.projectName,
@@ -22625,10 +22626,10 @@ export function LayerlingEditor({
       openGroup: openGroupsRef.current.length ? mcpOpenGroupSummary(openGroupsRef.current.at(-1)!) : null,
       openGroups: openGroupsRef.current.map(mcpOpenGroupSummary),
       workplane: {
-        onBase: placementWorkplaneIsBase(placementWorkplaneRef.current),
-        hidden: workplaneHiddenRef.current && !placementWorkplaneIsBase(placementWorkplaneRef.current),
-        origin: placementWorkplaneRef.current.origin,
-        normal: placementWorkplaneRef.current.normal,
+        onBase: placementWorkplaneIsBase(workplane),
+        hidden: workplaneHiddenRef.current && !placementWorkplaneIsBase(workplane),
+        origin: workplane.origin,
+        normal: workplane.normal,
       },
       attachments: attachmentMcpList(projectAttachmentsRef.current),
       // The selections kept under a name, so they can be read without changing the selection.
@@ -23288,6 +23289,7 @@ export function LayerlingEditor({
 
       if (command.action === "create_shape") {
         mcpCheckFiniteNumbers(params, ["width", "depth", "height", "size", "x", "z", "elevation", "rotation", "rotationX", "rotationZ"]);
+        if (params.kind !== undefined && params.kind !== null && (typeof params.kind !== "string" || !params.kind.trim())) throw new Error("kind must be a shape kind");
         const rawKind = mcpString(params.kind, "box");
         if (rawKind === "honeycomb") throw new Error("The honeycomb shape is gone: use layerling_perforate_face to cut a hexagon hole pattern into a face");
         // The roof (#1931) is a polygon from the library with three sides, laid down on one flat side.
@@ -23354,6 +23356,9 @@ export function LayerlingEditor({
         let placeX = x;
         let placeZ = z;
         let shape: WorkplaneShape;
+        if (kind === "shapedCylinder" && params.shapedBottomMode !== undefined && !isShapedBottomMode(params.shapedBottomMode)) {
+          throw new Error("shapedBottomMode must be own, follow or mirror");
+        }
         if (kind === "sketch") {
           const sourceProjectId = projectInfoRef.current.projectId;
           // A stroke builds the outline as a frame, as the editor's Stroke does (#154).
@@ -23912,6 +23917,18 @@ export function LayerlingEditor({
         if (target.kind === "profileBar") {
           Object.assign(patch, mcpProfileBarTypeChange(target, patch));
           if (patch.width !== undefined) patch.size = resizedShapeSize(patch.width, patch.depth ?? shapeDepth(target));
+        }
+        if (target.kind === "shapedCylinder") {
+          if (params.shapedBottomMode !== undefined && !isShapedBottomMode(params.shapedBottomMode)) {
+            throw new Error("shapedBottomMode must be own, follow or mirror");
+          }
+          if (patch.shapedWall !== undefined) {
+            patch.shapedWall = normalizeShapedWall(patch.shapedWall) ?? 0;
+          }
+          // Switching from follow/mirror back to own without an explicit shapedBottom starts from the built bulge, matching ShapeInspector.
+          if (params.shapedBottomMode === "own" && params.shapedBottom === undefined && normalizeShapedBottomMode(target.shapedBottomMode) !== "own") {
+            patch.shapedBottom = shapedBulges(target).bottom;
+          }
         }
         // The bore for a motor shaft (Discussion #2436): "round" clears the form, which the settings above leave
         // out, and a new form without a width starts from its own, as in the properties.
@@ -24616,6 +24633,9 @@ export function LayerlingEditor({
       }
 
       if (command.action === "mate_faces") {
+        mcpCheckEnum(params.mode, ["against", "flush", "concentric", "point"], "mode");
+        mcpCheckFiniteNumbers(params, ["gap"]);
+        if (params.center !== undefined && params.center !== null && typeof params.center !== "boolean") throw new Error("center must be true or false");
         const all = currentShapes();
         const mover = all.find((shape) => shape.id === params.id);
         const target = all.find((shape) => shape.id === params.targetId);
@@ -24701,6 +24721,7 @@ export function LayerlingEditor({
         if (params.mode !== undefined && params.mode !== null && params.mode !== "together" && params.mode !== "each") {
           throw new Error('mode must be "together" or "each"');
         }
+        mcpCheckEnum(params.realSizeAxis, ["height", "length"], "realSizeAxis");
         const requestedIds = mcpObjectIds(params.ids ?? params.id);
         const ids = requestedIds.length ? requestedIds : selectedIdsRef.current;
         const mode = params.mode === "each" ? "each" : "together";
@@ -24741,6 +24762,10 @@ export function LayerlingEditor({
         const movable = all.filter((shape) => ids.has(shape.id));
         if (movable.length === 0) throw new Error("lay_flat needs ids or a selection");
         if (movable.some((shape) => shape.locked)) throw new Error("Unlock the objects before laying them flat");
+        if (params.referenceId !== undefined && params.referenceId !== null && typeof params.referenceId !== "string") throw new Error("lay_flat referenceId must be an object id");
+        if (params.normal !== undefined && params.normal !== null && !(Array.isArray(params.normal) && params.normal.length === 3 && params.normal.every((value) => typeof value === "number" && Number.isFinite(value)))) {
+          throw new Error("lay_flat normal must be [x, y, z]");
+        }
         const referenceId = typeof params.referenceId === "string" ? params.referenceId : movable[0].id;
         const reference = movable.find((shape) => shape.id === referenceId) ?? movable[0];
         const side = typeof params.face === "string" && params.face in LAY_FLAT_SIDES ? params.face as LayFlatSide : null;
@@ -24776,8 +24801,10 @@ export function LayerlingEditor({
         const vec3 = (value: unknown) => (Array.isArray(value) && value.length === 3 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry))
           ? new THREE.Vector3(value[0] as number, value[1] as number, value[2] as number)
           : null);
+        if (params.point !== undefined && params.point !== null && !vec3(params.point)) throw new Error("place_on_face point must be [x, y, z] in mm");
         let point = vec3(params.point);
         let normal = vec3(params.normal);
+        if (params.normal !== undefined && params.normal !== null && (!normal || normal.lengthSq() < 1e-12)) throw new Error("place_on_face normal must be a non-zero [x, y, z] vector");
         if (!point || !normal || normal.lengthSq() < 1e-12) {
           const target = all.find((shape) => shape.id === params.targetId);
           if (!target) throw new Error("place_on_face needs targetId (with targetFace) or point and normal");
@@ -24814,8 +24841,10 @@ export function LayerlingEditor({
         const vec3 = (value: unknown) => (Array.isArray(value) && value.length === 3 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry))
           ? new THREE.Vector3(value[0] as number, value[1] as number, value[2] as number)
           : null);
+        if (params.point !== undefined && params.point !== null && !vec3(params.point)) throw new Error("perforate_face point must be [x, y, z] in mm");
         let point = vec3(params.point);
         let normal = vec3(params.normal);
+        if (params.normal !== undefined && params.normal !== null && (!normal || normal.lengthSq() < 1e-12)) throw new Error("perforate_face normal must be a non-zero [x, y, z] vector");
         if (!point || !normal || normal.lengthSq() < 1e-12) {
           const side = mcpFaceSide(params.targetFace, "top");
           const [x, y, z] = LAY_FLAT_SIDES[side];
@@ -24862,15 +24891,39 @@ export function LayerlingEditor({
           if (!sizes.includes(params.screwSize as ScrewHoleSize)) throw new Error(`perforate_face screwSize for a ${holeType} must be one of ${sizes.join(", ")}`);
           screw = holePatternScrewPatch(holeType, params.screwSize as ScrewHoleSize);
         }
-        mcpCheckFiniteNumbers(params, ["size", "height", "depth", "spacing", "rowSpacing", "margin", "holeAngle", "holeTilt", "headSize", "headDepth", "border", "topLayer", "start"]);
-        for (const key of ["size", "height", "depth", "spacing", "rowSpacing", "headSize", "headDepth", "topLayer"] as const) {
+        mcpCheckFiniteNumbers(params, ["size", "height", "depth", "spacing", "rowSpacing", "margin", "holeAngle", "holeTilt", "headSize", "headDepth", "border", "topLayer", "start", "centerHoleSize"]);
+        for (const key of ["size", "height", "depth", "spacing", "rowSpacing", "headSize", "headDepth", "topLayer", "centerHoleSize"] as const) {
           const value = params[key];
           // depth 0 stays "right through", as before.
           if (typeof value === "number" && (key === "depth" ? value < 0 : value <= 0)) throw new Error(key === "depth" ? "depth must be 0 (right through) or greater" : `${key} must be greater than 0`);
         }
-        for (const key of ["margin", "border"] as const) {
+        for (const key of ["margin", "border", "start"] as const) {
           const value = params[key];
           if (typeof value === "number" && value < 0) throw new Error(`${key} must be 0 or greater`);
+        }
+        const checkBound = (key: string, min: number, max: number) => {
+          const value = params[key];
+          if (typeof value === "number" && (value < min || value > max)) throw new Error(`perforate_face ${key} must be from ${min} to ${max}`);
+        };
+        checkBound("size", HOLE_PATTERN_MIN_SIZE, HOLE_PATTERN_MAX_SIZE);
+        checkBound("height", HOLE_PATTERN_MIN_SIZE, HOLE_PATTERN_MAX_SIZE);
+        checkBound("centerHoleSize", HOLE_PATTERN_MIN_SIZE, HOLE_PATTERN_MAX_SIZE);
+        checkBound("spacing", HOLE_PATTERN_MIN_SIZE, HOLE_PATTERN_MAX_SPACING);
+        checkBound("rowSpacing", HOLE_PATTERN_MIN_SIZE, HOLE_PATTERN_MAX_SPACING);
+        checkBound("holeAngle", -180, 180);
+        checkBound("holeTilt", -HOLE_PATTERN_MAX_HOLE_TILT, HOLE_PATTERN_MAX_HOLE_TILT);
+        checkBound("margin", 0, HOLE_PATTERN_MAX_MARGIN);
+        checkBound("border", 0, HOLE_PATTERN_MAX_EDGE_BORDER);
+        checkBound("start", 0, HOLE_PATTERN_MAX_PERIMETER_START);
+        checkBound("headSize", 1, HOLE_PATTERN_MAX_SIZE);
+        checkBound("headDepth", 0.2, HOLE_PATTERN_MAX_SIZE);
+        if (typeof params.depth === "number" && params.depth > 0 && params.depth < 0.1) throw new Error("perforate_face depth must be 0 (right through) or at least 0.1 mm");
+        if (typeof params.topLayer === "number" && params.topLayer < HOLE_PATTERN_TOP_LAYER_MIN) throw new Error(`perforate_face topLayer must be at least ${HOLE_PATTERN_TOP_LAYER_MIN} mm`);
+        if (params.rackUnits !== undefined && params.rackUnits !== null && !(typeof params.rackUnits === "number" && Number.isInteger(params.rackUnits) && params.rackUnits >= 0 && params.rackUnits <= 6)) {
+          throw new Error("perforate_face rackUnits must be a whole number from 0 to 6");
+        }
+        if (params.count !== undefined && params.count !== null && !whole(params.count, HOLE_PATTERN_MAX_HOLES)) {
+          throw new Error(`perforate_face count must be a whole number from 1 to ${HOLE_PATTERN_MAX_HOLES}`);
         }
         const depth = mcpOptionalNumber(params.depth);
         const size = mcpNumber(params.size, screw?.size ?? DEFAULT_HOLE_PATTERN.size);
@@ -24976,9 +25029,11 @@ export function LayerlingEditor({
         const vec3 = (value: unknown) => (Array.isArray(value) && value.length === 3 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry))
           ? new THREE.Vector3(value[0] as number, value[1] as number, value[2] as number)
           : null);
+        if (params.point !== undefined && params.point !== null && !vec3(params.point)) throw new Error("thread_insert point must be [x, y, z] in mm");
         const givenPoint = vec3(params.point);
         let point = givenPoint;
         let normal = vec3(params.normal);
+        if (params.normal !== undefined && params.normal !== null && (!normal || normal.lengthSq() < 1e-12)) throw new Error("thread_insert normal must be a non-zero [x, y, z] vector");
         if (!point || !normal || normal.lengthSq() < 1e-12) {
           const side = mcpFaceSide(params.targetFace, "top");
           const [x, y, z] = LAY_FLAT_SIDES[side];
@@ -24993,6 +25048,13 @@ export function LayerlingEditor({
         if (typeof sizeName !== "string" || (sizeName !== CUSTOM_THREAD_INSERT && !THREAD_INSERT_SIZES.some((size) => size.name === sizeName))) {
           throw new Error(`thread_insert size must be one of ${THREAD_INSERT_SIZES.map((size) => size.name).join(", ")} or custom`);
         }
+        if (params.diameter !== undefined && params.diameter !== null && !(typeof params.diameter === "number" && Number.isFinite(params.diameter) && params.diameter >= 0.1)) {
+          throw new Error("thread_insert diameter must be at least 0.1 mm");
+        }
+        if (params.length !== undefined && params.length !== null && !(typeof params.length === "number" && Number.isFinite(params.length) && params.length >= 0.1)) {
+          throw new Error("thread_insert length must be at least 0.1 mm");
+        }
+        if (params.dryRun !== undefined && params.dryRun !== null && typeof params.dryRun !== "boolean") throw new Error("thread_insert dryRun must be true or false");
         let spec: ThreadInsertSpec | null;
         if (sizeName === CUSTOM_THREAD_INSERT) {
           const diameter = mcpOptionalNumber(params.diameter);
@@ -25070,9 +25132,11 @@ export function LayerlingEditor({
         const vec3 = (value: unknown) => (Array.isArray(value) && value.length === 3 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry))
           ? new THREE.Vector3(value[0] as number, value[1] as number, value[2] as number)
           : null);
+        if (params.point !== undefined && params.point !== null && !vec3(params.point)) throw new Error("magnet_pocket point must be [x, y, z] in mm");
         const givenPoint = vec3(params.point);
         let point = givenPoint;
         let normal = vec3(params.normal);
+        if (params.normal !== undefined && params.normal !== null && (!normal || normal.lengthSq() < 1e-12)) throw new Error("magnet_pocket normal must be a non-zero [x, y, z] vector");
         if (!point || !normal || normal.lengthSq() < 1e-12) {
           const side = mcpFaceSide(params.targetFace, "top");
           const [x, y, z] = LAY_FLAT_SIDES[side];
@@ -25094,8 +25158,18 @@ export function LayerlingEditor({
             throw new Error(`magnet_pocket ${field} must be 0 or greater`);
           }
         }
+        if (typeof params.diameter === "number" && (params.diameter < MIN_MAGNET_POCKET_DIAMETER || params.diameter > MAX_MAGNET_POCKET_DIAMETER)) {
+          throw new Error(`magnet_pocket diameter must be from ${MIN_MAGNET_POCKET_DIAMETER} to ${MAX_MAGNET_POCKET_DIAMETER} mm`);
+        }
+        if (typeof params.height === "number" && (params.height < MIN_MAGNET_POCKET_HEIGHT || params.height > MAX_MAGNET_POCKET_HEIGHT)) {
+          throw new Error(`magnet_pocket height must be from ${MIN_MAGNET_POCKET_HEIGHT} to ${MAX_MAGNET_POCKET_HEIGHT} mm`);
+        }
+        if (typeof params.gap === "number" && params.gap > MAX_MAGNET_POCKET_GAP) {
+          throw new Error(`magnet_pocket gap must be from 0 to ${MAX_MAGNET_POCKET_GAP} mm`);
+        }
         if (params.well !== undefined && typeof params.well !== "boolean") throw new Error("magnet_pocket well must be true or false");
         if (params.partner !== undefined && typeof params.partner !== "boolean") throw new Error("magnet_pocket partner must be true or false");
+        if (params.dryRun !== undefined && params.dryRun !== null && typeof params.dryRun !== "boolean") throw new Error("magnet_pocket dryRun must be true or false");
         mcpCheckEnum(params.shape, MAGNET_POCKET_SHAPES, "shape", { caseInsensitive: true });
         const spec = normalizeMagnetPocketSpec({ shape: params.shape, diameter: params.diameter, height: params.height, gap: params.gap, well: params.well });
         const insert = magnetInsertSpec(spec);
@@ -25507,6 +25581,15 @@ export function LayerlingEditor({
         const toPlate = params.anchorId === "plate";
         if (selectedForAlign.length < (toPlate ? 1 : 2)) throw new Error(toPlate ? "Select at least one object to align to the plate" : "Select at least two objects to align");
         const validIds = selectedForAlign.map((shape) => shape.id);
+        if (params.anchorId !== undefined && params.anchorId !== null && typeof params.anchorId !== "string") {
+          throw new Error('align_objects anchorId must be an object id or "plate"');
+        }
+        if (params.middleOnSide !== undefined && params.middleOnSide !== null && typeof params.middleOnSide !== "boolean") {
+          throw new Error("align_objects middleOnSide must be true or false");
+        }
+        if (params.gap !== undefined && params.gap !== null && !(typeof params.gap === "number" && Number.isFinite(params.gap) && params.gap >= 0)) {
+          throw new Error("align_objects gap must be a length of 0 mm or more");
+        }
         const requestedAnchorId = params.anchorId === "plate" ? ALIGN_PLATE_ID : typeof params.anchorId === "string" ? params.anchorId : null;
         const anchorId = effectiveAlignmentAnchorId(selectedForAlign, requestedAnchorId);
         if (anchorId === ALIGN_PLATE_ID) {
@@ -25538,6 +25621,7 @@ export function LayerlingEditor({
         }
         if (!target) throw new Error("align_objects requires target min/center/max");
         if (params.mode === "size") {
+          const beforeAlign = new Map(currentShapes().map((shape) => [shape.id, shape]));
           const sized = sizedShapesForSelection(currentShapes(), validIds, selectedForAlign, anchorId, axis, target, alignAxesForWorkplane(placementWorkplaneRef.current), alignSizeLimit);
           const message = sizedAlignmentMessage(sized, sizeAlignmentLabel(axis, target));
           if (sized.resized === 0) {
@@ -25546,6 +25630,9 @@ export function LayerlingEditor({
             setNotice(message);
           } else {
             commitShapes(sized.nextShapes, validIds, message);
+            // Groups that keep their holes and small parts are built again at their new size (#526) before the answer.
+            const keepingParts = groupsToKeepParts(beforeAlign, currentShapes());
+            if (keepingParts.length) await rebuildKeepingParts(keepingParts);
           }
           return {
             resized: sized.resized,
@@ -25632,8 +25719,14 @@ export function LayerlingEditor({
         if (!offersTextBlock(target)) throw new Error("Only a plain straight text can become a text block: not curved, not stacked top to bottom, without a key ring");
         const lines = Array.isArray(params.lines) ? textBlockLines(mcpStringArray(params.lines).join(String.fromCharCode(10))) : [];
         if (!lines.length) throw new Error("lines needs at least one line of text");
-        const align = typeof params.align === "string" ? params.align : "center";
-        if (!TEXT_BLOCK_ALIGNS.includes(align as TextBlockAlign)) throw new Error("align must be left, center or right");
+        const align = params.align === undefined || params.align === null ? "center" : params.align;
+        if (typeof align !== "string" || !TEXT_BLOCK_ALIGNS.includes(align as TextBlockAlign)) throw new Error("align must be left, center or right");
+        if (params.gap !== undefined && params.gap !== null && !(typeof params.gap === "number" && Number.isFinite(params.gap) && params.gap >= 0 && params.gap <= MAX_TEXT_BLOCK_GAP)) {
+          throw new Error(`gap must be a number from 0 to ${MAX_TEXT_BLOCK_GAP} mm`);
+        }
+        if (params.step !== undefined && params.step !== null && !(typeof params.step === "number" && Number.isFinite(params.step) && params.step >= MIN_TEXT_BLOCK_STEP && params.step <= MAX_TEXT_BLOCK_STEP)) {
+          throw new Error(`step must be a number from ${MIN_TEXT_BLOCK_STEP} to ${MAX_TEXT_BLOCK_STEP}`);
+        }
         const block = textBlockFor(target, lines, {
           align: align as TextBlockAlign,
           gap: typeof params.gap === "number" ? params.gap : DEFAULT_TEXT_BLOCK_GAP,
@@ -25715,7 +25808,8 @@ export function LayerlingEditor({
         commitShapes(currentShapes().map((shape) => (shape.id === target.id ? next : shape)), next.id, tPlural(layers.length, "status.mcpTextLayered", "status.mcpTextLayered"));
         const built = textLayerStack(next);
         // The rings as the tag built them (a second ring that could not share a side stands on the other).
-        return { object: committedSummary(next), layers, keyring: built ? built.keyring : keyring, keyring2: built ? built.keyring2 : keyring2, flush, back: built?.back ?? null };
+        const cable = built?.source.textCable ? { diameter: built.source.textCable.diameter, grip: built.source.textCable.grip } : null;
+        return { object: committedSummary(next), layers, keyring: built ? built.keyring : keyring, keyring2: built ? built.keyring2 : keyring2, flush, back: built?.back ?? null, cable };
       }
 
       if (command.action === "sweep_sketch") {
@@ -26277,7 +26371,7 @@ export function LayerlingEditor({
         const others = currentShapes().filter((shape) => shape.id !== tag.id);
         commitShapes([...others, ...tags], tags.map((entry) => entry.id), count > 1 ? tPlural(tags.length, "status.iconTagsMade", "status.iconTagsMade") : status);
         const made = iconLayerStack(tag);
-        const sizes = made ? { width: made.width, finishedWidth: iconTagFinishedWidth(made), back: made.back } : {};
+        const sizes = made ? { width: made.width, finishedWidth: iconTagFinishedWidth(made), layers: made.layers, keyring: made.keyring, flush: made.flush, back: made.back } : {};
         return count > 1 ? { objects: tags.map(committedSummary), ...sizes } : { object: committedSummary(tag), ...sizes };
       }
 
@@ -26850,40 +26944,49 @@ export function LayerlingEditor({
         if (!under && !canTextureSurface(target)) throw new Error("This object cannot be textured; a bundle or a measuring tool has no body of its own");
         const source = under ?? target;
         // A choice the bridge does not know is refused rather than quietly replaced by the default.
-        ["textContent", "textFont"].forEach((key) => {
-          if (params[key] !== undefined && typeof params[key] !== "string") throw new Error(`${key} must be text`);
-        });
         const choices: Record<string, readonly string[]> = { pattern: SURFACE_TEXTURE_PATTERNS, profile: SURFACE_TEXTURE_PROFILES, direction: SURFACE_TEXTURE_DIRECTIONS, projection: SURFACE_TEXTURE_PROJECTIONS, axis: SURFACE_TEXTURE_AXES, detail: SURFACE_TEXTURE_DETAILS, topoStyle: SURFACE_TEXTURE_TOPO_STYLES, crackStyle: SURFACE_TEXTURE_CRACK_STYLES, crackStart: SURFACE_TEXTURE_CRACK_STARTS, carbonWeave: SURFACE_TEXTURE_CARBON_WEAVES, brickBond: SURFACE_TEXTURE_BRICK_BONDS, sidingBoards: SURFACE_TEXTURE_SIDING_BOARDS, roofType: SURFACE_TEXTURE_ROOF_TYPES, timberBracing: SURFACE_TEXTURE_TIMBER_BRACINGS, barkType: SURFACE_TEXTURE_BARK_TYPES, woodType: SURFACE_TEXTURE_WOOD_TYPES, woodCut: SURFACE_TEXTURE_WOOD_CUTS, image: SURFACE_TEXTURE_IMAGES, imageTiling: SURFACE_TEXTURE_TILINGS, bumpGrid: SURFACE_TEXTURE_BUMP_GRIDS, capStyle: SURFACE_TEXTURE_CAP_STYLES, capEdge: SURFACE_TEXTURE_CAP_EDGES };
-        Object.entries(choices).forEach(([key, allowed]) => {
-          if (params[key] !== undefined && !allowed.includes(String(params[key]))) throw new Error(`${key} must be one of ${allowed.join(", ")}`);
-        });
-        Object.keys(SURFACE_TEXTURE_LIMITS).forEach((key) => {
-          // The grain was only on or off once: true and false are still taken (see normalizeSurfaceTexture).
-          if (key === "timberGrain" && typeof params[key] === "boolean") return;
-          if (params[key] !== undefined && !Number.isFinite(mcpNumber(params[key], Number.NaN))) throw new Error(`${key} must be a number`);
-        });
-        ["keepEdges", "outside", "inside", "crackGold", "imageInvert", "tileFromBottom", "patternPart", "brickLoose", "discardBrickChanges"].forEach((key) => {
-          if (params[key] !== undefined && typeof params[key] !== "boolean") throw new Error(`${key} must be true or false`);
-        });
-        if (params.patternColor !== undefined && !(typeof params.patternColor === "string" && /^#[0-9a-f]{6}$/i.test(params.patternColor))) throw new Error("patternColor must be a colour as #rrggbb");
-        if (params.imageOwn !== undefined && !normalizeSurfaceTextureOwnImage(params.imageOwn)) {
-          throw new Error(`imageOwn must be { width, height, data }: whole numbers from 2 to ${SURFACE_TEXTURE_OWN_IMAGE_SIZE} and width × height grey values (0 to 255, a row at a time from the top) as Base64`);
-        }
-        if (params.image === "own" && params.imageOwn === undefined && !(under && target.surfaceTexture?.imageOwn)) throw new Error("image own needs imageOwn: the grey values of one's own image");
-        if (params.faces !== undefined) {
-          const named = `faces must be a list of ${SURFACE_TEXTURE_FACE_NAMES.join(", ")}, or faces picked in the editor ({ at, normal })`;
-          if (!Array.isArray(params.faces)) throw new Error(named);
-          params.faces.forEach((face: unknown) => {
-            if (typeof face === "string" ? !(SURFACE_TEXTURE_FACE_NAMES as readonly string[]).includes(face) : !normalizeSurfaceTextureFaces([face]).length) throw new Error(named);
-          });
-        }
         // A region drawn on a face (Discussion #1579) instead of faces: refused when it is no outline, or given with faces.
         const regionError = (given: Record<string, unknown>, where: string) => {
           if (given.region === undefined || given.region === null) return;
           if (!normalizeSurfaceTextureRegion(given.region)) throw new Error(`${where}region must be { face, points }: face one of ${SURFACE_TEXTURE_FACE_NAMES.join(", ")} (default top) or a normal [x, y, z], and points 3 to ${SURFACE_TEXTURE_MAX_REGION_POINTS} [x, y] in mm with an area`);
           if (Array.isArray(given.faces) && given.faces.length) throw new Error(`${where}region takes the place of faces: give one or the other`);
         };
-        regionError(params, "");
+        const validateSurfaceLayer = (given: Record<string, unknown>, where: string, hasKeptOwnImage: boolean, lenient = false) => {
+          const omitted = (value: unknown) => value === undefined || (lenient && value === null);
+          const isNum = (value: unknown) => Number.isFinite(mcpNumber(value, Number.NaN))
+            || (lenient && typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value)));
+          const isBool = (value: unknown, allowString = lenient) => typeof value === "boolean"
+            || (allowString && (value === "true" || value === "false"));
+          ["textContent", "textFont"].forEach((key) => {
+            if (!omitted(given[key]) && typeof given[key] !== "string") throw new Error(`${where}${key} must be text`);
+          });
+          Object.entries(choices).forEach(([key, allowed]) => {
+            if (!omitted(given[key]) && !allowed.includes(String(given[key]))) throw new Error(`${where}${key} must be one of ${allowed.join(", ")}`);
+          });
+          Object.keys(SURFACE_TEXTURE_LIMITS).forEach((key) => {
+            // The grain was only on or off once: true and false are still taken (see normalizeSurfaceTexture).
+            if (key === "timberGrain" && isBool(given[key])) return;
+            if (!omitted(given[key]) && !isNum(given[key])) throw new Error(`${where}${key} must be a number`);
+          });
+          ["keepEdges", "outside", "inside", "crackGold", "imageInvert", "tileFromBottom", "patternPart", "brickLoose", "discardBrickChanges", "textVertical"].forEach((key) => {
+            if (omitted(given[key]) || (key === "textVertical" && given[key] === null)) return;
+            if (!isBool(given[key], lenient || key === "textVertical")) throw new Error(`${where}${key} must be true or false`);
+          });
+          if (!omitted(given.patternColor) && !(lenient && given.patternColor === "") && !(typeof given.patternColor === "string" && /^#[0-9a-f]{6}$/i.test(given.patternColor))) throw new Error(`${where}patternColor must be a colour as #rrggbb`);
+          if (!omitted(given.imageOwn) && !normalizeSurfaceTextureOwnImage(given.imageOwn)) {
+            throw new Error(`${where}imageOwn must be { width, height, data }: whole numbers from 2 to ${SURFACE_TEXTURE_OWN_IMAGE_SIZE} and width × height grey values (0 to 255, a row at a time from the top) as Base64`);
+          }
+          if (given.image === "own" && omitted(given.imageOwn) && !hasKeptOwnImage) throw new Error(`${where}image own needs imageOwn: the grey values of one's own image`);
+          if (!omitted(given.faces)) {
+            const named = `${where}faces must be a list of ${SURFACE_TEXTURE_FACE_NAMES.join(", ")}, or faces picked in the editor ({ at, normal })`;
+            if (!Array.isArray(given.faces)) throw new Error(named);
+            given.faces.forEach((face: unknown) => {
+              if (typeof face === "string" ? !(SURFACE_TEXTURE_FACE_NAMES as readonly string[]).includes(face) : !normalizeSurfaceTextureFaces([face]).length) throw new Error(named);
+            });
+          }
+          regionError(given, where);
+        };
+        validateSurfaceLayer(params, "", Boolean(under && target.surfaceTexture?.imageOwn));
         // Masks: the bodies named in `masks`, or else the bodies marked as masks that reach into this one. The kernel is
         // loaded first, so a group as a mask is its parts joined into one body, its holes cut out.
         await getManifoldRuntime().catch(() => null);
@@ -26919,15 +27022,13 @@ export function LayerlingEditor({
           layerSettings = await Promise.all(params.layers.map(async (entry: unknown, index: number) => {
             if (!entry || typeof entry !== "object") throw new Error(`layers[${index}] must be settings like the first layer's`);
             const given = entry as Record<string, unknown>;
-            if (given.pattern !== undefined && !SURFACE_TEXTURE_PATTERNS.includes(String(given.pattern) as never)) throw new Error(`layers[${index}].pattern must be one of ${SURFACE_TEXTURE_PATTERNS.join(", ")}`);
-            if (given.faces !== undefined && (!Array.isArray(given.faces) || given.faces.some((face) => (typeof face === "string" ? !(SURFACE_TEXTURE_FACE_NAMES as readonly string[]).includes(face) : !normalizeSurfaceTextureFaces([face]).length)))) {
-              throw new Error(`layers[${index}].faces must be a list of ${SURFACE_TEXTURE_FACE_NAMES.join(", ")}, or faces picked in the editor ({ at, normal })`);
-            }
-            regionError(given, `layers[${index}].`);
+            validateSurfaceLayer(given, `layers[${index}].`, false, true);
             const layer = { ...surfaceTextureToChange(given), masks };
             if (!surfaceTextureLayerPlaced(layer)) throw new Error(`layers[${index}] needs faces of its own (by name or as picked), a region, or a text: without them it would cover the first layer`);
             if (layer.pattern === "text") {
-              layer.textFont = mcpTextFont(layer.textFont) ?? layer.textFont;
+              const font = mcpTextFont(layer.textFont) ?? layer.textFont;
+              if (!isCustomFontId(font) && !SURFACE_TEXT_FONTS.includes(font)) throw new Error(`layers[${index}].textFont must be one of ${SURFACE_TEXT_FONTS.join(", ")}, or the name of a font of one's own`);
+              layer.textFont = font;
               layer.textOutline = await surfaceTextOutline({ content: layer.textContent, font: layer.textFont, size: layer.textSize, vertical: layer.textVertical });
               if (!layer.textOutline.length) throw new Error(`layers[${index}].textContent has no letters to write`);
             }
@@ -27716,6 +27817,9 @@ export function LayerlingEditor({
         const part = findShape(params.partId);
         const host = findShape(params.hostId);
         if (!part || !host) throw new Error("Object not found: pass partId and hostId of two solids");
+        mcpCheckFiniteNumbers(params, ["clearance"]);
+        if (typeof params.clearance === "number" && (params.clearance < 0 || params.clearance > 10)) throw new Error("clearance must be from 0 to 10 mm");
+        if (params.keepBoth !== undefined && params.keepBoth !== null && typeof params.keepBoth !== "boolean") throw new Error("keepBoth must be true or false");
         const clearance = Math.min(10, Math.max(0, mcpNumber(params.clearance, 0)));
         const keepBoth = params.keepBoth === true;
         const { group, piece, ...news } = await cutOutShape(part, host, clearance, keepBoth);
@@ -27731,6 +27835,9 @@ export function LayerlingEditor({
         const punch = findShape(params.punchId);
         const target = findShape(params.targetId);
         if (!punch || !target) throw new Error("Object not found: pass punchId and targetId of two solids");
+        mcpCheckEnum(params.direction, ["x", "y", "z"], "direction", { caseInsensitive: true });
+        mcpCheckFiniteNumbers(params, ["clearance"]);
+        if (typeof params.clearance === "number" && (params.clearance < 0 || params.clearance > MAX_PUNCH_CLEARANCE)) throw new Error(`clearance must be from 0 to ${MAX_PUNCH_CLEARANCE} mm`);
         // As in the other tools' parameters, z is up: the scene's y.
         const given = typeof params.direction === "string" ? params.direction.toLowerCase() : "";
         const axis: SectionPlaneAxis = given === "x" ? "x" : given === "y" ? "z" : given === "z" ? "y" : madeToKeep(() => punchAxisBetween(meshForShape(punch), meshForShape(target)));
@@ -27978,6 +28085,8 @@ export function LayerlingEditor({
       }
 
       if (command.action === "add_reference_points") {
+        if (params.points !== undefined && params.points !== null && !Array.isArray(params.points)) throw new Error("points must be a list of { x, z, elevation }");
+        if (params.at !== undefined && params.at !== null && params.at !== "center" && params.at !== "corners" && params.at !== "midpoints") throw new Error("at must be center, corners or midpoints");
         let positions: ReferencePosition[];
         if (Array.isArray(params.points)) {
           positions = params.points.map((entry) => {
@@ -28493,6 +28602,9 @@ export function LayerlingEditor({
       if (command.action === "set_section_view") {
         if (!window.layerlingSectionView) throw new Error("The section view is not available in this editor");
         mcpCheckFiniteNumbers(params, ["offset"]);
+        mcpCheckEnum(params.axis, ["x", "y", "z"], "axis", { caseInsensitive: true });
+        mcpCheckEnum(params.orientation, ["world", "workplane", "view"], "orientation", { caseInsensitive: true });
+        mcpCheckEnum(params.cutFace, SECTION_CUT_FACES, "cutFace", { caseInsensitive: true });
         const axis = params.axis === undefined ? undefined : mcpString(params.axis, "x").toLowerCase();
         if (axis !== undefined && axis !== "x" && axis !== "y" && axis !== "z") throw new Error("axis must be x, y or z");
         const offset = params.offset === undefined ? undefined : mcpNumber(params.offset, 0);
@@ -28519,6 +28631,7 @@ export function LayerlingEditor({
 
       if (command.action === "build_plates") {
         // The build plates of the design (Discussion #456), as the plate bar handles them. Plates count from 1 here.
+        mcpCheckEnum(params.action, ["list", "add", "rename", "remove", "move", "move_objects", "arrange", "layout", "show"], "action");
         const op = params.action === undefined ? "list" : mcpString(params.action, "list");
         const plateArg = (value: unknown, name: string) => {
           const number = Number(value);
@@ -28648,6 +28761,9 @@ export function LayerlingEditor({
         if (!importer) throw new Error("The import is not ready yet");
         const fileName = mcpString(params.fileName, "").trim();
         if (!fileName) throw new Error("fileName is required, with its extension (.obj, .stl, .3mf, .step, .svg, .dxf or .zip)");
+        if (params.text !== undefined && params.text !== null && typeof params.text !== "string") throw new Error("text must be a string");
+        if (params.base64 !== undefined && params.base64 !== null && typeof params.base64 !== "string") throw new Error("base64 must be a string");
+        if (params.mtl !== undefined && params.mtl !== null && typeof params.mtl !== "string") throw new Error("mtl must be a string");
         const hasText = typeof params.text === "string";
         const hasBase64 = typeof params.base64 === "string";
         if (hasText === hasBase64) throw new Error("Give the file either as text or as base64");
@@ -28674,6 +28790,7 @@ export function LayerlingEditor({
         // Ohne Angaben der Schnitt, wie er gerade eingestellt ist; die
         // Schnittansicht selbst bleibt dabei unberuehrt.
         mcpCheckFiniteNumbers(params, ["offset"]);
+        mcpCheckEnum(params.axis, ["x", "y", "z"], "axis", { caseInsensitive: true });
         const axisParam = params.axis === undefined ? undefined : mcpString(params.axis, "x").toLowerCase();
         if (axisParam !== undefined && axisParam !== "x" && axisParam !== "y" && axisParam !== "z") throw new Error("axis must be x, y or z");
         const current = window.layerlingSectionView?.({}).settings;
@@ -28781,6 +28898,7 @@ export function LayerlingEditor({
       if (command.action === "sketch_from_section") {
         // The cut's outlines as a sketch on the cut (#1022), the plane resolved as for the section SVG.
         mcpCheckFiniteNumbers(params, ["offset", "height"]);
+        mcpCheckEnum(params.axis, ["x", "y", "z"], "axis", { caseInsensitive: true });
         const axisParam = params.axis === undefined ? undefined : mcpString(params.axis, "x").toLowerCase();
         if (axisParam !== undefined && axisParam !== "x" && axisParam !== "y" && axisParam !== "z") throw new Error("axis must be x, y or z");
         const current = window.layerlingSectionView?.({}).settings;
@@ -28827,6 +28945,7 @@ export function LayerlingEditor({
         // The drawing the export window makes: three views at 1:1 with the overall sizes and the round
         // bores, from the same bodies as the export. ids limit it to those objects (holes still cut).
         const ids = mcpObjectIds(params.ids, "ids", viewedShapes());
+        mcpCheckEnum(params.format, ["svg", "pdf"], "format", { caseInsensitive: true });
         const format = params.format === undefined ? "svg" : mcpString(params.format, "svg").toLowerCase();
         if (format !== "svg" && format !== "pdf") throw new Error("format must be svg or pdf");
         const all = viewedShapes();
@@ -28885,6 +29004,9 @@ export function LayerlingEditor({
         // the silhouette from above, with view "footprint" only the outlines standing on the workplane (#692), or with
         // view "edges" the edges seen from above (#591); a design with too many of them gets the silhouette, and
         // the answer says `fellBack`.
+        mcpCheckEnum(params.format, ["stl", "3mf", "obj", "svg", "dxf", "step"], "format", { caseInsensitive: true });
+        mcpCheckEnum(params.view, ["silhouette", "footprint", "edges", "current"], "view", { caseInsensitive: true });
+        mcpCheckEnum(params.lines, ["edges", "hidden", "outline", "mesh"], "lines", { caseInsensitive: true });
         const format = params.format === undefined ? "stl" : mcpString(params.format, "stl").toLowerCase();
         if (format !== "stl" && format !== "3mf" && format !== "obj" && format !== "svg" && format !== "dxf" && format !== "step") throw new Error("format must be stl, 3mf, obj, svg, dxf or step");
         const svgView = params.view === undefined ? "silhouette" : mcpString(params.view, "silhouette").toLowerCase();
@@ -28992,7 +29114,7 @@ export function LayerlingEditor({
         if (params.filaments !== undefined && (typeof params.filaments !== "object" || params.filaments === null || Array.isArray(params.filaments) || Object.keys(params.filaments).length !== Object.keys(filaments ?? {}).length)) {
           throw new Error(`filaments must map "#RRGGBB" colours to whole numbers from 1 to ${MAX_FILAMENT_NUMBER}, each number once`);
         }
-        const { bytes, bodies, triangles, merged, failed, splinters, filamentColors } = await meshExportFileOffThread(visible, format, liveProjectName, await exportThumbnail(format, scoped), { keepOverlaps: params.keepOverlaps === true, filaments });
+        const { bytes, bodies, triangles, merged, failed, splinters, filamentColors } = await meshExportFileOffThread(visible, format, liveProjectName, vaseBeingDragged() ? undefined : await exportThumbnail(format, scoped), { keepOverlaps: params.keepOverlaps === true, filaments });
         let binary = "";
         for (let index = 0; index < bytes.length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
         return {
@@ -29013,7 +29135,7 @@ export function LayerlingEditor({
       if (command.action === "save_project") {
         // The project the export window packs as .lyl, handed to the MCP server, which writes it where the caller
         // asked (#494). The editor's own save target is left as it is, so Ctrl+S goes on writing where it wrote.
-        if (projectInteractionActiveRef.current) throw new Error(t("status.finishBeforeSave"));
+        if (projectInteractionActiveRef.current || vaseBeingDragged()) throw new Error(t("status.finishBeforeSave"));
         const sourceProjectId = projectInfoRef.current.projectId;
         const requested = params.history;
         let historyLimit: LylHistoryLimit = workspaceSettingsRef.current.historyLimit;
@@ -29022,7 +29144,7 @@ export function LayerlingEditor({
         else if (requested !== undefined) throw new Error("history must be a number of steps or \"all\"");
         // The picture first: the shapes, history and view are read after it, at once with the notes, assets and
         // dates below, so an edit made while the picture is taken cannot leave the file half before and half after it.
-        const capturedPicture = await capturedDesignPicture();
+        const capturedPicture = await capturedDesignPicture(undefined, EXPORT_PICTURE_DEADLINE_MS);
         const liveWholeDesign = !historyViewStateRef.current;
         if (liveWholeDesign && projectInfoRef.current.projectId === sourceProjectId && isDesignPreview(capturedPicture)) {
           ownPreviewRef.current = { projectId: sourceProjectId, picture: capturedPicture };
@@ -29080,6 +29202,11 @@ export function LayerlingEditor({
       if (command.action === "set_workplane") {
         // Wie W und ein Klick auf eine Flaeche: eine Seite des eigenen Rahmens
         // des Koerpers, eingerastet auf die echte Flaeche, die Ebene in ihrer Mitte.
+        if (params.id !== undefined && params.id !== null && typeof params.id !== "string") throw new Error("id must be an object id");
+        if (params.face !== undefined && params.face !== null) mcpFaceSide(params.face, "top", "face");
+        for (const flag of ["flip", "onSection", "reset", "visible"] as const) {
+          if (params[flag] !== undefined && params[flag] !== null && typeof params[flag] !== "boolean") throw new Error(`${flag} must be true or false`);
+        }
         let placed: { workplane: PlacementWorkplane; source: "shape" | "base" } | null = null;
         if (typeof params.id === "string") {
           const target = shapesRef.current.find((shape) => shape.id === params.id);
@@ -29109,6 +29236,11 @@ export function LayerlingEditor({
       }
 
       if (command.action === "capture_image") {
+        if (vaseBeingDragged()) throw new Error("Finish the current action before capturing an image");
+        if (params.face !== undefined && params.face !== null && (typeof params.face !== "string" || !params.face.trim())) throw new Error("face must be a view name such as home, current, top or front-right");
+        if (params.clean !== undefined && params.clean !== null && typeof params.clean !== "boolean") throw new Error("clean must be true or false");
+        if (params.plate !== undefined && params.plate !== null && typeof params.plate !== "boolean") throw new Error("plate must be true or false");
+        if (params.transparent !== undefined && params.transparent !== null && typeof params.transparent !== "boolean") throw new Error("transparent must be true or false");
         const face = mcpString(params.face, "current") as LayerlingMcpViewFace;
         const clean = params.clean === true || typeof params.plate === "boolean" || typeof params.transparent === "boolean";
         let image = await (window.layerlingCaptureView?.(face) ?? window.layerlingCaptureCanvas?.() ?? "");

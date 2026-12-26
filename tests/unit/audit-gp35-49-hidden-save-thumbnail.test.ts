@@ -21,6 +21,8 @@ describe("audit gp35-49: hidden-window .lyl save, MCP save_project, snapshot, an
       ownDesignPreview,
       ownPreviewRef,
       capturedDesignPicture: async () => captureResult,
+      EXPORT_PICTURE_DEADLINE_MS: 2500,
+      vaseBeingDragged: () => false,
       projectThumbnailPngBytes: async (url: string) => {
         thumbnailsSeen.push(url);
         return url ? new Uint8Array([1, 2, 3]) : null;
