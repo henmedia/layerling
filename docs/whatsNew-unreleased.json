@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "title": {
+      "en": "Hollow: find dividers and box extras faster",
+      "de": "Aushöhlen: Trennstege und Box-Extras schneller finden",
+      "da": "Udhul: find skillevægge og kasse-tilbehør hurtigere"
+    },
+    "body": {
+      "en": "Dividers, stacking, the Gridfinity floor and shelf ledges sit under “Box extras” in the Hollow window. The folded section now names what is inside, and once you unfold it, it stays unfolded the next time too.\n\nWith the direction Outward, where these extras are not available, the window now says so.",
+      "de": "Trennstege, Stapeln, Gridfinity-Boden und Regalauflagen stecken im Fenster Aushöhlen unter „Box-Extras“. Der zugeklappte Abschnitt nennt jetzt, was darin ist, und klappst du ihn einmal auf, bleibt er auch beim nächsten Mal offen.\n\nBei der Richtung „Nach außen“, wo es diese Extras nicht gibt, steht das jetzt im Fenster.",
+      "da": "Skillevægge, stabling, Gridfinity-bund og hyldekanter ligger under »Kasse-tilbehør« i vinduet Udhul. Når afsnittet er foldet sammen, viser det nu, hvad der er i det, og folder du det ud én gang, er det også foldet ud næste gang.\n\nMed retningen »Udad«, hvor dette tilbehør ikke findes, står det nu i vinduet."
+    },
+    "guide": {
+      "section": "hollowing"
+    }
+  }
+]
