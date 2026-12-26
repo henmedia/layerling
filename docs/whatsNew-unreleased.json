@@ -1,6 +1,26 @@
 [
   {
     "title": {
+      "en": "Single letters on one line",
+      "de": "Einzelne Buchstaben auf einer Linie",
+      "da": "Enkelte bogstaver på én linje"
+    },
+    "body": {
+      "en": "Letters made one by one now fit together like a written word. Select several texts and set one letter size for all of them in the panel.\n\nThen click Align on baseline: they all stand on one line, and the tail of a g hangs below it. If you change the size later, the row stays on its line.",
+      "de": "Einzeln angelegte Buchstaben passen jetzt zusammen wie in einem geschriebenen Wort. Wähle mehrere Texte aus und stelle rechts eine Buchstabengröße für alle ein.\n\nKlicke dann auf „Auf Grundlinie ausrichten“: Alle stehen auf einer Linie, der Bogen eines g hängt darunter. Änderst du später die Größe, bleibt die Reihe auf ihrer Linie.",
+      "da": "Bogstaver, der er lavet enkeltvis, passer nu sammen som i et skrevet ord. Vælg flere tekster, og indstil én bogstavstørrelse for dem alle i panelet.\n\nKlik derefter på Justér på grundlinjen: De står alle på én linje, og halen på et g hænger under den. Ændrer du størrelsen senere, bliver rækken på sin linje."
+    },
+    "guide": {
+      "chapter": "text"
+    },
+    "image": {
+      "file": "letters-baseline.jpg",
+      "width": 1200,
+      "height": 534
+    }
+  },
+  {
+    "title": {
       "en": "Blend: shapes flow into each other",
       "de": "Verschmelzen: Formen gehen weich ineinander über",
       "da": "Sammensmelt: former går blødt over i hinanden"
