@@ -351,7 +351,7 @@ export function ringCrossesItself(ring: Point[]) {
  * parts of a picture that meet in one point make a figure eight, which the kernel cannot make a
  * face of, and as two rings it is the same area.
  */
-function pinchedApart(ring: Point[]): Point[][] {
+export function pinchedApart(ring: Point[]): Point[][] {
   const points = ring.filter((point, index) => {
     const next = ring[(index + 1) % ring.length];
     return ring.length < 2 || point.x !== next.x || point.y !== next.y;
@@ -394,6 +394,72 @@ function simpleStraightenedRings(ring: Point[], tolerance: number): Point[][] {
 const coordinate = (value: number) => String(Math.round(value * 100) / 100);
 
 /**
+ * Which rings cross or touch another ring, by their index in `rings`. Uses a spatial grid so dense
+ * drawings are checked quickly; returns an empty set when no two distinct rings meet. Two pieces split
+ * from the same original ring at a pinched corner share that corner and are not treated as crossing there.
+ */
+function interRingCrossings(rings: readonly Point[][], owners: readonly number[]): Set<number> {
+  if (rings.length < 2) return new Set();
+  type Seg = { ring: number; a: Point; b: Point };
+  const segs: Seg[] = [];
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, totalLength = 0;
+  for (let r = 0; r < rings.length; r += 1) {
+    const ring = rings[r];
+    const n = ring.length;
+    for (let i = 0; i < n; i += 1) {
+      const a = ring[i], b = ring[(i + 1) % n];
+      segs.push({ ring: r, a, b });
+      if (a.x < minX) minX = a.x;
+      if (a.x > maxX) maxX = a.x;
+      if (a.y < minY) minY = a.y;
+      if (a.y > maxY) maxY = a.y;
+      totalLength += Math.hypot(b.x - a.x, b.y - a.y);
+    }
+  }
+  const n = segs.length;
+  if (n < 6) return new Set();
+  const size = Math.max(totalLength / n, Math.hypot(maxX - minX, maxY - minY) / Math.sqrt(n), 1e-9);
+  const columns = Math.floor((maxX - minX) / size) + 1;
+  const buckets = new Map<number, number[]>();
+  for (let i = 0; i < n; i += 1) {
+    const { a, b } = segs[i];
+    const x0 = Math.floor((Math.min(a.x, b.x) - minX) / size), x1 = Math.floor((Math.max(a.x, b.x) - minX) / size);
+    const y0 = Math.floor((Math.min(a.y, b.y) - minY) / size), y1 = Math.floor((Math.max(a.y, b.y) - minY) / size);
+    for (let y = y0; y <= y1; y += 1) {
+      for (let x = x0; x <= x1; x += 1) {
+        const key = y * columns + x;
+        const list = buckets.get(key);
+        if (list) list.push(i);
+        else buckets.set(key, [i]);
+      }
+    }
+  }
+  const samePoint = (p: Point, q: Point) => p.x === q.x && p.y === q.y;
+  const crossing = new Set<number>();
+  for (const list of buckets.values()) {
+    for (let p = 0; p < list.length; p += 1) {
+      const s1 = segs[list[p]];
+      for (let q = p + 1; q < list.length; q += 1) {
+        const s2 = segs[list[q]];
+        if (s1.ring === s2.ring) continue;
+        if (crossing.has(s1.ring) && crossing.has(s2.ring)) continue;
+        if (
+          owners[s1.ring] === owners[s2.ring] &&
+          (samePoint(s1.a, s2.a) || samePoint(s1.a, s2.b) || samePoint(s1.b, s2.a) || samePoint(s1.b, s2.b))
+        ) {
+          continue;
+        }
+        if (segmentsMeet(s1.a, s1.b, s2.a, s2.b)) {
+          crossing.add(s1.ring);
+          crossing.add(s2.ring);
+        }
+      }
+    }
+  }
+  return crossing;
+}
+
+/**
  * The closed lines round one part of a picture, straightened, in the pixels of the picture as it
  * was traced (shrunk to MAX_RASTER_TRACE_SIDE at most; its size comes along): x to the right, y
  * down, a pixel's edges on whole numbers. Throws RASTER_TRACE_EMPTY when that part has nothing
@@ -410,13 +476,42 @@ export function traceRasterRings(source: RasterPixels, options: RasterTraceOptio
   const rings = fieldRings(field, width + 2, height + 2, threshold).filter((ring) => ring.length >= 3 && ringArea(ring) >= speck);
   if (!rings.length) throw new Error(RASTER_TRACE_EMPTY);
   let tolerance = FIRST_TOLERANCE;
-  let lines: Point[][] = [];
+  let piecesByRing: Point[][][] = [];
   for (;;) {
-    lines = rings.flatMap((ring) => simpleStraightenedRings(ring, tolerance)).filter((ring) => ring.length >= 3);
-    const segments = lines.reduce((sum, ring) => sum + ring.length, 0);
+    piecesByRing = rings.map((ring) => simpleStraightenedRings(ring, tolerance).filter((piece) => piece.length >= 3));
+    const segments = piecesByRing.reduce((sum, list) => sum + list.reduce((s, ring) => s + ring.length, 0), 0);
     if (segments <= maxSegments || tolerance >= MAX_TOLERANCE) break;
     tolerance = Math.min(MAX_TOLERANCE, tolerance * 1.35);
   }
+  // Straightening close thin rings independently can make neighbouring outlines cross each other:
+  // refine only the rings involved in an inter-ring crossing, keeping non-crossing outlines untouched.
+  if (piecesByRing.length > 1) {
+    const tolerances = rings.map(() => tolerance);
+    for (let round = 0; round < 10; round += 1) {
+      const flat: Point[][] = [];
+      const owners: number[] = [];
+      piecesByRing.forEach((list, owner) => {
+        for (const piece of list) {
+          flat.push(piece);
+          owners.push(owner);
+        }
+      });
+      const crossing = interRingCrossings(flat, owners);
+      if (crossing.size === 0) break;
+      const toRefine = new Set<number>();
+      crossing.forEach((index) => toRefine.add(owners[index]));
+      let changed = false;
+      for (const owner of toRefine) {
+        const next = tolerances[owner] > FIRST_TOLERANCE / 4 ? tolerances[owner] / 2 : 0;
+        if (next === tolerances[owner]) continue;
+        tolerances[owner] = next;
+        piecesByRing[owner] = (next > 0 ? simpleStraightenedRings(rings[owner], next) : pinchedApart(rings[owner])).filter((piece) => piece.length >= 3);
+        changed = true;
+      }
+      if (!changed) break;
+    }
+  }
+  const lines = piecesByRing.flat();
   if (!lines.length) throw new Error(RASTER_TRACE_EMPTY);
   return { rings: lines, width, height };
 }
