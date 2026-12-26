@@ -41,7 +41,7 @@ export function DesignTabs<Id extends string>({ tabs, active, onSelect, children
       <div className="dashboard-section-header design-tabs-header">
         {tabs.length > 1 ? (
           <div className="design-tabs" role="tablist" aria-label={t("dashboard.projects")}>
-            {tabs.map((tab) => (
+            {tabs.map((tab, index) => (
               <button
                 key={tab.id}
                 className={`design-tab${tab.id === active ? " active" : ""}${tab.dropTarget ? " drop-target" : ""}`}
@@ -49,6 +49,22 @@ export function DesignTabs<Id extends string>({ tabs, active, onSelect, children
                 role="tab"
                 aria-selected={tab.id === active}
                 onClick={() => onSelect(tab.id)}
+                onKeyDown={(event) => {
+                  const targetIndex = event.key === "ArrowRight"
+                    ? (index + 1) % tabs.length
+                    : event.key === "ArrowLeft"
+                      ? (index - 1 + tabs.length) % tabs.length
+                      : event.key === "Home"
+                        ? 0
+                        : event.key === "End"
+                          ? tabs.length - 1
+                          : -1;
+                  if (targetIndex < 0) return;
+                  event.preventDefault();
+                  const buttons = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+                  buttons?.[targetIndex]?.focus();
+                  onSelect(tabs[targetIndex].id);
+                }}
                 {...tab.dropProps}
               >
                 {tab.label}

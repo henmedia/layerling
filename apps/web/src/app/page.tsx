@@ -7891,7 +7891,7 @@ function Dashboard({
                               ? <span className="folder-emoji" aria-hidden="true">{nameParts.emoji}</span>
                               : <FolderKanban aria-hidden="true" />}
                         </span>
-                        <span className="project-card-title" translate="no">{nameParts.label}</span>
+                        <span className="project-card-title" translate="no" dir="auto">{nameParts.label}</span>
                         <span className="project-card-meta">{searchResults
                           ? (folder.path ? t("shared.searchFolderIn", { name: folder.path }) : t("shared.searchFolderRoot"))
                           : studentsFolder ? t("shared.studentsFolderMeta") : t("shared.folderMeta")}</span>
@@ -8013,7 +8013,7 @@ function Dashboard({
                         }}
                       >
                         <ProjectPreview accent={PROJECT_ACCENTS[index % PROJECT_ACCENTS.length]} thumbnailUrl={project.thumbnailUrl} loading={isOpening} />
-                        <span className="project-card-title" translate="no">{project.name}</span>
+                        <span className="project-card-title" translate="no" dir="auto">{project.name}</span>
                         <span className="project-card-meta">
                           {isOpening ? (
                             <span className="project-card-meta-loading">
@@ -8199,7 +8199,7 @@ function Dashboard({
                               ? <span className="folder-emoji" aria-hidden="true">{nameParts.emoji}</span>
                               : <Folder aria-hidden="true" />}
                           </span>
-                          <span className="project-card-title" translate="no">{nameParts.label}</span>
+                          <span className="project-card-title" translate="no" dir="auto">{nameParts.label}</span>
                           <span className="project-card-meta">{localSearch && where.length
                             ? t("shared.searchFolderIn", { name: where.join(" / ") })
                             : contents.designs === 0 && contents.folders === 0
@@ -8315,7 +8315,7 @@ function Dashboard({
                         onClick={() => (selecting ? toggleSelected(localDesignKey(project.id)) : onOpenProject(project.id))}
                       >
                         <ProjectPreview accent={project.accent} thumbnailUrl={project.thumbnailUrl} />
-                        <span className="project-card-title" translate="no">{project.name}</span>
+                        <span className="project-card-title" translate="no" dir="auto">{project.name}</span>
                         <span className="project-card-meta">
                           {projectDescriptions.get(project.id) ? (
                             <span className="project-card-description-mark" aria-hidden="true"><FileText size={12} /></span>
