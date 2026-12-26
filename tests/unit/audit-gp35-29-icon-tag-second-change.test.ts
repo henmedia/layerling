@@ -21,8 +21,8 @@ function stage() {
   const stack = { source: {}, width: 40, layers, ids: [], keyring: null, flush: null, back: null, place: { elevation: 0 }, name: "Tag" };
   const state = { fail: false };
   const render = editorPiece<(patch: Patch) => void>(piece, () => ({
-    projectId: "p", window: globalThis, projectInfoRef: { current: { projectId: "p" } }, projectShapesFingerprint, shapesRef,
-    selectedShape: shapesRef.current[0], selectedShapes: shapesRef.current, bodyLocked: () => false, offersIconLayers: () => true,
+    projectId: "p", window: globalThis, projectInfoRef: { current: { projectId: "p" } }, historyJumpRef: { current: 0 }, historyViewStateRef: { current: null }, sketchActiveRef: { current: false }, geometryAbortRef: { current: new AbortController() }, projectShapesFingerprint, shapesRef,
+    selectedShape: shapesRef.current[0], selectedShapes: shapesRef.current, bodyLocked: () => false, bodyLockRefusalMessage: () => "locked", offersIconLayers: () => true,
     iconLayerStack: () => stack, ICON_TAG_LAYERS: layers, layersOnlyRecolored: () => true, recoloredTagLayers: (shape: WorkplaneShape) => shape,
     setNotice: () => undefined, t: (key: string) => key, localizedError: String, restoreGroupedChildren: () => [],
     iconWidthInFinished: (finished: number) => finished, iconTagFinishedWidth: () => 40, DEFAULT_KEYRING_DIAMETER: 5,
