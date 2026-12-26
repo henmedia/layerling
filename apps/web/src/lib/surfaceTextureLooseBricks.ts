@@ -582,6 +582,63 @@ function soundPlaster(make: (lap: number) => Float64Array | null) {
   return first;
 }
 
+/** One outward boundary edge of a wall, ready to be extended so its plaster meets its neighbour's. */
+type OutwardSide = { other: number; out: Vec2; t: Vec2; lineR: number; s0: number; s1: number; bend: number; reach: number };
+
+/**
+ * Every outward corner and non-upright edge of `wall` shared with another laid wall, collinear triangle edges merged into
+ * whole spans so their endpoints lie on the wall's true corners.
+ */
+function outwardSidesOf(wall: Wall, laid: ReadonlySet<number>, high: number, hair: number): OutwardSide[] {
+  const groups: Array<{ other: number; out: Vec2; t: Vec2; lineR: number; bend: number; reach: number; spans: Vec2[] }> = [];
+  const add = (other: number, out: Vec2, a: Vec2, b: Vec2, bend: number) => {
+    const reach = high * bend - hair;
+    if (!(reach > 1e-3)) return;
+    const t: Vec2 = [out[1], -out[0]];
+    const lineR = a[0] * out[0] + a[1] * out[1];
+    const sa = a[0] * t[0] + a[1] * t[1];
+    const sb = b[0] * t[0] + b[1] * t[1];
+    const span: Vec2 = [Math.min(sa, sb), Math.max(sa, sb)];
+    if (span[1] - span[0] <= 1e-4) return;
+    const found = groups.find((g) => g.other === other && g.out[0] * out[0] + g.out[1] * out[1] > 1 - 1e-5 && Math.abs(g.lineR - lineR) < 1e-3);
+    if (found) found.spans.push(span);
+    else groups.push({ other, out, t, lineR, bend, reach, spans: [span] });
+  };
+  for (const corner of wall.corners) {
+    if (!corner.outward || !laid.has(corner.other)) continue;
+    add(corner.other, [corner.side, 0], [corner.at, corner.from], [corner.at, corner.to], corner.bend);
+  }
+  for (const edge of wall.edges) {
+    if (!edge.outward || !laid.has(edge.other)) continue;
+    add(edge.other, edge.out, edge.a, edge.b, edge.bend);
+  }
+  const sides: OutwardSide[] = [];
+  for (const group of groups) {
+    group.spans.sort((p, q) => p[0] - q[0]);
+    const merged: Vec2[] = [];
+    for (const [s0, s1] of group.spans) {
+      const prev = merged[merged.length - 1];
+      if (prev && s0 <= prev[1] + 1e-3) prev[1] = Math.max(prev[1], s1);
+      else merged.push([s0, s1]);
+    }
+    for (const [s0, s1] of merged) {
+      sides.push({ other: group.other, out: group.out, t: group.t, lineR: group.lineR, s0, s1, bend: group.bend, reach: group.reach });
+    }
+  }
+  return sides;
+}
+
+/** Ensures a 2D polygon is counter-clockwise so Manifold's NonZero union keeps it positive. */
+function ccwRing(ring: Vec2[]): Vec2[] {
+  let area2 = 0;
+  for (let i = 0; i < ring.length; i += 1) {
+    const [ax, ay] = ring[i];
+    const [bx, by] = ring[(i + 1) % ring.length];
+    area2 += ax * by - bx * ay;
+  }
+  return area2 < 0 ? [...ring].reverse() : ring;
+}
+
 /** The layer of plaster, without its patches and without the bricks, as triangles in the inside frame; null when nothing is left. */
 function plasterOver(runtime: ManifoldToplevel, flats: readonly Flat[], laid: ReadonlySet<number>, patches: { list: Patch[] }, bricks: readonly LooseBrick[], s: SurfaceTextureSettings, hair: number) {
   const high = s.depth + s.brickPlasterDepth;
@@ -593,25 +650,88 @@ function plasterOver(runtime: ManifoldToplevel, flats: readonly Flat[], laid: Re
   /** An outline on a wall pulled out of it, from `from` to `to` mm off its face. */
   const pulled = (section: CrossSection, wall: Wall, from: number, to: number) => keep(keep(keep(section.extrude(to - from)).translate([0, 0, from])).transform(wallMatrix(wall)));
   try {
-    const slabs = flats.filter(({ free }) => !free.isEmpty()).map(({ wall, id, free: all }) => {
-      // Two layers that end in the very same edge (a gable's and its roof's) left slivers there, as in a corner.
-      const shared = wall.edges.filter((edge) => edge.outward && edge.other < id && laid.has(edge.other)).map(({ a, b, out }) => alongEdge(a, b, out, hair));
-      const free = shared.length ? keep(all.subtract(keep(new runtime.CrossSection(shared, "NonZero")))) : all;
-      // Round an outer corner each wall's layer runs on until the two meet.
-      const strips = wall.corners.filter((corner) => corner.outward && laid.has(corner.other)).flatMap(({ at, side, from, to, bend }) => {
-        const end = at + side * (high * bend - hair);
-        // As high as there is plaster beside the edge: a door at the corner leaves it open.
-        const beside = boxed(runtime, Math.min(at, at - side * 0.01), from, Math.max(at, at - side * 0.01), to);
-        return beside ? keep(keep(beside).intersect(free)).decompose().map(keep).flatMap((piece) => {
-          const { min, max } = piece.bounds();
-          const on = boxed(runtime, Math.min(at - side * 1e-3, end), min[1], Math.max(at - side * 1e-3, end), max[1]);
-          return on ? [keep(on)] : [];
-        }) : [];
-      });
-      return pulled(strips.length ? keep(runtime.CrossSection.union([free, ...strips])) : free, wall, -PLASTER_EMBED, high);
-    });
-    if (!slabs.length) return null;
     const wallOf = new Map(flats.map(({ id, wall }) => [id, wall]));
+    const slabs: Manifold[] = [];
+    for (const { wall, id, free: all } of flats) {
+      if (all.isEmpty()) continue;
+      // Only a nearly flat outward edge whose extension cannot clear `hair` retreats instead of extending.
+      const shared = wall.edges
+        .filter((edge) => edge.outward && edge.other < id && laid.has(edge.other) && high * edge.bend - hair <= 1e-3)
+        .map(({ a, b, out }) => alongEdge(a, b, out, hair));
+      const free = shared.length ? keep(all.subtract(keep(new runtime.CrossSection(shared, "NonZero")))) : all;
+      const flatStrips: CrossSection[] = [];
+      const trimmedStrips: Array<{ ring: Vec2[]; trimOthers: number[] }> = [];
+      const active: Array<{ a: Vec2; b: Vec2; t: Vec2; out: Vec2; reach: number; bend: number; other: number }> = [];
+      // Round every outer corner and outer edge (eaves, gable, roof ridge, box top) each wall's layer runs on until the two meet.
+      for (const side of outwardSidesOf(wall, laid, high, hair)) {
+        const pt = (along: number, off: number): Vec2 => [
+          along * side.t[0] + (side.lineR + off) * side.out[0],
+          along * side.t[1] + (side.lineR + off) * side.out[1],
+        ];
+        const quad = (s0: number, s1: number, r0: number, r1: number): Vec2[] => [pt(s0, r0), pt(s1, r0), pt(s1, r1), pt(s0, r1)];
+        // As far along the edge as there is plaster beside it: a door, window or mask leaves it open.
+        const beside = keep(new runtime.CrossSection([quad(side.s0, side.s1, -0.01, 1e-5)], "NonZero"));
+        for (const piece of keep(beside.intersect(free)).decompose().map(keep)) {
+          let pMin = Infinity, pMax = -Infinity;
+          for (const poly of piece.toPolygons()) {
+            for (const [px, py] of poly) {
+              const along = px * side.t[0] + py * side.t[1];
+              if (along < pMin) pMin = along;
+              if (along > pMax) pMax = along;
+            }
+          }
+          if (!(pMax - pMin > 1e-4)) continue;
+          active.push({ a: pt(pMin, 0), b: pt(pMax, 0), t: side.t, out: side.out, reach: side.reach, bend: side.bend, other: side.other });
+          const ring = quad(pMin, pMax, -1e-3, side.reach);
+          if (side.bend > 1 + 1e-6) trimmedStrips.push({ ring, trimOthers: [side.other] });
+          else flatStrips.push(keep(new runtime.CrossSection([ring], "NonZero")));
+        }
+      }
+      // Close convex 3-way corners where two extended edges of this wall meet (box top corner, eave/gable corner, gable apex).
+      for (let i = 0; i < active.length; i += 1) {
+        const e1 = active[i];
+        for (let j = i + 1; j < active.length; j += 1) {
+          const e2 = active[j];
+          const det = e1.out[0] * e2.out[1] - e1.out[1] * e2.out[0];
+          if (Math.abs(det) < 1e-3) continue;
+          const ends1: Array<[Vec2, Vec2]> = [[e1.a, [-e1.t[0], -e1.t[1]]], [e1.b, e1.t]];
+          const ends2: Array<[Vec2, Vec2]> = [[e2.a, [-e2.t[0], -e2.t[1]]], [e2.b, e2.t]];
+          for (const [p1, dir1] of ends1) {
+            for (const [p2, dir2] of ends2) {
+              if (Math.hypot(p1[0] - p2[0], p1[1] - p2[1]) > 0.05) continue;
+              const dx = (e1.reach * e2.out[1] - e2.reach * e1.out[1]) / det;
+              const dy = (e1.out[0] * e2.reach - e2.out[0] * e1.reach) / det;
+              if (dx * dir1[0] + dy * dir1[1] <= 1e-4 || dx * dir2[0] + dy * dir2[1] <= 1e-4) continue;
+              if (Math.hypot(dx, dy) > 10 * Math.max(e1.reach, e2.reach)) continue;
+              const v: Vec2 = [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2];
+              const vIn: Vec2 = [v[0] - 1e-3 * (e1.out[0] + e2.out[0]), v[1] - 1e-3 * (e1.out[1] + e2.out[1])];
+              const ring = ccwRing([
+                vIn,
+                [v[0] + e1.reach * e1.out[0], v[1] + e1.reach * e1.out[1]],
+                [v[0] + dx, v[1] + dy],
+                [v[0] + e2.reach * e2.out[0], v[1] + e2.reach * e2.out[1]],
+              ]);
+              const trimOthers: number[] = [];
+              if (e1.bend > 1 + 1e-6) trimOthers.push(e1.other);
+              if (e2.bend > 1 + 1e-6 && e2.other !== e1.other) trimOthers.push(e2.other);
+              if (trimOthers.length) trimmedStrips.push({ ring, trimOthers });
+              else flatStrips.push(keep(new runtime.CrossSection([ring], "NonZero")));
+            }
+          }
+        }
+      }
+      slabs.push(pulled(flatStrips.length ? keep(runtime.CrossSection.union([free, ...flatStrips])) : free, wall, -PLASTER_EMBED, high));
+      // An acute outer bend (>90°, e.g. a steep roof ridge) would poke through the neighbour's outer face at its base: trim it.
+      for (const { ring, trimOthers } of trimmedStrips) {
+        let extra = pulled(keep(new runtime.CrossSection([ring], "NonZero")), wall, -PLASTER_EMBED, high);
+        for (const otherId of trimOthers) {
+          const nb = wallOf.get(otherId);
+          if (nb) extra = keep(extra.trimByPlane([-nb.n[0], -nb.n[1], -nb.n[2]], -(nb.d + high - hair * 0.5)));
+        }
+        slabs.push(extra);
+      }
+    }
+    if (!slabs.length) return null;
     // A wall's patches as one outline: hundreds of them, each pulled out and joined in space, took most of the time.
     const outlines = new Map<number, Vec2[][]>();
     for (const { id, outline } of patches.list) outlines.set(id, [...(outlines.get(id) ?? []), outline]);
