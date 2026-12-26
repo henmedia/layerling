@@ -9,32 +9,36 @@ import { editorPiece, editorSource } from "./editorPiece";
 const box = (id: string, x: number, extra: Partial<WorkplaneShape> = {}) =>
   sceneShape({ id, name: id, kind: "box", color: "#5f6b76", x, z: 0, elevation: 0, width: 40, depth: 30, height: 20, ...extra });
 
-const hollowedChild = () =>
-  box("inner", 0, {
-    importedMesh: {
-      vertices: [[-20, 0, -15], [20, 0, -15], [20, 20, 15]],
-      faces: [[0, 1, 2]],
-      baseWidth: 40,
-      baseDepth: 30,
-      baseHeight: 20,
+const hollowedChild = (): WorkplaneShape => ({
+  ...box("inner", 0),
+  kind: "imported",
+  importedMesh: {
+    vertices: [[-20, 0, -15], [20, 0, -15], [20, 20, 15]],
+    faces: [[0, 1, 2]],
+    baseWidth: 40,
+    baseDepth: 30,
+    baseHeight: 20,
+  },
+  edgeTreatments: [
+    { kind: "shell", amount: 2, openings: "top", shellEdges: "round" },
+  ] as unknown as WorkplaneShape["edgeTreatments"],
+  edgeTreatmentHistory: [
+    {
+      feature: { kind: "shell", amount: 2, openings: "top", shellEdges: "round" },
+      before: { kind: "box", width: 40, depth: 30, height: 20 },
+      appliedFrame: { x: 0, z: 0, elevation: 0, width: 40, depth: 30, height: 20, rotation: 0, rotationX: 0, rotationZ: 0 },
     },
-    edgeTreatmentHistory: [
-      {
-        feature: { kind: "shell", amount: 2, openings: "top", shellEdges: "round" },
-        before: { kind: "box", width: 40, depth: 30, height: 20 },
-        appliedFrame: { x: 0, z: 0, elevation: 0, width: 40, depth: 30, height: 20, rotation: 0, rotationX: 0, rotationZ: 0 },
-      },
-    ] as unknown as WorkplaneShape["edgeTreatmentHistory"],
-  });
+  ] as unknown as WorkplaneShape["edgeTreatmentHistory"],
+});
 
-const lidGroupBox = () =>
-  box("box", 0, {
-    groupOperation: "group",
-    groupedShapes: [hollowedChild(), box("knuckles", 0, { width: 4, depth: 4, height: 4 })],
-    groupedBaseWidth: 40,
-    groupedBaseDepth: 30,
-    groupedBaseHeight: 20,
-  });
+const lidGroupBox = (): WorkplaneShape => ({
+  ...box("box", 0),
+  groupOperation: "group",
+  groupedShapes: [hollowedChild(), box("knuckles", 0, { width: 4, depth: 4, height: 4 })],
+  groupedBaseWidth: 40,
+  groupedBaseDepth: 30,
+  groupedBaseHeight: 20,
+});
 
 describe("audit gp35-49: makeLid with into ignores unrelated moves and hollow refuses stripping lid-group hardware (gp35-27 blocker 2)", () => {
   it("makeLid with into succeeds when an unrelated body moves, still aborts without into or on project switch", async () => {
@@ -102,6 +106,9 @@ describe("audit gp35-49: makeLid with into ignores unrelated moves and hollow re
     expect(committed).toHaveLength(0);
 
     // 2. Without `into`: moving B during lid build MUST still abort so it doesn't overwrite the scene.
+    onLidCompute = () => {
+      shapesRef.current = shapesRef.current.map((s) => (s.id === "other" ? { ...s, x: 300 } : s));
+    };
     const withoutInto = await makeLid({}, [body]);
     expect(withoutInto.ok).toBe(false);
     expect(withoutInto.message).toBe("lid.error.changed");

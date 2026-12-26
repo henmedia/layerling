@@ -12,9 +12,9 @@ describe("audit gp35-49: hidden-window .lyl save, MCP save_project, snapshot, an
     const mcpSavePiece = editorSource('if (command.action === "save_project") {', 'if (command.action === "set_workplane") {');
 
     const ownPreviewRef = { current: { projectId: "p1", picture: VALID_PNG } };
+    const historyViewStateRef = { current: null as Record<string, unknown> | null };
     const thumbnailsSeen: string[] = [];
     let captureResult = "";
-    let historyViewState: Record<string, unknown> | null = null;
 
     const commonScope = () => ({
       isDesignPreview,
@@ -29,7 +29,7 @@ describe("audit gp35-49: hidden-window .lyl save, MCP save_project, snapshot, an
       projectInfoRef: { current: { projectId: "p1", projectName: "Box", projectCreatedAt: 1 } },
       projectModifiedAtRef: { current: 2 },
       projectInteractionActiveRef: { current: false },
-      historyViewStateRef: { current: historyViewState },
+      historyViewStateRef,
       shapesRef: { current: [{ id: "a" }] },
       selectedIdsRef: { current: ["a"] },
       notesRef: { current: [] },
@@ -131,10 +131,10 @@ describe("audit gp35-49: hidden-window .lyl save, MCP save_project, snapshot, an
     expect(thumbnailsSeen.at(-1)).toBe(FRESH_PNG);
 
     // MCP save_project in History view must NOT reuse live design's preview.
-    historyViewState = { index: 0, shapes: [{ id: "a" }], notes: [], placementElevation: 0, placementWorkplane: null };
+    historyViewStateRef.current = { index: 0, shapes: [{ id: "a" }], notes: [], placementElevation: 0, placementWorkplane: null };
     await runMcpSave({});
     expect(thumbnailsSeen.at(-1)).toBe("");
-    historyViewState = null;
+    historyViewStateRef.current = null;
 
     // 3. Automatic snapshot (takeSnapshotRef) in hidden window -> falls back to ownPreviewRef.
     const takeSnapshotRef = editorPiece<{ current: () => Promise<boolean> }>(snapshotPiece, commonScope, "takeSnapshotRef")();

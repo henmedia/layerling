@@ -29521,10 +29521,9 @@ export function LayerlingEditor({
             files[fileName] = new Uint8Array(await (typeof content === "string" ? new Blob([content]) : content).arrayBuffer());
           },
         };
-        const label = plateDisplayLabel(workspaceNow, index);
         const plateBase = destination === "server"
-          ? distinctServerPlateBaseName(baseName, label, format, serverPlateNames)
-          : projectNameWithSuffix(baseName, ` - ${label}`);
+          ? distinctServerPlateBaseName(baseName, plateDisplayLabel(workspaceNow, index), format, serverPlateNames)
+          : projectNameWithSuffix(baseName, ` - ${plateDisplayLabel(workspaceNow, index)}`);
         await exportDesignRef.current?.(format, plateBase, false, svgView, "download", null, run);
         // A plate that failed stops the run: no ZIP without it, and its message stays (Antigravity round 35).
         if (run.failed) return;
