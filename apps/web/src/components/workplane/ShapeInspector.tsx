@@ -12016,6 +12016,13 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
     holdInteraction(false);
     inputRef.current?.blur();
   }, [targetId, holdInteraction]);
+  // An arrow key makes the card busy: the field is switched off with the focus in it and gets no blur, so the number the key
+  // set stayed over the value, after an undo too. A text half typed is left alone.
+  useEffect(() => {
+    if (!disabled || draftRef.current === null || draftRef.current !== openedWithRef.current) return;
+    openedWithRef.current = null;
+    setDraft(null);
+  }, [disabled]);
   const set = (display: number) => onChange(clamp(displayToMillimeters(display, workspace), min, max));
   const commit = () => {
     editingTargetRef.current = null;

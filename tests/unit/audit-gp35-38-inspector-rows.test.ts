@@ -304,3 +304,37 @@ describe("audit gp35-38: an egg's crack", () => {
     }
   });
 });
+
+describe("audit gp35-38: a small measure field switched off while the focus is in it", () => {
+  const props = { label: "Depth", min: 0, max: 100, workspace: DEFAULT_WORKPLANE_WORKSPACE, onChange: vi.fn() };
+  const show = (value: number, disabled: boolean) => act(() => root!.render(createElement(inspector.CompactMeasureField, { ...props, value, disabled })));
+  const input = () => host!.querySelector("input")!;
+  const start = () => {
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+    show(5, false);
+    act(() => input().focus());
+  };
+
+  it("shows the value again and not what the arrow key had set", () => {
+    start();
+    act(() => { input().dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true })); });
+    show(5.1, true);
+    show(5.1, false);
+    // Undone.
+    show(5, false);
+    expect(Number(input().value)).toBe(5);
+  });
+
+  it("keeps a text half typed", () => {
+    start();
+    act(() => {
+      setValue(input(), "12");
+      input().dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    show(5, true);
+    show(5, false);
+    expect(input().value).toBe("12");
+  });
+});
