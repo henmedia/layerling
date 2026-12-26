@@ -474,6 +474,12 @@ Ogni campo di lunghezza accetta un'unità dopo il numero (`mm`, `cm`, `m`, `in` 
 
 Per saperne di più: [Forme](chapter:shapes#le-impostazioni-della-forma)
 
+### Come metto un testo o un pezzo sopra un altro pezzo?
+
+Selezionalo e premi [[C]], oppure fai clic destro su di esso e scegli {{ui:contextMenu.carry}}. Segue allora il puntatore e si appoggia alla faccia che ha sotto, anche il fondo di una scatola o una faccia inclinata, come Cruise in Tinkercad. Un clic lo posiziona, [[Esc]] lo lascia dov'era. {{ui:editor.tool.layFlat}} fa un'altra cosa: ruota un pezzo in modo che la faccia su cui fai clic poggi sul piano di lavoro.
+
+Per saperne di più: [Appoggiare una forma su una faccia](chapter:select-and-arrange#appoggiare-una-forma-su-una-faccia)
+
 ### Come incasso un testo a filo in un altro pezzo?
 
 Posiziona il testo in modo che entri nel pezzo fin dove vuoi incassarlo, con la faccia superiore a filo della superficie. Seleziona il testo e il pezzo, fai clic su {{ui:editor.tool.cutOut}}, lascia {{ui:cutOut.clearance}} a 0 e fai clic su {{ui:cutOut.apply}}: il pezzo riceve una tasca a forma di lettere e il testo vi resta a filo, come corpo a sé che puoi colorare diversamente o stampare con un altro filamento. Un logo o qualsiasi altro solido funziona allo stesso modo.

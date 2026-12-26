@@ -474,6 +474,12 @@ Minden hosszúságmező elfogad mértékegységet a szám után (`mm`, `cm`, `m`
 
 Bővebben: [Formák](chapter:shapes#az-alakzat-beallitasai)
 
+### Hogyan teszek egy szöveget vagy alkatrészt egy másik alkatrészre?
+
+Jelöld ki, és nyomd meg a [[C]] billentyűt, vagy kattints rá jobb gombbal, és válaszd ezt: {{ui:contextMenu.carry}}. Ekkor követi az egérmutatót, és ráfekszik az alatta lévő lapra, egy doboz aljára vagy egy ferde lapra is, mint a Cruise a Tinkercadben. Egy kattintás leteszi, az [[Esc]] ott hagyja, ahol volt. A(z) {{ui:editor.tool.layFlat}} mást csinál: úgy forgatja el az alkatrészt, hogy a lap, amelyre kattintasz, a munkasíkon feküdjön.
+
+Bővebben: [Lapra fektetés](chapter:select-and-arrange#lapra-fektetes)
+
 ### Hogyan süllyesztek egy szöveget síkba egy másik alkatrészbe?
 
 Helyezd el a szöveget úgy, hogy olyan mélyen nyúljon az alkatrészbe, amilyen mélyen be akarod süllyeszteni, a teteje pedig a felülettel egy síkban legyen. Jelöld ki a szöveget és az alkatrészt, kattints a {{ui:editor.tool.cutOut}} gombra, hagyd a {{ui:cutOut.clearance}} értékét 0-n, és kattints a {{ui:cutOut.apply}} gombra: az alkatrész a betűk alakú zsebet kap, a szöveg pedig síkban marad benne, önálló testként, amelyet más színűre festhetsz vagy más filamentből nyomtathatsz. Egy logó vagy bármely más tömör test ugyanígy működik.

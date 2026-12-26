@@ -474,6 +474,12 @@ Ethvert længdefelt forstår en enhed efter tallet (`mm`, `cm`, `m`, `in` eller 
 
 Mere: [Former](chapter:shapes#formens-indstillinger)
 
+### Hvordan sætter jeg en tekst eller en del oven på en anden del?
+
+Vælg den, og tryk på [[C]], eller højreklik på den, og vælg {{ui:contextMenu.carry}}. Den følger så musemarkøren og lægger sig på fladen under den, også bunden af en kasse eller en skrå flade, ligesom Cruise i Tinkercad. Et klik sætter den ned, [[Esc]] lader den stå, hvor den var. {{ui:editor.tool.layFlat}} gør noget andet: det drejer en del, så den flade, du klikker på, ligger på arbejdsplanet.
+
+Mere: [Læg fladt på en flade](chapter:select-and-arrange#l-g-fladt-pa-en-flade)
+
 ### Hvordan lægger jeg en tekst ind i en anden del, så den ligger i plan?
 
 Placér teksten, så den rækker lige så dybt ind i delen, som den skal være indlagt, og dens overside ligger i plan med overfladen. Vælg teksten og delen, klik på {{ui:editor.tool.cutOut}}, lad {{ui:cutOut.clearance}} stå på 0 og klik på {{ui:cutOut.apply}}: Delen får en lomme i bogstavernes form, og teksten bliver stående i den i plan med overfladen som et legeme for sig, du kan give en anden farve eller printe i et andet filament. Et logo eller et hvilket som helst andet massivt legeme fungerer på samme måde.

@@ -474,6 +474,12 @@ Her uzunluk alanı sayıdan sonra bir birim kabul eder (`mm`, `cm`, `m`, `in` ve
 
 Ayrıntılar: [Şekiller](chapter:shapes#seklin-ayarlar)
 
+### Bir yazıyı ya da parçayı başka bir parçanın üstüne nasıl koyarım?
+
+Onu seçip [[C]] tuşuna basın ya da sağ tıklayıp {{ui:contextMenu.carry}} komutunu seçin. Ardından Tinkercad'deki Cruise gibi fare imlecini takip eder ve altındaki yüzeye yatar; bu bir kutunun tabanı ya da eğimli bir yüzey de olabilir. Bir tıklama onu oraya bırakır, [[Esc]] ise olduğu yerde bırakır. {{ui:editor.tool.layFlat}} başka bir iş yapar: parçayı, tıkladığınız yüzey çalışma düzlemine oturacak şekilde döndürür.
+
+Ayrıntılar: [Bir yüzey üzerine düz yatırma](chapter:select-and-arrange#bir-yuezey-uezerine-duez-yat-rma)
+
 ### Bir yazıyı başka bir parçaya yüzeyle aynı seviyede nasıl gömerim?
 
 Yazıyı, gömülmesini istediğiniz derinlik kadar parçanın içine girecek ve üst yüzü yüzeyle aynı seviyede olacak şekilde yerleştirin. Yazıyı ve parçayı seçin, {{ui:editor.tool.cutOut}} düğmesine tıklayın, {{ui:cutOut.clearance}} değerini 0'da bırakın ve {{ui:cutOut.apply}} düğmesine tıklayın: parçada harflerin biçiminde bir cep oluşur, yazı da içinde yüzeyle aynı seviyede, başka bir renk verebileceğiniz ya da başka bir filamentle basabileceğiniz ayrı bir gövde olarak kalır. Bir logo ya da başka herhangi bir katı gövde de aynı şekilde çalışır.

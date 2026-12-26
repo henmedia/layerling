@@ -474,6 +474,12 @@ Vsako polje za dolžino sprejme enoto za številom (`mm`, `cm`, `m`, `in` ali `"
 
 Več: [Oblike](chapter:oblike#nastavitve-oblike)
 
+### Kako postavim besedilo ali del na drug del?
+
+Izberi ga in pritisni [[C]] ali ga klikni z desno tipko in izberi {{ui:contextMenu.carry}}. Nato sledi kazalcu miške in se uleže na ploskev pod njim, tudi na dno škatle ali na poševno ploskev, kot Cruise v Tinkercadu. Klik ga odloži, [[Esc]] ga pusti, kjer je bil. {{ui:editor.tool.layFlat}} naredi nekaj drugega: del obrne tako, da ploskev, ki jo klikneš, leži na delovni ravnini.
+
+Več: [Polaganje na ploskev](chapter:izbiranje-in-razporejanje#polaganje-na-ploskev)
+
 ### Kako vstavim besedilo poravnano v drug del?
 
 Besedilo postavi tako, da sega v del tako globoko, kot naj bo vstavljeno, njegova zgornja ploskev pa naj bo poravnana s površino. Izberi besedilo in del, klikni {{ui:editor.tool.cutOut}}, pusti {{ui:cutOut.clearance}} na 0 in klikni {{ui:cutOut.apply}}: del dobi žep v obliki črk, besedilo pa ostane v njem poravnano s površino kot samostojno telo, ki mu lahko daš drugo barvo ali ga natisneš z drugim filamentom. Logotip ali katero koli drugo polno telo deluje enako.

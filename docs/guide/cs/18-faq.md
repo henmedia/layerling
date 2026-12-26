@@ -474,6 +474,12 @@ Každé délkové pole přijímá jednotku za číslem (`mm`, `cm`, `m`, `in` ne
 
 Více: [Tvary](chapter:shapes#nastaveni-tvaru)
 
+### Jak položím text nebo díl na jiný díl?
+
+Vyberte ho a stiskněte [[C]], nebo na něj klikněte pravým tlačítkem a zvolte {{ui:contextMenu.carry}}. Pak sleduje ukazatel myši a lehne si na plochu pod ním, i na dno krabičky nebo na šikmou plochu, jako Cruise v Tinkercadu. Kliknutí ho položí, [[Esc]] ho nechá, kde byl. {{ui:editor.tool.layFlat}} dělá něco jiného: otočí díl tak, aby plocha, na kterou kliknete, ležela na pracovní rovině.
+
+Více: [Položení na plochu](chapter:select-and-arrange#polozeni-na-plochu)
+
 ### Jak zapustím text do jiného dílu do roviny?
 
 Umístěte text tak, aby zasahoval do dílu tak hluboko, jak má být zapuštěný, a jeho horní strana byla v rovině s povrchem. Vyberte text a díl, klikněte na {{ui:editor.tool.cutOut}}, nechte {{ui:cutOut.clearance}} na 0 a klikněte na {{ui:cutOut.apply}}: díl dostane kapsu ve tvaru písmen a text v ní zůstane v rovině s povrchem jako samostatné těleso, které můžete obarvit jinak nebo vytisknout z jiného filamentu. Logo nebo jakékoli jiné plné těleso funguje stejně.

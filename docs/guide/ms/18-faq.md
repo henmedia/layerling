@@ -474,6 +474,12 @@ Mana-mana medan panjang menerima unit selepas nombor (`mm`, `cm`, `m`, `in` atau
 
 Lagi: [Bentuk](chapter:shapes#tetapan-bentuk)
 
+### Bagaimanakah saya meletakkan teks atau bahagian di atas bahagian lain?
+
+Pilih teks atau bahagian itu dan tekan [[C]], atau klik kanan padanya dan pilih {{ui:contextMenu.carry}}. Ia kemudian mengikut penunjuk tetikus dan terletak di atas muka di bawahnya, termasuk dasar kotak atau muka yang condong, seperti Cruise dalam Tinkercad. Satu klik meletakkannya, [[Esc]] membiarkannya di tempat asalnya. {{ui:editor.tool.layFlat}} melakukan perkara lain: ia memutar bahagian supaya muka yang anda klik terletak pada satah kerja.
+
+Lagi: [Meletakkan rata pada muka](chapter:select-and-arrange#meletakkan-rata-pada-muka)
+
 ### Bagaimana saya membenamkan teks rata ke dalam bahagian lain?
 
 Letakkan teks supaya ia masuk ke dalam bahagian itu sedalam yang anda mahu, dengan permukaan atasnya sama aras dengan permukaan. Pilih teks dan bahagian itu, klik {{ui:editor.tool.cutOut}}, biarkan {{ui:cutOut.clearance}} pada 0 dan klik {{ui:cutOut.apply}}: bahagian itu mendapat poket berbentuk huruf, dan teks kekal di dalamnya sama aras sebagai jasad tersendiri yang boleh anda warnakan berbeza atau cetak dengan filamen lain. Logo atau pepejal lain berfungsi dengan cara yang sama.

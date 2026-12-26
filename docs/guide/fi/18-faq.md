@@ -474,6 +474,12 @@ Jokainen pituuskenttä hyväksyy yksikön luvun perässä (`mm`, `cm`, `m`, `in`
 
 Lisätietoja: [Muodot](chapter:shapes#muodon-asetukset)
 
+### Miten asetan tekstin tai osan toisen osan päälle?
+
+Valitse se ja paina [[C]], tai napsauta sitä hiiren oikealla painikkeella ja valitse {{ui:contextMenu.carry}}. Se seuraa silloin hiiren osoitinta ja asettuu sen alla olevalle pinnalle, myös laatikon pohjalle tai kaltevalle pinnalle, kuin Tinkercadin Cruise-toiminto. Napsautus laskee sen siihen, [[Esc]] jättää sen paikalleen. {{ui:editor.tool.layFlat}} tekee muuta: se kääntää osan niin, että napsauttamasi pinta on työtasolla.
+
+Lisätietoja: [Asettaminen pinnalleen](chapter:select-and-arrange#asettaminen-pinnalleen)
+
 ### Miten upotan tekstin tasaisesti toiseen kappaleeseen?
 
 Aseta teksti niin, että se ulottuu kappaleeseen niin syvälle kuin haluat sen upotettavan ja sen yläpinta on tasan pinnan kanssa. Valitse teksti ja kappale, napsauta {{ui:editor.tool.cutOut}}, jätä {{ui:cutOut.clearance}} arvoon 0 ja napsauta {{ui:cutOut.apply}}: kappaleeseen tulee kirjainten muotoinen tasku, ja teksti jää siihen tasan pinnan kanssa omana kappaleenaan, jolle voit antaa toisen värin tai jonka voit tulostaa toisella filamentilla. Logo tai mikä tahansa muu umpikappale toimii samoin.

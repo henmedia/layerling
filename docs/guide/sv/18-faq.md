@@ -474,6 +474,12 @@ Varje längdfält tar emot en enhet efter talet (`mm`, `cm`, `m`, `in` eller `"`
 
 Mer: [Former](chapter:shapes#formens-instaellningar)
 
+### Hur sätter jag en text eller en del ovanpå en annan del?
+
+Markera den och tryck på [[C]], eller högerklicka på den och välj {{ui:contextMenu.carry}}. Den följer då muspekaren och lägger sig på ytan under den, även botten av en låda eller en lutande yta, precis som Cruise i Tinkercad. Ett klick sätter ned den, [[Esc]] lämnar den där den var. {{ui:editor.tool.layFlat}} gör något annat: det vrider en del så att ytan du klickar på ligger på arbetsplanet.
+
+Mer: [Lägga platt på en yta](chapter:select-and-arrange#laegga-platt-pa-en-yta)
+
 ### Hur fäller jag in en text i jämnhöjd i en annan del?
 
 Placera texten så att den når lika djupt in i delen som den ska vara infälld, med ovansidan i jämnhöjd med ytan. Markera texten och delen, klicka på {{ui:editor.tool.cutOut}}, låt {{ui:cutOut.clearance}} stå på 0 och klicka på {{ui:cutOut.apply}}: Delen får en ficka i bokstävernas form, och texten blir kvar i den i jämnhöjd med ytan, som en egen kropp som du kan ge en annan färg eller skriva ut i ett annat filament. En logotyp eller någon annan massiv kropp fungerar på samma sätt.

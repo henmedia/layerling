@@ -474,6 +474,12 @@ Alle lengdefelt godtar en enhet etter tallet (`mm`, `cm`, `m`, `in` eller `"`, `
 
 Mer: [Former](chapter:shapes#innstillingene-til-formen)
 
+### Hvordan setter jeg en tekst eller en del oppå en annen del?
+
+Velg den og trykk [[C]], eller høyreklikk på den og velg {{ui:contextMenu.carry}}. Den følger da musepekeren og legger seg på flaten under den, også bunnen av en boks eller en skrå flate, slik som Cruise i Tinkercad. Et klikk setter den ned, [[Esc]] lar den bli der den var. {{ui:editor.tool.layFlat}} gjør noe annet: det dreier en del slik at flaten du klikker på, ligger på arbeidsplanet.
+
+Mer: [Legge flatt på en flate](chapter:select-and-arrange#legge-flatt-pa-en-flate)
+
 ### Hvordan legger jeg en tekst inn i en annen del, så den ligger i flukt?
 
 Plasser teksten slik at den rekker like dypt inn i delen som den skal ligge innfelt, og overflaten på den er i flukt med overflaten. Velg teksten og delen, klikk på {{ui:editor.tool.cutOut}}, la {{ui:cutOut.clearance}} stå på 0 og klikk på {{ui:cutOut.apply}}: Delen får en lomme i bokstavenes form, og teksten blir stående i den i flukt med overflaten, som et eget legeme du kan gi en annen farge eller printe i et annet filament. En logo eller et annet massivt legeme fungerer på samme måte.

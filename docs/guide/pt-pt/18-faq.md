@@ -474,6 +474,12 @@ Qualquer campo de comprimento aceita uma unidade após o número (`mm`, `cm`, `m
 
 Mais informações: [Formas](chapter:shapes#as-definicoes-da-forma)
 
+### Como coloco um texto ou uma peça em cima de outra peça?
+
+Seleciona-a e prime [[C]], ou clica nela com o botão direito e escolhe {{ui:contextMenu.carry}}. Segue então o ponteiro do rato e assenta na face que estiver por baixo, incluindo o fundo de uma caixa ou uma face inclinada, como o modo Cruise no Tinkercad. Um clique pousa-a e [[Esc]] deixa-a onde estava. {{ui:editor.tool.layFlat}} faz outra coisa: roda uma peça para que a face em que clicas fique sobre o plano de trabalho.
+
+Mais informações: [Assentar sobre uma face](chapter:select-and-arrange#assentar-sobre-uma-face)
+
 ### Como embuto um texto rente noutra peça?
 
 Posiciona o texto de modo que entre na peça tão fundo quanto queres embuti-lo, com a face superior rente à superfície. Seleciona o texto e a peça, clica em {{ui:editor.tool.cutOut}}, deixa {{ui:cutOut.clearance}} em 0 e clica em {{ui:cutOut.apply}}: a peça ganha um bolso com a forma das letras, e o texto fica nele rente à superfície, como um corpo próprio a que podes dar outra cor ou que podes imprimir noutro filamento. Um logótipo ou qualquer outro sólido funciona da mesma forma.

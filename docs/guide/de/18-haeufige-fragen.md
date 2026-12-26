@@ -474,6 +474,12 @@ Jedes Längenfeld versteht eine Einheit hinter der Zahl (`mm`, `cm`, `m`, `in` o
 
 Mehr dazu: [Formen](chapter:formen#die-einstellungen-der-form)
 
+### Wie setze ich einen Text oder ein Teil auf ein anderes Teil?
+
+Wähle es aus und drücke [[C]], oder klicke es mit der rechten Maustaste an und wähle {{ui:contextMenu.carry}}. Es hängt dann am Mauszeiger und legt sich auf die Fläche darunter, auch auf den Boden einer Box oder eine Schräge, wie mit Cruise in Tinkercad. Ein Klick setzt es ab, [[Esc]] lässt es, wo es war. {{ui:editor.tool.layFlat}} macht etwas anderes: Es dreht ein Teil so, dass die angeklickte Fläche auf der Arbeitsebene liegt.
+
+Mehr dazu: [Auf eine Fläche legen](chapter:auswaehlen-und-anordnen#auf-eine-flaeche-legen)
+
 ### Wie lasse ich einen Text bündig in ein anderes Teil ein?
 
 Setze den Text so, dass er so tief in das Teil reicht, wie er eingelassen sein soll, und seine Oberseite mit der Fläche abschließt. Wähle Text und Teil aus, klicke auf {{ui:editor.tool.cutOut}}, lass {{ui:cutOut.clearance}} auf 0 und klicke auf {{ui:cutOut.apply}}: Das Teil bekommt eine Tasche in der Form der Buchstaben, und der Text bleibt bündig darin stehen, als eigener Körper, den du anders einfärben oder in einem anderen Filament drucken kannst. Ein Logo oder jeder andere Volumenkörper geht genauso.

@@ -474,6 +474,12 @@ Cualquier campo de longitud acepta una unidad detrás del número (`mm`, `cm`, `
 
 Más información: [Formas](chapter:shapes#los-ajustes-de-la-forma)
 
+### ¿Cómo pongo un texto o una pieza encima de otra pieza?
+
+Selecciónala y pulsa [[C]], o haz clic derecho en ella y elige {{ui:contextMenu.carry}}. Entonces sigue al puntero del ratón y se posa sobre la cara que tenga debajo, también el fondo de una caja o una cara inclinada, como Cruise en Tinkercad. Un clic la deja ahí y [[Esc]] la deja donde estaba. {{ui:editor.tool.layFlat}} hace otra cosa: gira una pieza para que la cara en la que haces clic quede sobre el plano de trabajo.
+
+Más información: [Apoyar sobre una cara](chapter:select-and-arrange#apoyar-sobre-una-cara)
+
 ### ¿Cómo embuto un texto a ras en otra pieza?
 
 Coloca el texto de modo que entre en la pieza tanto como quieras que quede embutido y su cara superior quede a ras de la superficie. Selecciona el texto y la pieza, haz clic en {{ui:editor.tool.cutOut}}, deja {{ui:cutOut.clearance}} en 0 y haz clic en {{ui:cutOut.apply}}: la pieza recibe un hueco con la forma de las letras y el texto queda dentro, a ras, como un cuerpo propio al que puedes dar otro color o imprimir con otro filamento. Un logotipo o cualquier otro sólido funciona igual.
