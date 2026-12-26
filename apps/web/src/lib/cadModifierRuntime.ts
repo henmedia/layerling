@@ -378,6 +378,12 @@ export function cadModifierShellTimeoutMs(prepareTimeoutMs: number): number {
  * Sides only (3 s at most) and for a wall grown outward round it, which it did for none.
  */
 export const CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS = 20_000;
+/**
+ * As long for such a tag shrunk with round edges: there both ways give the same body (within 0.04 mm on 11 tags, which took
+ * the kernel 3 s at most), so one the kernel would still have finished on a slow PC loses nothing. Grown, the kernel also
+ * rounds the rims the outline way leaves sharp, and keeps its time.
+ */
+export const CAD_MODIFIER_CABLE_SHRINK_TIMEOUT_MS = 10_000;
 
 /**
  * Whether an error of the CAD worker says that it could not build the body, by a refusal, no answer in time or a fault,
