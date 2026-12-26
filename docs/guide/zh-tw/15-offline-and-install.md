@@ -38,7 +38,7 @@ layerling 同時在好幾個分頁開啟時，它們會互相留意：如果另�
 
 layerling 是自由軟體（AGPL-3.0），可以執行在自己的電腦或伺服器上，例如工作坊、社團或學校。有幾種方式，說明見 [GitHub 上的 README](https://github.com/henmedia/layerling/blob/main/README.zh-tw.md#快速上手)：
 
-- **Windows 快速開始：** 在 PowerShell 中輸入一行指令就能安裝全部內容，並在桌面放一個捷徑。當 layerling 已經在執行時，再次雙擊不會啟動第二個伺服器，只會開啟頁面。
+- **Windows 快速開始：** 在 PowerShell 中輸入一行命令就能安裝全部內容，並在桌面放一個捷徑。當 layerling 已經在執行時，再次雙擊不會啟動第二個伺服器，只會開啟頁面。
 - **Docker：** 適合 NAS 裝置和家用伺服器，不必安裝 Node.js。每個版本都以現成映像 `henmedia/layerling` 發布在 Docker Hub（也有 `ghcr.io/henmedia/layerling`），支援 amd64 與 arm64；`docker run -d -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails henmedia/layerling:latest` 就能啟動，在 NAS 上則在容器管理員的映像倉庫中搜尋。磁碟區 `layerling-thumbnails` 能讓起始頁的預覽圖片在更新後保留下來；沒有它，每次重新建立容器後預覽圖片都會不見，直到你開啟該設計。
 - **靜態匯出：** 結果是一般的檔案，任何網頁伺服器都能提供。它們要放在網址的根目錄（`https://layerling.example.com/` 或 `http://192.168.0.5:8080/`），不能放在子資料夾，也不能直接從磁碟開啟；步驟見 README。若 `index.html` 旁邊有可寫的 `store` 資料夾，且伺服器裝有 PHP，它也會成為設計的共用儲存空間。
 
@@ -48,7 +48,7 @@ AI 助理用的 MCP 橋接只存在於開發伺服器，或你自行架設並開
 
 layerling 不需要帳號，也不必註冊，班級可以直接在瀏覽器或已安裝的離線應用程式中馬上開始上課。內建班級代碼、學生登入或教學完成清單並非 layerling 的設計目標，但它的設定與伺服器選項足以涵蓋常見的教室環境：
 
-- **熟悉的操作與精簡的工具列：** {{ui:workspace.classicLook}} 會設定與 Tinkercad 相同的白色工作平面、公釐網格、邊線與頂部打光，而 {{ui:workspace.selectBeforeMoving}} 則能避免誤拖曳。針對低年級班級，{{ui:workspace.simpleMode}}（以 `?mode=simple` 結尾的連結，或在伺服器上設定 `LAYERLING_SIMPLE_MODE=always`）會將功能區與形狀庫精簡為核心工具、放大按鈕，並移除起始頁上的外部連結。在自行架設的伺服器上，`LAYERLING_EDITOR_PROFILE` 還能依班級自訂功能區中的個別工具與預設值。
+- **熟悉的操作與精簡的工具列：** {{ui:workspace.classicLook}} 會設定與 Tinkercad 相同的白色工作平面、公釐格線、邊線與頂部打光，而 {{ui:workspace.selectBeforeMoving}} 則能避免誤拖曳。針對低年級班級，{{ui:workspace.simpleMode}}（以 `?mode=simple` 結尾的連結，或在伺服器上設定 `LAYERLING_SIMPLE_MODE=always`）會將功能區與形狀庫精簡為核心工具、放大按鈕，並移除起始頁上的外部連結。在自行架設的伺服器上，`LAYERLING_EDITOR_PROFILE` 還能依班級自訂功能區中的個別工具與預設值。
 - **起始設計與課程說明：** `.lyl` 檔案不僅包含 3D 實體及其歷史記錄，還能攜帶釘選在工作平面或零件上的[備註](chapter:measuring-and-notes)，以及[{{ui:editor.attachments}}](chapter:files-and-saving)（`.md`、`.txt`、圖片或 PDF 格式的學習單）。你可以將完成一半的起始 `.lyl` 檔案發給學生開啟，或放進共用伺服器資料夾，讓學生選擇 {{ui:dashboard.openCopy}}，這樣每個人都在自己的副本中操作而不會改動範本。
 - **校園網路或伺服器上的集中儲存：** 在瀏覽器儲存空間會重設或學生經常換座位的電腦教室公用電腦上，搭配 `LAYERLING_SHARED_PROJECTS_DIR` 與 `LAYERLING_NEW_DESIGNS_ON_SERVER=always` 執行 layerling（見 [`docs/docker`](https://github.com/henmedia/layerling/blob/main/docs/docker/README.md)），讓 {{ui:dashboard.newOnServer}} 保持鎖定開啟，使每個設計都以 `.lyl` 檔案儲存在伺服器上。
 - **每位學生獨立資料夾與教師檢視：** 在受信任的教室區域網路中，共用伺服器資料夾下依班級或學生建立子資料夾後，有人需要協助時，教師就能直接從起始頁開啟任何設計。若希望學生登入後只看到自己的檔案，可在 layerling 前方架設具身分驗證的反向代理（HTTP Basic Auth 或學校單一登入 SSO，例如 Authelia、oauth2-proxy 或 Cloudflare Access）並設定 `LAYERLING_USER_HEADER`：每位學生都會擁有獨立隔離的 `.users/<user>/` 資料夾，而教師則可從伺服器目錄檢視、複製檔案進去或開啟任何 `.users/<user>/*.lyl` 檔案。
@@ -57,7 +57,7 @@ layerling 不需要帳號，也不必註冊，班級可以直接在瀏覽器或�
 
 ## 說明與回饋
 
-- 在編輯器中，{{ui:editor.group.help}} 區域有 {{ui:editor.guide}}，包含最重要的操作與[鍵盤快速鍵](chapter:shortcuts)起始頁。快速指南的每一節都有一個問號，會帶你到這裡對應的章節。快速指南頂端的 {{ui:guide.fullGuide}} 會開啟本指南；指令搜尋（[[Ctrl]]+[[K]]）也能找到它。
+- 在編輯器中，{{ui:editor.group.help}} 區域有 {{ui:editor.guide}}，包含最重要的操作與[鍵盤快速鍵](chapter:shortcuts)起始頁。快速指南的每一節都有一個問號，會帶你到這裡對應的章節。快速指南頂端的 {{ui:guide.fullGuide}} 會開啟本指南；命令搜尋（[[Ctrl]]+[[K]]）也能找到它。
 
 ![編輯器中的快速指南。頂部列出他人的影片，每一節都有一個問號。](shot:quick-guide)
 

@@ -103,7 +103,7 @@ G サイズは ISO 228-1 に沿ったウィット規格の平行管用ねじで�
 
 {{ui:gear.internal}}と{{ui:gear.rack}}にも{{ui:prop.helixAngle}}（最初は 0 でまっすぐな歯）があり、はすば歯車ややまば歯車と組み合わせて動かせます。このときは 2 つのはすば歯車どうしのように反対の符号にするのではなく、組み合わせる歯車と同じ角度・同じ符号にしてください。{{ui:prop.ringRackHerringbone}}をオンにすると、高さの半分で歯が折り返し、同じ角度のやまば歯車と合います。ラックの長さはそのまま保たれ、ななめの歯は両はしでまっすぐ切り落とされます。内歯車では、はすば歯車と同じように{{ui:prop.quality}}でねじれの細かさを決めます。どちらもエッジツールと STEP エクスポートで正確なボディとしてあつかわれます（内歯車には下にあるはすば歯車と同じ制限があります）。
 
-{{ui:gear.worm}} と {{ui:gear.wormWheel}} は、{{ui:prop.gearModule}}、{{ui:prop.gearPressureAngle}}、{{ui:prop.gearBacklash}}、{{ui:prop.wormStarts}}（1〜4）、{{ui:prop.wormDiameterFactor}} q（既定 11、1条で約 5°）、{{ui:prop.wormHand}} を共有するウォームギアを構成します。ウォームは面取り端と軸穴を備えた台形断面を持ち、ホイールは進み角に合わせて自動でねじれ、トーラスによる {{ui:prop.wormThroated}} 形状にできます。両方を選択すると中心距離 a = m · (q + z₂) / 2 が表示され、{{ui:library.section.mechanics}} の {{ui:shape.wormGearSet}} はかみ合った組を一度に配置します。どちらもエッジツールと STEP 出力に対応する精密な CAD ソリッドです。ただし、歯数が約 31 以上のウォームホイールだけは、エッジツールでは三角形のメッシュになります。 歯の干渉を防ぐため、進み角は最大 22° に制限されています（1–2 条は q ≥ 6、3 条は 8、4 条は 10）。
+{{ui:gear.worm}} と {{ui:gear.wormWheel}} は、{{ui:prop.gearModule}}、{{ui:prop.gearPressureAngle}}、{{ui:prop.gearBacklash}}、{{ui:prop.wormStarts}}（1〜4）、{{ui:prop.wormDiameterFactor}} q（既定 11、1条で約 5°）、{{ui:prop.wormHand}} を共有するウォームギアを構成します。ウォームは面取り端と軸穴を備えた台形断面を持ち、ホイールは進み角に合わせて自動でねじれ、トーラスによる {{ui:prop.wormThroated}} 形状にできます。両方を選択すると中心距離 a = m · (q + z₂) / 2 が表示され、{{ui:library.section.mechanics}} の {{ui:shape.wormGearSet}} はかみ合った組を一度に配置します。どちらもエッジツールと STEP 出力に対応する正確な CAD ソリッドです。ただし、歯数が約 31 以上のウォームホイールだけは、エッジツールでは三角形のメッシュになります。 歯の干渉を防ぐため、進み角は最大 22° に制限されています（1–2 条は q ≥ 6、3 条は 8、4 条は 10）。
 
 {{ui:gear.ratchet}} は爪（ポール）と組み合わせて使うのこぎり歯の歯車です。各歯は片側が急な放射面、もう片側が斜面になっており、一方向に自由に回転して逆方向をロックします。外径を直接設定でき、{{ui:prop.teeth}}、{{ui:prop.ratchetToothDepth}}（ピッチに対する割合）、{{ui:prop.ratchetDirection}}（{{ui:gear.ratchetClockwise}} または {{ui:gear.ratchetAnticlockwise}}）、{{ui:prop.centerHole}}（モーター軸の平取りを含む） を調整できます。エッジツールと STEP 出力に対応する正確な CAD ソリッドです。
 
@@ -119,7 +119,7 @@ G サイズは ISO 228-1 に沿ったウィット規格の平行管用ねじで�
 
 ![モーター軸を NEMA 17 にした GT2 プーリー。穴の形 D と、平らな面までの寸法が入力されています。](shot:motor-shaft-bore)
 
-{{ui:library.section.mechanics}} の {{ui:shape.bearing}} は、サポートなしで平置き一体造形できる2つの独立した同心リング（内輪・外輪）からなるすべり軸受を作成します。標準の608サイズ（{{ui:prop.bearingBore}} 8 mm、{{ui:prop.bearingOuterDiameter}} 22 mm、{{ui:prop.bearingWidth}} 7 mm）から始まり、{{ui:prop.bearingPreset}} の選択や各寸法の自由な変更が可能です。内輪の45° V字突起が外輪の溝に噛み合い（{{ui:prop.bearingRidgeDepth}}）、半径方向の {{ui:prop.bearingClearance}}（プリンターの遊び、未設定時は 0.4 mm）を保って軸方向に抜けずに回転します。2つのリングは精密CADボディ、STEP出力、クリアランス検査（{{ui:clearance.splitParts}}）でも別々のパーツとして保たれます。
+{{ui:library.section.mechanics}} の {{ui:shape.bearing}} は、サポートなしで平置き一体造形できる2つの独立した同心リング（内輪・外輪）からなるすべり軸受を作成します。標準の608サイズ（{{ui:prop.bearingBore}} 8 mm、{{ui:prop.bearingOuterDiameter}} 22 mm、{{ui:prop.bearingWidth}} 7 mm）から始まり、{{ui:prop.bearingPreset}} の選択や各寸法の自由な変更が可能です。内輪の45° V字突起が外輪の溝に噛み合い（{{ui:prop.bearingRidgeDepth}}）、半径方向の {{ui:prop.bearingClearance}}（プリンターの遊び、未設定時は 0.4 mm）を保って軸方向に抜けずに回転します。2つのリングは正確な CAD ボディ、STEP出力、クリアランス検査（{{ui:clearance.splitParts}}）でも別々のパーツとして保たれます。
 
 ![2つの別々のリングを一体で印刷するベアリング。設定には標準サイズ、内径、外径、幅があります。](shot:bearing)
 
@@ -298,7 +298,7 @@ IKEA Skådis の有孔ボードに合います。5 × 15 mm のスロットが 4
 
 {{ui:prop.skadisLabel}} はボックスの前面に、上から差し込むラベル用のポケットを付けます。厚さ約 1 mm の印刷したラベルや、透明シートの後ろの紙が使えます。両端に掛かるリップ付きの 2 本のレールがラベルを押さえ、下のストッパーが支え、ラベルの上端は縁にそろいます。ストッパーの下面は 45° の斜面なので、ボックスは引き続きサポートなしで立てたまま印刷できます。{{ui:prop.skadisLabelWidth}} は設定しない限り前面に収まるいっぱいの幅、{{ui:prop.skadisLabelHeight}} は 15 mm、{{ui:prop.skadisLabelThickness}} は 1 mm で、ポケットは 0.4 mm の遊びを加えます。ラベル自体は別の {{ui:prop.skadisPart}} です。{{ui:skadis.partLabel}} は新しいボックスのポケットに合う平らな板を作ります。ボックスと同じラベル寸法にし、テキストツールで両端から 2 mm 離して文字を載せ、寝かせて印刷します。
 
-{{ui:prop.skadisNotchLeft}}、{{ui:prop.skadisNotchFront}}、{{ui:prop.skadisNotchRight}} はボックスやカップに指掛けの切り欠きを入れます（オンにしない限りオフ）。縁から下へ伸びる底の丸い U 字形で、壁の中央にあり、紙や小物を取り出しやすくします。{{ui:prop.skadisNotchWidth}}（20 mm）と {{ui:prop.skadisNotchDepth}}（15 mm）はすべてに共通で、壁の中と底より上に収まります。ラベルホルダー付きのボックスには前面の切り欠きはなく、そこにポケットがあります。
+{{ui:prop.skadisNotchLeft}}、{{ui:prop.skadisNotchFront}}、{{ui:prop.skadisNotchRight}} はボックスやカップに指かけの切り欠きを入れます（オンにしない限りオフ）。縁から下へ伸びる底の丸い U 字形で、壁の中央にあり、紙や小物を取り出しやすくします。{{ui:prop.skadisNotchWidth}}（20 mm）と {{ui:prop.skadisNotchDepth}}（15 mm）はすべてに共通で、壁の中と底より上に収まります。ラベルホルダー付きのボックスには前面の切り欠きはなく、そこにポケットがあります。
 
 {{ui:prop.skadisHookEveryRow}}: 背面のすべての列に、ただのピンではなくリップ付きのフックが付きます。大きくて軽いボックスやカップもすべての列で固定され、下側が浮きません。掛けるときはすべてのリップが一緒にボードの裏に入ります。
 
@@ -306,7 +306,7 @@ IKEA Skådis の有孔ボードに合います。5 × 15 mm のスロットが 4
 
 {{ui:prop.skadisHookMarks}} では、背面のどのスロットにフック、ピン、または何も付けないかを自分で選べます。フックプレートでも箱やカップでも同じです。オンにすると、正面から見た各位置がグリッドで表示され、一番上の列が上に来て、部品のそれまでの状態で埋められています。クリックするたびにフックはピンに、ピンはなしに、なしは再びフックになります。フックはボードの裏にリップがあり部品を支え、ピンはスロットに収まって部品が傾かないようにするだけです。幅の下の行にはフック、ピン、空きの数が表示され、フックが 1 つもないとパネルが警告します。部品を大きくすると、新しい位置には部品が自分で置くものが入り、オフにすると再びすべて自動で配置されます。
 
-{{ui:prop.skadisDividersAcross}} と {{ui:prop.skadisDividersAlong}} は、{{ui:editor.tool.hollow}} で中空にした箱と同じように箱を仕切ります。底に各方向最大 30 枚の壁が等間隔に立ち、横方向は後ろから前へ、縦方向は横から横へ通ります。丸い前の角やラベルホルダーのポケットに沿い、下の行に仕切りの数と大きさが表示されます。{{ui:prop.skadisDividerThickness}} は変更しない限り 1.2 mm、{{ui:prop.skadisDividerHeight}} は下げない限り縁まで届きます。{{ui:prop.skadisDividerInsert}} を有効にすると、仕切りは薄い底と壁を持つ取り出せる別のトレイになり、内側より周囲が 0.25 mm 小さくなります。箱の中に置かれ、{{ui:inspector.separateParts}} で印刷用に並べられます。指掛けの切り欠きはトレイの壁も通ります。
+{{ui:prop.skadisDividersAcross}} と {{ui:prop.skadisDividersAlong}} は、{{ui:editor.tool.hollow}} で中空にした箱と同じように箱を仕切ります。底に各方向最大 30 枚の壁が等間隔に立ち、横方向は後ろから前へ、縦方向は横から横へ通ります。丸い前の角やラベルホルダーのポケットに沿い、下の行に仕切りの数と大きさが表示されます。{{ui:prop.skadisDividerThickness}} は変更しない限り 1.2 mm、{{ui:prop.skadisDividerHeight}} は下げない限り縁まで届きます。{{ui:prop.skadisDividerInsert}} を有効にすると、仕切りは薄い底と壁を持つ取り出せる別のトレイになり、内側より周囲が 0.25 mm 小さくなります。箱の中に置かれ、{{ui:inspector.separateParts}} で印刷用に並べられます。指かけの切り欠きはトレイの壁も通ります。
 
 ボードには 5 × 15 mm の穴が、20 mm 間隔の列に並んでいます。列は 1 つおきに 20 mm 高くずれ、1 つの列の穴は 40 mm 間隔です。これは一般的な有孔ボードと同じなので、それに合うお店のフックもライブラリのフックも掛けられます。幅と高さはボードの大きさで、穴はふちから 7.5 mm 以上離れた範囲を中央そろえで埋めます。{{ui:prop.skadisBoard}}は一般的な有孔ボードと同じ 5 mm です。{{ui:prop.skadisScrewHoles}}をオンにすると、四隅の、列に穴のない位置に 4 mm ねじ用の皿穴が開き、その裏にはボードを壁から離す丸いスペーサーが付きます。{{ui:prop.skadisSpacer}}は変えなければ 8 mm です。フックはボードのうしろに約 4 mm 入りこむので、そこにすき間が必要です。{{ui:prop.skadisClearance}}は、プリントした穴が少し小さくなるぶん、穴を片側ごとにその値だけ大きくします。プリンターのプレートより大きいボードは、{{ui:editor.tool.split}}ツールで分割できます。ボードは正面を下にして寝かせ、スペーサーを上にしてプリントしてください。
 
@@ -320,9 +320,9 @@ IKEA Skådis の有孔ボードに合います。5 × 15 mm のスロットが 4
 
 {{ui:prop.skadisOpenLeft}}, {{ui:prop.skadisOpenRight}}, {{ui:prop.skadisOpenTop}}、{{ui:prop.skadisOpenBottom}} はボードの端を開きます。端はスロットの列または段の中央を通り、ボードは半分のスロットで終わり、残りの半分は隣のボードが持ちます。端どうしを並べると枠のない一枚の壁になり、スロットは継ぎ目をまたいで 20 mm 間隔で続くので、壁はどんな形と大きさにもできます。一部の辺だけ開いたボードは端のボードで、壁が終わる側は閉じています。開いた端はどれも同じ位置に半分のスロットを持つので、開いた端どうしは必ず合います。両側を開くと、その方向のボードは 40 mm の倍数になり、幅や高さはそれに合わせて丸められます。角は両側の端が閉じているところだけ丸められ、ねじ穴は内側の欠けていない列に置かれます。ボードは継ぎ目の裏の {{ui:shape.skadisJoiner}} でつなぐか、それぞれ壁にねじ止めします。
 
-すでに出来上がったボード、たとえば IKEA のボード2枚や別々に印刷した Nordic Board 2枚をつなぐには {{ui:shape.skadisJoiner}} を使います。継ぎ目の裏に置く平らなプレートで、ピンが後ろから両方のボードのスロットに入るので、ボードはまっすぐそろい、スロットは継ぎ目をまたいで1つの格子になります。継ぎ目は長い辺に沿って中央を通ります。幅より高さがあれば横に並べるボード用、高さより幅が広く高さが 63 mm 以上あれば上下に並べるボード用です。覆うスロットすべてにピンを入れますが、継ぎ目に近すぎるスロットは除きます。幅の下の行に、各側のピンの数が出ます。{{ui:prop.skadisBoard}} でピンをボードの厚さと同じ長さにすると、前面と面一で終わります。{{ui:prop.skadisPlate}} はボードと壁の間に収まる必要があります。{{ui:prop.skadisClearance}} はここではピンから差し引かれます。連結具が抜け落ちるなら小さく、押し込みにくいなら大きくします。格子が継ぎ目をまたいで続く場合に合います。たとえば辺が 20 mm の倍数の Nordic Board 2枚です。プレートを下にして寝かせて印刷します。サポートは要りません。新しいジョイナーは高さ 106 mm で、2枚の Nordic Board の裏のネジボス(間は 108 mm 空いています)の間に収まります。ネジ穴の間隔がもっと狭いボードでは短くして、幅の下の行でペグの数を確かめてください。
+すでに出来上がったボード、たとえば IKEA のボード2枚や別々に印刷した Nordic Board 2枚をつなぐには {{ui:shape.skadisJoiner}} を使います。継ぎ目の裏に置く平らなプレートで、ピンが後ろから両方のボードのスロットに入るので、ボードはまっすぐそろい、スロットは継ぎ目をまたいで1つの格子になります。継ぎ目は長い辺に沿って中央を通ります。幅より高さがあれば横に並べるボード用、高さより幅が広く高さが 63 mm 以上あれば上下に並べるボード用です。覆うスロットすべてにピンを入れますが、継ぎ目に近すぎるスロットは除きます。幅の下の行に、各側のピンの数が出ます。{{ui:prop.skadisBoard}} でピンをボードの厚さと同じ長さにすると、前面と面一で終わります。{{ui:prop.skadisPlate}} はボードと壁の間に収まる必要があります。{{ui:prop.skadisClearance}} はここではピンから差し引かれます。連結具が抜け落ちるなら小さく、押し込みにくいなら大きくします。格子が継ぎ目をまたいで続く場合に合います。たとえば辺が 20 mm の倍数の Nordic Board 2枚です。プレートを下にして寝かせて印刷します。サポートは要りません。新しいジョイナーは高さ 106 mm で、2枚の Nordic Board の裏のねじボス(間は 108 mm 空いています)の間に収まります。ねじ穴の間隔がもっと狭いボードでは短くして、幅の下の行でペグの数を確かめてください。
 
-ジョイナーのペグが使いたいスロットをふさいでしまう場合は、{{ui:shape.skadisEdgeJoiner}} ならスロットを一つも使わずにボードをつなげます。ボードが接する所で外側の縁にかぶせるクリップで、半分ずつ両方のボードにかかります。前のリップは高さ 6 mm しかないので、スロットをふさぎません。横に並べるボードには上の縁と下の縁に1つずつ、4分の1回転させて左右の縁に付ければ上下に重ねたボード用です。{{ui:prop.skadisBoard}} にはボードの縁で測った厚みを入れ、{{ui:prop.skadisClearance}} はその隙間に足されます。ブリッジを下にして寝かせ、サポートなしで印刷してください。
+ジョイナーのペグが使いたいスロットをふさいでしまう場合は、{{ui:shape.skadisEdgeJoiner}} ならスロットを一つも使わずにボードをつなげます。ボードが接する所で外側の縁にかぶせるクリップで、半分ずつ両方のボードにかかります。前のリップは高さ 6 mm しかないので、スロットをふさぎません。横に並べるボードには上の縁と下の縁に1つずつ、4分の1回転させて左右の縁に付ければ上下に重ねたボード用です。{{ui:prop.skadisBoard}} にはボードの縁で測った厚みを入れ、{{ui:prop.skadisClearance}} はそのすき間に足されます。ブリッジを下にして寝かせ、サポートなしで印刷してください。
 
 ### スロット背板とペグ
 
@@ -332,7 +332,7 @@ IKEA Skådis の有孔ボードに合います。5 × 15 mm のスロットが 4
 
 ### openGrid
 
-{{ui:shape.skadisOpenGrid}} と {{ui:shape.skadisOpenGridSnap}} は openGrid、David D によるオープンな壁面システム（CC BY 4.0、opengrid.world）で、公開ファイルの寸法どおりに作られているので、ほかのボードやスナップ、openGrid パーツがそのまま合います。ボードは 28 mm 間隔のセルの格子で、幅と高さはセル単位で決まり、幅の下の行がその数を示します。{{ui:prop.skadisOpenGridType}}：フルは厚さ 6.8 mm で両面からスナップを受けます。Lite は 4 mm で壁に平らに付き、各隅の近くのリブが交わる所に皿ねじ用の穴があります。縁のポケットには 2 枚のボードをつなぐ openGrid のコネクタが入ります。ボードは寝かせて印刷します。
+{{ui:shape.skadisOpenGrid}} と {{ui:shape.skadisOpenGridSnap}} は openGrid、David D によるオープンな壁面システム（CC BY 4.0、opengrid.world）で、公開ファイルの寸法どおりに作られているので、ほかのボードやスナップ、openGrid パーツがそのまま合います。ボードは 28 mm 間隔のセルの格子で、幅と高さはセル単位で決まり、幅の下の行がその数を示します。{{ui:prop.skadisOpenGridType}}：フルは厚さ 6.8 mm で両面からスナップを受けます。Lite は 4 mm で壁に平らに付き、各隅の近くのリブが交わる所に皿ねじ用の穴があります。縁のポケットには 2 枚のボードをつなぐ openGrid のコネクターが入ります。ボードは寝かせて印刷します。
 
 {{ui:shape.skadisOpenGridSnap}} は前からセルに押し込むと、リブの狭い部分の奥でカチッとはまり、前面はボードと面一になります。保持したい物を前面に付けて、フックと同じように両方をグループにします。フル（6.8 mm）はフルボードのセルを満たし、Lite（3.4 mm）は両方のボードに合います。スナップは前面を下にして印刷し、きつすぎるときは少し削るか 99.5 % で印刷します。
 
@@ -342,7 +342,7 @@ IKEA Skådis の有孔ボードに合います。5 × 15 mm のスロットが 4
 
 {{ui:shape.skadisTClip}} と {{ui:shape.skadisTClipSeat}} は、フックなしでパーツを有孔ボードに固定します。パーツはサポートなしで印刷でき、4 分の 1 回転で外せます。Line Arc Line の Skådis T-Clip System（CC BY 4.0）と tchoupshop のフラットクリップ（CC BY-SA 4.0）に基づき、公開ファイルの寸法どおりなので、そちらで印刷したクリップや座も合います。パーツを掛けたい位置に、円柱を穴として 28.28 mm の丸穴をあけ、その底に座を置きます。背面はボード側、溝はボードの穴の上で縦向きにします。まずパーツと穴をグループにし、それから座とグループにします。そうしないと穴が座も削ってしまいます。クリップは寝かせて印刷し、縦にして座からボードの穴に差し込み、4 分の 1 回転させます。足がボードの裏で横向きになり、頭が座を締め付けます。{{ui:prop.skadisOpenGridType}} では、{{ui:skadis.tClipStandard}} に手で回すつまみが付きます。{{ui:skadis.tClipFlush}} は座の中で終わるので、穴から何も出ません。{{ui:prop.skadisBoard}} でクリップの長さが決まります。塗装なしの IKEA ボードは 5 mm、塗装ありは約 5.4 mm です。
 
-シートのプロパティにある {{ui:prop.tClipSeatHole}} を使うともっと簡単です。{{ui:prop.tClipSeatWall}} をその場所のパーツの厚みに合わせ、シートの背面をパーツの背面にそろえて置き、両方を一度グループ化します。シートが丸穴をパーツに自動で開けるので、先に穴を作る必要はありません。
+座のプロパティにある {{ui:prop.tClipSeatHole}} を使うともっと簡単です。{{ui:prop.tClipSeatWall}} をその場所のパーツの厚みに合わせ、座の背面をパーツの背面にそろえて置き、両方を一度グループ化します。座が丸穴をパーツに自動で開けるので、先に穴を作る必要はありません。
 
 ### Snap Peg
 
@@ -362,10 +362,10 @@ IKEA Skådis の有孔ボードに合います。5 × 15 mm のスロットが 4
 
 ## VESAプレート
 
-{{ui:shape.vesaPlate}}（図形ライブラリの{{ui:library.section.systems}}内）は、モニターやディスプレイの背面にある VESA MIS-D（FDMI）規格の 4 つの穴を備えた平らなプレートです。穴の中心間は 75 × 75 mm または 100 × 100 mm で、M4 ネジに対応します。新しいプレートは 75 mm パターンで始まり、設定の{{ui:vesaPlate.pattern}}で 100 に切り替えると、穴の周囲の余白を保つようにその差だけプレートが拡大・縮小します。プレートはそのままプリントできる平らな向きで置かれます。
+{{ui:shape.vesaPlate}}（図形ライブラリの{{ui:library.section.systems}}内）は、モニターやディスプレイの背面にある VESA MIS-D（FDMI）規格の 4 つの穴を備えた平らなプレートです。穴の中心間は 75 × 75 mm または 100 × 100 mm で、M4 ねじに対応します。新しいプレートは 75 mm パターンで始まり、設定の{{ui:vesaPlate.pattern}}で 100 に切り替えると、穴の周囲の余白を保つようにその差だけプレートが拡大・縮小します。プレートはそのままプリントできる平らな向きで置かれます。
 
 - {{ui:prop.width}}と{{ui:prop.length}}がプレートのサイズ、{{ui:vesaPlate.thickness}}が厚さ（初期値 5 mm）です。新しいプレートは外側の穴から 10 mm 張り出します（75 では 95 × 95 mm、100 では 120 × 120 mm）。
-- {{ui:vesaPlate.hole}}の初期値は 4.5 mm で、M4 ネジにプリント用の余裕を持たせています。M3 には 3.4 mm、M5 には 5.5 mm を試してください。プリンターによって差があるため、大きなパーツをプリントする前にプレートを 1 枚プリントしてネジを確認しましょう。
+- {{ui:vesaPlate.hole}}の初期値は 4.5 mm で、M4 ねじにプリント用の余裕を持たせています。M3 には 3.4 mm、M5 には 5.5 mm を試してください。プリンターによって差があるため、大きなパーツをプリントする前にプレートを 1 枚プリントしてねじを確認しましょう。
 - {{ui:vesaPlate.corner}}は 4 つの角を丸めますが、穴の周囲に 2 mm 未満の肉厚しか残らないほど丸めることはありません。
 
 プレートの大きさにかかわらず、穴は常にプレート中央を基準とした正確なパターンに配置されます。パターンに穴径と各方向 4 mm を足したサイズより小さいプレートは穴が開かず、{{ui:vesaPlate.hole}}の下の行に必要なサイズが表示されます。プレートに載せたいものを描いて組み合わせるか、プレートをコピーして 2 つのマウント間のアダプターを作れます。
@@ -450,31 +450,31 @@ PETG で印刷してください。PLA ではリンクのプレートが分解�
 
 ## ポート開口
 
-電子工作のケースにはケーブルを通す開口が必要です。{{ui:shape.port}}がそのための開口で、横向きに置かれた角丸の穴です。{{ui:prop.portPreset}}からコネクタ（{{ui:port.usbC}}、{{ui:port.microUsb}}、{{ui:port.usbA}}）を選ぶと、そのコネクタの大きさに各辺約 0.25 mm のすき間を足した大きさになります。{{ui:port.usbCPlug}}はコネクタが壁の奥にあり、プラグの持ち手ごと壁の中に差しこむ場合用です。幅、高さ、{{ui:prop.portCorner}}は手入力で変えることもでき、そのときは一覧が{{ui:port.custom}}に変わります。{{ui:port.hdmi}}、{{ui:port.miniHdmi}}、{{ui:port.microHdmi}}、{{ui:port.displayPort}}、{{ui:port.miniDisplayPort}}ではコネクタと同じく下の角がななめに切り落とされ（DisplayPort は左下だけ）、{{ui:port.rj45}}は LAN ケーブルの差しこみ口に合います。これらの寸法はメーカーの推奨パネル開口寸法と VESA の図面にもとづいています。{{ui:prop.portClearance}}はそこからさらに各辺にすき間を足し、一覧には選んだコネクタ名が残ります（3D プリントする箱では基板がすっと入るように 0.2〜0.5 mm にします）。
+電子工作のケースにはケーブルを通す開口が必要です。{{ui:shape.port}}がそのための開口で、横向きに置かれた角丸の穴です。{{ui:prop.portPreset}}からコネクター（{{ui:port.usbC}}、{{ui:port.microUsb}}、{{ui:port.usbA}}）を選ぶと、そのコネクターの大きさに各辺約 0.25 mm のすき間を足した大きさになります。{{ui:port.usbCPlug}}はコネクターが壁の奥にあり、プラグの持ち手ごと壁の中に差しこむ場合用です。幅、高さ、{{ui:prop.portCorner}}は手入力で変えることもでき、そのときは一覧が{{ui:port.custom}}に変わります。{{ui:port.hdmi}}、{{ui:port.miniHdmi}}、{{ui:port.microHdmi}}、{{ui:port.displayPort}}、{{ui:port.miniDisplayPort}}ではコネクターと同じく下の角がななめに切り落とされ（DisplayPort は左下だけ）、{{ui:port.rj45}}は LAN ケーブルの差しこみ口に合います。これらの寸法はメーカーの推奨パネル開口寸法と VESA の図面にもとづいています。{{ui:prop.portClearance}}はそこからさらに各辺にすき間を足し、一覧には選んだコネクター名が残ります（3D プリントする箱では基板がすっと入るように 0.2〜0.5 mm にします）。
 
 ![横向きに寝かせた穴としてのポート開口部。設定にはソケットの一覧（ここでは USB-C）と寸法があります。](shot:port)
 
 ラジコンなどの電池やモーター用には、{{ui:port.xt30}}、{{ui:port.xt60}}、{{ui:port.mt60}}、{{ui:port.mpx}}が一覧にあり、横に寝かせた向きでプラグより全周約 0.25 mm 広くなっていてプラグが通ります（寸法は Amass と Multiplex の図面によります）。{{ui:port.dsub9}}はシリアルポート（RS-232 や RS-485）のプラグ用のパネル開口で、プラグに合わせて両側がななめになっています。両わきには直径 3.18 mm のねじ穴が 2 つ（開口の高さの真ん中、24.99 mm はなれた位置）付いています。開口と穴は 1 つのグループになっているのでいっしょに動いて回り、壁とグループ化すると 3 つまとめて切り抜かれます。
 
-Anderson Powerpole（PP15、PP30、PP45）用には{{ui:port.powerpole1}}から{{ui:port.powerpole4}}までが一覧にあります。コネクタを横につないで並べた幅（1 極あたり 7.9 mm）にアリ溝のつめ用のあきと全周約 0.25 mm のすき間が入っています（寸法は Anderson の図面によります）。
+Anderson Powerpole（PP15、PP30、PP45）用には{{ui:port.powerpole1}}から{{ui:port.powerpole4}}までが一覧にあります。コネクターを横につないで並べた幅（1 極あたり 7.9 mm）にアリ溝のつめ用のあきと全周約 0.25 mm のすき間が入っています（寸法は Anderson の図面によります）。
 
 オーディオやケースの前面パネル用に、リストには{{ui:port.audioJack35}}と{{ui:port.rca}}があります。ねじで固定するパネル用ジャック向けの直径6.0 mmと9.93 mmの丸穴です（M6ねじと3/8-32ねじ、Same SkyとSwitchcraftの図面による）。{{ui:port.toslink}}は壁の裏の基板に載るToslinkモジュールの先端用の10 × 8.7 mm（Toshiba TORX147）で、中心の10 mm上にM3タッピンねじ用の3.2 mmの穴が付き、D-Subの穴と同じようにグループになります。{{ui:port.button12}}～{{ui:port.button22}}は、メーカーがパネル用押しボタンに指定する丸穴で、12.2、16.2、19.2、22.3 mmです。ねじ穴付きのグループ（{{ui:port.toslink}} や {{ui:port.dsub9}}）は、選択すると開口の設定が表示されるので、{{ui:prop.portPreset}} でソケットを変更できます。別のソケットにすると、ねじ穴はなくなるか、そのソケットのものに置き換わります。
 
-最初から手前を向いた「穴」として出ます。{{ui:prop.portDepth}}を壁の厚さより少し長くし、基板上のコネクタの位置に合わせて動かしてから、ケースとグループ化してください。横の壁に開けるときは縦の軸まわりに 90° 回します。
+最初から手前を向いた「穴」として出ます。{{ui:prop.portDepth}}を壁の厚さより少し長くし、基板上のコネクターの位置に合わせて動かしてから、ケースとグループ化してください。横の壁に開けるときは縦の軸まわりに 90° 回します。
 
 ### SBC ボード
 
-{{ui:shape.sbcBoard}}は実寸のシングルボードコンピューターで、それに合わせたケースを作るために使います。取り付け穴がある基板と、部品ごとに色分けされたパーツ（両はしが丸い USB-C や下の角が切れた HDMI などのコネクタ、穴のある USB や LAN のカバー、丸いふちのあるイヤホンジャック、ピンごとの丸点があるピンヘッダー、ブロックで表された大きいチップ）が載っています。{{ui:sbcBoard.board}}で選べます：Raspberry Pi 5、4 Model B、3 Model B+、Zero 2 W、BIGTREETECH Pi V1.2、FriendlyELEC NanoPi NEO3 Plus（FriendlyELEC の基板 CAD ファイルから作成。高さは推定値）、または小型の ESP32 ボード（Seeed Studio XIAO ESP32-C6、ESP32-C3 Super Mini、ESP32-C6 Super Mini、Waveshare ESP32-S3-Zero（Waveshare の 3D モデルと寸法図から作成）。取り付け穴はなく、右はしに USB-C があり、はし面の端子の半田穴やピン穴は丸点で表示されます。2 つの Super Mini にはメーカー図面がないため、公開されたコミュニティモデルの寸法を使った推定値です）、続いて Waveshare ESP32-P4-NANO（50 × 50 mm、取り付け穴 4 つ、Waveshare の 3D モデルと図面から作成）。あるいはマイコンボード（Adafruit ESP32-S3 Feather、Arduino UNO R3、Arduino MEGA 2560 Rev3、Arduino Nano、Arduino Pro Mini（SparkFun の基板ファイルから作成。高さは推定値）、LOLIN (WEMOS) D1 mini V4.0.0。USB コネクタがあるボードはメーカー自身の基板ファイルと同じく左はしにあり、UNO と MEGA は段のある輪郭になっています。Feather の高さは Adafruit の 3D モデルから取っていますが、Arduino のファイルには高さがないため UNO、MEGA、Nano では推定値です。D1 mini は Wemos の寸法図に沿っていますが 2 つの取り付け穴はなく、部品の大きさと高さは推定値です）。Raspberry Pi Pico、Pico W、Pico 2、Pico 2 W は Raspberry Pi 公式の 3D モデルから作られており、左はしに Micro-USB があります（Pico 2 W は専用モデルがないため Pico W の部品を使った推定値です）。次に 2 つのカメラボードがあります。ESP32-CAM (AI-Thinker)（下に USB 書き込みボード ESP32-CAM-MB 付き）と nulllab ESP32-S3-CAM（USB-C 付き）です。どちらもメーカーが部品の位置や高さを公開していないため推定値で、ESP32-CAM の microSD カードスロットははしのコネクタになっています。どちらでも{{ui:sbcBoard.lensUp}}をオンにすると、レンズが{{ui:sbcBoard.upReach}}だけのびてふたを通り抜けます。続いて WROOM モジュール載せの ESP32 ボードがあります。Espressif 公式の寸法図から作った Espressif ESP32-DevKitC V4（38 ピン）と、無印で売られている 30 ピンの ESP32 DevKit V1（公開された実寸図にもとづく推定値）、さらに 2 種類の ESP32-2432S028R（通称「Cheap Yellow Display」）タッチスクリーンボード（Micro-USB 版、および Micro-USB＋USB-C 版。画面を上にして下にコネクタが配置されており、位置と高さは推定値です）です。ボタンがあるどのボードでも{{ui:sbcBoard.buttonReach}}（最初は 0、最大 100 mm）を使うと、RESET、BOOT、USER、MASK、電源ボタンが押す向きにのびます（ふたを通して上へ、2 種類の ESP32-2432S028R ボードでは底を通して下へ、横から押すボタン—Pi 5 の電源ボタン、D1 mini と ESP32-CAM-MB の RESET、NanoPi NEO3 Plus の USER と MASK、ESP32-P4-NANO の BOOT と RESET—は壁を通して外へ）。手前のふち（Raspberry Pi 5、4、3、Zero では電源と HDMI の端子がある側）がこちらを向いています。BIGTREETECH Pi では、USB-C と HDMI は奥側にあります。輪郭と穴はメーカーの図面やモデルから取り、図面にない高さは推定値です。
+{{ui:shape.sbcBoard}}は実寸のシングルボードコンピューターで、それに合わせたケースを作るために使います。取り付け穴がある基板と、部品ごとに色分けされたパーツ（両はしが丸い USB-C や下の角が切れた HDMI などのコネクター、穴のある USB や LAN のカバー、丸いふちのあるイヤホンジャック、ピンごとの丸点があるピンヘッダー、ブロックで表された大きいチップ）が載っています。{{ui:sbcBoard.board}}で選べます：Raspberry Pi 5、4 Model B、3 Model B+、Zero 2 W、BIGTREETECH Pi V1.2、FriendlyELEC NanoPi NEO3 Plus（FriendlyELEC の基板 CAD ファイルから作成。高さは推定値）、または小型の ESP32 ボード（Seeed Studio XIAO ESP32-C6、ESP32-C3 Super Mini、ESP32-C6 Super Mini、Waveshare ESP32-S3-Zero（Waveshare の 3D モデルと寸法図から作成）。取り付け穴はなく、右はしに USB-C があり、はし面の端子の半田穴やピン穴は丸点で表示されます。2 つの Super Mini にはメーカー図面がないため、公開されたコミュニティモデルの寸法を使った推定値です）、続いて Waveshare ESP32-P4-NANO（50 × 50 mm、取り付け穴 4 つ、Waveshare の 3D モデルと図面から作成）。あるいはマイコンボード（Adafruit ESP32-S3 Feather、Arduino UNO R3、Arduino MEGA 2560 Rev3、Arduino Nano、Arduino Pro Mini（SparkFun の基板ファイルから作成。高さは推定値）、LOLIN (WEMOS) D1 mini V4.0.0。USB コネクターがあるボードはメーカー自身の基板ファイルと同じく左はしにあり、UNO と MEGA は段のある輪郭になっています。Feather の高さは Adafruit の 3D モデルから取っていますが、Arduino のファイルには高さがないため UNO、MEGA、Nano では推定値です。D1 mini は Wemos の寸法図に沿っていますが 2 つの取り付け穴はなく、部品の大きさと高さは推定値です）。Raspberry Pi Pico、Pico W、Pico 2、Pico 2 W は Raspberry Pi 公式の 3D モデルから作られており、左はしに Micro-USB があります（Pico 2 W は専用モデルがないため Pico W の部品を使った推定値です）。次に 2 つのカメラボードがあります。ESP32-CAM (AI-Thinker)（下に USB 書き込みボード ESP32-CAM-MB 付き）と nulllab ESP32-S3-CAM（USB-C 付き）です。どちらもメーカーが部品の位置や高さを公開していないため推定値で、ESP32-CAM の microSD カードスロットははしのコネクターになっています。どちらでも{{ui:sbcBoard.lensUp}}をオンにすると、レンズが{{ui:sbcBoard.upReach}}だけのびてふたを通り抜けます。続いて WROOM モジュール載せの ESP32 ボードがあります。Espressif 公式の寸法図から作った Espressif ESP32-DevKitC V4（38 ピン）と、無印で売られている 30 ピンの ESP32 DevKit V1（公開された実寸図にもとづく推定値）、さらに 2 種類の ESP32-2432S028R（通称「Cheap Yellow Display」）タッチスクリーンボード（Micro-USB 版、および Micro-USB＋USB-C 版。画面を上にして下にコネクターが配置されており、位置と高さは推定値です）です。ボタンがあるどのボードでも{{ui:sbcBoard.buttonReach}}（最初は 0、最大 100 mm）を使うと、RESET、BOOT、USER、MASK、電源ボタンが押す向きにのびます（ふたを通して上へ、2 種類の ESP32-2432S028R ボードでは底を通して下へ、横から押すボタン—Pi 5 の電源ボタン、D1 mini と ESP32-CAM-MB の RESET、NanoPi NEO3 Plus の USER と MASK、ESP32-P4-NANO の BOOT と RESET—は壁を通して外へ）。手前のふち（Raspberry Pi 5、4、3、Zero では電源と HDMI の端子がある側）がこちらを向いています。BIGTREETECH Pi では、USB-C と HDMI は奥側にあります。輪郭と穴はメーカーの図面やモデルから取り、図面にない高さは推定値です。
 
-基板を見れば、ねじ留め用の柱をどこに立てるかと、ケースにどれくらいの高さが必要かがすぐ分かります。コネクタの開口を開けるには、{{ui:sbcBoard.clearance}}ですき間（3D プリントするケースなら 0.2〜0.5 mm）を付け、基板をコピーして穴にし、ケースの中の基板の位置に置いてケースとグループ化してください。はしにあるすべてのコネクタが壁に開口を切り抜きます。本物のコネクタはたいてい基板から 1〜3 mm しか飛び出しておらず、ケースの壁よりうすいことが多いので、{{ui:sbcBoard.reach}}を設定して各コネクタをその側でさらに外へのばし、壁を貫通させてください（壁の厚さより少し長めにします）。別のボードや設定に変えても、同じ場所にもう一度作られます。どのボードでもこの 2 つの設定が同じように働きます。
+基板を見れば、ねじ留め用の柱をどこに立てるかと、ケースにどれくらいの高さが必要かがすぐ分かります。コネクターの開口を開けるには、{{ui:sbcBoard.clearance}}ですき間（3D プリントするケースなら 0.2〜0.5 mm）を付け、基板をコピーして穴にし、ケースの中の基板の位置に置いてケースとグループ化してください。はしにあるすべてのコネクターが壁に開口を切り抜きます。本物のコネクターはたいてい基板から 1〜3 mm しか飛び出しておらず、ケースの壁よりうすいことが多いので、{{ui:sbcBoard.reach}}を設定して各コネクターをその側でさらに外へのばし、壁を貫通させてください（壁の厚さより少し長めにします）。別のボードや設定に変えても、同じ場所にもう一度作られます。どのボードでもこの 2 つの設定が同じように働きます。
 
-Raspberry Pi ボードでは、microSD カードスロットも左はしのコネクタで、基板の下側（Zero 2 W では上側）にあるため、壁を貫く長さでカードの差しこみ口も壁に開きます。このとき基板はスロットの上に乗った状態になり、スロットの下面より約 1.4 mm 上にあります（ほかのボードでは、その基板上にある位置に配置されます）。フラットケーブルも外に出せます。{{ui:sbcBoard.ribbonUp}}はカメラ・ディスプレイ・PCIe のコネクタをふたの上に開き、{{ui:sbcBoard.ribbonSide}}はそれぞれのケーブルが出る長い辺にそって近いほうのはしまで、壁を貫く長さぶんの開口をのばします（Raspberry Pi 5 ではカメラとディスプレイのケーブルが PCIe 側のはしから 3 段に重なって出て、Pi 4 と 3 B+ ではカメラの開口がディスプレイの上になります）。{{ui:sbcBoard.gpioUp}}は HAT やジャンパー線用にピンヘッダーをふたの上に通します。上にのびる部品はその上面から少なくとも 20 mm の{{ui:sbcBoard.upReach}}ぶん上にのび、まわりにすき間が付きます。
+Raspberry Pi ボードでは、microSD カードスロットも左はしのコネクターで、基板の下側（Zero 2 W では上側）にあるため、壁を貫く長さでカードの差しこみ口も壁に開きます。このとき基板はスロットの上に乗った状態になり、スロットの下面より約 1.4 mm 上にあります（ほかのボードでは、その基板上にある位置に配置されます）。フラットケーブルも外に出せます。{{ui:sbcBoard.ribbonUp}}はカメラ・ディスプレイ・PCIe のコネクターをふたの上に開き、{{ui:sbcBoard.ribbonSide}}はそれぞれのケーブルが出る長い辺にそって近いほうのはしまで、壁を貫く長さぶんの開口をのばします（Raspberry Pi 5 ではカメラとディスプレイのケーブルが PCIe 側のはしから 3 段に重なって出て、Pi 4 と 3 B+ ではカメラの開口がディスプレイの上になります）。{{ui:sbcBoard.gpioUp}}は HAT やジャンパー線用にピンヘッダーをふたの上に通します。上にのびる部品はその上面から少なくとも 20 mm の{{ui:sbcBoard.upReach}}ぶん上にのび、まわりにすき間が付きます。
 
 ## 座ぐりと皿穴
 
 ねじの頭が表面から出っぱらないようにしたいことはよくあります。{{ui:shape.counterbore}}はキャップボルト（DIN 912）用の丸いくぼみをほり、{{ui:shape.countersink}}は皿ねじ（DIN 7991）用の円すい型のくぼみをほります。どちらも頭側が上になって立っています。{{ui:prop.screwHoleHead}}はくぼみや円すいの直径、{{ui:prop.screwHoleShaft}}はその下の軸穴の太さ、{{ui:prop.screwHoleLength}}は全体の長さです。座ぐりでは{{ui:prop.screwHoleHeadDepth}}を、皿穴では{{ui:prop.screwHoleAngle}}（90° が皿ねじに合います）を設定します。初期値は M3 のねじに合っています。
 
-![穴の形としての座ぐり：頭と軸が一つの立体になっていて、設定にはネジのサイズ、頭の直径、軸の直径、頭の深さがあります。](shot:counterbore)
+![穴の形としての座ぐり：頭と軸が一つのボディになっていて、設定にはねじのサイズ、頭の直径、軸の直径、頭の深さがあります。](shot:counterbore)
 
 {{ui:shape.doubleCountersink}}は表と裏の両方をきれいに見せる板のために、両面に皿もみを付けた穴です。シェイプライブラリに独立した項目はなく、{{ui:shape.countersink}}を取り出してプロパティの{{ui:prop.screwHoleBothSides}}をオンにします（すでに両側皿穴のボディでは最初からオンになっています）。両はしの円すいが{{ui:prop.screwHoleHead}}まで広がり、あいだを{{ui:prop.screwHoleShaft}}がつなぎます。これまでどおり{{ui:prop.screwHoleAngle}}と{{ui:prop.screwHoleLength}}を設定します。2 つの円すいが入りきらないほど穴が短いときは、その角度のまま真ん中で出会い、軸穴は設定した値より太いまま残ります（たとえば頭部 10 mm、軸 6 mm、90°、長さ 2 mm にすると、10 mm から 8 mm までせまくなる 2 つの円すいになります）。穴としてパーツを貫通させて使います。
 

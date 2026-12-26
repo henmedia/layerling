@@ -36,7 +36,7 @@ layerling 可在平板的浏览器中运行，也可从主屏幕作为应用运�
 
 指尖会遮住它所瞄准的东西。layerling 允许手指比鼠标指针伸得更远一点去够控制柄、点、线和边，但触控笔更精细。这适用于平板识别为笔的笔，例如 Apple Pencil 或 S Pen。带橡胶笔尖的普通触控笔会被屏幕当作手指，并不比手指更精细，所以只能像手指一样使用。在 iPad 上悬停于屏幕上方的 Apple Pencil 稍后还会在一个小气泡中显示控件的名称，就像鼠标指针的提示框那样。这样的笔只在选区控点所在的位置才会抓住它，和鼠标一样，而不是像手指那样隔一段距离就抓住。用手指或笔时，只有按住滑块的圆钮并横向拖动，滑块才会移动：从滑条其他位置开始的滑动会滚动面板，数值保持不变。
 
-选中对象周围的尺寸控制柄、旋转箭头和移动箭头挨得很近，手指很容易碰错。视图栏里带指向手形的按钮选择手指能做什么：{{ui:camera.touchHandles.all}}、{{ui:camera.touchHandles.move}}、{{ui:camera.touchHandles.size}}、{{ui:camera.touchHandles.turn}}或{{ui:camera.touchHandles.off}}，每点一次换到下一个。其他控制柄会隐藏；选尺寸或旋转时，手指按在物体上只会选中它，不再移动它。{{ui:camera.touchHandles.off}}会隐藏全部控制柄，避免误碰：手指按在物体上仍可移动它，尺寸在右侧的字段中输入。浏览器会记住这个选择。和{{ui:camera.touchRotate}}一样，这个按钮只在有触摸屏的设备上显示。
+选中对象周围的尺寸控制柄、旋转箭头和移动箭头挨得很近，手指很容易碰错。视图栏里带指向手形的按钮选择手指能做什么：{{ui:camera.touchHandles.all}}、{{ui:camera.touchHandles.move}}、{{ui:camera.touchHandles.size}}、{{ui:camera.touchHandles.turn}}或{{ui:camera.touchHandles.off}}，每点一次换到下一个。其他控制柄会隐藏；选尺寸或旋转时，手指按在实体上只会选中它，不再移动它。{{ui:camera.touchHandles.off}}会隐藏全部控制柄，避免误碰：手指按在实体上仍可移动它，尺寸在右侧的字段中输入。浏览器会记住这个选择。和{{ui:camera.touchRotate}}一样，这个按钮只在有触摸屏的设备上显示。
 
 在草图模式中，{{ui:sketch.freehand}} 可用笔或手指像在纸上一样绘制；抬起后线条会变成可编辑的草图点，参见[草图](chapter:sketches)。
 
@@ -54,4 +54,4 @@ layerling 可在平板的浏览器中运行，也可从主屏幕作为应用运�
 
 手指与橡胶笔尖的触控笔在这里用法相同。有两项设置能让课堂更轻松：{{ui:workspace.selectBeforeMoving}} 让触摸不会意外移动实体，{{ui:camera.touchRotate}} 让单指始终转动视图。标题行“帮助”组中的问号按钮会开启 {{ui:interactiveHelp.title}}：此时点击任何按钮、输入框或控制柄都会给出说明，再次点击该按钮或按 [[Esc]] 即可退出。
 
-要让整个班级使用，请在设置中开启 {{ui:workspace.simpleMode}}。功能区随后只保留课堂上用到的工具（复制、粘贴、复制副本、删除、撤销、重做、分组、取消分组、镜像、倒角、圆角、抽壳、盖子、饼干模具、柔性关节、对齐、导出），形状库只保留一个短列表，按钮更大，起始页只显示设计，别无其他：没有新闻、没有欢迎文字、没有帮助按钮，也没有指向 layerling 之外的链接。开启只需点击一下；关闭则要按住随后取代它的那个按钮两秒钟。以 `?mode=simple` 结尾的链接会为打开它的设备开启该模式，`?mode=full` 会再次关闭。在服务器上运行 layerling 的人可以用 `LAYERLING_SIMPLE_MODE=true` 让所有人一开始就处于该模式，或用 `always` 为所有人固定下来，这样程序就没有退出的开关；参见 README。
+要让整个班级使用，请在设置中开启 {{ui:workspace.simpleMode}}。功能区随后只保留课堂上用到的工具（复制、粘贴、创建副本、删除、撤销、重做、分组、取消分组、镜像、倒角、圆角、抽壳、盖子、饼干模具、柔性关节、对齐、导出），形状库只保留一个短列表，按钮更大，起始页只显示设计，别无其他：没有新闻、没有欢迎文字、没有帮助按钮，也没有指向 layerling 之外的链接。开启只需点击一下；关闭则要按住随后取代它的那个按钮两秒钟。以 `?mode=simple` 结尾的链接会为打开它的设备开启该模式，`?mode=full` 会再次关闭。在服务器上运行 layerling 的人可以用 `LAYERLING_SIMPLE_MODE=true` 让所有人一开始就处于该模式，或用 `always` 为所有人固定下来，这样程序就没有退出的开关；参见 README。
