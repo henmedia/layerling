@@ -10724,13 +10724,29 @@ export function LayerlingEditor({
 
   // The work of these tools under way as the History view opened. Opening it closes them and calls their work off.
   const runsAtHistoryRef = useRef(new Map<{ current: number }, number>());
+  // Kept across closing or re-opening the History view so work called off by opening it still says so when it ends (GP35-66).
+  const historyStoppedRunsRef = useRef<{ projectId: string | null | undefined; runs: Map<{ current: number }, Set<number>> }>({
+    projectId: null,
+    runs: new Map(),
+  });
   /**
-   * For work that ends while the History view is open: nothing is laid in there, and that is said, or it was gone without
-   * a word (GP35). With `runRef` only for the work that opening the view called off, not for what was cancelled before.
+   * For work that ends while the History view is open, or after opening the view called its run off: nothing is laid in
+   * there, and that is said, or it was gone without a word (GP35). With `runRef` only for the work that opening the view
+   * called off, not for what was cancelled before.
    */
   const droppedUnderHistory = useCallback((sourceProjectId: string | null | undefined, runRef?: { current: number }, run?: number) => {
-    if (!historyViewStateRef.current || projectInfoRef.current.projectId !== sourceProjectId) return false;
-    if (runRef && runsAtHistoryRef.current.get(runRef) !== run) return false;
+    if (projectInfoRef.current.projectId !== sourceProjectId) return false;
+    if (runRef) {
+      if (run === undefined) return false;
+      const stopped = historyStoppedRunsRef.current.projectId === sourceProjectId
+        ? historyStoppedRunsRef.current.runs.get(runRef)
+        : undefined;
+      if (!stopped?.has(run)) return false;
+      stopped.delete(run);
+      setNotice(t("status.historyViewBlocksEdits"), true);
+      return true;
+    }
+    if (!historyViewStateRef.current) return false;
     setNotice(t("status.historyViewBlocksEdits"), true);
     return true;
   }, [setNotice]);
@@ -10758,7 +10774,19 @@ export function LayerlingEditor({
       setNotice(t("status.historyViewEmpty"));
       return false;
     }
-    runsAtHistoryRef.current = new Map([deleteFaceRunRef, iconTagCreateRunRef, qrCodeCreateRunRef, toolInsertCreateRunRef, faceToolApplyRunRef, supportRibApplyRunRef, threadInsertRunRef, cableApplyRunRef, lidApplyRunRef, moldApplyRunRef, flexiApplyRunRef, shellRunRef, cutOutRunRef, punchRunRef, cookieCutterRunRef, adapterRunRef].map((ref) => [ref, ref.current]));
+    runsAtHistoryRef.current = new Map([deleteFaceRunRef, iconTagCreateRunRef, qrCodeCreateRunRef, toolInsertCreateRunRef, faceToolApplyRunRef, supportRibApplyRunRef, threadInsertRunRef, cableApplyRunRef, lidApplyRunRef, moldApplyRunRef, flexiApplyRunRef, shellRunRef, cutOutRunRef, punchRunRef, cookieCutterRunRef, adapterRunRef, holePatternApplyRunRef, stencilBridgeApplyRunRef].map((ref) => [ref, ref.current]));
+    const stoppedRuns = historyStoppedRunsRef.current.projectId === projectInfoRef.current.projectId
+      ? historyStoppedRunsRef.current.runs
+      : new Map<{ current: number }, Set<number>>();
+    for (const [ref, value] of runsAtHistoryRef.current) {
+      let runs = stoppedRuns.get(ref);
+      if (!runs) {
+        runs = new Set();
+        stoppedRuns.set(ref, runs);
+      }
+      runs.add(value);
+    }
+    historyStoppedRunsRef.current = { projectId: projectInfoRef.current.projectId, runs: stoppedRuns };
     if (cruiseAssetRef.current) setCruiseAsset(null);
     // A selection picked up with C would be set down on a face of the state shown (Antigravity round 38).
     setCarryIds(null);
@@ -10771,6 +10799,7 @@ export function LayerlingEditor({
     // stood over the state shown, and Apply would only be refused there (Antigravity round 34).
     setMateTool(null);
     holePatternPickRunRef.current += 1;
+    holePatternApplyRunRef.current += 1;
     setHolePatternTool(null);
     faceToolPickRunRef.current += 1;
     faceToolApplyRunRef.current += 1;
@@ -10803,6 +10832,7 @@ export function LayerlingEditor({
     setCookieCutterTool(null);
     adapterRunRef.current += 1;
     setAdapterTool(null);
+    stencilBridgeApplyRunRef.current += 1;
     setStencilBridgeTool(null);
     setPaintTool(null);
     // Delete faces, a split and the edge tool stood over the state shown as well; the toolbar's History button waits
@@ -17384,9 +17414,11 @@ export function LayerlingEditor({
     try {
       // Just lost to a fault, the kernel is waited for: without it the frame or the top layer would be missing.
       if (holePatternAsksKernel(tool.face, settings)) await getManifoldRuntime();
+      if (droppedUnderHistory(sourceProjectId, holePatternApplyRunRef, run)) return;
       if (holePatternApplyRunRef.current !== run) return;
       plan = holePatternShapes(tool.face, settings, t("holePattern.holeName"), undefined, custom);
     } catch (error) {
+      if (droppedUnderHistory(sourceProjectId, holePatternApplyRunRef, run)) return;
       if (holePatternApplyRunRef.current !== run) return;
       notBusy();
       setNotice(localizedThrownError(error), true);
@@ -17401,6 +17433,7 @@ export function LayerlingEditor({
     try {
       result = await holePatternGroup(source, plan);
     } catch (error: unknown) {
+      if (droppedUnderHistory(sourceProjectId, holePatternApplyRunRef, run)) return;
       if (holePatternApplyRunRef.current !== run) return;
       // The worker died or a step threw: the panel must not stay busy for good.
       const message = error instanceof Error ? localizedError(error.message) : String(error);
@@ -17409,6 +17442,7 @@ export function LayerlingEditor({
       return;
     }
     // Closed meanwhile (Cancel, Escape, another selection): what was built is not laid in (Antigravity round 37).
+    if (droppedUnderHistory(sourceProjectId, holePatternApplyRunRef, run)) return;
     if (holePatternApplyRunRef.current !== run) return;
     if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
       setHolePatternTool(null);
@@ -17429,7 +17463,7 @@ export function LayerlingEditor({
           ? tPlural(plan.holes.length, "status.holePatternCreatedPieces", "status.holePatternCreatedPieces")
           : tPlural(plan.holes.length, "status.holePatternCreated", "status.holePatternCreated"), result),
     );
-  }, [commitShapes, holePatternGroup, holePatternTool]);
+  }, [commitShapes, droppedUnderHistory, holePatternGroup, holePatternTool]);
   const holePatternToolOpen = Boolean(holePatternTool);
   useEffect(() => {
     if (!holePatternToolOpen) holePatternApplyRunRef.current += 1;
@@ -18273,6 +18307,7 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     const built = await buildStencilBridgeGroup(sources as WorkplaneShape[], tool.settings).catch(() => ({ ok: false as const, reason: "failed" as const }));
     // Closed meanwhile (Cancel, Escape, another selection): the bridges are not laid in (Antigravity round 28).
+    if (droppedUnderHistory(sourceProjectId, stencilBridgeApplyRunRef, run)) return;
     if (stencilBridgeApplyRunRef.current !== run) return;
     if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
       setStencilBridgeTool((current) => (current ? { ...current, busy: false } : current));
@@ -18290,7 +18325,7 @@ export function LayerlingEditor({
       ? t("status.stencilBridgesCreatedUnheld", { count: built.bridges.length, parts: built.plan.parts, unheld: built.plan.unheld })
       : t("status.stencilBridgesCreated", { count: built.bridges.length, parts: built.plan.parts });
     commitShapes([...shapesRef.current.filter((shape) => !removed.has(shape.id)), built.group], built.group.id, message);
-  }, [buildStencilBridgeGroup, commitShapes, stencilBridgeTool]);
+  }, [buildStencilBridgeGroup, commitShapes, droppedUnderHistory, stencilBridgeTool]);
   const stencilBridgeToolOpen = Boolean(stencilBridgeTool);
   useEffect(() => {
     if (!stencilBridgeToolOpen) stencilBridgeApplyRunRef.current += 1;
