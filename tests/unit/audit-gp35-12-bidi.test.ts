@@ -32,7 +32,7 @@ describe("audit gp35-12: UAX #9 bidi brackets, character classes, explicit contr
     expect(shapeText("عربي 🇩🇪", () => false)).toBe("🇩🇪 يبرع");
     // Circled digits (ON) stay neutral rather than acting as EN.
     expect(shapeText("ab سلام ①", () => false)).toBe("ab مالس ①");
-    // Superscript digits and vulgar fractions remain EN so mixed numbers keep their 1.214.0 order.
+    // Superscript digits and vulgar fractions remain EN so a mixed number stays in one piece, whole number first.
     expect(shapeText("שלום 10²")).toBe("10² םולש");
     expect(shapeText("עוגה 1½ כוס")).toBe("סוכ 1½ הגוע");
     expect(shapeText("بيتزا 2½ كيلو", () => false)).toBe("وليك 2½ ازتيب");

@@ -34,9 +34,7 @@ describe("Audit gp35-46: per-body skin clamping in printed volume estimate", () 
       2,
       (volume as { parts?: Array<{ volumeMm3: number; sideMm2: number; flatMm2: number }> }).parts,
     );
-    // Cube (50x50x40): vol=100000, side=8000, flat=5000 => skin=8000*0.84+5000*0.84=10920, printed=10920+0.15*89080=24282? Wait: flat uses max(0.84, 0.8)=0.84!
     // Each sheet (30x30x0.4): vol=360, skin clamped to 360. Six sheets = 2160.
-    // Total exact per-body printed volume = 24282 + 2160 = 26442? Let's compare directly against sum of per-body printedVolume!
     const cubeVol = await exportSolidVolume([cube]);
     const sheetVol = await exportSolidVolume([sheets[0]]);
     const expectedPrinted = printedVolume(cubeVol.volumeMm3, cubeVol, 15, 2) + 6 * printedVolume(sheetVol.volumeMm3, sheetVol, 15, 2);

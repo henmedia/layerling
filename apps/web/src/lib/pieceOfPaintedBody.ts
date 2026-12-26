@@ -136,11 +136,16 @@ export function recoloredSolid(runtime: ManifoldToplevel, mesh: KernelMesh, shap
  */
 export function withFaceColors(piece: WorkplaneShape, colors: readonly string[] | null): WorkplaneShape {
   if (!colors || !piece.importedMesh) return piece;
-  const hexCache = new Map<string, string>();
+  const hexCache = new Map<string, string | undefined>();
   const hexOf = (value: string) => {
-    const known = hexCache.get(value);
-    if (known !== undefined) return known;
-    const hex = normalizeHexColor(value) ?? `#${new THREE.Color(value.trim()).getHexString()}`;
+    if (hexCache.has(value)) return hexCache.get(value);
+    let hex = normalizeHexColor(value) ?? undefined;
+    if (hex === undefined) {
+      // three leaves a colour as it is where it cannot read the word: such a face keeps the body's own colour.
+      const read = (start: number) => new THREE.Color(start).setStyle(value.trim()).getHexString();
+      const first = read(0x000001);
+      if (first === read(0x000002)) hex = `#${first}`;
+    }
     hexCache.set(value, hex);
     return hex;
   };

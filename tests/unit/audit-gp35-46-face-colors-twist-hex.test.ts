@@ -79,8 +79,8 @@ describe("Audit gp35-46: withFaceColors hex resolution and uniform twist paint s
   it("never emits CSS colour names in paint strokes so normalizePaintStroke keeps every stroke", () => {
     const box = makeImportedBox("named", "#123456");
     const painted = withFaceColors(box, ["red", "red", "Crimson", "Crimson", "rgb(0, 128, 255)", "nonsense", ...new Array(6).fill("#123456")]);
-    expect(painted.paint).toHaveLength(4);
-    expect(painted.paint!.map((s) => s.color)).toEqual(["#ff0000", "#dc143c", "#0080ff", "#ffffff"]);
+    expect(painted.paint).toHaveLength(3); // an unreadable word keeps the body's own colour
+    expect(painted.paint!.map((s) => s.color)).toEqual(["#ff0000", "#dc143c", "#0080ff"]);
     expect(painted.paint!.every((s) => normalizePaintStroke(s) !== null)).toBe(true);
 
     // Sentinel piece.color === "" (used by groupColorsAsPaint) still resolves named colours to hex instead of skipping them.
