@@ -11076,7 +11076,7 @@ export function ShapeInspector({
       ) : null}
 
       {/* A hull keeps its parts' holes open or fills them (Discussion #1440); switching builds it again. */}
-      {shape.groupOperation === "hull" && !shape.hole && onHullKeepHolesChange ? (
+      {shape.groupOperation === "hull" && shape.groupedShapes?.length && !shape.hole && onHullKeepHolesChange ? (
         <div className="property-card" data-help-section-all="intersection">
           <div className="property-list cylinder-wrap-body">
             <ToggleProperty
@@ -16692,15 +16692,28 @@ export function BlendCard({ shape, workspace, disabled, onChange, onInteractionA
   const [draft, setDraft] = useState<number | null>(null);
   const pendingRef = useRef<number | null>(null);
   const draggingRef = useRef(false);
-  useEffect(() => setDraft(null), [shape]);
+  const lastSentRef = useRef<number | null>(null);
   // A blend built while the slider is dragged on is not the one let go afterwards: only another body ends the drag.
   useEffect(() => {
+    draggingRef.current = false;
     pendingRef.current = null;
+    lastSentRef.current = null;
+    setDraft(null);
   }, [shape.id]);
+  useEffect(() => {
+    if (!draggingRef.current) setDraft(null);
+    if (drawnBlendRadius(shape) === lastSentRef.current) lastSentRef.current = null;
+  }, [shape]);
   const send = () => {
     const radius = pendingRef.current;
     pendingRef.current = null;
-    if (radius !== null && radius !== drawnBlendRadius(shape)) onChange({ radius });
+    const current = drawnBlendRadius(shape);
+    if (radius !== null && (radius !== current || (lastSentRef.current !== null && radius !== lastSentRef.current))) {
+      lastSentRef.current = radius;
+      onChange({ radius });
+    } else if (!draggingRef.current) {
+      setDraft(null);
+    }
   };
   const longest = Math.max(shape.width ?? shape.size, shape.depth ?? shape.size, shape.height);
   // More than the parts have use for is brought down to that anyway: offered, it sprang back after a build for nothing.

@@ -33,5 +33,5 @@ export function blendStretch(blend: Pick<WorkplaneShape, "width" | "depth" | "he
 
 /** The width a blend's parts flow into each other over at the size it has now, in mm: what its panel shows and what it is built again with. */
 export function drawnBlendRadius(blend: Parameters<typeof blendStretch>[0] & Pick<WorkplaneShape, "blendRadius">) {
-  return blend.blendRadius === undefined ? undefined : Number((blend.blendRadius * blendStretch(blend)).toFixed(3));
+  return blend.blendRadius === undefined ? undefined : clampBlendRadius(blend.blendRadius * blendStretch(blend));
 }
