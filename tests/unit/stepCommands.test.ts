@@ -177,7 +177,10 @@ describe("a step command on a key of your own", () => {
     F9("step-turn-z-plus-1", { F8: "step-move-x-plus" });
     await openEditor([{}, { x: 80 }]);
     const start = bodies().map((body) => at(body));
+    // A quick run by the clock, however busy the computer is.
+    const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now());
     for (let turn = 0; turn < 12; turn += 1) await press("F9");
+    clock.mockRestore();
     expect(angles().Z).toBeCloseTo(12, 2);
     await press("F8");
     await undo();
