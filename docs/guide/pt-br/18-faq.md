@@ -90,7 +90,7 @@ Saiba mais: [Fazer backup e compartilhar](chapter:files-and-saving#backing-up-an
 
 ### Existe um app para baixar?
 
-O layerling se instala pelo navegador: ele passa a ter ícone e janela próprios e abre sem rede. Não há instalador para baixar, e também não haverá um para Windows, macOS, iOS, iPadOS, Linux ou qualquer outro sistema: a versão do navegador já roda em quase todas as plataformas, uma versão para cada sistema teria de ser compilada de novo a cada atualização, isso custa dinheiro, e apps para dispositivos Apple só podem ser compilados em equipamentos Apple. Essas versões não trariam vantagem alguma em desempenho, segurança ou qualquer outra coisa; antes o contrário: trariam lastro extra, porque cada uma precisaria incluir o seu próprio servidor web. O original fica somente em layerling.com. **Não baixe nem execute um instalador "layerling" para qualquer sistema vindo de outro site:** ele não vem do layerling e pode conter malware. Para ficar do lado seguro, obtenha o layerling sempre e somente em layerling.com. Para rodar a sua própria cópia, há um início rápido para Windows e uma imagem Docker.
+O layerling se instala pelo navegador: ele passa a ter ícone e janela próprios e abre sem rede. Não há instalador para baixar, e também não haverá um para Windows, macOS, iOS, iPadOS, Linux ou qualquer outro sistema: a versão do navegador já roda em quase todas as plataformas, uma versão para cada sistema teria de ser compilada de novo a cada atualização, isso custa dinheiro, e apps para dispositivos Apple só podem ser compilados em equipamentos Apple. Essas versões não trariam vantagem alguma em desempenho, segurança ou qualquer outra coisa; antes o contrário: trariam lastro extra, porque cada uma precisaria incluir o seu próprio servidor web. O original fica somente em layerling.com. **Não baixe nem execute um instalador "layerling" para qualquer sistema vindo de outro site:** ele não vem do layerling e pode conter malware. Para ficar do lado seguro, obtenha o layerling sempre e somente em layerling.com. Para rodar a sua própria cópia, há um início rápido para Windows, um para Mac e uma imagem Docker.
 
 Saiba mais: [Instalando como app](chapter:offline-and-install#instalando-como-app) e [Rodando por conta própria](chapter:offline-and-install#rodando-por-conta-propria)
 
@@ -314,7 +314,7 @@ Saiba mais: [Excluindo faces](chapter:edges-and-hollowing#deleting-faces) e [Emp
 
 ### Como arredondo os cantos de uma caixa ou placa?
 
-Para uma peça nova, use {{ui:shape.roundedBox}} de {{ui:library.section.basic}} em vez de {{ui:shape.box}}. {{ui:prop.cornerFillet}} nas propriedades, ou o ponto no modelo, define o raio dos quatro cantos verticais, e eles continuam redondos quando você muda o tamanho. {{ui:prop.topBottomFillet}} arredonda também as arestas de cima e de baixo; deixe em 0 para uma placa plana. Num corpo que já existe, selecione-o, clique em {{ui:editor.tool.fillet}}, depois em {{ui:edge.verticalEdges}}, defina o tamanho e clique em {{ui:edge.apply}}.
+Para uma peça nova, use {{ui:shape.roundedBox}} de {{ui:library.section.basic}}, ou uma {{ui:shape.box}}, que vira uma assim que você a arredonda. {{ui:prop.cornerFillet}} nas propriedades, ou o ponto no modelo, define o raio dos quatro cantos verticais, e eles continuam redondos quando você muda o tamanho. {{ui:prop.topBottomFillet}} arredonda também as arestas de cima e de baixo; deixe em 0 para uma placa plana. Num corpo que já existe, selecione-o, clique em {{ui:editor.tool.fillet}}, depois em {{ui:edge.verticalEdges}}, defina o tamanho e clique em {{ui:edge.apply}}.
 
 Saiba mais: [Chanfrando e arredondando arestas](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
@@ -446,7 +446,7 @@ Mais: [Padrões: fileira e círculo](chapter:select-and-arrange#padroes-fileira-
 
 ### Como escolho qual metade de uma divisão recebe os pinos?
 
-Com {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} e {{ui:split.connectors.dovetail}}, os pinos, o rebordo ou a lingueta ficam sempre na metade atrás da seta do plano de corte (a metade menos), e os furos, o rebaixo ou o rasgo vão na metade para onde a seta aponta (a metade mais). Clique em {{ui:split.swapSides}} na janela {{ui:split.title}} para virar o plano 180° no lugar — as duas metades invertem os papéis sem mover o corte. Uma cauda de andorinha troca os papéis sozinha num corte em que a metade com o sinal de menos tem espaço para mais sulcos do que a metade com o sinal de mais, como numa peça engrossada só de um lado do corte; assim cada corte mantém suas línguas.
+Com {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} e {{ui:split.connectors.snaps}}, os pinos, o rebordo, a lingueta ou as aletas ficam sempre na metade atrás da seta do plano de corte (a metade menos), e os furos, o rebaixo, o rasgo ou a fenda vão na metade para onde a seta aponta (a metade mais). Clique em {{ui:split.swapSides}} na janela {{ui:split.title}} para virar o plano 180° no lugar — as duas metades invertem os papéis sem mover o corte. Uma cauda de andorinha troca os papéis sozinha num corte em que a metade com o sinal de menos tem espaço para mais sulcos do que a metade com o sinal de mais, como numa peça engrossada só de um lado do corte; assim cada corte mantém suas línguas.
 
 Saiba mais: [Dividindo](chapter:solids-and-holes#dividindo)
 
@@ -496,7 +496,7 @@ Saiba mais: [Exportando](chapter:files-and-saving#exporting)
 
 ### Meu 3MF abre numa só placa no slicer. Como consigo uma placa por peça?
 
-O 3MF do layerling não traz placas próprias: o Bambu Studio e o OrcaSlicer só leem as placas de um 3MF junto com as configurações do projeto, e elas substituiriam seus próprios perfis de impressora, filamento e processo, por isso a exportação as deixa de fora. Depois de abrir o arquivo, aperte **Arrange** (A) no slicer: as peças que ocupam quase toda a mesa vão uma por placa. Ou escolha {{ui:export.platesEach}} em {{ui:export.plates}} na exportação: você recebe um ZIP com um 3MF por placa.
+O 3MF do layerling não traz placas próprias: o Bambu Studio e o OrcaSlicer só leem as placas de um 3MF junto com as configurações do projeto, e elas substituiriam seus próprios perfis de impressora, filamento e processo, por isso a exportação as deixa de fora. Depois de abrir o arquivo, aperte **Arrange** (A) no slicer: as peças que ocupam quase toda a mesa vão uma por placa. Ou escolha {{ui:export.platesEach}} em {{ui:export.plates}} na exportação: você recebe um ZIP com um 3MF por mesa, ou com {{ui:export.saveToShared}} os arquivos separados na pasta do servidor.
 
 Saiba mais: [Exportando](chapter:files-and-saving#exporting)
 

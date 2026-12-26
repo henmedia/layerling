@@ -329,7 +329,7 @@ Butonul pornește linia groasă în momentul în care deschide fereastra, deci b
 - O **linie deschisă** devine o fâșie, centrată pe linie. {{ui:sketch.strokeCap}} stabilește cum arată capetele ei: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (mai lungă cu jumătate din lățime) sau {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} se aplică ambelor: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} sau {{ui:sketch.strokeJoin.bevel}}.
 
-Schița păstrează linia desenată. Deschide-o din nou și poți continua să schimbi linia și grosimea; debifează căsuța și suprafața este construită din nou. Curbele sunt descompuse în bucăți drepte scurte pentru aceasta.
+Schița păstrează linia desenată. Deschide-o din nou și poți continua să schimbi linia și grosimea; debifează căsuța și suprafața este construită din nou. Pe un contur închis, curbele rămân în mod normal curbe adevărate; pe o linie deschisă, cu colțuri teșite sau într-o revoluție, ele sunt descompuse în bucăți drepte scurte.
 
 La o revoluție, linia groasă este un perete subțire: desenează peretele unei vaze sau al unei căni ca **o singură linie deschisă** în stânga axei, bifează {{ui:sketch.stroke}} și setează lățimea, iar revoluția rotește acea bandă. Ce trece dincolo de axă este tăiat la axă.
 

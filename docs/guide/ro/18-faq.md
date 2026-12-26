@@ -90,7 +90,7 @@ Mai mult: [Copii de siguranță și transmitere](chapter:files-and-saving#backin
 
 ### Există o aplicație de descărcat?
 
-layerling se instalează din browser: apoi are o pictogramă și o fereastră proprie și pornește fără rețea. Nu există niciun program de instalare de descărcat și nici nu va exista unul pentru Windows, macOS, iOS, iPadOS, Linux sau alt sistem: versiunea din browser rulează deja aproape pe orice platformă, pentru fiecare sistem ar trebui construită din nou câte o versiune la fiecare actualizare, asta costă bani, iar aplicațiile pentru dispozitivele Apple se pot construi doar pe echipamente Apple. Asemenea versiuni nu ar aduce niciun avantaj la performanță, la securitate sau în alt fel, mai degrabă contrariul: ar aduce o povară în plus, pentru că fiecare ar trebui să includă propriul server web. Originalul se află doar la layerling.com. **Nu descărca și nu rula un program de instalare „layerling”, pentru niciun sistem, de pe alt site:** nu provine de la layerling și poate conține malware. Ca să fii în siguranță, ia layerling întotdeauna numai de la layerling.com. Pentru a-ți rula propria copie există o pornire rapidă pentru Windows și o imagine Docker.
+layerling se instalează din browser: apoi are o pictogramă și o fereastră proprie și pornește fără rețea. Nu există niciun program de instalare de descărcat și nici nu va exista unul pentru Windows, macOS, iOS, iPadOS, Linux sau alt sistem: versiunea din browser rulează deja aproape pe orice platformă, pentru fiecare sistem ar trebui construită din nou câte o versiune la fiecare actualizare, asta costă bani, iar aplicațiile pentru dispozitivele Apple se pot construi doar pe echipamente Apple. Asemenea versiuni nu ar aduce niciun avantaj la performanță, la securitate sau în alt fel, mai degrabă contrariul: ar aduce o povară în plus, pentru că fiecare ar trebui să includă propriul server web. Originalul se află doar la layerling.com. **Nu descărca și nu rula un program de instalare „layerling”, pentru niciun sistem, de pe alt site:** nu provine de la layerling și poate conține malware. Ca să fii în siguranță, ia layerling întotdeauna numai de la layerling.com. Pentru a-ți rula propria copie există o pornire rapidă pentru Windows, una pentru Mac și o imagine Docker.
 
 Mai mult: [Instalarea ca aplicație](chapter:offline-and-install#installing-as-an-app) și [Rularea pe cont propriu](chapter:offline-and-install#running-it-yourself)
 
@@ -314,7 +314,7 @@ Mai mult: [Ștergerea fețelor](chapter:edges-and-hollowing#deleting-faces) și 
 
 ### Cum rotunjesc colțurile unei cutii sau ale unei plăci?
 
-Pentru o piesă nouă, ia {{ui:shape.roundedBox}} din {{ui:library.section.basic}} în loc de {{ui:shape.box}}. {{ui:prop.cornerFillet}} din proprietățile ei, sau punctul de pe model, stabilește raza celor patru colțuri verticale, iar ele rămân rotunde când schimbi dimensiunea. {{ui:prop.topBottomFillet}} rotunjește și muchiile de sus și de jos; las-o pe 0 pentru o placă plată. Pe un corp care există deja, selectează-l, fă clic pe {{ui:editor.tool.fillet}}, apoi pe {{ui:edge.verticalEdges}}, stabilește dimensiunea și fă clic pe {{ui:edge.apply}}.
+Pentru o piesă nouă, ia {{ui:shape.roundedBox}} din {{ui:library.section.basic}}, sau o {{ui:shape.box}}, care devine una de îndată ce o rotunjești. {{ui:prop.cornerFillet}} din proprietăți, sau punctul de pe model, stabilește raza celor patru colțuri verticale, iar ele rămân rotunde când schimbi dimensiunea. {{ui:prop.topBottomFillet}} rotunjește și muchiile de sus și de jos; las-o pe 0 pentru o placă plată. Pe un corp care există deja, selectează-l, fă clic pe {{ui:editor.tool.fillet}}, apoi pe {{ui:edge.verticalEdges}}, stabilește dimensiunea și fă clic pe {{ui:edge.apply}}.
 
 Mai mult: [Teșirea și rotunjirea muchiilor](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
@@ -446,7 +446,7 @@ Mai mult: [Modele repetate: rând și cerc](chapter:select-and-arrange#modele-re
 
 ### Cum aleg ce jumătate a unei divizări primește știfturile?
 
-La {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} și {{ui:split.connectors.dovetail}}, știfturile, bordura sau pana stau întotdeauna pe jumătatea din spatele săgeții planului de tăiere (jumătatea minus), iar găurile, locașul sau canalul intră în jumătatea spre care arată săgeata (jumătatea plus). Apasă {{ui:split.swapSides}} în fereastra {{ui:split.title}} pentru a întoarce planul cu 180° pe loc — cele două jumătăți își schimbă rolurile fără a muta tăietura. O coadă de rândunică le schimbă singură la o tăietură în care jumătatea cu minus are loc pentru mai multe șanțuri decât jumătatea cu plus, ca la o piesă îngroșată doar pe o parte a tăieturii; așa fiecare tăietură își păstrează limbile.
+La {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} și {{ui:split.connectors.snaps}}, cepurile, buza, pana sau lamelele stau întotdeauna pe jumătatea din spatele săgeții planului de tăiere (jumătatea minus), iar găurile, locașul, canalul sau fanta intră în jumătatea spre care arată săgeata (jumătatea plus). Apasă {{ui:split.swapSides}} în fereastra {{ui:split.title}} pentru a întoarce planul cu 180° pe loc — cele două jumătăți își schimbă rolurile fără a muta tăietura. O coadă de rândunică le schimbă singură la o tăietură în care jumătatea cu minus are loc pentru mai multe șanțuri decât jumătatea cu plus, ca la o piesă îngroșată doar pe o parte a tăieturii; așa fiecare tăietură își păstrează limbile.
 
 Mai mult: [Divizare](chapter:solids-and-holes#divizare)
 
@@ -496,7 +496,7 @@ Mai mult: [Exportul](chapter:files-and-saving#exporting)
 
 ### 3MF-ul meu se deschide în slicer pe o singură placă. Cum obțin câte o placă pentru fiecare piesă?
 
-3MF-ul din layerling nu conține plăci proprii: Bambu Studio și OrcaSlicer citesc plăcile dintr-un 3MF doar împreună cu setările proiectului, iar acelea ți-ar înlocui propriile profiluri de imprimantă, filament și proces, de aceea exportul le omite. După ce deschizi fișierul, apasă **Arrange** (A) în slicer: piesele care ocupă aproape tot patul merg câte una pe placă. Sau alege la export, sub {{ui:export.plates}}, {{ui:export.platesEach}}: primești un ZIP cu un 3MF pe placă.
+3MF-ul din layerling nu conține plăci proprii: Bambu Studio și OrcaSlicer citesc plăcile dintr-un 3MF doar împreună cu setările proiectului, iar acelea ți-ar înlocui propriile profiluri de imprimantă, filament și proces, de aceea exportul le omite. După ce deschizi fișierul, apasă **Arrange** (A) în slicer: piesele care ocupă aproape tot patul merg câte una pe placă. Sau alege la export, sub {{ui:export.plates}}, {{ui:export.platesEach}}: primești un ZIP cu un 3MF pe platformă, sau cu {{ui:export.saveToShared}} fișierele individuale în dosarul de pe server.
 
 Mai mult: [Exportul](chapter:files-and-saving#exporting)
 
