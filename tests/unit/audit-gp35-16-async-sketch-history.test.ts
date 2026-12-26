@@ -29,7 +29,7 @@ describe("Audit gp35-16: async library placers and boolean ops say so when the H
       expect(body, start).toMatch(/droppedUnderHistory\(sourceProjectId\)|t\("status\.historyViewBlocksEdits"\)/);
     }
 
-    const braille = sliceBetween(src, 'if (asset.kind === "braille" && normalizeBrailleGrade', "const shape = makeShapeFromAsset(asset");
+    const braille = sliceBetween(src, 'if (asset.kind === "braille" && normalizeBrailleGrade(customization?.brailleGrade)', "const shape = makeShapeFromAsset(asset");
     expect(braille).toContain("projectInfoRef.current.projectId !== sourceProjectId");
     expect(braille).not.toContain("sketchActiveRef.current");
     expect(braille).toContain('t("status.historyViewBlocksEdits")');
