@@ -82,4 +82,39 @@ describe("Audit gp35-14: indexed and bounds-culled pickBendSegment matches origi
     expect(hits).toBeGreaterThan(200);
     expect(misses).toBeGreaterThan(200);
   });
+
+  it("stays O(N) over segments instead of O(N^2) and skips handle-slot indexing when culled by bounds", () => {
+    const n = 500;
+    const points: SketchPoint[] = Array.from({ length: n }, (_, i) => {
+      const a = (i * 2 * Math.PI) / n;
+      return { id: `p${i}`, x: Math.cos(a) * 100, z: Math.sin(a) * 100 };
+    });
+    const segments: SketchSegment[] = Array.from({ length: n }, (_, i) => ({
+      id: `s${i}`,
+      startId: `p${i}`,
+      endId: `p${(i + 1) % n}`,
+      kind: "line",
+    }));
+    const countReads = (at: { x: number; z: number }, reach: number) => {
+      let reads = 0;
+      const proxiedSegments = new Proxy(segments, {
+        get(target, prop, receiver) {
+          if (typeof prop === "string" && /^\d+$/.test(prop)) reads += 1;
+          return Reflect.get(target, prop, receiver);
+        },
+      });
+      const result = pickBendSegment({ points, segments: proxiedSegments }, at, reach, 0);
+      return { result, reads };
+    };
+
+    // Query near segment s0: indexed slot lookup reads O(N) segments (<= 2*N = 1000), vs O(N^2) (> 250,000) before cde71fcab0.
+    const near = countReads({ x: 100, z: 0.6 }, 2);
+    expect(near.result?.segmentId).toBe("s0");
+    expect(near.reads).toBeLessThan(2_000);
+
+    // Query far from all segments: bounds culling skips ensureSlotMaps completely (<= 550 reads).
+    const far = countReads({ x: 500, z: 500 }, 2);
+    expect(far.result).toBeNull();
+    expect(far.reads).toBeLessThan(600);
+  });
 });
