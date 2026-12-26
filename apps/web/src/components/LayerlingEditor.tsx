@@ -7460,7 +7460,7 @@ export function LayerlingEditor({
       setNotice(t("status.historyViewBlocksEdits"));
       return;
     }
-    if (sketchActiveRef.current) return;
+    if (sketchOnScreenRef.current) return;
     // The Fillet or Chamfer tool stays open, so that several features can be taken back one after the other (#514).
     const liveEdgeModifier = edgeModifierRef.current;
     const openTool = liveEdgeModifier ? { kind: liveEdgeModifier.kind, amount: liveEdgeModifier.amount, chamferAngle: liveEdgeModifier.chamferAngle, endAmount: liveEdgeModifier.endAmount ?? null, concave: liveEdgeModifier.concave === true, outward: liveEdgeModifier.outward === true } : null;
@@ -7519,7 +7519,7 @@ export function LayerlingEditor({
       setNotice(t("status.historyViewBlocksEdits"));
       return;
     }
-    if (sketchActiveRef.current) return;
+    if (sketchOnScreenRef.current) return;
     const feature = entry.feature;
     let resolvedEdgeIds = feature.edgeIds ?? [];
     if ((feature.kind === "fillet" || feature.kind === "chamfer" || feature.kind === "chamfillet") && resolvedEdgeIds.length && resolveEditedEdgeIdsRef.current) {
@@ -7546,7 +7546,10 @@ export function LayerlingEditor({
         setNotice(t("status.historyViewBlocksEdits"));
         return;
       }
-      if (sketchActiveRef.current) return;
+      if (sketchOnScreenRef.current) {
+        setNotice("");
+        return;
+      }
     }
     if (busyBodyPanelRef.current) {
       setNotice(t("status.faceToolOtherTool"));
@@ -32687,6 +32690,9 @@ export function LayerlingEditor({
             setMirrorPreviewAxis(null);
             closeClearanceCheck();
             closeLayerCheck();
+          } else {
+            if (sketchCruisePrimitiveRef.current) setNotice("");
+            setSketchCruisePrimitive(null);
           }
           setWorkplaneMode(false);
           setTopPanel(null);

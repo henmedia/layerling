@@ -82,7 +82,8 @@ html[data-focus-bar="over-panels"] .layerling-editor .shape-inspector {
 
 html[data-focus-bar="over-panels"] .edge-modifier-panel:not(.vase-drawing-window, .drawing-dimensions-window, .interactive-help-window),
 html[data-focus-bar="over-panels"] .split-panel,
-html[data-focus-bar="over-panels"] .top-action-panel {
+html[data-focus-bar="over-panels"] .top-action-panel,
+html[data-focus-bar="over-panels"] .layerling-editor > .editor-status {
   top: calc(var(--editor-toolbar-height) + 56px);
 }
 
