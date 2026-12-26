@@ -481,18 +481,21 @@ function store_root(): ?string
         $usersBase = $base . DIRECTORY_SEPARATOR . '.users';
         $userRoot = $usersBase . DIRECTORY_SEPARATOR . $user['folder'];
         $created = false;
-        if (!is_dir($userRoot)) {
+        if (!is_own_folder($userRoot)) {
+            if (path_exists($userRoot)) {
+                return null;
+            }
             if (!is_dir($usersBase)) {
                 @mkdir($usersBase, 0775, true);
             }
             $created = @mkdir($userRoot, 0775, false);
-            if (!$created && !is_dir($userRoot)) {
+            if (!$created && !is_own_folder($userRoot)) {
                 return null;
             }
         }
         if ($created && $user['legacyFolder'] !== null && $user['legacyFolder'] !== $user['folder']) {
             $legacyPath = $usersBase . DIRECTORY_SEPARATOR . $user['legacyFolder'];
-            if (!@is_link($legacyPath) && @is_dir($legacyPath)) {
+            if (is_own_folder($legacyPath)) {
                 error_log(
                     'shared-projects: created user folder .users/' . $user['folder']
                     . '; an earlier folder .users/' . $user['legacyFolder']
@@ -500,8 +503,12 @@ function store_root(): ?string
                 );
             }
         }
+        $usersReal = realpath($usersBase);
         $resolved = realpath($userRoot);
-        return $resolved === false ? null : $resolved;
+        if ($usersReal === false || $resolved === false || strpos($resolved, $usersReal . DIRECTORY_SEPARATOR) !== 0) {
+            return null;
+        }
+        return $resolved;
     }
 
     // 2. Unauthenticated: Preserve default behavior (shared /store/ directory)
@@ -686,11 +693,9 @@ function revision_for(array $stat): string
 /** Stat of a plain file - symbolic links and directories are refused. */
 function regular_file_stat(string $path): ?array
 {
-    if (!is_file($path) || is_link($path)) {
-        return null;
-    }
-    $stat = @stat($path);
-    if ($stat === false) {
+    clearstatcache(true, $path);
+    $stat = @lstat($path);
+    if ($stat === false || ($stat['mode'] & 0170000) !== 0100000) {
         return null;
     }
     return ['size' => (int) $stat['size'], 'mtime' => (int) $stat['mtime']];
@@ -1610,11 +1615,11 @@ function folder_contents_count(string $folder): array
         if (is_link($full)) {
             continue;
         }
-        if (is_dir($full)) {
+        if (is_own_folder($full)) {
             $folders += 1;
             continue;
         }
-        if (!is_file($full)) {
+        if (regular_file_stat($full) === null) {
             continue;
         }
         if (preg_match('/\.(lyl|skf)$/iD', $entry)) {
@@ -1729,7 +1734,7 @@ function search_store(string $root, string $term): void
                 return;
             }
             $full = $folder . DIRECTORY_SEPARATOR . $entry;
-            if (is_dir($full) && !is_link($full)) {
+            if (is_own_folder($full)) {
                 if ($contains($entry)) {
                     $folders[] = ['name' => $entry, 'path' => $folderKey] + @folder_contents_count($full);
                 }
@@ -1799,14 +1804,14 @@ function store_designs(string $root): array
             if (is_link($full)) {
                 continue;
             }
-            if (is_dir($full)) {
+            if (is_own_folder($full)) {
                 if ($depth === 0 && $entry === 'Custom shapes') {
                     continue;
                 }
                 $subfolders[] = $entry;
                 continue;
             }
-            if (is_file($full) && preg_match('/\.(lyl|skf)$/iD', $entry)) {
+            if (preg_match('/\.(lyl|skf)$/iD', $entry) && regular_file_stat($full) !== null) {
                 $designs[] = ['folder' => $folder, 'entry' => $entry];
             }
         }
@@ -1865,7 +1870,7 @@ function handle_list(string $root, string $folder, ?string $studentsRoot = null)
             continue;
         }
         $full = $folder . DIRECTORY_SEPARATOR . $entry;
-        if (is_dir($full) && !is_link($full)) {
+        if (is_own_folder($full)) {
             $folders[] = ['name' => $entry] + @folder_contents_count($full);
             continue;
         }
