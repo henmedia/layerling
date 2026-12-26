@@ -28,14 +28,18 @@ function safeStorage(): Storage | null {
 /** What stands beside a design, by its key; not what is known of its server file. */
 export function designStorageValues(projectId: string, storage?: Pick<Storage, "getItem"> | null) {
   const target = storage === undefined ? safeStorage() : storage;
-  if (!target) return new Map<string, string | null>();
-  return new Map(PER_DESIGN_STORAGE_PREFIXES.filter((prefix) => prefix !== "layerling.serverBase.").map((prefix): [string, string | null] => {
+  const values = new Map<string, string | null>();
+  if (!target) return values;
+  for (const prefix of PER_DESIGN_STORAGE_PREFIXES) {
+    if (prefix === "layerling.serverBase.") continue;
+    const key = prefix + projectId;
     try {
-      return [prefix + projectId, target.getItem(prefix + projectId)];
+      values.set(key, target.getItem(key));
     } catch {
-      return [prefix + projectId, null];
+      // Leave unreadable keys out so an undo never mistakes them for absent and removes them.
     }
-  }));
+  }
+  return values;
 }
 
 /**
@@ -49,7 +53,7 @@ export function writeDesignStorageValues(before: Map<string, string | null>, { w
   for (const [name, value] of [...before].sort((first, second) => grows(first) - grows(second))) {
     const key = from && as ? name.slice(0, name.length - from.length) + as : name;
     try {
-      if (written && (written.get(name) === value || target.getItem(key) !== written.get(name))) continue;
+      if (written && (!written.has(name) || written.get(name) === value || target.getItem(key) !== written.get(name))) continue;
       if (value === null) target.removeItem(key);
       else target.setItem(key, value);
     } catch {

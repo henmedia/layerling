@@ -96,4 +96,55 @@ describe("Audit gp35-75: start page and storage helpers survive refused localSto
       window.removeEventListener("error", onError);
     }
   });
+
+  it("omits unreadable keys from designStorageValues so undo never deletes them for any caller", () => {
+    const held = new Map<string, string>([
+      ["layerling.designDescription.p1", "mine"],
+      ["layerling.designView.p1", "v1"],
+    ]);
+    let failKey: string | null = "layerling.designDescription.p1";
+    const storage = {
+      getItem: (key: string) => {
+        if (key === failKey) throw new DOMException("Temporary read failure", "SecurityError");
+        return held.get(key) ?? null;
+      },
+      setItem: (key: string, value: string) => {
+        held.set(key, value);
+      },
+      removeItem: (key: string) => {
+        held.delete(key);
+      },
+    };
+
+    const before = designStorageValues("p1", storage);
+    expect(before.has("layerling.designDescription.p1")).toBe(false);
+    expect(before.get("layerling.designView.p1")).toBe("v1");
+    expect(before.has("layerling.tapeMeasurements.p1")).toBe(true);
+    expect(before.get("layerling.tapeMeasurements.p1")).toBeNull();
+
+    // Reads succeed again; another step writes a new view and a new tape, then undoes.
+    failKey = null;
+    held.set("layerling.designView.p1", "v2");
+    held.set("layerling.tapeMeasurements.p1", "tape-1");
+    const written = designStorageValues("p1", storage);
+
+    writeDesignStorageValues(before, { written }, storage);
+    expect(held.get("layerling.designDescription.p1")).toBe("mine");
+    expect(held.get("layerling.designView.p1")).toBe("v1");
+    expect(held.has("layerling.tapeMeasurements.p1")).toBe(false);
+
+    // Also holds for any caller restoring `before` directly without `written` (e.g. backup restore undo).
+    writeDesignStorageValues(before, {}, storage);
+    expect(held.get("layerling.designDescription.p1")).toBe("mine");
+
+    // If `written` cannot read a key, undo leaves that key untouched too.
+    const beforeClean = designStorageValues("p1", storage);
+    held.set("layerling.designDescription.p1", "updated");
+    failKey = "layerling.designDescription.p1";
+    const writtenPartial = designStorageValues("p1", storage);
+    expect(writtenPartial.has("layerling.designDescription.p1")).toBe(false);
+    failKey = null;
+    writeDesignStorageValues(beforeClean, { written: writtenPartial }, storage);
+    expect(held.get("layerling.designDescription.p1")).toBe("updated");
+  });
 });
