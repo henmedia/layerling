@@ -152,6 +152,11 @@ const displayGroupMeshes = new Map<string, GroupDisplayEntry>();
 const DISPLAY_GROUP_MESH_LIMIT = 512;
 /** The design drawn last, its hidden bodies too: a group of it keeps its merged body whatever the limit says. */
 let drawnDesign: readonly WorkplaneShape[] = [];
+/** Cached shape ids of `drawnDesign`, built lazily only past DISPLAY_GROUP_MESH_LIMIT. */
+let drawnDesignIdsFor: readonly WorkplaneShape[] | null = null;
+let drawnDesignIds: Set<string> | null = null;
+/** Non-null when every key currently in displayGroupMeshes is known to belong to this `drawnDesign`. */
+let displayGroupsAllInDesign: readonly WorkplaneShape[] | null = null;
 /**
  * A group is merged this long after its last change, not while it is drawn: the union took 219 ms for 40 cylinders
  * and the part colours 2.6 s more, so a group being stretched or reshaped shows its separate parts and becomes
@@ -161,9 +166,42 @@ const DISPLAY_GROUP_MERGE_DELAY_MS = 250;
 const pendingGroupMerges = new Map<string, { key: string; shape: WorkplaneShape }>();
 let groupMergeTimer: ReturnType<typeof setTimeout> | undefined;
 let groupDisplayRound = 0;
-/** Counts every change to displayGroupMeshes, a body put in as well as one let go: a group's signature reads it. */
-let groupDisplayChanges = 0;
 const groupDisplayListeners = new Set<() => void>();
+
+/**
+ * For a group without an importedMesh: null when none of its parts is itself an unmerged group (the common case,
+ * so only `shape.id` reads displayGroupMeshes), or the ids of every unmerged group in its subtree.
+ */
+const nestedGroupDisplayIdsCache = new WeakMap<WorkplaneShape, readonly string[] | null>();
+
+function nestedGroupDisplayIds(shape: WorkplaneShape): readonly string[] | null {
+  const cached = nestedGroupDisplayIdsCache.get(shape);
+  if (cached !== undefined) return cached;
+  let ids: string[] | null = null;
+  const walk = (children: readonly WorkplaneShape[]) => {
+    for (const child of children) {
+      if (!child.groupedShapes?.length || child.importedMesh) continue;
+      if (!ids) ids = [shape.id];
+      ids.push(child.id);
+      walk(child.groupedShapes);
+    }
+  };
+  if (shape.groupedShapes?.length) walk(shape.groupedShapes);
+  nestedGroupDisplayIdsCache.set(shape, ids);
+  return ids;
+}
+
+/**
+ * The display-merge round(s) that `shapeGeometrySignature(shape)` reads: 0 for non-groups and cut groups,
+ * one integer for flat groups, or a joined string for groups containing nested unmerged groups.
+ * Checked per record in `drawShapes` so merging one group never invalidates unrelated shapes in the scene.
+ */
+function groupDisplayStampOf(shape: WorkplaneShape): number | string {
+  if (!shape.groupedShapes?.length || shape.importedMesh) return 0;
+  const nested = nestedGroupDisplayIds(shape);
+  if (!nested) return displayGroupMeshes.get(shape.id)?.round ?? 0;
+  return nested.map((id) => displayGroupMeshes.get(id)?.round ?? 0).join(",");
+}
 
 /** The viewport draws again when a group has become one body. */
 export function onGroupDisplayReady(listener: () => void) {
@@ -243,8 +281,7 @@ function mergeGroup() {
   if (mesh && groupShowsPartColors(shape)) partColoredMeshGeometryOrLater({ ...shape, importedMesh: mesh });
   displayGroupMeshes.delete(id);
   displayGroupMeshes.set(id, { key, mesh, round: ++groupDisplayRound });
-  groupDisplayChanges += 1;
-  trimGroupDisplayMeshes();
+  trimGroupDisplayMeshes(id);
   return true;
 }
 
@@ -259,19 +296,30 @@ function shapeIdsWithin(shapes: readonly WorkplaneShape[]) {
   return ids;
 }
 
+function currentDrawnDesignIds() {
+  if (drawnDesignIdsFor !== drawnDesign || !drawnDesignIds) {
+    drawnDesignIds = shapeIdsWithin(drawnDesign);
+    drawnDesignIdsFor = drawnDesign;
+  }
+  return drawnDesignIds;
+}
+
 /**
  * Past the limit the merged bodies of groups no longer in the design go, the oldest first; Undo merges such a group
  * again. One the design still has never goes: drawn without it, it asks for its merge at once, which would push out
  * the next one, without end (a design with more groups than DISPLAY_GROUP_MESH_LIMIT did so).
  * No limit on their triangles: merging one again takes 0.4 s for 45,000, 1.2 s with Multicolor, at an Undo.
  */
-function trimGroupDisplayMeshes() {
+function trimGroupDisplayMeshes(newestId: string) {
   if (displayGroupMeshes.size <= DISPLAY_GROUP_MESH_LIMIT) return;
-  const keep = shapeIdsWithin(drawnDesign);
-  for (const id of [...displayGroupMeshes.keys()].slice(0, -1)) {
+  if (displayGroupsAllInDesign === drawnDesign && drawnDesignIds?.has(newestId)) return;
+  const keep = currentDrawnDesignIds();
+  for (const id of displayGroupMeshes.keys()) {
     if (displayGroupMeshes.size <= DISPLAY_GROUP_MESH_LIMIT) return;
+    if (id === newestId) continue;
     if (!keep.has(id)) displayGroupMeshes.delete(id);
   }
+  if (keep.has(newestId)) displayGroupsAllInDesign = drawnDesign;
 }
 
 /** The groups whose merged body is kept, the oldest first: for tests. */
@@ -287,8 +335,11 @@ export function groupDisplayMeshesKept() {
 export function forgetGroupDisplayMeshes(keepShapes: readonly WorkplaneShape[] = []) {
   const keep = shapeIdsWithin(keepShapes);
   drawnDesign = keepShapes;
+  drawnDesignIdsFor = keepShapes.length ? keepShapes : null;
+  drawnDesignIds = keepShapes.length ? keep : null;
+  displayGroupsAllInDesign = keepShapes.length ? keepShapes : null;
   for (const id of [...pendingGroupMerges.keys()]) if (!keep.has(id)) pendingGroupMerges.delete(id);
-  for (const id of [...displayGroupMeshes.keys()]) if (!keep.has(id) && displayGroupMeshes.delete(id)) groupDisplayChanges += 1;
+  for (const id of [...displayGroupMeshes.keys()]) if (!keep.has(id)) displayGroupMeshes.delete(id);
   if (pendingGroupMerges.size === 0 && groupMergeTimer !== undefined) {
     clearTimeout(groupMergeTimer);
     groupMergeTimer = undefined;
@@ -2804,13 +2855,16 @@ export function shownShapes(state: Pick<ThreeState, "shapeRecords" | "officialSh
 /**
  * Everything outside a body that its signatures read (shapeMaterialSignature, shapeGeometrySignature and what they
  * call): the edge lines, the holes' look, the body shown for its texture, inch rulers, whether the mesh kernel has
- * loaded, the merged group bodies, the fonts' letters and the vases built coarse while their panel is held. Bodies drawn while it was the same need no new look at their signatures.
+ * loaded, the fonts' letters and the vases built coarse while their panel is held. Merged group bodies are checked
+ * per record via `groupDisplayStampOf` so one group merging does not invalidate the rest of the scene. Bodies drawn
+ * while these were the same need no new look at their signatures.
  */
 function drawnSettingsKey() {
-  return `${edgeLineStyle.enabled}|${edgeLineStyle.color}|${strongHoles}|${holeOpacitySetting}|${flushFaces === "flicker"}|${textureLookShapeId}|${rulerInchScale}|${manifoldRevision()}|${groupDisplayChanges}|${fontChangeCount()}|${vaseDraftBuildChangeCount()}`;
+  return `${edgeLineStyle.enabled}|${edgeLineStyle.color}|${strongHoles}|${holeOpacitySetting}|${flushFaces === "flicker"}|${textureLookShapeId}|${rulerInchScale}|${manifoldRevision()}|${fontChangeCount()}|${vaseDraftBuildChangeCount()}`;
 }
 
 const recordDrawnWith = new WeakMap<object, string>();
+const recordGroupDisplay = new WeakMap<object, number | string>();
 const recordDepthRank = new WeakMap<object, number>();
 const activeColorPreview = new WeakMap<ThreeState, ColorPreview | null>();
 const previewedColorIds = new WeakMap<ThreeState, Set<string>>();
@@ -2938,7 +2992,12 @@ export function withColorPreviewSuspended<T>(state: ThreeState | null, run: () =
 
 export function rebuildShapes(...[state, shapes, ...rest]: Parameters<typeof drawShapes>) {
   if (!state) return;
-  drawnDesign = shapes;
+  if (drawnDesign !== shapes) {
+    drawnDesign = shapes;
+    drawnDesignIdsFor = null;
+    drawnDesignIds = null;
+    displayGroupsAllInDesign = null;
+  }
   const drawn: DrawnColors[] = [];
   const asked = new Set<object>();
   drawnColors = drawn;
@@ -3023,7 +3082,8 @@ function drawShapes(
     // size would come out as they are (Antigravity, round 22). A body is never changed in place, only replaced.
     const known = state.shapeRecords.get(shape.id);
     const recolor = Boolean(known && colorsNoLongerSought(known));
-    if (known && known.shape === shape && recordDrawnWith.get(known) === drawnWith && !recolor) {
+    const groupDisplayStamp = groupDisplayStampOf(shape);
+    if (known && known.shape === shape && recordDrawnWith.get(known) === drawnWith && recordGroupDisplay.get(known) === groupDisplayStamp && !recolor) {
       const rankChanged = recordDepthRank.get(known) !== depthRank;
       if (known.selected !== selectedShape || rankChanged) {
         syncShapeObjectAppearance(known.object, shape, selectedShape, "selection", () => {
@@ -3061,6 +3121,7 @@ function drawShapes(
       state.shapeRecords.set(shape.id, record);
       if (colors.length) recordColors.set(record, colors);
       recordDrawnWith.set(record, drawnWith);
+      recordGroupDisplay.set(record, groupDisplayStamp);
       recordDepthRank.set(record, depthRank);
       return;
     }
@@ -3084,6 +3145,7 @@ function drawShapes(
     record.geometrySignature = geometrySignature;
     record.selected = selectedShape;
     recordDrawnWith.set(record, drawnWith);
+    recordGroupDisplay.set(record, groupDisplayStamp);
     recordDepthRank.set(record, depthRank);
   });
 
@@ -3569,6 +3631,7 @@ export function createSelectedGroundFootprint(shape: WorkplaneShape, workplane: 
 
 /** A drawing's key without the number of the kernel it was made with (manifoldRevision): the same for a fresh one. */
 function withoutKernelNumber(key: string) {
+  if (!key.includes("ernel")) return key;
   return key.replace(/([kK]ernel\\*":)\d+/g, (_match, field: string) => `${field}0`);
 }
 
