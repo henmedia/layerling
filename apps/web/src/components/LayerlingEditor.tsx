@@ -20259,7 +20259,7 @@ export function LayerlingEditor({
   }, [commitShapes, rebuildGroupFromParts]);
 
   /** A blend built again over another width, or more or less finely, as one step. */
-  const setBlendNow = useCallback(async (blendId: string, options: BlendBuildOptions, chain?: { projectId: string; fingerprint: string; stopped: boolean }): Promise<{ ok: true; blend: WorkplaneShape } | { ok: false; message: string }> => {
+  const setBlendNow = useCallback(async (blendId: string, options: BlendBuildOptions, chain?: { projectId: string | null; fingerprint: string; stopped: boolean }): Promise<{ ok: true; blend: WorkplaneShape } | { ok: false; message: string }> => {
     const fail = (message: string) => {
       setNotice(message, true);
       return { ok: false as const, message };
@@ -20285,7 +20285,7 @@ export function LayerlingEditor({
     return { ok: true, blend: rebuilt };
   }, [commitShapes, rebuildGroupFromParts]);
   const blendRunRef = useRef<Promise<unknown>>(Promise.resolve());
-  const blendChainRef = useRef<{ projectId: string; fingerprint: string; stopped: boolean } | null>(null);
+  const blendChainRef = useRef<{ projectId: string | null; fingerprint: string; stopped: boolean } | null>(null);
   const setBlend = useCallback((blendId: string, options: BlendBuildOptions) => {
     const projectId = projectInfoRef.current.projectId;
     const fingerprint = projectShapesFingerprint(shapesRef.current);
