@@ -853,7 +853,7 @@ function areaContour(picture: PreparedPicture, area: TraceArea, tolerance: numbe
       for (let y = 0; y < height; y += 1) {
         for (let x = 0; x < width; x += 1) if (inArea[y * width + x]) field[(y + 1) * gridWidth + x + 1] = 1;
       }
-      const rings = simpleFieldRings(softened(field, gridWidth, height + 2), gridWidth, height + 2, 0.5).rings;
+      const rings = fieldRings(softened(field, gridWidth, height + 2), gridWidth, height + 2, 0.5).filter((ring) => ring.length >= 3);
       const outer = contoursFromRings(rings, () => "area").filter((entry) => entry.depth === 0).sort((a, b) => b.area - a.area)[0];
       if (outer) contour = { ...outer, depth: 1, key: `a:${area.id}`, source: "area" };
     }
