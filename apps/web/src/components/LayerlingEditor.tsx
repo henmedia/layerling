@@ -36,6 +36,7 @@ import { arrangeInList, filedAs, filedAsItIs, freeListFolderName, keepListFolder
 import { shapesOfSameColor } from "@/lib/selectSameColor";
 import { useLanguage } from "@/lib/useLanguage";
 import { normalizeLoftMiddles, type LoftMeasures } from "@/lib/loftGeometry";
+import { loneMeasured, measuredOf } from "@/lib/hiddenSelection";
 import { hingePartScope, hingeWorldParts } from "@/lib/hingeParts";
 import { copyViaSelectionField, decodeClipboardPayload, encodeClipboardPayload, LOCAL_CLIPBOARD_LIMIT, newestClipboard, type ClipboardPayload } from "@/lib/clipboardPayload";
 import { bentTubeNaturalDimensions, normalizedBentTubeFields } from "@/lib/bentTubeGeometry";
@@ -79,7 +80,7 @@ import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
 import { cookieCutterFillets, cookieCutterProfiles, normalizeCookieCutterOptions, outlineFromCurves, outlineFromLoops, sampledCurveLoop, unitedFootprint, type CookieCutterOptions, type CurveLoop } from "@/lib/cookieCutter";
 import type { GridfinityLabelTextControls, IconLayerPatch, IconTagControls, ReferenceImageControls, TextLayerPatch } from "@/components/workplane/ShapeInspector";
 import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_REFERENCE_IMAGE_BYTES, newImageSides, referenceImageOpacity, referenceImagePixelDistance, referenceImageShape } from "@/lib/referenceImage";
-import { alignCoordinate, alignedShapesForSelection, middleOnSideAlignmentState } from "@/lib/alignMiddleOnSide";
+import { alignCoordinate, alignReferenceBounds, alignedShapesForSelection, middleOnSideAlignmentState } from "@/lib/alignMiddleOnSide";
 import { effectiveMirrorAnchorId, mirroredShapesForSelection } from "@/lib/mirrorPivot";
 import { regeneratedToolInsertShape, TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertOf, toolInsertShape, toolPhotoSheet } from "@/lib/editorToolInsert";
 import { MAX_PAPER_SIDE, MIN_PAPER_SIDE, PAPER_FORMAT_IDS, normalizePaperFormat, type PaperCorners } from "@/lib/paperPhoto";
@@ -2476,15 +2477,15 @@ function nearestFaceNormal(shape: WorkplaneShape, direction: THREE.Vector3): THR
  * them down onto it together. The same step the "Lay flat" tool takes after a
  * click on a face.
  */
-function laidFlatShapes(shapes: WorkplaneShape[], movable: WorkplaneShape[], normal: { x: number; y: number; z: number }, workplane: PlacementWorkplane): WorkplaneShape[] {
+export function laidFlatShapes(shapes: WorkplaneShape[], movable: WorkplaneShape[], normal: { x: number; y: number; z: number }, workplane: PlacementWorkplane): WorkplaneShape[] {
   const rotation = layFlatRotation(normal, workplane.normal);
   const pivot = movable.length > 1 ? madeToKeep(() => selectionCenterOnWorkplane(movable, workplane)) : null;
   const turned = new Map(movable.map((shape) => [
     shape.id,
     canonicalizeShape(bakeShapeTransformIntoMesh(canonicalizeShape({ ...shape, ...rotatedGeometryShapePatch(shape, rotation, pivot) }))),
   ]));
-  // One translation for the whole selection, so it stays together as it lands.
-  const translation = madeToKeep(() => translationToWorkplaneOfPoints(workplane, (visit) => turned.forEach((shape) => forEachShapeWorldPoint(shape, visit))));
+  // One translation for the whole selection, so it stays together as it lands: what is seen lands, a hidden body goes along.
+  const translation = madeToKeep(() => translationToWorkplaneOfPoints(workplane, (visit) => measuredOf([...turned.values()]).forEach((shape) => forEachShapeWorldPoint(shape, visit))));
   return shapes.map((shape) => {
     const next = turned.get(shape.id);
     if (!next) return shape;
@@ -2655,7 +2656,7 @@ function bottomOfShapes(shapes: readonly WorkplaneShape[]) {
   return measuredShapesExtent(shapes, new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(), true).min.y;
 }
 
-function alignmentStatuses(selection: WorkplaneShape[], anchorId: string | null, axes: AlignAxes | null = null, scene: readonly WorkplaneShape[] = selection): AlignHandleStatus[] {
+export function alignmentStatuses(selection: WorkplaneShape[], anchorId: string | null, axes: AlignAxes | null = null, scene: readonly WorkplaneShape[] = selection): AlignHandleStatus[] {
   if (selection.length < 2) {
     return [];
   }
@@ -2663,7 +2664,7 @@ function alignmentStatuses(selection: WorkplaneShape[], anchorId: string | null,
   const boundsById = new Map(selection.map((shape) => [shape.id, alignBounds(shape, axes)]));
   const naturalById = new Map(selection.map((shape) => [shape.id, alignNaturalCenter(shape)]));
   const anchorBounds = anchorId ? boundsById.get(anchorId) ?? null : null;
-  const referenceBounds = anchorBounds ?? boundsForCuboids(Array.from(boundsById.values()));
+  const referenceBounds = anchorBounds ?? alignReferenceBounds(selection, boundsById);
   const referenceNatural = anchorBounds && anchorId ? naturalById.get(anchorId) ?? null : null;
 
   return ALIGN_AXES.flatMap((axis) =>
@@ -5859,7 +5860,7 @@ export function LayerlingEditor({
     () => {
       if (effectiveAlignAnchorId !== ALIGN_PLATE_ID) return selectedShapes;
       // The plate the parts stand on, not always the first one.
-      const plate = plateOfShapes(workspaceSettings, selectedShapes);
+      const plate = plateOfShapes(workspaceSettings, measuredOf(selectedShapes));
       return [...selectedShapes, alignPlateShape(workspaceSettings.width, workspaceSettings.depth, plateCenterX(workspaceSettings, plate), plateCenterZ(workspaceSettings, plate))];
     },
     [effectiveAlignAnchorId, selectedShapes, workspaceSettings],
@@ -5871,7 +5872,7 @@ export function LayerlingEditor({
   const alignFrameBounds = useMemo(() => {
     if (!alignMode || !alignAxes || selectedShapes.length < 2) return null;
     const anchor = effectiveAlignAnchorId ? alignSelection.find((shape) => shape.id === effectiveAlignAnchorId) : null;
-    return measuredForView(() => boundsForCuboids((anchor ? [anchor] : selectedShapes).map((shape) => alignBounds(shape, alignAxes))));
+    return measuredForView(() => boundsForCuboids((anchor ? [anchor] : measuredOf(selectedShapes)).map((shape) => alignBounds(shape, alignAxes))));
   }, [alignAxes, alignMode, alignSelection, effectiveAlignAnchorId, selectedShapes]);
   // The copies a pattern would add, shown on the workplane until "Create".
   const arrayPreview = useMemo(
@@ -6345,20 +6346,25 @@ export function LayerlingEditor({
   }, [alignAnchorId, layFlatPickMode, mirrorAnchorId, selectedIds, selectedShapes]);
 
   const selectionKey = selectedIds.join("|");
-  // One body selected: the pivot it carries. Several: the one set for them.
-  const ownPivotShape = selectedShapes.length === 1 ? selectedShapes[0] : null;
+  // One body selected, or seen beside hidden ones: the pivot it carries. Several: the one set for them.
+  const ownPivotShape = loneMeasured(selectedShapes);
   const ownRotationPivot = useMemo(() => (ownPivotShape ? shapePivotWorld(ownPivotShape) : null), [ownPivotShape]);
-  const activeRotationPivot = ownPivotShape
-    ? ownRotationPivot
-    : rotationPivot?.selectionKey === selectionKey ? rotationPivot.point : null;
+  const activeRotationPivot = ownRotationPivot ?? (rotationPivot?.selectionKey === selectionKey ? rotationPivot.point : null);
   useEffect(() => {
     if (rotationPivot && rotationPivot.selectionKey !== selectionKey) setRotationPivot(null);
   }, [rotationPivot, selectionKey]);
 
   /** Numbers for the pivot of several bodies. A field left late, once the selection has changed or the pivot is off, sets none. */
   const moveSelectionPivot = useCallback((change: Partial<PivotPoint>) => {
+    if (ownPivotShape && selectedIdsRef.current.join("|") !== selectionKey) return;
+    const own = ownPivotShape ? shapesRef.current.find((shape) => shape.id === ownPivotShape.id) : undefined;
+    const at = own ? shapePivotWorld(own) : null;
+    if (own && at) {
+      writeOwnPivotRef.current(own.id, shapePivotFromWorld(own, { ...at, ...change }));
+      return;
+    }
     setRotationPivot((current) => (current && current.selectionKey === selectionKey ? { ...current, point: { ...current.point, ...change } } : current));
-  }, [selectionKey]);
+  }, [ownPivotShape, selectionKey]);
 
   const toggleRotationPivot = useCallback(() => {
     if (pivotPickMode) {
@@ -6367,8 +6373,8 @@ export function LayerlingEditor({
       return;
     }
     if (activeRotationPivot) {
-      if (ownPivotShape) writeOwnPivotRef.current(ownPivotShape.id, undefined);
-      else setRotationPivot(null);
+      if (ownPivotShape && ownRotationPivot) writeOwnPivotRef.current(ownPivotShape.id, undefined);
+      setRotationPivot(null);
       setNotice(t("status.pivotCleared"));
       return;
     }
@@ -6380,7 +6386,7 @@ export function LayerlingEditor({
     closeConflictingTools("pivot");
     setPivotPickMode(true);
     setNotice(t("status.pivotPickStart"));
-  }, [closeConflictingTools, refuseLockedSelection, activeRotationPivot, hasSelection, ownPivotShape, pivotPickMode]);
+  }, [closeConflictingTools, refuseLockedSelection, activeRotationPivot, hasSelection, ownPivotShape, ownRotationPivot, pivotPickMode]);
 
   // A pattern belongs to the selection it was opened for, and so does scaling by percent.
   useEffect(() => {
@@ -16715,9 +16721,7 @@ export function LayerlingEditor({
     // Alt+D drops the selection as one piece, so the parts keep their heights to each other, as grouping, dropping and
     // ungrouping did before (Discussion #1509); D drops every part on its own.
     const shared = modifiers?.together === true
-      ? madeToKeep(() => translationToWorkplaneOfPoints(placementWorkplane, (visit) => shapes.forEach((shape) => {
-        if (selected.has(shape.id) && !shape.locked) forEachShapeWorldPoint(shape, visit);
-      }), top))
+      ? madeToKeep(() => translationToWorkplaneOfPoints(placementWorkplane, (visit) => measuredOf(shapes.filter((shape) => selected.has(shape.id) && !shape.locked)).forEach((shape) => forEachShapeWorldPoint(shape, visit)), top))
       : null;
     commitShapes(
       shapes.map((shape) => {
@@ -18987,7 +18991,7 @@ export function LayerlingEditor({
     const workplane = placementWorkplaneRef.current;
     if (!placementWorkplaneIsBase(workplane)) {
       // On a face the middle is the point picked with W, and the move runs along that face (#805).
-      const shift = faceWorkplaneCenteringShift(workplaneFootprintBounds(movable, workplane), workplane.xAxis, workplane.zAxis);
+      const shift = faceWorkplaneCenteringShift(workplaneFootprintBounds(measuredOf(movable), workplane), workplane.xAxis, workplane.zAxis);
       if (!shift) {
         setNotice(t("status.nothingMeasurable"));
         return;
@@ -19007,7 +19011,7 @@ export function LayerlingEditor({
       return;
     }
     // With several build plates the middle is that of the plate the selection stands on, not always the first one.
-    const selectionBounds = madeToKeep(() => boundsForShapes(movable));
+    const selectionBounds = madeToKeep(() => boundsForShapes(measuredOf(movable)));
     const plates = workspaceSettingsRef.current;
     const plateUnder = Number.isFinite(selectionBounds.minX + selectionBounds.maxX + selectionBounds.minZ + selectionBounds.maxZ)
       ? plateIndexAt(plates, (selectionBounds.minX + selectionBounds.maxX) / 2, (selectionBounds.minZ + selectionBounds.maxZ) / 2)
@@ -25377,8 +25381,8 @@ export function LayerlingEditor({
         if (params.normal !== undefined && params.normal !== null && !(Array.isArray(params.normal) && params.normal.length === 3 && params.normal.every((value) => typeof value === "number" && Number.isFinite(value)))) {
           throw new Error("lay_flat normal must be [x, y, z]");
         }
-        const referenceId = typeof params.referenceId === "string" ? params.referenceId : movable[0].id;
-        const reference = movable.find((shape) => shape.id === referenceId) ?? movable[0];
+        const referenceId = typeof params.referenceId === "string" ? params.referenceId : measuredOf(movable)[0].id;
+        const reference = movable.find((shape) => shape.id === referenceId) ?? measuredOf(movable)[0];
         const side = typeof params.face === "string" && params.face in LAY_FLAT_SIDES ? params.face as LayFlatSide : null;
         const rawNormal = Array.isArray(params.normal) ? params.normal : null;
         let direction: THREE.Vector3 | null = null;
@@ -25430,7 +25434,7 @@ export function LayerlingEditor({
           const reach = meshReachAlong(madeToKeep(() => meshForShape(target)), normal as THREE.Vector3);
           point = center.clone().addScaledVector(normal, reach - center.dot(normal));
         }
-        const patches = carriedOntoFace(all, [...ids], { point, normal }, movable[0].id);
+        const patches = carriedOntoFace(all, [...ids], { point, normal }, measuredOf(movable)[0].id);
         const nextShapes = all.map((shape) => {
           const patch = patches.get(shape.id);
           return patch ? canonicalizeShape({ ...shape, ...patch }) : shape;
@@ -26221,7 +26225,7 @@ export function LayerlingEditor({
         const anchorId = effectiveAlignmentAnchorId(selectedForAlign, requestedAnchorId);
         if (anchorId === ALIGN_PLATE_ID) {
           const workspace = workspaceSettingsRef.current;
-          const plate = plateOfShapes(workspace, selectedForAlign);
+          const plate = plateOfShapes(workspace, measuredOf(selectedForAlign));
           selectedForAlign.push(alignPlateShape(workspace.width, workspace.depth, plateCenterX(workspace, plate), plateCenterZ(workspace, plate)));
         }
         if (params.mode === "spread") {

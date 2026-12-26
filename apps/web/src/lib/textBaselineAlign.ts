@@ -1,5 +1,6 @@
 import { roundedAlignedValue } from "@/lib/alignRounding";
 import { shapePlacementOf } from "@/lib/editorMeshCore";
+import { measuredOf } from "@/lib/hiddenSelection";
 import { textBaselineZ } from "@/lib/nameTag";
 import { cleanNearZero, shapeWithParametricSource } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -73,7 +74,7 @@ export type BaselineAlignResult = {
 export function textsOnOneBaseline(shapes: WorkplaneShape[], selectedIds: readonly string[], anchorId: string | null = null): BaselineAlignResult {
   const byId = new Map(shapes.map((shape) => [shape.id, shape]));
   const texts = selectedIds.map((id) => byId.get(id)).filter((shape): shape is WorkplaneShape => Boolean(shape && textHasBaseline(shape)));
-  const reference = texts.find((shape) => shape.id === anchorId) ?? texts.find((shape) => shape.locked) ?? texts[0];
+  const reference = texts.find((shape) => shape.id === anchorId) ?? texts.find((shape) => shape.locked) ?? measuredOf(texts)[0];
   const base = reference && texts.length > 1 ? baselineOf(reference) : null;
   if (!reference || !base) return { nextShapes: shapes, moved: 0, skipped: 0, referenceId: null };
   const places = new Map<string, Pick<WorkplaneShape, "x" | "z" | "elevation">>();

@@ -196,7 +196,9 @@ import { lidPreviewBounds, syncLidPreviewOverlay, syncStretchPreviewOverlay, typ
 import { EMPTY_PROTRACTOR, pickProtractorFace, protractorPointCount, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, pruneProtractorModel, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
 import { tapeAttachmentFromWorld, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, pickTapeSelectionFirst, tapeArcCentres, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, tapeElementOf, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
 export type { LayFlatPick } from "@/components/workplane/viewportPicking";
-import { MIN_ELEVATION, MAX_ELEVATION, bulgeHandlePatch, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, heightDragHasNewHeight, heightPatchesKeepingCenter, heightResizeLandedFaceY, patchKeepingFaceAcrossHeight, snapResizeSides, snapValue, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchKeepingWorldCenterWhenResized, diameterKeepsAxis, turnedLengthKeepingBottom, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleSelectionItems, resizeKeepingProportionsFromHeight } from "./workplane/viewportResize";
+import { companionItems, liftedPatches, movingItems, slidPatches, transformDragItem, turnedPatches, typedTurnCompanions } from "@/components/workplane/transformPatches";
+import { hiddenCompanions, measuredOf } from "@/lib/hiddenSelection";
+import { MIN_ELEVATION, MAX_ELEVATION, bulgeHandlePatch, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, heightDragHasNewHeight, heightPatchesKeepingCenter, heightResizeLandedFaceY, patchKeepingFaceAcrossHeight, snapResizeSides, snapValue, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchKeepingWorldCenterWhenResized, diameterKeepsAxis, turnedLengthKeepingBottom, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleCompanions, companionHeights, companionsOfLoneResize, companionsOfTypedSize, scaleSelectionItems, resizeKeepingProportionsFromHeight } from "./workplane/viewportResize";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
@@ -2137,7 +2139,7 @@ function moveDimensionAnchorForCamera(state: ThreeState, frame: SelectionFrame) 
  */
 function liftMoveDimensionSession(
   state: ThreeState,
-  transform: { selectionFrame: SelectionFrame; items: Array<{ id: string; startShape: WorkplaneShape; startCenter: THREE.Vector3 }> },
+  transform: Pick<TransformDragState, "selectionFrame" | "items" | "companions">,
   axis: THREE.Vector3,
 ): MoveDimensionSession {
   const frame = transform.selectionFrame;
@@ -2157,7 +2159,7 @@ function liftMoveDimensionSession(
       axis: { x: axis.x, y: axis.y, z: axis.z },
       delta: 0,
       side: { x: frame.center.x, y: start.y, z: frame.center.z },
-      items: transform.items.map((item) => ({
+      items: movingItems(transform).map((item) => ({
         id: item.id,
         centerX: item.startCenter.x,
         centerY: item.startCenter.y,
@@ -2417,7 +2419,7 @@ function signedAngleAroundAxis(start: THREE.Vector3, current: THREE.Vector3, axi
  * A width and/or depth typed for a whole selection (#259): the selection's frame becomes that size,
  * as when its handle is dragged, from the corner opposite the one that was pressed.
  */
-function resizeSelectionToSizes(
+export function resizeSelectionToSizes(
   frame: SelectionFrame,
   items: TransformDragItem[],
   sizes: { width?: number; depth?: number },
@@ -2425,6 +2427,7 @@ function resizeSelectionToSizes(
   maxSize: number,
   uniformScale = 1,
   heightAnchorY = selectionWorldYBounds(frame).min,
+  companions: TransformDragItem[] = [],
 ) {
   const axisSize = (current: number, size: number | undefined) => (
     size === undefined ? { size: current, scale: 1 } : { size, scale: size / Math.max(MIN_SHAPE_SIZE, current) }
@@ -2433,7 +2436,10 @@ function resizeSelectionToSizes(
   const nextZ = axisSize(frame.depth, sizes.depth);
   const activeSigns = { x: sizes.width === undefined ? 0 : signs.x, z: sizes.depth === undefined ? 0 : signs.z };
   const nextCenter = resizeCenterFromAnchor(frame, resizeAnchorPointForFrame(frame, activeSigns), activeSigns, nextX.size, nextZ.size);
-  return scaleSelectionItems(frame, items, nextX, nextZ, uniformScale, nextCenter, heightAnchorY, 0, maxSize);
+  return [
+    ...scaleSelectionItems(frame, items, nextX, nextZ, uniformScale, nextCenter, heightAnchorY, 0, maxSize),
+    ...scaleCompanions(frame, companions, nextX, nextZ, uniformScale, nextCenter, heightAnchorY),
+  ];
 }
 
 /**
@@ -2930,7 +2936,7 @@ export function WorkplaneViewport({
   const rulerDimensionEditedRef = useRef(false);
   const [rulerDuplicatePreview, setRulerDuplicatePreview] = useState<{ x: number; y: number; label: string } | null>(null);
   const [rulerDuplicateEditing, setRulerDuplicateEditing] = useState<{ rulerId: string; shapeId: string; baseAlong: number; x: number; y: number; value: string } | null>(null);
-  const [rulerCoordinateEditing, setRulerCoordinateEditing] = useState<{ rulerId: string; shapeIds: string[]; axis: "x" | "z" | "elevation"; x: number; y: number; value: string } | null>(null);
+  const [rulerCoordinateEditing, setRulerCoordinateEditing] = useState<{ rulerId: string; shapeIds: string[]; alongIds: string[]; axis: "x" | "z" | "elevation"; x: number; y: number; value: string } | null>(null);
   const rulerCoordinateEditedRef = useRef(false);
   const [tapeLengthEditing, setTapeLengthEditing] = useState<{ segmentId: string; x: number; y: number; length: string; axes: Array<{ axis: TapeAxis; text: string }> } | null>(null);
   const [noteOverlay, setNoteOverlay] = useState<NoteOverlayState | null>(null);
@@ -4156,7 +4162,7 @@ export function WorkplaneViewport({
           if (!frame) return;
           const session = liftMoveDimensionSession(
             state,
-            { selectionFrame: frame, items: starts.map((entry) => ({ id: entry.id, startShape: entry, startCenter: shapeCenter(entry) })) },
+            { selectionFrame: frame, items: starts.map(transformDragItem) },
             axis,
           );
           session.active = false;
@@ -7051,12 +7057,8 @@ export function WorkplaneViewport({
         items: frame.ids
           .map((id) => shapesRef.current.find((entry) => entry.id === id))
           .filter((entry): entry is WorkplaneShape => Boolean(entry))
-          .map((entry) => ({
-            id: entry.id,
-            startShape: { ...entry },
-            startCenter: shapeCenter(entry),
-            startQuaternion: quaternionForShape(entry),
-          })),
+          .map(transformDragItem),
+        companions: companionItems(shapesRef.current, ids),
         selectionFrame: frame,
         startScreenAngle: rotationCenter ? screenAngle(localClientX, localClientY, rotationCenter) : 0,
         startClientX: event.clientX,
@@ -7118,10 +7120,7 @@ export function WorkplaneViewport({
           planeY: anchor.y,
           deltaX: 0,
           deltaZ: 0,
-          items: frame.ids.flatMap((id) => {
-            const entry = shapesRef.current.find((candidate) => candidate.id === id);
-            return entry ? [{ id, startX: entry.x, startZ: entry.z }] : [];
-          }),
+          items: movingItems(transformRef.current).map(({ id, startShape }) => ({ id, startX: startShape.x, startZ: startShape.z })),
         };
       }
       if (state) {
@@ -7449,13 +7448,14 @@ export function WorkplaneViewport({
             ? resizeKeepingProportionsFromHeight(
                 transform.items, transform.selectionFrame, nextFrameHeight, resizingFromBottom, maxHeight,
                 Math.max(...transform.items.map((item) => handleDimensionLimit(workspaceRef.current, item.startShape.kind, 260, "across", Math.max(transform.selectionFrame.width, transform.selectionFrame.depth, transform.selectionFrame.height)))),
+                transform.companions,
               )
             : null;
           const patches = kept ?? transform.items.map((item) => ({
             id: item.id,
             patch: resizeShapeAlongFrameNormal(item.startShape, transform.selectionFrame, nextFrameHeight, resizingFromBottom, transform.items.length === 1),
-          }));
-          const finalPatches = centred ? heightPatchesKeepingCenter(transform.items, transform.selectionFrame, patches, placementWorkplaneRef.current) : patches;
+          })).concat(companionHeights(transform, nextFrameHeight, resizingFromBottom));
+          const finalPatches = centred ? heightPatchesKeepingCenter(movingItems(transform), transform.selectionFrame, patches, placementWorkplaneRef.current) : patches;
           transform.lastHeightLandedFace = transform.heightResizeSnap && workspaceRef.current.objectSnap && !proportionLockRef.current
             ? heightResizeLandedFaceY(transform.items, finalPatches, nextFrameHeight, resizingFromBottom, Math.sign(transform.selectionFrame.yAxis.y))
             : null;
@@ -7513,20 +7513,9 @@ export function WorkplaneViewport({
         }
         // The wheel's fine steps go on top of the grid and the height snap.
         delta += nudge;
-        let liftElevationClamped = false;
-        updateShapeBatch(transform.items.map((item, index) => {
-          const nextCenter = item.startCenter.clone().addScaledVector(axis, delta);
-          const rawElevation = nextCenter.y - item.startShape.height / 2;
-          const clampedElevation = clamp(rawElevation, MIN_ELEVATION, MAX_ELEVATION);
-          if (Math.abs(clampedElevation - rawElevation) > 1e-6) liftElevationClamped = true;
-          const place = {
-            x: cleanNearZero(nextCenter.x, 0.0005),
-            z: cleanNearZero(nextCenter.z, 0.0005),
-            elevation: cleanNearZero(clampedElevation, 0.0005),
-          };
-          if (index === 0 && transform.duplicate) transform.duplicate.last = place;
-          return { id: item.id, patch: place };
-        }));
+        const { changes, clamped: liftElevationClamped } = liftedPatches(transform, axis, delta);
+        if (transform.duplicate) transform.duplicate.last = changes[0]?.patch;
+        updateShapeBatch(changes);
         if (state && !transform.alongShape && Math.abs(axis.y) > 0.999 && (workspaceRef.current.objectSnap || transform.liftHeightSnap)) {
           const landed = workspaceRef.current.objectSnap && liftSnapped && Math.abs(nudge) < 1e-6 && !liftElevationClamped;
           syncHeightSnapGuides(state, landed && detailRef.current.snapGuides ? liftGuides : [], workspaceRef.current.snapHighlight);
@@ -7589,19 +7578,11 @@ export function WorkplaneViewport({
           syncObjectSnapGuides(state, detailRef.current.snapGuides ? guides : [], snap.guideY + 0.06, undefined, workspaceRef.current.snapHighlight);
         }
         delta += nudge;
-        // On a flat workplane the height is not touched, so it does not pick up a rounding rest.
-        const rises = Math.abs(axis.y) > 1e-9;
-        updateShapeBatch(transform.items.map((item, index) => {
-          const nextCenter = item.startCenter.clone().addScaledVector(axis, delta);
-          const elevation = rises
-            ? cleanNearZero(clamp(nextCenter.y - item.startShape.height / 2, MIN_ELEVATION, MAX_ELEVATION), 0.0005)
-            : undefined;
-          const place = { x: cleanNearZero(nextCenter.x, 0.0005), z: cleanNearZero(nextCenter.z, 0.0005) };
-          if (index === 0 && transform.duplicate) {
-            transform.duplicate.last = { ...place, elevation: elevation ?? item.startShape.elevation ?? 0 };
-          }
-          return { id: item.id, patch: elevation === undefined ? place : { ...place, elevation } };
-        }));
+        const changes = slidPatches(transform, axis, delta);
+        if (transform.duplicate) {
+          transform.duplicate.last = { ...changes[0].patch, elevation: changes[0].patch.elevation ?? transform.items[0].startShape.elevation ?? 0 };
+        }
+        updateShapeBatch(changes);
         const session = moveDimensionSessionRef.current;
         if (state && session && !session.lift && !session.keyboard) {
           session.deltaX = axis.x * delta;
@@ -7658,6 +7639,8 @@ export function WorkplaneViewport({
         if (transform.items.length === 1) {
           const next = resizeShapeFromFrameHandle(transform, worldPoint, transform.handleKey, shiftKey || proportionLockRef.current, altKey, step, maxSize, freeAxes, proportionLockRef.current);
           onUpdateShape(transform.id, next);
+          const along = companionsOfLoneResize(transform, next, placementWorkplaneRef.current);
+          if (along.length) updateShapeBatch(along);
         } else {
           updateShapeBatch(resizeSelectionFromHandle(transform, worldPoint, transform.handleKey, shiftKey || proportionLockRef.current, altKey, step, maxSize, freeAxes, proportionLockRef.current));
         }
@@ -7744,28 +7727,10 @@ export function WorkplaneViewport({
         });
       }
       if (transform.duplicate && Math.abs(delta) <= 0.0005) transform.duplicate.rotated = undefined;
-      updateShapeBatch(transform.items.map((item) => {
-        const nextQuaternion = rotationDelta.clone().multiply(item.startQuaternion);
-        const patch: Partial<WorkplaneShape> = rotationPatchFromQuaternion(nextQuaternion);
-        if (transform.customPivot) {
-          // Around a chosen pivot the point is precision: snapping the centre
-          // to the grid would pull the pipe end off the axis it was set on.
-          const nextCenter = pivot.clone().add(item.startCenter.clone().sub(pivot).applyQuaternion(rotationDelta));
-          patch.x = nextCenter.x;
-          patch.z = nextCenter.z;
-          patch.elevation = nextCenter.y - item.startShape.height / 2;
-        } else if (transform.items.length > 1) {
-          const nextCenter = pivot.clone().add(item.startCenter.clone().sub(pivot).applyQuaternion(rotationDelta));
-          // A group turns rigidly (#763): no grid snap and no workplane limit on the
-          // centres, or the bodies near the edge stop while the rest keep going.
-          patch.x = nextCenter.x;
-          patch.z = nextCenter.z;
-          patch.elevation = clamp(nextCenter.y - item.startShape.height / 2, MIN_ELEVATION, MAX_ELEVATION);
-        }
-        // A turn that ends back at 0° makes no copy, as a body drag that ends where it began (#2403).
-        if (transform.duplicate && Math.abs(delta) > 0.0005) (transform.duplicate.rotated ??= {})[item.id] = patch;
-        return { id: item.id, patch };
-      }));
+      const changes = turnedPatches(transform, rotationDelta, pivot);
+      // A turn that ends back at 0° makes no copy, as a body drag that ends where it began (#2403).
+      if (transform.duplicate && Math.abs(delta) > 0.0005) transform.duplicate.rotated = Object.fromEntries(changes.map(({ id, patch }) => [id, patch]));
+      updateShapeBatch(changes);
       return true;
     },
     [onUpdateShape, toPlanePoint, toRawPlanePoint, updateShapeBatch],
@@ -7846,7 +7811,7 @@ export function WorkplaneViewport({
       // Without a turn left the shapes already stand as they began, so nothing is written back: a full write
       // would rebuild a sketch body or be refused on a locked shape.
       if (rotated && Object.keys(rotated).length > 0 && onDuplicateShapesRotated) {
-        onDuplicateShapesRotated(transform.items.map((item) => item.startShape), rotated);
+        onDuplicateShapesRotated(movingItems(transform).map((item) => item.startShape), rotated);
       }
       return;
     }
@@ -7858,16 +7823,16 @@ export function WorkplaneViewport({
     const delta = first && last
       ? { dx: last.x - first.startShape.x, dz: last.z - first.startShape.z, delevation: last.elevation - (first.startShape.elevation ?? 0) }
       : null;
-    const origins = Object.fromEntries(transform.items.map((item) => [
+    const origins = Object.fromEntries(movingItems(transform).map((item) => [
       item.id,
       { x: item.startShape.x, z: item.startShape.z, elevation: item.startShape.elevation ?? 0 },
     ]));
     if (delta && onDuplicateShapesMoved && (delta.dx !== 0 || delta.dz !== 0 || delta.delevation !== 0)) {
-      onDuplicateShapesMoved(transform.ids, delta, origins);
+      onDuplicateShapesMoved(movingItems(transform).map((item) => item.id), delta, origins);
       return;
     }
     // Back where it started: no copy, and the shapes stand where they were.
-    transform.items.forEach((item) => onUpdateShape(item.id, origins[item.id]));
+    movingItems(transform).forEach((item) => onUpdateShape(item.id, origins[item.id]));
   }, [clearMoveDimensions, onDuplicateShapesMoved, onDuplicateShapesRotated, onUpdateShape]);
 
   const finishTransform = useCallback((event: ReactPointerEvent<Element>) => {
@@ -7895,7 +7860,7 @@ export function WorkplaneViewport({
       return;
     }
     // A turn with Alt is made on the copies, which the editor bakes itself (#2403).
-    const bakeRotatedShapes = transform.kind === "rotate" && transform.hasMoved && !transform.duplicate ? transform.ids : [];
+    const bakeRotatedShapes = transform.kind === "rotate" && transform.hasMoved && !transform.duplicate ? movingItems(transform).map((item) => item.id) : [];
     settleTransformDuplicate(transform);
     if (transform.kind === "lift") {
       setPinnedMeasureKey(getElevationMeasureKey(transformOverlayRef.current));
@@ -7948,11 +7913,19 @@ export function WorkplaneViewport({
     return (markFrame && sizeFrame ? ownSideForMark(markFrame, sizeFrame, markAxis)?.axis : null) ?? markAxis;
   }, []);
 
+  // The selected bodies the sizes on screen belong to: the visible ones, however many hidden ones are selected with them.
+  const sizedBodies = useCallback(() => measuredOf(selectedIdsRef.current.flatMap((id) => shapesRef.current.find((entry) => entry.id === id) ?? [])), []);
+  // The body whose held edge a size box remembers.
+  const resizeAnchorId = useCallback(() => {
+    const sized = sizedBodies();
+    return sized.length === 1 ? sized[0].id : selectedIdsRef.current[0];
+  }, [sizedBodies]);
+
   // The calculation a box was last set from (#180), while it still gives the body's size; the
   // box then opens on the formula instead of the number, as the Properties field does.
   const formulaForDimensionMark = useCallback((mark: DimensionMark): string | undefined => {
     if (mark.axis !== "width" && mark.axis !== "depth" && mark.axis !== "height") return undefined;
-    const shape = shapesRef.current.find((entry) => entry.id === selectedIdsRef.current[0]);
+    const shape = sizedBodies()[0];
     if (!shape) return undefined;
     // The field the mark sets on a body turned on its side or laid flat is one of its own sides, as the size is.
     const axis = ownAxisForMark(shape, mark.axis);
@@ -7961,7 +7934,7 @@ export function WorkplaneViewport({
     const frame = selectionFrameForShapes([shape], [shape.id]);
     const extent = axis === "width" ? frame?.width ?? shapeWidth(shape) : axis === "depth" ? frame?.depth ?? shapeDepth(shape) : frame?.height ?? shape.height;
     return formulaMatchesMillimeters(formula, extent, parseMeasureMm) ? formula : undefined;
-  }, [ownAxisForMark]);
+  }, [ownAxisForMark, sizedBodies]);
 
   // Whether the framing square counts this size to the middle of the body: typing it then grows the body to both sides.
   const rulerCountsToMiddle = useCallback((axis: string) => {
@@ -7972,11 +7945,11 @@ export function WorkplaneViewport({
 
   // The calculation the lone selected body's height above the plate was set from (#180), if it still holds.
   const elevationFormulaFor = useCallback((elevation: number): string | undefined => {
-    if (selectedIdsRef.current.length !== 1) return undefined;
-    const shape = shapesRef.current.find((entry) => entry.id === selectedIdsRef.current[0]);
-    const formula = shape?.formulas?.[DIMENSION_FORMULA_FIELDS.elevation];
+    const sized = sizedBodies();
+    if (sized.length !== 1) return undefined;
+    const formula = sized[0].formulas?.[DIMENSION_FORMULA_FIELDS.elevation];
     return formulaMatchesMillimeters(formula, elevation, parseMeasureMm) ? formula : undefined;
-  }, []);
+  }, [sizedBodies]);
 
   // The selection's height above the plate as the lift arrow measures it, unrounded; null with nothing selected.
   const currentLiftElevation = useCallback((): number | null => {
@@ -7986,7 +7959,7 @@ export function WorkplaneViewport({
   }, []);
 
   const beginDimensionEdit = useCallback((mark: DimensionMark) => {
-    const id = selectedIdsRef.current[0];
+    const id = resizeAnchorId();
     const isCornerRulerMidpoint = rulerCountsToMiddle(mark.axis);
     if (id && (mark.axis === "width" || mark.axis === "depth" || mark.axis === "height") && !isCornerRulerMidpoint) {
       rememberResizeAnchor(id, mark.axis === "height" ? "height" : "scale", mark.handleKey);
@@ -8000,7 +7973,7 @@ export function WorkplaneViewport({
     const value = formula ?? mark.label;
     dimensionEditedRef.current = false;
     setEditingDimension({ key: mark.key, axis: mark.axis, x: mark.labelX, y: mark.labelY, label: mark.label, value, original: value });
-  }, [currentLiftElevation, elevationFormulaFor, formulaForDimensionMark, rememberResizeAnchor]);
+  }, [currentLiftElevation, elevationFormulaFor, formulaForDimensionMark, rememberResizeAnchor, resizeAnchorId]);
 
   const beginLiftEdit = useCallback((handleKey: string, x: number, y: number) => {
     if (suppressNextLiftEditRef.current) {
@@ -8173,6 +8146,8 @@ export function WorkplaneViewport({
       .map((id) => shapesRef.current.find((entry) => entry.id === id))
       .filter((entry): entry is WorkplaneShape => Boolean(entry))
       .map((entry) => ({ id: entry.id, startShape: { ...entry }, startCenter: shapeCenter(entry), startQuaternion: quaternionForShape(entry) }));
+    // Hidden bodies of the selection grow by the same factors, but the limits go by the visible ones.
+    const companions = companionItems(shapesRef.current, ids);
     const anchor = lastResizeAnchorRef.current?.shapeId === ids[0] ? lastResizeAnchorRef.current : null;
     const workspace = workspaceRef.current;
     const across = Math.max(frame.width, frame.depth, frame.height);
@@ -8199,16 +8174,29 @@ export function WorkplaneViewport({
       const uniformScale = height !== undefined ? height / Math.max(MIN_SHAPE_SIZE, frame.height) : 1;
       const yBounds = selectionWorldYBounds(frame);
       const heightAnchorY = aroundCenter ? (yBounds.min + yBounds.max) / 2 : anchor?.pressedY === "bottom" ? yBounds.max : yBounds.min;
-      patches.push(...resizeSelectionToSizes(frame, items, sizes, signs, maxSize, uniformScale, heightAnchorY));
+      patches.push(...resizeSelectionToSizes(frame, items, sizes, signs, maxSize, uniformScale, heightAnchorY, companions));
     } else if (height !== undefined) {
       const fromBottom = anchor?.pressedY === "bottom";
-      const heightPatches = items.map((item) => ({ id: item.id, patch: resizeShapeAlongFrameNormal(item.startShape, frame, height as number, fromBottom) }));
-      patches.push(...(aroundCenter ? heightPatchesKeepingCenter(items, frame, heightPatches, placementWorkplaneRef.current) : heightPatches));
+      const heightPatches = [...items, ...companions].map((item) => ({ id: item.id, patch: resizeShapeAlongFrameNormal(item.startShape, frame, height as number, fromBottom) }));
+      patches.push(...(aroundCenter ? heightPatchesKeepingCenter([...items, ...companions], frame, heightPatches, placementWorkplaneRef.current) : heightPatches));
     }
     // One change for all of them: outside an interaction each update starts from the shapes as they
     // were, so the second body's patch would overwrite the first's.
     onInteractionActiveChange?.(true);
     patches.forEach(({ id, patch }) => onUpdateShape(id, patch));
+    onInteractionActiveChange?.(false);
+  }, [onInteractionActiveChange, onUpdateShape]);
+
+  /** A size typed at the one visible body; hidden ones of the selection grow by what became of it, in the same step. */
+  const applyLoneTypedSize = useCallback((shape: WorkplaneShape, patch: Partial<WorkplaneShape>) => {
+    const along = companionsOfTypedSize(shape, patch, companionItems(shapesRef.current, selectedIdsRef.current), placementWorkplaneRef.current);
+    if (along.length === 0) {
+      onUpdateShape(shape.id, patch);
+      return;
+    }
+    onInteractionActiveChange?.(true);
+    onUpdateShape(shape.id, patch);
+    along.forEach((entry) => onUpdateShape(entry.id, entry.patch));
     onInteractionActiveChange?.(false);
   }, [onInteractionActiveChange, onUpdateShape]);
 
@@ -8222,8 +8210,8 @@ export function WorkplaneViewport({
     const edit = editingDimension;
     const edited = dimensionEditedRef.current;
     dimensionEditedRef.current = false;
-    const id = selectedIdsRef.current[0];
-    const shape = shapesRef.current.find((entry) => entry.id === id);
+    const sized = sizedBodies();
+    const shape = sized[0];
     if (!edit || !shape) {
       setEditingDimension(null);
       return;
@@ -8253,7 +8241,7 @@ export function WorkplaneViewport({
           const selectedShape = shapesRef.current.find((entry) => entry.id === selectedId);
           if (selectedShape) {
             const nextCenter = shapeCenter(selectedShape).addScaledVector(axis, delta);
-            const formula = selectedIdsRef.current.length === 1 ? formulaToRemember(edit.value) : null;
+            const formula = sized.length === 1 && selectedId === shape.id ? formulaToRemember(edit.value) : null;
             onUpdateShape(selectedId, {
               x: cleanNearZero(nextCenter.x, 0.0005),
               z: cleanNearZero(nextCenter.z, 0.0005),
@@ -8268,16 +8256,17 @@ export function WorkplaneViewport({
       setPinnedMeasureKey(null);
       return;
     }
-    if (selectedIdsRef.current.length > 1) {
+    // One visible body keeps its own rules, also with hidden ones selected: a diameter stays one, whole units stay whole.
+    if (sized.length > 1) {
       applyTypedSelectionSize([{ axis: edit.axis, text: edit.value }], keepProportions, aroundCenter);
     } else {
       const patch = dimensionPatchFor(shape, edit.axis, edit.value, keepProportions);
       // Alt+Enter keeps the middle up and down too, not only sideways (Discussion #2000).
-      if (patch) onUpdateShape(id, aroundCenter ? patchKeepingWorldCenter(shape, patch) : patch);
+      if (patch) applyLoneTypedSize(shape, aroundCenter ? patchKeepingWorldCenter(shape, patch) : patch);
     }
     setEditingDimension(null);
     setPinnedMeasureKey(null);
-  }, [applyTypedSelectionSize, dimensionPatchFor, editingDimension, onInteractionActiveChange, onUpdateShape]);
+  }, [applyLoneTypedSize, applyTypedSelectionSize, dimensionPatchFor, editingDimension, onInteractionActiveChange, onUpdateShape, sizedBodies]);
 
   /**
    * Tab in a dimension box (#300): the value is kept and the next box opens - width, depth, height, and round
@@ -8314,7 +8303,7 @@ export function WorkplaneViewport({
       suppressNextCornerEditRef.current = false;
       return;
     }
-    const id = selectedIdsRef.current[0];
+    const id = resizeAnchorId();
     const marks = (transformOverlayRef.current?.dimensions[handleKey] ?? []).filter((mark) => mark.axis === "width" || mark.axis === "depth");
     if (!id || marks.length === 0) return;
     // A round shape only has its diameter mark.
@@ -8337,7 +8326,7 @@ export function WorkplaneViewport({
         original: formulaForDimensionMark(mark) ?? mark.label,
       })),
     });
-  }, [beginDimensionEdit, formulaForDimensionMark, rememberResizeAnchor]);
+  }, [beginDimensionEdit, formulaForDimensionMark, rememberResizeAnchor, resizeAnchorId]);
 
   const commitCornerEdit = useCallback((aroundCenterOnce = false) => {
     const aroundCenter = aroundCenterOnce || growFromCenterRef.current;
@@ -8345,11 +8334,12 @@ export function WorkplaneViewport({
     const edit = editingCorner;
     const editedAxes = new Set(cornerEditedRef.current);
     cornerEditedRef.current.clear();
-    const shape = shapesRef.current.find((entry) => entry.id === selectedIdsRef.current[0]);
+    const sized = sizedBodies();
+    const shape = sized[0];
     setEditingCorner(null);
     setPinnedMeasureKey(null);
     if (!edit || !shape) return;
-    if (selectedIdsRef.current.length > 1) {
+    if (sized.length > 1) {
       applyTypedSelectionSize(edit.entries.filter((entry) => editedAxes.has(entry.axis)).map((entry) => ({ axis: entry.axis, text: entry.value })), false, aroundCenter);
       return;
     }
@@ -8365,8 +8355,8 @@ export function WorkplaneViewport({
       working = { ...working, ...patch };
       merged = { ...merged, ...patch };
     });
-    if (Object.keys(merged).length > 0) onUpdateShape(shape.id, aroundCenter ? patchKeepingWorldCenter(shape, merged) : merged);
-  }, [applyTypedSelectionSize, dimensionPatchFor, editingCorner, onUpdateShape, ownAxisForMark]);
+    if (Object.keys(merged).length > 0) applyLoneTypedSize(shape, aroundCenter ? patchKeepingWorldCenter(shape, merged) : merged);
+  }, [applyLoneTypedSize, applyTypedSelectionSize, dimensionPatchFor, editingCorner, ownAxisForMark, sizedBodies]);
 
   // The 3D view keeps focus on pointer down, so a click beside the boxes never
   // blurs them; any press outside the pair applies it, as leaving a field would.
@@ -8547,7 +8537,7 @@ export function WorkplaneViewport({
 
   // The angle the field at a rotation arrow opens with; a tick of the wheel counts on from it.
   const rotationEditBase = useCallback((axis: RotationAxis) => {
-    // Hidden bodies are not turned (see commitRotationEdit), so they do not count here either.
+    // The angle is that of what is seen; hidden bodies of the selection only go along (see commitRotationEdit).
     const visible = selectedIdsRef.current
       .map((id) => shapesRef.current.find((entry) => entry.id === id))
       .filter((entry): entry is WorkplaneShape => Boolean(entry && !entry.hidden));
@@ -8601,7 +8591,7 @@ export function WorkplaneViewport({
       const plate = workspaceRef.current.rotationArrowsOnPlate
         ? selectionFrameForShapes(shapesRef.current, selectedIdsRef.current, placementWorkplaneRef.current, true)
         : null;
-      // A hidden body picked in the object list is not turned, as at a drag of the arrow.
+      // The bodies the angle belongs to; a hidden one of the selection goes along, as at a drag of the arrow.
       const turned = selectedIdsRef.current.filter((id) => !shapesRef.current.find((entry) => entry.id === id)?.hidden);
       // The frame the arrows stand in: computed once, before the first body turns, so every body turns the same way.
       const frame = plate ? null : selectionFrameForShapes(shapesRef.current, selectedIdsRef.current, placementWorkplaneRef.current);
@@ -8650,9 +8640,21 @@ export function WorkplaneViewport({
         const delta = quaternionForShape({ ...shape, ...rotationPatch }).multiply(startQuaternion.clone().invert());
         onUpdateShape(id, { ...rotatedGeometryShapePatch(shape, delta, pivot), bakeTransform: true });
       };
+      const lone = turned.length === 1 ? shapesRef.current.find((entry) => entry.id === turned[0]) : undefined;
+      const change = plate ? value : typedTurnChange(value, lone ? typedTurnBase(lone, edit.axis, placementWorkplaneIsBase(placementWorkplaneRef.current)) : 0);
+      const alongTurn = drawn && change !== 0
+        ? typedTurnCompanions(
+            shapesRef.current,
+            selectedIdsRef.current,
+            turned,
+            new THREE.Quaternion().setFromAxisAngle(rotationAxisVectorForFrame(edit.handleKey, drawn), THREE.MathUtils.degToRad(change)),
+            pivot ?? (turned.length > 1 ? middle ?? drawn.center : null),
+          )
+        : [];
       onInteractionActiveChange?.(true);
       try {
         turned.forEach(turn);
+        alongTurn.forEach(({ id, patch }) => onUpdateShape(id, { ...patch, bakeTransform: true }));
       } finally {
         // Also where a turn fails, or the editor goes on as if something were still being dragged.
         onInteractionActiveChange?.(false);
@@ -9287,6 +9289,7 @@ export function WorkplaneViewport({
     setRulerCoordinateEditing({
       rulerId,
       shapeIds,
+      alongIds: selectedIdsRef.current,
       axis,
       x,
       y,
@@ -9330,7 +9333,9 @@ export function WorkplaneViewport({
     // Flaeche geht "entlang des Arms" auch nach oben oder unten (#105).
     const shift = cornerRulerShiftVector(frame, edit.axis, delta);
     onInteractionActiveChange?.(true);
-    moved.forEach((shape) => {
+    // Hidden bodies of the selection go along; the number counts to the visible ones only.
+    const along = hiddenCompanions(shapesRef.current, edit.alongIds).filter((entry) => !wanted.has(entry.id) && !isNonSolidShape(entry));
+    [...moved, ...along].forEach((shape) => {
       onUpdateShape(shape.id, {
         ...(Math.abs(shift.x) > 1e-9 ? { x: cleanNearZero(shape.x + shift.x, 0.0005) } : {}),
         ...(Math.abs(shift.z) > 1e-9 ? { z: cleanNearZero(shape.z + shift.z, 0.0005) } : {}),
@@ -10445,12 +10450,8 @@ export function WorkplaneViewport({
           items: frame.ids
             .map((id) => shapesRef.current.find((entry) => entry.id === id))
             .filter((entry): entry is WorkplaneShape => Boolean(entry))
-            .map((entry) => ({
-              id: entry.id,
-              startShape: { ...entry },
-              startCenter: shapeCenter(entry),
-              startQuaternion: quaternionForShape(entry),
-            })),
+            .map(transformDragItem),
+          companions: companionItems(shapesRef.current, selectedIdsRef.current),
           selectionFrame: frame,
           startScreenAngle: rotationCenter ? screenAngle(localClientX, localClientY, rotationCenter) : 0,
           startClientX: event.clientX,
@@ -10687,30 +10688,28 @@ export function WorkplaneViewport({
       // Along a shape's own axes the move dimensions show only while the shape's plane is the flat workplane's.
       const usesWorldHorizontalAxes = isWorldHorizontalWorkplane(activeWorkplane)
         && (!shapeFrame || Math.abs(shapeFrame.normal.y - 1) < 1e-6);
+      // What is seen snaps; hidden bodies of the selection go along.
+      const moving = new Set(items.map((item) => item.id));
+      const draggedAsSeen = new Set(measuredOf(shapesRef.current.filter((entry) => moving.has(entry.id))).map((entry) => entry.id));
       if (shapeFrame && axisShape && workspaceRef.current.objectSnap && dragRef.current) {
         dragRef.current.shapeSnap = shapeFrameSnap(
           shapeFrame,
           axisShape,
           shapesRef.current,
-          new Set(items.map((item) => item.id)),
+          draggedAsSeen,
           snapReferencePoints(notesRef.current, notesVisibleRef.current),
         ) ?? undefined;
       } else if (!shapeFrame && workspaceRef.current.objectSnap && usesWorldHorizontalAxes && dragRef.current) {
-        const dragged = new Set(items.map((item) => item.id));
-        const shapeById = new Map(shapesRef.current.map((entry) => [entry.id, entry]));
-        dragRef.current.snapMoving = unionSnapBox(items.flatMap((item) => {
-          const entry = shapeById.get(item.id);
-          return entry ? [worldSnapBox(entry)] : [];
-        }));
+        dragRef.current.snapMoving = unionSnapBox(shapesRef.current.flatMap((entry) => (draggedAsSeen.has(entry.id) ? [worldSnapBox(entry)] : [])));
         dragRef.current.snapTargets = moveSnapTargets(
           shapesRef.current,
-          dragged,
+          draggedAsSeen,
           snapReferencePoints(notesRef.current, notesVisibleRef.current),
           activeWorkplane,
           workspaceRef.current,
           visibleGuideLines(notesRef.current, notesVisibleRef.current),
         );
-        dragRef.current.wallSnap = wallSnapForSelection(shapesRef.current, dragged);
+        dragRef.current.wallSnap = wallSnapForSelection(shapesRef.current, draggedAsSeen);
       }
       if (moveDimensionsEnabledRef.current && usesWorldHorizontalAxes) {
         const dragFrame = selectionFrameForShapes(shapesRef.current, items.map((item) => item.id));
@@ -11561,7 +11560,7 @@ export function WorkplaneViewport({
         if (transform.duplicate && transform.hasMoved) {
           // The shapes that are left stood in for the copies: back to where they began (#2403).
           clearMoveDimensions();
-          transform.items.forEach((item) => onUpdateShape(item.id, {
+          movingItems(transform).forEach((item) => onUpdateShape(item.id, {
             x: item.startShape.x, z: item.startShape.z, elevation: item.startShape.elevation,
             rotation: item.startShape.rotation, rotationX: item.startShape.rotationX, rotationZ: item.startShape.rotationZ,
           }));

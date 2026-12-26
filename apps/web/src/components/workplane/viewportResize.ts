@@ -193,6 +193,8 @@ export type TransformDragState = {
   pointerId: number;
   startShape: WorkplaneShape;
   items: TransformDragItem[];
+  /** The hidden bodies of the selection: moved, turned and sized along with `items`, but not measured. */
+  companions?: TransformDragItem[];
   selectionFrame: SelectionFrame;
   startScreenAngle: number;
   startClientX: number;
@@ -1172,6 +1174,8 @@ export function resizeKeepingProportionsFromHeight(
   resizingFromBottom: boolean,
   maxHeight: number,
   maxAcross: number,
+  /** Hidden bodies of the selection: they grow by the same factor and have no say in it. */
+  companions: TransformDragItem[] = [],
 ) {
   // A Gridfinity bin or baseplate is whole units; a tray's sizes are free.
   const fixed = (shape: WorkplaneShape) => shape.kind === "gridfinity" && normalizeGridfinityType(shape.gridfinityType) !== "tray";
@@ -1259,10 +1263,12 @@ export function resizeKeepingProportionsFromHeight(
           elevation: cleanNearZero(clamp((patch.elevation ?? 0) + across.y, MIN_ELEVATION, MAX_ELEVATION), 0.0005),
         };
       }
-      return [{ id: item.id, patch }];
+      return [{ id: item.id, patch }, ...companions.map((entry) => grown(entry, axisFactor))];
     }
   }
-  return items.map((item) => {
+  return [...items, ...companions].map((item) => grown(item, factor));
+
+  function grown(item: TransformDragItem, factor: number): { id: string; patch: Partial<WorkplaneShape> } {
     const center = anchor.clone().add(item.startCenter.clone().sub(anchor).multiplyScalar(factor));
     const sized = (size: number) => Math.round(Math.max(MIN_SHAPE_SIZE, size) * 1e6) / 1e6;
     const patch = turnedItemScalePatch(item.startShape, frame, factor, factor, factor, center, anchor.y, sized);
@@ -1313,7 +1319,7 @@ export function resizeKeepingProportionsFromHeight(
       patch.elevation = cleanNearZero(clamp((patch.elevation ?? 0) + wanted - face, MIN_ELEVATION, MAX_ELEVATION), 0.0005);
     }
     return { id: item.id, patch: hingeScaledPatch(item.startShape, patch) };
-  });
+  }
 }
 
 export function axisScaleMatrix(axis: THREE.Vector3, scale: number, anchor: number) {
@@ -1808,7 +1814,80 @@ export function resizeSelectionFromHandle(
     ? frame.center.clone()
     : resizeCenterFromAnchor(frame, transform.scaleAnchorPoint ?? resizeAnchorPointForFrame(frame, signs), centerSigns, nextX.size, nextZ.size);
 
-  return scaleSelectionItems(frame, transform.items, nextX, nextZ, uniformScale, nextCenter, heightAnchorY, step, maxSize, heightFollows);
+  return [
+    ...scaleSelectionItems(frame, transform.items, nextX, nextZ, uniformScale, nextCenter, heightAnchorY, step, maxSize, heightFollows),
+    ...scaleCompanions(frame, transform.companions, nextX, nextZ, uniformScale, nextCenter, heightAnchorY, heightFollows),
+  ];
+}
+
+/** The hidden bodies of a selection that is scaled: by its factors, off the grid and without a limit of their own. */
+export function scaleCompanions(
+  frame: SelectionFrame,
+  companions: TransformDragItem[] | undefined,
+  nextX: { size: number; scale: number },
+  nextZ: { size: number; scale: number },
+  uniformScale: number,
+  nextCenter: THREE.Vector3,
+  heightAnchorY: number,
+  heightFollows?: (shape: WorkplaneShape) => boolean,
+) {
+  return companions?.length ? scaleSelectionItems(frame, companions, nextX, nextZ, uniformScale, nextCenter, heightAnchorY, 0, Infinity, heightFollows, Boolean(frame.singleShape && shapeIsTurned(frame.singleShape))) : [];
+}
+
+/** The hidden bodies of a selection whose height is dragged. */
+export function companionHeights(transform: TransformDragState, nextFrameHeight: number, resizingFromBottom: boolean) {
+  return (transform.companions ?? []).map((item) => ({
+    id: item.id,
+    patch: resizeShapeAlongFrameNormal(item.startShape, transform.selectionFrame, nextFrameHeight, resizingFromBottom),
+  }));
+}
+
+/**
+ * The hidden bodies of a selection whose one visible body was pulled at a side or a corner: that body keeps to its own
+ * rules (a round one stays round, a bin whole units), so they grow by what became of it, from the point that stayed.
+ */
+export function companionsOfLoneResize(transform: Pick<TransformDragState, "startShape" | "selectionFrame" | "companions" | "handleKey" | "scaleSigns">, patch: Partial<WorkplaneShape>, workplane?: PlacementWorkplane) {
+  if (!transform.companions?.length) return [];
+  const before = transform.selectionFrame;
+  const after = selectionFrameForShapes([builtDraft(transform.startShape, patch)], [transform.startShape.id], workplane);
+  if (!after) return [];
+  const moved = after.center.clone().sub(before.center);
+  const signs = transform.scaleSigns ?? resizeSignsForHandle(transform.handleKey);
+  const along = (axis: THREE.Vector3, sign: number, from: number, to: number) => {
+    // Past the opposite side the body stands beyond the edge that stays, and the spaces turn round with it.
+    const flipped = sign !== 0 && sign * moved.dot(axis) < -from / 2 - 1e-6;
+    return { size: to, scale: (flipped ? -to : to) / Math.max(MIN_SHAPE_SIZE, from) };
+  };
+  const upScale = after.height / Math.max(MIN_SHAPE_SIZE, before.height);
+  const bottom = selectionWorldYBounds(before).min;
+  // The height that stays put while the body grows from its bottom at `bottom` to the one it has now.
+  const heightAnchorY = Math.abs(upScale - 1) < 1e-6 ? bottom : (selectionWorldYBounds(after).min - upScale * bottom) / (1 - upScale);
+  const center = before.center.clone().addScaledVector(before.xAxis, moved.dot(before.xAxis)).addScaledVector(before.zAxis, moved.dot(before.zAxis));
+  const nextX = along(before.xAxis, signs.x, before.width, after.width);
+  const nextZ = along(before.zAxis, signs.z, before.depth, after.depth);
+  const patches = scaleCompanions(before, transform.companions, nextX, nextZ, upScale, center, heightAnchorY);
+  if (Math.abs(before.yAxis.y) > 1 - 1e-6) return patches;
+  // A leaning body grows along its leaning axes: the others go by their middles, for a bottom stands on no level there.
+  return patches.map(({ id, patch }, index) => {
+    const { startShape, startCenter } = transform.companions![index];
+    const at = frameLocalPoint(before, startCenter);
+    const middle = after.center.clone()
+      .addScaledVector(before.xAxis, at.x * nextX.scale)
+      .addScaledVector(before.yAxis, at.y * upScale)
+      .addScaledVector(before.zAxis, at.z * nextZ.scale);
+    const height = builtDraft(startShape, patch).height;
+    return { id, patch: { ...patch, x: cleanNearZero(middle.x, 0.0005), z: cleanNearZero(middle.z, 0.0005), elevation: cleanNearZero(clamp(middle.y - height / 2, MIN_ELEVATION, MAX_ELEVATION), 0.0005) } };
+  });
+}
+
+/** The same where the one visible body took a typed size, which holds an edge or its middle as its own rules say. */
+export function companionsOfTypedSize(shape: WorkplaneShape, patch: Partial<WorkplaneShape>, companions: TransformDragItem[], workplane?: PlacementWorkplane) {
+  const before = companions.length ? selectionFrameForShapes([shape], [shape.id], workplane) : null;
+  const after = before && selectionFrameForShapes([builtDraft(shape, patch)], [shape.id], workplane);
+  // The body took the number as the size it has: nothing grows.
+  if (!before || !after || (["width", "height", "depth"] as const).every((side) => Math.abs(after[side] - before[side]) < 1e-6)) return [];
+  const transform = { startShape: shape, selectionFrame: before, companions, handleKey: "", scaleSigns: { x: 0, z: 0 } };
+  return companionsOfLoneResize(transform, patch, workplane);
 }
 
 /** Every body of a selection scaled with its frame: the sizes and the spaces between them grow alike. */
@@ -1823,6 +1902,8 @@ export function scaleSelectionItems(
   step: number,
   maxSize: number,
   heightFollows?: (shape: WorkplaneShape) => boolean,
+  /** The frame is that of one body and may be turned: a body that is not turned lies askew to it as well. */
+  ownFrame = false,
 ) {
   return items.map((item) => {
     const ownHeightStays = Boolean(heightFollows && !heightFollows(item.startShape));
@@ -1838,7 +1919,7 @@ export function scaleSelectionItems(
     const sized = (size: number) => (items.length === 1 ? snapDimension(size, step, MIN_SHAPE_SIZE, maxSize) : clamp(size, MIN_SHAPE_SIZE, maxSize));
     // A turned body (a cylinder laid on its side) grows along its own axes as far as the selection grows along them,
     // or the stretch along X went to its own width while its length ran along X (#1645).
-    if (shapeIsTurned(item.startShape)) {
+    if (shapeIsTurned(item.startShape) || ownFrame) {
       return {
         id: item.id,
         // Turned, a text's thickness lies along another axis than the frame's height: its own is held.

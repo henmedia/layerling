@@ -1183,7 +1183,7 @@ export const tools = [
         anchorId: { type: "string", description: "Optional object id to keep fixed as the alignment reference, or \"plate\": the build plate is the reference - the objects line up on its edges or middle, and mode spread spreads them over the whole plate with the same gap to its edges. With \"plate\" one object is enough." },
         axis: { type: "string", enum: ["x", "y", "z"], description: "x=left/right, z=front/back, y=bottom/top - or along the set workplane's x, z and normal. Required for every mode but baseline." },
         target: { type: "string", enum: ["min", "center", "max"], description: "Which side/center to align. Required for position and size." },
-        mode: { type: "string", enum: ["position", "size", "spread", "baseline"], description: "position (default) moves the objects; size stretches them to the reference instead; spread gives them equal gaps along the axis; baseline puts straight texts on one line of writing, as the editor's Align on baseline does (axis, target, gap and middleOnSide are not used; anchorId, a locked text or else the first id stays; texts turned or mirrored another way are skipped)." },
+        mode: { type: "string", enum: ["position", "size", "spread", "baseline"], description: "position (default) moves the objects; size stretches them to the reference instead; spread gives them equal gaps along the axis; baseline puts straight texts on one line of writing, as the editor's Align on baseline does (axis, target, gap and middleOnSide are not used; anchorId, a locked text or else the first id that is not hidden stays; texts turned or mirrored another way are skipped)." },
         middleOnSide: { type: "boolean", description: "Only with mode position and target min or max: puts the middle of each moving object onto that side of the reference instead of lining up the same side (like Ctrl + click on a side dot in the editor)." },
         gap: { type: "number", minimum: 0, description: "Only with mode spread: the gap between the objects in mm, instead of spreading them evenly." },
       },
@@ -1215,13 +1215,13 @@ export const tools = [
         ids: { type: "array", items: { type: "string" }, description: "Object ids to lay flat. If omitted, uses the current selection." },
         face: { type: "string", enum: ["bottom", "top", "left", "right", "front", "back"], description: "Side of the object's own box that should end up on the plate, taken in the object's current turn." },
         normal: { type: "array", items: { type: "number" }, minItems: 3, maxItems: 3, description: "Outward normal [x, y, z] of the face to put down, in world coordinates (y is up). Wins over face." },
-        referenceId: { type: "string", description: "With several ids: whose face is meant. Defaults to the first id." },
+        referenceId: { type: "string", description: "With several ids: whose face is meant. Defaults to the first one that is not hidden." },
       },
     },
   },
   {
     name: "layerling_place_on_face",
-    description: "Set objects down on a face of another object, as the editor's C key (Tinkercad's Cruise) does: their underside - the bottom of the first object as it stands - turns onto the face, sloped faces included, lined up with it the way a new shape dropped there would be (keeping its own turn about its up axis), and the middle of that underside lands on the point. Name the target object and its face as a side of its own box (snaps to the nearest real face; the point is then the middle of the target brought straight onto that face), or give point and normal yourself. An object turned upside down on purpose (its up axis more than 135 degrees from straight up, such as a lid flipped to print on its top) stays upside down: its top goes onto the face. Several objects move together and keep their spacing. One undo step.",
+    description: "Set objects down on a face of another object, as the editor's C key (Tinkercad's Cruise) does: their underside - the bottom of the first object that is not hidden, as it stands - turns onto the face, sloped faces included, lined up with it the way a new shape dropped there would be (keeping its own turn about its up axis), and the middle of that underside lands on the point. Name the target object and its face as a side of its own box (snaps to the nearest real face; the point is then the middle of the target brought straight onto that face), or give point and normal yourself. An object turned upside down on purpose (its up axis more than 135 degrees from straight up, such as a lid flipped to print on its top) stays upside down: its top goes onto the face. Several objects move together and keep their spacing. One undo step.",
     inputSchema: {
       ...editorTargetSchema,
       properties: {

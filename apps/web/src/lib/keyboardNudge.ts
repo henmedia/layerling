@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { quaternionForShape } from "@/lib/geometryRotation";
+import { measuredOf } from "@/lib/hiddenSelection";
 import type { PlacementWorkplane } from "@/lib/placementWorkplane";
 
 type Direction = { x: number; y: number; z: number };
@@ -103,21 +104,21 @@ export function movesAlongShapeAxes(settingOn: boolean, keyHeld: boolean): boole
   return settingOn !== keyHeld;
 }
 
-/** Which selected shape gives the axes: the last selected one that is not locked. A group gives its own. */
-export function shapeGivingAxes<T extends { id: string; locked?: boolean }>(selectedIds: readonly string[], shapes: readonly T[]): T | null {
+/** Which selected shape gives the axes: the last selected one that is not locked, a visible one before a hidden one. A group gives its own. */
+export function shapeGivingAxes<T extends { id: string; locked?: boolean; hidden?: boolean }>(selectedIds: readonly string[], shapes: readonly T[]): T | null {
   const byId = new Map(shapes.map((shape) => [shape.id, shape]));
-  for (let index = selectedIds.length - 1; index >= 0; index -= 1) {
-    const shape = byId.get(selectedIds[index]);
-    if (shape && !shape.locked) return shape;
-  }
-  return null;
+  const movable = selectedIds.flatMap((id) => {
+    const shape = byId.get(id);
+    return shape && !shape.locked ? [shape] : [];
+  });
+  return measuredOf(movable).at(-1) ?? null;
 }
 
 /**
  * The frame the keys and the mouse move the selection in: the shape's own when moving along it and a shape gives axes,
  * the workplane otherwise.
  */
-export function moveFrame<T extends ShapeTurn & { id: string; locked?: boolean }>(
+export function moveFrame<T extends ShapeTurn & { id: string; locked?: boolean; hidden?: boolean }>(
   workplane: PlacementWorkplane,
   alongShape: boolean,
   selectedIds: readonly string[],

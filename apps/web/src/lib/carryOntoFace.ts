@@ -119,7 +119,8 @@ export function carriedOntoFace(
   // A hidden part of the selection comes along, but what is seen is what is set down.
   const shown = moving.filter((shape) => !shape.hidden);
   const measured = new Set((shown.length ? shown : moving).map((shape) => shape.id));
-  const lead = moving.find((shape) => shape.id === leadId) ?? moving[0];
+  const led = leadId !== undefined && measured.has(leadId) ? leadId : ids.find((id) => measured.has(id));
+  const lead = moving.find((shape) => shape.id === led) ?? moving[0];
   // The lead as it would stand before its resting turn: a roof's "up" is its corner, not its polygon axis (#1956).
   const standing = quaternionForShape(lead).multiply(restingTurn(lead).invert());
   // The way the face's frame points: a part resting on a face has its own up axis along it.

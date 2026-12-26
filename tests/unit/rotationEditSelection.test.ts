@@ -13,7 +13,7 @@ describe("an angle typed with several bodies selected turns them all", () => {
     const start = viewport.indexOf("const commitRotationEdit = useCallback(");
     expect(start).toBeGreaterThan(-1);
     const commit = viewport.slice(start, viewport.indexOf("useEffect(", start));
-    expect(commit).toMatch(/onInteractionActiveChange\?\.\(true\); try \{ turned\.forEach\(turn\); \} finally \{/);
+    expect(commit).toMatch(/onInteractionActiveChange\?\.\(true\); try \{ turned\.forEach\(turn\); alongTurn\.forEach\([^;]*\); \} finally \{/);
     expect(commit).toMatch(/finally \{ onInteractionActiveChange\?\.\(false\); \}/);
     expect(commit).toMatch(/\[[^\]]*\bonInteractionActiveChange\b[^\]]*\],? ?\);/);
   });

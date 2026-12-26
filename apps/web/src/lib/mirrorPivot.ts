@@ -7,6 +7,7 @@ import { alignBounds } from "@/lib/alignSize";
 import { rotationFromQuaternion } from "@/lib/editorBooleans";
 import { boundsForShapes } from "@/lib/editorMeshCore";
 import { quaternionForShape, withReadableAngles } from "@/lib/geometryRotation";
+import { measuredOf } from "@/lib/hiddenSelection";
 import { mirrorHidesReferenceImage } from "@/lib/referenceImage";
 import { bodyLocked } from "@/lib/shapeLock";
 import { cleanNearZero } from "@/lib/workplaneShapes";
@@ -18,7 +19,7 @@ import type { AlignAxis, WorkplaneShape } from "@/types/layerling";
  * and is not mirrored; the other selected parts are mirrored across the plane through its
  * middle (alignNaturalCenter when present, otherwise the middle of its box).
  * Without a reference (or with only one part selected), the whole selection mirrors across
- * its own bounding-box middle, as before.
+ * its own bounding-box middle, as before: that of the visible parts, hidden ones are mirrored across it too.
  */
 
 export function effectiveMirrorAnchorId(selection: WorkplaneShape[], requestedAnchorId: string | null): string | null {
@@ -43,7 +44,7 @@ export function mirrorPivotCoordinate(
         ? (bounds.minZ + bounds.maxZ) / 2
         : (bounds.minY + bounds.maxY) / 2;
   }
-  const selectionBounds = madeToKeep(() => boundsForShapes(selectedShapes));
+  const selectionBounds = madeToKeep(() => boundsForShapes(measuredOf(selectedShapes)));
   return axis === "x"
     ? (selectionBounds.minX + selectionBounds.maxX) / 2
     : axis === "z"

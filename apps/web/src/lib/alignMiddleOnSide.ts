@@ -3,6 +3,7 @@ import { shiftAlongAxis, type AlignAxes } from "@/lib/alignFrame";
 import { roundedAlignedValue } from "@/lib/alignRounding";
 import { alignBounds } from "@/lib/alignSize";
 import { boundsForCuboids, type Cuboid } from "@/lib/editorMeshCore";
+import { measuredOf } from "@/lib/hiddenSelection";
 import { cleanNearZero } from "@/lib/workplaneShapes";
 import type { AlignAxis, AlignTarget, WorkplaneShape } from "@/types/layerling";
 
@@ -36,6 +37,11 @@ export function alignCoordinate(
   return (min + max) / 2;
 }
 
+/** The box of the selection its parts line up with: that of the visible ones, a hidden one only follows. */
+export function alignReferenceBounds(selection: readonly WorkplaneShape[], boundsById: ReadonlyMap<string, Cuboid>): Cuboid {
+  return boundsForCuboids(measuredOf(selection).flatMap((shape) => boundsById.get(shape.id) ?? []));
+}
+
 export function middleOnSideAlignmentState(
   selection: WorkplaneShape[],
   anchorId: string | null,
@@ -46,7 +52,7 @@ export function middleOnSideAlignmentState(
   const boundsById = new Map(selection.map((shape) => [shape.id, alignBounds(shape, axes)]));
   const naturalById = new Map(selection.map((shape) => [shape.id, alignNaturalCenter(shape)]));
   const anchorBounds = anchorId ? boundsById.get(anchorId) ?? null : null;
-  const referenceBounds = anchorBounds ?? boundsForCuboids(Array.from(boundsById.values()));
+  const referenceBounds = anchorBounds ?? alignReferenceBounds(selection, boundsById);
   const referenceNatural = anchorBounds && anchorId ? naturalById.get(anchorId) ?? null : null;
   const targetValue = alignCoordinate(referenceBounds, axis, target, referenceNatural, axes);
 
@@ -81,7 +87,7 @@ export function alignedShapesForSelection(
   const boundsById = new Map(selectedShapes.map((shape) => [shape.id, alignBounds(shape, axes)]));
   const naturalById = new Map(selectedShapes.map((shape) => [shape.id, alignNaturalCenter(shape)]));
   const anchorBounds = anchorId ? boundsById.get(anchorId) ?? null : null;
-  const referenceBounds = anchorBounds ?? boundsForCuboids(Array.from(boundsById.values()));
+  const referenceBounds = anchorBounds ?? alignReferenceBounds(selectedShapes, boundsById);
   const referenceNatural = anchorBounds && anchorId ? naturalById.get(anchorId) ?? null : null;
   const targetValue = alignCoordinate(referenceBounds, axis, target, referenceNatural, axes);
   const partTarget: AlignTarget = middleOnSide ? "center" : target;
