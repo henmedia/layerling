@@ -319,7 +319,7 @@ function trimGroupDisplayMeshes(newestId: string) {
     if (id === newestId) continue;
     if (!keep.has(id)) displayGroupMeshes.delete(id);
   }
-  if (keep.has(newestId)) displayGroupsAllInDesign = drawnDesign;
+  displayGroupsAllInDesign = keep.has(newestId) ? drawnDesign : null;
 }
 
 /** The groups whose merged body is kept, the oldest first: for tests. */
