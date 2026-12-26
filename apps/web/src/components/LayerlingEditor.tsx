@@ -14593,7 +14593,23 @@ export function LayerlingEditor({
     const { pickedOn } = cableTool;
     const now = shapes.find((shape) => shape.id === cableTool.targetId);
     if (!now || now === pickedOn || projectShapesFingerprint([now]) === projectShapesFingerprint([pickedOn])) return;
-    const placed = (shape: WorkplaneShape) => projectShapesFingerprint([{ ...shape, name: "", color: "", transparent: undefined }]);
+    const withoutMetadata = (shape: WorkplaneShape): WorkplaneShape => ({
+      ...shape,
+      name: "",
+      nameTyped: undefined,
+      defaultNameOf: undefined,
+      color: "",
+      transparent: undefined,
+      finish: undefined,
+      listFolder: undefined,
+      pinnedSizes: undefined,
+      pinnedSelections: undefined,
+      multicolor: undefined,
+      multicolorFromPaint: undefined,
+      gridfinityLabelColor: undefined,
+      ...(shape.groupedShapes ? { groupedShapes: shape.groupedShapes.map(withoutMetadata) } : {}),
+    });
+    const placed = (shape: WorkplaneShape) => projectShapesFingerprint([withoutMetadata(shape)]);
     if (placed(now) === placed(pickedOn)) {
       setCableTool((current) => (current ? { ...current, pickedOn: now } : current));
       return;
