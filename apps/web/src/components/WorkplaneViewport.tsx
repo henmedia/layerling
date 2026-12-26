@@ -2822,6 +2822,8 @@ export function WorkplaneViewport({
   const [editingDimension, setEditingDimension] = useState<EditingDimension>(null);
   const [editingCorner, setEditingCorner] = useState<EditingCorner>(null);
   const [editingRotation, setEditingRotation] = useState<EditingRotation>(null);
+  const dimensionEditedRef = useRef(false);
+  const cornerEditedRef = useRef<Set<"width" | "depth">>(new Set());
   const rotationEditedRef = useRef(false);
   const [tapeMode, setTapeMode] = useState(false);
   // A click on an edge measures the whole edge (the length of a circle, say); off, it sets a point on the edge (#308).
@@ -8022,6 +8024,7 @@ export function WorkplaneViewport({
     // matched against the body's real height, not the label, which is rounded (to 1/64 in in inches).
     const formula = mark.axis === "elevation" ? elevationFormulaFor(currentLiftElevation() ?? parseMeasureMm(mark.label)) : formulaForDimensionMark(mark);
     const value = formula ?? mark.label;
+    dimensionEditedRef.current = false;
     setEditingDimension({ key: mark.key, axis: mark.axis, x: mark.labelX, y: mark.labelY, label: mark.label, value, original: value });
   }, [currentLiftElevation, elevationFormulaFor, formulaForDimensionMark, rememberResizeAnchor]);
 
@@ -8045,6 +8048,7 @@ export function WorkplaneViewport({
     setActiveRotationWheel(false);
     setRotationReadout(null);
     const value = elevationFormulaFor(elevation) ?? formatMeasure(elevation, workspaceRef.current.accuracy);
+    dimensionEditedRef.current = false;
     setEditingDimension({
       key: "elevation",
       axis: "elevation",
@@ -8242,6 +8246,8 @@ export function WorkplaneViewport({
     // panel and as Shift does when a corner is dragged; the box on the body passed the one measure alone (#899).
     const keepProportions = proportional || proportionLockRef.current;
     const edit = editingDimension;
+    const edited = dimensionEditedRef.current;
+    dimensionEditedRef.current = false;
     const id = selectedIdsRef.current[0];
     const shape = shapesRef.current.find((entry) => entry.id === id);
     if (!edit || !shape) {
@@ -8250,7 +8256,7 @@ export function WorkplaneViewport({
     }
     // Left as it opened (Tab on, or a click beside it): the label is rounded, to 1/64 in in inches, so reading it
     // back would change the size or the height a little and drop its calculation. Nothing changes, as in the corner boxes.
-    if (edit.value.trim() === edit.original.trim()) {
+    if (!edited) {
       setEditingDimension(null);
       setPinnedMeasureKey(null);
       return;
@@ -8345,6 +8351,7 @@ export function WorkplaneViewport({
     rememberResizeAnchor(id, "scale", handleKey);
     setPinnedMeasureKey(handleKey);
     setEditingDimension(null);
+    cornerEditedRef.current.clear();
     setEditingCorner({
       entries: marks.slice(0, 2).map((mark) => ({
         key: mark.key,
@@ -8362,19 +8369,21 @@ export function WorkplaneViewport({
     const aroundCenter = aroundCenterOnce || growFromCenterRef.current;
     if (aroundCenter) lastResizeAnchorRef.current = null;
     const edit = editingCorner;
+    const editedAxes = new Set(cornerEditedRef.current);
+    cornerEditedRef.current.clear();
     const shape = shapesRef.current.find((entry) => entry.id === selectedIdsRef.current[0]);
     setEditingCorner(null);
     setPinnedMeasureKey(null);
     if (!edit || !shape) return;
     if (selectedIdsRef.current.length > 1) {
-      applyTypedSelectionSize(edit.entries.filter((entry) => entry.value.trim() !== entry.original).map((entry) => ({ axis: entry.axis, text: entry.value })), false, aroundCenter);
+      applyTypedSelectionSize(edit.entries.filter((entry) => editedAxes.has(entry.axis)).map((entry) => ({ axis: entry.axis, text: entry.value })), false, aroundCenter);
       return;
     }
     // Both sizes go out as one patch, the second worked out on the first's result.
     let working = shape;
     let merged: Partial<WorkplaneShape> = {};
     edit.entries.forEach((entry) => {
-      if (entry.value.trim() === entry.original) return;
+      if (!editedAxes.has(entry.axis)) return;
       // Both typed on an oval screw hole, sector or curved arrow standing up: it has one diameter from now on, and the width gives it.
       if (merged.width !== undefined && merged.depth !== undefined && staysRoundWhenSized(shape) && ownAxisForMark(shape, "width") !== "height" && ownAxisForMark(shape, "depth") !== "height") return;
       const patch = dimensionPatchFor(working, entry.axis, entry.value);
@@ -8401,11 +8410,13 @@ export function WorkplaneViewport({
   }, [commitDimensionEdit, editingDimension]);
 
   const cancelCornerEdit = useCallback(() => {
+    cornerEditedRef.current.clear();
     setEditingCorner(null);
     setPinnedMeasureKey(null);
   }, []);
 
   const cancelDimensionEdit = useCallback(() => {
+    dimensionEditedRef.current = false;
     setEditingDimension(null);
     setPinnedMeasureKey(null);
   }, []);
@@ -13775,10 +13786,16 @@ export function WorkplaneViewport({
                   : undefined}
               onBeginLiftEdit={beginLiftEdit}
               onBeginCornerEdit={beginCornerEdit}
-              onEditingCornerChange={(axis, value) => setEditingCorner((current) => (current ? { entries: current.entries.map((entry) => (entry.axis === axis ? { ...entry, value } : entry)) } : current))}
+              onEditingCornerChange={(axis, value) => {
+                cornerEditedRef.current.add(axis);
+                setEditingCorner((current) => (current ? { entries: current.entries.map((entry) => (entry.axis === axis ? { ...entry, value } : entry)) } : current));
+              }}
               onCommitCornerEdit={commitCornerEdit}
               onCancelCornerEdit={cancelCornerEdit}
-              onEditingDimensionChange={(value) => setEditingDimension((current) => (current ? { ...current, value } : current))}
+              onEditingDimensionChange={(value) => {
+                dimensionEditedRef.current = true;
+                setEditingDimension((current) => (current ? { ...current, value } : current));
+              }}
               onCommitDimensionEdit={commitDimensionEdit}
               onTabDimensionEdit={tabDimensionEdit}
               onCancelDimensionEdit={cancelDimensionEdit}

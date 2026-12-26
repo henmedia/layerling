@@ -649,6 +649,7 @@ export function TransformOverlay({
           data-wheel-step="length"
           onPointerDown={(event) => event.stopPropagation()}
           onFocus={(event) => selectWholeValue(event.currentTarget)}
+          onInput={(event) => onEditingDimensionChange(event.currentTarget.value)}
           onChange={(event) => onEditingDimensionChange(event.target.value)}
           onBlur={() => onCommitDimensionEdit()}
           onKeyDown={(event) => {
@@ -681,6 +682,7 @@ export function TransformOverlay({
           aria-label={entry.axis === "width" ? t("transform.cornerWidth") : t("transform.cornerDepth")}
           onPointerDown={(event) => event.stopPropagation()}
           onFocus={(event) => selectWholeValue(event.currentTarget)}
+          onInput={(event) => onEditingCornerChange(entry.axis, event.currentTarget.value)}
           onChange={(event) => onEditingCornerChange(entry.axis, event.target.value)}
           onBlur={(event) => {
             // Tab or a click into the other box keeps the pair open.
