@@ -20,7 +20,7 @@ import { ShapeMenuPanel } from "@/components/workplane/ShapeMenuPanel";
 import { MyShapeTileButton } from "@/components/workplane/MyShapesSection";
 import { ShapeLibraryList } from "@/components/workplane/ShapeLibraryList";
 import { LIBRARY_TOOL_IDS, storeRecentShape } from "@/lib/shapeLibrarySections";
-import { AlertTriangle, ClipboardPaste, Copy, Eraser, PanelLeft, ArchiveRestore, ArrowDownToLine, ArrowLeftRight, BookmarkPlus, ArrowUpFromLine, BookOpen, Check, CircleHelp, Percent, Circle as CircleIcon, Eye, EyeOff, FilePlus2, FileText, Hexagon as HexagonIcon, FolderPlus, ListTree, Maximize2, Minimize2, Palette, Pentagon as PentagonIcon, Pin, PinOff, Presentation, Rotate3d, Route as RouteIcon, ScanEye, Search, Sparkles, Split, Square as SquareIcon, Star as StarIcon, Triangle as TriangleIcon, X } from "lucide-react";
+import { AlertTriangle, ClipboardPaste, Copy, Eraser, PanelLeft, ArchiveRestore, ArrowDownToLine, ArrowLeftRight, Baseline, BookmarkPlus, ArrowUpFromLine, BookOpen, Check, CircleHelp, Percent, Circle as CircleIcon, Eye, EyeOff, FilePlus2, FileText, Hexagon as HexagonIcon, FolderPlus, ListTree, Maximize2, Minimize2, Palette, Pentagon as PentagonIcon, Pin, PinOff, Presentation, Rotate3d, Route as RouteIcon, ScanEye, Search, Sparkles, Split, Square as SquareIcon, Star as StarIcon, Triangle as TriangleIcon, X } from "lucide-react";
 import { OPEN_FILE_BACKUPS_EVENT } from "@/lib/fileBackups";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
@@ -48,6 +48,8 @@ import { offerSpaceMouseDriverCommands, onSpaceMouseDriverCommand } from "@/lib/
 import { customShapeCommands } from "@/lib/customShapeCommands";
 import { COMMAND_KEYWORDS, COMMAND_SHORTCUTS, SHAPE_KEYWORDS } from "@/lib/commandKeywords";
 import { guideHref } from "@/lib/guideLinks";
+import { runViewStep, SELECTION_STEP_COMMANDS, VIEW_STEP_COMMANDS } from "@/lib/stepCommands";
+import type { SelectionStep, StepCommand } from "@/lib/stepCommands";
 import { readCustomShortcuts, runCustomShortcutKey, setCustomShortcutCommandSource } from "@/lib/customShortcuts";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
@@ -63,7 +65,7 @@ import { clickIfWiggle, noteDragStart } from "@/lib/wiggleClick";
 
 /** Die Befehle der Suche, die im Verlaufsblick wach bleiben: sie aendern nichts am Entwurf. */
 // Attachments open read-only in the history view (attachmentsLocked), as their File button does.
-export const HISTORY_VIEW_COMMANDS = new Set(["history", "export", "attachments", "guide", "shortcuts"]);
+export const HISTORY_VIEW_COMMANDS = new Set(["history", "export", "attachments", "guide", "shortcuts", ...VIEW_STEP_COMMANDS.map(({ id }) => id)]);
 export type ToolbarMode = "geometry" | "sketch";
 
 export const sketchReferenceIcons = {
@@ -389,6 +391,7 @@ export function SecondaryToolbar({
   onDelete,
   onDuplicate,
   onCenterOnWorkplane,
+  onStepSelection,
   onBuildPlates,
   buildPlatesActive,
   onDropToWorkplane,
@@ -468,6 +471,8 @@ export function SecondaryToolbar({
   onArray,
   arrayActive,
   onScalePercent,
+  canAlignBaseline = false,
+  onAlignBaseline,
   onCarryOntoFace,
   scalePercentActive,
   onSplit,
@@ -617,6 +622,8 @@ export function SecondaryToolbar({
   onDelete: () => void;
   onDuplicate: () => void;
   onCenterOnWorkplane: () => void;
+  /** A small turn or move of the selection, from the step commands (stepCommands.ts). */
+  onStepSelection?: (step: SelectionStep) => void;
   /** Shows or hides the bar of build plates (Discussion #456). */
   onBuildPlates?: () => void;
   buildPlatesActive?: boolean;
@@ -713,6 +720,9 @@ export function SecondaryToolbar({
   onArray: () => void;
   arrayActive: boolean;
   onScalePercent: () => void;
+  /** Two or more texts selected: put them on one baseline (command search and keys of your own). */
+  canAlignBaseline?: boolean;
+  onAlignBaseline?: () => void;
   onCarryOntoFace: () => void;
   scalePercentActive: boolean;
   onSplit: () => void;
@@ -1601,6 +1611,32 @@ export function SecondaryToolbar({
         ...helpCommands,
       ];
     }
+    // Small turns and moves, and the view's own steps, for keys of your own and the dials of a control deck. Listed once
+    // something is typed: 26 lines would bury the rest. A sign reads left to right in every language.
+    const stepSign = ({ sign }: StepCommand<unknown>) => (["ar", "he"].includes(getLanguage()) ? `\u2066${sign}\u2069` : sign);
+    const stepCommands: PaletteCommand[] = [
+      ...(onStepSelection ? SELECTION_STEP_COMMANDS.map((command) => ({
+        ...fromTool({
+          id: command.id,
+          label: t(command.step.kind === "turn" ? "palette.stepTurn" : "palette.stepMove", { step: stepSign(command) }),
+          icon: undefined,
+          action: () => onStepSelection(command.step),
+          enabled: canModifySelection,
+          needs: need("selection"),
+        }, t("editor.group.arrange")),
+        keywords: command.keywords,
+        searchOnly: true,
+        yields: true,
+      })) : []),
+      ...VIEW_STEP_COMMANDS.map((command) => plain(
+        command.id,
+        t(command.step.kind === "orbit" ? "palette.stepOrbit" : "palette.stepPan", { step: stepSign(command) }),
+        t("shortcuts.group.view"),
+        true,
+        () => runViewStep(command.step),
+        { keywords: command.keywords, searchOnly: true, yields: true },
+      )),
+    ];
     const shapesGroup = t("editor.group.shapes");
     const visibilityGroup = t("editor.group.visibility");
     const fileGroup = t("editor.group.file");
@@ -1659,6 +1695,8 @@ export function SecondaryToolbar({
       plain("carry", t("contextMenu.carry"), t("editor.group.arrange"), canModifySelection, onCarryOntoFace, { icon: ArrowDownToLine }),
       plain("scalePercent", t("scalePercent.title"), t("editor.group.modify"), canModifySelection && !selectionFacts.bodyLocked, onScalePercent, { icon: Percent, active: scalePercentActive }),
       ...arrangeTools.map((tool) => fromTool(tool, t("editor.group.arrange"))),
+      // After the tools of the group: a search for "align" finds Align first.
+      ...(onAlignBaseline ? [plain("alignBaseline", t("inspector.alignBaseline"), t("editor.group.arrange"), canAlignBaseline, onAlignBaseline, { icon: Baseline })] : []),
       ...printTools.map((tool) => fromTool(tool, t("editor.group.print"))),
       ...(onAlignFrame ? [plain("alignFrame", t("inspector.alignFrame"), t("editor.group.arrange"), canAlignFrame, onAlignFrame, { icon: ToolbarLayFlatIcon, active: alignFrameActive })] : []),
       plain("note", t("editor.tool.note"), visibilityGroup, true, onNoteTool, { icon: ToolbarNoteIcon, active: noteMode }),
@@ -1672,6 +1710,7 @@ export function SecondaryToolbar({
       ...viewModeCommands,
       plain("mode-sketch", t("palette.switchSketch"), t("palette.group.mode"), true, () => selectToolbarMode("sketch")),
       ...helpCommands,
+      ...stepCommands,
       ...objects.map((object) => plain(
         `object-${object.id}`,
         t("palette.selectObject", { name: object.name }),
@@ -1707,7 +1746,7 @@ export function SecondaryToolbar({
       actions: navlibViewCommands(driverSketch).map((id) => ({ id, label: viewLabels[id], description: id === "view-fit" ? t("shortcuts.focusSelection") : undefined })),
     }];
     buildPaletteCommandsRef.current().forEach((command) => {
-      if (command.searchOnly || command.transient) return;
+      if (command.transient) return;
       let category = categories.find((entry) => entry.label === command.group);
       if (!category) {
         category = { id: `cat-${command.id}`, label: command.group, actions: [] };

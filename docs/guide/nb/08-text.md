@@ -24,6 +24,8 @@ Velg {{ui:shape.text}} i formbiblioteket og plasser den. I feltet {{ui:prop.text
 
 Tekst er til å begynne med ett enkelt legeme. Hvis du vil behandle bokstavene hver for seg, klikker du på {{ui:inspector.separateParts}}. Da blir hver bokstav en egen form.
 
+**Enkeltbokstaver på én linje:** {{ui:nameTag.letterSize}} er høyden på en stor bokstav, mens målene på arbeidsflaten gjelder rammen rundt bokstavene. Med samme bokstavstørrelse har en «a» derfor lavere ramme enn en «b» eller en «g». Skal bokstaver som er hver sin tekst, passe sammen, velger du alle og stiller inn {{ui:nameTag.letterSize}} i panelet til høyre i stedet for å gi rammene samme mål. {{ui:inspector.alignBaseline}} i samme panel setter deretter de valgte tekstene på én skrivelinje, og halen på en «g» henger under den. En låst tekst blir stående, ellers den som ble valgt først. Ta én rad om gangen.
+
 **Flere linjer:** En tekst rommer én linje. For et skilt eller en plate med flere linjer åpner du kortet {{ui:textBlock.title}} under innstillingene: skriv inn linjene under {{ui:textBlock.lines}}, velg {{ui:textBlock.align}} ({{ui:textBlock.align.left}}, {{ui:textBlock.align.center}} eller {{ui:textBlock.align.right}}), {{ui:textBlock.gap}} og {{ui:textBlock.step}} – ved 80 % blir hver linje en femdel mindre enn den over. Knappen gjør hver linje til en egen tekst under den over, i denne tekstens skrifttype, høyde og fyll; den første tar plassen til denne teksten. Etterpå kan hver linje få sin egen størrelse, skrifttype eller farge.
 
 Kantene på teksten kan også fases eller avrundes, både rette og buede, se [Bryte kanter og hule ut legemer](chapter:edges-and-hollowing). Bruk små mål som 0,2 til 0,5 mm, fordi strekene i bokstavene er smale.

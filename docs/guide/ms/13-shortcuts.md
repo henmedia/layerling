@@ -39,6 +39,7 @@ Mana-mana arahan daripada carian arahan boleh ditetapkan pada kekunci anda sendi
 Kekunci yang sudah digunakan oleh editor, yang disimpan oleh pelayar untuk kegunaannya sendiri (seperti [[Ctrl]]+[[W]]) atau salah satu kekunci anda sendiri akan ditolak, dan tetingkap akan menyatakan fungsinya. Klik kekunci dalam senarai untuk menukarnya, X di sebelahnya untuk membuangnya, atau {{ui:customKeys.removeAll}} untuk memulakan semula.
 
 - Kekunci tersebut menjalankan arahan sama seperti carian arahan. Jika ia tidak boleh dijalankan buat masa ini, kebiasaannya kerana tiada apa-apa yang dipilih, bar status akan memaklumkannya.
+- Untuk panel kawalan dengan tombol putar atau kekunci makro, terdapat langkah kecil sebagai arahan: taip "putar", "gerakkan" atau "paparan". Arahan ini memutar pilihan mengelilingi X, Y atau Z sebanyak 1° atau 45° dari kedudukan semasanya, menggerakkannya satu langkah grid sepanjang paksi, atau memutar dan menganjak paparan sementara pilihan dikekalkan. Satu tekanan ialah satu langkah.
 - Kekunci anda dipaparkan di sebelah arahannya dalam carian arahan dan pada senarai yang dicetak.
 - Ia kekal dalam pelayar ini, seperti tema. Kekunci untuk alat lakaran berfungsi dalam mod lakaran, manakala kekunci untuk editor 3D berfungsi di luar mod tersebut.
 - Semasa anda menaip dalam sesuatu medan, kekunci anda tidak akan mengganggu sama seperti pintasan yang lain.

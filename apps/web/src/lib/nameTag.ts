@@ -136,7 +136,7 @@ export function textLetterSize(shape: WorkplaneShape): number {
  * letters): the box is laid round the shapes of the letters, so a "p" reaches the bottom of its box and a "T" has
  * the baseline there.
  */
-function textBaselineZ(shape: WorkplaneShape): number {
+export function textBaselineZ(shape: WorkplaneShape): number {
   const measures = layoutMeasures(shape);
   const scale = textFitScale(shape, lettersPart(shape), measures).y;
   return textLetterOffset(shape).z + textLogoSplit(textLogoOf(shape), textLetterBox(shape)).lettersMiddle.z + measures.middle * scale;

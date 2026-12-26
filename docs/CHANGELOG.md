@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Single letters on one line (Kanal-Nautiker, drucktipps3d forum):** Select several texts and set one letter size for all of them in the panel, and **Align on baseline** puts them on one line of writing, with the tail of a g below it - also from the context menu, the command search and the AI bridge (`align_objects` with mode `baseline`). A locked text stays where it is, otherwise the first one selected. A row that stands on one line stays on it when its letter size changes. The guide now says why the frame of a letter and its letter size are two different measures.
+
 - **Whole-project check, thirty-fifth pass, part 91 (Escape while an edit finishes, messages on the start page):** Pressing Escape while a number field is focused or during a drag no longer undoes a blend, hole resize, or hollowing edit that just finished in the background. Only the ongoing drag or input is cancelled, and the finished edit stays in the design. On the start page, a message shown while the chosen language is still loading stays visible, and messages about a backup that is not saved yet keep their button when the language is switched.
 
 - **Whole-project check, thirty-fifth pass, part 77 (memory over long sessions):** Building bricks now release intermediate geometry-kernel memory as soon as each brick is built, instead of keeping it allocated for the rest of the session. Shape, surface-texture, and tool-insert caches now also enforce memory byte limits and clear when a design closes, and custom edge-line materials and session tracking maps are bounded so long editing sessions stay at a steady memory footprint.
@@ -173,6 +175,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### View and handling
 
+- **Small steps as commands for keys of your own (asked by mail):** 26 new commands in the command search, each of which can go on a key under "Your own keys", made for macro keys and the dials of a control deck. Turn the selection about X, Y or Z by 1° or 45° either way, counted from where it stands (10° and a step of 45° make 55°); move it one grid step along X, Y or Z, whichever way the view is turned; turn or slide the view with the selection kept. Steps in quick succession on one key are one step to undo. In the command search they appear once something is typed, behind the tools. A 3D mouse's button panel lists them too. Guide in 28 languages.
+
 - **Turn to an angle with a click on its mark (Discussion #3070, dlguess):** A click on a curved turn arrow opens the number field with the rotation circle beside it. The circle's marks can now be clicked: the selection turns to the mark, by the same way as a number typed, as one step to undo. The mark under the pointer lights up, the needle swings to it and its angle stands beside it. Marks every 22.5°, with Shift every 11.25°; works with a finger too. It counts from where the body stands, as a drag on the circle does. Guide in 28 languages.
 
 - **Position boxes look different from size boxes (Discussion #3042, jwv2d7r4kn-star):** The numbers that say where a selection stands now have a dashed edge and the axis in front, **X** 58.55 for example: the distances to the origin, the height above the workplane and the way moved. The sizes keep their solid edge and the bare number. With **Dimension boxes in axis colours** on, both kinds looked the same before.
@@ -202,6 +206,8 @@ code still carries it - so a lower number further down is older, not newer.
 - **The vase's drawing window keeps its keys to itself:** Ctrl+A, Ctrl+X, Ctrl+V, Ctrl+D, Ctrl+G and the like reached the design behind the window and changed it. Now only saving, undo, redo and the command search go through; copying and pasting in the window's own fields works as before.
 
 - **J and V stay quiet behind an open dialog and on the start page.**
+
+- **Turning several bodies with the keys:** They turn about the same middle now as with the turn arrow. With a bundle among them whose hole reaches past its solid parts, or a group standing at an angle, the keys took another middle and the bodies ended up elsewhere. Lay flat goes by the same middle.
 
 ### Files and saving
 

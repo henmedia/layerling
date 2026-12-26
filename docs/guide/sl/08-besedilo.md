@@ -24,6 +24,8 @@ V knjižnici oblik izberi {{ui:shape.text}} in ga odloži. V polje {{ui:prop.tex
 
 Besedilo je sprva eno samo telo. Če želiš črke obravnavati posamezno, klikni {{ui:inspector.separateParts}}. Potem je vsaka črka lastna oblika.
 
+**Posamezne črke na eni črti:** {{ui:nameTag.letterSize}} je višina velike črke, mere na delovni ravnini pa pripadajo okviru okoli črk. Pri isti velikosti ima zato »a« nižji okvir kot »b« ali »g«. Če se morajo črke, ki so samostojna besedila, ujemati, izberi vse in na plošči na desni nastavi {{ui:nameTag.letterSize}}, namesto da njihovim okvirom daš enako mero. {{ui:inspector.alignBaseline}} na isti plošči nato postavi izbrana besedila na eno pisalno črto, repek črke »g« pa visi pod njo. Zaklenjeno besedilo ostane na mestu, sicer tisto, ki je bilo izbrano prvo. Naredi to za vsako vrsto posebej.
+
 **Več vrstic:** Besedilo ima eno vrstico. Za tablo ali ploščo z več vrsticami pod nastavitvami odpri kartico {{ui:textBlock.title}}: vnesi vrstice v {{ui:textBlock.lines}}, izberi {{ui:textBlock.align}} ({{ui:textBlock.align.left}}, {{ui:textBlock.align.center}} ali {{ui:textBlock.align.right}}), {{ui:textBlock.gap}} in {{ui:textBlock.step}} - pri 80 % je vsaka vrstica za petino manjša od zgornje. Gumb naredi iz vsake vrstice samostojno besedilo pod zgornjo, v pisavi, višini in polnilu tega besedila; prva zasede mesto tega besedila. Nato lahko vsaka vrstica dobi svojo velikost, pisavo ali barvo.
 
 Tudi robove pisave lahko posnameš ali zaobliš, ravno ali ukrivljeno, glej [Posnetje robov in izdolbljenje teles](chapter:robovi-in-izdolbljenje). Vzemi majhne mere, kot 0,2 do 0,5 mm, saj so poteze črk ozke.

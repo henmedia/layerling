@@ -39,6 +39,7 @@ Jeden Befehl der Befehlssuche kannst du auf eine eigene Taste legen: ein Werkzeu
 Eine Taste, die der Editor schon nutzt, eine, die der Browser für sich behält (etwa [[Strg]]+[[W]]), oder eine deiner eigenen Tasten wird abgelehnt, und das Fenster sagt, wofür sie belegt ist. Ein Klick auf eine Taste in der Liste ändert sie, das X daneben entfernt sie, {{ui:customKeys.removeAll}} fängt von vorn an.
 
 - Die Taste startet den Befehl genau wie die Befehlssuche. Geht er gerade nicht, meist weil nichts ausgewählt ist, sagt es die Statuszeile.
+- Für ein Steuerpult mit Drehreglern oder für Makrotasten gibt es kleine Schritte als Befehle: Tippe „drehen“, „verschieben“ oder „Ansicht“. Sie drehen die Auswahl um X, Y oder Z um 1° oder 45° von ihrer jetzigen Lage aus, verschieben sie um einen Rasterschritt entlang einer Achse oder drehen und verschieben die Ansicht, während die Auswahl bleibt. Ein Druck ist ein Schritt.
 - Deine Tasten stehen in der Befehlssuche neben ihren Befehlen und auf der gedruckten Liste.
 - Sie bleiben in diesem Browser, wie das Farbschema. Eine Taste für ein Skizzenwerkzeug wirkt im Skizzenmodus, eine für den 3D-Editor außerhalb.
 - Während du in ein Feld tippst, halten sich deine Tasten zurück wie alle anderen.

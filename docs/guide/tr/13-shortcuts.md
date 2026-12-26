@@ -39,6 +39,7 @@ Komut aramasındaki herhangi bir komut kendi belirlediğiniz bir tuşa atanabili
 Düzenleyicinin zaten kullandığı, tarayıcının kendine ayırdığı (örneğin [[Ctrl]]+[[W]]) veya kendi atadığınız bir tuş reddedilir ve pencere bu tuşun ne işe yaradığını bildirir. Listedeki bir tuşu değiştirmek için üzerine tıklayın, kaldırmak için yanındaki X işaretine tıklayın veya baştan başlamak için {{ui:customKeys.removeAll}} öğesini kullanın.
 
 - Tuş, komutu tıpkı komut araması gibi çalıştırır. Çoğunlukla hiçbir şey seçili olmadığı için o anda çalıştırılamıyorsa, durum çubuğu bunu bildirir.
+- Döner düğmeli bir kumanda paneli veya makro tuşları için komut olarak küçük adımlar vardır: "döndür", "taşı" veya "görünümü" yazın. Seçimi bulunduğu konumdan X, Y veya Z çevresinde 1° ya da 45° döndürür, bir eksen boyunca bir ızgara adımı taşır veya seçim korunurken görünümü döndürüp kaydırır. Bir basış bir adımdır.
 - Kendi tuşlarınız komut aramasında ilgili komutların yanında ve yazdırılan listede görünür.
 - Tema gibi bunlar da bu tarayıcıda saklanır. Bir eskiz aracına atanan tuş eskiz modunda, 3B düzenleyiciye ait bir tuş ise eskiz modu dışında çalışır.
 - Bir alana yazı yazarken kendi tuşlarınız da diğer tüm tuşlar gibi devre dışı kalır.

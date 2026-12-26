@@ -24,6 +24,8 @@ Vælg {{ui:shape.text}} i formbiblioteket og placér den. I feltet {{ui:prop.tex
 
 Tekst er i starten én krop. Hvis du vil behandle bogstaverne enkeltvis, klik på {{ui:inspector.separateParts}}. Så er hvert bogstav sin egen form.
 
+**Enkelte bogstaver på én linje:** {{ui:nameTag.letterSize}} er højden på et stort bogstav, mens målene på arbejdsfladen gælder rammen om bogstaverne. Ved samme bogstavstørrelse har et “a” derfor en lavere ramme end et “b” eller et “g”. Skal bogstaver, der er hver sin tekst, passe sammen, så vælg dem alle og indstil {{ui:nameTag.letterSize}} i panelet til højre i stedet for at give deres rammer samme mål. {{ui:inspector.alignBaseline}} i samme panel sætter derefter de valgte tekster på én skrivelinje, og halen på et “g” hænger under den. En låst tekst bliver stående, ellers den, der blev valgt først. Tag én række ad gangen.
+
 **Flere linjer:** En tekst har én linje. Til et skilt eller en plade med flere linjer åbner du kortet {{ui:textBlock.title}} under indstillingerne: skriv linjerne under {{ui:textBlock.lines}}, vælg {{ui:textBlock.align}} ({{ui:textBlock.align.left}}, {{ui:textBlock.align.center}} eller {{ui:textBlock.align.right}}), {{ui:textBlock.gap}} og {{ui:textBlock.step}} - ved 80 % er hver linje en femtedel mindre end den ovenover. Knappen gør hver linje til en tekst for sig under den ovenover, med denne teksts skrift, højde og fyld; den første tager denne teksts plads. Bagefter kan hver linje få sin egen størrelse, skrift eller farve.
 
 Bogstavers kanter kan også fases eller rundes, lige eller kurvede, se [Bryd kanter og hul former](chapter:edges-and-hollowing). Brug små størrelser som 0,2 til 0,5 mm, fordi bogstavernes streger er smalle.

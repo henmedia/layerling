@@ -1,6 +1,26 @@
 [
   {
     "title": {
+      "en": "Single letters on one line",
+      "de": "Einzelne Buchstaben auf einer Linie",
+      "da": "Enkelte bogstaver på én linje"
+    },
+    "body": {
+      "en": "Letters made one by one now fit together like a written word. Select several texts and set one letter size for all of them in the panel.\n\nThen click Align on baseline: they all stand on one line, and the tail of a g hangs below it. If you change the size later, the row stays on its line.",
+      "de": "Einzeln angelegte Buchstaben passen jetzt zusammen wie in einem geschriebenen Wort. Wähle mehrere Texte aus und stelle rechts eine Buchstabengröße für alle ein.\n\nKlicke dann auf „Auf Grundlinie ausrichten“: Alle stehen auf einer Linie, der Bogen eines g hängt darunter. Änderst du später die Größe, bleibt die Reihe auf ihrer Linie.",
+      "da": "Bogstaver, der er lavet enkeltvis, passer nu sammen som i et skrevet ord. Vælg flere tekster, og indstil én bogstavstørrelse for dem alle i panelet.\n\nKlik derefter på Justér på grundlinjen: De står alle på én linje, og halen på et g hænger under den. Ændrer du størrelsen senere, bliver rækken på sin linje."
+    },
+    "guide": {
+      "chapter": "text"
+    },
+    "image": {
+      "file": "letters-baseline.jpg",
+      "width": 1200,
+      "height": 534
+    }
+  },
+  {
+    "title": {
       "en": "Blend: shapes flow into each other",
       "de": "Verschmelzen: Formen gehen weich ineinander über",
       "da": "Sammensmelt: former går blødt over i hinanden"
@@ -127,6 +147,21 @@
     },
     "guide": {
       "section": "rotating"
+    }
+  },
+  {
+    "title": {
+      "en": "Small steps on keys of your own",
+      "de": "Kleine Schritte auf eigenen Tasten",
+      "da": "Små trin på dine egne taster"
+    },
+    "body": {
+      "en": "For macro keys or a control deck with dials: turn the selection about X, Y or Z by 1° or 45°, move it one grid step along an axis, or turn and slide the view while the selection stays. Set the keys in the keyboard shortcuts window under \"Your own keys\".",
+      "de": "Für Makrotasten oder ein Steuerpult mit Drehreglern: Dreh die Auswahl um X, Y oder Z um 1° oder 45°, verschieb sie um einen Rasterschritt entlang einer Achse oder dreh und verschieb die Ansicht, während die Auswahl bleibt. Die Tasten legst du im Fenster Tastenkürzel unter „Eigene Tasten“ fest.",
+      "da": "Til makrotaster eller en kontrolpult med drejeknapper: drej markeringen om X, Y eller Z med 1° eller 45°, flyt den ét gittertrin langs en akse, eller drej og flyt visningen, mens markeringen bliver. Tasterne vælger du i vinduet med tastaturgenveje under \"Dine egne taster\"."
+    },
+    "guide": {
+      "section": "customKeys"
     }
   },
   {

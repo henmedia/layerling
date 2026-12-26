@@ -54,6 +54,7 @@ import { isTextEdgeSide, normalizeTextEdge } from "@/lib/textEdge";
 import { tagBackArgument } from "@/lib/tagBack";
 import { DEFAULT_TEXT_LAYERS, layerTextKeyringArgument, placedKeyring, layerTextLayersError, normalizeTextLayers, resolveLayerTextKeyrings, tagFlushArgument, type NameTagKeyring, type TextLayer } from "@/lib/textLayers";
 import { limitedText } from "@/lib/textLength";
+import { selectionTakesBaseline, textHasBaseline, textsOnOneBaseline, type BaselineAlignResult } from "@/lib/textBaselineAlign";
 import { NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, textKerningPatch, textLetterSize, textLetterSizePatch, textShrinkPatch, textSpacingPatch } from "@/lib/nameTag";
 import { DEFAULT_ICON_TAG_WIDTH, ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconWidthInFinished, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, isIconLayerBody, layersOnlyRecolored, normalizeIconTagCount } from "@/lib/iconTag";
 import { automaticFlexiJoints, automaticFoldJoints, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, normalizeFlexiOptions, type FlexiOptions } from "@/lib/flexiJoints";
@@ -238,7 +239,7 @@ import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cloneWorkplaneS
 import { normalizeRibStyle, ribFootSwitch, ribGussetWallKeepingPlace, ribLengthKeepingPatch, ribThicknessOnFootPatch } from "@/lib/rib";
 import { pasteAtShift, pasteCenteringShift, pasteNudged, type PasteSpot } from "@/lib/pasteCentering";
 import { faceWorkplaneCenteringShift, workplaneCenteringOffset, workplaneFootprintBounds } from "@/lib/workplaneCentering";
-import { measuredShapesExtent, pruneUnusedSharedViewportResources } from "@/components/workplane/ViewportOverlays";
+import { measuredShapesExtent, pruneUnusedSharedViewportResources, shapeCenter } from "@/components/workplane/ViewportOverlays";
 import { bakeCadMetadataForShapeTransform, cadBrepTransformForShape, cadModifierPrimitiveForAnalyticShape, cadModifierPrimitiveForBakedShape, importedStepPartForShape } from "@/lib/cadBakeMetadata";
 import { hasOneToOneCadComponentMapping } from "@/lib/cadModifierGroups";
 import { EXACT_SINCE_MESH_NUMBERED, cadGridfinitySegmentCount, cadModifierEnclosureForShape, hasExactSinceMeshNumberedPart, meshNumberedEdgeEntry, cadModifierGridfinityForShape, cadModifierHelicalGearForShape, cadModifierHirthForShape, cadModifierEnergyChainForShape, cadModifierProfileForShape, cadModifierSpringForShape, cadModifierThreadForShape, cadProfileExpectation, cadProfileSegmentCount, textGlyphProfiles, withinExactProfileLimit } from "@/lib/cadProfileExtrusion";
@@ -464,6 +465,7 @@ import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distrib
 import { clearMergedPlainGroupContentCache, cutterReachesBody, expandBundles, exportBundleScopeOf, cloneAsGroupChild, closedMeshSolid, shapeToManifoldSolid, splitShapesIntoPieces, splitShapesIntoGrid, withLooseDowelsClear, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canBlendShapes, type BlendBuildOptions, canHullShapes, buildHullShapeFromSelection, groupedShape, rebuiltGroupFinish, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, groupOpensAsDrawn, openEdgesAddedByEdgeTreatment, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
 import { boundsOverlap, meshBounds } from "@/lib/exportUnion";
 import { handleViewArrowKey } from "@/lib/viewArrowKeys";
+import { stepAxisVector, type SelectionStep, type StepAxis } from "@/lib/stepCommands";
 import { createKeyRepeatBatch } from "@/lib/keyRepeatBatch";
 import { shapeAxisKeyHeld } from "@/lib/shapeAxisKey";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
@@ -2557,38 +2559,20 @@ function mateToolWithMode<T extends { step: "source" | "target" | "ready"; sourc
   return { ...tool, mode };
 }
 
-function selectionCenterOnWorkplane(shapes: WorkplaneShape[], workplane: PlacementWorkplane) {
+/** The middle several bodies turn about with the keys, and as they are laid flat: that of the frame drawn round them, a bundle's holes with it, so the arrow turns them about the same spot. */
+export function selectionCenterOnWorkplane(selection: WorkplaneShape[], workplane: PlacementWorkplane) {
+  // Hidden bodies picked in the object list turn with the others here, but the frame stands round the visible ones; a single one has its own middle.
+  const visible = selection.filter((shape) => !shape.hidden);
+  if (visible.length === 1) return shapeCenter(visible[0]);
+  const shapes = visible.length ? visible : selection;
   const xAxis = new THREE.Vector3(workplane.xAxis.x, workplane.xAxis.y, workplane.xAxis.z).normalize();
   const yAxis = new THREE.Vector3(workplane.normal.x, workplane.normal.y, workplane.normal.z).normalize();
   const zAxis = new THREE.Vector3(workplane.zAxis.x, workplane.zAxis.y, workplane.zAxis.z).normalize();
-  const min = new THREE.Vector3(Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY);
-  const max = new THREE.Vector3(Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY);
-
-  shapes.forEach((shape) => {
-    madeToKeep(() => meshForShape(shape)).vertices.forEach(([x, y, z]) => {
-      const point = new THREE.Vector3(x, y, z);
-      min.x = Math.min(min.x, point.dot(xAxis));
-      min.y = Math.min(min.y, point.dot(yAxis));
-      min.z = Math.min(min.z, point.dot(zAxis));
-      max.x = Math.max(max.x, point.dot(xAxis));
-      max.y = Math.max(max.y, point.dot(yAxis));
-      max.z = Math.max(max.z, point.dot(zAxis));
-    });
-  });
-
-  if ([min.x, min.y, min.z, max.x, max.y, max.z].every(Number.isFinite)) {
-    return new THREE.Vector3()
-      .addScaledVector(xAxis, (min.x + max.x) / 2)
-      .addScaledVector(yAxis, (min.y + max.y) / 2)
-      .addScaledVector(zAxis, (min.z + max.z) / 2);
-  }
-
-  const bounds = boundsForShapes(shapes);
-  return new THREE.Vector3(
-    (bounds.minX + bounds.maxX) / 2,
-    (bounds.minY + bounds.maxY) / 2,
-    (bounds.minZ + bounds.maxZ) / 2,
-  );
+  const { min, max } = measuredShapesExtent(shapes, xAxis, yAxis, zAxis, new THREE.Vector3(), true);
+  return new THREE.Vector3()
+    .addScaledVector(xAxis, (min.x + max.x) / 2)
+    .addScaledVector(yAxis, (min.y + max.y) / 2)
+    .addScaledVector(zAxis, (min.z + max.z) / 2);
 }
 
 
@@ -2607,6 +2591,13 @@ function alignmentLabel(axis: AlignAxis, target: AlignTarget) {
 }
 
 /** What Align by size says: how many parts took the size, and how many could not (#998). */
+/** What lining texts up on their baseline did: turned or mirrored ones have none in common with the rest and stay. */
+function baselineAlignMessage(result: BaselineAlignResult) {
+  const stayed = result.skipped ? t("status.baselineSkipped") : "";
+  if (result.moved) return [t("status.baselineAligned"), stayed].filter(Boolean).join(" ");
+  return stayed || t("status.baselineAlready");
+}
+
 function sizedAlignmentMessage(sized: { resized: number; skipped: number }, label: string) {
   if (sized.resized === 0 && sized.skipped === 0) return t("status.alreadySized");
   const done = sized.resized === 0 ? null : tPlural(sized.resized, "status.sizedOne", "status.sizedMany", { alignment: label });
@@ -10231,6 +10222,15 @@ export function LayerlingEditor({
     },
     [commitShapes, setNotice, settleVases, updateShape],
   );
+
+  /** Puts the selected texts on one baseline (drucktipps3d forum 632966): a locked one stays, else the first selected. */
+  const alignSelectedBaselines = useCallback(() => {
+    const ids = selectedIdsRef.current;
+    const result = textsOnOneBaseline(shapesRef.current, ids);
+    const message = baselineAlignMessage(result);
+    if (result.moved) commitShapes(result.nextShapes, ids, message);
+    else setNotice(message);
+  }, [commitShapes]);
 
   /** Changes to several shapes in one undo step, from the panel of a selection - "Fit module" for two gears (#645). */
   const updateShapesTogether = useCallback(
@@ -26133,6 +26133,32 @@ export function LayerlingEditor({
       }
 
       if (command.action === "align_objects") {
+        if (params.mode === "baseline") {
+          // Texts on one baseline, as the button of the selection panel: no axis and no side, the line of the letters gives both.
+          const wanted = mcpObjectIds(params.ids);
+          const textIds = (wanted.length ? wanted : selectedIdsRef.current).filter((id) => currentShapes().some((shape) => shape.id === id));
+          const texts = currentShapes().filter((shape) => textIds.includes(shape.id) && textHasBaseline(shape));
+          if (texts.length < 2) throw new Error("align_objects mode baseline needs at least two straight texts");
+          if (params.anchorId !== undefined && params.anchorId !== null && !texts.some((shape) => shape.id === params.anchorId)) {
+            throw new Error("align_objects mode baseline: anchorId must be one of the texts");
+          }
+          const result = textsOnOneBaseline(currentShapes(), textIds, typeof params.anchorId === "string" ? params.anchorId : null);
+          const message = baselineAlignMessage(result);
+          if (result.moved) {
+            commitShapes(result.nextShapes, textIds, message);
+          } else {
+            setSelectedIds(textIds);
+            selectedIdsRef.current = textIds;
+            setNotice(message);
+          }
+          return {
+            moved: result.moved,
+            skipped: result.skipped,
+            selectedIds: textIds,
+            anchorId: result.referenceId,
+            objects: result.nextShapes.filter((shape) => textIds.includes(shape.id)).map(mcpShapeSummary),
+          };
+        }
         const axis = params.axis === "x" || params.axis === "y" || params.axis === "z" ? params.axis : null;
         const target = params.target === "min" || params.target === "center" || params.target === "max" ? params.target : null;
         if (!axis) throw new Error("align_objects requires axis x/y/z");
@@ -26205,7 +26231,7 @@ export function LayerlingEditor({
             objects: (sized.resized ? currentShapes() : selectedForAlign).filter((shape) => validIds.includes(shape.id)).map(mcpShapeSummary),
           };
         }
-        if (params.mode !== undefined && params.mode !== "position") throw new Error("align_objects mode must be position, size or spread");
+        if (params.mode !== undefined && params.mode !== "position") throw new Error("align_objects mode must be position, size, spread or baseline");
         const middleOnSide = params.middleOnSide === true && target !== "center";
         const { nextShapes, moved } = alignedShapesForSelection(currentShapes(), validIds, selectedForAlign, anchorId, axis, target, alignAxesForWorkplane(placementWorkplaneRef.current), middleOnSide);
         if (moved === 0) {
@@ -32092,7 +32118,7 @@ export function LayerlingEditor({
     };
   }, []);
 
-  const rotateSelectedBy = useCallback((angleDegrees: number) => {
+  const rotateSelectedBy = useCallback((angleDegrees: number, axis: StepAxis = "Z", keyRunKey?: string) => {
     const { shapes, selectedIds, selected, selectedShapes } = liveSelection();
     if (selectedShapes.length === 0) {
       return;
@@ -32105,7 +32131,7 @@ export function LayerlingEditor({
 
     const rotatableShapes = selectedShapes;
 
-    const rotationDelta = geometryRotationDelta(placementWorkplane, angleDegrees);
+    const rotationDelta = geometryRotationDelta(placementWorkplane, angleDegrees, axis === "Z" ? undefined : stepAxisVector(axis, placementWorkplane));
     const pivot = activeRotationPivot
       ? new THREE.Vector3(activeRotationPivot.x, activeRotationPivot.y, activeRotationPivot.z)
       : rotatableShapes.length > 1 ? madeToKeep(() => selectionCenterOnWorkplane(rotatableShapes, placementWorkplane)) : null;
@@ -32126,8 +32152,35 @@ export function LayerlingEditor({
       rotatableShapes.length === 1
         ? t("status.rotatedOne", { angle: angleLabel })
         : tPlural(rotatableShapes.length, "status.rotatedOne", "status.rotatedMany", { angle: angleLabel }),
+      keyRunKey,
     );
   }, [liveSelection, refuseLockedSelection, activeRotationPivot, commitShapes, placementWorkplane]);
+
+  // The step commands of the command search (stepCommands.ts): steps in quick succession, as a dial sends them, are one
+  // step to undo, like a run of arrow keys.
+  const stepSelection = useCallback((step: SelectionStep) => {
+    flushLiveKeyRunRef.current();
+    const { shapes, selectedIds, selected, selectedShapes } = liveSelection();
+    if (step.kind === "turn") {
+      rotateSelectedBy(step.degrees, step.axis, `turn:${step.axis}:${selectedIds.join(",")}`);
+      return;
+    }
+    if (selectedShapes.length === 0 || refuseLockedSelection()) return;
+    const distance = keyboardNudgeStep(snapGridRef.current, false, keyboardNudgeCoarseFactor(workspaceSettingsRef.current), false);
+    // Along the grid or the shape's own axes, as the arrow keys go (J held, or the setting).
+    const frame = moveFrame(placementWorkplane, movesAlongShapeAxes(workspaceSettingsRef.current.moveAlongShapeAxes, shapeAxisKeyHeld()), selectedIds, shapes);
+    const { x, y, z } = stepAxisVector(step.axis, frame).multiplyScalar(step.sign * distance);
+    window.layerlingKeyboardMove?.(selectedIds, { x, y, z }, step.axis === "Z", frame.normal);
+    if (step.axis !== "Z") window.layerlingFollowMove?.(selectedIds, { x, y, z });
+    commitShapes(
+      translateSelectedShapes(shapes, selected, x, y, z),
+      selectedIds,
+      tPlural(selectedShapes.length, "status.movedOneBy", "status.movedManyBy", {
+        distance: `${shownNumber(formatLengthMm(distance, workspaceSettingsRef.current.accuracy, workspaceSettingsRef.current))} ${lengthDisplayUnit(workspaceSettingsRef.current).label}`,
+      }),
+      `move:${selectedIds.join(",")}`,
+    );
+  }, [liveSelection, rotateSelectedBy, refuseLockedSelection, commitShapes, placementWorkplane]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -33000,6 +33053,7 @@ export function LayerlingEditor({
     // Align from the menu at the pointer (Discussion #1275): with two or more parts, as the L key; locked parts stay put as there.
     const canAlign = selectedShapes.length >= 2 && !allLocked;
     if (canAlign) items.push({ key: "align", label: t("editor.tool.align"), shortcut: "L", separated: true, onSelect: toggleAlignMode });
+    if (selectionTakesBaseline(selectedShapes)) items.push({ key: "alignBaseline", label: t("inspector.alignBaseline"), title: t("inspector.alignBaselineHint"), onSelect: alignSelectedBaselines });
     const canMirrorMenu = selectedShapes.length > 0 && selectedShapes.some((shape) => !bodyLocked(shape));
     if (canMirrorMenu) {
       items.push({ key: "mirror", label: t("editor.tool.mirror"), shortcut: "M", separated: !canAlign, onSelect: toggleMirrorMode });
@@ -33271,6 +33325,7 @@ export function LayerlingEditor({
         onDelete={deleteSelected}
         onDuplicate={duplicateSelected}
         onCenterOnWorkplane={centerSelectionOnWorkplane}
+        onStepSelection={stepSelection}
         onBuildPlates={buildPlates.toggleBar}
         buildPlatesActive={buildPlates.barOpen}
         onDropToWorkplane={dropSelectedToWorkplane}
@@ -33348,6 +33403,8 @@ export function LayerlingEditor({
         onArray={toggleArrayTool}
         arrayActive={Boolean(arrayTool)}
         onScalePercent={toggleScalePercentTool}
+        canAlignBaseline={selectionTakesBaseline(selectedShapes)}
+        onAlignBaseline={alignSelectedBaselines}
         onCarryOntoFace={startCarry}
         scalePercentActive={Boolean(scalePercentTool)}
         rotationPivotActive={pivotPickMode || Boolean(activeRotationPivot)}
@@ -33720,6 +33777,7 @@ export function LayerlingEditor({
           onSelectionHole={setSelectionHoleMode}
           onSelectionColor={setSelectionColor}
           onSelectionUpdateShapes={updateShapesTogether}
+          onSelectionAlignBaseline={alignSelectedBaselines}
           onSelectionFitGridfinityOutline={fitGridfinityOutline}
           onSelectionLock={toggleLocked}
           onSelectionHide={toggleHidden}
