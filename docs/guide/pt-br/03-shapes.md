@@ -463,7 +463,7 @@ Exemplo (escala N): 3,6 mm até a soleira em 3 espelhos, 6,5 mm livres, pisos de
 
 {{ui:shape.gratingPlatform}} é um patamar ou passarela para prédios industriais em miniatura, com uma grade de piso de aço como piso e guarda-corpo em volta. Combina bem com a escada marinheiro com gaiola e com a escada de entrada. Você a encontra em {{ui:library.section.architecture}}. Ela fica deitada como é impressa e sai como um só corpo. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} e {{ui:gratingPlatform.frame}} definem o piso; a grade preenche sozinha o campo dentro da moldura.
 
-![Três peças para ferromodelismo: a escada marinheiro com gaiola, a escada de entrada e a plataforma com grade de piso e corrimãos.](shot:model-railway-parts)
+![Três peças para ferromodelismo: a escada marinheiro com gaiola, a escada de entrada e a plataforma com grade de piso e guarda-corpo.](shot:model-railway-parts)
 
 {{ui:gratingPlatform.grating}} é um relevo sobre uma placa (as barras ficam sobre uma base maciça, com {{ui:gratingPlatform.reliefDepth}} de profundidade, para escalas muito pequenas) ou vazada (vãos de verdade entre as barras, todas ligadas à moldura). Trocar de um para o outro mantém a área ocupada, o topo e o guarda-corpo. As barras portantes são distribuídas por igual, então cada vão tem pelo menos {{ui:gratingPlatform.gap}}; {{ui:gratingPlatform.barsAlong}} gira o desenho em 90°. A linha abaixo de {{ui:gratingPlatform.minimum}} mostra o número de barras, o vão real e a distância entre as barras transversais, e avisa quando as barras ou os vãos de uma grade vazada, ou o guarda-corpo, são mais finos que o mínimo de impressão.
 

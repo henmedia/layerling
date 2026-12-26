@@ -518,7 +518,7 @@ Coloca o par onde a tampa encontra a parede da caixa: o pé do gancho por baixo 
 
 Um fecho de clipe como o de uma caixa de baterias de câmara, para colocares tu próprio em qualquer caixa ou tampa. O {{ui:shape.latch}} é composto por dois pinos, cada um segurado por duas abas, e um clipe com um encaixe em cada extremidade que fecha por pressão sobre ambos. Com {{ui:prop.snapFitPart}} em {{ui:latch.both}}, apresenta-se na posição fechada, com a tampa em cima: coloca-o na parede de modo a que a junta entre a caixa e a tampa passe entre os dois pinos, e depois {{ui:inspector.separateParts}} devolve o pino da caixa, o pino da tampa e o clipe. Agrupa cada pino com a respetiva peça. {{ui:latch.pins}} deixa o clipe de fora; {{ui:latch.clip}} é apenas o clipe, deitado de lado tal como se imprime.
 
-![Um fecho numa caixa e na sua tampa: o clipe fecha por pressão sobre os dois pinos.](shot:latch)
+![Um fecho de clipe numa caixa e na sua tampa: o clipe fecha por pressão sobre os dois pinos.](shot:latch)
 
 {{ui:lid.latchWidth}} e {{ui:lid.latchGrip}} funcionam como na ferramenta de tampa, pelo que um clipe serve em todos os fechos feitos com os mesmos dois valores e a mesma {{ui:prop.latchSpacing}}. Os fechos da ferramenta de tampa têm a distância mais pequena, a não ser que a tampa tenha um tabuleiro para empilhar em cima. {{ui:prop.latchSpacing}} é a distância entre os dois pinos: um clipe mais comprido alcança uma tampa mais espessa. As abas ligam-se à parede a 45°, para imprimirem numa parede vertical sem suportes; as da tampa estão invertidas, para uma tampa impressa virada ao contrário.
 

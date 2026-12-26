@@ -463,7 +463,7 @@ Exemplo (escala N): 3,6 mm até à soleira em 3 espelhos, 6,5 mm livres, coberto
 
 {{ui:shape.gratingPlatform}} é um patamar ou passadiço para edifícios industriais em miniatura, com uma grelha de aço como piso e guarda-corpos à volta. Combina bem com a escada de marinheiro com guarda-costas e com a escada de entrada. Encontra-a em {{ui:library.section.architecture}}. Fica deitada tal como é impressa e sai como um só corpo. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} e {{ui:gratingPlatform.frame}} definem o piso; a grelha preenche sozinha o campo dentro do caixilho.
 
-![Três peças para modelismo ferroviário: a escada de marinheiro com guarda-costas, a escada de entrada e a plataforma com grelha e corrimões.](shot:model-railway-parts)
+![Três peças para modelismo ferroviário: a escada de marinheiro com guarda-costas, a escada de entrada e a plataforma com grelha e guarda-corpos.](shot:model-railway-parts)
 
 {{ui:gratingPlatform.grating}} é um relevo sobre uma placa (as barras assentam numa base maciça, com {{ui:gratingPlatform.reliefDepth}} de profundidade, para escalas muito pequenas) ou vazada (vãos verdadeiros entre as barras, todas ligadas ao caixilho). Trocar uma pela outra mantém a área ocupada, o topo e os guarda-corpos. As barras portantes são distribuídas por igual, por isso cada vão tem pelo menos {{ui:gratingPlatform.gap}}; {{ui:gratingPlatform.barsAlong}} roda o padrão 90°. A linha por baixo de {{ui:gratingPlatform.minimum}} indica o número de barras, o vão real e a distância entre as barras transversais, e avisa quando as barras ou os vãos de uma grelha vazada, ou os guarda-corpos, são mais finos do que o mínimo de impressão.
 

@@ -518,7 +518,7 @@ Coloque o par onde a tampa encontra a parede da caixa: a base do gancho sob a ta
 
 Uma trava de clipe como a de uma caixa de bateria de câmera, para colocar por conta própria em qualquer caixa ou tampa. A {{ui:shape.latch}} consiste em dois pinos, cada um segurado por duas bochechas, e um clipe com um encaixe em cada ponta que trava sobre os dois. Com {{ui:prop.snapFitPart}} em {{ui:latch.both}}, ela fica como fecha, com a tampa em cima: coloque-a na parede de modo que a emenda entre caixa e tampa passe entre os dois pinos, depois {{ui:inspector.separateParts}} dá o pino da caixa, o pino da tampa e o clipe. Agrupe cada pino com sua peça. {{ui:latch.pins}} deixa o clipe de fora; {{ui:latch.clip}} é o clipe sozinho, deitado de lado como é impresso.
 
-![Uma trava em uma caixa e sua tampa: o clipe trava sobre os dois pinos.](shot:latch)
+![Uma trava de clipe em uma caixa e sua tampa: o clipe trava sobre os dois pinos.](shot:latch)
 
 {{ui:lid.latchWidth}} e {{ui:lid.latchGrip}} funcionam como na ferramenta de tampa, então um clipe serve em toda trava feita com os mesmos dois valores e a mesma {{ui:prop.latchSpacing}}. As travas da ferramenta de tampa têm a menor, a não ser que a tampa tenha um topo empilhável. {{ui:prop.latchSpacing}} é a distância entre os dois pinos: um clipe mais comprido alcança sobre uma tampa mais grossa. As bochechas entram na parede a 45°, para imprimir em uma parede em pé sem suportes; as da tampa são viradas, para uma tampa impressa de cabeça para baixo.
 

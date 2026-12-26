@@ -368,7 +368,7 @@ Mai simplu este cu {{ui:prop.tClipSeatHole}} în proprietățile locașului: set
 - {{ui:vesaPlate.hole}} pornește de la 4,5 mm, potrivit pentru un șurub M4 cu puțin joc pentru printare. Pentru M3 încearcă 3,4 mm, iar pentru M5 5,5 mm; imprimantele diferă, așa că printează o placă și verifică șuruburile înainte de a printa piesa mare.
 - {{ui:vesaPlate.corner}} rotunjește cele patru colțuri, dar niciodată atât de mult încât o gaură să rămână cu mai puțin de 2 mm de placă.
 
-![O placă VESA pentru găuri la 75 × 75 mm, cu setările ei.](shot:vesa-plate)
+![O placă VESA pentru modelul de găuri 75 × 75 mm, cu setările ei.](shot:vesa-plate)
 
 Găurile stau mereu exact pe model, în jurul centrului plăcii, indiferent cât de mare este aceasta. O placă mai mică decât modelul plus gaura și câte 4 mm în fiecare direcție rămâne plină, iar rândul de sub {{ui:vesaPlate.hole}} arată cât de mare trebuie să fie. Desenează pe placă ce trebuie să susțină și combină cele două piese, sau copiază placa pentru un adaptor între două suporturi.
 

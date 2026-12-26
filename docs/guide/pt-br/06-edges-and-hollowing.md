@@ -319,7 +319,7 @@ Um arredondamento no caminho, um furo no lugar errado, um ressalto de que você 
 2. Clique em cada face do que deve sair: as faces de uma aresta arredondada, a parede de um furo, o lado e o topo de um ressalto. Uma face escolhida se acende; outro clique a tira de novo. A janela da ferramenta conta as faces. Com [[Shift]], um clique pega a parede inteira: a face e toda face em que ela continua suavemente, como todas as faces da parede de um furo, mesmo onde uma parede redonda é formada por muitas faces pequenas.
 3. Clique em {{ui:deleteFace.apply}} ou pressione [[Delete]]. [[Esc]] fecha a ferramenta sem alterar nada.
 
-![A lateral e o topo da saliência estão escolhidos, e a janela conta duas faces.](shot:delete-faces)
+![A lateral e o topo do ressalto estão escolhidos, e a janela conta duas faces.](shot:delete-faces)
 
 As faces ao redor das excluídas crescem até fechar o vão. Uma caixa com arestas de cima arredondadas ganha as arestas vivas de volta, um furo é preenchido, um ressalto some. O corpo continua exato, então pode ser arredondado e chanfrado de novo e a exportação STEP mantém as faces verdadeiras dele. [[Ctrl]]+[[Z]] desfaz a exclusão em um único passo. Ela também aparece listada em {{ui:edge.featureHistory}} junto com os arredondamentos e chanfros, onde {{ui:edge.revertAction}} a desfaz; não há {{ui:edge.editAction}} para ela. Em um grupo, o resultado é um único corpo, como em um tratamento de aresta.
 
