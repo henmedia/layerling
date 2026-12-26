@@ -10,6 +10,7 @@ import {
   type GuideSearchEntry,
 } from "@/lib/guideSearchCore";
 import { hoverTitleOf } from "@/lib/penHoverTip";
+import { withoutBreaks } from "@/lib/ribbonLabel";
 
 /**
  * Interactive Help: from an element of the program to the part of the user guide that is about it.
@@ -47,7 +48,7 @@ function textOf(element: Element): string {
   if (element.matches("header, [class*=-header], [data-group]")) {
     const heading = element.querySelector("strong, h1, h2, h3, h4, .toolbar-section-label");
     // A header with no heading in it (the line above a slider holds its name and its unit) names nothing.
-    return heading ? clean(heading.textContent) : "";
+    return heading ? clean(withoutBreaks(heading.textContent ?? "")) : "";
   }
   return clean(element.textContent);
 }

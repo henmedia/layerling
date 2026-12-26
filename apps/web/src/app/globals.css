@@ -5667,9 +5667,30 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
   font-size: 9px;
   line-height: 10.5px;
   white-space: normal;
+  /* A long word parts only where lib/ribbonLabel.ts says; which languages a browser hyphenates by itself differs. */
   overflow-wrap: break-word;
-  hyphens: auto;
+  word-break: keep-all;
+  hyphens: manual;
   text-overflow: ellipsis;
+}
+
+/* Names too long for that, by lib/ribbonLabel.ts: smaller type, or a third line in the same height. */
+.toolbar-section[data-collapsed] > .toolbar-section-label[data-fit="tight"] {
+  font-size: 8.5px;
+  letter-spacing: -0.02em;
+}
+
+.toolbar-section[data-collapsed] > .toolbar-section-label[data-fit="small"] {
+  font-size: 8px;
+  letter-spacing: -0.02em;
+}
+
+.toolbar-section[data-collapsed] > .toolbar-section-label[data-fit="three"] {
+  -webkit-line-clamp: 3;
+  /* A pixel for the accent of the first line, which the label would cut off. */
+  padding-top: 1px;
+  font-size: 7.5px;
+  line-height: 7.5px;
 }
 
 .toolbar-section[data-collapsed] > .toolbar-collapse-box {
