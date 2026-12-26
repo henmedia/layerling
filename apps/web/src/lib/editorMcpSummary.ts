@@ -3,6 +3,8 @@ import { shapeFinish } from "@/lib/shapeFinish";
 import { paintColors } from "@/lib/paint";
 import { loftEffectiveLips, loftMeasures } from "@/lib/loftGeometry";
 import { normalizeShapedFullness, normalizeShapedRim, normalizeShapedSide, normalizeShapedWall, normalizeShapedWidest, shapedBulges, shapedCylinderPlan } from "@/lib/shapedCylinder";
+import { corrugatedLayout } from "@/lib/corrugatedSheet";
+import { normalizeProfileBarType, profileBarLayout } from "@/lib/profileBar";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { tubeProfileHasRoundCurve, tubeProfilesOf } from "@/lib/tubeProfile";
 import { tubeInnerDiameter } from "@/lib/tubeDiameters";
@@ -154,6 +156,14 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
   if (shape.kind === "loft") Object.assign(settings, mcpLoftSettings(shape));
   // A shaped cylinder reports its bulges, rims and wall as built (shapedCylinderPlan), matching ShapeInspector.
   if (shape.kind === "shapedCylinder" && !shape.importedMesh && !shape.groupedShapes?.length) Object.assign(settings, mcpShapedCylinderSettings(shape));
+  // So do a corrugated sheet and a profile bar: the stored measures may be more than the section takes.
+  if ((shape.kind === "corrugatedSheet" || shape.kind === "profileBar") && !shape.importedMesh && !shape.groupedShapes?.length) {
+    Object.assign(settings, shape.kind === "profileBar" ? mcpProfileBarSettings(shape) : mcpCorrugatedSettings(shape));
+    // A slot or a bore the bar's type does not have is not there.
+    const type = shape.kind === "profileBar" ? normalizeProfileBarType(shape.profileBarType) : null;
+    if (type && type !== "slotted") delete settings.profileBarBore;
+    if (type && type !== "slotted" && type !== "omega") delete settings.profileBarSlot;
+  }
   // Durchmesser und Steigung sagen einer KI nicht, dass hier ein G1/2 steht;
   // der Name aus dem Groessenmenue sagt es, und er laesst sich zuruecksenden.
   const threadSize = mcpThreadSizeName(shape);
@@ -382,11 +392,39 @@ function mcpLoftSettings(shape: WorkplaneShape): Record<string, string | number>
   };
 }
 
+/** A measure as asked for, or as it was built where the shape held it to less or more. */
+function builtMeasure(asked: number | undefined, made: number) {
+  return asked !== undefined && Math.abs(asked - made) < 0.005 ? asked : Math.floor(made * 100 + 1e-6) / 100;
+}
+
+/** The sheet's measures as its section takes them, as the properties show them. */
+function mcpCorrugatedSettings(shape: WorkplaneShape): Record<string, string | number> {
+  const layout = corrugatedLayout({ ...shape, width: shapeWidth(shape) });
+  return {
+    corrugatedType: layout.type,
+    corrugatedThickness: builtMeasure(shape.corrugatedThickness, layout.thickness),
+    corrugatedPitch: builtMeasure(shape.corrugatedPitch, layout.pitch),
+  };
+}
+
+/** The bar's measures as its section takes them, as the properties show them: those its type has. */
+function mcpProfileBarSettings(shape: WorkplaneShape): Record<string, string | number> {
+  const layout = profileBarLayout({ ...shape, width: shapeWidth(shape), hole: false });
+  return {
+    profileBarType: layout.type,
+    profileBarWeb: builtMeasure(shape.profileBarWeb, layout.web),
+    profileBarFlange: builtMeasure(shape.profileBarFlange, layout.flange),
+    profileBarRadius: builtMeasure(shape.profileBarRadius, layout.radius),
+    ...(layout.type === "slotted" || layout.type === "omega" ? { profileBarSlot: builtMeasure(shape.profileBarSlot, layout.slot) } : {}),
+    ...(layout.type === "slotted" ? { profileBarBore: builtMeasure(shape.profileBarBore, layout.bore) } : {}),
+  };
+}
+
 /** The shaped cylinder's values as built (shapedCylinderPlan), matching ShapeInspector. */
 function mcpShapedCylinderSettings(shape: WorkplaneShape): Record<string, string | number> {
   const plan = shapedCylinderPlan({ width: shapeWidth(shape), depth: shapeDepth(shape), height: shape.height }, shape);
   const bulges = shapedBulges(shape);
-  const built = (asked: number, made: number) => (Math.abs(asked - made) < 0.005 ? asked : Math.floor(made * 100 + 1e-6) / 100);
+  const built = builtMeasure;
   return {
     shapedTop: built(bulges.top, plan.top),
     shapedBottom: built(bulges.bottom, plan.bottom),
