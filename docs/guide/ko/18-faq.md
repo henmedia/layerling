@@ -90,7 +90,7 @@ Chrome과 Edge에서는 디자인을 처음 내보낼 때 저장 위치를 묻�
 
 ### 다운로드해서 설치하는 앱이 있나요?
 
-layerling은 브라우저에서 바로 설치합니다. 설치하면 전용 아이콘과 창이 생기고 인터넷 연결 없이도 시작됩니다. 별도로 내려받는 설치 파일은 없으며, Windows, macOS, iOS, iPadOS, Linux 등 어떤 시스템용으로도 앞으로 만들지 않습니다. 브라우저 버전이 이미 거의 모든 플랫폼에서 실행되고, 시스템별 버전을 업데이트할 때마다 새로 만들려면 비용이 들며, Apple 기기용 앱은 Apple 기기에서만 만들 수 있기 때문입니다. 그런 버전은 성능이나 보안 등 어떤 면에서도 장점이 없고, 오히려 그 반대입니다. 각각 자체 웹 서버를 함께 제공해야 하므로 불필요한 부담만 늘어납니다. 공식 버전은 layerling.com에만 있습니다. **다른 사이트에서 어떤 시스템용이든 “layerling” 설치 파일을 절대 내려받거나 실행하지 마세요.** layerling에서 제공하는 것이 아니며 악성코드가 포함되어 있을 수 있습니다. 안전을 위해 layerling은 항상 layerling.com에서만 받으세요. 직접 서버를 띄워 실행하고 싶다면 Windows용 빠른 시작과 Docker 이미지가 준비되어 있습니다.
+layerling은 브라우저에서 바로 설치합니다. 설치하면 전용 아이콘과 창이 생기고 인터넷 연결 없이도 시작됩니다. 별도로 내려받는 설치 파일은 없으며, Windows, macOS, iOS, iPadOS, Linux 등 어떤 시스템용으로도 앞으로 만들지 않습니다. 브라우저 버전이 이미 거의 모든 플랫폼에서 실행되고, 시스템별 버전을 업데이트할 때마다 새로 만들려면 비용이 들며, Apple 기기용 앱은 Apple 기기에서만 만들 수 있기 때문입니다. 그런 버전은 성능이나 보안 등 어떤 면에서도 장점이 없고, 오히려 그 반대입니다. 각각 자체 웹 서버를 함께 제공해야 하므로 불필요한 부담만 늘어납니다. 공식 버전은 layerling.com에만 있습니다. **다른 사이트에서 어떤 시스템용이든 “layerling” 설치 파일을 절대 내려받거나 실행하지 마세요.** layerling에서 제공하는 것이 아니며 악성코드가 포함되어 있을 수 있습니다. 안전을 위해 layerling은 항상 layerling.com에서만 받으세요. 직접 서버를 띄워 실행하고 싶다면 Windows용 및 Mac용 빠른 시작과 Docker 이미지가 준비되어 있습니다.
 
 자세히 보기: [앱으로 설치하기](chapter:offline-and-install#installing-as-an-app) 및 [직접 실행하기](chapter:offline-and-install#running-it-yourself)
 
@@ -314,7 +314,7 @@ SVG는 높이 4 mm의 스케치 바디로 불러와지며 스케치 모드에서
 
 ### 상자나 판의 모서리를 둥글게 만들려면 어떻게 하나요?
 
-새 부품을 만들 때는 {{ui:shape.box}} 도형 대신 {{ui:library.section.basic}} 섹션에서 {{ui:shape.roundedBox}} 도형을 선택하세요. 속성의 {{ui:prop.cornerFillet}} 항목이나 모델 위의 조절점이 세로 모서리 4개의 반지름을 정하며, 크기를 바꿔도 둥근 모양이 유지됩니다. {{ui:prop.topBottomFillet}} 속성은 위아래 모서리도 함께 둥글게 만듭니다. 평평한 판을 만들려면 이 값을 0으로 두세요. 이미 있는 바디에 적용하려면 바디를 선택한 뒤 {{ui:editor.tool.fillet}} 도구를 클릭하고 {{ui:edge.verticalEdges}} 버튼을 누른 다음, 크기를 설정하고 {{ui:edge.apply}} 버튼을 클릭하세요.
+새 부품을 만들 때는 {{ui:library.section.basic}} 섹션에서 {{ui:shape.roundedBox}} 도형을 선택하거나, 둥글게 만드는 즉시 둥근 상자로 바뀌는 {{ui:shape.box}} 도형을 선택하세요. 속성의 {{ui:prop.cornerFillet}} 항목이나 모델 위의 조절점이 세로 모서리 4개의 반지름을 정하며, 크기를 바꿔도 둥근 모양이 유지됩니다. {{ui:prop.topBottomFillet}} 속성은 위아래 모서리도 함께 둥글게 만듭니다. 평평한 판을 만들려면 이 값을 0으로 두세요. 이미 있는 바디에 적용하려면 바디를 선택한 뒤 {{ui:editor.tool.fillet}} 도구를 클릭하고 {{ui:edge.verticalEdges}} 버튼을 누른 다음, 크기를 설정하고 {{ui:edge.apply}} 버튼을 클릭하세요.
 
 자세히 보기: [모서리 모따기와 모깎기](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
@@ -446,7 +446,7 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 ### 분할 시 어느 쪽 절반에 핀을 둘지 어떻게 선택하나요?
 
-{{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}}에서는 핀, 턱, 혀가 항상 절단 평면 화살표 뒤쪽 절반(마이너스 쪽)에 생기고 구멍, 홈, 장부 홈은 화살표가 가리키는 절반(플러스 쪽)에 파입니다. {{ui:split.title}} 창에서 {{ui:split.swapSides}}를 클릭하면 절단 위치를 옮기지 않고 평면만 제자리에서 180° 뒤집혀 두 절반의 역할이 바뀝니다. 도브테일은 마이너스 쪽 절반에 플러스 쪽보다 홈을 더 많이 낼 수 있는 절단에서는 스스로 역할을 바꿉니다. 절단면 한쪽만 두껍게 만든 부품이 그런 경우이며, 이렇게 해서 모든 절단이 텅을 유지합니다.
+{{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}}, {{ui:split.connectors.snaps}}에서는 핀, 턱, 혀 또는 날개가 항상 절단 평면 화살표 뒤쪽 절반(마이너스 쪽)에 생기고 구멍, 홈, 장부 홈 또는 슬롯은 화살표가 가리키는 절반(플러스 쪽)에 파입니다. {{ui:split.title}} 창에서 {{ui:split.swapSides}}를 클릭하면 절단 위치를 옮기지 않고 평면만 제자리에서 180° 뒤집혀 두 절반의 역할이 바뀝니다. 도브테일은 마이너스 쪽 절반에 플러스 쪽보다 홈을 더 많이 낼 수 있는 절단에서는 스스로 역할을 바꿉니다. 절단면 한쪽만 두껍게 만든 부품이 그런 경우이며, 이렇게 해서 모든 절단이 텅을 유지합니다.
 
 자세히 보기: [분할](chapter:solids-and-holes#splitting)
 
@@ -496,7 +496,7 @@ STL 파일에는 단위가 없고 숫자만 있습니다. layerling은 밀리미
 
 ### 3MF를 슬라이서에서 열면 한 플레이트에 모두 올라갑니다. 부품마다 플레이트를 따로 만들려면?
 
-layerling의 3MF에는 자체 플레이트가 들어 있지 않습니다. Bambu Studio와 OrcaSlicer는 3MF의 플레이트를 프로젝트 설정과 함께만 읽는데, 그 설정이 내 프린터·필라멘트·프로세스 프로필을 바꿔 버리므로 내보내기에서는 뺍니다. 파일을 연 뒤 슬라이서에서 **Arrange**(A)를 누르세요. 베드 대부분을 차지하는 부품은 플레이트마다 하나씩 놓입니다. 또는 내보내기의 {{ui:export.plates}}에서 {{ui:export.platesEach}}을(를) 고르면 플레이트마다 3MF 하나씩 든 ZIP을 받습니다.
+layerling의 3MF에는 자체 플레이트가 들어 있지 않습니다. Bambu Studio와 OrcaSlicer는 3MF의 플레이트를 프로젝트 설정과 함께만 읽는데, 그 설정이 내 프린터·필라멘트·프로세스 프로필을 바꿔 버리므로 내보내기에서는 뺍니다. 파일을 연 뒤 슬라이서에서 **Arrange**(A)를 누르세요. 베드 대부분을 차지하는 부품은 플레이트마다 하나씩 놓입니다. 또는 내보내기의 {{ui:export.plates}}에서 {{ui:export.platesEach}}을(를) 고르면 플레이트마다 3MF 하나씩 든 ZIP을 받으며, {{ui:export.saveToShared}}을(를) 사용하면 서버 폴더에 개별 파일로 저장됩니다.
 
 자세히 보기: [내보내기](chapter:files-and-saving#exporting)
 
