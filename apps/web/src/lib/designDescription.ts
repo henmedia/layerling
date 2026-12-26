@@ -8,7 +8,7 @@
 /** The longest description kept; more than enough for a few notes, little enough for the browser's small store. */
 export const DESIGN_DESCRIPTION_MAX_LENGTH = 2000;
 
-const DESIGN_DESCRIPTION_STORAGE_PREFIX = "layerling.designDescription.";
+export const DESIGN_DESCRIPTION_STORAGE_PREFIX = "layerling.designDescription.";
 
 /** The text as kept: its lines as typed, without control characters, trailing spaces or empty lines at either end. */
 export function normalizeDesignDescription(value: unknown): string {

@@ -49,12 +49,63 @@ export function withStoredThumbnails<T extends ListedProject>(projects: T[], thu
   return changed ? next : projects;
 }
 
+/** Backup of a damaged `layerling.projects` text kept once so it is never silently lost. */
+export const DAMAGED_PROJECTS_STORAGE_KEY = "layerling.projects.damaged";
+
+/** Whether a stored `layerling.projects` string is damaged rather than an empty or readable list. */
+export function isDamagedProjectListJson(raw: string): boolean {
+  if (!raw.trim()) return false;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return true;
+    return parsed.length > 0 && validStoredProjectEntries(parsed).length === 0;
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * Checks whether `key` currently holds a damaged or unreadable design list.
+ * When damaged, keeps the raw text once under `backupKey` (one key, never growing or overwritten).
+ */
+export function inspectProjectListStorage(
+  storage: (Pick<Storage, "setItem"> & Partial<Pick<Storage, "getItem">>) | null | undefined,
+  key: string,
+  backupKey = DAMAGED_PROJECTS_STORAGE_KEY,
+): "ok" | "damaged" | "unreadable" {
+  if (!storage) return "unreadable";
+  if (typeof storage.getItem !== "function") return "ok";
+  let raw: string | null;
+  try {
+    raw = storage.getItem(key);
+  } catch {
+    return "unreadable";
+  }
+  if (raw === null || !isDamagedProjectListJson(raw)) return "ok";
+  try {
+    if (storage.getItem(backupKey) === null) {
+      storage.setItem(backupKey, raw);
+    }
+  } catch {
+    // Full or restricted storage must not throw while preserving the raw text.
+  }
+  return "damaged";
+}
+
 /**
  * Writes the list, or reports that it could not. The old list stays where it is when the new one does not fit:
  * removing it first frees nothing a replacing write would not free anyway, and left nothing at all when the
- * write failed after it.
+ * write failed after it. A damaged or unreadable stored list is never overwritten with `"[]"`.
  */
-export function writeProjectList(storage: Pick<Storage, "setItem">, key: string, serialized: string): boolean {
+export function writeProjectList(
+  storage: (Pick<Storage, "setItem"> & Partial<Pick<Storage, "getItem">>) | null | undefined,
+  key: string,
+  serialized: string,
+): boolean {
+  if (!storage) return false;
+  const state = inspectProjectListStorage(storage, key);
+  if (state === "unreadable") return false;
+  if (state === "damaged" && serialized === "[]") return false;
   try {
     storage.setItem(key, serialized);
     return true;

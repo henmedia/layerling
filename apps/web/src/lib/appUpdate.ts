@@ -55,6 +55,22 @@ function defaultSimulatedVersion(): string {
   return current ? `v${current.major}.${current.minor + 1}.0` : "v99.0.0";
 }
 
+function safeBrowserLocalStorage(): Storage | null {
+  try {
+    return typeof window !== "undefined" ? window.localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+function safeBrowserSessionStorage(): Storage | null {
+  try {
+    return typeof window !== "undefined" ? window.sessionStorage : null;
+  } catch {
+    return null;
+  }
+}
+
 export function getSimulatedLatestVersion(storage?: Storage | null): string | null {
   if (typeof window !== "undefined") {
     try {
@@ -71,7 +87,7 @@ export function getSimulatedLatestVersion(storage?: Storage | null): string | nu
     }
   }
 
-  const targetStorage = storage ?? (typeof window !== "undefined" ? window.localStorage : null);
+  const targetStorage = storage === undefined ? safeBrowserLocalStorage() : storage;
   if (targetStorage) {
     try {
       const stored = targetStorage.getItem(UPDATE_SIMULATE_STORAGE_KEY);
@@ -165,7 +181,7 @@ export async function fetchLatestGitHubRelease(
     storage?: Storage | null;
   },
 ): Promise<CachedUpdateCheck | null> {
-  const storage = options?.storage ?? (typeof window !== "undefined" ? window.localStorage : null);
+  const storage = options?.storage === undefined ? safeBrowserLocalStorage() : options.storage;
 
   const simulated = getSimulatedLatestVersion(storage);
   if (simulated) {
@@ -274,19 +290,21 @@ export async function checkAppUpdate(
   };
 }
 
-export function isUpdateDismissed(version: string, storage: Storage | null = typeof window !== "undefined" ? window.sessionStorage : null): boolean {
-  if (!storage) return false;
+export function isUpdateDismissed(version: string, storage?: Storage | null): boolean {
+  const target = storage === undefined ? safeBrowserSessionStorage() : storage;
+  if (!target) return false;
   try {
-    return storage.getItem(UPDATE_DISMISSED_KEY) === version;
+    return target.getItem(UPDATE_DISMISSED_KEY) === version;
   } catch {
     return false;
   }
 }
 
-export function dismissUpdate(version: string, storage: Storage | null = typeof window !== "undefined" ? window.sessionStorage : null): void {
-  if (!storage) return;
+export function dismissUpdate(version: string, storage?: Storage | null): void {
+  const target = storage === undefined ? safeBrowserSessionStorage() : storage;
+  if (!target) return;
   try {
-    storage.setItem(UPDATE_DISMISSED_KEY, version);
+    target.setItem(UPDATE_DISMISSED_KEY, version);
   } catch {
     // Ignoriere Speicherfehler
   }
