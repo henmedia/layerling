@@ -20135,7 +20135,7 @@ export function LayerlingEditor({
   }, [commitShapes, rebuildGroupFromParts]);
 
   /** A blend built again over another width, or more or less finely, as one step. */
-  const setBlend = useCallback(async (blendId: string, options: BlendBuildOptions): Promise<{ ok: true; blend: WorkplaneShape } | { ok: false; message: string }> => {
+  const setBlendNow = useCallback(async (blendId: string, options: BlendBuildOptions): Promise<{ ok: true; blend: WorkplaneShape } | { ok: false; message: string }> => {
     const fail = (message: string) => {
       setNotice(message, true);
       return { ok: false as const, message };
@@ -20156,6 +20156,13 @@ export function LayerlingEditor({
     }
     return { ok: true, blend: rebuilt };
   }, [commitShapes, rebuildGroupFromParts]);
+  const blendRunRef = useRef<Promise<unknown>>(Promise.resolve());
+  const setBlend = useCallback((blendId: string, options: BlendBuildOptions) => {
+    // One change after the other, as with the holes of a group: asked for while the first was still worked out, the second was refused.
+    const run = blendRunRef.current.then(() => setBlendNow(blendId, options));
+    blendRunRef.current = run.catch(() => undefined);
+    return run;
+  }, [setBlendNow]);
 
   /**
    * The round holes of a group set to a new diameter, all at once or one of them, as one step: the groups they sit in
