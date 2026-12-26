@@ -4178,6 +4178,20 @@ export default function Home() {
       const saved = await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
       markEntryStored(entry, saved);
       const trimmedNotice = historyTrimmedText(saved.historyTrimmed ?? ownVersionTrimmed);
+      updateProjectsNow((current) => current.some((candidate) => candidate.id === project.id)
+        ? current.map((candidate) => (candidate.id === project.id ? project : candidate))
+        : [project, ...current], false);
+      // Persist the card list before unbinding or deleting the server file: if localStorage is full, keep the server copy untouched.
+      if (!storeProjectListNow()) {
+        if (existing) {
+          updateProjectsNow((current) => current.map((candidate) => (candidate.id === existing.id ? existing : candidate)), false);
+        } else {
+          updateProjectsNow((current) => current.filter((candidate) => candidate.id !== project.id), false);
+          await deleteProjectShapes(project.id).catch(() => undefined);
+          removeDesignStorage([project.id]);
+        }
+        throw new Error(t("notice.projectListSaveFailed"));
+      }
       putBack = null;
       clearUnsavedProject(project.id, writeRevision);
       if (project.id === activeProjectIdRef.current) serverPartsOf(project.id).came(merged ? theirs : entry, { ...opened, revision, storedAt: writeRevision, shownHistory: entry.history });
@@ -4188,9 +4202,6 @@ export default function Home() {
       if (parts.waiting()) parts.onTaken = () => { show?.(); parts.untied(); };
       else parts.untied();
       setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
-      updateProjectsNow((current) => current.some((candidate) => candidate.id === project.id)
-        ? current.map((candidate) => (candidate.id === project.id ? project : candidate))
-        : [project, ...current], false);
       warnOfNewerDesign(project.name, restored.savedWithNewerVersion);
       // Do not remove the server copy when this browser could only store the design with fewer history steps.
       if (saved.historyTrimmed) {
