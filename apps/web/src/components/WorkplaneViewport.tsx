@@ -147,6 +147,7 @@ import { guideLines, referencePoints } from "@/lib/workplaneNotes";
 import { guideLineAxisTargets, guideLineIntersections, noteToGuideLine, type GuideLineSegment } from "@/lib/guideLines";
 import { pivotHeightRange, pivotPlateReach } from "@/lib/zoomPivot";
 import { pointerReach } from "@/lib/pointerReach";
+import { whenPointerLifts } from "@/lib/pressFollowUp";
 import type { PointPick } from "@/lib/mateFaces";
 import { syncPointMarks, type PointMark } from "@/components/workplane/viewportPointMarks";
 import { litFaceVertices, syncFaceMarks, type FaceMark } from "@/components/workplane/viewportFaceMarks";
@@ -9803,9 +9804,16 @@ export function WorkplaneViewport({
       // A second finger belongs to the camera.
       if (touchPointersRef.current.size !== 1) return;
       longPressFiredRef.current = pointerId;
+      const heldCamera = Boolean(dragRef.current || marqueeRef.current);
       // The press also began moving the body it landed on. The finger lifts on the menu, so that move never
       // ends here: drop it now, or the next tap ends it and puts the body back where it was (#619).
       cancelGestureForCameraRef.current();
+      // The move had switched the camera off, for a mouse beside the finger too. On again when the finger lifts: before
+      // that the finger would turn the view under the menu.
+      if (heldCamera) whenPointerLifts(pointerId, () => {
+        const state = threeRef.current;
+        if (state && !dragRef.current && !transformRef.current && !marqueeRef.current) state.controls.enabled = true;
+      });
       const shapeId = pickShape(x, y, "touch");
       if (shapeId && !selectedIdsRef.current.includes(shapeId)) onSelectShape(shapeId);
       onShapeContextMenu({ shapeId, clientX: x, clientY: y, stackIds: shapeStackAt(x, y), inSelection: !shapeId && insideSelectionFrame(x, y), ...menuPointsAt(x, y, shapeId) });
