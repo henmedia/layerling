@@ -245,7 +245,7 @@ import { EXACT_SINCE_MESH_NUMBERED, cadGridfinitySegmentCount, cadModifierEnclos
 import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle } from "@/lib/overhang";
 import { bodyOverhang, overhangBodies, overhangCover, overhangFiguresText, plateEdgeOverhang, type OverhangFigures } from "@/lib/overhangFigures";
 import { sectionMeasurement, sectionPointToWorld, snapSectionPoint } from "@/lib/sectionMeasure";
-import { DEFAULT_INFILL_PERCENT, DEFAULT_WALLS, PRINT_MATERIAL_DENSITY, PRINT_MATERIALS, FILAMENT_DIAMETER_MM, normalizePrintMaterial, printEstimate, printEstimateWithInfill } from "@/lib/printEstimate";
+import { DEFAULT_INFILL_PERCENT, DEFAULT_WALLS, PRINT_MATERIAL_DENSITY, PRINT_MATERIALS, FILAMENT_DIAMETER_MM, normalizePrintMaterial, printEstimate, printEstimateWithInfill, roundPrintEstimateValue } from "@/lib/printEstimate";
 import { edgesCarriedByPose, hollowWallBands, matchingEdgeIds, sameNumberedEdgeIds, sharpAngleForEdges } from "@/lib/edgeMatching";
 import { readEdgeModifierSettings, rememberEdgeModifierSetting, startingEdgeModifierAmount, type EdgeModifierSettings } from "@/lib/edgeModifierMemory";
 import { getEditorProfile, profileBooleanValue, profileToolVisible } from "@/lib/editorProfile";
@@ -28279,10 +28279,10 @@ export function LayerlingEditor({
           material,
           densityGPerCm3: PRINT_MATERIAL_DENSITY[material],
           filamentDiameterMm: FILAMENT_DIAMETER_MM,
-          volumeMm3: Number(estimate.volumeMm3.toFixed(1)),
-          volumeCm3: Number(estimate.volumeCm3.toFixed(3)),
-          grams: Number(estimate.grams.toFixed(2)),
-          filamentMeters: Number(estimate.filamentMeters.toFixed(3)),
+          volumeMm3: roundPrintEstimateValue(estimate.volumeMm3, 1),
+          volumeCm3: roundPrintEstimateValue(estimate.volumeCm3, 3),
+          grams: roundPrintEstimateValue(estimate.grams, 2),
+          filamentMeters: roundPrintEstimateValue(estimate.filamentMeters, 3),
           solids: volume.solids,
           bodies: volume.bodies,
           unionFailed: volume.unionFailed,
@@ -28290,9 +28290,9 @@ export function LayerlingEditor({
           estimate: {
             infillPercent: withInfill.infillPercent,
             walls: withInfill.walls,
-            printedVolumeMm3: Number(withInfill.printed.volumeMm3.toFixed(1)),
-            grams: Number(withInfill.printed.grams.toFixed(2)),
-            filamentMeters: Number(withInfill.printed.filamentMeters.toFixed(3)),
+            printedVolumeMm3: roundPrintEstimateValue(withInfill.printed.volumeMm3, 1),
+            grams: roundPrintEstimateValue(withInfill.printed.grams, 2),
+            filamentMeters: roundPrintEstimateValue(withInfill.printed.filamentMeters, 3),
           },
         };
       }
