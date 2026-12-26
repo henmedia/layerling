@@ -2125,6 +2125,28 @@ export function gearHelixTwist(width: number, depth: number, height: number, opt
   return (Math.max(0.01, height) * Math.tan(angle)) / pitchRadius;
 }
 
+/**
+ * Triangulates a gear end cap (contour with an optional bore hole). Earcut casts a horizontal ray
+ * from the hole's leftmost vertex; when a radial tooth flank (such as an even-tooth ratchet wheel)
+ * lies collinear with that ray, Earcut can drop a bridge triangle and leave open edges. Retrying
+ * with rotated 2D coordinates moves the ray off the flank without moving any 3D vertex, while
+ * leaving every already-complete triangulation untouched.
+ */
+function triangulateGearCap(contour: THREE.Vector2[], hole: THREE.Vector2[] | null) {
+  const expected = hole ? contour.length + hole.length : contour.length - 2;
+  let faces = THREE.ShapeUtils.triangulateShape(contour, hole ? [hole] : []);
+  if (faces.length === expected) return faces;
+  for (const angle of [0.37, 1.13, 2.09]) {
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const turn = (points: THREE.Vector2[]) => points.map((p) => new THREE.Vector2(p.x * cos - p.y * sin, p.x * sin + p.y * cos));
+    const retry = THREE.ShapeUtils.triangulateShape(turn(contour), hole ? [turn(hole)] : []);
+    if (retry.length === expected) return retry;
+    if (retry.length > faces.length) faces = retry;
+  }
+  return faces;
+}
+
 export function createGearGeometry({
   width,
   depth,
@@ -2291,7 +2313,7 @@ export function createGearGeometry({
       const holeIndex = (point: number) => (shapedBore ? (ring === 0 ? shapedBottom : shapedTop) + point : innerIndex(ring, point));
       const hole = hasCenterHole ? Array.from({ length: holeCount }, (_, point) => at(holeIndex(point))) : null;
       const vertex = (index: number) => (index < outlineCount ? outerIndex(ring, index) : holeIndex(index - outlineCount));
-      for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(contour, hole ? [hole] : [])) {
+      for (const [a, b, c] of triangulateGearCap(contour, hole)) {
         const pa = a < outlineCount ? contour[a] : hole![a - outlineCount];
         const pb = b < outlineCount ? contour[b] : hole![b - outlineCount];
         const pc = c < outlineCount ? contour[c] : hole![c - outlineCount];
@@ -2456,7 +2478,7 @@ export function createGearGeometry({
       const holeIndex = (point: number) => (shapedBore ? (ring === 0 ? shapedBottom : shapedTop) + point : innerIndex(ring, point));
       const hole = hasCenterHole ? Array.from({ length: holeCount }, (_, point) => at(holeIndex(point))) : null;
       const vertex = (index: number) => (index < outlineCount ? outerIndex(ring, index) : holeIndex(index - outlineCount));
-      for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(contour, hole ? [hole] : [])) {
+      for (const [a, b, c] of triangulateGearCap(contour, hole)) {
         const pa = a < outlineCount ? contour[a] : hole![a - outlineCount];
         const pb = b < outlineCount ? contour[b] : hole![b - outlineCount];
         const pc = c < outlineCount ? contour[c] : hole![c - outlineCount];
