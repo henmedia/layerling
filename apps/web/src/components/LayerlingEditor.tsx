@@ -22214,6 +22214,7 @@ export function LayerlingEditor({
     const workspace = view
       ? workspaceAcrossHistory(historyRef.current, historyIndexRef.current, view.index, workspaceSettingsRef.current)
       : workspaceSettingsRef.current;
+    const workplane = view ? view.placementWorkplane : placementWorkplaneRef.current;
     return {
       projectId: projectInfo.projectId,
       projectName: projectInfo.projectName,
@@ -22230,10 +22231,10 @@ export function LayerlingEditor({
       openGroup: openGroupsRef.current.length ? mcpOpenGroupSummary(openGroupsRef.current.at(-1)!) : null,
       openGroups: openGroupsRef.current.map(mcpOpenGroupSummary),
       workplane: {
-        onBase: placementWorkplaneIsBase(placementWorkplaneRef.current),
-        hidden: workplaneHiddenRef.current && !placementWorkplaneIsBase(placementWorkplaneRef.current),
-        origin: placementWorkplaneRef.current.origin,
-        normal: placementWorkplaneRef.current.normal,
+        onBase: placementWorkplaneIsBase(workplane),
+        hidden: workplaneHiddenRef.current && !placementWorkplaneIsBase(workplane),
+        origin: workplane.origin,
+        normal: workplane.normal,
       },
       attachments: attachmentMcpList(projectAttachmentsRef.current),
       // The selections kept under a name, so they can be read without changing the selection.
