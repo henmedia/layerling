@@ -2012,6 +2012,8 @@ export default function Home() {
   const leavingByBackRef = useRef(false);
   /** The strip about an earlier tab offers to close this one, which a browser allows only without a second entry. */
   const closeOfferedRef = useRef(false);
+  /** The offer is there or can still come: an earlier tab in the background answered up to 4.9 s after the start. */
+  const tabMayClose = () => closeOfferedRef.current || performance.now() < 8000;
   const tellCloseOffered = useCallback((offered: boolean) => { closeOfferedRef.current = offered; }, []);
   /** Counts the designs opened, for whoever waits to see whether one did. */
   const editorsOpenedRef = useRef(0);
@@ -2019,7 +2021,7 @@ export default function Home() {
   useEffect(() => {
     const moved = () => historyMovedRef.current();
     const firstInput = () => {
-      if (viewRef.current === "editor" && !(closeOfferedRef.current && window.history.length === 1)) layStartBelow();
+      if (viewRef.current === "editor" && !(tabMayClose() && window.history.length === 1)) layStartBelow();
     };
     window.addEventListener("popstate", moved);
     window.addEventListener("pointerdown", firstInput, true);
@@ -3423,7 +3425,7 @@ export default function Home() {
     setEditorStarted(true);
     setView("editor");
     if (typeof window !== "undefined") {
-      showDesignAddress(editorAddress(projectId, options.keepQuery ? window.location.search : undefined), closeOfferedRef.current);
+      showDesignAddress(editorAddress(projectId, options.keepQuery ? window.location.search : undefined), tabMayClose());
     }
   };
 

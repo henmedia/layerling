@@ -387,6 +387,33 @@ describe("the browser's Back leads from a design to the start page (gp35r-E)", (
     expect([inEditor(), address(), here(), window.history.length]).toEqual([true, `/?editor=1&project=${id}`, "a33 [] []", length + 1]);
   });
 
+  it("a new tab stays one a browser lets close itself for its first seconds, as an earlier tab may answer late", async () => {
+    const real = performance.now.bind(performance);
+    let since = real() - 2000;
+    const clock = vi.spyOn(performance, "now").mockImplementation(() => real() - since);
+    Object.defineProperty(window.history, "length", { configurable: true, value: 1 });
+    const added = vi.spyOn(window.history, "pushState");
+    const press = () => act(async () => void document.body.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true })));
+    try {
+      await openStartPage();
+      since = real() - 2000;
+      await openCard();
+      since = real() - 5000;
+      await press();
+      expect([inEditor(), added.mock.calls.length]).toEqual([true, 0]);
+      since = real() - 9000;
+      await press();
+      await press();
+      expect([address(), added.mock.calls.length]).toEqual([`/?editor=1&project=${designs()[0].id}`, 1]);
+    } finally {
+      added.mockRestore();
+      clock.mockRestore();
+      delete (window.history as { length?: number }).length;
+    }
+    await go(-1);
+    expect([inEditor(), address()]).toEqual([false, "/"]);
+  });
+
   it("neither Home and opening again, nor another name, nor a save adds an entry", async () => {
     const length = await outside();
     await openStartPage();

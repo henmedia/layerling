@@ -38,8 +38,9 @@ export function designInAddress(): { projectId: string | null } | null {
 }
 
 /**
- * The address of a design that opens. `keepClosable`: the tab offers to close itself, which browsers allow only a tab
- * with a single entry; it stays one (there is nothing to go back to in it), and `layStartBelow` catches up later.
+ * The address of a design that opens. `keepClosable`: the tab offers to close itself, or may do so in a moment, which
+ * browsers allow only a tab with a single entry; it stays one (there is nothing to go back to in it), and
+ * `layStartBelow` catches up later.
  */
 export function showDesignAddress(address: string, keepClosable = false) {
   const over = framed() || startBelow() || designInAddress() !== null || (keepClosable && window.history.length === 1);
