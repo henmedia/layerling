@@ -49,7 +49,7 @@
 .shortcuts-search-icon {
   position: absolute;
   left: 10px;
-  color: #a3917f;
+  color: #75624e;
   pointer-events: none;
 }
 
@@ -78,7 +78,7 @@
   width: 22px;
   height: 22px;
   padding: 0;
-  color: #a3917f;
+  color: #75624e;
   background: transparent;
   border: none;
   border-radius: 50%;
@@ -92,7 +92,7 @@
 
 .shortcuts-no-matches {
   margin: 0;
-  color: #a3917f;
+  color: #75624e;
   font-size: 12.5px;
   font-weight: 600;
 }
@@ -179,7 +179,7 @@
 
 .shortcuts-plus,
 .shortcuts-or {
-  color: #a4917c;
+  color: #75624e;
   font-size: 10.5px;
   font-weight: 700;
 }
@@ -229,8 +229,11 @@ html[data-theme="dark"] .shortcuts-row kbd {
 }
 
 html[data-theme="dark"] .shortcuts-plus,
-html[data-theme="dark"] .shortcuts-or {
-  color: #9b8a76;
+html[data-theme="dark"] .shortcuts-or,
+html[data-theme="dark"] .shortcuts-search-icon,
+html[data-theme="dark"] .shortcuts-search-clear,
+html[data-theme="dark"] .shortcuts-no-matches {
+  color: #c0ac96;
 }
 
 /* Your own keys (Discussion #1399): above the fixed list, as wide as the window, with the steps to add one. */
@@ -260,12 +263,12 @@ html[data-theme="dark"] .shortcuts-or {
 }
 
 .shortcuts-custom-note {
-  color: #a3917f;
+  color: #75624e;
   font-weight: 600;
 }
 
 .shortcuts-custom-elsewhere dt {
-  color: #a3917f;
+  color: #75624e;
 }
 
 .shortcuts-custom-keys {
@@ -293,7 +296,7 @@ html[data-theme="dark"] .shortcuts-or {
   justify-content: center;
   width: 22px;
   height: 22px;
-  color: #a3917f;
+  color: #75624e;
 }
 
 .shortcuts-custom-remove:hover,
@@ -383,7 +386,7 @@ html[data-theme="dark"] .shortcuts-or {
 }
 
 .shortcuts-custom-result-group {
-  color: #a3917f;
+  color: #75624e;
   font-size: 11.5px;
 }
 
@@ -442,8 +445,9 @@ html[data-theme="dark"] .shortcuts-custom-intro {
 
 html[data-theme="dark"] .shortcuts-custom-note,
 html[data-theme="dark"] .shortcuts-custom-elsewhere dt,
+html[data-theme="dark"] .shortcuts-custom-remove,
 html[data-theme="dark"] .shortcuts-custom-result-group {
-  color: #9b8a76;
+  color: #c0ac96;
 }
 
 html[data-theme="dark"] .shortcuts-custom-add,

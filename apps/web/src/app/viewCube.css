@@ -54,7 +54,7 @@
   width: 82px;
   height: 82px;
   perspective: 420px;
-  color: #afa294;
+  color: #6d5c4a;
   font-size: 10px;
   font-weight: 600;
   line-height: 1;
@@ -117,18 +117,18 @@
 
 .cube-bottom {
   transform: rotateX(90deg) translateZ(29px);
-  color: #bcb1a6;
+  color: #6b5a48;
   background: rgba(247, 243, 238, 0.9);
 }
 
 .cube-front {
   transform: translateZ(29px);
-  color: #a49686;
+  color: #665543;
 }
 
 .cube-back {
   transform: rotateY(180deg) translateZ(29px);
-  color: #bcb1a6;
+  color: #6e5d4b;
 }
 
 .cube-right {
@@ -206,7 +206,7 @@ html[data-theme="dark"] .cube-top {
 }
 
 html[data-theme="dark"] .cube-bottom {
-  color: #8c7761;
+  color: #bea994;
   background: rgba(42, 32, 21, 0.94);
 }
 

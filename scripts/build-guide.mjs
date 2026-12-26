@@ -708,8 +708,8 @@ export function renderShortcuts(groups, messages, language) {
 export const STYLE = `
 :root {
   color-scheme: light;
-  --ground: #fbf8f0; --card: #ffffff; --ink: #231a11; --muted: #7a6650; --edge: #ede4d4;
-  --accent: #ad6206; --accent-ink: #ffffff; --tint: #f6ecd9; --code: #f3ece0;
+  --ground: #fbf8f0; --card: #ffffff; --ink: #231a11; --muted: #6f5c48; --edge: #ede4d4;
+  --accent: #965204; --accent-ink: #ffffff; --tint: #f6ecd9; --code: #f3ece0;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -725,7 +725,7 @@ export const STYLE = `
 }
 /* Graphite is the dark theme with the warm browns turned grey (the program's own Graphite, see scripts/generate-graphite-theme.mjs); the orange accent stays. */
 :root[data-theme="dark"][data-palette="graphite"] {
-  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
+  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #9a9a9a; --edge: #303030;
   --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
 /* Silver is the light theme with the warm beige/sepia turned neutral grey; the orange accent stays. */

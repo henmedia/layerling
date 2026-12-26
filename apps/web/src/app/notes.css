@@ -121,7 +121,7 @@
 
 .guide-line-hint {
   font: 400 11px/1.35 var(--font-ui);
-  color: var(--muted-foreground);
+  color: var(--muted-strong);
 }
 
 /* The title bar of the card: drag it away from the pin, double-click to bring it back. */
@@ -162,7 +162,7 @@
 }
 
 .point-field small {
-  color: var(--muted);
+  color: var(--muted-strong);
 }
 
 .note-card {
