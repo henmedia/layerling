@@ -92,9 +92,25 @@ export function projectDrawingMeshes(meshes: readonly DrawingMesh[], rotation: D
       ids[index] = welder.id(Math.round(point[0] * 100000), Math.round(point[1] * 100000), Math.round(point[2] * 100000));
       if (welder.added) points.push(new THREE.Vector3(point[0], point[1], point[2]).applyMatrix4(matrix));
     }
+    // A closed mesh wound inside out as a whole has negative signed volume: orient its face normals outward so
+    // front-facing mesh lines and silhouette rims match the sound winding.
+    let signedVolume6 = 0;
+    let hasOrigin = false;
+    let ox = 0, oy = 0, oz = 0;
     for (const face of mesh.faces) {
       const a = ids[face[0]], b = ids[face[1]], c = ids[face[2]];
       if (a === undefined || b === undefined || c === undefined || a < 0 || b < 0 || c < 0) throw new Error("Drawing source contains an invalid triangle");
+      const pa = points[a]!, pb = points[b]!, pc = points[c]!;
+      if (!hasOrigin) { ox = pa.x; oy = pa.y; oz = pa.z; hasOrigin = true; }
+      const ux = pb.x - pa.x, uy = pb.y - pa.y, uz = pb.z - pa.z;
+      const wx = pc.x - pa.x, wy = pc.y - pa.y, wz = pc.z - pa.z;
+      signedVolume6 += (pa.x - ox) * (uy * wz - uz * wy) + (pa.y - oy) * (uz * wx - ux * wz) + (pa.z - oz) * (ux * wy - uy * wx);
+    }
+    const flipped = signedVolume6 < -1e-9;
+    for (const face of mesh.faces) {
+      const a = ids[face[0]]!;
+      const b = flipped ? ids[face[2]]! : ids[face[1]]!;
+      const c = flipped ? ids[face[1]]! : ids[face[2]]!;
       // The normal as THREE.Vector3 works it out (cross, then times one over the length), number for number.
       const pa = points[a]!, pb = points[b]!, pc = points[c]!;
       const ux = pb.x - pa.x, uy = pb.y - pa.y, uz = pb.z - pa.z;
