@@ -28,6 +28,12 @@ describe("the face tools' reads in the editor", () => {
     expect(editor).not.toMatch(/faceReadMesh|faceReadPositions\(/);
   });
 
+  // A hidden body is left out of a group's cut: it stood uncut beside its own hole (Antigravity).
+  it("asks for a hidden body to be shown before the AI's command puts a hole or a pocket into it", () => {
+    expect(editor).toContain('if (target.hidden) throw new Error("Show the object before making a hole in it");');
+    expect(editor).toContain('if (target.hidden) throw new Error("Show the object before making a pocket in it");');
+  });
+
   for (const [name, start, tool, run, abort, missed] of [
     ["hole pattern", "const pickHolePatternFace", "holePatternTool", "holePatternPickRunRef", "holePatternPickAbortRef", "status.holePatternMissed"],
     ["Face tool", "const pickFaceToolFace", "faceTool", "faceToolPickRunRef", "faceToolPickAbortRef", "status.faceToolMissed"],

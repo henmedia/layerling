@@ -25597,6 +25597,7 @@ export function LayerlingEditor({
         const target = mcpTargetShape(params.targetId ?? params.id);
         if (!target) throw new Error("thread_insert needs targetId (or exactly one selected object)");
         if (bodyLocked(target)) throw new Error("Unlock the object before making a hole in it");
+        if (target.hidden) throw new Error("Show the object before making a hole in it");
         if (target.hole || isNonSolidShape(target)) throw new Error("thread_insert needs a solid body, not a hole");
         const vec3 = (value: unknown) => (Array.isArray(value) && value.length === 3 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry))
           ? new THREE.Vector3(value[0] as number, value[1] as number, value[2] as number)
@@ -25700,6 +25701,7 @@ export function LayerlingEditor({
         const target = mcpTargetShape(params.targetId ?? params.id);
         if (!target) throw new Error("magnet_pocket needs targetId (or exactly one selected object)");
         if (bodyLocked(target)) throw new Error("Unlock the object before making a pocket in it");
+        if (target.hidden) throw new Error("Show the object before making a pocket in it");
         if (target.hole || isNonSolidShape(target)) throw new Error("magnet_pocket needs a solid body, not a hole");
         const vec3 = (value: unknown) => (Array.isArray(value) && value.length === 3 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry))
           ? new THREE.Vector3(value[0] as number, value[1] as number, value[2] as number)

@@ -127,7 +127,8 @@ export function makeMagnetPocketHoles(face: ThreadInsertFace, spec: MagnetPocket
 export function findMagnetPartnerSpot(triangles: ArrayLike<number>, point: Vec, normal: Vec): { point: Vec; normal: Vec; distance: number } | null {
   const n = vec3(normal).normalize();
   const start = vec3(point).addScaledVector(n, -MAGNET_PARTNER_BACK);
-  const reach = MAGNET_PARTNER_BACK + MAGNET_PARTNER_REACH;
+  // A gap of exactly the reach counts: worked out from places in the scene it comes to a rounding more.
+  const reach = MAGNET_PARTNER_BACK + MAGNET_PARTNER_REACH + 1e-6;
   const a = new THREE.Vector3();
   const b = new THREE.Vector3();
   const c = new THREE.Vector3();

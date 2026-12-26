@@ -103,7 +103,7 @@ describe("a ray that meets the seam of two triangles", () => {
 
 describe("the part that meets a magnet pocket's spot", () => {
   it("gets its pocket however far it stands within the reach, wherever the face was clicked first", async () => {
-    for (const gap of [-0.01, 0, 0.01, 0.4, 0.99]) {
+    for (const gap of [-0.01, 0, 0.01, 0.4, 0.99, 1]) {
       const shapes = [base(), pin({ elevation: 12 + gap })];
       for (const [x, z] of [[0, 0], [-17.3, 8.1], [3.3, -1.1], [20.9, 20.2], [-6.05, -19.7], [12.7, 0.004]]) {
         const face = await clickedThenCentred(shapes[0], { x, y: 12, z }, up);
@@ -114,7 +114,7 @@ describe("the part that meets a magnet pocket's spot", () => {
   });
 
   it("is no part more than the reach away", async () => {
-    const shapes = [base(), pin({ elevation: 13.01 })];
+    const shapes = [base(), pin({ elevation: 13.001 })];
     expect((await partnerAt(await faceAt(shapes[0], { x: 0, y: 12, z: 0 }, up), shapes, "base")).state).toBe("missing");
   });
 
