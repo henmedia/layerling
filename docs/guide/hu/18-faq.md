@@ -256,7 +256,7 @@ Bővebben: [Ha a layerling lassúnak tűnik](chapter:view-and-workplane#ha-a-lay
 
 ### A szerkesztő megáll vagy sokáig számol. Várjak, vagy töltsem újra?
 
-Először várj. A vágásokat, csoportokat és élmunkákat a háttérben számolja, és közben ez látható: {{ui:status.computing}}; a hosszú feladatok, például a kivájás, maguktól leállnak egy üzenettel, és semmit sem változtatnak. Ha a CAD-magot újra kellett indítani, az üzenet ezt közli, és nem kell újratölteni. Az újratöltés biztonságos, mert minden változtatás magától mentődik, egy kivétellel: amíg a piros figyelmeztetés látszik ({{ui:notice.designNotSavedTitle}}), előbb exportálj egy .lyl-t.
+Először várj. A vágásokat, csoportokat és élmunkákat a háttérben számolja, és közben ez látható: {{ui:status.computing}}; a hosszú feladatok, például a kiüregelés, maguktól leállnak egy üzenettel, és semmit sem változtatnak. Ha a CAD-magot újra kellett indítani, az üzenet ezt közli, és nem kell újratölteni. Az újratöltés biztonságos, mert minden változtatás magától mentődik, egy kivétellel: amíg a piros figyelmeztetés látszik ({{ui:notice.designNotSavedTitle}}), előbb exportálj egy .lyl-t.
 
 Bővebben: [Ha a layerling lassúnak tűnik](chapter:view-and-workplane#ha-a-layerling-lassunak-tunik)
 
@@ -432,7 +432,7 @@ Jelölj ki legalább három alkatrészt, nyomd meg az [[L]] billentyűt ({{ui:ed
 
 Bővebben: [Egyenlő közök](chapter:select-and-arrange#egyenlo-koezoek)
 
-### Hogyan készítsem a kivájt test alját vastagabbra, mint a falait?
+### Hogyan készítsem a kiüregelt test alját vastagabbra, mint a falait?
 
 A {{ui:editor.tool.hollow}} ablakában kapcsold be a {{ui:shell.floorOwn}} lehetőséget, és állítsd be az {{ui:shell.floorThickness}} értékét, például 4 mm-re 2 mm vastag falak alatt. Ha a test már üreges, jelöld ki, nyisd meg a {{ui:faceTool.title}} eszközt a {{ui:editor.section.mirrorPattern}} csoportban, kattints az alj belső oldalára, válaszd a {{ui:faceTool.direction.out}} lehetőséget, hagyd a {{ui:faceTool.inset}} értékét 0-n, a {{ui:faceTool.depth}} értékét pedig állítsd a többletvastagságra, például 2 mm-re egy 4 mm vastag aljhoz 2 mm vastag falak alatt. Ezután kattints a {{ui:faceTool.apply}} gombra. A külső méret változatlan marad.
 

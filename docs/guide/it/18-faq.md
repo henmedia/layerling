@@ -132,7 +132,7 @@ Per saperne di più: [Aspetto: vista](chapter:view-and-workplane#appearance-the-
 
 ### Fare clic su una faccia del cubo della vista blocca la vista. Come la ruoto liberamente?
 
-Con {{ui:workspace.viewCubeLocksSideView}} attivato (di norma è disattivato), un clic su una faccia del cubo della vista o i tasti da [[1]] a [[6]] mantengono la vista piatta su quel lato finché non la liberi con [[Esc]], il lucchetto sul cubo o la stessa faccia. Per ruotare subito liberamente la vista, apri le impostazioni e sotto {{ui:workspace.appearance}} disattiva {{ui:workspace.viewCubeLocksSideView}}. Vale per tutti i progetti di questo browser.
+Con {{ui:workspace.viewCubeLocksSideView}} attivato (di norma è disattivato), un clic su una faccia del cubo di orientamento o i tasti da [[1]] a [[6]] mantengono la vista piatta su quel lato finché non la liberi con [[Esc]], il lucchetto sul cubo o la stessa faccia. Per ruotare subito liberamente la vista, apri le impostazioni e sotto {{ui:workspace.appearance}} disattiva {{ui:workspace.viewCubeLocksSideView}}. Vale per tutti i progetti di questo browser.
 
 Per saperne di più: [Aspetto: vista](chapter:view-and-workplane#appearance-the-view)
 
@@ -422,7 +422,7 @@ Per saperne di più: [Trasformare lo schizzo in un corpo](chapter:sketches#trasf
 
 ### Come faccio un bordo intorno a un nome, come un offset in LightBurn?
 
-Seleziona il testo e fai clic su {{ui:nameTag.makeLayers}} in cima alle sue impostazioni: le lettere restano sopra e sotto compaiono livelli più larghi, ognuno con il suo colore. Imposta di quanto ogni livello sporge dalle lettere, togli livelli con **–**, spunta {{ui:nameTag.noHoles}} per una base senza aperture e aggiungi {{ui:nameTag.keyring}} se ti serve. Con altri solidi, {{ui:editor.tool.offset}} con {{ui:offset.sideways}} spuntato ingrandisce solo il contorno e lascia invariata l’altezza.
+Seleziona il testo e fai clic su {{ui:nameTag.makeLayers}} in cima alle sue impostazioni: le lettere restano sopra e sotto compaiono strati più larghi, ognuno con il suo colore. Imposta di quanto ogni strato sporge dalle lettere, togli strati con **–**, spunta {{ui:nameTag.noHoles}} per una base senza aperture e aggiungi {{ui:nameTag.keyring}} se ti serve. Con altri solidi, {{ui:editor.tool.offset}} con {{ui:offset.sideways}} spuntato ingrandisce solo il contorno e lascia invariata l’altezza.
 
 Per saperne di più: [Livelli e cartellini con nome](chapter:text#livelli-e-cartellini-con-nome)
 

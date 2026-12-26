@@ -138,7 +138,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_list_edges` | lista as arestas CAD reais de um objeto |
 | `layerling_apply_edge_treatment` | chanfra ou arredonda as arestas escolhidas |
 | `layerling_change_edge_treatment` | dá outro tamanho a um chanfro ou arredondamento que o corpo já tem; os mais recentes são refeitos |
-| `layerling_hollow_object` | esvazia um corpo com parede uniforme |
+| `layerling_hollow_object` | vaza um corpo com parede uniforme |
 | `layerling_cut_out` | recorta um sólido do outro para que se encaixem: a peça fica, e uma cópia aumentada pela folga é subtraída do outro corpo; com `keepBoth` a peça funciona como forma de corte e o corpo é cortado em duas partes no lugar |
 | `layerling_punch` | punciona o contorno de um sólido, visto ao longo de x, y ou z, em linha reta através de outro; o punção fica e não precisa tocar nele |
 | `layerling_offset_object` | cria a folga de um encaixe: aumenta ou encolhe um sólido, ou adiciona a cópia aumentada como um buraco, ou move apenas os lados |
@@ -196,12 +196,12 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_measure_angle` | mede um ângulo como o transferidor: no canto formado por três pontos, entre duas faces planas ou de uma linha em relação aos eixos, e o mostra na vista |
 | `layerling_saved_view` | salva a vista atual na tecla 7, 8, 9 ou 0 e volta para ela, como Shift+tecla e a tecla (somente a vista); também define a vista inicial de novos projetos; com frame, aproxima ou afasta a vista até os objetos indicados, ou todos os visíveis, a preencherem, como F |
 | `layerling_build_plates` | lista, adiciona, nomeia, ordena e remove as mesas de impressão, move objetos para uma mesa e os organiza nas mesas, como a barra de mesas |
-| `layerling_clear_history` | exclui para sempre todos os passos de desfazer, como faz o botão "Excluir histórico" na visualização do histórico; precisa de `confirm: true` |
-| `layerling_delete_history_steps` | exclui para sempre estados isolados do histórico, nunca o atual, como faz a lixeira ao lado de um passo na lista da visualização do histórico; precisa de `steps` e `confirm: true` |
+| `layerling_clear_history` | exclui para sempre todos os passos de desfazer, como faz o botão "Excluir histórico" na vista do histórico; precisa de `confirm: true` |
+| `layerling_delete_history_steps` | exclui para sempre estados isolados do histórico, nunca o atual, como faz a lixeira ao lado de um passo na lista da vista do histórico; precisa de `steps` e `confirm: true` |
 | `layerling_list_backups` | lista os backups automáticos (Versões anteriores) do projeto aberto ou, com `all: true`, de todos os projetos neste navegador |
 | `layerling_open_backup` | abre um backup pelo `id` como um novo projeto, nunca vinculado ao arquivo original |
-| `layerling_set_history_view` | olha para um estado anterior do projeto, como a visualização do histórico (o projeto real permanece intocado; ferramentas de alteração recusam com erro até ela ser fechada) |
-| `layerling_restore_from_history` | traz objetos (inclusive partes dentro de grupos) de um estado anterior de volta para o projeto como cópias, como faz Trazer para o projeto na visualização do histórico – um único passo que desfazer reverte |
+| `layerling_set_history_view` | olha para um estado anterior do projeto, como a vista do histórico (o projeto real permanece intocado; ferramentas de alteração recusam com erro até ela ser fechada) |
+| `layerling_restore_from_history` | traz objetos (inclusive partes dentro de grupos) de um estado anterior de volta para o projeto como cópias, como faz Trazer para o projeto na vista do histórico – um único passo que desfazer reverte |
 | `layerling_export_section_svg` | retorna os contornos em um plano de corte como SVG em 1:1, a partir dos mesmos corpos da exportação |
 | `layerling_sketch_from_section` | faz um esboço a partir dos contornos em um plano de corte, deitado sobre o corte: aberto no editor para alterar, ou transformado na hora em um corpo com a altura informada |
 | `layerling_sketch_from_face` | faz um esboço a partir do contorno de uma face plana de um objeto, com furos incluídos, deitado sobre essa face: aberto no editor para alterar, ou transformado na hora em um corpo com a altura informada |
@@ -222,6 +222,6 @@ Isso permite que a IA confira o próprio trabalho: ela cria algo, tira uma foto,
 
 ## Um exemplo
 
-Você diz: "Construa para mim uma caixa redonda com 60 mm de diâmetro, 40 mm de altura e parede de 2,5 mm, aberta em cima, mais uma tampa plana com 'Chá' escrito em arco." A IA cria os cilindros, esvazia um deles, coloca o texto curvado na tampa e tira fotos no final para ver se tudo se encaixa.
+Você diz: "Construa para mim uma caixa redonda com 60 mm de diâmetro, 40 mm de altura e parede de 2,5 mm, aberta em cima, mais uma tampa plana com 'Chá' escrito em arco." A IA cria os cilindros, vaza um deles, coloca o texto curvado na tampa e tira fotos no final para ver se tudo se encaixa.
 
 > **Dica:** Dê à IA medidas concretas e diga para que serve a peça ("suporte para uma haste de 12 mm, cabe em uma Bambu Lab A1"). Assim ela toma decisões mais sensatas. E acompanhe a construção: você pode interferir por conta própria a qualquer momento, porque é o mesmo editor.

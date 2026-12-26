@@ -235,7 +235,7 @@ Vederea schiței are culorile ei proprii: {{ui:workspace.sketchBackground}} pent
 
 ### Aspect: săgețile axelor și liniile de muchii
 
-{{ui:workspace.showAxes}} (activat implicit) desenează trei săgeți în colțul din față stânga al platformei: **X** în roșu spre dreapta, **Y** în verde spre spate și **Z** în albastru în sus, exact cum numără câmpurile de poziție. Aceasta este regula mâinii drepte folosită și de Tinkercad, de programele CAD și de sliceri. Cu planul de lucru pe o față, ele îl urmează. Oprește-le aici dacă îți stau în cale. Cât timp săgețile sunt active, crucea centrală a grilei preia și ea culorile lor: linia de-a lungul lui X roșie, cea de-a lungul lui Y verde, astfel încât pe o piesă mică vezi imediat încotro merge fiecare axă. În schiță, cele două linii de zero preiau și ele aceste culori.
+{{ui:workspace.showAxes}} (activat implicit) desenează trei săgeți în colțul din față stânga al platformei: **X** în roșu spre dreapta, **Y** în verde spre spate și **Z** în albastru în sus, exact cum numără câmpurile de poziție. Aceasta este regula mâinii drepte folosită și de Tinkercad, de programele CAD și de slicere. Cu planul de lucru pe o față, ele îl urmează. Oprește-le aici dacă îți stau în cale. Cât timp săgețile sunt active, crucea centrală a grilei preia și ea culorile lor: linia de-a lungul lui X roșie, cea de-a lungul lui Y verde, astfel încât pe o piesă mică vezi imediat încotro merge fiecare axă. În schiță, cele două linii de zero preiau și ele aceste culori.
 
 {{ui:workspace.edgeLines}} desenează un contur pe fiecare corp, în culoarea din {{ui:workspace.edgeColor}} (inițial negru, ca în Tinkercad): ajută când culorile închise se contopesc. Este oprit implicit, iar plasele importate foarte mari sunt omise.
 
@@ -284,7 +284,7 @@ Vederea schiței are culorile ei proprii: {{ui:workspace.sketchBackground}} pent
 
 {{ui:workspace.showStepNotices}}: după un pas precum o reuniune, un mesaj scurt din colțul din stânga sus al vizualizării spune ce s-a făcut și oferă {{ui:shortcuts.undo}}. Oprit, aceste mesaje nu mai apar; mesajele care cer ceva de la tine sau raportează o problemă apar în continuare, iar {{ui:editor.tool.undo}} din panglică tot numește pasul când îl indici.
 
-{{ui:workspace.showHoverHints}}: etichetele mici care apar când mouse-ul se oprește pe un buton, un mâner sau o săgeată. Dezactivate, nu apar nicăieri; semnele de întrebare și căutarea de comenzi ([[Ctrl]]+[[K]]) explică în continuare uneltele. Când sunt oprite, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} de dedesubt păstrează sugestiile în panglică, în bara de vedere și în ferestre și le scoate doar deasupra vederii 3D și a schiței.
+{{ui:workspace.showHoverHints}}: etichetele mici care apar când mouse-ul se oprește pe un buton, un mâner sau o săgeată. Dezactivate, nu apar nicăieri; semnele de întrebare și căutarea de comenzi ([[Ctrl]]+[[K]]) explică în continuare uneltele. Când sunt oprite, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} de dedesubt păstrează sugestiile în panglică, în bara de vizualizare și în ferestre și le scoate doar deasupra vederii 3D și a schiței.
 
 {{ui:workspace.viewCubeKeepsTurn}}: un clic pe Sus sau Jos pe cubul de vizualizare, sau tastele 5 și 6, privește drept în jos sau în sus și păstrează vederea rotită așa cum stă, rotunjită la cel mai apropiat sfert de tură. Dacă te uitai la platformă din dreapta, partea dreaptă rămâne jos. Oprit, cum pornește, fața din față este mereu jos.
 

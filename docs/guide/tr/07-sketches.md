@@ -1,6 +1,6 @@
 ---
 title: "Çizimler: Dış hattan gövdeye"
-summary: Düz bir dış hat çizin, köşelerini yuvarlayın veya pah kırın ve çekerek ya da döndürerek bir gövdeye dönüştürün.
+summary: Düz bir dış hat çizin, köşelerini yuvarlatın veya pah kırın ve çekerek ya da döndürerek bir gövdeye dönüştürün.
 ---
 
 Her şey temel şekillerden bir araya getirilemez. Braket, diş profili veya vazo gibi kendine özgü bir konturu olan parçalar için önce **dış hattı** çizer, ardından bundan bir gövde oluşturursunuz. Çizim modu bunun içindir.
@@ -67,7 +67,7 @@ Bir zincirin ortasında {{ui:sketch.line}}, {{ui:sketch.bezier}} veya {{ui:sketc
 :::
 
 ::: icon=freehand {{ui:sketch.freehand}} | [[5]]
-Kalem, parmak veya fare ile kağıt üzerinde olduğu gibi çizin.
+Kalem, parmak veya fare ile kâğıt üzerinde olduğu gibi çizin.
 => Kaldırdığınızda çizgi sıradan noktalara dönüşür: keskin döndüğü yerlerde köşe, aralarında yumuşak noktalar oluşur ve yalnızca şeklin gerektirdiği kadar nokta konur; böylece her biri sonradan sürüklenebilir.
 İnce ayrıntılar için yakınlaştırın: ne kadar yakından bakarsanız çizgi elinizi o kadar yakından takip eder.
 => Başladığı yerde biten bir çizgi, gövdeye dönüşebilecek kapalı bir dış hat oluşturur; açık kalan bir çizgi ise {{ui:sketch.stroke}} için veya boyunca süpürme yapılacak bir yol olarak çizgi halinde kalır.

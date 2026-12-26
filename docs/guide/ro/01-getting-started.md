@@ -5,7 +5,7 @@ summary: De la o foaie goală la prima ta piesă pentru imprimanta 3D, în cinci
 
 layerling este un program de proiectare pentru printare 3D care rulează direct în browser. Construiești o piesă din forme simple, practici găuri în ea, rotunjești muchiile și o trimiți către slicer. Nu trebuie să instalezi nimic și nu trebuie să te înregistrezi nicăieri. Ceea ce construiești rămâne pe calculatorul tău.
 
-![Pagina de start din layerling: „Create new 3D design” sus, proiectele tale și ghidul rapid dedesubt.](shot:start-page)
+![Pagina de start din layerling: „Creează un proiect 3D nou” sus, proiectele tale și ghidul rapid dedesubt.](shot:start-page)
 
 ## Crearea unui proiect
 

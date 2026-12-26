@@ -7,7 +7,7 @@ Non tutto si può costruire combinando forme di base. Per creare pezzi con un co
 
 ## Iniziare uno schizzo
 
-In alto, passa da {{ui:editor.modeGeometry}} a {{ui:editor.modeSketch}}. Nel gruppo {{ui:sketch.group.create}} della barra multifunzione trovi affiancati tre pulsanti, uno per ciascun tipo di corpo che puoi ottenere dal contorno:
+In alto, passa da {{ui:editor.modeGeometry}} a {{ui:editor.modeSketch}}. Nel gruppo {{ui:sketch.group.create}} della barra degli strumenti trovi affiancati tre pulsanti, uno per ciascun tipo di corpo che puoi ottenere dal contorno:
 
 - **{{ui:sketch.extrude}}:** il contorno viene estruso verso l’alto, come con un tagliabiscotti.
 - **{{ui:sketch.revolve}}:** il contorno ruota attorno a un asse, come su un tornio. Puoi creare vasi, tazze, coni e qualsiasi forma rotonda.
@@ -19,7 +19,7 @@ Lo schizzo poggia sul piano di lavoro. Per disegnare su una faccia di un corpo, 
 
 ## Disegnare
 
-In modalità Schizzo, la barra multifunzione è divisa in sezioni. Qui sotto ogni strumento ha la propria scheda: cosa fai, un passaggio per riga, e dopo la freccia cosa succede. Il tasto a destra su una scheda seleziona lo strumento.
+In modalità Schizzo, la barra degli strumenti è divisa in sezioni. Qui sotto ogni strumento ha la propria scheda: cosa fai, un passaggio per riga, e dopo la freccia cosa succede. Il tasto a destra su una scheda seleziona lo strumento.
 
 ### Strumenti di disegno
 
