@@ -6,6 +6,7 @@ import { normalizeProfileBarType, profileBarStartFields } from "@/lib/profileBar
 import { makeShapeFromAsset, toolbarShapeAssets, vesaPlate100Asset } from "@/lib/shapeCatalog";
 import { normalizeSkadisHookStyle, normalizeSkadisPart } from "@/lib/skadisGeometry";
 import { normalizeShapeCustomizations } from "@/lib/workplaneSettings";
+import { DEFAULT_THREAD_QUALITY, threadQualityForDiameter, threadSettings } from "@/lib/threadGeometry";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { ShapeCustomization, ShapeCustomizationMap, WorkplaneShape } from "@/types/layerling";
 
@@ -90,6 +91,8 @@ export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCus
   // A text's own curve (Discussion #1853) belongs to that one text: new ones start straight, at the size of a new text.
   const onPath = Boolean(shape.textPath);
   if (onPath) shape = { ...shape, textPath: undefined, textCurved: undefined, textRadius: undefined, textSize: undefined, textInward: undefined, textFlipped: undefined, textLetterWidth: undefined };
+  // A thread's quality that follows its diameter, or is the 48 every thread had, is none of its own: a new one follows its diameter.
+  if (shape.kind === "thread" && (shape.threadQualityAuto === true || (shape.threadQualityAuto === undefined && shape.threadQuality === DEFAULT_THREAD_QUALITY))) shape = { ...shape, threadQuality: undefined };
   const app = makeShapeFromAsset(asset, undefined, printerPlayShapeStart(shape.kind, printerPlay));
   const picked: Record<string, unknown> = {};
   const appValues: Record<string, unknown> = {};
@@ -132,7 +135,9 @@ export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCus
   const start = shape.kind === "profileBar"
     ? { ...app, ...profileBarStartFields(normalizeProfileBarType(shape.profileBarType), shapeWidth(shape), shape.height), profileBarType: app.profileBarType }
     // An egg's gap starts by its parts (Discussion #3018), and one made before its bead could be set keeps that bead.
-    : shape.kind === "egg" ? { ...app, eggGap: eggGapStart(shape.eggParts, printerPlay) } : app;
+    : shape.kind === "egg" ? { ...app, eggGap: eggGapStart(shape.eggParts, printerPlay) }
+      // A quality chosen on a thread is its own where its diameter would give another, 48 on a large one too.
+      : shape.kind === "thread" && shape.threadQualityAuto === false ? { ...app, threadQuality: threadQualityForDiameter(threadSettings(shape).diameter) } : app;
   if (shape.kind === "egg" && shape.eggParts === "click") shape = { ...shape, eggBead: normalizeEggBead(shape.eggBead) };
   SHAPE_DEFAULT_FIELDS.forEach((key) => take(key, (shape as Record<string, unknown>)[key], (start as Record<string, unknown>)[key]));
   const keptLimit = existing[shape.kind]?.maxDimension;

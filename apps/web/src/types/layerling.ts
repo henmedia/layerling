@@ -2086,6 +2086,8 @@ export type WorkplaneShape = {
   threadDepth?: number;
   threadFlankAngle?: number;
   threadQuality?: number;
+  /** Thread: true while its quality follows the diameter, false once one was chosen (lib/threadGeometry); missing on one saved before, which keeps its number. */
+  threadQualityAuto?: boolean;
   threadHeadHeight?: number;
   threadChamfer?: number;
   /** The chamfer at the bottom end; without it the bottom end has the same chamfer as the top. */

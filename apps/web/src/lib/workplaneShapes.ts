@@ -889,6 +889,9 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   if (shape.kind === "brick" && next.boreRotation !== undefined) {
     next.boreRotation = brickSettings(next).boreRotation;
   }
+  if (next.threadQualityAuto !== undefined) {
+    next.threadQualityAuto = shape.kind === "thread" && typeof next.threadQualityAuto === "boolean" ? next.threadQualityAuto : undefined;
+  }
   if (next.pulleyV2 !== undefined) {
     next.pulleyV2 = shape.kind === "pulley" && next.pulleyV2 === true ? true : undefined;
   }
@@ -1281,6 +1284,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.threadDepth === b.threadDepth &&
     a.threadFlankAngle === b.threadFlankAngle &&
     a.threadQuality === b.threadQuality &&
+    a.threadQualityAuto === b.threadQualityAuto &&
     a.threadHeadHeight === b.threadHeadHeight &&
     a.threadChamfer === b.threadChamfer &&
     a.threadChamferBottom === b.threadChamferBottom &&
