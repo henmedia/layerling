@@ -1,3 +1,4 @@
+import { LAYER_CHECK_LIMITS } from "@/lib/layerCheck";
 import { MAGNET_POCKET_SHAPES } from "@/lib/magnetPocket";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { colorWithoutName } from "@/lib/cssColorNames";
@@ -475,6 +476,14 @@ export function mcpValidateCheckLayersParams(params: Record<string, unknown>) {
   mcpCheckPositiveNumbers(params, ["layerHeight", "nozzle", "bridgeSpan"]);
   mcpCheckPositiveNumbers(params, ["minWall"], { allowZero: true });
   mcpCheckFiniteNumbers(params, ["overhangHint", "overhangProblem"]);
+  for (const key of ["layerHeight", "nozzle", "overhangHint", "overhangProblem", "bridgeSpan", "minWall"] as const) {
+    const value = params[key];
+    if (typeof value !== "number") continue;
+    const [min, max] = LAYER_CHECK_LIMITS[key];
+    if (value < min || value > max) {
+      throw new Error(`${key} must be from ${min} to ${max}`);
+    }
+  }
 }
 
 /**
