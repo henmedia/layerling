@@ -150,6 +150,21 @@ describe("Audit gp35r-F cross-read regressions", () => {
     expect(pdf).not.toContain("(Part\\200)");
   });
 
+  it("keeps a tab or line break in a title a space, as the canvas paints it, not a question mark", () => {
+    const lines: string[] = [];
+    const paint: LinePainter = (text, size) => {
+      lines.push(text);
+      const chars = [...text], step = Math.round(size * 0.7), width = chars.length * step + 8, height = size + 8;
+      const alpha = new Uint8Array(width * height);
+      // Like a canvas: white space leaves no ink. The box for a letter no font has is narrower than the letters.
+      chars.forEach((c, i) => { if (!/\s/.test(c)) for (let y = 4; y < size; y += 1) for (let x = 0; x < step - (c === "\u0378" ? 12 : 4); x += 1) alpha[y * width + 4 + i * step + x] = 255; });
+      return { width, height, alpha, originX: 4, baseline: size, advance: chars.length * step };
+    };
+    drawingTextOutliner("de", paint)!.outline("Teil\tA\nB\r\nC");
+    expect(lines).toContain("Teil\tA\nB\r\nC");
+    expect(lines.some((line) => line.includes("?"))).toBe(false);
+  });
+
   it("replaces VS16 (\\uFE0F) with monochrome VS15 (\\uFE0E) when painting emoji on canvas", () => {
     const drawn: string[] = [];
     let calls = 0;

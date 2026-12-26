@@ -218,8 +218,8 @@ export function canvasLinePainter(language: string): LinePainter | null {
   return painter;
 }
 
-/** Spaces and joining/direction controls: never painted alone, so not looked for alone either. */
-const NOT_ALONE = /^[\p{Z}\p{Cf}]$/u;
+/** Spaces, with the tab and the line breaks a canvas paints as one, and joining/direction controls: never painted alone, so not looked for alone either. */
+const NOT_ALONE = /^[\p{Z}\p{Cf}\t\n\f\r]$/u;
 const COMBINING_MARK = /^\p{M}$/u;
 
 /** The outlines of a drawing in `language`, or null where nothing can paint them. */
