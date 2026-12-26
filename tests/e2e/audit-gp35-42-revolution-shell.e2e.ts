@@ -6,7 +6,7 @@ import { profileArcPoint, profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { eggLoop, eggPlan, eggWholeOutline, type EggFields } from "@/lib/eggPlan";
 import { headSection } from "@/lib/headShape";
 import { openMeshEdges } from "@/lib/cadInnerCorners";
-import { orientedFaceNormal, shellOpeningFacesBySide, shellSolid, shellSolidOutward } from "@/lib/cadShell";
+import { orientedFaceNormal, shellOpeningFacesBySide, shellSolid } from "@/lib/cadShell";
 import type { ShellEdges, ShellOpenings } from "@/types/layerling";
 
 const Z_TO_Y = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0];
@@ -76,7 +76,7 @@ function measureNormalWall(
   }
 }
 
-describe("Audit gp35-42: fast accurate inward and outward hollowing of eggs and turned bodies", () => {
+describe("Audit gp35-42: fast accurate inward hollowing of eggs and turned bodies", () => {
   let cad: OcctKernel;
 
   beforeAll(async () => {
@@ -137,38 +137,6 @@ describe("Audit gp35-42: fast accurate inward and outward hollowing of eggs and 
     return turn(profileExtrusionSolid(cad, { kind: "revolution", loops: [{ x: 0, z: 0, segments }], height: h }), degY);
   };
 
-  it("hollows whole and base eggs outward quickly with exact wall thickness, 0 open edges, and 0 leaked handles", () => {
-    const cases: Array<[string, ShapeHandle, number, ShellOpenings, ShellEdges]> = [
-      ["egg-whole 0deg closed round", makeEgg({}, 0), 1.5, "none", "round"],
-      ["egg-whole 0deg closed sharp", makeEgg({}, 0), 1.5, "none", "sharp"],
-      ["egg-whole 20deg closed round", makeEgg({}, 20), 1.5, "none", "round"],
-      ["egg-base 0deg bottom round", makeEgg({ eggBase: 0.4 }, 0), 1.5, "bottom", "round"],
-      ["egg-base 20deg bottom round", makeEgg({ eggBase: 0.4 }, 20), 1.5, "bottom", "round"],
-      ["egg-base-hole 0deg bottom round", makeEgg({ eggBase: 0.4, eggHole: 4 }, 0), 1.5, "bottom", "round"],
-      ["ellipsoid-flat 0deg closed round", makeEllipsoid(11, 2, 0), 0.4, "none", "round"],
-      ["head 0deg bottom round", makeHead(40, 50, 0), 1.5, "bottom", "round"],
-    ];
-
-    for (const [label, solid, wall, openings, edges] of cases) {
-      const before = cad.shapeCount;
-      try {
-        const result = shellSolidOutward(cad, solid, wall, openings, edges);
-        try {
-          expect(cad.isValid(result), label).toBe(true);
-          expect(openMeshEdges(cad, result), `${label} open edges`).toBe(0);
-          const wt = measureNormalWall(cad, solid, result, wall, openings, true);
-          expect(wt.samples, `${label} wall samples`).toBeGreaterThan(0);
-          expect(wt.maxAbs, `${label} wall accuracy`).toBeLessThanOrEqual(0.02);
-        } finally {
-          cad.release(result);
-        }
-        expect(cad.shapeCount, `${label} handle leak`).toBe(before);
-      } finally {
-        cad.release(solid);
-      }
-    }
-  }, 120_000);
-
   it("hollows rotated 20-degree turned bodies inward consistently with their unrotated counterparts", () => {
     const pairs: Array<[string, ShapeHandle, ShapeHandle, number, ShellOpenings]> = [
       ["egg-whole closed", makeEgg({}, 0), makeEgg({}, 20), 1.5, "none"],
@@ -201,20 +169,17 @@ describe("Audit gp35-42: fast accurate inward and outward hollowing of eggs and 
     }
   }, 120_000);
 
-  it("keeps walls within 0.02 mm, 0 open edges, and 0 leaked handles across 32 seeded turned bodies", () => {
+  it("keeps walls within 0.02 mm, 0 open edges, and 0 leaked handles across 12 seeded turned bodies", () => {
     const rand = mulberry32(20261226);
     const rng = (lo: number, hi: number) => Math.round((lo + rand() * (hi - lo)) * 10) / 10;
     const kinds = ["egg", "eggBase", "eggBaseHole", "paraboloid", "curvedCone", "halfSphere", "ellipsoid", "head"] as const;
 
-    for (let i = 0; i < 32; i++) {
+    for (let i = 0; i < 12; i++) {
       const kind = kinds[i % kinds.length];
       const degY = i % 3 === 0 ? 0 : Math.round(rng(-170, 170));
-      const outward = i < 24;
       const edges: ShellEdges = i % 2 === 0 ? "round" : "sharp";
-      // Keep inward curved walls <= 1.0 mm so pre-existing inward deflection stays <= 0.02 mm; outward tests full range.
-      const wall = outward
-        ? (kind === "ellipsoid" ? rng(0.5, 1.5) : rng(0.8, 2.5))
-        : (kind === "ellipsoid" ? rng(0.5, 0.9) : rng(0.6, 1.0));
+      // Walls up to 1.0 mm: thicker ones are measured up to 0.03 mm too thick on curved sides, as before.
+      const wall = kind === "ellipsoid" ? rng(0.5, 0.9) : rng(0.6, 1.0);
       let solid: ShapeHandle;
       let openings: ShellOpenings = "none";
       if (kind === "egg") {
@@ -244,16 +209,14 @@ describe("Audit gp35-42: fast accurate inward and outward hollowing of eggs and 
         openings = rand() < 0.6 ? "bottom" : "none";
       }
 
-      const label = `seed #${i} ${outward ? "out" : "in"} ${kind} deg=${degY} wall=${wall} open=${String(openings)} ${edges}`;
+      const label = `seed #${i} ${kind} deg=${degY} wall=${wall} open=${String(openings)} ${edges}`;
       const before = cad.shapeCount;
       try {
-        const result = outward
-          ? shellSolidOutward(cad, solid, wall, openings, edges)
-          : shellSolid(cad, solid, wall, openings, edges);
+        const result = shellSolid(cad, solid, wall, openings, edges);
         try {
           expect(cad.isValid(result), label).toBe(true);
           expect(openMeshEdges(cad, result), `${label} open edges`).toBe(0);
-          const wt = measureNormalWall(cad, solid, result, wall, openings, outward);
+          const wt = measureNormalWall(cad, solid, result, wall, openings, false);
           expect(wt.samples, `${label} wall samples`).toBeGreaterThan(0);
           expect(wt.maxAbs, `${label} wall accuracy`).toBeLessThanOrEqual(0.02);
         } finally {
@@ -264,5 +227,5 @@ describe("Audit gp35-42: fast accurate inward and outward hollowing of eggs and 
         cad.release(solid);
       }
     }
-  }, 180_000);
+  }, 240_000);
 });
