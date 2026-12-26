@@ -1885,9 +1885,19 @@ export async function exportLylProject(input: LylProjectExportInput) {
   };
   // The states are already text; put them in where the placeholder stands. The
   // result is the same text JSON.stringify would give for the whole document.
-  const projectJson = strToU8(JSON.stringify(document).replace(`"states":${JSON.stringify(STATES_PLACEHOLDER)}`, () => `"states":[${stateTexts.join(",")}]`));
-  if (projectJson.byteLength > LYL_LIMITS.projectJsonBytes) throw new Error(PROJECT_TOO_LARGE_TEXT);
-  builder.files["project.json"] = { byteLength: projectJson.byteLength, read: () => projectJson };
+  const encodeProjectJson = () => strToU8(JSON.stringify(document).replace(`"states":${JSON.stringify(STATES_PLACEHOLDER)}`, () => `"states":[${stateTexts.join(",")}]`));
+  let projectJson: Uint8Array | null = encodeProjectJson();
+  const projectJsonBytes = projectJson.byteLength;
+  if (projectJsonBytes > LYL_LIMITS.projectJsonBytes) throw new Error(PROJECT_TOO_LARGE_TEXT);
+  // First read hands over the buffer without copying; a level-6 retry below encodes it again if a worker took it.
+  builder.files["project.json"] = {
+    byteLength: projectJsonBytes,
+    read: () => {
+      const current = projectJson;
+      projectJson = null;
+      return current ?? encodeProjectJson();
+    },
+  };
   for (const [path, bytes] of Object.entries(input.extraFiles ?? {})) {
     if (path in builder.files || !safeArchivePath(path)) throw new Error(`Cannot add '${path}' to the project package`);
     builder.files[path] = bytes;
@@ -1903,7 +1913,13 @@ export async function exportLylProject(input: LylProjectExportInput) {
   const stored = new Set(builder.assets.filter((asset) => asset.kind === "attachment" && attachmentTypeForMediaType(asset.mediaType)?.compressed).map((asset) => asset.path));
   // An asset's path is the hash of its bytes, so the same path is the same file in every save: deflated once (#1794).
   const unchanging = new Set(builder.assets.map((asset) => asset.path));
-  const packed = await zipAsync(Object.fromEntries(Object.entries(builder.files).sort(([a], [b]) => a.localeCompare(b))), input.compressionLevel, stored, unchanging);
+  const sortedFiles = Object.fromEntries(Object.entries(builder.files).sort(([a], [b]) => a.localeCompare(b)));
+  let packed = await zipAsync(sortedFiles, input.compressionLevel, stored, unchanging);
+  // Level 1 is faster for autosaves, but a design that fits the 512 MB archive limit at level 6 (Ctrl+S, server save)
+  // must not drop history or fail to open just because level 1 packed larger.
+  if (packed.byteLength > LYL_LIMITS.archiveBytes && (input.compressionLevel ?? 6) < 6) {
+    packed = await zipAsync(sortedFiles, 6, stored, unchanging);
+  }
   if (packed.byteLength > LYL_LIMITS.archiveBytes) throw new Error(projectTooLargeText("512 MB"));
   return packed;
 }
