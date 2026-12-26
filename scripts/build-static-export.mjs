@@ -11,7 +11,6 @@ import { fileURLToPath } from "node:url";
 // Everything is started as `node <entry point>`: npm and npx are batch files on
 // Windows, which recent Node versions refuse to spawn without a shell.
 const repositoryRoot = dirname(dirname(fileURLToPath(import.meta.url)));
-const nextBin = createRequire(import.meta.url).resolve("next/dist/bin/next");
 
 function run(args, extraEnvironment = {}) {
   const result = spawnSync(process.execPath, args, {
@@ -35,7 +34,15 @@ run(["scripts/generate-graphite-theme.mjs"]);
 // bundled by webpack, and the check below looks for its webpack runtime, so
 // the export asks for webpack there. Next.js 15 builds with webpack already
 // and does not know the flag (#217, #218).
-const nextMajor = Number(createRequire(import.meta.url)("next/package.json").version.split(".")[0]);
+const require = createRequire(import.meta.url);
+let nextBin;
+try {
+  nextBin = require.resolve("next/dist/bin/next");
+} catch {
+  console.error("[build-static-export] next is not installed. Run `npm install` first.");
+  process.exit(1);
+}
+const nextMajor = Number(require("next/package.json").version.split(".")[0]);
 run([nextBin, "build", "apps/web", ...(nextMajor >= 16 ? ["--webpack"] : [])], { STATIC_EXPORT: "true", LAYERLING_BUILD_ID: `${Date.now()}` });
 run(["scripts/verify-static-worker-assets.mjs"]);
 run(["scripts/generate-service-worker.mjs"]);
