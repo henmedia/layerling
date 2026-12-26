@@ -4,6 +4,7 @@ import { quaternionForShape, rotatedGeometryShapePatch } from "@/lib/geometryRot
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { madeToKeep, manifoldRevision } from "@/lib/manifoldHandle";
 import { placementWorkplaneFromSurface, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
+import { fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
 import { cleanNearZero, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -32,7 +33,7 @@ function visitRealOrFramePoints(shape: WorkplaneShape, visit: (x: number, y: num
 }
 
 function shapeExtentInBasis(shape: WorkplaneShape, up: THREE.Vector3, u: THREE.Vector3, v: THREE.Vector3): CarryExtent {
-  const key = `${manifoldRevision()}|${up.x.toFixed(6)},${up.y.toFixed(6)},${up.z.toFixed(6)}|${u.x.toFixed(6)},${u.y.toFixed(6)},${u.z.toFixed(6)}`;
+  const key = `${manifoldRevision()}|${textFontsLoaded() ? 1 : 0}|${fontChangeCount()}|${up.x.toFixed(6)},${up.y.toFixed(6)},${up.z.toFixed(6)}|${u.x.toFixed(6)},${u.y.toFixed(6)},${u.z.toFixed(6)}`;
   let byKey = carryExtentCache.get(shape);
   const cached = byKey?.get(key);
   if (cached) return cached;
@@ -68,7 +69,7 @@ function rotatedShapeNormalSpan(
   const rx = rotated.rotationX ?? original.rotationX ?? 0;
   const ry = rotated.rotation ?? original.rotation;
   const rz = rotated.rotationZ ?? original.rotationZ ?? 0;
-  const key = `${manifoldRevision()}|${rx},${ry},${rz}|${faceUp.x.toFixed(6)},${faceUp.y.toFixed(6)},${faceUp.z.toFixed(6)}`;
+  const key = `${manifoldRevision()}|${textFontsLoaded() ? 1 : 0}|${fontChangeCount()}|${rx},${ry},${rz}|${faceUp.x.toFixed(6)},${faceUp.y.toFixed(6)},${faceUp.z.toFixed(6)}`;
   let byKey = rotatedNormalSpanCache.get(original);
   let base = byKey?.get(key);
   if (!base) {
