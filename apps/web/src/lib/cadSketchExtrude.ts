@@ -1,4 +1,5 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
+import { withSolidHandles } from "@/lib/cadSolidHandles";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { pathWire } from "@/lib/sketchCadWire";
 import { ringsTheWrongWay, type CadSketchRegion } from "@/lib/sketchCadProfile";
@@ -6,6 +7,7 @@ import { regionsWithHolesInCorners } from "@/lib/sketchCornerHoles";
 
 /** Past this many edges in a sketch's outlines the kernel's validity check is skipped (it takes seconds to minutes there). */
 const LARGE_SKETCH_EDGES = 1500;
+const INVALID_TOPOLOGY = new Error("OpenCascade produced invalid sketch topology");
 
 /** The regions of a sketch as a solid of this height. Throws where the kernel makes no sound body of them. */
 export function buildExtrudedSketchSolid(cad: OcctKernel, regions: readonly CadSketchRegion[], height: number): ShapeHandle {
@@ -16,14 +18,18 @@ export function buildExtrudedSketchSolid(cad: OcctKernel, regions: readonly CadS
   const soundSolid = (from: readonly CadSketchRegion[] | null) => {
     if (!from) return null;
     try {
-      const solids: ShapeHandle[] = from.map((region) => {
-        let face = cad.makeFace(pathWire(cad, region.outer));
-        if (region.holes.length > 0) face = cad.addHolesInFace(face, region.holes.map((hole) => pathWire(cad, hole)));
-        return cad.extrude(face, 0, height, 0);
+      return withSolidHandles(cad, (own) => {
+        const solids: ShapeHandle[] = from.map((region) => {
+          let face = own(cad.makeFace(own(pathWire(cad, region.outer))));
+          if (region.holes.length > 0) face = own(cad.addHolesInFace(face, region.holes.map((hole) => own(pathWire(cad, hole)))));
+          return own(cad.extrude(face, 0, height, 0));
+        });
+        const solid = solids.length === 1 ? solids[0] : own(cad.makeCompound(solids));
+        if (edgeCount > LARGE_SKETCH_EDGES ? cad.getVolume(solid) > 1e-9 : cad.isValid(solid)) return solid;
+        throw INVALID_TOPOLOGY;
       });
-      const solid = solids.length === 1 ? solids[0] : cad.makeCompound(solids);
-      if (edgeCount > LARGE_SKETCH_EDGES ? cad.getVolume(solid) > 1e-9 : cad.isValid(solid)) return solid;
     } catch (error) {
+      if (error === INVALID_TOPOLOGY) return null;
       // A kernel whose memory broke is for the worker to take down; anything else leaves the other way to try.
       if (isKernelMemoryFault(error)) throw error;
       failure ??= error;

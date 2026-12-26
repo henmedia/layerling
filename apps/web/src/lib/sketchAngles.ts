@@ -119,7 +119,9 @@ export function applyCornerAngle(
   const origin = corner.point;
   const toFixed = Math.atan2(fixed.z - origin.z, fixed.x - origin.x);
   // The inside lies from `before` towards `after` by `sweep`; from the other line it is the mirror image.
-  const direction = Math.sign(corner.sweep) * (turn === "after" ? 1 : -1);
+  // A 0-degree folded corner has sweep === 0 (or -0), where Math.sign would yield 0 and leave the line unmoved.
+  const sweepSign = corner.sweep < 0 || Object.is(corner.sweep, -0) ? -1 : 1;
+  const direction = sweepSign * (turn === "after" ? 1 : -1);
   const target = toFixed + direction * (degrees * Math.PI) / 180;
   const length = Math.hypot(turning.x - origin.x, turning.z - origin.z);
   const dx = origin.x + Math.cos(target) * length - turning.x;
