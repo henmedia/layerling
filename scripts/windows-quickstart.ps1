@@ -46,11 +46,23 @@ function Test-CommandExists([string]$name) {
 }
 
 function Update-SessionPath {
-    # winget updates the registry, not this already-running console. Rebuild $env:Path from
-    # Machine + User so a tool installed a moment ago is found without opening a new window.
-    $machine = [System.Environment]::GetEnvironmentVariable("Path", "Machine")
-    $user = [System.Environment]::GetEnvironmentVariable("Path", "User")
-    $env:Path = @($machine, $user) -join ";"
+    # winget updates the registry, not this already-running console. Add any new Machine/User
+    # entries to $env:Path while keeping session-only entries (such as fnm/nvm/volta) ahead.
+    $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+    $merged = New-Object 'System.Collections.Generic.List[string]'
+    if ($env:Path) {
+        foreach ($entry in ($env:Path -split ";" | Where-Object { $_ })) {
+            if ($seen.Add($entry)) { $merged.Add($entry) }
+        }
+    }
+    foreach ($scope in @("Machine", "User")) {
+        $raw = [System.Environment]::GetEnvironmentVariable("Path", $scope)
+        if (-not $raw) { continue }
+        foreach ($entry in ($raw -split ";" | Where-Object { $_ })) {
+            if ($seen.Add($entry)) { $merged.Add($entry) }
+        }
+    }
+    $env:Path = $merged -join ";"
 }
 
 function Get-LayerlingPortState {
@@ -60,6 +72,7 @@ function Get-LayerlingPortState {
     # nothing); a layerling still compiling answers well within that.
     try {
         $request = [Net.WebRequest]::Create("http://127.0.0.1:3000/manifest.webmanifest")
+        $request.Proxy = $null
         $request.Timeout = 15000
         $request.ReadWriteTimeout = 15000
         $response = $request.GetResponse()
@@ -108,7 +121,9 @@ if (Test-CommandExists "node") {
     Install-WithWinget "OpenJS.NodeJS.LTS" "Node.js (LTS)"
 }
 
-Update-SessionPath
+if (-not (Test-CommandExists "git") -or -not (Test-CommandExists "node")) {
+    Update-SessionPath
+}
 if (-not (Test-CommandExists "git") -or -not (Test-CommandExists "node")) {
     throw ("Git and/or Node.js were just installed, but this window cannot see them yet. " +
         "Close this PowerShell window, open a new one, and run this script again - it will pick up right where it left off.")
@@ -147,7 +162,11 @@ if ($portState -eq "layerling") {
             # Only changed tracked files hold an update back. Files of your own in the folder
             # do not, and neither does package-lock.json: npm rewrites it when its version
             # differs from ours, so it is put back before updating.
-            $dirty = git status --porcelain --untracked-files=no | Where-Object { $_ -notmatch 'package-lock\.json$' }
+            $statusLines = git status --porcelain --untracked-files=no 2>$null
+            if ($LASTEXITCODE -ne 0) {
+                throw "$InstallPath looks like an incomplete layerling download (broken .git folder). Delete it and run this script again."
+            }
+            $dirty = $statusLines | Where-Object { $_ -notmatch 'package-lock\.json$' }
             if ($dirty) {
                 Write-Host "These files were changed in $InstallPath, so the update was skipped:" -ForegroundColor Yellow
                 git status --short --untracked-files=no
@@ -212,7 +231,7 @@ call "scripts\start-layerling.cmd"
         }
 
         if ($NoStart) {
-            Write-Step "Setup complete. Start layerling with the desktop shortcut, or: npm run dev"
+            Write-Step "Setup complete. Start layerling with the desktop shortcut, or: npm.cmd run dev"
         } else {
             Write-Step "Starting layerling..."
             Write-Host "Opening http://127.0.0.1:3000/ in your browser as soon as the server is ready." -ForegroundColor Green

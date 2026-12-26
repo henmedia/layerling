@@ -18,6 +18,13 @@ if errorlevel 1 (
   exit /b 1
 )
 :npmfound
+if exist "scripts\check-node-version.mjs" (
+  node "scripts\check-node-version.mjs"
+  if errorlevel 1 (
+    pause
+    exit /b 1
+  )
+)
 rem Started afresh after an update (see below): the checks and the update are done.
 if /i "%~1"=="--updated" goto start
 
@@ -25,7 +32,7 @@ rem Is layerling already running? A second server would share the build folder w
 rem the first and break it, and so would updating under a running server (#102).
 rem 0 = layerling answers on port 3000, 2 = something else holds the port, 1 = it is free.
 rem The answer is awaited 15 s at most, not the 100 s of WebClient, for a program that takes the connection and says nothing.
-powershell -NoProfile -Command "try { $r = [Net.WebRequest]::Create('http://127.0.0.1:3000/manifest.webmanifest'); $r.Timeout = 15000; $r.ReadWriteTimeout = 15000; $a = $r.GetResponse(); try { $m = (New-Object IO.StreamReader($a.GetResponseStream())).ReadToEnd() } finally { $a.Close() }; if ($m -match 'layerling') { exit 0 } else { exit 2 } } catch { try { (New-Object Net.Sockets.TcpClient('127.0.0.1', 3000)).Close(); exit 2 } catch { exit 1 } }"
+powershell -NoProfile -Command "try { $r = [Net.WebRequest]::Create('http://127.0.0.1:3000/manifest.webmanifest'); $r.Proxy = $null; $r.Timeout = 15000; $r.ReadWriteTimeout = 15000; $a = $r.GetResponse(); try { $m = (New-Object IO.StreamReader($a.GetResponseStream())).ReadToEnd() } finally { $a.Close() }; if ($m -match 'layerling') { exit 0 } else { exit 2 } } catch { try { (New-Object Net.Sockets.TcpClient('127.0.0.1', 3000)).Close(); exit 2 } catch { exit 1 } }"
 if errorlevel 2 (
   echo Port 3000 is taken by another program, so layerling cannot start there.
   echo Close that program and start layerling again.
@@ -103,6 +110,16 @@ rem starting this script afresh: no line is read from the file after the update.
 :noupdate
 echo The file no-update is in this folder, so layerling is not updated. Delete it to get updates again.
 :start
+if not exist "node_modules\.package-lock.json" (
+  echo Installing dependencies...
+  call npm install --no-save
+  if errorlevel 1 (
+    echo Dependencies could not be installed - check your internet connection,
+    echo then run "npm install" in this folder once and start layerling again.
+    pause
+    exit /b 1
+  )
+)
 start "layerling server" cmd /k "npm run dev -- -p 3000"
 echo Waiting for the server to come up...
 powershell -NoProfile -Command "for ($i = 0; $i -lt 90; $i++) { try { (New-Object Net.Sockets.TcpClient('127.0.0.1', 3000)).Close(); exit 0 } catch { Start-Sleep -Seconds 1 } }; exit 1"
