@@ -334,10 +334,46 @@ function refined(along: (t: number) => number, low: number, below: number, high:
 
 /** A part lies flat in a side when at least this share of its own shadow on it does. */
 const FLAT_SHARE = 0.25;
+/** Smallest shadow share kept as a candidate normal in `waysFacing`, so narrow coplanar feet with a sloped underside still qualify. */
+const FLAT_CANDIDATE_SHARE = 0.005;
 /** How far from a side a corner may be and still lie in it, in mm. */
 const FLAT_WITHIN = 1e-3;
 /** So many ways a part's faces look are tried for a side, those with the most area first: of a ball no more are flat than that. */
 const FLAT_WAYS = 40;
+
+/** Area of the 2D convex hull of `vertexIndices` projected onto the plane perpendicular to `normal`. */
+function flatSpanArea(position: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, vertexIndices: readonly number[], normal: THREE.Vector3): number {
+  const unique = [...new Set(vertexIndices)];
+  if (unique.length < 3) return 0;
+  const u = (Math.abs(normal.x) < 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0)).cross(normal).normalize();
+  const v = new THREE.Vector3().crossVectors(normal, u);
+  const points: [number, number][] = unique.map((index) => {
+    const x = position.getX(index), y = position.getY(index), z = position.getZ(index);
+    return [x * u.x + y * u.y + z * u.z, x * v.x + y * v.y + z * v.z];
+  });
+  points.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o: [number, number], a: [number, number], b: [number, number]) =>
+    (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lower: [number, number][] = [];
+  for (const point of points) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], point) <= 0) lower.pop();
+    lower.push(point);
+  }
+  const upper: [number, number][] = [];
+  for (let i = points.length - 1; i >= 0; i -= 1) {
+    const point = points[i];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], point) <= 0) upper.pop();
+    upper.push(point);
+  }
+  const hull = lower.slice(0, -1).concat(upper.slice(0, -1));
+  if (hull.length < 3) return 0;
+  let twice = 0;
+  for (let i = 0; i < hull.length; i += 1) {
+    const a = hull[i], b = hull[(i + 1) % hull.length];
+    twice += a[0] * b[1] - b[0] * a[1];
+  }
+  return Math.abs(twice) / 2;
+}
 
 /** The ways a part's faces look that can cover enough of its shadow to be a flat side, the largest share of shadow first. */
 function waysFacing(part: Part) {
@@ -374,7 +410,7 @@ function waysFacing(part: Part) {
       shadow += Math.abs(nx * group.x + ny * group.y + nz * group.z) / 2;
     }
     const share = shadow > 0 ? area / shadow : 0;
-    if (share >= FLAT_SHARE / 4) scored.push({ face, share });
+    if (share >= FLAT_CANDIDATE_SHARE) scored.push({ face, share });
   }
   return scored.sort((one, other) => other.share - one.share).slice(0, FLAT_WAYS).map(({ face }) => face);
 }
@@ -417,15 +453,21 @@ function sharedSides(parts: Part[]) {
     const flat = touching.filter((part) => {
       const position = part.bvh.geometry.attributes.position, index = part.bvh.geometry.index!;
       let area = 0, shadow = 0;
+      const onPlane: number[] = [];
       for (let i = 0; i < index.count; i += 3) {
         corners.forEach((corner, k) => corner.fromBufferAttribute(position, index.getX(i + k)));
         const lies = corners.every((corner) => at - normal.dot(corner) < FLAT_WITHIN);
         const across = normal.dot(corners[1].sub(corners[0]).cross(corners[2].sub(corners[0]))) / 2;
         // What looks this way and what looks away from it have the same shadow.
         shadow += Math.abs(across) / 2;
-        if (lies) area += across;
+        if (lies) {
+          area += across;
+          if (across > 0) onPlane.push(index.getX(i), index.getX(i + 1), index.getX(i + 2));
+        }
       }
-      return area >= FLAT_SHARE * shadow;
+      if (area >= FLAT_SHARE * shadow) return true;
+      // Separated coplanar feet (such as a table's legs) support the body over their convex span even when their summed area is small.
+      return area > 0 && flatSpanArea(position, onPlane, normal) >= FLAT_SHARE * shadow;
     });
     if (flat.length >= 2) planes.push({ normal: [-normal.x, -normal.y, -normal.z], offset: -at });
   }
