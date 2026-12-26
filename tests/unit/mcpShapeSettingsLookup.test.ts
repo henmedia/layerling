@@ -27,16 +27,19 @@ describe("which kind each setting belongs to", () => {
 
   it("lists every setting the editor keeps for a kind", () => {
     const missing: string[] = [];
+    const real = (kind: string) => (kind === "cube" ? "box" : kind === "roof" ? "polygon" : kind);
     for (const [key, property] of Object.entries(shapeSettingSchema as Record<string, Property>)) {
       const values: unknown[] = property.enum ?? (property.type === "boolean" ? [true, false] : [1, 2, 5, 10, 20, 45, 0.5, 100, "A", "M3", true, [1, 2], { a: 1 }]);
-      for (const kind of kinds) {
-        const real = kind === "cube" ? "box" : kind === "roof" ? "polygon" : kind;
-        const kept = values.some((value) => (normalizeShapeCustomizations({ [real]: { [key]: value } }) as Record<string, Record<string, unknown>>)[real]?.[key] !== undefined);
-        if (kept && !table[key]?.includes(kind)) missing.push(`${kind}.${key}`);
+      // Every kind in one call: each call goes through all kinds anyway, and one call a kind took up to three minutes on CI.
+      const kept = new Set<string>();
+      for (const value of values) {
+        const answer = normalizeShapeCustomizations(Object.fromEntries(kinds.map((kind) => [real(kind), { [key]: value }]))) as Record<string, Record<string, unknown>>;
+        for (const kind of kinds) if (answer[real(kind)]?.[key] !== undefined) kept.add(kind);
       }
+      missing.push(...kinds.filter((kind) => kept.has(kind) && !table[key]?.includes(kind)).map((kind) => `${kind}.${key}`));
     }
     expect(missing).toEqual([]);
-  }, 180_000);
+  }, 60_000);
 });
 
 describe("looking settings up", () => {
