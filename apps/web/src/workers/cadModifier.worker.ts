@@ -605,7 +605,6 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
         if (kept.timeUp) timeUpMeshSolids.push(key);
         if (kept.report && part.hole && part.positions) exactHoleMeshBuilt = true;
         if (kept.report ? facetedReport(kept.report) : facetedMeshSolid(cad, part, restored)) facetedMeshSolids += 1;
-        anyMeshRebuiltSolids += 1;
         if (!kept.report || kept.report.facets > 0 || kept.report.faces > 48) meshRebuiltSolids += 1;
         return restored;
       }
@@ -624,7 +623,6 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
   if (rebuilt.report) exactReports.push(rebuilt.report);
   if (rebuilt.report && part.hole && part.positions) exactHoleMeshBuilt = true;
   if (rebuilt.report ? facetedReport(rebuilt.report) : facetedMeshSolid(cad, part, solid)) facetedMeshSolids += 1;
-  anyMeshRebuiltSolids += 1;
   if (!rebuilt.report || rebuilt.report.facets > 0 || rebuilt.report.faces > 48) meshRebuiltSolids += 1;
   if (key !== null) {
     try {
@@ -710,7 +708,6 @@ const FACETED_HOLES_MAX_FACES = 3000;
 let facetedMeshSolids = 0;
 /** Number of solids in this prepare rebuilt from display meshes (without an exact parametric/STEP/BREP source). */
 let meshRebuiltSolids = 0;
-let anyMeshRebuiltSolids = 0;
 
 /**
  * Whether a mesh part rebuilt without an exact report kept (nearly) a face per triangle. Coplanar triangles are joined
@@ -1077,7 +1074,6 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
     const reports = exactReports.length;
     const faceted = facetedMeshSolids;
     const meshRebuilt = meshRebuiltSolids;
-    const anyMeshRebuilt = anyMeshRebuiltSolids;
     const retryMark = cad.checkpoint();
     const second: SecondTry = { missed: missedHoles };
     let kept: ShapeHandle | null = null;
@@ -1091,7 +1087,6 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
     exactReports.length = reports;
     facetedMeshSolids = faceted;
     meshRebuiltSolids = meshRebuilt;
-    anyMeshRebuiltSolids = anyMeshRebuilt;
     if (kept === null || Math.abs(cad.getVolume(result)) - Math.abs(cad.getVolume(kept)) <= missed) {
       releaseSince(cad, retryMark);
       finalResult = result;
@@ -1124,37 +1119,22 @@ function offsetGroupByParts(cad: OcctKernel, request: Extract<CadModifierWorkerR
   const parts = lastPrepare?.parts ?? [];
   const holes = parts.filter((part) => part.hole).length;
   if (request.offsetShrink || baseShape === null || parts.length < 2 || (holes > 0 && holes < parts.length)) return null;
-  const savedMeshRebuilt = meshRebuiltSolids;
-  const savedAnyMeshRebuilt = anyMeshRebuiltSolids;
   try {
     const toruses = new Map<ShapeHandle, ShapeHandle>();
-    const rebuilt = new Set<ShapeHandle>();
-    const anyRebuilt = new Set<ShapeHandle>();
     const solids = parts.flatMap((part) => {
-      const before = meshRebuiltSolids;
-      const beforeAny = anyMeshRebuiltSolids;
       const built = reconstructSolid(cad, { ...part, hole: false });
-      const wasRebuilt = meshRebuiltSolids > before;
-      const wasAnyRebuilt = anyMeshRebuiltSolids > beforeAny;
       const torus = request.offsetSideways ? null : plainTorusOf([part]);
       const radii = torus ? offsetTorusRadii(torus.primitive.majorRadius, torus.primitive.minorRadius, request.amount, false, torus.scale) : null;
       if (torus && radii) toruses.set(built, reconstructPrimitiveSolid(cad, { ...torus.primitive, ...radii }));
-      const handles = cad.isSolid(built) ? [built] : cad.getSubShapes(built, "solid");
-      if (wasRebuilt) handles.forEach((handle) => rebuilt.add(handle));
-      if (wasAnyRebuilt) handles.forEach((handle) => anyRebuilt.add(handle));
-      return handles;
+      return cad.isSolid(built) ? [built] : cad.getSubShapes(built, "solid");
     });
     const soFar: JoinedSoFar = { quick: true };
     return offsetPartsJoined(cad, baseShape, solids, request.amount, request.offsetSideways === true,
-      (solid) => toruses.get(solid) ?? (request.offsetSideways ? offsetSolidSideways : offsetSolid)(cad, solid, request.amount, false, request.shellEdges,
-        rebuilt.has(solid) ? { meshRebuilt: true } : anyRebuilt.has(solid) ? { meshRetryBudget: true } : undefined),
+      (solid) => toruses.get(solid) ?? (request.offsetSideways ? offsetSolidSideways : offsetSolid)(cad, solid, request.amount, false, request.shellEdges),
       (a, b) => tidiedKeepingCutMeshClosed(cad, checkedFuse(cad, a, b, cadShapeIsValid, soFar), cadShapeIsValid));
   } catch (error) {
     if (isFatalKernelFault(error)) throw error;
     return null;
-  } finally {
-    meshRebuiltSolids = savedMeshRebuilt;
-    anyMeshRebuiltSolids = savedAnyMeshRebuilt;
   }
 }
 
@@ -1176,7 +1156,7 @@ function reconstructParts(cad: OcctKernel, parts: CadModifierMeshPart[]): ShapeH
   const volume = Math.abs(cad.getVolume(body));
   // Nothing that was brought back may be missing, however small it is beside the whole group.
   const slack = Math.min(mended.least / 10, 1e-6 * volume + mended.skin);
-  const kept = { exactReports, facetedMeshSolids, meshRebuiltSolids, anyMeshRebuiltSolids, exactHoleMeshBuilt, passBuildMs };
+  const kept = { exactReports, facetedMeshSolids, meshRebuiltSolids, exactHoleMeshBuilt, passBuildMs };
   const mark = cad.checkpoint();
   plainJoins = true;
   try {
@@ -1191,7 +1171,7 @@ function reconstructParts(cad: OcctKernel, parts: CadModifierMeshPart[]): ShapeH
     plainJoins = false;
   }
   releaseSince(cad, mark);
-  ({ exactReports, facetedMeshSolids, meshRebuiltSolids, anyMeshRebuiltSolids, exactHoleMeshBuilt, passBuildMs } = kept);
+  ({ exactReports, facetedMeshSolids, meshRebuiltSolids, exactHoleMeshBuilt, passBuildMs } = kept);
   return body;
 }
 
@@ -1203,7 +1183,6 @@ function reconstructPartsOnce(cad: OcctKernel, parts: CadModifierMeshPart[], gua
   exactReports = [];
   facetedMeshSolids = 0;
   meshRebuiltSolids = 0;
-  anyMeshRebuiltSolids = 0;
   exactHoleMeshBuilt = false;
   // A hole on its own, or a group of holes only, is the body to treat itself (#1055): it stays a
   // hole in the scene, and here it is built like a solid.
@@ -1289,7 +1268,6 @@ function reconstructPartsWithFallback(cad: OcctKernel, parts: CadModifierMeshPar
   const keptReports = exactReports;
   const keptFaceted = facetedMeshSolids;
   const keptMeshRebuilt = meshRebuiltSolids;
-  const keptAnyMeshRebuilt = anyMeshRebuiltSolids;
   const keptPassMs = passBuildMs;
   // The second try may clear the whole session (a group that needs its second way), so neither body is kept alive across
   // it: the first as its BREP, the one taken as its BREP again, and the session is cleared before the result is put back.
@@ -1309,7 +1287,6 @@ function reconstructPartsWithFallback(cad: OcctKernel, parts: CadModifierMeshPar
     exactReports = keptReports;
     facetedMeshSolids = keptFaceted;
     meshRebuiltSolids = keptMeshRebuilt;
-    anyMeshRebuiltSolids = keptAnyMeshRebuilt;
     passBuildMs = keptPassMs;
   }
   releaseSession(cad);
@@ -2012,12 +1989,12 @@ type ExactEdgesBody = {
 /** Holds the body of `parts` built with exact edges in the place of the listed one; null, and the listed one stays, where it is no such body. */
 function enterExactEdges(cad: OcctKernel, parts: CadModifierMeshPart[], picked: readonly number[]): ExactEdgesBody | null {
   const held = { baseShape, baseSolids, edgeHandles, edgeOwners, edgeInfos };
-  const counts = { exactReports, facetedMeshSolids, meshRebuiltSolids, anyMeshRebuiltSolids, exactHoleMeshBuilt, exactMeshTimeUp, mendedJoins };
+  const counts = { exactReports, facetedMeshSolids, meshRebuiltSolids, exactHoleMeshBuilt, exactMeshTimeUp, mendedJoins };
   const timeUp = timeUpMeshSolids.slice();
   const mark = cad.checkpoint();
   const leave = () => {
     ({ baseShape, baseSolids, edgeHandles, edgeOwners, edgeInfos } = held);
-    ({ exactReports, facetedMeshSolids, meshRebuiltSolids, anyMeshRebuiltSolids, exactHoleMeshBuilt, exactMeshTimeUp, mendedJoins } = counts);
+    ({ exactReports, facetedMeshSolids, meshRebuiltSolids, exactHoleMeshBuilt, exactMeshTimeUp, mendedJoins } = counts);
     timeUpMeshSolids = timeUp;
     releaseSince(cad, mark);
   };
@@ -2066,7 +2043,6 @@ function prepareSession(activeCad: OcctKernel, request: Extract<CadModifierWorke
   timeUpMeshSolids = [];
   facetedMeshSolids = 0;
   meshRebuiltSolids = 0;
-  anyMeshRebuiltSolids = 0;
   try {
     baseShape = reconstructPartsWithFallback(activeCad, request.parts);
   } finally {
@@ -2219,8 +2195,7 @@ function answerPreview(activeCad: OcctKernel, request: EdgePreviewRequest, liste
         const shaped = shapedPart && baseSolids.length === 1 && request.shellEdges !== "sharp" ? shapedPart : null;
         component = shellSolidOutward(activeCad, solid, request.amount, request.shellOpenings ?? "none", request.shellEdges,
           torus && radii ? () => reconstructPrimitiveSolid(activeCad, { ...torus.primitive, ...radii })
-            : shaped ? () => movedShapedCylinderPart(activeCad, shaped, request.amount) : undefined,
-          meshRebuiltSolids > 0 ? { meshRebuilt: true } : undefined);
+            : shaped ? () => movedShapedCylinderPart(activeCad, shaped, request.amount) : undefined);
       } else if (request.kind === "shell") {
         // A threaded rod or screw is hollowed through its core, a loft through its own cavity; the floor of its own
         // hollows them the same way (Antigravity round 34: the plain shell over a thread ran past the time limit).
@@ -2328,8 +2303,7 @@ function answerPreview(activeCad: OcctKernel, request: EdgePreviewRequest, liste
         try {
           // Grown with sharp edges a body without rims stays sharp: that is left to the kernel.
           const own = shapedPart && baseSolids.length === 1 && !request.offsetSideways && (request.offsetShrink || request.shellEdges !== "sharp") ? shapedPart : null;
-          const offsetOptions = meshRebuiltSolids > 0 ? { meshRebuilt: true } : anyMeshRebuiltSolids > 0 ? { meshRetryBudget: true } : undefined;
-          component = (own && movedShapedCylinderPart(activeCad, own, request.offsetShrink ? -request.amount : request.amount)) ?? (request.offsetSideways ? offsetSolidSideways : offsetSolid)(activeCad, solid, request.amount, request.offsetShrink === true, request.shellEdges, offsetOptions);
+          component = (own && movedShapedCylinderPart(activeCad, own, request.offsetShrink ? -request.amount : request.amount)) ?? (request.offsetSideways ? offsetSolidSideways : offsetSolid)(activeCad, solid, request.amount, request.offsetShrink === true, request.shellEdges);
         } catch (error) {
           if (isFatalKernelFault(error)) throw error;
           const joined = offsetGroupByParts(activeCad, request);

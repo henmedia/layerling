@@ -299,8 +299,6 @@ const SHELL_RETRY_BUDGET_MS = 2000;
 export type ShellSolidOptions = {
   /** True when the solid was rebuilt from a display mesh (not an exact parametric/STEP/BREP body). */
   meshRebuilt?: boolean;
-  /** Cap retries after the first failed attempt on mesh-rebuilt solids whose face count stayed at or below MESH_SHELL_MAX_FACES. */
-  meshRetryBudget?: boolean;
 };
 
 /**
@@ -1636,7 +1634,7 @@ export function shellSolid(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
  * opening slopes, or the growing fails, the kernel's thick solid outward. `grownBody` grows bodies the kernel's own
  * offset cannot do (a torus, #2187). Sharp outer corners the kernel cannot build come out rounded.
  */
-export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges = "round", grownBody?: () => ShapeHandle | null, options?: ShellSolidOptions) {
+export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges = "round", grownBody?: () => ShapeHandle | null) {
   const initialFaces = cad.getSubShapes(solid, "face");
   const extraOwned: ShapeHandle[] = [...initialFaces];
   const box = cad.getBoundingBox(solid, false);
@@ -1665,9 +1663,6 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
     let open = [...bySide.values()].flat();
     const missing = [...bySide.entries()].find(([, sideFaces]) => sideFaces.length === 0)?.[0];
     if (missing && (Array.isArray(openings) || open.length === 0)) throw new Error(`This body has no flat ${missing} face to leave open`);
-    if (!grownBody && options?.meshRebuilt && faces.length > MESH_SHELL_MAX_FACES) {
-      throw new Error(CANNOT_HOLLOW_OUTWARD_MESSAGE);
-    }
     if (open.some((face) => cad.surfaceType(face) !== "plane")) {
       const merged = unifyForPlanarOpenings(cad, solid, openings, bodyVolume, extraOwned);
       if (merged) {
@@ -1718,7 +1713,7 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
           const custom = grownBody?.() ?? null;
           let measured = custom !== null
             ? { solid: custom, bounds: null as BoundingBox | null, volume: null as number | null }
-            : checkedOffsetMeasured(cad, target, thickness, false, [join], [1e-6, 1e-3], undefined, undefined, target === solid ? { volume: bodyVolume, bounds: box } : undefined);
+            : checkedOffsetMeasured(cad, target, thickness, false, [join], [1e-6, 1e-3], undefined, target === solid ? { volume: bodyVolume, bounds: box } : undefined);
           if (!measured && target === solid) {
             // Parts grouped into one body keep seams across their flat faces, which sharp corners cannot run over. A body
             // without any is not grown a second time: on a smooth head that alone took ten seconds and more.
@@ -1780,13 +1775,9 @@ export const CANNOT_OFFSET_MESSAGE = "This body cannot be grown or shrunk by thi
  * tried first, the coarser one survives more curved inputs; a result that did not grow or shrink the
  * volume is not an offset.
  */
-export function offsetSolid(cad: OcctKernel, solid: ShapeHandle, distance: number, shrink: boolean, edges: ShellEdges = "round", options?: ShellSolidOptions) {
-  if (options?.meshRebuilt && cad.subShapeCount(solid, "face") > MESH_SHELL_MAX_FACES) {
-    throw new Error(CANNOT_OFFSET_MESSAGE);
-  }
+export function offsetSolid(cad: OcctKernel, solid: ShapeHandle, distance: number, shrink: boolean, edges: ShellEdges = "round") {
   const joinTypes: Array<JoinType.Arc | JoinType.Intersection> = edges === "sharp" ? [JoinType.Intersection] : [JoinType.Arc, JoinType.Intersection];
-  const retryBudgetMs = options?.meshRebuilt || options?.meshRetryBudget ? SHELL_RETRY_BUDGET_MS : undefined;
-  const result = checkedOffset(cad, solid, distance, shrink, joinTypes, [1e-6, 1e-3], undefined, retryBudgetMs);
+  const result = checkedOffset(cad, solid, distance, shrink, joinTypes, [1e-6, 1e-3]);
   if (result) return result;
   throw new Error(CANNOT_OFFSET_MESSAGE);
 }
@@ -1841,8 +1832,8 @@ export function offsetPartsJoined(cad: OcctKernel, whole: ShapeHandle, parts: Sh
  * The offset of a body, tried with each join and tolerance in turn and taken only when it is a closed
  * body where an offset can be; null when none is. Hollowing cuts its cavity with the same (#1521).
  */
-function checkedOffset(cad: OcctKernel, solid: ShapeHandle, distance: number, shrink: boolean, joinTypes: Array<JoinType.Arc | JoinType.Intersection>, tolerances: number[], sharpenedOf?: () => ShapeHandle | null, retryBudgetMs?: number) {
-  return checkedOffsetMeasured(cad, solid, distance, shrink, joinTypes, tolerances, sharpenedOf, retryBudgetMs)?.solid ?? null;
+function checkedOffset(cad: OcctKernel, solid: ShapeHandle, distance: number, shrink: boolean, joinTypes: Array<JoinType.Arc | JoinType.Intersection>, tolerances: number[], sharpenedOf?: () => ShapeHandle | null) {
+  return checkedOffsetMeasured(cad, solid, distance, shrink, joinTypes, tolerances, sharpenedOf)?.solid ?? null;
 }
 
 function checkedOffsetMeasured(
@@ -1853,18 +1844,13 @@ function checkedOffsetMeasured(
   joinTypes: Array<JoinType.Arc | JoinType.Intersection>,
   tolerances: number[],
   sharpenedOf?: () => ShapeHandle | null,
-  retryBudgetMs?: number,
   knownBase?: { volume: number; bounds: BoundingBox },
 ): { solid: ShapeHandle; bounds: BoundingBox | null; volume: number | null } | null {
   const baseVolume = knownBase ? knownBase.volume : cad.getVolume(solid);
   const baseBounds = knownBase ? knownBase.bounds : cad.getBoundingBox(solid, false);
-  const retryDeadline = retryBudgetMs !== undefined ? performance.now() + retryBudgetMs : Infinity;
-  let tried = 0;
   const attempt = (body: ShapeHandle): { solid: ShapeHandle; bounds: BoundingBox; volume: number } | null => {
     for (const joinType of joinTypes) {
       for (const tolerance of tolerances) {
-        if (tried > 0 && performance.now() > retryDeadline) return null;
-        tried += 1;
         let result: ShapeHandle | null = null;
         let handedOn = false;
         try {
@@ -2102,24 +2088,21 @@ function horizontalFaceLevels(cad: OcctKernel, solid: ShapeHandle, bounds: { ymi
  * whole and cut back to its own height, and the layers are joined again. A shrink grows the room around
  * the layer instead and takes that away, so the layer keeps its height there too.
  */
-export function offsetSolidSideways(cad: OcctKernel, solid: ShapeHandle, distance: number, shrink: boolean, edges: ShellEdges = "round", options?: ShellSolidOptions) {
-  if (options?.meshRebuilt && cad.subShapeCount(solid, "face") > MESH_SHELL_MAX_FACES) {
-    throw new Error(CANNOT_OFFSET_MESSAGE);
-  }
+export function offsetSolidSideways(cad: OcctKernel, solid: ShapeHandle, distance: number, shrink: boolean, edges: ShellEdges = "round") {
   const bounds = cad.getBoundingBox(solid, false);
   const levels = horizontalFaceLevels(cad, solid, bounds, false);
   try {
-    return offsetSolidSidewaysAtLevels(cad, solid, bounds, levels, distance, shrink, edges, options);
+    return offsetSolidSidewaysAtLevels(cad, solid, bounds, levels, distance, shrink, edges);
   } catch (error) {
     if (mustSurface(error)) throw error;
     const bsplineLevels = horizontalFaceLevels(cad, solid, bounds, true);
     const same = bsplineLevels.length === levels.length && bsplineLevels.every((level, i) => Math.abs(level - levels[i]) <= 1e-9);
     if (same) throw error;
-    return offsetSolidSidewaysAtLevels(cad, solid, bounds, bsplineLevels, distance, shrink, edges, options);
+    return offsetSolidSidewaysAtLevels(cad, solid, bounds, bsplineLevels, distance, shrink, edges);
   }
 }
 
-function offsetSolidSidewaysAtLevels(cad: OcctKernel, solid: ShapeHandle, bounds: BoundingBox, levels: number[], distance: number, shrink: boolean, edges: ShellEdges, options?: ShellSolidOptions) {
+function offsetSolidSidewaysAtLevels(cad: OcctKernel, solid: ShapeHandle, bounds: BoundingBox, levels: number[], distance: number, shrink: boolean, edges: ShellEdges) {
   const margin = distance * 2 + 1;
   const slab = (bottom: number, top: number) => cad.makeBoxFromCorners(
     { x: bounds.xmin - margin, y: bottom, z: bounds.zmin - margin },
@@ -2137,8 +2120,8 @@ function offsetSolidSidewaysAtLevels(cad: OcctKernel, solid: ShapeHandle, bounds
   const offsetEachSolid = (target: ShapeHandle) => {
     const pieces = cad.isSolid(target) ? [] : cad.getSubShapes(target, "solid");
     handles.push(...pieces);
-    if (pieces.length <= 1) return keep(offsetSolid(cad, target, distance, false, edges, options));
-    const grownPieces = pieces.map((piece) => keep(offsetSolid(cad, piece, distance, false, edges, options)));
+    if (pieces.length <= 1) return keep(offsetSolid(cad, target, distance, false, edges));
+    const grownPieces = pieces.map((piece) => keep(offsetSolid(cad, piece, distance, false, edges)));
     return keep(cad.fuseAll(grownPieces));
   };
   try {
