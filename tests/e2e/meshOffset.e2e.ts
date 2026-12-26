@@ -64,9 +64,15 @@ describe("offsetting a mesh body by a Minkowski sum", () => {
         expect(moved.status()).toBe("NoError");
         const [inner, outer] = shrink ? [moved, part] : [part, moved];
         const room = inner.minGap(runtime.Manifold.cube([90, 90, 90], true).subtract(outer), distance * 2);
-        // Before: 0.191 (dense 0.163) for 0.2.
-        expect(room, `${name} ${distance}`).toBeGreaterThan(distance - 0.002);
-        expect(room, `${name} ${distance}`).toBeLessThan(distance * (name === "dense" ? 1.23 : 1.13) + 0.002);
+        if (shrink) {
+          // Shrinking rolls an inscribed sphere so it never erodes past `distance` into thin walls or hollow shells.
+          expect(room, `${name} ${distance}`).toBeGreaterThan(distance * 0.94);
+          expect(room, `${name} ${distance}`).toBeLessThanOrEqual(distance + 0.002);
+        } else {
+          // Before: 0.191 (dense 0.163) for 0.2.
+          expect(room, `${name} ${distance}`).toBeGreaterThan(distance - 0.002);
+          expect(room, `${name} ${distance}`).toBeLessThan(distance * (name === "dense" ? 1.23 : 1.13) + 0.002);
+        }
       }
     }
   }, 60_000);

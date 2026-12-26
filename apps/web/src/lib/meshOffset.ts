@@ -20,10 +20,11 @@ const MESH_OFFSET_FINE_BALL_TRIANGLES = 1000;
 const unitBalls = new Map<boolean, [number, number, number][]>();
 
 /**
- * The corners of the ball that is rolled over a mesh, for a distance of 1: flat faces laid round the ball, not corners
- * set on it. With its corners on the ball its faces cut in, and a clearance of 0.2 mm was 0.16 at the edges and slants
- * of a part (0.19 with the finer ball). Its faces look along the axes and half way between two of them, for the finer
- * ball between all three as well: there the offset is the distance exactly, elsewhere at most 13 % (coarse 23 %) more.
+ * The corners of the ball that is rolled over a mesh when growing, for a distance of 1: flat faces laid round the ball,
+ * not corners set on it. With its corners on the ball its faces cut in, and a clearance of 0.2 mm was 0.16 at the edges
+ * and slants of a part (0.19 with the finer ball). Its faces look along the axes and half way between two of them, for
+ * the finer ball between all three as well: there the offset is the distance exactly, elsewhere at most 13 % (coarse 23 %)
+ * more. Shrinking uses Manifold's inscribed sphere so it never takes away more than `distance` from thin walls or shells.
  */
 function unitBall(fine: boolean): [number, number, number][] {
   const known = unitBalls.get(fine);
@@ -85,7 +86,10 @@ export async function meshOffsetPositions(shape: WorkplaneShape, distance: numbe
     const body = manifoldFromMeshData(kernel, mesh);
     created.push(body);
     if (body.status() !== "NoError" || body.isEmpty()) return { failed: true };
-    const ball = kernel.Manifold.hull(unitBall(mesh.faces.length <= MESH_OFFSET_FINE_BALL_TRIANGLES).map(([x, y, z]): [number, number, number] => [x * distance, y * distance, z * distance]));
+    const fine = mesh.faces.length <= MESH_OFFSET_FINE_BALL_TRIANGLES;
+    const ball = shrink
+      ? kernel.Manifold.sphere(distance, fine ? 16 : 8)
+      : kernel.Manifold.hull(unitBall(fine).map(([x, y, z]): [number, number, number] => [x * distance, y * distance, z * distance]));
     created.push(ball);
     const result = shrink ? body.minkowskiDifference(ball) : body.minkowskiSum(ball);
     created.push(result);

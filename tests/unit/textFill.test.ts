@@ -226,17 +226,18 @@ describe("offsetting a text through its outlines (Discussion #1037)", () => {
       { textKeyring: { side: "top", diameter: 4, offset: 2 } },
       { textBack: { text: "back", size: 5, depth: 0.8 } },
       { textBackFill: true },
+      { textFlush: { depth: 0.6, height: 5, pocket: { grow: 1 } } },
       { textCurved: true, textRadius: 40, textSize: 10, extrudeTwist: 20 },
     ];
     refused.forEach((extra) => expect(textOffsetAsFill(text({ text: "Name", ...extra }), 0.5, false, "round"), JSON.stringify(extra)).toBeNull());
-    // These grow with the letters and keep the quick way: curved text (which has no key ring), the silhouette, a rounded top edge, a flush layer.
+    // These grow with the letters and keep the quick way: curved text (which has no key ring), the silhouette, a rounded top edge, a plain flush layer without a pocket.
     const kept: Partial<WorkplaneShape>[] = [
       {},
       { textCurved: true, textRadius: 40, textSize: 10 },
       { textCurved: true, textRadius: 40, textSize: 10, textKeyring: { side: "left", diameter: 4, offset: 2, ear: true } },
       { textSilhouette: true },
       { textEdge: { kind: "round", size: 0.6 } },
-      { textFlush: { depth: 0.6, height: 5, pocket: { grow: 1 } } },
+      { textFlush: { depth: 0.6, height: 5 } },
       { taperTopWidth: 40, extrudeTwist: 0 },
     ];
     kept.forEach((extra) => expect(textOffsetAsFill(text({ text: "Name", ...extra }), 0.5, false, "round"), JSON.stringify(extra)).not.toBeNull());
