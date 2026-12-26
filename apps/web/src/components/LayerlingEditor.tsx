@@ -18402,17 +18402,28 @@ export function LayerlingEditor({
 
   // A resized group with a thread in it is cut again from its parts (Discussion #1066), so a tapped hole stays round and
   // keeps its size instead of being stretched with the body. It finishes the step that resized it: one Undo takes both
-  // back. Each size is cut once; Undo and Redo then leave the group as they bring it.
-  const threadRecutRef = useRef(new Set<string>());
+  // back. Each size is tried once for as long as the group has it. A cut that another change overtook is made once more
+  // for the design as it is then; while the history stands further back none is, as it would cut off the steps to redo.
+  const threadRecutRef = useRef(new Map<string, string>());
+  const [threadRecutRound, setThreadRecutRound] = useState(0);
   useEffect(() => {
-    if (historyViewState || projectInteractionActiveRef.current) return;
-    const recutKey = (shape: WorkplaneShape) => `${shape.id}:${shape.width}:${shape.depth}:${shape.height}`;
-    const pending = shapes.filter((shape) => !threadRecutRef.current.has(recutKey(shape)) && groupNeedsThreadRecut(shape));
+    // The end of a drag changes no shape, only this: the last size was drawn while the handle was still held.
+    if (historyViewState || projectInteractionActive || projectInteractionActiveRef.current) return;
+    const recutKey = (shape: WorkplaneShape) => `${shape.width}:${shape.depth}:${shape.height}`;
+    const tried = threadRecutRef.current;
+    if (tried.size > 0) {
+      const sizes = new Map(shapes.map((shape) => [shape.id, recutKey(shape)]));
+      tried.forEach((key, id) => { if (sizes.get(id) !== key) tried.delete(id); });
+    }
+    if (historyIndexRef.current !== historyRef.current.length - 1) return;
+    const pending = shapes.filter((shape) => tried.get(shape.id) !== recutKey(shape) && groupNeedsThreadRecut(shape));
     if (pending.length === 0) return;
-    pending.forEach((shape) => threadRecutRef.current.add(recutKey(shape)));
+    pending.forEach((shape) => tried.set(shape.id, recutKey(shape)));
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     void (async () => {
+      // A drag writes its step just after it ends: the cut finishes that step, not the one before it.
+      await new Promise((resolve) => window.setTimeout(resolve, 0));
       const replacements = new Map<string, WorkplaneShape>();
       for (const shape of pending) {
         // A stretched group with a thread inside it is cut again first, so its tapped hole stays round too.
@@ -18425,11 +18436,15 @@ export function LayerlingEditor({
         || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint
         || historyViewStateRef.current
         || historyIndexRef.current !== historyRef.current.length - 1
-      ) return;
-      replacements.forEach((shape) => threadRecutRef.current.add(recutKey(shape)));
+      ) {
+        pending.forEach((shape) => { if (tried.get(shape.id) === recutKey(shape)) tried.delete(shape.id); });
+        setThreadRecutRound((round) => round + 1);
+        return;
+      }
+      replacements.forEach((shape) => tried.set(shape.id, recutKey(shape)));
       commitShapes(shapesRef.current.map((shape) => replacements.get(shape.id) ?? shape), selectedIdsRef.current, undefined, undefined, true);
     })();
-  }, [commitShapes, historyViewState, shapes]);
+  }, [commitShapes, historyViewState, projectInteractionActive, shapes, threadRecutRound]);
 
   const centerSelectionOnWorkplane = useCallback(() => {
     if (!hasSelection) {
