@@ -2128,20 +2128,43 @@ export function gearHelixTwist(width: number, depth: number, height: number, opt
 /**
  * Triangulates a gear end cap (contour with an optional bore hole). Earcut casts a horizontal ray
  * from the hole's leftmost vertex; when a radial tooth flank (such as an even-tooth ratchet wheel)
- * lies collinear with that ray, Earcut can drop a bridge triangle and leave open edges. Retrying
+ * lies collinear with that ray, Earcut can drop a bridge triangle (leaving open edges) or emit a
+ * collinear zero-area bridge sliver whose floating-point winding sign flips cap edges. Retrying
  * with rotated 2D coordinates moves the ray off the flank without moving any 3D vertex, while
- * leaving every already-complete triangulation untouched.
+ * leaving every already-clean triangulation untouched.
  */
 function triangulateGearCap(contour: THREE.Vector2[], hole: THREE.Vector2[] | null) {
   const expected = hole ? contour.length + hole.length : contour.length - 2;
+  const n = contour.length;
+  const stride = n + (hole ? hole.length : 0);
+  const pointOf = (i: number) => (i < n ? contour[i] : hole![i - n]);
+  const capIsClean = (candidate: number[][]) => {
+    if (candidate.length !== expected) return false;
+    const directed = new Set<number>();
+    for (const [a, b, c] of candidate) {
+      const pa = pointOf(a);
+      const pb = pointOf(b);
+      const pc = pointOf(c);
+      // Match the exact winding check used when emitting cap triangles below: a flipped triangle
+      // repeats a directed half-edge already used by its neighbor.
+      const cross = (pb.y - pa.y) * (pc.x - pa.x) - (pb.x - pa.x) * (pc.y - pa.y);
+      const [i0, i1, i2] = cross > 0 ? [a, b, c] : [a, c, b];
+      for (const [u, v] of [[i0, i1], [i1, i2], [i2, i0]]) {
+        const key = u * stride + v;
+        if (directed.has(key)) return false;
+        directed.add(key);
+      }
+    }
+    return true;
+  };
   let faces = THREE.ShapeUtils.triangulateShape(contour, hole ? [hole] : []);
-  if (faces.length === expected) return faces;
+  if (capIsClean(faces)) return faces;
   for (const angle of [0.37, 1.13, 2.09]) {
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
     const turn = (points: THREE.Vector2[]) => points.map((p) => new THREE.Vector2(p.x * cos - p.y * sin, p.x * sin + p.y * cos));
     const retry = THREE.ShapeUtils.triangulateShape(turn(contour), hole ? [turn(hole)] : []);
-    if (retry.length === expected) return retry;
+    if (capIsClean(retry)) return retry;
     if (retry.length > faces.length) faces = retry;
   }
   return faces;
