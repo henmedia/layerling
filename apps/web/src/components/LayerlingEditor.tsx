@@ -31700,6 +31700,8 @@ export function LayerlingEditor({
     if (!leaveRef) return;
     leaveRef.current = () => {
       if (sketchOnScreenRef.current) {
+        // Pressed again before this step is taken back, Back leaves the page: the sketch is kept with its last lines.
+        sketchDraftWriteRef.current?.();
         setNotice(t("status.sectionSketchFinishFirst"), true);
         return false;
       }

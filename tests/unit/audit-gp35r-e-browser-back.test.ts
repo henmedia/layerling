@@ -457,6 +457,23 @@ describe("the browser's Back leads from a design to the start page (gp35r-E)", (
     expect([inEditor(), address()]).toEqual([false, "/"]);
   });
 
+  it("an open sketch keeps the design where it is, and its last lines are kept at once: pressed again, Back leaves the page", async () => {
+    const { emptySketchProfile } = await import("@/lib/editorSketchCad");
+    const { horizontalPlacementWorkplane } = await import("@/lib/placementWorkplane");
+    await outside();
+    await openStartPage();
+    seen.sketch = { operation: "extrude", profile: { ...emptySketchProfile(), points: [{ id: "p", x: 1, z: 2 }] }, workplane: horizontalPlacementWorkplane(), editingId: null, turn: null, anchor: null, savedAt: 1 };
+    await openCard();
+    const there = address();
+    await until(() => document.querySelector(".sketch-workspace, [class*=sketch]"), "the sketch");
+    await pass(1500);
+    // Everything so far is written, and nothing more is due by itself.
+    seen.sketches.length = 0;
+    await go(-1);
+    await pass(100);
+    expect([inEditor(), address(), seen.sketches.map((draft) => draft.profile.points.length)]).toEqual([true, there, [1]]);
+  });
+
   it("Forward before the editor has left keeps the design in front", async () => {
     await openStartPage();
     await openCard();
@@ -559,6 +576,37 @@ describe("a server design whose working copy is deleted while it opens (gp35r-E)
     await until(() => !document.querySelector(".shared-project-card.is-opening"), "the end of the opening");
     await finish();
     expect([inEditor(), beside(), [...seen.stored.keys()]]).toEqual([false, [], []]);
+  });
+
+  it.each([true, false])("by a tab of an older version, while what is here is read; the browser can store the design: %s", async (stores) => {
+    const id = await openedOnce();
+    await reload();
+    await pass(1000);
+    let release = () => {};
+    seen.holdRead = { id, go: new Promise((resolve) => { release = resolve; }), asked: 0 };
+    await clickCard();
+    await until(() => seen.holdRead!.asked > 0, "the copy of here being read");
+    // Without a mark, as those versions delete: this tab finds out by the content that is gone, a moment after the list.
+    removeDesignStorage([id]);
+    seen.stored.delete(id);
+    const newValue = JSON.stringify(designs().filter((design) => design.id !== id));
+    localStorage.setItem("layerling.projects", newValue);
+    await act(async () => void window.dispatchEvent(new StorageEvent("storage", { key: "layerling.projects", newValue })));
+    await pass(5000);
+    expect(designs().some((design) => design.id === id)).toBe(false);
+    seen.refuses = !stores;
+    seen.holdRead = null;
+    release();
+    if (!stores) {
+      await until(() => !document.querySelector(".shared-project-card.is-opening"), "the end of the opening");
+      await finish();
+      expect([inEditor(), beside(), [...seen.stored.keys()]]).toEqual([false, [], []]);
+      return;
+    }
+    await opened();
+    const [now] = designs().filter((design) => design.sharedProject);
+    expect(now?.id).not.toBe(id);
+    expect([readDesignDescription(now.id), beside().includes(id), seen.stored.has(id)]).toEqual(["coaster", false, false]);
   });
 
   it("while it is being stored: the same, and nothing is stored under the deleted one", async () => {
