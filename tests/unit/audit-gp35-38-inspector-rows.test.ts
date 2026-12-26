@@ -294,3 +294,13 @@ describe("audit gp35-38: a reset arrow changes the value or is not there", () =>
     expect(latest.dovetailNeckWidth).toBe(fresh.dovetailNeckWidth);
   });
 });
+
+describe("audit gp35-38: an egg's crack", () => {
+  it("has sliders that end where the crack does", () => {
+    open(make("egg", { eggWidth: 120, eggHeight: 160, eggParts: "crack" }));
+    for (const id of ["eggCrackWidth", "eggCrackDepth"]) {
+      const slider = field(id).closest("label")!.querySelector<HTMLInputElement>('input[type="range"]')!;
+      expect(Number(slider.max)).toBeLessThanOrEqual(10);
+    }
+  });
+});
