@@ -4186,6 +4186,16 @@ export default function Home() {
         ? current.map((candidate) => (candidate.id === project.id ? project : candidate))
         : [project, ...current], false);
       warnOfNewerDesign(project.name, restored.savedWithNewerVersion);
+      // Do not remove the server copy when this browser could only store the design with fewer history steps.
+      if (saved.historyTrimmed) {
+        updateDesignFavorites((current) => migrateServerFavoriteToBrowser(current, { path: where, fileName }, project.id, true));
+        setDashboardNotice(
+          appendNoticeSentence(t("notice.takenIntoBrowserKept", { name: sharedProject.name }), historyTrimmedText(saved.historyTrimmed))
+            + (ownVersion ? ` ${ownVersionText(project, ownVersion)}` : ""),
+        );
+        await refreshSharedProjects();
+        return;
+      }
       // Stored here: now the file on the server can go, but only the one that was fetched.
       const removal = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(where, fileName)}`, {
         method: "DELETE",
