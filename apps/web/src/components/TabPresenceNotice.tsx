@@ -17,7 +17,7 @@ import { useLanguage } from "@/lib/useLanguage";
 export function TabPresenceNotice({ version, projectId, onCloseOffered }: {
   version: string;
   projectId: string | null;
-  onCloseOffered?: (offered: boolean) => void;
+  onCloseOffered?: (offered: boolean, dismissed?: boolean) => void;
 }) {
   useLanguage();
   const [peers, setPeers] = useState<ReadonlyMap<string, TabPeer>>(() => new Map());
@@ -100,8 +100,9 @@ export function TabPresenceNotice({ version, projectId, onCloseOffered }: {
 
   const { newerVersion, sameProjectElsewhere, openedAfterAnother } = tabPresenceState(peers, version, projectId, startedAtRef.current);
   const showOpenedAfter = openedAfterAnother && !keepHere;
-  const closeOffered = showOpenedAfter && !closeRefused;
-  useEffect(() => onCloseOffered?.(closeOffered), [closeOffered, onCloseOffered]);
+  const closeOffered = !newerVersion && !sameProjectElsewhere && showOpenedAfter && !closeRefused;
+  const closeDismissed = keepHere || closeRefused;
+  useEffect(() => onCloseOffered?.(closeOffered, closeDismissed), [closeOffered, closeDismissed, onCloseOffered]);
   if (!newerVersion && !sameProjectElsewhere && !showOpenedAfter) return null;
 
   const closeThisTab = () => {

@@ -2013,9 +2013,19 @@ export default function Home() {
   const leaveEditorRef = useRef<((afterBlur?: boolean) => "left" | "stay" | "blur") | null>(null);
   /** The strip about an earlier tab offers to close this one, which a browser allows only without a second entry. */
   const closeOfferedRef = useRef(false);
+  /** The user chose "Keep working here" or the browser refused window.close(): the offer will not come again. */
+  const closeDismissedRef = useRef(false);
+  /** Whether the user has already interacted inside the editor, so a deferred layStartBelow has user activation. */
+  const hadEditorInputRef = useRef(false);
+  const tryLayStartBelowRef = useRef(() => {});
   /** The offer is there or can still come. */
-  const tabMayClose = () => closeOfferedRef.current || performance.now() < TAB_MAY_CLOSE_MS;
-  const tellCloseOffered = useCallback((offered: boolean) => { closeOfferedRef.current = offered; }, []);
+  const tabMayClose = () => closeOfferedRef.current || (!closeDismissedRef.current && performance.now() < TAB_MAY_CLOSE_MS);
+  const tellCloseOffered = useCallback((offered: boolean, dismissed = false) => {
+    const wasOffered = closeOfferedRef.current;
+    closeOfferedRef.current = offered;
+    if (dismissed) closeDismissedRef.current = true;
+    if ((wasOffered || dismissed) && !offered && hadEditorInputRef.current) tryLayStartBelowRef.current();
+  }, []);
   /** Whether the start page has already been laid beneath this tab's history, so a hash entry never lays a second one. */
   const startLaidRef = useRef(false);
   /** Counts the designs opened, for whoever waits to see whether one did. */
@@ -2052,7 +2062,9 @@ export default function Home() {
     };
     let later: number | undefined;
     const firstInput = () => {
-      if (viewRef.current !== "editor" || hashAboveDesign) return;
+      if (viewRef.current !== "editor") return;
+      hadEditorInputRef.current = true;
+      if (hashAboveDesign) return;
       if (!tabMayClose() || window.history.length > 1) {
         layStartBelow();
         if (hasStartBelow()) startLaidRef.current = true;
@@ -2063,12 +2075,14 @@ export default function Home() {
         later = window.setTimeout(firstInput, Math.max(TAB_MAY_CLOSE_MS - performance.now(), 0) + 20);
       }
     };
+    tryLayStartBelowRef.current = firstInput;
     window.addEventListener("popstate", moved);
     window.addEventListener("hashchange", onHashChange);
     window.addEventListener("pageshow", onPageShow);
     window.addEventListener("pointerdown", firstInput, true);
     window.addEventListener("keydown", firstInput, true);
     return () => {
+      tryLayStartBelowRef.current = () => {};
       window.clearTimeout(later);
       window.removeEventListener("popstate", moved);
       window.removeEventListener("hashchange", onHashChange);

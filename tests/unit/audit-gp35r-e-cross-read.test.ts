@@ -577,3 +577,99 @@ describe("history edge cases: hash, iframe, modal, cancelled Forward, bfcache (g
     expect([inEditor(), address()]).toEqual([false, "/"]);
   });
 });
+
+describe("TabPresenceNotice closeOffered and Keep working here (gp35r-E cross-read)", () => {
+  class FakeBroadcastChannel {
+    static all = new Set<FakeBroadcastChannel>();
+    onmessage: ((event: MessageEvent) => void) | null = null;
+    constructor(public name: string) {
+      FakeBroadcastChannel.all.add(this);
+    }
+    postMessage(data: unknown) {
+      for (const peer of FakeBroadcastChannel.all) {
+        if (peer !== this && peer.name === this.name) peer.onmessage?.({ data } as MessageEvent);
+      }
+    }
+    close() {
+      FakeBroadcastChannel.all.delete(this);
+    }
+  }
+
+  it("when the same design is open in an earlier tab (Close button hidden), closeOffered is false and Back is not stuck forever", async () => {
+    const savedBC = globalThis.BroadcastChannel;
+    const real = performance.now.bind(performance);
+    const clock = vi.spyOn(performance, "now").mockImplementation(() => 20_000);
+    Object.defineProperty(window.history, "length", { configurable: true, value: 1 });
+    const pushSpy = vi.spyOn(window.history, "pushState");
+    (globalThis as unknown as { BroadcastChannel: typeof FakeBroadcastChannel }).BroadcastChannel = FakeBroadcastChannel;
+    FakeBroadcastChannel.all.clear();
+    const earlier = new FakeBroadcastChannel("layerling-tabs");
+    let openedId = "";
+    earlier.onmessage = (event) => {
+      const msg = event.data as { kind?: string; projectId?: string | null };
+      if (msg.kind === "hello" || msg.kind === "here") {
+        earlier.postMessage({ kind: "here", tabId: "earlier-tab", version: "1.0.0", projectId: msg.projectId ?? openedId, startedAt: 1 });
+      }
+    };
+    try {
+      await openStartPage();
+      await openCard();
+      openedId = designs()[0].id;
+      // Earlier tab announces it has the exact same design open (hides "Close this tab" and "Keep working here").
+      await act(async () => earlier.postMessage({ kind: "here", tabId: "earlier-tab", version: "1.0.0", projectId: openedId, startedAt: 1 }));
+      await pass(200);
+      expect(document.querySelector(".tab-presence-notice")).not.toBeNull();
+      expect(button(t("tabs.closeThis"))).toBeUndefined();
+
+      pushSpy.mockClear();
+      await act(async () => void document.body.dispatchEvent(new Event("pointerdown", { bubbles: true })));
+      await pass(100);
+      expect(pushSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      earlier.close();
+      FakeBroadcastChannel.all.clear();
+      (globalThis as unknown as { BroadcastChannel: typeof BroadcastChannel }).BroadcastChannel = savedBC;
+      pushSpy.mockRestore();
+      clock.mockRestore();
+      void real;
+      delete (window.history as { length?: number }).length;
+    }
+  });
+
+  it("clicking Keep working here in a single-entry tab lays the start page beneath the design right away", async () => {
+    const savedBC = globalThis.BroadcastChannel;
+    const clock = vi.spyOn(performance, "now").mockImplementation(() => 2000);
+    Object.defineProperty(window.history, "length", { configurable: true, value: 1 });
+    const pushSpy = vi.spyOn(window.history, "pushState");
+    (globalThis as unknown as { BroadcastChannel: typeof FakeBroadcastChannel }).BroadcastChannel = FakeBroadcastChannel;
+    FakeBroadcastChannel.all.clear();
+    const earlier = new FakeBroadcastChannel("layerling-tabs");
+    earlier.onmessage = (event) => {
+      const msg = event.data as { kind?: string };
+      if (msg.kind === "hello") earlier.postMessage({ kind: "here", tabId: "earlier-tab", version: "1.0.0", projectId: null, startedAt: 1 });
+    };
+    try {
+      await openStartPage();
+      await act(async () => earlier.postMessage({ kind: "here", tabId: "earlier-tab", version: "1.0.0", projectId: null, startedAt: 1 }));
+      await openCard();
+      await pass(200);
+      expect(pushSpy).not.toHaveBeenCalled();
+
+      const keepBtn = button(t("tabs.keepHere"));
+      expect(keepBtn).toBeDefined();
+      await act(async () => {
+        keepBtn.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+        keepBtn.click();
+      });
+      await pass(200);
+      expect(pushSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      earlier.close();
+      FakeBroadcastChannel.all.clear();
+      (globalThis as unknown as { BroadcastChannel: typeof BroadcastChannel }).BroadcastChannel = savedBC;
+      pushSpy.mockRestore();
+      clock.mockRestore();
+      delete (window.history as { length?: number }).length;
+    }
+  });
+});
