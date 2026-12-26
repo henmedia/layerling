@@ -860,30 +860,58 @@ export function normalizeThreadQuality(value?: number) {
 
 /**
  * From this diameter a thread needs more columns than the default 48: the flat sides of a nut's bore reach in towards the
- * rod by `r * (1 - cos(pi / columns))`, and a pair with 0.2 mm play touched from 60 mm (trapezoid) and jammed from about
- * 95 mm. Measured from 60 to 160 mm: 72 columns still touch on the trapezoid, 96 leave every profile a gap.
+ * rod by `r * (1 - cos(pi / columns))`, and steep flanks lose a larger share of their normal play (0.2 mm diametral = 0.05 mm
+ * normal on 60 deg V, 0.027 mm on 30 deg trapezoid). Measured at play 0.2 across all five profiles:
+ * - V (60 deg) and Whitworth (55 deg) keep >= 0.017 mm below 60 mm and touch at 93-94 mm -> 60 mm.
+ * - Trapezoidal (30 deg) drops below 0.01 mm from Tr40x7 (and unchamfered P=6 overlaps from 40-58 mm) -> 40 mm.
+ * - Round (shallow cosine) keeps ~0.019 mm up to 70 mm and touches at 94 mm -> 70 mm.
+ * - Custom follows its flank angle: 30 mm at <= 20 deg, 40 mm below 45 deg (30 deg bottle/trapezoid), 60 mm from 45 deg.
+ * 96 columns leave every profile free up to 160 mm.
  */
 export const LARGE_THREAD_DIAMETER = 60;
 
-/** The quality a thread takes from its nominal diameter while none is chosen; a rod and its nut have the same one. */
-export function threadQualityForDiameter(diameter: number) {
-  return diameter >= LARGE_THREAD_DIAMETER - 1e-9 ? MAX_THREAD_QUALITY : DEFAULT_THREAD_QUALITY;
+/** The diameter from which a new thread of this profile (and flank angle for `custom`) steps up to 96 columns. */
+export function largeThreadDiameter(profile: ThreadProfile = DEFAULT_THREAD_PROFILE, flankAngle: number = DEFAULT_THREAD_FLANK_ANGLE) {
+  const kind = normalizeThreadProfile(profile);
+  if (kind === "trapezoidal") return 40;
+  if (kind === "round") return 70;
+  if (kind === "custom") {
+    const angle = normalizeThreadFlankAngle(flankAngle);
+    return angle <= 20 + 1e-9 ? 30 : angle < 45 - 1e-9 ? 40 : LARGE_THREAD_DIAMETER;
+  }
+  return LARGE_THREAD_DIAMETER;
 }
 
-/** The columns of a thread: by its diameter while its quality follows it (`threadQualityAuto`), else as stored. */
-function threadShapeQuality(shape: Pick<ThreadShapeFields, "threadQuality" | "threadQualityAuto">, diameter: number) {
-  return shape.threadQualityAuto === true ? threadQualityForDiameter(diameter) : normalizeThreadQuality(shape.threadQuality);
+/** The quality a thread takes from its nominal diameter and profile while none is chosen; a rod and its nut have the same one. */
+export function threadQualityForDiameter(diameter: number, profile: ThreadProfile = DEFAULT_THREAD_PROFILE, flankAngle: number = DEFAULT_THREAD_FLANK_ANGLE) {
+  return diameter >= largeThreadDiameter(profile, flankAngle) - 1e-9 ? MAX_THREAD_QUALITY : DEFAULT_THREAD_QUALITY;
+}
+
+/** The columns of a thread: by its diameter and profile while its quality follows them (`threadQualityAuto`), else as stored. */
+function threadShapeQuality(
+  shape: Pick<ThreadShapeFields, "threadQuality" | "threadQualityAuto">,
+  diameter: number,
+  profile: ThreadProfile = DEFAULT_THREAD_PROFILE,
+  flankAngle: number = DEFAULT_THREAD_FLANK_ANGLE,
+) {
+  return shape.threadQualityAuto === true ? threadQualityForDiameter(diameter, profile, flankAngle) : normalizeThreadQuality(shape.threadQuality);
 }
 
 /**
- * The fields to store for a quality that was chosen, or left alone (`undefined`), on a thread of this diameter. On a
- * thread that follows its diameter, or did before another quality was chosen, the value the diameter gives goes back to
- * following it; one saved before (no `threadQualityAuto`) only ever has its number.
+ * The fields to store for a quality that was chosen, or left alone (`undefined`), on a thread of this diameter and profile.
+ * On a thread that follows them, or did before another quality was chosen, the automatic value goes back to following; one
+ * saved before (no `threadQualityAuto`) only ever has its number.
  */
-export function threadQualityFields(shape: Pick<ThreadShapeFields, "threadQuality" | "threadQualityAuto">, chosen: number | undefined, diameter: number): Pick<ThreadShapeFields, "threadQuality" | "threadQualityAuto"> {
-  if (chosen === undefined) return { threadQuality: threadShapeQuality(shape, diameter), ...(shape.threadQualityAuto === undefined ? {} : { threadQualityAuto: shape.threadQualityAuto }) };
+export function threadQualityFields(
+  shape: Pick<ThreadShapeFields, "threadQuality" | "threadQualityAuto">,
+  chosen: number | undefined,
+  diameter: number,
+  profile: ThreadProfile = DEFAULT_THREAD_PROFILE,
+  flankAngle: number = DEFAULT_THREAD_FLANK_ANGLE,
+): Pick<ThreadShapeFields, "threadQuality" | "threadQualityAuto"> {
+  if (chosen === undefined) return { threadQuality: threadShapeQuality(shape, diameter, profile, flankAngle), ...(shape.threadQualityAuto === undefined ? {} : { threadQualityAuto: shape.threadQualityAuto }) };
   const quality = normalizeThreadQuality(chosen);
-  return { threadQuality: quality, ...(shape.threadQualityAuto === undefined ? {} : { threadQualityAuto: quality === threadQualityForDiameter(diameter) }) };
+  return { threadQuality: quality, ...(shape.threadQualityAuto === undefined ? {} : { threadQualityAuto: quality === threadQualityForDiameter(diameter, profile, flankAngle) }) };
 }
 
 export type ThreadShapeFields = {
@@ -981,6 +1009,8 @@ export function threadSettings(shape: ThreadShapeFields): ThreadSettings {
   const drive = threadDriveSettings(shape, { ...head, headHeight });
   const grip = threadGripSettings(shape, { ...head, headDiameter: drive.headDiameter, clearance, chamfer, chamferLow });
   const collar = threadCollarSettings(shape, { ...head, headHeight, headDiameter: drive.headDiameter, clearance, chamfer, ...grip });
+  const flankAngle = normalizeThreadFlankAngle(shape.threadFlankAngle);
+  const quality = threadShapeQuality(shape, head.diameter, profile, flankAngle);
   return {
     ...head,
     hand: normalizeThreadHand(shape.threadHand),
@@ -991,14 +1021,14 @@ export function threadSettings(shape: ThreadShapeFields): ThreadSettings {
     boltClearance: normalizeThreadBoltClearance(shape.threadBoltClearance),
     axialClearance: normalizeThreadAxialClearance(shape.threadAxialClearance, head.pitch),
     depth: normalizeThreadDepth(shape.threadDepth, head.pitch, head.diameter, shape.threadFlankAngle ?? DEFAULT_THREAD_FLANK_ANGLE),
-    flankAngle: normalizeThreadFlankAngle(shape.threadFlankAngle),
-    quality: threadShapeQuality(shape, head.diameter),
+    flankAngle,
+    quality,
     headHeight,
     chamfer,
     chamferLow,
     // Die Aussenfase kennt ihre Grenze erst, wenn Kopfhoehe und Ansenkung
     // feststehen - bei der Mutter frisst die Ansenkung von innen mit.
-    headChamfer: normalizeThreadHeadChamfer(shape.threadHeadChamfer, { ...head, headHeight, ...drive, clearance, chamfer, chamferLow, profile, ...collar, quality: threadShapeQuality(shape, head.diameter) }),
+    headChamfer: normalizeThreadHeadChamfer(shape.threadHeadChamfer, { ...head, headHeight, ...drive, clearance, chamfer, chamferLow, profile, ...collar, quality }),
     ...drive,
     ...grip,
     ...collar,
@@ -2386,7 +2416,7 @@ export function threadFootprintPatch(shape: ThreadShapeFields & { width?: number
       threadCollarHeight: settings.collarHeight * factor,
       threadCollarDiameter: settings.collarDiameter * factor,
     }, { ...head, headHeight, headDiameter: drive.headDiameter, clearance: settings.clearance, chamfer, ...grip });
-    const quality = threadShapeQuality(shape, diameter);
+    const quality = threadShapeQuality(shape, diameter, settings.profile, settings.flankAngle);
     return {
       ...settings,
       diameter,

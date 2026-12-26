@@ -136,8 +136,8 @@ export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCus
     ? { ...app, ...profileBarStartFields(normalizeProfileBarType(shape.profileBarType), shapeWidth(shape), shape.height), profileBarType: app.profileBarType }
     // An egg's gap starts by its parts (Discussion #3018), and one made before its bead could be set keeps that bead.
     : shape.kind === "egg" ? { ...app, eggGap: eggGapStart(shape.eggParts, printerPlay) }
-      // A quality chosen on a thread is its own where its diameter would give another, 48 on a large one too.
-      : shape.kind === "thread" && shape.threadQualityAuto === false ? { ...app, threadQuality: threadQualityForDiameter(threadSettings(shape).diameter) } : app;
+      // A quality chosen on a thread is its own where its diameter and profile would give another, 48 on a large one too.
+      : shape.kind === "thread" && shape.threadQualityAuto === false ? (() => { const current = threadSettings(shape); return { ...app, threadQuality: threadQualityForDiameter(current.diameter, current.profile, current.flankAngle) }; })() : app;
   if (shape.kind === "egg" && shape.eggParts === "click") shape = { ...shape, eggBead: normalizeEggBead(shape.eggBead) };
   SHAPE_DEFAULT_FIELDS.forEach((key) => take(key, (shape as Record<string, unknown>)[key], (start as Record<string, unknown>)[key]));
   const keptLimit = existing[shape.kind]?.maxDimension;
