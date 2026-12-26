@@ -12,6 +12,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Hollow: the box extras are easier to find (drucktipps3d forum, DS3003 and Horstelix):** Dividers, stacking, the Gridfinity floor, shelf ledges and the loose tray sit in the section "Box extras" of the Hollow panel. Folded away, it now names what is inside for the open sides at hand, and once you unfold it, it stays unfolded for the next body too. With the direction Outward, where the extras are not available, a line says why instead of the section just missing.
 
+- **Text: the letter size beside the text, and your own font for every new text (drucktipps3d forum, Kanal-Nautiker):** A selected text now shows its letter size next to it on the workplane, with its name, so it is not mistaken for the size of the box around the word. Click it to type another one, also as a calculation. "Save as default" now keeps a font of your own and the Japanese one too: before, they were dropped without a word and new texts went on starting in Sans. The own fonts are also in the list under Settings, Shape defaults. The guide says more clearly that the letter size is measured in X and Y and the height in Z.
+
 ## 1.215.0
 
 ### If you run your own server: please read

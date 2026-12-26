@@ -43,5 +43,20 @@
     "guide": {
       "section": "pattern"
     }
+  },
+  {
+    "title": {
+      "en": "Text: letter size at the object, your own font as default",
+      "de": "Text: Buchstabengröße am Objekt, eigene Schrift als Vorgabe",
+      "da": "Tekst: bogstavstørrelse ved objektet, egen skrifttype som standard"
+    },
+    "body": {
+      "en": "Select a text and its letter size now stands right beside it on the workplane. Click it to type another one.\n\n“Save as default” now also keeps a font of your own, so every new text starts in it.",
+      "de": "Wähle einen Text aus, und seine Buchstabengröße steht jetzt direkt daneben auf der Arbeitsfläche. Klick sie an, um eine andere einzutippen.\n\n„Als Vorgabe speichern“ merkt sich jetzt auch eine eigene Schrift, sodass jeder neue Text damit beginnt.",
+      "da": "Vælg en tekst, og dens bogstavstørrelse står nu lige ved siden af den på arbejdsfladen. Klik på den for at skrive en anden.\n\n“Gem som standard” husker nu også en af dine egne skrifttyper, så hver ny tekst begynder med den."
+    },
+    "guide": {
+      "chapter": "text"
+    }
   }
 ]
