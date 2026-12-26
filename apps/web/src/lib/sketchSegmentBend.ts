@@ -232,16 +232,74 @@ export function pickBendSegment(
   reach: number,
   pointReach = 0,
 ): { segmentId: string; point: Pt; t: number; distance: number } | null {
-  if (pointReach > 0 && profile.points.some((point) => Math.hypot(point.x - at.x, point.z - at.z) <= pointReach)) {
-    return null;
+  if (pointReach > 0) {
+    for (const point of profile.points) {
+      const dx = point.x - at.x;
+      const dz = point.z - at.z;
+      if (Math.abs(dx) <= pointReach && Math.abs(dz) <= pointReach && Math.hypot(dx, dz) <= pointReach) {
+        return null;
+      }
+    }
   }
-  const byId = new Map(profile.points.map((point) => [point.id, point]));
+  if (!(reach >= 0)) return null;
+  const byId = new Map<string, SketchPoint>();
+  for (const point of profile.points) byId.set(point.id, point);
+  // Build handle-slot occupancy lazily once a straight segment passes bounds culling: O(N) total instead of O(N^2).
+  let heldOut: Map<string, string | null> | null = null;
+  let heldIn: Map<string, string | null> | null = null;
+  const ensureSlotMaps = () => {
+    if (heldOut && heldIn) return;
+    heldOut = new Map();
+    heldIn = new Map();
+    const mark = (map: Map<string, string | null>, pointId: string, segmentId: string) => {
+      const prev = map.get(pointId);
+      if (prev === undefined) map.set(pointId, segmentId);
+      else if (prev !== segmentId) map.set(pointId, null);
+    };
+    for (const entry of profile.segments) {
+      if ((entry.kind ?? "line") === "line") continue;
+      mark(heldOut, entry.startId, entry.id);
+      mark(heldIn, entry.endId, entry.id);
+    }
+  };
+  const isSlotHeld = (map: Map<string, string | null>, segmentId: string, pointId: string) => {
+    const holder = map.get(pointId);
+    return holder !== undefined && holder !== segmentId;
+  };
   let best: { segmentId: string; point: Pt; t: number; distance: number } | null = null;
   for (const segment of profile.segments) {
-    if (!canBendSketchSegment(profile, segment.id)) continue;
     const start = byId.get(segment.startId);
     const end = byId.get(segment.endId);
-    if (!start || !end) continue;
+    if (!start || !end || start.id === end.id) continue;
+    if (start.locked || end.locked) continue;
+    // Every point on a line or cubic Bezier lies inside the bounding box of its control polygon.
+    const curvedShape = (segment.kind ?? "line") !== "line" && hasUsableCurveHandles(start, end, start.handleOut, end.handleIn);
+    let minX = start.x < end.x ? start.x : end.x;
+    let maxX = start.x > end.x ? start.x : end.x;
+    let minZ = start.z < end.z ? start.z : end.z;
+    let maxZ = start.z > end.z ? start.z : end.z;
+    if (curvedShape) {
+      const h1 = start.handleOut!;
+      const h2 = end.handleIn!;
+      if (h1.x < minX) minX = h1.x;
+      if (h1.x > maxX) maxX = h1.x;
+      if (h2.x < minX) minX = h2.x;
+      if (h2.x > maxX) maxX = h2.x;
+      if (h1.z < minZ) minZ = h1.z;
+      if (h1.z > maxZ) maxZ = h1.z;
+      if (h2.z < minZ) minZ = h2.z;
+      if (h2.z > maxZ) maxZ = h2.z;
+    }
+    const pad = (best ? best.distance : reach) + 1e-9;
+    if (at.x < minX - pad || at.x > maxX + pad || at.z < minZ - pad || at.z > maxZ + pad) continue;
+    if (Math.hypot(end.x - start.x, end.z - start.z) < 1e-6) continue;
+    const curved = (segment.kind ?? "line") !== "line" && Boolean(start.handleOut && end.handleIn);
+    if (!curved) {
+      ensureSlotMaps();
+      const forwardFree = !isSlotHeld(heldOut!, segment.id, start.id) && !isSlotHeld(heldIn!, segment.id, end.id);
+      const reverseFree = !isSlotHeld(heldOut!, segment.id, end.id) && !isSlotHeld(heldIn!, segment.id, start.id);
+      if (!forwardFree && !reverseFree) continue;
+    }
     const hit = bendPointOnSegment(segment, start, end, at);
     const distance = Math.hypot(hit.point.x - at.x, hit.point.z - at.z);
     if (distance <= reach && (!best || distance < best.distance)) {
