@@ -8389,7 +8389,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "nameTag.makeLayersHint": "Pretvori besedilo v napis z imenom: črke zgoraj, spodaj barvne plasti, vsaka malo širša.",
   "nameTag.cardHint": "Črke zgoraj, vsaka vrstica spodaj je ena plast v svoji barvi. Vsaka sprememba se vidi takoj.",
   "nameTag.letterSize": "Velikost črk",
-  "nameTag.letterSizeHint": "Kako visoke so velike črke na plošči, gledano od zgoraj.",
+  "nameTag.letterSizeHint": "Velikost črk na plošči (X in Y), gledano od zgoraj, merjena od spodnjega do zgornjega roba velike črke.",
   "nameTag.finishedWidthHint": "Kako široka je dokončana ploščica na najširšem mestu, brez ušesca za obesek. Črke postanejo večje ali manjše.",
   "nameTag.layers": "Plasti",
   "nameTag.addLayer": "Dodaj plast na dnu",

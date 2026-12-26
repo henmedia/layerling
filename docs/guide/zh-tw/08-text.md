@@ -7,9 +7,9 @@ summary: 以八種字型或自訂字型製作凸起或凹刻的文字，還可�
 
 在形狀庫中選擇 {{ui:shape.text}} 並放置。在右側的 {{ui:prop.text}} 欄位輸入要顯示的文字。以下是各項設定：
 
-- **{{ui:prop.font}}：** 提供八種字型：Multilanguage、Sans、Serif、Script、Monospace、Rounded、Stencil（以直線構成的字母）與 Japanese（Zen Maru Gothic）。新文字預設為 Sans。ä、ö、ü、é 等帶重音的字母與 € 符號在每種字型中都有，假名、常用漢字，以及 澤、槇、檜 等姓名中許多罕用漢字也一樣：日文姓名在每種字型與名牌上都能正常顯示。日文字元會在文字第一次用到時才下載（罕用漢字放在第二個檔案，只有文字用到時才下載），因此這類文字會暫時顯示為問號。之後它們會留在電腦上，從此日文也能離線使用。中文也能使用：簡體和繁體漢字（例如 说明书 和 說明書）來自 Resource Han Rounded 字型，存放在另外幾個檔案中，下載方式相同，只下載文字用到的那些。自訂字型會排在最上方，見後面的[自訂字型](#your-own-fonts)。
-- **{{ui:nameTag.letterSize}}：** 從上方看字母的大小；{{ui:prop.height}} 決定字母的厚度。滑桿最高到 60 mm；更大的字母可以直接輸入數值，最高可達 400 mm。
-- **{{ui:prop.height}}：** 文字高出表面的距離。
+- **{{ui:prop.font}}：** 提供八種字型：Multilanguage、Sans、Serif、Script、Monospace、Rounded、Stencil（以直線構成的字母）與 Japanese（Zen Maru Gothic）。新文字預設為 Sans。ä、ö、ü、é 等帶重音的字母與 € 符號在每種字型中都有，假名、常用漢字，以及 澤、槇、檜 等姓名中許多罕用漢字也一樣：日文姓名在每種字型與名牌上都能正常顯示。日文字元會在文字第一次用到時才下載（罕用漢字放在第二個檔案，只有文字用到時才下載），因此這類文字會暫時顯示為問號。之後它們會留在電腦上，從此日文也能離線使用。中文也能使用：簡體和繁體漢字（例如 说明书 和 說明書）來自 Resource Han Rounded 字型，存放在另外幾個檔案中，下載方式相同，只下載文字用到的那些。自訂字型會排在最上方，見後面的[自訂字型](#your-own-fonts)。想讓每個新文字都以另一種字型開始（也可以是自訂字型），在一個文字上選好它，再點擊{{ui:inspector.saveDefaults}}。
+- **{{ui:nameTag.letterSize}}：** 從上方看，字母在平台上的大小（X 和 Y 方向），從大寫字母的底部量到頂部。選取的文字旁邊也會顯示這個大小：點擊它即可輸入另一個數值。滑桿最高到 60 mm；更大的字母可以直接輸入數值，最高可達 400 mm。
+- **{{ui:prop.height}}：** 字母的厚度（Z 方向），也就是文字高出表面的距離。
 - **{{ui:prop.bevel}}：** 把字母邊緣做成圓角，看起來更柔和。以 {{ui:prop.segments}} 決定分成幾段。
 - **{{ui:nameTag.letterEdge}}：** 對字母頂邊做圓角或倒角，就像名牌那樣：{{ui:nameTag.edge.none}}、{{ui:nameTag.edge.round}} 或 {{ui:nameTag.edge.chamfer}}，並設定 {{ui:nameTag.letterEdgeSize}}（初始 0.4 mm，最大不超過文字高度，且不超過 5 mm）。它的作用範圍比 {{ui:prop.bevel}} 更廣，但只到筆畫寬度允許的地方：筆畫若比該尺寸的兩倍還窄，邊緣會收成較窄的頂面。底面保持平整，因此單一字母之後還能黏上去。在 STEP 檔案中，這樣的邊由小平面組成。選擇邊緣處理後，它會取代 {{ui:prop.bevel}}。
 - **{{ui:prop.textEdgeSide}}：** 選擇邊緣處理後出現：{{ui:prop.textEdgeSide.top}}（預設，底面如上所述保持平整）、{{ui:prop.textEdgeSide.bottom}} 或 {{ui:prop.textEdgeSide.both}}。底部適用於把文字當作孔，從另一個實體中切出凹陷字母：{{ui:nameTag.edge.chamfer}} 與切入深度一樣大時，每個字母會得到一條 V 形槽，即使在側壁上也無需橋接即可列印。筆畫比尺寸的兩倍還窄時，它的切口只是更淺，就像 V 形銑刀那樣；對於立在列印平台上的實心文字，這樣的筆畫會從空中開始，欄位會提示這一點。選擇 {{ui:prop.textEdgeSide.both}} 時，每個邊最多為文字高度的一半（同樣不超過 5 mm）。底部的圓角會在列印平台處懸空，所以那裡用 {{ui:nameTag.edge.chamfer}} 列印更乾淨。名牌的各層仍把邊放在頂部。

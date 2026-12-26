@@ -5062,7 +5062,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "nameTag.makeLayersHint": "Vytvoří jmenovku z textu: nahoře písmena, pod nimi postupně širší barevné vrstvy.",
   "nameTag.cardHint": "Nahoře písmena, každý řádek níže představuje vrstvu ve vlastní barvě. Změny se zobrazují okamžitě.",
   "nameTag.letterSize": "Velikost písmen",
-  "nameTag.letterSizeHint": "Výška velkých písmen na podložce při pohledu shora.",
+  "nameTag.letterSizeHint": "Velikost písmen na podložce (X a Y) při pohledu shora, měřená od spodního po horní okraj velkého písmene.",
   "nameTag.finishedWidthHint": "Jak široký je hotový štítek v nejširším místě, bez ouška na klíče. Písmena se tomu přizpůsobí.",
   "nameTag.layers": "Vrstvy",
   "nameTag.addLayer": "Přidat vrstvu dospod",

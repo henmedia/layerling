@@ -4793,7 +4793,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "nameTag.makeLayersHint": "Muuttaa tekstin nimikyltiksi: kirjaimet päällä ja värilliset kerrokset alla, kukin hieman leveämpänä.",
   "nameTag.cardHint": "Kirjaimet päällä, kukin alla oleva rivi on yksi kerros omassa värissään. Jokainen muutos näkyy heti.",
   "nameTag.letterSize": "Kirjainkoko",
-  "nameTag.letterSizeHint": "Kuinka korkeita isot kirjaimet ovat tulostusalustalla ylhäältä katsottuna.",
+  "nameTag.letterSizeHint": "Kirjainten koko tulostusalustalla (X ja Y) ylhäältä katsottuna, mitattuna ison kirjaimen alareunasta yläreunaan.",
   "nameTag.finishedWidthHint": "Valmiin kyltin leveys leveimmästä kohdasta ilman avaimenperän korvaketta. Kirjaimet suurenevat tai pienenevät sen mukaan.",
   "nameTag.layers": "Kerrokset",
   "nameTag.addLayer": "Lisää kerros alle",

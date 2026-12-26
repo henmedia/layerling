@@ -4793,7 +4793,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "nameTag.makeLayersHint": "텍스트를 네임택으로 변환합니다. 위에는 글자가, 아래에는 점점 조금씩 넓어지는 색상 레이어가 배치됩니다.",
   "nameTag.cardHint": "위에는 글자가 있고, 아래의 각 행은 고유한 색상의 레이어 하나를 나타냅니다. 변경 사항은 즉시 반영됩니다.",
   "nameTag.letterSize": "글자 크기",
-  "nameTag.letterSizeHint": "위에서 보았을 때 빌드 플레이트 위 대문자의 높이입니다.",
+  "nameTag.letterSizeHint": "위에서 보았을 때 플레이트 위 글자의 크기(X와 Y)이며, 대문자의 아래쪽 끝에서 위쪽 끝까지 잽니다.",
   "nameTag.finishedWidthHint": "열쇠고리 고리를 제외한 완성된 태그의 가장 넓은 폭입니다. 글자 크기가 이에 맞춰 자동으로 커지거나 작아집니다.",
   "nameTag.layers": "레이어",
   "nameTag.addLayer": "맨 아래에 레이어 추가",

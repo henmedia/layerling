@@ -168,6 +168,25 @@ export function withRotateArrowRooms<T extends ScreenPoint>(arrows: readonly T[]
   }));
 }
 
+/**
+ * The place of a text's letter size: from `start` downwards, past every number box and handle it would cover, and inside the
+ * visible area. Each obstacle is a box round its middle.
+ */
+export function letterSizeTagPoint(
+  start: ScreenPoint,
+  halfWidth: number,
+  halfHeight: number,
+  obstacles: ReadonlyArray<ScreenPoint & { halfWidth: number; halfHeight: number }>,
+  area: { left: number; right: number; top: number; bottom: number },
+): ScreenPoint {
+  const x = Math.max(area.left + halfWidth, Math.min(area.right - halfWidth, start.x));
+  let y = start.y;
+  for (const other of [...obstacles].filter((entry) => Math.abs(entry.x - x) < halfWidth + entry.halfWidth).sort((a, b) => a.y - b.y)) {
+    if (Math.abs(other.y - y) < halfHeight + other.halfHeight) y = other.y + other.halfHeight + halfHeight;
+  }
+  return { x, y: Math.max(area.top + halfHeight, Math.min(area.bottom - halfHeight, y)) };
+}
+
 /** The label's place below the lowest handle, centred under the selection, and below every rotate arrow it would cover. */
 export function angleBadgePoint(handles: readonly ScreenPoint[], rotateArrows: readonly ScreenPoint[], halfWidth = 85, halfHeight = 12): ScreenPoint {
   const x = handles.reduce((sum, handle) => sum + handle.x, 0) / handles.length;

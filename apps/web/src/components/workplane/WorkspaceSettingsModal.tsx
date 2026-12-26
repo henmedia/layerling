@@ -28,6 +28,8 @@ import { WorkspaceProfiles } from "@/components/workplane/WorkspaceProfiles";
 import { SettingsFileButtons } from "@/components/workplane/SettingsFileButtons";
 import { FileBackupSettingsSection } from "@/components/workplane/FileBackupSettingsSection";
 import { createPortal } from "react-dom";
+import { BUILT_IN_TEXT_FONTS } from "@/lib/textFontNames";
+import { customFontList, onCustomFontsChanged, textFontLabel } from "@/lib/textFonts";
 import { HexColorInput, HexColorPicker } from "react-colorful";
 import { APP_THEME_OPTIONS, type AppThemePreference } from "@/lib/appTheme";
 import { setToolbarSize, TOOLBAR_SIZE_OPTIONS, type ToolbarSize } from "@/lib/toolbarSize";
@@ -273,7 +275,6 @@ const BOOLEAN_LIMIT_PRESET_LABEL_KEYS: Record<BooleanTriangleLimitPreset, Messag
   fast: "workspace.booleanTriangleLimitFast",
 };
 const HISTORY_CUSTOM_DEFAULT = 250;
-const TEXT_FONT_OPTIONS = ["Multilanguage", "Sans", "Serif", "Script", "Monospace", "Rounded", "Stencil", "Japanese"];
 const GEAR_TYPE_OPTIONS: Array<{ value: GearType; label: MessageKey }> = [
   { value: "spur", label: "gear.spur" },
   { value: "helical", label: "gear.helical" },
@@ -355,6 +356,16 @@ function gridBlockSizeForPreset(preset: string, fallback: number) {
 
 function isHistoryLimitPreset(value: unknown): value is 30 | 50 | 100 {
   return value === 30 || value === 50 || value === 100;
+}
+
+/** The built-in fonts and those of one's own; a default this browser has no font for stays in the list, named as missing. */
+function textFontDefaultOptions(chosen: string | undefined) {
+  const options = [
+    ...BUILT_IN_TEXT_FONTS.map((value) => ({ value, label: value })),
+    ...customFontList().map((font) => ({ value: font.id, label: font.name })),
+  ];
+  if (chosen && !options.some((option) => option.value === chosen)) options.push({ value: chosen, label: textFontLabel(chosen) ?? t("font.missing") });
+  return options;
 }
 
 export function specialFieldsForShape(
@@ -462,7 +473,7 @@ export function specialFieldsForShape(
   if (kind === "text") {
     return [
       { type: "text", key: "text", label: t("prop.text"), defaultValue: defaults.text ?? "TEXT", maxLength: MAX_TEXT_LENGTH },
-      { type: "select", key: "font", label: t("prop.font"), defaultValue: defaults.font ?? "Multilanguage", options: TEXT_FONT_OPTIONS.map((value) => ({ value, label: value })) },
+      { type: "select", key: "font", label: t("prop.font"), defaultValue: defaults.font ?? "Multilanguage", options: textFontDefaultOptions(customization.font) },
       { type: "number", key: "bevel", label: t("prop.bevel"), defaultValue: defaults.bevel ?? 0, min: 0, max: 8, unit: "mm" },
       { type: "number", key: "segments", label: t("prop.segments"), defaultValue: defaults.segments ?? 0, min: 0, max: 24, step: 1 },
     ];
@@ -934,6 +945,9 @@ export function WorkspaceSettingsModal({
     depth: selectedShapeCustomization.depth ?? selectedShapeAppDefaults.depth,
     height: selectedShapeCustomization.height ?? selectedShapeAppDefaults.height,
   };
+  // A font added or removed while this window is open, here or in another tab, is in the list at once.
+  const [, setFontRound] = useState(0);
+  useEffect(() => onCustomFontsChanged(() => setFontRound((round) => round + 1)), []);
   const selectedShapeSpecialFields = specialFieldsForShape(selectedShapeKind, selectedShapeEffectiveDimensions, selectedShapeCustomization, printerPlay);
   // The fields whose starting value comes from the fit test: their line says so instead of "App".
   const selectedShapePlayStart = printerPlayShapeStart(selectedShapeKind, printerPlay, selectedShapeCustomization) as Record<string, number | undefined>;

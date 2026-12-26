@@ -4793,7 +4793,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "nameTag.makeLayersHint": "Menukar teks menjadi tag nama: huruf di atas, lapisan berwarna di bawah, setiap satunya sedikit lebih lebar.",
   "nameTag.cardHint": "Huruf di atas; setiap baris di bawah ialah satu lapisan dengan warna tersendiri. Setiap perubahan dipaparkan serta-merta.",
   "nameTag.letterSize": "Saiz huruf",
-  "nameTag.letterSizeHint": "Ketinggian huruf besar pada platform, dilihat dari atas.",
+  "nameTag.letterSizeHint": "Saiz huruf pada platform (X dan Y), dilihat dari atas, diukur dari bawah hingga ke atas huruf besar.",
   "nameTag.finishedWidthHint": "Lebar tag siap pada bahagian paling lebar, tidak termasuk tab cincin kunci. Huruf akan dibesarkan atau dikecilkan untuk menyesuaikannya.",
   "nameTag.layers": "Lapisan",
   "nameTag.addLayer": "Tambah lapisan di bawah",

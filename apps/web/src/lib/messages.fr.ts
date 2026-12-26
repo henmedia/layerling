@@ -4796,7 +4796,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "nameTag.makeLayersHint": "Transforme le texte en badge nominatif : les lettres en haut, des couches colorées en dessous, chacune un peu plus large.",
   "nameTag.cardHint": "Les lettres en haut, chaque ligne en dessous est une couche dans sa propre couleur. Chaque changement apparaît en même temps.",
   "nameTag.letterSize": "Taille des lettres",
-  "nameTag.letterSizeHint": "Quelle est la hauteur des lettres majuscules sur le plateau, vue du dessus.",
+  "nameTag.letterSizeHint": "Taille des lettres sur le plateau (X et Y), vues du dessus, mesurée du bas au haut d'une majuscule.",
   "nameTag.finishedWidthHint": "La largeur de l'étiquette terminée à son point le plus large, sans l'oreille du porte-clés. Les lettres s'agrandissent ou rétrécissent.",
   "nameTag.layers": "Couches",
   "nameTag.addLayer": "Ajouter une couche en bas",

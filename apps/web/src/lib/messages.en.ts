@@ -4810,7 +4810,7 @@ export const MESSAGES_EN = {
   "nameTag.makeLayersHint": "Turns the text into a name tag: the letters on top, coloured layers below, each a little wider.",
   "nameTag.cardHint": "The letters on top, each row below is one layer in its own colour. Every change shows at once.",
   "nameTag.letterSize": "Letter size",
-  "nameTag.letterSizeHint": "How tall the capital letters are on the plate, seen from above.",
+  "nameTag.letterSizeHint": "Size of the letters on the plate (X and Y), seen from above, measured from the bottom to the top of a capital letter.",
   "nameTag.finishedWidthHint": "How wide the finished tag is at its widest point, without the key ring tab. The letters get bigger or smaller to match.",
   "nameTag.layers": "Layers",
   "nameTag.addLayer": "Add a layer at the bottom",

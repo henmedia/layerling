@@ -4801,7 +4801,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "nameTag.makeLayersHint": "テキストをネームタグにします。文字が一番上、その下に色付きのレイヤーが少しずつ広がって重なります。",
   "nameTag.cardHint": "文字が一番上で、下の各行がそれぞれ独自の色を持つ1つのレイヤーです。変更はすぐに反映されます。",
   "nameTag.letterSize": "文字サイズ",
-  "nameTag.letterSizeHint": "上から見たときの、プリントベッド上での大文字の高さです。",
+  "nameTag.letterSizeHint": "プリントベッド上での文字の大きさ（X と Y）です。上から見て、大文字の下端から上端までを測ります。",
   "nameTag.finishedWidthHint": "キーホルダー用のタブをのぞいた、できあがりのタグの一番広い幅です。これに合わせて文字が大きくなったり小さくなったりします。",
   "nameTag.layers": "レイヤー",
   "nameTag.addLayer": "一番下にレイヤーを追加",

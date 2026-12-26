@@ -763,6 +763,7 @@ import { maxSideDrop, narrowBothEnds, narrowCrossWidth, narrowEndWidth, normaliz
 import { DEFAULT_TAG_CABLE_DIAMETER, DEFAULT_TAG_CABLE_GRIP, MAX_TAG_CABLE_DIAMETER, MIN_TAG_CABLE_DIAMETER, maxTagCableGrip, minTagCableGrip, normalizeTagCable, tagCableOpening, tagCableThickness } from "@/lib/tagCable";
 import type { BlendDetail, TagCable, TextLogo, BentTubeInnerProfile, BentTubeProfile, CustomSnapGrid, GearType, GridfinityCompartmentLabel, GridfinityType, GridSize, MeasurementAccuracy, ShapeCustomization, SketchProfile, SketchStroke, SketchStrokeAlign, SketchStrokeJoin, TextEdgeSide, ThreadDrive, ThreadHead, ThreadProfile, ThreadRole, WorkplaneShape, WorkplaneWorkspaceSettings, TagBack } from "@/types/layerling";
 import { selectWholeValue } from "@/lib/numberField";
+import { BUILT_IN_TEXT_FONTS } from "@/lib/textFontNames";
 import { formulaMatchesValue, formulaToRemember, withFieldFormula, type FieldFormulas } from "@/lib/fieldFormulas";
 import { useKeptColors, useRecentColors } from "@/lib/recentColors";
 import { ColorKeepRows } from "@/components/workplane/ColorKeepRows";
@@ -933,7 +934,6 @@ function useColorCardHoverPreview(active: boolean, ids: readonly string[], key: 
 }
 
 const MIN_SHAPE_SIZE = 0.01;
-const TEXT_FONT_OPTIONS = ["Multilanguage", "Sans", "Serif", "Script", "Monospace", "Rounded", "Stencil", "Japanese"];
 /** `label` traegt den Katalogschluessel, nicht den fertigen Text. */
 const GEAR_TYPE_OPTIONS: Array<{ value: GearType; label: MessageKey }> = [
   { value: "spur", label: "gear.spur" },
@@ -9839,7 +9839,7 @@ function textFontProperty(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
   const builtIn = t("font.builtInGroup");
   const own = t("font.customGroup");
   const options: SelectPropertyOption[] = [
-    ...TEXT_FONT_OPTIONS.map((value) => ({ value, label: value, group: builtIn })),
+    ...BUILT_IN_TEXT_FONTS.map((value) => ({ value, label: value, group: builtIn })),
     ...customFontList().map((font) => ({ value: font.id, label: font.name, group: own })),
   ];
   if (!options.some((option) => option.value === current)) options.push({ value: current, label: textFontLabel(current) ?? t("font.missing"), group: own });

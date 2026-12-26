@@ -4799,7 +4799,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "nameTag.makeLayersHint": "Transforma o texto numa etiqueta de nome: as letras em cima, camadas coloridas embaixo, cada uma um pouco mais larga.",
   "nameTag.cardHint": "As letras em cima, cada linha abaixo é uma camada na sua própria cor. Toda mudança aparece na hora.",
   "nameTag.letterSize": "Tamanho das letras",
-  "nameTag.letterSizeHint": "A altura das letras maiúsculas na mesa, vistas de cima.",
+  "nameTag.letterSizeHint": "Tamanho das letras na mesa (X e Y), vistas de cima, medido da base ao topo de uma letra maiúscula.",
   "nameTag.finishedWidthHint": "A largura da etiqueta pronta no ponto mais largo, sem a aba para chaveiro. As letras ficam maiores ou menores para acompanhar.",
   "nameTag.layers": "Camadas",
   "nameTag.addLayer": "Adicionar uma camada embaixo",

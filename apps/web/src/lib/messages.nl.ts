@@ -4810,7 +4810,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "nameTag.makeLayersHint": "Maakt van de tekst een naambordje: de letters bovenop, gekleurde lagen eronder, elk een beetje breder.",
   "nameTag.cardHint": "De letters bovenop, elke rij hieronder is één laag in een eigen kleur. Elke wijziging is direct zichtbaar.",
   "nameTag.letterSize": "Lettergrootte",
-  "nameTag.letterSizeHint": "Hoe hoog de hoofdletters op het bed zijn, van bovenaf gezien.",
+  "nameTag.letterSizeHint": "Grootte van de letters op het bed (X en Y), van bovenaf gezien, gemeten van de onderkant tot de bovenkant van een hoofdletter.",
   "nameTag.finishedWidthHint": "Hoe breed het afgewerkte bordje is op zijn breedste punt, zonder het sleutelringlipje. De letters worden groter of kleiner.",
   "nameTag.layers": "Lagen",
   "nameTag.addLayer": "Laag onderaan toevoegen",

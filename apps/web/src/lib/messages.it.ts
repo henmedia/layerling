@@ -4875,7 +4875,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "nameTag.makeLayersHint": "Trasforma il testo in una targhetta: le lettere in alto e gli strati colorati sotto, ciascuno leggermente più largo del precedente.",
   "nameTag.cardHint": "Le lettere sono in alto; ogni strato sottostante ha un colore proprio. Ogni modifica viene mostrata immediatamente.",
   "nameTag.letterSize": "Dimensione delle lettere",
-  "nameTag.letterSizeHint": "Altezza delle lettere maiuscole sulla piastra, viste dall'alto.",
+  "nameTag.letterSizeHint": "Dimensione delle lettere sul piano (X e Y), viste dall'alto, misurata dalla base alla sommità di una maiuscola.",
   "nameTag.finishedWidthHint": "Quanto è larga la targhetta finita nel punto più largo, senza la linguetta del portachiavi. Le lettere diventano più grandi o più piccole.",
   "nameTag.layers": "Strati",
   "nameTag.addLayer": "Aggiungi uno strato in basso",

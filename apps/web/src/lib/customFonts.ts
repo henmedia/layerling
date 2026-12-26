@@ -6,6 +6,7 @@ import type { Font as OpentypeFont, Glyph as OpentypeGlyph, GsubSubtable, GsubTa
 import type { FontData } from "three/examples/jsm/loaders/FontLoader.js";
 import { arabicLetterForms, lamAlefLigatures, shapeText } from "@/lib/arabicShaping";
 import { sha256Hex } from "@/lib/projectAssets";
+import { CUSTOM_FONT_PREFIX, isCustomFontId } from "@/lib/textFontNames";
 
 /*
  * Fonts of one's own for the text shape: a TrueType or OpenType file chosen from disk, or a font
@@ -25,7 +26,7 @@ import { sha256Hex } from "@/lib/projectAssets";
  * A design keeps only A to Z, a to z and the other letters its texts use (typefaceSubset), never the whole file.
  */
 
-export const CUSTOM_FONT_PREFIX = "custom:";
+export { CUSTOM_FONT_PREFIX, isCustomFontId };
 /** Font files larger than this are refused: a full CJK font is well past it. */
 export const MAX_CUSTOM_FONT_BYTES = 40 * 1024 * 1024;
 /** Characters kept from one font; a font with more keeps the common ones of its language first (customFontRanks), then the rest by code point. */
@@ -45,10 +46,6 @@ type Segment =
   | { type: "C"; x1: number; y1: number; x2: number; y2: number; x: number; y: number };
 type Contour = { start: Point; segments: Segment[] };
 type TypefaceGlyph = { ha: number; x_min: number; x_max: number; o: string };
-
-export function isCustomFontId(value: unknown): value is `custom:${string}` {
-  return typeof value === "string" && value.startsWith(CUSTOM_FONT_PREFIX) && /^custom:[0-9a-f]{16}$/.test(value);
-}
 
 /**
  * The id a font file gets: the same file has the same id on every computer. The browser's own

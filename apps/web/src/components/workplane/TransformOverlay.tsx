@@ -58,7 +58,8 @@ import { dragButtonBit, dragButtonReleased } from "@/lib/cameraMouseButtons";
 import { editorKeysHeld, isTypingTarget } from "@/lib/editorKeyTargets";
 import { focusLinkedField, isHandleClick, linkedFieldsForHandle, linkedFieldsForMeasure, linkedFieldsForRotateHandle, setLinkedFields, type LinkedFieldId } from "@/lib/linkedInspectorFields";
 import { turnReadout } from "@/lib/geometryRotation";
-import { angleBadgePoint } from "@/lib/rotateArrowSpacing";
+import { angleBadgePoint, letterSizeTagPoint, ROTATE_ARROW_REACH } from "@/lib/rotateArrowSpacing";
+import { LETTER_SIZE_TAG_HALF_HEIGHT, LetterSizeTag, letterSizeTagHalfWidth } from "@/components/workplane/LetterSizeTag";
 import { touchModeShowsHandle } from "@/lib/touchHandleMode";
 import { useTouchSecondTap } from "@/lib/touchSecondTap";
 import { visibleWorkArea, type VisibleWorkArea } from "@/lib/visibleWorkArea";
@@ -198,6 +199,7 @@ export function TransformOverlay({
   editingRotation,
   rotationReadout,
   angleBadge = null,
+  letterSize = null,
   locked = false,
   sizeLocked = false,
   showSlideArrows = true,
@@ -469,6 +471,12 @@ export function TransformOverlay({
     };
   });
   const badgePoint = angleBadgePoint(box.handles, touchModeShowsHandle(handleMode, "rotate") ? box.rotateHandles : []);
+  const letterSizePoint = letterSize && box.handles.length > 0
+    ? letterSizeTagPoint({ x: badgePoint.x, y: badgePoint.y + (angleBadge ? 28 : 0) }, letterSizeTagHalfWidth(letterSize.label), LETTER_SIZE_TAG_HALF_HEIGHT, [
+        ...visibleMarks.map((mark) => ({ x: mark.labelX, y: mark.labelY, halfWidth: 48, halfHeight: 16 })),
+        ...(touchModeShowsHandle(handleMode, "rotate") ? box.rotateHandles.map((handle) => ({ x: handle.x, y: handle.y, halfWidth: ROTATE_ARROW_REACH, halfHeight: ROTATE_ARROW_REACH })) : []),
+      ], keepVisible)
+    : null;
   const wheel = pinnedWheel?.wheel ?? box.rotationWheels[rotationWheelAxis] ?? box.rotationWheel;
   // The tick under the pointer: the needle already points there, and its turn stands beside it.
   const tickAimed = ticksClickable && plane && hoveredTick !== null && protractorTicks.some((tick) => tick.degrees === hoveredTick)
@@ -899,6 +907,19 @@ export function TransformOverlay({
         >
           {shownNumber(angleBadge)}
         </div>
+      ) : null}
+      {!hideDimensionMarks && !rotationReadout && letterSize && letterSizePoint ? (
+        <LetterSizeTag
+          key={letterSize.shapeId}
+          x={letterSizePoint.x}
+          y={letterSizePoint.y}
+          label={letterSize.label}
+          formula={letterSize.formula}
+          disabled={locked || sizeLocked}
+          armed={armed === "letter-size"}
+          accept={() => accept("letter-size")}
+          onCommit={letterSize.onCommit}
+        />
       ) : null}
       {tickLabel ? (
         <div className="rotation-readout tick" style={{ "--overlay-x": `${tickLabel.x}px`, "--overlay-y": `${tickLabel.y}px` } as CSSProperties}>

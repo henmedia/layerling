@@ -5226,7 +5226,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "nameTag.makeLayersHint": "Преобразует текст в бирку с именем: буквы сверху, цветные слои снизу, каждый немного шире предыдущего.",
   "nameTag.cardHint": "Буквы сверху, каждый ряд ниже — слой своего цвета. Любое изменение сразу отображается.",
   "nameTag.letterSize": "Размер букв",
-  "nameTag.letterSizeHint": "Высота заглавных букв на столе печати, если смотреть сверху.",
+  "nameTag.letterSizeHint": "Размер букв на столе печати (X и Y) при виде сверху, от низа до верха заглавной буквы.",
   "nameTag.finishedWidthHint": "Ширина готовой бирки в самом широком месте, без ушка для кольца. Буквы становятся крупнее или мельче.",
   "nameTag.layers": "Слои",
   "nameTag.addLayer": "Добавить слой снизу",

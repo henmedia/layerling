@@ -52,7 +52,7 @@ import { groupedShapesWithPartPin, pinnedSizesOf, selectionPinKey, selectionPinn
 import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
 import { shouldShowStudUnit } from "@/components/workplane/UnitsSwitch";
 import { SelectionInspector, ShapeInspector, SnapGridControl, TagSideViewContext, type GridfinityLabelTextControls, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type FoldingHandleControls, type FrenchCleatControls, type EnergyChainControls, type ToolInsertControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
-import type { NameTagStack } from "@/lib/nameTag";
+import { textLetterSize, textLetterSizePatch, type NameTagStack } from "@/lib/nameTag";
 import { sizesKeepingBaseline } from "@/lib/textBaselineAlign";
 import { lazyPanel } from "@/lib/lazyPanel";
 import { SecondViewWindowFailed } from "@/components/workplane/SecondViewWindowFailed";
@@ -79,7 +79,7 @@ import { pressureDiameter, type PaintToolMode } from "@/lib/paint";
 import { smoothOutline } from "@/lib/outlineSmooth";
 import type { PaintBrushSample, PaintLassoView } from "@/lib/paintMesh";
 import { addMagnetAnchor, closeMagnet, dropMagnetAnchor, magnetLine, paintMagnetPicture, type PaintMagnetDraft } from "@/components/workplane/paintMagnet";
-import { onCustomFontsChanged } from "@/lib/textFonts";
+import { onCustomFontsChanged, textFontsLoaded } from "@/lib/textFonts";
 import { EDITOR_VIEW_PREFERENCE_EVENT, MOVE_DIMENSIONS_ENABLED_STORAGE_KEY, ORIGIN_DIMENSIONS_ENABLED_STORAGE_KEY, readMoveDimensionsEnabled, readOriginDimensionsEnabled, readStartInPerspective, START_IN_PERSPECTIVE_STORAGE_KEY, writeEditorViewPreference } from "@/lib/editorViewPreferences";
 import { readSavedViews, readStartView, SAVED_VIEW_KEYS, savedViewForKey, START_VIEW_CHANGED_EVENT, START_VIEW_STORAGE_KEY, writeStartView } from "@/lib/designView";
 import { readCornerRulers, writeCornerRulers } from "@/lib/cornerRulerStore";
@@ -8384,6 +8384,36 @@ export function WorkplaneViewport({
     setPinnedMeasureKey(null);
   }, []);
 
+  // The letter size of the lone selected text, beside it (forum, 633052): its box measures the word, not a letter.
+  const letterSizeText = selectedPinTarget?.kind === "text" ? selectedPinTarget : null;
+  const letterSizeMm = useMemo(
+    () => (letterSizeText && textFontsLoaded() ? textLetterSize(letterSizeText) : null),
+    // A font that arrives later measures its letters anew.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [letterSizeText, drawRound],
+  );
+  const commitLetterSize = useCallback((id: string, typed: string) => {
+    const shape = shapesRef.current.find((entry) => entry.id === id);
+    if (!shape || shape.kind !== "text") return;
+    const size = resolveMeasureMm(typed, textLetterSize(shape));
+    if (!(Number.isFinite(size) && size > 0)) return;
+    // The calculation rides along, as from the field on the right, which has the same name for it.
+    const formula = formulaToRemember(typed);
+    onUpdateShape(id, {
+      ...textLetterSizePatch(shape, size),
+      ...(shape.formulas || formula ? { formulas: withFieldFormula(shape.formulas, "letterSize", formula) } : {}),
+    });
+  }, [onUpdateShape]);
+  const letterSizeFormula = letterSizeText?.formulas?.letterSize;
+  const letterSizeTag = letterSizeText && letterSizeMm !== null
+    ? {
+        shapeId: letterSizeText.id,
+        label: formatMeasure(letterSizeMm, workspace.accuracy),
+        formula: formulaMatchesMillimeters(letterSizeFormula, letterSizeMm, parseMeasureMm) ? letterSizeFormula : undefined,
+        onCommit: (typed: string) => commitLetterSize(letterSizeText.id, typed),
+      }
+    : null;
+
   const cancelDimensionEdit = useCallback(() => {
     dimensionEditedRef.current = false;
     setEditingDimension(null);
@@ -13756,6 +13786,7 @@ export function WorkplaneViewport({
               editingRotation={editingRotation}
               rotationReadout={rotationReadout}
               angleBadge={dimensionsHidden || !detail.dimensions ? null : angleBadge}
+              letterSize={dimensionsHidden || !detail.dimensions ? null : letterSizeTag}
               locked={selectionLocked}
               showSlideArrows={workspace.showSlideArrows}
               sizeLocked={selectionSizeLocked}

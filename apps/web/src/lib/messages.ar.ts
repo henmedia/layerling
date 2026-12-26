@@ -5318,7 +5318,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "nameTag.makeLayersHint": "يحوّل النص إلى بطاقة اسم: الحروف في الأعلى، وتحتها طبقات ملونة، كل منها أعرض قليلًا.",
   "nameTag.cardHint": "الحروف في الأعلى، كل صف أسفلها هو طبقة بلونها الخاص. كل تغيير يظهر على الفور.",
   "nameTag.letterSize": "حجم الحرف",
-  "nameTag.letterSizeHint": "ارتفاع الحروف الكبيرة على اللوحة، منظورًا إليها من الأعلى.",
+  "nameTag.letterSizeHint": "حجم الأحرف على اللوحة (X وY)، منظورًا إليها من الأعلى، مقيسًا من أسفل الحرف الكبير إلى أعلاه.",
   "nameTag.finishedWidthHint": "عرض الشارة النهائية عند أوسع نقطة فيها، دون لسان حلقة المفاتيح. تكبر الحروف أو تصغر لتناسبه.",
   "nameTag.layers": "الطبقات",
   "nameTag.addLayer": "إضافة طبقة في الأسفل",

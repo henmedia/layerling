@@ -4950,7 +4950,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "nameTag.makeLayersHint": "הופך את הטקסט לתג שם: האותיות למעלה, שכבות צבעוניות מתחת, כל אחת מעט רחבה יותר.",
   "nameTag.cardHint": "האותיות למעלה, כל שורה מתחת היא שכבה בצבע משלה. כל שינוי מוצג מיד.",
   "nameTag.letterSize": "גודל אותיות",
-  "nameTag.letterSizeHint": "כמה גבוהות האותיות הגדולות על המשטח, במבט מלמעלה.",
+  "nameTag.letterSizeHint": "גודל האותיות על המשטח (X ו-Y), במבט מלמעלה, נמדד מתחתית אות גדולה ועד ראשה.",
   "nameTag.finishedWidthHint": "מה רוחב התג המוגמר בנקודה הרחבה ביותר שלו, ללא לשונית טבעת המפתחות. האותיות גדלות או קטנות בהתאם.",
   "nameTag.layers": "שכבות",
   "nameTag.addLayer": "הוספת שכבה למטה",

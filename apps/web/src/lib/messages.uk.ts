@@ -5214,7 +5214,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "nameTag.makeLayersHint": "Перетворює текст на іменну бирку: літери зверху, кольорові шари під ними, кожен трохи ширший.",
   "nameTag.cardHint": "Літери зверху, кожен рядок нижче – один шар власного кольору. Кожну зміну видно одразу.",
   "nameTag.letterSize": "Розмір літер",
-  "nameTag.letterSizeHint": "Висота великих літер на пластині, якщо дивитися зверху.",
+  "nameTag.letterSizeHint": "Розмір літер на пластині (X і Y), якщо дивитися зверху, від низу до верху великої літери.",
   "nameTag.finishedWidthHint": "Ширина готової бирки в найширшому місці, без вушка для кільця. Літери відповідно збільшуються або зменшуються.",
   "nameTag.layers": "Шари",
   "nameTag.addLayer": "Додати шар знизу",

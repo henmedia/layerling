@@ -4793,7 +4793,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "nameTag.makeLayersHint": "Metni bir isimliğe çevirir: harfler üstte, altında her biri biraz daha geniş renkli katmanlar.",
   "nameTag.cardHint": "Harfler üstte, alttaki her satır kendi renginde bir katman. Her değişiklik hemen görünür.",
   "nameTag.letterSize": "Harf boyutu",
-  "nameTag.letterSizeHint": "Büyük harflerin yukarıdan bakınca tablada ne kadar uzun olduğu.",
+  "nameTag.letterSizeHint": "Yukarıdan bakıldığında harflerin tabladaki boyutu (X ve Y); büyük bir harfin altından üstüne kadar ölçülür.",
   "nameTag.finishedWidthHint": "Anahtarlık kulağı olmadan bitmiş etiketin en geniş noktasındaki genişliği. Harfler buna uyacak şekilde büyür veya küçülür.",
   "nameTag.layers": "Katmanlar",
   "nameTag.addLayer": "Alta bir katman ekle",

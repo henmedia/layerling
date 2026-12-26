@@ -7,9 +7,9 @@ summary: 用八种字体或你自己的字体创建凸起或凹刻的文字，�
 
 在形状库中选择 {{ui:shape.text}} 并放置。在右侧的 {{ui:prop.text}} 字段中，输入要显示的内容。下方是各项设置：
 
-- **{{ui:prop.font}}：** 提供八种字体：Multilanguage、Sans、Serif、Script、Monospace、Rounded、Stencil（用直线构成的字母）和 Japanese（Zen Maru Gothic）。新文字默认使用 Sans。每种字体都包含 ä、ö、ü、é 等带重音的字母和 € 符号，也包含假名、常用汉字以及姓名中许多生僻字，例如 澤、槇 和 檜：日文姓名在每种字体和名牌上都能正常显示。首次用到日文字符时才会下载（生僻汉字位于第二个文件，只有文字中用到时才下载），因此这类文字会短暂显示为问号。之后它们会保存在电脑上，从那时起日文离线也能使用。中文也能使用：简体和繁体汉字（例如 说明书 和 說明書）来自 Resource Han Rounded 字体，存放在另外几个文件中，下载方式相同，只下载文字用到的那些。你自己的字体会显示在最上面，见下文[你自己的字体](#your-own-fonts)。
-- **{{ui:nameTag.letterSize}}：** 从上方看字母的大小；{{ui:prop.height}} 决定字母的厚度。滑块最高到 60 mm；更大的字母可以直接输入数值，最高可达 400 mm。
-- **{{ui:prop.height}}：** 文字高出表面的距离。
+- **{{ui:prop.font}}：** 提供八种字体：Multilanguage、Sans、Serif、Script、Monospace、Rounded、Stencil（用直线构成的字母）和 Japanese（Zen Maru Gothic）。新文字默认使用 Sans。每种字体都包含 ä、ö、ü、é 等带重音的字母和 € 符号，也包含假名、常用汉字以及姓名中许多生僻字，例如 澤、槇 和 檜：日文姓名在每种字体和名牌上都能正常显示。首次用到日文字符时才会下载（生僻汉字位于第二个文件，只有文字中用到时才下载），因此这类文字会短暂显示为问号。之后它们会保存在电脑上，从那时起日文离线也能使用。中文也能使用：简体和繁体汉字（例如 说明书 和 說明書）来自 Resource Han Rounded 字体，存放在另外几个文件中，下载方式相同，只下载文字用到的那些。你自己的字体会显示在最上面，见下文[你自己的字体](#your-own-fonts)。想让每个新文字都以另一种字体开始（也可以是你自己的字体），在一个文字上选好它，再点击{{ui:inspector.saveDefaults}}。
+- **{{ui:nameTag.letterSize}}：** 从上方看，字母在平台上的大小（X 和 Y 方向），从大写字母的底部量到顶部。选中的文字旁边也会显示这个大小：点击它即可输入另一个数值。滑块最高到 60 mm；更大的字母可以直接输入数值，最高可达 400 mm。
+- **{{ui:prop.height}}：** 字母的厚度（Z 方向），也就是文字高出表面的距离。
 - **{{ui:prop.bevel}}：** 将字母边缘做成圆角，看起来更柔和。用 {{ui:prop.segments}} 决定分成多少段。
 - **{{ui:nameTag.letterEdge}}：** 对字母的顶边做圆角或倒角，就像名牌上那样：{{ui:nameTag.edge.none}}、{{ui:nameTag.edge.round}} 或 {{ui:nameTag.edge.chamfer}}，并设置 {{ui:nameTag.letterEdgeSize}}（初始为 0.4 mm，最大不超过文字高度，且不超过 5 mm）。它比 {{ui:prop.bevel}} 影响更远，但只到笔画宽度允许的范围：当笔画比尺寸的两倍还窄时，边缘会终止于一个更窄的顶面。底面保持平整，因此单个字母可以之后再粘上去。在 STEP 文件中，这样的边由小平面组成。选择边处理时，它会取代 {{ui:prop.bevel}}。
 - **{{ui:prop.textEdgeSide}}：** 选择边处理后出现：{{ui:prop.textEdgeSide.top}}（默认，底面如上所述保持平整）、{{ui:prop.textEdgeSide.bottom}} 或 {{ui:prop.textEdgeSide.both}}。底部适用于把文字当作孔，从另一个实体中切出凹陷字母：{{ui:nameTag.edge.chamfer}} 与切入深度一样大时，每个字母会得到一条 V 形槽，即使在侧壁上也无需桥接即可打印。笔画比尺寸的两倍还窄时，它的切口只是更浅，就像 V 形铣刀那样；对于立在打印平台上的实心文字，这样的笔画会从空中开始，字段会提示这一点。选择 {{ui:prop.textEdgeSide.both}} 时，每条边最多为文字高度的一半（同样不超过 5 mm）。底部的圆角会在打印平台处悬空，所以那里用 {{ui:nameTag.edge.chamfer}} 打印更干净。名牌的各层仍把边放在顶部。

@@ -4960,7 +4960,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "nameTag.makeLayersHint": "Transformă textul într-o etichetă cu nume: literele deasupra, straturi colorate dedesubt, fiecare puțin mai lat.",
   "nameTag.cardHint": "Literele deasupra, fiecare rând de mai jos este un strat în culoarea lui. Fiecare modificare se vede imediat.",
   "nameTag.letterSize": "Mărimea literelor",
-  "nameTag.letterSizeHint": "Cât de înalte sunt literele mari pe platformă, văzute de sus.",
+  "nameTag.letterSizeHint": "Mărimea literelor pe platformă (X și Y), văzute de sus, măsurată de la baza până la vârful unei majuscule.",
   "nameTag.finishedWidthHint": "Cât de lată este eticheta finită în punctul ei cel mai larg, fără urechea pentru breloc. Literele devin mai mari sau mai mici ca să se potrivească.",
   "nameTag.layers": "Straturi",
   "nameTag.addLayer": "Adaugă un strat dedesubt",

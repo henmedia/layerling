@@ -4890,7 +4890,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "nameTag.makeLayersHint": "Convierte el texto en una placa con nombre: las letras arriba y, debajo, capas de colores, cada una un poco más ancha.",
   "nameTag.cardHint": "Las letras arriba; cada fila de debajo es una capa con su propio color. Cada cambio se ve al momento.",
   "nameTag.letterSize": "Tamaño de letra",
-  "nameTag.letterSizeHint": "Altura de las mayúsculas sobre la placa, vistas desde arriba.",
+  "nameTag.letterSizeHint": "Tamaño de las letras sobre la placa (X e Y), vistas desde arriba, medido desde la base hasta la parte superior de una mayúscula.",
   "nameTag.finishedWidthHint": "Lo ancha que queda la placa terminada en su punto más ancho, sin la lengüeta del llavero. Las letras se hacen mayores o menores.",
   "nameTag.layers": "Capas",
   "nameTag.addLayer": "Añadir una capa abajo",

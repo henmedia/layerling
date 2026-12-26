@@ -599,6 +599,8 @@ export type TransformOverlayProps = {
   rotationReadout: RotationReadout;
   /** The turned body's angles, shown below it while it is selected; null hides it. */
   angleBadge?: string | null;
+  /** The letter size of the lone selected text, beside it as in the properties; null hides it. */
+  letterSize?: { shapeId: string; label: string; formula?: string; onCommit: (text: string) => void } | null;
   /** The selection is locked: handles are greyed and only show dimensions on hover. */
   locked?: boolean;
   /** Lock shape (#1277): the size handles and size labels are left out; moving and turning stay. */

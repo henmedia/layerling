@@ -5259,7 +5259,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "nameTag.makeLayersHint": "Gør teksten til et navneskilt: bogstaverne ovenpå, farvede lag nedenunder, hvert lidt bredere.",
   "nameTag.cardHint": "Bogstaverne øverst, hver række nedenunder er ét lag i sin egen farve. Hver ændring vises med det samme.",
   "nameTag.letterSize": "Bogstavstørrelse",
-  "nameTag.letterSizeHint": "Hvor høje store bogstaver er på pladen, set fra oven.",
+  "nameTag.letterSizeHint": "Bogstavernes størrelse på pladen (X og Y), set fra oven, målt fra bunden til toppen af et stort bogstav.",
   "nameTag.finishedWidthHint": "Hvor bredt det færdige skilt er på det bredeste sted, uden nøglering-øret. Bogstaverne bliver større eller mindre.",
   "nameTag.layers": "Lag",
   "nameTag.addLayer": "Tilføj et lag forneden",

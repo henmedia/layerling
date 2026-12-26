@@ -4882,7 +4882,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "nameTag.makeLayersHint": "Gör om texten till en namnskylt: bokstäverna överst, färgade lager under, vart och ett lite bredare.",
   "nameTag.cardHint": "Bokstäverna överst, varje rad under är ett lager i sin egen färg. Varje ändring syns direkt.",
   "nameTag.letterSize": "Bokstavsstorlek",
-  "nameTag.letterSizeHint": "Hur höga de stora bokstäverna är på plattan, sett uppifrån.",
+  "nameTag.letterSizeHint": "Bokstävernas storlek på plattan (X och Y), sedda uppifrån, mätt från nederkanten till överkanten av en stor bokstav.",
   "nameTag.finishedWidthHint": "Hur bred den färdiga skylten är på det bredaste stället, utan nyckelringsörat. Bokstäverna blir större eller mindre.",
   "nameTag.layers": "Lager",
   "nameTag.addLayer": "Lägg till ett lager längst ner",

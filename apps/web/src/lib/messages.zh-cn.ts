@@ -4761,7 +4761,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "nameTag.makeLayersHint": "将文字变成名牌：字母在上，下方是彩色分层，每层稍宽。",
   "nameTag.cardHint": "字母在上，下方每一行是一层，各有自己的颜色。每次更改都会立即显示。",
   "nameTag.letterSize": "字母大小",
-  "nameTag.letterSizeHint": "从上方看，平台上大写字母的高度。",
+  "nameTag.letterSizeHint": "从上方看，字母在平台上的大小（X 和 Y），从大写字母的底部量到顶部。",
   "nameTag.finishedWidthHint": "成品名牌最宽处的宽度，不含钥匙环挂耳。字母会随之变大或变小。",
   "nameTag.layers": "分层",
   "nameTag.addLayer": "在底部添加一层",

@@ -4793,7 +4793,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "nameTag.makeLayersHint": "Gjør teksten om til et navneskilt: bokstavene øverst og fargede lag under, der hvert lag er litt bredere.",
   "nameTag.cardHint": "Bokstavene ligger øverst, og hver rad under er ett lag i sin egen farge. Alle endringer vises med en gang.",
   "nameTag.letterSize": "Bokstavstørrelse",
-  "nameTag.letterSizeHint": "Hvor høye de store bokstavene er på utskriftsplaten, sett ovenfra.",
+  "nameTag.letterSizeHint": "Størrelsen på bokstavene på utskriftsplaten (X og Y), sett ovenfra, målt fra bunnen til toppen av en stor bokstav.",
   "nameTag.finishedWidthHint": "Hvor bredt det ferdige skiltet er på det bredeste, uten nøkkelringøret. Bokstavene blir større eller mindre for å passe.",
   "nameTag.layers": "Lag",
   "nameTag.addLayer": "Legg til et lag nederst",

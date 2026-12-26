@@ -5056,7 +5056,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "nameTag.makeLayersHint": "Zamienia tekst w plakietkę z imieniem: litery na górze, pod nimi kolorowe warstwy, każda trochę szersza.",
   "nameTag.cardHint": "Litery na górze, każdy wiersz poniżej to jedna warstwa we własnym kolorze. Każdą zmianę widać od razu.",
   "nameTag.letterSize": "Wielkość liter",
-  "nameTag.letterSizeHint": "Wysokość wielkich liter na płycie, patrząc z góry.",
+  "nameTag.letterSizeHint": "Wielkość liter na płycie (X i Y), patrząc z góry, mierzona od dołu do góry wielkiej litery.",
   "nameTag.finishedWidthHint": "Jak szeroka jest gotowa plakietka w najszerszym miejscu, bez uszka na breloczek. Litery stają się większe lub mniejsze.",
   "nameTag.layers": "Warstwy",
   "nameTag.addLayer": "Dodaj warstwę na dole",

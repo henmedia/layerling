@@ -2,7 +2,7 @@ import { FAN_LABEL_KEYS, FAN_NAMES, FAN_ORDER } from "@/lib/fans";
 import { shaftBoreCustomization } from "@/lib/shaftBore";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { curvedTextPatch } from "@/lib/textGeometry";
-import { textFontsLoaded } from "@/lib/textFonts";
+import { availableTextFont, textFontsLoaded } from "@/lib/textFonts";
 import { polygonFlatAngle, regularPolygonAspect } from "@/lib/regularPolygonFootprint";
 import { normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
 import { normalizePyramidTop, pyramidDefaultDimensions } from "@/lib/pyramidGeometry";
@@ -2509,7 +2509,7 @@ export function makeShapeFromAsset(
     rotationZ: 0,
     radius: asset.kind === "box" ? 0 : undefined,
     text: asset.kind === "text" ? customization.text ?? "TEXT" : undefined,
-    font: asset.kind === "text" ? customization.font ?? "Sans" : undefined,
+    font: asset.kind === "text" ? availableTextFont(customization.font) ?? "Sans" : undefined,
     // Curved text brings its circle along; the caller lays out the box with
     // curvedTextPatch once the shape exists.
     textCurved: asset.kind === "text" ? customization.textCurved : undefined,
