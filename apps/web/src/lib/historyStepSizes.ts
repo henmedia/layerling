@@ -1,7 +1,7 @@
-import { historyEntryResources, type EditorHistoryEntry } from "@/lib/editorHistory";
+import { canonicalShapeList, historyEntryResources, type EditorHistoryEntry } from "@/lib/editorHistory";
 import { paintFileParts } from "@/lib/paintFiles";
 import { objectResourceSignature, stringResourceSignature } from "@/lib/resourceSignature";
-import type { WorkplaneShape } from "@/types/layerling";
+import type { EdgeTreatmentHistoryEntry, WorkplaneShape } from "@/types/layerling";
 
 /**
  * How much room the steps of the history take, and deleting single steps of it (memory 14.11.2026, after #1728: a
@@ -26,7 +26,7 @@ const PICTURE_MIN_CHARS = 2048;
  * Texts that stand in the scene of a state while the stored design keeps them once: one's own height picture of a
  * texture or a vase, and the paint of a finely painted body. Without this every step of a design with such a picture
  * seemed to take a megabyte of its own, and "Delete the largest steps" took the whole history. What an edge step keeps
- * is no part of the scene.
+ * is no part of the scene (rememberedResources).
  */
 function textsKeptOnce(shapes: readonly WorkplaneShape[], found: (key: string, bytes: number) => void) {
   for (const shape of shapes) {
@@ -41,17 +41,59 @@ function textsKeptOnce(shapes: readonly WorkplaneShape[], found: (key: string, b
   }
 }
 
+/** The edge histories of these bodies and of the parts of groups, not those a remembered body has itself. */
+function edgeHistories(shapes: readonly WorkplaneShape[], found: (history: EdgeTreatmentHistoryEntry[]) => void) {
+  for (const shape of shapes) {
+    if (shape.edgeTreatmentHistory?.length) found(shape.edgeTreatmentHistory);
+    if (shape.groupedShapes) edgeHistories(shape.groupedShapes, found);
+  }
+}
+
+function resourcesOfShapes(shapes: WorkplaneShape[]): EntryResources {
+  const { sceneBytes: counted, resources } = historyEntryResources(shapes);
+  let sceneBytes = counted;
+  textsKeptOnce(shapes, (key, bytes) => {
+    sceneBytes -= bytes;
+    resources.set(key, bytes);
+  });
+  edgeHistories(canonicalShapeList(shapes), (history) => {
+    const key = `edgeTreatmentHistory:${objectResourceSignature(history).fingerprint}`;
+    if (!resources.has(key)) return;
+    const remembered = rememberedResources(history);
+    resources.set(key, remembered.sceneBytes);
+    remembered.resources.forEach((bytes, part) => resources.set(part, bytes));
+  });
+  return { sceneBytes: Math.max(0, sceneBytes), resources };
+}
+
+/** By the list itself, which every state of a body that is only moved shares. */
+const rememberedResourceCache = new WeakMap<readonly EdgeTreatmentHistoryEntry[], EntryResources>();
+
+/**
+ * What the bodies hold that a rounded or hollowed one remembers from before each edge step. The stored design keeps
+ * their meshes and exact bodies under the same names as those of the scene: counted as one block with the edge history,
+ * the mesh of an import counted twice once the body was rounded, and "Delete the largest steps" took the step of the
+ * import and freed nothing, as the rounded body still held its mesh.
+ */
+function rememberedResources(history: EdgeTreatmentHistoryEntry[]): EntryResources {
+  const cached = rememberedResourceCache.get(history);
+  if (cached) return cached;
+  const result = resourcesOfShapes(canonicalShapeList(history.map((entry) => entry.before)));
+  result.sceneBytes += JSON.stringify(history.map(({ before: _before, ...step }) => step)).length * 2;
+  // A texture's step has its settings beside the body, and one's own picture in them.
+  textsKeptOnce(history.map(({ feature }) => ({ surfaceTexture: feature?.surfaceTexture }) as WorkplaneShape), (key, bytes) => {
+    result.sceneBytes -= bytes;
+    result.resources.set(key, bytes);
+  });
+  rememberedResourceCache.set(history, result);
+  return result;
+}
+
 function resourcesOf(entry: EditorHistoryEntry): EntryResources {
   const cached = entryResourceCache.get(entry);
   if (cached) return cached;
-  const counted = historyEntryResources(entry.shapes);
-  const notesBytes = entry.notes?.length ? JSON.stringify(entry.notes).length * 2 : 0;
-  let sceneBytes = counted.sceneBytes;
-  textsKeptOnce(entry.shapes, (key, bytes) => {
-    sceneBytes -= bytes;
-    counted.resources.set(key, bytes);
-  });
-  const result = { sceneBytes: Math.max(0, sceneBytes) + notesBytes, resources: counted.resources };
+  const result = resourcesOfShapes(entry.shapes);
+  if (entry.notes?.length) result.sceneBytes += JSON.stringify(entry.notes).length * 2;
   entryResourceCache.set(entry, result);
   return result;
 }
