@@ -463,7 +463,7 @@ Przykład (skala N): 3,6 mm do progu w 3 stopniach, 6,5 mm w świetle, stopnie 1
 
 {{ui:shape.gratingPlatform}} to podest lub kładka do budynków przemysłowych w skali, z podłogą ze stalowej kraty pomostowej i balustradą dookoła. Dobrze pasuje do drabiny z koszem i schodów wejściowych. Znajdziesz go w {{ui:library.section.architecture}}. Leży płasko, tak jak się drukuje, i tworzy jedną bryłę. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} i {{ui:gratingPlatform.frame}} ustalają podłogę; krata sama wypełnia pole wewnątrz ramy.
 
-![Trzy części do makiety kolejowej: drabina z koszem, schody wejściowe i podest z kratą i barierkami.](shot:model-railway-parts)
+![Trzy części do makiety kolejowej: drabina z koszem, schody wejściowe i podest z kratą i balustradą.](shot:model-railway-parts)
 
 {{ui:gratingPlatform.grating}} to relief na płycie (pręty stoją na pełnym podkładzie o głębokości {{ui:gratingPlatform.reliefDepth}}, do bardzo małych skal) albo krata otwarta (prawdziwe szczeliny między prętami, wszystkie połączone z ramą). Przełączenie jednej na drugą zachowuje obrys, górną powierzchnię i balustradę. Płaskowniki nośne są rozłożone równo, więc każda szczelina ma co najmniej {{ui:gratingPlatform.gap}}; {{ui:gratingPlatform.barsAlong}} obraca wzór o 90°. Wiersz pod {{ui:gratingPlatform.minimum}} podaje liczbę prętów, ich rzeczywistą szczelinę i rozstaw prętów poprzecznych, i ostrzega, gdy pręty lub szczeliny otwartej kraty albo balustrada są cieńsze niż minimum druku.
 
