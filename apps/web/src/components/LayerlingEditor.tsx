@@ -29162,7 +29162,7 @@ export function LayerlingEditor({
    * server is replaced only by a second press on the same name, which the notice asks for, so nothing is
    * overwritten by one click. Resolves to the server's notice, or null for a download.
    */
-  const serverExportReplaceRef = useRef("");
+  const serverExportReplaceRef = useRef<readonly string[]>([]);
   const deliverExportFile = useCallback(async (fileName: string, content: Blob | string, type: string, destination: ExportDestination): Promise<string | null> => {
     const blob = typeof content === "string" ? new Blob([content], { type }) : content;
     if (destination === "host") {
@@ -29180,13 +29180,13 @@ export function LayerlingEditor({
     const saveExportFile = parentCallbacksRef.current.onSaveExportFile;
     if (!saveExportFile) throw new Error(t("export.serverUnavailable"));
     try {
-      const message = await saveExportFile({ fileName, blob, overwrite: serverExportReplaceRef.current === fileName });
-      serverExportReplaceRef.current = "";
+      const message = await saveExportFile({ fileName, blob, overwrite: serverExportReplaceRef.current.includes(fileName) });
+      serverExportReplaceRef.current = [];
       return message;
     } catch (error) {
       if ((error as { exists?: boolean }).exists) {
-        serverExportReplaceRef.current = fileName;
-        throw new Error(t("export.serverExists", { name: fileName }));
+        serverExportReplaceRef.current = [fileName];
+        throw Object.assign(new Error(t("export.serverExists", { name: fileName })), { exists: true });
       }
       throw error;
     }
@@ -29280,9 +29280,37 @@ export function LayerlingEditor({
         setNotice(hiddenNote ? t("status.exportOnlyHidden") : t("status.addSolidBeforeExport"));
         return;
       }
-      // Pinned mtime (as in threemfExport.ts) so exporting the same plates twice gives byte-identical ZIP files.
-      const zipped = zipSync(files, { level: 0, mtime: new Date(1980, 0, 1) });
-      const savedOn = await deliverExportFile(projectExportFileName(exportName, "zip"), new Blob([zipped as BlobPart], { type: "application/zip" }), "application/zip", destination);
+      let savedOn: string | null = null;
+      try {
+        if (destination === "server") {
+          // The server's folder takes the plates as the files they are: a slicer that shares it opens those, not a ZIP. The
+          // ones already there are named together, and the next press replaces them with the ones just written.
+          const names = Object.keys(files);
+          const replace = serverExportReplaceRef.current;
+          const saved: string[] = [];
+          const there: string[] = [];
+          for (const name of names) {
+            serverExportReplaceRef.current = replace;
+            try {
+              saved.push(await deliverExportFile(name, new Blob([files[name] as BlobPart]), "", destination) ?? name);
+            } catch (error) {
+              if (!(error as { exists?: boolean }).exists) throw error;
+              there.push(name);
+            }
+          }
+          serverExportReplaceRef.current = there.length ? names : [];
+          if (there.length) throw new Error(t("export.serverExists", { name: there.join(", ") }));
+          savedOn = saved.join(" · ");
+        } else {
+          // Pinned mtime (as in threemfExport.ts) so exporting the same plates twice gives byte-identical ZIP files.
+          const zipped = zipSync(files, { level: 0, mtime: new Date(1980, 0, 1) });
+          savedOn = await deliverExportFile(projectExportFileName(exportName, "zip"), new Blob([zipped as BlobPart], { type: "application/zip" }), "application/zip", destination);
+        }
+      } catch (error) {
+        // Said here: nobody waits for this export, and the last plate's own message stood as if all were saved.
+        setNotice(error instanceof Error ? localizedError(error.message) : t("status.exportFailed", { label: format.toUpperCase() }), true);
+        return;
+      }
       setTopPanel(null);
       const splinterNote = totalSplinters > 0 ? ` ${t("status.exportSplinters", { count: totalSplinters })}` : "";
       if (anyUnionFailed) setNotice(t("status.exportUnionFailed"), true);
