@@ -6844,6 +6844,29 @@ export function LayerlingEditor({
    * the drag goes. Before, the body it had made was gone and the one it had deleted came back, though the step said else.
    */
   const interactionCancelRef = useRef<{ shapes: WorkplaneShape[]; step: EditorHistoryEntry | undefined } | null>(null);
+  /** Waiters paused until a running drag ends, is cancelled, loses window focus, or another design opens (Audit gp35-49). */
+  const interactionEndWaitersRef = useRef<Set<() => void>>(new Set());
+  const wakeInteractionWaiters = useCallback(() => {
+    if (!interactionEndWaitersRef.current.size) return;
+    const waiters = [...interactionEndWaitersRef.current];
+    interactionEndWaitersRef.current.clear();
+    waiters.forEach((wake) => wake());
+  }, []);
+  const waitForInteractionEnd = useCallback((): Promise<void> => {
+    if (!projectInteractionActiveRef.current || editorClosedRef.current) return Promise.resolve();
+    return new Promise((resolve) => {
+      const finish = () => {
+        window.removeEventListener("blur", finish);
+        interactionEndWaitersRef.current.delete(finish);
+        resolve();
+      };
+      interactionEndWaitersRef.current.add(finish);
+      window.addEventListener("blur", finish, { once: true });
+    });
+  }, []);
+  useEffect(() => {
+    wakeInteractionWaiters();
+  }, [projectId, wakeInteractionWaiters]);
   const cancelInteraction = useCallback(() => {
     const kept = interactionCancelRef.current;
     // A U channel and its lid: the command changed one of them, so only the other went back to its size before the drag.
@@ -6861,8 +6884,9 @@ export function LayerlingEditor({
       const newest = historyIndexRef.current === historyRef.current.length - 1 && historyRef.current.at(-1) === kept.step;
       appendHistoryEntry(editorHistoryEntry(start, selectedIdsRef.current, notesRef.current, placementWorkplaneRef.current), newest);
     }
+    wakeInteractionWaiters();
     setNotice(t("status.dragCancelled"));
-  }, [appendHistoryEntry, syncProjectShapes]);
+  }, [appendHistoryEntry, syncProjectShapes, wakeInteractionWaiters]);
 
   const flushPendingInteractionHistory = useCallback(() => {
     if (interactionHistoryTimerRef.current !== null) {
@@ -6924,8 +6948,9 @@ export function LayerlingEditor({
         interactionHistoryTimerRef.current = null;
         finalizeInteractionHistory();
       }, 0);
+      wakeInteractionWaiters();
     },
-    [finalizeInteractionHistory, flushPendingInteractionHistory, settleVases],
+    [finalizeInteractionHistory, flushPendingInteractionHistory, settleVases, wakeInteractionWaiters],
   );
 
   const updateProjectWorkspaceSettings = useCallback(
@@ -9593,6 +9618,8 @@ export function LayerlingEditor({
     editorClosedRef.current = false;
     return () => {
       editorClosedRef.current = true;
+      interactionEndWaitersRef.current.forEach((wake) => wake());
+      interactionEndWaitersRef.current.clear();
       if (projectSyncTimerRef.current !== null) {
         window.clearTimeout(projectSyncTimerRef.current);
       }
@@ -14852,7 +14879,9 @@ export function LayerlingEditor({
         // A lid made for this body follows it: made again for the box as it is now, in the same step.
         const before = shapesRef.current;
         const next = await withPartsRemade(before.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
-        if (shellRunRef.current !== run) return;
+        await waitForInteractionEnd();
+        if (shellRunRef.current !== run || editorClosedRef.current) return;
+        flushPendingInteractionHistory();
         if (!targetStillAsAsked()) throw changedMeanwhile();
         // A box with rails and no drawer, or with the old one, is not what was asked for: nothing is changed then.
         const refusal = drawerRefusal(modifiedShape, next);
@@ -14873,7 +14902,7 @@ export function LayerlingEditor({
         const message = error instanceof HollowCalledOff ? null : shellToolErrorText(error, target);
         setShellTool((current) => current ? { ...current, busy: false, error: message } : current);
       });
-  }, [commitShapes, hollowedWithTool, offsetShape, refuseBodyLockedSelection, selectedShape, selectedShapes, shellBody, shellTool, shellToolErrorText, withPartsRemade]);
+  }, [commitShapes, flushPendingInteractionHistory, hollowedWithTool, offsetShape, refuseBodyLockedSelection, selectedShape, selectedShapes, shellBody, shellTool, shellToolErrorText, waitForInteractionEnd, withPartsRemade]);
 
   /*
    * The preview (Discussion #1811): a moment after the panel's settings come to rest the body is hollowed with them and
@@ -14974,6 +15003,9 @@ export function LayerlingEditor({
       // A lid made for this body follows it: made again for the box as it is now, in the same step.
       const before = shapesRef.current;
       const next = await withPartsRemade(before.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
+      await waitForInteractionEnd();
+      if (editorClosedRef.current) return false;
+      flushPendingInteractionHistory();
       if (!unchanged()) return false;
       const refusal = drawerRefusal(modifiedShape, next);
       if (refusal) throw new Error(refusal);
@@ -14991,7 +15023,7 @@ export function LayerlingEditor({
       if (!(error instanceof HollowCalledOff) && projectInfoRef.current.projectId === sourceProjectId) setNotice(shellToolErrorText(error, target), true);
       return false;
     }
-  }, [commitShapes, hollowedWithTool, shellToolErrorText, withPartsRemade]);
+  }, [commitShapes, flushPendingInteractionHistory, hollowedWithTool, shellToolErrorText, waitForInteractionEnd, withPartsRemade]);
   const keepHollowingRef = useRef(keepHollowing);
   keepHollowingRef.current = keepHollowing;
   const shellTargetId = shellPreviewTarget?.id ?? null;
@@ -27412,6 +27444,9 @@ export function LayerlingEditor({
         // A lid made for this body follows it, as with the Hollow tool.
         const before = shapesRef.current;
         const lids = await withPartsRemade(before.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
+        await waitForInteractionEnd();
+        if (editorClosedRef.current) throw new Error("The object changed while hollowing; run the command again");
+        flushPendingInteractionHistory();
         if (!hollowTargetUnchanged()) throw new Error("The object changed while hollowing; run the command again");
         const refusal = drawerRefusal(modifiedShape, lids);
         if (refusal) throw new Error(`${refusal} Nothing was changed.`);
