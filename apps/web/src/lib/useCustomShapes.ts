@@ -524,14 +524,17 @@ export function useCustomShapes(options: CustomShapesOptions) {
       if (problem !== null && problem !== "reserved") {
         throw new Error(`"${name}" cannot be a folder name: no leading dot, no slashes, quotation marks or < > : | ? *, at most 80 characters`);
       }
-      const existing = probeParent !== undefined
-        ? (location === "server"
-          ? (serverShapesRef.current?.folders ?? []).find((folder) => folder.toLowerCase() === joinFolderPath(serverFolderPath(probeParent), name).toLowerCase())
-          : myFoldersRef.current.find((folder) => folder.parentId === probeParent && folder.name.toLowerCase() === name.toLowerCase())?.id)
-        : undefined;
+      let existing: string | undefined;
+      if (probeParent !== undefined) {
+        const currentParent = probeParent;
+        existing = location === "server"
+          ? (serverShapesRef.current?.folders ?? []).find((folder) => folder.toLowerCase() === joinFolderPath(serverFolderPath(currentParent), name).toLowerCase())
+          : myFoldersRef.current.find((folder) => folder.parentId === currentParent && folder.name.toLowerCase() === name.toLowerCase())?.id;
+      }
       if (existing) {
-        probeParent = location === "server" ? serverFolderId(existing) : existing;
-        existingIds.push(probeParent);
+        const nextParent = location === "server" ? serverFolderId(existing) : existing;
+        probeParent = nextParent;
+        existingIds.push(nextParent);
       } else {
         if (problem === "reserved") {
           throw new Error(`"${name}" cannot be a folder name: reserved Windows device names (CON, PRN, AUX, NUL, COM1-COM9, LPT1-LPT9) are not allowed`);
