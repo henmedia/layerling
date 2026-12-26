@@ -413,6 +413,8 @@ import { isLiblouisLoaded, loadLiblouis, onLiblouisReady } from "@/lib/brailleLi
 import { ENTRY_STAIRS_KEYS } from "@/lib/entryStairs";
 import { HOUSE_ROOF_KEYS } from "@/lib/houseRoof";
 import { houseRoofUpdatePatch } from "@/lib/houseRoofEdit";
+import { MARBLE_TRACK_KEYS } from "@/lib/marbleTrack";
+import { marbleTrackUpdatePatch } from "@/lib/marbleTrackEdit";
 import { entryStairsUpdatePatch } from "@/lib/entryStairsEdit";
 import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
 import { gratingPlatformUpdatePatch } from "@/lib/gratingPlatformEdit";
@@ -24649,6 +24651,10 @@ export function LayerlingEditor({
         if (target.kind === "entryStairs" && ENTRY_STAIRS_KEYS.some((key) => params[key] !== undefined)) {
           // Discussion #2602: the stairs' box follows their settings, as in the panel, unless a size is asked for as well.
           Object.assign(patch, entryStairsUpdatePatch(target, patch));
+        }
+        if (target.kind === "marbleTrack" && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length && MARBLE_TRACK_KEYS.some((key) => params[key] !== undefined)) {
+          // Discussion #2919: the track's box follows its settings, as in the panel, unless a size is asked for as well.
+          Object.assign(patch, marbleTrackUpdatePatch(target, patch));
         }
         if (target.kind === "gratingPlatform" && GRATING_PLATFORM_KEYS.some((key) => params[key] !== undefined)) {
           // Discussion #2637: the platform's box follows its settings, as in the panel, unless a size is asked for as well.

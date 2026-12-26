@@ -54,7 +54,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /Finish the current action before opening the history view/i, key: "error.finishBeforeHistory" },
   // CAD kernel: stored and rebuilt bodies
   { pattern: /could not be restored as a valid solid|Stored B-Rep data is truncated or incomplete/i, key: "error.storedBodyRestore" },
-  { pattern: /The exact (profile body|thread body|spring body|gear body|Hirth joint|Gridfinity body|screw boss|snap-fit|latch|rib|pipe clamp|grating platform|entry stairs|caged ladder|picture frame|pattern plate|wall hook(?:, slot back, slot peg or snap peg)?|building part|building brick|egg|braille|energy chain piece|shaped cylinder) (is not|does not)|The pulley body is not a valid solid|The imported STEP body does not match/i, key: "error.exactBodyInvalid" },
+  { pattern: /The exact (profile body|thread body|spring body|gear body|Hirth joint|Gridfinity body|screw boss|snap-fit|latch|rib|pipe clamp|grating platform|entry stairs|caged ladder|picture frame|pattern plate|wall hook(?:, slot back, slot peg or snap peg)?|building part|building brick|egg|braille|energy chain piece|shaped cylinder|marble track) (is not|does not)|The pulley body is not a valid solid|The imported STEP body does not match/i, key: "error.exactBodyInvalid" },
   // No exact body, and the mesh too dense to stand in for it (cadModifier.worker.ts).
   // Not "change the measures and try again" alone: the mesh that would stand in is too fine (champierre, review of PR #37).
   { pattern: /could not be (re)?built as an exact( CAD)? body, and its mesh is too dense|could not be restored for edge treatment, and its mesh is too dense/i, key: "error.meshTooDenseForEdges" },
@@ -65,7 +65,7 @@ export const ERROR_RULES: ErrorRule[] = [
   // Building bricks (brickSolid.ts) and the Wall-System slot back and slot peg (skadisSolid.ts)
   { pattern: /The braille (text has no dots and no plate|(dots|plate) came out as no solid)/i, key: "error.solidNotValid" },
   { pattern: /The (brick|gear) (has no outline|came out as no solid)|The slot back's slot is not a valid solid|The slot (back(?:'s slot)?|peg) came out as \d+ solids|The [\w' -]{1,40} came out as \d+ solids or is not valid/i, key: "error.solidNotValid" },
-  { pattern: /The (screw boss|snap-fit|latch|rib|pipe clamp|wall hook, slot back, slot peg or snap peg|building brick|egg|braille|shaped cylinder) is not a valid solid|The (screw boss|rib|gusset|pipe clamp|latch)[\w' -]{0,40} came out as \d+ solids|The snap-fit has neither hook nor catch/i, key: "error.solidNotValid" },
+  { pattern: /The (screw boss|snap-fit|latch|rib|pipe clamp|wall hook, slot back, slot peg or snap peg|building brick|egg|braille|shaped cylinder|marble track) is not a valid solid|The marble track (sewed into \d+ shells|came out as \d+ solids)|The (screw boss|rib|gusset|pipe clamp|latch)[\w' -]{0,40} came out as \d+ solids|The snap-fit has neither hook nor catch/i, key: "error.solidNotValid" },
   // Energy chain exact pieces (energyChainSolid.ts)
   { pattern: /An energy chain layer has no height/i, key: "error.primitiveDimensions" },
   { pattern: /The egg's [\w' -]{1,40} (came out as \d+ (?:shells|solids)|has no single cone for its thread)|A half of the egg is not a valid solid/i, key: "error.solidNotValid" },

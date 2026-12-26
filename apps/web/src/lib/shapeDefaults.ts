@@ -69,6 +69,8 @@ export function shapeDefaultsAsset(kind: WorkplaneShape["kind"], vesaSpacing?: n
   if (kind === "cagedLadder") return null;
   // The entry stairs follow their settings as well (Discussion #2602).
   if (kind === "entryStairs") return null;
+  // And a marble track (Discussion #2919).
+  if (kind === "marbleTrack") return null;
   // And a grating platform (Discussion #2637).
   if (kind === "gratingPlatform") return null;
   // A building brick too: its box is what its studs and plates make, and each library entry starts its own type.

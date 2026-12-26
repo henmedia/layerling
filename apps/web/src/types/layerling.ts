@@ -68,6 +68,7 @@ export type ShapeKind =
   | "cagedLadder"
   | "entryStairs"
   | "houseRoof"
+  | "marbleTrack"
   | "gratingPlatform"
   | "brick"
   | "braille"
@@ -540,6 +541,19 @@ export type ShapeCustomization = {
   stairsRailing?: "none" | "left" | "right" | "both";
   stairsRailHeight?: number;
   stairsRailThickness?: number;
+  /** Marble track (lib/marbleTrack.ts, Discussions #2919 and #2895): straight or curved, a round groove or a flat floor, the marble's size, its play and the walls in mm, the length or the radius, the angle in degrees and the turn, the slope in percent, solid down to the plate or not, and the pins' holes in both ends (0: none). */
+  marbleTrackType?: "straight" | "curve";
+  marbleTrackFloor?: "round" | "flat";
+  marbleTrackMarble?: number;
+  marbleTrackPlay?: number;
+  marbleTrackWall?: number;
+  marbleTrackLength?: number;
+  marbleTrackRadius?: number;
+  marbleTrackAngle?: number;
+  marbleTrackTurn?: "left" | "right";
+  marbleTrackSlope?: number;
+  marbleTrackSolid?: boolean;
+  marbleTrackPinHole?: number;
   /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
   platformLength?: number;
   platformWidth?: number;
@@ -2216,6 +2230,19 @@ export type WorkplaneShape = {
   stairsRailing?: "none" | "left" | "right" | "both";
   stairsRailHeight?: number;
   stairsRailThickness?: number;
+  /** Marble track (lib/marbleTrack.ts, Discussions #2919 and #2895): straight or curved, a round groove or a flat floor, the marble's size, its play and the walls in mm, the length or the radius, the angle in degrees and the turn, the slope in percent, solid down to the plate or not, and the pins' holes in both ends (0: none). */
+  marbleTrackType?: "straight" | "curve";
+  marbleTrackFloor?: "round" | "flat";
+  marbleTrackMarble?: number;
+  marbleTrackPlay?: number;
+  marbleTrackWall?: number;
+  marbleTrackLength?: number;
+  marbleTrackRadius?: number;
+  marbleTrackAngle?: number;
+  marbleTrackTurn?: "left" | "right";
+  marbleTrackSlope?: number;
+  marbleTrackSolid?: boolean;
+  marbleTrackPinHole?: number;
   /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
   platformLength?: number;
   platformWidth?: number;
