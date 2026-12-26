@@ -3665,6 +3665,7 @@ export default function Home() {
       // save: the package it stores, and the one that goes to the server, read these values, and written afterwards
       // they were missing from both until the design was next changed.
       if (!existing) {
+        putBack = () => { removeDesignStorage([project.id]); return dropOwnVersion(existing, ownVersion); };
         if (restored.view) writeDesignView(project.id, restored.view);
         if (restored.savedViews) writeSavedViews(project.id, restored.savedViews);
         if (restored.selectionSets) writeSelectionSets(project.id, restored.selectionSets);
@@ -4166,6 +4167,7 @@ export default function Home() {
       let undoSides: (() => void) | null = null;
       // Before the save, which packs these values with the design.
       if (!existing) {
+        putBack = () => { removeDesignStorage([project.id]); return dropOwnVersion(existing, ownVersion); };
         if (restored.view) writeDesignView(project.id, restored.view);
         if (restored.savedViews) writeSavedViews(project.id, restored.savedViews);
         if (restored.selectionSets) writeSelectionSets(project.id, restored.selectionSets);
@@ -5393,6 +5395,7 @@ export default function Home() {
         await loadEditorHistory();
         const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
         // Before the save and the upload, which pack these values with the design; the design keeps this id on a server.
+        restoreSidecars = () => removeDesignStorage([local.id]);
         if (restored.view) writeDesignView(local.id, restored.view);
         if (restored.savedViews) writeSavedViews(local.id, restored.savedViews);
         if (restored.selectionSets) writeSelectionSets(local.id, restored.selectionSets);
@@ -5401,6 +5404,7 @@ export default function Home() {
         if (restored.cornerRulers) writeCornerRulers(local.id, restored.cornerRulers);
         if (restored.tapeMeasurements) writeTape(local.id, restored.tapeMeasurements);
         const saved = await saveProjectShapes(local.id, entry, projectShapeSaveContext(local), restoreSaveOptions());
+        restoreSidecars = null;
         let project = local;
         // A design the backup holds empty goes up without the picture of the shapes it lost (#2411).
         const thumbnail = restored.shapes.length > 0 ? design.thumbnail : null;
