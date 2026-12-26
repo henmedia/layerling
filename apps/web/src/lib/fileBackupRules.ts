@@ -154,14 +154,17 @@ export function isFolderBackupOf(fileName: string, name: string, kind: FileBacku
 
 /** Two tabs may write within moments of each other; a time further ahead than this is that of a clock set back since. */
 const CLOCK_SET_BACK_MS = 10 * 60 * 1000;
+/** Every time zone lies within UTC-12..UTC+14; an mtime further from the name's time read as UTC is a copy time, not the backup's. */
+const MAX_MTIME_STAMP_DRIFT_MS = 15 * 60 * 60 * 1000;
 
 const stampTime = (stamp: string) => Date.parse(`${stamp.slice(0, 10)}T${stamp.slice(11).replaceAll("-", ":")}Z`);
 
 /**
- * Newest first. When UTC `File.lastModified` (`modifiedAt`) is available for every copy, it orders copies across
- * DST fallbacks and timezone shifts where local-time filenames jump back; otherwise the local-time filename stamp
- * is used. In either case, a copy whose time is well after `written` was made before a clock rollback and counts
- * as older than all the others.
+ * Newest first. When UTC `File.lastModified` (`modifiedAt`) is available for every copy and lies within 15 hours of
+ * each filename's timestamp read as UTC, it orders copies across DST fallbacks and timezone shifts where local-time
+ * filenames jump back; otherwise (e.g. a copied/unpacked folder whose mtimes are copy times) the filename stamp is
+ * used. In either case, a copy whose time is well after `written` was made before a clock rollback and counts as older
+ * than all the others.
  */
 function newestCopyFirst<T extends { fileName: string; stamp: string }>(
   copies: T[],
@@ -170,7 +173,9 @@ function newestCopyFirst<T extends { fileName: string; stamp: string }>(
 ): T[] {
   const useModified = Boolean(modifiedAt && copies.length > 0 && copies.every((copy) => {
     const time = modifiedAt.get(copy.fileName);
-    return typeof time === "number" && Number.isFinite(time) && time > 0;
+    const named = stampTime(copy.stamp);
+    return typeof time === "number" && Number.isFinite(time) && time > 0
+      && Number.isFinite(named) && Math.abs(time - named) <= MAX_MTIME_STAMP_DRIFT_MS;
   }));
   const timeOf = (copy: T) => (useModified ? modifiedAt!.get(copy.fileName)! : stampTime(copy.stamp));
   const writtenCopy = written ? copies.find((copy) => copy.fileName === written) : undefined;
