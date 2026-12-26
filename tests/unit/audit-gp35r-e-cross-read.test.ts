@@ -1,0 +1,349 @@
+// @vitest-environment jsdom
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { t } from "@/lib/i18n";
+import type { ProjectAttachment, WorkplaneNote, WorkplaneShape } from "@/types/layerling";
+
+/*
+ * Cross-read regression tests for gp35r-E:
+ * 1) takeSharedProjectIntoBrowser when the working copy is deleted before or during save.
+ * 2) Browser Back/Forward edge cases found during cross-read.
+ */
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+(globalThis as { ResizeObserver?: unknown }).ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
+
+type ViewProps = {
+  shapes: WorkplaneShape[];
+  notes: WorkplaneNote[];
+  onUpdateShape: (id: string, patch: object) => void;
+  onInteractionActiveChange?: (active: boolean) => void;
+};
+const seen = vi.hoisted(() => ({
+  view: null as unknown,
+  panel: null as unknown,
+  stored: new Map<string, { id: string; revision: number; lylPackage: Uint8Array }>(),
+  refuses: false,
+  holdWrites: null as null | Promise<void>,
+  waiting: 0,
+  sketch: null as unknown,
+  sketches: [] as { id: string; profile: { points: unknown[] } }[],
+  holdRead: null as null | { id: string; go: Promise<void>; asked: number },
+}));
+const view = () => seen.view as ViewProps;
+
+vi.mock("@/components/WorkplaneViewport", async (original) => ({
+  ...(await original<object>()),
+  WorkplaneViewport: (props: unknown) => {
+    seen.view = props;
+    return null;
+  },
+}));
+vi.mock("@/components/workplane/TopActionPanel", async (original) => ({
+  ...(await original<object>()),
+  TopActionPanel: (props: unknown) => {
+    seen.panel = props;
+    return null;
+  },
+}));
+vi.mock("@/lib/sketchDraftStore", async (original) => ({
+  ...(await original<object>()),
+  loadSketchDraft: async (id: string) => (seen.sketch ? { ...seen.sketch, id } : null),
+  saveSketchDraft: async (draft: { id: string; profile: { points: unknown[] } }) => void seen.sketches.push(draft),
+  deleteSketchDraft: async () => undefined,
+}));
+vi.mock("@/lib/fileBackups", async (original) => ({
+  ...(await original<object>()),
+  addFileBackup: async () => undefined,
+}));
+vi.mock("@/lib/projectShapesDb", async (original) => {
+  const answer = (value: () => unknown, done: () => void) => {
+    const request: { result?: unknown; onsuccess?: () => void; onerror?: () => void } = {};
+    void Promise.resolve().then(() => {
+      request.result = value();
+      request.onsuccess?.();
+      void Promise.resolve().then(done);
+    });
+    return request;
+  };
+  return {
+    ...(await original<object>()),
+    openProjectShapesDatabase: async () => ({
+      close() {},
+      transaction() {
+        let open = 0;
+        const transaction: Record<string, unknown> = {};
+        const run = (value: () => unknown) => {
+          open += 1;
+          return answer(value, () => {
+            open -= 1;
+            if (open === 0) (transaction.oncomplete as (() => void) | undefined)?.();
+          });
+        };
+        transaction.abort = () => (transaction.onabort as (() => void) | undefined)?.();
+        transaction.objectStore = (name: string) => ({
+          indexNames: { contains: () => false },
+          get: (id: string) => {
+            const held = seen.holdRead;
+            if (name !== "projectShapes" || held?.id !== id) return run(() => (name === "projectShapes" ? seen.stored.get(id) : undefined));
+            held.asked += 1;
+            open += 1;
+            const request: { result?: unknown; onsuccess?: () => void } = {};
+            void held.go.then(() => {
+              request.result = seen.stored.get(id);
+              request.onsuccess?.();
+              void Promise.resolve().then(() => { open -= 1; if (open === 0) (transaction.oncomplete as (() => void) | undefined)?.(); });
+            });
+            return request;
+          },
+          getAllKeys: () => run(() => (name === "projectShapes" ? [...seen.stored.keys()] : [])),
+          getAll: () => run(() => []),
+          delete: (id: string) => run(() => void seen.stored.delete(id)),
+          openCursor: () => run(() => null),
+          index: () => ({ openCursor: () => run(() => null), getAllKeys: () => run(() => []) }),
+          put: (record: { id: string; revision: number; lylPackage: Uint8Array }) => {
+            if (seen.refuses) {
+              transaction.error = new DOMException("full", "QuotaExceededError");
+              open += 1;
+              void Promise.resolve().then(() => (transaction.onabort as (() => void) | undefined)?.());
+              return {};
+            }
+            if (seen.holdWrites) {
+              open += 1;
+              seen.waiting += 1;
+              void seen.holdWrites.then(() => {
+                run(() => void seen.stored.set(record.id, record));
+                open -= 1;
+              });
+              return {};
+            }
+            return run(() => void seen.stored.set(record.id, record));
+          },
+        });
+        return transaction;
+      },
+    }),
+  };
+});
+
+import Home from "@/app/page";
+import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { LEGACY_PROJECT_SHAPES_MIGRATED_KEY } from "@/lib/storageMigration";
+import { readDesignDescription } from "@/lib/designDescription";
+import { DELETED_DESIGN_PREFIX, markDesignsDeleted } from "@/lib/designListStorage";
+import { removeDesignStorage } from "@/lib/designStorageCleanup";
+
+const PICTURE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+const realPause = globalThis.setTimeout;
+const saved = { fetch: globalThis.fetch, matchMedia: window.matchMedia };
+let root: Root | null = null;
+let host: HTMLElement | null = null;
+vi.setConfig({ testTimeout: 90000, hookTimeout: 240000 });
+
+async function pass(ms: number) {
+  for (let left = ms; left > 0; left -= 100) {
+    await act(async () => { await vi.advanceTimersByTimeAsync(Math.min(100, left)); });
+    if (left % 500 === 0) await act(async () => { await new Promise((resolve) => realPause(resolve, 0)); });
+  }
+  for (let turn = 0; turn < 6; turn += 1) await act(async () => { await new Promise((resolve) => realPause(resolve, 2)); });
+}
+const said = () => [...document.querySelectorAll("[role=status], [role=alert]")].map((entry) => entry.textContent).join(" | ");
+async function until(ready: () => unknown, what: string) {
+  for (let turn = 0; turn < 600; turn += 1) {
+    if (ready()) return;
+    await act(async () => { await vi.advanceTimersByTimeAsync(20); });
+    await act(async () => { await new Promise((resolve) => realPause(resolve, 2)); });
+  }
+  throw new Error(`${what} never came: ${said()}`);
+}
+
+type Held = { shapes: WorkplaneShape[]; notes: WorkplaneNote[]; attachments: ProjectAttachment[] };
+const server = {
+  bytes: new Uint8Array(),
+  revision: 1,
+  fileName: "Part.lyl",
+  uploads: [] as string[],
+  hold: null as null | (() => void | Promise<void>),
+};
+const etag = () => `r${server.revision}`;
+const listed = () => ({ fileName: server.fileName, name: server.fileName.replace(/\.lyl$/, ""), path: "", updatedAt: 1, size: server.bytes.length, revision: etag() });
+async function unpack(bytes: Uint8Array) {
+  const { importLylProject } = await import("@/lib/lylProject");
+  const design = await importLylProject(bytes.slice());
+  const { designPartsOf } = await import("@/lib/serverDesignParts");
+  return { ...design, ...designPartsOf(design) };
+}
+const look = ({ shapes, notes, attachments }: { shapes: WorkplaneShape[]; notes: WorkplaneNote[]; attachments: { name: string }[] }) => (
+  `${shapes.map((shape) => `${shape.id}${shape.width}`).join("+")} [${notes.map((note) => note.text).sort().join()}] [${attachments.map((file) => file.name).sort().join()}]`
+);
+const withOwnBlob = (response: Response) => Object.assign(response, { blob: async () => new Blob([await response.arrayBuffer()], { type: response.headers.get("content-type") ?? "" }) });
+async function answer(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
+  const url = String(input);
+  if (url.startsWith("data:")) return withOwnBlob(await saved.fetch(url));
+  if (!url.startsWith("/api/shared-projects")) return new Response("{}", { status: 404 });
+  const json = (body: object, status = 200) => new Response(JSON.stringify(body), { status });
+  const query = new URLSearchParams(url.split("?")[1] ?? "");
+  const headers = new Headers(init.headers);
+  if (query.has("thumbnail")) return json({}, 404);
+  if ((init.method ?? "GET") === "GET") {
+    if (query.get("fileName")) await server.hold?.();
+    if (!query.get("fileName")) return json({ enabled: true, path: "", total: server.bytes.length ? 1 : 0, folders: [], projects: server.bytes.length ? [listed()] : [] });
+    return withOwnBlob(new Response(server.bytes.slice(), { headers: { etag: `"${etag()}"` } }));
+  }
+  if (init.method === "DELETE") {
+    if (headers.get("If-Match") !== `"${etag()}"`) return json({ error: "changed" }, 412);
+    server.bytes = new Uint8Array();
+    return json({});
+  }
+  if (headers.get("If-Match") !== `"${etag()}"`) return json({ error: "changed", currentRevision: etag() }, 412);
+  const sent = (init.body as FormData).get("project") as Blob;
+  server.bytes = new Uint8Array(await sent.arrayBuffer());
+  server.revision += 1;
+  server.uploads.push(look(await unpack(server.bytes)));
+  return json({ project: listed() });
+}
+
+const box = (id: string, width: number) => ({ ...makeShapeFromAsset(toolbarShapeAssets.find((entry) => entry.kind === "box")!, { x: 0, z: 0 }), id, name: id, width }) as WorkplaneShape;
+async function elsewhere(change: (held: Held) => void | Promise<void>, more: object = {}) {
+  const { exportLylProject } = await import("@/lib/lylProject");
+  const { canonicalizeShape } = await import("@/lib/workplaneShapes");
+  const { editorHistoryEntry } = await import("@/lib/editorHistory");
+  const { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } = await import("@/lib/workplaneSettings");
+  const now: Partial<Awaited<ReturnType<typeof unpack>>> = server.bytes.length ? await unpack(server.bytes) : {};
+  const held: Held = { shapes: now.shapes ?? [box("a", 20)], notes: now.notes ?? [], attachments: now.attachments ?? [] };
+  await change(held);
+  const shapes = held.shapes.map(canonicalizeShape);
+  server.bytes = await exportLylProject({
+    projectId: "theirs", projectName: "Part", createdAt: 1, modifiedAt: 2, shapes, notes: held.notes, attachments: held.attachments, assets: [],
+    history: [editorHistoryEntry(shapes, [], held.notes)], historyIndex: 0,
+    workspace: now.workspace ?? DEFAULT_WORKPLANE_WORKSPACE, snapGrid: now.snapGrid ?? DEFAULT_SNAP_GRID, placementElevation: 0,
+    placementWorkplane: now.placementWorkplane, sketchPlacementWorkplane: now.placementWorkplane,
+    cornerRulers: now.cornerRulers ?? null, tapeMeasurements: now.tapeMeasurements ?? null, drawingInfo: now.drawingInfo ?? null,
+    ...more,
+  } as never);
+  server.revision += 1;
+}
+
+async function openStartPage(ready = ".project-card") {
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+  await act(async () => root!.render(createElement(Home)));
+  await until(() => host!.querySelector(ready) && (ready === ".project-card" || seen.view), "the page");
+}
+async function openCard() {
+  await act(async () => document.querySelector<HTMLButtonElement>(".shared-project-card .project-card-open")!.click());
+  await until(() => document.querySelector(".editor-stage.active") && !document.querySelector(".shared-project-card.is-opening") && seen.view, "the editor");
+  await pass(1500);
+}
+async function home() {
+  await act(async () => document.querySelector<HTMLButtonElement>(`button[aria-label="${t("editor.homeDashboard")}"]`)!.click());
+  await until(() => document.querySelector(".shared-project-card"), "the server's cards");
+  await pass(300);
+}
+const finish = () => pass(8000);
+const designs = () => JSON.parse(localStorage.getItem("layerling.projects") ?? "[]") as { id: string; name: string; sharedProject?: { revision: string; fileName: string } }[];
+const storedCopy = async (id: string) => look(await unpack(seen.stored.get(id)!.lylPackage));
+const button = (label: string, where: ParentNode = document) => [...where.querySelectorAll("button")].find((entry) => entry.textContent?.trim() === label)!;
+
+beforeAll(async () => {
+  await import("@/components/LayerlingEditor");
+  await import("@/components/workplane/TopActionPanel");
+  await import("@/lib/lylProject");
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "requestAnimationFrame", "cancelAnimationFrame", "requestIdleCallback", "cancelIdleCallback", "Date"] });
+});
+afterAll(() => {
+  vi.useRealTimers();
+  globalThis.fetch = saved.fetch;
+  window.matchMedia = saved.matchMedia;
+});
+beforeEach(async () => {
+  Element.prototype.scrollTo ??= () => {};
+  window.matchMedia = ((media: string) => ({ matches: false, media, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })) as never;
+  HTMLCanvasElement.prototype.getContext = (() => null) as never;
+  URL.createObjectURL ??= () => "blob:test";
+  URL.revokeObjectURL ??= () => {};
+  Object.defineProperty(window, "indexedDB", { configurable: true, value: { open: () => { throw new Error("none here"); }, databases: async () => [] } });
+  globalThis.fetch = answer as typeof fetch;
+  window.localStorage.clear();
+  window.localStorage.setItem(LEGACY_PROJECT_SHAPES_MIGRATED_KEY, "1");
+  window.history.replaceState(null, "", "/");
+  (window as unknown as { layerlingCaptureCanvasAsync: () => Promise<string> }).layerlingCaptureCanvasAsync = async () => PICTURE;
+  Object.assign(server, { bytes: new Uint8Array(), revision: 1, fileName: "Part.lyl", uploads: [], hold: null });
+  Object.assign(seen, { view: null, panel: null, refuses: false, holdWrites: null, waiting: 0, sketch: null, sketches: [], holdRead: null });
+  seen.stored.clear();
+  await elsewhere(() => {});
+});
+afterEach(async () => {
+  await act(async () => root?.unmount());
+  host?.remove();
+  root = null;
+});
+
+describe("takeSharedProjectIntoBrowser when working copy is deleted meanwhile (gp35r-E cross-read)", () => {
+  const beside = () => [...new Set(Object.keys(localStorage).filter((key) => !key.startsWith(DELETED_DESIGN_PREFIX)).flatMap((key) => key.match(/project-[\w-]+/) ?? []))];
+  async function openedOnce() {
+    await elsewhere(() => {}, { description: "coaster" });
+    await openStartPage();
+    await openCard();
+    const [{ id }] = designs();
+    expect(readDesignDescription(id)).toBe("coaster");
+    await finish();
+    await home();
+    return id;
+  }
+  const deleteElsewhere = (id: string) => {
+    markDesignsDeleted([id]);
+    removeDesignStorage([id]);
+    seen.stored.delete(id);
+  };
+  async function clickTakeIntoBrowser() {
+    await act(async () => document.querySelector<HTMLElement>(".shared-project-card")!.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })));
+    await act(async () => button(t("dashboard.takeIntoBrowser")).click());
+    await pass(200);
+    await act(async () => button(t("dashboard.takeIntoBrowser"), document.querySelector("[role=dialog], [role=alertdialog]")!).click());
+  }
+
+  it("deleted by another tab while fetched: stores under a fresh id with its description before deleting the server file", async () => {
+    const id = await openedOnce();
+    server.hold = () => deleteElsewhere(id);
+    await clickTakeIntoBrowser();
+    await until(() => server.bytes.length === 0, "the server file removed");
+    server.hold = null;
+    await finish();
+    const local = designs().filter((design) => !design.sharedProject);
+    expect(local).toHaveLength(1);
+    expect(local[0].id).not.toBe(id);
+    expect([readDesignDescription(local[0].id), beside().includes(id), seen.stored.has(id)]).toEqual(["coaster", false, false]);
+    expect(await storedCopy(local[0].id)).toBe("a20 [] []");
+  });
+
+  it("deleted by another tab while being stored: cleans up deleted id and stores under a fresh id before deleting the server file", async () => {
+    const id = await openedOnce();
+    let release = () => {};
+    server.hold = () => { seen.waiting = 0; seen.holdWrites = new Promise((resolve) => { release = resolve; }); };
+    await clickTakeIntoBrowser();
+    await until(() => seen.holdWrites && seen.waiting > 0, "the write");
+    deleteElsewhere(id);
+    server.hold = null;
+    seen.holdWrites = null;
+    release();
+    await until(() => server.bytes.length === 0, "the server file removed");
+    await finish();
+    const local = designs().filter((design) => !design.sharedProject);
+    expect(local).toHaveLength(1);
+    expect(local[0].id).not.toBe(id);
+    expect([readDesignDescription(local[0].id), beside().includes(id), seen.stored.has(id)]).toEqual(["coaster", false, false]);
+    expect(await storedCopy(local[0].id)).toBe("a20 [] []");
+  });
+
+  it("deleted before save and browser refuses storage: leaves nothing behind and keeps the server file", async () => {
+    const id = await openedOnce();
+    server.hold = () => { deleteElsewhere(id); seen.refuses = true; };
+    await clickTakeIntoBrowser();
+    await finish();
+    server.hold = null;
+    expect(server.bytes.length).toBeGreaterThan(0);
+    expect([beside(), [...seen.stored.keys()]]).toEqual([[], []]);
+  });
+});

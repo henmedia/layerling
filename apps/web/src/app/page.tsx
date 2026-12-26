@@ -4380,9 +4380,13 @@ export default function Home() {
       const { limit, ownVersion, ownVersionTrimmed, theirs, state, merged, sides, sidesJoined, file: opened } = await joinedWithHere(existing, restored, named || undefined);
       putBack = () => dropOwnVersion(existing, ownVersion);
       if (limit) throw new Error(serverPartsLimitText(limit));
-      const writeRevision = existing ? await claimStoredWriteRevision(existing.id, now) : now;
+      // Deleted in this tab, or marked as deleted by another one.
+      const deleted = isDesignDeleted(deletedProjectIdsRef.current);
+      const writeRevision = existing && !deleted(existing.id) ? await claimStoredWriteRevision(existing.id, now) : now;
+      // If the working copy was deleted while fetching/reading the server file, bind to a fresh local id so localStorage does not drop it before DELETE.
+      const activeExisting = existing && !deleted(existing.id) ? existing : undefined;
       const project: DashboardProject = {
-        ...(existing ?? newProject(sharedProject.name, projectsRef.current.length, restored.shapes.length, null)),
+        ...(activeExisting ?? newProject(sharedProject.name, projectsRef.current.length, restored.shapes.length, null)),
         createdAt: restored.createdAt,
         updatedAt: writeRevision,
         revision: writeRevision,
@@ -4399,7 +4403,7 @@ export default function Home() {
       const entry: ProjectShapeCacheEntry = { ...state, revision: writeRevision };
       let undoSides: (() => void) | null = null;
       // Before the save, which packs these values with the design.
-      if (!existing) {
+      if (!activeExisting) {
         putBack = () => { takeBackDesignStorage(project.id); return dropOwnVersion(existing, ownVersion); };
         if (restored.view) writeDesignView(project.id, restored.view);
         if (restored.savedViews) writeSavedViews(project.id, restored.savedViews);
@@ -4408,13 +4412,27 @@ export default function Home() {
         if (restored.description) writeDesignDescription(project.id, restored.description);
         if (restored.cornerRulers) writeCornerRulers(project.id, restored.cornerRulers);
         if (restored.tapeMeasurements) writeTape(project.id, restored.tapeMeasurements);
+        if (sidesJoined) {
+          writeTape(project.id, sides.tape);
+          writeCornerRulers(project.id, sides.rulers);
+          writeDesignDrawingInfo(project.id, sides.drawing);
+        }
       } else {
         // The view stays the copy's own.
-        const { undo } = writeJoinedSides(project.id, restored, existing.sharedProject?.revision !== revision, sides, sidesJoined);
+        const { undo } = writeJoinedSides(project.id, restored, activeExisting.sharedProject?.revision !== revision, sides, sidesJoined);
         undoSides = undo;
         putBack = () => { undo(); return dropOwnVersion(existing, ownVersion); };
       }
       const saved = await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
+      if (activeExisting && deleted(project.id)) {
+        // Deleted while it was being stored: nothing of it stays, and the server file is taken anew without a working copy.
+        putBack = null;
+        beforeOpeningRef.current.delete(project.id);
+        await deleteProjectShapes(project.id).catch(() => undefined);
+        removeDesignStorage([project.id]);
+        projectsRef.current = projectsRef.current.filter((candidate) => candidate.id !== project.id);
+        return await read(live, null);
+      }
       markEntryStored(entry, saved);
       // From here on the working copy holds the file's bodies: the version of here is only in its own copy, which stays.
       putBack = async () => { undoSides?.(); };
@@ -4424,8 +4442,8 @@ export default function Home() {
         : [project, ...current], false);
       // Persist the card list before unbinding or deleting the server file: if localStorage is full, keep the server copy untouched.
       if (!storeProjectListNow()) {
-        if (existing) {
-          updateProjectsNow((current) => current.map((candidate) => (candidate.id === existing.id ? existing : candidate)), false);
+        if (activeExisting) {
+          updateProjectsNow((current) => current.map((candidate) => (candidate.id === activeExisting.id ? activeExisting : candidate)), false);
         } else {
           updateProjectsNow((current) => current.filter((candidate) => candidate.id !== project.id), false);
           await deleteProjectShapes(project.id).catch(() => undefined);
