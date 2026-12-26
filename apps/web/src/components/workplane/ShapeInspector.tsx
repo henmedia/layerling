@@ -17130,6 +17130,15 @@ export function RangeProperty({
     holdInteraction(false);
     numberInputRef.current?.blur();
   }, [targetId, holdInteraction]);
+  // An arrow key makes a card busy: the field is switched off with the focus in it and gets no blur, so the number the key
+  // set stayed over the value, after an undo too. A text half typed is left alone.
+  useEffect(() => {
+    if (!disabled || !editing || draftRef.current !== openedWithRef.current) return;
+    editingTargetRef.current = null;
+    keepSelectedRef.current = false;
+    openedWithRef.current = null;
+    setEditing(false);
+  }, [disabled, editing]);
   useLayoutEffect(() => {
     const input = numberInputRef.current;
     if (keepSelectedRef.current && input && document.activeElement === input) selectWholeValue(input);

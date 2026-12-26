@@ -235,3 +235,36 @@ describe("audit gp35-50 (6): a fresh rope pulley has no GT2 flange or hub reset 
     expect(latest.pulleyFlange).toBeCloseTo(1.5, 6);
   });
 });
+
+describe("audit gp35-50 (7): RangeProperty drops its arrow-stepped draft when disabled", () => {
+  const props = { id: "frenchCleatAngle", label: "Angle", min: 30, max: 60, step: 1, workspace: DEFAULT_WORKPLANE_WORKSPACE, onChange: vi.fn() };
+  const show = (value: number, disabled: boolean) => act(() => root!.render(createElement(inspector.RangeProperty, { ...props, value, disabled })));
+  const input = () => host!.querySelector<HTMLInputElement>('input[type="text"]')!;
+  const start = () => {
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+    show(45, false);
+    act(() => input().focus());
+  };
+
+  it("shows the undone value after ArrowUp triggers a disabled -> enabled cycle", () => {
+    start();
+    act(() => { input().dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true })); });
+    show(46, true);
+    show(46, false);
+    show(45, false);
+    expect(Number(input().value)).toBe(45);
+  });
+
+  it("keeps half-typed text across a disabled -> enabled cycle", () => {
+    start();
+    act(() => {
+      setValue(input(), "5");
+      input().dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    show(45, true);
+    show(45, false);
+    expect(input().value).toBe("5");
+  });
+});
