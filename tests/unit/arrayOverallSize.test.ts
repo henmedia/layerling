@@ -42,7 +42,7 @@ describe("the pattern window says how large the whole pattern gets (#3073)", () 
         onCancel: vi.fn(),
       }));
     });
-    return [...container.querySelectorAll(".shell-openings-summary")].map((node) => node.textContent ?? "").find((text) => text.startsWith("Overall size")) ?? null;
+    return [...container.querySelectorAll(".shell-openings-summary")].map((node) => (node.textContent ?? "").replace(/\u00a0/g, " ")).find((text) => text.startsWith("Overall size")) ?? null;
   }
 
   it.each(["row", "grid", "circle"] as const)("names width along X, length along Y and height along Z: %s", (mode) => {
@@ -51,7 +51,7 @@ describe("the pattern window says how large the whole pattern gets (#3073)", () 
 
   it("keeps the line with the buttons, which stay in view while the fields scroll", () => {
     sizeLine("grid", { x: 1, y: 2, z: 3 });
-    expect(container!.querySelector(".edge-modifier-footer .array-overall-size")?.textContent).toContain("2 mm long (Y)");
+    expect(container!.querySelector(".edge-modifier-footer .array-overall-size")?.textContent).toContain("2\u00a0mm long (Y)");
   });
 
   it("speaks the unit of the workspace", () => {

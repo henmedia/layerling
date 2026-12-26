@@ -115,6 +115,8 @@ export function ArrayPanel({
       ) : null}
     </>
   );
+  // A number and its unit stay on one line.
+  const unbroken = (length: number) => formatLengthWithUnit(length, workspace).replace(/ /g, "\u00a0");
   const help = settings.mode === "row" ? "array.helpRow" : grid ? "array.helpGrid" : pivotSet ? "array.helpCirclePivot" : "array.helpCircle";
   return (
     <MovableToolPanel className="edge-modifier-panel shell-panel array-panel" ariaLabel={title}>
@@ -397,9 +399,9 @@ export function ArrayPanel({
         {overallSize ? (
           <span className="shell-openings-summary array-overall-size">
             {t("array.overallSize", {
-              width: formatLengthWithUnit(overallSize.x, workspace),
-              length: formatLengthWithUnit(overallSize.y, workspace),
-              height: formatLengthWithUnit(overallSize.z, workspace),
+              width: unbroken(overallSize.x),
+              length: unbroken(overallSize.y),
+              height: unbroken(overallSize.z),
             })}
           </span>
         ) : null}
