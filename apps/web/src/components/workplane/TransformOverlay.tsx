@@ -351,7 +351,13 @@ export function TransformOverlay({
     heldPointerUsers > 0 ? (id) => heldPointerIds.has(id) : undefined,
   );
   const beginTransform = (...[kind, key, event]: Parameters<typeof onBeginTransform>) => {
-    onBeginTransform(kind, key, event);
+    try {
+      onBeginTransform(kind, key, event);
+    } catch (error) {
+      // No drag begins where the kernel breaks on the middle to turn about: let go beside the handle, nothing would take the frame off its field.
+      setLinkedFields("drag", []);
+      throw error;
+    }
     // The viewport takes the press (and prevents its default) only when a drag begins.
     if (event.defaultPrevented) dragPointerRef.current = { pointerId: event.pointerId, buttonBit: dragButtonBit(event) };
   };
