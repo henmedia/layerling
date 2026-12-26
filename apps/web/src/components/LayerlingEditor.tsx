@@ -33175,6 +33175,9 @@ export function LayerlingEditor({
             setMirrorPreviewAxis(null);
             closeClearanceCheck();
             closeLayerCheck();
+          } else {
+            if (sketchCruisePrimitiveRef.current) setNotice("");
+            setSketchCruisePrimitive(null);
           }
           setWorkplaneMode(false);
           setTopPanel(null);

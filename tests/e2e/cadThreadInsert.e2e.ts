@@ -1,5 +1,5 @@
-import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
 import type { CadModifierMeshPart, CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
@@ -14,7 +14,12 @@ import type { WorkplaneShape } from "@/types/layerling";
  * a ring of short strips) and the body must lose exactly the volume of the bore, no more and no less.
  */
 
-const occtDir = dirname(fileURLToPath(import.meta.resolve("occt-wasm")));
+// Hoisted, as the mocks below are: the imports above reach the CAD modules themselves.
+const { occtDir } = await vi.hoisted(async () => {
+  const { dirname: folder } = await import("node:path");
+  const { fileURLToPath: path } = await import("node:url");
+  return { occtDir: folder(path(import.meta.resolve("occt-wasm"))) };
+});
 
 vi.mock("@/lib/cadModifierRuntime", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/cadModifierRuntime")>()),
