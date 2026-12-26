@@ -329,7 +329,7 @@ Butang tersebut menghidupkan lejang semasa ia membuka tetingkap, jadi tanda sema
 - **Garisan terbuka** menjadi jalur, berpusat pada garisan tersebut. {{ui:sketch.strokeCap}} menetapkan rupa hujungnya: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (lebih panjang separuh lebar) atau {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} terpakai kepada kedua-duanya: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} atau {{ui:sketch.strokeJoin.bevel}}.
 
-Lakaran mengekalkan garisan yang dilukis. Bukanya semula dan anda terus mengubah garisan dan lejang; nyahtandakan kotak tersebut dan kawasan itu dibina semula. Lengkung dipecahkan kepada bahagian lurus yang pendek untuk tujuan ini.
+Lakaran mengekalkan garisan yang dilukis. Bukanya semula dan anda terus mengubah garisan dan lejang; nyahtandakan kotak tersebut dan kawasan itu dibina semula. Pada garis luar tertutup, lengkung biasanya kekal sebagai lengkung sebenar; pada garisan terbuka, dengan bucu serong atau dalam putaran, ia dipecahkan kepada bahagian lurus yang pendek.
 
 Dalam putaran, lejang ialah dinding nipis: lukis dinding pasu atau cawan sebagai **satu garisan terbuka** di sebelah kiri paksi, tandakan {{ui:sketch.stroke}} dan tetapkan lebarnya, dan putaran akan memusingkan jalur itu. Apa yang merentasi paksi akan dipotong di situ.
 

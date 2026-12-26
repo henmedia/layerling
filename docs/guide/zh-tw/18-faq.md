@@ -90,7 +90,7 @@ layerling 只能看到「檔案」App 顯示的內容，因為 iPad 上的檔案
 
 ### 有可以下載的應用程式嗎？
 
-layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，沒有網路也能啟動。沒有需要下載的安裝程式，也不會有適用於 Windows、macOS、iOS、iPadOS、Linux 或其他任何系統的安裝程式：瀏覽器版本已經幾乎能在所有平台上執行，為每個系統製作的版本每次更新都要重新建置，還要花錢，而且 Apple 裝置的應用程式只能在 Apple 裝置上建置。這樣的版本在效能、安全或其他方面都不會帶來任何好處，反而恰恰相反：它們只會帶來額外的負擔，因為每個版本都得自帶一個網頁伺服器。正版只在 layerling.com。**不要從任何其他網站下載或執行任何系統的「layerling」安裝程式：** 它並非來自 layerling，可能含有惡意軟體。為了安全，請一律只從 layerling.com 取得 layerling。如果要執行自己的副本，有 Windows 快速開始方式和 Docker 映像。
+layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，沒有網路也能啟動。沒有需要下載的安裝程式，也不會有適用於 Windows、macOS、iOS、iPadOS、Linux 或其他任何系統的安裝程式：瀏覽器版本已經幾乎能在所有平台上執行，為每個系統製作的版本每次更新都要重新建置，還要花錢，而且 Apple 裝置的應用程式只能在 Apple 裝置上建置。這樣的版本在效能、安全或其他方面都不會帶來任何好處，反而恰恰相反：它們只會帶來額外的負擔，因為每個版本都得自帶一個網頁伺服器。正版只在 layerling.com。**不要從任何其他網站下載或執行任何系統的「layerling」安裝程式：** 它並非來自 layerling，可能含有惡意軟體。為了安全，請一律只從 layerling.com 取得 layerling。如果要執行自己的副本，有 Windows 快速上手、Mac 快速上手和 Docker 映像。
 
 更多：[安裝為應用程式](chapter:offline-and-install#installing-as-an-app)和[自行執行](chapter:offline-and-install#running-it-yourself)
 
@@ -314,7 +314,7 @@ SVG 匯入後是一個高 4 mm 的草圖實體，它的點可以在草圖模式�
 
 ### 如何把盒子或平板的角做成圓角？
 
-做新零件時，從{{ui:library.section.basic}}中選{{ui:shape.roundedBox}}，而不是{{ui:shape.box}}。在它的屬性裡用{{ui:prop.cornerFillet}}，或拖動模型上的圓點，設定四個垂直角的半徑；改變尺寸時它們仍保持圓形。{{ui:prop.topBottomFillet}}還會把頂部和底部的邊做成圓角；做平板時保持為 0。對於已有的實體，選取它，點擊{{ui:editor.tool.fillet}}，再點{{ui:edge.verticalEdges}}，設定大小後點擊{{ui:edge.apply}}。
+做新零件時，從{{ui:library.section.basic}}中選{{ui:shape.roundedBox}}，或選{{ui:shape.box}}——一經倒圓它就會變成圓角長方體。在屬性裡用{{ui:prop.cornerFillet}}，或拖動模型上的圓點，設定四個垂直角的半徑；改變尺寸時它們仍保持圓形。{{ui:prop.topBottomFillet}}還會把頂部和底部的邊做成圓角；做平板時保持為 0。對於已有的實體，選取它，點擊{{ui:editor.tool.fillet}}，再點{{ui:edge.verticalEdges}}，設定大小後點擊{{ui:edge.apply}}。
 
 更多：[為邊做倒角與圓角](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
@@ -446,7 +446,7 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 ### 如何選擇分割時哪一半帶凸銷？
 
-使用 {{ui:split.connectors.plugs}}、{{ui:split.connectors.lip}} 和 {{ui:split.connectors.dovetail}} 時，凸銷、止口或榫舌始終位於切割平面箭頭後方的一半（負側），孔、凹槽或榫槽則位於箭頭指向的一半（正側）。點擊 {{ui:split.title}} 視窗中的 {{ui:split.swapSides}}，即可原地將平面翻轉 180°——在不移動切面的情況下互換兩半的角色。燕尾榫在某一刀中，如果帶減號的那一半比帶加號的那一半能容納更多凹槽（例如零件只在切口一側加厚），會自動互換兩半的角色，這樣每一刀都能保留它的榫舌。
+使用 {{ui:split.connectors.plugs}}、{{ui:split.connectors.lip}}、{{ui:split.connectors.dovetail}} 和 {{ui:split.connectors.snaps}} 時，凸銷、止口、榫舌或夾持片始終位於切割平面箭頭後方的一半（負側），孔、凹槽、榫槽或插槽則位於箭頭指向的一半（正側）。點擊 {{ui:split.title}} 視窗中的 {{ui:split.swapSides}}，即可原地將平面翻轉 180°——在不移動切面的情況下互換兩半的角色。燕尾榫在某一刀中，如果帶減號的那一半比帶加號的那一半能容納更多凹槽（例如零件只在切口一側加厚），會自動互換兩半的角色，這樣每一刀都能保留它的榫舌。
 
 更多：[分割](chapter:solids-and-holes#splitting)
 
@@ -496,7 +496,7 @@ STL 檔案不帶單位，只有數字。layerling 以公釐寫入。若某個程
 
 ### 3MF 在切片軟體裡只開在一塊板上。怎樣讓每個零件各占一塊板？
 
-layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同專案設定一起讀取 3MF 裡的板，而這些設定會取代你自己的印表機、線材和製程設定檔，所以匯出時不寫入。開啟檔案後在切片軟體裡按 **Arrange**（A）：占滿大部分列印平台的零件會一板放一個。或者在匯出的{{ui:export.plates}}下選擇{{ui:export.platesEach}}：得到一個 ZIP，每塊板一個 3MF。
+layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同專案設定一起讀取 3MF 裡的板，而這些設定會取代你自己的印表機、線材和製程設定檔，所以匯出時不寫入。開啟檔案後在切片軟體裡按 **Arrange**（A）：占滿大部分列印平台的零件會一板放一個。或者在匯出的{{ui:export.plates}}下選擇{{ui:export.platesEach}}：得到一個 ZIP，每塊板一個 3MF；使用{{ui:export.saveToShared}}時則在伺服器資料夾中產生各個單獨檔案。
 
 更多：[匯出](chapter:files-and-saving#exporting)
 

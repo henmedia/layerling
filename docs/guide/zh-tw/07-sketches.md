@@ -329,7 +329,7 @@ X 和 Y 欄位顯示選取範圍中心的位置，以你設定的單位計，從
 - **開放線條**會變成一條條帶，以線為中心。{{ui:sketch.strokeCap}} 決定端點樣式：{{ui:sketch.strokeCap.flat}}、{{ui:sketch.strokeCap.square}}（長出半個寬度）或 {{ui:sketch.strokeCap.round}}。
 - {{ui:sketch.strokeJoin}} 對兩者都適用：{{ui:sketch.strokeJoin.miter}}、{{ui:sketch.strokeJoin.round}} 或 {{ui:sketch.strokeJoin.bevel}}。
 
-草圖會保留畫出的線。再次開啟後，可以繼續修改線條和描邊；取消勾選，區域就會重新建構。曲線會為此拆成短的直線段。
+草圖會保留畫出的線。再次開啟後，可以繼續修改線條和描邊；取消勾選，區域就會重新建構。在封閉輪廓上，曲線通常會保持真正的曲線；在開放線條上、帶倒稜角或在旋轉中，曲線會拆成短的直線段。
 
 在旋轉中，描邊是一層薄壁：把花瓶或杯子的壁，畫成軸左側的**一條開放線**，勾選 {{ui:sketch.stroke}} 並設定寬度，旋轉就會把這條帶子轉出來。越過軸的部分會在軸處被切掉。
 
