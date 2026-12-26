@@ -31,6 +31,7 @@ export function resizeStage(source: string, extra: Record<string, unknown>, firs
   const historyRef = { current: s.history };
   const historyIndexRef = { current: 0 };
   const dragRef = { current: false };
+  const interactionHistoryTimerRef = { current: null as number | null };
   const show = (next: WorkplaneShape[]) => { s.shapes = next; shapesRef.current = next; };
   const write = (next: WorkplaneShape[], amend: boolean) => {
     historyRef.current = [...historyRef.current.slice(0, historyIndexRef.current + (amend ? 0 : 1)), next];
@@ -53,6 +54,7 @@ export function resizeStage(source: string, extra: Record<string, unknown>, firs
   };
   const scope = () => ({
     historyViewState: null, shapes: s.shapes, projectInteractionActive: s.dragging, projectInteractionActiveRef: dragRef,
+    interactionHistoryTimerRef,
     projectInfoRef: { current: { projectId: "p" } }, projectShapesFingerprint, shapesRef, historyRef, historyIndexRef,
     historyViewStateRef: { current: null }, workspaceSettingsRef: { current: { booleanTriangleLimit: 1 } }, geometryAbortRef: { current: null },
     selectedIdsRef: { current: [] }, commitShapes, setNotice: () => undefined, t: (key: string) => key, displayShapeName: (shape: WorkplaneShape) => shape.name,
@@ -67,7 +69,16 @@ export function resizeStage(source: string, extra: Record<string, unknown>, firs
     s, names, cut, group, historyRef, historyIndexRef,
     step: (id: string, patch: Partial<WorkplaneShape>) => commitShapes(edit(id, patch), null, null, null),
     move: (id: string, patch: Partial<WorkplaneShape>) => { s.dragging = true; dragRef.current = true; render(); show(edit(id, patch)); render(); },
-    letGo: () => { dragRef.current = false; s.dragging = false; setTimeout(() => write(s.shapes, false), 0); render(); },
+    letGo: (commit = true) => {
+      dragRef.current = false;
+      s.dragging = false;
+      interactionHistoryTimerRef.current = 1;
+      setTimeout(() => {
+        interactionHistoryTimerRef.current = null;
+        if (commit) write(s.shapes, false);
+      }, 0);
+      render();
+    },
     goTo: (index: number) => { historyIndexRef.current = index; show(historyRef.current[index]); render(); },
     /** The width the group's body was built at. */
     builtAt: () => group().groupedBaseWidth,

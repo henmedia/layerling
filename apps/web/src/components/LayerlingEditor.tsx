@@ -18568,7 +18568,8 @@ export function LayerlingEditor({
       const sizes = new Map(shapes.map((shape) => [shape.id, recutKey(shape)]));
       tried.forEach((key, id) => { if (sizes.get(id) !== key) tried.delete(id); });
     }
-    if (historyIndexRef.current !== historyRef.current.length - 1) return;
+    const dragSettling = interactionHistoryTimerRef.current !== null;
+    if (!dragSettling && historyIndexRef.current !== historyRef.current.length - 1) return;
     const pending = shapes.filter((shape) => tried.get(shape.id) !== recutKey(shape) && groupNeedsThreadRecut(shape));
     if (pending.length === 0) return;
     pending.forEach((shape) => tried.set(shape.id, recutKey(shape)));
@@ -18577,6 +18578,22 @@ export function LayerlingEditor({
     void (async () => {
       // A drag writes its step just after it ends: the cut finishes that step, not the one before it.
       await new Promise((resolve) => window.setTimeout(resolve, 0));
+      if (
+        projectInfoRef.current.projectId !== sourceProjectId
+        || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint
+        || historyViewStateRef.current
+        || historyIndexRef.current !== historyRef.current.length - 1
+      ) {
+        pending.forEach((shape) => { if (tried.get(shape.id) === recutKey(shape)) tried.delete(shape.id); });
+        if (
+          projectInfoRef.current.projectId === sourceProjectId
+          && !historyViewStateRef.current
+          && historyIndexRef.current === historyRef.current.length - 1
+        ) {
+          setThreadRecutRound((round) => round + 1);
+        }
+        return;
+      }
       const replacements = new Map<string, WorkplaneShape>();
       for (const shape of pending) {
         // A stretched group with a thread inside it is cut again first, so its tapped hole stays round too.
@@ -20247,6 +20264,17 @@ export function LayerlingEditor({
     const run = (async () => {
       // A drag writes its step just after it ends: the rebuild finishes that step, not the one before it.
       await new Promise((resolve) => window.setTimeout(resolve, 0));
+      if (
+        projectInfoRef.current.projectId !== sourceProjectId
+        || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint
+        || historyViewStateRef.current
+        || historyIndexRef.current !== historyRef.current.length - 1
+      ) {
+        overtaken = projectInfoRef.current.projectId === sourceProjectId
+          && !historyViewStateRef.current
+          && historyIndexRef.current === historyRef.current.length - 1;
+        return;
+      }
       const replacements = new Map<string, WorkplaneShape>();
       let failure = "";
       let mergeWarning = "";
@@ -20408,6 +20436,16 @@ export function LayerlingEditor({
     const run = (async () => {
       // A drag writes its step just after it ends: the labels finish that step, not the one before it.
       await new Promise((resolve) => window.setTimeout(resolve, 0));
+      if (
+        projectInfoRef.current.projectId !== sourceProjectId
+        || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint
+        || historyViewStateRef.current
+        || openGroupsRef.current.length
+        || historyIndexRef.current !== historyRef.current.length - 1
+      ) {
+        if (historyIndexRef.current !== historyRef.current.length - 1) settle();
+        return null;
+      }
       try {
         const built = await Promise.all(changed.map(({ bin }) => gridfinitySwapLabelPlates(bin)));
         if (
@@ -20458,8 +20496,9 @@ export function LayerlingEditor({
     const seen = keptPartsSeenRef.current;
     const projectId = projectInfoRef.current.projectId;
     const before = seen.projectId === projectId ? seen.shapes : new Map<string, WorkplaneShape>();
+    const dragSettling = interactionHistoryTimerRef.current !== null;
     keptPartsSeenRef.current = { projectId, shapes: new Map(shapes.map((shape) => [shape.id, shape])) };
-    if (historyIndexRef.current !== historyRef.current.length - 1) {
+    if (!dragSettling && historyIndexRef.current !== historyRef.current.length - 1) {
       // Undo brings states back that no run is to catch up with.
       gridfinityLabelBaselinesRef.current.clear();
       return;
