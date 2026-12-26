@@ -229,16 +229,17 @@ export function qrOutlines(matrix: readonly (readonly boolean[])[], bridge = QR_
     let edge: Edge | undefined = first;
     let previous: { dx: number; dy: number } | null = null;
     while (edge && !used[edge.id]) {
-      used[edge.id] = 1;
-      const direction = { dx: Math.sign(edge.bx - edge.ax), dy: Math.sign(edge.by - edge.ay) };
+      const current: Edge = edge;
+      used[current.id] = 1;
+      const direction: { dx: number; dy: number } = { dx: Math.sign(current.bx - current.ax), dy: Math.sign(current.by - current.ay) };
       // Only the corners stay: a straight run of fine edges is one side.
-      if (!previous || previous.dx !== direction.dx || previous.dy !== direction.dy) corners.push({ x: lines[edge.ax], y: lines[edge.ay] });
+      if (!previous || previous.dx !== direction.dx || previous.dy !== direction.dy) corners.push({ x: lines[current.ax], y: lines[current.ay] });
       previous = direction;
-      const candidates = outgoing.get(edge.to)?.filter((candidate) => !used[candidate.id]) ?? [];
+      const candidates: Edge[] = outgoing.get(current.to)?.filter((candidate: Edge) => !used[candidate.id]) ?? [];
       // At a diagonal touch without a bridge, turn right (in y down) to stay on the filled module's loop.
       edge = candidates.length <= 1
         ? candidates[0]
-        : candidates.find((candidate) => Math.sign(candidate.bx - candidate.ax) === -direction.dy && Math.sign(candidate.by - candidate.ay) === direction.dx) ?? candidates[0];
+        : candidates.find((candidate: Edge): boolean => Math.sign(candidate.bx - candidate.ax) === -direction.dy && Math.sign(candidate.by - candidate.ay) === direction.dx) ?? candidates[0];
     }
     // The walk began in the middle of a side when its first corner is no corner at all.
     if (corners.length >= 2 && previous) {
