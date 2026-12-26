@@ -93,7 +93,8 @@ export function wallThicknessAt(body: THREE.Object3D, point: THREE.Vector3, outw
   collect(farHits, (hit) => reach - hit.distance, true);
   if (inwardHits.length) collect(inwardHits, (hit) => hit.distance - SAME_FACE, false);
 
-  if (!nearestFallback && !raw.length) return null;
+  const fallback = nearestFallback as { depth: number; point: THREE.Vector3 } | null;
+  if (!fallback && !raw.length) return null;
 
   // Merge duplicate hits of the same mesh, depth and direction (e.g. a ray along a shared triangle edge, or seen by both rays).
   raw.sort((a, b) => a.depth - b.depth);
@@ -137,5 +138,5 @@ export function wallThicknessAt(body: THREE.Object3D, point: THREE.Vector3, outw
     index = end;
   }
 
-  return nearestFallback ? { exit: nearestFallback.point.clone(), thickness: nearestFallback.depth } : null;
+  return fallback ? { exit: fallback.point.clone(), thickness: fallback.depth } : null;
 }
