@@ -54,7 +54,8 @@ export function withStoredThumbnails<T extends ListedProject>(projects: T[], thu
  * removing it first frees nothing a replacing write would not free anyway, and left nothing at all when the
  * write failed after it.
  */
-export function writeProjectList(storage: Pick<Storage, "setItem">, key: string, serialized: string): boolean {
+export function writeProjectList(storage: Pick<Storage, "setItem"> | null | undefined, key: string, serialized: string): boolean {
+  if (!storage) return false;
   try {
     storage.setItem(key, serialized);
     return true;

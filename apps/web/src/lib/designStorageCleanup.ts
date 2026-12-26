@@ -17,23 +17,41 @@ export const PER_DESIGN_STORAGE_PREFIXES = [
   "layerling.workspaceDefault.",
 ] as const;
 
+function safeStorage(): Storage | null {
+  try {
+    return typeof window !== "undefined" ? window.localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
 /** What stands beside a design, by its key; not what is known of its server file. */
-export function designStorageValues(projectId: string, storage: Pick<Storage, "getItem"> = window.localStorage) {
-  return new Map(PER_DESIGN_STORAGE_PREFIXES.filter((prefix) => prefix !== "layerling.serverBase.").map((prefix): [string, string | null] => [prefix + projectId, storage.getItem(prefix + projectId)]));
+export function designStorageValues(projectId: string, storage?: Pick<Storage, "getItem"> | null) {
+  const target = storage === undefined ? safeStorage() : storage;
+  if (!target) return new Map<string, string | null>();
+  return new Map(PER_DESIGN_STORAGE_PREFIXES.filter((prefix) => prefix !== "layerling.serverBase.").map((prefix): [string, string | null] => {
+    try {
+      return [prefix + projectId, target.getItem(prefix + projectId)];
+    } catch {
+      return [prefix + projectId, null];
+    }
+  }));
 }
 
 /**
  * Puts back what stood there `before`, where it is still what was `written` over it. `as`: beside this design instead.
  * First what gets shorter, so that all of it fits where it did; one the browser refuses does not hold up the others.
  */
-export function writeDesignStorageValues(before: Map<string, string | null>, { written, from, as }: { written?: Map<string, string | null>; from?: string; as?: string }, storage: Pick<Storage, "getItem" | "setItem" | "removeItem"> = window.localStorage) {
+export function writeDesignStorageValues(before: Map<string, string | null>, { written, from, as }: { written?: Map<string, string | null>; from?: string; as?: string }, storage?: Pick<Storage, "getItem" | "setItem" | "removeItem"> | null) {
+  const target = storage === undefined ? safeStorage() : storage;
+  if (!target) return;
   const grows = ([name, value]: [string, string | null]) => (value?.length ?? 0) - (written?.get(name)?.length ?? 0);
   for (const [name, value] of [...before].sort((first, second) => grows(first) - grows(second))) {
     const key = from && as ? name.slice(0, name.length - from.length) + as : name;
-    if (written && (written.get(name) === value || storage.getItem(key) !== written.get(name))) continue;
     try {
-      if (value === null) storage.removeItem(key);
-      else storage.setItem(key, value);
+      if (written && (written.get(name) === value || target.getItem(key) !== written.get(name))) continue;
+      if (value === null) target.removeItem(key);
+      else target.setItem(key, value);
     } catch {
       // As with every other write of these: the design itself is not held up by it.
     }

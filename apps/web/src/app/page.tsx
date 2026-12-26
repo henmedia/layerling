@@ -680,12 +680,21 @@ function projectShapeSaveContext(project: Pick<DashboardProject, "name" | "creat
   };
 }
 
+function safeIndexedDb(): IDBFactory | null {
+  try {
+    return typeof window !== "undefined" ? (window.indexedDB ?? null) : null;
+  } catch {
+    return null;
+  }
+}
+
 function openProjectShapesConnection() {
-  if (typeof window === "undefined" || !window.indexedDB) {
+  const idb = safeIndexedDb();
+  if (!idb) {
     return Promise.reject<IDBDatabase>(new Error("Project shape storage is unavailable"));
   }
   // A storage that can still be raised asks the other tabs in the background; until the answer is in, it is used as it stands.
-  return openProjectShapesDatabase(window.indexedDB, sessionRaisePolicy());
+  return openProjectShapesDatabase(idb, sessionRaisePolicy());
 }
 
 /**
@@ -696,7 +705,8 @@ function openProjectShapesConnection() {
 let projectShapesMigration: Promise<unknown> | null = null;
 
 async function openProjectShapesDb() {
-  if (typeof window !== "undefined" && window.indexedDB) {
+  const idb = safeIndexedDb();
+  if (idb) {
     let migratedBefore = false;
     try {
       migratedBefore = window.localStorage.getItem(LEGACY_PROJECT_SHAPES_MIGRATED_KEY) !== null;
@@ -704,7 +714,7 @@ async function openProjectShapesDb() {
       // Without localStorage, fall back to running once per session.
     }
     if (!migratedBefore) {
-      projectShapesMigration ??= migrateLegacyProjectShapes(window.indexedDB, openProjectShapesConnection, [
+      projectShapesMigration ??= migrateLegacyProjectShapes(idb, openProjectShapesConnection, [
         PROJECT_SHAPES_STORE_NAME,
         PROJECT_SHAPE_RESOURCES_STORE_NAME,
       ]).then(() => {
@@ -2164,7 +2174,7 @@ export default function Home() {
       updateProjectsNow((list) => withDesignsOfOtherTabs(list, storageProjects));
     }
     if (sameListBesidesTimes(projectsJsonRef.current, serialized)) return true;
-    if (!writeProjectList(window.localStorage, PROJECTS_STORAGE_KEY, serialized)) {
+    if (!writeProjectList(safeLocalStorage(), PROJECTS_STORAGE_KEY, serialized)) {
       listNotStored();
       return false;
     }
@@ -2540,7 +2550,7 @@ export default function Home() {
     const params = new URLSearchParams(window.location.search);
     const requestedProjectId = params.get("project");
     const requestedProject = requestedProjectId ? storedProjects.find((project) => project.id === requestedProjectId) : undefined;
-    if (params.get("editor") === "1" && requestedProject && takeUnfinishedOpening(window.localStorage, requestedProject.id)) {
+    if (params.get("editor") === "1" && requestedProject && takeUnfinishedOpening(safeLocalStorage(), requestedProject.id)) {
       // The last opening of this design never finished, most likely the browser ran out of memory:
       // reopening it straight away would crash the page again, so the start page comes first (#1157).
       const name = requestedProject.name;
@@ -2636,7 +2646,7 @@ export default function Home() {
     }
     // A list that does not fit leaves the one before it in place (#656). The browser's own text
     // ("QuotaExceededError ... exceeded the quota") helps nobody.
-    if (!writeProjectList(window.localStorage, PROJECTS_STORAGE_KEY, serialized)) {
+    if (!writeProjectList(safeLocalStorage(), PROJECTS_STORAGE_KEY, serialized)) {
       listNotStored();
       setDashboardNotice(t("notice.projectListSaveFailed"));
       return;
@@ -2816,7 +2826,7 @@ export default function Home() {
 
     let canceled = false;
     // Taken away once the design has opened; still there after a crash, it keeps a reload from opening it again (#1157).
-    markDesignOpening(window.localStorage, activeProjectId);
+    markDesignOpening(safeLocalStorage(), activeProjectId);
     const serverParts = serverPartsOf(activeProjectId);
     const known = activeProject.sharedProject !== undefined && serverParts.recorded();
     const mayBeOnlyHere = cached !== undefined && activeProject.sharedProject !== undefined && isOnlyHere(activeProjectId);
@@ -2849,7 +2859,7 @@ export default function Home() {
         // lost, and a second opening does not start it empty over them (Antigravity, round 22).
         const legacy = record ? undefined : legacyShapesPendingRef.current[activeProjectId];
         if (legacy) {
-          window.setTimeout(() => clearDesignOpening(window.localStorage, activeProjectId), DESIGN_OPENED_AFTER_MS);
+          window.setTimeout(() => clearDesignOpening(safeLocalStorage(), activeProjectId), DESIGN_OPENED_AFTER_MS);
           const legacyEntry = projectShapeCacheEntry(Math.max(legacy.revision, activeProject.revision ?? 0, 1), legacy.shapes);
           projectShapesByIdRef.current = { ...projectShapesByIdRef.current, [activeProjectId]: legacyEntry };
           setProjectShapesById((current) => (current[activeProjectId] ? current : { ...current, [activeProjectId]: legacyEntry }));
@@ -2870,7 +2880,7 @@ export default function Home() {
         // greet the next opening with "did not open last time" and clear the mark of a design opened meanwhile.
         if (!record && activeProject.shapes > 0 && !projectShapesByIdRef.current[activeProjectId]
           && !contentMissingShownRef.current.has(activeProjectId)) {
-          clearDesignOpening(window.localStorage, activeProjectId);
+          clearDesignOpening(safeLocalStorage(), activeProjectId);
           contentMissingShownRef.current.add(activeProjectId);
           setDashboardNotice(t("notice.designContentMissing", { name: activeProject.name }));
           setActiveProjectId(null);
@@ -2881,7 +2891,7 @@ export default function Home() {
           window.history.replaceState(null, "", "/");
           return;
         }
-        window.setTimeout(() => clearDesignOpening(window.localStorage, activeProjectId), DESIGN_OPENED_AFTER_MS);
+        window.setTimeout(() => clearDesignOpening(safeLocalStorage(), activeProjectId), DESIGN_OPENED_AFTER_MS);
         // Stored by a newer layerling in this browser and opened by an older one, say after the server went back a version.
         if (record && "savedWithNewerVersion" in record) warnOfNewerDesign(activeProject.name, record.savedWithNewerVersion);
         const loadedRevision = record?.revision ?? 0;
@@ -2931,7 +2941,7 @@ export default function Home() {
       })
       .catch((error) => {
         // A design that could not be read did not crash the page.
-        clearDesignOpening(window.localStorage, activeProjectId);
+        clearDesignOpening(safeLocalStorage(), activeProjectId);
         if (canceled) return;
         // Live editor changes that came in while the read was pending stay as they are.
         if (projectShapesByIdRef.current[activeProjectId]) {
@@ -5655,7 +5665,7 @@ export default function Home() {
     try {
       // A save still writing on the way out would bring the old history back over the cut one.
       await settledProjectSaves(projectShapeSaveQueuesRef.current, projectId);
-      markDesignOpening(window.localStorage, projectId);
+      markDesignOpening(safeLocalStorage(), projectId);
       const stored = await loadProjectShapes(projectId, { currentStateOnly: true });
       if (!stored) throw new Error(t("notice.projectShapesLoadFailed"));
       // A package comes back with one entry already; an older record still carries its whole history.
@@ -5671,9 +5681,9 @@ export default function Home() {
       setProjectShapesById((existing) => ({ ...existing, [projectId]: entry }));
       setDashboardNotice("");
       openEditor(projectId);
-      window.setTimeout(() => clearDesignOpening(window.localStorage, projectId), DESIGN_OPENED_AFTER_MS);
+      window.setTimeout(() => clearDesignOpening(safeLocalStorage(), projectId), DESIGN_OPENED_AFTER_MS);
     } catch (error) {
-      clearDesignOpening(window.localStorage, projectId);
+      clearDesignOpening(safeLocalStorage(), projectId);
       setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.openWithoutHistoryFailed"));
     }
   };

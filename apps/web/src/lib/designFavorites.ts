@@ -88,8 +88,16 @@ export function normalizeDesignFavorites(raw: unknown): DesignFavorites {
   return { browser, server };
 }
 
+function safeBrowserStorage(): Storage | null {
+  try {
+    return typeof window !== "undefined" ? window.localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
 export function readDesignFavorites(storage?: Pick<Storage, "getItem"> | null): DesignFavorites {
-  const store = storage === undefined ? (typeof window !== "undefined" ? window.localStorage : null) : storage;
+  const store = storage === undefined ? safeBrowserStorage() : storage;
   if (!store) return emptyDesignFavorites();
   try {
     const raw = store.getItem(DESIGN_FAVORITES_STORAGE_KEY);
@@ -101,7 +109,7 @@ export function readDesignFavorites(storage?: Pick<Storage, "getItem"> | null): 
 }
 
 export function writeDesignFavorites(favorites: DesignFavorites, storage?: Pick<Storage, "setItem"> | null): void {
-  const store = storage === undefined ? (typeof window !== "undefined" ? window.localStorage : null) : storage;
+  const store = storage === undefined ? safeBrowserStorage() : storage;
   if (!store) return;
   try {
     store.setItem(DESIGN_FAVORITES_STORAGE_KEY, JSON.stringify(favorites));
