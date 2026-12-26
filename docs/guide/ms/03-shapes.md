@@ -27,7 +27,7 @@ Apa yang ditawarkan oleh pustaka:
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (rod berulir, skru, nat dan lubang berulir), {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} di bawah skru kepala benam, {{ui:shape.hinge}} cetak di tempat, {{ui:shape.foldingHandle}} (pemegang bawaan yang boleh dilipat rata, dicetak di tempat), {{ui:shape.dovetail}} dan {{ui:shape.pipeClamp}}. Lanjut dalam [Ulir dan mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} untuk sisipan terbenam haba dan skru swaulir, {{ui:shape.snapFit}} bersama penguncinya, {{ui:shape.latch}} dan {{ui:shape.rib}} atau sesiku penguat. Lanjut dalam [Ulir dan mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} dan {{ui:shape.bearing}}.
-- **{{ui:library.section.systems}}:** bekas dan plat tapak {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, iaitu komputer papan tunggal mengikut saiz sebenar untuk membina bekas di sekelilingnya, {{ui:shape.fan}}, penghembus jejarian dan kipas paksi yang lubang skru dan bukaan udaranya boleh menembusi dinding, {{ui:shape.vesaPlate75}}, serta {{ui:shape.energyChain}}.
+- **{{ui:library.section.systems}}:** bekas dan plat tapak {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, iaitu komputer papan tunggal mengikut saiz sebenar untuk membina bekas di sekelilingnya, {{ui:shape.fan}}, penghembus jejarian dan kipas paksi yang lubang skru dan bukaan udaranya boleh menembusi dinding, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}}, serta {{ui:shape.marbleTrack}} untuk litar guli.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} dan {{ui:shape.skadisBoard}} untuk papan berlubang dengan slot 5 × 15 mm pada grid 40 mm, serta {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} dan {{ui:shape.skadisSnapPeg}}, serta {{ui:shape.frenchCleat}} untuk mana-mana dinding. Lanjut dalam [Ulir dan mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, juga sepanjang lengkok bulatan atau lengkung anda sendiri, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} dan {{ui:shape.qrCode}}. Lanjut dalam [Teks](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} untuk cengkaman, {{ui:shape.patties}}, iaitu plat bercorak untuk stensil dan cop, serta {{ui:shape.pictureFrame}}.
@@ -558,3 +558,19 @@ Setiap profil ialah jasad tepat: anda boleh membulatkan dan menyerongkan tepinya
 Ia jasad tepat: anda boleh mengosongkannya, menggunakannya sebagai lubang dan membulatkan tepinya, dan eksport STEP menulisnya begitu.
 
 ![Empat silinder boleh bentuk: kubah, piring, gelang dan yang berbentuk kacang.](shot:shaped-cylinder)
+
+## Landasan guli
+
+{{ui:shape.marbleTrack}} di bawah {{ui:library.section.systems}} ialah kepingan landasan untuk litar guli. {{ui:marbleTrack.type}} boleh dipilih antara {{ui:marbleTrack.straight}} dan {{ui:marbleTrack.curve}}; lengkung yang melebihi 360° menjadi pilin. Cetak beberapa keping dan sambungkannya.
+
+- {{ui:marbleTrack.slope}} ialah kadar landasan menurun, sekata dari awal hingga akhir: 6 % ialah 6 mm bagi setiap 100 mm. Baris di bawahnya menunjukkan jumlah penurunan dari satu hujung ke hujung yang lain. Pilin dibina cukup curam supaya guli dapat lalu di bawah pusingan di atasnya.
+- {{ui:marbleTrack.floor}}: {{ui:marbleTrack.round}} untuk guli, {{ui:marbleTrack.flat}} untuk kereta kecil. Untuk kereta, taip lebarnya dalam {{ui:marbleTrack.marble}}.
+- {{ui:marbleTrack.marble}}, {{ui:marbleTrack.play}} dan {{ui:marbleTrack.wall}} menentukan keratan rentas. Keratan ini tegak di kedua-dua hujung walau apa pun kecerunannya, jadi semua kepingan dengan tiga nilai yang sama padan antara satu sama lain, sama ada lurus atau lengkung, bulat atau rata.
+- {{ui:marbleTrack.pinHole}} ialah dua lubang di setiap hujung. Masukkan potongan pendek filamen 1.75 mm ke dalamnya untuk menyambung dua landasan; baris di bawah tetapan ini menunjukkan kedalaman lubang. Jika pencetak anda menghasilkan lubang kecil yang ketat, besarkan sedikit.
+- {{ui:marbleTrack.solid}} mengisi ruang di bawah landasan supaya boleh dicetak tanpa sokongan. Tetapan ini boleh dihidupkan hingga 350°; pilin memerlukan sokongan.
+
+Apabila anda mengubah tetapan, hujung atas kekal di tempatnya. Ubah saiz dengan tetapan: menarik pemegang akan meregangkan landasan, lalu hujungnya tidak lagi padan dengan yang lain.
+
+Untuk membina litar dalam editor, gerakkan hujung atas kepingan seterusnya hingga bertemu hujung bawah kepingan sebelumnya, pada ketinggian yang sama. Ia jasad tepat: anda boleh membulatkan tepinya, dan eksport STEP menulisnya begitu.
+
+![Landasan guli: satu lurus dengan alur bulat, satu dengan lantai rata, satu lengkung dan satu pilin.](shot:marble-track)

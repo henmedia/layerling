@@ -27,7 +27,7 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (แกนเกลียว สกรู น็อต และรูต๊าปเกลียว), {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} สำหรับรองใต้สกรูหัวจม, {{ui:shape.hinge}} แบบพิมพ์พร้อมใช้งานทันที (print-in-place), {{ui:shape.foldingHandle}} (มือจับสำหรับหิ้วที่พับแบนได้ พิมพ์พร้อมใช้งานทันที), {{ui:shape.dovetail}} และ {{ui:shape.pipeClamp}} อ่านเพิ่มเติมได้ใน [เกลียวและกลไก](chapter:threads-and-mechanics)
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} สำหรับพุกทองเหลืองแบบให้ความร้อนและสกรูเกลียวปล่อย, {{ui:shape.snapFit}} พร้อมตัวล็อก, {{ui:shape.latch}} และ {{ui:shape.rib}} หรือครีบเสริมแรง อ่านเพิ่มเติมได้ใน [เกลียวและกลไก](chapter:threads-and-mechanics)
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} และ {{ui:shape.bearing}}
-- **{{ui:library.section.systems}}:** กล่องและแผ่นฐาน {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}} ซึ่งเป็นบอร์ดคอมพิวเตอร์ขนาดจริงเพื่อใช้ออกแบบเคสครอบ, {{ui:shape.fan}} ทั้งพัดลมหอยโข่ง (radial blower) และพัดลมแกน (axial fan) ที่รูสกรูและช่องลมสามารถเจาะทะลุผนังได้, {{ui:shape.vesaPlate75}} และ {{ui:shape.energyChain}}
+- **{{ui:library.section.systems}}:** กล่องและแผ่นฐาน {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}} ซึ่งเป็นบอร์ดคอมพิวเตอร์ขนาดจริงเพื่อใช้ออกแบบเคสครอบ, {{ui:shape.fan}} ทั้งพัดลมหอยโข่ง (radial blower) และพัดลมแกน (axial fan) ที่รูสกรูและช่องลมสามารถเจาะทะลุผนังได้, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} และ {{ui:shape.marbleTrack}} สำหรับต่อเป็นทางวิ่งลูกแก้ว
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} และ {{ui:shape.skadisBoard}} สำหรับแผ่นเพ็กบอร์ดที่มีร่อง 5 × 15 mm บนกริด 40 mm รวมถึง {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} และ {{ui:shape.skadisSnapPeg}} และ {{ui:shape.frenchCleat}} สำหรับผนังทุกแบบ อ่านเพิ่มเติมได้ใน [เกลียวและกลไก](chapter:threads-and-mechanics)
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}} รวมถึงแบบโค้งตามส่วนโค้งวงกลมหรือเส้นโค้งของคุณเอง, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} และ {{ui:shape.qrCode}} อ่านเพิ่มเติมได้ใน [ข้อความ](chapter:text)
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} สำหรับทำลวดลายกันลื่นที่ด้ามจับ {{ui:shape.patties}} แผ่นที่มีลวดลายสำหรับทำแผ่นฉลุลายและตราปั๊ม และ {{ui:shape.pictureFrame}}
@@ -558,3 +558,19 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 เป็นวัตถุที่แม่นยำ: คุณทำให้กลวง ใช้เป็นรู และทำขอบให้มนได้ และการส่งออก STEP ก็บันทึกไว้เช่นนั้น
 
 ![ทรงกระบอกปรับรูปได้สี่แบบ: โดม จาน วงแหวน และรูปถั่ว](shot:shaped-cylinder)
+
+## รางลูกแก้ว
+
+{{ui:shape.marbleTrack}} ในหมวด {{ui:library.section.systems}} คือชิ้นรางสำหรับต่อเป็นทางวิ่งลูกแก้ว {{ui:marbleTrack.type}} มีให้เลือก {{ui:marbleTrack.straight}} หรือ {{ui:marbleTrack.curve}} รางโค้งที่เกิน 360° จะเป็นเกลียว พิมพ์หลายๆ ชิ้นแล้วนำมาต่อกัน
+
+- {{ui:marbleTrack.slope}} คือระดับที่รางลาดลง ซึ่งสม่ำเสมอตลอดทาง: 6 % คือ 6 มม. ต่อ 100 มม. บรรทัดด้านล่างบอกว่ารางลดระดับลงเท่าใดจากปลายหนึ่งถึงอีกปลาย รางเกลียวจะชันพอให้ลูกแก้วลอดใต้รางรอบบนได้
+- {{ui:marbleTrack.floor}}: {{ui:marbleTrack.round}} สำหรับลูกแก้ว {{ui:marbleTrack.flat}} สำหรับรถคันเล็ก ถ้าใช้กับรถ ให้ใส่ความกว้างของรถใน {{ui:marbleTrack.marble}}
+- {{ui:marbleTrack.marble}}, {{ui:marbleTrack.play}} และ {{ui:marbleTrack.wall}} กำหนดหน้าตัด หน้าตัดตั้งตรงที่ปลายทั้งสองด้านไม่ว่าความชันเท่าใด ทุกชิ้นที่มีสามค่านี้เท่ากันจึงต่อกันได้ ไม่ว่าจะตรงหรือโค้ง ร่องมนหรือพื้นแบน
+- {{ui:marbleTrack.pinHole}} คือรูสองรูที่ปลายแต่ละด้าน เสียบเส้นฟิลาเมนต์ 1.75 มม. ท่อนสั้นๆ เพื่อต่อรางสองชิ้น บรรทัดใต้ค่านี้บอกความลึกของรู ถ้าเครื่องพิมพ์ของคุณทำรูเล็กออกมาคับ ให้ขยายรูขึ้นเล็กน้อย
+- {{ui:marbleTrack.solid}} เติมช่องว่างใต้รางให้เต็ม จึงพิมพ์ได้โดยไม่ต้องใช้ซัพพอร์ต เปิดใช้ได้ถึง 350° ส่วนรางเกลียวต้องใช้ซัพพอร์ต
+
+เมื่อเปลี่ยนการตั้งค่า ปลายด้านสูงจะอยู่ที่เดิม ให้เปลี่ยนขนาดด้วยการตั้งค่า เพราะการลากจุดจับจะยืดราง แล้วปลายรางจะต่อกับชิ้นอื่นไม่ได้
+
+ถ้าต้องการต่อรางในโปรแกรม ให้เลื่อนปลายด้านสูงของชิ้นถัดไปมาชนกับปลายด้านต่ำของชิ้นก่อนหน้าในระดับความสูงเดียวกัน เป็นวัตถุที่แม่นยำ: คุณทำขอบให้มนได้ และการส่งออก STEP ก็บันทึกไว้เช่นนั้น
+
+![รางลูกแก้ว: รางตรงแบบร่องมน รางตรงแบบพื้นแบน รางโค้ง และรางเกลียว](shot:marble-track)

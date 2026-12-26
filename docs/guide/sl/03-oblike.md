@@ -27,7 +27,7 @@ Kaj ponuja knjižnica:
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (navojna palica, vijak, matica in navojna luknja), {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} pod vijak s pogreznjeno glavo, tiskljivi {{ui:shape.hinge}}, {{ui:shape.foldingHandle}} (ročaj za nošenje, ki se zloži ploščato, natisnjen v enem kosu), {{ui:shape.dovetail}} in {{ui:shape.pipeClamp}}. Več v poglavju [Navoji in mehanika](chapter:navoji-in-mehanika).
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} za vtisne vložke in samorezne vijake, {{ui:shape.snapFit}} z zaskočko, {{ui:shape.latch}} ter {{ui:shape.rib}} ali vozlovna pločevina. Več v poglavju [Navoji in mehanika](chapter:navoji-in-mehanika).
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} in {{ui:shape.bearing}}.
-- **{{ui:library.section.systems}}:** posode in podstavki {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, enoploščni računalnik v pravi velikosti, okoli katerega zgradiš ohišje, {{ui:shape.fan}}, radialni in aksialni ventilatorji, katerih luknje za vijake in zračne odprtine lahko segajo skozi steno, {{ui:shape.vesaPlate75}} ter {{ui:shape.energyChain}}.
+- **{{ui:library.section.systems}}:** posode in podstavki {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, enoploščni računalnik v pravi velikosti, okoli katerega zgradiš ohišje, {{ui:shape.fan}}, radialni in aksialni ventilatorji, katerih luknje za vijake in zračne odprtine lahko segajo skozi steno, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} ter {{ui:shape.marbleTrack}}, ki jo sestaviš iz več kosov.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} in {{ui:shape.skadisBoard}} za luknjaste plošče z režami 5 × 15 mm v mreži 40 mm, poleg tega {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} in {{ui:shape.skadisSnapPeg}}, za vsako steno pa {{ui:shape.frenchCleat}}. Več v poglavju [Navoji in mehanika](chapter:navoji-in-mehanika).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, tudi na krožnem loku ali lastni krivulji, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} in {{ui:shape.qrCode}}. Več v poglavju [Besedilo](chapter:besedilo).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} za ročaje, {{ui:shape.patties}}, plošča z vzorcem za šablone in žige, ter {{ui:shape.pictureFrame}}.
@@ -558,3 +558,19 @@ Vsak profil je natančno telo: njegove robove lahko zaokrožiš in posnameš, iz
 Je natančno telo: lahko ga izdolbeš, uporabiš kot luknjo in mu zaokrožiš robove, izvoz STEP pa ga tako tudi zapiše.
 
 ![Štirje oblikovani valji: kupola, skledica, obroč in valj v obliki fižola.](shot:shaped-cylinder)
+
+## Steza za frnikole
+
+{{ui:shape.marbleTrack}} v razdelku {{ui:library.section.systems}} je kos proge, po kateri se kotalijo frnikole. {{ui:marbleTrack.type}} je {{ui:marbleTrack.straight}} ali {{ui:marbleTrack.curve}}; zavoj z več kot 360° je spirala. Natisni nekaj kosov in jih sestavi.
+
+- {{ui:marbleTrack.slope}} pove, koliko se steza spušča, enakomerno po vsej dolžini: 6 % je 6 mm na 100 mm. Vrstica pod njim pokaže višinsko razliko od enega konca do drugega. Spirala je vedno dovolj strma, da gre frnikola pod zgornjim ovojem.
+- {{ui:marbleTrack.floor}}: {{ui:marbleTrack.round}} za frnikole, {{ui:marbleTrack.flat}} za avtomobilčke. Za avtomobilček vpiši njegovo širino v polje {{ui:marbleTrack.marble}}.
+- {{ui:marbleTrack.marble}}, {{ui:marbleTrack.play}} in {{ui:marbleTrack.wall}} določajo prerez. Na obeh koncih stoji navpično ne glede na naklon, zato se ujemajo vsi kosi z enakimi tremi vrednostmi: ravni in zaviti, z zaobljenim in ravnim dnom.
+- {{ui:marbleTrack.pinHole}}: po dve na vsakem koncu. Vanje potisni kratke kose 1,75-mm filamenta, da povežeš dve stezi; vrstica pod nastavitvijo pove, kako globoke so luknje. Če tvoj tiskalnik majhne luknje natisne pretesno, jih malo povečaj.
+- {{ui:marbleTrack.solid}} zapolni prostor pod stezo, zato se natisne brez podpor. To možnost lahko vklopiš do 350°; spirala potrebuje podpore.
+
+Ko spremeniš nastavitev, zgornji konec ostane na mestu. Velikost spreminjaj z nastavitvami: če vlečeš za ročaje, se steza raztegne in njeni konci se ne ujemajo več z drugimi.
+
+Če želiš progo sestaviti v urejevalniku, premakni zgornji konec naslednjega kosa k spodnjemu koncu prejšnjega, na isto višino. Je natančno telo: robove mu lahko zaokrožiš, izvoz STEP pa ga tako tudi zapiše.
+
+![Steze za frnikole: ravna z zaobljenim žlebom, ravna z ravnim dnom, zavoj in spirala.](shot:marble-track)

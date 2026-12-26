@@ -27,7 +27,7 @@ Knihovna nabízí:
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} jako závitová tyč, šroub, matice a závitový otvor, {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} pod šroub se zápustnou hlavou, {{ui:shape.hinge}} tisknutelný vcelku, {{ui:shape.foldingHandle}} (nosné držadlo, které se složí naplocho a tiskne se vcelku), {{ui:shape.dovetail}} a {{ui:shape.pipeClamp}}. Viz [Závity a mechanické díly](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} pro zatavovací matice a samořezné šrouby, {{ui:shape.snapFit}} se západkou, {{ui:shape.latch}} a {{ui:shape.rib}} nebo výztuha. Více v kapitole [Závity a mechanické díly](chapter:threads-and-mechanics).
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} a {{ui:shape.bearing}}.
-- **{{ui:library.section.systems}}:** krabičky a nosné desky {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, jednodeskový počítač ve skutečné velikosti, kolem kterého postavíte krabičku, {{ui:shape.fan}}, radiální a axiální ventilátory, jejichž otvory pro šrouby a vzduchové otvory mohou procházet stěnou, {{ui:shape.vesaPlate75}} a {{ui:shape.energyChain}}.
+- **{{ui:library.section.systems}}:** krabičky a nosné desky {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, jednodeskový počítač ve skutečné velikosti, kolem kterého postavíte krabičku, {{ui:shape.fan}}, radiální a axiální ventilátory, jejichž otvory pro šrouby a vzduchové otvory mohou procházet stěnou, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} a {{ui:shape.marbleTrack}}, kterou složíte z jednotlivých dílů.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} a {{ui:shape.skadisBoard}} pro děrované desky se štěrbinami 5 × 15 mm v rastru 40 mm, dále {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} a {{ui:shape.skadisSnapPeg}}, a k tomu {{ui:shape.frenchCleat}} na jakoukoli zeď. Viz [Závity a mechanické díly](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, i po oblouku nebo po vlastní křivce, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} a {{ui:shape.qrCode}}, viz [Text](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} pro úchopy, {{ui:shape.patties}}, deska se vzorem pro šablony a razítka, a {{ui:shape.pictureFrame}}.
@@ -557,3 +557,19 @@ Každý profil je přesné těleso: jeho hrany můžete zaoblit i zkosit a expor
 Je to přesné těleso: můžete ho vydutit, použít jako otvor a zaoblit jeho hrany a export STEP ho tak i zapíše.
 
 ![Čtyři tvarovatelné válce: kopule, miska, prstenec a válec ve tvaru fazole.](shot:shaped-cylinder)
+
+## Kuličková dráha
+
+{{ui:shape.marbleTrack}} v části {{ui:library.section.systems}} vloží jeden díl dráhy pro kuličky. {{ui:marbleTrack.type}} je {{ui:marbleTrack.straight}} nebo {{ui:marbleTrack.curve}}; oblouk s více než 360° je spirála. Vytiskněte několik dílů a spojte je.
+
+- {{ui:marbleTrack.slope}} určuje, jak moc dráha klesá, rovnoměrně po celé délce: 6 % je 6 mm na 100 mm. Řádek pod ním udává výškový rozdíl mezi oběma konci. Spirála je vždy dost strmá na to, aby kulička prošla pod závitem nad ní.
+- {{ui:marbleTrack.floor}}: {{ui:marbleTrack.round}} pro kuličky, {{ui:marbleTrack.flat}} pro autíčka. U autíčka zadejte jeho šířku do pole {{ui:marbleTrack.marble}}.
+- {{ui:marbleTrack.marble}}, {{ui:marbleTrack.play}} a {{ui:marbleTrack.wall}} určují průřez. Na obou koncích stojí svisle bez ohledu na sklon, takže k sobě pasují všechny díly se stejnými třemi hodnotami: rovné i oblouky, s kulatým i plochým dnem.
+- {{ui:marbleTrack.pinHole}}: dva v každém konci. Zasuňte do nich krátké kousky filamentu 1,75 mm a spojte tak dva díly; řádek pod nastavením říká, jak jsou otvory hluboké. Pokud vaše tiskárna dělá malé otvory těsné, trochu je zvětšete.
+- {{ui:marbleTrack.solid}} vyplní prostor pod dráhou, takže se tiskne bez podpěr. Tuto volbu lze zapnout do 350°; spirála podpěry potřebuje.
+
+Když změníte nastavení, horní konec zůstane na místě. Velikost měňte v nastavení: tažením za úchyty se dráha roztáhne a její konce už k ostatním nepasují.
+
+Chcete-li dráhu sestavit v editoru, přisuňte horní konec dalšího dílu k dolnímu konci předchozího, do stejné výšky. Je to přesné těleso: můžete zaoblit jeho hrany a export STEP ho tak i zapíše.
+
+![Kuličkové dráhy: rovná s kulatým žlabem, rovná s plochým dnem, oblouk a spirála.](shot:marble-track)

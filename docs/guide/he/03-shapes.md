@@ -27,7 +27,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (מוט מוברג, בורג, אום וחור מוברג), ה-{{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} מתחת לבורג שקוע, ה-{{ui:shape.hinge}} שמודפס במקומו, ה-{{ui:shape.foldingHandle}} (ידית נשיאה שמתקפלת שטוחה, מודפסת במקומה), ה-{{ui:shape.dovetail}} וה-{{ui:shape.pipeClamp}}. עוד ב-[הברגות ומכניקה](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** ה-{{ui:shape.screwBoss}} לתוספות חמות ולברגים עצמיים, ה-{{ui:shape.snapFit}} עם התפס שלו, ה-{{ui:shape.latch}} וה-{{ui:shape.rib}} או המחזק. עוד ב-[הברגות ומכניקה](chapter:threads-and-mechanics).
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, ה-{{ui:shape.hirth}}, ה-{{ui:shape.pulley}}, {{ui:shape.ropePulley}} וה-{{ui:shape.bearing}}.
-- **{{ui:library.section.systems}}:** מגירות ולוחות בסיס של {{ui:shape.gridfinity}}, ה-{{ui:shape.toolInsert}}, ה-{{ui:shape.sbcBoard}}, מחשב לוח יחיד בגודל אמיתי לבניית מעטפת סביבו, ה-{{ui:shape.fan}}, מפוחים רדיאליים ומאווררים צירים שחורי הברגים ופתחי האוויר שלהם יכולים לעבור דרך דופן, ה-{{ui:shape.vesaPlate75}} וה-{{ui:shape.energyChain}}.
+- **{{ui:library.section.systems}}:** מגירות ולוחות בסיס של {{ui:shape.gridfinity}}, ה-{{ui:shape.toolInsert}}, ה-{{ui:shape.sbcBoard}}, מחשב לוח יחיד בגודל אמיתי לבניית מעטפת סביבו, ה-{{ui:shape.fan}}, מפוחים רדיאליים ומאווררים צירים שחורי הברגים ופתחי האוויר שלהם יכולים לעבור דרך דופן, ה-{{ui:shape.vesaPlate75}}, ה-{{ui:shape.energyChain}} ו{{ui:shape.marbleTrack}} להרכבה מחלקים.
 - **{{ui:library.section.wallSystem}}:** ה-{{ui:shape.skadis}}, ה-{{ui:shape.skadisBin}}, ה-{{ui:shape.skadisCup}} וה-{{ui:shape.skadisBoard}}, ללוחות חורים עם חריצים של 5 × 15 מ"מ ברשת של 40 מ"מ, וכן {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} ו-{{ui:shape.skadisSnapPeg}}, וגם {{ui:shape.frenchCleat}} לכל קיר. עוד ב-[הברגות ומכניקה](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, גם לאורך קשת מעגלית או עקומה משלכם, {{ui:shape.braille}}, ה-{{ui:shape.nameTag}}, ה-{{ui:shape.iconTag}} וה-{{ui:shape.qrCode}}. עוד ב-[טקסט](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, ה-{{ui:shape.knurl}} לאחיזה, {{ui:shape.patties}}, לוח עם דגם לסטנסילים ולחותמות, ו-{{ui:shape.pictureFrame}}.
@@ -558,3 +558,19 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 זהו גוף מדויק: אפשר לחלל אותו, להשתמש בו כחור ולעגל את הקצוות שלו, וייצוא STEP כותב אותו ככזה.
 
 ![ארבעה גלילים מתעצבים: כיפה, צלחת, טבעת ואחד בצורת שעועית.](shot:shaped-cylinder)
+
+## מסלול גולות
+
+{{ui:shape.marbleTrack}} תחת {{ui:library.section.systems}} הוא חלק אחד של מסלול לגולות. {{ui:marbleTrack.type}} הוא {{ui:marbleTrack.straight}} או {{ui:marbleTrack.curve}}; עיקול של יותר מ-360° הוא ספירלה. הדפיסו כמה חלקים וחברו אותם יחד.
+
+- {{ui:marbleTrack.slope}}: כמה המסלול יורד, באופן אחיד לכל אורכו: 6% הם 6 מ"מ על 100 מ"מ. השורה שמתחת מציגה את הפרש הגובה מקצה לקצה. ספירלה נבנית תלולה מספיק כדי שהגולה תעבור מתחת לכריכה שמעליה.
+- {{ui:marbleTrack.floor}}: {{ui:marbleTrack.round}} לגולות, {{ui:marbleTrack.flat}} למכוניות קטנות. למכונית, הקלידו את הרוחב שלה בשדה {{ui:marbleTrack.marble}}.
+- {{ui:marbleTrack.marble}}, {{ui:marbleTrack.play}} ו{{ui:marbleTrack.wall}} קובעים את החתך. הוא עומד זקוף בשני הקצוות בכל שיפוע, ולכן כל החלקים עם אותם שלושה ערכים מתאימים זה לזה, ישרים או מעוקלים, עם תחתית עגולה או שטוחה.
+- {{ui:marbleTrack.pinHole}}: שני חורים בכל קצה. דחפו לתוכם חתיכות קצרות של פילמנט 1.75 מ"מ כדי לחבר שני מסלולים; השורה שמתחת להגדרה מציינת מה עומק החורים. אם במדפסת שלכם חורים קטנים יוצאים הדוקים, הגדילו אותם מעט.
+- {{ui:marbleTrack.solid}}: ממלא את החלל שמתחת למסלול, וכך הוא מודפס בלי תמיכות. אפשר להפעיל זאת עד 350°; ספירלה צריכה תמיכות.
+
+כשמשנים הגדרה, הקצה העליון נשאר במקומו. שנו את הגודל דרך ההגדרות: משיכה בידיות מותחת את המסלול, ואז הקצוות שלו כבר לא מתאימים לאחרים.
+
+כדי לבנות מסלול שלם בעורך, הצמידו את הקצה העליון של החלק הבא לקצה התחתון של החלק הקודם, באותו גובה. זהו גוף מדויק: אפשר לעגל את הקצוות שלו, וייצוא STEP כותב אותו ככזה.
+
+![מסלולי גולות: ישר עם תעלה עגולה, אחד עם תחתית שטוחה, עיקול וספירלה.](shot:marble-track)

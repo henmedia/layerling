@@ -27,7 +27,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - **{{ui:library.section.connections}}：** {{ui:shape.thread}}（螺桿、螺絲、螺帽與螺紋孔）、沉頭螺絲下的 {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}、可一體列印的 {{ui:shape.hinge}}、{{ui:shape.foldingHandle}}（可摺平的提把，一體列印）、{{ui:shape.dovetail}} 與 {{ui:shape.pipeClamp}}。更多內容見[螺紋與機械件](chapter:threads-and-mechanics)。
 - **{{ui:library.section.enclosure}}：** 用於熱熔螺母與自攻螺絲的 {{ui:shape.screwBoss}}、附卡座的 {{ui:shape.snapFit}}、{{ui:shape.latch}}，以及 {{ui:shape.rib}} 或角撐板。更多內容見[螺紋與機械件](chapter:threads-and-mechanics)。
 - **{{ui:library.section.mechanics}}：** {{ui:shape.spring}}、{{ui:shape.gear}}、{{ui:shape.wormGearSet}}、{{ui:shape.hirth}}、{{ui:shape.pulley}}、{{ui:shape.ropePulley}} 與 {{ui:shape.bearing}}。
-- **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}} 收納盒與底板、{{ui:shape.toolInsert}}、{{ui:shape.sbcBoard}}（一塊依實際尺寸製作的單板電腦，用來圍繞它設計外殼）、{{ui:shape.fan}}（離心與軸流風扇，其螺絲孔和風口可以穿過壁）、{{ui:shape.vesaPlate75}}，以及 {{ui:shape.energyChain}}。
+- **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}} 收納盒與底板、{{ui:shape.toolInsert}}、{{ui:shape.sbcBoard}}（一塊依實際尺寸製作的單板電腦，用來圍繞它設計外殼）、{{ui:shape.fan}}（離心與軸流風扇，其螺絲孔和風口可以穿過壁）、{{ui:shape.vesaPlate75}}、{{ui:shape.energyChain}}，以及用來拼搭彈珠滑道的 {{ui:shape.marbleTrack}}。
 - **{{ui:library.section.wallSystem}}：** {{ui:shape.skadis}}、{{ui:shape.skadisBin}}、{{ui:shape.skadisCup}} 和 {{ui:shape.skadisBoard}}，用於槽為 5 × 15 mm、間距 40 mm 的洞洞板，以及 {{ui:shape.skadisRail}}、{{ui:shape.skadisRailPeg}}、{{ui:shape.skadisOpenGrid}}、{{ui:shape.skadisOpenGridSnap}}、{{ui:shape.skadisOpenGridConnector}}、{{ui:shape.skadisTClip}}、{{ui:shape.skadisTClipSeat}}、{{ui:shape.skadisJoiner}}、{{ui:shape.skadisEdgeJoiner}} 和 {{ui:shape.skadisSnapPeg}}，還有適用於任何牆面的 {{ui:shape.frenchCleat}}。更多內容見[螺紋與機械件](chapter:threads-and-mechanics)。
 - **{{ui:library.section.lettering}}：** {{ui:shape.text}}，也可沿圓弧或自繪曲線排列，以及 {{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}} 與 {{ui:shape.qrCode}}。更多內容見[文字](chapter:text)。
 - **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、用於握持的 {{ui:shape.knurl}}、{{ui:shape.patties}}（一塊用於鏤空模板和印章的圖案板），以及 {{ui:shape.pictureFrame}}。
@@ -558,3 +558,19 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 它是精確實體：可以抽殼、用作孔並為邊緣倒圓角，STEP 匯出也會如實寫出。
 
 ![四個可塑圓柱體：圓頂、碟形、圓環和豆形。](shot:shaped-cylinder)
+
+## 彈珠軌道
+
+{{ui:library.section.systems}}中的{{ui:shape.marbleTrack}}是用來拼搭彈珠滑道的一段軌道。{{ui:marbleTrack.type}}可選{{ui:marbleTrack.straight}}或{{ui:marbleTrack.curve}}；超過 360° 的彎軌就是螺旋。列印幾段，再把它們拼起來。
+
+- {{ui:marbleTrack.slope}}是軌道下降的程度，全程均勻：6 % 就是每 100 mm 下降 6 mm。下面一行顯示從一端到另一端的落差。螺旋會做得夠陡，讓彈珠能從上一圈下方通過。
+- {{ui:marbleTrack.floor}}：{{ui:marbleTrack.round}}適合彈珠，{{ui:marbleTrack.flat}}適合小車。用於小車時，請在{{ui:marbleTrack.marble}}中輸入車的寬度。
+- {{ui:marbleTrack.marble}}、{{ui:marbleTrack.play}}和{{ui:marbleTrack.wall}}決定截面。無論坡度多大，截面在兩端都是垂直的，因此這三個值相同的軌道都能互相拼接，不論直彎，也不論圓底平底。
+- {{ui:marbleTrack.pinHole}}是每端的兩個孔。插入 1.75 mm 線材的短段，就能連接兩段軌道；設定下面一行會顯示孔有多深。如果你的印表機印出的小孔偏緊，請把孔稍微調大。
+- {{ui:marbleTrack.solid}}會填滿軌道下方的空間，不需支撐即可列印。角度不超過 350° 時可以開啟；螺旋需要支撐。
+
+變更設定時，較高的一端保持不動。請用設定來改變尺寸：拖曳控制點會拉伸軌道，兩端就無法再與其他軌道對接。
+
+要在編輯器中拼搭滑道，請把下一段較高的一端對到上一段較低的一端，高度保持一致。它是精確實體：可以為邊緣倒圓角，STEP 匯出也會如實寫出。
+
+![彈珠軌道：一段圓槽直軌、一段平底直軌、一段彎軌和一段螺旋。](shot:marble-track)

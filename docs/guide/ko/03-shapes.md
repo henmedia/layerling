@@ -27,7 +27,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}}(나사봉, 나사, 너트 및 탭 구멍), 접시머리 나사 아래에 쓰는 {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}, 조립 없이 한 번에 출력되는(print-in-place) {{ui:shape.hinge}}, 한 번에 출력되어 평평하게 접히는 운반용 손잡이인 {{ui:shape.foldingHandle}}, {{ui:shape.dovetail}} 및 {{ui:shape.pipeClamp}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.enclosure}}:** 열삽입 인서트 및 셀프 태핑 나사용 {{ui:shape.screwBoss}}, 걸쇠가 포함된 {{ui:shape.snapFit}}, {{ui:shape.latch}}, 보강용 {{ui:shape.rib}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} 및 {{ui:shape.bearing}}.
-- **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} 수납함 및 베이스플레이트, {{ui:shape.toolInsert}}, 케이스 제작을 위해 실제 크기로 구현된 싱글 보드 컴퓨터 모델인 {{ui:shape.sbcBoard}}, 나사 구멍과 통풍구가 벽을 관통하도록 구성할 수 있는 {{ui:shape.fan}}(블로워 팬 및 축류 팬), {{ui:shape.vesaPlate75}}, 그리고 {{ui:shape.energyChain}}.
+- **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} 수납함 및 베이스플레이트, {{ui:shape.toolInsert}}, 케이스 제작을 위해 실제 크기로 구현된 싱글 보드 컴퓨터 모델인 {{ui:shape.sbcBoard}}, 나사 구멍과 통풍구가 벽을 관통하도록 구성할 수 있는 {{ui:shape.fan}}(블로워 팬 및 축류 팬), {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}}, 그리고 구슬 굴리기용 {{ui:shape.marbleTrack}}.
 - **{{ui:library.section.wallSystem}}:** 5 × 15 mm 슬롯이 40 mm 격자로 배치된 타공판용 {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}}, {{ui:shape.skadisBoard}}, 그리고 {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} 및 {{ui:shape.skadisSnapPeg}}, 그리고 어느 벽에나 쓸 수 있는 {{ui:shape.frenchCleat}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.lettering}}:** 원형 호나 직접 그린 곡선을 따라 배치할 수도 있는 {{ui:shape.text}}, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} 및 {{ui:shape.qrCode}}. 자세한 내용은 [텍스트](chapter:text)를 참고하세요.
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, 손잡이 미끄럼 방지용 {{ui:shape.knurl}}, 스텐실과 스탬프용 패턴 판인 {{ui:shape.patties}}, {{ui:shape.pictureFrame}}.
@@ -558,3 +558,19 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 정확한 바디입니다. 속을 비우고, 구멍으로 쓰고, 모서리를 둥글게 할 수 있으며, STEP 내보내기도 그대로 기록합니다.
 
 ![변형 원기둥 네 가지: 돔, 접시, 고리, 콩 모양.](shot:shaped-cylinder)
+
+## 구슬 트랙
+
+{{ui:library.section.systems}}에 있는 {{ui:shape.marbleTrack}}: 구슬 굴리기 코스를 만드는 트랙 조각입니다. {{ui:marbleTrack.type}}는 {{ui:marbleTrack.straight}}과 {{ui:marbleTrack.curve}} 중에서 고르며, 360°를 넘는 곡선은 나선이 됩니다. 몇 조각을 출력해 서로 이어 보세요.
+
+- {{ui:marbleTrack.slope}}: 트랙이 내려가는 정도이며 처음부터 끝까지 일정합니다. 6 %는 100 mm에 6 mm입니다. 그 아래 줄에는 한쪽 끝에서 다른 쪽 끝까지 내려가는 높이가 나옵니다. 나선은 구슬이 위층 트랙 아래로 지나갈 수 있을 만큼 가파르게 만들어집니다.
+- {{ui:marbleTrack.floor}}: 구슬에는 {{ui:marbleTrack.round}}, 작은 자동차에는 {{ui:marbleTrack.flat}} 옵션을 고르세요. 자동차라면 그 너비를 {{ui:marbleTrack.marble}}에 입력하세요.
+- {{ui:marbleTrack.marble}}, {{ui:marbleTrack.play}}, {{ui:marbleTrack.wall}}: 단면을 정합니다. 기울기와 상관없이 단면은 양 끝에서 수직으로 서므로, 이 세 값이 같은 조각은 직선이든 곡선이든, 둥글든 평평하든 모두 서로 맞습니다.
+- {{ui:marbleTrack.pinHole}}: 양 끝에 두 개씩 있는 구멍입니다. 짧은 1.75 mm 필라멘트 조각을 꽂아 두 트랙을 이으세요. 구멍 깊이는 설정 아래 줄에 나옵니다. 프린터에서 작은 구멍이 빡빡하게 나오면 조금 크게 하세요.
+- {{ui:marbleTrack.solid}}: 트랙 아래 공간을 채워 서포트 없이 출력할 수 있습니다. 350°까지 켤 수 있으며, 나선에는 서포트가 필요합니다.
+
+설정을 바꿔도 위쪽 끝은 그 자리에 있습니다. 크기는 설정으로 바꾸세요. 핸들을 끌면 트랙이 늘어나 끝이 다른 조각과 맞지 않게 됩니다.
+
+편집기에서 코스를 만들려면 다음 조각의 위쪽 끝을 앞 조각의 아래쪽 끝에 같은 높이로 맞대세요. 정확한 바디입니다. 모서리를 둥글게 할 수 있으며, STEP 내보내기도 그대로 기록합니다.
+
+![구슬 트랙: 둥근 홈이 있는 직선, 바닥이 평평한 직선, 곡선, 나선.](shot:marble-track)

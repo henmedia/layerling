@@ -3845,12 +3845,12 @@ function getShapePropertiesWithAppLimits(
             select("marbleTrackTurn", "marbleTrack.turn", MARBLE_TRACK_TURNS, t("marbleTrack.turnHint")),
           ]
         : [range("marbleTrackLength", "marbleTrack.length", 1, 250)]),
-      range("marbleTrackSlope", "marbleTrack.slope", 0.5, 30, slopeHint, warned("slopeRaised")),
+      range("marbleTrackSlope", "marbleTrack.slope", 0.5, 30, slopeHint, true),
       select("marbleTrackFloor", "marbleTrack.floor", MARBLE_TRACK_FLOORS, t("marbleTrack.floorHint")),
       range("marbleTrackMarble", "marbleTrack.marble", 0.5, 50, t("marbleTrack.marbleHint")),
       range("marbleTrackPlay", "marbleTrack.play", 0.1, 10, t("marbleTrack.playHint")),
       range("marbleTrackWall", "marbleTrack.wall", 0.1, 10, t("marbleTrack.wallHint")),
-      range("marbleTrackPinHole", "marbleTrack.pinHole", 0.05, 4, pinHint, warned("noPins")),
+      range("marbleTrackPinHole", "marbleTrack.pinHole", 0.05, 4, pinHint, true),
       ...(marbleTrackMayBeSolid(settings)
         ? [{
             type: "toggle" as const,

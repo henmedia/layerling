@@ -27,7 +27,7 @@ O que a biblioteca oferece:
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (haste roscada, parafuso, porca e furo roscado), a {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} sob um parafuso escareado, a {{ui:shape.hinge}} impressa no lugar, a {{ui:shape.foldingHandle}} (uma alça de transporte que dobra plana, impressa no lugar), o {{ui:shape.dovetail}} e a {{ui:shape.pipeClamp}}. Mais em [Roscas e mecânica](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** a {{ui:shape.screwBoss}} para insertos térmicos e parafusos autoatarraxantes, a {{ui:shape.snapFit}} com seu ressalto, a {{ui:shape.latch}} e a {{ui:shape.rib}} (nervura ou mão-francesa). Mais em [Roscas e mecânica](chapter:threads-and-mechanics).
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, a {{ui:shape.hirth}}, a {{ui:shape.pulley}}, a {{ui:shape.ropePulley}} e o {{ui:shape.bearing}}.
-- **{{ui:library.section.systems}}:** caixas e placas de base {{ui:shape.gridfinity}}, o {{ui:shape.toolInsert}}, a {{ui:shape.sbcBoard}}, um computador de placa única em tamanho real para construir uma carcaça ao redor, {{ui:shape.fan}}, sopradores radiais e ventiladores axiais cujos furos de parafuso e aberturas de ar podem atravessar uma parede, a {{ui:shape.vesaPlate75}} e a {{ui:shape.energyChain}}.
+- **{{ui:library.section.systems}}:** caixas e placas de base {{ui:shape.gridfinity}}, o {{ui:shape.toolInsert}}, a {{ui:shape.sbcBoard}}, um computador de placa única em tamanho real para construir uma carcaça ao redor, {{ui:shape.fan}}, sopradores radiais e ventiladores axiais cujos furos de parafuso e aberturas de ar podem atravessar uma parede, a {{ui:shape.vesaPlate75}}, a {{ui:shape.energyChain}} e a {{ui:shape.marbleTrack}} para montar circuitos.
 - **{{ui:library.section.wallSystem}}:** o {{ui:shape.skadis}}, a {{ui:shape.skadisBin}}, o {{ui:shape.skadisCup}} e o {{ui:shape.skadisBoard}}, para painéis perfurados com fendas de 5 × 15 mm em uma grade de 40 mm, além de {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} e {{ui:shape.skadisSnapPeg}}, e o {{ui:shape.frenchCleat}} para qualquer parede. Mais em [Roscas e mecânica](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, também ao longo de um arco circular ou de uma curva sua, {{ui:shape.braille}}, a {{ui:shape.nameTag}}, a {{ui:shape.iconTag}} e o {{ui:shape.qrCode}}. Mais em [Texto](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, o {{ui:shape.knurl}} para empunhaduras, {{ui:shape.patties}}, uma placa com um padrão para estênceis e carimbos, e o {{ui:shape.pictureFrame}}.
@@ -558,3 +558,19 @@ Cada perfil é um corpo exato: você pode arredondar e chanfrar suas arestas, e 
 É um corpo exato: você pode torná-lo oco, usá-lo como buraco e arredondar suas arestas, e a exportação STEP o grava assim.
 
 ![Quatro cilindros moldáveis: uma cúpula, um prato, um anel e um em forma de feijão.](shot:shaped-cylinder)
+
+## Pista de bolinhas de gude
+
+{{ui:shape.marbleTrack}}, em {{ui:library.section.systems}}, é um trecho de pista para um circuito de bolinhas de gude. {{ui:marbleTrack.type}} é {{ui:marbleTrack.straight}} ou {{ui:marbleTrack.curve}}; uma curva de mais de 360° é uma espiral. Imprima algumas peças e junte-as.
+
+- {{ui:marbleTrack.slope}} é o quanto a pista desce, de modo uniforme em todo o percurso: 6 % são 6 mm em 100 mm. A linha embaixo mostra quanto ela desce de uma ponta à outra. Uma espiral é criada íngreme o bastante para a bolinha passar embaixo da volta de cima.
+- {{ui:marbleTrack.floor}}: {{ui:marbleTrack.round}} para bolinhas, {{ui:marbleTrack.flat}} para carrinhos. Para um carrinho, digite a largura dele em {{ui:marbleTrack.marble}}.
+- {{ui:marbleTrack.marble}}, {{ui:marbleTrack.play}} e {{ui:marbleTrack.wall}} definem a seção transversal. Ela fica na vertical nas duas pontas, seja qual for a inclinação, então todas as peças com os mesmos três valores se encaixam entre si, retas ou curvas, redondas ou planas.
+- {{ui:marbleTrack.pinHole}}: dois furos em cada ponta. Coloque neles pedaços curtos de filamento de 1,75 mm para unir duas pistas; a linha embaixo do ajuste mostra a profundidade dos furos. Se a sua impressora deixa os furos pequenos apertados, faça-os um pouco maiores.
+- {{ui:marbleTrack.solid}} preenche o espaço embaixo da pista, então ela imprime sem suportes. Pode ser ativado até 350°; uma espiral precisa de suportes.
+
+Quando você muda um ajuste, a ponta de cima fica onde está. Mude o tamanho pelos ajustes: puxar as alças estica a pista, e aí as pontas dela não se encaixam mais nas outras.
+
+Para montar um circuito no editor, leve a ponta de cima da próxima peça até a ponta de baixo da anterior, na mesma altura. É um corpo exato: você pode arredondar suas arestas, e a exportação STEP o grava assim.
+
+![Pistas de bolinhas de gude: uma reta com canal redondo, uma com fundo plano, uma curva e uma espiral.](shot:marble-track)

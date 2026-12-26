@@ -27,7 +27,7 @@ Mitä kirjasto tarjoaa:
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (kierretanko, ruuvi, mutteri ja kierteitetty reikä), {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} uppokantaisen ruuvin alle, kerralla paikalleen tulostuva {{ui:shape.hinge}}, {{ui:shape.foldingHandle}} (litteäksi taittuva kantokahva, tulostetaan kerralla koottuna), {{ui:shape.dovetail}} ja {{ui:shape.pipeClamp}}. Lisää aiheesta luvussa [Kierteet ja mekaniikka](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} kuumasulatettaville kierreholkeille ja itsekierteittäville ruuveille, {{ui:shape.snapFit}} vastakappaleineen, {{ui:shape.latch}} sekä {{ui:shape.rib}} eli kulmatuki. Lisää aiheesta luvussa [Kierteet ja mekaniikka](chapter:threads-and-mechanics).
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} ja {{ui:shape.bearing}}.
-- **{{ui:library.section.systems}}:** muodon {{ui:shape.gridfinity}} lokerikot ja pohjalevyt, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}} eli yhden piirilevyn tietokone todellisessa koossaan kotelon rakentamista varten, {{ui:shape.fan}} – keskipakopuhaltimet ja aksiaalituulettimet, joiden ruuvinreiät ja ilma-aukot voivat ulottua seinämän läpi –, {{ui:shape.vesaPlate75}} sekä {{ui:shape.energyChain}}.
+- **{{ui:library.section.systems}}:** muodon {{ui:shape.gridfinity}} lokerikot ja pohjalevyt, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}} eli yhden piirilevyn tietokone todellisessa koossaan kotelon rakentamista varten, {{ui:shape.fan}} – keskipakopuhaltimet ja aksiaalituulettimet, joiden ruuvinreiät ja ilma-aukot voivat ulottua seinämän läpi –, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} sekä {{ui:shape.marbleTrack}}, josta saa suoria paloja, kaarteita ja spiraaleja.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} ja {{ui:shape.skadisBoard}} reikälevyihin, joissa on 5 × 15 mm:n urat 40 mm:n ruudukossa, sekä {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} ja {{ui:shape.skadisSnapPeg}} sekä {{ui:shape.frenchCleat}} mihin tahansa seinään. Lisää aiheesta luvussa [Kierteet ja mekaniikka](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, myös ympyrän kaarta tai omaa käyrää pitkin, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} ja {{ui:shape.qrCode}}. Lisää aiheesta luvussa [Teksti](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} pitopinnoille, {{ui:shape.patties}}, kuvioitu levy sapluunoita ja leimasimia varten, sekä {{ui:shape.pictureFrame}}.
@@ -558,3 +558,19 @@ Jokainen profiili on tarkka kappale: voit pyöristää ja viistää sen reunat, 
 Se on tarkka kappale: voit tehdä sen ontoksi, käyttää sitä reikänä ja pyöristää sen reunat, ja STEP-vienti kirjoittaa sen sellaisena.
 
 ![Neljä muotoiltavaa sylinteriä: kupu, malja, rengas ja pavun muotoinen.](shot:shaped-cylinder)
+
+## Kuularata
+
+{{ui:shape.marbleTrack}} osiossa {{ui:library.section.systems}} on yksi kuularadan pala. {{ui:marbleTrack.type}} on {{ui:marbleTrack.straight}} tai {{ui:marbleTrack.curve}}; yli 360° kaarre on spiraali. Tulosta muutama pala ja liitä ne yhteen.
+
+- {{ui:marbleTrack.slope}} kertoo, kuinka paljon rata laskee, tasaisesti koko matkalla: 6 % on 6 mm 100 mm:n matkalla. Kentän alla oleva rivi näyttää pudotuksen päästä päähän. Spiraali rakennetaan niin jyrkäksi, että kuula mahtuu yläpuolisen kierroksen alta.
+- {{ui:marbleTrack.floor}}: {{ui:marbleTrack.round}} kuulille, {{ui:marbleTrack.flat}} pikkuautoille. Kirjoita auton leveys kenttään {{ui:marbleTrack.marble}}.
+- {{ui:marbleTrack.marble}}, {{ui:marbleTrack.play}} ja {{ui:marbleTrack.wall}} määräävät poikkileikkauksen. Se on kummassakin päässä pystysuorassa kaltevuudesta riippumatta, joten kaikki palat, joissa on samat kolme arvoa, sopivat toisiinsa, olivatpa ne suoria tai kaarevia, pyöreitä tai tasaisia.
+- {{ui:marbleTrack.pinHole}}: kaksi reikää kummassakin päässä. Yhdistä kaksi palaa työntämällä reikiin lyhyet pätkät 1,75 mm filamenttia; asetuksen alla oleva rivi kertoo reikien syvyyden. Jos tulostimesi tekee pienistä rei’istä liian ahtaita, suurenna niitä hieman.
+- {{ui:marbleTrack.solid}} täyttää radan alla olevan tilan, joten rata tulostuu ilman tukia. Sen voi kytkeä päälle 350°:een asti; spiraali tarvitsee tuet.
+
+Kun muutat asetusta, radan yläpää pysyy paikallaan. Muuta kokoa asetuksista: kahvoista vetäminen venyttää rataa, eivätkä sen päät enää sovi muihin paloihin.
+
+Jos haluat rakentaa koko radan editorissa, siirrä seuraavan palan yläpää edellisen alapäätä vasten samalle korkeudelle. Rata on tarkka kappale: voit pyöristää sen reunat, ja STEP-vienti kirjoittaa sen sellaisena.
+
+![Kuularatoja: suora, jossa on pyöreä kouru, toinen, jossa on tasainen pohja, kaarre ja spiraali.](shot:marble-track)

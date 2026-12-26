@@ -27,7 +27,7 @@ La libreria contiene:
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (asta filettata, vite, dado e foro filettato), la {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} sotto una vite svasata, la cerniera stampabile già assemblata {{ui:shape.hinge}}, la {{ui:shape.foldingHandle}} (una maniglia da trasporto che si ripiega piatta, stampata già assemblata), {{ui:shape.dovetail}} e {{ui:shape.pipeClamp}}. Altre informazioni in [Filettature e meccanica](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** il {{ui:shape.screwBoss}} per inserti filettati a caldo e viti autofilettanti, lo {{ui:shape.snapFit}} con il suo dente di arresto, il {{ui:shape.latch}} e la {{ui:shape.rib}} o il fazzoletto di rinforzo. Altre informazioni in [Filettature e meccanica](chapter:threads-and-mechanics).
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, la {{ui:shape.ropePulley}} e il {{ui:shape.bearing}}.
-- **{{ui:library.section.systems}}:** contenitori e piastre {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, un computer a scheda singola in scala reale attorno a cui costruire un case, {{ui:shape.fan}}, ventole radiali e assiali i cui fori per le viti e le cui aperture per l’aria possono attraversare una parete, {{ui:shape.vesaPlate75}} e {{ui:shape.energyChain}}.
+- **{{ui:library.section.systems}}:** contenitori e piastre {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, un computer a scheda singola in scala reale attorno a cui costruire un case, {{ui:shape.fan}}, ventole radiali e assiali i cui fori per le viti e le cui aperture per l’aria possono attraversare una parete, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} e {{ui:shape.marbleTrack}} per costruire percorsi.
 - **{{ui:library.section.wallSystem}}:** il {{ui:shape.skadis}}, il {{ui:shape.skadisBin}}, il {{ui:shape.skadisCup}} e il {{ui:shape.skadisBoard}}, per pannelli forati con fessure di 5 × 15 mm su una griglia di 40 mm, più {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} e {{ui:shape.skadisSnapPeg}}, e il {{ui:shape.frenchCleat}} per qualsiasi parete. Altre informazioni in [Filettature e meccanica](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, anche disposto lungo un arco circolare o una curva propria, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} e {{ui:shape.qrCode}}. Altre informazioni in [Testo](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} per le impugnature, {{ui:shape.patties}}, una piastra a motivo per stencil e timbri, e la {{ui:shape.pictureFrame}}.
@@ -558,3 +558,19 @@ Ogni profilo è un corpo esatto: puoi raccordarne e smussarne gli spigoli, e l�
 È un corpo esatto: puoi svuotarlo, usarlo come foro e raccordarne gli spigoli, e l’esportazione STEP lo scrive come tale.
 
 ![Quattro cilindri modellabili: una cupola, una coppa, un anello e uno a forma di fagiolo.](shot:shaped-cylinder)
+
+## Pista per biglie
+
+{{ui:shape.marbleTrack}}, in {{ui:library.section.systems}}, è un pezzo di pista per un percorso per biglie. {{ui:marbleTrack.type}} è {{ui:marbleTrack.straight}} o {{ui:marbleTrack.curve}}; una curva di oltre 360° è una spirale. Stampa qualche pezzo e mettili insieme.
+
+- {{ui:marbleTrack.slope}} indica di quanto scende la pista, in modo uniforme per tutto il percorso: 6 % sono 6 mm su 100 mm. La riga sotto indica di quanto scende da un’estremità all’altra. Una spirale viene creata abbastanza ripida perché la biglia passi sotto il giro superiore.
+- {{ui:marbleTrack.floor}}: {{ui:marbleTrack.round}} per le biglie, {{ui:marbleTrack.flat}} per le macchinine. Per una macchinina, digita la sua larghezza in {{ui:marbleTrack.marble}}.
+- {{ui:marbleTrack.marble}}, {{ui:marbleTrack.play}} e {{ui:marbleTrack.wall}} determinano la sezione. A entrambe le estremità è verticale, qualunque sia la pendenza, quindi tutti i pezzi con gli stessi tre valori combaciano tra loro, dritti o curvi, tondi o piatti.
+- {{ui:marbleTrack.pinHole}}: due fori a ogni estremità. Infilaci pezzetti di filamento da 1,75 mm per unire due piste; la riga sotto l’impostazione dice quanto sono profondi i fori. Se la tua stampante fa stretti i fori piccoli, falli un po’ più grandi.
+- {{ui:marbleTrack.solid}} riempie lo spazio sotto la pista, che così si stampa senza supporti. Si può attivare fino a 350°; una spirale ha bisogno di supporti.
+
+Quando cambi un’impostazione, l’estremità superiore resta dov’è. Cambia la dimensione con le impostazioni: tirando le maniglie la pista si deforma, e le sue estremità non combaciano più con le altre.
+
+Per costruire un percorso nell’editor, porta l’estremità superiore del pezzo successivo contro quella inferiore del precedente, alla stessa altezza. È un corpo esatto: puoi raccordarne gli spigoli, e l’esportazione STEP lo scrive come tale.
+
+![Piste per biglie: un rettilineo con scanalatura tonda, uno con fondo piatto, una curva e una spirale.](shot:marble-track)

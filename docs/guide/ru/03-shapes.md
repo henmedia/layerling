@@ -27,7 +27,7 @@ summary: Библиотека фигур, размеры числами и ма�
 - {{ui:library.section.connections}}: {{ui:shape.thread}} (резьбовой стержень, винт, гайка и резьбовое отверстие), {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} под винт с потайной головкой, печатающаяся в сборе {{ui:shape.hinge}}, {{ui:shape.foldingHandle}} (ручка для переноски, которая складывается плоско и печатается в сборе), {{ui:shape.dovetail}} и {{ui:shape.pipeClamp}}. Подробнее в разделе [Резьба и механика](chapter:threads-and-mechanics).
 - {{ui:library.section.enclosure}}: {{ui:shape.screwBoss}} для термовставок и саморезов, {{ui:shape.snapFit}} с упором, {{ui:shape.latch}} и {{ui:shape.rib}} или косынка. Подробнее в главе [Резьба и механика](chapter:threads-and-mechanics).
 - {{ui:library.section.mechanics}}: {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} и {{ui:shape.bearing}}.
-- {{ui:library.section.systems}}: контейнеры и базовые плиты {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}} — одноплатный компьютер в натуральную величину, чтобы построить вокруг него корпус, {{ui:shape.fan}} — радиальные и осевые вентиляторы, отверстия под винты и воздушные отверстия которых могут проходить сквозь стенку, {{ui:shape.vesaPlate75}} и {{ui:shape.energyChain}}.
+- {{ui:library.section.systems}}: контейнеры и базовые плиты {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}} — одноплатный компьютер в натуральную величину, чтобы построить вокруг него корпус, {{ui:shape.fan}} — радиальные и осевые вентиляторы, отверстия под винты и воздушные отверстия которых могут проходить сквозь стенку, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} и {{ui:shape.marbleTrack}}, из которой собирают трассы.
 - {{ui:library.section.wallSystem}}: {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} и {{ui:shape.skadisBoard}} для перфорированных панелей с прорезями 5 × 15 мм в сетке 40 мм, а также {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} и {{ui:shape.skadisSnapPeg}}, а для любой стены — {{ui:shape.frenchCleat}}. Подробнее в главе [Резьба и механика](chapter:threads-and-mechanics).
 - {{ui:library.section.lettering}}: {{ui:shape.text}}, в том числе по дуге окружности или по своей кривой, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} и {{ui:shape.qrCode}}. Подробнее в разделе [Текст](chapter:text).
 - {{ui:library.section.decorative}}: {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} для захвата, {{ui:shape.patties}} — пластина с узором для трафаретов и штампов, а также {{ui:shape.pictureFrame}}.
@@ -557,3 +557,19 @@ summary: Библиотека фигур, размеры числами и ма�
 Это точное тело: его можно сделать полым, использовать как отверстие и скруглить его рёбра, и экспорт STEP так его и записывает.
 
 ![Четыре фигурных цилиндра: купол, чаша, кольцо и цилиндр в форме фасоли.](shot:shaped-cylinder)
+
+## Дорожка для шариков
+
+{{ui:shape.marbleTrack}} в разделе «{{ui:library.section.systems}}» — это деталь шариковой трассы. {{ui:marbleTrack.type}}: {{ui:marbleTrack.straight}} или {{ui:marbleTrack.curve}}; дуга больше 360° — это спираль. Напечатайте несколько деталей и соедините их.
+
+- {{ui:marbleTrack.slope}} показывает, насколько опускается дорожка, равномерно по всей длине: 6 % — это 6 мм на 100 мм. Строка под ним показывает перепад высоты от одного конца до другого. Спираль всегда строится достаточно крутой, чтобы шарик проходил под верхним витком.
+- {{ui:marbleTrack.floor}}: {{ui:marbleTrack.round}} для шариков, {{ui:marbleTrack.flat}} для машинок. Для машинки введите её ширину в поле «{{ui:marbleTrack.marble}}».
+- {{ui:marbleTrack.marble}}, {{ui:marbleTrack.play}} и {{ui:marbleTrack.wall}} задают сечение. На обоих концах оно стоит вертикально при любом уклоне, поэтому все детали с одинаковыми тремя значениями подходят друг к другу: прямые и дуги, с закруглённым и плоским дном.
+- {{ui:marbleTrack.pinHole}} — по два отверстия в каждом торце. Вставьте в них короткие кусочки филамента 1,75 мм, чтобы соединить две дорожки; строка под настройкой показывает глубину отверстий. Если на вашем принтере маленькие отверстия выходят тугими, сделайте их чуть больше.
+- {{ui:marbleTrack.solid}}: заполняет место под дорожкой, и она печатается без поддержек. Включить это можно при угле до 350°; спирали нужны поддержки.
+
+Когда вы меняете настройку, верхний конец остаётся на месте. Меняйте размер настройками: если тянуть за маркеры, дорожка растягивается, и её концы больше не подходят к остальным.
+
+Чтобы собрать трассу в редакторе, придвиньте верхний конец следующей детали к нижнему концу предыдущей на той же высоте. Это точное тело: его рёбра можно скруглить, и экспорт STEP так его и записывает.
+
+![Дорожки для шариков: прямая с закруглённым жёлобом, прямая с плоским дном, дуга и спираль.](shot:marble-track)

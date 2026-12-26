@@ -27,7 +27,7 @@ Wat de bibliotheek te bieden heeft:
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (draadstang, schroef, moer en getapt gat), de {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} onder een verzonken schroef, het in één keer te printen {{ui:shape.hinge}}, de {{ui:shape.foldingHandle}} (een draaghandvat dat plat klapt, in één keer geprint), de {{ui:shape.dovetail}} en de {{ui:shape.pipeClamp}}. Meer in [Schroefdraad en mechanica](chapter:schroefdraad-en-mechanica).
 - **{{ui:library.section.enclosure}}:** de {{ui:shape.screwBoss}} voor inzetmoeren en zelftappende schroeven, de {{ui:shape.snapFit}} met zijn nok, de {{ui:shape.latch}} en de {{ui:shape.rib}} of knoopplaat. Meer in [Schroefdraad en mechanica](chapter:schroefdraad-en-mechanica).
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, de {{ui:shape.hirth}}, de {{ui:shape.pulley}}, de {{ui:shape.ropePulley}} en het {{ui:shape.bearing}}.
-- **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}}-bakken en -draagplaten, de {{ui:shape.toolInsert}}, het {{ui:shape.sbcBoard}}, een singleboardcomputer op ware grootte om een behuizing omheen te bouwen, de {{ui:shape.fan}}, radiaal- en axiaalventilatoren waarvan de schroefgaten en luchtopeningen door een wand kunnen reiken, de {{ui:shape.vesaPlate75}} en de {{ui:shape.energyChain}}.
+- **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}}-bakken en -draagplaten, de {{ui:shape.toolInsert}}, het {{ui:shape.sbcBoard}}, een singleboardcomputer op ware grootte om een behuizing omheen te bouwen, de {{ui:shape.fan}}, radiaal- en axiaalventilatoren waarvan de schroefgaten en luchtopeningen door een wand kunnen reiken, de {{ui:shape.vesaPlate75}}, de {{ui:shape.energyChain}} en de {{ui:shape.marbleTrack}} met rechte delen, bochten en spiralen.
 - **{{ui:library.section.wallSystem}}:** de {{ui:shape.skadis}}, de {{ui:shape.skadisBin}}, de {{ui:shape.skadisCup}} en het {{ui:shape.skadisBoard}}, voor gaatjesborden met sleuven van 5 × 15 mm in een raster van 40 mm, plus {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} en {{ui:shape.skadisSnapPeg}}, en de {{ui:shape.frenchCleat}} voor elke muur. Meer in [Schroefdraad en mechanica](chapter:schroefdraad-en-mechanica).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, ook langs een cirkelboog of een eigen curve, {{ui:shape.braille}}, het {{ui:shape.nameTag}}, het {{ui:shape.iconTag}} en de {{ui:shape.qrCode}}. Meer in [Tekst](chapter:tekst).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, de {{ui:shape.knurl}} voor handgrepen, {{ui:shape.patties}}, een plaat met een patroon voor sjablonen en stempels, en de {{ui:shape.pictureFrame}}.
@@ -557,3 +557,19 @@ Elk profiel is een exact lichaam: je kunt de randen afronden en afschuinen, en d
 Het is een exact lichaam: je kunt het uithollen, als gat gebruiken en de randen afronden, en de STEP-export schrijft het zo weg.
 
 ![Vier vormbare cilinders: een koepel, een schaal, een ring en een boonvormige.](shot:shaped-cylinder)
+
+## Knikkerbaan
+
+{{ui:shape.marbleTrack}} onder {{ui:library.section.systems}} is een baandeel voor een knikkerbaan. {{ui:marbleTrack.type}} is {{ui:marbleTrack.straight}} of {{ui:marbleTrack.curve}}; een bocht van meer dan 360° is een spiraal. Print een paar delen en zet ze aan elkaar.
+
+- {{ui:marbleTrack.slope}} is hoeveel de baan daalt, overal even sterk: 6 % is 6 mm op 100 mm. De regel eronder geeft het hoogteverschil tussen de twee uiteinden. Een spiraal wordt zo steil gebouwd dat de knikker onder de winding erboven door past.
+- {{ui:marbleTrack.floor}}: {{ui:marbleTrack.round}} voor knikkers, {{ui:marbleTrack.flat}} voor kleine auto's. Voor een auto vul je de breedte ervan in bij {{ui:marbleTrack.marble}}.
+- {{ui:marbleTrack.marble}}, {{ui:marbleTrack.play}} en {{ui:marbleTrack.wall}} bepalen de doorsnede. Die staat aan beide uiteinden rechtop, hoe steil de baan ook is, dus alle delen met dezelfde drie waarden passen aan elkaar, recht of gebogen, rond of vlak.
+- {{ui:marbleTrack.pinHole}} zijn twee gaten in elk uiteinde. Steek er korte stukjes filament van 1,75 mm in om twee delen te verbinden; de regel onder de instelling zegt hoe diep de gaten zijn. Maakt je printer kleine gaten te krap, maak ze dan iets groter.
+- {{ui:marbleTrack.solid}} vult de ruimte onder de baan, zodat die zonder ondersteuning print. Tot 350° kun je dit inschakelen; een spiraal heeft ondersteuning nodig.
+
+Als je een instelling verandert, blijft het bovenste uiteinde op zijn plaats. Verander de maat met de instellingen: trek je aan de grepen, dan rekt de baan uit en passen de uiteinden niet meer aan de andere delen.
+
+Wil je in de editor een hele baan bouwen, schuif dan het bovenste uiteinde van het volgende deel tegen het onderste uiteinde van het vorige, op dezelfde hoogte. Het is een exact lichaam: je kunt de randen afronden, en de STEP-export schrijft het zo weg.
+
+![Knikkerbanen: een rechte met een ronde goot, een met een vlakke bodem, een bocht en een spiraal.](shot:marble-track)

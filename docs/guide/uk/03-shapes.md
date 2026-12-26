@@ -27,7 +27,7 @@ summary: Бібліотека фігур, розміри числом і мар�
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (різьбова шпилька, гвинт, гайка й різьбовий отвір), {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} під потайний гвинт, {{ui:shape.hinge}}, що друкується одразу в зборі, {{ui:shape.foldingHandle}} (ручка для перенесення, яка складається пласко і друкується в зборі), {{ui:shape.dovetail}} і {{ui:shape.pipeClamp}}. Докладніше в розділі [Різьби, шестерні та інші деталі](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} для термовставок і саморізів, {{ui:shape.snapFit}} із зачепом, {{ui:shape.latch}} і {{ui:shape.rib}} або косинка. Докладніше в розділі [Різьби, шестерні та інші деталі](chapter:threads-and-mechanics).
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} і {{ui:shape.bearing}}.
-- **{{ui:library.section.systems}}:** контейнери й базові плити {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}} – одноплатний комп’ютер у натуральну величину, щоб побудувати навколо нього корпус, {{ui:shape.fan}} – радіальні й осьові вентилятори, чиї отвори під гвинти й для повітря можуть проходити крізь стінку, {{ui:shape.vesaPlate75}} і {{ui:shape.energyChain}}.
+- **{{ui:library.section.systems}}:** контейнери й базові плити {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}} – одноплатний комп’ютер у натуральну величину, щоб побудувати навколо нього корпус, {{ui:shape.fan}} – радіальні й осьові вентилятори, чиї отвори під гвинти й для повітря можуть проходити крізь стінку, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} і {{ui:shape.marbleTrack}}, з якої складають траси.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} і {{ui:shape.skadisBoard}} для перфорованих панелей із пазами 5 × 15 mm і сіткою 40 mm, а також {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} і {{ui:shape.skadisSnapPeg}}, а для будь-якої стіни – {{ui:shape.frenchCleat}}. Докладніше в розділі [Різьби, шестерні та інші деталі](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, також уздовж дуги кола або вашої власної кривої, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} і {{ui:shape.qrCode}}. Докладніше в розділі [Текст і вигнуті написи](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} для ручок, {{ui:shape.patties}} – пластина з візерунком для трафаретів і штампів – і {{ui:shape.pictureFrame}}.
@@ -557,3 +557,19 @@ summary: Бібліотека фігур, розміри числом і мар�
 Це точне тіло: його можна зробити порожнистим, використати як отвір і заокруглити його ребра, і експорт STEP так його й записує.
 
 ![Чотири фігурні циліндри: купол, чаша, кільце і циліндр у формі квасолі.](shot:shaped-cylinder)
+
+## Доріжка для кульок
+
+{{ui:shape.marbleTrack}} у розділі «{{ui:library.section.systems}}» — це деталь кулькової траси. {{ui:marbleTrack.type}}: {{ui:marbleTrack.straight}} або {{ui:marbleTrack.curve}}; дуга понад 360° — це спіраль. Надрукуйте кілька деталей і з’єднайте їх.
+
+- {{ui:marbleTrack.slope}} показує, наскільки опускається доріжка, рівномірно по всій довжині: 6 % — це 6 mm на 100 mm. Рядок під ним показує перепад висоти від одного кінця до другого. Спіраль завжди будується достатньо крутою, щоб кулька проходила під верхнім витком.
+- {{ui:marbleTrack.floor}}: {{ui:marbleTrack.round}} для кульок, {{ui:marbleTrack.flat}} для машинок. Для машинки введіть її ширину в поле «{{ui:marbleTrack.marble}}».
+- {{ui:marbleTrack.marble}}, {{ui:marbleTrack.play}} і {{ui:marbleTrack.wall}} задають переріз. На обох кінцях він стоїть вертикально за будь-якого ухилу, тож усі деталі з однаковими трьома значеннями підходять одна до одної: прямі й дуги, із заокругленим і пласким дном.
+- {{ui:marbleTrack.pinHole}} — по два отвори в кожному торці. Вставте в них короткі шматочки філаменту 1,75 mm, щоб з’єднати дві доріжки; рядок під параметром показує глибину отворів. Якщо на вашому принтері малі отвори виходять тугими, зробіть їх трохи більшими.
+- {{ui:marbleTrack.solid}}: заповнює місце під доріжкою, тож вона друкується без підтримок. Увімкнути це можна за кута до 350°; спіраль потребує підтримок.
+
+Коли ви змінюєте параметр, верхній кінець лишається на місці. Змінюйте розмір параметрами: якщо тягнути за маркери, доріжка розтягується, і її кінці більше не підходять до інших.
+
+Щоб скласти трасу в редакторі, присуньте верхній кінець наступної деталі до нижнього кінця попередньої на тій самій висоті. Це точне тіло: його ребра можна заокруглити, і експорт STEP так його й записує.
+
+![Доріжки для кульок: пряма із заокругленим жолобом, пряма з пласким дном, дуга і спіраль.](shot:marble-track)

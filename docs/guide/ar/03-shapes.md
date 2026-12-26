@@ -27,7 +27,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (قضيب ملولب، برغي، صامولة وثقب ملولب)، و{{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} تحت برغي غاطس الرأس، و{{ui:shape.hinge}} التي تُطبع جاهزة للحركة، و{{ui:shape.foldingHandle}} (مقبض حمل ينطوي مسطحًا ويُطبع جاهزًا)، و{{ui:shape.dovetail}} و{{ui:shape.pipeClamp}}. المزيد في [الأسنان اللولبية والميكانيكا](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} للحشوات الملولبة التي تُثبَّت بالحرارة وللبراغي ذاتية التسنين، و{{ui:shape.snapFit}} مع نتوء الإمساك المقابل له، و{{ui:shape.latch}} و{{ui:shape.rib}} أو الدعامة الزاوية. المزيد في [الأسنان اللولبية والميكانيكا](chapter:threads-and-mechanics).
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}} و{{ui:shape.gear}} و{{ui:shape.wormGearSet}} و{{ui:shape.hirth}} و{{ui:shape.pulley}} و{{ui:shape.ropePulley}} و{{ui:shape.bearing}}.
-- **{{ui:library.section.systems}}:** علب وألواح {{ui:shape.gridfinity}}، و{{ui:shape.toolInsert}}، و{{ui:shape.sbcBoard}}، حاسوب أحادي اللوحة بمقاسه الحقيقي لتبني حوله علبة، و{{ui:shape.fan}}، مراوح شعاعية ومحورية يمكن لثقوب براغيها وفتحات هوائها أن تمتد عبر الجدار، و{{ui:shape.vesaPlate75}}، و{{ui:shape.energyChain}}.
+- **{{ui:library.section.systems}}:** علب وألواح {{ui:shape.gridfinity}}، و{{ui:shape.toolInsert}}، و{{ui:shape.sbcBoard}}، حاسوب أحادي اللوحة بمقاسه الحقيقي لتبني حوله علبة، و{{ui:shape.fan}}، مراوح شعاعية ومحورية يمكن لثقوب براغيها وفتحات هوائها أن تمتد عبر الجدار، و{{ui:shape.vesaPlate75}}، و{{ui:shape.energyChain}}، و{{ui:shape.marbleTrack}} لألعاب الكرات المتدحرجة.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}} و{{ui:shape.skadisBin}} و{{ui:shape.skadisCup}} و{{ui:shape.skadisBoard}}، للألواح المثقّبة ذات الشقوق 5 × 15 مم على شبكة 40 مم، إضافة إلى {{ui:shape.skadisRail}} و{{ui:shape.skadisRailPeg}} و{{ui:shape.skadisOpenGrid}} و{{ui:shape.skadisOpenGridSnap}} و{{ui:shape.skadisOpenGridConnector}} و{{ui:shape.skadisTClip}} و{{ui:shape.skadisTClipSeat}} و{{ui:shape.skadisJoiner}} و{{ui:shape.skadisEdgeJoiner}} و{{ui:shape.skadisSnapPeg}}، و{{ui:shape.frenchCleat}} لأي جدار. المزيد في [الأسنان اللولبية والميكانيكا](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}، وأيضًا على طول قوس دائري أو منحنى خاص بك، و{{ui:shape.braille}} و{{ui:shape.nameTag}} و{{ui:shape.iconTag}} و{{ui:shape.qrCode}}. المزيد في [النص](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}} و{{ui:shape.heart}} و{{ui:shape.crescent}} و{{ui:shape.knurl}} للمقابض و{{ui:shape.patties}}، وهو لوح بنقش للاستنسل والأختام، و{{ui:shape.pictureFrame}}.
@@ -558,3 +558,19 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 إنها جسم دقيق: يمكنك تفريغها واستخدامها ثقبًا وتدوير حوافها، ويكتبها تصدير STEP كذلك.
 
 ![أربع أسطوانات قابلة للتشكيل: قبة وطبق وحلقة وواحدة على شكل حبة فاصولياء.](shot:shaped-cylinder)
+
+## مسار كرات زجاجية
+
+{{ui:shape.marbleTrack}} ضمن {{ui:library.section.systems}} قطعة من مسار تتدحرج فيه الكرات الزجاجية. {{ui:marbleTrack.type}} إما {{ui:marbleTrack.straight}} أو {{ui:marbleTrack.curve}}؛ والمنعطف الذي يزيد على 360° مسار حلزوني. اطبع بضع قطع وركّبها معًا.
+
+- {{ui:marbleTrack.slope}}: مقدار انحدار المسار، وهو ثابت على طوله كله: 6 % تعني 6 مم لكل 100 مم. ويذكر السطر الذي تحته فرق الارتفاع بين الطرفين. ويُصنع المسار الحلزوني بميل يكفي لتمر الكرة تحت اللفة التي فوقها.
+- {{ui:marbleTrack.floor}}: {{ui:marbleTrack.round}} للكرات، و{{ui:marbleTrack.flat}} للسيارات الصغيرة. وللسيارة اكتب عرضها في {{ui:marbleTrack.marble}}.
+- {{ui:marbleTrack.marble}} و{{ui:marbleTrack.play}} و{{ui:marbleTrack.wall}}: تحدد هذه القيم المقطع. وهو قائم عموديًا عند الطرفين مهما كان الميل، لذلك تتلاءم كل القطع التي لها القيم الثلاث نفسها، مستقيمة كانت أم منعطفة، مستديرة القاع أم مسطحة.
+- {{ui:marbleTrack.pinHole}}: ثقبان في كل طرف. أدخل فيهما قطعًا قصيرة من خيط الطباعة 1.75 مم لوصل مسارين؛ ويذكر السطر الذي تحت الإعداد عمق الثقوب. وإذا كانت طابعتك تُخرج الثقوب الصغيرة ضيقة، فكبّرها قليلًا.
+- {{ui:marbleTrack.solid}}: يملأ الفراغ تحت المسار، فيُطبع بلا دعامات. يمكن تشغيله حتى 350°؛ أما المسار الحلزوني فيحتاج إلى دعامات.
+
+عندما تغيّر إعدادًا يبقى الطرف الأعلى في مكانه. غيّر الحجم من الإعدادات: فالسحب بالمقابض يمطّ المسار، وعندها لا يعود طرفاه يلائمان القطع الأخرى.
+
+لبناء مسار كامل في المحرر، حرّك الطرف الأعلى للقطعة التالية حتى يلامس الطرف الأدنى للقطعة السابقة، على الارتفاع نفسه. إنه جسم دقيق: يمكنك تدوير حوافه، ويكتبه تصدير STEP كذلك.
+
+![مسارات كرات زجاجية: مستقيم بمجرى مستدير، وآخر بقاع مسطح، ومنعطف، ومسار حلزوني.](shot:marble-track)

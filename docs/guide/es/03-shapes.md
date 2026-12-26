@@ -27,7 +27,7 @@ Lo que ofrece la biblioteca:
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (varilla roscada, tornillo, tuerca y orificio roscado), la {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} bajo un tornillo avellanado, la {{ui:shape.hinge}} que se imprime ya articulada, la {{ui:shape.foldingHandle}} (un asa de transporte que se pliega plana, impresa ya articulada), la {{ui:shape.dovetail}} y la {{ui:shape.pipeClamp}}. Más en [Roscas y mecánica](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** la {{ui:shape.screwBoss}} para insertos termofijados y tornillos autorroscantes, el {{ui:shape.snapFit}} con su tope, el {{ui:shape.latch}} y el {{ui:shape.rib}} o la cartela. Más en [Roscas y mecánica](chapter:threads-and-mechanics).
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, la {{ui:shape.hirth}}, la {{ui:shape.pulley}}, la {{ui:shape.ropePulley}} y el {{ui:shape.bearing}}.
-- **{{ui:library.section.systems}}:** cajas y placas base de {{ui:shape.gridfinity}}, el {{ui:shape.toolInsert}}, la {{ui:shape.sbcBoard}}, un ordenador de placa única a tamaño real para construirle una caja alrededor, el {{ui:shape.fan}}, ventiladores radiales y axiales cuyos agujeros de tornillo y aberturas de aire pueden atravesar una pared, la {{ui:shape.vesaPlate75}} y la {{ui:shape.energyChain}}.
+- **{{ui:library.section.systems}}:** cajas y placas base de {{ui:shape.gridfinity}}, el {{ui:shape.toolInsert}}, la {{ui:shape.sbcBoard}}, un ordenador de placa única a tamaño real para construirle una caja alrededor, el {{ui:shape.fan}}, ventiladores radiales y axiales cuyos agujeros de tornillo y aberturas de aire pueden atravesar una pared, la {{ui:shape.vesaPlate75}}, la {{ui:shape.energyChain}} y la {{ui:shape.marbleTrack}} para montar circuitos.
 - **{{ui:library.section.wallSystem}}:** el {{ui:shape.skadis}}, la {{ui:shape.skadisBin}}, el {{ui:shape.skadisCup}} y el {{ui:shape.skadisBoard}}, para tableros perforados con ranuras de 5 × 15 mm en una cuadrícula de 40 mm, además de {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} y {{ui:shape.skadisSnapPeg}}, y el {{ui:shape.frenchCleat}} para cualquier pared. Más en [Roscas y mecánica](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, también a lo largo de un arco de circunferencia o de tu propia curva, {{ui:shape.braille}}, la {{ui:shape.nameTag}}, la {{ui:shape.iconTag}} y el {{ui:shape.qrCode}}. Más en [Texto](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, el {{ui:shape.knurl}} para empuñaduras, {{ui:shape.patties}}, una placa con patrón para plantillas y sellos, y el {{ui:shape.pictureFrame}}.
@@ -558,3 +558,19 @@ Cada perfil es un cuerpo exacto: puedes redondear y achaflanar sus aristas, y la
 Es un cuerpo exacto: puedes vaciarlo, usarlo como orificio y redondear sus aristas, y la exportación STEP lo escribe así.
 
 ![Cuatro cilindros moldeables: una cúpula, un plato, un anillo y uno con forma de judía.](shot:shaped-cylinder)
+
+## Pista de canicas
+
+{{ui:shape.marbleTrack}}, en {{ui:library.section.systems}}, es un tramo de pista para un circuito de canicas. {{ui:marbleTrack.type}} es {{ui:marbleTrack.straight}} o {{ui:marbleTrack.curve}}; una curva de más de 360° es una espiral. Imprime unas cuantas piezas y júntalas.
+
+- {{ui:marbleTrack.slope}} es cuánto baja la pista, de manera uniforme en todo el recorrido: 6 % son 6 mm en 100 mm. La línea de debajo indica cuánto baja de un extremo al otro. Una espiral se hace lo bastante empinada para que la canica pase bajo la vuelta de arriba.
+- {{ui:marbleTrack.floor}}: {{ui:marbleTrack.round}} para canicas, {{ui:marbleTrack.flat}} para coches pequeños. Para un coche, escribe su ancho en {{ui:marbleTrack.marble}}.
+- {{ui:marbleTrack.marble}}, {{ui:marbleTrack.play}} y {{ui:marbleTrack.wall}} determinan la sección. En ambos extremos queda vertical, sea cual sea la pendiente, así que todas las piezas con los mismos tres valores encajan entre sí, rectas o curvas, redondas o planas.
+- {{ui:marbleTrack.pinHole}}: dos agujeros en cada extremo. Mete en ellos trozos cortos de filamento de 1,75 mm para unir dos pistas; la línea bajo el ajuste indica la profundidad de los agujeros. Si a tu impresora los agujeros pequeños le salen estrechos, hazlos un poco más grandes.
+- {{ui:marbleTrack.solid}} rellena el espacio bajo la pista, así que se imprime sin soportes. Se puede activar hasta 350°; una espiral necesita soportes.
+
+Cuando cambias un ajuste, el extremo superior se queda donde está. Cambia el tamaño con los ajustes: si tiras de los tiradores, la pista se estira y sus extremos ya no encajan con los demás.
+
+Para montar un circuito en el editor, lleva el extremo superior de la pieza siguiente contra el extremo inferior de la anterior, a la misma altura. Es un cuerpo exacto: puedes redondear sus aristas, y la exportación STEP lo escribe así.
+
+![Pistas de canicas: una recta con canal redondo, una con fondo plano, una curva y una espiral.](shot:marble-track)

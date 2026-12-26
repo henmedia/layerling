@@ -27,7 +27,7 @@ Hvad biblioteket tilbyder:
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (gevindstang, skrue, møtrik og gevindhul), {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} under en undersænket skrue, det print-in-place {{ui:shape.hinge}}, {{ui:shape.foldingHandle}} (et bærehåndtag, der kan klappes fladt, printet i ét stykke), {{ui:shape.dovetail}} og {{ui:shape.pipeClamp}}. Mere i [Gevind og mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} til varmeindsatser og selvskærende skruer, {{ui:shape.snapFit}} med sin lås, {{ui:shape.latch}} og {{ui:shape.rib}} eller knudepladen. Mere i [Gevind og mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} og {{ui:shape.bearing}}.
-- **{{ui:library.section.systems}}:** Gridfinity-bakke og -grundplader med {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, en enkortscomputer i fuld størrelse at bygge et kabinet omkring, {{ui:shape.fan}}, radial- og aksialblæsere, hvis skruehuller og luftåbninger kan nå gennem en væg, {{ui:shape.vesaPlate75}} og {{ui:shape.energyChain}}.
+- **{{ui:library.section.systems}}:** Gridfinity-bakke og -grundplader med {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, en enkortscomputer i fuld størrelse at bygge et kabinet omkring, {{ui:shape.fan}}, radial- og aksialblæsere, hvis skruehuller og luftåbninger kan nå gennem en væg, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} og {{ui:shape.marbleTrack}} med lige stykker, kurver og spiraler.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} og {{ui:shape.skadisBoard}} til hulplader med slidser på 5 × 15 mm i et raster på 40 mm, plus {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} og {{ui:shape.skadisSnapPeg}} samt {{ui:shape.frenchCleat}} til enhver væg. Mere i [Gevind og mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, også langs en cirkelbue eller din egen kurve, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} og {{ui:shape.qrCode}}. Mere i [Tekst](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} til greb, {{ui:shape.patties}}, en plade med mønster til skabeloner og stempler, og {{ui:shape.pictureFrame}}.
@@ -560,3 +560,19 @@ Hver profil er et eksakt legeme: du kan afrunde og affase dens kanter, og STEP-e
 Den er et eksakt legeme: du kan udhule den, bruge den som hul og afrunde dens kanter, og STEP-eksporten skriver den som et sådant.
 
 ![Fire formbare cylindre: en kuppel, en skål, en ring og en bønneformet.](shot:shaped-cylinder)
+
+## Kuglebane
+
+{{ui:shape.marbleTrack}} under {{ui:library.section.systems}} er et banestykke til en kuglebane. {{ui:marbleTrack.type}} er {{ui:marbleTrack.straight}} eller {{ui:marbleTrack.curve}}; en kurve på mere end 360° er en spiral. Print nogle stykker, og sæt dem sammen.
+
+- {{ui:marbleTrack.slope}} er, hvor meget banen falder, jævnt hele vejen: 6 % er 6 mm på 100 mm. Linjen under feltet viser faldet fra den ene ende til den anden. En spiral bygges stejl nok til, at kuglen kan komme under vindingen ovenover.
+- {{ui:marbleTrack.floor}}: {{ui:marbleTrack.round}} til kugler, {{ui:marbleTrack.flat}} til små biler. Til en bil skriver du dens bredde i {{ui:marbleTrack.marble}}.
+- {{ui:marbleTrack.marble}}, {{ui:marbleTrack.play}} og {{ui:marbleTrack.wall}} bestemmer tværsnittet. Det står lodret i begge ender uanset hældningen, så alle stykker med de samme tre værdier passer sammen, lige eller buede, runde eller flade.
+- {{ui:marbleTrack.pinHole}} er to huller i hver ende. Stik korte stykker 1,75 mm filament i dem for at samle to banestykker; linjen under indstillingen siger, hvor dybe hullerne er. Hvis din printer laver små huller for snævre, så gør dem lidt større.
+- {{ui:marbleTrack.solid}} fylder rummet under banen, så den printes uden støtter. Det kan slås til op til 350°; en spiral kræver støtter.
+
+Når du ændrer en indstilling, bliver den øverste ende, hvor den er. Ændr størrelsen med indstillingerne: trækker du i håndtagene, strækkes banen, og så passer dens ender ikke længere til de andre.
+
+Vil du bygge en hel bane i editoren, så flyt det næste stykkes øverste ende hen til den nederste ende af det forrige, i samme højde. Banen er et eksakt legeme: du kan afrunde dens kanter, og STEP-eksporten skriver den som et sådant.
+
+![Kuglebaner: en lige med rund rende, en med flad bund, en kurve og en spiral.](shot:marble-track)

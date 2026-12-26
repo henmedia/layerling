@@ -27,7 +27,7 @@ Amit a tár kínál:
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (menetes szár, csavar, anya és menetes furat), a süllyesztett fejű csavar alá való {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}, az egyben nyomtatható {{ui:shape.hinge}}, a {{ui:shape.foldingHandle}} (laposra hajtható hordfogantyú, egyben nyomtatva), a(z) {{ui:shape.dovetail}} és a(z) {{ui:shape.pipeClamp}}. Bővebben a [Menetek és mechanika](chapter:threads-and-mechanics) fejezetben.
 - **{{ui:library.section.enclosure}}:** a {{ui:shape.screwBoss}} beolvasztható menetes betétekhez és lemezcsavarokhoz, a {{ui:shape.snapFit}} a hozzá tartozó retesszel, a(z) {{ui:shape.latch}}, valamint a {{ui:shape.rib}} vagy merevítő sarokborda. Bővebben a [Menetek és mechanika](chapter:threads-and-mechanics) fejezetben.
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, a(z) {{ui:shape.hirth}}, a(z) {{ui:shape.pulley}}, a {{ui:shape.ropePulley}} és a {{ui:shape.bearing}}.
-- **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}}-rekeszek és -alapkeretek, a(z) {{ui:shape.toolInsert}}, a(z) {{ui:shape.sbcBoard}}, egy valódi méretű egykártyás számítógép, amely köré házat építhetsz, a(z) {{ui:shape.fan}}: radiális és axiális ventilátorok, amelyek csavarfuratai és légnyílásai átérhetnek egy falon, a(z) {{ui:shape.vesaPlate75}}, valamint a(z) {{ui:shape.energyChain}}.
+- **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}}-rekeszek és -alapkeretek, a(z) {{ui:shape.toolInsert}}, a(z) {{ui:shape.sbcBoard}}, egy valódi méretű egykártyás számítógép, amely köré házat építhetsz, a(z) {{ui:shape.fan}}: radiális és axiális ventilátorok, amelyek csavarfuratai és légnyílásai átérhetnek egy falon, a(z) {{ui:shape.vesaPlate75}}, a(z) {{ui:shape.energyChain}}, valamint az elemekből összerakható {{ui:shape.marbleTrack}}.
 - **{{ui:library.section.wallSystem}}:** a(z) {{ui:shape.skadis}}, a(z) {{ui:shape.skadisBin}}, a(z) {{ui:shape.skadisCup}} és a(z) {{ui:shape.skadisBoard}} 5 × 15 mm-es résekkel, 40 mm-es raszterben készült lyukacsos táblákhoz, továbbá {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} és {{ui:shape.skadisSnapPeg}}, bármilyen falra pedig a {{ui:shape.frenchCleat}}. Bővebben a [Menetek és mechanika](chapter:threads-and-mechanics) fejezetben.
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, körív vagy saját görbe mentén is, a(z) {{ui:shape.braille}}, a(z) {{ui:shape.nameTag}}, a(z) {{ui:shape.iconTag}} és a(z) {{ui:shape.qrCode}}. Bővebben a [Szöveg](chapter:text) fejezetben.
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, a fogantyúkhoz való {{ui:shape.knurl}}, a {{ui:shape.patties}}, egy mintás lap sablonokhoz és bélyegzőkhöz, valamint a {{ui:shape.pictureFrame}}.
@@ -558,3 +558,19 @@ A {{ui:shape.shapedCylinder}} a {{ui:library.section.basic}} részben olyan heng
 Pontos test: kiüregelheted, használhatod lyukként, lekerekítheted az éleit, és a STEP-export is így írja ki.
 
 ![Négy formázható henger: egy kupola, egy tál, egy gyűrű és egy bab alakú.](shot:shaped-cylinder)
+
+## Golyópálya
+
+A {{ui:shape.marbleTrack}} a {{ui:library.section.systems}} részben egy üveggolyóknak való pálya egy eleme. A {{ui:marbleTrack.type}} lehet {{ui:marbleTrack.straight}} vagy {{ui:marbleTrack.curve}}; a 360°-nál nagyobb kanyar spirál. Nyomtass néhány elemet, és rakd össze őket.
+
+- {{ui:marbleTrack.slope}}: ennyit esik a pálya, végig egyenletesen: a 6 % 100 mm-en 6 mm. Az alatta lévő sor megadja a két vége közti szintkülönbséget. A spirál elég meredekre készül ahhoz, hogy a golyó elférjen a fölötte lévő menet alatt.
+- {{ui:marbleTrack.floor}}: {{ui:marbleTrack.round}} a golyókhoz, {{ui:marbleTrack.flat}} a kisautókhoz. Autóhoz a szélességét írd a {{ui:marbleTrack.marble}} mezőbe.
+- {{ui:marbleTrack.marble}}, {{ui:marbleTrack.play}} és {{ui:marbleTrack.wall}}: ezek adják a keresztmetszetet. Ez a lejtéstől függetlenül mindkét végen függőlegesen áll, így minden olyan elem illik egymáshoz, amelynek ez a három értéke azonos, akár egyenes, akár kanyar, akár kerek, akár lapos aljú.
+- {{ui:marbleTrack.pinHole}}: két lyuk mindkét végen. Két pálya összekötéséhez tolj beléjük rövid, 1,75 mm-es filamentdarabokat; a beállítás alatti sor megmutatja, milyen mélyek a lyukak. Ha a nyomtatód a kis lyukakat szűkre készíti, vedd őket egy kicsit nagyobbra.
+- {{ui:marbleTrack.solid}}: kitölti a pálya alatti teret, így támasz nélkül nyomtatható. 350°-ig kapcsolható be; a spirálhoz támasz kell.
+
+Ha módosítasz egy beállítást, a felső vég a helyén marad. A méretet a beállításokkal változtasd: a fogantyúk húzása megnyújtja a pályát, és a végei utána már nem illenek a többihez.
+
+Ha a szerkesztőben akarsz pályát építeni, told a következő elem felső végét az előző alsó végéhez, azonos magasságban. Pontos test: lekerekítheted az éleit, és a STEP-export is így írja ki.
+
+![Golyópályák: egy egyenes kerek vájattal, egy lapos aljú, egy kanyar és egy spirál.](shot:marble-track)

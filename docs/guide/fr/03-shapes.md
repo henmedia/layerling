@@ -27,7 +27,7 @@ Ce que propose la bibliothèque :
 - **{{ui:library.section.connections}} :** {{ui:shape.thread}} (tige filetée, vis, écrou et trou taraudé), la {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} sous une vis à tête fraisée, la {{ui:shape.hinge}} imprimée d'un seul tenant, la {{ui:shape.foldingHandle}} (une poignée de transport qui se replie à plat, imprimée d'un seul tenant), le {{ui:shape.dovetail}} et le {{ui:shape.pipeClamp}}. Plus d'informations dans [Threads et mécanique](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}} :** le {{ui:shape.screwBoss}} pour inserts filetés à chaud et vis autotaraudeuses, le {{ui:shape.snapFit}} avec sa butée, le {{ui:shape.latch}} et la {{ui:shape.rib}} ou le gousset. Plus dans [Threads et mécanique](chapter:threads-and-mechanics).
 - **{{ui:library.section.mechanics}} :** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, la {{ui:shape.hirth}}, la {{ui:shape.pulley}}, la {{ui:shape.ropePulley}} et le {{ui:shape.bearing}}.
-- **{{ui:library.section.systems}} :** des bacs et socles {{ui:shape.gridfinity}}, l'{{ui:shape.toolInsert}}, la {{ui:shape.sbcBoard}}, un ordinateur monocarte en vraie grandeur autour duquel construire un boîtier, le {{ui:shape.fan}}, des ventilateurs radiaux et axiaux dont les trous de vis et les ouvertures d’air peuvent traverser une paroi, la {{ui:shape.vesaPlate75}} et la {{ui:shape.energyChain}}.
+- **{{ui:library.section.systems}} :** des bacs et socles {{ui:shape.gridfinity}}, l'{{ui:shape.toolInsert}}, la {{ui:shape.sbcBoard}}, un ordinateur monocarte en vraie grandeur autour duquel construire un boîtier, le {{ui:shape.fan}}, des ventilateurs radiaux et axiaux dont les trous de vis et les ouvertures d’air peuvent traverser une paroi, la {{ui:shape.vesaPlate75}}, la {{ui:shape.energyChain}} et la {{ui:shape.marbleTrack}} pour monter des circuits.
 - **{{ui:library.section.wallSystem}} :** le {{ui:shape.skadis}}, le {{ui:shape.skadisBin}}, le {{ui:shape.skadisCup}} et le {{ui:shape.skadisBoard}} pour les panneaux perforés à fentes de 5 × 15 mm sur une grille de 40 mm, ainsi que {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} et {{ui:shape.skadisSnapPeg}}, et le {{ui:shape.frenchCleat}} pour n'importe quel mur. Plus d'informations dans [Threads et mécanique](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}} :** {{ui:shape.text}}, également selon un arc de cercle ou votre propre courbe, le {{ui:shape.braille}}, le {{ui:shape.nameTag}}, le {{ui:shape.iconTag}} et le {{ui:shape.qrCode}}. Plus dans [Texte](chapter:text).
 - **{{ui:library.section.decorative}} :** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, le {{ui:shape.knurl}} pour les poignées, {{ui:shape.patties}}, une plaque à motif pour pochoirs et tampons, et le {{ui:shape.pictureFrame}}.
@@ -558,3 +558,19 @@ Chaque profilé est un corps exact : vous pouvez arrondir et chanfreiner ses ar�
 C’est un corps exact : vous pouvez l’évider, l’utiliser comme trou et arrondir ses arêtes, et l’export STEP l’écrit comme tel.
 
 ![Quatre cylindres modelables : un dôme, une coupelle, un anneau et un en forme de haricot.](shot:shaped-cylinder)
+
+## Piste à billes
+
+{{ui:shape.marbleTrack}}, sous {{ui:library.section.systems}}, est un morceau de piste pour un circuit à billes. {{ui:marbleTrack.type}} est {{ui:marbleTrack.straight}} ou {{ui:marbleTrack.curve}} ; une courbe de plus de 360° est une spirale. Imprimez quelques pièces et assemblez-les.
+
+- {{ui:marbleTrack.slope}} indique de combien la piste descend, régulièrement d’un bout à l’autre : 6 % font 6 mm sur 100 mm. La ligne en dessous donne la descente d’une extrémité à l’autre. Une spirale est construite assez raide pour que la bille passe sous la spire du dessus.
+- {{ui:marbleTrack.floor}} : {{ui:marbleTrack.round}} pour les billes, {{ui:marbleTrack.flat}} pour les petites voitures. Pour une voiture, tapez sa largeur dans {{ui:marbleTrack.marble}}.
+- {{ui:marbleTrack.marble}}, {{ui:marbleTrack.play}} et {{ui:marbleTrack.wall}} donnent la section. Elle est verticale aux deux extrémités quelle que soit la pente ; toutes les pièces qui ont ces trois mêmes valeurs vont donc ensemble, droites ou courbes, à fond rond ou plat.
+- {{ui:marbleTrack.pinHole}} : deux trous à chaque extrémité. Enfoncez-y de petits morceaux de filament de 1,75 mm pour relier deux pistes ; la ligne sous le réglage indique la profondeur des trous. Si votre imprimante fait les petits trous trop serrés, agrandissez-les un peu.
+- {{ui:marbleTrack.solid}} remplit l’espace sous la piste, qui s’imprime ainsi sans supports. L’option est disponible jusqu’à 350° ; une spirale a besoin de supports.
+
+Quand vous changez un réglage, l’extrémité haute reste où elle est. Changez la taille avec les réglages : tirer sur les poignées étire la piste, et ses extrémités ne vont alors plus avec les autres.
+
+Pour monter un circuit dans l’éditeur, amenez l’extrémité haute de la pièce suivante contre l’extrémité basse de la précédente, à la même hauteur. C’est un corps exact : vous pouvez arrondir ses arêtes, et l’export STEP l’écrit comme tel.
+
+![Pistes à billes : une droite à gorge ronde, une à fond plat, une courbe et une spirale.](shot:marble-track)

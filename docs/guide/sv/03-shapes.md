@@ -27,7 +27,7 @@ Vad biblioteket erbjuder:
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (gängstång, skruv, mutter och gängat hål), {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} under en försänkt skruv, {{ui:shape.hinge}} som skrivs ut direkt på plats, {{ui:shape.foldingHandle}} (ett bärhandtag som viks platt, utskrivet direkt på plats), {{ui:shape.dovetail}} och {{ui:shape.pipeClamp}}. Mer i [Gängor och mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} för smältinsatser och självgängande skruvar, {{ui:shape.snapFit}} med sitt fäste, {{ui:shape.latch}} samt {{ui:shape.rib}} eller förstärkningskil. Mer i [Gängor och mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} och {{ui:shape.bearing}}.
-- **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}}-lådor och bottenplattor, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, ett enkortsdator-kort i verklig storlek att bygga ett chassi runt, {{ui:shape.fan}}, radial- och axialfläktar vars skruvhål och luftöppningar kan nå genom en vägg, {{ui:shape.vesaPlate75}} samt {{ui:shape.energyChain}}.
+- **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}}-lådor och bottenplattor, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, ett enkortsdator-kort i verklig storlek att bygga ett chassi runt, {{ui:shape.fan}}, radial- och axialfläktar vars skruvhål och luftöppningar kan nå genom en vägg, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} samt {{ui:shape.marbleTrack}} med raka delar, kurvor och spiraler.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} och {{ui:shape.skadisBoard}} för hålväggar med slitsar på 5 × 15 mm i ett rutnät på 40 mm, plus {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} och {{ui:shape.skadisSnapPeg}}, samt {{ui:shape.frenchCleat}} för vilken vägg som helst. Mer i [Gängor och mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, även längs en cirkelbåge eller en egen kurva, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} och {{ui:shape.qrCode}}. Mer i [Text](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} för grepp, {{ui:shape.patties}}, en platta med mönster för schabloner och stämplar, och {{ui:shape.pictureFrame}}.
@@ -558,3 +558,19 @@ Varje profil är en exakt kropp: du kan runda och fasa dess kanter, och STEP-exp
 Den är en exakt kropp: du kan gröpa ur den, använda den som hål och runda av dess kanter, och STEP-exporten skriver den som en sådan.
 
 ![Fyra formbara cylindrar: en kupol, en skål, en ring och en bönformad.](shot:shaped-cylinder)
+
+## Kulbana
+
+{{ui:shape.marbleTrack}} under {{ui:library.section.systems}} är en bandel till en kulbana. {{ui:marbleTrack.type}} är {{ui:marbleTrack.straight}} eller {{ui:marbleTrack.curve}}; en kurva på mer än 360° är en spiral. Skriv ut några delar och sätt ihop dem.
+
+- {{ui:marbleTrack.slope}} är hur mycket banan faller, jämnt hela vägen: 6 % är 6 mm på 100 mm. Raden under fältet visar fallet från den ena änden till den andra. En spiral byggs så brant att kulan får plats under varvet ovanför.
+- {{ui:marbleTrack.floor}}: {{ui:marbleTrack.round}} för kulor, {{ui:marbleTrack.flat}} för små bilar. För en bil skriver du in dess bredd i {{ui:marbleTrack.marble}}.
+- {{ui:marbleTrack.marble}}, {{ui:marbleTrack.play}} och {{ui:marbleTrack.wall}} bestämmer tvärsnittet. Det står lodrätt i båda ändarna oavsett lutning, så alla delar med samma tre värden passar ihop, raka eller böjda, runda eller plana.
+- {{ui:marbleTrack.pinHole}} är två hål i varje ände. Stick in korta bitar av 1,75 mm filament i dem för att fästa två bandelar i varandra; raden under inställningen anger hur djupa hålen är. Om din skrivare gör små hål för trånga gör du dem lite större.
+- {{ui:marbleTrack.solid}} fyller utrymmet under banan så att den skrivs ut utan stöd. Det går att slå på upp till 350°; en spiral behöver stöd.
+
+När du ändrar en inställning stannar den övre änden där den är. Ändra storleken med inställningarna: drar du i handtagen töjs banan, och då passar dess ändar inte längre ihop med de andra.
+
+Vill du bygga en hel bana i editorn flyttar du nästa dels övre ände intill den nedre änden på den föregående, på samma höjd. Banan är en exakt kropp: du kan runda av dess kanter, och STEP-exporten skriver den som en sådan.
+
+![Kulbanor: en rak med rund ränna, en med plan botten, en kurva och en spiral.](shot:marble-track)

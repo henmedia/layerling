@@ -27,7 +27,7 @@ Was die Bibliothek bietet:
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (Gewindestange, Schraube, Mutter und Gewindeloch), die {{ui:shape.washer}} (ISO 7089), die {{ui:shape.finishingWasher}} unter einer Senkschraube, das druckbare {{ui:shape.hinge}}, der {{ui:shape.foldingHandle}} (ein Tragegriff, der sich flach klappen lässt, fertig gedruckt), der {{ui:shape.dovetail}} und die {{ui:shape.pipeClamp}}. Mehr im Kapitel [Gewinde und Mechanik](chapter:gewinde-und-mechanik).
 - **{{ui:library.section.enclosure}}:** der {{ui:shape.screwBoss}} für Einschmelzmuttern und Schneidschrauben, der {{ui:shape.snapFit}} mit seiner Raste, der {{ui:shape.latch}} und die {{ui:shape.rib}} oder das Knotenblech. Mehr im Kapitel [Gewinde und Mechanik](chapter:gewinde-und-mechanik).
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, die {{ui:shape.hirth}}, die {{ui:shape.pulley}}, die {{ui:shape.ropePulley}} und das {{ui:shape.bearing}}.
-- **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}}-Behälter und -Bodenplatten, die {{ui:shape.toolInsert}}, die {{ui:shape.sbcBoard}}, ein Einplatinencomputer in echter Größe, um ein Gehäuse darum zu bauen, der {{ui:shape.fan}}, Radial- und Axiallüfter, deren Schraublöcher und Luftöffnungen durch eine Wand reichen können, die {{ui:shape.vesaPlate75}} und die {{ui:shape.energyChain}}.
+- **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}}-Behälter und -Bodenplatten, die {{ui:shape.toolInsert}}, die {{ui:shape.sbcBoard}}, ein Einplatinencomputer in echter Größe, um ein Gehäuse darum zu bauen, der {{ui:shape.fan}}, Radial- und Axiallüfter, deren Schraublöcher und Luftöffnungen durch eine Wand reichen können, die {{ui:shape.vesaPlate75}}, die {{ui:shape.energyChain}} und die {{ui:shape.marbleTrack}} für Kugelbahnen.
 - **{{ui:library.section.wallSystem}}:** der {{ui:shape.skadis}}, die {{ui:shape.skadisBin}}, der {{ui:shape.skadisCup}} und das {{ui:shape.skadisBoard}} für Lochwände mit 5 × 15 mm großen Schlitzen im 40-mm-Raster sowie {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} und {{ui:shape.skadisSnapPeg}}, dazu der {{ui:shape.frenchCleat}} für jede Wand. Mehr im Kapitel [Gewinde und Mechanik](chapter:gewinde-und-mechanik).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, auch auf einem Kreisbogen oder einer eigenen Kurve, {{ui:shape.braille}}, das {{ui:shape.nameTag}}, das {{ui:shape.iconTag}} und der {{ui:shape.qrCode}}. Mehr im Kapitel [Text](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, die {{ui:shape.knurl}} für Griffe, {{ui:shape.patties}}, eine Platte mit Muster für Schablonen und Stempel, und der {{ui:shape.pictureFrame}}.
@@ -557,3 +557,19 @@ Jedes Profil ist ein exakter Körper: Du kannst seine Kanten verrunden und fasen
 Er ist ein exakter Körper: Du kannst ihn aushöhlen, als Aussparung verwenden und seine Kanten verrunden, und der STEP-Export schreibt ihn als solchen.
 
 ![Vier formbare Zylinder: eine Kuppel, eine Schale, ein Ring und ein bohnenförmiger.](shot:shaped-cylinder)
+
+## Murmelbahn
+
+{{ui:shape.marbleTrack}} unter {{ui:library.section.systems}} ist ein Bahnstück für eine Kugelbahn. {{ui:marbleTrack.type}} ist {{ui:marbleTrack.straight}} oder {{ui:marbleTrack.curve}}; eine Kurve von mehr als 360° ist eine Spirale. Drucke ein paar Teile und stecke sie zusammen.
+
+- {{ui:marbleTrack.slope}} gibt an, wie stark die Bahn fällt, überall gleichmäßig: 6 % sind 6 mm auf 100 mm. Der Hinweis dazu nennt den Höhenunterschied zwischen den Enden. Eine Spirale wird so steil gebaut, dass die Murmel unter der Windung darüber durchpasst.
+- {{ui:marbleTrack.floor}}: {{ui:marbleTrack.round}} für Murmeln, {{ui:marbleTrack.flat}} für kleine Autos. Für ein Auto trägst du seine Breite bei {{ui:marbleTrack.marble}} ein.
+- {{ui:marbleTrack.marble}}, {{ui:marbleTrack.play}} und {{ui:marbleTrack.wall}} ergeben den Querschnitt. Er steht an beiden Enden senkrecht, egal wie groß das Gefälle ist. Deshalb passen alle Teile mit denselben drei Werten aneinander, gerade oder gebogen, rund oder flach.
+- {{ui:marbleTrack.pinHole}} sind zwei Löcher in jedem Ende. Stecke kurze Stücke aus 1,75-mm-Filament hinein, um zwei Teile zu verbinden; der Hinweis an der Einstellung sagt, wie tief die Löcher sind. Druckt dein Drucker kleine Löcher zu eng, mach sie etwas größer.
+- {{ui:marbleTrack.solid}} füllt den Raum unter der Bahn, damit sie ohne Stützen druckt. Bis 350° lässt sich das einschalten; eine Spirale braucht Stützen.
+
+Wenn du eine Einstellung änderst, bleibt das obere Ende an seinem Platz. Ändere die Größe über die Einstellungen: Ziehen an den Griffen streckt die Bahn, und ihre Enden passen dann nicht mehr zu den anderen.
+
+Um im Editor eine Bahn zu bauen, schiebe das obere Ende des nächsten Teils an das untere Ende des vorigen, auf gleicher Höhe. Die Murmelbahn ist ein exakter Körper: Du kannst ihre Kanten verrunden, und der STEP-Export schreibt sie als solchen.
+
+![Murmelbahnen: eine Gerade mit runder Rinne, eine mit flachem Boden, eine Kurve und eine Spirale.](shot:marble-track)

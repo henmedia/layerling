@@ -27,7 +27,7 @@ Co oferuje biblioteka:
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (pręt gwintowany, śruba, nakrętka i otwór gwintowany), {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} pod śrubę z łbem stożkowym, drukowany w całości {{ui:shape.hinge}}, {{ui:shape.foldingHandle}} (uchwyt do noszenia, który składa się na płasko, drukowany w całości), {{ui:shape.dovetail}} oraz {{ui:shape.pipeClamp}}. Więcej w rozdziale [Gwinty i mechanika](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} do wtapianych wkładek gwintowanych i wkrętów samogwintujących, {{ui:shape.snapFit}} z zaczepem, {{ui:shape.latch}} oraz {{ui:shape.rib}} lub węzłówka. Więcej w rozdziale [Gwinty i mechanika](chapter:threads-and-mechanics).
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} oraz {{ui:shape.bearing}}.
-- **{{ui:library.section.systems}}:** pojemniki i podstawy {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, komputer jednopłytkowy w prawdziwym rozmiarze, wokół którego budujesz obudowę, {{ui:shape.fan}}, wentylatory promieniowe i osiowe, których otwory na śruby i otwory powietrza mogą przechodzić przez ścianę, {{ui:shape.vesaPlate75}} oraz {{ui:shape.energyChain}}.
+- **{{ui:library.section.systems}}:** pojemniki i podstawy {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, komputer jednopłytkowy w prawdziwym rozmiarze, wokół którego budujesz obudowę, {{ui:shape.fan}}, wentylatory promieniowe i osiowe, których otwory na śruby i otwory powietrza mogą przechodzić przez ścianę, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} oraz {{ui:shape.marbleTrack}} do budowy kulodromu.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} i {{ui:shape.skadisBoard}} do tablic perforowanych ze szczelinami 5 × 15 mm w siatce 40 mm, plus {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} oraz {{ui:shape.skadisSnapPeg}}, a do każdej ściany {{ui:shape.frenchCleat}}. Więcej w rozdziale [Gwinty i mechanika](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, także wzdłuż łuku okręgu lub własnej krzywej, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} i {{ui:shape.qrCode}}. Więcej w rozdziale [Tekst](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} na uchwyty, {{ui:shape.patties}}, płytka ze wzorem na szablony i stemple, oraz {{ui:shape.pictureFrame}}.
@@ -558,3 +558,19 @@ Każdy profil jest dokładną bryłą: możesz zaokrąglać i fazować jego kraw
 To dokładna bryła: możesz ją wydrążyć, użyć jako otworu i zaokrąglić jej krawędzie, a eksport STEP tak ją zapisze.
 
 ![Cztery walce kształtowane: kopuła, miseczka, pierścień i walec w kształcie fasoli.](shot:shaped-cylinder)
+
+## Tor kulkowy
+
+{{ui:shape.marbleTrack}} w sekcji {{ui:library.section.systems}} to element kulodromu. {{ui:marbleTrack.type}} to {{ui:marbleTrack.straight}} lub {{ui:marbleTrack.curve}}; łuk powyżej 360° to spirala. Wydrukuj kilka elementów i złóż je razem.
+
+- {{ui:marbleTrack.slope}} mówi, jak bardzo tor opada, równomiernie na całej długości: 6 % to 6 mm na 100 mm. Wiersz pod spodem podaje różnicę wysokości między końcami. Spirala jest zawsze na tyle stroma, by kulka przeszła pod zwojem powyżej.
+- {{ui:marbleTrack.floor}}: {{ui:marbleTrack.round}} dla kulek, {{ui:marbleTrack.flat}} dla małych autek. W przypadku autka wpisz jego szerokość w polu {{ui:marbleTrack.marble}}.
+- {{ui:marbleTrack.marble}}, {{ui:marbleTrack.play}} i {{ui:marbleTrack.wall}} tworzą przekrój. Na obu końcach stoi on pionowo niezależnie od spadku, więc wszystkie elementy o tych samych trzech wartościach pasują do siebie: proste i łuki, z dnem zaokrąglonym i płaskim.
+- {{ui:marbleTrack.pinHole}} to dwa otwory w każdym końcu. Wsuń w nie krótkie kawałki filamentu 1,75 mm, aby połączyć dwa tory; wiersz pod ustawieniem mówi, jak głębokie są otwory. Jeśli na twojej drukarce małe otwory wychodzą za ciasne, trochę je powiększ.
+- {{ui:marbleTrack.solid}} wypełnia miejsce pod torem, więc drukuje się on bez podpór. Można to włączyć do 350°; spirala potrzebuje podpór.
+
+Gdy zmieniasz ustawienie, górny koniec zostaje na swoim miejscu. Rozmiar zmieniaj ustawieniami: ciągnięcie za uchwyty rozciąga tor i jego końce nie pasują już do pozostałych.
+
+Aby zbudować kulodrom w edytorze, dosuń górny koniec następnego elementu do dolnego końca poprzedniego, na tej samej wysokości. To dokładna bryła: możesz zaokrąglić jej krawędzie, a eksport STEP tak ją zapisze.
+
+![Tory kulkowe: prosty z zaokrągloną rynną, prosty z płaskim dnem, łuk i spirala.](shot:marble-track)

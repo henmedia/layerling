@@ -4073,7 +4073,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "marbleTrack.turn": "Richting",
   "marbleTrack.left": "Links",
   "marbleTrack.right": "Rechts",
-  "marbleTrack.turnHint": "Gezien in de looprichting, de baan af.",
+  "marbleTrack.turnHint": "Gezien in de rolrichting, de baan af.",
   "marbleTrack.slope": "Helling (%)",
   "marbleTrack.summary": "Daalt {drop} over {run} langs het midden.",
   "marbleTrack.slopeRaised": "Gebouwd met een helling van {slope} %, zodat de knikker onder de winding erboven door past.",

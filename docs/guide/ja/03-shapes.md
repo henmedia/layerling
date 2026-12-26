@@ -27,7 +27,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - **{{ui:library.section.connections}}：** {{ui:shape.thread}}（全ねじ棒、ねじ、ナット、めねじ穴）、皿ねじの下に敷く{{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}、組み立てたまま一度に印刷できる{{ui:shape.hinge}}、{{ui:shape.foldingHandle}}（平らに折りたためる持ち手で、そのまま印刷できます）、{{ui:shape.dovetail}}、{{ui:shape.pipeClamp}}。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
 - **{{ui:library.section.enclosure}}：** ヒートセットインサートやタッピンねじ用の{{ui:shape.screwBoss}}、受け側とセットの{{ui:shape.snapFit}}、{{ui:shape.latch}}、{{ui:shape.rib}}や三角リブ。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
 - **{{ui:library.section.mechanics}}：** {{ui:shape.spring}}、{{ui:shape.gear}}、{{ui:shape.wormGearSet}}、{{ui:shape.hirth}}、{{ui:shape.pulley}}、{{ui:shape.ropePulley}}、{{ui:shape.bearing}}。
-- **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}}のビンとベースプレート、{{ui:shape.toolInsert}}、ケースを作るための実寸のシングルボードコンピューター{{ui:shape.sbcBoard}}、ねじ穴や風の通り道を壁に貫通させられるシロッコファンや軸流ファンの{{ui:shape.fan}}、{{ui:shape.vesaPlate75}}、{{ui:shape.energyChain}}。
+- **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}}のビンとベースプレート、{{ui:shape.toolInsert}}、ケースを作るための実寸のシングルボードコンピューター{{ui:shape.sbcBoard}}、ねじ穴や風の通り道を壁に貫通させられるシロッコファンや軸流ファンの{{ui:shape.fan}}、{{ui:shape.vesaPlate75}}、{{ui:shape.energyChain}}、ビー玉転がし用の{{ui:shape.marbleTrack}}。
 - **{{ui:library.section.wallSystem}}：** 5 × 15 mm の穴が 40 mm 間隔で並ぶ有孔ボード用の{{ui:shape.skadis}}、{{ui:shape.skadisBin}}、{{ui:shape.skadisCup}}、{{ui:shape.skadisBoard}}、さらに{{ui:shape.skadisRail}}、{{ui:shape.skadisRailPeg}}、{{ui:shape.skadisOpenGrid}}、{{ui:shape.skadisOpenGridSnap}}、{{ui:shape.skadisOpenGridConnector}}、{{ui:shape.skadisTClip}}、{{ui:shape.skadisTClipSeat}}、{{ui:shape.skadisJoiner}}、{{ui:shape.skadisEdgeJoiner}}、{{ui:shape.skadisSnapPeg}}、そしてどんな壁にも使える{{ui:shape.frenchCleat}}。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
 - **{{ui:library.section.lettering}}：** 円弧や自分の曲線にそわせることもできる{{ui:shape.text}}、{{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}}、{{ui:shape.qrCode}}。くわしくは[テキスト](chapter:text)を見てください。
 - **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、持ち手用の{{ui:shape.knurl}}、ステンシルやスタンプ用の模様入りプレート{{ui:shape.patties}}、{{ui:shape.pictureFrame}}。
@@ -558,3 +558,19 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 正確なボディなので、中空にする、穴として使う、エッジを丸めるといった操作ができ、STEP書き出しでもそのまま書き出されます。
 
 ![4つの変形できる円柱：ドーム、皿、リング、豆形。](shot:shaped-cylinder)
+
+## ビー玉レール
+
+{{ui:library.section.systems}}にある{{ui:shape.marbleTrack}}は、ビー玉転がしのコースを作るレールのパーツです。{{ui:marbleTrack.type}}は{{ui:marbleTrack.straight}}か{{ui:marbleTrack.curve}}で、360°を超えるカーブはらせんになります。いくつか印刷してつなぎ合わせてください。
+
+- {{ui:marbleTrack.slope}}はレールの下がり方で、端から端まで一定です。6 % なら 100 mm で 6 mm 下がります。その下の行に、一方の端からもう一方の端までに下がる高さが表示されます。らせんは、ビー玉が上の段の下を通れるだけの勾配で作られます。
+- {{ui:marbleTrack.floor}}：ビー玉には{{ui:marbleTrack.round}}、小さな車には{{ui:marbleTrack.flat}}を選びます。車の場合は、車の幅を{{ui:marbleTrack.marble}}に入力してください。
+- {{ui:marbleTrack.marble}}、{{ui:marbleTrack.play}}、{{ui:marbleTrack.wall}}で断面が決まります。断面は勾配に関係なく両端で垂直に立つので、この3つの値が同じパーツなら、直線とカーブ、丸と平らのどの組み合わせでもつながります。
+- {{ui:marbleTrack.pinHole}}は両端に2つずつあく穴です。短く切った 1.75 mm のフィラメントを差し込んで、2本のレールをつなぎます。穴の深さは設定の下の行に表示されます。プリンターで小さな穴がきつめに仕上がる場合は、少し大きくしてください。
+- {{ui:marbleTrack.solid}}を入れるとレールの下が埋まり、サポートなしで印刷できます。350°まで使えます。らせんにはサポートが必要です。
+
+設定を変えても、上側の端の位置は変わりません。大きさは設定で変えてください。ハンドルで引っ張るとレールが伸びてしまい、端がほかのレールと合わなくなります。
+
+エディターでコースを組み立てるには、次のパーツの上側の端を、前のパーツの下側の端に同じ高さで合わせます。正確なボディなので、エッジを丸めることができ、STEP書き出しでもそのまま書き出されます。
+
+![ビー玉レール：丸い溝の直線、底が平らな直線、カーブ、らせん。](shot:marble-track)

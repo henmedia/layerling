@@ -27,7 +27,7 @@ Ce oferă biblioteca:
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (tijă filetată, șurub, piuliță și gaură filetată), {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} de sub un șurub cu cap înecat, {{ui:shape.hinge}} printată direct asamblată, {{ui:shape.foldingHandle}} (un mâner de transport care se pliază plat, printat direct asamblat), {{ui:shape.dovetail}} și {{ui:shape.pipeClamp}}. Mai multe în [Filete și mecanisme](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} pentru inserții termice și șuruburi autofiletante, {{ui:shape.snapFit}} cu zăvorul lui, {{ui:shape.latch}} și {{ui:shape.rib}} sau gusee. Mai multe în [Filete și mecanisme](chapter:threads-and-mechanics).
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} și {{ui:shape.bearing}}.
-- **{{ui:library.section.systems}}:** casete și plăci de bază {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, un calculator pe o singură placă la dimensiunea reală, în jurul căruia poți construi o carcasă, {{ui:shape.fan}}, ventilatoare radiale și axiale ale căror găuri de șuruburi și deschideri de aer pot trece printr-un perete, {{ui:shape.vesaPlate75}} și {{ui:shape.energyChain}}.
+- **{{ui:library.section.systems}}:** casete și plăci de bază {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, un calculator pe o singură placă la dimensiunea reală, în jurul căruia poți construi o carcasă, {{ui:shape.fan}}, ventilatoare radiale și axiale ale căror găuri de șuruburi și deschideri de aer pot trece printr-un perete, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} și {{ui:shape.marbleTrack}}, din care montezi trasee.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} și {{ui:shape.skadisBoard}}, pentru panouri perforate cu fante de 5 × 15 mm pe o grilă de 40 mm, plus {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} și {{ui:shape.skadisSnapPeg}}, precum și {{ui:shape.frenchCleat}} pentru orice perete. Mai multe în [Filete și mecanisme](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, și de-a lungul unui arc de cerc sau al unei curbe proprii, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} și {{ui:shape.qrCode}}. Mai multe în [Text](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} pentru prindere, {{ui:shape.patties}}, o placă cu model pentru șabloane și ștampile, și {{ui:shape.pictureFrame}}.
@@ -558,3 +558,19 @@ Fiecare profil este un corp exact: îi poți rotunji și teși muchiile, iar exp
 Este un corp exact: îl poți goli, îl poți folosi ca gaură și îi poți rotunji muchiile, iar exportul STEP îl scrie ca atare.
 
 ![Patru cilindri modelabili: o cupolă, un vas, un inel și unul în formă de fasole.](shot:shaped-cylinder)
+
+## Pistă pentru bile
+
+{{ui:shape.marbleTrack}}, la {{ui:library.section.systems}}, este o bucată de pistă pentru un traseu cu bile. {{ui:marbleTrack.type}}: {{ui:marbleTrack.straight}} sau {{ui:marbleTrack.curve}}; o curbă de peste 360° este o spirală. Printează câteva piese și pune-le cap la cap.
+
+- {{ui:marbleTrack.slope}}: cât coboară pista, uniform pe tot parcursul; 6 % înseamnă 6 mm la 100 mm. Rândul de dedesubt arată cât coboară de la un capăt la celălalt. O spirală se construiește destul de abruptă ca bila să treacă pe sub spira de deasupra.
+- {{ui:marbleTrack.floor}}: {{ui:marbleTrack.round}} pentru bile, {{ui:marbleTrack.flat}} pentru mașinuțe. Pentru o mașinuță, scrie lățimea ei la {{ui:marbleTrack.marble}}.
+- {{ui:marbleTrack.marble}}, {{ui:marbleTrack.play}} și {{ui:marbleTrack.wall}}: dau secțiunea transversală. Aceasta stă vertical la ambele capete, oricare ar fi panta, așa că toate piesele cu aceleași trei valori se potrivesc între ele, drepte sau curbe, rotunde sau plate.
+- {{ui:marbleTrack.pinHole}}: două găuri la fiecare capăt. Împinge în ele bucăți scurte de filament de 1,75 mm ca să unești două piste; rândul de sub setare arată cât de adânci sunt găurile. Dacă imprimantei tale îi ies găurile mici prea strânse, fă-le puțin mai mari.
+- {{ui:marbleTrack.solid}}: umple spațiul de sub pistă, deci se printează fără suporturi. Se poate activa până la 350°; o spirală are nevoie de suporturi.
+
+Când schimbi o setare, capătul de sus rămâne pe loc. Schimbă mărimea din setări: dacă tragi de mânere, pista se întinde, iar capetele ei nu se mai potrivesc cu celelalte.
+
+Ca să montezi un traseu în editor, du capătul de sus al piesei următoare lângă capătul de jos al celei dinainte, la aceeași înălțime, până se ating. Este un corp exact: îi poți rotunji muchiile, iar exportul STEP îl scrie ca atare.
+
+![Piste pentru bile: una dreaptă cu canal rotund, una cu fund plat, o curbă și o spirală.](shot:marble-track)

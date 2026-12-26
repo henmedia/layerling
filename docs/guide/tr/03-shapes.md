@@ -27,7 +27,7 @@ Kütüphanenin sundukları:
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (dişli çubuk, vida, somun ve diş açılmış delik), {{ui:shape.washer}} (ISO 7089), havşa başlı vidanın altına konan {{ui:shape.finishingWasher}}, tek seferde basılan (print-in-place) {{ui:shape.hinge}}, {{ui:shape.foldingHandle}} (tek seferde basılan ve düz katlanan taşıma sapı), {{ui:shape.dovetail}} ve {{ui:shape.pipeClamp}}. Ayrıntılar için bkz. [Dişler ve mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** ısıyla yerleştirilen burçlar ve sac vidaları için {{ui:shape.screwBoss}}, tırnağıyla birlikte {{ui:shape.snapFit}}, {{ui:shape.latch}} ve {{ui:shape.rib}} (takviye/bayrak). Ayrıntılar için bkz. [Dişler ve mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} ve {{ui:shape.bearing}}.
-- **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} kutuları ve taban plakaları, {{ui:shape.toolInsert}}, etrafına kasa tasarlamak için gerçek ölçülerde tek kartlı bilgisayar modeli {{ui:shape.sbcBoard}}, vida delikleri ile hava açıklıkları bir duvarı boydan boya geçebilen radyal üfleyiciler ile eksenel fanlar sunan {{ui:shape.fan}}, {{ui:shape.vesaPlate75}} ve {{ui:shape.energyChain}}.
+- **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} kutuları ve taban plakaları, {{ui:shape.toolInsert}}, etrafına kasa tasarlamak için gerçek ölçülerde tek kartlı bilgisayar modeli {{ui:shape.sbcBoard}}, vida delikleri ile hava açıklıkları bir duvarı boydan boya geçebilen radyal üfleyiciler ile eksenel fanlar sunan {{ui:shape.fan}}, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} ve misket parkurları için {{ui:shape.marbleTrack}}.
 - **{{ui:library.section.wallSystem}}:** 40 mm ızgarada 5 × 15 mm yuvaları olan delikli panolar için {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} ve {{ui:shape.skadisBoard}}, ayrıca {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} ve {{ui:shape.skadisSnapPeg}}, her duvar için de {{ui:shape.frenchCleat}}. Ayrıntılar için bkz. [Dişler ve mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** dairesel bir yay ya da kendi eğriniz boyunca da yerleştirilebilen {{ui:shape.text}}, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} ve {{ui:shape.qrCode}}. Ayrıntılar için bkz. [Metin](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, tutamak yüzeyleri için {{ui:shape.knurl}}, şablonlar ile damgalar için desenli bir plaka olan {{ui:shape.patties}} ve {{ui:shape.pictureFrame}}.
@@ -558,3 +558,19 @@ Her profil kesin bir gövdedir: kenarlarını yuvarlatabilir ve pah kırabilirsi
 Kesin bir gövdedir: içini boşaltabilir, delik olarak kullanabilir ve kenarlarını yuvarlayabilirsiniz; STEP dışa aktarımı da onu böyle yazar.
 
 ![Dört şekillendirilebilir silindir: bir kubbe, bir tabak, bir halka ve fasulye biçimli olanı.](shot:shaped-cylinder)
+
+## Misket yolu
+
+{{ui:library.section.systems}} altındaki {{ui:shape.marbleTrack}}, bir misket parkurunun yol parçasıdır. {{ui:marbleTrack.type}} için {{ui:marbleTrack.straight}} veya {{ui:marbleTrack.curve}} seçilir; 360°'den büyük bir viraj spiraldir. Birkaç parça basın ve birleştirin.
+
+- {{ui:marbleTrack.slope}}: yolun ne kadar alçaldığıdır, baştan sona aynıdır: %6, 100 mm'de 6 mm demektir. Altındaki satır bir uçtan diğerine yükseklik farkını verir. Spiral, misketin üstteki sarımın altından geçebileceği kadar dik oluşturulur.
+- {{ui:marbleTrack.floor}}: misketler için {{ui:marbleTrack.round}}, küçük arabalar için {{ui:marbleTrack.flat}}. Araba için genişliğini {{ui:marbleTrack.marble}} alanına yazın.
+- {{ui:marbleTrack.marble}}, {{ui:marbleTrack.play}} ve {{ui:marbleTrack.wall}} kesiti belirler. Eğim ne olursa olsun kesit iki uçta da dik durur; bu yüzden bu üç değeri aynı olan tüm parçalar, düz ya da virajlı, yuvarlak ya da düz tabanlı, birbirine uyar.
+- {{ui:marbleTrack.pinHole}}: her uçta iki deliktir. İki yolu birleştirmek için içlerine kısa 1,75 mm filament parçaları itin; ayarın altındaki satır deliklerin derinliğini gösterir. Yazıcınız küçük delikleri dar basıyorsa onları biraz büyütün.
+- {{ui:marbleTrack.solid}}: yolun altındaki boşluğu doldurur, böylece destek olmadan basılır. 350°'ye kadar açılabilir; spiral için destek gerekir.
+
+Bir ayarı değiştirdiğinizde üst uç yerinde kalır. Boyutu ayarlarla değiştirin: tutamaçlardan çekmek yolu esnetir ve uçları artık diğerlerine uymaz.
+
+Düzenleyicide bir parkur kurmak için sonraki parçanın üst ucunu, bir öncekinin alt ucuna aynı yükseklikte yanaştırın. Kesin bir gövdedir: kenarlarını yuvarlatabilirsiniz, STEP dışa aktarımı da onu böyle yazar.
+
+![Misket yolları: yuvarlak oluklu düz bir parça, düz tabanlı bir parça, bir viraj ve bir spiral.](shot:marble-track)
