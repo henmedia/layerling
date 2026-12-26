@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { drawingInfoText, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
 import { GridWelder } from "@/lib/gridWeld";
-import { drawingRotation, projectDrawingMeshes, type DrawingMesh, type DrawingPoint, type DrawingPoint3, type DrawingProjection } from "@/lib/drawingProjection";
+import { drawingRotation, isClosedOrientedMesh, projectDrawingMeshes, type DrawingMesh, type DrawingPoint, type DrawingPoint3, type DrawingProjection } from "@/lib/drawingProjection";
 import { dimensionRoom, drawingDimensionPrimitives, HALF_WIDTH_KANA, resolveDrawingDimensions, sheetTextWidth, WIDE_SHEET_LETTER, type ResolvedDrawingDimension } from "@/lib/drawingDimensions";
 
 export type DrawingHole = { center: DrawingPoint; diameter: number };
@@ -170,11 +170,6 @@ export function findDrawingHoles(meshes: readonly DrawingMesh[], rotation: Drawi
       wallMidpoints.push(new THREE.Vector3((vx[ia]! + vx[ib]! + vx[ic]!) * (1 / 3), (vy[ia]! + vy[ib]! + vy[ic]!) * (1 / 3), (vz[ia]! + vz[ib]! + vz[ic]!) * (1 / 3)));
     }
     if (wallFaces.length === 0) continue;
-    // An imported mesh wound inside out as a whole has negative signed volume: turn its wall normals outward
-    // so bores stay bores and round posts are not mistaken for bores.
-    if (signedVolume6 < -1e-9) {
-      for (const normal of wallNormals) normal.negate();
-    }
     // Corners at the same place (to 1/100000 mm) are one: the first of them, counted over all corners of the mesh.
     const welder = new GridWelder(count);
     const firstOf: number[] = [];
@@ -183,6 +178,11 @@ export function findDrawingHoles(meshes: readonly DrawingMesh[], rotation: Drawi
       const id = welder.id(Math.round(vx[i]! * 100000), Math.round(vy[i]! * 100000), Math.round(vz[i]! * 100000));
       if (welder.added) firstOf.push(i);
       ids[i] = firstOf[id]!;
+    }
+    // A closed imported mesh wound inside out as a whole has negative signed volume: turn its wall normals outward
+    // so bores stay bores and round posts are not mistaken for bores. Open surfaces keep their original normals.
+    if (signedVolume6 < -1e-9 && isClosedOrientedMesh(mesh.faces, ids)) {
+      for (const normal of wallNormals) normal.negate();
     }
     const corner = new Map<number, THREE.Vector3>();
     const vertices = (id: number) => {
