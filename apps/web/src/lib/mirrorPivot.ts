@@ -22,9 +22,10 @@ import type { AlignAxis, WorkplaneShape } from "@/types/layerling";
  */
 
 export function effectiveMirrorAnchorId(selection: WorkplaneShape[], requestedAnchorId: string | null): string | null {
-  if (selection.length < 2) return null;
-  return selection.find((shape) => shape.locked)?.id
-    ?? (requestedAnchorId && selection.some((shape) => shape.id === requestedAnchorId) ? requestedAnchorId : null);
+  const visible = selection.filter((shape) => !shape.hidden);
+  if (visible.length < 2) return null;
+  return visible.find((shape) => shape.locked)?.id
+    ?? (requestedAnchorId && visible.some((shape) => shape.id === requestedAnchorId) ? requestedAnchorId : null);
 }
 
 export function mirrorPivotCoordinate(
@@ -32,7 +33,9 @@ export function mirrorPivotCoordinate(
   axis: AlignAxis,
   anchorId: string | null = null,
 ): number {
-  const anchor = anchorId ? selectedShapes.find((shape) => shape.id === anchorId) ?? null : null;
+  const visible = selectedShapes.filter((shape) => !shape.hidden);
+  if (visible.length === 0) return 0;
+  const anchor = anchorId ? visible.find((shape) => shape.id === anchorId) ?? null : null;
   if (anchor) {
     const natural = alignNaturalCenter(anchor);
     if (natural) return natural[axis];
@@ -43,7 +46,7 @@ export function mirrorPivotCoordinate(
         ? (bounds.minZ + bounds.maxZ) / 2
         : (bounds.minY + bounds.maxY) / 2;
   }
-  const selectionBounds = madeToKeep(() => boundsForShapes(selectedShapes));
+  const selectionBounds = madeToKeep(() => boundsForShapes(visible));
   return axis === "x"
     ? (selectionBounds.minX + selectionBounds.maxX) / 2
     : axis === "z"
@@ -96,17 +99,18 @@ export function mirroredShapesForSelection(
   axis: AlignAxis,
   anchorId: string | null = null,
 ): { nextShapes: WorkplaneShape[]; moved: number } {
-  if (selectedShapes.length === 0) {
+  const visible = selectedShapes.filter((shape) => !shape.hidden);
+  if (visible.length === 0) {
     return { nextShapes: shapes, moved: 0 };
   }
 
   const selected = new Set(selectedIds);
-  const effectiveAnchor = anchorId && selectedShapes.length >= 2 && selected.has(anchorId) ? anchorId : null;
-  const pivot = mirrorPivotCoordinate(selectedShapes, axis, effectiveAnchor);
+  const effectiveAnchor = anchorId && visible.length >= 2 && selected.has(anchorId) && visible.some((shape) => shape.id === anchorId) ? anchorId : null;
+  const pivot = mirrorPivotCoordinate(visible, axis, effectiveAnchor);
   let moved = 0;
   const nextShapes = shapes.map((shape) => {
     // A reference image keeps its picture facing up (or out of its face): not mirrored across that axis.
-    if (!selected.has(shape.id) || shape.id === effectiveAnchor || bodyLocked(shape) || mirrorHidesReferenceImage(shape, axis)) {
+    if (!selected.has(shape.id) || shape.hidden || shape.id === effectiveAnchor || bodyLocked(shape) || mirrorHidesReferenceImage(shape, axis)) {
       return shape;
     }
     moved += 1;
