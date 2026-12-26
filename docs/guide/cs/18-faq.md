@@ -90,7 +90,7 @@ Více: [Zálohování a předávání](chapter:files-and-saving#zalohovani-a-pre
 
 ### Existuje aplikace ke stažení?
 
-layerling se instaluje z prohlížeče: potom má vlastní ikonu a vlastní okno a spustí se i bez sítě. Žádný instalační program ke stažení neexistuje a nebude ani pro Windows, macOS, iOS, iPadOS, Linux ani žádný jiný systém: verze v prohlížeči už běží téměř na každé platformě, verzi pro každý systém by bylo nutné při každé aktualizaci sestavovat znovu, stálo by to peníze a aplikace pro zařízení Apple lze sestavit jen na zařízeních Apple. Takové verze by nepřinesly žádnou výhodu ve výkonu, bezpečnosti ani v čemkoli jiném, spíše naopak: přinesly by zbytečnou zátěž navíc, protože každá by musela dodávat vlastní webový server. Originál najdete jen na layerling.com. **Nestahujte ani nespouštějte instalační program „layerling“ pro žádný systém z žádného jiného webu:** nepochází od layerlingu a může obsahovat škodlivý software. Abyste byli na bezpečné straně, získávejte layerling vždy jen z layerling.com. Pro provoz vlastní kopie je k dispozici rychlé spuštění pro Windows a obraz Docker.
+layerling se instaluje z prohlížeče: potom má vlastní ikonu a vlastní okno a spustí se i bez sítě. Žádný instalační program ke stažení neexistuje a nebude ani pro Windows, macOS, iOS, iPadOS, Linux ani žádný jiný systém: verze v prohlížeči už běží téměř na každé platformě, verzi pro každý systém by bylo nutné při každé aktualizaci sestavovat znovu, stálo by to peníze a aplikace pro zařízení Apple lze sestavit jen na zařízeních Apple. Takové verze by nepřinesly žádnou výhodu ve výkonu, bezpečnosti ani v čemkoli jiném, spíše naopak: přinesly by zbytečnou zátěž navíc, protože každá by musela dodávat vlastní webový server. Originál najdete jen na layerling.com. **Nestahujte ani nespouštějte instalační program „layerling“ pro žádný systém z žádného jiného webu:** nepochází od layerlingu a může obsahovat škodlivý software. Abyste byli na bezpečné straně, získávejte layerling vždy jen z layerling.com. Pro provoz vlastní kopie je k dispozici rychlé spuštění pro Windows, jedno pro Mac a obraz Docker.
 
 Více: [Instalace jako aplikace](chapter:offline-and-install#instalace-jako-aplikace) a [Vlastní provoz](chapter:offline-and-install#vlastni-provoz)
 
@@ -314,7 +314,7 @@ Více: [Mazání ploch](chapter:edges-and-hollowing#mazani-ploch) a [Vysunutí p
 
 ### Jak zaoblím rohy kvádru nebo desky?
 
-Pro nový díl vezměte {{ui:shape.roundedBox}} z {{ui:library.section.basic}} místo {{ui:shape.box}}. {{ui:prop.cornerFillet}} ve vlastnostech, nebo bod na modelu, nastaví poloměr čtyř svislých rohů, a ty zůstanou kulaté, i když změníte velikost. {{ui:prop.topBottomFillet}} zaoblí i horní a dolní hrany; pro plochou desku ho nechte na 0. U tělesa, které už existuje, ho vyberte, klikněte na {{ui:editor.tool.fillet}}, pak na {{ui:edge.verticalEdges}}, nastavte velikost a klikněte na {{ui:edge.apply}}.
+Pro nový díl vezměte {{ui:shape.roundedBox}} z {{ui:library.section.basic}}, nebo {{ui:shape.box}}, který se jím stane, jakmile ho zaoblíte. {{ui:prop.cornerFillet}} ve vlastnostech, nebo bod na modelu, nastaví poloměr čtyř svislých rohů, a ty zůstanou kulaté, i když změníte velikost. {{ui:prop.topBottomFillet}} zaoblí i horní a dolní hrany; pro plochou desku ho nechte na 0. U tělesa, které už existuje, ho vyberte, klikněte na {{ui:editor.tool.fillet}}, pak na {{ui:edge.verticalEdges}}, nastavte velikost a klikněte na {{ui:edge.apply}}.
 
 Více: [Zkosení a zaoblení hran](chapter:edges-and-hollowing#zkoseni-a-zaobleni-hran)
 
@@ -446,7 +446,7 @@ Více: [Opakování v řadě a po kružnici](chapter:select-and-arrange#opakovan
 
 ### Jak zvolím, která polovina po rozdělení dostane kolíky?
 
-U {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} a {{ui:split.connectors.dovetail}} stojí kolíky, límec nebo pero vždy na polovině za šipkou roviny řezu (mínusové polovině) a otvory, vybrání nebo drážka v polovině, kam šipka ukazuje (plusové polovině). Klikněte na {{ui:split.swapSides}} v okně {{ui:split.title}} a rovina se na místě otočí o 180° — poloviny si role vymění, aniž by se řez posunul. Rybinový spoj je u řezu prohodí sám, když má polovina s mínusem místo pro víc jeho drážek než polovina s plusem, například u dílu zesíleného jen na jedné straně řezu; tak si každý řez ponechá své pera.
+U {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} a {{ui:split.connectors.snaps}} stojí kolíky, límec, pero nebo žebra vždy na polovině za šipkou roviny řezu (mínusové polovině) a otvory, vybrání, drážka nebo štěrbina v polovině, kam šipka ukazuje (plusové polovině). Klikněte na {{ui:split.swapSides}} v okně {{ui:split.title}} a rovina se na místě otočí o 180° — poloviny si role vymění, aniž by se řez posunul. Rybinový spoj je u řezu prohodí sám, když má polovina s mínusem místo pro víc jeho drážek než polovina s plusem, například u dílu zesíleného jen na jedné straně řezu; tak si každý řez ponechá své pera.
 
 Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
 
@@ -496,7 +496,7 @@ Více: [Export](chapter:files-and-saving#export)
 
 ### Moje 3MF se v slicru otevře na jedné desce. Jak dostanu každý kus na vlastní desku?
 
-3MF z layerlingu nenese vlastní desky: Bambu Studio a OrcaSlicer čtou desky z 3MF jen spolu s nastavením projektu a to by nahradilo vaše vlastní profily tiskárny, filamentu a procesu, proto je export vynechává. Po otevření souboru stiskněte ve slicru **Arrange** (A): kusy, které zabírají většinu podložky, půjdou po jednom na desku. Nebo zvolte při exportu v {{ui:export.plates}} možnost {{ui:export.platesEach}}: dostanete ZIP s jedním 3MF na desku.
+3MF z layerlingu nenese vlastní desky: Bambu Studio a OrcaSlicer čtou desky z 3MF jen spolu s nastavením projektu a to by nahradilo vaše vlastní profily tiskárny, filamentu a procesu, proto je export vynechává. Po otevření souboru stiskněte ve slicru **Arrange** (A): kusy, které zabírají většinu podložky, půjdou po jednom na desku. Nebo zvolte při exportu v {{ui:export.plates}} možnost {{ui:export.platesEach}}: dostanete ZIP s jedním 3MF na desku, nebo s {{ui:export.saveToShared}} jednotlivé soubory ve složce na serveru.
 
 Více: [Export](chapter:files-and-saving#export)
 

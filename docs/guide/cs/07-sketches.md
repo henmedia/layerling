@@ -329,7 +329,7 @@ Tlačítko obrys zapne hned při otevření okna, zatržítko je tedy už nastav
 - **Otevřená čára** vytvoří pás souměrný kolem ní. {{ui:sketch.strokeCap}} určí zakončení {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}}, delší o polovinu šířky, nebo {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} určuje rohy obou typů: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} nebo {{ui:sketch.strokeJoin.bevel}}.
 
-Původní čára zůstává upravitelná. Po otevření měníte čáru i rozšíření; vypnutím volby se opět vyplní plocha. Křivky se pro tuto operaci převádějí na krátké úsečky.
+Původní čára zůstává upravitelná. Po otevření měníte čáru i rozšíření; vypnutím volby se opět vyplní plocha. U uzavřeného obrysu zůstávají křivky obvykle skutečnými křivkami; u otevřené čáry, se zkosenými rohy nebo při rotaci se rozloží na krátké úsečky.
 
 Při rotaci vytvoří rozšířená čára tenkou stěnu: nakreslete stěnu vázy či nádoby jako **jednu otevřenou čáru nalevo od osy**, zapněte {{ui:sketch.stroke}} a nastavte šířku. Rotací vzniklého pásu se vytvoří stěna. Část pásu přesahující přes osu se ořízne.
 

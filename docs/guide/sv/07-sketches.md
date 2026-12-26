@@ -329,7 +329,7 @@ Knappen slår på linjen när den öppnar fönstret, så bocken är redan satt; 
 - En **öppen linje** blir en remsa, centrerad på linjen. {{ui:sketch.strokeCap}} anger hur dess ändar ser ut: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (längre med halva bredden) eller {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} gäller för båda: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} eller {{ui:sketch.strokeJoin.bevel}}.
 
-Skissen behåller den ritade linjen. Öppna den igen så fortsätter du ändra både linje och linjebredd; avmarkera rutan så byggs ytan igen. Kurvor delas upp i korta raka stycken för det.
+Skissen behåller den ritade linjen. Öppna den igen så fortsätter du ändra både linje och linjebredd; avmarkera rutan så byggs ytan igen. På en sluten kontur förblir kurvor normalt äkta kurvor; på en öppen linje, med avfasade hörn eller i en rotationsskiss delas de upp i korta raka stycken.
 
 I en rotationsskiss blir linjen en tunn vägg: rita väggen till en vas eller en kopp som **en öppen linje** till vänster om axeln, bocka för {{ui:sketch.stroke}} och ställ in bredden, så roterar verktyget det bandet. Det som når förbi axeln skärs av vid den.
 
