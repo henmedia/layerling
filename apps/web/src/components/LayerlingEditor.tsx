@@ -26877,8 +26877,8 @@ export function LayerlingEditor({
 
       if (command.action === "brick_fit_test") {
         // The fit test for building bricks, as the brick panel's button places it (brickFitTest.ts, Discussion #2995).
-        if (params.brickScale !== undefined && !BRICK_SCALES.includes(params.brickScale as BrickScale)) throw new Error(`brickScale must be one of ${BRICK_SCALES.join(", ")}`);
-        const made = await placeBrickFitTest((params.brickScale as BrickScale | undefined) ?? "normal");
+        mcpCheckEnum(params.brickScale, BRICK_SCALES, "brickScale");
+        const made = await placeBrickFitTest((params.brickScale as BrickScale | null | undefined) ?? "normal");
         if ("error" in made) throw new Error(made.error);
         const pieces = made.shape.groupedShapes ?? [];
         return {

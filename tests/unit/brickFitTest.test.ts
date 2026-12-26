@@ -79,7 +79,7 @@ describe("the brick fit test through MCP", () => {
     const start = editor.indexOf('if (command.action === "brick_fit_test")');
     const block = editor.slice(start, editor.indexOf('if (command.action === "', start + 40));
     expect(start).toBeGreaterThan(0);
-    expect(block.indexOf("brickScale must be one of")).toBeGreaterThan(0);
-    expect(block.indexOf("brickScale must be one of")).toBeLessThan(block.indexOf("await placeBrickFitTest"));
+    expect(block.indexOf('mcpCheckEnum(params.brickScale, BRICK_SCALES')).toBeGreaterThan(0);
+    expect(block.indexOf('mcpCheckEnum(params.brickScale, BRICK_SCALES')).toBeLessThan(block.indexOf("await placeBrickFitTest"));
   });
 });
