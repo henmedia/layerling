@@ -1142,6 +1142,12 @@ export function mcpCorrugatedPatch(target: WorkplaneShape, patch: Partial<Workpl
  * and another clearance changes a solid insert's size (Discussion #3039).
  */
 export function mcpProfileBarTypeChange(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  const change = profileBarChange(target, patch);
+  // One cell is the field left out, as everywhere else: a false would pass for a setting of its own.
+  return patch.profileBarDouble === undefined ? change : { ...change, profileBarDouble: patch.profileBarDouble || undefined };
+}
+
+function profileBarChange(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
   const current = { ...target, width: target.width ?? target.size };
   const before = normalizeProfileBarType(target.profileBarType);
   const type = patch.profileBarType === undefined ? before : normalizeProfileBarType(patch.profileBarType);

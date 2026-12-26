@@ -64,10 +64,17 @@ function settings(saved: ShapeCustomization) {
   act(render);
   act(() => [...host!.querySelectorAll("button")].find((button) => button.textContent?.includes(t("workspace.shapeDefaults")))!.click());
   choose(host.querySelector<HTMLSelectElement>(".workspace-shape-picker select")!, "profileBar");
-  return (type: string) => {
-    choose([...host!.querySelectorAll("select")].find((select) => [...select.options].some((option) => option.value === "omega"))!, type);
+  const type = (value: string) => {
+    choose([...host!.querySelectorAll("select")].find((select) => [...select.options].some((option) => option.value === "omega"))!, value);
     return workspace.shapeCustomizations.profileBar;
   };
+  /** What is typed into the field of this name, taken on when it is left. */
+  const enter = (label: string, value: string) => {
+    const field = [...host!.querySelectorAll("label")].find((row) => row.querySelector("span")?.textContent === label)!.querySelector("input")!;
+    act(() => { field.focus(); field.value = value; field.blur(); });
+    return workspace.shapeCustomizations.profileBar;
+  };
+  return Object.assign(type, { enter });
 }
 
 describe("the reset arrows of a profile bar", () => {
@@ -127,5 +134,16 @@ describe("the type of a profile bar in the settings window", () => {
 
   it("keeps the measures between the types that share them", () => {
     expect(settings({ profileBarType: "t", width: 30, profileBarWeb: 5 })("u")).toEqual({ profileBarType: "u", width: 30, profileBarWeb: 5 });
+  });
+
+  it("another clearance takes the saved size of an insert along, and back when the field is emptied (Discussion #3039)", () => {
+    const window = settings({ profileBarType: "insert", width: 10.6, height: 3.2, profileBarWeb: 5.8 });
+    const label = t("prop.snapFitClearance");
+    expect(window.enter(label, "0.4")).toEqual({ profileBarType: "insert", width: 10.2, height: 3.4, profileBarWeb: 5.4, profileBarClearance: 0.4 });
+    expect(window.enter(label, "")).toEqual({ profileBarType: "insert", width: 10.6, height: 3.2, profileBarWeb: 5.8 });
+    // Without a saved size it is only the clearance, and a new insert follows it.
+    const fresh = settings({ profileBarType: "insert" }).enter(label, "0.4")!;
+    expect(fresh).toEqual({ profileBarType: "insert", profileBarClearance: 0.4 });
+    expect(bar(fresh)).toMatchObject({ width: 10.2, height: 3.4 });
   });
 });

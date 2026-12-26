@@ -31,6 +31,7 @@ import { makeShapeFromAsset, shapeAssetDefaultDimensions, toolbarShapeAssets } f
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
+import { shapeDefaultsFromShape } from "@/lib/shapeDefaults";
 import { SHAPE_LIBRARY_SECTIONS } from "@/lib/shapeLibrarySections";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeShapeCustomizations } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -387,6 +388,22 @@ describe("the insert for the slots of the slotted profile (Discussion #3039)", (
     expect(mcpProfileBarTypeChange(slotted, { profileBarDouble: true })).toMatchObject({ width: 20, height: 40 });
     expect(mcpProfileBarTypeChange(bar(DOUBLE as Partial<WorkplaneShape>), { profileBarDouble: false })).toMatchObject({ width: 20, height: 20 });
     expect(mcpProfileBarTypeChange(slotted, { profileBarDouble: true, height: 60 })).toMatchObject({ width: 30, height: 60 });
+    // One cell is the field left out, not a false that would pass for a setting of its own.
+    for (const target of [slotted, bar(DOUBLE as Partial<WorkplaneShape>)]) {
+      const change = mcpProfileBarTypeChange(target, { profileBarDouble: false });
+      expect("profileBarDouble" in change && change.profileBarDouble === undefined).toBe(true);
+    }
+  });
+
+  it("both come back from the saved defaults in the size they had", () => {
+    const asset = toolbarShapeAssets.find((entry) => entry.id === "profileBar")!;
+    for (const shape of [DOUBLE, { ...DOUBLE, height: 20 }, { ...DOUBLE, width: 40, height: 40 }, insert(20), insert(40, 0.35), { ...insert(30), width: 20 }]) {
+      const kept = shapeDefaultsFromShape({ ...makeShapeFromAsset(asset), ...shape } as WorkplaneShape)!;
+      const { width, height, profileBarDouble, profileBarClearance = 0.2 } = shape;
+      const made = makeShapeFromAsset(asset, undefined, kept);
+      expect(made).toMatchObject({ width, height, profileBarType: shape.profileBarType, profileBarClearance, profileBarWeb: shape.profileBarWeb });
+      expect(made.profileBarDouble).toBe(profileBarDouble);
+    }
   });
 
   it("both come back from a saved design as they were", async () => {

@@ -1025,7 +1025,7 @@ export function WorkspaceSettingsModal({
   };
   const setShapeSpecialNumber = (field: Extract<ShapeSpecialField, { type: "number" }>, rawValue: string) => {
     if (!rawValue.trim()) {
-      patchShapeCustomization(selectedShapeKind, { [field.key]: undefined });
+      patchShapeCustomization(selectedShapeKind, { ...(field.key === "profileBarClearance" ? savedBarClearance(field.defaultValue) : {}), [field.key]: undefined });
       return;
     }
     const parsed = field.unit === "mm" ? parseLengthInput(rawValue) : parseMeasurementInput(rawValue);
