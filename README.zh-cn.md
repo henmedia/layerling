@@ -42,7 +42,7 @@
 
 - **按你熟悉的方式搭建** – 把形状拖到平台上，变成孔，分组、对齐、吸附到其他零件，按住 Alt 拖动复制。需要时输入精确的尺寸和位置，可以在任意面上设置工作平面，也能把形状放到斜面上。对象很多时，可以用文件夹整理对象列表。
 - **处理边缘** – 对任意边倒角或圆角，也可以做凹圆角，之后还能修改或移除。几何体始终保持精确。
-- **绘制与造型** – 带有精确长度和角度的草图，可拉伸、旋转、扫掠或放样成实体；照片可以描成线条。把实体抽壳成均匀的壁厚，在平面处分割或拉长，还有偏移、冲孔、凸包、转接件、布尔交集。
+- **绘制与造型** – 带有精确长度和角度的草图，可拉伸、旋转、扫掠或放样成实体；照片可以描成线条。把实体抽壳成均匀的壁厚，在平面处分割或拉长，还有偏移、冲孔、凸包、融合、转接件、布尔交集。
 - **严丝合缝的零件** – 螺纹（公制、UNC/UNF、G 和 NPT）、螺钉、螺母和螺纹孔，用于热熔嵌件和磁铁的孔，卡扣式、锁扣式或带密封圈的盖子，原位打印铰链和拖链，齿轮（包括蜗杆和喉形蜗轮传动），GT2、V 型槽和绳轮（可选止推环或滚珠轴承座），以及打印前的间隙检查。
 - **现成的助手** – 一百多种形状和工具：Gridfinity 盒子和底板，Raspberry Pi 板和接口开孔，风扇、弹簧、花瓶，孔阵列和表面纹理，模具，饼干模具，柔性人偶，名牌。
 - **把打印做好** – 230 多种打印机的打印板，一个设计可用多块打印板，悬垂会被标出，打印检查能发现薄壁和悬空零件，支撑肋，以及用于多色打印的上色。
@@ -73,8 +73,8 @@
 - [Layerling CAD Videos](https://www.youtube.com/playlist?list=PLc09BHr_6nn8) – Printology（英语）。一个关于 layerling 的播放列表，目前包含“I'm 100% In on Layerling - The Next Big Free CAD”和“Layerling Features That Blow Tinkercad Out Of The Water”。
 - [I Tried Layerling After Tinkercad… Is It REALLY Better?](https://youtu.be/5DpOxdoNwqs) – Maker Mates Studio 3D Printing（英语）。一位 Tinkercad 用户试用 layerling，并对两者进行比较。
 - [Print by Layer](https://www.youtube.com/playlist?list=PLejZBz4L7CGQ) – Print N Repeat（英语）。一个关于 layerling 的播放列表，目前包含“The EASIEST Way to Design Hinges in Layerling”和“The EASIEST Way to 3D Model Threads!”。
-- [LAYERLING TUTORIAL](https://www.youtube.com/playlist?list=PLeO8WpNAyBw8) – 3D BOE（德语）。一个德语播放列表，适合入门和练习：基础操作与抽壳，以及分步讲解的项目，例如带盖、铰链和卡扣的盒子、带螺旋盖的瓶子、钥匙扣、国际象棋棋子和饼干模具。
-- [Começando no Layerling](https://www.youtube.com/playlist?list=PLb1yAFnn3_K0) – Oficina 3D Maker（葡萄牙语）。一个葡萄牙语入门播放列表，目前有五个视频：3D 建模的第一步、在浏览器中认识 layerling、制作花瓶、空心壁、盖子和倒角，以及组合与孔阵列。
+- [LAYERLING TUTORIAL](https://www.youtube.com/playlist?list=PLeO8WpNAyBw8) – 3D BOE（德语）。一个德语播放列表，适合入门和练习：基础操作与抽壳，以及分步讲解的项目，例如带盖、铰链和卡扣的盒子、带旋盖的瓶子、钥匙扣、国际象棋棋子和饼干模具。
+- [Começando no Layerling](https://www.youtube.com/playlist?list=PLb1yAFnn3_K0) – Oficina 3D Maker（葡萄牙语）。一个葡萄牙语入门播放列表，目前有五个视频：3D 建模的第一步、在浏览器中认识 layerling、制作花瓶、空心壁、盖子和倒角，以及分组与孔阵列。
 - [Layerling en español | Del primer contacto al proyecto completo](https://www.youtube.com/playlist?list=PLVWA8wsStnyw) – Random Maker（西班牙语）。一个西班牙语播放列表，从初次接触 layerling 到完整项目：它与 Tinkercad 有何不同、逐项对比，以及如何在两者之间迁移项目。
 - [Proyectos en Layerling](https://www.youtube.com/playlist?list=PLTEdmvVC2bxs) – Fulcro 1900（西班牙语）。一个 layerling 项目播放列表，目前包括把 layerling 介绍为比 Tinkercad 更完整的免费工具、桌面配件（三个模型）、手机壳，以及螺杆、螺母和螺钉。
 - [Layerling](https://www.youtube.com/playlist?list=PLQuXPoMXTnRQ) – Werkplaats Marc（荷兰语）。一个关于 layerling 的播放列表，目前包含面向 Tinkercad 用户的初探（“Layerling - De Gratis Tussenstap van Tinkercad naar Fusion 360”）和草图教程：描摹照片、旋转和沿路径扫掠（“Schetsen Uitgelegd”）。
@@ -121,8 +121,8 @@ irm https://raw.githubusercontent.com/henmedia/layerling/main/scripts/windows-qu
 更想手动操作？打开 PowerShell 并运行：
 
 ```powershell
-cd $env:USERPROFILE\layerling
-npm run dev
+cd -LiteralPath "$env:USERPROFILE\layerling"
+npm.cmd run dev
 ```
 
 然后自己打开 `http://127.0.0.1:3000/`。无论哪种方式，在该窗口按 `Ctrl+C` 都能停止。
@@ -171,7 +171,7 @@ docker rm layerling
 docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails --restart unless-stopped ghcr.io/henmedia/layerling:latest
 ```
 
-`docker inspect layerling | grep image.version` 会显示容器实际运行的版本。如果你为服务器存储挂载了文件夹，请再加上同样的 `-v` 选项。
+`docker inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' layerling` 会显示容器实际运行的版本。如果你为服务器存储挂载了文件夹，请再加上同样的 `-v` 选项。
 
 想自己构建镜像，可以使用仓库里的 [`Dockerfile`](docker/Dockerfile) 和 [`compose.yml`](docker/compose.yml)：
 
@@ -579,6 +579,6 @@ layerling 是 SketchForge-3D 的修改版本，按 **GNU Affero 通用公共许�
 （`AGPL-3.0-only`）授权——与原项目相同。见 [LICENSE](LICENSE)。
 
 如果你修改了 layerling 并让其他人通过网络使用修改后的版本，许可证第 13 条要求你向他们提供相应的源代码。
-起始页正好为此提供了一个 **源代码** 链接：在构建时把 `NEXT_PUBLIC_SOURCE_CODE_URL` 设为你的构建所用源代码的公开 URL。
+起始页正好为此提供了一个 **GitHub** 链接：在构建时把 `NEXT_PUBLIC_SOURCE_CODE_URL` 设为你的构建所用源代码的公开 URL。
 
 二级英语盲文（UEB）转换使用 [liblouis](https://github.com/liblouis/liblouis) 3.40.0（未经修改地编译为 WebAssembly，位于 `apps/web/public/liblouis/`），采用 **GNU Lesser General Public License v2.1 or later**（`LGPL-2.1-or-later`；见 `apps/web/public/liblouis/COPYING.LESSER`）授权。

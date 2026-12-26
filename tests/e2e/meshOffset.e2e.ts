@@ -42,6 +42,35 @@ describe("offsetting a mesh body by a Minkowski sum", () => {
     }
   });
 
+  it("leaves the whole distance at edges, corners and slanted sides", async () => {
+    const box = runtime.Manifold.cube([20, 14, 8], true);
+    const notched = box.subtract(runtime.Manifold.cube([20, 14, 8], true).translate([6, 5, 2]));
+    // Over 1,000 triangles a coarser ball is rolled: the box with a finely cut post beside it.
+    const post = runtime.Manifold.sphere(3, 48).translate([20, 0, 0]);
+    const parts = { box, slanted: box.rotate([35, 45, 20]), notched: notched.rotate([10, 70, 25]), dense: runtime.Manifold.compose([box.rotate([35, 45, 20]), post]) };
+    for (const [name, part] of Object.entries(parts)) {
+      const shape = meshShape(part);
+      expect(shape.importedMesh!.triangleCount > 1000, name).toBe(name === "dense");
+      for (const [distance, shrink] of [[0.2, false], [2, false], [0.5, true]] as const) {
+        if (name === "dense" && distance !== 0.2) continue;
+        const made = await meshOffsetPositions(shape, distance, shrink, runtime);
+        if (!("positions" in made)) throw new Error(`no offset: ${JSON.stringify(made)}`);
+        const weld = (positions: number[]) => {
+          const mesh = new runtime.Mesh({ numProp: 3, vertProperties: Float32Array.from(positions), triVerts: Uint32Array.from({ length: positions.length / 3 }, (_, index) => index) });
+          mesh.merge();
+          return runtime.Manifold.ofMesh(mesh);
+        };
+        const moved = weld(made.positions);
+        expect(moved.status()).toBe("NoError");
+        const [inner, outer] = shrink ? [moved, part] : [part, moved];
+        const room = inner.minGap(runtime.Manifold.cube([90, 90, 90], true).subtract(outer), distance * 2);
+        // Before: 0.191 (dense 0.163) for 0.2.
+        expect(room, `${name} ${distance}`).toBeGreaterThan(distance - 0.002);
+        expect(room, `${name} ${distance}`).toBeLessThan(distance * (name === "dense" ? 1.23 : 1.13) + 0.002);
+      }
+    }
+  }, 60_000);
+
   it("offsets a coarse ball, which the CAD kernel refuses", async () => {
     const ball = runtime.Manifold.sphere(10, 12);
     const shape = meshShape(ball);

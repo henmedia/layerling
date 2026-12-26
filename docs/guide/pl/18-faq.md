@@ -90,7 +90,7 @@ Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#kopie-zapasow
 
 ### Czy jest aplikacja do pobrania?
 
-layerling instaluje się z przeglądarki: ma wtedy własną ikonę i własne okno i uruchamia się bez sieci. Nie ma instalatora do pobrania i nie będzie go ani dla Windows, macOS, iOS, iPadOS, Linuksa, ani dla żadnego innego systemu: wersja w przeglądarce działa już prawie na każdej platformie, wersję dla każdego systemu trzeba by budować od nowa przy każdej aktualizacji, to kosztuje, a aplikacje na urządzenia Apple można budować tylko na urządzeniach Apple. Takie wersje nie przyniosłyby żadnej korzyści pod względem wydajności, bezpieczeństwa ani niczego innego, raczej przeciwnie: wnosiłyby dodatkowy balast, bo każda musiałaby dostarczać własny serwer WWW. Oryginał jest tylko na layerling.com. **Nie pobieraj ani nie uruchamiaj instalatora „layerling” dla żadnego systemu z żadnej innej strony:** nie pochodzi od layerlinga i może zawierać złośliwe oprogramowanie. Dla bezpieczeństwa pobieraj layerling zawsze tylko z layerling.com. Do uruchomienia własnej kopii służy szybki start dla Windows i obraz Docker.
+layerling instaluje się z przeglądarki: ma wtedy własną ikonę i własne okno i uruchamia się bez sieci. Nie ma instalatora do pobrania i nie będzie go ani dla Windows, macOS, iOS, iPadOS, Linuksa, ani dla żadnego innego systemu: wersja w przeglądarce działa już prawie na każdej platformie, wersję dla każdego systemu trzeba by budować od nowa przy każdej aktualizacji, to kosztuje, a aplikacje na urządzenia Apple można budować tylko na urządzeniach Apple. Takie wersje nie przyniosłyby żadnej korzyści pod względem wydajności, bezpieczeństwa ani niczego innego, raczej przeciwnie: wnosiłyby dodatkowy balast, bo każda musiałaby dostarczać własny serwer WWW. Oryginał jest tylko na layerling.com. **Nie pobieraj ani nie uruchamiaj instalatora „layerling” dla żadnego systemu z żadnej innej strony:** nie pochodzi od layerlinga i może zawierać złośliwe oprogramowanie. Dla bezpieczeństwa pobieraj layerling zawsze tylko z layerling.com. Do uruchomienia własnej kopii służy szybki start dla Windows, szybki start dla Maca i obraz Docker.
 
 Więcej: [Instalacja jako aplikacja](chapter:offline-and-install#instalacja-jako-aplikacja) i [Własna instalacja](chapter:offline-and-install#wlasna-instalacja)
 
@@ -314,7 +314,7 @@ Więcej: [Usuwanie ścian](chapter:edges-and-hollowing#usuwanie-scian) i [Wypych
 
 ### Jak zaokrąglić narożniki pudełka albo płytki?
 
-Do nowej części weź {{ui:shape.roundedBox}} z {{ui:library.section.basic}} zamiast {{ui:shape.box}}. {{ui:prop.cornerFillet}} we właściwościach albo punkt na modelu ustawia promień czterech pionowych narożników, a te zostają okrągłe, gdy zmieniasz rozmiar. {{ui:prop.topBottomFillet}} zaokrągla też krawędzie u góry i u dołu; dla płaskiej płytki zostaw 0. W bryle, która już istnieje: zaznacz ją, kliknij {{ui:editor.tool.fillet}}, potem {{ui:edge.verticalEdges}}, ustaw rozmiar i kliknij {{ui:edge.apply}}.
+Do nowej części weź {{ui:shape.roundedBox}} z {{ui:library.section.basic}} albo {{ui:shape.box}}, który staje się takim, gdy tylko go zaokrąglisz. {{ui:prop.cornerFillet}} we właściwościach albo punkt na modelu ustawia promień czterech pionowych narożników, a te zostają okrągłe, gdy zmieniasz rozmiar. {{ui:prop.topBottomFillet}} zaokrągla też krawędzie u góry i u dołu; dla płaskiej płytki zostaw 0. W bryle, która już istnieje: zaznacz ją, kliknij {{ui:editor.tool.fillet}}, potem {{ui:edge.verticalEdges}}, ustaw rozmiar i kliknij {{ui:edge.apply}}.
 
 Więcej: [Fazowanie i zaokrąglanie krawędzi](chapter:edges-and-hollowing#fazowanie-i-zaokraglanie-krawedzi)
 
@@ -446,7 +446,7 @@ Więcej: [Szyki: rząd i okrąg](chapter:select-and-arrange#szyki-rzad-i-okrag)
 
 ### Jak wybrać, która połowa po podziale dostanie kołki?
 
-Przy {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} i {{ui:split.connectors.dovetail}} kołki, kołnierz lub pióro zawsze znajdują się na połowie za strzałką płaszczyzny cięcia (połowie minus), a otwory, wycięcie lub wpust w połowie, na którą wskazuje strzałka (połowie plus). Kliknij {{ui:split.swapSides}} w oknie {{ui:split.title}}, aby obrócić płaszczyznę o 180° w miejscu — połowy zamienią się rolami bez przesuwania cięcia. Jaskółczy ogon sam je zamienia przy cięciu, w którym połowa z minusem ma miejsce na więcej jego rowków niż połowa z plusem, jak w części pogrubionej tylko po jednej stronie cięcia; dzięki temu każde cięcie zachowuje swoje wpusty.
+Przy {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} i {{ui:split.connectors.snaps}} kołki, kołnierz, pióro lub żeberka zawsze znajdują się na połowie za strzałką płaszczyzny cięcia (połowie minus), a otwory, wycięcie, wpust lub szczelina w połowie, na którą wskazuje strzałka (połowie plus). Kliknij {{ui:split.swapSides}} w oknie {{ui:split.title}}, aby obrócić płaszczyznę o 180° w miejscu — połowy zamienią się rolami bez przesuwania cięcia. Jaskółczy ogon sam je zamienia przy cięciu, w którym połowa z minusem ma miejsce na więcej jego rowków niż połowa z plusem, jak w części pogrubionej tylko po jednej stronie cięcia; dzięki temu każde cięcie zachowuje swoje wpusty.
 
 Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
 
@@ -496,7 +496,7 @@ Więcej: [Eksport](chapter:files-and-saving#eksport)
 
 ### Moje 3MF otwiera się w slicerze na jednej płycie. Jak dostać osobną płytę dla każdej części?
 
-3MF z layerlinga nie niesie własnych płyt: Bambu Studio i OrcaSlicer czytają płyty z 3MF tylko razem z ustawieniami projektu, a te zastąpiłyby twoje profile drukarki, filamentu i procesu, dlatego eksport je pomija. Po otwarciu pliku naciśnij w slicerze **Arrange** (A): części zajmujące większość stołu trafią po jednej na płytę. Albo wybierz przy eksporcie w {{ui:export.plates}} opcję {{ui:export.platesEach}}: dostaniesz ZIP z jednym 3MF na płytę.
+3MF z layerlinga nie niesie własnych płyt: Bambu Studio i OrcaSlicer czytają płyty z 3MF tylko razem z ustawieniami projektu, a te zastąpiłyby twoje profile drukarki, filamentu i procesu, dlatego eksport je pomija. Po otwarciu pliku naciśnij w slicerze **Arrange** (A): części zajmujące większość stołu trafią po jednej na płytę. Albo wybierz przy eksporcie w {{ui:export.plates}} opcję {{ui:export.platesEach}}: dostaniesz ZIP z jednym 3MF na płytę albo, z {{ui:export.saveToShared}}, pojedyncze pliki w folderze na serwerze.
 
 Więcej: [Eksport](chapter:files-and-saving#eksport)
 

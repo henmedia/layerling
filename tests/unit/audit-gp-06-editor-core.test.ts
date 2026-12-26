@@ -40,7 +40,7 @@ describe("audit gp-06: editor core history and guards", () => {
   });
 
   it("reads live refs in updateShape/updateShapesTogether and commits updateShapeBatch in one step", () => {
-    const single = section("const updateShape = useCallback(", 2800);
+    const single = section("const updateShape = useCallback(", 3600);
     expect(single).toContain("applyPatch(shapesRef.current)");
     expect(single).toContain("commitShapes(next, selectedIdsRef.current)");
 

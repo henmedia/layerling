@@ -130,6 +130,54 @@ function outlinePoints(width: number, depth: number, side: number, widest: numbe
   ];
 }
 
+/** The most the outline may turn from one point of its table to the next, in radians, before the points move closer together there. */
+const TABLE_TURN = 0.1;
+
+/**
+ * How far along the outline each point of its table lies: evenly spaced, and on an outline with tight ends - a long oval, a
+ * narrow bean - closer where it turns. Evenly spaced the points passed a tight end by: 210 mm came out 0.12 mm short.
+ */
+function tablePlaces(dense: Point[], along: Float64Array) {
+  const count = dense.length;
+  const even = Array.from({ length: TABLE }, (_, i) => (along[count] * i) / TABLE);
+  const turned = new Float64Array(count + 1);
+  for (let i = 0; i < count; i += 1) {
+    const [a, b, c] = [dense[(i + count - 1) % count], dense[i], dense[(i + 1) % count]];
+    const [ux, uz, vx, vz] = [b.x - a.x, b.z - a.z, c.x - b.x, c.z - b.z];
+    // Half of a corner's turn belongs to the piece before it, half to the one after.
+    const half = Math.abs(Math.atan2(ux * vz - uz * vx, ux * vx + uz * vz)) / 2;
+    if (i > 0) turned[i] += half;
+    turned[i + 1] += half;
+    if (i === 0) turned[count] += half;
+  }
+  for (let i = 0; i < count; i += 1) turned[i + 1] += turned[i];
+  let slot = 0;
+  let last = 0;
+  let sharpest = 0;
+  for (let i = 1; i <= TABLE; i += 1) {
+    const want = (along[count] * i) / TABLE;
+    while (slot + 1 < count && along[slot + 1] < want) slot += 1;
+    const now = turned[slot] + ((turned[slot + 1] - turned[slot]) * (want - along[slot])) / Math.max(1e-12, along[slot + 1] - along[slot]);
+    sharpest = Math.max(sharpest, now - last);
+    last = now;
+  }
+  if (sharpest <= TABLE_TURN) return even;
+  // Half of the points go by the way, half by the turn.
+  const share = (i: number) => along[i] / along[count] + turned[i] / turned[count];
+  slot = 0;
+  let places = even.map((_, i) => {
+    const want = (2 * i) / TABLE;
+    while (slot + 1 < count && share(slot + 1) < want) slot += 1;
+    return along[slot] + ((along[slot + 1] - along[slot]) * (want - share(slot))) / Math.max(1e-12, share(slot + 1) - share(slot));
+  });
+  // Where the bend changes at once the points close up over a few: the spline between them runs on smoothly.
+  for (let round = 0; round < 8; round += 1) {
+    const before = places;
+    places = before.map((place, i) => (i === 0 ? 0 : (before[i - 1] + 2 * place + (i + 1 < TABLE ? before[i + 1] : along[count])) / 4));
+  }
+  return places;
+}
+
 function buildOutline(width: number, depth: number, side: number, widest: number, fullness: number): ShapedOutline {
   const dense = outlinePoints(width, depth, side, widest, fullness);
   const count = dense.length;
@@ -140,9 +188,10 @@ function buildOutline(width: number, depth: number, side: number, widest: number
   }
   const xs = new Float64Array(TABLE);
   const zs = new Float64Array(TABLE);
+  const places = tablePlaces(dense, along);
   let slot = 0;
   for (let i = 0; i < TABLE; i += 1) {
-    const want = (along[count] * i) / TABLE;
+    const want = places[i];
     while (along[slot + 1] < want) slot += 1;
     const part = (want - along[slot]) / Math.max(1e-12, along[slot + 1] - along[slot]);
     const next = dense[(slot + 1) % count];
@@ -291,6 +340,8 @@ export type ShapedCylinderPlan = {
   opening: Foothold[] | null;
   /** The same two, as far apart as the exact body's splines need them: they bend between their points, so a third will do. */
   woven: { outer: Foothold[]; opening: Foothold[] | null };
+  /** How far the mesh may stay from the true curve over the rims and across the faces, in mm. */
+  chord: number;
   round: boolean;
   /** The bulges as built, up from the top's edge and down from the bottom's; less than asked where the body would get too thin. */
   top: number;
@@ -346,15 +397,23 @@ export function rimArc(face: Face, p: Point, into: Point, r: number): RimArc {
   let x = cx;
   let z = cz;
   let at = faceAt(face, x, z);
+  // Each step goes as far as the last two say: on a dished face plain steps swing to and fro, for up to 40 rounds, and on a
+  // deep one with a large rim they never came to rest.
+  let [stepX, stepZ, share] = [0, 0, 1];
   for (let round = 0; round < (face.bulge === 0 || r === 0 ? 0 : 40); round += 1) {
     const long = Math.hypot(at.gx, 1, at.gz);
-    const nextX = cx - (r * at.gx) / long;
-    const nextZ = cz - (r * at.gz) / long;
-    const moved = Math.hypot(nextX - x, nextZ - z);
-    x = nextX;
-    z = nextZ;
+    const wayX = cx - (r * at.gx) / long - x;
+    const wayZ = cz - (r * at.gz) / long - z;
+    if (round > 0) {
+      const [turnX, turnZ] = [wayX - stepX, wayZ - stepZ];
+      const square = turnX * turnX + turnZ * turnZ;
+      if (square > 0) share = clamp((-share * (stepX * turnX + stepZ * turnZ)) / square, 0.2, 2);
+    }
+    [stepX, stepZ] = [wayX, wayZ];
+    x += share * wayX;
+    z += share * wayZ;
     at = faceAt(face, x, z);
-    if (moved < 1e-7) break;
+    if (Math.hypot(wayX, wayZ) < 1e-7) break;
   }
   const long = Math.hypot(at.gx, 1, at.gz);
   const ny = 1 / long;
@@ -371,29 +430,93 @@ function arcTop(arc: RimArc, into: Point, r: number) {
   return arc.middle + (r * arc.ny) / Math.hypot(ex, arc.ny, ez);
 }
 
+/**
+ * The strongest bend of the two faces for each mm of bulge, against the bulge and along with it. A face is its bulge times
+ * the square of the share of the way to the outline: from the middle out it bends evenly, but across that more where the
+ * outline has a hump, and the other way round where a side is pushed in.
+ */
+export function shapedFaceBends(outline: ShapedOutline) {
+  let [against, along] = [0, 0];
+  for (let t = 0; t < TABLE; t += 1) {
+    const p = outline.at(t);
+    const speed = Math.hypot(p.dx, p.dz);
+    const [x, z] = [p.x - outline.centre.x, p.z - outline.centre.z];
+    // The middle's distance from the tangent, the way along it, and the outline's own bend, outwards positive.
+    const off = (x * p.dz - z * p.dx) / speed;
+    const past = (x * p.dx + z * p.dz) / speed;
+    const across = (2 * (p.dx * p.ddz - p.dz * p.ddx)) / speed ** 3 / off;
+    const straight = 2 / off ** 2 + across * (past / off) ** 2;
+    const mixed = -across * (past / off);
+    const middle = (straight + across) / 2;
+    const reach = Math.hypot((straight - across) / 2, mixed);
+    against = Math.max(against, middle + reach);
+    along = Math.max(along, reach - middle);
+  }
+  return { against, along };
+}
+
 const plans = remember<ShapedCylinderPlan>(48);
 
 /** How far a chord may stay from the true curve, in mm; less on a very small body. */
 const chordOf = (width: number, depth: number) => clamp(Math.min(width, depth) / 3000, 0.0015, 0.01);
 
+/** From about this many triangles on the mesh gets coarser, little by little: some tools take 20,000 at the most. */
+const FINE_TRIANGLES = 16_000;
+
+/**
+ * The chords of a mesh that would have `triangles` of them with `fine`: `around` the outline and `across` it, over the rims
+ * and the faces. One body goes over into the next without a jump. Beside the humps of a pushed in side a face bends
+ * most round the outline: there first the rows across give way.
+ */
+function meshChords(fine: number, triangles: number, side: number) {
+  const less = Math.max(1, triangles / FINE_TRIANGLES);
+  const across = Math.min(less ** (1 + clamp(-side / 20, 0, 1)), Math.max(4, less));
+  return { around: (fine * less * less) / across, across: fine * across };
+}
+
 /** The exact body's splines go by points this much further off the straight line between two; the humps of a pushed in side need more of them. */
 const wovenChord = (side: number) => (side < 0 ? 4 : 10);
 
-/** Parameters round the outline, closer where it bends more, the same left and right. */
-function roundAbout(outline: ShapedOutline, girth: number, chord: number) {
+/** How much longer one step of the exact body's splines may be than the one before it, as a share of the way between. */
+const STEP_GROWTH = 0.4;
+
+/**
+ * Parameters round the outline, closer where it bends more, the same left and right. `graded`: for splines, which swing out
+ * where a long step follows a short one, the steps grow little by little; at the widest place of a body that is widest near
+ * its front they swung 0.2 mm past it.
+ */
+function roundAbout(outline: ShapedOutline, girth: number, chord: number, graded = false) {
   const marks = outline.corners.filter((t) => t <= TABLE / 2 + 1e-9);
   const result: number[] = [];
+  const slots = 48;
   const pull = (t: number) => {
     const p = outline.at(t);
     const speed = Math.hypot(p.dx, p.dz);
     const bend = Math.abs(p.dx * p.ddz - p.dz * p.ddx) / Math.max(1e-12, speed ** 3);
-    return speed * Math.sqrt(bend / (8 * chord) + 64 / girth ** 2);
+    return { speed, by: speed * Math.sqrt(bend / (8 * chord) + 64 / girth ** 2) };
   };
+  const pulls = marks.slice(1).map((to, i) => Array.from({ length: slots }, (_, s) => pull(marks[i] + ((to - marks[i]) * (s + 0.5)) / slots)));
+  if (graded) {
+    // Where the bend changes at once - at the widest place, off the middle - the spline can only cut across: over a short way.
+    for (let i = 1; i < pulls.length; i += 1) {
+      const [before, after] = [pulls[i - 1][slots - 1], pulls[i][0]];
+      if (Math.abs(Math.log((before.by * after.speed) / (after.by * before.speed))) < 0.1) continue;
+      before.by *= 2;
+      after.by *= 2;
+    }
+    const all = pulls.flatMap((part, i) => part.map((slot) => ({ slot, way: (slot.speed * (marks[i + 1] - marks[i])) / slots })));
+    for (const run of [all, [...all].reverse()]) {
+      let step = Infinity;
+      for (const { slot, way } of run) {
+        step = Math.min(slot.speed / slot.by, step + STEP_GROWTH * way);
+        slot.by = slot.speed / step;
+      }
+    }
+  }
   for (let i = 0; i + 1 < marks.length; i += 1) {
     const [from, to] = [marks[i], marks[i + 1]];
-    const slots = 48;
     const sums = [0];
-    for (let s = 0; s < slots; s += 1) sums.push(sums[s] + (pull(from + ((to - from) * (s + 0.5)) / slots) * (to - from)) / slots);
+    for (let s = 0; s < slots; s += 1) sums.push(sums[s] + (pulls[i][s].by * (to - from)) / slots);
     const steps = clamp(Math.ceil(sums[slots]), 6, 64);
     for (let step = 0; step < steps; step += 1) {
       const want = (sums[slots] * step) / steps;
@@ -453,8 +576,19 @@ function bodyOf({ width, depth, topRim, bottomRim, side, widest, fullness, ...as
     const opening: Foothold[] | null = wall === null ? null : outer.map((p) => ({ x: p.x + p.into.x * inset, z: p.z + p.into.z * inset, into: { x: -p.into.x, z: -p.into.z } }));
     return { outer, opening };
   };
-  const { outer, opening } = holds(spots);
-  const woven = holds(roundAbout(outline, width + depth, chordOf(width, depth) * wovenChord(side)).map((t) => outline.at(t)));
+  /** Steeper than this the faces would stand on end where the outline comes near to the middle. */
+  const steepest = shortest * 1.5;
+  // As many rows as the mesh is given below, from the bulges and the rims asked for.
+  const fine = chordOf(width, depth);
+  const loops = wall === null ? 1 : 2;
+  const rows = [[asked.top, topRim], [asked.bottom, bottomRim]].reduce((sum, [wanted, rim]) => {
+    const bulge = clamp(wanted, -steepest, steepest);
+    const turn = Math.PI / 2 + Math.atan(Math.max(0, -2 * bulge) / shortest);
+    return sum + loops * turn * Math.sqrt(Math.max(0, Math.min(rim, ball, under(bulge))) / (8 * fine)) + Math.sqrt(Math.abs(bulge) / (4 * fine));
+  }, loops);
+  const chords = meshChords(fine, 2 * spots.length * rows, side);
+  const { outer, opening } = holds(chords.around > fine ? roundAbout(outline, width + depth, chords.around).map((t) => outline.at(t)) : spots);
+  const woven = holds(roundAbout(outline, width + depth, chordOf(width, depth) * wovenChord(side), true).map((t) => outline.at(t)));
   const places = opening ? [...outer, ...opening] : outer;
   /** Whether a dished face keeps its order with a rim of `r`: seen from above none of the strips the mesh lays over it, from the touching balls to the middle or to the opening, folds over. */
   const ordered = (face: Face, r: number) => {
@@ -483,9 +617,6 @@ function bodyOf({ width, depth, topRim, bottomRim, side, widest, fullness, ...as
     }
     return low;
   };
-  /** Steeper than this the faces would stand on end where the outline comes near to the middle. */
-  const steepest = shortest * 1.5;
-
   const at = (edge: number, flatter = 1) => {
     // A face that dishes in keeps a floor over the other one.
     const [wantTop, wantBottom] = [asked.top, asked.bottom].map((bulge) => clamp(bulge, -steepest, steepest) * flatter);
@@ -521,7 +652,7 @@ function bodyOf({ width, depth, topRim, bottomRim, side, widest, fullness, ...as
     const reach = [0, 1].map((i) => made.reduce((most, pair, k) => Math.max(most, arcTop(pair[i], places[k].into, rims[i])), wall === null ? faces[i].bulge : -Infinity));
     return { top, bottom, topRim: rims[0], bottomRim: rims[1], up: reach[0], down: reach[1], edge };
   };
-  return { at, outline, outer, opening, woven, wall, limits: { ball, bulge: steepest, wall: wallLimit, dish: (edge: number) => Math.max(0, (edge - Math.min(MIN_THICKNESS, edge * 0.5)) / deep) } };
+  return { at, outline, outer, opening, woven, chord: chords.across, wall, limits: { ball, bulge: steepest, wall: wallLimit, dish: (edge: number) => Math.max(0, (edge - Math.min(MIN_THICKNESS, edge * 0.5)) / deep) } };
 }
 
 /** Where a rising `value` passes 0 between `low`, below it, and `high`: secant steps kept inside the two, a stale end counted for half. */
@@ -603,7 +734,7 @@ function buildPlan(asked: Asked, height: number): ShapedCylinderPlan {
   const made = body.at(edge, flatter);
   const wallHeight = edge + Math.min(0, made.up) + Math.min(0, made.down);
   return {
-    width: asked.width, depth: asked.depth, height, outline: body.outline, outer: body.outer, opening: body.opening, woven: body.woven,
+    width: asked.width, depth: asked.depth, height, outline: body.outline, outer: body.outer, opening: body.opening, woven: body.woven, chord: body.chord,
     round: asked.side === 100 && asked.widest === 50 && asked.fullness === 0,
     top: made.top, bottom: made.bottom, topRim: made.topRim, bottomRim: made.bottomRim,
     foot: made.down, edge: made.down + edge,
@@ -789,7 +920,7 @@ export function createShapedCylinderGeometry(width: number, height: number, dept
     normals.push(ring.nx[i], ring.ny[i], ring.nz[i]);
   };
   const count = plan.outer.length;
-  const chord = chordOf(plan.width, plan.depth);
+  const { chord } = plan;
   /** The strip between two rings; `flip` where the second one lies on the other side of the first as seen from outside. */
   const strip = (a: Ring, b: Ring, flip: boolean) => {
     const apart = (i: number, j: number) => Math.hypot(a.x[i] - b.x[j], a.y[i] - b.y[j], a.z[i] - b.z[j]) > 1e-7;

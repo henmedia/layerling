@@ -329,7 +329,7 @@ Painike kytkee viivan rakentamisen päälle ikkunan avatessaan, joten valintaruu
 - **Avoimesta viivasta** tulee raita, joka on keskitetty viivalle. Asetus {{ui:sketch.strokeCap}} määrittää päiden muodon: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (puolen leveyden verran pidempi) tai {{ui:sketch.strokeCap.round}}.
 - Asetus {{ui:sketch.strokeJoin}} koskee molempia: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} tai {{ui:sketch.strokeJoin.bevel}}.
 
-Luonnos säilyttää piirretyn viivan. Avaa luonnos uudelleen, niin voit jatkaa viivan ja viivapaksuuden muuttamista; poista rasti ruudusta, niin pinta-ala rakennetaan jälleen. Kaaret jaetaan tätä varten lyhyiksi suoriksi pätkiksi.
+Luonnos säilyttää piirretyn viivan. Avaa luonnos uudelleen, niin voit jatkaa viivan ja viivapaksuuden muuttamista; poista rasti ruudusta, niin pinta-ala rakennetaan jälleen. Suljetussa ääriviivassa kaaret pysyvät yleensä aitoina kaarina; avoimessa viivassa, viistetyillä kulmilla tai pyöräytyksessä ne jaetaan lyhyiksi suoriksi pätkiksi.
 
 Pyöräytyksessä viivasta tulee ohut seinämä: piirrä maljakon tai mukin seinämä **yhtenä avoimena viivana** akselin vasemmalle puolelle, kytke {{ui:sketch.stroke}} päälle ja aseta leveys, niin pyöräytys kääntää kyseisen nauhan. Akselin yli ulottuva osa leikkaantuu pois akselin kohdalta.
 

@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
 import { MeshBVH } from "three-mesh-bvh";
 import { buildBlendShapeFromSelection, canBlendShapes, restoreGroupedChildren, restoreGroupedChildrenForEdges, widestRadiusOfBlend } from "@/lib/editorBooleans";
-import { defaultBlendRadius, widestBlendRadius } from "@/lib/blendLimits";
+import { blendStretch, defaultBlendRadius, drawnBlendRadius, widestBlendRadius } from "@/lib/blendLimits";
 import { blendSolids, smoothMin } from "@/lib/blendShapes";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { groupShowsPartColors } from "@/lib/groupColors";
@@ -69,6 +69,33 @@ describe("Blend (#2166)", () => {
     expect(made.elevation).toBeCloseTo(0, 4);
     expect(solidOf(made).volume()).toBeGreaterThan(8000);
   });
+
+  it("keeps a side the parts share flat whatever way it looks, as when a tilted blend is built again", () => {
+    const parts = [runtime.Manifold.cube([20, 20, 20]), runtime.Manifold.cylinder(20, 7, 7, 48).translate([25, 10, 0])];
+    const upright = blendSolids(runtime, parts, 8, "coarse");
+    for (const [x, y, z] of [[30, 0, 0], [25, 10, 40]]) {
+      const tilted = blendSolids(runtime, parts.map((part) => part.rotate([x, y, z])), 8, "coarse");
+      expect([tilted.status(), tilted.decompose().length, tilted.genus()]).toEqual(["NoError", 1, 0]);
+      const { min, max } = tilted.rotate([0, 0, -z]).rotate([0, -y, 0]).rotate([-x, 0, 0]).boundingBox();
+      // It came out of the plate by 2 mm, and of the top as well.
+      expect(min[2]).toBeCloseTo(0, 3);
+      expect(max[2]).toBeCloseTo(20, 3);
+      expect(tilted.volume() / upright.volume()).toBeCloseTo(1, 2);
+    }
+  }, 60_000);
+
+  it("keeps the shape of a blend made larger or smaller when it is built again", async () => {
+    const made = await blend([cube(), body("post", "box", 10, { x: 15, height: 40 })], { radius: 4, detail: "coarse" });
+    const doubled = canonicalizeShape({ ...made, width: made.width! * 2, depth: made.depth! * 2, height: made.height * 2, size: made.size * 2 });
+    expect([drawnBlendRadius(made), drawnBlendRadius(doubled)]).toEqual([4, 8]);
+    const again = await blend(restoreGroupedChildren(doubled), { radius: drawnBlendRadius(doubled), detail: "coarse" });
+    // Eight times the fill beside the 8 times 12,000 mm³ of the parts; built again over the old 4 mm it was a quarter of that.
+    const fill = (shape: WorkplaneShape, parts: number) => solidOf(shape).volume() - parts;
+    expect(fill(again, 96_000) / fill(made, 12_000)).toBeCloseTo(8, 0);
+    // Made longer alone it keeps its width, and squeezed one way it follows that.
+    expect(blendStretch({ ...made, width: made.width! * 3 })).toBe(1);
+    expect(drawnBlendRadius({ ...made, height: made.height / 2 })).toBeCloseTo(2, 6);
+  }, 60_000);
 
   it("leaves shapes out of each other's reach as they are", async () => {
     const made = await blend([cube(), body("far", "box", 10, { x: 60 })], { radius: 5 });

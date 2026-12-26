@@ -36,6 +36,22 @@ export type MateAxes = { x: boolean; y: boolean; z: boolean };
 export const ALL_MATE_AXES: MateAxes = { x: true, y: true, z: true };
 
 /**
+ * Whether a body a spot was picked on is another by now (`prints`: each body as it was when picked, `printNow`: as it is,
+ * null when gone): the spots are places in the world, so on a moved body they lie where it was (Audit gp35-27).
+ */
+export function matePicksMoved(
+  tool: { sourceId: string; source: FacePick | null; target: FacePick | null; sourcePoint: PointPick | null; targetPoint: PointPick | null; pivot: Vec | null; prints?: Record<string, string> },
+  printNow: (id: string) => string | null,
+) {
+  const picked = [tool.source?.shapeId, tool.target?.shapeId, tool.sourcePoint?.shapeId, tool.targetPoint?.shapeId, tool.pivot ? tool.sourceId : null];
+  return picked.some((id) => {
+    const print = id ? tool.prints?.[id] : undefined;
+    const now = id && print !== undefined ? printNow(id) : null;
+    return now !== null && now !== print;
+  });
+}
+
+/**
  * How far "Point to point" moves the body, in world space: the step from the
  * source point to the target point, along the axes switched on only. The
  * editor's Y runs along world z and its Z along world y, the height.

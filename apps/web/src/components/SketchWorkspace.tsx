@@ -13,7 +13,7 @@ import { bezierClickPreviewPath, displayedHandle, handleAtOffset, handleOffset, 
 import { curveStretches } from "@/lib/sketchCurveThroughPoints";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { dragButtonBit, dragButtonReleased } from "@/lib/cameraMouseButtons";
-import { keepFocusFromPress, releaseNonTextControl } from "@/lib/blurActiveTextField";
+import { keepFocusFromPress, releaseControlForView } from "@/lib/blurActiveTextField";
 import { editorEditKeysHeld, editorKeysHeld, isTypingTarget, spaceMouseHeld } from "@/lib/editorKeyTargets";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
 import { SnapGridControl } from "@/components/workplane/ShapeInspector";
@@ -56,7 +56,8 @@ import { isChainDrawingTool, isSketchPanGesture, rightClickEndsChain, SKETCH_MAN
 import { pickTouchTarget, type TouchCandidate } from "@/lib/sketchTouch";
 import { isSketchPrimitive, sketchPrimitiveGeometry, sketchPrimitiveStartSize, type SketchPrimitive, type SketchPrimitiveOptions } from "@/lib/sketchPrimitives";
 import { groupedContentRanges, meshForShape } from "@/lib/editorMeshCore";
-import { keepsRoundFootprint, mirrorSign, resizedImportedMeshPositions } from "@/lib/workplaneShapes";
+import { isParametricShapedCylinder, shapedCylinderPlan, shapedOutlineIsRound } from "@/lib/shapedCylinder";
+import { keepsRoundFootprint, mirrorSign, resizedImportedMeshPositions, shapeLocalOffset } from "@/lib/workplaneShapes";
 import { tubeProfilesOf } from "@/lib/tubeProfile";
 import { loadedManifoldRuntime, manifoldRevision, onManifoldReady, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { meshTopSilhouette, silhouettePath, type SilhouetteLoop } from "@/lib/meshSilhouette";
@@ -84,6 +85,8 @@ import { axisLockForKey, lockSketchPoint, toggleAxisLock, type AxisLock } from "
 import { addSketchSelectionGroup, clampNudge, constrainToAxis, sketchAltDragCopies, sketchSegmentDragPointIds, sketchSelectedPointIds, sketchSelectedSegmentIds, sketchSelectionMovePointIds, toggleSketchSelectionGroup, type SketchSelectableEntity, type SketchSelection } from "@/lib/sketchSelection";
 import { closedPathAt, closedPathRegions, cubicPoint, curveControls, isInsideEdges, orderedPaths, pathEdges, type DisplayPath, type PlaneEdge } from "@/lib/sketchPaths";
 import { capturePointer } from "@/lib/pointerCapture";
+import { pointerReach } from "@/lib/pointerReach";
+import { isSecondPress, type Press } from "@/lib/pressFollowUp";
 import { createNavlibSketchModel } from "@/lib/navlibSketch";
 import { onSpaceMouseDriverCommand, registerSpaceMouseDriverView, spaceMouseDriverMotion, startSpaceMouseDriver } from "@/lib/spaceMouseConnection";
 import { noteSpaceMouseViewCamera, useSpaceMouseReportRecording } from "@/lib/spaceMouseReport";
@@ -543,11 +546,26 @@ export function referenceShapeTurn(shape: Pick<WorkplaneShape, "rotation">) {
   return -(shape.rotation ?? 0);
 }
 
+/**
+ * A shaped cylinder's outline, and its opening's if it has one, as they are seen from above where it stands; null for one that
+ * lies tilted or is no longer built from its settings.
+ */
+function shapedOutlinesFromAbove(shape: WorkplaneShape) {
+  if (!isParametricShapedCylinder(shape)) return null;
+  if ([shape.rotationX ?? 0, shape.rotationZ ?? 0].some((degrees) => Math.abs(Math.sin((degrees * Math.PI) / 180)) > 1e-6)) return null;
+  const { outer, opening } = shapedCylinderPlan({ width: shape.width, depth: shape.depth, height: shape.height }, shape);
+  return (opening ? [outer, opening] : [outer]).map((loop) => loop.map((p) => {
+    const { x, z } = shapeLocalOffset(shape, p.x, p.z);
+    return { x: shape.x + x, z: shape.z + z };
+  }));
+}
+
 function isRoundReference(shape: WorkplaneShape) {
   // A straight tube or ring with a square, hexagonal or octagonal outside (#2556) is not round: its outline comes from its mesh,
   // with its corners to snap to (Antigravity, round 34).
   if (shape.kind === "tube" || shape.kind === "ring") return tubeProfilesOf(shape).profile === "round";
   if (shape.kind === "egg") return keepsRoundFootprint(shape);
+  if (shape.kind === "shapedCylinder") return shapedOutlineIsRound(shape) && shapedOutlinesFromAbove(shape)?.length === 1;
   return ["cylinder", "sphere", "cone", "torus", "halfSphere", "head"].includes(shape.kind);
 }
 
@@ -668,22 +686,22 @@ function boundaryPath(points: Array<{ x: number; z: number }>, triangles: number
 }
 
 /** Each imported mesh's outline from above, kept until the mesh or its size changes: the kernel works it out once. */
-const silhouetteCache = new WeakMap<object, { key: string; edges: unknown; loops: SilhouetteLoop[] | null }>();
+const silhouetteCache = new WeakMap<object, { key: string; edges: unknown; history: unknown; loops: SilhouetteLoop[] | null }>();
 
 /** The outline of an imported mesh seen from above, in its own frame (Discussion #1366); null before the kernel is there or when it refuses the mesh. */
 function importedMeshSilhouette(shape: WorkplaneShape): SilhouetteLoop[] | null {
   const mesh = shape.importedMesh;
   if (!mesh) return null;
-  const key = `${shape.width}|${shape.depth}|${shape.height}|${shape.size}`;
+  const key = `${shape.width}|${shape.depth}|${shape.height}|${shape.size}|${shape.edgeResizeMode ?? ""}`;
   const cached = silhouetteCache.get(mesh);
-  if (cached && cached.key === key && cached.edges === shape.edgeTreatments) return cached.loops;
+  if (cached && cached.key === key && cached.edges === shape.edgeTreatments && cached.history === shape.edgeTreatmentHistory) return cached.loops;
   const runtime = loadedManifoldRuntime();
   if (!runtime) {
     requestManifoldRuntime();
     return null;
   }
   const loops = meshTopSilhouette(runtime, resizedImportedMeshPositions(shape));
-  silhouetteCache.set(mesh, { key, edges: shape.edgeTreatments, loops });
+  silhouetteCache.set(mesh, { key, edges: shape.edgeTreatments, history: shape.edgeTreatmentHistory, loops });
   return loops;
 }
 
@@ -744,6 +762,13 @@ export function shapeMeshFootprint(shape: WorkplaneShape): SketchReferenceFootpr
 
 function meshFootprint(shape: WorkplaneShape): SketchReferenceFootprint | null {
   if (shape.importedMesh || shape.kind === "box" || (isRoundReference(shape) && !shape.groupedShapes?.length)) return null;
+  // From its settings: of its own mesh the sketch would take the bottom face, which a rim takes in and a bulge leaves a dot of
+  // (4 mm of a 40 mm body), and a large one has more triangles than an outline is worked out from.
+  const shaped = shapedOutlinesFromAbove(shape);
+  if (shaped) {
+    const d = silhouettePath(shaped);
+    return { fillD: d, outlineD: d, world: true };
+  }
   let mesh: ReturnType<typeof meshForShape>;
   try {
     mesh = meshForShape(shape);
@@ -759,7 +784,7 @@ function meshFootprint(shape: WorkplaneShape): SketchReferenceFootprint | null {
   mesh.faces.forEach((face) => face.forEach((index) => positions.push(...mesh.vertices[index])));
   // An edge treatment on the bottom takes the bottom face in from the body's wall: the outline is the body as seen from above,
   // or a 10 mm square with its bottom edges chamfered showed as 9 mm (#1006).
-  const treated = Boolean(shape.edgeTreatments?.length || shape.edgeTreatmentHistory?.length);
+  const treated = Boolean(shape.edgeTreatments?.length || shape.edgeTreatmentHistory?.length) || shape.kind === "shapedCylinder";
   const footprint = footprintOfPositions(positions, (x, z) => ({ x, z }), Math.max(shape.width, shape.depth, shape.height), shape.height, treated);
   return footprint ? { ...footprint, world: true } : null;
 }
@@ -809,9 +834,10 @@ function groupMeshFootprint(shape: WorkplaneShape, mesh: ReturnType<typeof meshF
       faces += 1;
     });
     // A part with more triangles than an outline is worked out from shows as its own box, the others keep their outline.
+    const treated = Boolean(child.edgeTreatments?.length || child.edgeTreatmentHistory?.length);
     const part = faces > REFERENCE_OUTLINE_TRIANGLE_LIMIT
       ? boxOfPositions(positions)
-      : footprintOfPositions(positions, (x, z) => ({ x, z }), Math.max(child.width, child.depth, child.height), child.height);
+      : footprintOfPositions(positions, (x, z) => ({ x, z }), Math.max(child.width, child.depth, child.height), child.height, treated || child.kind === "shapedCylinder");
     if (part?.fillD) fills.push(part.fillD);
     if (part?.outlineD) outlines.push(part.outlineD);
   }
@@ -1413,9 +1439,18 @@ export function SketchWorkspace({
     setCalibration(null);
     setTraceImageId(null);
   }, [selectedImageId]);
+  // Calibration marks are kept in plate coordinates: drop them whenever the picture moves, resizes, turns or crops.
+  const calibratedPose = selectedImage
+    ? [selectedImage.x, selectedImage.z, selectedImage.width, selectedImage.depth, selectedImage.rotation ?? 0, JSON.stringify(selectedImage.crop ?? null)].join()
+    : "";
+  useEffect(() => {
+    setCalibration((current) => (current?.points.length ? { ...current, points: [] } : current));
+  }, [calibratedPose]);
   const traceDraftLength = tracing ? imageTrace.anchors.length : 0;
   const traceRef = useRef(imageTrace);
   traceRef.current = imageTrace;
+  /** The last press that set a spot of the traced line, for the double click that closes it. */
+  const tracePressRef = useRef<Press | null>(null);
   useEffect(() => {
     if (!cropMode && !calibration && !tracing) return;
     const onKey = (event: KeyboardEvent) => {
@@ -1812,12 +1847,14 @@ export function SketchWorkspace({
     onMovePoint(point.id, moved);
   };
   const coordinateFields = (point: SketchPoint | null) => {
-    if (handleFieldPoint && handleFieldOffset) {
+    if (handleFieldPoint && handleFieldOffset && selectedHandle) {
       const { x: dx, z: dz } = handleFieldOffset;
+      const handleKey = `${handleFieldPoint.id}:${selectedHandle.handle}`;
       return (
         <>
           <span className="sketch-point-divider" />
           <SketchImagePositionField
+            key={`handle-x:${handleKey}`}
             className="sketch-selection-position sketch-handle-position"
             label={t("sketch.handleX")}
             title={t("sketch.handlePositionHint")}
@@ -1827,6 +1864,7 @@ export function SketchWorkspace({
             onChange={(x) => setHandleOffset(x, dz)}
           />
           <SketchImagePositionField
+            key={`handle-y:${handleKey}`}
             className="sketch-selection-position sketch-handle-position"
             label={t("sketch.handleY")}
             title={t("sketch.handlePositionHint")}
@@ -1843,6 +1881,7 @@ export function SketchWorkspace({
       <>
         <span className="sketch-point-divider" />
         <SketchImagePositionField
+          key={`point-x:${point.id}`}
           className="sketch-selection-position sketch-point-position"
           label={t("sketch.selectionX")}
           title={t("sketch.pointPositionHint")}
@@ -1852,6 +1891,7 @@ export function SketchWorkspace({
           onChange={(x) => movePointTo(point, x, point.z)}
         />
         <SketchImagePositionField
+          key={`point-y:${point.id}`}
           className="sketch-selection-position sketch-point-position"
           label={t("sketch.selectionY")}
           title={t("sketch.pointPositionHint")}
@@ -2161,6 +2201,21 @@ export function SketchWorkspace({
     setSnapOpen(false);
   }, [presentation]);
 
+  // A value typed in a sketch field must be committed and drawn before React collects the press's handlers on the
+  // plate: otherwise a prevented pointerdown keeps focus (dropping the draft or moving the next point) and drags or
+  // callbacks in the same press would read the pre-commit profile.
+  useEffect(() => {
+    const releaseBeforePlatePress = (event: PointerEvent) => {
+      const svg = svgRef.current;
+      if (!svg) return;
+      const held = (id: number) => pointersHeldRef.current.has(id);
+      if (!pointerOwnsDrag(pointerActionRef.current, event.pointerId, held) || !pointerOwnsDrag(freehandRef.current, event.pointerId, held)) return;
+      releaseControlForView(svg, event.target);
+    };
+    window.addEventListener("pointerdown", releaseBeforePlatePress, true);
+    return () => window.removeEventListener("pointerdown", releaseBeforePlatePress, true);
+  }, []);
+
   const handlePanPointerDownCapture = (event: ReactPointerEvent<SVGSVGElement>) => {
     // A second finger or the pen while another pointer drags, pans or draws does nothing: it neither takes the drag
     // over nor starts one of its own (Antigravity, round 28).
@@ -2170,8 +2225,8 @@ export function SketchWorkspace({
       event.stopPropagation();
       return;
     }
-    // The press's default is prevented, so a list, slider or tick used before kept Delete, F and the arrow keys.
-    releaseNonTextControl(event.currentTarget, event.target);
+    // A number being typed is taken over, and drawn, before the press picks something else.
+    releaseControlForView(event.currentTarget, event.target);
     emptyPressRef.current = null;
     viewSlide.stop();
     // The presentation changes nothing: whatever button and tool, a drag moves the sheet.
@@ -2650,16 +2705,18 @@ export function SketchWorkspace({
       const clicked = action.toggle && !action.dragging ? pointById.get(action.pointId) : undefined;
       if (clicked) {
         if (!clicked.locked) onSetPointMode(clicked.id, clicked.mode === "smooth" || clicked.mode === "split" ? "corner" : "smooth");
-      } else onMovePoint(action.pointId, action.current);
+      } else if (action.dragging) onMovePoint(action.pointId, action.current);
     } else if (action.kind === "move-handle") {
       if (action.dragging) onMoveHandle(action.pointId, action.handle, action.current, undefined, action.split);
     } else if (action.kind === "bend-segment") {
       if (action.dragging) onBendSegment?.(action.segmentId, action.current, action.amount);
     } else if (action.kind === "move-image") {
-      onUpdateImage(action.imageId, {
-        x: action.start.x + action.current.x - action.origin.x,
-        z: action.start.z + action.current.z - action.origin.z,
-      }, t("sketch.imageMoved"));
+      if (action.current.x !== action.origin.x || action.current.z !== action.origin.z) {
+        onUpdateImage(action.imageId, {
+          x: action.start.x + action.current.x - action.origin.x,
+          z: action.start.z + action.current.z - action.origin.z,
+        }, t("sketch.imageMoved"));
+      }
     } else if (action.kind === "resize-image") {
       onUpdateImage(action.imageId, resizeImage(action.start, action.handle, action.current), t("sketch.imageResized"));
     } else if (action.kind === "rotate-selection") {
@@ -3590,18 +3647,26 @@ export function SketchWorkspace({
     return points.map((point) => ({ x: Number(point.x.toFixed(4)) || 0, z: Number(point.z.toFixed(4)) || 0 }));
   }, [partsHidden, referenceFootprints, referenceShapes, referenceSlices]);
   // Where construction lines cross other lines (#229): a point snaps there like to a corner of a body underneath.
-  // While a selection moves these are not used (it snaps through moveSnap, worked out as the move starts, and the
-  // ring on a snapped point is not drawn), so they stay as the sketch was instead of being worked out again at
-  // every pointer move: 8 ms a move on a sketch of 2,000 points, 36 ms on one of 9,600 (Antigravity round 37).
-  const snapSourceProfile = pointerAction?.kind === "move-selection" ? profile : displayProfile;
+  // While a drag runs, ownSnapPoints is unused (move-selection uses moveSnap, move-point uses movingPointSnapTargets,
+  // and resize/rotate/handle/bend drags snap to the grid only), so it stays on `profile` instead of being worked out
+  // again at every pointer move. Only move-point can shift a construction-line crossing while snapping to crossings.
+  const snapSourceProfile = pointerAction ? profile : displayProfile;
+  const crossingSourceProfile = pointerAction?.kind === "move-point" ? displayProfile : snapSourceProfile;
   const crossingSnapPoints = useMemo(
-    () => constructionCrossings(snapSourceProfile).map((point) => ({ x: Number(point.x.toFixed(4)) || 0, z: Number(point.z.toFixed(4)) || 0 })),
-    [snapSourceProfile],
+    () => constructionCrossings(crossingSourceProfile).map((point) => ({ x: Number(point.x.toFixed(4)) || 0, z: Number(point.z.toFixed(4)) || 0 })),
+    [crossingSourceProfile],
   );
   // The middles of the sketch's own lines and the centres of its circles (#624).
   const ownSnapPoints = useMemo(() => sketchSnapPoints(snapSourceProfile), [snapSourceProfile]);
   const snapTargets = useMemo(() => [...referenceSnapPoints, ...crossingSnapPoints, ...ownSnapPoints], [crossingSnapPoints, ownSnapPoints, referenceSnapPoints]);
-  const hoverOnReference = hover ? snapTargets.some((point) => point.x === hover.x && point.z === hover.z) : false;
+  const hoverOnReference = !hover ? false
+    : !pointerAction
+      ? snapTargets.some((point) => point.x === hover.x && point.z === hover.z)
+    : pointerAction.kind === "move-point"
+      ? referenceSnapPoints.some((point) => point.x === hover.x && point.z === hover.z)
+        || crossingSnapPoints.some((point) => point.x === hover.x && point.z === hover.z)
+        || movingPointSnapTargets(movingSnap, displayProfile, pointerAction.pointId).some((point) => point.x === hover.x && point.z === hover.z)
+    : false;
   // What the middle of a moved selection snaps to (#1236), worked out once as the move starts.
   // Helping lines to the points the drawn or dragged point is level with, or straight above or below (Discussion #1782).
   const alignSubject = pointerAction?.kind === "move-point"
@@ -4086,10 +4151,13 @@ export function SketchWorkspace({
                     event.stopPropagation();
                     const spot = unsnappedPointFromEvent(event);
                     if (!spot) return;
+                    const press = { x: event.clientX, y: event.clientY, at: performance.now() };
+                    const secondPress = isSecondPress(tracePressRef.current, press, pointerReach(6));
+                    tracePressRef.current = press;
                     const first = imageTrace.anchors[0] ? tracedPointOnPlane(image, imageTrace.size, imageTrace.anchors[0]) : null;
                     const onFirst = first && Math.hypot(first.x - spot.x, first.z - spot.z) <= 6 * screenUnit;
-                    if (imageTrace.anchors.length >= 3 && (event.detail >= 2 || onFirst)) imageTrace.closeDraft();
-                    else if (event.detail < 2) imageTrace.addDraftPoint(planePointToTraced(image, imageTrace.size, spot));
+                    if (imageTrace.anchors.length >= 3 && (secondPress || onFirst)) imageTrace.closeDraft();
+                    else if (!secondPress) imageTrace.addDraftPoint(planePointToTraced(image, imageTrace.size, spot));
                     return;
                   }
                   // Trace's Pick areas: a click on the picture adds the area of like colour there.
@@ -4567,7 +4635,7 @@ export function SketchWorkspace({
               ? <line className="sketch-axis-lock-line axis-x" x1={-reach.halfWidth} y1={axisLockOrigin.z} x2={reach.halfWidth} y2={axisLockOrigin.z} pointerEvents="none" />
               : <line className="sketch-axis-lock-line axis-y" x1={axisLockOrigin.x} y1={-reach.halfDepth} x2={axisLockOrigin.x} y2={reach.halfDepth} pointerEvents="none" />
           ) : null}
-          {hover && hoverOnReference && pointerAction?.kind !== "move-selection" ? <circle className="sketch-reference-snap" cx={hover.x} cy={hover.z} r={7 * screenUnit} pointerEvents="none" /> : null}
+          {hover && hoverOnReference ? <circle className="sketch-reference-snap" cx={hover.x} cy={hover.z} r={7 * screenUnit} pointerEvents="none" /> : null}
           {moveSnapTarget ? <circle className="sketch-reference-snap" cx={moveSnapTarget.x} cy={moveSnapTarget.z} r={7 * screenUnit} pointerEvents="none" /> : null}
           {dropSnap ? <circle className="sketch-reference-snap" cx={dropSnap.x} cy={dropSnap.z} r={7 * screenUnit} pointerEvents="none" /> : null}
           {cruisePreviewPaths.length ? (
@@ -4979,6 +5047,8 @@ export function SketchWorkspace({
                 }
                 if (event.key === "Escape") {
                   event.preventDefault();
+                  event.stopPropagation();
+                  markEscapeHandled(event.nativeEvent);
                   cancelAngleEdit();
                 }
               }}
@@ -5012,6 +5082,8 @@ export function SketchWorkspace({
                 }
                 if (event.key === "Escape") {
                   event.preventDefault();
+                  event.stopPropagation();
+                  markEscapeHandled(event.nativeEvent);
                   boxSizeEditDoneRef.current = true;
                   boxSizeEditedRef.current = false;
                   setEditingBoxSize(null);
@@ -5049,6 +5121,8 @@ export function SketchWorkspace({
                 }
                 if (event.key === "Escape") {
                   event.preventDefault();
+                  event.stopPropagation();
+                  markEscapeHandled(event.nativeEvent);
                   cancelDimensionEdit();
                 }
               }}
@@ -5070,6 +5144,7 @@ export function SketchWorkspace({
       ) : null}
       {selectedImage && tool === "select" ? (
         <SketchImageInspector
+          key={selectedImage.id}
           image={selectedImage}
           plate={{ width: workspace.width, depth: workspace.depth }}
           accuracy={workspace.accuracy}
@@ -5235,6 +5310,7 @@ export function SketchWorkspace({
                     <>
                       <span className="sketch-point-divider" />
                       <SketchImagePositionField
+                        key={`selection-x:${selected.pointIds.join(",")}`}
                         className="sketch-selection-position"
                         label={t("sketch.selectionX")}
                         title={t("sketch.selectionPositionHint")}
@@ -5244,6 +5320,7 @@ export function SketchWorkspace({
                         onChange={(x) => moveSelectionBy(x - selectedGeometryBounds.cx, 0)}
                       />
                       <SketchImagePositionField
+                        key={`selection-y:${selected.pointIds.join(",")}`}
                         className="sketch-selection-position"
                         label={t("sketch.selectionY")}
                         title={t("sketch.selectionPositionHint")}
@@ -5366,6 +5443,7 @@ export function SweepEndSizeField({ size, onChange }: { size: number; onChange: 
     }
     if (!isSweepEndSize(value)) setDraft(String(size));
     else if (value !== size) onChange(value);
+    else setDraft(String(size));
   };
   return (
     <label className="sketch-sweep-end-size" title={t("sketch.sweepEndSizeHint", { min: MIN_SWEEP_END_SIZE, max: MAX_SWEEP_END_SIZE })}>
@@ -5929,11 +6007,15 @@ export function SketchImageRange({
     }
     editedRef.current = false;
     const parsed = isLength ? parseLengthMm(draft) : parseMeasurementInput(draft);
-    const value = clamp(Number.isFinite(parsed) ? parsed : shownValue, min, Math.max(max, typedMax));
-    const next = whole ? Math.round(value) : value;
-    onChange(next);
-    // Something that is no number leaves the value as it was, and the field shows it again: the value not changing, the
-    // effect above would leave the typed text standing (Antigravity, round 21).
+    if (!Number.isFinite(parsed)) {
+      // Something that is no number leaves the value as it was, and the field shows it again: the value not changing, the
+      // effect above would leave the typed text standing (Antigravity, round 21).
+      setDraft(formatted);
+      return;
+    }
+    const clamped = clamp(parsed, min, Math.max(max, typedMax));
+    const next = whole ? Math.round(clamped) : clamped;
+    if (Math.abs(next - value) >= 1e-9) onChange(next);
     setDraft(formatValue(next, accuracy));
   };
   const position = ((safeValue - min) / Math.max(0.001, max - min)) * 100;
@@ -6023,9 +6105,12 @@ function SketchImagePositionField({
     }
     editedRef.current = false;
     const parsed = parseLengthMm(draft);
-    const next = Number.isFinite(parsed) ? parsed : value;
-    onChange(next);
-    setDraft(formatDimension(next, accuracy));
+    if (!Number.isFinite(parsed)) {
+      setDraft(formatted);
+      return;
+    }
+    if (Math.abs(parsed - value) >= 1e-9) onChange(parsed);
+    setDraft(formatDimension(parsed, accuracy));
   };
 
   return (

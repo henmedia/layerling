@@ -92,7 +92,7 @@ describe("Audit gp13-07: history step sentences localize editor-assigned shape n
 
     // Switching language to French updates the EXACT SAME cached steps
     await setLanguage("fr", false);
-    expect(historyStepText(groupedStep, 2)).toBe("2 objets regroupés en Groupe");
+    expect(historyStepText(groupedStep, 2)).toBe("2 objets groupés en Groupe");
     expect(historyStepText(deletedCylinder, 2)).toBe("Suppression de Cylindre");
     expect(historyStepText(deletedTorus, 2)).toBe("Suppression de Anneau");
     expect(historyStepText(deletedBundle, 2)).toBe("Suppression de Lot");

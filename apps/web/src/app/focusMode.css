@@ -80,13 +80,13 @@ html[data-focus-bar="over-panels"] .layerling-editor .shape-inspector {
   top: calc(56px / var(--toolbar-scale, 1));
 }
 
-html[data-focus-bar="over-panels"] .edge-modifier-panel:not(.vase-drawing-window, .interactive-help-window),
+html[data-focus-bar="over-panels"] .edge-modifier-panel:not(.vase-drawing-window, .drawing-dimensions-window, .interactive-help-window),
 html[data-focus-bar="over-panels"] .split-panel,
 html[data-focus-bar="over-panels"] .top-action-panel {
   top: calc(var(--editor-toolbar-height) + 56px);
 }
 
-html[data-focus-bar="over-panels"] .edge-modifier-panel:not(.vase-drawing-window, .interactive-help-window),
+html[data-focus-bar="over-panels"] .edge-modifier-panel:not(.vase-drawing-window, .drawing-dimensions-window, .interactive-help-window),
 html[data-focus-bar="over-panels"] .split-panel {
   max-height: calc(100dvh - var(--editor-toolbar-height) - 70px);
 }
@@ -318,13 +318,13 @@ html[data-view-mode] .workplane-stage > .shape-menu-home {
 }
 
 /* The panels of a tool, at the top right, start below the way back in the preview, as below the focus mode's bar. */
-html[data-view-mode="preview"] .edge-modifier-panel:not(.vase-drawing-window, .interactive-help-window),
+html[data-view-mode="preview"] .edge-modifier-panel:not(.vase-drawing-window, .drawing-dimensions-window, .interactive-help-window),
 html[data-view-mode="preview"] .split-panel,
 html[data-view-mode="preview"] .top-action-panel {
   top: 52px;
 }
 
-html[data-view-mode="preview"] .edge-modifier-panel:not(.vase-drawing-window, .interactive-help-window),
+html[data-view-mode="preview"] .edge-modifier-panel:not(.vase-drawing-window, .drawing-dimensions-window, .interactive-help-window),
 html[data-view-mode="preview"] .split-panel {
   max-height: calc(100dvh - 66px);
 }

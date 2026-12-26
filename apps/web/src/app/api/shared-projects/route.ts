@@ -262,9 +262,17 @@ function sharedProjectOrder(a: SharedProjectFile, b: SharedProjectFile) {
   return b.updatedAt - a.updatedAt || sharedNameOrder(a.fileName, b.fileName);
 }
 
+/**
+ * A name without the ending of a web page or a script in its middle: "Lid.html.lyl" is written as "Lid_html.lyl", as in
+ * store.php (without_page_ending), which says why. A file that is there under such a name keeps it.
+ */
+function withoutPageEnding(stem: string) {
+  return stem.replace(/\.(?=(?:s?html?|ph(?:p[0-9]*|ps|tml?|t|ar))(?:\.|$))/gi, "_");
+}
+
 /** The name a new shared project is written under. Saving always writes .lyl. */
 function safeProjectFileName(requestedName: string) {
-  return `${sharedProjectStem(requestedName)}.lyl`;
+  return `${withoutPageEnding(sharedProjectStem(requestedName))}.lyl`;
 }
 
 /**
@@ -283,6 +291,13 @@ function existingProjectFileName(requestedName: string) {
   const stem = requestedName.slice(0, -extension.length);
   if (requestedName.endsWith(extension) && stem.endsWith(" ") && Array.from(stem).length === SHARED_STEM_LENGTH && `${stem.slice(0, -1)}${extension}` === asWritten) return requestedName;
   return `${sharedProjectStem(requestedName)}${extension}`;
+}
+
+/** Windows gives ".secret.lyl" a second, short name without the dot ("SECRET~1.LYL"): realpath says what it is really called. */
+async function isHiddenWindowsAlias(filePath: string) {
+  if (process.platform !== "win32") return false;
+  const resolved = await fs.realpath(filePath).catch(() => null);
+  return resolved !== null && path.basename(resolved).startsWith(".");
 }
 
 /**
@@ -326,6 +341,10 @@ async function resolveFolder(root: string, requested: string | null, mustExist =
   // realpath has followed every link by now, so this catches the ways out.
   if (resolved !== rootReal && !resolved.startsWith(rootReal + path.sep)) {
     throw new RequestFailure("That folder is not allowed", 400);
+  }
+  // Windows gives ".users" a second, short name without the dot ("USERS~1"): realpath says what it is really called.
+  if (process.platform === "win32" && path.relative(rootReal, resolved).split(path.sep).some((name) => name.startsWith("."))) {
+    throw new RequestFailure("That folder name is not allowed", 400);
   }
   if (!(await isFolder(resolved))) throw new RequestFailure("That folder is not on the server", 404);
   // Same folder, but under the root the caller passed in. When the root sits behind a link (on macOS /var is a link to
@@ -859,8 +878,8 @@ export async function GET(request: Request) {
     const requestedFile = requestUrl.searchParams.get("fileName");
     if (requestedFile) {
       const fileName = existingProjectFileName(requestedFile);
-      if (fileName !== requestedFile) return NextResponse.json({ error: "Invalid shared project name" }, { status: 400 });
       const filePath = path.join(folder, fileName);
+      if (fileName !== requestedFile || await isHiddenWindowsAlias(filePath)) return NextResponse.json({ error: "Invalid shared project name" }, { status: 400 });
       if (requestUrl.searchParams.get("thumbnail") === "1") {
         const stat = await regularFileStat(filePath);
         if (!stat) return NextResponse.json({ error: "Shared project was not found" }, { status: 404 });
@@ -1225,12 +1244,12 @@ async function moveProject(root: string, folder: string, requestedTarget: string
   const requested = requestUrl.searchParams.get("fileName") ?? "";
   if (!requested) throw new RequestFailure("Shared project name is required", 400);
   const fileName = existingProjectFileName(requested);
-  if (fileName !== requested) throw new RequestFailure("Invalid shared project name", 400);
+  const filePath = path.join(folder, fileName);
+  if (fileName !== requested || await isHiddenWindowsAlias(filePath)) throw new RequestFailure("Invalid shared project name", 400);
 
   const target = await resolveFolder(root, requestedTarget);
   if (target === folder) throw new RequestFailure("That project is already in this folder", 409);
 
-  const filePath = path.join(folder, fileName);
   const sourceLock = await acquireLock(root, filePath);
   let targetLock: HeldLock | null = null;
   try {
@@ -1279,12 +1298,12 @@ async function renameProjectFile(root: string, folder: string, requestedName: st
   const requested = requestUrl.searchParams.get("fileName") ?? "";
   if (!requested) throw new RequestFailure("Shared project name is required", 400);
   const fileName = existingProjectFileName(requested);
-  if (fileName !== requested) throw new RequestFailure("Invalid shared project name", 400);
+  const filePath = path.join(folder, fileName);
+  if (fileName !== requested || await isHiddenWindowsAlias(filePath)) throw new RequestFailure("Invalid shared project name", 400);
 
   const newFileName = safeProjectFileName(requestedName);
   if (newFileName === fileName) throw new RequestFailure("The project already has that name", 409);
 
-  const filePath = path.join(folder, fileName);
   const newPath = path.join(folder, newFileName);
   const sourceLock = await acquireLock(root, filePath);
   let newLock: HeldLock | null = null;
@@ -1347,12 +1366,12 @@ async function copyProject(root: string, folder: string, requestedName: string, 
   const requested = requestUrl.searchParams.get("fileName") ?? "";
   if (!requested) throw new RequestFailure("Shared project name is required", 400);
   const fileName = existingProjectFileName(requested);
-  if (fileName !== requested) throw new RequestFailure("Invalid shared project name", 400);
+  const filePath = path.join(folder, fileName);
+  if (fileName !== requested || await isHiddenWindowsAlias(filePath)) throw new RequestFailure("Invalid shared project name", 400);
 
   const copyFileName = safeProjectFileName(requestedName);
   if (copyFileName === fileName) throw new RequestFailure("The copy needs a name of its own", 409);
 
-  const filePath = path.join(folder, fileName);
   const sourceLock = await acquireLock(root, filePath);
   let copyLock: HeldLock | null = null;
   try {
@@ -1441,7 +1460,7 @@ function exportFileName(requestedName: string) {
     .replace(/^[.\s]+/, "")
     .trim();
   // As in sharedProjectStem: the cut can fall right behind a blank.
-  return `${firstCharacters(stem, 115).trimEnd() || "Untitled export"}.${extension}`;
+  return `${withoutPageEnding(firstCharacters(stem, 115).trimEnd()) || "Untitled export"}.${extension}`;
 }
 
 /**
@@ -1453,8 +1472,9 @@ function exportFileName(requestedName: string) {
  */
 function exportBytesAcceptable(extension: string, bytes: Uint8Array): boolean {
   const startsWith = (signature: number[]) => signature.every((byte, index) => bytes[index] === byte);
-  // The bytes as they are (latin1), as PHP reads them; a BOM, blanks and NULs in front are skipped.
-  const head = Buffer.from(bytes.subarray(0, 4096)).toString("latin1").replace(/^[\xEF\xBB\xBF \t\r\n\0]+/, "");
+  // The bytes as they are (latin1), as PHP reads them; a BOM, blanks and NULs in front are skipped,
+  // and a form feed, which a browser that guesses the kind of a file skips as well.
+  const head = Buffer.from(bytes.subarray(0, 4096)).toString("latin1").replace(/^[\xEF\xBB\xBF \t\r\n\f\v\0]+/, "");
   switch (extension) {
     case "png":
       return startsWith([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -1480,8 +1500,12 @@ function svgIsPlainDrawing(bytes: Uint8Array) {
   } catch {
     return false;
   }
-  if (svg.includes("\0")) return false;
-  if (/<!DOCTYPE|<!ENTITY|<\?(?!xml[\s?])|javascript\s*:|(?:^|[\s/"'>])on[a-z]+\s*=|href\s*=|url\s*\(/i.test(svg)) return false;
+  // XML knows no control characters but tab and line ends. An escape character among them can change the letters after
+  // it, by the encoding the file names, so that a browser reads something else than what is checked here.
+  if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(svg)) return false;
+  if (/<!DOCTYPE|<!ENTITY|<\?(?!xml[\s?])|javascript\s*:|(?:^|[\s/"'>])(?:on[a-z]+|style)\s*=|href\s*=|url\s*\(/i.test(svg)) return false;
+  // A name may hold any letter in XML ("<é:script>", "<gé:script>"), and the list below only reads those from A to Z.
+  if (/<(?:[^A-Za-z_/!? \t\r\n]|[A-Za-z_][\w:.\-]*[^\w:.\-/> \t\r\n])/.test(svg)) return false;
   const allowed = new Set(["svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "text", "tspan", "title", "desc", "metadata"]);
   const tags = Array.from(svg.matchAll(/<\s*([A-Za-z_][\w:.\-]*)/g), (match) => match[1].toLowerCase());
   return tags.every((tag) => allowed.has(tag)) && tags.includes("svg");
@@ -1519,6 +1543,9 @@ async function saveExportFile(root: string, folder: string, requestedName: strin
   }
 
   const filePath = path.join(folder, fileName);
+  if (await isHiddenWindowsAlias(filePath)) {
+    throw new RequestFailure(`${fileName} is already in that folder`, 409);
+  }
   const temporaryPath = path.join(folder, temporaryName(fileName));
   const lock = await acquireLock(root, filePath);
   try {
@@ -1617,9 +1644,9 @@ export async function DELETE(request: Request) {
     const requestedFile = requestUrl.searchParams.get("fileName");
     if (!requestedFile) return NextResponse.json({ error: "Shared project name is required" }, { status: 400 });
     const fileName = existingProjectFileName(requestedFile);
-    if (fileName !== requestedFile) return NextResponse.json({ error: "Invalid shared project name" }, { status: 400 });
-
     const filePath = path.join(folder, fileName);
+    if (fileName !== requestedFile || await isHiddenWindowsAlias(filePath)) return NextResponse.json({ error: "Invalid shared project name" }, { status: 400 });
+
     lock = await acquireLock(root, filePath);
 
     const currentStat = await regularFileStat(filePath);
@@ -1706,6 +1733,9 @@ export async function POST(request: Request) {
     const requestedFileName = requestUrl.searchParams.get("fileName") ?? summary.projectName;
     const fileName = safeProjectFileName(requestedFileName);
     const filePath = path.join(folder, fileName);
+    if (await isHiddenWindowsAlias(filePath)) {
+      return NextResponse.json({ error: "Invalid shared project name" }, { status: 400 });
+    }
     temporaryPath = path.join(folder, temporaryName(fileName));
 
     lock = await acquireLock(root, filePath);
@@ -1728,6 +1758,9 @@ export async function POST(request: Request) {
     const otherSpelling = nameOnDisk === requestedFileName && nameOnDisk !== fileName && await isTheLockedFile(lock, path.join(folder, nameOnDisk));
     const legacyFileName = expectedRevision && savedBefore && !otherSpelling ? nameOnDisk : "";
     const legacyPath = legacyFileName ? path.join(folder, legacyFileName) : "";
+    if (legacyPath && await isHiddenWindowsAlias(legacyPath)) {
+      return NextResponse.json({ error: "Invalid shared project name" }, { status: 400 });
+    }
     if (legacyPath) legacyLock = await takeLock(legacyPath);
     const legacyStat = legacyPath ? await regularFileStat(legacyPath) : null;
     if (legacyStat) {

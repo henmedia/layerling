@@ -90,7 +90,7 @@ Mer: [Sikkerhetskopiere og gi videre](chapter:files-and-saving#backing-up-and-pa
 
 ### Finnes det en app å laste ned?
 
-layerling installeres fra nettleseren: da får det sitt eget ikon og sitt eget vindu og starter uten nettverk. Det finnes ikke noe installasjonsprogram å laste ned, og det kommer heller ikke noe for Windows, macOS, iOS, iPadOS, Linux eller noe annet system: nettleserversjonen kjører allerede på nesten alle plattformer, en versjon for hvert system måtte bygges på nytt ved hver oppdatering og koster penger, og apper for Apple-enheter kan bare bygges på Apple-enheter. Slike versjoner ville ikke gitt noen fordel når det gjelder ytelse, sikkerhet eller noe annet, snarere tvert imot: de ville gitt ekstra ballast, fordi hver av dem måtte levere sin egen webserver. Originalen finnes bare på layerling.com. **Ikke last ned eller kjør et «layerling»-installasjonsprogram for noe system fra noe annet nettsted:** det kommer ikke fra layerling og kan inneholde skadelig programvare. For å være på den sikre siden bør du alltid hente layerling bare fra layerling.com. For å kjøre din egen kopi finnes det en hurtigstart for Windows og et Docker-image.
+layerling installeres fra nettleseren: da får det sitt eget ikon og sitt eget vindu og starter uten nettverk. Det finnes ikke noe installasjonsprogram å laste ned, og det kommer heller ikke noe for Windows, macOS, iOS, iPadOS, Linux eller noe annet system: nettleserversjonen kjører allerede på nesten alle plattformer, en versjon for hvert system måtte bygges på nytt ved hver oppdatering og koster penger, og apper for Apple-enheter kan bare bygges på Apple-enheter. Slike versjoner ville ikke gitt noen fordel når det gjelder ytelse, sikkerhet eller noe annet, snarere tvert imot: de ville gitt ekstra ballast, fordi hver av dem måtte levere sin egen webserver. Originalen finnes bare på layerling.com. **Ikke last ned eller kjør et «layerling»-installasjonsprogram for noe system fra noe annet nettsted:** det kommer ikke fra layerling og kan inneholde skadelig programvare. For å være på den sikre siden bør du alltid hente layerling bare fra layerling.com. For å kjøre din egen kopi finnes det en hurtigstart for Windows, én for Mac og et Docker-image.
 
 Mer: [Installere som app](chapter:offline-and-install#installing-as-an-app) og [Kjøre det selv](chapter:offline-and-install#running-it-yourself)
 
@@ -314,7 +314,7 @@ Mer: [Slette flater](chapter:edges-and-hollowing#deleting-faces) og [Skyve en fl
 
 ### Hvordan runder jeg av hjørnene på en boks eller plate?
 
-For en ny del velger du {{ui:shape.roundedBox}} fra {{ui:library.section.basic}} i stedet for {{ui:shape.box}}. Innstillingen {{ui:prop.cornerFillet}} i egenskapene, eller punktet på modellen, setter radien på de fire loddrette hjørnene, og de forblir runde når du endrer størrelsen. Innstillingen {{ui:prop.topBottomFillet}} runder også av topp- og bunnkantene; la den stå på 0 for en flat plate. På et legeme som allerede finnes, velger du det, klikker på {{ui:editor.tool.fillet}}, deretter {{ui:edge.verticalEdges}}, stiller inn størrelsen og klikker på {{ui:edge.apply}}.
+For en ny del velger du {{ui:shape.roundedBox}} fra {{ui:library.section.basic}}, eller en {{ui:shape.box}}, som blir til en så snart du runder den av. Innstillingen {{ui:prop.cornerFillet}} i egenskapene, eller punktet på modellen, setter radien på de fire loddrette hjørnene, og de forblir runde når du endrer størrelsen. Innstillingen {{ui:prop.topBottomFillet}} runder også av topp- og bunnkantene; la den stå på 0 for en flat plate. På et legeme som allerede finnes, velger du det, klikker på {{ui:editor.tool.fillet}}, deretter {{ui:edge.verticalEdges}}, stiller inn størrelsen og klikker på {{ui:edge.apply}}.
 
 Mer: [Fase og avrunde kanter](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
@@ -446,7 +446,7 @@ Mer: [Mønstre: rad og sirkel](chapter:select-and-arrange#m-nstre-rad-og-sirkel)
 
 ### Hvordan velger jeg hvilken halvdel av en deling som får tappene?
 
-Med {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} og {{ui:split.connectors.dovetail}} står tappene, kanten eller fjæren alltid på halvdelen bak pilen på snittplanet (minushalvdelen), og hullene, forsenkningen eller sporet i halvdelen pilen peker mot (plushalvdelen). Klikk {{ui:split.swapSides}} i vinduet {{ui:split.title}} for å snu planet 180° på stedet — halvdelene bytter roller uten at snittet flytter seg. En svalehale bytter dem selv ved et snitt der minus-halvdelen har plass til flere av sporene enn pluss-halvdelen, som ved en del som er gjort tykkere på den ene siden av snittet; slik beholder hvert snitt tungene sine.
+Med {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} og {{ui:split.connectors.snaps}} står tappene, kanten, fjæren eller finnene alltid på halvdelen bak pilen på snittplanet (minushalvdelen), og hullene, forsenkningen, sporet eller slissen i halvdelen pilen peker mot (plushalvdelen). Klikk {{ui:split.swapSides}} i vinduet {{ui:split.title}} for å snu planet 180° på stedet — halvdelene bytter roller uten at snittet flytter seg. En svalehale bytter dem selv ved et snitt der minus-halvdelen har plass til flere av sporene enn pluss-halvdelen, som ved en del som er gjort tykkere på den ene siden av snittet; slik beholder hvert snitt tungene sine.
 
 Mer: [Deling](chapter:solids-and-holes#deling)
 
@@ -496,7 +496,7 @@ Mer: [Eksportere](chapter:files-and-saving#exporting)
 
 ### 3MF-en min åpnes på én plate i slicer-programmet. Hvordan får jeg én plate per del?
 
-layerlings 3MF har ingen egne plater: Bambu Studio og OrcaSlicer leser bare platene fra en 3MF sammen med prosjektinnstillingene, og de ville ha erstattet dine egne skriver-, filament- og prosessprofiler, så eksporten utelater dem. Trykk **Arrange** (A) i slicer-programmet etter at filen er åpnet: deler som tar det meste av byggeplaten, havner én per plate. Eller velg {{ui:export.platesEach}} under {{ui:export.plates}} i eksporten: da får du en ZIP med én 3MF per plate.
+layerlings 3MF har ingen egne plater: Bambu Studio og OrcaSlicer leser bare platene fra en 3MF sammen med prosjektinnstillingene, og de ville ha erstattet dine egne skriver-, filament- og prosessprofiler, så eksporten utelater dem. Trykk **Arrange** (A) i slicer-programmet etter at filen er åpnet: deler som tar det meste av utskriftsplaten, havner én per plate. Eller velg {{ui:export.platesEach}} under {{ui:export.plates}} i eksporten: da får du en ZIP med én 3MF per plate, eller med {{ui:export.saveToShared}} enkeltfilene i servermappen.
 
 Mer: [Eksportere](chapter:files-and-saving#exporting)
 
@@ -518,13 +518,13 @@ Mer: [Deling](chapter:solids-and-holes#deling)
 
 ### Delene mine passer ikke inn i hverandre. Hvor mye klaring trenger de?
 
-Vanligvis 0,2 til 0,4 mm, avhengig av skriveren. Pasningstesten måler det: skriv ut den lille platen med sju hull, finn det trangeste hullet pinnen fortsatt kan dreies i, og skriv inn den verdien som skriverens spillrom. Nye lokk, svalehaler og gjenger tar da utgangspunkt i det.
+Vanligvis 0,2 til 0,4 mm, avhengig av skriveren. Pasningstesten måler det: skriv ut den lille platen med sju hull, finn det trangeste hullet pinnen fortsatt kan dreies i, og skriv inn den verdien som skriverens spillerom. Nye lokk, svalehaler og gjenger tar da utgangspunkt i det.
 
-Mer: [Skriverens spillrom: pasningstesten](chapter:printing#your-printer-s-play-the-fit-test)
+Mer: [Skriverens spillerom: pasningstesten](chapter:printing#your-printer-s-play-the-fit-test)
 
 ### Skruen passer i den printede mutteren, men ikke i gjengehullet. Hvorfor?
 
-Et {{ui:thread.bore}} skjæres på samme måte som en {{ui:thread.nut}}, men har egne innstillinger og tar ikke over mutterens. Det enkleste: dupliser mutteren som passer, sett {{ui:inspector.threadRole}} til {{ui:thread.bore}}, så {{ui:prop.clearance}} og aksialt spillrom blir beholdt, og still inn lengden. Bruk så {{ui:editor.tool.ungroup}} på delen, bytt den gamle gjengen med denne og {{ui:editor.tool.group}} igjen. En gjenge gjennom en tykk del er lengre enn i en mutter og går tyngre; stopper den fortsatt, legg til 0,1 mm på {{ui:prop.clearance}}.
+Et {{ui:thread.bore}} skjæres på samme måte som en {{ui:thread.nut}}, men har egne innstillinger og tar ikke over mutterens. Det enkleste: dupliser mutteren som passer, sett {{ui:inspector.threadRole}} til {{ui:thread.bore}}, så {{ui:prop.clearance}} og aksialt spillerom blir beholdt, og still inn lengden. Bruk så {{ui:editor.tool.ungroup}} på delen, bytt den gamle gjengen med denne og {{ui:editor.tool.group}} igjen. En gjenge gjennom en tykk del er lengre enn i en mutter og går tyngre; stopper den fortsatt, legg til 0,1 mm på {{ui:prop.clearance}}.
 
 Mer: [Gjenger for 3D-utskrift](chapter:threads-and-mechanics#threads-for-3d-printing)
 

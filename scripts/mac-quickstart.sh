@@ -112,11 +112,15 @@ step "Creating a shortcut on your desktop to start layerling next time..."
 launcher="$HOME/Desktop/Start layerling.command"
 if [ -d "$HOME/Desktop" ]; then
   # The real logic lives in the repo (scripts/start-layerling.sh), so later fixes arrive
-  # with every update; the desktop file only points at it.
-  printf '#!/bin/sh\nexec "%s/scripts/start-layerling.sh"\n' "$INSTALL_PATH" > "$launcher"
-  chmod +x "$launcher"
-  echo "Double-click 'Start layerling' on your desktop any time you want to open layerling again -"
-  echo "no Terminal commands needed for that."
+  # with every update; the desktop file only points at it. Escape double-quote metacharacters
+  # so paths containing $, backticks, quotes or backslashes are kept literal.
+  escaped_install_path=$(printf '%s\n' "$INSTALL_PATH" | sed 's/[\\"$`]/\\&/g')
+  if printf '#!/bin/sh\nexec "%s/scripts/start-layerling.sh"\n' "$escaped_install_path" > "$launcher" 2>/dev/null && chmod +x "$launcher" 2>/dev/null; then
+    echo "Double-click 'Start layerling' on your desktop any time you want to open layerling again -"
+    echo "no Terminal commands needed for that."
+  else
+    echo "Could not create a shortcut on your desktop. Start layerling with: $INSTALL_PATH/scripts/start-layerling.sh"
+  fi
 else
   echo "There is no Desktop folder, so no shortcut was made. Start layerling with: $INSTALL_PATH/scripts/start-layerling.sh"
 fi

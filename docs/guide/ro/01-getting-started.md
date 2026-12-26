@@ -5,13 +5,13 @@ summary: De la o foaie goală la prima ta piesă pentru imprimanta 3D, în cinci
 
 layerling este un program de proiectare pentru printare 3D care rulează direct în browser. Construiești o piesă din forme simple, practici găuri în ea, rotunjești muchiile și o trimiți către slicer. Nu trebuie să instalezi nimic și nu trebuie să te înregistrezi nicăieri. Ceea ce construiești rămâne pe calculatorul tău.
 
-![Pagina de start din layerling: „Create new 3D design” sus, proiectele tale și ghidul rapid dedesubt.](shot:start-page)
+![Pagina de start din layerling: „Creează un proiect 3D nou” sus, proiectele tale și ghidul rapid dedesubt.](shot:start-page)
 
 ## Crearea unui proiect
 
 Deschide [layerling.com](https://layerling.com/). Pe pagina de start fă clic pe {{ui:dashboard.createDesign}}. Se deschide editorul cu un plan de lucru gol, grila pe care prinde formă totul.
 
-Dacă ai deja un fișier cu care vrei să continui, folosește {{ui:dashboard.importGeometry}}. Aceasta funcționează pentru proiecte layerling (`.lyl`), dar și pentru fișiere STL, OBJ, 3MF, STEP sau SVG. Poți, de asemenea, să tragi fișierul din managerul de fișiere pe pagina de start.
+Dacă ai deja un fișier cu care vrei să continui, folosește {{ui:dashboard.importGeometry}}. Aceasta funcționează pentru proiecte layerling (`.lyl`), dar și pentru fișiere STL, OBJ, 3MF, STEP, SVG, DXF, PNG sau JPG. Poți, de asemenea, să tragi fișierul din managerul de fișiere pe pagina de start.
 
 Toate proiectele tale apar mai târziu pe pagina de start, cu o imagine de previzualizare. Sunt păstrate în spațiul de stocare al browserului și se salvează automat după fiecare modificare, deci nu există un buton de salvare. **layerling nu își asumă nicio responsabilitate pentru proiectele păstrate în browser.** Un browser poate ceda sau o actualizare a browserului poate cauza probleme, așa că fă din când în când o copie de siguranță a proiectelor cu {{ui:dashboard.backupAll}} pe pagina de start sau salvează-le ca fișiere. O copie de siguranță se readuce cu {{ui:dashboard.restoreBackup}}. Cum împachetezi proiectele într-un fișier și cum le dai mai departe găsești în [Fișiere și salvare](chapter:files-and-saving). Dacă vrei un memento, activează {{ui:workspace.confirmTabClose}} în setări (roata dințată din rândul de titlu): browserul te întreabă atunci înainte de a închide sau a reîncărca o filă cu un proiect deschis. Setarea se aplică fiecărui proiect din acest browser.
 
@@ -62,7 +62,7 @@ Numele proiectului ({{ui:confirm.projectName}}) se află în partea cea mai de s
 
 ### Opțiuni de vizibilitate
 
-{{ui:editor.visibilityOptions}}, săgeata de lângă pictograma ochiului, cuprinde ce poți afișa sau ascunde: lista de obiecte, tot ce ai ascuns, notele și surplombele printării. Mai multe în [Selectare și aranjare](chapter:select-and-arrange).
+{{ui:editor.visibilityOptions}}, săgeata de lângă pictograma ochiului, cuprinde ce poți afișa sau ascunde: lista de obiecte, tot ce ai ascuns, totul în afară de selecție ({{ui:contextMenu.hideOthers}}), notele și surplombele printării. Mai multe în [Selectare și aranjare](chapter:select-and-arrange).
 
 ### Ascundere selecție
 
@@ -86,7 +86,7 @@ Comutatorul **mm | in** de lângă {{ui:inspector.snapGrid}} schimbă unitatea, 
 
 ### Subsolul paginii
 
-În josul ferestrei: {{ui:dashboard.sponsor}} duce la pagina unde poți sprijini proiectul; {{ui:dashboard.userGuide}} deschide acest ghid; {{ui:dashboard.forum}} duce la locul pentru întrebări, idei și rapoarte de erori (discuțiile de pe GitHub, iar în germană forumul drucktipps3d); {{ui:editor.bugReport}} creează un ZIP pentru un raport de eroare; {{ui:dashboard.projectOnGitHub}} duce la proiectul de pe GitHub, iar numărul versiunii deschide notele de lansare. Legăturile către datele de identificare a operatorului și către politica de confidențialitate aparțin celui care operează copia de layerling pe care o folosești. Pe pagina de start, {{ui:dashboard.shortcutsLink}} deschide lista scurtăturilor de tastatură, iar datele de identificare și politica de confidențialitate stau în rândul mic de dedesubt, lângă nota despre marcă.
+În josul ferestrei: {{ui:dashboard.sponsor}} duce la pagina unde poți sprijini proiectul; {{ui:dashboard.userGuide}} deschide acest ghid; {{ui:dashboard.faq}} deschide pagina de întrebări frecvente; {{ui:dashboard.forum}} duce la locul pentru întrebări, idei și rapoarte de erori (discuțiile de pe GitHub, iar în germană forumul drucktipps3d); **Facebook** duce la grupul de utilizatori de acolo; {{ui:editor.bugReport}} creează un ZIP pentru un raport de eroare; **GitHub** duce la proiectul de pe GitHub, iar numărul versiunii deschide notele de lansare. Legăturile către datele de identificare a operatorului și către politica de confidențialitate aparțin celui care operează copia de layerling pe care o folosești. Pe pagina de start, {{ui:dashboard.shortcutsLink}} deschide lista scurtăturilor de tastatură, iar datele de identificare și politica de confidențialitate stau în rândul mic de dedesubt, lângă nota despre marcă.
 
 ### Modul de concentrare
 

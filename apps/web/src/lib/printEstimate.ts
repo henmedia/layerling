@@ -70,6 +70,8 @@ export function normalizeWalls(value: unknown): number {
 
 /** The surface of a body, split by how much each piece of it faces up or down: the top and bottom get a thicker skin than the sides. */
 export type SurfaceAreas = { sideMm2: number; flatMm2: number };
+/** Volume and surface areas of one exported solid body, for clamping the skin per body. */
+export type BodyVolumeAreas = SurfaceAreas & { volumeMm3: number };
 
 export function meshSurfaceAreas(
   vertices: ReadonlyArray<readonly [number, number, number]>,
@@ -130,13 +132,17 @@ export function printEstimateWithInfill(
   material: PrintMaterial = DEFAULT_PRINT_MATERIAL,
   infillPercent = DEFAULT_INFILL_PERCENT,
   walls = DEFAULT_WALLS,
+  parts?: readonly BodyVolumeAreas[],
 ): PrintEstimateWithInfill {
   const safeMaterial = normalizePrintMaterial(material);
   const infill = normalizeInfillPercent(infillPercent);
   const wallCount = normalizeWalls(walls);
+  const printedMm3 = parts?.length
+    ? parts.reduce((sum, body) => sum + printedVolume(body.volumeMm3, body, infill, wallCount), 0)
+    : printedVolume(volumeMm3, areas, infill, wallCount);
   return {
     solid: printEstimate(volumeMm3, safeMaterial),
-    printed: printEstimate(printedVolume(volumeMm3, areas, infill, wallCount), safeMaterial),
+    printed: printEstimate(printedMm3, safeMaterial),
     infillPercent: infill,
     walls: wallCount,
   };

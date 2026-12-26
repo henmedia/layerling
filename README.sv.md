@@ -42,7 +42,7 @@ Gratis, inget konto, inget att installera: öppna **https://layerling.com/** och
 
 - **Bygg som du är van vid** – dra former till byggplattan, gör dem till hål, gruppera, rikta in, fäst mot andra delar, Alt-dra för en kopia. Skriv in exakta mått och positioner när du behöver dem, lägg arbetsytan på valfri yta, sätt ner former på lutande ytor. Mappar håller ordning i en lång objektlista.
 - **Finputsa kanterna** – fasa eller runda av valfri kant, runda den konkavt och ändra eller ta bort den senare. Geometrin förblir exakt.
-- **Rita och forma** – skisser med exakta längder och vinklar, extruderade, roterade, svepta eller loftade till kroppar; ett foto spårat till linjer. Gröp ur en kropp till en jämn vägg, dela eller sträck den vid ett plan, förskjut, stansa, hölje, adapter, snitt.
+- **Rita och forma** – skisser med exakta längder och vinklar, extruderade, roterade, svepta eller loftade till kroppar; ett foto spårat till linjer. Gröp ur en kropp till en jämn vägg, dela eller sträck den vid ett plan, förskjut, stansa, hölje, smält ihop, adapter, snitt.
 - **Delar som passar ihop** – gängor (metriska, UNC/UNF, G och NPT), skruvar, muttrar och gängade hål, hål för värmeinsatser och magneter, lock som snäpper, låser fast eller tätar med en packning, gångjärn och kabelkedjor som skrivs ut färdiga, kugghjul (inklusive snäckskruvar och globoidsnäckhjul), GT2-, V-spår- och linskivor (med valfria tryckringar eller kullagersäten) samt en kontroll av spelrum innan du skriver ut.
 - **Färdiga hjälpmedel** – över hundra former och verktyg: Gridfinity-lådor och bottenplattor, Raspberry Pi-kort och urtag för kontakter, fläktar, fjädrar, vaser, hålmönster och ytstrukturer, gjutformar, pepparkaksformar, flexifigurer, namnskyltar.
 - **Skriv ut med bra resultat** – fler än 230 skrivarplattor, flera plattor per design, markerade överhäng, en utskriftskontroll som hittar tunna väggar och svävande delar, stödribbor och färgmålning för flerfärgsutskrifter.
@@ -113,8 +113,8 @@ Om din genväg skapades av en äldre version av skriptet kör du enradskommandot
 Föredrar du att göra det för hand? Öppna PowerShell och kör:
 
 ```powershell
-cd $env:USERPROFILE\layerling
-npm run dev
+cd -LiteralPath "$env:USERPROFILE\layerling"
+npm.cmd run dev
 ```
 
 och öppna sedan `http://127.0.0.1:3000/` själv. `Ctrl+C` i det fönstret stoppar servern i båda fallen.
@@ -154,7 +154,7 @@ docker rm layerling
 docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails --restart unless-stopped ghcr.io/henmedia/layerling:latest
 ```
 
-`docker inspect layerling | grep image.version` visar vilken version containern faktiskt kör. Om du monterade en mapp för serverlagring lägger du till samma `-v`-flagga igen.
+`docker inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' layerling` visar vilken version containern faktiskt kör. Om du monterade en mapp för serverlagring lägger du till samma `-v`-flagga igen.
 
 Om du vill bygga avbildningen själv i stället använder du de medföljande filerna [`Dockerfile`](docker/Dockerfile) och [`compose.yml`](docker/compose.yml):
 
@@ -489,6 +489,6 @@ Copyright (C) 2026 SketchForge contributors.
 
 layerling är en modifierad version av SketchForge-3D och är licensierat under **GNU Affero General Public License v3.0 only** (`AGPL-3.0-only`) – samma licens som originalet. Se [LICENSE](LICENSE).
 
-Om du modifierar layerling och låter människor använda den modifierade versionen över ett nätverk kräver avsnitt 13 i licensen att du erbjuder dem motsvarande källkod. Startsidan har en **Source**-länk för just detta: sätt `NEXT_PUBLIC_SOURCE_CODE_URL` vid byggtillfället till den publika URL:en för källkoden som ditt bygge kom ifrån.
+Om du modifierar layerling och låter människor använda den modifierade versionen över ett nätverk kräver avsnitt 13 i licensen att du erbjuder dem motsvarande källkod. Startsidan har en **GitHub**-länk för just detta: sätt `NEXT_PUBLIC_SOURCE_CODE_URL` vid byggtillfället till den publika URL:en för källkoden som ditt bygge kom ifrån.
 
 Översättningen till engelsk punktskrift grad 2 (UEB) använder [liblouis](https://github.com/liblouis/liblouis) 3.40.0 (byggt oförändrat till WebAssembly i `apps/web/public/liblouis/`), licensierat under **GNU Lesser General Public License v2.1 or later** (`LGPL-2.1-or-later`; se `apps/web/public/liblouis/COPYING.LESSER`).

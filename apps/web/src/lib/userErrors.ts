@@ -29,7 +29,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /^This file is not a layerling project$|^\.lyl file is not a valid package$|^\.lyl package is missing project\.json$/, key: "error.lylForeign" },
   { pattern: /^\.lyl file is empty$|^\.lyl package (is missing its ZIP directory$|directory (is|entry is) (truncated|malformed)$)|^(project\.json|Legacy JSON project) is malformed$|^Could not expand \.lyl package:|^'[^']+' (is damaged|holds more than its directory says)$|failed its integrity check$/, key: "error.lylDamaged" },
   // Saving a design in the browser (page.tsx): too big for the project file, or no room left
-  { pattern: /exceeds the 64 MB project file limit|too many stored assets for the project format|too many undo states for the project format/i, key: "error.projectTooLarge" },
+  { pattern: /exceeds the (?:64 MB|512 MB|1 GB) project file limit|too many stored assets for the project format|too many undo states for the project format/i, key: "error.projectTooLarge" },
   // One mesh, one body's edges or one stored file too big for the format: the history is not what is in the way.
   { pattern: /(Imported mesh|Display edges) (is|are) too large for a layerling project file|exceeds the per-asset size limit/i, key: "error.projectPartTooLarge" },
   { pattern: /quota/i, key: "error.storageFull" },
@@ -274,6 +274,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /The drawer rails do not fit into this box/i, key: "shell.errorRailsNoRoom" },
   { pattern: /The drawer rails could not be built on this body/i, key: "shell.errorRailsFailed" },
   { pattern: /This body cannot be grown or shrunk by this distance/i, key: "offset.errorFailed" },
+  { pattern: /This revolved body is a helix and only a mesh/i, key: "edge.errorHelixMesh" },
   // Since occt-wasm 5.24.1 a kernel failure without text names its OCCT exception (andymai/occt-wasm#583), such as
   // "makeBox: Standard_DomainError": no English words around it, so it gets the sentence for an unknown error here.
   { pattern: /\b(?:Standard|StdFail)_[A-Za-z]\w*/, key: "error.unknown", values: (m) => ({ detail: m.input ?? m[0] }) },

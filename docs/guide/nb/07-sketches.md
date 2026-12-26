@@ -93,7 +93,7 @@ Nederst i menyen angir {{ui:sketch.polygonSides}} antall sider på polygonet og 
 
 ::: {{ui:sketch.importSvg}}
 Hent en SVG-fil rett inn i skissen som linjer og Bézier-kurver fra gruppen {{ui:sketch.group.draw}} – både lukkede omriss og åpne linjer fungerer, i størrelsen fra filen. Oppgir filen sidestørrelsen i millimeter, centimeter, tommer eller punkter (`width="14.9906mm"`), slik eksporter fra CorelDRAW, Illustrator eller Inkscape gjør, er det størrelsen du får, uansett hvor fint filens eget koordinatnett er; en fil uten en slik størrelse leses med én enhet som én millimeter.
-Velg {{ui:sketch.importSvgConstruction}} for å hente alle importerte linjer inn som hjelpelinjer i ett steg, klar som bane for sveip.
+Velg {{ui:sketch.importSvgConstruction}} for å hente alle importerte linjer inn som konstruksjonslinjer i ett steg, klar som bane for sveip.
 => De importerte linjene forblir valgt slik at du kan flytte, skalere eller plassere dem med en gang, og [[Ctrl]]+[[Z]] angrer hele importen i ett steg.
 :::
 
@@ -329,7 +329,7 @@ Knappen slår på strek idet den åpner vinduet, så haken er allerede satt; fje
 - En **åpen linje** blir en stripe, midtstilt på linjen. {{ui:sketch.strokeCap}} bestemmer hvordan endene ser ut: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (forlenget med halve bredden) eller {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} gjelder for begge: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} eller {{ui:sketch.strokeJoin.bevel}}.
 
-Skissen beholder den tegnede linjen. Åpner du den igjen, kan du fortsette å endre linje og strek; fjerner du avmerkingen, bygges området igjen. Kurver deles opp i korte rette stykker til dette.
+Skissen beholder den tegnede linjen. Åpner du den igjen, kan du fortsette å endre linje og strek; fjerner du avmerkingen, bygges området igjen. På et lukket omriss forblir kurver normalt ekte kurver; på en åpen linje, med skråskårne hjørner eller ved rotasjon deles de opp i korte rette stykker.
 
 Ved rotasjon er streken en tynn vegg: tegn veggen til en vase eller en kopp som **én åpen linje** til venstre for aksen, huk av for {{ui:sketch.stroke}} og angi bredden, så dreier rotasjonen det båndet. Det som når over aksen, kuttes av ved den.
 

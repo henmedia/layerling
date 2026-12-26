@@ -7,7 +7,7 @@ Non tutto si può costruire combinando forme di base. Per creare pezzi con un co
 
 ## Iniziare uno schizzo
 
-In alto, passa da {{ui:editor.modeGeometry}} a {{ui:editor.modeSketch}}. Nel gruppo {{ui:sketch.group.create}} della barra multifunzione trovi affiancati tre pulsanti, uno per ciascun tipo di corpo che puoi ottenere dal contorno:
+In alto, passa da {{ui:editor.modeGeometry}} a {{ui:editor.modeSketch}}. Nel gruppo {{ui:sketch.group.create}} della barra degli strumenti trovi affiancati tre pulsanti, uno per ciascun tipo di corpo che puoi ottenere dal contorno:
 
 - **{{ui:sketch.extrude}}:** il contorno viene estruso verso l’alto, come con un tagliabiscotti.
 - **{{ui:sketch.revolve}}:** il contorno ruota attorno a un asse, come su un tornio. Puoi creare vasi, tazze, coni e qualsiasi forma rotonda.
@@ -19,7 +19,7 @@ Lo schizzo poggia sul piano di lavoro. Per disegnare su una faccia di un corpo, 
 
 ## Disegnare
 
-In modalità Schizzo, la barra multifunzione è divisa in sezioni. Qui sotto ogni strumento ha la propria scheda: cosa fai, un passaggio per riga, e dopo la freccia cosa succede. Il tasto a destra su una scheda seleziona lo strumento.
+In modalità Schizzo, la barra degli strumenti è divisa in sezioni. Qui sotto ogni strumento ha la propria scheda: cosa fai, un passaggio per riga, e dopo la freccia cosa succede. Il tasto a destra su una scheda seleziona lo strumento.
 
 ### Strumenti di disegno
 
@@ -328,7 +328,7 @@ Il pulsante attiva il tratto mentre apre la finestra, quindi la spunta è già m
 - Una **linea aperta** diventa una striscia centrata sulla linea. {{ui:sketch.strokeCap}} determina la forma delle estremità: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (più lunga di metà della larghezza) o {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} si applica a entrambe le forme: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} o {{ui:sketch.strokeJoin.bevel}}.
 
-Lo schizzo conserva la linea disegnata. Riaprendolo puoi continuare a modificare la linea e la traccia; disattivando l’opzione, il corpo viene ricreato usando di nuovo l’area. Per generare la traccia, le curve vengono suddivise in brevi segmenti rettilinei.
+Lo schizzo conserva la linea disegnata. Riaprendolo puoi continuare a modificare la linea e la traccia; disattivando l’opzione, il corpo viene ricreato usando di nuovo l’area. Su un contorno chiuso le curve restano normalmente vere curve; su una linea aperta, con angoli smussati o in una rivoluzione vengono suddivise in brevi segmenti rettilinei.
 
 Durante una rotazione, la traccia diventa una parete sottile: disegna **una sola linea aperta** a sinistra dell’asse per creare la parete di un vaso o di una tazza, attiva {{ui:sketch.stroke}} e imposta la larghezza; la rotazione farà girare quella striscia. La parte che attraversa l’asse viene tagliata lungo l’asse stesso.
 

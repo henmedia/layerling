@@ -12,6 +12,7 @@ import {
   type LidLatchMeasures,
 } from "@/lib/lidLatch";
 import { MAX_LATCH_SPACING } from "@/lib/shapeSettingLimits";
+import type { WorkplaneShape } from "@/types/layerling";
 
 export { MAX_LATCH_SPACING } from "@/lib/shapeSettingLimits";
 
@@ -116,6 +117,66 @@ export function latchPlan(shape: LatchFields): LatchPlan {
 export function latchBox(shape: LatchFields) {
   const plan = latchPlan(shape);
   return { width: plan.width, depth: plan.depth, height: plan.height };
+}
+
+/** A latch built from its settings, not one an operation turned into a mesh or an exact body of its own. */
+export function isParametricLatch(shape: Pick<WorkplaneShape, "kind" | "importedMesh" | "cadBrep" | "groupedShapes">) {
+  return shape.kind === "latch" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+}
+
+/** Inverse of `lidLatchMeasures(width).span`: clip width whose cheeks span `span` along the wall. */
+function latchWidthForSpan(span: number) {
+  // w in [6, 10] -> cheek = 2, span = w + 4.8; w in [10, 20] -> cheek = 0.2*w, span = 1.4*w + 0.8; w in [20, 30] -> cheek = 4, span = w + 8.8.
+  const raw = span <= 14.8 ? span - 4.8 : span <= 28.8 ? (span - 0.8) / 1.4 : span - 8.8;
+  return clamp(raw, MIN_LID_LATCH_WIDTH, MAX_LID_LATCH_WIDTH);
+}
+
+/**
+ * Converts a box resize into latch settings (`latchWidth` and `latchSpacing`) and the exact `latchBox` they produce,
+ * leaving depth fixed so pins, cheeks and clip sockets stay round and preserve their play.
+ */
+export function latchFromSize(
+  shape: LatchFields & { width?: number; depth?: number; height?: number },
+  next: { width?: number; depth?: number; height?: number },
+): LatchFields & { width: number; depth: number; height: number; size: number } {
+  const current = latchPlan(shape);
+  const prevW = finite(shape.width) ? shape.width : current.width;
+  const prevH = finite(shape.height) ? shape.height : current.height;
+  const widthChanged = finite(next.width) && Math.abs(next.width - prevW) > 1e-6;
+  const heightChanged = finite(next.height) && Math.abs(next.height - prevH) > 1e-6;
+
+  let latchWidth = current.measures.width;
+  if (current.part === "clip") {
+    if (heightChanged) latchWidth = clamp(next.height as number, MIN_LID_LATCH_WIDTH, MAX_LID_LATCH_WIDTH);
+  } else if (widthChanged) {
+    latchWidth = latchWidthForSpan(next.width as number);
+  }
+  const basePlan = latchPlan({ ...shape, latchWidth });
+  let latchSpacing = basePlan.measures.spacing;
+  if (current.part === "clip") {
+    if (widthChanged) {
+      const extraWidth = basePlan.width - basePlan.measures.spacing;
+      latchSpacing = clamp((next.width as number) - extraWidth, basePlan.minSpacing, MAX_LATCH_SPACING);
+    }
+  } else if (heightChanged) {
+    const extraHeight = basePlan.height - basePlan.measures.spacing;
+    latchSpacing = clamp((next.height as number) - extraHeight, basePlan.minSpacing, MAX_LATCH_SPACING);
+  }
+  const resolved = latchPlan({ ...shape, latchWidth, latchSpacing });
+  return {
+    latchWidth: resolved.measures.width,
+    latchSpacing: resolved.measures.spacing,
+    width: resolved.width,
+    depth: resolved.depth,
+    height: resolved.height,
+    size: Math.max(resolved.width, resolved.depth),
+  };
+}
+
+/** Resize hook shared with `pulleySizedPatch`: maps a box pull onto `latchWidth` / `latchSpacing` and `latchBox`. */
+export function latchSizedPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (!isParametricLatch(shape) || (patch.width === undefined && patch.depth === undefined && patch.height === undefined)) return patch;
+  return { ...patch, ...latchFromSize(shape, patch) };
 }
 
 export type LatchPlacement = LatchFields & {

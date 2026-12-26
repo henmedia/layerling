@@ -90,7 +90,7 @@ Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#saekerhetskopiera-och
 
 ### Finns det en app att ladda ner?
 
-layerling installeras från webbläsaren: då får det en egen ikon och ett eget fönster och startar utan nätverk. Det finns inget installationsprogram att ladda ner, och det kommer inte heller något för Windows, macOS, iOS, iPadOS, Linux eller något annat system: webbläsarversionen fungerar redan på nästan alla plattformar, en version för varje system skulle behöva byggas om vid varje uppdatering, det kostar pengar, och appar för Apple-enheter kan bara byggas på Apple-enheter. Sådana versioner skulle inte ge några fördelar i prestanda, säkerhet eller något annat, snarare tvärtom: de skulle ge extra ballast, eftersom var och en måste leverera sin egen webbserver. Originalet finns bara på layerling.com. **Ladda inte ner och kör inte ett installationsprogram för ”layerling” för något system från någon annan webbplats:** det kommer inte från layerling och kan innehålla skadlig kod. För säkerhets skull ska du alltid hämta layerling bara från layerling.com. Vill du köra en egen kopia finns det en snabbstart för Windows och en Docker-avbildning.
+layerling installeras från webbläsaren: då får det en egen ikon och ett eget fönster och startar utan nätverk. Det finns inget installationsprogram att ladda ner, och det kommer inte heller något för Windows, macOS, iOS, iPadOS, Linux eller något annat system: webbläsarversionen fungerar redan på nästan alla plattformar, en version för varje system skulle behöva byggas om vid varje uppdatering, det kostar pengar, och appar för Apple-enheter kan bara byggas på Apple-enheter. Sådana versioner skulle inte ge några fördelar i prestanda, säkerhet eller något annat, snarare tvärtom: de skulle ge extra ballast, eftersom var och en måste leverera sin egen webbserver. Originalet finns bara på layerling.com. **Ladda inte ner och kör inte ett installationsprogram för ”layerling” för något system från någon annan webbplats:** det kommer inte från layerling och kan innehålla skadlig kod. För säkerhets skull ska du alltid hämta layerling bara från layerling.com. Vill du köra en egen kopia finns det en snabbstart för Windows, en för Mac och en Docker-avbildning.
 
 Mer: [Installera som app](chapter:offline-and-install#installera-som-app) och [Köra själv](chapter:offline-and-install#koera-sjaelv)
 
@@ -202,7 +202,7 @@ Mer: [Vad AI:n kan göra](chapter:ai-with-mcp#vad-ai-n-kan-goera)
 
 ### Varför blir layerling långsamt med min STL?
 
-En STL är en mesh av trianglar, och en mycket stor sådan gör editorn långsammare, tar mycket minne och gör sparandet långsamt. layerling säger det efter importen från 400 000 trianglar i en mesh, eller en miljon i hela designen. Förenkla meshen först, importera bara de delar du behöver, eller bygg delen av layerlings egna former.
+En STL är en mesh av trianglar, och en mycket stor sådan gör editorn långsammare, tar mycket minne och gör sparandet långsamt. layerling säger det efter importen från 400 000 trianglar i en mesh, eller en miljon i hela designen. Förenkla nätet först, importera bara de delar du behöver, eller bygg delen av layerlings egna former.
 
 Mer: [Stora mesh](chapter:files-and-saving#stora-mesh)
 
@@ -314,7 +314,7 @@ Mer: [Ta bort ytor](chapter:edges-and-hollowing#ta-bort-ytor) och [Dra ut eller 
 
 ### Hur rundar jag av hörnen på en låda eller platta?
 
-För en ny del tar du {{ui:shape.roundedBox}} från {{ui:library.section.basic}} i stället för {{ui:shape.box}}. {{ui:prop.cornerFillet}} i egenskaperna, eller punkten på modellen, ställer in radien för de fyra stående hörnen, och de förblir runda när du ändrar storleken. {{ui:prop.topBottomFillet}} rundar även kanterna upptill och nedtill; låt den stå på 0 för en platt platta. På en kropp som redan finns: markera den, klicka på {{ui:editor.tool.fillet}}, sedan på {{ui:edge.verticalEdges}}, ställ in storleken och klicka på {{ui:edge.apply}}.
+För en ny del tar du {{ui:shape.roundedBox}} från {{ui:library.section.basic}}, eller en {{ui:shape.box}}, som blir en sådan så snart du rundar den. {{ui:prop.cornerFillet}} i egenskaperna, eller punkten på modellen, ställer in radien för de fyra stående hörnen, och de förblir runda när du ändrar storleken. {{ui:prop.topBottomFillet}} rundar även kanterna upptill och nedtill; låt den stå på 0 för en platt platta. På en kropp som redan finns: markera den, klicka på {{ui:editor.tool.fillet}}, sedan på {{ui:edge.verticalEdges}}, ställ in storleken och klicka på {{ui:edge.apply}}.
 
 Mer: [Fasa och avrunda kanter](chapter:edges-and-hollowing#fasa-och-avrunda-kanter)
 
@@ -432,9 +432,9 @@ Markera tre eller fler delar, tryck på [[L]] ({{ui:editor.tool.align}}) och kli
 
 Mer: [Lika mellanrum](chapter:select-and-arrange#lika-mellanrum)
 
-### Hur gör jag botten på en urholkad kropp tjockare än väggarna?
+### Hur gör jag botten på en urgröpt kropp tjockare än väggarna?
 
-Slå på {{ui:shell.floorOwn}} i fönstret {{ui:editor.tool.hollow}} och ställ in {{ui:shell.floorThickness}}, till exempel 4 mm under 2 mm tjocka väggar. Är kroppen redan urholkad markerar du den och öppnar {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klickar på insidan av botten, väljer {{ui:faceTool.direction.out}}, låter {{ui:faceTool.inset}} stå på 0 och ställer in {{ui:faceTool.depth}} på den extra tjockleken, till exempel 2 mm för en 4 mm tjock botten under 2 mm tjocka väggar. Klicka sedan på {{ui:faceTool.apply}}. Yttermåtten förblir som de är.
+Slå på {{ui:shell.floorOwn}} i fönstret {{ui:editor.tool.hollow}} och ställ in {{ui:shell.floorThickness}}, till exempel 4 mm under 2 mm tjocka väggar. Är kroppen redan urgröpt markerar du den och öppnar {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klickar på insidan av botten, väljer {{ui:faceTool.direction.out}}, låter {{ui:faceTool.inset}} stå på 0 och ställer in {{ui:faceTool.depth}} på den extra tjockleken, till exempel 2 mm för en 4 mm tjock botten under 2 mm tjocka väggar. Klicka sedan på {{ui:faceTool.apply}}. Yttermåtten förblir som de är.
 
 Mer: [Dra ut eller trycka in en yta](chapter:select-and-arrange#dra-ut-eller-trycka-in-en-yta)
 
@@ -446,7 +446,7 @@ Mer: [Mönster: rad och cirkel](chapter:select-and-arrange#moenster-rad-och-cirk
 
 ### Hur väljer jag vilken halva vid delning som får tapparna?
 
-Med {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} och {{ui:split.connectors.dovetail}} sitter tapparna, kanten eller fjädern alltid på halvan bakom snittplanets pil (minushalvan), och hålen, urtaget eller spåret hamnar i halvan som pilen pekar mot (plushalvan). Klicka på {{ui:split.swapSides}} i fönstret {{ui:split.title}} för att vända planet 180° på plats — halvorna byter roller utan att snittet flyttas. En laxstjärt byter dem själv vid ett snitt där minushalvan har plats för fler av spåren än plushalvan, som på en del som gjorts tjockare på ena sidan av snittet; så behåller varje snitt sina tungor.
+Med {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} och {{ui:split.connectors.snaps}} sitter tapparna, kanten, fjädern eller fenorna alltid på halvan bakom snittplanets pil (minushalvan), och hålen, urtaget, spåret eller slitsen hamnar i halvan som pilen pekar mot (plushalvan). Klicka på {{ui:split.swapSides}} i fönstret {{ui:split.title}} för att vända planet 180° på plats — halvorna byter roller utan att snittet flyttas. En laxstjärt byter dem själv vid ett snitt där minushalvan har plats för fler av spåren än plushalvan, som på en del som gjorts tjockare på ena sidan av snittet; så behåller varje snitt sina tungor.
 
 Mer: [Dela](chapter:solids-and-holes#dela)
 
@@ -496,7 +496,7 @@ Mer: [Exportera](chapter:files-and-saving#exportera)
 
 ### Min 3MF öppnas på en enda platta i slicern. Hur får jag en platta per del?
 
-layerlings 3MF har inga egna plattor: Bambu Studio och OrcaSlicer läser bara plattorna i en 3MF tillsammans med projektinställningarna, och de skulle ersätta dina egna skrivar-, filament- och processprofiler, så exporten utelämnar dem. Tryck på **Arrange** (A) i slicern när filen är öppnad: delar som tar det mesta av byggplattan hamnar en per platta. Eller välj {{ui:export.platesEach}} under {{ui:export.plates}} vid exporten: då får du en ZIP med en 3MF per platta.
+layerlings 3MF har inga egna plattor: Bambu Studio och OrcaSlicer läser bara plattorna i en 3MF tillsammans med projektinställningarna, och de skulle ersätta dina egna skrivar-, filament- och processprofiler, så exporten utelämnar dem. Tryck på **Arrange** (A) i slicern när filen är öppnad: delar som tar det mesta av byggplattan hamnar en per platta. Eller välj {{ui:export.platesEach}} under {{ui:export.plates}} vid exporten: då får du en ZIP med en 3MF per platta, eller med {{ui:export.saveToShared}} de enskilda filerna i servermappen.
 
 Mer: [Exportera](chapter:files-and-saving#exportera)
 

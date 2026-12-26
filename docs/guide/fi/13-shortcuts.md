@@ -28,7 +28,7 @@ Etkö löydä työkalua? Paina [[Ctrl]]+[[K]] tai napsauta suurennuslasia ryhmä
 
 Myös tässä lukemassasi oppaassa on hakukenttä jokaisen sivun yläreunassa: kirjoita sana tai pari, niin se luettelee osiot, joissa ne kaikki esiintyvät, ja korostaa täsmäävät sanat. Napsauta yhtä niistä tai paina [[Enter]] avataksesi ensimmäisen, niin hyppäät suoraan sinne. Avautuva sivu merkitsee kaikki kohdat, joissa sanasi esiintyvät, ja vierittää kyseisen osion ensimmäiseen osumaan; [[Esc]] tai merkinnän napsautus poistaa ne. Lainausmerkeissä olevia sanoja haetaan tarkkana ilmauksena: ”ympyrän kaarella” luettelee vain ne osiot, joissa nämä sanat ovat peräkkäin tässä järjestyksessä, ja yksittäinen sana lainausmerkeissä löytyy vain kokonaisena sanana, ei pidemmän sanan osana.
 
-## Omat näppäimet
+## Omat pikanäppäimet
 
 Minkä tahansa komentohaun komennon voit liittää omalle näppäimellesi: työkalun, jota käytät jatkuvasti, muodon, toiminnon {{ui:editor.tool.centerOnWorkplane}} tai toiminnon {{ui:palette.openShapes}}.
 

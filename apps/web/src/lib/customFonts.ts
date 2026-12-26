@@ -32,6 +32,8 @@ export const MAX_CUSTOM_FONT_BYTES = 40 * 1024 * 1024;
 export const MAX_CUSTOM_FONT_CHARACTERS = 8000;
 /** A glyph outline longer than this is refused when a design brings it along. */
 const MAX_GLYPH_OUTLINE_LENGTH = 400_000;
+/** Maximum absolute glyph coordinate kept verbatim; hand-edited outlines past this are clamped on read so Float32 stays finite. */
+const MAX_GLYPH_COORD = 1e15;
 const CURVE_SAMPLES = 12;
 
 export type CustomTypeface = { id: string; name: string; data: FontData };
@@ -248,6 +250,77 @@ export function normalizeGlyphContours(contours: Contour[], runtime?: ManifoldTo
 }
 
 type SampledContour = { contour: Contour; points: Point[]; area: number };
+type YBandIndex = { minY: number; scale: number; bands: number; buckets: number[][] };
+type BoxedContour = SampledContour & { minX: number; maxX: number; minY: number; maxY: number; absArea: number; yIndex?: YBandIndex | null };
+
+function buildYBandIndex(polygon: Point[], minY: number, maxY: number): YBandIndex | null {
+  const span = maxY - minY;
+  if (!(span > 0)) return null;
+  const bands = Math.min(128, Math.max(16, Math.floor(polygon.length / 8)));
+  const scale = bands / span;
+  if (!(scale > 0 && Number.isFinite(scale))) return null;
+  const buckets: number[][] = Array.from({ length: bands }, () => []);
+  const len = polygon.length;
+  for (let i = 0, j = len - 1; i < len; j = i, i += 1) {
+    const ay = polygon[i].y;
+    const by = polygon[j].y;
+    if (ay === by) continue;
+    const lo = ay < by ? ay : by;
+    const hi = ay < by ? by : ay;
+    const raw0 = Math.floor((lo - minY) * scale);
+    const raw1 = Math.floor((hi - minY) * scale);
+    const b0 = raw0 < 0 ? 0 : raw0 >= bands ? bands - 1 : raw0;
+    const b1 = raw1 < 0 ? 0 : raw1 >= bands ? bands - 1 : raw1;
+    for (let b = b0; b <= b1; b += 1) buckets[b].push(i);
+  }
+  return { minY, scale, bands, buckets };
+}
+
+function pointInIndexedPolygon(point: Point, polygon: Point[], index: YBandIndex): boolean {
+  const py = point.y;
+  const raw = Math.floor((py - index.minY) * index.scale);
+  const bucket = index.buckets[raw < 0 ? 0 : raw >= index.bands ? index.bands - 1 : raw];
+  const px = point.x;
+  const len = polygon.length;
+  let inside = false;
+  for (let k = 0; k < bucket.length; k += 1) {
+    const i = bucket[k];
+    const a = polygon[i];
+    const b = polygon[i === 0 ? len - 1 : i - 1];
+    if ((a.y > py) !== (b.y > py) && px < ((b.x - a.x) * (py - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+
+function mostlyInside(points: Point[], other: BoxedContour): boolean {
+  const total = points.length;
+  const needed = Math.floor(total / 2) + 1;
+  let inside = 0;
+  if (other.points.length >= 64) {
+    if (other.yIndex === undefined) other.yIndex = buildYBandIndex(other.points, other.minY, other.maxY);
+    const yIndex = other.yIndex;
+    if (yIndex) {
+      for (let p = 0; p < total; p += 1) {
+        if (pointInIndexedPolygon(points[p], other.points, yIndex)) {
+          inside += 1;
+          if (inside >= needed) return true;
+        } else if (inside + (total - 1 - p) < needed) {
+          return false;
+        }
+      }
+      return false;
+    }
+  }
+  for (let p = 0; p < total; p += 1) {
+    if (pointInPolygon(points[p], other.points)) {
+      inside += 1;
+      if (inside >= needed) return true;
+    } else if (inside + (total - 1 - p) < needed) {
+      return false;
+    }
+  }
+  return false;
+}
 
 /**
  * Each contour turned the way its place asks for: outer or hole by how many other contours hold it, an outer
@@ -256,16 +329,27 @@ type SampledContour = { contour: Contour; points: Point[]; area: number };
  * its letter starts on the letter's edge, and judged by that point alone it was taken for a hole.
  */
 function orientedByNesting(sampled: SampledContour[]) {
-  const boxed = sampled.filter((entry) => Math.abs(entry.area) > 1e-6).map((entry) => ({ ...entry, ...pointsBox(entry.points) }));
-  return boxed.map((entry, index, kept) => {
-    const holders = kept.filter((other, otherIndex) =>
-      otherIndex !== index
-      && Math.abs(other.area) > Math.abs(entry.area)
-      && other.minX <= entry.minX && other.maxX >= entry.maxX && other.minY <= entry.minY && other.maxY >= entry.maxY
-      && entry.points.filter((point) => pointInPolygon(point, other.points)).length * 2 > entry.points.length);
+  const boxed: BoxedContour[] = [];
+  for (const entry of sampled) {
+    const absArea = Math.abs(entry.area);
+    if (absArea > 1e-6) boxed.push({ ...entry, ...pointsBox(entry.points), absArea });
+  }
+  return boxed.map((entry, index) => {
+    const holders: number[] = [];
+    for (let otherIndex = 0; otherIndex < boxed.length; otherIndex += 1) {
+      if (otherIndex === index) continue;
+      const other = boxed[otherIndex];
+      if (
+        other.absArea > entry.absArea
+        && other.minX <= entry.minX && other.maxX >= entry.maxX && other.minY <= entry.minY && other.maxY >= entry.maxY
+        && mostlyInside(entry.points, other)
+      ) {
+        holders.push(otherIndex);
+      }
+    }
     const wantsClockwise = holders.length % 2 === 0;
     const turned = wantsClockwise !== entry.area < 0;
-    return { contour: turned ? reverseContour(entry.contour) : entry.contour, turned, hole: !wantsClockwise, holders: holders.map((holder) => kept.indexOf(holder)), size: Math.abs(entry.area) };
+    return { contour: turned ? reverseContour(entry.contour) : entry.contour, turned, hole: !wantsClockwise, holders, size: entry.absArea };
   });
 }
 
@@ -400,13 +484,18 @@ function contoursBounds(contours: Contour[]) {
 /** Explains why a file could not be read, in words the editor can show. */
 export class CustomFontError extends Error {}
 
-function coverageGlyphs(coverage: GsubSubtable["coverage"]): number[] {
+function coverageGlyphs(coverage: GsubSubtable["coverage"], maxGlyphs = 0x10000): number[] {
   if (!coverage) return [];
-  if (coverage.format === 1) return coverage.glyphs ?? [];
+  const limit = Math.max(0, Math.min(0x10000, Math.floor(maxGlyphs)));
+  if (coverage.format === 1) return (coverage.glyphs ?? []).slice(0, limit);
   const glyphs: number[] = [];
-  (coverage.ranges ?? []).forEach((range) => {
-    for (let glyph = range.start; glyph <= range.end; glyph += 1) glyphs.push(glyph);
-  });
+  for (const range of coverage.ranges ?? []) {
+    const start = Math.max(0, Math.floor(range.start));
+    const end = Math.min(limit - 1, Math.floor(range.end));
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start > end) continue;
+    for (let glyph = start; glyph <= end && glyphs.length < limit; glyph += 1) glyphs.push(glyph);
+    if (glyphs.length >= limit) break;
+  }
   return glyphs;
 }
 
@@ -430,12 +519,12 @@ function arabicSubtables(gsub: GsubTable, tag: string): Array<{ type: number; ta
 }
 
 /** One glyph for another under a feature: single substitutions, and the one-glyph sequences some fonts write them as. */
-function singleSubstitutions(gsub: GsubTable, tag: string): Map<number, number> {
+export function singleSubstitutions(gsub: GsubTable, tag: string, maxGlyphs = 0x10000): Map<number, number> {
   const map = new Map<number, number>();
   for (const { type, table } of arabicSubtables(gsub, tag)) {
-    coverageGlyphs(table.coverage).forEach((glyph, index) => {
+    coverageGlyphs(table.coverage, maxGlyphs).forEach((glyph, index) => {
       if (map.has(glyph)) return;
-      if (type === 1) map.set(glyph, table.substFormat === 1 ? glyph + (table.deltaGlyphId ?? 0) : table.substitute?.[index] ?? glyph);
+      if (type === 1) map.set(glyph, table.substFormat === 1 ? (glyph + (table.deltaGlyphId ?? 0)) & 0xffff : table.substitute?.[index] ?? glyph);
       else if (type === 2 && table.sequences?.[index]?.length === 1) map.set(glyph, table.sequences[index][0]);
     });
   }
@@ -443,12 +532,12 @@ function singleSubstitutions(gsub: GsubTable, tag: string): Map<number, number> 
 }
 
 /** Two glyphs as one under the given features, keyed "first,second". */
-function pairLigatures(gsub: GsubTable, tags: string[]): Map<string, number> {
+function pairLigatures(gsub: GsubTable, tags: string[], maxGlyphs = 0x10000): Map<string, number> {
   const map = new Map<string, number>();
   for (const tag of tags) {
     for (const { type, table } of arabicSubtables(gsub, tag)) {
       if (type !== 4) continue;
-      coverageGlyphs(table.coverage).forEach((first, index) => {
+      coverageGlyphs(table.coverage, maxGlyphs).forEach((first, index) => {
         table.ligatureSets?.[index]?.forEach((ligature) => {
           const key = `${first},${ligature.components[0]}`;
           if (ligature.components.length === 1 && !map.has(key)) map.set(key, ligature.ligGlyph);
@@ -469,7 +558,8 @@ function pairLigatures(gsub: GsubTable, tags: string[]): Map<string, number> {
 function addArabicForms(font: OpentypeFont, byCharacter: Map<number, OpentypeGlyph>) {
   const gsub = font.tables.gsub;
   if (!gsub) return;
-  const byForm = [null, singleSubstitutions(gsub, "fina"), singleSubstitutions(gsub, "init"), singleSubstitutions(gsub, "medi")];
+  const maxGlyphs = Math.min(0x10000, Math.max(1, font.glyphs.length));
+  const byForm = [null, singleSubstitutions(gsub, "fina", maxGlyphs), singleSubstitutions(gsub, "init", maxGlyphs), singleSubstitutions(gsub, "medi", maxGlyphs)];
   if (byForm.every((map) => !map?.size)) return;
   const glyphIndex = (char: string) => font.charToGlyphIndex(char) || 0;
   for (const { letter, forms } of arabicLetterForms()) {
@@ -483,7 +573,7 @@ function addArabicForms(font: OpentypeFont, byCharacter: Map<number, OpentypeGly
       }
     });
   }
-  const ligatures = pairLigatures(gsub, ["rlig", "liga", "calt"]);
+  const ligatures = pairLigatures(gsub, ["rlig", "liga", "calt"], maxGlyphs);
   const lam = glyphIndex("ل");
   if (!lam || !ligatures.size) return;
   const [fina, init, medi] = [byForm[1]!, byForm[2]!, byForm[3]!];
@@ -882,6 +972,54 @@ export function textCharacters(text: string, glyphs?: Record<string, unknown>) {
   return new Set([...text, ...shaped, " "]);
 }
 
+function clampGlyphCoord(value: number) {
+  return value > MAX_GLYPH_COORD ? MAX_GLYPH_COORD : value < -MAX_GLYPH_COORD ? -MAX_GLYPH_COORD : value;
+}
+
+function clampHugeContours(contours: Contour[]): Contour[] | null {
+  let huge = false;
+  for (const contour of contours) {
+    if (Math.abs(contour.start.x) > MAX_GLYPH_COORD || Math.abs(contour.start.y) > MAX_GLYPH_COORD) {
+      huge = true;
+      break;
+    }
+    for (const seg of contour.segments) {
+      if (Math.abs(seg.x) > MAX_GLYPH_COORD || Math.abs(seg.y) > MAX_GLYPH_COORD) {
+        huge = true;
+        break;
+      }
+      if (seg.type !== "L" && (Math.abs(seg.x1) > MAX_GLYPH_COORD || Math.abs(seg.y1) > MAX_GLYPH_COORD)) {
+        huge = true;
+        break;
+      }
+      if (seg.type === "C" && (Math.abs(seg.x2) > MAX_GLYPH_COORD || Math.abs(seg.y2) > MAX_GLYPH_COORD)) {
+        huge = true;
+        break;
+      }
+    }
+    if (huge) break;
+  }
+  if (!huge) return null;
+  return contours.map((contour) => ({
+    start: { x: clampGlyphCoord(contour.start.x), y: clampGlyphCoord(contour.start.y) },
+    segments: contour.segments.map((seg) => {
+      if (seg.type === "L") return { type: "L" as const, x: clampGlyphCoord(seg.x), y: clampGlyphCoord(seg.y) };
+      if (seg.type === "Q") {
+        return { type: "Q" as const, x1: clampGlyphCoord(seg.x1), y1: clampGlyphCoord(seg.y1), x: clampGlyphCoord(seg.x), y: clampGlyphCoord(seg.y) };
+      }
+      return {
+        type: "C" as const,
+        x1: clampGlyphCoord(seg.x1),
+        y1: clampGlyphCoord(seg.y1),
+        x2: clampGlyphCoord(seg.x2),
+        y2: clampGlyphCoord(seg.y2),
+        x: clampGlyphCoord(seg.x),
+        y: clampGlyphCoord(seg.y),
+      };
+    }),
+  }));
+}
+
 /**
  * A typeface a design brought along, checked before it is used: finite measures, outlines made of
  * the four commands and numbers only, single characters as keys, within the size limits.
@@ -905,20 +1043,42 @@ export function checkedTypefaceData(raw: unknown, label: string): FontData {
   if (!glyphs || typeof glyphs !== "object") throw new Error(`${label}.glyphs is missing`);
   const entries = Object.entries(glyphs);
   if (entries.length > MAX_CUSTOM_FONT_CHARACTERS) throw new Error(`${label} has too many characters`);
+  let clampedGlyphs: Record<string, unknown> | null = null;
   for (const [character, rawGlyph] of entries) {
     if ([...character].length !== 1) throw new Error(`${label} has a glyph key that is not one character`);
     const glyph = rawGlyph as Record<string, unknown> | null;
     if (!glyph || typeof glyph !== "object") throw new Error(`${label} has an invalid glyph`);
-    finite(glyph.ha, "ha");
-    if (glyph.x_min !== undefined) finite(glyph.x_min, "x_min");
-    if (glyph.x_max !== undefined) finite(glyph.x_max, "x_max");
+    const ha = finite(glyph.ha, "ha");
+    const xMin = glyph.x_min !== undefined ? finite(glyph.x_min, "x_min") : undefined;
+    const xMax = glyph.x_max !== undefined ? finite(glyph.x_max, "x_max") : undefined;
+    let clampedOutline: string | null = null;
     if (glyph.o !== undefined) {
       if (typeof glyph.o !== "string" || glyph.o.length > MAX_GLYPH_OUTLINE_LENGTH) throw new Error(`${label} has an invalid outline`);
       if (!OUTLINE_ALLOWED_CHARS.test(glyph.o)) throw new Error(`${label} has an outline with unknown commands`);
       // Each command with its count of numbers, each a finite one: "m 1e400 0" passed the characters above and drew
       // from infinity (Antigravity round 32).
-      if (glyph.o.trim() && !contoursFromOutline(glyph.o)) throw new Error(`${label} has an invalid outline`);
+      if (glyph.o.trim()) {
+        const contours = contoursFromOutline(glyph.o);
+        if (!contours) throw new Error(`${label} has an invalid outline`);
+        const clamped = clampHugeContours(contours);
+        if (clamped) clampedOutline = outlineString(clamped);
+      }
+    }
+    const hugeMetric = Math.abs(ha) > MAX_GLYPH_COORD
+      || (xMin !== undefined && Math.abs(xMin) > MAX_GLYPH_COORD)
+      || (xMax !== undefined && Math.abs(xMax) > MAX_GLYPH_COORD);
+    if (clampedOutline !== null || hugeMetric) {
+      clampedGlyphs ??= { ...glyphs };
+      const patched: Record<string, unknown> = {
+        ...glyph,
+        ha: clampGlyphCoord(ha),
+        ...(xMin !== undefined ? { x_min: clampGlyphCoord(xMin) } : {}),
+        ...(xMax !== undefined ? { x_max: clampGlyphCoord(xMax) } : {}),
+        ...(clampedOutline !== null ? { o: clampedOutline } : {}),
+      };
+      delete patched._cachedOutline;
+      clampedGlyphs[character] = patched;
     }
   }
-  return data as unknown as FontData;
+  return (clampedGlyphs ? { ...data, glyphs: clampedGlyphs } : data) as unknown as FontData;
 }

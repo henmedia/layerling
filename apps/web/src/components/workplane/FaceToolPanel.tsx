@@ -131,7 +131,7 @@ export function FaceToolPanel({
       </label>
 
       <div className="edge-modifier-footer">
-        <button type="button" className="secondary" onClick={ready ? onRepick : onCancel}>
+        <button type="button" className="secondary" disabled={ready && busy} onClick={ready ? onRepick : onCancel}>
           {several ? t("edge.clear") : ready ? t("faceTool.repick") : t("common.cancel")}
         </button>
         <button type="button" className="primary" disabled={!ready || empty || busy} onClick={onApply}>

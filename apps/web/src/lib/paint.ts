@@ -324,10 +324,33 @@ export function normalizePaintStroke(value: unknown): PaintStroke | null {
   return stroke;
 }
 
-/** The strokes of a saved design or an MCP call, those that can be strokes, at most PAINT_MAX_STROKES of them (the last ones). */
+/**
+ * The strokes of a saved design or an MCP call, those that can be strokes: at most PAINT_MAX_STROKES face strokes and
+ * at most PAINT_MAX_STROKES hand strokes (the last of each, matching PAINT_MAX_STORED_STROKES so withPaintSince keeping
+ * part colours beside 499 hand strokes does not drop the oldest).
+ */
 export function normalizePaintStrokes(value: unknown): PaintStroke[] {
   if (!Array.isArray(value)) return [];
-  return value.map(normalizePaintStroke).filter((stroke): stroke is PaintStroke => stroke !== null).slice(-PAINT_MAX_STROKES);
+  const valid = value.map(normalizePaintStroke).filter((stroke): stroke is PaintStroke => stroke !== null);
+  let faceCount = 0;
+  for (const stroke of valid) if (stroke.mode === "faces") faceCount += 1;
+  let faceDrop = Math.max(0, faceCount - PAINT_MAX_STROKES);
+  let handDrop = Math.max(0, valid.length - faceCount - PAINT_MAX_STROKES);
+  if (!faceDrop && !handDrop) return valid;
+  return valid.filter((stroke) => {
+    if (stroke.mode === "faces") {
+      if (faceDrop > 0) {
+        faceDrop -= 1;
+        return false;
+      }
+      return true;
+    }
+    if (handDrop > 0) {
+      handDrop -= 1;
+      return false;
+    }
+    return true;
+  });
 }
 
 /**

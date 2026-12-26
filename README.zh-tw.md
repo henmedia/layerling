@@ -42,7 +42,7 @@
 
 - **照你熟悉的方式建模** – 把形狀拖到平台上，變成孔，群組、對齊、吸附到其他零件，按住 Alt 拖曳複製。需要時輸入精確的尺寸與位置，可以在任何面上設定工作平面，也能把形狀放到斜面上。物件很多時，可以用資料夾整理物件清單。
 - **修整邊緣** – 對任何邊倒角或圓角，也可以做凹圓角，之後還能修改或移除。幾何始終保持精確。
-- **繪製與造型** – 具備精確長度與角度的草圖，可擠出、旋轉、掃掠或放樣成實體；照片可以描成線條。把實體抽殼成均勻的壁厚，在平面處分割或拉長，還有偏移、沖孔、凸包、轉接件、布林交集。
+- **繪製與造型** – 具備精確長度與角度的草圖，可擠出、旋轉、掃掠或放樣成實體；照片可以描成線條。把實體抽殼成均勻的壁厚，在平面處分割或拉長，還有偏移、沖孔、凸包、融合、轉接件、布林交集。
 - **嚴絲合縫的零件** – 螺紋（公制、UNC/UNF、G 與 NPT）、螺絲、螺帽與攻牙孔，用於熱熔嵌件與磁鐵的孔，卡扣式、鎖扣式或帶密封圈的蓋子，原位列印鉸鏈與拖鏈，齒輪（包括蝸桿與包絡蝸輪傳動），GT2、V 型槽與繩索滑輪（可選止推環或滾珠軸承座），以及列印前的間隙檢查。
 - **現成的助手** – 一百多種形狀與工具：Gridfinity 盒子與底板，Raspberry Pi 板與接頭開孔，風扇、彈簧、花瓶，孔陣列與表面紋理，模具，餅乾壓模，可撓人偶，名牌。
 - **把列印做好** – 230 多款印表機的列印板，一個設計可用多塊列印板，懸垂會被標出，列印檢查能找出薄壁與懸空零件，支撐肋，以及用於多色列印的上色。
@@ -74,10 +74,10 @@
 - [I Tried Layerling After Tinkercad… Is It REALLY Better?](https://youtu.be/5DpOxdoNwqs) – Maker Mates Studio 3D Printing（英語）。一位 Tinkercad 使用者試用 layerling，並比較兩者。
 - [Print by Layer](https://www.youtube.com/playlist?list=PLejZBz4L7CGQ) – Print N Repeat（英語）。一個關於 layerling 的播放清單，目前收錄「The EASIEST Way to Design Hinges in Layerling」和「The EASIEST Way to 3D Model Threads!」。
 - [LAYERLING TUTORIAL](https://www.youtube.com/playlist?list=PLeO8WpNAyBw8) – 3D BOE（德語）。一個德語播放清單，適合入門和練習：基礎操作與抽殼，以及逐步講解的專案，例如附蓋子、鉸鏈和卡扣的盒子、附旋蓋的瓶子、鑰匙圈、西洋棋棋子和餅乾模具。
-- [Começando no Layerling](https://www.youtube.com/playlist?list=PLb1yAFnn3_K0) – Oficina 3D Maker（葡萄牙語）。一個葡萄牙語入門播放清單，目前有五部影片：3D 建模的第一步、在瀏覽器中認識 layerling、製作花瓶、中空壁、蓋子和倒角，以及組合與孔陣列。
+- [Começando no Layerling](https://www.youtube.com/playlist?list=PLb1yAFnn3_K0) – Oficina 3D Maker（葡萄牙語）。一個葡萄牙語入門播放清單，目前有五部影片：3D 建模的第一步、在瀏覽器中認識 layerling、製作花瓶、中空壁、蓋子和倒角，以及群組與孔陣列。
 - [Layerling en español | Del primer contacto al proyecto completo](https://www.youtube.com/playlist?list=PLVWA8wsStnyw) – Random Maker（西班牙語）。一個西班牙語播放清單，從初次接觸 layerling 到完整專案：它與 Tinkercad 有何不同、逐項比較，以及如何在兩者之間遷移專案。
 - [Proyectos en Layerling](https://www.youtube.com/playlist?list=PLTEdmvVC2bxs) – Fulcro 1900（西班牙語）。一個 layerling 專案播放清單，目前包括把 layerling 介紹為比 Tinkercad 更完整的免費工具、桌面配件（三個模型）、手機殼，以及螺桿、螺帽和螺絲。
-- [Layerling](https://www.youtube.com/playlist?list=PLQuXPoMXTnRQ) – Werkplaats Marc（荷蘭語）。一個關於 layerling 的播放清單，目前收錄給 Tinkercad 使用者的初探（「Layerling - De Gratis Tussenstap van Tinkercad naar Fusion 360」）和草圖教學：描摹照片、旋轉與沿路徑掃掠（「Schetsen Uitgelegd」）。
+- [Layerling](https://www.youtube.com/playlist?list=PLQuXPoMXTnRQ) – Werkplaats Marc（荷蘭語）。一個關於 layerling 的播放清單，目前收錄給 Tinkercad 使用者的初探（「Layerling - De Gratis Tussenstap van Tinkercad naar Fusion 360」）和草圖教學：描繪照片、旋轉與沿路徑掃掠（「Schetsen Uitgelegd」）。
 <!-- videos:end -->
 
 ## 快速上手
@@ -120,8 +120,8 @@ irm https://raw.githubusercontent.com/henmedia/layerling/main/scripts/windows-qu
 想手動操作？開啟 PowerShell 並執行：
 
 ```powershell
-cd $env:USERPROFILE\layerling
-npm run dev
+cd -LiteralPath "$env:USERPROFILE\layerling"
+npm.cmd run dev
 ```
 
 然後自己開啟 `http://127.0.0.1:3000/`。無論哪種方式，在該視窗按 `Ctrl+C` 都能停止。
@@ -170,7 +170,7 @@ docker rm layerling
 docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails --restart unless-stopped ghcr.io/henmedia/layerling:latest
 ```
 
-`docker inspect layerling | grep image.version` 會顯示容器實際執行的版本。如果你為伺服器儲存區掛載了資料夾，請再加上同樣的 `-v` 選項。
+`docker inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' layerling` 會顯示容器實際執行的版本。如果你為伺服器儲存區掛載了資料夾，請再加上同樣的 `-v` 選項。
 
 想自己建置映像，可以使用儲存庫裡的 [`Dockerfile`](docker/Dockerfile) 和 [`compose.yml`](docker/compose.yml)：
 
@@ -578,6 +578,6 @@ layerling 是 SketchForge-3D 的修改版本，依 **GNU Affero 通用公共授�
 （`AGPL-3.0-only`）授權——與原專案相同。見 [LICENSE](LICENSE)。
 
 如果你修改了 layerling 並讓其他人透過網路使用修改後的版本，授權條款第 13 條要求你向他們提供對應的原始碼。
-起始頁正是為此提供了一個 **原始碼** 連結：在建置時把 `NEXT_PUBLIC_SOURCE_CODE_URL` 設為你的建置所依據之原始碼的公開 URL。
+起始頁正是為此提供了一個 **GitHub** 連結：在建置時把 `NEXT_PUBLIC_SOURCE_CODE_URL` 設為你的建置所依據之原始碼的公開 URL。
 
 二級英語點字（UEB）轉換使用 [liblouis](https://github.com/liblouis/liblouis) 3.40.0（未經修改地編譯為 WebAssembly，位於 `apps/web/public/liblouis/`），採用 **GNU Lesser General Public License v2.1 or later**（`LGPL-2.1-or-later`；見 `apps/web/public/liblouis/COPYING.LESSER`）授權。

@@ -161,7 +161,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_show_overhangs` | slår overhengsskraveringen av eller på, stiller inn vinkelen og oppgir for hvert legeme hvor stort område som ville trengt støtte |
 | `layerling_estimate_print` | beregner volum, vekt og filament for utvalget eller hele designet: for et massivt legeme, og som et grovt anslag med vegger og fyll slik som i eksportvinduet |
 | `layerling_check_clearance` | kontrollerer før utskrift hvilke deler som overlapper, berører hverandre eller kommer nærmere enn en minste klaring (Kontroller klaring), også de adskilte delene i ett og samme objekt |
-| `layerling_printer_play` | leser av, setter eller nullstiller skriverens spillrom (innstillingen {{ui:workspace.printerPlay}}) og plasserer passprøven som måler det |
+| `layerling_printer_play` | leser av, setter eller nullstiller skriverens spillerom (innstillingen {{ui:workspace.printerPlay}}) og plasserer passprøven som måler det |
 | `layerling_check_print` | kontrollerer før utskrift hva som ville gått galt: vegger som er for tynne for dysen, svevende deler, liten kontakt mot utskriftsplaten, overheng og åpne nett (Utskriftskontroll) |
 | `layerling_check_layers` | deler utskriften inn i lag og lister opp hva som ville gått galt lag for lag: overheng, steder uten støtte, broer, tynne vegger, små øyer, eller en del nede i utskriftsplaten (Utskriftsanalyse) |
 | `layerling_split_bolt` | deler en skrue eller gjengestang på langs gjennom aksen og legger begge halvdelene på snittflaten for utskrift, eventuelt med sentreringspinner |
@@ -179,7 +179,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_inspect_errors` | viser den siste meldingen og den siste feilen, i tillegg til meldingene og feilene fra økten |
 | `layerling_wrap_around_cylinder` | legger et flatt liggende legeme, for eksempel en SVG eller tekst, rundt en sylinder – utover eller innover som en gravering; med `ids` flere legemer sammen rundt én akse |
 | `layerling_take_rotation_as_zero` | tar den nåværende stillingen til et dreid nett som null: legemet blir stående der det er, med vinklene satt til 0; en vanlig gruppe grupperes på nytt der den står, og delene beholder målene sine; med `point` og `normal` for en plan flate rettes rammen i stedet inn etter flaten uten å flytte kroppen (også ved 0°) |
-| `layerling_texture_surface` | legger en overflatestruktur på et legeme: riller, riffling, bikube eller nupper, for bedre grep eller utseende, og endrer eller fjerner den senere |
+| `layerling_texture_surface` | legger en overflatestruktur på et legeme: riller, rifling, bikube eller nupper, for bedre grep eller utseende, og endrer eller fjerner den senere |
 | `layerling_simplify_mesh` | reduserer antall trekanter i et importert nett, til en andel i prosent eller til et bestemt antall trekanter |
 | `layerling_make_exact` | gjør om et importert nett til et eksakt CAD-legeme: plan, sylindere, kjegler, kuler og toruser blir ekte flater, slik at kanter avrundes rent og STEP tar dem med |
 | `layerling_save_custom_shape` | lagrer legemer som en egen form, på serveren eller i nettleseren, for å sette dem inn i andre design |

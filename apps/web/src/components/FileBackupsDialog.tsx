@@ -197,7 +197,7 @@ export function FileBackupsDialog({ scope, onOpen, onClose }: {
                       </span>
                     </span>
                     <span className="file-backup-actions">
-                      <button type="button" className="file-backup-open" disabled={busy !== null} title={t("backups.openHint")} onClick={() => void open(backup)}>
+                      <button type="button" className="file-backup-open" disabled={busy !== null} aria-label={t("backups.open")} title={t("backups.openHint")} onClick={() => void open(backup)}>
                         <FolderOpen size={16} aria-hidden="true" />
                         <span>{t("backups.open")}</span>
                       </button>

@@ -332,32 +332,80 @@ function refined(along: (t: number) => number, low: number, below: number, high:
   return t;
 }
 
-/** A part has a side of the box when it lies flat in it with at least this share of its own extent there. */
+/** A part lies flat in a side when at least this share of its own shadow on it does. */
 const FLAT_SHARE = 0.25;
+/** How far from a side a corner may be and still lie in it, in mm. */
+const FLAT_WITHIN = 1e-3;
+/** So many ways a part's faces look are tried for a side, those with the most area first: of a ball no more are flat than that. */
+const FLAT_WAYS = 40;
+
+/** The ways a part's faces look, each with the area that looks that way together, the largest first. */
+function waysFacing(part: Part) {
+  const position = part.bvh.geometry.attributes.position, index = part.bvh.geometry.index!;
+  const ways = new Map<string, THREE.Vector3>();
+  const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  for (let t = 0; t < index.count; t += 3) {
+    [a, b, c].forEach((corner, k) => corner.fromBufferAttribute(position, index.getX(t + k)));
+    const face = b.sub(a).cross(c.sub(a)).multiplyScalar(0.5);
+    const area = face.length();
+    if (!(area > 0)) continue;
+    const key = face.toArray().map((value) => Math.round((value / area) * 1000)).join();
+    const way = ways.get(key);
+    if (way) way.add(face);
+    else ways.set(key, face.clone());
+  }
+  return [...ways.values()].sort((one, other) => other.lengthSq() - one.lengthSq()).slice(0, FLAT_WAYS);
+}
 
 /**
- * The sides of the box round all parts that two of them or more lie flat in, such as the plate they stand on, as planes
- * facing in. A smooth union bulges out of such a side where the parts meet; it has to stay flat, for the print.
+ * The flat sides the parts share, such as the plate they stand on, as planes facing in: no part reaches beyond one, and two
+ * of them or more lie flat in it. A smooth union bulges out of such a side where the parts meet; it has to stay flat, for
+ * the print. They may look any way: a blend that has been tilted is built again from its tilted parts.
  */
-function sharedSides(parts: Part[], box: THREE.Box3) {
+function sharedSides(parts: Part[]) {
+  const ways: { normal: THREE.Vector3; count: number }[] = [];
+  for (const part of parts) {
+    const own = new Set<object>();
+    for (const face of waysFacing(part)) {
+      const normal = face.normalize();
+      const known = ways.find((way) => way.normal.distanceToSquared(normal) < 1e-8);
+      if (!known) {
+        const way = { normal, count: 1 };
+        ways.push(way);
+        own.add(way);
+      } else if (!own.has(known)) {
+        known.count += 1;
+        own.add(known);
+      }
+    }
+  }
   const planes: { normal: [number, number, number]; offset: number }[] = [];
   const corners = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
-  for (const axis of [0, 1, 2]) for (const sign of [1, -1]) {
-    const at = (sign > 0 ? box.max : box.min).getComponent(axis);
-    const flat = parts.filter((part) => {
+  for (const { normal, count } of ways) {
+    if (count < 2) continue;
+    const reaches = parts.map((part) => {
+      const position = part.bvh.geometry.attributes.position.array;
+      let reach = -Infinity;
+      for (let i = 0; i < position.length; i += 3) reach = Math.max(reach, normal.x * position[i] + normal.y * position[i + 1] + normal.z * position[i + 2]);
+      return reach;
+    });
+    const at = Math.max(...reaches);
+    const touching = parts.filter((_, i) => at - reaches[i] < FLAT_WITHIN);
+    if (touching.length < 2) continue;
+    const flat = touching.filter((part) => {
       const position = part.bvh.geometry.attributes.position, index = part.bvh.geometry.index!;
-      const size = part.box.getSize(new THREE.Vector3());
-      let area = 0;
+      let area = 0, shadow = 0;
       for (let i = 0; i < index.count; i += 3) {
         corners.forEach((corner, k) => corner.fromBufferAttribute(position, index.getX(i + k)));
-        if (corners.every((corner) => Math.abs(corner.getComponent(axis) - at) < 1e-3)) area += new THREE.Triangle(...corners as [THREE.Vector3, THREE.Vector3, THREE.Vector3]).getArea();
+        const lies = corners.every((corner) => at - normal.dot(corner) < FLAT_WITHIN);
+        const across = normal.dot(corners[1].sub(corners[0]).cross(corners[2].sub(corners[0]))) / 2;
+        // What looks this way and what looks away from it have the same shadow.
+        shadow += Math.abs(across) / 2;
+        if (lies) area += across;
       }
-      return area >= FLAT_SHARE * size.x * size.y * size.z / size.getComponent(axis);
+      return area >= FLAT_SHARE * shadow;
     });
-    if (flat.length < 2) continue;
-    const normal: [number, number, number] = [0, 0, 0];
-    normal[axis] = -sign;
-    planes.push({ normal, offset: -sign * at });
+    if (flat.length >= 2) planes.push({ normal: [-normal.x, -normal.y, -normal.z], offset: -at });
   }
   return planes;
 }
@@ -390,7 +438,7 @@ export function blendSolids(runtime: ManifoldToplevel, solids: readonly Manifold
       const union = keep(runtime.Manifold.union([...solids]));
       const raw = keep(new runtime.Manifold(new runtime.Mesh({ numProp: 3, vertProperties: Float32Array.from(vertices), triVerts: Uint32Array.from(triangles) })));
       let filling = keep(raw.simplify(cell * 0.02));
-      for (const { normal, offset } of sharedSides(parts, box)) if (!filling.isEmpty()) filling = keep(filling.trimByPlane(normal, offset));
+      for (const { normal, offset } of sharedSides(parts)) if (!filling.isEmpty()) filling = keep(filling.trimByPlane(normal, offset));
       return union.add(filling);
     }
   } finally {

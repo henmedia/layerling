@@ -146,12 +146,14 @@ export function twistEdgeLength(twistDegrees: number, height: number) {
  * split edge is split for both faces that share it, so a closed mesh stays closed; winding is
  * kept. `sources` names the face each one comes from.
  */
+export const TWIST_MAX_SUBDIVIDE_FACES = 150_000;
+
 export function subdivideLongEdges(
   vertices: readonly Vec3[],
   faces: readonly Face[],
   maxLength: number,
   scale: Vec3 = [1, 1, 1],
-  maxFaces = 150_000,
+  maxFaces = TWIST_MAX_SUBDIVIDE_FACES,
 ) {
   // Weld corners that sit on the same spot, so neighbouring faces share their edges.
   const key = (point: Vec3) => `${Math.round(point[0] * 1e6)},${Math.round(point[1] * 1e6)},${Math.round(point[2] * 1e6)}`;
@@ -177,6 +179,7 @@ export function subdivideLongEdges(
   });
   const across = (a: number, b: number) => Math.hypot((out[a][0] - out[b][0]) * scale[0], (out[a][2] - out[b][2]) * scale[2]);
   for (let pass = 0; pass < 12; pass += 1) {
+    if (current.length * 4 > maxFaces) break;
     const middles = new Map<string, number>();
     const edgeId = (a: number, b: number) => (a < b ? `${a}|${b}` : `${b}|${a}`);
     for (const [a, b, c] of current) {
@@ -184,7 +187,7 @@ export function subdivideLongEdges(
         if (across(p, q) > maxLength && !middles.has(edgeId(p, q))) middles.set(edgeId(p, q), -1);
       }
     }
-    if (middles.size === 0 || current.length * 4 > maxFaces) break;
+    if (middles.size === 0) break;
     middles.forEach((_value, id) => {
       const [a, b] = id.split("|").map(Number);
       middles.set(id, out.length);
@@ -240,4 +243,92 @@ export function trianglesForTwist(positions: ArrayLike<number>, minY: number, ma
 /** trianglesForTwist, the positions alone. */
 export function positionsForTwist(...input: Parameters<typeof trianglesForTwist>) {
   return trianglesForTwist(...input).positions;
+}
+
+/**
+ * Counts the non-degenerate triangles produced by slicing a flat triangle list at twist band heights without building
+ * intermediate mesh arrays or welding maps. When the returned count exceeds `TWIST_MAX_SUBDIVIDE_FACES / 4`,
+ * `subdivideLongEdges` performs zero subdivisions, so this equals `meshForTwist(...).sources.length`.
+ */
+export function countSlicedFacesForTwist(
+  positions: ArrayLike<number>,
+  scaleX: number,
+  scaleY: number,
+  scaleZ: number,
+  minY: number,
+  maxY: number,
+  twistDegrees: number,
+): number {
+  const levels = bandLevels(minY, maxY, twistBandCount(twistDegrees));
+  const sameGrid = (ax: number, ay: number, az: number, bx: number, by: number, bz: number) =>
+    Math.round(ax * 1e6) === Math.round(bx * 1e6)
+    && Math.round(ay * 1e6) === Math.round(by * 1e6)
+    && Math.round(az * 1e6) === Math.round(bz * 1e6);
+  const gridKey = (p: Vec3) => `${Math.round(p[0] * 1e6)},${Math.round(p[1] * 1e6)},${Math.round(p[2] * 1e6)}`;
+  const cut = (p: Vec3, q: Vec3, level: number): Vec3 => {
+    const [lo, hi] = gridKey(p) < gridKey(q) ? [p, q] : [q, p];
+    const t = (level - lo[1]) / (hi[1] - lo[1]);
+    return [lo[0] + (hi[0] - lo[0]) * t, level, lo[2] + (hi[2] - lo[2]) * t];
+  };
+  let count = 0;
+  const emitCount = (polygon: readonly Vec3[]) => {
+    const p0 = polygon[0];
+    for (let index = 1; index + 1 < polygon.length; index += 1) {
+      const p1 = polygon[index];
+      const p2 = polygon[index + 1];
+      if (!sameGrid(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2])
+        && !sameGrid(p1[0], p1[1], p1[2], p2[0], p2[1], p2[2])
+        && !sameGrid(p2[0], p2[1], p2[2], p0[0], p0[1], p0[2])) {
+        count += 1;
+      }
+    }
+  };
+  const nLevels = levels.length;
+  for (let i = 0; i + 8 < positions.length; i += 9) {
+    const x0 = positions[i] * scaleX, y0 = positions[i + 1] * scaleY, z0 = positions[i + 2] * scaleZ;
+    const x1 = positions[i + 3] * scaleX, y1 = positions[i + 4] * scaleY, z1 = positions[i + 5] * scaleZ;
+    const x2 = positions[i + 6] * scaleX, y2 = positions[i + 7] * scaleY, z2 = positions[i + 8] * scaleZ;
+    const low = y0 < y1 ? (y0 < y2 ? y0 : y2) : (y1 < y2 ? y1 : y2);
+    const high = y0 > y1 ? (y0 > y2 ? y0 : y2) : (y1 > y2 ? y1 : y2);
+    let firstLevel = -1;
+    for (let li = 0; li < nLevels; li += 1) {
+      const level = levels[li];
+      if (level > low + 1e-9 && level < high - 1e-9) {
+        firstLevel = li;
+        break;
+      }
+    }
+    if (firstLevel < 0) {
+      if (!sameGrid(x0, y0, z0, x1, y1, z1) && !sameGrid(x1, y1, z1, x2, y2, z2) && !sameGrid(x2, y2, z2, x0, y0, z0)) {
+        count += 1;
+      }
+      continue;
+    }
+    let polygon: Vec3[] = [[x0, y0, z0], [x1, y1, z1], [x2, y2, z2]];
+    for (let li = firstLevel; li < nLevels; li += 1) {
+      const level = levels[li];
+      if (level >= high - 1e-9) break;
+      const below: Vec3[] = [];
+      const above: Vec3[] = [];
+      const pLen = polygon.length;
+      for (let idx = 0; idx < pLen; idx += 1) {
+        const cur = polygon[idx];
+        const nxt = polygon[(idx + 1) % pLen];
+        const cy = cur[1];
+        const ny = nxt[1];
+        if (cy <= level + 1e-12) below.push(cur);
+        if (cy >= level - 1e-12) above.push(cur);
+        if ((cy < level - 1e-12 && ny > level + 1e-12) || (cy > level + 1e-12 && ny < level - 1e-12)) {
+          const mid = cut(cur, nxt, level);
+          below.push(mid);
+          above.push(mid);
+        }
+      }
+      if (below.length >= 3) emitCount(below);
+      polygon = above;
+      if (polygon.length < 3) break;
+    }
+    if (polygon.length >= 3) emitCount(polygon);
+  }
+  return count;
 }

@@ -22,7 +22,7 @@ Na računalniku se nameščen layerling v Chromu ali Edgeu registrira tudi kot p
 
 ## Posodobitve
 
-Če obstaja novejša različica, layerling to pokaže na začetni strani. Prek {{ui:dashboard.updateBannerLink}} prebereš, kaj se je spremenilo. Številka različice je spodaj desno. Po ponovnem nalaganju strani imaš novo različico.
+Če obstaja novejša različica, layerling to pokaže na začetni strani. Prek {{ui:dashboard.updateBannerLink}} prebereš, kaj se je spremenilo. Številka različice je spodaj desno. Na layerling.com imaš novo različico po ponovnem nalaganju strani. Kopija, ki teče na tvojem računalniku, namesto tega prikaže {{ui:dashboard.updateBannerLocalLink}}: zapri okno »layerling server« in znova zaženi layerling s »Start layerling«, pa si bo posodobitev prenesla sama.
 
 Na layerling.com in na drugih spletnih strežnikih odprta stran posodobitev opazi sama. Strežnik vpraša za njegovo različico občasno, ko se vrneš na zavihek, in takoj, če datoteka programa, ki jo potrebuje, izgine. Če je medtem nameščeno kaj novega, kartica spodaj desno to pove in našteje novosti. {{ui:newVersion.reload}} najprej zapiše načrt, ki ga imaš odprtega, v brskalnik in nato znova naloži stran; načrt se vrne, kakor si ga pustil. {{ui:newVersion.later}} zadrži kartico za 15 minut. Naloži znova kmalu: stran, ki ostane na stari različici, lahko naloži dele nove, ki ne pašejo skupaj. Ista kartica se pokaže, ko se je to že zgodilo: delavci CAD, ki se naložijo šele, ko jih prvič potrebuješ, povedo, iz katere gradnje so, in če ni gradnja same strani – po posodobitvi ali s shranjeno kopijo starejše različice – kartica zahteva ponovno nalaganje, preden se oba nesporazumeta.
 

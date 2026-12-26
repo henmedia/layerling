@@ -90,7 +90,7 @@ layerling 只能看到“文件”App 显示的内容，因为 iPad 上的文件
 
 ### 有可以下载的应用吗？
 
-layerling 从浏览器中安装：安装后它有自己的图标和窗口，没有网络也能启动。没有需要下载的安装程序，也不会有适用于 Windows、macOS、iOS、iPadOS、Linux 或其他任何系统的安装程序：浏览器版本已经几乎能在所有平台上运行，为每个系统制作的版本每次更新都要重新构建，还要花钱，而且 Apple 设备的应用只能在 Apple 设备上构建。这样的版本在性能、安全或其他方面都不会带来任何好处，反而恰恰相反：它们只会带来额外的负担，因为每个版本都得自带一个网页服务器。正版只在 layerling.com。**不要从任何其他网站下载或运行任何系统的“layerling”安装程序：** 它并非来自 layerling，可能含有恶意软件。为了安全，请始终只从 layerling.com 获取 layerling。如果要运行自己的副本，有 Windows 快速开始方式和 Docker 映像。
+layerling 从浏览器中安装：安装后它有自己的图标和窗口，没有网络也能启动。没有需要下载的安装程序，也不会有适用于 Windows、macOS、iOS、iPadOS、Linux 或其他任何系统的安装程序：浏览器版本已经几乎能在所有平台上运行，为每个系统制作的版本每次更新都要重新构建，还要花钱，而且 Apple 设备的应用只能在 Apple 设备上构建。这样的版本在性能、安全或其他方面都不会带来任何好处，反而恰恰相反：它们只会带来额外的负担，因为每个版本都得自带一个网页服务器。正版只在 layerling.com。**不要从任何其他网站下载或运行任何系统的“layerling”安装程序：** 它并非来自 layerling，可能含有恶意软件。为了安全，请始终只从 layerling.com 获取 layerling。如果要运行自己的副本，有 Windows 快速上手、Mac 快速上手和 Docker 映像。
 
 更多：[安装为应用](chapter:offline-and-install#installing-as-an-app)和[自行运行](chapter:offline-and-install#running-it-yourself)
 
@@ -138,7 +138,7 @@ layerling 从浏览器中安装：安装后它有自己的图标和窗口，没�
 
 ### 为什么两个共面表面会闪烁，或者如何看出两个面处于同一平面？
 
-打开设置，在 {{ui:workspace.appearance}} 下找到 {{ui:workspace.flushFaces}}。默认设置为 {{ui:workspace.flushFacesHatch}}，既可防止共面表面闪烁，又会用平稳的斜向剖面线标出所选物体与所有其他可见物体重叠的平面（超过 20,000 个三角形的非常精细的网格会被跳过）。如果希望画面稳定且不显示任何标记，请选择 {{ui:workspace.flushFacesCalm}}；选择 {{ui:workspace.flushFacesFlicker}} 则恢复之前的闪烁效果（因显卡和浏览器而异）。
+打开设置，在 {{ui:workspace.appearance}} 下找到 {{ui:workspace.flushFaces}}。默认设置为 {{ui:workspace.flushFacesHatch}}，既可防止共面表面闪烁，又会用平稳的斜向剖面线标出所选实体与所有其他可见实体重叠的平面（超过 20,000 个三角形的非常精细的网格会被跳过）。如果希望画面稳定且不显示任何标记，请选择 {{ui:workspace.flushFacesCalm}}；选择 {{ui:workspace.flushFacesFlicker}} 则恢复之前的闪烁效果（因显卡和浏览器而异）。
 
 更多： [外观：坐标轴箭头与边线](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 
@@ -194,7 +194,7 @@ AI 与编辑器之间的桥接只存在于运行在你自己电脑上的 layerli
 
 ### 哪些数据会发给 AI 提供商？
 
-AI 读取的内容：当前打开的设计中的物体，以及它拍摄的视图图片。这些会像你在 AI 程序里输入的其他内容一样发给该程序的提供商。桥接本身运行在你的电脑上，不使用 AI 时，没有任何内容离开你的电脑。
+AI 读取的内容：当前打开的设计中的实体，以及它拍摄的视图图片。这些会像你在 AI 程序里输入的其他内容一样发给该程序的提供商。桥接本身运行在你的电脑上，不使用 AI 时，没有任何内容离开你的电脑。
 
 更多：[AI 能做什么](chapter:ai-with-mcp#what-the-ai-can-do)
 
@@ -314,7 +314,7 @@ SVG 导入后是一个高 4 mm 的草图实体，它的点可以在草图模式�
 
 ### 如何把盒子或平板的角做成圆角？
 
-做新零件时，从{{ui:library.section.basic}}中选{{ui:shape.roundedBox}}，而不是{{ui:shape.box}}。在它的属性里用{{ui:prop.cornerFillet}}，或拖动模型上的圆点，设定四个竖直角的半径；改变尺寸时它们仍保持圆形。{{ui:prop.topBottomFillet}}还会把顶部和底部的边做成圆角；做平板时保持为 0。对于已有的实体，选中它，点击{{ui:editor.tool.fillet}}，再点{{ui:edge.verticalEdges}}，设定大小后点击{{ui:edge.apply}}。
+做新零件时，从{{ui:library.section.basic}}中选{{ui:shape.roundedBox}}，或选{{ui:shape.box}}——一经倒圆它就会变成圆角长方体。在属性里用{{ui:prop.cornerFillet}}，或拖动模型上的圆点，设定四个竖直角的半径；改变尺寸时它们仍保持圆形。{{ui:prop.topBottomFillet}}还会把顶部和底部的边做成圆角；做平板时保持为 0。对于已有的实体，选中它，点击{{ui:editor.tool.fillet}}，再点{{ui:edge.verticalEdges}}，设定大小后点击{{ui:edge.apply}}。
 
 更多：[为边做倒角与圆角](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
@@ -340,7 +340,7 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 ### 如何为带有表面纹理或高密度网格的实体上的开口做倒角或圆角？
 
-{{ui:inspector.surfaceTexture}} 会将形状变成超过 {{ui:editor.tool.chamfer}} 与 {{ui:editor.tool.fillet}} 4,000 个三角形上限的密集网格，而用 {{ui:editor.tool.simplify}} 减到 4,000 个三角形又会破坏精细凹槽或纹样。请改为最后再加纹理：先取消组合，点击 {{ui:inspector.surfaceRemove}}（[[Alt+X]]）恢复光滑的精确实体，将其与孔组合后对开口边缘执行 {{ui:editor.tool.chamfer}} 或 {{ui:editor.tool.fillet}}，最后再重新应用 {{ui:inspector.surfaceTexture}}（关闭 {{ui:inspector.surfaceInside}}，或用 {{ui:inspector.surfaceFacesPick}} 仅选择外壁）。对于导入的 STL 网格，可将设为孔的 {{ui:shape.cylinder}} 与开口顶面齐平放置并将高度设为倒角尺寸，在 {{ui:inspector.taper}} 下开启 {{ui:inspector.keepProportions}}，让 {{ui:prop.topWidth}} 比 {{ui:prop.bottomWidth}} 大两倍倒角值后再组合，即可直接在网格上切出 45° 倒角。
+{{ui:inspector.surfaceTexture}} 会将形状变成超过 {{ui:editor.tool.chamfer}} 与 {{ui:editor.tool.fillet}} 4,000 个三角形上限的密集网格，而用 {{ui:editor.tool.simplify}} 减到 4,000 个三角形又会破坏精细凹槽或纹样。请改为最后再加纹理：先取消分组，点击 {{ui:inspector.surfaceRemove}}（[[Alt+X]]）恢复光滑的精确实体，将其与孔分组后对开口边缘执行 {{ui:editor.tool.chamfer}} 或 {{ui:editor.tool.fillet}}，最后再重新应用 {{ui:inspector.surfaceTexture}}（关闭 {{ui:inspector.surfaceInside}}，或用 {{ui:inspector.surfaceFacesPick}} 仅选择外壁）。对于导入的 STL 网格，可将设为孔的 {{ui:shape.cylinder}} 与开口顶面齐平放置并将高度设为倒角尺寸，在 {{ui:inspector.taper}} 下开启 {{ui:inspector.keepProportions}}，让 {{ui:prop.topWidth}} 比 {{ui:prop.bottomWidth}} 大两倍倒角值后再分组，即可直接在网格上切出 45° 倒角。
 
 更多：[表面纹理](chapter:shapes#a-surface-texture)和[为边做倒角与圆角](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
@@ -366,7 +366,7 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 ### 为什么编组后有个零件不见了？
 
-在一个组里，孔会切掉组内它接触到的每一个实体。本该放在孔里的零件（比如镗孔里的衬套），如果一步把所有东西编在一起，也会被切掉。用 [[Ctrl]]+[[Shift]]+[[G]] 重新解组，先把主体和它的孔编成组，再把这个组和那个零件一起选中，再编一次组。这样第一个组里的孔只切它组内的东西。
+在一个组里，孔会切掉组内它接触到的每一个实体。本该放在孔里的零件（比如镗孔里的衬套），如果一步把所有东西编在一起，也会被切掉。用 [[Ctrl]]+[[Shift]]+[[G]] 重新解组，先把实体和它的孔编成组，再把这个组和那个零件一起选中，再编一次组。这样第一个组里的孔只切它组内的东西。
 
 更多：[分组](chapter:solids-and-holes#grouping)
 
@@ -434,25 +434,25 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 ### 如何让掏空物体的底部比侧壁更厚？
 
-在 {{ui:editor.tool.hollow}} 窗口中开启 {{ui:shell.floorOwn}} 并设置 {{ui:shell.floorThickness}}，例如 2 mm 的侧壁配 4 mm 的底部。如果物体已经掏空，就选中它，在 {{ui:editor.section.mirrorPattern}} 组中打开 {{ui:faceTool.title}}，点击底部内侧，选择 {{ui:faceTool.direction.out}}，将 {{ui:faceTool.inset}} 保持为 0，并把 {{ui:faceTool.depth}} 设为额外增加的厚度，例如在 2 mm 的侧壁下做 4 mm 厚的底部，就设为 2 mm。然后点击 {{ui:faceTool.apply}}。外形尺寸保持不变。
+在 {{ui:editor.tool.hollow}} 窗口中开启 {{ui:shell.floorOwn}} 并设置 {{ui:shell.floorThickness}}，例如 2 mm 的侧壁配 4 mm 的底部。如果实体已经掏空，就选中它，在 {{ui:editor.section.mirrorPattern}} 组中打开 {{ui:faceTool.title}}，点击底部内侧，选择 {{ui:faceTool.direction.out}}，将 {{ui:faceTool.inset}} 保持为 0，并把 {{ui:faceTool.depth}} 设为额外增加的厚度，例如在 2 mm 的侧壁下做 4 mm 厚的底部，就设为 2 mm。然后点击 {{ui:faceTool.apply}}。外形尺寸保持不变。
 
 更多：[将面推出或推入 (Pushing a face out or in)](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
 ### 为什么圆形阵列的副本离得这么远？
 
-圆形阵列让副本围绕一个中心旋转，零件到这个中心的距离就是半径。如果没有设置旋转中心，中心就是工作板的中央，所以离中央较远的零件会得到一个很大的圆。要得到紧凑的圆环，请把阵列里的 {{ui:array.centerX}} 和 {{ui:array.centerY}} 设为零件旁边的一点，它到零件的距离等于圆环应有的半径；或者在打开阵列之前用 {{ui:editor.tool.rotationPivot}} 点击该点附近的一个面。
+圆形阵列让副本围绕一个中心旋转，零件到这个中心的距离就是半径。如果没有设置旋转中心，中心就是打印平台的中央，所以离中央较远的零件会得到一个很大的圆。要得到紧凑的圆环，请把阵列里的 {{ui:array.centerX}} 和 {{ui:array.centerY}} 设为零件旁边的一点，它到零件的距离等于圆环应有的半径；或者在打开阵列之前用 {{ui:editor.tool.rotationPivot}} 点击该点附近的一个面。
 
 更多： [阵列：直线与圆周](chapter:select-and-arrange#patterns-row-and-circle)
 
 ### 如何选择分割时哪一半带凸销？
 
-使用 {{ui:split.connectors.plugs}}、{{ui:split.connectors.lip}} 和 {{ui:split.connectors.dovetail}} 时，凸销、止口或榫舌始终位于切割平面箭头后方的一半（负侧），孔、凹槽或榫槽则位于箭头指向的一半（正侧）。点击 {{ui:split.title}} 窗口中的 {{ui:split.swapSides}}，即可原地将平面翻转 180°——在不移动切面的情况下互换两半的角色。燕尾榫在某一刀中，如果带减号的那一半比带加号的那一半能容纳更多凹槽（例如零件只在切口一侧加厚），会自动互换两半的角色，这样每一刀都能保留它的榫舌。
+使用 {{ui:split.connectors.plugs}}、{{ui:split.connectors.lip}}、{{ui:split.connectors.dovetail}} 和 {{ui:split.connectors.snaps}} 时，凸销、止口、榫舌或夹持片始终位于切割平面箭头后方的一半（负侧），孔、凹槽、榫槽或插槽则位于箭头指向的一半（正侧）。点击 {{ui:split.title}} 窗口中的 {{ui:split.swapSides}}，即可原地将平面翻转 180°——在不移动切面的情况下互换两半的角色。燕尾榫在某一刀中，如果带减号的那一半比带加号的那一半能容纳更多凹槽（例如零件只在切口一侧加厚），会自动互换两半的角色，这样每一刀都能保留它的榫舌。
 
 更多：[分割](chapter:solids-and-holes#splitting)
 
 ### 如何制作漏斗或空心圆锥？
 
-从形状库（{{ui:library.section.vessels}}）中选取{{ui:shape.loft}}。将两个轮廓都设为{{ui:loft.round}}，给底部和顶部各自设定宽度和长度（即你的两个直径），再设定高度和{{ui:prop.loftWall}}（例如 3 mm）：物体就变成两端开口的管。{{ui:prop.loftTopWall}}可给顶部单独的壁厚，顶部的偏移和倾斜可使其向一侧倾斜（如倒料嘴），{{ui:prop.loftSegments}}决定它有多圆。
+从形状库（{{ui:library.section.vessels}}）中选取{{ui:shape.loft}}。将两个轮廓都设为{{ui:loft.round}}，给底部和顶部各自设定宽度和长度（即你的两个直径），再设定高度和{{ui:prop.loftWall}}（例如 3 mm）：实体就变成两端开口的管。{{ui:prop.loftTopWall}}可给顶部单独的壁厚，顶部的偏移和倾斜可使其向一侧倾斜（如倒料嘴），{{ui:prop.loftSegments}}决定它有多圆。
 
 更多：[放样](chapter:threads-and-mechanics#loft)
 
@@ -496,7 +496,7 @@ STL 文件不带单位，只有数字。layerling 按毫米写入。若某个程
 
 ### 3MF 在切片软件里只打开在一块盘上。怎样让每个零件各占一块盘？
 
-layerling 的 3MF 不带自己的盘：Bambu Studio 和 OrcaSlicer 只会连同项目设置一起读取 3MF 里的盘，而这些设置会替换你自己的打印机、耗材和工艺配置，所以导出时不写入。打开文件后在切片软件里按 **Arrange**（A）：占满大部分热床的零件会一盘放一个。或者在导出的{{ui:export.plates}}下选择{{ui:export.platesEach}}：得到一个 ZIP，每块盘一个 3MF。
+layerling 的 3MF 不带自己的盘：Bambu Studio 和 OrcaSlicer 只会连同项目设置一起读取 3MF 里的盘，而这些设置会替换你自己的打印机、耗材和工艺配置，所以导出时不写入。打开文件后在切片软件里按 **Arrange**（A）：占满大部分打印平台的零件会一盘放一个。或者在导出的{{ui:export.plates}}下选择{{ui:export.platesEach}}：得到一个 ZIP，每块盘一个 3MF；使用{{ui:export.saveToShared}}时则在服务器文件夹中生成各个单独文件。
 
 更多：[导出](chapter:files-and-saving#exporting)
 
@@ -506,7 +506,7 @@ layerling 的 3MF 不带自己的盘：Bambu Studio 和 OrcaSlicer 只会连同�
 任意另外两种颜色可在 {{ui:export.colors.combine}} 下合并：选择要去掉的颜色和它变成的颜色。这样也能去掉一种几乎处处都被涂盖、最后一点残留却仍成为单独耗材的颜色。
 要把 3MF 导入已经打开的 Bambu Studio 项目吗？这时 Bambu Studio 会保留项目的耗材，并按文件中的编号给上色的面上色：文件中为耗材 2 的粉色，会落在项目的耗材 2 上。所以请在导出窗口中为每种颜色选择它在打印机中所在耗材的编号。设计会记住这些编号；没有颜色使用的编号在文件中成为未使用的耗材，{{ui:export.colors.renumber}} 会把颜色恢复为原来的顺序。
 
-如果您的切片软件（例如 Creality Print）没有读取各个独立实体的颜色，请选中所有零件，点击{{ui:editor.tool.group}}，打开{{ui:inspector.multicolor}}（[[Shift+M]]），然后重新导出 3MF。如果扁平的彩色层上下叠放，最好保持为独立实体或捆绑：组合后，切片软件中的颜色可能渗到下面的层。
+如果您的切片软件（例如 Creality Print）没有读取各个独立实体的颜色，请选中所有零件，点击{{ui:editor.tool.group}}，打开{{ui:inspector.multicolor}}（[[Shift+M]]），然后重新导出 3MF。如果扁平的彩色层上下叠放，最好保持为独立实体或捆绑：分组后，切片软件中的颜色可能渗到下面的层。
 
 更多：[多色上色](chapter:shapes#painting-in-several-colours)
 
@@ -542,7 +542,7 @@ layerling 不模拟运动、关节或流动，但您可以逐个位置检查零�
 
 ### 为什么打印件侧面的孔顶部会下垂？
 
-水平的孔在顶部需要桥接，耗材会在那里下垂。顶部带尖角的孔可以避免这一点，因为每一层都落在下一层上。单个孔：添加{{ui:shape.teardrop}}形状，设为孔并与零件成组。多个孔：打开{{ui:holePattern.title}}，在{{ui:holePattern.form}}中选择{{ui:holePattern.form.teardrop}}。
+水平的孔在顶部需要桥接，耗材会在那里下垂。顶部带尖角的孔可以避免这一点，因为每一层都落在下一层上。单个孔：添加{{ui:shape.teardrop}}形状，设为孔并与零件分组。多个孔：打开{{ui:holePattern.title}}，在{{ui:holePattern.form}}中选择{{ui:holePattern.form.teardrop}}。
 
 更多：[泪滴孔](chapter:threads-and-mechanics#teardrop-hole)
 

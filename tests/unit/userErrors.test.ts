@@ -109,7 +109,7 @@ describe("error messages for people", () => {
 
   it("tells a vase too dense to hollow where its own hollow and lid are, in German (#1153)", () => {
     setLanguage("de");
-    expect(localizedError("This vase has 210106 triangles; hollowing and edge treatment stop at 4000. Choose Hollow with wall under Build, and a lid on the Accessories card.")).toBe(
+    expect(localizedError("This vase has 210106 triangles; hollowing and edge treatment stop at 4000. Switch Vase mode off and pick a lid on the Accessories card.")).toBe(
       MESSAGES_DE["status.vaseTooDense"].replace("{triangles}", "210.106").replace("{limit}", "4.000"),
     );
     expect(localizedError("This mesh has 9000 triangles; interactive edge treatment stops at 4000. For a shape from the catalogue, use its own parameters for now. For an imported part, import it as STEP or with fewer triangles.")).toBe(

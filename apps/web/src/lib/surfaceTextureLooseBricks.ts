@@ -1,4 +1,5 @@
 import type { CrossSection, Manifold, ManifoldToplevel, Mat4 } from "manifold-3d";
+import { weldFlatOnGrid } from "@/lib/gridWeld";
 import {
   BRICK_COURSES,
   BRICK_PERIOD,
@@ -14,7 +15,7 @@ import {
   type SurfaceTextureRegion,
   type SurfaceTextureSettings,
 } from "@/lib/surfaceTexture";
-import { prepareSurfaceBase } from "@/lib/surfaceTextureMesh";
+import { prepareSurfaceBase, surfaceMeshReport } from "@/lib/surfaceTextureMesh";
 
 /**
  * Loose bricks (Discussion #3023): the brick pattern as one straight block per brick, on the flat faces of a body that
@@ -28,7 +29,7 @@ import { prepareSurfaceBase } from "@/lib/surfaceTextureMesh";
  *
  * Plaster over the bricks is one layer over all these faces, higher than the bricks, with ragged patches crumbled away
  * straight down to the wall. Bricks that lie under it whole are left out, the others are taken out of the plaster but for
- * a hair (PLASTER_LAP), so the parts hold together and hardly lie in each other.
+ * a hair (PLASTER_LAPS), so the parts hold together and hardly lie in each other.
  *
  * Everything is worked out in the inside frame (x right, y up, z to the viewer), in which the triangles come in.
  */
@@ -156,6 +157,8 @@ export function looseBricks(runtime: ManifoldToplevel, positions: ArrayLike<numb
   findCorners(walls, wallOf, I, point);
 
   const made: CrossSection[] = [];
+  /** What is kept while the bricks are laid (`made` is given back after each). */
+  const kept: CrossSection[] = [];
   const keep = (section: CrossSection) => {
     made.push(section);
     return section;
@@ -196,11 +199,24 @@ export function looseBricks(runtime: ManifoldToplevel, positions: ArrayLike<numb
     const masked = maskTest(s.masks);
 
     const patches = s.brickPlaster > 0 && flats.length ? crumbled(runtime, keep, flats, s) : null;
+    // What is bare in a course, kept for the bricks beside each other in it: cut out of a whole wall's ragged edges for
+    // every brick anew, it took seconds.
+    const rows = new Map<string, CrossSection>();
     /** Whether a rectangle of a wall shows where the plaster is gone. */
     const shows = (id: number, u0: number, v0: number, u1: number, v1: number) => {
-      const spot = boxed(runtime, u0, v0, u1, v1);
       const bare = patches?.bare.get(id);
-      return Boolean(spot && bare && !keep(bare.intersect(keep(spot))).isEmpty());
+      if (!bare || bare.isEmpty()) return false;
+      const key = `${id}|${v0}|${v1}`;
+      let row = rows.get(key);
+      if (!row) {
+        const { min, max } = bare.bounds();
+        const band = boxed(runtime, min[0] - 1, v0, max[0] + 1, v1);
+        if (!band) return false;
+        kept.push(band, (row = bare.intersect(band)));
+        rows.set(key, row);
+      }
+      const spot = boxed(runtime, u0, v0, u1, v1);
+      return Boolean(spot && !keep(row.intersect(keep(spot))).isEmpty());
     };
     const bricks: LooseBrick[] = [];
     for (const { wall, id, whole, min, max } of flats) {
@@ -259,9 +275,9 @@ export function looseBricks(runtime: ManifoldToplevel, positions: ArrayLike<numb
         }
       }
     }
-    return { bricks, curved, tooMany: false, plaster: patches ? plasterOver(runtime, flats, laid, patches, bricks, s) : null };
+    return { bricks, curved, tooMany: false, plaster: patches ? soundPlaster((lap) => plasterOver(runtime, flats, laid, patches, bricks, s, lap)) : null };
   } finally {
-    made.forEach((section) => section.delete());
+    [...made, ...kept].forEach((section) => section.delete());
   }
 }
 
@@ -324,14 +340,18 @@ function edgeStrip({ a, b, out, outward, bend, other }: Edge, wall: Wall, id: nu
   const right = Math.abs(bend - 1) < 0.01;
   if (!outward && right && (wall.upright === neighbour.upright ? id < other : wall.upright)) return [];
   const back = outward ? backFromEdge(half, bend) : depth * bend + (right ? 2 * half : half);
-  if (back < 1e-6) return [];
+  return back < 1e-6 ? [] : [alongEdge(a, b, out, back)];
+}
+
+/** A strip `back` wide along an edge from a to b, on the face's side of it. */
+function alongEdge(a: Vec2, b: Vec2, out: Vec2, back: number): Vec2[] {
   // Longer than the edge at both ends, so that it also reaches round the end of a wall that stands on this face.
   const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const along: Vec2 = [((b[0] - a[0]) / long) * back, ((b[1] - a[1]) / long) * back];
   const corner = (end: Vec2, sign: number, off: number): Vec2 => [end[0] + sign * along[0] + off * out[0], end[1] + sign * along[1] + off * out[1]];
   const ring = [corner(a, -1, 1e-3), corner(b, 1, 1e-3), corner(b, 1, -back), corner(a, -1, -back)];
   // All the same way round, or two that lie over each other would cancel out.
-  return [along[0] * out[1] - along[1] * out[0] < 0 ? ring : ring.reverse()];
+  return along[0] * out[1] - along[1] * out[0] < 0 ? ring : ring.reverse();
 }
 
 /**
@@ -420,13 +440,13 @@ const PATCHES_MAX = 600;
 /** How far the plaster reaches into the wall, mm, so that a slicer joins the two. */
 const PLASTER_EMBED = 0.1;
 
-/** How far a wall's layer stops before the outside of the next wall's, mm: flush, a hair's difference left slivers in the corner. */
-const PLASTER_SHORT = 0.02;
 /**
- * How far a brick reaches into the plaster round it, mm: only touching, the two shared single edges where they met corner
- * to corner, edges of four faces in the STL that a slicer reports as broken. A file with colours takes it out again.
+ * How far a wall's layer stops before the outside of the next wall's, mm: flush, a hair's difference left slivers in the
+ * corner. As far a brick reaches into the plaster round it: only touching, the two shared single edges where they met
+ * corner to corner, edges of four faces in the STL that a slicer reports as broken. A file with colours takes it out
+ * again. The second is for where a patch's edge happens to run through such a corner all the same.
  */
-const PLASTER_LAP = 0.02;
+const PLASTER_LAPS = [0.02, 0.026];
 
 /** Turns a wall's (u, v, out) into the inside frame. */
 const wallMatrix = ({ u, v, n, d }: Wall): Mat4 => [...u, 0, ...v, 0, ...n, 0, n[0] * d, n[1] * d, n[2] * d, 1];
@@ -520,22 +540,50 @@ function crumbled(runtime: ManifoldToplevel, keep: (section: CrossSection) => Cr
     const { min, max } = flats[at].free.isEmpty() ? { min: [0, 0], max: [0, 0] } : flats[at].free.bounds();
     return roundCorners({ id: flats[at].id, outline: patchOutline(min[0] + h(1) * (max[0] - min[0]), min[1] + h(2) * (max[1] - min[1]), radius * (0.5 + h(3)), k, s.seed) }, walls);
   });
-  const bareWith = (count: number) => new Map<number, CrossSection | null>(flats.map(({ id, free }) => {
-    const outlines = all.slice(0, count).flat().filter((patch) => patch.id === id).map(({ outline }) => outline);
-    return [id, outlines.length ? keep(keep(new runtime.CrossSection(outlines, "NonZero")).intersect(free)) : null];
+  type Bare = ReadonlyMap<number, CrossSection | null>;
+  /** The bare of `count` patches; those of `from` first ones are in `known` already, so no patch is joined twice. */
+  const bareWith = (count: number, from: number, known: Bare): Bare => new Map(flats.map(({ id, free }) => {
+    const outlines = all.slice(from, count).flat().filter((patch) => patch.id === id).map(({ outline }) => outline);
+    const before = known.get(id) ?? null;
+    if (!outlines.length) return [id, before];
+    const more = keep(keep(new runtime.CrossSection(outlines, "NonZero")).intersect(free));
+    return [id, before ? keep(before.add(more)) : more];
   }));
-  const share = (bare: ReadonlyMap<number, CrossSection | null>) => [...bare.values()].reduce((sum, section) => sum + (section?.area() ?? 0), 0) / Math.max(total, 1e-9);
-  let lo = 1, hi = PATCHES_MAX;
+  const share = (bare: Bare) => [...bare.values()].reduce((sum, section) => sum + (section?.area() ?? 0), 0) / Math.max(total, 1e-9);
+  // The smallest count that is enough: too few are bare with `lo - 1`, `under`.
+  let lo = 1, hi = PATCHES_MAX, under: Bare = new Map(), enough: Bare | null = null;
+  // About as many as cover the share, laid at random over each other.
+  let middle = Math.max(1, Math.min(PATCHES_MAX - 1, Math.ceil((-Math.log(s.brickPlaster) * total) / (3.7 * radius * radius))));
   while (lo < hi) {
-    const middle = (lo + hi) >> 1;
-    if (share(bareWith(middle)) < 1 - s.brickPlaster) lo = middle + 1;
-    else hi = middle;
+    const bare = bareWith(middle, lo - 1, under);
+    if (share(bare) < 1 - s.brickPlaster) [lo, under] = [middle + 1, bare];
+    else [hi, enough] = [middle, bare];
+    middle = (lo + hi) >> 1;
   }
-  return { list: all.slice(0, lo).flat(), bare: bareWith(lo) };
+  return { list: all.slice(0, lo).flat(), bare: enough ?? bareWith(lo, lo - 1, under) };
+}
+
+/** The plaster made with the first of PLASTER_LAPS that leaves no edge of more or fewer than two faces, else with the first. */
+function soundPlaster(make: (lap: number) => Float64Array | null) {
+  let first: Float64Array | null = null;
+  for (const lap of PLASTER_LAPS) {
+    const layer = make(lap);
+    if (!layer) return first;
+    // Counted as the print check counts them (printCheckOpenMeshes): a triangle folded onto a line has no edges.
+    const { ids, count } = weldFlatOnGrid(layer, 1e-4);
+    const corners = Uint32Array.from(ids).filter((_, i) => {
+      const at = i - (i % 3);
+      return ids[at] !== ids[at + 1] && ids[at + 1] !== ids[at + 2] && ids[at + 2] !== ids[at];
+    });
+    const { openEdges, nonManifoldEdges } = surfaceMeshReport(corners, count, false);
+    if (!openEdges && !nonManifoldEdges) return layer;
+    first ??= layer;
+  }
+  return first;
 }
 
 /** The layer of plaster, without its patches and without the bricks, as triangles in the inside frame; null when nothing is left. */
-function plasterOver(runtime: ManifoldToplevel, flats: readonly Flat[], laid: ReadonlySet<number>, patches: { list: Patch[] }, bricks: readonly LooseBrick[], s: SurfaceTextureSettings) {
+function plasterOver(runtime: ManifoldToplevel, flats: readonly Flat[], laid: ReadonlySet<number>, patches: { list: Patch[] }, bricks: readonly LooseBrick[], s: SurfaceTextureSettings, hair: number) {
   const high = s.depth + s.brickPlasterDepth;
   const made: (CrossSection | Manifold)[] = [];
   const keep = <T extends CrossSection | Manifold>(item: T) => {
@@ -545,10 +593,13 @@ function plasterOver(runtime: ManifoldToplevel, flats: readonly Flat[], laid: Re
   /** An outline on a wall pulled out of it, from `from` to `to` mm off its face. */
   const pulled = (section: CrossSection, wall: Wall, from: number, to: number) => keep(keep(keep(section.extrude(to - from)).translate([0, 0, from])).transform(wallMatrix(wall)));
   try {
-    const slabs = flats.filter(({ free }) => !free.isEmpty()).map(({ wall, free }) => {
+    const slabs = flats.filter(({ free }) => !free.isEmpty()).map(({ wall, id, free: all }) => {
+      // Two layers that end in the very same edge (a gable's and its roof's) left slivers there, as in a corner.
+      const shared = wall.edges.filter((edge) => edge.outward && edge.other < id && laid.has(edge.other)).map(({ a, b, out }) => alongEdge(a, b, out, hair));
+      const free = shared.length ? keep(all.subtract(keep(new runtime.CrossSection(shared, "NonZero")))) : all;
       // Round an outer corner each wall's layer runs on until the two meet.
       const strips = wall.corners.filter((corner) => corner.outward && laid.has(corner.other)).flatMap(({ at, side, from, to, bend }) => {
-        const end = at + side * (high * bend - PLASTER_SHORT);
+        const end = at + side * (high * bend - hair);
         // As high as there is plaster beside the edge: a door at the corner leaves it open.
         const beside = boxed(runtime, Math.min(at, at - side * 0.01), from, Math.max(at, at - side * 0.01), to);
         return beside ? keep(keep(beside).intersect(free)).decompose().map(keep).flatMap((piece) => {
@@ -561,17 +612,24 @@ function plasterOver(runtime: ManifoldToplevel, flats: readonly Flat[], laid: Re
     });
     if (!slabs.length) return null;
     const wallOf = new Map(flats.map(({ id, wall }) => [id, wall]));
-    const off = patches.list.map(({ id, outline }) => pulled(keep(new runtime.CrossSection([outline], "NonZero")), wallOf.get(id)!, -2 * PLASTER_EMBED, high + 1));
+    // A wall's patches as one outline: hundreds of them, each pulled out and joined in space, took most of the time.
+    const outlines = new Map<number, Vec2[][]>();
+    for (const { id, outline } of patches.list) outlines.set(id, [...(outlines.get(id) ?? []), outline]);
+    const off = [...outlines].map(([id, rings]) => pulled(keep(new runtime.CrossSection(rings, "NonZero")), wallOf.get(id)!, -2 * PLASTER_EMBED, high + 1));
     for (const { center, u, v, n, size: [w, h, d], outline } of bricks) {
       // Smaller all round but at its back, which lies in the wall.
-      const lap = Math.min(PLASTER_LAP, d / 4);
+      const lap = Math.min(hair, d / 4);
       const block = outline
         ? keep(keep(keep(keep(new runtime.CrossSection(outline, "EvenOdd")).offset(-lap, "Miter")).extrude(d - lap)).translate([0, 0, -d / 2]))
         : keep(keep(runtime.Manifold.cube([w - 2 * lap, h - 2 * lap, d - lap], true)).translate([0, 0, -lap / 2]));
       off.push(keep(block.transform([...u, 0, ...v, 0, ...n, 0, ...center, 1])));
     }
     // Cutting leaves points closer than a file can tell apart, which would come back as open edges.
-    const layer = keep(keep(keep(runtime.Manifold.union(slabs)).subtract(keep(runtime.Manifold.union(off)))).simplify(0.01));
+    const cut = keep(keep(keep(runtime.Manifold.union(slabs)).subtract(keep(runtime.Manifold.union(off)))).simplify(0.01));
+    // Crumbs left between a brick and a patch, far below what a nozzle lays, would be loose bodies of their own in a file.
+    const pieces = cut.decompose().map(keep);
+    const large = pieces.filter((piece) => piece.volume() >= SLIVER ** 3);
+    const layer = large.length === pieces.length ? cut : keep(runtime.Manifold.compose(large));
     const { vertProperties, triVerts, numProp } = layer.getMesh();
     return triVerts.length ? Float64Array.from({ length: triVerts.length * 3 }, (_, i) => vertProperties[triVerts[Math.floor(i / 3)] * numProp + (i % 3)]) : null;
   } finally {

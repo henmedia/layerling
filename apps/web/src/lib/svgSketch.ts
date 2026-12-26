@@ -7,6 +7,7 @@ import {
 } from "@/lib/svgImport";
 import { physicalSvgFactor, scaleSvgText } from "@/lib/svgScale";
 import { cadSketchRegions, finelySampledPath } from "@/lib/sketchCadProfile";
+import { freeManifold } from "@/lib/manifoldHandle";
 import type { ManifoldToplevel } from "manifold-3d";
 import type { SketchPoint, SketchProfile, SketchSegment, WorkplaneShape } from "@/types/layerling";
 
@@ -546,7 +547,7 @@ export function svgBarOverlap(runtime: ManifoldToplevel, profile: SketchProfile)
     sections.push(joined);
     return added - joined.area();
   } finally {
-    sections.forEach((section) => section.delete());
+    sections.forEach(freeManifold);
   }
 }
 
@@ -636,6 +637,6 @@ export function untangledSketchProfile(runtime: ManifoldToplevel, profile: Sketc
     }));
     return { profile: { ...profile, ...sketchFromPieceRings(rings, ({ x, y }) => ({ x, z: y })) }, area: section.area() };
   } finally {
-    section.delete();
+    freeManifold(section);
   }
 }

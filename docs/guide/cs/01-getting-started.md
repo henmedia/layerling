@@ -11,7 +11,7 @@ Layerling je modelovací program pro 3D tisk, který běží přímo v prohlíž
 
 Otevřete [layerling.com](https://layerling.com/) a na úvodní stránce klikněte na {{ui:dashboard.createDesign}}. Editor otevře prázdnou pracovní rovinu, tedy podložku s mřížkou, na které budete modelovat.
 
-Máte-li soubor, ve kterém chcete pokračovat, zvolte {{ui:dashboard.importGeometry}}. Otevřít lze projekty Layerlingu (`.lyl`) i soubory STL, OBJ, 3MF, STEP a SVG. Soubor můžete také přetáhnout ze správce souborů na úvodní stránku.
+Máte-li soubor, ve kterém chcete pokračovat, zvolte {{ui:dashboard.importGeometry}}. Otevřít lze projekty Layerlingu (`.lyl`) i soubory STL, OBJ, 3MF, STEP, SVG, DXF, PNG nebo JPG. Soubor můžete také přetáhnout ze správce souborů na úvodní stránku.
 
 Všechny projekty se později zobrazují na úvodní stránce s náhledem. Uchovávají se v úložišti prohlížeče a ukládají automaticky po každé změně, proto zde není tlačítko pro ukládání. **Layerling nenese odpovědnost za projekty uložené v prohlížeči.** Prohlížeč může selhat nebo jeho aktualizace může způsobit potíže, proto si projekty čas od času zálohujte tlačítkem {{ui:dashboard.backupAll}} na úvodní stránce, nebo je uložte jako soubory. Záloha se vrátí tlačítkem {{ui:dashboard.restoreBackup}}. Jak projekty zabalit do souboru a předat dál, vysvětluje kapitola [Soubory a ukládání](chapter:files-and-saving). Pokud chcete připomínku, zapněte v nastavení (ozubené kolo v titulním řádku) {{ui:workspace.confirmTabClose}}: prohlížeč se pak zeptá, než se karta s otevřeným návrhem zavře nebo obnoví. Toto nastavení platí pro každý návrh v tomto prohlížeči.
 
@@ -62,7 +62,7 @@ Název projektu ({{ui:confirm.projectName}}) je úplně nahoře. Klikněte na n�
 
 ### Možnosti viditelnosti
 
-{{ui:editor.visibilityOptions}}, šipka vedle ikony oka, obsahuje, co můžete zobrazit nebo skrýt: seznam objektů, vše skryté, poznámky a převisy tisku. Víc v kapitole [Výběr a uspořádání](chapter:select-and-arrange).
+{{ui:editor.visibilityOptions}}, šipka vedle ikony oka, obsahuje, co můžete zobrazit nebo skrýt: seznam objektů, vše skryté, vše kromě výběru ({{ui:contextMenu.hideOthers}}), poznámky a převisy tisku. Víc v kapitole [Výběr a uspořádání](chapter:select-and-arrange).
 
 ### Skrýt vybrané
 
@@ -86,7 +86,7 @@ Přepínač **mm | in** vedle {{ui:inspector.snapGrid}} mění jednotku, mříž
 
 ### Zápatí
 
-Dole v okně: {{ui:dashboard.sponsor}} vede na stránku, kde můžete projekt podpořit; {{ui:dashboard.userGuide}} otevře tuto příručku; {{ui:dashboard.forum}} vede na místo pro otázky, nápady a hlášení chyb (diskuse na GitHubu, v němčině fórum drucktipps3d); {{ui:editor.bugReport}} vytvoří ZIP pro hlášení chyby; {{ui:dashboard.projectOnGitHub}} vede na projekt na GitHubu a číslo verze otevře poznámky k vydání. Odkazy na provozovatele a ochranu osobních údajů patří tomu, kdo provozuje kopii layerlingu, kterou používáte. Na úvodní stránce otevře {{ui:dashboard.shortcutsLink}} seznam klávesových zkratek a tiráž a zásady ochrany soukromí jsou v malém řádku pod tím, vedle poznámky o ochranné známce.
+Dole v okně: {{ui:dashboard.sponsor}} vede na stránku, kde můžete projekt podpořit; {{ui:dashboard.userGuide}} otevře tuto příručku; {{ui:dashboard.faq}} otevře její stránku s častými dotazy; {{ui:dashboard.forum}} vede na místo pro otázky, nápady a hlášení chyb (diskuse na GitHubu, v němčině fórum drucktipps3d); **Facebook** vede do tamní uživatelské skupiny; {{ui:editor.bugReport}} vytvoří ZIP pro hlášení chyby; **GitHub** vede na projekt na GitHubu a číslo verze otevře poznámky k vydání. Odkazy na provozovatele a ochranu osobních údajů patří tomu, kdo provozuje kopii layerlingu, kterou používáte. Na úvodní stránce otevře {{ui:dashboard.shortcutsLink}} seznam klávesových zkratek a tiráž a zásady ochrany soukromí jsou v malém řádku pod tím, vedle poznámky o ochranné známce.
 
 ### Režim soustředění
 
@@ -95,7 +95,7 @@ Lišta ukazuje také název projektu; kliknutím na něj projekt přejmenujete, 
 
 ### Náhled a prezentace
 
-Chcete-li si model prohlédnout bez editoru kolem, zapne [[Ctrl]]+[[Alt]]+[[P]] {{ui:viewMode.preview}}: zmizí pás karet, titulní řádek, zápatí, seznam objektů, vlastnosti a lišta kamery, pracovní rovina s mřížkou a krychle pohledu zůstanou. [[Ctrl]]+[[Alt]]+[[F]] zapne {{ui:viewMode.presentation}}: zůstane jen model, bez pracovní roviny a výběru, a prohlížeč vyplní obrazovku, k předvedení návrhu nebo pro čistý snímek obrazovky. Stejná klávesa, [[Esc]] nebo tlačítko vpravo nahoře vrátí vše, jak bylo; obojí je i ve vyhledávání příkazů. Fungují i v otevřené skice: v náhledu kreslíte dál a [[Esc]] nejprve ukončí čáru, nástroj a výběr, teprve pak zobrazení; prezentace ukáže jen kresbu, kterou lze posouvat a přibližovat, bez otáčení. V prezentaci otáčí [[T]] nebo tlačítko {{ui:viewMode.turntable}} pohled pomalu kolem modelu, pro předvedení nebo krátké video obrazovky; tažení myší jej zastaví. Při více tiskových deskách se otočný stůl otáčí kolem dílů aktuální desky a po opuštění prezentace se vrátí pohled a přiblížení, jaké byly předtím. {{ui:viewMode.save}} vedle něj vytvoří z celé otáčky soubor k odeslání, třeba zákazníkovi: video dlouhé 12 sekund, nebo animovaný GIF, který se v mnoha e-mailech a fórech přehrává sám. Začíná úhlem a přiblížením, které právě vidíte, ukazuje jen model a jmenuje se jako projekt; [[Esc]] ukládání zruší.
+Chcete-li si model prohlédnout bez editoru kolem, zapne [[Ctrl]]+[[Alt]]+[[P]] {{ui:viewMode.preview}}: zmizí pás nástrojů, titulní řádek, zápatí, seznam objektů, vlastnosti a lišta kamery, pracovní rovina s mřížkou a orientační krychle zůstanou. [[Ctrl]]+[[Alt]]+[[F]] zapne {{ui:viewMode.presentation}}: zůstane jen model, bez pracovní roviny a výběru, a prohlížeč vyplní obrazovku, k předvedení návrhu nebo pro čistý snímek obrazovky. Stejná klávesa, [[Esc]] nebo tlačítko vpravo nahoře vrátí vše, jak bylo; obojí je i ve vyhledávání příkazů. Fungují i v otevřeném náčrtu: v náhledu kreslíte dál a [[Esc]] nejprve ukončí čáru, nástroj a výběr, teprve pak zobrazení; prezentace ukáže jen kresbu, kterou lze posouvat a přibližovat, bez otáčení. V prezentaci otáčí [[T]] nebo tlačítko {{ui:viewMode.turntable}} pohled pomalu kolem modelu, pro předvedení nebo krátké video obrazovky; tažení myší jej zastaví. Při více tiskových podložkách se otočný stůl otáčí kolem dílů aktuální podložky a po opuštění prezentace se vrátí pohled a přiblížení, jaké byly předtím. {{ui:viewMode.save}} vedle něj vytvoří z celé otáčky soubor k odeslání, třeba zákazníkovi: video dlouhé 12 sekund, nebo animovaný GIF, který se v mnoha e-mailech a fórech přehrává sám. Začíná úhlem a přiblížením, které právě vidíte, ukazuje jen model a jmenuje se jako projekt; [[Esc]] ukládání zruší.
 
 ![Režim náhledu: zůstane jen pracovní rovina s mřížkou, pohledová kostka a model, vpravo nahoře tlačítko pro opuštění náhledu.](shot:preview-mode)
 

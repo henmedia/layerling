@@ -161,6 +161,13 @@ export function loadTextFonts(): Promise<void> {
         }
         return [name, font];
       }));
+      // If Japanese or Chinese files arrived before the built-in faces finished loading, lend them now
+      // and give the Japanese face its Greek/Cyrillic fallbacks from Sans.
+      if (japaneseData) {
+        if (japaneseFont && sansData) japaneseFont = loader.parse(withFallbackGlyphs(japaneseFont.data as FontData, sansData));
+        const borrowed = japaneseData.glyphs as Record<string, GlyphData>;
+        for (const font of new Set(Object.values(loadedFonts))) lend(font, borrowed, japaneseData.resolution);
+      }
     })
     .catch((error) => {
       // A failed fetch must not poison every later attempt.

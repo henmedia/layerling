@@ -376,7 +376,7 @@ const STEM_LENGTH = 115;
 /** The same sanitising the Node route applies, so both write identical names. */
 function project_stem(string $requested, bool $wideSpaces = true): string
 {
-    $stem = preg_replace('/\.(lyl|skf)$/i', '', $requested);
+    $stem = preg_replace('/\.(lyl|skf)$/iD', '', $requested);
     $stem = basename($stem);
     $stem = preg_replace('/[<>:"\/\\\\|?*\x00-\x1f]/', '_', $stem);
     // Without the wide spaces it is the rule names were written by before: see existing_project_file_name.
@@ -459,10 +459,21 @@ function first_characters(string $text, int $count): string
     return substr($text, 0, $count);
 }
 
+/**
+ * A name without the ending of a web page or a script in its middle: "Lid.html.lyl" is written as "Lid_html.lyl". Apache
+ * goes by every ending of a file, and where it knows the last one not (.lyl), it hands the file out as what the one
+ * before it says, or runs it. The guard of the folder stops that, but many servers never read it: see
+ * export_bytes_acceptable. A file that is there under such a name keeps it, opens, and is saved back without.
+ */
+function without_page_ending(string $stem): string
+{
+    return (string) preg_replace('/\.(?=(?:s?html?|ph(?:p[0-9]*|ps|tml?|t|ar))(?:\.|$))/iD', '_', $stem);
+}
+
 /** Saving always writes .lyl. */
 function safe_project_file_name(string $requested): string
 {
-    return project_stem($requested) . '.lyl';
+    return without_page_ending(project_stem($requested)) . '.lyl';
 }
 
 /**
@@ -471,7 +482,7 @@ function safe_project_file_name(string $requested): string
  */
 function existing_project_file_name(string $requested): string
 {
-    $extension = preg_match('/\.(lyl|skf)$/i', $requested, $match) === 1
+    $extension = preg_match('/\.(lyl|skf)$/iD', $requested, $match) === 1
         ? $match[0]
         : '.lyl';
     // A file written before wide spaces (a no-break space, say) counted as spaces keeps such a space in its name:
@@ -487,6 +498,22 @@ function existing_project_file_name(string $requested): string
         return $requested;
     }
     return project_stem($requested) . $extension;
+}
+
+/** Windows gives ".secret.lyl" a second, short name without the dot ("SECRET~1.LYL"): realpath says what it is really called. */
+function is_hidden_windows_alias(string $filePath): bool
+{
+    if (DIRECTORY_SEPARATOR === '/') {
+        return false;
+    }
+    clearstatcache(true, $filePath);
+    $resolved = realpath($filePath);
+    if ($resolved === false) {
+        return false;
+    }
+    $slash = strrpos($resolved, DIRECTORY_SEPARATOR);
+    $base = $slash === false ? $resolved : substr($resolved, $slash + 1);
+    return $base !== '' && $base[0] === '.';
 }
 
 /**
@@ -597,12 +624,17 @@ function resolve_folder(string $root, string $requested, bool $mustExist = true,
     // PHP remembers for two minutes how a path was spelled, across requests: the folder may have been renamed since.
     clearstatcache(true);
     $resolved = false;
-    if ($asWritten !== $segments && count(array_filter($asWritten, 'folder_name_ok')) === count($asWritten)) {
+    if (
+        $asWritten !== $segments
+        && count(array_filter($asWritten, 'folder_name_ok')) === count($asWritten)
+        && (DIRECTORY_SEPARATOR === '/' || $asWritten === array_map('folder_name_on_disk', $asWritten))
+    ) {
         // Such a folder is listed, so it must still open; it is held to the same checks below. It is looked for first:
         // when "foo" sits beside an old "foo" with a wide space, the old one is the folder asked for, not "foo".
         $resolved = realpath($root . DIRECTORY_SEPARATOR . implode(DIRECTORY_SEPARATOR, $asWritten));
     }
-    if ($resolved === false) {
+    // Windows drops dots at the end of a name, and realpath finds "Parts" for "Parts..", though not for "Parts.".
+    if ($resolved === false && (DIRECTORY_SEPARATOR === '/' || $segments === array_map('folder_name_on_disk', $segments))) {
         $resolved = realpath($candidate);
     }
     if ($resolved === false && $adding && DIRECTORY_SEPARATOR !== '/') {
@@ -616,6 +648,10 @@ function resolve_folder(string $root, string $requested, bool $mustExist = true,
     // realpath has followed every link by now, so this catches the ways out.
     if ($resolved !== $root && strpos($resolved, $root . DIRECTORY_SEPARATOR) !== 0) {
         fail('That folder is not allowed', 400);
+    }
+    // Windows gives ".users" a second, short name without the dot ("USERS~1"): realpath says what it is really called.
+    if (DIRECTORY_SEPARATOR !== '/' && strpos(substr($resolved, strlen($root)), DIRECTORY_SEPARATOR . '.') !== false) {
+        fail('That folder name is not allowed', 400);
     }
     return $resolved;
 }
@@ -838,7 +874,7 @@ function project_record(string $fileName, array $stat, bool $hasThumbnail, strin
     $record = [
         'fileName'  => $fileName,
         'path'      => $path,
-        'name'      => preg_replace('/\.(lyl|skf)$/i', '', $fileName),
+        'name'      => preg_replace('/\.(lyl|skf)$/iD', '', $fileName),
         'updatedAt' => $stat['mtime'] * 1000,
         'size'      => $stat['size'],
         'revision'  => $revision,
@@ -1422,7 +1458,7 @@ function folder_contents_count(string $folder): array
         if (!is_file($full)) {
             continue;
         }
-        if (preg_match('/\.(lyl|skf)$/i', $entry)) {
+        if (preg_match('/\.(lyl|skf)$/iD', $entry)) {
             $projects += 1;
         } else {
             $files += 1;
@@ -1541,10 +1577,10 @@ function search_store(string $root, string $term): void
                 $walk($full, $depth + 1);
                 continue;
             }
-            if (!preg_match('/\.(lyl|skf)$/i', $entry)) {
+            if (!preg_match('/\.(lyl|skf)$/iD', $entry)) {
                 continue;
             }
-            $name = preg_replace('/\.(lyl|skf)$/i', '', $entry);
+            $name = preg_replace('/\.(lyl|skf)$/iD', '', $entry);
             $stat = regular_file_stat($full);
             if ($stat === null) {
                 continue;
@@ -1611,7 +1647,7 @@ function store_designs(string $root): array
                 $subfolders[] = $entry;
                 continue;
             }
-            if (is_file($full) && preg_match('/\.(lyl|skf)$/i', $entry)) {
+            if (is_file($full) && preg_match('/\.(lyl|skf)$/iD', $entry)) {
                 $designs[] = ['folder' => $folder, 'entry' => $entry];
             }
         }
@@ -1674,7 +1710,7 @@ function handle_list(string $root, string $folder, ?string $studentsRoot = null)
             $folders[] = ['name' => $entry] + @folder_contents_count($full);
             continue;
         }
-        if (!preg_match('/\.(lyl|skf)$/i', $entry)) {
+        if (!preg_match('/\.(lyl|skf)$/iD', $entry)) {
             continue;
         }
         $stat = regular_file_stat($full);
@@ -1754,10 +1790,11 @@ function handle_create_folder(string $root, string $folder, string $name): void
     if (!same_origin()) {
         fail('Shared projects only accept same-origin changes', 403);
     }
-    $name = folder_name_on_disk(js_trim($name));
-    if (!folder_name_ok($name)) {
+    $asked = js_trim($name);
+    if (!folder_name_ok($asked)) {
         fail('That folder name is not allowed', 400);
     }
+    $name = folder_name_on_disk($asked);
     $target = $folder . DIRECTORY_SEPARATOR . $name;
     // A file or symbolic link of that name is in the way as much as a folder (and is a 409 in the Node route too).
     // So is one that differs in case only: it would be one with this on Windows and in a backup. The custom shapes are found
@@ -1903,10 +1940,10 @@ function stream_file($handle): void
 function handle_download(string $root, string $folder, string $requested): void
 {
     $fileName = existing_project_file_name($requested);
-    if ($fileName !== $requested) {
+    $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
+    if ($fileName !== $requested || is_hidden_windows_alias($filePath)) {
         fail('Invalid shared project name', 400);
     }
-    $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
 
     if (($_GET['thumbnail'] ?? '') === '1') {
         $stat = regular_file_stat($filePath);
@@ -2084,6 +2121,9 @@ function handle_save(string $root, string $folder): void
     $requestedFileName = (string) ($_GET['fileName'] ?? packaged_project_name($receivedPath));
     $fileName = safe_project_file_name($requestedFileName);
     $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
+    if (is_hidden_windows_alias($filePath)) {
+        fail('Invalid shared project name', 400);
+    }
     $lock = acquire_lock_in($root, $filePath);
 
     $currentStat = regular_file_stat($filePath);
@@ -2097,7 +2137,7 @@ function handle_save(string $root, string $folder): void
     // The same for a design whose name holds a wide space from before those counted as spaces: it is opened under
     // that name and saved back under the name written today, checked against the revision of the one opened.
     $nameOnDisk = existing_project_file_name($requestedFileName);
-    $savedBefore = preg_match('/\.skf$/i', trim($requestedFileName)) === 1
+    $savedBefore = preg_match('/\.skf$/iD', trim($requestedFileName)) === 1
         || ($nameOnDisk === $requestedFileName && $nameOnDisk !== $fileName);
     // "Box.LYL" is saved back as "Box.lyl". A file system that ignores case finds the same file under both names: then
     // it is written over like any other, with one lock, and nothing is removed afterwards - that would be the design
@@ -2106,6 +2146,9 @@ function handle_save(string $root, string $folder): void
         && is_the_locked_file($lock, $folder . DIRECTORY_SEPARATOR . $nameOnDisk);
     $legacyFileName = $expectedRevision !== null && $savedBefore && !$otherSpelling ? $nameOnDisk : '';
     $legacyPath = $legacyFileName === '' ? '' : $folder . DIRECTORY_SEPARATOR . $legacyFileName;
+    if ($legacyPath !== '' && is_hidden_windows_alias($legacyPath)) {
+        fail('Invalid shared project name', 400);
+    }
     if ($legacyPath !== '') {
         acquire_lock($legacyPath);
     }
@@ -2214,7 +2257,7 @@ function handle_save(string $root, string $folder): void
 /** The name an export is written under: a clean stem and one of the known extensions, or null. */
 function export_file_name(string $requested): ?string
 {
-    if (preg_match('/\.([a-z0-9]+)$/i', $requested, $match) !== 1) {
+    if (preg_match('/\.([a-z0-9]+)$/iD', $requested, $match) !== 1) {
         return null;
     }
     $extension = strtolower($match[1]);
@@ -2228,7 +2271,7 @@ function export_file_name(string $requested): ?string
     $stem = ltrim(js_trim($stem), '. ');
     // As in project_stem: the cut can fall right behind a blank.
     $stem = js_trim(first_characters($stem, 115));
-    return ($stem === '' ? 'Untitled export' : $stem) . '.' . $extension;
+    return ($stem === '' ? 'Untitled export' : without_page_ending($stem)) . '.' . $extension;
 }
 
 /**
@@ -2242,7 +2285,8 @@ function export_file_name(string $requested): ?string
  */
 function export_bytes_acceptable(string $extension, string $bytes): bool
 {
-    $head = ltrim(substr($bytes, 0, 4096), "\xEF\xBB\xBF \t\r\n\0");
+    // A browser that guesses the kind of a file skips a form feed as it skips a blank.
+    $head = ltrim(substr($bytes, 0, 4096), "\xEF\xBB\xBF \t\r\n\f\v\0");
     switch ($extension) {
         case 'png':
             return strncmp($bytes, "\x89PNG\r\n\x1a\n", 8) === 0;
@@ -2263,10 +2307,16 @@ function export_bytes_acceptable(string $extension, string $bytes): bool
 /** An SVG made only of shapes, text and their descriptions, with nothing in it that runs or loads. */
 function svg_is_plain_drawing(string $svg): bool
 {
-    if (strpos($svg, "\0") !== false || preg_match('//u', $svg) !== 1) {
+    // XML knows no control characters but tab and line ends. An escape character among them can change the letters after
+    // it, by the encoding the file names, so that a browser reads something else than what is checked here.
+    if (preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', $svg) !== 0 || preg_match('//u', $svg) !== 1) {
         return false;
     }
-    if (preg_match('/<!DOCTYPE|<!ENTITY|<\?(?!xml[\s?])|javascript\s*+:|(?:^|[\s\/"\'>])on[a-z]++\s*+=|href\s*+=|url\s*+\(/iu', $svg) !== 0) {
+    if (preg_match('/<!DOCTYPE|<!ENTITY|<\?(?!xml[\s?])|javascript\s*+:|(?:^|[\s\/"\'>])(?:on[a-z]++|style)\s*+=|href\s*+=|url\s*+\(/iu', $svg) !== 0) {
+        return false;
+    }
+    // A name may hold any letter in XML ("<é:script>", "<gé:script>"), and the list below only reads those from A to Z.
+    if (preg_match('/<(?:[^A-Za-z_\/!? \t\r\n]|[A-Za-z_][\w:.\-]*+[^\w:.\-\/> \t\r\n])/', $svg) !== 0) {
         return false;
     }
     $allowed = ['svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'tspan', 'title', 'desc', 'metadata'];
@@ -2320,6 +2370,9 @@ function handle_save_export(string $root, string $folder, string $requested): vo
     }
 
     $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
+    if (is_hidden_windows_alias($filePath)) {
+        fail($fileName . ' is already in that folder', 409);
+    }
     acquire_lock_in($root, $filePath);
     $exists = regular_file_stat($filePath) !== null;
     if (!$exists && path_exists($filePath)) {
@@ -2449,11 +2502,11 @@ function handle_delete(string $root, string $folder): void
         fail('Shared project name is required', 400);
     }
     $fileName = existing_project_file_name($requested);
-    if ($fileName !== $requested) {
+    $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
+    if ($fileName !== $requested || is_hidden_windows_alias($filePath)) {
         fail('Invalid shared project name', 400);
     }
 
-    $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
     acquire_lock_in($root, $filePath);
 
     $currentStat = regular_file_stat($filePath);
@@ -2493,7 +2546,8 @@ function handle_move(string $root, string $folder, string $requestedTarget): voi
         fail('Shared project name is required', 400);
     }
     $fileName = existing_project_file_name($requested);
-    if ($fileName !== $requested) {
+    $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
+    if ($fileName !== $requested || is_hidden_windows_alias($filePath)) {
         fail('Invalid shared project name', 400);
     }
 
@@ -2502,7 +2556,6 @@ function handle_move(string $root, string $folder, string $requestedTarget): voi
         fail('That project is already in this folder', 409);
     }
 
-    $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
     acquire_lock_in($root, $filePath);
 
     $currentStat = regular_file_stat($filePath);
@@ -2560,7 +2613,8 @@ function handle_rename_file(string $root, string $folder, string $requestedName)
         fail('Shared project name is required', 400);
     }
     $fileName = existing_project_file_name($requested);
-    if ($fileName !== $requested) {
+    $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
+    if ($fileName !== $requested || is_hidden_windows_alias($filePath)) {
         fail('Invalid shared project name', 400);
     }
 
@@ -2569,7 +2623,6 @@ function handle_rename_file(string $root, string $folder, string $requestedName)
         fail('The project already has that name', 409);
     }
 
-    $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
     $newPath = $folder . DIRECTORY_SEPARATOR . $newFileName;
     $sourceLock = acquire_lock_in($root, $filePath);
 
@@ -2646,7 +2699,8 @@ function handle_copy(string $root, string $folder, string $requestedName): void
         fail('Shared project name is required', 400);
     }
     $fileName = existing_project_file_name($requested);
-    if ($fileName !== $requested) {
+    $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
+    if ($fileName !== $requested || is_hidden_windows_alias($filePath)) {
         fail('Invalid shared project name', 400);
     }
 
@@ -2655,7 +2709,6 @@ function handle_copy(string $root, string $folder, string $requestedName): void
         fail('The copy needs a name of its own', 409);
     }
 
-    $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
     $sourceLock = acquire_lock_in($root, $filePath);
 
     $currentStat = regular_file_stat($filePath);

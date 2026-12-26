@@ -586,6 +586,8 @@ export type EditingRotation = {
   x: number;
   y: number;
   value: string;
+  /** The text the field opened with: left as it is, nothing turns. */
+  original?: string;
 } | null;
 
 export type TransformOverlayProps = {

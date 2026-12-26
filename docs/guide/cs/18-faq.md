@@ -90,7 +90,7 @@ Více: [Zálohování a předávání](chapter:files-and-saving#zalohovani-a-pre
 
 ### Existuje aplikace ke stažení?
 
-layerling se instaluje z prohlížeče: potom má vlastní ikonu a vlastní okno a spustí se i bez sítě. Žádný instalační program ke stažení neexistuje a nebude ani pro Windows, macOS, iOS, iPadOS, Linux ani žádný jiný systém: verze v prohlížeči už běží téměř na každé platformě, verzi pro každý systém by bylo nutné při každé aktualizaci sestavovat znovu, stálo by to peníze a aplikace pro zařízení Apple lze sestavit jen na zařízeních Apple. Takové verze by nepřinesly žádnou výhodu ve výkonu, bezpečnosti ani v čemkoli jiném, spíše naopak: přinesly by zbytečnou zátěž navíc, protože každá by musela dodávat vlastní webový server. Originál najdete jen na layerling.com. **Nestahujte ani nespouštějte instalační program „layerling“ pro žádný systém z žádného jiného webu:** nepochází od layerlingu a může obsahovat škodlivý software. Abyste byli na bezpečné straně, získávejte layerling vždy jen z layerling.com. Pro provoz vlastní kopie je k dispozici rychlé spuštění pro Windows a obraz Docker.
+layerling se instaluje z prohlížeče: potom má vlastní ikonu a vlastní okno a spustí se i bez sítě. Žádný instalační program ke stažení neexistuje a nebude ani pro Windows, macOS, iOS, iPadOS, Linux ani žádný jiný systém: verze v prohlížeči už běží téměř na každé platformě, verzi pro každý systém by bylo nutné při každé aktualizaci sestavovat znovu, stálo by to peníze a aplikace pro zařízení Apple lze sestavit jen na zařízeních Apple. Takové verze by nepřinesly žádnou výhodu ve výkonu, bezpečnosti ani v čemkoli jiném, spíše naopak: přinesly by zbytečnou zátěž navíc, protože každá by musela dodávat vlastní webový server. Originál najdete jen na layerling.com. **Nestahujte ani nespouštějte instalační program „layerling“ pro žádný systém z žádného jiného webu:** nepochází od layerlingu a může obsahovat škodlivý software. Abyste byli na bezpečné straně, získávejte layerling vždy jen z layerling.com. Pro provoz vlastní kopie je k dispozici rychlé spuštění pro Windows, jedno pro Mac a obraz Docker.
 
 Více: [Instalace jako aplikace](chapter:offline-and-install#instalace-jako-aplikace) a [Vlastní provoz](chapter:offline-and-install#vlastni-provoz)
 
@@ -124,15 +124,15 @@ V Chrome nebo Edge otevřete nastavení, v {{ui:workspace.controls}} klikněte n
 
 Více: [Pohyb ve scéně](chapter:view-and-workplane#moving-around)
 
-### Klik na Shora na kostce pohledu otočí celý můj návrh. Proč?
+### Klik na Shora na orientační krychli otočí celý můj návrh. Proč?
 
 Shora vždy otočí pohled tak, aby přední strana desky byla dole. Pokud jste se předtím dívali zezadu nebo z boku, návrh se kvůli tomu otočí. Chcete-li, aby pohled zůstal otočený, jak je, otevřete nastavení a v části {{ui:workspace.appearance}} zapněte {{ui:workspace.viewCubeKeepsTurn}}: Shora a Zdola i klávesy [[5]] a [[6]] se pak podívají přímo dolů nebo nahoru a ponechají otočení, zaokrouhlené na nejbližší čtvrtotáčku.
 
 Více: [Vzhled: pohled](chapter:view-and-workplane#appearance-the-view)
 
-### Kliknutí na stranu kostky pohledu pohled zamkne. Jak jím volně otáčet?
+### Kliknutí na stranu orientační krychle pohled zamkne. Jak jím volně otáčet?
 
-Se zapnutou volbou {{ui:workspace.viewCubeLocksSideView}} (na začátku je vypnutá) kliknutí na stranu kostky pohledu nebo klávesy [[1]] až [[6]] podrží pohled naplocho na této straně, dokud jej neuvolníte klávesou [[Esc]], zámkem na kostce nebo stejným kliknutím. Chcete-li pohledem hned volně otáčet, otevřete nastavení a v části {{ui:workspace.appearance}} vypněte {{ui:workspace.viewCubeLocksSideView}}. Platí pro všechny návrhy v tomto prohlížeči.
+Se zapnutou volbou {{ui:workspace.viewCubeLocksSideView}} (na začátku je vypnutá) kliknutí na stranu orientační krychle nebo klávesy [[1]] až [[6]] podrží pohled naplocho na této straně, dokud jej neuvolníte klávesou [[Esc]], zámkem na krychli nebo stejným kliknutím. Chcete-li pohledem hned volně otáčet, otevřete nastavení a v části {{ui:workspace.appearance}} vypněte {{ui:workspace.viewCubeLocksSideView}}. Platí pro všechny návrhy v tomto prohlížeči.
 
 Více: [Vzhled: pohled](chapter:view-and-workplane#appearance-the-view)
 
@@ -252,17 +252,17 @@ Více: [Zálohování a předávání](chapter:files-and-saving#zalohovani-a-pre
 
 {{ui:workspace.fastMode}} v nastavení vypne stíny, linie hran na všech tělesech a setrvačnost kamery a kreslí zobrazení jen v rozlišení obrazovky. Zkontrolujte, zda prohlížeč používá grafickou kartu: na stránce `chrome://gpu` nebo `edge://gpu` má být u WebGL „Hardware accelerated“. Druhou častou příčinou jsou velké importované sítě.
 
-Více: [Když je Layerling pomalý](chapter:view-and-workplane#kdyz-je-layerling-pomaly)
+Více: [Když je layerling pomalý](chapter:view-and-workplane#kdyz-je-layerling-pomaly)
 
 ### Editor stojí nebo dlouho počítá. Čekat, nebo načíst znovu?
 
 Nejdřív počkejte. Řezy, sloučení a práce s hranami se počítají na pozadí a po tu dobu se zobrazuje {{ui:status.computing}}; dlouhé úlohy, například vydlabání, se samy ukončí s hlášením a nic nezmění. Pokud se muselo restartovat jádro CAD, hlášení to uvede a stránku není třeba načítat znovu. Opětovné načtení je bezpečné, protože každá změna se ukládá sama, s jednou výjimkou: dokud je zobrazené červené upozornění {{ui:notice.designNotSavedTitle}}, nejdřív exportujte .lyl.
 
-Více: [Když je Layerling pomalý](chapter:view-and-workplane#kdyz-je-layerling-pomaly)
+Více: [Když je layerling pomalý](chapter:view-and-workplane#kdyz-je-layerling-pomaly)
 
-### Layerling hlásí, že se nepodařilo načíst jeho část. Co teď?
+### layerling hlásí, že se nepodařilo načíst jeho část. Co teď?
 
-Některý soubor programu nedorazil, nebo je jeho kopie ve vašem počítači poškozená. Vašich uložených návrhů se to netýká. S připojením k internetu se vraťte na úvodní stránku a otevřete návrh znovu: poškozený soubor si pak Layerling sám stáhne ze serveru. Pokud hlášení zůstane, Layerling úplně zavřete a za několik minut ho spusťte znovu. Nemažte kvůli tomu data prohlížeče: smazaly by se i vaše návrhy.
+Některý soubor programu nedorazil, nebo je jeho kopie ve vašem počítači poškozená. Vašich uložených návrhů se to netýká. S připojením k internetu se vraťte na úvodní stránku a otevřete návrh znovu: poškozený soubor si pak layerling sám stáhne ze serveru. Pokud hlášení zůstane, layerling úplně zavřete a za několik minut ho spusťte znovu. Nemažte kvůli tomu data prohlížeče: smazaly by se i vaše návrhy.
 
 Více: [Aktualizace](chapter:offline-and-install#aktualizace)
 
@@ -270,7 +270,7 @@ Více: [Aktualizace](chapter:offline-and-install#aktualizace)
 
 Prohlížeč nedokázal spustit WebGL, které vykresluje 3D zobrazení. Příčina je v prohlížeči nebo ovladači grafické karty, ne ve vašem návrhu, a vaše uložené návrhy se nesmažou. Zavřete ostatní karty s 3D obsahem a restartujte prohlížeč, zapněte hardwarovou akceleraci, povolte WebGL, pokud ho blokuje nastavení soukromí nebo rozšíření, a aktualizujte prohlížeč i ovladač grafické karty. Rychlou zkouškou je jiný prohlížeč.
 
-Více: [Když je Layerling pomalý](chapter:view-and-workplane#kdyz-je-layerling-pomaly)
+Více: [Když je layerling pomalý](chapter:view-and-workplane#kdyz-je-layerling-pomaly)
 
 ## Importované modely
 
@@ -314,7 +314,7 @@ Více: [Mazání ploch](chapter:edges-and-hollowing#mazani-ploch) a [Vysunutí p
 
 ### Jak zaoblím rohy kvádru nebo desky?
 
-Pro nový díl vezměte {{ui:shape.roundedBox}} z {{ui:library.section.basic}} místo {{ui:shape.box}}. {{ui:prop.cornerFillet}} ve vlastnostech, nebo bod na modelu, nastaví poloměr čtyř svislých rohů, a ty zůstanou kulaté, i když změníte velikost. {{ui:prop.topBottomFillet}} zaoblí i horní a dolní hrany; pro plochou desku ho nechte na 0. U tělesa, které už existuje, ho vyberte, klikněte na {{ui:editor.tool.fillet}}, pak na {{ui:edge.verticalEdges}}, nastavte velikost a klikněte na {{ui:edge.apply}}.
+Pro nový díl vezměte {{ui:shape.roundedBox}} z {{ui:library.section.basic}}, nebo {{ui:shape.box}}, který se jím stane, jakmile ho zaoblíte. {{ui:prop.cornerFillet}} ve vlastnostech, nebo bod na modelu, nastaví poloměr čtyř svislých rohů, a ty zůstanou kulaté, i když změníte velikost. {{ui:prop.topBottomFillet}} zaoblí i horní a dolní hrany; pro plochou desku ho nechte na 0. U tělesa, které už existuje, ho vyberte, klikněte na {{ui:editor.tool.fillet}}, pak na {{ui:edge.verticalEdges}}, nastavte velikost a klikněte na {{ui:edge.apply}}.
 
 Více: [Zkosení a zaoblení hran](chapter:edges-and-hollowing#zkoseni-a-zaobleni-hran)
 
@@ -354,7 +354,7 @@ Více: [Změna velikosti sloučení: výřezy a malé díly zůstanou](chapter:s
 
 ### Proč zůstává můj válec kulatý, když táhnu za jednu stranu?
 
-Válec má jen jeden průměr, takže každé táhlo mění obě strany zároveň, ať je {{ui:inspector.keepProportions}} zapnuté, nebo ne. Pro ovál vyberte válec a ve vlastnostech klikněte na {{ui:inspector.makeEllipse}}: stane se z něj {{ui:shape.ellipse}}, stejné těleso, jehož délku a šířku pak nastavíte zvlášť. Válec se zkosením, zaoblením nebo stěnou, obtočený, zkrácený na dílek či seskupený, ani válec již převedený na síť takto změnit nelze; pro ně rovnou použijte {{ui:shape.ellipse}}.
+Válec má jen jeden průměr, takže každé táhlo mění obě strany zároveň, ať je {{ui:inspector.keepProportions}} zapnuté, nebo ne. Pro ovál vyberte válec a ve vlastnostech klikněte na {{ui:inspector.makeEllipse}}: stane se z něj {{ui:shape.ellipse}}, stejné těleso, jehož délku a šířku pak nastavíte zvlášť. Válec se zkosením, zaoblením nebo stěnou, obtočený, zkrácený na dílek či sloučený, ani válec již převedený na síť takto změnit nelze; pro ně rovnou použijte {{ui:shape.ellipse}}.
 
 Více: [Nastavení tvaru](chapter:shapes#nastaveni-tvaru)
 
@@ -364,15 +364,15 @@ Buď některý díl není uzavřený, a hlášení ho jmenuje, nebo se dva díly
 
 Více: [Sloučení](chapter:solids-and-holes#slouceni)
 
-### Proč při seskupení zmizel některý díl?
+### Proč při sloučení zmizel některý díl?
 
-Ve skupině otvory vyřezávají každé plné těleso v ní, kterého se dotýkají. Díl, který patří dovnitř otvoru, třeba pouzdro do díry, se vyřízne také, když seskupíte všechno najednou. Skupinu znovu rozeberte pomocí [[Ctrl]]+[[Shift]]+[[G]], nejprve seskupte těleso s jeho otvory, pak vyberte tuto skupinu spolu s dílem a seskupte znovu. Otvory první skupiny pak řežou jen to, co je v ní.
+Ve skupině otvory vyřezávají každé plné těleso v ní, kterého se dotýkají. Díl, který patří dovnitř otvoru, třeba pouzdro do díry, se vyřízne také, když sloučíte všechno najednou. Skupinu znovu rozeberte pomocí [[Ctrl]]+[[Shift]]+[[G]], nejprve slučte těleso s jeho otvory, pak vyberte tuto skupinu spolu s dílem a slučte znovu. Otvory první skupiny pak řežou jen to, co je v ní.
 
 Více: [Sloučení](chapter:solids-and-holes#slouceni)
 
 ### Proč nemohu rozložit sloučení?
 
-Sloučení nebo svazek je zamčený, nebo je zamčený jeho tvar (zámek nebo štít nahoře v nastavení svítí a u úchytů je zámek). Odemkněte ho pomocí [[Ctrl]]+[[L]] (nebo [[Ctrl]]+[[Shift]]+[[L]] pro zámek tvaru), případně klikněte na zámek nebo štít v nastavení či v seznamu objektů; pak {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) i {{ui:inspector.separateParts}} znovu fungují.
+Sloučení nebo seskupení je zamčené, nebo je zamčený jeho tvar (zámek nebo štít nahoře v nastavení svítí a u úchytů je zámek). Odemkněte ho pomocí [[Ctrl]]+[[L]] (nebo [[Ctrl]]+[[Shift]]+[[L]] pro zámek tvaru), případně klikněte na zámek nebo štít v nastavení či v seznamu objektů; pak {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) i {{ui:inspector.separateParts}} znovu fungují.
 
 Pokud je rozdělení, změna měřítka nebo úprava skupiny odmítnuta zprávou se jménem dílu uvnitř, má tento díl zamčený tvar (jeho štít je vidět po rozbalení skupiny v seznamu objektů). Vyberte skupinu a stiskněte [[Ctrl]]+[[Shift]]+[[L]] nebo klikněte na její štít — odemkne se skupina i všechny tvarově zamčené díly v ní najednou.
 
@@ -446,7 +446,7 @@ Více: [Opakování v řadě a po kružnici](chapter:select-and-arrange#opakovan
 
 ### Jak zvolím, která polovina po rozdělení dostane kolíky?
 
-U {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} a {{ui:split.connectors.dovetail}} stojí kolíky, límec nebo pero vždy na polovině za šipkou roviny řezu (mínusové polovině) a otvory, vybrání nebo drážka v polovině, kam šipka ukazuje (plusové polovině). Klikněte na {{ui:split.swapSides}} v okně {{ui:split.title}} a rovina se na místě otočí o 180° — poloviny si role vymění, aniž by se řez posunul. Rybinový spoj je u řezu prohodí sám, když má polovina s mínusem místo pro víc jeho drážek než polovina s plusem, například u dílu zesíleného jen na jedné straně řezu; tak si každý řez ponechá své pera.
+U {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} a {{ui:split.connectors.snaps}} stojí kolíky, límec, pero nebo žebra vždy na polovině za šipkou roviny řezu (mínusové polovině) a otvory, vybrání, drážka nebo štěrbina v polovině, kam šipka ukazuje (plusové polovině). Klikněte na {{ui:split.swapSides}} v okně {{ui:split.title}} a rovina se na místě otočí o 180° — poloviny si role vymění, aniž by se řez posunul. Rybinový spoj je u řezu prohodí sám, když má polovina s mínusem místo pro víc jeho drážek než polovina s plusem, například u dílu zesíleného jen na jedné straně řezu; tak si každý řez ponechá své pera.
 
 Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
 
@@ -496,7 +496,7 @@ Více: [Export](chapter:files-and-saving#export)
 
 ### Moje 3MF se v slicru otevře na jedné desce. Jak dostanu každý kus na vlastní desku?
 
-3MF z layerlingu nenese vlastní desky: Bambu Studio a OrcaSlicer čtou desky z 3MF jen spolu s nastavením projektu a to by nahradilo vaše vlastní profily tiskárny, filamentu a procesu, proto je export vynechává. Po otevření souboru stiskněte ve slicru **Arrange** (A): kusy, které zabírají většinu podložky, půjdou po jednom na desku. Nebo zvolte při exportu v {{ui:export.plates}} možnost {{ui:export.platesEach}}: dostanete ZIP s jedním 3MF na desku.
+3MF z layerlingu nenese vlastní desky: Bambu Studio a OrcaSlicer čtou desky z 3MF jen spolu s nastavením projektu a to by nahradilo vaše vlastní profily tiskárny, filamentu a procesu, proto je export vynechává. Po otevření souboru stiskněte ve slicru **Arrange** (A): kusy, které zabírají většinu podložky, půjdou po jednom na desku. Nebo zvolte při exportu v {{ui:export.plates}} možnost {{ui:export.platesEach}}: dostanete ZIP s jedním 3MF na desku, nebo s {{ui:export.saveToShared}} jednotlivé soubory ve složce na serveru.
 
 Více: [Export](chapter:files-and-saving#export)
 
@@ -506,7 +506,7 @@ Exportujte 3MF. Každé těleso si ponechá barvu a těleso pomalované více ba
 Jakékoli jiné dvě barvy spojíte pod {{ui:export.colors.combine}}: vyberte barvu, která zmizí, a tu, kterou se stane. Tak zmizí i barva, kterou jste skoro všude přemalovali a jejíž poslední drobky přesto tvořily vlastní filament.
 Importujete 3MF do projektu v Bambu Studiu, který už je otevřený? Pak Bambu Studio ponechá filamenty projektu a namalované plochy maluje čísly ze souboru: růžová, která je v souboru filament 2, přijde na filament 2 projektu. V okně exportu proto u každé barvy vyberte číslo filamentu, na kterém je ve vaší tiskárně. Návrh si tato čísla pamatuje; číslo, které nemá žádná barva, je v souboru nepoužitý filament, a {{ui:export.colors.renumber}} vrátí barvy do jejich pořadí.
 
-Pokud váš slicer, například Creality Print, nepřevezme barvy samostatných těles, vyberte všechny díly, klikněte na {{ui:editor.tool.group}}, zapněte {{ui:inspector.multicolor}} ([[Shift+M]]) a znovu exportujte 3MF. Pokud jsou ploché barevné vrstvy na sobě, ponechte je raději jako samostatná tělesa nebo svazek: u skupiny může barva ve sliceru prosáknout do vrstev pod nimi.
+Pokud váš slicer, například Creality Print, nepřevezme barvy samostatných těles, vyberte všechny díly, klikněte na {{ui:editor.tool.group}}, zapněte {{ui:inspector.multicolor}} ([[Shift+M]]) a znovu exportujte 3MF. Pokud jsou ploché barevné vrstvy na sobě, ponechte je raději jako samostatná tělesa nebo seskupení: u skupiny může barva ve sliceru prosáknout do vrstev pod nimi.
 
 Více: [Malování více barvami](chapter:shapes#malovani-vice-barvami)
 
@@ -542,7 +542,7 @@ Více: [Když se díl nevejde](chapter:printing#kdyz-se-dil-nevejde)
 
 ### Proč se otvory v boku výtisku nahoře prověšují?
 
-Vodorovný otvor se nahoře musí přemostit a filament se tam prověsí. Otvor se špičkou nahoře tomu předejde, protože každá vrstva leží na té pod ní. Pro jeden otvor přidejte tvar {{ui:shape.teardrop}}, udělejte z něj otvor a seskupte ho s dílem. Pro mnoho otvorů otevřete {{ui:holePattern.title}} a v poli {{ui:holePattern.form}} zvolte {{ui:holePattern.form.teardrop}}.
+Vodorovný otvor se nahoře musí přemostit a filament se tam prověsí. Otvor se špičkou nahoře tomu předejde, protože každá vrstva leží na té pod ní. Pro jeden otvor přidejte tvar {{ui:shape.teardrop}}, udělejte z něj otvor a slučte ho s dílem. Pro mnoho otvorů otevřete {{ui:holePattern.title}} a v poli {{ui:holePattern.form}} zvolte {{ui:holePattern.form.teardrop}}.
 
 Více: [Kapkovitý otvor](chapter:threads-and-mechanics#kapkovity-otvor)
 

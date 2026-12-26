@@ -7,7 +7,8 @@ import { starSettingsForSize } from "@/lib/starGeometry";
 import { gridfinityFootprintPatch, normalizeGridfinityOutline, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { bearingFootprint, bearingFromSize } from "@/lib/bearingGeometry";
 import { eggSizedPatch, isParametricEgg } from "@/lib/eggPlan";
-import { isParametricShapedCylinder } from "@/lib/shapedCylinder";
+import { isParametricLatch, latchFromSize } from "@/lib/latchShape";
+import { isParametricShapedCylinder, shapedBulgeDragPatch } from "@/lib/shapedCylinder";
 import { pulleyFootprint, pulleyFromSize, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { brickSizeAlong, brickSizedPatch } from "@/lib/brickResize";
 import { brailleLayout } from "@/lib/braille";
@@ -83,6 +84,7 @@ function isParametricSized(shape: WorkplaneShape) {
   return isParametricBrick(shape)
     || isParametricBraille(shape)
     || isParametricEgg(shape)
+    || isParametricLatch(shape)
     || isParametricShapedCylinder(shape)
     || ((shape.kind === "bearing" || shape.kind === "pulley") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length);
 }
@@ -93,6 +95,7 @@ function hasOwnParametricSetting(shape: WorkplaneShape, patch: Partial<Workplane
   if (shape.kind === "brick") return keys.some((key) => key.startsWith("brick"));
   if (shape.kind === "braille") return keys.some((key) => key.startsWith("braille"));
   if (shape.kind === "egg") return keys.some((key) => key.startsWith("egg"));
+  if (shape.kind === "latch") return keys.some((key) => key.startsWith("latch"));
   if (shape.kind === "shapedCylinder") return keys.some((key) => key.startsWith("shaped"));
   if (shape.kind === "bearing") return keys.some((key) => key.startsWith("bearing"));
   if (shape.kind === "pulley") return keys.some((key) => key === "teeth" || key === "centerHoleSize" || key.startsWith("pulley"));
@@ -614,6 +617,9 @@ export function patchWithUniformHeightScale(
       height: merged.height,
     });
   }
+  if (isParametricLatch(shape) && merged.height !== undefined && wantedWidth !== undefined) {
+    merged = pulleySizedPatch(shape, { ...merged, width: wantedWidth, height: merged.height });
+  }
   const scaledFrame = selectionFrameForShapes([builtDraft(shape, merged)], [shape.id]);
   if (!scaledFrame) {
     return merged;
@@ -630,10 +636,11 @@ export function patchWithUniformHeightScale(
  * A sloped brick one row deep has no studs, so its height changes when its length alone is pulled. The box patch was
  * placed for the old height: the middle goes half the difference along the brick's own upright, so its base (upside
  * down its top) stays where it is. Lying on its side, the brick sank 0.9 mm under the plate or rose above it (o2gp-91).
+ * A shaped cylinder with an opening is as high as its bulge reaches over the opening, so a smaller width lowers it as well.
  */
 function sizedPatchKeepingBase(shape: WorkplaneShape, box: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
   const sized = pulleySizedPatch(shape, box);
-  if (!isParametricBrick(shape) || sized.height === undefined || box.elevation === undefined) return sized;
+  if (!(isParametricBrick(shape) || shape.kind === "shapedCylinder") || sized.height === undefined || box.elevation === undefined) return sized;
   if (box.height !== undefined && Math.abs(box.height - shape.height) > 1e-6) return sized;
   const grown = sized.height - shape.height;
   if (Math.abs(grown) < 1e-6) return sized;
@@ -831,6 +838,33 @@ function resizeShapeFromFrameHandleBox(
       nextDepth = fitted.depth ?? nextDepth;
     }
   }
+  // A latch's width and height drive latchWidth and latchSpacing while depth stays fixed, so pins and sockets never turn oval.
+  if (!lying && isParametricLatch(shape) && (signs.x || signs.z)) {
+    const fitted = latchFromSize(shape, { ...(signs.x ? { width: nextWidth } : {}) });
+    nextWidth = fitted.width;
+    nextDepth = fitted.depth;
+    if (signs.z) flipZ = false;
+    if (uniformScale !== 1) {
+      uniformScale = Math.abs(nextWidth - width) < 1e-6 ? 1 : nextWidth / Math.max(MIN_SHAPE_SIZE, width);
+    }
+  }
+  if (lying && isParametricLatch(shape) && (signs.x || signs.z)) {
+    const ownX = ownMeasureAlong(shape, frame.xAxis);
+    const ownZ = ownMeasureAlong(shape, frame.zAxis);
+    const wanted: { width?: number; height?: number } = {};
+    if (signs.x && (ownX === "width" || ownX === "height")) wanted[ownX] = nextWidth;
+    if (signs.z && (ownZ === "width" || ownZ === "height")) wanted[ownZ] = nextDepth;
+    const fitted = latchFromSize(shape, wanted);
+    if (ownX) {
+      nextWidth = fitted[ownX];
+      if (ownX === "depth") flipX = false;
+    }
+    if (ownZ) {
+      nextDepth = fitted[ownZ];
+      if (ownZ === "depth") flipZ = false;
+    }
+    uniformScale = 1;
+  }
   // A pipe clamp's width and depth come from its pipe, wall, gap and screw settings (Discussion #2523): keep them
   // fixed before placing the middle so dragging a corner handle neither stretches the frame nor slides the clamp.
   if (!lying && shape.kind === "pipeClamp" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length && (signs.x || signs.z)) {
@@ -1005,7 +1039,7 @@ export function resizeKeepingProportionsFromHeight(
 ) {
   // A Gridfinity bin or baseplate is whole units; a tray's sizes are free.
   const fixed = (shape: WorkplaneShape) => shape.kind === "gridfinity" && normalizeGridfinityType(shape.gridfinityType) !== "tray";
-  if (items.some(({ startShape }) => !keepsProportionsOnAxis(startShape, "height") || isParametricPipeClamp(startShape) || fixed(startShape))) return null;
+  if (items.some(({ startShape }) => !keepsProportionsOnAxis(startShape, "height") || isParametricPipeClamp(startShape) || isParametricLatch(startShape) || fixed(startShape))) return null;
   const scale = Math.abs(nextFrameHeight) / Math.max(MIN_SHAPE_SIZE, frame.height);
   const smallest = Math.min(frame.width, frame.depth, frame.height);
   // The height has the arrow's limit, the other two that of the handles across the plate; a body beyond one of them
@@ -1328,6 +1362,21 @@ export function resizeShapeAlongFrameNormal(
       return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, mapped, resizingFromBottom));
     }
   }
+  // A latch keeps its pins and sockets round: width and height drive latchWidth/latchSpacing while depth stays fixed.
+  if (isParametricLatch(shape)) {
+    const own = ownMeasureAlong(shape, frame.yAxis);
+    if (own === "depth") return {};
+    if (own) {
+      const mapped = mappedParametricFrameHeight(
+        frame,
+        ownAxisSize(shape, own),
+        nextFrameHeight,
+        (asked) => latchFromSize(shape, { [own]: asked })[own],
+        () => latchFromSize(shape, { [own]: MIN_SHAPE_SIZE })[own],
+      );
+      return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, mapped, resizingFromBottom));
+    }
+  }
   // An egg (Discussion #3018) keeps its own width and height within what its halves need before anchoring.
   if (isParametricEgg(shape)) {
     const own = ownMeasureAlong(shape, frame.yAxis);
@@ -1620,7 +1669,7 @@ export function scaleSelectionItems(
  */
 export function cornerKeepsBothSides(shape: WorkplaneShape) {
   // A pipe clamp keeps its width and depth (Discussion #2523), and a building brick snaps to whole studs.
-  if (staysRoundWhenSized(shape) || isParametricEgg(shape) || shape.kind === "thread" || isParametricPipeClamp(shape) || isParametricBrick(shape)) return false;
+  if (staysRoundWhenSized(shape) || isParametricEgg(shape) || isParametricLatch(shape) || shape.kind === "thread" || isParametricPipeClamp(shape) || isParametricBrick(shape)) return false;
   if (shape.kind === "gridfinity") {
     const type = normalizeGridfinityType(shape.gridfinityType);
     return type === "tray" || (type === "baseplate" && Boolean(normalizeGridfinityOutline(shape.gridfinityOutline)));
@@ -1744,4 +1793,15 @@ export function turnedItemScalePatch(
     z: cleanNearZero(center.z, 0.0005),
     elevation: cleanNearZero(clamp((patch.elevation ?? 0) + delta, MIN_ELEVATION, MAX_ELEVATION), 0.0005),
   };
+}
+
+/**
+ * One face of a shaped cylinder pulled at its dot. An upright body stays standing where it stands. A turned over or tilted
+ * one grows towards the dot: its other face stays in place, or the height was added about the middle and pushed the body
+ * through the plate it lies on.
+ */
+export function bulgeHandlePatch(start: WorkplaneShape, side: "top" | "bottom", moved: number): Partial<WorkplaneShape> {
+  const patch = shapedBulgeDragPatch(start, side, moved);
+  if (new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(start)).y > 1 - 1e-6) return patch;
+  return heightPatchKeepingBase(start, patch, (side === "top") === !start.mirrorY ? "base" : "top");
 }

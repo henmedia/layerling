@@ -81,6 +81,7 @@ export function FavoriteDesignsSection({
               className="project-menu-trigger"
               type="button"
               aria-label={item.optionsLabel}
+              aria-haspopup="menu"
               aria-expanded={item.menuOpen}
               title={item.optionsTitle}
               onClick={item.onToggleMenu}

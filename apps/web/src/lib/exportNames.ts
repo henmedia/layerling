@@ -57,6 +57,8 @@ export function shortenPickerFileName(fileName: string): string {
 }
 
 const MAX_EXPORT_BASE_LENGTH = 120;
+/** Stem character limit enforced by both shared-project servers (`route.ts`, `store.php`). */
+export const SERVER_EXPORT_STEM_LENGTH = 115;
 
 function cleanExportName(name: string) {
   return name
@@ -76,19 +78,19 @@ export function projectExportFileName(projectName: string, format: ProjectExport
  * "One file per plate": the name is shortened before the suffix, so that long names do not give every plate
  * the same file name in the ZIP (round 35, 20.2).
  */
-export function projectNameWithSuffix(projectName: string, suffix: string) {
+export function projectNameWithSuffix(projectName: string, suffix: string, maxLength = MAX_EXPORT_BASE_LENGTH) {
   const cleanedSuffix = cleanExportName(suffix);
   const tail = cleanedSuffix ? `${/^\s/.test(suffix) ? " " : ""}${cleanedSuffix}` : "";
-  if (tail.length >= MAX_EXPORT_BASE_LENGTH) {
+  if (tail.length >= maxLength) {
     const safeTail = WINDOWS_RESERVED_NAME.test(cleanedSuffix) ? `_${cleanedSuffix}` : cleanedSuffix;
-    if (safeTail.length <= MAX_EXPORT_BASE_LENGTH) return safeTail;
+    if (safeTail.length <= maxLength) return safeTail;
     const end = sliceEndSafe(safeTail, PICKER_TAIL_LENGTH).replace(/^ +/g, "");
-    const startBudget = MAX_EXPORT_BASE_LENGTH - PICKER_ELLIPSIS.length - end.length;
+    const startBudget = maxLength - PICKER_ELLIPSIS.length - end.length;
     const start = sliceStartSafe(safeTail, startBudget).replace(/[. ]+$/g, "");
     const shortened = (start ? `${start}${PICKER_ELLIPSIS}${end}` : end).replace(/[. ]+$/g, "");
-    return safeExportBase(shortened, MAX_EXPORT_BASE_LENGTH);
+    return safeExportBase(shortened, maxLength);
   }
-  const room = MAX_EXPORT_BASE_LENGTH - tail.length;
+  const room = maxLength - tail.length;
   const base = cleanExportName(projectName);
   // Check after truncation too: cutting the name before a dot-prefixed suffix can expose CON/NUL/COM1.
   let head = sliceStartSafe(base, room).replace(/[. ]+$/g, "");
@@ -97,6 +99,50 @@ export function projectNameWithSuffix(projectName: string, suffix: string) {
   }
   const fallback = sliceStartSafe("layerling design", room).replace(/[. ]+$/g, "");
   return `${head || fallback}${tail}`;
+}
+
+/**
+ * The file name both servers (`route.ts` and `store.php`) write an export under: strips path separators, leading dots
+ * and whitespace, truncates the stem to 115 Unicode characters, and neutralizes page/script endings.
+ */
+export function serverExportFileName(requestedName: string): string {
+  const match = /\.([a-z0-9]+)$/i.exec(requestedName);
+  if (!match) return requestedName;
+  const extension = match[1].toLowerCase();
+  const rawStem = requestedName.slice(0, -(extension.length + 1));
+  const base = rawStem.slice(Math.max(rawStem.lastIndexOf("/"), rawStem.lastIndexOf("\\")) + 1);
+  const cleaned = base
+    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_")
+    .replace(/\s+/g, " ")
+    .replace(/^[.\s]+/, "")
+    .trim();
+  const cut = Array.from(cleaned).slice(0, SERVER_EXPORT_STEM_LENGTH).join("").trimEnd();
+  const stem = cut.replace(/\.(?=(?:s?html?|ph(?:p[0-9]*|ps|tml?|t|ar))(?:\.|$))/gi, "_") || "Untitled export";
+  return `${stem}.${extension}`;
+}
+
+/**
+ * Plate base name for "One file per plate" sent to the server (Audit gp35-49): stays within the 115-character stem
+ * limit shared by `route.ts` and `store.php` before appending the plate suffix, and disambiguates if two plates would
+ * otherwise normalize to the same server file name.
+ */
+export function distinctServerPlateBaseName(
+  baseName: string,
+  plateLabel: string,
+  format: ProjectExportFormat,
+  taken: Set<string>,
+): string {
+  const pick = (suffix: string) => {
+    const base = projectNameWithSuffix(baseName, suffix, SERVER_EXPORT_STEM_LENGTH);
+    const key = serverExportFileName(projectExportFileName(base, format)).toLowerCase();
+    return { base, key };
+  };
+  let candidate = pick(` - ${plateLabel}`);
+  for (let n = 2; taken.has(candidate.key); n += 1) {
+    candidate = pick(` - ${plateLabel} (${n})`);
+  }
+  taken.add(candidate.key);
+  return candidate.base;
 }
 
 /**

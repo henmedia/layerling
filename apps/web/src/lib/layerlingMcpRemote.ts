@@ -35,7 +35,10 @@ export function mcpRemoteSettings(env: Environment = process.env): McpRemoteSett
     token,
     allowedHosts: (env.LAYERLING_MCP_ALLOWED_HOSTS ?? "")
       .split(",")
-      .map((host) => hostOnly(host.trim()))
+      .map((host) => {
+        const trimmed = host.trim();
+        return hostOnly(readHost(trimmed) ?? trimmed);
+      })
       .filter(Boolean),
   };
 }
@@ -81,6 +84,19 @@ export function requestedHost(request: Request) {
   return forwarded || request.headers.get("host") || new URL(request.url).host;
 }
 
+/**
+ * The host as a browser reads it, or null when it is more than a host and a port. A page may write the forwarded host
+ * itself: ":@other.example" and "other%2eexample" name another site, and did not look like one before they were read.
+ */
+function readHost(host: string) {
+  if (/[@/\\?#]/.test(host)) return null;
+  try {
+    return new URL(`http://${host}`).hostname;
+  } catch {
+    return null;
+  }
+}
+
 function digest(value: string) {
   return createHash("sha256").update(value).digest();
 }
@@ -122,7 +138,8 @@ export function authorizeRemoteRequest(request: Request, role: McpRole, settings
   }
 
   const host = requestedHost(request);
-  const hostAllowed = isPrivateStyleHost(host) || settings.allowedHosts.includes(hostOnly(host));
+  const hostName = readHost(host);
+  const hostAllowed = hostName !== null && (isPrivateStyleHost(hostName) || settings.allowedHosts.includes(hostOnly(hostName)));
   if (!hostAllowed) {
     return { ok: false, status: 403, error: "layerling MCP does not accept this host name. Add it to LAYERLING_MCP_ALLOWED_HOSTS." };
   }
