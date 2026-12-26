@@ -196,6 +196,8 @@ import { lidPreviewBounds, syncLidPreviewOverlay, syncStretchPreviewOverlay, typ
 import { EMPTY_PROTRACTOR, pickProtractorFace, protractorPointCount, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, pruneProtractorModel, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
 import { tapeAttachmentFromWorld, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, pickTapeSelectionFirst, tapeArcCentres, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, tapeElementOf, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
 export type { LayFlatPick } from "@/components/workplane/viewportPicking";
+import { companionItems, liftedPatches, movingItems, slidPatches, transformDragItem, turnedPatches, typedTurnCompanions } from "@/components/workplane/transformPatches";
+import { hiddenCompanions } from "@/lib/hiddenSelection";
 import { MIN_ELEVATION, MAX_ELEVATION, bulgeHandlePatch, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, heightDragHasNewHeight, heightPatchesKeepingCenter, heightResizeLandedFaceY, patchKeepingFaceAcrossHeight, snapResizeSides, snapValue, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchKeepingWorldCenterWhenResized, diameterKeepsAxis, turnedLengthKeepingBottom, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleSelectionItems, resizeKeepingProportionsFromHeight } from "./workplane/viewportResize";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
@@ -2137,7 +2139,7 @@ function moveDimensionAnchorForCamera(state: ThreeState, frame: SelectionFrame) 
  */
 function liftMoveDimensionSession(
   state: ThreeState,
-  transform: { selectionFrame: SelectionFrame; items: Array<{ id: string; startShape: WorkplaneShape; startCenter: THREE.Vector3 }> },
+  transform: Pick<TransformDragState, "selectionFrame" | "items" | "companions">,
   axis: THREE.Vector3,
 ): MoveDimensionSession {
   const frame = transform.selectionFrame;
@@ -2157,7 +2159,7 @@ function liftMoveDimensionSession(
       axis: { x: axis.x, y: axis.y, z: axis.z },
       delta: 0,
       side: { x: frame.center.x, y: start.y, z: frame.center.z },
-      items: transform.items.map((item) => ({
+      items: movingItems(transform).map((item) => ({
         id: item.id,
         centerX: item.startCenter.x,
         centerY: item.startCenter.y,
@@ -2930,7 +2932,7 @@ export function WorkplaneViewport({
   const rulerDimensionEditedRef = useRef(false);
   const [rulerDuplicatePreview, setRulerDuplicatePreview] = useState<{ x: number; y: number; label: string } | null>(null);
   const [rulerDuplicateEditing, setRulerDuplicateEditing] = useState<{ rulerId: string; shapeId: string; baseAlong: number; x: number; y: number; value: string } | null>(null);
-  const [rulerCoordinateEditing, setRulerCoordinateEditing] = useState<{ rulerId: string; shapeIds: string[]; axis: "x" | "z" | "elevation"; x: number; y: number; value: string } | null>(null);
+  const [rulerCoordinateEditing, setRulerCoordinateEditing] = useState<{ rulerId: string; shapeIds: string[]; alongIds: string[]; axis: "x" | "z" | "elevation"; x: number; y: number; value: string } | null>(null);
   const rulerCoordinateEditedRef = useRef(false);
   const [tapeLengthEditing, setTapeLengthEditing] = useState<{ segmentId: string; x: number; y: number; length: string; axes: Array<{ axis: TapeAxis; text: string }> } | null>(null);
   const [noteOverlay, setNoteOverlay] = useState<NoteOverlayState | null>(null);
@@ -4156,7 +4158,7 @@ export function WorkplaneViewport({
           if (!frame) return;
           const session = liftMoveDimensionSession(
             state,
-            { selectionFrame: frame, items: starts.map((entry) => ({ id: entry.id, startShape: entry, startCenter: shapeCenter(entry) })) },
+            { selectionFrame: frame, items: starts.map(transformDragItem) },
             axis,
           );
           session.active = false;
@@ -7051,12 +7053,8 @@ export function WorkplaneViewport({
         items: frame.ids
           .map((id) => shapesRef.current.find((entry) => entry.id === id))
           .filter((entry): entry is WorkplaneShape => Boolean(entry))
-          .map((entry) => ({
-            id: entry.id,
-            startShape: { ...entry },
-            startCenter: shapeCenter(entry),
-            startQuaternion: quaternionForShape(entry),
-          })),
+          .map(transformDragItem),
+        companions: companionItems(shapesRef.current, ids),
         selectionFrame: frame,
         startScreenAngle: rotationCenter ? screenAngle(localClientX, localClientY, rotationCenter) : 0,
         startClientX: event.clientX,
@@ -7118,10 +7116,7 @@ export function WorkplaneViewport({
           planeY: anchor.y,
           deltaX: 0,
           deltaZ: 0,
-          items: frame.ids.flatMap((id) => {
-            const entry = shapesRef.current.find((candidate) => candidate.id === id);
-            return entry ? [{ id, startX: entry.x, startZ: entry.z }] : [];
-          }),
+          items: movingItems(transformRef.current).map(({ id, startShape }) => ({ id, startX: startShape.x, startZ: startShape.z })),
         };
       }
       if (state) {
@@ -7513,20 +7508,9 @@ export function WorkplaneViewport({
         }
         // The wheel's fine steps go on top of the grid and the height snap.
         delta += nudge;
-        let liftElevationClamped = false;
-        updateShapeBatch(transform.items.map((item, index) => {
-          const nextCenter = item.startCenter.clone().addScaledVector(axis, delta);
-          const rawElevation = nextCenter.y - item.startShape.height / 2;
-          const clampedElevation = clamp(rawElevation, MIN_ELEVATION, MAX_ELEVATION);
-          if (Math.abs(clampedElevation - rawElevation) > 1e-6) liftElevationClamped = true;
-          const place = {
-            x: cleanNearZero(nextCenter.x, 0.0005),
-            z: cleanNearZero(nextCenter.z, 0.0005),
-            elevation: cleanNearZero(clampedElevation, 0.0005),
-          };
-          if (index === 0 && transform.duplicate) transform.duplicate.last = place;
-          return { id: item.id, patch: place };
-        }));
+        const { changes, clamped: liftElevationClamped } = liftedPatches(transform, axis, delta);
+        if (transform.duplicate) transform.duplicate.last = changes[0]?.patch;
+        updateShapeBatch(changes);
         if (state && !transform.alongShape && Math.abs(axis.y) > 0.999 && (workspaceRef.current.objectSnap || transform.liftHeightSnap)) {
           const landed = workspaceRef.current.objectSnap && liftSnapped && Math.abs(nudge) < 1e-6 && !liftElevationClamped;
           syncHeightSnapGuides(state, landed && detailRef.current.snapGuides ? liftGuides : [], workspaceRef.current.snapHighlight);
@@ -7589,19 +7573,11 @@ export function WorkplaneViewport({
           syncObjectSnapGuides(state, detailRef.current.snapGuides ? guides : [], snap.guideY + 0.06, undefined, workspaceRef.current.snapHighlight);
         }
         delta += nudge;
-        // On a flat workplane the height is not touched, so it does not pick up a rounding rest.
-        const rises = Math.abs(axis.y) > 1e-9;
-        updateShapeBatch(transform.items.map((item, index) => {
-          const nextCenter = item.startCenter.clone().addScaledVector(axis, delta);
-          const elevation = rises
-            ? cleanNearZero(clamp(nextCenter.y - item.startShape.height / 2, MIN_ELEVATION, MAX_ELEVATION), 0.0005)
-            : undefined;
-          const place = { x: cleanNearZero(nextCenter.x, 0.0005), z: cleanNearZero(nextCenter.z, 0.0005) };
-          if (index === 0 && transform.duplicate) {
-            transform.duplicate.last = { ...place, elevation: elevation ?? item.startShape.elevation ?? 0 };
-          }
-          return { id: item.id, patch: elevation === undefined ? place : { ...place, elevation } };
-        }));
+        const changes = slidPatches(transform, axis, delta);
+        if (transform.duplicate) {
+          transform.duplicate.last = { ...changes[0].patch, elevation: changes[0].patch.elevation ?? transform.items[0].startShape.elevation ?? 0 };
+        }
+        updateShapeBatch(changes);
         const session = moveDimensionSessionRef.current;
         if (state && session && !session.lift && !session.keyboard) {
           session.deltaX = axis.x * delta;
@@ -7744,28 +7720,10 @@ export function WorkplaneViewport({
         });
       }
       if (transform.duplicate && Math.abs(delta) <= 0.0005) transform.duplicate.rotated = undefined;
-      updateShapeBatch(transform.items.map((item) => {
-        const nextQuaternion = rotationDelta.clone().multiply(item.startQuaternion);
-        const patch: Partial<WorkplaneShape> = rotationPatchFromQuaternion(nextQuaternion);
-        if (transform.customPivot) {
-          // Around a chosen pivot the point is precision: snapping the centre
-          // to the grid would pull the pipe end off the axis it was set on.
-          const nextCenter = pivot.clone().add(item.startCenter.clone().sub(pivot).applyQuaternion(rotationDelta));
-          patch.x = nextCenter.x;
-          patch.z = nextCenter.z;
-          patch.elevation = nextCenter.y - item.startShape.height / 2;
-        } else if (transform.items.length > 1) {
-          const nextCenter = pivot.clone().add(item.startCenter.clone().sub(pivot).applyQuaternion(rotationDelta));
-          // A group turns rigidly (#763): no grid snap and no workplane limit on the
-          // centres, or the bodies near the edge stop while the rest keep going.
-          patch.x = nextCenter.x;
-          patch.z = nextCenter.z;
-          patch.elevation = clamp(nextCenter.y - item.startShape.height / 2, MIN_ELEVATION, MAX_ELEVATION);
-        }
-        // A turn that ends back at 0° makes no copy, as a body drag that ends where it began (#2403).
-        if (transform.duplicate && Math.abs(delta) > 0.0005) (transform.duplicate.rotated ??= {})[item.id] = patch;
-        return { id: item.id, patch };
-      }));
+      const changes = turnedPatches(transform, rotationDelta, pivot);
+      // A turn that ends back at 0° makes no copy, as a body drag that ends where it began (#2403).
+      if (transform.duplicate && Math.abs(delta) > 0.0005) transform.duplicate.rotated = Object.fromEntries(changes.map(({ id, patch }) => [id, patch]));
+      updateShapeBatch(changes);
       return true;
     },
     [onUpdateShape, toPlanePoint, toRawPlanePoint, updateShapeBatch],
@@ -7846,7 +7804,7 @@ export function WorkplaneViewport({
       // Without a turn left the shapes already stand as they began, so nothing is written back: a full write
       // would rebuild a sketch body or be refused on a locked shape.
       if (rotated && Object.keys(rotated).length > 0 && onDuplicateShapesRotated) {
-        onDuplicateShapesRotated(transform.items.map((item) => item.startShape), rotated);
+        onDuplicateShapesRotated(movingItems(transform).map((item) => item.startShape), rotated);
       }
       return;
     }
@@ -7858,16 +7816,16 @@ export function WorkplaneViewport({
     const delta = first && last
       ? { dx: last.x - first.startShape.x, dz: last.z - first.startShape.z, delevation: last.elevation - (first.startShape.elevation ?? 0) }
       : null;
-    const origins = Object.fromEntries(transform.items.map((item) => [
+    const origins = Object.fromEntries(movingItems(transform).map((item) => [
       item.id,
       { x: item.startShape.x, z: item.startShape.z, elevation: item.startShape.elevation ?? 0 },
     ]));
     if (delta && onDuplicateShapesMoved && (delta.dx !== 0 || delta.dz !== 0 || delta.delevation !== 0)) {
-      onDuplicateShapesMoved(transform.ids, delta, origins);
+      onDuplicateShapesMoved(movingItems(transform).map((item) => item.id), delta, origins);
       return;
     }
     // Back where it started: no copy, and the shapes stand where they were.
-    transform.items.forEach((item) => onUpdateShape(item.id, origins[item.id]));
+    movingItems(transform).forEach((item) => onUpdateShape(item.id, origins[item.id]));
   }, [clearMoveDimensions, onDuplicateShapesMoved, onDuplicateShapesRotated, onUpdateShape]);
 
   const finishTransform = useCallback((event: ReactPointerEvent<Element>) => {
@@ -7895,7 +7853,7 @@ export function WorkplaneViewport({
       return;
     }
     // A turn with Alt is made on the copies, which the editor bakes itself (#2403).
-    const bakeRotatedShapes = transform.kind === "rotate" && transform.hasMoved && !transform.duplicate ? transform.ids : [];
+    const bakeRotatedShapes = transform.kind === "rotate" && transform.hasMoved && !transform.duplicate ? movingItems(transform).map((item) => item.id) : [];
     settleTransformDuplicate(transform);
     if (transform.kind === "lift") {
       setPinnedMeasureKey(getElevationMeasureKey(transformOverlayRef.current));
@@ -8547,7 +8505,7 @@ export function WorkplaneViewport({
 
   // The angle the field at a rotation arrow opens with; a tick of the wheel counts on from it.
   const rotationEditBase = useCallback((axis: RotationAxis) => {
-    // Hidden bodies are not turned (see commitRotationEdit), so they do not count here either.
+    // The angle is that of what is seen; hidden bodies of the selection only go along (see commitRotationEdit).
     const visible = selectedIdsRef.current
       .map((id) => shapesRef.current.find((entry) => entry.id === id))
       .filter((entry): entry is WorkplaneShape => Boolean(entry && !entry.hidden));
@@ -8601,7 +8559,7 @@ export function WorkplaneViewport({
       const plate = workspaceRef.current.rotationArrowsOnPlate
         ? selectionFrameForShapes(shapesRef.current, selectedIdsRef.current, placementWorkplaneRef.current, true)
         : null;
-      // A hidden body picked in the object list is not turned, as at a drag of the arrow.
+      // The bodies the angle belongs to; a hidden one of the selection goes along, as at a drag of the arrow.
       const turned = selectedIdsRef.current.filter((id) => !shapesRef.current.find((entry) => entry.id === id)?.hidden);
       // The frame the arrows stand in: computed once, before the first body turns, so every body turns the same way.
       const frame = plate ? null : selectionFrameForShapes(shapesRef.current, selectedIdsRef.current, placementWorkplaneRef.current);
@@ -8650,9 +8608,21 @@ export function WorkplaneViewport({
         const delta = quaternionForShape({ ...shape, ...rotationPatch }).multiply(startQuaternion.clone().invert());
         onUpdateShape(id, { ...rotatedGeometryShapePatch(shape, delta, pivot), bakeTransform: true });
       };
+      const lone = turned.length === 1 ? shapesRef.current.find((entry) => entry.id === turned[0]) : undefined;
+      const change = plate ? value : typedTurnChange(value, lone ? typedTurnBase(lone, edit.axis, placementWorkplaneIsBase(placementWorkplaneRef.current)) : 0);
+      const alongTurn = drawn && change !== 0
+        ? typedTurnCompanions(
+            shapesRef.current,
+            selectedIdsRef.current,
+            turned,
+            new THREE.Quaternion().setFromAxisAngle(rotationAxisVectorForFrame(edit.handleKey, drawn), THREE.MathUtils.degToRad(change)),
+            pivot ?? (turned.length > 1 ? middle ?? drawn.center : null),
+          )
+        : [];
       onInteractionActiveChange?.(true);
       try {
         turned.forEach(turn);
+        alongTurn.forEach(({ id, patch }) => onUpdateShape(id, { ...patch, bakeTransform: true }));
       } finally {
         // Also where a turn fails, or the editor goes on as if something were still being dragged.
         onInteractionActiveChange?.(false);
@@ -9287,6 +9257,7 @@ export function WorkplaneViewport({
     setRulerCoordinateEditing({
       rulerId,
       shapeIds,
+      alongIds: selectedIdsRef.current,
       axis,
       x,
       y,
@@ -9330,7 +9301,9 @@ export function WorkplaneViewport({
     // Flaeche geht "entlang des Arms" auch nach oben oder unten (#105).
     const shift = cornerRulerShiftVector(frame, edit.axis, delta);
     onInteractionActiveChange?.(true);
-    moved.forEach((shape) => {
+    // Hidden bodies of the selection go along; the number counts to the visible ones only.
+    const along = hiddenCompanions(shapesRef.current, edit.alongIds).filter((entry) => !wanted.has(entry.id) && !isNonSolidShape(entry));
+    [...moved, ...along].forEach((shape) => {
       onUpdateShape(shape.id, {
         ...(Math.abs(shift.x) > 1e-9 ? { x: cleanNearZero(shape.x + shift.x, 0.0005) } : {}),
         ...(Math.abs(shift.z) > 1e-9 ? { z: cleanNearZero(shape.z + shift.z, 0.0005) } : {}),
@@ -10445,12 +10418,8 @@ export function WorkplaneViewport({
           items: frame.ids
             .map((id) => shapesRef.current.find((entry) => entry.id === id))
             .filter((entry): entry is WorkplaneShape => Boolean(entry))
-            .map((entry) => ({
-              id: entry.id,
-              startShape: { ...entry },
-              startCenter: shapeCenter(entry),
-              startQuaternion: quaternionForShape(entry),
-            })),
+            .map(transformDragItem),
+          companions: companionItems(shapesRef.current, selectedIdsRef.current),
           selectionFrame: frame,
           startScreenAngle: rotationCenter ? screenAngle(localClientX, localClientY, rotationCenter) : 0,
           startClientX: event.clientX,
@@ -11561,7 +11530,7 @@ export function WorkplaneViewport({
         if (transform.duplicate && transform.hasMoved) {
           // The shapes that are left stood in for the copies: back to where they began (#2403).
           clearMoveDimensions();
-          transform.items.forEach((item) => onUpdateShape(item.id, {
+          movingItems(transform).forEach((item) => onUpdateShape(item.id, {
             x: item.startShape.x, z: item.startShape.z, elevation: item.startShape.elevation,
             rotation: item.startShape.rotation, rotationX: item.startShape.rotationX, rotationZ: item.startShape.rotationZ,
           }));

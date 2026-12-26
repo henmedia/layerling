@@ -193,6 +193,8 @@ export type TransformDragState = {
   pointerId: number;
   startShape: WorkplaneShape;
   items: TransformDragItem[];
+  /** The hidden bodies of the selection: moved and turned along with `items`, but not measured. */
+  companions?: TransformDragItem[];
   selectionFrame: SelectionFrame;
   startScreenAngle: number;
   startClientX: number;
