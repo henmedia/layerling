@@ -22,7 +22,7 @@ import type { AlignAxis, AlignHandleStatus, AlignTarget, MeasurementAccuracy, Wo
 import { turnArrowVector } from "@/lib/geometryRotation";
 import { outwardFaceNormal } from "@/lib/layFlat";
 import { CORNER_SIGNS, DEFAULT_ROUNDED_BOX_CORNER_FILLET, DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, normalizeCornerFillets, normalizeEndFillets } from "@/lib/roundedBoxGeometry";
-import { spreadRotateArrows, withRotateArrowRooms } from "@/lib/rotateArrowSpacing";
+import { clearRotateArrowsOfSizeBoxes, spreadRotateArrows, withRotateArrowRooms } from "@/lib/rotateArrowSpacing";
 import { isParametricShapedCylinder, shapedBulgeDots } from "@/lib/shapedCylinder";
 import { narrowEndWidth, normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope, slopeEndHeight } from "@/lib/slopeAlong";
 import { JOINED_FACE_REACH, litFaceHolds, nearestFaceTriangle, planarFaceTriangles, type LitFace } from "@/lib/rotationPivot";
@@ -937,14 +937,39 @@ export function syncTransformOverlay(
       axisVector,
       (36 / screenPerWorld) * 0.6,
     );
-    return { key, className, x: arrow.x, y: arrow.y, arc: arrow.arc, heads: arrow.heads };
+    return { key, className, x: arrow.x, y: arrow.y, baseX: origin.x, baseY: origin.y, arc: arrow.arc, heads: arrow.heads };
   };
-  // On a thin body two of them would stand on each other: they keep apart (#2020).
-  const rotateHandles = rotationChromeVisible ? withRotateArrowRooms(spreadRotateArrows([
+  // Which mid-edge handle sits on the side of the shape currently facing the
+  // camera - same sign convention as showLowerHandles above, so always-visible
+  // dimension labels land on a readable, visible face. A selection of several bodies shows its
+  // box's marks too, as a group of them does (#1574).
+  const cameraView = state.camera.position.clone().sub(frame.center);
+  const widthMidHandleKey = cameraView.dot(xFootAxis) >= 0 ? "right-mid" : "left-mid";
+  const depthMidHandleKey = cameraView.dot(zFootAxis) >= 0 ? "near-mid" : "far-mid";
+  const alwaysVisibleDimensionKeys = dimensionsAlwaysVisible
+    ? alwaysVisibleDimensionKeysFor(isCircularFootprint, lift.elevation, { width: widthMidHandleKey, depth: depthMidHandleKey, height: heightHandleKey, lift: liftHandleKey })
+    : [];
+  // The sizes pinned on the lone selected body (Discussion #2458), or on the box round several (Discussion #2464), stay
+  // on screen, like the always-visible ones.
+  const pinnedAxes: PinnedSizeAxis[] = frame.singleShape && selectedIds.length === 1
+    ? pinnedSizesOf(frame.singleShape)
+    : selectedIds.length > 1 ? selectionPinnedAxes(shapes, selectedIds) : [];
+  const pinnedDimensionKeys = pinnedAxes
+    .filter((axis) => axis !== "inner" && !(isCircularFootprint && axis === "depth"))
+    .map((axis) => (axis === "width" ? widthMidHandleKey : axis === "depth" ? depthMidHandleKey : heightHandleKey));
+  const visibleSizeBoxes = [...new Set([...alwaysVisibleDimensionKeys, ...pinnedDimensionKeys])]
+    .flatMap((key) => (dimensionMarks[key] ?? []).filter((mark) => !mark.labelOnly))
+    .map((mark) => {
+      const leftHalf = Math.max(43, 15 + 7.4 * mark.label.length) / 2;
+      const rightExtent = mark.axis === "width" || mark.axis === "depth" || mark.axis === "height" ? pinShiftPx(mark.label) + 11 : leftHalf;
+      return { left: mark.labelX - leftHalf, right: mark.labelX + rightExtent, top: mark.labelY - 13, bottom: mark.labelY + 13 };
+    });
+  // On a thin body two of them would stand on each other: they keep apart (#2020), and clear covering size boxes.
+  const rotateHandles = rotationChromeVisible ? withRotateArrowRooms(spreadRotateArrows(clearRotateArrowsOfSizeBoxes([
     rotateLeftSource.visible ? rotateArrowHandle("rotate-left", "screen-left axis-x", turnX, xFaceCenter, sidePoint(rotationSides.x, turn.max.y), turnY) : null,
     rotateRightSource.visible ? rotateArrowHandle("rotate-right", "screen-right axis-y", turnZ, zFaceCenter, sidePoint(rotationSides.z, turn.max.y), turnY) : null,
     rotateBottomSource.visible ? rotateArrowHandle("rotate-bottom", "screen-bottom axis-z", turnY, yFaceCenter, sidePoint(rotationSides.y, turnFootprintY), turnX) : null,
-  ].filter((handle): handle is NonNullable<typeof handle> => Boolean(handle)))) : [];
+  ].filter((handle): handle is NonNullable<typeof handle> => Boolean(handle)), visibleSizeBoxes).map(({ key, className, x, y, arc, heads }) => ({ key, className, x, y, arc, heads })))) : [];
   // The X and Y arrows (Discussion #1434) stand round the point the lift arrow starts from. Each axis is measured against a
   // step across the view: one seen end on gets no arrow. Placed by what is in view (Discussion #2978) they need neither the
   // middle of the selection in front of the camera nor the camera outside its box, as the turn arrows do.
@@ -1002,25 +1027,6 @@ export function syncTransformOverlay(
     const place = handles[start]?.key === heightHandleKey && farHeightHandleKey === "bottom-height" ? start + 1 : start;
     handles.splice(place, 0, { key: farHeightHandleKey, className: "height-top axis-z height-far", kind: "height" as const, x: farHeightDrawn.x, y: farHeightDrawn.y, title: t("transform.height") });
   }
-
-  // Which mid-edge handle sits on the side of the shape currently facing the
-  // camera - same sign convention as showLowerHandles above, so always-visible
-  // dimension labels land on a readable, visible face. A selection of several bodies shows its
-  // box's marks too, as a group of them does (#1574).
-  const cameraView = state.camera.position.clone().sub(frame.center);
-  const widthMidHandleKey = cameraView.dot(xFootAxis) >= 0 ? "right-mid" : "left-mid";
-  const depthMidHandleKey = cameraView.dot(zFootAxis) >= 0 ? "near-mid" : "far-mid";
-  const alwaysVisibleDimensionKeys = dimensionsAlwaysVisible
-    ? alwaysVisibleDimensionKeysFor(isCircularFootprint, lift.elevation, { width: widthMidHandleKey, depth: depthMidHandleKey, height: heightHandleKey, lift: liftHandleKey })
-    : [];
-  // The sizes pinned on the lone selected body (Discussion #2458), or on the box round several (Discussion #2464), stay
-  // on screen, like the always-visible ones.
-  const pinnedAxes: PinnedSizeAxis[] = frame.singleShape && selectedIds.length === 1
-    ? pinnedSizesOf(frame.singleShape)
-    : selectedIds.length > 1 ? selectionPinnedAxes(shapes, selectedIds) : [];
-  const pinnedDimensionKeys = pinnedAxes
-    .filter((axis) => axis !== "inner" && !(isCircularFootprint && axis === "depth"))
-    .map((axis) => (axis === "width" ? widthMidHandleKey : axis === "depth" ? depthMidHandleKey : heightHandleKey));
 
   const next = {
     id: frame.ids.join("|"),
