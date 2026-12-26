@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { cutCableOf, holdsCutCable } from "@/lib/outlineOffset";
 import { normalizeTagCable, tagCableCircle, tagCableOutline, tagCableThickness } from "@/lib/tagCable";
@@ -77,6 +79,20 @@ describe("Audit gp35r-B: the section of an offset cable channel", () => {
     expect(growsPastItsCorners(old, [1, 1, 0.9, 1, 1, 1.1], 0, 5, 1)).toBe(true);
     // Away from the channel nothing is asked.
     expect(growsPastItsCorners(old, [1, 1, 1.1], 9, 5, 1)).toBe(false);
+  });
+
+  it("stands ready behind the kernel in the editor's Offset: a short limit, and taken where the kernel gives no body", () => {
+    const editor = readFileSync(join(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
+    const offset = editor.slice(editor.indexOf("const offsetShape = useCallback("), editor.indexOf("const deleteFacesShape = useCallback("));
+    const [ready, kernel, taken] = ["const cableTag = !sideways && holdsCutCable(source)", "await shellShape(source, distance", "keepPaint: copyRole !== \"hole\" }) ?? cableTag;"].map((part) => offset.indexOf(part));
+    expect(ready).toBeGreaterThan(0);
+    expect(kernel).toBeGreaterThan(ready);
+    expect(taken).toBeGreaterThan(kernel);
+    expect(offset).toContain("...(cableTag ? { limitMs: CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS } : {})");
+    expect(offset).toContain('cableTag !== null && error.message.includes("memory fault and reset")');
+    expect(editor).toContain("offset?.limitMs ?? cadModifierShellTimeoutMs(prepareTimeoutMs)");
+    const worker = readFileSync(join(process.cwd(), "apps/web/src/workers/cadModifier.worker.ts"), "utf8");
+    expect(worker).toContain("The CAD kernel hit a memory fault and reset.");
   });
 
   it("tells which bodies have a channel cut into them", () => {

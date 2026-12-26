@@ -163,6 +163,11 @@ describe("Audit gp35r-B: the offset of a name tag with a cable channel", () => {
     const group = (await joinParts(layers("Anna")))!;
     const grown = await offsetThroughOutlines(group, 0.5, false, "round", joinParts, { cable: true });
     expect(grown).not.toBeNull();
+    // Exact as a group is, by its parts: letters stay a text, the layer with the channel is a body of its own.
+    const parts = grown!.groupedShapes!;
+    expect(parts).toHaveLength(3);
+    expect(parts.filter((part) => part.kind !== "text")).toHaveLength(1);
+    expect(exactBody(parts.find((part) => part.kind !== "text")!).solids).toBe(1);
     const toOld = distanceTo(drawn(group));
     const gaps = drawn(grown!).flat().map(toOld);
     expect(Math.min(...gaps)).toBeGreaterThan(0.48);

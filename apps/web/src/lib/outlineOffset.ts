@@ -66,6 +66,8 @@ export type OutlineOffsetPlan = {
   /** The same outline extruded by the 2D kernel, from 0 to `height`, y up. */
   positions: Float32Array;
   indices: Uint32Array;
+  /** The area of the outline; with a channel the body holds less than that times its height. */
+  area: number;
   volume: number;
   /** The channel of a name tag, to be cut along the outline pulled up. */
   cable?: CableCut;
@@ -267,7 +269,7 @@ export function outlineOffsetPlan(runtime: ManifoldToplevel, shape: WorkplaneSha
       const old = Float64Array.from(before.faces.flatMap((face) => face.flatMap((index) => [before.vertices[index][0], before.vertices[index][1] - top.low + distance, before.vertices[index][2]])));
       if (growsPastItsCorners(old, positions, cable.z, tagCableCircle(channel).radius + distance, (edges === "sharp" ? SHARP_REACH : ROUND_REACH) * distance)) return null;
     }
-    return { profile, positions, indices, volume: cable ? solid.volume() : area * height, ...(cable ? { cable } : {}), bounds: { minX: min[0], maxX: max[0], minZ: min[1], maxZ: max[1] }, height, middle: (top.low + top.high) / 2, turn };
+    return { profile, positions, indices, area, volume: cable ? solid.volume() : area * height, ...(cable ? { cable } : {}), bounds: { minX: min[0], maxX: max[0], minZ: min[1], maxZ: max[1] }, height, middle: (top.low + top.high) / 2, turn };
   } catch (error) {
     if (noteManifoldFault(error)) throw error;
     return null;
