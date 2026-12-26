@@ -544,7 +544,7 @@ function insideRingRows(point: TracePoint, ring: readonly TracePoint[], rows: Ri
  * is (`source`), and its key names it by where it lies, so a hole keeps its key while the threshold moves
  * it a little. `offset` is added to the depth (the object's holes lie in it).
  */
-function contoursFromRings(rings: TracePoint[][], sourceAt: (depth: number) => TraceSource, offset = 0): Contour[] {
+function contoursFromRings(rings: TracePoint[][], sourceAt: (depth: number) => TraceSource, offset = 0, split?: readonly boolean[]): Contour[] {
   const areas = rings.map((ring) => ringArea(ring));
   const boxes = rings.map((ring) => {
     let minX = Number.POSITIVE_INFINITY;
@@ -564,33 +564,35 @@ function contoursFromRings(rings: TracePoint[][], sourceAt: (depth: number) => T
   const queryCounts = new Int32Array(rings.length);
   const keys = new Set<string>();
   return rings.map((ring, index): Contour => {
+    const box = boxes[index];
+    const centre = { x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 };
+    const inner = innerPoint(ring, centre);
     // How many larger outlines this one lies in: even for an outline, odd for a hole.
-    const probe = ring[0];
+    // Split rings start at their pinch corner, which lies on another piece's outline, so probe strictly inside.
+    const probe = split?.[index] ? inner : ring[0];
     let depth = 0;
     for (let otherIndex = 0; otherIndex < rings.length; otherIndex += 1) {
       if (otherIndex === index || areas[otherIndex] <= areas[index]) continue;
-      const box = boxes[otherIndex];
-      if (probe.x < box.minX || probe.x > box.maxX || probe.y < box.minY || probe.y > box.maxY) continue;
+      const otherBox = boxes[otherIndex];
+      if (probe.x < otherBox.minX || probe.x > otherBox.maxX || probe.y < otherBox.minY || probe.y > otherBox.maxY) continue;
       const other = rings[otherIndex];
       let rows = rowIndices[otherIndex];
       if (rows === undefined && other.length >= 64) {
         queryCounts[otherIndex] += 1;
         if (queryCounts[otherIndex] >= 2) {
-          rows = ringRowsOf(other, box.minY, box.maxY);
+          rows = ringRowsOf(other, otherBox.minY, otherBox.maxY);
           rowIndices[otherIndex] = rows;
         }
       }
       if (rows ? insideRingRows(probe, other, rows) : inside(probe, other)) depth += 1;
     }
-    const box = boxes[index];
-    const centre = { x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 };
     const source = sourceAt(depth);
     let key = `${source === "hole" ? "h" : "o"}:${Math.round(centre.x / 6)}:${Math.round(centre.y / 6)}`;
     for (let count = 2; keys.has(key); count += 1) key = `${key.split("#")[0]}#${count}`;
     keys.add(key);
     // Steps of a pixel, but at least 16 round a small outline.
     const step = Math.min(1, perimeter(ring) / 16);
-    return { samples: resampled(ring, step), area: areas[index], depth: depth + offset, key, source, centre, inner: innerPoint(ring, centre) };
+    return { samples: resampled(ring, step), area: areas[index], depth: depth + offset, key, source, centre, inner };
   });
 }
 
@@ -696,10 +698,20 @@ function madeByCut(contour: Contour, cover: Float32Array | null, picture: Prepar
 }
 
 /** Marching-squares rings split at any pinched corners, with zero-area degenerate stubs (such as 1px stems) dropped. */
-function simpleFieldRings(field: Float32Array, width: number, height: number, threshold: number) {
-  return fieldRings(field, width, height, threshold)
-    .flatMap((ring) => pinchedApart(ring))
-    .filter((ring) => ring.length >= 3 && ringArea(ring) > 1e-9);
+function simpleFieldRings(field: Float32Array, width: number, height: number, threshold: number): { rings: TracePoint[][]; split: boolean[] } {
+  const rings: TracePoint[][] = [];
+  const split: boolean[] = [];
+  for (const raw of fieldRings(field, width, height, threshold)) {
+    const pieces = pinchedApart(raw);
+    const fromSplit = pieces.length > 1;
+    for (const piece of pieces) {
+      if (piece.length >= 3 && ringArea(piece) > 1e-9) {
+        rings.push(piece);
+        split.push(fromSplit);
+      }
+    }
+  }
+  return { rings, split };
 }
 
 /**
@@ -723,16 +735,19 @@ function contoursFor(picture: PreparedPicture, part: TracePart, threshold: numbe
   if (part === "object") {
     const fields = objectFields(picture, level, cover, covers.add);
     // Only a cut makes a hole in the object's own field.
-    outlines = contoursFromRings(simpleFieldRings(fields.object, width + 2, height + 2, 0.5), (depth) => (depth % 2 === 1 ? "cut" : "outline"))
+    const objectRings = simpleFieldRings(fields.object, width + 2, height + 2, 0.5);
+    outlines = contoursFromRings(objectRings.rings, (depth) => (depth % 2 === 1 ? "cut" : "outline"), 0, objectRings.split)
       .map((contour) => (contour.source === "cut" ? { ...contour, key: `c:${contour.key.slice(2)}` } : contour));
     // The holes' own lines: an outline round a patch of background, or (inside it) round an island of the object again.
-    holes = contoursFromRings(simpleFieldRings(fields.holes, width + 2, height + 2, 0.5), (depth) => (depth % 2 === 0 ? "hole" : "outline"), 1);
+    const holeRings = simpleFieldRings(fields.holes, width + 2, height + 2, 0.5);
+    holes = contoursFromRings(holeRings.rings, (depth) => (depth % 2 === 0 ? "hole" : "outline"), 1, holeRings.split);
   } else {
     // The lasso's shape is what it took in, and nothing of the picture's own.
     const plain = part === "lasso" ? new Float32Array((width + 2) * (height + 2)) : picture.fields[part] ?? (picture.fields[part] = shapeField(picture.pixels, part));
     const taken = covers.add ? addedField(plain, covers.add, width, height, level) : plain;
     const field = cover ? cutField(taken, cover, width, height) : taken;
-    const all = contoursFromRings(simpleFieldRings(field, width + 2, height + 2, level), (depth) => (depth % 2 === 1 ? "hole" : "outline")).map(asCut);
+    const fieldResult = simpleFieldRings(field, width + 2, height + 2, level);
+    const all = contoursFromRings(fieldResult.rings, (depth) => (depth % 2 === 1 ? "hole" : "outline"), 0, fieldResult.split).map(asCut);
     outlines = all.filter((contour) => contour.depth === 0 || contour.source === "cut");
     holes = all.filter((contour) => contour.depth > 0 && contour.source !== "cut");
   }
@@ -838,7 +853,7 @@ function areaContour(picture: PreparedPicture, area: TraceArea, tolerance: numbe
       for (let y = 0; y < height; y += 1) {
         for (let x = 0; x < width; x += 1) if (inArea[y * width + x]) field[(y + 1) * gridWidth + x + 1] = 1;
       }
-      const rings = simpleFieldRings(softened(field, gridWidth, height + 2), gridWidth, height + 2, 0.5);
+      const rings = simpleFieldRings(softened(field, gridWidth, height + 2), gridWidth, height + 2, 0.5).rings;
       const outer = contoursFromRings(rings, () => "area").filter((entry) => entry.depth === 0).sort((a, b) => b.area - a.area)[0];
       if (outer) contour = { ...outer, depth: 1, key: `a:${area.id}`, source: "area" };
     }
