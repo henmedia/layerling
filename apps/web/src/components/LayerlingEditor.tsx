@@ -4485,6 +4485,8 @@ export function LayerlingEditor({
   };
   const historyIndexRef = useRef(historyIndex);
   const historyRef = useRef(history);
+  /** Bumped on Undo, Redo, history jump, project load/reload, or clearHistory so in-flight async writes never land on a different history branch. */
+  const historyJumpRef = useRef(0);
   // What undo and redo would take back or bring again, named on their buttons (#1023). Worked out when the
   // pointer comes onto them, not at every step: reading a step compares the two states.
   const [undoRedoHints, setUndoRedoHints] = useState<{ history: EditorHistoryEntry[]; index: number; language: ReturnType<typeof getLanguage>; undo: string | null; redo: string | null } | null>(null);
@@ -9528,6 +9530,7 @@ export function LayerlingEditor({
     owedToPageRef.current = false;
     historyRef.current = hydratedHistory.entries;
     historyIndexRef.current = hydratedHistory.index;
+    historyJumpRef.current += 1;
     setShapes(incoming);
     setNotes(incomingNotes);
     setSelectedIds([]);
@@ -10614,6 +10617,7 @@ export function LayerlingEditor({
     // A workplane that comes back or goes away is a step of its own - say so (#246).
     const workplaneChanged = placementWorkplaneFingerprint(resolved.placementWorkplane) !== placementWorkplaneFingerprint(placementWorkplaneRef.current);
     historyIndexRef.current = resolved.index;
+    historyJumpRef.current += 1;
     keyRunRef.current = null;
     shapesRef.current = resolved.shapes;
     selectedIdsRef.current = resolved.selectedIds;
@@ -20353,53 +20357,92 @@ export function LayerlingEditor({
   }, [commitShapes, rebuildGroupFromParts]);
 
   /** A blend built again over another width, or more or less finely, as one step. */
-  const setBlendNow = useCallback(async (blendId: string, options: BlendBuildOptions, chain?: { projectId: string | null; fingerprint: string; stopped: boolean }): Promise<{ ok: true; blend: WorkplaneShape } | { ok: false; message: string }> => {
+  const setBlendNow = useCallback(async (blendId: string, options: BlendBuildOptions, chain?: { projectId: string | null; historyJump: number; fingerprint: string | null; stopped: boolean; last: Promise<unknown> }): Promise<{ ok: true; blend: WorkplaneShape } | { ok: false; message: string }> => {
     const fail = (message: string) => {
-      setNotice(message, true);
+      if (!geometryAbortRef.current?.signal.aborted) setNotice(message, true);
       return { ok: false as const, message };
+    };
+    const bodyFingerprint = (id: string) => {
+      const candidate = shapesRef.current.find((shape) => shape.id === id);
+      return candidate ? projectShapesFingerprint([candidate]) : null;
     };
     const blend = shapesRef.current.find((shape) => shape.id === blendId);
     if (!blend || blend.groupOperation !== "blend" || !blend.groupedShapes?.length) return fail(t("status.blendNeedsShapes"));
     if (bodyLocked(blend)) return fail(bodyLockRefusalMessage([blend]));
     const asked = canonicalizeShape({ ...blend, blendRadius: options.radius === undefined ? blend.blendRadius : options.radius / blendStretch(blend), blendDetail: options.detail ?? blend.blendDetail });
-    const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
+    const radiusSame = options.radius === undefined
+      || (blend.blendRadius !== undefined && Math.abs((asked.blendRadius ?? 0) - blend.blendRadius) < 1e-6)
+      || (drawnBlendRadius(blend) !== undefined && drawnBlendRadius(asked) === drawnBlendRadius(blend));
+    if (radiusSame && (asked.blendDetail ?? "medium") === (blend.blendDetail ?? "medium")) return { ok: true, blend };
+    const sourceFingerprint = projectShapesFingerprint([blend]);
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("status.blending"), true);
     const result = await rebuildGroupFromParts(asked, restoreGroupedChildren(blend.hidden ? { ...blend, hidden: false } : blend));
-    if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
+    if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) {
       if (chain) chain.stopped = true;
-      return geometryAbortRef.current?.signal.aborted ? { ok: false as const, message: t("status.blendChanged") } : fail(t("status.blendChanged"));
+      return { ok: false as const, message: t("status.blendChanged") };
+    }
+    if (historyViewStateRef.current) {
+      if (chain) chain.stopped = true;
+      return fail(t("status.historyViewBlocksEdits"));
+    }
+    if (sketchActiveRef.current || historyJumpRef.current !== sourceHistoryJump || bodyFingerprint(blendId) !== sourceFingerprint) {
+      if (chain) chain.stopped = true;
+      return fail(t("status.blendChanged"));
     }
     if (!result.group) return fail(result.failure);
     const rebuilt = result.group;
     if (!commitShapes(shapesRef.current.map((shape) => (shape.id === blendId ? rebuilt : shape)), blendId, t("status.blendSet", { size: statusLength(rebuilt.blendRadius ?? 0, workspaceSettingsRef.current) }))) {
       return fail(commitRefusalRef.current ?? t("status.blendChanged"));
     }
-    if (chain) chain.fingerprint = projectShapesFingerprint(shapesRef.current);
+    if (chain) chain.fingerprint = bodyFingerprint(blendId);
     return { ok: true, blend: rebuilt };
   }, [commitShapes, rebuildGroupFromParts]);
   const blendRunRef = useRef<Promise<unknown>>(Promise.resolve());
-  const blendChainRef = useRef<{ projectId: string | null; fingerprint: string; stopped: boolean } | null>(null);
+  const blendChainRef = useRef(new Map<string, { projectId: string | null; historyJump: number; fingerprint: string | null; stopped: boolean; last: Promise<unknown> }>());
   const setBlend = useCallback((blendId: string, options: BlendBuildOptions) => {
     const projectId = projectInfoRef.current.projectId;
-    const fingerprint = projectShapesFingerprint(shapesRef.current);
-    const active = blendChainRef.current;
-    // A second change asked for before the first commits joins the same run; a change after Undo, Delete or another design starts a fresh one.
-    const chain = active && !active.stopped && active.projectId === projectId && active.fingerprint === fingerprint
-      ? active
-      : (active && (active.stopped = true), blendChainRef.current = { projectId, fingerprint, stopped: false });
+    const historyJump = historyJumpRef.current;
+    const bodyFingerprint = (id: string) => {
+      const candidate = shapesRef.current.find((shape) => shape.id === id);
+      return candidate ? projectShapesFingerprint([candidate]) : null;
+    };
+    const fingerprint = bodyFingerprint(blendId);
+    const active = blendChainRef.current.get(blendId);
+    // A second change on this blend asked for before the first commits joins the same run even while another body moves;
+    // a change after Undo, Delete, editing this blend or another design starts a fresh one.
+    let chain: { projectId: string | null; historyJump: number; fingerprint: string | null; stopped: boolean; last: Promise<unknown> };
+    if (active && !active.stopped && active.projectId === projectId && active.historyJump === historyJump && active.fingerprint === fingerprint) {
+      chain = active;
+    } else {
+      if (active) active.stopped = true;
+      chain = { projectId, historyJump, fingerprint, stopped: false, last: Promise.resolve() };
+      blendChainRef.current.set(blendId, chain);
+    }
     // One change after the other, as with the holes of a group: asked for while the first was still worked out, the second was refused.
     const run = blendRunRef.current.then(() => {
-      if (chain.stopped || geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== chain.projectId || projectShapesFingerprint(shapesRef.current) !== chain.fingerprint) {
+      if (chain.stopped || geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== chain.projectId) {
         chain.stopped = true;
+        return { ok: false as const, message: t("status.blendChanged") };
+      }
+      if (historyViewStateRef.current) {
+        chain.stopped = true;
+        setNotice(t("status.historyViewBlocksEdits"), true);
+        return { ok: false as const, message: t("status.historyViewBlocksEdits") };
+      }
+      if (sketchActiveRef.current || historyJumpRef.current !== chain.historyJump || bodyFingerprint(blendId) !== chain.fingerprint) {
+        chain.stopped = true;
+        setNotice(t("status.blendChanged"), true);
         return { ok: false as const, message: t("status.blendChanged") };
       }
       return setBlendNow(blendId, options, chain);
     });
     const settled = run.catch(() => undefined);
+    chain.last = settled;
     blendRunRef.current = settled;
     void settled.then(() => {
-      if (blendRunRef.current === settled && blendChainRef.current === chain) blendChainRef.current = null;
+      if (chain.last === settled && blendChainRef.current.get(blendId) === chain) blendChainRef.current.delete(blendId);
     });
     return run;
   }, [setBlendNow]);
@@ -22898,6 +22941,7 @@ export function LayerlingEditor({
     openGroupHistoryRef.current = openGroupsRef.current.length ? new Map([[entry.fingerprint, openGroupsRef.current]]) : new Map();
     historyRef.current = [entry];
     historyIndexRef.current = 0;
+    historyJumpRef.current += 1;
     lastHistoryChangeRef.current = null;
     keyRunRef.current = null;
     historyViewStateRef.current = null;
@@ -32916,7 +32960,7 @@ export function LayerlingEditor({
           onUpdatePins={updatePins}
           boxActions={boxActions}
           onCentreTextOnCircle={centreCurvedTextOnBody}
-          onBlendChange={(id, options) => void setBlend(id, options)}
+          onBlendChange={(id, options) => setBlend(id, options)}
           onHullKeepHolesChange={(id, keepHoles) => void setHullKeepHoles(id, keepHoles)}
           onGroupHoleDiameters={(id, change) => void setGroupHoleDiameters(id, change)}
           canSeparateParts={canSeparateSelectedParts || selectedIsSingleBundle}

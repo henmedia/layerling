@@ -20,7 +20,10 @@ function harness(rebuild: (asked: FakeShape) => Promise<{ group: FakeShape | nul
   const code = ts.transpileModule(snippet, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
 
   const shapesRef = { current: [] as FakeShape[] };
-  const projectInfoRef = { current: { projectId: "proj-1" } };
+  const projectInfoRef = { current: { projectId: "proj-1" as string | null } };
+  const historyJumpRef = { current: 0 };
+  const historyViewStateRef = { current: null as unknown };
+  const sketchActiveRef = { current: false };
   const geometryAbortRef = { current: new AbortController() };
   const workspaceSettingsRef = { current: {} };
   const commitRefusalRef = { current: null as string | null };
@@ -28,9 +31,9 @@ function harness(rebuild: (asked: FakeShape) => Promise<{ group: FakeShape | nul
   const commits: FakeShape[][] = [];
 
   const setBlend = new Function(
-    "useRef", "useCallback", "shapesRef", "projectInfoRef", "geometryAbortRef",
+    "useRef", "useCallback", "shapesRef", "projectInfoRef", "historyJumpRef", "historyViewStateRef", "sketchActiveRef", "geometryAbortRef",
     "workspaceSettingsRef", "commitRefusalRef", "setNotice", "t", "bodyLocked",
-    "bodyLockRefusalMessage", "canonicalizeShape", "blendStretch", "projectShapesFingerprint",
+    "bodyLockRefusalMessage", "canonicalizeShape", "blendStretch", "drawnBlendRadius", "projectShapesFingerprint",
     "rebuildGroupFromParts", "restoreGroupedChildren", "commitShapes", "statusLength",
     code,
   )(
@@ -38,6 +41,9 @@ function harness(rebuild: (asked: FakeShape) => Promise<{ group: FakeShape | nul
     (callback: unknown) => callback,
     shapesRef,
     projectInfoRef,
+    historyJumpRef,
+    historyViewStateRef,
+    sketchActiveRef,
     geometryAbortRef,
     workspaceSettingsRef,
     commitRefusalRef,
@@ -47,6 +53,7 @@ function harness(rebuild: (asked: FakeShape) => Promise<{ group: FakeShape | nul
     () => "locked",
     (shape: FakeShape) => ({ ...shape }),
     () => 1,
+    (shape: FakeShape) => shape.blendRadius,
     (shapes: FakeShape[]) => JSON.stringify(shapes),
     (asked: FakeShape) => rebuild(asked),
     (shape: FakeShape) => shape.groupedShapes ?? [],
@@ -58,7 +65,7 @@ function harness(rebuild: (asked: FakeShape) => Promise<{ group: FakeShape | nul
     (n: number) => `${n} mm`,
   ) as (id: string, options: { radius?: number; detail?: string }) => Promise<{ ok: boolean; message?: string; blend?: FakeShape }>;
 
-  return { setBlend, shapesRef, projectInfoRef, geometryAbortRef, notices, commits };
+  return { setBlend, shapesRef, projectInfoRef, historyJumpRef, historyViewStateRef, sketchActiveRef, geometryAbortRef, notices, commits };
 }
 
 const makeBlend = (over: Partial<FakeShape> = {}): FakeShape => ({

@@ -9939,7 +9939,7 @@ export function ShapeInspector({
   /** A hull built again with its parts' holes kept open or filled (Discussion #1440). */
   onHullKeepHolesChange?: (keepHoles: boolean) => void;
   /** A blend built again over another width or more or less finely (Discussion #2166). */
-  onBlendChange?: (options: { radius?: number; detail?: BlendDetail }) => void;
+  onBlendChange?: (options: { radius?: number; detail?: BlendDetail }) => Promise<unknown> | void;
   /** The round holes of a group set to a new diameter, all or one (groupHoles.ts); built again by the editor. */
   onGroupHoleDiameters?: (change: GroupHoleChange) => void;
   canSeparateParts?: boolean;
@@ -16685,7 +16685,7 @@ export function BlendCard({ shape, workspace, disabled, onChange, onInteractionA
   shape: WorkplaneShape;
   workspace: WorkplaneWorkspaceSettings;
   disabled: boolean;
-  onChange: (options: { radius?: number; detail?: BlendDetail }) => void;
+  onChange: (options: { radius?: number; detail?: BlendDetail }) => Promise<unknown> | void;
   onInteractionActiveChange?: (active: boolean) => void;
 }) {
   useLanguage();
@@ -16693,13 +16693,16 @@ export function BlendCard({ shape, workspace, disabled, onChange, onInteractionA
   const pendingRef = useRef<number | null>(null);
   const draggingRef = useRef(false);
   const lastSentRef = useRef<number | null>(null);
+  const sendTokenRef = useRef(0);
   // A blend built while the slider is dragged on is not the one let go afterwards: only another body ends the drag.
   useEffect(() => {
+    sendTokenRef.current += 1;
     draggingRef.current = false;
     pendingRef.current = null;
     lastSentRef.current = null;
     setDraft(null);
   }, [shape.id]);
+  useEffect(() => () => { sendTokenRef.current += 1; }, []);
   useEffect(() => {
     if (!draggingRef.current) setDraft(null);
     if (drawnBlendRadius(shape) === lastSentRef.current) lastSentRef.current = null;
@@ -16709,8 +16712,16 @@ export function BlendCard({ shape, workspace, disabled, onChange, onInteractionA
     pendingRef.current = null;
     const current = drawnBlendRadius(shape);
     if (radius !== null && (radius !== current || (lastSentRef.current !== null && radius !== lastSentRef.current))) {
+      const token = ++sendTokenRef.current;
       lastSentRef.current = radius;
-      onChange({ radius });
+      const pending = onChange({ radius });
+      if (pending && typeof (pending as PromiseLike<unknown>).then === "function") {
+        void Promise.resolve(pending).finally(() => {
+          if (sendTokenRef.current !== token) return;
+          lastSentRef.current = null;
+          if (!draggingRef.current) setDraft(null);
+        });
+      }
     } else if (!draggingRef.current) {
       setDraft(null);
     }
