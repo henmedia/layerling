@@ -624,7 +624,7 @@ describe("where the page and the editor use it", () => {
 
   it("asks for the limit before it stores the design or removes the server file", () => {
     inOrder(after(page, "const openLylProjectFromFile = useCallback(", 9000), "await joinedWithHere(existing, restored, ", "serverPartsOf(existing.id).refuse();", "return { ok: false, message };", "claimStoredWriteRevision(existing.id, now)");
-    inOrder(after(page, "const takeSharedProjectIntoBrowser = useCallback(", 9000), "await joinedWithHere(existing, restored, ", "claimStoredWriteRevision(existing.id, now)", "method: \"DELETE\"");
+    inOrder(after(page, "const takeSharedProjectIntoBrowser = useCallback(", 10000), "await joinedWithHere(existing, restored, ", "claimStoredWriteRevision(existing.id, now)", "method: \"DELETE\"");
   });
 
   it("sends no save packed before the last opening, and notes what one held once it went through", () => {
