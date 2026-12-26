@@ -398,11 +398,11 @@ describe("the browser's Back leads from a design to the start page (gp35r-E)", (
       await openStartPage();
       since = real() - 2000;
       await openCard();
-      since = real() - 5000;
+      // The last click in the design falls into these seconds: the start page is laid beneath when they are over.
+      since = real() - 7500;
       await press();
       expect([inEditor(), added.mock.calls.length]).toEqual([true, 0]);
-      since = real() - 9000;
-      await press();
+      await until(() => added.mock.calls.length > 0, "the start page beneath");
       await press();
       expect([address(), added.mock.calls.length]).toEqual([`/?editor=1&project=${designs()[0].id}`, 1]);
     } finally {

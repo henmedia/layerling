@@ -1334,6 +1334,9 @@ async function orphanedProjectRecords(listedIds: string[]) {
 /** The card pictures read from their own database, so a list read again from localStorage gets them back. */
 const knownDesignThumbnails = new Map<string, string>();
 
+/** An earlier tab in the background answered up to 4.9 s after the start of this one (gp35r-E). */
+const TAB_MAY_CLOSE_MS = 8000;
+
 /** Deleted in this tab or another one; `here`: what this tab deleted, also where the browser had no room for the mark. */
 const isDesignDeleted = (here?: ReadonlySet<string>, marked?: ReadonlySet<string>) => (projectId: string) => (
   Boolean(here?.has(projectId)) || (marked ? marked.has(projectId) : isDesignMarkedDeleted(projectId))
@@ -2012,21 +2015,29 @@ export default function Home() {
   const leavingByBackRef = useRef(false);
   /** The strip about an earlier tab offers to close this one, which a browser allows only without a second entry. */
   const closeOfferedRef = useRef(false);
-  /** The offer is there or can still come: an earlier tab in the background answered up to 4.9 s after the start. */
-  const tabMayClose = () => closeOfferedRef.current || performance.now() < 8000;
+  /** The offer is there or can still come. */
+  const tabMayClose = () => closeOfferedRef.current || performance.now() < TAB_MAY_CLOSE_MS;
   const tellCloseOffered = useCallback((offered: boolean) => { closeOfferedRef.current = offered; }, []);
   /** Counts the designs opened, for whoever waits to see whether one did. */
   const editorsOpenedRef = useRef(0);
   const historyMovedRef = useRef(() => {});
   useEffect(() => {
     const moved = () => historyMovedRef.current();
+    let later: number | undefined;
     const firstInput = () => {
-      if (viewRef.current === "editor" && !(tabMayClose() && window.history.length === 1)) layStartBelow();
+      if (viewRef.current !== "editor") return;
+      if (!tabMayClose() || window.history.length > 1) layStartBelow();
+      // Pressed before it is known whether the offer comes: caught up with then.
+      else if (!closeOfferedRef.current) {
+        window.clearTimeout(later);
+        later = window.setTimeout(firstInput, Math.max(TAB_MAY_CLOSE_MS - performance.now(), 0) + 20);
+      }
     };
     window.addEventListener("popstate", moved);
     window.addEventListener("pointerdown", firstInput, true);
     window.addEventListener("keydown", firstInput, true);
     return () => {
+      window.clearTimeout(later);
       window.removeEventListener("popstate", moved);
       window.removeEventListener("pointerdown", firstInput, true);
       window.removeEventListener("keydown", firstInput, true);
