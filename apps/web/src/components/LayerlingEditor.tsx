@@ -16995,8 +16995,12 @@ export function LayerlingEditor({
 
   const toggleThreadInsert = useCallback((kind: "insert" | "magnet" = "insert") => {
     if (threadInsertTool) {
-      // The other of the two tools takes over the spot already picked.
-      if (threadInsertTool.kind !== kind && !threadInsertTool.busy) {
+      if (threadInsertTool.kind !== kind) {
+        if (threadInsertTool.busy) {
+          setNotice(t("threadInsert.status.otherTool"));
+          return;
+        }
+        // The other of the two tools takes over the spot already picked.
         // What was counted as made belongs to the other tool.
         setThreadInsertTool({ ...threadInsertTool, kind, made: undefined });
         if (!threadInsertTool.face) {
