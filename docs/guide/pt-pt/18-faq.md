@@ -66,7 +66,7 @@ Mais informações: [A janela de definições](chapter:view-and-workplane#a-jane
 
 Uma peça que vai entrar em muitos projetos guarda-se em {{ui:myShapes.title}}: seleciona-a, abre a biblioteca de formas e clica em {{ui:myShapes.saveSelection}}. Depois podes inseri-la em qualquer projeto com um clique ou arrastando-a. Se as peças selecionadas devem antes passar a ser um projeto próprio, para começar algo novo a partir delas, usa {{ui:newFromSelection.command}}; o projeto aberto fica como está.
 
-Mais informações: [Formas personalizadas](chapter:shapes#formas-personalizadas), [Novo desenho a partir da seleção](chapter:shapes#novo-desenho-a-partir-da-selecao)
+Mais informações: [Formas personalizadas](chapter:shapes#formas-personalizadas), [Novo projeto a partir da seleção](chapter:shapes#novo-projeto-a-partir-da-selecao)
 
 ### Como volto a um estado anterior?
 
@@ -532,7 +532,7 @@ Mais informações: [Roscas para impressão 3D](chapter:threads-and-mechanics#th
 
 O layerling não simula movimentos, articulações nem escoamento, mas podes verificar as peças uma posição de cada vez. {{ui:editor.tool.clearance}} mostra, para cada par, se as peças se sobrepõem, se tocam ou estão demasiado justas. Numa peça que roda, coloca o ponto de rotação no eixo com {{ui:editor.tool.rotationPivot}}, escreve um ângulo em {{ui:inspector.rotation}} e verifica de novo. Assim só encontras colisões nas posições que experimentares.
 
-Mais informações: [Verificar folgas](chapter:measuring-and-notes#verificar-folgas), [Rodar e definir o pivô](chapter:select-and-arrange#rodar-e-definir-o-pivo)
+Mais informações: [Verificar folgas](chapter:measuring-and-notes#verificar-folgas), [Rodar e definir o ponto de rotação](chapter:select-and-arrange#rodar-e-definir-o-ponto-de-rotacao)
 
 ### Porque é que o layerling diz que uma peça não cabe na impressora?
 

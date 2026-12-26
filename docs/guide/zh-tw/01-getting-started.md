@@ -38,7 +38,7 @@ layerling 是一款直接在瀏覽器中執行的 3D 列印設計程式。你用
 
 ### 刪除
 
-{{ui:common.delete}}（[[Delete]]）會移除所選形狀。{{ui:editor.tool.undo}} 可以把它們找回來。
+{{ui:common.delete}}（[[Del]]）會移除所選形狀。{{ui:editor.tool.undo}} 可以把它們找回來。
 
 ### 取消群組
 

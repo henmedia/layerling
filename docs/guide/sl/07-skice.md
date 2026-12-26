@@ -343,7 +343,7 @@ Zaokrožitve in posnetja na robovih se pri ponovni gradnji izgubijo. {{ui:inspec
 
 ## Poševne stene, za štampiljke
 
-Izvlečena skica ima navpične stene. Štampiljka, matrica za vtiskovanje ali prebijalo pa zahteva poševne, zunaj in znotraj, z enako debelino stene po vsej višini. Layerling za izvlek nima kota nagiba, pri preprostih obrisih pa pridemo do cilja z {{ui:inspector.taper}}. En način, ki deluje:
+Izvlečena skica ima navpične stene. Štampiljka, matrica za vtiskovanje ali prebijalo pa zahteva poševne, zunaj in znotraj, z enako debelino stene po vsej višini. layerling za izvlek nima kota nagiba, pri preprostih obrisih pa pridemo do cilja z {{ui:inspector.taper}}. En način, ki deluje:
 
 1. Nariši obris z luknjo, ki jo potrebuje, in iz njega naredi telo. Telo podvoji ([[Ctrl]]+[[D]]).
 2. Pri prvem telesu vklopi {{ui:prop.sketchSilhouette}}, da je luknja zapolnjena, in z {{ui:inspector.taper}} mu daj širše dno kot vrh.
@@ -382,7 +382,7 @@ Drevo ob hiši, figura pred nemirnim ozadjem – kjer nobena barva ne loči obli
 | Tipka | Učinek |
 | --- | --- |
 | [[Esc]] | odloži orodje za opombe; sicer odloži orodje (nazaj na {{ui:sketch.select}}), nato prekliči izbor |
-| [[Delete]] | izbriši izbrani element |
+| [[Del]] | izbriši izbrani element |
 | [[Ctrl]]+[[C]] | kopiraj izbor |
 | [[Ctrl]]+[[X]] | izreži izbor |
 | [[Ctrl]]+[[V]] | prilepi |

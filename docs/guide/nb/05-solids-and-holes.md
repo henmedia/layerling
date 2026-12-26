@@ -34,7 +34,7 @@ Hvis det er flere massive deler i gruppen, blir de slått sammen. To massive del
 
 Ved store nett, for eksempel en importert STL-fil med hundretusenvis av trekanter, tar utskjæringen noen sekunder. Da arbeider layerling i bakgrunnen og viser meldingen {{ui:status.computing}}; i mellomtiden kan du dreie visningen og bruke grensesnittet. Hvis du endrer scenen i løpet av den tiden, forkastes resultatet, og layerling gir deg beskjed om det. Det samme gjelder for {{ui:editor.tool.split}}.
 
-Du kan behandle en gruppe som en vanlig form: flytte, rotere, fargelegge og gruppere på nytt. Verktøyet {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) løser opp gruppen, og de enkelte delene kommer tilbake. Hvis det ligger grupper inne i gruppen, løser {{ui:contextMenu.ungroupAll}} i høyreklikksmenyen eller kommandosøket ([[Ctrl]]+[[K]]) opp alle i ett trinn; bunter og låste grupper inni forblir hele.
+Du kan behandle en gruppe som en vanlig form: flytte, rotere, fargelegge og gruppere på nytt. Verktøyet {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) deler opp gruppen, og de enkelte delene kommer tilbake. Hvis det ligger grupper inne i gruppen, løser {{ui:contextMenu.ungroupAll}} i høyreklikksmenyen eller kommandosøket ([[Ctrl]]+[[K]]) opp alle i ett trinn; bunter og låste grupper inni forblir hele.
 
 ### En avrundet fot som blir på formen
 
@@ -114,7 +114,7 @@ Nederst i bildet vises en linje. Knappen {{ui:group.done}} bygger gruppen opp p�
 
 Hvis én av delene i seg selv er en gruppe, kan du redigere den på samme måte, og slik videre så dypt som designet ditt går. Linjen viser hvor du befinner deg, for eksempel «Brakett › Skruesokkel». Knappene {{ui:group.done}} og {{ui:common.cancel}} avslutter alltid den innerste gruppen og tar deg ett nivå tilbake. Så lenge du er inne i en gruppe, er det bare gruppene blant delene dens som kan redigeres; for å redigere en annen gruppe må du avslutte først.
 
-I motsetning til {{ui:editor.tool.ungroup}}, som løser opp gruppen for godt, beholder redigering selve gruppen: navn og innstillinger består, og du kan alltid gå tilbake med {{ui:common.cancel}}.
+I motsetning til {{ui:editor.tool.ungroup}}, som deler opp gruppen for godt, beholder redigering selve gruppen: navn og innstillinger består, og du kan alltid gå tilbake med {{ui:common.cancel}}.
 
 Merk: avrundinger og faser som du hadde lagt på **hele** gruppen, går tapt når den bygges opp på nytt. Linjen gir deg beskjed om dette.
 
@@ -148,7 +148,7 @@ Innstillingen {{ui:split.connectors}} retter inn halvdelene mot hverandre igjen,
 
 - {{ui:split.connectorDiameter}} er diameteren på pinnene og tappene, som starter på 5 mm.
 - {{ui:split.connectorDepth}} bestemmer hvor langt hvert hull går inn i sin halvdel. En dyvel er dobbelt så lang minus 0,6 mm, og en tapp er 0,3 mm kortere enn hullet sitt, slik at de aldri bunner i et hull og halvdelene lukkes helt tett. Pinner og tapper har en liten fas i endene, og hvert hull har en fas ved åpningen, slik at et førstelag som flyter litt ut ikke gjør åpningen trangere. Disse spillerommene i endene (0,3 mm, også ved ringen og sporet) blir mindre med toleransen under 0,2 mm og er borte ved 0.
-- Innstillingen {{ui:split.dowelBase}}, tilgjengelig med {{ui:split.connectors.dowels}}, setter de løse pinnene på én felles plate som holder seg fast til utskriftsplaten – nyttig for skrivere der byggeplaten beveger seg og får frittstående pinner til å løsne. Hver pinne hviler på en liten knast i en fordypning i platen; etter utskrift bøyer du hver enkelt frem og tilbake for å knekke den løs, akkurat som med pinnen i pasningstesten.
+- Innstillingen {{ui:split.dowelBase}}, tilgjengelig med {{ui:split.connectors.dowels}}, setter de løse pinnene på én felles plate som holder seg fast til utskriftsplaten – nyttig for skrivere der utskriftsplaten beveger seg og får frittstående pinner til å løsne. Hver pinne hviler på en liten knast i en fordypning i platen; etter utskrift bøyer du hver enkelt frem og tilbake for å knekke den løs, akkurat som med pinnen i pasningstesten.
 - Innstillingen {{ui:split.dowelFilament}}, også med {{ui:split.connectors.dowels}}, bruker biter av 1,75 mm filament som pinner, for plater som er for tynne til en utskrevet dyvel. Hullene er tilpasset filament og krever lite plass, så en plate fra 3 mm tykkelse kan få dem, og ingen pinner trenger å skrives ut. Panelet oppgir hvor lange bitene skal klippes: én bit for hvert par av hull.
 - I forhåndsvisningen ligger også hver dyvel, filamentbit og tapp gjennom planet som et gjennomsiktig legeme, slik at du ser hvor de går og hvor dypt de stikker – også på en tynn plate der du ser på snittflaten fra kanten. Når {{ui:split.connectorCount}} står på 0, følger antallet størrelsen på snittflaten: flyttes planet til et kortere snitt, kan det bli én færre. Sett antallet selv hvis du vil beholde det fast.
 - {{ui:split.connectorClearance}} er klaringen mellom en pinne eller tapp og hullet dens. Når du har målt skriverens spillerom med pasningstesten (i kapittelet om utskrift), starter den fra den verdien, ellers fra 0,2 mm.

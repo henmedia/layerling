@@ -440,7 +440,7 @@ Več: [Vlečenje ploskve navzven ali navznoter](chapter:izbiranje-in-razporejanj
 
 ### Zakaj so kopije krožnega polja tako daleč narazen?
 
-Krožno polje vrti kopije okoli središča, razdalja dela do tega središča pa je polmer. Če ne nastaviš osi vrtenja, je središče sredina plošče. Del, ki stoji stran od sredine, zato dobi velik krog. Za tesen obroč nastavi {{ui:array.centerX}} in {{ui:array.centerY}} polja na točko ob delu, ki je od njega oddaljena toliko, kolikor naj meri polmer obroča, ali pa pred odpiranjem polja z {{ui:editor.tool.rotationPivot}} klikni ploskev blizu te točke.
+Krožno polje vrti kopije okoli središča, razdalja dela do tega središča pa je polmer. Če ne nastaviš vrtišča, je središče sredina plošče. Del, ki stoji stran od sredine, zato dobi velik krog. Za tesen obroč nastavi {{ui:array.centerX}} in {{ui:array.centerY}} polja na točko ob delu, ki je od njega oddaljena toliko, kolikor naj meri polmer obroča, ali pa pred odpiranjem polja z {{ui:editor.tool.rotationPivot}} klikni ploskev blizu te točke.
 
 Več: [Polja: vrsta in krog](chapter:izbiranje-in-razporejanje#polja-vrsta-in-krog)
 
@@ -494,9 +494,9 @@ Datoteka STL nima enote, samo številke. layerling jih zapiše v milimetrih. Pro
 
 Več: [Izvoz](chapter:datoteke-in-shranjevanje#izvoz)
 
-### Moj 3MF se v slicerju odpre na eni plošči. Kako dobim ploščo za vsak kos?
+### Moj 3MF se v rezalniku odpre na eni plošči. Kako dobim ploščo za vsak kos?
 
-3MF iz layerlinga nima lastnih plošč: Bambu Studio in OrcaSlicer plošče iz 3MF prebereta le skupaj z nastavitvami projekta, te pa bi zamenjale tvoje profile tiskalnika, filamenta in procesa, zato jih izvoz izpusti. Po odprtju datoteke v slicerju pritisni **Arrange** (A): kosi, ki zasedejo večino podlage, gredo po eden na ploščo. Ali pa pri izvozu pod {{ui:export.plates}} izberi {{ui:export.platesEach}}: dobiš ZIP z enim 3MF na ploščo, ali pa z {{ui:export.saveToShared}} posamezne datoteke v mapi na strežniku.
+3MF iz layerlinga nima lastnih plošč: Bambu Studio in OrcaSlicer plošče iz 3MF prebereta le skupaj z nastavitvami projekta, te pa bi zamenjale tvoje profile tiskalnika, filamenta in procesa, zato jih izvoz izpusti. Po odprtju datoteke v rezalniku pritisni **Arrange** (A): kosi, ki zasedejo večino podlage, gredo po eden na ploščo. Ali pa pri izvozu pod {{ui:export.plates}} izberi {{ui:export.platesEach}}: dobiš ZIP z enim 3MF na ploščo, ali pa z {{ui:export.saveToShared}} posamezne datoteke v mapi na strežniku.
 
 Več: [Izvoz](chapter:datoteke-in-shranjevanje#izvoz)
 
@@ -575,7 +575,7 @@ Več: [Uporaba programa layerling v šolah in pri pouku](chapter:offline-in-name
 
 {{ui:editor.bugReport}} v nogi strani shrani datoteko ZIP z načrtom in kratkim besedilom o različici in brskalniku; osebnih podatkov v njej ni. Priloži jo na forumu ali v razpravah na GitHubu. Vprašanja in želje so dobrodošli na obeh mestih.
 
-Več: [Prijava napake](chapter:datoteke-in-shranjevanje#prijava-napake) in [Pomoč in povratne informacije](chapter:offline-in-namestitev#pomoc-in-povratne-informacije)
+Več: [Poročilo o napaki](chapter:datoteke-in-shranjevanje#porocilo-o-napaki) in [Pomoč in povratne informacije](chapter:offline-in-namestitev#pomoc-in-povratne-informacije)
 
 ### Kje lahko prenesem logotip layerling?
 

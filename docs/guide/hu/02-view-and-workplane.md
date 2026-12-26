@@ -154,7 +154,7 @@ Amíg a munkasík egy lapon van, a {{ui:camera.placeWorkplane}} mellett megjelen
 
 Ha merőlegesen akarsz a munkasíkra nézni, nyomd meg a [[P]] billentyűt, vagy kattints a nézetsávban a {{ui:camera.placeWorkplane}} melletti {{ui:camera.lookOntoWorkplane}} gombra. A nézet addig fordul, amíg szemből látod a síkot, arról az oldalról, amerre az új alakzatok nőnek, a kezdőpontjával középen. Az alaplapon ez a felülnézet.
 
-## Nyomtatótálcák
+## Tárgyasztalok
 
 Ha egy terv több alkatrészt tartalmaz, mint amennyi egy tárgyasztalra fér, például egy doboz a fedelével és betéteivel, több tárgyasztala is lehet. Kattints a {{ui:editor.tool.buildPlates}} gombra az {{ui:editor.group.arrange}} csoportban, vagy válaszd a {{ui:plates.moveTo}} pontot egy testen jobb kattintással nyíló menüben. A nézet alján megjelenik egy sáv, tárgyasztalonként egy gombbal; a rajta lévő szám megmutatja, hány test áll a tárgyasztalon.
 

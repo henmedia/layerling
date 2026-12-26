@@ -76,7 +76,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 ![주황색 블록, 파란색 핀, 그리고 구멍을 그룹화해 하나의 바디로 자른 모습. 멀티컬러를 켜면 핀은 파란색을, 블록은 주황색을 유지하며 구멍으로 파인 벽면은 블록의 색상을 따릅니다.](shot:group-multicolor)
 
-테이퍼와 비틀기는 대부분의 기본 도형에서 작동합니다. 기어, 나사산, 스프링, Gridfinity, 경첩, 각뿔, 굽은 파이프, 물방울 구멍, 포트 구멍, 나사 머리 구멍 도구, 꽃병, 로프트, 이름표 및 눈금자 같은 특수 도형은 제외됩니다. 이들은 고유한 규격 치수를 갖거나 각뿔처럼 이미 고유의 꼭대기 형태를 가지고 있기 때문입니다.
+테이퍼와 비틀기는 대부분의 기본 도형에서 작동합니다. 기어, 나사산, 스프링, Gridfinity, 경첩, 각뿔, 굽은 파이프, 물방울 구멍, 포트 구멍, 나사 머리 구멍 도구, 꽃병, 로프트, 네임택 및 눈금자 같은 특수 도형은 제외됩니다. 이들은 고유한 규격 치수를 갖거나 각뿔처럼 이미 고유의 꼭대기 형태를 가지고 있기 때문입니다.
 
 ![윗반지름과 높이를 변경한 원뿔: 각 항목 옆의 작은 화살표로 값을 되돌릴 수 있고, 하단의 두 버튼으로 도형의 기본값을 저장하거나 초기화할 수 있습니다.](shot:property-reset)
 
@@ -166,7 +166,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 > **팁:** 도형이 원하는 크기로 커지지 않는다면 대부분 새 도형 크기 제한 때문입니다. 설정의 {{ui:workspace.shapeDefaults}}에서 각 도형의 시작 크기와 최대 크기를 직접 설정할 수 있습니다.
 
-## 내 도형
+## 사용자 지정 도형
 
 자주 사용하는 거치대, 손잡이, 베이스 플레이트 등은 {{ui:myShapes.title}}에 저장해 둘 수 있습니다. 이 섹션은 도형 라이브러리 맨 위, {{ui:library.section.basic}} 위에 위치하며 화살표를 눌러 접을 수 있습니다.
 
@@ -186,7 +186,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 타일 위의 화살표가 있는 폴더 아이콘을 누르면 도형을 다른 폴더로 옮기거나 {{ui:myShapes.noFolder}}를 선택해 바깥으로 꺼낼 수 있습니다. 폴더의 연필 아이콘은 이름 변경, 휴지통 아이콘은 확인 후 폴더와 그 안의 하위 폴더 및 도형을 모두 삭제합니다. 폴더 자체를 다른 폴더로 드래그해 옮길 수는 없으므로 새 위치에 폴더를 만든 뒤 도형들을 옮기세요. 백업 파일에는 폴더 구조도 함께 저장되며, 복원 시 도형들이 원래 폴더 위치로 돌아갑니다.
 
-### 서버의 내 도형
+### 서버의 사용자 지정 도형
 
 [공유 서버 저장소](chapter:files-and-saving)가 켜져 있으면 이 섹션에 {{ui:myShapes.onServer}} 및 {{ui:myShapes.inBrowser}} 두 그룹이 표시됩니다. 도형을 저장할 때 어디에 둘지 선택할 수 있으며 기본값은 서버입니다. 서버에 저장된 도형은 `Custom shapes` 폴더 안에 미리보기 그림이 포함된 개별 `.lyl` 파일로 보관되어 서버에 접속하는 모든 기기에서 바로 사용할 수 있습니다. 서버용 폴더는 `Custom shapes` 폴더 내의 하위 폴더로 생성됩니다. 서버와 브라우저는 각각 별도의 폴더 구조를 가지며, 도형은 자신이 속한 쪽의 폴더 간에만 이동할 수 있습니다. 브라우저 도형 타일의 구름 아이콘을 클릭하면 해당 도형이 서버로 옮겨지며, 이때 브라우저 쪽 사본은 지워져 중복 보관되지 않습니다.
 
@@ -248,7 +248,7 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 뚜껑 위의 둥근 영역에만 널링을 넣는 것처럼 한 면의 특정 부위에만 패턴을 적용하려면 {{ui:inspector.surfaceRegionDraw}} 버튼을 클릭하고, 화면의 해당 면 위에서 마우스 버튼을 누른 채 영역을 둘러 그리세요. 그러면 그린 윤곽선 안쪽에만 패턴이 들어가고 같은 면의 나머지는 매끈하게 남습니다. 바디 바깥쪽 빈 공간을 누르면 평소처럼 화면 시점이 회전합니다. 다시 그리려면 {{ui:inspector.surfaceRegionAgain}}, 지우려면 {{ui:inspector.surfaceRegionClear}} 버튼을 누르세요. 같은 면 위에서라도 각 텍스처 그룹마다 고유한 영역을 가질 수 있습니다.
 
-{{ui:inspector.more}} 아래에서는 바깥벽 및 안쪽벽 적용 여부, 빌드 플레이트에 평평하게 닿도록 매끈하게 남길 바닥 및 상단 여백, 높이 구간의 특정 띠 영역, 날카로운 모서리를 매끈하게 남길지 여부 등을 정할 수 있습니다. 매끈하게 남는 경계 부근에서는 패턴 깊이가 서서히 옅어지며, {{ui:inspector.surfaceFade}} 값으로 몇 밀리미터에 걸쳐 흐려질지 설정합니다. 이 값이 작을수록 패턴이 모서리 바로 앞까지 다가가며, 돌출되는 패턴은 경계까지 그대로 이어집니다. 정육면체처럼 평평한 면을 가진 각진 바디에서는 그 거리만큼 떨어진 직선 경계에서 패턴이 멈추므로 홈이나 다이아몬드 무늬는 짧은 벽면으로 깔끔하게 끊기고 돌기 무늬는 온전한 형태인 것만 남습니다. {{ui:inspector.surfaceProfile}} 옵션은 홈이나 줄눈의 단면 모양을 결정합니다. 뾰족한 모양과 평평한 모양은 정밀하게 생성되며, 둥근 모양은 {{ui:inspector.surfaceDetail}} 값에서 지정한 단계 수만큼 부드럽게 나뉩니다.
+{{ui:inspector.more}} 아래에서는 바깥벽 및 안쪽벽 적용 여부, 빌드 플레이트에 평평하게 닿도록 매끈하게 남길 바닥 및 상단 여백, 특정 높이 띠 영역, 날카로운 모서리를 매끈하게 남길지 여부 등을 정할 수 있습니다. 매끈하게 남는 경계 부근에서는 패턴 깊이가 서서히 옅어지며, {{ui:inspector.surfaceFade}} 값으로 몇 밀리미터에 걸쳐 흐려질지 설정합니다. 이 값이 작을수록 패턴이 모서리 바로 앞까지 다가가며, 돌출되는 패턴은 경계까지 그대로 이어집니다. 정육면체처럼 평평한 면을 가진 각진 바디에서는 그 거리만큼 떨어진 직선 경계에서 패턴이 멈추므로 홈이나 다이아몬드 무늬는 짧은 벽면으로 깔끔하게 끊기고 돌기 무늬는 온전한 형태인 것만 남습니다. {{ui:inspector.surfaceProfile}} 옵션은 홈이나 줄눈의 단면 모양을 결정합니다. 뾰족한 모양과 평평한 모양은 정밀하게 생성되며, 둥근 모양은 {{ui:inspector.surfaceDetail}} 값에서 지정한 단계 수만큼 부드럽게 나뉩니다.
 
 {{ui:inspector.surfaceEdgesGroup}}에는 {{ui:inspector.more}}을 열지 않아도 모서리에서 일어나는 일이 한데 보입니다: {{ui:inspector.surfaceCapEdge}}, {{ui:inspector.surfaceKeepEdges}}, {{ui:inspector.surfaceMargin}}, {{ui:inspector.surfaceFade}}, 그 아래 {{ui:inspector.surfaceRegionDraw}}. {{ui:inspector.surfaceMargin}}은 매끄럽게 남는 모든 곳 옆에서 무늬 둘레에 그 너비의 매끄러운 테두리를 남깁니다. 액자 속 그림처럼요. 그다음 무늬가 서서히 나타납니다. {{ui:surfaceTexture.allRound}}에 날카로운 모서리를 매끄럽게 둔 상자에서는 각 면마다 자기 테두리가 생깁니다. 경첩 달린 뚜껑을 만든 뒤 텍스처를 입힌 상자는 나중에 뚜껑을 바꿔도 둘 다 유지합니다. 뚜껑 도구가 텍스처 아래의 상자에서 뚜껑을 바꾸고 같은 설정으로 텍스처를 다시 입힙니다.
 
@@ -289,7 +289,7 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 ## 여러 색상으로 칠하기
 
-다색 3D 출력을 위해 {{ui:paint.title}} 기능으로 디자인 안에서 바디의 특정 부위(평면, 둥근 벽면, 구멍 안쪽, 원형 패치 또는 직접 그린 영역)에 직접 색상을 칠할 수 있습니다. 슬라이서의 페인팅 도구와 비슷하게 작동하지만 칠한 색상 데이터가 디자인 파일에 그대로 저장됩니다. 바디 하나를 선택하고 {{ui:editor.section.surface}} 그룹에서 {{ui:inspector.surfaceTexture}} 옆의 {{ui:paint.title}} 버튼을 클릭하세요. 패널에 현재 디자인에서 사용 중인 색상들이 표시되며 {{ui:paint.customColor}} 버튼으로 새 색상을 조합할 수 있습니다. 그 아래 {{ui:paint.basicColors}}에는 도형 색상 카드의 기본 색상이 들어 있습니다. 이제 다음 여섯 가지 도구 중 하나로 3D 화면에서 직접 색칠해 보세요.
+다색 3D 출력을 위해 {{ui:paint.title}} 기능으로 디자인 안에서 바디의 특정 부위(평면, 둥근 벽면, 구멍 안쪽, 원형 패치 또는 직접 그린 영역)에 직접 색상을 칠할 수 있습니다. 슬라이서의 페인트 도구와 비슷하게 작동하지만 칠한 색상 데이터가 디자인 파일에 그대로 저장됩니다. 바디 하나를 선택하고 {{ui:editor.section.surface}} 그룹에서 {{ui:inspector.surfaceTexture}} 옆의 {{ui:paint.title}} 버튼을 클릭하세요. 패널에 현재 디자인에서 사용 중인 색상들이 표시되며 {{ui:paint.customColor}} 버튼으로 새 색상을 조합할 수 있습니다. 그 아래 {{ui:paint.basicColors}}에는 도형 색상 카드의 기본 색상이 들어 있습니다. 이제 다음 여섯 가지 도구 중 하나로 3D 화면에서 직접 색칠해 보세요.
 
 - {{ui:paint.mode.fill}}: 페인트 프로그램의 채우기 도구처럼 클릭 한 번으로 날카로운 모서리까지 한 면 전체를 채웁니다. 상자의 윗면, 원기둥의 옆면, 포켓의 바닥면, 구멍 안쪽 등을 한 번에 칠할 수 있습니다. {{ui:paint.angle}} 값은 어느 정도 각도의 모서리에서 채우기를 멈출지 결정하며, 90°로 설정하면 상자의 모서리를 넘어 옆면까지 채워집니다.
 - {{ui:paint.mode.circle}}: 클릭한 지점을 중심으로 {{ui:paint.diameter}} 크기만큼의 둥근 원 모양을 표면에 칠합니다. 곡면 위에서도 작동하며 날카로운 모서리에서 멈추고 얇은 벽 반대편으로 비쳐 나오지 않습니다.
@@ -306,7 +306,7 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 상자에 구멍을 뚫어 하나로 합친 그룹처럼 단일 바디로 결합된 그룹은 하나의 바디처럼 색칠합니다. 구멍을 깎아낸 뒤에 색칠하면 나중에 그룹 편집 모드에서 그룹을 수정해도 색칠이 그대로 유지됩니다. 묶음(Bundle)에 속한 파트들은 하나씩 개별적으로 색칠합니다. 색칠된 바디는 다른 도형과 그룹화하거나 구멍을 깎아내도 색칠이 유지됩니다. 그룹은 {{ui:inspector.multicolor}} 스위치가 켜진 상태로 시작합니다. {{ui:inspector.multicolor}} 스위치를 끄면 그룹이 한 가지 색으로 표시됩니다. {{ui:inspector.multicolor}} 스위치가 켜진 그룹은 모서리를 둥글게 하거나 모따기하고, 벽을 안쪽으로 하여 속을 비우고, 면을 삭제하고, 단순화하거나 분할해도 색이 유지됩니다. {{ui:editor.tool.offset}}이나 {{ui:inspector.surfaceTexture}}를 적용하거나 벽을 바깥쪽으로 하여 속을 비운 뒤에는 색이 사라질 수 있으며, 그때는 상태 표시줄이 알려 줍니다. 닫히지 않은(open) 가져온 메시 파일의 경우에는 기존 메시의 삼각형 면 단위로 색칠됩니다.
 
-## 화병
+## 꽃병
 
 {{ui:shape.vase}} 도형은 꽃병, 화분, 전등갓 등을 만들기 위한 전용 바디입니다. 전체 치수는 {{ui:inspector.properties}}, 전체적인 외형은 {{ui:inspector.vaseForm}} 카드, 표면 무늬는 {{ui:inspector.vasePattern}} 카드에서 설정하며, 저장한 뒤에도 언제든지 모든 설정을 다시 수정할 수 있습니다.
 
@@ -373,7 +373,7 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 - {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}}, {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}}와 {{ui:pictureFrame.profileHeight}}는 몰딩의 크기, {{ui:pictureFrame.relief}}는 그 모양의 깊이이며, {{ui:pictureFrame.edgeBreak}}는 보이는 두 모서리의 날카로움을 없앱니다.
 - {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}}, {{ui:pictureFrame.edge.zigzag}}와 함께 {{ui:pictureFrame.edgeAmplitude}}, {{ui:pictureFrame.edgePitch}}를 설정합니다. 무늬는 액자 둘레를 따라 고르게 맞물리도록 간격이 조정됩니다.
 - {{ui:pictureFrame.hangers}}: {{ui:pictureFrame.hangers.center}} 또는 {{ui:pictureFrame.hangers.two}}을 고르면 위쪽 틀 뒷면에 열쇠 구멍 모양 홈을 냅니다. 머리가 8 mm 이하인 못이나 나사를 벽에 박고, 머리를 둥근 구멍에 넣은 뒤 액자를 아래로 밀어 내리세요. 홈은 출력 베드 쪽으로 열려 있어 액자는 여전히 서포트 없이 출력됩니다.
-- {{ui:pictureFrame.turnButtons}}: {{ui:pictureFrame.turnButtons.one}} 또는 {{ui:pictureFrame.turnButtons.two}}을 고르면 뒤판을 접착하지 않고 잡아 주는 작은 회전 걸쇠가 뒷면에 생깁니다. 걸쇠는 틀과 함께 제자리에서 출력되며, 각각 턱 옆의 홈에 들어 있습니다. 유리, 사진, 뒤판을 넣고 각 걸쇠를 90도 돌려 뒤판 위에 걸치세요. 사진을 꺼낼 때는 다시 돌리면 됩니다.
+- {{ui:pictureFrame.turnButtons}}: {{ui:pictureFrame.turnButtons.one}} 또는 {{ui:pictureFrame.turnButtons.two}}을 고르면 뒤판을 접착하지 않고 잡아 주는 작은 회전 잠금쇠가 뒷면에 생깁니다. 잠금쇠는 틀과 함께 제자리에서 출력되며, 각각 턱 옆의 홈에 들어 있습니다. 유리, 사진, 뒤판을 넣고 각 잠금쇠를 90도 돌려 뒤판 위에 걸치세요. 사진을 꺼낼 때는 다시 돌리면 됩니다.
 
 설정 아래 줄에는 유리, 매트, 뒤판의 최대 크기, 사진이 보이는 범위, 턱의 깊이가 표시됩니다. 턱에 몰딩보다 더 많은 공간이 필요하면 몰딩이 더 높거나 넓게 만들어지며, 이 줄에 그 내용도 표시됩니다.
 

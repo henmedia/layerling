@@ -130,9 +130,9 @@ layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，�
 
 更多： [外觀：檢視](chapter:view-and-workplane#appearance-the-view)
 
-### 點擊檢視立方體的側面後會鎖定檢視，如何自由旋轉？
+### 點擊視圖立方體的側面後會鎖定檢視，如何自由旋轉？
 
-開啟 {{ui:workspace.viewCubeLocksSideView}} 後（預設關閉），點擊檢視立方體的側面或按 [[1]] 到 [[6]] 鍵會將檢視以平面鎖定在該側面，直到按 [[Esc]]、點擊立方體上的鎖圖示或再次點擊同一側面解除。如果希望轉向後立即自由旋轉，請開啟設定，在 {{ui:workspace.appearance}} 下關閉 {{ui:workspace.viewCubeLocksSideView}}。適用於此瀏覽器中的所有設計。
+開啟 {{ui:workspace.viewCubeLocksSideView}} 後（預設關閉），點擊視圖立方體的側面或按 [[1]] 到 [[6]] 鍵會將檢視以平面鎖定在該側面，直到按 [[Esc]]、點擊立方體上的鎖圖示或再次點擊同一側面解除。如果希望轉向後立即自由旋轉，請開啟設定，在 {{ui:workspace.appearance}} 下關閉 {{ui:workspace.viewCubeLocksSideView}}。適用於此瀏覽器中的所有設計。
 
 更多： [外觀：檢視](chapter:view-and-workplane#appearance-the-view)
 
@@ -150,7 +150,7 @@ layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，�
 
 ### 我可以把工具面板或選單移到第二個螢幕上嗎？
 
-不行。因為 layerling 在瀏覽器中執行，而不是原生桌面應用程式，瀏覽器不允許將面板拖出瀏覽器視窗放到另一個螢幕上，而且由於彈出視窗與獨立視窗常被濫用，瀏覽器會加以限制，各瀏覽器的處理方式也不盡相同。將互動式選單放到獨立的瀏覽器視窗中，還會導致無法把形狀拖到工作平面上、搶走快捷鍵的鍵盤焦點，並帶來各瀏覽器不同的錯誤。雙螢幕使用時，可以點擊檢視列中的 {{ui:camera.secondView}}，在獨立視窗中開啟設計的第二個 3D 檢視；在主視窗內，工具面板也可以自由移動或收合，為工作平面留出空間。
+不行。因為 layerling 在瀏覽器中執行，而不是原生桌面應用程式，瀏覽器不允許將面板拖出瀏覽器視窗放到另一個螢幕上，而且由於彈出視窗與獨立視窗常被濫用，瀏覽器會加以限制，各瀏覽器的處理方式也不盡相同。將互動式選單放到獨立的瀏覽器視窗中，還會導致無法把形狀拖到工作平面上、搶走快速鍵的鍵盤焦點，並帶來各瀏覽器不同的錯誤。雙螢幕使用時，可以點擊檢視列中的 {{ui:camera.secondView}}，在獨立視窗中開啟設計的第二個 3D 檢視；在主視窗內，工具面板也可以自由移動或收合，為工作平面留出空間。
 
 更多：[在獨立視窗中顯示第二檢視](chapter:view-and-workplane#a-second-view-in-its-own-window)
 
@@ -410,9 +410,9 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 ### 為什麼我的草圖線條又細又是虛線，而且產生不出實體？
 
-{{ui:sketch.group.draw}}群組中的{{ui:sketch.construction}}處於開啟狀態：此時新畫的線是構造線，以細虛線顯示，永遠不會成為實體的一部分。用它的按鈕或按 [[6]]（沒有正在畫線時）將其關閉。已經畫好的線，點一下並選擇{{ui:sketch.makeSolid}}即可變回一般線；多條線請先用{{ui:sketch.select}}框選。然後封閉輪廓，點選{{ui:sketch.finishSketch}}。
+{{ui:sketch.group.draw}}群組中的{{ui:sketch.construction}}處於開啟狀態：此時新畫的線是建構線，以細虛線顯示，永遠不會成為實體的一部分。用它的按鈕或按 [[6]]（沒有正在畫線時）將其關閉。已經畫好的線，點一下並選擇{{ui:sketch.makeSolid}}即可變回一般線；多條線請先用{{ui:sketch.select}}框選。然後封閉輪廓，點選{{ui:sketch.finishSketch}}。
 
-更多：[構造線](chapter:sketches#construction-lines)
+更多：[建構線](chapter:sketches#construction-lines)
 
 ### 由草圖產生的實體有多高，要怎麼修改？
 
@@ -432,7 +432,7 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[等間距 (Equal gaps)](chapter:select-and-arrange#equal-gaps)
 
-### 如何讓挖空物件的底部比側壁更厚？
+### 如何讓抽殼物件的底部比側壁更厚？
 
 在 {{ui:editor.tool.hollow}} 視窗中開啟 {{ui:shell.floorOwn}} 並設定 {{ui:shell.floorThickness}}，例如 2 mm 的側壁配 4 mm 的底部。如果物件已經抽殼，就選取它，在 {{ui:editor.section.mirrorPattern}} 群組中開啟 {{ui:faceTool.title}}，點擊底部內側，選擇 {{ui:faceTool.direction.out}}，將 {{ui:faceTool.inset}} 保持為 0，並把 {{ui:faceTool.depth}} 設為額外增加的厚度，例如在 2 mm 的側壁下做 4 mm 厚的底部，就設為 2 mm。然後點擊 {{ui:faceTool.apply}}。外形尺寸保持不變。
 

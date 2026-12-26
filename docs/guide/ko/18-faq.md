@@ -66,7 +66,7 @@ layerling에는 파일 앱에 보이는 것만 보입니다. iPad의 파일 창�
 
 여러 디자인에 넣을 부품은 {{ui:myShapes.title}}에 저장하세요. 부품을 선택하고 도형 라이브러리를 연 다음 {{ui:myShapes.saveSelection}}을(를) 클릭합니다. 이후에는 어느 디자인에서든 클릭하거나 끌어서 넣을 수 있습니다. 선택한 부품을 별도의 디자인으로 만들어 새 작업의 출발점으로 삼으려면 {{ui:newFromSelection.command}}을(를) 사용하세요. 열려 있는 디자인은 그대로입니다.
 
-자세히 보기: [내 도형](chapter:shapes#custom-shapes), [선택 항목으로 새 디자인](chapter:shapes#new-design-from-selection)
+자세히 보기: [사용자 지정 도형](chapter:shapes#custom-shapes), [선택 항목으로 새 디자인](chapter:shapes#new-design-from-selection)
 
 ### 이전 상태로 돌아가려면 어떻게 하나요?
 
@@ -575,7 +575,7 @@ layerling은 계정 없이 사용할 수 있는 AGPL-3.0 라이선스 기반의 
 
 바닥글의 {{ui:editor.bugReport}} 버튼을 누르면 현재 디자인과 버전 및 브라우저에 대한 짧은 텍스트가 담긴 ZIP 파일이 저장되며, 개인 정보는 포함되지 않습니다. 이 파일을 포럼이나 GitHub의 Discussions에 첨부해 올려 주세요. 질문과 요청 모두 언제든 환영합니다.
 
-자세히 보기: [버그 신고하기](chapter:files-and-saving#reporting-a-bug) 및 [도움말 및 피드백](chapter:offline-and-install#help-and-feedback)
+자세히 보기: [버그 리포트](chapter:files-and-saving#reporting-a-bug) 및 [도움말 및 피드백](chapter:offline-and-install#help-and-feedback)
 
 ### layerling 로고는 어디에서 내려받나요?
 

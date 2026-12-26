@@ -38,7 +38,7 @@ Z miško se ustavi nad gumbom in videl boš njegovo ime. Če nisi prepričan, ka
 
 ### Izbriši
 
-{{ui:common.delete}} ([[Delete]]) odstrani izbrane oblike. {{ui:editor.tool.undo}} jih vrne.
+{{ui:common.delete}} ([[Del]]) odstrani izbrane oblike. {{ui:editor.tool.undo}} jih vrne.
 
 ### Razdruži
 

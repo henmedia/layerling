@@ -202,7 +202,7 @@ Mer: [Vad AI:n kan göra](chapter:ai-with-mcp#vad-ai-n-kan-goera)
 
 ### Varför blir layerling långsamt med min STL?
 
-En STL är en mesh av trianglar, och en mycket stor sådan gör editorn långsammare, tar mycket minne och gör sparandet långsamt. layerling säger det efter importen från 400 000 trianglar i en mesh, eller en miljon i hela designen. Förenkla meshen först, importera bara de delar du behöver, eller bygg delen av layerlings egna former.
+En STL är en mesh av trianglar, och en mycket stor sådan gör editorn långsammare, tar mycket minne och gör sparandet långsamt. layerling säger det efter importen från 400 000 trianglar i en mesh, eller en miljon i hela designen. Förenkla nätet först, importera bara de delar du behöver, eller bygg delen av layerlings egna former.
 
 Mer: [Stora mesh](chapter:files-and-saving#stora-mesh)
 
@@ -432,9 +432,9 @@ Markera tre eller fler delar, tryck på [[L]] ({{ui:editor.tool.align}}) och kli
 
 Mer: [Lika mellanrum](chapter:select-and-arrange#lika-mellanrum)
 
-### Hur gör jag botten på en urholkad kropp tjockare än väggarna?
+### Hur gör jag botten på en urgröpt kropp tjockare än väggarna?
 
-Slå på {{ui:shell.floorOwn}} i fönstret {{ui:editor.tool.hollow}} och ställ in {{ui:shell.floorThickness}}, till exempel 4 mm under 2 mm tjocka väggar. Är kroppen redan urholkad markerar du den och öppnar {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klickar på insidan av botten, väljer {{ui:faceTool.direction.out}}, låter {{ui:faceTool.inset}} stå på 0 och ställer in {{ui:faceTool.depth}} på den extra tjockleken, till exempel 2 mm för en 4 mm tjock botten under 2 mm tjocka väggar. Klicka sedan på {{ui:faceTool.apply}}. Yttermåtten förblir som de är.
+Slå på {{ui:shell.floorOwn}} i fönstret {{ui:editor.tool.hollow}} och ställ in {{ui:shell.floorThickness}}, till exempel 4 mm under 2 mm tjocka väggar. Är kroppen redan urgröpt markerar du den och öppnar {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klickar på insidan av botten, väljer {{ui:faceTool.direction.out}}, låter {{ui:faceTool.inset}} stå på 0 och ställer in {{ui:faceTool.depth}} på den extra tjockleken, till exempel 2 mm för en 4 mm tjock botten under 2 mm tjocka väggar. Klicka sedan på {{ui:faceTool.apply}}. Yttermåtten förblir som de är.
 
 Mer: [Dra ut eller trycka in en yta](chapter:select-and-arrange#dra-ut-eller-trycka-in-en-yta)
 

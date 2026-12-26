@@ -343,7 +343,7 @@ Fillet dan serong pada tepi akan hilang apabila jasad dibina semula. {{ui:inspec
 
 ## Dinding condong, untuk cop
 
-Lakaran tersemperit mempunyai dinding menegak. Cop, acuan timbul atau penebuk memerlukan dinding yang condong, di luar dan di dalam, dengan ketebalan dinding yang sama sepanjangnya. Layerling tidak mempunyai sudut draf untuk penyemperitan, tetapi bagi garisan luar biasa, {{ui:inspector.taper}} membolehkan anda mencapainya. Satu cara yang berkesan:
+Lakaran tersemperit mempunyai dinding menegak. Cop, acuan timbul atau penebuk memerlukan dinding yang condong, di luar dan di dalam, dengan ketebalan dinding yang sama sepanjangnya. layerling tidak mempunyai sudut draf untuk penyemperitan, tetapi bagi garisan luar biasa, {{ui:inspector.taper}} membolehkan anda mencapainya. Satu cara yang berkesan:
 
 1. Lukis garisan luar dengan lubang yang diperlukan dan jadikan ia satu jasad. Duplikasi jasad tersebut ([[Ctrl]]+[[D]]).
 2. Pada jasad pertama, hidupkan {{ui:prop.sketchSilhouette}}, supaya lubang itu diisi, dan berikannya bahagian bawah yang lebih lebar daripada bahagian atas dengan {{ui:inspector.taper}}.
@@ -382,7 +382,7 @@ Pokok di sebelah rumah, susuk di hadapan latar belakang yang sibuk – apabila t
 | Kekunci | Kesan |
 | --- | --- |
 | [[Esc]] | letakkan alat nota; jika tidak, letakkan alat semasa (kembali ke {{ui:sketch.select}}), kemudian kosongkan pilihan |
-| [[Delete]] | padam elemen yang dipilih |
+| [[Del]] | padam elemen yang dipilih |
 | [[Ctrl]]+[[C]] | salin pilihan |
 | [[Ctrl]]+[[X]] | potong pilihan |
 | [[Ctrl]]+[[V]] | tampal |

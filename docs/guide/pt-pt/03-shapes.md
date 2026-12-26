@@ -192,7 +192,7 @@ Com o [armazenamento partilhado no servidor](chapter:files-and-saving) ativado, 
 
 A pasta `Custom shapes` também aparece na página inicial. Abre lá uma forma como um projeto, altera-a e fica guardada automaticamente como qualquer projeto no servidor; a inserção seguinte usa a nova versão. O armazenamento no servidor não tem início de sessão próprio, pelo que todos os que acedem ao servidor veem as mesmas formas, a menos que um início de sessão à frente dele atribua a cada utilizador a sua própria pasta (consulta [Modo offline e instalação](chapter:offline-and-install)).
 
-### Novo desenho a partir da seleção
+### Novo projeto a partir da seleção
 
 Se as peças selecionadas devem tornar-se um projeto próprio em vez de uma forma personalizada, escolhe {{ui:newFromSelection.command}} no menu de clique direito, na barra de título da lista de objetos ou na pesquisa de comandos ([[Ctrl+K]]). Introduz um nome e confirma: o novo projeto contém apenas esses corpos tal como estão, com os respetivos grupos, pastas, definições da área de trabalho e grelha, e começa com um histórico limpo sem anexos, notas nem pontos de referência. O projeto aberto mantém-se inalterado e o novo fica onde vão os novos projetos.
 
