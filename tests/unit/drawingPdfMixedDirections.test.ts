@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { canvasLinePainter, tracedLine } from "@/lib/drawingTextOutlines";
 
-/** A canvas that paints each letter as a bar half an em wide and, like Firefox, measures only the first `stretch` letters of a line for its box. */
+/** A canvas that paints each letter as a bar half an em wide and, like Firefox, makes the box of a line only `stretch` letters wide. */
 function canvasStub(stretch: number) {
   let painted: { count: number; x: number; y: number; size: number } | null = null;
   const canvas = {
@@ -43,7 +43,7 @@ function boundsOf(text: string, stretch: number) {
 }
 
 describe("a drawing's PDF made in Firefox", () => {
-  it("keeps the whole of a line that mixes directions, though the browser measures only its first stretch", () => {
+  it("keeps the whole of a line that mixes directions, though the browser makes its box only one stretch wide", () => {
     const text = "محمد علي / 2026-12-26";
     const whole = boundsOf(text, text.length);
     // 21 letters of half an em, the last bar 0.3 em wide: up to 10.3 em of 2000 units.
