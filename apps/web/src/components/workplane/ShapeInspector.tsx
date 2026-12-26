@@ -10434,7 +10434,7 @@ export function ShapeInspector({
   const slopeAngle = (Math.atan2(deformBody.height - slopeEndValue, Math.max(1e-6, slopeRun)) * 180) / Math.PI;
   const slopeMaxAngle = (Math.atan2(deformBody.height - Math.min(SLOPE_MIN_END, deformBody.height), Math.max(1e-6, slopeRun)) * 180) / Math.PI;
   // An end as high as the body is no slope and stays unset: kept as a number, the next change of height made a slope of it.
-  const slopeEndOf = (end: number | undefined) => (end !== undefined && Math.abs(end - deformBody.height) <= 1e-6 ? undefined : end);
+  const slopeEndOf = (end: number | undefined) => (end !== undefined && end >= deformBody.height - 1e-6 ? undefined : end);
   const slopeKept = slopeEndOf(deformBody.slopeEnd);
   const slopeProperties: ShapePropertyConfig[] = !slopeShown ? [] : [
     {
@@ -10516,7 +10516,7 @@ export function ShapeInspector({
   const narrowFull = narrowCrossWidth({ ...deformBody, narrowSide });
   const narrowBoth = narrowBothEnds(deformBody);
   // As wide as the body is no narrowing and stays unset, as the slope's full height above.
-  const narrowEndOf = (end: number | undefined) => (end !== undefined && Math.abs(end - narrowFull) <= 1e-6 ? undefined : end);
+  const narrowEndOf = (end: number | undefined) => (end !== undefined && end >= narrowFull - 1e-6 ? undefined : end);
   const narrowKeep = { narrowEnd: narrowEndOf(deformBody.narrowEnd), narrowSide: deformBody.narrowSide ?? narrowSide, narrowBoth: deformBody.narrowBoth };
   const narrowShown = shapeSupportsNarrow(shape) || narrowUnderTexture;
   // Both ends (Discussion #2764) are a choice of their own per axis: back and front, or left and right (a round roof or a wedge only the first).
@@ -10538,7 +10538,8 @@ export function ShapeInspector({
         // The other axis has another full width: a narrowing that was set keeps its share of it.
         const full = narrowCrossWidth({ ...deformBody, narrowSide: side });
         const share = deformBody.narrowEnd === undefined ? 1 : narrowEndWidth({ ...deformBody, narrowSide }) / Math.max(1e-9, narrowFull);
-        onUpdate({ narrowSide: side, narrowBoth: both || undefined, narrowEnd: share >= 1 - 1e-9 ? undefined : Math.round(full * share * 100) / 100 });
+        const scaled = Math.round(full * share * 100) / 100;
+        onUpdate({ narrowSide: side, narrowBoth: both || undefined, narrowEnd: share >= 1 - 1e-9 || scaled >= full - 1e-6 ? undefined : scaled });
       },
     },
     {

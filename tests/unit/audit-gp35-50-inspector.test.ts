@@ -7,6 +7,7 @@ import type { ShapeInspectorUpdateOptions } from "@/components/workplane/ShapeIn
 import { patchFromInspector } from "@/components/WorkplaneViewport";
 import { loftMiddleRange } from "@/lib/loftGeometry";
 import * as catalog from "@/lib/shapeCatalog";
+import { shapeHasNarrow, shapeHasSlope } from "@/lib/slopeAlong";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { ShapeCustomization, WorkplaneShape } from "@/types/layerling";
@@ -139,5 +140,31 @@ describe("audit gp35-50 (2): SKADIS board and plate thickness do not rescale oth
     open(start, true);
     type(prop, value);
     expect(size()).toEqual(free);
+  });
+});
+
+describe("audit gp35-50 (3): slopeEndOf and narrowEndOf clear stale values above full and narrowSide clears rounded full", () => {
+  it("clears slopeEnd stored above height when slopeSide changes so growing height does not create a slope", () => {
+    open(make("box", {}, { width: 20, depth: 20, height: 15, slopeEnd: 20 }));
+    choose("left", "Lower");
+    expect(latest.slopeEnd).toBeUndefined();
+    type("height", "40");
+    expect(shapeHasSlope(latest)).toBe(false);
+  });
+
+  it("clears narrowEnd stored above full width when narrowStart changes so growing width does not create a narrowing", () => {
+    open(make("box", {}, { width: 20, depth: 20, height: 20, narrowEnd: 25 }));
+    type("narrowStart", "30");
+    expect(latest.narrowEnd).toBeUndefined();
+    type("width", "40");
+    expect(shapeHasNarrow(latest)).toBe(false);
+  });
+
+  it("clears narrowEnd when switching narrowSide rounds the scaled value up to full width", () => {
+    open(make("box", {}, { width: 1000, depth: 20, height: 20, narrowSide: "back", narrowEnd: 999.9 }));
+    choose("left", "Narrow");
+    expect(latest.narrowEnd).toBeUndefined();
+    type("length", "40");
+    expect(shapeHasNarrow(latest)).toBe(false);
   });
 });
