@@ -32,7 +32,7 @@ const BUILT_CACHE_SIZE = 3;
 const BUILT_CACHE_BYTES = 32 * 1024 * 1024;
 const builtCache = new Map<string, VaseBody>();
 
-function vaseMeshBytes(mesh: { vertices: Float32Array; indices: Uint32Array }) {
+function vaseMeshBytes(mesh: { vertices: ArrayBufferView; indices: ArrayBufferView }) {
   return mesh.vertices.byteLength + mesh.indices.byteLength;
 }
 
