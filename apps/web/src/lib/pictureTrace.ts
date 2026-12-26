@@ -485,6 +485,60 @@ export function defaultSpeck(picture: PreparedPicture) {
   return Math.max(4, width * height * 2e-5) * picture.scaleX * picture.scaleY;
 }
 
+type RingRows = { minY: number; maxY: number; step: number; count: number; start: Int32Array; edges: Int32Array };
+
+const rowAt = (y: number, minY: number, step: number, count: number) => Math.min(count - 1, Math.max(0, Math.floor((y - minY) / step)));
+
+/** Horizontal row index of a long ring's non-horizontal edges, giving the exact same answer as `inside` in O(1) average per query. */
+function ringRowsOf(ring: readonly TracePoint[], minY: number, maxY: number): RingRows | null {
+  const height = maxY - minY;
+  if (ring.length < 64 || !(height > 0) || !Number.isFinite(height)) return null;
+  let count = Math.min(2048, ring.length >> 1);
+  let step: number;
+  let start: Int32Array;
+  for (;;) {
+    step = height / count;
+    if (!(step > 0)) return null;
+    start = new Int32Array(count + 2);
+    let total = 0;
+    for (let i = 0, prev = ring.length - 1; i < ring.length; prev = i, i += 1) {
+      const ya = ring[i].y;
+      const yb = ring[prev].y;
+      if (ya === yb) continue;
+      const from = rowAt(Math.min(ya, yb), minY, step, count);
+      const to = rowAt(Math.max(ya, yb), minY, step, count);
+      for (let row = from; row <= to; row += 1) start[row + 2] += 1;
+      total += to - from + 1;
+    }
+    if (count === 1 || total <= ring.length * 4 + 64) break;
+    count >>= 1;
+  }
+  for (let row = 2; row < start.length; row += 1) start[row] += start[row - 1];
+  const edges = new Int32Array(start[count + 1]);
+  for (let i = 0, prev = ring.length - 1; i < ring.length; prev = i, i += 1) {
+    const ya = ring[i].y;
+    const yb = ring[prev].y;
+    if (ya === yb) continue;
+    const from = rowAt(Math.min(ya, yb), minY, step, count);
+    const to = rowAt(Math.max(ya, yb), minY, step, count);
+    for (let row = from; row <= to; row += 1) edges[start[row + 1]++] = i;
+  }
+  return { minY, maxY, step, count, start, edges };
+}
+
+function insideRingRows(point: TracePoint, ring: readonly TracePoint[], rows: RingRows) {
+  if (!(point.y >= rows.minY && point.y <= rows.maxY)) return false;
+  const row = rowAt(point.y, rows.minY, rows.step, rows.count);
+  let hit = false;
+  for (let k = rows.start[row], end = rows.start[row + 1]; k < end; k += 1) {
+    const index = rows.edges[k];
+    const a = ring[index];
+    const b = ring[index === 0 ? ring.length - 1 : index - 1];
+    if ((a.y > point.y) !== (b.y > point.y) && point.x < ((b.x - a.x) * (point.y - a.y)) / (b.y - a.y) + a.x) hit = !hit;
+  }
+  return hit;
+}
+
 /**
  * Closed lines as contours, walked in even steps: how deeply each lies inside the others decides what it
  * is (`source`), and its key names it by where it lies, so a hole keeps its key while the threshold moves
@@ -505,17 +559,29 @@ function contoursFromRings(rings: TracePoint[][], sourceAt: (depth: number) => T
     });
     return { minX, minY, maxX, maxY };
   });
+  // Build row indices lazily for large rings tested multiple times (e.g. a large outer contour enclosing many islands/holes).
+  const rowIndices = new Array<RingRows | null | undefined>(rings.length);
+  const queryCounts = new Int32Array(rings.length);
   const keys = new Set<string>();
   return rings.map((ring, index): Contour => {
     // How many larger outlines this one lies in: even for an outline, odd for a hole.
     const probe = ring[0];
     let depth = 0;
-    rings.forEach((other, otherIndex) => {
-      if (otherIndex === index || areas[otherIndex] <= areas[index]) return;
+    for (let otherIndex = 0; otherIndex < rings.length; otherIndex += 1) {
+      if (otherIndex === index || areas[otherIndex] <= areas[index]) continue;
       const box = boxes[otherIndex];
-      if (probe.x < box.minX || probe.x > box.maxX || probe.y < box.minY || probe.y > box.maxY) return;
-      if (inside(probe, other)) depth += 1;
-    });
+      if (probe.x < box.minX || probe.x > box.maxX || probe.y < box.minY || probe.y > box.maxY) continue;
+      const other = rings[otherIndex];
+      let rows = rowIndices[otherIndex];
+      if (rows === undefined && other.length >= 64) {
+        queryCounts[otherIndex] += 1;
+        if (queryCounts[otherIndex] >= 2) {
+          rows = ringRowsOf(other, box.minY, box.maxY);
+          rowIndices[otherIndex] = rows;
+        }
+      }
+      if (rows ? insideRingRows(probe, other, rows) : inside(probe, other)) depth += 1;
+    }
     const box = boxes[index];
     const centre = { x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 };
     const source = sourceAt(depth);
