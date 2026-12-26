@@ -8,9 +8,9 @@ import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFOR
 import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_SCALES, BRICK_STUDS, type BrickNumberKey } from "@/lib/brick";
 import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, isValidBrailleCells, type BrailleNumberKey } from "@/lib/braille";
 import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
-import { customFontEntry, forgetPassingFonts, registerCustomFont } from "@/lib/textFonts";
+import { customFontEntry, readingPassingFonts, registerCustomFont } from "@/lib/textFonts";
 // webpack takes a name for the file's own when its import stands below this line, and the build fails.
-export { forgetPassingFonts, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
+export { readingPassingFonts, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
 import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, sanitizeStoredTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
 import { normalizeFlushLayer } from "@/lib/flushLayers";
 import { AsyncInflate, strFromU8, strToU8 } from "fflate";
@@ -481,7 +481,7 @@ export type ImportLylOptions = {
    * opens again; it comes back with a history of one entry, as after "Delete history".
    */
   currentStateOnly?: boolean;
-  /** The design is stored or compared, not opened: its fonts are there until forgetPassingFonts. */
+  /** The design is stored or compared, not opened: its fonts are there until the end of readingPassingFonts. */
   inPassing?: boolean;
 };
 

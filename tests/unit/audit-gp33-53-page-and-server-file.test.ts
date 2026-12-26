@@ -1666,7 +1666,7 @@ describe("Audit gp33-126: another design takes the open one's place", () => {
     await openLocal();
     await leave();
     const { strFromU8, unzipSync, zipSync } = await import("fflate");
-    const { customFontList, registerCustomFont, unregisterCustomFont } = await import("@/lib/textFonts");
+    const { customFontEntry, customFontList, registerCustomFont, unregisterCustomFont } = await import("@/lib/textFonts");
     const letter = { ha: 700, x_min: 0, x_max: 600, o: "m 0 0 l 600 0 l 300 700 l 0 0 " };
     const id = `custom:${"a".repeat(16)}`;
     registerCustomFont({ id, name: "Mine", data: { glyphs: { A: letter, b: letter, " ": { ...letter, o: "" } }, familyName: "Mine", ascender: 800, descender: -200, underlinePosition: -100, underlineThickness: 50, boundingBox: { xMin: 0, xMax: 600, yMin: 0, yMax: 700 }, resolution: 1000, original_font_information: {} } as never }, true);
@@ -1687,6 +1687,13 @@ describe("Audit gp33-126: another design takes the open one's place", () => {
     await finish();
     expect(fontsOf(seen.stored.get(designs()[0].id)!.lylPackage)).toEqual([id]);
     expect(customFontList().map((font) => font.id)).toEqual(known);
+    // The list lost its card: it comes back from what is stored, read only for that (gp37).
+    localStorage.setItem("layerling.projects", "[]");
+    localStorage.removeItem("layerling.lostDesignsLookedFor");
+    await reload("/");
+    await until(() => designs().length === 1, "the card back");
+    await finish();
+    expect(customFontEntry(id)).toBeNull();
   });
 
   it("the version kept is the stored one, not a copy of it", async () => {

@@ -20,7 +20,7 @@ import { customShapeFingerprint, packCustomShape, placeCustomShape, placeInserte
 import { customRecentShapeKey, storeRecentShape } from "@/lib/shapeLibrarySections";
 import { t, tPlural } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
-import { importLylProject, type exportLylProject } from "@/lib/lylProject";
+import { importLylProject, readingPassingFonts, type exportLylProject } from "@/lib/lylProject";
 import { warnOfNewerDesign } from "@/lib/newerDesignWarning";
 import {
   createMyShapeFolder,
@@ -439,7 +439,7 @@ export function useCustomShapes(options: CustomShapesOptions) {
     let skipped = 0;
     const failures: UnreadableShapeFile[] = [];
     const packEntry = async (entry: { name: string; bytes: Uint8Array }) => {
-      const restored = await importLylProject(entry.bytes);
+      const restored = await importLylProject(entry.bytes, { inPassing: true });
       if (restored.shapes.length === 0) {
         failures.push({ name: entry.name });
         return;
@@ -454,37 +454,43 @@ export function useCustomShapes(options: CustomShapesOptions) {
       myShapesRef.current = [...myShapesRef.current, meta];
       added += 1;
     };
-    for (const file of files) {
-      try {
-        const bytes = new Uint8Array(await file.arrayBuffer());
-        if (!/\.zip$/i.test(file.name)) {
-          await packEntry({ name: file.name, bytes });
-          continue;
-        }
-        const fromBackup = await restoreCustomShapesFromBackup(bytes);
-        added += fromBackup.added;
-        skipped += fromBackup.skipped;
-        failures.push(...fromBackup.unreadable.map((name, index) => ({ name, error: fromBackup.unreadableErrors?.[index] })));
-        await refreshMyShapes();
-        const known = fromBackup.added + fromBackup.skipped + fromBackup.unreadable.length;
-        const loose = known + fromBackup.unlisted.length > 0
-          ? fromBackup.unlisted
-          : (await loadProgramPart(() => import("@/lib/projectBackup"))).unpackBackup(bytes);
-        if (loose.length === 0 && known === 0) failures.push({ name: file.name });
-        for (const entry of loose) {
-          try {
-            await packEntry(entry);
-          } catch (error) {
-            failures.push({ name: entry.name, error });
+    // Packed again with the fonts they brought; the open design is not offered those.
+    const fontsRead = readingPassingFonts();
+    try {
+      for (const file of files) {
+        try {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          if (!/\.zip$/i.test(file.name)) {
+            await packEntry({ name: file.name, bytes });
+            continue;
           }
+          const fromBackup = await restoreCustomShapesFromBackup(bytes);
+          added += fromBackup.added;
+          skipped += fromBackup.skipped;
+          failures.push(...fromBackup.unreadable.map((name, index) => ({ name, error: fromBackup.unreadableErrors?.[index] })));
+          await refreshMyShapes();
+          const known = fromBackup.added + fromBackup.skipped + fromBackup.unreadable.length;
+          const loose = known + fromBackup.unlisted.length > 0
+            ? fromBackup.unlisted
+            : (await loadProgramPart(() => import("@/lib/projectBackup"))).unpackBackup(bytes);
+          if (loose.length === 0 && known === 0) failures.push({ name: file.name });
+          for (const entry of loose) {
+            try {
+              await packEntry(entry);
+            } catch (error) {
+              failures.push({ name: entry.name, error });
+            }
+          }
+        } catch (error) {
+          if (error instanceof Error && error.name === "BackupTooLargeError") {
+            setNotice(error.message);
+            return;
+          }
+          failures.push({ name: file.name, error });
         }
-      } catch (error) {
-        if (error instanceof Error && error.name === "BackupTooLargeError") {
-          setNotice(error.message);
-          return;
-        }
-        failures.push({ name: file.name, error });
       }
+    } finally {
+      fontsRead();
     }
     await refreshMyShapes();
     setNotice(failures.length

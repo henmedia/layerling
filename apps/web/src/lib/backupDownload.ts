@@ -274,39 +274,46 @@ export async function serverCustomShapesBackupEntries() {
   const { customShapeFingerprint } = await import("@/lib/customShapePackage");
   const shapes: CustomShapeBackupItem[] = [];
   const skipped: string[] = [];
-  for (const shape of listed.shapes) {
-    // One shape that cannot be read (damaged, or deleted meanwhile) is left out and named, as a design is in
-    // writeServerBackup; before, it cost the backup every other shape (Antigravity round 31).
-    let bytes: Uint8Array;
-    let revision: string | undefined;
-    let bodies: WorkplaneShape[];
-    try {
-      const downloaded = await readServerCustomShapeWithRevision(shape);
-      bytes = downloaded.bytes;
-      revision = downloaded.revision;
-      const { importLylProject } = await import("@/lib/lylProject");
-      bodies = (await importLylProject(bytes)).shapes;
-    } catch {
-      skipped.push(shape.name);
-      continue;
+  // The fingerprint measures texts in the font the shape brought; no design opened later is offered it.
+  let fontsRead: (() => void) | undefined;
+  try {
+    for (const shape of listed.shapes) {
+      // One shape that cannot be read (damaged, or deleted meanwhile) is left out and named, as a design is in
+      // writeServerBackup; before, it cost the backup every other shape (Antigravity round 31).
+      let bytes: Uint8Array;
+      let revision: string | undefined;
+      let bodies: WorkplaneShape[];
+      try {
+        const downloaded = await readServerCustomShapeWithRevision(shape);
+        bytes = downloaded.bytes;
+        revision = downloaded.revision;
+        const { importLylProject, readingPassingFonts } = await import("@/lib/lylProject");
+        fontsRead ??= readingPassingFonts();
+        bodies = (await importLylProject(bytes, { inPassing: true })).shapes;
+      } catch {
+        skipped.push(shape.name);
+        continue;
+      }
+      // Without its picture it is still kept. Ask for the picture at the revision just fetched, as writeServerBackup
+      // does: a save between listing and here makes shape.thumbnailUrl a 404.
+      const listedUrl = shape.thumbnailUrl;
+      const shapePath = shape.folder ? `${CUSTOM_SHAPES_FOLDER}/${shape.folder}` : CUSTOM_SHAPES_FOLDER;
+      const thumbnailUrl = revision && (listedUrl || (shape.revision && revision !== shape.revision))
+        ? sharedProjectThumbnailUrl(SHARED_PROJECTS_ENDPOINT, { fileName: shape.fileName, path: shapePath, revision })
+        : listedUrl;
+      const thumbnail = await projectThumbnailPngBytes(thumbnailUrl).catch(() => null);
+      shapes.push({
+        bytes,
+        name: shape.name,
+        createdAt: shape.updatedAt,
+        thumbnail: thumbnail ? pngDataUrl(thumbnail) : "",
+        bodyCount: bodies.length,
+        fingerprint: bodies.length ? customShapeFingerprint(bodies) : undefined,
+        ...(shape.folder ? { folder: shape.folder } : {}),
+      });
     }
-    // Without its picture it is still kept. Ask for the picture at the revision just fetched, as writeServerBackup
-    // does: a save between listing and here makes shape.thumbnailUrl a 404.
-    const listedUrl = shape.thumbnailUrl;
-    const shapePath = shape.folder ? `${CUSTOM_SHAPES_FOLDER}/${shape.folder}` : CUSTOM_SHAPES_FOLDER;
-    const thumbnailUrl = revision && (listedUrl || (shape.revision && revision !== shape.revision))
-      ? sharedProjectThumbnailUrl(SHARED_PROJECTS_ENDPOINT, { fileName: shape.fileName, path: shapePath, revision })
-      : listedUrl;
-    const thumbnail = await projectThumbnailPngBytes(thumbnailUrl).catch(() => null);
-    shapes.push({
-      bytes,
-      name: shape.name,
-      createdAt: shape.updatedAt,
-      thumbnail: thumbnail ? pngDataUrl(thumbnail) : "",
-      bodyCount: bodies.length,
-      fingerprint: bodies.length ? customShapeFingerprint(bodies) : undefined,
-      ...(shape.folder ? { folder: shape.folder } : {}),
-    });
+  } finally {
+    fontsRead?.();
   }
   return { entries: packCustomShapesBackup(shapes, listed.folders), count: shapes.length, skipped };
 }

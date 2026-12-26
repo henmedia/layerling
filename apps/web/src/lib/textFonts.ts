@@ -378,7 +378,7 @@ let sansData: FontData | null = null;
 const customFonts = new Map<string, CustomFontEntry>();
 const customFontListeners = new Set<() => void>();
 
-/** `passing`: only for as long as a design is read and stored without being opened (forgetPassingFonts). */
+/** `passing`: only for as long as a design is read and stored without being opened (readingPassingFonts). */
 export function registerCustomFont(typeface: CustomTypeface, complete: boolean, passing = false) {
   const existing = customFonts.get(typeface.id);
   if (existing?.complete && !complete) return;
@@ -415,9 +415,28 @@ export function forgetPassingFonts() {
   customFontListeners.forEach((listener) => listener());
 }
 
-/** Every font of one's own the editor knows now, by name. */
+/** How many are reading designs in passing now: a backup can be put in while another one is written. */
+let passingReaders = 0;
+
+/**
+ * To be called before designs are read in passing; the answer ends it. The letters go with the last reader only: they are
+ * the same store for all, and one that packs a design without them loses its texts' font.
+ */
+export function readingPassingFonts() {
+  let reading = true;
+  passingReaders += 1;
+  return () => {
+    if (!reading) return;
+    reading = false;
+    passingReaders -= 1;
+    if (passingReaders === 0) forgetPassingFonts();
+  };
+}
+
+/** Every font of one's own the editor offers now, by name. Not those that go again in a moment: a text given one would lose it. */
 export function customFontList() {
   return [...customFonts.values()]
+    .filter((font) => !font.passing)
     .map(({ id, name, complete }) => ({ id, name, complete }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }

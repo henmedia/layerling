@@ -1251,46 +1251,52 @@ async function recoverOrphanedProjects(listed: DashboardProject[]): Promise<Reco
   const deleted = isDesignDeleted(undefined, readDeletedDesignMarks());
   const candidates = (await orphanedProjectRecords(listed.map((project) => project.id))).filter((candidate) => !deleted(candidate.id));
   const recovered: RecoveredProject[] = [];
-  for (const { id: projectId, revision } of designsToRecover(listed, candidates)) {
-    try {
-      const record = await loadProjectShapeRecord(projectId);
-      const stored = record?.lylPackage ?? record?.skfPackage;
-      if (!record || !stored) continue;
-      const bytes = stored instanceof Uint8Array ? stored : new Uint8Array(stored);
-      const { importLylProject } = await loadLylProject();
-      const restored = await importLylProject(bytes);
-      if (isDesignDeleted()(projectId)) continue;
-      const updatedAt = Number.isFinite(restored.modifiedAt) ? restored.modifiedAt : (record.updatedAt ?? Date.now());
-      recovered.push({
-        project: {
-          id: projectId,
-          name: restored.projectName,
-          createdAt: Number.isFinite(restored.createdAt) ? restored.createdAt : updatedAt,
-          updatedAt,
-          shapes: restored.shapes.length,
-          accent: PROJECT_ACCENTS[(listed.length + recovered.length) % PROJECT_ACCENTS.length],
-          thumbnailUrl: null,
-          revision,
-          workspace: restored.workspace,
-          snapGrid: restored.snapGrid,
-          placementElevation: restored.placementElevation,
-          placementWorkplane: restored.placementWorkplane,
-          sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
-          folderId: null,
-        },
-        sidecars: {
-          view: restored.view,
-          savedViews: restored.savedViews,
-          selectionSets: restored.selectionSets,
-          drawingInfo: restored.drawingInfo,
-          description: restored.description,
-          cornerRulers: restored.cornerRulers,
-          tapeMeasurements: restored.tapeMeasurements,
-        },
-      });
-    } catch {
-      // Unreadable: it stays in the database untouched, nothing is lost by leaving it.
+  let fontsRead: (() => void) | undefined;
+  try {
+    for (const { id: projectId, revision } of designsToRecover(listed, candidates)) {
+      try {
+        const record = await loadProjectShapeRecord(projectId);
+        const stored = record?.lylPackage ?? record?.skfPackage;
+        if (!record || !stored) continue;
+        const bytes = stored instanceof Uint8Array ? stored : new Uint8Array(stored);
+        const { importLylProject, readingPassingFonts } = await loadLylProject();
+        fontsRead ??= readingPassingFonts();
+        const restored = await importLylProject(bytes, { inPassing: true });
+        if (isDesignDeleted()(projectId)) continue;
+        const updatedAt = Number.isFinite(restored.modifiedAt) ? restored.modifiedAt : (record.updatedAt ?? Date.now());
+        recovered.push({
+          project: {
+            id: projectId,
+            name: restored.projectName,
+            createdAt: Number.isFinite(restored.createdAt) ? restored.createdAt : updatedAt,
+            updatedAt,
+            shapes: restored.shapes.length,
+            accent: PROJECT_ACCENTS[(listed.length + recovered.length) % PROJECT_ACCENTS.length],
+            thumbnailUrl: null,
+            revision,
+            workspace: restored.workspace,
+            snapGrid: restored.snapGrid,
+            placementElevation: restored.placementElevation,
+            placementWorkplane: restored.placementWorkplane,
+            sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
+            folderId: null,
+          },
+          sidecars: {
+            view: restored.view,
+            savedViews: restored.savedViews,
+            selectionSets: restored.selectionSets,
+            drawingInfo: restored.drawingInfo,
+            description: restored.description,
+            cornerRulers: restored.cornerRulers,
+            tapeMeasurements: restored.tapeMeasurements,
+          },
+        });
+      } catch {
+        // Unreadable: it stays in the database untouched, nothing is lost by leaving it.
+      }
     }
+  } finally {
+    fontsRead?.();
   }
   return recovered;
 }
@@ -5437,6 +5443,7 @@ export default function Home() {
       return;
     }
     restoreBusyRef.current = true;
+    let fontsRead: (() => void) | undefined;
     try {
     setDashboardNotice(t("notice.validatingFile", { name: file.name }));
     let entries;
@@ -5615,7 +5622,8 @@ export default function Home() {
       let restoreSidecars: (() => void) | null = null;
       try {
         const design = readBackupDesign(bytes, entries[index]);
-        const { importLylProject } = await loadLylProject();
+        const { importLylProject, readingPassingFonts } = await loadLylProject();
+        fontsRead ??= readingPassingFonts();
         const restored = await importLylProject(design.bytes, { inPassing: true });
         // A restore keeps the creation time of a design, so the same name and creation time means it is already here (#407).
         const restoredName = restored.projectName || projectNameFromFileName(entries[index].name);
@@ -5888,7 +5896,7 @@ export default function Home() {
       trimmedNote,
     ), failed > 0 || notKept > 0 || emptyInBackup.length > 0 || restoredHistoryTrimmed.length > 0 || Boolean(serverProblem));
     } finally {
-      lylProjectModuleLoaded?.forgetPassingFonts();
+      fontsRead?.();
       restoreBusyRef.current = false;
     }
   }, [claimStoredWriteRevision, clearUnsavedProject, dashboardSection, designFolders, newDesignsGoToServer, placeNewDesign, projects, refreshSharedProjects, serverAnswer, storeFolderPath, updateProjectSnapshot]);
