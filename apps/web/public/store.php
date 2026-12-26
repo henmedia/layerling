@@ -2311,7 +2311,7 @@ function svg_is_plain_drawing(string $svg): bool
     if (preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', $svg) !== 0 || preg_match('//u', $svg) !== 1) {
         return false;
     }
-    if (preg_match('/<!DOCTYPE|<!ENTITY|<\?(?!xml[\s?])|javascript\s*+:|(?:^|[\s\/"\'>])on[a-z]++\s*+=|href\s*+=|url\s*+\(/iu', $svg) !== 0) {
+    if (preg_match('/<!DOCTYPE|<!ENTITY|<\?(?!xml[\s?])|javascript\s*+:|(?:^|[\s\/"\'>])(?:on[a-z]++|style)\s*+=|href\s*+=|url\s*+\(/iu', $svg) !== 0) {
         return false;
     }
     // A name may hold any letter in XML ("<é:script>", "<gé:script>"), and the list below only reads those from A to Z.

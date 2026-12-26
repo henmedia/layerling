@@ -1503,7 +1503,7 @@ function svgIsPlainDrawing(bytes: Uint8Array) {
   // XML knows no control characters but tab and line ends. An escape character among them can change the letters after
   // it, by the encoding the file names, so that a browser reads something else than what is checked here.
   if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(svg)) return false;
-  if (/<!DOCTYPE|<!ENTITY|<\?(?!xml[\s?])|javascript\s*:|(?:^|[\s/"'>])on[a-z]+\s*=|href\s*=|url\s*\(/i.test(svg)) return false;
+  if (/<!DOCTYPE|<!ENTITY|<\?(?!xml[\s?])|javascript\s*:|(?:^|[\s/"'>])(?:on[a-z]+|style)\s*=|href\s*=|url\s*\(/i.test(svg)) return false;
   // A name may hold any letter in XML ("<é:script>", "<gé:script>"), and the list below only reads those from A to Z.
   if (/<(?:[^A-Za-z_/!? \t\r\n]|[A-Za-z_][\w:.\-]*[^\w:.\-/> \t\r\n])/.test(svg)) return false;
   const allowed = new Set(["svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "text", "tspan", "title", "desc", "metadata"]);
