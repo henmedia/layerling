@@ -1842,10 +1842,11 @@ function handle_rename_folder(string $root, string $folder, string $name): void
     if (dirname($folder) === $root && basename($folder) === 'Custom shapes') {
         fail('The custom shapes folder cannot be renamed', 400);
     }
-    $name = folder_name_on_disk(js_trim($name));
-    if (!folder_name_ok($name)) {
+    $asked = js_trim($name);
+    if (!folder_name_ok($asked)) {
         fail('That folder name is not allowed', 400);
     }
+    $name = folder_name_on_disk($asked);
     $parent = dirname($folder);
     $current = basename($folder);
     if ($name === $current) {

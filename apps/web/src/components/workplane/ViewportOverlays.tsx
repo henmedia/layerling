@@ -62,11 +62,17 @@ const MAX_UNUSED_SHARED_GEOMETRY_VERTICES = 2_500_000;
 
 const MAX_SHARED_SHAPE_MATERIALS = 128;
 
+const MAX_SHARED_LINE_MATERIALS = 64;
+
 export const sharedShapeGeometryCache = new Map<string, { geometry: THREE.BufferGeometry; users: number }>();
 
 export const sharedEdgesGeometryCache = new WeakMap<THREE.BufferGeometry, Map<number, THREE.EdgesGeometry>>();
 
 export const sharedShapeMaterialCache = new Map<string, { material: THREE.MeshStandardMaterial; users: number }>();
+
+export const sharedLineMaterialCache = new Map<string, THREE.LineBasicMaterial>();
+
+const sharedLineMaterialUsers = new Map<string, number>();
 
 export type PointCardOffset = { x: number; y: number };
 
@@ -3468,6 +3474,33 @@ export function releaseSharedShapeGeometry(mesh: THREE.Mesh | THREE.LineSegments
   trimSharedGeometries(undefined, entry && entry.users === 0 ? sharedGeometryVertexCount(entry.geometry) : 0);
 }
 
+export function retainSharedLineMaterial(object: THREE.Object3D, material: THREE.LineBasicMaterial) {
+  const key = material.userData.sharedLineMaterialKey as string | undefined;
+  if (!key || sharedLineMaterialCache.get(key) !== material) return;
+  sharedLineMaterialUsers.set(key, (sharedLineMaterialUsers.get(key) ?? 0) + 1);
+  object.userData.sharedLineMaterialKey = key;
+}
+
+export function releaseSharedLineMaterial(object: THREE.Object3D) {
+  const key = object.userData.sharedLineMaterialKey as string | undefined;
+  if (!key) return;
+  object.userData.sharedLineMaterialKey = undefined;
+  const next = Math.max(0, (sharedLineMaterialUsers.get(key) ?? 0) - 1);
+  if (next === 0) sharedLineMaterialUsers.delete(key);
+  else sharedLineMaterialUsers.set(key, next);
+}
+
+export function trimSharedLineMaterialCache(keep?: string) {
+  if (sharedLineMaterialCache.size <= MAX_SHARED_LINE_MATERIALS) return;
+  for (const [key, material] of sharedLineMaterialCache) {
+    if (sharedLineMaterialCache.size <= MAX_SHARED_LINE_MATERIALS) return;
+    if (key === keep || !material.userData.sharedLineMaterialKey || (sharedLineMaterialUsers.get(key) ?? 0) !== 0) continue;
+    sharedLineMaterialCache.delete(key);
+    sharedLineMaterialUsers.delete(key);
+    material.dispose();
+  }
+}
+
 export function trimSharedShapeMaterialCache() {
   if (sharedShapeMaterialCache.size <= MAX_SHARED_SHAPE_MATERIALS) return;
   for (const [key, entry] of sharedShapeMaterialCache) {
@@ -3496,6 +3529,13 @@ export function pruneUnusedSharedViewportResources() {
     if (entry.users !== 0) continue;
     sharedShapeMaterialCache.delete(key);
     entry.material.dispose();
+    materials += 1;
+  }
+  for (const [key, material] of sharedLineMaterialCache) {
+    if (!material.userData.sharedLineMaterialKey || (sharedLineMaterialUsers.get(key) ?? 0) !== 0) continue;
+    sharedLineMaterialCache.delete(key);
+    sharedLineMaterialUsers.delete(key);
+    material.dispose();
     materials += 1;
   }
   unusedSharedVerticesBound = 0;
@@ -3548,8 +3588,10 @@ export function disposeObject(object: THREE.Object3D) {
     if ("material" in mesh && mesh.material) {
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       releaseSharedShapeMaterials(mesh);
+      releaseSharedLineMaterial(mesh);
       materials.forEach(disposeMaterialResource);
       trimSharedShapeMaterialCache();
+      trimSharedLineMaterialCache();
     }
   });
 }

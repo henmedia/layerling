@@ -9,6 +9,7 @@ import { createLocalId } from "@/lib/localIds";
 import { buildVaseBody, type VaseBody, type VaseBodyWorkerRequest, type VaseBodyWorkerResponse } from "@/lib/vaseBody";
 import { DEFAULT_VASE_SIZE, normalizeVaseSettings, vaseDraftBuild, vaseSettingsInFrame, vaseSettingsKey, type VaseSettings } from "@/lib/vaseSettings";
 import { canonicalizeShape, cleanNearZero, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { trimByteLru } from "@/lib/sessionCacheRelease";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -27,7 +28,13 @@ import type { WorkplaneShape } from "@/types/layerling";
  * Frame as the knurl's: centred on x and z, from y = 0 to the height.
  */
 
+const BUILT_CACHE_SIZE = 3;
+const BUILT_CACHE_BYTES = 96 * 1024 * 1024;
 const builtCache = new Map<string, VaseBody>();
+
+function vaseMeshBytes(mesh: { vertices: ArrayBufferView; indices: ArrayBufferView }) {
+  return mesh.vertices.byteLength + mesh.indices.byteLength;
+}
 
 /** The core's body for these settings; the last few are kept (the frame and the fitted mesh both ask). */
 function buildVaseCached(settings: VaseSettings): VaseBody {
@@ -42,8 +49,9 @@ function buildVaseCached(settings: VaseSettings): VaseBody {
 }
 
 function rememberVaseBody(key: string, body: VaseBody) {
+  builtCache.delete(key);
   builtCache.set(key, body);
-  while (builtCache.size > 3) builtCache.delete(builtCache.keys().next().value as string);
+  trimByteLru(builtCache, BUILT_CACHE_SIZE, BUILT_CACHE_BYTES, vaseMeshBytes);
   return body;
 }
 
@@ -399,6 +407,7 @@ type VaseFrameMap = { cx: number; cy: number; minZ: number; sx: number; sy: numb
 type FittedVase = { indices: Uint32Array; vertices: Float32Array; triangleCount: number; notes: string[]; map: VaseFrameMap };
 
 const CACHE_SIZE = 6;
+const FITTED_CACHE_BYTES = 96 * 1024 * 1024;
 const cache = new Map<string, FittedVase>();
 
 function safeVaseExtent(value: number, fallback: number) {
@@ -441,7 +450,7 @@ export function fittedVaseMesh(shape: { id?: string; width: number; depth: numbe
   }
   const fitted: FittedVase = { indices: mesh.indices, vertices, triangleCount: mesh.triangleCount, notes: mesh.notes, map: { cx, cy, minZ, sx, sy, sz } };
   cache.set(key, fitted);
-  while (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value as string);
+  trimByteLru(cache, CACHE_SIZE, FITTED_CACHE_BYTES, vaseMeshBytes);
   return fitted;
 }
 

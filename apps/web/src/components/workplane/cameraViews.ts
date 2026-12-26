@@ -14,6 +14,7 @@ import { t } from "@/lib/i18n";
  */
 
 /** Where the camera looked, per design, while the view was taken down for a sketch (#150). */
+const MAX_REMEMBERED_CAMERA_VIEWS = 64;
 const rememberedCameraViews = new Map<string, DesignView>();
 
 /** The view is taken down while a sketch is open; it comes back looking where it looked (#150). */
@@ -22,7 +23,12 @@ export function rememberCameraView(projectId: string | null | undefined, state: 
     if (projectId) rememberedCameraViews.delete(projectId);
     return;
   }
-  rememberedCameraViews.set(projectId ?? "", viewToKeep(state));
+  const key = projectId ?? "";
+  rememberedCameraViews.delete(key);
+  rememberedCameraViews.set(key, viewToKeep(state));
+  while (rememberedCameraViews.size > MAX_REMEMBERED_CAMERA_VIEWS) {
+    rememberedCameraViews.delete(rememberedCameraViews.keys().next().value!);
+  }
 }
 
 function cameraViewOf(state: CameraRig): DesignView {

@@ -16,7 +16,8 @@ import {
   writeEditorViewPreference,
 } from "@/lib/editorViewPreferences";
 import { useAppTheme } from "@/lib/useAppTheme";
-import { DEFAULT_SNAP_GRID, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, saveWorkspaceDefault, WORKSPACE_DEFAULT_STORAGE_KEY } from "@/lib/workplaneSettings";
+import { WORKSPACE_DEFAULT_PULLED_EVENT } from "@/lib/serverWorkspaceDefault";
+import { DEFAULT_SNAP_GRID, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, saveWorkspaceDefault, WORKSPACE_DEFAULT_SAVED_EVENT, WORKSPACE_DEFAULT_STORAGE_KEY } from "@/lib/workplaneSettings";
 import type { GridSize, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 /**
@@ -32,6 +33,15 @@ export function StartPageSettings({ onClose }: { onClose: () => void }) {
   // The latest of both, as units and an imported file change them one after the other in the same click: each save
   // takes the other from here, not from the render before, which would put the old workspace back.
   const latest = useRef({ workspace, snap });
+  const savingOwnDefault = useRef(false);
+  const saveOwnDefault = (nextWorkspace: WorkplaneWorkspaceSettings, nextSnap: GridSize) => {
+    savingOwnDefault.current = true;
+    try {
+      saveWorkspaceDefault(nextWorkspace, nextSnap);
+    } finally {
+      savingOwnDefault.current = false;
+    }
+  };
   const themePreference = useAppTheme();
   const [moveDimensionsEnabled, setMoveDimensionsEnabled] = useState(readMoveDimensionsEnabled);
   const [originDimensionsEnabled, setOriginDimensionsEnabled] = useState(readOriginDimensionsEnabled);
@@ -78,14 +88,21 @@ export function StartPageSettings({ onClose }: { onClose: () => void }) {
         syncViewHabits();
       }
     };
+    const onWorkspaceDefaultSaved = () => {
+      if (!savingOwnDefault.current) syncWorkspaceDefault();
+    };
     window.addEventListener(EDITOR_VIEW_PREFERENCE_EVENT, syncViewPrefs);
     window.addEventListener(START_VIEW_CHANGED_EVENT, syncStartView);
     window.addEventListener(VIEW_HABITS_CHANGED_EVENT, syncViewHabits);
+    window.addEventListener(WORKSPACE_DEFAULT_PULLED_EVENT, syncWorkspaceDefault);
+    window.addEventListener(WORKSPACE_DEFAULT_SAVED_EVENT, onWorkspaceDefaultSaved);
     window.addEventListener("storage", onStorage);
     return () => {
       window.removeEventListener(EDITOR_VIEW_PREFERENCE_EVENT, syncViewPrefs);
       window.removeEventListener(START_VIEW_CHANGED_EVENT, syncStartView);
       window.removeEventListener(VIEW_HABITS_CHANGED_EVENT, syncViewHabits);
+      window.removeEventListener(WORKSPACE_DEFAULT_PULLED_EVENT, syncWorkspaceDefault);
+      window.removeEventListener(WORKSPACE_DEFAULT_SAVED_EVENT, onWorkspaceDefaultSaved);
       window.removeEventListener("storage", onStorage);
     };
   }, []);
@@ -102,13 +119,13 @@ export function StartPageSettings({ onClose }: { onClose: () => void }) {
         const normalized = normalizeWorkspaceSettings(next);
         latest.current = { ...latest.current, workspace: normalized };
         setWorkspace(normalized);
-        saveWorkspaceDefault(normalized, latest.current.snap);
+        saveOwnDefault(normalized, latest.current.snap);
       }}
       onSnapChange={(next) => {
         const normalized = normalizeSnapGrid(next, DEFAULT_SNAP_GRID);
         latest.current = { ...latest.current, snap: normalized };
         setSnap(normalized);
-        saveWorkspaceDefault(latest.current.workspace, normalized);
+        saveOwnDefault(latest.current.workspace, normalized);
       }}
       onThemePreferenceChange={(preference) => setAppTheme(preference)}
       onMoveDimensionsEnabledChange={(enabled) => {
@@ -128,7 +145,7 @@ export function StartPageSettings({ onClose }: { onClose: () => void }) {
         writeStartView(null);
         setHasStartView(false);
       }}
-      onMakeDefault={() => saveWorkspaceDefault(latest.current.workspace, latest.current.snap)}
+      onMakeDefault={() => saveOwnDefault(latest.current.workspace, latest.current.snap)}
       onClose={onClose}
     />
   );

@@ -183,7 +183,7 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
     expect(simplifyNow.indexOf('closeConflictingTools("simplify")')).toBeLessThan(simplifyNow.indexOf("setSimplifyToolId(id)"));
   });
 
-  it("scopes busyBodyPanel to the 9 GP23-04 busy-preserving panels and guards all 9 newly excluded panels", () => {
+  it("includes all busy body, deleteFace, and face-action panels in busyBodyPanel and guards all newly excluded panels", () => {
     const src = editorSource();
 
     const busyHelper = sliceBetween(src, "const busyBodyPanel =", "const closeConflictingTools = useCallback(");
@@ -198,17 +198,13 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
       "cutOutTool?.busy",
       "punchTool?.busy",
       "deleteFaceTool?.busy",
-    ]) {
-      expect(busyHelper, `busyBodyPanel missing ${busy}`).toContain(busy);
-    }
-    for (const faceBusy of [
       "holePatternTool?.busy",
       "faceTool?.busy",
       "supportRibTool?.busy",
       "stencilBridgeTool?.busy",
       "threadInsertTool?.busy",
     ]) {
-      expect(busyHelper, `busyBodyPanel should not include ${faceBusy}`).not.toContain(faceBusy);
+      expect(busyHelper, `busyBodyPanel missing ${busy}`).toContain(busy);
     }
 
     const closeHelper = sliceBetween(src, "const closeConflictingTools = useCallback(", "const modifierAvailableEdgeIds");
@@ -232,10 +228,10 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
       "setLayFlatPickMode(false)",
       "setAlignFramePickMode(false)",
       "setMateTool(null)",
-      "setHolePatternTool(null)",
-      "setFaceTool(null)",
-      "setSupportRibTool(null)",
-      "setStencilBridgeTool(null)",
+      "setHolePatternTool((current) =>",
+      "setFaceTool((current) =>",
+      "setSupportRibTool((current) =>",
+      "setStencilBridgeTool((current) =>",
       "setPaintTool(null)",
       "setThreadInsertTool((current) =>",
       "invalidateCadModifierSession()",

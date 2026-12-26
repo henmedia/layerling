@@ -774,25 +774,32 @@ function shellByRevolution(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
     // Only a body that is the same all round is turned: its section turned once round has its volume.
     const volume = cad.getVolume(solid);
     const deflection = Math.max(1e-3, Math.min(thickness * 0.1, Math.max(thickness * 0.02, Math.max(width, height) * 2e-4)));
-    // When +X section edges are still B-splines (e.g. a pure B-spline surface without an analytic meridian seam),
-    // `common(whole, rightHalf)` and 3D `fuse(again, mirror)` take 10-150 s; verify and mirror in 2D polygon space instead.
-    const rightHasBspline = Boolean(round && !clean && !mirrored)
+    // When no meridian seam could be aligned with +X and +X section edges are still B-splines (e.g. a pure B-spline
+    // surface without an analytic meridian seam), `common(whole, rightHalf)` and 3D `fuse(again, mirror)` take 10-150 s;
+    // verify and mirror in 2D polygon space instead. Bodies with an aligned meridian seam (such as filleted half-spheres,
+    // paraboloids, or eggs whose only +X B-spline is a fillet face) stay on the exact branch below, which mirrors cleanly
+    // in 3D while still skipping the slow B-spline 2D offset via `hasBsplineEdge`.
+    const rightHasBspline = seamAngle === null && Boolean(round && !clean && !mirrored)
       && cutEdges.some((edge) => cad.getBoundingBox(edge, false).xmax > cx + 1e-4 && cad.curveType(edge) === "bspline");
     let inner: ShapeHandle[] | null = null;
     if (rightHasBspline) {
       const sampledOutline = polygonWire(cad, outline, deflection, keep);
-      if (!sampledOutline) return null;
-      const polyWhole = keep(cad.makeFace(sampledOutline));
-      const again = keep(cad.revolve(half(polyWhole), axis, 2 * Math.PI));
-      if (Math.abs(cad.getVolume(again) - volume) > Math.max(1e-6, volume * 2e-3)) return null;
-      const offsetPoly = openSides.length > 0 ? mirroredFaceWire2D(cad, polyWhole, cx, cz, openSides, keep) : sampledOutline;
-      if (!offsetPoly) return null;
-      inner = movedOutlineFaces(cad, offsetPoly, -thickness, [JoinType.Intersection], keep);
-      if (!inner) {
-        if (openSides.length > 0) return null;
-        throw new Error(TOO_THICK_MESSAGE);
+      if (sampledOutline) {
+        const polyWhole = keep(cad.makeFace(sampledOutline));
+        const again = keep(cad.revolve(half(polyWhole), axis, 2 * Math.PI));
+        if (Math.abs(cad.getVolume(again) - volume) <= Math.max(1e-6, volume * 2e-3)) {
+          const offsetPoly = openSides.length > 0 ? mirroredFaceWire2D(cad, polyWhole, cx, cz, openSides, keep) : sampledOutline;
+          if (offsetPoly) {
+            inner = movedOutlineFaces(cad, offsetPoly, -thickness, [JoinType.Intersection], keep);
+            if (!inner) {
+              if (openSides.length > 0) return null;
+              throw new Error(TOO_THICK_MESSAGE);
+            }
+          }
+        }
       }
-    } else {
+    }
+    if (!inner) {
       const whole = keep(cad.makeFace(outline));
       const again = keep(cad.revolve(half(whole), axis, 2 * Math.PI));
       const near = (a: number) => Math.abs(a - volume) <= Math.max(1e-6, volume * 1e-4);

@@ -39,6 +39,7 @@ function createStage(initialRevolve: SketchRevolveSettings) {
       historyJumpRef: { current: 0 },
       projectShapesFingerprint,
       sketchActiveRef: { current: false },
+      sketchOnScreenRef: { current: false },
       historyViewStateRef: { current: null },
       editorClosedRef: { current: false },
       settleVases: () => undefined,
