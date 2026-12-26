@@ -23,7 +23,7 @@ import { DIVIDERS_NEEDS_TOP_MESSAGE, GRID_NEEDS_TOP_MESSAGE, normalizeShellDivid
 import { shellRailsSolid } from "@/lib/cadShellRails";
 import { SHELF_NEEDS_TOP_MESSAGE, shellShelvesSolid, shellSideShelvesSolid } from "@/lib/cadShellShelf";
 import { DEFAULT_SHELL_SHELF_HEIGHT, clampShellShelfHeight, shellShelfEntry, shellShelfLevels } from "@/lib/shellShelfLimits";
-import { shellOpenSides } from "@/lib/shellLimits";
+import { CANNOT_HOLLOW_OUTWARD_MESSAGE, shellOpenSides } from "@/lib/shellLimits";
 import { offsetTorusRadii, torusSolid } from "@/lib/cadTorus";
 import { boxFrameSolid } from "@/lib/cadBoxFrame";
 import { CANNOT_HOLLOW_MESSAGE, CANNOT_OFFSET_MESSAGE, offsetPartsJoined, offsetSolid, offsetSolidSideways, orientedFaceNormal, pulleyShellPlanOf, shellFrame, shellLoftByCavity, shellSolid, shellSolidOutward, shellSolidWithCavity, shellThreadByCore, threadShellCoreOf, type PulleyShellPlan, type ThreadShellCore } from "@/lib/cadShell";
@@ -2193,7 +2193,14 @@ function answerPreview(activeCad: OcctKernel, request: EdgePreviewRequest, liste
         const torus = offsetTorus && baseSolids.length === 1 ? offsetTorus : null;
         const radii = torus ? offsetTorusRadii(torus.primitive.majorRadius, torus.primitive.minorRadius, request.amount, false, torus.scale) : null;
         const shaped = shapedPart && baseSolids.length === 1 && request.shellEdges !== "sharp" ? shapedPart : null;
-        component = shellSolidOutward(activeCad, solid, request.amount, request.shellOpenings ?? "none", request.shellEdges,
+        // A name tag with a cable channel comes as its own exact body and that grown by the wall (cableTagWallParts).
+        const cableTag = request.shellTag;
+        const joined = cableTag && baseSolids.length === 1 ? combinedScope(activeCad, cableTag.tag, 0, true) : null;
+        const tags = joined === null ? [] : activeCad.isSolid(joined) ? [joined] : activeCad.getSubShapes(joined, "solid");
+        if (cableTag && tags.length !== 1) throw new Error(CANNOT_HOLLOW_OUTWARD_MESSAGE);
+        component = cableTag ? shellSolidOutward(activeCad, tags[0], request.amount, request.shellOpenings ?? "none", request.shellEdges,
+          () => combinedScope(activeCad, cableTag.grown, 0, true), true)
+          : shellSolidOutward(activeCad, solid, request.amount, request.shellOpenings ?? "none", request.shellEdges,
           torus && radii ? () => reconstructPrimitiveSolid(activeCad, { ...torus.primitive, ...radii })
             : shaped ? () => movedShapedCylinderPart(activeCad, shaped, request.amount) : undefined);
       } else if (request.kind === "shell") {

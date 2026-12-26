@@ -737,6 +737,9 @@ export type CadModifierWorkerRequest =
       shellFloor?: number;
       // Only for "shell" (Discussion #2753): the wall grown outward, the body itself the cavity.
       shellOutward?: boolean;
+      // With `shellOutward` on a name tag with a cable channel: the tag and the tag grown by the wall, each in parts to be
+      // joined, made from its outlines (cableTagWallParts). The kernel's own offset is then not asked at all.
+      shellTag?: { tag: CadModifierMeshPart[]; grown: CadModifierMeshPart[] };
       // Only for "shell" with the top open: the collar round the top and the groove under the wall, this high (mm).
       shellStack?: number;
       shellStackFoot?: { hollow?: boolean; grip?: number; gripDepth?: number };

@@ -3,7 +3,7 @@ import { groupShowsPartColors } from "@/lib/groupColors";
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
 import { SKETCH_CAD_DEFLECTION } from "@/lib/cadModifierRuntime";
 import { profileTransformForShape } from "@/lib/cadProfileExtrusion";
-import { cadTransformToMatrix } from "@/lib/cadBakeMetadata";
+import { cadBrepTransformForShape, cadTransformToMatrix } from "@/lib/cadBakeMetadata";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
 import type { MeshData } from "@/lib/editorMeshCore";
@@ -25,6 +25,7 @@ import { textOffsetAsFill } from "@/lib/textFillChoice";
 import { textKeyringsOf, textLetterOffset } from "@/lib/textGeometry";
 import { textLogoOf } from "@/lib/textLogo";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, shapeDepth, shapeHasShapeDeform, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
+import type { CadModifierMeshPart } from "@/lib/cadModifierTypes";
 import type { ShellEdges, SketchProfile, TagCable, WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -98,6 +99,12 @@ export function cutCableOf(shape: WorkplaneShape): TagCable | null {
 /** Whether a body is such a tag, or a group with one in it. */
 export function holdsCutCable(shape: WorkplaneShape): boolean {
   return shape.groupedShapes?.length ? shape.groupedShapes.some(holdsCutCable) : cutCableOf(shape) !== null;
+}
+
+/** Whether a body is such a tag and nothing else: the tag alone, or a group of its layers. */
+export function isCutCableTag(shape: WorkplaneShape): boolean {
+  const lettersOnly = (part: WorkplaneShape): boolean => (part.groupedShapes?.length ? part.groupedShapes.every(lettersOnly) : part.kind === "text");
+  return lettersOnly(shape) && holdsCutCable(shape);
 }
 
 /** Where the channel of a tag runs once its turn is taken off; null where it does not lie along the outline's x. */
@@ -233,12 +240,12 @@ function meshComponentCount(mesh: MeshData): number {
  * channel is grown along with it; without, a tag it cuts into is no straight extrusion.
  */
 export function outlineOffsetPlan(runtime: ManifoldToplevel, shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, sideways = false, cableToo = false): OutlineOffsetPlan | null {
-  if (!(distance >= MIN_SKETCH_STROKE_WIDTH) || !mayHaveFlatOutline(shape) || textHasEdge(shape)) return null;
+  // Shrunk sideways by nothing: the body as it is, for cableTagWallParts.
+  if (!(distance >= MIN_SKETCH_STROKE_WIDTH || (distance === 0 && shrink && sideways)) || !mayHaveFlatOutline(shape) || textHasEdge(shape)) return null;
   const { rotation, rotationX = 0, rotationZ = 0 } = sketchPoseOf(shape);
   const turn = { rotation, rotationX, rotationZ };
   const back = quaternionForShape({ ...shape, ...turn }).invert();
-  // Sides only stays the CAD kernel's on such a tag.
-  const channel = cableToo && !sideways ? cutCableOf(shape) : null;
+  const channel = cableToo ? cutCableOf(shape) : null;
   const world = madeToKeep(() => meshForShape(channel ? { ...shape, textCable: undefined } : shape));
   const point = new THREE.Vector3();
   const upright = (mesh: MeshData) => ({
@@ -252,7 +259,7 @@ export function outlineOffsetPlan(runtime: ManifoldToplevel, shape: WorkplaneSha
   if (!top) return null;
   const height = top.high - top.low + (sideways ? 0 : (shrink ? -2 : 2) * distance);
   if (height <= LEVEL) return null;
-  const section = channel ? offsetCableSection(channel, top.high - top.low, distance, shrink, edges) : null;
+  const section = channel ? offsetCableSection(channel, top.high - top.low, distance, shrink, edges, sideways) : null;
   const line = section ? cableLineOf(shape, back) : null;
   if (channel && !(section && line)) return null;
   const cable = section && section !== "gone" && line ? { section, ...line } : undefined;
@@ -321,8 +328,9 @@ export function outlineOffsetPlan(runtime: ManifoldToplevel, shape: WorkplaneSha
       indices[index + 2] = mesh.triVerts[index + 1];
     }
     if (before && channel && line && !shrink) {
-      // The new body stands on 0, the old one's underside `distance` higher.
-      const old = Float64Array.from(before.faces.flatMap((face) => face.flatMap((index) => [before.vertices[index][0], before.vertices[index][1] - top.low + distance, before.vertices[index][2]])));
+      // The new body stands on 0, the old one's underside `distance` higher, or level with it.
+      const lift = sideways ? 0 : distance;
+      const old = Float64Array.from(before.faces.flatMap((face) => face.flatMap((index) => [before.vertices[index][0], before.vertices[index][1] - top.low + lift, before.vertices[index][2]])));
       if (growsPastItsCorners(old, positions, line.z, tagCableCircle(channel).radius + distance, (edges === "sharp" ? SHARP_REACH : ROUND_REACH) * distance)) return null;
     }
     return { profile, positions, indices, area, volume: cable ? solid.volume() : area * height, ...(cable ? { cable } : {}), bounds: { minX: min[0], maxX: max[0], minZ: min[1], maxZ: max[1] }, height, middle: (top.low + top.high) / 2, turn };
@@ -488,4 +496,26 @@ export async function offsetThroughOutlines(shape: WorkplaneShape, distance: num
   const { id, name, nameTyped, color, multicolor, multicolorFromPaint } = shape;
   const look = grown.length === 1 ? { id, name, nameTyped, ...(groupShowsPartColors(shape) ? {} : { color }) } : { id, name, nameTyped, color, multicolor, multicolorFromPaint };
   return carryPreservedShapeMetadata(shape, canonicalizeShape(carryShapePivot(shape, { ...joined, ...look })));
+}
+
+/**
+ * What the CAD worker makes a wall grown outward of on a name tag with a channel, or a group of solids with one in it: the
+ * tag as it is and the tag grown by `wall`, each part as an exact body in place, to be joined and the one taken out of the
+ * other. Null when a part has no exact body.
+ */
+export async function cableTagWallParts(shape: WorkplaneShape, wall: number, edges: ShellEdges): Promise<{ tag: CadModifierMeshPart[]; grown: CadModifierMeshPart[] } | null> {
+  if (!holdsCutCable(shape)) return null;
+  const parts = shape.groupedShapes?.length ? solidPartsOf(shape) : [shape];
+  if (!parts) return null;
+  const made: { tag: CadModifierMeshPart[]; grown: CadModifierMeshPart[] } = { tag: [], grown: [] };
+  for (const part of parts) {
+    // Moved sideways by nothing it is the tag itself, its outline and channel exact, where the worker would read facets.
+    for (const [into, distance] of [[made.grown, wall], [made.tag, 0]] as const) {
+      const still = distance === 0;
+      const body = await outlineOffsetShape(part, distance, still, still ? "sharp" : edges, still, undefined, true);
+      if (!body?.cadBrep) return null;
+      into.push({ brep: body.cadBrep, brepTransform: cadBrepTransformForShape(body), hole: false });
+    }
+  }
+  return made;
 }

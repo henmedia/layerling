@@ -43,13 +43,16 @@ const MITER_LIMIT = 4;
  * The channel is a circle that a tangent on either side at 45 degrees closes to a point on top; the underside cuts it off
  * below. Grown, the circle and the tangents move inwards, and the two lips the underside leaves get an edge round them, or
  * with sharp edges run on to a point where circle and underside still meet.
+ *
+ * With `sideways` the body keeps its height: the same section, cut off level with the old underside and top. Shrunk that
+ * way by nothing, with sharp edges, it is the channel as it is.
  */
-export function offsetCableSection(cable: TagCable, height: number, distance: number, shrink: boolean, edges: ShellEdges): CableSection | "gone" | null {
+export function offsetCableSection(cable: TagCable, height: number, distance: number, shrink: boolean, edges: ShellEdges, sideways = false): CableSection | "gone" | null {
   const { radius, middle } = tagCableCircle(cable);
   // The offset body's underside and top, over the old underside.
-  const low = shrink ? distance : -distance;
-  const high = shrink ? height - distance : height + distance;
-  if (!(high - low > HAIRLINE) || !(distance > 0)) return null;
+  const low = sideways ? 0 : shrink ? distance : -distance;
+  const high = sideways ? height : shrink ? height - distance : height + distance;
+  if (!(high - low > HAIRLINE) || !(distance > 0 || (distance === 0 && shrink && sideways && edges === "sharp"))) return null;
   // A channel that already reaches or breaks through the top splits the tag open there; the closed-roof section does not fit.
   if (middle + radius * Math.SQRT2 >= height - HAIRLINE) return null;
   const lifted = (point: SectionPoint): SectionPoint => ({ z: point.z, y: point.y - low });
@@ -99,12 +102,14 @@ export function offsetCableSection(cable: TagCable, height: number, distance: nu
       down.push({ to: beside, via: between(right, beside, center, round) });
       open = lip.z - distance > HAIRLINE;
       if (open) {
-        const foot = { z: lip.z, y: low };
+        const foot = sideways ? { z: lip.z - distance, y: low } : { z: lip.z, y: low };
         down.push({ to: foot, via: between(beside, foot, lip, distance) });
       } else {
         // The arcs round the two lips meet under the channel, in a point; a hair apart where they would run along each other.
         const z = distance - lip.z > 0.05 ? 0 : HAIRLINE;
         const meeting = { z, y: Math.sqrt(Math.max(0, distance * distance - (lip.z - z) ** 2)) };
+        // The tunnel would touch the underside, with nothing under it.
+        if (meeting.y - low <= HAIRLINE) return null;
         down.push({ to: meeting, via: between(beside, meeting, lip, distance) });
       }
     }
