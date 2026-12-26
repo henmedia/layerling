@@ -555,6 +555,12 @@ export function projectShapesFingerprint(shapes: WorkplaneShape[]) {
   return sceneSignature(shapes).fingerprint;
 }
 
+/** Whether a body changed in nothing but its paint: a stroke more on it (Audit gp35-27). */
+export function sameButForPaint(before: WorkplaneShape, now: WorkplaneShape) {
+  const unpainted = (shape: WorkplaneShape) => projectShapesFingerprint([{ ...shape, paint: undefined }]);
+  return before === now || unpainted(before) === unpainted(now);
+}
+
 /** Koerper, Notizen und Arbeitsebene in einem Fingerabdruck - ein Stand ist alles zusammen. */
 function sceneFingerprint(shapeFingerprint: string, notes: WorkplaneNote[], workplane?: PlacementWorkplane) {
   const text = notesSignature(notes);
