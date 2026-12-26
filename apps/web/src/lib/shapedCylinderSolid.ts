@@ -4,7 +4,7 @@ import { profileExtrusionSolid, type ProfileSolidOptions } from "@/lib/cadProfil
 import type { CadModifierMeshPart, CadModifierProfileLoop } from "@/lib/cadModifierTypes";
 import { applyCadTransform, cadTransformRequiresGeneralTransform } from "@/lib/cadModifierRuntime";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
-import { faceAt, rimArc, shapedCylinderPlan, shapedFaceHeights, type Foothold, type RimArc, type ShapedCylinderPlan, type ShapedCylinderSolidFields } from "@/lib/shapedCylinder";
+import { faceAt, rimArc, shapedCylinderPlan, shapedFaceBends, shapedFaceHeights, type Foothold, type RimArc, type ShapedCylinderPlan, type ShapedCylinderSolidFields } from "@/lib/shapedCylinder";
 
 /*
  * The shaped cylinder as an exact body, from the same plan as its mesh. Round all over it is one section turned about its
@@ -211,13 +211,59 @@ function moved(from: Foothold, arc: RimArc, grow: number): Moved {
   };
 }
 
+/** A fold of a moved face that comes no nearer to the body than this, in mm, is none: a printer cannot tell. */
+const FOLD_TOLERANCE = 0.03;
+
+/** Whether a face moved by `grow` runs into itself: somewhere it then lies nearer to the body's own face than it should. */
+function faceFolds(plan: ShapedCylinderPlan, bulge: number, grow: number) {
+  const face = { bulge, outline: plan.outline };
+  const { centre } = plan.outline;
+  const from: Array<[number, number, number]> = [];
+  const to: Array<[number, number, number]> = [];
+  plan.woven.outer.forEach((outer, i) => {
+    const inner = plan.woven.opening?.[i] ?? centre;
+    for (let k = 0; k < 12; k += 1) {
+      const [x, z] = [outer.x + ((inner.x - outer.x) * k) / 12, outer.z + ((inner.z - outer.z) * k) / 12];
+      const { lift, gx, gz } = faceAt(face, x, z);
+      const long = Math.hypot(gx, 1, gz) / grow;
+      from.push([x, lift, z]);
+      to.push([x - gx / long, lift + 1 / long, z - gz / long]);
+    }
+  });
+  const least = (Math.abs(grow) - FOLD_TOLERANCE) ** 2;
+  return Math.abs(grow) > FOLD_TOLERANCE && to.some(([x, y, z]) => from.some(([a, b, c]) => (x - a) ** 2 + (y - b) ** 2 + (z - c) ** 2 < least));
+}
+
+/**
+ * Whether the wall runs into itself when the body grows: the two humps meet over a pushed in side, or the opening closes.
+ * The moved surfaces then cross, or stand in the opening turned over, as a hole that is none.
+ */
+function wallFolds(plan: ShapedCylinderPlan, grow: number) {
+  if (grow <= FOLD_TOLERANCE) return false;
+  const least = (grow - FOLD_TOLERANCE) ** 2;
+  return [plan.outer, plan.opening ?? []].some((loop) => {
+    // The mesh's corners, and three places between each two.
+    const places = loop.flatMap((p, i) => {
+      const q = loop[(i + 1) % loop.length];
+      return [0, 0.25, 0.5, 0.75].map((s) => ({ x: p.x + (q.x - p.x) * s, z: p.z + (q.z - p.z) * s }));
+    });
+    return loop.some(({ x, z, into }) => places.some((p) => (x - into.x * grow - p.x) ** 2 + (z - into.z * grow - p.z) ** 2 < least));
+  });
+}
+
+/** Whether its top or its bottom runs into itself; only where the face bends enough for it is every point compared. */
+function facesFold(plan: ShapedCylinderPlan, grow: number) {
+  const bends = shapedFaceBends(plan.outline);
+  return [plan.top, plan.bottom].some((bulge) => Math.abs(grow * bulge) * (bulge * grow < 0 ? bends.against : bends.along) > 0.95 && faceFolds(plan, bulge, grow));
+}
+
 /** How far the body can be moved in or out with its own surfaces: up to where a bend of it would fold over. */
 function growFits(plan: ShapedCylinderPlan, grow: number) {
   if (grow === 0) return true;
   const far = Math.abs(grow);
   const shortest = plan.limits.bulge / 1.5;
   const under = (bulge: number) => (bulge * grow < 0 ? (0.7 * shortest * shortest) / (2 * Math.abs(bulge)) : Infinity);
-  return far <= Math.min(under(plan.top), under(plan.bottom)) && (far <= plan.limits.rims || (grow > 0 && plan.opening === null));
+  return far <= Math.min(under(plan.top), under(plan.bottom)) && !facesFold(plan, grow) && !wallFolds(plan, grow) && (far <= plan.limits.rims || (grow > 0 && plan.opening === null));
 }
 
 function wovenSolid(cad: OcctKernel, own: OwnShape, plan: ShapedCylinderPlan, grow = 0) {
@@ -351,10 +397,19 @@ export function loneShapedCylinderOf(parts: readonly CadModifierMeshPart[]) {
   return transform && (transform.length !== 12 || cadTransformRequiresGeneralTransform(transform)) ? null : enclosure;
 }
 
+/** The message of an offset that failed, word for word as in cadShell.ts, which the STEP export would have to load for it. */
+const CANNOT_OFFSET_MESSAGE = "This body cannot be grown or shrunk by this distance. Choose a smaller distance.";
+
 /** The lone shaped cylinder moved in or out, where it stands. */
 export function movedShapedCylinderPart(cad: OcctKernel, part: NonNullable<ReturnType<typeof loneShapedCylinderOf>>, grow: number) {
   const { transform } = part;
   const scale = transform ? Math.hypot(transform[0], transform[4], transform[8]) : 1;
+  // The kernel's own offset leaves the hole and the folds there as well, or works on such a dent for minutes. Moved in, for
+  // a hollow, it still may try.
+  if (scale > 1e-9 && grow > 0) {
+    const plan = shapedCylinderPlan(part.fields, part.fields);
+    if (wallFolds(plan, grow / scale) || facesFold(plan, grow / scale)) throw new Error(CANNOT_OFFSET_MESSAGE);
+  }
   const local = scale > 1e-9 ? movedShapedCylinderSolid(cad, part.fields, grow / scale) : null;
   if (local === null) return null;
   try {
