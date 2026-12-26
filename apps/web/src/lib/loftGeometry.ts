@@ -438,6 +438,16 @@ export function loftMeasures(shape: LoftShapeFields): LoftMeasures {
   return stretchedMeasures(stored, sx, sz);
 }
 
+/**
+ * Where the middle section `index` can stand, as shares of the height: between its neighbours, no closer to them than
+ * `normalizeLoftMiddles` keeps two sections apart.
+ */
+export function loftMiddleRange(middles: readonly Pick<LoftMiddle, "at">[], index: number) {
+  const min = (middles[index - 1]?.at ?? 0) + MIN_LOFT_GAP;
+  const max = (middles[index + 1]?.at ?? 1) - MIN_LOFT_GAP;
+  return { min, max: Math.max(min, max) };
+}
+
 /** How far the stored ends, already stretched by (bx, bz), stretch along x and z for the body to fill a frame of width x depth. */
 function frameStretch(stored: LoftMeasures, height: number, width: number, depth: number, bx: number, bz: number): [number, number] {
   const [minX, minZ, maxX, maxZ] = loftMeasuresBounds(stretchedMeasures(stored, bx, bz), height);

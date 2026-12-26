@@ -143,7 +143,24 @@ export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCus
   // steeper than a setting may be) keeps its height even where it is the app's own.
   if (shape.kind === "houseRoof" && normalized.height === undefined && !sameValue(houseRoofStartSize(normalized).height, shape.height)) normalized.height = shape.height;
   const compact = Object.fromEntries(Object.entries(normalized).filter(([, value]) => value !== undefined)) as ShapeCustomization;
-  return Object.keys(compact).length > 0 ? compact : null;
+  if (Object.keys(compact).length === 0) return null;
+  // Some values start by the size or by another setting (a torus's tube by its height, a dovetail's neck by its width): one
+  // that is the app's own was left out above, and the new shape came with another. What the entry does not give is kept too.
+  const made = makeShapeFromAsset(asset, undefined, { ...printerPlayShapeStart(shape.kind, printerPlay), ...compact });
+  const missing: Record<string, unknown> = {};
+  const keep = (key: string, value: unknown, madeValue: unknown, startValue: unknown) => {
+    if (value === undefined || key in compact || sameValue(value, madeValue) || sameValue(madeValue, startValue)) return;
+    missing[key] = value;
+  };
+  if (!boxFollowsSettings && shape.kind !== "vesaPlate" && shape.kind !== "thread" && shape.kind !== "loft" && !onPath) {
+    keep("width", shapeWidth(shape), shapeWidth(made), shapeWidth(app));
+    if (!skadisWithHolder) keep("depth", shapeDepth(shape), shapeDepth(made), shapeDepth(app));
+  }
+  if (!boxFollowsSettings) keep("height", shape.height, made.height, app.height);
+  SHAPE_DEFAULT_FIELDS.forEach((key) => keep(key, (shape as Record<string, unknown>)[key], (made as Record<string, unknown>)[key], (start as Record<string, unknown>)[key]));
+  if (Object.keys(missing).length === 0) return compact;
+  const whole = normalizeShapeCustomizations({ [shape.kind]: { ...compact, ...missing } })[shape.kind] ?? compact;
+  return Object.fromEntries(Object.entries(whole).filter(([, value]) => value !== undefined)) as ShapeCustomization;
 }
 
 /** The shape defaults with this kind's entry set (or removed when `entry` is null). */

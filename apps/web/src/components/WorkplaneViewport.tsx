@@ -7374,7 +7374,8 @@ export function WorkplaneViewport({
           const startWidth = narrowEndWidth(start);
           const full = narrowCrossWidth(start);
           const nextWidth = clamp(startWidth + 2 * (snapValue(rawDelta, step) + nudge), 0, full);
-          onUpdateShape(start.id, { narrowEnd: Math.round(nextWidth * 1e4) / 1e4, narrowSide: normalizeSlopeSide(start.kind, start.narrowSide) });
+          // The full width is no narrowing and stays unset, as in the panel: a number would narrow the body once it is made wider.
+          onUpdateShape(start.id, { narrowEnd: nextWidth >= full - 1e-6 ? undefined : Math.round(nextWidth * 1e4) / 1e4, narrowSide: normalizeSlopeSide(start.kind, start.narrowSide) });
           return true;
         }
         // The bulge's dot: one face of a shaped cylinder bulges out or dishes in, the wall stays as high as it is.
@@ -7402,7 +7403,7 @@ export function WorkplaneViewport({
           const start = transform.startShape;
           const startEnd = slopeEndHeight(start);
           const nextEnd = clamp(startEnd + snapValue(rawDelta, step) + nudge, Math.min(SLOPE_MIN_END, start.height), start.height);
-          onUpdateShape(start.id, { slopeEnd: Math.round(nextEnd * 1e4) / 1e4, slopeSide: normalizeSlopeSide(start.kind, start.slopeSide) });
+          onUpdateShape(start.id, { slopeEnd: nextEnd >= start.height - 1e-6 ? undefined : Math.round(nextEnd * 1e4) / 1e4, slopeSide: normalizeSlopeSide(start.kind, start.slopeSide) });
           return true;
         }
         const resizingFromBottom = transform.handleKey === "bottom-height";
