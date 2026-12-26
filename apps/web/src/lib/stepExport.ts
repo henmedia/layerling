@@ -7,7 +7,7 @@ import { textLetterOffset } from "@/lib/textGeometry";
 import { flushPocketShape, joinedTextEdgePiece, textBackSection, textEdgeExportPieces, textEdgePieceLetters, type TextEdgePiece } from "@/lib/textFill";
 import { textHasEdge } from "@/lib/textEdge";
 import { facetedSolid } from "@/lib/facetedSolid";
-import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, noteManifoldFault, wasManifoldFault } from "@/lib/manifoldHandle";
 import { isKernelMemoryFault, kernelFaultError } from "@/lib/kernelFault";
 import type { CadModifierProfilePart } from "@/lib/cadModifierTypes";
 import { preservesEdgeTreatmentSize, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
@@ -458,11 +458,12 @@ export function releaseKernelHandles(kernel: OcctKernel, handles: Array<ShapeHan
 
 /**
  * A kernel whose WebAssembly memory broke is not tried on with the next body: the export stops with the error and
- * the next one loads a fresh kernel. Any other error only leaves this body out.
+ * the next one loads a fresh kernel. Any other error only leaves this body out. Manifold's memory giving out, while it
+ * makes a text's outlines, stops the export too, but the CAD kernel is sound and stays.
  */
 function throwIfKernelBroken(error: unknown) {
   if (!isKernelMemoryFault(error)) return;
-  dropOcctKernel();
+  if (!wasManifoldFault(error)) dropOcctKernel();
   throw error;
 }
 
@@ -1174,6 +1175,18 @@ function flushPocketCutters(brep: Brep, shape: WorkplaneShape, above: WorkplaneS
 function textBackPrisms(brep: Brep, shape: WorkplaneShape, host: CadModifierProfilePart, from: number, height: number): CutterOutcome {
   const runtime = loadedManifoldRuntime();
   if (!runtime) return { skip: "the text on the back could not be built" };
+  const solids: BrepSolid[] = [];
+  for (const loops of textBackLoops(runtime, shape)) {
+    const profile: CadModifierProfilePart = { kind: "extrusion", loops, height };
+    const built = buildPlacedBody(brep, host, (kernel) => kernel.translate(profileExtrusionSolid(kernel, profile, { forStep: true }), 0, from, 0), "text on the back");
+    if ("skip" in built) return built;
+    solids.push(built.solid);
+  }
+  return { solids };
+}
+
+/** The outline and the holes of each piece of the back text. All of Manifold's part, so its fault is told from the CAD kernel's. */
+function textBackLoops(runtime: ManifoldToplevel, shape: WorkplaneShape) {
   const made: Array<{ delete(): void }> = [];
   const keep = <T extends { delete(): void }>(item: T) => {
     made.push(item);
@@ -1181,25 +1194,21 @@ function textBackPrisms(brep: Brep, shape: WorkplaneShape, host: CadModifierProf
   };
   try {
     const region = textBackSection(runtime, keep, shape);
-    if (!region || region.isEmpty()) return { solids: [] };
-    const solids: BrepSolid[] = [];
-    for (const piece of region.decompose().map(keep)) {
-      // The piece's outline and its holes; points that fall together make no edge.
-      const loops = keep(piece.simplify(1e-4)).toPolygons()
+    if (!region || region.isEmpty()) return [];
+    return region.decompose().map(keep)
+      // Points that fall together make no edge.
+      .map((piece) => keep(piece.simplify(1e-4)).toPolygons()
         .filter((ring) => ring.length > 2)
         .map((ring) => {
           const points = ring.map(([x, z]) => ({ x, z }));
           return { ...points[0], segments: [...points.slice(1), points[0]].map((point) => ({ kind: "line" as const, x: point.x, z: point.z })) };
-        });
-      if (!loops.length) continue;
-      const profile: CadModifierProfilePart = { kind: "extrusion", loops, height };
-      const built = buildPlacedBody(brep, host, (kernel) => kernel.translate(profileExtrusionSolid(kernel, profile, { forStep: true }), 0, from, 0), "text on the back");
-      if ("skip" in built) return built;
-      solids.push(built.solid);
-    }
-    return { solids };
+        }))
+      .filter((loops) => loops.length > 0);
+  } catch (error) {
+    noteManifoldFault(error);
+    throw error;
   } finally {
-    new Set(made).forEach((item) => item.delete());
+    new Set(made).forEach(freeManifold);
   }
 }
 

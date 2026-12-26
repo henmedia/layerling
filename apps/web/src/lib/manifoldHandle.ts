@@ -56,6 +56,9 @@ function isManifoldFault(error: unknown) {
   return /^(?:WebAssembly\.)?RuntimeError$|^RangeError$|^InternalError$/.test(error.name);
 }
 
+/** The errors that were Manifold's own, for wasManifoldFault. */
+const manifoldErrors = new WeakSet<Error>();
+
 let faults = 0;
 /** How often something was told to do without the kernel (manifoldGaveUpOn). */
 let gaveUps = 0;
@@ -81,9 +84,15 @@ function loseManifoldRuntime() {
  */
 export function noteManifoldFault(error: unknown, what?: string | object): boolean {
   if (!isManifoldFault(error)) return false;
+  manifoldErrors.add(error as Error);
   loseManifoldRuntime();
   if (what !== undefined) manifoldBrokeOn(what);
   return true;
+}
+
+/** Whether a memory fault was noted as Manifold's: the CAD kernel, whose traps look the same, is sound then (stepExport.ts). */
+export function wasManifoldFault(error: unknown) {
+  return error instanceof Error && manifoldErrors.has(error);
 }
 
 /** Drawing `what` broke the kernel, for manifoldGaveUpOn; more errors of the same broken kernel count once. */
@@ -303,7 +312,9 @@ export function madeWhole<T>(make: () => T): T {
 
 /** The error of a kernel that broke, for whoever only finds out that it did. */
 export function kernelBroke() {
-  return new WebAssembly.RuntimeError("memory access out of bounds");
+  const error = new WebAssembly.RuntimeError("memory access out of bounds");
+  manifoldErrors.add(error);
+  return error;
 }
 
 /**

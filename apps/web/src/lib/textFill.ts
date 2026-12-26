@@ -61,6 +61,9 @@ export function textFillComponents(runtime: ManifoldToplevel, shape: WorkplaneSh
       components.push({ outer, holes });
     }
     return components.length ? components : null;
+  } catch (error) {
+    noteManifoldFault(error);
+    throw error;
   } finally {
     new Set(made).forEach(freeManifold);
   }
@@ -878,6 +881,9 @@ export function textEdgeExportPieces(runtime: ManifoldToplevel, shape: Workplane
       if (mesh) pieces.push({ ...mesh, part: index });
     }
     return pieces.length ? pieces : null;
+  } catch (error) {
+    noteManifoldFault(error);
+    throw error;
   } finally {
     new Set(made).forEach(freeManifold);
   }
