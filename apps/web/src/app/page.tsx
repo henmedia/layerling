@@ -6045,8 +6045,8 @@ export default function Home() {
   };
 
   /** The editor has left for the start page: its Home button, or the browser's Back. */
-  const leftEditor = (leaving: { itemCount: number; byBack?: boolean }) => {
-    if (leaving.byBack && designInAddress()) return;
+  const leftEditor = (leaving?: { itemCount: number; byBack?: boolean }) => {
+    if (leaving?.byBack && designInAddress()) return;
     openDashboard(leaving);
   };
 
