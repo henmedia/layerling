@@ -7778,6 +7778,7 @@ export function LayerlingEditor({
     setIntersectPreviewIds(null);
     setIntersectPreviewShape(null);
     setActiveSketchWorkplane(sketchWorkplaneOnActivePlate(normalizePlacementWorkplane(workplaneOverride ?? placementWorkplaneRef.current), operation, Boolean(workplaneOverride || editingId)));
+    sketchActiveRef.current = true;
     setToolbarMode("sketch");
     setSketchActive(true);
     setSketchOperation(operation);
@@ -10845,6 +10846,7 @@ export function LayerlingEditor({
     setWorkplaneMode(false);
     setTopPanel(null);
     // Clicking the memory bar or a notice on the Sketch tab (with no sketch open) would otherwise lock the editor without rendering HistoryViewOverlay.
+    historyViewStateRef.current = historyStateAt(historyRef.current, historyIndexRef.current);
     setToolbarMode("geometry");
     setHistoryViewIndex(historyIndexRef.current);
     setNotice(t("status.historyViewOpened"), true);
