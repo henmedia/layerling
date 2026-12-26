@@ -494,7 +494,7 @@ Un archivo STL no lleva unidad, solo números. layerling los escribe en milímet
 
 Más información: [Exportar](chapter:files-and-saving#exportar)
 
-### Mi 3MF se abre en una sola placa en el slicer. ¿Cómo consigo una placa por pieza?
+### Mi 3MF se abre en una sola placa en el laminador. ¿Cómo consigo una placa por pieza?
 
 El 3MF de layerling no lleva placas propias: Bambu Studio y OrcaSlicer solo leen las placas de un 3MF junto con los ajustes del proyecto, y estos sustituirían tus propios perfiles de impresora, filamento y proceso, por eso la exportación los omite. Tras abrir el archivo pulsa **Arrange** (A) en el laminador: las piezas que ocupan casi toda la cama van una por placa. O elige {{ui:export.platesEach}} en {{ui:export.plates}} al exportar: obtienes un ZIP con un 3MF por placa.
 

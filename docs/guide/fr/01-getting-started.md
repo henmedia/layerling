@@ -52,11 +52,11 @@ Passez la souris sur un bouton pour voir son nom. Si vous ne savez pas ce que fa
 
 {{ui:common.theme}} tout en haut choisit l'apparence de layerling : comme votre système, clair, argent, sombre ou graphite.
 
-### Renommer la conception
+### Renommer le design
 
 {{ui:editor.renameProject}} : le crayon à côté du nom tout en haut. Tapez le nouveau nom et appuyez sur [[Enter]]. Le bouton à côté, {{ui:dashboard.nameAndDescription}}, ouvre une seule fenêtre pour les deux, le nom et la description.
 
-### Nom du modèle
+### Nom du design
 
 Le nom du design ({{ui:confirm.projectName}}) se trouve tout en haut. Cliquez dessus, tapez, et [[Enter]] garde le nom.
 

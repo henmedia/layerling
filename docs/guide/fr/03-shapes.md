@@ -192,7 +192,7 @@ Lorsque le [magasin de serveur partagé](chapter:files-and-saving) est activé, 
 
 Le dossier `Custom shapes` s'affiche également sur la page d'accueil. Ouvrez-y une forme comme un design, modifiez-la et elle est automatiquement enregistrée comme n'importe quel design sur le serveur ; l'insertion suivante prend la nouvelle version. Comme le magasin du serveur n'a pas de connexion, tous ceux qui accèdent au serveur voient les mêmes formes.
 
-### Nouveau projet depuis la sélection
+### Nouveau design depuis la sélection
 
 Si les pièces sélectionnées doivent devenir un design à part plutôt qu'une forme personnalisée, choisissez {{ui:newFromSelection.command}} dans le menu contextuel, la barre de titre de la liste d'objets ou la recherche de commandes ([[Ctrl+K]]). Saisissez un nom et confirmez : le nouveau design contient uniquement ces corps tels qu'ils sont, avec leurs groupes, dossiers, réglages d'espace de travail et grille, et repart d'un historique vierge sans pièces jointes, notes ni points de repère. Le design ouvert reste intact et le nouveau est enregistré là où vont les nouveaux designs.
 

@@ -12,13 +12,13 @@ Chaque réponse est courte et se termine par l'endroit de ce guide qui l'expliqu
 
 Dans le navigateur de votre propre ordinateur. Il n'y a ni compte ni cloud, et rien n'est envoyé en ligne ; chaque modification s'enregistre toute seule. La personne qui fait tourner layerling sur son propre serveur peut aussi y conserver des designs dans un dossier partagé.
 
-Pour en savoir plus : [Où vivent vos créations](chapter:files-and-saving#ou-vivent-vos-creations)
+Pour en savoir plus : [Où vivent vos designs](chapter:files-and-saving#ou-vivent-vos-designs)
 
 ### Mes designs ont disparu. Que s'est-il passé ?
 
 Les designs se trouvent dans un seul navigateur, sur un seul ordinateur. Ils disparaissent quand les données que le navigateur gardait pour la page ont été effacées, et ils n'apparaissent pas dans un autre navigateur ni sur un autre ordinateur. Chrome le fait chaque fois que toutes ses fenêtres se ferment, application installée comprise, s'il est réglé pour supprimer les données des sites à la fermeture ; désactivez-le sous `chrome://settings/content/siteData`. Le thème et les autres réglages reviennent alors aussi à leurs valeurs par défaut. Safari sur Mac, iPhone et iPad supprime les données d'une page après sept jours sans visite, sauf si layerling est installé comme application. Si vous avez une sauvegarde, {{ui:dashboard.restoreBackup}} sur la page d'accueil ramène les designs, avec leurs dossiers et leurs images. Si la carte d'un design est toujours là mais que son contenu a disparu, layerling ne l'ouvre pas vide, afin que rien ne soit enregistré par-dessus ; récupérez-le avec {{ui:dashboard.restoreBackup}} ou {{ui:backups.title}}. Si des designs ont perdu leur contenu, {{ui:dashboard.backupAll}} les nomme avant de sauvegarder, et le dossier de sauvegarde reste tel quel, pour qu'une sauvegarde plus ancienne qui les contient encore ne soit pas écrasée.
 
-Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#vos-dessins-votre-sauvegarde)
+Pour en savoir plus : [Vos designs, votre sauvegarde](chapter:files-and-saving#vos-designs-votre-sauvegarde)
 
 ### Comment tout sauvegarder, aussi automatiquement dans un dossier ?
 
@@ -54,7 +54,7 @@ Pour en savoir plus : [Sauvegarde et transmission](chapter:files-and-saving#sauv
 
 Les designs enregistrés dans ce navigateur sont supprimés, tout comme les versions précédentes que layerling y gardait. Un ZIP créé avec {{ui:dashboard.backupAll}}, vos fichiers .lyl et un dossier de sauvegarde sur votre disque ne sont pas touchés. Sauvegardez d'abord, effacez ensuite.
 
-Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#vos-dessins-votre-sauvegarde)
+Pour en savoir plus : [Vos designs, votre sauvegarde](chapter:files-and-saving#vos-designs-votre-sauvegarde)
 
 ### Mes réglages ne restent pas pour les nouveaux designs. Que faire ?
 
@@ -62,11 +62,11 @@ Les changements dans la fenêtre des réglages s'appliquent au design ouvert. Po
 
 Pour en savoir plus : [La fenêtre des réglages](chapter:view-and-workplane#la-fenetre-des-reglages)
 
-### Comment réutiliser des pièces dans d'autres projets ?
+### Comment réutiliser des pièces dans d'autres designs ?
 
 Une pièce à placer dans de nombreux designs se range dans {{ui:myShapes.title}} : sélectionnez-la, ouvrez la bibliothèque de formes et cliquez sur {{ui:myShapes.saveSelection}}. Vous l'insérez ensuite dans n'importe quel design d'un clic ou en la faisant glisser. Si les pièces sélectionnées doivent plutôt former un design à part, point de départ d'autre chose, utilisez {{ui:newFromSelection.command}} ; le design ouvert reste tel quel.
 
-Pour en savoir plus : [Formes personnalisées](chapter:shapes#formes-personnalisees), [Nouveau projet depuis la sélection](chapter:shapes#nouveau-projet-depuis-la-selection)
+Pour en savoir plus : [Formes personnalisées](chapter:shapes#formes-personnalisees), [Nouveau design depuis la sélection](chapter:shapes#nouveau-design-depuis-la-selection)
 
 ### Comment revenir à un état antérieur ?
 
@@ -216,15 +216,15 @@ Pour en savoir plus : [Historique enregistré](chapter:view-and-workplane#histor
 
 Ne fermez pas et ne rechargez pas l'onglet : vos dernières modifications ne se trouvent que là. Mettez d'abord une copie à l'abri avec l'export au format .lyl. La note rouge de l'éditeur a pour cela le bouton {{ui:notice.designNotSavedSaveCopy}} : il télécharge le design tel qu'il est maintenant, sans son historique, et cela fonctionne même quand le stockage est plein. Faites ensuite de la place : supprimez des étapes dans la vue historique, retirez les designs dont vous n'avez plus besoin, ou sauvegardez-les puis supprimez-les.
 
-Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#vos-dessins-votre-sauvegarde)
+Pour en savoir plus : [Vos designs, votre sauvegarde](chapter:files-and-saving#vos-designs-votre-sauvegarde)
 
 ### Le design n'est pas enregistré alors que le stockage est presque vide. Que faire ?
 
 Le stockage du navigateur pour layerling.com est alors probablement endommagé : il refuse toute écriture alors qu'il reste de la place, et ni supprimer des designs ni une mise à jour n'y change rien. Mettez d'abord vos designs à l'abri : celui-ci avec l'export au format .lyl, les autres avec {{ui:dashboard.backupAll}} sur la page d'accueil. Supprimez ensuite les données du site layerling.com dans les paramètres du navigateur (dans Chrome sous `chrome://settings/content/all` ; cela vaut aussi pour l'application installée), rouvrez layerling et récupérez tout avec {{ui:dashboard.restoreBackup}}. Si le message revient, vérifiez l'espace libre restant sur le disque. L'avis rouge se réduit en une petite bande avec la flèche en haut à droite et se déplace par sa barre de titre.
 
-Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#vos-dessins-votre-sauvegarde)
+Pour en savoir plus : [Vos designs, votre sauvegarde](chapter:files-and-saving#vos-designs-votre-sauvegarde)
 
-### Quelle taille peut avoir un projet ?
+### Quelle taille peut avoir un design ?
 
 Il n'y a pas un seul chiffre ; cela dépend de l'endroit où le design est conservé. Dans le navigateur, c'est le navigateur qui fixe la limite, pas layerling : Chrome et Edge laissent un site utiliser jusqu'à 60 % du disque, en général plusieurs gigaoctets pour tous vos designs ensemble. Un design, en .lyl ou enregistré d'un seul tenant, peut faire jusqu'à 512 Mo compressé et 1 Go décompressé, et un maillage importé jusqu'à environ 3,3 millions de triangles. Avec le stockage serveur sur votre propre serveur, 512 Mo par design aussi. Ce qui grossit un design, c'est surtout son historique, car chaque étape garde ses maillages. La petite barre en bas, au milieu de la fenêtre, montre où en est votre design : elle se remplit du vert au rouge en passant par le jaune et l'orange ; en la survolant, vous voyez la taille de l'historique et le remplissage du stockage du navigateur, et un clic ouvre les étapes de l'historique avec leur taille.
 
@@ -424,7 +424,7 @@ Pour en savoir plus : [En faire un corps](chapter:sketches#en-faire-un-corps)
 
 Sélectionnez le texte et cliquez sur {{ui:nameTag.makeLayers}} en haut de ses réglages : les lettres restent au-dessus et des couches plus larges, chacun de sa couleur, se placent en dessous. Réglez de combien chaque couche dépasse des lettres, retirez des couches avec **–**, cochez {{ui:nameTag.noHoles}} pour un fond sans ouvertures et ajoutez {{ui:nameTag.keyring}} au besoin. Pour les autres corps, {{ui:editor.tool.offset}} avec {{ui:offset.sideways}} coché n’agrandit que le contour et garde la hauteur.
 
-Pour en savoir plus : [Calques et balises de nom](chapter:text#calques-et-balises-de-nom)
+Pour en savoir plus : [Couches et badges nominatifs](chapter:text#couches-et-badges-nominatifs)
 
 ### Comment obtenir le même espace entre mes pièces ?
 
@@ -438,11 +438,11 @@ Dans la fenêtre {{ui:editor.tool.hollow}}, activez {{ui:shell.floorOwn}} et ré
 
 Pour en savoir plus : [Tirer une face vers l'extérieur ou l'intérieur](chapter:select-and-arrange#tirer-une-face-vers-l-exterieur-ou-l-interieur)
 
-### Pourquoi les copies d'un modèle circulaire sont-elles si éloignées ?
+### Pourquoi les copies d'un motif circulaire sont-elles si éloignées ?
 
 Un motif circulaire fait tourner les copies autour d'un centre, et la distance entre la pièce et ce centre est le rayon. Si vous ne définissez pas de pivot de rotation, le centre est le milieu du plateau. Une pièce éloignée du milieu obtient donc un grand cercle. Pour un anneau serré, mettez {{ui:array.centerX}} et {{ui:array.centerY}} du motif sur un point à côté de la pièce, à une distance d'elle égale au rayon voulu pour l'anneau, ou cliquez sur une face près de ce point avec {{ui:editor.tool.rotationPivot}} avant d'ouvrir le motif.
 
-Plus : [Modèles : rangée et cercle](chapter:select-and-arrange#modeles-rangee-et-cercle)
+Plus : [Motifs : rangée et cercle](chapter:select-and-arrange#motifs-rangee-et-cercle)
 
 ### Comment choisir quelle moitié d'un fractionnement reçoit les tenons ?
 
@@ -454,7 +454,7 @@ Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
 
 Prenez {{ui:shape.loft}} dans la bibliothèque de formes (sous {{ui:library.section.vessels}}). Réglez les deux contours sur {{ui:loft.round}}, donnez au bas et au haut leur propre largeur et longueur (vos deux diamètres), réglez la hauteur et une {{ui:prop.loftWall}}, 3 mm par exemple : le corps devient un tube ouvert aux deux bouts. {{ui:prop.loftTopWall}} donne au haut sa propre paroi, le décalage et l'inclinaison du haut le penchent de côté, comme pour un bec verseur, et {{ui:prop.loftSegments}} règle son arrondi.
 
-Pour en savoir plus : [Lissage](chapter:threads-and-mechanics#lissage)
+Pour en savoir plus : [Transition](chapter:threads-and-mechanics#transition)
 
 ### Comment modifier un texte après l’avoir enroulé autour d’un cylindre ?
 
@@ -494,13 +494,13 @@ Un fichier STL ne porte aucune unité, seulement des nombres. layerling les écr
 
 Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
 
-### Mon 3MF s'ouvre sur un seul plateau dans le slicer. Comment obtenir un plateau par pièce ?
+### Mon 3MF s'ouvre sur un seul plateau dans le trancheur. Comment obtenir un plateau par pièce ?
 
 Le 3MF de layerling ne contient pas de plateaux propres : Bambu Studio et OrcaSlicer ne lisent les plateaux d'un 3MF qu'avec ses réglages de projet, qui remplaceraient vos propres profils d'imprimante, de filament et de procédé, c'est pourquoi l'export les omet. Une fois le fichier ouvert, appuyez sur **Arrange** (A) dans le trancheur : les pièces qui occupent presque tout le plateau passent une par plateau. Ou choisissez {{ui:export.platesEach}} sous {{ui:export.plates}} à l'export : vous obtenez un ZIP avec un 3MF par plateau.
 
 Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
 
-### Comment mes couleurs arrivent-elles dans le slicer ?
+### Comment mes couleurs arrivent-elles dans le trancheur ?
 
 Exportez en 3MF. Chaque corps garde sa couleur, et un corps peint en plusieurs couleurs porte la peinture sur ses faces. À l'ouverture, Bambu Studio et OrcaSlicer demandent comment faire correspondre les couleurs à vos filaments. Chaque corps arrive avec le filament de sa couleur, que vous pouvez changer dans le trancheur ; un corps de plusieurs couleurs a aussi ses faces peintes avec leurs filaments, si bien qu'OrcaSlicer et les trancheurs qui en dérivent reprennent eux aussi ces couleurs. La fenêtre d'export liste les couleurs sous {{ui:export.colors.title}}, numérotées dans l'ordre où le trancheur en fait les filaments 1, 2, 3 … : si des couleurs sortent inversées à l'impression, vérifiez quel filament chaque numéro a reçu. Deux couleurs presque identiques donnent quand même deux filaments ; {{ui:export.colors.merge}} les réunit en une seule.
 Deux autres couleurs quelconques se réunissent sous {{ui:export.colors.combine}} : choisissez la couleur qui disparaît et celle qu'elle devient. Ainsi disparaît aussi une couleur repeinte presque partout dont les derniers restes faisaient encore un filament à part.

@@ -3,7 +3,7 @@ title: Fichiers, sauvegarde et partage
 summary: Où se trouvent vos designs, comment les sauvegarder, quels formats layerling importe et exporte et ce qui est possible sur un serveur partagé.
 ---
 
-## Où vivent vos créations
+## Où vivent vos designs
 
 layerling enregistre tout dans le navigateur de votre ordinateur. Il n'y a pas de compte et rien n'est téléchargé. Chaque changement se sauve. L'image d'aperçu sur la page d'accueil montre la dernière vue que vous aviez devant vous lorsque vous êtes revenu avec {{ui:editor.homeDashboard}}. Si vous ouvrez layerling dans le même navigateur quelques jours plus tard, tout est là.
 
@@ -11,7 +11,7 @@ Si vous revenez à la page d'accueil à partir d'un design ne contenant rien, la
 
 Cela a un inconvénient : quiconque efface l'espace de stockage du navigateur ou passe à un autre ordinateur perd les designs. **Alors sauvegardez le travail important dans un fichier.**
 
-## Vos dessins, votre sauvegarde
+## Vos designs, votre sauvegarde
 
 Vos designs sont dans ce navigateur, sur votre ordinateur. Comme pour toutes les données, seul ce qui existe une seconde fois à un autre endroit est en sécurité : un disque qui lâche, un nouveau PC, des données du navigateur effacées ou un bug, et sans sauvegarde le travail est perdu. Cette sauvegarde vous revient ; aucun logiciel ne peut la faire à votre place. layerling la rend facile : {{ui:dashboard.backupAll}} sur la page d'accueil met tous les designs dans un seul fichier en un clic (voir plus bas). Gardez ce fichier sur une clé USB, dans un dossier cloud ou sur un NAS, après chaque séance importante.
 
@@ -33,7 +33,7 @@ Dans les réglages (la roue dentée de la barre de titre), la page {{ui:backups.
 
 Les sauvegardes du navigateur disparaissent avec les données du navigateur. C'est pourquoi elles ne remplacent pas {{ui:dashboard.backupAll}}.
 
-## Des dossiers pour vos dessins
+## Des dossiers pour vos designs
 
 Avec des dizaines de designs, une seule liste ne suffit plus. Sur la page d'accueil, {{ui:shared.newFolder}} crée un dossier pour les designs de ce navigateur ; un clic sur le dossier l'ouvre. Un dossier peut contenir des dossiers.
 

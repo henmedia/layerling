@@ -145,7 +145,7 @@ Le profil {{ui:bentTube.profileUChannel}} est une goulotte ouverte pour un ruban
 
 ![Une goulotte en U qui prend un virage et, devant elle, son couvercle, retourné comme il s'imprime. L'interrupteur Couvercle à clipser des réglages est activé.](shot:u-channel-lid)
 
-## Lissage
+## Transition
 
 Le {{ui:shape.loft}} joint un contour en bas à un autre en haut, comme un loft dans Fusion : un adaptateur de tuyau d'un diamètre à un autre, un ventilateur carré sur un conduit rond, un support qui tourne vers le haut. Pour chaque extrémité, vous choisissez {{ui:prop.loftBottomOutline}} et {{ui:prop.loftTopOutline}} : {{ui:loft.round}}, {{ui:loft.rectangle}} avec {{ui:prop.loftBottomCorner}}, ou {{ui:loft.polygon}} avec son nombre de coins, plus la largeur et la longueur de chaque extrémité et la hauteur. {{ui:prop.loftOffsetX}} et {{ui:prop.loftOffsetZ}} déplacent l'extrémité supérieure latéralement pour une transition inclinée ; l'extrémité inférieure reste là où elle est.
 
@@ -433,7 +433,7 @@ Le {{ui:shape.knurl}} est une poignée ronde avec des rainures tout autour, pour
 
 Les moletages droits et ronds sont des corps exacts, leurs bords peuvent donc être cassés et arrondis. Le moletage croisé reste un maillage, car en tant que corps exact, il faudrait presque une minute pour calculer avec 30 rainures. Pour un bouton sur un arbre, regroupez la molette avec un trou, tel qu'un {{ui:shape.thread}} défini comme trou taraudé. Les rainures inférieures à 0,4 mm sont pratiquement impossibles à imprimer proprement, et layerling ne les place pas à moins de 0,8 mm autour du grip : un grip fin en obtient moins.
 
-## Prisme trapézoïdal
+## Queue d'aronde
 
 Le {{ui:shape.dovetail}} est l'articulation dans laquelle deux pièces s'emboîtent l'une dans l'autre et ne peuvent coulisser ensemble que latéralement. Vous définissez la largeur à l'extrémité large, le {{ui:prop.dovetailNeckWidth}} et la longueur de la queue. Copiez la queue de l'autre côté et faites un trou dans la copie : {{ui:prop.dovetailClearance}} donne alors un peu de jeu pour que le joint ne se coince pas après l'impression.
 

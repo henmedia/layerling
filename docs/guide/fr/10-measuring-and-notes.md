@@ -5,7 +5,7 @@ summary: Ruban à mesurer, règle et équerre, distances jusqu'à l'origine, not
 
 Pour construire une pièce avec précision, vous devez mesurer. layerling dispose de plusieurs outils pour cela. Aucun d’entre eux ne finit dans une exportation. L'épaisseur de paroi et les espaces à l'intérieur d'une pièce sont mieux mesurés dans la [vue en coupe](chapter:view-and-workplane) avec {{ui:camera.sectionMeasure}}.
 
-## Le mètre ruban
+## Le ruban à mesurer
 
 Le ruban à mesurer se trouve à l'extrémité inférieure de la barre de vue, sur le bord gauche ({{ui:camera.tapeTools}}). Il mesure les distances entre les coins, les arêtes et les faces. Un clic dessus ouvre sept boutons. {{ui:camera.addMeasurement}} est activé aussitôt, les deux clics suivants dans la vue mesurent donc déjà ; un nouveau clic sur ce bouton pose l'outil et laisse les boutons ouverts. Si les mesures sont masquées, il reste désactivé jusqu'à ce que vous cliquiez dessus. S'ils couvrent ce que vous souhaitez mesurer, faites-les glisser par la poignée de gauche n'importe où sur le plan de travail ; un double-clic sur la poignée les remet :
 
@@ -31,7 +31,7 @@ Le ruban à mesurer se trouve à l'extrémité inférieure de la barre de vue, s
 
 Vous récupérez le {{ui:shape.ruler}} dans la bibliothèque de formes. Il s'agit d'un simple outil de mesure : il n'apparaît dans aucun export et ne peut être ni regroupé ni découpé. Pour chaque corps qui touche ou chevauche la règle, l'étendue est affichée sous forme de nombre flottant directement dans la vue. Vous pouvez modifier ce numéro ici, et le corps suit. Redressez ou inclinez la règle, et elle mesure dans sa propre direction : debout à côté d'un corps, elle montre la hauteur du corps. Le symbole plus flottant crée une copie de la forme mesurée ; il est là tant que la règle est posée à plat. Son échelle imprimée est en millimètres le long d'un grand bord, avec les dizaines numérotées, et en pouces le long de l'autre, avec un trait tous les seizièmes de pouce et les pouces entiers numérotés. L'échelle de l'unité dans laquelle vous travaillez (le commutateur en bas à droite) court le long du bord supérieur ; une règle plus étroite que 15 mm ne porte que celle-là.
 
-## Le carré de cadrage
+## L'équerre
 
 Parfois, il est préférable de mesurer à angle droit. Cliquez sur {{ui:camera.cornerRulerTool}} dans la barre de vue puis sur le plan de travail. Une équerre à deux bras à angle droit, avec des graduations comme une équerre de menuisier, y est placée. Elle n'a pas non plus de corps propre. Cliquez près du coin d'un corps et son coin s'accroche exactement là. Le design conserve l'équerre là où vous l'avez posée, y compris dans un fichier .lyl enregistré : quand vous rouvrez le design, elle est au même endroit, tournée de la même façon et mesure depuis les mêmes points, jusqu'à ce que vous la retiriez. Si vous en avez besoin dans presque chaque design, activez {{ui:workspace.startWithCornerRuler}} sous {{ui:workspace.measurement}} dans les paramètres : chaque nouveau design commence alors avec une équerre à l’origine.
 

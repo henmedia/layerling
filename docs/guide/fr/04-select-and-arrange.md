@@ -133,7 +133,7 @@ Deux parties doivent-elles se rencontrer face à face ou s'aligner à égalité�
 
 [[C]] prend la sélection, comme Cruise dans Tinkercad : elle suit le pointeur de la souris et se couche sur la face de l'autre corps que vous survolez, les faces inclinées aussi. Un clic la pose là, [[Esc]] la laisse où elle était. Son dessous repose alors sur la face, aligné sur les bords de la face comme le serait une nouvelle forme ; elle garde sa propre rotation autour de son axe vertical. Plusieurs pièces voyagent ensemble et gardent leur écart. Au-dessus du plateau vide, [[C]] redresse une pièce inclinée sur le plan de travail. Une pièce que vous avez retournée exprès, comme un couvercle imprimé sur sa face supérieure, reste retournée : c’est sa face supérieure qui se pose sur la face. Maintenir [[Maj]] pendant le transport enfonce la pièce dans la face : elle reste droite, son dessus à fleur de la face et le corps en dessous, ce qui est la façon dont une fraisure ou un lamage entre dans un corps ; une nouvelle forme de la bibliothèque se place de la même façon avec [[Maj]] maintenu. [[Maj]]+[[D]] dépose la sélection avec son dessus sur le plan de travail au lieu de sa base. Sans clavier, le menu d'un appui long propose {{ui:contextMenu.carry}} pour la même chose.
 
-## Modèles : rangée et cercle
+## Motifs : rangée et cercle
 
 Pour les grilles de trous, les cercles de boulons et les anneaux de dents, il existe le {{ui:editor.tool.array}}. Sélectionnez les formes à multiplier et cliquez dessus dans le ruban.
 

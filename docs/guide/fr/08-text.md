@@ -109,7 +109,7 @@ Une fois une ligne choisie, deux paramètres apparaissent juste sous la liste :
 
 Avec une ligne à l'extérieur, une ligne centrée ou "Plus large", la case du texte s'agrandit, tandis que les lettres gardent leur taille. {{ui:prop.bevel}} et {{ui:prop.segments}} existent uniquement pour les lettres remplies.
 
-## Calques et balises de nom
+## Couches et badges nominatifs
 
 Un badge pour une impression multicolore est un texte en couches : les lettres en haut, en dessous le même texte un peu plus large dans une deuxième couleur, en bas une plaque sans trous dans une troisième. layerling le fait en un clic :
 
