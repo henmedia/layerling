@@ -261,7 +261,7 @@ import { portOfScrewHoleGroup } from "@/lib/editorPortScrewHoles";
 import { comboLabel } from "@/lib/keyNames";
 import { localizedError, localizedErrorDetail } from "@/lib/userErrors";
 import { normalizeHexColor } from "@/lib/coloredImport";
-import { displayShapeName, makeShapeFromAsset, renamedShapeName, ropePulleyAsset, shapeAssetDefaultDimensions, shapeKindLabel, typedNamePatch, washerAsset } from "@/lib/shapeCatalog";
+import { displayShapeName, lampshadeAsset, makeShapeFromAsset, planterAsset, renamedShapeName, ropePulleyAsset, shapeAssetDefaultDimensions, shapeKindLabel, typedNamePatch, washerAsset } from "@/lib/shapeCatalog";
 import { foldTyped } from "@/lib/commandSearch";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { copiedSurfaceTexture, onSurfaceTextureDefaultChanged, onSurfaceTextureRemembered, pastedSurfaceTexture, portableSurfaceTexture, rememberSurfaceTexture, resetSurfaceTextureDefault, saveSurfaceTextureDefault, savedSurfaceTextureDefault, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
@@ -10268,7 +10268,8 @@ export function ShapeInspector({
   const skadisPart = shape.kind === "skadis" && normalizeSkadisPart(shape.skadisPart) !== "hook" ? normalizeSkadisPart(shape.skadisPart) : undefined;
   const springForm = shape.kind === "spring" ? (shape.springForm === "flat" ? shape.springPattern === "spiral" ? "spiral" as const : "flat" as const : "coil" as const) : undefined;
   const pulleyGroove = shape.kind === "pulley" ? normalizePulleyGroove(shape.pulleyGroove) : undefined;
-  const propertyDefaults = useMemo(() => shapePropertyDefaults(shape.kind, workspace, shape.kind === "gridfinity" ? normalizeGridfinityType(shape.gridfinityType) : undefined, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove), [shape.kind, workspace, shape.gridfinityType, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove]);
+  const vasePurpose = shape.kind === "vase" && (shape.vase?.purpose === "topf" || shape.vase?.purpose === "lampe") ? shape.vase.purpose : undefined;
+  const propertyDefaults = useMemo(() => shapePropertyDefaults(shape.kind, workspace, shape.kind === "gridfinity" ? normalizeGridfinityType(shape.gridfinityType) : undefined, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose), [shape.kind, workspace, shape.gridfinityType, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose]);
   const savedDefaults = workspace.shapeCustomizations[shape.kind];
   const defaultsToSave = shapeDefaultsFromShape(shape, workspace.shapeCustomizations, printerPlay);
   const sameDefaults = JSON.stringify(defaultsToSave ?? null) === JSON.stringify(savedDefaults && Object.keys(savedDefaults).length > 0 ? savedDefaults : null);
@@ -16136,8 +16137,8 @@ function withFitTestNotes(properties: ShapePropertyConfig[], kind: WorkplaneShap
  * different things in them. Null for a shape that is not made from the toolbar: a sketch,
  * a mesh, a group.
  */
-function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: WorkplaneWorkspaceSettings, gridfinityType?: GridfinityType, printerPlay: number | null = null, washer = false, vesaSpacing?: number, eggParts?: EggParts, bar?: WorkplaneShape, skadisPart?: SkadisPart, spring?: "coil" | "flat" | "spiral", pulleyGroove?: ReturnType<typeof normalizePulleyGroove>) {
-  const asset = washer && (kind === "tube" || kind === "ring") ? washerAsset : kind === "pulley" && pulleyGroove === "round" ? ropePulleyAsset : shapeDefaultsAsset(kind, vesaSpacing);
+function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: WorkplaneWorkspaceSettings, gridfinityType?: GridfinityType, printerPlay: number | null = null, washer = false, vesaSpacing?: number, eggParts?: EggParts, bar?: WorkplaneShape, skadisPart?: SkadisPart, spring?: "coil" | "flat" | "spiral", pulleyGroove?: ReturnType<typeof normalizePulleyGroove>, vasePurpose?: "topf" | "lampe") {
+  const asset = washer && (kind === "tube" || kind === "ring") ? washerAsset : kind === "pulley" && pulleyGroove === "round" ? ropePulleyAsset : kind === "vase" && vasePurpose === "topf" ? planterAsset : kind === "vase" && vasePurpose === "lampe" ? lampshadeAsset : shapeDefaultsAsset(kind, vesaSpacing);
   if (!asset) return null;
   try {
     // A tray (#837) is held to a tray made new, its floor starting at 1.2 mm, and a bin or baseplate to its own type
@@ -16164,6 +16165,7 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
     // The choice of the part or the form itself still goes back to the kind's own.
     if (skadisPart) main.set("skadisPart", normalizeSkadisPart(saved?.skadisPart));
     if (pulleyGroove) main.set("pulleyGroove", normalizePulleyGroove(saved?.pulleyGroove));
+    if (vasePurpose) main.set("vase.purpose", "vase");
     if (spring) main.set("springForm", savedSpring);
     if (bar) {
       main.set("profileBarType", normalizeProfileBarType(stored?.profileBarType));

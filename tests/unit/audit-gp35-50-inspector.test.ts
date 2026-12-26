@@ -352,3 +352,19 @@ describe("audit gp35-50 (10): skadisHook arm length does not rescale backplate w
     expect(size()).toEqual(free);
   });
 });
+
+describe("audit gp35-50 (11): fresh planter and lampshade do not show plain-vase reset arrows on diameter and height", () => {
+  it.each(["planter", "lampshade"] as const)("%s has no reset arrows on diameter or height on creation", (id) => {
+    open(make(id));
+    expect(arrows()).not.toContain("diameter");
+    expect(arrows()).not.toContain("height");
+  });
+
+  it("resets a resized planter's diameter back to the planter default rather than the plain vase default", () => {
+    const fresh = make("planter");
+    open(fresh);
+    type("diameter", "160");
+    expect(pressReset("diameter")).toBe(true);
+    expect(latest.width).toBeCloseTo(fresh.width, 3);
+  });
+});
