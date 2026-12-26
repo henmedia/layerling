@@ -369,7 +369,7 @@ export function loftStoredMeasures(shape: LoftShapeFields): LoftMeasures {
  * Both ends side by side: [minX, minZ, maxX, maxZ] with the bottom's middle at the origin. Given the
  * frame's height, a tilt that gives way on a low frame (see `loftTurn`) is measured as it is built.
  */
-export function loftMeasuresBounds(measures: LoftMeasures, height?: number) {
+export function loftMeasuresBounds(measures: LoftMeasures, height?: number, repairInverted = true) {
   // Turned or tilted sections reach out differently: measured on the sections themselves.
   if (loftIsTurned(measures)) {
     const { bottom, top } = sectionsAt(measures, 0, 0);
@@ -378,7 +378,7 @@ export function loftMeasuresBounds(measures: LoftMeasures, height?: number) {
     const topMiddle = sectionMiddle(top);
     const fitted = height === undefined
       ? measures
-      : fittedTiltWithRings(measures, Math.max(0.01, height), rings, bottomMiddle, topMiddle).turned;
+      : fittedTiltWithRings(measures, Math.max(0.01, height), rings, bottomMiddle, topMiddle, repairInverted).turned;
     return turnedLoftBoundsWithRings(fitted, rings, bottomMiddle, topMiddle, height);
   }
   if (measures.middles.length) {
@@ -411,31 +411,38 @@ function loftMeasuresAndBounds(shape: LoftShapeFields): { measures: LoftMeasures
   const stored = loftStoredMeasures(shape);
   const width = shape.width ?? shape.size;
   const depth = shape.depth ?? shape.size;
-  const bounds0 = loftMeasuresBounds(stored, shape.height);
-  const first: [number, number] = [
-    Number.isFinite(width) && width > 0 ? width / (bounds0[2] - bounds0[0]) : 1,
-    Number.isFinite(depth) && depth > 0 ? depth / (bounds0[3] - bounds0[1]) : 1,
+  const stretchRatio = (bounds: number[]): [number, number] => [
+    Number.isFinite(width) && width > 0 ? width / (bounds[2] - bounds[0]) : 1,
+    Number.isFinite(depth) && depth > 0 ? depth / (bounds[3] - bounds[1]) : 1,
   ];
+  const bounds0 = loftMeasuresBounds(stored, shape.height, true);
+  const first = stretchRatio(bounds0);
   if (Math.abs(first[0] - 1) < 1e-9 && Math.abs(first[1] - 1) < 1e-9) {
     return { measures: stored, bounds: bounds0 };
   }
-  const [sx, sz] = loftIsTurned(stored)
-    ? frameStretch(stored, shape.height, width, depth, first[0], first[1])
-    : first;
+  if (!loftIsTurned(stored)) {
+    const measures = stretchedMeasures(stored, first[0], first[1]);
+    return { measures, bounds: loftMeasuresBounds(measures, shape.height) };
+  }
+  // A stretched saved transition whose unstretched stored measures would invert, yet whose stretched
+  // frame is sound, must keep the exact v1.214.0 stretch factors and mesh.
+  const rawFirst = stretchRatio(loftMeasuresBounds(stored, shape.height, false));
+  const [rawSx, rawSz] = Math.abs(rawFirst[0] - 1) < 1e-9 && Math.abs(rawFirst[1] - 1) < 1e-9
+    ? rawFirst
+    : frameStretch(stored, shape.height, width, depth, rawFirst[0], rawFirst[1], false);
+  const rawMeasures = stretchedMeasures(stored, rawSx, rawSz);
+  const rawBounds = loftMeasuresBounds(rawMeasures, shape.height, false);
+  const finalBounds = loftMeasuresBounds(rawMeasures, shape.height, true);
+  if (rawBounds.every((value, index) => value === finalBounds[index])) {
+    return { measures: rawMeasures, bounds: rawBounds };
+  }
+  const [sx, sz] = frameStretch(stored, shape.height, width, depth, first[0], first[1], true);
   const measures = stretchedMeasures(stored, sx, sz);
-  return { measures, bounds: loftMeasuresBounds(measures, shape.height) };
+  return { measures, bounds: loftMeasuresBounds(measures, shape.height, true) };
 }
 
 export function loftMeasures(shape: LoftShapeFields): LoftMeasures {
-  const stored = loftStoredMeasures(shape);
-  const width = shape.width ?? shape.size;
-  const depth = shape.depth ?? shape.size;
-  const first = frameStretch(stored, shape.height, width, depth, 1, 1);
-  // A tilt that gives way on a low frame gives way by the stretched ends' sizes: measured once more on them.
-  const [sx, sz] = loftIsTurned(stored) && (Math.abs(first[0] - 1) > 1e-9 || Math.abs(first[1] - 1) > 1e-9)
-    ? frameStretch(stored, shape.height, width, depth, first[0], first[1])
-    : first;
-  return stretchedMeasures(stored, sx, sz);
+  return loftMeasuresAndBounds(shape).measures;
 }
 
 /**
@@ -450,8 +457,8 @@ export function loftMiddleRange(middles: readonly Pick<LoftMiddle, "at">[], inde
 }
 
 /** How far the stored ends, already stretched by (bx, bz), stretch along x and z for the body to fill a frame of width x depth. */
-function frameStretch(stored: LoftMeasures, height: number, width: number, depth: number, bx: number, bz: number): [number, number] {
-  const [minX, minZ, maxX, maxZ] = loftMeasuresBounds(stretchedMeasures(stored, bx, bz), height);
+function frameStretch(stored: LoftMeasures, height: number, width: number, depth: number, bx: number, bz: number, repairInverted = true): [number, number] {
+  const [minX, minZ, maxX, maxZ] = loftMeasuresBounds(stretchedMeasures(stored, bx, bz), height, repairInverted);
   return [
     Number.isFinite(width) && width > 0 ? (width / (maxX - minX)) * bx : 1,
     Number.isFinite(depth) && depth > 0 ? (depth / (maxZ - minZ)) * bz : 1,
@@ -1055,6 +1062,98 @@ export function loftFittedTilt(measures: LoftMeasures, height: number) {
 }
 
 /**
+ * Closed signed volume of a single turned/tilted loft wall (bottom cap, optional bottom/top lips,
+ * wall strips, and top cap) built the same way as `createLoftGeometry`. Positive when facing
+ * outward, negative when opposing tilt and sideways offset turn the transition inside out.
+ */
+function turnedRingSignedVolume(
+  rings: { bottom: Point[]; top: Point[] },
+  tilted: LoftMeasures,
+  bottomMiddle: Point,
+  topMiddle: Point,
+  lift: number,
+  bottomLip: number,
+  topLip: number,
+) {
+  const count = rings.bottom.length;
+  const transHeight = Math.max(0.01, lift);
+  const smooth = tilted.smooth;
+  const turnedRows = Math.max(wallRows(rings, transHeight), (loftSectionCount(tilted) - 1) * 2);
+  const rows = smooth > 1e-9 ? Math.max(turnedRows, 24) : turnedRows;
+  const nTop = topLip > 1e-9 ? topLipNormal(tilted) : null;
+  const ox = bottomMiddle.x;
+  const oz = bottomMiddle.z;
+  const triSix = (a: Point3, b: Point3, c: Point3) => (
+    a.x * (b.y * c.z - b.z * c.y)
+    + a.y * (b.z * c.x - b.x * c.z)
+    + a.z * (b.x * c.y - b.y * c.x)
+  );
+  const rowRings: Point3[][] = [];
+  if (bottomLip > 1e-9) {
+    rowRings.push(rings.bottom.map((b) => ({ x: b.x - ox, y: 0, z: b.z - oz })));
+  }
+  for (let row = 0; row <= rows; row += 1) {
+    const v = row / rows;
+    const share = loftEaseShare(v, smooth);
+    const middle = mix(bottomMiddle, topMiddle, share);
+    const trig = turnedRowTrig(v, tilted, lift);
+    rowRings.push(rings.bottom.map((b, i) => {
+      const placed = placeTurnedWithTrig(mix(b, rings.top[i], share), middle, trig);
+      return { x: placed.x - ox, y: bottomLip + placed.y, z: placed.z - oz };
+    }));
+  }
+  if (nTop && topLip > 1e-9) {
+    const topTrig = turnedRowTrig(1, tilted, lift);
+    rowRings.push(rings.top.map((topPoint) => {
+      const placed = placeTurnedWithTrig(topPoint, topMiddle, topTrig);
+      return {
+        x: placed.x - ox + topLip * nTop.x,
+        y: bottomLip + placed.y + topLip * nTop.y,
+        z: placed.z - oz + topLip * nTop.z,
+      };
+    }));
+  }
+  let six = 0;
+  for (let row = 0; row + 1 < rowRings.length; row += 1) {
+    const b = rowRings[row];
+    const t = rowRings[row + 1];
+    for (let i = 0; i < count; i += 1) {
+      const j = (i + 1) % count;
+      six += triSix(b[i], t[j], b[j]) + triSix(b[i], t[i], t[j]);
+    }
+  }
+  const topRing = rowRings[rowRings.length - 1];
+  let cx = 0;
+  let cy = 0;
+  let cz = 0;
+  for (let i = 0; i < count; i += 1) {
+    cx += topRing[i].x;
+    cy += topRing[i].y;
+    cz += topRing[i].z;
+  }
+  const topCenter: Point3 = { x: cx / count, y: cy / count, z: cz / count };
+  for (let i = 0; i < count; i += 1) {
+    const j = (i + 1) % count;
+    six += triSix(topRing[i], topCenter, topRing[j]);
+  }
+  return six / 6;
+}
+
+/** Signed volume of the whole turned transition (outer less inner when hollow), matching `createLoftGeometry`. */
+function turnedLoftSignedVolume(tilted: LoftMeasures, lift: number, bottomLip: number, topLip: number) {
+  const { bottom, top } = sectionsAt(tilted, 0, 0);
+  const outer = pairSections(bottom, top);
+  const sideSteps = turnedSideSteps(tilted);
+  const bm = sectionMiddle(bottom);
+  const tm = sectionMiddle(top);
+  const outerVol = turnedRingSignedVolume(sampledRings(outer, sideSteps, tilted.segments), tilted, bm, tm, lift, bottomLip, topLip);
+  if (tilted.wall <= 1e-6) return outerVol;
+  const inner = pairSections(insetSection(bottom, tilted.wall), insetSection(top, tilted.topWall));
+  const innerVol = turnedRingSignedVolume(sampledRings(inner, sideSteps, tilted.segments), tilted, bm, tm, lift, bottomLip, topLip);
+  return outerVol - innerVol;
+}
+
+/**
  * How far the tilt gives way so the wall stays on the plate: its lowest point not under it and the
  * top end's middle at least a twentieth of the transition height up. Where the sections stand does
  * not matter, only their shapes do.
@@ -1065,6 +1164,7 @@ function fittedTiltWithRings(
   rings: { bottom: Point[]; top: Point[] },
   bottomMiddle: Point,
   topMiddle: Point,
+  repairInverted = true,
 ) {
   const { bottomLip, topLip } = loftEffectiveLips(measures, height);
   const minLift = Math.max(0.01, (height - bottomLip - topLip) * 0.05);
@@ -1110,6 +1210,50 @@ function fittedTiltWithRings(
       else high = share;
     }
     turned = { ...measures, tiltX: measures.tiltX * low, tiltZ: measures.tiltZ * low };
+  }
+  // When tilt opposes sideways offset enough to turn the body inside out (signed volume <= 0), back off
+  // the tilt until every step advances forward along its tilted upward normal; sound transitions keep
+  // their exact v1.214.0 tilt untouched.
+  const dx = topMiddle.x - bottomMiddle.x;
+  const dz = topMiddle.z - bottomMiddle.z;
+  if (repairInverted && (Math.abs(dx) > 1e-9 || Math.abs(dz) > 1e-9) && (Math.abs(turned.tiltX) > 1e-9 || Math.abs(turned.tiltZ) > 1e-9)) {
+    const advances = (tilted: LoftMeasures, lift: number) => {
+      const dt = 1 / 24;
+      let prevShare = 0;
+      let prevNormal = topLipNormal({ tiltX: 0, tiltZ: 0 });
+      for (let step = 1; step <= 24; step += 1) {
+        const t = step * dt;
+        const share = loftEaseShare(t, tilted.smooth);
+        const ds = share - prevShare;
+        const mx = dx * ds;
+        const my = lift * dt;
+        const mz = dz * ds;
+        const normal = topLipNormal({ tiltX: tilted.tiltX * t, tiltZ: tilted.tiltZ * t });
+        if (mx * prevNormal.x + my * prevNormal.y + mz * prevNormal.z <= 1e-6) return false;
+        if (mx * normal.x + my * normal.y + mz * normal.z <= 1e-6) return false;
+        prevShare = share;
+        prevNormal = normal;
+      }
+      return true;
+    };
+    const turnedLift = Math.max(minLift, liftFor(turned));
+    if (!advances(turned, turnedLift) && turnedLoftSignedVolume(turned, turnedLift, bottomLip, topLip) <= 1e-6) {
+      const fitsForward = (tilted: LoftMeasures) => {
+        const lift = liftFor(tilted);
+        return lift >= minLift
+          && lowest(tilted, lift) >= 0
+          && advances(tilted, lift)
+          && turnedLoftSignedVolume(tilted, lift, bottomLip, topLip) > 1e-6;
+      };
+      let low = 0;
+      let high = 1;
+      for (let step = 0; step < 30; step += 1) {
+        const share = (low + high) / 2;
+        if (fitsForward({ ...turned, tiltX: turned.tiltX * share, tiltZ: turned.tiltZ * share })) low = share;
+        else high = share;
+      }
+      turned = { ...turned, tiltX: turned.tiltX * low, tiltZ: turned.tiltZ * low };
+    }
   }
   return { turned, liftFor, minLift };
 }
