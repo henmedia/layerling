@@ -362,8 +362,11 @@ export function pulleyMeasures(shape: PulleySource): PulleyMeasures {
     const fitsSingleAxial = bodyHeight >= bearingSpec.width - 1e-9;
     const fitsDoubleAxial = bodyHeight >= 2 * bearingSpec.width + MIN_BEARING_SHOULDER - 1e-9;
     // A single seat without a shoulder is cut through the whole height, hub included, so the hub must take it then too.
+    // On a new pulley (`pulleyV2`), if the main body holds less than MIN_BEARING_SHOULDER above the seat, the retaining
+    // shoulder sits inside the hub: keeping the hub narrower than the seat wall detaches it at `width === 2 * flange + beltWidth`
+    // (2 solids in OCCT) or leaves a paper-thin web.
     const singleHasShoulder = bodyHeight >= bearingSpec.width + MIN_BEARING_SHOULDER - 1e-9;
-    const singleReachesHub = hubHeight > 0 && (!singleHasShoulder || bearingSpec.width > 2 * flange + beltWidth + 1e-9);
+    const singleReachesHub = hubHeight > 0 && (!singleHasShoulder || bearingSpec.width + (shape.pulleyV2 === true ? MIN_BEARING_SHOULDER : 0) > 2 * flange + beltWidth + 1e-9);
     const hubCanTakeSeat = hubHeight === 0 || hubLimit >= seatRadius + MIN_PULLEY_WALL - 1e-9;
 
     bearingDoubleFits = fitsBodyRadial && fitsDoubleAxial && hubCanTakeSeat;
