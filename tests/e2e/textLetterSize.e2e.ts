@@ -84,7 +84,7 @@ describe("letter size on a plain text (#215)", () => {
     expect(names.indexOf("Letter size")).toBe(names.indexOf("Height") - 1);
     const letterRow = rowNamed(panel, "Letter size")!;
     const heightRow = rowNamed(panel, "Height")!;
-    expect(letterRow.nextElementSibling?.textContent).toBe("How tall the capital letters are on the plate, seen from above.");
+    expect(letterRow.nextElementSibling?.textContent).toBe("Size of the letters on the plate (X and Y), seen from above, measured from the bottom to the top of a capital letter.");
     expect(heightRow.nextElementSibling?.textContent).toBe("Thickness, from the plate upwards");
 
     type(letterRow.querySelector<HTMLInputElement>("input[type=text]")!, "30");
