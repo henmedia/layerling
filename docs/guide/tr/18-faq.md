@@ -314,7 +314,7 @@ Daha fazla bilgi: [Yüzeyleri silme](chapter:edges-and-hollowing#deleting-faces)
 
 ### Bir kutunun veya plakanın köşelerini nasıl yuvarlarım?
 
-Yeni bir parça için {{ui:shape.box}} yerine {{ui:library.section.basic}} bölümünden {{ui:shape.roundedBox}} şeklini alın. Özelliklerindeki {{ui:prop.cornerFillet}} veya model üzerindeki nokta, dört dikey köşenin yarıçapını ayarlar ve boyutu değiştirdiğinizde köşeler yuvarlak kalır. {{ui:prop.topBottomFillet}} üst ve alt kenarları da yuvarlar; düz bir plaka için 0'da bırakın. Halihazırda var olan bir gövdede onu seçin, {{ui:editor.tool.fillet}} ve ardından {{ui:edge.verticalEdges}} üzerine tıklayın, boyutu ayarlayın ve {{ui:edge.apply}} düğmesine tıklayın.
+Yeni bir parça için {{ui:shape.box}} yerine {{ui:library.section.basic}} bölümünden {{ui:shape.roundedBox}} şeklini alın. Özelliklerindeki {{ui:prop.cornerFillet}} veya model üzerindeki nokta, dört dikey köşenin yarıçapını ayarlar ve boyutu değiştirdiğinizde köşeler yuvarlak kalır. {{ui:prop.topBottomFillet}} üst ve alt kenarları da yuvarlatır; düz bir plaka için 0'da bırakın. Halihazırda var olan bir gövdede onu seçin, {{ui:editor.tool.fillet}} ve ardından {{ui:edge.verticalEdges}} üzerine tıklayın, boyutu ayarlayın ve {{ui:edge.apply}} düğmesine tıklayın.
 
 Daha fazla bilgi: [Kenarlara pah kırma ve yuvarlatma](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
@@ -392,7 +392,7 @@ Daha fazla bilgi: [Birden fazla parçayı aynı anda değiştirme](chapter:selec
 
 ### Tutamaçlarla bir parçanın boyutunu değiştirdiğimde korunan bölge neden çalışmıyor?
 
-Korunan bölge yalnızca bir parçayı kendi çevresinde ölçekleyen ya da biçimlendiren komutlarla çalışır: {{ui:scalePercent.title}} (parçaya sağ tıklayın), germe ve daraltma, bükme ya da eğme için {{ui:inspector.deformKeepingZones}}. Bir tutamacı sürüklerseniz veya bir ölçü yazarsanız layerling her zamanki gibi parçanın tamamını ölçekler ve bölgenin hiçbir etkisi olmaz. Ayrıca bölgenin parçayla örtüştüğünü ve bölgenin özelliklerinde {{ui:inspector.keepShapeZone}} seçeneğinin işaretli olduğunu kontrol edin.
+Korunan bölge yalnızca bir parçayı kendi çevresinde ölçekleyen ya da biçimlendiren komutlarla çalışır: {{ui:scalePercent.title}} (parçaya sağ tıklayın), germe ve daralma, burgu ya da eğim için {{ui:inspector.deformKeepingZones}}. Bir tutamacı sürüklerseniz veya bir ölçü yazarsanız layerling her zamanki gibi parçanın tamamını ölçekler ve bölgenin hiçbir etkisi olmaz. Ayrıca bölgenin parçayla örtüştüğünü ve bölgenin özelliklerinde {{ui:inspector.keepShapeZone}} seçeneğinin işaretli olduğunu kontrol edin.
 
 Daha fazla bilgi: [Yüzdeyle ölçekleme](chapter:select-and-arrange#yuezdeyle-oelcekleme)
 
