@@ -15,7 +15,7 @@ import {
   unit,
   type V3,
 } from "@/lib/meshSurfaceFit";
-import { cylinderInstead, defaultTolerance, freeformShare, isSlightCone, meshDiagonal, type MeshSegmentation, segmentMesh, summarizeSegmentation, type SegmentationSummary, weldMesh } from "@/lib/meshSurfaceSegments";
+import { cylinderInstead, defaultTolerance, freeformShare, isSlightCone, meshDiagonal, type MeshSegmentation, segmentMesh, straightenWalls, summarizeSegmentation, type SegmentationSummary, weldMesh } from "@/lib/meshSurfaceSegments";
 import { angleRound, buildTopology, type ForcedCuts, type MeshTopology, type Piece, exactlyOnto, solveOnto, withExactEdges } from "@/lib/meshSurfaceTopology";
 import { EXACT_MESH_FREEFORM_MESSAGE, EXACT_MESH_TIME_MESSAGE } from "@/lib/cadMeshExactMessages";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
@@ -87,6 +87,8 @@ export type ExactMeshOptions = {
   exactEdges?: boolean;
   /** Set by the rebuild itself where it looks for slightly tapered faces (withSlightCones). */
   slightCones?: boolean;
+  /** Set by the rebuild itself where straight walls came out as spheres or tori (SegmentationOptions.straightWalls). */
+  straightWalls?: boolean;
   /** Called when the time ran out on the way, whether there is a result or not. */
   onTimeUp?: () => void;
 };
@@ -193,7 +195,71 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
     if (options.refuseFreeform) throw new Error(EXACT_MESH_TIME_MESSAGE);
     return null;
   }
-  return solidFrom(cad, found, options, freeform ? 1 : 4, overdue);
+  const walls = !freeform && !overdue() ? straightenWalls(seg) : null;
+  if (options.freeNumbers) {
+    const straight = walls && withStraightWalls(cad, welded, walls, options, startedAt, meshVolume, meshArea);
+    return straight ?? solidFrom(cad, found, options, freeform ? 1 : 4, overdue);
+  }
+  const result = solidFrom(cad, found, options, freeform ? 1 : 4, overdue);
+  if (!result || !walls?.straightened || overdue()) return result;
+  // The edge tool finds a saved fillet's edges by their numbers: straight walls only in a body that has every edge where
+  // the one without them has it.
+  const straight = orNull(() => solidFrom(cad, { seg: walls.seg }, { ...options, refuseFreeform: false, onTimeUp: undefined }, 1, overdue), options);
+  return straight && !overdue() && sameEdgeEnds(cad, result.solid, straight.solid, Math.max(0.01, seg.tolerance * 4)) ? straight : result;
+}
+
+/** What `build` gives, or null where the kernel fails at it: there is another way then. Not where it is out of memory. */
+function orNull<T>(build: () => T, options: ExactMeshOptions): T | null {
+  try {
+    return build();
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    options.debug?.(`failed: ${String(error)}`);
+    return null;
+  }
+}
+
+/** The most of the time left that goes into straight walls: the way without them needs the rest, should they not close. */
+const STRAIGHT_WALLS_SHARE = 1 / 3;
+
+/**
+ * The solid of a mesh whose straight walls were taken for spheres and tori (straightenWalls), or null where none closes
+ * and the mesh is built as it was found. First with its faces found anew, then with each wall over the triangles the
+ * false surface had, one no cylinder fits as flat strips.
+ */
+function withStraightWalls(cad: OcctKernel, welded: ReturnType<typeof weldMesh>, walls: NonNullable<ReturnType<typeof straightenWalls>>, options: ExactMeshOptions, startedAt: number, meshVolume: number, meshArea: number): ExactMeshResult | null {
+  const now = Date.now();
+  // Whatever happens here, the mesh is still built as it would have been: nobody is told of a time that ran out.
+  const own: ExactMeshOptions = { ...options, straightWalls: true, refuseFreeform: false, onTimeUp: undefined, budgetMs: options.budgetMs === undefined ? undefined : (options.budgetMs - (now - startedAt)) * STRAIGHT_WALLS_SHARE };
+  const late = () => own.budgetMs !== undefined && Date.now() - now > own.budgetMs;
+  const ways: (() => MeshSegmentation | null)[] = [
+    () => {
+      const again = bestSegmentation(welded, own, now);
+      return again && !again.cut && !again.seg.timedOut && again.seg.straightened ? again.seg : null;
+    },
+    () => (walls.left.size > 0 ? demote(walls.seg, walls.left) : walls.seg),
+  ];
+  for (const way of ways) {
+    if (late()) break;
+    const seg = way();
+    const result = seg && !late() ? orNull(() => solidFrom(cad, { seg }, own, 1, late), options) : null;
+    // Out of time, a solid comes back unchecked (meshesWhole): not good enough here, where there is another way.
+    if (seg && result && !late() && standsInItsMesh(cad, result.solid, seg, meshVolume, meshArea)) return result;
+  }
+  options.debug?.("not built with straight walls: as without them");
+  return null;
+}
+
+/** Whether two solids have the same edges under the same numbers, by where each begins and ends. */
+function sameEdgeEnds(cad: OcctKernel, one: ShapeHandle, other: ShapeHandle, within: number) {
+  const ends = (solid: ShapeHandle) => cad.getSubShapes(solid, "edge").map((edge) => {
+    const { first, last } = cad.curveParameters(edge);
+    return [first, last].map((at) => { const p = cad.curvePointAtParam(edge, at); return [p.x, p.y, p.z] as V3; });
+  });
+  const a = ends(one);
+  const b = ends(other);
+  const near = (p: V3, q: V3) => norm(sub(p, q)) <= within;
+  return a.length === b.length && a.every(([from, to], at) => (near(from, b[at][0]) && near(to, b[at][1])) || (near(from, b[at][1]) && near(to, b[at][0])));
 }
 
 /** The solid of a mesh cut into its faces; a face that cannot be built is given up for facets and the whole tried again, `attempts` times in all. */
@@ -410,6 +476,7 @@ function bestSegmentation(welded: ReturnType<typeof weldMesh>, options: ExactMes
       finishMs: options.budgetMs === undefined ? undefined : Math.max(0, rest + options.budgetMs * 0.25),
       freeNumbers: options.freeNumbers,
       slightCones: options.slightCones,
+      straightWalls: options.straightWalls,
     });
     if (!seg) return null;
     if (seg.slightConeSeen) onSlightCone?.();
