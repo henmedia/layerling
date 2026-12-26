@@ -142,9 +142,9 @@ Open de instellingen en zoek onder {{ui:workspace.appearance}} naar {{ui:workspa
 
 Meer: [Weergave: aspijlen en randlijnen](chapter:weergave-en-werkvlak#weergave-aspijlen-en-randlijnen)
 
-### Maten of hendels bedekken mijn kleine onderdeel. Hoe verberg ik ze?
+### Maten of grepen bedekken mijn kleine onderdeel. Hoe verberg ik ze?
 
-[[Q]] verbergt de maten en [[Shift+Q]] de hendels rond de selectie; dezelfde toets haalt ze terug. De pijltjestoetsen en slepen blijven werken, en zolang je [[V]] ingedrukt houdt, zie je alles even. Moet er meer weg, zoals het raster of de hulplijnen, gebruik dan {{ui:detail.title}} in de weergavebalk.
+[[Q]] verbergt de maten en [[Shift+Q]] de grepen rond de selectie; dezelfde toets haalt ze terug. De pijltjestoetsen en slepen blijven werken, en zolang je [[V]] ingedrukt houdt, zie je alles even. Moet er meer weg, zoals het raster of de hulplijnen, gebruik dan {{ui:detail.title}} in de weergavebalk.
 
 Meer: [Detailniveau](chapter:weergave-en-werkvlak#detailniveau)
 
