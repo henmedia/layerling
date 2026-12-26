@@ -13,5 +13,20 @@
     "guide": {
       "section": "hollowing"
     }
+  },
+  {
+    "title": {
+      "de": "Muster: Gesamtgröße gleich im Fenster",
+      "en": "Pattern: the overall size right in the window",
+      "da": "Mønster: den samlede størrelse direkte i vinduet"
+    },
+    "body": {
+      "de": "Über den Knöpfen des Muster-Fensters steht jetzt, wie breit, lang und hoch das ganze Muster samt Original wird. Die Zahlen ändern sich mit jedem Wert, bei Reihe, Raster und Kreis. So siehst du schon vor dem Erzeugen, ob das Muster dorthin passt, wo es hin soll.",
+      "en": "Above the buttons of the Pattern window you now read how wide, long and high the whole pattern gets, the original included. The numbers follow every change, in a row, a grid and a circle. So you see before creating it whether the pattern fits where it should go.",
+      "da": "Over knapperne i vinduet Mønster står der nu, hvor bredt, langt og højt hele mønstret bliver, originalen medregnet. Tallene følger hver ændring, i en række, et gitter og en cirkel. Så du ser, om mønstret passer, hvor det skal være, før du opretter det."
+    },
+    "guide": {
+      "section": "pattern"
+    }
   }
 ]

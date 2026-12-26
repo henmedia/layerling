@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Pattern: the window shows how large the whole pattern gets (Discussion #3073, uninteressant2026):** Above the buttons of the Pattern window you now read how wide (X), long (Y) and high (Z) the whole pattern gets, the original included, in the unit of your workspace. It follows every change in a row, a grid and a circle, so you see before creating it whether the pattern fits where it should go.
+
 - **Hollow: the box extras are easier to find (drucktipps3d forum, DS3003 and Horstelix):** Dividers, stacking, the Gridfinity floor, shelf ledges and the loose tray sit in the section "Box extras" of the Hollow panel. Folded away, it now names what is inside for the open sides at hand, and once you unfold it, it stays unfolded for the next body too. With the direction Outward, where the extras are not available, a line says why instead of the section just missing.
 
 ## 1.215.0
