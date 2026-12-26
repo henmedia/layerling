@@ -25,7 +25,7 @@
 import * as THREE from "three";
 import type { CrossSection, Manifold, ManifoldToplevel } from "manifold-3d";
 import { MeshBVH } from "three-mesh-bvh";
-import { meshForShape, sameShapeApartFromPlacement, type MeshData, type Vec3 } from "@/lib/editorMeshCore";
+import { meshForShape, sameShapeApartFromPlacement, twistedFaceSources, type MeshData, type Vec3 } from "@/lib/editorMeshCore";
 import { DirectedEdgeTable } from "@/lib/edgeTable";
 import { cutAlongFacePaint, facetRises, PAINT_CUT_PREVIEW_TIME, PAINT_CUT_TIME, type FacetRises, type PaintCutMesh } from "@/lib/facePaintCut";
 import { closeSeams } from "@/lib/meshSeams";
@@ -346,11 +346,23 @@ function rebasedFaceStrokes(strokes: readonly PaintStroke[], from: WorkplaneShap
   const old = paintBaseMesh(from);
   const colors: (string | null)[] = new Array(old.faces.length).fill(null);
   const order: string[] = [];
+  let twisted: number[] | null | undefined;
+  const bands = () => (twisted === undefined ? (twisted = from.importedMesh && old.faces.length !== from.importedMesh.triangleCount ? twistedFaceSources(from) : null) : twisted);
   for (const stroke of strokes) {
-    if (stroke.mode !== "faces" || stroke.faceCount !== old.faces.length || !stroke.faces) continue;
+    const count = stroke.faceCount;
+    if (stroke.mode !== "faces" || !stroke.faces || count === undefined) continue;
     const color = stroke.color ? stroke.color.toLowerCase() : null;
+    if (count === old.faces.length) {
+      if (color && !order.includes(color)) order.push(color);
+      for (let at = 0; at + 1 < stroke.faces.length; at += 2) colors.fill(color, stroke.faces[at], stroke.faces[at] + stroke.faces[at + 1]);
+      continue;
+    }
+    const map = from.importedMesh && count === from.importedMesh.triangleCount ? bands() : null;
+    if (!map || map.length !== old.faces.length) continue;
     if (color && !order.includes(color)) order.push(color);
-    for (let at = 0; at + 1 < stroke.faces.length; at += 2) colors.fill(color, stroke.faces[at], stroke.faces[at] + stroke.faces[at + 1]);
+    const named = new Uint8Array(count);
+    for (let at = 0; at + 1 < stroke.faces.length; at += 2) named.fill(1, stroke.faces[at], stroke.faces[at] + stroke.faces[at + 1]);
+    for (let face = 0; face < map.length; face += 1) if (named[map[face]]) colors[face] = color;
   }
   if (!colors.some(Boolean)) return { strokes: [], importedMesh: null, tooLong: false };
   // Mirrored on the way, the faces are turned back so they still face out.
@@ -1404,7 +1416,7 @@ const sharedMeshes = new WeakMap<object, object>();
  * A mesh with its strokes laid on, in the frame the mesh is in (the body's own, at its size now, `size`).
  * `runtime` is the geometry kernel; without it (null) the circles and lassos colour whole faces.
  */
-export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: MeshData, strokes: readonly PaintStroke[], size: PaintVec3, startColors?: readonly (string | null)[], options?: { cutsOnly?: boolean }): PaintedMesh {
+export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: MeshData, strokes: readonly PaintStroke[], size: PaintVec3, startColors?: readonly (string | null)[], options?: { cutsOnly?: boolean; sourceFaces?: { count: number; of: readonly number[] } | null }): PaintedMesh {
   // The corners shared as far as they are the same: an import comes with three of its own to each face.
   const flat: number[] = [];
   source.vertices.forEach(([x, y, z]) => flat.push(x, y, z));
@@ -1472,7 +1484,8 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
     }
     if (stroke.mode === "faces") {
       if (options?.cutsOnly) continue;
-      const region = baseOf && stroke.faceCount === source.faces.length ? faceStrokeRegion(stroke, baseOf) : null;
+      const map = options?.sourceFaces && options.sourceFaces.of.length === source.faces.length && stroke.faceCount === options.sourceFaces.count ? options.sourceFaces.of : null;
+      const region = baseOf && (stroke.faceCount === source.faces.length || map) ? faceStrokeRegion(stroke, baseOf, map) : null;
       if (!region) {
         skipped += 1;
         continue;
@@ -1613,14 +1626,15 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
 }
 
 /** The faces of the mesh a stroke of faces paints, by the face of the body's own mesh each came from (`baseOf`); null for none. */
-function faceStrokeRegion(stroke: PaintStroke, baseOf: ArrayLike<number>): Uint8Array | null {
+function faceStrokeRegion(stroke: PaintStroke, baseOf: ArrayLike<number>, map?: readonly number[] | null): Uint8Array | null {
   const named = new Uint8Array(stroke.faceCount ?? 0);
   const runs = stroke.faces ?? [];
   for (let at = 0; at + 1 < runs.length; at += 2) named.fill(1, runs[at], runs[at] + runs[at + 1]);
   const region = new Uint8Array(baseOf.length);
   let any = false;
   for (let face = 0; face < baseOf.length; face += 1) {
-    if (!named[baseOf[face]]) continue;
+    const index = map ? map[baseOf[face]] : baseOf[face];
+    if (!named[index]) continue;
     region[face] = 1;
     any = true;
   }
@@ -1701,7 +1715,14 @@ export function paintedBodyMesh(shape: WorkplaneShape): PaintedMesh | null {
       noteManifoldFault(error, strokes);
       throw error;
     }
-    painted = paintMeshWithStrokes(runtime, base, strokes, size3(shape));
+    const sourceFaces = shape.importedMesh && base.faces.length !== shape.importedMesh.triangleCount
+      && strokes.some((stroke) => stroke.mode === "faces" && stroke.faceCount === shape.importedMesh!.triangleCount)
+      ? (() => {
+        const of = twistedFaceSources(shape);
+        return of && of.length === base.faces.length ? { count: shape.importedMesh!.triangleCount, of } : null;
+      })()
+      : null;
+    painted = paintMeshWithStrokes(runtime, base, strokes, size3(shape), undefined, sourceFaces ? { sourceFaces } : undefined);
   }
   // Kept under the lost kernel's revision: with the fresh one the strokes are laid again.
   if (runtime && loadedManifoldRuntime() !== runtime) manifoldBrokeOn(strokes);

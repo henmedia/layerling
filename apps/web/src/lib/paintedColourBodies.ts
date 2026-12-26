@@ -46,12 +46,14 @@ export function facesOfPaintedBodies(own: ArrayLike<number>, colours: ArrayLike<
   const before = new Int32Array(faceCount * 3);
   /** A face with two corners in one place: its sides cancel each other out. */
   const flat = new Uint8Array(faceCount);
+  let hasFlat = false;
   /** Whether a side is the last one at its edge. */
   const lastSide = new Uint8Array(faceCount * 3);
   for (let face = 0; face < faceCount; face += 1) {
     const a = ids[face * 3], b = ids[face * 3 + 1], c = ids[face * 3 + 2];
     if (a === b || b === c || c === a) {
       flat[face] = 1;
+      hasFlat = true;
       continue;
     }
     for (let side = face * 3; side < face * 3 + 3; side += 1) {
@@ -201,6 +203,7 @@ export function facesOfPaintedBodies(own: ArrayLike<number>, colours: ArrayLike<
   if (!several) return null;
   const result = new Uint8Array(faceCount);
   for (let face = 0; face < faceCount; face += 1) result[face] = flat[face] ? 1 : painted[shellOf(face)];
+  if (hasFlat) assignDegenerateFaces(ids, colours, flat, result);
   return result;
 
   /** A closed shell turned inwards is a hollow, and belongs to the body round it. Whether that made a body one of several colours. */
@@ -274,6 +277,54 @@ export function facesOfPaintedBodies(own: ArrayLike<number>, colours: ArrayLike<
   }
 }
 
+/**
+ * Assigns each face flagged in `degenerate` to the painted or plain body it shares corners with (preferring faces of
+ * the same colour), so a degenerate triangle on a plain single-colour body is never pulled into a sibling painted body.
+ */
+function assignDegenerateFaces(ids: ArrayLike<number>, colours: ArrayLike<number>, degenerate: ArrayLike<number>, result: Uint8Array) {
+  const faceCount = colours.length;
+  const flatCorners = new Set<number>();
+  for (let face = 0; face < faceCount; face += 1) {
+    if (!degenerate[face]) continue;
+    flatCorners.add(ids[face * 3]);
+    flatCorners.add(ids[face * 3 + 1]);
+    flatCorners.add(ids[face * 3 + 2]);
+  }
+  const byColor = new Map<string, number>();
+  const byCorner = new Map<number, number>();
+  for (let face = 0; face < faceCount; face += 1) {
+    if (degenerate[face]) continue;
+    const bit = result[face] ? 2 : 1;
+    const color = colours[face];
+    for (let side = 0; side < 3; side += 1) {
+      const corner = ids[face * 3 + side];
+      if (!flatCorners.has(corner)) continue;
+      byCorner.set(corner, (byCorner.get(corner) ?? 0) | bit);
+      const key = `${corner}:${color}`;
+      byColor.set(key, (byColor.get(key) ?? 0) | bit);
+    }
+  }
+  for (let face = 0; face < faceCount; face += 1) {
+    if (!degenerate[face]) continue;
+    const corners = new Set([ids[face * 3], ids[face * 3 + 1], ids[face * 3 + 2]]);
+    const color = colours[face];
+    const pick = (maskOf: (corner: number) => number) => {
+      let plainCount = 0;
+      let paintedCount = 0;
+      for (const corner of corners) {
+        const mask = maskOf(corner);
+        if (mask & 1) plainCount += 1;
+        if (mask & 2) paintedCount += 1;
+      }
+      if (plainCount === 0 && paintedCount === 0) return -1;
+      return paintedCount >= plainCount ? 1 : 0;
+    };
+    const own = pick((corner) => byColor.get(`${corner}:${color}`) ?? 0);
+    const assigned = own >= 0 ? own : pick((corner) => byCorner.get(corner) ?? 0);
+    result[face] = assigned >= 0 ? assigned : 1;
+  }
+}
+
 /** Twice the area of a triangle, its nine numbers from `at` on. */
 function doubleArea(positions: ArrayLike<number>, at: number) {
   const ux = positions[at + 3] - positions[at], uy = positions[at + 4] - positions[at + 1], uz = positions[at + 5] - positions[at + 2];
@@ -340,8 +391,14 @@ export function paintColouredBodies(triangles: ReadTriangles, { maxColours, oneB
         for (let axis = 0; axis < 3; axis += 1) corners[at * 3 + axis] = sealed.positions[corner * 3 + axis];
       });
       const found = facesOfPaintedBodies(corners, Int32Array.from(sealed.source, (face) => colourOf[face]));
-      painted = found && new Uint8Array(faces.length).fill(1);
-      if (found) sealed.source.forEach((face, at) => { painted![face] = found[at]; });
+      if (found) {
+        painted = new Uint8Array(faces.length);
+        const dropped = new Uint8Array(faces.length).fill(1);
+        sealed.source.forEach((face, at) => { painted![face] = found[at]; dropped[face] = 0; });
+        if (dropped.includes(1)) assignDegenerateFaces(weldFlatOnGrid(own, 1e-6).ids, colourOf, dropped, painted);
+      } else {
+        painted = null;
+      }
     } else {
       painted = facesOfPaintedBodies(own, colourOf);
     }
