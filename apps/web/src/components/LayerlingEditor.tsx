@@ -28658,6 +28658,7 @@ export function LayerlingEditor({
         if (!fileName) throw new Error("fileName is required, with its extension (.obj, .stl, .3mf, .step, .svg, .dxf or .zip)");
         if (params.text !== undefined && typeof params.text !== "string") throw new Error("text must be a string");
         if (params.base64 !== undefined && typeof params.base64 !== "string") throw new Error("base64 must be a string");
+        if (params.mtl !== undefined && typeof params.mtl !== "string") throw new Error("mtl must be a string");
         const hasText = typeof params.text === "string";
         const hasBase64 = typeof params.base64 === "string";
         if (hasText === hasBase64) throw new Error("Give the file either as text or as base64");
@@ -29096,6 +29097,11 @@ export function LayerlingEditor({
       if (command.action === "set_workplane") {
         // Wie W und ein Klick auf eine Flaeche: eine Seite des eigenen Rahmens
         // des Koerpers, eingerastet auf die echte Flaeche, die Ebene in ihrer Mitte.
+        if (params.id !== undefined && params.id !== null && typeof params.id !== "string") throw new Error("id must be an object id");
+        if (params.face !== undefined && params.face !== null) mcpFaceSide(params.face, "top", "face");
+        for (const flag of ["flip", "onSection", "reset", "visible"] as const) {
+          if (params[flag] !== undefined && typeof params[flag] !== "boolean") throw new Error(`${flag} must be true or false`);
+        }
         let placed: { workplane: PlacementWorkplane; source: "shape" | "base" } | null = null;
         if (typeof params.id === "string") {
           const target = shapesRef.current.find((shape) => shape.id === params.id);

@@ -120,6 +120,10 @@ describe("Audit gp35-63: MCP I/O, view, plates, reference points, and history va
       ["sketch_from_section", { axis: 12345 }, /axis/],
       ["sketch_from_face", { id: "box-1", face: 12345 }, /face/],
       ["set_workplane", { id: "box-1", face: 12345 }, /face/],
+      ["set_workplane", { reset: true, id: 12345 }, /id/],
+      ["set_workplane", { reset: true, face: "bogus" }, /face/],
+      ["set_workplane", { reset: true, flip: "yes" }, /flip/],
+      ["set_workplane", { reset: true, visible: "yes" }, /visible/],
       ["export_drawing", { ids: ["box-1"], format: 12345 }, /format/],
       ["export_mesh", { ids: ["box-1"], format: 12345 }, /format/],
       ["export_mesh", { ids: ["box-1"], format: "svg", view: 12345 }, /view/],
@@ -132,6 +136,7 @@ describe("Audit gp35-63: MCP I/O, view, plates, reference points, and history va
       ["add_reference_points", { points: "bad" }, /points/],
       ["add_reference_points", { points: [{ x: 0, z: 0 }], at: "bogus" }, /at/],
       ["import_file", { fileName: "a.svg", text: "<svg/>", base64: 12345 }, /base64/],
+      ["import_file", { fileName: "a.svg", text: "<svg/>", mtl: 12345 }, /mtl/],
       ["import_file", { fileName: "a.svg", text: 12345 }, /text/],
     ];
 
