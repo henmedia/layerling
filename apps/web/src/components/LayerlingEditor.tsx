@@ -10641,6 +10641,19 @@ export function LayerlingEditor({
     return true;
   }, [applyHistoryIndex, flushPendingInteractionHistory, invalidateCadModifierSession, openGroupCount, settleVases]);
 
+  // The work of these tools under way as the History view opened. Opening it closes them and calls their work off.
+  const runsAtHistoryRef = useRef(new Map<{ current: number }, number>());
+  /**
+   * For work that ends while the History view is open: nothing is laid in there, and that is said, or it was gone without
+   * a word (GP35). With `runRef` only for the work that opening the view called off, not for what was cancelled before.
+   */
+  const droppedUnderHistory = useCallback((sourceProjectId: string | null | undefined, runRef?: { current: number }, run?: number) => {
+    if (!historyViewStateRef.current || projectInfoRef.current.projectId !== sourceProjectId) return false;
+    if (runRef && runsAtHistoryRef.current.get(runRef) !== run) return false;
+    setNotice(t("status.historyViewBlocksEdits"), true);
+    return true;
+  }, [setNotice]);
+
   /**
    * Der Verlaufsblick oeffnet beim aktuellen Stand; von dort fuehrt der Schieber
    * zurueck. Werkzeuge, die auf der Arbeitsflaeche etwas vorhaben, werden
@@ -10664,6 +10677,7 @@ export function LayerlingEditor({
       setNotice(t("status.historyViewEmpty"));
       return false;
     }
+    runsAtHistoryRef.current = new Map([deleteFaceRunRef, iconTagCreateRunRef, qrCodeCreateRunRef, toolInsertCreateRunRef].map((ref) => [ref, ref.current]));
     if (cruiseAssetRef.current) setCruiseAsset(null);
     // A selection picked up with C would be set down on a face of the state shown (Antigravity round 38).
     setCarryIds(null);
@@ -15586,6 +15600,7 @@ export function LayerlingEditor({
         skipped += 1;
       }
     }
+    if (droppedUnderHistory(sourceProjectId)) return;
     if (projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
     if (rebuilt !== applied) {
       if (!replaceRebuiltShape(shapeId, fingerprint, rebuilt)) {
@@ -15603,7 +15618,7 @@ export function LayerlingEditor({
     edgeToolKeepNoticeUntilRef.current = Date.now() + 20000;
     edgeEditRequestRef.current = { shapeId, historyLength: rebuilt.edgeTreatmentHistory?.length ?? 0, preset };
     setEdgeEditRound((round) => round + 1);
-  }, [relaidEdgeTreatment, replaceRebuiltShape]);
+  }, [droppedUnderHistory, relaidEdgeTreatment, replaceRebuiltShape]);
 
   /**
    * A body built anew from its edited sketch gets its fillets and chamfers back (#1804): each laid again, oldest
@@ -15629,6 +15644,7 @@ export function LayerlingEditor({
         break;
       }
     }
+    if (droppedUnderHistory(sourceProjectId)) return;
     if (projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
     if (rebuilt !== built) {
       if (!replaceRebuiltShape(shapeId, fingerprint, rebuilt)) {
@@ -15641,7 +15657,7 @@ export function LayerlingEditor({
     setNotice(laid === entries.length
       ? t("status.sketchUpdatedEdgesRelaid", { count: entries.length })
       : t("status.sketchUpdatedEdgesSkipped", { skipped: entries.length - laid, count: entries.length }), laid !== entries.length);
-  }, [relaidEdgeTreatment, replaceRebuiltShape]);
+  }, [droppedUnderHistory, relaidEdgeTreatment, replaceRebuiltShape]);
   sketchEdgeRelayRef.current = (shapeId, entries) => { void relaySketchEdgeTreatments(shapeId, entries); };
 
   const applyEdgeModifier = useCallback(() => {
@@ -18199,6 +18215,7 @@ export function LayerlingEditor({
     }
     if (refuseBodyLockedSelection()) return;
     const { selectedFaceIds, faces } = deleteFaceTool;
+    const sourceProjectId = projectInfoRef.current.projectId;
     const run = deleteFaceRunRef.current + 1;
     deleteFaceRunRef.current = run;
     setDeleteFaceTool((current) => current ? { ...current, busy: true, error: null } : current);
@@ -18206,6 +18223,7 @@ export function LayerlingEditor({
       .then(({ shape: modifiedShape, deletedIds }) => {
         // Closed meanwhile (another tool, another selection, the History view): the result nobody waits for is not laid
         // in. deleteFacesShape itself checks the body and design just before it returns (Antigravity round 36).
+        if (droppedUnderHistory(sourceProjectId, deleteFaceRunRef, run)) return;
         if (deleteFaceRunRef.current !== run || historyViewStateRef.current) return;
         // The turn baked in: notes pinned to the body stay where they were on it (Antigravity round 28).
         if (!historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, modifiedShape);
@@ -18217,12 +18235,13 @@ export function LayerlingEditor({
         setDeleteFaceTool(null);
       })
       .catch((error: unknown) => {
+        if (droppedUnderHistory(sourceProjectId, deleteFaceRunRef, run)) return;
         if (deleteFaceRunRef.current !== run) return;
         const message = error instanceof Error ? error.message : String(error);
         // The picked faces stay, so one too many can be taken off and Delete tried again.
         setDeleteFaceTool((current) => current ? { ...current, busy: false, error: message } : current);
       });
-  }, [refuseLockedSelection, commitShapes, deleteFaceTool, deleteFacesShape, selectedShapes.length, refuseBodyLockedSelection]);
+  }, [refuseLockedSelection, commitShapes, deleteFaceTool, deleteFacesShape, droppedUnderHistory, selectedShapes.length, refuseBodyLockedSelection]);
 
   // The tool belongs to the body it was started for and gives way to the other tools.
   useEffect(() => {
@@ -21480,32 +21499,36 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     const run = ++iconTagCreateRunRef.current;
     const built = await iconTagFromSvg(source.name, source.svg, width, Boolean(source.picture));
+    if (droppedUnderHistory(sourceProjectId, iconTagCreateRunRef, run)) return;
     if (iconTagCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
     // On the middle of the plate you are on, as a new shape lands (Antigravity round 27).
     const [tag] = ontoActivePlate([built]);
     commitShapes([...shapesRef.current, tag], [tag.id], t("status.iconTagAdded", { name: displayShapeName(tag) }));
     setIconTagPanelOpen(false);
-  }, [commitShapes, ontoActivePlate]);
+  }, [commitShapes, droppedUnderHistory, ontoActivePlate]);
 
   /** The icon tag window's OK when it was opened by "Another file": the icon goes onto the tag that stands. */
   const replaceIconFromWindow = useCallback(async (source: IconSource) => {
     if (!iconTagReplace) return;
+    const sourceProjectId = projectInfoRef.current.projectId;
     const run = ++iconTagCreateRunRef.current;
     const stillWanted = () => iconTagCreateRunRef.current === run && !historyViewStateRef.current;
     // A tag changed while its icon was made keeps the window open: OK puts it on the tag as it is now.
-    if (await putIconOnTag(iconTagReplace.id, source, stillWanted) && stillWanted()) setIconTagPanelOpen(false);
-  }, [iconTagReplace, putIconOnTag]);
+    if (!await putIconOnTag(iconTagReplace.id, source, stillWanted)) droppedUnderHistory(sourceProjectId, iconTagCreateRunRef, run);
+    else if (stillWanted()) setIconTagPanelOpen(false);
+  }, [droppedUnderHistory, iconTagReplace, putIconOnTag]);
 
   /** The QR code window's OK (#553): the code as a new body on the plate's middle, selected. */
   const createQrCode = useCallback(async (settings: QrCodeSettings, width: number) => {
     const sourceProjectId = projectInfoRef.current.projectId;
     const run = ++qrCodeCreateRunRef.current;
     const built = await qrCodeShape(settings, width, workspaceSettingsRef.current.booleanTriangleLimit);
+    if (droppedUnderHistory(sourceProjectId, qrCodeCreateRunRef, run)) return;
     if (qrCodeCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
     const [shape] = ontoActivePlate([built]);
     commitShapes([...shapesRef.current, shape], [shape.id], t("status.qrCodeAdded"));
     setQrCodePanelOpen(false);
-  }, [commitShapes, ontoActivePlate]);
+  }, [commitShapes, droppedUnderHistory, ontoActivePlate]);
 
   /** The tool insert window's button: the tray with its pockets and grip recesses as one group on the middle of the plate, selected. */
   const createToolInsert = useCallback(async (outline: PocketOutline, settings: ToolInsertSettings) => {
@@ -21518,18 +21541,20 @@ export function LayerlingEditor({
     try {
       built = await toolInsertShape(outline, settings, workspaceSettingsRef.current.booleanTriangleLimit, controller.signal);
     } catch (error) {
+      if (droppedUnderHistory(sourceProjectId, toolInsertCreateRunRef, run)) return;
       if (controller.signal.aborted || toolInsertCreateRunRef.current !== run) return;
       throw error;
     } finally {
       if (toolInsertAbortRef.current === controller) toolInsertAbortRef.current = null;
     }
+    if (droppedUnderHistory(sourceProjectId, toolInsertCreateRunRef, run)) return;
     if (controller.signal.aborted) return;
     if (toolInsertCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
     const [shape] = ontoActivePlate([built]);
     commitShapes([...shapesRef.current, shape], [shape.id], t("status.toolInsertAdded"));
     setToolInsertPanelOpen(false);
     return shape.id;
-  }, [commitShapes, ontoActivePlate]);
+  }, [commitShapes, droppedUnderHistory, ontoActivePlate]);
 
   /**
    * The tool insert window's button when it was opened again for an insert (Discussion #2427): the insert made anew with
@@ -21550,11 +21575,13 @@ export function LayerlingEditor({
     try {
       next = await regeneratedToolInsertShape(current, outline, settings, workspaceSettingsRef.current.booleanTriangleLimit, controller.signal);
     } catch (error) {
+      if (droppedUnderHistory(sourceProjectId, toolInsertCreateRunRef, run)) return;
       if (controller.signal.aborted || toolInsertCreateRunRef.current !== run) return;
       throw error;
     } finally {
       if (toolInsertAbortRef.current === controller) toolInsertAbortRef.current = null;
     }
+    if (droppedUnderHistory(sourceProjectId, toolInsertCreateRunRef, run)) return;
     if (controller.signal.aborted || toolInsertCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
     const target = shapesRef.current.find((shape) => shape.id === current.id);
     if (!target || projectShapesFingerprint([target]) !== sourceFingerprint) throw new Error(t("toolInsert.editGone"));
@@ -21562,7 +21589,7 @@ export function LayerlingEditor({
     if (!commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.toolInsertUpdated"))) return;
     setToolInsertPanelOpen(false);
     return next.id;
-  }, [commitShapes, toolInsertEditId]);
+  }, [commitShapes, droppedUnderHistory, toolInsertEditId]);
 
   // The insert the window is open for, as it was made; null for a new one.
   const toolInsertEditing = useMemo(() => {
@@ -22086,11 +22113,7 @@ export function LayerlingEditor({
     try {
       const { shape: exact, report } = await makeExactShape(target);
       if (projectInfoRef.current.projectId !== sourceProjectId) return;
-      // Nothing is laid in under the history: said, or the work of minutes was gone without a word.
-      if (historyViewStateRef.current) {
-        setNotice(t("status.historyViewBlocksEdits"), true);
-        return;
-      }
+      if (droppedUnderHistory(sourceProjectId)) return;
       const liveTarget = shapesRef.current.find((shape) => shape.id === target.id);
       if (!liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) {
         if (liveTarget && bodyLocked(liveTarget)) setNotice(bodyLockRefusalMessage([liveTarget]));
@@ -22111,7 +22134,7 @@ export function LayerlingEditor({
       makeExactBusyRef.current = false;
       setMakeExactBusy(false);
     }
-  }, [commitShapes, makeExactBusy, makeExactShape, refuseBodyLockedSelection, selectedShape, selectedShapes.length]);
+  }, [commitShapes, droppedUnderHistory, makeExactBusy, makeExactShape, refuseBodyLockedSelection, selectedShape, selectedShapes.length]);
 
   /** Make exact from the offer after an import. Unlike the tool it keeps the mesh when the exact body is no lighter. */
   const takeExactOffer = useCallback(async (id: string) => {
@@ -22127,11 +22150,7 @@ export function LayerlingEditor({
     try {
       const { shape: exact, report } = await makeExactShape(target);
       if (projectInfoRef.current.projectId !== sourceProjectId) return;
-      // Nothing is laid in under the history: said, or the work of minutes was gone without a word.
-      if (historyViewStateRef.current) {
-        setNotice(t("status.historyViewBlocksEdits"), true);
-        return;
-      }
+      if (droppedUnderHistory(sourceProjectId)) return;
       const liveTarget = shapesRef.current.find((shape) => shape.id === id);
       if (!liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) {
         if (liveTarget && bodyLocked(liveTarget)) setNotice(bodyLockRefusalMessage([liveTarget]));
@@ -22158,7 +22177,7 @@ export function LayerlingEditor({
       makeExactBusyRef.current = false;
       setMakeExactBusy(false);
     }
-  }, [commitShapes, makeExactShape, setNotice]);
+  }, [commitShapes, droppedUnderHistory, makeExactShape, setNotice]);
   /** After an import of one mesh that would make a good exact body: says so, with a button, unless the work has moved on by then. */
   const offerExactAfterImport = useCallback(async (imported: WorkplaneShape) => {
     const mesh = imported.importedMesh;
