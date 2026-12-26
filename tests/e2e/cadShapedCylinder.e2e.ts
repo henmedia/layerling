@@ -129,6 +129,9 @@ describe("the shaped cylinder grown further than its own shape lets it", () => {
   it("says so at once where the kernel would leave the hole or take minutes", () => {
     const fields = { width: 40, depth: 40, height: 14, shapedWall: 17, shapedTopRim: 1 };
     expect(() => movedShapedCylinderPart(cad, { kind: "shapedCylinder", fields }, 4)).toThrow(CANNOT_OFFSET_MESSAGE);
+    // The kernel folded this dish as well: 4.87 mm from the body instead of 5.7.
+    const dish = { width: 89.67, depth: 47.52, height: 33.49, shapedTop: -6.99, shapedBottomMode: "follow" as const, shapedTopRim: 5.4, shapedSide: -60, shapedWidest: 86 };
+    expect(() => movedShapedCylinderPart(cad, { kind: "shapedCylinder", fields: dish }, 5.7)).toThrow(CANNOT_OFFSET_MESSAGE);
     const grown = movedShapedCylinderPart(cad, { kind: "shapedCylinder", fields }, 2);
     expect(grown).not.toBeNull();
     cad.release(grown!);

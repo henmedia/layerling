@@ -251,15 +251,19 @@ function wallFolds(plan: ShapedCylinderPlan, grow: number) {
   });
 }
 
+/** Whether its top or its bottom runs into itself; only where the face bends enough for it is every point compared. */
+function facesFold(plan: ShapedCylinderPlan, grow: number) {
+  const bends = shapedFaceBends(plan.outline);
+  return [plan.top, plan.bottom].some((bulge) => Math.abs(grow * bulge) * (bulge * grow < 0 ? bends.against : bends.along) > 0.95 && faceFolds(plan, bulge, grow));
+}
+
 /** How far the body can be moved in or out with its own surfaces: up to where a bend of it would fold over. */
 function growFits(plan: ShapedCylinderPlan, grow: number) {
   if (grow === 0) return true;
   const far = Math.abs(grow);
   const shortest = plan.limits.bulge / 1.5;
   const under = (bulge: number) => (bulge * grow < 0 ? (0.7 * shortest * shortest) / (2 * Math.abs(bulge)) : Infinity);
-  const bends = shapedFaceBends(plan.outline);
-  const folds = (bulge: number) => far * Math.abs(bulge) * (bulge * grow < 0 ? bends.against : bends.along) > 0.95 && faceFolds(plan, bulge, grow);
-  return far <= Math.min(under(plan.top), under(plan.bottom)) && !folds(plan.top) && !folds(plan.bottom) && !wallFolds(plan, grow) && (far <= plan.limits.rims || (grow > 0 && plan.opening === null));
+  return far <= Math.min(under(plan.top), under(plan.bottom)) && !facesFold(plan, grow) && !wallFolds(plan, grow) && (far <= plan.limits.rims || (grow > 0 && plan.opening === null));
 }
 
 function wovenSolid(cad: OcctKernel, own: OwnShape, plan: ShapedCylinderPlan, grow = 0) {
@@ -400,8 +404,12 @@ const CANNOT_OFFSET_MESSAGE = "This body cannot be grown or shrunk by this dista
 export function movedShapedCylinderPart(cad: OcctKernel, part: NonNullable<ReturnType<typeof loneShapedCylinderOf>>, grow: number) {
   const { transform } = part;
   const scale = transform ? Math.hypot(transform[0], transform[4], transform[8]) : 1;
-  // The kernel's own offset leaves the hole there as well, or works on such a dent for minutes.
-  if (scale > 1e-9 && wallFolds(shapedCylinderPlan(part.fields, part.fields), grow / scale)) throw new Error(CANNOT_OFFSET_MESSAGE);
+  // The kernel's own offset leaves the hole and the folds there as well, or works on such a dent for minutes. Moved in, for
+  // a hollow, it still may try.
+  if (scale > 1e-9 && grow > 0) {
+    const plan = shapedCylinderPlan(part.fields, part.fields);
+    if (wallFolds(plan, grow / scale) || facesFold(plan, grow / scale)) throw new Error(CANNOT_OFFSET_MESSAGE);
+  }
   const local = scale > 1e-9 ? movedShapedCylinderSolid(cad, part.fields, grow / scale) : null;
   if (local === null) return null;
   try {
