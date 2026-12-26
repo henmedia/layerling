@@ -350,7 +350,7 @@ import { latchBox, latchPartSwitch, latchPlan, normalizeLatchPart } from "@/lib/
 import { pipeClampPlan } from "@/lib/pipeClamp";
 import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
 import { mcpCheckLidWords } from "@/lib/mcpLidWords";
-import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpKeyholeSettingsPatch, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
+import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, referencePoints } from "@/lib/workplaneNotes";
 import { activePlateSpan, GUIDE_LINE_EDGES, guideLinesForBox, type GuideLineEdge, type GuideLineSegment } from "@/lib/guideLines";
@@ -24143,7 +24143,7 @@ export function LayerlingEditor({
             rotationZ: mcpNumber(params.rotationZ, 0),
             // Ein Gewindeloch ist zum Abziehen da, eine Anschlussoeffnung auch, alles andere ist Material.
             // The adapters taken out of a shape (holes for studs, the hollow under a plate) are holes as well.
-            hole: typeof params.hole === "boolean" ? params.hole : shape.threadRole === "bore" || Boolean(asset.hole) || (shape.kind === "brick" && brickIsCutter(normalizeBrickType(shape.brickType))),
+            hole: typeof params.hole === "boolean" ? mcpHoleSetting(shape, params.hole) : shape.threadRole === "bore" || Boolean(asset.hole) || (shape.kind === "brick" && brickIsCutter(normalizeBrickType(shape.brickType))),
           };
           // A screw hole, a sector and a curved arrow have one diameter, as in update_object.
           const roundSize = mcpRoundSizePatch(null, shape, { width: mcpOptionalNumber(params.width ?? params.size), depth: mcpOptionalNumber(params.depth ?? params.size) });
@@ -24507,7 +24507,7 @@ export function LayerlingEditor({
           // Another name than the one somebody typed is not typed by them.
           if (target.nameTyped && params.name !== target.name) patch.nameTyped = undefined;
         }
-        if (typeof params.hole === "boolean") patch.hole = params.hole;
+        if (typeof params.hole === "boolean") patch.hole = mcpHoleSetting(target, params.hole);
         if (params.makeEllipse === true) {
           // A cylinder is round; as an ellipse it is the same body with a free length and width.
           const asEllipse = cylinderToEllipsePatch(target);

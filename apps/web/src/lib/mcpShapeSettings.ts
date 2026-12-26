@@ -13,7 +13,7 @@ import { getPrinterPlay } from "@/lib/printerPlay";
 import { normalizePulleyGroove, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { footprintFollowerPatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
-import { cleanNearZero, keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeTaperDimensions, shapeWidth, staysRoundWhenSized } from "@/lib/workplaneShapes";
+import { cleanNearZero, isNonSolidShape, keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeTaperDimensions, shapeWidth, staysRoundWhenSized } from "@/lib/workplaneShapes";
 import { polygonFlatAngle, regularPolygonAspect } from "@/lib/regularPolygonFootprint";
 import { normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
 import { normalizeTrapezohedronSides, trapezohedronSizeForSides } from "@/lib/trapezohedronShape";
@@ -1168,4 +1168,10 @@ export function mcpArrowStyleChange(target: WorkplaneShape, patch: Partial<Workp
   // One size given for a curved arrow is its diameter.
   if (patch.arrowStyle === "curved" && given !== undefined) return { ...change, width: given, depth: given, ...patch };
   return { ...change, ...patch };
+}
+
+/** Whether a body is a hole, as asked for: not a ruler or a reference image, which cuts nothing and lost its scale or picture. */
+export function mcpHoleSetting(shape: Pick<WorkplaneShape, "kind" | "imagePlate">, hole: boolean) {
+  if (hole && isNonSolidShape(shape)) throw new Error(`${shape.imagePlate ? "A reference image" : "A ruler"} isn't a solid and can't be a hole`);
+  return hole;
 }

@@ -79,6 +79,36 @@ describe("the side materials of a ruler and a reference image", () => {
   });
 });
 
+describe("the faces of a see-through ruler", () => {
+  const ruler = (transparent: boolean) => {
+    vi.stubGlobal("document", { createElement: () => ({ getContext: () => null }) });
+    const shape = plate({ kind: "ruler", width: 150, depth: 20, transparent } as Partial<WorkplaneShape>);
+    const shared = sharedShapeMaterial(shape);
+    return { shared, materials: createRulerMaterials(shape, shared) };
+  };
+  const facesHit = (materials: THREE.Material[], fromY: number) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(150, 1, 20), materials);
+    mesh.updateMatrixWorld();
+    return new THREE.Raycaster(new THREE.Vector3(3, fromY, 4), new THREE.Vector3(0, -Math.sign(fromY), 0)).intersectObject(mesh).map((hit) => hit.face?.materialIndex);
+  };
+
+  it("shows only the scale from above, not the inside of its underside over it, and only the underside from below", () => {
+    const { shared, materials } = ruler(true);
+    expect(facesHit(materials, 10)).toEqual([2]);
+    expect(facesHit(materials, -10)).toEqual([3]);
+    // The material other bodies are drawn with too stays as it was; all six of the ruler are its own and go with it.
+    expect(shared.side).toBe(THREE.DoubleSide);
+    expect(materials).not.toContain(shared);
+    expect(drawnAndCleared(materials).size).toBe(6);
+  });
+
+  it("leaves a solid one as it was", () => {
+    const { shared, materials } = ruler(false);
+    expect(materials[0]).toBe(shared);
+    materials.filter((_, index) => index !== 2).forEach((side) => expect(side.side).toBe(THREE.DoubleSide));
+  });
+});
+
 /*
  * Nothing see-through writes depth. The sides of a see-through reference image were drawn from both sides, so the
  * inside of its underside was laid over the picture: a circuit board turned into a pale grey sheet.

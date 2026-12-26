@@ -5009,8 +5009,12 @@ export function cloneOwnMaterial<T extends THREE.Material>(material: T): T {
 }
 
 export function createRulerMaterials(shape: WorkplaneShape, sideMaterial: THREE.MeshStandardMaterial) {
-  const sideMaterials = Array.from({ length: 5 }, (_, index) => (index === 0 ? sideMaterial : cloneOwnMaterial(sideMaterial)));
-  // See-through like its sides (Ctrl+T): the scale on top stayed solid before (Antigravity, round 32).
+  const seeThrough = sideMaterial.transparent && !sideMaterial.depthWrite;
+  const sideMaterials = Array.from({ length: 5 }, (_, index) => (index === 0 && !seeThrough ? sideMaterial : cloneOwnMaterial(sideMaterial)));
+  // Outer faces only, as on a see-through picture (createImagePlateMaterials): the inside of the underside was laid over
+  // the scale and greyed it.
+  if (seeThrough) sideMaterials.forEach((side) => { side.side = THREE.FrontSide; });
+  // See-through like its sides (T): the scale on top stayed solid before (Antigravity, round 32).
   const topMaterial = new THREE.MeshStandardMaterial({
     color: "#ffffff",
     roughness: 0.55,
