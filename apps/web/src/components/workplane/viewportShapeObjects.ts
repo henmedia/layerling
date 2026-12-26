@@ -3768,7 +3768,11 @@ export const TRANSPARENT_SOLID_OPACITY = 0.4;
 /** The colour a group of nothing but imported holes merged into one mesh is given (editorBooleans): a stand-in, not a chosen colour. */
 const HOLE_GROUP_COLOR = "#b8c2cc";
 
-/** The colour a hole has as a solid; a group of holes with the stand-in takes that of its first shown part. */
+/**
+ * The colour a hole has as a solid; a group of holes with the stand-in takes that of its first shown part. A group cut
+ * into one mesh is drawn in the group's colour also with Multicolor on: like paint, colours within one mesh show on a
+ * solid only.
+ */
 function holeBodyColor(shape: WorkplaneShape): string {
   const parts = shape.groupedShapes;
   if (!parts?.length || shape.color?.toLowerCase() !== HOLE_GROUP_COLOR) return shape.color;
