@@ -16604,7 +16604,9 @@ export function LayerlingEditor({
   const applyMateFaces = useCallback(() => {
     // Locked (Ctrl+L keeps the selection) or hidden after the tool opened: the body is not moved (Antigravity round 37).
     const live = mateTool ? shapes.find((shape) => shape.id === mateTool.sourceId) : null;
-    if (mateTool && (!live || live.locked || live.hidden)) {
+    const targetId = mateTool ? (mateTool.target?.shapeId ?? mateTool.targetPoint?.shapeId ?? null) : null;
+    const liveTarget = targetId ? shapes.find((shape) => shape.id === targetId) : null;
+    if (mateTool && (!live || live.locked || live.hidden || (targetId && (!liveTarget || liveTarget.hidden)))) {
       setMateTool(null);
       if (live?.locked) setNotice(t("status.objectLocked"));
       return;
@@ -16654,10 +16656,11 @@ export function LayerlingEditor({
   useEffect(() => {
     if (!mateTool) return;
     const live = shapes.find((shape) => shape.id === mateTool.sourceId);
-    const liveTarget = mateTool.target ? shapes.find((shape) => shape.id === mateTool.target!.shapeId) : null;
+    const targetId = mateTool.target?.shapeId ?? mateTool.targetPoint?.shapeId ?? null;
+    const liveTarget = targetId ? shapes.find((shape) => shape.id === targetId) : null;
     // Moving and turning is all it does, so a part of locked shape may still go; a locked or hidden one closes it.
     if (
-      selectedIds.length !== 1 || selectedIds[0] !== mateTool.sourceId || !live || live.locked || live.hidden || (mateTool.target && (!liveTarget || liveTarget.hidden))
+      selectedIds.length !== 1 || selectedIds[0] !== mateTool.sourceId || !live || live.locked || live.hidden || (targetId && (!liveTarget || liveTarget.hidden))
       || layFlatPickMode || alignMode || mirrorMode || pivotPickMode || alignFramePickMode || arrayTool || scalePercentTool
       || shellTool || lidTool || moldTool || cookieCutterTool || adapterTool || cableTool || flexiTool || cutOutTool || punchTool
       || deleteFaceTool || edgeModifier || splitSession || simplifyToolId || holePatternTool || faceTool
