@@ -284,17 +284,23 @@ function deduplicateDrawingLines(source: readonly DrawingLine[]): DrawingLine[] 
     if (len < MIN_LEN) continue;
     let ux = dx / len;
     let uy = dy / len;
-    if (ux < -1e-9 || (Math.abs(ux) <= 1e-9 && uy < 0)) {
+    if (uy < -1e-9 || (Math.abs(uy) <= 1e-9 && ux < 0)) {
       ux = -ux;
       uy = -uy;
     }
-    const angle = Math.atan2(uy, ux); // in [0, pi)
+    const rawAngle = Math.atan2(uy, ux);
+    const angle = rawAngle < 0 ? 0 : rawAngle; // in [0, pi]
     const nx = -uy;
     const ny = ux;
     const offset = edge.a[0] * nx + edge.a[1] * ny;
-    const aBin = Math.round(angle / angleStep);
-    const dBin = Math.round(offset / distStep);
     const maxABin = Math.round(Math.PI / angleStep);
+    let aBin = Math.round(angle / angleStep);
+    let effOffset = offset;
+    if (aBin >= maxABin) {
+      aBin = 0;
+      effOffset = -offset;
+    }
+    const dBin = Math.round(effOffset / distStep);
 
     let matched: Group | null = null;
     const candidateBins: Array<[number, number]> = [];
@@ -303,7 +309,7 @@ function deduplicateDrawingLines(source: readonly DrawingLine[]): DrawingLine[] 
       let flipped = false;
       if (ab < 0) { ab += maxABin; flipped = true; }
       else if (ab >= maxABin) { ab -= maxABin; flipped = true; }
-      const dbCenter = flipped ? Math.round(-offset / distStep) : dBin;
+      const dbCenter = flipped ? Math.round(-effOffset / distStep) : dBin;
       for (let dd = -1; dd <= 1; dd += 1) candidateBins.push([ab, dbCenter + dd]);
     }
     for (const [ab, db] of candidateBins) {
@@ -326,7 +332,7 @@ function deduplicateDrawingLines(source: readonly DrawingLine[]): DrawingLine[] 
       matched = { ox: edge.a[0], oy: edge.a[1], ux, uy, visible: [], hidden: [] };
       const idx = groups.length;
       groups.push(matched);
-      const key = bucketKey(aBin >= maxABin ? 0 : aBin, dBin);
+      const key = bucketKey(aBin, dBin);
       const list = buckets.get(key);
       if (list) list.push(idx);
       else buckets.set(key, [idx]);

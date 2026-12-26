@@ -3,6 +3,7 @@ import type { CadModifierEnergyChainPart, ChainFigure, ChainSolidPrim } from "@/
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 
 /*
  * The exact body of an energy chain piece, in the piece's own frame, y up (see CadModifierEnergyChainPart): every
@@ -12,11 +13,20 @@ import { isKernelMemoryFault } from "@/lib/kernelFault";
  * since the worker lets go of every shape after each job - and read back.
  */
 
+const BUILT_CACHE_SIZE = 12;
+const BUILT_CACHE_BYTES = 96 * 1024 * 1024;
 const built = new Map<string, string>();
+
+export function clearEnergyChainSolidCache() {
+  built.clear();
+}
+registerSessionCacheCleanup(clearEnergyChainSolidCache);
 
 export function energyChainPartSolid(cad: OcctKernel, part: CadModifierEnergyChainPart): ShapeHandle {
   const known = built.get(part.key);
   if (known) {
+    built.delete(part.key);
+    built.set(part.key, known);
     try {
       return withSolidHandles(cad, (own) => {
         const restored = own(cad.fromBREP(known));
@@ -32,9 +42,10 @@ export function energyChainPartSolid(cad: OcctKernel, part: CadModifierEnergyCha
   const solid = withSolidHandles(cad, (own) => buildPiece(cad, own, part));
   try {
     const brep = cad.toBREP(solid);
-    // A handful of sizes at most stay.
-    if (built.size > 12) built.delete(built.keys().next().value!);
+    // A handful of sizes at most stay, capped by UTF-16 bytes too.
+    built.delete(part.key);
     built.set(part.key, brep);
+    trimByteLru(built, BUILT_CACHE_SIZE, BUILT_CACHE_BYTES, (entry) => entry.length * 2);
   } catch (error) {
     try {
       cad.release(solid);

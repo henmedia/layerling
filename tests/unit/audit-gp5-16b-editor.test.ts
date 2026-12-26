@@ -13,10 +13,10 @@ function sliceBetween(startMarker: string, endMarker: string) {
 }
 
 describe("audit gp5-16b: LayerlingEditor guards and state consistency", () => {
-  it("rebuiltBodyMayLand guards historyViewStateRef and sketchActiveRef, and scheduleSketchFillUpdate checks source fingerprint after await", () => {
+  it("rebuiltBodyMayLand guards historyViewStateRef and sketchOnScreenRef, and scheduleSketchFillUpdate checks source fingerprint after await", () => {
     const block = sliceBetween("const rebuiltBodyMayLand = useCallback(", "const revolvedShapeWithSettings = useCallback(");
     expect(block).toContain("historyViewStateRef.current");
-    expect(block).toContain("sketchActiveRef.current");
+    expect(block).toContain("sketchOnScreenRef.current");
     expect(block).toContain("projectShapesFingerprint([now])");
     expect(block).toContain("rebuiltBodyMayLand(id, sourceProjectId, sourceFingerprint)");
     // A fill is not dropped when the body moved meanwhile or a sketch is open: it is built again.
@@ -24,12 +24,12 @@ describe("audit gp5-16b: LayerlingEditor guards and state consistency", () => {
     expect(block).toContain("if (sketchOf() !== sourceSketch || !rebuiltBodyMayLand(id, sourceProjectId)) return settled();");
   });
 
-  it("removeEdgeTreatment and editEdgeTreatment check sketchActiveRef after await and removeEdgeTreatment reads edgeModifierRef.current", () => {
+  it("removeEdgeTreatment and editEdgeTreatment check sketchOnScreenRef after await and removeEdgeTreatment reads edgeModifierRef.current", () => {
     const removeBlock = sliceBetween("const removeEdgeTreatment = useCallback(", "const editEdgeTreatment = useCallback(");
     const removeAwait = removeBlock.indexOf("await restoreEdgeTreatmentInShape(");
     expect(removeAwait).toBeGreaterThan(-1);
     const removeAfter = removeBlock.slice(removeAwait);
-    expect(removeAfter).toContain("sketchActiveRef.current");
+    expect(removeAfter).toContain("sketchOnScreenRef.current");
     expect(removeAfter).toContain("edgeModifierRef.current");
     expect(removeAfter).not.toContain("const openTool = edgeModifier ?");
 
@@ -37,7 +37,7 @@ describe("audit gp5-16b: LayerlingEditor guards and state consistency", () => {
     const editAwait = editBlock.indexOf("await restoreEdgeTreatmentInShape(");
     expect(editAwait).toBeGreaterThan(-1);
     const editAfter = editBlock.slice(editAwait);
-    expect(editAfter).toContain("sketchActiveRef.current");
+    expect(editAfter).toContain("sketchOnScreenRef.current");
   });
 
   it("beginSketchEdit checks historyViewStateRef and uses currentTarget (not stale selectedShape) after awaiting Manifold", () => {

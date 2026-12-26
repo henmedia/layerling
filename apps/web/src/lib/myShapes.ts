@@ -488,9 +488,11 @@ export async function restoreCustomShapesFromBackup(bytes: Uint8Array): Promise<
     let parentId: string | null = null;
     const names = (path ?? "").split(FOLDER_PATH_SEPARATOR).map((name) => name.trim()).slice(0, CUSTOM_SHAPE_FOLDER_DEPTH);
     for (const name of names) {
-      if (!name || storeFolderNameProblem(name, []) !== null) break;
+      const problem = name ? storeFolderNameProblem(name, []) : "empty";
+      if (problem !== null && problem !== "reserved") break;
       const found = folders.find((folder) => folder.parentId === parentId && folder.name.toLowerCase() === name.toLowerCase());
       if (!found && !make) return null;
+      if (!found && problem === "reserved") break;
       const folder: MyShapeFolder = found ?? await putMyShapeFolder(name, parentId);
       if (!found) {
         folders.push(folder);

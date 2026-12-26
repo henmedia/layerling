@@ -404,13 +404,18 @@ const SUPPORT_RIB_SETTINGS_KEY = "layerling.supportRib";
  * height always from the face again; the nozzle, without any, from the print check's.
  */
 export function readSupportRibSettings(fallbackNozzle?: number): SupportRibSettings {
+  const base = { ...DEFAULT_SUPPORT_RIB, ...(finite(fallbackNozzle) ? { nozzle: fallbackNozzle } : {}) };
   try {
     const stored: unknown = JSON.parse(window.localStorage.getItem(SUPPORT_RIB_SETTINGS_KEY) ?? "null");
-    if (stored && typeof stored === "object") return normalizeSupportRib({ ...(stored as Partial<SupportRibSettings>), height: null });
+    if (stored && typeof stored === "object" && !Array.isArray(stored)) {
+      const record = stored as Partial<SupportRibSettings>;
+      const hasNozzle = finite(record.nozzle) && record.nozzle > 0;
+      return normalizeSupportRib({ ...base, ...record, ...(hasNozzle ? {} : { nozzle: base.nozzle }), height: null });
+    }
   } catch {
     // Blocked or broken storage: the defaults.
   }
-  return normalizeSupportRib({ ...DEFAULT_SUPPORT_RIB, ...(finite(fallbackNozzle) ? { nozzle: fallbackNozzle } : {}) });
+  return normalizeSupportRib(base);
 }
 
 export function writeSupportRibSettings(settings: SupportRibSettings) {

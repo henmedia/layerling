@@ -6,6 +6,7 @@
  */
 
 import { SURFACE_IMAGE_OUTLINE_MAX_POINTS, SURFACE_IMAGE_OUTLINE_UNITS } from "@/lib/surfaceImageOutline";
+import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 
 /** The ready images, by the name the settings keep. */
 export const SURFACE_TEXTURE_IMAGE_PRESETS = ["topography", "wood", "woodRift", "guilloche", "terrazzo", "craquelure", "cord", "moire", "mosaic", "folds", "fingerprint", "rosettes", "spiral", "dartboard", "circles", "treeRings"] as const;
@@ -582,15 +583,26 @@ export function ownImageKey(own: SurfaceTextureOwnImage) {
   return `${own.width}x${own.height}:${(h >>> 0).toString(36)}`;
 }
 
+const OWN_CACHE_SIZE = 4;
+const OWN_CACHE_BYTES = 16 * 1024 * 1024;
 const ownCache = new Map<string, GreyImage>();
+
+export function clearOwnSurfaceTextureImages() {
+  ownCache.clear();
+}
+registerSessionCacheCleanup(clearOwnSurfaceTextureImages);
 
 /** One's own image as grey values to sample (kept for the last few images). */
 export function ownGreyImage(own: SurfaceTextureOwnImage): GreyImage {
   const key = ownImageKey(own);
   const cached = ownCache.get(key);
-  if (cached) return cached;
+  if (cached) {
+    ownCache.delete(key);
+    ownCache.set(key, cached);
+    return cached;
+  }
   const image = { width: own.width, height: own.height, data: base64ToBytes(own.data) };
-  if (ownCache.size > 4) ownCache.clear();
   ownCache.set(key, image);
+  trimByteLru(ownCache, OWN_CACHE_SIZE, OWN_CACHE_BYTES, (entry) => entry.data.byteLength);
   return image;
 }

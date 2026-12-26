@@ -18,7 +18,7 @@ describe("a sketch or the History view opened while Edit looks for a fillet's ed
     const sought = edit.indexOf("await resolveEditedEdgeIdsRef.current(");
     expect(sought).toBeGreaterThan(-1);
     const notes = edit.indexOf("notesRef.current = notesOnRebuiltBody(", sought);
-    for (const guard of ["if (historyViewStateRef.current) {", "if (sketchActiveRef.current) return;"]) {
+    for (const guard of ["if (historyViewStateRef.current) {", "if (sketchOnScreenRef.current) {"]) {
       expect(edit.indexOf(guard, sought), guard).toBeGreaterThan(sought);
       expect(edit.indexOf(guard, sought), guard).toBeLessThan(notes);
     }

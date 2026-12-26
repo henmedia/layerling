@@ -1,7 +1,8 @@
 import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke } from "@/lib/sketchStroke";
 import { normalizeTagCable } from "@/lib/tagCable";
 import { maxTextEdgeSize, MIN_TEXT_EDGE, normalizeTextEdge, textEdgeSide, textHasEdge } from "@/lib/textEdge";
-import { textFillPatch, textKeyringsOf } from "@/lib/textGeometry";
+import { textFillExtent, textFillPatch, textKeyringsOf, textTakesPlate } from "@/lib/textGeometry";
+import { textLogoOf } from "@/lib/textLogo";
 import { shapeHasShapeDeform } from "@/lib/workplaneShapes";
 import type { ShellEdges, SketchStroke, SketchStrokeAlign, WorkplaneShape } from "@/types/layerling";
 
@@ -88,7 +89,9 @@ function offsetTextStroke(textStroke: unknown, distance: number, shrink: boolean
 export function textOffsetAsFill(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, sideways = false): WorkplaneShape | null {
   if (shape.kind !== "text" || (shape.bevel ?? 0) > 0) return null;
   const hasCable = !shape.textCurved && !shape.textVertical && Boolean(normalizeTagCable(shape.textCable));
-  if (shapeHasShapeDeform(shape) || textKeyringsOf(shape).length > 0 || shape.textBack || shape.textBackFill || shape.textFlush?.pocket || hasCable) return null;
+  // Growing an unbridged text+logo flips textFillExtent from 0 to >0, which adds a solid bridge across the logo gap.
+  const wouldBridgeLogo = !shrink && !textTakesPlate(shape) && textLogoOf(shape)?.draw === "with" && textFillExtent(shape) <= 0;
+  if (shapeHasShapeDeform(shape) || textKeyringsOf(shape).length > 0 || shape.textBack || shape.textBackFill || shape.textFlush?.pocket || hasCable || wouldBridgeLogo) return null;
   const grownBy = sideways ? 0 : distance;
   const height = shape.height + (shrink ? -2 : 2) * grownBy;
   if (distance < MIN_SKETCH_STROKE_WIDTH || height <= 0) return null;
