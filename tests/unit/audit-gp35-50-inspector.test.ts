@@ -74,6 +74,7 @@ function choose(value: string, label?: string) {
     select.dispatchEvent(new Event("change", { bubbles: true }));
   });
 }
+const size = () => [latest.width, latest.depth, latest.height].map((value) => Math.round(value * 1000) / 1000);
 
 describe("audit gp35-50 (1): loftMiddleRange keeps close neighbours and low bodies keep a valid height range", () => {
   const section = (at: number, width: number) => ({ at, outline: "round" as const, width, depth: width, corner: 0, sides: 6, offsetX: 0, offsetZ: 0 });
@@ -104,5 +105,39 @@ describe("audit gp35-50 (1): loftMiddleRange keeps close neighbours and low bodi
     open(make("loft", {}, { width: 40, depth: 40, height: 1, loftBottomLip: 0, loftTopLip: 0, loftSections: twelve }));
     expect(Number(field("loftSectionHeight").value)).toBeCloseTo(0.06, 2);
     expect(Number(slider("loftSectionHeight").min)).toBeLessThanOrEqual(Number(field("loftSectionHeight").value));
+  });
+});
+
+describe("audit gp35-50 (2): SKADIS board and plate thickness do not rescale other axes under Keep proportions", () => {
+  it("keeps flush and standard T-clip type and width when board thickness changes with Keep proportions on", () => {
+    open(make("skadisTClip"), true);
+    choose("flush");
+    const flushWidth = latest.width;
+    type("skadisTClipBoard", "9");
+    expect(latest.width).toBeCloseTo(flushWidth, 3);
+    expect(Number(field("skadisTClipBoard").value)).toBeCloseTo(9, 2);
+
+    open(make("skadisTClip"), false);
+    type("skadisTClipBoard", "10");
+    const stdWidth = latest.width;
+    const stdAt10 = latest;
+    open(stdAt10, true);
+    type("skadisTClipBoard", "5");
+    expect(latest.width).toBeCloseTo(stdWidth, 3);
+    expect(Number(field("skadisTClipBoard").value)).toBeCloseTo(5, 2);
+  });
+
+  it.each([
+    ["skadisRail", "skadisRailDepth", "10"],
+    ["skadisEdgeJoiner", "skadisJoinerPlate", "6"],
+    ["skadisJoiner", "skadisJoinerPlate", "6"],
+  ] as const)("%s %s keeps width and height under Keep proportions", (id, prop, value) => {
+    const start = make(id);
+    open(start, false);
+    type(prop, value);
+    const free = size();
+    open(start, true);
+    type(prop, value);
+    expect(size()).toEqual(free);
   });
 });
