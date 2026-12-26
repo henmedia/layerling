@@ -4,7 +4,7 @@ import { isKernelMemoryFault } from "@/lib/kernelFault";
 /**
  * A flattened or stretched ball with a hole in its side goes into a STEP file and comes back as little more than the
  * hole: a face that runs from pole to pole has no edge round it but its own seam, and the kernel's STEP reader then
- * takes the hole's rim for the outline (measured on occt-wasm 5.28.0; a round ball is a sphere there and is fine). A
+ * takes the hole's rim for the outline (measured on occt-wasm 5.29.0; a round ball is a sphere there and is fine). A
  * turned arc that ends in the lower pole breaks the same way. Only the body for the file is put right, never the one
  * the edge tool works on, whose edge numbers saved fillets name - and only where reading the file back shows the fault.
  *

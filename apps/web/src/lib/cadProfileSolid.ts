@@ -370,7 +370,7 @@ function vec(point: Point) {
  *
  * `turnedForStep`: the arc is turned round the axis x = 0 for a STEP file. One of an ellipse wider than high whose later
  * end is on the axis (the lower half of a wide egg) comes back from the file as a broken surface (measured on
- * occt-wasm 5.28.0); drawn from the other side, the same arc comes back whole. Only for the file: the way an arc runs
+ * occt-wasm 5.29.0); drawn from the other side, the same arc comes back whole. Only for the file: the way an arc runs
  * gives the order of a body's edges, which saved fillets name.
  */
 function ellipseArcEdge(cad: OcctKernel, from: Point, arc: ProfileArc, tolerance: number, turnedForStep: boolean) {
@@ -622,9 +622,10 @@ function twistedLoftSolid(cad: OcctKernel, profile: CadModifierProfilePart, tole
    * kernel's loft through closed sections could hold on to: it lets each section's start slide along the outline.
    * Measured on occt-wasm 5.22.1: an ellipse 20 x 10 x 30 twisted 30 degrees came out with 1035 instead of 4712 mm³
    * (still a valid solid), twisted 180 degrees the loft failed, as did an oval transition twisted 90 degrees. Such an
-   * outline is lofted piece by piece instead: each piece of every section as an open wire, whose ends stay where
-   * they are, the two flat ends added and all of it sewn into one solid. A whole circle or ellipse is cut into
-   * quarters for it.
+   * outline (still with 5.29.0: the ellipse fails at 90 and 180 degrees, and a circle 30 to a circle 20 twisted 90
+   * degrees has 715 instead of 14927 mm³) is lofted piece by piece instead: each piece of every section as an open
+   * wire, whose ends stay where they are, the two flat ends added and all of it sewn into one solid. A whole circle or
+   * ellipse is cut into quarters for it.
    *
    * Two neighbouring pieces each run their own curve up through the corners they share, and with few sections of a
    * tapered, leaning outline the two curves part further than the sewing closes. Through three sections 32 of 400
@@ -969,8 +970,8 @@ function loftSolid(cad: OcctKernel, profile: CadModifierProfilePart, tolerance: 
    * are split into two halves from the angle 0 and pi: both ends start at
    * the same point of the outline and every ruling joins a point to its own
    * partner. Ends built the same way stay one edge each - one rim to pick.
-   * Still needed with occt-wasm 5.17.1, which lines up a loft's sections itself: without the halves the thin rod
-   * flattening into a blade (cadTaperedBodies) came out twisted, 1.24 instead of 2.04 mm³ (checked 11.11.2026).
+   * Still needed with occt-wasm 5.29.0, which lines up a loft's sections itself: without the halves the thin rod
+   * flattening into a blade (cadTaperedBodies) came out twisted, 1.24 instead of 2.06 mm³ (checked 27.12.2026).
    */
   const halves = (loop: CadModifierProfileLoop): CadModifierProfileLoop => {
     if (loop.segments.length !== 1 || !isWholeEllipse(loop.segments[0])) return loop;

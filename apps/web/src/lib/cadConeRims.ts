@@ -3,7 +3,7 @@ import { isKernelMemoryFault } from "@/lib/kernelFault";
 
 /**
  * The kernel refuses every chamfer, whatever its size, on a round rim between a flat face and a cone where the rim is one
- * whole circle that runs round against the cone's own direction (occt-wasm 5.26.0; a fillet there works, as do half
+ * whole circle that runs round against the cone's own direction (occt-wasm 5.29.0; a fillet there works, as do half
  * circles, and rims on a cylinder). Bodies built here never have such a rim. One read from a STEP file does: there a cone
  * always widens along its axis, so one that narrows comes back turned round while its circles stay, and other programs
  * write a circle whichever way round they like.
