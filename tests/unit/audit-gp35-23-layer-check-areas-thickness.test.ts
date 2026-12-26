@@ -35,6 +35,17 @@ describe("Audit gp35-23: layer check overhang area, cross-section area, and shor
     expect(overhang).toBeDefined();
     expect(overhang!.areaMm2).toBeGreaterThan(400 * 0.95);
     expect(overhang!.areaMm2).toBeLessThan(400 * 1.05);
+
+    // Two separate 50° sloped cones sharing one base (single solid, two islands per upper layer):
+    // island matching must compare against placeArea, not overhangStepArea, so the two cones stay separate findings.
+    const twoCones = await checkZUp((runtime, keep) => {
+      const base = keep(runtime.Manifold.cube([50, 20, 1], false));
+      const c1 = keep(keep(runtime.Manifold.cylinder(8, 2, 2 + 8 * Math.tan((50 * Math.PI) / 180), 32, false)).translate([10, 10, 1]));
+      const c2 = keep(keep(runtime.Manifold.cylinder(8, 2, 2 + 8 * Math.tan((50 * Math.PI) / 180), 32, false)).translate([40, 10, 1]));
+      return keep(runtime.Manifold.union([base, c1, c2]));
+    }, { layerHeight: 0.2 });
+    const coneOverhangs = twoCones.findings.filter((f) => f.kind === "overhang");
+    expect(coneOverhangs).toHaveLength(2);
   });
 
   it("reports peak cross-section area for small islands and thin walls independent of layer height", async () => {

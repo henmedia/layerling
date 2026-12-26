@@ -360,7 +360,7 @@ type PartSet = {
 };
 
 /** Places of `parts` that reach out over what carries them: `reach` is what does, grown by how far a layer may reach. */
-type Loose = { cut: CrossSection; loose: CrossSection; reach: CrossSection | null; below: CrossSection | null; belowIslands: CutIslands; parts: ReadonlyArray<{ box: Rect }> };
+type Loose = { cut: CrossSection; cutIslands: CutIslands; loose: CrossSection; reach: CrossSection | null; below: CrossSection | null; belowIslands: CutIslands; parts: ReadonlyArray<{ box: Rect }> };
 
 /** With more shells than this, or more figures than this for all layers, the whole design is one stand. */
 const STAND_SHELLS = 3000;
@@ -778,7 +778,7 @@ export function checkLayersOfSolid(
           belowIslands = new CutIslands(below.decompose().map(keep));
         }
       }
-      return { cut, loose, reach, below, belowIslands, parts: set.parts };
+      return { cut, cutIslands: set.cut.islands, loose, reach, below, belowIslands, parts: set.parts };
     };
     const open: Run[] = [];
     const closed: Run[] = [];
@@ -829,7 +829,7 @@ export function checkLayersOfSolid(
     };
     let islandsHere = new CutIslands([]);
     // `knownGroup`: the island the place is (a small island is one of them), so no cut is needed to find it.
-    const rawOf = (kind: FindingKind, level: FindingLevel, layer: number, section: CrossSection, area: number, value: number, unit: FindingUnit, partAt: (box: Rect) => Rect | null, knownGroup?: number, precomputedPolygons?: Raw["polygons"], precomputedBounds?: Rect): Raw => {
+    const rawOf = (kind: FindingKind, level: FindingLevel, layer: number, section: CrossSection, area: number, value: number, unit: FindingUnit, partAt: (box: Rect) => Rect | null, knownGroup?: number, precomputedPolygons?: Raw["polygons"], precomputedBounds?: Rect, matchArea = area): Raw => {
       const polygons = precomputedPolygons ?? flatten(section);
       const b = precomputedBounds ?? section.bounds();
       let group = 0;
@@ -840,7 +840,7 @@ export function checkLayersOfSolid(
         group = islands.findIndex((island, at) => {
           // An island whose box lies apart from the place has nothing in common with it: no cut needed to know that.
           if (!rectsMeet(boxes[at], b)) return false;
-          return keep(island.intersect(section)).area() > area * 0.5;
+          return keep(island.intersect(section)).area() > matchArea * 0.5;
         });
       }
       return { kind, level, layer, area, value, unit, rect: [b.min[0], b.min[1], b.max[0], b.max[1]], polygons, centroid: centroidOf(polygons), group, part: partAt(b) };
@@ -870,11 +870,11 @@ export function checkLayersOfSolid(
           const cut = cutOf(section, islandsHere, hanging);
           const below: CrossSection | null = previous && previousArea > 0 ? previous : null;
           const reach = below ? keep(cutOf(below, previousIslands, hanging).offset(hintReach, "Round", 2, 32)) : null;
-          reaching.push({ cut, loose: reach ? keep(cut.subtract(reach)) : cut, reach, below, belowIslands: previousIslands, parts });
+          reaching.push({ cut, cutIslands: islandsHere, loose: reach ? keep(cut.subtract(reach)) : cut, reach, below, belowIslands: previousIslands, parts });
         }
         for (const found of reaching) {
           if (found && found.loose.area() >= options.minArea) {
-            const { cut, loose, reach, below, belowIslands, parts: own } = found;
+            const { cut, cutIslands, loose, reach, below, belowIslands, parts: own } = found;
             // The box of the layer below, read once when the first place of this layer needs it.
             let belowBox: Rect | null = null;
             // With many parts on the plate a place is held against those near it, not each one against all of them.
@@ -934,7 +934,10 @@ export function checkLayersOfSolid(
                 ? open.find((candidate) => candidate.kind === "overhang" && candidate.to === layer - 1 && candidate.part === onPart() && rectsTouch(candidate.rect, placeRect, 1))
                 : undefined;
               // Reported area of a sloping overhang: the whole step past `below`, not only the sliver past `hintReach`.
-              const overhangStepArea = () => Math.max(placeArea, keep(keep(keep(place.offset(hintReach + 0.02, "Round", 2, 32)).intersect(cut)).subtract(near)).area());
+              const overhangStepArea = () => {
+                const localCut = nearOf(cut, cutIslands, b);
+                return Math.max(placeArea, keep(keep(keep(place.offset(hintReach + 0.02, "Round", 2, 32)).intersect(localCut)).subtract(near)).area());
+              };
               let probeCovered: boolean | undefined;
               if (existingOverhang?.maxD !== undefined && existingOverhang.maxD > hintReach && existingOverhang.maxD < flatReach) {
                 let bound = probe;
@@ -952,7 +955,7 @@ export function checkLayersOfSolid(
                   const ok = coveredBy(near, bound);
                   if (bound === probe) probeCovered = ok;
                   if (ok) {
-                    report(rawOf("overhang", existingOverhang.level, layer, place, overhangStepArea(), existingOverhang.value, "deg", onPart, undefined, undefined, b));
+                    report(rawOf("overhang", existingOverhang.level, layer, place, overhangStepArea(), existingOverhang.value, "deg", onPart, undefined, undefined, b, placeArea));
                     continue;
                   }
                 }
@@ -990,7 +993,7 @@ export function checkLayersOfSolid(
                 report(rawOf("unsupported", "problem", layer, place, placeArea, angle, "deg", onPart, undefined, undefined, b));
                 continue;
               }
-              const overhangRaw = rawOf("overhang", angle > options.overhangProblem ? "problem" : "hint", layer, place, overhangStepArea(), angle, "deg", onPart, undefined, undefined, b);
+              const overhangRaw = rawOf("overhang", angle > options.overhangProblem ? "problem" : "hint", layer, place, overhangStepArea(), angle, "deg", onPart, undefined, undefined, b, placeArea);
               overhangRaw.maxD = d;
               report(overhangRaw);
             }
