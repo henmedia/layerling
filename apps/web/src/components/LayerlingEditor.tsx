@@ -9961,12 +9961,12 @@ export function LayerlingEditor({
     }));
   }, []);
 
-  const scheduleRevolveShapeUpdate = useCallback((id: string, settings: SketchRevolveSettings) => {
+  const scheduleRevolveShapeUpdate = useCallback((id: string, settings: SketchRevolveSettings, waitingSettings: SketchRevolveSettings = settings) => {
     const previousTimer = sketchRevolveUpdateTimerRef.current.get(id);
     if (previousTimer !== undefined) window.clearTimeout(previousTimer);
     const requestId = (sketchRevolveUpdateRequestRef.current.get(id) ?? 0) + 1;
     sketchRevolveUpdateRequestRef.current.set(id, requestId);
-    waitingRevolveRef.current.set(id, { base: JSON.stringify(shapesRef.current.find((shape) => shape.id === id)?.sketchRevolve ?? null), settings });
+    waitingRevolveRef.current.set(id, { base: JSON.stringify(shapesRef.current.find((shape) => shape.id === id)?.sketchRevolve ?? null), settings: waitingSettings });
     // Built, failed or given up: nothing waits for this body any more, unless a newer change does.
     const settled = () => {
       if (sketchRevolveUpdateRequestRef.current.get(id) === requestId) waitingRevolveRef.current.delete(id);
@@ -10037,7 +10037,10 @@ export function LayerlingEditor({
         const source = shapesRef.current.find((shape) => shape.id === id);
         if (source?.sketchOperation === "revolve" && source.sketchProfile) {
           // Over one that still waits: made from the body as it stands, it would take that one back (Audit gp35-27).
-          scheduleRevolveShapeUpdate(id, normalizeSketchRevolveSettings(overWaiting(waitingRevolveRef.current.get(id), source.sketchRevolve, cleanedPatch.sketchRevolve)));
+          // Keep the un-normalized asked fields in waitingRevolveRef so sliding pitch to 0 and back does not clamp turns (Audit gp35-49).
+          const waiting = waitingRevolveRef.current.get(id) ?? (source.sketchRevolve ? { base: JSON.stringify(source.sketchRevolve), settings: source.sketchRevolve } : undefined);
+          const raw = overWaiting(waiting, source.sketchRevolve, cleanedPatch.sketchRevolve);
+          scheduleRevolveShapeUpdate(id, normalizeSketchRevolveSettings(raw), raw);
           return;
         }
       }
