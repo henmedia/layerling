@@ -136,6 +136,60 @@ function fail(string $message, int $status, array $extra = []): void
 }
 
 /**
+ * Normalises a single bare http(s) origin ("https://class.example.org") as a browser writes it: lower case,
+ * canonical IPv6, and without a default port. Returns null for credentials, paths, queries, fragments, invalid
+ * hostnames, or out-of-range ports.
+ */
+function normalize_origin(string $value, bool $allowTrailingSlash = false): ?string
+{
+    $written = trim($value);
+    if ($allowTrailingSlash) {
+        $written = (string) preg_replace('~/$~', '', $written);
+    }
+    if (!preg_match('~^(https?)://(\[[0-9a-f:]+\]|[^/?#@\s:\\\\[\]]+)(?::(\d+))?$~iD', $written, $parts)) {
+        return null;
+    }
+    $scheme = strtolower($parts[1]);
+    $host = strtolower($parts[2]);
+    if ($host[0] === '[') {
+        $ipv6 = substr($host, 1, -1);
+        if (filter_var($ipv6, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) === false) {
+            return null;
+        }
+        $packed = @inet_pton($ipv6);
+        $canonical = $packed === false ? false : @inet_ntop($packed);
+        if (!is_string($canonical)) {
+            return null;
+        }
+        $host = '[' . strtolower($canonical) . ']';
+    } else {
+        if (preg_match('/[\x00-\x20#%\/:<>?@\[\\\\\]^|\x7f]/', $host) === 1) {
+            return null;
+        }
+        $trimmedDots = rtrim($host, '.');
+        if ($trimmedDots !== '' && preg_match('/^[0-9.]+$/', $trimmedDots) === 1 && filter_var($trimmedDots, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
+            return null;
+        }
+    }
+    $port = '';
+    if (isset($parts[3]) && $parts[3] !== '') {
+        $trimmedPort = ltrim($parts[3], '0');
+        if (strlen($trimmedPort) > 5) {
+            return null;
+        }
+        $portNumber = $trimmedPort === '' ? 0 : (int) $trimmedPort;
+        if ($portNumber > 65535) {
+            return null;
+        }
+        // As a browser writes the origin: lower case, without the default port.
+        if (!(($scheme === 'https' && $portNumber === 443) || ($scheme === 'http' && $portNumber === 80))) {
+            $port = ':' . $portNumber;
+        }
+    }
+    return $scheme . '://' . $host . $port;
+}
+
+/**
  * LAYERLING_EMBED_HOST_ORIGINS: the full origins ("https://class.example.org"), separated by commas, of pages that
  * may frame this copy and use the embedding messages `open` and `saved`. Anything that is not an http(s) origin is
  * left out, as in lib/embedHost.ts.
@@ -151,41 +205,10 @@ function embed_host_origins(): array
     }
     $origins = [];
     foreach (explode(',', $listed) as $entry) {
-        $written = (string) preg_replace('~/$~', '', trim($entry));
-        if (!preg_match('~^(https?)://(\[[0-9a-f:]+\]|[^/?#@\s:\\\\[\]]+)(?::(\d+))?$~i', $written, $parts)) {
-            continue;
+        $origin = normalize_origin($entry, true);
+        if ($origin !== null) {
+            $origins[$origin] = true;
         }
-        $scheme = strtolower($parts[1]);
-        $host = strtolower($parts[2]);
-        if ($host[0] === '[') {
-            $ipv6 = substr($host, 1, -1);
-            if (filter_var($ipv6, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) === false) {
-                continue;
-            }
-            $packed = @inet_pton($ipv6);
-            $canonical = $packed === false ? false : @inet_ntop($packed);
-            if (!is_string($canonical)) {
-                continue;
-            }
-            $host = '[' . strtolower($canonical) . ']';
-        }
-        $port = '';
-        if (isset($parts[3]) && $parts[3] !== '') {
-            $trimmedPort = ltrim($parts[3], '0');
-            if (strlen($trimmedPort) > 5) {
-                continue;
-            }
-            $portNumber = $trimmedPort === '' ? 0 : (int) $trimmedPort;
-            if ($portNumber > 65535) {
-                continue;
-            }
-            // As a browser writes the origin: lower case, without the default port.
-            if (!(($scheme === 'https' && $portNumber === 443) || ($scheme === 'http' && $portNumber === 80))) {
-                $port = ':' . $portNumber;
-            }
-        }
-        $origin = $scheme . '://' . $host . $port;
-        $origins[$origin] = true;
     }
     return array_keys($origins);
 }
@@ -1093,10 +1116,15 @@ function same_origin(): bool
         $fetchSite = strtolower(trim((string) ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '')));
         return $fetchSite === '' || $fetchSite === 'same-origin' || $fetchSite === 'none';
     }
-    if (preg_match('#^https?://#i', $origin) !== 1) {
+    $given = normalize_origin((string) $origin, false);
+    if ($given === null) {
         return false;
     }
-    $forwardedHost  = isset($_SERVER['HTTP_X_FORWARDED_HOST']) ? trim(explode(',', $_SERVER['HTTP_X_FORWARDED_HOST'])[0]) : '';
+    $forwardedHostRaw = $_SERVER['HTTP_X_FORWARDED_HOST'] ?? null;
+    $forwardedHost = is_string($forwardedHostRaw) ? trim(explode(',', $forwardedHostRaw)[0]) : '';
+    if (is_string($forwardedHostRaw) && $forwardedHost === '' && strpos($forwardedHostRaw, ',') !== false) {
+        return false;
+    }
     $forwardedProto = isset($_SERVER['HTTP_X_FORWARDED_PROTO']) ? strtolower(trim(explode(',', $_SERVER['HTTP_X_FORWARDED_PROTO'])[0])) : '';
     $host = trim($forwardedHost !== '' ? $forwardedHost : ($_SERVER['HTTP_HOST'] ?? ''));
     if ($forwardedProto !== '') {
@@ -1110,15 +1138,15 @@ function same_origin(): bool
         return false;
     }
     if ($host !== '') {
-        $hostForScheme = $scheme === 'https'
-            ? (string) preg_replace('/:443$/', '', $host)
-            : (string) preg_replace('/:80$/', '', $host);
-        if (strcasecmp($origin, $scheme . '://' . $hostForScheme) === 0) {
+        $expected = normalize_origin($scheme . '://' . $host, false);
+        if ($expected === null) {
+            return false;
+        }
+        if ($given === $expected) {
             return true;
         }
         // A proxy that closes HTTPS but does not say so: an https Origin on the very same host is this site.
-        $hostForHttps = (string) preg_replace('/:443$/', '', $host);
-        if ($forwardedProto === '' && strcasecmp($origin, 'https://' . $hostForHttps) === 0) {
+        if ($forwardedProto === '' && strpos($given, 'https://') === 0 && $given === normalize_origin('https://' . $host, false)) {
             return true;
         }
     }
@@ -1128,10 +1156,10 @@ function same_origin(): bool
         $listed = $_ENV['LAYERLING_ALLOWED_ORIGINS'] ?? $_SERVER['LAYERLING_ALLOWED_ORIGINS'] ?? null;
     }
     if (is_string($listed) && trim($listed) !== '') {
-        $bare = preg_replace('#^https?://#i', '', $origin);
+        $bare = (string) preg_replace('#^https?://#i', '', $given);
         foreach (explode(',', $listed) as $entry) {
             $entry = rtrim(trim($entry), '/');
-            if ($entry !== '' && (strcasecmp($entry, $origin) === 0 || strcasecmp($entry, $bare) === 0)) {
+            if ($entry !== '' && (strcasecmp($entry, $given) === 0 || strcasecmp($entry, $bare) === 0)) {
                 return true;
             }
         }

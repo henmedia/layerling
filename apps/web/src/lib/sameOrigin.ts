@@ -12,6 +12,32 @@ export function allowedOrigins(env: Environment = process.env) {
     .filter(Boolean);
 }
 
+function parseBareHttpOrigin(raw: string): URL | null {
+  const value = raw.trim();
+  if (!/^https?:\/\/[^/?#@\s\\]+$/i.test(value) || value.endsWith(":")) return null;
+  try {
+    const parsed = new URL(value);
+    if (
+      (parsed.protocol !== "http:" && parsed.protocol !== "https:")
+      || parsed.username
+      || parsed.password
+      || parsed.pathname !== "/"
+      || parsed.search
+      || parsed.hash
+    ) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function parseCleanHostOrigin(protocol: string, host: string): string | null {
+  if (!host || /[/?#@\s\\]/.test(host) || host.endsWith(":")) return null;
+  return parseBareHttpOrigin(`${protocol}://${host}`)?.origin ?? null;
+}
+
 /**
  * Does the Origin the browser sent belong to this site? Behind Docker or a proxy request.url says localhost, so
  * X-Forwarded-Host and X-Forwarded-Proto come first. A proxy that closes HTTPS but does not say so leaves the
@@ -25,15 +51,19 @@ export function originMatchesRequest(request: Request, env: Environment = proces
   }
   try {
     const requestUrl = new URL(request.url);
-    const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+    const forwardedHostHeader = request.headers.get("x-forwarded-host");
+    const forwardedHost = forwardedHostHeader !== null ? (forwardedHostHeader.split(",")[0]?.trim() ?? "") : "";
+    if (forwardedHostHeader !== null && !forwardedHost && forwardedHostHeader.includes(",")) return false;
     const forwardedProtocol = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
-    const host = (forwardedHost || request.headers.get("host") || requestUrl.host).toLowerCase();
+    const host = (forwardedHost || request.headers.get("host") || requestUrl.host).trim().toLowerCase();
     const protocol = forwardedProtocol || requestUrl.protocol.replace(/:$/, "");
     if (protocol !== "http" && protocol !== "https") return false;
-    const given = new URL(origin);
-    if (given.protocol !== "http:" && given.protocol !== "https:") return false;
-    if (given.origin === new URL(`${protocol}://${host}`).origin) return true;
-    if (!forwardedProtocol && given.protocol === "https:" && given.origin === new URL(`https://${host}`).origin) return true;
+    const given = parseBareHttpOrigin(origin);
+    if (!given) return false;
+    const expectedOrigin = parseCleanHostOrigin(protocol, host);
+    if (!expectedOrigin) return false;
+    if (given.origin === expectedOrigin) return true;
+    if (!forwardedProtocol && given.protocol === "https:" && given.origin === parseCleanHostOrigin("https", host)) return true;
     const allowed = allowedOrigins(env);
     if (allowed.includes(given.origin.toLowerCase()) || allowed.includes(given.host.toLowerCase())) return true;
     console.warn(`layerling: refused a write from origin ${given.origin}; the app sees ${protocol}://${host}. Pass the original Host and X-Forwarded-Proto from the proxy, or list the origin in LAYERLING_ALLOWED_ORIGINS.`);

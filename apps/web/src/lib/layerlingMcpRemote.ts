@@ -80,8 +80,12 @@ export function isPrivateStyleHost(host: string) {
 
 /** The host the browser asked for. Behind Docker or a proxy request.url says localhost, so the headers come first. */
 export function requestedHost(request: Request) {
-  const forwarded = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
-  return forwarded || request.headers.get("host") || new URL(request.url).host;
+  const forwarded = request.headers.get("x-forwarded-host");
+  if (forwarded !== null) {
+    const first = forwarded.split(",")[0]?.trim() ?? "";
+    if (first || forwarded.includes(",")) return first;
+  }
+  return request.headers.get("host") || new URL(request.url).host;
 }
 
 /**
@@ -145,9 +149,20 @@ export function authorizeRemoteRequest(request: Request, role: McpRole, settings
   }
   const origin = request.headers.get("origin");
   if (origin) {
+    const trimmedOrigin = origin.trim();
+    if (!/^https?:\/\/[^/?#@\s\\]+$/i.test(trimmedOrigin) || trimmedOrigin.endsWith(":")) {
+      return { ok: false, status: 403, error: "layerling MCP rejects requests from other sites." };
+    }
     try {
-      const originUrl = new URL(origin);
-      if (originUrl.protocol !== "http:" && originUrl.protocol !== "https:") {
+      const originUrl = new URL(trimmedOrigin);
+      if (
+        (originUrl.protocol !== "http:" && originUrl.protocol !== "https:") ||
+        originUrl.username ||
+        originUrl.password ||
+        originUrl.pathname !== "/" ||
+        originUrl.search ||
+        originUrl.hash
+      ) {
         return { ok: false, status: 403, error: "layerling MCP rejects requests from other sites." };
       }
       // Reverse proxies often forward X-Forwarded-Host: example.com:443 or Host: nas.local:80 while browsers omit default ports in Origin.
