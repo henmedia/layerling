@@ -6911,10 +6911,12 @@ export function LayerlingEditor({
     setNotice(t("status.dragCancelled"));
   }, [appendHistoryEntry, syncProjectShapes, wakeInteractionWaiters]);
 
-  const flushPendingInteractionHistory = useCallback(() => {
+  const flushPendingInteractionHistory = useCallback((includeActive = false) => {
     if (interactionHistoryTimerRef.current !== null) {
       window.clearTimeout(interactionHistoryTimerRef.current);
       interactionHistoryTimerRef.current = null;
+      finalizeInteractionHistory();
+    } else if (includeActive && interactionHistoryChangedRef.current) {
       finalizeInteractionHistory();
     }
   }, [finalizeInteractionHistory]);
@@ -7109,7 +7111,7 @@ export function LayerlingEditor({
         if (activeLevels !== levels) setOpenGroupLevels(activeLevels);
       }
       const nextNotes = measuredForView(() => notesAfterShapeChange(notesRef.current, shapesRef.current, canonicalNext, new Set(activeLevels.map((level) => level.original.id)), openGroupTransitionRef.current));
-      const dragStart = mcpCommandsRunningRef.current > 0 && projectInteractionActiveRef.current
+      const dragStart = projectInteractionActiveRef.current
         ? interactionCancelRef.current?.shapes ?? interactionStartShapesRef.current
         : null;
       const cancelShapes = dragStart && shapesBeforeDragWithStep(dragStart, shapesRef.current, canonicalNext);
@@ -15121,7 +15123,7 @@ export function LayerlingEditor({
         await waitForInteractionEnd();
         if (droppedUnderHistory(sourceProjectId, shellRunRef, run)) return;
         if (shellRunRef.current !== run || editorClosedRef.current) return;
-        flushPendingInteractionHistory();
+        flushPendingInteractionHistory(true);
         if (!targetStillAsAsked()) throw changedMeanwhile();
         // Without its lid made again, a lid-group box would lose its knuckles/posts/latches (matches drawerRebuild.ts).
         if (lidGroup && (!next.remade || next.failed !== null)) {
@@ -15258,7 +15260,7 @@ export function LayerlingEditor({
       const next = await withPartsRemade(before.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
       await waitForInteractionEnd();
       if (editorClosedRef.current) return false;
-      flushPendingInteractionHistory();
+      flushPendingInteractionHistory(true);
       if (!unchanged()) return dropped();
       if (lidGroup && (!next.remade || next.failed !== null)) {
         throw new Error(t("status.lidNotRemade", { reason: next.failed ?? t("lid.error.changed") }));
@@ -20742,7 +20744,7 @@ export function LayerlingEditor({
       if (chain) chain.stopped = true;
       return { ok: false as const, message: t("status.blendChanged") };
     }
-    flushPendingInteractionHistory();
+    flushPendingInteractionHistory(true);
     if (historyViewStateRef.current) {
       if (chain) chain.stopped = true;
       return fail(t("status.historyViewBlocksEdits"));
@@ -20871,7 +20873,7 @@ export function LayerlingEditor({
         chain.stopped = true;
         return;
       }
-      flushPendingInteractionHistory();
+      flushPendingInteractionHistory(true);
       if (historyViewStateRef.current) {
         chain.stopped = true;
         setNotice(t("status.historyViewBlocksEdits"));
@@ -28318,7 +28320,7 @@ export function LayerlingEditor({
         const lids = await withPartsRemade(before.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
         await waitForInteractionEnd();
         if (editorClosedRef.current) throw new Error("The object changed while hollowing; run the command again");
-        flushPendingInteractionHistory();
+        flushPendingInteractionHistory(true);
         if (!hollowTargetUnchanged()) throw new Error("The object changed while hollowing; run the command again");
         if (body !== target && (!lids.remade || lids.failed !== null)) {
           throw new Error(`${t("status.lidNotRemade", { reason: lids.failed ?? t("lid.error.changed") })} Nothing was changed.`);
