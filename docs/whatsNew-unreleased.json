@@ -170,5 +170,17 @@
     "guide": {
       "section": "cutOut"
     }
+  },
+  {
+    "title": {
+      "en": "Faster with many designs and many groups",
+      "de": "Schneller bei vielen Entwürfen und Gruppen",
+      "da": "Hurtigere med mange design og grupper"
+    },
+    "body": {
+      "en": "Some steps took long in large collections and large designs. Not all of layerling is faster, but these are:\n– Sorting the start page with 800 designs is about 11 times faster (0.1 instead of 1.2 seconds)\n– Changing single groups in a design with 1,000 groups is about 4 times faster\n– Hollowing a tilted egg that is open at the bottom takes about 2 seconds instead of more than 2 minutes\n\nIn addition, the whole program was checked once more, and many small faults were repaired: when saving and opening, in sketches, when undoing and in the texts of all languages.",
+      "de": "Bei großen Sammlungen und großen Entwürfen haben einige Schritte lange gedauert. Nicht layerling insgesamt ist schneller, aber diese:\n– Sortieren der Startseite mit 800 Entwürfen: etwa 11-mal schneller (0,1 statt 1,2 Sekunden)\n– Einzelne Gruppen ändern in einem Entwurf mit 1.000 Gruppen: etwa 4-mal schneller\n– Ein schräg stehendes, unten offenes Ei aushöhlen: etwa 2 Sekunden statt über 2 Minuten\n\nAußerdem wurde das ganze Programm noch einmal durchgeprüft, und viele kleine Fehler sind behoben: beim Speichern und Öffnen, in Skizzen, beim Rückgängigmachen und in den Texten aller Sprachen.",
+      "da": "I store samlinger og store design tog nogle trin lang tid. Det er ikke hele layerling, der er hurtigere, men disse er:\n– Sortering af startsiden med 800 design er cirka 11 gange hurtigere (0,1 i stedet for 1,2 sekunder)\n– Ændring af enkelte grupper i et design med 1.000 grupper er cirka 4 gange hurtigere\n– Udhuling af et skråtstillet æg, der er åbent i bunden, tager cirka 2 sekunder i stedet for over 2 minutter\n\nDesuden er hele programmet gennemgået endnu en gang, og mange små fejl er rettet: når du gemmer og åbner, i skitser, når du fortryder, og i teksterne på alle sprog."
+    }
   }
 ]
