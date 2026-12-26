@@ -630,10 +630,11 @@ export function patchWithUniformHeightScale(
  * A sloped brick one row deep has no studs, so its height changes when its length alone is pulled. The box patch was
  * placed for the old height: the middle goes half the difference along the brick's own upright, so its base (upside
  * down its top) stays where it is. Lying on its side, the brick sank 0.9 mm under the plate or rose above it (o2gp-91).
+ * A shaped cylinder with an opening is as high as its bulge reaches over the opening, so a smaller width lowers it as well.
  */
 function sizedPatchKeepingBase(shape: WorkplaneShape, box: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
   const sized = pulleySizedPatch(shape, box);
-  if (!isParametricBrick(shape) || sized.height === undefined || box.elevation === undefined) return sized;
+  if (!(isParametricBrick(shape) || shape.kind === "shapedCylinder") || sized.height === undefined || box.elevation === undefined) return sized;
   if (box.height !== undefined && Math.abs(box.height - shape.height) > 1e-6) return sized;
   const grown = sized.height - shape.height;
   if (Math.abs(grown) < 1e-6) return sized;
