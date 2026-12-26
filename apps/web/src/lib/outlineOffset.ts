@@ -82,7 +82,7 @@ const seenFromAbove = (ring: Ring, twice: number): Ring => (twice > 0 ? ring : [
  * above where they stand a hair, up to `off`, beside the top's outline. Null when it is not extruded straight up: a side
  * that leans, or a step between the two levels.
  */
-function straightTop(mesh: MeshData, off: number): { triangles: Ring[]; walls: Ring[]; low: number; high: number } | null {
+function straightTop(mesh: MeshData, off: number): { triangles: Ring[]; walls: Ring[]; widest: number; low: number; high: number } | null {
   let low = Infinity;
   let high = -Infinity;
   for (const [, y] of mesh.vertices) {
@@ -101,7 +101,10 @@ function straightTop(mesh: MeshData, off: number): { triangles: Ring[]; walls: R
   const walls: Ring[] = [];
   let topArea = 0;
   let sixVolume = 0;
+  let sixSideways = 0;
   let wallArea = 0;
+  let widest = 0;
+  const [middle] = mesh.vertices[0];
   for (const [a, b, c] of mesh.faces) {
     const [ax, ay, az] = mesh.vertices[a];
     const [bx, by, bz] = mesh.vertices[b];
@@ -121,17 +124,24 @@ function straightTop(mesh: MeshData, off: number): { triangles: Ring[]; walls: R
     // A side less than about half a degree off upright; a sliver has no direction to speak of.
     const length = Math.hypot(nx, twice, nz);
     wallArea += length / 2;
+    sixSideways += (ax + bx + cx - 3 * middle) * nx;
     if (length <= 1e-6) continue;
     if (Math.abs(twice) > 0.01 * length) {
       const longest = Math.max(Math.hypot(bx - ax, bz - az), Math.hypot(cx - bx, cz - bz), Math.hypot(ax - cx, az - cz));
       if (Math.abs(twice) > off * longest) return null;
     }
-    if (Math.abs(twice) > 1e-6) walls.push(seenFromAbove([[ax, az], [bx, bz], [cx, cz]], twice));
+    if (Math.abs(twice) > 1e-6) {
+      walls.push(seenFromAbove([[ax, az], [bx, bz], [cx, cz]], twice));
+      widest = Math.max(widest, Math.abs(twice) / Math.max(Math.hypot(bx - ax, bz - az), Math.hypot(cx - bx, cz - bz), Math.hypot(ax - cx, az - cz)));
+    }
   }
   if (!triangles.length) return null;
   // Many small steps, each no wider than a wall may be off, are a slope or a rounding: the body then holds less than its top times its height.
   if (Math.abs(Math.abs(sixVolume) / 6 - topArea * (high - low)) > off * wallArea) return null;
-  return { triangles, walls, low, high };
+  // A closed body holds the same measured upwards (here with a minus) and sideways. A top the CAD kernel could not lay triangles on (a drawing
+  // that crosses itself) is missing from the first only, and its part of the outline would be left out.
+  if (Math.abs(sixVolume + sixSideways) / 6 > Math.max(1e-5 * topArea, 1e-3) * (high - low)) return null;
+  return { triangles, walls, widest, low, high };
 }
 
 /**
@@ -170,7 +180,9 @@ export function outlineOffsetPlan(runtime: ManifoldToplevel, shape: WorkplaneSha
     };
     let region = joined(top.triangles);
     // The walls' slivers outside the top's outline are part of the body, those inside it are missing from it half way up.
-    if (top.walls.length) region = keep(shrink ? region.subtract(joined(top.walls)) : region.add(joined(top.walls)));
+    if (top.walls.length && !shrink) region = keep(region.add(joined(top.walls)));
+    // Only along the rim: where outlines of a drawing overlap, one's walls run through the inside of the other.
+    if (top.walls.length && shrink) region = keep(region.subtract(keep(joined(top.walls).subtract(keep(region.offset(-(top.widest + LEVEL), "Miter", MITER_LIMIT, 0))))));
     // A hairline between two triangles of the top would come out of a shrink as a gash.
     if (shrink) region = keep(keep(region.offset(LEVEL, "Miter", MITER_LIMIT, 0)).offset(-LEVEL, "Miter", MITER_LIMIT, 0));
     const moved = keep(region.offset(shrink ? -distance : distance, edges === "sharp" ? "Miter" : "Round", MITER_LIMIT, 64));

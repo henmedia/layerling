@@ -261,6 +261,44 @@ describe("an extruded sketch or SVG", () => {
     return { points, segments };
   }
 
+  it("shrinks a drawing whose curved outlines overlap as one body, not cut along the walls inside it", async () => {
+    const [one, two] = [curved(0), curved(0)];
+    const moved = (at: { x: number; z: number }) => ({ x: at.x + 17, z: at.z + 6 });
+    const beside: SketchProfile = {
+      points: two.points.filter((point) => point.id.startsWith("o")).map((point) => ({ ...point, ...moved(point), id: `b${point.id}`, handleIn: moved(point.handleIn!), handleOut: moved(point.handleOut!) })),
+      segments: two.segments.filter((segment) => segment.id.startsWith("o")).map((segment) => ({ ...segment, id: `b${segment.id}`, startId: `b${segment.startId}`, endId: `b${segment.endId}` })),
+    };
+    const part = await cadShapeFromSketchProfile({ points: [...one.points.filter((point) => point.id.startsWith("o")), ...beside.points], segments: [...one.segments.filter((segment) => segment.id.startsWith("o")), ...beside.segments] }, 6);
+    const middle = shapeToManifoldSolid(runtime, part, []).rotate([90, 0, 0]);
+    const level = (middle.boundingBox().min[2] + middle.boundingBox().max[2]) / 2;
+    const outline = middle.slice(level);
+    expect(outline.decompose()).toHaveLength(1);
+    for (const distance of [0.2, 0.5, 1]) {
+      const plan = outlineOffsetPlan(runtime, part, distance, true, "round")!;
+      const wanted = outline.offset(-distance, "Round", 2, 64);
+      // Before, the walls inside left gashes: less area than asked, by twice the distance along each of them.
+      expect(Math.abs(plan.area - wanted.area()), String(distance)).toBeLessThan(0.01 * wanted.area());
+    }
+  });
+
+  it("leaves a body to the kernel where the top and foot of one of its pieces have no triangles", async () => {
+    const part = await cadShapeFromSketchProfile(curved(3), 6);
+    expect(outlineOffsetPlan(runtime, part, 0.2, false, "round")).not.toBeNull();
+    // As the CAD kernel draws a piece whose outlines cross: its walls only.
+    const mesh = part.importedMesh!;
+    const right = Math.max(...Array.from(mesh.positions).filter((_, index) => index % 3 === 0));
+    const kept = Array.from({ length: mesh.positions.length / 9 }, (_, face) => face).filter((face) => {
+      const at = (corner: number, axis: number) => mesh.positions[face * 9 + corner * 3 + axis];
+      const flat = Math.abs(at(0, 1) - at(1, 1)) < 1e-4 && Math.abs(at(1, 1) - at(2, 1)) < 1e-4;
+      return !(flat && [0, 1, 2].every((corner) => at(corner, 0) > right - 4.2));
+    });
+    expect(kept.length).toBeLessThan(mesh.positions.length / 9);
+    const positions = kept.flatMap((face) => Array.from(mesh.positions.slice(face * 9, face * 9 + 9)));
+    const normals = kept.flatMap((face) => Array.from(mesh.normals!.slice(face * 9, face * 9 + 9)));
+    const open = { ...part, id: "open", importedMesh: { ...mesh, positions, normals, triangleCount: kept.length } } as WorkplaneShape;
+    expect(outlineOffsetPlan(runtime, open, 0.2, false, "round")).toBeNull();
+  });
+
   it("takes an outline of curves, whose walls have points of the kernel's own half way up", async () => {
     const plain = await cadShapeFromSketchProfile(curved(0), 6);
     const levels = plain.importedMesh!.positions.filter((_, index) => index % 3 === 1);
