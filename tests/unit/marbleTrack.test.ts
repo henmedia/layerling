@@ -57,6 +57,11 @@ describe("the marble track's mesh", () => {
     expect(box.max.y).toBeCloseTo(size.height, 3);
   });
 
+  it.each(["left", "right"] as const)("keeps a thin, wide floor's thickness on a steep curve to the %s", (marbleTrackTurn) => {
+    const fields: MarbleTrackFields = { marbleTrackType: "curve", marbleTrackFloor: "flat", marbleTrackMarble: 100, marbleTrackPlay: 0, marbleTrackWall: 0.8, marbleTrackRadius: 120, marbleTrackAngle: 360, marbleTrackSlope: 30, marbleTrackTurn };
+    expect(volumeOf(marbleTrackTriangles(fields)) / marbleTrackVolume(fields)).toBeCloseTo(1, 2);
+  });
+
   it("stretches with its box", () => {
     const { width, depth, height } = marbleTrackNaturalSize({});
     const natural = marbleTrackTriangles({});

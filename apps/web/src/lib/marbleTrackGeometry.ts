@@ -89,8 +89,14 @@ export function marbleTrackTriangles(shape: Sized): Float32Array {
     const [from, to] = [rings[ring], rings[ring + 1]];
     for (let i = 0; i < n; i += 1) {
       const j = (i + 1) % n;
-      triangle(from[i], to[j], from[j]);
-      triangle(from[i], to[i], to[j]);
+      // A sloping curve's strips are twisted: the floor and the underside are split along the same diagonal, or the floor between them comes out thinner.
+      if (section[j].u < section[i].u) {
+        triangle(from[i], to[i], from[j]);
+        triangle(to[i], to[j], from[j]);
+      } else {
+        triangle(from[i], to[j], from[j]);
+        triangle(from[i], to[i], to[j]);
+      }
     }
   }
   for (const upper of [true, false]) {
