@@ -446,7 +446,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       state.workplaneLayer.visible = true;
       for (const [child] of plateChildren) if (child.userData.faceWorkplane !== true) child.visible = !workplaneHiddenRef.current;
       try {
-        renderFrame({ renderer, scene: state.scene, camera: rig.camera, shapeLayer: state.shapeLayer, shapeRecords: state.shapeRecords, sectionPlane: state.sectionPlane });
+        renderFrame({ renderer, scene: state.scene, camera: rig.camera, controls, shapeLayer: state.shapeLayer, shapeRecords: state.shapeRecords, sectionPlane: state.sectionPlane });
       } finally {
         state.workplaneLayer.visible = plateVisible;
         for (const [child, visible] of plateChildren) child.visible = visible;

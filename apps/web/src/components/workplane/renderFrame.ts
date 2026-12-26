@@ -2,9 +2,14 @@ import * as THREE from "three";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
 import { updateSplitPlaneArrowScale } from "@/components/workplane/viewportScene";
+import { flushHatchSpacing, setFlushHatchSpacing } from "@/lib/flushHatch";
+import { worldLengthForScreenPixels } from "@/lib/workplaneGrid";
 
 /** What drawing one frame needs: the main view's state, or the second view's camera on the same scene. */
-export type FrameState = Pick<ThreeState, "renderer" | "scene" | "camera" | "shapeLayer" | "shapeRecords" | "sectionPlane">;
+export type FrameState = Pick<ThreeState, "renderer" | "scene" | "camera" | "shapeLayer" | "shapeRecords" | "sectionPlane"> & {
+  /** What the view turns around: how far off it lies is the zoom the hatching of flush faces goes by. */
+  controls?: { target: THREE.Vector3 };
+};
 
 // The cut a hole makes in a body is drawn from depth textures rather than from a
 // boolean. A hole fragment lies inside a body when it falls between the body's
@@ -791,6 +796,24 @@ export function showFaceMarksThroughPlates(scene: THREE.Object3D, camera: THREE.
 }
 
 const renderViewportSize = new THREE.Vector2();
+const hatchSpacings = new WeakMap<THREE.Camera, number>();
+
+/**
+ * The stripes of flush faces are as wide as the zoom of this view asks for (Discussion #2406). The distance to the pivot
+ * stays the same while the view turns, so the stripes change only when it zooms. The views share one texture, so each
+ * sets it before its own frame.
+ */
+export function scaleFlushHatchToView(state: Pick<FrameState, "renderer" | "camera" | "controls">) {
+  if (!state.controls) return;
+  const { camera } = state;
+  const height = state.renderer.getSize(renderViewportSize).y;
+  const mmPerPixel = camera instanceof THREE.PerspectiveCamera
+    ? worldLengthForScreenPixels({ perspective: true, fovDegrees: camera.fov, zoom: camera.zoom }, camera.position.distanceTo(state.controls.target), height, 1, Number.NaN)
+    : worldLengthForScreenPixels({ perspective: false, top: camera.top, bottom: camera.bottom, zoom: camera.zoom }, 0, height, 1, Number.NaN);
+  const spacing = flushHatchSpacing(mmPerPixel, hatchSpacings.get(camera));
+  hatchSpacings.set(camera, spacing);
+  setFlushHatchSpacing(spacing);
+}
 
 export function renderFrame(state: FrameState) {
   const plate = orderPlatesForView(state.scene, state.camera);
@@ -803,6 +826,7 @@ export function renderFrame(state: FrameState) {
   let undoFlushHatch: (() => void) | null = null;
   let undoMarks: (() => void) | null = null;
   try {
+    scaleFlushHatchToView(state);
     undoFlushHatch = splitFlushHatchAtPlates(state);
     undoMarks = showFaceMarksThroughPlates(state.scene, state.camera);
     state.renderer.render(state.scene, state.camera);

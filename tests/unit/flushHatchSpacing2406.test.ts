@@ -1,126 +1,98 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { buildFlushHatchMesh, computeFlushHatch, type FlushHatchBodyInput, type FlushHatchResult } from "@/lib/flushHatch";
+import { scaleFlushHatchToView, type FrameState } from "@/components/workplane/renderFrame";
+import { buildFlushHatchMesh, computeFlushHatch, flushHatchSpacing, flushHatchTexture, type FlushHatchBodyInput } from "@/lib/flushHatch";
 
 /*
- * Discussion #2406: the stripes of flush faces were as wide as all hatched spots together lay apart, so with Ctrl+A a
- * small face kept two or three coarse ones. Every spot has its own spacing now.
+ * Discussion #2406: the stripes of flush faces were as wide as the flush places are large, so the same face had narrow
+ * stripes with one body selected and wide ones with another. Now only the zoom of the view counts.
  */
 
 /** A box from its lowest corner. */
-function box(id: string, [x, y, z]: number[], [w, h, d]: number[], turn = new THREE.Matrix4()): FlushHatchBodyInput {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d));
-  mesh.position.set(x + w / 2, y + h / 2, z + d / 2);
-  mesh.updateMatrix();
-  return { id, meshes: [{ geometry: mesh.geometry, matrixWorld: mesh.matrix.clone().premultiply(turn) }] };
+function box(id: string, [x, y, z]: number[], [w, h, d]: number[]): FlushHatchBodyInput {
+  return { id, meshes: [{ geometry: new THREE.BoxGeometry(w, h, d), matrixWorld: new THREE.Matrix4().makeTranslation(x + w / 2, y + h / 2, z + d / 2) }] };
 }
 
-/** The spacings of the triangles whose middle lies in this part of the x axis. */
-function spacingsBetween(result: FlushHatchResult, from: number, to: number) {
-  const found = new Set<number>();
-  for (let triangle = 0; triangle < result.triangleCount; triangle += 1) {
-    const x = (result.positions[triangle * 9] + result.positions[triangle * 9 + 3] + result.positions[triangle * 9 + 6]) / 3;
-    if (x > from && x < to) found.add(Number(result.spacings[triangle].toFixed(3)));
-  }
-  return [...found];
+/** The spacing a view of this height draws with, its camera this far from the pivot. */
+function spacingOfView(camera: THREE.PerspectiveCamera | THREE.OrthographicCamera, target: THREE.Vector3, height = 800) {
+  const renderer = { getSize: (size: THREE.Vector2) => size.set(1200, height) } as unknown as FrameState["renderer"];
+  scaleFlushHatchToView({ renderer, camera, controls: { target } });
+  const { repeat } = flushHatchTexture();
+  expect(repeat.x).toBe(repeat.y);
+  return 1 / repeat.x;
 }
-
-const post = box("post", [0, 0, 0], [7, 20, 35]);
-const beam = box("beam", [0, 0, 16], [52, 20, 19]);
-const farPlate = box("far-plate", [400, 0, 0], [60, 20, 60]);
-const farLid = box("far-lid", [400, 20, 0], [60, 5, 60]);
-const all = [post, beam, farPlate, farLid];
-const ids = all.map((body) => body.id);
 
 describe("the stripes of flush faces (Discussion #2406)", () => {
-  it("are as wide with everything selected as with one body", () => {
-    const one = computeFlushHatch(all, ["post"]);
-    const everything = computeFlushHatch(all, ids);
-    expect(one.triangleCount).toBeGreaterThan(0);
-    expect(spacingsBetween(one, -1, 100)).toHaveLength(1);
-    expect(spacingsBetween(everything, -1, 100)).toEqual(spacingsBetween(one, -1, 100));
-    expect(spacingsBetween(everything, -1, 100)[0]).toBeLessThan(3);
-    // The large spot far off keeps its own, wider ones.
-    expect(spacingsBetween(everything, 390, 500)).toEqual(spacingsBetween(computeFlushHatch(all, ["far-lid"]), 390, 500));
-    expect(spacingsBetween(everything, 390, 500)[0]).toBeGreaterThan(8);
-  });
+  // A box, a bar with its top at the rim of the box, and a lid on both.
+  const bodies = [box("box", [0, 0, 0], [72, 20, 41]), box("bar", [26, 0, -10], [20, 20, 88]), box("lid", [0, 20, 0], [72, 3, 41])];
 
-  it("reach the drawn hatching", () => {
-    const result = computeFlushHatch(all, ids);
-    const overlay = buildFlushHatchMesh(result)!;
-    const drawn = overlay.children.flatMap((child) => Array.from((child as THREE.Mesh).geometry.getAttribute("uv").array));
-    expect(drawn).toHaveLength(result.uvs.length);
-    drawn.forEach((value, index) => expect(value).toBeCloseTo(result.uvs[index] / result.spacings[Math.floor(index / 6)], 3));
-  });
-
-  it.each([["level", new THREE.Matrix4()], ["turned", new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0.4, 0.7, 0.2))]])(
-    "share one width where spots cover each other on a plane, %s",
-    (_, turn) => {
-      // Three tops at one height, one over the other: with all selected each two of them are hatched.
-      const plate = box("plate", [0, 0, 0], [80, 10, 80], turn);
-      const strip = box("strip", [0, 2, 0], [80, 8, 12], turn);
-      const block = box("block", [0, 5, 0], [12, 5, 12], turn);
-      const result = computeFlushHatch([plate, strip, block], ["plate", "strip", "block"]);
-      expect(result.testedBodyPairs).toBe(3);
-      expect(new Set(result.spacings).size).toBe(1);
-    },
-  );
-
-  it("differ where two spots lie on one plane but apart", () => {
-    const plate = box("plate", [0, 0, 0], [200, 10, 80]);
-    const small = box("small", [5, 10, 5], [10, 10, 10]);
-    const large = box("large", [100, 10, 0], [80, 10, 80]);
-    const result = computeFlushHatch([plate, small, large], ["plate"]);
-    expect(spacingsBetween(result, 0, 20)).toEqual([2]);
-    expect(spacingsBetween(result, 100, 180)).toEqual([10]);
-  });
-
-  /** A right-angled wedge, its two short sides along x and z, its top at y = 0. */
-  function wedge(id: string, x: number, z: number, side: number, depth: number, turn: THREE.Matrix4): FlushHatchBodyInput {
-    const shape = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(side, 0), new THREE.Vector2(0, side)]);
-    const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false });
-    return { id, meshes: [{ geometry, matrixWorld: new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(x, 0, z).premultiply(turn) }] };
-  }
-
-  it("share one width where lopsided spots cover each other on a plane turned in every direction", () => {
-    const turn = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0.6, 0.5, 0.7));
-    const plate = box("plate", [0, -10, 0], [100, 10, 100], turn);
-    const result = computeFlushHatch([plate, wedge("big", 5, 5, 80, 6, turn), wedge("small", 10, 10, 15, 3, turn)], ["plate", "big", "small"]);
-    expect(result.testedBodyPairs).toBe(3);
-    expect(new Set(result.spacings).size).toBe(1);
-  });
-
-  it("stay as they are for a peg in the opening of a frame and for a block next to a larger one", () => {
-    const plate = box("plate", [0, 0, 0], [400, 10, 200]);
-    const outline = new THREE.Shape([[0, 0], [200, 0], [200, 200], [0, 200]].map(([x, y]) => new THREE.Vector2(x, y)));
-    outline.holes.push(new THREE.Path([[20, 20], [20, 180], [180, 180], [180, 20]].map(([x, y]) => new THREE.Vector2(x, y))));
-    const frame: FlushHatchBodyInput = {
-      id: "frame",
-      meshes: [{ geometry: new THREE.ExtrudeGeometry(outline, { depth: 10, bevelEnabled: false }), matrixWorld: new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(0, 20, 0) }],
+  it("lie the same way and as wide on the bar, whichever body is selected", () => {
+    // How the stripes run over a spot on the bar: the texture place of its corner, from every triangle that covers it.
+    const placesAt = (selected: string[]) => {
+      const overlay = buildFlushHatchMesh(computeFlushHatch(bodies, selected))!;
+      const found = new Set<string>();
+      const corner = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+      const spot = new THREE.Vector3(33, 20, 17);
+      for (const child of overlay.children as THREE.Mesh[]) {
+        const position = child.geometry.getAttribute("position"), uv = child.geometry.getAttribute("uv");
+        for (let i = 0; i < position.count; i += 3) {
+          a.fromBufferAttribute(position, i); b.fromBufferAttribute(position, i + 1); c.fromBufferAttribute(position, i + 2);
+          if ([a, b, c].some((p) => Math.abs(p.y - 20) > 1e-3) || !THREE.Triangle.getBarycoord(spot, a, b, c, corner)) continue;
+          if (Math.min(corner.x, corner.y, corner.z) < -1e-6) continue;
+          const at = (get: (index: number) => number) => (corner.x * get(i) + corner.y * get(i + 1) + corner.z * get(i + 2)).toFixed(2);
+          found.add(`${at((index) => uv.getX(index))} ${at((index) => uv.getY(index))}`);
+        }
+      }
+      return [...found];
     };
-    const bodies = [plate, frame, box("peg", [95, 10, 95], [10, 10, 10]), box("block", [250, 10, 0], [10, 10, 10]), box("neighbour", [260, 10, 0], [100, 10, 100])];
-    const result = computeFlushHatch(bodies, ["plate"]);
-    expect(spacingsBetween(result, 90, 110)).toContain(2);
-    expect(spacingsBetween(result, 250, 260)).toEqual([2]);
-    expect(spacingsBetween(result, 260, 360)).toEqual([10]);
+    const byBar = placesAt(["bar"]);
+    expect(byBar).toHaveLength(1);
+    for (const selected of [["lid"], ["box"], ["box", "bar", "lid"]]) expect(placesAt(selected)).toEqual(byBar);
+    expect(new Set((buildFlushHatchMesh(computeFlushHatch(bodies, ["lid"]))!.children as THREE.Mesh[]).map((mesh) => (mesh.material as THREE.MeshBasicMaterial).map))).toEqual(new Set([flushHatchTexture()]));
   });
 
-  it("share one width where the triangles are thinner than the tolerance", () => {
-    // The caps of a finely made cylinder are fans of slivers, 0.024 mm wide at the rim.
-    const disc = new THREE.CylinderGeometry(10, 10, 5, 2600);
-    const at = (id: string): FlushHatchBodyInput => ({ id, meshes: [{ geometry: disc, matrixWorld: new THREE.Matrix4().makeTranslation(0, 12.5, 0) }] });
-    const withBar = at("with-bar");
-    const plate = box("plate", [-250, 0, -250], [500, 10, 500]);
-    const bodies = [plate, at("disc"), { id: "with-bar", meshes: [...withBar.meshes, ...box("bar", [50, 10, 0], [150, 5, 10]).meshes] }];
-    expect(new Set(computeFlushHatch(bodies, ["plate"]).spacings).size).toBe(1);
+  it("look about as fine at every zoom, in the perspective and the flat view", () => {
+    const pivot = new THREE.Vector3(10, 5, -20);
+    for (const distance of [8, 30, 77, 160, 420, 1500, 6000]) {
+      const camera = new THREE.PerspectiveCamera(45, 1.5);
+      camera.position.copy(pivot).add(new THREE.Vector3(0, 0.6, 0.8).multiplyScalar(distance));
+      const pixels = spacingOfView(camera, pivot) / ((2 * distance * Math.tan(Math.PI / 8)) / 800);
+      expect(pixels).toBeGreaterThan(12);
+      expect(pixels).toBeLessThan(26);
+    }
+    for (const zoom of [0.2, 1, 3, 11, 60]) {
+      const pixels = spacingOfView(new THREE.OrthographicCamera(-300, 300, 200, -200), pivot) * 2;
+      expect(pixels).toBeGreaterThan(12);
+      expect(pixels).toBeLessThan(26);
+      const near = new THREE.OrthographicCamera(-300, 300, 200, -200);
+      near.zoom = zoom;
+      expect(spacingOfView(near, pivot) * zoom * 2).toBeGreaterThan(12);
+      expect(spacingOfView(near, pivot) * zoom * 2).toBeLessThan(26);
+    }
   });
 
-  it("are found quickly among many spots", () => {
-    const plate = box("plate", [0, 0, 0], [300, 5, 300]);
-    const pegs = Array.from({ length: 225 }, (_, index) => box(`peg-${index}`, [(index % 15) * 20, 5, Math.floor(index / 15) * 20], [8, 8, 8]));
-    const bodies = [plate, ...pegs];
-    const result = computeFlushHatch(bodies, bodies.map((body) => body.id));
-    expect(result.testedBodyPairs).toBe(225);
-    expect(new Set(result.spacings)).toEqual(new Set([2]));
+  it("keep their width while the view turns, and do not flip at the border of a step", () => {
+    const pivot = new THREE.Vector3();
+    const camera = new THREE.PerspectiveCamera(45, 1.5);
+    // The distance at which the width stands exactly between two steps.
+    const border = (800 * 2 ** 2.5) / 18 / (2 * Math.tan(Math.PI / 8));
+    const found = new Set<number>();
+    for (let turn = 0; turn < 60; turn += 1) {
+      camera.position.setFromSphericalCoords(border * (1 + (turn % 2 ? 1e-6 : -1e-6)), 0.3 + turn / 40, turn / 5);
+      found.add(spacingOfView(camera, pivot));
+    }
+    expect(found.size).toBe(1);
+    camera.position.set(0, 0, border * 3);
+    expect(spacingOfView(camera, pivot)).toBeGreaterThan([...found][0]);
+  });
+
+  it("stand still where the view cannot tell its zoom", () => {
+    expect(flushHatchSpacing(Number.NaN, 8)).toBe(8);
+    expect(flushHatchSpacing(0)).toBe(4);
+    expect(flushHatchSpacing(Number.POSITIVE_INFINITY)).toBe(4);
+    const camera = new THREE.PerspectiveCamera(45, 1.5);
+    camera.position.set(0, 0, 100);
+    const before = spacingOfView(camera, new THREE.Vector3());
+    expect(spacingOfView(camera, new THREE.Vector3(), 0)).toBe(before);
   });
 });
