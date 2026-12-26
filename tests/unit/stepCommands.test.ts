@@ -131,6 +131,11 @@ describe("the step commands", () => {
     }
   });
 
+  it("stand after every tool of their group when only the group's name is asked for, one that cannot run too", () => {
+    const listed = [{ id: "step", label: "Rotate", group: "Arrange", yields: true }, { id: "align", label: "Align", group: "Arrange", enabled: false }];
+    expect(searchCommands(listed, "arrange").map(({ id }) => id)).toEqual(["align", "step"]);
+  });
+
   it("count the axes as the interface does: Y away from the viewer, Z up", () => {
     const plate = horizontalPlacementWorkplane();
     expect(stepAxisVector("X", plate).toArray()).toEqual([1, 0, 0]);

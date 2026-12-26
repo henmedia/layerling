@@ -191,7 +191,7 @@ export function searchCommands<T extends SearchableCommand>(commands: readonly T
       total += score;
     }
     // A word inside a longer one, as in the scripts without spaces, still beats a group name (Antigravity round 2).
-    const score = command.yields && total > tokens.length ? Math.max(tokens.length + 0.5, total - YIELD) : total;
+    const score = !command.yields ? total : total > tokens.length ? Math.max(tokens.length + 0.5, total - YIELD) : total - YIELD;
     scored.push({ command, score, index });
   });
   return scored
