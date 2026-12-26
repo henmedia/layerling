@@ -9610,13 +9610,13 @@ export function WorkplaneViewport({
   }, [resolveProtractorPoint, storeProtractorModel]);
 
   /** A click with the protractor: the next point or face; after a finished angle, the first of a new one. */
-  const placeProtractorAt = useCallback((clientX: number, clientY: number) => {
+  const placeProtractorAt = useCallback((clientX: number, clientY: number): boolean => {
     const state = threeRef.current;
-    if (!state) return;
+    if (!state) return false;
     const model = protractorModelRef.current;
     if (model.kind !== "faces") {
       const point = resolveProtractorPoint(clientX, clientY);
-      if (!point) return;
+      if (!point) return false;
       // A new angle begun in a straight view is measured as seen there (#1650); one against the axes, in the room.
       const starting = model.points.length === 0 || model.points.length >= protractorPointCount(model.kind);
       storeProtractorModel({
@@ -9625,16 +9625,17 @@ export function WorkplaneViewport({
         hoverPoint: null,
         view: model.kind === "axes" ? null : starting ? protractorStraightView(state) : model.view,
       });
-      return;
+      return true;
     }
     const face = pickProtractorFace(state, clientX, clientY);
     if (face === "curved") {
       onNotice?.(t("status.protractorFlatFace"));
-      return;
+      return true;
     }
-    if (!face) return;
+    if (!face) return false;
     const picked = protractorFaceFromWorld(state, face.shapeId, face.point, face.normal, `protractor-face-${++protractorIdRef.current}`);
     storeProtractorModel({ ...model, faces: model.faces.length >= 2 ? [picked] : [...model.faces, picked], hoverFace: null });
+    return true;
   }, [onNotice, resolveProtractorPoint, storeProtractorModel]);
 
   /** Der Griff ist immer direkt ziehbar, ohne eigenen Verschieben-Modus - wie bei einer Notiz-Nadel, nicht wie beim Massband (das mehrere Punkte je Strecke verwaltet und deshalb einen Modus braucht). Ein Klick ohne Zug dreht die Instanz um 90 Grad - wie in similar tools. */
@@ -10079,7 +10080,7 @@ export function WorkplaneViewport({
 
       if (protractorOpenRef.current) {
         event.preventDefault();
-        placeProtractorAt(event.clientX, event.clientY);
+        if (!placeProtractorAt(event.clientX, event.clientY)) turnInTool();
         return;
       }
 
