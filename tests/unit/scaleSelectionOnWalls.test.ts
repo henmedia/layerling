@@ -128,6 +128,19 @@ describe("several bodies scaled on a workplane that is not the plate", () => {
     for (const shape of done(pair, pull("near", 0, 10)(pair, front))) expect([shape.elevation, shape.height, shape.z, shapeDepth(shape), shapeWidth(shape)].map((value) => Math.round(value! * 1000) / 1000)).toEqual([0, 20, 0, 10, 10]);
   });
 
+  it("leave a text over them at its height where it keeps its own, as on the plate", () => {
+    const level = (["level, turned a quarter", "level, turned half", "underside"] as const).map((name) => SQUARE[name]);
+    const heights = [PLATE, ...level].map((on) => {
+      const side = Math.sign(on.normal.y);
+      const [block] = standing(on);
+      const text = canonicalizeShape({ id: "text", name: "t", kind: "text", text: "Ab", color: "#d41721", x: block.x, z: block.z, elevation: on.origin.y + (side > 0 ? 10 : -14), size: 30, width: 30, depth: 14, height: 4, rotation: 0 } as WorkplaneShape);
+      const [, now] = done([block, text], pull("right", 20, 0, false, false, true)([block, text], on));
+      expect(now.height).toBe(4);
+      return side > 0 ? now.elevation! - on.origin.y : on.origin.y - now.elevation! - now.height;
+    });
+    heights.forEach((height) => expect(height).toBeCloseTo(10, 3));
+  });
+
   it("stay on it whatever they are and however they are turned", () => {
     const bodies = [
       { kind: "cylinder", width: 16, depth: 16, height: 30 },

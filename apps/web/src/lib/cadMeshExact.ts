@@ -241,10 +241,13 @@ function withStraightWalls(cad: OcctKernel, welded: ReturnType<typeof weldMesh>,
   ];
   for (const way of ways) {
     if (late()) break;
+    const mark = cad.checkpoint();
     const seg = way();
     const result = seg && !late() ? orNull(() => solidFrom(cad, { seg }, own, 1, late), options) : null;
     // Out of time, a solid comes back unchecked (meshesWhole): not good enough here, where there is another way.
     if (seg && result && !late() && standsInItsMesh(cad, result.solid, seg, meshVolume, meshArea)) return result;
+    // What this way made is let go before the next one builds as much again.
+    orNull(() => cad.releaseSince(mark), options);
   }
   options.debug?.("not built with straight walls: as without them");
   return null;

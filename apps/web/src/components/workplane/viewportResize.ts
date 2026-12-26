@@ -2138,7 +2138,9 @@ export function turnedItemScalePatch(
       });
   const axis = heightHoldAxis(frame);
   const bottomOf = (body: WorkplaneShape) => (axis.y === 1 ? worldBoxOfShapes([body]).min.y : measuredShapesExtent([body], axis, axis, axis, new THREE.Vector3()).min.x);
-  const wantedBottom = heightAnchor + (bottomOf(shape) - heightAnchor) * uniformScale;
+  // One that keeps its height while the others grow stays at its height as well, as on the plate (scaleSelectionItems).
+  const bottomScale = ownHeightStays && !shapeIsTurned(shape) && Math.abs(axis.y) > 1 - 1e-6 ? 1 : uniformScale;
+  const wantedBottom = heightAnchor + (bottomOf(shape) - heightAnchor) * bottomScale;
   const delta = wantedBottom - bottomOf(builtDraft(shape, { ...patch, x: center.x, z: center.z }));
   return {
     ...patch,
