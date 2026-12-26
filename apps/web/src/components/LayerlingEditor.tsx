@@ -30659,7 +30659,7 @@ export function LayerlingEditor({
    * off). `drawing` is null when there is no solid in it. Loose holes count even when only the part
    * they cut is chosen.
    */
-  const buildDrawing = useCallback(async (source: { shapes: WorkplaneShape[]; selection: boolean }, allShapes: WorkplaneShape[], title: string, info: Partial<DrawingInfo> = {}, printPaper: DrawingPrintPaper = "A4") => {
+  const buildDrawing = useCallback(async (source: { shapes: WorkplaneShape[]; selection: boolean }, allShapes: WorkplaneShape[], title: string, info: Partial<DrawingInfo> = {}, printPaper: DrawingPrintPaper = "A4", outlineForPdf = true) => {
     const scopedShapes = source.selection
       ? [...source.shapes, ...allShapes.filter((shape) => shape.hole && !source.shapes.some((selected) => selected.id === shape.id))]
       : source.shapes;
@@ -30675,7 +30675,7 @@ export function LayerlingEditor({
     }
     if (!visible.some((shape) => !shape.hole && !isNonSolidShape(shape))) return { drawing: null, hiddenNote };
     const { generateDrawing } = await import("@/lib/drawingExport");
-    const { drawingTextOutliner } = await import("@/lib/drawingTextOutlines");
+    const outliner = outlineForPdf ? (await import("@/lib/drawingTextOutlines")).drawingTextOutliner(getLanguage()) : null;
     const { solids, meshes: cutMeshes, cut, holeCutsFailed } = await wholeOnThePage(() => exportBodiesWithLooseHoles(visible));
     if (holeCutsFailed) throw new Error(t("status.drawingHoleCutFailed"));
     // Bodies that overlap are one body on paper, as in the 3D export and the section: drawn apart, the faces inside
@@ -30683,7 +30683,7 @@ export function LayerlingEditor({
     // (Antigravity round 34). The colour does not matter on a drawing, so all overlapping bodies are joined.
     const { meshes } = await unionOverlappingExportMeshes(solids, cutMeshes, cut);
     // The number, revision and name typed in the export window go into the title block (forum, Lofo).
-    return { drawing: generateDrawing(meshes, title, drawingLabelsInLanguage(), drawingInfoFor(projectInfoRef.current.projectId, info), new Date(), printPaper, drawingTextOutliner(getLanguage())), hiddenNote };
+    return { drawing: generateDrawing(meshes, title, drawingLabelsInLanguage(), drawingInfoFor(projectInfoRef.current.projectId, info), new Date(), printPaper, outliner), hiddenNote };
   }, []);
 
   const drawingExportRunningRef = useRef(false);
@@ -30696,7 +30696,7 @@ export function LayerlingEditor({
     try {
       const title = exportName.trim() || projectName;
       // exportSource already has the loose holes that reach a selection, moved with it: no unmoved ones from the scene.
-      const { drawing, hiddenNote } = await buildDrawing(source, source.shapes, title, info, printPaper);
+      const { drawing, hiddenNote } = await buildDrawing(source, source.shapes, title, info, printPaper, format === "pdf");
       if (!drawing) {
         setNotice(hiddenNote ? t("status.exportOnlyHidden") : t(source.selection ? "status.selectSolidBeforeExport" : "status.addSolidBeforeExport"));
         return;
@@ -30725,7 +30725,7 @@ export function LayerlingEditor({
    */
   const loadDrawingViews = useCallback(async () => {
     const source = exportSource();
-    const { drawing, hiddenNote } = await buildDrawing(source, source.shapes, projectName, { dimensions: [] });
+    const { drawing, hiddenNote } = await buildDrawing(source, source.shapes, projectName, { dimensions: [] }, "A4", false);
     if (!drawing) throw new Error(hiddenNote ? t("status.exportOnlyHidden") : t(source.selection ? "status.selectSolidBeforeExport" : "status.addSolidBeforeExport"));
     return { views: drawing.views, selection: source.selection };
   }, [buildDrawing, exportSource, projectName]);

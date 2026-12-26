@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { unzlibSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { drawingToPdf, generateDrawing, type DrawingLabels } from "@/lib/drawingExport";
@@ -205,5 +206,13 @@ describe("Audit gp35r-F cross-read regressions", () => {
     expect(isolated("Part\u2069Break")).toBe("\u2068PartBreak\u2069");
     expect(lettersAsTheyStand(`${isolated("Part\u2069Break")} — أمامي · ${isolated("1:1")}`, true)).toBe("1:1 · يمامأ — PartBreak");
     expect(lettersAsTheyStand(`${isolated("Motor \u2068v2\u2069")} — أمامي · ${isolated("1:1")}`, true)).toBe("1:1 · يمامأ — Motor v2");
+  });
+
+  it("loads drawingTextOutlines only when building PDF output, skipping it for SVG export and dimensions preview", () => {
+    const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8").replace(/\r\n/g, "\n");
+    expect(editor).not.toMatch(/^\s*import\b.*drawingTextOutlines/m);
+    expect(editor).toContain("await buildDrawing(source, source.shapes, title, info, printPaper, format === \"pdf\")");
+    expect(editor).toContain("await buildDrawing(source, source.shapes, projectName, { dimensions: [] }, \"A4\", false)");
+    expect(editor).toMatch(/outlineForPdf\s*\?\s*\(await import\("@\/lib\/drawingTextOutlines"\)\)\.drawingTextOutliner\(getLanguage\(\)\)\s*:\s*null/);
   });
 });
