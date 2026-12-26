@@ -16691,15 +16691,28 @@ export function BlendCard({ shape, workspace, disabled, onChange, onInteractionA
   const [draft, setDraft] = useState<number | null>(null);
   const pendingRef = useRef<number | null>(null);
   const draggingRef = useRef(false);
-  useEffect(() => setDraft(null), [shape]);
+  const lastSentRef = useRef<number | null>(null);
   // A blend built while the slider is dragged on is not the one let go afterwards: only another body ends the drag.
   useEffect(() => {
+    draggingRef.current = false;
     pendingRef.current = null;
+    lastSentRef.current = null;
+    setDraft(null);
   }, [shape.id]);
+  useEffect(() => {
+    if (!draggingRef.current) setDraft(null);
+    if (drawnBlendRadius(shape) === lastSentRef.current) lastSentRef.current = null;
+  }, [shape]);
   const send = () => {
     const radius = pendingRef.current;
     pendingRef.current = null;
-    if (radius !== null && radius !== drawnBlendRadius(shape)) onChange({ radius });
+    const current = drawnBlendRadius(shape);
+    if (radius !== null && (radius !== current || (lastSentRef.current !== null && radius !== lastSentRef.current))) {
+      lastSentRef.current = radius;
+      onChange({ radius });
+    } else if (!draggingRef.current) {
+      setDraft(null);
+    }
   };
   const longest = Math.max(shape.width ?? shape.size, shape.depth ?? shape.size, shape.height);
   // More than the parts have use for is brought down to that anyway: offered, it sprang back after a build for nothing.
