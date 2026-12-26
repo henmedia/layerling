@@ -19,8 +19,8 @@ const constants = folders.flatMap((folder) =>
 );
 /** What cadModifierUserErrorMessage looks for in so many words. */
 const literals = [...readFileSync("apps/web/src/lib/cadModifierRuntime.ts", "utf8").matchAll(/rawError\.includes\(("(?:[^"\\]|\\.)*")\)/g)].map((found) => JSON.parse(found[1]) as string)
-  // Two halves of one condition, not messages.
-  .filter((text) => !["filletConcave:", "too small", "positive number"].includes(text));
+  // Pieces of a condition, not messages.
+  .filter((text) => !["filletConcave:", "too small", "positive number", "has no flat", "has no exact faces at this size"].includes(text));
 
 /** Not worded here, with the reason. */
 const NOT_SHOWN: Record<string, string> = {
@@ -37,6 +37,9 @@ describe("what the CAD code says when it refuses", () => {
   it("finds the messages in the source", () => {
     expect(constants.length).toBeGreaterThan(40);
     expect(literals.length).toBeGreaterThan(20);
+    // One that is put together otherwise than as one string would be passed over in silence.
+    const declared = folders.flatMap((folder) => readdirSync(folder).filter((file) => file.endsWith(".ts") && !file.startsWith("messages.")).flatMap((file) => [...readFileSync(folder + file, "utf8").matchAll(/^export const (\w+_MESSAGE)\b/gm)].map((found) => found[1])));
+    expect(constants.map((entry) => entry.name)).toEqual(declared);
     for (const name of Object.keys(NOT_SHOWN)) expect(constants.map((entry) => entry.name)).toContain(name);
   });
 
@@ -54,5 +57,13 @@ describe("what the CAD code says when it refuses", () => {
   it("is worded elsewhere too where the panel looks for a piece of the text", () => {
     expect(literals.filter((text) => localizedError(text) !== cadModifierUserErrorMessage(text) || localizedError(text).includes(text))).toEqual([]);
     for (const side of ["front", "back", "left", "right"]) expect(localizedError(`This body has no flat ${side} face to leave open`)).toBe(t("shell.errorNoFlatSide"));
+    expect(localizedError("This body has no exact faces at this size; undo the resize")).toBe(t("deleteFace.errorResized"));
+  });
+
+  it("leaves a sentence of the interface as it is, also in English", () => {
+    setLanguage("en");
+    const sentences = [t("adapter.error.notFlat", { name: "A" }), t("shell.stackWallThin", { min: "1 mm" }), t("shell.errorNoFlatSide"), t("shell.errorNoFlatTop"), t("shell.errorNoFlatBottom"), t("edge.pickFaceDisabledResized"), t("shell.dividersNoGrid")];
+    expect(sentences.map(localizedError)).toEqual(sentences);
+    setLanguage("de");
   });
 });
