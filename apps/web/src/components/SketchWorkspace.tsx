@@ -13,7 +13,7 @@ import { bezierClickPreviewPath, displayedHandle, handleAtOffset, handleOffset, 
 import { curveStretches } from "@/lib/sketchCurveThroughPoints";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { dragButtonBit, dragButtonReleased } from "@/lib/cameraMouseButtons";
-import { keepFocusFromPress, releaseNonTextControl } from "@/lib/blurActiveTextField";
+import { keepFocusFromPress, releaseControlForView } from "@/lib/blurActiveTextField";
 import { editorEditKeysHeld, editorKeysHeld, isTypingTarget, spaceMouseHeld } from "@/lib/editorKeyTargets";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
 import { SnapGridControl } from "@/components/workplane/ShapeInspector";
@@ -1812,12 +1812,14 @@ export function SketchWorkspace({
     onMovePoint(point.id, moved);
   };
   const coordinateFields = (point: SketchPoint | null) => {
-    if (handleFieldPoint && handleFieldOffset) {
+    if (handleFieldPoint && handleFieldOffset && selectedHandle) {
       const { x: dx, z: dz } = handleFieldOffset;
+      const handleKey = `${handleFieldPoint.id}:${selectedHandle.handle}`;
       return (
         <>
           <span className="sketch-point-divider" />
           <SketchImagePositionField
+            key={`handle-x:${handleKey}`}
             className="sketch-selection-position sketch-handle-position"
             label={t("sketch.handleX")}
             title={t("sketch.handlePositionHint")}
@@ -1827,6 +1829,7 @@ export function SketchWorkspace({
             onChange={(x) => setHandleOffset(x, dz)}
           />
           <SketchImagePositionField
+            key={`handle-y:${handleKey}`}
             className="sketch-selection-position sketch-handle-position"
             label={t("sketch.handleY")}
             title={t("sketch.handlePositionHint")}
@@ -1843,6 +1846,7 @@ export function SketchWorkspace({
       <>
         <span className="sketch-point-divider" />
         <SketchImagePositionField
+          key={`point-x:${point.id}`}
           className="sketch-selection-position sketch-point-position"
           label={t("sketch.selectionX")}
           title={t("sketch.pointPositionHint")}
@@ -1852,6 +1856,7 @@ export function SketchWorkspace({
           onChange={(x) => movePointTo(point, x, point.z)}
         />
         <SketchImagePositionField
+          key={`point-y:${point.id}`}
           className="sketch-selection-position sketch-point-position"
           label={t("sketch.selectionY")}
           title={t("sketch.pointPositionHint")}
@@ -2161,6 +2166,21 @@ export function SketchWorkspace({
     setSnapOpen(false);
   }, [presentation]);
 
+  // A value typed in a sketch field must be committed and drawn before React collects the press's handlers on the
+  // plate: otherwise a prevented pointerdown keeps focus (dropping the draft or moving the next point) and drags or
+  // callbacks in the same press would read the pre-commit profile.
+  useEffect(() => {
+    const releaseBeforePlatePress = (event: PointerEvent) => {
+      const svg = svgRef.current;
+      if (!svg) return;
+      const held = (id: number) => pointersHeldRef.current.has(id);
+      if (!pointerOwnsDrag(pointerActionRef.current, event.pointerId, held) || !pointerOwnsDrag(freehandRef.current, event.pointerId, held)) return;
+      releaseControlForView(svg, event.target);
+    };
+    window.addEventListener("pointerdown", releaseBeforePlatePress, true);
+    return () => window.removeEventListener("pointerdown", releaseBeforePlatePress, true);
+  }, []);
+
   const handlePanPointerDownCapture = (event: ReactPointerEvent<SVGSVGElement>) => {
     // A second finger or the pen while another pointer drags, pans or draws does nothing: it neither takes the drag
     // over nor starts one of its own (Antigravity, round 28).
@@ -2170,8 +2190,8 @@ export function SketchWorkspace({
       event.stopPropagation();
       return;
     }
-    // The press's default is prevented, so a list, slider or tick used before kept Delete, F and the arrow keys.
-    releaseNonTextControl(event.currentTarget, event.target);
+    // A number being typed is taken over, and drawn, before the press picks something else.
+    releaseControlForView(event.currentTarget, event.target);
     emptyPressRef.current = null;
     viewSlide.stop();
     // The presentation changes nothing: whatever button and tool, a drag moves the sheet.
@@ -2650,16 +2670,18 @@ export function SketchWorkspace({
       const clicked = action.toggle && !action.dragging ? pointById.get(action.pointId) : undefined;
       if (clicked) {
         if (!clicked.locked) onSetPointMode(clicked.id, clicked.mode === "smooth" || clicked.mode === "split" ? "corner" : "smooth");
-      } else onMovePoint(action.pointId, action.current);
+      } else if (action.dragging) onMovePoint(action.pointId, action.current);
     } else if (action.kind === "move-handle") {
       if (action.dragging) onMoveHandle(action.pointId, action.handle, action.current, undefined, action.split);
     } else if (action.kind === "bend-segment") {
       if (action.dragging) onBendSegment?.(action.segmentId, action.current, action.amount);
     } else if (action.kind === "move-image") {
-      onUpdateImage(action.imageId, {
-        x: action.start.x + action.current.x - action.origin.x,
-        z: action.start.z + action.current.z - action.origin.z,
-      }, t("sketch.imageMoved"));
+      if (action.current.x !== action.origin.x || action.current.z !== action.origin.z) {
+        onUpdateImage(action.imageId, {
+          x: action.start.x + action.current.x - action.origin.x,
+          z: action.start.z + action.current.z - action.origin.z,
+        }, t("sketch.imageMoved"));
+      }
     } else if (action.kind === "resize-image") {
       onUpdateImage(action.imageId, resizeImage(action.start, action.handle, action.current), t("sketch.imageResized"));
     } else if (action.kind === "rotate-selection") {
@@ -4985,6 +5007,8 @@ export function SketchWorkspace({
                 }
                 if (event.key === "Escape") {
                   event.preventDefault();
+                  event.stopPropagation();
+                  markEscapeHandled(event.nativeEvent);
                   cancelAngleEdit();
                 }
               }}
@@ -5018,6 +5042,8 @@ export function SketchWorkspace({
                 }
                 if (event.key === "Escape") {
                   event.preventDefault();
+                  event.stopPropagation();
+                  markEscapeHandled(event.nativeEvent);
                   boxSizeEditDoneRef.current = true;
                   boxSizeEditedRef.current = false;
                   setEditingBoxSize(null);
@@ -5055,6 +5081,8 @@ export function SketchWorkspace({
                 }
                 if (event.key === "Escape") {
                   event.preventDefault();
+                  event.stopPropagation();
+                  markEscapeHandled(event.nativeEvent);
                   cancelDimensionEdit();
                 }
               }}
@@ -5076,6 +5104,7 @@ export function SketchWorkspace({
       ) : null}
       {selectedImage && tool === "select" ? (
         <SketchImageInspector
+          key={selectedImage.id}
           image={selectedImage}
           plate={{ width: workspace.width, depth: workspace.depth }}
           accuracy={workspace.accuracy}
@@ -5241,6 +5270,7 @@ export function SketchWorkspace({
                     <>
                       <span className="sketch-point-divider" />
                       <SketchImagePositionField
+                        key={`selection-x:${selected.pointIds.join(",")}`}
                         className="sketch-selection-position"
                         label={t("sketch.selectionX")}
                         title={t("sketch.selectionPositionHint")}
@@ -5250,6 +5280,7 @@ export function SketchWorkspace({
                         onChange={(x) => moveSelectionBy(x - selectedGeometryBounds.cx, 0)}
                       />
                       <SketchImagePositionField
+                        key={`selection-y:${selected.pointIds.join(",")}`}
                         className="sketch-selection-position"
                         label={t("sketch.selectionY")}
                         title={t("sketch.selectionPositionHint")}
@@ -5936,11 +5967,15 @@ export function SketchImageRange({
     }
     editedRef.current = false;
     const parsed = isLength ? parseLengthMm(draft) : parseMeasurementInput(draft);
-    const value = clamp(Number.isFinite(parsed) ? parsed : shownValue, min, Math.max(max, typedMax));
-    const next = whole ? Math.round(value) : value;
-    onChange(next);
-    // Something that is no number leaves the value as it was, and the field shows it again: the value not changing, the
-    // effect above would leave the typed text standing (Antigravity, round 21).
+    if (!Number.isFinite(parsed)) {
+      // Something that is no number leaves the value as it was, and the field shows it again: the value not changing, the
+      // effect above would leave the typed text standing (Antigravity, round 21).
+      setDraft(formatted);
+      return;
+    }
+    const clamped = clamp(parsed, min, Math.max(max, typedMax));
+    const next = whole ? Math.round(clamped) : clamped;
+    if (Math.abs(next - value) >= 1e-9) onChange(next);
     setDraft(formatValue(next, accuracy));
   };
   const position = ((safeValue - min) / Math.max(0.001, max - min)) * 100;
@@ -6030,9 +6065,12 @@ function SketchImagePositionField({
     }
     editedRef.current = false;
     const parsed = parseLengthMm(draft);
-    const next = Number.isFinite(parsed) ? parsed : value;
-    onChange(next);
-    setDraft(formatDimension(next, accuracy));
+    if (!Number.isFinite(parsed)) {
+      setDraft(formatted);
+      return;
+    }
+    if (Math.abs(parsed - value) >= 1e-9) onChange(parsed);
+    setDraft(formatDimension(parsed, accuracy));
   };
 
   return (
