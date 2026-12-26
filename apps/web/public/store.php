@@ -1544,7 +1544,7 @@ function search_store(string $root, string $term): void
 {
     // As designSearch.ts: small letters, an umlaut or accent always one sign where PHP has the extension for it.
     $plain = static function (string $text): string {
-        $lower = function_exists('mb_strtolower') ? mb_strtolower($text) : strtolower($text);
+        $lower = function_exists('mb_strtolower') ? mb_strtolower($text, 'UTF-8') : strtolower(str_replace("\u{0130}", "i\u{0307}", $text));
         $composed = class_exists('Normalizer') ? Normalizer::normalize($lower, Normalizer::FORM_C) : false;
         return fold_typed($composed === false ? $lower : $composed);
     };
@@ -1767,10 +1767,13 @@ function folder_name_on_disk(string $name): string
 /** What $folder holds under $name, as it is written there: that very name first, else one that differs in case only; null when there is none. */
 function name_in_folder(string $folder, string $name, ?string $except = null): ?string
 {
-    // A PHP without mbstring still knows the letters beyond A to Z here.
-    $same = static fn(string $entry): bool => function_exists('mb_strtolower')
-        ? mb_strtolower($entry, 'UTF-8') === mb_strtolower($name, 'UTF-8')
-        : preg_match('/^' . preg_quote($name, '/') . '$/iuD', $entry) === 1;
+    // A PHP without mbstring still knows the letters beyond A to Z here; U+0130 folds to i + U+0307 as in Node.
+    $hasMb = function_exists('mb_strtolower');
+    $folded = $hasMb ? mb_strtolower($name, 'UTF-8') : str_replace("\u{0130}", "i\u{0307}", $name);
+    $pattern = $hasMb ? '' : '/^' . preg_quote($folded, '/') . '$/iuD';
+    $same = static fn(string $entry): bool => $hasMb
+        ? mb_strtolower($entry, 'UTF-8') === $folded
+        : preg_match($pattern, str_replace("\u{0130}", "i\u{0307}", $entry)) === 1;
     $entries = array_filter(@scandir($folder) ?: [], static fn(string $entry): bool => $entry !== '.' && $entry !== '..' && $entry !== $except);
     if (in_array($name, $entries, true)) {
         return $name;
