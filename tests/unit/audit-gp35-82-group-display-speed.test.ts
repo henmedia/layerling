@@ -121,4 +121,58 @@ describe("Audit gp35-82: group display mesh trimming past 512 groups", () => {
     expect(keptIds).not.toContain("stale-0");
     expect(keptIds).toEqual([...live.map((s) => s.id), "newer-0"]);
   }, 30_000);
+
+  it("updates only the affected group records (including nested groups) when display meshes change", async () => {
+    const state = viewState();
+    const [g1, g2] = await makeGroups(2, "flat");
+    const inner = (await makeGroups(1, "inner"))[0]!;
+    const { group: outerBase } = await buildGroupedShapeFromSelection([inner, part("c", 15)], 100_000);
+    const outer = { ...outerBase!, id: "outer-0" };
+    const plain = part("plain-box", 60);
+
+    const expectCurrent = (shapes: WorkplaneShape[], label: string) => {
+      for (const s of shapes.filter((e) => !e.hidden)) {
+        const rec = state.shapeRecords.get(s.id)!;
+        expect(rec, label).toBeTruthy();
+        expect(rec.transformSignature, `${label}:${s.id}`).toBe(shapeTransformSignature(s));
+        expect(rec.materialSignature, `${label}:${s.id}`).toBe(shapeMaterialSignature(s));
+        expect(rec.geometrySignature, `${label}:${s.id}`).toBe(shapeGeometrySignature(s));
+      }
+    };
+
+    let shapes: WorkplaneShape[] = [plain, g1!, g2!, outer];
+    rebuildShapes(state, shapes, []);
+    expectCurrent(shapes, "initial");
+
+    // Merge all pending groups, then redraw: every record updates to its merged state.
+    flushGroupDisplayMerges();
+    rebuildShapes(state, shapes, []);
+    expectCurrent(shapes, "after flush");
+    const plainObj = state.shapeRecords.get("plain-box")!.object;
+    const g2Obj = state.shapeRecords.get(g2!.id)!.object;
+    const outerObj = state.shapeRecords.get(outer.id)!.object;
+
+    // Resize g1 only -> merges g1 -> redraw must keep plain, g2 and outer objects untouched while updating g1.
+    const g1Edited = { ...g1!, height: 18 };
+    shapes = [plain, g1Edited, g2!, outer];
+    rebuildShapes(state, shapes, [g1Edited.id]);
+    flushGroupDisplayMerges();
+    rebuildShapes(state, shapes, [g1Edited.id]);
+    expectCurrent(shapes, "after editing g1");
+    expect(state.shapeRecords.get("plain-box")!.object).toBe(plainObj);
+    expect(state.shapeRecords.get(g2!.id)!.object).toBe(g2Obj);
+    expect(state.shapeRecords.get(outer.id)!.object).toBe(outerObj);
+
+    // Forgetting only g2 leaves plain, g1Edited and outer current while refreshing g2.
+    forgetGroupDisplayMeshes([plain, g1Edited, outer]);
+    rebuildShapes(state, shapes, [g1Edited.id]);
+    expectCurrent(shapes, "after partial forget");
+    expect(state.shapeRecords.get("plain-box")!.object).toBe(plainObj);
+    expect(state.shapeRecords.get(outer.id)!.object).toBe(outerObj);
+
+    // Forgetting everything invalidates outer too (including its nested inner group).
+    forgetGroupDisplayMeshes([]);
+    rebuildShapes(state, shapes, []);
+    expectCurrent(shapes, "after forget all");
+  });
 });
