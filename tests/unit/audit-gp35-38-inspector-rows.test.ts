@@ -250,3 +250,9 @@ describe("audit gp35-38: a star's inner size", () => {
     expect(latest.width).toBe(60);
   });
 });
+
+describe("audit gp35-38: a name tag's cable", () => {
+  it("is measured in the workspace's unit", () => {
+    expect(["nameTagCableDiameter", "nameTagCableGrip"].map(inspector.propertyUsesLengthUnit)).toEqual([true, true]);
+  });
+});
