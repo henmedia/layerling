@@ -8,6 +8,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Pattern: the window shows how large the whole pattern gets (Discussion #3073, uninteressant2026):** Above the buttons of the Pattern window you now read how wide (X), long (Y) and high (Z) the whole pattern gets, the original included, in the unit of your workspace. It follows every change in a row, a grid and a circle, so you see before creating it whether the pattern fits where it should go.
 
+- **Hole colour: grey, the colour of the body, or one of your own (Discussion #3074, @uninteressant2026):** Holes that are not grouped yet were always drawn grey. **Hole color** under Settings → Appearance, below **Hole opacity**, now also draws each hole in the colour it has as a solid, or all of them in one colour you choose. Coloured holes always have a dark line round them, so that they do not pass for see-through bodies, and **Show holes more clearly** then only makes them denser. Grey stays the default, and only the view changes, not the bodies or what is exported.
+
 - **Hollow: the box extras are easier to find (drucktipps3d forum, DS3003 and Horstelix):** Dividers, stacking, the Gridfinity floor, shelf ledges and the loose tray sit in the section "Box extras" of the Hollow panel. Folded away, it now names what is inside for the open sides at hand, and once you unfold it, it stays unfolded for the next body too. With the direction Outward, where the extras are not available, a line says why instead of the section just missing.
 
 ## 1.215.0

@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Holes in color",
+      "de": "Löcher in Farbe",
+      "da": "Huller i farve"
+    },
+    "body": {
+      "en": "Holes that are not grouped yet no longer have to be grey: draw each in the color it has as a solid, or all of them in one color of your own. A dark line round them keeps them apart from see-through bodies. Only the view changes, not what you export. You find it under Settings → Appearance: Hole color.",
+      "de": "Löcher, die noch nicht gruppiert sind, müssen nicht mehr grau sein: Zeichne jedes in der Farbe, die es als Körper hat, oder alle in einer eigenen Farbe. Eine dunkle Linie drumherum unterscheidet sie von durchsichtigen Körpern. Es ändert sich nur die Ansicht, nicht der Export. Du findest das unter Einstellungen → Darstellung: Farbe der Löcher.",
+      "da": "Huller, der endnu ikke er grupperet, behøver ikke længere at være grå: tegn hvert hul i den farve, det har som solid, eller alle i en farve efter eget valg. En mørk linje rundt om adskiller dem fra gennemsigtige legemer. Kun visningen ændres, ikke det du eksporterer. Du finder det under Indstillinger → Udseende: Hullers farve."
+    },
+    "guide": {
+      "section": "settingsAppearance"
+    }
+  },
+  {
+    "title": {
       "en": "Hollow: find dividers and box extras faster",
       "de": "Aushöhlen: Trennstege und Box-Extras schneller finden",
       "da": "Udhul: find skillevægge og kasse-tilbehør hurtigere"
