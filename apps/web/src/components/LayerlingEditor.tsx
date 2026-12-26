@@ -29790,7 +29790,8 @@ export function LayerlingEditor({
     setNotice(target === "shared" ? t("status.packagingShared") : t("status.packagingProject"));
     try {
       // Every file carries the picture of the design for other programs to show (#1226); the server needs it.
-      const thumbnailDataUrl = await capturedDesignPicture(partShapes?.map((shape) => shape.id));
+      // It does not go there without one, so it waits for the window to be shown again; a file is written without.
+      const thumbnailDataUrl = await capturedDesignPicture(partShapes?.map((shape) => shape.id), target === "shared" ? Infinity : undefined);
       if (target === "shared" && (!thumbnailDataUrl.startsWith("data:image/png;base64,") || thumbnailDataUrl.length <= 100)) {
         throw new Error("Could not capture the current project preview");
       }

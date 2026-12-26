@@ -15,16 +15,27 @@ import type { WorkplaneShape } from "@/types/layerling";
 /**
  * The picture of the design as its card shows it, for the file it is saved in (#1226), or "" when the view cannot give
  * one: a view of no size (a hidden tab) throws at once. The file then goes without it; saving never fails over it.
+ * `deadlineMs` ends the wait in any case, Infinity never; without one a view that is shown may take its time, and one that is
+ * hidden is waited for no longer than an export waits.
  */
 export async function capturedDesignPicture(onlyIds?: readonly string[], deadlineMs?: number): Promise<string> {
+  let look: ReturnType<typeof setTimeout> | undefined;
   try {
     const picture = Promise.resolve(window.layerlingCaptureCanvasAsync?.(onlyIds) ?? "");
-    if (deadlineMs === undefined) return await picture;
+    if (deadlineMs === Infinity) return await picture;
     picture.catch(() => undefined);
     // A canvas of a hidden tab or a minimised window never gives its picture back (toBlob waits for a frame).
-    return await Promise.race([picture, new Promise<string>((resolve) => setTimeout(() => resolve(""), deadlineMs))]);
+    return await Promise.race([picture, new Promise<string>((resolve) => {
+      const giveUp = () => {
+        if (deadlineMs !== undefined || typeof document === "undefined" || document.hidden) resolve("");
+        else look = setTimeout(giveUp, EXPORT_PICTURE_DEADLINE_MS);
+      };
+      look = setTimeout(giveUp, deadlineMs ?? EXPORT_PICTURE_DEADLINE_MS);
+    })]);
   } catch {
     return "";
+  } finally {
+    clearTimeout(look);
   }
 }
 
