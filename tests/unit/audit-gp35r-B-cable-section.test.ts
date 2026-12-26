@@ -84,13 +84,19 @@ describe("Audit gp35r-B: the section of an offset cable channel", () => {
   it("stands ready behind the kernel in the editor's Offset: a short limit, and taken where the kernel gives no body", () => {
     const editor = readFileSync(join(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
     const offset = editor.slice(editor.indexOf("const offsetShape = useCallback("), editor.indexOf("const deleteFacesShape = useCallback("));
-    const [ready, kernel, taken] = ["const cableTag = !sideways && holdsCutCable(source)", "await shellShape(source, distance", "keepPaint: copyRole !== \"hole\" }) ?? cableTag;"].map((part) => offset.indexOf(part));
+    const [ready, kernel, taken] = ["const throughChannel = holdsCutCable(source)", "await shellShape(source, distance", "const asOutline = cableTag ?? await offsetThroughOutlines("].map((part) => offset.indexOf(part));
     expect(ready).toBeGreaterThan(0);
     expect(kernel).toBeGreaterThan(ready);
     expect(taken).toBeGreaterThan(kernel);
-    expect(offset).toContain("...(cableTag ? { limitMs: CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS } : {})");
-    expect(offset).toContain('cableTag !== null && error.message.includes("memory fault and reset")');
-    expect(editor).toContain("offset?.limitMs ?? cadModifierShellTimeoutMs(prepareTimeoutMs)");
+    // Shorter only where both ways give the same body: shrunk with round edges, and with that body ready.
+    expect(offset).toContain('ready && shrink && edges === "round" ? CAD_MODIFIER_CABLE_SHRINK_TIMEOUT_MS');
+    expect(offset).toContain(": ready || (sideways && isCutCableTag(source)) ? CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS : undefined)");
+    expect(offset).toContain('cableTag !== null && ["memory fault and reset", "returned an empty body"]');
+    // Any other body keeps all the time it had, hollowed outward too.
+    expect(editor).toContain("(await offset?.limitMs) ?? (fromOutlines || (outward && isCutCableTag(shape)) ? CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS : timeoutMs)");
+    // Walls outward: a tag of too many triangles goes as its own exact body, and an answer with nothing in it is not taken.
+    expect(editor).toContain("tooDense && fromOutlines ? Promise.resolve(fromOutlines)");
+    expect(editor).toContain('fromOutlines && answer.type === "preview" && answer.indices.length === 0 ? fromOutlines : answer');
     const worker = readFileSync(join(process.cwd(), "apps/web/src/workers/cadModifier.worker.ts"), "utf8");
     expect(worker).toContain("The CAD kernel hit a memory fault and reset.");
   });

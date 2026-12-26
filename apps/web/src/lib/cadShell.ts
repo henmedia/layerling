@@ -1636,12 +1636,19 @@ export function shellSolid(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
 }
 
 /**
+ * How far a body grown from its outlines may fall short of the wall at its outermost, in mm: the circle round a corner is
+ * drawn there in 64 steps, and the outline is straightened by up to 0.01 mm (outlineOffset.ts).
+ */
+const outlineGrownSlack = (wall: number) => wall * (1 - Math.cos(Math.PI / 64)) + 0.01;
+
+/**
  * Hollows one solid with the wall grown outward (Discussion #2753): the body keeps its place and size and becomes the
  * cavity. The body grown by the wall, cut off level with each open side, with the body taken out of it; where a side's
  * opening slopes, or the growing fails, the kernel's thick solid outward. `grownBody` grows bodies the kernel's own
- * offset cannot do (a torus, #2187). Sharp outer corners the kernel cannot build come out rounded.
+ * offset cannot do (a torus, #2187); with `grownOnly` nothing else is tried where that one does not fit (a name tag with a
+ * cable channel, on which the kernel may never come to an end). Sharp outer corners the kernel cannot build come out rounded.
  */
-export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges = "round", grownBody?: () => ShapeHandle | null) {
+export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges = "round", grownBody?: () => ShapeHandle | null, grownOnly = false) {
   const initialFaces = cad.getSubShapes(solid, "face");
   const extraOwned: ShapeHandle[] = [...initialFaces];
   const box = cad.getBoundingBox(solid, false);
@@ -1650,7 +1657,7 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
   // A slanting or turned opening cuts into the sides next to it, which then reach less far out, but never less than the body.
   const reachesOut = (result: ShapeHandle, flat: boolean, open: readonly ShellSide[], normals: Array<{ x: number; y: number; z: number }>, knownBounds?: BoundingBox) => {
     const now = knownBounds ?? cad.getBoundingBox(result, false);
-    const slack = Math.max(1e-3, thickness * 1e-3);
+    const slack = Math.max(grownOnly ? outlineGrownSlack(thickness) : 1e-3, thickness * 1e-3);
     return SHELL_SIDES.every((side) => {
       const { axis, sign } = SIDE_AXES[side];
       const moved = sign > 0 ? now[`${axis}max`] - box[`${axis}max`] : box[`${axis}min`] - now[`${axis}min`];
@@ -1718,6 +1725,7 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
       if (flat) {
         const wall = attempt((own) => {
           const custom = grownBody?.() ?? null;
+          if (custom === null && grownOnly) return null;
           let measured = custom !== null
             ? { solid: custom, bounds: null as BoundingBox | null, volume: null as number | null }
             : checkedOffsetMeasured(cad, target, thickness, false, [join], [1e-6, 1e-3], undefined, target === solid ? { volume: bodyVolume, bounds: box } : undefined);
@@ -1749,6 +1757,7 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
         });
         if (wall) return wall;
       }
+      if (grownOnly) break;
       if (open.length === 0) continue;
       for (const tolerance of [1e-6, 1e-3]) {
         const wall = attempt((own) => {

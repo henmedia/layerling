@@ -32,7 +32,9 @@ describe("hollowing a large body (Discussion #2591)", () => {
     // The word took 112 s to hollow on a fast PC; its limit leaves room for a slower one.
     expect(cadModifierShellTimeoutMs(cadModifierPrepareTimeoutMs(0, 21))).toBeGreaterThan(2 * 112_000);
     expect(cadModifierShellTimeoutMs(10_000_000)).toBe(CAD_MODIFIER_SHELL_MAX_TIMEOUT_MS);
-    expect(source).toContain("}, [], offset?.limitMs ?? cadModifierShellTimeoutMs(prepareTimeoutMs));");
+    expect(source).toContain("const timeoutMs = cadModifierShellTimeoutMs(prepareTimeoutMs);");
+    // Only a name tag with a cable channel gets less, where the kernel alone does not come to an end.
+    expect(source).toContain("[], (await offset?.limitMs) ?? (fromOutlines || (outward && isCutCableTag(shape)) ? CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS : timeoutMs));");
   });
 
   it("lets the AI bridge wait for a resized sketch body to be built again before the next command", () => {

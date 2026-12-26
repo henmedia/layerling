@@ -374,9 +374,25 @@ export function cadModifierShellTimeoutMs(prepareTimeoutMs: number): number {
 
 /**
  * How long the kernel may offset a name tag with a cable channel whose offset is ready another way (tagCableOffset.ts):
- * those it can do took it 0.8 to 2.7 s on a busy fast PC, on the others it often never came to an end.
+ * those it can do took it 0.8 to 2.7 s on a busy fast PC, on the others it often never came to an end. As long for its
+ * Sides only (4.2 s at most) and for a wall grown outward round it, which it did for few (2.8 s at most).
  */
 export const CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS = 20_000;
+/**
+ * As long for such a tag shrunk with round edges: there both ways give the same body (within 0.04 mm in the ten cases the
+ * kernel did, in 4.2 s at most), so one the kernel would still have finished on a slow PC loses nothing. Grown, the kernel also
+ * rounds the rims the outline way leaves sharp, and keeps its time.
+ */
+export const CAD_MODIFIER_CABLE_SHRINK_TIMEOUT_MS = 10_000;
+
+/**
+ * Whether an error of the CAD worker says that it could not build the body, by a refusal, no answer in time or a fault,
+ * and not that the request was given up: another way may then be taken.
+ */
+export function cadWorkerCouldNot(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  return !["The CAD worker was closed", CAD_WORKER_RESTARTED_MESSAGE, "while the CAD worker was busy with it", "The CAD worker is not ready", "The CAD worker rejected the request", "could not start"].some((message) => error.message.includes(message));
+}
 
 export function cadModifierPrepareTimeoutMs(meshTriangleCount: number, exactPartCount = 0, exactSegmentCount = 0): number {
   if (Number.isFinite(exactPartCount) && exactPartCount > 0) {
