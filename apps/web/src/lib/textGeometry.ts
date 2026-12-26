@@ -45,7 +45,7 @@ export function displayTextOf(shape: Pick<WorkplaneShape, "text" | "font">) {
   // Also without shaping: the invisible direction marks a copied text can bring would be drawn as "?".
   if (!textNeedsShaping(text)) return shapeText(text) || " ";
   const glyphs = (textFont(shape.font ?? "Multilanguage").data as { glyphs?: Record<string, unknown> }).glyphs ?? {};
-  return shapeText(text, (char) => Boolean(glyphs[char]));
+  return shapeText(text, (char) => Boolean(glyphs[char])) || " ";
 }
 
 /** The space between letters (#594), in per cent of the letter size, either way. */
@@ -139,6 +139,61 @@ function translateGlyph(glyph: THREE.Shape, dx: number, dy: number) {
 }
 
 /**
+ * Keeps extreme custom-font glyph coordinates inside Float32 range before three.js extrudes them:
+ * Float64 outlines above ~3.4e38 overflow Float32BufferAttribute to Infinity, and scaling back into
+ * the letter box turns Infinity into NaN. Ordinary fonts stay untouched.
+ */
+function scaleHugeShapes(shapes: THREE.Shape[]): THREE.Shape[] {
+  let maxAbs = 0;
+  for (const glyph of shapes) {
+    for (const path of [glyph, ...glyph.holes]) {
+      for (const curve of path.curves) {
+        for (const key of ["v0", "v1", "v2", "v3"] as const) {
+          const point = (curve as unknown as Record<string, THREE.Vector2 | undefined>)[key];
+          if (point instanceof THREE.Vector2) {
+            if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) return [];
+            const abs = Math.max(Math.abs(point.x), Math.abs(point.y));
+            if (abs > maxAbs) maxAbs = abs;
+          }
+        }
+      }
+    }
+  }
+  if (maxAbs <= 1e15) return shapes;
+  const factor = 1000 / maxAbs;
+  const scaled = new Set<THREE.Vector2>();
+  for (const glyph of shapes) {
+    for (const path of [glyph, ...glyph.holes]) {
+      for (const curve of path.curves) {
+        for (const key of ["v0", "v1", "v2", "v3"] as const) {
+          const point = (curve as unknown as Record<string, THREE.Vector2 | undefined>)[key];
+          if (point instanceof THREE.Vector2 && !scaled.has(point)) {
+            point.x *= factor;
+            point.y *= factor;
+            scaled.add(point);
+          }
+        }
+      }
+    }
+  }
+  return shapes;
+}
+
+function isFiniteBox(box: THREE.Box3): boolean {
+  return Number.isFinite(box.min.x) && Number.isFinite(box.min.y) && Number.isFinite(box.min.z)
+    && Number.isFinite(box.max.x) && Number.isFinite(box.max.y) && Number.isFinite(box.max.z);
+}
+
+function hasNonFinitePositions(geometry: THREE.BufferGeometry): boolean {
+  const array = geometry.getAttribute("position")?.array;
+  if (!array) return false;
+  for (let i = 0; i < array.length; i += 1) {
+    if (!Number.isFinite(array[i])) return true;
+  }
+  return false;
+}
+
+/**
  * The outlines of straight text at `size`, as the font lays out the line - or, for vertical text (#981), the
  * letters stacked top to bottom, each centred on one upright line, a gap of about a third of a capital between
  * them plus the spacing in per cent of the letter size. A space leaves the room of a capital. Everything that
@@ -180,7 +235,7 @@ export function straightTextShapes(shape: Pick<WorkplaneShape, "text" | "font" |
         maxX = Math.max(maxX, point.x);
       }));
       // Each line is centred on the middle of its own letters; the second stands one leading below the first.
-      const shift = Number.isFinite(minX) ? -(minX + maxX) / 2 : 0;
+      const shift = Number.isFinite(minX) ? -(minX / 2 + maxX / 2) : 0;
       glyphs.forEach((glyph) => translateGlyph(glyph, shift, -index * cap * TEXT_LINE_LEADING));
       shapes.push(...glyphs);
     });
@@ -206,7 +261,7 @@ export function straightTextShapes(shape: Pick<WorkplaneShape, "text" | "font" |
       top -= cap + gap;
       continue;
     }
-    glyphs.forEach((glyph) => translateGlyph(glyph, -(minX + maxX) / 2, top - maxY));
+    glyphs.forEach((glyph) => translateGlyph(glyph, -(minX / 2 + maxX / 2), top - maxY));
     shapes.push(...glyphs);
     top -= maxY - minY + gap;
   }
@@ -775,13 +830,26 @@ function curvedColumnLayout(shape: WorkplaneShape, text: string, radius: number,
 
 export function buildCurvedText(shape: WorkplaneShape): THREE.BufferGeometry | null {
   const { options, glyphs } = curvedTextLayout(shape);
-  const placed = glyphs.map(({ char, matrix }) => new TextGeometry(char, options).applyMatrix4(matrix));
+  const placed: THREE.BufferGeometry[] = [];
+  for (const { char, matrix } of glyphs) {
+    const piece = new TextGeometry(char, options);
+    if (!piece.getAttribute("position")?.count || hasNonFinitePositions(piece)) {
+      piece.dispose();
+      continue;
+    }
+    piece.applyMatrix4(matrix);
+    if (hasNonFinitePositions(piece)) {
+      piece.dispose();
+      continue;
+    }
+    placed.push(piece);
+  }
   if (!placed.length) return null;
   const merged = mergeGeometries(placed, false);
   placed.forEach((glyph) => glyph.dispose());
   merged.computeBoundingBox();
   const box = merged.boundingBox;
-  if (box) merged.translate(0, -box.min.y, 0);
+  if (box && !box.isEmpty() && isFiniteBox(box)) merged.translate(0, -box.min.y, 0);
   return merged;
 }
 
@@ -802,7 +870,7 @@ export function curvedTextTight(shape: Pick<WorkplaneShape, "textArcTight" | "te
 function curvedExtent(geometry: THREE.BufferGeometry, tight: boolean) {
   geometry.computeBoundingBox();
   const box = geometry.boundingBox;
-  if (!box) return null;
+  if (!box || box.isEmpty() || !isFiniteBox(box)) return null;
   if (tight) {
     return {
       width: Math.max(0.1, box.max.x - box.min.x),
@@ -963,10 +1031,10 @@ export function curvedTextMovedOver(shape: WorkplaneShape): WorkplaneShape {
 
 /** Width and depth of the straight line at layout size, before it is fitted into its box. */
 function straightTextExtent(shape: WorkplaneShape) {
-  const geometry = new THREE.ExtrudeGeometry(straightTextShapes(shape, LAYOUT_SIZE), textOptions({ ...shape, height: 1 }, LAYOUT_SIZE));
+  const geometry = new THREE.ExtrudeGeometry(scaleHugeShapes(straightTextShapes(shape, LAYOUT_SIZE)), textOptions({ ...shape, height: 1 }, LAYOUT_SIZE));
   geometry.computeBoundingBox();
   const box = geometry.boundingBox;
-  const extent = box ? { width: Math.max(1, box.max.x - box.min.x), depth: Math.max(1, box.max.y - box.min.y) } : { width: LAYOUT_SIZE, depth: LAYOUT_SIZE };
+  const extent = box && (box.isEmpty() || isFiniteBox(box)) ? { width: Math.max(1, box.max.x - box.min.x), depth: Math.max(1, box.max.y - box.min.y) } : { width: LAYOUT_SIZE, depth: LAYOUT_SIZE };
   geometry.dispose();
   return extent;
 }
@@ -1169,7 +1237,7 @@ export function textGlyphShapes(shape: WorkplaneShape): { glyphs: TextGlyphShape
     if (area < 0) corners.reverse();
     glyphs.push({ glyph: new THREE.Shape(corners), map: (point) => ({ x: point.x, z: point.y }) });
   } else {
-    const shapes = straightTextShapes(shape, LAYOUT_SIZE);
+    const shapes = scaleHugeShapes(straightTextShapes(shape, LAYOUT_SIZE));
     let minX = Infinity;
     let maxX = -Infinity;
     let minY = Infinity;
@@ -1243,10 +1311,10 @@ export function createTextGeometry(shape: WorkplaneShape): THREE.BufferGeometry 
   }
 
   // TextGeometry extrudes font.generateShapes; vertical text (#981) has outlines of its own.
-  const geometry = new THREE.ExtrudeGeometry(straightTextShapes(shape, LAYOUT_SIZE), textOptions(shape, LAYOUT_SIZE));
+  const geometry = new THREE.ExtrudeGeometry(scaleHugeShapes(straightTextShapes(shape, LAYOUT_SIZE)), textOptions(shape, LAYOUT_SIZE));
   geometry.computeBoundingBox();
   const box = geometry.boundingBox;
-  if (box && !box.isEmpty()) {
+  if (box && !box.isEmpty() && isFiniteBox(box)) {
     const textWidth = Math.max(1, box.max.x - box.min.x);
     const textDepth = Math.max(1, box.max.y - box.min.y);
     // Beside a logo (Discussion #2604) the letters fit their part of the box; a tag with a logo is drawn through the
@@ -1259,7 +1327,7 @@ export function createTextGeometry(shape: WorkplaneShape): THREE.BufferGeometry 
   geometry.rotateX(-Math.PI / 2);
   geometry.computeBoundingBox();
   const rotatedBox = geometry.boundingBox;
-  if (rotatedBox && !rotatedBox.isEmpty()) {
+  if (rotatedBox && !rotatedBox.isEmpty() && isFiniteBox(rotatedBox)) {
     const offset = textLetterOffset(shape);
     const beside = textLogoSplit(textLogoOf(shape), textLetterBox(shape)).lettersMiddle;
     const middle = { x: offset.x + beside.x, z: offset.z + beside.z };
