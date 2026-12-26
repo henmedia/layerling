@@ -5,6 +5,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { useEffect, useRef, useState } from "react";
 import { announcementInlines, SUPPORT_LINK_TARGET, type Announcement, type AnnouncementImage } from "@/lib/announcements";
 import { localizedText, t } from "@/lib/i18n";
+import { scrollIntoViewSmooth } from "@/lib/scrollIntoView";
 import { supportLink, type SupportSettings } from "@/lib/supportLink";
 import { useLanguage } from "@/lib/useLanguage";
 import { whatsNewBlocks } from "@/lib/whatsNew";
@@ -98,7 +99,7 @@ export function AnnouncementCard({ announcement, dismissible, reveal = false, on
   const [failedImageSrc, setFailedImageSrc] = useState<string | null>(null);
   // Opened again from the footer, far below: bring it up to where it is read.
   useEffect(() => {
-    if (reveal) cardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (reveal) scrollIntoViewSmooth(cardRef.current, { block: "start" });
   }, [reveal]);
   const title = localizedText(announcement.title, language);
   const support = supportLink(SUPPORT_SETTINGS, language);
