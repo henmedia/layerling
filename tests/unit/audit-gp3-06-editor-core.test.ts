@@ -56,7 +56,9 @@ describe("audit gp3-06: editor core guards and autosave", () => {
     expect(editEnd).toBeGreaterThan(editStart);
     const removeBlock = editorSource.slice(removeStart, editStart);
     const editBlock = editorSource.slice(editStart, editEnd);
-    const hullBlock = editorSource.slice(hullStart, hullStart + 1500);
+    const hullEnd = editorSource.indexOf("const setBlendNow = useCallback(", hullStart);
+    expect(hullEnd).toBeGreaterThan(hullStart);
+    const hullBlock = editorSource.slice(hullStart, hullEnd);
     expect(removeBlock).toContain("if (historyViewStateRef.current)");
     expect(removeBlock).toContain("if (!commitShapes(");
     expect(editBlock).toContain("if (historyViewStateRef.current)");

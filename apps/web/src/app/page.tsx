@@ -3795,13 +3795,15 @@ export default function Home() {
         openEditor(existing.id, { allowMissingFromStorage: true });
         return { ok: false, message };
       }
-      const writeRevision = existing ? await claimStoredWriteRevision(existing.id, now) : now;
+      const writeRevision = existing && !deletedProjectIdsRef.current.has(existing.id) ? await claimStoredWriteRevision(existing.id, now) : now;
+      // If the working copy was deleted while opening the server file, bind to a fresh local id so future saves are not dropped as deleted.
+      const activeExisting = existing && !deletedProjectIdsRef.current.has(existing.id) ? existing : undefined;
       const project: DashboardProject = {
         // Der Dateiname sticht den Namen im Paket: Auf der Karte steht der
         // Dateiname, und eine Kopie traegt den des Originals im Paket, bis der
         // erste Speicherlauf ihn nachzieht.
         // A backup opened from "Earlier versions" comes with a name that says which one it is.
-        ...(existing ?? newProject(sharedProject?.name ?? options?.name ?? restored.projectName, projectsRef.current.length, restored.shapes.length, sharedProject ? null : openFolderId)),
+        ...(activeExisting ?? newProject(sharedProject?.name ?? options?.name ?? restored.projectName, projectsRef.current.length, restored.shapes.length, sharedProject ? null : openFolderId)),
         createdAt: restored.createdAt,
         updatedAt: writeRevision,
         revision: writeRevision,
@@ -5987,21 +5989,41 @@ export default function Home() {
   const openProjectWithoutHistory = async (projectId: string) => {
     const project = projects.find((candidate) => candidate.id === projectId);
     if (!project) return;
+    const isGone = () => deletedProjectIdsRef.current.has(projectId) || !projectsRef.current.some((candidate) => candidate.id === projectId);
     setDashboardNotice(t("notice.openingWithoutHistory", { name: project.name }));
     try {
       // A save still writing on the way out would bring the old history back over the cut one.
       await settledProjectSaves(projectShapeSaveQueuesRef.current, projectId);
+      if (isGone()) {
+        setDashboardNotice("");
+        return;
+      }
       markDesignOpening(safeLocalStorage(), projectId);
       const stored = await loadProjectShapes(projectId, { currentStateOnly: true });
+      if (isGone()) {
+        clearDesignOpening(safeLocalStorage(), projectId);
+        setDashboardNotice("");
+        return;
+      }
       if (!stored) throw new Error(t("notice.projectShapesLoadFailed"));
       // A package comes back with one entry already; an older record still carries its whole history.
       const history = stored.history ?? [];
       const current = history[Math.min(Math.max(0, stored.historyIndex ?? history.length - 1), history.length - 1)];
       const revision = await claimStoredWriteRevision(projectId, Math.max(Date.now(), (project.revision ?? 0) + 1));
       await loadEditorHistory();
+      if (isGone()) {
+        clearDesignOpening(safeLocalStorage(), projectId);
+        setDashboardNotice("");
+        return;
+      }
       const entry = projectShapeCacheEntry(revision, current?.shapes ?? stored.shapes ?? [], current ? [current] : undefined, 0, stored.assets ?? [], stored.attachments);
       serverPartsOf(projectId).storedAgain(revision, stored.revision, designPartsOf(entry), bodiesFingerprint(entry.shapes));
       markEntryStored(entry, await saveProjectShapes(projectId, entry, projectShapeSaveContext(project)));
+      if (isGone()) {
+        clearDesignOpening(safeLocalStorage(), projectId);
+        setDashboardNotice("");
+        return;
+      }
       clearUnsavedProject(projectId, revision);
       // The cut entry is newer than any stored revision, so the editor takes it instead of reading the package again.
       setProjectShapesById((existing) => ({ ...existing, [projectId]: entry }));

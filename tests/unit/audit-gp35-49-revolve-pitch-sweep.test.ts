@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { projectShapesFingerprint } from "@/lib/editorHistory";
 import { normalizeSketchRevolveSettings } from "@/lib/sketchRevolve";
 import { overWaiting, withAskedFields } from "@/lib/waitingSettings";
 import type { SketchRevolveSettings, WorkplaneShape } from "@/types/layerling";
@@ -35,6 +36,8 @@ function createStage(initialRevolve: SketchRevolveSettings) {
       selectedIdsRef: { current: ["rev"] },
       notesRef: { current: [] },
       projectInfoRef: { current: { projectId: "p1" } },
+      historyJumpRef: { current: 0 },
+      projectShapesFingerprint,
       sketchActiveRef: { current: false },
       sketchOnScreenRef: { current: false },
       historyViewStateRef: { current: null },

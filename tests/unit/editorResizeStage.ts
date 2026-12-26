@@ -56,7 +56,8 @@ export function resizeStage(source: string, extra: Record<string, unknown>, firs
     historyViewState: null, shapes: s.shapes, projectInteractionActive: s.dragging, projectInteractionActiveRef: dragRef,
     interactionHistoryTimerRef,
     projectInfoRef: { current: { projectId: "p" } }, projectShapesFingerprint, shapesRef, historyRef, historyIndexRef,
-    historyViewStateRef: { current: null }, workspaceSettingsRef: { current: { booleanTriangleLimit: 1 } }, geometryAbortRef: { current: null },
+    historyViewStateRef: { current: null }, historyJumpRef: { current: 0 }, editorClosedRef: { current: false }, workspaceSettingsRef: { current: { booleanTriangleLimit: 1 } }, geometryAbortRef: { current: null },
+    waitForInteractionEnd: async () => undefined, flushPendingInteractionHistory: () => undefined,
     selectedIdsRef: { current: [] }, commitShapes, setNotice: () => undefined, t: (key: string) => key, displayShapeName: (shape: WorkplaneShape) => shape.name,
     window: globalThis, ...extra, ...names,
   });

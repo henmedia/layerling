@@ -355,7 +355,7 @@ type WorkplaneViewportProps = {
   /** A hull built again with its parts' holes kept open or filled (Discussion #1440). */
   onHullKeepHolesChange?: (id: string, keepHoles: boolean) => void;
   /** A blend built again over another width or more or less finely (Discussion #2166). */
-  onBlendChange?: (id: string, options: { radius?: number; detail?: BlendDetail }) => void;
+  onBlendChange?: (id: string, options: { radius?: number; detail?: BlendDetail }) => Promise<unknown> | void;
   onGroupHoleDiameters?: (id: string, change: GroupHoleChange) => void;
   canSeparateParts?: boolean;
   onSeparateParts?: () => void;
