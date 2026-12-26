@@ -934,6 +934,8 @@ type ColoredTriangles = {
   paintNibbles: number;
   /** An object was left out because Cura says it is no part (curaNoPart). */
   leftOutCura: boolean;
+  /** A component or item collapsed to a point or line was left out on fresh import. */
+  skippedCollapsed: boolean;
   /** The slicer's part (as `partNames` names it) the triangles of an object and colour come from, by `item|key`; null for several. */
   partOf: Map<string, string | null>;
   /** By object in the build, the key of the colour OpenSCAD gave its cut faces. */
@@ -971,7 +973,7 @@ function extractObjectMesh(
   const triangleCount = fastT ? fastT.count : triangleEls!.length;
 
   const plain = isIdentity(transform);
-  const collapsed = collapsesArea(transform);
+  const collapsed = !part.saved && collapsesArea(transform);
   // Check raw vertex finiteness once per object so unreferenced non-finite vertices are still rejected on first visit
   // without re-scanning thousands of unreferenced vertices on every repeated item/component instance.
   const sparse = vertexCount > triangleCount * 3;
@@ -997,7 +999,11 @@ function extractObjectMesh(
   if (!plain && vertexCount > 0 && transform.some((entry) => !Number.isFinite(entry))) {
     throw new Error("3MF contains a non-finite vertex");
   }
-  if (triangleCount === 0 || collapsed) return;
+  if (triangleCount === 0) return;
+  if (collapsed) {
+    out.skippedCollapsed = true;
+    return;
+  }
 
   const transformVertexAt = (i: number): [number, number, number] => {
     let x: number, y: number, z: number;
@@ -1262,7 +1268,7 @@ function extractObjectMesh(
  * may nest.
  */
 function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: ModelPart, slicer: SlicerFilaments | null, options: ThreeMfReadOptions, curaAsParts = options.saved === true): ColoredTriangles {
-  const out: ColoredTriangles = { positions: [], items: [], itemNames: [], itemObjectIds: [], keys: [], colors: new Map(), painted: 0, paints: options.paint ? [] : null, refined: new Set(), paintSplitWork: 0, paintDiscardedWork: 0, paintNibbles: 0, leftOutCura: false, partOf: new Map(), cutKeys: new Map(), ownKeys: new Map(), missing: new Set() };
+  const out: ColoredTriangles = { positions: [], items: [], itemNames: [], itemObjectIds: [], keys: [], colors: new Map(), painted: 0, paints: options.paint ? [] : null, refined: new Set(), paintSplitWork: 0, paintDiscardedWork: 0, paintNibbles: 0, leftOutCura: false, skippedCollapsed: false, partOf: new Map(), cutKeys: new Map(), ownKeys: new Map(), missing: new Set() };
   const mainPath = normalizePackagePath(mainKey);
   const parts = new Map<string, ModelPart>([[mainPath, main]]);
   const keyByLowerCase = new Map(Object.keys(files).map((key) => [normalizePackagePath(key), key]));
@@ -1291,10 +1297,10 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
   const visiting = new Set<string>();
   const addObject = (part: ModelPart, partPath: string, objectId: string, objectEl: Element, transform: Matrix4x3, depth: number, context: ObjectContext) => {
     const nodeKey = `${partPath}|${objectId}`;
-    if (visiting.has(nodeKey)) throw new Error("3MF file contains cyclic component references");
+    if (!options.saved && visiting.has(nodeKey)) throw new Error("3MF file contains cyclic component references");
     if (depth > MAX_COMPONENT_DEPTH) return;
     if ((visits += 1) > MAX_COMPONENT_VISITS) throw tooManyParts();
-    visiting.add(nodeKey);
+    if (!options.saved) visiting.add(nodeKey);
     try {
       if (objectEl.querySelector(":scope > mesh")) {
         extractObjectMesh(objectEl, part, out, transform, context, slicer);
@@ -1330,7 +1336,7 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
         });
       });
     } finally {
-      visiting.delete(nodeKey);
+      if (!options.saved) visiting.delete(nodeKey);
     }
   };
 
@@ -1651,8 +1657,8 @@ function shapesOfTriangles(fileName: string, triangles: ReturnType<typeof readPa
   // The paint of each triangle, when any triangle has some.
   const paints = triangles.paints?.some(Boolean) ? triangles.paints : null;
   const oneBody = (rawPositions: ArrayLike<number>, rawPaints: string[] | null, item: number, key: string, leftOut: boolean, droppedColors: boolean, alreadySealed = false): ShapesOfFile => {
-    // A mesh left out as no part would come back when a design reads the kept file again: the body carries its own mesh.
-    const leftAlone = leftOut || triangles.leftOutCura;
+    // A mesh left out as no part or collapsed to zero area would come back when a design reads the kept file again: the body carries its own mesh.
+    const leftAlone = leftOut || triangles.leftOutCura || triangles.skippedCollapsed;
     const { positions, paints: bodyPaints } = rawPaints && !alreadySealed
       ? sealedPaintedTriangles(rawPositions, rawPaints, triangles.refined.has(item))
       : { positions: rawPositions, paints: rawPaints };
