@@ -1718,7 +1718,7 @@ scenes["reference-image"] = async (ctx) => {
     for (const [x, y] of [[4, 4], [81, 4], [4, 52], [81, 52]]) { dot("#e8c25a", x, y, 3); dot("#fdfbf5", x, y, 1.5); }
     return canvas.toDataURL("image/png").split(",")[1];
   })()`);
-  const { object } = await ctx.mcp("reference_image", { base64, fileName: "board.png", name: ctx.t("referenceImage.title"), width: 85, x: 0, z: 0, opacity: 1 });
+  const { object } = await ctx.mcp("reference_image", { base64, fileName: "board.png", name: ctx.t("referenceImage.title"), width: 85, x: 0, z: 0, opacity: 0.6 });
   for (const [x, z] of [[-38.5, -24], [38.5, -24], [-38.5, 24], [38.5, 24]]) await create(ctx, { kind: "tube", x, z, width: 7, depth: 7, height: 6, wallThickness: 2, color: ORANGE });
   await ctx.wait(2000);
   await frameParts(ctx, [object.id], [object.id]);
