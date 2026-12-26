@@ -105,13 +105,13 @@ describe("A list used in the sketch", () => {
     pointer("pointerup", 600, 400, { button: 0, buttons: 0, pointerType });
   });
 
-  it("leaves a field one types in to its own rules", () => {
+  it("also takes the keys back from a text field when the sheet is pressed (S8-1)", () => {
     const { pointer } = openSketch();
     const field = document.createElement("input");
     document.body.appendChild(field);
     field.focus();
     pointer("pointerdown", 600, 400, { button: 0, buttons: 1 });
-    expect(document.activeElement).toBe(field);
+    expect(document.activeElement).not.toBe(field);
     field.remove();
   });
 });
