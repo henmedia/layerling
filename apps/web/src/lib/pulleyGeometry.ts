@@ -7,6 +7,7 @@ import { shapedSizedPatch } from "@/lib/shapedCylinder";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { brickSizedPatch } from "@/lib/brickResize";
 import { brailleSizedPatch } from "@/lib/brailleResize";
+import { latchSizedPatch } from "@/lib/latchShape";
 import type { PulleyBearing, PulleyGroove, WorkplaneShape } from "@/types/layerling";
 import {
   MIN_PULLEY_TEETH,
@@ -532,6 +533,7 @@ export function pulleySizedPatch(shape: WorkplaneShape, patch: Partial<Workplane
   if (shape.kind === "brick") return brickSizedPatch(shape, patch);
   // Braille keeps ISO 17049 dots untouched; width/depth size the plate independently and height adjusts only plate thickness.
   if (shape.kind === "braille") return brailleSizedPatch(shape, patch);
+  if (shape.kind === "latch") return latchSizedPatch(shape, patch);
   if (shape.kind !== "pulley") return patch;
   const change = (next: number | undefined, current: number) => (Number.isFinite(next) && (next as number) > 0 && current > 0 && Math.abs((next as number) - current) > 1e-6 ? Math.abs(Math.log((next as number) / current)) : 0);
   const widthChange = change(patch.width, shape.width);
