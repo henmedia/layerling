@@ -70,3 +70,11 @@ describe("Audit gp35-30: a double click closes the magnetic lasso", () => {
     }
   });
 });
+
+describe("Audit gp35-30: the slicer scheme beside the painted body", () => {
+  it("turns the view with the brush and the circle too, and a click still says that it met nothing", () => {
+    const brush = between(viewport, "if (paint.mode === \"brush\" || paint.mode === \"circle\") {", "capturePointer(event.currentTarget");
+    expect(brush).toContain("if (!turnInTool(missed)) missed();");
+    expect(brush).toContain("if (paint.mode === \"circle\") onPaintPickRef.current?.(null);");
+  });
+});

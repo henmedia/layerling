@@ -10175,7 +10175,10 @@ export function WorkplaneViewport({
           // clicked lays one round patch; dragged, it paints a line as wide as itself, as the brush does.
           const pick = pickPaintFace(state, paint.shapeId, event.clientX, event.clientY);
           if (!pick) {
-            if (paint.mode === "circle") onPaintPickRef.current?.(null);
+            const missed = () => {
+              if (paint.mode === "circle") onPaintPickRef.current?.(null);
+            };
+            if (!turnInTool(missed)) missed();
             return;
           }
           capturePointer(event.currentTarget, event.pointerId);
