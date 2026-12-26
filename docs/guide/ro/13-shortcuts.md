@@ -39,6 +39,7 @@ Orice comandă din căutarea de comenzi poate primi o tastă proprie: o unealtă
 O tastă pe care editorul o folosește deja, una pe care browserul și-o rezervă (precum [[Ctrl]]+[[W]]) sau una dintre tastele tale este refuzată, iar fereastra spune ce face. Fă clic pe o tastă din listă ca să o schimbi, pe X de lângă ea ca să o elimini, sau pe {{ui:customKeys.removeAll}} ca să o iei de la capăt.
 
 - Tasta rulează comanda exact ca căutarea de comenzi. Dacă nu poate rula acum, de obicei pentru că nu este selectat nimic, bara de stare spune acest lucru.
+- Pentru un panou de control cu butoane rotative sau pentru taste macro există pași mici sub formă de comenzi: scrie „rotește”, „mută” sau „vederea”. Ele rotesc selecția în jurul axei X, Y sau Z cu 1° sau 45° față de poziția ei actuală, o mută cu un pas de grilă de-a lungul unei axe sau rotesc și deplasează vederea, iar selecția rămâne. O apăsare înseamnă un pas.
 - Tastele tale apar lângă comenzile lor în căutarea de comenzi și pe lista tipărită.
 - Rămân în acest browser, ca tema. O tastă pentru o unealtă de schiță funcționează în modul schiță, o tastă pentru editorul 3D în afara lui.
 - Cât timp scrii într-un câmp, tastele tale nu interferează, ca toate celelalte.

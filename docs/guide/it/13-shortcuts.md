@@ -39,6 +39,7 @@ Ogni comando della ricerca comandi può andare su un tasto tuo: uno strumento ch
 Un tasto che l’editor usa già, uno che il browser tiene per sé (come [[Ctrl]]+[[W]]) o uno dei tuoi tasti viene rifiutato, e la finestra dice a cosa serve. Fai clic su un tasto nell’elenco per cambiarlo, sulla X accanto per rimuoverlo, oppure su {{ui:customKeys.removeAll}} per ricominciare.
 
 - Il tasto avvia il comando proprio come la ricerca comandi. Se al momento non può partire, di solito perché non è selezionato nulla, lo dice la barra di stato.
+- Per una console con manopole o per tasti macro ci sono piccoli passi come comandi: scrivi "ruota", "sposta" o "vista". Ruotano la selezione attorno a X, Y o Z di 1° o 45° dalla sua posizione attuale, la spostano di un passo della griglia lungo un asse, oppure ruotano e spostano la vista mentre la selezione resta. Una pressione è un passo.
 - I tuoi tasti compaiono accanto ai loro comandi nella ricerca comandi e nell’elenco stampato.
 - Restano in questo browser, come il tema. Un tasto per uno strumento dello schizzo funziona in modalità schizzo, uno per l’editor 3D fuori da essa.
 - Mentre scrivi in un campo, i tuoi tasti si fanno da parte come tutti gli altri.

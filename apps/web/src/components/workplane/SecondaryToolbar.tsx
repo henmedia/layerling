@@ -48,6 +48,8 @@ import { offerSpaceMouseDriverCommands, onSpaceMouseDriverCommand } from "@/lib/
 import { customShapeCommands } from "@/lib/customShapeCommands";
 import { COMMAND_KEYWORDS, COMMAND_SHORTCUTS, SHAPE_KEYWORDS } from "@/lib/commandKeywords";
 import { guideHref } from "@/lib/guideLinks";
+import { runViewStep, SELECTION_STEP_COMMANDS, VIEW_STEP_COMMANDS } from "@/lib/stepCommands";
+import type { SelectionStep, StepCommand } from "@/lib/stepCommands";
 import { readCustomShortcuts, runCustomShortcutKey, setCustomShortcutCommandSource } from "@/lib/customShortcuts";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
@@ -63,7 +65,7 @@ import { clickIfWiggle, noteDragStart } from "@/lib/wiggleClick";
 
 /** Die Befehle der Suche, die im Verlaufsblick wach bleiben: sie aendern nichts am Entwurf. */
 // Attachments open read-only in the history view (attachmentsLocked), as their File button does.
-export const HISTORY_VIEW_COMMANDS = new Set(["history", "export", "attachments", "guide", "shortcuts"]);
+export const HISTORY_VIEW_COMMANDS = new Set(["history", "export", "attachments", "guide", "shortcuts", ...VIEW_STEP_COMMANDS.map(({ id }) => id)]);
 export type ToolbarMode = "geometry" | "sketch";
 
 export const sketchReferenceIcons = {
@@ -389,6 +391,7 @@ export function SecondaryToolbar({
   onDelete,
   onDuplicate,
   onCenterOnWorkplane,
+  onStepSelection,
   onBuildPlates,
   buildPlatesActive,
   onDropToWorkplane,
@@ -617,6 +620,8 @@ export function SecondaryToolbar({
   onDelete: () => void;
   onDuplicate: () => void;
   onCenterOnWorkplane: () => void;
+  /** A small turn or move of the selection, from the step commands (stepCommands.ts). */
+  onStepSelection?: (step: SelectionStep) => void;
   /** Shows or hides the bar of build plates (Discussion #456). */
   onBuildPlates?: () => void;
   buildPlatesActive?: boolean;
@@ -1601,6 +1606,32 @@ export function SecondaryToolbar({
         ...helpCommands,
       ];
     }
+    // Small turns and moves, and the view's own steps, for keys of your own and the dials of a control deck. Listed once
+    // something is typed: 26 lines would bury the rest. A sign reads left to right in every language.
+    const stepSign = ({ sign }: StepCommand<unknown>) => (["ar", "he"].includes(getLanguage()) ? `\u2066${sign}\u2069` : sign);
+    const stepCommands: PaletteCommand[] = [
+      ...(onStepSelection ? SELECTION_STEP_COMMANDS.map((command) => ({
+        ...fromTool({
+          id: command.id,
+          label: t(command.step.kind === "turn" ? "palette.stepTurn" : "palette.stepMove", { step: stepSign(command) }),
+          icon: undefined,
+          action: () => onStepSelection(command.step),
+          enabled: canModifySelection,
+          needs: need("selection"),
+        }, t("editor.group.arrange")),
+        keywords: command.keywords,
+        searchOnly: true,
+        yields: true,
+      })) : []),
+      ...VIEW_STEP_COMMANDS.map((command) => plain(
+        command.id,
+        t(command.step.kind === "orbit" ? "palette.stepOrbit" : "palette.stepPan", { step: stepSign(command) }),
+        t("shortcuts.group.view"),
+        true,
+        () => runViewStep(command.step),
+        { keywords: command.keywords, searchOnly: true, yields: true },
+      )),
+    ];
     const shapesGroup = t("editor.group.shapes");
     const visibilityGroup = t("editor.group.visibility");
     const fileGroup = t("editor.group.file");
@@ -1672,6 +1703,7 @@ export function SecondaryToolbar({
       ...viewModeCommands,
       plain("mode-sketch", t("palette.switchSketch"), t("palette.group.mode"), true, () => selectToolbarMode("sketch")),
       ...helpCommands,
+      ...stepCommands,
       ...objects.map((object) => plain(
         `object-${object.id}`,
         t("palette.selectObject", { name: object.name }),
@@ -1707,7 +1739,7 @@ export function SecondaryToolbar({
       actions: navlibViewCommands(driverSketch).map((id) => ({ id, label: viewLabels[id], description: id === "view-fit" ? t("shortcuts.focusSelection") : undefined })),
     }];
     buildPaletteCommandsRef.current().forEach((command) => {
-      if (command.searchOnly || command.transient) return;
+      if (command.transient) return;
       let category = categories.find((entry) => entry.label === command.group);
       if (!category) {
         category = { id: `cat-${command.id}`, label: command.group, actions: [] };

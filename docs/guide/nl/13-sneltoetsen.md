@@ -39,6 +39,7 @@ Elke opdracht uit Opdrachten zoeken kan op een eigen toets: een gereedschap dat 
 Een toets die de editor al gebruikt, een die de browser voor zichzelf houdt (zoals [[Ctrl]]+[[W]]) of een van je eigen toetsen wordt geweigerd, en het venster zegt waarvoor hij al dient. Klik op een toets in de lijst om hem te wijzigen, op de X ernaast om hem te verwijderen, of op {{ui:customKeys.removeAll}} om opnieuw te beginnen.
 
 - De toets start de opdracht net zoals Opdrachten zoeken. Kan die nu niet, meestal omdat er niets geselecteerd is, dan zegt de statusbalk dat.
+- Voor een bedieningspaneel met draaiknoppen of voor macrotoetsen zijn er kleine stappen als opdracht: typ "draaien", "verplaatsen" of "weergave". Ze draaien de selectie om X, Y of Z met 1° of 45° vanuit de huidige stand, verplaatsen haar één rasterstap langs een as, of draaien en verschuiven de weergave terwijl de selectie blijft. Eén druk is één stap.
 - Je toetsen staan naast hun opdrachten in Opdrachten zoeken en op de afgedrukte lijst.
 - Ze blijven in deze browser, net als het thema. Een toets voor een schetsgereedschap werkt in de schetsmodus, een voor de 3D-editor daarbuiten.
 - Terwijl je in een veld typt, houden je toetsen zich afzijdig, net als alle andere.

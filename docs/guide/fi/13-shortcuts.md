@@ -39,6 +39,7 @@ Minkä tahansa komentohaun komennon voit liittää omalle näppäimellesi: työk
 Editorin jo käyttämä näppäin, selaimen itselleen varaama näppäin (kuten [[Ctrl]]+[[W]]) tai jokin omista näppäimistäsi hylätään, ja ikkuna kertoo, mitä se tekee. Napsauta luettelossa olevaa näppäintä vaihtaaksesi sen, sen vieressä olevaa X-merkkiä poistaaksesi sen tai painiketta {{ui:customKeys.removeAll}} aloittaaksesi alusta.
 
 - Näppäin suorittaa komennon samalla tavalla kuin komentohaku. Jos komentoa ei voi suorittaa juuri nyt – yleensä siksi, ettei mitään ole valittu – tilarivi ilmoittaa siitä.
+- Kiertosäätimillä varustettua ohjainta tai makronäppäimiä varten on pieniä askelia komentoina: kirjoita ”käännä”, ”siirrä” tai ”näkymää”. Ne kääntävät valintaa X-, Y- tai Z-akselin ympäri 1° tai 45° sen nykyisestä asennosta, siirtävät sitä yhden ruudukkoaskeleen akselin suunnassa tai kääntävät ja siirtävät näkymää valinnan säilyessä. Yksi painallus on yksi askel.
 - Omat näppäimesi näkyvät komentojensa vieressä komentohaussa ja tulostetussa luettelossa.
 - Ne säilyvät tässä selaimessa, aivan kuten väriteemakin. Luonnostyökalun näppäin toimii luonnostilassa ja 3D-editorin näppäin sen ulkopuolella.
 - Kun kirjoitat kenttään, omat näppäimesi pysyvät poissa tieltä kuten kaikki muutkin.

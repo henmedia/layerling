@@ -39,6 +39,7 @@ Any command of the command search can go on a key of your own: a tool you use al
 A key the editor already uses, one the browser keeps for itself (such as [[Ctrl]]+[[W]]) or one of your own keys is refused, and the window says what it does. Click a key in the list to change it, the X next to it to remove it, or {{ui:customKeys.removeAll}} to start over.
 
 - The key runs the command just as the command search does. If it cannot run right now, mostly because nothing is selected, the status bar says so.
+- For a control deck with dials or for macro keys there are small steps as commands: type "rotate", "move" or "view". They turn the selection about X, Y or Z by 1° or 45° from where it stands, move it by one grid step along an axis, or turn and slide the view while the selection stays. One press is one step.
 - Your keys show next to their commands in the command search and on the printed list.
 - They stay in this browser, like the theme. A key for a sketch tool works in sketch mode, a key for the 3D editor outside it.
 - While you type in a field, your keys keep out of the way like all the others.

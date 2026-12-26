@@ -131,6 +131,21 @@
   },
   {
     "title": {
+      "en": "Small steps on keys of your own",
+      "de": "Kleine Schritte auf eigenen Tasten",
+      "da": "Små trin på dine egne taster"
+    },
+    "body": {
+      "en": "For macro keys or a control deck with dials: turn the selection about X, Y or Z by 1° or 45°, move it one grid step along an axis, or turn and slide the view while the selection stays. Set the keys in the keyboard shortcuts window under \"Your own keys\".",
+      "de": "Für Makrotasten oder ein Steuerpult mit Drehreglern: Dreh die Auswahl um X, Y oder Z um 1° oder 45°, verschieb sie um einen Rasterschritt entlang einer Achse oder dreh und verschieb die Ansicht, während die Auswahl bleibt. Die Tasten legst du im Fenster Tastenkürzel unter „Eigene Tasten“ fest.",
+      "da": "Til makrotaster eller en kontrolpult med drejeknapper: drej markeringen om X, Y eller Z med 1° eller 45°, flyt den ét gittertrin langs en akse, eller drej og flyt visningen, mens markeringen bliver. Tasterne vælger du i vinduet med tastaturgenveje under \"Dine egne taster\"."
+    },
+    "guide": {
+      "section": "customKeys"
+    }
+  },
+  {
+    "title": {
       "en": "Position or size? Now you see it at once",
       "de": "Position oder Größe? Jetzt siehst du es sofort",
       "da": "Position eller størrelse? Nu ser du det med det samme"
