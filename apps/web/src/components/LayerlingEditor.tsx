@@ -13243,7 +13243,7 @@ export function LayerlingEditor({
   /** How long the bodies are along x and along z (the depth), as the flexi tool cuts them. */
   const flexiExtent = useCallback((targets: WorkplaneShape[]) => {
     const bounds = boundsForShapes(targets);
-    return { x: bounds.maxX - bounds.minX, z: bounds.maxZ - bounds.minZ };
+    return { x: bounds.maxX - bounds.minX, y: bounds.maxY - bounds.minY, z: bounds.maxZ - bounds.minZ };
   }, []);
 
   const startFlexiTool = useCallback(() => {

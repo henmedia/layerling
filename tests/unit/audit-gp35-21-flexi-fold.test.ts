@@ -53,6 +53,9 @@ describe("Audit gp35-21 (S4-H): folding flexi joints respect body height", () =>
 
   it("passes extent.y from FlexiPanel when switching to fold bend", () => {
     const editor = readFileSync(join(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
+    const extIdx = editor.indexOf("const flexiExtent = useCallback");
+    expect(extIdx).toBeGreaterThan(-1);
+    expect(editor.slice(extIdx, extIdx + 250)).toContain("y: bounds.maxY - bounds.minY");
     const idx = editor.indexOf("const turned = patch.bend && patch.bend !== current.bend");
     expect(idx).toBeGreaterThan(-1);
     expect(editor.slice(idx, idx + 350)).toContain("automaticFoldJoints(nextLength, extent.y");
