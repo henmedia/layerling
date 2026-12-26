@@ -90,7 +90,7 @@ Per saperne di più: [Fare copie di sicurezza e condividere i progetti](chapter:
 
 ### C’è un’app da scaricare?
 
-layerling si installa dal browser: ha poi un’icona e una finestra proprie e si avvia senza rete. Non c’è nessun programma di installazione da scaricare, e non ce ne sarà nemmeno uno per Windows, macOS, iOS, iPadOS, Linux o altri sistemi: la versione nel browser funziona già su quasi tutte le piattaforme, una versione per ogni sistema andrebbe ricostruita a ogni aggiornamento, costa denaro, e le app per i dispositivi Apple si possono costruire solo su hardware Apple. Queste versioni non porterebbero alcun vantaggio in prestazioni, sicurezza o altro, semmai il contrario: porterebbero zavorra in più, perché ciascuna dovrebbe fornire un proprio server web. L’originale si trova solo su layerling.com. **Non scaricare né eseguire un programma di installazione di "layerling" per nessun sistema da nessun altro sito:** non proviene da layerling e può contenere malware. Per stare sul sicuro, scarica layerling sempre e solo da layerling.com. Per far funzionare una tua copia ci sono un avvio rapido per Windows e un’immagine Docker.
+layerling si installa dal browser: ha poi un’icona e una finestra proprie e si avvia senza rete. Non c’è nessun programma di installazione da scaricare, e non ce ne sarà nemmeno uno per Windows, macOS, iOS, iPadOS, Linux o altri sistemi: la versione nel browser funziona già su quasi tutte le piattaforme, una versione per ogni sistema andrebbe ricostruita a ogni aggiornamento, costa denaro, e le app per i dispositivi Apple si possono costruire solo su hardware Apple. Queste versioni non porterebbero alcun vantaggio in prestazioni, sicurezza o altro, semmai il contrario: porterebbero zavorra in più, perché ciascuna dovrebbe fornire un proprio server web. L’originale si trova solo su layerling.com. **Non scaricare né eseguire un programma di installazione di "layerling" per nessun sistema da nessun altro sito:** non proviene da layerling e può contenere malware. Per stare sul sicuro, scarica layerling sempre e solo da layerling.com. Per far funzionare una tua copia ci sono un avvio rapido per Windows, uno per Mac e un’immagine Docker.
 
 Per saperne di più: [Installare come app](chapter:offline-and-install#installare-come-app) e [Usare layerling sul proprio computer o server](chapter:offline-and-install#usare-layerling-sul-proprio-computer-o-server)
 
@@ -314,7 +314,7 @@ Per saperne di più: [Eliminare facce](chapter:edges-and-hollowing#eliminare-fac
 
 ### Come arrotondo gli angoli di una scatola o di una piastra?
 
-Per un pezzo nuovo, prendi {{ui:shape.roundedBox}} da {{ui:library.section.basic}} invece di {{ui:shape.box}}. {{ui:prop.cornerFillet}} nelle sue proprietà, o il punto sul modello, imposta il raggio dei quattro angoli verticali, che restano tondi quando cambi la dimensione. {{ui:prop.topBottomFillet}} arrotonda anche gli spigoli in alto e in basso; lascialo a 0 per una piastra piatta. Su un corpo che esiste già, selezionalo, fai clic su {{ui:editor.tool.fillet}}, poi su {{ui:edge.verticalEdges}}, imposta la dimensione e fai clic su {{ui:edge.apply}}.
+Per un pezzo nuovo, prendi {{ui:shape.roundedBox}} da {{ui:library.section.basic}}, oppure un {{ui:shape.box}}, che lo diventa appena lo arrotondi. {{ui:prop.cornerFillet}} nelle proprietà, o il punto sul modello, imposta il raggio dei quattro angoli verticali, che restano tondi quando cambi la dimensione. {{ui:prop.topBottomFillet}} arrotonda anche gli spigoli in alto e in basso; lascialo a 0 per una piastra piatta. Su un corpo che esiste già, selezionalo, fai clic su {{ui:editor.tool.fillet}}, poi su {{ui:edge.verticalEdges}}, imposta la dimensione e fai clic su {{ui:edge.apply}}.
 
 Per saperne di più: [Smussare e raccordare gli spigoli](chapter:edges-and-hollowing#smussare-e-raccordare-gli-spigoli)
 
@@ -446,7 +446,7 @@ Altro: [Schemi: righe e cerchi](chapter:select-and-arrange#schemi-righe-e-cerchi
 
 ### Come scelgo quale metà di una divisione riceve i perni?
 
-Con {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} e {{ui:split.connectors.dovetail}}, perni, battuta o linguetta stanno sempre sulla metà dietro la freccia del piano di taglio (la metà meno), mentre fori, incasso o scanalatura vanno nella metà verso cui punta la freccia (la metà più). Fai clic su {{ui:split.swapSides}} nella finestra {{ui:split.title}} per ruotare il piano di 180° sul posto: le due metà si scambiano i ruoli senza spostare il taglio. Una coda di rondine li scambia da sola per un taglio in cui la metà con il meno ha posto per più scanalature della metà con il più, come in un pezzo ispessito su un solo lato del taglio; così ogni taglio conserva le sue linguette.
+Con {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} e {{ui:split.connectors.snaps}}, perni, battuta, linguetta o alette stanno sempre sulla metà dietro la freccia del piano di taglio (la metà meno), mentre fori, incasso, scanalatura o fessura vanno nella metà verso cui punta la freccia (la metà più). Fai clic su {{ui:split.swapSides}} nella finestra {{ui:split.title}} per ruotare il piano di 180° sul posto: le due metà si scambiano i ruoli senza spostare il taglio. Una coda di rondine li scambia da sola per un taglio in cui la metà con il meno ha posto per più scanalature della metà con il più, come in un pezzo ispessito su un solo lato del taglio; così ogni taglio conserva le sue linguette.
 
 Per saperne di più: [Dividere](chapter:solids-and-holes#dividere)
 
@@ -496,7 +496,7 @@ Per saperne di più: [Esportare](chapter:files-and-saving#esportare)
 
 ### Il mio 3MF si apre su un solo piatto nello slicer. Come ottengo un piatto per ogni pezzo?
 
-Il 3MF di layerling non contiene piatti propri: Bambu Studio e OrcaSlicer leggono i piatti da un 3MF solo insieme alle sue impostazioni di progetto, che sostituirebbero i tuoi profili di stampante, filamento e processo, per questo l'esportazione le omette. Dopo aver aperto il file premi **Arrange** (A) nello slicer: i pezzi che occupano quasi tutto il piano vanno uno per piatto. Oppure scegli {{ui:export.platesEach}} sotto {{ui:export.plates}} nell'esportazione: ottieni uno ZIP con un 3MF per piatto.
+Il 3MF di layerling non contiene piatti propri: Bambu Studio e OrcaSlicer leggono i piatti da un 3MF solo insieme alle sue impostazioni di progetto, che sostituirebbero i tuoi profili di stampante, filamento e processo, per questo l'esportazione le omette. Dopo aver aperto il file premi **Arrange** (A) nello slicer: i pezzi che occupano quasi tutto il piano vanno uno per piatto. Oppure scegli {{ui:export.platesEach}} sotto {{ui:export.plates}} nell'esportazione: ottieni uno ZIP con un 3MF per piatto, oppure con {{ui:export.saveToShared}} i singoli file nella cartella del server.
 
 Per saperne di più: [Esportare](chapter:files-and-saving#esportare)
 

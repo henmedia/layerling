@@ -329,7 +329,7 @@ Le bouton active le trait en ouvrant la fenêtre, la case est donc déjà coché
 - Une **ligne ouverte** devient une bande, centrée sur la ligne. {{ui:sketch.strokeCap}} définit l'apparence de ses extrémités : {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (plus longue de la moitié de la largeur) ou {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} s'applique aux deux : {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} ou {{ui:sketch.strokeJoin.bevel}}.
 
-L'esquisse conserve la ligne tracée. Ouvrez-la à nouveau et vous continuez à changer la ligne et le trait ; décochez la case et la zone est à nouveau construite. Les courbes sont divisées en petits morceaux droits pour cela.
+L'esquisse conserve la ligne tracée. Ouvrez-la à nouveau et vous continuez à changer la ligne et le trait ; décochez la case et la zone est à nouveau construite. Sur un contour fermé, les courbes restent normalement de vraies courbes ; sur une ligne ouverte, avec des coins biseautés ou en révolution, elles sont divisées en petits morceaux droits.
 
 Dans une révolution, le trait est une paroi mince : dessinez la paroi d'un vase ou d'une tasse comme **une seule ligne ouverte** à gauche de l'axe, cochez {{ui:sketch.stroke}} et réglez la largeur, et la révolution fait tourner cette bande. Ce qui dépasse l'axe est coupé à cet endroit.
 

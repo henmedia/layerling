@@ -42,7 +42,7 @@ Gratis, sin cuenta, sin instalar nada: abre **https://layerling.com/** y constru
 
 - **Construir como ya sabes** – arrastra formas a la placa, conviértelas en orificios, agrupa, alinea, ajústalas a otras piezas y arrastra con Alt para copiar. Escribe medidas y posiciones exactas cuando las necesites, coloca el plano de trabajo en cualquier cara y apoya las formas sobre caras inclinadas. Las carpetas mantienen ordenada una lista de objetos larga.
 - **Acabar las aristas** – achaflana o redondea cualquier arista, hazla cóncava y cámbiala o quítala más tarde. La geometría sigue siendo exacta.
-- **Dibujar y dar forma** – bocetos con longitudes y ángulos exactos, que extruyes, revolucionas, barres o haces pasar de uno a otro para crear cuerpos; una foto convertida en líneas. Vacía un cuerpo con una pared uniforme, divídelo o estíralo en un plano, desfásalo, troquélalo, crea su envolvente, une dos cuerpos con un adaptador o intersécalo.
+- **Dibujar y dar forma** – bocetos con longitudes y ángulos exactos, que extruyes, revolucionas, barres o haces pasar de uno a otro para crear cuerpos; una foto convertida en líneas. Vacía un cuerpo con una pared uniforme, divídelo o estíralo en un plano, desfásalo, troquélalo, crea su envolvente, fúndelo con otro, une dos cuerpos con un adaptador o intersécalo.
 - **Piezas que encajan** – roscas (métricas, UNC/UNF, G y NPT), tornillos, tuercas y orificios roscados, orificios para insertos térmicos y para imanes, tapas que encajan, se cierran o sellan con una junta, bisagras y cadenas portacables que se imprimen ya montadas, engranajes (incluidos tornillos sin fin y coronas sin fin acanaladas), poleas GT2, de garganta en V y para cuerda (con anillos de empuje o alojamientos para rodamiento de bolas opcionales), y una comprobación de holguras antes de imprimir.
 - **Ayudas ya preparadas** – más de cien formas y herramientas: cajas y bases Gridfinity, placas Raspberry Pi y recortes para conectores, ventiladores, muelles, jarrones, patrones de orificios y texturas de superficie, moldes, cortadores de galletas, figuras flexi, rótulos con nombre.
 - **Imprimir bien** – más de 230 placas de impresión, varias placas por diseño, voladizos marcados, una comprobación de impresión que encuentra paredes finas y piezas flotantes, nervios de soporte y pintura en color para impresiones multicolor.
@@ -565,7 +565,7 @@ layerling es una versión modificada de SketchForge-3D y se distribuye bajo la *
 (`AGPL-3.0-only`), la misma licencia que el original. Mira [LICENSE](LICENSE).
 
 Si modificas layerling y dejas que otras personas usen la versión modificada a través de una red, la sección 13 de la licencia te obliga a
-ofrecerles el código fuente correspondiente. El panel lleva un enlace **Source** precisamente para eso: al construir, pon en
+ofrecerles el código fuente correspondiente. El panel lleva un enlace **GitHub** precisamente para eso: al construir, pon en
 `NEXT_PUBLIC_SOURCE_CODE_URL` la dirección pública del código fuente del que sale tu construcción.
 
 La traducción al braille inglés de grado 2 (UEB) utiliza [liblouis](https://github.com/liblouis/liblouis) 3.40.0 (compilado sin cambios a WebAssembly en `apps/web/public/liblouis/`), con licencia **GNU Lesser General Public License v2.1 or later** (`LGPL-2.1-or-later`; véase `apps/web/public/liblouis/COPYING.LESSER`).
