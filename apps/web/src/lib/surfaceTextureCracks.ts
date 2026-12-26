@@ -796,14 +796,14 @@ export function surfaceFillBody(out: ArrayLike<number>, indices: ArrayLike<numbe
     const c = [indices[f], indices[f + 1], indices[f + 2]];
     const s = c.map((i) => g[i] - recess);
     if (!s.some((x) => x > eps)) continue;
-    // The polygon of the face where the notch is deeper than `recess`: per corner [bottom, top, isIso].
-    const poly: Array<[number, number, boolean]> = [];
+    // The polygon of the face where the notch is deeper than `recess`: per corner [bottom, top, where it lies].
+    const poly: Array<[number, number, "inside" | "border" | "cut"]> = [];
     for (let k = 0; k < 3; k++) {
       const a = c[k], b = c[(k + 1) % 3], sa = s[k], sb = s[(k + 1) % 3];
-      if (sa >= -eps) poly.push([bottom(a), top(a), false]);
+      if (sa >= -eps) poly.push([bottom(a), top(a), sa > eps ? "inside" : "border"]);
       if ((sa > eps && sb < -eps) || (sa < -eps && sb > eps)) {
         const id = iso(a, b);
-        poly.push([id, id, true]);
+        poly.push([id, id, "cut"]);
       }
     }
     for (let k = 1; k + 1 < poly.length; k++) {
@@ -813,10 +813,12 @@ export function surfaceFillBody(out: ArrayLike<number>, indices: ArrayLike<numbe
       if (A[0] !== B[0] && B[0] !== C[0] && A[0] !== C[0]) tris.push(A[0], C[0], B[0]);
     }
     if (sunk?.size) {
+      // The body ends across the face, from a corner on the border to the point on the edge facing it: a corner that sank
+      // leaves a gap there. From a corner inside, that edge belongs to the next face as well and is closed already.
       for (let k = 0; k < poly.length; k++) {
         const P = poly[k], Q = poly[(k + 1) % poly.length];
-        if (!P[2] && P[0] !== P[1] && Q[2]) tris.push(P[1], P[0], Q[0]);
-        else if (P[2] && !Q[2] && Q[0] !== Q[1]) tris.push(P[0], Q[0], Q[1]);
+        if (P[2] === "border" && P[0] !== P[1] && Q[2] === "cut") tris.push(P[1], P[0], Q[0]);
+        else if (P[2] === "cut" && Q[2] === "border" && Q[0] !== Q[1]) tris.push(P[0], Q[0], Q[1]);
       }
       for (let k = 0; k < 3; k++) {
         const a = c[k], b = c[(k + 1) % 3];
