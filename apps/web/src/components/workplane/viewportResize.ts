@@ -19,8 +19,7 @@ import { type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { edgeSnapGuide, snapResizeEdge, type EdgeSnapTarget, type HeightSnapBox, type MoveWallSnap, type ObjectSnapGuide, type SnapBox } from "@/lib/objectSnap";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { scaledSlopePatch } from "@/lib/edgeTreatmentHistory";
-import { houseRoofScaledPatch } from "@/lib/houseRoof";
-import { footprintFollowerPatch, scaledHorizontalShapePatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
+import { footprintFollowerPatch, keptProportionsPatch, scaledHorizontalShapePatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { POSITION_TYPED_LIMIT } from "@/lib/workplaneSettings";
 import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
@@ -82,11 +81,6 @@ function isParametricSkadisHolder(shape: WorkplaneShape) {
 function isParametricOpenGrid(shape: WorkplaneShape) {
   return shape.kind === "skadis" && normalizeSkadisPart(shape.skadisPart) === "openGrid"
     && !shape.importedMesh && !shape.groupedShapes?.length && (!shape.cadBrep || Boolean(shape.parametricSource));
-}
-
-/** Parametric house roof whose overhang and eaves edge scale proportionally to preserve roof pitch. */
-function isParametricHouseRoof(shape: WorkplaneShape) {
-  return shape.kind === "houseRoof" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
 }
 
 /** A building brick built from its settings (never stretched): whole studs and plates. */
@@ -641,8 +635,9 @@ export function patchWithUniformHeightScale(
   }
   const wantedWidth = patch.width;
   const wantedDepth = patch.depth;
-  // A GT2 pulley takes a new size as teeth: without them the height step below set the old width back.
-  patch = pulleySizedPatch(shape, patch);
+  // A GT2 pulley takes a new size as teeth: without them the height step below set the old width back. A shaped cylinder
+  // with an opening would take a height that keeps its wall, and the step below scaled that one: 23.85 mm instead of 20.
+  if (!isParametricShapedCylinder(shape)) patch = pulleySizedPatch(shape, patch);
   const base = { ...shape, ...patch } as WorkplaneShape;
   const frame = selectionFrameForShapes([base], [base.id]);
   if (!frame) {
@@ -1156,16 +1151,12 @@ function resizeShapeFromFrameHandleBox(
       (size) => Math.round(clamp(size, MIN_SHAPE_SIZE, maxSize) * 1e6) / 1e6,
       sideKeepsProportions && !keepsProportionsOnAxis(shape, "height"),
       staysRoundWhenSized(shape),
+      uniformScale !== 1,
     );
   }
   const scaleX = nextWidth / Math.max(MIN_SHAPE_SIZE, width);
   const scaleZ = nextDepth / Math.max(MIN_SHAPE_SIZE, depth);
-  const proportionalFollow: Partial<WorkplaneShape> = uniformScale !== 1
-    ? {
-        ...(scaledSlopePatch(shape, { x: scaleX, z: scaleZ, height: uniformScale }) ?? {}),
-        ...(isParametricHouseRoof(shape) ? houseRoofScaledPatch(shape, scaleX, scaleZ, uniformScale) : {}),
-      }
-    : {};
+  const proportionalFollow = uniformScale !== 1 ? keptProportionsPatch(shape, scaleX, scaleZ, uniformScale) : {};
   if (shapeHasTaper(shape)) {
     const scaled = scaledHorizontalShapePatch(shape, scaleX, scaleZ);
     return patchWithUniformHeightScale(shape, {
@@ -1839,8 +1830,8 @@ export function resizeSelectionFromHandle(
     : resizeCenterFromAnchor(frame, transform.scaleAnchorPoint ?? resizeAnchorPointForFrame(frame, signs), centerSigns, nextX.size, nextZ.size);
 
   return [
-    ...scaleSelectionItems(frame, transform.items, nextX, nextZ, uniformScale, nextCenter, heightAnchor, step, maxSize, heightFollows),
-    ...scaleCompanions(frame, transform.companions, nextX, nextZ, uniformScale, nextCenter, heightAnchor, heightFollows),
+    ...scaleSelectionItems(frame, transform.items, nextX, nextZ, uniformScale, nextCenter, heightAnchor, step, maxSize, heightFollows, false, uniformScale !== 1),
+    ...scaleCompanions(frame, transform.companions, nextX, nextZ, uniformScale, nextCenter, heightAnchor, heightFollows, uniformScale !== 1),
   ];
 }
 
@@ -1854,8 +1845,9 @@ export function scaleCompanions(
   nextCenter: THREE.Vector3,
   heightAnchor: number,
   heightFollows?: (shape: WorkplaneShape) => boolean,
+  proportional?: boolean,
 ) {
-  return companions?.length ? scaleSelectionItems(frame, companions, nextX, nextZ, uniformScale, nextCenter, heightAnchor, 0, Infinity, heightFollows, Boolean(frame.singleShape && shapeIsTurned(frame.singleShape))) : [];
+  return companions?.length ? scaleSelectionItems(frame, companions, nextX, nextZ, uniformScale, nextCenter, heightAnchor, 0, Infinity, heightFollows, Boolean(frame.singleShape && shapeIsTurned(frame.singleShape)), proportional) : [];
 }
 
 /** The hidden bodies of a selection whose height is dragged. */
@@ -1889,7 +1881,9 @@ export function companionsOfLoneResize(transform: Pick<TransformDragState, "star
   const center = before.center.clone().addScaledVector(before.xAxis, moved.dot(before.xAxis)).addScaledVector(before.zAxis, moved.dot(before.zAxis));
   const nextX = along(before.xAxis, signs.x, before.width, after.width);
   const nextZ = along(before.zAxis, signs.z, before.depth, after.depth);
-  const patches = scaleCompanions(before, transform.companions, nextX, nextZ, upScale, center, heightAnchorY);
+  // On its own a corner leaves the height and a typed height the sides: where all three changed, the proportions were kept.
+  const proportional = [nextX.scale, nextZ.scale, upScale].every((scale) => Math.abs(Math.abs(scale) - 1) > 1e-6);
+  const patches = scaleCompanions(before, transform.companions, nextX, nextZ, upScale, center, heightAnchorY, undefined, proportional);
   if (Math.abs(before.yAxis.y) > 1 - 1e-6) return patches;
   // A leaning body grows along its leaning axes: the others go by their middles, for a bottom stands on no level there.
   return patches.map(({ id, patch }, index) => {
@@ -1929,6 +1923,8 @@ export function scaleSelectionItems(
   heightFollows?: (shape: WorkplaneShape) => boolean,
   /** The frame is that of one body and may be turned: a body that is not turned lies askew to it as well. */
   ownFrame = false,
+  /** The proportions are kept, though the grid may round width and depth a little apart: the measures inside a body follow. */
+  proportional = isUniformStretch(Math.abs(nextX.scale), Math.abs(nextZ.scale), uniformScale),
 ) {
   return items.map((item) => {
     const ownHeightStays = Boolean(heightFollows && !heightFollows(item.startShape));
@@ -1949,7 +1945,7 @@ export function scaleSelectionItems(
       return {
         id: item.id,
         // Turned, a text's thickness lies along another axis than the frame's height: its own is held.
-        patch: hingeScaledPatch(item.startShape, turnedItemScalePatch(item.startShape, frame, Math.abs(nextX.scale), Math.abs(nextZ.scale), uniformScale, nextItemCenter, heightAnchor, sized, ownHeightStays)),
+        patch: hingeScaledPatch(item.startShape, turnedItemScalePatch(item.startShape, frame, Math.abs(nextX.scale), Math.abs(nextZ.scale), uniformScale, nextItemCenter, heightAnchor, sized, ownHeightStays, undefined, proportional)),
       };
     }
     if (
@@ -1977,13 +1973,16 @@ export function scaleSelectionItems(
     const depth = sized(shapeDepth(item.startShape) * Math.abs(nextZ.scale));
     const actualScaleX = width / Math.max(MIN_SHAPE_SIZE, shapeWidth(item.startShape));
     const actualScaleZ = depth / Math.max(MIN_SHAPE_SIZE, shapeDepth(item.startShape));
-    // A GT2 pulley (Discussion #1319) takes its new size as teeth before a Shift scale sets its belt width from them.
-    const patch = pulleySizedPatch(item.startShape, {
+    const box: Partial<WorkplaneShape> = {
       ...scaledHorizontalShapePatch(item.startShape, actualScaleX, actualScaleZ),
+      ...(proportional && !ownHeightStays ? keptProportionsPatch(item.startShape, actualScaleX, actualScaleZ, itemUniformScale) : {}),
       x: nextItemCenter.x,
       z: nextItemCenter.z,
       elevation: cleanNearZero(nextItemCenter.y - item.startShape.height / 2, 0.0005),
-    });
+    };
+    // A GT2 pulley (Discussion #1319) takes its new size as teeth before a Shift scale sets its belt width from them.
+    // A shaped cylinder whose height is scaled below keeps its old one until then.
+    const patch = isParametricShapedCylinder(item.startShape) && Math.abs(itemUniformScale - 1) >= 1e-6 ? box : pulleySizedPatch(item.startShape, box);
     return {
       id: item.id,
       // From the shape the drag began with, not step by step on the shape as it is (a pin held at its least size would stay small).
@@ -2063,6 +2062,11 @@ export function snapResizeSides(
   return { shift, freeAxes, guides };
 }
 
+/** Whether a stretch is the same in all directions and changes something. */
+function isUniformStretch(scaleX: number, scaleZ: number, scaleHeight: number) {
+  return Math.abs(scaleX - scaleZ) < 1e-6 && Math.abs(scaleHeight - scaleX) < 1e-6 && Math.abs(scaleX - 1) > 1e-9;
+}
+
 /** The stretch across that makes an oval round: both measures as large as the pulled one becomes. */
 function scalesToRound(shape: WorkplaneShape, axis: "width" | "depth", scale: number): [number, number] {
   const diameter = (axis === "width" ? shapeWidth(shape) : shapeDepth(shape)) * scale;
@@ -2089,6 +2093,8 @@ export function turnedItemScalePatch(
   sized: (size: number) => number,
   ownHeightStays = false,
   round = keepsRoundFootprint(shape),
+  /** As for scaleSelectionItems; without it the stretch itself says so. */
+  proportional?: boolean,
 ): Partial<WorkplaneShape> {
   const turn = quaternionForShape(shape);
   const stretch = (own: THREE.Vector3) => {
@@ -2106,11 +2112,12 @@ export function turnedItemScalePatch(
     else widthScale = depthScale = widthLeads ? widthScale : depthScale;
   }
   const width = sized(shapeWidth(shape) * widthScale);
-  const proportional = Math.abs(widthScale - depthScale) < 1e-6 && Math.abs(widthScale - 1) > 1e-9;
-  const proportionalAll = proportional && Math.abs(heightScale - widthScale) < 1e-6;
+  const evenAcross = Math.abs(widthScale - depthScale) < 1e-6 && Math.abs(widthScale - 1) > 1e-9;
+  const proportionalAll = evenAcross && Math.abs(heightScale - widthScale) < 1e-6;
+  const innerFollow = !ownHeightStays && (proportional ?? proportionalAll);
   const depth = isParametricOpenGrid(shape)
     ? shapeDepth(shape)
-    : isParametricSkadisHolder(shape) && proportional
+    : isParametricSkadisHolder(shape) && evenAcross
       ? sized(skadisDepthForHolder(skadisHolderDepth(shapeDepth(shape), shape.skadisClearance) * depthScale, shape.skadisClearance))
       : sized(shapeDepth(shape) * depthScale);
   const height = Math.abs(heightScale - 1) < 1e-9 ? shape.height : sized(shape.height * heightScale);
@@ -2130,8 +2137,7 @@ export function turnedItemScalePatch(
     : pulleySizedPatch(shape, {
         ...scaledHorizontalShapePatch(shape, actualScaleX, actualScaleZ),
         ...(height !== shape.height ? { height, ...boxFrameHeightFollowerPatch(shape, height) } : {}),
-        ...(proportionalAll ? scaledSlopePatch(shape, { x: actualScaleX, z: actualScaleZ, height: actualScaleY }) ?? {} : {}),
-        ...(proportionalAll && isParametricHouseRoof(shape) ? houseRoofScaledPatch(shape, actualScaleX, actualScaleZ, actualScaleY) : {}),
+        ...(innerFollow ? keptProportionsPatch(shape, actualScaleX, actualScaleZ, actualScaleY) : {}),
         x: center.x,
         z: center.z,
         elevation: center.y - height / 2,

@@ -54,6 +54,31 @@ export function footprintFollowerPatch(shape: WorkplaneShape, scaleX: number, sc
   return patch;
 }
 
+/**
+ * The measures these bodies keep in millimetres inside their box, stretched with it: left as they were, a corrugated
+ * sheet at twice its size had twice as many waves and a profile bar thin walls. One list for Scale by percent and for
+ * every drag that keeps the proportions.
+ */
+export function innerMeasuresScaledPatch(shape: WorkplaneShape, scaleX: number, scaleZ = scaleX, scaleHeight = scaleX): Partial<WorkplaneShape> {
+  // A house roof's overhang and edge grow with it, so it keeps its pitch (Discussion #2924).
+  if (shape.kind === "houseRoof") return houseRoofScaledPatch(shape, scaleX, scaleZ, scaleHeight);
+  // A shaped cylinder's bulges, rims and wall grow with it (Discussion #3065).
+  if (shape.kind === "shapedCylinder") return shapedScaledPatch(shape, scaleX, scaleZ, scaleHeight);
+  if (shape.kind === "arrow") return arrowScaledPatch(shape, scaleX, scaleZ);
+  if (shape.kind === "profileBar") return profileBarScaledPatch(shape, scaleX, scaleHeight);
+  if (shape.kind === "corrugatedSheet") return corrugatedScaledPatch({ ...shape, width: shapeWidth(shape) }, scaleX, scaleHeight);
+  return {};
+}
+
+/** What follows beside its box when a body built from its settings is dragged or typed larger with its proportions kept. */
+export function keptProportionsPatch(shape: WorkplaneShape, scaleX: number, scaleZ = scaleX, scaleHeight = scaleX): Partial<WorkplaneShape> {
+  const plain = !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+  return {
+    ...(scaledSlopePatch(shape, { x: scaleX, z: scaleZ, height: scaleHeight }) ?? {}),
+    ...(plain ? innerMeasuresScaledPatch(shape, scaleX, scaleZ, scaleHeight) : {}),
+  };
+}
+
 /** The footprint fields that change when a body is stretched sideways - the same the handles change. */
 export function scaledHorizontalShapePatch(shape: WorkplaneShape, scaleX: number, scaleZ: number): Partial<WorkplaneShape> {
   const width = Math.max(MIN_SIZE, shapeWidth(shape) * scaleX);
@@ -265,13 +290,7 @@ export function scaleShapesByPercent(
           ...scaledHorizontalShapePatch(shape, factor, depthFactor),
           ...((shape.kind === "box" || shape.kind === "roundedBox") && shape.boxFrame && shape.boxFrameZ ? { boxFrameZ: shape.boxFrameZ * factor } : {}),
           ...(scaledSlopePatch(shape, { x: factor, z: factor, height: factor }) ?? {}),
-          // A house roof's overhang and edge grow with it, so it keeps its pitch (Discussion #2924).
-          ...(shape.kind === "houseRoof" ? houseRoofScaledPatch(shape, factor) : {}),
-          // A shaped cylinder's bulges, rims and wall grow with it (Discussion #3065).
-          ...(shape.kind === "shapedCylinder" ? shapedScaledPatch(shape, factor) : {}),
-          ...(shape.kind === "arrow" ? arrowScaledPatch(shape, factor, factor) : {}),
-          ...(shape.kind === "profileBar" ? profileBarScaledPatch(shape, factor, factor) : {}),
-          ...(shape.kind === "corrugatedSheet" ? corrugatedScaledPatch({ ...shape, width: shapeWidth(shape) }, factor, factor) : {}),
+          ...innerMeasuresScaledPatch(shape, factor),
           height,
           x: cleanNearZero(next.x, 0.0005),
           z: cleanNearZero(next.z, 0.0005),
