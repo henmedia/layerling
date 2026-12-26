@@ -90,7 +90,7 @@ Ayrıntılar: [Yedekleme ve aktarma](chapter:files-and-saving#backing-up-and-pas
 
 ### İndirilecek bir uygulama var mı?
 
-layerling tarayıcıdan yüklenir: ardından kendi simgesine ve penceresine sahip olur ve ağ olmadan başlar. İndirilecek bir yükleyici yoktur ve Windows, macOS, iOS, iPadOS, Linux veya başka herhangi bir sistem için de olmayacaktır: tarayıcı sürümü neredeyse her platformda zaten çalışır; her sistem için ayrı bir sürümün her güncellemede yeniden derlenmesi gerekir ve maliyetlidir, ayrıca Apple aygıtları için uygulamalar yalnızca Apple donanımında derlenebilir. Bu tür sürümler performans, güvenlik veya başka herhangi bir konuda avantaj sağlamaz; aksine ekstra yük getirir, çünkü her birinin kendi web sunucusunu içermesi gerekir. Orijinali yalnızca layerling.com adresindedir. **Başka herhangi bir siteden herhangi bir sistem için "layerling" yükleyicisi indirmeyin veya çalıştırmayın:** layerling'den gelmez ve kötü amaçlı yazılım içerebilir. Güvende olmak için layerling'i her zaman yalnızca layerling.com adresinden edinin. Kendi kopyanızı çalıştırmak için Windows için hızlı başlatma ve bir Docker imajı mevcuttur.
+layerling tarayıcıdan yüklenir: ardından kendi simgesine ve penceresine sahip olur ve ağ olmadan başlar. İndirilecek bir yükleyici yoktur ve Windows, macOS, iOS, iPadOS, Linux veya başka herhangi bir sistem için de olmayacaktır: tarayıcı sürümü neredeyse her platformda zaten çalışır; her sistem için ayrı bir sürümün her güncellemede yeniden derlenmesi gerekir ve maliyetlidir, ayrıca Apple aygıtları için uygulamalar yalnızca Apple donanımında derlenebilir. Bu tür sürümler performans, güvenlik veya başka herhangi bir konuda avantaj sağlamaz; aksine ekstra yük getirir, çünkü her birinin kendi web sunucusunu içermesi gerekir. Orijinali yalnızca layerling.com adresindedir. **Başka herhangi bir siteden herhangi bir sistem için "layerling" yükleyicisi indirmeyin veya çalıştırmayın:** layerling'den gelmez ve kötü amaçlı yazılım içerebilir. Güvende olmak için layerling'i her zaman yalnızca layerling.com adresinden edinin. Kendi kopyanızı çalıştırmak için Windows için hızlı başlatma, Mac için hızlı başlatma ve bir Docker imajı mevcuttur.
 
 Ayrıntılar: [Uygulama olarak yükleme](chapter:offline-and-install#installing-as-an-app) ve [Kendiniz çalıştırma](chapter:offline-and-install#running-it-yourself)
 
@@ -314,7 +314,7 @@ Daha fazla bilgi: [Yüzeyleri silme](chapter:edges-and-hollowing#deleting-faces)
 
 ### Bir kutunun veya plakanın köşelerini nasıl yuvarlarım?
 
-Yeni bir parça için {{ui:shape.box}} yerine {{ui:library.section.basic}} bölümünden {{ui:shape.roundedBox}} şeklini alın. Özelliklerindeki {{ui:prop.cornerFillet}} veya model üzerindeki nokta, dört dikey köşenin yarıçapını ayarlar ve boyutu değiştirdiğinizde köşeler yuvarlak kalır. {{ui:prop.topBottomFillet}} üst ve alt kenarları da yuvarlar; düz bir plaka için 0'da bırakın. Halihazırda var olan bir gövdede onu seçin, {{ui:editor.tool.fillet}} ve ardından {{ui:edge.verticalEdges}} üzerine tıklayın, boyutu ayarlayın ve {{ui:edge.apply}} düğmesine tıklayın.
+Yeni bir parça için {{ui:library.section.basic}} bölümünden {{ui:shape.roundedBox}} şeklini veya yuvarlattığınız anda ona dönüşen bir {{ui:shape.box}} şeklini alın. Özelliklerindeki {{ui:prop.cornerFillet}} veya model üzerindeki nokta, dört dikey köşenin yarıçapını ayarlar ve boyutu değiştirdiğinizde köşeler yuvarlak kalır. {{ui:prop.topBottomFillet}} üst ve alt kenarları da yuvarlar; düz bir plaka için 0'da bırakın. Halihazırda var olan bir gövdede onu seçin, {{ui:editor.tool.fillet}} ve ardından {{ui:edge.verticalEdges}} üzerine tıklayın, boyutu ayarlayın ve {{ui:edge.apply}} düğmesine tıklayın.
 
 Daha fazla bilgi: [Kenarlara pah kırma ve yuvarlatma](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
@@ -446,7 +446,7 @@ Daha fazla bilgi: [Çoğaltmalar: sıra ve daire](chapter:select-and-arrange#pat
 
 ### Bölmede hangi yarının pimleri alacağını nasıl seçerim?
 
-{{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} ve {{ui:split.connectors.dovetail}} ile pimler, dudak veya dil her zaman kesim düzleminin okunun arkasındaki yarıda (eksi yarıda), delikler, oyuk veya oluk ise okun gösterdiği yarıda (artı yarıda) yer alır. {{ui:split.title}} penceresinde {{ui:split.swapSides}} düğmesine tıklayarak düzlemi yerinde 180° çevirin — kesim kaymadan iki yarı rollerini değiştirir. Kırlangıç kuyruğu, eksi yarının artı yarıdan daha çok oluğa yer verdiği bir kesimde, örneğin kesimin yalnızca bir yanında kalınlaştırılmış bir parçada, rolleri kendiliğinden değiştirir; böylece her kesim dillerini korur.
+{{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} ve {{ui:split.connectors.snaps}} ile pimler, dudak, dil veya kanatçıklar her zaman kesim düzleminin okunun arkasındaki yarıda (eksi yarıda), delikler, oyuk, oluk veya yarık ise okun gösterdiği yarıda (artı yarıda) yer alır. {{ui:split.title}} penceresinde {{ui:split.swapSides}} düğmesine tıklayarak düzlemi yerinde 180° çevirin — kesim kaymadan iki yarı rollerini değiştirir. Kırlangıç kuyruğu, eksi yarının artı yarıdan daha çok oluğa yer verdiği bir kesimde, örneğin kesimin yalnızca bir yanında kalınlaştırılmış bir parçada, rolleri kendiliğinden değiştirir; böylece her kesim dillerini korur.
 
 Ayrıntılar: [Bölme](chapter:solids-and-holes#boelme)
 
@@ -496,7 +496,7 @@ Daha fazla bilgi: [Dışa aktarma](chapter:files-and-saving#exporting)
 
 ### 3MF dosyam dilimleyicide tek plakada açılıyor. Her parça için bir plakayı nasıl alırım?
 
-layerling'in 3MF dosyası kendi plakalarını taşımaz: Bambu Studio ve OrcaSlicer bir 3MF'teki plakaları yalnızca proje ayarlarıyla birlikte okur, bu ayarlar da kendi yazıcı, filament ve işlem profillerinizin yerine geçeceği için dışa aktarma bunları dosyaya koymaz. Dosyayı açtıktan sonra dilimleyicide **Arrange** (A) tuşuna basın: tablanın çoğunu kaplayan parçalar plaka başına bir tane yerleşir. Ya da dışa aktarırken {{ui:export.plates}} altında {{ui:export.platesEach}} seçeneğini seçin: plaka başına bir 3MF içeren bir ZIP alırsınız.
+layerling'in 3MF dosyası kendi plakalarını taşımaz: Bambu Studio ve OrcaSlicer bir 3MF'teki plakaları yalnızca proje ayarlarıyla birlikte okur, bu ayarlar da kendi yazıcı, filament ve işlem profillerinizin yerine geçeceği için dışa aktarma bunları dosyaya koymaz. Dosyayı açtıktan sonra dilimleyicide **Arrange** (A) tuşuna basın: tablanın çoğunu kaplayan parçalar plaka başına bir tane yerleşir. Ya da dışa aktarırken {{ui:export.plates}} altında {{ui:export.platesEach}} seçeneğini seçin: tabla başına bir 3MF içeren bir ZIP ya da {{ui:export.saveToShared}} ile sunucu klasöründe ayrı dosyalar alırsınız.
 
 Daha fazla bilgi: [Dışa aktarma](chapter:files-and-saving#exporting)
 

@@ -329,7 +329,7 @@ Düğme, pencereyi açarken konturu da etkinleştirir, bu yüzden işaret zaten 
 - **Açık bir çizgi**, çizgi üzerinde ortalanmış bir şeride dönüşür. {{ui:sketch.strokeCap}} uçların nasıl görüneceğini ayarlar: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (genişliğin yarısı kadar daha uzun) veya {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} her ikisi için de geçerlidir: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} veya {{ui:sketch.strokeJoin.bevel}}.
 
-Eskiz, çizilen çizgiyi korur. Tekrar açtığınızda çizgiyi ve konturu değiştirmeye devam edebilirsiniz; kutunun işaretini kaldırdığınızda yeniden alan oluşturulur. Bunun için eğriler kısa düz parçalara bölünür.
+Eskiz, çizilen çizgiyi korur. Tekrar açtığınızda çizgiyi ve konturu değiştirmeye devam edebilirsiniz; kutunun işaretini kaldırdığınızda yeniden alan oluşturulur. Kapalı bir dış hatta eğriler normalde gerçek eğri olarak kalır; açık bir çizgide, pahlı köşelerde veya döndürmede kısa düz parçalara bölünür.
 
 Döndürmede kontur ince bir duvar oluşturur: Bir vazonun veya kupanın duvarını eksenin soluna **tek bir açık çizgi** olarak çizin, {{ui:sketch.stroke}} seçeneğini işaretleyip genişliği ayarlayın; döndürme işlemi o şeridi döndürür. Eksenin diğer tarafına taşan kısım eksenden kesilir.
 

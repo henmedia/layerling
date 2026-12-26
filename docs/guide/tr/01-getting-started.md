@@ -11,7 +11,7 @@ layerling, doğrudan tarayıcınızda çalışan bir 3D baskı tasarım program�
 
 [layerling.com](https://layerling.com/) adresini açın. Başlangıç sayfasında {{ui:dashboard.createDesign}} öğesine tıklayın. Düzenleyici, her şeyin üzerinde şekillendiği ızgaralı boş bir çalışma düzlemiyle açılır.
 
-Üzerinde çalışmaya devam edeceğiniz bir dosyanız zaten varsa {{ui:dashboard.importGeometry}} seçeneğini kullanın. Bu seçenek hem layerling tasarımları (`.lyl`) hem de STL, OBJ, 3MF, STEP veya SVG dosyaları için çalışır. Dosyayı dosya yöneticisinden başlangıç sayfasına sürükleyip bırakabilirsiniz.
+Üzerinde çalışmaya devam edeceğiniz bir dosyanız zaten varsa {{ui:dashboard.importGeometry}} seçeneğini kullanın. Bu seçenek hem layerling tasarımları (`.lyl`) hem de STL, OBJ, 3MF, STEP, SVG, DXF, PNG veya JPG dosyaları için çalışır. Dosyayı dosya yöneticisinden başlangıç sayfasına sürükleyip bırakabilirsiniz.
 
 Tüm tasarımlarınız daha sonra bir önizleme resmiyle başlangıç sayfasında görünür. Tarayıcınızın depolama alanında saklanır ve her değişiklikten sonra otomatik olarak kaydedilirler; bu yüzden bir kaydet düğmesi yoktur. **layerling, tarayıcıda saklanan tasarımlar için hiçbir sorumluluk kabul etmez.** Tarayıcı çökebilir veya bir tarayıcı güncellemesi sorunlara yol açabilir; bu nedenle tasarımlarınızı zaman zaman başlangıç sayfasındaki {{ui:dashboard.backupAll}} ile yedekleyin ya da dosya olarak kaydedin. Bir yedek {{ui:dashboard.restoreBackup}} ile geri yüklenir. Tasarımları bir dosyaya nasıl paketleyeceğiniz ve başkalarına nasıl aktaracağınız [Dosyalar ve kaydetme](chapter:files-and-saving) bölümünde anlatılmıştır. Bir hatırlatıcı isterseniz ayarlardan (başlık satırındaki dişli çark simgesi) {{ui:workspace.confirmTabClose}} seçeneğini açın: tarayıcı, açık bir tasarım içeren sekme kapatılmadan veya yeniden yüklenmeden önce size sorar. Bu ayar bu tarayıcıdaki her tasarım için geçerlidir.
 
@@ -62,7 +62,7 @@ Tasarımın adı ({{ui:confirm.projectName}}) en üstte yer alır. Üzerine tık
 
 ### Görünürlük seçenekleri
 
-Göz simgesinin yanındaki ok olan {{ui:editor.visibilityOptions}}, neleri gösterebileceğinizi veya gizleyebileceğinizi içerir: nesne listesi, gizlediğiniz her şey, notlar ve baskının sarkma bölgeleri. Ayrıntılar için bkz. [Seçme ve düzenleme](chapter:select-and-arrange).
+Göz simgesinin yanındaki ok olan {{ui:editor.visibilityOptions}}, neleri gösterebileceğinizi veya gizleyebileceğinizi içerir: nesne listesi, gizlediğiniz her şey, seçim dışındaki her şey ({{ui:contextMenu.hideOthers}}), notlar ve baskının sarkma bölgeleri. Ayrıntılar için bkz. [Seçme ve düzenleme](chapter:select-and-arrange).
 
 ### Seçileni gizle
 
@@ -86,7 +86,7 @@ Göz simgesinin yanındaki ok olan {{ui:editor.visibilityOptions}}, neleri göst
 
 ### Alt bilgi
 
-Pencerenin en altında: {{ui:dashboard.sponsor}} projeyi destekleyebileceğiniz sayfaya götürür; {{ui:dashboard.userGuide}} bu kılavuzu açar; {{ui:dashboard.forum}} sorular, fikirler ve hata bildirimleri için ayrılan yere (GitHub üzerindeki tartışmalar, Almancada drucktipps3d forumu) götürür; {{ui:editor.bugReport}} hata bildirimi için bir ZIP dosyası oluşturur; {{ui:dashboard.projectOnGitHub}} GitHub üzerindeki projeye yönlendirir ve sürüm numarası sürüm notlarını açar. Künye ve gizlilik politikası bağlantıları, kullandığınız layerling kopyasını kim çalıştırıyorsa ona aittir. Başlangıç sayfasında {{ui:dashboard.shortcutsLink}} klavye kısayolları listesini açar; künye ve gizlilik politikası altındaki küçük satırda, marka notunun yanındadır.
+Pencerenin en altında: {{ui:dashboard.sponsor}} projeyi destekleyebileceğiniz sayfaya götürür; {{ui:dashboard.userGuide}} bu kılavuzu açar; {{ui:dashboard.faq}} sık sorulan sorular sayfasını açar; {{ui:dashboard.forum}} sorular, fikirler ve hata bildirimleri için ayrılan yere (GitHub üzerindeki tartışmalar, Almancada drucktipps3d forumu) götürür; **Facebook** oradaki kullanıcı grubuna götürür; {{ui:editor.bugReport}} hata bildirimi için bir ZIP dosyası oluşturur; **GitHub** GitHub üzerindeki projeye yönlendirir ve sürüm numarası sürüm notlarını açar. Künye ve gizlilik politikası bağlantıları, kullandığınız layerling kopyasını kim çalıştırıyorsa ona aittir. Başlangıç sayfasında {{ui:dashboard.shortcutsLink}} klavye kısayolları listesini açar; künye ve gizlilik politikası altındaki küçük satırda, marka notunun yanındadır.
 
 ### Odak modu
 
