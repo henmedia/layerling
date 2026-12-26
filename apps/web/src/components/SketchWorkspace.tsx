@@ -57,7 +57,7 @@ import { pickTouchTarget, type TouchCandidate } from "@/lib/sketchTouch";
 import { isSketchPrimitive, sketchPrimitiveGeometry, sketchPrimitiveStartSize, type SketchPrimitive, type SketchPrimitiveOptions } from "@/lib/sketchPrimitives";
 import { groupedContentRanges, meshForShape } from "@/lib/editorMeshCore";
 import { isParametricShapedCylinder, shapedCylinderPlan, shapedOutlineIsRound } from "@/lib/shapedCylinder";
-import { keepsRoundFootprint, mirrorSign, resizedImportedMeshPositions, shapeLocalOffset } from "@/lib/workplaneShapes";
+import { keepsRoundFootprint, mirrorSign, resizedImportedMeshPositions, shapeDepth, shapeLocalOffset, shapeWidth } from "@/lib/workplaneShapes";
 import { tubeProfilesOf } from "@/lib/tubeProfile";
 import { loadedManifoldRuntime, manifoldRevision, onManifoldReady, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { meshTopSilhouette, silhouettePath, type SilhouetteLoop } from "@/lib/meshSilhouette";
@@ -553,8 +553,8 @@ export function referenceShapeTurn(shape: Pick<WorkplaneShape, "rotation">) {
 function shapedOutlinesFromAbove(shape: WorkplaneShape) {
   if (!isParametricShapedCylinder(shape)) return null;
   if ([shape.rotationX ?? 0, shape.rotationZ ?? 0].some((degrees) => Math.abs(Math.sin((degrees * Math.PI) / 180)) > 1e-6)) return null;
-  const { outer, opening } = shapedCylinderPlan({ width: shape.width, depth: shape.depth, height: shape.height }, shape);
-  return (opening ? [outer, opening] : [outer]).map((loop) => loop.map((p) => {
+  const { outer, opening } = shapedCylinderPlan({ width: shapeWidth(shape), depth: shapeDepth(shape), height: shape.height }, shape);
+  return (opening ? [outer, [...opening].reverse()] : [outer]).map((loop) => loop.map((p) => {
     const { x, z } = shapeLocalOffset(shape, p.x, p.z);
     return { x: shape.x + x, z: shape.z + z };
   }));
@@ -565,7 +565,11 @@ function isRoundReference(shape: WorkplaneShape) {
   // with its corners to snap to (Antigravity, round 34).
   if (shape.kind === "tube" || shape.kind === "ring") return tubeProfilesOf(shape).profile === "round";
   if (shape.kind === "egg") return keepsRoundFootprint(shape);
-  if (shape.kind === "shapedCylinder") return shapedOutlineIsRound(shape) && shapedOutlinesFromAbove(shape)?.length === 1;
+  if (shape.kind === "shapedCylinder") {
+    return shapedOutlineIsRound(shape)
+      && (Math.abs(shapeWidth(shape) - shapeDepth(shape)) < 1e-6 || Math.cos(((shape.rotationX ?? 0) * Math.PI) / 180) > 0)
+      && shapedOutlinesFromAbove(shape)?.length === 1;
+  }
   return ["cylinder", "sphere", "cone", "torus", "halfSphere", "head"].includes(shape.kind);
 }
 
