@@ -6058,7 +6058,10 @@ function getShapePropertiesWithAppLimits(
           label: t("prop.loftSection"),
           value: String(index),
           options: middles.map((_entry, k) => ({ value: String(k), label: t("loft.sectionNumber", { n: k + 1 }) })),
-          onChange: (value) => view.setLoftSection(Number(value)),
+          onChange: (value) => {
+            commitFocusedField();
+            view.setLoftSection(Number(value));
+          },
         },
         { type: "select", id: "loftSectionOutline", label: t("prop.loftSectionOutline"), value: middle.outline, options: outlines, onChange: (value) => setMiddle({ outline: normalizeLoftOutline(value) }) },
         ...(() => {
@@ -6069,16 +6072,16 @@ function getShapePropertiesWithAppLimits(
           const range = loftMiddleRange(middles, index);
           const lowest = index > 0 ? Math.floor((effB + range.min * transH) * 100) / 100 : Math.round((effB + 0.1) * 100) / 100;
           const highest = index < middles.length - 1 ? Math.ceil((effB + range.max * transH) * 100) / 100 : Math.max(effB + 0.2, Math.round((effB + transH - 0.1) * 100) / 100);
-          return [{ id: "loftSectionHeight", label: t("prop.loftSectionHeight"), value: Math.round((effB + middle.at * transH) * 100) / 100, min: lowest, max: Math.max(lowest, highest), step: 0.5, hint: t("loft.sectionHeightHint"), onChange: (value: number) => setMiddle({ at: clamp((value - effB) / transH, range.min, range.max) }) }];
+          return [{ id: "loftSectionHeight", target: `section ${index}`, label: t("prop.loftSectionHeight"), value: Math.round((effB + middle.at * transH) * 100) / 100, min: lowest, max: Math.max(lowest, highest), step: 0.5, hint: t("loft.sectionHeightHint"), onChange: (value: number) => setMiddle({ at: clamp((value - effB) / transH, range.min, range.max) }) }];
         })(),
-        { id: "loftSectionWidth", label: t("prop.loftSectionWidth"), value: middle.width, min: MIN_LOFT_SIZE, max: 300, onChange: (value) => setMiddle({ width: value }) },
-        { id: "loftSectionDepth", label: t("prop.loftSectionDepth"), value: middle.depth, min: MIN_LOFT_SIZE, max: 300, typedMax: POSITION_TYPED_LIMIT, onChange: (value) => setMiddle({ depth: value }) },
+        { id: "loftSectionWidth", target: `section ${index}`, label: t("prop.loftSectionWidth"), value: middle.width, min: MIN_LOFT_SIZE, max: 300, onChange: (value) => setMiddle({ width: value }) },
+        { id: "loftSectionDepth", target: `section ${index}`, label: t("prop.loftSectionDepth"), value: middle.depth, min: MIN_LOFT_SIZE, max: 300, typedMax: POSITION_TYPED_LIMIT, onChange: (value) => setMiddle({ depth: value }) },
       );
-      if (middle.outline === "rectangle") sectionRows.push({ id: "loftSectionCorner", label: t("prop.loftSectionCorner"), value: middle.corner, min: 0, max: Math.max(0.1, Math.min(middle.width, middle.depth) / 2), step: 0.1, onChange: (value) => setMiddle({ corner: value }) });
-      if (middle.outline === "polygon") sectionRows.push({ id: "loftSectionSides", label: t("prop.loftSectionSides"), value: middle.sides, min: MIN_LOFT_SIDES, max: MAX_LOFT_SIDES, step: 1, onChange: (value) => setMiddle({ sides: value }) });
+      if (middle.outline === "rectangle") sectionRows.push({ id: "loftSectionCorner", target: `section ${index}`, label: t("prop.loftSectionCorner"), value: middle.corner, min: 0, max: Math.max(0.1, Math.min(middle.width, middle.depth) / 2), step: 0.1, onChange: (value) => setMiddle({ corner: value }) });
+      if (middle.outline === "polygon") sectionRows.push({ id: "loftSectionSides", target: `section ${index}`, label: t("prop.loftSectionSides"), value: middle.sides, min: MIN_LOFT_SIDES, max: MAX_LOFT_SIDES, step: 1, onChange: (value) => setMiddle({ sides: value }) });
       sectionRows.push(
-        { id: "loftSectionOffsetX", label: t("prop.loftSectionOffsetX"), value: middle.offsetX, min: -150, max: 150, step: 0.5, onChange: (value) => setMiddle({ offsetX: value }) },
-        { id: "loftSectionOffsetZ", label: t("prop.loftSectionOffsetZ"), value: middle.offsetZ, min: -150, max: 150, step: 0.5, onChange: (value) => setMiddle({ offsetZ: value }) },
+        { id: "loftSectionOffsetX", target: `section ${index}`, label: t("prop.loftSectionOffsetX"), value: middle.offsetX, min: -150, max: 150, step: 0.5, onChange: (value) => setMiddle({ offsetX: value }) },
+        { id: "loftSectionOffsetZ", target: `section ${index}`, label: t("prop.loftSectionOffsetZ"), value: middle.offsetZ, min: -150, max: 150, step: 0.5, onChange: (value) => setMiddle({ offsetZ: value }) },
       );
     }
     const turns: ShapePropertyConfig[] = middles.length ? [] : [
@@ -15747,10 +15750,14 @@ function BentTubeSegmentsCard({
       label: t("prop.bentTubeSegment"),
       value: String(index),
       options: segments.map((_entry, position) => ({ value: String(position), label: t("bentTube.segmentNumber", { number: position + 1 }) })),
-      onChange: (value) => setSelected(Number(value)),
+      onChange: (value) => {
+        commitFocusedField();
+        setSelected(Number(value));
+      },
     },
     {
       id: "bentTubeSegmentLength",
+      target: `segment ${index}`,
       label: t("prop.bentTubeSegmentLength"),
       value: segment.length,
       min: 0,
@@ -15760,6 +15767,7 @@ function BentTubeSegmentsCard({
     },
     {
       id: "bentTubeBendAngle",
+      target: `segment ${index}`,
       label: t("prop.bentTubeBendAngle"),
       value: segment.bendAngle,
       min: -MAX_BENT_TUBE_BEND_ANGLE,
@@ -15769,6 +15777,7 @@ function BentTubeSegmentsCard({
     },
     {
       id: "bentTubeBendRadius",
+      target: `segment ${index}`,
       label: t("prop.bentTubeBendRadius"),
       value: segment.bendRadius,
       min: minRadius,
@@ -15778,6 +15787,7 @@ function BentTubeSegmentsCard({
     },
     {
       id: "bentTubeRoll",
+      target: `segment ${index}`,
       label: t("prop.bentTubeRoll"),
       value: segment.roll,
       min: -MAX_BENT_TUBE_ROLL,
@@ -15819,6 +15829,7 @@ function BentTubeSegmentsCard({
               className="inspector-action-button"
               type="button"
               disabled={locked || segments.length >= MAX_BENT_TUBE_SEGMENTS}
+              onPointerDown={commitFocusedField}
               onClick={() => {
                 const added = { length: 20, bendAngle: 0, bendRadius: segment.bendRadius, roll: 0 };
                 writeSegments([...segments.slice(0, index + 1), added, ...segments.slice(index + 1)]);
@@ -15831,6 +15842,7 @@ function BentTubeSegmentsCard({
               className="inspector-action-button"
               type="button"
               disabled={locked || segments.length <= 1}
+              onPointerDown={commitFocusedField}
               onClick={() => {
                 writeSegments(segments.filter((_entry, position) => position !== index));
                 setSelected(Math.max(0, index - 1));
@@ -15844,6 +15856,15 @@ function BentTubeSegmentsCard({
       ) : null}
     </div>
   );
+}
+
+/**
+ * Safari gives a list or a button no focus: a number still in its field is taken over while the rows are still those of the
+ * part it was typed for.
+ */
+function commitFocusedField() {
+  const active = document.activeElement;
+  if (active instanceof HTMLElement && isTypingTarget(active) && !isNonTextControl(active)) active.blur();
 }
 
 /** Where a compartment label sits along its side: towards -x on a back or front side, towards the back on a left or right one. */

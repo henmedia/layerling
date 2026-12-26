@@ -338,3 +338,37 @@ describe("audit gp35-38: a small measure field switched off while the focus is i
     expect(input().value).toBe("12");
   });
 });
+
+describe("audit gp35-38: a number still in its field belongs to the part it was typed for", () => {
+  // Safari gives a list or a button no focus, so the field is not left when the next part is chosen.
+  it("of a bent tube's segments", () => {
+    open(make("bentTube"));
+    expect(latest.bentTubeSegments!.length).toBeGreaterThan(1);
+    const second = latest.bentTubeSegments![1].length;
+    write("bentTubeSegmentLength", "33");
+    choose("1", "Segment");
+    act(() => (document.activeElement as HTMLElement | null)?.blur?.());
+    expect(latest.bentTubeSegments!.slice(0, 2).map((entry) => entry.length)).toEqual([33, second]);
+  });
+
+  it("of a bent tube when a segment is added", () => {
+    open(make("bentTube"));
+    const count = latest.bentTubeSegments!.length;
+    write("bentTubeSegmentLength", "33");
+    const add = host!.querySelector<HTMLButtonElement>(".bent-tube-segment-actions button")!;
+    act(() => { add.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true })); });
+    act(() => add.click());
+    act(() => (document.activeElement as HTMLElement | null)?.blur?.());
+    expect(latest.bentTubeSegments!.length).toBe(count + 1);
+    expect(latest.bentTubeSegments!.slice(0, 2).map((entry) => entry.length)).toEqual([33, 20]);
+  });
+
+  it("of a transition's sections", () => {
+    const section = (at: number, width: number) => ({ at, outline: "round" as const, width, depth: width, corner: 0, sides: 6, offsetX: 0, offsetZ: 0 });
+    open(make("loft", {}, { loftSections: [section(0.25, 12), section(0.5, 30)] }));
+    write("loftSectionWidth", "14");
+    choose("1", "Section");
+    act(() => (document.activeElement as HTMLElement | null)?.blur?.());
+    expect(latest.loftSections!.map((entry) => entry.width)).toEqual([14, 30]);
+  });
+});
