@@ -256,3 +256,41 @@ describe("audit gp35-38: a name tag's cable", () => {
     expect(["nameTagCableDiameter", "nameTagCableGrip"].map(inspector.propertyUsesLengthUnit)).toEqual([true, true]);
   });
 });
+
+describe("audit gp35-38: a reset arrow changes the value or is not there", () => {
+  const press = (id: string) => {
+    const arrow = host!.querySelector<HTMLElement>(`[data-property="${id}"] .property-reset`);
+    if (arrow) act(() => arrow.click());
+    return Boolean(arrow);
+  };
+
+  it("where the default has no room in this part", () => {
+    for (const [start, id] of [
+      [() => make("arrow", {}, { width: 12, depth: 8, arrowHead: 3 }), "arrowHead"],
+      [() => make("dovetail", {}, { width: 12 }), "dovetailNeckWidth"],
+      [() => make("crescent", {}, { width: 6, depth: 6 }), "crescentThickness"],
+      [() => make("torus", {}, { width: 6, depth: 6 }), "torusTube"],
+    ] as Array<[() => WorkplaneShape, string]>) {
+      open(start());
+      press(id);
+      expect([id, arrows().includes(id)]).toEqual([id, false]);
+    }
+  });
+
+  it("where the size list only says custom", () => {
+    for (const [start, size] of [[() => make("polygon", { sides: 6 }), "M4"], [() => make("counterbore"), "M8"]] as Array<[() => WorkplaneShape, string]>) {
+      open(start());
+      choose(size);
+      const list = [...host!.querySelectorAll<HTMLSelectElement>("label.select-property select")].find((entry) => entry.value === size)!;
+      expect(list.closest("label")!.querySelector(".property-reset")).toBeNull();
+    }
+  });
+
+  it("a changed value with room for the default still goes back to it", () => {
+    const fresh = make("dovetail");
+    open(fresh);
+    type("dovetailNeckWidth", "17");
+    expect(press("dovetailNeckWidth")).toBe(true);
+    expect(latest.dovetailNeckWidth).toBe(fresh.dovetailNeckWidth);
+  });
+});

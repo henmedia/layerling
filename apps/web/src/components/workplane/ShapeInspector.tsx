@@ -14,7 +14,7 @@ import { useInspectorCard } from "@/lib/inspectorCards";
 import { Info, Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, CopyCheck, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
 import { transparencySetting } from "@/lib/selectionTransparency";
 import { firstInnerShapeLocked, groupHeld, holdsShapeLock } from "@/lib/shapeLock";
-import { allowsTypedAboveSliderMax, selectionSizeFields, selectionTakesSizes } from "@/lib/selectionSizes";
+import { allowsTypedAboveSliderMax, selectionSizeFields, selectionTakesSizes, typedSizeCeiling } from "@/lib/selectionSizes";
 import { createPortal } from "react-dom";
 import { leaveFieldForDrag } from "@/lib/blurActiveTextField";
 import { boltPinDiameter, boltSplitFits } from "@/lib/boltSplit";
@@ -3325,6 +3325,7 @@ function getShapePropertiesWithAppLimits(
         value: settings.innerDiameter,
         min: 0,
         max: Math.max(0.2, width - 0.2),
+        typedMax: Math.max(0.2, width - 0.2),
         step: 0.1,
         onChange: (value) => {
           const innerDiameter = normalizeSectorInnerDiameter(value, width);
@@ -3383,6 +3384,7 @@ function getShapePropertiesWithAppLimits(
         value: crescentThickness,
         min: minThickness,
         max: maxThickness,
+        typedMax: maxThickness,
         step: 0.1,
         onChange: (value) => onUpdate({ crescentThickness: normalizeCrescentThickness(value, width) }),
       },
@@ -6390,6 +6392,7 @@ function getShapePropertiesWithAppLimits(
         value: neck,
         min: minDovetailNeckWidth(width),
         max: maxDovetailNeckWidth(width),
+        typedMax: maxDovetailNeckWidth(width),
         step: 0.1,
         onChange: (value) => onUpdate({ dovetailNeckWidth: normalizeDovetailNeckWidth(value, width) }),
       },
@@ -7308,6 +7311,7 @@ function getShapePropertiesWithAppLimits(
           min: 0.2,
           // With the wall kept the outer diameter grows along, so the slider's end must not move with it.
           max: innerKeepsWall ? 160 : Math.max(0.2, width - 1),
+          typedMax: innerKeepsWall ? undefined : Math.max(0.2, width - 1),
           onChange: (value) => typeMeasure("inner", value),
         },
         { id: "thickness", label: t("prop.bentTubeWall"), value: wall, min: 0.5, max: 20, onChange: (value) => typeMeasure("wall", value) },
@@ -7326,6 +7330,7 @@ function getShapePropertiesWithAppLimits(
           value: Math.max(0.2, width - 2 * Math.min(wall, wallLimit)),
           min: 0.2,
           max: Math.max(0.2, width - 1),
+          typedMax: Math.max(0.2, width - 1),
           onChange: (inner) => onUpdate({ bevel: clamp((width - inner) / 2, 0.5, wallLimit) }),
         },
         { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setDepth },
@@ -7377,6 +7382,7 @@ function getShapePropertiesWithAppLimits(
           value: innerSize,
           min: minInner,
           max: maxInner,
+          typedMax: maxInner,
           step: 0.1,
           onChange: (nextInner) => onUpdate({ bevel: tubeProfileWallForInnerSize(profile, innerProfile, size, nextInner, sidesCount) }),
         });
@@ -7473,6 +7479,7 @@ function getShapePropertiesWithAppLimits(
           value: settings.inner,
           min: innerLimits.min,
           max: innerLimits.max,
+          typedMax: innerLimits.max,
           step: 0.1,
           onChange: (value) => onUpdate(change({ springInner: value })),
         },
@@ -9240,6 +9247,7 @@ function getShapePropertiesWithAppLimits(
         value: normalizeGearToothWidth(shape.toothWidth, width, depth, teeth),
         min: toothPitch * 0.12,
         max: toothPitch * 0.82,
+        typedMax: toothPitch * 0.82,
         step: 0.1,
         onChange: (toothWidth) => onUpdate({ toothWidth: normalizeGearToothWidth(toothWidth, width, depth, teeth) }),
       },
@@ -16124,6 +16132,8 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
       // "Own size" is no choice to go back to; width and height have arrows of their own.
       if (main.get("profileBarSize") === "own") main.delete("profileBarSize");
     }
+    // "Custom" is no choice to go back to either: it sets nothing.
+    for (const id of ["screwHoleSize", "nutPocketSize"]) if (main.get(id) === "custom") main.delete(id);
     // Its gap and its bead as they are set, not as the new egg's own size cuts them short: propertyFallback holds them to this one's.
     if (main.has("eggGap") && fresh.eggGap !== undefined) main.set("eggGap", fresh.eggGap);
     if (main.has("eggBead") && fresh.eggBead !== undefined) main.set("eggBead", fresh.eggBead);
@@ -16212,10 +16222,16 @@ function PropertySection({ title, children }: { title: string; children: ReactNo
   );
 }
 
-/** What a row's reset arrow sets: its default, or for a row with `startsWith` one within its range, none below it. */
+/** What a row's reset arrow sets: its default within the row's range as typing reaches it, or for a row with `startsWith` one within its slider's, none below it. */
 function propertyFallback(property: ShapePropertyConfig, defaults?: PropertyDefaultValues | null) {
   const saved = defaults?.get(property.id);
-  if (property.type === "text" || property.type === "select" || property.type === "toggle" || property.type === "color" || property.startsWith === undefined || !defaults) return saved;
+  if (property.type === "text" || property.type === "select" || property.type === "toggle" || property.type === "color" || !defaults) return saved;
+  // A default the part has no room for changed nothing when the arrow was pressed, and the arrow stayed.
+  if (property.startsWith === undefined) {
+    if (typeof saved !== "number") return saved;
+    const ceiling = property.typedMax === undefined ? typedSizeCeiling(property.id, property.max) : Math.max(property.max, property.typedMax);
+    return Math.max(property.min, Math.min(saved, ceiling));
+  }
   const value = typeof saved === "number" ? saved : property.startsWith;
   return value < property.min ? undefined : Math.min(value, property.max);
 }
