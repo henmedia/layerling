@@ -23,7 +23,7 @@ import * as workplaneShapes from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
- * One visible body selected with hidden ones counted as several: a typed diameter made an oval of a tube or a cone, and the
+ * One visible body selected with hidden ones counted as several: a typed diameter made an oval of a screw hole or a sector, and the
  * calculation of a hidden body stood in the box. The view's own functions run here, taken out of its source.
  */
 const source = readFileSync("apps/web/src/components/WorkplaneViewport.tsx", "utf8").replace(/\r\n/g, "\n");
@@ -121,7 +121,7 @@ describe("a size typed at one visible body with a hidden one selected", () => {
       expect(beside.state.steps).toBe(1);
       expect(beside.body("hidden").hidden).toBe(true);
     }
-    for (const kind of ["cylinder", "tube", "cone", "sphere"] as const) {
+    for (const kind of ["cylinder", "countersink", "sector"] as const) {
       const round = sizeBoxes([body("seen", { kind }), hidden], order);
       round.type("width", "40");
       expect([shapeWidth(round.body("seen")), shapeDepth(round.body("seen"))], kind).toEqual([40, 40]);
