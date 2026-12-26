@@ -1,0 +1,116 @@
+// @vitest-environment jsdom
+import { act, createElement, useState } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import * as inspector from "@/components/workplane/ShapeInspector";
+import type { ShapeInspectorUpdateOptions } from "@/components/workplane/ShapeInspector";
+import { patchFromInspector } from "@/components/WorkplaneViewport";
+import * as catalog from "@/lib/shapeCatalog";
+import { shapeDefaultsFromShape } from "@/lib/shapeDefaults";
+import { shapeHasNarrow, shapeHasSlope } from "@/lib/slopeAlong";
+import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import { canonicalizeShape } from "@/lib/workplaneShapes";
+import type { ShapeCustomization, WorkplaneShape } from "@/types/layerling";
+
+/* The rows of the properties panel: what they set, what they take along and where their reset arrows lead. */
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+if (!HTMLElement.prototype.scrollTo) HTMLElement.prototype.scrollTo = () => {};
+
+let root: Root | null = null;
+let host: HTMLElement | null = null;
+let latest: WorkplaneShape;
+
+function close() {
+  act(() => root?.unmount());
+  host?.remove();
+  root = null;
+  host = null;
+}
+afterEach(close);
+
+const asset = (id: string) => (Object.values(catalog) as unknown[]).flatMap((entry) => (Array.isArray(entry) ? entry : [entry])).find((entry) => (entry as { id?: string; kind?: string } | null)?.id === id && (entry as { kind?: string }).kind) as Parameters<typeof catalog.makeShapeFromAsset>[0];
+const make = (id: string, fields: ShapeCustomization = {}, patch: Partial<WorkplaneShape> = {}) => canonicalizeShape({ ...catalog.makeShapeFromAsset(asset(id), undefined, fields), id: "part", ...patch } as WorkplaneShape);
+
+/** The panel of a body that takes each change as the editor does, "Keep proportions" on or off. */
+function open(start: WorkplaneShape, lock = false, saved: typeof DEFAULT_WORKPLANE_WORKSPACE.shapeCustomizations = {}) {
+  if (root) close();
+  latest = start;
+  function Panel() {
+    const [shape, setShape] = useState(start);
+    latest = shape;
+    return createElement(inspector.ShapeInspector, {
+      shape, snap: 1, snapOpen: false, workspace: { ...DEFAULT_WORKPLANE_WORKSPACE, shapeCustomizations: saved },
+      onUpdate: (patch: Partial<WorkplaneShape>, options?: ShapeInspectorUpdateOptions) => setShape((now) => canonicalizeShape({ ...now, ...patchFromInspector(now, patch, options, lock, null) } as WorkplaneShape)),
+      onSnapChange: vi.fn(), onSnapOpenChange: vi.fn(),
+    });
+  }
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+  act(() => root!.render(createElement(Panel)));
+  for (const header of host.querySelectorAll<HTMLElement>('.property-card-header[aria-expanded="false"]')) act(() => header.click());
+}
+
+const setValue = (input: HTMLInputElement | HTMLSelectElement, value: string) => {
+  const proto = input instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(proto, "value")!.set!.call(input, value);
+};
+const field = (id: string) => host!.querySelector<HTMLInputElement>(`label.range-property[data-property="${id}"] input[type="text"]`)!;
+/** Text put into a row's field, the focus still in it. */
+function write(id: string, value: string) {
+  const input = field(id);
+  act(() => input.focus());
+  act(() => {
+    setValue(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  return input;
+}
+function type(id: string, value: string) {
+  const input = write(id, value);
+  act(() => input.blur());
+}
+/** The list that has an entry of this value, set to it. */
+function choose(value: string, label?: string) {
+  const select = [...host!.querySelectorAll<HTMLSelectElement>("label.select-property select")].find((entry) => [...entry.options].some((option) => option.value === value) && (!label || entry.closest("label")!.textContent!.startsWith(label)))!;
+  act(() => {
+    setValue(select, value);
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+}
+const size = () => [latest.width, latest.depth, latest.height].map((value) => Math.round(value * 1000) / 1000);
+/** The names of the rows with a reset arrow. */
+const arrows = () => [...host!.querySelectorAll<HTMLElement>(".property-reset")].map((entry) => entry.closest<HTMLElement>("[data-property]")?.dataset.property ?? entry.parentElement!.textContent!);
+
+describe("audit gp35-38: a section of a transition keeps to its place between its neighbours", () => {
+  const section = (at: number, width: number) => ({ at, outline: "round" as const, width, depth: width, corner: 0, sides: 6, offsetX: 0, offsetZ: 0 });
+  const two = () => make("loft", {}, { width: 40, depth: 40, height: 40, loftBottomLip: 0, loftTopLip: 0, loftSections: [section(0.25, 12), section(0.5, 30)] });
+  const widths = () => latest.loftSections!.map((entry) => entry.width);
+
+  it("keeps both sections when one is set to the height of the other", () => {
+    open(two());
+    for (const height of ["20", "19.9", "20.2"]) {
+      type("loftSectionHeight", height);
+      expect(widths()).toEqual([12, 30]);
+      expect(latest.loftSections![1].at).toBe(0.5);
+      expect(latest.loftSections![0].at).toBeCloseTo(0.49, 6);
+    }
+  });
+
+  it("keeps the chosen section chosen when it is set above the other one", () => {
+    open(two());
+    type("loftSectionHeight", "30");
+    type("loftSectionWidth", "14");
+    expect(widths()).toEqual([14, 30]);
+  });
+
+  it("still moves a section freely between the end and its neighbour", () => {
+    open(two());
+    type("loftSectionHeight", "15");
+    expect(latest.loftSections![0].at).toBeCloseTo(0.375, 6);
+    type("loftSectionHeight", "0.4");
+    expect(latest.loftSections![0].at).toBeCloseTo(0.01, 6);
+    expect(widths()).toEqual([12, 30]);
+  });
+});
