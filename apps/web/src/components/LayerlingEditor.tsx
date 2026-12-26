@@ -20452,17 +20452,51 @@ export function LayerlingEditor({
    * are built again from the inside out, each hole keeping its middle and its depth (groupHoles.ts).
    */
   const holeDiameterRunRef = useRef<Promise<unknown>>(Promise.resolve());
+  const holeDiameterChainRef = useRef(new Map<string, { projectId: string | null; historyJump: number; fingerprint: string | null; stopped: boolean; last: Promise<unknown> }>());
   const setGroupHoleDiameters = useCallback((groupId: string, change: GroupHoleChange) => {
+    const projectId = projectInfoRef.current.projectId;
+    const historyJump = historyJumpRef.current;
+    const bodyFingerprint = (id: string) => {
+      const candidate = shapesRef.current.find((shape) => shape.id === id);
+      return candidate ? projectShapesFingerprint([candidate]) : null;
+    };
+    const fingerprint = bodyFingerprint(groupId);
+    const active = holeDiameterChainRef.current.get(groupId);
+    // A second change on this group asked for before the first commits joins the same run even while another body moves;
+    // Undo, Delete, editing this group or another design starts a fresh one.
+    let chain: { projectId: string | null; historyJump: number; fingerprint: string | null; stopped: boolean; last: Promise<unknown> };
+    if (active && !active.stopped && active.projectId === projectId && active.historyJump === historyJump && active.fingerprint === fingerprint) {
+      chain = active;
+    } else {
+      if (active) active.stopped = true;
+      chain = { projectId, historyJump, fingerprint, stopped: false, last: Promise.resolve() };
+      holeDiameterChainRef.current.set(groupId, chain);
+    }
     // One change after the other: a slider let go twice quickly builds the second on the first.
     const run = holeDiameterRunRef.current.then(async () => {
+      if (chain.stopped || geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== chain.projectId) {
+        chain.stopped = true;
+        return;
+      }
+      if (historyViewStateRef.current) {
+        chain.stopped = true;
+        setNotice(t("status.historyViewBlocksEdits"));
+        return;
+      }
+      if (sketchActiveRef.current || historyJumpRef.current !== chain.historyJump || bodyFingerprint(groupId) !== chain.fingerprint) {
+        chain.stopped = true;
+        setNotice(t("status.groupChanged"));
+        return;
+      }
       const group = shapesRef.current.find((shape) => shape.id === groupId);
       if (!group || !group.groupedShapes?.length) return;
       if (bodyLocked(group) || groupHeld(group)) {
         setNotice(bodyLockRefusalMessage([group]));
         return;
       }
-      const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
+      const sourceFingerprint = projectShapesFingerprint([group]);
       const sourceProjectId = projectInfoRef.current.projectId;
+      const sourceHistoryJump = historyJumpRef.current;
       let failure = "";
       const rebuilt = await withHoleDiameters(group, change, async (original, parts) => {
         const result = await rebuildGroupFromParts(original, parts, []);
@@ -20472,7 +20506,17 @@ export function LayerlingEditor({
         }
         return result.group;
       });
-      if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
+      if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) {
+        chain.stopped = true;
+        return;
+      }
+      if (historyViewStateRef.current) {
+        chain.stopped = true;
+        setNotice(t("status.historyViewBlocksEdits"));
+        return;
+      }
+      if (sketchActiveRef.current || historyJumpRef.current !== sourceHistoryJump || bodyFingerprint(groupId) !== sourceFingerprint) {
+        chain.stopped = true;
         setNotice(t("status.groupChanged"));
         return;
       }
@@ -20481,9 +20525,18 @@ export function LayerlingEditor({
         return;
       }
       if (rebuilt === group) return;
-      commitShapes(shapesRef.current.map((shape) => (shape.id === groupId ? rebuilt : shape)), groupId, t("circle" in change ? "status.groupHoleCircleChanged" : "status.groupHolesResized"));
+      if (!commitShapes(shapesRef.current.map((shape) => (shape.id === groupId ? rebuilt : shape)), groupId, t("circle" in change ? "status.groupHoleCircleChanged" : "status.groupHolesResized"))) {
+        setNotice(commitRefusalRef.current ?? t("status.groupChanged"));
+        return;
+      }
+      chain.fingerprint = bodyFingerprint(groupId);
     });
-    holeDiameterRunRef.current = run.catch(() => undefined);
+    const settled = run.catch(() => undefined);
+    chain.last = settled;
+    holeDiameterRunRef.current = settled;
+    void settled.then(() => {
+      if (chain.last === settled && holeDiameterChainRef.current.get(groupId) === chain) holeDiameterChainRef.current.delete(groupId);
+    });
     return run;
   }, [commitShapes, rebuildGroupFromParts]);
 
