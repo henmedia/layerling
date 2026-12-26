@@ -39,6 +39,7 @@ A parancskereső bármelyik parancsát saját billentyűre teheted: egy eszközt
 Az a billentyű, amelyet a szerkesztő már használ, amelyet a böngésző magának tart (például [[Ctrl]]+[[W]]), vagy amely már a saját billentyűid egyike, nem fogadható el, és az ablak megmondja, mire szolgál. A listában egy billentyűre kattintva megváltoztathatod, a mellette lévő X-szel eltávolíthatod, a {{ui:customKeys.removeAll}} gombbal pedig elölről kezdheted.
 
 - A billentyű pontosan úgy indítja a parancsot, mint a parancskereső. Ha most nem indulhat el, többnyire azért, mert semmi sincs kijelölve, az állapotsor megmondja.
+- Tekerőgombos vezérlőpulthoz vagy makróbillentyűkhöz kis lépések is vannak parancsként: írd be, hogy „forgatás”, „mozgatás” vagy „nézet”. A kijelölést az X, Y vagy Z tengely körül 1°-kal vagy 45°-kal forgatják a jelenlegi helyzetéből, egy rácslépéssel mozgatják egy tengely mentén, vagy a nézetet forgatják és tolják el, miközben a kijelölés megmarad. Egy lenyomás egy lépés.
 - A saját billentyűid a parancskeresőben a parancsuk mellett és a kinyomtatott listán is megjelennek.
 - Ebben a böngészőben maradnak, mint a téma. Egy vázlateszköz billentyűje vázlat módban működik, a 3D-szerkesztőé azon kívül.
 - Amíg egy mezőbe gépelsz, a saját billentyűid is félreállnak, mint a többi.

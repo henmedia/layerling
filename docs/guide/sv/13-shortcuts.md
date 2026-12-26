@@ -39,6 +39,7 @@ Vilket kommando som helst i kommandosökningen kan läggas på en egen tangent: 
 En tangent som redigeraren redan använder, som webbläsaren reserverar för sig själv (som [[Ctrl]]+[[W]]) eller som redan har ett av dina egna kommandon nekas, och fönstret berättar vad den gör. Klicka på en tangent i listan för att byta den, krysset bredvid för att ta bort den, eller {{ui:customKeys.removeAll}} för att börja om.
 
 - Tangenten kör kommandot på samma sätt som kommandosökningen. Om det inte går just nu, oftast för att inget är markerat, talar statusraden om det.
+- För en kontrollpanel med vred eller för makrotangenter finns små steg som kommandon: skriv ”vrid”, ”flytta” eller ”vyn”. De vrider markeringen runt X, Y eller Z med 1° eller 45° från dess nuvarande läge, flyttar den ett rutnätssteg längs en axel, eller vrider och panorerar vyn medan markeringen ligger kvar. Ett tryck är ett steg.
 - Dina tangenter visas bredvid sina kommandon i kommandosökningen och på den utskrivna listan.
 - De sparas i den här webbläsaren, precis som färgtemat. En tangent för ett skissverktyg gäller i skissläget, en för 3D-redigeraren utanför det.
 - Medan du skriver i ett textfält håller sig dina egna tangenter ur vägen precis som alla andra.

@@ -39,6 +39,7 @@ Vsak ukaz iz iskanja ukazov lahko daš na svojo tipko: orodje, ki ga ves čas up
 Tipka, ki jo urejevalnik že uporablja, tipka, ki jo brskalnik zadrži zase (na primer [[Ctrl]]+[[W]]), ali ena tvojih lastnih tipk se zavrne, okno pa pove, čemu služi. Klik na tipko v seznamu jo spremeni, X ob njej jo odstrani, {{ui:customKeys.removeAll}} začne znova.
 
 - Tipka zažene ukaz natanko tako kot iskanje ukazov. Če se trenutno ne more zagnati, največkrat ker ni nič izbrano, to pove vrstica stanja.
+- Za krmilno ploščo z vrtljivimi gumbi ali za makro tipke so na voljo majhni koraki kot ukazi: vpiši »zavrti«, »premakni« ali »pogled«. Zavrtijo izbor okoli X, Y ali Z za 1° ali 45° iz trenutne lege, ga premaknejo za en korak mreže vzdolž osi ali zavrtijo in premaknejo pogled, izbor pa ostane. En pritisk je en korak.
 - Tvoje tipke so vidne ob svojih ukazih v iskanju ukazov in na natisnjenem seznamu.
 - Ostanejo v tem brskalniku, tako kot tema. Tipka za orodje skice deluje v načinu skice, tipka za 3D-urejevalnik zunaj njega.
 - Medtem ko tipkaš v polje, se tvoje tipke umaknejo kot vse druge.

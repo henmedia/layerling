@@ -39,6 +39,7 @@ Qualquer comando da pesquisa de comandos pode ficar numa tecla tua: uma ferramen
 Uma tecla que o editor já usa, uma que o navegador reserva para si (como [[Ctrl]]+[[W]]) ou uma das tuas próprias teclas é recusada, e a janela indica o que ela faz. Clica numa tecla da lista para a alterar, no X junto dela para a remover, ou em {{ui:customKeys.removeAll}} para recomeçar.
 
 - A tecla executa o comando tal como a pesquisa de comandos. Se não puder ser executada neste momento, sobretudo porque não há nada selecionado, a barra de estado indica-o.
+- Para um painel de controlo com botões rotativos ou para teclas de macro há passos pequenos como comandos: escreva "rodar", "mover" ou "vista". Rodam a seleção em torno de X, Y ou Z em 1° ou 45° a partir da posição atual, movem-na um passo da grelha ao longo de um eixo, ou rodam e deslocam a vista enquanto a seleção se mantém. Cada toque é um passo.
 - As tuas teclas aparecem junto aos respetivos comandos na pesquisa de comandos e na lista impressa.
 - Ficam guardadas neste navegador, tal como o tema. Uma tecla para uma ferramenta de esboço funciona no modo de esboço; uma tecla para o editor 3D funciona fora dele.
 - Enquanto escreves num campo, as tuas teclas mantêm-se fora do caminho como todas as outras.

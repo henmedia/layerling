@@ -28,8 +28,9 @@ export function geometryRotationDegreesForShortcut(event: GeometryRotationShortc
   return event.shiftKey ? GEOMETRY_FINE_ROTATION_STEP_DEGREES : GEOMETRY_ROTATION_STEP_DEGREES;
 }
 
-export function geometryRotationDelta(workplane: PlacementWorkplane, degrees: number) {
-  const axis = new THREE.Vector3(workplane.normal.x, workplane.normal.y, workplane.normal.z);
+/** The turn by so many degrees about the workplane's normal, or about another axis given. */
+export function geometryRotationDelta(workplane: PlacementWorkplane, degrees: number, about?: THREE.Vector3) {
+  const axis = about?.clone() ?? new THREE.Vector3(workplane.normal.x, workplane.normal.y, workplane.normal.z);
   if (axis.lengthSq() < 0.000001) {
     axis.set(0, 1, 0);
   } else {

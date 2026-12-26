@@ -39,6 +39,7 @@ Każde polecenie z wyszukiwania poleceń możesz przypisać do własnego klawisz
 Klawisz, którego edytor już używa, klawisz zarezerwowany przez przeglądarkę (np. [[Ctrl]]+[[W]]) albo jeden z twoich własnych klawiszy zostaje odrzucony, a okno mówi, do czego służy. Kliknij klawisz na liście, aby go zmienić, X obok, aby go usunąć, albo {{ui:customKeys.removeAll}}, aby zacząć od nowa.
 
 - Klawisz uruchamia polecenie dokładnie tak jak wyszukiwanie poleceń. Jeśli teraz nie da się go uruchomić, najczęściej dlatego, że nic nie jest zaznaczone, mówi o tym pasek stanu.
+- Dla pulpitu z pokrętłami lub klawiszy makr są małe kroki jako polecenia: wpisz „obróć”, „przesuń” lub „widok”. Obracają zaznaczenie wokół X, Y lub Z o 1° albo 45° od jego obecnego położenia, przesuwają je o jeden krok siatki wzdłuż osi albo obracają i przesuwają widok, a zaznaczenie zostaje. Jedno naciśnięcie to jeden krok.
 - Twoje klawisze widać obok poleceń w wyszukiwaniu poleceń i na wydrukowanej liście.
 - Zostają w tej przeglądarce, tak jak motyw. Klawisz dla narzędzia szkicu działa w trybie szkicu, klawisz dla edytora 3D poza nim.
 - Gdy piszesz w polu, twoje klawisze nie przeszkadzają, tak jak wszystkie inne.

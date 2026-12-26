@@ -39,6 +39,7 @@ Enhver kommando fra kommandosøgningen kan lægges på din egen tast: et værkt�
 En tast, som editoren allerede bruger, en som browseren holder for sig selv (som [[Ctrl]]+[[W]]), eller en af dine egne taster bliver afvist, og vinduet siger, hvad den gør. Klik på en tast i listen for at ændre den, på X’et ved siden af for at fjerne den, eller på {{ui:customKeys.removeAll}} for at starte forfra.
 
 - Tasten kører kommandoen præcis som kommandosøgningen. Kan den ikke køre lige nu, oftest fordi intet er valgt, siger statuslinjen det.
+- Til en kontrolpult med drejeknapper eller til makrotaster findes små trin som kommandoer: skriv "drej", "flyt" eller "visning". De drejer markeringen om X, Y eller Z med 1° eller 45° fra dens nuværende stilling, flytter den ét gittertrin langs en akse, eller drejer og flytter visningen, mens markeringen bliver. Ét tryk er ét trin.
 - Dine taster står ved siden af deres kommandoer i kommandosøgningen og på den udskrevne liste.
 - De bliver i denne browser, ligesom temaet. En tast til et skitseværktøj virker i skitsetilstand, en til 3D-editoren uden for den.
 - Mens du skriver i et felt, holder dine taster sig væk ligesom alle de andre.

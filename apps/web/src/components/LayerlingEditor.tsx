@@ -464,6 +464,7 @@ import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distrib
 import { clearMergedPlainGroupContentCache, cutterReachesBody, expandBundles, exportBundleScopeOf, cloneAsGroupChild, closedMeshSolid, shapeToManifoldSolid, splitShapesIntoPieces, splitShapesIntoGrid, withLooseDowelsClear, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canBlendShapes, type BlendBuildOptions, canHullShapes, buildHullShapeFromSelection, groupedShape, rebuiltGroupFinish, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, groupOpensAsDrawn, openEdgesAddedByEdgeTreatment, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
 import { boundsOverlap, meshBounds } from "@/lib/exportUnion";
 import { handleViewArrowKey } from "@/lib/viewArrowKeys";
+import { stepAxisVector, type SelectionStep, type StepAxis } from "@/lib/stepCommands";
 import { createKeyRepeatBatch } from "@/lib/keyRepeatBatch";
 import { shapeAxisKeyHeld } from "@/lib/shapeAxisKey";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
@@ -32088,7 +32089,7 @@ export function LayerlingEditor({
     };
   }, []);
 
-  const rotateSelectedBy = useCallback((angleDegrees: number) => {
+  const rotateSelectedBy = useCallback((angleDegrees: number, axis: StepAxis = "Z", keyRunKey?: string) => {
     const { shapes, selectedIds, selected, selectedShapes } = liveSelection();
     if (selectedShapes.length === 0) {
       return;
@@ -32101,7 +32102,7 @@ export function LayerlingEditor({
 
     const rotatableShapes = selectedShapes;
 
-    const rotationDelta = geometryRotationDelta(placementWorkplane, angleDegrees);
+    const rotationDelta = geometryRotationDelta(placementWorkplane, angleDegrees, axis === "Z" ? undefined : stepAxisVector(axis, placementWorkplane));
     const pivot = activeRotationPivot
       ? new THREE.Vector3(activeRotationPivot.x, activeRotationPivot.y, activeRotationPivot.z)
       : rotatableShapes.length > 1 ? madeToKeep(() => selectionCenterOnWorkplane(rotatableShapes, placementWorkplane)) : null;
@@ -32122,8 +32123,35 @@ export function LayerlingEditor({
       rotatableShapes.length === 1
         ? t("status.rotatedOne", { angle: angleLabel })
         : tPlural(rotatableShapes.length, "status.rotatedOne", "status.rotatedMany", { angle: angleLabel }),
+      keyRunKey,
     );
   }, [liveSelection, refuseLockedSelection, activeRotationPivot, commitShapes, placementWorkplane]);
+
+  // The step commands of the command search (stepCommands.ts): steps in quick succession, as a dial sends them, are one
+  // step to undo, like a run of arrow keys.
+  const stepSelection = useCallback((step: SelectionStep) => {
+    flushLiveKeyRunRef.current();
+    const { shapes, selectedIds, selected, selectedShapes } = liveSelection();
+    if (step.kind === "turn") {
+      rotateSelectedBy(step.degrees, step.axis, `turn:${step.axis}:${selectedIds.join(",")}`);
+      return;
+    }
+    if (selectedShapes.length === 0 || refuseLockedSelection()) return;
+    const distance = keyboardNudgeStep(snapGridRef.current, false, keyboardNudgeCoarseFactor(workspaceSettingsRef.current), false);
+    // Along the grid or the shape's own axes, as the arrow keys go (J held, or the setting).
+    const frame = moveFrame(placementWorkplane, movesAlongShapeAxes(workspaceSettingsRef.current.moveAlongShapeAxes, shapeAxisKeyHeld()), selectedIds, shapes);
+    const { x, y, z } = stepAxisVector(step.axis, frame).multiplyScalar(step.sign * distance);
+    window.layerlingKeyboardMove?.(selectedIds, { x, y, z }, step.axis === "Z", frame.normal);
+    if (step.axis !== "Z") window.layerlingFollowMove?.(selectedIds, { x, y, z });
+    commitShapes(
+      translateSelectedShapes(shapes, selected, x, y, z),
+      selectedIds,
+      tPlural(selectedShapes.length, "status.movedOneBy", "status.movedManyBy", {
+        distance: `${shownNumber(formatLengthMm(distance, workspaceSettingsRef.current.accuracy, workspaceSettingsRef.current))} ${lengthDisplayUnit(workspaceSettingsRef.current).label}`,
+      }),
+      `move:${selectedIds.join(",")}`,
+    );
+  }, [liveSelection, rotateSelectedBy, refuseLockedSelection, commitShapes, placementWorkplane]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -33267,6 +33295,7 @@ export function LayerlingEditor({
         onDelete={deleteSelected}
         onDuplicate={duplicateSelected}
         onCenterOnWorkplane={centerSelectionOnWorkplane}
+        onStepSelection={stepSelection}
         onBuildPlates={buildPlates.toggleBar}
         buildPlatesActive={buildPlates.barOpen}
         onDropToWorkplane={dropSelectedToWorkplane}

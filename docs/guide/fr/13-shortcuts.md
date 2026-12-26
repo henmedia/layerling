@@ -39,6 +39,7 @@ Toute commande de la recherche de commandes peut aller sur une touche de votre c
 Une touche que l’éditeur utilise déjà, une que le navigateur garde pour lui (comme [[Ctrl]]+[[W]]) ou une de vos propres touches est refusée, et la fenêtre dit à quoi elle sert. Cliquez sur une touche de la liste pour la changer, sur le X à côté pour la retirer, ou sur {{ui:customKeys.removeAll}} pour repartir de zéro.
 
 - La touche lance la commande exactement comme la recherche de commandes. Si elle ne peut pas s’exécuter pour le moment, le plus souvent parce que rien n’est sélectionné, la barre d’état le dit.
+- Pour un pupitre à molettes ou des touches de macro, il existe de petits pas sous forme de commandes : tapez « tourner », « déplacer » ou « vue ». Ils tournent la sélection autour de X, Y ou Z de 1° ou 45° à partir de sa position actuelle, la déplacent d’un pas de grille le long d’un axe, ou tournent et font glisser la vue sans toucher à la sélection. Un appui correspond à un pas.
 - Vos touches apparaissent à côté de leurs commandes dans la recherche de commandes et sur la liste imprimée.
 - Elles restent dans ce navigateur, comme le thème. Une touche pour un outil d’esquisse marche en mode esquisse, une pour l’éditeur 3D en dehors.
 - Pendant que vous tapez dans un champ, vos touches s’effacent comme toutes les autres.

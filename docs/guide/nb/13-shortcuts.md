@@ -39,6 +39,7 @@ Enhver kommando fra kommandosøket kan legges på din egen tast: et verktøy du 
 En tast som editoren allerede bruker, en som nettleseren holder for seg selv (for eksempel [[Ctrl]]+[[W]]), eller en av dine egne taster blir avvist, og vinduet forteller hva den gjør. Klikk på en tast i listen for å endre den, på X-en ved siden av for å fjerne den, eller på {{ui:customKeys.removeAll}} for å begynne på nytt.
 
 - Tasten kjører kommandoen akkurat som kommandosøket gjør. Hvis den ikke kan kjøres akkurat nå, som oftest fordi ingenting er valgt, sier statuslinjen fra om det.
+- For et kontrollpanel med dreieknotter eller for makrotaster finnes små trinn som kommandoer: skriv «roter», «flytt» eller «visningen». De roterer utvalget om X, Y eller Z med 1° eller 45° fra stillingen det har nå, flytter det ett rutenettrinn langs en akse, eller dreier og forskyver visningen mens utvalget beholdes. Ett trykk er ett trinn.
 - Tastene dine vises ved siden av kommandoene i kommandosøket og på den utskrevne listen.
 - De blir lagret i denne nettleseren, akkurat som temaet. En tast for et skisseverktøy virker i skissemodus, og en tast for 3D-editoren virker utenfor skissemodus.
 - Mens du skriver i et felt, holder tastene dine seg unna akkurat som alle de andre.

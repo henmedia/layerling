@@ -48,6 +48,8 @@ import { offerSpaceMouseDriverCommands, onSpaceMouseDriverCommand } from "@/lib/
 import { customShapeCommands } from "@/lib/customShapeCommands";
 import { COMMAND_KEYWORDS, COMMAND_SHORTCUTS, SHAPE_KEYWORDS } from "@/lib/commandKeywords";
 import { guideHref } from "@/lib/guideLinks";
+import { runViewStep, SELECTION_STEP_COMMANDS, VIEW_STEP_COMMANDS } from "@/lib/stepCommands";
+import type { SelectionStep, StepCommand } from "@/lib/stepCommands";
 import { readCustomShortcuts, runCustomShortcutKey, setCustomShortcutCommandSource } from "@/lib/customShortcuts";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
@@ -63,7 +65,7 @@ import { clickIfWiggle, noteDragStart } from "@/lib/wiggleClick";
 
 /** Die Befehle der Suche, die im Verlaufsblick wach bleiben: sie aendern nichts am Entwurf. */
 // Attachments open read-only in the history view (attachmentsLocked), as their File button does.
-export const HISTORY_VIEW_COMMANDS = new Set(["history", "export", "attachments", "guide", "shortcuts"]);
+export const HISTORY_VIEW_COMMANDS = new Set(["history", "export", "attachments", "guide", "shortcuts", ...VIEW_STEP_COMMANDS.map(({ id }) => id)]);
 export type ToolbarMode = "geometry" | "sketch";
 
 export const sketchReferenceIcons = {
@@ -389,6 +391,7 @@ export function SecondaryToolbar({
   onDelete,
   onDuplicate,
   onCenterOnWorkplane,
+  onStepSelection,
   onBuildPlates,
   buildPlatesActive,
   onDropToWorkplane,
@@ -617,6 +620,8 @@ export function SecondaryToolbar({
   onDelete: () => void;
   onDuplicate: () => void;
   onCenterOnWorkplane: () => void;
+  /** A small turn or move of the selection, from the step commands (stepCommands.ts). */
+  onStepSelection?: (step: SelectionStep) => void;
   /** Shows or hides the bar of build plates (Discussion #456). */
   onBuildPlates?: () => void;
   buildPlatesActive?: boolean;
@@ -1601,6 +1606,31 @@ export function SecondaryToolbar({
         ...helpCommands,
       ];
     }
+    // Small turns and moves, and the view's own steps, for keys of your own and the dials of a control deck. Listed once
+    // something is typed: 26 lines would bury the rest. A sign reads left to right in every language.
+    const stepSign = ({ sign }: StepCommand<unknown>) => (["ar", "he"].includes(getLanguage()) ? `\u2066${sign}\u2069` : sign);
+    const stepCommands: PaletteCommand[] = [
+      ...(onStepSelection ? SELECTION_STEP_COMMANDS.map((command) => ({
+        ...fromTool({
+          id: command.id,
+          label: t(command.step.kind === "turn" ? "palette.stepTurn" : "palette.stepMove", { step: stepSign(command) }),
+          icon: undefined,
+          action: () => onStepSelection(command.step),
+          enabled: canModifySelection,
+          needs: need("selection"),
+        }, t("editor.group.arrange")),
+        keywords: command.keywords,
+        searchOnly: true,
+      })) : []),
+      ...VIEW_STEP_COMMANDS.map((command) => plain(
+        command.id,
+        t(command.step.kind === "orbit" ? "palette.stepOrbit" : "palette.stepPan", { step: stepSign(command) }),
+        t("shortcuts.group.view"),
+        true,
+        () => runViewStep(command.step),
+        { keywords: command.keywords, searchOnly: true },
+      )),
+    ];
     const shapesGroup = t("editor.group.shapes");
     const visibilityGroup = t("editor.group.visibility");
     const fileGroup = t("editor.group.file");
@@ -1640,6 +1670,7 @@ export function SecondaryToolbar({
       plain("look-onto-workplane", t("camera.lookOntoWorkplane"), t("shortcuts.group.view"), true, () => window.dispatchEvent(new Event("layerling:look-onto-workplane")), { icon: ScanEye }),
       // The view bar's buttons without a key of their own, so one taken out of the bar is still here (Antigravity round 39, point 29).
       ...VIEW_BAR_COMMANDS.map(({ id, label }) => plain(`view-bar-${id}`, t(label), t("shortcuts.group.view"), id !== "outlineSketch" || hasSelection, () => window.dispatchEvent(new CustomEvent(VIEW_BAR_COMMAND_EVENT, { detail: { id } })))),
+      ...stepCommands,
       ...combineTools.map((tool) => fromTool(tool, t("editor.group.combine"))),
       plain("ungroup-all", t("contextMenu.ungroupAll"), t("editor.group.combine"), canUngroupAll, onUngroupAll, {
         icon: ToolbarUngroupIcon,
@@ -1707,7 +1738,7 @@ export function SecondaryToolbar({
       actions: navlibViewCommands(driverSketch).map((id) => ({ id, label: viewLabels[id], description: id === "view-fit" ? t("shortcuts.focusSelection") : undefined })),
     }];
     buildPaletteCommandsRef.current().forEach((command) => {
-      if (command.searchOnly || command.transient) return;
+      if (command.transient) return;
       let category = categories.find((entry) => entry.label === command.group);
       if (!category) {
         category = { id: `cat-${command.id}`, label: command.group, actions: [] };
