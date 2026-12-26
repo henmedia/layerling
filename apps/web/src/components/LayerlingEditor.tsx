@@ -9778,14 +9778,17 @@ export function LayerlingEditor({
         commitShapes([...currentShapes, nextShape], nextShape.id, t("status.shapeAdded", { name: shapeAssetLabel(asset) }));
       };
       if (asset.kind === "braille" && normalizeBrailleGrade(customization?.brailleGrade) === "grade2" && !isLiblouisLoaded()) {
+        const sourceProjectId = projectInfoRef.current.projectId;
         void loadLiblouis().then(
           () => {
             if (geometryAbortRef.current?.signal.aborted) return;
+            if (projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || historyViewStateRef.current) return;
             const shape = makeShapeFromAsset(asset, undefined, customization);
             placeMadeShape(shape, shapesRef.current);
           },
           () => {
             if (geometryAbortRef.current?.signal.aborted) return;
+            if (projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || historyViewStateRef.current) return;
             setNotice(t("braille.grade2LoadError"), true);
           },
         );
@@ -18804,9 +18807,11 @@ export function LayerlingEditor({
     try {
       result = await buildGroupedShapeOffThread(selectedShapes, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
     } catch (error) {
+      if (projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || historyViewStateRef.current) return;
       setNotice(localizedThrownError(error));
       return;
     }
+    if (sketchActiveRef.current || historyViewStateRef.current) return;
     if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
       setNotice(t("status.groupChanged"));
       return;
@@ -19428,6 +19433,7 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     const result = await wholeOnThePage(() => buildIntersectionShapeFromSelection(groupable, workspaceSettingsRef.current.booleanTriangleLimit));
+    if (sketchActiveRef.current || historyViewStateRef.current) return;
     if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
       setNotice(t("status.intersectChanged"));
       return;
@@ -19493,6 +19499,7 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     setNotice(t("status.hulling"));
     const result = await wholeOnThePage(() => buildHullShapeFromSelection(groupable, workspaceSettingsRef.current.booleanTriangleLimit));
+    if (sketchActiveRef.current || historyViewStateRef.current) return;
     if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
       setNotice(t("status.hullChanged"));
       return;
@@ -19518,6 +19525,9 @@ export function LayerlingEditor({
     } catch (error) {
       return { ok: false, message: localizedThrownError(error, t("status.blendFailed")) };
     }
+    if (sketchActiveRef.current || historyViewStateRef.current) {
+      return { ok: false, message: t(historyViewStateRef.current ? "status.historyViewBlocksEdits" : "status.blendChanged") };
+    }
     if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
       return { ok: false, message: t("status.blendChanged") };
     }
@@ -19533,7 +19543,7 @@ export function LayerlingEditor({
   const blendSelected = useCallback(async () => {
     if (refuseLockedSelection()) return;
     const made = await blendShapes(selectedShapes.filter((shape) => !isNonSolidShape(shape) && !shape.hidden), {}, activeRotationPivot);
-    if (!made.ok) setNotice(made.message, true);
+    if (!made.ok && !sketchActiveRef.current && !historyViewStateRef.current) setNotice(made.message, true);
   }, [activeRotationPivot, blendShapes, refuseLockedSelection, selectedShapes]);
 
   /** Loft between two sketches: two sketch or SVG bodies become one body from the outline of one to the other, kept as a group. */
@@ -19548,6 +19558,9 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     setNotice(t("status.lofting"), true);
     const result = await buildSketchLoftFromSelection(targets);
+    if (sketchActiveRef.current || historyViewStateRef.current) {
+      return { ok: false as const, message: t(historyViewStateRef.current ? "status.historyViewBlocksEdits" : "status.loftChanged") };
+    }
     if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
       return fail(t("status.loftChanged"));
     }
@@ -21936,11 +21949,12 @@ export function LayerlingEditor({
     setNotice(t("sbcBoard.building"), true);
     try {
       const built = await wholeOnThePage(() => sbcBoardShape({ board: DEFAULT_SBC_BOARD, clearance: 0, reach: 0 }, workspaceSettingsRef.current.booleanTriangleLimit));
-      if (projectInfoRef.current.projectId !== sourceProjectId) return;
+      if (projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || historyViewStateRef.current) return;
       const workplane = onFace ?? placementWorkplaneRef.current;
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? newShapeOrigin(workplane)) });
       commitShapes([...shapesRef.current, shape], [shape.id], t("status.sbcBoardAdded", { name: displayShapeName(shape) }));
     } catch (error) {
+      if (projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || historyViewStateRef.current) return;
       setNotice(error instanceof Error ? localizedError(error.message) : t("sbcBoard.failed"), true);
     }
   }, [commitShapes, newShapeOrigin, setNotice]);
@@ -21952,11 +21966,12 @@ export function LayerlingEditor({
     setNotice(t("fan.building"), true);
     try {
       const built = await fanShape({ fan: DEFAULT_FAN, clearance: 0 });
-      if (projectInfoRef.current.projectId !== sourceProjectId) return;
+      if (projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || historyViewStateRef.current) return;
       const workplane = onFace ?? placementWorkplaneRef.current;
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? newShapeOrigin(workplane)) });
       commitShapes([...shapesRef.current, shape], [shape.id], t("status.fanAdded", { name: displayShapeName(shape) }));
     } catch (error) {
+      if (projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || historyViewStateRef.current) return;
       setNotice(error instanceof Error ? localizedError(error.message) : t("fan.failed"), true);
     }
   }, [commitShapes, newShapeOrigin, setNotice]);
@@ -21989,11 +22004,12 @@ export function LayerlingEditor({
     try {
       const play = getPrinterPlay();
       const built = await wholeOnThePage(() => frenchCleatShape({ ...FRENCH_CLEAT_DEFAULTS, ...(play === null ? {} : { play }) }));
-      if (projectInfoRef.current.projectId !== sourceProjectId) return;
+      if (projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || historyViewStateRef.current) return;
       const workplane = onFace ?? placementWorkplaneRef.current;
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? newShapeOrigin(workplane)) });
       commitShapes([...shapesRef.current, shape], [shape.id], t("status.frenchCleatAdded", { name: displayShapeName(shape) }));
     } catch (error) {
+      if (projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || historyViewStateRef.current) return;
       setNotice(error instanceof Error ? localizedError(error.message) : t("frenchCleat.failed"), true);
     }
   }, [commitShapes, newShapeOrigin, setNotice]);
@@ -22014,11 +22030,12 @@ export function LayerlingEditor({
         { width: workspaceSettingsRef.current.width, depth: workspaceSettingsRef.current.depth },
       );
       if (projectInfoRef.current.projectId !== sourceProjectId) return;
+      if (sketchActiveRef.current || historyViewStateRef.current) return;
       const base = horizontalPlacementWorkplane();
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, base, point ?? newShapeOrigin(base)) });
       commitShapes([...shapesRef.current, shape], [shape.id], t("status.energyChainAdded", { name: displayShapeName(shape) }));
     } catch (error) {
-      if (projectInfoRef.current.projectId !== sourceProjectId) return;
+      if (projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || historyViewStateRef.current) return;
       setNotice(error instanceof Error ? localizedError(error.message) : t("energyChain.failed"), true);
     }
   }, [commitShapes, newShapeOrigin, setNotice]);
@@ -22035,17 +22052,22 @@ export function LayerlingEditor({
     try {
       const built = await wholeOnThePage(() => fitTestShape(workspaceSettingsRef.current.booleanTriangleLimit, undefined, { base: pinBase ?? fitTestPinBaseChosen() }));
       if (projectInfoRef.current.projectId !== sourceProjectId) return { error: t("fitTest.failed") };
+      if (sketchActiveRef.current || historyViewStateRef.current) return { error: t(historyViewStateRef.current ? "status.historyViewBlocksEdits" : "fitTest.failed") };
       // Always on the plate, never on a face the workplane was set on: it is printed as it lies.
       const base = horizontalPlacementWorkplane();
       const origin = buildPlates.newShapeOrigin(base);
       const taken = shapesRef.current.filter((shape) => !shape.hidden && !isNonSolidShape(shape)).map((shape) => meshAabb(shape));
       const spot = fitTestSpot({ width: built.width, depth: built.depth }, origin, taken);
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, base, { ...origin, x: spot.x, z: spot.z }) });
-      commitShapes([...shapesRef.current, shape], [shape.id], t("status.fitTestAdded"));
+      if (!commitShapes([...shapesRef.current, shape], [shape.id], t("status.fitTestAdded"))) {
+        return { error: commitRefusalRef.current ?? t("fitTest.failed") };
+      }
       return { shape };
     } catch (error) {
       const message = error instanceof Error ? localizedError(error.message) : t("fitTest.failed");
-      setNotice(message, true);
+      if (projectInfoRef.current.projectId === sourceProjectId && !sketchActiveRef.current && !historyViewStateRef.current) {
+        setNotice(message, true);
+      }
       return { error: message };
     }
   }, [buildPlates, commitShapes, setNotice]);
@@ -22057,6 +22079,7 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint([current]);
     const sourceProjectId = projectInfoRef.current.projectId;
     const next = await regeneratedSbcBoardShape(current, settings, workspaceSettingsRef.current.booleanTriangleLimit);
+    if (sketchActiveRef.current || historyViewStateRef.current) return;
     const currentTarget = shapesRef.current.find((shape) => shape.id === current.id);
     if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
       setNotice(t("status.sbcBoardChanged"));
@@ -22072,6 +22095,7 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint([current]);
     const sourceProjectId = projectInfoRef.current.projectId;
     const next = await regeneratedFanShape(current, settings);
+    if (sketchActiveRef.current || historyViewStateRef.current) return;
     const currentTarget = shapesRef.current.find((shape) => shape.id === current.id);
     if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
       setNotice(t("status.fanChanged"));
@@ -22100,6 +22124,7 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint([current]);
     const sourceProjectId = projectInfoRef.current.projectId;
     const next = await regeneratedFrenchCleatShape(current, settings);
+    if (sketchActiveRef.current || historyViewStateRef.current) return;
     const currentTarget = shapesRef.current.find((shape) => shape.id === current.id);
     if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
       setNotice(t("status.frenchCleatChanged"));
@@ -22116,6 +22141,7 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint([current]);
     const sourceProjectId = projectInfoRef.current.projectId;
     const next = await regeneratedEnergyChainShape(current, settings, { width: workspaceSettingsRef.current.width, depth: workspaceSettingsRef.current.depth });
+    if (sketchActiveRef.current || historyViewStateRef.current) return;
     const currentTarget = shapesRef.current.find((shape) => shape.id === current.id);
     if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) return;
     commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.energyChainRegenerated", { name: displayShapeName(next) }));
@@ -22168,7 +22194,7 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     try {
       const prepared = await prepareImportedImage(file);
-      if (projectInfoRef.current.projectId !== sourceProjectId) return;
+      if (projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || historyViewStateRef.current) return;
       const name = file.name.replace(/\.[^.]+$/, "") || t("referenceImage.title");
       const image = placeSketchShape(referenceImageShape(prepared, name, createLocalId("reference-image")), placementWorkplaneRef.current, null);
       const bytes = dataUrlByteLength(prepared.dataUrl);
@@ -22181,6 +22207,7 @@ export function LayerlingEditor({
       );
       setTopPanel(null);
     } catch (error) {
+      if (projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || historyViewStateRef.current) return;
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.imageNotAdded"));
     }
   }, [commitShapes]);
