@@ -398,12 +398,19 @@ function simpleStraightenedRings(ring: Point[], tolerance: number): Point[][] {
 
 const coordinate = (value: number) => String(Math.round(value * 100) / 100);
 
+/** Whether two segments strictly cross each other (touching at a corner or side is not a crossing). */
+function segmentsCross(a: Point, b: Point, c: Point, d: Point) {
+  const side = (p: Point, q: Point, r: Point) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+  const d1 = side(c, d, a), d2 = side(c, d, b), d3 = side(a, b, c), d4 = side(a, b, d);
+  return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+}
+
 /**
- * Which rings cross or touch another ring, by their index in `rings`. Uses a spatial grid so dense
- * drawings are checked quickly; returns an empty set when no two distinct rings meet. Two pieces split
- * from the same original ring at a pinched corner share that corner and are not treated as crossing there.
+ * Which rings strictly cross another ring, by their index in `rings`. Uses a spatial grid so dense
+ * drawings are checked quickly; returns an empty set when no two distinct rings cross (rings that
+ * merely touch at a corner or side are left alone).
  */
-function interRingCrossings(rings: readonly Point[][], owners: readonly number[]): Set<number> {
+function interRingCrossings(rings: readonly Point[][]): Set<number> {
   if (rings.length < 2) return new Set();
   type Seg = { ring: number; a: Point; b: Point };
   const segs: Seg[] = [];
@@ -439,7 +446,6 @@ function interRingCrossings(rings: readonly Point[][], owners: readonly number[]
       }
     }
   }
-  const samePoint = (p: Point, q: Point) => p.x === q.x && p.y === q.y;
   const crossing = new Set<number>();
   for (const list of buckets.values()) {
     for (let p = 0; p < list.length; p += 1) {
@@ -448,13 +454,7 @@ function interRingCrossings(rings: readonly Point[][], owners: readonly number[]
         const s2 = segs[list[q]];
         if (s1.ring === s2.ring) continue;
         if (crossing.has(s1.ring) && crossing.has(s2.ring)) continue;
-        if (
-          owners[s1.ring] === owners[s2.ring] &&
-          (samePoint(s1.a, s2.a) || samePoint(s1.a, s2.b) || samePoint(s1.b, s2.a) || samePoint(s1.b, s2.b))
-        ) {
-          continue;
-        }
-        if (segmentsMeet(s1.a, s1.b, s2.a, s2.b)) {
+        if (segmentsCross(s1.a, s1.b, s2.a, s2.b)) {
           crossing.add(s1.ring);
           crossing.add(s2.ring);
         }
@@ -463,6 +463,9 @@ function interRingCrossings(rings: readonly Point[][], owners: readonly number[]
   }
   return crossing;
 }
+
+/** Maximum SVG path commands allowed during inter-ring refinement (matches svgImport MAX_SVG_PATH_COMMANDS). */
+const MAX_REFINED_PATH_COMMANDS = 50_000;
 
 /**
  * The closed lines round one part of a picture, straightened, in the pixels of the picture as it
@@ -489,8 +492,10 @@ export function traceRasterRings(source: RasterPixels, options: RasterTraceOptio
     tolerance = Math.min(MAX_TOLERANCE, tolerance * 1.35);
   }
   // Straightening close thin rings independently can make neighbouring outlines cross each other:
-  // refine only the rings involved in an inter-ring crossing, keeping non-crossing outlines untouched.
-  if (piecesByRing.length > 1) {
+  // refine only the rings involved in a true inter-ring crossing, stopping before pushing past the SVG import limit.
+  const commandsOf = (list: readonly Point[][]) => list.reduce((sum, ring) => sum + ring.length + 1, 0);
+  let totalCommands = piecesByRing.reduce((sum, list) => sum + commandsOf(list), 0);
+  if (piecesByRing.length > 1 && totalCommands < MAX_REFINED_PATH_COMMANDS) {
     const tolerances = rings.map(() => tolerance);
     for (let round = 0; round < 10; round += 1) {
       const flat: Point[][] = [];
@@ -501,19 +506,25 @@ export function traceRasterRings(source: RasterPixels, options: RasterTraceOptio
           owners.push(owner);
         }
       });
-      const crossing = interRingCrossings(flat, owners);
+      const crossing = interRingCrossings(flat);
       if (crossing.size === 0) break;
       const toRefine = new Set<number>();
       crossing.forEach((index) => toRefine.add(owners[index]));
-      let changed = false;
+      const updates: Array<{ owner: number; tol: number; pieces: Point[][] }> = [];
+      let nextCommands = totalCommands;
       for (const owner of toRefine) {
         const next = tolerances[owner] > FIRST_TOLERANCE / 4 ? tolerances[owner] / 2 : 0;
         if (next === tolerances[owner]) continue;
-        tolerances[owner] = next;
-        piecesByRing[owner] = (next > 0 ? simpleStraightenedRings(rings[owner], next) : pinchedApart(rings[owner])).filter((piece) => piece.length >= 3);
-        changed = true;
+        const pieces = (next > 0 ? simpleStraightenedRings(rings[owner], next) : pinchedApart(rings[owner])).filter((piece) => piece.length >= 3);
+        nextCommands += commandsOf(pieces) - commandsOf(piecesByRing[owner]);
+        updates.push({ owner, tol: next, pieces });
       }
-      if (!changed) break;
+      if (!updates.length || nextCommands > MAX_REFINED_PATH_COMMANDS) break;
+      for (const update of updates) {
+        tolerances[update.owner] = update.tol;
+        piecesByRing[update.owner] = update.pieces;
+      }
+      totalCommands = nextCommands;
     }
   }
   const lines = piecesByRing.flat();
