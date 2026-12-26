@@ -7,6 +7,7 @@ import { composedShapeRotation, quaternionForShape, rotationPatchFromQuaternion 
 import { shapeBedFootprint } from "@/lib/printBed";
 import { groupedContentScale } from "@/lib/groupScale";
 import { hingeKnuckleRadius } from "@/lib/lidTool";
+import { localIdBase } from "@/lib/localIds";
 import { canChangeSurfaceTexture, shapeUnderSurfaceTexture } from "@/lib/surfaceTextureShape";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
@@ -23,10 +24,66 @@ const isHollowedBox = (child: WorkplaneShape) => !child.hole && shellRebuildEntr
 
 /**
  * The part of a lid's group that is the box the lid was made for, as the Lid tool sees it: a hollowed box, or a
- * Gridfinity bin or tray, which is open at the top as it is made and is not hollowed (issue #2252). Hollow and a resize
- * keep to hollowed boxes: a Gridfinity bin is made again from its own settings, not from a hollowing.
+ * Gridfinity bin or tray, which is open at the top as it is made and is not hollowed (issue #2252). Hollow keeps to
+ * hollowed boxes: a Gridfinity bin is made again from its own settings, not from a hollowing. A resize goes by `lidGroupBox`.
  */
 export const isLidBox = (child: WorkplaneShape) => isHollowedBox(child) || (!child.hole && child.kind === "gridfinity" && normalizeGridfinityType(child.gridfinityType) !== "baseplate");
+
+/**
+ * What Make lid groups with a box, by the id it gives each part (`lidForShapes`): a hinge's knuckles and slots, a latch's
+ * cheeks (or tubes, rails ...) and its labels, magnets' posts and pockets, a gasket's groove and rim, dimples, a finger
+ * notch, a thread, lugs, a tether's bead, a slide-in lid's grooves. The id keeps saying it as the part is grouped and ungrouped.
+ */
+const LID_PART = new RegExp(`-(?:${[
+  "hinge", "hinge-cuts", "latch-(?:rails|tubes|catches|blocks|ledges|bosses|cheeks)(?:-[0-9a-z]+){3,5}-label-\\d+", "latch-(?:rails|tubes|catches|blocks|ledges|bosses|cheeks)",
+  "magnet", "magnet-posts?", "gasket-groove", "gasket-rim", "click-dimples", "finger-notch", "thread", "lugs", "tether-bead", "slide-grooves",
+].join("|")})(?:-[0-9a-z]+){3,5}$`);
+export const lidGroupPart = (shape: Pick<WorkplaneShape, "id">) => LID_PART.test(localIdBase(shape.id));
+
+/**
+ * The one body in a lid's group that no lid put there, where everything else in it came from the lid: the box, however it
+ * was made - a cube with a hole in it, a Gridfinity bin. Null where a part of the person's own stands in the group too,
+ * which would be lost with the lid's parts, and for a group that is itself the box (a plain lid adds nothing to it).
+ */
+export function lidGroupOnlyBox(group: WorkplaneShape): WorkplaneShape | null {
+  const own = (group.groupedShapes ?? []).filter((child) => !lidGroupPart(child));
+  return own.length === 1 && !own[0].hole && group.groupedShapes!.length > 1 ? own[0] : null;
+}
+
+/** The part of `group` that a resize makes the lid again for: the hollowed box as ever, or the only box in it (Discussion #3087). */
+export function lidGroupBox(group: WorkplaneShape): (child: WorkplaneShape) => boolean {
+  if (group.groupedShapes?.some(isHollowedBox)) return isHollowedBox;
+  const box = lidGroupOnlyBox(group);
+  return (child) => child === box;
+}
+
+/** What a box looks like or is called, and how it is held: none of it asks for another lid. */
+const NOT_ITS_FORM = new Set(["id", "name", "color", "locked", "shapeLocked", "hidden", "transparent", "finish", "listFolder", "paint", "multicolor", "multicolorFromPaint", "pinnedSizes", "pinnedSelections", "formulas", "rotationPivot", "groupResize", "size", "x", "z", "elevation", "width", "depth", "height", "rotation", "rotationX", "rotationZ"]);
+
+/**
+ * Whether the box in a lid's group became another while the group was open: `before` are its parts as they were taken out
+ * of it, `after` as they stand when it is closed (Discussion #3087). True for a box of another size, form, turn or place
+ * among the lid's parts; not for one only painted or named anew, nor where a lid's part was taken out or one of the
+ * person's own put in: the group is as they made it then.
+ */
+export function lidGroupBoxChanged(before: readonly WorkplaneShape[], after: readonly WorkplaneShape[]): boolean {
+  const split = (parts: readonly WorkplaneShape[]) => ({ own: parts.filter((part) => !lidGroupPart(part)), lid: parts.filter(lidGroupPart) });
+  const was = split(before);
+  const now = split(after);
+  if (was.own.length !== 1 || now.own.length !== 1 || !was.lid.length || was.lid.length !== now.lid.length || now.own[0].hole) return false;
+  const [a, b] = [was.own[0], now.own[0]];
+  const differs = (one: number, other: number, by = 0.005) => Math.abs(one - other) > by;
+  if (differs(shapeWidth(a), shapeWidth(b)) || differs(shapeDepth(a), shapeDepth(b)) || differs(a.height, b.height)) return true;
+  if (quaternionForShape(a).angleTo(quaternionForShape(b)) > 1e-3) return true;
+  // Moved together with the lid's parts it is where it was.
+  const byId = new Map(now.lid.map((part) => [part.id, part]));
+  const middle = (part: WorkplaneShape) => [part.x, (part.elevation ?? 0) + part.height / 2, part.z];
+  const from = (box: WorkplaneShape, part: WorkplaneShape) => middle(box).map((value, axis) => value - middle(part)[axis]);
+  const kept = was.lid.map((part, index) => [part, byId.get(part.id) ?? now.lid[index]] as const);
+  if (!kept.some(([one, other]) => from(a, one).every((value, axis) => !differs(value, from(b, other)[axis])))) return true;
+  const form = (box: WorkplaneShape) => JSON.stringify(Object.entries(box).filter(([key, value]) => value !== undefined && !NOT_ITS_FORM.has(key)).sort(([one], [other]) => (one < other ? -1 : 1)));
+  return form(a) !== form(b);
+}
 
 /**
  * The hollowed box inside a body that Make lid grouped with the lid's parts, as it stands in the design and under the

@@ -7884,7 +7884,7 @@ export async function lidForShapes(targets: readonly WorkplaneShape[], given: Li
     if (result.tether) created.push(result.tether.part, result.tether.bead);
     if (result.gasket) created.push(result.gasket.groove, result.gasket.ring, ...(result.gasket.rim ? [result.gasket.rim] : []));
     const source = solids[0];
-    // What the next lid has to find again in the body (`lidCornerPart`, and the editor's look for a hinge) is named after
+    // What is found again in the body later (`lidCornerPart`, `lidGroupPart`, and the editor's look for a hinge) is named after
     // the body's first id: grouping names a part after that alone, so a mark behind a later one - a body that was once
     // ungrouped has one - would be lost with it.
     const partId = localIdBase(source.id);
@@ -7898,7 +7898,7 @@ export async function lidForShapes(targets: readonly WorkplaneShape[], given: Li
       if (!knuckles) return { lid: null, error: lidErrorMessage({ code: "empty" }) };
       const pin = result.hinge.pin ? splitShapeFromWorldPositions(source, positionsOf(result.hinge.pin.getMesh()), createLocalId(`${source.id}-hinge-pin`), t("lid.hingePinName", { name: displayShapeName(source) })) : null;
       // The slots or pin holes are a hole grouped with the body, as the magnets' pockets are.
-      const cutShape = result.hinge.cuts ? splitShapeFromWorldPositions(source, positionsOf(result.hinge.cuts.getMesh()), createLocalId(`${source.id}-hinge-cuts`), t("lid.hingeCutsName", { name: displayShapeName(source) })) : null;
+      const cutShape = result.hinge.cuts ? splitShapeFromWorldPositions(source, positionsOf(result.hinge.cuts.getMesh()), createLocalId(`${partId}-hinge-cuts`), t("lid.hingeCutsName", { name: displayShapeName(source) })) : null;
       const cuts = cutShape ? canonicalizeShape({ ...cutShape, hole: true, hidden: false }) : null;
       // The end plugs are a body of their own beside the lid, as a pin printed apart is.
       const plugs = result.hinge.plugs ? splitShapeFromWorldPositions(source, positionsOf(result.hinge.plugs.getMesh()), createLocalId(`${source.id}-hinge-plugs`), t("lid.hingeEndPlugsName", { name: displayShapeName(source) })) : null;
@@ -7919,7 +7919,7 @@ export async function lidForShapes(targets: readonly WorkplaneShape[], given: Li
         : style === "turn" ? ["ledges", "buttons", "lid.latchLedgesName", "lid.turnButtonsName"] as const
         : style === "hook" ? ["bosses", "hooks", "lid.latchBossesName", "lid.hookClaspsName"] as const
         : ["cheeks", "clips", "lid.latchCheeksName", "lid.latchClipsName"] as const;
-      const body = splitShapeFromWorldPositions(source, positionsOf(result.latch.body.getMesh()), createLocalId(`${source.id}-latch-${names[0]}`), t(names[2], { name: displayShapeName(source) }));
+      const body = splitShapeFromWorldPositions(source, positionsOf(result.latch.body.getMesh()), createLocalId(`${partId}-latch-${names[0]}`), t(names[2], { name: displayShapeName(source) }));
       const clips = result.latch.clips ? splitShapeFromWorldPositions(source, positionsOf(result.latch.clips.getMesh()), createLocalId(`${source.id}-latch-${names[1]}`), t(names[3], { name: displayShapeName(source) })) : null;
       if (!body || (result.latch.clips && !clips)) return { lid: null, error: lidErrorMessage({ code: "empty" }) };
       const { count, width, pin, travel, labels, boltLabels, inPlace, arm, clamp: pull } = result.latch;
@@ -7927,7 +7927,7 @@ export async function lidForShapes(targets: readonly WorkplaneShape[], given: Li
     }
     // The dimples and the finger notch are holes grouped with the body too.
     const holeShape = (solid: ManifoldSolid, suffix: string, name: string) => {
-      const shape = splitShapeFromWorldPositions(source, positionsOf(solid.getMesh()), createLocalId(`${source.id}-${suffix}`), name);
+      const shape = splitShapeFromWorldPositions(source, positionsOf(solid.getMesh()), createLocalId(`${partId}-${suffix}`), name);
       return shape ? canonicalizeShape({ ...shape, hole: true, hidden: false }) : null;
     };
     let clickBumps: LidShapeClickBumps | undefined;
@@ -7944,14 +7944,14 @@ export async function lidForShapes(targets: readonly WorkplaneShape[], given: Li
     }
     let screw: LidShapeScrew | undefined;
     if (result.screw) {
-      const thread = result.screw.thread ? splitShapeFromWorldPositions(source, positionsOf(result.screw.thread.getMesh()), createLocalId(`${source.id}-thread`), t("lid.screwThreadName", { name: displayShapeName(source) })) : null;
+      const thread = result.screw.thread ? splitShapeFromWorldPositions(source, positionsOf(result.screw.thread.getMesh()), createLocalId(`${partId}-thread`), t("lid.screwThreadName", { name: displayShapeName(source) })) : null;
       if (result.screw.thread && !thread) return { lid: null, error: lidErrorMessage({ code: "empty" }) };
       const { pitch, turns, depth, diameter, standard, capOnly, inside, hollow, rimRounding, flushBase, openThrough } = result.screw;
       screw = { thread: thread ? canonicalizeShape({ ...thread, hidden: false }) : null, pitch, turns, depth, diameter, standard, capOnly, inside, hollow, rimRounding, ...(flushBase ? { flushBase } : {}), ...(openThrough ? { openThrough } : {}) };
     }
     let bayonet: LidShapeBayonet | undefined;
     if (result.bayonet) {
-      const lugs = splitShapeFromWorldPositions(source, positionsOf(result.bayonet.lugs.getMesh()), createLocalId(`${source.id}-lugs`), t("lid.bayonetLugsName", { name: displayShapeName(source) }));
+      const lugs = splitShapeFromWorldPositions(source, positionsOf(result.bayonet.lugs.getMesh()), createLocalId(`${partId}-lugs`), t("lid.bayonetLugsName", { name: displayShapeName(source) }));
       if (!lugs) return { lid: null, error: lidErrorMessage({ code: "empty" }) };
       const { count, turn, height, width, diameter, rimRounding } = result.bayonet;
       bayonet = { lugs: canonicalizeShape({ ...lugs, hidden: false }), count, turn, height, width, diameter, rimRounding };
@@ -7959,7 +7959,7 @@ export async function lidForShapes(targets: readonly WorkplaneShape[], given: Li
     let tether: LidShapeTether | undefined;
     if (result.tether) {
       const part = splitShapeFromWorldPositions(source, positionsOf(result.tether.part.getMesh()), createLocalId(`${source.id}-tether`), t("lid.tetherName", { name: displayShapeName(source) }));
-      const bead = splitShapeFromWorldPositions(source, positionsOf(result.tether.bead.getMesh()), createLocalId(`${source.id}-tether-bead`), t("lid.tetherBeadName", { name: displayShapeName(source) }));
+      const bead = splitShapeFromWorldPositions(source, positionsOf(result.tether.bead.getMesh()), createLocalId(`${partId}-tether-bead`), t("lid.tetherBeadName", { name: displayShapeName(source) }));
       if (!part || !bead) return { lid: null, error: lidErrorMessage({ code: "empty" }) };
       const { strap, neckRing, capRing } = result.tether;
       tether = { part: canonicalizeShape({ ...part, hidden: false }), bead: canonicalizeShape({ ...bead, hidden: false }), strap, neckRing, capRing };

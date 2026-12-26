@@ -60,8 +60,8 @@ import { selectionTakesBaseline, textHasBaseline, textsOnOneBaseline, type Basel
 import { NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, textKerningPatch, textLetterSize, textLetterSizePatch, textShrinkPatch, textSpacingPatch } from "@/lib/nameTag";
 import { DEFAULT_ICON_TAG_WIDTH, ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconWidthInFinished, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, isIconLayerBody, layersOnlyRecolored, normalizeIconTagCount } from "@/lib/iconTag";
 import { automaticFlexiJoints, automaticFoldJoints, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, normalizeFlexiOptions, type FlexiOptions } from "@/lib/flexiJoints";
-import { bodyIsLeft, changedMeanwhile, drawerRefusal, forgetLeft, leaveBody, partsLaidOver, partsRemadeNote, rebuildResizedBox, settleRefusedDrawer, withResizedDrawersRebuilt, workerStopped, type DrawerRebuildEditor } from "@/lib/drawerRebuild";
-import { drawerLidFacts, isLidBox, lidBodyUp, lidClosedOnBox, lidGroupBody, lidGroupWithBoxMetadata, lidLatchOnBox, lidGroupStretched, lidOnOtherEndOnly, lidOnTop, lidPartsOnBox, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetOnBox, lidSetToPlateMiddle, lidsAllOnTop, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
+import { bodyIsLeft, changedMeanwhile, drawerRefusal, forgetLeft, leaveBody, partsLaidOver, partsRemadeNote, rebuildResizedBox, resizedBox, settleRefusedDrawer, withResizedDrawersRebuilt, workerStopped, type DrawerRebuildEditor } from "@/lib/drawerRebuild";
+import { drawerLidFacts, isLidBox, lidBodyUp, lidClosedOnBox, lidGroupBody, lidGroupBoxChanged, lidGroupWithBoxMetadata, lidLatchOnBox, lidOnOtherEndOnly, lidOnTop, lidPartsOnBox, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetOnBox, lidSetToPlateMiddle, lidsAllOnTop, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { shellInsertForShapes, shellInsertLaid, shellInsertRule } from "@/lib/shellInsertShapes";
 import { SHELL_INSERT_FRONT_KINDS, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_LID_ROOM, SHELL_INSERT_ROOF_ROOM } from "@/lib/shellInsert";
 import { LID_DEFAULTS, LID_TYPES, lidSlides, groupedWithMagnets, lidClickBumpsOnFits, lidSlideStopsFit, lidSplitFits, lidTargetsWithoutCorners, lidHingedBefore, lidPanelAsk, lidPreviewParts, type LidPreviewPart, lidLabelHoles, lidLabelsFit, lidLabelsMoved, lidDefaults, lidNeckFit, readLidCentreOnPlate, storeLidCentreOnPlate, lidNeckFitPatch, lidStandardThread, magnetPocketDepth, normalizeLidOptions, type LidOptions, type LidThreadStandard } from "@/lib/lidTool";
@@ -15823,13 +15823,13 @@ export function LayerlingEditor({
   /*
    * A box grouped with its lid's parts (a hinge's knuckles, magnets' pockets) that was resized: stretched as a group, its
    * walls and knuckles are stretched with it. A moment after the resize the box inside it is brought to the size the
-   * group now asks of it (lidGroupBodyResized), hollowed again with its own settings, and the lid and its parts are made
-   * again for it - in the resize's history step, as a resized hollow body alone is hollowed again.
+   * group now asks of it (lidGroupBodyResized), hollowed again with its own settings if it was hollowed, and the lid and its
+   * parts are made again for it - in the resize's history step, as a resized hollow body alone is hollowed again.
    */
   useEffect(() => {
     if (historyViewState || projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || lidTool || openGroups.length || shellRebuildBusyRef.current || textureRebuildBusyRef.current) return;
     const stale = shapes.find((shape) => !bodyLocked(shape) && Boolean(shape.groupedShapes?.length) && lidsAllOnTop(shapes, shape)
-      && madeToKeepOrNull(shape, () => lidGroupStretched(shape) && lidGroupBody(shape) !== null) && !bodyIsLeft(rebuildLeftRef.current, shape, shapes));
+      && madeToKeepOrNull(shape, () => resizedBox(shape, shapes) !== null) && !bodyIsLeft(rebuildLeftRef.current, shape, shapes));
     if (!stale) return;
     const timer = window.setTimeout(() => rebuildResized(stale), 450);
     return () => window.clearTimeout(timer);
@@ -20589,6 +20589,34 @@ export function LayerlingEditor({
     return rebuilt.group ?? { error: rebuilt.failure };
   };
 
+  /**
+   * The lid and its parts made again for the box in a lid's group that was changed while the group was open, in the step
+   * that closed it. What is said of it in the end: `closed`, and what became of the lid.
+   */
+  const lidRemadeAfterClosing = useCallback(async (groupId: string, closed: string): Promise<string> => {
+    // One rebuild at a time: one of another body may still run.
+    const until = Date.now() + 120_000;
+    while ((shellRebuildBusyRef.current || textureRebuildBusyRef.current) && Date.now() < until) await new Promise((resolve) => window.setTimeout(resolve, 50));
+    const group = shapesRef.current.find((shape) => shape.id === groupId);
+    if (!group || shellRebuildBusyRef.current || textureRebuildBusyRef.current) return closed;
+    shellRebuildBusyRef.current = true;
+    try {
+      let said = closed;
+      const notice = (message: string, lasting?: boolean) => {
+        said = message;
+        setNotice(message, lasting);
+      };
+      await rebuildResizedBox({ ...drawerRebuildEditorRef.current, notice }, group, closed);
+      return said;
+    } catch {
+      if (!editorClosedRef.current) setNotice(t("status.shellRebuildFailed"), true);
+      return closed;
+    } finally {
+      shellRebuildBusyRef.current = false;
+      setShellRebuildRound((round) => round + 1);
+    }
+  }, []);
+
   const finishOpenGroup = useCallback(async (): Promise<OpenGroupOutcome> => {
     const levels = openGroupsRef.current;
     const session = levels.at(-1);
@@ -20669,18 +20697,25 @@ export function LayerlingEditor({
       const regrouped = result.group;
       const partIds = new Set(parts.map((shape) => shape.id));
       const message = result.mergeWarning || t("status.groupClosed", { name: displayShapeName(regrouped) });
+      // Its box was changed while a lid's group was open: hinge and latches would stay at the old box's rim (Discussion #3087).
+      const boxChanged = levels.length === 1 && lidsAllOnTop(shapesRef.current, original)
+        && lidGroupBoxChanged(madeToKeep(() => restoreGroupedChildren(original.hidden ? { ...original, hidden: false } : original)), parts);
       commitOpenGroupTransition(
         openGroupsRef.current.slice(0, -1).map((level, index, outer) => (index === outer.length - 1 ? withPaintOfClosedGroup(level, original.id, regrouped, parts, session.painted) : level)),
         [...shapesRef.current.filter((shape) => !partIds.has(shape.id)), regrouped],
         regrouped.id,
         message,
       );
+      if (boxChanged) {
+        const said = await lidRemadeAfterClosing(regrouped.id, message);
+        return { ok: true, message: said, groupId: regrouped.id };
+      }
       return { ok: true, message, groupId: regrouped.id };
     } finally {
       openGroupBusyRef.current = false;
       setOpenGroupBusy(false);
     }
-  }, [commitNotes, commitOpenGroupTransition, endOpenGroupLevelsWithoutStep, refuseOpenGroupStep, rebuildGroupFromParts]);
+  }, [commitNotes, commitOpenGroupTransition, endOpenGroupLevelsWithoutStep, lidRemadeAfterClosing, refuseOpenGroupStep, rebuildGroupFromParts]);
 
   /** Why a part cannot go into or out of a group from the object list right now, or null (Discussion #1338). */
   const groupPartsStepRefused = useCallback((): string | null => {

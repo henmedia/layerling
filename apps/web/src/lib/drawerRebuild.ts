@@ -1,6 +1,6 @@
 import { historyStateAt, projectShapesFingerprint, type EditorHistoryEntry } from "@/lib/editorHistory";
 import { t, tPlural } from "@/lib/i18n";
-import { lidGroupBody, lidGroupBodyResized, lidGroupStretched, lidsAllOnTop } from "@/lib/lidGroup";
+import { lidGroupBody, lidGroupBodyResized, lidGroupBox, lidGroupStretched, lidsAllOnTop } from "@/lib/lidGroup";
 import { shellDrawerMustFit } from "@/lib/shellGridLimits";
 import { shapeUnderSurfaceTexture } from "@/lib/surfaceTextureShape";
 import { localizedError } from "@/lib/userErrors";
@@ -68,14 +68,17 @@ export function drawerRefusal(body: WorkplaneShape, parts: { insertFailed: strin
 
 /**
  * The hollow box in `shape` that has been resized and waits to be hollowed again: the body itself, or the box inside a
- * group a lid's parts were put in with it (`group`). `box` is null where none is left at the group's new size.
+ * group a lid's parts were put in with it (`group`), which need not be hollowed: a cube with a hole in it stretches and a
+ * Gridfinity bin takes its units, and the lid is made again for either (Discussion #3087). `box` is null where none is
+ * left at the group's new size. With `changed` the box in the group is another though the group was not stretched.
  */
-export function resizedBox(shape: WorkplaneShape, shapes: readonly WorkplaneShape[]): { box: WorkplaneShape | null; group: boolean; mustFit: boolean } | null {
+export function resizedBox(shape: WorkplaneShape, shapes: readonly WorkplaneShape[], changed = false): { box: WorkplaneShape | null; group: boolean; mustFit: boolean } | null {
   if (!shape.groupedShapes?.length) return shellNeedingRebuild(shape) ? { box: shape, group: false, mustFit: boxDrawerMustFit(shape) } : null;
-  if (!lidGroupStretched(shape) || !lidsAllOnTop(shapes, shape)) return null;
-  const inner = lidGroupBody(shape);
+  if (!(changed || lidGroupStretched(shape)) || !lidsAllOnTop(shapes, shape)) return null;
+  const isBox = lidGroupBox(shape);
+  const inner = lidGroupBody(shape, isBox);
   if (!inner) return null;
-  const box = lidGroupBodyResized(shape);
+  const box = lidGroupBodyResized(shape, isBox);
   return { box, group: true, mustFit: boxDrawerMustFit(box ?? inner) };
 }
 
@@ -167,9 +170,13 @@ export const changedMeanwhile = (error: unknown) => /changed while/.test(error i
 /** The CAD worker was stopped, by another tool or its time limit, before it answered: that says nothing about the drawer. */
 export const workerStopped = (error: unknown) => /CAD worker (was closed|was restarted|could not start)|Timed out waiting for the CAD worker/.test(error instanceof Error ? error.message : String(error));
 
-/** Hollows the resized `stale` again and lays it in with its parts, in the resize's own step; or settles why not. */
-export async function rebuildResizedBox(editor: DrawerRebuildEditor, stale: WorkplaneShape): Promise<RebuildOutcome> {
-  const found = resizedBox(stale, editor.shapes());
+/**
+ * Hollows the resized `stale` again and lays it in with its parts, in the resize's own step; or settles why not. A box in
+ * a lid's group that is not hollowed, or whose walls are right as they are, only gets its lid and parts made again.
+ * `closed` is for a group whose box was changed while it was open: what to say of its closing, before what became of the lid.
+ */
+export async function rebuildResizedBox(editor: DrawerRebuildEditor, stale: WorkplaneShape, closed?: string): Promise<RebuildOutcome> {
+  const found = resizedBox(stale, editor.shapes(), closed !== undefined);
   if (!found) return "waits";
   const { box, group, mustFit } = found;
   const fingerprint = projectShapesFingerprint([stale]);
@@ -180,11 +187,13 @@ export async function rebuildResizedBox(editor: DrawerRebuildEditor, stale: Work
     if (said !== null) editor.notice(said, true);
     return "left" as const;
   };
-  if (!box || !shellNeedingRebuild(box)) return leave(null);
+  if (!box) return leave(null);
+  const hollows = Boolean(shellNeedingRebuild(box));
+  if (!hollows && !group) return leave(null);
   const lidFailed = (reason: string) => t("status.lidNotRemade", { reason });
   let body: WorkplaneShape;
   try {
-    const rebuilt = await editor.rehollow(box);
+    const rebuilt = hollows ? await editor.rehollow(box) : box;
     if (!rebuilt) return leave(group ? lidFailed(t("status.shellRebuildFailed")) : t("status.shellRebuildFailed"), t("status.shellRebuildFailed"));
     body = canonicalizeShape(rebuilt);
   } catch (error) {
@@ -209,7 +218,7 @@ export async function rebuildResizedBox(editor: DrawerRebuildEditor, stale: Work
   const refusal = parts ? drawerRefusal(body, parts) : null;
   if (refusal) return settleRefusedDrawer(editor, stale.id, fingerprint, refusal);
   if (!editor.layIn(stale.id, fingerprint, body, parts && (group || parts.remade || parts.insert) ? { before, after: parts.shapes } : undefined)) return "waits";
-  const said = group ? t("status.lidGroupResized") : parts ? partsRemadeNote(editor.rebuiltNote(body), parts) : editor.rebuiltNote(body);
+  const said = group && !hollows ? (closed ? partsRemadeNote(closed, parts!) : tPlural(parts!.remade, "status.lidRemadeOne", "status.lidRemadeMany")) : group ? t("status.lidGroupResized") : parts ? partsRemadeNote(editor.rebuiltNote(body), parts) : editor.rebuiltNote(body);
   // Several boxes resized at once: one that was left as it is keeps its reason in sight.
   const open = editor.left.size ? editor.shapes().map((shape) => (shape.id === stale.id ? null : editor.left.get(leftKey(shape, editor.shapes())))).find(Boolean) : null;
   if (open) editor.notice(partsRemadeNote(said, { remade: 0, failed: null }).replace(/([^.!?。！？\s])\s*$/, "$1.") + ` ${open}`, true);

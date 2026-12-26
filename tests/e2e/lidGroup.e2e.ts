@@ -231,7 +231,7 @@ describe("a Gridfinity bin grouped with its lid's parts", () => {
     expect(change?.bare).toMatchObject({ id: group.id, name: "Bin", kind: "gridfinity", gridfinityType: "bin" });
     expect([change!.bare.x, change!.bare.z, change!.bare.elevation ?? 0]).toEqual([expect.closeTo(0, 3), expect.closeTo(0, 3), expect.closeTo(0, 3)]);
     expect(shapeWidth(change!.bare)).toBeCloseTo(83.5, 3);
-    // Hollow and a resize keep to hollowed boxes: they find no box in the group.
+    // Hollow keeps to hollowed boxes: it finds no box in the group.
     expect(lidGroupBody(group)).toBeNull();
   });
 });
