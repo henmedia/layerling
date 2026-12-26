@@ -71,8 +71,8 @@ function linesOf(text: string, language: string, type: ReturnType<typeof typeOf>
   }, 0);
   const lines: string[] = [];
   let line = "";
-  // A place to part at ends each piece: a space, a hyphen, a soft hyphen (drawn only at the end of a line) or an unseen break.
-  for (const piece of text.match(/[^ \-\u00ad\u200b]+[ \-\u00ad\u200b]?/g) ?? []) {
+  // A place to part at ends each piece: a space, a soft hyphen (drawn only at the end of a line) or an unseen break. A hyphen alone is none in Firefox.
+  for (const piece of text.match(/[^ \u00ad\u200b]+[ \u00ad\u200b]?/g) ?? []) {
     const shown = (value: string) => value.replace(/\u00ad(?!$)/g, "").replace(/\u00ad$/, "-").trimEnd();
     if (line && wide(shown(line + piece)) > room) { lines.push(shown(line)); line = ""; }
     line += piece;

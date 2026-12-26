@@ -27,6 +27,8 @@ const LONG_LABELS: Readonly<Record<string, { fit?: RibbonLabelFit; parts?: strin
   "Portapapeles": { parts: "Porta|papeles" },
   "Área de transferência": { fit: "three", parts: "Área de transfe|rência" },
   "Espelhamento e padrões": { fit: "three", parts: "Espelha|mento e padrões" },
+  // fr: with word-break "keep-all" Firefox does not part after a hyphen by itself
+  "Presse-papiers": { parts: "Presse-/papiers" },
   // hu
   "Előzmények": { fit: "tight" },
   "Láthatóság": { fit: "tight" },
