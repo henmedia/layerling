@@ -690,7 +690,12 @@ export async function folderNames(folder: DirectoryHandle, ours: (fileName: stri
   for await (const entry of folder.keys()) names.push(entry);
   for (const fileName of names.filter(ours)) {
     const file = await folder.getFileHandle(fileName).then((handle) => handle.getFile()).catch(() => null);
-    if (!file) continue;
+    // An entry that cannot be read (locked by another tab/scanner or removed mid-scan) is not a verified copy:
+    // treat it like an empty file so it neither claims a kept slot nor gets deleted nor drops mtime ordering.
+    if (!file) {
+      empty.add(fileName);
+      continue;
+    }
     if (file.size === 0) empty.add(fileName);
     else if (typeof file.lastModified === "number" && Number.isFinite(file.lastModified) && file.lastModified > 0) {
       modifiedAt.set(fileName, file.lastModified);
