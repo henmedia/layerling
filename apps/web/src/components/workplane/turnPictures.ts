@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { cameraSceneSpanOf, fitCameraDepthRange, pictureBounds } from "@/components/workplane/cameraRig";
 import { renderFrame } from "@/components/workplane/renderFrame";
 import { withLensCentred } from "@/components/workplane/viewCentre";
-import { applySectionClipping, overhangUniforms, RENDER_LAYER_PREVIEWS, withColorPreviewSuspended } from "@/components/workplane/viewportShapeObjects";
+import { applySectionClipping, overhangUniforms, RENDER_LAYER_MODIFIERS, RENDER_LAYER_PREVIEWS, tagsShownTurnedNow, turnTagsShown, withColorPreviewSuspended } from "@/components/workplane/viewportShapeObjects";
 import { RENDER_LAYER_HELPERS, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import { turnPictureSize, type TurnPictures } from "@/lib/turnRecording";
 
@@ -23,18 +23,24 @@ export function hideViewAids(state: ThreeState, camera: THREE.Camera, plate: boo
     state.modifierLayer,
     state.sectionPlaneHelper,
     state.scene.getObjectByName("FaceMarks") ?? null,
+    state.scene.getObjectByName("HeightSnapGuides") ?? null,
+    state.scene.getObjectByName("ObjectSnapGuides") ?? null,
+    state.scene.getObjectByName("ObjectSnapPanes") ?? null,
     plate ? null : state.workplaneLayer,
   ];
   const hidden = helpers.filter((object): object is THREE.Object3D => Boolean(object?.visible));
   hidden.forEach((object) => { object.visible = false; });
-  // Helpers and tool previews drawn straight into the scene sit on the helper and preview layers.
+  // Helpers and tool previews drawn straight into the scene sit on the helper, modifier, and preview layers.
   const helpersWereOn = camera.layers.isEnabled(RENDER_LAYER_HELPERS);
+  const modifiersWereOn = camera.layers.isEnabled(RENDER_LAYER_MODIFIERS);
   const previewsWereOn = camera.layers.isEnabled(RENDER_LAYER_PREVIEWS);
   camera.layers.disable(RENDER_LAYER_HELPERS);
+  camera.layers.disable(RENDER_LAYER_MODIFIERS);
   camera.layers.disable(RENDER_LAYER_PREVIEWS);
   return () => {
     hidden.forEach((object) => { object.visible = true; });
     if (helpersWereOn) camera.layers.enable(RENDER_LAYER_HELPERS);
+    if (modifiersWereOn) camera.layers.enable(RENDER_LAYER_MODIFIERS);
     if (previewsWereOn) camera.layers.enable(RENDER_LAYER_PREVIEWS);
   };
 }
@@ -177,8 +183,19 @@ export function captureCleanImage(
  * camera of its own into a picture of its own, so neither the screen nor a hand on the view has a part in it.
  * Null while there is nothing to show.
  */
+function withoutFlippedTags<T>(state: ThreeState, fn: () => T): T {
+  const turned = tagsShownTurnedNow();
+  if (!turned.length) return fn();
+  turnTagsShown(state, []);
+  try {
+    return fn();
+  } finally {
+    turnTagsShown(state, turned);
+  }
+}
+
 export function openTurnPictures(state: ThreeState, side: number, onlyIds?: readonly string[]): TurnPictures | null {
-  const bounds = (onlyIds?.length ? pictureBounds(state, new Set(onlyIds)) : null) ?? pictureBounds(state);
+  const bounds = withoutFlippedTags(state, () => (onlyIds?.length ? pictureBounds(state, new Set(onlyIds)) : null) ?? pictureBounds(state));
   const view = state.renderer.domElement;
   if (!bounds || view.clientWidth < 2 || view.clientHeight < 2) return null;
   const { width, height } = turnPictureSize(view.clientWidth, view.clientHeight, side);
@@ -233,8 +250,10 @@ export function openTurnPictures(state: ThreeState, side: number, onlyIds?: read
         camera.updateMatrixWorld();
         targetBound = true;
         state.renderer.setRenderTarget(target);
-        renderFrame({ renderer: state.renderer, scene: state.scene, camera, shapeLayer: state.shapeLayer, shapeRecords: state.shapeRecords, sectionPlane: state.sectionPlane });
-        readTargetUpright(state.renderer, target, pixels, image.data);
+        withoutFlippedTags(state, () => {
+          renderFrame({ renderer: state.renderer, scene: state.scene, camera, shapeLayer: state.shapeLayer, shapeRecords: state.shapeRecords, sectionPlane: state.sectionPlane });
+          readTargetUpright(state.renderer, target, pixels, image.data);
+        });
       } finally {
         state.scene.remove(camera);
         if (lightHome) lightHome.add(head, head.target);
@@ -247,5 +266,15 @@ export function openTurnPictures(state: ThreeState, side: number, onlyIds?: read
       return image;
     });
   };
-  return { width, height, canvas, draw, close: () => target.dispose() };
+  return {
+    width,
+    height,
+    canvas,
+    draw,
+    close: () => {
+      target.dispose();
+      canvas.width = 0;
+      canvas.height = 0;
+    },
+  };
 }
