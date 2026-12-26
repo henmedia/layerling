@@ -5269,6 +5269,7 @@ export function addMesh(
   const prepared = taperGeometryForShape(based, shape, scale);
   const mesh = new THREE.Mesh(prepared, material);
   mesh.userData.shapeSurface = true;
+  mesh.userData.shapeHole = Boolean(shape.hole);
   mesh.userData.shapeKind = shape.kind;
   retainSharedShapeGeometry(mesh, prepared);
   retainSharedShapeMaterials(mesh, material);

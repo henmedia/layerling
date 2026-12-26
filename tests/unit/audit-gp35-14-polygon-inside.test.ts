@@ -98,4 +98,19 @@ describe("Audit gp35-14: z-bucketed polygonInside matches plain loop identically
     const withNaN = [...starPolygon(40, 0, 0, 10, 8), { x: Number.NaN, z: 0 }];
     expect(polygonInside(withNaN, outer)).toBe(polygonInsideOld(withNaN, outer));
   });
+
+  it("reads far fewer outer edges than O(N*M) on large outlines and large holes", () => {
+    const outer = starPolygon(2000, 0, 0, 100, 99.5);
+    const inner = starPolygon(400, 0, 0, 30, 29.5);
+    let reads = 0;
+    const countedOuter = new Proxy(outer, {
+      get(target, prop, receiver) {
+        if (typeof prop === "string" && /^\d+$/.test(prop)) reads += 1;
+        return Reflect.get(target, prop, receiver);
+      },
+    });
+    expect(polygonInside(inner, countedOuter)).toBe(true);
+    // Plain O(N*M) loop performs >= 400 * 2000 * 2 = 1,600,000 element reads; z-bucketing stays well below 200,000.
+    expect(reads).toBeLessThan(200_000);
+  });
 });

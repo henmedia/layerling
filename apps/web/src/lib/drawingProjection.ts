@@ -39,14 +39,6 @@ export function drawingRotation(rotation: DrawingRotation) {
 }
 
 /**
- * Sharp and silhouette edges from the actual mesh, with BVH-tested hidden lines. An edge that is partly hidden
- * is halved where its samples disagree, to find where it goes out of sight. For a drawing three samples and a
- * 16th of the edge are plenty; `precise` (an SVG a laser or plotter follows) also looks just inside both ends,
- * where the three samples miss a change, and then pins a single change down by bisection. `triangles` takes every
- * triangle edge that faces the viewer on at least one side instead of only the sharp and silhouette ones: the
- * triangle mesh as a picture (Discussion #2103); edges with only back faces on both sides are behind anyway.
- */
-/**
  * Whether every directed edge of `faces` (in welded vertex ids) cancels with an opposite edge: true for a closed,
  * consistently oriented mesh, false for an open surface (whose signed volume has no reliable sign).
  */
@@ -81,6 +73,14 @@ export function isClosedOrientedMesh(faces: readonly (readonly [number, number, 
   return nonDegenerate && s1 === 0 && s2 === 0;
 }
 
+/**
+ * Sharp and silhouette edges from the actual mesh, with BVH-tested hidden lines. An edge that is partly hidden
+ * is halved where its samples disagree, to find where it goes out of sight. For a drawing three samples and a
+ * 16th of the edge are plenty; `precise` (an SVG a laser or plotter follows) also looks just inside both ends,
+ * where the three samples miss a change, and then pins a single change down by bisection. `triangles` takes every
+ * triangle edge that faces the viewer on at least one side instead of only the sharp and silhouette ones: the
+ * triangle mesh as a picture (Discussion #2103); edges with only back faces on both sides are behind anyway.
+ */
 export function projectDrawingMeshes(meshes: readonly DrawingMesh[], rotation: DrawingRotation, precise = false, triangles = false): DrawingProjection {
   const triangleCount = meshes.reduce((sum, mesh) => sum + mesh.faces.length, 0);
   if (!triangleCount) throw new Error("This view has no solid geometry");

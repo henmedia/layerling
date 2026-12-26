@@ -15,7 +15,16 @@ describe("Audit gp35-14: constructionCrossings fast path", () => {
       endId: `p${(i + 1) % n}`,
       kind: "line",
     }));
-    expect(constructionCrossings({ points, segments })).toEqual([]);
+    let pointReads = 0;
+    const countedPoints = new Proxy(points, {
+      get(target, prop, receiver) {
+        if (typeof prop === "string" && /^\d+$/.test(prop)) pointReads += 1;
+        return Reflect.get(target, prop, receiver);
+      },
+    });
+    expect(constructionCrossings({ points: countedPoints, segments })).toEqual([]);
+    // Without the early check in 26469f020b, constructionCrossings maps all 500 points into pointById first.
+    expect(pointReads).toBe(0);
 
     // Curved construction segments alone also produce no straight crossings.
     const curvedConstruction: SketchProfile = {
