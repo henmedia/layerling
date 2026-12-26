@@ -73,4 +73,12 @@ describe("Finding 4 (gp35-65): backup mtime 15-hour plausibility guard", () => {
     ]);
     expect(fullBackupsToRemove([f1, f2, f3, f4], 3, new Set(), f4, modifiedAt)).toEqual([f1]);
   });
+
+  it("goes by the names in a folder copied on the same day, in another order", () => {
+    const at = (hour: number) => fullBackupFolderName(new Date(2026, 11, 26, hour, 0, 0));
+    const utc = (hour: number, minute = 0) => Date.UTC(2026, 11, 26, hour, minute);
+    const [f9, f10, f11, f14] = [at(9), at(10), at(11), at(14)];
+    const modifiedAt = new Map<string, number>([[f11, utc(12)], [f10, utc(12, 1)], [f9, utc(12, 2)], [f14, utc(14)]]);
+    expect(fullBackupsToRemove([f9, f10, f11, f14], 3, new Set(), f14, modifiedAt)).toEqual([f9]);
+  });
 });

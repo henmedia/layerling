@@ -4161,6 +4161,7 @@ export default function Home() {
         sharedProject: undefined,
       };
       const entry: ProjectShapeCacheEntry = { ...state, revision: writeRevision };
+      let undoSides: (() => void) | null = null;
       // Before the save, which packs these values with the design.
       if (!existing) {
         if (restored.view) writeDesignView(project.id, restored.view);
@@ -4173,10 +4174,13 @@ export default function Home() {
       } else {
         // The view stays the copy's own.
         const { undo } = writeJoinedSides(project.id, restored, existing.sharedProject?.revision !== revision, sides, sidesJoined);
+        undoSides = undo;
         putBack = () => { undo(); return dropOwnVersion(existing, ownVersion); };
       }
       const saved = await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
       markEntryStored(entry, saved);
+      // From here on the working copy holds the file's bodies: the version of here is only in its own copy, which stays.
+      putBack = async () => { undoSides?.(); };
       const trimmedNotice = historyTrimmedText(saved.historyTrimmed ?? ownVersionTrimmed);
       updateProjectsNow((current) => current.some((candidate) => candidate.id === project.id)
         ? current.map((candidate) => (candidate.id === project.id ? project : candidate))
@@ -4190,7 +4194,7 @@ export default function Home() {
           await deleteProjectShapes(project.id).catch(() => undefined);
           removeDesignStorage([project.id]);
         }
-        throw new Error(t("notice.projectListSaveFailed"));
+        throw new Error(t("notice.projectListSaveFailed") + (ownVersion ? ` ${ownVersionText(project, ownVersion)}` : ""));
       }
       putBack = null;
       clearUnsavedProject(project.id, writeRevision);
