@@ -46,6 +46,15 @@ describe("the lid's parts in a group", () => {
     }
   });
 
+  it("are not a brick hinge of the person's own, but a lid's part on one is", () => {
+    const own = createLocalId("brick-hinge");
+    expect(lidGroupPart({ id: own })).toBe(false);
+    expect(lidGroupPart(group("g", [cubeAndHole(), box(own)]).groupedShapes![1])).toBe(false);
+    expect(lidGroupPart({ id: createLocalId(`${own}-latch-cheeks`) })).toBe(true);
+    const body = higher(group("body", [cubeAndHole(), knuckles(), box(own, { x: 40 })]), 20);
+    expect(resizedBox(body, [body, lidFor("body")])).toBeNull();
+  });
+
   it("are not the person's own hinge, thread or cube, nor the box a lid was made again for", () => {
     for (const id of ["hinge", "thread", "box", "magnet-box"]) expect(lidGroupPart({ id: createLocalId(id) }), id).toBe(false);
     expect(lidGroupPart({ id: createLocalId(`${createLocalId("grouped-manifold-union")}-body`) })).toBe(false);
@@ -107,12 +116,19 @@ describe("the box in a group that was opened", () => {
 
   it("is the same when it was only painted, named, locked or moved with everything else", () => {
     expect(lidGroupBoxChanged(before, before)).toBe(false);
+    // Its parts in another order, under the ids another opening gives them, and all moved.
+    const body = group("body", [cubeAndHole(), knuckles(), cheeks()]);
+    const [one, two, three] = restoreGroupedChildren(body).map((part) => ({ ...part, x: part.x + 7 }));
+    expect(lidGroupBoxChanged(restoreGroupedChildren(body), [one, three, two])).toBe(false);
     expect(lidGroupBoxChanged(before, change(0, { color: "#00aa55", name: "Case", locked: true }))).toBe(false);
     expect(lidGroupBoxChanged(before, before.map((part) => ({ ...part, x: part.x + 12, z: part.z - 4 })))).toBe(false);
   });
 
   it("leaves the group to the person who set a part of the lid by hand, took one out or put one in", () => {
     expect(lidGroupBoxChanged(before, change(2, { elevation: 20 }))).toBe(false);
+    // Every part of the lid set by hand, or the only one.
+    expect(lidGroupBoxChanged(before, before.map((part, index) => (index ? { ...part, elevation: (part.elevation ?? 0) + 2 } : part)))).toBe(false);
+    expect(lidGroupBoxChanged(before.slice(0, 2), change(1, { elevation: 25 }).slice(0, 2))).toBe(false);
     const larger = change(0, { height: 50 });
     expect(lidGroupBoxChanged(before, larger.slice(0, 2))).toBe(false);
     expect(lidGroupBoxChanged(before, [...larger, box("handle")])).toBe(false);
@@ -143,6 +159,17 @@ describe("its lid made again", () => {
     const { outcome, editor } = await run(body(), null, "Rebuilt");
     expect(outcome).toBe("laid");
     expect(editor.notice).toHaveBeenCalledWith(`Rebuilt. ${tPlural(1, "status.lidRemadeOne", "status.lidRemadeMany")}`);
+  });
+
+  it("or nothing is said where the body is gone by then: undone, or another design", async () => {
+    const stale = higher(body(), 20);
+    let shapes = [stale, lidFor("body")];
+    const notice = vi.fn();
+    const left = new Map<string, string | null>();
+    const editor = { shapes: () => shapes, closed: () => false, remakeParts: async () => { shapes = []; return { shapes: [], remade: 0, failed: "changed", insert: null, insertFailed: null }; }, notice, left };
+    expect(await rebuildResizedBox(editor as unknown as DrawerRebuildEditor, stale)).toBe("waits");
+    expect(notice).not.toHaveBeenCalled();
+    expect(left.size).toBe(0);
   });
 
   it("or not, with the reason, and not over and over", async () => {

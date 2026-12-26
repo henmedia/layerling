@@ -7588,9 +7588,12 @@ export function lidPanelAsk(tool: LidOptions): LidOptions {
   };
 }
 
+/** Whether an id is that of the brick hinge from the shape library, which ends as a lid's knuckles do and is none of them. */
+export const isBrickHingeId = (id: string) => /^brick-hinge(?:-[0-9a-z]+){3,5}$/.test(localIdBase(id));
+
 /** Whether a body has a hinge from an earlier lid: its knuckles stand over the rim, so no level rim is found under them. */
 export function lidHingedBefore(shape: WorkplaneShape): boolean {
-  return (shape.groupedShapes ?? []).some((part) => (/-hinge-[^/]*$/.test(part.id) && !/-hinge-(pin|cuts|plugs)-/.test(part.id)) || lidHingedBefore(part));
+  return (shape.groupedShapes ?? []).some((part) => (/-hinge-[^/]*$/.test(part.id) && !isBrickHingeId(part.id) && !/-hinge-(pin|cuts|plugs)-/.test(part.id)) || lidHingedBefore(part));
 }
 
 /**

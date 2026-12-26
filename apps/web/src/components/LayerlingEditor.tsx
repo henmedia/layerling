@@ -20595,21 +20595,25 @@ export function LayerlingEditor({
    */
   const lidRemadeAfterClosing = useCallback(async (groupId: string, closed: string): Promise<string> => {
     // One rebuild at a time: one of another body may still run.
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
+    const gone = () => editorClosedRef.current || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump;
     const until = Date.now() + 120_000;
-    while ((shellRebuildBusyRef.current || textureRebuildBusyRef.current) && Date.now() < until) await new Promise((resolve) => window.setTimeout(resolve, 50));
+    while (!gone() && (shellRebuildBusyRef.current || textureRebuildBusyRef.current) && Date.now() < until) await new Promise((resolve) => window.setTimeout(resolve, 50));
     const group = shapesRef.current.find((shape) => shape.id === groupId);
-    if (!group || shellRebuildBusyRef.current || textureRebuildBusyRef.current) return closed;
+    if (gone() || !group || shellRebuildBusyRef.current || textureRebuildBusyRef.current) return closed;
     shellRebuildBusyRef.current = true;
     try {
       let said = closed;
       const notice = (message: string, lasting?: boolean) => {
+        if (gone()) return;
         said = message;
         setNotice(message, lasting);
       };
       await rebuildResizedBox({ ...drawerRebuildEditorRef.current, notice }, group, closed);
       return said;
     } catch {
-      if (!editorClosedRef.current) setNotice(t("status.shellRebuildFailed"), true);
+      if (!gone()) setNotice(t("status.shellRebuildFailed"), true);
       return closed;
     } finally {
       shellRebuildBusyRef.current = false;

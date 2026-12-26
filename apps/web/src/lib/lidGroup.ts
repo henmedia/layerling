@@ -6,7 +6,7 @@ import { normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { composedShapeRotation, quaternionForShape, rotationPatchFromQuaternion } from "@/lib/geometryRotation";
 import { shapeBedFootprint } from "@/lib/printBed";
 import { groupedContentScale } from "@/lib/groupScale";
-import { hingeKnuckleRadius } from "@/lib/lidTool";
+import { hingeKnuckleRadius, isBrickHingeId } from "@/lib/lidTool";
 import { localIdBase } from "@/lib/localIds";
 import { canChangeSurfaceTexture, shapeUnderSurfaceTexture } from "@/lib/surfaceTextureShape";
 import { carryShapePivot } from "@/lib/rotationPivot";
@@ -38,7 +38,7 @@ const LID_PART = new RegExp(`-(?:${[
   "hinge", "hinge-cuts", "latch-(?:rails|tubes|catches|blocks|ledges|bosses|cheeks)(?:-[0-9a-z]+){3,5}-label-\\d+", "latch-(?:rails|tubes|catches|blocks|ledges|bosses|cheeks)",
   "magnet", "magnet-posts?", "gasket-groove", "gasket-rim", "click-dimples", "finger-notch", "thread", "lugs", "tether-bead", "slide-grooves",
 ].join("|")})(?:-[0-9a-z]+){3,5}$`);
-export const lidGroupPart = (shape: Pick<WorkplaneShape, "id">) => LID_PART.test(localIdBase(shape.id));
+export const lidGroupPart = (shape: Pick<WorkplaneShape, "id">) => LID_PART.test(localIdBase(shape.id)) && !isBrickHingeId(shape.id);
 
 /**
  * The one body in a lid's group that no lid put there, where everything else in it came from the lid: the box, however it
@@ -75,12 +75,14 @@ export function lidGroupBoxChanged(before: readonly WorkplaneShape[], after: rea
   const differs = (one: number, other: number, by = 0.005) => Math.abs(one - other) > by;
   if (differs(shapeWidth(a), shapeWidth(b)) || differs(shapeDepth(a), shapeDepth(b)) || differs(a.height, b.height)) return true;
   if (quaternionForShape(a).angleTo(quaternionForShape(b)) > 1e-3) return true;
-  // Moved together with the lid's parts it is where it was.
-  const byId = new Map(now.lid.map((part) => [part.id, part]));
+  // Moved together with the lid's parts it is where it was; standing where it stood, the person set those parts by hand.
+  // Each opening gives the parts new ids behind the one they were made with, which stays.
+  const byId = new Map(now.lid.map((part) => [localIdBase(part.id), part]));
   const middle = (part: WorkplaneShape) => [part.x, (part.elevation ?? 0) + part.height / 2, part.z];
   const from = (box: WorkplaneShape, part: WorkplaneShape) => middle(box).map((value, axis) => value - middle(part)[axis]);
-  const kept = was.lid.map((part, index) => [part, byId.get(part.id) ?? now.lid[index]] as const);
-  if (!kept.some(([one, other]) => from(a, one).every((value, axis) => !differs(value, from(b, other)[axis])))) return true;
+  const kept = was.lid.map((part, index) => [part, byId.get(localIdBase(part.id)) ?? now.lid[index]] as const);
+  const moved = middle(a).some((value, axis) => differs(value, middle(b)[axis]));
+  if (moved && !kept.some(([one, other]) => from(a, one).every((value, axis) => !differs(value, from(b, other)[axis])))) return true;
   const form = (box: WorkplaneShape) => JSON.stringify(Object.entries(box).filter(([key, value]) => value !== undefined && !NOT_ITS_FORM.has(key)).sort(([one], [other]) => (one < other ? -1 : 1)));
   return form(a) !== form(b);
 }

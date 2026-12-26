@@ -183,6 +183,9 @@ export async function rebuildResizedBox(editor: DrawerRebuildEditor, stale: Work
   const leave = (said: string | null, reason = said, keep = false) => {
     if (editor.closed()) return "waits" as const;
     if (mustFit) return settleRefusedDrawer(editor, stale.id, fingerprint, reason ?? t("status.shellRebuildFailed"), keep);
+    // Undone, or another design by now: what is said of the old body would stand under the new one.
+    const live = editor.shapes().find((shape) => shape.id === stale.id);
+    if (!live || projectShapesFingerprint([live]) !== fingerprint) return "waits" as const;
     leaveBody(editor.left, stale, editor.shapes(), null);
     if (said !== null) editor.notice(said, true);
     return "left" as const;
