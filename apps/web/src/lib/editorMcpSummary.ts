@@ -274,6 +274,8 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     cadDisplayEdgeCount: shape.cadDisplayEdges?.length ?? null,
     sketchPointCount: shape.sketchProfile?.points.length ?? 0,
     sketchSegmentCount: shape.sketchProfile?.segments.length ?? 0,
+    ...(shape.sketchOperation ? { sketchOperation: shape.sketchOperation } : {}),
+    ...(shape.sketchRevolve?.smoothness ? { revolveSmoothness: shape.sketchRevolve.smoothness } : {}),
     ...(shape.sketchProfile && shape.sketchOperation !== "revolve" && shape.sketchOperation !== "sweep"
       ? { sketchStroke: shape.sketchProfile.stroke ?? null, silhouette: Boolean(shape.sketchProfile.silhouette), sketchInset: shape.sketchProfile.inset ?? null }
       : {}),
@@ -282,9 +284,12 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     // A name tag's key ring hole (#215), on the layers it goes through; the bottom one carries the ear.
     ...(shape.kind === "text" && shape.textKeyring ? { textKeyring: shape.textKeyring } : {}),
     ...(shape.kind === "text" && shape.textKeyring2 ? { textKeyring2: shape.textKeyring2 } : {}),
+    ...(shape.textCable ? { textCable: shape.textCable } : {}),
+    ...((shape.textFlush ?? shape.sketchProfile?.flush) ? { textFlush: shape.textFlush ?? shape.sketchProfile!.flush } : {}),
     // The text on a tag's back, and the part that fills it with a colour.
     ...(shape.textBack ? { textBack: shape.textBack } : {}),
     ...(shape.textBackFill ? { textBackFill: true } : {}),
+    ...(shape.cylinderWrap ? { cylinderWrap: shape.cylinderWrap } : {}),
     ...(shape.transparent ? { transparent: true } : {}),
     ...(shape.keepShapeZone ? { keepShapeZone: true } : {}),
     // A rounded box's own radius at each corner (back left, back right, front right, front left); cornerFillet set

@@ -76,6 +76,10 @@ export type LayerlingMcpShapeSummary = {
   cadDisplayEdgeCount: number | null;
   sketchPointCount: number;
   sketchSegmentCount: number;
+  /** How a sketch body was built (extrude, revolve or sweep); omitted on non-sketch shapes. */
+  sketchOperation?: WorkplaneShape["sketchOperation"];
+  /** Fineness of an exact revolved sketch body, when finer than standard. */
+  revolveSmoothness?: NonNullable<WorkplaneShape["sketchRevolve"]>["smoothness"];
   /** A sketch body's fill (#197): its stroke or null, whether holes are left out, its inset. */
   sketchStroke?: NonNullable<WorkplaneShape["sketchProfile"]>["stroke"] | null;
   silhouette?: boolean;
@@ -96,9 +100,15 @@ export type LayerlingMcpShapeSummary = {
   textEdge?: WorkplaneShape["textEdge"] | null;
   textKeyring?: WorkplaneShape["textKeyring"];
   textKeyring2?: WorkplaneShape["textKeyring2"];
+  /** The cable channel on a name tag's underside (Discussion #2887). */
+  textCable?: WorkplaneShape["textCable"];
+  /** A layer of a name tag or icon tag laid in flush (#215). */
+  textFlush?: WorkplaneShape["textFlush"];
   /** The text on a name tag's or an icon tag's back, on its bottom layer; `textBackFill` marks the part that fills it. */
   textBack?: TagBack;
   textBackFill?: boolean;
+  /** Set on a body wrapped around a cylinder (#106). */
+  cylinderWrap?: WorkplaneShape["cylinderWrap"];
   transparent?: boolean;
   /** The material look in the 3D view (Discussion #1529), when the object has one. */
   finish?: WorkplaneShape["finish"];
