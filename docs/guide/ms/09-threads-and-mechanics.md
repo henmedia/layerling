@@ -518,7 +518,7 @@ Letakkan pasangan ini di tempat penutup bertemu dinding kotak: kaki cangkuk di b
 
 Selak klip seperti pada kotak bateri kamera, untuk dipasang sendiri pada sebarang kotak atau penutup. {{ui:shape.latch}} terdiri daripada dua pin, setiap satunya dipegang oleh dua pipi, dan satu klip dengan soket di setiap hujung yang mengklik pada kedua-duanya. Dengan {{ui:prop.snapFitPart}} pada {{ui:latch.both}}, ia berdiri dalam keadaan tertutup dengan penutup di atas: letakkannya pada dinding supaya garisan sambungan antara kotak dan penutup berada di antara dua pin tersebut, kemudian {{ui:inspector.separateParts}} memberikan pin kotak, pin penutup dan klip. Kumpulkan setiap pin dengan bahagian masing-masing. {{ui:latch.pins}} tidak menyertakan klip; {{ui:latch.clip}} ialah klip sahaja, terbaring pada sisinya seperti kedudukan untuk dicetak.
 
-![Selak pada kotak dan tudungnya: klip mengetap pada kedua-dua pin.](shot:latch)
+![Selak pada kotak dan penutupnya: klip mengklik pada kedua-dua pin.](shot:latch)
 
 {{ui:lid.latchWidth}} dan {{ui:lid.latchGrip}} berfungsi seperti dalam alat penutup, jadi klip muat pada setiap selak yang dibuat dengan kedua-dua nilai yang sama dan {{ui:prop.latchSpacing}} yang sama. Selak daripada alat penutup mempunyai jarak yang paling kecil, melainkan penutup itu mempunyai bahagian atas bertindan. {{ui:prop.latchSpacing}} ialah jarak antara dua pin tersebut: klip yang lebih panjang dapat merentangi penutup yang lebih tebal. Pipinya bersambung ke dinding pada sudut 45°, jadi ia dapat dicetak pada dinding menegak tanpa penyokong; pipi untuk penutup diterbalikkan, bagi penutup yang dicetak secara terbalik.
 

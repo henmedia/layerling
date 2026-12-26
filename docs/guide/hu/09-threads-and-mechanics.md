@@ -368,7 +368,7 @@ A {{ui:shape.vesaPlate}} (alakzatkönyvtár, {{ui:library.section.systems}} alat
 - A {{ui:vesaPlate.hole}} 4,5 mm-ről indul, ami M4-es csavarhoz hagy némi játékot a nyomtatáshoz. M3-hoz próbálj 3,4 mm-t, M5-höz 5,5 mm-t; a nyomtatók eltérnek, ezért előbb nyomtass egy lapot és próbáld ki a csavarokat, mielőtt a nagy alkatrészt kinyomtatod.
 - A {{ui:vesaPlate.corner}} lekerekíti a négy sarkot, de soha nem annyira, hogy egy furat körül 2 mm-nél kevesebb anyag maradjon.
 
-![VESA-lap a 75 × 75 mm-es furatképhez, a beállításaival.](shot:vesa-plate)
+![VESA-lap a 75 × 75 mm-es lyukmintához, a beállításaival.](shot:vesa-plate)
 
 A furatok mindig pontosan a mintán ülnek a lap közepe körül, akármekkora is a lap. Ha a lap kisebb, mint a minta plusz a furat és irányonként 4 mm, akkor zárva marad, és a {{ui:vesaPlate.hole}} alatti sor megmutatja, mekkorának kell lennie. Rajzold rá, amit a lapnak tartania kell, és egyesítsd a kettőt, vagy másold le a lapot két tartó közötti adapterhez.
 

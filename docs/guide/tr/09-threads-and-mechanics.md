@@ -368,7 +368,7 @@ Yuvanın özelliklerindeki {{ui:prop.tClipSeatHole}} ile daha kolay: {{ui:prop.t
 - {{ui:vesaPlate.hole}} 4,5 mm ile başlar; bu, baskı payıyla birlikte bir M4 vida içindir. M3 için 3,4 mm, M5 için 5,5 mm deneyin; yazıcılar farklılık gösterir, bu yüzden büyük parçayı basmadan önce bir plaka basıp vidaları kontrol edin.
 - {{ui:vesaPlate.corner}} dört köşeyi yuvarlatır, ancak hiçbir zaman bir deliğin etrafında 2 mm'den az plaka bırakacak kadar ileri gitmez.
 
-![75 × 75 mm delik düzeni için bir VESA plakası ve ayarları.](shot:vesa-plate)
+![75 × 75 mm delik deseni için bir VESA plakası ve ayarları.](shot:vesa-plate)
 
 Plaka ne kadar büyük olursa olsun, delikler her zaman plakanın ortasına göre tam desende durur. Desen artı delik çapı ve her yönde 4 mm'den küçük bir plaka kapalı kalır; {{ui:vesaPlate.hole}} altındaki satır ne kadar büyük olması gerektiğini söyler. Plakanın taşıması gereken parçayı üzerine çizip ikisini birleştirin veya iki montaj arasında bir adaptör yapmak için plakayı kopyalayın.
 
