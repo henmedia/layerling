@@ -173,6 +173,7 @@ import {
   normalizeStarQuality,
   starMaxFilletRadii,
   starSettingsForSize,
+  normalizeStarInnerSize,
 } from "@/lib/starGeometry";
 import {
   DEFAULT_HEART_TIP_FILLET,
@@ -3183,7 +3184,8 @@ function getShapePropertiesWithAppLimits(
 
   if (shape.kind === "star") {
     const starPoints = shape.starPoints ?? DEFAULT_STAR_POINTS;
-    const starInnerSize = shape.starInnerSize ?? DEFAULT_STAR_INNER_SIZE;
+    // As the body takes it: a typed inner size larger than the star raised the smallest outer size along with it.
+    const starInnerSize = normalizeStarInnerSize(shape.starInnerSize ?? DEFAULT_STAR_INNER_SIZE, Math.max(width, depth));
     const starOuterFillet = shape.starOuterFillet ?? DEFAULT_STAR_OUTER_FILLET;
     const starInnerFillet = shape.starInnerFillet ?? DEFAULT_STAR_INNER_FILLET;
     const starQuality = shape.starQuality ?? DEFAULT_STAR_QUALITY;
@@ -3226,7 +3228,7 @@ function getShapePropertiesWithAppLimits(
         min: 0.1,
         max: Math.max(0.1, outerSize - 0.1),
         step: 0.1,
-        onChange: (value) => onUpdate({ starInnerSize: value }),
+        onChange: (value) => onUpdate({ starInnerSize: normalizeStarInnerSize(value, outerSize) }),
       },
       {
         id: "starOuterFillet",

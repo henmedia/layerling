@@ -238,3 +238,15 @@ describe("audit gp35-38: a part just made has no reset arrow to another part's v
     }
   });
 });
+
+describe("audit gp35-38: a star's inner size", () => {
+  it("is what the star can take, typed or stored", () => {
+    open(make("star", {}, { width: 40, depth: 40 }));
+    type("starInnerSize", "90");
+    expect(latest.starInnerSize).toBeCloseTo(39.9, 6);
+    open(make("star", {}, { width: 40, depth: 40, starInnerSize: 90 }));
+    expect(Number(field("starInnerSize").value)).toBe(39.9);
+    type("starOuterSize", "60");
+    expect(latest.width).toBe(60);
+  });
+});
