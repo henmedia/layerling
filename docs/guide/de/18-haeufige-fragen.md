@@ -496,7 +496,7 @@ Mehr dazu: [Exportieren](chapter:dateien-und-speichern#exportieren)
 
 ### Mein 3MF öffnet sich im Slicer auf einer Platte. Wie bekomme ich eine Platte je Teil?
 
-Das 3MF von layerling enthält keine eigenen Platten: Bambu Studio und OrcaSlicer lesen die Platten aus einem 3MF nur zusammen mit dessen Projekteinstellungen, und die würden deine eigenen Drucker-, Filament- und Prozessprofile ersetzen, deshalb lässt der Export sie weg. Drücke nach dem Öffnen im Slicer **Anordnen** (Arrange, A): Teile, die den größten Teil des Druckbetts brauchen, kommen je eines auf eine Platte. Oder wähle im Export unter {{ui:export.plates}} {{ui:export.platesEach}}: Du bekommst eine ZIP-Datei mit einem 3MF je Platte.
+Das 3MF von layerling enthält keine eigenen Platten: Bambu Studio und OrcaSlicer lesen die Platten aus einem 3MF nur zusammen mit dessen Projekteinstellungen, und die würden deine eigenen Drucker-, Filament- und Prozessprofile ersetzen, deshalb lässt der Export sie weg. Drücke nach dem Öffnen im Slicer **Anordnen** (Arrange, A): Teile, die den größten Teil des Druckbetts brauchen, kommen je eines auf eine Platte. Oder wähle im Export unter {{ui:export.plates}} {{ui:export.platesEach}}: Du bekommst eine ZIP-Datei mit einem 3MF je Platte, mit {{ui:export.saveToShared}} die einzelnen Dateien im Serverordner.
 
 Mehr dazu: [Exportieren](chapter:dateien-und-speichern#exportieren)
 
