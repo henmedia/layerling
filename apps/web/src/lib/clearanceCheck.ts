@@ -1,7 +1,7 @@
 import type { ManifoldToplevel } from "manifold-3d";
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
-import { disposeManifold, exportBodiesWithLooseHoles, shapeToManifoldSolid, visibleExportShapes } from "@/lib/editorBooleans";
+import { disposeManifold, exportBodiesWithLooseHoles, exportBundleScopeOf, shapeToManifoldSolid, visibleExportShapes, type ExportScopedShape } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type MeshData } from "@/lib/editorMeshCore";
 import { t } from "@/lib/i18n";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
@@ -236,15 +236,17 @@ function cutBodyShape(shape: WorkplaneShape, mesh: MeshData): WorkplaneShape | n
   // The name as the checks show the body (a box keeps its translated name, not the mesh's).
   const made = clearanceMeshShape(shape.id, displayShapeName(shape), shape.color, positions);
   if (!made) return null;
+  const scope = exportBundleScopeOf(shape);
   return {
     ...made,
+    ...(scope ? { exportBundleScope: scope } : {}),
     ...(shape.supportRibFor ? { supportRibFor: shape.supportRibFor } : {}),
     ...(shape.breakawayBase ? { breakawayBase: shape.breakawayBase } : {}),
-  };
+  } as ExportScopedShape;
 }
 
 /** `geometry` is built the first time a pair near enough needs it: parts far from every other never get their tree. */
-type Part = ClearancePart & { solid: ManifoldSolid; geometry: THREE.BufferGeometry | null; plate: number };
+type Part = ClearancePart & { solid: ManifoldSolid; geometry: THREE.BufferGeometry | null; plate: number; shape: WorkplaneShape };
 
 function partGeometry(part: Part) {
   return (part.geometry ??= closestPointGeometry(part.solid));
@@ -740,12 +742,13 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
           if (Math.hypot(x - cx, z - cz) < Math.hypot(x - centers[plate][0], z - centers[plate][1])) plate = index;
         });
       }
+      const ownerId = exportBundleScopeOf(shape) ?? shape.id;
       const pieces = options.splitParts ? separateParts(runtime, solid, created) : [solid];
       pieces.forEach((piece, index) => {
         const part = pieces.length > 1 ? index + 1 : null;
         parts.push({
           key: part === null ? shape.id : `${shape.id}#${part}`,
-          id: shape.id,
+          id: ownerId,
           name: clearancePartName(displayShapeName(shape), part, partLabel),
           part,
           box: boxOf(piece),
@@ -753,21 +756,20 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
           solid: piece,
           geometry: null,
           plate,
+          shape,
         });
       });
     }
     const perPlate = new Map<number, number>();
     for (const part of parts) perPlate.set(part.plate, (perPlate.get(part.plate) ?? 0) + 1);
     const hasSamePlatePair = [...perPlate.values()].some((count) => count >= 2);
-    const result: ClearanceResult = { ...empty, parts: parts.map(({ solid: _solid, geometry: _geometry, plate: _plate, ...part }) => part), tooFew: !hasSamePlatePair };
-    const shapeOf = new Map(shapes.map((shape) => [shape.id, shape]));
+    const result: ClearanceResult = { ...empty, parts: parts.map(({ solid: _solid, geometry: _geometry, plate: _plate, shape: _shape, ...part }) => part), tooFew: !hasSamePlatePair };
     for (let i = 0; i < parts.length; i += 1) {
       for (let j = i + 1; j < parts.length; j += 1) {
         const a = parts[i], b = parts[j];
         if (a.plate !== b.plate) continue;
         // A support rib and the part it holds (Discussion #1385): its bridges reach into the part on purpose.
-        const shapeA = shapeOf.get(a.id), shapeB = shapeOf.get(b.id);
-        if (shapeA && shapeB && supportRibHolds(shapeA, shapeB)) continue;
+        if (supportRibHolds(a.shape, b.shape)) continue;
         if (!clearanceBoxesNear(a.box, b.box, options.searchLength)) {
           result.clearCount += 1;
           continue;
