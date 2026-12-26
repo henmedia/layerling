@@ -457,7 +457,7 @@ import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from 
 import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker, wholeOnThePage } from "@/lib/geometryWorker";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
-import { BLEND_DETAILS, BLEND_RADIUS } from "@/lib/blendLimits";
+import { BLEND_DETAILS, BLEND_RADIUS, blendStretch, drawnBlendRadius } from "@/lib/blendLimits";
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
 import { clearMergedPlainGroupContentCache, cutterReachesBody, expandBundles, exportBundleScopeOf, cloneAsGroupChild, closedMeshSolid, shapeToManifoldSolid, splitShapesIntoPieces, splitShapesIntoGrid, withLooseDowelsClear, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canBlendShapes, type BlendBuildOptions, canHullShapes, buildHullShapeFromSelection, groupedShape, rebuiltGroupFinish, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, groupOpensAsDrawn, openEdgesAddedByEdgeTreatment, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
 import { boundsOverlap, meshBounds } from "@/lib/exportUnion";
@@ -19855,7 +19855,7 @@ export function LayerlingEditor({
         : operation === "hull"
           ? await wholeOnThePage(() => buildHullShapeFromSelection(parts, workspaceSettingsRef.current.booleanTriangleLimit, { keepHoles: Boolean(original.hullKeepHoles) }))
           : operation === "blend"
-          ? await buildBlendShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, { radius: original.blendRadius, detail: original.blendDetail }, geometryAbortRef.current?.signal)
+          ? await buildBlendShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, { radius: drawnBlendRadius(original), detail: original.blendDetail }, geometryAbortRef.current?.signal)
           : operation === "loft"
           // A loft that is a hole gives its sketches back as holes, which make no loft: its Done was refused (GP34).
           ? await buildSketchLoftFromSelection(original.hole ? parts.map((part) => withHoleMode(part, false)) : parts)
@@ -20208,7 +20208,7 @@ export function LayerlingEditor({
   }, [commitShapes, rebuildGroupFromParts]);
 
   /** A blend built again over another width, or more or less finely, as one step. */
-  const setBlend = useCallback(async (blendId: string, options: BlendBuildOptions): Promise<{ ok: true; blend: WorkplaneShape } | { ok: false; message: string }> => {
+  const setBlendNow = useCallback(async (blendId: string, options: BlendBuildOptions): Promise<{ ok: true; blend: WorkplaneShape } | { ok: false; message: string }> => {
     const fail = (message: string) => {
       setNotice(message, true);
       return { ok: false as const, message };
@@ -20216,7 +20216,7 @@ export function LayerlingEditor({
     const blend = shapesRef.current.find((shape) => shape.id === blendId);
     if (!blend || blend.groupOperation !== "blend" || !blend.groupedShapes?.length) return fail(t("status.blendNeedsShapes"));
     if (bodyLocked(blend)) return fail(bodyLockRefusalMessage([blend]));
-    const asked = canonicalizeShape({ ...blend, blendRadius: options.radius ?? blend.blendRadius, blendDetail: options.detail ?? blend.blendDetail });
+    const asked = canonicalizeShape({ ...blend, blendRadius: options.radius === undefined ? blend.blendRadius : options.radius / blendStretch(blend), blendDetail: options.detail ?? blend.blendDetail });
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     setNotice(t("status.blending"), true);
@@ -20229,6 +20229,13 @@ export function LayerlingEditor({
     }
     return { ok: true, blend: rebuilt };
   }, [commitShapes, rebuildGroupFromParts]);
+  const blendRunRef = useRef<Promise<unknown>>(Promise.resolve());
+  const setBlend = useCallback((blendId: string, options: BlendBuildOptions) => {
+    // One change after the other, as with the holes of a group: asked for while the first was still worked out, the second was refused.
+    const run = blendRunRef.current.then(() => setBlendNow(blendId, options));
+    blendRunRef.current = run.catch(() => undefined);
+    return run;
+  }, [setBlendNow]);
 
   /**
    * The round holes of a group set to a new diameter, all at once or one of them, as one step: the groups they sit in
