@@ -77,14 +77,12 @@ describe("Audit gp35-71: text fit, wrapping, tooltips, and RTL bidi across 28 la
     }
   });
 
-  it("gives SelectProperty a title tooltip and automatically widens rows when localized text is long", () => {
+  it("gives SelectProperty a title tooltip for a value that is cut off", () => {
     const fnStart = shapeInspectorTsx.indexOf("function SelectProperty(");
     expect(fnStart).toBeGreaterThan(-1);
     const fnEnd = shapeInspectorTsx.indexOf("</select>", fnStart);
     expect(fnEnd).toBeGreaterThan(fnStart);
     const body = shapeInspectorTsx.slice(fnStart, fnEnd);
-    expect(body).toContain("selectVisualLength(");
-    expect(body).toContain("needsWideRow");
     expect(body).toContain("title={selectedLabel || undefined}");
   });
 

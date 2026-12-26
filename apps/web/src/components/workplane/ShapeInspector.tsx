@@ -17415,23 +17415,12 @@ function TextProperty({ label, value, hint, showHint, warning, multiline, rows =
   ) : row;
 }
 
-function selectVisualLength(text: string): number {
-  let width = 0;
-  for (const ch of text) {
-    width += /[\u2E80-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF\uFF00-\uFFEF]/.test(ch) ? 2 : 1;
-  }
-  return width;
-}
-
 function SelectProperty({ label, value, options, wide, hint, showHint, warning, fontSample, previewFont, disabled, onChange, onReset }: Omit<SelectPropertyConfig, "id"> & { id?: string } & { disabled?: boolean; onReset?: () => void }) {
   // As for a number: a click on the label goes to the list and does not press the reset arrow.
   const selectId = useId();
   const [infoOpen, setInfoOpen] = useState(false);
   if (fontSample !== undefined) return <FontPicker label={label} value={value} options={options} sample={fontSample} disabled={disabled} onPreview={previewFont ? previewTextFont : undefined} onChange={onChange} />;
   const selectedLabel = options.find((option) => option.value === value)?.label ?? "";
-  const selectedWidth = selectVisualLength(selectedLabel);
-  const labelWidth = selectVisualLength(label);
-  const needsWideRow = Boolean(wide) || selectedWidth >= 18 || (labelWidth >= 15 && selectedWidth >= 10);
   // Aufeinanderfolgende Eintraege mit derselben Ueberschrift werden zu einem
   // Block; ohne Ueberschrift stehen sie fuer sich.
   const blocks: Array<{ group?: string; items: SelectPropertyOption[] }> = [];
@@ -17441,7 +17430,7 @@ function SelectProperty({ label, value, options, wide, hint, showHint, warning, 
     else blocks.push({ group: option.group, items: [option] });
   });
   const row = (
-    <label className={needsWideRow ? "select-property select-property-wide" : "select-property"} htmlFor={selectId}>
+    <label className={wide ? "select-property select-property-wide" : "select-property"} htmlFor={selectId}>
       <span>{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}{hint && !showHint ? <PropertyInfoButton open={infoOpen} onToggle={() => setInfoOpen((current) => !current)} /> : null}</span>
       <select id={selectId} value={value} title={selectedLabel || undefined} disabled={disabled} onChange={(event) => onChange(event.currentTarget.value)}>
         {blocks.map((block) => (
