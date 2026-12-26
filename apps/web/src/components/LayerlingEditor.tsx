@@ -5374,26 +5374,38 @@ export function LayerlingEditor({
   // A part of locked shape (or a group holding one) in the selection: the tools that would reshape, bake or delete it
   // sleep in the toolbar, as they refuse it when started (Antigravity round 35).
   const selectionBodyLocked = selectedShapes.some(holdsShapeLock);
+  const liveSelection = useCallback(() => {
+    const liveShapes = shapesRef.current;
+    const liveSelectedIds = selectedIdsRef.current;
+    const selected = new Set(liveSelectedIds);
+    return {
+      shapes: liveShapes,
+      selectedIds: liveSelectedIds,
+      selected,
+      selectedShapes: liveShapes.filter((shape) => selected.has(shape.id)),
+    };
+  }, []);
   const refuseLockedSelection = useCallback(() => {
-    if (!selectionLocked) return false;
+    if (!liveSelection().selectedShapes.some((shape) => shape.locked)) return false;
     setNotice(t("status.objectLocked"));
     return true;
-  }, [selectionLocked, setNotice]);
+  }, [liveSelection, setNotice]);
   // Lock shape (#1277): a part of locked shape still moves, turns and groups; what would delete,
   // reshape or recolour it, or a group holding one, is refused as Lock refuses everything.
   const refuseBodyLockedSelection = useCallback(() => {
     if (refuseLockedSelection()) return true;
-    if (!selectedShapes.some(holdsShapeLock)) return false;
-    setNotice(bodyLockRefusalMessage(selectedShapes));
+    const liveSelected = liveSelection().selectedShapes;
+    if (!liveSelected.some(holdsShapeLock)) return false;
+    setNotice(bodyLockRefusalMessage(liveSelected));
     return true;
-  }, [refuseLockedSelection, selectedShapes, setNotice]);
+  }, [liveSelection, refuseLockedSelection, setNotice]);
   // A group of locked shape is not taken apart; a group merely holding such a part is, and the part keeps its lock.
   const refuseHeldGroupSelection = useCallback(() => {
     if (refuseLockedSelection()) return true;
-    if (!selectedShapes.some(groupHeld)) return false;
+    if (!liveSelection().selectedShapes.some(groupHeld)) return false;
     setNotice(t("status.shapeLockRefused"));
     return true;
-  }, [refuseLockedSelection, selectedShapes, setNotice]);
+  }, [liveSelection, refuseLockedSelection, setNotice]);
   const canSplitSelection = useMemo(
     () => selectedShapes.length > 0 && selectedShapes.every((shape) => !shape.locked && !shape.hidden && !isNonSolidShape(shape)),
     [selectedShapes],
@@ -9749,7 +9761,7 @@ export function LayerlingEditor({
           rotationX: placed.wheel.rotationX,
           rotationZ: placed.wheel.rotationZ,
         });
-        commitShapes([...shapes, wormShape, wheelShape], [wormShape.id, wheelShape.id], t("status.shapeAdded", { name: shapeAssetLabel(asset) }));
+        commitShapes([...shapesRef.current, wormShape, wheelShape], [wormShape.id, wheelShape.id], t("status.shapeAdded", { name: shapeAssetLabel(asset) }));
         return;
       }
       // The saved defaults of the kind, and where they say nothing, the printer's play (printerPlay.ts).
@@ -9780,9 +9792,9 @@ export function LayerlingEditor({
         return;
       }
       const shape = makeShapeFromAsset(asset, undefined, customization);
-      placeMadeShape(shape, shapes);
+      placeMadeShape(shape, shapesRef.current);
     },
-    [buildPlates, commitShapes, placementWorkplane, setNotice, shapes],
+    [buildPlates, commitShapes, placementWorkplane, setNotice],
   );
 
   /** Sets the parts picked up with C down on the face (or the workplane) that was clicked, as one step. */
@@ -10218,19 +10230,19 @@ export function LayerlingEditor({
   }, [commitShapes]);
 
   const deleteSelected = useCallback(() => {
-    if (!hasSelection) {
+    const { shapes, selected, selectedShapes } = liveSelection();
+    if (selectedShapes.length === 0) {
       setNotice(t("status.selectShapeFirst"));
       return;
     }
     if (refuseBodyLockedSelection()) return;
-    const selected = new Set(selectedIds);
     const remaining = withoutShapesAndTheirLids(shapes, selected);
     commitShapes(
       remaining,
       [],
       tPlural(shapes.length - remaining.length, "status.deletedOne", "status.deletedMany"),
     );
-  }, [refuseLockedSelection, commitShapes, hasSelection, selectedIds, shapes, refuseBodyLockedSelection]);
+  }, [commitShapes, liveSelection, refuseBodyLockedSelection]);
 
   /*
    * darkwingbreydins Forenwunsch: wie in similar tools soll ein Duplizieren nach
@@ -10263,7 +10275,8 @@ export function LayerlingEditor({
   }, [selectedIds]);
 
   const duplicateSelected = useCallback(() => {
-    if (!hasSelection) {
+    const { shapes, selectedShapes } = liveSelection();
+    if (selectedShapes.length === 0) {
       setNotice(t("status.selectShapeFirst"));
       return;
     }
@@ -10279,7 +10292,7 @@ export function LayerlingEditor({
       tPlural(duplicates.length, "status.duplicatedOne", "status.duplicatedMany"),
     );
     smartDuplicateRef.current = chainOfDuplicates(duplicates, deltas);
-  }, [commitShapes, hasSelection, selectedShapes, shapes]);
+  }, [commitShapes, liveSelection]);
 
   /** The selection scaled by a percentage (#179), not laid in yet: the MCP action first makes sure that the drawers of its boxes can follow. */
   const planScaleByPercent = useCallback((ids: readonly string[], percent: number, mode: ScalePercentSettings["mode"]) => {
@@ -10516,7 +10529,8 @@ export function LayerlingEditor({
   }, [commitShapes]);
 
   const copySelected = useCallback(() => {
-    if (!hasSelection) {
+    const { selectedShapes } = liveSelection();
+    if (selectedShapes.length === 0) {
       setNotice(t("status.selectShapeFirst"));
       return;
     }
@@ -10527,7 +10541,7 @@ export function LayerlingEditor({
     setClipboard(copied);
     writeSharedClipboard(copied, copiedAt);
     setNotice(tPlural(selectedShapes.length, "status.copiedOne", "status.copiedMany"));
-  }, [hasSelection, selectedShapes]);
+  }, [liveSelection]);
 
   /**
    * `systemText` is the system clipboard as the browser's paste event handed it over with Ctrl+V. Without it (the
@@ -16011,12 +16025,12 @@ export function LayerlingEditor({
   }, [discardPendingCadPreviews, edgeModifier?.amount, edgeModifier?.chamferAngle, edgeModifier?.concave, edgeModifier?.endAmount, edgeModifier?.kind, edgeModifier?.outward, edgeModifier?.prepared, edgeModifier?.quality, edgeModifier?.selectedEdgeIds]);
 
   const snapSelected = useCallback(() => {
-    if (!hasSelection) {
+    const { shapes, selectedIds, selected, selectedShapes } = liveSelection();
+    if (selectedShapes.length === 0) {
       setNotice(t("status.selectShapeFirst"));
       return;
     }
     if (refuseLockedSelection()) return;
-    const selected = new Set(selectedIds);
     const grid = visibleGridStep(workspaceSettings);
     commitShapes(
       shapes.map((shape) =>
@@ -16027,10 +16041,11 @@ export function LayerlingEditor({
       selectedIds,
       tPlural(selectedShapes.length, "status.snappedOne", "status.snappedMany", { grid: statusLength(grid, workspaceSettings, 1) }),
     );
-  }, [refuseLockedSelection, commitShapes, hasSelection, selectedIds, selectedShapes.length, shapes, workspaceSettings]);
+  }, [refuseLockedSelection, commitShapes, liveSelection, workspaceSettings]);
 
   const toggleHidden = useCallback(() => {
-    if (!hasSelection) {
+    const { shapes, selectedIds, selectedShapes } = liveSelection();
+    if (selectedShapes.length === 0) {
       setNotice(t("status.selectShapeFirst"));
       return;
     }
@@ -16040,9 +16055,11 @@ export function LayerlingEditor({
       next.selectedIds,
       next.hidden ? t("status.selectionHidden") : t("status.selectionShown"),
     );
-  }, [commitShapes, hasSelection, selectedIds, shapes]);
+  }, [commitShapes, liveSelection]);
 
   const showHidden = useCallback(() => {
+    const shapes = shapesRef.current;
+    const selectedIds = selectedIdsRef.current;
     const hiddenCount = shapes.filter((shape) => shape.hidden).length;
     if (hiddenCount === 0) {
       setNotice(t("status.noHiddenShapes"));
@@ -16053,7 +16070,7 @@ export function LayerlingEditor({
       selectedIds,
       tPlural(hiddenCount, "status.shownHiddenOne", "status.shownHiddenMany"),
     );
-  }, [commitShapes, selectedIds, shapes]);
+  }, [commitShapes]);
   showHiddenRef.current = showHidden;
 
   // Hide others (Discussion #1472): everything but the selection goes out of sight in one undo step, so Ctrl+Z
@@ -16080,40 +16097,42 @@ export function LayerlingEditor({
   }, [commitShapes]);
 
   const toggleLocked = useCallback(() => {
-    if (!hasSelection) {
+    const { shapes, selectedIds, selected, selectedShapes } = liveSelection();
+    if (selectedShapes.length === 0) {
       setNotice(t("status.selectShapeFirst"));
       return;
     }
-    const selected = new Set(selectedIds);
     const shouldLock = selectedShapes.some((shape) => !shape.locked);
     commitShapes(
       shapes.map((shape) => (selected.has(shape.id) ? { ...shape, locked: shouldLock } : shape)),
       selectedIds,
       shouldLock ? t("status.selectionLockedNow") : t("status.selectionUnlocked"),
     );
-  }, [commitShapes, hasSelection, selectedIds, selectedShapes, shapes]);
+  }, [commitShapes, liveSelection]);
 
   /** Lock shape (#1277, Ctrl+Shift+L): the selection keeps its size, settings, name and body, and still moves, turns and groups. */
   const toggleShapeLocked = useCallback(() => {
-    if (!hasSelection) {
+    const { shapes, selectedIds, selected, selectedShapes } = liveSelection();
+    if (selectedShapes.length === 0) {
       setNotice(t("status.selectShapeFirst"));
       return;
     }
     if (refuseLockedSelection()) return;
-    const selected = new Set(selectedIds);
     const shouldLock = shouldLockSelectionShape(selectedShapes);
     commitShapes(
       shapes.map((shape) => (selected.has(shape.id) ? (shouldLock ? { ...shape, shapeLocked: true } : clearShapeLock(shape)) : shape)),
       selectedIds,
       shouldLock ? t("status.shapeLockOn") : t("status.shapeLockOff"),
     );
-  }, [commitShapes, hasSelection, refuseLockedSelection, selectedIds, selectedShapes, shapes]);
+  }, [commitShapes, liveSelection, refuseLockedSelection]);
 
   const toggleOutliner = useCallback(() => {
     setOutlinerOpen((open) => !open);
   }, []);
 
   const toggleShapeLockById = useCallback((id: string) => {
+    const shapes = shapesRef.current;
+    const selectedIds = selectedIdsRef.current;
     const target = shapes.find((s) => s.id === id);
     if (!target) return;
     const nextLocked = !target.locked;
@@ -16123,11 +16142,13 @@ export function LayerlingEditor({
       selectedIds,
       nextLocked ? t("status.shapeLocked", { name: shapeLabel }) : t("status.shapeUnlocked", { name: shapeLabel }),
     );
-  }, [commitShapes, selectedIds, shapes]);
+  }, [commitShapes]);
 
   // The shield in the object list puts a part's shape lock on and takes it off (#1277). Lock refuses
   // the change as it does in the settings; taking the shape lock off a locked part stays possible.
   const toggleShapeLockOfShapeById = useCallback((id: string) => {
+    const shapes = shapesRef.current;
+    const selectedIds = selectedIdsRef.current;
     const target = shapes.find((s) => s.id === id);
     if (!target) return;
     const shouldLock = !holdsShapeLock(target);
@@ -16140,9 +16161,11 @@ export function LayerlingEditor({
       selectedIds,
       shouldLock ? t("status.shapeLockOn") : t("status.shapeLockOff"),
     );
-  }, [commitShapes, selectedIds, setNotice, shapes]);
+  }, [commitShapes, setNotice]);
 
   const toggleShapeHiddenById = useCallback((id: string) => {
+    const shapes = shapesRef.current;
+    const selectedIds = selectedIdsRef.current;
     const target = shapes.find((s) => s.id === id);
     if (!target) return;
     const nextHidden = !target.hidden;
@@ -16152,7 +16175,7 @@ export function LayerlingEditor({
       nextHidden ? selectedIds.filter((selId) => selId !== id) : selectedIds,
       nextHidden ? t("status.shapeHidden", { name: shapeLabel }) : t("status.shapeShown", { name: shapeLabel }),
     );
-  }, [commitShapes, selectedIds, shapes]);
+  }, [commitShapes]);
 
   /** The object list's handle (#1233): a shape put in front of another one, or last, in the design's own order. */
   const moveShapeInList = useCallback((id: string, beforeId: string | null) => {
@@ -16337,7 +16360,8 @@ export function LayerlingEditor({
   );
 
   const cutSelected = useCallback(() => {
-    if (!hasSelection) {
+    const { shapes, selectedIds, selectedShapes } = liveSelection();
+    if (selectedShapes.length === 0) {
       setNotice(t("status.selectShapeFirst"));
       return;
     }
@@ -16355,7 +16379,7 @@ export function LayerlingEditor({
       [],
       tPlural(taken.length, "status.cutOne", "status.cutMany"),
     );
-  }, [refuseLockedSelection, commitShapes, hasSelection, selectedIds, shapes, refuseBodyLockedSelection]);
+  }, [commitShapes, liveSelection, refuseBodyLockedSelection]);
 
   const raiseSelected = useCallback(
     (delta: number, live = false, alongShape = false) => {
@@ -16392,12 +16416,12 @@ export function LayerlingEditor({
 
   const dropSelectedToWorkplane = useCallback((modifiers?: { shift?: boolean; together?: boolean }) => {
     const top = modifiers?.shift === true;
-    if (!hasSelection) {
+    const { shapes, selectedIds, selected, selectedShapes } = liveSelection();
+    if (selectedShapes.length === 0) {
       setNotice(t("status.selectShapeFirst"));
       return;
     }
     if (refuseLockedSelection()) return;
-    const selected = new Set(selectedIds);
     // Alt+D drops the selection as one piece, so the parts keep their heights to each other, as grouping, dropping and
     // ungrouping did before (Discussion #1509); D drops every part on its own.
     const shared = modifiers?.together === true
@@ -16419,7 +16443,7 @@ export function LayerlingEditor({
       selectedIds,
       t("status.droppedToWorkplane"),
     );
-  }, [refuseLockedSelection, commitShapes, hasSelection, placementWorkplane, selectedIds, shapes]);
+  }, [refuseLockedSelection, commitShapes, liveSelection, placementWorkplane]);
 
   // "Lay flat": click a face of the selection, the selection turns so that
   // face lies on the workplane, and drops onto it - one undo step.
@@ -18755,8 +18779,9 @@ export function LayerlingEditor({
   }, []);
 
   const groupSelected = useCallback(async () => {
+    const { selectedIds, selectedShapes } = liveSelection();
     // A locked part says why it stays out of a group, and the way round it, in place of the bare "Object locked".
-    if (selectionLocked) {
+    if (selectedShapes.some((shape) => shape.locked)) {
       setNotice(t("status.groupLocked"));
       return;
     }
@@ -18808,11 +18833,12 @@ export function LayerlingEditor({
       editableGroup.id,
       result.openGapEdges ? t("status.cutLeftOpen", { count: result.openGapEdges }) : result.mergeWarning ?? withClosedHolesNote(tPlural(selectedShapes.length, "status.groupedMany", "status.groupedMany"), result.closedHoles),
     );
-  }, [selectionLocked, refuseLockedSelection, commitShapes, selectedIds, selectedShapes, activeRotationPivot]);
+  }, [liveSelection, refuseLockedSelection, commitShapes, activeRotationPivot]);
 
   /** the usual bundle (Ctrl+B): the parts move, turn and scale together and stay what they are. */
   const bundleSelected = useCallback(() => {
-    if (selectionLocked) {
+    const { selected, selectedShapes } = liveSelection();
+    if (selectedShapes.some((shape) => shape.locked)) {
       setNotice(t("status.groupLocked"));
       return;
     }
@@ -18830,10 +18856,9 @@ export function LayerlingEditor({
       setNotice(t("status.selectTwoToBundle"));
       return;
     }
-    const selected = new Set(selectedIds);
     const bundle = withSelectionPivot(canonicalizeShape({ ...group, ...nameForNewGroup(selectedShapes, "Bundle"), groupOperation: "bundle" }), activeRotationPivot);
     commitShapes([...shapesRef.current.filter((shape) => !selected.has(shape.id)), bundle], bundle.id, tPlural(selectedShapes.length, "status.bundledMany", "status.bundledMany"));
-  }, [selectionLocked, refuseLockedSelection, commitShapes, selectedIds, selectedShapes, activeRotationPivot]);
+  }, [liveSelection, refuseLockedSelection, commitShapes, activeRotationPivot]);
 
   /**
    * A socket with screw holes (D-Sub 9, Toslink) chosen for an opening: the opening takes it, and it and its
@@ -20588,6 +20613,7 @@ export function LayerlingEditor({
   // `allLevels`: the groups inside the selected ones too, in one step (asked by Shawn Lamble in the Facebook group).
   const ungroupSelection = useCallback((allLevels: boolean) => {
     if (refuseHeldGroupSelection()) return;
+    const { shapes, selectedShapes } = liveSelection();
     const groups = selectedShapes.filter((shape) => shape.groupedShapes?.length || wasGroupBeforeEdgeTreatments(shape));
     if (groups.length === 0) {
       setNotice(t("status.selectGroupFirst"));
@@ -20602,7 +20628,7 @@ export function LayerlingEditor({
       restored.map((shape) => shape.id),
       tookEdgesBack ? t("status.ungroupedEdgesTakenBack") : allLevels ? t("status.ungroupedAll", { count: restored.length }) : tPlural(groups.length, "status.ungroupedOne", "status.ungroupedMany"),
     );
-  }, [refuseLockedSelection, commitShapes, selectedShapes, shapes, refuseHeldGroupSelection]);
+  }, [commitShapes, liveSelection, refuseHeldGroupSelection]);
   const ungroupSelected = useCallback(() => ungroupSelection(false), [ungroupSelection]);
   const ungroupSelectedAllLevels = useCallback(() => ungroupSelection(true), [ungroupSelection]);
 
@@ -31631,6 +31657,7 @@ export function LayerlingEditor({
           event.preventDefault();
           return;
         }
+        selectedIdsRef.current = [];
         setSelectedIds([]);
         setNotice(t("status.selectionCleared"));
         return;
@@ -31738,7 +31765,9 @@ export function LayerlingEditor({
 
       if (shortcut && !event.altKey && !event.shiftKey && key === "a") {
         event.preventDefault();
-        setSelectedIds(shapes.filter((shape) => !shape.hidden && !shape.imagePlate).map((shape) => shape.id));
+        const visibleIds = shapesRef.current.filter((shape) => !shape.hidden && !shape.imagePlate).map((shape) => shape.id);
+        selectedIdsRef.current = visibleIds;
+        setSelectedIds(visibleIds);
         setNotice(t("status.selectedAllVisible"));
         return;
       }
