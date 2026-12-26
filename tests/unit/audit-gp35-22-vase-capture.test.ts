@@ -222,6 +222,10 @@ describe("Audit gp35-22: captured pictures never show a coarse vase draft", () =
     expect(cleanShot.ok).toBe(false);
     expect(seen.drawnCaptures).toEqual([]);
 
+    const saved = await editor.run("save_project", {});
+    expect(saved.ok).toBe(false);
+    expect(seen.drawnCaptures).toEqual([]);
+
     const exported = await editor.run("export_mesh", { format: "3mf" });
     expect(exported.ok).toBe(true);
     expect(seen.exportThumbnailCalled).toBe(0);

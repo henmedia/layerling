@@ -23817,7 +23817,7 @@ export function LayerlingEditor({
           if (params.shapedBottomMode !== undefined && !isShapedBottomMode(params.shapedBottomMode)) {
             throw new Error("shapedBottomMode must be own, follow or mirror");
           }
-          if (params.shapedWall !== undefined) {
+          if (patch.shapedWall !== undefined) {
             patch.shapedWall = normalizeShapedWall(patch.shapedWall) ?? 0;
           }
           // Switching from follow/mirror back to own without an explicit shapedBottom starts from the built bulge, matching ShapeInspector.
@@ -26774,27 +26774,33 @@ export function LayerlingEditor({
           if (!normalizeSurfaceTextureRegion(given.region)) throw new Error(`${where}region must be { face, points }: face one of ${SURFACE_TEXTURE_FACE_NAMES.join(", ")} (default top) or a normal [x, y, z], and points 3 to ${SURFACE_TEXTURE_MAX_REGION_POINTS} [x, y] in mm with an area`);
           if (Array.isArray(given.faces) && given.faces.length) throw new Error(`${where}region takes the place of faces: give one or the other`);
         };
-        const validateSurfaceLayer = (given: Record<string, unknown>, where: string, hasKeptOwnImage: boolean) => {
+        const validateSurfaceLayer = (given: Record<string, unknown>, where: string, hasKeptOwnImage: boolean, lenient = false) => {
+          const omitted = (value: unknown) => value === undefined || (lenient && value === null);
+          const isNum = (value: unknown) => Number.isFinite(mcpNumber(value, Number.NaN))
+            || (lenient && typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value)));
+          const isBool = (value: unknown, allowString = lenient) => typeof value === "boolean"
+            || (allowString && (value === "true" || value === "false"));
           ["textContent", "textFont"].forEach((key) => {
-            if (given[key] !== undefined && typeof given[key] !== "string") throw new Error(`${where}${key} must be text`);
+            if (!omitted(given[key]) && typeof given[key] !== "string") throw new Error(`${where}${key} must be text`);
           });
           Object.entries(choices).forEach(([key, allowed]) => {
-            if (given[key] !== undefined && !allowed.includes(String(given[key]))) throw new Error(`${where}${key} must be one of ${allowed.join(", ")}`);
+            if (!omitted(given[key]) && !allowed.includes(String(given[key]))) throw new Error(`${where}${key} must be one of ${allowed.join(", ")}`);
           });
           Object.keys(SURFACE_TEXTURE_LIMITS).forEach((key) => {
             // The grain was only on or off once: true and false are still taken (see normalizeSurfaceTexture).
-            if (key === "timberGrain" && typeof given[key] === "boolean") return;
-            if (given[key] !== undefined && !Number.isFinite(mcpNumber(given[key], Number.NaN))) throw new Error(`${where}${key} must be a number`);
+            if (key === "timberGrain" && isBool(given[key])) return;
+            if (!omitted(given[key]) && !isNum(given[key])) throw new Error(`${where}${key} must be a number`);
           });
           ["keepEdges", "outside", "inside", "crackGold", "imageInvert", "tileFromBottom", "patternPart", "brickLoose", "discardBrickChanges", "textVertical"].forEach((key) => {
-            if (given[key] !== undefined && typeof given[key] !== "boolean") throw new Error(`${where}${key} must be true or false`);
+            if (omitted(given[key]) || (key === "textVertical" && given[key] === null)) return;
+            if (!isBool(given[key], lenient || key === "textVertical")) throw new Error(`${where}${key} must be true or false`);
           });
-          if (given.patternColor !== undefined && !(typeof given.patternColor === "string" && /^#[0-9a-f]{6}$/i.test(given.patternColor))) throw new Error(`${where}patternColor must be a colour as #rrggbb`);
-          if (given.imageOwn !== undefined && !normalizeSurfaceTextureOwnImage(given.imageOwn)) {
+          if (!omitted(given.patternColor) && !(lenient && given.patternColor === "") && !(typeof given.patternColor === "string" && /^#[0-9a-f]{6}$/i.test(given.patternColor))) throw new Error(`${where}patternColor must be a colour as #rrggbb`);
+          if (!omitted(given.imageOwn) && !normalizeSurfaceTextureOwnImage(given.imageOwn)) {
             throw new Error(`${where}imageOwn must be { width, height, data }: whole numbers from 2 to ${SURFACE_TEXTURE_OWN_IMAGE_SIZE} and width × height grey values (0 to 255, a row at a time from the top) as Base64`);
           }
-          if (given.image === "own" && given.imageOwn === undefined && !hasKeptOwnImage) throw new Error(`${where}image own needs imageOwn: the grey values of one's own image`);
-          if (given.faces !== undefined) {
+          if (given.image === "own" && omitted(given.imageOwn) && !hasKeptOwnImage) throw new Error(`${where}image own needs imageOwn: the grey values of one's own image`);
+          if (!omitted(given.faces)) {
             const named = `${where}faces must be a list of ${SURFACE_TEXTURE_FACE_NAMES.join(", ")}, or faces picked in the editor ({ at, normal })`;
             if (!Array.isArray(given.faces)) throw new Error(named);
             given.faces.forEach((face: unknown) => {
@@ -26839,7 +26845,7 @@ export function LayerlingEditor({
           layerSettings = await Promise.all(params.layers.map(async (entry: unknown, index: number) => {
             if (!entry || typeof entry !== "object") throw new Error(`layers[${index}] must be settings like the first layer's`);
             const given = entry as Record<string, unknown>;
-            validateSurfaceLayer(given, `layers[${index}].`, false);
+            validateSurfaceLayer(given, `layers[${index}].`, false, true);
             const layer = { ...surfaceTextureToChange(given), masks };
             if (!surfaceTextureLayerPlaced(layer)) throw new Error(`layers[${index}] needs faces of its own (by name or as picked), a region, or a text: without them it would cover the first layer`);
             if (layer.pattern === "text") {
