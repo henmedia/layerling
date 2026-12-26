@@ -413,6 +413,25 @@ function rebasedFaceStrokes(strokes: readonly PaintStroke[], from: WorkplaneShap
     importedMesh = dividedImportedMesh(to.importedMesh!, target, cut);
     faceCount = importedMesh.triangleCount;
     found = cut.colors;
+  } else if (to.importedMesh && target.faces.length !== to.importedMesh.triangleCount) {
+    const toBands = twistedFaceSources(to);
+    if (toBands && toBands.length === target.faces.length) {
+      const ofMesh = new Array<string | null | undefined>(to.importedMesh.triangleCount).fill(undefined);
+      let uniform = true;
+      for (let face = 0; face < toBands.length; face += 1) {
+        const src = toBands[face];
+        const color = found[face] ?? null;
+        if (ofMesh[src] === undefined) ofMesh[src] = color;
+        else if (ofMesh[src] !== color) {
+          uniform = false;
+          break;
+        }
+      }
+      if (uniform) {
+        found = ofMesh;
+        faceCount = to.importedMesh.triangleCount;
+      }
+    }
   }
   const made = order.flatMap((color) => {
     const faces: number[] = [];
