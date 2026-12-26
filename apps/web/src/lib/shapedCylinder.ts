@@ -420,6 +420,31 @@ function arcTop(arc: RimArc, into: Point, r: number) {
   return arc.middle + (r * arc.ny) / Math.hypot(ex, arc.ny, ez);
 }
 
+/**
+ * The strongest bend of the two faces for each mm of bulge, against the bulge and along with it. A face is its bulge times
+ * the square of the share of the way to the outline: from the middle out it bends evenly, but across that more where the
+ * outline has a hump, and the other way round where a side is pushed in.
+ */
+export function shapedFaceBends(outline: ShapedOutline) {
+  let [against, along] = [0, 0];
+  for (let t = 0; t < TABLE; t += 1) {
+    const p = outline.at(t);
+    const speed = Math.hypot(p.dx, p.dz);
+    const [x, z] = [p.x - outline.centre.x, p.z - outline.centre.z];
+    // The middle's distance from the tangent, the way along it, and the outline's own bend, outwards positive.
+    const off = (x * p.dz - z * p.dx) / speed;
+    const past = (x * p.dx + z * p.dz) / speed;
+    const across = (2 * (p.dx * p.ddz - p.dz * p.ddx)) / speed ** 3 / off;
+    const straight = 2 / off ** 2 + across * (past / off) ** 2;
+    const mixed = -across * (past / off);
+    const middle = (straight + across) / 2;
+    const reach = Math.hypot((straight - across) / 2, mixed);
+    against = Math.max(against, middle + reach);
+    along = Math.max(along, reach - middle);
+  }
+  return { against, along };
+}
+
 const plans = remember<ShapedCylinderPlan>(48);
 
 /** How far a chord may stay from the true curve, in mm; less on a very small body. */

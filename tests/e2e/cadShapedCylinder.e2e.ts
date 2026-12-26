@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { beforeAll, describe, expect, it } from "vitest";
 import { OcctKernel } from "occt-wasm";
+import { CANNOT_OFFSET_MESSAGE } from "@/lib/cadShell";
 import { createShapedCylinderGeometry, shapedHeightForEdge } from "@/lib/shapedCylinder";
-import { movedShapedCylinderSolid, shapedCylinderSolid } from "@/lib/shapedCylinderSolid";
+import { movedShapedCylinderPart, movedShapedCylinderSolid, shapedCylinderSolid } from "@/lib/shapedCylinderSolid";
 import { SHAPED_CASES } from "../unit/shapedCylinderCases";
 
 let cad: OcctKernel;
@@ -93,5 +94,43 @@ describe("the shaped cylinder moved in or out along its own normals", () => {
       cad.release(next);
     }
     cad.release(solid);
+  }, 120_000);
+});
+
+describe("the shaped cylinder grown further than its own shape lets it", () => {
+  /** The least a point of the grown body is away from the body. */
+  const nearest = (fields: Parameters<typeof shapedCylinderSolid>[1], grow: number) => {
+    const next = movedShapedCylinderSolid(cad, fields, grow);
+    if (next === null) return null;
+    const solid = shapedCylinderSolid(cad, fields);
+    const [shell] = cad.getSubShapes(solid, "shell");
+    const { positions } = cad.tessellate(next, { linearDeflection: 0.5, angularDeflection: 0.3 });
+    const step = 3 * Math.max(1, Math.floor(positions.length / 3 / 60));
+    let least = Infinity;
+    for (let i = 0; i + 2 < positions.length; i += step) {
+      const point = cad.makeVertex(positions[i], positions[i + 1], positions[i + 2]);
+      least = Math.min(least, cad.distanceBetween(point, shell));
+      cad.release(point);
+    }
+    for (const shape of [next, shell, solid]) cad.release(shape);
+    return least;
+  };
+
+  // Before, the surfaces ran through each other there: "valid", but a hole of 1 mm stayed in the opening that had closed.
+  it.each([
+    ["the pushed in side fills", { width: 60, depth: 40, height: 14, shapedTop: 2, shapedSide: -100, shapedTopRim: 1.5, shapedBottomRim: 1 }, 3, 14],
+    ["the opening closes", { width: 40, depth: 40, height: 14, shapedWall: 17, shapedTopRim: 1 }, 2, 4],
+    ["the dish folds beside its humps", { width: 89.67, depth: 47.52, height: 33.49, shapedTop: -6.99, shapedBottomMode: "follow", shapedTopRim: 5.4, shapedSide: -60, shapedWidest: 86 }, 1, 5.7],
+  ] as const)("is made as far as it goes, and not beyond: %s", (_, fields, fits, tooFar) => {
+    expect(nearest(fields, fits)!).toBeGreaterThan(fits - 0.05);
+    expect(nearest(fields, tooFar)).toBeNull();
+  }, 120_000);
+
+  it("says so at once where the kernel would leave the hole or take minutes", () => {
+    const fields = { width: 40, depth: 40, height: 14, shapedWall: 17, shapedTopRim: 1 };
+    expect(() => movedShapedCylinderPart(cad, { kind: "shapedCylinder", fields }, 4)).toThrow(CANNOT_OFFSET_MESSAGE);
+    const grown = movedShapedCylinderPart(cad, { kind: "shapedCylinder", fields }, 2);
+    expect(grown).not.toBeNull();
+    cad.release(grown!);
   }, 120_000);
 });
