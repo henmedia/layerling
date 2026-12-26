@@ -118,12 +118,16 @@ export function sizesKeepingBaseline<T extends { id: string; patch: Partial<Work
   return changes.map((change) => {
     const before = byId.get(change.id);
     const was = before && baselineOf(before);
-    const now = before && baselineOf({ ...before, ...change.patch });
-    if (!before || !was || !now) return change;
+    // A tilted body's new size comes with a lift that keeps its lowest point where it was. That lift differs from letter
+    // to letter and would take them out of their common plane, so the row is measured without it.
+    const sized = before && { ...before, ...change.patch, elevation: before.elevation ?? 0 };
+    const now = sized && baselineOf(sized);
+    if (!sized || !was || !now) return change;
     const distance = dot(was.point, was.up) - dot(now.point, was.up);
-    if (Math.abs(distance) <= 1e-9) return change;
-    const { x, z, elevation } = moved({ ...before, ...change.patch }, was.up, distance);
+    const lifted = "elevation" in change.patch;
+    if (Math.abs(distance) <= 1e-9 && !lifted) return change;
+    const { x, z, elevation } = moved(sized, was.up, distance);
     // The height only where the line of an upright or tilted text needs it: a flat one keeps its patch free of it.
-    return { ...change, patch: { ...change.patch, x, z, ...(Math.abs(was.up[1]) < 1e-9 ? {} : { elevation }) } };
+    return { ...change, patch: { ...change.patch, x, z, ...(Math.abs(was.up[1]) < 1e-9 && !lifted ? {} : { elevation }) } };
   });
 }

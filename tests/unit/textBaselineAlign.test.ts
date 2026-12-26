@@ -125,6 +125,16 @@ describe("letter size of several texts", () => {
     const standing = grow(textsOnOneBaseline(upright, ids(upright)).nextShapes);
     expect(line(standing[1])[1]).toBeCloseTo(line(standing[0])[1], 2);
     expect(line(standing[0])[1]).toBeCloseTo(line(upright[0])[1], 2);
+    // Tilted ones stay in their common plane, whatever lift the panel gives each of them to keep its lowest point.
+    for (const tilt of [{ rotationX: 30 }, { rotationX: 45 }, { rotationZ: 30 }, { rotationZ: 45 }]) {
+      const tilted = ["a", "g", "W"].map((text) => letter(text, 10, { ...tilt, elevation: 20 }));
+      const { nextShapes } = textsOnOneBaseline(tilted, ids(tilted));
+      const changes = sizesKeepingBaseline(nextShapes, nextShapes.map((shape, index) => ({ id: shape.id, patch: { ...textLetterSizePatch(shape, 16), elevation: (shape.elevation ?? 0) + 1 + index } as Partial<WorkplaneShape> })));
+      nextShapes.forEach((shape, index) => {
+        const after = line({ ...shape, ...changes[index].patch });
+        line(shape).forEach((value, axis) => expect(Math.abs(after[axis] - value)).toBeLessThan(0.02));
+      });
+    }
     const loose = row();
     grow(loose).forEach((shape, index) => expect(shape.z).toBe(loose[index].z));
   });
