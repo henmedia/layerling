@@ -72,7 +72,7 @@ describe("Audit gp35-53: pressedSpotOf beside-hit near camera eye-level", () => 
     }
   });
 
-  it("falls back to base workplane when a beside-hit on a floating box lifts across the camera horizon", () => {
+  it("lifts the drag plane onto the pointer's own ray when pressing just below a floating box above camera eye-level", () => {
     const { state, shapes, camera, project } = makeScene(15, [boxBody("f", { elevation: 92, height: 20 })]);
     // camY is ~90.59 mm; bottom of box is at y = 92 mm (above camY).
     expect(camera.position.y).toBeLessThan(92);
@@ -85,16 +85,18 @@ describe("Audit gp35-53: pressedSpotOf beside-hit near camera eye-level", () => 
     expect(picking.pickShapeAt(state, shapes, px, py, "touch")).toBe("f");
     const spot = picking.pressedSpotOf(state, shapes, px, py, "touch", "f");
     expect(spot).not.toBeNull();
-    expect(spot!.y).toBeGreaterThan(camera.position.y);
+    // Point lies on the pointer's own downward ray at the depth of the floating box, so just below camY (not on the plate at y=0).
+    expect(spot!.y).toBeLessThan(camera.position.y);
+    expect(spot!.y).toBeGreaterThan(80);
 
     const base = horizontalPlacementWorkplane();
-    const chosen = picking.liftedDragWorkplane(state, px, py, base, spot!, true);
-    // Must fall back to base workplane (y=0) so the downward ray intersects it instead of returning null.
+    const chosen = picking.liftedDragWorkplane(base, spot!);
     const normal = new THREE.Vector3(chosen.normal.x, chosen.normal.y, chosen.normal.z);
     const origin = new THREE.Vector3(chosen.origin.x, chosen.origin.y, chosen.origin.z);
     const hit = picking.pointerRayFor(state, px, py).intersectPlane(new THREE.Plane(normal, -normal.dot(origin)), new THREE.Vector3());
     expect(hit).not.toBeNull();
-    expect(chosen.origin.y).toBe(0);
+    expect(chosen.origin.y).toBeCloseTo(spot!.y, 5);
+    expect(hit!.distanceTo(spot!)).toBeLessThan(1e-4);
   });
 
   it("keeps lifted plane when the pointer hits the body or beside a standing body on a horizontal or tilted workplane", () => {
@@ -103,7 +105,7 @@ describe("Audit gp35-53: pressedSpotOf beside-hit near camera eye-level", () => 
     const spot = picking.pressedSpotOf(state, shapes, edge.x + 10, edge.y, "touch", "a");
     expect(spot).not.toBeNull();
     const base = horizontalPlacementWorkplane();
-    const lifted = picking.liftedDragWorkplane(state, edge.x + 10, edge.y, base, spot!, true);
+    const lifted = picking.liftedDragWorkplane(base, spot!);
     expect(lifted.origin.y).toBeCloseTo(spot!.y, 5);
     // 30 deg tilted workplane around X
     const rad = THREE.MathUtils.degToRad(30);
@@ -113,7 +115,7 @@ describe("Audit gp35-53: pressedSpotOf beside-hit near camera eye-level", () => 
       xAxis: { x: 1, y: 0, z: 0 },
       zAxis: { x: 0, y: -Math.sin(rad), z: Math.cos(rad) },
     };
-    const liftedTilted = picking.liftedDragWorkplane(state, edge.x + 10, edge.y, tilted, spot!, true);
+    const liftedTilted = picking.liftedDragWorkplane(tilted, spot!);
     const expectedLift = spot!.y * Math.cos(rad) + spot!.z * Math.sin(rad);
     expect(liftedTilted.origin.y).toBeCloseTo(expectedLift * Math.cos(rad), 5);
     expect(liftedTilted.origin.z).toBeCloseTo(expectedLift * Math.sin(rad), 5);
