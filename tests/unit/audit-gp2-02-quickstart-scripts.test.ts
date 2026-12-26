@@ -26,7 +26,8 @@ describe("audit gp2-02: quickstart and start-layerling launcher scripts", () => 
 
     const win = readFileSync(path.join(root, "scripts/windows-quickstart.ps1"), "utf8");
     expect(win).toContain("$resolvedInstallPath = (Get-Location).ProviderPath");
-    expect(win).toContain('call "$resolvedInstallPath\\scripts\\start-layerling.cmd"');
+    expect(win).toContain('cd /d "$launcherInstallPath" || exit /b 1');
+    expect(win).toContain('call "scripts\\start-layerling.cmd"');
   });
 
   it("checks Node/npm availability and Homebrew paths in start-layerling.sh before touching git", () => {

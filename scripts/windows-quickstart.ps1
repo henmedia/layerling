@@ -140,9 +140,9 @@ if ($portState -eq "layerling") {
 } elseif ($portState -eq "other") {
     throw "Port 3000 is taken by another program, so layerling cannot start there. Close that program and run this script again."
 } else {
-    if (Test-Path (Join-Path $InstallPath ".git")) {
+    if (Test-Path -LiteralPath (Join-Path $InstallPath ".git")) {
         Write-Step "layerling is already at $InstallPath - checking for updates..."
-        Push-Location $InstallPath
+        Push-Location -LiteralPath $InstallPath
         try {
             # Only changed tracked files hold an update back. Files of your own in the folder
             # do not, and neither does package-lock.json: npm rewrites it when its version
@@ -163,7 +163,7 @@ if ($portState -eq "layerling") {
         } finally {
             Pop-Location
         }
-    } elseif (Test-Path $InstallPath) {
+    } elseif (Test-Path -LiteralPath $InstallPath) {
         throw "$InstallPath already exists but is not a layerling checkout. Delete it, or run this script with -InstallPath pointing somewhere else."
     } else {
         Write-Step "Downloading layerling to $InstallPath..."
@@ -171,7 +171,7 @@ if ($portState -eq "layerling") {
         if ($LASTEXITCODE -ne 0) { throw "git clone failed (exit code $LASTEXITCODE)." }
     }
 
-    Push-Location $InstallPath
+    Push-Location -LiteralPath $InstallPath
     try {
         $resolvedInstallPath = (Get-Location).ProviderPath
         Write-Step "Installing dependencies (npm install)..."
@@ -183,20 +183,33 @@ if ($portState -eq "layerling") {
         if ($LASTEXITCODE -ne 0) { throw "npm install failed (exit code $LASTEXITCODE)." }
 
         Write-Step "Creating a desktop shortcut to start layerling next time..."
-        $desktopLauncher = Join-Path ([Environment]::GetFolderPath("Desktop")) "Start layerling.cmd"
-        # The real logic lives in the repo (scripts\start-layerling.cmd), so later fixes arrive
-        # with every update; the desktop file only points at it.
-        # Written as UTF-8 without a byte order mark (which cmd would read as part of "@echo off"), and switched to
-        # UTF-8 before the path: written as ASCII, a user folder with an umlaut lost it ("J?rgen")
-        # and the shortcut found nothing.
-        $launcherContent = @"
+        $desktopDir = [Environment]::GetFolderPath("Desktop")
+        if ($desktopDir -and (Test-Path -LiteralPath $desktopDir -PathType Container)) {
+            $desktopLauncher = Join-Path $desktopDir "Start layerling.cmd"
+            # The real logic lives in the repo (scripts\start-layerling.cmd), so later fixes arrive
+            # with every update; the desktop file only points at it.
+            # Written as UTF-8 without a byte order mark (which cmd would read as part of "@echo off"), and switched to
+            # UTF-8 before the path: written as ASCII, a user folder with an umlaut lost it ("J?rgen")
+            # and the shortcut found nothing. Changing into the folder first and doubling "%" keeps paths with "%",
+            # "^" or "&" intact, which `call` would otherwise re-parse.
+            $launcherInstallPath = $resolvedInstallPath -replace '%', '%%'
+            $launcherContent = @"
 @echo off
 chcp 65001 >nul
-call "$resolvedInstallPath\scripts\start-layerling.cmd"
+cd /d "$launcherInstallPath" || exit /b 1
+call "scripts\start-layerling.cmd"
 "@
-        [System.IO.File]::WriteAllText($desktopLauncher, ($launcherContent -replace "`r?`n", "`r`n"), (New-Object System.Text.UTF8Encoding $false))
-        Write-Host "Double-click '$desktopLauncher' any time you want to open layerling again -" -ForegroundColor Green
-        Write-Host "no PowerShell needed for that." -ForegroundColor Green
+            try {
+                [System.IO.File]::WriteAllText($desktopLauncher, ($launcherContent -replace "`r?`n", "`r`n"), (New-Object System.Text.UTF8Encoding $false))
+                Write-Host "Double-click '$desktopLauncher' any time you want to open layerling again -" -ForegroundColor Green
+                Write-Host "no PowerShell needed for that." -ForegroundColor Green
+            } catch {
+                Write-Host "Could not create the desktop shortcut ($($_.Exception.Message))." -ForegroundColor Yellow
+                Write-Host "Start layerling with: $resolvedInstallPath\scripts\start-layerling.cmd" -ForegroundColor Yellow
+            }
+        } else {
+            Write-Host "There is no Desktop folder, so no shortcut was made. Start layerling with: $resolvedInstallPath\scripts\start-layerling.cmd" -ForegroundColor Yellow
+        }
 
         if ($NoStart) {
             Write-Step "Setup complete. Start layerling with the desktop shortcut, or: npm run dev"

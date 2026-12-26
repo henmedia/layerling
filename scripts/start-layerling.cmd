@@ -96,7 +96,7 @@ rem starting this script afresh: no line is read from the file after the update.
       echo layerling is up to date - version %OLDVER%.
     )
   )
-  call "%~f0" --updated
+  call "scripts\start-layerling.cmd" --updated
   exit /b
 )
 
