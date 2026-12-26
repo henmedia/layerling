@@ -2840,7 +2840,7 @@ function skadisPartProperties(
     rows.push({ type: "toggle", id: "skadisLabel", label: t("prop.skadisLabel"), value: label, hint: t("skadis.labelHint"), onChange: (value) => onUpdate({ skadisLabel: value ? true : undefined }) });
     if (label) {
       rows.push(
-        { id: "skadisLabelWidth", label: t("prop.skadisLabelWidth"), value: plan.width, min: MIN_SKADIS_LABEL, max: plan.maxWidth, step: 0.5, onChange: (value) => onUpdate({ skadisLabelWidth: Math.min(plan.maxWidth, Math.max(MIN_SKADIS_LABEL, value)) }) },
+        { id: "skadisLabelWidth", label: t("prop.skadisLabelWidth"), value: plan.width, min: MIN_SKADIS_LABEL, max: plan.maxWidth, typedMax: plan.maxWidth, step: 0.5, onChange: (value) => onUpdate({ skadisLabelWidth: Math.min(plan.maxWidth, Math.max(MIN_SKADIS_LABEL, value)) }) },
         { id: "skadisLabelHeight", label: t("prop.skadisLabelHeight"), value: plan.height, min: MIN_SKADIS_LABEL, max: plan.maxHeight, step: 0.5, onChange: (value) => onUpdate({ skadisLabelHeight: Math.min(plan.maxHeight, Math.max(MIN_SKADIS_LABEL, value)) }) },
         { id: "skadisLabelThickness", label: t("prop.skadisLabelThickness"), value: plan.thickness, min: MIN_SKADIS_LABEL_THICKNESS, max: MAX_SKADIS_LABEL_THICKNESS, step: 0.1, hint: t("skadis.labelThicknessHint", { play: formatInspectorLength(SKADIS_LABEL_PLAY, workspace, 2) }), onChange: (value) => onUpdate({ skadisLabelThickness: Math.min(MAX_SKADIS_LABEL_THICKNESS, Math.max(MIN_SKADIS_LABEL_THICKNESS, value)) }) },
       );
@@ -2855,7 +2855,7 @@ function skadisPartProperties(
   }
   if (shape.skadisNotchLeft === true || shape.skadisNotchRight === true || (shape.skadisNotchFront === true && !skadisHasLabel({ ...shape, width }))) {
     rows.push(
-      { id: "skadisNotchWidth", label: t("prop.skadisNotchWidth"), value: normalizeSkadisNotchWidth(shape.skadisNotchWidth), min: MIN_SKADIS_NOTCH_WIDTH, max: MAX_SKADIS_NOTCH_WIDTH, step: 0.5, onChange: (value) => onUpdate({ skadisNotchWidth: normalizeSkadisNotchWidth(value) }) },
+      { id: "skadisNotchWidth", label: t("prop.skadisNotchWidth"), value: normalizeSkadisNotchWidth(shape.skadisNotchWidth), min: MIN_SKADIS_NOTCH_WIDTH, max: MAX_SKADIS_NOTCH_WIDTH, typedMax: MAX_SKADIS_NOTCH_WIDTH, step: 0.5, onChange: (value) => onUpdate({ skadisNotchWidth: normalizeSkadisNotchWidth(value) }) },
       { id: "skadisNotchDepth", label: t("prop.skadisNotchDepth"), value: normalizeSkadisNotchDepth(shape.skadisNotchDepth), min: MIN_SKADIS_NOTCH_DEPTH, max: MAX_SKADIS_NOTCH_DEPTH, step: 0.5, onChange: (value) => onUpdate({ skadisNotchDepth: normalizeSkadisNotchDepth(value) }) },
     );
   }
@@ -3547,6 +3547,7 @@ function getShapePropertiesWithAppLimits(
               value: plan.slots.width,
               min: MIN_PIPE_CLAMP_SLOT_WIDTH,
               max: MAX_PIPE_CLAMP_SLOT_WIDTH,
+              typedMax: MAX_PIPE_CLAMP_SLOT_WIDTH,
               step: 0.1,
               onChange: (value: number) => updateClamp({ pipeClampSlotWidth: normalizePipeClampSlotWidth(value) }),
             } satisfies ShapePropertyConfig,
@@ -7940,6 +7941,7 @@ function getShapePropertiesWithAppLimits(
           value: settings.wingWidth,
           min: limits.min,
           max: limits.max,
+          typedMax: limits.max,
           step: 0.1,
           onChange: (wingWidth) => applyThread({ wingWidth }),
         });
@@ -9448,6 +9450,7 @@ function getShapePropertiesWithAppLimits(
           value: shape.textLetterWidth ?? 100,
           min: MIN_TEXT_LETTER_WIDTH,
           max: MAX_TEXT_LETTER_WIDTH,
+          typedMax: MAX_TEXT_LETTER_WIDTH,
           step: 5,
           hint: t("prop.textLetterWidthHint"),
           // Its id ends in "Width", so the field takes values past the slider: keep them within what a design may hold.
@@ -16069,7 +16072,7 @@ function GridfinityCompartmentsCard({
         };
         // A shelf that comes out shorter than 4 mm is left out, which the row says rather than leave it unexplained.
         const tooShort = built.length < 100 && (built.length / 100) * 2 * (built.side === "back" || built.side === "front" ? builtCell.hx : builtCell.hz) < MIN_GRIDFINITY_COMPARTMENT_LABEL_MM;
-        properties.push({ id: "gridfinityCompartmentLabelLength", target, label: t("prop.gridfinityCompartmentLabelLength"), value: built.length, min: MIN_GRIDFINITY_COMPARTMENT_LABEL_LENGTH, max: 100, step: 1, showHint: tooShort, hint: t(tooShort ? "gridfinity.compartmentLabelTooShortHint" : "gridfinity.compartmentLabelLengthHint"), onChange: (value) => change({ length: clamp(value, MIN_GRIDFINITY_COMPARTMENT_LABEL_LENGTH, 100) }) });
+        properties.push({ id: "gridfinityCompartmentLabelLength", target, label: t("prop.gridfinityCompartmentLabelLength"), value: built.length, min: MIN_GRIDFINITY_COMPARTMENT_LABEL_LENGTH, max: 100, typedMax: 100, step: 1, showHint: tooShort, hint: t(tooShort ? "gridfinity.compartmentLabelTooShortHint" : "gridfinity.compartmentLabelLengthHint"), onChange: (value) => change({ length: clamp(value, MIN_GRIDFINITY_COMPARTMENT_LABEL_LENGTH, 100) }) });
         if (built.length < 100) {
           const options = GRIDFINITY_LABEL_ALIGN_OPTIONS[built.side === "back" || built.side === "front" ? "across" : "deep"];
           properties.push({
@@ -16082,7 +16085,7 @@ function GridfinityCompartmentsCard({
           });
         }
         const labelMaxWidth = Math.max(MIN_GRIDFINITY_LABEL_WIDTH, maxWidth);
-        properties.push({ id: "gridfinityCompartmentLabelWidth", target, label: t("prop.gridfinityLabelWidth"), value: built.width, min: MIN_GRIDFINITY_LABEL_WIDTH, max: labelMaxWidth, step: 0.5, onChange: (value) => change({ width: clamp(value, MIN_GRIDFINITY_LABEL_WIDTH, labelMaxWidth) }) });
+        properties.push({ id: "gridfinityCompartmentLabelWidth", target, label: t("prop.gridfinityLabelWidth"), value: built.width, min: MIN_GRIDFINITY_LABEL_WIDTH, max: labelMaxWidth, typedMax: labelMaxWidth, step: 0.5, onChange: (value) => change({ width: clamp(value, MIN_GRIDFINITY_LABEL_WIDTH, labelMaxWidth) }) });
         properties.push(gridfinityLabelTextProperty(fields, { column, row }, stored.text, (text) => change({ text }), undefined, target));
       }
     }

@@ -296,3 +296,47 @@ describe("audit gp35-50 (8): skadisScrewSpacing steps cleanly across its 0..60 m
     expect(latest.skadisScrewSpacing).toBeUndefined();
   });
 });
+
+describe("audit gp35-50 (9): clamped *Width and *Length rows do not step past max or keep dead reset arrows", () => {
+  it("keeps skadisLabelWidth at its max on ArrowUp (mm and fractional inch) and hides dead reset arrows", () => {
+    const saved = { skadisLabelWidth: 100 };
+    open(make("skadisBin", saved, { skadisLabel: true }), false, { skadis: saved });
+    expect(arrows()).not.toContain("skadisLabelWidth");
+    const input = field("skadisLabelWidth");
+    const maxShown = input.value;
+    act(() => input.focus());
+    act(() => { input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true })); });
+    expect(input.value).toBe(maxShown);
+    act(() => input.blur());
+    expect(field("skadisLabelWidth").value).toBe(maxShown);
+
+    open(make("skadisBin", {}, { skadisLabel: true }), false, {}, { units: "Imperial", scale: "1:1 (inches)", inchFormat: "fraction" });
+    const fracInput = field("skadisLabelWidth");
+    const fracMax = fracInput.value;
+    act(() => fracInput.focus());
+    act(() => { fracInput.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true })); });
+    expect(fracInput.value).toBe(fracMax);
+  });
+
+  it("keeps pipeClampSlotWidth and skadisNotchWidth at their clamped max on ArrowUp", () => {
+    open(make("pipeClamp", { pipeClampSlots: true, pipeClampSlotWidth: 6 }));
+    const slotInput = field("pipeClampSlotWidth");
+    act(() => slotInput.focus());
+    act(() => { slotInput.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true })); });
+    expect(Number(slotInput.value)).toBe(6);
+
+    open(make("skadisBin", {}, { skadisNotchLeft: true, skadisNotchWidth: 400 }));
+    const notchInput = field("skadisNotchWidth");
+    act(() => notchInput.focus());
+    act(() => { notchInput.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true })); });
+    expect(Number(notchInput.value)).toBe(400);
+  });
+
+  it("keeps gridfinityCompartmentLabelLength at 100 on ArrowUp", () => {
+    open(make("gridfinity", {}, { gridfinityCompartmentsX: 2, gridfinityCompartmentLabels: [{ column: 0, row: 0, side: "back", text: "A" }] }));
+    const lenInput = field("gridfinityCompartmentLabelLength");
+    act(() => lenInput.focus());
+    act(() => { lenInput.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true })); });
+    expect(Number(lenInput.value)).toBe(100);
+  });
+});
