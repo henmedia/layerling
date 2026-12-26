@@ -13,19 +13,19 @@ function sliceBetween(source: string, startAnchor: string, endAnchor: string) {
 }
 
 describe("Audit gp35-16: 3D paste cannot land after entering Sketch or History view", () => {
-  it("guards pasteShape, handlePaste, and the Ctrl+V fallback timer against sketchActiveRef and historyViewStateRef", () => {
+  it("guards pasteShape, handlePaste, and the Ctrl+V fallback timer against sketchOnScreenRef and historyViewStateRef", () => {
     const src = editorSource();
 
     const paste = sliceBetween(src, "const pasteShape = useCallback(async (", "pasteShapeRef.current = pasteShape;");
-    expect(paste).toContain("sketchActiveRef.current");
+    expect(paste).toContain("sketchOnScreenRef.current");
     expect(paste).toContain("historyViewStateRef.current");
 
     const listener = sliceBetween(src, "const handlePaste = (event: ClipboardEvent) => {", "document.addEventListener(\"paste\", handlePaste);");
-    expect(listener).toContain("sketchActiveRef.current");
+    expect(listener).toContain("sketchOnScreenRef.current");
     expect(listener).toContain("historyViewStateRef.current");
 
     const ctrlV = sliceBetween(src, 'if (shortcut && !event.altKey && key === "v") {', "const textureKey = surfaceTextureClipboardKey(event);");
-    expect(ctrlV).toContain("sketchActiveRef.current");
+    expect(ctrlV).toContain("sketchOnScreenRef.current");
     expect(ctrlV).toContain("historyViewStateRef.current");
   });
 

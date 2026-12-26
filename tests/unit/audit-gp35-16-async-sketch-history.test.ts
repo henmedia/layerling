@@ -12,8 +12,8 @@ function sliceBetween(source: string, startAnchor: string, endAnchor: string) {
   return source.slice(start, end);
 }
 
-describe("Audit gp35-16: async library placers and boolean ops bail out when Sketch or History view opened", () => {
-  it("guards placeSbcBoard, placeFan, placeFrenchCleat, placeEnergyChain, placeFitTest, and async grade-2 braille against sketchActiveRef and historyViewStateRef", () => {
+describe("Audit gp35-16: async library placers and boolean ops say so when the History view opened, and land under an open sketch", () => {
+  it("under History: placeSbcBoard, placeFan, placeFrenchCleat, placeEnergyChain, placeFitTest, and async grade-2 braille", () => {
     const src = editorSource();
 
     for (const [start, end] of [
@@ -24,17 +24,18 @@ describe("Audit gp35-16: async library placers and boolean ops bail out when Ske
       ["const placeFitTest = useCallback(", "const regenerateSelectedSbcBoard = useCallback("],
     ]) {
       const body = sliceBetween(src, start, end);
-      expect(body, start).toContain("sketchActiveRef.current");
-      expect(body, start).toContain("historyViewStateRef.current");
+      // An open sketch stays open under the 3D tab, where all of these work as ever.
+      expect(body, start).not.toContain("sketchActiveRef.current");
+      expect(body, start).toMatch(/droppedUnderHistory\(sourceProjectId\)|t\("status\.historyViewBlocksEdits"\)/);
     }
 
     const braille = sliceBetween(src, 'if (asset.kind === "braille" && normalizeBrailleGrade', "const shape = makeShapeFromAsset(asset");
     expect(braille).toContain("projectInfoRef.current.projectId !== sourceProjectId");
-    expect(braille).toContain("sketchActiveRef.current");
-    expect(braille).toContain("historyViewStateRef.current");
+    expect(braille).not.toContain("sketchActiveRef.current");
+    expect(braille).toContain('t("status.historyViewBlocksEdits")');
   });
 
-  it("guards async regenerators, reference image import, and async combine commands against sketchActiveRef and historyViewStateRef", () => {
+  it("under History: async regenerators, reference image import, and async combine commands", () => {
     const src = editorSource();
 
     for (const [start, end] of [
@@ -42,7 +43,7 @@ describe("Audit gp35-16: async library placers and boolean ops bail out when Ske
       ["const regenerateSelectedFan = useCallback(", "const fanControls = useMemo("],
       ["const regenerateSelectedFrenchCleat = useCallback(", "const regenerateSelectedEnergyChain = useCallback("],
       ["const regenerateSelectedEnergyChain = useCallback(", "const energyChainControls = useMemo("],
-      ["const addReferenceImageFile = useCallback(", "}, [commitShapes]);"],
+      ["const addReferenceImageFile = useCallback(", "}, [droppedUnderHistory, commitShapes]);"],
       ["const groupSelected = useCallback(async () => {", "const bundleSelected = useCallback("],
       ["const intersectSelected = useCallback(async () => {", "const intersectFromToolbar = useCallback("],
       ["const hullSelected = useCallback(async () => {", "const blendShapes = useCallback("],
@@ -50,8 +51,9 @@ describe("Audit gp35-16: async library placers and boolean ops bail out when Ske
       ["const loftSketches = useCallback(async (", "const fitGridfinityOutline = useCallback("],
     ]) {
       const body = sliceBetween(src, start, end);
-      expect(body, start).toContain("sketchActiveRef.current");
-      expect(body, start).toContain("historyViewStateRef.current");
+      // An open sketch stays open under the 3D tab, where all of these work as ever.
+      expect(body, start).not.toContain("sketchActiveRef.current");
+      expect(body, start).toMatch(/droppedUnderHistory\(sourceProjectId\)|t\("status\.historyViewBlocksEdits"\)/);
     }
   });
 });
