@@ -8577,7 +8577,7 @@ export function WorkplaneViewport({
       return;
     }
     const axis = rotationAxisForHandle(handleKey);
-    const currentValue = rotationEditBase(axis);
+    const value = String(Number(rotationEditBase(axis).toFixed(2)));
     setPinnedMeasureKey(handleKey);
     setActiveRotationWheel(true);
     setRotationWheelAxis(axis);
@@ -8587,7 +8587,8 @@ export function WorkplaneViewport({
       handleKey,
       x: clamp(x, 38, Math.max(38, (transformOverlayRef.current?.width ?? 900) - 38)),
       y: clamp(y, 38, Math.max(38, (transformOverlayRef.current?.height ?? 600) - 38)),
-      value: String(Number(currentValue.toFixed(2))),
+      value,
+      original: value,
     });
   }, [rotationEditBase]);
 
@@ -8598,7 +8599,10 @@ export function WorkplaneViewport({
       return;
     }
     const value = tickTurn === undefined ? parseMeasurementInput(edit.value) : rotationEditBase(edit.axis) + tickTurn;
-    if (Number.isFinite(value)) {
+    // Left as it opened, the field turns nothing, even if an assistant or another tab has turned the body meanwhile:
+    // the old angle in it would turn the body back.
+    const untouched = tickTurn === undefined && edit.value.trim() === edit.original?.trim();
+    if (Number.isFinite(value) && !untouched) {
       const pivot = pivotVector(rotationPivotRef.current);
       // One change for all bodies, as for a typed size (#259), or each update would start from the shapes as they were.
       const plate = workspaceRef.current.rotationArrowsOnPlate
