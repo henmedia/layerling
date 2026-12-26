@@ -21,6 +21,7 @@ import { resultMeshes, type GeometryTask, type GeometryWorkerRequest, type Geome
 import { gridfinityHasLabelText } from "@/lib/gridfinityGeometry";
 import { rememberPreparedDisplay } from "@/lib/importedMeshDisplay";
 import { getLanguage, t } from "@/lib/i18n";
+import { loadRepairing } from "@/lib/programFileRepair";
 import type { HeightColourPlan } from "@/lib/threemfImport";
 import type { ColorSplitShapesResult } from "@/lib/colorSplitShapes";
 import type { MeshExportFile, MeshExportFormat, MeshExportOptions } from "@/lib/meshExportFile";
@@ -487,7 +488,7 @@ export function previewSplitConnectorsOffThread(targets: readonly WorkplaneShape
 
 /** adapterForShapes (lib/adapterBody.ts) off the page: the body between two bodies' ends. Quiet for the panel's preview. */
 export function adapterForShapesOffThread(targets: readonly WorkplaneShape[], options: AdapterOptions, signal?: AbortSignal, quiet?: boolean): Promise<AdapterResult> {
-  const onPage = async () => (await import("@/lib/adapterBody")).adapterForShapes([...targets], options);
+  const onPage = async () => (await loadRepairing(() => import("@/lib/adapterBody"))).adapterForShapes([...targets], options);
   if (containsText([...targets])) return runFallback(onPage, signal);
   return runGeometryTask<AdapterResult>("adapter", { targets: [...targets], options }, onPage, () => ({ adapter: null, error: t("status.computeTimedOut"), code: "kernel" }), signal, quiet);
 }
@@ -558,7 +559,7 @@ export function splitBoltOffThread(shape: WorkplaneShape, options: Partial<BoltS
  * patch of paint, which holds the page for seconds on a large body. Called off, it never answers.
  */
 export function splitShapesByColorsOffThread(targets: readonly WorkplaneShape[], depth: number, signal?: AbortSignal): Promise<ColorSplitShapesResult> {
-  const onPage = async () => (await import("@/lib/colorSplitShapes")).splitShapesByColors([...targets], depth);
+  const onPage = async () => (await loadRepairing(() => import("@/lib/colorSplitShapes"))).splitShapesByColors([...targets], depth);
   if (containsText([...targets])) return runFallback(onPage, signal);
   return runGeometryTask<ColorSplitShapesResult>("colorSplit", { targets: [...targets], depth }, onPage, () => ({ parts: null, error: t("status.computeTimedOut") }), signal);
 }
@@ -694,18 +695,18 @@ export function importedShapesFromStepOffThread(fileName: string, buffer: ArrayB
 export async function exportShapesToStepOffThread(shapes: readonly WorkplaneShape[], signal?: AbortSignal): Promise<StepExportResult> {
   if (containsText(shapes)) {
     if (signal?.aborted) return new Promise<StepExportResult>(() => {});
-    const { exportShapesToStep } = await import("@/lib/stepExport");
+    const { exportShapesToStep } = await loadRepairing(() => import("@/lib/stepExport"));
     return runFallback(() => exportShapesToStep([...shapes]), signal);
   }
   const result = await runGeometryTask<{ text: string; exportedCount: number; skipped: StepExportResult["skipped"] }>("stepExport", { shapes: [...shapes] }, async () => {
-    const { exportShapesToStep } = await import("@/lib/stepExport");
+    const { exportShapesToStep } = await loadRepairing(() => import("@/lib/stepExport"));
     const { blob, exportedCount, skipped } = await exportShapesToStep([...shapes]);
     return { text: await blob.text(), exportedCount, skipped };
   }, () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal, true);
   if (result.exportedCount === 0) {
-    const { StepExportEmptyError } = await import("@/lib/stepExport");
+    const { StepExportEmptyError } = await loadRepairing(() => import("@/lib/stepExport"));
     throw new StepExportEmptyError(result.skipped);
   }
   return { blob: new Blob([result.text], { type: "application/STEP" }), exportedCount: result.exportedCount, skipped: result.skipped };
@@ -721,7 +722,7 @@ export async function meshExportFileOffThread(shapes: readonly WorkplaneShape[],
   let ranOnPage = false;
   const onPage = async () => {
     ranOnPage = true;
-    return (await import("@/lib/meshExportFile")).meshExportFile([...shapes], format, title, thumbnail, options);
+    return (await loadRepairing(() => import("@/lib/meshExportFile"))).meshExportFile([...shapes], format, title, thumbnail, options);
   };
   if (containsText(shapes)) return runFallback(onPage);
   const timedOut = new Error(t("status.computeTimedOut"));
@@ -778,7 +779,7 @@ export function meshOffsetPositionsOffThread(shape: WorkplaneShape, distance: nu
 
 /** sectionShellPositions (lib/sectionShell.ts) off the page: a mesh body hollowed level by level, about a second. */
 export function sectionShellPositionsOffThread(shape: WorkplaneShape, thickness: number, open: ShellSide[], edges: ShellEdges, floor: number | null, signal?: AbortSignal): Promise<SectionShellResult> {
-  const onPage = async () => (await import("@/lib/sectionShell")).sectionShellPositions(shape, thickness, open, edges, floor);
+  const onPage = async () => (await loadRepairing(() => import("@/lib/sectionShell"))).sectionShellPositions(shape, thickness, open, edges, floor);
   return runGeometryTask<SectionShellResult>("sectionShell", { shape, thickness, open, edges, floor }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal, false, undefined, false, true);

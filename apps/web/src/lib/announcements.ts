@@ -1,5 +1,6 @@
 import { SOURCE_CODE_URL } from "@/lib/appUpdate";
 import { LANGUAGES, type Language } from "@/lib/languages";
+import { loadRepairing } from "@/lib/programFileRepair";
 
 /**
  * Announcements on the start page: a notice from the author with a start and an
@@ -157,7 +158,7 @@ export function isDismissibleAt(announcement: Announcement, now: number): boolea
  * a good part of what the start page loads first (gp33-23). It is there offline too, like every part of the program.
  */
 export async function bundledAnnouncementList(): Promise<Announcement[]> {
-  return parseAnnouncements((await import("@/lib/announcements.json")).default);
+  return parseAnnouncements((await loadRepairing(() => import("@/lib/announcements.json"))).default);
 }
 
 /**
