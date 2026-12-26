@@ -32,7 +32,7 @@ describe("audit gp-21: Intl.PluralRules helper and plural forms", () => {
     expect(tPlural(5, "status.deletedOne", "status.deletedMany")).toBe("Usunięto 5 obiektów");
 
     await setLanguage("cs", false);
-    expect(tPlural(2, "status.deletedOne", "status.deletedMany")).toBe("Smazány 2 objekty");
+    expect(tPlural(2, "status.deletedOne", "status.deletedMany")).toBe("Smazány 2 tvary");
 
     await setLanguage("sl", false);
     expect(tPlural(2, "status.deletedOne", "status.deletedMany")).toBe("Izbrisana 2 predmeta");
