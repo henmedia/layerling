@@ -278,8 +278,8 @@ export function facesOfPaintedBodies(own: ArrayLike<number>, colours: ArrayLike<
 }
 
 /**
- * Assigns each face flagged in `degenerate` to the painted or plain body it shares corners with (preferring faces of
- * the same colour), so a degenerate triangle on a plain single-colour body is never pulled into a sibling painted body.
+ * Assigns each face flagged in `degenerate` to the painted or plain body it shares corners with of the same colour,
+ * so a degenerate triangle on a plain single-colour body stays plain while one in a painted body's colour stays painted.
  */
 function assignDegenerateFaces(ids: ArrayLike<number>, colours: ArrayLike<number>, degenerate: ArrayLike<number>, result: Uint8Array) {
   const faceCount = colours.length;
@@ -291,7 +291,6 @@ function assignDegenerateFaces(ids: ArrayLike<number>, colours: ArrayLike<number
     flatCorners.add(ids[face * 3 + 2]);
   }
   const byColor = new Map<string, number>();
-  const byCorner = new Map<number, number>();
   for (let face = 0; face < faceCount; face += 1) {
     if (degenerate[face]) continue;
     const bit = result[face] ? 2 : 1;
@@ -299,7 +298,6 @@ function assignDegenerateFaces(ids: ArrayLike<number>, colours: ArrayLike<number
     for (let side = 0; side < 3; side += 1) {
       const corner = ids[face * 3 + side];
       if (!flatCorners.has(corner)) continue;
-      byCorner.set(corner, (byCorner.get(corner) ?? 0) | bit);
       const key = `${corner}:${color}`;
       byColor.set(key, (byColor.get(key) ?? 0) | bit);
     }
@@ -308,20 +306,15 @@ function assignDegenerateFaces(ids: ArrayLike<number>, colours: ArrayLike<number
     if (!degenerate[face]) continue;
     const corners = new Set([ids[face * 3], ids[face * 3 + 1], ids[face * 3 + 2]]);
     const color = colours[face];
-    const pick = (maskOf: (corner: number) => number) => {
-      let plainCount = 0;
-      let paintedCount = 0;
-      for (const corner of corners) {
-        const mask = maskOf(corner);
-        if (mask & 1) plainCount += 1;
-        if (mask & 2) paintedCount += 1;
-      }
-      if (plainCount === 0 && paintedCount === 0) return -1;
-      return paintedCount >= plainCount ? 1 : 0;
-    };
-    const own = pick((corner) => byColor.get(`${corner}:${color}`) ?? 0);
-    const assigned = own >= 0 ? own : pick((corner) => byCorner.get(corner) ?? 0);
-    result[face] = assigned >= 0 ? assigned : 1;
+    let plainCount = 0;
+    let paintedCount = 0;
+    for (const corner of corners) {
+      const mask = byColor.get(`${corner}:${color}`) ?? 0;
+      if (mask & 1) plainCount += 1;
+      if (mask & 2) paintedCount += 1;
+    }
+    const own = plainCount === 0 && paintedCount === 0 ? -1 : paintedCount >= plainCount ? 1 : 0;
+    result[face] = own >= 0 ? own : 1;
   }
 }
 
