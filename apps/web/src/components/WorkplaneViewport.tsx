@@ -117,6 +117,8 @@ import { withArchPartScale } from "@/lib/archPartScaleMemory";
 import { getPrinterPlay, withPrinterPlay } from "@/lib/printerPlay";
 import { planarFaceCentre } from "@/lib/faceCentre";
 import { footprintFollowerPatch, scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
+import { scaledSlopePatch } from "@/lib/edgeTreatmentHistory";
+import { houseRoofScaledPatch } from "@/lib/houseRoof";
 import { normalizeSkadisPart, skadisDepthForHolder, skadisHolderDepth } from "@/lib/skadisGeometry";
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { displayYTurn, insideZ, insideZTurn } from "@/lib/displayAxes";
@@ -747,8 +749,14 @@ function scaledWithKeptProportions(
       : factor * shapeDepth(shape);
   const depthStep = targetDepth / Math.max(MIN_SHAPE_SIZE, shapeDepth(draft));
   const heightStep = factor * shape.height / Math.max(MIN_SHAPE_SIZE, draft.height);
-  // A cone's top radius, a pyramid's top face and a lean the typed measure left as they were follow by the same factor.
-  const followers = Object.fromEntries(Object.entries({ ...footprintFollowerPatch(shape, factor, factor), ...boxFrameHeightFollowerPatch(shape, draft.height) }).filter(([key]) => !(key in patch)));
+  // A cone's top radius, a pyramid's top face, a slope/narrowing, a house roof's overhang/edge, and a lean the typed measure left as they were follow by the same factor.
+  const plainHouseRoof = shape.kind === "houseRoof" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+  const followers = Object.fromEntries(Object.entries({
+    ...footprintFollowerPatch(shape, factor, factor),
+    ...boxFrameHeightFollowerPatch(shape, draft.height),
+    ...(scaledSlopePatch(shape, { x: factor, z: factor, height: factor }) ?? {}),
+    ...(plainHouseRoof ? houseRoofScaledPatch(shape, factor) : {}),
+  }).filter(([key]) => !(key in patch)));
   const horizontal = Math.abs(widthStep - 1) > 1e-6 || Math.abs(depthStep - 1) > 1e-6
     ? { ...patch, ...scaledHorizontalShapePatch(draft, widthStep, depthStep), ...followers }
     : Object.keys(followers).length ? { ...patch, ...followers } : patch;

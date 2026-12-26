@@ -18,6 +18,8 @@ import { type SelectionFrame } from "@/lib/liftGeometry";
 import { type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { edgeSnapGuide, snapResizeEdge, type EdgeSnapTarget, type HeightSnapBox, type MoveWallSnap, type ObjectSnapGuide, type SnapBox } from "@/lib/objectSnap";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
+import { scaledSlopePatch } from "@/lib/edgeTreatmentHistory";
+import { houseRoofScaledPatch } from "@/lib/houseRoof";
 import { footprintFollowerPatch, scaledHorizontalShapePatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { POSITION_TYPED_LIMIT } from "@/lib/workplaneSettings";
@@ -80,6 +82,11 @@ function isParametricSkadisHolder(shape: WorkplaneShape) {
 function isParametricOpenGrid(shape: WorkplaneShape) {
   return shape.kind === "skadis" && normalizeSkadisPart(shape.skadisPart) === "openGrid"
     && !shape.importedMesh && !shape.groupedShapes?.length && (!shape.cadBrep || Boolean(shape.parametricSource));
+}
+
+/** Parametric house roof whose overhang and eaves edge scale proportionally to preserve roof pitch. */
+function isParametricHouseRoof(shape: WorkplaneShape) {
+  return shape.kind === "houseRoof" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
 }
 
 /** A building brick built from its settings (never stretched): whole studs and plates. */
@@ -631,7 +638,9 @@ export function patchWithUniformHeightScale(
     });
   }
   if (isParametricLatch(shape) && merged.height !== undefined && wantedWidth !== undefined) {
-    merged = pulleySizedPatch(shape, { ...merged, width: wantedWidth, height: merged.height });
+    // latchFromSize above already raised base.height when width grew; size height against original shape.height * scale
+    // so the height is not scaled twice (GP35-66).
+    merged = pulleySizedPatch(shape, { ...merged, width: wantedWidth, height: Math.max(MIN_SHAPE_SIZE, shape.height * scale) });
   }
   const scaledFrame = selectionFrameForShapes([builtDraft(shape, merged)], [shape.id]);
   if (!scaledFrame) {
@@ -1058,6 +1067,13 @@ function resizeShapeFromFrameHandleBox(
           ...boxFrameHeightFollowerPatch(shape, dims.height),
         }
       : {};
+    const slopeFollow = uniformScale !== 1
+      ? scaledSlopePatch(shape, {
+          x: dims.width / Math.max(MIN_SHAPE_SIZE, shapeWidth(shape)),
+          z: dims.depth / Math.max(MIN_SHAPE_SIZE, shapeDepth(shape)),
+          height: dims.height / Math.max(MIN_SHAPE_SIZE, shape.height),
+        }) ?? {}
+      : {};
     return {
       x: cleanNearZero(center.x, 0.0005),
       z: cleanNearZero(center.z, 0.0005),
@@ -1067,6 +1083,7 @@ function resizeShapeFromFrameHandleBox(
       height: dims.height,
       size: resizedShapeSize(dims.width, dims.depth),
       ...frameFollow,
+      ...slopeFollow,
     };
   }
   // A body lying on its side on a level workplane (Discussion #1838): its handles stand upright on the workplane,
@@ -1087,18 +1104,25 @@ function resizeShapeFromFrameHandleBox(
       staysRoundWhenSized(shape),
     );
   }
+  const scaleX = nextWidth / Math.max(MIN_SHAPE_SIZE, width);
+  const scaleZ = nextDepth / Math.max(MIN_SHAPE_SIZE, depth);
+  const proportionalFollow: Partial<WorkplaneShape> = uniformScale !== 1
+    ? {
+        ...(scaledSlopePatch(shape, { x: scaleX, z: scaleZ, height: uniformScale }) ?? {}),
+        ...(isParametricHouseRoof(shape) ? houseRoofScaledPatch(shape, scaleX, scaleZ, uniformScale) : {}),
+      }
+    : {};
   if (shapeHasTaper(shape)) {
-    const scaleX = nextWidth / Math.max(MIN_SHAPE_SIZE, width);
-    const scaleZ = nextDepth / Math.max(MIN_SHAPE_SIZE, depth);
     const scaled = scaledHorizontalShapePatch(shape, scaleX, scaleZ);
     return patchWithUniformHeightScale(shape, {
       ...scaled,
+      ...proportionalFollow,
       x: cleanNearZero(nextCenter.x, 0.0005),
       z: cleanNearZero(nextCenter.z, 0.0005),
       elevation: cleanNearZero(nextCenter.y - shape.height / 2, 0.0005),
     }, uniformScale, heightAnchorY);
   }
-  return patchWithUniformHeightScale(shape, resizedShapePatchFromFrame(shape, nextCenter, nextWidth, nextDepth), uniformScale, heightAnchorY);
+  return patchWithUniformHeightScale(shape, { ...resizedShapePatchFromFrame(shape, nextCenter, nextWidth, nextDepth), ...proportionalFollow }, uniformScale, heightAnchorY);
 }
 
 /** The factor a side handle gives with Keep proportions: the side that follows stays within the size limits. */
@@ -1859,16 +1883,22 @@ export function turnedItemScalePatch(
   }
   const width = sized(shapeWidth(shape) * widthScale);
   const proportional = Math.abs(widthScale - depthScale) < 1e-6 && Math.abs(widthScale - 1) > 1e-9;
+  const proportionalAll = proportional && Math.abs(heightScale - widthScale) < 1e-6;
   const depth = isParametricOpenGrid(shape)
     ? shapeDepth(shape)
     : isParametricSkadisHolder(shape) && proportional
       ? sized(skadisDepthForHolder(skadisHolderDepth(shapeDepth(shape), shape.skadisClearance) * depthScale, shape.skadisClearance))
       : sized(shapeDepth(shape) * depthScale);
   const height = Math.abs(heightScale - 1) < 1e-9 ? shape.height : sized(shape.height * heightScale);
+  const actualScaleX = width / Math.max(MIN_SHAPE_SIZE, shapeWidth(shape));
+  const actualScaleZ = depth / Math.max(MIN_SHAPE_SIZE, shapeDepth(shape));
+  const actualScaleY = height / Math.max(MIN_SHAPE_SIZE, shape.height);
   // A GT2 pulley (Discussion #1319) takes the sizes as teeth and belt width; its bottom is set below from what they give.
   const patch: Partial<WorkplaneShape> = pulleySizedPatch(shape, {
-    ...scaledHorizontalShapePatch(shape, width / Math.max(MIN_SHAPE_SIZE, shapeWidth(shape)), depth / Math.max(MIN_SHAPE_SIZE, shapeDepth(shape))),
+    ...scaledHorizontalShapePatch(shape, actualScaleX, actualScaleZ),
     ...(height !== shape.height ? { height, ...boxFrameHeightFollowerPatch(shape, height) } : {}),
+    ...(proportionalAll ? scaledSlopePatch(shape, { x: actualScaleX, z: actualScaleZ, height: actualScaleY }) ?? {} : {}),
+    ...(proportionalAll && isParametricHouseRoof(shape) ? houseRoofScaledPatch(shape, actualScaleX, actualScaleZ, actualScaleY) : {}),
     x: center.x,
     z: center.z,
     elevation: center.y - height / 2,
