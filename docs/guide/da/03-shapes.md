@@ -546,9 +546,10 @@ Halvdele og skaller står side om side, klar til print; {{ui:inspector.separateP
 
 ## Profilstang
 
-{{ui:shape.profileBar}} under {{ui:library.section.basic}} er en lige stang med tværsnit som en konstruktionsprofil, til rammer, skinner og afstivninger. {{ui:prop.profileBarType}} vælger tværsnittet: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} eller {{ui:profileBar.insert}}.
+{{ui:shape.profileBar}} under {{ui:library.section.basic}} er en lige stang med tværsnit som en konstruktionsprofil, til rammer, skinner og afstivninger. {{ui:prop.profileBarType}} vælger tværsnittet: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} eller {{ui:profileBar.insert}}.
 
 - {{ui:prop.width}} og {{ui:prop.height}} er tværsnittets ydre mål, {{ui:prop.length}} er stangens længde. {{ui:prop.profileBarWeb}} er tykkelsen af den stående del, {{ui:prop.profileBarFlange}} tykkelsen af pladerne på tværs, og {{ui:prop.profileBarRadius}} afrunder hjørnerne imellem dem. En I-bjælke, der er lige så bred som høj, er en H-bjælke. I U-profilen er kroppen bunden, og flangerne er de to sider.
+- {{ui:profileBar.c}}: som {{ui:profileBar.u}}, men de to sider ender i korte læber, der vender indad igen, som i metalbyggeri. {{ui:prop.profileBarLipLength}} er, hvor langt en læbe når ind, målt udefra; læberne er lige så tykke som siderne ({{ui:prop.profileBarFlange}}). Profilen står på sine læber, så kun toppen skal spændes over under print.
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} har 35 mm DIN-skinnen, 7,5 eller 15 mm høj. Den ligger på sine to flanger, og {{ui:prop.profileBarHat}} er det udvendige mål på den hævede del. Hold {{ui:prop.profileBarFlange}} tæt på originalen, så clips stadig passer, og gør {{ui:prop.profileBarWeb}} større, hvis skinnen skal bære noget: plast bøjer før stål.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} har 20, 30 og 40 mm med en not på hver side. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} og {{ui:prop.profileBarBore}} kan ændres. Noterne varierer fra producent til producent, så mål dine møtrikker først. 20 × 40 mm har to noter på hver lang side og én på hver kort side.
 - {{ui:profileBar.insert}}: skubbes ind fra enden i noten på profilen {{ui:profileBar.slotted}} og lukker den plant med ydersiden. {{ui:prop.profileBarSize}} nævner den profil, den passer til, og {{ui:prop.snapFitClearance}} er mellemrummet på hver side. Den ligger på den brede side, så den printes uden støtter. Til andre noter ændrer du bredden, højden og de to tykkelser.
@@ -556,7 +557,7 @@ Halvdele og skaller står side om side, klar til print; {{ui:inspector.separateP
 
 Hver profil er et eksakt legeme: du kan afrunde og affase dens kanter, og STEP-eksporten skriver den som et sådant.
 
-![De otte profiler side om side: I, T, U, Z og L, DIN-skinnen, notprofilen og notindsatsen.](shot:profile-bar)
+![De ni profiler side om side: I, T, U, C, Z og L, DIN-skinnen, notprofilen og notindsatsen.](shot:profile-bar)
 
 ## Bølgeplade
 

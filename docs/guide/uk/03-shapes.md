@@ -543,9 +543,10 @@ summary: Бібліотека фігур, розміри числом і мар�
 
 ## Профільна балка
 
-{{ui:shape.profileBar}} у розділі {{ui:library.section.basic}} — пряма балка із перерізом будівельного профілю: для рам, напрямних і ребер жорсткості. {{ui:prop.profileBarType}} вибирає переріз: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} або {{ui:profileBar.insert}}.
+{{ui:shape.profileBar}} у розділі {{ui:library.section.basic}} — пряма балка із перерізом будівельного профілю: для рам, напрямних і ребер жорсткості. {{ui:prop.profileBarType}} вибирає переріз: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} або {{ui:profileBar.insert}}.
 
 - {{ui:prop.width}} і {{ui:prop.height}} — зовнішні розміри перерізу, {{ui:prop.length}} — довжина балки. {{ui:prop.profileBarWeb}} — товщина стоячої частини, {{ui:prop.profileBarFlange}} — товщина пластин упоперек неї, а {{ui:prop.profileBarRadius}} скругляє кути між ними. Двотавр I, ширина якого дорівнює висоті, — це двотавр H. У швелері U стінка — це дно, а полиці — дві бічні сторони.
+- {{ui:profileBar.c}}: як {{ui:profileBar.u}}, але обидві сторони закінчуються короткими відгинами всередину, як у металевих будівлях. {{ui:prop.profileBarLipLength}} — наскільки відгин заходить усередину, якщо міряти ззовні; відгини такі ж завтовшки, як сторони ({{ui:prop.profileBarFlange}}). Профіль стоїть на відгинах, тому під час друку мостом стає лише верхня стінка.
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} пропонує DIN-рейку 35 mm заввишки 7,5 або 15 mm. Вона лежить на двох полицях, а {{ui:prop.profileBarHat}} — зовнішній розмір виступної частини. Залиште значення {{ui:prop.profileBarFlange}} близьким до оригіналу, щоб защіпки підходили, і збільште значення {{ui:prop.profileBarWeb}}, якщо рейка має нести навантаження: пластик гнеться раніше за сталь.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} пропонує 20, 30 і 40 mm із пазом на кожній стороні. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} і {{ui:prop.profileBarBore}} можна змінити. Пази в різних виробників відрізняються, тож спершу виміряйте свої гайки. Розмір 20 × 40 mm має по два пази на кожній довгій стороні й по одному на кожній короткій.
 - {{ui:profileBar.insert}}: заходить із торця в паз балки «{{ui:profileBar.slotted}}» і закриває його врівень із зовнішнім боком. {{ui:prop.profileBarSize}} вказує відповідний профіль, а {{ui:prop.snapFitClearance}} — зазор з кожного боку. Вона лежить на широкому боці, тому друкується без підтримок. Для інших пазів змініть ширину, висоту й обидві товщини.
@@ -553,7 +554,7 @@ summary: Бібліотека фігур, розміри числом і мар�
 
 Кожен профіль — точне тіло: його ребра можна скруглювати й знімати з них фаску, і експорт STEP записує його таким самим.
 
-![Вісім профілів поруч: I, T, U, Z і L, DIN-рейка, верстатний профіль із пазами та заглушка паза.](shot:profile-bar)
+![Дев’ять профілів поруч: I, T, U, C, Z і L, DIN-рейка, верстатний профіль із пазами та заглушка паза.](shot:profile-bar)
 
 ## Хвилястий лист
 

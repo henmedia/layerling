@@ -543,9 +543,10 @@ Helften en schalen staan naast elkaar, klaar om te printen; {{ui:inspector.separ
 
 ## Profielstaaf
 
-{{ui:shape.profileBar}} onder {{ui:library.section.basic}} is een rechte staaf met de doorsnede van een constructieprofiel, voor frames, rails en verstevigingen. {{ui:prop.profileBarType}} kiest de doorsnede: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} of {{ui:profileBar.insert}}.
+{{ui:shape.profileBar}} onder {{ui:library.section.basic}} is een rechte staaf met de doorsnede van een constructieprofiel, voor frames, rails en verstevigingen. {{ui:prop.profileBarType}} kiest de doorsnede: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} of {{ui:profileBar.insert}}.
 
 - {{ui:prop.width}} en {{ui:prop.height}} zijn de buitenmaten van de doorsnede, {{ui:prop.length}} is de lengte van de staaf. {{ui:prop.profileBarWeb}} is de dikte van het staande deel, {{ui:prop.profileBarFlange}} die van de platen dwars erop, en {{ui:prop.profileBarRadius}} rondt de hoeken ertussen af. Een I-balk die even breed als hoog is, is een H-balk. Bij het U-profiel is het lijf de bodem en zijn de flenzen de twee zijkanten.
+- {{ui:profileBar.c}}: als {{ui:profileBar.u}}, maar de twee zijden eindigen in korte lippen die weer naar binnen wijzen, zoals in de metaalbouw. {{ui:prop.profileBarLipLength}} is hoe ver een lip naar binnen reikt, gemeten vanaf de buitenkant; de lippen zijn even dik als de zijden ({{ui:prop.profileBarFlange}}). Het profiel staat op zijn lippen, zodat bij het printen alleen de bovenkant wordt overbrugd.
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} biedt de DIN-rail van 35 mm, 7,5 of 15 mm hoog. Hij ligt op zijn twee flenzen, en {{ui:prop.profileBarHat}} is de buitenmaat van het verhoogde deel. Houd {{ui:prop.profileBarFlange}} dicht bij het origineel, zodat clips nog passen, en maak {{ui:prop.profileBarWeb}} groter als de rail iets moet dragen: kunststof buigt eerder dan staal.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} biedt 20, 30 en 40 mm met een sleuf aan elke kant. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} en {{ui:prop.profileBarBore}} kun je aanpassen. Sleuven verschillen per fabrikant, dus meet eerst je moeren. 20 × 40 mm heeft twee sleuven aan elke lange kant en één aan elke korte kant.
 - {{ui:profileBar.insert}}: schuift vanaf het uiteinde in de sleuf van een {{ui:profileBar.slotted}} en sluit die gelijk met de buitenkant af. {{ui:prop.profileBarSize}} noemt het profiel waar hij in past, en {{ui:prop.snapFitClearance}} is de ruimte aan elke kant. Hij ligt op zijn brede kant en print dus zonder ondersteuning. Voor andere sleuven pas je de breedte, de hoogte en de twee diktes aan.
@@ -553,7 +554,7 @@ Helften en schalen staan naast elkaar, klaar om te printen; {{ui:inspector.separ
 
 Elk profiel is een exact lichaam: je kunt de randen afronden en afschuinen, en de STEP-export schrijft het ook zo weg.
 
-![De acht profielen naast elkaar: I, T, U, Z en L, de DIN-rail, het sleufprofiel en de sleufvulling.](shot:profile-bar)
+![De negen profielen naast elkaar: I, T, U, C, Z en L, de DIN-rail, het sleufprofiel en de sleufvulling.](shot:profile-bar)
 
 ## Golfplaat
 

@@ -115,6 +115,8 @@ describe("profile bar (Discussion #3039)", () => {
     expect(of("i")).toBeCloseTo(2 * 20 * 3 + 24 * 3, 6);
     expect(of("t")).toBeCloseTo(20 * 3 + 27 * 3, 6);
     expect(of("u")).toBeCloseTo(20 * 3 + 2 * 27 * 3, 6);
+    // A U upside down with two lips that reach 3 mm in beyond the sides.
+    expect(of("c")).toBeCloseTo(20 * 3 + 2 * 27 * 3 + 2 * 3 * 3, 6);
     expect(of("z")).toBeCloseTo(2 * 11.5 * 3 + 24 * 3, 6);
     expect(of("l")).toBeCloseTo(20 * 3 + 27 * 3, 6);
     // A root radius adds r² (1 - π/4) in each inner corner.
@@ -184,7 +186,7 @@ describe("profile bar (Discussion #3039)", () => {
   it("gives the kernel the same section: one outline of lines and true arcs along the depth", () => {
     expect(CAD_PROFILE_SHAPE_KINDS.has("profileBar")).toBe(true);
     const arcs = (type: ProfileBarType) => profileBarOutline(section(type)).outline.filter((piece) => piece.kind === "arc").length;
-    expect(PROFILE_BAR_TYPES.map(arcs)).toEqual([4, 2, 2, 2, 1, 4, 4, 0]);
+    expect(PROFILE_BAR_TYPES.map(arcs)).toEqual([4, 2, 2, 4, 2, 1, 4, 4, 0]);
     for (const type of PROFILE_BAR_TYPES) {
       for (const hole of [false, true]) {
         const part = cadModifierProfileForShape(bar({ ...section(type), hole } as Partial<WorkplaneShape>));
@@ -416,5 +418,95 @@ describe("the insert for the slots of the slotted profile (Discussion #3039)", (
     const restored = (await importLylProject(saved)).shapes;
     expect(restored.map(meshForShape)).toEqual(shapes.map(meshForShape));
     expect(restored[0].profileBarDouble).toBe(true);
+  });
+});
+
+describe("the C purlin (Discussion #3082)", () => {
+  const purlin = (extra: Partial<ProfileBarSection> = {}) => section("c", 20, 20, extra);
+  const sharp = (extra: Partial<ProfileBarSection> = {}) => profileBarLoops(purlin({ profileBarRadius: 0, ...extra }))[0];
+  const at = (loop: { x: number; y: number }[], y: number) => loop.filter((p) => Math.abs(p.y - y) < 1e-9).map((p) => +p.x.toFixed(6)).sort((a, b) => a - b);
+
+  it("stands on its two lips, open below, the web on top", () => {
+    expect(profileBarLayout(purlin())).toMatchObject({ web: 3, flange: 3, slot: 6, radius: 2 });
+    const loop = sharp();
+    expect(loop).toHaveLength(12);
+    expect(at(loop, 0)).toEqual([-10, -4, 4, 10]);
+    expect(at(loop, 3)).toEqual([-7, -4, 4, 7]);
+    expect(at(loop, 17)).toEqual([-7, 7]);
+    expect(at(loop, 20)).toEqual([-10, 10]);
+  });
+
+  it("measures a lip from the outside: as long as the side is thick nothing of it reaches in", () => {
+    const channel = profileBarLoops(section("u", 20, 20, { profileBarRadius: 0 }))[0];
+    for (const lip of [0, 1, 3]) {
+      expect(profileBarLayout(purlin({ profileBarSlot: lip })).slot).toBe(3);
+      expect(sharp({ profileBarSlot: lip })).toHaveLength(8);
+      expect(area(sharp({ profileBarSlot: lip }))).toBeCloseTo(area(channel), 9);
+    }
+    // The longest leaves a tenth of the width open.
+    expect(profileBarLayout(purlin({ profileBarSlot: 100 })).slot).toBe(9);
+    expect(at(sharp({ profileBarSlot: 100 }), 0)).toEqual([-10, -1, 1, 10]);
+  });
+
+  it("a short lip takes a smaller radius, the corners below the web keep theirs", () => {
+    const radii = (lip: number) => profileBarOutline(purlin({ profileBarSlot: lip })).outline.flatMap((piece) => (piece.kind === "arc" ? [+piece.r.toFixed(6)] : []));
+    expect(radii(6)).toEqual([2, 2, 2, 2]);
+    expect(radii(4)).toEqual([0.95, 2, 2, 0.95]);
+    expect(radii(3)).toEqual([2, 2]);
+  });
+
+  it("as a hole it is closed where the clearance leaves no opening or no room inside, so no loose core stays", () => {
+    const hole = (extra: Partial<ProfileBarSection>) => sharp({ hole: true, ...extra });
+    expect(hole({ profileBarClearance: 0.3 })).toHaveLength(12);
+    expect(hole({ profileBarClearance: 1, profileBarSlot: 9 })).toHaveLength(4);
+    expect(profileBarLoops(section("c", 40, 8, { hole: true, profileBarClearance: 1.5, profileBarRadius: 0 }))[0]).toHaveLength(4);
+    // Without lips it is open below at any clearance.
+    expect(hole({ profileBarClearance: 2, profileBarSlot: 3 })).toHaveLength(8);
+  });
+
+  it("shares its walls with the other rolled sections, and only its lips come and go", () => {
+    const own = section("u", 24, 33, { profileBarWeb: 5, profileBarFlange: 4 });
+    expect(profileBarTypePatch(own, "c")).toEqual({ profileBarType: "c", profileBarSlot: 6 });
+    const back = profileBarTypePatch({ ...own, ...profileBarTypePatch(own, "c") } as ProfileBarSection, "u");
+    expect(back).toEqual({ profileBarType: "u", profileBarSlot: undefined });
+    expect("profileBarSlot" in back).toBe(true);
+    expect(profileBarTypePatch(section("omega", 35, 7.5), "c")).toMatchObject({ profileBarType: "c", profileBarWeb: 3, profileBarSlot: 6 });
+    expect(profileBarTypePatch(purlin({ profileBarSlot: 8 }), "omega")).toEqual(profileBarOmegaPatch(7.5));
+    // A wall thickness saved for a U holds for a C too, its lips start at their own length.
+    expect(profileBarDefaultsForType({ profileBarType: "u", profileBarWeb: 4 }, "c")).toEqual({ profileBarType: "c", profileBarWeb: 4 });
+    // A lip saved for a C goes with it: it does not wait behind a U for the next C.
+    const left = profileBarDefaultsForType({ profileBarType: "c", profileBarWeb: 4, profileBarSlot: 8 }, "u");
+    expect(left).toEqual({ profileBarType: "u", profileBarWeb: 4 });
+    expect("profileBarSlot" in left).toBe(true);
+    expect(profileBarDefaultsForType({ profileBarType: "c", profileBarSlot: 8 }, "c").profileBarSlot).toBe(8);
+  });
+
+  it("is stretched with its lips, evenly as the same body", () => {
+    const from = purlin();
+    const to = (x: number, y: number) => ({ ...from, width: 20 * x, height: 20 * y, ...profileBarScaledPatch(from, x, y) }) as ProfileBarSection;
+    expect(to(2, 2)).toMatchObject({ profileBarWeb: 6, profileBarFlange: 6, profileBarSlot: 12, profileBarRadius: 4 });
+    expect(profileBarIsStretched(from, to(2, 2))).toBe(true);
+    // Sides and lips have one thickness: stretched one way only, it is no bar any more.
+    expect(profileBarIsStretched(from, to(2, 1))).toBe(false);
+  });
+
+  it("is made from the library, the saved defaults and the AI bridge with its lips, and comes back from a design", async () => {
+    const asset = toolbarShapeAssets.find((entry) => entry.id === "profileBar")!;
+    expect(makeShapeFromAsset(asset, undefined, { profileBarType: "c" })).toMatchObject({ width: 20, height: 20, profileBarWeb: 3, profileBarSlot: 6 });
+    expect(normalizeShapeCustomizations({ profileBar: { profileBarType: "c", profileBarSlot: 7 } } as never).profileBar).toMatchObject({ profileBarType: "c", profileBarSlot: 7 });
+    const own = bar({ ...section("c", 40, 24, { profileBarFlange: 2, profileBarSlot: 8 }) } as Partial<WorkplaneShape>);
+    const kept = shapeDefaultsFromShape({ ...makeShapeFromAsset(asset), ...own } as WorkplaneShape)!;
+    expect(makeShapeFromAsset(asset, undefined, kept)).toMatchObject({ width: 40, height: 24, profileBarType: "c", profileBarFlange: 2, profileBarSlot: 8 });
+    const beam = bar(section("i") as Partial<WorkplaneShape>);
+    expect(mcpProfileBarTypeChange(beam, { profileBarType: "c" })).toMatchObject({ profileBarType: "c", profileBarSlot: 6 });
+    expect(mcpProfileBarTypeChange(beam, { profileBarType: "c", width: 40, profileBarSlot: 9 })).toMatchObject({ width: 40, profileBarSlot: 9 });
+    const saved = await exportLylProject({
+      projectId: "purlin", projectName: "Purlin", createdAt: 1_700_000_000_000, modifiedAt: 1_700_000_100_000,
+      shapes: [own], history: [editorHistoryEntry([own], [])], historyIndex: 0, assets: [],
+      workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
+    });
+    const restored = (await importLylProject(saved)).shapes[0];
+    expect(restored).toMatchObject({ profileBarType: "c", profileBarFlange: 2, profileBarSlot: 8 });
+    expect(meshForShape(restored)).toEqual(meshForShape(own));
   });
 });

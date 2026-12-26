@@ -544,9 +544,10 @@ Belahan dan cangkerang terletak bersebelahan, sedia dicetak; {{ui:inspector.sepa
 
 ## Bar profil
 
-{{ui:shape.profileBar}} di bawah {{ui:library.section.basic}} ialah bar lurus dengan keratan rentas profil struktur, untuk rangka, rel dan pengukuh. {{ui:prop.profileBarType}} memilih keratan: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} atau {{ui:profileBar.insert}}.
+{{ui:shape.profileBar}} di bawah {{ui:library.section.basic}} ialah bar lurus dengan keratan rentas profil struktur, untuk rangka, rel dan pengukuh. {{ui:prop.profileBarType}} memilih keratan: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} atau {{ui:profileBar.insert}}.
 
 - {{ui:prop.width}} dan {{ui:prop.height}} ialah ukuran luar keratan, {{ui:prop.length}} ialah panjang bar. {{ui:prop.profileBarWeb}} ialah tebal bahagian yang tegak, {{ui:prop.profileBarFlange}} tebal plat yang melintanginya, dan {{ui:prop.profileBarRadius}} membulatkan bucu di antaranya. Rasuk I yang selebar tingginya ialah rasuk H. Pada saluran U, web ialah lantai dan bebibir ialah dua sisinya.
+- {{ui:profileBar.c}}: seperti {{ui:profileBar.u}}, tetapi kedua-dua sisinya berakhir dengan bibir pendek yang melipat ke dalam, seperti pada bangunan logam. {{ui:prop.profileBarLipLength}} ialah sejauh mana bibir masuk ke dalam, diukur dari luar; bibir setebal sisinya ({{ui:prop.profileBarFlange}}). Profil ini berdiri di atas bibirnya, jadi hanya bahagian atas dicetak sebagai jambatan.
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} menawarkan rel DIN 35 mm, setinggi 7.5 atau 15 mm. Rel ini terletak pada dua bebibirnya, dan {{ui:prop.profileBarHat}} ialah ukuran luar bahagian yang timbul. Kekalkan {{ui:prop.profileBarFlange}} hampir dengan yang asal supaya klip masih padan, dan besarkan {{ui:prop.profileBarWeb}} jika rel perlu menanggung beban: plastik lebih cepat bengkok daripada keluli.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} menawarkan 20, 30 dan 40 mm dengan satu alur pada setiap sisi. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} dan {{ui:prop.profileBarBore}} boleh diubah. Alur berbeza antara pengeluar, jadi ukur nat anda dahulu. 20 × 40 mm mempunyai dua alur pada setiap sisi panjang dan satu pada setiap sisi pendek.
 - {{ui:profileBar.insert}}: menggelongsor dari hujung ke dalam alur {{ui:profileBar.slotted}} dan menutupnya rata dengan bahagian luar. {{ui:prop.profileBarSize}} menyatakan profil yang sepadan, dan {{ui:prop.snapFitClearance}} ialah ruang pada setiap sisi. Ia terletak pada sisi lebarnya, jadi ia dicetak tanpa sokongan. Untuk alur lain, ubah lebar, tinggi dan kedua-dua ketebalan.
@@ -554,7 +555,7 @@ Belahan dan cangkerang terletak bersebelahan, sedia dicetak; {{ui:inspector.sepa
 
 Setiap profil ialah jasad tepat: anda boleh membulatkan dan menyerongkan tepinya, dan eksport STEP menulisnya begitu.
 
-![Lapan profil sebelah-menyebelah: I, T, U, Z dan L, rel DIN, profil beralur dan penutup alur.](shot:profile-bar)
+![Sembilan profil sebelah-menyebelah: I, T, U, C, Z dan L, rel DIN, profil beralur dan penutup alur.](shot:profile-bar)
 
 ## Kepingan beralun
 

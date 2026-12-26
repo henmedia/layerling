@@ -543,9 +543,10 @@ summary: Библиотека фигур, размеры числами и ма�
 
 ## Профильный брус
 
-{{ui:shape.profileBar}} в разделе {{ui:library.section.basic}} — прямой брус с сечением строительного профиля: для рам, направляющих и рёбер жёсткости. {{ui:prop.profileBarType}} выбирает сечение: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} или {{ui:profileBar.insert}}.
+{{ui:shape.profileBar}} в разделе {{ui:library.section.basic}} — прямой брус с сечением строительного профиля: для рам, направляющих и рёбер жёсткости. {{ui:prop.profileBarType}} выбирает сечение: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} или {{ui:profileBar.insert}}.
 
 - {{ui:prop.width}} и {{ui:prop.height}} — наружные размеры сечения, {{ui:prop.length}} — длина бруса. {{ui:prop.profileBarWeb}} — толщина стоячей части, {{ui:prop.profileBarFlange}} — толщина пластин поперёк неё, а {{ui:prop.profileBarRadius}} скругляет углы между ними. Двутавр I, ширина которого равна высоте, — это двутавр H. В швеллере U стенка — это дно, а полки — две боковые стороны.
+- {{ui:profileBar.c}}: как {{ui:profileBar.u}}, но обе стороны заканчиваются короткими отгибами внутрь, как в металлических зданиях. {{ui:prop.profileBarLipLength}} — насколько отгиб заходит внутрь, если мерить снаружи; отгибы той же толщины, что и стороны ({{ui:prop.profileBarFlange}}). Профиль стоит на отгибах, поэтому при печати мостом получается только верхняя стенка.
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} предлагает DIN-рейку 35 мм высотой 7,5 или 15 мм. Она лежит на двух полках, а {{ui:prop.profileBarHat}} — наружный размер выступающей части. Оставьте значение «{{ui:prop.profileBarFlange}}» близким к оригиналу, чтобы защёлки подходили, и увеличьте значение «{{ui:prop.profileBarWeb}}», если рейка должна нести нагрузку: пластик гнётся раньше стали.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} предлагает 20, 30 и 40 мм с пазом на каждой стороне. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} и {{ui:prop.profileBarBore}} можно изменить. Пазы у разных производителей отличаются, поэтому сначала измерьте свои гайки. У размера 20 × 40 мм по два паза на каждой длинной стороне и по одному на каждой короткой.
 - {{ui:profileBar.insert}}: вдвигается с торца в паз бруса «{{ui:profileBar.slotted}}» и закрывает его вровень с наружной стороной. {{ui:prop.profileBarSize}} указывает подходящий профиль, а {{ui:prop.snapFitClearance}} — зазор с каждой стороны. Она лежит на широкой стороне и поэтому печатается без поддержек. Для других пазов измените ширину, высоту и обе толщины.
@@ -553,7 +554,7 @@ summary: Библиотека фигур, размеры числами и ма�
 
 Каждый профиль — точное тело: его рёбра можно скруглять и снимать с них фаску, и экспорт STEP записывает его таким же.
 
-![Восемь профилей рядом: I, T, U, Z и L, DIN-рейка, станочный профиль с пазами и заглушка паза.](shot:profile-bar)
+![Девять профилей рядом: I, T, U, C, Z и L, DIN-рейка, станочный профиль с пазами и заглушка паза.](shot:profile-bar)
 
 ## Волнистый лист
 

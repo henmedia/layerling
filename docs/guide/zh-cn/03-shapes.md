@@ -544,9 +544,10 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 ## 型材条
 
-{{ui:library.section.basic}}中的{{ui:shape.profileBar}}是一根直条，截面为结构型材，适合做框架、导轨和加强件。{{ui:prop.profileBarType}}用来选择截面：{{ui:profileBar.i}}、{{ui:profileBar.t}}、{{ui:profileBar.u}}、{{ui:profileBar.z}}、{{ui:profileBar.l}}、{{ui:profileBar.omega}}、{{ui:profileBar.slotted}}或{{ui:profileBar.insert}}。
+{{ui:library.section.basic}}中的{{ui:shape.profileBar}}是一根直条，截面为结构型材，适合做框架、导轨和加强件。{{ui:prop.profileBarType}}用来选择截面：{{ui:profileBar.i}}、{{ui:profileBar.t}}、{{ui:profileBar.u}}、{{ui:profileBar.c}}、{{ui:profileBar.z}}、{{ui:profileBar.l}}、{{ui:profileBar.omega}}、{{ui:profileBar.slotted}}或{{ui:profileBar.insert}}。
 
 - {{ui:prop.width}}和{{ui:prop.height}}是截面的外部尺寸，{{ui:prop.length}}是条的长度。{{ui:prop.profileBarWeb}}是竖立部分的厚度，{{ui:prop.profileBarFlange}}是与它相交的横板的厚度，{{ui:prop.profileBarRadius}}把两者之间的角变圆。宽度与高度相等的工字型材就是 H 型。在 U 型中，腹板是底，翼缘是两侧。
+- {{ui:profileBar.c}}：与{{ui:profileBar.u}}相似，但两侧末端带有向内折回的短卷边，常用于金属建筑。{{ui:prop.profileBarLipLength}}是卷边向内伸出的长度，从外侧量起；卷边与两侧一样厚（{{ui:prop.profileBarFlange}}）。它以卷边着地，因此打印时只有顶部需要桥接。
 - {{ui:profileBar.omega}}：{{ui:prop.profileBarSize}}提供 35 mm 的 DIN 导轨，高 7.5 或 15 mm。它以两侧翼缘着地，{{ui:prop.profileBarHat}}是凸起部分的外侧尺寸。{{ui:prop.profileBarFlange}}请保持接近原尺寸，卡扣才能装上；如果导轨需要承重，请加大{{ui:prop.profileBarWeb}}：塑料比钢更容易弯曲。
 - {{ui:profileBar.slotted}}：{{ui:prop.profileBarSize}}提供 20、30 和 40 mm，每一面都有一条槽。{{ui:prop.profileBarSlot}}、{{ui:prop.profileBarLip}}和{{ui:prop.profileBarBore}}都可以修改。各厂家的槽并不相同，请先量好你的螺母。20 × 40 mm 的每个长边有两条槽，每个短边有一条槽。
 - {{ui:profileBar.insert}}：从端头滑入{{ui:profileBar.slotted}}的槽中，并与外表面齐平地封住它。{{ui:prop.profileBarSize}}指明它适合哪种型材，{{ui:prop.snapFitClearance}}是每侧的间隙。它以宽的一面平放，因此无需支撑即可打印。用于其他槽时，请修改宽度、高度和两个厚度。
@@ -554,7 +555,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 每种型材都是精确实体：可以给它的边倒圆和倒角，STEP 导出也会照样写出。
 
-![并排的八种型材：I、T、U、Z、L、DIN 导轨、带槽型材和槽盖条。](shot:profile-bar)
+![并排的九种型材：I、T、U、C、Z、L、DIN 导轨、带槽型材和槽盖条。](shot:profile-bar)
 
 ## 波纹板
 

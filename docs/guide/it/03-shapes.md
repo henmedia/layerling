@@ -544,9 +544,10 @@ Metà e gusci stanno affiancati, pronti per la stampa; {{ui:inspector.separatePa
 
 ## Barra profilata
 
-{{ui:shape.profileBar}} in {{ui:library.section.basic}} è una barra diritta con la sezione di un profilo strutturale, per telai, guide e rinforzi. {{ui:prop.profileBarType}} sceglie la sezione: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} o {{ui:profileBar.insert}}.
+{{ui:shape.profileBar}} in {{ui:library.section.basic}} è una barra diritta con la sezione di un profilo strutturale, per telai, guide e rinforzi. {{ui:prop.profileBarType}} sceglie la sezione: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} o {{ui:profileBar.insert}}.
 
 - {{ui:prop.width}} e {{ui:prop.height}} sono le misure esterne della sezione, {{ui:prop.length}} è la lunghezza della barra. {{ui:prop.profileBarWeb}} è lo spessore della parte verticale, {{ui:prop.profileBarFlange}} quello delle piastre trasversali, e {{ui:prop.profileBarRadius}} arrotonda gli angoli tra le due. Una trave a I larga quanto alta è una trave a H. Nel profilo a U l’anima è il fondo e le ali sono i due lati.
+- {{ui:profileBar.c}}: come {{ui:profileBar.u}}, ma i due lati terminano in labbri corti rivolti verso l’interno, come negli edifici metallici. {{ui:prop.profileBarLipLength}} è quanto rientra un labbro, misurato dall’esterno; i labbri hanno lo spessore dei lati ({{ui:prop.profileBarFlange}}). Il profilo poggia sui labbri, quindi in stampa solo la parte superiore fa da ponte.
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} offre la guida DIN da 35 mm, alta 7,5 o 15 mm. Poggia sulle sue due ali, e {{ui:prop.profileBarHat}} è la misura esterna della parte rialzata. Tieni {{ui:prop.profileBarFlange}} vicino all’originale perché le clip si aggancino ancora, e aumenta {{ui:prop.profileBarWeb}} se la guida deve reggere un peso: la plastica si piega prima dell’acciaio.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} offre 20, 30 e 40 mm con una scanalatura su ogni lato. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} e {{ui:prop.profileBarBore}} si possono cambiare. Le scanalature variano da un produttore all’altro, quindi misura prima i tuoi dadi. Il 20 × 40 mm ha due scanalature su ogni lato lungo e una su ogni lato corto.
 - {{ui:profileBar.insert}}: si infila dall’estremità nella scanalatura di un {{ui:profileBar.slotted}} e la chiude a filo con l’esterno. {{ui:prop.profileBarSize}} indica il profilo a cui si adatta, e {{ui:prop.snapFitClearance}} è lo spazio su ogni lato. Poggia sul lato largo, quindi si stampa senza supporti. Per altre scanalature cambia la larghezza, l’altezza e i due spessori.
@@ -554,7 +555,7 @@ Metà e gusci stanno affiancati, pronti per la stampa; {{ui:inspector.separatePa
 
 Ogni profilo è un corpo esatto: puoi raccordarne e smussarne gli spigoli, e l’esportazione STEP lo scrive come tale.
 
-![Gli otto profili affiancati: I, T, U, Z e L, la guida DIN, il profilo scanalato e l’inserto per scanalatura.](shot:profile-bar)
+![I nove profili affiancati: I, T, U, C, Z e L, la guida DIN, il profilo scanalato e l’inserto per scanalatura.](shot:profile-bar)
 
 ## Lamiera ondulata
 

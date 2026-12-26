@@ -29,6 +29,7 @@ function bar(type: ProfileBarType, extra: Partial<WorkplaneShape> = {}): Workpla
 const BARS: Array<[ProfileBarType, Partial<WorkplaneShape>]> = [
   ...PROFILE_BAR_TYPES.map((type): [ProfileBarType, Partial<WorkplaneShape>] => [type, {}]),
   ["omega", { height: 15, ...profileBarStartFields("omega", 35, 15) }],
+  ["c", { width: 60, height: 25, profileBarWeb: 2, profileBarFlange: 2, profileBarSlot: 8 }],
   ["slotted", { width: 30, height: 30 }],
   ["slotted", { width: 40, height: 40 }],
   ["slotted", profileBarSlottedPatch(20, true)],
@@ -62,7 +63,7 @@ describe("the profile bar as an exact body", () => {
   const count = (solid: ShapeHandle, kind: string) => cad.getSubShapes(solid, "face").filter((face) => cad.surfaceType(face) === kind).length;
 
   // Flat faces with the two ends, and round ones: the inner roots, on the slotted one its four corners and the bore.
-  const FACES: Record<ProfileBarType, [number, number]> = { i: [14, 4], t: [10, 2], u: [10, 2], z: [10, 2], l: [8, 1], omega: [14, 4], slotted: [0, 0], insert: [10, 0] };
+  const FACES: Record<ProfileBarType, [number, number]> = { i: [14, 4], t: [10, 2], u: [10, 2], c: [14, 4], z: [10, 2], l: [8, 1], omega: [14, 4], slotted: [0, 0], insert: [10, 0] };
 
   it("builds each section from planes and cylinders, also turned and mirrored", () => {
     for (const [type, size] of BARS) {

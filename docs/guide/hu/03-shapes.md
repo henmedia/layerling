@@ -544,9 +544,10 @@ A felek és a héjak egymás mellett állnak, nyomtatásra készen; a {{ui:inspe
 
 ## Profilrúd
 
-A {{ui:shape.profileBar}} a {{ui:library.section.basic}} részben egyenes rúd, amelynek keresztmetszete egy szerkezeti profilé: keretekhez, sínekhez és merevítésekhez. A {{ui:prop.profileBarType}} választja ki a keresztmetszetet: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} vagy {{ui:profileBar.insert}}.
+A {{ui:shape.profileBar}} a {{ui:library.section.basic}} részben egyenes rúd, amelynek keresztmetszete egy szerkezeti profilé: keretekhez, sínekhez és merevítésekhez. A {{ui:prop.profileBarType}} választja ki a keresztmetszetet: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} vagy {{ui:profileBar.insert}}.
 
 - A {{ui:prop.width}} és a {{ui:prop.height}} a keresztmetszet külső mérete, a {{ui:prop.length}} a rúd hossza. A {{ui:prop.profileBarWeb}} az álló rész vastagsága, az {{ui:prop.profileBarFlange}} a keresztben álló lapoké, a {{ui:prop.profileBarRadius}} pedig a köztük lévő sarkokat kerekíti le. Az az I-tartó, amely olyan széles, mint amilyen magas, H-tartó. Az U-profilnál a gerinc az alja, az övek a két oldala.
+- {{ui:profileBar.c}}: olyan, mint a(z) {{ui:profileBar.u}}, de két oldala rövid, befelé visszahajló peremben végződik, ahogy a fémépületeknél szokás. A {{ui:prop.profileBarLipLength}} azt adja meg, meddig nyúlik be egy perem, kívülről mérve; a peremek olyan vastagok, mint az oldalak ({{ui:prop.profileBarFlange}}). A profil a peremein áll, így nyomtatáskor csak a teteje készül áthidalással.
 - {{ui:profileBar.omega}}: a {{ui:prop.profileBarSize}} a 35 mm-es DIN-sínt kínálja, 7,5 vagy 15 mm magasan. A két övén fekszik, a {{ui:prop.profileBarHat}} pedig a kiemelkedő rész külső mérete. A {{ui:prop.profileBarFlange}} maradjon közel az eredetihez, hogy a kapcsok illeszkedjenek, a {{ui:prop.profileBarWeb}} pedig legyen nagyobb, ha a sínnek terhet kell bírnia: a műanyag hamarabb hajlik, mint az acél.
 - {{ui:profileBar.slotted}}: a {{ui:prop.profileBarSize}} 20, 30 és 40 mm-t kínál, minden oldalon egy horonnyal. A {{ui:prop.profileBarSlot}}, a {{ui:prop.profileBarLip}} és a {{ui:prop.profileBarBore}} módosítható. A hornyok gyártónként eltérnek, ezért előbb mérd meg az anyáidat. A 20 × 40 mm-es minden hosszú oldalán két, minden rövid oldalán egy horony van.
 - {{ui:profileBar.insert}}: a végéről csúszik be a {{ui:profileBar.slotted}} hornyába, és a külső felülettel egy síkban zárja le. A {{ui:prop.profileBarSize}} megadja, melyik profilhoz illik, a {{ui:prop.snapFitClearance}} pedig a rés minden oldalon. A széles oldalán fekszik, így támasz nélkül nyomtatható. Más hornyokhoz módosítsd a szélességet, a magasságot és a két vastagságot.
@@ -554,7 +555,7 @@ A {{ui:shape.profileBar}} a {{ui:library.section.basic}} részben egyenes rúd, 
 
 Minden profil pontos test: az éleit lekerekítheted és letörheted, és a STEP-export is így írja ki.
 
-![A nyolc profil egymás mellett: I, T, U, Z és L, a DIN-sín, a hornyolt profil és a horonybetét.](shot:profile-bar)
+![A kilenc profil egymás mellett: I, T, U, C, Z és L, a DIN-sín, a hornyolt profil és a horonybetét.](shot:profile-bar)
 
 ## Hullámlemez
 

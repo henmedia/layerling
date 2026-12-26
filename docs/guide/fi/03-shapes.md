@@ -544,9 +544,10 @@ Puolikkaat ja kuoret seisovat vierekkäin valmiina tulostettaviksi; {{ui:inspect
 
 ## Profiilitanko
 
-{{ui:shape.profileBar}} kohdassa {{ui:library.section.basic}} on suora tanko, jolla on rakenneprofiilin poikkileikkaus, kehyksiin, kiskoihin ja jäykisteisiin. {{ui:prop.profileBarType}} valitsee poikkileikkauksen: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} tai {{ui:profileBar.insert}}.
+{{ui:shape.profileBar}} kohdassa {{ui:library.section.basic}} on suora tanko, jolla on rakenneprofiilin poikkileikkaus, kehyksiin, kiskoihin ja jäykisteisiin. {{ui:prop.profileBarType}} valitsee poikkileikkauksen: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} tai {{ui:profileBar.insert}}.
 
 - {{ui:prop.width}} ja {{ui:prop.height}} ovat poikkileikkauksen ulkomitat, {{ui:prop.length}} on tangon pituus. {{ui:prop.profileBarWeb}} on pystyosan paksuus, {{ui:prop.profileBarFlange}} sitä vastaan poikittaisten levyjen paksuus, ja {{ui:prop.profileBarRadius}} pyöristää niiden väliset kulmat. I-palkki, joka on yhtä leveä kuin korkea, on H-palkki. U-profiilissa uuma on pohja ja laipat ovat molemmat sivut.
+- {{ui:profileBar.c}}: kuin {{ui:profileBar.u}}, mutta sen kaksi sivua päättyvät lyhyisiin sisäänpäin taittuviin huuliin, kuten metallirakennuksissa. {{ui:prop.profileBarLipLength}} kertoo, kuinka pitkälle huuli ulottuu sisään ulkoreunasta mitattuna; huulet ovat yhtä paksut kuin sivut ({{ui:prop.profileBarFlange}}). Profiili seisoo huultensa varassa, joten tulostettaessa vain yläosa silloitetaan.
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} tarjoaa 35 mm:n DIN-kiskon, jonka korkeus on 7,5 tai 15 mm. Se lepää kahden laippansa varassa, ja {{ui:prop.profileBarHat}} on korotetun osan ulkomitta. Pidä {{ui:prop.profileBarFlange}} lähellä alkuperäistä, jotta kiinnikkeet sopivat yhä, ja suurenna arvoa {{ui:prop.profileBarWeb}}, jos kiskon pitää kantaa jotain: muovi taipuu ennen terästä.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} tarjoaa koot 20, 30 ja 40 mm, joissa on ura joka sivulla. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} ja {{ui:prop.profileBarBore}} ovat muutettavissa. Urat vaihtelevat valmistajittain, joten mittaa ensin mutterisi. Koossa 20 × 40 mm on kaksi uraa kummallakin pitkällä sivulla ja yksi kummallakin lyhyellä.
 - {{ui:profileBar.insert}}: liukuu päästä profiilin {{ui:profileBar.slotted}} uraan ja sulkee sen ulkopinnan tasalle. {{ui:prop.profileBarSize}} kertoo, mihin profiiliin se sopii, ja {{ui:prop.snapFitClearance}} on rako joka sivulla. Se lepää leveällä sivullaan, joten se tulostuu ilman tukia. Muita uria varten muuta leveyttä, korkeutta ja kumpaakin paksuutta.
@@ -554,7 +555,7 @@ Puolikkaat ja kuoret seisovat vierekkäin valmiina tulostettaviksi; {{ui:inspect
 
 Jokainen profiili on tarkka kappale: voit pyöristää ja viistää sen reunat, ja STEP-vienti kirjoittaa sen sellaisena.
 
-![Kahdeksan profiilia vierekkäin: I, T, U, Z ja L, DIN-kisko, uraprofiili ja uralista.](shot:profile-bar)
+![Yhdeksän profiilia vierekkäin: I, T, U, C, Z ja L, DIN-kisko, uraprofiili ja uralista.](shot:profile-bar)
 
 ## Aaltopelti
 

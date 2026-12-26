@@ -4292,6 +4292,7 @@ function getShapePropertiesWithAppLimits(
       measure("profileBarFlange", slotted ? "prop.profileBarLip" : "prop.profileBarFlange", layout.flange, MIN_PROFILE_BAR_WALL, layout.limits.flange),
       ...(insert ? [] : [measure("profileBarRadius", slotted ? "prop.profileBarCorner" : "prop.profileBarRadius", layout.radius, 0, Math.max(0.1, layout.limits.radius))]),
       ...(omega ? [measure("profileBarSlot", "prop.profileBarHat", layout.slot, MIN_PROFILE_BAR_SLOT, layout.limits.slot)] : []),
+      ...(layout.type === "c" ? [measure("profileBarSlot", "prop.profileBarLipLength", layout.slot, layout.flange, layout.limits.slot)] : []),
       ...(slotted ? [
         measure("profileBarSlot", "prop.profileBarSlot", layout.slot, MIN_PROFILE_BAR_SLOT, layout.limits.slot),
         measure("profileBarBore", "prop.profileBarBore", layout.bore, 0, layout.limits.bore),

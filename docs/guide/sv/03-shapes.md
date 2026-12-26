@@ -544,9 +544,10 @@ Halvor och skal står bredvid varandra, klara att skriva ut; {{ui:inspector.sepa
 
 ## Profilstång
 
-{{ui:shape.profileBar}} under {{ui:library.section.basic}} är en rak stång med tvärsnittet av en konstruktionsprofil, för ramar, skenor och förstyvningar. {{ui:prop.profileBarType}} väljer tvärsnittet: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} eller {{ui:profileBar.insert}}.
+{{ui:shape.profileBar}} under {{ui:library.section.basic}} är en rak stång med tvärsnittet av en konstruktionsprofil, för ramar, skenor och förstyvningar. {{ui:prop.profileBarType}} väljer tvärsnittet: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} eller {{ui:profileBar.insert}}.
 
 - {{ui:prop.width}} och {{ui:prop.height}} är tvärsnittets yttermått, {{ui:prop.length}} är stångens längd. {{ui:prop.profileBarWeb}} är tjockleken på den stående delen, {{ui:prop.profileBarFlange}} tjockleken på plattorna tvärs över, och {{ui:prop.profileBarRadius}} rundar hörnen mellan dem. En I-balk som är lika bred som hög är en H-balk. I U-profilen är livet botten och flänsarna de två sidorna.
+- {{ui:profileBar.c}}: som {{ui:profileBar.u}}, men de två sidorna slutar i korta läppar som vänder inåt igen, som i plåtbyggnader. {{ui:prop.profileBarLipLength}} är hur långt en läpp når in, mätt från utsidan; läpparna är lika tjocka som sidorna ({{ui:prop.profileBarFlange}}). Profilen står på sina läppar, så bara ovansidan skrivs ut som brygga.
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} har DIN-skenan på 35 mm, 7,5 eller 15 mm hög. Den ligger på sina två flänsar, och {{ui:prop.profileBarHat}} är yttermåttet på den upphöjda delen. Håll {{ui:prop.profileBarFlange}} nära originalet så att clips fortfarande passar, och gör {{ui:prop.profileBarWeb}} större om skenan ska bära något: plast böjs före stål.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} har 20, 30 och 40 mm med ett spår på varje sida. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} och {{ui:prop.profileBarBore}} går att ändra. Spåren skiljer sig mellan tillverkare, så mät dina muttrar först. 20 × 40 mm har två spår på varje långsida och ett på varje kortsida.
 - {{ui:profileBar.insert}}: skjuts in från änden i spåret på profilen {{ui:profileBar.slotted}} och stänger det i nivå med utsidan. {{ui:prop.profileBarSize}} anger vilken profil den passar, och {{ui:prop.snapFitClearance}} är mellanrummet på varje sida. Den ligger på sin breda sida och skrivs därför ut utan stöd. För andra spår ändrar du bredden, höjden och de två tjocklekarna.
@@ -554,7 +555,7 @@ Halvor och skal står bredvid varandra, klara att skriva ut; {{ui:inspector.sepa
 
 Varje profil är en exakt kropp: du kan runda och fasa dess kanter, och STEP-exporten skriver den så.
 
-![De åtta profilerna sida vid sida: I, T, U, Z och L, DIN-skenan, spårprofilen och spårlisten.](shot:profile-bar)
+![De nio profilerna sida vid sida: I, T, U, C, Z och L, DIN-skenan, spårprofilen och spårlisten.](shot:profile-bar)
 
 ## Korrugerad plåt
 

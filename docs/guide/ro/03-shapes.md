@@ -544,9 +544,10 @@ Jumătățile și cojile stau una lângă alta, gata de imprimat; {{ui:inspector
 
 ## Bară profilată
 
-{{ui:shape.profileBar}} din {{ui:library.section.basic}} este o bară dreaptă cu secțiunea unui profil de construcție, pentru cadre, șine și rigidizări. {{ui:prop.profileBarType}} alege secțiunea: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} sau {{ui:profileBar.insert}}.
+{{ui:shape.profileBar}} din {{ui:library.section.basic}} este o bară dreaptă cu secțiunea unui profil de construcție, pentru cadre, șine și rigidizări. {{ui:prop.profileBarType}} alege secțiunea: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} sau {{ui:profileBar.insert}}.
 
 - {{ui:prop.width}} și {{ui:prop.height}} sunt măsurile exterioare ale secțiunii, {{ui:prop.length}} este lungimea barei. {{ui:prop.profileBarWeb}} este grosimea părții verticale, {{ui:prop.profileBarFlange}} cea a plăcilor transversale, iar {{ui:prop.profileBarRadius}} rotunjește colțurile dintre ele. O grindă I la fel de lată cât de înaltă este o grindă H. La profilul U inima este fundul, iar tălpile sunt cele două laturi.
+- {{ui:profileBar.c}}: ca {{ui:profileBar.u}}, dar cele două laturi se termină cu buze scurte îndoite spre interior, ca la clădirile metalice. {{ui:prop.profileBarLipLength}} arată cât intră o buză spre interior, măsurat din exterior; buzele sunt la fel de groase ca laturile ({{ui:prop.profileBarFlange}}). Profilul stă pe buze, așa că la imprimare doar partea de sus este în punte.
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} oferă șina DIN de 35 mm, înaltă de 7,5 sau 15 mm. Se sprijină pe cele două tălpi, iar {{ui:prop.profileBarHat}} este măsura exterioară a părții ridicate. Păstrează {{ui:prop.profileBarFlange}} aproape de original, ca să se potrivească în continuare clemele, și mărește {{ui:prop.profileBarWeb}} dacă șina trebuie să țină o greutate: plasticul se îndoaie înaintea oțelului.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} oferă 20, 30 și 40 mm cu un canal pe fiecare latură. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} și {{ui:prop.profileBarBore}} se pot modifica. Canalele diferă de la un producător la altul, așa că măsoară mai întâi piulițele. Cel de 20 × 40 mm are două canale pe fiecare latură lungă și unul pe fiecare latură scurtă.
 - {{ui:profileBar.insert}}: intră de la capăt în canalul unui {{ui:profileBar.slotted}} și îl închide la nivelul exteriorului. {{ui:prop.profileBarSize}} arată profilul la care se potrivește, iar {{ui:prop.snapFitClearance}} este spațiul de pe fiecare parte. Stă pe latura lată, așa că se printează fără suporturi. Pentru alte canale, modifică lățimea, înălțimea și cele două grosimi.
@@ -554,7 +555,7 @@ Jumătățile și cojile stau una lângă alta, gata de imprimat; {{ui:inspector
 
 Fiecare profil este un corp exact: îi poți rotunji și teși muchiile, iar exportul STEP îl scrie ca atare.
 
-![Cele opt profile alăturate: I, T, U, Z și L, șina DIN, profilul canelat și capacul de canal.](shot:profile-bar)
+![Cele nouă profile alăturate: I, T, U, C, Z și L, șina DIN, profilul canelat și capacul de canal.](shot:profile-bar)
 
 ## Tablă ondulată
 

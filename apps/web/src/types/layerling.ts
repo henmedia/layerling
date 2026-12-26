@@ -465,15 +465,15 @@ export type ShapeCustomization = {
   vesaSpacing?: number;
   vesaHole?: number;
   vesaCorner?: number;
-  /** Profile bar: its section - i, t, u, z, l, omega, slotted or insert, which closes a slotted one's slot (lib/profileBar). */
-  profileBarType?: "i" | "t" | "u" | "z" | "l" | "omega" | "slotted" | "insert";
-  /** Profile bar: web thickness in mm; on a U the floor, on an omega the crown and its two sides, on a slotted profile the diagonal webs. */
+  /** Profile bar: its section - i, t, u, c, z, l, omega, slotted or insert, which closes a slotted one's slot (lib/profileBar). */
+  profileBarType?: "i" | "t" | "u" | "c" | "z" | "l" | "omega" | "slotted" | "insert";
+  /** Profile bar: web thickness in mm; on a U the floor, on a C purlin the top, on an omega the crown and its two sides, on a slotted profile the diagonal webs. */
   profileBarWeb?: number;
-  /** Profile bar: flange thickness in mm; on a slotted profile the lips beside the slots. */
+  /** Profile bar: flange thickness in mm, on a C purlin its lips' too; on a slotted profile the lips beside the slots. */
   profileBarFlange?: number;
   /** Profile bar: radius of the inner corners in mm; on a slotted profile of the four outer ones. */
   profileBarRadius?: number;
-  /** Slotted profile bar: the slots' opening in mm; omega: the raised part's width outside. */
+  /** Slotted profile bar: the slots' opening in mm; omega: the raised part's width outside; C purlin: how far each lip reaches in, from the outside. */
   profileBarSlot?: number;
   /** Slotted profile bar: diameter of the bore through the middle in mm, 0 for none. */
   profileBarBore?: number;
@@ -2174,15 +2174,15 @@ export type WorkplaneShape = {
   vesaSpacing?: number;
   vesaHole?: number;
   vesaCorner?: number;
-  /** Profile bar: its section - i, t, u, z, l, omega, slotted or insert, which closes a slotted one's slot (lib/profileBar). */
-  profileBarType?: "i" | "t" | "u" | "z" | "l" | "omega" | "slotted" | "insert";
-  /** Profile bar: web thickness in mm; on a U the floor, on an omega the crown and its two sides, on a slotted profile the diagonal webs. */
+  /** Profile bar: its section - i, t, u, c, z, l, omega, slotted or insert, which closes a slotted one's slot (lib/profileBar). */
+  profileBarType?: "i" | "t" | "u" | "c" | "z" | "l" | "omega" | "slotted" | "insert";
+  /** Profile bar: web thickness in mm; on a U the floor, on a C purlin the top, on an omega the crown and its two sides, on a slotted profile the diagonal webs. */
   profileBarWeb?: number;
-  /** Profile bar: flange thickness in mm; on a slotted profile the lips beside the slots. */
+  /** Profile bar: flange thickness in mm, on a C purlin its lips' too; on a slotted profile the lips beside the slots. */
   profileBarFlange?: number;
   /** Profile bar: radius of the inner corners in mm; on a slotted profile of the four outer ones. */
   profileBarRadius?: number;
-  /** Slotted profile bar: the slots' opening in mm; omega: the raised part's width outside. */
+  /** Slotted profile bar: the slots' opening in mm; omega: the raised part's width outside; C purlin: how far each lip reaches in, from the outside. */
   profileBarSlot?: number;
   /** Slotted profile bar: diameter of the bore through the middle in mm, 0 for none. */
   profileBarBore?: number;

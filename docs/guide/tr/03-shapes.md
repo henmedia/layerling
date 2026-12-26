@@ -544,9 +544,10 @@ Yarımlar ve kabuklar yazdırılmaya hazır yan yana durur; {{ui:inspector.separ
 
 ## Profil çubuk
 
-{{ui:library.section.basic}} altındaki {{ui:shape.profileBar}}, yapı profili kesitine sahip düz bir çubuktur; çerçeveler, raylar ve takviyeler içindir. Kesiti {{ui:prop.profileBarType}} belirler: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} veya {{ui:profileBar.insert}}.
+{{ui:library.section.basic}} altındaki {{ui:shape.profileBar}}, yapı profili kesitine sahip düz bir çubuktur; çerçeveler, raylar ve takviyeler içindir. Kesiti {{ui:prop.profileBarType}} belirler: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} veya {{ui:profileBar.insert}}.
 
 - {{ui:prop.width}} ve {{ui:prop.height}} kesitin dış ölçüleridir, {{ui:prop.length}} çubuğun uzunluğudur. {{ui:prop.profileBarWeb}} dik duran bölümün, {{ui:prop.profileBarFlange}} ona dik gelen plakaların kalınlığıdır; {{ui:prop.profileBarRadius}} aralarındaki köşeleri yuvarlatır. Genişliği yüksekliğine eşit olan I kiriş, H kiriştir. U profilde gövde taban, flanşlar ise iki yan duvardır.
+- {{ui:profileBar.c}}: {{ui:profileBar.u}} gibidir, ancak iki yanı metal yapılarda olduğu gibi içe dönen kısa dudaklarla biter. {{ui:prop.profileBarLipLength}}, dudağın dıştan ölçüldüğünde ne kadar içeri uzandığıdır; dudaklar yanlar kadar kalındır ({{ui:prop.profileBarFlange}}). Profil dudaklarının üzerinde durur, bu yüzden baskıda yalnızca üst kısım köprülenir.
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} 7,5 veya 15 mm yüksekliğinde 35 mm DIN rayını sunar. Ray iki flanşının üzerinde durur; {{ui:prop.profileBarHat}} yükseltilmiş kısmın dış ölçüsüdür. Klipslerin uyması için {{ui:prop.profileBarFlange}} değerini aslına yakın tutun, ray yük taşıyacaksa {{ui:prop.profileBarWeb}} değerini artırın: plastik çelikten önce eğilir.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} her yanında bir kanal bulunan 20, 30 ve 40 mm sunar. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} ve {{ui:prop.profileBarBore}} değiştirilebilir. Kanallar üreticiden üreticiye değişir, bu yüzden önce somunlarınızı ölçün. 20 × 40 mm’nin her uzun kenarında iki, her kısa kenarında bir kanal vardır.
 - {{ui:profileBar.insert}}: {{ui:profileBar.slotted}} çubuğunun kanalına uçtan sürülür ve kanalı dış yüzeyle aynı hizada kapatır. {{ui:prop.profileBarSize}} hangi profile uyduğunu belirtir, {{ui:prop.snapFitClearance}} ise her yandaki boşluktur. Geniş yüzü üzerinde durur, bu yüzden desteksiz basılır. Başka kanallar için genişliği, yüksekliği ve iki kalınlığı değiştirin.
@@ -554,7 +555,7 @@ Yarımlar ve kabuklar yazdırılmaya hazır yan yana durur; {{ui:inspector.separ
 
 Her profil kesin bir gövdedir: kenarlarını yuvarlatabilir ve pah kırabilirsiniz, STEP dışa aktarımı da onu böyle yazar.
 
-![Yan yana sekiz profil: I, T, U, Z ve L, DIN rayı, kanallı profil ve kanal kapağı.](shot:profile-bar)
+![Yan yana dokuz profil: I, T, U, C, Z ve L, DIN rayı, kanallı profil ve kanal kapağı.](shot:profile-bar)
 
 ## Oluklu sac
 

@@ -100,6 +100,14 @@ describe("the reset arrows of a profile bar", () => {
     expect(inspect({ profileBarType: "omega", height: 15, profileBarWeb: 3 }).reset(t("prop.profileBarWeb"))).toMatchObject({ profileBarWeb: 1.5 });
   });
 
+  it("goes back to the lips a C purlin starts with, and not to those the sides hold (Discussion #3082)", () => {
+    const type = t("prop.profileBarType");
+    expect(inspect({ profileBarType: "c" }).names).toEqual([type]);
+    expect(inspect({ profileBarType: "c", profileBarSlot: 8 }).reset(t("prop.profileBarLipLength"))).toMatchObject({ profileBarSlot: 6 });
+    // Sides of 7 mm: the lips are as long, and nothing to take back.
+    expect(inspect({ profileBarType: "c", profileBarFlange: 7 }).names).toEqual([type, t("prop.profileBarFlange")]);
+  });
+
   it("shows none beside a measure that another wall holds down, where a click did nothing", () => {
     const type = t("prop.profileBarType");
     expect(inspect({ profileBarType: "i", profileBarFlange: 9 }).names).toEqual([t("prop.profileBarFlange")]);
@@ -134,6 +142,15 @@ describe("the type of a profile bar in the settings window", () => {
 
   it("keeps the measures between the types that share them", () => {
     expect(settings({ profileBarType: "t", width: 30, profileBarWeb: 5 })("u")).toEqual({ profileBarType: "u", width: 30, profileBarWeb: 5 });
+  });
+
+  it("holds the lips of a C purlin to its sides, and lets them go with it (Discussion #3082)", () => {
+    const window = settings({ profileBarType: "u", profileBarFlange: 4 });
+    expect(window("c")).toEqual({ profileBarType: "c", profileBarFlange: 4 });
+    expect(window.enter(t("prop.profileBarLipLength"), "1")).toMatchObject({ profileBarSlot: 4 });
+    expect(window.enter(t("prop.profileBarLipLength"), "8")).toMatchObject({ profileBarSlot: 8 });
+    expect(window("l")).toEqual({ profileBarType: "l", profileBarFlange: 4 });
+    expect(bar(window("c")!)).toMatchObject({ profileBarType: "c", profileBarFlange: 4, profileBarSlot: 6 });
   });
 
   it("another clearance takes the saved size of an insert along, and back when the field is emptied (Discussion #3039)", () => {

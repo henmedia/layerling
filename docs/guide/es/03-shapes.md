@@ -544,9 +544,10 @@ Las mitades y las cáscaras están una junto a otra, listas para imprimir; {{ui:
 
 ## Barra perfilada
 
-{{ui:shape.profileBar}}, en {{ui:library.section.basic}}, es una barra recta con la sección de un perfil estructural, para bastidores, guías y refuerzos. {{ui:prop.profileBarType}} elige la sección: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} o {{ui:profileBar.insert}}.
+{{ui:shape.profileBar}}, en {{ui:library.section.basic}}, es una barra recta con la sección de un perfil estructural, para bastidores, guías y refuerzos. {{ui:prop.profileBarType}} elige la sección: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} o {{ui:profileBar.insert}}.
 
 - {{ui:prop.width}} y {{ui:prop.height}} son las medidas exteriores de la sección y {{ui:prop.length}} es la longitud de la barra. {{ui:prop.profileBarWeb}} es el grosor de la parte vertical, {{ui:prop.profileBarFlange}} el de las placas transversales, y {{ui:prop.profileBarRadius}} redondea las esquinas entre ambas. Una viga en I tan ancha como alta es una viga en H. En el perfil en U el alma es el fondo y las alas son los dos lados.
+- {{ui:profileBar.c}}: como {{ui:profileBar.u}}, pero sus dos lados terminan en labios cortos que vuelven hacia dentro, como en las naves metálicas. {{ui:prop.profileBarLipLength}} es cuánto entra cada labio, medido desde fuera; los labios tienen el grosor de los lados ({{ui:prop.profileBarFlange}}). El perfil se apoya en sus labios, así que al imprimir solo la parte superior queda en puente.
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} ofrece el carril DIN de 35 mm, de 7,5 o 15 mm de alto. Se apoya en sus dos alas, y {{ui:prop.profileBarHat}} es la medida exterior de la parte elevada. Mantén {{ui:prop.profileBarFlange}} cerca del original para que los clips sigan encajando y aumenta {{ui:prop.profileBarWeb}} si el carril debe soportar peso: el plástico se dobla antes que el acero.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} ofrece 20, 30 y 40 mm con una ranura en cada lado. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} y {{ui:prop.profileBarBore}} se pueden cambiar. Las ranuras varían según el fabricante, así que mide antes tus tuercas. 20 × 40 mm tiene dos ranuras en cada lado largo y una en cada lado corto.
 - {{ui:profileBar.insert}}: entra desde el extremo en la ranura de un {{ui:profileBar.slotted}} y la cierra a ras del exterior. {{ui:prop.profileBarSize}} indica el perfil al que se ajusta, y {{ui:prop.snapFitClearance}} es el espacio en cada lado. Descansa sobre su lado ancho, así que se imprime sin soportes. Para otras ranuras, cambia el ancho, la altura y los dos grosores.
@@ -554,7 +555,7 @@ Las mitades y las cáscaras están una junto a otra, listas para imprimir; {{ui:
 
 Cada perfil es un cuerpo exacto: puedes redondear y achaflanar sus aristas, y la exportación STEP lo escribe así.
 
-![Los ocho perfiles uno junto a otro: I, T, U, Z y L, el carril DIN, el perfil ranurado y la tapa de ranura.](shot:profile-bar)
+![Los nueve perfiles uno junto a otro: I, T, U, C, Z y L, el carril DIN, el perfil ranurado y la tapa de ranura.](shot:profile-bar)
 
 ## Chapa ondulada
 

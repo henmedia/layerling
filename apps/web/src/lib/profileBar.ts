@@ -4,13 +4,14 @@ import type { ShapeCustomization, WorkplaneShape } from "@/types/layerling";
 
 /**
  * The profile bar (Discussion #3039): a straight bar with the section of a rolled or extruded profile - an I or H beam,
- * a T bar, a U channel, a Z purlin, an angle, an omega (the DIN rail, Discussion #1959), a slotted extrusion with a
- * T-slot on each side, or the insert that slides into such a slot and closes it.
+ * a T bar, a U channel, a C purlin (Discussion #3082), a Z purlin, an angle, an omega (the DIN rail, Discussion #1959), a
+ * slotted extrusion with a T-slot on each side, or the insert that slides into such a slot and closes it.
  *
  * The section stands in the front view (x across, z up from 0) and is pushed along the depth, like the wedge and the
  * cove: width and height are the section, the depth is the bar's length. The T has its flange below and the U opens
  * upwards, so both print without supports, and a T made a hole leaves a slot that is open at the top. The omega stands on
- * its two flanges, so only its crown is bridged; crown down, both flanges would hang in the air.
+ * its two flanges, so only its crown is bridged; crown down, both flanges would hang in the air. The C stands on its two
+ * lips for the same reason: open at the top, both lips would hang in the air.
  *
  * One outline, straight lines and true arcs, gives both the display mesh here and the exact CAD body
  * (cadProfileExtrusion.ts).
@@ -22,7 +23,7 @@ import type { ShapeCustomization, WorkplaneShape } from "@/types/layerling";
  * The insert is a T as a solid, its wide side below so it prints without supports. Its measures are those of the slot less
  * the clearance on every side; as a hole it grows by the same clearance and is the slot again.
  */
-export const PROFILE_BAR_TYPES = ["i", "t", "u", "z", "l", "omega", "slotted", "insert"] as const;
+export const PROFILE_BAR_TYPES = ["i", "t", "u", "c", "z", "l", "omega", "slotted", "insert"] as const;
 export type ProfileBarType = (typeof PROFILE_BAR_TYPES)[number];
 
 export const DEFAULT_PROFILE_BAR_TYPE: ProfileBarType = "i";
@@ -31,6 +32,8 @@ export const DEFAULT_PROFILE_BAR_LENGTH = 60;
 export const DEFAULT_PROFILE_BAR_WALL = 3;
 export const DEFAULT_PROFILE_BAR_RADIUS = 2;
 export const DEFAULT_PROFILE_BAR_CLEARANCE = 0.2;
+/** How far each lip of a C purlin reaches in, measured from the outside of its side as steel tables do. */
+export const DEFAULT_PROFILE_BAR_LIP = 6;
 export const MAX_PROFILE_BAR_CLEARANCE = 2;
 export const MIN_PROFILE_BAR_WALL = 0.4;
 export const MIN_PROFILE_BAR_SLOT = 0.5;
@@ -179,7 +182,7 @@ function startMeasures(type: ProfileBarType, width: number, height: number, star
     const sheet = OMEGA_SHEET[profileBarOmegaHeight(width, height) ?? 7.5];
     return { profileBarType: type, profileBarWeb: sheet, profileBarFlange: sheet, profileBarRadius: OMEGA_RADIUS, profileBarSlot: (width * OMEGA_HAT) / PROFILE_BAR_OMEGA_WIDTH, profileBarBore: undefined };
   }
-  return { profileBarType: type, profileBarWeb: DEFAULT_PROFILE_BAR_WALL, profileBarFlange: DEFAULT_PROFILE_BAR_WALL, profileBarRadius: DEFAULT_PROFILE_BAR_RADIUS, profileBarSlot: undefined, profileBarBore: undefined };
+  return { profileBarType: type, profileBarWeb: DEFAULT_PROFILE_BAR_WALL, profileBarFlange: DEFAULT_PROFILE_BAR_WALL, profileBarRadius: DEFAULT_PROFILE_BAR_RADIUS, profileBarSlot: type === "c" ? DEFAULT_PROFILE_BAR_LIP : undefined, profileBarBore: undefined };
 }
 
 /** Half the width of a slot's chamber behind the lips: 11, 16.5 and 20 mm wide on the 20, 30 and 40 mm profiles. */
@@ -243,6 +246,21 @@ export function profileBarLayout(shape: ProfileBarSection): ProfileBarLayout {
     const flange = wall(shape.profileBarFlange, start.profileBarFlange, maxFlange);
     // Two roundings below the crown, two between the sides and the flanges.
     const maxRadius = Math.max(0, Math.min(slot / 2 - web, height - web, (width - slot) / 2, height - flange) - EDGE_REST);
+    const radius = clamp(finiteOr(shape.profileBarRadius, start.profileBarRadius), 0, maxRadius);
+    return { type, width, height, web, flange, radius, slot, bore: 0, double, clearance, limits: { web: maxWeb, flange: maxFlange, radius: maxRadius, slot: maxSlot, bore: 0 } };
+  }
+
+  if (type === "c") {
+    // The web is the top, the flanges are the two sides, and the lips below are as thick as they are. The slot is the lips' length.
+    const maxWeb = height * TWO_WALL_SHARE;
+    const web = wall(shape.profileBarWeb, start.profileBarWeb, maxWeb);
+    const maxFlange = Math.min(width, height) * TWO_WALL_SHARE;
+    const flange = wall(shape.profileBarFlange, start.profileBarFlange, maxFlange);
+    // From the outside, so a lip is at least as long as its side is thick; then nothing of it reaches in.
+    const maxSlot = width * TWO_WALL_SHARE;
+    const slot = clamp(finiteOr(shape.profileBarSlot, start.profileBarSlot ?? maxSlot), flange, maxSlot);
+    // Two roundings below the web, and one above each lip on the same side.
+    const maxRadius = Math.max(0, Math.min((width - 2 * flange) / 2, (height - web - flange) / 2) - EDGE_REST);
     const radius = clamp(finiteOr(shape.profileBarRadius, start.profileBarRadius), 0, maxRadius);
     return { type, width, height, web, flange, radius, slot, bore: 0, double, clearance, limits: { web: maxWeb, flange: maxFlange, radius: maxRadius, slot: maxSlot, bore: 0 } };
   }
@@ -379,6 +397,28 @@ export function profileBarOutline(shape: ProfileBarSection): ProfileBarOutline {
       corners = inner * 2 < MIN_GAP
         ? rectangle(left, right, bottom, top)
         : [{ x: left, z: bottom }, { x: right, z: bottom }, { x: right, z: top }, { x: inner, z: top }, { x: inner, z: floor, r }, { x: -inner, z: floor, r }, { x: -inner, z: top }, { x: left, z: top }];
+      break;
+    }
+    case "c": {
+      const inner = right - flange;
+      const ceiling = top - web;
+      const tip = right - layout.slot - 2 * c;
+      const reach = layout.slot - layout.flange;
+      if (inner * 2 < MIN_GAP) {
+        corners = rectangle(left, right, bottom, top);
+      } else if (reach < EDGE_REST) {
+        corners = [{ x: left, z: bottom }, { x: -inner, z: bottom }, { x: -inner, z: ceiling, r }, { x: inner, z: ceiling, r }, { x: inner, z: bottom }, { x: right, z: bottom }, { x: right, z: top }, { x: left, z: top }];
+      } else if (tip * 2 < MIN_GAP || ceiling - low < MIN_GAP) {
+        // The clearance closes the opening or takes the room above the lips: what is left inside would be a loose core.
+        corners = rectangle(left, right, bottom, top);
+      } else {
+        // A short lip has no room for the whole radius; the corners below the web keep it.
+        const lip = Math.max(0, Math.min(layout.radius, reach - EDGE_REST) - c);
+        corners = [
+          { x: left, z: bottom }, { x: -tip, z: bottom }, { x: -tip, z: low }, { x: -inner, z: low, r: lip }, { x: -inner, z: ceiling, r }, { x: inner, z: ceiling, r },
+          { x: inner, z: low, r: lip }, { x: tip, z: low }, { x: tip, z: bottom }, { x: right, z: bottom }, { x: right, z: top }, { x: left, z: top },
+        ];
+      }
       break;
     }
     case "z":
@@ -518,7 +558,7 @@ export function profileBarOmegaPatch(height: ProfileBarOmegaHeight): Partial<Wor
 /**
  * What changing the type does: to and from the slotted profile, its insert and the omega the measures mean something else,
  * so they start anew; the slotted one takes the usual size nearest to the bar, the insert the one that closes its slots,
- * the omega the usual DIN rail. The other types share theirs.
+ * the omega the usual DIN rail. The other types share theirs; only the C purlin has lips.
  */
 export function profileBarTypePatch(shape: ProfileBarSection, type: ProfileBarType): Partial<WorkplaneShape> {
   const current = normalizeProfileBarType(shape.profileBarType);
@@ -532,6 +572,7 @@ export function profileBarTypePatch(shape: ProfileBarSection, type: ProfileBarTy
   // An insert is too small for the walls of the others.
   if (current === "insert") return { width: DEFAULT_PROFILE_BAR_SIZE, height: DEFAULT_PROFILE_BAR_SIZE, ...profileBarStartFields(type, DEFAULT_PROFILE_BAR_SIZE, DEFAULT_PROFILE_BAR_SIZE) };
   if (current === "slotted" || current === "omega") return profileBarStartFields(type, shape.width, shape.height);
+  if (type === "c" || current === "c") return { profileBarType: type, profileBarSlot: type === "c" ? DEFAULT_PROFILE_BAR_LIP : undefined };
   return { profileBarType: type };
 }
 
@@ -539,12 +580,14 @@ const hasOwnMeasures = (type: ProfileBarType) => type === "slotted" || type === 
 
 /**
  * The saved defaults of the profile bar for a bar of this type. The slotted profile, its insert and the omega have a size
- * and measures of their own: what was saved for another type says nothing about them, nor theirs about the others.
+ * and measures of their own: what was saved for another type says nothing about them, nor theirs about the others. The
+ * other types share their walls, but only the C purlin has lips.
  */
 export function profileBarDefaultsForType(saved: ShapeCustomization | undefined, type: ProfileBarType): ShapeCustomization {
   const before = normalizeProfileBarType(saved?.profileBarType);
   const kept = { ...saved, profileBarType: type };
-  if (before === type || !(hasOwnMeasures(before) || hasOwnMeasures(type))) return kept;
+  if (before === type) return kept;
+  if (!hasOwnMeasures(before) && !hasOwnMeasures(type)) return { ...kept, profileBarSlot: undefined };
   return { ...kept, width: undefined, height: undefined, profileBarWeb: undefined, profileBarFlange: undefined, profileBarRadius: undefined, profileBarSlot: undefined, profileBarBore: undefined, profileBarDouble: undefined };
 }
 
@@ -574,9 +617,10 @@ export function profileBarIsStretched(shape: ProfileBarSection, next: ProfileBar
   const wallKept = (before: number, after: number, scale: number) => Math.abs(before * scale - after) <= 1e-3 * Math.max(MIN_PROFILE_BAR_WALL, after);
   const [webAxis, flangeAxis] = drawnLayout.type === "slotted" ? (["even", "even"] as const)
     : drawnLayout.type === "omega" ? (["even", "y"] as const)
-      : drawnLayout.type === "u" ? (["y", "x"] as const) : (["x", "y"] as const);
+      : drawnLayout.type === "c" ? (["y", "even"] as const)
+        : drawnLayout.type === "u" ? (["y", "x"] as const) : (["x", "y"] as const);
   if (!wallKept(drawnLayout.web, builtLayout.web, wallScale(webAxis)) || !wallKept(drawnLayout.flange, builtLayout.flange, wallScale(flangeAxis))) return false;
-  if (drawnLayout.slot > 0 && !wallKept(drawnLayout.slot, builtLayout.slot, drawnLayout.type === "omega" ? scaleX : even)) return false;
+  if (drawnLayout.slot > 0 && !wallKept(drawnLayout.slot, builtLayout.slot, drawnLayout.type === "slotted" ? even : scaleX)) return false;
   const boresKept = drawn.bores.every((bore, index) => {
     const other = built.bores[index];
     return sameX(bore.r * scaleX, other.r) && sameY(bore.r * scaleY, other.r) && sameY(bore.z * scaleY, other.z);
@@ -597,6 +641,10 @@ export function profileBarScaledPatch(shape: ProfileBarSection, scaleX: number, 
   }
   if (layout.type === "omega") {
     return { profileBarWeb: layout.web * even, profileBarFlange: layout.flange * scaleY, profileBarRadius: layout.radius * even, profileBarSlot: layout.slot * scaleX };
+  }
+  if (layout.type === "c") {
+    // The sides lie across the width and the lips, as thick, across the height.
+    return { profileBarWeb: layout.web * scaleY, profileBarFlange: layout.flange * even, profileBarRadius: layout.radius * even, profileBarSlot: layout.slot * scaleX };
   }
   const flat = layout.type === "u";
   return { profileBarWeb: layout.web * (flat ? scaleY : scaleX), profileBarFlange: layout.flange * (flat ? scaleX : scaleY), profileBarRadius: layout.radius * even };

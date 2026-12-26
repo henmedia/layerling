@@ -544,9 +544,10 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 ## 形材バー
 
-{{ui:library.section.basic}}にある{{ui:shape.profileBar}}は、構造用形材の断面を持つまっすぐなバーで、フレーム、レール、補強に使えます。{{ui:prop.profileBarType}}で断面を選びます：{{ui:profileBar.i}}、{{ui:profileBar.t}}、{{ui:profileBar.u}}、{{ui:profileBar.z}}、{{ui:profileBar.l}}、{{ui:profileBar.omega}}、{{ui:profileBar.slotted}}、{{ui:profileBar.insert}}。
+{{ui:library.section.basic}}にある{{ui:shape.profileBar}}は、構造用形材の断面を持つまっすぐなバーで、フレーム、レール、補強に使えます。{{ui:prop.profileBarType}}で断面を選びます：{{ui:profileBar.i}}、{{ui:profileBar.t}}、{{ui:profileBar.u}}、{{ui:profileBar.c}}、{{ui:profileBar.z}}、{{ui:profileBar.l}}、{{ui:profileBar.omega}}、{{ui:profileBar.slotted}}、{{ui:profileBar.insert}}。
 
 - {{ui:prop.width}}と{{ui:prop.height}}は断面の外側の寸法、{{ui:prop.length}}はバーの長さです。{{ui:prop.profileBarWeb}}は立っている部分の厚さ、{{ui:prop.profileBarFlange}}はそれに直交する板の厚さで、{{ui:prop.profileBarRadius}}はその間の角を丸めます。幅と高さが同じI形がH形です。U形ではウェブが底、フランジが両側の壁になります。
+- {{ui:profileBar.c}}：{{ui:profileBar.u}}の両側の先が短いリップとして内側に折り返した形で、金属建築の母屋材に使われます。{{ui:prop.profileBarLipLength}}はリップが内側へ伸びる長さで、外側から測ります。リップの厚さは側面と同じです（{{ui:prop.profileBarFlange}}）。リップを下にして立つので、印刷時にブリッジになるのは上面だけです。
 - {{ui:profileBar.omega}}：{{ui:prop.profileBarSize}}で35 mmのDINレールを高さ7.5 mmまたは15 mmから選べます。2つのフランジを下にして置かれ、{{ui:prop.profileBarHat}}は盛り上がった部分の外側の幅です。クリップがはまるように{{ui:prop.profileBarFlange}}は元の寸法に近いままにし、荷重がかかる場合は{{ui:prop.profileBarWeb}}を大きくしてください。樹脂は鋼より曲がりやすいためです。
 - {{ui:profileBar.slotted}}：{{ui:prop.profileBarSize}}で20、30、40 mmを選べ、各面に溝が付きます。{{ui:prop.profileBarSlot}}、{{ui:prop.profileBarLip}}、{{ui:prop.profileBarBore}}は変更できます。溝の寸法はメーカーごとに違うので、先に使うナットを測ってください。20 × 40 mmでは、長い面に溝が2本ずつ、短い面に1本ずつ付きます。
 - {{ui:profileBar.insert}}：{{ui:profileBar.slotted}}の溝に端から差し込み、外面とそろえて溝をふさぎます。{{ui:prop.profileBarSize}}で合わせる形材を選び、{{ui:prop.snapFitClearance}}が各側のすき間です。広い面を下にして置かれるので、サポートなしで印刷できます。ほかの溝には、幅、高さ、2つの厚さを変えて合わせてください。
@@ -554,7 +555,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 どの断面も正確なボディです。エッジを丸めたり面取りしたりでき、STEP書き出しでもそのまま書き出されます。
 
-![8種類の断面を並べたところ：I、T、U、Z、L、DINレール、溝付きフレームと溝カバー。](shot:profile-bar)
+![9種類の断面を並べたところ：I、T、U、C、Z、L、DINレール、溝付きフレームと溝カバー。](shot:profile-bar)
 
 ## 波板
 

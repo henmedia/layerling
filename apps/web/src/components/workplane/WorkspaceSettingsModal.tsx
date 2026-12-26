@@ -683,8 +683,10 @@ export function specialFieldsForShape(
   if (kind === "profileBar") {
     const type = normalizeProfileBarType(customization.profileBarType);
     const start = profileBarStartFields(type, dimensions.width, dimensions.height, { double: customization.profileBarDouble, clearance: customization.profileBarClearance ?? defaults.profileBarClearance });
-    const { limits } = profileBarLayout({ ...start, ...customization, width: dimensions.width, height: dimensions.height });
+    const { limits, flange } = profileBarLayout({ ...start, ...customization, width: dimensions.width, height: dimensions.height });
     const slotted = type === "slotted";
+    // A C purlin's lip is measured from the outside, so it is at least as long as its side is thick (lib/profileBar).
+    const minSlot = type === "c" ? flange : MIN_PROFILE_BAR_SLOT;
     return [
       { type: "select", key: "profileBarType", label: t("prop.profileBarType"), defaultValue: "i", options: PROFILE_BAR_TYPES.map((value) => ({ value, label: t(`profileBar.${value}`) })) },
       { type: "number", key: "profileBarWeb", label: t("prop.profileBarWeb"), defaultValue: start.profileBarWeb, min: MIN_PROFILE_BAR_WALL, max: Math.max(MIN_PROFILE_BAR_WALL, limits.web), step: 0.1, unit: "mm" },
@@ -692,8 +694,8 @@ export function specialFieldsForShape(
       ...(type === "insert" ? [] : [
         { type: "number" as const, key: "profileBarRadius" as const, label: t(slotted ? "prop.profileBarCorner" : "prop.profileBarRadius"), defaultValue: start.profileBarRadius, min: 0, max: Math.max(0.1, limits.radius), step: 0.1, unit: "mm" },
       ]),
-      ...(slotted || type === "omega" ? [
-        { type: "number" as const, key: "profileBarSlot" as const, label: t(slotted ? "prop.profileBarSlot" : "prop.profileBarHat"), defaultValue: start.profileBarSlot ?? MIN_PROFILE_BAR_SLOT, min: MIN_PROFILE_BAR_SLOT, max: Math.max(MIN_PROFILE_BAR_SLOT, limits.slot), step: 0.1, unit: "mm" },
+      ...(slotted || type === "omega" || type === "c" ? [
+        { type: "number" as const, key: "profileBarSlot" as const, label: t(slotted ? "prop.profileBarSlot" : type === "c" ? "prop.profileBarLipLength" : "prop.profileBarHat"), defaultValue: Math.max(minSlot, start.profileBarSlot ?? minSlot), min: minSlot, max: Math.max(minSlot, limits.slot), step: 0.1, unit: "mm" },
       ] : []),
       ...(slotted ? [
         { type: "number" as const, key: "profileBarBore" as const, label: t("prop.profileBarBore"), defaultValue: start.profileBarBore ?? 0, min: 0, max: Math.max(0.1, limits.bore), step: 0.1, unit: "mm" },

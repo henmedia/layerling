@@ -543,9 +543,10 @@ Poloviny i skořápky stojí vedle sebe, připravené k tisku; {{ui:inspector.se
 
 ## Profilová tyč
 
-{{ui:shape.profileBar}} v části {{ui:library.section.basic}} je rovná tyč s průřezem stavebního profilu, pro rámy, kolejnice a výztuhy. {{ui:prop.profileBarType}} určuje průřez: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} nebo {{ui:profileBar.insert}}.
+{{ui:shape.profileBar}} v části {{ui:library.section.basic}} je rovná tyč s průřezem stavebního profilu, pro rámy, kolejnice a výztuhy. {{ui:prop.profileBarType}} určuje průřez: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} nebo {{ui:profileBar.insert}}.
 
 - {{ui:prop.width}} a {{ui:prop.height}} jsou vnější rozměry průřezu, {{ui:prop.length}} je délka tyče. {{ui:prop.profileBarWeb}} je tloušťka svislé části, {{ui:prop.profileBarFlange}} tloušťka desek napříč a {{ui:prop.profileBarRadius}} zaoblí rohy mezi nimi. Nosník I, který je stejně široký jako vysoký, je nosník H. U profilu U je stojina dno a příruby jsou obě strany.
+- {{ui:profileBar.c}}: jako {{ui:profileBar.u}}, jen obě strany končí krátkými lemy zahnutými dovnitř, jak se používá u kovových staveb. {{ui:prop.profileBarLipLength}} udává, jak daleko lem sahá dovnitř, měřeno zvenku; lemy jsou stejně silné jako strany ({{ui:prop.profileBarFlange}}). Profil stojí na lemech, takže se při tisku přemosťuje jen horní stěna.
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} nabízí 35mm DIN lištu vysokou 7,5 nebo 15 mm. Leží na obou přírubách a {{ui:prop.profileBarHat}} je vnější rozměr zvýšené části. {{ui:prop.profileBarFlange}} nechte blízko originálu, aby klipy stále pasovaly, a {{ui:prop.profileBarWeb}} zvětšete, pokud má lišta něco nést: plast se ohne dřív než ocel.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} nabízí 20, 30 a 40 mm s drážkou na každé straně. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} a {{ui:prop.profileBarBore}} lze změnit. Drážky se u výrobců liší, proto si nejdřív změřte matice. 20 × 40 mm má na každé dlouhé straně dvě drážky a na každé krátké jednu.
 - {{ui:profileBar.insert}}: zasune se od konce do drážky profilu {{ui:profileBar.slotted}} a uzavře ji zároveň s vnějškem. {{ui:prop.profileBarSize}} udává profil, ke kterému se hodí, a {{ui:prop.snapFitClearance}} je mezera na každé straně. Leží na široké straně, takže se tiskne bez podpěr. Pro jiné drážky změňte šířku, výšku a obě tloušťky.
@@ -553,7 +554,7 @@ Poloviny i skořápky stojí vedle sebe, připravené k tisku; {{ui:inspector.se
 
 Každý profil je přesné těleso: jeho hrany můžete zaoblit i zkosit a export STEP ho tak i zapíše.
 
-![Osm profilů vedle sebe: I, T, U, Z a L, DIN lišta, drážkový profil a vložka do drážky.](shot:profile-bar)
+![Devět profilů vedle sebe: I, T, U, C, Z a L, DIN lišta, drážkový profil a vložka do drážky.](shot:profile-bar)
 
 ## Vlnitý plech
 
