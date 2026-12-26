@@ -1885,9 +1885,19 @@ export async function exportLylProject(input: LylProjectExportInput) {
   };
   // The states are already text; put them in where the placeholder stands. The
   // result is the same text JSON.stringify would give for the whole document.
-  const projectJson = strToU8(JSON.stringify(document).replace(`"states":${JSON.stringify(STATES_PLACEHOLDER)}`, () => `"states":[${stateTexts.join(",")}]`));
-  if (projectJson.byteLength > LYL_LIMITS.projectJsonBytes) throw new Error(PROJECT_TOO_LARGE_TEXT);
-  builder.files["project.json"] = { byteLength: projectJson.byteLength, read: () => projectJson };
+  const encodeProjectJson = () => strToU8(JSON.stringify(document).replace(`"states":${JSON.stringify(STATES_PLACEHOLDER)}`, () => `"states":[${stateTexts.join(",")}]`));
+  let projectJson: Uint8Array | null = encodeProjectJson();
+  const projectJsonBytes = projectJson.byteLength;
+  if (projectJsonBytes > LYL_LIMITS.projectJsonBytes) throw new Error(PROJECT_TOO_LARGE_TEXT);
+  // First read hands over the buffer without copying; a level-6 retry below encodes it again if a worker took it.
+  builder.files["project.json"] = {
+    byteLength: projectJsonBytes,
+    read: () => {
+      const current = projectJson;
+      projectJson = null;
+      return current ?? encodeProjectJson();
+    },
+  };
   for (const [path, bytes] of Object.entries(input.extraFiles ?? {})) {
     if (path in builder.files || !safeArchivePath(path)) throw new Error(`Cannot add '${path}' to the project package`);
     builder.files[path] = bytes;
@@ -1903,7 +1913,13 @@ export async function exportLylProject(input: LylProjectExportInput) {
   const stored = new Set(builder.assets.filter((asset) => asset.kind === "attachment" && attachmentTypeForMediaType(asset.mediaType)?.compressed).map((asset) => asset.path));
   // An asset's path is the hash of its bytes, so the same path is the same file in every save: deflated once (#1794).
   const unchanging = new Set(builder.assets.map((asset) => asset.path));
-  const packed = await zipAsync(Object.fromEntries(Object.entries(builder.files).sort(([a], [b]) => a.localeCompare(b))), input.compressionLevel, stored, unchanging);
+  const sortedFiles = Object.fromEntries(Object.entries(builder.files).sort(([a], [b]) => a.localeCompare(b)));
+  let packed = await zipAsync(sortedFiles, input.compressionLevel, stored, unchanging);
+  // Level 1 is faster for autosaves, but a design that fits the 512 MB archive limit at level 6 (Ctrl+S, server save)
+  // must not drop history or fail to open just because level 1 packed larger.
+  if (packed.byteLength > LYL_LIMITS.archiveBytes && (input.compressionLevel ?? 6) < 6) {
+    packed = await zipAsync(sortedFiles, 6, stored, unchanging);
+  }
   if (packed.byteLength > LYL_LIMITS.archiveBytes) throw new Error(projectTooLargeText("512 MB"));
   return packed;
 }
@@ -3526,8 +3542,10 @@ function archivePaintStrokes(files: ArchiveFiles, record: LylAssetRecordV1, labe
     } catch {
       // Not a list of strokes either.
     }
-    if (!Array.isArray(read) || read.length > PAINT_MAX_STORED_STROKES || !read.every(normalizePaintStroke)) throw new Error(`Object '${label}' has damaged paint`);
-    strokes = read as PaintStroke[];
+    if (!Array.isArray(read) || read.length > PAINT_MAX_STORED_STROKES) throw new Error(`Object '${label}' has damaged paint`);
+    const normalized = paintInHexColors(read as PaintStroke[]);
+    if (!normalized.every(normalizePaintStroke)) throw new Error(`Object '${label}' has damaged paint`);
+    strokes = normalized as PaintStroke[];
     for (const stroke of strokes) soundStoredStrokes.add(stroke);
     known.set(record.path, strokes);
   }
@@ -3549,12 +3567,12 @@ function restorePaint(definition: Record<string, unknown>, formatVersion: number
   }
   if (formatVersion < LYL_PAINT_FILES_FORMAT_VERSION) throw new Error(`Project format ${formatVersion} does not carry paint in files`);
   if (paint.length > PAINT_MAX_STORED_STROKES) throw new Error(`Object '${label}' has too many paint strokes`);
-  definition.paint = paint.flatMap((stroke) => {
+  definition.paint = paintInHexColors(paint.flatMap((stroke) => {
     if (!isFile(stroke)) return [stroke];
     const record = typeof stroke.strokesAssetId === "string" ? assetById.get(stroke.strokesAssetId) : undefined;
     if (!record || record.kind !== "paint") throw new Error(`Object '${label}' is missing some of its paint`);
     return files[record.path] ? archivePaintStrokes(files, record, label) : [];
-  });
+  }));
 }
 
 /** With `listed` (lylPackageFitsItsDirectory) only how long each file is is known of all; `files` holds those kept without deflate. */
@@ -4506,11 +4524,15 @@ export async function withLylProjectName(input: ArrayBuffer | Uint8Array, projec
   // What went in without deflate (attached photos and PDF files) goes in so again (Antigravity round 40).
   const { sizes, expandedBytes, stored } = inspectZipBeforeExpansion(bytes);
   if (expandedBytes - (sizes.get("project.json") ?? 0) + nextProjectJson.byteLength > LYL_LIMITS.expandedBytes) {
-    throw new Error(EXPANDED_LIMIT_MESSAGE);
+    throw new Error(projectTooLargeText("1 GB"));
   }
   files["project.json"] = nextProjectJson;
   stored.delete("project.json");
-  return zipAsync(Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b))), 1, stored);
+  const sortedFiles = Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b)));
+  let packed = await zipAsync(sortedFiles, 1, stored);
+  if (packed.byteLength > LYL_LIMITS.archiveBytes) packed = await zipAsync(sortedFiles, 6, stored);
+  if (packed.byteLength > LYL_LIMITS.archiveBytes) throw new Error(projectTooLargeText("512 MB"));
+  return packed;
 }
 
 /** The package with this description in it under the name it has; the same bytes when it says so already, null when it cannot be read. */
@@ -4551,7 +4573,10 @@ export async function withLylThumbnail(input: ArrayBuffer | Uint8Array, png: Uin
   files[LYL_THUMBNAIL_FILE] = png;
   stored.delete(LYL_THUMBNAIL_FILE);
   // What went in without deflate (attached photos and PDF files) goes in so again (Antigravity round 40).
-  return zipAsync(Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b))), 1, stored);
+  const sortedFiles = Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b)));
+  let packed = await zipAsync(sortedFiles, 1, stored);
+  if (packed.byteLength > LYL_LIMITS.archiveBytes) packed = await zipAsync(sortedFiles, 6, stored);
+  return packed.byteLength > LYL_LIMITS.archiveBytes ? bytes : packed;
 }
 
 export async function importLylProject(input: ArrayBuffer | Uint8Array, options: ImportLylOptions = {}): Promise<LylRestoredProject> {
