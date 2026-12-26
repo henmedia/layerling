@@ -90,7 +90,7 @@ import { rememberCameraView, useDesignViews } from "@/components/workplane/camer
 import { timedCameraDamping } from "@/lib/cameraInertia";
 import { applyCameraReach, boxInSceneReach, CAMERA_FOV, cameraMaxDistanceOf, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, keepCameraSound, panCameraTo, pictureBounds, presentationCameraOf, resetCamera, restorePresentationCamera, SCENE_REACH_LIMIT, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, viewDistanceOf, withinSceneReach, zoomCameraBy, type PresentationCameraSnapshot } from "@/components/workplane/cameraRig";
 import { goBackFromHeldView, holdView, letGoOfView, type HeldView } from "@/components/workplane/viewLock";
-import { hideViewAids, openTurnPictures, readTargetUpright } from "@/components/workplane/turnPictures";
+import { hideViewAids, openTurnPictures, readTargetUpright, showWholeDesign } from "@/components/workplane/turnPictures";
 import type { TurnPictures } from "@/lib/turnRecording";
 import { applyViewCentre, glideInset, lensMayGlide, MAX_COVERED_SHARE, watchViewCover, withLensCentred, cameraRightInset } from "@/components/workplane/viewCentre";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
@@ -5181,6 +5181,7 @@ export function WorkplaneViewport({
         sceneSpan: state.sceneSpan,
       };
       let framed = false;
+      let showViewAgain: (() => void) | null = null;
       // Whatever fails while the graphics card is in trouble, the view goes back to how it was. Nothing is waited for in
       // here: the view is put back before the browser draws again.
       return centredPicture(() => withColorPreviewSuspended(state, () => {
@@ -5190,6 +5191,7 @@ export function WorkplaneViewport({
             state.flushHatchLayer.visible = false;
             leftOut.push(state.flushHatchLayer);
           }
+          showViewAgain = showWholeDesign(state);
           if (only) {
             state.shapeRecords.forEach((record, id) => {
               if (only.has(id) || !record.object.visible) return;
@@ -5213,6 +5215,7 @@ export function WorkplaneViewport({
         } finally {
           leftOut.forEach((object) => { object.visible = true; });
           if (leftOut.length) state.needsRender = true;
+          showViewAgain?.();
           if (framed) {
             state.camera.position.copy(saved.position);
             state.controls.target.copy(saved.target);
