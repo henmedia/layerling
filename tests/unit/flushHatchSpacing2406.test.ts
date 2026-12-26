@@ -14,9 +14,14 @@ function box(id: string, [x, y, z]: number[], [w, h, d]: number[]): FlushHatchBo
 }
 
 /** The spacing a view of this height draws with, its camera this far from the pivot. */
-function spacingOfView(camera: THREE.PerspectiveCamera | THREE.OrthographicCamera, target: THREE.Vector3, height = 800) {
+function spacingOfView(camera: THREE.PerspectiveCamera | THREE.OrthographicCamera, target: THREE.Vector3, height = 800, shown = true) {
   const renderer = { getSize: (size: THREE.Vector2) => size.set(1200, height) } as unknown as FrameState["renderer"];
-  scaleFlushHatchToView({ renderer, camera, controls: { target } });
+  const scene = new THREE.Scene();
+  const layer = new THREE.Group();
+  layer.name = "FlushHatch";
+  layer.visible = shown;
+  scene.add(layer);
+  scaleFlushHatchToView({ renderer, scene, camera, controls: { target } });
   const { repeat } = flushHatchTexture();
   expect(repeat.x).toBe(repeat.y);
   return 1 / repeat.x;
@@ -84,6 +89,18 @@ describe("the stripes of flush faces (Discussion #2406)", () => {
     expect(found.size).toBe(1);
     camera.position.set(0, 0, border * 3);
     expect(spacingOfView(camera, pivot)).toBeGreaterThan([...found][0]);
+  });
+
+  it("keep their width after a picture without them that borrows the camera at another zoom", () => {
+    const pivot = new THREE.Vector3();
+    const camera = new THREE.PerspectiveCamera(45, 1.5);
+    const border = (800 * 2 ** 2.5) / 30 / (2 * Math.tan(Math.PI / 8));
+    camera.position.set(0, 0, border * 0.98);
+    const before = spacingOfView(camera, pivot);
+    camera.position.set(0, 0, border * 1.3);
+    spacingOfView(camera, pivot, 800, false);
+    camera.position.set(0, 0, border * 0.98);
+    expect(spacingOfView(camera, pivot)).toBe(before);
   });
 
   it("stand still where the view cannot tell its zoom", () => {

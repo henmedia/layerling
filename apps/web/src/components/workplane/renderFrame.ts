@@ -803,8 +803,11 @@ const hatchSpacings = new WeakMap<THREE.Camera, number>();
  * stays the same while the view turns, so the stripes change only when it zooms. The views share one texture, so each
  * sets it before its own frame.
  */
-export function scaleFlushHatchToView(state: Pick<FrameState, "renderer" | "camera" | "controls">) {
+export function scaleFlushHatchToView(state: Pick<FrameState, "renderer" | "scene" | "camera" | "controls">) {
   if (!state.controls) return;
+  // A picture without the hatching (the card of a design) borrows the camera for its own zoom: the view keeps its step.
+  const layer = state.scene.getObjectByName("FlushHatch");
+  if (!layer || !isObjectVisibleInHierarchy(layer)) return;
   const { camera } = state;
   const height = state.renderer.getSize(renderViewportSize).y;
   const mmPerPixel = camera instanceof THREE.PerspectiveCamera
