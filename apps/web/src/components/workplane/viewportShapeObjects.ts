@@ -2080,6 +2080,8 @@ export function selectionFrameForShapes(
   workplane?: PlacementWorkplane,
   /** The box along the workplane's own axes, however the shapes are turned: for rotation arrows that stay with the plate. */
   onWorkplaneAxes = false,
+  /** For what is stored by it: the bodies as they are, or the kernel's error (measuredShapeExtent). */
+  toKeep = false,
 ): SelectionFrame | null {
   const byId = firstShapeById(shapes);
   const selected = selectedIds.map((id) => byId.get(id)).filter((shape): shape is WorkplaneShape => Boolean(shape && !shape.hidden));
@@ -2138,7 +2140,7 @@ export function selectionFrameForShapes(
   selected.forEach((shape) => {
     // One body's frame is its own box, whose sides its handles set. Round several bodies it lies where they really end:
     // beside a post turned 45 degrees about its own axis it stood 4 mm off, and its figures were not the selection's.
-    const { min, max } = (singleShape ? projectShapeExtent : measuredShapeExtent)(shape, xAxis, yAxis, zAxis, origin);
+    const { min, max } = (singleShape ? projectShapeExtent : measuredShapeExtent)(shape, xAxis, yAxis, zAxis, origin, toKeep);
     localMin.min(min);
     localMax.max(max);
   });
@@ -2173,6 +2175,14 @@ export function selectionFrameForShapes(
     return { low: min.x, high: max.x };
   });
   return frame;
+}
+
+/**
+ * The middle several bodies turn about: where they stand afterwards is stored by it, so it is measured on the bodies as
+ * they are, or fails with the kernel's error, also where the frame drawn round them goes by a stand-in.
+ */
+export function turnCentreForFrame(frame: SelectionFrame, shapes: WorkplaneShape[], workplane?: PlacementWorkplane, onWorkplaneAxes = false) {
+  return frame.ids.length > 1 ? selectionFrameForShapes(shapes, frame.ids, workplane, onWorkplaneAxes, true)!.center : frame.center.clone();
 }
 
 export function refreshFrozenObjectMatrix(object: THREE.Object3D) {
