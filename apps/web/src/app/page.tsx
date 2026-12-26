@@ -837,19 +837,41 @@ function writeReplacedSidecars(projectId: string, restored: LylRestoredProject) 
   writeTape(projectId, restored.tapeMeasurements ?? null);
 }
 
+const DESIGN_SIDECAR_PREFIXES = [
+  "layerling.designView.",
+  "layerling.savedViews.",
+  "layerling.selectionSets.",
+  "layerling.cornerRulers.",
+  "layerling.tapeMeasurements.",
+  "layerling.drawingInfo.",
+  "layerling.designDescription.",
+] as const;
+
 /**
- * The same for a design brought back from its stored package: what still stands beside it here is newer and stays, what is
- * missing comes from the package. The next save packs what stands here, so what is not put back would be gone for good.
+ * Whether localStorage still holds any sidecar for this design. Every IndexedDB package was packed from localStorage,
+ * so any present key proves localStorage was not wiped for this design and absent keys were cleared by the user.
  */
-function writeMissingSidecars(projectId: string, restored: LylRestoredProject) {
-  if (restored.view && !readDesignView(projectId)) writeDesignView(projectId, restored.view);
-  if (restored.savedViews && !readSavedViews(projectId).some(Boolean)) writeSavedViews(projectId, restored.savedViews);
-  if (restored.selectionSets && !readSelectionSets(projectId).length) writeSelectionSets(projectId, restored.selectionSets);
-  const { number, revision, dimensions } = readDesignDrawingInfo(projectId);
-  if (restored.drawingInfo && !number && !revision && !dimensions?.length) writeDesignDrawingInfo(projectId, restored.drawingInfo);
-  if (restored.description && !readDesignDescription(projectId)) writeDesignDescription(projectId, restored.description);
-  if (restored.cornerRulers && !readCornerRulers(projectId).length) writeCornerRulers(projectId, restored.cornerRulers);
-  if (restored.tapeMeasurements && !readTape(projectId)) writeTape(projectId, restored.tapeMeasurements);
+function hasAnyDesignSidecar(projectId: string): boolean {
+  try {
+    return DESIGN_SIDECAR_PREFIXES.some((prefix) => window.localStorage.getItem(prefix + projectId) !== null);
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * Restores what the browser keeps beside a design from its stored package only when localStorage genuinely lost it
+ * (none of the 7 sidecar keys exist). Never overwrites newer state or brings back sidecars the user cleared.
+ */
+function writeRecoveredSidecars(projectId: string, restored: LylRestoredProject) {
+  if (hasAnyDesignSidecar(projectId)) return;
+  if (restored.view) writeDesignView(projectId, restored.view);
+  if (restored.savedViews) writeSavedViews(projectId, restored.savedViews);
+  if (restored.selectionSets) writeSelectionSets(projectId, restored.selectionSets);
+  if (restored.drawingInfo) writeDesignDrawingInfo(projectId, restored.drawingInfo);
+  if (restored.description) writeDesignDescription(projectId, restored.description);
+  if (restored.cornerRulers) writeCornerRulers(projectId, restored.cornerRulers);
+  if (restored.tapeMeasurements) writeTape(projectId, restored.tapeMeasurements);
 }
 
 /** What a design has beside its scene here (lib/serverDesignParts.ts). */
@@ -1201,31 +1223,36 @@ async function loadProjectShapeRecord(projectId: string): Promise<ProjectShapeRe
  * the stored package; one that cannot be read is left where it is, and so is a second copy of a design that is
  * already back.
  */
-async function recoverOrphanedProjects(listed: DashboardProject[]): Promise<DashboardProject[]> {
+type RecoveredProject = { project: DashboardProject; restored: LylRestoredProject };
+
+async function recoverOrphanedProjects(listed: DashboardProject[]): Promise<RecoveredProject[]> {
   const deleted = isDesignDeleted();
   const candidates = (await orphanedProjectRecords(listed.map((project) => project.id))).filter((candidate) => !deleted(candidate.id));
-  const recovered: DashboardProject[] = [];
+  const recovered: RecoveredProject[] = [];
   for (const { id: projectId, record, bytes } of designsToRecover(listed, candidates)) {
     try {
       const { importLylProject } = await loadLylProject();
       const restored = await importLylProject(bytes);
-      writeMissingSidecars(projectId, restored);
+      if (isDesignDeleted()(projectId)) continue;
       const updatedAt = Number.isFinite(restored.modifiedAt) ? restored.modifiedAt : (record.updatedAt ?? Date.now());
       recovered.push({
-        id: projectId,
-        name: restored.projectName,
-        createdAt: Number.isFinite(restored.createdAt) ? restored.createdAt : updatedAt,
-        updatedAt,
-        shapes: restored.shapes.length,
-        accent: PROJECT_ACCENTS[(listed.length + recovered.length) % PROJECT_ACCENTS.length],
-        thumbnailUrl: null,
-        revision: record.revision,
-        workspace: restored.workspace,
-        snapGrid: restored.snapGrid,
-        placementElevation: restored.placementElevation,
-        placementWorkplane: restored.placementWorkplane,
-        sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
-        folderId: null,
+        project: {
+          id: projectId,
+          name: restored.projectName,
+          createdAt: Number.isFinite(restored.createdAt) ? restored.createdAt : updatedAt,
+          updatedAt,
+          shapes: restored.shapes.length,
+          accent: PROJECT_ACCENTS[(listed.length + recovered.length) % PROJECT_ACCENTS.length],
+          thumbnailUrl: null,
+          revision: record.revision,
+          workspace: restored.workspace,
+          snapGrid: restored.snapGrid,
+          placementElevation: restored.placementElevation,
+          placementWorkplane: restored.placementWorkplane,
+          sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
+          folderId: null,
+        },
+        restored,
       });
     } catch {
       // Unreadable: it stays in the database untouched, nothing is lost by leaving it.
@@ -2481,9 +2508,13 @@ export default function Home() {
     const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
     setResolvedTheme(resolveAppTheme(storedTheme, systemPrefersDark));
     pruneDeletedDesignMarks();
+    let cancelled = false;
     const { projects: storedProjects, legacyShapes } = readStoredProjects();
+    let hadStoredList = true;
     try {
-      projectsJsonRef.current = window.localStorage.getItem(PROJECTS_STORAGE_KEY) ?? "[]";
+      const rawProjects = window.localStorage.getItem(PROJECTS_STORAGE_KEY);
+      hadStoredList = rawProjects !== null;
+      projectsJsonRef.current = rawProjects ?? "[]";
     } catch {
       projectsJsonRef.current = "[]";
     }
@@ -2494,11 +2525,12 @@ export default function Home() {
     if (interruptedBackup) void languageReady.then(() => setDashboardNotice(t("notice.backupInterrupted", { ...interruptedBackup })));
     void (async () => {
       const thumbnails = await loadDesignThumbnails();
+      if (cancelled) return;
       thumbnails.forEach((dataUrl, projectId) => {
         if (!knownDesignThumbnails.has(projectId)) knownDesignThumbnails.set(projectId, dataUrl);
       });
       // Designs whose card the list lost come back from their stored shapes (#656), looked for once per browser.
-      let recovered: DashboardProject[] = [];
+      let recovered: RecoveredProject[] = [];
       let recoveredBefore = true;
       try {
         recoveredBefore = window.localStorage.getItem(LOST_DESIGNS_RECOVERED_KEY) !== null;
@@ -2507,16 +2539,26 @@ export default function Home() {
       }
       if (!recoveredBefore) {
         recovered = await recoverOrphanedProjects(storedProjects).catch(() => []);
+        if (cancelled) return;
         try {
           window.localStorage.setItem(LOST_DESIGNS_RECOVERED_KEY, String(Date.now()));
         } catch {
           // Then it looks again next time, which is what it did before.
         }
       }
+      if (cancelled) return;
+      const listed = new Set([...projectsRef.current, ...readProjects()].map((project) => project.id));
+      const deleted = isDesignDeleted(deletedProjectIdsRef.current);
+      const kept = recovered.filter(({ project }) => !listed.has(project.id) && !deleted(project.id));
+      if (!hadStoredList) {
+        for (const { project, restored } of kept) {
+          if (!isDesignDeleted(deletedProjectIdsRef.current)(project.id)) writeRecoveredSidecars(project.id, restored);
+        }
+      }
       setProjects((current) => {
-        const listed = new Set(current.map((project) => project.id));
-        const deleted = isDesignDeleted(deletedProjectIdsRef.current);
-        const added = recovered.filter((project) => !listed.has(project.id) && !deleted(project.id));
+        const currentListed = new Set(current.map((project) => project.id));
+        const currentDeleted = isDesignDeleted(deletedProjectIdsRef.current);
+        const added = kept.map(({ project }) => project).filter((project) => !currentListed.has(project.id) && !currentDeleted(project.id));
         return withStoredThumbnails(added.length ? [...current, ...added] : current, knownDesignThumbnails);
       });
     })();
@@ -2577,7 +2619,8 @@ export default function Home() {
       setEditorStarted(true);
       setView("editor");
     }
-    void languageReady.then(() => setMounted(true));
+    void languageReady.then(() => { if (!cancelled) setMounted(true); });
+    return () => { cancelled = true; };
   }, [startEditorTransition]);
 
   // And a default saved here goes to the store, for the other browsers.
