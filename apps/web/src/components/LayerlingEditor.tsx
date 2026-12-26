@@ -18562,7 +18562,7 @@ export function LayerlingEditor({
   useEffect(() => {
     // The end of a drag changes no shape, only this: the last size was drawn while the handle was still held.
     if (historyViewState || projectInteractionActive || projectInteractionActiveRef.current) return;
-    const recutKey = (shape: WorkplaneShape) => `${shape.width}:${shape.depth}:${shape.height}`;
+    const recutKey = (shape: WorkplaneShape) => `${shape.width}:${shape.depth}:${shape.height}:${shape.groupedBaseWidth ?? ""}:${shape.groupedBaseDepth ?? ""}:${shape.groupedBaseHeight ?? ""}`;
     const tried = threadRecutRef.current;
     if (tried.size > 0) {
       const sizes = new Map(shapes.map((shape) => [shape.id, recutKey(shape)]));
@@ -20499,7 +20499,33 @@ export function LayerlingEditor({
     const dragSettling = interactionHistoryTimerRef.current !== null;
     keptPartsSeenRef.current = { projectId, shapes: new Map(shapes.map((shape) => [shape.id, shape])) };
     if (!dragSettling && historyIndexRef.current !== historyRef.current.length - 1) {
-      // Undo brings states back that no run is to catch up with.
+      // Undo brings states back that no run is to catch up with, except a group whose rebuild was amended onto a later
+      // step: remember its pre-resize size so a new edit from this state rebuilds it instead of leaving it stretched.
+      const resized = keptPartsBaselinesRef.current;
+      if (seen.projectId !== projectId) resized.clear();
+      const liveIds = new Set<string>();
+      for (const shape of shapes) {
+        liveIds.add(shape.id);
+        const previous = before.get(shape.id);
+        const stretched = shape.groupedBaseWidth !== undefined
+          && (shape.width !== shape.groupedBaseWidth || shape.depth !== shape.groupedBaseDepth || shape.height !== shape.groupedBaseHeight);
+        const baseChanged = previous !== undefined && (
+          previous.groupedBaseWidth !== shape.groupedBaseWidth
+          || previous.groupedBaseDepth !== shape.groupedBaseDepth
+          || previous.groupedBaseHeight !== shape.groupedBaseHeight
+        );
+        if (stretched && baseChanged) {
+          resized.set(shape.id, {
+            ...shape,
+            width: shape.groupedBaseWidth!,
+            depth: shape.groupedBaseDepth ?? shape.depth,
+            height: shape.groupedBaseHeight ?? shape.height,
+          });
+        } else if (!stretched) {
+          resized.delete(shape.id);
+        }
+      }
+      resized.forEach((_, id) => { if (!liveIds.has(id)) resized.delete(id); });
       gridfinityLabelBaselinesRef.current.clear();
       return;
     }
