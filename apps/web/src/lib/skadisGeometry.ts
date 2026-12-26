@@ -63,12 +63,15 @@ export { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_AR
  * and the tongue has SNAP_ROOM to bend into, a little more than that, so it meets the plate's front before it bends too
  * far. The legs are SNAP_TONGUE_ROOT thick where they leave the plate and thin out to SNAP_TONGUE below the catch: near
  * the root the tongue hardly moves, so it needs little room there, and the plate need not get thicker for it. As thick as
- * at the catch all the way down, the tongue was too soft to hold in the first prints; this one is almost four times as
- * stiff, and with 16 mm from its root to the catch the strain is still about 1 percent, little enough for PLA and for a
- * part printed standing.
+ * at the catch all the way down, the tongue was too soft to hold in the first prints. 2.2 mm at the root and legs 3.2 mm
+ * wide held in PETG, but in PLA a firm push from below still freed the hook. A thicker tongue bends with more strain, a
+ * wider one does not, so most of the added strength is in the legs' width (SNAP_LEG): where the plate has room for it,
+ * the tongue is almost half as stiff again, and with 16 mm from its root to the catch the strain stays about 1 percent,
+ * little enough for PLA and for a part printed standing. The room in front of the root is as wide as the cuts, so it
+ * does not close in the print.
  */
 const SNAP_TONGUE = 1.2;
-const SNAP_TONGUE_ROOT = 2.2;
+const SNAP_TONGUE_ROOT = 2.3;
 const SNAP_ROOM = 1.7;
 const SNAP_SKIN = 1.1;
 const SNAP_CATCH = 1.2;
@@ -81,7 +84,7 @@ const SNAP_BEVEL_HEIGHT = 1.8;
 /** The legs beside the tab: the part of the plate that carries the tab, the cut beside it, the leg, and the cut outside. */
 const SNAP_CARRIER = 2.5;
 const SNAP_CUT = 0.6;
-const SNAP_LEG = 3.2;
+const SNAP_LEG = 4.2;
 /** A rim left beside the outer cut narrower than this is cut away with it. */
 const SNAP_RIM = 2;
 /** How far a cup's back reaches beside the middle of its outermost tongue: legs, cuts and rim, and a hair to spare. */

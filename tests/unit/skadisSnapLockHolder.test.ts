@@ -209,7 +209,7 @@ describe("the snap lock on the Nordic Box and Cup (Discussion #2921)", () => {
     // The lock's back reaches past the middle of such a cup: 0.1 to 0.7 mm of its wall stayed beside the plate.
     let mended = 0;
     for (const width of [26, 30, 34, 44]) for (const holder of [5, 5.5, 5.8, 6.2, 7]) for (const skadisWall of [0.8, 1.6]) {
-      const options = part("cup", { width, height: 40, holder, skadisWall, skadisNotchFront: true, skadisNotchWidth: 20, skadisNotchDepth: 20 });
+      const options = part("cup", { width, height: 40, holder, skadisWall, skadisNotchFront: true, skadisNotchWidth: 22, skadisNotchDepth: 20 });
       const label = JSON.stringify([width, holder, skadisWall]);
       const beside = skadisCupNotchBeside(options);
       const body = solid(createSkadisGeometry(options));

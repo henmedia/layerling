@@ -101,7 +101,7 @@ const cups: Options[] = [
   { skadisSnapLock: true, skadisNotchFront: true },
   { skadisSnapLock: true, width: 30, holder: 6, skadisNotchFront: true },
   // Its front notch takes the skin beside the plate too (skadisCupNotchBeside).
-  { skadisSnapLock: true, width: 30, height: 40, holder: 5.8, skadisWall: 1.6, skadisNotchFront: true, skadisNotchWidth: 20 },
+  { skadisSnapLock: true, width: 30, height: 40, holder: 5.8, skadisWall: 1.6, skadisNotchFront: true, skadisNotchWidth: 22 },
   { skadisSnapLock: true, width: 100, holder: 5, skadisWall: 1 },
   { skadisSnapLock: true, width: 100, height: 70, holder: 40, skadisHookMarks: "PH-/HPP", skadisRound: 0.6 },
 ];
@@ -125,7 +125,7 @@ describe("the Nordic Box and the Nordic Cup as exact bodies", () => {
     // Hooks set by hand with none in the top row: no tongue, but the back is as thick as with one. The notch was cut
     // up to 1.27 mm into it.
     for (const skadisHookMarks of ["P", "--", "-/H"]) for (const more of [{ width: 40, holder: 5, skadisWall: 0.8 }, { width: 30, holder: 5.8, skadisWall: 1.6 }]) {
-      compare(holder("cup", { height: 40, skadisSnapLock: true, skadisNotchFront: true, skadisNotchWidth: 20, skadisHookMarks, ...more }));
+      compare(holder("cup", { height: 40, skadisSnapLock: true, skadisNotchFront: true, skadisNotchWidth: 22, skadisHookMarks, ...more }));
     }
     // A box's loose insert stands wholly in front of that back, so its notch comes out the same either way.
     for (const skadisHookMarks of ["P", "--"]) for (const deep of [7, 12]) {

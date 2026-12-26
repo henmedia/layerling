@@ -85,10 +85,11 @@ function withoutCatches({ lock, bottom, body }: ReturnType<typeof hung>) {
 }
 
 /**
- * The tongue as a beam held at its root and pushed at the catch by `bend` mm: the force per mm for legs 6.4 mm wide in all
- * at 2000 N/mm², and the greatest strain along it.
+ * The tongue as a beam held at its root and pushed at the catch by `bend` mm: the force per mm at 2000 N/mm² for legs
+ * `legs` mm wide in all, and the greatest strain along it, which their width does not change.
  */
-function tongueBeam(lock: SkadisSnapLockPlan, bend: number) {
+function tongueBeam(lock: SkadisSnapLockPlan, bend: number, tongue = lock.tongues[0]) {
+  const legs = tongue.left.leg + tongue.right.leg - 2 * tongue.inner;
   const length = lock.catchBottom + 0.8 - lock.root;
   const steps = 1000;
   const thickness = (up: number) => lock.tongueFront - lock.plateBack + (lock.rootFront - lock.tongueFront) * Math.max(0, 1 - up / (lock.catchBottom - lock.root));
@@ -97,8 +98,8 @@ function tongueBeam(lock: SkadisSnapLockPlan, bend: number) {
   for (let step = 0; step < steps; step += 1) {
     const arm = ((step + 0.5) / steps) * length;
     const thick = thickness(length - arm);
-    give += ((12 * arm * arm) / (6.4 * thick ** 3)) * (length / steps);
-    strain = Math.max(strain, (6 * arm) / (6.4 * thick ** 2));
+    give += ((12 * arm * arm) / (legs * thick ** 3)) * (length / steps);
+    strain = Math.max(strain, (6 * arm) / (legs * thick ** 2));
   }
   return { stiffness: 2000 / give, strain: (strain * bend) / give };
 }
@@ -197,9 +198,15 @@ describe("the Nordic Hook's snap lock (Discussion #2921)", () => {
     for (const options of settings) {
       const { lock, bottom, body } = hung(hook(options));
       const label = JSON.stringify(options);
-      const { stiffness } = tongueBeam(lock, 1);
-      expect(stiffness, label).toBeGreaterThan(4);
-      expect(stiffness, label).toBeLessThan(7);
+      for (const tongue of lock.tongues) {
+        const { stiffness } = tongueBeam(lock, 1, tongue);
+        const legs = tongue.left.leg + tongue.right.leg - 2 * tongue.inner;
+        // With both legs at their full width it was 5 N per mm, which held in PETG but let go in PLA; it still gives to a fingernail.
+        expect(stiffness, label).toBeGreaterThan(legs > 8.3 ? 6 : 4);
+        expect(stiffness, label).toBeLessThan(8);
+      }
+      // Bent by the catch's grip alone, as it clicks in and as a fingernail pulls it out, it stays near 1 percent for PLA.
+      expect(tongueBeam(lock, lock.catchReach - 2 * hook(options).skadisClearance!).strain, label).toBeLessThan(0.0105);
       // The body has the legs the plan speaks of: thick at the root, thin at the catch, with room in front all the way.
       for (const { x, inner } of lock.tongues) {
         const leg = (y: number) => {
@@ -207,12 +214,24 @@ describe("the Nordic Hook's snap lock (Discussion #2921)", () => {
           return pieces.map((piece) => piece.boundingBox()).sort((a, b) => a.min[2] - b.min[2])[0].max[2];
         };
         const middle = (lock.root + lock.catchBottom) / 2;
-        expect(leg(lock.root + 0.3), label).toBeGreaterThan(2.1);
-        expect(leg(middle), label).toBeCloseTo(1.7, 1);
+        expect(leg(lock.root + 0.3), label).toBeGreaterThan(2.2);
+        expect(leg(middle), label).toBeCloseTo(1.75, 1);
         expect(leg(lock.catchBottom + 0.1), label).toBeCloseTo(1.2, 2);
-        expect(lock.roomFront - lock.rootFront, label).toBeGreaterThan(0.6);
+        // As wide as the cuts beside the legs, so the room does not close in the print.
+        expect(lock.roomFront - lock.rootFront, label).toBeGreaterThan(0.59);
       }
     }
+  });
+
+  it("gives the legs their full width where the plate has room, with a rim beside them from 20 mm on", () => {
+    const sides = (width: number) => skadisSnapLockPlan(hook({ width }))!.tongues[0].right;
+    const full = sides(30);
+    expect(full.leg - 3.1).toBeCloseTo(4.2, 9);
+    expect(full.cut - full.leg).toBeCloseTo(0.6, 9);
+    expect(sides(20)).toEqual(full);
+    // Narrower, the legs reach the plate's edge.
+    expect(sides(14).leg).toBeCloseTo(7, 9);
+    expect(sides(MIN_SKADIS_SNAP_WIDTH).leg).toBeCloseTo(MIN_SKADIS_SNAP_WIDTH / 2, 9);
   });
 
   it("bevels the back of the tongue's top edge for a fingernail, and only the tongue's", () => {
