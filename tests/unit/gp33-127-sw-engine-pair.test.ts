@@ -10,8 +10,8 @@ const ORIGIN = "https://layerling.test";
 const STORED = { "/": "<app>", "/manifold.js": "js 1", "/manifold.wasm": "wasm 1", "/liblouis/liblouis.wasm": "louis 1" };
 type Path = keyof typeof STORED;
 
-async function worker() {
-  const server: Record<string, string | null> = { ...STORED };
+async function worker(installedFrom: Partial<typeof STORED> = {}) {
+  const server: Record<string, string | null> = { ...STORED, ...installedFrom };
   const stores = new Map<string, Map<string, string>>();
   const open = (name: string) => {
     if (!stores.has(name)) stores.set(name, new Map());
@@ -33,11 +33,13 @@ async function worker() {
     },
   };
   const asked: string[] = [];
-  // null: the server never answers.
+  // null: the server never answers. "offline": no connection at all. "down": it answers with an error.
   const fetchFile = (request: string | { url: string }) => {
     const path = (typeof request === "string" ? request : request.url).replace(ORIGIN, "");
     asked.push(path);
     const body = server[path];
+    if (body === "offline") return Promise.reject(new TypeError("Failed to fetch"));
+    if (body === "down") return Promise.resolve(new Response("down", { status: 503 }));
     return body === null ? new Promise<Response>(() => {}) : Promise.resolve(new Response(body));
   };
   const handlers = new Map<string, (event: Record<string, unknown>) => void>();
@@ -65,7 +67,7 @@ async function worker() {
     async get(path: Path, client = "page 1") {
       let answer: Promise<Response> | undefined;
       handlers.get("fetch")!({ clientId: client, request: { method: "GET", url: ORIGIN + path, mode: "no-cors" }, respondWith: (promise: Promise<Response>) => { answer = promise; } });
-      const outcome = Promise.race([answer!.then((response) => response.text()), new Promise<string>((resolve) => { setTimeout(() => resolve("waiting"), 60_000); })]);
+      const outcome = Promise.race([answer!.then((response) => response.ok ? response.text() : `error ${response.status}`, () => "no connection"), new Promise<string>((resolve) => { setTimeout(() => resolve("waiting"), 60_000); })]);
       // Reading an answer takes real turns: they come between the seconds.
       for (let second = 0; second < 60; second += 1) {
         for (let turn = 0; turn < 4; turn += 1) await new Promise((resolve) => { setImmediate(resolve); });
@@ -132,6 +134,38 @@ describe("the boolean engine on a connection that hangs", () => {
     expect(await sw.get("/manifold.js", "page 3")).toBe("js 1");
     sw.restart();
     expect(await sw.get("/manifold.wasm", "page 3")).toBe("waiting");
+  });
+
+  it("never hands the stored .wasm to a newer .js, also when the connection breaks off or the server is down in between", async () => {
+    const sw = await worker();
+    sw.server["/manifold.js"] = "js 2";
+    expect(await sw.get("/manifold.js")).toBe("js 2");
+    sw.server["/manifold.wasm"] = "offline";
+    expect(await sw.get("/manifold.wasm")).toBe("no connection");
+    sw.server["/manifold.wasm"] = "down";
+    expect(await sw.get("/manifold.wasm")).toBe("error 503");
+    sw.server["/manifold.wasm"] = "wasm 2";
+    expect(await sw.get("/manifold.wasm")).toBe("wasm 2");
+  });
+
+  it("still starts offline, whether or not it knows which .js the page runs", async () => {
+    const sw = await worker();
+    expect(await sw.get("/manifold.js")).toBe("js 1");
+    sw.server["/manifold.js"] = "offline";
+    sw.server["/manifold.wasm"] = "offline";
+    expect(await sw.get("/manifold.wasm", "never seen")).toBe("wasm 1");
+    sw.restart();
+    expect(await sw.get("/manifold.wasm")).toBe("wasm 1");
+    expect(await sw.get("/manifold.js", "page 2")).toBe("js 1");
+    expect(await sw.get("/manifold.wasm", "page 2")).toBe("wasm 1");
+  });
+
+  it("still starts offline where a server in between had added something to the stored .js", async () => {
+    const sw = await worker({ "/manifold.js": "js 1 and a line of the provider" });
+    sw.server["/manifold.js"] = "offline";
+    sw.server["/manifold.wasm"] = "offline";
+    expect(await sw.get("/manifold.js")).toBe("js 1 and a line of the provider");
+    expect(await sw.get("/manifold.wasm")).toBe("wasm 1");
   });
 
   it("asks for the .js first while the server answers, and leaves the Braille files as they were", async () => {

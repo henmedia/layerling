@@ -327,27 +327,39 @@ async function networkFirst(request, path, timeoutMs = path.startsWith("/libloui
   return stored || (await fresh) || fetch(request);
 }
 
-// Whether the manifold.js a page or worker runs, by its client id, is the file this version has stored. Gone when the
-// browser stops this service worker; what is not known waits for the server.
+// Whether the manifold.js a page or worker runs, by its client id, is the file this version has stored: false for one of
+// another version, undefined where that cannot be said. Gone when the browser stops this service worker; what is not
+// known waits for the server.
 const ownEngineScripts = new Map();
 
 async function isOwnFile(path, response) {
   return Boolean(HASHES[path]) && (await hashOf(response)) === HASHES[path];
 }
 
+// The stored script counts as not known where a server in between has changed it: offline it is all there is.
+async function isOwnScript(path, response, stored) {
+  if (!HASHES[path] || !response.ok) return undefined;
+  const hash = await hashOf(response);
+  if (hash === HASHES[path]) return true;
+  return stored && hash === (await hashOf(stored)) ? undefined : false;
+}
+
 // The boolean engine: once a page runs this version's own manifold.js, the stored manifold.wasm is the one it was built
-// with. So on a connection that hangs both can come from the store, and a newer script still gets the server's .wasm.
+// with. So on a connection that hangs both can come from the store, and a newer script gets the server's .wasm or none:
+// with the stored one it would not start, and the page asks again once the server answers.
 async function engineFile(request, path, clientId) {
   const stored = clientId ? await caches.match(path, { cacheName: CACHE }) : null;
   const own = Boolean(stored) && (await isOwnFile(path, stored));
   if (path === "/manifold.js" && clientId) {
     const response = await networkFirst(request, path, own ? ENGINE_TIMEOUT_MS : 0);
     ownEngineScripts.delete(clientId);
-    ownEngineScripts.set(clientId, isOwnFile(path, response.clone()).catch(() => false));
+    ownEngineScripts.set(clientId, isOwnScript(path, response.clone(), stored).catch(() => undefined));
     if (ownEngineScripts.size > 50) ownEngineScripts.delete(ownEngineScripts.keys().next().value);
     return response;
   }
-  return own && (await ownEngineScripts.get(clientId)) ? stored : networkFirst(request, path, 0);
+  const known = await ownEngineScripts.get(clientId);
+  if (known === false) return fetch(request);
+  return own && known ? stored : networkFirst(request, path, 0);
 }
 
 // The Japanese typeface: stored by the first fetch, and from then on served from here. The files
