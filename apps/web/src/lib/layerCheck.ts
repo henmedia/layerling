@@ -1020,11 +1020,12 @@ export function checkLayersOfSolid(
               const polygons = flatten(place);
               const perimeter = perimeterOf(polygons);
               const half = perimeter / 2;
+              const mean = (2 * placeArea) / Math.max(1e-9, perimeter);
+              const length = half - mean;
+              if (mean >= minimumWall || length < THIN_WALL_ASPECT * mean || length < 1) continue;
               const thickness = polygons.length === 1
                 ? (half - Math.sqrt(Math.max(0, half * half - 4 * placeArea))) / 2
-                : (2 * placeArea) / Math.max(1e-9, perimeter);
-              const length = half - thickness;
-              if (thickness >= minimumWall || length < THIN_WALL_ASPECT * thickness || length < 1) continue;
+                : mean;
               report(rawOf("thinWall", "hint", layer, place, placeArea, thickness, "mm", (box) => partOf(place, box, index, middle), undefined, polygons));
             }
             if (unsure.length > 1) {
