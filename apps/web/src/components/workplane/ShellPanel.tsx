@@ -24,6 +24,16 @@ import type { ShellEdges, ShellOpenings, WorkplaneWorkspaceSettings } from "@/ty
 const SHELL_EDGES: readonly ShellEdges[] = ["round", "sharp"];
 const MIN_WALL = MIN_SHELL_WALL;
 const WALL_STEP = 0.1;
+const EXTRAS_OPEN_KEY = "layerling.editor.hollowExtrasOpen";
+
+/** The box extras open the way they were last left by a click on their heading; folded away before the first one. */
+function storedExtrasOpen() {
+  try {
+    return window.localStorage.getItem(EXTRAS_OPEN_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
 
 /** The panel's error in words; a wall that is too thick on a box with rounded top and bottom edges says why (#401). */
 function shellErrorMessage(error: string, roundedEdgesHint?: boolean) {
@@ -382,11 +392,19 @@ export function ShellPanel({
         })() : <span className="shell-openings-summary">{t("shell.trayDrawerHint")}</span>}
       </>) : null}
     </>) : null;
-  // The box extras are folded away until one of them is in use. Switching one on (or opening a box that has some) unfolds
-  // them; switching the last one off leaves them open, so nothing closes under the pointer.
+  // The box extras are folded away until one of them is in use, or until they were unfolded by hand once: that is kept for
+  // the next body. Switching one on (or opening a box that has some) unfolds them; switching the last one off leaves them
+  // open, so nothing closes under the pointer.
   const extrasOffered = drawerOffered || stackOffered || shelfOffered;
   const extrasUsed = gridCells > 0 || stack > 0 || shelf > 0 || dividers !== null;
-  const [extrasOpen, setExtrasOpen] = useState(extrasUsed);
+  // Folded away, the heading names what is inside. With the wall outward a line says why there is nothing to unfold.
+  const extrasInside = [
+    ...(stackOffered ? [t("shell.dividers"), t("shell.stack"), t("shell.grid")] : []),
+    ...(shelfOffered ? [t("shell.shelf")] : []),
+    ...(drawerOffered ? [t("shell.tray")] : []),
+  ].join(" · ");
+  const extrasNeedInward = outward && (shellShelfEntry(openSides) !== null || shellDrawerOffered(openSides));
+  const [extrasOpen, setExtrasOpen] = useState(() => extrasUsed || storedExtrasOpen());
   const [extrasWereUsed, setExtrasWereUsed] = useState(extrasUsed);
   if (extrasUsed !== extrasWereUsed) {
     setExtrasWereUsed(extrasUsed);
@@ -518,7 +536,19 @@ export function ShellPanel({
 
       {extrasOffered ? (
       <details className="edge-modifier-field shell-extras" data-testid="shell-extras" open={extrasOpen} onToggle={(event) => setExtrasOpen(event.currentTarget.open)}>
-        <summary>{t("shell.extras")}</summary>
+        <summary
+          onClick={() => {
+            // Only a click (or Enter and Space, which click too) is kept, not the unfolding by an extra switched on.
+            try {
+              window.localStorage.setItem(EXTRAS_OPEN_KEY, String(!extrasOpen));
+            } catch {
+              // Private windows may refuse storage; the section still opens and closes.
+            }
+          }}
+        >
+          {t("shell.extras")}
+          {extrasOpen ? null : <span className="shell-openings-summary shell-extras-inside">{extrasInside}</span>}
+        </summary>
         <span className="shell-openings-summary">{t("shell.extrasHint")}</span>
       {drawerOffered ? (
         <div className="edge-modifier-field shell-openings shell-dividers" role="group" aria-label={t("shell.tray")} data-testid="shell-drawer">
@@ -1060,6 +1090,11 @@ export function ShellPanel({
       ) : null}
 
       </details>
+      ) : extrasNeedInward ? (
+        <div className="edge-modifier-field shell-extras-inward" data-testid="shell-extras-inward-only">
+          <span>{t("shell.extras")}</span>
+          <span className="shell-openings-summary">{t("shell.extrasInwardOnly", { direction: t("shell.direction.inward") })}</span>
+        </div>
       ) : null}
 
       {onOpenWallChange ? (

@@ -1566,6 +1566,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "shell.errorOutward": "Bu gövdede duvar dışa doğru oluşturulamıyor. Dar bir aralık duvarların arasında kapanıyor olabilir ya da açık taraftaki bir cep içeride serbest bir parça bırakabilir. Daha ince bir duvar veya başka açık taraflar deneyin.",
   "shell.extras": "Kutu ekleri",
   "shell.extrasHint": "Ayrı tepsi, Gridfinity tabanı, bölmeler, üst üste koyma ve raf çıkıntıları, açık taraflara göre. İçe doğru büyüyen duvarlar gerektirirler.",
+  "shell.extrasInwardOnly": "Yalnızca “{direction}” yönüyle: içe doğru büyüyen duvarlar gerektirir.",
   "shell.wall": "Duvar kalınlığı",
   "shell.openings": "Açık taraflar",
   "shell.side.top": "Üst",

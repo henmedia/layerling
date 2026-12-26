@@ -1330,6 +1330,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shell.errorOutward": "Na tem telesu stene ni mogoče zgraditi navzven. Morda se ozka reža zapre med stenami ali pa bi žep na odprti strani v notranjosti pustil prost del. Poskusi s tanjšo steno ali drugimi odprtimi stranmi.",
   "shell.extras": "Dodatki za škatlo",
   "shell.extrasHint": "Prost pladenj, dno Gridfinity, predelne stene, zlaganje in robovi za polico, odvisno od odprtih strani. Potrebujejo stene, ki rastejo navznoter.",
+  "shell.extrasInwardOnly": "Samo s smerjo »{direction}«: potrebujejo stene, ki rastejo navznoter.",
   "shell.wall": "Debelina stene",
   "shell.openings": "Odprte strani",
   "shell.side.top": "Zgoraj",

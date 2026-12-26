@@ -1574,6 +1574,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "shell.errorOutward": "このボディでは壁を外側に作れません。狭いすき間が壁の間でふさがるか、開いた面のくぼみが内側に離れた部品を残す可能性があります。壁を薄くするか、別の面を開いてください。",
   "shell.extras": "箱の追加機能",
   "shell.extrasHint": "取り外せるトレイ、Gridfinity の床、仕切り、積み重ね、棚受け。開いた面によって使えるものが変わります。内側に向かう壁が必要です。",
+  "shell.extrasInwardOnly": "方向が「{direction}」のときだけ使えます。内側へ伸びる壁が必要です。",
   "shell.wall": "壁の厚さ",
   "shell.openings": "開ける側",
   "shell.side.top": "上",

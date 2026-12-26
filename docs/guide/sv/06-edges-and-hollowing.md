@@ -92,7 +92,7 @@ Vissa kroppar av trianglar, till exempel en adapter eller ett hölje runt ett ku
 
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
-**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}} Avsnittet är hopfällt från början och anger vad som finns i det; fäller du ut det en gång är det utfällt även nästa gång.
 
 När toppen är den enda öppna sidan gör {{ui:shell.stack}} lådan stapelbar på samma sätt som Gridfinity-lådor staplas: dess botten blir en fot, smalare med väggen och 0,25 mm per sida, som går ner i öppningen på lådan under ({{ui:shell.stackHeight}}, till att börja med 3 mm). Ovanför foten vidgas lådan till full storlek i 45 grader, så att den skrivs ut stående på foten utan stöd, och botten lyfts upp över foten, som är massiv. Med {{ui:shell.stackHollow}} består foten i stället bara av väggen och botten ligger på plattan; {{ui:shell.stackGrip}} skär ut ett fingerurtag i de sidor du väljer, för att lyfta lådan från den under. Toppen förblir som den är, så alla lock från verktyget Lock passar. Med {{ui:lid.stackTop}} i Lock-verktyget bär ett lock en sådan låda i en bricka ovanpå; en låda utan fot går ner i brickan med hela botten och lockets spel runt om, där locket är bredare än lådan (ett hattlock, ett lock på båda sidor, ett skruv- eller bajonettlock). {{ui:shell.stackLid}} gör ett platt lock med samma fot bredvid lådan: dess fot går ner i lådan och nästa låda står i dess kant. Det krävs väggar som går rakt upp och en kropp som är tydligt högre än foten och botten ovanför den; fungerar det inte säger verktygsfönstret varför.
 

@@ -92,7 +92,7 @@ The {{ui:shell.edges}} only matter where the inner walls move apart - at a step 
 
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
-**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}} The section starts folded away and names what is inside; once you unfold it, it stays unfolded the next time too.
 
 With the top as the only open side, {{ui:shell.stack}} makes the box stackable the way Gridfinity bins stack: its bottom becomes a foot, narrower by the wall and 0.25 mm per side, that goes into the opening of the box below ({{ui:shell.stackHeight}}, 3 mm to begin with). Above the foot the box widens to its full size at 45 degrees, so it prints standing on its foot without support, and the floor is raised over the foot, which is solid. With {{ui:shell.stackHollow}} the foot is only the wall instead, and the floor lies on the plate; {{ui:shell.stackGrip}} cuts a finger recess into the sides you pick, to lift the box off the one below. The top stays as it is, so every lid of the Lid tool fits. With {{ui:lid.stackTop}} in the Lid tool a lid carries such a box in a tray on top; a box without a foot goes into that tray with its whole bottom and the lid's gap all round, where the lid is wider than the box (a cap, a lid on both sides, a screw or a bayonet lid). {{ui:shell.stackLid}} makes a flat lid with the same foot beside the box: its foot goes into the box and the next box stands in its rim. It needs walls that go straight up and a body clearly taller than the foot and the floor over it; if it does not work, the tool window says why.
 

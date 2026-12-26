@@ -1584,6 +1584,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shell.errorOutward": "Na tej bryle nie da się zbudować ścianki na zewnątrz. Być może wąska szczelina zamyka się między ściankami albo kieszeń w otwartej stronie zostawiłaby w środku luźną część. Spróbuj cieńszej ścianki lub innych otwartych stron.",
   "shell.extras": "Dodatki do pudełka",
   "shell.extrasHint": "Luźna wkładka, dno Gridfinity, przegrody, układanie w stos i półeczki, zależnie od otwartych stron. Wymagają ścianek rosnących do środka.",
+  "shell.extrasInwardOnly": "Tylko przy kierunku „{direction}”: wymagają ścianek rosnących do środka.",
   "shell.wall": "Grubość ścianki",
   "shell.openings": "Otwarte strony",
   "shell.side.top": "Góra",

@@ -92,7 +92,7 @@ Nekatera telesa iz trikotnikov, na primer adapter ali ovoj okoli zobnika, so za 
 
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
-**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}} Razdelek je na začetku strnjen in navaja, kaj je v njem; ko ga enkrat razpreš, je razprt tudi naslednjič.
 
 Če je zgornja stran edina odprta, {{ui:shell.stack}} naredi škatlo zložljivo na kup tako, kot se zlagajo zabojniki Gridfinity: njeno dno postane noga, ožja za steno in 0,25 mm na stran, ki gre v odprtino spodnje škatle ({{ui:shell.stackHeight}}, na začetku 3 mm). Nad nogo se škatla pod kotom 45 stopinj razširi na polno velikost, zato se tiska stoje na nogi brez podpor, dno pa je dvignjeno nad nogo, ki je polna. Z {{ui:shell.stackHollow}} je noga namesto tega le stena in dno leži na plošči; {{ui:shell.stackGrip}} izreže vdolbino za prst na izbranih stranicah, da škatlo dvigneš s spodnje. Vrh ostane, kakršen je, zato pristaja vsak pokrov orodja Pokrov. Z {{ui:lid.stackTop}} v orodju Pokrov pokrov nosi tako škatlo v pladnju na vrhu; škatla brez noge gre v pladenj s celim dnom in režo pokrova naokoli, kjer je pokrov širši od škatle (poveznjen, pokrov z obeh strani, privit ali bajonetni pokrov). {{ui:shell.stackLid}} naredi poleg škatle raven pokrov z enako nogo: njegova noga gre v škatlo, naslednja škatla pa stoji v njegovem robu. Potrebne so stene, ki gredo naravnost navzgor, in telo, ki je jasno višje od noge in dna nad njo; če ne gre, okno orodja pove zakaj.
 

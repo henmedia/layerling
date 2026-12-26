@@ -92,7 +92,7 @@ As {{ui:shell.edges}} só importam onde as paredes internas se afastam - em um d
 
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
-**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}} A seção começa recolhida e mostra o que há dentro; depois de aberta uma vez, ela também fica aberta na próxima vez.
 
 Com apenas o topo aberto, {{ui:shell.stack}} torna a caixa empilhável do jeito que os bins Gridfinity se empilham: o fundo dela vira um pé, mais estreito pela parede e 0,25 mm de cada lado, que entra na abertura da caixa de baixo ({{ui:shell.stackHeight}}, 3 mm no início). Acima do pé, a caixa se alarga até o tamanho total a 45 graus, para imprimir apoiada no pé sem suporte, e o fundo fica elevado sobre o pé, que é maciço. Com {{ui:shell.stackHollow}}, o pé passa a ser só a parede e o fundo apoia na mesa; {{ui:shell.stackGrip}} recorta um rebaixo para o dedo nos lados escolhidos, para levantar a caixa de cima da de baixo. O topo fica como está, então toda tampa da ferramenta Tampa serve. Com {{ui:lid.stackTop}} na ferramenta Tampa, uma tampa leva uma caixa assim numa bandeja em cima; uma caixa sem pé entra nessa bandeja com toda a base e a folga da tampa em volta, quando a tampa é mais larga que a caixa (sobreposta, dos dois lados, de rosca ou de baioneta). {{ui:shell.stackLid}} cria uma tampa plana com o mesmo pé ao lado da caixa: o pé dela entra na caixa e a próxima caixa assenta na borda dela. Ela precisa de paredes que subam retas e de um corpo claramente mais alto que o pé e o fundo acima dele; se não funcionar, a janela da ferramenta diz o motivo.
 

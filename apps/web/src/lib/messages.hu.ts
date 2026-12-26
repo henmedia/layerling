@@ -1572,6 +1572,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "shell.errorOutward": "Ezen a testen a fal nem építhető kifelé. Lehet, hogy egy keskeny rés bezárul a falak között, vagy egy nyitott oldalon lévő zseb különálló részt hagyna belül. Próbálj vékonyabb falat vagy más nyitott oldalakat.",
   "shell.extras": "Doboz-kiegészítők",
   "shell.extrasHint": "Kivehető tálca, Gridfinity-fenék, válaszfalak, egymásra rakás és polcperemek, a nyitott oldalaktól függően. Befelé növő falak kellenek hozzájuk.",
+  "shell.extrasInwardOnly": "Csak „{direction}” irány mellett: befelé növekvő falak kellenek hozzájuk.",
   "shell.wall": "Falvastagság",
   "shell.openings": "Nyitott oldalak",
   "shell.side.top": "Felül",

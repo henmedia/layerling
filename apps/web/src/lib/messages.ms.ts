@@ -1566,6 +1566,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "shell.errorOutward": "Dinding tidak dapat dibina ke luar pada jasad ini. Mungkin celah sempit tertutup di antara dinding, atau poket pada sisi terbuka akan meninggalkan bahagian longgar di dalam. Cuba dinding yang lebih nipis atau sisi terbuka yang lain.",
   "shell.extras": "Tambahan kotak",
   "shell.extrasHint": "Dulang boleh tanggal, lantai Gridfinity, pembahagi, susunan dan birai rak, bergantung pada sisi terbuka. Semuanya memerlukan dinding yang berkembang ke dalam.",
+  "shell.extrasInwardOnly": "Hanya dengan arah “{direction}”: ia memerlukan dinding yang tumbuh ke dalam.",
   "shell.wall": "Ketebalan dinding",
   "shell.openings": "Sisi terbuka",
   "shell.side.top": "Atas",

@@ -1577,6 +1577,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "shell.errorOutward": "De wand kan bij dit lichaam niet naar buiten worden gebouwd. Misschien sluit een smalle spleet zich tussen de wanden, of zou een uitsparing in een open zijde binnenin een los deel achterlaten. Probeer een dunnere wand of andere open zijden.",
   "shell.extras": "Doosextra's",
   "shell.extrasHint": "Losse bak, Gridfinity-bodem, tussenschotten, stapelen en plankranden, afhankelijk van de open zijden. Ze hebben wanden nodig die naar binnen groeien.",
+  "shell.extrasInwardOnly": "Alleen met de richting “{direction}”: ze hebben wanden nodig die naar binnen groeien.",
   "shell.wall": "Wanddikte",
   "shell.openings": "Open zijden",
   "shell.side.top": "Boven",

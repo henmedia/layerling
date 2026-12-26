@@ -92,7 +92,7 @@ A {{ui:shell.edges}} csak ott számítanak, ahol a belső falak eltávolodnak eg
 
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
-**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}} A szakasz kezdetben össze van csukva, és megnevezi, mi van benne; ha egyszer kinyitod, legközelebb is nyitva lesz.
 
 Ha a teteje az egyetlen nyitott oldal, a {{ui:shell.stack}} úgy teszi egymásra rakhatóvá a dobozt, ahogy a Gridfinity-tárolók rakhatók egymásra: az alja talppá válik, amely a fallal és oldalanként 0,25 mm-rel keskenyebb, és az alatta lévő doboz nyílásába illeszkedik ({{ui:shell.stackHeight}}, kezdetben 3 mm). A talp fölött a doboz 45 fokban szélesedik ki a teljes méretére, így támasz nélkül, a talpán állva nyomtatható, a fenék pedig a tömör talp fölé emelkedik. A(z) {{ui:shell.stackHollow}} opcióval a talp csak a fal, a fenék pedig a tárgyasztalon fekszik; a(z) {{ui:shell.stackGrip}} ujjmélyedést vág a választott oldalakra, hogy a dobozt leemelhesd az alatta lévőről. A teteje változatlan marad, így a Fedél eszköz minden fedele ráillik. A Fedél eszköz {{ui:lid.stackTop}} beállításával a fedél egy tálcában hordoz egy ilyen dobozt; a talp nélküli doboz teljes aljával, körben a fedél résével kerül a tálcába, ha a fedél szélesebb a doboznál (ráhúzható, kétoldali, rácsavarható vagy bajonettzáras fedél). {{ui:shell.stackLid}} ugyanilyen talpú lapos fedelet készít a doboz mellé: a talpa a dobozba illeszkedik, a következő doboz pedig a peremébe áll. Egyenesen felfelé futó falak és a talpnál és a fölötte lévő fenéknél határozottan magasabb test kell hozzá; ha nem megy, az eszközablak megmondja, miért.
 

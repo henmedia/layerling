@@ -92,7 +92,7 @@ Volba {{ui:shell.edges}} se projeví pouze tam, kde se vnitřní stěny rozestup
 
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
-**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}} Část je na začátku sbalená a uvádí, co je uvnitř; jakmile ji jednou rozbalíte, zůstane rozbalená i příště.
 
 Když je nahoře jediná otevřená strana, {{ui:shell.stack}} udělá krabici stohovatelnou tak, jak se stohují nádoby Gridfinity: její spodek se stane nožkou, užší o stěnu a 0,25 mm na každou stranu, která zapadne do otvoru krabice pod ní ({{ui:shell.stackHeight}}, zpočátku 3 mm). Nad nožkou se krabice pod úhlem 45 stupňů rozšíří na plnou velikost, takže se tiskne postavená na nožce bez podpěr, a dno je zvednuté nad nožku, která je plná. S volbou {{ui:shell.stackHollow}} tvoří nožku místo toho jen stěna a dno leží na podložce; {{ui:shell.stackGrip}} vyřízne do zvolených stran prohlubeň pro prst, abyste krabici mohli zvednout z té pod ní. Horní strana zůstane, jak je, takže pasuje každé víko z nástroje Víko. S {{ui:lid.stackTop}} v nástroji Víko nese víko takovou krabici nahoře ve vaničce; krabice bez nožky do ní vejde celým dnem s mezerou víka dokola, tam kde je víko širší než krabice (přesahující víko, víko z obou stran, šroubovací nebo bajonetové víko). {{ui:shell.stackLid}} vytvoří vedle krabice ploché víko se stejnou nožkou: jeho nožka zapadne do krabice a další krabice stojí v jeho okraji. Je potřeba svislých stěn a tělesa znatelně vyššího než nožka a dno nad ní; nejde-li to, okno nástroje řekne proč.
 

@@ -1594,6 +1594,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shell.errorOutward": "Peretele nu poate fi construit spre exterior pe acest corp. Poate că un spațiu îngust se închide între pereți sau un buzunar într-o latură deschisă ar lăsa o piesă liberă în interior. Încearcă un perete mai subțire sau alte laturi deschise.",
   "shell.extras": "Extra pentru cutii",
   "shell.extrasHint": "Tavă liberă, fund Gridfinity, separatoare, stivuire și borduri de raft, în funcție de laturile deschise. Au nevoie de pereți care cresc spre interior.",
+  "shell.extrasInwardOnly": "Doar cu direcția „{direction}”: au nevoie de pereți care cresc spre interior.",
   "shell.wall": "Grosimea peretelui",
   "shell.openings": "Laturi deschise",
   "shell.side.top": "Sus",

@@ -1577,6 +1577,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "shell.errorOutward": "Die Wand lässt sich an diesem Körper nicht nach außen bauen. Vielleicht schließt sich ein schmaler Spalt zwischen den Wänden, oder eine Tasche in einer offenen Seite würde innen ein loses Teil hinterlassen. Versuche eine dünnere Wand oder andere offene Seiten.",
   "shell.extras": "Box-Extras",
   "shell.extrasHint": "Loser Einsatz, Gridfinity-Boden, Trennstege, Stapeln und Regalauflagen, je nach den offenen Seiten. Sie brauchen Wände, die nach innen wachsen.",
+  "shell.extrasInwardOnly": "Nur mit der Richtung „{direction}“: Sie brauchen Wände, die nach innen wachsen.",
   "shell.wall": "Wandstärke",
   "shell.openings": "Offene Seiten",
   "shell.side.top": "Oben",

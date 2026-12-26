@@ -1726,6 +1726,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shell.errorOutward": "لا يمكن بناء الجدار للخارج على هذا الجسم. ربما تنغلق فجوة ضيقة بين الجدران، أو يترك جيب في جهة مفتوحة جزءًا سائبًا في الداخل. جرّب جدارًا أرق أو جهات مفتوحة أخرى.",
   "shell.extras": "إضافات الصندوق",
   "shell.extrasHint": "صينية سائبة وقاع Gridfinity وفواصل وتكديس وحواف للرفوف، بحسب الجهات المفتوحة. وهي تحتاج إلى جدران تنمو للداخل.",
+  "shell.extrasInwardOnly": "فقط مع الاتجاه «{direction}»: فهي تحتاج إلى جدران تنمو نحو الداخل.",
   "shell.wall": "سمك الجدار",
   "shell.openings": "الجوانب المفتوحة",
   "shell.side.top": "الأعلى",

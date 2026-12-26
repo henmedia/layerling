@@ -1658,6 +1658,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "shell.errorOutward": "La pared no se puede construir hacia fuera en este cuerpo. Puede que un hueco estrecho se cierre entre las paredes, o que un vaciado en un lado abierto deje una pieza suelta dentro. Prueba con una pared más fina u otros lados abiertos.",
   "shell.extras": "Extras de caja",
   "shell.extrasHint": "Bandeja suelta, suelo Gridfinity, separadores, apilado y repisas, según los lados abiertos. Necesitan paredes que crezcan hacia dentro.",
+  "shell.extrasInwardOnly": "Solo con la dirección «{direction}»: necesitan paredes que crezcan hacia dentro.",
   "shell.wall": "Grosor de pared",
   "shell.openings": "Lados abiertos",
   "shell.side.top": "Arriba",

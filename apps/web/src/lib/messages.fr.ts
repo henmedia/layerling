@@ -1568,6 +1568,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "shell.errorOutward": "La paroi ne peut pas être construite vers l’extérieur sur ce corps. Un espace étroit se referme peut-être entre les parois, ou une poche dans un côté ouvert laisserait une pièce libre à l’intérieur. Essayez une paroi plus fine ou d’autres côtés ouverts.",
   "shell.extras": "Options de boîte",
   "shell.extrasHint": "Bac amovible, fond Gridfinity, cloisons, empilage et rebords d’étagère, selon les côtés ouverts. Il leur faut des parois qui s’épaississent vers l’intérieur.",
+  "shell.extrasInwardOnly": "Seulement avec la direction « {direction} » : elles ont besoin de parois qui s’épaississent vers l’intérieur.",
   "shell.wall": "Épaisseur de paroi",
   "shell.openings": "Côtés ouverts",
   "shell.side.top": "Haut",

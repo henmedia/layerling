@@ -1534,6 +1534,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "shell.errorOutward": "無法在此實體上向外產生壁。可能是狹窄的縫隙在兩壁之間閉合，或開口面上的凹槽會在內部留下鬆動的零件。請嘗試更薄的壁或其他開口面。",
   "shell.extras": "盒子附加功能",
   "shell.extrasHint": "活動托盤、Gridfinity 底板、隔板、堆疊和層板階，取決於開口面。它們需要向內生長的壁。",
+  "shell.extrasInwardOnly": "僅在方向為「{direction}」時可用：它們需要向內生長的壁。",
   "shell.wall": "壁厚",
   "shell.openings": "開口側",
   "shell.side.top": "頂部",

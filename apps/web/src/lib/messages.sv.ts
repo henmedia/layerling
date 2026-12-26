@@ -1650,6 +1650,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "shell.errorOutward": "Väggen kan inte byggas utåt på den här kroppen. Kanske sluter sig en smal springa mellan väggarna, eller så skulle en ficka i en öppen sida lämna en lös del inuti. Prova en tunnare vägg eller andra öppna sidor.",
   "shell.extras": "Lådtillbehör",
   "shell.extrasHint": "Lös bricka, Gridfinity-botten, mellanväggar, stapling och hyllkanter, beroende på de öppna sidorna. De kräver väggar som växer inåt.",
+  "shell.extrasInwardOnly": "Bara med riktningen ”{direction}”: de behöver väggar som växer inåt.",
   "shell.wall": "Väggtjocklek",
   "shell.openings": "Öppna sidor",
   "shell.side.top": "Ovansida",

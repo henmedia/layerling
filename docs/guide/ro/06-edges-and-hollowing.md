@@ -92,7 +92,7 @@ Unele corpuri din triunghiuri, cum ar fi un adaptor sau un înveliș în jurul u
 
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
-**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}} Secțiunea este restrânsă la început și arată ce conține; dacă o deschizi o dată, rămâne deschisă și data viitoare.
 
 Când partea de sus este singura latură deschisă, {{ui:shell.stack}} face cutia stivuibilă așa cum se stivuiesc casetele Gridfinity: fundul ei devine o talpă, mai îngustă cu grosimea peretelui și cu 0,25 mm pe latură, care intră în deschiderea cutiei de dedesubt ({{ui:shell.stackHeight}}, la început 3 mm). Deasupra tălpii, cutia se lărgește la dimensiunea completă la 45 de grade, astfel încât se printează în picioare pe talpă fără suport, iar podeaua este ridicată deasupra tălpii, care este plină. Cu {{ui:shell.stackHollow}}, piciorul este în schimb doar peretele, iar podeaua stă pe platformă; {{ui:shell.stackGrip}} taie o adâncitură pentru deget în laturile alese, ca să poți ridica cutia de pe cea de dedesubt. Partea de sus rămâne așa cum este, deci orice capac al instrumentului Capac se potrivește. Cu {{ui:lid.stackTop}} în unealta Capac, un capac poartă o astfel de cutie într-o tavă deasupra; o cutie fără picior intră în tavă cu toată baza și jocul capacului de jur împrejur, acolo unde capacul e mai lat decât cutia (capac peste margine, pe ambele părți, înșurubat peste sau cu baionetă). {{ui:shell.stackLid}} face alături de cutie un capac plat cu aceeași talpă: talpa lui intră în cutie, iar următoarea cutie stă în marginea lui. Are nevoie de pereți care urcă drept și de un corp clar mai înalt decât talpa și podeaua de deasupra ei; dacă nu merge, fereastra instrumentului spune de ce.
 

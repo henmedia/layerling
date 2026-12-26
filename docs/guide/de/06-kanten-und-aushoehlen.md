@@ -92,7 +92,7 @@ Die {{ui:shell.edges}} wirken nur dort, wo die Innenwände auseinanderlaufen - a
 
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
-**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}} Der Abschnitt ist zu Beginn zugeklappt und nennt, was darin steckt; klappst du ihn einmal auf, bleibt er auch beim nächsten Mal offen.
 
 Ist oben die einzige offene Seite, macht {{ui:shell.stack}} die Box stapelbar, so wie Gridfinity-Boxen stapeln: Der Boden wird ein Fuß, um die Wand und 0,25 mm je Seite schmaler, der in die Öffnung der Box darunter greift ({{ui:shell.stackHeight}}, zu Beginn 3 mm). Über dem Fuß wird die Box unter 45° wieder voll breit, sie druckt also auf dem Fuß stehend ohne Stütze, und der Boden liegt über dem Fuß, der voll ist. Mit {{ui:shell.stackHollow}} ist der Fuß stattdessen nur Wand, und der Boden liegt auf der Platte; {{ui:shell.stackGrip}} schneidet eine Mulde für den Finger in die gewählten Seiten, damit du die Box von der unteren abheben kannst. Oben bleibt alles, wie es ist, deshalb passt jeder Deckel des Deckel-Werkzeugs. Mit {{ui:lid.stackTop}} im Deckel-Werkzeug trägt ein Deckel so eine Box oben in einer Mulde; eine Box ohne Fuß steht mit ihrem ganzen Boden und ringsum dem Spalt des Deckels darin, wo der Deckel breiter ist als die Box (Stülpdeckel, beidseitiger Deckel, Schraub- oder Bajonettdeckel). {{ui:shell.stackLid}} legt einen flachen Deckel mit demselben Fuß neben die Box: Sein Fuß greift in die Box, und die nächste Box steht in seinem Rand. Es braucht gerade Wände und einen Körper, der deutlich höher ist als Fuß und Boden darüber; geht es nicht, sagt das Werkzeugfenster warum.
 

@@ -1648,6 +1648,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "shell.errorOutward": "La parete non può essere costruita verso l'esterno su questo corpo. Forse una fessura stretta si chiude tra le pareti, oppure una tasca in un lato aperto lascerebbe un pezzo libero all'interno. Prova una parete più sottile o altri lati aperti.",
   "shell.extras": "Extra per scatole",
   "shell.extrasHint": "Vassoio estraibile, fondo Gridfinity, divisori, impilamento e bordi per ripiani, a seconda dei lati aperti. Richiedono pareti che crescono verso l'interno.",
+  "shell.extrasInwardOnly": "Solo con la direzione «{direction}»: richiedono pareti che crescono verso l'interno.",
   "shell.wall": "Spessore delle pareti",
   "shell.openings": "Lati aperti",
   "shell.side.top": "Superiore",

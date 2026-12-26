@@ -1578,6 +1578,7 @@ export const MESSAGES_EN = {
   "shell.errorOutward": "The wall cannot be built outward on this body. A narrow gap may close up between the walls, or a pocket in an open side would leave a loose part inside. Try a thinner wall or other open sides.",
   "shell.extras": "Box extras",
   "shell.extrasHint": "Loose tray, Gridfinity floor, dividers, stacking and shelf ledges, depending on the open sides. They need walls that grow inward.",
+  "shell.extrasInwardOnly": "Only with the direction “{direction}”: they need walls that grow inward.",
   "shell.wall": "Wall thickness",
   "shell.openings": "Open sides",
   "shell.side.top": "Top",

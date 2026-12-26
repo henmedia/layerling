@@ -1843,6 +1843,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "shell.errorOutward": "Na tomto tělese nelze stěnu vytvořit směrem ven. Možná se mezi stěnami uzavře úzká mezera, nebo by kapsa v otevřené straně zanechala uvnitř volný díl. Zkuste tenčí stěnu nebo jiné otevřené strany.",
   "shell.extras": "Doplňky krabice",
   "shell.extrasHint": "Volná vložka, dno Gridfinity, přepážky, stohování a lišty pro polici, podle otevřených stran. Vyžadují stěny rostoucí dovnitř.",
+  "shell.extrasInwardOnly": "Jen se směrem „{direction}“: potřebují stěny, které rostou dovnitř.",
   "shell.wall": "Tloušťka stěny",
   "shell.openings": "Otevřené strany",
   "shell.side.top": "Nahoře",

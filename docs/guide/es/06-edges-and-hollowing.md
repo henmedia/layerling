@@ -92,7 +92,7 @@ Lo que elijas en {{ui:shell.edges}} solo importa donde las paredes interiores se
 
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
-**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}} La sección empieza plegada y nombra lo que contiene; si la despliegas una vez, también estará desplegada la próxima vez.
 
 Cuando la parte superior es el único lado abierto, {{ui:shell.stack}} hace la caja apilable como se apilan las cajas Gridfinity: su parte inferior pasa a ser un pie, más estrecho en el grosor de la pared y 0,25 mm por lado, que entra en la abertura de la caja de abajo ({{ui:shell.stackHeight}}, al principio 3 mm). Por encima del pie, la caja se ensancha hasta su tamaño completo a 45 grados, así que se imprime de pie sobre su pie sin soportes, y el fondo queda elevado sobre el pie, que es macizo. Con {{ui:shell.stackHollow}} el pie es solo la pared y el fondo apoya sobre la placa; {{ui:shell.stackGrip}} recorta una muesca para el dedo en los lados que elijas, para levantar la caja de la de abajo. La parte superior se queda como está, de modo que encaja cualquier tapa de la herramienta de tapas. Con {{ui:lid.stackTop}} en la herramienta Tapa, una tapa lleva una caja así en una bandeja arriba; una caja sin pie entra en esa bandeja con toda su base y la holgura de la tapa alrededor, donde la tapa es más ancha que la caja (una tapa por fuera, de ambos lados, de rosca o de bayoneta). {{ui:shell.stackLid}} crea junto a la caja una tapa plana con el mismo pie: su pie entra en la caja y la caja siguiente se apoya en su borde. Hacen falta paredes rectas y un cuerpo claramente más alto que el pie y el fondo que hay sobre él; si no funciona, la ventana de la herramienta dice por qué.
 

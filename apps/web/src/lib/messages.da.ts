@@ -2574,6 +2574,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "shell.errorOutward": "Væggen kan ikke bygges udad på denne form. Måske lukker en smal spalte sig mellem væggene, eller en lomme i en åben side ville efterlade en løs del indeni. Prøv en tyndere væg eller andre åbne sider.",
   "shell.extras": "Kasse-tilbehør",
   "shell.extrasHint": "Løs bakke, Gridfinity-bund, skillevægge, stabling og hyldekanter, alt efter de åbne sider. De kræver vægge, der vokser indad.",
+  "shell.extrasInwardOnly": "Kun med retningen „{direction}“: De kræver vægge, der vokser indad.",
   "shell.wall": "Vægtykkelse",
   "shell.openings": "Åbne sider",
   "shell.side.top": "Top",

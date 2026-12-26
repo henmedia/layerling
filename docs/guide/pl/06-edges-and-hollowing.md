@@ -92,7 +92,7 @@ Niektóre bryły z trójkątów, na przykład adapter albo otoczka wokół koła
 
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
-**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}} Sekcja jest początkowo zwinięta i wymienia, co zawiera; gdy raz ją rozwiniesz, następnym razem też będzie rozwinięta.
 
 Gdy góra jest jedyną otwartą stroną, {{ui:shell.stack}} sprawia, że pudełko można układać w stos tak jak pojemniki Gridfinity: jego spód staje się stopką, węższą o grubość ścianki i 0,25 mm na stronę, która wchodzi w otwór pudełka poniżej ({{ui:shell.stackHeight}}, na początku 3 mm). Nad stopką pudełko rozszerza się pod kątem 45 stopni do pełnego rozmiaru, więc drukuje się stojąc na stopce bez podpór, a dno jest podniesione nad stopkę, która jest pełna. Z {{ui:shell.stackHollow}} stopką jest zamiast tego sama ścianka, a dno leży na stole; {{ui:shell.stackGrip}} wycina w wybranych bokach wgłębienie na palce, by móc zdjąć pudełko z pudełka poniżej. Góra pozostaje bez zmian, więc pasuje każda pokrywka z narzędzia Pokrywka. Z {{ui:lid.stackTop}} w narzędziu Pokrywka pokrywka niesie takie pudełko w tacy na górze; pudełko bez stopki wchodzi do tacy całym dnem z luzem pokrywki dookoła, tam gdzie pokrywka jest szersza od pudełka (nakładana, z obu stron, zakręcana lub bagnetowa). {{ui:shell.stackLid}} tworzy obok pudełka płaską pokrywkę z taką samą stopką: jej stopka wchodzi w pudełko, a następne pudełko stoi w jej obrzeżu. Potrzebne są proste ścianki i bryła wyraźnie wyższa niż stopka razem z dnem nad nią; jeśli się nie da, okno narzędzia podaje powód.
 

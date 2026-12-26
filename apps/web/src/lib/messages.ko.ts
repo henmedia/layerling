@@ -1566,6 +1566,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "shell.errorOutward": "이 바디에는 벽을 바깥쪽으로 만들 수 없습니다. 좁은 틈이 벽 사이에서 막히거나, 열린 면의 홈이 안에 떨어진 조각을 남길 수 있습니다. 더 얇은 벽이나 다른 열린 면을 시도하세요.",
   "shell.extras": "상자 추가 기능",
   "shell.extrasHint": "분리형 트레이, Gridfinity 바닥, 칸막이, 적재, 선반 턱. 열린 면에 따라 달라집니다. 안쪽으로 두꺼워지는 벽이 필요합니다.",
+  "shell.extrasInwardOnly": "방향이 “{direction}”일 때만 사용할 수 있습니다. 안쪽으로 자라는 벽이 필요합니다.",
   "shell.wall": "벽 두께",
   "shell.openings": "열린 면",
   "shell.side.top": "윗면",

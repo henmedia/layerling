@@ -1566,6 +1566,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "shell.errorOutward": "Seinämää ei voi rakentaa ulospäin tähän kappaleeseen. Ehkä kapea rako sulkeutuu seinämien väliin, tai avoimella puolella oleva tasku jättäisi sisälle irtonaisen osan. Kokeile ohuempaa seinämää tai muita avoimia puolia.",
   "shell.extras": "Laatikon lisät",
   "shell.extrasHint": "Irtoalusta, Gridfinity-pohja, väliseinät, pinoaminen ja hyllyreunat avointen puolten mukaan. Ne vaativat sisäänpäin kasvavat seinämät.",
+  "shell.extrasInwardOnly": "Vain suunnalla ”{direction}”: ne tarvitsevat sisäänpäin kasvavat seinämät.",
   "shell.wall": "Seinämän paksuus",
   "shell.openings": "Avoimet sivut",
   "shell.side.top": "Yläpuoli",

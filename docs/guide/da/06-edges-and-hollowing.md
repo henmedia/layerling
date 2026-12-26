@@ -92,7 +92,7 @@ Nogle legemer af trekanter, for eksempel en adapter eller et hylster om et tandh
 
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
-**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}} Afsnittet er foldet sammen fra starten og nævner, hvad der er i det; folder du det ud én gang, er det også foldet ud næste gang.
 
 Når toppen er den eneste åbne side, gør {{ui:shell.stack}} æsken stabelbar, som Gridfinity-bakker stables: bunden bliver en fod, smallere med væggen og 0,25 mm pr. side, der går ned i åbningen på æsken under ({{ui:shell.stackHeight}}, til at begynde med 3 mm). Over foden bliver æsken bredere i 45°, så den printes stående på foden uden støtte, og bunden ligger over foden, som er massiv. Med {{ui:shell.stackHollow}} er foden i stedet kun væggen, og bunden ligger på pladen; {{ui:shell.stackGrip}} skærer en fingerfordybning ind i de sider, du vælger, så du kan løfte æsken af den nedenunder. Toppen forbliver som den er, så alle låg passer. Med {{ui:lid.stackTop}} i Låg-værktøjet bærer et låg sådan en kasse i en bakke foroven; en kasse uden fod går ned i bakken med hele bunden og lågets spalte hele vejen rundt, hvor låget er bredere end kassen (et hættelåg, et låg på begge sider, et skrue- eller bajonetlåg). {{ui:shell.stackLid}} laver et fladt låg med samme fod ved siden af æsken: foden går ned i æsken, og den næste æske står i dens kant. Det kræver vægge, der går lige op, og en krop, der er tydeligt højere end foden og bunden over den; virker det ikke, siger værktøjsvinduet hvorfor.
 

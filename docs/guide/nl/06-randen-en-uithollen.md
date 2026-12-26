@@ -92,7 +92,7 @@ De {{ui:shell.edges}} doen er alleen toe waar de binnenwanden uit elkaar gaan: b
 
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
-**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}} Het onderdeel is eerst ingeklapt en noemt wat erin zit; klap je het één keer uit, dan is het de volgende keer ook uitgeklapt.
 
 Als de bovenkant de enige open zijde is, maakt {{ui:shell.stack}} de doos stapelbaar zoals Gridfinity-bakjes stapelen: de onderkant wordt een voet, smaller met de wand en 0,25 mm per kant, die in de opening van de doos eronder valt ({{ui:shell.stackHeight}}, in het begin 3 mm). Boven de voet wordt de doos onder 45 graden breder tot zijn volle maat, zodat hij op zijn voet staand zonder steun geprint wordt, en de bodem ligt hoger, boven de voet, die massief is. Met {{ui:shell.stackHollow}} bestaat de voet in plaats daarvan alleen uit de wand en ligt de bodem op de plaat; {{ui:shell.stackGrip}} snijdt een vingeruitsparing in de gekozen zijden om de doos van de onderste op te tillen. De bovenkant blijft zoals hij is, dus elk deksel van het gereedschap Deksel past. Met {{ui:lid.stackTop}} in het Deksel-gereedschap draagt een deksel zo'n doos in een bak bovenop; een doos zonder voet gaat met zijn hele bodem en de speling van het deksel rondom in die bak, waar het deksel breder is dan de doos (een opzetdeksel, een deksel aan beide kanten, een schroef- of bajonetdeksel). {{ui:shell.stackLid}} maakt naast de doos een plat deksel met dezelfde voet: zijn voet valt in de doos, en de volgende doos staat in zijn rand. Er zijn rechtopstaande wanden nodig en een lichaam dat duidelijk hoger is dan de voet en de bodem erboven; lukt het niet, dan zegt het gereedschapsvenster waarom.
 

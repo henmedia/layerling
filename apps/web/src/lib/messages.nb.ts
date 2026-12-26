@@ -1566,6 +1566,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "shell.errorOutward": "Veggen kan ikke bygges utover på denne formen. Kanskje lukker en smal spalte seg mellom veggene, eller en lomme i en åpen side ville etterlate en løs del inni. Prøv en tynnere vegg eller andre åpne sider.",
   "shell.extras": "Bokstilbehør",
   "shell.extrasHint": "Løst brett, Gridfinity-bunn, skillevegger, stabling og hyllekanter, avhengig av de åpne sidene. De krever vegger som vokser innover.",
+  "shell.extrasInwardOnly": "Bare med retningen «{direction}»: De trenger vegger som vokser innover.",
   "shell.wall": "Veggtykkelse",
   "shell.openings": "Åpne sider",
   "shell.side.top": "Topp",

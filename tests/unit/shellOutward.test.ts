@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ShellPanel } from "@/components/workplane/ShellPanel";
 import { laidTurned, restoreShapeBeforeEdgeTreatment } from "@/lib/edgeTreatmentHistory";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
@@ -165,5 +165,34 @@ describe("the Hollow panel", () => {
     const markup = panel({ outward: true, stackOffered: false, shelfOffered: false, openings: ["top", "front"] });
     expect(extras(markup)).toBeNull();
     expect(markup).not.toContain("shell-drawer");
+  });
+
+  it("names what the folded box extras hold, for the open sides at hand (forum, DS3003)", () => {
+    const inside = (markup: string) => /shell-extras-inside">([^<]*)</.exec(markup)?.[1] ?? null;
+    expect(inside(panel({}))).toBe("Dividers · Stackable · Gridfinity floor · Shelf ledge");
+    expect(inside(panel({ stackOffered: false, openings: ["front"] }))).toBe("Shelf ledge · Loose tray without dividers");
+    expect(inside(panel({ stack: 3 }))).toBeNull();
+  });
+
+  it("opens the box extras again once they were unfolded by hand", () => {
+    const withStorage = (stored: string | null) => {
+      vi.stubGlobal("window", { localStorage: { getItem: (key: string) => (key === "layerling.editor.hollowExtrasOpen" ? stored : null) } });
+      try {
+        return extras(panel({}));
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    };
+    expect(withStorage("true")).toContain("open");
+    expect(withStorage("false")).not.toContain("open");
+    expect(withStorage(null)).not.toContain("open");
+  });
+
+  it("says with the wall outward why there are no box extras, where the open sides would allow some (forum, Horstelix)", () => {
+    const outward = (openings: unknown) => panel({ outward: true, stackOffered: false, shelfOffered: false, openings });
+    expect(outward("top")).toContain("shell-extras-inward-only");
+    expect(outward("top")).toContain("Only with the direction “Inward”");
+    expect(outward("none")).not.toContain("shell-extras-inward-only");
+    expect(panel({})).not.toContain("shell-extras-inward-only");
   });
 });

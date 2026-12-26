@@ -92,7 +92,7 @@ Asetuksella {{ui:shell.edges}} on merkitystä vain kohdissa, joissa sisäseinäm
 
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
-**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}} Osio on aluksi suljettuna ja kertoo, mitä siinä on; kun avaat sen kerran, se on auki myös seuraavalla kerralla.
 
 Kun vain yläpuoli on auki, valinta {{ui:shell.stack}} tekee laatikosta pinottavan samalla tavalla kuin Gridfinity-laatikot pinoutuvat: sen pohjasta tulee seinämän ja 0,25 mm per puoli verran kapeampi jalka, joka menee alla olevan laatikon aukkoon ({{ui:shell.stackHeight}}, aluksi 3 mm). Jalan yläpuolella laatikko levenee täyteen kokoonsa 45 asteen kulmassa, joten se tulostuu jalallaan seisten ilman tukia, ja pohja nousee umpinaisen jalan yläpuolelle. Valinnalla {{ui:shell.stackHollow}} jalka on sen sijaan pelkkä seinämä, ja pohja lepää alustalla; {{ui:shell.stackGrip}} leikkaa sormisyvennyksen valitsemillesi sivuille, jotta voit nostaa laatikon alla olevan päältä. Yläosa pysyy ennallaan, joten kaikki Kansi-työkalun kannet sopivat. Kansityökalun {{ui:lid.stackTop}} tekee kanteen kaukalon, joka kantaa tällaista laatikkoa; laatikko ilman jalkaa menee kaukaloon koko pohjallaan, kannen rako joka puolella, kun kansi on laatikkoa leveämpi (päälle asetettava, molemminpuolinen, kierre- tai bajonettikansi). {{ui:shell.stackLid}} luo laatikon viereen litteän kannen, jossa on samanlainen jalka: sen jalka menee laatikkoon ja seuraava laatikko seisoo sen reunuksen sisällä. Se vaatii suoraan ylös nousevat seinämät ja kappaleen, joka on selvästi korkeampi kuin jalka ja sen yläpuolella oleva pohja; jos se ei onnistu, työkaluikkuna kertoo syyn.
 

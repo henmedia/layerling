@@ -1572,6 +1572,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "shell.errorOutward": "A parede não pode ser criada para fora neste corpo. Talvez uma fresta estreita se feche entre as paredes, ou um rebaixo em um lado aberto deixaria uma peça solta dentro. Tente uma parede mais fina ou outros lados abertos.",
   "shell.extras": "Extras de caixa",
   "shell.extrasHint": "Bandeja solta, fundo Gridfinity, divisórias, empilhamento e apoios de prateleira, conforme os lados abertos. Eles precisam de paredes que crescem para dentro.",
+  "shell.extrasInwardOnly": "Somente com a direção “{direction}”: eles precisam de paredes que crescem para dentro.",
   "shell.wall": "Espessura da parede",
   "shell.openings": "Lados abertos",
   "shell.side.top": "Em cima",

@@ -92,7 +92,7 @@ Başlangıç ayarı olan {{ui:shell.direction.inward}} ile duvarlar içe doğru 
 
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
-**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}} Bölüm başta kapalıdır ve içinde ne olduğunu gösterir; bir kez açarsanız bir sonraki seferde de açık olur.
 
 Açık kalan tek yüzey üst olduğunda, {{ui:shell.stack}} kutuyu Gridfinity kutularının istiflendiği şekilde istiflenebilir hale getirir: tabanı, duvar kalınlığı ve her yandan 0,25 mm kadar daha dar bir ayak olur ve alttaki kutunun ağzına oturur ({{ui:shell.stackHeight}}, başlangıçta 3 mm). Ayağın üzerinde kutu 45 derecelik açıyla tam boyutuna genişler; böylece destek olmadan ayağı üzerinde dik durarak yazdırılır ve taban, dolu olan ayağın üzerinde yükselir. {{ui:shell.stackHollow}} ile ayak bunun yerine yalnızca duvardan oluşur ve taban tablaya oturur; {{ui:shell.stackGrip}}, kutuyu alttakinden kaldırabilmek için seçtiğiniz kenarlara parmak oyuğu açar. Üst kısım olduğu gibi kalır; bu nedenle Kapak aracının tüm kapakları uymaya devam eder. Kapak aracındaki {{ui:lid.stackTop}} ile kapak böyle bir kutuyu üstündeki tablada taşır; ayağı olmayan bir kutu, kapak kutudan geniş olduğunda (dıştan geçmeli, çift taraflı, dıştan vidalı veya bayonet kapak) tüm tabanıyla ve çevresinde kapağın boşluğuyla bu tablaya oturur. {{ui:shell.stackLid}}, kutunun yanında aynı ayağa sahip düz bir kapak oluşturur: kapağın ayağı kutunun içine girer ve bir sonraki kutu kapağın kenar çıkıntısına oturur. Bunun için dik yükselen duvarlar ile ayaktan ve üzerindeki tabandan belirgin şekilde daha yüksek bir gövde gerekir; çalışmadığında araç penceresi nedenini bildirir.
 

@@ -1603,6 +1603,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shell.errorOutward": "אי אפשר לבנות את הדופן החוצה בגוף הזה. ייתכן שרווח צר נסגר בין הדפנות, או ששקע בצד פתוח היה משאיר חלק רופף בפנים. נסו דופן דקה יותר או צדדים פתוחים אחרים.",
   "shell.extras": "תוספות לקופסה",
   "shell.extrasHint": "מגש נשלף, רצפת Gridfinity, מחיצות, ערימה ומדפי תמיכה, לפי הצדדים הפתוחים. הן דורשות דפנות שגדלות פנימה.",
+  "shell.extrasInwardOnly": "רק עם הכיוון „{direction}”: הן דורשות דפנות שגדלות פנימה.",
   "shell.wall": "עובי דופן",
   "shell.openings": "צדדים פתוחים",
   "shell.side.top": "למעלה",
