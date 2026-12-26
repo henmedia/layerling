@@ -240,7 +240,8 @@ export function LidPanel({
   const tooThin = (settings.magnets || settings.cornerScrews) && magnetsFit && settings.thickness < needed - 1e-9;
   const plainNum = (value: number) => value.toLocaleString(numberLocale());
   const lenWs = { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy };
-  const unitSuffix = ` ${lengthDisplayUnit(workspace).label}`;
+  const displayUnit = lengthDisplayUnit(workspace).label;
+  const unitSuffix = ` ${displayUnit}`;
   const millimetres = (value: number) => formatLengthWithUnit(value, lenWs);
   const lenNum = (value: number) => {
     const text = millimetres(value);
@@ -410,7 +411,9 @@ export function LidPanel({
                 disabled={busy}
                 onClick={() => onChange({ gap: fit })}
               >
-                {t((["lid.fit.tight", "lid.fit.normal", "lid.fit.loose"] as const)[index], { gap: fit.toLocaleString(numberLocale()) })}
+                {t((["lid.fit.tight", "lid.fit.normal", "lid.fit.loose"] as const)[index], {
+                  gap: displayUnit === "mm" ? fit.toLocaleString(numberLocale()) : `${fit.toLocaleString(numberLocale())} mm`,
+                })}
               </button>
             ))}
           </div>
