@@ -1603,6 +1603,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     pulleyFlangeRise: shape.pulleyFlangeRise,
     pulleyHubHeight: shape.pulleyHubHeight,
     pulleyHubDiameter: shape.pulleyHubDiameter,
+    pulleyV2: shape.pulleyV2 === true ? true : undefined,
     bearingBore: shape.bearingBore,
     bearingOuterDiameter: shape.bearingOuterDiameter,
     bearingWidth: shape.bearingWidth,
@@ -2359,6 +2360,7 @@ export function makeShapeFromAsset(
       pulleyFlangeRise: customization.pulleyFlangeRise ?? (groove === "round" ? defaultRoundFlangeRise(ropeDiameter) : DEFAULT_PULLEY_FLANGE_RISE),
       pulleyHubHeight: customization.pulleyHubHeight ?? (isRopeAsset ? 0 : DEFAULT_PULLEY_HUB_HEIGHT),
       pulleyHubDiameter: customization.pulleyHubDiameter ?? DEFAULT_PULLEY_HUB_DIAMETER,
+      pulleyV2: true as const,
     };
     const acrossAsked = customization.width ?? customization.depth;
     const widthAsked = groove === "gt2" ? (customization.teeth === undefined ? acrossAsked : undefined) : (customization.pulleyDiameter === undefined ? acrossAsked : undefined);
@@ -2624,6 +2626,7 @@ export function makeShapeFromAsset(
     pulleyFlangeRise: pulleyFields?.pulleyFlangeRise,
     pulleyHubHeight: pulleyFields?.pulleyHubHeight,
     pulleyHubDiameter: pulleyFields?.pulleyHubDiameter,
+    pulleyV2: pulleyFields?.pulleyV2,
     bearingBore: bearingFields?.bearingBore,
     bearingOuterDiameter: bearingFields?.bearingOuterDiameter,
     bearingWidth: bearingFields?.bearingWidth,

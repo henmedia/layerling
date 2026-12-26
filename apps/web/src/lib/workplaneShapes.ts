@@ -889,6 +889,9 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   if (shape.kind === "brick" && next.boreRotation !== undefined) {
     next.boreRotation = brickSettings(next).boreRotation;
   }
+  if (next.pulleyV2 !== undefined) {
+    next.pulleyV2 = shape.kind === "pulley" && next.pulleyV2 === true ? true : undefined;
+  }
   if (next.bearingV2 !== undefined) {
     next.bearingV2 = shape.kind === "bearing" && next.bearingV2 === true ? true : undefined;
   }
@@ -1241,6 +1244,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.pulleyFlangeRise === b.pulleyFlangeRise &&
     a.pulleyHubHeight === b.pulleyHubHeight &&
     a.pulleyHubDiameter === b.pulleyHubDiameter &&
+    a.pulleyV2 === b.pulleyV2 &&
     a.bearingBore === b.bearingBore &&
     a.bearingOuterDiameter === b.bearingOuterDiameter &&
     a.bearingWidth === b.bearingWidth &&

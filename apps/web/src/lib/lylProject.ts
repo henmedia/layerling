@@ -3118,6 +3118,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.pulleyThrustRing !== undefined && definition.pulleyThrustRing !== null && typeof definition.pulleyThrustRing !== "boolean") {
       throw new Error(`${label}.pulleyThrustRing must be a boolean`);
     }
+    if (definition.pulleyV2 !== undefined && definition.pulleyV2 !== null && typeof definition.pulleyV2 !== "boolean") throw new Error(`${label}.pulleyV2 must be true or false`);
     for (const key of ["pulleyGroove", "pulleyBearing"] as const) {
       if (definition[key] !== undefined && definition[key] !== null && typeof definition[key] !== "string") throw new Error(`${label}.${key} must be a name`);
     }

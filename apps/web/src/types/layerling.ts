@@ -2025,6 +2025,8 @@ export type WorkplaneShape = {
   pulleyHubHeight?: number;
   /** GT2 pulley: the hub's diameter. */
   pulleyHubDiameter?: number;
+  /** Pulley: the shoulder of its bearing seat clears the bearing's inner ring (lib/pulleyGeometry); missing on one saved before, which keeps its narrow hole. */
+  pulleyV2?: true;
   /** Print-in-place bearing (Discussion #2894): inner bore diameter in mm (8 mm for a 608). */
   bearingBore?: number;
   /** Print-in-place bearing: outer diameter in mm (22 mm for a 608). */
