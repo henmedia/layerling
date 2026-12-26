@@ -352,16 +352,18 @@ function solidPartsOf(group: WorkplaneShape): WorkplaneShape[] | null {
  */
 export async function offsetThroughOutlines(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, join: JoinParts, { sideways = false, keepPaint = false, extrude }: { sideways?: boolean; keepPaint?: boolean; extrude?: Extrude } = {}): Promise<WorkplaneShape | null> {
   if (!shape.groupedShapes?.length) {
-    return textOffsetAsFill(shape, distance, shrink, edges, sideways) ?? await outlineOffsetShape(shape, distance, shrink, edges, sideways, extrude);
+    const moved = textOffsetAsFill(shape, distance, shrink, edges, sideways) ?? await outlineOffsetShape(shape, distance, shrink, edges, sideways, extrude);
+    if (!moved) return null;
+    if (!keepPaint) return moved.paint?.length ? { ...moved, paint: undefined } : moved;
+    return shape.paint?.length && canPaintShape(moved) ? withRebasedPaint(shape, moved) : moved;
   }
   const parts = shrink ? null : solidPartsOf(shape);
   if (!parts) return null;
   const grown: WorkplaneShape[] = [];
   for (const part of parts) {
-    const larger = await offsetThroughOutlines(part, distance, false, edges, join, { sideways, extrude });
+    const larger = await offsetThroughOutlines(part, distance, false, edges, join, { sideways, keepPaint, extrude });
     if (!larger) return null;
-    const painted = keepPaint && part.paint?.length && larger.importedMesh && canPaintShape(larger) ? withRebasedPaint(part, larger) : larger;
-    grown.push(cloneWorkplaneShapeTreeWithFreshIds(painted, "offset"));
+    grown.push(cloneWorkplaneShapeTreeWithFreshIds(larger, "offset"));
   }
   const joined = grown.length === 1 ? grown[0] : await join(grown);
   if (!joined) return null;
