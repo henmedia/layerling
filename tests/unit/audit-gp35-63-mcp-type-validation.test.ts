@@ -133,4 +133,22 @@ describe("Audit gp35-63: MCP type and enum validation for create/placement/perfo
       expect(await editor.sceneKey()).toBe(before);
     }
   });
+
+  it("takes null as left out, as 1.214.0 did", async () => {
+    const editor = await openEditor();
+    const cases: Array<[string, Record<string, unknown>]> = [
+      ["create_shape", { kind: null }],
+      ["mate_faces", { id: "box-1", face: "bottom", targetId: "box-2", targetFace: "top", mode: null, gap: null, center: null }],
+      ["align_objects", { ids: ["box-1", "box-2"], axis: "x", target: "min", anchorId: null, middleOnSide: null, gap: null }],
+      ["lay_flat", { ids: ["box-1"], face: "bottom", normal: null, referenceId: null }],
+      ["place_on_face", { ids: ["box-1"], targetId: "box-2", targetFace: "top", point: null, normal: null }],
+      ["thread_insert", { targetId: "box-1", targetFace: "top", size: "M3", point: null, normal: null, diameter: null, length: null, dryRun: true }],
+      ["magnet_pocket", { targetId: "box-1", targetFace: "top", point: null, normal: null, dryRun: true }],
+    ];
+    for (const [action, params] of cases) {
+      const res = await editor.run(action, params);
+      expect(res.error, action).toBeUndefined();
+      expect(res.ok, action).toBe(true);
+    }
+  });
 });
