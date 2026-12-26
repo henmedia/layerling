@@ -534,12 +534,12 @@ summary: Бібліотека фігур, розміри числом і мар�
 
 ## Профільний брус
 
-{{ui:shape.profileBar}} у розділі {{ui:library.section.basic}} — прямий брус із перерізом будівельного профілю: для рам, напрямних і ребер жорсткості. {{ui:prop.profileBarType}} вибирає переріз: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} або {{ui:profileBar.slotted}}.
+{{ui:shape.profileBar}} у розділі {{ui:library.section.basic}} — пряма балка із перерізом будівельного профілю: для рам, напрямних і ребер жорсткості. {{ui:prop.profileBarType}} вибирає переріз: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} або {{ui:profileBar.slotted}}.
 
-- {{ui:prop.width}} і {{ui:prop.height}} — зовнішні розміри перерізу, {{ui:prop.length}} — довжина бруса. {{ui:prop.profileBarWeb}} — товщина стоячої частини, {{ui:prop.profileBarFlange}} — товщина пластин упоперек неї, а {{ui:prop.profileBarRadius}} скругляє кути між ними. Двотавр I, ширина якого дорівнює висоті, — це двотавр H. У швелері U стінка — це дно, а полиці — дві бічні сторони.
-- {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} пропонує DIN-рейку 35 мм заввишки 7,5 або 15 мм. Вона лежить на двох полицях, а {{ui:prop.profileBarHat}} — зовнішній розмір виступної частини. Залиште значення «{{ui:prop.profileBarFlange}}» близьким до оригіналу, щоб защіпки підходили, і збільште значення «{{ui:prop.profileBarWeb}}», якщо рейка має нести навантаження: пластик гнеться раніше за сталь.
-- {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} пропонує 20, 30 і 40 мм із пазом на кожній стороні. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} і {{ui:prop.profileBarBore}} можна змінити. Пази в різних виробників відрізняються, тож спершу виміряйте свої гайки.
-- Щоб брус ковзав в іншій деталі, скопіюйте його, зробіть копію отвором і згрупуйте її з цією деталлю. {{ui:prop.profileBarClearance}} збільшує переріз отвору з кожного боку; довжина не змінюється, тож нехай отвір трохи виступає з деталі на кінцях.
+- {{ui:prop.width}} і {{ui:prop.height}} — зовнішні розміри перерізу, {{ui:prop.length}} — довжина балки. {{ui:prop.profileBarWeb}} — товщина стоячої частини, {{ui:prop.profileBarFlange}} — товщина пластин упоперек неї, а {{ui:prop.profileBarRadius}} скругляє кути між ними. Двотавр I, ширина якого дорівнює висоті, — це двотавр H. У швелері U стінка — це дно, а полиці — дві бічні сторони.
+- {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} пропонує DIN-рейку 35 mm заввишки 7,5 або 15 mm. Вона лежить на двох полицях, а {{ui:prop.profileBarHat}} — зовнішній розмір виступної частини. Залиште значення {{ui:prop.profileBarFlange}} близьким до оригіналу, щоб защіпки підходили, і збільште значення {{ui:prop.profileBarWeb}}, якщо рейка має нести навантаження: пластик гнеться раніше за сталь.
+- {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} пропонує 20, 30 і 40 mm із пазом на кожній стороні. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} і {{ui:prop.profileBarBore}} можна змінити. Пази в різних виробників відрізняються, тож спершу виміряйте свої гайки.
+- Щоб балка ковзала в іншій деталі, скопіюйте її, зробіть копію отвором і згрупуйте її з цією деталлю. {{ui:prop.profileBarClearance}} збільшує переріз отвору з кожного боку; довжина не змінюється, тож нехай отвір трохи виступає з деталі на кінцях.
 
 Кожен профіль — точне тіло: його ребра можна скруглювати й знімати з них фаску, і експорт STEP записує його таким самим.
 
