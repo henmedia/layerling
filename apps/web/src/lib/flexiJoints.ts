@@ -657,9 +657,14 @@ export function automaticFlexiJoints(length: number, width: number, clearance = 
   return clamp(Math.floor(length / spacing) - 1, 1, 15);
 }
 
-/** How many folding hinges a body `length` long gets when none are asked for: bands about 11 mm wide, as on a flexi keychain. */
-export function automaticFoldJoints(length: number) {
-  return clamp(Math.round(length / 11) - 1, 1, 15);
+/** How many folding hinges a body `length` long gets when none are asked for: bands about 11 mm wide, as on a flexi keychain, and no closer than `height` allows. */
+export function automaticFoldJoints(length: number, height?: number, clearance = FLEXI_DEFAULTS.clearance, swing = DEFAULT_FLEXI_FOLD) {
+  const byBand = Math.round(length / 11) - 1;
+  if (height === undefined || !(height > 0)) return clamp(byBand, 1, 15);
+  const radians = (swing * Math.PI) / 180;
+  const radius = FOLD_RADIUS * height;
+  const spacing = 2 * radius + 2 * clearance + 0.5 + height * Math.tan(radians / 2);
+  return clamp(Math.min(byBand, Math.floor((length - 1e-6) / spacing) - 1), 1, 15);
 }
 
 /**
@@ -694,7 +699,7 @@ export function articulateSolid(runtime: ManifoldToplevel, body: ManifoldSolid, 
         return { error: { code: "tooShort" } };
       }
       plans = fold ? planFolds(runtime, local, positions, options, created) : planJoints(runtime, local, positions, options, low, high, far, created);
-      if (!("code" in plans) || plans.code !== "tooClose" || options.joints !== undefined || count <= 1) break;
+      if (!("code" in plans) || (plans.code !== "tooClose" && !(fold && plans.code === "tooShort")) || options.joints !== undefined || count <= 1) break;
       count -= 1;
     }
     if ("code" in plans) return { error: plans };
