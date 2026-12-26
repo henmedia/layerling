@@ -4,7 +4,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
-import { t } from "@/lib/i18n";
+import { getLanguage, t } from "@/lib/i18n";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import { ARRAY_MAX_COUNT, ARRAY_MIN_COUNT, arrayGridSize, arrayGroupsCopies, arrayLayerCount, arrayPieceCount, arrayRings, clampArrayCount, type ArrayMode, type ArraySettings } from "@/lib/shapeArray";
@@ -115,8 +115,11 @@ export function ArrayPanel({
       ) : null}
     </>
   );
-  // A number and its unit stay on one line.
-  const unbroken = (length: number) => formatLengthWithUnit(length, workspace).replace(/ /g, "\u00a0");
+  // A number and its unit stay on one line, and in that order in Arabic and Hebrew too.
+  const unbroken = (length: number) => {
+    const text = formatLengthWithUnit(length, workspace).replace(/ /g, "\u00a0");
+    return ["ar", "he"].includes(getLanguage()) ? `\u2066${text}\u2069` : text;
+  };
   const help = settings.mode === "row" ? "array.helpRow" : grid ? "array.helpGrid" : pivotSet ? "array.helpCirclePivot" : "array.helpCircle";
   return (
     <MovableToolPanel className="edge-modifier-panel shell-panel array-panel" ariaLabel={title}>

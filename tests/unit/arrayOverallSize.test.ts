@@ -3,6 +3,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ArrayPanel } from "@/components/workplane/ArrayPanel";
+import { setLanguage } from "@/lib/i18n";
 import { arrayOverallSize, boxFootprint, turnedFootprint, type ArrayPlacement } from "@/lib/arrayOverallSize";
 import { rotateAroundVertical, type ArrayMode } from "@/lib/shapeArray";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
@@ -56,6 +57,16 @@ describe("the pattern window says how large the whole pattern gets (#3073)", () 
 
   it("speaks the unit of the workspace", () => {
     expect(sizeLine("row", { x: 25.4 * 4.5, y: 50.8, z: 25.4 }, { units: "Imperial", scale: "1:1 (inches)" })).toBe("Overall size: 4½ in wide (X), 2 in long (Y), 1 in high (Z)");
+  });
+
+  it("keeps a number before its unit in a language written from right to left", async () => {
+    await setLanguage("ar");
+    try {
+      sizeLine("row", { x: 95, y: 30, z: 10 });
+      expect(container!.querySelector(".array-overall-size")!.textContent).toContain("\u206695\u00a0mm\u2069 (X)");
+    } finally {
+      await setLanguage("en");
+    }
   });
 
   it("leaves the line out while there is no preview", () => {

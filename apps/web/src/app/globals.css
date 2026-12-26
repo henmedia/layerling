@@ -21046,6 +21046,12 @@ html[data-theme="dark"] .color-recent {
 /* The pattern's overall size stays in view above the buttons (Discussion #3073). */
 .array-panel > .edge-modifier-footer {
   flex-wrap: wrap;
+  /* Not see-through like the panel: the fields that scroll under it would show between the words. */
+  background: #fefcfa;
+}
+
+html[data-theme="dark"] .array-panel > .edge-modifier-footer {
+  background: #281e14;
 }
 
 .array-overall-size {
