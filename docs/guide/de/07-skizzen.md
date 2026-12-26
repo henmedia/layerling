@@ -329,7 +329,7 @@ Der Knopf schaltet die Kontur beim Öffnen des Fensters gleich ein, das Häkchen
 - Eine **offene Linie** wird zu einem Streifen, mittig auf der Linie. Unter {{ui:sketch.strokeCap}} wählst du, wie ihre Enden aussehen: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (um die halbe Breite verlängert) oder {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} gilt für beide: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} oder {{ui:sketch.strokeJoin.bevel}}.
 
-Die Skizze behält die gezeichnete Linie. Öffnest du sie wieder, änderst du Linie und Kontur weiter, und ohne Häkchen wird wieder die Fläche gebaut. Kurven werden dabei in kurze gerade Stücke zerlegt.
+Die Skizze behält die gezeichnete Linie. Öffnest du sie wieder, änderst du Linie und Kontur weiter, und ohne Häkchen wird wieder die Fläche gebaut. Bei einem geschlossenen Umriss bleiben Kurven normalerweise echte Kurven; bei einer offenen Linie, mit abgeschrägten Ecken oder beim Rotieren werden sie in kurze gerade Stücke zerlegt.
 
 Beim Rotieren ist die Kontur eine dünne Wand: Zeichne die Wand einer Vase oder eines Bechers als **eine offene Linie** links von der Achse, setze das Häkchen bei {{ui:sketch.stroke}} und stelle die Breite ein, dann dreht die Rotation dieses Band. Was über die Achse hinausreicht, wird an ihr abgeschnitten.
 
