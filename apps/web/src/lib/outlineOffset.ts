@@ -15,9 +15,10 @@ import { carryShapePivot } from "@/lib/rotationPivot";
 import { outlineSketchProfile } from "@/lib/sectionSketch";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { sketchPoseOf } from "@/lib/sketchPlacement";
-import { MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, strokeEdgeChamfer } from "@/lib/sketchStroke";
+import { MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, strokeEdgeChamfer } from "@/lib/sketchStroke";
 import { textOffsetAsFill } from "@/lib/textFillChoice";
 import { textKeyringsOf } from "@/lib/textGeometry";
+import { textLogoOf } from "@/lib/textLogo";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, shapeDepth, shapeHasShapeDeform, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import type { ShellEdges, SketchProfile, WorkplaneShape } from "@/types/layerling";
 
@@ -293,18 +294,27 @@ export type JoinParts = (parts: WorkplaneShape[]) => Promise<WorkplaneShape | nu
 /**
  * A straight text out of a resized group with the line round its letters as wide as the group draws it: opened, its box
  * has the group's stretch and its line its old width, so its letters are not those of the group. Null for a text with
- * other sizes in mm (a key ring, a letter edge, the layers of a name tag). Curved text brings its line along.
+ * other sizes in mm (a key ring, a logo, a letter edge, the layers of a name tag) or whose scaled line would be clamped.
+ * Curved text brings its line along, unless its edge, cable or clamped line would change.
  */
 function withLineOfGroup(opened: WorkplaneShape, before: WorkplaneShape): WorkplaneShape | null {
-  if (opened.kind !== "text" || opened.textCurved) return opened;
+  if (opened.kind !== "text") return opened;
   const wider = shapeWidth(opened) / shapeWidth(before);
   const sameLetters = Math.abs(wider - 1) <= 1e-6;
   if (sameLetters && Math.abs(opened.height / before.height - 1) <= 1e-6) return opened;
   if (opened.textEdge || opened.textFlush || opened.textBack || opened.textBackFill || opened.textCable || opened.textPlate) return null;
   if (sameLetters) return opened;
-  if (textKeyringsOf(opened).length) return null;
-  const stroke = normalizeSketchStroke(opened.textStroke);
-  return stroke ? { ...opened, textStroke: { ...stroke, width: stroke.width * wider } } : opened;
+  if (textKeyringsOf(opened).length || textLogoOf(opened)) return null;
+  const stroke = normalizeSketchStroke(before.textStroke);
+  if (!stroke) return opened;
+  const width = stroke.width * wider;
+  if (width < MIN_SKETCH_STROKE_WIDTH - 1e-9 || width > MAX_SKETCH_STROKE_WIDTH + 1e-9) return null;
+  if (opened.textCurved) {
+    const after = normalizeSketchStroke(opened.textStroke);
+    if (!after || Math.abs(after.width - width) > Math.max(1e-3, 1e-3 * width)) return null;
+    return opened;
+  }
+  return { ...opened, textStroke: { ...stroke, width } };
 }
 
 /** The parts of a group of solids only, groups inside it opened too; null when anything else is among them. */
