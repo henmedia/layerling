@@ -174,6 +174,7 @@ describe("audit gp35-49: makeLid with into ignores unrelated moves and hollow re
             },
           },
           rehollowRef: { current: async () => hollowedBare },
+          droppedUnderHistory: () => false,
           waitForInteractionEnd: async () => undefined,
           flushPendingInteractionHistory: () => undefined,
           refuseBodyLockedSelection: () => false,

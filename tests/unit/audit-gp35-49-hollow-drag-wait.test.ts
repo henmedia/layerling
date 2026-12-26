@@ -164,6 +164,7 @@ function createStage(projectIdValue = "p1") {
       historyRef,
       historyIndexRef,
       shellRunRef,
+      droppedUnderHistory: () => false,
       shellTool: shellToolState,
       setShellTool: (next: unknown) => {
         shellToolState = typeof next === "function" ? (next as (cur: unknown) => Record<string, unknown> | null)(shellToolState) : next as Record<string, unknown> | null;
