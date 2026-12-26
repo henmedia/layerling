@@ -157,7 +157,9 @@ export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCus
     if (!skadisWithHolder) keep("depth", shapeDepth(shape), shapeDepth(made), shapeDepth(app));
   }
   if (!boxFollowsSettings) keep("height", shape.height, made.height, app.height);
-  SHAPE_DEFAULT_FIELDS.forEach((key) => keep(key, (shape as Record<string, unknown>)[key], (made as Record<string, unknown>)[key], (start as Record<string, unknown>)[key]));
+  // An egg's gap starts by its kind of halves and the printer's play, and withPrinterPlay gives it that again: it goes on following them.
+  const follows = new Set<string>(shape.kind === "egg" ? ["eggGap"] : []);
+  SHAPE_DEFAULT_FIELDS.filter((key) => !follows.has(key)).forEach((key) => keep(key, (shape as Record<string, unknown>)[key], (made as Record<string, unknown>)[key], (start as Record<string, unknown>)[key]));
   if (Object.keys(missing).length === 0) return compact;
   const whole = normalizeShapeCustomizations({ [shape.kind]: { ...compact, ...missing } })[shape.kind] ?? compact;
   return Object.fromEntries(Object.entries(whole).filter(([, value]) => value !== undefined)) as ShapeCustomization;
