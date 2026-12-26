@@ -474,6 +474,12 @@ Any length field accepts a unit after the number (`mm`, `cm`, `m`, `in` or `"`, 
 
 More: [Shapes](chapter:shapes#the-shape-s-settings)
 
+### How do I put a text or a part on top of another part?
+
+Select it and press [[C]], or right-click it and choose {{ui:contextMenu.carry}}. It then follows the mouse pointer and lies down on the face under it, the floor of a box or a slope too, like Cruise in Tinkercad. A click sets it down, [[Esc]] leaves it where it was. {{ui:editor.tool.layFlat}} does something else: it turns a part so that the face you click lies on the workplane.
+
+More: [Laying flat on a face](chapter:select-and-arrange#laying-flat-on-a-face)
+
 ### How do I sink a text flush into another part?
 
 Put the text so that it reaches into the part as deep as you want it inlaid, its top level with the surface. Select the text and the part, click {{ui:editor.tool.cutOut}}, leave {{ui:cutOut.clearance}} at 0 and click {{ui:cutOut.apply}}: the part gets a pocket in the shape of the letters, and the text stays in it, flush, as a body of its own that you can give another colour or print in another filament. A logo or any other solid works the same way.
@@ -521,6 +527,12 @@ More: [Splitting](chapter:solids-and-holes#splitting)
 Usually 0.2 to 0.4 mm, depending on the printer. The fit test measures it: print the small plate with seven holes, find the tightest hole the pin still turns in, and enter that value as your printer's play. New lids, dovetails and threads then start from it.
 
 More: [Your printer's play: the fit test](chapter:printing#your-printer-s-play-the-fit-test)
+
+### My building bricks hold too tight or too loose. How do I find the right fit?
+
+Select a brick and click {{ui:workspace.fitTestMake}} in its settings. It puts six small bricks on the plate, each with a different fit and its number on the front. Print them and try them on bricks you have. Enter the number of the one that holds best under {{ui:brick.play}} of a brick and click {{ui:brick.playForAll}}: every brick in the design gets this fit, and new bricks start with it. Locked bricks and bricks in groups keep theirs.
+
+More: [Building bricks](chapter:shapes#building-bricks)
 
 ### My bolt fits the printed nut but not the tapped hole. Why?
 

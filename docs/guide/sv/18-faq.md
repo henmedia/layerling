@@ -474,6 +474,12 @@ Varje längdfält tar emot en enhet efter talet (`mm`, `cm`, `m`, `in` eller `"`
 
 Mer: [Former](chapter:shapes#formens-instaellningar)
 
+### Hur sätter jag en text eller en del ovanpå en annan del?
+
+Markera den och tryck på [[C]], eller högerklicka på den och välj {{ui:contextMenu.carry}}. Den följer då muspekaren och lägger sig på ytan under den, även botten av en låda eller en lutande yta, precis som Cruise i Tinkercad. Ett klick sätter ned den, [[Esc]] lämnar den där den var. {{ui:editor.tool.layFlat}} gör något annat: det vrider en del så att ytan du klickar på ligger på arbetsplanet.
+
+Mer: [Lägga platt på en yta](chapter:select-and-arrange#laegga-platt-pa-en-yta)
+
 ### Hur fäller jag in en text i jämnhöjd i en annan del?
 
 Placera texten så att den når lika djupt in i delen som den ska vara infälld, med ovansidan i jämnhöjd med ytan. Markera texten och delen, klicka på {{ui:editor.tool.cutOut}}, låt {{ui:cutOut.clearance}} stå på 0 och klicka på {{ui:cutOut.apply}}: Delen får en ficka i bokstävernas form, och texten blir kvar i den i jämnhöjd med ytan, som en egen kropp som du kan ge en annan färg eller skriva ut i ett annat filament. En logotyp eller någon annan massiv kropp fungerar på samma sätt.
@@ -521,6 +527,12 @@ Mer: [Dela](chapter:solids-and-holes#dela)
 Oftast 0,2 till 0,4 mm, beroende på skrivaren. Passningstestet mäter det: skriv ut den lilla plattan med sju hål, hitta det trängsta hålet där stiftet fortfarande går att vrida, och ange det värdet som din skrivares spel. Nya lock, laxstjärtar och gängor utgår sedan från det.
 
 Mer: [Skrivarens spel: passningstestet](chapter:printing#skrivarens-spel-passningstestet)
+
+### Mina byggklossar sitter för hårt eller för löst. Hur hittar jag rätt passning?
+
+Markera en kloss och klicka på {{ui:workspace.fitTestMake}} i dess inställningar. Då läggs sex små klossar på plattan, var och en med sin passning och talet på framsidan. Skriv ut dem och prova dem på klossar du har. Ange talet från den som håller bäst under {{ui:brick.play}} på en kloss och klicka på {{ui:brick.playForAll}}: alla klossar i designen får den här passningen, och nya klossar börjar med den. Låsta klossar och klossar i grupper behåller sin.
+
+Mer: [Byggklossar](chapter:shapes#byggklossar)
 
 ### Skruven passar i den utskrivna muttern men inte i det gängade hålet. Varför?
 

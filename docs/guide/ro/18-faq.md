@@ -474,6 +474,12 @@ Orice câmp de lungime acceptă o unitate după număr (`mm`, `cm`, `m`, `in` sa
 
 Mai mult: [Forme](chapter:shapes#setarile-formei)
 
+### Cum așez un text sau o piesă pe altă piesă?
+
+Selecteaz-o și apasă [[C]] sau dă clic dreapta pe ea și alege {{ui:contextMenu.carry}}. Ea urmează atunci cursorul mausului și se așază pe fața de sub el, inclusiv pe fundul unei cutii sau pe o față înclinată, ca Cruise din Tinkercad. Un clic o așază, [[Esc]] o lasă unde era. {{ui:editor.tool.layFlat}} face altceva: rotește o piesă astfel încât fața pe care dai clic să stea pe planul de lucru.
+
+Mai mult: [Așezarea pe o față](chapter:select-and-arrange#asezarea-pe-o-fata)
+
 ### Cum înglobez un text la nivel într-o altă piesă?
 
 Așază textul astfel încât să pătrundă în piesă cât de adânc vrei să fie înglobat, cu fața de sus la nivelul suprafeței. Selectează textul și piesa, apasă {{ui:editor.tool.cutOut}}, lasă {{ui:cutOut.clearance}} la 0 și apasă {{ui:cutOut.apply}}: piesa primește un buzunar în forma literelor, iar textul rămâne în el la nivel cu suprafața, ca un corp separat pe care îl poți colora altfel sau tipări cu alt filament. Un logo sau orice alt solid funcționează la fel.
@@ -521,6 +527,12 @@ Mai mult: [Divizare](chapter:solids-and-holes#divizare)
 De obicei 0,2 până la 0,4 mm, în funcție de imprimantă. Testul de potrivire îl măsoară: printează placa mică cu șapte găuri, găsește cea mai strâmtă gaură în care știftul încă se rotește și introdu această valoare ca joc al imprimantei tale. Capacele, cozile de rândunică și filetele noi pornesc apoi de la ea.
 
 Mai mult: [Jocul imprimantei tale: testul de potrivire](chapter:printing#your-printer-s-play-the-fit-test)
+
+### Cărămizile mele de construcție se prind prea strâns sau prea slab. Cum găsesc ajustajul potrivit?
+
+Selectează o cărămidă și dă clic pe {{ui:workspace.fitTestMake}} în setările ei. Pe placă apar șase cărămizi mici, fiecare cu alt ajustaj și cu numărul lui pe față. Tipărește-le și încearcă-le pe cărămizi pe care le ai. Introdu numărul celei care ține cel mai bine la {{ui:brick.play}} al unei cărămizi și dă clic pe {{ui:brick.playForAll}}: toate cărămizile din proiect primesc acest ajustaj, iar cele noi încep cu el. Cărămizile blocate și cele din grupuri îl păstrează pe al lor.
+
+Mai mult: [Cărămizi de construcție](chapter:shapes#caramizi-de-constructie)
 
 ### Șurubul se potrivește în piulița printată, dar nu în gaura filetată. De ce?
 

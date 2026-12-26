@@ -474,6 +474,12 @@ Minden hosszúságmező elfogad mértékegységet a szám után (`mm`, `cm`, `m`
 
 Bővebben: [Formák](chapter:shapes#az-alakzat-beallitasai)
 
+### Hogyan teszek egy szöveget vagy alkatrészt egy másik alkatrészre?
+
+Jelöld ki, és nyomd meg a [[C]] billentyűt, vagy kattints rá jobb gombbal, és válaszd ezt: {{ui:contextMenu.carry}}. Ekkor követi az egérmutatót, és ráfekszik az alatta lévő lapra, egy doboz aljára vagy egy ferde lapra is, mint a Cruise a Tinkercadben. Egy kattintás leteszi, az [[Esc]] ott hagyja, ahol volt. A(z) {{ui:editor.tool.layFlat}} mást csinál: úgy forgatja el az alkatrészt, hogy a lap, amelyre kattintasz, a munkasíkon feküdjön.
+
+Bővebben: [Lapra fektetés](chapter:select-and-arrange#lapra-fektetes)
+
 ### Hogyan süllyesztek egy szöveget síkba egy másik alkatrészbe?
 
 Helyezd el a szöveget úgy, hogy olyan mélyen nyúljon az alkatrészbe, amilyen mélyen be akarod süllyeszteni, a teteje pedig a felülettel egy síkban legyen. Jelöld ki a szöveget és az alkatrészt, kattints a {{ui:editor.tool.cutOut}} gombra, hagyd a {{ui:cutOut.clearance}} értékét 0-n, és kattints a {{ui:cutOut.apply}} gombra: az alkatrész a betűk alakú zsebet kap, a szöveg pedig síkban marad benne, önálló testként, amelyet más színűre festhetsz vagy más filamentből nyomtathatsz. Egy logó vagy bármely más tömör test ugyanígy működik.
@@ -521,6 +527,12 @@ Bővebben: [Kettévágás](chapter:solids-and-holes#kettevagas)
 Általában 0,2–0,4 mm, a nyomtatótól függően. Az illesztési próba megméri: nyomtasd ki a hét lyukas kis lapot, keresd meg a legszűkebb lyukat, amelyben a csap még forog, és ezt az értéket add meg a nyomtatód hézagaként. Az új fedelek, fecskefarkak és menetek ezután ebből indulnak ki.
 
 Bővebben: [A nyomtatód hézaga: az illesztési próba](chapter:printing#a-nyomtatod-hezaga-az-illesztesi-proba)
+
+### Az építőkockáim túl szorosak vagy túl lazák. Hogyan találom meg a megfelelő illesztést?
+
+Jelölj ki egy kockát, és a beállításaiban kattints erre: {{ui:workspace.fitTestMake}}. Hat kis kocka kerül a tálcára, mindegyik más illesztéssel, a számával az elején. Nyomtasd ki, és próbáld ki őket a meglévő kockáidon. Írd be a legjobban tartó kocka számát egy kocka {{ui:brick.play}} mezőjébe, és kattints erre: {{ui:brick.playForAll}}. A terv minden kockája ezt az illesztést kapja, és az új kockák ezzel indulnak. A zárolt és a csoportban lévő kockák megtartják a sajátjukat.
+
+Bővebben: [Építőkockák](chapter:shapes#epitokockak)
 
 ### A csavarom a nyomtatott anyába illik, de a menetes furatba nem. Miért?
 

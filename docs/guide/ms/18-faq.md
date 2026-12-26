@@ -474,6 +474,12 @@ Mana-mana medan panjang menerima unit selepas nombor (`mm`, `cm`, `m`, `in` atau
 
 Lagi: [Bentuk](chapter:shapes#tetapan-bentuk)
 
+### Bagaimanakah saya meletakkan teks atau bahagian di atas bahagian lain?
+
+Pilih teks atau bahagian itu dan tekan [[C]], atau klik kanan padanya dan pilih {{ui:contextMenu.carry}}. Ia kemudian mengikut penunjuk tetikus dan terletak di atas muka di bawahnya, termasuk dasar kotak atau muka yang condong, seperti Cruise dalam Tinkercad. Satu klik meletakkannya, [[Esc]] membiarkannya di tempat asalnya. {{ui:editor.tool.layFlat}} melakukan perkara lain: ia memutar bahagian supaya muka yang anda klik terletak pada satah kerja.
+
+Lagi: [Meletakkan rata pada muka](chapter:select-and-arrange#meletakkan-rata-pada-muka)
+
 ### Bagaimana saya membenamkan teks rata ke dalam bahagian lain?
 
 Letakkan teks supaya ia masuk ke dalam bahagian itu sedalam yang anda mahu, dengan permukaan atasnya sama aras dengan permukaan. Pilih teks dan bahagian itu, klik {{ui:editor.tool.cutOut}}, biarkan {{ui:cutOut.clearance}} pada 0 dan klik {{ui:cutOut.apply}}: bahagian itu mendapat poket berbentuk huruf, dan teks kekal di dalamnya sama aras sebagai jasad tersendiri yang boleh anda warnakan berbeza atau cetak dengan filamen lain. Logo atau pepejal lain berfungsi dengan cara yang sama.
@@ -521,6 +527,12 @@ Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
 Biasanya 0.2 hingga 0.4 mm, bergantung pada pencetak. Ujian padanan mengukurnya: cetak plat kecil dengan tujuh lubang, cari lubang paling ketat yang masih membolehkan pin berpusing di dalamnya, dan masukkan nilai itu sebagai kelonggaran pencetak anda. Penutup, sambungan dovetail dan ulir baharu kemudian akan bermula daripadanya.
 
 Lagi: [Kelonggaran pencetak anda: ujian padanan](chapter:printing#your-printer-s-play-the-fit-test)
+
+### Blok binaan saya terlalu ketat atau terlalu longgar. Bagaimanakah saya mencari kesesuaian yang betul?
+
+Pilih satu blok dan klik {{ui:workspace.fitTestMake}} dalam tetapannya. Enam blok kecil diletakkan di atas plat, setiap satu dengan kesesuaian berbeza dan nombornya di bahagian hadapan. Cetak dan cuba pada blok yang anda ada. Masukkan nombor blok yang paling baik cengkamannya di bawah {{ui:brick.play}} pada satu blok dan klik {{ui:brick.playForAll}}: semua blok dalam reka bentuk mendapat kesesuaian ini, dan blok baharu bermula dengannya. Blok yang dikunci dan blok dalam kumpulan mengekalkan nilainya.
+
+Lagi: [Blok binaan](chapter:shapes#blok-binaan)
 
 ### Bolt saya muat pada nat yang dicetak tetapi tidak pada lubang berulir. Mengapa?
 

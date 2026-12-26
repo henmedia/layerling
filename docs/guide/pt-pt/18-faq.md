@@ -474,6 +474,12 @@ Qualquer campo de comprimento aceita uma unidade após o número (`mm`, `cm`, `m
 
 Mais informações: [Formas](chapter:shapes#as-definicoes-da-forma)
 
+### Como coloco um texto ou uma peça em cima de outra peça?
+
+Seleciona-a e prime [[C]], ou clica nela com o botão direito e escolhe {{ui:contextMenu.carry}}. Segue então o ponteiro do rato e assenta na face que estiver por baixo, incluindo o fundo de uma caixa ou uma face inclinada, como o modo Cruise no Tinkercad. Um clique pousa-a e [[Esc]] deixa-a onde estava. {{ui:editor.tool.layFlat}} faz outra coisa: roda uma peça para que a face em que clicas fique sobre o plano de trabalho.
+
+Mais informações: [Assentar sobre uma face](chapter:select-and-arrange#assentar-sobre-uma-face)
+
 ### Como embuto um texto rente noutra peça?
 
 Posiciona o texto de modo que entre na peça tão fundo quanto queres embuti-lo, com a face superior rente à superfície. Seleciona o texto e a peça, clica em {{ui:editor.tool.cutOut}}, deixa {{ui:cutOut.clearance}} em 0 e clica em {{ui:cutOut.apply}}: a peça ganha um bolso com a forma das letras, e o texto fica nele rente à superfície, como um corpo próprio a que podes dar outra cor ou que podes imprimir noutro filamento. Um logótipo ou qualquer outro sólido funciona da mesma forma.
@@ -521,6 +527,12 @@ Mais informações: [Dividir](chapter:solids-and-holes#dividir)
 Normalmente 0,2 a 0,4 mm, conforme a impressora. O teste de encaixe mede-a: imprime a pequena placa com sete furos, encontra o furo mais apertado em que o pino ainda roda e introduz esse valor como folga da tua impressora. As novas tampas, os encaixes em cauda de andorinha e as roscas passam então a partir dele.
 
 Mais informações: [A folga da tua impressora: o teste de encaixe](chapter:printing#your-printer-s-play-the-fit-test)
+
+### Os meus blocos de construção ficam demasiado apertados ou demasiado soltos. Como encontro o encaixe certo?
+
+Seleciona um bloco e clica em {{ui:workspace.fitTestMake}} nas definições dele. São colocados seis blocos pequenos na base, cada um com um encaixe diferente e o respetivo número na frente. Imprime-os e experimenta-os em blocos que já tenhas. Introduz o número do que segura melhor em {{ui:brick.play}} de um bloco e clica em {{ui:brick.playForAll}}: todos os blocos do projeto recebem este encaixe, e os novos começam com ele. Os blocos bloqueados e os que estão em grupos mantêm o seu.
+
+Mais informações: [Blocos de construção](chapter:shapes#blocos-de-construcao)
 
 ### O meu parafuso encaixa na porca impressa, mas não no furo roscado. Porquê?
 

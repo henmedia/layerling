@@ -474,6 +474,12 @@ Her uzunluk alanı sayıdan sonra bir birim kabul eder (`mm`, `cm`, `m`, `in` ve
 
 Ayrıntılar: [Şekiller](chapter:shapes#seklin-ayarlar)
 
+### Bir yazıyı ya da parçayı başka bir parçanın üstüne nasıl koyarım?
+
+Onu seçip [[C]] tuşuna basın ya da sağ tıklayıp {{ui:contextMenu.carry}} komutunu seçin. Ardından Tinkercad'deki Cruise gibi fare imlecini takip eder ve altındaki yüzeye yatar; bu bir kutunun tabanı ya da eğimli bir yüzey de olabilir. Bir tıklama onu oraya bırakır, [[Esc]] ise olduğu yerde bırakır. {{ui:editor.tool.layFlat}} başka bir iş yapar: parçayı, tıkladığınız yüzey çalışma düzlemine oturacak şekilde döndürür.
+
+Ayrıntılar: [Bir yüzey üzerine düz yatırma](chapter:select-and-arrange#bir-yuezey-uezerine-duez-yat-rma)
+
 ### Bir yazıyı başka bir parçaya yüzeyle aynı seviyede nasıl gömerim?
 
 Yazıyı, gömülmesini istediğiniz derinlik kadar parçanın içine girecek ve üst yüzü yüzeyle aynı seviyede olacak şekilde yerleştirin. Yazıyı ve parçayı seçin, {{ui:editor.tool.cutOut}} düğmesine tıklayın, {{ui:cutOut.clearance}} değerini 0'da bırakın ve {{ui:cutOut.apply}} düğmesine tıklayın: parçada harflerin biçiminde bir cep oluşur, yazı da içinde yüzeyle aynı seviyede, başka bir renk verebileceğiniz ya da başka bir filamentle basabileceğiniz ayrı bir gövde olarak kalır. Bir logo ya da başka herhangi bir katı gövde de aynı şekilde çalışır.
@@ -521,6 +527,12 @@ Daha fazla bilgi: [Bölme](chapter:solids-and-holes#boelme)
 Yazıcıya bağlı olarak genellikle 0,2 ila 0,4 mm. Uyum testi bunu ölçer: yedi delikli küçük plakayı yazdırın, pimin hâlâ içinde dönebildiği en sıkı deliği bulun ve bu değeri yazıcınızın boşluk payı olarak girin. Yeni kapaklar, kırlangıç kuyruğu geçmeler ve vidalı dişler bu değerden başlar.
 
 Daha fazla bilgi: [Yazıcınızın boşluk payı: uyum testi](chapter:printing#your-printer-s-play-the-fit-test)
+
+### Yapı bloklarım çok sıkı ya da çok gevşek oturuyor. Doğru geçmeyi nasıl bulurum?
+
+Bir blok seçin ve ayarlarında {{ui:workspace.fitTestMake}} düğmesine tıklayın. Tablaya altı küçük blok konur; her birinin geçmesi farklıdır ve değeri ön yüzünde yazar. Bunları yazdırın ve elinizdeki bloklarda deneyin. En iyi tutan bloğun sayısını bir bloğun {{ui:brick.play}} alanına girin ve {{ui:brick.playForAll}} düğmesine tıklayın: tasarımdaki tüm bloklar bu geçmeyi alır, yeni bloklar da bununla başlar. Kilitli bloklar ve gruplardaki bloklar kendi değerini korur.
+
+Daha fazla bilgi: [Yapı blokları](chapter:shapes#yap-bloklar)
 
 ### Cıvatam basılan somuna uyuyor ama diş açılmış deliğe uymuyor. Neden?
 

@@ -474,6 +474,12 @@ Cualquier campo de longitud acepta una unidad detrás del número (`mm`, `cm`, `
 
 Más información: [Formas](chapter:shapes#los-ajustes-de-la-forma)
 
+### ¿Cómo pongo un texto o una pieza encima de otra pieza?
+
+Selecciónala y pulsa [[C]], o haz clic derecho en ella y elige {{ui:contextMenu.carry}}. Entonces sigue al puntero del ratón y se posa sobre la cara que tenga debajo, también el fondo de una caja o una cara inclinada, como Cruise en Tinkercad. Un clic la deja ahí y [[Esc]] la deja donde estaba. {{ui:editor.tool.layFlat}} hace otra cosa: gira una pieza para que la cara en la que haces clic quede sobre el plano de trabajo.
+
+Más información: [Apoyar sobre una cara](chapter:select-and-arrange#apoyar-sobre-una-cara)
+
 ### ¿Cómo embuto un texto a ras en otra pieza?
 
 Coloca el texto de modo que entre en la pieza tanto como quieras que quede embutido y su cara superior quede a ras de la superficie. Selecciona el texto y la pieza, haz clic en {{ui:editor.tool.cutOut}}, deja {{ui:cutOut.clearance}} en 0 y haz clic en {{ui:cutOut.apply}}: la pieza recibe un hueco con la forma de las letras y el texto queda dentro, a ras, como un cuerpo propio al que puedes dar otro color o imprimir con otro filamento. Un logotipo o cualquier otro sólido funciona igual.
@@ -521,6 +527,12 @@ Más información: [Dividir](chapter:solids-and-holes#dividir)
 Normalmente de 0,2 a 0,4 mm, según la impresora. La prueba de ajuste la mide: imprime la placa pequeña con siete orificios, busca el orificio más estrecho en el que la espiga todavía gira e introduce ese valor como holgura de tu impresora. A partir de entonces, las nuevas tapas, colas de milano y roscas parten de él.
 
 Más información: [La holgura de tu impresora: la prueba de ajuste](chapter:printing#la-holgura-de-tu-impresora-la-prueba-de-ajuste)
+
+### Mis bloques de construcción encajan demasiado apretados o demasiado flojos. ¿Cómo encuentro el ajuste correcto?
+
+Selecciona un bloque y haz clic en {{ui:workspace.fitTestMake}} en sus ajustes. Se ponen seis bloques pequeños en la placa, cada uno con un ajuste distinto y su número en la parte delantera. Imprímelos y pruébalos en bloques que tengas. Escribe el número del que mejor sujete en {{ui:brick.play}} de un bloque y haz clic en {{ui:brick.playForAll}}: todos los bloques del diseño reciben este ajuste y los nuevos empiezan con él. Los bloques bloqueados y los que están en grupos conservan el suyo.
+
+Más información: [Bloques de construcción](chapter:shapes#bloques-de-construccion)
 
 ### Mi tornillo entra en la tuerca impresa, pero no en el agujero roscado. ¿Por qué?
 

@@ -474,6 +474,12 @@ Jedes Längenfeld versteht eine Einheit hinter der Zahl (`mm`, `cm`, `m`, `in` o
 
 Mehr dazu: [Formen](chapter:formen#die-einstellungen-der-form)
 
+### Wie setze ich einen Text oder ein Teil auf ein anderes Teil?
+
+Wähle es aus und drücke [[C]], oder klicke es mit der rechten Maustaste an und wähle {{ui:contextMenu.carry}}. Es hängt dann am Mauszeiger und legt sich auf die Fläche darunter, auch auf den Boden einer Box oder eine Schräge, wie mit Cruise in Tinkercad. Ein Klick setzt es ab, [[Esc]] lässt es, wo es war. {{ui:editor.tool.layFlat}} macht etwas anderes: Es dreht ein Teil so, dass die angeklickte Fläche auf der Arbeitsebene liegt.
+
+Mehr dazu: [Auf eine Fläche legen](chapter:auswaehlen-und-anordnen#auf-eine-flaeche-legen)
+
 ### Wie lasse ich einen Text bündig in ein anderes Teil ein?
 
 Setze den Text so, dass er so tief in das Teil reicht, wie er eingelassen sein soll, und seine Oberseite mit der Fläche abschließt. Wähle Text und Teil aus, klicke auf {{ui:editor.tool.cutOut}}, lass {{ui:cutOut.clearance}} auf 0 und klicke auf {{ui:cutOut.apply}}: Das Teil bekommt eine Tasche in der Form der Buchstaben, und der Text bleibt bündig darin stehen, als eigener Körper, den du anders einfärben oder in einem anderen Filament drucken kannst. Ein Logo oder jeder andere Volumenkörper geht genauso.
@@ -521,6 +527,12 @@ Mehr dazu: [Teilen](chapter:koerper-und-aussparungen#teilen)
 Meist 0,2 bis 0,4 mm, je nach Drucker. Die Passprobe misst es: Drucke die kleine Platte mit sieben Löchern, suche das engste Loch, in dem sich der Stift noch dreht, und trage diesen Wert als Spiel deines Druckers ein. Neue Deckel, Schwalbenschwänze und Gewinde gehen dann von ihm aus.
 
 Mehr dazu: [Spiel deines Druckers: die Passprobe](chapter:drucken#spiel-deines-druckers-die-passprobe)
+
+### Meine Bausteine sitzen zu fest oder zu locker. Wie finde ich die richtige Passung?
+
+Wähle einen Baustein aus und klicke in seinen Einstellungen auf {{ui:workspace.fitTestMake}}. Das legt sechs kleine Steine auf die Platte, jeder mit einer anderen Passung und ihrer Zahl auf der Vorderseite. Drucke sie aus und probiere sie an Steinen, die du hast. Trag die Zahl des Steins, der am besten hält, bei einem Baustein unter {{ui:brick.play}} ein und klicke auf {{ui:brick.playForAll}}: Alle Bausteine im Entwurf bekommen diese Passung, und neue Steine fangen damit an. Gesperrte Steine und Steine in Gruppen behalten ihre.
+
+Mehr dazu: [Bausteine](chapter:formen#bausteine)
 
 ### Meine Schraube passt in die gedruckte Mutter, aber nicht ins Gewindeloch. Warum?
 

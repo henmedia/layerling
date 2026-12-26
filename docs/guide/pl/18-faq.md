@@ -474,6 +474,12 @@ Każde pole długości rozpoznaje jednostkę po liczbie (`mm`, `cm`, `m`, `in` l
 
 Więcej: [Kształty](chapter:shapes#ustawienia-ksztaltu)
 
+### Jak położyć tekst lub część na innej części?
+
+Zaznacz ją i naciśnij [[C]] albo kliknij ją prawym przyciskiem i wybierz {{ui:contextMenu.carry}}. Podąża wtedy za wskaźnikiem myszy i kładzie się na ścianie pod nim, także na dnie pudełka lub na skośnej, jak Cruise w Tinkercadzie. Kliknięcie ją odkłada, a [[Esc]] zostawia tam, gdzie była. {{ui:editor.tool.layFlat}} robi coś innego: obraca część tak, by kliknięta ściana leżała na płaszczyźnie roboczej.
+
+Więcej: [Kładzenie płasko na ścianie](chapter:select-and-arrange#kladzenie-plasko-na-scianie)
+
 ### Jak wpuścić tekst równo w inną część?
 
 Ustaw tekst tak, aby sięgał w głąb części tak głęboko, jak ma być wpuszczony, a jego górna powierzchnia leżała równo z powierzchnią. Zaznacz tekst i część, kliknij {{ui:editor.tool.cutOut}}, zostaw {{ui:cutOut.clearance}} na 0 i kliknij {{ui:cutOut.apply}}: część dostaje kieszeń w kształcie liter, a tekst zostaje w niej równo z powierzchnią jako osobna bryła, której możesz nadać inny kolor albo wydrukować z innego filamentu. Logo lub dowolna inna bryła pełna działa tak samo.
@@ -521,6 +527,12 @@ Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
 Zwykle od 0,2 do 0,4 mm, zależnie od drukarki. Mierzy to test pasowania: wydrukuj małą płytkę z siedmioma otworami, znajdź najciaśniejszy otwór, w którym trzpień jeszcze się obraca, i wpisz tę wartość jako luz swojej drukarki. Nowe pokrywki, jaskółcze ogony i gwinty zaczynają wtedy od niej.
 
 Więcej: [Luz twojej drukarki: test pasowania](chapter:printing#luz-twojej-drukarki-test-pasowania)
+
+### Moje klocki trzymają za mocno albo za luźno. Jak znaleźć właściwe pasowanie?
+
+Zaznacz klocek i kliknij {{ui:workspace.fitTestMake}} w jego ustawieniach. Na płycie pojawi się sześć małych klocków, każdy z innym pasowaniem i jego liczbą z przodu. Wydrukuj je i wypróbuj na klockach, które masz. Wpisz liczbę tego, który trzyma najlepiej, w polu {{ui:brick.play}} dowolnego klocka i kliknij {{ui:brick.playForAll}}: wszystkie klocki w projekcie dostaną to pasowanie, a nowe będą od niego zaczynać. Zablokowane klocki i klocki w grupach zachowują swoje.
+
+Więcej: [Klocki](chapter:shapes#klocki)
 
 ### Śruba pasuje do wydrukowanej nakrętki, ale nie do otworu gwintowanego. Dlaczego?
 

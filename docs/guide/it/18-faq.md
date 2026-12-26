@@ -474,6 +474,12 @@ Ogni campo di lunghezza accetta un'unità dopo il numero (`mm`, `cm`, `m`, `in` 
 
 Per saperne di più: [Forme](chapter:shapes#le-impostazioni-della-forma)
 
+### Come metto un testo o un pezzo sopra un altro pezzo?
+
+Selezionalo e premi [[C]], oppure fai clic destro su di esso e scegli {{ui:contextMenu.carry}}. Segue allora il puntatore e si appoggia alla faccia che ha sotto, anche il fondo di una scatola o una faccia inclinata, come Cruise in Tinkercad. Un clic lo posiziona, [[Esc]] lo lascia dov'era. {{ui:editor.tool.layFlat}} fa un'altra cosa: ruota un pezzo in modo che la faccia su cui fai clic poggi sul piano di lavoro.
+
+Per saperne di più: [Appoggiare una forma su una faccia](chapter:select-and-arrange#appoggiare-una-forma-su-una-faccia)
+
 ### Come incasso un testo a filo in un altro pezzo?
 
 Posiziona il testo in modo che entri nel pezzo fin dove vuoi incassarlo, con la faccia superiore a filo della superficie. Seleziona il testo e il pezzo, fai clic su {{ui:editor.tool.cutOut}}, lascia {{ui:cutOut.clearance}} a 0 e fai clic su {{ui:cutOut.apply}}: il pezzo riceve una tasca a forma di lettere e il testo vi resta a filo, come corpo a sé che puoi colorare diversamente o stampare con un altro filamento. Un logo o qualsiasi altro solido funziona allo stesso modo.
@@ -521,6 +527,12 @@ Per saperne di più: [Dividere](chapter:solids-and-holes#dividere)
 Di solito da 0,2 a 0,4 mm, a seconda della stampante. La prova di accoppiamento lo misura: stampa la piccola piastra con sette fori, trova il foro più stretto in cui il perno gira ancora e inserisci quel valore come gioco della tua stampante. I nuovi coperchi, le code di rondine e le filettature partono poi da quel valore.
 
 Per saperne di più: [Il gioco della tua stampante: la prova di accoppiamento](chapter:printing#il-gioco-della-tua-stampante-la-prova-di-accoppiamento)
+
+### I miei mattoncini sono troppo stretti o troppo larghi. Come trovo il gioco giusto?
+
+Seleziona un mattoncino e fai clic su {{ui:workspace.fitTestMake}} nelle sue impostazioni. Sul piano compaiono sei piccoli mattoncini, ognuno con un gioco diverso e il suo numero sul davanti. Stampali e provali su mattoncini che hai già. Inserisci il numero di quello che tiene meglio in {{ui:brick.play}} di un mattoncino e fai clic su {{ui:brick.playForAll}}: tutti i mattoncini del progetto prendono questo gioco e quelli nuovi partono con esso. I mattoncini bloccati e quelli nei gruppi mantengono il loro.
+
+Per saperne di più: [Mattoncini](chapter:shapes#mattoncini)
 
 ### La vite entra nel dado stampato ma non nel foro filettato. Perché?
 

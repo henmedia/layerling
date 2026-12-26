@@ -474,6 +474,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[形狀](chapter:shapes#the-shape-s-settings)
 
+### 如何把文字或零件放到另一個零件上？
+
+選取它並按 [[C]]，或在它上面按右鍵並選擇 {{ui:contextMenu.carry}}。它會像 Tinkercad 中的 Cruise 一樣跟隨滑鼠指標，並平放在指標下方的面上，盒子的底面或斜面也可以。點擊即可放下，[[Esc]] 則讓它留在原處。{{ui:editor.tool.layFlat}} 的作用不同：它會轉動零件，讓你點擊的面貼在工作平面上。
+
+更多：[平放在某個面上](chapter:select-and-arrange#laying-flat-on-a-face)
+
 ### 如何把文字平齊地嵌入另一個零件?
 
 放好文字,讓它伸入零件的深度等於你想要的嵌入深度,並使它的頂面與表面齊平。選取文字和零件,按一下{{ui:editor.tool.cutOut}},讓{{ui:cutOut.clearance}}維持為 0,再按一下{{ui:cutOut.apply}}:零件上會出現一個字形的凹槽,文字作為獨立的實體平齊地留在其中,你可以為它換一種顏色,或用另一種線材列印。標誌或任何其他實心體也是同樣的做法。
@@ -521,6 +527,12 @@ layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同�
 通常是 0.2 到 0.4 mm，視印表機而定。配合測試可以量出它：列印有七個孔的小板，找出銷釘在裡面還轉得動的最緊的孔，把這個值填為你的印表機間隙。之後新建的蓋子、鳩尾榫和螺紋都會以它為起點。
 
 更多：[印表機間隙：配合測試](chapter:printing#your-printer-s-play-the-fit-test)
+
+### 我的積木太緊或太鬆。怎樣找到合適的配合？
+
+選取一塊積木，在它的設定中點擊 {{ui:workspace.fitTestMake}}。列印板上會放置六塊小積木，每塊的配合不同，數值標在正面。列印後在你已有的積木上試一試。把咬合最好的那塊的數值填到任意一塊積木的 {{ui:brick.play}} 中，再點擊 {{ui:brick.playForAll}}：設計中的所有積木都會使用此配合，新積木也以它開始。已鎖定的積木和群組中的積木保持各自的數值。
+
+更多：[積木](chapter:shapes#building-bricks)
 
 ### 螺栓能鎖進列印的螺帽，卻鎖不進螺紋孔，為什麼？
 

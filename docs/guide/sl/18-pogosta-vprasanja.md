@@ -474,6 +474,12 @@ Vsako polje za dolžino sprejme enoto za številom (`mm`, `cm`, `m`, `in` ali `"
 
 Več: [Oblike](chapter:oblike#nastavitve-oblike)
 
+### Kako postavim besedilo ali del na drug del?
+
+Izberi ga in pritisni [[C]] ali ga klikni z desno tipko in izberi {{ui:contextMenu.carry}}. Nato sledi kazalcu miške in se uleže na ploskev pod njim, tudi na dno škatle ali na poševno ploskev, kot Cruise v Tinkercadu. Klik ga odloži, [[Esc]] ga pusti, kjer je bil. {{ui:editor.tool.layFlat}} naredi nekaj drugega: del obrne tako, da ploskev, ki jo klikneš, leži na delovni ravnini.
+
+Več: [Polaganje na ploskev](chapter:izbiranje-in-razporejanje#polaganje-na-ploskev)
+
 ### Kako vstavim besedilo poravnano v drug del?
 
 Besedilo postavi tako, da sega v del tako globoko, kot naj bo vstavljeno, njegova zgornja ploskev pa naj bo poravnana s površino. Izberi besedilo in del, klikni {{ui:editor.tool.cutOut}}, pusti {{ui:cutOut.clearance}} na 0 in klikni {{ui:cutOut.apply}}: del dobi žep v obliki črk, besedilo pa ostane v njem poravnano s površino kot samostojno telo, ki mu lahko daš drugo barvo ali ga natisneš z drugim filamentom. Logotip ali katero koli drugo polno telo deluje enako.
@@ -521,6 +527,12 @@ Več: [Rezanje](chapter:telesa-in-luknje#rezanje)
 Običajno od 0,2 do 0,4 mm, odvisno od tiskalnika. Izmeri jo preizkus ujemanja: natisni majhno ploščo s sedmimi luknjami, poišči najtesnejšo luknjo, v kateri se zatič še vrti, in to vrednost vpiši kot zračnost svojega tiskalnika. Novi pokrovi, lastovičji repi in navoji potem izhajajo iz nje.
 
 Več: [Zračnost tvojega tiskalnika: preizkus ujemanja](chapter:tiskanje#zracnost-tvojega-tiskalnika-preizkus-ujemanja)
+
+### Moji gradniki držijo pretesno ali preohlapno. Kako najdem pravi ujem?
+
+Izberi gradnik in v njegovih nastavitvah klikni {{ui:workspace.fitTestMake}}. Na ploščo se postavi šest majhnih gradnikov, vsak z drugim ujemom in njegovo številko spredaj. Natisni jih in preizkusi na gradnikih, ki jih imaš. Številko tistega, ki drži najbolje, vnesi pri enem od gradnikov pod {{ui:brick.play}} in klikni {{ui:brick.playForAll}}: vsi gradniki v načrtu dobijo ta ujem, novi pa začnejo z njim. Zaklenjeni gradniki in gradniki v skupinah obdržijo svojega.
+
+Več: [Gradniki](chapter:oblike#gradniki)
 
 ### Vijak se prilega natisnjeni matici, ne pa navojni luknji. Zakaj?
 

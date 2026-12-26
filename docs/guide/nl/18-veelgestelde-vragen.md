@@ -474,6 +474,12 @@ Elk lengteveld herkent een eenheid achter het getal (`mm`, `cm`, `m`, `in` of `"
 
 Meer: [Vormen](chapter:vormen#de-instellingen-van-de-vorm)
 
+### Hoe zet ik een tekst of een onderdeel op een ander onderdeel?
+
+Selecteer het en druk op [[C]], of klik er met de rechtermuisknop op en kies {{ui:contextMenu.carry}}. Het volgt dan de muisaanwijzer en gaat liggen op het vlak eronder, ook op de bodem van een doos of een schuin vlak, zoals Cruise in Tinkercad. Een klik zet het neer, [[Esc]] laat het waar het was. {{ui:editor.tool.layFlat}} doet iets anders: het draait een onderdeel zo dat het vlak waarop je klikt op het werkvlak ligt.
+
+Meer: [Plat op een vlak leggen](chapter:selecteren-en-schikken#plat-op-een-vlak-leggen)
+
 ### Hoe zet ik een tekst vlak in een ander onderdeel?
 
 Plaats de tekst zo dat hij zo diep in het onderdeel reikt als je hem wilt inleggen, met de bovenkant gelijk aan het oppervlak. Selecteer de tekst en het onderdeel, klik op {{ui:editor.tool.cutOut}}, laat {{ui:cutOut.clearance}} op 0 staan en klik op {{ui:cutOut.apply}}: het onderdeel krijgt een uitsparing in de vorm van de letters en de tekst blijft er vlak in staan, als een eigen lichaam dat je een andere kleur kunt geven of in een ander filament kunt printen. Een logo of elk ander massief lichaam werkt hetzelfde.
@@ -521,6 +527,12 @@ Meer: [Splitsen](chapter:lichamen-en-gaten#splitsen)
 Meestal 0,2 tot 0,4 mm, afhankelijk van de printer. De pastest meet het: print de kleine plaat met zeven gaten, zoek het krapste gat waarin de pen nog draait, en vul die waarde in als de speling van je printer. Nieuwe deksels, zwaluwstaarten en schroefdraden gaan daar dan van uit.
 
 Meer: [De speling van je printer: de pastest](chapter:printen#de-speling-van-je-printer-de-pastest)
+
+### Mijn bouwstenen zitten te vast of te los. Hoe vind ik de juiste passing?
+
+Selecteer een steen en klik in de instellingen ervan op {{ui:workspace.fitTestMake}}. Er komen zes kleine stenen op de plaat, elk met een andere passing en het getal ervan op de voorkant. Print ze en probeer ze op stenen die je hebt. Vul het getal van de steen die het best houdt in bij {{ui:brick.play}} van een steen en klik op {{ui:brick.playForAll}}: alle stenen in het ontwerp krijgen deze passing, en nieuwe stenen beginnen ermee. Vergrendelde stenen en stenen in groepen houden hun eigen passing.
+
+Meer: [Bouwstenen](chapter:vormen#bouwstenen)
 
 ### Mijn bout past in de geprinte moer maar niet in het getapte gat. Waarom?
 

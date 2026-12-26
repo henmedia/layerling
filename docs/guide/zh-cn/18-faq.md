@@ -474,6 +474,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[形状](chapter:shapes#the-shape-s-settings)
 
+### 如何把文字或零件放到另一个零件上？
+
+选中它并按 [[C]]，或右键单击它并选择 {{ui:contextMenu.carry}}。它会像 Tinkercad 中的 Cruise 一样跟随鼠标指针，并平放在指针下方的面上，盒子的底面或斜面也可以。单击即可放下，[[Esc]] 则让它留在原处。{{ui:editor.tool.layFlat}} 的作用不同：它会转动零件，让你单击的面贴在工作平面上。
+
+更多：[平放在某个面上](chapter:select-and-arrange#laying-flat-on-a-face)
+
 ### 如何把文字平齐地嵌入另一个零件?
 
 放好文字,让它伸入零件的深度等于你想要的嵌入深度,并使它的顶面与表面齐平。选中文字和零件,点击{{ui:editor.tool.cutOut}},让{{ui:cutOut.clearance}}保持为 0,再点击{{ui:cutOut.apply}}:零件上会出现一个字形的凹槽,文字作为独立的实体平齐地留在其中,你可以给它换一种颜色,或用另一种耗材打印。徽标或任何其他实心体也是同样的做法。
@@ -521,6 +527,12 @@ layerling 的 3MF 不带自己的盘：Bambu Studio 和 OrcaSlicer 只会连同�
 通常是 0.2 到 0.4 mm，取决于打印机。配合测试可以测出它：打印带七个孔的小板，找出销子还能在其中转动的最紧的孔，把这个值填为你的打印机间隙。之后新建的盖子、燕尾榫和螺纹都会以它为起点。
 
 更多：[打印机间隙：配合测试](chapter:printing#your-printer-s-play-the-fit-test)
+
+### 我的积木太紧或太松。怎样找到合适的配合？
+
+选中一块积木，在它的设置中点击 {{ui:workspace.fitTestMake}}。打印板上会放置六块小积木，每块的配合不同，数值标在正面。打印后在你已有的积木上试一试。把咬合最好的那块的数值填到任意一块积木的 {{ui:brick.play}} 中，再点击 {{ui:brick.playForAll}}：设计中的所有积木都会使用此配合，新积木也以它开始。已锁定的积木和组中的积木保持各自的数值。
+
+更多：[积木](chapter:shapes#building-bricks)
 
 ### 螺栓能拧进打印的螺母，却拧不进螺纹孔，为什么？
 

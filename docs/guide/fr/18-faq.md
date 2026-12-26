@@ -474,6 +474,12 @@ Tout champ de longueur accepte une unité après le nombre (`mm`, `cm`, `m`, `in
 
 Pour en savoir plus : [Formes](chapter:shapes#les-parametres-de-la-forme)
 
+### Comment poser un texte ou une pièce sur une autre pièce ?
+
+Sélectionnez-la et appuyez sur [[C]], ou faites un clic droit dessus et choisissez {{ui:contextMenu.carry}}. Elle suit alors le pointeur de la souris et se couche sur la face qui se trouve dessous, le fond d'une boîte ou une face inclinée aussi, comme Cruise dans Tinkercad. Un clic la pose, [[Esc]] la laisse où elle était. {{ui:editor.tool.layFlat}} fait autre chose : il tourne une pièce pour que la face cliquée repose sur le plan de travail.
+
+Pour en savoir plus : [Poser à plat sur une face](chapter:select-and-arrange#poser-a-plat-sur-une-face)
+
 ### Comment encastrer un texte à fleur dans une autre pièce ?
 
 Placez le texte de façon qu'il pénètre dans la pièce aussi profondément que vous voulez l'encastrer, sa face supérieure affleurant la surface. Sélectionnez le texte et la pièce, cliquez sur {{ui:editor.tool.cutOut}}, laissez {{ui:cutOut.clearance}} à 0 et cliquez sur {{ui:cutOut.apply}} : la pièce reçoit une poche à la forme des lettres et le texte y reste à fleur, comme un corps à part que vous pouvez colorer autrement ou imprimer dans un autre filament. Un logo ou tout autre solide fonctionne de la même façon.
@@ -521,6 +527,12 @@ Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
 En général de 0,2 à 0,4 mm, selon l'imprimante. Le test d'ajustement le mesure : imprimez la petite plaque à sept trous, trouvez le trou le plus serré dans lequel la tige tourne encore, et saisissez cette valeur comme jeu de votre imprimante. Les nouveaux couvercles, queues d'aronde et filetages partent ensuite de cette valeur.
 
 Pour en savoir plus : [Le jeu de votre imprimante : le test d'ajustement](chapter:printing#le-jeu-de-votre-imprimante-le-test-d-ajustement)
+
+### Mes briques de construction tiennent trop fort ou pas assez. Comment trouver le bon ajustement ?
+
+Sélectionnez une brique et cliquez sur {{ui:workspace.fitTestMake}} dans ses réglages. Six petites briques se posent sur le plateau, chacune avec un ajustement différent et son nombre sur la face avant. Imprimez-les et essayez-les sur des briques que vous avez. Saisissez le nombre de celle qui tient le mieux sous {{ui:brick.play}} d'une brique et cliquez sur {{ui:brick.playForAll}} : toutes les briques du design prennent cet ajustement, et les nouvelles commencent avec lui. Les briques verrouillées et celles dans des groupes gardent le leur.
+
+Pour en savoir plus : [Briques de construction](chapter:shapes#briques-de-construction)
 
 ### Ma vis entre dans l'écrou imprimé, mais pas dans le trou taraudé. Pourquoi ?
 
