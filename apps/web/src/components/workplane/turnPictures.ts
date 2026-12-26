@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { cameraSceneSpanOf, fitCameraDepthRange, pictureBounds } from "@/components/workplane/cameraRig";
 import { renderFrame } from "@/components/workplane/renderFrame";
-import { applySectionClipping, overhangUniforms, withColorPreviewSuspended } from "@/components/workplane/viewportShapeObjects";
+import { applySectionClipping, overhangUniforms, RENDER_LAYER_PREVIEWS, withColorPreviewSuspended } from "@/components/workplane/viewportShapeObjects";
 import { RENDER_LAYER_HELPERS, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import { turnPictureSize, type TurnPictures } from "@/lib/turnRecording";
 
@@ -14,22 +14,27 @@ export function hideViewAids(state: ThreeState, camera: THREE.Camera, plate: boo
     state.cadFaceLayer ?? null,
     state.flushHatchLayer,
     state.helperLayer,
+    state.splitLayer ?? null,
     state.transformGuideLayer,
     state.moveDimensionLayer,
     state.originDimensionLayer,
     state.cornerRulerLayer,
     state.modifierLayer,
     state.sectionPlaneHelper,
+    state.scene.getObjectByName("FaceMarks") ?? null,
     plate ? null : state.workplaneLayer,
   ];
   const hidden = helpers.filter((object): object is THREE.Object3D => Boolean(object?.visible));
   hidden.forEach((object) => { object.visible = false; });
-  // Helpers drawn straight into the scene (the wrap card's cylinder, the previews) are on the helper layer.
+  // Helpers and tool previews drawn straight into the scene sit on the helper and preview layers.
   const helpersWereOn = camera.layers.isEnabled(RENDER_LAYER_HELPERS);
+  const previewsWereOn = camera.layers.isEnabled(RENDER_LAYER_PREVIEWS);
   camera.layers.disable(RENDER_LAYER_HELPERS);
+  camera.layers.disable(RENDER_LAYER_PREVIEWS);
   return () => {
     hidden.forEach((object) => { object.visible = true; });
     if (helpersWereOn) camera.layers.enable(RENDER_LAYER_HELPERS);
+    if (previewsWereOn) camera.layers.enable(RENDER_LAYER_PREVIEWS);
   };
 }
 

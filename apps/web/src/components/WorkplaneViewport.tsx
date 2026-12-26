@@ -3080,6 +3080,7 @@ export function WorkplaneViewport({
       ...marker(threadInsertPreview.origin,threadInsertPreview.normal,threadInsertPreview.allowed),
       ...(partner ? marker(partner.origin,partner.normal,partner.allowed) : []),
     ];
+    objects.forEach((object) => setObjectRenderLayer(object, RENDER_LAYER_HELPERS));
     state.scene.add(...objects);
     state.needsRender=true;
     return () => {
@@ -3110,6 +3111,8 @@ export function WorkplaneViewport({
     lines.renderOrder=10002;
     const dot=new THREE.Mesh(new THREE.SphereGeometry(0.13,12,8),new THREE.MeshBasicMaterial({color:0xc18aff,depthTest:false,depthWrite:false}));
     dot.position.copy(pos);dot.renderOrder=10003;
+    setObjectRenderLayer(lines, RENDER_LAYER_HELPERS);
+    setObjectRenderLayer(dot, RENDER_LAYER_HELPERS);
     state.scene.add(lines,dot);state.needsRender=true;
     return () => {
       state.scene.remove(lines,dot);
