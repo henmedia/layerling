@@ -402,6 +402,11 @@ export const imageTextureLoader = new THREE.TextureLoader();
 export const IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT = 40000;
 /** Edge lines on every body leave out an imported mesh with more triangles than this; finding its edges would cost too much. */
 export const ALL_EDGE_LINES_IMPORTED_TRIANGLE_LIMIT = 100_000;
+/**
+ * A painted body keeps its lines up to here: cut up by the brush it is still a simple body, and a chosen one is hard to
+ * tell from the others without its outline. Beyond, finding them held up every stroke for a fifth of a second and more.
+ */
+export const PAINTED_EDGE_TRIANGLE_LIMIT = 200_000;
 
 /**
  * The "edge lines on all bodies" setting. Shapes are built outside React, so the
@@ -5525,10 +5530,10 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
     || (shape.kind === "vase" && fittedVaseMesh(shape).triangleCount > IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT)
     // A picture frame with a pattern on its outer edge has thousands of stations: no line at each of them.
     || frameTriangleCount > IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT
-    || paintedTriangleCount > IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT;
+    || paintedTriangleCount > PAINTED_EDGE_TRIANGLE_LIMIT;
   // The setting draws a line on every body, in the colour chosen.
   // "Show holes more clearly" (#662) gives every hole that line too, darker, and so does a hole colour (#3074).
-  const allEdgeLines = (edgeLineStyle.enabled || (holesOutlined() && Boolean(shape.hole))) && importedTriangleCount <= ALL_EDGE_LINES_IMPORTED_TRIANGLE_LIMIT && frameTriangleCount <= ALL_EDGE_LINES_IMPORTED_TRIANGLE_LIMIT && paintedTriangleCount <= ALL_EDGE_LINES_IMPORTED_TRIANGLE_LIMIT;
+  const allEdgeLines = (edgeLineStyle.enabled || (holesOutlined() && Boolean(shape.hole))) && importedTriangleCount <= ALL_EDGE_LINES_IMPORTED_TRIANGLE_LIMIT && frameTriangleCount <= ALL_EDGE_LINES_IMPORTED_TRIANGLE_LIMIT && paintedTriangleCount <= PAINTED_EDGE_TRIANGLE_LIMIT;
   if ((group.userData.showEdges || complexEdges || allEdgeLines) && (!skipHeavyImportedEdges || (allEdgeLines && !group.userData.showEdges))) {
     const selectedOutline = Boolean(group.userData.showEdges);
     const selectedRoundedBox = selectedOutline && shape.kind === "box" && Boolean(shape.radius && shape.radius > 0);

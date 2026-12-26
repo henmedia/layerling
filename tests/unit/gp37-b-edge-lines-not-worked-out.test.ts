@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { afterEach, describe, expect, it } from "vitest";
 import { lidPreviewGroup, syncLidPreviewOverlay, syncStretchPreviewOverlay } from "@/components/workplane/LidPreviewOverlay";
-import { addShapeEdgeDecorations, ALL_EDGE_LINES_IMPORTED_TRIANGLE_LIMIT, createShapeObject, IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT, setEdgeLineStyle } from "@/components/workplane/viewportShapeObjects";
+import { addShapeEdgeDecorations, createShapeObject, PAINTED_EDGE_TRIANGLE_LIMIT, setEdgeLineStyle } from "@/components/workplane/viewportShapeObjects";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { DEFAULT_EDGE_LINE_COLOR } from "@/lib/workplaneGrid";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
@@ -35,8 +35,8 @@ function lines(triangles: number, options: { selected?: boolean; painted?: boole
 describe("the edge lines of a painted body", () => {
   afterEach(() => { setEdgeLineStyle(false, DEFAULT_EDGE_LINE_COLOR); });
 
-  it("are left out above the limit of an imported mesh, chosen or not", () => {
-    const few = IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT;
+  it("are left out above a limit of their own, chosen or not", () => {
+    const few = PAINTED_EDGE_TRIANGLE_LIMIT;
     expect(lines(few, { selected: true })).toBe(1);
     expect(lines(few + 1, { selected: true })).toBe(0);
     expect(lines(few + 1, { more: { kind: "cone" } })).toBe(0);
@@ -45,20 +45,20 @@ describe("the edge lines of a painted body", () => {
     expect(lines(few + 1, { selected: true, more: { kind: "mesh", importedMesh } })).toBe(0);
   });
 
-  it("are left out later where a line is drawn on every body", () => {
+  it("are left out there too where a line is drawn on every body", () => {
     setEdgeLineStyle(true, DEFAULT_EDGE_LINE_COLOR);
-    expect(lines(IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT + 1)).toBe(1);
-    expect(lines(ALL_EDGE_LINES_IMPORTED_TRIANGLE_LIMIT + 1)).toBe(0);
+    expect(lines(PAINTED_EDGE_TRIANGLE_LIMIT)).toBe(1);
+    expect(lines(PAINTED_EDGE_TRIANGLE_LIMIT + 1)).toBe(0);
   });
 
   it("stay the kernel's own where it gave them: those cost nothing", () => {
     const importedMesh = { positions: [0, 0, 0, 1, 0, 0, 0, 1, 0], baseWidth: 20, baseDepth: 20, baseHeight: 10, triangleCount: 1, sourceFormat: "stl" as const };
     const cadDisplayEdges = [{ id: 1, points: [0, 0, 0, 1, 0, 0] }] as unknown as WorkplaneShape["cadDisplayEdges"];
-    expect(lines(IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT + 1, { selected: true, more: { kind: "mesh", importedMesh, cadDisplayEdges, cadDisplayEdgesVersion: 2 } })).toBe(1);
+    expect(lines(PAINTED_EDGE_TRIANGLE_LIMIT + 1, { selected: true, more: { kind: "mesh", importedMesh, cadDisplayEdges, cadDisplayEdgesVersion: 2 } })).toBe(1);
   });
 
   it("are as they were on a body without paint", () => {
-    expect(lines(IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT + 1, { selected: true, painted: false })).toBe(1);
+    expect(lines(PAINTED_EDGE_TRIANGLE_LIMIT + 1, { selected: true, painted: false })).toBe(1);
   });
 });
 
