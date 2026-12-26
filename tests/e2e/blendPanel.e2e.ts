@@ -2,10 +2,10 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { BlendCard } from "@/components/workplane/ShapeInspector";
+import { BlendCard, ShapeInspector } from "@/components/workplane/ShapeInspector";
 import { mcpShapeSummary } from "@/lib/editorMcpSummary";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
-import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -61,5 +61,22 @@ describe("the settings of a blend", () => {
     show(blend({ blendRadius: 6 }), (options) => sent.push(options));
     act(() => slider.dispatchEvent(new Event("pointerup", { bubbles: true })));
     expect(sent).toEqual([{ radius: 7 }]);
+  });
+
+  it("are there as long as the blend has the parts to be built again from", () => {
+    const widths = (shape: WorkplaneShape) => {
+      container = document.createElement("div");
+      document.body.appendChild(container);
+      root = createRoot(container);
+      act(() => root!.render(createElement(ShapeInspector, { shape, snap: DEFAULT_SNAP_GRID, snapOpen: false, workspace: DEFAULT_WORKPLANE_WORKSPACE, onUpdate: () => {}, onSnapChange: () => {}, onSnapOpenChange: () => {}, onBlendChange: () => {} })));
+      const found = [...container.querySelectorAll(".range-property-name")].filter((name) => name.textContent === "Blend over").length;
+      act(() => root!.unmount());
+      container.remove();
+      root = null;
+      return found;
+    };
+    expect(widths(blend())).toBe(1);
+    // With an edge rounded it is one mesh without its parts: every change was answered with "select two shapes".
+    expect(widths(blend({ groupedShapes: undefined }))).toBe(0);
   });
 });

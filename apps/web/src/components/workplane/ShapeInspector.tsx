@@ -11060,8 +11060,9 @@ export function ShapeInspector({
         </div>
       ) : null}
 
-      {/* How far the parts of a blend flow into each other, and how finely it is worked out (Discussion #2166). */}
-      {shape.groupOperation === "blend" && onBlendChange ? (
+      {/* How far the parts of a blend flow into each other, and how finely it is worked out (Discussion #2166). With an edge
+          rounded it is one mesh without its parts, and nothing to build it from again. */}
+      {shape.groupOperation === "blend" && shape.groupedShapes?.length && onBlendChange ? (
         <BlendCard shape={shape} workspace={workspace} disabled={frozen} onChange={onBlendChange} onInteractionActiveChange={onInteractionActiveChange} />
       ) : null}
 
