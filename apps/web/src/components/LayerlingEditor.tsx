@@ -278,7 +278,7 @@ import { carryShapePivot, heightPatchKeepingBase, pivotAfterJoin, shapeIsTurned,
 import { createLocalId } from "@/lib/localIds";
 import { canEditGroupAtLevel, mcpOpenGroupSummary, openGroupLevelsStillOpen, openGroupPartOrder, trackOpenGroupLevels, type OpenGroupLevel } from "@/lib/openGroupParts";
 import type { TapeMeasurementsAnswer, TapeMeasurementsRequest } from "@/lib/tapeLengthEdit";
-import { exportNameAsksForNewFile, exportNameWithAddition, plateExportName, plateNameEndings, projectExportFileName, projectNameWithSuffix, shortenPickerFileName, sliceStartSafe } from "@/lib/exportNames";
+import { distinctServerPlateBaseName, exportNameAsksForNewFile, exportNameWithAddition, plateExportName, plateNameEndings, projectExportFileName, projectNameWithSuffix, shortenPickerFileName, sliceStartSafe } from "@/lib/exportNames";
 import { useEditorNotice } from "@/components/workplane/useEditorNotice";
 import { rotateSketchPoints, selectedClosedSketchPoints } from "@/lib/sketchRotation";
 import { PROJECT_THUMBNAIL_IDLE_MS, projectThumbnailSceneChanged, type ProjectThumbnailSceneKey } from "@/lib/projectThumbnail";
@@ -29474,6 +29474,7 @@ export function LayerlingEditor({
       const plateOverhangsList: BedOverhang[] = [];
       let anyUnionFailed = false;
       let totalSplinters = 0;
+      const serverPlateNames = new Set<string>();
       for (let index = 0; index < buildPlates.count; index += 1) {
         const onPlate = shapesOnPlateFrame(workspaceNow, shapesRef.current, index);
         if (!onPlate.some((shape) => !shape.hole && !shape.hidden && !isNonSolidShape(shape))) continue;
@@ -29483,7 +29484,11 @@ export function LayerlingEditor({
             files[fileName] = new Uint8Array(await (typeof content === "string" ? new Blob([content]) : content).arrayBuffer());
           },
         };
-        await exportDesignRef.current?.(format, projectNameWithSuffix(baseName, ` - ${plateDisplayLabel(workspaceNow, index)}`), false, svgView, "download", null, run);
+        const label = plateDisplayLabel(workspaceNow, index);
+        const plateBase = destination === "server"
+          ? distinctServerPlateBaseName(baseName, label, format, serverPlateNames)
+          : projectNameWithSuffix(baseName, ` - ${label}`);
+        await exportDesignRef.current?.(format, plateBase, false, svgView, "download", null, run);
         // A plate that failed stops the run: no ZIP without it, and its message stays (Antigravity round 35).
         if (run.failed) return;
         if (run.unionFailed) anyUnionFailed = true;

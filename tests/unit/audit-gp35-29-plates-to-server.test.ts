@@ -1,6 +1,7 @@
 import { zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { POST } from "@/app/api/shared-projects/route";
+import { distinctServerPlateBaseName, projectExportFileName, projectNameWithSuffix } from "@/lib/exportNames";
 import { editorPiece, editorSource } from "./editorPiece";
 import { promises as fs } from "node:fs";
 import os from "node:os";
@@ -20,7 +21,7 @@ function stage(save: (file: { fileName: string; blob: Blob; overwrite?: boolean 
     buildPlates: { exportPlate: "each", count: 2 }, historyViewStateRef: { current: null }, hasSelection: false,
     workspaceSettingsRef: { current: {} }, shapesRef: { current: [{ id: "a" }] }, projectName: "Box", bedPrinter: null,
     shapesOnPlateFrame: () => [{ id: "a" }], isNonSolidShape: () => false, plateDisplayLabel: (_w: unknown, index: number) => `Plate ${index + 1}`,
-    projectNameWithSuffix: (name: string, suffix: string) => name + suffix, projectExportFileName: (name: string, ending: string) => `${name}.${ending}`,
+    distinctServerPlateBaseName, projectNameWithSuffix, projectExportFileName,
     // As a plate's own run ends: its file is handed over and its own message shown.
     exportDesignRef: { current: async (format: string, name: string, _c: unknown, _v: unknown, _d: unknown, _b: unknown, run: { collect: (name: string, content: string) => Promise<void> }) => { await run.collect(`${name}.${format}`, `solid ${name}\nendsolid`); notices.push("status.exportedAs"); } },
     zipSync, embedHost: { name: "Shop" }, parentCallbacksRef: { current: { onSaveExportFile: save, onSendToEmbedHost: send } },
