@@ -1203,7 +1203,7 @@ export const tools = [
         ids: { type: "array", items: { type: "string" }, description: "Object ids to lay flat. If omitted, uses the current selection." },
         face: { type: "string", enum: ["bottom", "top", "left", "right", "front", "back"], description: "Side of the object's own box that should end up on the plate, taken in the object's current turn." },
         normal: { type: "array", items: { type: "number" }, minItems: 3, maxItems: 3, description: "Outward normal [x, y, z] of the face to put down, in world coordinates (y is up). Wins over face." },
-        referenceId: { type: "string", description: "With several ids: whose face is meant. Defaults to the first id." },
+        referenceId: { type: "string", description: "With several ids: whose face is meant. Defaults to the first one that is not hidden." },
       },
     },
   },

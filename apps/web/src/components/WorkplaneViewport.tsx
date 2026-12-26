@@ -197,7 +197,7 @@ import { EMPTY_PROTRACTOR, pickProtractorFace, protractorPointCount, protractorF
 import { tapeAttachmentFromWorld, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, pickTapeSelectionFirst, tapeArcCentres, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, tapeElementOf, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
 export type { LayFlatPick } from "@/components/workplane/viewportPicking";
 import { companionItems, liftedPatches, movingItems, slidPatches, transformDragItem, turnedPatches, typedTurnCompanions } from "@/components/workplane/transformPatches";
-import { hiddenCompanions } from "@/lib/hiddenSelection";
+import { hiddenCompanions, measuredOf } from "@/lib/hiddenSelection";
 import { MIN_ELEVATION, MAX_ELEVATION, bulgeHandlePatch, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, heightDragHasNewHeight, heightPatchesKeepingCenter, heightResizeLandedFaceY, patchKeepingFaceAcrossHeight, snapResizeSides, snapValue, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchKeepingWorldCenterWhenResized, diameterKeepsAxis, turnedLengthKeepingBottom, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleSelectionItems, resizeKeepingProportionsFromHeight } from "./workplane/viewportResize";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
@@ -10656,30 +10656,28 @@ export function WorkplaneViewport({
       // Along a shape's own axes the move dimensions show only while the shape's plane is the flat workplane's.
       const usesWorldHorizontalAxes = isWorldHorizontalWorkplane(activeWorkplane)
         && (!shapeFrame || Math.abs(shapeFrame.normal.y - 1) < 1e-6);
+      // What is seen snaps; hidden bodies of the selection go along.
+      const moving = new Set(items.map((item) => item.id));
+      const draggedAsSeen = new Set(measuredOf(shapesRef.current.filter((entry) => moving.has(entry.id))).map((entry) => entry.id));
       if (shapeFrame && axisShape && workspaceRef.current.objectSnap && dragRef.current) {
         dragRef.current.shapeSnap = shapeFrameSnap(
           shapeFrame,
           axisShape,
           shapesRef.current,
-          new Set(items.map((item) => item.id)),
+          draggedAsSeen,
           snapReferencePoints(notesRef.current, notesVisibleRef.current),
         ) ?? undefined;
       } else if (!shapeFrame && workspaceRef.current.objectSnap && usesWorldHorizontalAxes && dragRef.current) {
-        const dragged = new Set(items.map((item) => item.id));
-        const shapeById = new Map(shapesRef.current.map((entry) => [entry.id, entry]));
-        dragRef.current.snapMoving = unionSnapBox(items.flatMap((item) => {
-          const entry = shapeById.get(item.id);
-          return entry ? [worldSnapBox(entry)] : [];
-        }));
+        dragRef.current.snapMoving = unionSnapBox(shapesRef.current.flatMap((entry) => (draggedAsSeen.has(entry.id) ? [worldSnapBox(entry)] : [])));
         dragRef.current.snapTargets = moveSnapTargets(
           shapesRef.current,
-          dragged,
+          draggedAsSeen,
           snapReferencePoints(notesRef.current, notesVisibleRef.current),
           activeWorkplane,
           workspaceRef.current,
           visibleGuideLines(notesRef.current, notesVisibleRef.current),
         );
-        dragRef.current.wallSnap = wallSnapForSelection(shapesRef.current, dragged);
+        dragRef.current.wallSnap = wallSnapForSelection(shapesRef.current, draggedAsSeen);
       }
       if (moveDimensionsEnabledRef.current && usesWorldHorizontalAxes) {
         const dragFrame = selectionFrameForShapes(shapesRef.current, items.map((item) => item.id));
