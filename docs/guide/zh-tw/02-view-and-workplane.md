@@ -172,7 +172,7 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 - 選擇印表機後，每個實體都按自己的列印板檢查，列印高度從該列印板上最低的實體算起。有實體放不下的列印板，其數字顯示為紅色。
 - 在屬性中，X 和 Y 都從實體所在列印板的中心算起。
 
-匯出視窗隨後提供 {{ui:export.plates}}：所有列印板在一個檔案中，像設計中一樣並排；每個列印板一個檔案，打包成 ZIP（STL、3MF 和 OBJ）；或單一列印板，放到第一個列印板的位置。切片軟體會把每個檔案當作一個列印板開啟，所以要依序列印各個列印板，請使用按列印板分開的檔案。在 OrcaSlicer 中，對包含所有列印板的 3MF 使用「自動擺放」命令，會把無法一起放進一個列印板的實體各放到一個列印板上。在列印板之間移動實體、分配實體、排序列印板和移除列印板都可以復原；新增空白列印板和命名列印板會隨設計儲存，不產生復原步驟。
+匯出視窗隨後提供 {{ui:export.plates}}：所有列印板在一個檔案中，像設計中一樣並排；每個列印板一個檔案（STL、3MF 和 OBJ），下載時打包成 ZIP，使用 {{ui:export.saveToShared}} 時則作為單一檔案寫入資料夾；或單一列印板，放到第一個列印板的位置。切片軟體會把每個檔案當作一個列印板開啟，所以要依序列印各個列印板，請使用按列印板分開的檔案。在 OrcaSlicer 中，對包含所有列印板的 3MF 使用「自動擺放」命令，會把無法一起放進一個列印板的實體各放到一個列印板上。在列印板之間移動實體、分配實體、排序列印板和移除列印板都可以復原；新增空白列印板和命名列印板會隨設計儲存，不產生復原步驟。
 
 ## 網格與吸附
 
@@ -183,7 +183,7 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 
 ### 設定視窗
 
-標題列中的齒輪（{{ui:editor.workspaceSettings}}）會開啟設定。左側有九個區域：{{ui:workspace.appearance}}、{{ui:workspace.controls}}、{{ui:workspace.output}}、{{ui:workspace.ribbon}}、{{ui:workspace.measurement}}、{{ui:workspace.workplane}}、{{ui:workspace.shapeDefaults}}、{{ui:workspace.history}} 與 {{ui:backups.settingsTitle}}。變更會立即生效。底部的 {{ui:workspace.makeDefault}} 會將目前設定儲存為預設值，讓新設計從這些設定開始。開啟的檔案會帶著它自己的設定；旁邊的 {{ui:workspace.useMyDefault}} 會把你儲存的顏色、格線、精度、吸附格線等套用到開啟的設計上，同時保留它的單位和比例（單位相同時一併套用精度和吸附格線）。如果你的預設設定裡有印表機，這台印表機連同它的平台尺寸也會一起帶過來；沒有的話，設計保留原有的平台與印表機。右上角的 {{ui:workspace.close}} 則關閉視窗。本節會逐一說明這些設定。在開始頁面，頂部的{{ui:dashboard.settings}}會在沒有設計的情況下開啟同一個視窗：在那裡的每項變更都會直接成為新設計的預設設定，也沒有在設計與預設設定之間搬移設定的按鈕。屬於此瀏覽器的部分，例如{{ui:backups.settingsTitle}}，在那裡也有；只有早期版本的清單，以及功能區按鈕和收藏的清單，需要先開啟一個設計。
+標題列中的齒輪（{{ui:editor.workspaceSettings}}）會開啟設定。左側有九個區域：{{ui:workspace.appearance}}、{{ui:workspace.controls}}、{{ui:workspace.output}}、{{ui:workspace.ribbon}}、{{ui:workspace.measurement}}、{{ui:workspace.workplane}}、{{ui:workspace.shapeDefaults}}、{{ui:workspace.history}} 與 {{ui:backups.settingsTitle}}。變更會立即生效。底部的 {{ui:workspace.makeDefault}} 會將目前設定儲存為預設值，讓新設計從這些設定開始。開啟的檔案會帶著它自己的設定；旁邊的 {{ui:workspace.useMyDefault}} 會把你儲存的顏色、格線、精度、吸附格線等套用到開啟的設計上，同時保留它的單位和比例（單位相同時一併套用精度和吸附格線）。如果你的預設設定裡有印表機，這台印表機連同它的平台尺寸也會一起帶過來；沒有的話，設計保留原有的平台與印表機。右上角的 {{ui:workspace.close}} 則關閉視窗。本節會逐一說明這些設定。在開始頁面，頂部的{{ui:dashboard.settings}}會在沒有設計的情況下開啟同一個視窗：在那裡的每項變更都會直接成為新設計的預設設定，也沒有在設計與預設設定之間搬移設定的按鈕。屬於此瀏覽器的部分，例如{{ui:backups.settingsTitle}}，在那裡也有；只是缺少需要開啟設計才能用的內容：早期版本的清單、功能區按鈕和收藏的清單、{{ui:workspace.startViewUseCurrent}}、{{ui:workspace.fitTestMake}} 以及 3D 滑鼠的錄製。
 
 上方的{{ui:profiles.title}}保存多套設定，例如每台印表機一套。{{ui:profiles.save}}以一個名稱儲存視窗的設定，此瀏覽器中最多十二個；{{ui:profiles.apply}}像{{ui:workspace.useMyDefault}}一樣把它們用於開啟的設計，包括印表機及其列印板和鎖點步距。設定檔案會帶上它們。
 
@@ -310,7 +310,7 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 
 {{ui:workspace.printer}} 會將工作平面調整為印表機的列印平台大小，並標出超出範圍的實體，參見[列印](chapter:printing)。{{ui:workspace.showPlateLabels}} 會在平台上寫出設計名稱；選擇印表機後，還會寫上印表機名稱與成型空間。
 
-{{ui:workspace.printerPlay}}是在你的印表機上，列印出的銷釘要能在列印出的孔中轉動所需的每側餘量。{{ui:workspace.fitTestMake}}會把用來量測它的配合測試件放到平台上；之後新的蓋子、燕尾、卡扣、螺帽和間隙檢查都以它為起點，見[列印](chapter:printing)。它保存在這個瀏覽器中，而不是設計裡。
+{{ui:workspace.printerPlay}}是在你的印表機上，列印出的銷釘要能在列印出的孔中轉動所需的每側餘量。{{ui:workspace.fitTestMake}}會把用來量測它的配合測試件放到平台上；之後新的蓋子、螺帽、螺紋孔和其他相互配合的形狀的間隙、{{ui:editor.tool.split}}的連接件以及間隙檢查都以它為起點，見[列印](chapter:printing)。它保存在這個瀏覽器中，而不是設計裡。
 
 {{ui:workspace.size}} 可為平台設定自訂尺寸，使用 {{ui:workspace.width}} 與 {{ui:workspace.length}}，單位為公釐或你選擇的單位。格線一律穿過原點，所以無論平台多大，較粗的線都會位於座標軸上。
 

@@ -22,7 +22,7 @@ layerling 可以像普通程序一样安装。安装后它会有自己的图标�
 
 ## 更新
 
-当有新版本时，layerling 会在起始页显示。通过 {{ui:dashboard.updateBannerLink}} 可以查看变更内容。版本号位于右下角。重新加载页面后便使用新版本。
+当有新版本时，layerling 会在起始页显示。通过 {{ui:dashboard.updateBannerLink}} 可以查看变更内容。版本号位于右下角。在 layerling.com 上，重新加载页面后便使用新版本。运行在你自己电脑上的副本则会改为显示 {{ui:dashboard.updateBannerLocalLink}}：关闭“layerling server”窗口，再通过“Start layerling”重新启动 layerling，它就会自动获取更新。
 
 在 layerling.com 和其他 Web 服务器上，已打开的页面会自行发现更新。它会不时向服务器询问版本，当你回到该标签页时也会询问；如果它需要的某个程序文件消失了，则立即询问。若期间安装了新内容，右下角的卡片会提示并列出新内容。{{ui:newVersion.reload}} 会先把当前打开的设计写入浏览器，然后重新加载页面；设计会按你离开时的样子恢复。{{ui:newVersion.later}} 会让卡片推迟 15 分钟。请尽快重新加载：停留在旧版本的页面可能加载新版本中不匹配的部分。这种情况已经发生时也会出现同一张卡片：CAD 工作进程只在首次需要时加载，它们会说明自己来自哪个构建；如果不是页面自身的构建——更新之后，或使用了旧版本的存储副本——卡片会要求重新加载，以免两者互相误解。
 

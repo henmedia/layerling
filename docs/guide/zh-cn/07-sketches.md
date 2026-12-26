@@ -329,7 +329,7 @@ X 和 Y 字段显示选区中心的位置，以你设定的单位计，从草图
 - **开放线条**变成一条带子，以线为中心。{{ui:sketch.strokeCap}} 决定端头的样子：{{ui:sketch.strokeCap.flat}}、{{ui:sketch.strokeCap.square}}（长出半个宽度）或 {{ui:sketch.strokeCap.round}}。
 - {{ui:sketch.strokeJoin}} 对两者都适用：{{ui:sketch.strokeJoin.miter}}、{{ui:sketch.strokeJoin.round}} 或 {{ui:sketch.strokeJoin.bevel}}。
 
-草图保留所画的线。再次打开后可以继续修改线条和描边；取消勾选，区域又会重新生成。曲线会为此拆成短的直线段。
+草图保留所画的线。再次打开后可以继续修改线条和描边；取消勾选，区域又会重新生成。在闭合轮廓上，曲线通常会保持真正的曲线；在开放线条上、带倒棱角或在旋转中，曲线会拆成短的直线段。
 
 在旋转中，描边是一层薄壁：把花瓶或杯子的壁画成轴左侧的**一条开放线**，勾选 {{ui:sketch.stroke}} 并设置宽度，旋转就会把这条带子转出来。越过轴的部分会在轴处被切掉。
 
