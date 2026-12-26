@@ -183,7 +183,9 @@ export function canvasLinePainter(language: string): LinePainter | null {
     if (!Number.isFinite(box.width) || !Number.isFinite(left) || !Number.isFinite(right) || !Number.isFinite(ascent) || !Number.isFinite(descent)) return null;
     const originX = Math.ceil(Math.max(0, left)) + 3;
     const baseline = Math.ceil(Math.max(0, ascent)) + 3;
-    const width = originX + Math.ceil(Math.max(0, right)) + 3;
+    // Firefox ends the box after the first stretch of a line that mixes directions (an Arabic name and a date): what stands
+    // to its right was cut off. The line never ends before its own advance.
+    const width = originX + Math.ceil(Math.max(0, right, box.width)) + 3;
     const height = baseline + Math.ceil(Math.max(0, descent)) + 3;
     return width > 0 && height > 0 ? { drawn, originX, baseline, width, height, advance: box.width } : null;
   };
