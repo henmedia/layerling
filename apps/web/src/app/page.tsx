@@ -4477,13 +4477,19 @@ export default function Home() {
       const saved = await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
       // A tab of an older version deletes without a mark: what is stored tells.
       const copyGone = async () => !(await storedProjectShapeIds().then((ids) => ids.includes(project.id), () => true)) || deleted(project.id);
+      // Marked here as well: the list would bring back its card, with nothing behind it.
+      const dropCopy = async () => {
+        deletedProjectIdsRef.current.add(project.id);
+        markDesignsDeleted([project.id]).forEach((id) => unmarkedDeletionsRef.current.add(id));
+        await deleteProjectShapes(project.id).catch(() => undefined);
+        removeDesignStorage([project.id]);
+        updateProjectsNow((current) => current.filter((candidate) => candidate.id !== project.id), false);
+      };
       if (activeExisting && await copyGone()) {
         // Deleted while it was being stored: nothing of it stays, and the server file is taken anew without a working copy.
         putBack = null;
         beforeOpeningRef.current.delete(project.id);
-        await deleteProjectShapes(project.id).catch(() => undefined);
-        removeDesignStorage([project.id]);
-        projectsRef.current = projectsRef.current.filter((candidate) => candidate.id !== project.id);
+        await dropCopy();
         return await read(live, null, held);
       }
       markEntryStored(entry, saved);
@@ -4541,9 +4547,7 @@ export default function Home() {
       }
       // Another tab deleted the copy while the file was being removed: what was read is all there is of the design.
       if (!held && await copyGone()) {
-        await deleteProjectShapes(project.id).catch(() => undefined);
-        removeDesignStorage([project.id]);
-        updateProjectsNow((current) => current.filter((candidate) => candidate.id !== project.id), false);
+        await dropCopy();
         return await read(live, null, { bytes, named: named || undefined, picture });
       }
       updateDesignFavorites((current) => migrateServerFavoriteToBrowser(current, { path: where, fileName }, project.id, false));
