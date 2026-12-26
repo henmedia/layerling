@@ -2,6 +2,7 @@ import { profileBarScaledPatch } from "@/lib/profileBar";
 import { arrowScaledPatch } from "@/lib/arrowShape";
 import * as THREE from "three";
 import { CAGED_LADDER_KEYS, CAGED_LADDER_LIMITS, cagedLadderNaturalSize, cagedLadderSettings } from "@/lib/cagedLadder";
+import { eggScaledPatch, eggSize, isParametricEgg } from "@/lib/eggPlan";
 import { scaledSlopePatch } from "@/lib/edgeTreatmentHistory";
 import { houseRoofScaledPatch } from "@/lib/houseRoof";
 import { shapedScaledPatch } from "@/lib/shapedCylinder";
@@ -225,6 +226,8 @@ export function scaleShapesByPercent(
       continue;
     }
     const plain = !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+    const eggScaled = plain && isParametricEgg(shape) ? eggScaledPatch(shape, factor) : null;
+    const eggOwn = eggScaled ? eggSize(shape) : null;
     const skadisPart = plain && shape.kind === "skadis" ? normalizeSkadisPart(shape.skadisPart) : null;
     const isSkadisHolder = skadisPart === "cup" || skadisPart === "bin";
     const isOpenGrid = skadisPart === "openGrid";
@@ -233,8 +236,11 @@ export function scaleShapesByPercent(
       : isSkadisHolder
         ? skadisDepthForHolder(skadisHolderDepth(shapeDepth(shape), shape.skadisClearance) * factor, shape.skadisClearance)
         : shapeDepth(shape) * factor;
-    const sizes = [shapeWidth(shape) * factor, scaledDepth, shape.height * factor];
-    if (sizes.some((size) => size < MIN_SIZE)) return { ok: false, reason: "tooSmall", name: displayShapeName(shape) };
+    const sizes = eggScaled && eggOwn
+      ? [Math.max(eggScaled.width!, eggOwn.width * factor), Math.max(eggScaled.depth!, eggOwn.width * factor), Math.max(eggScaled.height!, eggOwn.height * factor)]
+      : [shapeWidth(shape) * factor, scaledDepth, shape.height * factor];
+    const minSizes = eggOwn ? [eggOwn.width * factor, eggOwn.height * factor] : sizes;
+    if (minSizes.some((size) => size < MIN_SIZE)) return { ok: false, reason: "tooSmall", name: displayShapeName(shape) };
     if (sizes.some((size) => size > maxSize(shape) + 1e-9)) return { ok: false, reason: "tooLarge", name: displayShapeName(shape) };
     const own = mode === "each" ? worldBoxOfShapes([shape]) : together;
     const middle = own.getCenter(new THREE.Vector3());
@@ -246,21 +252,29 @@ export function scaleShapesByPercent(
     const depthFactor = scaledDepth / Math.max(MIN_SIZE, shapeDepth(shape));
     // A GT2 pulley (Discussion #1319) is its teeth and belt width: its box set alone went back to what they make.
     // The bottom stays where the scale puts it, whatever height the belt width then gives.
-    const patch = pulleySizedPatch(shape, {
-      ...scaledHorizontalShapePatch(shape, factor, depthFactor),
-      ...((shape.kind === "box" || shape.kind === "roundedBox") && shape.boxFrame && shape.boxFrameZ ? { boxFrameZ: shape.boxFrameZ * factor } : {}),
-      ...(scaledSlopePatch(shape, { x: factor, z: factor, height: factor }) ?? {}),
-      // A house roof's overhang and edge grow with it, so it keeps its pitch (Discussion #2924).
-      ...(shape.kind === "houseRoof" ? houseRoofScaledPatch(shape, factor) : {}),
-      // A shaped cylinder's bulges, rims and wall grow with it (Discussion #3065).
-      ...(shape.kind === "shapedCylinder" ? shapedScaledPatch(shape, factor) : {}),
-      ...(shape.kind === "arrow" ? arrowScaledPatch(shape, factor, factor) : {}),
-      ...(shape.kind === "profileBar" ? profileBarScaledPatch(shape, factor, factor) : {}),
-      height,
-      x: cleanNearZero(next.x, 0.0005),
-      z: cleanNearZero(next.z, 0.0005),
-      elevation: cleanNearZero(next.y - height / 2, 0.0005),
-    });
+    const patch = eggScaled
+      ? {
+          ...eggScaled,
+          ...(scaledSlopePatch(shape, { x: factor, z: factor, height: factor }) ?? {}),
+          x: cleanNearZero(next.x, 0.0005),
+          z: cleanNearZero(next.z, 0.0005),
+          elevation: cleanNearZero(next.y - (eggScaled.height ?? height) / 2, 0.0005),
+        }
+      : pulleySizedPatch(shape, {
+          ...scaledHorizontalShapePatch(shape, factor, depthFactor),
+          ...((shape.kind === "box" || shape.kind === "roundedBox") && shape.boxFrame && shape.boxFrameZ ? { boxFrameZ: shape.boxFrameZ * factor } : {}),
+          ...(scaledSlopePatch(shape, { x: factor, z: factor, height: factor }) ?? {}),
+          // A house roof's overhang and edge grow with it, so it keeps its pitch (Discussion #2924).
+          ...(shape.kind === "houseRoof" ? houseRoofScaledPatch(shape, factor) : {}),
+          // A shaped cylinder's bulges, rims and wall grow with it (Discussion #3065).
+          ...(shape.kind === "shapedCylinder" ? shapedScaledPatch(shape, factor) : {}),
+          ...(shape.kind === "arrow" ? arrowScaledPatch(shape, factor, factor) : {}),
+          ...(shape.kind === "profileBar" ? profileBarScaledPatch(shape, factor, factor) : {}),
+          height,
+          x: cleanNearZero(next.x, 0.0005),
+          z: cleanNearZero(next.z, 0.0005),
+          elevation: cleanNearZero(next.y - height / 2, 0.0005),
+        });
     const rebuilt = plain && shape.kind === "cagedLadder" ? cagedLadderScaledPatch(shape, factor)
       : plain && shape.kind === "pipeClamp" ? pipeClampScaledPatch(shape, factor, height)
         : plain && (shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "thread") ? canonicalScaledPatch(shape, patch)

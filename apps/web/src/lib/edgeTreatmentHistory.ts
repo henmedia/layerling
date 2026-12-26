@@ -1,7 +1,7 @@
 import { offsetCarriedSince, poseCarriedSince } from "@/lib/shellRebuildPose";
 import { bentTubeSettings, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
 import { bearingSizedPatch } from "@/lib/bearingGeometry";
-import { eggSizedPatch, isParametricEgg } from "@/lib/eggPlan";
+import { eggHasHalves, eggScaledPatch, eggSizedPatch, isParametricEgg } from "@/lib/eggPlan";
 import { shapeBoxFrame } from "@/lib/boxFrame";
 import { arrowScaledPatch } from "@/lib/arrowShape";
 import { houseRoofScaledPatch } from "@/lib/houseRoof";
@@ -324,10 +324,12 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
     || Math.abs(height - before.height) > 1e-6
   );
   // An egg keeps its own width and height the same way.
+  const uniformStretch = Math.abs(stretch.x - stretch.z) <= 1e-6 * Math.max(1, stretch.x, stretch.z)
+    && Math.abs(stretch.x - stretch.height) <= 1e-6 * Math.max(1, stretch.x, stretch.height);
   const sized = resized && before.kind === "bearing" && !before.importedMesh && !before.cadBrep
     ? bearingSizedPatch(before, { width, depth, height })
     : resized && isParametricEgg(before)
-      ? eggSizedPatch(before, { width, depth, height })
+      ? (uniformStretch ? eggScaledPatch(before, stretch.x) : eggSizedPatch(before, { width, depth, height }))
       : null;
   const slopeSized = resized && shapeSupportsSlope(before)
     ? scaledSlopePatch(before, stretch)
@@ -383,6 +385,14 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
   };
   const carried = applied ? poseCarriedSince(before, applied, shape, restored) : null;
   if (carried) Object.assign(restored, carried);
+  // An egg's halves keep the plane they stand on, as in a stretched group (restoreGroupedChildren): their neck keeps its
+  // length, so their box is not as high as the body was, and kept by its middle they floated or sank into the plate.
+  if (sized && uniformStretch && isParametricEgg(before) && eggHasHalves(before)) {
+    const rise = offsetCarriedSince({ x: 0, y: (nextHeight - height) / 2, z: 0 }, { rotation: 0 }, restored);
+    restored.x += rise.x;
+    restored.z += rise.z;
+    restored.elevation = (restored.elevation ?? 0) + rise.y;
+  }
   // Keep the body's current rotation pivot in world space, or clear it if it was removed after the step.
   const pivot = shapePivotWorld(shape);
   if (pivot) {
