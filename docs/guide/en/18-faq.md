@@ -90,7 +90,7 @@ More: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passin
 
 ### Is there an app to download?
 
-layerling installs from the browser: it then has an icon and a window of its own and starts without a network. There is no installer to download, and there will be none for Windows, macOS, iOS, iPadOS, Linux or any other system: the browser version already runs on almost every platform, a version for each system would have to be built again with every update and costs money, and apps for Apple devices can only be built on Apple hardware. Such versions would bring no advantage in performance, security or anything else; if anything, the opposite: they would bring extra ballast, because each one would have to ship its own web server. The original is only at layerling.com. **Do not download or run a "layerling" installer for any system from any other site:** it does not come from layerling and may contain malware. To be on the safe side, always get layerling only from layerling.com. To run your own copy there is a quick start for Windows and a Docker image.
+layerling installs from the browser: it then has an icon and a window of its own and starts without a network. There is no installer to download, and there will be none for Windows, macOS, iOS, iPadOS, Linux or any other system: the browser version already runs on almost every platform, a version for each system would have to be built again with every update and costs money, and apps for Apple devices can only be built on Apple hardware. Such versions would bring no advantage in performance, security or anything else; if anything, the opposite: they would bring extra ballast, because each one would have to ship its own web server. The original is only at layerling.com. **Do not download or run a "layerling" installer for any system from any other site:** it does not come from layerling and may contain malware. To be on the safe side, always get layerling only from layerling.com. To run your own copy there is a quick start for Windows, one for the Mac and a Docker image.
 
 More: [Installing as an app](chapter:offline-and-install#installing-as-an-app) and [Running it yourself](chapter:offline-and-install#running-it-yourself)
 
@@ -314,7 +314,7 @@ More: [Deleting faces](chapter:edges-and-hollowing#deleting-faces) and [Pushing 
 
 ### How do I round the corners of a box or plate?
 
-For a new part, take {{ui:shape.roundedBox}} from {{ui:library.section.basic}} instead of the {{ui:shape.box}}. {{ui:prop.cornerFillet}} in its properties, or the dot on the model, sets the radius of the four upright corners, and they stay round when you change the size. {{ui:prop.topBottomFillet}} rounds the top and bottom edges too; leave it at 0 for a flat plate. On a body that already exists, select it, click {{ui:editor.tool.fillet}}, then {{ui:edge.verticalEdges}}, set the size and click {{ui:edge.apply}}.
+For a new part, take {{ui:shape.roundedBox}} from {{ui:library.section.basic}}, or a {{ui:shape.box}}, which becomes one as soon as you round it. {{ui:prop.cornerFillet}} in the properties, or the dot on the model, sets the radius of the four upright corners, and they stay round when you change the size. {{ui:prop.topBottomFillet}} rounds the top and bottom edges too; leave it at 0 for a flat plate. On a body that already exists, select it, click {{ui:editor.tool.fillet}}, then {{ui:edge.verticalEdges}}, set the size and click {{ui:edge.apply}}.
 
 More: [Chamfering and filleting edges](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
@@ -446,7 +446,7 @@ More: [Patterns: row and circle](chapter:select-and-arrange#patterns-row-and-cir
 
 ### How do I choose which half of a split gets the pegs?
 
-With {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} and {{ui:split.connectors.dovetail}}, the pegs, lip or tongue always stand on the half behind the cut plane's arrow (the minus half) and the holes, recess or groove go into the half the arrow points to (the plus half). Click {{ui:split.swapSides}} in the {{ui:split.title}} window to turn the plane round by 180° in place — the two halves swap roles without moving the cut. A dovetail swaps them by itself for a cut where the minus half has room for more of its grooves than the plus half, as on a part made thicker on one side of the cut, so every cut keeps its tongues.
+With {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} and {{ui:split.connectors.snaps}}, the pegs, lip, tongue or fins always stand on the half behind the cut plane's arrow (the minus half) and the holes, recess, groove or slot go into the half the arrow points to (the plus half). Click {{ui:split.swapSides}} in the {{ui:split.title}} window to turn the plane round by 180° in place — the two halves swap roles without moving the cut. A dovetail swaps them by itself for a cut where the minus half has room for more of its grooves than the plus half, as on a part made thicker on one side of the cut, so every cut keeps its tongues.
 
 More: [Splitting](chapter:solids-and-holes#splitting)
 
@@ -496,7 +496,7 @@ More: [Exporting](chapter:files-and-saving#exporting)
 
 ### My 3MF opens on one plate in the slicer. How do I get one plate for each piece?
 
-layerling's 3MF carries no plates of its own: Bambu Studio and OrcaSlicer read the plates from a 3MF only together with its project settings, and those would replace your own printer, filament and process profiles, so the export leaves them out. After opening the file press **Arrange** (A) in the slicer: pieces that take up most of the bed go one to a plate. Or choose {{ui:export.platesEach}} under {{ui:export.plates}} in the export: you get a ZIP with one 3MF per plate.
+layerling's 3MF carries no plates of its own: Bambu Studio and OrcaSlicer read the plates from a 3MF only together with its project settings, and those would replace your own printer, filament and process profiles, so the export leaves them out. After opening the file press **Arrange** (A) in the slicer: pieces that take up most of the bed go one to a plate. Or choose {{ui:export.platesEach}} under {{ui:export.plates}} in the export: you get a ZIP with one 3MF per plate, or with {{ui:export.saveToShared}} the single files in the server folder.
 
 More: [Exporting](chapter:files-and-saving#exporting)
 
