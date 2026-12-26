@@ -1,4 +1,4 @@
-import { twistedFaceSources } from "@/lib/editorMeshCore";
+import { twistedFaceCount } from "@/lib/editorMeshCore";
 import { exportColorKey } from "@/lib/exportColors";
 import { groupShowsPartColors, multicolorIsFromPaint } from "@/lib/groupColors";
 import { canPaintShape } from "@/lib/paint";
@@ -17,7 +17,7 @@ export function showsForeignPaint(shape: WorkplaneShape): boolean {
   if (!shape.paint?.length || !canPaintShape(shape)) return false;
   const own = exportColorKey(shape.color);
   let bandCount: number | null | undefined;
-  const bands = () => (bandCount === undefined ? (bandCount = twistedFaceSources(shape)?.length ?? null) : bandCount);
+  const bands = () => (bandCount === undefined ? (bandCount = twistedFaceCount(shape)) : bandCount);
   return shape.paint.some((stroke) => Boolean(stroke.color)
     && exportColorKey(stroke.color) !== own
     && (stroke.mode !== "faces" || !shape.importedMesh || stroke.faceCount === shape.importedMesh.triangleCount || stroke.faceCount === bands()));

@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { shapeText, textNeedsShaping } from "@/lib/arabicShaping";
 import { loadTextFonts } from "@/lib/textFonts";
-import { displayTextOf } from "@/lib/textGeometry";
+import { displayTextOf, textGlyphCharacters, textLayoutFont } from "@/lib/textGeometry";
+import type { WorkplaneShape } from "@/types/layerling";
 
 describe("audit gp35-12: UAX #9 bidi brackets, character classes, explicit controls and marks", () => {
   beforeAll(async () => {
@@ -31,13 +32,27 @@ describe("audit gp35-12: UAX #9 bidi brackets, character classes, explicit contr
     expect(shapeText("عربي 🇩🇪", () => false)).toBe("🇩🇪 يبرع");
     // Circled digits (ON) stay neutral rather than acting as EN.
     expect(shapeText("ab سلام ①", () => false)).toBe("ab مالس ①");
-    // Superscript digits remain EN.
+    // Superscript digits and vulgar fractions remain EN so a mixed number stays in one piece, whole number first.
     expect(shapeText("שלום 10²")).toBe("10² םולש");
+    expect(shapeText("עוגה 1½ כוס")).toBe("סוכ 1½ הגוע");
+    expect(shapeText("بيتزا 2½ كيلو", () => false)).toBe("وليك 2½ ازتيب");
+    expect(shapeText("שלום 1½ - 2½")).toBe("2½ - 1½ םולש");
   });
 
-  it("honours and strips explicit bidi embeddings, overrides, isolates, BOM, and LTR join controls", () => {
-    expect(shapeText("\u202eHello\u202c")).toBe("olleH");
-    expect(shapeText("שלום \u2066a!\u2069 b")).toBe("b a! םולש");
+  it("strips pasted bidi controls, BOM, and LTR join controls without breaking Latin letter spacing or kerning", () => {
+    expect(textNeedsShaping("\u202aHello\u202c")).toBe(false);
+    expect(shapeText("\u202aHello\u202c")).toBe("Hello");
+    expect(textNeedsShaping("\u2066Hello\u2069")).toBe(false);
+    expect(shapeText("\u2066Hello\u2069")).toBe("Hello");
+    const pastedLatin = {
+      id: "t1", name: "Text", kind: "text", color: "#333333", x: 0, z: 0, size: 40, width: 40, depth: 10, height: 3, rotation: 0,
+      text: "\u202aHello\u202c", font: "Sans", textSpacing: 20, textKerning: true,
+    } as WorkplaneShape;
+    const plainLatin = { ...pastedLatin, text: "Hello" } as WorkplaneShape;
+    expect(textGlyphCharacters(pastedLatin)?.map((entry) => entry.char)).toEqual(["H", "e", "l", "l", "o"]);
+    const pastedWidth = textLayoutFont(pastedLatin).generateShapes(displayTextOf(pastedLatin), 20).at(-1)!.getPoints().reduce((m, p) => Math.max(m, p.x), -Infinity);
+    const plainWidth = textLayoutFont(plainLatin).generateShapes(displayTextOf(plainLatin), 20).at(-1)!.getPoints().reduce((m, p) => Math.max(m, p.x), -Infinity);
+    expect(pastedWidth).toBeCloseTo(plainWidth, 6);
     expect(shapeText("\ufeffسلام", () => false)).toBe("مالس");
     expect(shapeText("\ufeff50%")).toBe("50%");
     expect(textNeedsShaping("\ufeff50%")).toBe(false);

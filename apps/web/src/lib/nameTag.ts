@@ -73,24 +73,22 @@ function layoutMeasures(shape: WorkplaneShape) {
   if (cached) return cached;
   // The spacing between the letters (#594) is part of the line, so it is part of its measure.
   const font = textLayoutFont(shape);
-  // A name on two lines (Discussion #2604) is measured as its two lines stand, one above the other.
+  // A name on two lines (Discussion #2604) is measured as its two lines stand, one above the other;
+  // vertical text (#981) is measured stacked as straightTextShapes draws it (shaped once, not twice).
   const twoLines = Boolean(textTwoLinesOf(shape));
-  const extent = (words: string) => {
-    const box = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
-    // Vertical text (#981) is measured stacked, as it is drawn.
-    (twoLines ? straightTextShapes(shape, LAYOUT_SIZE) : shape.textVertical ? straightTextShapes({ ...shape, text: words }, LAYOUT_SIZE) : font.generateShapes(words, LAYOUT_SIZE)).forEach((glyph) => {
-      const sampled = glyph.extractPoints(curveSegmentsOf(fontName));
-      [sampled.shape, ...sampled.holes].forEach((points) => points.forEach((point) => {
-        box.minX = Math.min(box.minX, point.x);
-        box.maxX = Math.max(box.maxX, point.x);
-        box.minY = Math.min(box.minY, point.y);
-        box.maxY = Math.max(box.maxY, point.y);
-      }));
-    });
-    return box;
-  };
-  // Arabic is measured as it is drawn: shaped and turned round (#294).
-  const line = extent(displayTextOf(shape));
+  const line = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+  const lineShapes = twoLines || shape.textVertical
+    ? straightTextShapes(shape, LAYOUT_SIZE)
+    : font.generateShapes(displayTextOf(shape), LAYOUT_SIZE);
+  lineShapes.forEach((glyph) => {
+    const sampled = glyph.extractPoints(curveSegmentsOf(fontName));
+    [sampled.shape, ...sampled.holes].forEach((points) => points.forEach((point) => {
+      line.minX = Math.min(line.minX, point.x);
+      line.maxX = Math.max(line.maxX, point.x);
+      line.minY = Math.min(line.minY, point.y);
+      line.maxY = Math.max(line.maxY, point.y);
+    }));
+  });
   // A capital is measured without spacing: it is one letter.
   const capital = ((words: string) => {
     const box = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };

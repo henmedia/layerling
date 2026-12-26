@@ -85,22 +85,34 @@ describe("Audit gp35-12: extreme custom-font coordinates and GSUB bounds/wrap", 
     }
   });
 
-  it("keeps curved text free of NaN when a custom glyph overflows Float32", () => {
+  it("keeps curved text free of NaN when checkedTypefaceData clamps extreme coordinates", () => {
     registerCustomFont({ id: HUGE_FONT_ID, name: "Huge", data: hugeFontData(1e160) }, true);
     const curvedOnly = textShape({ text: "A", textCurved: true, textArcTight: true, textRadius: 30, textSize: 10 });
-    expect(buildCurvedText(curvedOnly)).toBeNull();
+    const onlyGeom = buildCurvedText(curvedOnly);
+    expect(onlyGeom).not.toBeNull();
+    const onlyArr = onlyGeom!.getAttribute("position").array;
+    for (let i = 0; i < onlyArr.length; i += 1) expect(Number.isFinite(onlyArr[i])).toBe(true);
+    onlyGeom!.dispose();
     const footprint = curvedTextFootprint(curvedOnly);
     expect(Number.isFinite(footprint.width) && Number.isFinite(footprint.depth)).toBe(true);
     const centre = curvedTextCircleCentre(curvedOnly);
     expect(Number.isFinite(centre.x) && Number.isFinite(centre.z)).toBe(true);
 
-    // Mixed valid + extreme glyph: drops only the non-finite piece and keeps valid geometry finite.
     const curvedMixed = textShape({ text: "HA", textCurved: true, textArcTight: true, textRadius: 30, textSize: 10 });
     const geom = buildCurvedText(curvedMixed);
     expect(geom).not.toBeNull();
     const arr = geom!.getAttribute("position").array;
     for (let i = 0; i < arr.length; i += 1) expect(Number.isFinite(arr[i])).toBe(true);
     geom!.dispose();
+
+    // Ordinary fonts are returned unchanged (same reference, no clamping).
+    const normalRaw = {
+      resolution: 1000,
+      boundingBox: { xMin: 0, yMin: 0, xMax: 1000, yMax: 1000 },
+      underlineThickness: 50,
+      glyphs: { H: { ha: 600, x_min: 0, x_max: 600, o: "m 0 0 l 0 700 l 500 700 l 500 0" } },
+    };
+    expect(checkedTypefaceData(normalRaw, "normal")).toBe(normalRaw);
   });
 
   it("wraps OpenType GSUB SingleSubst Format 1 deltaGlyphId modulo 65536 and caps corrupt Coverage Format 2 ranges", () => {

@@ -84,8 +84,8 @@ const LAM = "ل";
 const ZERO_WIDTH_JOINER = "‍";
 const ZERO_WIDTH_NON_JOINER = "‌";
 
-/** Scripts written right to left: Hebrew, Arabic and its extensions, Syriac, Thaana, the presentation forms, and explicit bidi controls. */
-const RTL = /[\u0590-\u05ff\u0600-\u06ff\u0700-\u074f\u0750-\u077f\u0780-\u07bf\u08a0-\u08ff\ufb1d-\ufdff\ufe70-\ufefc\u200f\u202a-\u202e\u2066-\u2069]/u;
+/** Scripts written right to left: Hebrew, Arabic and its extensions, Syriac, Thaana, and the presentation forms. */
+const RTL = /[\u0590-\u05ff\u0600-\u06ff\u0700-\u074f\u0750-\u077f\u0780-\u07bf\u08a0-\u08ff\ufb1d-\ufdff\ufe70-\ufefc\u200f]/u;
 const MARK = /^[\p{Mn}\p{Me}]$/u;
 /** Invisible marks that only steer joining or the order of a line: they are not drawn. */
 const DIRECTION_MARK = /[\u061c\u200c-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;
@@ -117,12 +117,11 @@ export function textNeedsShaping(text: string) {
 /**
  * What a character is to the order of a line, by the classes of the Unicode Bidirectional Algorithm (UAX #9).
  */
-type Bidi =
-  | "L" | "R" | "AL" | "EN" | "AN" | "ES" | "ET" | "CS" | "NSM" | "BN" | "S" | "WS" | "ON"
-  | "LRE" | "RLE" | "PDF" | "LRO" | "RLO" | "LRI" | "RLI" | "FSI" | "PDI";
+type Bidi = "L" | "R" | "AL" | "EN" | "AN" | "ES" | "ET" | "CS" | "NSM" | "BN" | "S" | "WS" | "ON";
 
 const ARABIC_NUMBER = /[\u0600-\u0605\u0660-\u0669\u066b\u066c\u06dd\u0890\u0891\u08e2]/;
-const EUROPEAN_NUMBER = /[0-9\u06f0-\u06f9\u00b2\u00b3\u00b9\u2070\u2074-\u2079\u2080-\u2089\u2488-\u249b\uff10-\uff19]/;
+// Superscripts and vulgar fractions stay EN so mixed numbers like "1½" keep their order as in 1.214.0.
+const EUROPEAN_NUMBER = /[0-9\u06f0-\u06f9\u00b2\u00b3\u00b9\u00bc-\u00be\u2070\u2074-\u2079\u2080-\u2089\u2150-\u215f\u2189\u2488-\u249b\uff10-\uff19]/;
 const EUROPEAN_SEPARATOR = /[+\-\u2212\u207a\u207b\u208a\u208b\ufe62\ufe63\uff0b\uff0d]/;
 const NUMBER_TERMINATOR = /[#$%\u00a2-\u00a5\u00b0\u00b1\u058f\u0609\u060a\u066a\u09f2\u09f3\u0af1\u0bf9\u0e3f\u17db\u2030-\u2034\u20a0-\u20cf\u212e\u2213\ufe5f\ufe69\ufe6a\uff03-\uff05\uffe0\uffe1\uffe5\uffe6]/;
 const COMMON_SEPARATOR = /[.,:/\u00a0\u060c\u202f\u2044\ufe50\ufe52\ufe55\uff0c\uff0e\uff0f\uff1a]/;
@@ -134,16 +133,7 @@ function bidiClass(char: string): Bidi {
   if (char === "\u200e") return "L";
   if (char === "\u200f") return "R";
   if (char === "\u061c") return "AL";
-  if (char === "\u202a") return "LRE";
-  if (char === "\u202b") return "RLE";
-  if (char === "\u202c") return "PDF";
-  if (char === "\u202d") return "LRO";
-  if (char === "\u202e") return "RLO";
-  if (char === "\u2066") return "LRI";
-  if (char === "\u2067") return "RLI";
-  if (char === "\u2068") return "FSI";
-  if (char === "\u2069") return "PDI";
-  if (char === "\ufeff" || char === "\u200c" || char === "\u200d") return "BN";
+  if (FORMAT_NO_MARK_ATTACH.test(char)) return "BN";
   if (char === "\t") return "S";
   if (MARK.test(char)) return "NSM";
   if (ARABIC_NUMBER.test(char)) return "AN";
@@ -158,188 +148,34 @@ function bidiClass(char: string): Bidi {
   return LETTER_OR_DIGIT.test(char) || REGIONAL_INDICATOR.test(char) ? "L" : "ON";
 }
 
-const X9_REMOVED = new Set<Bidi>(["LRE", "RLE", "LRO", "RLO", "PDF", "BN"]);
-const ISOLATE_INIT = new Set<Bidi>(["LRI", "RLI", "FSI"]);
-const NEUTRAL_OR_ISOLATE = new Set<Bidi>(["S", "WS", "ON", "LRI", "RLI", "FSI", "PDI"]);
-const L1_RESET = new Set<Bidi>(["WS", "LRI", "RLI", "FSI", "PDI", "LRE", "RLE", "LRO", "RLO", "PDF", "BN"]);
-const MAX_BIDI_DEPTH = 125;
-
-/** First strong direction (P2/P3) in `classes[start..end)`, skipping isolate spans. */
-function paragraphLevel(classes: readonly Bidi[], start: number, end: number): number {
-  let depth = 0;
-  for (let index = start; index < end; index += 1) {
-    const type = classes[index];
-    if (ISOLATE_INIT.has(type)) depth += 1;
-    else if (type === "PDI") {
-      if (depth > 0) depth -= 1;
-    } else if (depth === 0) {
-      if (type === "L") return 0;
-      if (type === "R" || type === "AL") return 1;
-    }
-  }
-  return 0;
-}
-
 /**
- * The resolved level of each character of one line, by the Unicode Bidirectional Algorithm (UAX #9: P2–P3, X1–X10,
+ * The resolved level of each character of one line, by the Unicode Bidirectional Algorithm (UAX #9: P2–P3,
  * W1–W7, N0–N2, I1–I2, L1). Even levels read left to right, odd levels right to left.
  */
 function bidiLevels(classes: readonly Bidi[], chars: readonly string[]): number[] {
   const count = classes.length;
-  const base = paragraphLevel(classes, 0, count);
+  const first = classes.find((type) => type === "L" || type === "R" || type === "AL");
+  const base = first === "R" || first === "AL" ? 1 : 0;
   const levels = new Array<number>(count).fill(base);
   const types: Bidi[] = [...classes];
-
-  // X1–X8: explicit embeddings, overrides and isolates.
-  const stack: Array<{ level: number; override: "N" | "L" | "R"; isolate: boolean }> = [{ level: base, override: "N", isolate: false }];
-  let overflowIsolate = 0;
-  let overflowEmbedding = 0;
-  let validIsolate = 0;
+  const seq: number[] = [];
   for (let index = 0; index < count; index += 1) {
-    const type = classes[index];
-    const top = stack[stack.length - 1];
-    if (type === "LRE" || type === "RLE" || type === "LRO" || type === "RLO" || ISOLATE_INIT.has(type)) {
-      const isIsolate = ISOLATE_INIT.has(type);
-      if (isIsolate) {
-        levels[index] = top.level;
-        if (top.override !== "N") types[index] = top.override;
-      }
-      let isRtl: boolean;
-      if (type === "FSI") {
-        let depth = 0;
-        let pdi = count;
-        for (let scan = index + 1; scan < count; scan += 1) {
-          if (ISOLATE_INIT.has(classes[scan])) depth += 1;
-          else if (classes[scan] === "PDI") {
-            if (depth === 0) {
-              pdi = scan;
-              break;
-            }
-            depth -= 1;
-          }
-        }
-        isRtl = paragraphLevel(classes, index + 1, pdi) === 1;
-      } else {
-        isRtl = type === "RLE" || type === "RLO" || type === "RLI";
-      }
-      const nextLevel = isRtl ? (top.level + 1) | 1 : (top.level + 2) & ~1;
-      if (nextLevel <= MAX_BIDI_DEPTH && overflowIsolate === 0 && overflowEmbedding === 0) {
-        if (isIsolate) validIsolate += 1;
-        stack.push({ level: nextLevel, override: type === "LRO" ? "L" : type === "RLO" ? "R" : "N", isolate: isIsolate });
-        if (!isIsolate) levels[index] = nextLevel;
-      } else {
-        if (isIsolate) overflowIsolate += 1;
-        else if (overflowIsolate === 0) overflowEmbedding += 1;
-        if (!isIsolate) levels[index] = top.level;
-      }
-    } else if (type === "PDI") {
-      if (overflowIsolate > 0) overflowIsolate -= 1;
-      else if (validIsolate > 0) {
-        overflowEmbedding = 0;
-        while (!stack[stack.length - 1].isolate) stack.pop();
-        stack.pop();
-        validIsolate -= 1;
-      }
-      const current = stack[stack.length - 1];
-      levels[index] = current.level;
-      if (current.override !== "N") types[index] = current.override;
-    } else if (type === "PDF") {
-      levels[index] = top.level;
-      if (overflowIsolate === 0) {
-        if (overflowEmbedding > 0) overflowEmbedding -= 1;
-        else if (!top.isolate && stack.length >= 2) stack.pop();
-      }
-    } else {
-      levels[index] = top.level;
-      if (top.override !== "N" && type !== "BN") types[index] = top.override;
-    }
+    if (classes[index] !== "BN") seq.push(index);
   }
-
-  // X9–X10: level runs and isolating run sequences.
-  const runs: number[][] = [];
-  let currentRun: number[] = [];
-  for (let index = 0; index < count; index += 1) {
-    if (X9_REMOVED.has(classes[index])) continue;
-    if (!currentRun.length || levels[index] === levels[currentRun[currentRun.length - 1]]) {
-      currentRun.push(index);
-    } else {
-      runs.push(currentRun);
-      currentRun = [index];
-    }
-  }
-  if (currentRun.length) runs.push(currentRun);
-
-  const runOf = new Map<number, number>();
-  runs.forEach((run, runIndex) => run.forEach((index) => runOf.set(index, runIndex)));
-  const nextRun = new Map<number, number>();
-  const prevRun = new Set<number>();
-  runs.forEach((run, runIndex) => {
-    const last = run[run.length - 1];
-    if (!ISOLATE_INIT.has(classes[last])) return;
-    const level = levels[last];
-    let depth = 1;
-    for (let scan = last + 1; scan < count; scan += 1) {
-      if (ISOLATE_INIT.has(classes[scan])) depth += 1;
-      else if (classes[scan] === "PDI") {
-        depth -= 1;
-        if (depth === 0) {
-          const target = runOf.get(scan);
-          if (target !== undefined && levels[scan] === level) {
-            nextRun.set(runIndex, target);
-            prevRun.add(target);
-          }
-          break;
-        }
-      }
-    }
-  });
-
-  const strongForNeutral = (type: Bidi): "L" | "R" | null => (type === "L" ? "L" : type === "R" || type === "EN" || type === "AN" ? "R" : null);
-
-  for (let runIndex = 0; runIndex < runs.length; runIndex += 1) {
-    if (prevRun.has(runIndex)) continue;
-    const seq: number[] = [];
-    for (let cursor: number | undefined = runIndex; cursor !== undefined; cursor = nextRun.get(cursor)) {
-      seq.push(...runs[cursor]);
-    }
-    const len = seq.length;
-    const level = levels[seq[0]];
-    const embed: "L" | "R" = level % 2 === 1 ? "R" : "L";
+  const len = seq.length;
+  if (len > 0) {
+    const embed: "L" | "R" = base === 1 ? "R" : "L";
     const opposite: "L" | "R" = embed === "R" ? "L" : "R";
+    const strongForNeutral = (type: Bidi): "L" | "R" | null => (type === "L" ? "L" : type === "R" || type === "EN" || type === "AN" ? "R" : null);
 
-    let prevLevel = base;
-    for (let scan = seq[0] - 1; scan >= 0; scan -= 1) {
-      if (!X9_REMOVED.has(classes[scan])) {
-        prevLevel = levels[scan];
-        break;
-      }
-    }
-    const sos: "L" | "R" = Math.max(level, prevLevel) % 2 === 1 ? "R" : "L";
-
-    const lastIdx = seq[len - 1];
-    let nextLevel = base;
-    if (!(ISOLATE_INIT.has(classes[lastIdx]) && !nextRun.has(runOf.get(lastIdx)!))) {
-      for (let scan = lastIdx + 1; scan < count; scan += 1) {
-        if (!X9_REMOVED.has(classes[scan])) {
-          nextLevel = levels[scan];
-          break;
-        }
-      }
-    }
-    const eos: "L" | "R" = Math.max(level, nextLevel) % 2 === 1 ? "R" : "L";
-
-    // W1: non-spacing marks take the type of the preceding character (or ON after an isolate control).
+    // W1: non-spacing marks take the type of the preceding character.
     for (let k = 0; k < len; k += 1) {
       const idx = seq[k];
       if (types[idx] !== "NSM") continue;
-      if (k === 0) types[idx] = sos;
-      else {
-        const prev = types[seq[k - 1]];
-        types[idx] = ISOLATE_INIT.has(prev) || prev === "PDI" ? "ON" : prev;
-      }
+      types[idx] = k === 0 ? embed : types[seq[k - 1]];
     }
     // W2: a digit after an Arabic letter counts as an Arabic one.
-    let strong: Bidi = sos;
+    let strong: Bidi = embed;
     for (let k = 0; k < len; k += 1) {
       const idx = seq[k];
       if (types[idx] === "L" || types[idx] === "R" || types[idx] === "AL") strong = types[idx];
@@ -373,7 +209,7 @@ function bidiLevels(classes: readonly Bidi[], chars: readonly string[]): number[
       if (t === "ES" || t === "ET" || t === "CS") types[seq[k]] = "ON";
     }
     // W7: a European number after a left-to-right letter is part of that text.
-    strong = sos;
+    strong = embed;
     for (let k = 0; k < len; k += 1) {
       const idx = seq[k];
       if (types[idx] === "L" || types[idx] === "R") strong = types[idx];
@@ -416,7 +252,7 @@ function bidiLevels(classes: readonly Bidi[], chars: readonly string[]): number[
       if (hasEmbed) {
         resolved = embed;
       } else if (hasOpposite) {
-        let context: "L" | "R" = sos;
+        let context: "L" | "R" = embed;
         for (let k = openPos - 1; k >= 0; k -= 1) {
           const s = strongForNeutral(types[seq[k]]);
           if (s) {
@@ -434,13 +270,14 @@ function bidiLevels(classes: readonly Bidi[], chars: readonly string[]): number[
         }
       }
     }
-    // N1, N2: neutrals and isolates between two stretches of one direction take it, else the embedding direction.
+    // N1, N2: neutrals between two stretches of one direction take it, else the paragraph direction.
     for (let k = 0; k < len; k += 1) {
-      if (!NEUTRAL_OR_ISOLATE.has(types[seq[k]])) continue;
+      const t = types[seq[k]];
+      if (t !== "S" && t !== "WS" && t !== "ON") continue;
       let end = k;
-      while (end < len && NEUTRAL_OR_ISOLATE.has(types[seq[end]])) end += 1;
-      const before = k > 0 ? strongForNeutral(types[seq[k - 1]]) : sos;
-      const after = end < len ? strongForNeutral(types[seq[end]]) : eos;
+      while (end < len && (types[seq[end]] === "S" || types[seq[end]] === "WS" || types[seq[end]] === "ON")) end += 1;
+      const before = k > 0 ? strongForNeutral(types[seq[k - 1]]) : embed;
+      const after = end < len ? strongForNeutral(types[seq[end]]) : embed;
       const resolved = before === after && before ? before : embed;
       for (let j = k; j < end; j += 1) types[seq[j]] = resolved;
       k = end - 1;
@@ -449,20 +286,20 @@ function bidiLevels(classes: readonly Bidi[], chars: readonly string[]): number[
     for (let k = 0; k < len; k += 1) {
       const idx = seq[k];
       const t = types[idx];
-      if (level % 2 === 0) {
-        levels[idx] = t === "R" ? level + 1 : t === "EN" || t === "AN" ? level + 2 : level;
+      if (base === 0) {
+        levels[idx] = t === "R" ? 1 : t === "EN" || t === "AN" ? 2 : 0;
       } else {
-        levels[idx] = t === "L" || t === "EN" || t === "AN" ? level + 1 : level;
+        levels[idx] = t === "L" || t === "EN" || t === "AN" ? 2 : 1;
       }
     }
   }
 
   // L1: trailing whitespace and segment separators reset to the line's base level.
-  for (let index = count - 1; index >= 0 && L1_RESET.has(classes[index]); index -= 1) levels[index] = base;
+  for (let index = count - 1; index >= 0 && (classes[index] === "WS" || classes[index] === "BN"); index -= 1) levels[index] = base;
   for (let index = 0; index < count; index += 1) {
     if (classes[index] !== "S") continue;
     levels[index] = base;
-    for (let back = index - 1; back >= 0 && L1_RESET.has(classes[back]); back -= 1) levels[back] = base;
+    for (let back = index - 1; back >= 0 && (classes[back] === "WS" || classes[back] === "BN"); back -= 1) levels[back] = base;
   }
   return levels;
 }
@@ -538,7 +375,7 @@ export function shapeText(text: string, hasGlyph: (char: string) => boolean = ()
   // L2: from the highest level down to the lowest odd level, every stretch at that level or above is turned round.
   const classes = shaped.map((entry) => entry.bidi);
   const levels = bidiLevels(classes, shaped.map((entry) => entry.char));
-  const order = shaped.map((_, index) => index).filter((index) => !X9_REMOVED.has(classes[index]));
+  const order = shaped.map((_, index) => index).filter((index) => classes[index] !== "BN");
   let maxLevel = 0;
   let minOdd = Infinity;
   for (const index of order) {
