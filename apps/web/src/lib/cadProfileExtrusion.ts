@@ -1679,7 +1679,7 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
  * same one transformMesh gives the display mesh: turned about the centre,
  * standing on the shape's elevation.
  */
-function profileTransformForShape(shape: WorkplaneShape, local?: THREE.Matrix4) {
+export function profileTransformForShape(shape: WorkplaneShape, local?: THREE.Matrix4) {
   const centerY = shape.height / 2;
   const matrix = new THREE.Matrix4()
     .makeTranslation(shape.x, (shape.elevation ?? 0) + centerY, shape.z)

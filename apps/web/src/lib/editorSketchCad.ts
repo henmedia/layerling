@@ -17,6 +17,7 @@ import { silhouetteSketchProfile } from "@/lib/sketchCadProfile";
 import { cubicPoint } from "@/lib/sketchPaths";
 import { solidSketchProfile } from "@/lib/sketchConstruction";
 import { sweepPlan, type SweepProblem } from "@/lib/cadSketchSweep";
+import type { CableCut } from "@/lib/tagCableOffset";
 import type { MessageKey } from "@/lib/messages.en";
 import { SKETCH_LOFT_FAILED, SKETCH_LOFT_HOLES, SKETCH_LOFT_OUTLINES, SKETCH_LOFT_STROKE_UNSUPPORTED, type SketchLoftSection } from "@/lib/cadSketchLoft";
 import { filledGrowPockets, steppedEdgeWall, strokeEdgeChamfer, strokedSketchProfile } from "@/lib/sketchStroke";
@@ -325,6 +326,14 @@ export async function cadShapeFromSketchProfile(profile: SketchProfile, height: 
   if (!shape) throw new Error(t("sketch.solidEmpty"));
   // Built in the sketch's own coordinates, not baked where a body stands: no pose to keep.
   return withExtrudeDeformsKept({ ...shape, sketchProfile: cloneSketchProfile(profile), sketchOperation: "extrude" as const, sketchPose: undefined }, existing);
+}
+
+/** The offset body of a name tag with a cable channel (tagCableOffset.ts): its outline pulled up, the channel cut along it. No sketch to edit. */
+export async function cadShapeFromCableTag(profile: SketchProfile, height: number, cable: { cut: CableCut; bounds: { minX: number; maxX: number; minZ: number; maxZ: number } }): Promise<WorkplaneShape | null> {
+  const response = await requestSketchCad({ type: "build", profile: cloneSketchProfile(profile), height, cable });
+  if (response.type === "error") throw new Error(response.message);
+  const stand = canonicalizeShape({ id: createLocalId("cable-tag"), name: "Mesh", kind: "mesh" as const, color: "#d41721", x: 0, z: 0, size: 1, width: 1, depth: 1, height, rotation: 0 });
+  return shapeFromCadMesh(stand, response.positions, response.normals, response.indices, response.brep, response.deflection ?? SKETCH_CAD_DEFLECTION, { x: false, y: false, z: false });
 }
 
 /**

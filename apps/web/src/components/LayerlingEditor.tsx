@@ -46,7 +46,7 @@ import { clearPendingHistoryMeshRelief } from "@/lib/historyMeshRelief";
 import { clearDecodedImagePlates, forgetGroupDisplayMeshes } from "@/components/workplane/viewportShapeObjects";
 import { coloredGroupAsPaintedBody, lostItsColors, meshExportFileInColors as meshExportFileOffThread, movesEveryFace, readyForGroupColors, separateMeshPartsInColors as separateMeshParts, splitShapesByPlaneInColors as splitShapesByPlaneOffThread, withGroupColorBack, withGroupColorsAsPaint, withPaintedColorBack, withPaintSince } from "@/components/workplane/groupColorsAsPaint";
 import { DEFAULT_THREAD_PROFILE, defaultThreadHeadHeight, normalizeThreadHeadHeight, threadHeadHeightAfter, type ThreadSettings, threadCollarFields, threadCollarSettings, threadGripFields, threadGripSettings, threadDriveFields, threadDriveSettings, threadDriveSizeAfter, threadNaturalFootprint, threadNaturalHeight, threadSettings, threadStandardSize } from "@/lib/threadGeometry";
-import { offsetThroughOutlines } from "@/lib/outlineOffset";
+import { holdsCutCable, offsetThroughOutlines } from "@/lib/outlineOffset";
 import { denseBodyMessage, MeshTooDenseError } from "@/lib/meshTooDense";
 import { curvedTextCentredOn, curvedTextCircleCentre, curvedTextPatch, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_SPACING, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_SPACING, textPathAsDrawn, textPathMiddle } from "@/lib/textGeometry";
 import { textPathFromParams, textPathFromSketch, textPathSketch } from "@/lib/textPath";
@@ -254,7 +254,7 @@ import { simpleModeKeepsTool } from "@/lib/simpleMode";
 import { useSimpleMode } from "@/lib/useSimpleMode";
 import { useFooterRoom } from "@/lib/useFooterRoom";
 import { meshSimplifySourcePositions, simplifiedWithoutItsPaint } from "@/lib/simplifiedMeshShape";
-import { CAD_MODIFIER_MAX_SHARP_ANGLE, CAD_WORKER_RESTARTED_MESSAGE, CAD_MODIFIER_REQUEST_TIMEOUT_MS, CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT, cadModifierPrepareTimeoutMs, cadModifierShellTimeoutMs, cadModifierTimeoutMessage, cadModifierSizeRefusal, cadModifierUserErrorMessage, cadModifierWorkerFailureMessage, cadModifierCandidateEdge, cadModifierPresetValues, cadModifierPreviewKey, cadPreviewSettings, cadPreviewStillWanted, defaultCadModifierTangentChain, rescueSharpAngleForEdges, selectableCadModifierEdge, type CadModifierRequestPhase } from "@/lib/cadModifierRuntime";
+import { CAD_MODIFIER_MAX_SHARP_ANGLE, CAD_WORKER_RESTARTED_MESSAGE, CAD_MODIFIER_REQUEST_TIMEOUT_MS, CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT, cadModifierPrepareTimeoutMs, CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS, cadModifierShellTimeoutMs, cadModifierTimeoutMessage, cadModifierSizeRefusal, cadModifierUserErrorMessage, cadModifierWorkerFailureMessage, cadModifierCandidateEdge, cadModifierPresetValues, cadModifierPreviewKey, cadPreviewSettings, cadPreviewStillWanted, defaultCadModifierTangentChain, rescueSharpAngleForEdges, selectableCadModifierEdge, type CadModifierRequestPhase } from "@/lib/cadModifierRuntime";
 import { cadFaceWall, toggledFaces } from "@/lib/cadFaceWall";
 import { isThinFace, thinFacesWith } from "@/lib/cadThinFaces";
 import { createCadPreviewQueue } from "@/lib/cadPreviewQueue";
@@ -12676,7 +12676,7 @@ export function LayerlingEditor({
    */
   // `watched` is the body in the scene the result replaces; it is the shape
   // itself, except when a resized hollow body is hollowed again from its state before.
-  const shellShapeExact = useCallback(async (shape: WorkplaneShape, thickness: number, openings: ShellOpenings, edges: ShellEdges = "round", watched: WorkplaneShape | null = shape, offset?: { shrink: boolean; sideways?: boolean }, extras: { stack?: number; stackFoot?: ShellStackFoot | null; grid?: ShellGrid | null; dividers?: ShellDividers | null; shelf?: { width: number; height: number; slope?: boolean; count?: number; spacing?: number }; floor?: number | null; outward?: boolean; wanted?: AbortSignal } = {}) => {
+  const shellShapeExact = useCallback(async (shape: WorkplaneShape, thickness: number, openings: ShellOpenings, edges: ShellEdges = "round", watched: WorkplaneShape | null = shape, offset?: { shrink: boolean; sideways?: boolean; limitMs?: number }, extras: { stack?: number; stackFoot?: ShellStackFoot | null; grid?: ShellGrid | null; dividers?: ShellDividers | null; shelf?: { width: number; height: number; slope?: boolean; count?: number; spacing?: number }; floor?: number | null; outward?: boolean; wanted?: AbortSignal } = {}) => {
     // The wall outward (Discussion #2753): nothing of a box goes with it.
     const outward = !offset && extras.outward === true;
     const stack = outward ? 0 : extras.stack ?? 0;
@@ -12756,7 +12756,7 @@ export function LayerlingEditor({
       ...(offset?.sideways ? { offsetSideways: true } : {}),
       minDeflection: shape.cadMeshDeflection,
       sessionId: response.requestId,
-    }, [], cadModifierShellTimeoutMs(prepareTimeoutMs));
+    }, [], offset?.limitMs ?? cadModifierShellTimeoutMs(prepareTimeoutMs));
     const previewResponse = await asked.catch(async (error: unknown) => {
       // "Too thick" too: on such a mesh the kernel often manages a hair-thin wall and nothing more.
       // For a body the kernel has exactly it is a real answer: a thinner wall comes out exact.
@@ -12948,16 +12948,30 @@ export function LayerlingEditor({
       if (!meshed) throw new Error(t("offset.errorFailed"));
       return finished(meshed, true);
     }
+    // A name tag with a cable channel: the kernel goes first as for any body, but it stands still on most of them. So the
+    // way through the outline and the channel's section is worked out before, and the kernel then only gets a while.
+    const cableTag = !sideways && holdsCutCable(source)
+      ? await offsetThroughOutlines(source, distance, shrink, edges, joinOutlineParts, { keepPaint: copyRole !== "hole", cable: true }).catch(() => null)
+      : null;
     try {
-      return finished(await shellShape(source, distance, "none", edges, target, { shrink, sideways }), false);
+      return finished(await shellShape(source, distance, "none", edges, target, { shrink, sideways, ...(cableTag ? { limitMs: CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS } : {}) }), false);
     } catch (error) {
       const tooDense = error instanceof MeshTooDenseError;
-      const cannot = error instanceof Error && (error.message.includes("This body cannot be grown or shrunk by this distance") || error.message.includes("Timed out waiting for the CAD worker"));
+      const cannot = error instanceof Error && (error.message.includes("This body cannot be grown or shrunk by this distance") || error.message.includes("Timed out waiting for the CAD worker") || (cableTag !== null && error.message.includes("memory fault and reset")));
       if (!cannot && !tooDense) throw error;
+      // A group with a cable tag in it that the kernel refuses has come out of the mesh way so far and still does; only where
+      // that gives nothing, or the kernel gave no answer, its outlines are taken.
+      if (cableTag && offersMeshOffset(source) && error.message.includes("This body cannot be grown or shrunk by this distance")) {
+        const meshed = await meshOffset().catch((reason: unknown) => {
+          if (reason instanceof MeshTooDenseError) return null;
+          throw reason;
+        });
+        if (meshed) return finished(meshed, true);
+      }
       // Some letters stop the kernel's offset (Discussion #1037); a text is then offset through its outlines, and so is any
       // other flat body or group of them. A lettering the kernel does not finish in time, or that has too many pieces
       // for it, goes the same way (Facebook group, 25.12.2026).
-      const asOutline = await offsetThroughOutlines(source, distance, shrink, edges, joinOutlineParts, { sideways, keepPaint: copyRole !== "hole" });
+      const asOutline = await offsetThroughOutlines(source, distance, shrink, edges, joinOutlineParts, { sideways, keepPaint: copyRole !== "hole" }) ?? cableTag;
       if (asOutline) {
         // The kernel may have run for up to a minute first: the body or project may have changed meanwhile (round 35).
         const current = shapesRef.current.find((candidate) => candidate.id === target.id);

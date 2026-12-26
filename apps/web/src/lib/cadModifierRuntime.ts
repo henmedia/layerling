@@ -372,6 +372,12 @@ export function cadModifierShellTimeoutMs(prepareTimeoutMs: number): number {
   return Math.min(CAD_MODIFIER_SHELL_MAX_TIMEOUT_MS, Math.max(CAD_MODIFIER_SHELL_MIN_TIMEOUT_MS, Math.ceil(prepared * CAD_MODIFIER_SHELL_TIMEOUT_FACTOR)));
 }
 
+/**
+ * How long the kernel may offset a name tag with a cable channel whose offset is ready another way (tagCableOffset.ts):
+ * those it can do took it 0.8 to 2.7 s on a busy fast PC, on the others it often never came to an end.
+ */
+export const CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS = 20_000;
+
 export function cadModifierPrepareTimeoutMs(meshTriangleCount: number, exactPartCount = 0, exactSegmentCount = 0): number {
   if (Number.isFinite(exactPartCount) && exactPartCount > 0) {
     const segments = Number.isFinite(exactSegmentCount) && exactSegmentCount > 0 ? Math.ceil(exactSegmentCount) : 0;
