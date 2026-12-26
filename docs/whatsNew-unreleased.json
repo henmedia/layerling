@@ -117,6 +117,11 @@
     },
     "guide": {
       "section": "profileBar"
+    },
+    "image": {
+      "file": "slot-insert.jpg",
+      "width": 1200,
+      "height": 896
     }
   }
 ]
