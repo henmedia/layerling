@@ -289,7 +289,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["shapedCylinder", "egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "gratingPlatform", "brick", "braille", "profileBar"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["shapedCylinder", "egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "gratingPlatform", "brick", "braille", "profileBar", "corrugatedSheet"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -1536,6 +1536,9 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.profileBarSlot === b.profileBarSlot &&
     a.profileBarBore === b.profileBarBore &&
     a.profileBarClearance === b.profileBarClearance &&
+    a.corrugatedType === b.corrugatedType &&
+    a.corrugatedThickness === b.corrugatedThickness &&
+    a.corrugatedPitch === b.corrugatedPitch &&
     a.pipeClampDiameter === b.pipeClampDiameter &&
     a.pipeClampPlay === b.pipeClampPlay &&
     a.pipeClampWall === b.pipeClampWall &&

@@ -32,7 +32,7 @@ What the library offers:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, also along a circular arc or a curve of your own, {{ui:shape.braille}}, the {{ui:shape.nameTag}}, the {{ui:shape.iconTag}} and the {{ui:shape.qrCode}}. More in [Text](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, the {{ui:shape.knurl}} for grips, {{ui:shape.patties}}, a plate with a pattern for stencils and stamps, and the {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** the {{ui:shape.ruler}}, which is only a measuring tool and never shows up in an export.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in nine styles for windows, doors, roofs and signs), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} and {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in nine styles for windows, doors, roofs and signs), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} and {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** clamping bricks of the common stud system in every size: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, slopes, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}}, and large and mini bricks.
 
 You get a triangle in two ways: the {{ui:shape.polygon}} with three sides is an isosceles triangle, the "Roof" of Tinkercad, and the {{ui:shape.wedge}} is a right triangle. Both are true triangular prisms. For a triangular hole, copy the shape, make the copy smaller, mark it as a hole and line it up with {{ui:editor.tool.centerOnWorkplane}} or {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centres a three-sided {{ui:shape.polygon}} on its own geometric centre rather than its bounding box, while {{ui:editor.tool.centerOnWorkplane}} and {{ui:shape.wedge}} use the bounding box, the smallest box that encloses the shape, so a halved square still counts as a whole square. The command search ([[Ctrl]]+[[K]]) also finds both shapes under "triangle", and the polygon under "roof". The wedge's properties also show {{ui:prop.wedgeAngle}}, the angle of its slope to the plate. Type an angle and the height changes to match at the same width, which is handy for setting a face workplane at an angle.
@@ -544,6 +544,18 @@ Halves and shells stand side by side, ready to print; {{ui:inspector.separatePar
 Every profile is an exact body: you can fillet and chamfer its edges, and the STEP export writes it as one.
 
 ![The seven profiles side by side: I, T, U, Z and L, the DIN rail and the slotted extrusion.](shot:profile-bar)
+
+## Corrugated sheet
+
+{{ui:shape.corrugatedSheet}} under {{ui:library.section.architecture}} is roofing and siding for model houses, halls and sheds. {{ui:prop.corrugatedType}} picks the section: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} or {{ui:corrugated.seam}}.
+
+- {{ui:prop.width}} and {{ui:prop.height}} are the outside of the section, {{ui:prop.length}} runs along the corrugations. {{ui:prop.corrugatedThickness}} is how thick the sheet itself is.
+- {{ui:prop.corrugatedPitch}} is the distance from one crest to the next. A whole number always fits across the width, so the sheet is built with the nearest pitch that does; the line below the setting shows it. Both edges end flat: put two sheets side by side and the pattern carries on.
+- Small corrugations print lying flat. Stand a sheet with large ones on its end, or its crests need supports.
+
+The sheet is an exact body: you can cut holes into it and fillet its edges, and the STEP export writes it as one.
+
+![The four corrugated sheets side by side: wave, trapezoidal, ribbed and standing seam.](shot:corrugated-sheet)
 
 ## Shaped Cylinder
 

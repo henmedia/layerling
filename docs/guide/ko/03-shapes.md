@@ -32,7 +32,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - **{{ui:library.section.lettering}}:** 원형 호나 직접 그린 곡선을 따라 배치할 수도 있는 {{ui:shape.text}}, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} 및 {{ui:shape.qrCode}}. 자세한 내용은 [텍스트](chapter:text)를 참고하세요.
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, 손잡이 미끄럼 방지용 {{ui:shape.knurl}}, 스텐실과 스탬프용 패턴 판인 {{ui:shape.patties}}, {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** 내보내기 파일에는 포함되지 않는 순수 측정 도구인 {{ui:shape.ruler}}.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}}(창문, 문, 지붕, 간판용 9가지 양식), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} 및 {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}}(창문, 문, 지붕, 간판용 9가지 양식), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} 및 {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** 일반적인 돌기 간격의 끼움 블록을 모든 크기로: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, 경사 블록, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}} 그리고 대형 블록과 미니 블록.
 
 삼각형 기둥을 만드는 방법은 두 가지입니다. 3각형으로 설정한 {{ui:shape.polygon}} 도형은 이등변삼각형(Tinkercad의 "Roof"에 해당)이고, {{ui:shape.wedge}} 도형은 직각삼각형입니다. 두 도형 모두 정밀한 삼각기둥 바디입니다. 삼각형 구멍을 만들려면 도형을 복사해 크기를 줄인 뒤 구멍으로 전환하고 {{ui:editor.tool.centerOnWorkplane}} 또는 {{ui:editor.tool.align}} 도구로 정렬하세요. {{ui:editor.tool.align}} 도구는 3각형 {{ui:shape.polygon}}을 바운딩 박스가 아니라 자체 기하학적 중심에 맞추며, {{ui:editor.tool.centerOnWorkplane}} 도구와 {{ui:shape.wedge}}는 도형을 감싸는 가장 작은 상자인 바운딩 박스를 기준으로 작동하므로 반으로 잘린 정사각형도 기준상 전체 정사각형 크기로 계산됩니다. 명령 검색([[Ctrl]]+[[K]])에서 "triangle"을 검색하면 두 도형을 모두 찾을 수 있고, "roof"를 검색하면 다각형을 찾을 수 있습니다. 쐐기 도형의 속성에는 빌드 플레이트에 대한 경사각인 {{ui:prop.wedgeAngle}} 항목도 표시됩니다. 각도를 입력하면 동일한 너비를 유지한 채 높이가 자동으로 바뀌므로, 특정 각도의 면 작업 평면을 세울 때 유용합니다.
@@ -545,6 +545,18 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 모든 단면은 정확한 바디입니다. 모서리를 둥글게 하거나 모따기할 수 있고, STEP 내보내기도 그대로 기록합니다.
 
 ![나란히 놓인 일곱 가지 단면: I, T, U, Z, L, DIN 레일과 홈 프로파일.](shot:profile-bar)
+
+## 골판
+
+{{ui:library.section.architecture}}에 있는 {{ui:shape.corrugatedSheet}}은 모형 집, 창고, 헛간의 지붕과 외벽에 씁니다. {{ui:prop.corrugatedType}}에서 단면을 고릅니다: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.seam}}.
+
+- {{ui:prop.width}}와 {{ui:prop.height}}는 단면의 바깥 치수이고, {{ui:prop.length}}는 골을 따라가는 길이입니다. {{ui:prop.corrugatedThickness}}는 판 자체의 두께입니다.
+- {{ui:prop.corrugatedPitch}}는 한 마루에서 다음 마루까지의 거리입니다. 너비에는 항상 정수 개가 들어가므로 판은 맞는 값 중 가장 가까운 피치로 만들어지며, 설정 아래 줄에 그 값이 표시됩니다. 양쪽 가장자리는 평평하게 끝나므로 두 판을 나란히 놓으면 무늬가 이어집니다.
+- 작은 골은 눕혀서 출력할 수 있습니다. 골이 큰 판은 끝으로 세우세요. 그러지 않으면 마루에 서포트가 필요합니다.
+
+판은 정확한 바디입니다. 구멍을 뚫고 모서리를 둥글게 할 수 있으며, STEP 내보내기도 그대로 기록합니다.
+
+![네 가지 골판을 나란히 놓은 모습: 물결형, 사다리꼴, 리브형, 돌출이음.](shot:corrugated-sheet)
 
 ## 변형 원기둥
 

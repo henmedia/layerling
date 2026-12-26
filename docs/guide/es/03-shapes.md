@@ -32,7 +32,7 @@ Lo que ofrece la biblioteca:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, también a lo largo de un arco de circunferencia o de tu propia curva, {{ui:shape.braille}}, la {{ui:shape.nameTag}}, la {{ui:shape.iconTag}} y el {{ui:shape.qrCode}}. Más en [Texto](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, el {{ui:shape.knurl}} para empuñaduras, {{ui:shape.patties}}, una placa con patrón para plantillas y sellos, y el {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** la {{ui:shape.ruler}}, que es solo una herramienta de medida y nunca aparece en una exportación.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (en nueve estilos para ventanas, puertas, tejados y letreros), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} y {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (en nueve estilos para ventanas, puertas, tejados y letreros), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} y {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** bloques de encaje con las espigas habituales en todos los tamaños: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, inclinados, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}} y bloques grandes y mini.
 
 Un triángulo se consigue de dos maneras: el {{ui:shape.polygon}} de tres lados es un triángulo isósceles, el «Tejado» de Tinkercad, y la {{ui:shape.wedge}} es un triángulo rectángulo. Los dos son prismas triangulares de verdad. Para un orificio triangular, copia la forma, haz la copia más pequeña, conviértela en orificio y alinéala con {{ui:editor.tool.centerOnWorkplane}} o {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centra un {{ui:shape.polygon}} de tres lados en su propio centro geométrico en lugar de su cuadro delimitador, mientras que {{ui:editor.tool.centerOnWorkplane}} y {{ui:shape.wedge}} usan el cuadro delimitador, la caja más pequeña que contiene la forma, así que un cuadrado partido por la mitad sigue contando como un cuadrado entero. La búsqueda de comandos ([[Ctrl]]+[[K]]) también encuentra las dos formas si buscas «triángulo», y el polígono si buscas «tejado». Las propiedades de la cuña muestran también {{ui:prop.wedgeAngle}}, el ángulo de su pendiente respecto a la placa. Escribe un ángulo y la altura cambia para que encaje con el mismo ancho, útil para inclinar un plano de trabajo sobre una cara.
@@ -545,6 +545,18 @@ Las mitades y las cáscaras están una junto a otra, listas para imprimir; {{ui:
 Cada perfil es un cuerpo exacto: puedes redondear y achaflanar sus aristas, y la exportación STEP lo escribe así.
 
 ![Los siete perfiles uno junto a otro: I, T, U, Z y L, el carril DIN y el perfil ranurado.](shot:profile-bar)
+
+## Chapa ondulada
+
+{{ui:shape.corrugatedSheet}}, en {{ui:library.section.architecture}}, sirve para tejados y paredes de casas, naves y cobertizos en miniatura. {{ui:prop.corrugatedType}} elige la sección: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} o {{ui:corrugated.seam}}.
+
+- {{ui:prop.width}} y {{ui:prop.height}} son las medidas exteriores de la sección, {{ui:prop.length}} va a lo largo de las ondas. {{ui:prop.corrugatedThickness}} es el grosor de la propia chapa.
+- {{ui:prop.corrugatedPitch}} es la distancia de una cresta a la siguiente. A lo ancho siempre cabe un número entero, así que la chapa se construye con el paso más cercano que encaja; la línea debajo del ajuste lo muestra. Los dos bordes terminan planos: pon dos chapas una al lado de la otra y el dibujo continúa.
+- Las ondas pequeñas se imprimen con la chapa tumbada. Pon de pie, sobre su extremo, una chapa de ondas grandes; si no, las crestas necesitan soportes.
+
+La chapa es un cuerpo exacto: puedes cortarle agujeros y redondear sus aristas, y la exportación STEP la escribe como tal.
+
+![Las cuatro chapas una al lado de la otra: ondulada, trapezoidal, nervada y de junta alzada.](shot:corrugated-sheet)
 
 ## Cilindro moldeable
 

@@ -1,3 +1,4 @@
+import { corrugatedTypePatch, heldCorrugatedMeasures, normalizeCorrugatedType } from "@/lib/corrugatedSheet";
 import { normalizeProfileBarType, profileBarStartFields, profileBarStartSize, profileBarTypePatch } from "@/lib/profileBar";
 import { arrowStylePatch } from "@/lib/arrowShape";
 import type { ThreadProfile, WorkplaneShape } from "@/types/layerling";
@@ -90,6 +91,7 @@ export const MCP_SHAPE_SETTING_KEYS = [
   "windowFrameColumns", "windowFrameRows", "windowFrameBorder", "windowFrameDivider",
   "vesaSpacing", "vesaHole", "vesaCorner",
   "profileBarType", "profileBarWeb", "profileBarFlange", "profileBarRadius", "profileBarSlot", "profileBarBore", "profileBarClearance",
+  "corrugatedType", "corrugatedThickness", "corrugatedPitch",
   "pipeClampDiameter", "pipeClampPlay", "pipeClampWall", "pipeClampGap", "pipeClampScrewSize", "pipeClampSinkHead", "pipeClampNutPocket", "pipeClampParts", "pipeClampSingleEar", "pipeClampSpacer", "pipeClampSpacerThickness", "pipeClampSlots", "pipeClampSlotWidth", "pipeClampSlotPitch", "pipeClampSlotDepth", "pipeClampDiameter2", "pipeClampScrewRows",
   "archPartModel", "archPartWidth", "archPartHeight", "archPartRelief", "archPartScale", "archPartPanes", "archPartArch", "archPartOpenPanes", "archPartLightHole", "archPartHollow", "archPartSmokeDia", "archPartBarWidth", "archPartText", "archPartTextBothSides", "archPartRoofAngle", "archPartWall", "archPartClearance", "archPartBevel", "archPartPose", "archPartCutout", "archPartSmoothTexture",
   "text", "font",
@@ -1120,6 +1122,16 @@ export function mcpKeyholeSettingsPatch(target: WorkplaneShape, patch: Partial<W
     fitted.keyholeLip = lip;
   }
   return fitted;
+}
+
+/**
+ * A corrugated sheet's settings through update_object: with another type the pitch starts anew as in the properties,
+ * unless the request names one, and a measure below the smallest is held to it.
+ */
+export function mcpCorrugatedPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  const change = patch.corrugatedType === undefined ? {}
+    : corrugatedTypePatch({ ...target, width: patch.width ?? target.width ?? target.size, height: patch.height ?? target.height }, normalizeCorrugatedType(patch.corrugatedType));
+  return { ...change, ...heldCorrugatedMeasures(patch) };
 }
 
 /**

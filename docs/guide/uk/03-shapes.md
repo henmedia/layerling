@@ -32,7 +32,7 @@ summary: Бібліотека фігур, розміри числом і мар�
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, також уздовж дуги кола або вашої власної кривої, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} і {{ui:shape.qrCode}}. Докладніше в розділі [Текст і вигнуті написи](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} для ручок, {{ui:shape.patties}} – пластина з візерунком для трафаретів і штампів – і {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, яка є лише вимірювальним інструментом і ніколи не потрапляє в експорт.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (дев’ять стилів для вікон, дверей, дахів і вивісок), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} і {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (дев’ять стилів для вікон, дверей, дахів і вивісок), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} і {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** цеглинки поширеної системи із шипами, що зчіплюються між собою, будь-якого розміру: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, схили, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}}, а також великі й міні-цеглинки.
 
 Трикутник можна отримати двома способами: {{ui:shape.polygon}} із трьома сторонами – це рівнобедрений трикутник, «Roof» із Tinkercad, а {{ui:shape.wedge}} – прямокутний трикутник. Обидва є справжніми тригранними призмами. Щоб зробити трикутний отвір, скопіюйте фігуру, зменште копію, позначте її як отвір і вирівняйте інструментом {{ui:editor.tool.centerOnWorkplane}} або {{ui:editor.tool.align}}. Інструмент {{ui:editor.tool.align}} центрує тристоронню фігуру {{ui:shape.polygon}} за її власним геометричним центром, а не за габаритною рамкою, тоді як для інструмента {{ui:editor.tool.centerOnWorkplane}} і для фігури {{ui:shape.wedge}} береться габаритна рамка – найменший паралелепіпед, що охоплює фігуру, – тому розрізаний навпіл квадрат і далі вважається цілим квадратом. Пошук команд ([[Ctrl]]+[[K]]) також знаходить обидві фігури за словом «трикутник», а багатокутник – за словом «дах». У властивостях клина є також {{ui:prop.wedgeAngle}} – кут його схилу до пластини. Введіть кут, і висота зміниться відповідно до нього за тієї самої ширини; це зручно, коли потрібно встановити робочу площину на грань під певним кутом.
@@ -544,6 +544,18 @@ summary: Бібліотека фігур, розміри числом і мар�
 Кожен профіль — точне тіло: його ребра можна скруглювати й знімати з них фаску, і експорт STEP записує його таким самим.
 
 ![Сім профілів поруч: I, T, U, Z і L, DIN-рейка та верстатний профіль із пазами.](shot:profile-bar)
+
+## Хвилястий лист
+
+{{ui:shape.corrugatedSheet}} у розділі {{ui:library.section.architecture}} потрібен для дахів і стін моделей будинків, ангарів і сараїв. {{ui:prop.corrugatedType}} вибирає переріз: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} або {{ui:corrugated.seam}}.
+
+- {{ui:prop.width}} і {{ui:prop.height}} — зовнішні розміри перерізу, {{ui:prop.length}} іде вздовж хвиль. {{ui:prop.corrugatedThickness}} — товщина самого листа.
+- {{ui:prop.corrugatedPitch}} — відстань від одного гребеня до наступного. По ширині завжди вміщується ціле число, тому лист будується з найближчим відповідним кроком; його показує рядок під налаштуванням. Обидва краї закінчуються пласко: покладіть два листи поруч, і візерунок продовжиться.
+- Дрібні хвилі друкуються лежачи. Лист із великими хвилями поставте на торець, інакше гребеням потрібні підтримки.
+
+Лист — точне тіло: у ньому можна вирізати отвори й заокруглювати його ребра, і експорт STEP записує його таким самим.
+
+![Чотири листи поруч: хвиля, трапецієподібний, ребристий і зі стоячим фальцем.](shot:corrugated-sheet)
 
 ## Фігурний циліндр
 

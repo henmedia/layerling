@@ -32,7 +32,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}، وأيضًا على طول قوس دائري أو منحنى خاص بك، و{{ui:shape.braille}} و{{ui:shape.nameTag}} و{{ui:shape.iconTag}} و{{ui:shape.qrCode}}. المزيد في [النص](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}} و{{ui:shape.heart}} و{{ui:shape.crescent}} و{{ui:shape.knurl}} للمقابض و{{ui:shape.patties}}، وهو لوح بنقش للاستنسل والأختام، و{{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}، وهي أداة قياس فقط ولا تظهر أبدًا في التصدير.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (بتسعة طُرُز للنوافذ والأبواب والأسقف واللافتات)، و{{ui:shape.houseRoof}} و{{ui:shape.windowFrame}} و{{ui:shape.cagedLadder}} و{{ui:shape.entryStairs}} و{{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (بتسعة طُرُز للنوافذ والأبواب والأسقف واللافتات)، و{{ui:shape.houseRoof}} و{{ui:shape.corrugatedSheet}} و{{ui:shape.windowFrame}} و{{ui:shape.cagedLadder}} و{{ui:shape.entryStairs}} و{{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** قطع بناء تثبت على نتوءات النظام المعتاد بكل المقاسات: {{ui:brick.entry.plate}}، {{ui:brick.entry.tile}}، {{ui:brick.entry.jumper}}، {{ui:brick.entry.corner}}، {{ui:brick.entry.baseplate}}، {{ui:shape.brick}}، قطع مائلة، {{ui:brick.entry.ridge}}، {{ui:brick.entry.round}}، {{ui:brick.entry.cone}}، {{ui:brick.entry.arch}}، {{ui:brick.entry.steps}}، {{ui:brick.entry.gutter}}، {{ui:brick.entry.pinHole}}، وقطع كبيرة وصغيرة (ميني).
 
 تحصل على مثلث بطريقتين: {{ui:shape.polygon}} بثلاثة أضلاع هو مثلث متساوي الساقين، وهو "Roof" في Tinkercad، و{{ui:shape.wedge}} هو مثلث قائم الزاوية. كلاهما منشورات ثلاثية حقيقية. لثقب مثلث، انسخ الشكل، واجعل النسخة أصغر، وعلمها كثقب وقم بمحاذاتها مع {{ui:editor.tool.centerOnWorkplane}} أو {{ui:editor.tool.align}}. يوسّط {{ui:editor.tool.align}} شكل {{ui:shape.polygon}} ثلاثي الأضلاع حول مركزه الهندسي بدلًا من مربع الإحاطة، بينما يعمل {{ui:editor.tool.centerOnWorkplane}} و{{ui:shape.wedge}} مع مربع الإحاطة، وهو أصغر صندوق يحيط بالشكل، لذا فإن المربع المنصف يظل محسوبًا كمربع كامل. البحث عن الأوامر ([[Ctrl]]+[[K]]) يجد كلا الشكلين أيضًا تحت "مثلث"، والمضلع تحت "سقف". تعرض خصائص الإسفين أيضًا {{ui:prop.wedgeAngle}}، أي زاوية ميله بالنسبة إلى اللوحة. اكتب زاوية فيتغير الارتفاع ليناسبها بالعرض نفسه، وهذا مفيد لإمالة سطح عمل على وجه.
@@ -545,6 +545,18 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 كل بروفيل جسم دقيق: يمكنك تدوير حوافه وشطفها، ويكتبه تصدير STEP كذلك.
 
 ![المقاطع السبعة جنبًا إلى جنب: I وT وU وZ وL وسكة DIN والبروفيل ذو المجاري.](shot:profile-bar)
+
+## لوح مموّج
+
+{{ui:shape.corrugatedSheet}} ضمن {{ui:library.section.architecture}} مخصّص لأسقف وجدران نماذج البيوت والمستودعات والسقائف. يحدد {{ui:prop.corrugatedType}} المقطع: {{ui:corrugated.wave}} أو {{ui:corrugated.trapezoid}} أو {{ui:corrugated.rib}} أو {{ui:corrugated.seam}}.
+
+- {{ui:prop.width}} و{{ui:prop.height}} هما القياسان الخارجيان للمقطع، ويمتد {{ui:prop.length}} على طول التموّجات. {{ui:prop.corrugatedThickness}} هو سُمك اللوح نفسه.
+- {{ui:prop.corrugatedPitch}} هي المسافة من قمة إلى التي تليها. يتسع العرض دائمًا لعدد صحيح من التموّجات، لذلك يُبنى اللوح بأقرب خطوة مناسبة، ويعرضها السطر الموجود تحت الإعداد. تنتهي الحافتان بشكل مسطّح: ضع لوحين جنبًا إلى جنب فيستمر النمط.
+- تُطبع التموّجات الصغيرة واللوح مستلقٍ. أوقف اللوح ذا التموّجات الكبيرة على طرفه، وإلا احتاجت القمم إلى دعامات.
+
+اللوح جسم دقيق: يمكنك قص ثقوب فيه وتدوير حوافه، ويكتبه تصدير STEP كذلك.
+
+![الألواح الأربعة جنبًا إلى جنب: موجي وشبه منحرف ومضلّع وبدرزة قائمة.](shot:corrugated-sheet)
 
 ## أسطوانة قابلة للتشكيل
 

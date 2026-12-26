@@ -25,6 +25,7 @@ import { archPartFormerTriangles, archPartIndexedBody, createArchPartGeometry, t
 import { createPictureFrameGeometry } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createProfileBarGeometry } from "@/lib/profileBar";
+import { createCorrugatedSheetGeometry } from "@/lib/corrugatedSheet";
 import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry, pipeClampNeedsKernel } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
@@ -1044,6 +1045,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "profileBar":
       geometry = createProfileBarGeometry({ ...shape, width, depth, height });
+      break;
+    case "corrugatedSheet":
+      geometry = createCorrugatedSheetGeometry({ ...shape, width, depth, height });
       break;
     case "vesaPlate":
       geometry = createVesaPlateGeometry({ ...shape, width, depth, height });

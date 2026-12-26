@@ -32,7 +32,7 @@ Vad biblioteket erbjuder:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, även längs en cirkelbåge eller en egen kurva, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} och {{ui:shape.qrCode}}. Mer i [Text](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} för grepp, {{ui:shape.patties}}, en platta med mönster för schabloner och stämplar, och {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, som bara är ett mätverktyg och aldrig kommer med i en export.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i nio stilar för fönster, dörrar, tak och skyltar), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} och {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i nio stilar för fönster, dörrar, tak och skyltar), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} och {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** byggklossar med vanligt knoppavstånd i alla storlekar: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, lutande klossar, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}} samt stora klossar och miniklossar.
 
 En triangel får du på två sätt: {{ui:shape.polygon}} med tre sidor är en likbent triangel – Tinkercads ”Roof” – och {{ui:shape.wedge}} är en rätvinklig triangel. Båda är riktiga triangulära prismor. För ett triangulärt hål kopierar du formen, gör kopian mindre, gör den till ett hål och riktar in den med {{ui:editor.tool.centerOnWorkplane}} eller {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centrerar en tresidig {{ui:shape.polygon}} på sin egen geometriska mittpunkt i stället för den omslutande lådan, medan {{ui:editor.tool.centerOnWorkplane}} och {{ui:shape.wedge}} använder den omslutande lådan, den minsta box som omsluter formen, så en halverad kvadrat räknas fortfarande som en hel kvadrat. Kommandosökningen ([[Ctrl]]+[[K]]) hittar också båda formerna under ”triangle”, och polygonen under ”roof”. Kilens egenskaper visar också {{ui:prop.wedgeAngle}}, vinkeln på dess sluttning mot plattan. Skriv en vinkel så ändras höjden så att den passar vid samma bredd, praktiskt för att ställa en arbetsyta på en yta snett.
@@ -545,6 +545,18 @@ Halvor och skal står bredvid varandra, klara att skriva ut; {{ui:inspector.sepa
 Varje profil är en exakt kropp: du kan runda och fasa dess kanter, och STEP-exporten skriver den så.
 
 ![De sju profilerna sida vid sida: I, T, U, Z och L, DIN-skenan och spårprofilen.](shot:profile-bar)
+
+## Korrugerad plåt
+
+{{ui:shape.corrugatedSheet}} under {{ui:library.section.architecture}} är till för tak och väggar på modellhus, hallar och skjul. {{ui:prop.corrugatedType}} väljer tvärsnittet: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} eller {{ui:corrugated.seam}}.
+
+- {{ui:prop.width}} och {{ui:prop.height}} är tvärsnittets yttermått, {{ui:prop.length}} går längs vågorna. {{ui:prop.corrugatedThickness}} är själva plåtens tjocklek.
+- {{ui:prop.corrugatedPitch}} är avståndet från en vågtopp till nästa. Det ryms alltid ett helt antal över bredden, så plåten byggs med det närmaste avstånd som passar; raden under inställningen visar det. Båda kanterna slutar plant: lägg två plåtar bredvid varandra så fortsätter mönstret.
+- Små vågor går att skriva ut liggande. Ställ en plåt med stora vågor på änden, annars behöver vågtopparna stöd.
+
+Plåten är en exakt kropp: du kan skära hål i den och runda dess kanter, och STEP-exporten skriver den som en sådan.
+
+![De fyra plåtarna bredvid varandra: våg, trapetsplåt, ribbplåt och stående fals.](shot:corrugated-sheet)
 
 ## Formbar cylinder
 

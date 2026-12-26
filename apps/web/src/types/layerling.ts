@@ -57,6 +57,7 @@ export type ShapeKind =
   | "wedge"
   | "cove"
   | "profileBar"
+  | "corrugatedSheet"
   | "polygon"
   | "icosahedron"
   | "ruler"
@@ -477,6 +478,12 @@ export type ShapeCustomization = {
   profileBarBore?: number;
   /** Profile bar as a hole: how much its section grows on every side, in mm. */
   profileBarClearance?: number;
+  /** Corrugated sheet: a wave, trapezoidal ribs, ribs with low stiffeners between them, or standing seams (lib/corrugatedSheet). */
+  corrugatedType?: "wave" | "trapezoid" | "rib" | "seam";
+  /** Corrugated sheet: how thick the sheet itself is, in mm. */
+  corrugatedThickness?: number;
+  /** Corrugated sheet: from one crest to the next in mm; built with the nearest pitch that fits a whole number of times across the width. */
+  corrugatedPitch?: number;
   /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves, wall strap or P-clip. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
@@ -2153,6 +2160,12 @@ export type WorkplaneShape = {
   profileBarBore?: number;
   /** Profile bar as a hole: how much its section grows on every side, in mm. */
   profileBarClearance?: number;
+  /** Corrugated sheet: a wave, trapezoidal ribs, ribs with low stiffeners between them, or standing seams (lib/corrugatedSheet). */
+  corrugatedType?: "wave" | "trapezoid" | "rib" | "seam";
+  /** Corrugated sheet: how thick the sheet itself is, in mm. */
+  corrugatedThickness?: number;
+  /** Corrugated sheet: from one crest to the next in mm; built with the nearest pitch that fits a whole number of times across the width. */
+  corrugatedPitch?: number;
   /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves, wall strap or P-clip. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;

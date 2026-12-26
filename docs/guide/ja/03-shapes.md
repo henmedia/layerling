@@ -32,7 +32,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - **{{ui:library.section.lettering}}：** 円弧や自分の曲線にそわせることもできる{{ui:shape.text}}、{{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}}、{{ui:shape.qrCode}}。くわしくは[テキスト](chapter:text)を見てください。
 - **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、持ち手用の{{ui:shape.knurl}}、ステンシルやスタンプ用の模様入りプレート{{ui:shape.patties}}、{{ui:shape.pictureFrame}}。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}。測るためだけの道具で、エクスポートしたファイルには入りません。
-- **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（窓、ドア、屋根、看板用の 9 つのスタイル）、{{ui:shape.houseRoof}}、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.entryStairs}}、{{ui:shape.gratingPlatform}}。
+- **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（窓、ドア、屋根、看板用の 9 つのスタイル）、{{ui:shape.houseRoof}}、{{ui:shape.corrugatedSheet}}、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.entryStairs}}、{{ui:shape.gratingPlatform}}。
 - **{{ui:library.section.bricks}}：** 一般的なポッチ間隔のはめ込みブロックを、あらゆるサイズで： {{ui:brick.entry.plate}}、{{ui:brick.entry.tile}}、{{ui:brick.entry.jumper}}、{{ui:brick.entry.corner}}、{{ui:brick.entry.baseplate}}、{{ui:shape.brick}}、スロープ、{{ui:brick.entry.ridge}}、{{ui:brick.entry.round}}、{{ui:brick.entry.cone}}、{{ui:brick.entry.arch}}、{{ui:brick.entry.steps}}、{{ui:brick.entry.gutter}}、{{ui:brick.entry.pinHole}}、大型ブロックとミニブロック。
 
 三角形を作るには 2 つの方法があります。辺が 3 つの{{ui:shape.polygon}}は二等辺三角形（Tinkercad の「屋根」にあたります）で、{{ui:shape.wedge}}は直角三角形です。どちらも本物の三角柱です。三角形の穴をあけたいときは、シェイプをコピーして少し小さくし、「穴」にしてから{{ui:editor.tool.centerOnWorkplane}}か{{ui:editor.tool.align}}で位置を合わせます。{{ui:editor.tool.align}}は辺が 3 つの{{ui:shape.polygon}}をバウンディングボックスではなく幾何学的な中心にそろえますが、{{ui:editor.tool.centerOnWorkplane}}と{{ui:shape.wedge}}はバウンディングボックス（シェイプをぴったり囲むいちばん小さい四角い箱）を基準にするので、正方形を半分に切った形でも 1 つの正方形として計算されます。コマンド検索（[[Ctrl]]+[[K]]）では、「triangle」と打つと両方見つかり、「roof」と打つと多角形が見つかります。くさびのプロパティには、プレートに対する坂の角度を示す{{ui:prop.wedgeAngle}}もあります。角度を入力すると幅はそのままで高さが変わるので、面の作業平面を決まった角度にかたむけて置きたいときに便利です。
@@ -545,6 +545,18 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 どの断面も正確なボディです。エッジを丸めたり面取りしたりでき、STEP書き出しでもそのまま書き出されます。
 
 ![7種類の断面を並べたところ：I、T、U、Z、L、DINレールと溝付きフレーム。](shot:profile-bar)
+
+## 波板
+
+{{ui:library.section.architecture}} にある {{ui:shape.corrugatedSheet}} は、模型の家や倉庫、小屋の屋根や外壁に使います。{{ui:prop.corrugatedType}} で断面を選びます: {{ui:corrugated.wave}}、{{ui:corrugated.trapezoid}}、{{ui:corrugated.rib}}、{{ui:corrugated.seam}}。
+
+- {{ui:prop.width}} と {{ui:prop.height}} は断面の外寸、{{ui:prop.length}} は波に沿った長さです。{{ui:prop.corrugatedThickness}} は板そのものの厚さです。
+- {{ui:prop.corrugatedPitch}} は山から次の山までの距離です。幅にはいつも整数個の山が入るため、板は合う中で最も近いピッチで作られ、設定の下の行にその値が表示されます。両端は平らに終わるので、2 枚を並べると模様が続きます。
+- 小さな波は寝かせたまま印刷できます。大きな波の板は端を下にして立ててください。寝かせると山にサポートが必要です。
+
+板は正確なボディです。穴を開けたりエッジを丸めたりでき、STEP 書き出しでもそのまま書き出されます。
+
+![4 種類の波板を並べたところ: 波形、台形、リブ付き、立てはぜ。](shot:corrugated-sheet)
 
 ## 変形できる円柱
 

@@ -251,6 +251,7 @@ import { DEFAULT_WASHER_SIZE, washerTubeFields } from "@/lib/washerSizes";
 import { getLanguage, t, translate, type MessageKey } from "@/lib/i18n";
 import type { Language } from "@/lib/languages";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
+import { corrugatedStartFields, DEFAULT_CORRUGATED_SIZE, heldCorrugatedMeasures, normalizeCorrugatedType } from "@/lib/corrugatedSheet";
 import { DEFAULT_PROFILE_BAR_CLEARANCE, normalizeProfileBarClearance, normalizeProfileBarType, profileBarStartFields, profileBarStartSize } from "@/lib/profileBar";
 import { DEFAULT_VESA_CORNER, DEFAULT_VESA_HOLE, DEFAULT_VESA_THICKNESS, normalizeVesaHole, normalizeVesaSpacing, vesaDefaultSize, normalizeVesaCorner } from "@/lib/vesaPlate";
 import { cagedLadderNaturalSize, cagedLadderSettings, DEFAULT_CAGED_LADDER_HEIGHT } from "@/lib/cagedLadder";
@@ -336,6 +337,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   wedge: "shape.wedge",
   cove: "shape.cove",
   profileBar: "shape.profileBar",
+  corrugatedSheet: "shape.corrugatedSheet",
   pictureFrame: "shape.pictureFrame",
   windowFrame: "shape.windowFrame",
   vesaPlate: "shape.vesaPlate",
@@ -522,6 +524,7 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "brick", name: "Building brick", src: "assets/editor/shape-icons-gray/brick.png", menuIcon: "assets/editor/shape-icons-gray/brick.png", kind: "brick", color: "#c9302c" },
   { id: "houseRoof", name: "House roof", src: "assets/editor/shape-icons-gray/houseRoof.png", menuIcon: "assets/editor/shape-icons-gray/houseRoof.png", kind: "houseRoof", color: "#a65a42" },
   { id: "profileBar", name: "Profile bar", src: "assets/editor/shape-icons-gray/profileBar.png", menuIcon: "assets/editor/shape-icons-gray/profileBar.png", kind: "profileBar", color: "#8794a0" },
+  { id: "corrugatedSheet", name: "Corrugated sheet", src: "assets/editor/shape-icons-gray/corrugatedSheet.png", menuIcon: "assets/editor/shape-icons-gray/corrugatedSheet.png", kind: "corrugatedSheet", color: "#a3adb5" },
   { id: "ruler", name: "Ruler", src: "assets/editor/shape-icons-gray/ruler.png", menuIcon: "assets/editor/shape-icons-gray/ruler.png", kind: "ruler", color: "#f2e4b8" },
 ];
 /**
@@ -779,6 +782,10 @@ function profileBarNewFields(customization: ShapeCustomization, width: number, h
     profileBarBore: start.profileBarBore === undefined ? undefined : customization.profileBarBore ?? start.profileBarBore,
     profileBarClearance: normalizeProfileBarClearance(customization.profileBarClearance),
   };
+}
+/** A new corrugated sheet's settings: those asked for or saved, the rest what its type and height start with. */
+function corrugatedNewFields(customization: ShapeCustomization, height: number): Partial<WorkplaneShape> {
+  return { ...corrugatedStartFields(normalizeCorrugatedType(customization.corrugatedType), height), ...heldCorrugatedMeasures(customization) };
 }
 /** The pattern a VESA plate of this library entry starts with: an asked-for one wins (an MCP request names it). */
 function vesaAssetSpacing(asset: Pick<ShapeAsset, "id">, customization: ShapeCustomization) {
@@ -1094,6 +1101,10 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
     // An I beam of 20 x 20 mm, 60 mm long (Discussion #3039).
     return profileBarStartSize({});
   }
+  if (kind === "corrugatedSheet") {
+    // A sheet of 60 x 60 mm, its corrugations 3 mm high (Discussion #2824).
+    return { ...DEFAULT_CORRUGATED_SIZE };
+  }
   if (kind === "polygon") {
     // Breite und Tiefe im Verhaeltnis des Vielecks, damit der Sechskant beim
     // Einfuegen wirklich gleichseitig ist und nicht gestaucht.
@@ -1334,6 +1345,7 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
       honeycombFrameWidth: DEFAULT_HONEYCOMB_FRAME_WIDTH,
     };
   }
+  if (kind === "corrugatedSheet") return corrugatedStartFields("wave", dimensions.height);
   if (kind === "profileBar") {
     return { ...profileBarStartFields("i", dimensions.width, dimensions.height), profileBarClearance: DEFAULT_PROFILE_BAR_CLEARANCE };
   }
@@ -1690,6 +1702,9 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     profileBarSlot: shape.profileBarSlot,
     profileBarBore: shape.profileBarBore,
     profileBarClearance: shape.profileBarClearance,
+    corrugatedType: shape.corrugatedType,
+    corrugatedThickness: shape.corrugatedThickness,
+    corrugatedPitch: shape.corrugatedPitch,
     pipeClampDiameter: shape.pipeClampDiameter,
     pipeClampPlay: shape.pipeClampPlay,
     pipeClampWall: shape.pipeClampWall,
@@ -2110,7 +2125,7 @@ const KNOWN_SHAPE_KINDS: Record<ShapeKind, true> = {
   star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, bearing: true, patties: true, honeycomb: true, hinge: true,
   knurl: true, dovetail: true, skadis: true, screwBoss: true, snapFit: true, latch: true, rib: true, counterbore: true, countersink: true,
   doubleCountersink: true, finishingWasher: true, teardrop: true, keyhole: true, arrow: true, port: true, loft: true, vase: true, thread: true, spring: true,
-  gridfinity: true, ring: true, wedge: true, cove: true, profileBar: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, gratingPlatform: true, brick: true, braille: true,
+  gridfinity: true, ring: true, wedge: true, cove: true, profileBar: true, corrugatedSheet: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, gratingPlatform: true, brick: true, braille: true,
   polygon: true, icosahedron: true, ruler: true, mesh: true,
 };
 
@@ -2697,6 +2712,7 @@ export function makeShapeFromAsset(
     windowFrameBorder: asset.kind === "windowFrame" ? normalizeWindowFrameBar(customization.windowFrameBorder, DEFAULT_WINDOW_FRAME_BORDER) : undefined,
     windowFrameDivider: asset.kind === "windowFrame" ? normalizeWindowFrameBar(customization.windowFrameDivider, DEFAULT_WINDOW_FRAME_DIVIDER) : undefined,
     ...(asset.kind === "profileBar" ? profileBarNewFields(customization, width, height) : {}),
+    ...(asset.kind === "corrugatedSheet" ? corrugatedNewFields(customization, height) : {}),
     vesaSpacing: asset.kind === "vesaPlate" ? vesaAssetSpacing(asset, customization) : undefined,
     vesaHole: asset.kind === "vesaPlate" ? normalizeVesaHole(customization.vesaHole) : undefined,
     vesaCorner: asset.kind === "vesaPlate" ? normalizeVesaCorner(customization.vesaCorner, width, depth, vesaAssetSpacing(asset, customization), normalizeVesaHole(customization.vesaHole)) : undefined,

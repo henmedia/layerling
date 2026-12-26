@@ -32,7 +32,7 @@ Mitä kirjasto tarjoaa:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, myös ympyrän kaarta tai omaa käyrää pitkin, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} ja {{ui:shape.qrCode}}. Lisää aiheesta luvussa [Teksti](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} pitopinnoille, {{ui:shape.patties}}, kuvioitu levy sapluunoita ja leimasimia varten, sekä {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, joka on vain mittaustyökalu eikä koskaan tule mukaan vientiin.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (yhdeksässä tyylissä ikkunoille, oville, katoille ja kylteille), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} ja {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (yhdeksässä tyylissä ikkunoille, oville, katoille ja kylteille), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} ja {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** rakennuspalikoita tavallisella nuppivälillä kaikissa kooissa: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, kattopalikat, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}} sekä isot ja mini-palikat.
 
 Kolmion saa kahdella tavalla: kolmesivuinen {{ui:shape.polygon}} on tasakylkinen kolmio, Tinkercadin ”Roof”-muoto, ja {{ui:shape.wedge}} on suorakulmainen kolmio. Molemmat ovat aitoja kolmioprismoja. Kolmionmuotoista reikää varten kopioi muoto, pienennä kopiota, merkitse se reiäksi ja kohdista se työkalulla {{ui:editor.tool.centerOnWorkplane}} tai {{ui:editor.tool.align}}. {{ui:editor.tool.align}} keskittää kolmesivuisen {{ui:shape.polygon}}-muodon sen omaan geometriseen keskipisteeseen rajaavan laatikon sijaan, kun taas {{ui:editor.tool.centerOnWorkplane}} ja {{ui:shape.wedge}} käyttävät rajaavaa laatikkoa – siis pienintä muodon sulkevaa laatikkoa –, joten puolitettu neliö lasketaan edelleen kokonaiseksi neliöksi. Komentohaku ([[Ctrl]]+[[K]]) löytää molemmat muodot myös hakusanalla ”kolmio” ja monikulmion hakusanalla ”katto”. Kiilan ominaisuuksissa näkyy myös {{ui:prop.wedgeAngle}}, eli sen luiskan kulma tulostusalustaan nähden. Kirjoita kulma, niin korkeus muuttuu vastaavasti samalla leveydellä – tämä on kätevää, kun haluat asettaa pintatyötason tiettyyn kulmaan.
@@ -545,6 +545,18 @@ Puolikkaat ja kuoret seisovat vierekkäin valmiina tulostettaviksi; {{ui:inspect
 Jokainen profiili on tarkka kappale: voit pyöristää ja viistää sen reunat, ja STEP-vienti kirjoittaa sen sellaisena.
 
 ![Seitsemän profiilia vierekkäin: I, T, U, Z ja L, DIN-kisko sekä uraprofiili.](shot:profile-bar)
+
+## Aaltopelti
+
+{{ui:shape.corrugatedSheet}} ryhmässä {{ui:library.section.architecture}} on pienoistalojen, hallien ja vajojen kattoihin ja seiniin. {{ui:prop.corrugatedType}} valitsee poikkileikkauksen: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} tai {{ui:corrugated.seam}}.
+
+- {{ui:prop.width}} ja {{ui:prop.height}} ovat poikkileikkauksen ulkomitat, {{ui:prop.length}} kulkee aaltojen suuntaan. {{ui:prop.corrugatedThickness}} on itse pellin paksuus.
+- {{ui:prop.corrugatedPitch}} on etäisyys aallon harjalta seuraavalle. Leveydelle mahtuu aina kokonainen määrä, joten pelti rakennetaan lähimmällä sopivalla välillä; asetuksen alla oleva rivi näyttää sen. Molemmat reunat päättyvät tasaisina: aseta kaksi peltiä vierekkäin, ja kuvio jatkuu.
+- Pienet aallot tulostuvat makuuasennossa. Aseta suuriaaltoinen pelti pystyyn päänsä varaan, muuten harjat tarvitsevat tuet.
+
+Pelti on tarkka kappale: voit leikata siihen reikiä ja pyöristää sen reunoja, ja STEP-vienti kirjoittaa sen sellaisena.
+
+![Neljä peltiä vierekkäin: aalto, trapetsi, ripapelti ja pystysauma.](shot:corrugated-sheet)
 
 ## Muotoiltava sylinteri
 
