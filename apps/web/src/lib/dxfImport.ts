@@ -112,12 +112,17 @@ function apply(m: Matrix, point: DxfImportPoint): DxfImportPoint {
   return { x: m[0] * point.x + m[2] * point.y + m[4], y: m[1] * point.x + m[3] * point.y + m[5] };
 }
 
+const DXF_INT_RE = /^[+-]?\d+$/;
+const DXF_FLOAT_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
+
 function readPairs(text: string): Pair[] {
   const lines = text.split(/\r\n|\r|\n/);
   const pairs: Pair[] = [];
   for (let index = 0; index + 1 < lines.length; index += 2) {
-    const code = Number.parseInt(lines[index].trim(), 10);
-    if (!Number.isFinite(code)) throw new DxfImportError("unreadable", "The DXF file could not be read");
+    const rawCode = lines[index].trim();
+    if (!DXF_INT_RE.test(rawCode)) throw new DxfImportError("unreadable", "The DXF file could not be read");
+    const code = Number(rawCode);
+    if (!Number.isSafeInteger(code)) throw new DxfImportError("unreadable", "The DXF file could not be read");
     pairs.push([code, lines[index + 1].trim()]);
     // What follows the end mark (blank lines, say) is not part of the drawing (Antigravity round 25).
     if (code === 0 && pairs[pairs.length - 1][1] === "EOF") break;
@@ -133,7 +138,8 @@ const coord = (value: string | undefined, fallback = 0) => {
   if (value === undefined) return fallback;
   const trimmed = value.trim();
   if (!trimmed) return fallback;
-  const parsed = Number.parseFloat(trimmed);
+  if (!DXF_FLOAT_RE.test(trimmed)) throw new DxfImportError("unreadable", "The DXF file could not be read");
+  const parsed = Number(trimmed);
   if (!Number.isFinite(parsed)) throw new DxfImportError("unreadable", "The DXF file could not be read");
   return parsed;
 };
