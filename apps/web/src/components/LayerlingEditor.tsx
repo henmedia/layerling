@@ -20080,12 +20080,17 @@ export function LayerlingEditor({
    * the same way at once share one run, so MCP can wait for the run the editor starts for the same step.
    */
   const keptPartsRunsRef = useRef(new Map<string, Promise<void>>());
+  // The group as it was before the resize, kept until its rebuild is done, as for the labels below: a rebuild that finds the
+  // design changed ends without a step, and the round after it starts from this, so the resize is not lost.
+  const keptPartsBaselinesRef = useRef(new Map<string, WorkplaneShape>());
+  const [keptPartsRound, setKeptPartsRound] = useState(0);
   const rebuildKeepingParts = useCallback((groups: readonly WorkplaneShape[]): Promise<void> => {
     const key = groups.map((group) => [group.id, shapeWidth(group), group.height, shapeDepth(group), group.groupedBaseWidth, group.groupedBaseHeight, group.groupedBaseDepth].join(":")).join("|");
     const running = keptPartsRunsRef.current.get(key);
     if (running) return running;
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
+    let overtaken = false;
     const run = (async () => {
       // A drag writes its step just after it ends: the rebuild finishes that step, not the one before it.
       await new Promise((resolve) => window.setTimeout(resolve, 0));
@@ -20110,7 +20115,10 @@ export function LayerlingEditor({
         || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint
         || historyViewStateRef.current
         || historyIndexRef.current !== historyRef.current.length - 1
-      ) return;
+      ) {
+        overtaken = true;
+        return;
+      }
       // A group that could not be built again stays stretched, and the notice says why.
       const message = failure || mergeWarning || (shrunkCount > 0 ? t("status.groupPartsShrunk", { name: shrunkName, count: shrunkCount }) : "");
       if (replacements.size === 0) {
@@ -20118,7 +20126,11 @@ export function LayerlingEditor({
         return;
       }
       commitShapes(shapesRef.current.map((shape) => replacements.get(shape.id) ?? shape), selectedIdsRef.current, message || undefined, undefined, true);
-    })().finally(() => keptPartsRunsRef.current.delete(key));
+    })().finally(() => {
+      keptPartsRunsRef.current.delete(key);
+      if (overtaken) setKeptPartsRound((round) => round + 1);
+      else groups.forEach((group) => keptPartsBaselinesRef.current.delete(group.id));
+    });
     keptPartsRunsRef.current.set(key, run);
     return run;
   }, [commitShapes, rebuildGroupFromParts]);
@@ -20295,7 +20307,12 @@ export function LayerlingEditor({
     // A mirrored or tapered group set to keep its parts stretches everything instead, and says so.
     const stretched = groupsStretchedInstead(before, shapes);
     if (stretched.length) setNotice(t("status.groupStretchedInstead", { name: displayShapeName(stretched[0]) }));
-    const pending = groupsToKeepParts(before, shapes);
+    const resized = keptPartsBaselinesRef.current;
+    if (seen.projectId !== projectId) resized.clear();
+    const beforeResize = resized.size ? new Map([...before, ...resized]) : before;
+    const pending = groupsToKeepParts(beforeResize, shapes);
+    resized.forEach((_, id) => { if (!pending.some((group) => group.id === id)) resized.delete(id); });
+    pending.forEach((group) => resized.set(group.id, beforeResize.get(group.id)!));
     if (pending.length) void rebuildKeepingParts(pending);
     const baselines = gridfinityLabelBaselinesRef.current;
     if (seen.projectId !== projectId) baselines.clear();
@@ -20304,7 +20321,7 @@ export function LayerlingEditor({
     const labelled = openGroupsRef.current.length ? [] : gridfinityLabelsToFollow(compared, shapes);
     baselines.forEach((_, id) => { if (!labelled.some(({ bin }) => bin.id === id)) baselines.delete(id); });
     if (labelled.length) void followGridfinityLabels(labelled);
-  }, [followGridfinityLabels, historyViewState, projectInteractionActive, rebuildKeepingParts, shapes]);
+  }, [followGridfinityLabels, historyViewState, keptPartsRound, projectInteractionActive, rebuildKeepingParts, shapes]);
 
   // Undo past an opening brings that group back, and deleting every part leaves
   // nothing to close: in both cases that level is over, with every level inside it.
