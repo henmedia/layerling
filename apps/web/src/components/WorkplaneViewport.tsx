@@ -3171,6 +3171,7 @@ export function WorkplaneViewport({
   // A finger held still on a body or on empty space opens the menu a right click opens (#337).
   const longPressRef = useRef<{ pointerId: number; timer: number; stop: () => void } | null>(null);
   const longPressFiredRef = useRef<number | null>(null);
+  const longPressLiftCleanupRef = useRef<(() => void) | null>(null);
   const moveDimensionSessionRef = useRef<MoveDimensionSession | null>(null);
   const moveDimensionOverlayRef = useRef<MoveDimensionOverlayState | null>(null);
   const moveDimensionsEnabledRef = useRef(true);
@@ -9804,10 +9805,14 @@ export function WorkplaneViewport({
       cancelGestureForCameraRef.current();
       // The move had switched the camera off, for a mouse beside the finger too. On again when the finger lifts: before
       // that the finger would turn the view under the menu.
-      if (heldCamera) whenPointerLifts(pointerId, () => {
-        const state = threeRef.current;
-        if (state && !dragRef.current && !transformRef.current && !marqueeRef.current) state.controls.enabled = true;
-      });
+      if (heldCamera) {
+        longPressLiftCleanupRef.current?.();
+        longPressLiftCleanupRef.current = whenPointerLifts(pointerId, () => {
+          longPressLiftCleanupRef.current = null;
+          const state = threeRef.current;
+          if (state && !dragRef.current && !transformRef.current && !marqueeRef.current) state.controls.enabled = true;
+        });
+      }
       const shapeId = pickShape(x, y, "touch");
       if (shapeId && !selectedIdsRef.current.includes(shapeId)) onSelectShape(shapeId);
       onShapeContextMenu({ shapeId, clientX: x, clientY: y, stackIds: shapeStackAt(x, y), inSelection: !shapeId && insideSelectionFrame(x, y), ...menuPointsAt(x, y, shapeId) });
@@ -9815,7 +9820,11 @@ export function WorkplaneViewport({
     longPressRef.current = { pointerId, timer, stop };
   }, [cancelLongPress, menuPointsAt, insideSelectionFrame, onSelectShape, onShapeContextMenu, pickShape, shapeStackAt]);
 
-  useEffect(() => cancelLongPress, [cancelLongPress]);
+  useEffect(() => () => {
+    cancelLongPress();
+    longPressLiftCleanupRef.current?.();
+    longPressLiftCleanupRef.current = null;
+  }, [cancelLongPress]);
 
   // A finger that lifts on an element that has gone from the page (a handle or a number that
   // vanished when the selection changed) never reports its end to the viewport. Without this the

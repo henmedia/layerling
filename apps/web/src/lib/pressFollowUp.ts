@@ -1,13 +1,34 @@
-/** Calls `done` once when this pointer is lifted or cancelled, wherever on the page that happens. */
-export function whenPointerLifts(pointerId: number, done: () => void) {
-  const end = (event: PointerEvent) => {
-    if (event.pointerId !== pointerId) return;
-    window.removeEventListener("pointerup", end, true);
-    window.removeEventListener("pointercancel", end, true);
+/**
+ * Calls `done` once when this pointer is lifted or cancelled, or when the window loses focus or the tab is hidden
+ * before that happens. Returns a cleanup that removes the listeners without calling `done`.
+ */
+export function whenPointerLifts(pointerId: number, done: () => void): () => void {
+  let active = true;
+  const stop = () => {
+    if (!active) return;
+    active = false;
+    window.removeEventListener("pointerup", onPointer, true);
+    window.removeEventListener("pointercancel", onPointer, true);
+    window.removeEventListener("blur", settle);
+    document.removeEventListener("visibilitychange", onVisibility);
+  };
+  const settle = () => {
+    if (!active) return;
+    stop();
     done();
   };
-  window.addEventListener("pointerup", end, true);
-  window.addEventListener("pointercancel", end, true);
+  const onPointer = (event: PointerEvent) => {
+    if (event.pointerId !== pointerId) return;
+    settle();
+  };
+  const onVisibility = () => {
+    if (document.visibilityState !== "visible") settle();
+  };
+  window.addEventListener("pointerup", onPointer, true);
+  window.addEventListener("pointercancel", onPointer, true);
+  window.addEventListener("blur", settle);
+  document.addEventListener("visibilitychange", onVisibility);
+  return stop;
 }
 
 export type Press = { x: number; y: number; at: number };
