@@ -96,7 +96,7 @@ Deler som skal kunne bevege seg etter utskrift – en flexi-drage, et hengsel sk
 
 Hver rad navngir de to delene, og for en spalte oppgis bredden og hvor den ligger: {{ui:clearance.direction.side}} (innenfor ett lag) eller {{ui:clearance.direction.layer}} (over eller under: der kan sliceren bare la hele lag stå åpne, så en spalte som er tynnere enn ett lag, lukkes). Klikk på en rad: kameraet flytter seg dit, begge delene får kontur, og en linje med tallet markerer det smaleste stedet. Par som ligger lenger fra hverandre enn 5 mm, listes ikke opp. Ingenting i designet endres: kontrollen lagrer ingenting og etterlater ingenting i angrehistorikken.
 
-![Kontroll av klaring: den ene pinnen har bare 0,20 mm plass og er for trang, den andre er i orden.](shot:clearance-check)
+![Kontroll av klaring: den ene pinnen har bare 0,20 mm plass og sitter for trangt, den andre er i orden.](shot:clearance-check)
 
 {{ui:clearance.threshold}} starter på 0,3 mm; 0,3 er stramt, og 0,4 er vanlig for utskrift i ett stykke (print in place). Endrer du verdien, sorteres listen på nytt med én gang uten en ny kontroll, og nettleseren husker verdien. Innstillingen {{ui:clearance.splitParts}} (på fra start) kontrollerer også separate deler inni ett og samme objekt mot hverandre: en flexi-drage eller et hengsel importert som én STL er ett objekt, men leddene er separate deler. De listes opp som «Navn · Del 2». En del inni et hulrom i en annen, som en kule i et bur, regnes som en egen del.
 

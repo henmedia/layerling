@@ -142,7 +142,7 @@ Vælg formatet **2D** (hold musen over og der står Tegning) og, under filnavnet
 
 layerling tegner forside-, top- og højre-sidevisninger i første-vinkels layout (højre side til venstre for forsiden, topvisningen under den) på det mindste ISO-ark der passer, fra A4 til A0, eller et større hvis delen kræver det. Det er altid 1:1. Hver visning bærer sin samlede bredde og højde, og kanter du ikke kan se er stiplede. Runde boringer der løber parallelt med en visningsretning får et centerkryds og en etiket (F1, T1, R1), og en tabel lister deres diameter og position, målt fra visningens nederste venstre hjørne. Titelfeltet i nederste højre hjørne rummer navn, skala, enheder, dato og arknummer. Ordene på arket følger grænsefladesproget.
 
-![En færdig tegning: set fra højre, forfra og ovenfra, med tabellen over boringer og tegningshovedet.](shot:drawing-sheet)
+![En færdig tegning: set fra højre, forfra og ovenfra, med tabellen over boringer og titelfeltet.](shot:drawing-sheet)
 
 PDF'en tegnes på det papir, du vælger under {{ui:export.drawing.paper}}, A4, A3, US Letter eller US Tabloid: en større tegning fordeles på flere sider, stadig 1:1, og kun en visning, der ikke passer på nogen side, beholder ét større ark. SVG'en forbliver altid ét ark. Printet på papir er tegningen en hurtig kontrol af målene før 3D-printet, se [Forberedelse til 3D-print](chapter:printing).
 
