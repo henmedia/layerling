@@ -118,7 +118,10 @@ import {
   MIN_LID_GRIP_DEPTH,
   MAX_LID_GRIP_DEPTH,
   normalizeLidOptions,
+  lidSlideStopHeight,
   lidSlideStopsFit,
+  LID_SLIDE_STOP_BUMPS,
+  MIN_SLIDE_STOP_HEIGHT,
   slideFrameNeeded,
   type LidOptions,
   LID_LABEL_SIDES,
@@ -280,6 +283,8 @@ export function LidPanel({
   const neckMiss = neckStandard && neckTop !== undefined ? lidNeckFit(neckStandard, neckTop) : null;
   // A slide-in lid's frame must leave the wall whole above the slot: thinner, it says how much is needed.
   const frameNeeds = slideFrameNeeded(settings);
+  // Whether the body has dividers between compartments.
+  const divided = (rooms?.rooms.length ?? 0) > 1;
   // Latches go on a plug or flat lid whose plate lies on the rim; a pivot lid lies in the opening.
   const latchesFit = lidLatchesFit(settings) && !(settings.hinge && hingeStyle === "pivot");
   // A gasket lies in a rim the lid's plate presses on; its ring as it comes out of the settings.
@@ -1168,13 +1173,54 @@ export function LidPanel({
           onChange={(value) => onChange({ clickBumpHeight: value })}
         />
         {slide ? null : <span className="shell-openings-summary">{t("lid.clickBumpHeightHint")}</span>}
-        {/* A slide-in lid may click at every divider on its way too (Discussion #3000), offered where the body has some. */}
-        {lidSlideStopsFit(settings) && (rooms?.rooms.length ?? 0) > 1 ? (<>
+        {/* A slide-in lid may click at every divider on its way too (Discussion #3000), with two bumps at each or one; over a
+            box without dividers one bump still stops it before it comes out. */}
+        {lidSlideStopsFit(settings) && rooms?.rooms.length ? (<>
           <label className="edge-modifier-field offset-copy">
-            <input type="checkbox" checked={settings.slideStops} disabled={busy} onChange={(event) => onChange({ slideStops: event.target.checked })} data-testid="lid-slide-stops" />
-            <span>{t("lid.slideStops")}</span>
+            <input
+              type="checkbox"
+              checked={settings.slideStops}
+              disabled={busy}
+              onChange={(event) => onChange({ slideStops: event.target.checked, ...(event.target.checked && !divided ? { slideStopBumps: "one" as const } : {}) })}
+              data-testid="lid-slide-stops"
+            />
+            <span>{t(divided ? "lid.slideStops" : "lid.slideEndStop")}</span>
           </label>
-          {settings.slideStops ? <span className="shell-openings-summary">{t("lid.slideStopsHint")}</span> : null}
+          {settings.slideStops ? (<>
+            {divided || settings.slideStopBumps === "two" ? (
+              <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("lid.slideStopBumps")} data-testid="lid-slide-stop-bumps">
+                <span>{t("lid.slideStopBumps")}</span>
+                <div className="shell-opening-options">
+                  {LID_SLIDE_STOP_BUMPS.map((count) => (
+                    <button
+                      key={count}
+                      type="button"
+                      role="radio"
+                      aria-checked={settings.slideStopBumps === count}
+                      className={settings.slideStopBumps === count ? "active" : ""}
+                      disabled={busy}
+                      onClick={() => onChange({ slideStopBumps: count })}
+                    >
+                      {t(`lid.slideStopBumps.${count}`)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            <span className="shell-openings-summary">{t(settings.slideStopBumps === "two" ? "lid.slideStopsHint" : divided ? "lid.slideStopsOneHint" : "lid.slideEndStopHint")}</span>
+            <EdgeModifierSlider
+              label={t("lid.slideStopHeight")}
+              value={lidSlideStopHeight(settings)}
+              min={MIN_SLIDE_STOP_HEIGHT}
+              max={MAX_CLICK_BUMP_HEIGHT}
+              step={0.05}
+              workspace={workspace}
+              length
+              disabled={busy}
+              onChange={(value) => onChange({ slideStopHeight: value })}
+            />
+            <span className="shell-openings-summary">{t("lid.slideStopHeightHint")}</span>
+          </>) : null}
         </>) : null}
         {/* Only the walls between compartments (Discussion #2378), offered where the body has some. */}
         {lidClickBumpsOnFits(settings) && (rooms?.rooms.length ?? 0) > 1 ? (

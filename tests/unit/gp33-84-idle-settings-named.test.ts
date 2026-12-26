@@ -91,6 +91,9 @@ describe("gp33-84: a setting without effect is named in the answer", () => {
     expect(idleSettingNote("make_lid", { type: "plug", slideStops: true, clickBumps: true }, { type: "plug" }, [])).toMatch(/^slideStops had no effect/);
     expect(idleSettingNote("make_lid", { type: "slide", slideStops: true, clickBumps: true }, { slide: { stops: 3 } }, [])).toBeNull();
     expect(idleSettingNote("make_lid", { type: "slide", slideStops: false }, { slide: {} }, [])).toBeNull();
+    // One bump at the far end also stops a lid without a divider on its way; the bumps' own settings need the stops.
+    expect(idleSettingNote("make_lid", { type: "slide", slideStops: true, slideStopBumps: "one", clickBumps: true }, { slide: { stops: 0, stopBumps: 1 } }, [])).toBeNull();
+    expect(idleSettingNote("make_lid", { type: "slide", clickBumps: true, slideStopHeight: 0.2 }, { slide: {} }, [])).toMatch(/^slideStopHeight had no effect/);
   });
 
   it("gp33-84 the settings of a loose insert that was not asked for", () => {

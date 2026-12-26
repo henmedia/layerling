@@ -32,6 +32,19 @@ function shellErrorMessage(error: string, roundedEdgesHint?: boolean) {
   return message;
 }
 
+/** The height slider of the dividers and of the tray moves in these steps, in mm, from the least height up. */
+const DIVIDER_HEIGHT_STEP = 0.5;
+/**
+ * Whether a height set for the dividers or the tray is the full one (`cap`): that height itself, or the slider's last step
+ * where it ends just short of it. A height typed a hair lower stays as typed (Discussion #3000); anything within 0.1 mm
+ * of the full height was taken for it.
+ */
+function isFullHeight(value: number, cap: number, least: number) {
+  if (value >= cap - 0.005) return true;
+  const steps = (value - least) / DIVIDER_HEIGHT_STEP;
+  return value >= cap - 0.1 && Math.abs(steps - Math.round(steps)) < 1e-6;
+}
+
 /**
  * Hollowing a body: one wall thickness, which side stays open, and which way the walls grow: inward, so the outside of
  * the body does not move, or outward round it, so the body becomes the cavity (Discussion #2753). What makes a box of it
@@ -255,14 +268,14 @@ export function ShellPanel({
             value={Math.min(dividers.height ?? trayFullHeight, trayFullHeight)}
             min={MIN_SHELL_TRAY_HEIGHT}
             max={trayFullHeight}
-            step={0.5}
+            step={DIVIDER_HEIGHT_STEP}
             workspace={workspace}
             length
             disabled={busy}
             // Up at the full height it is the full height again, so the tray follows the box when the box changes.
             onChange={(value) => {
               const { height: _height, ...rest } = dividers;
-              onDividersChange(value >= trayFullHeight - 0.1 ? rest : { ...rest, height: value });
+              onDividersChange(isFullHeight(value, trayFullHeight, MIN_SHELL_TRAY_HEIGHT) ? rest : { ...rest, height: value });
             }}
           />
         ) : null}
@@ -663,21 +676,21 @@ export function ShellPanel({
                 value={Math.min(dividers.height ?? dividerCap, dividerCap)}
                 min={MIN_SHELL_DIVIDER_HEIGHT}
                 max={dividerCap}
-                step={0.5}
+                step={DIVIDER_HEIGHT_STEP}
                 workspace={workspace}
                 length
                 disabled={busy}
                 // Up at the full height it is the full height again, so it follows the box when the box changes.
                 onChange={(value) => {
                   const { height: _height, ...rest } = dividers;
-                  onDividersChange(value >= dividerCap - 0.1 ? rest : { ...rest, height: value });
+                  onDividersChange(isFullHeight(value, dividerCap, MIN_SHELL_DIVIDER_HEIGHT) ? rest : { ...rest, height: value });
                 }}
               />
               {(() => {
                 // Quick heights as a share of the full height (floor to rim), and the height set as a share of it.
                 // Stored in mm like the Gridfinity compartments' divider height; "flush" is the full height, up to the rim.
                 const height = Math.min(dividers.height ?? dividerCap, dividerCap);
-                const flush = dividers.height === undefined || height >= dividerCap - 0.1;
+                const flush = dividers.height === undefined || isFullHeight(height, dividerCap, MIN_SHELL_DIVIDER_HEIGHT);
                 const percent = Math.round((height / dividerCap) * 100);
                 const at = (share: number) => Math.max(MIN_SHELL_DIVIDER_HEIGHT, Math.round(dividerCap * share * 10) / 10);
                 const { height: _height, ...rest } = dividers;
