@@ -154,7 +154,7 @@ Utána a darabok a kör középpontját tartják meg forgatási pontjuknak, csop
 
 ![Az ismétlés „Kör” módban, másolatonkénti emelkedéssel és sugárváltozással: a másolatok spirálként emelkednek és tágulnak.](shot:pattern-spiral)
 
-A másolatok előbb előnézetként jelennek meg. Csak a {{ui:array.apply}} hozza létre őket. Ha a másolatok lyukak, utána csoportosítsd őket azzal a testtel, amelybe vágniuk kell.
+A másolatok előbb előnézetként jelennek meg, az ablak alján pedig az olvasható, milyen széles, hosszú és magas lesz az egész ismétlés az eredetivel együtt. Csak a {{ui:array.apply}} hozza létre őket. Ha a másolatok lyukak, utána csoportosítsd őket azzal a testtel, amelybe vágniuk kell.
 
 Bejelölt {{ui:array.groupCopies}} mellett a(z) {{ui:array.apply}} ugyanabban a lépésben egyetlen objektummá csoportosítja az eredetit és az összes másolatot, ahogy a(z) {{ui:editor.tool.group}} tenné: egy 36 darabos gyűrű ilyenkor egyetlen rész, amelyet mozgathatsz, színezhetsz vagy vághatsz vele. 5 darab fölött a jelölőnégyzet magától bejelölődik; ha egyszer magad jelölöd be vagy ki, úgy marad, ahogy beállítottad. A(z) {{ui:editor.tool.ungroup}} visszahozza a darabokat. Ha a csoportosítás nem sikerül, a minta akkor is különálló darabokként jön létre, és az üzenet megmondja, miért.
 

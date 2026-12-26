@@ -3159,6 +3159,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "array.apply": "Erzeugen",
   "array.gridTotal": "{columns} × {rows} = {count} Teile",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} Teile",
+  "array.overallSize": "Gesamtgröße: {width} breit (X), {length} lang (Y), {height} hoch (Z)",
   "array.gridCapped": "{columns} × {rows} = {count} Teile: Ein Muster hat höchstens {max}, deshalb werden die Reihen gekürzt.",
   "status.arrayStart": "Muster: Anzahl und Abstand einstellen, die Vorschau zeigt die Kopien",
   "status.arrayCancelled": "Muster abgebrochen",

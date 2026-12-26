@@ -3145,6 +3145,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "array.apply": "Luo",
   "array.gridTotal": "{columns} × {rows} = {count} kappaletta",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} kappaletta",
+  "array.overallSize": "Kokonaismitat: leveys {width} (X), pituus {length} (Y), korkeus {height} (Z)",
   "array.gridCapped": "{columns} × {rows} = {count} kappaletta: kuviossa voi olla enintään {max}, joten rivejä on karsittu.",
   "status.arrayStart": "Kuvio: aseta määrä ja väli, esikatselu näyttää kopiot",
   "status.arrayCancelled": "Kuvio peruttu",

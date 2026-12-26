@@ -3113,6 +3113,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "array.apply": "建立",
   "array.gridTotal": "{columns} × {rows} = {count} 件",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} 件",
+  "array.overallSize": "總尺寸：寬 {width} (X)、長 {length} (Y)、高 {height} (Z)",
   "array.gridCapped": "{columns} × {rows} = {count} 件：陣列最多 {max} 件，因此列數被刪減。",
   "status.arrayStart": "陣列：設定數量與間距，預覽會顯示副本",
   "status.arrayCancelled": "已取消陣列",

@@ -3232,6 +3232,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "array.apply": "Skapa",
   "array.gridTotal": "{columns} × {rows} = {count} delar",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} delar",
+  "array.overallSize": "Total storlek: {width} bred (X), {length} lång (Y), {height} hög (Z)",
   "array.gridCapped": "{columns} × {rows} = {count} delar: ett mönster har högst {max}, så raderna begränsas.",
   "status.arrayStart": "Mönster: ställ in antal och avstånd, förhandsvisningen visar kopiorna",
   "status.arrayCancelled": "Mönster avbrutet",

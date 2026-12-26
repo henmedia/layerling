@@ -3145,6 +3145,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "array.apply": "Opprett",
   "array.gridTotal": "{columns} × {rows} = {count} deler",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} deler",
+  "array.overallSize": "Total størrelse: bredde {width} (X), lengde {length} (Y), høyde {height} (Z)",
   "array.gridCapped": "{columns} × {rows} = {count} deler: et mønster kan ha høyst {max} stk., så antallet rader reduseres.",
   "status.arrayStart": "Mønster: angi antall og avstand, forhåndsvisningen viser kopiene",
   "status.arrayCancelled": "Mønster avbrutt",

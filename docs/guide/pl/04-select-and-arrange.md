@@ -154,7 +154,7 @@ Potem elementy zachowują środek okręgu jako swój punkt obrotu, także po zgr
 
 ![Szyk w trybie „Okrąg” ze wzniesieniem i zmianą promienia na kopię: kopie wspinają się i rozszerzają jak spirala.](shot:pattern-spiral)
 
-Kopie pojawiają się najpierw jako podgląd. Dopiero {{ui:array.apply}} je tworzy. Jeśli kopie są otworami, zgrupuj je potem z bryłą, w której mają wyciąć materiał.
+Kopie pojawiają się najpierw jako podgląd, a na dole okna widać, jak szeroki, długi i wysoki będzie cały szyk razem z oryginałem. Dopiero {{ui:array.apply}} je tworzy. Jeśli kopie są otworami, zgrupuj je potem z bryłą, w której mają wyciąć materiał.
 
 Gdy zaznaczone jest {{ui:array.groupCopies}}, {{ui:array.apply}} w tym samym kroku grupuje oryginał i wszystkie kopie w jeden obiekt, tak jak zrobiłby to {{ui:editor.tool.group}}: pierścień z 36 elementów jest wtedy jedną częścią, którą możesz przesuwać, kolorować albo nią ciąć. Powyżej 5 elementów pole zaznacza się samo, a gdy sam je zaznaczysz albo odznaczysz, zostaje tak, jak ustawiłeś. {{ui:editor.tool.ungroup}} przywraca elementy. Jeśli grupowanie się nie uda, szyk i tak trafia jako osobne elementy, a komunikat mówi dlaczego.
 

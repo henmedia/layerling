@@ -3145,6 +3145,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "array.apply": "Criar",
   "array.gridTotal": "{columns} × {rows} = {count} peças",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} peças",
+  "array.overallSize": "Dimensões totais: {width} de largura (X), {length} de comprimento (Y), {height} de altura (Z)",
   "array.gridCapped": "{columns} × {rows} = {count} peças: um padrão permite no máximo {max}, pelo que o número de filas foi reduzido.",
   "status.arrayStart": "Padrão: define a quantidade e o espaçamento; a pré-visualização mostra as cópias",
   "status.arrayCancelled": "Padrão cancelado",

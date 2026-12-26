@@ -154,7 +154,7 @@ Selepas itu, kepingan-kepingan mengekalkan pusat bulatan itu sebagai pangsinya, 
 
 ![Corak dalam mod "Bulatan" dengan kenaikan dan perubahan jejari bagi setiap salinan: salinan mendaki dan melebar seperti lingkaran.](shot:pattern-spiral)
 
-Salinan muncul sebagai pratonton terlebih dahulu. Hanya {{ui:array.apply}} yang menghasilkannya. Jika salinan itu ialah lubang, kumpulkan selepas itu bersama jasad yang patut dipotongnya.
+Salinan muncul sebagai pratonton terlebih dahulu, dan di bahagian bawah tetingkap tertera lebar, panjang dan tinggi keseluruhan corak, termasuk yang asal. Hanya {{ui:array.apply}} yang menghasilkannya. Jika salinan itu ialah lubang, kumpulkan selepas itu bersama jasad yang patut dipotongnya.
 
 Dengan {{ui:array.groupCopies}} ditandakan, {{ui:array.apply}} mengumpulkan kepingan asal dan semua salinan menjadi satu objek dalam langkah yang sama, seperti yang dilakukan oleh {{ui:editor.tool.group}}: gelang sebanyak 36 kepingan kemudian menjadi satu bahagian yang boleh anda gerakkan, warnakan atau gunakan untuk memotong. Melebihi 5 kepingan, kotak itu bertanda sendiri; setelah anda menandakan atau menyahtandanya sendiri, ia kekal seperti yang anda tetapkan. {{ui:editor.tool.ungroup}} mengembalikan kepingan-kepingan tersebut. Jika pengumpulan tidak berjaya, corak tetap dimasukkan sebagai kepingan berasingan dan mesej akan menyatakan sebabnya.
 

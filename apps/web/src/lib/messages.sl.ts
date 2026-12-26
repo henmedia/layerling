@@ -2490,6 +2490,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "array.apply": "Ustvari",
   "array.gridTotal": "{columns} × {rows} = {count} kos.",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} kos.",
+  "array.overallSize": "Skupna velikost: širina {width} (X), dolžina {length} (Y), višina {height} (Z)",
   "array.gridCapped": "{columns} × {rows} = {count} kos.: polje ima največ {max}, zato se vrste skrajšajo.",
   "status.arrayStart": "Polje: nastavi število in razmak, predogled prikazuje kopije",
   "status.arrayCancelled": "Polje preklicano",

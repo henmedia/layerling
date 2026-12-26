@@ -447,7 +447,7 @@ import { FACE_SKETCH_DEPTH, MAX_SECTION_SKETCH_SEGMENTS, outlineSketchProfile, s
 import { workplaneOutlineLoops } from "@/lib/outlineSketch";
 import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_VIEW_FACE, sectionSvgDocument, sliceMeshContours } from "@/lib/sectionSvg";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, MeasurementAccuracy, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
-import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
+import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForShapesOfVertices, boundsForCuboids, meshAabb, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
 import { withIdleSettingNote } from "@/lib/mcpIdleSettings";
 import { cutResultAnswer, cutResultNotice, cutResultWarning, joinedCutNews, type CutResultNews } from "@/lib/cutResultNotice";
 import { meshComponentShape, SEPARATE_PARTS_VERTEX_TOLERANCE } from "@/lib/separatedParts";
@@ -2347,6 +2347,16 @@ function arrayFitBodyFor(pieces: WorkplaneShape[], shapes: WorkplaneShape[]) {
 /** How large the selection is, as a gap between its copies counts it (#2974). */
 function arrayPieceSize(sources: WorkplaneShape[]) {
   const box = boundsForShapes(sources);
+  return { x: box.maxX - box.minX, y: box.maxZ - box.minZ, z: box.maxY - box.minY };
+}
+
+/**
+ * How large the whole pattern gets, the originals and the copies together (#3073): what the bodies take up, by their
+ * vertices as the group they become is sized. Holes only count where the pattern is of nothing else.
+ */
+function arrayOverallSize(pieces: WorkplaneShape[]) {
+  const bodies = pieces.filter((shape) => !shape.hole && !isNonSolidShape(shape));
+  const box = boundsForShapesOfVertices(bodies.length > 0 ? bodies : pieces);
   return { x: box.maxX - box.minX, y: box.maxZ - box.minZ, z: box.maxY - box.minY };
 }
 
@@ -5879,6 +5889,10 @@ export function LayerlingEditor({
   const arrayPreview = useMemo(
     () => (arrayTool && selectedShapes.length > 0 ? measuredForView(() => arrayCopies(selectedShapes, arraySettingsResolved(arrayTool, selectedShapes, shapes))) : null),
     [arrayTool, selectedShapes, shapes],
+  );
+  const arraySize = useMemo(
+    () => (arrayPreview ? measuredForView(() => arrayOverallSize([...selectedShapes, ...arrayPreview])) : null),
+    [arrayPreview, selectedShapes],
   );
   // An own shape (#1235): the shape from the scene a hole pattern repeats, as it stands now.
   const holePatternCustom = useMemo(
@@ -34266,6 +34280,7 @@ export function LayerlingEditor({
           fitGap={arrayFitSpans ? arrayFitGap(arrayFitSpans.piece, arrayFitSpans.body).gap : null}
           fitGapMax={arrayFitSpans ? (arrayFitSpans.body.max - arrayFitSpans.body.min) / 2 : 0}
           onFitGap={setArrayFitGap}
+          overallSize={arraySize}
           onChange={(patch) => setArrayTool((current) => current ? arrayPatched(current, patch, () => arrayPieceSize(selectedShapes)) : current)}
           onApply={applyArrayTool}
           onCancel={() => {

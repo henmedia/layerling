@@ -3316,6 +3316,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "array.apply": "Utwórz",
   "array.gridTotal": "{columns} × {rows} = {count} szt.",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} szt.",
+  "array.overallSize": "Całkowity rozmiar: szerokość {width} (X), długość {length} (Y), wysokość {height} (Z)",
   "array.gridCapped": "{columns} × {rows} = {count} szt.: szyk ma najwyżej {max}, więc rzędy są skracane.",
   "status.arrayStart": "Szyk: ustaw liczbę i odstęp, podgląd pokazuje kopie",
   "status.arrayCancelled": "Szyk anulowany",

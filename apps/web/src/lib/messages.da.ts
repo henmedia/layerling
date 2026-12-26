@@ -3917,6 +3917,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "array.apply": "Opret",
   "array.gridTotal": "{columns} × {rows} = {count} dele",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} dele",
+  "array.overallSize": "Samlet størrelse: {width} bred (X), {length} lang (Y), {height} høj (Z)",
   "array.gridCapped": "{columns} × {rows} = {count} dele: et mønster har højst {max}, så rækkerne skæres ned.",
   "status.arrayStart": "Mønster: indstil antal og afstand, forhåndsvisningen viser kopierne",
   "status.arrayCancelled": "Mønster annulleret",

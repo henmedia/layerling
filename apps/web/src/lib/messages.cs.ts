@@ -3456,6 +3456,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "array.apply": "Vytvořit",
   "array.gridTotal": "{columns} × {rows} = {count} ks",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} ks",
+  "array.overallSize": "Celková velikost: šířka {width} (X), délka {length} (Y), výška {height} (Z)",
   "array.gridCapped": "{columns} × {rows} = {count} ks: opakování má nejvýše {max}, proto se řady zkrátí.",
   "status.arrayStart": "Opakování: nastavte počet a rozteč; náhled ukazuje kopie",
   "status.arrayCancelled": "Opakování bylo zrušeno",

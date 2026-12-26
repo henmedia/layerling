@@ -154,7 +154,7 @@ Ulterior piesele păstrează centrul cercului ca pivot, și după grupare. Acolo
 
 ![Modelul în modul „Circle” cu o ridicare și o schimbare de rază pe copie: copiile urcă și se lărgesc ca o spirală.](shot:pattern-spiral)
 
-Copiile apar mai întâi ca previzualizare. Doar {{ui:array.apply}} le creează. Dacă copiile sunt găuri, grupează-le apoi cu corpul în care trebuie să taie.
+Copiile apar mai întâi ca previzualizare, iar în partea de jos a ferestrei scrie cât de lată, de lungă și de înaltă va fi toată matricea, inclusiv originalul. Doar {{ui:array.apply}} le creează. Dacă copiile sunt găuri, grupează-le apoi cu corpul în care trebuie să taie.
 
 Cu {{ui:array.groupCopies}} bifat, {{ui:array.apply}} grupează originalul și toate copiile într-un singur obiect în același pas, așa cum ar face {{ui:editor.tool.group}}: un inel de 36 de piese este atunci o singură piesă pe care o poți muta, colora sau cu care poți tăia. Peste 5 piese caseta se bifează singură; după ce o bifezi sau o debifezi tu, rămâne cum ai setat-o. {{ui:editor.tool.ungroup}} readuce piesele. Dacă gruparea nu reușește, modelul intră totuși ca piese separate, iar mesajul spune de ce.
 

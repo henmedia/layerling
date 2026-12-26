@@ -154,7 +154,7 @@ Daarna houden de stukken het middelpunt van de cirkel als draaipunt, ook als ze 
 
 ![Het patroon in de modus "Cirkel" met per kopie een stijging en een straalverandering: de kopieën klimmen en worden wijder, als een spiraal.](shot:pattern-spiral)
 
-De kopieën verschijnen eerst als voorbeeld. Pas {{ui:array.apply}} maakt ze aan. Zijn de kopieën gaten, groepeer ze dan daarna met het lichaam waarin ze moeten snijden.
+De kopieën verschijnen eerst als voorbeeld, en onder in het venster staat hoe breed, lang en hoog het hele patroon wordt, het origineel meegerekend. Pas {{ui:array.apply}} maakt ze aan. Zijn de kopieën gaten, groepeer ze dan daarna met het lichaam waarin ze moeten snijden.
 
 Met {{ui:array.groupCopies}} aangevinkt groepeert {{ui:array.apply}} het origineel en alle kopieën in dezelfde stap tot één object, zoals {{ui:editor.tool.group}} zou doen: een ring van 36 stukken is dan één onderdeel dat je kunt verplaatsen, kleuren of mee kunt snijden. Boven 5 stukken vinkt het vakje zichzelf aan; zodra je het zelf aan- of uitvinkt, blijft het zoals je het zette. {{ui:editor.tool.ungroup}} brengt de stukken terug. Lukt het groeperen niet, dan komt het patroon toch binnen als losse stukken en zegt de melding waarom.
 

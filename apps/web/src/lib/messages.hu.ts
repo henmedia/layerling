@@ -3151,6 +3151,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "array.apply": "Létrehozás",
   "array.gridTotal": "{columns} × {rows} = {count} darab",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} darab",
+  "array.overallSize": "Teljes méret: {width} széles (X), {length} hosszú (Y), {height} magas (Z)",
   "array.gridCapped": "{columns} × {rows} = {count} darab: egy minta legfeljebb {max} darabból állhat, ezért a sorok le vannak vágva.",
   "status.arrayStart": "Ismétlés: állítsd be a darabszámot és a távolságot, az előnézet mutatja a másolatokat",
   "status.arrayCancelled": "Ismétlés megszakítva",

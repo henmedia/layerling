@@ -3442,6 +3442,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "array.apply": "Создать",
   "array.gridTotal": "{columns} × {rows} = {count} шт.",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} шт.",
+  "array.overallSize": "Общий размер: ширина {width} (X), длина {length} (Y), высота {height} (Z)",
   "array.gridCapped": "{columns} × {rows} = {count} шт.: в массиве не больше {max}, поэтому ряды урезаны.",
   "status.arrayStart": "Массив: задайте количество и шаг, предпросмотр покажет копии",
   "status.arrayCancelled": "Массив отменён",

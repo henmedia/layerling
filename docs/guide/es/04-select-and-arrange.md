@@ -154,7 +154,7 @@ Después, las piezas conservan el centro del círculo como punto de giro, tambi�
 
 ![El patrón en modo «Círculo» con subida y cambio de radio por copia: las copias suben y se abren como una espiral.](shot:pattern-spiral)
 
-Las copias aparecen primero como vista previa. Solo {{ui:array.apply}} las crea. Si las copias son orificios, agrúpalas después con el cuerpo en el que deben cortar.
+Las copias aparecen primero como vista previa, y en la parte inferior de la ventana se indica el ancho, el largo y el alto de todo el patrón, incluido el original. Solo {{ui:array.apply}} las crea. Si las copias son orificios, agrúpalas después con el cuerpo en el que deben cortar.
 
 Con {{ui:array.groupCopies}} marcado, {{ui:array.apply}} agrupa en el mismo paso el original y todas las copias en un solo objeto, como haría {{ui:editor.tool.group}}: un anillo de 36 piezas es entonces una sola pieza que puedes mover, colorear o usar para cortar. Con más de 5 piezas la casilla se marca sola; en cuanto la marcas o la desmarcas tú, se queda como la dejaste. {{ui:editor.tool.ungroup}} devuelve las piezas sueltas. Si no se puede agrupar, el patrón se crea igualmente como piezas sueltas y el mensaje explica por qué.
 

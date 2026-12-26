@@ -3145,6 +3145,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "array.apply": "Cipta",
   "array.gridTotal": "{columns} × {rows} = {count} bahagian",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} keping",
+  "array.overallSize": "Saiz keseluruhan: lebar {width} (X), panjang {length} (Y), tinggi {height} (Z)",
   "array.gridCapped": "{columns} × {rows} = {count} bahagian: corak maksimum {max}, jadi bilangan baris dikurangkan.",
   "status.arrayStart": "Corak: tetapkan bilangan dan jarak; pratonton menunjukkan salinan",
   "status.arrayCancelled": "Corak dibatalkan",

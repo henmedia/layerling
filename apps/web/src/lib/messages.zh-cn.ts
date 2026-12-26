@@ -3113,6 +3113,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "array.apply": "创建",
   "array.gridTotal": "{columns} × {rows} = {count} 件",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} 件",
+  "array.overallSize": "总尺寸：宽 {width} (X)、长 {length} (Y)、高 {height} (Z)",
   "array.gridCapped": "{columns} × {rows} = {count} 件：阵列最多 {max} 件，因此行数被削减。",
   "status.arrayStart": "阵列：设置数量和间距，预览会显示副本",
   "status.arrayCancelled": "已取消阵列",

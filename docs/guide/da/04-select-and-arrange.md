@@ -157,7 +157,7 @@ Bagefter beholder stykkerne cirklens centrum som deres rotationspunkt, også nå
 
 ![Mønsteret i "Cirkel"-tilstand med stigning og radiusændring pr. kopi: kopierne klatrer op og bliver bredere som en spiral.](shot:pattern-spiral)
 
-Kopierne vises først som en forhåndsvisning. Kun {{ui:array.apply}} opretter dem. Hvis kopierne er huller, gruppér dem bagefter med den form de skal skære ind i.
+Kopierne vises først som en forhåndsvisning, og nederst i vinduet står der, hvor bredt, langt og højt hele mønstret bliver, originalen medregnet. Kun {{ui:array.apply}} opretter dem. Hvis kopierne er huller, gruppér dem bagefter med den form de skal skære ind i.
 
 Med {{ui:array.groupCopies}} sat i kryds grupperer {{ui:array.apply}} originalen og alle kopierne til ét objekt i samme skridt, som {{ui:editor.tool.group}} ville gøre: en ring på 36 stykker er så én del du kan flytte, farve eller skære med. Over 5 stykker sætter kassen sig selv i kryds; når du selv sætter eller fjerner krydset, bliver det som du har sat det. {{ui:editor.tool.ungroup}} bringer stykkerne tilbage. Hvis gruppering ikke går op, kommer mønsteret stadig ind som separate stykker, og beskeden siger hvorfor.
 

@@ -5,6 +5,7 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { t } from "@/lib/i18n";
+import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import { ARRAY_MAX_COUNT, ARRAY_MIN_COUNT, arrayGridSize, arrayGroupsCopies, arrayLayerCount, arrayPieceCount, arrayRings, clampArrayCount, type ArrayMode, type ArraySettings } from "@/lib/shapeArray";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -48,6 +49,7 @@ export function ArrayPanel({
   fitGap,
   fitGapMax,
   onFitGap,
+  overallSize = null,
   onChange,
   onApply,
   onCancel,
@@ -67,6 +69,8 @@ export function ArrayPanel({
   fitGapMax: number;
   /** Moves the originals so their gap to the nearer end is this. */
   onFitGap: (gap: number) => void;
+  /** How large the whole pattern gets, the originals included, along X, Y (to the back) and Z (up). */
+  overallSize?: { x: number; y: number; z: number } | null;
   onChange: (patch: Partial<ArraySettings>) => void;
   onApply: () => void;
   onCancel: () => void;
@@ -387,6 +391,16 @@ export function ArrayPanel({
           </div>
         </>
       )}
+
+      {overallSize ? (
+        <span className="shell-openings-summary">
+          {t("array.overallSize", {
+            width: formatLengthWithUnit(overallSize.x, workspace),
+            length: formatLengthWithUnit(overallSize.y, workspace),
+            height: formatLengthWithUnit(overallSize.z, workspace),
+          })}
+        </span>
+      ) : null}
 
       <div className="edge-modifier-footer">
         <button type="button" className="secondary" onClick={onCancel}>{t("common.cancel")}</button>

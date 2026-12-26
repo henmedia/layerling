@@ -154,7 +154,7 @@ Sonrasında parçalar, gruplandıktan sonra bile dairenin merkezini pivotları o
 
 ![Kopya başına yükseklik artışı ve yarıçap değişimiyle "Daire" modundaki dizi: kopyalar bir spiral gibi yükselir ve genişler.](shot:pattern-spiral)
 
-Kopyalar ilk olarak önizleme şeklinde görünür. Onları yalnızca {{ui:array.apply}} oluşturur. Kopyalar delikse, sonrasında kesecekleri gövdeyle gruplayın.
+Kopyalar ilk olarak önizleme şeklinde görünür; pencerenin altında da asıl parça dahil tüm desenin ne kadar geniş, uzun ve yüksek olacağı yazar. Onları yalnızca {{ui:array.apply}} oluşturur. Kopyalar delikse, sonrasında kesecekleri gövdeyle gruplayın.
 
 {{ui:array.groupCopies}} işaretliyken {{ui:array.apply}}, orijinali ve tüm kopyaları aynı adımda {{ui:editor.tool.group}} aracının yapacağı gibi tek bir nesne hâlinde gruplar: böylece 36 parçalık bir halka taşıyabileceğiniz, renklendirebileceğiniz veya kesim için kullanabileceğiniz tek bir parça olur. 5 parçanın üzerinde bu kutu kendiliğinden işaretlenir; kendiniz işaretlediğinizde veya işareti kaldırdığınızda ise ayarladığınız şekilde kalır. {{ui:editor.tool.ungroup}} parçaları geri getirir. Gruplama başarılı olmazsa, dizi yine de ayrı parçalar olarak eklenir ve mesaj bunun nedenini belirtir.
 

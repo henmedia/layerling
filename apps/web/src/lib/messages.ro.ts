@@ -3255,6 +3255,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "array.apply": "Creează",
   "array.gridTotal": "{columns} × {rows} = {count} buc.",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} buc.",
+  "array.overallSize": "Dimensiunea totală: {width} lățime (X), {length} lungime (Y), {height} înălțime (Z)",
   "array.gridCapped": "{columns} × {rows} = {count} buc.: o matrice are cel mult {max}, așa că rândurile sunt reduse.",
   "status.arrayStart": "Matrice: setează numărul și spațierea, previzualizarea arată copiile",
   "status.arrayCancelled": "Matrice anulată",

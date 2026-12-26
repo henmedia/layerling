@@ -3257,6 +3257,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "array.apply": "יצירה",
   "array.gridTotal": "{columns} × {rows} = {count} חלקים",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} חלקים",
+  "array.overallSize": "גודל כולל: רוחב {width} (X), אורך {length} (Y), גובה {height} (Z)",
   "array.gridCapped": "{columns} × {rows} = {count} חלקים: במערך יש לכל היותר {max}, ולכן השורות קוצצו.",
   "status.arrayStart": "מערך: יש לקבוע כמות ומרווח, התצוגה המקדימה מראה את העותקים",
   "status.arrayCancelled": "המערך בוטל",

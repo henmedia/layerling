@@ -3145,6 +3145,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "array.apply": "สร้าง",
   "array.gridTotal": "{columns} × {rows} = {count} ชิ้น",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} ชิ้น",
+  "array.overallSize": "ขนาดรวม: กว้าง {width} (X) ยาว {length} (Y) สูง {height} (Z)",
   "array.gridCapped": "{columns} × {rows} = {count} ชิ้น: แพตเทิร์นมีได้สูงสุด {max} ชิ้น จึงตัดจำนวนแถวลง",
   "status.arrayStart": "แพตเทิร์น: ตั้งจำนวนและระยะห่าง ตัวอย่างจะแสดงสำเนา",
   "status.arrayCancelled": "ยกเลิกแพตเทิร์นแล้ว",

@@ -154,7 +154,7 @@ Efteråt behåller delarna cirkelns centrum som sin rotationspunkt, även när d
 
 ![Mönstret i läget ”Cirkel” med stigning och radieändring per kopia: kopiorna klättrar och vidgar sig som en spiral.](shot:pattern-spiral)
 
-Kopiorna visas först som förhandsvisning. Först {{ui:array.apply}} skapar dem på riktigt. Om kopiorna är hål grupperar du dem efteråt med kroppen de ska skära i.
+Kopiorna visas först som förhandsvisning, och längst ner i fönstret står det hur brett, långt och högt hela mönstret blir, originalet inräknat. Först {{ui:array.apply}} skapar dem på riktigt. Om kopiorna är hål grupperar du dem efteråt med kroppen de ska skära i.
 
 Med {{ui:array.groupCopies}} förbockad slår {{ui:array.apply}} ihop originalet och alla kopior till ett enda objekt i samma steg, precis som {{ui:editor.tool.group}}: en ring med 36 delar blir då en enda del som du kan flytta, färga eller skära med. Över 5 delar bockar rutan automatiskt för sig själv; så snart du själv klickar i eller ur den stannar den som du bestämt. {{ui:editor.tool.ungroup}} löser upp den i enskilda delar igen. Skulle grupperingen misslyckas läggs mönstret ändå in som separata delar och meddelandet anger orsaken.
 

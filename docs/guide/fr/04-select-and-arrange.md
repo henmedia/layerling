@@ -154,7 +154,7 @@ Ensuite, les pièces gardent le centre du cercle comme point de pivot, aussi une
 
 ![Le motif en mode "Cercle" avec une montée et un changement de rayon par exemplaire : les exemplaires grimpent et s'élargissent comme une spirale.](shot:pattern-spiral)
 
-Les copies apparaissent d'abord sous forme d'aperçu. Seul {{ui:array.apply}} les crée. Si les copies sont trouées, regroupez-les ensuite avec le corps dans lequel elles doivent être découpées.
+Les copies apparaissent d'abord sous forme d'aperçu, et le bas de la fenêtre indique la largeur, la longueur et la hauteur de tout le motif, original compris. Seul {{ui:array.apply}} les crée. Si les copies sont trouées, regroupez-les ensuite avec le corps dans lequel elles doivent être découpées.
 
 Avec {{ui:array.groupCopies}} coché, {{ui:array.apply}} groupe l'original et toutes les copies en un seul objet dans la même étape, comme le ferait {{ui:editor.tool.group}} : un anneau de 36 pièces est alors une seule pièce que vous pouvez déplacer, colorer ou utiliser pour couper. Au-delà de 5 pièces, la case se coche d'elle-même ; une fois que vous la cochez ou la décochez vous-même, elle reste comme vous l'avez réglée. {{ui:editor.tool.ungroup}} ramène les pièces. Si le groupement n'aboutit pas, le motif arrive quand même en pièces séparées et le message dit pourquoi.
 

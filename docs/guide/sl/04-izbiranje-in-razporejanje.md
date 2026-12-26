@@ -154,7 +154,7 @@ Deli potem obdržijo središče kroga kot svojo vrtišče, tudi ko so združeni 
 
 ![Polje v načinu »Krog« s porastom in spremembo polmera na kopijo: kopije se dvigajo in širijo kot spirala.](shot:pattern-spiral)
 
-Kopije se najprej pokažejo kot predogled. Šele {{ui:array.apply}} jih ustvari. Če so kopije luknje, jih potem združiš v skupino s telesom, v katero naj režejo.
+Kopije se najprej pokažejo kot predogled, na dnu okna pa piše, kako široko, dolgo in visoko bo celotno polje skupaj z izvirnikom. Šele {{ui:array.apply}} jih ustvari. Če so kopije luknje, jih potem združiš v skupino s telesom, v katero naj režejo.
 
 Z odkljukanim {{ui:array.groupCopies}} {{ui:array.apply}} v istem koraku združi izvirnik in vse kopije v en predmet, kot bi to naredilo {{ui:editor.tool.group}}: obroč iz 36 kosov je potem en del, ki ga lahko premikaš, barvaš ali z njim režeš. Nad 5 kosi se polje odkljuka samo; ko ga sam odkljukaš ali počistiš, ostane, kot si ga nastavil. {{ui:editor.tool.ungroup}} vrne kose. Če združevanje ne uspe, vzorec vseeno pride kot ločeni kosi in sporočilo pove zakaj.
 

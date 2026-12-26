@@ -154,7 +154,7 @@ Jälkeenpäin osat säilyttävät ympyrän keskipisteen kiertopisteenään myös
 
 ![Kuvio tilassa ”Ympyrä”, jossa on nousua ja säteen muutosta kopiota kohden: kopiot nousevat ja levenevät spiraalin tavoin.](shot:pattern-spiral)
 
-Kopiot näkyvät ensin esikatseluna. Vasta painike {{ui:array.apply}} luo ne. Jos kopiot ovat reikiä, ryhmittele ne jälkeenpäin sen kappaleen kanssa, johon niiden pitää leikata.
+Kopiot näkyvät ensin esikatseluna, ja ikkunan alaosassa lukee, kuinka leveä, pitkä ja korkea koko kuviosta tulee alkuperäinen mukaan lukien. Vasta painike {{ui:array.apply}} luo ne. Jos kopiot ovat reikiä, ryhmittele ne jälkeenpäin sen kappaleen kanssa, johon niiden pitää leikata.
 
 Kun valintaruutu {{ui:array.groupCopies}} on valittuna, painike {{ui:array.apply}} ryhmittelee alkuperäisen ja kaikki kopiot samassa vaiheessa yhdeksi kohteeksi, aivan kuten työkalu {{ui:editor.tool.group}} tekisi: 36 osan rengas on tällöin yksi osa, jota voit siirtää, värittää tai käyttää leikkaamiseen. Yli 5 osalla ruutu valikoituu automaattisesti; kun valitset tai poistat valinnan itse, se pysyy valitsemassasi tilassa. Työkalu {{ui:editor.tool.ungroup}} palauttaa osat takaisin. Jos ryhmittely ei onnistu, kuvio syntyy silti erillisinä osina ja viesti kertoo syyn.
 

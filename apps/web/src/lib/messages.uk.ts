@@ -3431,6 +3431,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "array.apply": "Створити",
   "array.gridTotal": "Елементів: {columns} × {rows} = {count}",
   "array.gridTotalLayers": "Елементів: {columns} × {rows} × {layers} = {count}",
+  "array.overallSize": "Загальний розмір: ширина {width} (X), довжина {length} (Y), висота {height} (Z)",
   "array.gridCapped": "Елементів: {columns} × {rows} = {count}. У масиві їх щонайбільше {max}, тому кількість рядів зменшено.",
   "status.arrayStart": "Масив: задайте кількість та інтервал, попередній перегляд показує копії",
   "status.arrayCancelled": "Масив скасовано",

@@ -3147,6 +3147,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "array.apply": "Créer",
   "array.gridTotal": "{columns} × {rows} = {count} pièces",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} pièces",
+  "array.overallSize": "Taille totale : {width} de large (X), {length} de long (Y), {height} de haut (Z)",
   "array.gridCapped": "{columns} × {rows} = {count} pièces : un motif en compte au plus {max}, les rangées sont donc réduites.",
   "status.arrayStart": "Motif : définissez le nombre et l'espacement, l'aperçu affiche les copies",
   "status.arrayCancelled": "Motif annulé",

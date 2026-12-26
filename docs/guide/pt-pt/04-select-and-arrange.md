@@ -154,7 +154,7 @@ Depois disso, as peças mantêm o centro do círculo como ponto de rotação, me
 
 ![O padrão no modo "Círculo" com elevação e variação de raio por cópia: as cópias sobem e alargam-se como uma espiral.](shot:pattern-spiral)
 
-As cópias aparecem primeiro como pré-visualização. Só {{ui:array.apply}} as cria. Se as cópias forem furos, agrupa-as depois com o corpo onde devem cortar.
+As cópias aparecem primeiro como pré-visualização, e no fundo da janela lês a largura, o comprimento e a altura do padrão inteiro, incluindo o original. Só {{ui:array.apply}} as cria. Se as cópias forem furos, agrupa-as depois com o corpo onde devem cortar.
 
 Com {{ui:array.groupCopies}} selecionado, {{ui:array.apply}} agrupa o original e todas as cópias num único objeto no mesmo passo, tal como faria {{ui:editor.tool.group}}: um anel de 36 peças passa a ser uma única peça que podes mover, colorir ou usar para cortar. Acima de 5 peças, a caixa ativa-se automaticamente; depois de a ativares ou desativares manualmente, mantém-se como a deixaste. {{ui:editor.tool.ungroup}} volta a separar as peças. Se o agrupamento não resultar, o padrão é criado na mesma como peças separadas e a mensagem explica porquê.
 

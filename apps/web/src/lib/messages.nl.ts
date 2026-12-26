@@ -3159,6 +3159,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "array.apply": "Maken",
   "array.gridTotal": "{columns} × {rows} = {count} stuks",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} stuks",
+  "array.overallSize": "Totale afmeting: {width} breed (X), {length} lang (Y), {height} hoog (Z)",
   "array.gridCapped": "{columns} × {rows} = {count} stuks: een patroon heeft er hoogstens {max}, dus worden de rijen ingekort.",
   "status.arrayStart": "Patroon: stel aantal en tussenafstand in, de voorbeeldweergave toont de kopieën",
   "status.arrayCancelled": "Patroon geannuleerd",

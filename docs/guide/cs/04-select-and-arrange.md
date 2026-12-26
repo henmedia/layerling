@@ -154,7 +154,7 @@ Díly si pak ponechají střed kruhu jako svůj otočný bod, i po sloučení. T
 
 ![Kruhové opakování se stoupáním a změnou poloměru vytváří rozšiřující se prostorovou spirálu.](shot:pattern-spiral)
 
-Kopie jsou nejprve pouze náhled. Vytvoří je až {{ui:array.apply}}. Výřezy poté slučte s tělesem, do kterého mají řezat.
+Kopie jsou nejprve pouze náhled a dole v okně je uvedeno, jak široké, dlouhé a vysoké bude celé opakování včetně originálu. Vytvoří je až {{ui:array.apply}}. Výřezy poté slučte s tělesem, do kterého mají řezat.
 
 Se zaškrtnutým {{ui:array.groupCopies}} sloučí {{ui:array.apply}} originál a všechny kopie ve stejném kroku do jednoho objektu, jako by to udělalo {{ui:editor.tool.group}}: kruh z 36 dílů je pak jeden díl, který můžete posunout, obarvit nebo jím řezat. Nad 5 dílů se políčko zaškrtne samo; jakmile ho sami zaškrtnete nebo zrušíte, zůstane, jak jste ho nastavili. {{ui:editor.tool.ungroup}} díly vrátí. Pokud sloučení nevyjde, vzor přesto vznikne jako samostatné díly a zpráva řekne proč.
 

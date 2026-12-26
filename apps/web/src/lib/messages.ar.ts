@@ -3533,6 +3533,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "array.apply": "إنشاء",
   "array.gridTotal": "{columns} × {rows} = {count}",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count}",
+  "array.overallSize": "الحجم الكلي: العرض {width} (X)، الطول {length} (Y)، الارتفاع {height} (Z)",
   "array.gridCapped": "{columns} × {rows} = {count}: للنمط {max} نسخة على الأكثر، لذا تُقلَّص الصفوف.",
   "status.arrayStart": "النمط: اضبط العدد والمسافة، والمعاينة تعرض النسخ",
   "status.arrayCancelled": "تم إلغاء النمط",

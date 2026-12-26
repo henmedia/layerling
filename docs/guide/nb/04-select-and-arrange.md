@@ -154,7 +154,7 @@ Etterpå beholder delene sirkelens sentrum som rotasjonspunkt, også når de er 
 
 ![Mønsteret i modusen «Sirkel» med stigning og radiusendring per kopi: kopiene stiger og vider seg ut som en spiral.](shot:pattern-spiral)
 
-Kopiene vises først som en forhåndsvisning. Det er først knappen {{ui:array.apply}} som lager dem. Hvis kopiene er hull, grupperer du dem etterpå med legemet de skal skjære inn i.
+Kopiene vises først som en forhåndsvisning, og nederst i vinduet står det hvor bredt, langt og høyt hele mønsteret blir, originalen medregnet. Det er først knappen {{ui:array.apply}} som lager dem. Hvis kopiene er hull, grupperer du dem etterpå med legemet de skal skjære inn i.
 
 Når {{ui:array.groupCopies}} er haket av, grupperer {{ui:array.apply}} originalen og alle kopiene til ett objekt i samme steg, slik {{ui:editor.tool.group}} ville gjort: en ring med 36 deler blir da én del du kan flytte, fargelegge eller skjære med. Ved flere enn 5 deler hakes ruten av automatisk; når du først har haket av eller fjernet haken selv, forblir den slik du satte den. {{ui:editor.tool.ungroup}} gir deg enkeltdelene tilbake. Hvis grupperingen ikke lar seg gjøre, legges mønsteret likevel inn som løse deler, og meldingen sier hvorfor.
 

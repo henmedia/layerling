@@ -3145,6 +3145,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "array.apply": "만들기",
   "array.gridTotal": "{columns} × {rows} = {count}개",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count}개",
+  "array.overallSize": "전체 크기: 너비 {width} (X), 길이 {length} (Y), 높이 {height} (Z)",
   "array.gridCapped": "{columns} × {rows} = {count}개: 패턴은 최대 {max}개까지 가능하므로 행 수가 줄어듭니다.",
   "status.arrayStart": "패턴: 개수와 간격을 설정하면 미리보기에 사본이 표시됩니다.",
   "status.arrayCancelled": "패턴이 취소되었습니다.",

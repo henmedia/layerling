@@ -3240,6 +3240,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "array.apply": "Crear",
   "array.gridTotal": "{columns} × {rows} = {count} piezas",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} piezas",
+  "array.overallSize": "Tamaño total: {width} de ancho (X), {length} de largo (Y), {height} de alto (Z)",
   "array.gridCapped": "{columns} × {rows} = {count} piezas: un patrón tiene como máximo {max}, así que se recortan las filas.",
   "status.arrayStart": "Patrón: ajusta la cantidad y la separación; la vista previa muestra las copias",
   "status.arrayCancelled": "Patrón cancelado",

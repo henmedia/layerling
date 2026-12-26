@@ -3145,6 +3145,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "array.apply": "Oluştur",
   "array.gridTotal": "{columns} × {rows} = {count} parça",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} parça",
+  "array.overallSize": "Toplam boyut: {width} genişlik (X), {length} uzunluk (Y), {height} yükseklik (Z)",
   "array.gridCapped": "{columns} × {rows} = {count} parça: bir desende en fazla {max} parça olabilir, bu nedenle satırlar azaltıldı.",
   "status.arrayStart": "Desen: adedi ve aralığı ayarlayın, önizleme kopyaları gösterir",
   "status.arrayCancelled": "Desen iptal edildi",

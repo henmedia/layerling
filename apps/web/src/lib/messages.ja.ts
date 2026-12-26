@@ -3153,6 +3153,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "array.apply": "作成",
   "array.gridTotal": "{columns} × {rows} = {count}個",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} 個",
+  "array.overallSize": "全体の大きさ: 幅 {width} (X)、長さ {length} (Y)、高さ {height} (Z)",
   "array.gridCapped": "{columns} × {rows} = {count}個。パターンは{max}個までなので、行をへらします。",
   "status.arrayStart": "パターン: 個数と間隔を設定してください。プレビューにコピーが表示されます",
   "status.arrayCancelled": "パターンをキャンセルしました",

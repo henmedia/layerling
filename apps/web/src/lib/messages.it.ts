@@ -3227,6 +3227,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "array.apply": "Crea",
   "array.gridTotal": "{columns} × {rows} = {count} pezzi",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} pezzi",
+  "array.overallSize": "Dimensione complessiva: {width} di larghezza (X), {length} di lunghezza (Y), {height} di altezza (Z)",
   "array.gridCapped": "{columns} × {rows} = {count} pezzi: uno schema ne ha al massimo {max}, quindi le righe vengono ridotte.",
   "status.arrayStart": "Schema: imposta il numero di elementi e la spaziatura; l'anteprima mostra le copie",
   "status.arrayCancelled": "Schema annullato",

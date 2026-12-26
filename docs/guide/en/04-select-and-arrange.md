@@ -154,7 +154,7 @@ Afterwards the pieces keep the circle's centre as their pivot, also once grouped
 
 ![The pattern in "Circle" mode with a rise and a radius change per copy: the copies climb and widen like a spiral.](shot:pattern-spiral)
 
-The copies first appear as a preview. Only {{ui:array.apply}} creates them. If the copies are holes, group them afterwards with the body they should cut into.
+The copies first appear as a preview, and at the bottom of the window you read how wide, long and high the whole pattern gets, the original included. Only {{ui:array.apply}} creates them. If the copies are holes, group them afterwards with the body they should cut into.
 
 With {{ui:array.groupCopies}} ticked, {{ui:array.apply}} groups the original and all copies into one object in the same step, as {{ui:editor.tool.group}} would: a ring of 36 pieces is then one part you can move, colour or cut with. Above 5 pieces the box ticks itself; once you tick or untick it yourself, it stays as you set it. {{ui:editor.tool.ungroup}} brings the pieces back. If grouping does not work out, the pattern still comes in as separate pieces and the message says why.
 

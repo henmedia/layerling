@@ -3160,6 +3160,7 @@ export const MESSAGES_EN = {
   "array.apply": "Create",
   "array.gridTotal": "{columns} × {rows} = {count} pieces",
   "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} pieces",
+  "array.overallSize": "Overall size: {width} wide (X), {length} long (Y), {height} high (Z)",
   "array.gridCapped": "{columns} × {rows} = {count} pieces: a pattern has at most {max}, so the rows are cut back.",
   "status.arrayStart": "Pattern: set count and spacing, the preview shows the copies",
   "status.arrayCancelled": "Pattern cancelled",
