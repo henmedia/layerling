@@ -36,7 +36,7 @@ import { arrangeInList, filedAs, filedAsItIs, freeListFolderName, keepListFolder
 import { shapesOfSameColor } from "@/lib/selectSameColor";
 import { useLanguage } from "@/lib/useLanguage";
 import { normalizeLoftMiddles, type LoftMeasures } from "@/lib/loftGeometry";
-import { measuredOf } from "@/lib/hiddenSelection";
+import { loneMeasured, measuredOf } from "@/lib/hiddenSelection";
 import { hingePartScope, hingeWorldParts } from "@/lib/hingeParts";
 import { copyViaSelectionField, decodeClipboardPayload, encodeClipboardPayload, LOCAL_CLIPBOARD_LIMIT, newestClipboard, type ClipboardPayload } from "@/lib/clipboardPayload";
 import { bentTubeNaturalDimensions, normalizedBentTubeFields } from "@/lib/bentTubeGeometry";
@@ -6344,20 +6344,25 @@ export function LayerlingEditor({
   }, [alignAnchorId, layFlatPickMode, mirrorAnchorId, selectedIds, selectedShapes]);
 
   const selectionKey = selectedIds.join("|");
-  // One body selected: the pivot it carries. Several: the one set for them.
-  const ownPivotShape = selectedShapes.length === 1 ? selectedShapes[0] : null;
+  // One body selected, or seen beside hidden ones: the pivot it carries. Several: the one set for them.
+  const ownPivotShape = loneMeasured(selectedShapes);
   const ownRotationPivot = useMemo(() => (ownPivotShape ? shapePivotWorld(ownPivotShape) : null), [ownPivotShape]);
-  const activeRotationPivot = ownPivotShape
-    ? ownRotationPivot
-    : rotationPivot?.selectionKey === selectionKey ? rotationPivot.point : null;
+  const activeRotationPivot = ownRotationPivot ?? (rotationPivot?.selectionKey === selectionKey ? rotationPivot.point : null);
   useEffect(() => {
     if (rotationPivot && rotationPivot.selectionKey !== selectionKey) setRotationPivot(null);
   }, [rotationPivot, selectionKey]);
 
   /** Numbers for the pivot of several bodies. A field left late, once the selection has changed or the pivot is off, sets none. */
   const moveSelectionPivot = useCallback((change: Partial<PivotPoint>) => {
+    if (ownPivotShape && selectedIdsRef.current.join("|") !== selectionKey) return;
+    const own = ownPivotShape ? shapesRef.current.find((shape) => shape.id === ownPivotShape.id) : undefined;
+    const at = own ? shapePivotWorld(own) : null;
+    if (own && at) {
+      writeOwnPivotRef.current(own.id, shapePivotFromWorld(own, { ...at, ...change }));
+      return;
+    }
     setRotationPivot((current) => (current && current.selectionKey === selectionKey ? { ...current, point: { ...current.point, ...change } } : current));
-  }, [selectionKey]);
+  }, [ownPivotShape, selectionKey]);
 
   const toggleRotationPivot = useCallback(() => {
     if (pivotPickMode) {
@@ -6366,8 +6371,8 @@ export function LayerlingEditor({
       return;
     }
     if (activeRotationPivot) {
-      if (ownPivotShape) writeOwnPivotRef.current(ownPivotShape.id, undefined);
-      else setRotationPivot(null);
+      if (ownPivotShape && ownRotationPivot) writeOwnPivotRef.current(ownPivotShape.id, undefined);
+      setRotationPivot(null);
       setNotice(t("status.pivotCleared"));
       return;
     }
@@ -6379,7 +6384,7 @@ export function LayerlingEditor({
     closeConflictingTools("pivot");
     setPivotPickMode(true);
     setNotice(t("status.pivotPickStart"));
-  }, [closeConflictingTools, refuseLockedSelection, activeRotationPivot, hasSelection, ownPivotShape, pivotPickMode]);
+  }, [closeConflictingTools, refuseLockedSelection, activeRotationPivot, hasSelection, ownPivotShape, ownRotationPivot, pivotPickMode]);
 
   // A pattern belongs to the selection it was opened for, and so does scaling by percent.
   useEffect(() => {

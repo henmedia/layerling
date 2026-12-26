@@ -14,3 +14,9 @@ export function measuredOf<T extends { hidden?: boolean }>(shapes: readonly T[])
   const visible = shapes.filter((shape) => !shape.hidden);
   return visible.length > 0 ? visible : [...shapes];
 }
+
+/** The one body a selection is measured by: selected alone, or the only visible one beside hidden ones. */
+export function loneMeasured<T extends { hidden?: boolean }>(shapes: readonly T[]): T | null {
+  const measured = measuredOf(shapes);
+  return measured.length === 1 ? measured[0] : null;
+}
