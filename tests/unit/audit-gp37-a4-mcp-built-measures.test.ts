@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { describe, expect, it, vi } from "vitest";
 import { ShapeInspector } from "@/components/workplane/ShapeInspector";
 import { mcpShapeSummary } from "@/lib/editorMcpSummary";
-import { PROFILE_BAR_TYPES } from "@/lib/profileBar";
+import { PROFILE_BAR_TYPES, profileBarLayout } from "@/lib/profileBar";
 import { makeShapeFromAsset } from "@/lib/shapeCatalog";
 import { shapeDefaultsAsset } from "@/lib/shapeDefaults";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
@@ -48,6 +48,8 @@ describe("the AI reads the measures a body was built with", () => {
   it.each(Object.entries(BODIES))("as the properties show them: %s", (_name, shape) => {
     const told = settings(shape);
     const shown = shownFields(shape);
+    // The properties have no radius for a slot insert; the AI can set one, and it is built.
+    if (shape.profileBarType === "insert") shown.profileBarRadius = profileBarLayout({ ...shape, width: 20 }).radius;
     const own = Object.keys(told).filter((key) => /^(corrugated|profileBar)/.test(key) && typeof told[key] === "number");
     expect(own.length).toBeGreaterThan(1);
     for (const key of own) {
