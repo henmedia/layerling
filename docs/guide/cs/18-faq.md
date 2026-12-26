@@ -282,7 +282,7 @@ Více: [Zjednodušení importované sítě](chapter:files-and-saving#zjednodusen
 
 ### Moje síť má na řezání příliš mnoho trojúhelníků. Je to pevný limit?
 
-Ne. 250 000 trojúhelníků je jen výchozí hodnota pro řezání importovaných sítí, aby se pomalejší počítače nezasekly. Uložte návrh a pak v hlášení klikněte na tlačítko, které limit zvýší; po seskupování hned seskupí znovu. Hodnotu {{ui:workspace.booleanTriangleLimit}} můžete nastavit i sami, v nastavení v části {{ui:workspace.appearance}}, až do 5 milionů. Na rychlém počítači trvá otvor v síti s 600 000 trojúhelníky několik sekund; u 2 milionů to může být 20 sekund i více a několik GB paměti. Pokud je to na váš počítač moc, nejprve síť zmenšete pomocí {{ui:editor.tool.simplify}}.
+Ne. 250 000 trojúhelníků je jen výchozí hodnota pro řezání importovaných sítí, aby se pomalejší počítače nezasekly. Uložte návrh a pak v hlášení klikněte na tlačítko, které limit zvýší; po slučování hned sloučí znovu. Hodnotu {{ui:workspace.booleanTriangleLimit}} můžete nastavit i sami, v nastavení v části {{ui:workspace.appearance}}, až do 5 milionů. Na rychlém počítači trvá otvor v síti s 600 000 trojúhelníky několik sekund; u 2 milionů to může být 20 sekund i více a několik GB paměti. Pokud je to na váš počítač moc, nejprve síť zmenšete pomocí {{ui:editor.tool.simplify}}.
 
 Více: [Zjednodušení importované sítě](chapter:files-and-saving#zjednoduseni-importovane-site)
 

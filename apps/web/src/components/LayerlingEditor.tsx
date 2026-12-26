@@ -19212,7 +19212,14 @@ export function LayerlingEditor({
   }, []);
 
   // The grouping that stopped at the triangle limit, for the button in its message.
-  const groupAtLimitRef = useRef<{ message: string; ids: readonly string[] } | null>(null);
+  const groupAtLimitRef = useRef<{ message: string; ids: readonly string[]; at?: number } | null>(null);
+  // It goes with that message: the same words from another tool, such as Intersect, only raise the limit (Antigravity).
+  useEffect(() => {
+    const stopped = groupAtLimitRef.current;
+    if (!stopped) return;
+    if (stopped.at === undefined && notice === stopped.message) stopped.at = noticeAt;
+    else if (stopped.at !== noticeAt || notice !== stopped.message) groupAtLimitRef.current = null;
+  }, [notice, noticeAt]);
   const groupSelected = useCallback(async () => {
     const { selectedIds, selectedShapes } = liveSelection();
     // A locked part says why it stays out of a group, and the way round it, in place of the bare "Object locked".
@@ -35408,7 +35415,7 @@ export function LayerlingEditor({
           onClose={() => setBackupsOpen(false)}
         />
       ) : null}
-      {notice && showsNotice(workspaceSettings.showStepNotices, noticeOrdinary, noticeReportsLastChange(noticeAt, lastHistoryChangeRef.current, historyIndex)) ? (
+      {notice && showsNotice(workspaceSettings.showStepNotices, noticeOrdinary && noticeRaisedLimit === null, noticeReportsLastChange(noticeAt, lastHistoryChangeRef.current, historyIndex)) ? (
         <p className="editor-status" data-buttons-below={noticeRaisedLimit !== null || undefined} role="status" aria-live="polite" onMouseEnter={holdNotice} onMouseLeave={releaseNotice}>
           {noticeWorking ? <LoaderCircle className="edge-modifier-spinner editor-status-spinner" size={15} aria-hidden="true" /> : null}
           <span className="editor-status-text">{notice}</span>
