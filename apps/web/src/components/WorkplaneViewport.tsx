@@ -1433,7 +1433,7 @@ const worldSnapBox = (shape: WorkplaneShape): SnapBox => shapeSnapBox(shape);
  */
 function dragWorkplaneAtGrab(state: ThreeState, shapes: readonly WorkplaneShape[], clientX: number, clientY: number, pointerType: string, shapeId: string, workplane: PlacementWorkplane, heldAt: THREE.Vector3 | null = null): PlacementWorkplane {
   const point = heldAt ?? pressedSpotOf(state, shapes, clientX, clientY, pointerType, shapeId);
-  return point ? liftedDragWorkplane(state, clientX, clientY, workplane, point, !heldAt) : workplane;
+  return point ? liftedDragWorkplane(workplane, point) : workplane;
 }
 
 /**
