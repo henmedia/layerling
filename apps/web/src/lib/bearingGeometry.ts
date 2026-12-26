@@ -257,6 +257,33 @@ export function bearingSizedPatch(shape: WorkplaneShape, patch: Partial<Workplan
 }
 
 /**
+ * Scales `bearingOuterDiameter` and `bearingWidth` together when one of them changes with
+ * "Keep proportions" on (stopping where either reaches its own min/max limit so the ratio holds).
+ */
+export function bearingProportionPatch(
+  input: BearingInput,
+  patch: Partial<WorkplaneShape>,
+): Partial<WorkplaneShape> {
+  const changed = (["bearingOuterDiameter", "bearingWidth"] as const).filter(
+    (key) => typeof patch[key] === "number" && Number.isFinite(patch[key]),
+  );
+  if (changed.length !== 1) return patch;
+  const now = bearingMeasures(input);
+  const asked = changed[0] === "bearingOuterDiameter"
+    ? (patch.bearingOuterDiameter as number) / now.outerDiameter
+    : (patch.bearingWidth as number) / now.width;
+  if (!Number.isFinite(asked) || asked <= 0) return patch;
+  const minFactor = Math.min(1, Math.max(MIN_BEARING_OUTER_DIAMETER / now.outerDiameter, MIN_BEARING_WIDTH / now.width));
+  const maxFactor = Math.max(1, Math.min(MAX_BEARING_OUTER_DIAMETER / now.outerDiameter, MAX_BEARING_WIDTH / now.width));
+  const factor = clamp(asked, minFactor, maxFactor);
+  return {
+    ...patch,
+    bearingOuterDiameter: clamp(Math.round(now.outerDiameter * factor * 1e6) / 1e6, MIN_BEARING_OUTER_DIAMETER, MAX_BEARING_OUTER_DIAMETER),
+    bearingWidth: clamp(Math.round(now.width * factor * 1e6) / 1e6, MIN_BEARING_WIDTH, MAX_BEARING_WIDTH),
+  };
+}
+
+/**
  * 2D half-section profiles in the (r, y) plane for both rings, ordered counter-clockwise so that
  * revolving them around +Y yields outward-facing normals. Shared by both the display/boolean mesh
  * and the exact OCCT CAD revolution solid.

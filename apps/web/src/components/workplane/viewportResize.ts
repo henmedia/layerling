@@ -6,7 +6,7 @@ import { cadModifierPrimitiveForBakedShape, cadTransformFromMatrix, cadTransform
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { gridfinityFootprintPatch, normalizeGridfinityOutline, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { bearingFootprint, bearingFromSize } from "@/lib/bearingGeometry";
-import { eggSizedPatch, isParametricEgg } from "@/lib/eggPlan";
+import { MAX_EGG_SIZE, eggFootprint, eggSize, eggSizedPatch, isParametricEgg } from "@/lib/eggPlan";
 import { isParametricLatch, latchFromSize } from "@/lib/latchShape";
 import { isParametricShapedCylinder, shapedBulgeDragPatch } from "@/lib/shapedCylinder";
 import { pulleyFootprint, pulleyFromSize, pulleySizedPatch } from "@/lib/pulleyGeometry";
@@ -926,7 +926,22 @@ function resizeShapeFromFrameHandleBox(
       if (signs.x) nextWidth = fitted(frame.xAxis, nextWidth);
       if (signs.z) nextDepth = fitted(frame.zAxis, nextDepth);
     } else {
-      const fitted = eggSizedPatch(shape, { ...(signs.x ? { width: nextWidth } : {}), ...(signs.z ? { depth: nextDepth } : {}) });
+      let fitted = eggSizedPatch(shape, { ...(signs.x ? { width: nextWidth } : {}), ...(signs.z ? { depth: nextDepth } : {}) });
+      // Split halves include a fixed spacing in total width (and a fixed neck in height): derive the proportional
+      // height scale from the egg's own width rather than the outer box so eggWidth and eggHeight scale alike.
+      if (uniformScale !== 1) {
+        const beforeOwn = eggSize(shape);
+        const afterOwn = eggSize({ ...shape, ...fitted });
+        const rawOwnScale = afterOwn.width / Math.max(MIN_SHAPE_SIZE, beforeOwn.width);
+        const minOwn = eggSize({ ...shape, eggWidth: MIN_SHAPE_SIZE, eggHeight: MIN_SHAPE_SIZE });
+        const maxOwn = eggSize({ ...shape, eggWidth: MAX_EGG_SIZE, eggHeight: MAX_EGG_SIZE });
+        const minScale = Math.min(1, Math.max(minOwn.width / Math.max(MIN_SHAPE_SIZE, beforeOwn.width), minOwn.height / Math.max(MIN_SHAPE_SIZE, beforeOwn.height)));
+        const maxScale = Math.max(1, Math.min(maxOwn.width / Math.max(MIN_SHAPE_SIZE, beforeOwn.width), maxOwn.height / Math.max(MIN_SHAPE_SIZE, beforeOwn.height)));
+        const ownScale = clamp(rawOwnScale, minScale, maxScale);
+        const targetBox = eggFootprint({ ...shape, eggWidth: beforeOwn.width * ownScale, eggHeight: beforeOwn.height * ownScale });
+        fitted = { ...fitted, width: targetBox.width, depth: targetBox.depth };
+        uniformScale = targetBox.height / Math.max(MIN_SHAPE_SIZE, frame.height);
+      }
       nextWidth = fitted.width ?? nextWidth;
       nextDepth = fitted.depth ?? nextDepth;
     }

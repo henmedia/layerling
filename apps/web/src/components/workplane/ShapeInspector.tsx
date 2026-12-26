@@ -834,10 +834,11 @@ import {
   MAX_BEARING_WIDTH,
   bearingFootprint,
   bearingMeasures,
+  bearingProportionPatch,
 } from "@/lib/bearingGeometry";
 import {
   DEFAULT_EGG_BEAD, EGG_HOLE_SHARE, EGG_PARTS, MAX_EGG_BASE, MAX_EGG_HOLE, MAX_EGG_NECK, MAX_EGG_WALL, MAX_EGG_WIDEST, MIN_EGG_BEAD, MIN_EGG_GAP, MIN_EGG_HALVES_HEIGHT,
-  MIN_EGG_HALVES_WIDTH, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIZE, MIN_EGG_WALL, MIN_EGG_WIDEST, eggFootprint, eggHasHalves, eggNeckLimit, eggPlan, eggSize, eggWallLimit,
+  MIN_EGG_HALVES_WIDTH, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIZE, MIN_EGG_WALL, MIN_EGG_WIDEST, eggFootprint, eggHasHalves, eggNeckLimit, eggPlan, eggProportionPatch, eggSize, eggWallLimit,
   eggGapStart, eggPartsPatch, normalizeEggBase, normalizeEggBead, normalizeEggGap, normalizeEggHole, normalizeEggNeck, normalizeEggParts, normalizeEggPitch, normalizeEggWall, normalizeEggWidest, type EggParts,
 } from "@/lib/eggPlan";
 import {
@@ -6719,10 +6720,11 @@ function getShapePropertiesWithAppLimits(
   if (shape.kind === "egg") {
     // The egg's own width and height are what is set; its box follows, and two halves take more room than the closed egg (Discussion #3018).
     const applyEgg = (patch: Partial<WorkplaneShape>) => {
-      const next = { ...shape, ...patch };
+      const sized = view.keepProportions || proportionsKeptOnce() ? eggProportionPatch(shape, patch) : patch;
+      const next = { ...shape, ...sized };
       const own = eggSize(next);
       const box = eggFootprint(next);
-      onUpdate({ ...patch, eggWidth: own.width, eggHeight: own.height, ...box, size: Math.max(box.width, box.depth) });
+      onUpdate({ ...sized, eggWidth: own.width, eggHeight: own.height, ...box, size: Math.max(box.width, box.depth) });
     };
     const plan = eggPlan(shape);
     const { joint, crack } = plan;
@@ -8527,7 +8529,10 @@ function getShapePropertiesWithAppLimits(
 
   if (shape.kind === "bearing") {
     const measures = bearingMeasures(shape);
-    const applyBearing = (patch: Partial<WorkplaneShape>) => onUpdate({ ...patch, ...bearingFootprint({ ...shape, ...patch }) });
+    const applyBearing = (patch: Partial<WorkplaneShape>) => {
+      const sized = view.keepProportions || proportionsKeptOnce() ? bearingProportionPatch(shape, patch) : patch;
+      onUpdate({ ...sized, ...bearingFootprint({ ...shape, ...sized }) });
+    };
     const matchedPreset = BEARING_PRESETS.find((preset) => (
       Math.abs(preset.bore - measures.bore) < 1e-3 &&
       Math.abs(preset.outerDiameter - measures.outerDiameter) < 1e-3 &&
@@ -10309,10 +10314,10 @@ export function ShapeInspector({
   const textFillMore = shape.kind === "text" ? properties.filter((property) => TEXT_FILL_MORE_IDS.has(property.id)) : [];
   const textFillEnd = primaryProperties.reduce((end, property, index) => (TEXT_FILL_IN_VIEW_IDS.has(property.id) ? index + 1 : end), 0);
   // Keep proportions goes right under the last size slider it governs, not above the whole list.
-  const showKeepProportions = !portInGroup && Boolean(onProportionLockChange) && primaryProperties.some((property) => property.id === "height") && primaryProperties.some((property) => ["width", "length", "diameter", "outerDiameter", "starOuterSize"].includes(property.id));
+  const showKeepProportions = !portInGroup && Boolean(onProportionLockChange) && primaryProperties.some((property) => ["height", "eggHeight", "bearingWidth"].includes(property.id)) && primaryProperties.some((property) => ["width", "length", "diameter", "outerDiameter", "starOuterSize", "eggWidth", "bearingOuterDiameter"].includes(property.id));
   // A counterbore's length below the head (#1670) is its height told another way, so it stays with Total length.
   // A building part's own width, height and relief follow the switch too (Discussion #2855), so it stands under them.
-  const keepProportionsAfter = primaryProperties.reduce((last, property, index) => (["height", "width", "length", "diameter", "outerDiameter", "starOuterSize", "screwHoleLengthBelowHead", "archPartWidth", "archPartHeight", "archPartRelief"].includes(property.id) ? index : last), -1) + 1;
+  const keepProportionsAfter = primaryProperties.reduce((last, property, index) => (["height", "width", "length", "diameter", "outerDiameter", "starOuterSize", "screwHoleLengthBelowHead", "archPartWidth", "archPartHeight", "archPartRelief", "eggWidth", "eggHeight", "bearingOuterDiameter", "bearingWidth"].includes(property.id) ? index : last), -1) + 1;
   const threadProperties = isThread
     ? properties.filter((property) => ["pitch", "threadsPerInch", "threadStarts", "threadHand", "threadProfile", "threadTaper", "threadFlankAngle", "threadDepth", "threadCoreDiameter", "clearance", "axialClearance", "boltClearance", "chamfer", "chamferBottom", "quality"].includes(property.id))
     : [];
