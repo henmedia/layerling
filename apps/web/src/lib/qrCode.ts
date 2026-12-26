@@ -155,18 +155,24 @@ export type QrOutline = { x: number; y: number }[];
 export function qrOutlines(matrix: readonly (readonly boolean[])[], bridge = QR_CORNER_BRIDGE): QrOutline[] {
   const count = matrix.length;
   if (!count) return [];
+  const safeBridge = Number.isFinite(bridge) ? Math.min(0.49, Math.max(0, bridge)) : QR_CORNER_BRIDGE;
   const dark = (row: number, column: number) => row >= 0 && column >= 0 && row < count && column < count && Boolean(matrix[row][column]);
   // A grid finer only next to the lines between modules: per module a thin strip at each side and its middle.
   const lines: number[] = [];
-  for (let index = 0; index <= count; index += 1) {
-    if (index > 0) lines.push(index - bridge);
-    lines.push(index);
-    if (index < count) lines.push(index + bridge);
+  if (safeBridge > 0) {
+    for (let index = 0; index <= count; index += 1) {
+      if (index > 0) lines.push(index - safeBridge);
+      lines.push(index);
+      if (index < count) lines.push(index + safeBridge);
+    }
+  } else {
+    for (let index = 0; index <= count; index += 1) lines.push(index);
   }
   const cells = lines.length - 1;
   /** The module a fine cell belongs to, along one axis. */
   const owner = (cell: number) => Math.floor((lines[cell] + lines[cell + 1]) / 2);
   const corner = (cell: number) => {
+    if (safeBridge <= 0) return null;
     // A fine cell next to a module corner: which corner line it touches, and on which side.
     const low = lines[cell];
     const high = lines[cell + 1];
@@ -194,12 +200,16 @@ export function qrOutlines(matrix: readonly (readonly boolean[])[], bridge = QR_
   const inside = (row: number, column: number) => row >= 0 && column >= 0 && row < cells && column < cells && grid[row][column];
 
   // Every edge between a filled and an empty cell, walked with the filled side on the right (y down).
-  type Edge = { from: string; to: string; ax: number; ay: number; bx: number; by: number };
-  const outgoing = new Map<string, Edge>();
+  type Edge = { id: number; from: string; to: string; ax: number; ay: number; bx: number; by: number };
+  const outgoing = new Map<string, Edge[]>();
+  const allEdges: Edge[] = [];
   const key = (column: number, row: number) => `${column},${row}`;
   const add = (ax: number, ay: number, bx: number, by: number) => {
-    const edge = { from: key(ax, ay), to: key(bx, by), ax, ay, bx, by };
-    outgoing.set(edge.from, edge);
+    const edge: Edge = { id: allEdges.length, from: key(ax, ay), to: key(bx, by), ax, ay, bx, by };
+    allEdges.push(edge);
+    const list = outgoing.get(edge.from);
+    if (list) list.push(edge);
+    else outgoing.set(edge.from, [edge]);
   };
   for (let row = 0; row < cells; row += 1) {
     for (let column = 0; column < cells; column += 1) {
@@ -212,19 +222,23 @@ export function qrOutlines(matrix: readonly (readonly boolean[])[], bridge = QR_
   }
 
   const loops: QrOutline[] = [];
-  const used = new Set<string>();
-  for (const [start, first] of outgoing) {
-    if (used.has(start)) continue;
+  const used = new Uint8Array(allEdges.length);
+  for (const first of allEdges) {
+    if (used[first.id]) continue;
     const corners: { x: number; y: number }[] = [];
     let edge: Edge | undefined = first;
     let previous: { dx: number; dy: number } | null = null;
-    while (edge && !used.has(edge.from)) {
-      used.add(edge.from);
+    while (edge && !used[edge.id]) {
+      used[edge.id] = 1;
       const direction = { dx: Math.sign(edge.bx - edge.ax), dy: Math.sign(edge.by - edge.ay) };
       // Only the corners stay: a straight run of fine edges is one side.
       if (!previous || previous.dx !== direction.dx || previous.dy !== direction.dy) corners.push({ x: lines[edge.ax], y: lines[edge.ay] });
       previous = direction;
-      edge = outgoing.get(edge.to);
+      const candidates = outgoing.get(edge.to)?.filter((candidate) => !used[candidate.id]) ?? [];
+      // At a diagonal touch without a bridge, turn right (in y down) to stay on the filled module's loop.
+      edge = candidates.length <= 1
+        ? candidates[0]
+        : candidates.find((candidate) => Math.sign(candidate.bx - candidate.ax) === -direction.dy && Math.sign(candidate.by - candidate.ay) === direction.dx) ?? candidates[0];
     }
     // The walk began in the middle of a side when its first corner is no corner at all.
     if (corners.length >= 2 && previous) {
