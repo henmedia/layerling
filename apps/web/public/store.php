@@ -608,17 +608,18 @@ function resolve_folder(string $root, string $requested, bool $mustExist = true,
     // PHP remembers for two minutes how a path was spelled, across requests: the folder may have been renamed since.
     clearstatcache(true);
     $resolved = false;
-    if ($asWritten !== $segments && count(array_filter($asWritten, 'folder_name_ok')) === count($asWritten)) {
+    if (
+        $asWritten !== $segments
+        && count(array_filter($asWritten, 'folder_name_ok')) === count($asWritten)
+        && (DIRECTORY_SEPARATOR === '/' || $asWritten === array_map('folder_name_on_disk', $asWritten))
+    ) {
         // Such a folder is listed, so it must still open; it is held to the same checks below. It is looked for first:
         // when "foo" sits beside an old "foo" with a wide space, the old one is the folder asked for, not "foo".
         $resolved = realpath($root . DIRECTORY_SEPARATOR . implode(DIRECTORY_SEPARATOR, $asWritten));
     }
-    if ($resolved === false) {
-        $resolved = realpath($candidate);
-    }
     // Windows drops dots at the end of a name, and realpath finds "Parts" for "Parts..", though not for "Parts.".
-    if (DIRECTORY_SEPARATOR !== '/' && $segments !== array_map('folder_name_on_disk', $segments)) {
-        $resolved = false;
+    if ($resolved === false && (DIRECTORY_SEPARATOR === '/' || $segments === array_map('folder_name_on_disk', $segments))) {
+        $resolved = realpath($candidate);
     }
     if ($resolved === false && $adding && DIRECTORY_SEPARATOR !== '/') {
         // handle_create_folder has made "Parts." as "Parts" here, and a restored backup goes on with the name it asked
