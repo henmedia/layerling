@@ -30,7 +30,11 @@ export function LetterSizeTag({ x, y, label, formula, disabled, armed, accept, o
   const [draft, setDraft] = useState<string | null>(null);
   // What the field holds and whether it was changed, read by the press outside and the blur that follows it: one of them applies it.
   const openRef = useRef<{ text: string; edited: boolean } | null>(null);
-  const editing = draft !== null;
+  if (disabled && draft !== null) {
+    openRef.current = null;
+    setDraft(null);
+  }
+  const editing = !disabled && draft !== null;
   const close = useCallback((apply: boolean) => {
     const open = openRef.current;
     openRef.current = null;

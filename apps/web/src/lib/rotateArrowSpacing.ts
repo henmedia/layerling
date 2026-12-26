@@ -182,9 +182,19 @@ export function letterSizeTagPoint(
   // In a view narrower than the tag it stands in the middle, not over one edge.
   const inside = (at: number, from: number, to: number, half: number) => (to - from < 2 * half ? (from + to) / 2 : Math.max(from + half, Math.min(to - half, at)));
   const x = inside(start.x, area.left, area.right, halfWidth);
-  let y = start.y;
-  for (const other of [...obstacles].filter((entry) => Math.abs(entry.x - x) < halfWidth + entry.halfWidth).sort((a, b) => a.y - b.y)) {
+  const inColumn = obstacles.filter((entry) => Math.abs(entry.x - x) < halfWidth + entry.halfWidth);
+  const baseY = inside(start.y, area.top, area.bottom, halfHeight);
+  let y = baseY;
+  for (const other of [...inColumn].sort((a, b) => (a.y - a.halfHeight) - (b.y - b.halfHeight))) {
     if (Math.abs(other.y - y) < halfHeight + other.halfHeight) y = other.y + other.halfHeight + halfHeight;
+  }
+  if (y + halfHeight > area.bottom && area.bottom - area.top >= 2 * halfHeight) {
+    // No room left below: step upward above the obstacles instead of clamping back onto them.
+    let above = baseY;
+    for (const other of [...inColumn].sort((a, b) => (b.y + b.halfHeight) - (a.y + a.halfHeight))) {
+      if (Math.abs(other.y - above) < halfHeight + other.halfHeight) above = other.y - other.halfHeight - halfHeight;
+    }
+    if (above - halfHeight >= area.top) y = above;
   }
   return { x, y: inside(y, area.top, area.bottom, halfHeight) };
 }
