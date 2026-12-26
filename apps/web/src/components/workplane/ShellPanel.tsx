@@ -537,10 +537,13 @@ export function ShellPanel({
       {extrasOffered ? (
       <details className="edge-modifier-field shell-extras" data-testid="shell-extras" open={extrasOpen} onToggle={(event) => setExtrasOpen(event.currentTarget.open)}>
         <summary
-          onClick={() => {
-            // Only a click (or Enter and Space, which click too) is kept, not the unfolding by an extra switched on.
+          onClick={(event) => {
+            // Only a click (or Enter and Space, which click too) is kept, not the unfolding by an extra switched on. Asked of
+            // the section itself, which is still as it was before this click: the state lags behind a fast second click.
+            const section = event.currentTarget.parentElement;
+            const open = section instanceof HTMLDetailsElement ? section.open : extrasOpen;
             try {
-              window.localStorage.setItem(EXTRAS_OPEN_KEY, String(!extrasOpen));
+              window.localStorage.setItem(EXTRAS_OPEN_KEY, String(!open));
             } catch {
               // Private windows may refuse storage; the section still opens and closes.
             }
