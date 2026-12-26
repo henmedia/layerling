@@ -652,7 +652,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "sketch.cropImageHint": "向内拖动控制点：图片不会被挤压，只会裁掉边缘；向外拖动可恢复。",
   "sketch.traceImage": "描摹",
   "sketch.traceThreshold": "阈值",
-  "sketch.traceImageHint": "图片的暗部或亮部会在图片所在的位置变成草图线条。线条会被选中：按 Delete 可再次删除，以尝试其他阈值。",
+  "sketch.traceImageHint": "用点描摹图片的轮廓：急转处为角点，其间为平滑点",
   "status.sketchImageTraced": "已描摹图片：{outlines} 个轮廓，共 {lines} 条线",
   "status.mcpReferenceImageTraced": "已将参考图片描摹为实体：{outlines} 个轮廓，共 {lines} 条线",
   "sketch.uncropImage": "显示完整图片",

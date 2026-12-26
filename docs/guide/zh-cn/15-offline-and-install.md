@@ -61,5 +61,5 @@ layerling 无需账户，也无需注册，班级可以直接在浏览器或已�
 
 ![编辑器中的快速指南。顶部列出他人的视频，每一节都带有问号。](shot:quick-guide)
 
-- 欢迎在[论坛](https://forum.drucktipps3d.de/forum/board/127-layerling/)和 [GitHub](https://github.com/henmedia/layerling/discussions) 上提出问题、愿望和错误报告。
+- 欢迎在[论坛](https://forum.drucktipps3d.de/forum/board/127-layerling/)和 [GitHub](https://github.com/henmedia/layerling/discussions) 上提出问题、愿望和问题报告。
 - 哪个版本有哪些变化，见发行说明，位于起始页和编辑器的底部。

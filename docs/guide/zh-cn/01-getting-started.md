@@ -62,7 +62,7 @@ layerling 是一款直接在浏览器里运行的 3D 打印设计程序。你用
 
 ### 显示选项
 
-{{ui:editor.visibilityOptions}}，即眼睛图标旁的箭头，里面是你可显示或隐藏的内容：对象列表、你隐藏的所有东西、注释以及打印的悬垂。详见[选择与排列](chapter:select-and-arrange)。
+{{ui:editor.visibilityOptions}}，即眼睛图标旁的箭头，里面是你可显示或隐藏的内容：对象列表、你隐藏的所有东西、备注以及打印的悬垂。详见[选择与排列](chapter:select-and-arrange)。
 
 ### 隐藏所选
 
@@ -86,7 +86,7 @@ layerling 是一款直接在浏览器里运行的 3D 打印设计程序。你用
 
 ### 页脚
 
-在窗口底部：{{ui:dashboard.sponsor}} 通往可以支持本项目的页面；{{ui:dashboard.userGuide}} 打开本指南；{{ui:dashboard.forum}} 通往提问、提想法和报告错误的地方（GitHub 上的讨论区，德语用户则为 drucktipps3d 论坛）；{{ui:editor.bugReport}} 生成一个用于错误报告的 ZIP 文件；{{ui:dashboard.projectOnGitHub}} 通往 GitHub 上的项目，版本号则打开发行说明。法律声明和隐私政策的链接属于你所使用的那份 layerling 的运营者。在开始页面，{{ui:dashboard.shortcutsLink}}会打开键盘快捷键列表，版权信息和隐私政策位于下方的小行中，在商标说明旁边。
+在窗口底部：{{ui:dashboard.sponsor}} 通往可以支持本项目的页面；{{ui:dashboard.userGuide}} 打开本指南；{{ui:dashboard.forum}} 通往提问、提想法和报告错误的地方（GitHub 上的讨论区，德语用户则为 drucktipps3d 论坛）；{{ui:editor.bugReport}} 生成一个用于问题报告的 ZIP 文件；{{ui:dashboard.projectOnGitHub}} 通往 GitHub 上的项目，版本号则打开发行说明。法律声明和隐私政策的链接属于你所使用的那份 layerling 的运营者。在开始页面，{{ui:dashboard.shortcutsLink}}会打开键盘快捷键列表，版权信息和隐私政策位于下方的小行中，在商标说明旁边。
 
 ### 专注模式
 
@@ -125,6 +125,6 @@ layerling 是一款直接在浏览器里运行的 3D 打印设计程序。你用
 
 ## 从设计到打印
 
-零件做好后，点击 {{ui:editor.export}}，选择 STL 或 3MF 并下载文件。在你的切片软件中打开它，例如 Bambu Studio、PrusaSlicer、OrcaSlicer 或 Cura。如果在设置中选好了打印机，你在建模时就能看出零件是否能放进打印床。详见[打印](chapter:printing)。
+零件做好后，点击 {{ui:editor.export}}，选择 STL 或 3MF 并下载文件。在你的切片软件中打开它，例如 Bambu Studio、PrusaSlicer、OrcaSlicer 或 Cura。如果在设置中选好了打印机，你在建模时就能看出零件是否能放进打印平台。详见[打印](chapter:printing)。
 
 > **提示：** 如果你来自 Tinkercad，会很快上手：平台、形状、实体与孔、分组、对齐和镜像的用法几乎一样。新东西主要是倒角与圆角、抽壳、螺纹和草图。 你自己的 Tinkercad 设计也可以带过来，见 [文件、保存与分享](chapter:files-and-saving)。

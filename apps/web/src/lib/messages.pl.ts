@@ -683,7 +683,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "sketch.cropImageHint": "Przeciągnij uchwyty do środka: obraz nie jest ściskany, tylko brzeg zostaje pominięty. Na zewnątrz przywraca go z powrotem.",
   "sketch.traceImage": "Obrysuj",
   "sketch.traceThreshold": "Próg",
-  "sketch.traceImageHint": "Ciemna lub jasna część obrazu staje się liniami szkicu dokładnie tam, gdzie leży obraz. Pojawiają się zaznaczone: Delete usuwa je z powrotem, by spróbować innego progu.",
+  "sketch.traceImageHint": "Obrysuj kontur obrazu punktami: narożniki tam, gdzie ostro skręca, a między nimi punkty gładkie",
   "status.sketchImageTraced": "Obraz obrysowany: kontury: {outlines}, linie: {lines}",
   "status.mcpReferenceImageTraced": "Obraz referencyjny obrysowany w bryłę: kontury: {outlines}, linie: {lines}",
   "sketch.uncropImage": "Pokaż cały obraz",

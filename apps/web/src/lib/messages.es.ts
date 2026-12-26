@@ -659,7 +659,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "status.sketchImageTraced": "Imagen calcada: {outlines} contornos con {lines} líneas",
   "status.mcpReferenceImageTraced": "Imagen de referencia calcada en un cuerpo: {outlines} contornos con {lines} líneas",
   "sketch.uncropImage": "Mostrar la imagen entera",
-  "sketch.traceImageHint": "La parte oscura o la clara de la imagen se convierte en líneas de boceto justo donde está. Quedan seleccionadas: Supr las quita de nuevo para probar otro umbral.",
+  "sketch.traceImageHint": "Calca el contorno de la imagen con puntos: esquinas donde gira bruscamente y puntos suaves entre ellas",
   "sketch.traceLoading": "Leyendo la imagen…",
   "sketch.traceUnreadable": "No se ha podido leer la imagen.",
   "sketch.traceDark": "Forma oscura",

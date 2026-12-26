@@ -655,7 +655,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.sketchImageTraced": "画像をトレースしました：{outlines} 個の輪郭、{lines} 本の線",
   "status.mcpReferenceImageTraced": "参照画像をトレースしてボディにしました：{outlines} 個の輪郭、{lines} 本の線",
   "sketch.uncropImage": "画像全体を表示",
-  "sketch.traceImageHint": "画像の暗い部分または明るい部分が、画像のある位置にそのままスケッチの線になります。線は選択された状態で入るので、Delete で消して別のしきい値を試せます。",
+  "sketch.traceImageHint": "画像の輪郭を点でなぞります。急に曲がる所は角の点、その間はなめらかな点になります",
   "sketch.traceLoading": "画像を読みこんでいます…",
   "sketch.traceUnreadable": "画像を読みこめませんでした。",
   "sketch.traceDark": "暗い形",

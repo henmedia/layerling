@@ -23,7 +23,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 - **{{ui:library.section.basic}}：** {{ui:shape.box}}、{{ui:shape.roundedBox}}、{{ui:shape.cylinder}}、{{ui:shape.shapedCylinder}}、{{ui:shape.slot}}、{{ui:shape.ellipse}}、{{ui:shape.polygon}}（3〜24 辺）、{{ui:shape.wedge}}、{{ui:shape.cove}}、{{ui:shape.profileBar}}、{{ui:shape.roof}}、{{ui:shape.sphere}}、{{ui:shape.cone}}、{{ui:shape.curvedCone}}（側面がトランペットのように内側へそったり、ドームのように外側へふくらんだりします。{{ui:prop.curvedConeTop}}と{{ui:prop.curvedConeBend}}で形を決められ、ほかの正確なボディと同じように中空にしたりフィレットを付けたりできます）、{{ui:shape.pyramid}}（3〜24 辺なので、三角錐も作れます）、{{ui:shape.trapezohedron}}（3〜24面、2倍の数の平らな凧形面を持ちます。既定の5は十面体サイコロになり、3面で高さを幅の約1.0607倍にすると頂点で立つ立方体になります）、{{ui:shape.roundRoof}}、{{ui:shape.halfSphere}}、{{ui:shape.paraboloid}}（丸い先端に向かって細くなるドームで、高さが中心軸からのきょりの 2 乗に合わせて下がります）、{{ui:shape.head}}（顔、バイザー、目の穴のない、なめらかな頭または兜の素体で、コスプレ用のヘルメットやマネキンを作るのに使えます。{{ui:prop.headCrown}}、{{ui:prop.headJaw}}、{{ui:prop.headNeck}}、{{ui:prop.headTop}}で、卵形から釣り鐘形、まっすぐな筒までに変えられ、長さは好きなだけにでき、ほかの正確なボディと同じく、中空にしたり、オフセットしたり、切り抜きに使ったりできます）、{{ui:shape.egg}}（中身の詰まった卵、または {{ui:prop.eggParts}} でお菓子を入れられる中空の2つの半分。ねじ、差し込み、はめ込みで閉じ、すぐ印刷できるように横に並びます。{{ui:prop.eggWidest}}、{{ui:prop.eggBase}}、{{ui:prop.eggHole}} で形をさらに調整できます。{{ui:eggParts.crack}} と {{ui:eggParts.broken}} ではギザギザのひびが入り、一周する溝または2つの殻になります）、{{ui:shape.torus}}、{{ui:shape.sector}}、{{ui:shape.arrow}}。
 - **{{ui:library.section.vessels}}：** 四角から丸へなど、1 つの輪郭から別の輪郭へつなぐ{{ui:shape.loft}}、{{ui:shape.tube}}、あいだを曲げながら最大 12 本のまっすぐなパイプをつなぐ{{ui:shape.bentTube}}、{{ui:shape.vase}}、{{ui:vase.purposePot}}、{{ui:prop.vaseLamp}}。
-- **{{ui:library.section.holes}}：** ねじの頭用の{{ui:shape.counterbore}}と{{ui:shape.countersink}}、横向きの穴用の{{ui:shape.teardrop}}、USB・HDMI・DisplayPort・RJ45 コネクター用の{{ui:shape.port}}。{{ui:threadInsert.title}}と{{ui:magnetPocket.title}}は、選んだボディに直接穴を切り抜きます（デザインの中にドラッグして置くものではありません）。{{ui:shape.keyhole}} を使うと、部品を壁の釘やネジに掛けられます。
+- **{{ui:library.section.holes}}：** ねじの頭用の{{ui:shape.counterbore}}と{{ui:shape.countersink}}、横向きの穴用の{{ui:shape.teardrop}}、USB・HDMI・DisplayPort・RJ45 コネクター用の{{ui:shape.port}}。{{ui:threadInsert.title}}と{{ui:magnetPocket.title}}は、選んだボディに直接穴を切り抜きます（デザインの中にドラッグして置くものではありません）。{{ui:shape.keyhole}} を使うと、部品を壁の釘やねじに掛けられます。
 - **{{ui:library.section.connections}}：** {{ui:shape.thread}}（全ねじ棒、ねじ、ナット、めねじ穴）、皿ねじの下に敷く{{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}、組み立てたまま一度に印刷できる{{ui:shape.hinge}}、{{ui:shape.foldingHandle}}（平らに折りたためる持ち手で、そのまま印刷できます）、{{ui:shape.dovetail}}、{{ui:shape.pipeClamp}}。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
 - **{{ui:library.section.enclosure}}：** ヒートセットインサートやタッピンねじ用の{{ui:shape.screwBoss}}、受け側とセットの{{ui:shape.snapFit}}、{{ui:shape.latch}}、{{ui:shape.rib}}や三角リブ。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
 - **{{ui:library.section.mechanics}}：** {{ui:shape.spring}}、{{ui:shape.gear}}、{{ui:shape.wormGearSet}}、{{ui:shape.hirth}}、{{ui:shape.pulley}}、{{ui:shape.ropePulley}}、{{ui:shape.bearing}}。
@@ -45,7 +45,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 {{ui:shape.slot}}は、たとえば 2 つのプーリーをつなぐベルトのカバーのように、片方のはしだけをもう片方よりせまくできます。{{ui:inspector.properties}}で{{ui:prop.slotSmallEnd}}を設定すると、大きいほうのはしはカプセルと同じ幅のまま、2 つの半円のあいだをまっすぐな辺でつなぎます。{{ui:prop.slotCentreDistance}}は 2 つの半円の中心どうしのきょり、つまり 2 つのプーリーがどれくらいはなれているかです。小さいほうのはしを変えても中心どうしのきょりは変わらず、カプセル全体の長さが伸びたり縮んだりします。はしが細くなったカプセルも正確なボディのままなので、フィレットや STEP エクスポートが使えます。
 
-{{ui:shape.sector}}は円板を時計の針のように 12 時の位置から時計回りに、{{ui:prop.sectorAngle}}（1〜360°）で切り取った形です。{{ui:prop.innerDiameter}}を設定するとリングや弧のパーツになり（0 のときは中身のつまった扇形です）、{{ui:prop.sectorEndRadius}}で両はしを最大で半円まで丸められます。これを使うと、モニターアームなど回してからネジで止めるパーツ用の曲がった長穴が作れます。{{ui:prop.sectorRound}}をオフにすると、円は設定した{{ui:prop.sides}}（3〜64、12 時の位置に角）の多角形になり、たとえば六角形の一切れが作れます。直径と高さは円柱と同じように設定します。外枠はもとの円全体のままなので、シェイプは円の真ん中を中心に回転します。
+{{ui:shape.sector}}は円板を時計の針のように 12 時の位置から時計回りに、{{ui:prop.sectorAngle}}（1〜360°）で切り取った形です。{{ui:prop.innerDiameter}}を設定するとリングや弧のパーツになり（0 のときは中身のつまった扇形です）、{{ui:prop.sectorEndRadius}}で両はしを最大で半円まで丸められます。これを使うと、モニターアームなど回してからねじで止めるパーツ用の曲がった長穴が作れます。{{ui:prop.sectorRound}}をオフにすると、円は設定した{{ui:prop.sides}}（3〜64、12 時の位置に角）の多角形になり、たとえば六角形の一切れが作れます。直径と高さは円柱と同じように設定します。外枠はもとの円全体のままなので、シェイプは円の真ん中を中心に回転します。
 
 {{ui:shape.cylinder}}も同じように切り取れます。{{ui:prop.cylinderAngle}}を 360° より小さくすると、12 時の位置から時計回りに、ケーキの一切れのような形が残ります。そのとき、側面の数など一切れには効かない設定は隠れます。切り取った形も正確なソリッドのままです。
 
@@ -146,9 +146,9 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - 上の面のまん中が画面から外れるほど近くまでズームすると、この 2 本の矢印と青い矢印もいっしょについてきます。まだ見えている部分の上に 3 本まとまって出るので、ズームアウトしなくてもシェイプを動かせます。サイズのハンドルと回転の矢印は、もとの場所のままです。
 - **曲がった矢印**で回転させます。最初から [[Alt]] を押しながらドラッグすると、元のシェイプはそのまま残り、コピーだけが回転するので、棒とそのコピーを 90° 回して十字を作れます。
 - シェイプの横にある**数字**はサイズを表しています。クリックすると入力らんが開き、好きな数字を打ち込めます。[[Enter]] で確定すると、ドラッグしたときと同じように数字と反対側のはしを基準にして広がります。[[Alt]]+[[Enter]] で確定すると真ん中を中心に広がるので、ほかのシェイプとそろえてあった位置がずれません。プロパティの{{ui:inspector.keepProportions}}にチェックが入っているか、[[Shift]]+[[Enter]] を押すと、ほかの 2 つのサイズも同じ割合で変わります。[[Alt]] を押さないときは底の位置が動かず上に向かって高さが伸び、[[Alt]]+[[Enter]] を使うと上下方向も真ん中が動かないので、パイプを横に貫く穴のように横向きに置いたシェイプでも中心がずれません。右側にあるプロパティの入力らんは、キーを押さなくても横方向の真ん中が動かず、[[Alt]]+[[Enter]] を使うと上下方向も真ん中が動きません。直前にシェイプそのもののサイズハンドルやサイズの数字を使っていたときは、ここでもその反対側の位置が動きません。そちらでも [[Shift]]+[[Enter]] でほかの 2 つのサイズが合わせて変わります。横に寝かせた円柱、パイプ、円錐、楕円などの丸い形状の直径は、これらの欄ではキーなしで軸を中心に変わります。プレートに載っている場合は、プレート上に留まります。[[Tab]] を押すと数字を決めて次のらん（幅、奥行き、高さ）へ進み、[[Shift]]+[[Tab]] で前のらんにもどります。クリックしたプロパティのらんでは、マウスホイールでも値を変えられます。1 目盛りで 1 単位ずつ、[[Shift]] を押しながらだと 10 倍（大きさや位置のらんならスナップグリッドの 1 歩分）、[[Ctrl]] で 10 分の 1、[[Alt]] で 100 分の 1 ずつ変わります。クリックしていないらんでは、ホイールはパネルのスクロールに使われます。
-- ハンドルをつかんでいる間は、マウスホイールはズームせず、シェイプを少し大きく・小さくします。1 目盛りで 0.01 mm、[[Shift]] を押しながらだと 0.1 mm です。曲がった矢印は 1 目盛りで 0.1° 回り、ドラッグしている立体は動いている向きに 1 歩進みます。ホイールで加えた分は、離すまで残ります。この刻みは設定の {{ui:workspace.measurement}} で変えられます。長さの入力らん用の決まった刻みもそこで設定できます。
+- ハンドルをつかんでいる間は、マウスホイールはズームせず、シェイプを少し大きく・小さくします。1 目盛りで 0.01 mm、[[Shift]] を押しながらだと 0.1 mm です。曲がった矢印は 1 目盛りで 0.1° 回り、ドラッグしているボディは動いている向きに 1 歩進みます。ホイールで加えた分は、離すまで残ります。この刻みは設定の {{ui:workspace.measurement}} で変えられます。長さの入力らん用の決まった刻みもそこで設定できます。
 - **角のハンドルをクリック**（ドラッグせずに）すると、幅と奥行きの両方が同時に開きます。1 つ目を打ち込んで [[Tab]] で 2 つ目に移り、[[Enter]] で両方を決めます。[[Esc]] でキャンセルします。
-- ハンドルや数字にポインターを合わせたり、ドラッグしたり、数字を打ち込んだりしているあいだは、右側のプロパティでそれに対応するらんにオレンジ色の枠がつくので、どの値を変えているかすぐわかります。そのらんがあるカードがたたまれていれば、カードのタイトルに枠がつきます。ハンドルをつかんだり数字を開いたりすると、パネルはそのらんまでスクロールしますが、キーボードの操作はシェイプ側に残ります。上のハンドルや辺のハンドル、または X や Y の矢印を（ドラッグせずに）クリックすると、対応するらんの数字が選ばれた状態になり、[[↑]] と [[↓]] の矢印キーで値を変えられます（マウスホイールと同じく、[[Shift]]・[[Ctrl]]・[[Alt]] で変わり方の大きさを変えられます）。[[Esc]] を押すかビューの中をクリックすると、キーボード操作がシェイプにもどります。丸み、傾斜、幅の絞りを決める立体上の点も、同じようにそれぞれの欄につながります。
+- ハンドルや数字にポインターを合わせたり、ドラッグしたり、数字を打ち込んだりしているあいだは、右側のプロパティでそれに対応するらんにオレンジ色の枠がつくので、どの値を変えているかすぐわかります。そのらんがあるカードがたたまれていれば、カードのタイトルに枠がつきます。ハンドルをつかんだり数字を開いたりすると、パネルはそのらんまでスクロールしますが、キーボードの操作はシェイプ側に残ります。上のハンドルや辺のハンドル、または X や Y の矢印を（ドラッグせずに）クリックすると、対応するらんの数字が選ばれた状態になり、[[↑]] と [[↓]] の矢印キーで値を変えられます（マウスホイールと同じく、[[Shift]]・[[Ctrl]]・[[Alt]] で変わり方の大きさを変えられます）。[[Esc]] を押すかビューの中をクリックすると、キーボード操作がシェイプにもどります。丸み、傾斜、幅の絞りを決めるボディ上の点も、同じようにそれぞれの欄につながります。
 
 ![選択した直方体のハンドル：角と辺、上の矢印、天面の赤と緑の矢印、曲がった矢印、形の横の数値。](shot:handles)
 
@@ -208,7 +208,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 ほりこみたいときは{{ui:inspector.wrapInward}}をオンにします。すると厚みが壁の内側へ向かいます。そのシェイプを「穴」にして真ん中をそろえ、円柱とグループ化してください。
 
-形が平らな板ではなく、背の高い縦長の物体ですか？ {{ui:inspector.wrapStanding}} をオンにします。高さは壁の上でも高さのままで、左から右へは引き続き円柱の周りになり、奥行きが厚みになるので、手前の面が壁から出ます。オフのときは、layerling は物体を平らな板として扱い、高さが厚みになります。
+形が平らな板ではなく、背の高い縦長のボディですか？ {{ui:inspector.wrapStanding}} をオンにします。高さは壁の上でも高さのままで、左から右へは引き続き円柱の周りになり、奥行きが厚みになるので、手前の面が壁から出ます。オフのときは、layerling はボディを平らな板として扱い、高さが厚みになります。
 
 形状をリングや帯のようにちょうど一周させたいときは、{{ui:inspector.wrapFullCircle}} をオンにします。layerling が形状の長さから直径を決め、両端がつながって閉じたリングになります。直径を手で入力すると、そこに髪の毛ほどのすき間が残ります。
 
@@ -231,7 +231,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 Z方向に層として積み重ねたコピー（格子やリングの積み重ねなど）は表面テクスチャではありません。{{ui:editor.tool.array}} の {{ui:array.layers}} で作ります。
 
 1. {{ui:inspector.surfacePattern}}、{{ui:inspector.surfaceSpacing}}、{{ui:inspector.surfaceDepth}}を選びます。{{ui:inspector.surfaceDirection}}ではボディの内側へへこませるか、外側へ出っ張らせるかを決めます。{{ui:surfaceTexture.bumps}}を選んだときは、{{ui:inspector.surfaceBumpShape}}で{{ui:surfaceTexture.bumpDome}}、{{ui:surfaceTexture.bumpCone}}、{{ui:surfaceTexture.bumpSoft}}、{{ui:surfaceTexture.bumpFlat}}から選べます。{{ui:inspector.surfaceBumpGrid}}では、1 行おきに半ぶんずらす{{ui:surfaceTexture.bumpGridStaggered}}か、そろえて並べる{{ui:surfaceTexture.bumpGridStraight}}を選べます。 一覧では模様がグループに分かれています：{{ui:inspector.surfacePatternGroupGrip}}、{{ui:inspector.surfacePatternGroupGeometric}}、{{ui:inspector.surfacePatternGroupFabric}}、{{ui:inspector.surfacePatternGroupMaterial}}、{{ui:inspector.surfacePatternGroupBuilding}}、{{ui:inspector.surfacePatternGroupOwn}}。
-2. {{ui:inspector.surfaceProjection}}では、コップやツマミ、持ち手のような丸いボディには{{ui:surfaceTexture.cylinder}}を選びます。模様が{{ui:inspector.surfaceAxis}}のまわりを一周し、1 周にぴったり整数個のみぞやセルが並ぶように間かくが少しだけ調整されるので、つなぎ目なくきれいにつながります。丸くないボディには{{ui:surfaceTexture.allRound}}が合い、上から見るふたやプレートには{{ui:surfaceTexture.flatProjection}}が合います。{{ui:surfaceTexture.auto}}のままにしておくと layerling が自動で選びます。丸いボディや直方体のようにまっすぐ立った角ばったボディには{{ui:surfaceTexture.cylinder}}（模様が輪郭に沿って角を切れ目なく回り、出っ張る模様も角に合わせて曲がります）を、そのほかの角ばったボディには{{ui:surfaceTexture.allRound}}を使います。直方体でも、レンガ、木組みの壁、石がき、四角、三角、木の皮、木目、ひびの模様には{{ui:surfaceTexture.allRound}}が使われます。球や、どの方向にも丸い立体では、軸のまわりに巻いた模様は上に行くほど押しつぶされ、頂上で星形に集まります。{{ui:surfaceTexture.honeycomb}}、{{ui:surfaceTexture.bumps}}、{{ui:surfaceTexture.cells}}、{{ui:surfaceTexture.hammered}}、{{ui:surfaceTexture.topographic}} には {{ui:surfaceTexture.even}} があり、球や同様のドーム状の立体では {{ui:surfaceTexture.auto}} がこれを自動で選びます。模様を表面そのものに均等に配置するので、上でも中央と同じ大きさになります。{{ui:inspector.surfaceTopFree}} を 0 にすると、いちばん上まで届きます。
+2. {{ui:inspector.surfaceProjection}}では、コップやツマミ、持ち手のような丸いボディには{{ui:surfaceTexture.cylinder}}を選びます。模様が{{ui:inspector.surfaceAxis}}のまわりを一周し、1 周にぴったり整数個のみぞやセルが並ぶように間かくが少しだけ調整されるので、つなぎ目なくきれいにつながります。丸くないボディには{{ui:surfaceTexture.allRound}}が合い、上から見るふたやプレートには{{ui:surfaceTexture.flatProjection}}が合います。{{ui:surfaceTexture.auto}}のままにしておくと layerling が自動で選びます。丸いボディや直方体のようにまっすぐ立った角ばったボディには{{ui:surfaceTexture.cylinder}}（模様が輪郭に沿って角を切れ目なく回り、出っ張る模様も角に合わせて曲がります）を、そのほかの角ばったボディには{{ui:surfaceTexture.allRound}}を使います。直方体でも、レンガ、木組みの壁、石がき、四角、三角、木の皮、木目、ひびの模様には{{ui:surfaceTexture.allRound}}が使われます。球や、どの方向にも丸いボディでは、軸のまわりに巻いた模様は上に行くほど押しつぶされ、頂上で星形に集まります。{{ui:surfaceTexture.honeycomb}}、{{ui:surfaceTexture.bumps}}、{{ui:surfaceTexture.cells}}、{{ui:surfaceTexture.hammered}}、{{ui:surfaceTexture.topographic}} には {{ui:surfaceTexture.even}} があり、球や同様のドーム状のボディでは {{ui:surfaceTexture.auto}} がこれを自動で選びます。模様を表面そのものに均等に配置するので、上でも中央と同じ大きさになります。{{ui:inspector.surfaceTopFree}} を 0 にすると、いちばん上まで届きます。
 3. {{ui:inspector.surfaceApply}}をクリックします。大きなボディでは数秒かかりますが、そのあいだも作業を続けられます。
 
 カードは最後に作ったテクスチャを覚えています。次のボディを選んだときも同じ模様とすべての設定から始まるので、{{ui:inspector.surfaceApply}}を 1 回クリックするだけで同じテクスチャを付けられます。ただし、選んだ面、描いた範囲、補助ボディはそのボディ専用のものなので引き継がれません。この記憶はエディターを閉じるか読みこみ直すまで続き、そのあとはまたふつうの初期設定にもどります。
@@ -280,7 +280,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 {{ui:surfaceTexture.text}}模様では、ラベルを押し付けてはるようにボディへ文字を入れられます。貼る場所のまわりの面を平らに広げて計算するので、花びんのふくらんだおなかや斜めの壁、箱の角をまたぐ場所でも文字の大きさが崩れません。{{ui:inspector.surfaceTextAround}}（0° が正面、90° が右側）と、軸に沿った{{ui:inspector.surfaceTextHeight}}で場所を決めます。軸を X か Y にすると 0° が上側になるので、平らなプレートにも文字を入れられます。{{ui:inspector.surfaceDirection}}でほりこむか浮き出させるかを選べます。きつい角をまたぐとシールのようにちぎれることがあり、そのときはステータスにお知らせが出ます。ここでも{{ui:prop.textVertical}}で文字をたて書きに並べられます。面を選んでいるときは、{{ui:inspector.surfaceTextAround}}や{{ui:inspector.surfaceTextHeight}}が別の場所を向いていても、文字は必ず選んだ面の上に置かれます。
 
-ボディの一部だけなめらかなまま残したり、一部だけにテクスチャを付けたりしたいときは、補助ボディを使います。その場所に直方体や円柱や球を置いて選び、{{ui:inspector.surfaceMask}}で{{ui:surfaceTexture.maskExclude}}か{{ui:surfaceTexture.maskOnly}}を選びます。すると半透明になり、別のボディにテクスチャを付けるときに（かくしているあいだも）効果を発揮します。プリントする前にかくすか削除してください。ほかのソリッドの物体もマスクにできますが、読みこんだモデル、バンドル、自分のテクスチャを持つボディは使えません。パイプやリングも使えます。その穴はマスクに含まれないので、中空の円柱にかぶせたパイプは外壁だけに模様を付け、内側と壁の厚さはそのまま残ります。
+ボディの一部だけなめらかなまま残したり、一部だけにテクスチャを付けたりしたいときは、補助ボディを使います。その場所に直方体や円柱や球を置いて選び、{{ui:inspector.surfaceMask}}で{{ui:surfaceTexture.maskExclude}}か{{ui:surfaceTexture.maskOnly}}を選びます。すると半透明になり、別のボディにテクスチャを付けるときに（かくしているあいだも）効果を発揮します。プリントする前にかくすか削除してください。ほかのソリッドのボディもマスクにできますが、読みこんだモデル、バンドル、自分のテクスチャを持つボディは使えません。パイプやリングも使えます。その穴はマスクに含まれないので、中空の円柱にかぶせたパイプは外壁だけに模様を付け、内側と壁の厚さはそのまま残ります。
 
 できあがりは読みこんだモデルと同じメッシュになりますが、もとのボディはそのまま中に残っています。あとから（保存したあとでも）選び直すと、カードには作ったときの設定がそのまま出ます。そこを変えて{{ui:inspector.surfaceChange}}をクリックすると、いまテクスチャ付きボディがある場所と大きさに合わせて、もとのボディにテクスチャを作り直します。{{ui:inspector.surfaceRemove}}を押すと、もとのつるっとしたボディにもどります。テクスチャを変え直すときにはマスク用のボディもまた使われるので、あとで直すかもしれないときは削除せずにかくしておいてください。これらの操作も「元に戻す」で 1 つずつもどせます。{{ui:inspector.surfaceChange}}を押したあとも、カードは作業していた模様グループを開いたままになり、設定をスクロールしているあいだもボタンはパネルの下に見えたまま残ります。白いボディでは模様が見えにくいので、{{ui:inspector.surfaceLook}}を使うとボディを無地の灰色で見やすく表示できます。これも見え方だけで、ボディそのものや色、エクスポートするファイルは変わりません。
 テクスチャ付きの形状は、その下の形状の傾斜と先細りを保ちます。{{ui:inspector.slope}} と {{ui:inspector.narrow}} のカードはそれらをグレーで表示します。変更するには {{ui:inspector.surfaceRemove}} をクリックして変更し、テクスチャを付け直してください。
@@ -326,7 +326,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 {{ui:vase.purpose}}の 3 つ目の選択肢は{{ui:prop.vaseLamp}}です（これもライブラリに専用のタイルがあります）。サポートなしで印刷できるシェードの形（{{ui:vase.profileShadeCone}}、{{ui:vase.profileShadeBell}}、{{ui:vase.profileShadeDome}}、{{ui:vase.profileShadeLantern}}、{{ui:vase.profileShadeDrum}}）、うすい壁、ソケット用の支えが付きます。{{ui:prop.vaseLampSpokes}}を使うとソケットのまわりの板がスポークで支えたリングになり、光やあたたかい空気が通ります。{{ui:vase.lampOnBase}}にすると底のないシェードが、中に LED ライトやねじ式ソケットを入れる専用の台座の上に乗ります（{{ui:prop.vaseLampBaseShape}}、{{ui:prop.vaseLampBaseHeight}}、{{ui:prop.vaseLampBaseRibs}}）。ケーブルは台の後ろから出ます。{{ui:vase.lampWall}}は壁掛けライトになり、シェードの前半分に平らな背中が付き、ねじ穴のある背板が別のパーツとして作られます。{{ui:prop.vaseLampBulb}}ではよく使われる電球（または自分の寸法）をシェードの中にあてはめてみられ、プリントチェックで入るかどうかと壁までのきょりを教えてくれます。スライサーの花びんモードでは、シェードを台座や LED ライトの上にかぶせて使うため、底の層（ボトムレイヤー）なしで印刷します。
 
-{{ui:inspector.vaseFloor}}カードには、形以外にボディに必要なものがまとまっています。中空の花びんでは、そこへ向かう坂のある水ぬき穴、中空の足、ランタンやかご用のすかしの壁（{{ui:prop.vaseCutout}}：ボロノイ、ハニカム、ひし形、丸）、つり下げやソケット立て・LED ライト用の{{ui:prop.vaseLamp}}が選べます。中身のつまった花びんでは、{{ui:prop.vaseReinforce}}で細い切れ目を入れると、スライサーが花びんモードのまま一度に内側のリブや二重の壁を印刷します。ゴム足をはめるくぼみはどちらにも付けられます。{{ui:prop.vaseRubberFootRing}}と{{ui:prop.vaseRubberFootStartAngle}}で位置を決めます。排水穴の円と同じです。0 では各くぼみが縁の近くに置かれます。くぼみに重なる排水穴は省かれ、チェックがそれを知らせます。{{ui:prop.vaseWatertight}}をオンにすると、中空の花びんの壁と底の厚さを 1.6 mm 以上に引き上げます。
+{{ui:inspector.vaseFloor}}カードには、形以外にボディに必要なものがまとまっています。中空の花びんでは、そこへ向かう坂のある水ぬき穴、中空の足、ランタンやかご用の透かし壁（{{ui:prop.vaseCutout}}：ボロノイ、ハニカム、ひし形、丸）、つり下げやソケット立て・LED ライト用の{{ui:prop.vaseLamp}}が選べます。中身のつまった花びんでは、{{ui:prop.vaseReinforce}}で細い切れ目を入れると、スライサーが花びんモードのまま一度に内側のリブや二重の壁を印刷します。ゴム足をはめるくぼみはどちらにも付けられます。{{ui:prop.vaseRubberFootRing}}と{{ui:prop.vaseRubberFootStartAngle}}で位置を決めます。水ぬき穴の円と同じです。0 では各くぼみが縁の近くに置かれます。くぼみに重なる水ぬき穴は省かれ、チェックがそれを知らせます。{{ui:prop.vaseWatertight}}をオンにすると、中空の花びんの壁と底の厚さを 1.6 mm 以上に引き上げます。
 
 {{ui:inspector.vaseParts}}カードで花びんに付属品を付けます。{{ui:prop.vaseLegs}}は花びんと一体にして作ることも、底に差しこみ穴をあけて差しこみ式にすることもでき、スタンドは下から花びんを支えます。{{ui:prop.vaseSaucer}}は水を受け止めたり、足の中にかくれたりします。中空の花びんには{{ui:prop.vaseInsert}}を入れられます（植物用の内鉢、底に水をためる自動給水型、くきや試験管を立てるホルダーがあります）。{{ui:prop.vaseLid}}はふちにかぶせるもの、みぞにカチッとはめるもの、壁のねじ山に回してしめるものを選べます。{{ui:vase.lidTeapot}}にするとティーポットのように花びんの上の部分そのものがふたになります。{{ui:prop.vaseLidHeight}}（または底から測る{{ui:prop.vaseLidJoint}}）でどれくらいをふたにするかを決め、模様やねじれはつなぎ目をこえてそのまま続き、内側のふちで口にはまり、{{ui:prop.vaseLidKnob}}で上の穴に接着するつまみも付きます。{{ui:inspector.vasePartsMake}}を押すと、これらのパーツが花びんのとなりに印刷できる向き（上下逆さまのほうがきれいに印刷できるものは逆向き）で独立したオブジェクトとして並びます。花びん側には差しこみ穴やみぞ、ねじ山がすでに付いています。{{ui:prop.vaseVaseMode}}がオンのときは、どれも付きません。差しこみ式の足や、カチッとはめるふた、ねじぶた、ティーポットのふたには、中空の花びんが必要です。設定を変えたときはもういちどならべ直してください（前のパーツが新しいものに入れ替わります）。たとえば細いくびれを内鉢が通らないときなど、その花びんに合わないパーツがあるときはエディターがお知らせします。足は3本以上です。足があるときはゴム足用のくぼみはなく、底の穴は差し込み式の足の差し込み口です。{{ui:prop.vaseLegs}}で{{ui:vase.legsNone}}を選ぶとなくなります。
 
@@ -334,7 +334,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 {{ui:prop.vaseQuality}}は、花びんをどれくらい細かい三角形に分けるかを決めます。細かいほどなめらかに見えますが、大きな花びんではエディターがおそくなります。
 
-無地の丸い花びんは、スケッチを回転させて作ったものと同じく正確なボディになります。条件は{{ui:prop.vaseSection}}が円で、模様がなく、上のふちと底の角がまっすぐで、切り抜きが何もないこと（水ぬき穴、すかしの壁、ふた、ランプ、足、壁掛けレールがないこと）です。このときは{{ui:editor.tool.chamfer}}、{{ui:editor.tool.fillet}}、{{ui:editor.tool.deleteFace}}が使え、STEP エクスポートでも本物の曲がった壁として書き出されます。それ以外の花びんは三角形のメッシュのままになります。
+無地の丸い花びんは、スケッチを回転させて作ったものと同じく正確なボディになります。条件は{{ui:prop.vaseSection}}が円で、模様がなく、上のふちと底の角がまっすぐで、切り抜きが何もないこと（水ぬき穴、透かし壁、ふた、ランプ、足、壁掛けレールがないこと）です。このときは{{ui:editor.tool.chamfer}}、{{ui:editor.tool.fillet}}、{{ui:editor.tool.deleteFace}}が使え、STEP エクスポートでも本物の曲がった壁として書き出されます。それ以外の花びんは三角形のメッシュのままになります。
 
 ## Patties：模様のプレート
 
@@ -358,7 +358,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 設定の下にある{{ui:inspector.pattiesSvg}}を押すと、プレートの外側とすべての図形をレーザーカッターやカッティングプロッター向けのミリメートル単位の図面ファイルとして保存できます。
 
-模様プレートは精密な立体です。フィレット、面取り、穴あけに対応し、STEP エクスポートにも入ります。とても大きな模様はメッシュのまま残り、グループ化や切り抜き、STL・3MF へのエクスポートができます。
+模様プレートは正確なボディです。フィレット、面取り、穴あけに対応し、STEP エクスポートにも入ります。とても大きな模様はメッシュのまま残り、グループ化や切り抜き、STL・3MF へのエクスポートができます。
 
 ## フォトフレーム
 
@@ -366,7 +366,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 ![前面を上にしてあおむけに置かれたフォトフレーム。印刷するときの向きそのままです。](shot:picture-frame)
 
-- {{ui:pictureFrame.pictures}}：{{ui:pictureFrame.pictures.single}}、{{ui:pictureFrame.pictures.joined}}、{{ui:pictureFrame.pictures.hinge}} から選びます。2 枚は同じサイズです。横に並べると中央の枠を共有し、全体を 1 つのフレームとして壁に掛けられます。蝶番でつなぐと、開いた本のように棚に立つ 2 つのフレームになります。{{ui:inspector.separateParts}} で分離すれば、それぞれを背面を下にして別々に印刷できます。その後、各蝶番に 1.75 mm のフィラメントを差し込んで軸にします。必要な長さは設定の下の行に表示されます。蝶番にはまっすぐな辺が必要なので、楕円では中央の枠を共有する形になります。回転つめがある場合は、分けた後に各フレームをそのつめと一緒に選択して{{ui:editor.tool.bundle}}([[Ctrl]]+[[B]])を使うと、まとめて動かせます。{{ui:pictureFrame.hingeFlat}} をオンにすると、2 つのフレームが本のように表面どうしを合わせて平らに閉じ、蝶番に力がかかりません。そのため蝶番が前面に少し出ます。オフにすると何も出ませんが、フレームは半分ほどしか折りたためません。
+- {{ui:pictureFrame.pictures}}：{{ui:pictureFrame.pictures.single}}、{{ui:pictureFrame.pictures.joined}}、{{ui:pictureFrame.pictures.hinge}} から選びます。2 枚は同じサイズです。横に並べると中央の枠を共有し、全体を 1 つのフレームとして壁に掛けられます。ヒンジでつなぐと、開いた本のように棚に立つ 2 つのフレームになります。{{ui:inspector.separateParts}} で分離すれば、それぞれを背面を下にして別々に印刷できます。その後、各ヒンジに 1.75 mm のフィラメントを差し込んで軸にします。必要な長さは設定の下の行に表示されます。ヒンジにはまっすぐな辺が必要なので、楕円では中央の枠を共有する形になります。回転つめがある場合は、分けた後に各フレームをそのつめと一緒に選択して{{ui:editor.tool.bundle}}([[Ctrl]]+[[B]])を使うと、まとめて動かせます。{{ui:pictureFrame.hingeFlat}} をオンにすると、2 つのフレームが本のように表面どうしを合わせて平らに閉じ、ヒンジに力がかかりません。そのためヒンジが前面に少し出ます。オフにすると何も出ませんが、フレームは半分ほどしか折りたためません。
 - {{ui:pictureFrame.format}}：13 × 18 cm や A4 などのよく使うサイズ、または{{ui:pictureFrame.artWidth}}と{{ui:pictureFrame.artHeight}}を入れる{{ui:pictureFrame.formatOwn}}。{{ui:pictureFrame.overlap}}は、フレームが前面で写真のふちにかぶさる幅です。{{ui:pictureFrame.swap}}で、縦向きの写真を横向きに、またはその逆にできます。壁掛けは上側のままなので、横向きの写真では長辺に付きます。いちばん上の{{ui:prop.length}}、{{ui:prop.width}}、{{ui:prop.height}}はフレーム全体の外寸です。変えると、できあがったフレームが枠や鍵穴ごと引き伸ばされるだけです。{{ui:pictureFrame.artWidth}}と{{ui:pictureFrame.artHeight}}を変えると、フレームが作り直されます。
 - {{ui:pictureFrame.glass}}、{{ui:pictureFrame.artThickness}}、{{ui:pictureFrame.backerThickness}}で欠き込みの深さが決まります。{{ui:pictureFrame.mat}}をオンにすると写真の前にマットが入ります。{{ui:pictureFrame.matBorder}}は写真のまわりに見えるマットの幅で、フレームもその分大きくなります。
 - {{ui:pictureFrame.outline}}：{{ui:pictureFrame.outline.rect}}、{{ui:pictureFrame.outline.rounded}}（{{ui:pictureFrame.cornerRadius}}つき）、{{ui:pictureFrame.outline.arch}}、{{ui:pictureFrame.outline.oval}}。
@@ -377,9 +377,9 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 設定の下の行には、ガラス・マット・裏板の最大サイズ、写真の見える範囲、欠き込みの深さが表示されます。欠き込みに枠より大きな場所が必要なときは、枠が高く、または広く作られ、そのこともこの行に表示されます。
 
-造形台より大きなフレームは、フレームの設定の下にある{{ui:pictureFrame.split}}で、{{ui:editor.tool.split}}が{{ui:split.modeFit}}で開きます。造形台に収まるピースに切り、コネクターでつなぎます。ボタンの上の行に、フレームがそのまま収まるか、いくつのピースに切るかが表示されます。外縁がプレーンなフォトフレームは精密な立体です。フィレット、面取り、穴あけに対応し、STEP エクスポートにも入ります。外縁に模様のあるフレームはメッシュのまま残り、グループ化や切り抜き、STL・3MF へのエクスポートができます。
+造形台より大きなフレームは、フレームの設定の下にある{{ui:pictureFrame.split}}で、{{ui:editor.tool.split}}が{{ui:split.modeFit}}で開きます。造形台に収まるピースに切り、コネクターでつなぎます。ボタンの上の行に、フレームがそのまま収まるか、いくつのピースに切るかが表示されます。外縁がプレーンなフォトフレームは正確なボディです。フィレット、面取り、穴あけに対応し、STEP エクスポートにも入ります。外縁に模様のあるフレームはメッシュのまま残り、グループ化や切り抜き、STL・3MF へのエクスポートができます。
 
-上辺の中央にハンガーが1つある場合、ベッドに余裕があれば切断位置が鍵穴スロットの少し横にずれるため、両方のピースにコネクタが付き、スロットも切られずに残ります。
+上辺の中央にハンガーが1つある場合、ベッドに余裕があれば切断位置が鍵穴スロットの少し横にずれるため、両方のピースにコネクターが付き、スロットも切られずに残ります。
 
 ## 模型の家のための建物パーツ
 
@@ -407,7 +407,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 {{ui:archPart.addCutout}}は、パーツのうしろに必要な開口を、穴としてその本来の位置に置きます。明かりのための窓ガラスのうしろの開口、屋根窓の下の開口、中が空のえんとつが屋根をつきぬける煙の通り道などです。{{ui:archPart.wall}}で、どこまで深くとどくかを決めます。壁や屋根とグループ化すると、そこに穴があきます。
 
-{{ui:inspector.separateParts}} は建物パーツを色ごとに一つのボディへ分解します：枠、扉、鏡板、ガラス、看板、文字。各パーツは元の位置に、その部分の色のまま残るので、色を変えたり、独自のテクスチャを付けたり、扉に蝶番を付けたり、ガラスや文字を別のフィラメントで印刷したりできます。つながっていた所ではパーツがまだ重なっているので、合わせると元のパーツになります。分解したパーツは設定を失うので、先にサイズを決めてください。
+{{ui:inspector.separateParts}} は建物パーツを色ごとに一つのボディへ分解します：枠、扉、鏡板、ガラス、看板、文字。各パーツは元の位置に、その部分の色のまま残るので、色を変えたり、独自のテクスチャを付けたり、扉にヒンジを付けたり、ガラスや文字を別のフィラメントで印刷したりできます。つながっていた所ではパーツがまだ重なっているので、合わせると元のパーツになります。分解したパーツは設定を失うので、先にサイズを決めてください。
 
 ### ステップごとに：窓のあるレンガの壁
 
@@ -469,7 +469,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 ![一体型のパイプクランプ。片方の耳の部分にナット用のくぼみがあります。](shot:pipe-clamp)
 
-- {{ui:pipeClamp.parts}}で{{ui:pipeClamp.onePiece}}と{{ui:pipeClamp.twoHalves}}（反対側にもスリットとねじが付いた2分割型）を切り替えます。{{ui:pipeClamp.strap}}は壁付け用の平らな耳が2つ付いた半リングを作り、貫通穴と任意のザグリを備えます（ナットポケットなし、単管専用）。{{ui:pipeClamp.singleEar}}をオンにすると、片側だけに耳が付いた片サドルになります。{{ui:pipeClamp.slots}}（パイプ1本用のみ）をオンにすると、穴の内側に幅全体にわたって細いスリットが入り、太いパイプに被せるときもリングは無理な力がかからずにたわみます。{{ui:pipeClamp.slotWidth}}、{{ui:pipeClamp.slotPitch}}、{{ui:pipeClamp.slotDepth}}で調整でき、外側の壁は常に1.2 mm以上残ります。 {{ui:pipeClamp.pClip}} はケーブルやパイプをほぼ一周する薄いバンドで、同じ側に丸いタブを {{ui:pipeClamp.gap}} だけ離して上下に重ね、1本の壁ネジで両方のタブを通して壁に固定します（パイプ1本のみ、座ぐり・ナットポケットなし）。
+- {{ui:pipeClamp.parts}}で{{ui:pipeClamp.onePiece}}と{{ui:pipeClamp.twoHalves}}（反対側にもスリットとねじが付いた2分割型）を切り替えます。{{ui:pipeClamp.strap}}は壁付け用の平らな耳が2つ付いた半リングを作り、貫通穴と任意のザグリを備えます（ナットポケットなし、単管専用）。{{ui:pipeClamp.singleEar}}をオンにすると、片側だけに耳が付いた片サドルになります。{{ui:pipeClamp.slots}}（パイプ1本用のみ）をオンにすると、穴の内側に幅全体にわたって細いスリットが入り、太いパイプに被せるときもリングは無理な力がかからずにたわみます。{{ui:pipeClamp.slotWidth}}、{{ui:pipeClamp.slotPitch}}、{{ui:pipeClamp.slotDepth}}で調整でき、外側の壁は常に1.2 mm以上残ります。 {{ui:pipeClamp.pClip}} はケーブルやパイプをほぼ一周する薄いバンドで、同じ側に丸いタブを {{ui:pipeClamp.gap}} だけ離して上下に重ね、1本の壁ねじで両方のタブを通して壁に固定します（パイプ1本のみ、座ぐり・ナットポケットなし）。
 - {{ui:pipeClamp.spacer}}（{{ui:pipeClamp.strap}}のときのみ）をオンにすると、サドルと壁の間に入る別体のプレートが追加され、パイプが{{ui:pipeClamp.spacerThickness}}の分だけ壁から離れます。外形とねじ穴はサドルと同じで、そのまま印刷できるようにサドルの横に並びます。その分だけ長いねじを選んでください。
 - {{ui:pipeClamp.diameter}}、{{ui:pipeClamp.play}}、{{ui:pipeClamp.wall}}でリングを決め、{{ui:pipeClamp.widthAlongPipe}}が高さになります。
 - {{ui:pipeClamp.gap}}は締め付けるスリットで、{{ui:pipeClamp.screwSize}}はM3〜M8の下穴・座ぐり・ナットポケットを選びます。
@@ -480,10 +480,10 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 ## 鍵穴ハンガー
 
-{{ui:shape.keyhole}} はフォトフレームの鍵穴スロットを独立した穴にしたものです。どんな部品でも壁の釘やネジに掛けられます。{{ui:library.section.holes}} にあります。下向きに開いています：ビルドプレートに寝かせた部品の背面に、底面をプレートに合わせて入れてください。ネジの頭を丸い穴に通し、部品を下へずらすと、頭が縁の奥に掛かります。
+{{ui:shape.keyhole}} はフォトフレームの鍵穴スロットを独立した穴にしたものです。どんな部品でも壁の釘やねじに掛けられます。{{ui:library.section.holes}} にあります。下向きに開いています：ビルドプレートに寝かせた部品の背面に、底面をプレートに合わせて入れてください。ねじの頭を丸い穴に通し、部品を下へずらすと、頭が縁の奥に掛かります。
 
 - {{ui:prop.keyholeHead}} は頭を通す丸い穴で、縁の奥の空洞も同じ幅です。{{ui:prop.keyholeLength}} は鍵穴全体の長さで、丸い穴の端から溝の端までです。
-- {{ui:prop.keyholeShank}} はネジの軸が通る細い溝、{{ui:prop.keyholeLip}} は頭が掛かる縁、{{ui:prop.keyholeDepth}} はポケットの深さです。その上に少なくとも 1.5 mm の材料を残してください。
+- {{ui:prop.keyholeShank}} はねじの軸が通る細い溝、{{ui:prop.keyholeLip}} は頭が掛かる縁、{{ui:prop.keyholeDepth}} はポケットの深さです。その上に少なくとも 1.5 mm の材料を残してください。
 
 上から見ると溝は手前から奥へ向いています：部品を吊るしたときの上側に溝が向くよう、形を回してください。空洞の平らな天井は短いブリッジなので、サポートなしで印刷できます。
 

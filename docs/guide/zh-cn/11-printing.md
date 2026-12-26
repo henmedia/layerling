@@ -7,23 +7,23 @@ summary: 选择自己的打印机，在部件放不下时收到警告，并正�
 
 打开设置（标题行里的齿轮图标，{{ui:editor.workspaceSettings}}），切换到 {{ui:workspace.workplane}} 区域。在 {{ui:workspace.printer}} 下，可以从 230 多种常见型号的列表中选择自己的打印机，包括 Bambu Lab、Prusa、Creality、Anycubic、Elegoo 等众多品牌。
 
-![已选择打印机的工作平面设置。打印床尺寸和最大打印高度来自切片软件配置。](shot:settings-workplane)
+![已选择打印机的工作平面设置。打印平台尺寸和最大打印高度来自切片软件配置。](shot:settings-workplane)
 
 会有三件事发生：
 
-- 工作平面采用打印床的尺寸。
+- 工作平面采用打印平台的尺寸。
 - 工作平面的角落会显示打印机名称及其构建体积。如果这些文字碍事，可以用 {{ui:workspace.showPlateLabels}} 将其关闭，该开关在 {{ui:workspace.workplane}} 下；位于左前方的设计名称也一样。
 - 部件放不下时，layerling 会**警告**。想把零件放在平台旁而不出现提示，请在{{ui:workspace.workplane}}中关闭{{ui:workspace.warnBedOverhang}}；导出时仍会警告。
 
 大多数打印机配置来自 OrcaSlicer。如果不想使用打印机，选择 {{ui:workspace.printerNone}}。也可以手动设置工作平面的尺寸。
 
-FLSun、SeeMeCNC 等品牌的三角洲（Delta）打印机以及 Anycubic Predator 使用圆形打印平台。选择这类打印机后，工作平面也变成圆形，宽度与平台相同；物体一旦超出边缘就算太大。圆形物体按自身轮廓测量，而不是按包围它的方框，所以几乎和平台一样宽的圆柱体也能放下。
+FLSun、SeeMeCNC 等品牌的三角洲（Delta）打印机以及 Anycubic Predator 使用圆形打印平台。选择这类打印机后，工作平面也变成圆形，宽度与平台相同；实体一旦超出边缘就算太大。圆形实体按自身轮廓测量，而不是按包围它的方框，所以几乎和平台一样宽的圆柱体也能放下。
 
 ## 部件放不下时
 
 伸出打印平台边缘的实体会被标记。消息会说明是哪几侧超出、超出多少。部件**过高**时同样如此：高度从最低的实体算起，与切片软件放下模型的方式一致。
 
-![长方体比 Bambu Lab A1 mini 的打印床更宽。底部的消息给出了超出多少。](shot:printer-overhang)
+![长方体比 Bambu Lab A1 mini 的打印平台更宽。底部的消息给出了超出多少。](shot:printer-overhang)
 
 警告不会阻止你继续工作。它只是一个提示，免得你到了切片软件里才发现部件太大。太大的部件通常可以分割：用 {{ui:editor.tool.split}} 切成两半，分别打印。
 
@@ -116,7 +116,7 @@ FLSun、SeeMeCNC 等品牌的三角洲（Delta）打印机以及 Anycubic Predat
 
 在查看各层之前，它先检查整体：伸进打印平台的零件（{{ui:finding.kind.inBed}}；工作平面以下的层不计入）、悬浮在平台上方的零件、不封闭的网格、比设置中所选打印机更大的零件。然后逐层检查：{{ui:finding.kind.unsupported}}（下面什么都没有就开始的地方，例如 T 形的两臂）、{{ui:finding.kind.overhang}}（与竖直方向夹角 45° 起为提示，60° 起为问题）、{{ui:finding.kind.bridge}}（跨度 10 mm 起为提示）、{{ui:finding.kind.thinWall}}（小于喷嘴的两条线宽）、{{ui:finding.kind.smallIsland}}（小于 2 mm² 且延续 2 mm 或以上的独立区域）以及 {{ui:finding.kind.adhesion}}。在顶部选择 {{ui:layerCheck.layerHeight}} 和 {{ui:layerCheck.nozzle}}；各项界限在 {{ui:layerCheck.advanced}} 下。小于 0.05 mm² 的地方（例如尖端或最后一层）不作评估。检查在后台运行并显示进度条；{{ui:layerCheck.stop}} 会立即停止它。
 
-单击一个发现项：**分层视图**会在它涉及的第一层打开，相机移到该位置，该位置在这一层上涂成红色或黄色，下面的层仍然可见。滑块竖立在沿高度的截面轮廓旁边；它旁边的标记显示发现项所在的位置，单击某个标记即可跳过去。在滑块上，[[↑]]、[[↓]]、[[←]] 和 [[→]] 移动一层，[[Page Up]] 和 [[Page Down]] 移动十层，[[Home]] 和 [[End]] 跳到两端，[[空格键]] 播放，[[N]] 跳到下一个发现项，[[Shift+N]] 跳到上一个。{{ui:layerCheck.view.mode}} 可选 {{ui:layerCheck.view.mode.upTo}}、{{ui:layerCheck.view.mode.only}} 或 {{ui:layerCheck.view.mode.range}}；后面还没打印的层可以显示为淡淡的影子。对于 Layerling 有对应工具的发现项，会有一个按钮打开该工具：{{ui:finding.action.dropToPlate}}、{{ui:finding.action.layFlat}} 或 {{ui:finding.action.supportRib}}。修改设计后，列表会标为已过时，直到你单击 {{ui:layerCheck.checkAgain}}。关闭窗口后，相机回到原来的位置。这不是切片预览：支撑、填充和打印时间请以切片软件为准。
+单击一个发现项：**分层视图**会在它涉及的第一层打开，相机移到该位置，该位置在这一层上涂成红色或黄色，下面的层仍然可见。滑块竖立在沿高度的截面轮廓旁边；它旁边的标记显示发现项所在的位置，单击某个标记即可跳过去。在滑块上，[[↑]]、[[↓]]、[[←]] 和 [[→]] 移动一层，[[Page Up]] 和 [[Page Down]] 移动十层，[[Home]] 和 [[End]] 跳到两端，[[空格键]] 播放，[[N]] 跳到下一个发现项，[[Shift+N]] 跳到上一个。{{ui:layerCheck.view.mode}} 可选 {{ui:layerCheck.view.mode.upTo}}、{{ui:layerCheck.view.mode.only}} 或 {{ui:layerCheck.view.mode.range}}；后面还没打印的层可以显示为淡淡的影子。对于 layerling 有对应工具的发现项，会有一个按钮打开该工具：{{ui:finding.action.dropToPlate}}、{{ui:finding.action.layFlat}} 或 {{ui:finding.action.supportRib}}。修改设计后，列表会标为已过时，直到你单击 {{ui:layerCheck.checkAgain}}。关闭窗口后，相机回到原来的位置。这不是切片预览：支撑、填充和打印时间请以切片软件为准。
 
 ## 准备就绪时
 
