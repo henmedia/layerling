@@ -536,6 +536,9 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
     return t("shell.errorCannotHollow");
   }
   if (rawError.includes(HALVES_HOLLOW_MESSAGE)) return t("shell.errorHalvesHollow", { field: t("prop.bentTubeWall") });
+  if (rawError.includes("This revolved body is a helix and only a mesh")) {
+    return t("edge.errorHelixMesh");
+  }
   if (rawError.includes("This revolved body is a mesh from an older layerling")) {
     return t("edge.errorOldRevolve");
   }
