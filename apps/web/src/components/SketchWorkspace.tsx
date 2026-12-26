@@ -1413,6 +1413,13 @@ export function SketchWorkspace({
     setCalibration(null);
     setTraceImageId(null);
   }, [selectedImageId]);
+  // Calibration marks are kept in plate coordinates: drop them whenever the picture moves, resizes, turns or crops.
+  const calibratedPose = selectedImage
+    ? [selectedImage.x, selectedImage.z, selectedImage.width, selectedImage.depth, selectedImage.rotation ?? 0, JSON.stringify(selectedImage.crop ?? null)].join()
+    : "";
+  useEffect(() => {
+    setCalibration((current) => (current?.points.length ? { ...current, points: [] } : current));
+  }, [calibratedPose]);
   const traceDraftLength = tracing ? imageTrace.anchors.length : 0;
   const traceRef = useRef(imageTrace);
   traceRef.current = imageTrace;
