@@ -7583,6 +7583,21 @@ html[data-theme="dark"] .import-option {
   min-width: 0;
 }
 
+/* A long message with a link and a long button: beside them its text was left a column of nine short lines (#3090). */
+.editor-status[data-buttons-below] {
+  flex-wrap: wrap;
+}
+
+.editor-status[data-buttons-below] .editor-status-text {
+  flex: 1 1 calc(100% - 28px);
+  max-width: calc(100% - 28px);
+}
+
+.editor-status[data-buttons-below] :is(.editor-status-help, .editor-status-action) {
+  order: 1;
+  margin-left: 0;
+}
+
 /* Work goes on: a turning circle before the message (its turning is .edge-modifier-spinner's). */
 .editor-status-spinner {
   flex: none;

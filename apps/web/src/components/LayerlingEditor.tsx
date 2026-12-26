@@ -35409,7 +35409,7 @@ export function LayerlingEditor({
         />
       ) : null}
       {notice && showsNotice(workspaceSettings.showStepNotices, noticeOrdinary, noticeReportsLastChange(noticeAt, lastHistoryChangeRef.current, historyIndex)) ? (
-        <p className="editor-status" role="status" aria-live="polite" onMouseEnter={holdNotice} onMouseLeave={releaseNotice}>
+        <p className="editor-status" data-buttons-below={noticeRaisedLimit !== null || undefined} role="status" aria-live="polite" onMouseEnter={holdNotice} onMouseLeave={releaseNotice}>
           {noticeWorking ? <LoaderCircle className="edge-modifier-spinner editor-status-spinner" size={15} aria-hidden="true" /> : null}
           <span className="editor-status-text">{notice}</span>
           {/* A message the guide's FAQ answers leads there, unless it carries a button of its own. */}
