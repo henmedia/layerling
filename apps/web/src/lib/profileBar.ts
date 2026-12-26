@@ -543,6 +543,7 @@ export function profileBarClearancePatch(shape: ProfileBarSection, value: unknow
   // The neck keeps its least thickness, and the lips something to hold.
   const profileBarClearance = tidy(clamp(next, 0, Math.max(before, before + (layout.web - MIN_PROFILE_BAR_WALL) / 2)));
   const change = profileBarClearance - before;
+  if (Math.abs(change) <= 1e-9) return { profileBarClearance };
   return {
     profileBarClearance,
     width: tidy(layout.width - 2 * change),

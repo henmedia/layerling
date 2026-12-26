@@ -1,5 +1,5 @@
 import { corrugatedTypePatch, heldCorrugatedMeasures, normalizeCorrugatedType } from "@/lib/corrugatedSheet";
-import { normalizeProfileBarType, PROFILE_BAR_SLOT_TYPES, profileBarClearancePatch, profileBarStartFields, profileBarStartSize, profileBarTypePatch } from "@/lib/profileBar";
+import { MIN_PROFILE_BAR_WALL, normalizeProfileBarClearance, normalizeProfileBarType, PROFILE_BAR_SLOT_TYPES, profileBarClearancePatch, profileBarLayout, profileBarStartFields, profileBarStartSize, profileBarTypePatch } from "@/lib/profileBar";
 import { arrowStylePatch } from "@/lib/arrowShape";
 import type { ThreadProfile, WorkplaneShape } from "@/types/layerling";
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
@@ -1170,7 +1170,21 @@ function profileBarChange(target: WorkplaneShape, patch: Partial<WorkplaneShape>
       return { width, height: width * (patch.profileBarDouble ? 2 : 1), ...patch };
     }
     if (type === "insert" && patch.profileBarClearance !== undefined) {
-      const change = profileBarClearancePatch({ ...current, hole: patch.hole ?? target.hole }, patch.profileBarClearance);
+      const nextHole = patch.hole ?? target.hole;
+      if (nextHole || patch.profileBarWeb !== undefined) {
+        const profileBarClearance = normalizeProfileBarClearance(patch.profileBarClearance);
+        const delta = nextHole ? 0 : profileBarClearance - normalizeProfileBarClearance(target.profileBarClearance);
+        const layout = profileBarLayout({ ...current, ...patch, hole: nextHole });
+        return {
+          ...(Math.abs(delta) > 1e-9 ? {
+            width: Math.max(MIN_PROFILE_BAR_WALL, Math.round((layout.width - 2 * delta) * 1e6) / 1e6),
+            height: Math.max(layout.flange + MIN_PROFILE_BAR_WALL, Math.round((layout.height + delta) * 1e6) / 1e6),
+          } : {}),
+          ...patch,
+          profileBarClearance,
+        };
+      }
+      const change = profileBarClearancePatch({ ...current, ...patch, hole: nextHole, profileBarClearance: target.profileBarClearance }, patch.profileBarClearance);
       return { ...change, ...patch, profileBarClearance: change.profileBarClearance };
     }
     return {};
