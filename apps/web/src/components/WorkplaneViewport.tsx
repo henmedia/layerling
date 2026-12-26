@@ -197,7 +197,7 @@ import { EMPTY_PROTRACTOR, pickProtractorFace, protractorPointCount, protractorF
 import { tapeAttachmentFromWorld, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, pickTapeSelectionFirst, tapeArcCentres, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, tapeElementOf, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
 export type { LayFlatPick } from "@/components/workplane/viewportPicking";
 import { companionItems, liftedPatches, movingItems, slidPatches, transformDragItem, turnedPatches, typedTurnCompanions } from "@/components/workplane/transformPatches";
-import { hiddenCompanions, loneMeasured, measuredOf } from "@/lib/hiddenSelection";
+import { hiddenCompanions, measuredOf } from "@/lib/hiddenSelection";
 import { MIN_ELEVATION, MAX_ELEVATION, bulgeHandlePatch, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, heightDragHasNewHeight, heightPatchesKeepingCenter, heightResizeLandedFaceY, patchKeepingFaceAcrossHeight, snapResizeSides, snapValue, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchKeepingWorldCenterWhenResized, diameterKeepsAxis, turnedLengthKeepingBottom, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleCompanions, companionHeights, companionsOfLoneResize, companionsOfTypedSize, scaleSelectionItems, resizeKeepingProportionsFromHeight } from "./workplane/viewportResize";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
@@ -7916,7 +7916,10 @@ export function WorkplaneViewport({
   // The selected bodies the sizes on screen belong to: the visible ones, however many hidden ones are selected with them.
   const sizedBodies = useCallback(() => measuredOf(selectedIdsRef.current.flatMap((id) => shapesRef.current.find((entry) => entry.id === id) ?? [])), []);
   // The body whose held edge a size box remembers.
-  const resizeAnchorId = useCallback(() => loneMeasured(sizedBodies())?.id ?? selectedIdsRef.current[0], [sizedBodies]);
+  const resizeAnchorId = useCallback(() => {
+    const sized = sizedBodies();
+    return sized.length === 1 ? sized[0].id : selectedIdsRef.current[0];
+  }, [sizedBodies]);
 
   // The calculation a box was last set from (#180), while it still gives the body's size; the
   // box then opens on the formula instead of the number, as the Properties field does.
@@ -7942,7 +7945,9 @@ export function WorkplaneViewport({
 
   // The calculation the lone selected body's height above the plate was set from (#180), if it still holds.
   const elevationFormulaFor = useCallback((elevation: number): string | undefined => {
-    const formula = loneMeasured(sizedBodies())?.formulas?.[DIMENSION_FORMULA_FIELDS.elevation];
+    const sized = sizedBodies();
+    if (sized.length !== 1) return undefined;
+    const formula = sized[0].formulas?.[DIMENSION_FORMULA_FIELDS.elevation];
     return formulaMatchesMillimeters(formula, elevation, parseMeasureMm) ? formula : undefined;
   }, [sizedBodies]);
 
