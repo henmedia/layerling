@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useState, type RefObject } from "react";
 
 /** Initial number of design cards mounted when a list holds many designs. */
 export const INITIAL_CARD_BATCH = 48;
@@ -85,10 +85,13 @@ export function useIncrementalCardCount(
 ) {
   const hasObserver = typeof IntersectionObserver !== "undefined";
   const [state, setState] = useState(() => ({ key: resetKey, limit: initialBatch }));
+  if (state.key !== resetKey) {
+    setState({ key: resetKey, limit: initialBatch });
+  }
   const limit = state.key === resetKey ? state.limit : initialBatch;
   const visibleCount = hasObserver ? Math.min(totalCount, limit) : totalCount;
   const hasMore = visibleCount < totalCount;
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const [sentinel, setSentinel] = useState<HTMLDivElement | null>(null);
 
   const revealMore = useCallback(() => {
     setState((current) => {
@@ -99,9 +102,7 @@ export function useIncrementalCardCount(
   }, [initialBatch, resetKey, step, totalCount]);
 
   useEffect(() => {
-    if (!hasMore || typeof IntersectionObserver === "undefined") return;
-    const sentinel = sentinelRef.current;
-    if (!sentinel) return;
+    if (!hasMore || !sentinel || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) revealMore();
@@ -110,7 +111,7 @@ export function useIncrementalCardCount(
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [hasMore, revealMore, visibleCount]);
+  }, [hasMore, revealMore, sentinel, visibleCount]);
 
-  return { visibleCount, hasMore, sentinelRef, revealMore };
+  return { visibleCount, hasMore, sentinelRef: setSentinel, revealMore };
 }
