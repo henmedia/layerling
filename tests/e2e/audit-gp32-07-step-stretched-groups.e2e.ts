@@ -6,6 +6,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { buildGroupedShapeFromSelection, shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { libraryShapeAssets, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { CORRUGATED_TYPES } from "@/lib/corrugatedSheet";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 
 /*
@@ -102,6 +103,17 @@ describe("a resized group in the STEP file is the group as drawn", () => {
     for (const [x, y, z] of [[1, 1, 1], [2, 1, 1], [2, 2, 2]]) await expectAsDrawn(stretched(slotted, x, y, z), full * x * y * z);
     const cut = await group([body("box", { width: 30, depth: 60, height: 30 }), bar({ profileBarType: "i", hole: true, profileBarClearance: 1, elevation: 5 })]);
     for (const by of [1, 2]) await expectAsDrawn(stretched(cut, by, by, by), 30 * 60 * 30 * by ** 3);
+  }, 60000);
+
+  // Discussion #2824: alone, with a hole in it, and stretched, where it stays a sheet only evenly.
+  it("a corrugated sheet of every type, whole and with a hole", async () => {
+    for (const type of CORRUGATED_TYPES) {
+      const sheet = canonicalizeShape({ ...makeShapeFromAsset(toolbarShapeAssets.find((each) => each.kind === "corrugatedSheet")!, { x: 0, z: 0, elevation: 0 }, { corrugatedType: type }), id: "sheet" } as WorkplaneShape);
+      const text = await (await exportShapesToStep([sheet])).blob.text();
+      expect(text.includes("CYLINDRICAL_SURFACE"), type).toBe(type === "wave");
+      const drilled = await group([sheet, body("cylinder", { width: 6, depth: 6, size: 6, x: 9, elevation: -5, hole: true })]);
+      for (const [x, y, z] of [[1, 1, 1], [2, 2, 2]]) await expectAsDrawn(stretched(drilled, x, y, z), 60 * 60 * 3 * x * y * z);
+    }
   }, 60000);
 
   it("holds for a turned and mirrored group, a group in a group, and a group of holes", async () => {
