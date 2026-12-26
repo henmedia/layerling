@@ -4407,23 +4407,25 @@ export default function Home() {
     let putBack: (() => Promise<void>) | null = null;
     // A save or rename of the working copy still on its way to the server goes first, so the file fetched is the
     // newest, under the name it left (Antigravity round 35).
-    const read = async (live: SharedProject, workingId: string | null) => {
+    // `held`: what was read of a file that is gone from the server by now.
+    const read = async (live: SharedProject, workingId: string | null, held?: { bytes: ArrayBuffer; named?: string; picture: string | null }): Promise<void> => {
       const where = live.path ?? "";
       const fileName = live.fileName;
       const existing = workingId ? projectsRef.current.find((project) => project.id === workingId) : undefined;
-      const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(where, fileName)}`, { cache: "no-store" });
-      if (!response.ok) {
+      const response = held ? null : await fetch(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(where, fileName)}`, { cache: "no-store" });
+      if (response && !response.ok) {
         const payload = await response.json().catch(() => ({})) as { error?: string };
         throw new Error(payload.error ?? t("notice.openSharedFailed"));
       }
-      const named = response.headers.get("etag")?.replace(/^W\//, "").replace(/^"|"$/g, "");
+      const named = held ? held.named : response?.headers.get("etag")?.replace(/^W\//, "").replace(/^"|"$/g, "");
       const revision = named || live.revision;
       const { importLylProject } = await loadLylProject();
-      const restored = (await relieveOverFineCadMeshes(await importLylProject(await response.arrayBuffer()), remeshCadBrepLater)).project;
+      const bytes = held?.bytes ?? await response!.arrayBuffer();
+      const restored = (await relieveOverFineCadMeshes(await importLylProject(bytes), remeshCadBrepLater)).project;
       // The picture lives beside the file on the server and goes with it, so this browser keeps a copy of its own.
       const kept = existing?.thumbnailUrl;
       // Asked for at the revision just fetched: the card's address or the working copy's can name another one (a 404).
-      const picture = isInlineThumbnail(kept) ? kept : await projectThumbnailDataUrl(sharedProjectThumbnailUrl(SHARED_PROJECTS_ENDPOINT, { fileName, path: where, revision })).catch(() => null);
+      const picture = held ? held.picture : isInlineThumbnail(kept) ? kept : await projectThumbnailDataUrl(sharedProjectThumbnailUrl(SHARED_PROJECTS_ENDPOINT, { fileName, path: where, revision })).catch(() => null);
       const now = Date.now();
       // The file on the server goes afterwards: what does not fit beside the files and notes of here would be gone.
       const { limit, ownVersion, ownVersionTrimmed, theirs, state, merged, sides, sidesJoined, file: opened } = await joinedWithHere(existing, restored, named || undefined);
@@ -4473,16 +4475,16 @@ export default function Home() {
         putBack = () => { undo(); return dropOwnVersion(existing, ownVersion); };
       }
       const saved = await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
-      // A tab of an older version deletes without a mark. The file on the server goes next, so the copy has to be here.
-      const stillHere = !activeExisting || await storedProjectShapeIds().then((ids) => ids.includes(project.id), () => true);
-      if (activeExisting && (!stillHere || deleted(project.id))) {
+      // A tab of an older version deletes without a mark: what is stored tells.
+      const copyGone = async () => !(await storedProjectShapeIds().then((ids) => ids.includes(project.id), () => true)) || deleted(project.id);
+      if (activeExisting && await copyGone()) {
         // Deleted while it was being stored: nothing of it stays, and the server file is taken anew without a working copy.
         putBack = null;
         beforeOpeningRef.current.delete(project.id);
         await deleteProjectShapes(project.id).catch(() => undefined);
         removeDesignStorage([project.id]);
         projectsRef.current = projectsRef.current.filter((candidate) => candidate.id !== project.id);
-        return await read(live, null);
+        return await read(live, null, held);
       }
       markEntryStored(entry, saved);
       // From here on the working copy holds the file's bodies: the version of here is only in its own copy, which stays.
@@ -4525,17 +4527,24 @@ export default function Home() {
         return;
       }
       // Stored here: now the file on the server can go, but only the one that was fetched.
-      const removal = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(where, fileName)}`, {
+      const removal = held ? null : await fetch(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(where, fileName)}`, {
         method: "DELETE",
         headers: { "If-Match": `"${revision}"` },
       }).catch(() => null);
-      if (!removal?.ok) {
+      if (!held && !removal?.ok) {
         const payload = removal ? await removal.json().catch(() => ({})) as { error?: string } : {};
         const reason = payload.error ? localizedError(payload.error) : t("notice.deleteSharedFailed");
         updateDesignFavorites((current) => migrateServerFavoriteToBrowser(current, { path: where, fileName }, project.id, true));
         setDashboardNotice(appendNoticeSentence(`${t("notice.takenIntoBrowserKept", { name: sharedProject.name })} ${reason}${ownVersion ? ` ${ownVersionText(project, ownVersion)}` : ""}`, trimmedNotice), true);
         await refreshSharedProjects();
         return;
+      }
+      // Another tab deleted the copy while the file was being removed: what was read is all there is of the design.
+      if (!held && await copyGone()) {
+        await deleteProjectShapes(project.id).catch(() => undefined);
+        removeDesignStorage([project.id]);
+        updateProjectsNow((current) => current.filter((candidate) => candidate.id !== project.id), false);
+        return await read(live, null, { bytes, named: named || undefined, picture });
       }
       updateDesignFavorites((current) => migrateServerFavoriteToBrowser(current, { path: where, fileName }, project.id, false));
       setSharedProjects((current) => current.filter((candidate) => !(candidate.fileName === fileName && (candidate.path ?? "") === where)));

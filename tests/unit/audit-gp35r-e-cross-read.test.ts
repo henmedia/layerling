@@ -360,6 +360,30 @@ describe("takeSharedProjectIntoBrowser when working copy is deleted meanwhile (g
     }
   });
 
+  it.each(["with", "without"])("deleted %s a mark while the server removes the file: it is stored again from what was read", async (mark) => {
+    const id = await openedOnce();
+    const real = globalThis.fetch;
+    let removals = 0;
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.method === "DELETE" && String(input).startsWith("/api/shared-projects")) {
+        removals += 1;
+        if (mark === "with") markDesignsDeleted([id]);
+        removeDesignStorage([id]);
+        seen.stored.delete(id);
+        localStorage.setItem("layerling.projects", JSON.stringify(designs().filter((design) => design.id !== id)));
+      }
+      return real(input, init);
+    }) as typeof fetch;
+    await clickTakeIntoBrowser();
+    await until(() => server.bytes.length === 0, "the server file removed");
+    await finish();
+    await pass(4000);
+    const local = designs().filter((design) => !design.sharedProject);
+    expect([local.length, removals]).toEqual([1, 1]);
+    expect(local[0].id).not.toBe(id);
+    expect([await storedCopy(local[0].id), readDesignDescription(local[0].id)]).toEqual(["a20 [] []", "coaster"]);
+  });
+
   it("deleted before save and browser refuses storage: leaves nothing behind and keeps the server file", async () => {
     const id = await openedOnce();
     server.hold = () => { deleteElsewhere(id); seen.refuses = true; };

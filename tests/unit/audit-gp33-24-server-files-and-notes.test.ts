@@ -586,7 +586,7 @@ describe("two tabs of one browser stay as they were", () => {
   it("only the two ways that read the server file hand a state to the merge; the storage event does not", () => {
     expect(page.match(/\.came\(/g)).toHaveLength(2);
     expect(after(page, "const openLylProjectFromFile = useCallback(", 9000)).toContain("else serverPartsOf(project.id).came(merged ? theirs : entry, { ...file, shownHistory: entry.history });");
-    expect(after(page, "const takeSharedProjectIntoBrowser = useCallback(", 7000)).toContain("if (project.id === activeProjectIdRef.current) serverPartsOf(project.id).came(merged ? theirs : entry, {");
+    expect(after(page, "const takeSharedProjectIntoBrowser = useCallback(", 9000)).toContain("if (project.id === activeProjectIdRef.current) serverPartsOf(project.id).came(merged ? theirs : entry, {");
     const event = after(page, "if (event.key !== PROJECTS_STORAGE_KEY) return;", 2200);
     expect(event.slice(0, event.indexOf("window.addEventListener")).match(/serverPartsOf\(id\)\.\w+\(/g)).toEqual(["serverPartsOf(id).recorded(", "serverPartsOf(id).wroteElsewhere("]);
   });
