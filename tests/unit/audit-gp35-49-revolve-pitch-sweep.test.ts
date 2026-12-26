@@ -36,6 +36,7 @@ function createStage(initialRevolve: SketchRevolveSettings) {
       notesRef: { current: [] },
       projectInfoRef: { current: { projectId: "p1" } },
       sketchActiveRef: { current: false },
+      sketchOnScreenRef: { current: false },
       historyViewStateRef: { current: null },
       editorClosedRef: { current: false },
       settleVases: () => undefined,

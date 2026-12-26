@@ -9869,7 +9869,7 @@ export function LayerlingEditor({
    * went past. Says why when it may not.
    */
   const rebuiltBodyMayLand = useCallback((id: string, sourceProjectId: string | null | undefined, expectedFingerprint?: string) => {
-    if (projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current || sketchActiveRef.current) return false;
+    if (projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current || sketchOnScreenRef.current) return false;
     const now = shapesRef.current.find((shape) => shape.id === id);
     if (!now) return false;
     if (bodyLocked(now)) {
@@ -9895,8 +9895,8 @@ export function LayerlingEditor({
     const sourceSketch = sketchOf();
     const update = () => {
       sketchFillUpdateTimerRef.current.delete(id);
-      // Behind an open sketch or the history view nothing is changed; the new fill comes once they are closed.
-      if (sketchActiveRef.current || historyViewStateRef.current) {
+      // Behind a sketch on screen or the history view nothing is changed; the new fill comes once it is hidden or closed.
+      if (sketchOnScreenRef.current || historyViewStateRef.current) {
         updateIn(250);
         return;
       }
@@ -10012,8 +10012,8 @@ export function LayerlingEditor({
     const sourceSketch = sketchOf();
     const update = () => {
       sketchRevolveUpdateTimerRef.current.delete(id);
-      // As for the fill: not behind an open sketch or the history view, but once they are closed.
-      if (sketchActiveRef.current || historyViewStateRef.current) {
+      // As for the fill: not behind a sketch on screen or the history view, but once it is hidden or closed.
+      if (sketchOnScreenRef.current || historyViewStateRef.current) {
         updateIn(250);
         return;
       }
@@ -10024,7 +10024,7 @@ export function LayerlingEditor({
       void revolvedShapeWithSettings(id, settings, () => sketchRevolveUpdateRequestRef.current.get(id) === requestId)
         .then((updated) => {
           if (!updated) return settled();
-          if (sketchActiveRef.current || historyViewStateRef.current) {
+          if (sketchOnScreenRef.current || historyViewStateRef.current) {
             updateIn(250);
             return;
           }
@@ -15638,8 +15638,8 @@ export function LayerlingEditor({
   // Whether the rebuild below is held back by an open tool, for the AI bridge's wait (Discussion #2591).
   const sketchRebuildHeldRef = useRef(false);
   useEffect(() => {
-    sketchRebuildHeldRef.current = Boolean(historyViewState || projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || sketchActive);
-  }, [deleteFaceTool, edgeModifier, historyViewState, projectInteractionActive, shellTool, sketchActive]);
+    sketchRebuildHeldRef.current = Boolean(historyViewState || projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || (sketchActive && toolbarMode === "sketch"));
+  }, [deleteFaceTool, edgeModifier, historyViewState, projectInteractionActive, shellTool, sketchActive, toolbarMode]);
   /*
    * Discussion #2591: a sketch body resized by the AI bridge is built again a moment later, by the effect below. A command
    * sent at once after it (hollow_object straight after update_object set a new height) took the body as it was before
@@ -15653,7 +15653,7 @@ export function LayerlingEditor({
     { maxMs: SKETCH_REBUILD_WAIT_MS, stopped },
   ), []);
   useEffect(() => {
-    if (historyViewState || projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || sketchActive || sketchRebuildBusyRef.current) return;
+    if (historyViewState || projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || (sketchActive && toolbarMode === "sketch") || sketchRebuildBusyRef.current) return;
     const stale = shapes.find((shape) => !bodyLocked(shape) && (sketchBodyStretch(shape) || revolveBodyStretch(shape)?.kind === "round") && !sketchRebuildFailedRef.current.has(projectShapesFingerprint([shape])));
     if (!stale?.sketchProfile) return;
     const timer = window.setTimeout(() => {
@@ -15718,7 +15718,7 @@ export function LayerlingEditor({
         });
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [deleteFaceTool, edgeModifier, historyViewState, projectInteractionActive, replaceRebuiltShape, setNotice, shapes, shellTool, sketchActive, sketchRebuildRound]);
+  }, [deleteFaceTool, edgeModifier, historyViewState, projectInteractionActive, replaceRebuiltShape, setNotice, shapes, shellTool, sketchActive, sketchRebuildRound, toolbarMode]);
 
   useEffect(() => {
     const base = cadModifierBaseShapeRef.current;

@@ -13,10 +13,10 @@ function sliceBetween(startMarker: string, endMarker: string) {
 }
 
 describe("audit gp5-16b: LayerlingEditor guards and state consistency", () => {
-  it("rebuiltBodyMayLand guards historyViewStateRef and sketchActiveRef, and scheduleSketchFillUpdate checks source fingerprint after await", () => {
+  it("rebuiltBodyMayLand guards historyViewStateRef and sketchOnScreenRef, and scheduleSketchFillUpdate checks source fingerprint after await", () => {
     const block = sliceBetween("const rebuiltBodyMayLand = useCallback(", "const revolvedShapeWithSettings = useCallback(");
     expect(block).toContain("historyViewStateRef.current");
-    expect(block).toContain("sketchActiveRef.current");
+    expect(block).toContain("sketchOnScreenRef.current");
     expect(block).toContain("projectShapesFingerprint([now])");
     expect(block).toContain("rebuiltBodyMayLand(id, sourceProjectId, sourceFingerprint)");
     // A fill is not dropped when the body moved meanwhile or a sketch is open: it is built again.
