@@ -184,6 +184,48 @@ function straightTop(mesh: MeshData, off: number): { triangles: Ring[]; walls: R
   return { triangles, walls, widest, low, high };
 }
 
+/** Connected triangle pieces of a mesh, corners welded to a tenth of a micron. */
+function meshComponentCount(mesh: MeshData): number {
+  const { vertices, faces } = mesh;
+  if (!faces.length) return 0;
+  const ids = new Map<string, number>();
+  const pointOf = new Int32Array(vertices.length);
+  for (let index = 0; index < vertices.length; index += 1) {
+    const [x, y, z] = vertices[index];
+    const key = `${Math.round(x * 1e4)},${Math.round(y * 1e4)},${Math.round(z * 1e4)}`;
+    let id = ids.get(key);
+    if (id === undefined) {
+      id = ids.size;
+      ids.set(key, id);
+    }
+    pointOf[index] = id;
+  }
+  const parent = Int32Array.from({ length: ids.size }, (_, index) => index);
+  const find = (node: number) => {
+    let root = node;
+    while (parent[root] !== root) root = parent[root];
+    for (let cur = node; parent[cur] !== root;) {
+      const next = parent[cur];
+      parent[cur] = root;
+      cur = next;
+    }
+    return root;
+  };
+  const unite = (a: number, b: number) => {
+    const ra = find(a);
+    const rb = find(b);
+    if (ra !== rb) parent[ra] = rb;
+  };
+  for (const [a, b, c] of faces) {
+    const pa = pointOf[a], pb = pointOf[b], pc = pointOf[c];
+    unite(pa, pb);
+    unite(pb, pc);
+  }
+  const roots = new Set<number>();
+  for (const [a] of faces) roots.add(find(pointOf[a]));
+  return roots.size;
+}
+
 /**
  * The outline of a flat body grown (or shrunk) by `distance`, with the height as much larger (smaller) at both ends unless
  * `sideways`. Taken from the body's own mesh, so a line round it, a stretch, a mirror and a key ring hole are all in it.
@@ -211,9 +253,24 @@ export function outlineOffsetPlan(runtime: ManifoldToplevel, shape: WorkplaneSha
   const height = top.high - top.low + (sideways ? 0 : (shrink ? -2 : 2) * distance);
   if (height <= LEVEL) return null;
   const section = channel ? offsetCableSection(channel, top.high - top.low, distance, shrink, edges) : null;
-  const line = section && section !== "gone" ? cableLineOf(shape, back) : null;
-  if (channel && !(section === "gone" || line)) return null;
+  const line = section ? cableLineOf(shape, back) : null;
+  if (channel && !(section && line)) return null;
   const cable = section && section !== "gone" && line ? { section, ...line } : undefined;
+  let before: MeshData | null = null;
+  if (channel && line) {
+    const cutMesh = madeToKeep(() => meshForShape(shape));
+    before = upright(cutMesh);
+    let beforeLow = Infinity;
+    let beforeHigh = -Infinity;
+    for (const [, y] of before.vertices) {
+      if (y < beforeLow) beforeLow = y;
+      if (y > beforeHigh) beforeHigh = y;
+    }
+    // The channel cut away the whole underside or top (bufferGeometryToMeshData drops the remainder onto y = 0).
+    if (Math.abs(beforeLow - top.low) > LEVEL || Math.abs(beforeHigh - top.high) > LEVEL) return null;
+    // Outward offset of separated pieces (the channel broke through a side wall) cannot be taken as the intersection of grown outline and channel.
+    if (!shrink && meshComponentCount(cutMesh) > meshComponentCount(world)) return null;
+  }
 
   const made: { delete(): void }[] = [];
   const keep = <T extends { delete(): void }>(item: T): T => {
@@ -263,11 +320,10 @@ export function outlineOffsetPlan(runtime: ManifoldToplevel, shape: WorkplaneSha
       indices[index + 1] = mesh.triVerts[index + 2];
       indices[index + 2] = mesh.triVerts[index + 1];
     }
-    if (channel && cable && !shrink) {
-      const before = upright(madeToKeep(() => meshForShape(shape)));
+    if (before && channel && line && !shrink) {
       // The new body stands on 0, the old one's underside `distance` higher.
       const old = Float64Array.from(before.faces.flatMap((face) => face.flatMap((index) => [before.vertices[index][0], before.vertices[index][1] - top.low + distance, before.vertices[index][2]])));
-      if (growsPastItsCorners(old, positions, cable.z, tagCableCircle(channel).radius + distance, (edges === "sharp" ? SHARP_REACH : ROUND_REACH) * distance)) return null;
+      if (growsPastItsCorners(old, positions, line.z, tagCableCircle(channel).radius + distance, (edges === "sharp" ? SHARP_REACH : ROUND_REACH) * distance)) return null;
     }
     return { profile, positions, indices, area, volume: cable ? solid.volume() : area * height, ...(cable ? { cable } : {}), bounds: { minX: min[0], maxX: max[0], minZ: min[1], maxZ: max[1] }, height, middle: (top.low + top.high) / 2, turn };
   } catch (error) {
@@ -292,9 +348,18 @@ function enclosedVolume(positions: ArrayLike<number>) {
 
 /** Whether the kernel's body is the plan's: it may take a crowded outline and give back a body with a part missing. */
 function builtAsPlanned(built: WorkplaneShape, plan: OutlineOffsetPlan) {
-  const { minX, maxX, minZ, maxZ } = plan.bounds;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (let index = 0; index + 2 < plan.positions.length; index += 3) {
+    const x = plan.positions[index], y = plan.positions[index + 1], z = plan.positions[index + 2];
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+    if (z < minZ) minZ = z;
+    if (z > maxZ) maxZ = z;
+  }
   const near = (a: number | undefined, b: number) => Math.abs((a ?? 0) - b) <= 0.05;
-  if (!built.importedMesh || !near(built.width, maxX - minX) || !near(built.depth, maxZ - minZ) || !near(built.height, plan.height)) return false;
+  if (!built.importedMesh || !near(built.width, maxX - minX) || !near(built.depth, maxZ - minZ) || !near(built.height, maxY - minY)) return false;
   return Math.abs(enclosedVolume(built.importedMesh.positions) - plan.volume) <= Math.max(0.01 * plan.volume, 1e-3);
 }
 
@@ -328,7 +393,7 @@ export async function outlineOffsetShape(shape: WorkplaneShape, distance: number
   const exact = plan.profile ? await extrude(plan.profile, plan.height, plan.cable && { cut: plan.cable, bounds: plan.bounds }).catch(() => null) : null;
   const body = bodyOfPlan(plan, exact && builtAsPlanned(exact, plan) ? exact : null);
   if (!body) return null;
-  const center = new THREE.Vector3(body.x, plan.middle, body.z).applyQuaternion(quaternionForShape({ ...body, ...plan.turn }));
+  const center = new THREE.Vector3(body.x, plan.middle - plan.height / 2 + (body.elevation ?? 0) + body.height / 2, body.z).applyQuaternion(quaternionForShape({ ...body, ...plan.turn }));
   const placed = canonicalizeShape({
     ...body,
     ...plan.turn,
