@@ -794,7 +794,7 @@ function coloredByGroup(group: WorkplaneShape, made: WorkplaneShape, newSurface:
   if (!group.groupedShapes?.length) return newSurface ? withPartColorsOnNewFaces(group, made) : made;
   // A group in one colour, whose paint the step has laid already, and a bundle go as they are, without their parts.
   if (group.hole || group.groupOperation === "bundle" || !groupShowsPartColors(group)) {
-    return canonicalizeShape({ ...made, groupedShapes: undefined, groupedBaseWidth: undefined, groupedBaseDepth: undefined, groupedBaseHeight: undefined, multicolor: undefined });
+    return canonicalizeShape({ ...made, groupedShapes: undefined, groupOperation: undefined, groupedBaseWidth: undefined, groupedBaseDepth: undefined, groupedBaseHeight: undefined, multicolor: undefined });
   }
   const plain = withoutParts(made);
   const look = groupLook(group);

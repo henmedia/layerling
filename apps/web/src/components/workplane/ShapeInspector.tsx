@@ -11076,7 +11076,7 @@ export function ShapeInspector({
       ) : null}
 
       {/* A hull keeps its parts' holes open or fills them (Discussion #1440); switching builds it again. */}
-      {shape.groupOperation === "hull" && !shape.hole && onHullKeepHolesChange ? (
+      {shape.groupOperation === "hull" && shape.groupedShapes?.length && !shape.hole && onHullKeepHolesChange ? (
         <div className="property-card" data-help-section-all="intersection">
           <div className="property-list cylinder-wrap-body">
             <ToggleProperty
