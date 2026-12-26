@@ -24,10 +24,8 @@ function signedArea(steps: Steps) {
 /** Which way a step leaves its first corner, as an angle; `back` for the way it came into its last one. */
 function heading({ segment, from, to }: OrderedCadSketchStep, back = false) {
   const forward = segment.startId === from.id;
-  const first = forward ? from.handleOut : from.handleIn;
-  const second = forward ? to.handleIn : to.handleOut;
-  const [corner, handle, other] = back ? [to, second, from] : [from, first, to];
-  const towards = (segment.kind ?? "line") !== "line" && first && second && !together(handle!, corner) ? handle! : other;
+  const [corner, handle, other] = back ? [to, forward ? to.handleIn : to.handleOut, from] : [from, forward ? from.handleOut : from.handleIn, to];
+  const towards = segment.kind === "bezier" && handle && !together(handle, corner) ? handle : other;
   return Math.atan2(towards.z - corner.z, towards.x - corner.x);
 }
 
