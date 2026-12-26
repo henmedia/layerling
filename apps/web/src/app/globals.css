@@ -19016,6 +19016,7 @@ html[data-theme="dark"] .theme-check {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   padding: 10px 14px;
   /* The title bar moves the panel. */
   cursor: grab;
@@ -19028,8 +19029,22 @@ html[data-theme="dark"] .theme-check {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  overflow: hidden;
   font-size: 13px;
   font-weight: 700;
+}
+
+.outliner-title-wrap > strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.outliner-title-wrap > :not(strong),
+.outliner-header-actions {
+  flex-shrink: 0;
 }
 
 .outliner-header-icon {
@@ -19044,20 +19059,6 @@ html[data-theme="dark"] .theme-check {
 
   .outliner-title-wrap {
     gap: 4px;
-    min-width: 0;
-    overflow: hidden;
-  }
-
-  .outliner-title-wrap > strong {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .outliner-title-wrap > :not(strong),
-  .outliner-header-actions {
-    flex-shrink: 0;
   }
 
   .outliner-header-icon {
