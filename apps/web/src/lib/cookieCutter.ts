@@ -743,7 +743,7 @@ export function cookieCutterFillets(runtime: ManifoldToplevel, profiles: ReturnT
       return { ok: solid.status() === "NoError", positions, indices };
     };
     const plain = build(false);
-    if (!plain.indices.length) return null;
+    if (!plain.indices.length && plain.ok) return null;
     if (plain.ok && !filletMeshHasEdgeFault(plain.positions, plain.indices)) {
       return { positions: plain.positions, indices: plain.indices };
     }
