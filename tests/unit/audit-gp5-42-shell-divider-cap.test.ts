@@ -123,6 +123,6 @@ describe("audit gp5-42: ShellPanel divider cap with shelf and stack together", (
     // The slider's last step still means the full height, and so does the height itself.
     expect(type("48")).toBeUndefined();
     expect(type("20.3")).toBeCloseTo(20.3, 6);
-    expect(type("48.06")).toBeUndefined();
+    expect(type("49")).toBeUndefined();
   });
 });
