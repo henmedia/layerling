@@ -308,6 +308,7 @@ import { AppFooter } from "@/components/AppFooter";
 import { useFileAccept } from "@/lib/fileAccept";
 import { clipboardFonts, customFontIdsUsed, exportLylProject, registerClipboardFonts, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, lylThumbnailFiles } from "@/lib/lylProject";
 import { capturedDesignPicture, EXPORT_PICTURE_DEADLINE_MS, exportThumbnail, projectThumbnailPngBytes } from "@/lib/backupDownload";
+import { isShapedBottomMode, normalizeShapedBottomMode, normalizeShapedWall, shapedBulges } from "@/lib/shapedCylinderSettings";
 import { isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { createKernelGate, isKernelStatusMessage, warmKernelMessage, type KernelGate } from "@/lib/cadKernelGate";
 import { saveWithLessHistoryIfNeeded, serverSaveRetryDelay } from "@/lib/historyTrim";
@@ -22960,6 +22961,9 @@ export function LayerlingEditor({
         let placeX = x;
         let placeZ = z;
         let shape: WorkplaneShape;
+        if (kind === "shapedCylinder" && params.shapedBottomMode !== undefined && !isShapedBottomMode(params.shapedBottomMode)) {
+          throw new Error("shapedBottomMode must be own, follow or mirror");
+        }
         if (kind === "sketch") {
           const sourceProjectId = projectInfoRef.current.projectId;
           // A stroke builds the outline as a frame, as the editor's Stroke does (#154).
@@ -23518,6 +23522,18 @@ export function LayerlingEditor({
         if (target.kind === "profileBar") {
           Object.assign(patch, mcpProfileBarTypeChange(target, patch));
           if (patch.width !== undefined) patch.size = resizedShapeSize(patch.width, patch.depth ?? shapeDepth(target));
+        }
+        if (target.kind === "shapedCylinder") {
+          if (params.shapedBottomMode !== undefined && !isShapedBottomMode(params.shapedBottomMode)) {
+            throw new Error("shapedBottomMode must be own, follow or mirror");
+          }
+          if (params.shapedWall !== undefined) {
+            patch.shapedWall = normalizeShapedWall(patch.shapedWall) ?? 0;
+          }
+          // Switching from follow/mirror back to own without an explicit shapedBottom starts from the built bulge, matching ShapeInspector.
+          if (params.shapedBottomMode === "own" && params.shapedBottom === undefined && normalizeShapedBottomMode(target.shapedBottomMode) !== "own") {
+            patch.shapedBottom = shapedBulges(target).bottom;
+          }
         }
         // The bore for a motor shaft (Discussion #2436): "round" clears the form, which the settings above leave
         // out, and a new form without a width starts from its own, as in the properties.

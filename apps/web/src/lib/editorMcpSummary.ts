@@ -2,6 +2,7 @@
 import { shapeFinish } from "@/lib/shapeFinish";
 import { paintColors } from "@/lib/paint";
 import { loftEffectiveLips, loftMeasures } from "@/lib/loftGeometry";
+import { normalizeShapedFullness, normalizeShapedRim, normalizeShapedSide, normalizeShapedWall, normalizeShapedWidest, shapedBulges, shapedCylinderPlan } from "@/lib/shapedCylinder";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { tubeProfileHasRoundCurve, tubeProfilesOf } from "@/lib/tubeProfile";
 import { tubeInnerDiameter } from "@/lib/tubeDiameters";
@@ -150,6 +151,8 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
   }
   // Ein Uebergang meldet seine Enden so, wie der Koerper sie zeigt, nicht wie sie gespeichert sind (#188).
   if (shape.kind === "loft") Object.assign(settings, mcpLoftSettings(shape));
+  // A shaped cylinder reports its bulges, rims and wall as built (shapedCylinderPlan), matching ShapeInspector.
+  if (shape.kind === "shapedCylinder" && !shape.importedMesh && !shape.groupedShapes?.length) Object.assign(settings, mcpShapedCylinderSettings(shape));
   // Durchmesser und Steigung sagen einer KI nicht, dass hier ein G1/2 steht;
   // der Name aus dem Groessenmenue sagt es, und er laesst sich zuruecksenden.
   const threadSize = mcpThreadSizeName(shape);
@@ -370,5 +373,23 @@ function mcpLoftSettings(shape: WorkplaneShape): Record<string, string | number>
     loftTwist: m.twist, loftTiltX: m.tiltX, loftTiltZ: m.tiltZ, loftSmooth: m.smooth, loftSegments: m.segments,
     // Sections between the ends (#1034) go out as JSON text, as the flat answer has no lists; it is taken back as such.
     ...(m.middles.length ? { loftSections: JSON.stringify(m.middles), loftThrough: m.through } : {}),
+  };
+}
+
+/** The shaped cylinder's values as built (shapedCylinderPlan), matching ShapeInspector. */
+function mcpShapedCylinderSettings(shape: WorkplaneShape): Record<string, string | number> {
+  const plan = shapedCylinderPlan({ width: shapeWidth(shape), depth: shapeDepth(shape), height: shape.height }, shape);
+  const bulges = shapedBulges(shape);
+  const built = (asked: number, made: number) => (Math.abs(asked - made) < 0.005 ? asked : Math.floor(made * 100 + 1e-6) / 100);
+  return {
+    shapedTop: built(bulges.top, plan.top),
+    shapedBottom: built(bulges.bottom, plan.bottom),
+    shapedBottomMode: bulges.mode,
+    shapedTopRim: built(normalizeShapedRim(shape.shapedTopRim), plan.topRim),
+    shapedBottomRim: built(normalizeShapedRim(shape.shapedBottomRim), plan.bottomRim),
+    shapedWall: plan.wall === null ? 0 : built(normalizeShapedWall(shape.shapedWall) ?? plan.wall, plan.wall),
+    shapedSide: normalizeShapedSide(shape.shapedSide),
+    shapedWidest: normalizeShapedWidest(shape.shapedWidest),
+    shapedFullness: normalizeShapedFullness(shape.shapedFullness),
   };
 }
