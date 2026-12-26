@@ -446,7 +446,7 @@ const PLASTER_EMBED = 0.1;
  * corner to corner, edges of four faces in the STL that a slicer reports as broken. A file with colours takes it out
  * again. The second is for where a patch's edge happens to run through such a corner all the same.
  */
-const PLASTER_LAPS = [0.02, 0.026];
+const PLASTER_LAPS = [0.02, 0.026, 0.032];
 
 /** Turns a wall's (u, v, out) into the inside frame. */
 const wallMatrix = ({ u, v, n, d }: Wall): Mat4 => [...u, 0, ...v, 0, ...n, 0, n[0] * d, n[1] * d, n[2] * d, 1];
@@ -615,7 +615,8 @@ function plasterOver(runtime: ManifoldToplevel, flats: readonly Flat[], laid: Re
     // A wall's patches as one outline: hundreds of them, each pulled out and joined in space, took most of the time.
     const outlines = new Map<number, Vec2[][]>();
     for (const { id, outline } of patches.list) outlines.set(id, [...(outlines.get(id) ?? []), outline]);
-    const off = [...outlines].map(([id, rings]) => pulled(keep(new runtime.CrossSection(rings, "NonZero")), wallOf.get(id)!, -2 * PLASTER_EMBED, high + 1));
+    const patchBack = -2 * PLASTER_EMBED - (hair - PLASTER_LAPS[0]) * 5;
+    const off = [...outlines].map(([id, rings]) => pulled(keep(new runtime.CrossSection(rings, "NonZero")), wallOf.get(id)!, patchBack, high + 1));
     for (const { center, u, v, n, size: [w, h, d], outline } of bricks) {
       // Smaller all round but at its back, which lies in the wall.
       const lap = Math.min(hair, d / 4);
@@ -628,7 +629,8 @@ function plasterOver(runtime: ManifoldToplevel, flats: readonly Flat[], laid: Re
     const cut = keep(keep(keep(runtime.Manifold.union(slabs)).subtract(keep(runtime.Manifold.union(off)))).simplify(0.01));
     // Crumbs left between a brick and a patch, far below what a nozzle lays, would be loose bodies of their own in a file.
     const pieces = cut.decompose().map(keep);
-    const large = pieces.filter((piece) => piece.volume() >= SLIVER ** 3);
+    const crumbFloor = SLIVER * SLIVER * Math.min(SLIVER, Math.max(0.05, s.brickPlasterDepth));
+    const large = pieces.filter((piece) => piece.volume() >= crumbFloor);
     const layer = large.length === pieces.length ? cut : keep(runtime.Manifold.compose(large));
     const { vertProperties, triVerts, numProp } = layer.getMesh();
     return triVerts.length ? Float64Array.from({ length: triVerts.length * 3 }, (_, i) => vertProperties[triVerts[Math.floor(i / 3)] * numProp + (i % 3)]) : null;

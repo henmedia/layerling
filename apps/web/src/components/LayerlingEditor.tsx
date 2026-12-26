@@ -20434,7 +20434,7 @@ export function LayerlingEditor({
   }, [commitShapes, rebuildGroupFromParts]);
 
   /** A blend built again over another width, or more or less finely, as one step. */
-  const setBlendNow = useCallback(async (blendId: string, options: BlendBuildOptions): Promise<{ ok: true; blend: WorkplaneShape } | { ok: false; message: string }> => {
+  const setBlendNow = useCallback(async (blendId: string, options: BlendBuildOptions, chain?: { projectId: string | null; fingerprint: string; stopped: boolean }): Promise<{ ok: true; blend: WorkplaneShape } | { ok: false; message: string }> => {
     const fail = (message: string) => {
       setNotice(message, true);
       return { ok: false as const, message };
@@ -20447,19 +20447,41 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     setNotice(t("status.blending"), true);
     const result = await rebuildGroupFromParts(asked, restoreGroupedChildren(blend.hidden ? { ...blend, hidden: false } : blend));
-    if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) return fail(t("status.blendChanged"));
+    if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
+      if (chain) chain.stopped = true;
+      return geometryAbortRef.current?.signal.aborted ? { ok: false as const, message: t("status.blendChanged") } : fail(t("status.blendChanged"));
+    }
     if (!result.group) return fail(result.failure);
     const rebuilt = result.group;
     if (!commitShapes(shapesRef.current.map((shape) => (shape.id === blendId ? rebuilt : shape)), blendId, t("status.blendSet", { size: statusLength(rebuilt.blendRadius ?? 0, workspaceSettingsRef.current) }))) {
       return fail(commitRefusalRef.current ?? t("status.blendChanged"));
     }
+    if (chain) chain.fingerprint = projectShapesFingerprint(shapesRef.current);
     return { ok: true, blend: rebuilt };
   }, [commitShapes, rebuildGroupFromParts]);
   const blendRunRef = useRef<Promise<unknown>>(Promise.resolve());
+  const blendChainRef = useRef<{ projectId: string | null; fingerprint: string; stopped: boolean } | null>(null);
   const setBlend = useCallback((blendId: string, options: BlendBuildOptions) => {
+    const projectId = projectInfoRef.current.projectId;
+    const fingerprint = projectShapesFingerprint(shapesRef.current);
+    const active = blendChainRef.current;
+    // A second change asked for before the first commits joins the same run; a change after Undo, Delete or another design starts a fresh one.
+    const chain = active && !active.stopped && active.projectId === projectId && active.fingerprint === fingerprint
+      ? active
+      : (active && (active.stopped = true), blendChainRef.current = { projectId, fingerprint, stopped: false });
     // One change after the other, as with the holes of a group: asked for while the first was still worked out, the second was refused.
-    const run = blendRunRef.current.then(() => setBlendNow(blendId, options));
-    blendRunRef.current = run.catch(() => undefined);
+    const run = blendRunRef.current.then(() => {
+      if (chain.stopped || geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== chain.projectId || projectShapesFingerprint(shapesRef.current) !== chain.fingerprint) {
+        chain.stopped = true;
+        return { ok: false as const, message: t("status.blendChanged") };
+      }
+      return setBlendNow(blendId, options, chain);
+    });
+    const settled = run.catch(() => undefined);
+    blendRunRef.current = settled;
+    void settled.then(() => {
+      if (blendRunRef.current === settled && blendChainRef.current === chain) blendChainRef.current = null;
+    });
     return run;
   }, [setBlendNow]);
 

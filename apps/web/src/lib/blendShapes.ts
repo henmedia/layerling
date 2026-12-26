@@ -339,22 +339,44 @@ const FLAT_WITHIN = 1e-3;
 /** So many ways a part's faces look are tried for a side, those with the most area first: of a ball no more are flat than that. */
 const FLAT_WAYS = 40;
 
-/** The ways a part's faces look, each with the area that looks that way together, the largest first. */
+/** The ways a part's faces look that can cover enough of its shadow to be a flat side, the largest share of shadow first. */
 function waysFacing(part: Part) {
   const position = part.bvh.geometry.attributes.position, index = part.bvh.geometry.index!;
   const ways = new Map<string, THREE.Vector3>();
+  // Coarse direction bins bound the part's projected shadow from below in any direction (triangle inequality),
+  // so curved side facets of tall cylinders and thin tubes never outrank their smaller end caps.
+  const coarse = new Map<string, THREE.Vector3>();
   const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   for (let t = 0; t < index.count; t += 3) {
     [a, b, c].forEach((corner, k) => corner.fromBufferAttribute(position, index.getX(t + k)));
     const face = b.sub(a).cross(c.sub(a)).multiplyScalar(0.5);
     const area = face.length();
     if (!(area > 0)) continue;
-    const key = face.toArray().map((value) => Math.round((value / area) * 1000)).join();
+    const [nx, ny, nz] = [face.x / area, face.y / area, face.z / area];
+    const key = `${Math.round(nx * 1000)},${Math.round(ny * 1000)},${Math.round(nz * 1000)}`;
     const way = ways.get(key);
     if (way) way.add(face);
     else ways.set(key, face.clone());
+    const bin = `${Math.round(nx * 3)},${Math.round(ny * 3)},${Math.round(nz * 3)}`;
+    const group = coarse.get(bin);
+    if (group) group.add(face);
+    else coarse.set(bin, face.clone());
   }
-  return [...ways.values()].sort((one, other) => other.lengthSq() - one.lengthSq()).slice(0, FLAT_WAYS);
+  const bins = [...coarse.values()];
+  const scored: { face: THREE.Vector3; share: number }[] = [];
+  for (const face of ways.values()) {
+    const area = face.length();
+    if (!(area > 0)) continue;
+    const [nx, ny, nz] = [face.x / area, face.y / area, face.z / area];
+    let shadow = 0;
+    for (let i = 0; i < bins.length; i += 1) {
+      const group = bins[i];
+      shadow += Math.abs(nx * group.x + ny * group.y + nz * group.z) / 2;
+    }
+    const share = shadow > 0 ? area / shadow : 0;
+    if (share >= FLAT_SHARE / 4) scored.push({ face, share });
+  }
+  return scored.sort((one, other) => other.share - one.share).slice(0, FLAT_WAYS).map(({ face }) => face);
 }
 
 /**
