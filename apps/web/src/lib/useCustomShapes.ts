@@ -526,13 +526,13 @@ export function useCustomShapes(options: CustomShapesOptions) {
       }
       let existing: string | undefined;
       if (probeParent !== undefined) {
-        const currentParent = probeParent;
+        const currentParent: string | null = probeParent;
         existing = location === "server"
           ? (serverShapesRef.current?.folders ?? []).find((folder) => folder.toLowerCase() === joinFolderPath(serverFolderPath(currentParent), name).toLowerCase())
           : myFoldersRef.current.find((folder) => folder.parentId === currentParent && folder.name.toLowerCase() === name.toLowerCase())?.id;
       }
       if (existing) {
-        const nextParent = location === "server" ? serverFolderId(existing) : existing;
+        const nextParent: string = location === "server" ? serverFolderId(existing) : existing;
         probeParent = nextParent;
         existingIds.push(nextParent);
       } else {
