@@ -858,6 +858,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "adapter.smooth": "Плавный переход (%)",
   "adapter.reach": "Заход внутрь тел",
   "adapter.reachHint": "Переходник начинается немного внутри обоих тел. Полезно у скруглённых или выпуклых торцов.",
+  "adapter.pick": "Щёлкнуть по сторонам",
+  "adapter.pickNow": "Теперь щёлкните по стороне одного из двух тел …",
   "adapter.side": "Сторона тела {name}",
   "adapter.side.auto": "Автоматически",
   "adapter.side.autoFound": "Автоматически ({side})",

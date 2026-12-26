@@ -817,6 +817,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "adapter.smooth": "Lágy átmenet (%)",
   "adapter.reach": "Benyúlás a testekbe",
   "adapter.reachHint": "Az adapter kicsit mindkét test belsejében kezdődik. Kerek vagy domború végeknél hasznos.",
+  "adapter.pick": "Kattintás az oldalakra",
+  "adapter.pickNow": "Most kattints az egyik test valamelyik oldalára …",
   "adapter.side": "{name} oldala",
   "adapter.side.auto": "Automatikus",
   "adapter.side.autoFound": "Automatikus ({side})",

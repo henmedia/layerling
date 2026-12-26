@@ -815,6 +815,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "adapter.smooth": "Transizione morbida (%)",
   "adapter.reach": "Entrare nei corpi",
   "adapter.reachHint": "Fa cominciare l’adattatore un po’ all’interno di entrambi i corpi. Utile con estremità tonde o curve.",
+  "adapter.pick": "Fai clic sui lati",
+  "adapter.pickNow": "Ora fai clic su un lato di uno dei due corpi …",
   "adapter.side": "Lato di {name}",
   "adapter.side.auto": "Automatico",
   "adapter.side.autoFound": "Automatico ({side})",

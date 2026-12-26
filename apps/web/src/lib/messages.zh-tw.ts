@@ -779,6 +779,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "adapter.smooth": "平滑過渡 (%)",
   "adapter.reach": "伸入實體",
   "adapter.reachHint": "讓轉接件從兩個實體內部一點的位置開始。適用於圓形或弧形的端部。",
+  "adapter.pick": "點擊選擇面",
+  "adapter.pickNow": "現在點擊兩個實體之一的某個面 …",
   "adapter.side": "{name} 的面",
   "adapter.side.auto": "自動",
   "adapter.side.autoFound": "自動 ({side})",

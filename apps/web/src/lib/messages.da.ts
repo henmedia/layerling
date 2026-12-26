@@ -46,6 +46,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "adapter.smooth": "Blød overgang (%)",
   "adapter.reach": "Ind i legemerne",
   "adapter.reachHint": "Lader adapteren begynde lidt inde i begge legemer. Nyttigt ved runde eller buede ender.",
+  "adapter.pick": "Klik på siderne",
+  "adapter.pickNow": "Klik nu på en side af et af de to legemer …",
   "adapter.side": "Side på {name}",
   "adapter.side.auto": "Automatisk",
   "adapter.side.autoFound": "Automatisk ({side})",

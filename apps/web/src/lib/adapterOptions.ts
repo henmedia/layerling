@@ -1,3 +1,5 @@
+import * as THREE from "three";
+import { quaternionForShape } from "@/lib/geometryRotation";
 import { isNonSolidShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -7,6 +9,10 @@ export type AdapterInside = "solid" | "wall" | "openings";
 export const ADAPTER_INSIDES: readonly AdapterInside[] = ["solid", "wall", "openings"];
 export type AdapterSide = "top" | "bottom" | "left" | "right" | "front" | "back";
 export const ADAPTER_SIDES: readonly AdapterSide[] = ["top", "bottom", "left", "right", "front", "back"];
+/** The way each side faces, along the body's own axes. */
+export const ADAPTER_SIDE_AXES: Readonly<Record<AdapterSide, readonly [number, number, number]>> = {
+  top: [0, 1, 0], bottom: [0, -1, 0], left: [-1, 0, 0], right: [1, 0, 0], front: [0, 0, 1], back: [0, 0, -1],
+};
 export type AdapterSideChoice = "auto" | AdapterSide;
 
 export type AdapterOptions = {
@@ -57,6 +63,17 @@ export function adapterOptionsRefusal(params: Record<string, unknown>): string |
     if (given !== undefined && !(typeof given === "number" && given >= min && given <= max)) return `${key} must be a number from ${min} to ${max}`;
   }
   return null;
+}
+
+/**
+ * The side of a body that a face clicked on it belongs to (Discussion #3057), from the way the face points out of the body in
+ * the world. The sides go along the body's own axes, so the end of a tilted tube is its top or bottom however it lies; a
+ * slanted or round face takes the side it faces most.
+ */
+export function adapterSideOfFace(shape: Pick<WorkplaneShape, "rotation" | "rotationX" | "rotationZ">, normal: { x: number; y: number; z: number }): AdapterSide {
+  const own = new THREE.Vector3(normal.x, normal.y, normal.z).applyQuaternion(quaternionForShape(shape).invert());
+  const facing = (side: AdapterSide) => own.dot(new THREE.Vector3(...ADAPTER_SIDE_AXES[side]));
+  return ADAPTER_SIDES.reduce((best, side) => (facing(side) > facing(best) + 1e-9 ? side : best));
 }
 
 /** Bodies an adapter can go between: two that can be seen and are no ruler. Locked ones too, as they stay as they are. */

@@ -811,6 +811,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "adapter.smooth": "Yumuşak geçiş (%)",
   "adapter.reach": "Gövdelerin içine uzanma",
   "adapter.reachHint": "Adaptör iki gövdenin de biraz içinden başlar. Yuvarlak veya kavisli uçlarda işe yarar.",
+  "adapter.pick": "Yüzlere tıklayın",
+  "adapter.pickNow": "Şimdi iki gövdeden birinin bir yüzüne tıklayın …",
   "adapter.side": "{name} yüzü",
   "adapter.side.auto": "Otomatik",
   "adapter.side.autoFound": "Otomatik ({side})",

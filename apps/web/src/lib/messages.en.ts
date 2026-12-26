@@ -823,6 +823,8 @@ export const MESSAGES_EN = {
   "adapter.smooth": "Smooth transition (%)",
   "adapter.reach": "Reach into the bodies",
   "adapter.reachHint": "Lets the adapter begin a little inside both bodies. Useful at rounded or curved ends.",
+  "adapter.pick": "Click on the sides",
+  "adapter.pickNow": "Now click on a side of one of the two bodies …",
   "adapter.side": "Side of {name}",
   "adapter.side.auto": "Automatic",
   "adapter.side.autoFound": "Automatic ({side})",

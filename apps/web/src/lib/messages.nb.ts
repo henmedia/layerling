@@ -811,6 +811,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "adapter.smooth": "Myk overgang (%)",
   "adapter.reach": "Inn i legemene",
   "adapter.reachHint": "Lar adapteren begynne litt inne i begge legemene. Nyttig ved runde eller buede ender.",
+  "adapter.pick": "Klikk på sidene",
+  "adapter.pickNow": "Klikk nå på en side av et av de to legemene …",
   "adapter.side": "Side på {name}",
   "adapter.side.auto": "Automatisk",
   "adapter.side.autoFound": "Automatisk ({side})",

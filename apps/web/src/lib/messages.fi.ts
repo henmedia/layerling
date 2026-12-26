@@ -811,6 +811,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "adapter.smooth": "Pehmeä siirtymä (%)",
   "adapter.reach": "Ulottuu kappaleisiin",
   "adapter.reachHint": "Sovitin alkaa hieman molempien kappaleiden sisältä. Hyödyllinen pyöreissä tai kaarevissa päissä.",
+  "adapter.pick": "Napsauta puolia",
+  "adapter.pickNow": "Napsauta nyt jommankumman kappaleen puolta…",
   "adapter.side": "Puoli: {name}",
   "adapter.side.auto": "Automaattinen",
   "adapter.side.autoFound": "Automaattinen ({side})",

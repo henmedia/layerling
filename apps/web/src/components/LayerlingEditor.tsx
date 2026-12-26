@@ -25,7 +25,7 @@ import { SAVED_VIEW_KEYS } from "@/lib/designView";
 import * as THREE from "three";
 import type { AppThemePreference, ResolvedAppTheme } from "@/lib/appTheme";
 import { detailFlags, detailItems, detailSnapshot, isDetailLevel, isOwnDetail, setDetail, setDetailLevel, type DetailItem } from "@/lib/detailLevel";
-import { ADAPTER_DEFAULTS, adapterOptionsRefusal, adapterTargets, normalizeAdapterOptions, type AdapterOptions, type AdapterSide } from "@/lib/adapterOptions";
+import { ADAPTER_DEFAULTS, adapterOptionsRefusal, adapterSideOfFace, adapterTargets, normalizeAdapterOptions, type AdapterOptions, type AdapterSide } from "@/lib/adapterOptions";
 import { getLanguage, numberLocale, shownNumber, t, tPlural, type MessageKey } from "@/lib/i18n";
 import { guideHref } from "@/lib/guideLinks";
 import { largeMeshWarningTriangles, largestMeshToSimplify } from "@/lib/largeMeshes";
@@ -4742,7 +4742,7 @@ export function LayerlingEditor({
   const cableGridRef = useRef<{ key: string; grid: CableGrid | null; triangles: ArrayLike<number> } | null>(null);
   /** The cookie cutter's panel (#982): what it is made from and the settings it is built with, kept for the next cutter. */
   const [cookieCutterTool, setCookieCutterTool] = useState<(CookieCutterSettings & { targetIds: string[]; busy: boolean; error: string | null }) | null>(null);
-  const [adapterTool, setAdapterTool] = useState<{ settings: AdapterOptions; targetIds: string[]; busy: boolean; error: string | null } | null>(null);
+  const [adapterTool, setAdapterTool] = useState<{ settings: AdapterOptions; targetIds: string[]; /** A click on either body sets its side (#3057). */ picking: boolean; busy: boolean; error: string | null } | null>(null);
   const [simplifyToolId, setSimplifyToolId] = useState<string | null>(null);
   // The count the body has to come down to, when a tool that refused it for its triangles opened Simplify mesh.
   const [simplifyFit, setSimplifyFit] = useState<number | undefined>(undefined);
@@ -20203,8 +20203,21 @@ export function LayerlingEditor({
     } catch {
       // Nothing kept that can be read: the defaults.
     }
-    setAdapterTool({ settings, targetIds: targets.map((shape) => shape.id), busy: false, error: null });
+    setAdapterTool({ settings, targetIds: targets.map((shape) => shape.id), picking: false, busy: false, error: null });
   }, [adapterTool, busyBodyPanel, closeConflictingTools, closeOtherBodyTools, selectedShapes]);
+
+  /** A click while the sides are picked in the view: it sets the side of the body it met, and the next click may set the other's. */
+  const pickAdapterSide = useCallback((pick: LayFlatPick | null) => {
+    if (!adapterTool?.picking || adapterTool.busy) return;
+    const index = pick ? adapterTool.targetIds.indexOf(pick.shapeId) : -1;
+    const shape = index < 0 ? undefined : shapesRef.current.find((current) => current.id === adapterTool.targetIds[index]);
+    if (!pick || !shape) {
+      setNotice(t("adapter.pickNow"));
+      return;
+    }
+    const side = adapterSideOfFace(shape, pick.normal);
+    setAdapterTool((current) => current && !current.busy ? { ...current, settings: { ...current.settings, [index ? "sideB" : "sideA"]: side }, error: null } : current);
+  }, [adapterTool]);
 
   const applyAdapterTool = useCallback(() => {
     if (!adapterTool || adapterTool.busy) return;
@@ -32572,7 +32585,7 @@ export function LayerlingEditor({
         // The tool windows with a Cancel button go down as with it, and Align, Mirror and Select multiple end, before
         // the selection goes: Escape took the selection away from behind the open window (Antigravity, round 20).
         // A window at work waits, as Delete face does: closed, its step still came in seconds later (Antigravity round 35).
-        // The cable channel picking an end only stops picking; the window stays with what it has.
+        // The cable channel picking an end, or the adapter picking its sides, only stops picking; the window stays with what it has.
         const atWork = () => undefined;
         const panelCancel = lidTool ? (lidTool.busy ? atWork : () => setLidTool(null))
           : moldTool ? () => setMoldTool(null)
@@ -32582,7 +32595,7 @@ export function LayerlingEditor({
           : punchTool ? (punchTool.busy ? atWork : () => setPunchTool(null))
           : flexiTool ? (flexiTool.busy ? atWork : () => setFlexiTool(null))
           : cookieCutterTool ? (cookieCutterTool.busy ? atWork : () => setCookieCutterTool(null))
-          : adapterTool ? (adapterTool.busy ? atWork : () => setAdapterTool(null))
+          : adapterTool ? (adapterTool.busy ? atWork : adapterTool.picking ? () => setAdapterTool((current) => (current ? { ...current, picking: false } : current)) : () => setAdapterTool(null))
           // The icon tag, QR code and tool insert windows close too, as their x does (Antigravity round 32).
           : iconTagPanelOpen ? () => setIconTagPanelOpen(false)
           : qrCodePanelOpen ? () => setQrCodePanelOpen(false)
@@ -33997,7 +34010,9 @@ export function LayerlingEditor({
                 ? { shapeIds: [faceTool.sourceId, ...faceTool.faces.map((picked) => picked.id)], joined: faceJoinPositions }
                 : supportRibTool?.step === "pick"
                   ? { shapeIds: [supportRibTool.sourceId], joined: faceJoinPositions }
-                  : null}
+                  : adapterTool?.picking && !adapterTool.busy
+                    ? { shapeIds: adapterTool.targetIds }
+                    : null}
           mateFaceMarks={mateTool && mateTool.mode !== "point"
             ? [
                 ...(mateTool.source ? [{ pick: mateTool.source, role: "source" as const }] : []),
@@ -34023,6 +34038,7 @@ export function LayerlingEditor({
             : holePatternTool?.step === "pick" ? (pick) => void pickHolePatternFace(pick)
             : faceTool ? (pick) => void pickFaceToolFace(pick)
             : supportRibTool?.step === "pick" ? (pick) => void pickSupportRibFace(pick)
+            : adapterTool?.picking ? pickAdapterSide
             : mateTool ? pickMateFace
             : (pick) => void pickHolePatternFace(pick)}
           paintPick={paintTool && !historyViewState ? {
@@ -34540,10 +34556,12 @@ export function LayerlingEditor({
           }) as [string, string]}
           settings={adapterTool.settings}
           found={adapterPreview?.sides ?? null}
+          picking={adapterTool.picking}
           workspace={workspaceSettings}
           busy={adapterTool.busy}
           error={adapterTool.error ?? adapterPreview?.note ?? null}
           onChange={(patch) => setAdapterTool((current) => current ? { ...current, settings: normalizeAdapterOptions({ ...current.settings, ...patch }), error: null } : current)}
+          onPicking={(picking) => setAdapterTool((current) => current ? { ...current, picking } : current)}
           onApply={applyAdapterTool}
           onCancel={() => { adapterRunRef.current += 1; setAdapterTool(null); }}
         />
