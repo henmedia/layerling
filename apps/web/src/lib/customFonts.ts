@@ -32,6 +32,8 @@ export const MAX_CUSTOM_FONT_BYTES = 40 * 1024 * 1024;
 export const MAX_CUSTOM_FONT_CHARACTERS = 8000;
 /** A glyph outline longer than this is refused when a design brings it along. */
 const MAX_GLYPH_OUTLINE_LENGTH = 400_000;
+/** Maximum absolute glyph coordinate kept verbatim; hand-edited outlines past this are clamped on read so Float32 stays finite. */
+const MAX_GLYPH_COORD = 1e15;
 const CURVE_SAMPLES = 12;
 
 export type CustomTypeface = { id: string; name: string; data: FontData };
@@ -970,6 +972,54 @@ export function textCharacters(text: string, glyphs?: Record<string, unknown>) {
   return new Set([...text, ...shaped, " "]);
 }
 
+function clampGlyphCoord(value: number) {
+  return value > MAX_GLYPH_COORD ? MAX_GLYPH_COORD : value < -MAX_GLYPH_COORD ? -MAX_GLYPH_COORD : value;
+}
+
+function clampHugeContours(contours: Contour[]): Contour[] | null {
+  let huge = false;
+  for (const contour of contours) {
+    if (Math.abs(contour.start.x) > MAX_GLYPH_COORD || Math.abs(contour.start.y) > MAX_GLYPH_COORD) {
+      huge = true;
+      break;
+    }
+    for (const seg of contour.segments) {
+      if (Math.abs(seg.x) > MAX_GLYPH_COORD || Math.abs(seg.y) > MAX_GLYPH_COORD) {
+        huge = true;
+        break;
+      }
+      if (seg.type !== "L" && (Math.abs(seg.x1) > MAX_GLYPH_COORD || Math.abs(seg.y1) > MAX_GLYPH_COORD)) {
+        huge = true;
+        break;
+      }
+      if (seg.type === "C" && (Math.abs(seg.x2) > MAX_GLYPH_COORD || Math.abs(seg.y2) > MAX_GLYPH_COORD)) {
+        huge = true;
+        break;
+      }
+    }
+    if (huge) break;
+  }
+  if (!huge) return null;
+  return contours.map((contour) => ({
+    start: { x: clampGlyphCoord(contour.start.x), y: clampGlyphCoord(contour.start.y) },
+    segments: contour.segments.map((seg) => {
+      if (seg.type === "L") return { type: "L" as const, x: clampGlyphCoord(seg.x), y: clampGlyphCoord(seg.y) };
+      if (seg.type === "Q") {
+        return { type: "Q" as const, x1: clampGlyphCoord(seg.x1), y1: clampGlyphCoord(seg.y1), x: clampGlyphCoord(seg.x), y: clampGlyphCoord(seg.y) };
+      }
+      return {
+        type: "C" as const,
+        x1: clampGlyphCoord(seg.x1),
+        y1: clampGlyphCoord(seg.y1),
+        x2: clampGlyphCoord(seg.x2),
+        y2: clampGlyphCoord(seg.y2),
+        x: clampGlyphCoord(seg.x),
+        y: clampGlyphCoord(seg.y),
+      };
+    }),
+  }));
+}
+
 /**
  * A typeface a design brought along, checked before it is used: finite measures, outlines made of
  * the four commands and numbers only, single characters as keys, within the size limits.
@@ -993,20 +1043,42 @@ export function checkedTypefaceData(raw: unknown, label: string): FontData {
   if (!glyphs || typeof glyphs !== "object") throw new Error(`${label}.glyphs is missing`);
   const entries = Object.entries(glyphs);
   if (entries.length > MAX_CUSTOM_FONT_CHARACTERS) throw new Error(`${label} has too many characters`);
+  let clampedGlyphs: Record<string, unknown> | null = null;
   for (const [character, rawGlyph] of entries) {
     if ([...character].length !== 1) throw new Error(`${label} has a glyph key that is not one character`);
     const glyph = rawGlyph as Record<string, unknown> | null;
     if (!glyph || typeof glyph !== "object") throw new Error(`${label} has an invalid glyph`);
-    finite(glyph.ha, "ha");
-    if (glyph.x_min !== undefined) finite(glyph.x_min, "x_min");
-    if (glyph.x_max !== undefined) finite(glyph.x_max, "x_max");
+    const ha = finite(glyph.ha, "ha");
+    const xMin = glyph.x_min !== undefined ? finite(glyph.x_min, "x_min") : undefined;
+    const xMax = glyph.x_max !== undefined ? finite(glyph.x_max, "x_max") : undefined;
+    let clampedOutline: string | null = null;
     if (glyph.o !== undefined) {
       if (typeof glyph.o !== "string" || glyph.o.length > MAX_GLYPH_OUTLINE_LENGTH) throw new Error(`${label} has an invalid outline`);
       if (!OUTLINE_ALLOWED_CHARS.test(glyph.o)) throw new Error(`${label} has an outline with unknown commands`);
       // Each command with its count of numbers, each a finite one: "m 1e400 0" passed the characters above and drew
       // from infinity (Antigravity round 32).
-      if (glyph.o.trim() && !contoursFromOutline(glyph.o)) throw new Error(`${label} has an invalid outline`);
+      if (glyph.o.trim()) {
+        const contours = contoursFromOutline(glyph.o);
+        if (!contours) throw new Error(`${label} has an invalid outline`);
+        const clamped = clampHugeContours(contours);
+        if (clamped) clampedOutline = outlineString(clamped);
+      }
+    }
+    const hugeMetric = Math.abs(ha) > MAX_GLYPH_COORD
+      || (xMin !== undefined && Math.abs(xMin) > MAX_GLYPH_COORD)
+      || (xMax !== undefined && Math.abs(xMax) > MAX_GLYPH_COORD);
+    if (clampedOutline !== null || hugeMetric) {
+      clampedGlyphs ??= { ...glyphs };
+      const patched: Record<string, unknown> = {
+        ...glyph,
+        ha: clampGlyphCoord(ha),
+        ...(xMin !== undefined ? { x_min: clampGlyphCoord(xMin) } : {}),
+        ...(xMax !== undefined ? { x_max: clampGlyphCoord(xMax) } : {}),
+        ...(clampedOutline !== null ? { o: clampedOutline } : {}),
+      };
+      delete patched._cachedOutline;
+      clampedGlyphs[character] = patched;
     }
   }
-  return data as unknown as FontData;
+  return (clampedGlyphs ? { ...data, glyphs: clampedGlyphs } : data) as unknown as FontData;
 }
