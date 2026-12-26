@@ -25,7 +25,7 @@ type Sized = { width?: number; depth?: number; height: number; size?: number };
 type FrameFields = { pictureFrame?: PictureFrameSettings };
 
 const BUILD_CACHE_SIZE = 12;
-const BUILD_CACHE_BYTES = 16 * 1024 * 1024;
+const BUILD_CACHE_BYTES = 96 * 1024 * 1024;
 const buildCache = new Map<string, { triangles: Float32Array; size: { width: number; depth: number; height: number }; centre: { x: number; y: number } }>();
 
 export function clearPictureFrameCache() {

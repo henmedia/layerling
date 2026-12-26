@@ -346,7 +346,7 @@ function textPlateRegion(runtime: ManifoldToplevel, keep: Keep, shape: Workplane
  * which letters its fonts had (customFontRevision), so a tag opened before its font arrived is built again once it has.
  */
 const BACK_SOLID_CACHE_SIZE = 16;
-const BACK_SOLID_CACHE_BYTES = 16 * 1024 * 1024;
+const BACK_SOLID_CACHE_BYTES = 96 * 1024 * 1024;
 const backSolidCache = new Map<string, { positions: Float32Array; indices: Uint32Array } | null>();
 
 export function clearTextBackSolidCache() {

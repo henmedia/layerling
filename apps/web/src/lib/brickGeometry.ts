@@ -423,7 +423,7 @@ function standIn(fields: BrickFields): Float32Array {
 }
 
 const BRICK_CACHE_SIZE = 32;
-const BRICK_CACHE_BYTES = 16 * 1024 * 1024;
+const BRICK_CACHE_BYTES = 96 * 1024 * 1024;
 let brickCache = new WeakMap<ManifoldToplevel, Map<string, Float32Array | null>>();
 
 export function clearBrickGeometryCache() {

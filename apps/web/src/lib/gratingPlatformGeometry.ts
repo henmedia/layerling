@@ -362,7 +362,7 @@ function joinedCrossSection(runtime: ManifoldToplevel, layout: GratingPlatformLa
 }
 
 const GRATING_JOINED_CACHE_SIZE = 24;
-const GRATING_JOINED_CACHE_BYTES = 16 * 1024 * 1024;
+const GRATING_JOINED_CACHE_BYTES = 96 * 1024 * 1024;
 let gratingJoinedCache = new WeakMap<ManifoldToplevel, Map<string, Float32Array | null>>();
 
 export function clearGratingPlatformCache() {

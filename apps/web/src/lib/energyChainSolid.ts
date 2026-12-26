@@ -14,7 +14,7 @@ import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRele
  */
 
 const BUILT_CACHE_SIZE = 12;
-const BUILT_CACHE_BYTES = 16 * 1024 * 1024;
+const BUILT_CACHE_BYTES = 96 * 1024 * 1024;
 const built = new Map<string, string>();
 
 export function clearEnergyChainSolidCache() {

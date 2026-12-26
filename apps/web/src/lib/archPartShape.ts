@@ -423,8 +423,8 @@ export type ArchPartBuild = {
 
 const buildCache = new Map<string, ArchPartBuild>();
 const BUILD_CACHE_SIZE = 24;
-const BUILD_CACHE_BYTES = 24 * 1024 * 1024;
-const JOINED_CACHE_BYTES = 24 * 1024 * 1024;
+const BUILD_CACHE_BYTES = 96 * 1024 * 1024;
+const JOINED_CACHE_BYTES = 96 * 1024 * 1024;
 
 function archBuildBytes(build: ArchPartBuild) {
   return build.positions.byteLength

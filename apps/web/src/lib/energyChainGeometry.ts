@@ -162,7 +162,7 @@ export type ChainPieces = {
 };
 
 const RESOLVED_CACHE_SIZE = 6;
-const RESOLVED_CACHE_BYTES = 16 * 1024 * 1024;
+const RESOLVED_CACHE_BYTES = 96 * 1024 * 1024;
 const resolved = new Map<string, ChainPieces>();
 
 export function clearEnergyChainGeometryCache() {

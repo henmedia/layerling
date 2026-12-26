@@ -207,7 +207,7 @@ export function entryStairsPlacement(layout: EntryStairsLayout, shape: Sized) {
 }
 
 const STAIRS_JOINED_CACHE_SIZE = 24;
-const STAIRS_JOINED_CACHE_BYTES = 16 * 1024 * 1024;
+const STAIRS_JOINED_CACHE_BYTES = 96 * 1024 * 1024;
 let stairsJoinedCache = new WeakMap<ManifoldToplevel, Map<string, Float32Array | null>>();
 
 export function clearEntryStairsCache() {

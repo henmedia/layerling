@@ -29,7 +29,7 @@ import type { WorkplaneShape } from "@/types/layerling";
  */
 
 const BUILT_CACHE_SIZE = 3;
-const BUILT_CACHE_BYTES = 32 * 1024 * 1024;
+const BUILT_CACHE_BYTES = 96 * 1024 * 1024;
 const builtCache = new Map<string, VaseBody>();
 
 function vaseMeshBytes(mesh: { vertices: ArrayBufferView; indices: ArrayBufferView }) {
@@ -407,7 +407,7 @@ type VaseFrameMap = { cx: number; cy: number; minZ: number; sx: number; sy: numb
 type FittedVase = { indices: Uint32Array; vertices: Float32Array; triangleCount: number; notes: string[]; map: VaseFrameMap };
 
 const CACHE_SIZE = 6;
-const FITTED_CACHE_BYTES = 32 * 1024 * 1024;
+const FITTED_CACHE_BYTES = 96 * 1024 * 1024;
 const cache = new Map<string, FittedVase>();
 
 function safeVaseExtent(value: number, fallback: number) {
