@@ -303,12 +303,12 @@ describe("3MF in another unit than millimetres", () => {
     }
   });
 
-  it("reads millimetres, no unit and a unit it does not know as before", () => {
+  it("reads millimetres and no unit as before, rejects an unknown unit on fresh import, and keeps saved designs openable", () => {
     const millimetres = importedShapesFrom3mf("part.3mf", twoCubes("millimeter")).shapes.map((shape) => shape.importedMesh?.positions);
-    for (const unit of [undefined, "parsec"]) {
-      expect(sizes(twoCubes(unit))).toEqual({ widths: [50, 50], heights: [50, 50], apart: 100 });
-      expect(importedShapesFrom3mf("part.3mf", twoCubes(unit)).shapes.map((shape) => shape.importedMesh?.positions)).toEqual(millimetres);
-    }
+    expect(sizes(twoCubes(undefined))).toEqual({ widths: [50, 50], heights: [50, 50], apart: 100 });
+    expect(importedShapesFrom3mf("part.3mf", twoCubes(undefined)).shapes.map((shape) => shape.importedMesh?.positions)).toEqual(millimetres);
+    expect(() => importedShapesFrom3mf("part.3mf", twoCubes("parsec"))).toThrow(/^3MF .*unknown unit/i);
+    expect(importedShapeFrom3mf("part.3mf", twoCubes("parsec"), { saved: true }).width).toBeCloseTo(150, 4);
   });
 
   it("takes each model file of the package in its own unit: the offset from the file that writes it, the mesh from its own", () => {

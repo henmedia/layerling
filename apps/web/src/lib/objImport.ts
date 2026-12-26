@@ -135,6 +135,7 @@ function importedObjShapeFromTriangles(
   rawPositions: number[],
   rawNormals: number[] | undefined,
   placement: MeshPlacement = {},
+  saved = false,
 ): WorkplaneShape {
   if (rawPositions.length < 9 || rawPositions.length % 9 !== 0) {
     throw new Error("OBJ has no readable mesh geometry");
@@ -151,6 +152,9 @@ function importedObjShapeFromTriangles(
     const x = rawPositions[index];
     const y = rawPositions[index + 1];
     const z = rawPositions[index + 2];
+    if (!saved && (!Number.isFinite(Math.fround(x)) || !Number.isFinite(Math.fround(y)) || !Number.isFinite(Math.fround(z)))) {
+      throw new Error("OBJ contains a non-finite vertex");
+    }
     minX = Math.min(minX, x);
     minY = Math.min(minY, y);
     minZ = Math.min(minZ, z);
@@ -172,6 +176,9 @@ function importedObjShapeFromTriangles(
     rawPositions[index] -= centerX;
     rawPositions[index + 1] -= minY;
     rawPositions[index + 2] -= centerZ;
+    if (!saved && (!Number.isFinite(Math.fround(rawPositions[index])) || !Number.isFinite(Math.fround(rawPositions[index + 1])) || !Number.isFinite(Math.fround(rawPositions[index + 2])))) {
+      throw new Error("OBJ contains a non-finite vertex");
+    }
   }
   const positions = rawPositions;
 
@@ -369,6 +376,7 @@ function parseObjParts(
   ignoreVertexColors = false,
   ignoreMaterials = false,
   ignoreObjects = false,
+  saved = false,
 ) {
   const source = rawSource.includes("\\") ? joinObjContinuations(rawSource) : rawSource;
   const header = objHeader(source);
@@ -501,6 +509,9 @@ function parseObjParts(
       const y = Number(source.slice(tokenStarts[1], tokenEnds[1]));
       const z = Number(source.slice(tokenStarts[2], tokenEnds[2]));
       if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) throw new Error("OBJ contains a non-finite vertex");
+      if (!saved && (!Number.isFinite(Math.fround(x)) || !Number.isFinite(Math.fround(y)) || !Number.isFinite(Math.fround(z)))) {
+        throw new Error("OBJ contains a non-finite vertex");
+      }
       vertices.push(x, y, z);
       if (count >= 6 && !ignoreVertexColors) {
         const r = Number(source.slice(tokenStarts[3], tokenEnds[3]));
@@ -697,14 +708,14 @@ function parseObjParts(
  * Wie `parseObjParts`, aber mit den Grenzen fuer Eckpunktfarben und Materialien: was darueber geht, wird ohne diese
  * Farben noch einmal gelesen (ein Koerper, wenn beides wegfaellt).
  */
-function parseObjPartsLimited(source: string, materialColors: ReadonlyMap<string, string>, legacyAxes = false) {
+function parseObjPartsLimited(source: string, materialColors: ReadonlyMap<string, string>, legacyAxes = false, saved = false) {
   let ignoreVertexColors = false;
   let ignoreMaterials = false;
   let ignoreObjects = false;
   for (;;) {
     try {
       return {
-        parts: parseObjParts(source, materialColors, legacyAxes, ignoreVertexColors, ignoreMaterials, ignoreObjects),
+        parts: parseObjParts(source, materialColors, legacyAxes, ignoreVertexColors, ignoreMaterials, ignoreObjects, saved),
         droppedVertexColors: ignoreVertexColors || ignoreMaterials,
       };
     } catch (error) {
@@ -799,9 +810,10 @@ function objPartHasExtent(positions: readonly number[]) {
   if (positions.length < 9 || positions.length % 9 !== 0) return false;
   let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
   for (let index = 0; index < positions.length; index += 3) {
-    minX = Math.min(minX, positions[index]); maxX = Math.max(maxX, positions[index]);
-    minY = Math.min(minY, positions[index + 1]); maxY = Math.max(maxY, positions[index + 1]);
-    minZ = Math.min(minZ, positions[index + 2]); maxZ = Math.max(maxZ, positions[index + 2]);
+    const x = Math.fround(positions[index]), y = Math.fround(positions[index + 1]), z = Math.fround(positions[index + 2]);
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+    minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+    minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
   }
   const size = Math.max(maxX - minX, maxY - minY, maxZ - minZ);
   return Number.isFinite(size) && size > 0;
@@ -841,16 +853,16 @@ function isTinkercadObj(source: string) {
   return /^\uFEFF?# Object Export From Tinkercad\b/m.test(objHeader(source));
 }
 
-export function importedShapeFromObj(fileName: string, source: string, legacyAxes = false): WorkplaneShape {
-  return wholeShapeFromObjParts(fileName, parseObjPartsLimited(source, new Map(), legacyAxes).parts);
+export function importedShapeFromObj(fileName: string, source: string, legacyAxes = false, saved = false): WorkplaneShape {
+  return wholeShapeFromObjParts(fileName, parseObjPartsLimited(source, new Map(), legacyAxes, saved).parts, {}, saved);
 }
 
-function wholeShapeFromObjParts(fileName: string, parts: readonly ObjPart[], placement: MeshPlacement = {}): WorkplaneShape {
+function wholeShapeFromObjParts(fileName: string, parts: readonly ObjPart[], placement: MeshPlacement = {}, saved = false): WorkplaneShape {
   // One part, as most files are: its lists as they are, not a copy of each.
   const positions = parts.length === 1 ? parts[0].positions : parts.flatMap((part) => part.positions);
   const complete = parts.every((part) => partNormals(part));
   const normals = !complete ? undefined : parts.length === 1 ? parts[0].normals : parts.flatMap((part) => part.normals);
-  return importedObjShapeFromTriangles(fileName, positions, normals, placement);
+  return importedObjShapeFromTriangles(fileName, positions, normals, placement, saved);
 }
 
 export type ObjImportResult = {
