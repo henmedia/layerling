@@ -4233,7 +4233,7 @@ export function LayerlingEditor({
       return shape ? projectShapesFingerprint([shape]) : null;
     })) {
       setMateTool((current) => (current ? { ...current, step: "source", source: null, target: null, sourcePoint: null, targetPoint: null, pair: 1, pivot: null, axisPoint: null, prints: undefined } : current));
-      setNotice(t("status.mateStart"));
+      setNotice(t(mateTool.mode === "point" ? "status.matePointMissedSource" : "status.mateStart"));
     }
     // Only a change of the scene asks again, one made while a tool was busy as soon as it is not (one that was applied is
     // closed); the tools' own changes (settings, the pick itself) bring their fingerprint along.

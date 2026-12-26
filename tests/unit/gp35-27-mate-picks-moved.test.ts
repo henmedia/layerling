@@ -43,6 +43,8 @@ describe("spots picked for Align faces go when their body moves (gp35-27)", () =
     const effect = between("const [stencilBridgePreview, setStencilBridgePreview]", "const stencilBridgePreviewRunRef");
     expect(effect).toContain("matePicksMoved(mateTool,");
     expect(effect).toMatch(/pair: 1, pivot: null, axisPoint: null, prints: undefined/);
+    // Point to point asks for a corner or an edge, not for a face.
+    expect(effect).toContain('t(mateTool.mode === "point" ? "status.matePointMissedSource" : "status.mateStart")');
     expect(between("const pickMateFace = useCallback", "const pickMatePoint = useCallback").match(/prints: matePrints\(/g)).toHaveLength(2);
     expect(between("const pickMatePoint = useCallback", "const applyMateFaces = useCallback").match(/prints: matePrints\(/g)).toHaveLength(2);
     // The first and the second pair move the body themselves: its print is taken again after that.
