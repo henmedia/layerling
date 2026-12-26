@@ -340,3 +340,15 @@ describe("audit gp35-50 (9): clamped *Width and *Length rows do not step past ma
     expect(Number(lenInput.value)).toBe(100);
   });
 });
+
+describe("audit gp35-50 (10): skadisHook arm length does not rescale backplate width and height under Keep proportions", () => {
+  it.each(["j", "fork"] as const)("skadis %s hook keeps plate width and height when skadisArm changes with Keep proportions on", (style) => {
+    const start = make("skadis", { skadisHookStyle: style });
+    open(start, false);
+    type("skadisArm", "69");
+    const free = size();
+    open(start, true);
+    type("skadisArm", "69");
+    expect(size()).toEqual(free);
+  });
+});

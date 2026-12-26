@@ -6486,7 +6486,7 @@ function getShapePropertiesWithAppLimits(
           onChange: (value) => {
             const next = normalizeSkadisArm(value);
             const nextDepth = skadisDepthForPlate(plate, clearance, next, snapLock);
-            onUpdate({ skadisArm: next, depth: nextDepth, size: resizedShapeSize(width, nextDepth) }, { resizeAxis: "depth" });
+            onUpdate({ skadisArm: next, depth: nextDepth, size: resizedShapeSize(width, nextDepth) }, { resizeAxis: "depth", angle: true });
           },
         },
         {
