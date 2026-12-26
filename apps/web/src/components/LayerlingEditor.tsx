@@ -165,7 +165,7 @@ import { DEFAULT_FACE_TOOL, facesThickness, faceToolSettingsOn, normalizeFaceToo
 import { buildSupportRib, normalizeSupportRib, readSupportRibSettings, supportRibFace, supportRibShape, writeSupportRibSettings, type SupportRibFace, type SupportRibPlan, type SupportRibSettings } from "@/lib/supportRib";
 import { normalizeStencilBridgeTool, readStencilBridgeToolSettings, stencilBridgeBase, stencilBridgeBoxes, stencilBridgeLevels, stencilBridgePlan, writeStencilBridgeToolSettings, STENCIL_BRIDGE_POSITIONS, type StencilBridgePlan, type StencilBridgePosition, type StencilBridgeToolSettings } from "@/lib/stencilBridgeTool";
 import { faceToolBodies, faceToolBody } from "@/lib/faceToolBody";
-import { DEFAULT_HOLE_PATTERN, HOLE_PATTERN_MAX_HOLES, HOLE_PATTERN_MAX_PER_ROW, HOLE_PATTERN_MAX_SEED, holeCenterApplies, holeCenterTakesOwnSize, holeTiltRadians, normalizeHolePattern, type HolePatternSettings } from "@/lib/holePattern";
+import { DEFAULT_HOLE_PATTERN, HOLE_PATTERN_MAX_EDGE_BORDER, HOLE_PATTERN_MAX_HOLES, HOLE_PATTERN_MAX_HOLE_TILT, HOLE_PATTERN_MAX_MARGIN, HOLE_PATTERN_MAX_PERIMETER_START, HOLE_PATTERN_MAX_PER_ROW, HOLE_PATTERN_MAX_SEED, HOLE_PATTERN_MAX_SIZE, HOLE_PATTERN_MAX_SPACING, HOLE_PATTERN_MIN_SIZE, HOLE_PATTERN_TOP_LAYER_MIN, holeCenterApplies, holeCenterTakesOwnSize, holeTiltRadians, normalizeHolePattern, type HolePatternSettings } from "@/lib/holePattern";
 import { holePatternAsksKernel, holePatternCustomFootprint, holePatternScrewPatch, holePatternScrewSizes, holePatternShapes, isRoundWallFace, normalizeHolePatternOn, readHolePatternFace, readPerforableFace, type HolePatternFace, type HolePatternPlan, type PerforableFace } from "@/lib/holePatternShapes";
 import { honeycombReplacementParts } from "@/lib/honeycombMigration";
 import { groupNeedsThreadRecut, threadRecutGroup } from "@/lib/groupThreadRecut";
@@ -23185,6 +23185,7 @@ export function LayerlingEditor({
 
       if (command.action === "create_shape") {
         mcpCheckFiniteNumbers(params, ["width", "depth", "height", "size", "x", "z", "elevation", "rotation", "rotationX", "rotationZ"]);
+        if (params.kind !== undefined && (typeof params.kind !== "string" || !params.kind.trim())) throw new Error("kind must be a shape kind");
         const rawKind = mcpString(params.kind, "box");
         if (rawKind === "honeycomb") throw new Error("The honeycomb shape is gone: use layerling_perforate_face to cut a hexagon hole pattern into a face");
         // The roof (#1931) is a polygon from the library with three sides, laid down on one flat side.
@@ -24528,6 +24529,9 @@ export function LayerlingEditor({
       }
 
       if (command.action === "mate_faces") {
+        mcpCheckEnum(params.mode, ["against", "flush", "concentric", "point"], "mode");
+        mcpCheckFiniteNumbers(params, ["gap"]);
+        if (params.center !== undefined && typeof params.center !== "boolean") throw new Error("center must be true or false");
         const all = currentShapes();
         const mover = all.find((shape) => shape.id === params.id);
         const target = all.find((shape) => shape.id === params.targetId);
@@ -24613,6 +24617,7 @@ export function LayerlingEditor({
         if (params.mode !== undefined && params.mode !== null && params.mode !== "together" && params.mode !== "each") {
           throw new Error('mode must be "together" or "each"');
         }
+        mcpCheckEnum(params.realSizeAxis, ["height", "length"], "realSizeAxis");
         const requestedIds = mcpObjectIds(params.ids ?? params.id);
         const ids = requestedIds.length ? requestedIds : selectedIdsRef.current;
         const mode = params.mode === "each" ? "each" : "together";
@@ -24653,6 +24658,10 @@ export function LayerlingEditor({
         const movable = all.filter((shape) => ids.has(shape.id));
         if (movable.length === 0) throw new Error("lay_flat needs ids or a selection");
         if (movable.some((shape) => shape.locked)) throw new Error("Unlock the objects before laying them flat");
+        if (params.referenceId !== undefined && typeof params.referenceId !== "string") throw new Error("lay_flat referenceId must be an object id");
+        if (params.normal !== undefined && !(Array.isArray(params.normal) && params.normal.length === 3 && params.normal.every((value) => typeof value === "number" && Number.isFinite(value)))) {
+          throw new Error("lay_flat normal must be [x, y, z]");
+        }
         const referenceId = typeof params.referenceId === "string" ? params.referenceId : movable[0].id;
         const reference = movable.find((shape) => shape.id === referenceId) ?? movable[0];
         const side = typeof params.face === "string" && params.face in LAY_FLAT_SIDES ? params.face as LayFlatSide : null;
@@ -24688,8 +24697,10 @@ export function LayerlingEditor({
         const vec3 = (value: unknown) => (Array.isArray(value) && value.length === 3 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry))
           ? new THREE.Vector3(value[0] as number, value[1] as number, value[2] as number)
           : null);
+        if (params.point !== undefined && !vec3(params.point)) throw new Error("place_on_face point must be [x, y, z] in mm");
         let point = vec3(params.point);
         let normal = vec3(params.normal);
+        if (params.normal !== undefined && (!normal || normal.lengthSq() < 1e-12)) throw new Error("place_on_face normal must be a non-zero [x, y, z] vector");
         if (!point || !normal || normal.lengthSq() < 1e-12) {
           const target = all.find((shape) => shape.id === params.targetId);
           if (!target) throw new Error("place_on_face needs targetId (with targetFace) or point and normal");
@@ -24726,8 +24737,10 @@ export function LayerlingEditor({
         const vec3 = (value: unknown) => (Array.isArray(value) && value.length === 3 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry))
           ? new THREE.Vector3(value[0] as number, value[1] as number, value[2] as number)
           : null);
+        if (params.point !== undefined && !vec3(params.point)) throw new Error("perforate_face point must be [x, y, z] in mm");
         let point = vec3(params.point);
         let normal = vec3(params.normal);
+        if (params.normal !== undefined && (!normal || normal.lengthSq() < 1e-12)) throw new Error("perforate_face normal must be a non-zero [x, y, z] vector");
         if (!point || !normal || normal.lengthSq() < 1e-12) {
           const side = mcpFaceSide(params.targetFace, "top");
           const [x, y, z] = LAY_FLAT_SIDES[side];
@@ -24774,15 +24787,39 @@ export function LayerlingEditor({
           if (!sizes.includes(params.screwSize as ScrewHoleSize)) throw new Error(`perforate_face screwSize for a ${holeType} must be one of ${sizes.join(", ")}`);
           screw = holePatternScrewPatch(holeType, params.screwSize as ScrewHoleSize);
         }
-        mcpCheckFiniteNumbers(params, ["size", "height", "depth", "spacing", "rowSpacing", "margin", "holeAngle", "holeTilt", "headSize", "headDepth", "border", "topLayer", "start"]);
-        for (const key of ["size", "height", "depth", "spacing", "rowSpacing", "headSize", "headDepth", "topLayer"] as const) {
+        mcpCheckFiniteNumbers(params, ["size", "height", "depth", "spacing", "rowSpacing", "margin", "holeAngle", "holeTilt", "headSize", "headDepth", "border", "topLayer", "start", "centerHoleSize"]);
+        for (const key of ["size", "height", "depth", "spacing", "rowSpacing", "headSize", "headDepth", "topLayer", "centerHoleSize"] as const) {
           const value = params[key];
           // depth 0 stays "right through", as before.
           if (typeof value === "number" && (key === "depth" ? value < 0 : value <= 0)) throw new Error(key === "depth" ? "depth must be 0 (right through) or greater" : `${key} must be greater than 0`);
         }
-        for (const key of ["margin", "border"] as const) {
+        for (const key of ["margin", "border", "start"] as const) {
           const value = params[key];
           if (typeof value === "number" && value < 0) throw new Error(`${key} must be 0 or greater`);
+        }
+        const checkBound = (key: string, min: number, max: number) => {
+          const value = params[key];
+          if (typeof value === "number" && (value < min || value > max)) throw new Error(`perforate_face ${key} must be from ${min} to ${max}`);
+        };
+        checkBound("size", HOLE_PATTERN_MIN_SIZE, HOLE_PATTERN_MAX_SIZE);
+        checkBound("height", HOLE_PATTERN_MIN_SIZE, HOLE_PATTERN_MAX_SIZE);
+        checkBound("centerHoleSize", HOLE_PATTERN_MIN_SIZE, HOLE_PATTERN_MAX_SIZE);
+        checkBound("spacing", HOLE_PATTERN_MIN_SIZE, HOLE_PATTERN_MAX_SPACING);
+        checkBound("rowSpacing", HOLE_PATTERN_MIN_SIZE, HOLE_PATTERN_MAX_SPACING);
+        checkBound("holeAngle", -180, 180);
+        checkBound("holeTilt", -HOLE_PATTERN_MAX_HOLE_TILT, HOLE_PATTERN_MAX_HOLE_TILT);
+        checkBound("margin", 0, HOLE_PATTERN_MAX_MARGIN);
+        checkBound("border", 0, HOLE_PATTERN_MAX_EDGE_BORDER);
+        checkBound("start", 0, HOLE_PATTERN_MAX_PERIMETER_START);
+        checkBound("headSize", 1, HOLE_PATTERN_MAX_SIZE);
+        checkBound("headDepth", 0.2, HOLE_PATTERN_MAX_SIZE);
+        if (typeof params.depth === "number" && params.depth > 0 && params.depth < 0.1) throw new Error("perforate_face depth must be 0 (right through) or at least 0.1 mm");
+        if (typeof params.topLayer === "number" && params.topLayer < HOLE_PATTERN_TOP_LAYER_MIN) throw new Error(`perforate_face topLayer must be at least ${HOLE_PATTERN_TOP_LAYER_MIN} mm`);
+        if (params.rackUnits !== undefined && !(typeof params.rackUnits === "number" && Number.isInteger(params.rackUnits) && params.rackUnits >= 0 && params.rackUnits <= 6)) {
+          throw new Error("perforate_face rackUnits must be a whole number from 0 to 6");
+        }
+        if (params.count !== undefined && !whole(params.count, HOLE_PATTERN_MAX_HOLES)) {
+          throw new Error(`perforate_face count must be a whole number from 1 to ${HOLE_PATTERN_MAX_HOLES}`);
         }
         const depth = mcpOptionalNumber(params.depth);
         const size = mcpNumber(params.size, screw?.size ?? DEFAULT_HOLE_PATTERN.size);
@@ -24888,9 +24925,11 @@ export function LayerlingEditor({
         const vec3 = (value: unknown) => (Array.isArray(value) && value.length === 3 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry))
           ? new THREE.Vector3(value[0] as number, value[1] as number, value[2] as number)
           : null);
+        if (params.point !== undefined && !vec3(params.point)) throw new Error("thread_insert point must be [x, y, z] in mm");
         const givenPoint = vec3(params.point);
         let point = givenPoint;
         let normal = vec3(params.normal);
+        if (params.normal !== undefined && (!normal || normal.lengthSq() < 1e-12)) throw new Error("thread_insert normal must be a non-zero [x, y, z] vector");
         if (!point || !normal || normal.lengthSq() < 1e-12) {
           const side = mcpFaceSide(params.targetFace, "top");
           const [x, y, z] = LAY_FLAT_SIDES[side];
@@ -24905,6 +24944,13 @@ export function LayerlingEditor({
         if (typeof sizeName !== "string" || (sizeName !== CUSTOM_THREAD_INSERT && !THREAD_INSERT_SIZES.some((size) => size.name === sizeName))) {
           throw new Error(`thread_insert size must be one of ${THREAD_INSERT_SIZES.map((size) => size.name).join(", ")} or custom`);
         }
+        if (params.diameter !== undefined && !(typeof params.diameter === "number" && Number.isFinite(params.diameter) && params.diameter >= 0.1)) {
+          throw new Error("thread_insert diameter must be at least 0.1 mm");
+        }
+        if (params.length !== undefined && !(typeof params.length === "number" && Number.isFinite(params.length) && params.length >= 0.1)) {
+          throw new Error("thread_insert length must be at least 0.1 mm");
+        }
+        if (params.dryRun !== undefined && typeof params.dryRun !== "boolean") throw new Error("thread_insert dryRun must be true or false");
         let spec: ThreadInsertSpec | null;
         if (sizeName === CUSTOM_THREAD_INSERT) {
           const diameter = mcpOptionalNumber(params.diameter);
@@ -25431,6 +25477,15 @@ export function LayerlingEditor({
         const toPlate = params.anchorId === "plate";
         if (selectedForAlign.length < (toPlate ? 1 : 2)) throw new Error(toPlate ? "Select at least one object to align to the plate" : "Select at least two objects to align");
         const validIds = selectedForAlign.map((shape) => shape.id);
+        if (params.anchorId !== undefined && params.anchorId !== null && typeof params.anchorId !== "string") {
+          throw new Error('align_objects anchorId must be an object id or "plate"');
+        }
+        if (params.middleOnSide !== undefined && typeof params.middleOnSide !== "boolean") {
+          throw new Error("align_objects middleOnSide must be true or false");
+        }
+        if (params.gap !== undefined && params.gap !== null && !(typeof params.gap === "number" && Number.isFinite(params.gap) && params.gap >= 0)) {
+          throw new Error("align_objects gap must be a length of 0 mm or more");
+        }
         const requestedAnchorId = params.anchorId === "plate" ? ALIGN_PLATE_ID : typeof params.anchorId === "string" ? params.anchorId : null;
         const anchorId = effectiveAlignmentAnchorId(selectedForAlign, requestedAnchorId);
         if (anchorId === ALIGN_PLATE_ID) {
