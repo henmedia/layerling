@@ -208,14 +208,56 @@
   },
   {
     "title": {
+      "en": "The browser's Back leads to the start page",
+      "de": "Die Zurück-Taste führt zur Startseite",
+      "da": "Browserens Tilbage fører til startsiden"
+    },
+    "body": {
+      "en": "Pressing Back in the browser used to leave layerling altogether from an open design. Now it leads to the start page, just like the house button, and the design is saved first. Forward opens it again.\n\nWhile a sketch is open, a window waits for an answer or you are dragging something, Back stays in the design.",
+      "de": "Bisher hat die Zurück-Taste des Browsers layerling aus einem offenen Entwurf heraus ganz verlassen. Jetzt führt sie zur Startseite, genau wie der Haus-Knopf, und der Entwurf wird vorher gespeichert. Mit der Vorwärts-Taste öffnest du ihn wieder.\n\nIst gerade eine Skizze offen, wartet ein Fenster auf eine Antwort oder ziehst du etwas, bleibt der Entwurf offen.",
+      "da": "Før forlod browserens Tilbage layerling helt fra et åbent design. Nu fører den til startsiden, ligesom husknappen, og designet gemmes først. Frem åbner det igen.\n\nEr en skitse åben, venter et vindue på svar, eller trækker du i noget, bliver designet åbent."
+    },
+    "guide": {
+      "chapter": "files"
+    }
+  },
+  {
+    "title": {
+      "en": "Drawings as PDF in every script",
+      "de": "Zeichnungen als PDF in allen Schriften",
+      "da": "Tegninger som PDF i alle skrifter"
+    },
+    "body": {
+      "en": "Names and labels in Cyrillic, Greek, Arabic, Hebrew or Thai letters now appear in the PDF of a drawing as you typed them; before, there were question marks or English words. Polish, Czech, Hungarian, Romanian, Slovenian and Turkish keep all their accents. The text can still be searched and copied.",
+      "de": "Namen und Beschriftungen in kyrillischer, griechischer, arabischer, hebräischer oder thailändischer Schrift stehen jetzt so in der PDF einer Zeichnung, wie du sie eingibst. Bisher standen dort Fragezeichen oder englische Wörter. Polnisch, Tschechisch, Ungarisch, Rumänisch, Slowenisch und Türkisch behalten alle Akzente. Der Text lässt sich weiterhin suchen und kopieren.",
+      "da": "Navne og tekster med kyrilliske, græske, arabiske, hebraiske eller thailandske bogstaver står nu i en tegnings PDF, som du har skrevet dem; før stod der spørgsmålstegn eller engelske ord. Polsk, tjekkisk, ungarsk, rumænsk, slovensk og tyrkisk beholder alle accenter. Teksten kan stadig søges og kopieres."
+    }
+  },
+  {
+    "title": {
+      "en": "Large threads and bearings turn freely",
+      "de": "Große Gewinde und Lager drehen frei",
+      "da": "Store gevind og lejer drejer frit"
+    },
+    "body": {
+      "en": "Large threads with little play could jam, and large printed bearings could fuse. New ones are now calculated more finely, so the play you set is really there. On a new pulley with a ball bearing, the shoulder no longer rubs on the inner ring.\n\nParts in saved designs stay exactly as they are. To get the new shape, insert the part again.",
+      "de": "Große Gewinde mit wenig Spiel konnten klemmen, und große gedruckte Lager konnten verschweißen. Neue werden jetzt feiner berechnet, sodass das eingestellte Spiel auch wirklich da ist. Bei einer neuen Riemenscheibe mit Kugellager schleift die Schulter nicht mehr am Innenring.\n\nTeile in gespeicherten Entwürfen bleiben genau, wie sie sind. Für die neue Form setzt du das Teil neu ein.",
+      "da": "Store gevind med lidt slør kunne sætte sig fast, og store printede lejer kunne smelte sammen. Nye beregnes nu finere, så det slør, du indstiller, virkelig er der. På en ny remskive med kugleleje gnider skulderen ikke længere mod inderringen.\n\nDele i gemte design bliver præcis, som de er. Indsæt delen igen for at få den nye form."
+    },
+    "guide": {
+      "section": "threads"
+    }
+  },
+  {
+    "title": {
       "en": "Faster with many designs and many groups",
       "de": "Schneller bei vielen Entwürfen und Gruppen",
       "da": "Hurtigere med mange design og grupper"
     },
     "body": {
-      "en": "Some steps took long in large collections and large designs. Not all of layerling is faster, but these are:\n– Sorting the start page with 800 designs is about 11 times faster (0.1 instead of 1.2 seconds)\n– Changing single groups in a design with 1,000 groups is about 4 times faster\n– Hollowing a tilted egg that is open at the bottom takes about 2 seconds instead of more than 2 minutes\n\nIn addition, the whole program was checked once more, and many small faults were repaired: when saving and opening, in sketches, when undoing and in the texts of all languages.",
-      "de": "Bei großen Sammlungen und großen Entwürfen haben einige Schritte lange gedauert. Nicht layerling insgesamt ist schneller, aber diese:\n– Sortieren der Startseite mit 800 Entwürfen: etwa 11-mal schneller (0,1 statt 1,2 Sekunden)\n– Einzelne Gruppen ändern in einem Entwurf mit 1.000 Gruppen: etwa 4-mal schneller\n– Ein schräg stehendes, unten offenes Ei aushöhlen: etwa 2 Sekunden statt über 2 Minuten\n\nAußerdem wurde das ganze Programm noch einmal durchgeprüft, und viele kleine Fehler sind behoben: beim Speichern und Öffnen, in Skizzen, beim Rückgängigmachen und in den Texten aller Sprachen.",
-      "da": "I store samlinger og store design tog nogle trin lang tid. Det er ikke hele layerling, der er hurtigere, men disse er:\n– Sortering af startsiden med 800 design er cirka 11 gange hurtigere (0,1 i stedet for 1,2 sekunder)\n– Ændring af enkelte grupper i et design med 1.000 grupper er cirka 4 gange hurtigere\n– Udhuling af et skråtstillet æg, der er åbent i bunden, tager cirka 2 sekunder i stedet for over 2 minutter\n\nDesuden er hele programmet gennemgået endnu en gang, og mange små fejl er rettet: når du gemmer og åbner, i skitser, når du fortryder, og i teksterne på alle sprog."
+      "en": "Some steps took long in large collections and large designs. Not all of layerling is faster, but these are:\n– Sorting the start page with 800 designs is about 11 times faster (0.1 instead of 1.2 seconds)\n– Changing single groups in a design with 1,000 groups is about 4 times faster\n– Hollowing a tilted egg that is open at the bottom takes about 2 seconds instead of more than 2 minutes\n– Hollowing an egg with sharp corners outward takes about a fifth of the time\n\nIn addition, the whole program was checked once more, and many small faults were repaired: when saving and opening, in sketches, when undoing and in the texts of all languages.",
+      "de": "Bei großen Sammlungen und großen Entwürfen haben einige Schritte lange gedauert. Nicht layerling insgesamt ist schneller, aber diese:\n– Sortieren der Startseite mit 800 Entwürfen: etwa 11-mal schneller (0,1 statt 1,2 Sekunden)\n– Einzelne Gruppen ändern in einem Entwurf mit 1.000 Gruppen: etwa 4-mal schneller\n– Ein schräg stehendes, unten offenes Ei aushöhlen: etwa 2 Sekunden statt über 2 Minuten\n– Ein Ei mit scharfen Kanten nach außen aushöhlen: etwa ein Fünftel der Zeit\n\nAußerdem wurde das ganze Programm noch einmal durchgeprüft, und viele kleine Fehler sind behoben: beim Speichern und Öffnen, in Skizzen, beim Rückgängigmachen und in den Texten aller Sprachen.",
+      "da": "I store samlinger og store design tog nogle trin lang tid. Det er ikke hele layerling, der er hurtigere, men disse er:\n– Sortering af startsiden med 800 design er cirka 11 gange hurtigere (0,1 i stedet for 1,2 sekunder)\n– Ændring af enkelte grupper i et design med 1.000 grupper er cirka 4 gange hurtigere\n– Udhuling af et skråtstillet æg, der er åbent i bunden, tager cirka 2 sekunder i stedet for over 2 minutter\n– Udhuling af et æg udad med skarpe kanter tager cirka en femtedel af tiden\n\nDesuden er hele programmet gennemgået endnu en gang, og mange små fejl er rettet: når du gemmer og åbner, i skitser, når du fortryder, og i teksterne på alle sprog."
     }
   }
 ]
