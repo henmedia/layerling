@@ -76,6 +76,7 @@ function choose(value: string, label?: string) {
   });
 }
 const size = () => [latest.width, latest.depth, latest.height].map((value) => Math.round(value * 1000) / 1000);
+const arrows = () => [...host!.querySelectorAll<HTMLElement>(".property-reset")].map((entry) => entry.closest<HTMLElement>("[data-property]")?.dataset.property ?? entry.parentElement!.textContent!);
 
 describe("audit gp35-50 (1): loftMiddleRange keeps close neighbours and low bodies keep a valid height range", () => {
   const section = (at: number, width: number) => ({ at, outline: "round" as const, width, depth: width, corner: 0, sides: 6, offsetX: 0, offsetZ: 0 });
@@ -166,5 +167,23 @@ describe("audit gp35-50 (3): slopeEndOf and narrowEndOf clear stale values above
     expect(latest.narrowEnd).toBeUndefined();
     type("length", "40");
     expect(shapeHasNarrow(latest)).toBe(false);
+  });
+});
+
+describe("audit gp35-50 (4): coil spring reset arrows do not point to saved flat or spiral spring defaults", () => {
+  it.each([
+    ["flat", { springForm: "flat" as const, width: 60, depth: 16, height: 4, springTurns: 4, springWire: 2 }],
+    ["spiral", { springForm: "flat" as const, springPattern: "spiral" as const, width: 50, depth: 50, height: 4, springTurns: 4, springWire: 2 }],
+  ])("a coil spring with a saved %s spring default only shows a reset arrow on Form", (_name, saved) => {
+    open(make("spring", saved), false, { spring: saved });
+    choose("coil");
+    expect(latest.springForm).toBeUndefined();
+    expect(arrows().filter((name) => !name.startsWith("Form"))).toEqual([]);
+  });
+
+  it("preserves a saved flat spring pattern as its own default", () => {
+    const saved = { springForm: "flat" as const, springPattern: "zigzag" as const };
+    open(make("spring", saved), false, { spring: saved });
+    expect(arrows()).toEqual([]);
   });
 });
