@@ -202,10 +202,10 @@ docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/
 
 该镜像在生产模式下运行 `node apps/web/server.js`，所以除非你打开它，MCP 桥接在那里是关闭的（见[让 AI 客户端访问 NAS 或服务器上的副本](#让-ai-客户端访问-nas-或服务器上的副本)）。要提供共享项目文件夹，请绑定一个可写目录，
 并在 `compose.yml` 中把 `LAYERLING_SHARED_PROJECTS_DIR` 设为它在容器内的挂载路径，例如 `./shared-projects:/shared-projects`
-搭配 `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"`（见[网络上的共享设计](#网络上的共享设计)）。容器以编号 999
-的用户运行，所以必须允许该用户写入这个文件夹：`sudo chown 999:999 ./shared-projects`，或者给服务加上
+搭配 `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"`（`docker/compose.yml` 中的相对路径相对于 `compose.yml` 解析，因此在仓库目录中 `./shared-projects` 指的是 `docker/shared-projects`；见[网络上的共享设计](#网络上的共享设计)）。容器以编号 999
+的用户运行，所以必须允许该用户写入这个文件夹：`sudo chown 999:999 docker/shared-projects`，或者给服务加上
 `user: "1000:1000"`（换成你自己的用户和组编号，`id -u` 和 `id -g` 可查看），让容器以你的身份运行。不加的话，
-文件夹会显示在起始页上，但什么都存不进去。修改后运行 `docker compose up -d`：`docker compose restart` 会保留旧设置。
+文件夹会显示在起始页上，但什么都存不进去。修改后运行 `docker compose -f docker/compose.yml up -d`：`docker compose -f docker/compose.yml restart` 会保留旧设置。
 `docker exec <container> printenv LAYERLING_SHARED_PROJECTS_DIR` 会显示正在使用的值。
 
 如果要把所有设计都放在这个文件夹里、一个也不留在浏览器中，有一份完整的英文和德文指南，附带自己的 compose 文件和一个更新脚本：它会检查配置、备份文件夹，并回滚失败的更新：[docs/docker](docs/docker/README.md)，作者 Jürgen Keller。设置 `LAYERLING_NEW_DESIGNS_ON_SERVER: "always"` 后，所有新建设计的操作都会进入服务器文件夹：磁贴、打开或导入文件、恢复备份（连同其文件夹）、复制以及从历史中取出的状态；起始页上的“新建文件夹”会建立服务器文件夹。
@@ -503,7 +503,7 @@ Grok Build 是 xAI 的命令行工具（`grok`），它也会读取项目里的 
 
 If a user gave you this repository and asked you to set up layerling so that they can build with you through MCP:
 
-1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
+1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `powershell -ExecutionPolicy Bypass -File scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
 2. Start layerling with `npm run dev` in that folder, as a process that keeps running in the background. It serves `http://127.0.0.1:3000/`, and you can only build while it runs.
 3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex and Antigravity use the templates in `docs/mcp/` and the sections above. Antigravity reads MCP servers only from its global `~/.gemini/config/mcp_config.json`, so the path there must be absolute.
 4. Install the skill from `docs/skills/layerling-mcp-skill` where your client looks for skills. Claude Code (`.claude/skills`) and Antigravity (`.agents/skills`) find the copies in the repo by themselves.
