@@ -146,7 +146,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **FAQ: printing two materials so they hold together (Discussion #3050, lshantz):** A new question under Printing and export, in all guide languages: beam interlocking in the slicer does it, with two touching bodies from Split, and a dovetail without clearance adds a hold in the model itself.
 
-- **FAQ:** two more answers in all guide languages: whether a mesh can be smoothed or single points of it moved, and what helps instead (Discussion #3041), and why a bolt fits the printed nut but not the tapped hole (#3054).
+- **FAQ:** four more answers in all guide languages: whether a mesh can be smoothed or single points of it moved, and what helps instead (Discussion #3041), why a bolt fits the printed nut but not the tapped hole (#3054), how to find the right fit for building bricks with the fit test (Discussion #2995), and how to put a text or a part on top of another part (Discussion #3080).
 
 - **User guide, pictures:** The user guide has eighteen new pictures for sections that had none: the workplane on a slope, the detail level, slope and narrow, drawing a vase, the six house roofs, parts for model railways, mirroring, the magnet pocket, the cable channel, deleting faces, sweeping along a path, knurls, the latch, the VESA plate, the clearance check, reference images and the workshop drawing.
 
