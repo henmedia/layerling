@@ -189,3 +189,28 @@ describe("audit gp35-38: a slope or a narrowing with nothing lowered is none aft
     expect(shapeHasSlope(latest) && shapeHasNarrow(latest)).toBe(true);
   });
 });
+
+describe("audit gp35-38: a new shape from saved defaults is the one they were saved from", () => {
+  const cases: Array<[string, () => void]> = [
+    ["torus", () => type("height", "12.63")],
+    ["dovetail", () => type("width", "40.55")],
+    ["cone", () => { latest = canonicalizeShape({ ...latest, width: 7.95, baseRadius: 3.975 }); }],
+    ["pyramid", () => { latest = canonicalizeShape({ ...latest, sides: 11, width: 12.04 }); }],
+  ];
+  it.each(cases)("%s", (id, change) => {
+    open(make(id));
+    change();
+    const saved = shapeDefaultsFromShape(latest)!;
+    const made = make(id, saved);
+    const fields = (shape: WorkplaneShape) => Object.fromEntries([...new Set(["width", "depth", "height", "torusTubeRatio", "dovetailNeckWidth", "sides", ...Object.keys(saved)])].filter((key) => key !== "color").map((key) => {
+      const value = (shape as unknown as Record<string, unknown>)[key];
+      return [key, typeof value === "number" ? Math.round(value * 1e4) / 1e4 : value];
+    }));
+    expect(fields(made)).toEqual(fields(latest));
+  });
+
+  it("saves nothing more for a shape whose other values follow what is saved", () => {
+    expect(shapeDefaultsFromShape(make("box", {}, { width: 33 }))).toEqual({ width: 33 });
+    expect(shapeDefaultsFromShape(make("torus"))).toBeNull();
+  });
+});
