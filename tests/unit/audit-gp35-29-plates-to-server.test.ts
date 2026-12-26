@@ -57,7 +57,8 @@ describe("one file per plate, not as a download (gp35-29)", () => {
       await fs.rm(path.join(root, "Box - Plate 1.stl"));
       await fs.writeFile(path.join(root, "Box - Plate 2.stl"), "solid mine\nendsolid");
       await each("stl", "Box", "server");
-      expect(notices.at(-1)).toBe("export.serverExists: Box - Plate 2.stl");
+      expect(notices.at(-1)).toContain("saved Box - Plate 1.stl");
+      expect(notices.at(-1)).toContain("export.serverExists: Box - Plate 2.stl");
       expect(await fs.readFile(path.join(root, "Box - Plate 2.stl"), "utf8")).toContain("mine");
       expect(closed()).toBe(1);
       await each("stl", "Box", "server");

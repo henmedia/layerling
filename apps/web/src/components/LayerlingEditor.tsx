@@ -29379,7 +29379,8 @@ export function LayerlingEditor({
    * overwritten by one click. Resolves to the server's notice, or null for a download.
    */
   const serverExportReplaceRef = useRef<readonly string[]>([]);
-  const deliverExportFile = useCallback(async (fileName: string, content: Blob | string, type: string, destination: ExportDestination): Promise<string | null> => {
+  const serverExportSavedRef = useRef<Map<string, Uint8Array>>(new Map());
+  const deliverExportFile = useCallback(async (fileName: string, content: Blob | string, type: string, destination: ExportDestination, overwrite?: boolean): Promise<string | null> => {
     const blob = typeof content === "string" ? new Blob([content], { type }) : content;
     if (destination === "host") {
       // The app that frames the editor (Discussion #2144): the user's click in the export window is the only way here.
@@ -29395,13 +29396,16 @@ export function LayerlingEditor({
     }
     const saveExportFile = parentCallbacksRef.current.onSaveExportFile;
     if (!saveExportFile) throw new Error(t("export.serverUnavailable"));
-    try {
-      const message = await saveExportFile({ fileName, blob, overwrite: serverExportReplaceRef.current.includes(fileName) });
+    const replace = overwrite ?? serverExportReplaceRef.current.includes(fileName);
+    if (overwrite === undefined) {
       serverExportReplaceRef.current = [];
-      return message;
+      serverExportSavedRef.current = new Map();
+    }
+    try {
+      return await saveExportFile({ fileName, blob, overwrite: replace });
     } catch (error) {
       if ((error as { exists?: boolean }).exists) {
-        serverExportReplaceRef.current = [fileName];
+        if (overwrite === undefined) serverExportReplaceRef.current = [fileName];
         throw Object.assign(new Error(t("export.serverExists", { name: fileName })), { exists: true });
       }
       throw error;
@@ -29504,24 +29508,39 @@ export function LayerlingEditor({
       let savedOn: string | null = null;
       try {
         if (destination === "server") {
-          // The server's folder takes the plates as the files they are: a slicer that shares it opens those, not a ZIP. The
-          // ones already there are named together, and the next press replaces them with the ones just written.
+          // The server's folder takes the plates as the files they are: a slicer that shares it opens those, not a ZIP.
+          // Only plates explicitly refused as already there are armed for the next press; nothing is ever replaced without
+          // having been asked for, and a mid-loop error never leaves overwrite armed (Audit gp35-49).
           const names = Object.keys(files);
-          const replace = serverExportReplaceRef.current;
+          const replace = new Set(serverExportReplaceRef.current);
+          const previouslySaved = serverExportSavedRef.current;
+          serverExportReplaceRef.current = [];
+          serverExportSavedRef.current = new Map();
+          const sameBytes = (a: Uint8Array | undefined, b: Uint8Array) =>
+            a !== undefined && a.length === b.length && a.every((byte, index) => byte === b[index]);
           const saved: string[] = [];
+          const savedNow = new Map<string, Uint8Array>();
           const there: string[] = [];
           for (const name of names) {
-            serverExportReplaceRef.current = replace;
+            const bytes = files[name];
             try {
-              saved.push(await deliverExportFile(name, new Blob([files[name] as BlobPart]), "", destination) ?? name);
+              saved.push(await deliverExportFile(name, new Blob([bytes as BlobPart]), "", destination, replace.has(name)) ?? name);
+              savedNow.set(name, bytes);
             } catch (error) {
-              if (!(error as { exists?: boolean }).exists) throw error;
-              there.push(name);
+              if (!(error as { exists?: boolean }).exists) {
+                if (saved.length && error instanceof Error) throw new Error(`${saved.join(" · ")}. ${localizedError(error.message)}`);
+                throw error;
+              }
+              if (!sameBytes(previouslySaved.get(name), bytes)) there.push(name);
             }
           }
-          serverExportReplaceRef.current = there.length ? names : [];
-          if (there.length) throw new Error(t("export.serverExists", { name: there.join(", ") }));
-          savedOn = saved.join(" · ");
+          if (there.length) {
+            serverExportReplaceRef.current = there;
+            serverExportSavedRef.current = savedNow;
+            const existsMessage = t("export.serverExists", { name: there.join(", ") });
+            throw new Error(saved.length ? `${saved.join(" · ")}. ${existsMessage}` : existsMessage);
+          }
+          savedOn = saved.length ? saved.join(" · ") : null;
         } else {
           // Pinned mtime (as in threemfExport.ts) so exporting the same plates twice gives byte-identical ZIP files.
           const zipped = zipSync(files, { level: 0, mtime: new Date(1980, 0, 1) });
