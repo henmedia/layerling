@@ -5,7 +5,7 @@ import { strFromU8, unzipSync } from "fflate";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { horizontalPlacementWorkplane } from "@/lib/placementWorkplane";
-import { customFontEntry, customFontList, loadTextFonts, readingPassingFonts, registerCustomFont, resetCustomFontsForTests } from "@/lib/textFonts";
+import { availableTextFont, customFontEntry, customFontList, loadTextFonts, readingPassingFonts, registerCustomFont, resetCustomFontsForTests } from "@/lib/textFonts";
 import { useCustomShapes } from "@/lib/useCustomShapes";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -85,6 +85,8 @@ describe("gp37 D5: the letters of designs only read", () => {
     first();
     first();
     expect([customFontEntry(fontId("a"))?.id, customFontList()]).toEqual([fontId("a"), []]);
+    // Nor is it the font of a new text where it is the saved default.
+    expect(availableTextFont(fontId("a"))).toBeUndefined();
     second();
     expect(customFontEntry(fontId("a"))).toBeNull();
   });
@@ -95,6 +97,7 @@ describe("gp37 D5: the letters of designs only read", () => {
     const done = readingPassingFonts();
     await importLylProject(bytes, { inPassing: true });
     await importLylProject(bytes);
+    expect(availableTextFont(fontId("a"))).toBe(fontId("a"));
     done();
     expect(customFontList().map((font) => font.id)).toEqual([fontId("a")]);
   });

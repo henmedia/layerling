@@ -446,9 +446,11 @@ export function customFontEntry(id: string) {
   return entry ? { id: entry.id, name: entry.name, data: entry.data, complete: entry.complete } : null;
 }
 
-/** The font saved as a default, or undefined where it is one of one's own this browser does not have (any more). */
+/** The font saved as a default, or undefined where it is one of one's own this browser does not have (any more) or that goes again in a moment. */
 export function availableTextFont(id: string | undefined) {
-  return isCustomFontId(id) && !customFonts.has(id) ? undefined : id;
+  if (!isCustomFontId(id)) return id;
+  const font = customFonts.get(id);
+  return font && !font.passing ? id : undefined;
 }
 
 /** Changes whenever a font's letters change - a font of one's own, or the Japanese face arriving for all - so cached text shapes are drawn again. */
