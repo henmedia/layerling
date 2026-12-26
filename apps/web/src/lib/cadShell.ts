@@ -1428,6 +1428,92 @@ export function shellLoftByCavity(cad: OcctKernel, solid: ShapeHandle, inside: C
   }
 }
 
+/**
+ * Hollows a solid with a pre-built closed cavity moved inward by `thickness`: closed when no sides are open, or opened
+ * through each requested flat face by extruding the matching planar face of the cavity (at depth `thickness` along the
+ * face normal) out through the opening (as shellByOpenedCavity does, #2172). Returns null when the cavity cannot be
+ * built or opened cleanly so the caller can fall back to `shellSolid`; throws directly when the wall cannot fit the
+ * body's box or a requested side has no flat face.
+ */
+export function shellSolidWithCavity(
+  cad: OcctKernel,
+  solid: ShapeHandle,
+  buildCavity: () => ShapeHandle | null,
+  thickness: number,
+  openings: ShellOpenings,
+): ShapeHandle | null {
+  const openSides = shellOpenSides(openings);
+  if (wallTooThickForBox(cad.getBoundingBox(solid, false), thickness, openSides)) {
+    throw new Error(TOO_THICK_MESSAGE);
+  }
+  const faces = cad.getSubShapes(solid, "face");
+  const owned: ShapeHandle[] = [...faces];
+  const own = (handle: ShapeHandle) => {
+    owned.push(handle);
+    return handle;
+  };
+  try {
+    const bySide = shellOpeningFacesBySide(cad, solid, faces, openings);
+    const open = [...bySide.values()].flat();
+    const missing = [...bySide.entries()].find(([, sideFaces]) => sideFaces.length === 0)?.[0];
+    if (missing && (Array.isArray(openings) || open.length === 0)) {
+      throw new Error(`This body has no flat ${missing} face to leave open`);
+    }
+    const cavity = buildCavity();
+    if (cavity === null) return null;
+    own(cavity);
+    let cutter = cavity;
+    if (open.length > 0) {
+      const lids = cad.getSubShapes(cavity, "face").map(own);
+      const slack = Math.max(1e-4, thickness * 1e-3);
+      const reach = thickness * 2 + 1e-3;
+      const parts: ShapeHandle[] = [cavity];
+      for (const face of open) {
+        const middle = cad.getSurfaceCenterOfMass(face);
+        const normal = orientedFaceNormal(cad, face, middle);
+        const below = lids.filter((lid) => {
+          if (!isPlanarFace(cad, lid)) return false;
+          const at = cad.getSurfaceCenterOfMass(lid);
+          const facing = orientedFaceNormal(cad, lid, at);
+          if (facing.x * normal.x + facing.y * normal.y + facing.z * normal.z < 0.999) return false;
+          const depth = (middle.x - at.x) * normal.x + (middle.y - at.y) * normal.y + (middle.z - at.z) * normal.z;
+          return Math.abs(depth - thickness) <= slack;
+        });
+        if (below.length === 0) return null;
+        for (const lid of below) {
+          parts.push(own(cad.extrude(lid, normal.x * reach, normal.y * reach, normal.z * reach)));
+        }
+      }
+      cutter = own(cad.fuseAll(parts));
+    }
+    const solidVolume = cad.getVolume(solid);
+    const solidShells = cad.subShapeCount(solid, "shell");
+    const cut = own(cad.cut(solid, cutter));
+    const solids = cad.isSolid(cut) ? [cut] : cad.getSubShapes(cut, "solid").map(own);
+    const maxWires = open.reduce((most, face) => Math.max(most, cad.subShapeCount(face, "wire")), 1);
+    const parted = solids.length > 1 && openSides.includes("top") && openSides.includes("bottom") && solids.length <= maxWires;
+    if (solids.length !== 1 && !parted) return null;
+    if (!solids.every((part) => shapeIsValid(cad, part) && cad.getVolume(part) > 0)) return null;
+    const volume = solids.reduce((sum, part) => sum + cad.getVolume(part), 0);
+    if (!(volume > 0 && volume < solidVolume * (1 - 1e-6))) return null;
+    if (open.length === 0) {
+      const cavityVolume = cad.getVolume(cavity);
+      if (!(cavityVolume > 0) || Math.abs(solidVolume - cavityVolume - volume) > solidVolume * 1e-5) return null;
+    } else {
+      const activeSides = [...bySide.entries()].filter(([, sideFaces]) => sideFaces.length > 0).map(([side]) => side);
+      if ((!parted && cad.subShapeCount(cut, "shell") > solidShells) || openingShut(cad, solid, cut, activeSides)) return null;
+    }
+    if (solids.length === 1 && skinOf(cad, solid, solids[0]) === "broken") return null;
+    return parted ? cad.makeCompound(solids) : cad.copy(solids[0]);
+  } catch (error) {
+    if (mustSurface(error)) throw error;
+    if (error instanceof Error && (error.message === TOO_THICK_MESSAGE || error.message.startsWith("This body"))) throw error;
+    return null;
+  } finally {
+    releaseAll(cad, owned);
+  }
+}
+
 export function shellSolid(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges = "round", options?: ShellSolidOptions) {
   // No body is thicker anywhere than its box. Across an axis closed at both ends two walls must leave room for the
   // cavity, across one open at one end one wall must: past that the wall is too thick whatever the kernel hands back.

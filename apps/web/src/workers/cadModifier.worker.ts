@@ -26,7 +26,7 @@ import { DEFAULT_SHELL_SHELF_HEIGHT, clampShellShelfHeight, shellShelfEntry, she
 import { shellOpenSides } from "@/lib/shellLimits";
 import { offsetTorusRadii, torusSolid } from "@/lib/cadTorus";
 import { boxFrameSolid } from "@/lib/cadBoxFrame";
-import { CANNOT_HOLLOW_MESSAGE, CANNOT_OFFSET_MESSAGE, offsetPartsJoined, offsetSolid, offsetSolidSideways, orientedFaceNormal, pulleyShellPlanOf, shellFrame, shellLoftByCavity, shellSolid, shellSolidOutward, shellThreadByCore, threadShellCoreOf, type PulleyShellPlan, type ThreadShellCore } from "@/lib/cadShell";
+import { CANNOT_HOLLOW_MESSAGE, CANNOT_OFFSET_MESSAGE, offsetPartsJoined, offsetSolid, offsetSolidSideways, orientedFaceNormal, pulleyShellPlanOf, shellFrame, shellLoftByCavity, shellSolid, shellSolidOutward, shellSolidWithCavity, shellThreadByCore, threadShellCoreOf, type PulleyShellPlan, type ThreadShellCore } from "@/lib/cadShell";
 import { chamfilletSolid } from "@/lib/cadChamfillet";
 import { hasRimAgainstCone, withConeRimsTurned } from "@/lib/cadConeRims";
 import { chamferDistAngleFromSharedFaces } from "@/lib/cadChamferReference";
@@ -2189,18 +2189,21 @@ function answerPreview(activeCad: OcctKernel, request: EdgePreviewRequest, liste
       let treatedEdges: ShapeHandle[] | null = null;
       let secondTry = false;
       if (request.kind === "shell" && request.shellOutward) {
-        // The wall grown outward (Discussion #2753); a torus grows by its tube, as with Offset (#2187).
+        // The wall grown outward (Discussion #2753); a torus grows by its tube (#2187), a shaped cylinder by its own offset surfaces.
         const torus = offsetTorus && baseSolids.length === 1 ? offsetTorus : null;
         const radii = torus ? offsetTorusRadii(torus.primitive.majorRadius, torus.primitive.minorRadius, request.amount, false, torus.scale) : null;
+        const shaped = shapedPart && baseSolids.length === 1 && request.shellEdges !== "sharp" ? shapedPart : null;
         component = shellSolidOutward(activeCad, solid, request.amount, request.shellOpenings ?? "none", request.shellEdges,
-          torus && radii ? () => reconstructPrimitiveSolid(activeCad, { ...torus.primitive, ...radii }) : undefined);
+          torus && radii ? () => reconstructPrimitiveSolid(activeCad, { ...torus.primitive, ...radii })
+            : shaped ? () => movedShapedCylinderPart(activeCad, shaped, request.amount) : undefined);
       } else if (request.kind === "shell") {
         // A threaded rod or screw is hollowed through its core, a loft through its own cavity; the floor of its own
         // hollows them the same way (Antigravity round 34: the plain shell over a thread ran past the time limit).
         const core = threadShellCore;
         const pulleyPlan = pulleyShellPlan;
         const loftCavity = request.shellLoftCavity;
-        const shaped = shapedPart && shellOpenSides(request.shellOpenings).length === 0 ? shapedPart : null;
+        const openSides = shellOpenSides(request.shellOpenings);
+        const shaped = shapedPart;
         if (pulleyPlan?.kind === "refuse") {
           throw new Error(CANNOT_HOLLOW_MESSAGE);
         }
@@ -2213,7 +2216,9 @@ function answerPreview(activeCad: OcctKernel, request: EdgePreviewRequest, liste
               : pulleyPlan?.kind === "frame"
                 ? (thickness) => shellFrame(activeCad, solid, pulleyPlan.frame, thickness, request.shellOpenings ?? "none")
                 : loftCavity ? (thickness) => shellLoftByCavity(activeCad, solid, loftCavity, thickness, request.shellOpenings ?? "none")
-                  : shaped ? (thickness) => hollowShapedCylinderPart(activeCad, solid, shaped, thickness) : undefined;
+                  : shaped ? (thickness) => (openSides.length === 0
+                    ? hollowShapedCylinderPart(activeCad, solid, shaped, thickness)
+                    : shellSolidWithCavity(activeCad, solid, () => movedShapedCylinderPart(activeCad, shaped, -thickness), thickness, request.shellOpenings ?? "none")) : undefined;
         component = ownHollow?.(request.amount) ?? shellSolid(activeCad, solid, request.amount, request.shellOpenings ?? "none", request.shellEdges, meshRebuiltSolids > 0 ? { meshRebuilt: true } : undefined);
         // A floor of its own (#2466) goes in before everything that stands on the floor. A stacking foot or a Gridfinity
         // floor sets the floor itself.
