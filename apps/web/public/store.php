@@ -376,7 +376,7 @@ const STEM_LENGTH = 115;
 /** The same sanitising the Node route applies, so both write identical names. */
 function project_stem(string $requested, bool $wideSpaces = true): string
 {
-    $stem = preg_replace('/\.(lyl|skf)$/i', '', $requested);
+    $stem = preg_replace('/\.(lyl|skf)$/iD', '', $requested);
     $stem = basename($stem);
     $stem = preg_replace('/[<>:"\/\\\\|?*\x00-\x1f]/', '_', $stem);
     // Without the wide spaces it is the rule names were written by before: see existing_project_file_name.
@@ -482,7 +482,7 @@ function safe_project_file_name(string $requested): string
  */
 function existing_project_file_name(string $requested): string
 {
-    $extension = preg_match('/\.(lyl|skf)$/i', $requested, $match) === 1
+    $extension = preg_match('/\.(lyl|skf)$/iD', $requested, $match) === 1
         ? $match[0]
         : '.lyl';
     // A file written before wide spaces (a no-break space, say) counted as spaces keeps such a space in its name:
@@ -874,7 +874,7 @@ function project_record(string $fileName, array $stat, bool $hasThumbnail, strin
     $record = [
         'fileName'  => $fileName,
         'path'      => $path,
-        'name'      => preg_replace('/\.(lyl|skf)$/i', '', $fileName),
+        'name'      => preg_replace('/\.(lyl|skf)$/iD', '', $fileName),
         'updatedAt' => $stat['mtime'] * 1000,
         'size'      => $stat['size'],
         'revision'  => $revision,
@@ -1458,7 +1458,7 @@ function folder_contents_count(string $folder): array
         if (!is_file($full)) {
             continue;
         }
-        if (preg_match('/\.(lyl|skf)$/i', $entry)) {
+        if (preg_match('/\.(lyl|skf)$/iD', $entry)) {
             $projects += 1;
         } else {
             $files += 1;
@@ -1577,10 +1577,10 @@ function search_store(string $root, string $term): void
                 $walk($full, $depth + 1);
                 continue;
             }
-            if (!preg_match('/\.(lyl|skf)$/i', $entry)) {
+            if (!preg_match('/\.(lyl|skf)$/iD', $entry)) {
                 continue;
             }
-            $name = preg_replace('/\.(lyl|skf)$/i', '', $entry);
+            $name = preg_replace('/\.(lyl|skf)$/iD', '', $entry);
             $stat = regular_file_stat($full);
             if ($stat === null) {
                 continue;
@@ -1647,7 +1647,7 @@ function store_designs(string $root): array
                 $subfolders[] = $entry;
                 continue;
             }
-            if (is_file($full) && preg_match('/\.(lyl|skf)$/i', $entry)) {
+            if (is_file($full) && preg_match('/\.(lyl|skf)$/iD', $entry)) {
                 $designs[] = ['folder' => $folder, 'entry' => $entry];
             }
         }
@@ -1710,7 +1710,7 @@ function handle_list(string $root, string $folder, ?string $studentsRoot = null)
             $folders[] = ['name' => $entry] + @folder_contents_count($full);
             continue;
         }
-        if (!preg_match('/\.(lyl|skf)$/i', $entry)) {
+        if (!preg_match('/\.(lyl|skf)$/iD', $entry)) {
             continue;
         }
         $stat = regular_file_stat($full);
@@ -1790,10 +1790,11 @@ function handle_create_folder(string $root, string $folder, string $name): void
     if (!same_origin()) {
         fail('Shared projects only accept same-origin changes', 403);
     }
-    $name = folder_name_on_disk(js_trim($name));
-    if (!folder_name_ok($name)) {
+    $asked = js_trim($name);
+    if (!folder_name_ok($asked)) {
         fail('That folder name is not allowed', 400);
     }
+    $name = folder_name_on_disk($asked);
     $target = $folder . DIRECTORY_SEPARATOR . $name;
     // A file or symbolic link of that name is in the way as much as a folder (and is a 409 in the Node route too).
     // So is one that differs in case only: it would be one with this on Windows and in a backup. The custom shapes are found
@@ -2136,7 +2137,7 @@ function handle_save(string $root, string $folder): void
     // The same for a design whose name holds a wide space from before those counted as spaces: it is opened under
     // that name and saved back under the name written today, checked against the revision of the one opened.
     $nameOnDisk = existing_project_file_name($requestedFileName);
-    $savedBefore = preg_match('/\.skf$/i', trim($requestedFileName)) === 1
+    $savedBefore = preg_match('/\.skf$/iD', trim($requestedFileName)) === 1
         || ($nameOnDisk === $requestedFileName && $nameOnDisk !== $fileName);
     // "Box.LYL" is saved back as "Box.lyl". A file system that ignores case finds the same file under both names: then
     // it is written over like any other, with one lock, and nothing is removed afterwards - that would be the design
@@ -2256,7 +2257,7 @@ function handle_save(string $root, string $folder): void
 /** The name an export is written under: a clean stem and one of the known extensions, or null. */
 function export_file_name(string $requested): ?string
 {
-    if (preg_match('/\.([a-z0-9]+)$/i', $requested, $match) !== 1) {
+    if (preg_match('/\.([a-z0-9]+)$/iD', $requested, $match) !== 1) {
         return null;
     }
     $extension = strtolower($match[1]);
