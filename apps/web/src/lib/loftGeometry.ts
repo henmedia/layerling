@@ -445,6 +445,7 @@ export function loftMeasures(shape: LoftShapeFields): LoftMeasures {
 export function loftMiddleRange(middles: readonly Pick<LoftMiddle, "at">[], index: number) {
   const min = (middles[index - 1]?.at ?? 0) + MIN_LOFT_GAP;
   const max = (middles[index + 1]?.at ?? 1) - MIN_LOFT_GAP;
+  if (min > max && middles[index]) return { min: middles[index].at, max: middles[index].at };
   return { min, max: Math.max(min, max) };
 }
 

@@ -6071,8 +6071,8 @@ function getShapePropertiesWithAppLimits(
           // A section moves between its neighbours, as a bin's dividers do: at the height of another one, one of the two was
           // dropped, and past it the rows went on with the other one.
           const range = loftMiddleRange(middles, index);
-          const lowest = index > 0 ? Math.floor((effB + range.min * transH) * 100) / 100 : Math.round((effB + 0.1) * 100) / 100;
-          const highest = index < middles.length - 1 ? Math.ceil((effB + range.max * transH) * 100) / 100 : Math.max(effB + 0.2, Math.round((effB + transH - 0.1) * 100) / 100);
+          const lowest = Math.floor((effB + range.min * transH) * 100) / 100;
+          const highest = Math.ceil((effB + range.max * transH) * 100) / 100;
           return [{ id: "loftSectionHeight", target: `section ${index}`, label: t("prop.loftSectionHeight"), value: Math.round((effB + middle.at * transH) * 100) / 100, min: lowest, max: Math.max(lowest, highest), step: 0.5, hint: t("loft.sectionHeightHint"), onChange: (value: number) => setMiddle({ at: clamp((value - effB) / transH, range.min, range.max) }) }];
         })(),
         { id: "loftSectionWidth", target: `section ${index}`, label: t("prop.loftSectionWidth"), value: middle.width, min: MIN_LOFT_SIZE, max: 300, onChange: (value) => setMiddle({ width: value }) },
