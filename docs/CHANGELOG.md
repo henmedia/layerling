@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.215.0
+
 ### If you run your own server: please read
 
 - **Users who sign in with a name that has umlauts, other scripts or characters such as `+` may see an empty start page at first.** This concerns only servers with `LAYERLING_USER_HEADER`. Their designs are not lost: they lie in the folder with the earlier short name under `.users/`. At such a user's first sign-in the server writes one line to its log that names the old and the new folder. Check whom the old folder belongs to, remove the empty new one and rename the old one to the new name, or move the designs into the new one. Plain names and plain e-mail addresses keep their folder. `LAYERLING_TEACHERS` now compares the full login name, so write it there exactly as it is sent. The README has the details.
