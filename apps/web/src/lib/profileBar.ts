@@ -25,6 +25,8 @@ import type { ShapeCustomization, WorkplaneShape } from "@/types/layerling";
  */
 export const PROFILE_BAR_TYPES = ["i", "t", "u", "c", "z", "l", "omega", "slotted", "insert"] as const;
 export type ProfileBarType = (typeof PROFILE_BAR_TYPES)[number];
+/** The types with a measure in profileBarSlot: the slot, the hat of the omega, the lips of the C purlin. */
+export const PROFILE_BAR_SLOT_TYPES: ReadonlySet<ProfileBarType> = new Set(["slotted", "omega", "c"]);
 
 export const DEFAULT_PROFILE_BAR_TYPE: ProfileBarType = "i";
 export const DEFAULT_PROFILE_BAR_SIZE = 20;

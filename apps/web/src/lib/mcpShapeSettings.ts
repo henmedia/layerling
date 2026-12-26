@@ -1,5 +1,5 @@
 import { corrugatedTypePatch, heldCorrugatedMeasures, normalizeCorrugatedType } from "@/lib/corrugatedSheet";
-import { normalizeProfileBarType, profileBarClearancePatch, profileBarStartFields, profileBarStartSize, profileBarTypePatch } from "@/lib/profileBar";
+import { normalizeProfileBarType, PROFILE_BAR_SLOT_TYPES, profileBarClearancePatch, profileBarStartFields, profileBarStartSize, profileBarTypePatch } from "@/lib/profileBar";
 import { arrowStylePatch } from "@/lib/arrowShape";
 import type { ThreadProfile, WorkplaneShape } from "@/types/layerling";
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
@@ -1142,9 +1142,21 @@ export function mcpCorrugatedPatch(target: WorkplaneShape, patch: Partial<Workpl
  * and another clearance changes a solid insert's size (Discussion #3039).
  */
 export function mcpProfileBarTypeChange(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
-  const change = profileBarChange(target, patch);
-  // One cell is the field left out, as everywhere else: a false would pass for a setting of its own.
-  return patch.profileBarDouble === undefined ? change : { ...change, profileBarDouble: patch.profileBarDouble || undefined };
+  if (target.cadBrep || target.groupedShapes?.length || (target.importedMesh && !target.parametricSource)) return {};
+  const type = patch.profileBarType === undefined ? normalizeProfileBarType(target.profileBarType) : normalizeProfileBarType(patch.profileBarType);
+  const change: Partial<WorkplaneShape> = { ...profileBarChange(target, patch) };
+  // One cell is the field left out, as everywhere else: a false would pass for a setting of its own;
+  // fields a type does not have (double/bore off slotted, slot off slotted/omega/c) are cleared too.
+  if (type === "slotted") {
+    if (patch.profileBarDouble !== undefined) change.profileBarDouble = patch.profileBarDouble || undefined;
+  } else {
+    if ("profileBarDouble" in change || patch.profileBarDouble !== undefined || target.profileBarDouble !== undefined) change.profileBarDouble = undefined;
+    if ("profileBarBore" in change || patch.profileBarBore !== undefined || target.profileBarBore !== undefined) change.profileBarBore = undefined;
+  }
+  if (!PROFILE_BAR_SLOT_TYPES.has(type) && ("profileBarSlot" in change || patch.profileBarSlot !== undefined || target.profileBarSlot !== undefined)) {
+    change.profileBarSlot = undefined;
+  }
+  return change;
 }
 
 function profileBarChange(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
