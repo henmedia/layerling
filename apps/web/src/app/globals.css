@@ -19056,8 +19056,10 @@ html[data-theme="dark"] .theme-check {
   position: absolute;
   /* Docked just right of the view cube, below the floating status message,
      which shares this corner. OBJECT_LIST_PANEL in ObjectListPanel.tsx knows
-     this spot, to dock the panel when it is dropped near it. */
-  top: 64px;
+     this spot, to dock the panel when it is dropped near it, and updates
+     --editor-status-clearance when a multi-line message grows taller. */
+  --outliner-dock-top: max(64px, var(--editor-status-clearance, 0px));
+  top: var(--outliner-dock-top);
   left: 104px;
   z-index: 10;
   display: flex;
@@ -19067,7 +19069,7 @@ html[data-theme="dark"] .theme-check {
   min-width: min(240px, calc(100vw - 120px));
   max-width: min(600px, calc(100vw - 120px));
   resize: horizontal;
-  max-height: calc(100% - 96px);
+  max-height: calc(100% - var(--outliner-dock-top) - 32px);
   background: rgba(254, 253, 252, 0.96);
   backdrop-filter: blur(12px);
   border: 1px solid #ede6da;
