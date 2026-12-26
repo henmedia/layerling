@@ -1643,8 +1643,8 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
   const bodyVolume = cad.getVolume(solid);
   // A closed side lies a wall further out, an open one where the body's own was: anything else is no wall round it.
   // A slanting or turned opening cuts into the sides next to it, which then reach less far out, but never less than the body.
-  const reachesOut = (result: ShapeHandle, flat: boolean, open: readonly ShellSide[], normals: Array<{ x: number; y: number; z: number }>) => {
-    const now = cad.getBoundingBox(result, false);
+  const reachesOut = (result: ShapeHandle, flat: boolean, open: readonly ShellSide[], normals: Array<{ x: number; y: number; z: number }>, knownBounds?: BoundingBox) => {
+    const now = knownBounds ?? cad.getBoundingBox(result, false);
     const slack = Math.max(1e-3, thickness * 1e-3);
     return SHELL_SIDES.every((side) => {
       const { axis, sign } = SIDE_AXES[side];
@@ -1682,14 +1682,15 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
     const openNormals = openSides.flatMap(([side, sideFaces]) => sideFaces.map((face) => ({ side, normal: orientedFaceNormal(cad, face, cad.getSurfaceCenterOfMass(face)) })));
     const flat = openNormals.every(({ side, normal }) => normal[SIDE_AXES[side].axis] * SIDE_AXES[side].sign > 0.999);
     // One closed body, its volume what was asked for: a pocket in an open side would leave its lining loose inside.
-    const checked = (result: ShapeHandle, wallVolume: number | null): ShapeHandle | null => {
+    const checked = (result: ShapeHandle, wallVolume: number | null, knownBounds?: BoundingBox): ShapeHandle | null => {
       const solids = cad.isSolid(result) ? [cad.copy(result)] : cad.getSubShapes(result, "solid");
       let keep: ShapeHandle | null = null;
       try {
         const [wall] = solids;
         const volume = solids.length === 1 ? cad.getVolume(wall) : 0;
-        const good = solids.length === 1 && shapeIsValid(cad, wall) && volume > 0 && reachesOut(wall, flat, openSides.map(([side]) => side), flat ? [] : openNormals.map(({ normal }) => normal))
-          && (wallVolume === null || Math.abs(volume - wallVolume) <= (bodyVolume + wallVolume) * 1e-5);
+        const good = solids.length === 1 && shapeIsValid(cad, wall) && volume > 0
+          && (wallVolume === null || Math.abs(volume - wallVolume) <= (bodyVolume + wallVolume) * 1e-5)
+          && reachesOut(wall, flat, openSides.map(([side]) => side), flat ? [] : openNormals.map(({ normal }) => normal), knownBounds);
         if (good) keep = wall;
         return keep;
       } finally {
@@ -1714,19 +1715,26 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
     for (const join of joins) {
       if (flat) {
         const wall = attempt((own) => {
-          let grown = grownBody?.() ?? checkedOffset(cad, target, thickness, false, [join], [1e-6, 1e-3]);
-          if (!grown && target === solid) {
+          const custom = grownBody?.() ?? null;
+          let measured = custom !== null
+            ? { solid: custom, bounds: null as BoundingBox | null, volume: null as number | null }
+            : checkedOffsetMeasured(cad, target, thickness, false, [join], [1e-6, 1e-3], undefined, undefined, target === solid ? { volume: bodyVolume, bounds: box } : undefined);
+          if (!measured && target === solid) {
             // Parts grouped into one body keep seams across their flat faces, which sharp corners cannot run over. A body
             // without any is not grown a second time: on a smooth head that alone took ten seconds and more.
             const joined = own(cad.unifySameDomain(solid));
             const joinedFaces = cad.getSubShapes(joined, "face");
             const seams = joinedFaces.length < faces.length;
             releaseAll(cad, joinedFaces);
-            if (seams) grown = checkedOffset(cad, joined, thickness, false, [join], [1e-6, 1e-3]);
+            if (seams) measured = checkedOffsetMeasured(cad, joined, thickness, false, [join], [1e-6, 1e-3]);
           }
-          if (!grown) return null;
-          own(grown);
-          const reach = cad.getBoundingBox(grown, false);
+          if (!measured) return null;
+          const grown = own(measured.solid);
+          if (open.length === 0) {
+            const roomVolume = measured.volume ?? cad.getVolume(grown);
+            return checked(own(cad.cut(grown, target)), roomVolume - bodyVolume, measured.bounds ?? undefined);
+          }
+          const reach = measured.bounds ?? cad.getBoundingBox(grown, { precise: false });
           const low = { x: reach.xmin - 1, y: reach.ymin - 1, z: reach.zmin - 1 };
           const high = { x: reach.xmax + 1, y: reach.ymax + 1, z: reach.zmax + 1 };
           for (const [side] of openSides) {
@@ -1734,9 +1742,7 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
             if (sign > 0) high[axis] = box[`${axis}max`];
             else low[axis] = box[`${axis}min`];
           }
-          const room = open.length > 0
-            ? own(cad.common(grown, own(cad.translate(own(cad.makeBox(high.x - low.x, high.y - low.y, high.z - low.z)), low.x, low.y, low.z))))
-            : grown;
+          const room = own(cad.common(grown, own(cad.translate(own(cad.makeBox(high.x - low.x, high.y - low.y, high.z - low.z)), low.x, low.y, low.z))));
           return checked(own(cad.cut(room, target)), cad.getVolume(room) - bodyVolume);
         });
         if (wall) return wall;
@@ -1836,11 +1842,25 @@ export function offsetPartsJoined(cad: OcctKernel, whole: ShapeHandle, parts: Sh
  * body where an offset can be; null when none is. Hollowing cuts its cavity with the same (#1521).
  */
 function checkedOffset(cad: OcctKernel, solid: ShapeHandle, distance: number, shrink: boolean, joinTypes: Array<JoinType.Arc | JoinType.Intersection>, tolerances: number[], sharpenedOf?: () => ShapeHandle | null, retryBudgetMs?: number) {
-  const baseVolume = cad.getVolume(solid);
-  const baseBounds = cad.getBoundingBox(solid, false);
+  return checkedOffsetMeasured(cad, solid, distance, shrink, joinTypes, tolerances, sharpenedOf, retryBudgetMs)?.solid ?? null;
+}
+
+function checkedOffsetMeasured(
+  cad: OcctKernel,
+  solid: ShapeHandle,
+  distance: number,
+  shrink: boolean,
+  joinTypes: Array<JoinType.Arc | JoinType.Intersection>,
+  tolerances: number[],
+  sharpenedOf?: () => ShapeHandle | null,
+  retryBudgetMs?: number,
+  knownBase?: { volume: number; bounds: BoundingBox },
+): { solid: ShapeHandle; bounds: BoundingBox | null; volume: number | null } | null {
+  const baseVolume = knownBase ? knownBase.volume : cad.getVolume(solid);
+  const baseBounds = knownBase ? knownBase.bounds : cad.getBoundingBox(solid, false);
   const retryDeadline = retryBudgetMs !== undefined ? performance.now() + retryBudgetMs : Infinity;
   let tried = 0;
-  const attempt = (body: ShapeHandle) => {
+  const attempt = (body: ShapeHandle): { solid: ShapeHandle; bounds: BoundingBox; volume: number } | null => {
     for (const joinType of joinTypes) {
       for (const tolerance of tolerances) {
         if (tried > 0 && performance.now() > retryDeadline) return null;
@@ -1849,11 +1869,14 @@ function checkedOffset(cad: OcctKernel, solid: ShapeHandle, distance: number, sh
         let handedOn = false;
         try {
           result = cavityFromOffset(cad, cad.offset(body, shrink ? -distance : distance, tolerance, joinType));
-          const volume = isClosedSolid(cad, result) && reachesOffsetBounds(cad.getBoundingBox(result, false), baseBounds, distance, shrink) ? cad.getVolume(result) : 0;
-          if (volume > 0 && (shrink ? volume < baseVolume * (1 - 1e-6) : volume > baseVolume * (1 + 1e-6))) {
-            handedOn = true;
-            return result;
-          }
+          if (!isClosedSolid(cad, result)) continue;
+          if (!shrink && !reachesOffsetBounds(cad.getBoundingBox(result, { precise: false }), baseBounds, distance, false)) continue;
+          const volume = cad.getVolume(result);
+          if (!(volume > 0 && (shrink ? volume < baseVolume * (1 - 1e-6) : volume > baseVolume * (1 + 1e-6)))) continue;
+          const bounds = cad.getBoundingBox(result, false);
+          if (!reachesOffsetBounds(bounds, baseBounds, distance, shrink)) continue;
+          handedOn = true;
+          return { solid: result, bounds, volume };
         } catch (error) {
           if (mustSurface(error)) throw error;
         } finally {
@@ -1866,7 +1889,7 @@ function checkedOffset(cad: OcctKernel, solid: ShapeHandle, distance: number, sh
   const direct = attempt(solid);
   if (direct) return direct;
   const sphereOffset = offsetExactSphere(cad, solid, baseBounds, baseVolume, distance, shrink);
-  if (sphereOffset !== null) return sphereOffset;
+  if (sphereOffset !== null) return { solid: sphereOffset, bounds: null, volume: null };
   if (shrink) {
     // Rounded outside edges no wider than the distance shrink to nothing, and the kernel cannot
     // take them away on its own (#1521: a box rounded by 1 mm shrunk by 2). Shrunk that far, a
