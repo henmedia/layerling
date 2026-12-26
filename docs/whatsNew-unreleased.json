@@ -103,5 +103,20 @@
     "guide": {
       "section": "skadis"
     }
+  },
+  {
+    "title": {
+      "en": "Profile bar: close the slots, and 20 × 40 mm",
+      "de": "Profilstab: Nuten schließen, und 20 × 40 mm",
+      "da": "Profilstang: luk noterne, og 20 × 40 mm"
+    },
+    "body": {
+      "en": "The Profile bar has a new section, the Slot insert: it slides into the slot of the slotted extrusion and closes it flush with the outside. Pick 20, 30 or 40 mm, and set the clearance if it should move more easily.\n\nThe slotted extrusion now also comes as 20 × 40 mm, with two slots on each long side.",
+      "de": "Der Profilstab hat ein neues Profil, den Nuteinsatz: Er gleitet in die Nut des Nutprofils und schließt sie außen bündig. Wähle 20, 30 oder 40 mm und stelle das Spiel ein, wenn er leichter gleiten soll.\n\nDas Nutprofil gibt es jetzt auch mit 20 × 40 mm, mit zwei Nuten an jeder langen Seite.",
+      "da": "Profilstangen har fået en ny profil, notindsatsen: den glider ind i noten på notprofilen og lukker den plant med ydersiden. Vælg 20, 30 eller 40 mm, og indstil frirummet, hvis den skal glide lettere.\n\nNotprofilen fås nu også i 20 × 40 mm med to noter på hver lang side."
+    },
+    "guide": {
+      "section": "profileBar"
+    }
   }
 ]

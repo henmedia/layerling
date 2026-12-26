@@ -26,6 +26,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **AI bridge: a ruler or a reference image can no longer be made a hole:** It cuts nothing, and its scale or picture disappeared. `layerling_create_shape` and `layerling_update_object` now say so instead. `hole: false` still turns back one that already is a hole.
 
+- **Profile bar: a slot insert, and the slotted extrusion of 20 × 40 mm (Discussion #3039, @plazmabokor):** Two additions to the **Profile bar** under Basic shapes. **Slot insert** is a new section that slides into the slot of the slotted extrusion from the end and closes it flush with the outside. You pick 20, 30 or 40 mm and it takes its measures from that profile, less a clearance on every side (0.2 mm, or your printer's play); change the clearance and its size follows. It lies on its wide side and prints without supports. The slotted extrusion now also comes as **20 × 40 mm**: two slots on each long side, one on each short side, two bores and a hollow between them. A bar you stretched to 20 × 40 mm yourself stays as it was. Both are exact bodies, and both can be made over MCP.
+
 ## 1.215.0
 
 ### If you run your own server: please read
