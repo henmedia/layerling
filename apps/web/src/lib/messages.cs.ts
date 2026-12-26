@@ -2126,7 +2126,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "guide.workplane.grid": "V nastavení pracovní plochy (ozubené kolo) můžete mřížku úplně skrýt.",
   "guide.group.shapes": "Modelování pomocí tvarů",
   "guide.shapes.add": "Otevřete Tvary na pásu nástrojů a přetáhněte na podložku kvádr, válec, kouli, ozubené kolo, text nebo střechu.",
-  "guide.shapes.text": "Text je samostatný tvar. Zvolte písmo, i vlastní, zakřivení po oblouku a ve Výplni obrys, siluetu nebo rozšířenou vrstvu. „Vytvořit vrstvy“ vytvoří jmenovku pro vícebarevný tisk. Štítek se symbolem v knihovně obdobně pracuje se SVG.",
+  "guide.shapes.text": "Text je samostatný tvar. Zvolte písmo, i vlastní, zakřivení po oblouku a ve Výplni obrys, siluetu nebo rozšířenou vrstvu. „Vytvořit vrstvy“ vytvoří jmenovku pro vícebarevný tisk. Štítek se symbolem v knihovně obdobně pracuje se SVG, PNG nebo JPG.",
   "guide.shapes.stencilBridges": "Můstky šablony (tlačítko na pásu, pravé tlačítko nebo Ctrl+K): vyberte desku s textem prořezaným skrz. Střed písmen jako o, a a b dostane můstky k desce; nastavte jejich šířku, počet a výšku.",
   "guide.shapes.inspector": "Panel vlastností vpravo obsahuje přesné hodnoty: šířku, hloubku, výšku, polohu, otáčení a barvu. Čísla můžete zadávat místo tažení. Kliknutím na roh tvaru otevřete šířku a hloubku současně. Natočené těleso ukazuje pod výběrem úhly kolem X, Y a Z; lze je zadat v kartě Otáčení.",
   "guide.shapes.wrap": "Ploché SVG nebo text lze v nastavení pomocí „Obtočit kolem válce“ umístit na stěnu válce jako reliéf či rytinu a potom na něm vystředit.",
