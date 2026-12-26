@@ -18550,7 +18550,7 @@ export function LayerlingEditor({
         selectedIdsRef.current,
         t("status.honeycombConverted", { count: replacements.size }),
       );
-    })();
+    })().catch(() => undefined);
   }, [commitShapes, historyViewState, shapes]);
 
   // A resized group with a thread in it is cut again from its parts (Discussion #1066), so a tapped hole stays round and
@@ -18613,7 +18613,7 @@ export function LayerlingEditor({
       }
       replacements.forEach((shape) => tried.set(shape.id, recutKey(shape)));
       commitShapes(shapesRef.current.map((shape) => replacements.get(shape.id) ?? shape), selectedIdsRef.current, undefined, undefined, true);
-    })();
+    })().catch(() => undefined);
   }, [commitShapes, historyViewState, projectInteractionActive, shapes, threadRecutRound]);
 
   const centerSelectionOnWorkplane = useCallback(() => {
