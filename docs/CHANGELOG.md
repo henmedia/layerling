@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Nordic Hook, Box and Cup: a snap lock that should hold better in PLA (Discussion #2921, mdw1416; PR #3083 by @marcus040473):** Printed in PLA, a firm push from below still freed the hook. The two legs of the springy tongue are now up to 4.2 mm wide instead of 3.2 mm and a little thicker at the root, by calculation about 45 % stiffer, while they bend with the same strain of about 1 %. It has not been printed yet. The plate stays 4 mm thick; the back of a cup can get up to 2 mm wider. On a hook less than about 15 mm wide the legs end at its sides, so it gains less. The fingernail needs a little more force as well. Saved designs with the lock get the new tongue when they are opened.
+
 - **Pattern: the window shows how large the whole pattern gets (Discussion #3073, uninteressant2026):** Above the buttons of the Pattern window you now read how wide (X), long (Y) and high (Z) the whole pattern gets, the original included, in the unit of your workspace. It follows every change in a row, a grid and a circle, so you see before creating it whether the pattern fits where it should go.
 
 - **Hole colour: grey, the colour of the body, or one of your own (Discussion #3074, @uninteressant2026):** Holes that are not grouped yet were always drawn grey. **Hole color** under Settings → Appearance, below **Hole opacity**, now also draws each hole in the colour it has as a solid, or all of them in one colour you choose. Coloured holes always have a dark line round them, so that they do not pass for see-through bodies, and **Show holes more clearly** then only makes them denser. Grey stays the default, and only the view changes, not the bodies or what is exported.

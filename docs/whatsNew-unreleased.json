@@ -88,5 +88,20 @@
     "guide": {
       "section": "selectionProperties"
     }
+  },
+  {
+    "title": {
+      "en": "Nordic Hook, Box and Cup: a stronger snap lock",
+      "de": "Nordic Hook, Box und Cup rasten fester ein",
+      "da": "Nordic Hook, Box og Cup: en stærkere kliklås"
+    },
+    "body": {
+      "en": "The springy tongue of the snap lock now has wider legs and is about 45 % stiffer by calculation. So it should also hold in PLA when something pushes from below. Designs you saved with it get the new tongue when you open them. It has not been printed yet.",
+      "de": "Die federnde Zunge von „Einrasten“ hat jetzt breitere Schenkel und ist rechnerisch rund 45 % steifer. So sollte sie auch in PLA halten, wenn etwas von unten drückt. Gespeicherte Entwürfe damit bekommen beim Öffnen die neue Zunge. Probegedruckt ist sie noch nicht.",
+      "da": "Den fjedrende tunge i \"Kliklås\" har nu bredere ben og er efter beregning omkring 45 % stivere. Så den bør også holde i PLA, når noget trykker nedefra. Gemte designs med den får den nye tunge, når du åbner dem. Den er endnu ikke prøveprintet."
+    },
+    "guide": {
+      "section": "skadis"
+    }
   }
 ]
