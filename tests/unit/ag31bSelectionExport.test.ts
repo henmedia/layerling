@@ -26,8 +26,8 @@ describe("selection export (Antigravity round 31, 37)", () => {
   });
 
   it("the drawing takes its holes from the export source, not unmoved from the scene", () => {
-    expect(editor).toContain("await buildDrawing(source, source.shapes, title, info, printPaper)");
-    expect(editor).toContain("await buildDrawing(source, source.shapes, projectName, { dimensions: [] })");
+    expect(editor).toContain("await buildDrawing(source, source.shapes, title, info, printPaper, format === \"pdf\")");
+    expect(editor).toContain("await buildDrawing(source, source.shapes, projectName, { dimensions: [] }, \"A4\", false)");
   });
 
   it("a loose hole is taken along only where its footprint reaches a selected solid", () => {
