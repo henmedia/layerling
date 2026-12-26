@@ -31671,6 +31671,8 @@ export function LayerlingEditor({
   const leaveRunRef = useRef(0);
   const leaveTimerRef = useRef<number | null>(null);
   const leaveByBackRef = useRef(false);
+  /** The latest way out. The first one's time limit holds for it too: pressed again and again, Home still leaves then. */
+  const leaveNowRef = useRef(() => {});
   useEffect(() => {
     if (editorOpen) return;
     leaveRunRef.current += 1;
@@ -31691,10 +31693,6 @@ export function LayerlingEditor({
     if (!onHome) return;
     const run = ++leaveRunRef.current;
     const byBack = leaveByBackRef.current;
-    if (leaveTimerRef.current !== null) {
-      window.clearTimeout(leaveTimerRef.current);
-      leaveTimerRef.current = null;
-    }
     let left = false;
     const leave = () => {
       if (left || editorClosedRef.current || leaveRunRef.current !== run) return;
@@ -31708,7 +31706,11 @@ export function LayerlingEditor({
       const sketchItems = sketchActiveRef.current && sketchHasWork(sketchHistoryRef.current[sketchHistoryIndexRef.current]) ? 1 : 0;
       onHome({ itemCount: shapesRef.current.length + notesRef.current.length + sketchItems, ...(byBack ? { byBack: true } : {}) });
     };
-    leaveTimerRef.current = window.setTimeout(leave, LEAVE_SNAPSHOT_DEADLINE_MS);
+    leaveNowRef.current = leave;
+    leaveTimerRef.current ??= window.setTimeout(() => {
+      leaveTimerRef.current = null;
+      leaveNowRef.current();
+    }, LEAVE_SNAPSHOT_DEADLINE_MS);
     // Der Entwurf auf dem Server wartet sonst auf den Fuenf-Sekunden-Takt. Wer
     // die Arbeitsflaeche verlaesst, ist fertig - dann soll er hochgeladen
     // werden, nicht gleich. Der Editor bleibt dabei im Baum stehen, also
@@ -31724,6 +31726,23 @@ export function LayerlingEditor({
     void flushProjectSnapshot({ evenIfUnchanged: true }).finally(leave);
   }, [flushProjectSnapshot, onHome, saveProjectShapesNow]);
 
+  /** Whether the main button or a finger is down, over a slider for one: the focus alone does not tell, it stays afterwards. */
+  const pointerPressedRef = useRef(false);
+  useEffect(() => {
+    // A release outside the window is not heard; the next move shows that no button is down.
+    const look = (event: PointerEvent) => { pointerPressedRef.current = (event.buttons & 1) === 1; };
+    const released = () => { pointerPressedRef.current = false; };
+    const looks = ["pointerdown", "pointermove", "pointerup"] as const;
+    looks.forEach((kind) => window.addEventListener(kind, look, true));
+    window.addEventListener("pointercancel", released, true);
+    window.addEventListener("blur", released);
+    return () => {
+      looks.forEach((kind) => window.removeEventListener(kind, look, true));
+      window.removeEventListener("pointercancel", released, true);
+      window.removeEventListener("blur", released);
+    };
+  }, []);
+
   // Home is off while a sketch is open, and out of reach in the middle of a drag: Back stays here then too.
   useLayoutEffect(() => {
     if (!leaveRef) return;
@@ -31737,8 +31756,9 @@ export function LayerlingEditor({
       if (vaseBeingDragged()) return "stay";
       if (!afterBlur) {
         const active = document.activeElement;
-        // A click on Home takes a value being typed out of its field first; a range slider is kept alone so a live drag is not ended.
-        if (active instanceof HTMLElement && isTypingTarget(active) && !(active instanceof HTMLInputElement && active.type === "range")) {
+        // A click on Home takes a value being typed out of its field first; a slider being dragged is left alone.
+        if (active instanceof HTMLElement && isTypingTarget(active)) {
+          if (active instanceof HTMLInputElement && active.type === "range" && pointerPressedRef.current) return "stay";
           active.blur();
           return "blur";
         }

@@ -337,6 +337,29 @@ describe("takeSharedProjectIntoBrowser when working copy is deleted meanwhile (g
     expect(await storedCopy(local[0].id)).toBe("a20 [] []");
   });
 
+  it("deleted without a mark by a tab of an older version, right after it was stored: the file goes only once a copy is here", async () => {
+    const id = await openedOnce();
+    const { stored } = seen;
+    const set = stored.set.bind(stored);
+    stored.set = (key, record) => {
+      if (key !== id) return set(key, record);
+      stored.delete(id);
+      removeDesignStorage([id]);
+      localStorage.setItem("layerling.projects", JSON.stringify(designs().filter((design) => design.id !== id)));
+      return stored;
+    };
+    try {
+      await clickTakeIntoBrowser();
+      await until(() => server.bytes.length === 0, "the server file removed");
+      await finish();
+      const local = designs().filter((design) => !design.sharedProject && stored.has(design.id));
+      expect(local).toHaveLength(1);
+      expect([await storedCopy(local[0].id), readDesignDescription(local[0].id)]).toEqual(["a20 [] []", "coaster"]);
+    } finally {
+      stored.set = set;
+    }
+  });
+
   it("deleted before save and browser refuses storage: leaves nothing behind and keeps the server file", async () => {
     const id = await openedOnce();
     server.hold = () => { deleteElsewhere(id); seen.refuses = true; };
@@ -422,6 +445,26 @@ describe("repeated Back/Forward leave race (gp35r-E cross-read)", () => {
   });
 });
 
+describe("Home pressed again and again (gp35r-E cross-read)", () => {
+  it("still leaves when the first press is due, although no picture comes", async () => {
+    await openStartPage();
+    await openCard();
+    (window as unknown as { layerlingCaptureCanvasAsync: () => Promise<string> }).layerlingCaptureCanvasAsync = () => new Promise(() => {});
+    for (let press = 0; press < 3; press += 1) {
+      await act(async () => document.querySelector<HTMLButtonElement>(`button[aria-label="${t("editor.homeDashboard")}"]`)?.click());
+      await pass(250);
+    }
+    expect([inEditor(), address()]).toEqual([false, "/"]);
+    // And the next time it takes its own time again, and leaves too.
+    await openCard();
+    await act(async () => document.querySelector<HTMLButtonElement>(`button[aria-label="${t("editor.homeDashboard")}"]`)!.click());
+    await pass(100);
+    expect(inEditor()).toBe(true);
+    await pass(700);
+    expect([inEditor(), address()]).toEqual([false, "/"]);
+  });
+});
+
 describe("Back blur during slider drag and open sketch (gp35r-E cross-read)", () => {
   it("Back while dragging a range slider stays in the design and does not blur the slider", async () => {
     await outside();
@@ -434,6 +477,7 @@ describe("Back blur during slider drag and open sketch (gp35r-E cross-read)", ()
     slider.addEventListener("blur", () => view().onInteractionActiveChange?.(false));
     document.querySelector(".editor-stage")!.appendChild(slider);
     await act(async () => {
+      slider.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, buttons: 1 }));
       slider.focus();
       view().onInteractionActiveChange?.(true);
     });
@@ -444,8 +488,32 @@ describe("Back blur during slider drag and open sketch (gp35r-E cross-read)", ()
     expect([inEditor(), address(), document.activeElement === slider]).toEqual([true, there, true]);
 
     // After pointer release ends the drag, Back leaves normally even while the slider still has focus.
-    await act(async () => view().onInteractionActiveChange?.(false));
+    await act(async () => {
+      slider.dispatchEvent(new MouseEvent("pointerup", { bubbles: true, buttons: 0 }));
+      view().onInteractionActiveChange?.(false);
+    });
     await go(-1, 500);
+    expect([inEditor(), address()]).toEqual([false, "/"]);
+  });
+
+  it.each(["let go", "let go outside the window"])("a slider that only has the focus does not keep Back in the design (%s)", async (how) => {
+    await outside();
+    await openStartPage();
+    await openCard();
+    const slider = document.createElement("input");
+    slider.type = "range";
+    // As in ShapeInspector: the focus alone holds the editor, also when the window gets it back long after the drag.
+    slider.addEventListener("focus", () => view().onInteractionActiveChange?.(true));
+    slider.addEventListener("blur", () => view().onInteractionActiveChange?.(false));
+    document.querySelector(".editor-stage")!.appendChild(slider);
+    await act(async () => {
+      slider.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, buttons: 1 }));
+      if (how === "let go") slider.dispatchEvent(new MouseEvent("pointerup", { bubbles: true, buttons: 0 }));
+      // The window never hears of it; the next move of the mouse has no button down.
+      else document.body.dispatchEvent(new MouseEvent("pointermove", { bubbles: true, buttons: 0 }));
+      slider.focus();
+    });
+    await go(-1, 1500);
     expect([inEditor(), address()]).toEqual([false, "/"]);
   });
 
