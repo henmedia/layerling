@@ -340,6 +340,8 @@ export type ShapedCylinderPlan = {
   opening: Foothold[] | null;
   /** The same two, as far apart as the exact body's splines need them: they bend between their points, so a third will do. */
   woven: { outer: Foothold[]; opening: Foothold[] | null };
+  /** How far the mesh may stay from the true curve over the rims and across the faces, in mm. */
+  chord: number;
   round: boolean;
   /** The bulges as built, up from the top's edge and down from the bottom's; less than asked where the body would get too thin. */
   top: number;
@@ -458,6 +460,20 @@ const plans = remember<ShapedCylinderPlan>(48);
 /** How far a chord may stay from the true curve, in mm; less on a very small body. */
 const chordOf = (width: number, depth: number) => clamp(Math.min(width, depth) / 3000, 0.0015, 0.01);
 
+/** From about this many triangles on the mesh gets coarser, little by little: some tools take 20,000 at the most. */
+const FINE_TRIANGLES = 16_000;
+
+/**
+ * The chords of a mesh that would have `triangles` of them with `fine`: `around` the outline and `across` it, over the rims
+ * and the faces. One body goes over into the next without a jump. Beside the humps of a pushed in side a face bends
+ * most round the outline: there first the rows across give way.
+ */
+function meshChords(fine: number, triangles: number, side: number) {
+  const less = Math.max(1, triangles / FINE_TRIANGLES);
+  const across = Math.min(less ** (1 + clamp(-side / 20, 0, 1)), Math.max(4, less));
+  return { around: (fine * less * less) / across, across: fine * across };
+}
+
 /** The exact body's splines go by points this much further off the straight line between two; the humps of a pushed in side need more of them. */
 const wovenChord = (side: number) => (side < 0 ? 4 : 10);
 
@@ -560,7 +576,18 @@ function bodyOf({ width, depth, topRim, bottomRim, side, widest, fullness, ...as
     const opening: Foothold[] | null = wall === null ? null : outer.map((p) => ({ x: p.x + p.into.x * inset, z: p.z + p.into.z * inset, into: { x: -p.into.x, z: -p.into.z } }));
     return { outer, opening };
   };
-  const { outer, opening } = holds(spots);
+  /** Steeper than this the faces would stand on end where the outline comes near to the middle. */
+  const steepest = shortest * 1.5;
+  // As many rows as the mesh is given below, from the bulges and the rims asked for.
+  const fine = chordOf(width, depth);
+  const loops = wall === null ? 1 : 2;
+  const rows = [[asked.top, topRim], [asked.bottom, bottomRim]].reduce((sum, [wanted, rim]) => {
+    const bulge = clamp(wanted, -steepest, steepest);
+    const turn = Math.PI / 2 + Math.atan(Math.max(0, -2 * bulge) / shortest);
+    return sum + loops * turn * Math.sqrt(Math.max(0, Math.min(rim, ball, under(bulge))) / (8 * fine)) + Math.sqrt(Math.abs(bulge) / (4 * fine));
+  }, loops);
+  const chords = meshChords(fine, 2 * spots.length * rows, side);
+  const { outer, opening } = holds(chords.around > fine ? roundAbout(outline, width + depth, chords.around).map((t) => outline.at(t)) : spots);
   const woven = holds(roundAbout(outline, width + depth, chordOf(width, depth) * wovenChord(side), true).map((t) => outline.at(t)));
   const places = opening ? [...outer, ...opening] : outer;
   /** Whether a dished face keeps its order with a rim of `r`: seen from above none of the strips the mesh lays over it, from the touching balls to the middle or to the opening, folds over. */
@@ -590,9 +617,6 @@ function bodyOf({ width, depth, topRim, bottomRim, side, widest, fullness, ...as
     }
     return low;
   };
-  /** Steeper than this the faces would stand on end where the outline comes near to the middle. */
-  const steepest = shortest * 1.5;
-
   const at = (edge: number, flatter = 1) => {
     // A face that dishes in keeps a floor over the other one.
     const [wantTop, wantBottom] = [asked.top, asked.bottom].map((bulge) => clamp(bulge, -steepest, steepest) * flatter);
@@ -628,7 +652,7 @@ function bodyOf({ width, depth, topRim, bottomRim, side, widest, fullness, ...as
     const reach = [0, 1].map((i) => made.reduce((most, pair, k) => Math.max(most, arcTop(pair[i], places[k].into, rims[i])), wall === null ? faces[i].bulge : -Infinity));
     return { top, bottom, topRim: rims[0], bottomRim: rims[1], up: reach[0], down: reach[1], edge };
   };
-  return { at, outline, outer, opening, woven, wall, limits: { ball, bulge: steepest, wall: wallLimit, dish: (edge: number) => Math.max(0, (edge - Math.min(MIN_THICKNESS, edge * 0.5)) / deep) } };
+  return { at, outline, outer, opening, woven, chord: chords.across, wall, limits: { ball, bulge: steepest, wall: wallLimit, dish: (edge: number) => Math.max(0, (edge - Math.min(MIN_THICKNESS, edge * 0.5)) / deep) } };
 }
 
 /** Where a rising `value` passes 0 between `low`, below it, and `high`: secant steps kept inside the two, a stale end counted for half. */
@@ -710,7 +734,7 @@ function buildPlan(asked: Asked, height: number): ShapedCylinderPlan {
   const made = body.at(edge, flatter);
   const wallHeight = edge + Math.min(0, made.up) + Math.min(0, made.down);
   return {
-    width: asked.width, depth: asked.depth, height, outline: body.outline, outer: body.outer, opening: body.opening, woven: body.woven,
+    width: asked.width, depth: asked.depth, height, outline: body.outline, outer: body.outer, opening: body.opening, woven: body.woven, chord: body.chord,
     round: asked.side === 100 && asked.widest === 50 && asked.fullness === 0,
     top: made.top, bottom: made.bottom, topRim: made.topRim, bottomRim: made.bottomRim,
     foot: made.down, edge: made.down + edge,
@@ -896,7 +920,7 @@ export function createShapedCylinderGeometry(width: number, height: number, dept
     normals.push(ring.nx[i], ring.ny[i], ring.nz[i]);
   };
   const count = plan.outer.length;
-  const chord = chordOf(plan.width, plan.depth);
+  const { chord } = plan;
   /** The strip between two rings; `flip` where the second one lies on the other side of the first as seen from outside. */
   const strip = (a: Ring, b: Ring, flip: boolean) => {
     const apart = (i: number, j: number) => Math.hypot(a.x[i] - b.x[j], a.y[i] - b.y[j], a.z[i] - b.z[j]) > 1e-7;

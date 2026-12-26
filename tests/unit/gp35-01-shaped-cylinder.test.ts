@@ -52,6 +52,34 @@ describe("the rim of a deep dish", () => {
   });
 });
 
+describe("the triangles of a large shaped cylinder", () => {
+  const made = (width: number, depth: number, fields: ShapedCylinderFields) => {
+    const height = shapedHeightForEdge({ width, depth }, fields, width * 0.3);
+    return { plan: shapedCylinderPlan({ width, depth, height }, fields), count: createShapedCylinderGeometry(width, height, depth, fields).getAttribute("position").count / 3 };
+  };
+  const ring = (width: number, share = 0.3): ShapedCylinderFields => ({ shapedTop: width * share, shapedBottomMode: "mirror", shapedTopRim: width * 0.1, shapedBottomRim: width * 0.1, shapedWall: width * 0.15 });
+
+  it("stay under the 20,000 that some tools take, and a small body keeps all of its own", () => {
+    for (const width of [60, 90, 120, 160, 200]) for (const depth of [width, width * 0.6]) expect(made(width, depth, ring(width)).count).toBeLessThan(20_000);
+    expect(made(40, 40, { shapedTop: 4, shapedTopRim: 1.5, shapedBottomRim: 1 }).plan.chord).toBe(0.01);
+  });
+
+  it("get fewer little by little while a slider moves, never at once", () => {
+    const steps = [
+      Array.from({ length: 141 }, (_, i) => made(40 + i, 40 + i, ring(40 + i)).plan),
+      Array.from({ length: 121 }, (_, i) => made(120, 120, ring(120, i / 400)).plan),
+      Array.from({ length: 61 }, (_, i) => made(120, 100, { shapedTop: -25, shapedTopRim: 3, shapedBottomRim: 3, shapedSide: 10 - i }).plan),
+    ];
+    for (const plans of steps) {
+      expect(Math.max(...plans.map(({ chord }) => chord))).toBeGreaterThan(0.012);
+      for (let i = 1; i < plans.length; i += 1) {
+        expect(Math.abs(Math.log(plans[i].chord / plans[i - 1].chord))).toBeLessThan(0.12);
+        expect(Math.abs(plans[i].outer.length - plans[i - 1].outer.length)).toBeLessThanOrEqual(8);
+      }
+    }
+  }, 60_000);
+});
+
 describe("a shaped cylinder under a sketch", () => {
   const asset = shapeDefaultsAsset("shapedCylinder")!;
   const seen = (fields: Partial<WorkplaneShape>) => {
