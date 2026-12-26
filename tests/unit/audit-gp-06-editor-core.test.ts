@@ -62,7 +62,7 @@ describe("audit gp-06: editor core history and guards", () => {
   });
 
   it("uses historyKeyTarget in History View keyboard handling so End jumps to liveIndex", () => {
-    const body = section("if (historyViewIndex !== null) {", 1200);
+    const body = section("if (historyViewIndex !== null) {", 1800);
     expect(body).toContain("historyKeyTarget(event.key, historyViewIndex, Math.max(0, historyRef.current.length - 1), historyIndexRef.current)");
     expect(body).toContain("setHistoryViewIndex(target);");
   });
