@@ -207,6 +207,19 @@ function mcpGroupParts(parts: WorkplaneShape[], left: { parts: number }): Pick<L
   return { ...(inFull < parts.length ? { childrenInBrief: parts.length - inFull } : {}), children };
 }
 
+/** A surface texture as the AI reads it: settings without raw pixel data or letter outlines, matching texture_surface. */
+function mcpSurfaceTextureSummary(shape: WorkplaneShape) {
+  const texture = shape.surfaceTexture;
+  if (!texture) return undefined;
+  const { masks, textOutline: _outline, imageOwn, ...rest } = texture;
+  return {
+    ...rest,
+    imageOwn: imageOwn ? { width: imageOwn.width, height: imageOwn.height } : null,
+    masks: masks.length,
+    changeable: Boolean(surfaceTextureEntry(shape)),
+  };
+}
+
 export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary {
   return shapeSummary(shape, { parts: MCP_PARTS_IN_FULL });
 }
@@ -292,8 +305,8 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     ...(shape.frenchCleat ? { frenchCleat: shape.frenchCleat } : {}),
     // The settings only: the pockets' outlines are long and say nothing a caller needs.
     ...(shape.toolInsert ? { toolInsert: { settings: shape.toolInsert.settings, pockets: shape.toolInsert.pockets.rings.length } } : {}),
-    // A surface texture: its settings, the masks as a count, and whether the body under it is kept to change or remove it.
-    ...(shape.surfaceTexture ? { surfaceTexture: { ...shape.surfaceTexture, masks: shape.surfaceTexture.masks.length, changeable: Boolean(surfaceTextureEntry(shape)) } } : {}),
+    // A surface texture: its settings (without raw pixel data or letter outlines), masks as a count, and whether it can still be changed.
+    ...(shape.surfaceTexture ? { surfaceTexture: mcpSurfaceTextureSummary(shape) } : {}),
     ...(shape.surfaceTextureLayers?.length ? { surfaceTextureLayers: shape.surfaceTextureLayers.map((layer) => ({ pattern: layer.pattern, faces: layer.faces.length, ...(layer.region ? { region: layer.region.points.length } : {}) })) } : {}),
     // Paint (paint.ts): how many strokes the body carries and the colours they show.
     ...(shape.paint?.length ? { paint: { strokes: shape.paint.length, colors: paintColors(shape) } } : {}),
