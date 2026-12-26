@@ -18,8 +18,9 @@ export function transformDragItem(entry: WorkplaneShape): TransformDragItem {
   return { id: entry.id, startShape: { ...entry }, startCenter: shapeCenter(entry), startQuaternion: quaternionForShape(entry) };
 }
 
+/** As if they were seen: a size is worked out with the frame of the body, and a hidden one has none. */
 export function companionItems(shapes: readonly WorkplaneShape[], selectedIds: readonly string[]): TransformDragItem[] {
-  return hiddenCompanions(shapes, selectedIds).map(transformDragItem);
+  return hiddenCompanions(shapes, selectedIds).map((shape) => transformDragItem({ ...shape, hidden: false }));
 }
 
 /** Every body a drag moves, hidden ones last. */
