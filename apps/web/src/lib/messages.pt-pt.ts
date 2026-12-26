@@ -3442,6 +3442,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "inspector.pulleyThrustRingHeightHint": "Altura de cada anel nas faces inferior e superior.",
   "inspector.pulleyThrustRingDiameterHint": "Diâmetro exterior do anel dentro dos limites da face.",
   "inspector.gearPairMismatch": "Estas engrenagens não engrenam: módulo {a} e módulo {b}. Define o mesmo módulo para ambas.",
+  "inspector.gearPairHelixMismatch": "Estas engrenagens não engrenam: os dentes estão inclinados no sentido errado ou com ângulos diferentes. Engrenagens helicoidais e de espinha exteriores precisam de ângulos iguais de sinal oposto; uma coroa interior precisa do mesmo ângulo que o pinhão.",
   "inspector.gearPairInternal": "Coroa de dentado interior e pinhão: a distância entre centros deve ser de {distance} para engrenarem. Atualmente, os centros estão separados por {current}.",
   "inspector.gearPairFit": "Um módulo de {module} permitiria que engrenassem nas posições atuais.",
   "inspector.gearPairFitApply": "Ajustar o módulo de ambas",

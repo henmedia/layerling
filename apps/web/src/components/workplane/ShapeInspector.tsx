@@ -17769,7 +17769,7 @@ export function SelectionInspector({
   };
   // One gear stays, the other is fitted to it, so a chain of gears can be fitted one pair at a time (Discussion #1136).
   const wormPoseOff = Boolean(gearPair?.wormPose && (!gearPair.wormPose.horizontal || !gearPair.wormPose.crossAxis || !gearPair.wormPose.midHeight));
-  const gearPairOff = gearPair && (gearPair.distance === null || Math.abs(gearPair.distance - gearPair.current) > 0.005 || wormPoseOff);
+  const gearPairOff = gearPair && gearPair.pairMismatch !== "helix" && (gearPair.distance === null || Math.abs(gearPair.distance - gearPair.current) > 0.005 || wormPoseOff);
   const keepGear = (index: 0 | 1) => {
     if (!onUpdateShapes) return;
     const kept = gearPairKeepPatches(shapes[index], shapes[1 - index]);
@@ -17936,7 +17936,9 @@ export function SelectionInspector({
                 ? t("inspector.gearPairWormHandMismatch")
                 : gearPair.wormMismatch === "diameterFactor"
                   ? t("inspector.gearPairWormFactorMismatch")
-                  : t("inspector.gearPairMismatch", { a: plainNumber(gearPair.modules[0]), b: plainNumber(gearPair.modules[1]) })
+                  : gearPair.pairMismatch === "helix"
+                    ? t("inspector.gearPairHelixMismatch")
+                    : t("inspector.gearPairMismatch", { a: plainNumber(gearPair.modules[0]), b: plainNumber(gearPair.modules[1]) })
             : t(gearPair.internal ? "inspector.gearPairInternal" : "inspector.gearPair", { distance: formatInspectorLength(gearPair.distance, workspace, 2), current: formatInspectorLength(gearPair.current, workspace, 2) })}
           {gearPair.wormPose && !gearPair.wormPose.horizontal ? <> {t("inspector.gearPairWormLayDown")}</> : null}
           {gearPair.wormPose && gearPair.wormPose.horizontal && !gearPair.wormPose.crossAxis ? <> {t("inspector.gearPairWormCrossAxis")}</> : null}

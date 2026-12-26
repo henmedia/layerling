@@ -3459,6 +3459,7 @@ export const MESSAGES_EN = {
   "inspector.pulleyThrustRingHeightHint": "Height of each raised ring on the bottom and top face.",
   "inspector.pulleyThrustRingDiameterHint": "Outer diameter of the thrust ring, within the end face.",
   "inspector.gearPairMismatch": "These gears do not mesh: module {a} and module {b}. Give both the same module.",
+  "inspector.gearPairHelixMismatch": "These gears do not mesh: their teeth slant the wrong way or at different angles. External helical and herringbone gears need equal angles of opposite sign; a ring gear needs the same angle as its pinion.",
   "inspector.gearPairInternal": "Ring gear and pinion: centre distance {distance} for them to mesh. Their centres are {current} apart now.",
   "inspector.gearPairFit": "A module of {module} would let them mesh where they stand now.",
   "inspector.gearPairFitApply": "Fit module of both",

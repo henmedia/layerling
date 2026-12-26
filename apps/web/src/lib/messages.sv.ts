@@ -3531,6 +3531,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "inspector.pulleyThrustRingHeightHint": "Höjd på varje anslagsring på under- och ovansidan.",
   "inspector.pulleyThrustRingDiameterHint": "Ytterdiameter på anslagsringen inom ändytan.",
   "inspector.gearPairMismatch": "Dessa kugghjul passar inte ihop: modul {a} och modul {b}. Ge båda samma modul.",
+  "inspector.gearPairHelixMismatch": "Dessa kugghjul griper inte i varandra: tänderna lutar åt fel håll eller i olika vinklar. Utvändiga sned- och pilkugghjul behöver lika stora vinklar med motsatta tecken; en kuggring behöver samma vinkel som sitt drev.",
   "inspector.gearPairInternal": "Kuggring och drev: centrumavstånd {distance} för att de ska gripa i varandra. Deras centra är {current} från varandra nu.",
   "inspector.gearPairFit": "En modul på {module} skulle få dem att gripa i varandra där de står nu.",
   "inspector.gearPairFitApply": "Anpassa båda till modulen",

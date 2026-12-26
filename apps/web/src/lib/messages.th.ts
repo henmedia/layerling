@@ -3442,6 +3442,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "inspector.pulleyThrustRingHeightHint": "ความสูงของแหวนรองแต่ละด้านทั้งด้านล่างและด้านบน",
   "inspector.pulleyThrustRingDiameterHint": "เส้นผ่านศูนย์กลางภายนอกของแหวนรองภายในขอบหน้าตัด",
   "inspector.gearPairMismatch": "เกียร์เหล่านี้ขบกันไม่ได้: โมดูล {a} กับโมดูล {b} ให้ตั้งโมดูลของทั้งสองตัวให้เท่ากัน",
+  "inspector.gearPairHelixMismatch": "เฟืองคู่นี้ไม่ขบกัน: ฟันเฟืองเอียงผิดทิศทางหรือมีมุมต่างกัน เฟืองเฉียงและเฟืองก้างปลาภายนอกต้องใช้มุมเท่ากันแต่เครื่องหมายตรงข้ามกัน ส่วนเฟืองวงแหวนต้องใช้มุมเดียวกับเฟืองตัวเล็กด้านใน",
   "inspector.gearPairInternal": "เกียร์วงแหวนกับเกียร์ตัวเล็ก: ระยะห่างจุดศูนย์กลาง {distance} จึงจะขบกันพอดี ตอนนี้จุดศูนย์กลางห่างกัน {current}",
   "inspector.gearPairFit": "โมดูล {module} จะทำให้ขบกันได้ตรงตำแหน่งที่วางอยู่ตอนนี้",
   "inspector.gearPairFitApply": "ปรับโมดูลของทั้งสองตัว",

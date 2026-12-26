@@ -3850,6 +3850,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.pulleyThrustRingHeightHint": "Высота каждого упорного кольца на нижнем и верхнем торцах.",
   "inspector.pulleyThrustRingDiameterHint": "Наружный диаметр упорного кольца в пределах торца.",
   "inspector.gearPairMismatch": "Эти шестерни не зацепляются: модуль {a} и модуль {b}. Задайте обеим одинаковый модуль.",
+  "inspector.gearPairHelixMismatch": "Эти шестерни не входят в зацепление: их зубья наклонены не в ту сторону или под разными углами. Внешним косозубым и шевронным шестерням нужны равные углы с противоположными знаками, а внутреннему венцу — тот же угол, что и у его шестерни.",
   "inspector.gearPairInternal": "Зубчатый венец и шестерня: для зацепления нужно межосевое расстояние {distance}. Сейчас между центрами {current}.",
   "inspector.gearPairFit": "С модулем {module} они вошли бы в зацепление там, где стоят сейчас.",
   "inspector.gearPairFitApply": "Подогнать модуль обоих",

@@ -3591,6 +3591,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.pulleyThrustRingHeightHint": "גובה כל טבעת בפנים התחתונים והעליונים.",
   "inspector.pulleyThrustRingDiameterHint": "הקוטר החיצוני של הטבעת בגבולות הפנים.",
   "inspector.gearPairMismatch": "גלגלי השיניים האלה לא משתלבים: מודול {a} ומודול {b}. יש לתת לשניהם אותו מודול.",
+  "inspector.gearPairHelixMismatch": "גלגלי השיניים האלה אינם משתלבים: השיניים שלהם נטויות בכיוון הלא נכון או בזוויות שונות. גלגלים לולייניים ואדרת-דג חיצוניים צריכים זוויות שוות בסימנים הפוכים; גלגל שיניים פנימי צריך את אותה הזווית כמו הגלגל הקטן שלו.",
   "inspector.gearPairInternal": "גלגל שיניים פנימי וגלגל קטן: מרחק מרכזים {distance} כדי שישתלבו. המרכזים שלהם עכשיו במרחק {current}.",
   "inspector.gearPairFit": "מודול של {module} יאפשר להם להשתלב היכן שהם עומדים עכשיו.",
   "inspector.gearPairFitApply": "התאמת המודול של שניהם",

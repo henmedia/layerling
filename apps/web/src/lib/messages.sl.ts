@@ -7677,6 +7677,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.pulleyThrustRingHeightHint": "Višina vsakega obroča na spodnjem in zgornjem čelu.",
   "inspector.pulleyThrustRingDiameterHint": "Zunanji premer obroča znotraj čelne ploskve.",
   "inspector.gearPairMismatch": "Ta zobnika se ne zazobita: modul {a} in modul {b}. Oba naj imata isti modul.",
+  "inspector.gearPairHelixMismatch": "Ta zobnika se ne zazobita: njuni zobje so nagnjeni v napačno smer ali pod različnima kotoma. Zunanja poševna in puščična zobnika potrebujeta enaka kota z nasprotnima predznakoma, notranji zobnik pa enak kot kot njegov pogonski zobnik.",
   "gear.profileInvolute": "Evolventni",
   "gear.profileSimple": "Preprosti",
   "gear.involuteHint": "Delilni krog {pitch}. Zazobi se z vsakim zobnikom z modulom {module}; razmik središč = (zobje + zobje) × modul / 2.",

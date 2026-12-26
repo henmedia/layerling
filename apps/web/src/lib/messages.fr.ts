@@ -3444,6 +3444,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "inspector.pulleyThrustRingHeightHint": "Hauteur de chaque collerette sur les faces inférieure et supérieure.",
   "inspector.pulleyThrustRingDiameterHint": "Diamètre extérieur de la collerette dans la limite de la face.",
   "inspector.gearPairMismatch": "Ces engrenages n'engrènent pas : module {a} et module {b}. Donnez aux deux le même module.",
+  "inspector.gearPairHelixMismatch": "Ces engrenages ne s'engrènent pas : leurs dents sont inclinées dans le mauvais sens ou selon des angles différents. Deux engrenages hélicoïdaux ou à chevrons extérieurs ont besoin d'angles égaux de signes opposés ; une couronne intérieure a besoin du même angle que son pignon.",
   "inspector.gearPairInternal": "Couronne et pignon : entraxe {distance} pour leur engrènement. Leurs centres sont désormais espacés de {current}.",
   "inspector.gearPairFit": "Avec un module de {module}, ils engrèneraient là où ils se trouvent.",
   "inspector.gearPairFitApply": "Ajuster le module des deux",

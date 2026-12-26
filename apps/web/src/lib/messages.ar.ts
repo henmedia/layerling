@@ -3943,6 +3943,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.pulleyThrustRingHeightHint": "ارتفاع كل حلقة ارتكاز على الوجه السفلي والعلوي.",
   "inspector.pulleyThrustRingDiameterHint": "القطر الخارجي لحلقة الارتكاز ضمن حدود الوجه.",
   "inspector.gearPairMismatch": "هذان الترسان لا يتعاشقان: الموديول {a} والموديول {b}. أعطِ كليهما الموديول نفسه.",
+  "inspector.gearPairHelixMismatch": "لا يتعاشق هذان الترسان: زاوية ميل أسنانهما معاكسة أو مختلفة. يحتاج الترسان الحلزونيان أو السهميان الخارجيان إلى زاويتين متساويتين بإشارتين متعاكستين، ويحتاج الترس الداخلي إلى زاوية الترس الصغير نفسها.",
   "inspector.gearPairInternal": "ترس داخلي وترس صغير: المسافة بين المركزين لكي يتعاشقا {distance}. والمسافة بين مركزيهما الآن {current}.",
   "inspector.gearPairFit": "بموديول {module} يتعاشقان حيث يقفان الآن.",
   "inspector.gearPairFitApply": "ضبط موديول الاثنين",

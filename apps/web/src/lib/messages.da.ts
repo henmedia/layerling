@@ -4179,6 +4179,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "inspector.selectionMixedColors": "forskellige",
   "inspector.gearPair": "Tandhjulspar: centerafstand {distance} for at gribe. Deres centre er {current} fra hinanden nu.",
   "inspector.gearPairMismatch": "Disse tandhjul griber ikke: modul {a} og modul {b}. Giv dem begge det samme modul.",
+  "inspector.gearPairHelixMismatch": "Disse tandhjul griber ikke i hinanden: deres tænder hælder forkert eller i forskellige vinkler. Udvendige skrå- og sildebenshjul skal have samme vinkel med modsat fortegn; et ringgear skal have samme vinkel som sit lille tandhjul.",
   "inspector.gearPairInternal": "Ringgear og pinion: centerafstand {distance} for at gribe. Deres centre er {current} fra hinanden nu.",
   "inspector.gearPairFit": "Med modul {module} ville de gribe, hvor de står nu.",
   "inspector.gearPairFitApply": "Tilpas modul for begge",

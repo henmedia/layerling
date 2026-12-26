@@ -3442,6 +3442,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "inspector.pulleyThrustRingHeightHint": "Kummankin tukirenkaan korkeus ala- ja yläpäädyssä.",
   "inspector.pulleyThrustRingDiameterHint": "Tukirenkaan ulkohalkaisija päätypinnan rajoissa.",
   "inspector.gearPairMismatch": "Nämä hammaspyörät eivät kytkeydy: moduuli {a} ja moduuli {b}. Aseta molemmille sama moduuli.",
+  "inspector.gearPairHelixMismatch": "Nämä hammaspyörät eivät kytkeydy: hampaat ovat vinoon väärään suuntaan tai eri kulmassa. Ulkopuoliset vino- ja nuolihammaspyörät tarvitsevat yhtä suuret kulmat vastakkaisilla etumerkeillä; sisähammaspyörä tarvitsee saman kulman kuin pikkupyöränsä.",
   "inspector.gearPairInternal": "Sisähammaspyörä ja pikkupyörä: tarvittava akseliväli kytkeytymiseen on {distance}. Keskipisteiden etäisyys on nyt {current}.",
   "inspector.gearPairFit": "Kun moduuli on {module}, ne kytkeytyvät nykyisillä paikoillaan.",
   "inspector.gearPairFitApply": "Sovita molempien moduuli",

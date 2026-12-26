@@ -3442,6 +3442,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "inspector.pulleyThrustRingHeightHint": "아래·위 끝면 각각의 스러스트 링 높이.",
   "inspector.pulleyThrustRingDiameterHint": "끝면 범위 내의 스러스트 링 외경.",
   "inspector.gearPairMismatch": "이 기어들은 모듈 {a}과(와) 모듈 {b}로 서로 맞물리지 않습니다. 두 기어의 모듈을 같게 맞춰 주세요.",
+  "inspector.gearPairHelixMismatch": "이 두 기어는 맞물리지 않습니다. 이빨의 비틀림 방향이나 각도가 맞지 않습니다. 외접 헬리컬 및 헤링본 기어는 크기가 같고 부호가 반대인 각도가 필요하며, 링 기어는 피니언과 같은 각도가 필요합니다.",
   "inspector.gearPairInternal": "링 기어와 피니언: 맞물리려면 중심 거리가 {distance}여야 합니다. 현재 중심 거리는 {current}입니다.",
   "inspector.gearPairFit": "모듈을 {module}(으)로 맞추면 현재 위치에서 바로 맞물립니다.",
   "inspector.gearPairFitApply": "두 기어 모듈 맞추기",

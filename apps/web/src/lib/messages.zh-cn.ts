@@ -3410,6 +3410,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "inspector.pulleyThrustRingHeightHint": "上下两端面各止推环的高度。",
   "inspector.pulleyThrustRingDiameterHint": "止推环外径，不超过端面范围。",
   "inspector.gearPairMismatch": "这两个齿轮无法啮合：模数 {a} 与模数 {b}。需将两者的模数设为相同值。",
+  "inspector.gearPairHelixMismatch": "这两个齿轮无法啮合：它们的齿斜向不对或螺旋角不同。外啮合斜齿轮和人字齿轮需要大小相等、符号相反的角度；内齿圈需要与小齿轮相同的角度。",
   "inspector.gearPairInternal": "内齿圈与小齿轮：啮合所需的中心距为 {distance}。当前中心距为 {current}。",
   "inspector.gearPairFit": "将模数设为 {module} 可让它们按当前位置啮合。",
   "inspector.gearPairFitApply": "适配两者的模数",

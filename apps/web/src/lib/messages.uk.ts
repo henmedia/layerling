@@ -3839,6 +3839,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.pulleyThrustRingHeightHint": "Висота кожного виступного кільця на нижньому й верхньому торці.",
   "inspector.pulleyThrustRingDiameterHint": "Зовнішній діаметр упорного кільця, у межах торця.",
   "inspector.gearPairMismatch": "Ці шестерні не зачіплюються: модуль {a} і модуль {b}. Задайте обом однаковий модуль.",
+  "inspector.gearPairHelixMismatch": "Ці шестерні не зачіпляються: їхні зубці нахилені в неправильний бік або під різними кутами. Зовнішнім косозубим і шевронним шестерням потрібні рівні кути з протилежними знаками, а кільцевій шестерні — той самий кут, що й у її малої шестерні.",
   "inspector.gearPairInternal": "Шестерня з внутрішніми зубцями й мала шестерня: щоб вони зачепилися, потрібна міжосьова відстань {distance}. Зараз відстань між їхніми центрами {current}.",
   "inspector.gearPairFit": "З модулем {module} вони зачепилися б там, де стоять зараз.",
   "inspector.gearPairFitApply": "Підігнати модуль обох",

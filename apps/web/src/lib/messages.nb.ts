@@ -3442,6 +3442,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "inspector.pulleyThrustRingHeightHint": "Høyde på hver anleggsring på bunn- og toppflaten.",
   "inspector.pulleyThrustRingDiameterHint": "Ytre diameter på anleggsringen innenfor endeflaten.",
   "inspector.gearPairMismatch": "Disse tannhjulene går ikke i inngrep: modul {a} og modul {b}. Gi begge samme modul.",
+  "inspector.gearPairHelixMismatch": "Disse tannhjulene går ikke i inngrep: tennene heller feil vei eller i ulike vinkler. Utvendige skrå- og fiskebeinshjul må ha like vinkler med motsatt fortegn; en tannkrans må ha samme vinkel som pinjongen sin.",
   "inspector.gearPairInternal": "Tannkrans og pinjong: senteravstand {distance} for at de skal gå i inngrep. Avstanden mellom sentrene er nå {current}.",
   "inspector.gearPairFit": "En modul på {module} ville fått dem til å gå i inngrep der de står nå.",
   "inspector.gearPairFitApply": "Tilpass modulen på begge",
