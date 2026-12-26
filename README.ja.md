@@ -124,8 +124,8 @@ layerling を**更新**したいときは、いつでもまったく同じ行を
 手作業でやりたいですか？ PowerShell を開いて、次を実行します：
 
 ```powershell
-cd $env:USERPROFILE\layerling
-npm run dev
+cd -LiteralPath "$env:USERPROFILE\layerling"
+npm.cmd run dev
 ```
 
 それから自分で `http://127.0.0.1:3000/` を開きます。どちらの場合も、そのウィンドウで `Ctrl+C` を押すと止まります。
@@ -165,7 +165,7 @@ docker rm layerling
 docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails --restart unless-stopped ghcr.io/henmedia/layerling:latest
 ```
 
-`docker inspect layerling | grep image.version` で、コンテナーが実際にどのバージョンで動いているかがわかります。サーバーのストレージ用にフォルダーをマウントしていた場合は、同じ `-v` オプションをもう一度付けてください。
+`docker inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' layerling` で、コンテナーが実際にどのバージョンで動いているかがわかります。サーバーのストレージ用にフォルダーをマウントしていた場合は、同じ `-v` オプションをもう一度付けてください。
 
 イメージを自分でビルドするには、同梱の [`Dockerfile`](docker/Dockerfile) と [`compose.yml`](docker/compose.yml) を使います：
 

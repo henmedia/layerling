@@ -125,8 +125,8 @@ Si tu acceso directo lo creó una versión anterior del script, ejecuta la líne
 ¿Prefieres hacerlo a mano? Abre PowerShell y ejecuta:
 
 ```powershell
-cd $env:USERPROFILE\layerling
-npm run dev
+cd -LiteralPath "$env:USERPROFILE\layerling"
+npm.cmd run dev
 ```
 
 y abre tú mismo `http://127.0.0.1:3000/`. En cualquier caso, `Ctrl+C` en esa ventana lo detiene.
@@ -166,7 +166,7 @@ docker rm layerling
 docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails --restart unless-stopped ghcr.io/henmedia/layerling:latest
 ```
 
-`docker inspect layerling | grep image.version` muestra qué versión ejecuta de verdad el contenedor. Si montaste una carpeta para el almacenamiento del servidor, vuelve a añadir la misma opción `-v`.
+`docker inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' layerling` muestra qué versión ejecuta de verdad el contenedor. Si montaste una carpeta para el almacenamiento del servidor, vuelve a añadir la misma opción `-v`.
 
 Si prefieres construir tú la imagen, usa el [`Dockerfile`](docker/Dockerfile) y el [`compose.yml`](docker/compose.yml) incluidos:
 

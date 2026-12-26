@@ -124,8 +124,8 @@ irm https://raw.githubusercontent.com/henmedia/layerling/main/scripts/windows-qu
 تفضّل القيام بذلك يدويًا؟ افتح PowerShell وشغّل:
 
 ```powershell
-cd $env:USERPROFILE\layerling
-npm run dev
+cd -LiteralPath "$env:USERPROFILE\layerling"
+npm.cmd run dev
 ```
 
 ثم افتح `http://127.0.0.1:3000/` بنفسك. و`Ctrl+C` في تلك النافذة يوقفه في الحالتين.
@@ -165,7 +165,7 @@ docker rm layerling
 docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails --restart unless-stopped ghcr.io/henmedia/layerling:latest
 ```
 
-يُظهر `docker inspect layerling | grep image.version` الإصدار الذي تشغّله الحاوية فعلًا. وإذا ربطت مجلدًا لتخزين الخادم، فأضف خيار `-v` نفسه مرة أخرى.
+يُظهر `docker inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' layerling` الإصدار الذي تشغّله الحاوية فعلًا. وإذا ربطت مجلدًا لتخزين الخادم، فأضف خيار `-v` نفسه مرة أخرى.
 
 لبناء الصورة بنفسك بدلًا من ذلك، استخدم الملفين المرفقين [`Dockerfile`](docker/Dockerfile) و[`compose.yml`](docker/compose.yml):
 

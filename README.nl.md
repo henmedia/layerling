@@ -124,8 +124,8 @@ Is je snelkoppeling gemaakt door een oudere versie van het script, voer de regel
 Doe je het liever met de hand? Open PowerShell en voer uit:
 
 ```powershell
-cd $env:USERPROFILE\layerling
-npm run dev
+cd -LiteralPath "$env:USERPROFILE\layerling"
+npm.cmd run dev
 ```
 
 en open daarna zelf `http://127.0.0.1:3000/`. `Ctrl+C` in dat venster stopt het in beide gevallen.
@@ -165,7 +165,7 @@ docker rm layerling
 docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails --restart unless-stopped ghcr.io/henmedia/layerling:latest
 ```
 
-`docker inspect layerling | grep image.version` laat zien welke versie de container echt draait. Heb je een map gekoppeld voor de serveropslag, geef dan dezelfde `-v`-optie opnieuw mee.
+`docker inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' layerling` laat zien welke versie de container echt draait. Heb je een map gekoppeld voor de serveropslag, geef dan dezelfde `-v`-optie opnieuw mee.
 
 Wil je de image liever zelf bouwen, gebruik dan het meegeleverde [`Dockerfile`](docker/Dockerfile) en [`compose.yml`](docker/compose.yml):
 

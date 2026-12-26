@@ -113,8 +113,8 @@ layerling을 **업데이트**하고 싶을 때마다 똑같은 한 줄을 다시
 수동으로 실행하는 편을 선호하신다면 PowerShell을 열고 다음을 실행하세요:
 
 ```powershell
-cd $env:USERPROFILE\layerling
-npm run dev
+cd -LiteralPath "$env:USERPROFILE\layerling"
+npm.cmd run dev
 ```
 
 그다음 직접 `http://127.0.0.1:3000/`을 여시면 됩니다. 어느 쪽이든 해당 창에서 `Ctrl+C`를 누르면 중지됩니다.
@@ -154,7 +154,7 @@ docker rm layerling
 docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails --restart unless-stopped ghcr.io/henmedia/layerling:latest
 ```
 
-`docker inspect layerling | grep image.version`을 실행하면 현재 컨테이너가 실제로 어떤 버전을 실행 중인지 확인할 수 있습니다. 서버 저장소용 폴더를 마운트했다면 같은 `-v` 옵션을 다시 추가하세요.
+`docker inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' layerling`을 실행하면 현재 컨테이너가 실제로 어떤 버전을 실행 중인지 확인할 수 있습니다. 서버 저장소용 폴더를 마운트했다면 같은 `-v` 옵션을 다시 추가하세요.
 
 직접 이미지를 빌드해 쓰려면 저장소에 포함된 [`Dockerfile`](docker/Dockerfile)과 [`compose.yml`](docker/compose.yml)을 사용하세요:
 
