@@ -436,6 +436,10 @@ const FORMER_HEADING_IDS = {
   "moj-3mf-se-v-rezalniku-odpre-na-eni-plosci-kako-dobim-plosco-za-vsak-kos": ["moj-3mf-se-v-slicerju-odpre-na-eni-plosci-kako-dobim-plosco-za-vsak-kos"],
   "ulir": ["benang"],
   "ulir-untuk-percetakan-3d": ["benang-untuk-percetakan-3d"],
+  "standardvaerden-foer-former": ["formstandarder"],
+  "hur-goer-jag-botten-pa-en-urgroept-kropp-tjockare-aen-vaeggarna": ["hur-goer-jag-botten-pa-en-urholkad-kropp-tjockare-aen-vaeggarna"],
+  "rifling": ["riffling"],
+  "skriverens-spillerom-pasningstesten": ["skriverens-spillrom-pasningstesten"],
 };
 
 export function renderBlocks(markdown, context) {

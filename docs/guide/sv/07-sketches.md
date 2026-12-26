@@ -290,7 +290,7 @@ Knappen med lagren i vyfältet har tre lägen: delarna med alla sina kanter, bar
 
 ![Konturen har blivit en kropp. Hörnet är avrundat.](shot:sketch-result)
 
-Med {{ui:inspector.editSketch}} kan du när som helst gå tillbaka till skissen och ändra den. Ett dubbelklick på kroppen gör samma sak, precis som i Tinkercad (en låst kropp förblir stängd); {{ui:workspace.doubleClickOpensSketch}} i inställningarna stänger av detta. Slutför du skissen utan att ändra något förblir kroppen som den är. Annars byggs den på nytt, med nya kanter. Dess fasningar och avrundningar läggs på igen på de kanter som ligger där deras låg, så länge den nya kroppen har lika många kanter som den gamla: en punkt flyttad, en sida förlängd. Med ett hörn mer eller mindre utelämnas de, och meddelandet säger hur många; en urholkning, en förskjutning eller borttagna ytor försvinner alltid, och med dem även avrundningarna och fasningarna på en sådan kropp. Ångra hämtar tillbaka allt. En kropp som du vridit eller flyttat i 3D-redigeraren öppnas där den står på plattan, vriden som du ser den där och på plattans rutnät; bara en lutad eller speglad kropp öppnas i sin egen ram.
+Med {{ui:inspector.editSketch}} kan du när som helst gå tillbaka till skissen och ändra den. Ett dubbelklick på kroppen gör samma sak, precis som i Tinkercad (en låst kropp förblir stängd); {{ui:workspace.doubleClickOpensSketch}} i inställningarna stänger av detta. Slutför du skissen utan att ändra något förblir kroppen som den är. Annars byggs den på nytt, med nya kanter. Dess fasningar och avrundningar läggs på igen på de kanter som ligger där deras låg, så länge den nya kroppen har lika många kanter som den gamla: en punkt flyttad, en sida förlängd. Med ett hörn mer eller mindre utelämnas de, och meddelandet säger hur många; en urgröpning, en förskjutning eller borttagna ytor försvinner alltid, och med dem även avrundningarna och fasningarna på en sådan kropp. Ångra hämtar tillbaka allt. En kropp som du vridit eller flyttat i 3D-redigeraren öppnas där den står på plattan, vriden som du ser den där och på plattans rutnät; bara en lutad eller speglad kropp öppnas i sin egen ram.
 
 En skiss med flera konturer blir en enda kropp, och konturer som överlappar smälter samman i den. Vill du ha varje kontur för sig markerar du kroppen och klickar på {{ui:inspector.separateParts}}: varje yttre kontur blir då en egen kropp med de hål som ligger i den, och behåller kroppens höjd, färg och plats. Varje del får sin egen skiss att redigera, inklusive konstruktionslinjerna, så att du kan höja eller sänka delarna en i taget och sedan sätta ihop eller skära dem. Kantbearbetningar hindrar detta: då delas kroppen i stället upp som ett nät.
 
@@ -382,7 +382,7 @@ Trädet bredvid ett hus, en figur framför en rörig bakgrund – där ingen fä
 | Tangent | Verkan |
 | --- | --- |
 | [[Esc]] | lägg ifrån dig anteckningsverktyget; annars lägg ifrån dig verktyget (tillbaka till {{ui:sketch.select}}), rensa sedan markeringen |
-| [[Delete]] | ta bort det markerade elementet |
+| [[Del]] | ta bort det markerade elementet |
 | [[Ctrl]]+[[C]] | kopiera markeringen |
 | [[Ctrl]]+[[X]] | klipp ut markeringen |
 | [[Ctrl]]+[[V]] | klistra in |

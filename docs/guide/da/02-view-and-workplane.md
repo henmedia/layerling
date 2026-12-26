@@ -152,7 +152,7 @@ Mens du placerer det, returnerer et klik ved siden af pladen eller [[Esc]] arbej
 
 Mens et arbejdsplan ligger på en flade, dukker et øje op ved siden af {{ui:camera.placeWorkplane}}. Det skjuler arbejdsplanet uden at droppe det, for et klart blik på designet: nye former lander stadig på den flade, og rotation drejer stadig omkring det. Et klik på øjet viser det igen, og det samme gør et nyt arbejdsplan. En kasses størrelseshåndtag følger også et arbejdsplan, der står på en af dens sider: hjørne- og sidehåndtagene ligger på den flade, og hvert af dem ændrer det mål af kassen, der løber langs det. Håndtaget midt på fladen ændrer målet på tværs.
 
-Vil du se lige ind på arbejdsplanet, så tryk [[P]] eller klik på {{ui:camera.lookOntoWorkplane}} ved siden af {{ui:camera.placeWorkplane}} i visningslinjen. Visningen drejer, til du ser planet lige forfra, fra den side nye former vokser mod, med dets nulpunkt i midten. På grundpladen er det visningen ovenfra.
+Vil du se lige ind på arbejdsplanet, så tryk [[P]] eller klik på {{ui:camera.lookOntoWorkplane}} ved siden af {{ui:camera.placeWorkplane}} i visningsbjælken. Visningen drejer, til du ser planet lige forfra, fra den side nye former vokser mod, med dets nulpunkt i midten. På grundpladen er det visningen ovenfra.
 
 ## Byggeplader
 
@@ -283,7 +283,7 @@ Skitsevisningen har sine egne farver: {{ui:workspace.sketchBackground}} for vind
 
 {{ui:workspace.showStepNotices}}: efter et trin som en forening siger en kort besked øverst til venstre i visningen, hvad der skete, og tilbyder {{ui:shortcuts.undo}}. Slået fra bliver disse beskeder væk; beskeder, der vil have noget af dig eller melder et problem, vises stadig, og {{ui:editor.tool.undo}} i båndet nævner stadig trinnet, når du peger på det.
 
-{{ui:workspace.showHoverHints}}: de små skilte, der kommer frem, når musen hviler på en knap, et håndtag eller en pil. Slået fra bliver de væk overalt; spørgsmålstegnene og kommandosøgningen ([[Ctrl]]+[[K]]) forklarer stadig værktøjerne. Når de er slået fra, beholder {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} nedenunder teksterne i båndet, visningslinjen og vinduerne og fjerner dem kun over 3D-visningen og skitsen.
+{{ui:workspace.showHoverHints}}: de små skilte, der kommer frem, når musen hviler på en knap, et håndtag eller en pil. Slået fra bliver de væk overalt; spørgsmålstegnene og kommandosøgningen ([[Ctrl]]+[[K]]) forklarer stadig værktøjerne. Når de er slået fra, beholder {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} nedenunder teksterne i båndet, visningsbjælken og vinduerne og fjerner dem kun over 3D-visningen og skitsen.
 
 {{ui:workspace.viewCubeKeepsTurn}}: et klik på Top eller Bund på visningskuben, eller tasterne 5 og 6, ser lige ned eller op og beholder visningen drejet, som den står, rundet til nærmeste kvarte omgang. Så du på pladen fra højre, bliver højre side nederst. Slået fra, som fra start, er forsiden altid nederst.
 
