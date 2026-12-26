@@ -3841,9 +3841,11 @@ export default function Home() {
         openEditor(existing.id, { allowMissingFromStorage: true });
         return { ok: false, message };
       }
-      const writeRevision = existing && !deletedProjectIdsRef.current.has(existing.id) ? await claimStoredWriteRevision(existing.id, now) : now;
+      // Deleted in this tab, or marked as deleted by another one.
+      const deleted = isDesignDeleted(deletedProjectIdsRef.current);
+      const writeRevision = existing && !deleted(existing.id) ? await claimStoredWriteRevision(existing.id, now) : now;
       // If the working copy was deleted while opening the server file, bind to a fresh local id so future saves are not dropped as deleted.
-      const activeExisting = existing && !deletedProjectIdsRef.current.has(existing.id) ? existing : undefined;
+      const activeExisting = existing && !deleted(existing.id) ? existing : undefined;
       const project: DashboardProject = {
         // Der Dateiname sticht den Namen im Paket: Auf der Karte steht der
         // Dateiname, und eine Kopie traegt den des Originals im Paket, bis der
@@ -3866,7 +3868,8 @@ export default function Home() {
       // A file saved with a view opens in it; the working copy of a server design keeps its own. Written before the
       // save: the package it stores, and the one that goes to the server, read these values, and written afterwards
       // they were missing from both until the design was next changed.
-      if (!existing) {
+      // A fresh one in place of a deleted working copy has nothing beside it either, and leaves nothing if it is not stored.
+      if (!activeExisting) {
         putBack = () => { takeBackDesignStorage(project.id); return dropOwnVersion(existing, ownVersion); };
         if (restored.view) writeDesignView(project.id, restored.view);
         if (restored.savedViews) writeSavedViews(project.id, restored.savedViews);
@@ -3875,12 +3878,27 @@ export default function Home() {
         if (restored.description) writeDesignDescription(project.id, restored.description);
         if (restored.cornerRulers) writeCornerRulers(project.id, restored.cornerRulers);
         if (restored.tapeMeasurements) writeTape(project.id, restored.tapeMeasurements);
+        // What was put together from here and the file goes with the bodies, which were too.
+        if (sidesJoined) {
+          writeTape(project.id, sides.tape);
+          writeCornerRulers(project.id, sides.rulers);
+          writeDesignDrawingInfo(project.id, sides.drawing);
+        }
       } else if (sharedProject) {
-        const { undo, whole } = writeJoinedSides(project.id, restored, existing.sharedProject?.revision !== sharedProject.revision, sides, sidesJoined);
+        const { undo, whole } = writeJoinedSides(project.id, restored, activeExisting.sharedProject?.revision !== sharedProject.revision, sides, sidesJoined);
         sidesWhole = whole;
         putBack = () => { undo(); return dropOwnVersion(existing, ownVersion); };
       }
       const saved = await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
+      if (activeExisting && deleted(project.id)) {
+        // Deleted while it was being stored: nothing of it stays, and the file opens as one that has no working copy.
+        putBack = null;
+        beforeOpeningRef.current.delete(project.id);
+        await deleteProjectShapes(project.id).catch(() => undefined);
+        removeDesignStorage([project.id]);
+        projectsRef.current = projectsRef.current.filter((entryProject) => entryProject.id !== project.id);
+        return await openLylProjectFromFile(file, sharedProject, fileHandle, options);
+      }
       markEntryStored(entry, saved);
       putBack = null;
       clearUnsavedProject(project.id, writeRevision);

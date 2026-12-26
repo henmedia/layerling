@@ -140,6 +140,9 @@ import Home from "@/app/page";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { LEGACY_PROJECT_SHAPES_MIGRATED_KEY } from "@/lib/storageMigration";
+import { readDesignDescription } from "@/lib/designDescription";
+import { DELETED_DESIGN_PREFIX, markDesignsDeleted } from "@/lib/designListStorage";
+import { removeDesignStorage } from "@/lib/designStorageCleanup";
 
 const PICTURE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 const realPause = globalThis.setTimeout;
@@ -180,6 +183,8 @@ const server = {
   /** What the next uploads are answered with instead of being taken. */
   refuse: null as null | (() => Response),
   etag: true,
+  /** What happens while the file is on its way to this browser. */
+  hold: null as null | (() => void | Promise<void>),
 };
 const etag = () => `r${server.revision}`;
 const listed = () => ({ fileName: server.fileName, name: server.fileName.replace(/\.lyl$/, ""), path: "", updatedAt: 1, size: server.bytes.length, revision: etag() });
@@ -203,6 +208,7 @@ async function answer(input: RequestInfo | URL, init: RequestInit = {}): Promise
   const headers = new Headers(init.headers);
   if (query.has("thumbnail")) return json({}, 404);
   if ((init.method ?? "GET") === "GET") {
+    if (query.get("fileName")) await server.hold?.();
     if (!query.get("fileName")) return json({ enabled: true, path: "", total: 1, folders: [], projects: server.bytes.length ? [listed()] : [] });
     return withOwnBlob(new Response(server.bytes.slice(), { headers: server.etag ? { etag: `"${etag()}"` } : {} }));
   }
@@ -329,7 +335,7 @@ beforeEach(async () => {
   window.localStorage.setItem(LEGACY_PROJECT_SHAPES_MIGRATED_KEY, "1");
   window.history.replaceState(null, "", "/");
   (window as unknown as { layerlingCaptureCanvasAsync: () => Promise<string> }).layerlingCaptureCanvasAsync = async () => PICTURE;
-  Object.assign(server, { bytes: new Uint8Array(), revision: 1, fileName: "Part.lyl", uploads: [], tried: 0, refuse: null, etag: true });
+  Object.assign(server, { bytes: new Uint8Array(), revision: 1, fileName: "Part.lyl", uploads: [], tried: 0, refuse: null, etag: true, hold: null });
   Object.assign(seen, { view: null, panel: null, refuses: false, refusesAfter: Infinity, holdWrites: null, waiting: 0, sketch: null, sketches: [], kept: [] });
   seen.stored.clear();
   await elsewhere(() => {});
@@ -483,5 +489,67 @@ describe("the browser's Back leads from a design to the start page (gp35r-E)", (
     await go(1, 0);
     await opened();
     expect(here()).toBe("a20 [] []");
+  });
+});
+
+describe("a server design whose working copy is deleted while it opens (gp35r-E)", () => {
+  /** What the browser keeps beside designs, without the marks of the deleted ones: the ids it names. */
+  const beside = () => [...new Set(Object.keys(localStorage).filter((key) => !key.startsWith(DELETED_DESIGN_PREFIX)).flatMap((key) => key.match(/project-[\w-]+/) ?? []))];
+  async function openedOnce() {
+    await elsewhere(() => {}, { description: "coaster" });
+    await openStartPage();
+    await openCard();
+    const [{ id }] = designs();
+    expect(readDesignDescription(id)).toBe("coaster");
+    await finish();
+    await home();
+    return id;
+  }
+  /** Another tab deletes it: its mark, its content and what stood beside it. */
+  const deleteElsewhere = (id: string) => {
+    markDesignsDeleted([id]);
+    removeDesignStorage([id]);
+    seen.stored.delete(id);
+  };
+
+  it("before it is stored: the file opens as a design of its own, with what stands beside it, and keeps what is changed", async () => {
+    const id = await openedOnce();
+    server.hold = () => deleteElsewhere(id);
+    await openCard();
+    server.hold = null;
+    const [now] = designs().filter((design) => design.sharedProject);
+    expect(now?.id).not.toBe(id);
+    expect([readDesignDescription(now.id), beside().includes(id), seen.stored.has(id), address()]).toEqual(["coaster", false, false, `/?editor=1&project=${now.id}`]);
+    await width(35);
+    await finish();
+    expect([await storedCopy(now.id), server.uploads]).toEqual(["a35 [] []", ["a35 [] []"]]);
+  });
+
+  it("before it is stored, and it cannot be: nothing of it is left", async () => {
+    const id = await openedOnce();
+    server.hold = () => { deleteElsewhere(id); seen.refuses = true; };
+    await clickCard();
+    await until(() => !document.querySelector(".shared-project-card.is-opening"), "the end of the opening");
+    await finish();
+    expect([inEditor(), beside(), [...seen.stored.keys()]]).toEqual([false, [], []]);
+  });
+
+  it("while it is being stored: the same, and nothing is stored under the deleted one", async () => {
+    const id = await openedOnce();
+    let release = () => {};
+    server.hold = () => { seen.waiting = 0; seen.holdWrites = new Promise((resolve) => { release = resolve; }); };
+    await clickCard();
+    await until(() => seen.holdWrites && seen.waiting > 0, "the write");
+    deleteElsewhere(id);
+    server.hold = null;
+    seen.holdWrites = null;
+    release();
+    await opened();
+    const [now] = designs().filter((design) => design.sharedProject);
+    expect(now?.id).not.toBe(id);
+    expect([readDesignDescription(now.id), beside().includes(id), seen.stored.has(id)]).toEqual(["coaster", false, false]);
+    await width(36);
+    await finish();
+    expect([await storedCopy(now.id), server.uploads]).toEqual(["a36 [] []", ["a36 [] []"]]);
   });
 });
