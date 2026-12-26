@@ -255,7 +255,7 @@ import { simpleModeKeepsTool } from "@/lib/simpleMode";
 import { useSimpleMode } from "@/lib/useSimpleMode";
 import { useFooterRoom } from "@/lib/useFooterRoom";
 import { meshSimplifySourcePositions, simplifiedWithoutItsPaint } from "@/lib/simplifiedMeshShape";
-import { CAD_MODIFIER_MAX_SHARP_ANGLE, cadWorkerCouldNot, CAD_WORKER_RESTARTED_MESSAGE, CAD_MODIFIER_REQUEST_TIMEOUT_MS, CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT, cadModifierPrepareTimeoutMs, CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS, CAD_MODIFIER_CABLE_SHRINK_TIMEOUT_MS, cadModifierShellTimeoutMs, cadModifierTimeoutMessage, cadModifierSizeRefusal, cadModifierUserErrorMessage, cadModifierWorkerFailureMessage, cadModifierCandidateEdge, cadModifierPresetValues, cadModifierPreviewKey, cadPreviewSettings, cadPreviewStillWanted, defaultCadModifierTangentChain, rescueSharpAngleForEdges, selectableCadModifierEdge, type CadModifierRequestPhase } from "@/lib/cadModifierRuntime";
+import { CAD_MODIFIER_MAX_SHARP_ANGLE, cadWorkerCouldNot, cadWorkerLostBody, CAD_WORKER_RESTARTED_MESSAGE, CAD_MODIFIER_REQUEST_TIMEOUT_MS, CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT, cadModifierPrepareTimeoutMs, CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS, CAD_MODIFIER_CABLE_SHRINK_TIMEOUT_MS, cadModifierShellTimeoutMs, cadModifierTimeoutMessage, cadModifierSizeRefusal, cadModifierUserErrorMessage, cadModifierWorkerFailureMessage, cadModifierCandidateEdge, cadModifierPresetValues, cadModifierPreviewKey, cadPreviewSettings, cadPreviewStillWanted, defaultCadModifierTangentChain, rescueSharpAngleForEdges, selectableCadModifierEdge, type CadModifierRequestPhase } from "@/lib/cadModifierRuntime";
 import { cadFaceWall, toggledFaces } from "@/lib/cadFaceWall";
 import { isThinFace, thinFacesWith } from "@/lib/cadThinFaces";
 import { createCadPreviewQueue } from "@/lib/cadPreviewQueue";
@@ -12762,6 +12762,7 @@ export function LayerlingEditor({
       return { response: ready, sourceParts: [shape], prepareTimeoutMs: limit };
     };
     const { response, sourceParts, prepareTimeoutMs } = prepared instanceof MeshTooDenseError ? await prepareExactTag() : prepared;
+    if (tooDense && extras.wanted?.aborted) throw new HollowCalledOff();
     const loftCavity = offset || outward ? null : loftShellCavity(shape, thickness);
     const request = {
       type: "preview" as const,
@@ -12788,14 +12789,17 @@ export function LayerlingEditor({
       minDeflection: shape.cadMeshDeflection,
     };
     const timeoutMs = cadModifierShellTimeoutMs(prepareTimeoutMs);
+    let bodyLost = false;
     const fromOutlines = cableTag ? await postCadModifierRequestAsync({ ...request, shellTag: cableTag, sessionId: response.requestId }, [], timeoutMs).catch((error: unknown) => {
-      if (cadWorkerCouldNot(error) && !tooDense) return null;
-      throw error;
+      if (!cadWorkerCouldNot(error) || tooDense) throw error;
+      bodyLost = cadWorkerLostBody(error);
+      return null;
     }) : null;
     // The panel has moved on: the kernel is not kept busy with it.
     if (cableTag && extras.wanted?.aborted) throw new HollowCalledOff();
     // The kernel that ran out of time or fell over on it holds the tag no more.
-    const sessionId = tooDense ? response.requestId : cableTag && !fromOutlines ? (await prepareCadModifierForMcp(shape, 25)).response.requestId : response.requestId;
+    const sessionId = bodyLost ? (await prepareCadModifierForMcp(shape, 25)).response.requestId : response.requestId;
+    if (bodyLost && extras.wanted?.aborted) throw new HollowCalledOff();
     const asked = tooDense && fromOutlines ? Promise.resolve(fromOutlines) : postCadModifierRequestAsync({ ...request, sessionId }, [], (await offset?.limitMs) ?? (fromOutlines || (outward && isCutCableTag(shape)) ? CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS : timeoutMs));
     // Now and then the kernel answers with nothing in it.
     const previewResponse = await asked.then((answer) => (fromOutlines && answer.type === "preview" && answer.indices.length === 0 ? fromOutlines : answer)).catch(async (error: unknown) => {

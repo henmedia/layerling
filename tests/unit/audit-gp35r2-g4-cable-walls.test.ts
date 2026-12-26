@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
-import { cadWorkerCouldNot, CAD_WORKER_RESTARTED_MESSAGE } from "@/lib/cadModifierRuntime";
+import { cadWorkerCouldNot, cadWorkerLostBody, CAD_WORKER_RESTARTED_MESSAGE } from "@/lib/cadModifierRuntime";
 import { getManifoldRuntime, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { isCutCableTag, outlineOffsetPlan } from "@/lib/outlineOffset";
 import { CANNOT_HOLLOW_OUTWARD_MESSAGE } from "@/lib/shellLimits";
@@ -66,6 +66,18 @@ describe("Audit gp35r2-g4: a name tag with a cable channel, sides only and walls
     expect(isCutCableTag(group(text({ textCable: undefined }), tag))).toBe(true);
     expect(isCutCableTag(text({ textCable: undefined }))).toBe(false);
     expect(isCutCableTag(group(tag, { ...tag, kind: "box", text: undefined, textCable: undefined }))).toBe(false);
+    // What the outlines have no body for keeps the time the kernel had.
+    for (const other of [{ bevel: 1 }, { surfaceTexture: { pattern: "knurl" } as unknown as WorkplaneShape["surfaceTexture"] }, { taperTopWidth: 10 }]) {
+      expect(isCutCableTag(text(other)), JSON.stringify(other)).toBe(false);
+      expect(isCutCableTag(group(text({ textCable: undefined }), text(other))), JSON.stringify(other)).toBe(false);
+    }
+    expect(isCutCableTag(group(tag, text({ textCable: undefined, hole: true })))).toBe(false);
+    expect(isCutCableTag({ ...group(tag, text({ textCable: undefined })), groupOperation: "difference" })).toBe(false);
+  });
+
+  it("knows whether the worker still holds the body after an error", () => {
+    for (const message of ["Timed out waiting for the CAD worker; the worker was restarted", "The CAD kernel hit a memory fault and reset. Start the edge tool again; no page refresh is needed.", "The CAD kernel exposed an incomplete validation function and reset. Start the edge tool again; no page refresh is needed."]) expect(cadWorkerLostBody(new Error(message)), message).toBe(true);
+    expect(cadWorkerLostBody(new Error(CANNOT_HOLLOW_OUTWARD_MESSAGE))).toBe(false);
   });
 
   it("tells a body the worker could not build from a request that was given up", () => {

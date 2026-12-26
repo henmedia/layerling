@@ -394,6 +394,11 @@ export function cadWorkerCouldNot(error: unknown): boolean {
   return !["The CAD worker was closed", CAD_WORKER_RESTARTED_MESSAGE, "while the CAD worker was busy with it", "The CAD worker is not ready", "The CAD worker rejected the request", "could not start"].some((message) => error.message.includes(message));
 }
 
+/** Whether the CAD worker, after an error, no longer holds the body it was given: it was restarted or its kernel was reset. */
+export function cadWorkerLostBody(error: unknown): boolean {
+  return error instanceof Error && ["Timed out waiting for the CAD worker", "CAD kernel reset", "and reset."].some((message) => error.message.includes(message));
+}
+
 export function cadModifierPrepareTimeoutMs(meshTriangleCount: number, exactPartCount = 0, exactSegmentCount = 0): number {
   if (Number.isFinite(exactPartCount) && exactPartCount > 0) {
     const segments = Number.isFinite(exactSegmentCount) && exactSegmentCount > 0 ? Math.ceil(exactSegmentCount) : 0;

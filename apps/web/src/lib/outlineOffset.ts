@@ -101,10 +101,14 @@ export function holdsCutCable(shape: WorkplaneShape): boolean {
   return shape.groupedShapes?.length ? shape.groupedShapes.some(holdsCutCable) : cutCableOf(shape) !== null;
 }
 
-/** Whether a body is such a tag and nothing else: the tag alone, or a group of its layers. */
+/**
+ * Whether a body is such a tag and nothing else, flat as its outlines have it: the tag alone, or a plain group of its
+ * layers. One with a bevel, a texture or a hole in it stays the CAD kernel's alone, which then has all its time.
+ */
 export function isCutCableTag(shape: WorkplaneShape): boolean {
-  const lettersOnly = (part: WorkplaneShape): boolean => (part.groupedShapes?.length ? part.groupedShapes.every(lettersOnly) : part.kind === "text");
-  return lettersOnly(shape) && holdsCutCable(shape);
+  if (!holdsCutCable(shape)) return false;
+  const parts = shape.groupedShapes?.length ? solidPartsOf(shape) : mayHaveFlatOutline(shape) ? [shape] : null;
+  return parts !== null && parts.every((part) => part.kind === "text" && !textHasEdge(part));
 }
 
 /** Where the channel of a tag runs once its turn is taken off; null where it does not lie along the outline's x. */
