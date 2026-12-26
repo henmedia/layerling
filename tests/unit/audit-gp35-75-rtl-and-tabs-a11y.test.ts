@@ -73,6 +73,46 @@ describe("Audit gp35-75: RTL card titles and DesignTabs arrow-key navigation", (
     expect(document.activeElement).toBe(tabs[0]);
   });
 
+  it("leaves modified Arrow, Home, and End shortcuts in DesignTabs to the browser", () => {
+    const onSelect = vi.fn();
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+
+    act(() => {
+      root!.render(createElement(DesignTabs<"home" | "shared">, {
+        tabs: [
+          { id: "home", label: "Browser (2)", count: 2 },
+          { id: "shared", label: "Server (1)", count: 1 },
+        ],
+        active: "home",
+        onSelect,
+        children: null,
+      }));
+    });
+
+    const tabs = [...host.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    tabs[0].focus();
+
+    const shortcuts: KeyboardEventInit[] = [
+      { key: "ArrowLeft", altKey: true },
+      { key: "ArrowRight", altKey: true },
+      { key: "Home", altKey: true },
+      { key: "ArrowLeft", metaKey: true },
+      { key: "ArrowRight", ctrlKey: true },
+      { key: "End", shiftKey: true },
+    ];
+    for (const init of shortcuts) {
+      const event = new KeyboardEvent("keydown", { ...init, bubbles: true, cancelable: true });
+      act(() => {
+        tabs[0].dispatchEvent(event);
+      });
+      expect(event.defaultPrevented).toBe(false);
+    }
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(tabs[0]);
+  });
+
   it("sets dir=auto on design, folder, and favourite card titles so RTL names keep proper bidi order", async () => {
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
       matches: false,
