@@ -278,7 +278,7 @@ import { carryShapePivot, heightPatchKeepingBase, pivotAfterJoin, shapeIsTurned,
 import { createLocalId } from "@/lib/localIds";
 import { canEditGroupAtLevel, mcpOpenGroupSummary, openGroupLevelsStillOpen, openGroupPartOrder, trackOpenGroupLevels, type OpenGroupLevel } from "@/lib/openGroupParts";
 import type { TapeMeasurementsAnswer, TapeMeasurementsRequest } from "@/lib/tapeLengthEdit";
-import { exportNameAsksForNewFile, exportNameWithAddition, plateExportName, plateNameEndings, projectExportFileName, projectNameWithSuffix, shortenPickerFileName, sliceStartSafe } from "@/lib/exportNames";
+import { distinctServerPlateBaseName, exportNameAsksForNewFile, exportNameWithAddition, plateExportName, plateNameEndings, projectExportFileName, projectNameWithSuffix, shortenPickerFileName, sliceStartSafe } from "@/lib/exportNames";
 import { useEditorNotice } from "@/components/workplane/useEditorNotice";
 import { rotateSketchPoints, selectedClosedSketchPoints } from "@/lib/sketchRotation";
 import { PROJECT_THUMBNAIL_IDLE_MS, projectThumbnailSceneChanged, type ProjectThumbnailSceneKey } from "@/lib/projectThumbnail";
@@ -6846,6 +6846,29 @@ export function LayerlingEditor({
    * the drag goes. Before, the body it had made was gone and the one it had deleted came back, though the step said else.
    */
   const interactionCancelRef = useRef<{ shapes: WorkplaneShape[]; step: EditorHistoryEntry | undefined } | null>(null);
+  /** Waiters paused until a running drag ends, is cancelled, loses window focus, or another design opens (Audit gp35-49). */
+  const interactionEndWaitersRef = useRef<Set<() => void>>(new Set());
+  const wakeInteractionWaiters = useCallback(() => {
+    if (!interactionEndWaitersRef.current.size) return;
+    const waiters = [...interactionEndWaitersRef.current];
+    interactionEndWaitersRef.current.clear();
+    waiters.forEach((wake) => wake());
+  }, []);
+  const waitForInteractionEnd = useCallback((): Promise<void> => {
+    if (!projectInteractionActiveRef.current || editorClosedRef.current) return Promise.resolve();
+    return new Promise((resolve) => {
+      const finish = () => {
+        window.removeEventListener("blur", finish);
+        interactionEndWaitersRef.current.delete(finish);
+        resolve();
+      };
+      interactionEndWaitersRef.current.add(finish);
+      window.addEventListener("blur", finish, { once: true });
+    });
+  }, []);
+  useEffect(() => {
+    wakeInteractionWaiters();
+  }, [projectId, wakeInteractionWaiters]);
   const cancelInteraction = useCallback(() => {
     const kept = interactionCancelRef.current;
     // A U channel and its lid: the command changed one of them, so only the other went back to its size before the drag.
@@ -6863,8 +6886,9 @@ export function LayerlingEditor({
       const newest = historyIndexRef.current === historyRef.current.length - 1 && historyRef.current.at(-1) === kept.step;
       appendHistoryEntry(editorHistoryEntry(start, selectedIdsRef.current, notesRef.current, placementWorkplaneRef.current), newest);
     }
+    wakeInteractionWaiters();
     setNotice(t("status.dragCancelled"));
-  }, [appendHistoryEntry, syncProjectShapes]);
+  }, [appendHistoryEntry, syncProjectShapes, wakeInteractionWaiters]);
 
   const flushPendingInteractionHistory = useCallback(() => {
     if (interactionHistoryTimerRef.current !== null) {
@@ -6926,8 +6950,9 @@ export function LayerlingEditor({
         interactionHistoryTimerRef.current = null;
         finalizeInteractionHistory();
       }, 0);
+      wakeInteractionWaiters();
     },
-    [finalizeInteractionHistory, flushPendingInteractionHistory, settleVases],
+    [finalizeInteractionHistory, flushPendingInteractionHistory, settleVases, wakeInteractionWaiters],
   );
 
   const updateProjectWorkspaceSettings = useCallback(
@@ -9595,6 +9620,8 @@ export function LayerlingEditor({
     editorClosedRef.current = false;
     return () => {
       editorClosedRef.current = true;
+      interactionEndWaitersRef.current.forEach((wake) => wake());
+      interactionEndWaitersRef.current.clear();
       if (projectSyncTimerRef.current !== null) {
         window.clearTimeout(projectSyncTimerRef.current);
       }
@@ -9938,12 +9965,12 @@ export function LayerlingEditor({
     }));
   }, []);
 
-  const scheduleRevolveShapeUpdate = useCallback((id: string, settings: SketchRevolveSettings) => {
+  const scheduleRevolveShapeUpdate = useCallback((id: string, settings: SketchRevolveSettings, waitingSettings: SketchRevolveSettings = settings) => {
     const previousTimer = sketchRevolveUpdateTimerRef.current.get(id);
     if (previousTimer !== undefined) window.clearTimeout(previousTimer);
     const requestId = (sketchRevolveUpdateRequestRef.current.get(id) ?? 0) + 1;
     sketchRevolveUpdateRequestRef.current.set(id, requestId);
-    waitingRevolveRef.current.set(id, { base: JSON.stringify(shapesRef.current.find((shape) => shape.id === id)?.sketchRevolve ?? null), settings });
+    waitingRevolveRef.current.set(id, { base: JSON.stringify(shapesRef.current.find((shape) => shape.id === id)?.sketchRevolve ?? null), settings: waitingSettings });
     // Built, failed or given up: nothing waits for this body any more, unless a newer change does.
     const settled = () => {
       if (sketchRevolveUpdateRequestRef.current.get(id) === requestId) waitingRevolveRef.current.delete(id);
@@ -10014,7 +10041,10 @@ export function LayerlingEditor({
         const source = shapesRef.current.find((shape) => shape.id === id);
         if (source?.sketchOperation === "revolve" && source.sketchProfile) {
           // Over one that still waits: made from the body as it stands, it would take that one back (Audit gp35-27).
-          scheduleRevolveShapeUpdate(id, normalizeSketchRevolveSettings(overWaiting(waitingRevolveRef.current.get(id), source.sketchRevolve, cleanedPatch.sketchRevolve)));
+          // Keep the un-normalized asked fields in waitingRevolveRef so sliding pitch to 0 and back does not clamp turns (Audit gp35-49).
+          const waiting = waitingRevolveRef.current.get(id) ?? (source.sketchRevolve ? { base: JSON.stringify(source.sketchRevolve), settings: source.sketchRevolve } : undefined);
+          const raw = overWaiting(waiting, source.sketchRevolve, cleanedPatch.sketchRevolve);
+          scheduleRevolveShapeUpdate(id, normalizeSketchRevolveSettings(raw), raw);
           return;
         }
       }
@@ -10938,7 +10968,7 @@ export function LayerlingEditor({
     try {
       // Die Arbeitsflaeche zeigt gerade diesen Stand - also ist ihr Bild das
       // Bild fuer die Karte des neuen Projekts.
-      const picture = await (window.layerlingCaptureCanvasAsync?.() ?? Promise.resolve(""));
+      const picture = await capturedDesignPicture();
       const branch = editorHistoryBranch(historySnapshot, view.index, workspaceSnapshot.historyLimit);
       const time = historyStateNameSuffix(view.entry.at);
       const message = await createProjectFromState({
@@ -13575,7 +13605,7 @@ export function LayerlingEditor({
     if (changesBody && targets.some((shape) => shape.groupOperation === "bundle")) return fail(t("lid.error.magnetsBundle"));
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
-    const changed = () => !stillWanted() || projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint;
+    const changed = () => !stillWanted() || projectInfoRef.current.projectId !== sourceProjectId || (!into && projectShapesFingerprint(shapesRef.current) !== sourceFingerprint);
     // The box, the new lid, their loose parts and the box's loose insert, moved together into the middle of the plate the
     // box stands on (Discussion #2308), so the lid laid beside the box does not reach past the plate. A locked body stays.
     let centred = { dx: 0, dz: 0 };
@@ -13934,6 +13964,7 @@ export function LayerlingEditor({
     let remade = 0;
     let failed: string | null = null;
     let last: { message: string; result: Awaited<ReturnType<typeof makeLid>>; ids: Map<string, string> } | null = null;
+    const sourceProjectId = projectInfoRef.current.projectId;
     for (const old of lids) {
       const link = old.lidFor!;
       const lockedLoose = (link.parts ?? []).some((id) => {
@@ -13944,6 +13975,8 @@ export function LayerlingEditor({
         failed = t("status.objectLocked");
         continue;
       }
+      const liveOld = shapesRef.current.find((candidate) => candidate.id === old.id);
+      const liveOldFingerprint = liveOld ? projectShapesFingerprint([liveOld]) : null;
       // Grouped with the lid's parts, the box inside the group has an id of its own.
       // Its pins stay on the group outside, not on the box in it (Discussion #2464).
       const inner: WorkplaneShape = { ...body, id: createLocalId(`${body.id}-body`), pinnedSizes: undefined, pinnedSelections: undefined };
@@ -13957,6 +13990,17 @@ export function LayerlingEditor({
       if (!result.ok || !plan) {
         failed = result.ok ? "" : result.message;
         continue;
+      }
+      if (projectInfoRef.current.projectId !== sourceProjectId) {
+        failed = t("lid.error.changed");
+        continue;
+      }
+      if (liveOldFingerprint !== null) {
+        const currentOld = shapesRef.current.find((candidate) => candidate.id === old.id);
+        if (!currentOld || projectShapesFingerprint([currentOld]) !== liveOldFingerprint) {
+          failed = t("lid.error.changed");
+          continue;
+        }
       }
       // Where the old lid lies, turned as it was turned; after a resize, beside the box again where the box now stands there.
       const boxBounds = boundsForShapes([body]);
@@ -14834,18 +14878,18 @@ export function LayerlingEditor({
     // The body as it stood at Apply (for a box grouped with its lid, the group standing in the design): still there,
     // unchanged, unlocked and shown, in the same design, outside the History view. A result built for it (from the
     // preview or waited for) is laid in only then (Antigravity round 36).
-    const standingFingerprint = (() => {
-      const standing = shapesRef.current.find((candidate) => candidate.id === target.id);
-      return standing ? projectShapesFingerprint([standing]) : null;
-    })();
+    const standing = shapesRef.current.find((candidate) => candidate.id === target.id);
+    const standingFingerprint = standing ? projectShapesFingerprint([standing]) : null;
+    const targetFingerprint = projectShapesFingerprint([target]);
+    const lidGroup = Boolean(standing?.groupedShapes?.length && targetFingerprint !== standingFingerprint);
     const sourceProjectId = projectInfoRef.current.projectId;
     const targetStillAsAsked = () => {
       const now = shapesRef.current.find((candidate) => candidate.id === target.id);
       return Boolean(now) && !now!.hidden && !bodyLocked(now) && projectShapesFingerprint([now!]) === standingFingerprint
         && projectInfoRef.current.projectId === sourceProjectId && !historyViewStateRef.current;
     };
-    const key = shellPreviewKey(projectShapesFingerprint([target]), shellTool);
-    void shellPreviewRunnerRef.current.request(key, (wanted) => hollowedWithTool(target, shellTool, wanted), { retryFailed: true, group: shellPreviewGroup(projectShapesFingerprint([target]), shellTool) })
+    const key = shellPreviewKey(targetFingerprint, shellTool);
+    void shellPreviewRunnerRef.current.request(key, (wanted) => hollowedWithTool(target, shellTool, wanted), { retryFailed: true, group: shellPreviewGroup(targetFingerprint, shellTool) })
       .then(async (modifiedShape) => {
         if (shellRunRef.current !== run) return;
         if (!modifiedShape) {
@@ -14860,8 +14904,14 @@ export function LayerlingEditor({
         // A lid made for this body follows it: made again for the box as it is now, in the same step.
         const before = shapesRef.current;
         const next = await withPartsRemade(before.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
-        if (shellRunRef.current !== run) return;
+        await waitForInteractionEnd();
+        if (shellRunRef.current !== run || editorClosedRef.current) return;
+        flushPendingInteractionHistory();
         if (!targetStillAsAsked()) throw changedMeanwhile();
+        // Without its lid made again, a lid-group box would lose its knuckles/posts/latches (matches drawerRebuild.ts).
+        if (lidGroup && (!next.remade || next.failed !== null)) {
+          throw new Error(t("status.lidNotRemade", { reason: next.failed ?? t("lid.error.changed") }));
+        }
         // A box with rails and no drawer, or with the old one, is not what was asked for: nothing is changed then.
         const refusal = drawerRefusal(modifiedShape, next);
         if (refusal) throw new Error(refusal);
@@ -14881,7 +14931,7 @@ export function LayerlingEditor({
         const message = error instanceof HollowCalledOff ? null : shellToolErrorText(error, target);
         setShellTool((current) => current ? { ...current, busy: false, error: message } : current);
       });
-  }, [commitShapes, hollowedWithTool, offsetShape, refuseBodyLockedSelection, selectedShape, selectedShapes, shellBody, shellTool, shellToolErrorText, withPartsRemade]);
+  }, [commitShapes, flushPendingInteractionHistory, hollowedWithTool, offsetShape, refuseBodyLockedSelection, selectedShape, selectedShapes, shellBody, shellTool, shellToolErrorText, waitForInteractionEnd, withPartsRemade]);
 
   /*
    * The preview (Discussion #1811): a moment after the panel's settings come to rest the body is hollowed with them and
@@ -14965,6 +15015,7 @@ export function LayerlingEditor({
       return false;
     }
     const standingFingerprint = projectShapesFingerprint([standing]);
+    const lidGroup = Boolean(standing.groupedShapes?.length && fingerprint !== standingFingerprint);
     const built = shellPreviewBuiltRef.current;
     const key = shellPreviewKey(fingerprint, tool);
     // The preview at work for these settings goes on after the panel has closed, and is waited for.
@@ -14982,7 +15033,13 @@ export function LayerlingEditor({
       // A lid made for this body follows it: made again for the box as it is now, in the same step.
       const before = shapesRef.current;
       const next = await withPartsRemade(before.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
+      await waitForInteractionEnd();
+      if (editorClosedRef.current) return false;
+      flushPendingInteractionHistory();
       if (!unchanged()) return false;
+      if (lidGroup && (!next.remade || next.failed !== null)) {
+        throw new Error(t("status.lidNotRemade", { reason: next.failed ?? t("lid.error.changed") }));
+      }
       const refusal = drawerRefusal(modifiedShape, next);
       if (refusal) throw new Error(refusal);
       // The turn baked in: notes pinned to the body stay where they were on it (Antigravity round 28).
@@ -14999,7 +15056,7 @@ export function LayerlingEditor({
       if (!(error instanceof HollowCalledOff) && projectInfoRef.current.projectId === sourceProjectId) setNotice(shellToolErrorText(error, target), true);
       return false;
     }
-  }, [commitShapes, hollowedWithTool, shellToolErrorText, withPartsRemade]);
+  }, [commitShapes, flushPendingInteractionHistory, hollowedWithTool, shellToolErrorText, waitForInteractionEnd, withPartsRemade]);
   const keepHollowingRef = useRef(keepHollowing);
   keepHollowingRef.current = keepHollowing;
   const shellTargetId = shellPreviewTarget?.id ?? null;
@@ -16555,7 +16612,9 @@ export function LayerlingEditor({
   const applyMateFaces = useCallback(() => {
     // Locked (Ctrl+L keeps the selection) or hidden after the tool opened: the body is not moved (Antigravity round 37).
     const live = mateTool ? shapes.find((shape) => shape.id === mateTool.sourceId) : null;
-    if (mateTool && (!live || live.locked || live.hidden)) {
+    const targetId = mateTool ? (mateTool.target?.shapeId ?? mateTool.targetPoint?.shapeId ?? null) : null;
+    const liveTarget = targetId ? shapes.find((shape) => shape.id === targetId) : null;
+    if (mateTool && (!live || live.locked || live.hidden || (targetId && (!liveTarget || liveTarget.hidden)))) {
       setMateTool(null);
       if (live?.locked) setNotice(t("status.objectLocked"));
       return;
@@ -16605,10 +16664,11 @@ export function LayerlingEditor({
   useEffect(() => {
     if (!mateTool) return;
     const live = shapes.find((shape) => shape.id === mateTool.sourceId);
-    const liveTarget = mateTool.target ? shapes.find((shape) => shape.id === mateTool.target!.shapeId) : null;
+    const targetId = mateTool.target?.shapeId ?? mateTool.targetPoint?.shapeId ?? null;
+    const liveTarget = targetId ? shapes.find((shape) => shape.id === targetId) : null;
     // Moving and turning is all it does, so a part of locked shape may still go; a locked or hidden one closes it.
     if (
-      selectedIds.length !== 1 || selectedIds[0] !== mateTool.sourceId || !live || live.locked || live.hidden || (mateTool.target && (!liveTarget || liveTarget.hidden))
+      selectedIds.length !== 1 || selectedIds[0] !== mateTool.sourceId || !live || live.locked || live.hidden || (targetId && (!liveTarget || liveTarget.hidden))
       || layFlatPickMode || alignMode || mirrorMode || pivotPickMode || alignFramePickMode || arrayTool || scalePercentTool
       || shellTool || lidTool || moldTool || cookieCutterTool || adapterTool || cableTool || flexiTool || cutOutTool || punchTool
       || deleteFaceTool || edgeModifier || splitSession || simplifyToolId || holePatternTool || faceTool
@@ -18498,7 +18558,7 @@ export function LayerlingEditor({
         selectedIdsRef.current,
         t("status.honeycombConverted", { count: replacements.size }),
       );
-    })();
+    })().catch(() => undefined);
   }, [commitShapes, historyViewState, shapes]);
 
   // A resized group with a thread in it is cut again from its parts (Discussion #1066), so a tapped hole stays round and
@@ -18510,13 +18570,14 @@ export function LayerlingEditor({
   useEffect(() => {
     // The end of a drag changes no shape, only this: the last size was drawn while the handle was still held.
     if (historyViewState || projectInteractionActive || projectInteractionActiveRef.current) return;
-    const recutKey = (shape: WorkplaneShape) => `${shape.width}:${shape.depth}:${shape.height}`;
+    const recutKey = (shape: WorkplaneShape) => `${shape.width}:${shape.depth}:${shape.height}:${shape.groupedBaseWidth ?? ""}:${shape.groupedBaseDepth ?? ""}:${shape.groupedBaseHeight ?? ""}`;
     const tried = threadRecutRef.current;
     if (tried.size > 0) {
       const sizes = new Map(shapes.map((shape) => [shape.id, recutKey(shape)]));
       tried.forEach((key, id) => { if (sizes.get(id) !== key) tried.delete(id); });
     }
-    if (historyIndexRef.current !== historyRef.current.length - 1) return;
+    const dragSettling = interactionHistoryTimerRef.current !== null;
+    if (!dragSettling && historyIndexRef.current !== historyRef.current.length - 1) return;
     const pending = shapes.filter((shape) => tried.get(shape.id) !== recutKey(shape) && groupNeedsThreadRecut(shape));
     if (pending.length === 0) return;
     pending.forEach((shape) => tried.set(shape.id, recutKey(shape)));
@@ -18525,6 +18586,22 @@ export function LayerlingEditor({
     void (async () => {
       // A drag writes its step just after it ends: the cut finishes that step, not the one before it.
       await new Promise((resolve) => window.setTimeout(resolve, 0));
+      if (
+        projectInfoRef.current.projectId !== sourceProjectId
+        || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint
+        || historyViewStateRef.current
+        || historyIndexRef.current !== historyRef.current.length - 1
+      ) {
+        pending.forEach((shape) => { if (tried.get(shape.id) === recutKey(shape)) tried.delete(shape.id); });
+        if (
+          projectInfoRef.current.projectId === sourceProjectId
+          && !historyViewStateRef.current
+          && historyIndexRef.current === historyRef.current.length - 1
+        ) {
+          setThreadRecutRound((round) => round + 1);
+        }
+        return;
+      }
       const replacements = new Map<string, WorkplaneShape>();
       for (const shape of pending) {
         // A stretched group with a thread inside it is cut again first, so its tapped hole stays round too.
@@ -18544,7 +18621,7 @@ export function LayerlingEditor({
       }
       replacements.forEach((shape) => tried.set(shape.id, recutKey(shape)));
       commitShapes(shapesRef.current.map((shape) => replacements.get(shape.id) ?? shape), selectedIdsRef.current, undefined, undefined, true);
-    })();
+    })().catch(() => undefined);
   }, [commitShapes, historyViewState, projectInteractionActive, shapes, threadRecutRound]);
 
   const centerSelectionOnWorkplane = useCallback(() => {
@@ -20192,9 +20269,22 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     let overtaken = false;
+    let keepBaselines = false;
     const run = (async () => {
       // A drag writes its step just after it ends: the rebuild finishes that step, not the one before it.
       await new Promise((resolve) => window.setTimeout(resolve, 0));
+      if (
+        projectInfoRef.current.projectId !== sourceProjectId
+        || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint
+        || historyViewStateRef.current
+        || historyIndexRef.current !== historyRef.current.length - 1
+      ) {
+        const sameProject = projectInfoRef.current.projectId === sourceProjectId;
+        const atTip = historyIndexRef.current === historyRef.current.length - 1;
+        overtaken = sameProject && !historyViewStateRef.current && atTip;
+        keepBaselines = sameProject && !atTip;
+        return;
+      }
       const replacements = new Map<string, WorkplaneShape>();
       let failure = "";
       let mergeWarning = "";
@@ -20230,7 +20320,7 @@ export function LayerlingEditor({
     })().finally(() => {
       keptPartsRunsRef.current.delete(key);
       if (overtaken) setKeptPartsRound((round) => round + 1);
-      else groups.forEach((group) => keptPartsBaselinesRef.current.delete(group.id));
+      else if (!keepBaselines) groups.forEach((group) => keptPartsBaselinesRef.current.delete(group.id));
     });
     keptPartsRunsRef.current.set(key, run);
     return run;
@@ -20356,6 +20446,16 @@ export function LayerlingEditor({
     const run = (async () => {
       // A drag writes its step just after it ends: the labels finish that step, not the one before it.
       await new Promise((resolve) => window.setTimeout(resolve, 0));
+      if (
+        projectInfoRef.current.projectId !== sourceProjectId
+        || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint
+        || historyViewStateRef.current
+        || openGroupsRef.current.length
+        || historyIndexRef.current !== historyRef.current.length - 1
+      ) {
+        if (historyIndexRef.current !== historyRef.current.length - 1) settle();
+        return null;
+      }
       try {
         const built = await Promise.all(changed.map(({ bin }) => gridfinitySwapLabelPlates(bin)));
         if (
@@ -20406,9 +20506,36 @@ export function LayerlingEditor({
     const seen = keptPartsSeenRef.current;
     const projectId = projectInfoRef.current.projectId;
     const before = seen.projectId === projectId ? seen.shapes : new Map<string, WorkplaneShape>();
+    const dragSettling = interactionHistoryTimerRef.current !== null;
     keptPartsSeenRef.current = { projectId, shapes: new Map(shapes.map((shape) => [shape.id, shape])) };
-    if (historyIndexRef.current !== historyRef.current.length - 1) {
-      // Undo brings states back that no run is to catch up with.
+    if (!dragSettling && historyIndexRef.current !== historyRef.current.length - 1) {
+      // Undo brings states back that no run is to catch up with, except a group whose rebuild was amended onto a later
+      // step: remember its pre-resize size so a new edit from this state rebuilds it instead of leaving it stretched.
+      const resized = keptPartsBaselinesRef.current;
+      if (seen.projectId !== projectId) resized.clear();
+      const liveIds = new Set<string>();
+      for (const shape of shapes) {
+        liveIds.add(shape.id);
+        const previous = before.get(shape.id);
+        const stretched = shape.groupedBaseWidth !== undefined
+          && (shape.width !== shape.groupedBaseWidth || shape.depth !== shape.groupedBaseDepth || shape.height !== shape.groupedBaseHeight);
+        const baseChanged = previous !== undefined && (
+          previous.groupedBaseWidth !== shape.groupedBaseWidth
+          || previous.groupedBaseDepth !== shape.groupedBaseDepth
+          || previous.groupedBaseHeight !== shape.groupedBaseHeight
+        );
+        if (stretched && baseChanged) {
+          resized.set(shape.id, {
+            ...shape,
+            width: shape.groupedBaseWidth!,
+            depth: shape.groupedBaseDepth ?? shape.depth,
+            height: shape.groupedBaseHeight ?? shape.height,
+          });
+        } else if (!stretched) {
+          resized.delete(shape.id);
+        }
+      }
+      resized.forEach((_, id) => { if (!liveIds.has(id)) resized.delete(id); });
       gridfinityLabelBaselinesRef.current.clear();
       return;
     }
@@ -27425,7 +27552,13 @@ export function LayerlingEditor({
         // A lid made for this body follows it, as with the Hollow tool.
         const before = shapesRef.current;
         const lids = await withPartsRemade(before.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
+        await waitForInteractionEnd();
+        if (editorClosedRef.current) throw new Error("The object changed while hollowing; run the command again");
+        flushPendingInteractionHistory();
         if (!hollowTargetUnchanged()) throw new Error("The object changed while hollowing; run the command again");
+        if (body !== target && (!lids.remade || lids.failed !== null)) {
+          throw new Error(`${t("status.lidNotRemade", { reason: lids.failed ?? t("lid.error.changed") })} Nothing was changed.`);
+        }
         const refusal = drawerRefusal(modifiedShape, lids);
         if (refusal) throw new Error(`${refusal} Nothing was changed.`);
         // The turn baked in: notes pinned to the body stay where they were on it (Antigravity round 28).
@@ -28784,7 +28917,14 @@ export function LayerlingEditor({
         else if (requested !== undefined) throw new Error("history must be a number of steps or \"all\"");
         // The picture first: the shapes, history and view are read after it, at once with the notes, assets and
         // dates below, so an edit made while the picture is taken cannot leave the file half before and half after it.
-        const picture = await capturedDesignPicture();
+        const capturedPicture = await capturedDesignPicture();
+        const liveWholeDesign = !historyViewStateRef.current;
+        if (liveWholeDesign && projectInfoRef.current.projectId === sourceProjectId && isDesignPreview(capturedPicture)) {
+          ownPreviewRef.current = { projectId: sourceProjectId, picture: capturedPicture };
+        }
+        const picture = isDesignPreview(capturedPicture)
+          ? capturedPicture
+          : (liveWholeDesign ? ownDesignPreview(ownPreviewRef.current, sourceProjectId) : null) ?? "";
         const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(picture));
         if (projectInfoRef.current.projectId !== sourceProjectId || projectInteractionActiveRef.current) {
           throw new Error("The project changed while saving; run the command again");
@@ -29288,7 +29428,8 @@ export function LayerlingEditor({
    * overwritten by one click. Resolves to the server's notice, or null for a download.
    */
   const serverExportReplaceRef = useRef<readonly string[]>([]);
-  const deliverExportFile = useCallback(async (fileName: string, content: Blob | string, type: string, destination: ExportDestination): Promise<string | null> => {
+  const serverExportSavedRef = useRef<Map<string, Uint8Array>>(new Map());
+  const deliverExportFile = useCallback(async (fileName: string, content: Blob | string, type: string, destination: ExportDestination, overwrite?: boolean): Promise<string | null> => {
     const blob = typeof content === "string" ? new Blob([content], { type }) : content;
     if (destination === "host") {
       // The app that frames the editor (Discussion #2144): the user's click in the export window is the only way here.
@@ -29304,13 +29445,16 @@ export function LayerlingEditor({
     }
     const saveExportFile = parentCallbacksRef.current.onSaveExportFile;
     if (!saveExportFile) throw new Error(t("export.serverUnavailable"));
-    try {
-      const message = await saveExportFile({ fileName, blob, overwrite: serverExportReplaceRef.current.includes(fileName) });
+    const replace = overwrite ?? serverExportReplaceRef.current.includes(fileName);
+    if (overwrite === undefined) {
       serverExportReplaceRef.current = [];
-      return message;
+      serverExportSavedRef.current = new Map();
+    }
+    try {
+      return await saveExportFile({ fileName, blob, overwrite: replace });
     } catch (error) {
       if ((error as { exists?: boolean }).exists) {
-        serverExportReplaceRef.current = [fileName];
+        if (overwrite === undefined) serverExportReplaceRef.current = [fileName];
         throw Object.assign(new Error(t("export.serverExists", { name: fileName })), { exists: true });
       }
       throw error;
@@ -29383,6 +29527,7 @@ export function LayerlingEditor({
       const plateOverhangsList: BedOverhang[] = [];
       let anyUnionFailed = false;
       let totalSplinters = 0;
+      const serverPlateNames = new Set<string>();
       for (let index = 0; index < buildPlates.count; index += 1) {
         const onPlate = shapesOnPlateFrame(workspaceNow, shapesRef.current, index);
         if (!onPlate.some((shape) => !shape.hole && !shape.hidden && !isNonSolidShape(shape))) continue;
@@ -29392,7 +29537,10 @@ export function LayerlingEditor({
             files[fileName] = new Uint8Array(await (typeof content === "string" ? new Blob([content]) : content).arrayBuffer());
           },
         };
-        await exportDesignRef.current?.(format, projectNameWithSuffix(baseName, ` - ${plateDisplayLabel(workspaceNow, index)}`), false, svgView, "download", null, run);
+        const plateBase = destination === "server"
+          ? distinctServerPlateBaseName(baseName, plateDisplayLabel(workspaceNow, index), format, serverPlateNames)
+          : projectNameWithSuffix(baseName, ` - ${plateDisplayLabel(workspaceNow, index)}`);
+        await exportDesignRef.current?.(format, plateBase, false, svgView, "download", null, run);
         // A plate that failed stops the run: no ZIP without it, and its message stays (Antigravity round 35).
         if (run.failed) return;
         if (run.unionFailed) anyUnionFailed = true;
@@ -29408,24 +29556,39 @@ export function LayerlingEditor({
       let savedOn: string | null = null;
       try {
         if (destination === "server") {
-          // The server's folder takes the plates as the files they are: a slicer that shares it opens those, not a ZIP. The
-          // ones already there are named together, and the next press replaces them with the ones just written.
+          // The server's folder takes the plates as the files they are: a slicer that shares it opens those, not a ZIP.
+          // Only plates explicitly refused as already there are armed for the next press; nothing is ever replaced without
+          // having been asked for, and a mid-loop error never leaves overwrite armed (Audit gp35-49).
           const names = Object.keys(files);
-          const replace = serverExportReplaceRef.current;
+          const replace = new Set(serverExportReplaceRef.current);
+          const previouslySaved = serverExportSavedRef.current;
+          serverExportReplaceRef.current = [];
+          serverExportSavedRef.current = new Map();
+          const sameBytes = (a: Uint8Array | undefined, b: Uint8Array) =>
+            a !== undefined && a.length === b.length && a.every((byte, index) => byte === b[index]);
           const saved: string[] = [];
+          const savedNow = new Map<string, Uint8Array>();
           const there: string[] = [];
           for (const name of names) {
-            serverExportReplaceRef.current = replace;
+            const bytes = files[name];
             try {
-              saved.push(await deliverExportFile(name, new Blob([files[name] as BlobPart]), "", destination) ?? name);
+              saved.push(await deliverExportFile(name, new Blob([bytes as BlobPart]), "", destination, replace.has(name)) ?? name);
+              savedNow.set(name, bytes);
             } catch (error) {
-              if (!(error as { exists?: boolean }).exists) throw error;
-              there.push(name);
+              if (!(error as { exists?: boolean }).exists) {
+                if (saved.length && error instanceof Error) throw new Error(`${saved.join(" · ")}. ${localizedError(error.message)}`);
+                throw error;
+              }
+              if (!sameBytes(previouslySaved.get(name), bytes)) there.push(name);
             }
           }
-          serverExportReplaceRef.current = there.length ? names : [];
-          if (there.length) throw new Error(t("export.serverExists", { name: there.join(", ") }));
-          savedOn = saved.join(" · ");
+          if (there.length) {
+            serverExportReplaceRef.current = there;
+            serverExportSavedRef.current = savedNow;
+            const existsMessage = t("export.serverExists", { name: there.join(", ") });
+            throw new Error(saved.length ? `${saved.join(" · ")}. ${existsMessage}` : existsMessage);
+          }
+          savedOn = saved.length ? saved.join(" · ") : null;
         } else {
           // Pinned mtime (as in threemfExport.ts) so exporting the same plates twice gives byte-identical ZIP files.
           const zipped = zipSync(files, { level: 0, mtime: new Date(1980, 0, 1) });
@@ -29915,12 +30078,21 @@ export function LayerlingEditor({
     setNotice(target === "shared" ? t("status.packagingShared") : t("status.packagingProject"));
     try {
       // Every file carries the picture of the design for other programs to show (#1226); the server needs it.
-      // It does not go there without one, so it waits for the window to be shown again; a file is written without.
+      // It does not go there without one, so it waits for the window to be shown again; a file falls back to the last
+      // preview taken of the live design instead of stripping thumbnail.png in a hidden window (Audit gp35-49).
+      const sourcePreviewProjectId = projectInfoRef.current.projectId;
+      const liveWholeDesign = !partShapes && !savingHistoryView;
       const thumbnailDataUrl = await capturedDesignPicture(partShapes?.map((shape) => shape.id), target === "shared" ? Infinity : undefined);
-      if (target === "shared" && (!thumbnailDataUrl.startsWith("data:image/png;base64,") || thumbnailDataUrl.length <= 100)) {
+      if (liveWholeDesign && projectInfoRef.current.projectId === sourcePreviewProjectId && isDesignPreview(thumbnailDataUrl)) {
+        ownPreviewRef.current = { projectId: sourcePreviewProjectId, picture: thumbnailDataUrl };
+      }
+      const resolvedThumbnail = isDesignPreview(thumbnailDataUrl)
+        ? thumbnailDataUrl
+        : (liveWholeDesign ? ownDesignPreview(ownPreviewRef.current, projectInfoRef.current.projectId) : null) ?? "";
+      if (target === "shared" && !isDesignPreview(resolvedThumbnail)) {
         throw new Error("Could not capture the current project preview");
       }
-      const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(thumbnailDataUrl));
+      const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(resolvedThumbnail));
       // Im Verlaufsblick geht der gezeigte Stand in die Datei, mit dem Verlauf
       // bis zu ihm - was danach kam, gehoert nicht zu diesem Stand.
       // Captured atomically after the async thumbnail encode so shapes, notes, and history[historyIndex] match.
@@ -30011,7 +30183,7 @@ export function LayerlingEditor({
         const packedScene = savingHistoryView || partShapes ? null : projectSceneFingerprint(shapesNow, notesNow) + attachmentsFingerprint(attachmentsNow);
         const tying = serverSaveProjectRef.current !== projectId;
         serverTyingSceneRef.current = tying ? packedScene : null;
-        const savedText = await saveSharedProject({ exportName: exportName.trim() || projectName, bytes, thumbnailDataUrl, detached: savingHistoryView || Boolean(partShapes), packed: packedParts });
+        const savedText = await saveSharedProject({ exportName: exportName.trim() || projectName, bytes, thumbnailDataUrl: resolvedThumbnail, detached: savingHistoryView || Boolean(partShapes), packed: packedParts });
         if (packedScene !== null && !tying) serverSavedByHandRef.current(packedScene);
         setNotice(withTrimmedNote(savedText), Boolean(trimmedNote));
       } else if (fileHandle) {
@@ -30145,7 +30317,15 @@ export function LayerlingEditor({
   takeSnapshotRef.current = async () => {
     const snapshotProjectId = projectInfoRef.current.projectId;
     if (!snapshotProjectId) return false;
-    const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(await capturedDesignPicture()));
+    const capturedPicture = await capturedDesignPicture();
+    if (projectInfoRef.current.projectId !== snapshotProjectId) return false;
+    if (isDesignPreview(capturedPicture)) {
+      ownPreviewRef.current = { projectId: snapshotProjectId, picture: capturedPicture };
+    }
+    const picture = isDesignPreview(capturedPicture)
+      ? capturedPicture
+      : ownDesignPreview(ownPreviewRef.current, snapshotProjectId) ?? "";
+    const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(picture));
     if (projectInfoRef.current.projectId !== snapshotProjectId) return false;
     const shapesNow = shapesRef.current;
     const notesNow = notesRef.current;

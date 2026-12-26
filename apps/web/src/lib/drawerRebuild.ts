@@ -23,15 +23,24 @@ export type PartsRemade = { shapes: WorkplaneShape[]; remade: number; failed: st
 
 /**
  * What making a body's parts again changed between `before` and `after`, laid over the design as it is `now`: a body
- * moved, added or deleted while the lid was being built stays so (Audit gp35-27).
+ * moved, added or deleted while the lid was being built stays so (Audit gp35-27), and a remade part dragged meanwhile
+ * keeps its move (Audit gp35-59).
  */
 export function partsLaidOver(now: readonly WorkplaneShape[], before: readonly WorkplaneShape[], after: readonly WorkplaneShape[]): WorkplaneShape[] {
   const was = new Map(before.map((shape) => [shape.id, shape]));
   const made = new Map(after.map((shape) => [shape.id, shape]));
   return [
     ...now.filter((shape) => !was.has(shape.id) || made.has(shape.id)).map((shape) => {
+      const prev = was.get(shape.id);
       const next = made.get(shape.id);
-      return next && next !== was.get(shape.id) ? next : shape;
+      if (!next || next === prev) return shape;
+      if (!prev) return next;
+      const dx = shape.x - prev.x;
+      const dz = shape.z - prev.z;
+      const de = (shape.elevation ?? 0) - (prev.elevation ?? 0);
+      return dx || dz || de
+        ? { ...next, x: next.x + dx, z: next.z + dz, elevation: (next.elevation ?? 0) + de }
+        : next;
     }),
     ...after.filter((shape) => !was.has(shape.id)),
   ];
