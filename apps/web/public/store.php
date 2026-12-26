@@ -2291,6 +2291,10 @@ function svg_is_plain_drawing(string $svg): bool
     if (preg_match('/<!DOCTYPE|<!ENTITY|<\?(?!xml[\s?])|javascript\s*+:|(?:^|[\s\/"\'>])on[a-z]++\s*+=|href\s*+=|url\s*+\(/iu', $svg) !== 0) {
         return false;
     }
+    // A name may hold any letter in XML ("<é:script>", "<gé:script>"), and the list below only reads those from A to Z.
+    if (preg_match('/<(?:[^A-Za-z_\/!? \t\r\n]|[A-Za-z_][\w:.\-]*+[^\w:.\-\/> \t\r\n])/', $svg) !== 0) {
+        return false;
+    }
     $allowed = ['svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'tspan', 'title', 'desc', 'metadata'];
     if (preg_match_all('/<\s*+([A-Za-z_][\w:.\-]*+)/', $svg, $tags) === false) {
         return false;

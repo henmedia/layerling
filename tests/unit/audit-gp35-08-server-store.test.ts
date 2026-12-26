@@ -126,6 +126,14 @@ for (const server of ["the Node route", "store.php"] as const) {
       expect(await fs.readdir(store).then((names) => names.filter((name) => name.endsWith(".svg")))).toEqual(["plain.svg"]);
     });
 
+    it("refuses a drawing with an element whose name holds a letter beyond A to Z", async () => {
+      const drawing = (inside: string) => `<svg xmlns="http://www.w3.org/2000/svg">${inside}<path d="M0 0"/></svg>`;
+      for (const inside of ['<\u00e9:script xmlns:\u00e9="http://www.w3.org/2000/svg">x()</\u00e9:script>', '<\u6f22:script xmlns:\u6f22="http://www.w3.org/2000/svg">x()</\u6f22:script>', "<\u00e9/>", '<g\u00e9:script xmlns:g\u00e9="http://www.w3.org/2000/svg">x()</g\u00e9:script>']) {
+        expect([inside, (await saveExport("prefix.svg", drawing(inside))).status]).toEqual([inside, 400]);
+      }
+      expect((await saveExport("words.svg", drawing("<!-- 3 < 4 --><title>\u00c4pfel &lt;\u00e9&gt;</title><text>\u6f22\u5b57</text>"))).status).toBe(201);
+    });
+
     it("refuses a mesh or a drawing that is a page behind a form feed", async () => {
       for (const name of ["page.stl", "page.obj", "page.dxf"]) {
         expect([name, (await saveExport(name, "\f\n<html><body>x</body></html>")).status]).toEqual([name, 400]);
@@ -147,6 +155,16 @@ for (const server of ["the Node route", "store.php"] as const) {
       const { project } = await ask("POST", { fileName: "First" }, design);
       expect((await ask("POST", { fileName: "First.lyl", copyTo: "Copy.html" }, undefined, project!.revision)).project?.fileName).toBe("Copy_html.lyl");
       expect((await ask("POST", { fileName: "First.lyl", renameFileTo: "Other.php" }, undefined, project!.revision)).project?.fileName).toBe("Other_php.lyl");
+    });
+
+    it("does not write a design that has such a name over another that is called as it would be", async () => {
+      const other = new Uint8Array(await exportLylProject({ projectId: "p2", projectName: "Other", createdAt: 1, modifiedAt: 1, shapes: [], history: [], historyIndex: 0, assets: [], compressionLevel: 1 }));
+      await fs.writeFile(path.join(store, "Old.html.lyl"), design);
+      await fs.writeFile(path.join(store, "Old_html.lyl"), other);
+      const { projects } = await ask("GET", {});
+      const mine = projects!.find((entry) => entry.fileName === "Old.html.lyl")!;
+      const saved = await ask("POST", { fileName: "Old.html.lyl" }, design, mine.revision);
+      expect({ status: saved.status, other: Buffer.compare(await fs.readFile(path.join(store, "Old_html.lyl")), other), mine: await fs.readFile(path.join(store, "Old.html.lyl")).then((bytes) => Buffer.compare(bytes, design), () => "gone") }).toEqual({ status: 409, other: 0, mine: 0 });
     });
 
     it("opens a design that has such a name already, and saves it back without", async () => {
