@@ -4962,6 +4962,27 @@ export function clearDecodedImagePlates() {
   decodedImagePlates.clear();
 }
 
+/**
+ * Clear parts of a picture show the plate's own colour, as on a solid one, where its underside shows through them: a
+ * see-through plate draws no inside, so that colour is mixed in under the picture here (in sRGB, as the screen mixes).
+ */
+function backPictureWithPlate(material: THREE.MeshStandardMaterial, color: THREE.Color) {
+  const plateColor = { value: color.clone() };
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uPlateColor = plateColor;
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform vec3 uPlateColor;")
+      .replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>
+#ifdef USE_MAP
+diffuseColor = vec4( sRGBTransferEOTF( mix( sRGBTransferOETF( vec4( uPlateColor, 1.0 ) ), sRGBTransferOETF( vec4( sampledDiffuseColor.rgb, 1.0 ) ), sampledDiffuseColor.a ) ).rgb, opacity );
+#endif`,
+      );
+  };
+  material.customProgramCacheKey = () => "layerling-image-plate-backed";
+}
+
 export function createImagePlateMaterials(shape: WorkplaneShape, sideMaterial: THREE.MeshStandardMaterial, onTextureReady?: () => void) {
   const sideMaterials = Array.from({ length: 5 }, (_, index) => (index === 0 ? sideMaterial : cloneOwnMaterial(sideMaterial)));
   // A reference image (#680) is drawn as see-through as it is set; its thin sides go with it.
@@ -4973,6 +4994,9 @@ export function createImagePlateMaterials(shape: WorkplaneShape, sideMaterial: T
       faded.transparent = true;
       faded.opacity = Math.min(faded.opacity, opacity);
       faded.depthWrite = false;
+      // Outer faces only: nothing see-through writes depth, so the inside of the underside was laid over the picture
+      // and turned it into a pale grey sheet.
+      faded.side = THREE.FrontSide;
       sideMaterials[index] = faded;
     });
   }
@@ -4986,6 +5010,7 @@ export function createImagePlateMaterials(shape: WorkplaneShape, sideMaterial: T
     alphaTest: 0.02,
     side: THREE.FrontSide,
   });
+  if (seeThrough) backPictureWithPlate(topMaterial, sideMaterial.color);
 
   if (shape.imagePlate?.dataUrl) {
     const dataUrl = shape.imagePlate.dataUrl;

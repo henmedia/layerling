@@ -79,6 +79,53 @@ describe("the side materials of a ruler and a reference image", () => {
   });
 });
 
+/*
+ * Nothing see-through writes depth. The sides of a see-through reference image were drawn from both sides, so the
+ * inside of its underside was laid over the picture: a circuit board turned into a pale grey sheet.
+ */
+describe("the faces of a reference image", () => {
+  const facesHit = (opacity: number, fromY: number, mirrored = false) => {
+    const shape = plate({ imagePlate: { dataUrl: "", opacity } } as Partial<WorkplaneShape>);
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(40, 1, 30), createImagePlateMaterials(shape, sharedShapeMaterial(shape)));
+    if (mirrored) mesh.scale.x = -1;
+    mesh.updateMatrixWorld();
+    const ray = new THREE.Raycaster(new THREE.Vector3(3, fromY, 4), new THREE.Vector3(0, -Math.sign(fromY), 0));
+    return ray.intersectObject(mesh).map((hit) => hit.face?.materialIndex);
+  };
+
+  it.each([0.1, 0.6, 0.85])("shows only the picture from above and only the underside from below at opacity %s", (opacity) => {
+    for (const mirrored of [false, true]) {
+      expect(facesHit(opacity, 10, mirrored)).toEqual([2]);
+      expect(facesHit(opacity, -10, mirrored)).toEqual([3]);
+    }
+  });
+
+  it("leaves a solid one and the shared material as they were", () => {
+    const shape = plate({ imagePlate: { dataUrl: "", opacity: 1 } } as Partial<WorkplaneShape>);
+    const shared = sharedShapeMaterial(shape);
+    const sides = createImagePlateMaterials(shape, shared).filter((_, index) => index !== 2);
+    sides.forEach((side) => expect(side.side).toBe(THREE.DoubleSide));
+    createImagePlateMaterials(plate({ imagePlate: { dataUrl: "", opacity: 0.6 } } as Partial<WorkplaneShape>), shared);
+    expect(shared.side).toBe(THREE.DoubleSide);
+    expect(shared.transparent).toBe(false);
+  });
+
+  it("keeps the plate's colour under the clear parts of a see-through picture", () => {
+    const shader = (opacity: number) => {
+      const shape = plate({ imagePlate: { dataUrl: "", opacity } } as Partial<WorkplaneShape>);
+      const top = createImagePlateMaterials(shape, sharedShapeMaterial(shape))[2];
+      const built = { uniforms: {} as Record<string, { value: unknown }>, vertexShader: "", fragmentShader: THREE.ShaderLib.standard.fragmentShader };
+      top.onBeforeCompile(built as never, null as never);
+      return built;
+    };
+    const seeThrough = shader(0.6);
+    expect((seeThrough.uniforms.uPlateColor.value as THREE.Color).getHexString()).toBe("3f8fd2");
+    expect(seeThrough.fragmentShader).toContain("uniform vec3 uPlateColor;");
+    expect(seeThrough.fragmentShader).toContain("sampledDiffuseColor.a ) ).rgb, opacity );");
+    expect(shader(1).fragmentShader).toBe(THREE.ShaderLib.standard.fragmentShader);
+  });
+});
+
 describe("a view that goes away", () => {
   it("disposes of what still hangs on the scene, then gives the WebGL context back", () => {
     const scene = new THREE.Scene();
