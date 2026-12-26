@@ -70,6 +70,13 @@ export function isDesignViewSuppressed(projectId: string | null | undefined): bo
   return Boolean(projectId && suppressedDesignViews.has(projectId));
 }
 
+/** Takes back what was written beside a design that could not be stored after all; tried again, its view is kept as any other's. */
+export function takeBackDesignStorage(projectId: string) {
+  const deleted = suppressedDesignViews.has(projectId);
+  removeDesignStorage([projectId]);
+  if (!deleted) suppressedDesignViews.delete(projectId);
+}
+
 /** Removes what the browser kept beside these designs. Storage that cannot be reached is left as it is. */
 export function removeDesignStorage(projectIds: readonly string[], storage?: Pick<Storage, "removeItem"> | null) {
   for (const projectId of projectIds) {

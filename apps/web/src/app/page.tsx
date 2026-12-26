@@ -158,7 +158,7 @@ import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
 import { createEmbedHostLink, fetchEmbedHostOrigins, type EmbedHost, type EmbedHostLink, type EmbedHostOpenRequest } from "@/lib/embedHost";
 import { sendSavedWorkspaceDefaultsToServer, syncWorkspaceDefaultWithServer } from "@/lib/serverWorkspaceDefault";
 import { designsToRecover, hiddenCopiesOf, inspectProjectListStorage, isDesignMarkedDeleted, isInlineThumbnail, joinDesignLists, LOST_DESIGNS_RECOVERED_KEY, LOST_DESIGNS_SIDECARS_DUE_KEY, markDesignsDeleted, mergedForStorage, orphanedProjectIds, projectListForLocalStorage, projectListsDiffer, pruneDeletedDesignMarks, sameListBesidesTimes, stampChangedCards, stampChangedFiles, validStoredProjectEntries, withDesignsOfOtherTabs, withStoredThumbnails, writeProjectList } from "@/lib/designListStorage";
-import { designStorageValues, removeDesignStorage, writeDesignStorageValues } from "@/lib/designStorageCleanup";
+import { designStorageValues, removeDesignStorage, takeBackDesignStorage, writeDesignStorageValues } from "@/lib/designStorageCleanup";
 import { deleteDesignThumbnail, loadDesignThumbnails, saveDesignThumbnail } from "@/lib/designThumbnailStore";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
 import type { GridSize, ProjectAsset, ProjectAttachment, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -3819,7 +3819,7 @@ export default function Home() {
       // save: the package it stores, and the one that goes to the server, read these values, and written afterwards
       // they were missing from both until the design was next changed.
       if (!existing) {
-        putBack = () => { removeDesignStorage([project.id]); return dropOwnVersion(existing, ownVersion); };
+        putBack = () => { takeBackDesignStorage(project.id); return dropOwnVersion(existing, ownVersion); };
         if (restored.view) writeDesignView(project.id, restored.view);
         if (restored.savedViews) writeSavedViews(project.id, restored.savedViews);
         if (restored.selectionSets) writeSelectionSets(project.id, restored.selectionSets);
@@ -4321,7 +4321,7 @@ export default function Home() {
       let undoSides: (() => void) | null = null;
       // Before the save, which packs these values with the design.
       if (!existing) {
-        putBack = () => { removeDesignStorage([project.id]); return dropOwnVersion(existing, ownVersion); };
+        putBack = () => { takeBackDesignStorage(project.id); return dropOwnVersion(existing, ownVersion); };
         if (restored.view) writeDesignView(project.id, restored.view);
         if (restored.savedViews) writeSavedViews(project.id, restored.savedViews);
         if (restored.selectionSets) writeSelectionSets(project.id, restored.selectionSets);
@@ -5549,7 +5549,7 @@ export default function Home() {
         await loadEditorHistory();
         const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
         // Before the save and the upload, which pack these values with the design; the design keeps this id on a server.
-        restoreSidecars = () => removeDesignStorage([local.id]);
+        restoreSidecars = () => takeBackDesignStorage(local.id);
         if (restored.view) writeDesignView(local.id, restored.view);
         if (restored.savedViews) writeSavedViews(local.id, restored.savedViews);
         if (restored.selectionSets) writeSelectionSets(local.id, restored.selectionSets);
