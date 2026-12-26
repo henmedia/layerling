@@ -13,7 +13,7 @@ import { bezierClickPreviewPath, displayedHandle, handleAtOffset, handleOffset, 
 import { curveStretches } from "@/lib/sketchCurveThroughPoints";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { dragButtonBit, dragButtonReleased } from "@/lib/cameraMouseButtons";
-import { keepFocusFromPress, releaseControlForView } from "@/lib/blurActiveTextField";
+import { keepFocusFromPress, releaseControlForView, releaseNonTextControl } from "@/lib/blurActiveTextField";
 import { editorEditKeysHeld, editorKeysHeld, isTypingTarget, spaceMouseHeld } from "@/lib/editorKeyTargets";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
 import { SnapGridControl } from "@/components/workplane/ShapeInspector";
@@ -2206,18 +2206,25 @@ export function SketchWorkspace({
 
   // A value typed in a sketch field must be committed and drawn before React collects the press's handlers on the
   // plate: otherwise a prevented pointerdown keeps focus (dropping the draft or moving the next point) and drags or
-  // callbacks in the same press would read the pre-commit profile.
+  // callbacks in the same press would read the pre-commit profile. A press that only pans the view leaves text fields
+  // (such as a typed line length) alone, while still releasing non-text controls like lists and sliders.
+  const hasNotePlacement = Boolean(noteMode && onAddNote);
+  const hasCruisePlacement = Boolean(cruisePrimitive);
+  const isPanOnlyPress = (event: { button: number; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }) =>
+    presentation || (!(event.button === 0 && (hasNotePlacement || hasCruisePlacement)) && isSketchPanGesture(event, workspace.mouseScheme));
   useEffect(() => {
     const releaseBeforePlatePress = (event: PointerEvent) => {
       const svg = svgRef.current;
       if (!svg) return;
       const held = (id: number) => pointersHeldRef.current.has(id);
       if (!pointerOwnsDrag(pointerActionRef.current, event.pointerId, held) || !pointerOwnsDrag(freehandRef.current, event.pointerId, held)) return;
-      releaseControlForView(svg, event.target);
+      const panOnly = presentation || (!(event.button === 0 && (hasNotePlacement || hasCruisePlacement)) && isSketchPanGesture(event, workspace.mouseScheme));
+      if (panOnly) releaseNonTextControl(svg, event.target);
+      else releaseControlForView(svg, event.target);
     };
     window.addEventListener("pointerdown", releaseBeforePlatePress, true);
     return () => window.removeEventListener("pointerdown", releaseBeforePlatePress, true);
-  }, []);
+  }, [hasCruisePlacement, hasNotePlacement, presentation, workspace.mouseScheme]);
 
   const handlePanPointerDownCapture = (event: ReactPointerEvent<SVGSVGElement>) => {
     // A second finger or the pen while another pointer drags, pans or draws does nothing: it neither takes the drag
@@ -2228,8 +2235,9 @@ export function SketchWorkspace({
       event.stopPropagation();
       return;
     }
-    // A number being typed is taken over, and drawn, before the press picks something else.
-    releaseControlForView(event.currentTarget, event.target);
+    // A number being typed is taken over, and drawn, before the press picks something else; panning the view leaves it.
+    if (isPanOnlyPress(event)) releaseNonTextControl(event.currentTarget, event.target);
+    else releaseControlForView(event.currentTarget, event.target);
     emptyPressRef.current = null;
     viewSlide.stop();
     // The presentation changes nothing: whatever button and tool, a drag moves the sheet.
