@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { cameraSceneSpanOf, fitCameraDepthRange, pictureBounds } from "@/components/workplane/cameraRig";
 import { renderFrame } from "@/components/workplane/renderFrame";
-import { withColorPreviewSuspended } from "@/components/workplane/viewportShapeObjects";
+import { applySectionClipping, overhangUniforms, withColorPreviewSuspended } from "@/components/workplane/viewportShapeObjects";
 import { RENDER_LAYER_HELPERS, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import { turnPictureSize, type TurnPictures } from "@/lib/turnRecording";
 
@@ -30,6 +30,31 @@ export function hideViewAids(state: ThreeState, camera: THREE.Camera, plate: boo
   return () => {
     hidden.forEach((object) => { object.visible = true; });
     if (helpersWereOn) camera.layers.enable(RENDER_LAYER_HELPERS);
+  };
+}
+
+/**
+ * For the design's own picture (its card, the server copy, the one in its file): the bodies whole and by themselves. The
+ * cut of the section view or the layer view with its face, the aids and the overhang stripes are only ways to look at
+ * it, and go; returns what brings them all back. Pictures asked for on purpose show the view as it stands.
+ */
+export function showWholeDesign(state: ThreeState) {
+  const cut = state.sectionPlane;
+  const lowerCut = state.renderer.clippingPlanes;
+  const overhangs = overhangUniforms.uOverhangOn.value;
+  const cutFace = state.sectionCapGroup?.visible ? state.sectionCapGroup : null;
+  const showAids = hideViewAids(state, state.camera, true);
+  if (cut) applySectionClipping(state, null);
+  state.renderer.clippingPlanes = [];
+  overhangUniforms.uOverhangOn.value = 0;
+  if (cutFace) cutFace.visible = false;
+  return () => {
+    if (cutFace) cutFace.visible = true;
+    overhangUniforms.uOverhangOn.value = overhangs;
+    state.renderer.clippingPlanes = lowerCut;
+    if (cut) applySectionClipping(state, cut);
+    showAids();
+    state.needsRender = true;
   };
 }
 

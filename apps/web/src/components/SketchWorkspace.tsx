@@ -84,6 +84,8 @@ import { axisLockForKey, lockSketchPoint, toggleAxisLock, type AxisLock } from "
 import { addSketchSelectionGroup, clampNudge, constrainToAxis, sketchAltDragCopies, sketchSegmentDragPointIds, sketchSelectedPointIds, sketchSelectedSegmentIds, sketchSelectionMovePointIds, toggleSketchSelectionGroup, type SketchSelectableEntity, type SketchSelection } from "@/lib/sketchSelection";
 import { closedPathAt, closedPathRegions, cubicPoint, curveControls, isInsideEdges, orderedPaths, pathEdges, type DisplayPath, type PlaneEdge } from "@/lib/sketchPaths";
 import { capturePointer } from "@/lib/pointerCapture";
+import { pointerReach } from "@/lib/pointerReach";
+import { isSecondPress, type Press } from "@/lib/pressFollowUp";
 import { createNavlibSketchModel } from "@/lib/navlibSketch";
 import { onSpaceMouseDriverCommand, registerSpaceMouseDriverView, spaceMouseDriverMotion, startSpaceMouseDriver } from "@/lib/spaceMouseConnection";
 import { noteSpaceMouseViewCamera, useSpaceMouseReportRecording } from "@/lib/spaceMouseReport";
@@ -1416,6 +1418,8 @@ export function SketchWorkspace({
   const traceDraftLength = tracing ? imageTrace.anchors.length : 0;
   const traceRef = useRef(imageTrace);
   traceRef.current = imageTrace;
+  /** The last press that set a spot of the traced line, for the double click that closes it. */
+  const tracePressRef = useRef<Press | null>(null);
   useEffect(() => {
     if (!cropMode && !calibration && !tracing) return;
     const onKey = (event: KeyboardEvent) => {
@@ -4092,10 +4096,13 @@ export function SketchWorkspace({
                     event.stopPropagation();
                     const spot = unsnappedPointFromEvent(event);
                     if (!spot) return;
+                    const press = { x: event.clientX, y: event.clientY, at: performance.now() };
+                    const secondPress = isSecondPress(tracePressRef.current, press, pointerReach(6));
+                    tracePressRef.current = press;
                     const first = imageTrace.anchors[0] ? tracedPointOnPlane(image, imageTrace.size, imageTrace.anchors[0]) : null;
                     const onFirst = first && Math.hypot(first.x - spot.x, first.z - spot.z) <= 6 * screenUnit;
-                    if (imageTrace.anchors.length >= 3 && (event.detail >= 2 || onFirst)) imageTrace.closeDraft();
-                    else if (event.detail < 2) imageTrace.addDraftPoint(planePointToTraced(image, imageTrace.size, spot));
+                    if (imageTrace.anchors.length >= 3 && (secondPress || onFirst)) imageTrace.closeDraft();
+                    else if (!secondPress) imageTrace.addDraftPoint(planePointToTraced(image, imageTrace.size, spot));
                     return;
                   }
                   // Trace's Pick areas: a click on the picture adds the area of like colour there.
