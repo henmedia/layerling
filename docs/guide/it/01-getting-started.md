@@ -11,7 +11,7 @@ layerling è un programma di progettazione per la stampa 3D che funziona diretta
 
 Apri [layerling.com](https://layerling.com/). Nella pagina iniziale fai clic su {{ui:dashboard.createDesign}}. Si apre l’editor con il piano di lavoro vuoto: la griglia su cui prenderà forma il progetto.
 
-Se hai già un file da cui continuare, usa {{ui:dashboard.importGeometry}}. Puoi aprire progetti layerling (`.lyl`) e file STL, OBJ, 3MF, STEP o SVG. Puoi anche trascinare il file dal gestore file sulla pagina iniziale.
+Se hai già un file da cui continuare, usa {{ui:dashboard.importGeometry}}. Puoi aprire progetti layerling (`.lyl`) e file STL, OBJ, 3MF, STEP, SVG, DXF, PNG o JPG. Puoi anche trascinare il file dal gestore file sulla pagina iniziale.
 
 In seguito, tutti i tuoi progetti compariranno nella pagina iniziale con un’immagine di anteprima. Sono conservati nella memoria del browser e salvati automaticamente dopo ogni modifica: non c’è un pulsante Salva. **layerling non si assume responsabilità per i progetti conservati nel browser.** Il browser potrebbe danneggiarsi o un aggiornamento potrebbe causare problemi; perciò crea periodicamente una copia di sicurezza con {{ui:dashboard.backupAll}} nella pagina iniziale oppure salva i progetti come file. Puoi ripristinare una copia con {{ui:dashboard.restoreBackup}}. Il capitolo [File, salvataggio e condivisione](chapter:files-and-saving) spiega come raccogliere i progetti in un file e condividerli. Se desideri un promemoria, attiva {{ui:workspace.confirmTabClose}} nelle impostazioni (l’ingranaggio nella riga del titolo): il browser chiede conferma prima di chiudere o ricaricare una scheda con un progetto aperto. Questa impostazione vale per ogni progetto in questo browser.
 
@@ -62,7 +62,7 @@ Il nome del progetto ({{ui:confirm.projectName}}) si trova in cima alla finestra
 
 ### Opzioni di visibilità
 
-{{ui:editor.visibilityOptions}}, la freccia accanto all’icona dell’occhio, apre le opzioni per mostrare o nascondere elementi: l’elenco degli oggetti, quelli nascosti, le annotazioni e le sporgenze di stampa. Per saperne di più, vedi [Selezionare e disporre](chapter:select-and-arrange).
+{{ui:editor.visibilityOptions}}, la freccia accanto all’icona dell’occhio, apre le opzioni per mostrare o nascondere elementi: l’elenco degli oggetti, quelli nascosti, tutto tranne la selezione ({{ui:contextMenu.hideOthers}}), le annotazioni e le sporgenze di stampa. Per saperne di più, vedi [Selezionare e disporre](chapter:select-and-arrange).
 
 ### Nascondere gli elementi selezionati
 
@@ -86,7 +86,7 @@ L’interruttore **mm | in** accanto a {{ui:inspector.snapGrid}} cambia l’unit
 
 ### Piè di pagina
 
-In fondo alla finestra trovi {{ui:dashboard.sponsor}}, che porta alla pagina per sostenere il progetto; {{ui:dashboard.userGuide}}, che apre questa guida; {{ui:dashboard.forum}}, per domande, idee e segnalazioni di problemi (le discussioni su GitHub oppure, in tedesco, il forum di drucktipps3d); {{ui:editor.bugReport}}, che crea un file ZIP per segnalare un problema; e {{ui:dashboard.projectOnGitHub}}, che porta al progetto su GitHub. Il numero di versione apre le note di rilascio. I collegamenti alle note legali e all’informativa sulla privacy dipendono da chi gestisce la copia di layerling che stai usando. Nella pagina iniziale, {{ui:dashboard.shortcutsLink}} apre l'elenco delle scorciatoie da tastiera, e note legali e informativa sulla privacy stanno nella riga piccola sotto, accanto alla nota sul marchio.
+In fondo alla finestra trovi {{ui:dashboard.sponsor}}, che porta alla pagina per sostenere il progetto; {{ui:dashboard.userGuide}}, che apre questa guida; {{ui:dashboard.faq}}, che apre la pagina delle domande frequenti; {{ui:dashboard.forum}}, per domande, idee e segnalazioni di problemi (le discussioni su GitHub oppure, in tedesco, il forum di drucktipps3d); **Facebook**, che porta al gruppo di utenti lì; {{ui:editor.bugReport}}, che crea un file ZIP per segnalare un problema; e **GitHub**, che porta al progetto su GitHub. Il numero di versione apre le note di rilascio. I collegamenti alle note legali e all’informativa sulla privacy dipendono da chi gestisce la copia di layerling che stai usando. Nella pagina iniziale, {{ui:dashboard.shortcutsLink}} apre l'elenco delle scorciatoie da tastiera, e note legali e informativa sulla privacy stanno nella riga piccola sotto, accanto alla nota sul marchio.
 
 ### Modalità concentrazione
 

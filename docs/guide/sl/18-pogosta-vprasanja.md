@@ -90,7 +90,7 @@ Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnost
 
 ### Ali obstaja aplikacija za prenos?
 
-layerling se namesti iz brskalnika: potem ima svojo ikono in svoje okno ter se zažene brez omrežja. Namestitvenega programa za prenos ni in ga tudi ne bo za Windows, macOS, iOS, iPadOS, Linux ali kateri koli drug sistem: različica v brskalniku že deluje na skoraj vseh platformah, različico za vsak sistem bi bilo treba ob vsaki posodobitvi znova sestaviti, to stane denar, aplikacije za naprave Apple pa je mogoče sestaviti samo na napravah Apple. Take različice ne bi prinesle nobene prednosti pri zmogljivosti, varnosti ali čemer koli drugem, prej nasprotno: prinesle bi dodaten balast, ker bi moral vsak vključevati svoj spletni strežnik. Izvirnik je samo na layerling.com. **Ne prenašaj in ne zaganjaj namestitvenega programa »layerling« za noben sistem z nobene druge strani:** ne prihaja od layerlinga in lahko vsebuje zlonamerno programsko opremo. Za varnost layerling vedno dobi samo na layerling.com. Za lastno kopijo sta na voljo hitri začetek za Windows in slika Docker.
+layerling se namesti iz brskalnika: potem ima svojo ikono in svoje okno ter se zažene brez omrežja. Namestitvenega programa za prenos ni in ga tudi ne bo za Windows, macOS, iOS, iPadOS, Linux ali kateri koli drug sistem: različica v brskalniku že deluje na skoraj vseh platformah, različico za vsak sistem bi bilo treba ob vsaki posodobitvi znova sestaviti, to stane denar, aplikacije za naprave Apple pa je mogoče sestaviti samo na napravah Apple. Take različice ne bi prinesle nobene prednosti pri zmogljivosti, varnosti ali čemer koli drugem, prej nasprotno: prinesle bi dodaten balast, ker bi moral vsak vključevati svoj spletni strežnik. Izvirnik je samo na layerling.com. **Ne prenašaj in ne zaganjaj namestitvenega programa »layerling« za noben sistem z nobene druge strani:** ne prihaja od layerlinga in lahko vsebuje zlonamerno programsko opremo. Za varnost layerling vedno dobi samo na layerling.com. Za lastno kopijo so na voljo hitri začetek za Windows, eden za Mac in slika Docker.
 
 Več: [Namestitev kot aplikacije](chapter:offline-in-namestitev#namestitev-kot-aplikacije) in [Lastno upravljanje](chapter:offline-in-namestitev#lastno-upravljanje)
 
@@ -314,7 +314,7 @@ Več: [Brisanje ploskev](chapter:robovi-in-izdolbljenje#brisanje-ploskev) in [Vl
 
 ### Kako zaokrožim vogale kvadra ali plošče?
 
-Za nov del vzemi {{ui:shape.roundedBox}} iz {{ui:library.section.basic}} namesto {{ui:shape.box}}. {{ui:prop.cornerFillet}} v lastnostih ali pika na modelu nastavi polmer štirih navpičnih vogalov, ki ostanejo okrogli, ko spremeniš velikost. {{ui:prop.topBottomFillet}} zaokroži tudi zgornje in spodnje robove; za ravno ploščo ga pusti na 0. Pri telesu, ki že obstaja, ga izberi, klikni {{ui:editor.tool.fillet}}, nato {{ui:edge.verticalEdges}}, nastavi velikost in klikni {{ui:edge.apply}}.
+Za nov del vzemi {{ui:shape.roundedBox}} iz {{ui:library.section.basic}}, ali pa {{ui:shape.box}}, ki to postane takoj, ko ga zaobliš. {{ui:prop.cornerFillet}} v lastnostih ali pika na modelu nastavi polmer štirih navpičnih vogalov, ki ostanejo okrogli, ko spremeniš velikost. {{ui:prop.topBottomFillet}} zaokroži tudi zgornje in spodnje robove; za ravno ploščo ga pusti na 0. Pri telesu, ki že obstaja, ga izberi, klikni {{ui:editor.tool.fillet}}, nato {{ui:edge.verticalEdges}}, nastavi velikost in klikni {{ui:edge.apply}}.
 
 Več: [Posnetje in zaokrožitev robov](chapter:robovi-in-izdolbljenje#posnetje-in-zaokrozitev-robov)
 
@@ -446,7 +446,7 @@ Več: [Polja: vrsta in krog](chapter:izbiranje-in-razporejanje#polja-vrsta-in-kr
 
 ### Kako izberem, katera polovica pri rezanju dobi čepe?
 
-Pri {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} in {{ui:split.connectors.dovetail}} stojijo čepi, rob ali pero vedno na polovici za puščico rezalne ravnine (minus polovici), luknje, poglobitev ali utor pa so v polovici, kamor kaže puščica (plus polovici). Klikni {{ui:split.swapSides}} v oknu {{ui:split.title}}, da ravnino na mestu obrneš za 180° — polovici zamenjata vlogi brez premika reza. Lastovičji rep ju pri rezu zamenja sam, kadar ima polovica z minusom prostor za več njegovih utorov kot polovica s plusom, na primer pri delu, odebeljenem le na eni strani reza; tako vsak rez obdrži svoje jezike.
+Pri {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} in {{ui:split.connectors.snaps}} stojijo čepi, rob, pero ali rebra vedno na polovici za puščico rezalne ravnine (minus polovici), luknje, poglobitev, utor ali reža pa so v polovici, kamor kaže puščica (plus polovici). Klikni {{ui:split.swapSides}} v oknu {{ui:split.title}}, da ravnino na mestu obrneš za 180° — polovici zamenjata vlogi brez premika reza. Lastovičji rep ju pri rezu zamenja sam, kadar ima polovica z minusom prostor za več njegovih utorov kot polovica s plusom, na primer pri delu, odebeljenem le na eni strani reza; tako vsak rez obdrži svoje jezike.
 
 Več: [Rezanje](chapter:telesa-in-luknje#rezanje)
 
@@ -496,7 +496,7 @@ Več: [Izvoz](chapter:datoteke-in-shranjevanje#izvoz)
 
 ### Moj 3MF se v slicerju odpre na eni plošči. Kako dobim ploščo za vsak kos?
 
-3MF iz layerlinga nima lastnih plošč: Bambu Studio in OrcaSlicer plošče iz 3MF prebereta le skupaj z nastavitvami projekta, te pa bi zamenjale tvoje profile tiskalnika, filamenta in procesa, zato jih izvoz izpusti. Po odprtju datoteke v slicerju pritisni **Arrange** (A): kosi, ki zasedejo večino podlage, gredo po eden na ploščo. Ali pa pri izvozu pod {{ui:export.plates}} izberi {{ui:export.platesEach}}: dobiš ZIP z enim 3MF na ploščo.
+3MF iz layerlinga nima lastnih plošč: Bambu Studio in OrcaSlicer plošče iz 3MF prebereta le skupaj z nastavitvami projekta, te pa bi zamenjale tvoje profile tiskalnika, filamenta in procesa, zato jih izvoz izpusti. Po odprtju datoteke v slicerju pritisni **Arrange** (A): kosi, ki zasedejo večino podlage, gredo po eden na ploščo. Ali pa pri izvozu pod {{ui:export.plates}} izberi {{ui:export.platesEach}}: dobiš ZIP z enim 3MF na ploščo, ali pa z {{ui:export.saveToShared}} posamezne datoteke v mapi na strežniku.
 
 Več: [Izvoz](chapter:datoteke-in-shranjevanje#izvoz)
 

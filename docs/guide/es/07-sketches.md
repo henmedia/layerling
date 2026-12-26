@@ -329,7 +329,7 @@ El botón activa el trazo al abrir la ventana, así que la casilla ya está marc
 - Una **línea abierta** se convierte en una franja centrada en la línea. {{ui:sketch.strokeCap}} fija cómo son sus extremos: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (más larga en media anchura) o {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} vale para los dos casos: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} o {{ui:sketch.strokeJoin.bevel}}.
 
-El boceto conserva la línea dibujada. Si lo vuelves a abrir, sigues cambiando la línea y el trazo; si desmarcas la casilla, se vuelve a construir la superficie. Para ello, las curvas se dividen en tramos rectos cortos.
+El boceto conserva la línea dibujada. Si lo vuelves a abrir, sigues cambiando la línea y el trazo; si desmarcas la casilla, se vuelve a construir la superficie. En un contorno cerrado, las curvas normalmente siguen siendo curvas reales; en una línea abierta, con esquinas biseladas o en una revolución se dividen en tramos rectos cortos.
 
 En una revolución, el trazo es una pared fina: dibuja la pared de un jarrón o de un vaso como **una sola línea abierta** a la izquierda del eje, activa {{ui:sketch.stroke}} y fija la anchura, y la revolución hace girar esa banda. Lo que cruza el eje se recorta en él.
 

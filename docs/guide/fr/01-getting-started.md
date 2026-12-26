@@ -11,7 +11,7 @@ layerling est un logiciel de modélisation pour l'impression 3D qui fonctionne d
 
 Ouvrez [layerling.com](https://layerling.com/). Sur la page d'accueil, cliquez sur {{ui:dashboard.createDesign}}. L'éditeur s'ouvre avec un plan de travail vierge, la grille sur laquelle chaque forme prend vie.
 
-Si vous avez déjà un fichier à poursuivre, utilisez {{ui:dashboard.importGeometry}}. Cela fonctionne aussi bien pour les fichiers de design layerling (`.lyl`) que pour les fichiers STL, OBJ, 3MF, STEP ou SVG. Vous pouvez aussi faire glisser le fichier depuis votre gestionnaire de fichiers sur la page d'accueil.
+Si vous avez déjà un fichier à poursuivre, utilisez {{ui:dashboard.importGeometry}}. Cela fonctionne aussi bien pour les fichiers de design layerling (`.lyl`) que pour les fichiers STL, OBJ, 3MF, STEP, SVG, DXF, PNG ou JPG. Vous pouvez aussi faire glisser le fichier depuis votre gestionnaire de fichiers sur la page d'accueil.
 
 Tous vos designs apparaissent ensuite sur la page d'accueil avec une image d'aperçu. Ils sont conservés dans le stockage de votre navigateur et enregistrés automatiquement après chaque modification, il n'y a donc pas de bouton d'enregistrement. **layerling n'assume aucune responsabilité pour les designs conservés dans le navigateur.** Un navigateur peut avoir des défaillances, et une mise à jour peut causer des problèmes. Sauvegardez donc vos designs de temps en temps avec {{ui:dashboard.backupAll}} sur la page d'accueil, ou enregistrez-les sous forme de fichiers. Une sauvegarde revient avec {{ui:dashboard.restoreBackup}}. La façon d'emballer les designs dans un fichier et de les transmettre est expliquée dans [Fichiers et enregistrement](chapter:files-and-saving). Si vous souhaitez un rappel, activez {{ui:workspace.confirmTabClose}} dans les réglages (la roue dentée de la barre de titre) : le navigateur demande alors confirmation avant de fermer ou de recharger un onglet contenant un design ouvert. Ce réglage vaut pour chaque design de ce navigateur.
 
@@ -62,7 +62,7 @@ Le nom du design ({{ui:confirm.projectName}}) se trouve tout en haut. Cliquez de
 
 ### Options de visibilité
 
-{{ui:editor.visibilityOptions}}, la flèche à côté de l'œil, contient ce que vous pouvez afficher ou masquer : la liste des objets, tout ce que vous avez masqué, les notes et les surplombs de l'impression. Plus de détails dans [Sélectionner et disposer](chapter:select-and-arrange).
+{{ui:editor.visibilityOptions}}, la flèche à côté de l'œil, contient ce que vous pouvez afficher ou masquer : la liste des objets, tout ce que vous avez masqué, tout sauf la sélection ({{ui:contextMenu.hideOthers}}), les notes et les surplombs de l'impression. Plus de détails dans [Sélectionner et disposer](chapter:select-and-arrange).
 
 ### Masquer la sélection
 
@@ -86,7 +86,7 @@ Le commutateur **mm | in** à côté de {{ui:inspector.snapGrid}} change l'unit�
 
 ### Le pied de page
 
-En bas de la fenêtre : {{ui:dashboard.sponsor}} mène à la page où vous pouvez soutenir le projet ; {{ui:dashboard.userGuide}} ouvre ce guide ; {{ui:dashboard.forum}} mène à l'endroit des questions, des idées et des rapports de bogue (les discussions sur GitHub, en allemand le forum de drucktipps3d) ; {{ui:editor.bugReport}} crée un ZIP pour un rapport de bogue ; {{ui:dashboard.projectOnGitHub}} mène au projet sur GitHub, et le numéro de version ouvre les notes de version. Les liens vers les mentions légales et la politique de confidentialité appartiennent à celui qui exploite la copie de layerling que vous utilisez. Sur la page d'accueil, {{ui:dashboard.shortcutsLink}} ouvre la liste des raccourcis clavier, et les mentions légales et la politique de confidentialité se trouvent dans la petite ligne en dessous, à côté de la note sur la marque.
+En bas de la fenêtre : {{ui:dashboard.sponsor}} mène à la page où vous pouvez soutenir le projet ; {{ui:dashboard.userGuide}} ouvre ce guide ; {{ui:dashboard.faq}} ouvre sa page de questions fréquentes ; {{ui:dashboard.forum}} mène à l'endroit des questions, des idées et des rapports de bogue (les discussions sur GitHub, en allemand le forum de drucktipps3d) ; **Facebook** mène au groupe d'utilisateurs ; {{ui:editor.bugReport}} crée un ZIP pour un rapport de bogue ; **GitHub** mène au projet sur GitHub, et le numéro de version ouvre les notes de version. Les liens vers les mentions légales et la politique de confidentialité appartiennent à celui qui exploite la copie de layerling que vous utilisez. Sur la page d'accueil, {{ui:dashboard.shortcutsLink}} ouvre la liste des raccourcis clavier, et les mentions légales et la politique de confidentialité se trouvent dans la petite ligne en dessous, à côté de la note sur la marque.
 
 ### Mode concentration
 

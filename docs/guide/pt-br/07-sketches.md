@@ -329,7 +329,7 @@ O botão liga o traço assim que abre a janela, então a caixa já vem marcada; 
 - Uma **linha aberta** vira uma faixa, centralizada sobre a linha. {{ui:sketch.strokeCap}} define como ficam as pontas: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (mais comprida em metade da largura) ou {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} vale para ambos: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} ou {{ui:sketch.strokeJoin.bevel}}.
 
-O esboço guarda a linha desenhada. Abra-o de novo para continuar alterando linha e traço; desmarque a opção e a área é construída novamente. Para isso, as curvas são divididas em trechos retos curtos.
+O esboço guarda a linha desenhada. Abra-o de novo para continuar alterando linha e traço; desmarque a opção e a área é construída novamente. Em um contorno fechado, as curvas normalmente continuam sendo curvas verdadeiras; em uma linha aberta, com cantos chanfrados ou em uma revolução, elas são divididas em trechos retos curtos.
 
 Em uma revolução, o traço é uma parede fina: desenhe a parede de um vaso ou copo como **uma linha aberta** à esquerda do eixo, marque {{ui:sketch.stroke}} e defina a largura, e a revolução gira essa faixa. O que ultrapassar o eixo é cortado nele.
 

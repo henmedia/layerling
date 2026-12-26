@@ -11,7 +11,7 @@ layerling es un programa de diseño para impresión 3D que funciona directamente
 
 Abre [layerling.com](https://layerling.com/). En la página de inicio, haz clic en {{ui:dashboard.createDesign}}. Se abre el editor con un plano de trabajo vacío: la cuadrícula sobre la que va tomando forma todo.
 
-Si ya tienes un archivo con el que quieres seguir trabajando, usa {{ui:dashboard.importGeometry}}. Sirve tanto para diseños de layerling (`.lyl`) como para archivos STL, OBJ, 3MF, STEP o SVG. También puedes arrastrar el archivo desde el explorador de archivos hasta la página de inicio.
+Si ya tienes un archivo con el que quieres seguir trabajando, usa {{ui:dashboard.importGeometry}}. Sirve tanto para diseños de layerling (`.lyl`) como para archivos STL, OBJ, 3MF, STEP, SVG, DXF, PNG o JPG. También puedes arrastrar el archivo desde el explorador de archivos hasta la página de inicio.
 
 Todos tus diseños aparecen después en la página de inicio, con una imagen de vista previa. Se guardan en el almacenamiento de tu navegador, automáticamente después de cada cambio, así que no hay botón de guardar. **layerling no se hace responsable de los diseños guardados en el navegador.** Un navegador puede fallar, o una actualización suya puede dar problemas, así que de vez en cuando haz una copia de seguridad de tus diseños con {{ui:dashboard.backupAll}}, en la página de inicio, o guárdalos como archivos. Una copia de seguridad se recupera con {{ui:dashboard.restoreBackup}}. Cómo meter diseños en un archivo y pasárselos a otras personas lo explica [Archivos y guardado](chapter:files-and-saving). Si quieres un aviso, activa {{ui:workspace.confirmTabClose}} en los ajustes (la rueda dentada de la fila del título): el navegador preguntará antes de cerrar o recargar una pestaña con un diseño abierto. Este ajuste vale para todos los diseños de este navegador.
 
@@ -62,7 +62,7 @@ El nombre del diseño ({{ui:confirm.projectName}}) está arriba del todo. Haz cl
 
 ### Opciones de visibilidad
 
-{{ui:editor.visibilityOptions}}, la flecha que hay junto al icono del ojo, reúne lo que puedes mostrar u ocultar: la lista de objetos, todo lo que hayas ocultado, las notas y los voladizos de la impresión. Tienes más detalles en [Seleccionar y organizar](chapter:select-and-arrange).
+{{ui:editor.visibilityOptions}}, la flecha que hay junto al icono del ojo, reúne lo que puedes mostrar u ocultar: la lista de objetos, todo lo que hayas ocultado, todo menos la selección ({{ui:contextMenu.hideOthers}}), las notas y los voladizos de la impresión. Tienes más detalles en [Seleccionar y organizar](chapter:select-and-arrange).
 
 ### Ocultar selección
 
@@ -86,7 +86,7 @@ El interruptor **mm | in**, junto a {{ui:inspector.snapGrid}}, cambia en este di
 
 ### El pie de página
 
-En la parte de abajo de la ventana: {{ui:dashboard.sponsor}} lleva a la página donde puedes apoyar el proyecto; {{ui:dashboard.userGuide}} abre esta guía; {{ui:dashboard.forum}} lleva al sitio para preguntas, ideas e informes de errores (las discusiones de GitHub; en alemán, el foro de drucktipps3d); {{ui:editor.bugReport}} genera un ZIP para un informe de error; {{ui:dashboard.projectOnGitHub}} lleva al proyecto en GitHub, y el número de versión abre las notas de la versión. Los enlaces al aviso legal y a la política de privacidad son responsabilidad de quien gestiona la copia de layerling que usas. En la página de inicio, {{ui:dashboard.shortcutsLink}} abre la lista de atajos de teclado, y el aviso legal y la política de privacidad están en la línea pequeña de abajo, junto a la nota de marca.
+En la parte de abajo de la ventana: {{ui:dashboard.sponsor}} lleva a la página donde puedes apoyar el proyecto; {{ui:dashboard.userGuide}} abre esta guía; {{ui:dashboard.faq}} abre su página de preguntas frecuentes; {{ui:dashboard.forum}} lleva al sitio para preguntas, ideas e informes de errores (las discusiones de GitHub; en alemán, el foro de drucktipps3d); **Facebook** lleva al grupo de usuarios allí; {{ui:editor.bugReport}} genera un ZIP para un informe de error; **GitHub** lleva al proyecto en GitHub, y el número de versión abre las notas de la versión. Los enlaces al aviso legal y a la política de privacidad son responsabilidad de quien gestiona la copia de layerling que usas. En la página de inicio, {{ui:dashboard.shortcutsLink}} abre la lista de atajos de teclado, y el aviso legal y la política de privacidad están en la línea pequeña de abajo, junto a la nota de marca.
 
 ### Modo concentración
 

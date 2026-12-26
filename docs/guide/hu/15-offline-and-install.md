@@ -22,7 +22,7 @@ Számítógépen egy Chrome-ban vagy Edge-ben telepített layerling a `.lyl` fá
 
 ## Frissítések
 
-Ha van újabb verzió, a layerling a kezdőlapon jelzi. A {{ui:dashboard.updateBannerLink}} linken elolvashatod, mi változott. A verziószám jobbra lent található. Az oldal újratöltése után az új verzió van előtted.
+Ha van újabb verzió, a layerling a kezdőlapon jelzi. A {{ui:dashboard.updateBannerLink}} linken elolvashatod, mi változott. A verziószám jobbra lent található. A layerling.com oldalon az oldal újratöltése után az új verzió van előtted. A saját gépeden futó példány ehelyett a(z) {{ui:dashboard.updateBannerLocalLink}} linket mutatja: zárd be a „layerling server” ablakot, és indítsd el újra a layerlinget a „Start layerling” parancsikonnal, és magától letölti a frissítést.
 
 A layerling.com-on és más webszervereken egy nyitott oldal magától észreveszi a frissítést. Időnként megkérdezi a szervert a verziójáról, amikor visszatérsz a lapra, és azonnal, ha egy szükséges programfájlja eltűnt. Ha közben valami új települt, jobbra lent egy kártya jelzi ezt, és felsorolja, mi az új. A {{ui:newVersion.reload}} előbb a böngészőbe írja a nyitott tervedet, majd újratölti az oldalt; a terv úgy jön vissza, ahogy hagytad. A {{ui:newVersion.later}} 15 percre visszatartja a kártyát. Töltsd újra hamar: egy a régi verzión maradó oldal betöltheti az új verzió olyan részeit, amelyek nem illenek hozzá. Ugyanez a kártya akkor is megjelenik, ha ez már megtörtént: a CAD-feldolgozók, amelyek csak akkor töltődnek be, amikor először szükség van rájuk, megmondják, melyik buildből származnak, és ha az nem az oldal sajátja – egy frissítés után, vagy egy régebbi verzió tárolt másolatánál –, a kártya újratöltést kér, mielőtt a kettő félreértené egymást.
 
