@@ -15,6 +15,7 @@ import { displayShapeName } from "@/lib/shapeCatalog";
 import { surfaceMeshReport } from "@/lib/surfaceTextureMesh";
 import { isSupportRib } from "@/lib/supportRibMark";
 import { noteManifoldFault } from "@/lib/manifoldHandle";
+import { readRawStoredObject, unknownStoredObjectKeys } from "@/lib/storedObjectExtras";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -794,9 +795,12 @@ export function readPrintCheckSettings(): Pick<PrintCheckOptions, "nozzle"> {
   }
 }
 
+const KNOWN_PRINT_CHECK_KEYS = new Set(["nozzle"]);
+
 export function writePrintCheckSettings(settings: Pick<PrintCheckOptions, "nozzle">) {
   try {
-    window.localStorage.setItem(PRINT_CHECK_SETTINGS_KEY, JSON.stringify(settings));
+    const extras = unknownStoredObjectKeys(readRawStoredObject(window.localStorage, PRINT_CHECK_SETTINGS_KEY), KNOWN_PRINT_CHECK_KEYS);
+    window.localStorage.setItem(PRINT_CHECK_SETTINGS_KEY, JSON.stringify({ ...extras, ...settings }));
   } catch {
     // Blocked storage: the nozzle holds until the page is closed.
   }

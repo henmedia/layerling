@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { readRawStoredObject, unknownStoredObjectKeys } from "@/lib/storedObjectExtras";
 
 /**
  * Which bars lie over the 3D view (Discussion #2073), kept in this browser like the ribbon's order: the view bar can be
@@ -50,10 +51,14 @@ export function readViewBars(): ViewBars {
   return cache;
 }
 
+const KNOWN_VIEW_BAR_KEYS = new Set(["viewBar", "measureBar"]);
+
 export function writeViewBars(next: unknown) {
   cache = normalizeViewBars(next);
   try {
-    storage()?.setItem(VIEW_BARS_STORAGE_KEY, JSON.stringify(cache));
+    const store = storage();
+    const extras = unknownStoredObjectKeys(readRawStoredObject(store, VIEW_BARS_STORAGE_KEY), KNOWN_VIEW_BAR_KEYS);
+    store?.setItem(VIEW_BARS_STORAGE_KEY, JSON.stringify({ ...extras, ...cache }));
   } catch {
     // Without storage the choice lasts as long as the page.
   }

@@ -110,6 +110,7 @@ import { readViewHabits, viewHabitsIn, type ViewHabits } from "@/lib/viewHabits"
 import { WINDOW_FRAME_MAX_BAR, WINDOW_FRAME_MAX_CELLS, WINDOW_FRAME_MIN_BAR } from "@/lib/windowFrameLayout";
 import { normalizeTextEdge } from "@/lib/textEdge";
 import { isPipeClampScrewSize, MAX_PIPE_CLAMP_SPACER_THICKNESS, MIN_PIPE_CLAMP_SPACER_THICKNESS, MAX_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_SLOT_DEPTH, MAX_PIPE_CLAMP_SLOT_PITCH, MAX_PIPE_CLAMP_SLOT_WIDTH, MIN_PIPE_CLAMP_SLOT_DEPTH, MIN_PIPE_CLAMP_SLOT_PITCH, MIN_PIPE_CLAMP_SLOT_WIDTH, MAX_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_SCREW_ROWS, MIN_PIPE_CLAMP_SCREW_ROWS, MAX_PIPE_CLAMP_WALL, MIN_PIPE_CLAMP_DIAMETER, MIN_PIPE_CLAMP_GAP, MIN_PIPE_CLAMP_PLAY, MIN_PIPE_CLAMP_WALL } from "@/lib/pipeClampPlan";
+import { readRawStoredObject, unknownStoredObjectKeys } from "@/lib/storedObjectExtras";
 import type { PortProfile } from "@/types/layerling";
 
 export const DEFAULT_SNAP_GRID: GridSize = "1.0 mm";
@@ -566,7 +567,11 @@ function optionalShapeText(value: unknown, fallback: string | undefined, maxLeng
   return value.slice(0, maxLength) || " ";
 }
 
-export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCustomizationMap = {}): ShapeCustomizationMap {
+function normalizeShapeCustomizationsInternal(
+  value: unknown,
+  fallback: ShapeCustomizationMap = {},
+  knownKeysOut?: Map<ShapeKind, ReadonlySet<string>>,
+): ShapeCustomizationMap {
   const candidate = value && typeof value === "object" ? value as Partial<Record<ShapeKind, unknown>> : {};
   const normalized: ShapeCustomizationMap = {};
   customizableShapeKinds.forEach((kind) => {
@@ -1114,7 +1119,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
     if (kind === "port") {
       entry.cornerFillet = optionalShapeNumber(source.cornerFillet, fallbackEntry?.cornerFillet, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
       const profile = source.portProfile ?? fallbackEntry?.portProfile;
-      if (PORT_PROFILES.includes(profile as PortProfile)) entry.portProfile = profile as PortProfile;
+      entry.portProfile = PORT_PROFILES.includes(profile as PortProfile) ? (profile as PortProfile) : undefined;
       entry.portClearance = optionalShapeNumber(source.portClearance, fallbackEntry?.portClearance, 0, 2);
     }
     if (kind === "roundedBox") {
@@ -1288,8 +1293,8 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       } else if (typeof source.boreRotation === "number" && Number.isFinite(source.boreRotation)) {
         const rot = normalizeBoreRotation(source.boreRotation);
         entry.boreRotation = rot !== 0 ? rot : undefined;
-      } else if (fallbackEntry?.boreRotation !== undefined) {
-        entry.boreRotation = fallbackEntry.boreRotation;
+      } else {
+        entry.boreRotation = fallbackEntry?.boreRotation;
       }
     }
     if (kind === "patties") {
@@ -1301,8 +1306,8 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
     if (kind === "pulley") {
       if (typeof source.pulleyGroove === "string" && (PULLEY_GROOVES as readonly string[]).includes(source.pulleyGroove)) {
         entry.pulleyGroove = source.pulleyGroove === "gt2" ? undefined : (source.pulleyGroove as ShapeCustomization["pulleyGroove"]);
-      } else if (fallbackEntry?.pulleyGroove !== undefined) {
-        entry.pulleyGroove = fallbackEntry.pulleyGroove;
+      } else {
+        entry.pulleyGroove = fallbackEntry?.pulleyGroove;
       }
       entry.teeth = optionalShapeNumber(source.teeth, fallbackEntry?.teeth, MIN_PULLEY_TEETH, MAX_PULLEY_TEETH, true);
       entry.centerHoleSize = optionalShapeNumber(source.centerHoleSize, fallbackEntry?.centerHoleSize, 0, MAX_CUSTOM_SHAPE_DIMENSION);
@@ -1316,13 +1321,13 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.pulleyThrustRingDiameter = optionalShapeNumber(source.pulleyThrustRingDiameter, fallbackEntry?.pulleyThrustRingDiameter, MIN_PULLEY_THRUST_RING_DIAMETER, MAX_PULLEY_THRUST_RING_DIAMETER);
       if (typeof source.pulleyBearing === "string" && (PULLEY_BEARINGS as readonly string[]).includes(source.pulleyBearing)) {
         entry.pulleyBearing = source.pulleyBearing === "none" ? undefined : (source.pulleyBearing as ShapeCustomization["pulleyBearing"]);
-      } else if (fallbackEntry?.pulleyBearing !== undefined) {
-        entry.pulleyBearing = fallbackEntry.pulleyBearing;
+      } else {
+        entry.pulleyBearing = fallbackEntry?.pulleyBearing;
       }
       if (source.pulleyBearingCount === 1 || source.pulleyBearingCount === 2) {
         entry.pulleyBearingCount = source.pulleyBearingCount === 1 ? undefined : 2;
-      } else if (fallbackEntry?.pulleyBearingCount !== undefined) {
-        entry.pulleyBearingCount = fallbackEntry.pulleyBearingCount;
+      } else {
+        entry.pulleyBearingCount = fallbackEntry?.pulleyBearingCount;
       }
       entry.pulleyBeltWidth = optionalShapeNumber(source.pulleyBeltWidth, fallbackEntry?.pulleyBeltWidth, MIN_PULLEY_BELT_WIDTH, MAX_PULLEY_BELT_WIDTH);
       entry.pulleyFlange = optionalShapeNumber(source.pulleyFlange, fallbackEntry?.pulleyFlange, 0, MAX_PULLEY_FLANGE);
@@ -1355,10 +1360,15 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.bearingClearance = optionalShapeNumber(source.bearingClearance, fallbackEntry?.bearingClearance, MIN_BEARING_CLEARANCE, MAX_BEARING_CLEARANCE);
       entry.bearingRidgeDepth = optionalShapeNumber(source.bearingRidgeDepth, fallbackEntry?.bearingRidgeDepth, MIN_BEARING_RIDGE_DEPTH, MAX_BEARING_RIDGE_DEPTH);
     }
+    if (knownKeysOut) knownKeysOut.set(kind, new Set(Object.keys(entry)));
     const compact = Object.fromEntries(Object.entries(entry).filter(([, entryValue]) => entryValue !== undefined)) as ShapeCustomization;
     if (Object.keys(compact).length > 0) normalized[kind] = compact;
   });
   return normalized;
+}
+
+export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCustomizationMap = {}): ShapeCustomizationMap {
+  return normalizeShapeCustomizationsInternal(value, fallback);
 }
 
 /**
@@ -1743,6 +1753,19 @@ export function saveShapeDefaultsForNewDesigns(
   return saveWorkspaceDefault({ ...base, shapeCustomizations }, stored?.snap ?? DEFAULT_SNAP_GRID, storage);
 }
 
+const KNOWN_WORKSPACE_DEFAULT_TOP_KEYS = new Set(["workspace", "snap"]);
+const LEGACY_WORKSPACE_KEYS = ["plates", "platesPerRow", "filaments", "flushHatch", "flushFlicker", "gridFromOrigin", "cruiseShapes", "placeShapesByClick"];
+const KNOWN_SHAPE_KINDS = new Set<string>(customizableShapeKinds);
+let cachedShapeCustomizationKeys: Map<ShapeKind, ReadonlySet<string>> | null = null;
+
+function knownShapeCustomizationKeys(kind: ShapeKind): ReadonlySet<string> {
+  if (!cachedShapeCustomizationKeys) {
+    cachedShapeCustomizationKeys = new Map();
+    normalizeShapeCustomizationsInternal({}, {}, cachedShapeCustomizationKeys);
+  }
+  return cachedShapeCustomizationKeys.get(kind) ?? new Set();
+}
+
 export function saveWorkspaceDefault(
   workspace: WorkplaneWorkspaceSettings,
   snap: GridSize,
@@ -1752,10 +1775,34 @@ export function saveWorkspaceDefault(
     return false;
   }
   try {
+    const rawStored = readRawStoredObject(storage, WORKSPACE_DEFAULT_STORAGE_KEY);
+    const topExtras = unknownStoredObjectKeys(rawStored, KNOWN_WORKSPACE_DEFAULT_TOP_KEYS);
+    const rawWorkspace = rawStored?.workspace && typeof rawStored.workspace === "object" && !Array.isArray(rawStored.workspace)
+      ? (rawStored.workspace as Record<string, unknown>)
+      : null;
+    // A design's plates are its own: the default workplane has one plate (#456).
+    // Keep the view habits passed in (e.g. resetting to default or saving to another store) instead of overwriting with stale defaults (#2902).
+    const normalizedWorkspace = { ...normalizeWorkspaceSettings(workspace), ...viewHabitsIn(workspace), plates: undefined, platesPerRow: undefined, filaments: undefined };
+    const knownWorkspaceKeys = new Set([...Object.keys(normalizedWorkspace), ...LEGACY_WORKSPACE_KEYS]);
+    const workspaceExtras = unknownStoredObjectKeys(rawWorkspace, knownWorkspaceKeys);
+    const rawShapes = rawWorkspace?.shapeCustomizations && typeof rawWorkspace.shapeCustomizations === "object" && !Array.isArray(rawWorkspace.shapeCustomizations)
+      ? (rawWorkspace.shapeCustomizations as Record<string, unknown>)
+      : null;
+    const mergedShapeCustomizations: Record<string, unknown> = {
+      ...unknownStoredObjectKeys(rawShapes, KNOWN_SHAPE_KINDS),
+    };
+    for (const [kind, entry] of Object.entries(normalizedWorkspace.shapeCustomizations)) {
+      if (!entry) continue;
+      const entryExtras = unknownStoredObjectKeys(rawShapes?.[kind], knownShapeCustomizationKeys(kind as ShapeKind));
+      mergedShapeCustomizations[kind] = { ...entryExtras, ...entry };
+    }
     storage.setItem(WORKSPACE_DEFAULT_STORAGE_KEY, JSON.stringify({
-      // A design's plates are its own: the default workplane has one plate (#456).
-      // Keep the view habits passed in (e.g. resetting to default or saving to another store) instead of overwriting with stale defaults (#2902).
-      workspace: { ...normalizeWorkspaceSettings(workspace), ...viewHabitsIn(workspace), plates: undefined, platesPerRow: undefined, filaments: undefined },
+      ...topExtras,
+      workspace: {
+        ...workspaceExtras,
+        ...normalizedWorkspace,
+        shapeCustomizations: mergedShapeCustomizations,
+      },
       snap: normalizeSnapGrid(snap, DEFAULT_SNAP_GRID),
     }));
     // The server store keeps a copy for every browser (serverWorkspaceDefault.ts).

@@ -5,6 +5,7 @@ import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { stencilBridges } from "@/lib/stencilBridges";
 import { canonicalizeShape, shapeHasShapeDeform } from "@/lib/workplaneShapes";
 import { noteManifoldFault } from "@/lib/manifoldHandle";
+import { readRawStoredObject, unknownStoredObjectKeys } from "@/lib/storedObjectExtras";
 import type { WorkplaneShape } from "@/types/layerling";
 import type { CrossSection } from "manifold-3d";
 
@@ -65,9 +66,12 @@ export function readStencilBridgeToolSettings(): StencilBridgeToolSettings {
   return { ...DEFAULT_STENCIL_BRIDGE_TOOL };
 }
 
+const KNOWN_STENCIL_BRIDGE_KEYS = new Set(Object.keys(DEFAULT_STENCIL_BRIDGE_TOOL));
+
 export function writeStencilBridgeToolSettings(settings: StencilBridgeToolSettings) {
   try {
-    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...settings, height: null }));
+    const extras = unknownStoredObjectKeys(readRawStoredObject(window.localStorage, SETTINGS_KEY), KNOWN_STENCIL_BRIDGE_KEYS);
+    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...extras, ...settings, height: null }));
   } catch {
     // Blocked storage: the settings hold until the page is closed.
   }

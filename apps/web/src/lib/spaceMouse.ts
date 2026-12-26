@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { CAMERA_MAX_DISTANCE, orthographicZoomRange } from "@/components/workplane/cameraRig";
+import { readRawStoredObject, unknownStoredObjectKeys } from "@/lib/storedObjectExtras";
 
 /**
  * A 3D mouse (3Dconnexion SpaceMouse and its kin, #1013) read straight from the browser over WebHID, which Chrome and Edge
@@ -141,9 +142,12 @@ export function readSpaceMouseInvert(way: SpaceMouseWay = "hid"): SpaceMouseInve
   return storedSpaceMouseInvert(way) ?? (way === "pad" ? storedSpaceMouseInvert("hid") : null) ?? SPACE_MOUSE_NO_INVERT;
 }
 
+const KNOWN_SPACE_MOUSE_INVERT_KEYS = new Set(["shift", "lift", "zoom", "tilt", "twist"]);
+
 export function saveSpaceMouseInvert(invert: SpaceMouseInvert, way: SpaceMouseWay = "hid") {
   try {
-    window.localStorage.setItem(INVERT_KEYS[way], JSON.stringify(invert));
+    const extras = unknownStoredObjectKeys(readRawStoredObject(window.localStorage, INVERT_KEYS[way]), KNOWN_SPACE_MOUSE_INVERT_KEYS);
+    window.localStorage.setItem(INVERT_KEYS[way], JSON.stringify({ ...extras, ...invert }));
   } catch {
     // The choice then holds until the page is closed.
   }
