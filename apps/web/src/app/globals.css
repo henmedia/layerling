@@ -23681,3 +23681,15 @@ html[data-theme="dark"] .shape-inspector .energy-chain-tip {
 html[data-theme="dark"] .shape-inspector .energy-chain-tip-bubble {
   background: #2b2621;
 }
+
+/* Arabic and Hebrew keep the unmirrored layout, while each text element uses
+   plaintext bidi so trailing punctuation (., ?, !, :, …) sits at the left end
+   of RTL text instead of jumping to its start on the right. Block elements
+   keep left alignment at zero specificity so left-hand bullets and icons stay
+   beside their text while centered/right-aligned rules still win. */
+:where(html[lang="ar"], html[lang="he"]) :where(p, h1, h2, h3, h4, li, dt, dd, strong, small, label, button, a, span, summary, .edge-modifier-selection-help) {
+  unicode-bidi: plaintext;
+}
+:where(html[lang="ar"], html[lang="he"]) :where(p, h1, h2, h3, h4, li, dt, dd, .edge-modifier-selection-help) {
+  text-align: left;
+}
