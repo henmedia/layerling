@@ -117,14 +117,68 @@ export function readDesignFavorites(storage?: Pick<Storage, "getItem"> | null): 
   }
 }
 
-export function writeDesignFavorites(favorites: DesignFavorites, storage?: Pick<Storage, "setItem"> | null): void {
+export function writeDesignFavorites(favorites: DesignFavorites, storage?: Pick<Storage, "setItem"> | null): boolean {
   const store = storage === undefined ? safeBrowserStorage() : storage;
-  if (!store) return;
+  if (!store) return false;
   try {
     store.setItem(DESIGN_FAVORITES_STORAGE_KEY, JSON.stringify(favorites));
+    return true;
   } catch {
     // Storage may be full or disabled; the in-memory state still works for this session.
+    return false;
   }
+}
+
+/**
+ * Reapplies this tab's unsaved favourite changes (`current` relative to `lastStored`) on top of
+ * a newer `stored` list written by another tab, so stars made while storage was full survive sync.
+ */
+export function mergeUnsavedFavorites(
+  stored: DesignFavorites,
+  lastStored: DesignFavorites,
+  current: DesignFavorites,
+): DesignFavorites {
+  const lastBrowser = new Set(lastStored.browser);
+  const currentBrowser = new Set(current.browser);
+  const removedBrowser = new Set(lastStored.browser.filter((id) => !currentBrowser.has(id)));
+  const addedBrowser = current.browser.filter((id) => !lastBrowser.has(id));
+  const browser: string[] = [];
+  const seenBrowser = new Set<string>();
+  for (const id of stored.browser) {
+    if (removedBrowser.has(id) || seenBrowser.has(id)) continue;
+    seenBrowser.add(id);
+    browser.push(id);
+  }
+  for (const id of addedBrowser) {
+    if (seenBrowser.has(id)) continue;
+    seenBrowser.add(id);
+    browser.push(id);
+  }
+
+  const lastServerByKey = new Map(lastStored.server.map((entry) => [serverFavoriteKey(entry), entry]));
+  const currentServerByKey = new Map(current.server.map((entry) => [serverFavoriteKey(entry), entry]));
+  const removedServer = new Set([...lastServerByKey.keys()].filter((key) => !currentServerByKey.has(key)));
+  const addedServer = current.server.filter((entry) => !lastServerByKey.has(serverFavoriteKey(entry)));
+  const server: ServerFavoriteDesign[] = [];
+  const seenServer = new Set<string>();
+  for (const entry of stored.server) {
+    const key = serverFavoriteKey(entry);
+    if (removedServer.has(key) || seenServer.has(key)) continue;
+    seenServer.add(key);
+    const localEntry = currentServerByKey.get(key);
+    const prevEntry = lastServerByKey.get(key);
+    const changedLocally = localEntry && prevEntry && JSON.stringify(localEntry) !== JSON.stringify(prevEntry);
+    const changedRemotely = prevEntry && JSON.stringify(entry) !== JSON.stringify(prevEntry);
+    server.push(changedLocally && !changedRemotely ? localEntry : entry);
+  }
+  for (const entry of addedServer) {
+    const key = serverFavoriteKey(entry);
+    if (seenServer.has(key)) continue;
+    seenServer.add(key);
+    server.push(entry);
+  }
+
+  return { browser, server };
 }
 
 export function isBrowserFavorite(favorites: DesignFavorites, projectId: string): boolean {

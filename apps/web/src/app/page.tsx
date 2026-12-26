@@ -77,6 +77,7 @@ import {
   emptyDesignFavorites,
   isBrowserFavorite,
   isServerFavorite,
+  mergeUnsavedFavorites,
   migrateBrowserFavoriteToServer,
   migrateServerFavoriteToBrowser,
   parseDesignFavorites,
@@ -1435,6 +1436,8 @@ export default function Home() {
   const [designFavorites, setDesignFavorites] = useState<DesignFavorites>(emptyDesignFavorites);
   const designFavoritesRef = useRef<DesignFavorites>(designFavorites);
   const designFavoritesJsonRef = useRef<string | null>(null);
+  const lastStoredFavoritesRef = useRef<DesignFavorites>(emptyDesignFavorites());
+  const designFavoritesUnsavedRef = useRef(false);
   designFavoritesRef.current = designFavorites;
   useEffect(() => {
     const syncFavorites = () => {
@@ -1448,9 +1451,16 @@ export default function Home() {
       // Missing or unreadable storage must not wipe in-memory favourites (clearing the last star writes valid JSON).
       const stored = parseDesignFavorites(raw);
       if (!stored) return;
+      const next = designFavoritesUnsavedRef.current
+        ? mergeUnsavedFavorites(stored, lastStoredFavoritesRef.current, designFavoritesRef.current)
+        : stored;
       designFavoritesJsonRef.current = raw;
-      designFavoritesRef.current = stored;
-      setDesignFavorites(stored);
+      lastStoredFavoritesRef.current = stored;
+      if (designFavoritesUnsavedRef.current && JSON.stringify(next) === JSON.stringify(stored)) {
+        designFavoritesUnsavedRef.current = false;
+      }
+      designFavoritesRef.current = next;
+      setDesignFavorites(next);
     };
     syncFavorites();
     const onStorage = (event: StorageEvent) => {
@@ -1469,7 +1479,10 @@ export default function Home() {
           const stored = parseDesignFavorites(raw);
           if (stored) {
             designFavoritesJsonRef.current = raw;
-            base = stored;
+            base = designFavoritesUnsavedRef.current
+              ? mergeUnsavedFavorites(stored, lastStoredFavoritesRef.current, designFavoritesRef.current)
+              : stored;
+            lastStoredFavoritesRef.current = stored;
           }
         }
       } catch {
@@ -1477,15 +1490,18 @@ export default function Home() {
       }
     }
     const next = transform(base);
-    if (next === base && base === designFavoritesRef.current) return;
-    designFavoritesRef.current = next;
-    setDesignFavorites(next);
-    if (next !== base) {
-      writeDesignFavorites(next, storage);
-      try {
-        designFavoritesJsonRef.current = storage?.getItem(DESIGN_FAVORITES_STORAGE_KEY) ?? null;
-      } catch {
-        // Keep last known serialized value when storage refuses writes.
+    if (next !== designFavoritesRef.current) {
+      designFavoritesRef.current = next;
+      setDesignFavorites(next);
+    }
+    if (next !== base || (designFavoritesUnsavedRef.current && storage !== null)) {
+      const saved = writeDesignFavorites(next, storage);
+      if (saved) {
+        designFavoritesUnsavedRef.current = false;
+        lastStoredFavoritesRef.current = next;
+        designFavoritesJsonRef.current = JSON.stringify(next);
+      } else {
+        designFavoritesUnsavedRef.current = JSON.stringify(next) !== JSON.stringify(lastStoredFavoritesRef.current);
       }
     }
   }, []);

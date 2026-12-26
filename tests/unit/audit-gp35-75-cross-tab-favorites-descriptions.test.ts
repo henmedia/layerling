@@ -166,4 +166,71 @@ describe("Audit gp35-75: cross-tab sync of design favourites and descriptions", 
     });
     expect(favTitles()).toEqual([]);
   });
+
+  it("preserves an unsaved star from full storage across another tab's favourite changes", async () => {
+    const now = Date.now();
+    window.localStorage.setItem("layerling.language", "en");
+    window.localStorage.setItem("layerling.welcomeHidden", "1");
+    window.localStorage.setItem("layerling.lostDesignsLookedFor", String(now));
+    window.localStorage.setItem("layerling.designFolders", "[]");
+    window.localStorage.setItem(DESIGN_FAVORITES_STORAGE_KEY, JSON.stringify({ browser: ["p-a"], server: [] }));
+    window.localStorage.setItem("layerling.projects", JSON.stringify([
+      { id: "p-a", name: "Alpha", createdAt: now - 4000, updatedAt: now - 4000, shapes: 1, accent: "cyan", revision: 1 },
+      { id: "p-b", name: "Beta", createdAt: now - 3000, updatedAt: now - 3000, shapes: 2, accent: "green", revision: 1 },
+      { id: "p-c", name: "Gamma", createdAt: now - 2000, updatedAt: now - 2000, shapes: 3, accent: "gold", revision: 1 },
+      { id: "p-d", name: "Delta", createdAt: now - 1000, updatedAt: now - 1000, shapes: 4, accent: "red", revision: 1 },
+    ]));
+
+    const dom = await mountHome();
+    const favTitles = () => [...dom.querySelectorAll(".dashboard-favorites .project-card-title")].map((e) => e.textContent);
+    const toggleCardStar = (name: string) => {
+      const card = [...dom.querySelectorAll(".project-grid .project-card")].find(
+        (c) => c.querySelector(".project-card-title")?.textContent === name,
+      )!;
+      act(() => {
+        card.querySelector<HTMLButtonElement>(".project-menu-trigger")!.click();
+      });
+      act(() => {
+        dom.querySelector<HTMLButtonElement>(".project-card-menu button")!.click();
+      });
+    };
+
+    expect(favTitles()).toEqual(["Alpha"]);
+
+    // Storage becomes full so starring Beta only lives in memory.
+    const origSetItem = Storage.prototype.setItem;
+    let storageFull = true;
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
+      if (storageFull && key === DESIGN_FAVORITES_STORAGE_KEY) {
+        throw new DOMException("Quota exceeded", "QuotaExceededError");
+      }
+      return origSetItem.call(this, key, value);
+    });
+
+    toggleCardStar("Beta");
+    expect(favTitles()).toEqual(["Beta", "Alpha"]);
+    expect(readDesignFavorites().browser).toEqual(["p-a"]);
+
+    // Another tab writes Gamma into storage and fires a storage event: Beta must not vanish.
+    const otherTab1 = JSON.stringify({ browser: ["p-a", "p-c"], server: [] });
+    origSetItem.call(window.localStorage, DESIGN_FAVORITES_STORAGE_KEY, otherTab1);
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", { key: DESIGN_FAVORITES_STORAGE_KEY, newValue: otherTab1 }));
+    });
+    expect(favTitles()).toEqual(["Gamma", "Beta", "Alpha"]);
+
+    // Another tab unstars Alpha: Alpha goes, Gamma stays, and unsaved Beta still survives.
+    const otherTab2 = JSON.stringify({ browser: ["p-c"], server: [] });
+    origSetItem.call(window.localStorage, DESIGN_FAVORITES_STORAGE_KEY, otherTab2);
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", { key: DESIGN_FAVORITES_STORAGE_KEY, newValue: otherTab2 }));
+    });
+    expect(favTitles()).toEqual(["Gamma", "Beta"]);
+
+    // Space frees up; another tab adds Delta (before event arrives), then this tab stars Alpha -> all four persist.
+    storageFull = false;
+    origSetItem.call(window.localStorage, DESIGN_FAVORITES_STORAGE_KEY, JSON.stringify({ browser: ["p-c", "p-d"], server: [] }));
+    toggleCardStar("Alpha");
+    expect(new Set(readDesignFavorites().browser)).toEqual(new Set(["p-a", "p-b", "p-c", "p-d"]));
+  });
 });
