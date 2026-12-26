@@ -1232,5 +1232,5 @@ export async function checkLayers(source: readonly WorkplaneShape[], given: Part
 /** The layer a height lies in, counted from 1 (the first for anything below the plate). */
 export function layerAtHeight(result: Pick<LayerCheckResult, "layerHeight" | "layers">, height: number) {
   if (!result.layers.length) return 0;
-  return Math.min(result.layers.length, Math.max(1, Math.floor(height / result.layerHeight) + 1));
+  return Math.min(result.layers.length, Math.max(1, Math.floor(height / result.layerHeight + 1e-9) + 1));
 }

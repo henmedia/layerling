@@ -9,6 +9,7 @@ import { quaternionForShape } from "@/lib/geometryRotation";
 import { normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampParts, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, normalizePipeClampSpacer, normalizePipeClampSpacerThickness, normalizePipeClampWall, pipeClampPlan } from "@/lib/pipeClampPlan";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { displayShapeName } from "@/lib/shapeCatalog";
+import { normalizeSkadisPart, skadisDepthForHolder, skadisHolderDepth } from "@/lib/skadisGeometry";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { textFontsLoaded } from "@/lib/textFonts";
 import { curvedTextPatch } from "@/lib/textGeometry";
@@ -223,7 +224,16 @@ export function scaleShapesByPercent(
       });
       continue;
     }
-    const sizes = [shapeWidth(shape), shapeDepth(shape), shape.height].map((size) => size * factor);
+    const plain = !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+    const skadisPart = plain && shape.kind === "skadis" ? normalizeSkadisPart(shape.skadisPart) : null;
+    const isSkadisHolder = skadisPart === "cup" || skadisPart === "bin";
+    const isOpenGrid = skadisPart === "openGrid";
+    const scaledDepth = isOpenGrid
+      ? shapeDepth(shape)
+      : isSkadisHolder
+        ? skadisDepthForHolder(skadisHolderDepth(shapeDepth(shape), shape.skadisClearance) * factor, shape.skadisClearance)
+        : shapeDepth(shape) * factor;
+    const sizes = [shapeWidth(shape) * factor, scaledDepth, shape.height * factor];
     if (sizes.some((size) => size < MIN_SIZE)) return { ok: false, reason: "tooSmall", name: displayShapeName(shape) };
     if (sizes.some((size) => size > maxSize(shape) + 1e-9)) return { ok: false, reason: "tooLarge", name: displayShapeName(shape) };
     const own = mode === "each" ? worldBoxOfShapes([shape]) : together;
@@ -233,10 +243,11 @@ export function scaleShapesByPercent(
     const centre = new THREE.Vector3(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z);
     const next = from.clone().add(centre.sub(from).multiplyScalar(factor));
     const height = shape.height * factor;
+    const depthFactor = scaledDepth / Math.max(MIN_SIZE, shapeDepth(shape));
     // A GT2 pulley (Discussion #1319) is its teeth and belt width: its box set alone went back to what they make.
     // The bottom stays where the scale puts it, whatever height the belt width then gives.
     const patch = pulleySizedPatch(shape, {
-      ...scaledHorizontalShapePatch(shape, factor, factor),
+      ...scaledHorizontalShapePatch(shape, factor, depthFactor),
       ...((shape.kind === "box" || shape.kind === "roundedBox") && shape.boxFrame && shape.boxFrameZ ? { boxFrameZ: shape.boxFrameZ * factor } : {}),
       ...(scaledSlopePatch(shape, { x: factor, z: factor, height: factor }) ?? {}),
       // A house roof's overhang and edge grow with it, so it keeps its pitch (Discussion #2924).
@@ -250,12 +261,11 @@ export function scaleShapesByPercent(
       z: cleanNearZero(next.z, 0.0005),
       elevation: cleanNearZero(next.y - height / 2, 0.0005),
     });
-    const plain = !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
     const rebuilt = plain && shape.kind === "cagedLadder" ? cagedLadderScaledPatch(shape, factor)
       : plain && shape.kind === "pipeClamp" ? pipeClampScaledPatch(shape, factor, height)
         : plain && (shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "thread") ? canonicalScaledPatch(shape, patch)
           : null;
-    if (rebuilt || shape.kind === "pulley" || shape.kind === "bearing" || (plain && (shape.kind === "egg" || shape.kind === "brick" || shape.kind === "braille" || shape.kind === "latch"))) {
+    if (rebuilt || isSkadisHolder || isOpenGrid || shape.kind === "pulley" || shape.kind === "bearing" || (plain && (shape.kind === "egg" || shape.kind === "brick" || shape.kind === "braille" || shape.kind === "latch"))) {
       // Its sizes are not quite the box's times the factor where a setting reached its limit (or, on a clamp, the
       // screws set the least height, or, on a pulley, teeth or belt width snap): the middle stays where the scale puts
       // it, and the bottom is set as the scale says, so a turned one neither floats nor sinks under the plate.

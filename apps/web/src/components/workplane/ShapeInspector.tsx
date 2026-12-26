@@ -6,6 +6,7 @@ import { displayY, displayYTurn, insideZ, insideZTurn } from "@/lib/displayAxes"
 import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
 import { editorKeysHeld, isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
+import { scrollIntoViewSmooth } from "@/lib/scrollIntoView";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { SnapGridMenuItems } from "@/components/workplane/SnapGridMenu";
 import { hasBrickShape, UnitsSwitch } from "@/components/workplane/UnitsSwitch";
@@ -261,7 +262,7 @@ import { portOfScrewHoleGroup } from "@/lib/editorPortScrewHoles";
 import { comboLabel } from "@/lib/keyNames";
 import { localizedError, localizedErrorDetail } from "@/lib/userErrors";
 import { normalizeHexColor } from "@/lib/coloredImport";
-import { displayShapeName, makeShapeFromAsset, renamedShapeName, shapeAssetDefaultDimensions, shapeKindLabel, typedNamePatch, washerAsset } from "@/lib/shapeCatalog";
+import { displayShapeName, lampshadeAsset, makeShapeFromAsset, planterAsset, renamedShapeName, ropePulleyAsset, shapeAssetDefaultDimensions, shapeKindLabel, typedNamePatch, washerAsset } from "@/lib/shapeCatalog";
 import { foldTyped } from "@/lib/commandSearch";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { copiedSurfaceTexture, onSurfaceTextureDefaultChanged, onSurfaceTextureRemembered, pastedSurfaceTexture, portableSurfaceTexture, rememberSurfaceTexture, resetSurfaceTextureDefault, saveSurfaceTextureDefault, savedSurfaceTextureDefault, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
@@ -2424,7 +2425,7 @@ function skadisPartProperties(
         hint: t("skadis.tClipBoardHint", { length: formatInspectorLength(Math.round(tClipLength(flush, board) * 100) / 100, workspace, 2) }),
         onChange: (value) => {
           const nextDepth = tClipLength(flush, value);
-          onUpdate({ depth: nextDepth, size: resizedShapeSize(width, nextDepth) }, { resizeAxis: "depth" });
+          onUpdate({ depth: nextDepth, size: resizedShapeSize(width, nextDepth) }, { resizeAxis: "depth", angle: true });
         },
       },
     ];
@@ -2490,7 +2491,7 @@ function skadisPartProperties(
         step: 0.5,
         // The hint names the round slot's 5 mm; the eight-sided slot is shallower and needs none.
         hint: slot === "round" ? t("skadis.railDepthHint", { min: formatInspectorLength(MIN_SKADIS_RAIL_DEPTH, workspace, 2) }) : undefined,
-        onChange: (value) => onUpdate({ depth: normalizeSkadisRailDepth(value) }, { resizeAxis: "depth" }),
+        onChange: (value) => onUpdate({ depth: normalizeSkadisRailDepth(value) }, { resizeAxis: "depth", angle: true }),
       },
     ];
   }
@@ -2537,7 +2538,7 @@ function skadisPartProperties(
         max: 20,
         step: 0.5,
         hint: t("skadis.joinerPlateHint"),
-        onChange: (value) => onUpdate({ depth: skadisEdgeJoinerDepth(Math.min(20, Math.max(MIN_SKADIS_JOINER_PLATE, value)), board, clearance) }, { resizeAxis: "depth" }),
+        onChange: (value) => onUpdate({ depth: skadisEdgeJoinerDepth(Math.min(20, Math.max(MIN_SKADIS_JOINER_PLATE, value)), board, clearance) }, { resizeAxis: "depth", angle: true }),
       },
       clearanceRow,
     ];
@@ -2581,7 +2582,7 @@ function skadisPartProperties(
         max: 20,
         step: 0.5,
         hint: t("skadis.joinerPlateHint"),
-        onChange: (value) => onUpdate({ depth: board + Math.min(20, Math.max(MIN_SKADIS_JOINER_PLATE, value)) }, { resizeAxis: "depth" }),
+        onChange: (value) => onUpdate({ depth: board + Math.min(20, Math.max(MIN_SKADIS_JOINER_PLATE, value)) }, { resizeAxis: "depth", angle: true }),
       },
       clearanceRow,
     ];
@@ -2678,6 +2679,7 @@ function skadisPartProperties(
         min: 0,
         max: MAX_SKADIS_SCREW_SPACING,
         step: 10,
+        gap: { from: 0, to: MIN_SKADIS_SCREW_SPACING, typedUp: true },
         hint: t("skadis.screwSpacingHint", { screws: layout.screws.length }),
         // Below the least spacing the value goes to 60 coming up from 0 and to 0 (corners only) coming down from 60, so
         // the stepper and the slider reach both.
@@ -2839,7 +2841,7 @@ function skadisPartProperties(
     rows.push({ type: "toggle", id: "skadisLabel", label: t("prop.skadisLabel"), value: label, hint: t("skadis.labelHint"), onChange: (value) => onUpdate({ skadisLabel: value ? true : undefined }) });
     if (label) {
       rows.push(
-        { id: "skadisLabelWidth", label: t("prop.skadisLabelWidth"), value: plan.width, min: MIN_SKADIS_LABEL, max: plan.maxWidth, step: 0.5, onChange: (value) => onUpdate({ skadisLabelWidth: Math.min(plan.maxWidth, Math.max(MIN_SKADIS_LABEL, value)) }) },
+        { id: "skadisLabelWidth", label: t("prop.skadisLabelWidth"), value: plan.width, min: MIN_SKADIS_LABEL, max: plan.maxWidth, typedMax: plan.maxWidth, step: 0.5, onChange: (value) => onUpdate({ skadisLabelWidth: Math.min(plan.maxWidth, Math.max(MIN_SKADIS_LABEL, value)) }) },
         { id: "skadisLabelHeight", label: t("prop.skadisLabelHeight"), value: plan.height, min: MIN_SKADIS_LABEL, max: plan.maxHeight, step: 0.5, onChange: (value) => onUpdate({ skadisLabelHeight: Math.min(plan.maxHeight, Math.max(MIN_SKADIS_LABEL, value)) }) },
         { id: "skadisLabelThickness", label: t("prop.skadisLabelThickness"), value: plan.thickness, min: MIN_SKADIS_LABEL_THICKNESS, max: MAX_SKADIS_LABEL_THICKNESS, step: 0.1, hint: t("skadis.labelThicknessHint", { play: formatInspectorLength(SKADIS_LABEL_PLAY, workspace, 2) }), onChange: (value) => onUpdate({ skadisLabelThickness: Math.min(MAX_SKADIS_LABEL_THICKNESS, Math.max(MIN_SKADIS_LABEL_THICKNESS, value)) }) },
       );
@@ -2854,7 +2856,7 @@ function skadisPartProperties(
   }
   if (shape.skadisNotchLeft === true || shape.skadisNotchRight === true || (shape.skadisNotchFront === true && !skadisHasLabel({ ...shape, width }))) {
     rows.push(
-      { id: "skadisNotchWidth", label: t("prop.skadisNotchWidth"), value: normalizeSkadisNotchWidth(shape.skadisNotchWidth), min: MIN_SKADIS_NOTCH_WIDTH, max: MAX_SKADIS_NOTCH_WIDTH, step: 0.5, onChange: (value) => onUpdate({ skadisNotchWidth: normalizeSkadisNotchWidth(value) }) },
+      { id: "skadisNotchWidth", label: t("prop.skadisNotchWidth"), value: normalizeSkadisNotchWidth(shape.skadisNotchWidth), min: MIN_SKADIS_NOTCH_WIDTH, max: MAX_SKADIS_NOTCH_WIDTH, typedMax: MAX_SKADIS_NOTCH_WIDTH, step: 0.5, onChange: (value) => onUpdate({ skadisNotchWidth: normalizeSkadisNotchWidth(value) }) },
       { id: "skadisNotchDepth", label: t("prop.skadisNotchDepth"), value: normalizeSkadisNotchDepth(shape.skadisNotchDepth), min: MIN_SKADIS_NOTCH_DEPTH, max: MAX_SKADIS_NOTCH_DEPTH, step: 0.5, onChange: (value) => onUpdate({ skadisNotchDepth: normalizeSkadisNotchDepth(value) }) },
     );
   }
@@ -3228,6 +3230,7 @@ function getShapePropertiesWithAppLimits(
         value: starInnerSize,
         min: 0.1,
         max: Math.max(0.1, outerSize - 0.1),
+        typedMax: Math.max(0.1, outerSize - 0.1),
         step: 0.1,
         onChange: (value) => onUpdate({ starInnerSize: normalizeStarInnerSize(value, outerSize) }),
       },
@@ -3545,6 +3548,7 @@ function getShapePropertiesWithAppLimits(
               value: plan.slots.width,
               min: MIN_PIPE_CLAMP_SLOT_WIDTH,
               max: MAX_PIPE_CLAMP_SLOT_WIDTH,
+              typedMax: MAX_PIPE_CLAMP_SLOT_WIDTH,
               step: 0.1,
               onChange: (value: number) => updateClamp({ pipeClampSlotWidth: normalizePipeClampSlotWidth(value) }),
             } satisfies ShapePropertyConfig,
@@ -4622,7 +4626,7 @@ function getShapePropertiesWithAppLimits(
         onChange: applyScrewHoleSize,
       },
       slot
-        ? { id: "width", measures: [slot.alongX ? "length" : "width"], label: t("prop.screwHoleHead"), value: head, min: MIN_SHAPE_SIZE, max: 160, onChange: (value: number) => onUpdate(slotSize(value, slot.length), { resizeAxis: "width" }) }
+        ? { id: "width", measures: [slot.alongX ? "length" : "width"], label: t("prop.screwHoleHead"), value: head, min: MIN_SHAPE_SIZE, max: 160, onChange: (value: number) => onUpdate(slotSize(value, slot.length), { resizeAxis: slot.alongX ? "depth" : "width" }) }
         : { id: "width", measures: ["width", "length"], label: t("prop.screwHoleHead"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setCylinderDiameter },
       shaftProperty,
       shape.kind === "counterbore"
@@ -4708,7 +4712,7 @@ function getShapePropertiesWithAppLimits(
             max: 200,
             step: 0.1,
             hint: t("prop.screwHoleSlotLengthHint"),
-            onChange: (value: number) => onUpdate(slotSize(head, value), { resizeAxis: slot.alongX ? "width" : "depth" }),
+            onChange: (value: number) => onUpdate(slotSize(head, value), { resizeAxis: slot.alongX ? "width" : "depth", angle: true }),
           }]
         : []),
       ...roundSideProperties(shape, width, depth, onUpdate),
@@ -6071,8 +6075,8 @@ function getShapePropertiesWithAppLimits(
           // A section moves between its neighbours, as a bin's dividers do: at the height of another one, one of the two was
           // dropped, and past it the rows went on with the other one.
           const range = loftMiddleRange(middles, index);
-          const lowest = index > 0 ? Math.floor((effB + range.min * transH) * 100) / 100 : Math.round((effB + 0.1) * 100) / 100;
-          const highest = index < middles.length - 1 ? Math.ceil((effB + range.max * transH) * 100) / 100 : Math.max(effB + 0.2, Math.round((effB + transH - 0.1) * 100) / 100);
+          const lowest = Math.floor((effB + range.min * transH) * 100) / 100;
+          const highest = Math.ceil((effB + range.max * transH) * 100) / 100;
           return [{ id: "loftSectionHeight", target: `section ${index}`, label: t("prop.loftSectionHeight"), value: Math.round((effB + middle.at * transH) * 100) / 100, min: lowest, max: Math.max(lowest, highest), step: 0.5, hint: t("loft.sectionHeightHint"), onChange: (value: number) => setMiddle({ at: clamp((value - effB) / transH, range.min, range.max) }) }];
         })(),
         { id: "loftSectionWidth", target: `section ${index}`, label: t("prop.loftSectionWidth"), value: middle.width, min: MIN_LOFT_SIZE, max: 300, onChange: (value) => setMiddle({ width: value }) },
@@ -6483,7 +6487,7 @@ function getShapePropertiesWithAppLimits(
           onChange: (value) => {
             const next = normalizeSkadisArm(value);
             const nextDepth = skadisDepthForPlate(plate, clearance, next, snapLock);
-            onUpdate({ skadisArm: next, depth: nextDepth, size: resizedShapeSize(width, nextDepth) }, { resizeAxis: "depth" });
+            onUpdate({ skadisArm: next, depth: nextDepth, size: resizedShapeSize(width, nextDepth) }, { resizeAxis: "depth", angle: true });
           },
         },
         {
@@ -6741,7 +6745,7 @@ function getShapePropertiesWithAppLimits(
         { id: "eggCrackAt", label: t("prop.eggCrackAt"), value: crack.middle, min: crack.lowest, max: crack.highest, hint: t("prop.eggCrackAtHint"), onChange: (value: number) => applyEgg({ eggCrackAt: normalizeEggCrackAt(value / plan.eggHeight) }) },
       ] : []),
       ...(crack?.groove ? [
-        { id: "eggCrackWidth", label: t("prop.eggCrackWidth"), value: crack.groove.width, min: Math.min(MIN_EGG_CRACK_WIDTH, crack.groove.widthLimit), max: Math.min(MAX_EGG_CRACK_WIDTH, crack.groove.widthLimit), step: 0.1, onChange: (value: number) => applyEgg({ eggCrackWidth: normalizeEggCrackWidth(value) }) },
+        { id: "eggCrackWidth", label: t("prop.eggCrackWidth"), value: crack.groove.width, min: Math.min(MIN_EGG_CRACK_WIDTH, crack.groove.widthLimit), max: Math.min(MAX_EGG_CRACK_WIDTH, crack.groove.widthLimit), typedMax: Math.min(MAX_EGG_CRACK_WIDTH, crack.groove.widthLimit), step: 0.1, onChange: (value: number) => applyEgg({ eggCrackWidth: normalizeEggCrackWidth(value) }) },
         { id: "eggCrackDepth", label: t("prop.eggCrackDepth"), value: crack.groove.depth, min: Math.min(MIN_EGG_CRACK_DEPTH, crack.groove.depthLimit), max: Math.min(MAX_EGG_CRACK_DEPTH, crack.groove.depthLimit), step: 0.1, onChange: (value: number) => applyEgg({ eggCrackDepth: normalizeEggCrackDepth(value) }) },
       ] : []),
       {
@@ -7938,6 +7942,7 @@ function getShapePropertiesWithAppLimits(
           value: settings.wingWidth,
           min: limits.min,
           max: limits.max,
+          typedMax: limits.max,
           step: 0.1,
           onChange: (wingWidth) => applyThread({ wingWidth }),
         });
@@ -9446,6 +9451,7 @@ function getShapePropertiesWithAppLimits(
           value: shape.textLetterWidth ?? 100,
           min: MIN_TEXT_LETTER_WIDTH,
           max: MAX_TEXT_LETTER_WIDTH,
+          typedMax: MAX_TEXT_LETTER_WIDTH,
           step: 5,
           hint: t("prop.textLetterWidthHint"),
           // Its id ends in "Width", so the field takes values past the slider: keep them within what a design may hold.
@@ -10261,8 +10267,10 @@ export function ShapeInspector({
   const tubeIsWasher = isTubeWasher(shape);
   const bar = shape.kind === "profileBar" ? shape : undefined;
   const skadisPart = shape.kind === "skadis" && normalizeSkadisPart(shape.skadisPart) !== "hook" ? normalizeSkadisPart(shape.skadisPart) : undefined;
-  const flatSpring = shape.kind === "spring" && shape.springForm === "flat" ? shape.springPattern === "spiral" ? "spiral" as const : "flat" as const : undefined;
-  const propertyDefaults = useMemo(() => shapePropertyDefaults(shape.kind, workspace, shape.kind === "gridfinity" ? normalizeGridfinityType(shape.gridfinityType) : undefined, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, flatSpring), [shape.kind, workspace, shape.gridfinityType, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, flatSpring]);
+  const springForm = shape.kind === "spring" ? (shape.springForm === "flat" ? shape.springPattern === "spiral" ? "spiral" as const : "flat" as const : "coil" as const) : undefined;
+  const pulleyGroove = shape.kind === "pulley" ? normalizePulleyGroove(shape.pulleyGroove) : undefined;
+  const vasePurpose = shape.kind === "vase" && (shape.vase?.purpose === "topf" || shape.vase?.purpose === "lampe") ? shape.vase.purpose : undefined;
+  const propertyDefaults = useMemo(() => shapePropertyDefaults(shape.kind, workspace, shape.kind === "gridfinity" ? normalizeGridfinityType(shape.gridfinityType) : undefined, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose), [shape.kind, workspace, shape.gridfinityType, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose]);
   const savedDefaults = workspace.shapeCustomizations[shape.kind];
   const defaultsToSave = shapeDefaultsFromShape(shape, workspace.shapeCustomizations, printerPlay);
   const sameDefaults = JSON.stringify(defaultsToSave ?? null) === JSON.stringify(savedDefaults && Object.keys(savedDefaults).length > 0 ? savedDefaults : null);
@@ -10434,7 +10442,7 @@ export function ShapeInspector({
   const slopeAngle = (Math.atan2(deformBody.height - slopeEndValue, Math.max(1e-6, slopeRun)) * 180) / Math.PI;
   const slopeMaxAngle = (Math.atan2(deformBody.height - Math.min(SLOPE_MIN_END, deformBody.height), Math.max(1e-6, slopeRun)) * 180) / Math.PI;
   // An end as high as the body is no slope and stays unset: kept as a number, the next change of height made a slope of it.
-  const slopeEndOf = (end: number | undefined) => (end !== undefined && Math.abs(end - deformBody.height) <= 1e-6 ? undefined : end);
+  const slopeEndOf = (end: number | undefined) => (end !== undefined && end >= deformBody.height - 1e-6 ? undefined : end);
   const slopeKept = slopeEndOf(deformBody.slopeEnd);
   const slopeProperties: ShapePropertyConfig[] = !slopeShown ? [] : [
     {
@@ -10516,7 +10524,7 @@ export function ShapeInspector({
   const narrowFull = narrowCrossWidth({ ...deformBody, narrowSide });
   const narrowBoth = narrowBothEnds(deformBody);
   // As wide as the body is no narrowing and stays unset, as the slope's full height above.
-  const narrowEndOf = (end: number | undefined) => (end !== undefined && Math.abs(end - narrowFull) <= 1e-6 ? undefined : end);
+  const narrowEndOf = (end: number | undefined) => (end !== undefined && end >= narrowFull - 1e-6 ? undefined : end);
   const narrowKeep = { narrowEnd: narrowEndOf(deformBody.narrowEnd), narrowSide: deformBody.narrowSide ?? narrowSide, narrowBoth: deformBody.narrowBoth };
   const narrowShown = shapeSupportsNarrow(shape) || narrowUnderTexture;
   // Both ends (Discussion #2764) are a choice of their own per axis: back and front, or left and right (a round roof or a wedge only the first).
@@ -10538,7 +10546,8 @@ export function ShapeInspector({
         // The other axis has another full width: a narrowing that was set keeps its share of it.
         const full = narrowCrossWidth({ ...deformBody, narrowSide: side });
         const share = deformBody.narrowEnd === undefined ? 1 : narrowEndWidth({ ...deformBody, narrowSide }) / Math.max(1e-9, narrowFull);
-        onUpdate({ narrowSide: side, narrowBoth: both || undefined, narrowEnd: share >= 1 - 1e-9 ? undefined : Math.round(full * share * 100) / 100 });
+        const scaled = Math.round(full * share * 100) / 100;
+        onUpdate({ narrowSide: side, narrowBoth: both || undefined, narrowEnd: share >= 1 - 1e-9 || scaled >= full - 1e-6 ? undefined : scaled });
       },
     },
     {
@@ -14688,7 +14697,7 @@ export function SurfaceTextureCard({
   const cardRef = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(open);
   useEffect(() => {
-    if (open && !wasOpen.current) cardRef.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+    if (open && !wasOpen.current) scrollIntoViewSmooth(cardRef.current, { block: "nearest" });
     wasOpen.current = open;
   }, [open]);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -16092,7 +16101,7 @@ function GridfinityCompartmentsCard({
         };
         // A shelf that comes out shorter than 4 mm is left out, which the row says rather than leave it unexplained.
         const tooShort = built.length < 100 && (built.length / 100) * 2 * (built.side === "back" || built.side === "front" ? builtCell.hx : builtCell.hz) < MIN_GRIDFINITY_COMPARTMENT_LABEL_MM;
-        properties.push({ id: "gridfinityCompartmentLabelLength", target, label: t("prop.gridfinityCompartmentLabelLength"), value: built.length, min: MIN_GRIDFINITY_COMPARTMENT_LABEL_LENGTH, max: 100, step: 1, showHint: tooShort, hint: t(tooShort ? "gridfinity.compartmentLabelTooShortHint" : "gridfinity.compartmentLabelLengthHint"), onChange: (value) => change({ length: clamp(value, MIN_GRIDFINITY_COMPARTMENT_LABEL_LENGTH, 100) }) });
+        properties.push({ id: "gridfinityCompartmentLabelLength", target, label: t("prop.gridfinityCompartmentLabelLength"), value: built.length, min: MIN_GRIDFINITY_COMPARTMENT_LABEL_LENGTH, max: 100, typedMax: 100, step: 1, showHint: tooShort, hint: t(tooShort ? "gridfinity.compartmentLabelTooShortHint" : "gridfinity.compartmentLabelLengthHint"), onChange: (value) => change({ length: clamp(value, MIN_GRIDFINITY_COMPARTMENT_LABEL_LENGTH, 100) }) });
         if (built.length < 100) {
           const options = GRIDFINITY_LABEL_ALIGN_OPTIONS[built.side === "back" || built.side === "front" ? "across" : "deep"];
           properties.push({
@@ -16105,7 +16114,7 @@ function GridfinityCompartmentsCard({
           });
         }
         const labelMaxWidth = Math.max(MIN_GRIDFINITY_LABEL_WIDTH, maxWidth);
-        properties.push({ id: "gridfinityCompartmentLabelWidth", target, label: t("prop.gridfinityLabelWidth"), value: built.width, min: MIN_GRIDFINITY_LABEL_WIDTH, max: labelMaxWidth, step: 0.5, onChange: (value) => change({ width: clamp(value, MIN_GRIDFINITY_LABEL_WIDTH, labelMaxWidth) }) });
+        properties.push({ id: "gridfinityCompartmentLabelWidth", target, label: t("prop.gridfinityLabelWidth"), value: built.width, min: MIN_GRIDFINITY_LABEL_WIDTH, max: labelMaxWidth, typedMax: labelMaxWidth, step: 0.5, onChange: (value) => change({ width: clamp(value, MIN_GRIDFINITY_LABEL_WIDTH, labelMaxWidth) }) });
         properties.push(gridfinityLabelTextProperty(fields, { column, row }, stored.text, (text) => change({ text }), undefined, target));
       }
     }
@@ -16156,8 +16165,8 @@ function withFitTestNotes(properties: ShapePropertyConfig[], kind: WorkplaneShap
  * different things in them. Null for a shape that is not made from the toolbar: a sketch,
  * a mesh, a group.
  */
-function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: WorkplaneWorkspaceSettings, gridfinityType?: GridfinityType, printerPlay: number | null = null, washer = false, vesaSpacing?: number, eggParts?: EggParts, bar?: WorkplaneShape, skadisPart?: SkadisPart, spring?: "flat" | "spiral") {
-  const asset = washer && (kind === "tube" || kind === "ring") ? washerAsset : shapeDefaultsAsset(kind, vesaSpacing);
+function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: WorkplaneWorkspaceSettings, gridfinityType?: GridfinityType, printerPlay: number | null = null, washer = false, vesaSpacing?: number, eggParts?: EggParts, bar?: WorkplaneShape, skadisPart?: SkadisPart, spring?: "coil" | "flat" | "spiral", pulleyGroove?: ReturnType<typeof normalizePulleyGroove>, vasePurpose?: "topf" | "lampe") {
+  const asset = washer && (kind === "tube" || kind === "ring") ? washerAsset : kind === "pulley" && pulleyGroove === "round" ? ropePulleyAsset : kind === "vase" && vasePurpose === "topf" ? planterAsset : kind === "vase" && vasePurpose === "lampe" ? lampshadeAsset : shapeDefaultsAsset(kind, vesaSpacing);
   if (!asset) return null;
   try {
     // A tray (#837) is held to a tray made new, its floor starting at 1.2 mm, and a bin or baseplate to its own type
@@ -16166,10 +16175,12 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
     // A profile bar is held to a new one of its own type: an omega or a slotted one has a size and walls of its own (Discussion #1959).
     const saved = bar ? profileBarDefaultsForType(stored, normalizeProfileBarType(bar.profileBarType)) : stored;
     const tray = gridfinityType === "tray" || (gridfinityType !== undefined && normalizeGridfinityType(saved?.gridfinityType) === "tray");
-    // A SKADIS part and a flat or spiral spring are held to a new one of their own: the hook's box and the coil's turns are not
-    // theirs. Measures saved for another form of spring are not either.
+    // A SKADIS part and each spring form (coil, flat, spiral) are held to a new one of their own: the hook's box and
+    // another spring form's size, turns and wire are not theirs.
+    const savedSpring = saved?.springForm === "flat" ? saved.springPattern === "spiral" ? "spiral" : "flat" : "coil";
     const ownForm = skadisPart ? { ...saved, skadisPart }
-      : spring ? { ...((saved?.springForm === "flat" ? saved.springPattern === "spiral" ? "spiral" : "flat" : "coil") === spring ? saved : { ...saved, width: undefined, depth: undefined, height: undefined, springTurns: undefined, springWire: undefined }), springForm: "flat" as const, springPattern: spring === "spiral" ? "spiral" as const : undefined }
+      : pulleyGroove ? { ...saved, pulleyGroove }
+      : spring ? { ...(savedSpring === spring ? saved : { ...saved, width: undefined, depth: undefined, height: undefined, springTurns: undefined, springWire: undefined }), springForm: spring === "coil" ? undefined : "flat" as const, springPattern: spring === "spiral" ? "spiral" as const : spring === "flat" && savedSpring === "flat" ? saved?.springPattern : undefined }
         : saved;
     // A clearance that follows the printer's play goes back to what the play gives, as a shape made now starts with.
     const fresh = makeShapeFromAsset(asset, undefined, withPrinterPlay(kind, tray ? { ...saved, gridfinityType } : eggParts ? { ...saved, eggParts } : ownForm, printerPlay));
@@ -16181,7 +16192,9 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
     if (eggParts) main.set("eggParts", normalizeEggParts(saved?.eggParts));
     // The choice of the part or the form itself still goes back to the kind's own.
     if (skadisPart) main.set("skadisPart", normalizeSkadisPart(saved?.skadisPart));
-    if (spring) main.set("springForm", saved?.springForm === "flat" ? saved.springPattern === "spiral" ? "spiral" : "flat" : "coil");
+    if (pulleyGroove) main.set("pulleyGroove", normalizePulleyGroove(saved?.pulleyGroove));
+    if (vasePurpose) main.set("vase.purpose", "vase");
+    if (spring) main.set("springForm", savedSpring);
     if (bar) {
       main.set("profileBarType", normalizeProfileBarType(stored?.profileBarType));
       // Its walls start by its size: a rail 15 mm high has 1.5 mm, and nothing to take back. Each is held to what this bar's
@@ -16195,7 +16208,7 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
       if (main.get("profileBarSize") === "own") main.delete("profileBarSize");
     }
     // "Custom" is no choice to go back to either: it sets nothing.
-    for (const id of ["screwHoleSize", "nutPocketSize"]) if (main.get(id) === "custom") main.delete(id);
+    for (const id of ["screwHoleSize", "nutPocketSize", "portPreset", "threadSize"]) if (main.get(id) === "custom") main.delete(id);
     // Its gap and its bead as they are set, not as the new egg's own size cuts them short: propertyFallback holds them to this one's.
     if (main.has("eggGap") && fresh.eggGap !== undefined) main.set("eggGap", fresh.eggGap);
     if (main.has("eggBead") && fresh.eggBead !== undefined) main.set("eggBead", fresh.eggBead);
@@ -17180,6 +17193,15 @@ export function RangeProperty({
     holdInteraction(false);
     numberInputRef.current?.blur();
   }, [targetId, holdInteraction]);
+  // An arrow key makes a card busy: the field is switched off with the focus in it and gets no blur, so the number the key
+  // set stayed over the value, after an undo too. A text half typed is left alone.
+  useEffect(() => {
+    if (!disabled || !editing || draftRef.current !== openedWithRef.current) return;
+    editingTargetRef.current = null;
+    keepSelectedRef.current = false;
+    openedWithRef.current = null;
+    setEditing(false);
+  }, [disabled, editing]);
   useLayoutEffect(() => {
     const input = numberInputRef.current;
     if (keepSelectedRef.current && input && document.activeElement === input) selectWholeValue(input);
@@ -17475,6 +17497,7 @@ function SelectProperty({ label, value, options, wide, hint, showHint, warning, 
   const selectId = useId();
   const [infoOpen, setInfoOpen] = useState(false);
   if (fontSample !== undefined) return <FontPicker label={label} value={value} options={options} sample={fontSample} disabled={disabled} onPreview={previewFont ? previewTextFont : undefined} onChange={onChange} />;
+  const selectedLabel = options.find((option) => option.value === value)?.label ?? "";
   // Aufeinanderfolgende Eintraege mit derselben Ueberschrift werden zu einem
   // Block; ohne Ueberschrift stehen sie fuer sich.
   const blocks: Array<{ group?: string; items: SelectPropertyOption[] }> = [];
@@ -17486,7 +17509,7 @@ function SelectProperty({ label, value, options, wide, hint, showHint, warning, 
   const row = (
     <label className={wide ? "select-property select-property-wide" : "select-property"} htmlFor={selectId}>
       <span>{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}{hint && !showHint ? <PropertyInfoButton open={infoOpen} onToggle={() => setInfoOpen((current) => !current)} /> : null}</span>
-      <select id={selectId} value={value} disabled={disabled} onChange={(event) => onChange(event.currentTarget.value)}>
+      <select id={selectId} value={value} title={selectedLabel || undefined} disabled={disabled} onChange={(event) => onChange(event.currentTarget.value)}>
         {blocks.map((block) => (
           block.group ? (
             <optgroup key={block.group} label={block.group}>

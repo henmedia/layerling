@@ -1,3 +1,4 @@
+import { LAYER_CHECK_LIMITS } from "@/lib/layerCheck";
 import { MAGNET_POCKET_SHAPES } from "@/lib/magnetPocket";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { colorWithoutName } from "@/lib/cssColorNames";
@@ -76,6 +77,10 @@ export type LayerlingMcpShapeSummary = {
   cadDisplayEdgeCount: number | null;
   sketchPointCount: number;
   sketchSegmentCount: number;
+  /** How a sketch body was built (extrude, revolve or sweep); omitted on non-sketch shapes. */
+  sketchOperation?: WorkplaneShape["sketchOperation"];
+  /** Fineness of an exact revolved sketch body, when finer than standard. */
+  revolveSmoothness?: NonNullable<WorkplaneShape["sketchRevolve"]>["smoothness"];
   /** A sketch body's fill (#197): its stroke or null, whether holes are left out, its inset. */
   sketchStroke?: NonNullable<WorkplaneShape["sketchProfile"]>["stroke"] | null;
   silhouette?: boolean;
@@ -96,9 +101,15 @@ export type LayerlingMcpShapeSummary = {
   textEdge?: WorkplaneShape["textEdge"] | null;
   textKeyring?: WorkplaneShape["textKeyring"];
   textKeyring2?: WorkplaneShape["textKeyring2"];
+  /** The cable channel on a name tag's underside (Discussion #2887). */
+  textCable?: WorkplaneShape["textCable"];
+  /** A layer of a name tag or icon tag laid in flush (#215). */
+  textFlush?: WorkplaneShape["textFlush"];
   /** The text on a name tag's or an icon tag's back, on its bottom layer; `textBackFill` marks the part that fills it. */
   textBack?: TagBack;
   textBackFill?: boolean;
+  /** Set on a body wrapped around a cylinder (#106). */
+  cylinderWrap?: WorkplaneShape["cylinderWrap"];
   transparent?: boolean;
   /** The material look in the 3D view (Discussion #1529), when the object has one. */
   finish?: WorkplaneShape["finish"];
@@ -465,6 +476,14 @@ export function mcpValidateCheckLayersParams(params: Record<string, unknown>) {
   mcpCheckPositiveNumbers(params, ["layerHeight", "nozzle", "bridgeSpan"]);
   mcpCheckPositiveNumbers(params, ["minWall"], { allowZero: true });
   mcpCheckFiniteNumbers(params, ["overhangHint", "overhangProblem"]);
+  for (const key of ["layerHeight", "nozzle", "overhangHint", "overhangProblem", "bridgeSpan", "minWall"] as const) {
+    const value = params[key];
+    if (typeof value !== "number") continue;
+    const [min, max] = LAYER_CHECK_LIMITS[key];
+    if (value < min || value > max) {
+      throw new Error(`${key} must be from ${min} to ${max}`);
+    }
+  }
 }
 
 /**

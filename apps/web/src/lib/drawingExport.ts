@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { drawingInfoText, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
 import { GridWelder } from "@/lib/gridWeld";
-import { drawingRotation, isClosedOrientedMesh, projectDrawingMeshes, type DrawingMesh, type DrawingPoint, type DrawingPoint3, type DrawingProjection } from "@/lib/drawingProjection";
+import { drawingRotation, isClosedOrientedMesh, projectDrawingMeshes, type DrawingLine, type DrawingMesh, type DrawingPoint, type DrawingPoint3, type DrawingProjection } from "@/lib/drawingProjection";
 import { dimensionRoom, drawingDimensionPrimitives, HALF_WIDTH_KANA, resolveDrawingDimensions, sheetTextWidth, WIDE_SHEET_LETTER, type ResolvedDrawingDimension } from "@/lib/drawingDimensions";
 
 export type DrawingHole = { center: DrawingPoint; diameter: number };
@@ -261,6 +261,133 @@ export function findDrawingHoles(meshes: readonly DrawingMesh[], rotation: Drawi
 const number = (n: number) => String(Number(n.toFixed(5)));
 const dimension = (n: number) => (Math.abs(n) < 0.005 ? 0 : n).toFixed(2);
 
+/**
+ * Merges overlapping collinear segments and removes hidden portions covered by visible edges, so a drawing
+ * never plots a dashed hidden edge underneath a solid visible edge or draws a shared line twice.
+ */
+function deduplicateDrawingLines(source: readonly DrawingLine[]): DrawingLine[] {
+  const ANGLE_TOL = 1e-4;
+  const DIST_TOL = 1e-3;
+  const MERGE_TOL = 1e-4;
+  const MIN_LEN = 1e-4;
+  type Group = { ox: number; oy: number; ux: number; uy: number; visible: Array<[number, number]>; hidden: Array<[number, number]> };
+  const groups: Group[] = [];
+  const buckets = new Map<string, number[]>();
+  const angleStep = 1e-3;
+  const distStep = 1e-2;
+  const bucketKey = (aBin: number, dBin: number) => `${aBin},${dBin}`;
+
+  for (const edge of source) {
+    const dx = edge.b[0] - edge.a[0];
+    const dy = edge.b[1] - edge.a[1];
+    const len = Math.hypot(dx, dy);
+    if (len < MIN_LEN) continue;
+    let ux = dx / len;
+    let uy = dy / len;
+    if (ux < -1e-9 || (Math.abs(ux) <= 1e-9 && uy < 0)) {
+      ux = -ux;
+      uy = -uy;
+    }
+    const angle = Math.atan2(uy, ux); // in [0, pi)
+    const nx = -uy;
+    const ny = ux;
+    const offset = edge.a[0] * nx + edge.a[1] * ny;
+    const aBin = Math.round(angle / angleStep);
+    const dBin = Math.round(offset / distStep);
+    const maxABin = Math.round(Math.PI / angleStep);
+
+    let matched: Group | null = null;
+    const candidateBins: Array<[number, number]> = [];
+    for (let da = -1; da <= 1; da += 1) {
+      let ab = aBin + da;
+      let flipped = false;
+      if (ab < 0) { ab += maxABin; flipped = true; }
+      else if (ab >= maxABin) { ab -= maxABin; flipped = true; }
+      const dbCenter = flipped ? Math.round(-offset / distStep) : dBin;
+      for (let dd = -1; dd <= 1; dd += 1) candidateBins.push([ab, dbCenter + dd]);
+    }
+    for (const [ab, db] of candidateBins) {
+      const list = buckets.get(bucketKey(ab, db));
+      if (!list) continue;
+      for (const idx of list) {
+        const g = groups[idx]!;
+        if (Math.abs(g.ux * uy - g.uy * ux) > ANGLE_TOL) continue;
+        const gnx = -g.uy, gny = g.ux;
+        const da1 = Math.abs((edge.a[0] - g.ox) * gnx + (edge.a[1] - g.oy) * gny);
+        const db1 = Math.abs((edge.b[0] - g.ox) * gnx + (edge.b[1] - g.oy) * gny);
+        if (da1 <= DIST_TOL && db1 <= DIST_TOL) {
+          matched = g;
+          break;
+        }
+      }
+      if (matched) break;
+    }
+    if (!matched) {
+      matched = { ox: edge.a[0], oy: edge.a[1], ux, uy, visible: [], hidden: [] };
+      const idx = groups.length;
+      groups.push(matched);
+      const key = bucketKey(aBin >= maxABin ? 0 : aBin, dBin);
+      const list = buckets.get(key);
+      if (list) list.push(idx);
+      else buckets.set(key, [idx]);
+    }
+    const ta = (edge.a[0] - matched.ox) * matched.ux + (edge.a[1] - matched.oy) * matched.uy;
+    const tb = (edge.b[0] - matched.ox) * matched.ux + (edge.b[1] - matched.oy) * matched.uy;
+    const interval: [number, number] = ta <= tb ? [ta, tb] : [tb, ta];
+    if (edge.hidden) matched.hidden.push(interval);
+    else matched.visible.push(interval);
+  }
+
+  const mergeIntervals = (intervals: Array<[number, number]>): Array<[number, number]> => {
+    if (intervals.length <= 1) return intervals;
+    intervals.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+    const out: Array<[number, number]> = [intervals[0]!];
+    for (let i = 1; i < intervals.length; i += 1) {
+      const cur = intervals[i]!;
+      const last = out[out.length - 1]!;
+      if (cur[0] <= last[1] + MERGE_TOL) last[1] = Math.max(last[1], cur[1]);
+      else out.push(cur);
+    }
+    return out;
+  };
+
+  const subtractIntervals = (base: readonly [number, number][], cut: readonly [number, number][]): Array<[number, number]> => {
+    if (!cut.length) return [...base];
+    const out: Array<[number, number]> = [];
+    for (const [start, end] of base) {
+      let cur = start;
+      for (const [cs, ce] of cut) {
+        if (ce <= cur + MERGE_TOL) continue;
+        if (cs >= end - MERGE_TOL) break;
+        if (cs > cur + MIN_LEN) out.push([cur, cs]);
+        cur = Math.max(cur, ce);
+        if (cur >= end - MIN_LEN) break;
+      }
+      if (end - cur > MIN_LEN) out.push([cur, end]);
+    }
+    return out;
+  };
+
+  const result: DrawingLine[] = [];
+  for (const g of groups) {
+    const visible = mergeIntervals(g.visible);
+    const hidden = subtractIntervals(mergeIntervals(g.hidden), visible);
+    const emit = (intervals: readonly [number, number][], isHidden: boolean) => {
+      for (const [t0, t1] of intervals) {
+        if (t1 - t0 < MIN_LEN) continue;
+        result.push({
+          a: [g.ox + g.ux * t0, g.oy + g.uy * t0],
+          b: [g.ox + g.ux * t1, g.oy + g.uy * t1],
+          hidden: isHidden,
+        });
+      }
+    };
+    emit(hidden, true);
+    emit(visible, false);
+  }
+  return result;
+}
+
 /** A sheet's size from ISO A4 up, landscape; an index past A0 means a sheet grown to fit. */
 const PAPERS: Array<[number, number]> = [[297, 210], [420, 297], [594, 420], [841, 594], [1189, 841]];
 /**
@@ -474,37 +601,88 @@ function drawSheet(
     const oy = view.id === "T" ? lowerY : upperY;
     const p = view.projection;
     const translate = ([x, y]: DrawingPoint): DrawingPoint => [ox + x, oy + y];
-    // Draw hidden edges first so visible edges remain crisp.
-    [...p.lines].sort((a, b) => Number(b.hidden) - Number(a.hidden)).forEach((edge) => line(translate(edge.a), translate(edge.b), edge.hidden ? 0.13 : 0.25, edge.hidden ? [2, 1] : undefined));
+    // Draw hidden edges first so visible edges remain crisp, without duplicate or overlapping collinear segments.
+    deduplicateDrawingLines(p.lines).forEach((edge) => line(translate(edge.a), translate(edge.b), edge.hidden ? 0.13 : 0.25, edge.hidden ? [2, 1] : undefined));
     const x0 = ox - p.width / 2, x1 = ox + p.width / 2, y0 = oy - p.height / 2, y1 = oy + p.height / 2;
     const dy = y1 + 10, dx = x1 + 10;
+    const viewTexts: Array<[number, number, number, number]> = [];
+    const trackText = (at: DrawingPoint, value: string, size = 3, anchor?: "middle") => {
+      const w = textWidth(value) * size;
+      const left = anchor === "middle" ? at[0] - w / 2 : at[0];
+      viewTexts.push([left, at[1] - size, left + w, at[1]]);
+    };
     line([x0, y1 + 1], [x0, dy + 2]); line([x1, y1 + 1], [x1, dy + 2]);
     line([x0, dy], [x1, dy]); arrow([x0, dy], [1, 0]); arrow([x1, dy], [-1, 0]);
-    text([(x0 + x1) / 2 - 6, dy - 1.5], dimension(p.width));
+    const widthText = dimension(p.width);
+    text([(x0 + x1) / 2, dy - 1.5], widthText, 3, "middle");
+    trackText([(x0 + x1) / 2, dy - 1.5], widthText, 3, "middle");
     line([x1 + 1, y0], [dx + 2, y0]); line([x1 + 1, y1], [dx + 2, y1]);
     line([dx, y0], [dx, y1]); arrow([dx, y0], [0, 1]); arrow([dx, y1], [0, -1]);
-    text([dx + 1.5, (y0 + y1) / 2], dimension(p.height));
+    const heightText = dimension(p.height);
+    text([dx + 1.5, (y0 + y1) / 2], heightText);
+    trackText([dx + 1.5, (y0 + y1) / 2], heightText, 3);
     // The dimensions picked by hand, then the caption below everything the view has under it.
     for (const dimension of view.dimensions ?? []) {
       for (const primitive of drawingDimensionPrimitives(p, dimension)) {
         if (primitive.kind === "line") primitives.push({ ...primitive, a: translate(primitive.a), b: translate(primitive.b) });
-        else primitives.push({ ...primitive, at: translate(primitive.at) });
+        else {
+          const at = translate(primitive.at);
+          primitives.push({ ...primitive, at });
+          trackText(at, primitive.text, primitive.size, primitive.anchor);
+        }
       }
     }
     const captionChars = Array.from(title);
     const captionTitle = captionChars.length > 36 ? `${captionChars.slice(0, 33).join("")}...` : title;
     const caption = `${captionTitle} — ${view.name} · 1:1`;
     const cellWidth = view.id === "R" ? leftWidth : rightWidth;
-    text([ox, y1 + Math.max(20, (view.room?.bottom ?? 0) + 7)], caption, Math.min(3, (cellWidth - 8) / textWidth(caption)), "middle");
+    const captionAt: DrawingPoint = [ox, y1 + Math.max(20, (view.room?.bottom ?? 0) + 7)];
+    const captionSize = Math.min(3, (cellWidth - 8) / textWidth(caption));
+    text(captionAt, caption, captionSize, "middle");
+    trackText(captionAt, caption, captionSize, "middle");
+    // Draw one center crosshair per distinct bore centre (using the largest diameter for concentric counterbores).
+    const crossCenters: Array<{ x: number; y: number; diameter: number }> = [];
+    for (const hole of view.holes) {
+      const [hx, hy] = translate(hole.center);
+      const existing = crossCenters.find((c) => Math.hypot(c.x - hx, c.y - hy) < 0.01);
+      if (existing) existing.diameter = Math.max(existing.diameter, hole.diameter);
+      else crossCenters.push({ x: hx, y: hy, diameter: hole.diameter });
+    }
+    for (const c of crossCenters) {
+      const extent = c.diameter / 2 + 2;
+      line([c.x - extent, c.y], [c.x + extent, c.y], 0.13, [3, 1, 0.4, 1]);
+      line([c.x, c.y - extent], [c.x, c.y + extent], 0.13, [3, 1, 0.4, 1]);
+    }
+    const labelSize = 2.5;
+    const labelPad = 0.5;
+    const candidateDirs: ReadonlyArray<readonly [number, number]> = [[1, -1], [-1, -1], [1, 1], [-1, 1], [1, 0], [-1, 0], [0, -1], [0, 1]];
+    const candidateExtra = [3, 6.5, 10.5, 15, 20];
     view.holes.forEach((hole, i) => {
       const [hx, hy] = translate(hole.center);
-      const extent = hole.diameter / 2 + 2;
-      line([hx - extent, hy], [hx + extent, hy], 0.13, [3, 1, 0.4, 1]);
-      line([hx, hy - extent], [hx, hy + extent], 0.13, [3, 1, 0.4, 1]);
-      // Keep labels in the table; leader IDs sit just outside the bore.
+      // Keep labels in the table; leader IDs sit just outside the bore, clear of other labels.
       const id = `${view.id}${i + 1}`;
-      const label: DrawingPoint = [hx + hole.diameter / 2 + 3, hy - hole.diameter / 2 - 3];
-      line([hx, hy], label, 0.13); text(label, id, 2.5);
+      const idWidth = textWidth(id) * labelSize;
+      const radius = hole.diameter / 2;
+      let chosenTip: DrawingPoint = [hx + radius + 3, hy - radius - 3];
+      let chosenAt: DrawingPoint = chosenTip;
+      let placed = false;
+      for (const extra of candidateExtra) {
+        for (const [sx, sy] of candidateDirs) {
+          const tip: DrawingPoint = [hx + sx * (radius + extra), hy + sy * (radius + extra)];
+          const at: DrawingPoint = sx < 0 ? [tip[0] - idWidth, tip[1]] : tip;
+          const bx0 = at[0] - labelPad, by0 = at[1] - labelSize - labelPad, bx1 = at[0] + idWidth + labelPad, by1 = at[1] + labelPad;
+          if (at[0] < LEFT + 0.5 || at[0] + idWidth > width - MARGIN - 0.5 || at[1] - labelSize < MARGIN + 0.5 || at[1] > titleTop - 0.5) continue;
+          if (viewTexts.some(([ox0, oy0, ox1, oy1]) => bx0 < ox1 && ox0 < bx1 && by0 < oy1 && oy0 < by1)) continue;
+          chosenTip = tip;
+          chosenAt = at;
+          placed = true;
+          break;
+        }
+        if (placed) break;
+      }
+      line([hx, hy], chosenTip, 0.13);
+      text(chosenAt, id, labelSize);
+      trackText(chosenAt, id, labelSize);
     });
   });
   if (boreRows.length) {

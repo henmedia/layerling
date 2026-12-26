@@ -430,11 +430,9 @@ describe("Audit gp35-41 (S8-1): a value typed in the sketch commits to its own e
     const handleX = Number(eastHandle.getAttribute("x")) + Number(eastHandle.getAttribute("width")) / 2;
     const handleY = Number(eastHandle.getAttribute("y")) + Number(eastHandle.getAttribute("height")) / 2;
     firePointer(eastHandle, "pointerdown", handleX, handleY);
-    // After commit width is 20 (minX=5, maxX=25); handle's new x is maxX + grab. Dragging to new handleX + 10 makes width 30.
-    const updatedEast = host.querySelector<SVGElement>('[data-sketch-entity="selection-handle"].handle-e')!;
-    const newHandleX = Number(updatedEast.getAttribute("x")) + Number(updatedEast.getAttribute("width")) / 2;
-    firePointer(svg(), "pointermove", newHandleX + 10, handleY);
-    firePointer(svg(), "pointerup", newHandleX + 10, handleY);
+    // After commit width is 20 (minX=5, maxX=25); dragging right by +10 from the press spot makes width 30.
+    firePointer(svg(), "pointermove", handleX + 10, handleY);
+    firePointer(svg(), "pointerup", handleX + 10, handleY);
     expect(point("b").x - point("a").x).toBeCloseTo(30, 4);
     expect(undoSteps()).toBe(4);
   });

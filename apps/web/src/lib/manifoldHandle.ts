@@ -150,7 +150,9 @@ export function requestManifoldRuntime() {
   asked += 1;
   if (requested || !loader) return;
   requested = true;
-  void loader().then(rememberManifoldRuntime).catch(() => {
+  const load = loader;
+  // Without a page address (a script, a test) the loader throws at once instead of failing later: it can be asked again as well.
+  void (async () => load())().then(rememberManifoldRuntime).catch(() => {
     requested = false;
   });
 }

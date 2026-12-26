@@ -153,6 +153,7 @@ export function AppFooter({
               target="_blank"
               rel="noreferrer"
               key="sponsor"
+              title={sponsor.label || t("dashboard.sponsor")}
             >
               <Heart size={13} aria-hidden="true" />
               {sponsor.label || t("dashboard.sponsor")}
@@ -162,6 +163,7 @@ export function AppFooter({
             <a
               href="#announcement"
               key="announcement"
+              title={t("announcement.footerLink")}
               onClick={(event) => {
                 event.preventDefault();
                 onShowAnnouncement();
@@ -174,6 +176,7 @@ export function AppFooter({
             <a
               href="#welcome"
               key="welcome"
+              title={t("dashboard.welcomeLink")}
               onClick={(event) => {
                 event.preventDefault();
                 onShowWelcome();
@@ -182,20 +185,20 @@ export function AppFooter({
               {t("dashboard.welcomeLink")}
             </a>
           ) : null,
-          <a href={t("welcome.guideUrl")} target="_blank" rel="noreferrer" key="guide">
+          <a href={t("welcome.guideUrl")} target="_blank" rel="noreferrer" key="guide" title={t("dashboard.userGuide")}>
             {t("dashboard.userGuide")}
           </a>,
           // The frequent questions, between the guide and the places to ask: most of what is asked there is answered here.
           // The keys, on the start page, where no design is open to show them (Discussion #2450).
           variant === "dashboard" ? (
-            <a href={guideHref(language, "shortcuts")} target="_blank" rel="noreferrer" key="shortcuts">
+            <a href={guideHref(language, "shortcuts")} target="_blank" rel="noreferrer" key="shortcuts" title={t("dashboard.shortcutsLink")}>
               {t("dashboard.shortcutsLink")}
             </a>
           ) : null,
-          <a href={guideHref(language, "faq")} target="_blank" rel="noreferrer" key="faq">
+          <a href={guideHref(language, "faq")} target="_blank" rel="noreferrer" key="faq" title={t("dashboard.faq")}>
             {t("dashboard.faq")}
           </a>,
-          <a href={communityUrl(language)} target="_blank" rel="noreferrer" key="community">
+          <a href={communityUrl(language)} target="_blank" rel="noreferrer" key="community" title={t("dashboard.forum")}>
             {t("dashboard.forum")}
           </a>,
           // Short names keep both halves of the footer on one line: the longer wording is the tooltip.
@@ -221,7 +224,7 @@ export function AppFooter({
           // On the start page the legal pages go to the line below, beside the trademark note, so the links above fit on
           // one line (Discussion #2450).
           ...(variant === "dashboard" ? [] : legalLinks(language).map((link) => (
-            <a key={link.href} href={link.href}>{link.label}</a>
+            <a key={link.href} href={link.href} title={link.label}>{link.label}</a>
           ))),
         ])}
       </div>

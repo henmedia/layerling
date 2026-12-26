@@ -147,3 +147,57 @@ export function printEstimateWithInfill(
     walls: wallCount,
   };
 }
+
+function adaptiveEstimateDigits(value: number, baseDigits: number): number {
+  if (!Number.isFinite(value) || value <= 0) return baseDigits;
+  if (Number(value.toFixed(baseDigits)) > 0) return baseDigits;
+  return Math.min(10, Math.max(baseDigits, Math.ceil(-Math.log10(value)) + 1));
+}
+
+/** Round a print-estimate figure to `fixedDigits`, keeping 3 significant digits for tiny positive values so they never become 0. */
+export function roundPrintEstimateValue(value: number, fixedDigits: number): number {
+  if (!Number.isFinite(value) || value <= 0) return 0;
+  const fixed = Number(value.toFixed(fixedDigits));
+  if (fixed > 0) return fixed;
+  return Number(value.toPrecision(3));
+}
+
+/** Format volume for the print estimate card: cm³ for normal bodies, mm³ below 0.01 cm³ so tiny bodies never show 0. */
+export function formatPrintEstimateVolume(volumeMm3: number, formatNumber: (value: number, digits: number) => string): string {
+  const volume = Math.max(0, Number.isFinite(volumeMm3) ? volumeMm3 : 0);
+  if (volume > 0 && volume < 10) {
+    const digits = adaptiveEstimateDigits(volume, volume < 1 ? 2 : 1);
+    return `${formatNumber(volume, digits)} mm³`;
+  }
+  const volumeCm3 = volume / 1000;
+  return `${formatNumber(volumeCm3, volumeCm3 < 10 ? 2 : 1)} cm³`;
+}
+
+/** Format weight for the print estimate card: g for normal bodies, mg below 0.05 g so tiny bodies never show 0. */
+export function formatPrintEstimateWeight(grams: number, formatNumber: (value: number, digits: number) => string): string {
+  const value = Math.max(0, Number.isFinite(grams) ? grams : 0);
+  if (value > 0 && Number(value.toFixed(1)) === 0) {
+    const mg = value * 1000;
+    const digits = adaptiveEstimateDigits(mg, mg < 10 ? 1 : 0);
+    return `${formatNumber(mg, digits)} mg`;
+  }
+  return `${formatNumber(value, value < 10 ? 1 : 0)} g`;
+}
+
+/** Format a weight figure in grams for prose notes that already append "g", keeping tiny positive weights non-zero. */
+export function formatPrintEstimateGrams(grams: number, formatNumber: (value: number, digits: number) => string): string {
+  const value = Math.max(0, Number.isFinite(grams) ? grams : 0);
+  const digits = adaptiveEstimateDigits(value, value < 10 ? 1 : 0);
+  return formatNumber(value, digits);
+}
+
+/** Format filament length for the print estimate card: m for normal bodies, mm below 0.005 m so tiny bodies never show 0. */
+export function formatPrintEstimateFilament(meters: number, formatNumber: (value: number, digits: number) => string): string {
+  const value = Math.max(0, Number.isFinite(meters) ? meters : 0);
+  if (value > 0 && Number(value.toFixed(2)) === 0) {
+    const mm = value * 1000;
+    const digits = adaptiveEstimateDigits(mm, mm < 1 ? 2 : 1);
+    return `${formatNumber(mm, digits)} mm`;
+  }
+  return `${formatNumber(value, value < 10 ? 2 : 1)} m`;
+}

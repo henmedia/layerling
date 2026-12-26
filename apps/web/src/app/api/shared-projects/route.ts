@@ -316,14 +316,19 @@ async function resolveFolder(root: string, requested: string | null, mustExist =
   const asWritten = rawSegments.map((segment) => trimAsciiWhitespace(segment));
   const segments = rawSegments.map((segment) => segment.trim());
   for (const segment of segments) {
-    if (storeFolderNameProblem(segment, []) !== null) throw new RequestFailure("That folder name is not allowed", 400);
+    // Folders that already exist under a bare Windows device name stay reachable, renamable and deletable.
+    const problem = storeFolderNameProblem(segment, []);
+    if (problem !== null && problem !== "reserved") throw new RequestFailure("That folder name is not allowed", 400);
   }
   const candidate = path.join(root, ...segments);
   if (!mustExist) return candidate;
   let resolved: string | null = null;
   if (
     asWritten.some((segment, index) => segment !== segments[index])
-    && asWritten.every((segment) => !segment.startsWith(".") && segment.length <= 80 && storeFolderNameProblem(segment, []) === null)
+    && asWritten.every((segment) => {
+      const problem = storeFolderNameProblem(segment, []);
+      return !segment.startsWith(".") && segment.length <= 80 && (problem === null || problem === "reserved");
+    })
   ) {
     // Such a folder is listed, so it must still open; looked for first when an old wide-space folder sits beside a plain one.
     resolved = await fs.realpath(path.join(root, ...asWritten)).catch(() => null);

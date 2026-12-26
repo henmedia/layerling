@@ -27,7 +27,7 @@ import { meshOffsetPositions } from "@/lib/meshOffset";
 import { partColorFaces, type PartColorInput } from "@/lib/partColorFaces";
 import { sectionShellPositions } from "@/lib/sectionShell";
 import { simplifiedMeshShape } from "@/lib/simplifiedMeshShape";
-import { openWallPositions, type ShellOpenWall } from "@/lib/shellOpenWall";
+import { openWallPositions, type PackedOpenWallMesh, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { forgetSimplifySources, simplifyKeptSource, simplifyTrianglePositions, type SimplifyOptions } from "@/lib/meshSimplify";
 import { importedShapesFromObj } from "@/lib/objImport";
 import { importedShapeFromStl, type MeshPlacement, type StlReadOptions } from "@/lib/stlImport";
@@ -202,8 +202,8 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
       const { shape, wall, openSides, how } = args as { shape: WorkplaneShape; wall: number; openSides: ShellSide[]; how: MeshHollowHow };
       result = await meshHollowPositions(shape, wall, openSides, how);
     } else if (request.task === "openWall") {
-      const { outer, hollowed, settings, wall, openSides } = args as { outer: WorkplaneShape; hollowed: WorkplaneShape; settings: ShellOpenWall; wall: number; openSides: ShellSide[] };
-      result = await openWallPositions(outer, hollowed, settings, wall, openSides);
+      const { outer, outerMesh, hollowed, settings, wall, openSides } = args as { outer: WorkplaneShape | null; outerMesh?: PackedOpenWallMesh; hollowed: WorkplaneShape; settings: ShellOpenWall; wall: number; openSides: ShellSide[] };
+      result = await openWallPositions(outer, hollowed, settings, wall, openSides, undefined, outerMesh);
     } else if (request.task === "simplifyPainted") {
       const { shape, positions } = args as { shape: WorkplaneShape; positions: number[] };
       result = simplifiedMeshShape(shape, positions);

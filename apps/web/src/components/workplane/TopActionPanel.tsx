@@ -19,7 +19,7 @@ import { useLanguage } from "@/lib/useLanguage";
 import { ToolbarImportIcon } from "../icons";
 import { AttachmentsPanel } from "./AttachmentsPanel";
 import { ServerDesignPicker } from "./ServerDesignPicker";
-import { DEFAULT_INFILL_PERCENT, DEFAULT_PRINT_MATERIAL, DEFAULT_WALLS, INFILL_CHOICES, PRINT_MATERIALS, WALL_CHOICES, normalizeInfillPercent, normalizePrintMaterial, normalizeWalls, printEstimateWithInfill, type PrintMaterial } from "@/lib/printEstimate";
+import { DEFAULT_INFILL_PERCENT, DEFAULT_PRINT_MATERIAL, DEFAULT_WALLS, INFILL_CHOICES, PRINT_MATERIALS, WALL_CHOICES, formatPrintEstimateFilament, formatPrintEstimateGrams, formatPrintEstimateVolume, formatPrintEstimateWeight, normalizeInfillPercent, normalizePrintMaterial, normalizeWalls, printEstimateWithInfill, type PrintMaterial } from "@/lib/printEstimate";
 import { type EditorHistoryExportLimit } from "@/lib/editorHistory";
 import { exportNameAsksForNewFile, exportNameWithoutEnding, isUntitledName, projectExportFileName, suggestedExportName } from "@/lib/exportNames";
 import { EXPORT_FORMATS, readExportFormat, writeExportFormat, type ExportFormat } from "@/lib/exportFormat";
@@ -993,15 +993,15 @@ export function TopActionPanel({
                 <dl className="print-estimate-values">
                   <div>
                     <dt>{t("export.estimateVolume")}</dt>
-                    <dd>{formatEstimateNumber(estimate.solid.volumeCm3, estimate.solid.volumeCm3 < 10 ? 2 : 1)} cm³</dd>
+                    <dd>{formatPrintEstimateVolume(estimate.solid.volumeMm3, formatEstimateNumber)}</dd>
                   </div>
                   <div>
                     <dt>{t("export.estimateWeight")}</dt>
-                    <dd>{formatEstimateNumber(estimate.printed.grams, estimate.printed.grams < 10 ? 1 : 0)} g</dd>
+                    <dd>{formatPrintEstimateWeight(estimate.printed.grams, formatEstimateNumber)}</dd>
                   </div>
                   <div>
                     <dt>{t("export.estimateFilament")}</dt>
-                    <dd>{formatEstimateNumber(estimate.printed.filamentMeters, estimate.printed.filamentMeters < 10 ? 2 : 1)} m</dd>
+                    <dd>{formatPrintEstimateFilament(estimate.printed.filamentMeters, formatEstimateNumber)}</dd>
                   </div>
                 </dl>
               ) : printAsked ? (
@@ -1016,7 +1016,7 @@ export function TopActionPanel({
                     : t("export.estimateInfill", {
                       walls: estimate.walls,
                       infill: estimate.infillPercent,
-                      grams: formatEstimateNumber(estimate.solid.grams, estimate.solid.grams < 10 ? 1 : 0),
+                      grams: formatPrintEstimateGrams(estimate.solid.grams, formatEstimateNumber),
                     })}
                 </span>
               ) : null}

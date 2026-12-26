@@ -14,9 +14,10 @@ describe("Audit gp24-11: clean PNG export and design thumbnails hide flushHatchL
   it("hides state.flushHatchLayer inside window.layerlingCaptureImage", () => {
     const source = readFileSync(resolve("apps/web/src/components/WorkplaneViewport.tsx"), "utf8");
     const captureBlock = sliceBetween(source, "window.layerlingCaptureImage =", "window.layerlingTurnPictures =");
-    expect(captureBlock).toContain("hideViewAids(state, state.camera, plate)");
+    expect(captureBlock).toContain("captureCleanImage(state, options)");
     // One list for the picture and for the film of the turntable (Discussion #3031).
     const aids = readFileSync(resolve("apps/web/src/components/workplane/turnPictures.ts"), "utf8");
+    expect(sliceBetween(aids, "export function captureCleanImage", "export function openTurnPictures")).toContain("hideViewAids(state, state.camera, plate)");
     expect(sliceBetween(aids, "const helpers", "const hidden = helpers.filter")).toContain("state.flushHatchLayer");
   });
 

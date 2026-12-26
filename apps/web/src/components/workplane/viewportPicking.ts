@@ -13,6 +13,7 @@ import { roundFaceTriangles, type RoundFaceAxis } from "@/lib/roundFaceAxis";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
 import { isSyntheticCameraDragRelease } from "@/lib/rightClick";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
+import type { PlacementWorkplane } from "@/lib/placementWorkplane";
 import { wallsInBand, wallTargetsFromHits, type MoveWallSnap, type SideWalls, type SnapBox, type WallHit } from "@/lib/objectSnap";
 
 /**
@@ -235,7 +236,8 @@ export function pickShapeAt(
 
 /**
  * Where a press on this body took hold of it: the spot under the pointer or, for a press just beside the body that
- * still means it (pickShapeAt), the spot found there. Null where the pointer is on another body.
+ * still means it (pickShapeAt), the point on the pointer's own ray as deep as the ring hit. Null where the pointer
+ * is on another body.
  */
 export function pressedSpotOf(
   state: ThreeState,
@@ -249,7 +251,22 @@ export function pressedSpotOf(
   const hit = firstShapeHit(state);
   if (hit?.object.userData.shapeId === shapeId) return hit.point;
   const pressed = pressedSurface(state, shapes, clientX, clientY, pointerType, [shapeId]);
-  return pressed?.beside && pressed.hit.object.userData.shapeId === shapeId ? pressed.hit.point : null;
+  if (!pressed?.beside || pressed.hit.object.userData.shapeId !== shapeId) return null;
+  const ray = pointerRayFor(state, clientX, clientY);
+  const view = state.camera.getWorldDirection(new THREE.Vector3());
+  const facing = view.dot(ray.direction);
+  if (!(facing > 1e-6)) return pressed.hit.point;
+  return ray.at(view.dot(pressed.hit.point.clone().sub(ray.origin)) / facing, new THREE.Vector3());
+}
+
+/** Lifts `workplane` along its normal to pass through `point`. */
+export function liftedDragWorkplane(workplane: PlacementWorkplane, point: THREE.Vector3): PlacementWorkplane {
+  const normal = new THREE.Vector3(workplane.normal.x, workplane.normal.y, workplane.normal.z);
+  const origin = new THREE.Vector3(workplane.origin.x, workplane.origin.y, workplane.origin.z);
+  const lift = normal.dot(point.clone().sub(origin));
+  if (!(Math.abs(lift) > 1e-6)) return workplane;
+  origin.addScaledVector(normal, lift);
+  return { ...workplane, origin: { x: origin.x, y: origin.y, z: origin.z } };
 }
 
 /**

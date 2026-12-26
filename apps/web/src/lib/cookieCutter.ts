@@ -663,12 +663,17 @@ export function cookieCutterFillets(runtime: ManifoldToplevel, profiles: ReturnT
       if (!(tall > 1e-6)) return;
       const steps = Math.max(2, Math.min(20, Math.round(tall / FILLET_STEP)));
       const rise = tall / steps;
+      let hasBelow = false;
       for (let step = 0; step < steps; step += 1) {
         const reach = tall * (1 - (step + 1) / steps);
         if (reach <= 1e-6) break;
         const ring = keep(keep(keep(base.offset(reach, "Round", 2, 48)).subtract(base)).intersect(clip));
         if (ring.area() <= 1e-9) continue;
-        pieces.push(keep(keep(ring.extrude(rise)).translate([0, 0, bottom + rise * step])));
+        // Overlap each upper terrace slightly into the one below so Manifold fuses them instead of
+        // leaving pinched non-manifold seams along coplanar step faces.
+        const overlap = hasBelow ? rise * 0.5 : 0;
+        pieces.push(keep(keep(ring.extrude(rise + overlap)).translate([0, 0, bottom + rise * step - overlap])));
+        hasBelow = true;
       }
     };
     // Outside the outer wall, on the rim.
@@ -748,7 +753,14 @@ export function unitedFootprint(runtime: ManifoldToplevel, bodies: ReadonlyArray
 export function outlineFromLoops(loops: readonly OutlineLoop[]): { profile: SketchProfile; x: number; z: number } | null {
   const rings = loops
     .filter((loop) => loop.closed)
-    .map((loop) => loop.points.filter((point, index, all) => index === 0 || Math.hypot(point.u - all[index - 1].u, point.v - all[index - 1].v) >= MIN_POINT_GAP))
+    .map((loop) => {
+      const kept: Array<{ u: number; v: number }> = [];
+      for (const point of loop.points) {
+        const last = kept[kept.length - 1];
+        if (!last || Math.hypot(point.u - last.u, point.v - last.v) >= MIN_POINT_GAP) kept.push(point);
+      }
+      return kept;
+    })
     // The closing edge: the last point may lie on the first.
     .map((ring) => (ring.length > 1 && Math.hypot(ring[0].u - ring[ring.length - 1].u, ring[0].v - ring[ring.length - 1].v) < MIN_POINT_GAP ? ring.slice(0, -1) : ring))
     .filter((ring) => ring.length >= 3);

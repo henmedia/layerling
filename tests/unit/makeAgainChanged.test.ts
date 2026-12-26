@@ -12,7 +12,7 @@ const editor = readFileSync(fileURLToPath(new URL("../../apps/web/src/components
 function body(start: string) {
   const from = editor.indexOf(start);
   return editor
-    .slice(from, editor.indexOf("}, [commitShapes, selectedShape, selectedShapes.length]);", from))
+    .slice(from, from + editor.slice(from).search(/\}, \[(?:droppedUnderHistory, )?commitShapes, selectedShape, selectedShapes\.length\]\);/))
     .replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "")
     .replace(/\s+/g, " ")
     .trim();

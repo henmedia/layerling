@@ -235,8 +235,13 @@ function facetOfCurvedSurfaceByCorners(positions: Float64Array, region: readonly
   return false;
 }
 
-/** An angle as the editor shows it: to a tenth of a degree, without a trailing ".0". */
+/** An angle as the editor shows it: to a tenth of a degree, without a trailing ".0", or up to 3 decimals below 0.05°. */
 export function formatProtractorAngle(degrees: number) {
+  const abs = Math.abs(degrees);
+  if (abs >= 5e-4 && abs < 0.05) {
+    const digits = abs >= 0.01 ? 2 : 3;
+    return `${Number(degrees.toFixed(digits))}°`;
+  }
   return `${Number(degrees.toFixed(1))}°`;
 }
 

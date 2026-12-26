@@ -29,13 +29,13 @@ import type { SplitConnectorOptions } from "@/lib/splitConnectors";
 import { meshHollowPositions, type MeshHollowHow, type MeshHollowResult } from "@/lib/meshHollow";
 import { meshOffsetPositions, type MeshOffsetResult } from "@/lib/meshOffset";
 import type { SectionShellResult } from "@/lib/sectionShell";
-import { openWallPositions, type OpenWallResult, type ShellOpenWall } from "@/lib/shellOpenWall";
+import { openWallPositions, packOpenWallMesh, type OpenWallResult, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { simplifyTrianglePositions, type SimplifiedMesh, type SimplifyOptions } from "@/lib/meshSimplify";
 import { importedShapesFromObj, type ObjImportResult } from "@/lib/objImport";
 import { importedShapeFromStl, type MeshPlacement, type StlReadOptions } from "@/lib/stlImport";
 import { importedShapesFromStepFile, type StepFileImport } from "@/lib/stepFileImport";
 import type { StepExportResult } from "@/lib/stepExport";
-import { getManifoldRuntime } from "@/lib/editorMeshCore";
+import { getManifoldRuntime, meshForShape } from "@/lib/editorMeshCore";
 import type { SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { looseBricks, type LooseBricks } from "@/lib/surfaceTextureLooseBricks";
 import type { ShellEdges, ShellSide, WorkplaneShape } from "@/types/layerling";
@@ -800,10 +800,17 @@ export function meshHollowPositionsOffThread(shape: WorkplaneShape, wall: number
  * A hollowed body with Voronoi cells cut through its wall (openWallPositions in lib/shellOpenWall.ts, Discussion #1880),
  * off the page: a second or two for a few hundred cells.
  */
-export function openWallPositionsOffThread(outer: WorkplaneShape, hollowed: WorkplaneShape, settings: ShellOpenWall, wall: number, openSides: ShellSide[]): Promise<OpenWallResult> {
+export async function openWallPositionsOffThread(outer: WorkplaneShape, hollowed: WorkplaneShape, settings: ShellOpenWall, wall: number, openSides: ShellSide[]): Promise<OpenWallResult> {
+  if (containsText([hollowed])) return runFallback(() => openWallPositions(outer, hollowed, settings, wall, openSides));
+  // Only the outside of a hollowed text needs the page's fonts: mesh it on the page, then run the Voronoi boolean in the worker.
+  if (containsText([outer])) {
+    const outerMesh = await runFallback(async () => meshForShape(outer));
+    const onPage = () => openWallPositions(null, hollowed, settings, wall, openSides, undefined, outerMesh);
+    return runGeometryTask<OpenWallResult>("openWall", { outer: null, outerMesh: packOpenWallMesh(outerMesh), hollowed, settings, wall, openSides }, onPage, () => {
+      throw new Error(t("status.computeTimedOut"));
+    });
+  }
   const onPage = () => openWallPositions(outer, hollowed, settings, wall, openSides);
-  // The outside of a text hollowed is the text: it stays on the page, where the fonts are.
-  if (containsText([outer, hollowed])) return runFallback(onPage);
   return runGeometryTask<OpenWallResult>("openWall", { outer, hollowed, settings, wall, openSides }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   });

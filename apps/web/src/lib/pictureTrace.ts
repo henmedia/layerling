@@ -1,5 +1,5 @@
 import { pictureShapePart } from "@/lib/pictureIcon";
-import { fieldRings, ringArea, shapeField, shrinkRaster, softened, type RasterPart, type RasterPixels } from "@/lib/rasterTrace";
+import { fieldRings, pinchedApart, ringArea, shapeField, shrinkRaster, softened, type RasterPart, type RasterPixels } from "@/lib/rasterTrace";
 
 /*
  * Trace (Nachzeichnen): a picture - a silhouette, a logo, a word - becomes outlines a person goes on
@@ -263,7 +263,7 @@ export type PreparedPicture = {
   fields: Partial<Record<RasterPart, Float32Array>>;
   contours: Map<string, Contour[]>;
   /** The background's colour (the colour at the picture's edge) and each pixel's distance from it, 0 to 1, once asked for. */
-  background?: { colour: [number, number, number]; distance: Float32Array };
+  background?: { colour: [number, number, number]; distance: Float32Array; transparent?: boolean };
   areas: Map<string, Contour | null>;
   /** How much of each pixel the regions drawn by hand take in and cut away, 0 to 1, for the regions last asked for. */
   regionCover?: { key: string; add: Float32Array | null; cut: Float32Array | null };
@@ -317,7 +317,9 @@ export function defaultThreshold(picture: PreparedPicture, part: TracePart) {
 
 /** The threshold the object starts with when it is chosen: half way to where the picture's colours split from the background's, a little off it at least. */
 export function defaultObjectThreshold(picture: PreparedPicture) {
-  const { distance } = backgroundOf(picture);
+  const background = backgroundOf(picture);
+  if (background.transparent) return 0.5;
+  const { distance } = background;
   const histogram = new Float64Array(256);
   distance.forEach((value) => { histogram[Math.min(255, Math.round(value * 255))] += 1; });
   let total = 0;
@@ -376,12 +378,88 @@ const median = (values: number[]) => {
   return sorted.length ? sorted[Math.floor(sorted.length / 2)] : 255;
 };
 
+/** Whether most of the picture's edge is transparent: the object then stands on transparency, not on a colour. */
+function hasTransparentBorder(pixels: RasterPixels) {
+  const edge = borderPixels(pixels.width, pixels.height);
+  if (!edge.length) return false;
+  let transparent = 0;
+  for (const index of edge) if (pixels.data[index * 4 + 3] < 128) transparent += 1;
+  return transparent * 2 > edge.length;
+}
+
 /** Whether the picture's edge is mostly of one colour, a background to tell an object from. */
 function hasEvenBorder(pixels: RasterPixels) {
   const { colour } = backgroundColour(pixels);
   const edge = borderPixels(pixels.width, pixels.height);
   const even = edge.filter((index) => colourDistance(pixels.data, index, colour) < 0.1).length;
   return edge.length > 0 && even / edge.length > 0.6;
+}
+
+/**
+ * Whether a picture with a transparent border needs opacity-based object tracing instead of colour distance:
+ * only when the opaque rim bordering the transparent outside mixes background-coloured pixels (typically white)
+ * with non-background colours (e.g. a red+white sticker where colour distance erodes the white part), or when
+ * nothing opaque differs from the fallback background colour at all (e.g. an all-white shape on transparency).
+ * A coloured logo on an opaque white card with transparent margins has an all-white rim and a coloured interior,
+ * so it keeps colour distance and traces as the logo, as in 1.214.0.
+ */
+function useOpacityBackground(pixels: RasterPixels, colour: readonly [number, number, number]) {
+  if (!hasTransparentBorder(pixels)) return false;
+  const { width, height, data } = pixels;
+  const clearOutside = new Uint8Array(width * height);
+  const stack: number[] = [];
+  for (const index of borderPixels(width, height)) {
+    if (!clearOutside[index] && data[index * 4 + 3] < 128) {
+      clearOutside[index] = 1;
+      stack.push(index);
+    }
+  }
+  while (stack.length) {
+    const index = stack.pop()!;
+    const x = index % width;
+    const y = (index - x) / width;
+    if (x > 0 && !clearOutside[index - 1] && data[(index - 1) * 4 + 3] < 128) {
+      clearOutside[index - 1] = 1;
+      stack.push(index - 1);
+    }
+    if (x < width - 1 && !clearOutside[index + 1] && data[(index + 1) * 4 + 3] < 128) {
+      clearOutside[index + 1] = 1;
+      stack.push(index + 1);
+    }
+    if (y > 0 && !clearOutside[index - width] && data[(index - width) * 4 + 3] < 128) {
+      clearOutside[index - width] = 1;
+      stack.push(index - width);
+    }
+    if (y < height - 1 && !clearOutside[index + width] && data[(index + width) * 4 + 3] < 128) {
+      clearOutside[index + width] = 1;
+      stack.push(index + width);
+    }
+  }
+  let rimTotal = 0;
+  let rimMatchesBg = 0;
+  let opaqueDiffers = 0;
+  for (let y = 0; y < height; y += 1) {
+    const row = y * width;
+    for (let x = 0; x < width; x += 1) {
+      const index = row + x;
+      const offset = index * 4;
+      if (data[offset + 3] < 128) continue;
+      const apart = Math.hypot(data[offset] - colour[0], data[offset + 1] - colour[1], data[offset + 2] - colour[2]) / MAX_COLOUR_DISTANCE;
+      if (apart >= 0.05) opaqueDiffers += 1;
+      const onRim =
+        (x > 0 && clearOutside[index - 1]) ||
+        (x < width - 1 && clearOutside[index + 1]) ||
+        (y > 0 && clearOutside[index - width]) ||
+        (y < height - 1 && clearOutside[index + width]);
+      if (!onRim) continue;
+      rimTotal += 1;
+      if (apart < 0.1) rimMatchesBg += 1;
+    }
+  }
+  if (rimTotal === 0) return false;
+  const rimDiffersBg = rimTotal - rimMatchesBg;
+  if (rimMatchesBg / rimTotal >= 0.05 && rimDiffersBg / rimTotal >= 0.05) return true;
+  return opaqueDiffers < 4;
 }
 
 /** How far a pixel's colour lies from a colour, 0 to 1; a see-through pixel lies on the background. */
@@ -404,9 +482,16 @@ function backgroundOf(picture: PreparedPicture) {
   if (picture.background) return picture.background;
   const { width, height, data } = picture.pixels;
   const { colour } = backgroundColour(picture.pixels);
+  const transparent = useOpacityBackground(picture.pixels, colour);
   const distance = new Float32Array(width * height);
-  for (let index = 0; index < width * height; index += 1) distance[index] = colourDistance(data, index, colour);
-  picture.background = { colour, distance };
+  if (transparent) {
+    // On a transparent ground where background-coloured parts of the object touch transparency,
+    // opacity separates the object from the background so those opaque parts stay.
+    for (let index = 0; index < width * height; index += 1) distance[index] = data[index * 4 + 3] / 255;
+  } else {
+    for (let index = 0; index < width * height; index += 1) distance[index] = colourDistance(data, index, colour);
+  }
+  picture.background = { colour, distance, transparent };
   return picture.background;
 }
 
@@ -467,12 +552,66 @@ export function defaultSpeck(picture: PreparedPicture) {
   return Math.max(4, width * height * 2e-5) * picture.scaleX * picture.scaleY;
 }
 
+type RingRows = { minY: number; maxY: number; step: number; count: number; start: Int32Array; edges: Int32Array };
+
+const rowAt = (y: number, minY: number, step: number, count: number) => Math.min(count - 1, Math.max(0, Math.floor((y - minY) / step)));
+
+/** Horizontal row index of a long ring's non-horizontal edges, giving the exact same answer as `inside` in O(1) average per query. */
+function ringRowsOf(ring: readonly TracePoint[], minY: number, maxY: number): RingRows | null {
+  const height = maxY - minY;
+  if (ring.length < 64 || !(height > 0) || !Number.isFinite(height)) return null;
+  let count = Math.min(2048, ring.length >> 1);
+  let step: number;
+  let start: Int32Array;
+  for (;;) {
+    step = height / count;
+    if (!(step > 0)) return null;
+    start = new Int32Array(count + 2);
+    let total = 0;
+    for (let i = 0, prev = ring.length - 1; i < ring.length; prev = i, i += 1) {
+      const ya = ring[i].y;
+      const yb = ring[prev].y;
+      if (ya === yb) continue;
+      const from = rowAt(Math.min(ya, yb), minY, step, count);
+      const to = rowAt(Math.max(ya, yb), minY, step, count);
+      for (let row = from; row <= to; row += 1) start[row + 2] += 1;
+      total += to - from + 1;
+    }
+    if (count === 1 || total <= ring.length * 4 + 64) break;
+    count >>= 1;
+  }
+  for (let row = 2; row < start.length; row += 1) start[row] += start[row - 1];
+  const edges = new Int32Array(start[count + 1]);
+  for (let i = 0, prev = ring.length - 1; i < ring.length; prev = i, i += 1) {
+    const ya = ring[i].y;
+    const yb = ring[prev].y;
+    if (ya === yb) continue;
+    const from = rowAt(Math.min(ya, yb), minY, step, count);
+    const to = rowAt(Math.max(ya, yb), minY, step, count);
+    for (let row = from; row <= to; row += 1) edges[start[row + 1]++] = i;
+  }
+  return { minY, maxY, step, count, start, edges };
+}
+
+function insideRingRows(point: TracePoint, ring: readonly TracePoint[], rows: RingRows) {
+  if (!(point.y >= rows.minY && point.y <= rows.maxY)) return false;
+  const row = rowAt(point.y, rows.minY, rows.step, rows.count);
+  let hit = false;
+  for (let k = rows.start[row], end = rows.start[row + 1]; k < end; k += 1) {
+    const index = rows.edges[k];
+    const a = ring[index];
+    const b = ring[index === 0 ? ring.length - 1 : index - 1];
+    if ((a.y > point.y) !== (b.y > point.y) && point.x < ((b.x - a.x) * (point.y - a.y)) / (b.y - a.y) + a.x) hit = !hit;
+  }
+  return hit;
+}
+
 /**
  * Closed lines as contours, walked in even steps: how deeply each lies inside the others decides what it
  * is (`source`), and its key names it by where it lies, so a hole keeps its key while the threshold moves
  * it a little. `offset` is added to the depth (the object's holes lie in it).
  */
-function contoursFromRings(rings: TracePoint[][], sourceAt: (depth: number) => TraceSource, offset = 0): Contour[] {
+function contoursFromRings(rings: TracePoint[][], sourceAt: (depth: number) => TraceSource, offset = 0, split?: readonly boolean[]): Contour[] {
   const areas = rings.map((ring) => ringArea(ring));
   const boxes = rings.map((ring) => {
     let minX = Number.POSITIVE_INFINITY;
@@ -487,26 +626,40 @@ function contoursFromRings(rings: TracePoint[][], sourceAt: (depth: number) => T
     });
     return { minX, minY, maxX, maxY };
   });
+  // Build row indices lazily for large rings tested multiple times (e.g. a large outer contour enclosing many islands/holes).
+  const rowIndices = new Array<RingRows | null | undefined>(rings.length);
+  const queryCounts = new Int32Array(rings.length);
   const keys = new Set<string>();
   return rings.map((ring, index): Contour => {
-    // How many larger outlines this one lies in: even for an outline, odd for a hole.
-    const probe = ring[0];
-    let depth = 0;
-    rings.forEach((other, otherIndex) => {
-      if (otherIndex === index || areas[otherIndex] <= areas[index]) return;
-      const box = boxes[otherIndex];
-      if (probe.x < box.minX || probe.x > box.maxX || probe.y < box.minY || probe.y > box.maxY) return;
-      if (inside(probe, other)) depth += 1;
-    });
     const box = boxes[index];
     const centre = { x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 };
+    const inner = innerPoint(ring, centre);
+    // How many larger outlines this one lies in: even for an outline, odd for a hole.
+    // Split rings start at their pinch corner, which lies on another piece's outline, so probe strictly inside.
+    const probe = split?.[index] ? inner : ring[0];
+    let depth = 0;
+    for (let otherIndex = 0; otherIndex < rings.length; otherIndex += 1) {
+      if (otherIndex === index || areas[otherIndex] <= areas[index]) continue;
+      const otherBox = boxes[otherIndex];
+      if (probe.x < otherBox.minX || probe.x > otherBox.maxX || probe.y < otherBox.minY || probe.y > otherBox.maxY) continue;
+      const other = rings[otherIndex];
+      let rows = rowIndices[otherIndex];
+      if (rows === undefined && other.length >= 64) {
+        queryCounts[otherIndex] += 1;
+        if (queryCounts[otherIndex] >= 2) {
+          rows = ringRowsOf(other, otherBox.minY, otherBox.maxY);
+          rowIndices[otherIndex] = rows;
+        }
+      }
+      if (rows ? insideRingRows(probe, other, rows) : inside(probe, other)) depth += 1;
+    }
     const source = sourceAt(depth);
     let key = `${source === "hole" ? "h" : "o"}:${Math.round(centre.x / 6)}:${Math.round(centre.y / 6)}`;
     for (let count = 2; keys.has(key); count += 1) key = `${key.split("#")[0]}#${count}`;
     keys.add(key);
     // Steps of a pixel, but at least 16 round a small outline.
     const step = Math.min(1, perimeter(ring) / 16);
-    return { samples: resampled(ring, step), area: areas[index], depth: depth + offset, key, source, centre, inner: innerPoint(ring, centre) };
+    return { samples: resampled(ring, step), area: areas[index], depth: depth + offset, key, source, centre, inner };
   });
 }
 
@@ -611,6 +764,23 @@ function madeByCut(contour: Contour, cover: Float32Array | null, picture: Prepar
   return x >= 0 && y >= 0 && x < picture.pixels.width && y < picture.pixels.height && cover[y * picture.pixels.width + x] > 0.5;
 }
 
+/** Marching-squares rings split at any pinched corners, with zero-area degenerate stubs (such as 1px stems) dropped. */
+function simpleFieldRings(field: Float32Array, width: number, height: number, threshold: number): { rings: TracePoint[][]; split: boolean[] } {
+  const rings: TracePoint[][] = [];
+  const split: boolean[] = [];
+  for (const raw of fieldRings(field, width, height, threshold)) {
+    const pieces = pinchedApart(raw);
+    const fromSplit = pieces.length > 1;
+    for (const piece of pieces) {
+      if (piece.length >= 3 && ringArea(piece) > 1e-9) {
+        rings.push(piece);
+        split.push(fromSplit);
+      }
+    }
+  }
+  return { rings, split };
+}
+
 /**
  * The outlines for a part and a threshold, with the regions drawn by hand taken in and cut away; for the
  * object, its outlines and, apart, its holes. A hole a cut makes inside the shape is the cut's, not one
@@ -632,16 +802,19 @@ function contoursFor(picture: PreparedPicture, part: TracePart, threshold: numbe
   if (part === "object") {
     const fields = objectFields(picture, level, cover, covers.add);
     // Only a cut makes a hole in the object's own field.
-    outlines = contoursFromRings(fieldRings(fields.object, width + 2, height + 2, 0.5).filter((ring) => ring.length >= 3), (depth) => (depth % 2 === 1 ? "cut" : "outline"))
+    const objectRings = simpleFieldRings(fields.object, width + 2, height + 2, 0.5);
+    outlines = contoursFromRings(objectRings.rings, (depth) => (depth % 2 === 1 ? "cut" : "outline"), 0, objectRings.split)
       .map((contour) => (contour.source === "cut" ? { ...contour, key: `c:${contour.key.slice(2)}` } : contour));
     // The holes' own lines: an outline round a patch of background, or (inside it) round an island of the object again.
-    holes = contoursFromRings(fieldRings(fields.holes, width + 2, height + 2, 0.5).filter((ring) => ring.length >= 3), (depth) => (depth % 2 === 0 ? "hole" : "outline"), 1);
+    const holeRings = simpleFieldRings(fields.holes, width + 2, height + 2, 0.5);
+    holes = contoursFromRings(holeRings.rings, (depth) => (depth % 2 === 0 ? "hole" : "outline"), 1, holeRings.split);
   } else {
     // The lasso's shape is what it took in, and nothing of the picture's own.
     const plain = part === "lasso" ? new Float32Array((width + 2) * (height + 2)) : picture.fields[part] ?? (picture.fields[part] = shapeField(picture.pixels, part));
     const taken = covers.add ? addedField(plain, covers.add, width, height, level) : plain;
     const field = cover ? cutField(taken, cover, width, height) : taken;
-    const all = contoursFromRings(fieldRings(field, width + 2, height + 2, level).filter((ring) => ring.length >= 3), (depth) => (depth % 2 === 1 ? "hole" : "outline")).map(asCut);
+    const fieldResult = simpleFieldRings(field, width + 2, height + 2, level);
+    const all = contoursFromRings(fieldResult.rings, (depth) => (depth % 2 === 1 ? "hole" : "outline"), 0, fieldResult.split).map(asCut);
     outlines = all.filter((contour) => contour.depth === 0 || contour.source === "cut");
     holes = all.filter((contour) => contour.depth > 0 && contour.source !== "cut");
   }
@@ -786,20 +959,25 @@ function keptContours(picture: PreparedPicture, settings: Omit<PictureTraceSetti
     ...areas,
   ];
   const lines = new Set(settings.lines ?? []);
-  // An island's hole: the smallest one a level up that it lies in.
-  const holeOf = (island: Contour) => candidates
-    .filter((hole) => hole.source !== "outline" && hole.depth === island.depth - 1 && hole.area > island.area && inside(island.inner, hole.samples))
+  // A nested contour's direct container: the smallest candidate one level up that encloses it.
+  const parentOf = (contour: Contour) => candidates
+    .filter((other) => other.depth === contour.depth - 1 && other.area > contour.area && inside(contour.inner, other.samples))
     .sort((a, b) => a.area - b.area)[0];
-  const kept: Contour[] = [];
-  for (const contour of candidates) {
-    if (removed.has(contour.key)) continue;
-    if (contour.source === "outline" && contour.depth >= 2) {
-      const hole = holeOf(contour);
-      if (hole && removed.has(hole.key)) continue;
-      if (hole && lines.has(hole.key)) lines.add(contour.key);
+  // Propagate removal and construction-line marks down through nested holes and islands (depth >= 2) in depth order.
+  const dropped = new Set(removed);
+  const byDepth = [...candidates].sort((a, b) => a.depth - b.depth);
+  for (const contour of byDepth) {
+    if (dropped.has(contour.key)) continue;
+    if (contour.depth >= 2) {
+      const parent = parentOf(contour);
+      if (parent && dropped.has(parent.key)) {
+        dropped.add(contour.key);
+        continue;
+      }
+      if (parent && lines.has(parent.key)) lines.add(contour.key);
     }
-    kept.push(contour);
   }
+  const kept = candidates.filter((contour) => !dropped.has(contour.key));
   return { contours: kept, rejected, lines };
 }
 

@@ -343,12 +343,26 @@ export function buildSupportRib(runtime: ManifoldToplevel, face: SupportRibFace,
     while (layerBottom(first) < footThickness - 1e-6 || layerBottom(first) < face.low - 1e-6) first += 1;
     const top = Math.min(slopeTop, face.high);
     const pieces = [ribInScene];
+    // The rib's back boundary at height y: `back` along the vertical rear wall, then curving inward along the rounded top.
+    const backAt = (y: number) => {
+      for (let k = 1; k + 1 < profile.length; k += 1) {
+        const [s0, y0] = profile[k];
+        const [s1, y1] = profile[k + 1];
+        if (y1 < y0) break;
+        if (y <= y1 + 1e-9) {
+          return y1 > y0 ? s0 + ((s1 - s0) * (y - y0)) / (y1 - y0) : Math.min(s0, s1);
+        }
+      }
+      return back;
+    };
     for (let index = first; layerBottom(index) + settings.layerHeight <= top + 1e-6; index += every) {
       const bottom = layerBottom(index);
       const start = faceAt(bottom) - BRIDGE_INTO_PART / sine;
       // The slope backs away from the part going up (layerHeight * cot(angle) per layer, 1.3 mm at 15 deg and 0.35 mm
-      // layers), so the bar reaches into the rib measured at the layer's top, where the rib starts furthest out.
-      const end = offAt(bottom + settings.layerHeight) + BRIDGE_INTO_RIB;
+      // layers), so the bar reaches into the rib measured at the layer's top, where the rib starts furthest out,
+      // without protruding past the rib's back edge.
+      const end = Math.min(backAt(bottom + settings.layerHeight), offAt(bottom + settings.layerHeight) + BRIDGE_INTO_RIB);
+      if (end <= start + 1e-4) continue;
       let bar = keep(keep(Manifold.cube([end - start, settings.layerHeight, bridgeWidth])).translate([start, bottom, -bridgeWidth / 2]));
       if (settings.bridgeGap > 0) bar = keep(bar.trimByPlane([sine, -cosine, 0], sine * settings.bridgeGap - cosine * py));
       bar = keep(bar.transform(toWorld));
@@ -390,13 +404,18 @@ const SUPPORT_RIB_SETTINGS_KEY = "layerling.supportRib";
  * height always from the face again; the nozzle, without any, from the print check's.
  */
 export function readSupportRibSettings(fallbackNozzle?: number): SupportRibSettings {
+  const base = { ...DEFAULT_SUPPORT_RIB, ...(finite(fallbackNozzle) ? { nozzle: fallbackNozzle } : {}) };
   try {
     const stored: unknown = JSON.parse(window.localStorage.getItem(SUPPORT_RIB_SETTINGS_KEY) ?? "null");
-    if (stored && typeof stored === "object") return normalizeSupportRib({ ...(stored as Partial<SupportRibSettings>), height: null });
+    if (stored && typeof stored === "object" && !Array.isArray(stored)) {
+      const record = stored as Partial<SupportRibSettings>;
+      const hasNozzle = finite(record.nozzle) && record.nozzle > 0;
+      return normalizeSupportRib({ ...base, ...record, ...(hasNozzle ? {} : { nozzle: base.nozzle }), height: null });
+    }
   } catch {
     // Blocked or broken storage: the defaults.
   }
-  return normalizeSupportRib({ ...DEFAULT_SUPPORT_RIB, ...(finite(fallbackNozzle) ? { nozzle: fallbackNozzle } : {}) });
+  return normalizeSupportRib(base);
 }
 
 export function writeSupportRibSettings(settings: SupportRibSettings) {
