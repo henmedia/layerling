@@ -63,6 +63,7 @@ export function writeDesignStorageValues(before: Map<string, string | null>, { w
 }
 
 /** Designs deleted in this tab: their unmounting viewport must not re-write localStorage after cleanup. */
+const MAX_SUPPRESSED_DESIGN_VIEWS = 512;
 const suppressedDesignViews = new Set<string>();
 
 export function isDesignViewSuppressed(projectId: string | null | undefined): boolean {
@@ -72,7 +73,12 @@ export function isDesignViewSuppressed(projectId: string | null | undefined): bo
 /** Removes what the browser kept beside these designs. Storage that cannot be reached is left as it is. */
 export function removeDesignStorage(projectIds: readonly string[], storage?: Pick<Storage, "removeItem"> | null) {
   for (const projectId of projectIds) {
-    if (projectId) suppressedDesignViews.add(projectId);
+    if (!projectId) continue;
+    suppressedDesignViews.delete(projectId);
+    suppressedDesignViews.add(projectId);
+    while (suppressedDesignViews.size > MAX_SUPPRESSED_DESIGN_VIEWS) {
+      suppressedDesignViews.delete(suppressedDesignViews.values().next().value!);
+    }
   }
   let target = storage;
   if (target === undefined) {

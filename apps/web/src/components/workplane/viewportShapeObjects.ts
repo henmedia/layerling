@@ -132,7 +132,8 @@ import { fastCalmEdgesGeometry, fastEdgesGeometry } from "@/lib/fastEdgesGeometr
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { buildImportedMeshGeometry, computeImportedBoundsTree, IMPORTED_MESH_BVH_OPTIONS, putGeometryOnBase, takePreparedImportedMeshGeometry } from "@/lib/importedMeshDisplay";
-import { RENDER_LAYER_HELPERS, sharedOverlayLineMaterial, sharedShapeGeometryCache, sharedEdgesGeometryCache, sharedShapeMaterialCache, type ShapeRenderRecord, type ThreeState, quaternionForShape, shapeCenter, measuredShapeExtent, measuredShapesExtent, projectShapeExtent, setObjectRenderLayer, freezeStaticObjectMatrices, trimSharedShapeGeometryCache, releaseSharedShapeGeometry, trimSharedShapeMaterialCache, releaseSharedShapeMaterials, disposeMaterialResource, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
+import { RENDER_LAYER_HELPERS, sharedOverlayLineMaterial, sharedShapeGeometryCache, sharedEdgesGeometryCache, sharedShapeMaterialCache, sharedLineMaterialCache, retainSharedLineMaterial, trimSharedLineMaterialCache, type ShapeRenderRecord, type ThreeState, quaternionForShape, shapeCenter, measuredShapeExtent, measuredShapesExtent, projectShapeExtent, setObjectRenderLayer, freezeStaticObjectMatrices, trimSharedShapeGeometryCache, releaseSharedShapeGeometry, trimSharedShapeMaterialCache, releaseSharedShapeMaterials, disposeMaterialResource, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
+import { registerSessionCacheCleanup } from "@/lib/sessionCacheRelease";
 
 export const MIN_SHAPE_SIZE = 0.01;
 export const RENDER_LAYER_MODIFIERS = 3;
@@ -341,7 +342,7 @@ export const overhangUniforms = {
   uOverhangPlateY: { value: OVERHANG_PLATE_TOLERANCE },
   uOverhangColor: { value: new THREE.Color("#e8322a") },
 };
-export const sharedLineMaterialCache = new Map<string, THREE.LineBasicMaterial>();
+export { sharedLineMaterialCache };
 export const shapeResourceIds = new WeakMap<object, number>();
 export let nextShapeResourceId = 1;
 export const imageTextureLoader = new THREE.TextureLoader();
@@ -1080,8 +1081,12 @@ export function nestedSignatures(children: WorkplaneShape[] | undefined, own: (c
 const PART_KEY_SKIPPED_FIELDS = new Set(["pinnedSizes", "pinnedSelections"]);
 /** Texts longer than this go into a parts key by their fingerprint, not in full. */
 const PART_KEY_LONG_TEXT = 4096;
+const MAX_PARTS_RESOURCE_KEYS = 2048;
 const partsResourceKeys = new WeakMap<object, number>();
 const partsResourceKeysByContent = new Map<number, number>();
+registerSessionCacheCleanup(() => {
+  partsResourceKeysByContent.clear();
+});
 
 /** A 53-bit hash of a text (cyrb53): two different lists of parts all but never share one. */
 function contentHash(text: string) {
@@ -1118,9 +1123,15 @@ export function partsResourceKey(parts: readonly WorkplaneShape[] | null | undef
   // Kept by a hash, so a long list of parts is not held on to after it has gone.
   const hash = contentHash(content);
   let id = partsResourceKeysByContent.get(hash);
-  if (!id) {
+  if (id) {
+    partsResourceKeysByContent.delete(hash);
+    partsResourceKeysByContent.set(hash, id);
+  } else {
     id = shapeResourceId({});
     partsResourceKeysByContent.set(hash, id);
+    while (partsResourceKeysByContent.size > MAX_PARTS_RESOURCE_KEYS) {
+      partsResourceKeysByContent.delete(partsResourceKeysByContent.keys().next().value!);
+    }
   }
   partsResourceKeys.set(parts, id);
   return id;
@@ -3969,10 +3980,16 @@ export function retainSharedShapeMaterials(mesh: THREE.Mesh, materials: THREE.Ma
 export function sharedLineMaterial(color: string, opacity: number, depthWrite = true) {
   const key = `${color}|${opacity}|${depthWrite}`;
   const cached = sharedLineMaterialCache.get(key);
-  if (cached) return cached;
+  if (cached) {
+    sharedLineMaterialCache.delete(key);
+    sharedLineMaterialCache.set(key, cached);
+    return cached;
+  }
   const material = new THREE.LineBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite });
   material.userData.cached = true;
+  material.userData.sharedLineMaterialKey = key;
   sharedLineMaterialCache.set(key, material);
+  trimSharedLineMaterialCache(key);
   return material;
 }
 
@@ -5342,7 +5359,9 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
         : !selectedOutline && allEdgeLines
           ? calmEdgesGeometry(shape, edgeSource)
           : getEdgesGeometry(shape, edgeSource, selectedOutline ? selectedThreshold : twisted ? 25 : complexEdges ? 14 : 25);
-      const edges = new THREE.LineSegments(edgesGeometry, sharedLineMaterial(edgeColor, edgeOpacity));
+      const lineMaterial = sharedLineMaterial(edgeColor, edgeOpacity);
+      const edges = new THREE.LineSegments(edgesGeometry, lineMaterial);
+      retainSharedLineMaterial(edges, lineMaterial);
       if (selectedOutline) edges.renderOrder = 2;
       edges.userData.complexEdge = complexEdges;
       edges.userData.shapeDecoration = true;
@@ -5367,6 +5386,7 @@ export function addCadDisplayEdges(group: THREE.Group, shape: WorkplaneShape, co
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
     const line = new THREE.Line(geometry, material);
+    retainSharedLineMaterial(line, material);
     line.position.y -= shape.height / 2;
     line.renderOrder = 1003;
     line.userData.complexEdge = true;

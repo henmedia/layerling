@@ -430,6 +430,7 @@ import { pattiesMotifFromSvg } from "@/lib/pattiesMotif";
 import { dropVases, finishVases, forgetVases, useVaseSteps, vaseBeingDragged } from "@/lib/vaseDraft";
 import { useVasesSettledFirst } from "@/lib/vaseSettling";
 import { releaseIdleVaseWorker, sceneWithVaseAccessories, vaseAccessoryKindName, vaseAccessoryName, vaseShapePatch } from "@/lib/vaseShape";
+import { clearRegisteredSessionCaches } from "@/lib/sessionCacheRelease";
 import { moveFrame, movesAlongShapeAxes, screenAlignedNudge } from "@/lib/keyboardNudge";
 import { LAYERLING_MCP_HEARTBEAT_MS, LAYERLING_MCP_POLL_RETRY_MS, LAYERLING_MCP_ROUTE, mcpCheckEnum, mcpCheckFiniteNumbers, mcpCheckPositiveNumbers, mcpEdgeTreatmentUnchanged, mcpExplicitIds, mcpLiveProjectSaveFields, mcpResolveObjectIds, mcpResolveTargetShape, mcpShapeParams, mcpValidateCheckLayersParams, mcpValidateMakeLidParams, type LayerlingMcpCommand, type LayerlingMcpSceneSummary, type LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
 import { EXACT_MESH_FAILED_MESSAGE, EXACT_MESH_TIME_MESSAGE, exactMeshFreeformShare } from "@/lib/cadMeshExactMessages";
@@ -5243,6 +5244,7 @@ export function LayerlingEditor({
     // The painted meshes too: up to 16 whole meshes of a large painted body (Antigravity round 40, point 9).
     clearPaintedMeshCache();
     clearDecodedImagePlates();
+    clearRegisteredSessionCaches();
     clearPendingHistoryMeshRelief();
     releaseIdleGeometryWorker();
     releaseIdleSketchCadWorker();

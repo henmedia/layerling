@@ -93,15 +93,23 @@ async function withStore<T>(mode: IDBTransactionMode, work: (store: IDBObjectSto
  * asked for. A newer save only asked for drops nothing: when the page is left several come right after each other, and
  * the last may never get to it. None waits for another, for the same reason.
  */
+const MAX_TRACKED_DRAFT_DESIGNS = 256;
 const carriedOut = new Map<string, number>();
 const newestDeletion = new Map<string, number>();
 let writes = 0;
+
+function trackDesignWrite(map: Map<string, number>, id: string, seq: number) {
+  map.delete(id);
+  map.set(id, seq);
+  while (map.size > MAX_TRACKED_DRAFT_DESIGNS) map.delete(map.keys().next().value!);
+}
+
 function writeForDesign(id: string, kind: "save" | "delete", work: (store: IDBObjectStore) => void) {
   const own = ++writes;
-  if (kind === "delete") newestDeletion.set(id, own);
+  if (kind === "delete") trackDesignWrite(newestDeletion, id, own);
   return withStore("readwrite", (store) => {
     if (own < (carriedOut.get(id) ?? 0) || (kind === "save" && own < (newestDeletion.get(id) ?? 0))) return;
-    carriedOut.set(id, own);
+    trackDesignWrite(carriedOut, id, own);
     work(store);
   });
 }

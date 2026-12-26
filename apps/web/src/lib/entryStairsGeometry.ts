@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { ManifoldToplevel } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { freeManifold, loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 import { entryStairsLayout, type EntryStairsFields, type EntryStairsLayout } from "@/lib/entryStairs";
 
 /**
@@ -206,7 +207,13 @@ export function entryStairsPlacement(layout: EntryStairsLayout, shape: Sized) {
 }
 
 const STAIRS_JOINED_CACHE_SIZE = 24;
-const stairsJoinedCache = new WeakMap<ManifoldToplevel, Map<string, Float32Array | null>>();
+const STAIRS_JOINED_CACHE_BYTES = 96 * 1024 * 1024;
+let stairsJoinedCache = new WeakMap<ManifoldToplevel, Map<string, Float32Array | null>>();
+
+export function clearEntryStairsCache() {
+  stairsJoinedCache = new WeakMap();
+}
+registerSessionCacheCleanup(clearEntryStairsCache);
 
 function stairsCacheKey(layout: EntryStairsLayout) {
   return JSON.stringify(layout.settings);
@@ -242,7 +249,7 @@ export function entryStairsTriangles(shape: Sized): Float32Array {
     } else {
       cached = joined(runtime, stairsPieces(layout));
       byKey.set(key, cached);
-      while (byKey.size > STAIRS_JOINED_CACHE_SIZE) byKey.delete(byKey.keys().next().value!);
+      trimByteLru(byKey, STAIRS_JOINED_CACHE_SIZE, STAIRS_JOINED_CACHE_BYTES, (entry) => entry?.byteLength ?? 0);
     }
     base = cached ?? loose(stairsPieces(layout));
   } else {
