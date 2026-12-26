@@ -459,10 +459,21 @@ function first_characters(string $text, int $count): string
     return substr($text, 0, $count);
 }
 
+/**
+ * A name without the ending of a web page or a script in its middle: "Lid.html.lyl" is written as "Lid_html.lyl". Apache
+ * goes by every ending of a file, and where it knows the last one not (.lyl), it hands the file out as what the one
+ * before it says, or runs it. The guard of the folder stops that, but many servers never read it: see
+ * export_bytes_acceptable. A file that is there under such a name keeps it, opens, and is saved back without.
+ */
+function without_page_ending(string $stem): string
+{
+    return (string) preg_replace('/\.(?=(?:s?html?|ph(?:p[0-9]*|ps|tml?|t|ar))(?:\.|$))/iD', '_', $stem);
+}
+
 /** Saving always writes .lyl. */
 function safe_project_file_name(string $requested): string
 {
-    return project_stem($requested) . '.lyl';
+    return without_page_ending(project_stem($requested)) . '.lyl';
 }
 
 /**
@@ -605,6 +616,10 @@ function resolve_folder(string $root, string $requested, bool $mustExist = true,
     if ($resolved === false) {
         $resolved = realpath($candidate);
     }
+    // Windows drops dots at the end of a name, and realpath finds "Parts" for "Parts..", though not for "Parts.".
+    if (DIRECTORY_SEPARATOR !== '/' && $segments !== array_map('folder_name_on_disk', $segments)) {
+        $resolved = false;
+    }
     if ($resolved === false && $adding && DIRECTORY_SEPARATOR !== '/') {
         // handle_create_folder has made "Parts." as "Parts" here, and a restored backup goes on with the name it asked
         // for. Only what adds something finds it so: a delete or a rename must never reach a neighbour of another name.
@@ -616,6 +631,10 @@ function resolve_folder(string $root, string $requested, bool $mustExist = true,
     // realpath has followed every link by now, so this catches the ways out.
     if ($resolved !== $root && strpos($resolved, $root . DIRECTORY_SEPARATOR) !== 0) {
         fail('That folder is not allowed', 400);
+    }
+    // Windows gives ".users" a second, short name without the dot ("USERS~1"): realpath says what it is really called.
+    if (DIRECTORY_SEPARATOR !== '/' && strpos(substr($resolved, strlen($root)), DIRECTORY_SEPARATOR . '.') !== false) {
+        fail('That folder name is not allowed', 400);
     }
     return $resolved;
 }
@@ -2228,7 +2247,7 @@ function export_file_name(string $requested): ?string
     $stem = ltrim(js_trim($stem), '. ');
     // As in project_stem: the cut can fall right behind a blank.
     $stem = js_trim(first_characters($stem, 115));
-    return ($stem === '' ? 'Untitled export' : $stem) . '.' . $extension;
+    return ($stem === '' ? 'Untitled export' : without_page_ending($stem)) . '.' . $extension;
 }
 
 /**
@@ -2242,7 +2261,8 @@ function export_file_name(string $requested): ?string
  */
 function export_bytes_acceptable(string $extension, string $bytes): bool
 {
-    $head = ltrim(substr($bytes, 0, 4096), "\xEF\xBB\xBF \t\r\n\0");
+    // A browser that guesses the kind of a file skips a form feed as it skips a blank.
+    $head = ltrim(substr($bytes, 0, 4096), "\xEF\xBB\xBF \t\r\n\f\v\0");
     switch ($extension) {
         case 'png':
             return strncmp($bytes, "\x89PNG\r\n\x1a\n", 8) === 0;
@@ -2263,10 +2283,16 @@ function export_bytes_acceptable(string $extension, string $bytes): bool
 /** An SVG made only of shapes, text and their descriptions, with nothing in it that runs or loads. */
 function svg_is_plain_drawing(string $svg): bool
 {
-    if (strpos($svg, "\0") !== false || preg_match('//u', $svg) !== 1) {
+    // XML knows no control characters but tab and line ends. An escape character among them can change the letters after
+    // it, by the encoding the file names, so that a browser reads something else than what is checked here.
+    if (preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', $svg) !== 0 || preg_match('//u', $svg) !== 1) {
         return false;
     }
     if (preg_match('/<!DOCTYPE|<!ENTITY|<\?(?!xml[\s?])|javascript\s*+:|(?:^|[\s\/"\'>])on[a-z]++\s*+=|href\s*+=|url\s*+\(/iu', $svg) !== 0) {
+        return false;
+    }
+    // A name may hold any letter in XML ("<é:script>", "<gé:script>"), and the list below only reads those from A to Z.
+    if (preg_match('/<(?:[^A-Za-z_\/!? \t\r\n]|[A-Za-z_][\w:.\-]*+[^\w:.\-\/> \t\r\n])/', $svg) !== 0) {
         return false;
     }
     $allowed = ['svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'tspan', 'title', 'desc', 'metadata'];
