@@ -795,14 +795,18 @@ export function drawingToSvg(drawing: GeneratedDrawing): string {
 // Standard PDF Helvetica uses WinAnsi, with ASCII-only escaped literals so xref
 // offsets are byte-exact. SVG keeps the full Unicode title.
 const WIN_ANSI_EXTRAS: Record<string, number> = { "€": 128, "–": 150, "—": 151, "‘": 145, "’": 146, "“": 147, "”": 148 };
-const inWinAnsi = (c: string) => WIN_ANSI_EXTRAS[c] !== undefined || c.codePointAt(0)! <= 255;
+const inWinAnsi = (c: string) => {
+  const code = c.codePointAt(0)!;
+  return WIN_ANSI_EXTRAS[c] !== undefined || (code >= 32 && code <= 126) || (code >= 160 && code <= 255);
+};
 function pdfText(value: string) {
   return [...value].map((c) => {
     // Standard Helvetica lacks some Czech/Polish letters. Where they cannot be outlined, keep their base
     // letter readable in PDF rather than writing '?'; SVG retains the original Unicode.
     const printable = inWinAnsi(c) ? c : withoutAccents(c);
-    const code = WIN_ANSI_EXTRAS[printable] ?? printable.codePointAt(0)!;
-    if (code > 255 || code < 32) return "?";
+    const extra = WIN_ANSI_EXTRAS[printable];
+    const code = extra ?? printable.codePointAt(0)!;
+    if (code > 255 || code < 32 || (extra === undefined && code >= 127 && code <= 159)) return "?";
     if (code > 126) return `\\${code.toString(8).padStart(3, "0")}`;
     return /[()\\]/.test(printable) ? `\\${printable}` : printable;
   }).join("");

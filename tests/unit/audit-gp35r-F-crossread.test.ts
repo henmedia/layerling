@@ -115,4 +115,61 @@ describe("Audit gp35r-F cross-read regressions", () => {
     expect(out).not.toBeNull();
     expect(Number.isFinite(out!.width)).toBe(true);
   });
+
+  it("replaces missing combining marks and control chars with '?' instead of tofu boxes, while keeping zero-ink VS marks", () => {
+    const calls: string[] = [];
+    const paint: LinePainter = (text, size) => {
+      calls.push(text);
+      const chars = [...text];
+      const step = Math.round(size * 0.7), high = Math.round(size * 0.6);
+      const width = chars.length * step + 8, height = high + 8;
+      const alpha = new Uint8Array(width * height);
+      chars.forEach((c, i) => {
+        if (c === " " || c === "\ufe0e" || c === "\ufe0f") return;
+        const missing = "\u0378\u1b13\u1b36\u0080".includes(c);
+        const wide = Math.round(size * (missing ? 0.5 : 0.4));
+        for (let y = 0; y < high; y += 1) for (let x = 0; x < wide; x += 1) {
+          const inside = x >= 2 && x < wide - 2 && y >= 2 && y < high - 2;
+          if (!missing || !inside) alpha[(y + 4) * width + 4 + i * step + x] = 255;
+        }
+      });
+      return { width, height, alpha, originX: 4, baseline: 4 + high, advance: chars.length * step };
+    };
+    const outliner = drawingTextOutliner("de", paint)!;
+    expect(outliner.has("\u1b36")).toBe(false);
+    expect(outliner.has("\u0080")).toBe(false);
+    expect(outliner.has("\u0e49")).toBe(true);
+    expect(outliner.has("\ufe0e")).toBe(true);
+    outliner.outline("a\u1b36 \u1b36 x\u0080y");
+    expect(calls).toContain("a? ? x?y");
+    // Without canvas, C1 controls like U+0080 must not be emitted as WinAnsi \200 (€).
+    const pdf = bytesAsText(drawingToPdf(generateDrawing([box], "Part\u0080", undefined, {}, DAY)));
+    expect(pdf).toContain("(Part?) Tj");
+    expect(pdf).not.toContain("(Part\\200)");
+  });
+
+  it("replaces VS16 (\\uFE0F) with monochrome VS15 (\\uFE0E) when painting emoji on canvas", () => {
+    const drawn: string[] = [];
+    let calls = 0;
+    const canvas = {
+      width: 0, height: 0, lang: "",
+      getContext: () => ({
+        font: "", textAlign: "", textBaseline: "", direction: "", fillStyle: "",
+        fillRect: () => {},
+        fillText: (text: string) => { drawn.push(text); },
+        measureText: () => ({ width: 20, actualBoundingBoxLeft: 0, actualBoundingBoxRight: 20, actualBoundingBoxAscent: 10, actualBoundingBoxDescent: 2 }),
+        getImageData: (_x: number, _y: number, w: number, h: number) => {
+          calls += 1;
+          const data = new Uint8ClampedArray(w * h * 4);
+          if (calls === 1) for (let i = 0; i < w * h; i += 1) data[i * 4 + 3] = i % 16 < 8 ? 255 : 0;
+          return { data };
+        },
+      }),
+    };
+    withStubDocument(() => canvas, () => {
+      const paint = canvasLinePainter("de")!;
+      paint("\u26a0\ufe0f 1\ufe0f\u20e3", 48, false);
+      expect(drawn).toEqual(["\u26a0\ufe0e 1\ufe0e\u20e3"]);
+    });
+  });
 });

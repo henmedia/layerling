@@ -168,8 +168,8 @@ export function canvasLinePainter(language: string): LinePainter | null {
     ctx.fillStyle = "#000";
   };
   const layoutBox = (text: string, size: number, rightToLeft: boolean) => {
-    // An emoji is asked for in its black and white form: a coloured one would leave a filled disc.
-    const drawn = text.replace(/\p{Emoji_Presentation}(?!\ufe0f|\ufe0e)/gu, "$&\ufe0e");
+    // An emoji is asked for in its black and white form: a coloured one (including VS16) would leave a filled disc or square.
+    const drawn = text.replace(/\ufe0f/g, "\ufe0e").replace(/\p{Emoji_Presentation}(?!\ufe0e)/gu, "$&\ufe0e");
     prepare(size, rightToLeft);
     const box = ctx.measureText(drawn);
     const left = box.actualBoundingBoxLeft, right = box.actualBoundingBoxRight;
@@ -212,8 +212,9 @@ export function canvasLinePainter(language: string): LinePainter | null {
   return painter;
 }
 
-/** Marks, spaces and joining controls: never painted alone, so not looked for alone either. */
-const NOT_ALONE = /^[\p{M}\p{Z}\p{Cc}\p{Cf}]$/u;
+/** Spaces and joining/direction controls: never painted alone, so not looked for alone either. */
+const NOT_ALONE = /^[\p{Z}\p{Cf}]$/u;
+const COMBINING_MARK = /^\p{M}$/u;
 
 /** The outlines of a drawing in `language`, or null where nothing can paint them. */
 export function drawingTextOutliner(language: string, paint: LinePainter | null = canvasLinePainter(language)): DrawingTextOutliner | null {
@@ -228,7 +229,8 @@ export function drawingTextOutliner(language: string, paint: LinePainter | null 
     if (found === undefined) {
       missingBox ??= paint(UNASSIGNED, PROBE_SIZE, false);
       const painted = paint(char, PROBE_SIZE, false);
-      found = Boolean(painted && !(missingBox ? isMissingLetterBox(painted, missingBox) : !inkOf(painted)));
+      // Zero-ink combining marks (such as VS15/VS16) are valid; missing marks paint the device's missing-letter box.
+      found = Boolean(painted && (COMBINING_MARK.test(char) && !inkOf(painted) ? true : !(missingBox ? isMissingLetterBox(painted, missingBox) : !inkOf(painted))));
       known.set(char, found);
     }
     return found;
@@ -237,11 +239,13 @@ export function drawingTextOutliner(language: string, paint: LinePainter | null 
     let line = lines.get(text);
     if (line === undefined) {
       // A letter no font has is a question mark, as in the PDF's own fonts, not an empty box; its marks go with it,
-      // since a font without the letter has none for them either. An accented letter still has its plain one.
-      const shown = text.replace(/(\P{M})(\p{M}*)/gu, (whole, letter: string) => {
-        if (has(letter)) return whole;
-        const plain = withoutAccents(letter);
-        return plain && plain !== letter && [...plain].every(has) ? plain : "?";
+      // since a font without the letter has none for them either. Marks on a present letter (and standalone marks) are
+      // checked too so missing marks never draw empty boxes. An accented letter still has its plain one.
+      const shown = text.replace(/(\P{M})(\p{M}*)|(\p{M})/gu, (whole, letter: string | undefined, marks: string | undefined, loneMark: string | undefined) => {
+        if (loneMark !== undefined) return has(loneMark) ? loneMark : "?";
+        if (has(letter!)) return marks ? letter! + [...marks].map((mark) => (has(mark) ? mark : "?")).join("") : whole;
+        const plain = withoutAccents(letter!);
+        return plain && plain !== letter! && [...plain].every(has) ? plain : "?";
       });
       const measure = painterMeasure.get(paint);
       const box = measure ? measure(shown, PROBE_SIZE, rightToLeft) : paint(shown, PROBE_SIZE, rightToLeft);
