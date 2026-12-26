@@ -358,7 +358,7 @@ describe("the insert for the slots of the slotted profile (Discussion #3039)", (
     expect(makeShapeFromAsset(asset, undefined, { profileBarType: "insert", width: 16.1 })).toMatchObject({ width: 16.1, height: 4.6, profileBarWeb: 7.8 });
   });
 
-  it("changes its size with the clearance, on its own measures too; as a hole it is the slot whatever the clearance", () => {
+  it("changes its size with the clearance, on its own measures too; as a hole only the clearance changes", () => {
     for (const size of [20, 30, 40] as const) {
       expect({ ...insert(size), ...profileBarClearancePatch(insert(size), 0.45) }).toMatchObject(profileBarInsertPatch(size, 0.45));
     }
