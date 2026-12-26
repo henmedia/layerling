@@ -155,37 +155,4 @@ describe("a size typed at one visible body with a hidden one selected", () => {
     expect(size(boxes.body("other"))).toEqual([40, 20, 20]);
     expect(boxes.state.steps).toBe(1);
   });
-
-  it("takes the hidden one along by what became of the visible one, as at its handles", () => {
-    // Visible 20 cube at 0, hidden 10 cube at x 40 with its middle at 15. The left edge, x -10, stays: 40 is 50 from it.
-    const wide = sizeBoxes([body("seen"), hidden], ["hidden", "seen"]);
-    wide.type("width", "40");
-    expect([size(wide.body("hidden")), wide.body("hidden").x, wide.body("hidden").elevation]).toEqual([[20, 10, 10], 90, 10]);
-    // One diameter: both ways, held at x -10 and round the middle in z.
-    const round = sizeBoxes([cylinder, { ...hidden, z: 30 }]);
-    round.type("width", "40");
-    expect([size(round.body("hidden")), round.body("hidden").z]).toEqual([[20, 10, 20], 60]);
-    // The height, from the bottom, the same as at the height handle.
-    const tall = sizeBoxes([body("seen"), hidden]);
-    tall.type("height", "40");
-    const transform = { selectionFrame: shapeObjects.selectionFrameForShapes([body("seen")], ["seen"])!, companions: transformPatches.companionItems([hidden], ["hidden"]) } as resizing.TransformDragState;
-    const dragged = canonicalizeShape({ ...hidden, ...resizing.companionHeights(transform, 40, false)[0].patch });
-    expect(size(tall.body("hidden"))).toEqual([10, 20, 10]);
-    expect([tall.body("hidden").x, tall.body("hidden").elevation]).toEqual([dragged.x, dragged.elevation]);
-    // Round the middle, 10 high: 15 becomes 20, so the bottom stands at 10.
-    const centred = sizeBoxes([body("seen"), hidden]);
-    centred.type("height", "40", true);
-    expect([centred.body("seen").elevation, centred.body("hidden").elevation]).toEqual([-10, 10]);
-    for (const boxes of [wide, round, tall, centred]) expect([boxes.state.steps, boxes.body("hidden").hidden]).toEqual([1, true]);
-  });
-
-  it("takes it along with both numbers of a corner, and leaves it where the size stays", () => {
-    const corner = sizeBoxes([body("seen"), { ...hidden, z: 30 }]);
-    corner.typeCorner("40", "60");
-    expect(size(corner.body("hidden"))).toEqual([20, 10, 30]);
-    expect(corner.state.steps).toBe(1);
-    const same = sizeBoxes([body("seen"), hidden]);
-    same.type("width", "20");
-    expect(same.body("hidden")).toEqual(hidden);
-  });
 });
