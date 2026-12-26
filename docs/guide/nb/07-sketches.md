@@ -329,7 +329,7 @@ Knappen slår på strek idet den åpner vinduet, så haken er allerede satt; fje
 - En **åpen linje** blir en stripe, midtstilt på linjen. {{ui:sketch.strokeCap}} bestemmer hvordan endene ser ut: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (forlenget med halve bredden) eller {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} gjelder for begge: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} eller {{ui:sketch.strokeJoin.bevel}}.
 
-Skissen beholder den tegnede linjen. Åpner du den igjen, kan du fortsette å endre linje og strek; fjerner du avmerkingen, bygges området igjen. Kurver deles opp i korte rette stykker til dette.
+Skissen beholder den tegnede linjen. Åpner du den igjen, kan du fortsette å endre linje og strek; fjerner du avmerkingen, bygges området igjen. På et lukket omriss forblir kurver normalt ekte kurver; på en åpen linje, med skråskårne hjørner eller ved rotasjon deles de opp i korte rette stykker.
 
 Ved rotasjon er streken en tynn vegg: tegn veggen til en vase eller en kopp som **én åpen linje** til venstre for aksen, huk av for {{ui:sketch.stroke}} og angi bredden, så dreier rotasjonen det båndet. Det som når over aksen, kuttes av ved den.
 

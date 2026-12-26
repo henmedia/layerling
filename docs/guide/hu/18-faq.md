@@ -90,7 +90,7 @@ Bővebben: [Biztonsági mentés és továbbadás](chapter:files-and-saving#bizto
 
 ### Van letölthető alkalmazás?
 
-A layerling a böngészőből telepíthető: ekkor saját ikonja és ablaka van, és hálózat nélkül is elindul. Letölthető telepítőprogram nincs, és nem is lesz sem Windowshoz, macOS-hez, iOS-hez, iPadOS-hez, Linuxhoz, sem más rendszerhez: a böngészős változat már szinte minden platformon fut, minden rendszerhez minden frissítésnél újra kellene építeni egy változatot, ez pénzbe kerül, az Apple-eszközökre szánt alkalmazások pedig csak Apple-eszközön építhetők. Az ilyen változatok sem teljesítményben, sem biztonságban, sem másban nem hoznának előnyt, inkább az ellenkezőjét: többletterhet hoznának magukkal, mert mindegyiknek saját webszervert kellene mellékelnie. Az eredeti csak a layerling.com-on található. **Ne tölts le és ne futtass „layerling” telepítőt semmilyen rendszerhez semmilyen más oldalról:** nem a layerlingtől származik, és kártevőt tartalmazhat. A biztonság kedvéért a layerlinget mindig csak a layerling.com-ról szerezd be. Saját példány futtatásához Windowshoz gyors indítás, valamint Docker-image áll rendelkezésre.
+A layerling a böngészőből telepíthető: ekkor saját ikonja és ablaka van, és hálózat nélkül is elindul. Letölthető telepítőprogram nincs, és nem is lesz sem Windowshoz, macOS-hez, iOS-hez, iPadOS-hez, Linuxhoz, sem más rendszerhez: a böngészős változat már szinte minden platformon fut, minden rendszerhez minden frissítésnél újra kellene építeni egy változatot, ez pénzbe kerül, az Apple-eszközökre szánt alkalmazások pedig csak Apple-eszközön építhetők. Az ilyen változatok sem teljesítményben, sem biztonságban, sem másban nem hoznának előnyt, inkább az ellenkezőjét: többletterhet hoznának magukkal, mert mindegyiknek saját webszervert kellene mellékelnie. Az eredeti csak a layerling.com-on található. **Ne tölts le és ne futtass „layerling” telepítőt semmilyen rendszerhez semmilyen más oldalról:** nem a layerlingtől származik, és kártevőt tartalmazhat. A biztonság kedvéért a layerlinget mindig csak a layerling.com-ról szerezd be. Saját példány futtatásához Windowshoz és Machez is van gyors indítás, valamint Docker-image.
 
 Bővebben: [Telepítés alkalmazásként](chapter:offline-and-install#telepites-alkalmazaskent) és [Saját üzemeltetés](chapter:offline-and-install#sajat-uezemeltetes)
 
@@ -256,7 +256,7 @@ Bővebben: [Ha a layerling lassúnak tűnik](chapter:view-and-workplane#ha-a-lay
 
 ### A szerkesztő megáll vagy sokáig számol. Várjak, vagy töltsem újra?
 
-Először várj. A vágásokat, csoportokat és élmunkákat a háttérben számolja, és közben ez látható: {{ui:status.computing}}; a hosszú feladatok, például a kivájás, maguktól leállnak egy üzenettel, és semmit sem változtatnak. Ha a CAD-magot újra kellett indítani, az üzenet ezt közli, és nem kell újratölteni. Az újratöltés biztonságos, mert minden változtatás magától mentődik, egy kivétellel: amíg a piros figyelmeztetés látszik ({{ui:notice.designNotSavedTitle}}), előbb exportálj egy .lyl-t.
+Először várj. A vágásokat, csoportokat és élmunkákat a háttérben számolja, és közben ez látható: {{ui:status.computing}}; a hosszú feladatok, például a kiüregelés, maguktól leállnak egy üzenettel, és semmit sem változtatnak. Ha a CAD-magot újra kellett indítani, az üzenet ezt közli, és nem kell újratölteni. Az újratöltés biztonságos, mert minden változtatás magától mentődik, egy kivétellel: amíg a piros figyelmeztetés látszik ({{ui:notice.designNotSavedTitle}}), előbb exportálj egy .lyl-t.
 
 Bővebben: [Ha a layerling lassúnak tűnik](chapter:view-and-workplane#ha-a-layerling-lassunak-tunik)
 
@@ -314,7 +314,7 @@ Bővebben: [Lapok törlése](chapter:edges-and-hollowing#lapok-toerlese) és [La
 
 ### Hogyan kerekítem le egy doboz vagy lap sarkait?
 
-Új alkatrészhez a {{ui:shape.box}} helyett válaszd a {{ui:shape.roundedBox}} alakzatot a {{ui:library.section.basic}} közül. A tulajdonságai között a {{ui:prop.cornerFillet}}, vagy a modellen lévő pont, állítja be a négy függőleges sarok sugarát, és azok kerekek maradnak, ha megváltoztatod a méretet. A {{ui:prop.topBottomFillet}} a felső és alsó éleket is lekerekíti; lapos laphoz hagyd 0-n. Egy már meglévő testnél jelöld ki, kattints a {{ui:editor.tool.fillet}} gombra, majd a {{ui:edge.verticalEdges}} gombra, állítsd be a méretet, és kattints az {{ui:edge.apply}} gombra.
+Új alkatrészhez válaszd a {{ui:shape.roundedBox}} alakzatot a {{ui:library.section.basic}} közül, vagy egy {{ui:shape.box}} alakzatot, amely azzá válik, amint lekerekíted. A tulajdonságai között a {{ui:prop.cornerFillet}}, vagy a modellen lévő pont, állítja be a négy függőleges sarok sugarát, és azok kerekek maradnak, ha megváltoztatod a méretet. A {{ui:prop.topBottomFillet}} a felső és alsó éleket is lekerekíti; lapos laphoz hagyd 0-n. Egy már meglévő testnél jelöld ki, kattints a {{ui:editor.tool.fillet}} gombra, majd a {{ui:edge.verticalEdges}} gombra, állítsd be a méretet, és kattints az {{ui:edge.apply}} gombra.
 
 Bővebben: [Élek letörése és lekerekítése](chapter:edges-and-hollowing#elek-letoerese-es-lekerekitese)
 
@@ -432,7 +432,7 @@ Jelölj ki legalább három alkatrészt, nyomd meg az [[L]] billentyűt ({{ui:ed
 
 Bővebben: [Egyenlő közök](chapter:select-and-arrange#egyenlo-koezoek)
 
-### Hogyan készítsem a kivájt test alját vastagabbra, mint a falait?
+### Hogyan készítsem a kiüregelt test alját vastagabbra, mint a falait?
 
 A {{ui:editor.tool.hollow}} ablakában kapcsold be a {{ui:shell.floorOwn}} lehetőséget, és állítsd be az {{ui:shell.floorThickness}} értékét, például 4 mm-re 2 mm vastag falak alatt. Ha a test már üreges, jelöld ki, nyisd meg a {{ui:faceTool.title}} eszközt a {{ui:editor.section.mirrorPattern}} csoportban, kattints az alj belső oldalára, válaszd a {{ui:faceTool.direction.out}} lehetőséget, hagyd a {{ui:faceTool.inset}} értékét 0-n, a {{ui:faceTool.depth}} értékét pedig állítsd a többletvastagságra, például 2 mm-re egy 4 mm vastag aljhoz 2 mm vastag falak alatt. Ezután kattints a {{ui:faceTool.apply}} gombra. A külső méret változatlan marad.
 
@@ -446,7 +446,7 @@ Továbbiak: [Ismétlés: sor és kör](chapter:select-and-arrange#ismetles-sor-e
 
 ### Hogyan választhatom ki, hogy kettévágáskor melyik fél kapja a csapokat?
 
-A {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} és {{ui:split.connectors.dovetail}} kötéseknél a csapok, a perem vagy a csapnyelv mindig a vágósík nyila mögötti félre (a mínusz félre) kerülnek, a furatok, a mélyedés vagy a horony pedig arra a félre, amerre a nyíl mutat (a plusz félre). Kattints a {{ui:split.swapSides}} gombra a {{ui:split.title}} ablakban a sík 180°-os helybeni megfordításához — a két fél szerepet cserél anélkül, hogy a vágás elmozdulna. A fecskefark magától felcseréli őket annál a vágásnál, ahol a mínuszos félben több hornyának van hely, mint a pluszos félben, például egy, a vágás csak egyik oldalán megvastagított alkatrésznél; így minden vágás megtartja a nyelveit.
+A {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} és {{ui:split.connectors.snaps}} kötéseknél a dugók, a perem, a csapnyelv vagy az uszonyok mindig a vágósík nyila mögötti félre (a mínusz félre) kerülnek, a furatok, a mélyedés, a horony vagy a rés pedig arra a félre, amerre a nyíl mutat (a plusz félre). Kattints a {{ui:split.swapSides}} gombra a {{ui:split.title}} ablakban a sík 180°-os helybeni megfordításához — a két fél szerepet cserél anélkül, hogy a vágás elmozdulna. A fecskefark magától felcseréli őket annál a vágásnál, ahol a mínuszos félben több hornyának van hely, mint a pluszos félben, például egy, a vágás csak egyik oldalán megvastagított alkatrésznél; így minden vágás megtartja a nyelveit.
 
 Bővebben: [Kettévágás](chapter:solids-and-holes#kettevagas)
 
@@ -496,7 +496,7 @@ Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
 
 ### A 3MF-em a szeletelőben egy lapon nyílik meg. Hogyan kapok minden darabnak külön lapot?
 
-A layerling 3MF-je nem hordoz saját lapokat: a Bambu Studio és az OrcaSlicer a lapokat csak a projektbeállításokkal együtt olvassa be egy 3MF-ből, ezek viszont felülírnák a saját nyomtató-, filament- és folyamatprofilodat, ezért az export kihagyja őket. A fájl megnyitása után nyomd meg a szeletelőben az **Arrange** (A) gombot: a nyomtatótér nagy részét kitöltő darabok egyenként kerülnek egy lapra. Vagy válaszd exportáláskor a {{ui:export.plates}} alatt a {{ui:export.platesEach}} lehetőséget: kapsz egy ZIP-et lapónként egy 3MF-fel.
+A layerling 3MF-je nem hordoz saját lapokat: a Bambu Studio és az OrcaSlicer a lapokat csak a projektbeállításokkal együtt olvassa be egy 3MF-ből, ezek viszont felülírnák a saját nyomtató-, filament- és folyamatprofilodat, ezért az export kihagyja őket. A fájl megnyitása után nyomd meg a szeletelőben az **Arrange** (A) gombot: a nyomtatótér nagy részét kitöltő darabok egyenként kerülnek egy lapra. Vagy válaszd exportáláskor a {{ui:export.plates}} alatt a {{ui:export.platesEach}} lehetőséget: kapsz egy ZIP-et tárgyasztalonként egy 3MF-fel, vagy a(z) {{ui:export.saveToShared}} gombbal az egyes fájlokat a szervermappában.
 
 Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
 

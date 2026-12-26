@@ -90,7 +90,7 @@ Lagi: [Membuat sandaran dan memindahkan fail](chapter:files-and-saving#backing-u
 
 ### Adakah terdapat aplikasi untuk dimuat turun?
 
-layerling dipasang terus daripada pelayar: ia kemudiannya mempunyai ikon dan tetingkapnya sendiri serta boleh dimulakan tanpa rangkaian. Tiada pemasang untuk dimuat turun, dan tidak akan ada untuk Windows, macOS, iOS, iPadOS, Linux atau mana-mana sistem lain: versi pelayar sudah berjalan pada hampir semua platform, versi untuk setiap sistem perlu dibina semula pada setiap kemas kini dan melibatkan kos, manakala aplikasi untuk peranti Apple hanya boleh dibina pada perkakasan Apple. Versi sedemikian tidak membawa sebarang kelebihan dari segi prestasi, keselamatan atau apa-apa lagi; sebaliknya, ia hanya menambah beban kerana setiap satunya perlu menyertakan pelayan webnya sendiri. Versi asal hanya terdapat di layerling.com. **Jangan muat turun atau jalankan pemasang "layerling" untuk mana-mana sistem daripada mana-mana laman lain:** ia bukan daripada layerling dan mungkin mengandungi perisian hasad. Untuk langkah selamat, sentiasa dapatkan layerling hanya daripada layerling.com. Untuk menjalankan salinan anda sendiri, terdapat permulaan pantas untuk Windows dan imej Docker.
+layerling dipasang terus daripada pelayar: ia kemudiannya mempunyai ikon dan tetingkapnya sendiri serta boleh dimulakan tanpa rangkaian. Tiada pemasang untuk dimuat turun, dan tidak akan ada untuk Windows, macOS, iOS, iPadOS, Linux atau mana-mana sistem lain: versi pelayar sudah berjalan pada hampir semua platform, versi untuk setiap sistem perlu dibina semula pada setiap kemas kini dan melibatkan kos, manakala aplikasi untuk peranti Apple hanya boleh dibina pada perkakasan Apple. Versi sedemikian tidak membawa sebarang kelebihan dari segi prestasi, keselamatan atau apa-apa lagi; sebaliknya, ia hanya menambah beban kerana setiap satunya perlu menyertakan pelayan webnya sendiri. Versi asal hanya terdapat di layerling.com. **Jangan muat turun atau jalankan pemasang "layerling" untuk mana-mana sistem daripada mana-mana laman lain:** ia bukan daripada layerling dan mungkin mengandungi perisian hasad. Untuk langkah selamat, sentiasa dapatkan layerling hanya daripada layerling.com. Untuk menjalankan salinan anda sendiri, terdapat permulaan pantas untuk Windows, satu untuk Mac dan imej Docker.
 
 Lagi: [Memasang sebagai aplikasi](chapter:offline-and-install#installing-as-an-app) dan [Menjalankannya sendiri](chapter:offline-and-install#running-it-yourself)
 
@@ -314,7 +314,7 @@ Lagi: [Memadam muka](chapter:edges-and-hollowing#deleting-faces) dan [Menolak mu
 
 ### Bagaimanakah cara membulatkan bucu kotak atau plat?
 
-Untuk bahagian baharu, ambil {{ui:shape.roundedBox}} daripada {{ui:library.section.basic}} dan bukannya {{ui:shape.box}}. {{ui:prop.cornerFillet}} dalam sifatnya, atau titik pada model, menetapkan jejari keempat-empat bucu menegak, dan bucu itu kekal bulat apabila anda menukar saiz. {{ui:prop.topBottomFillet}} membulatkan tepi atas dan bawah juga; biarkan pada 0 untuk plat rata. Pada badan yang sedia ada, pilihnya, klik {{ui:editor.tool.fillet}}, kemudian {{ui:edge.verticalEdges}}, tetapkan saiz dan klik {{ui:edge.apply}}.
+Untuk bahagian baharu, ambil {{ui:shape.roundedBox}} daripada {{ui:library.section.basic}}, atau {{ui:shape.box}}, yang bertukar menjadi satu sebaik sahaja anda membulatkannya. {{ui:prop.cornerFillet}} dalam sifat, atau titik pada model, menetapkan jejari keempat-empat bucu menegak, dan bucu itu kekal bulat apabila anda menukar saiz. {{ui:prop.topBottomFillet}} membulatkan tepi atas dan bawah juga; biarkan pada 0 untuk plat rata. Pada badan yang sedia ada, pilihnya, klik {{ui:editor.tool.fillet}}, kemudian {{ui:edge.verticalEdges}}, tetapkan saiz dan klik {{ui:edge.apply}}.
 
 Lagi: [Membuat chamfer dan fillet pada tepi](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
@@ -446,7 +446,7 @@ Lagi: [Corak: baris dan bulatan](chapter:select-and-arrange#patterns-row-and-cir
 
 ### Bagaimanakah cara memilih separuh pembelahan mana yang mendapat pasak?
 
-Dengan {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} dan {{ui:split.connectors.dovetail}}, pasak, bibir atau lidah sentiasa berada pada separuh di belakang anak panah satah potongan (separuh minus) dan lubang, lekuk atau alur berada pada separuh yang ditunjuk anak panah (separuh plus). Klik {{ui:split.swapSides}} dalam tetingkap {{ui:split.title}} untuk memusingkan satah 180° di tempatnya — kedua-dua separuh bertukar peranan tanpa mengalihkan potongan. Ekor merpati menukarnya sendiri bagi potongan yang separuh bertanda tolaknya ada ruang untuk lebih banyak alur berbanding separuh bertanda tambah, seperti pada bahagian yang ditebalkan di satu sisi potongan sahaja, supaya setiap potongan mengekalkan lidahnya.
+Dengan {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} dan {{ui:split.connectors.snaps}}, pasak, bibir, lidah atau sirip sentiasa berada pada separuh di belakang anak panah satah potongan (separuh minus) dan lubang, lekuk, alur atau slot berada pada separuh yang ditunjuk anak panah (separuh plus). Klik {{ui:split.swapSides}} dalam tetingkap {{ui:split.title}} untuk memusingkan satah 180° di tempatnya — kedua-dua separuh bertukar peranan tanpa mengalihkan potongan. Ekor merpati menukarnya sendiri bagi potongan yang separuh bertanda tolaknya ada ruang untuk lebih banyak alur berbanding separuh bertanda tambah, seperti pada bahagian yang ditebalkan di satu sisi potongan sahaja, supaya setiap potongan mengekalkan lidahnya.
 
 Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
 
@@ -496,7 +496,7 @@ Lagi: [Mengeksport](chapter:files-and-saving#exporting)
 
 ### 3MF saya dibuka pada satu plat sahaja dalam slicer. Bagaimana mendapatkan satu plat bagi setiap bahagian?
 
-3MF layerling tidak membawa plat sendiri: Bambu Studio dan OrcaSlicer hanya membaca plat daripada 3MF bersama tetapan projeknya, dan tetapan itu akan menggantikan profil pencetak, filamen dan proses anda sendiri, jadi eksport meninggalkannya. Selepas fail dibuka, tekan **Arrange** (A) dalam slicer: bahagian yang memenuhi hampir seluruh katil diletakkan satu pada setiap plat. Atau pilih {{ui:export.platesEach}} di bawah {{ui:export.plates}} semasa eksport: anda mendapat ZIP dengan satu 3MF bagi setiap plat.
+3MF layerling tidak membawa plat sendiri: Bambu Studio dan OrcaSlicer hanya membaca plat daripada 3MF bersama tetapan projeknya, dan tetapan itu akan menggantikan profil pencetak, filamen dan proses anda sendiri, jadi eksport meninggalkannya. Selepas fail dibuka, tekan **Arrange** (A) dalam slicer: bahagian yang memenuhi hampir seluruh katil diletakkan satu pada setiap plat. Atau pilih {{ui:export.platesEach}} di bawah {{ui:export.plates}} semasa eksport: anda mendapat ZIP dengan satu 3MF bagi setiap plat, atau dengan {{ui:export.saveToShared}} fail-fail berasingan di dalam folder pelayan.
 
 Lagi: [Mengeksport](chapter:files-and-saving#exporting)
 

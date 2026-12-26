@@ -12138,6 +12138,10 @@ export function LayerlingEditor({
     if (triangleCount === 0 && partInputs.every((part) => !part.brep && !part.step && !part.thread && !part.spring && !part.helicalGear && !part.gridfinity && !part.hirth && !part.energyChain && !part.enclosure && !part.primitive && !part.profile)) {
       throw new Error("The selected object has no printable surface");
     }
+    // A helix never has an exact body (editorSketchCad.ts); say so instead of telling the user to finish it again.
+    if (partInputs.some((part) => !part.brep && part.shape.sketchOperation === "revolve" && part.shape.sketchProfile && (part.shape.sketchRevolve?.pitch ?? 0) > 0)) {
+      throw new Error("This revolved body is a helix and only a mesh; it has no exact body for this tool");
+    }
     // A body revolved before the exact revolve is a mesh; hollowing or rounding it fails in confusing ways.
     if (partInputs.some((part) => !part.brep && part.shape.sketchOperation === "revolve" && part.shape.sketchProfile)) {
       throw new Error("This revolved body is a mesh from an older layerling; open Edit sketch and finish it again to make it exact");
@@ -12155,7 +12159,7 @@ export function LayerlingEditor({
     if (!options.exact && triangleCount > CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT) {
       // A vase hollows itself and has its own lid; the message says where, rather than "edge treatment" (#1153).
       if (partInputs.some((part) => part.mesh && part.shape.kind === "vase")) {
-        throw new Error(`This vase has ${triangleCount} triangles; hollowing and edge treatment stop at ${CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT}. Choose Hollow with wall under Build, and a lid on the Accessories card.`);
+        throw new Error(`This vase has ${triangleCount} triangles; hollowing and edge treatment stop at ${CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT}. Switch Vase mode off and pick a lid on the Accessories card.`);
       }
       throw new MeshTooDenseError(denseBodyMessage(shape.kind, offersMeshSimplify(shape), triangleCount, CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT));
     }

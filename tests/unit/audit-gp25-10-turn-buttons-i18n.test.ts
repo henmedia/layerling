@@ -84,7 +84,7 @@ describe("Audit gp25-10: pictureFrame.turnButtonsHint singular and CLDR plural f
     await act(async () => { await setLanguage("ru", false); });
     expect(mount(frame(fourButtons)).textContent ?? "").toContain("4 поворотных фиксатора");
     await act(async () => { await setLanguage("pl", false); });
-    expect(mount(frame(fourButtons)).textContent ?? "").toContain("4 zatrzaski obrotowe");
+    expect(mount(frame(fourButtons)).textContent ?? "").toContain("4 zasuwki obrotowe");
     await act(async () => { await setLanguage("cs", false); });
     expect(mount(frame(fourButtons)).textContent ?? "").toContain("4 otočné západky");
     await act(async () => { await setLanguage("sl", false); });
@@ -126,9 +126,9 @@ describe("Audit gp25-10: pictureFrame.turnButtonsHint singular and CLDR plural f
     expect(hint("uk", 4)).toContain("4 поворотні фіксатори");
     expect(hint("uk", 5)).toContain("5 поворотних фіксаторів");
     expect(hint("uk", 21)).toContain("21 поворотний фіксатор");
-    expect(hint("pl", 1)).toContain("1 zatrzask obrotowy");
-    expect(hint("pl", 4)).toContain("4 zatrzaski obrotowe");
-    expect(hint("pl", 5)).toContain("5 zatrzasków obrotowych");
+    expect(hint("pl", 1)).toContain("1 zasuwka obrotowa");
+    expect(hint("pl", 4)).toContain("4 zasuwki obrotowe");
+    expect(hint("pl", 5)).toContain("5 zasuwek obrotowych");
     expect(hint("cs", 1)).toContain("1 otočná západka");
     expect(hint("cs", 4)).toContain("4 otočné západky");
     expect(hint("cs", 5)).toContain("5 otočných západek");

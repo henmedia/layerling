@@ -3,7 +3,7 @@ title: Modelování s AI pomocí MCP
 summary: Jak AI asistent, například Claude nebo Codex, vytváří a upravuje tvary, slučuje je a pořizuje snímky v otevřeném editoru.
 ---
 
-Layerling obsahuje MCP server. MCP je standard, který umožňuje AI asistentovi používat nástroje jiných programů. Claude, Codex a další klienti tak mohou pracovat v otevřeném editoru: vytvářet tvary, měnit rozměry, slučovat, odečítat, zaoblovat hrany, číst scénu a pořizovat snímky. Vy popíšete díl, AI jej sestavuje a vy můžete postup sledovat a kdykoliv zasáhnout.
+layerling obsahuje MCP server. MCP je standard, který umožňuje AI asistentovi používat nástroje jiných programů. Claude, Codex a další klienti tak mohou pracovat v otevřeném editoru: vytvářet tvary, měnit rozměry, slučovat, odečítat, zaoblovat hrany, číst scénu a pořizovat snímky. Vy popíšete díl, AI jej sestavuje a vy můžete postup sledovat a kdykoliv zasáhnout.
 
 Most mezi AI klientem a editorem běží **lokálně na vašem počítači**. Co však AI přečte, tedy scénu a snímky, se odesílá poskytovateli AI stejně jako ostatní vstupy v daném klientovi.
 
@@ -49,7 +49,7 @@ Pokud chybí Git nebo Node.js, řekne vám, co nainstalovat (Git nabídne macOS 
 
 Nejdřív zkuste nejjednodušší cestu na začátku této kapitoly: dejte své AI adresu projektu a nechte ji vše nastavit. Kroky níže jsou pro ruční nastavení, nebo když to nevyjde.
 
-1. Stáhněte Layerling z [GitHubu](https://github.com/henmedia/layerling) a ve složce projektu spusťte `npm run dev`. Je potřeba Node.js. Ve Windows jeho instalaci zajistí příkaz pro rychlé spuštění z README.
+1. Stáhněte layerling z [GitHubu](https://github.com/henmedia/layerling) a ve složce projektu spusťte `npm run dev`. Je potřeba Node.js. Ve Windows jeho instalaci zajistí příkaz pro rychlé spuštění z README.
 2. Otevřete editor, například `http://127.0.0.1:3000/?editor=1`. Může to udělat i AI: první nástroj vyžadující editor otevře prohlížeč a počká na připojení. Funguje to pro místní instalaci; na NASu či serveru musíte editor otevřít sami. Automatické otevření vypnete nastavením `LAYERLING_MCP_OPEN_EDITOR=0` pro MCP server.
 3. Připojte AI klienta k MCP serveru. Klient jej spouští příkazem `node scripts/layerling-mcp-server.mjs`.
 
@@ -108,13 +108,13 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_lay_flat` | položí objekt vybranou plochou na podložku |
 | `layerling_place_on_face` | umístí objekty na plochu jiného tělesa, i šikmou, jako klávesa C |
 | `layerling_perforate_face` | vytvoří rastr otvorů na rovinné ploše nebo dokola na stěně válce, trubky či díry; výřezy zůstanou sloučené s tělesem |
-| `layerling_thread_insert` | vytvoří otvor pro zalisovací závitovou vložku (M2 až M8, 1/4-20 nebo vlastní velikost) na rovinné ploše nebo na vnější stěně válce či trubky poté, co ověří, že stěna vedle otvoru i hloubka za ním stačí; výřez zůstane sloučený s tělesem |
-| `layerling_magnet_pocket` | vyřízne kapsu na kulatý magnet (2 × 1 až 12 × 3 mm nebo vlastní velikost) s užší jamkou na lepidlo pod ní do rovné plochy nebo vnější stěny válce či trubky, po stejné kontrole, a stejnou kapsu naproti v přiléhajícím dílu; každá zůstane otvorem seskupeným se svým dílem |
+| `layerling_thread_insert` | vytvoří otvor pro zatavovací závitovou vložku (M2 až M8, 1/4-20 nebo vlastní velikost) na rovinné ploše nebo na vnější stěně válce či trubky poté, co ověří, že stěna vedle otvoru i hloubka za ním stačí; výřez zůstane sloučený s tělesem |
+| `layerling_magnet_pocket` | vyřízne kapsu na kulatý magnet (2 × 1 až 12 × 3 mm nebo vlastní velikost) s užší jamkou na lepidlo pod ní do rovné plochy nebo vnější stěny válce či trubky, po stejné kontrole, a stejnou kapsu naproti v přiléhajícím dílu; každá zůstane otvorem sloučeným se svým dílem |
 | `layerling_sweep_sketch` | protáhne obdélníkový nebo kruhový průřez podél dráhy z bodů jako jedno přesné těleso; uzavřená dráha dá prstenec |
 | `layerling_push_face` | vysune rovinnou plochu ven nebo do ní vyřízne kapsu, nebo několik ploch jednoho tělesa najednou (`targetFaces`), s odsazením od okraje a poloměrem rohů; nový díl je těleso z náčrtu sloučené s tělesem |
 | `layerling_paint` | obarví části tělesa vlastními barvami pro tisk více barvami (Malování): vyplnit plochu k ostrým hranám, kulatá skvrna, tah štětcem po dráze, vodorovný pás v dané výšce, laso v rovinném pohledu nebo vyplnění drobných zbloudilých mezer; gumovat, smazat vše; uloží se s tělesem a do 3MF se zapíše jako obarvené plochy |
 | `layerling_support_rib` | postaví tenké podpěrné žebro pod spodní plochu dílu tištěného šikmo na hraně, s můstky vysokými jednu vrstvu (Podpěrné žebro) |
-| `layerling_stencil_bridges` | drží části desky s textem prořezaným skrz, které by vypadly, můstky seskupenými s deskou, o zadané šířce a výšce (Můstky šablony) |
+| `layerling_stencil_bridges` | drží části desky s textem prořezaným skrz, které by vypadly, můstky sloučenými s deskou, o zadané šířce a výšce (Můstky šablony) |
 | `layerling_mate_faces` | přiloží plochy dvou objektů proti sobě nebo do společné roviny, srovná dvě kulaté plochy na jednu osu nebo přesune bod (či až tři dvojice bodů) na cílové body |
 | `layerling_open_group` | otevře sloučený celek k úpravě částí, i uvnitř jiného otevřeného celku |
 | `layerling_close_group` | potvrdí úpravu celku nebo ji zruší |
@@ -178,7 +178,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_remove_notes` | smaže poznámky podle id |
 | `layerling_inspect_errors` | přečte poslední hlášení a chybu i zprávy z celé relace |
 | `layerling_wrap_around_cylinder` | obtočí rovinné těleso, SVG nebo text kolem válce jako reliéf či rytinu; s `ids` několik těles společně kolem jedné osy |
-| `layerling_take_rotation_as_zero` | vezme současné natočení sítě jako 0: těleso zůstane stát, jeho úhly jsou 0; obyčejná skupina se seskupí znovu tam, kde stojí, její díly si ponechají rozměry; s `point` a `normal` rovné plochy místo toho zarovná rám podle této plochy bez pohybu tělesa (i při 0°) |
+| `layerling_take_rotation_as_zero` | vezme současné natočení sítě jako 0: těleso zůstane stát, jeho úhly jsou 0; obyčejná skupina se sloučí znovu tam, kde stojí, její díly si ponechají rozměry; s `point` a `normal` rovné plochy místo toho zarovná rám podle této plochy bez pohybu tělesa (i při 0°) |
 | `layerling_texture_surface` | nanese na těleso povrchovou texturu: drážky, vroubkování, plástev nebo výstupky; později ji také změní nebo odebere |
 | `layerling_simplify_mesh` | sníží počet trojúhelníků sítě na zadané procento nebo počet |
 | `layerling_make_exact` | převede importovanou síť na přesné CAD těleso: roviny, válce, kužele, koule a toroidy se stanou skutečnými plochami, hrany se čistě zaoblí a STEP je ponese |
@@ -205,7 +205,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_export_section_svg` | vrátí obrysy řezu jako SVG v měřítku 1:1 ze stejných těles jako běžný export |
 | `layerling_sketch_from_section` | vytvoří z obrysů na rovině řezu náčrt ležící na řezu: otevřený v editoru k úpravě, nebo rovnou postavený jako těleso zadané výšky |
 | `layerling_sketch_from_face` | vytvoří z obrysu rovné strany objektu, včetně otvorů, náčrt ležící na této straně: otevřený v editoru k úpravě, nebo rovnou postavený jako těleso zadané výšky |
-| `layerling_sketch_from_outline` | vytvoří z obrysu celých objektů při pohledu kolmo na aktuální pracovní rovinu skicu na ní: otevřenou v editoru k úpravě, nebo rovnou postavenou jako těleso zadané výšky |
+| `layerling_sketch_from_outline` | vytvoří z obrysu celých objektů při pohledu kolmo na aktuální pracovní rovinu náčrt na ní: otevřený v editoru k úpravě, nebo rovnou postavený jako těleso zadané výšky |
 | `layerling_export_drawing` | vytvoří technický výkres tří pohledů v měřítku 1:1 na listu ISO s celkovými rozměry a tabulkou kruhových otvorů, jako SVG nebo PDF |
 | `layerling_export_mesh` | zapíše soubor exportního okna jako STL, 3MF, OBJ, STEP, SVG (pohled shora, půdorys, viditelné hrany nebo aktuální pohled jako čáry) nebo DXF pro laserové řezání ze stejných těles; na cestu v tomto počítači nebo jako base64; existující soubor se nahradí jen s `overwrite` |
 | `layerling_save_project` | uloží celý upravitelný návrh jako soubor .lyl na cestu v počítači, kde běží server MCP, bez dialogu; existující soubor se nahradí jen s `overwrite`, zapisuje se přes dočasný soubor a cíl Ctrl+S v editoru zůstává, jaký byl |

@@ -329,7 +329,7 @@ Gumb konturo vklopi že ob odpiranju okna, zato je kljukica že postavljena; ods
 - **Odprta črta** postane trak, sredinsko na črti. Pod {{ui:sketch.strokeCap}} izbereš, kako izgledata njena konca: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (podaljšan za pol širine) ali {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} velja za oboje: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} ali {{ui:sketch.strokeJoin.bevel}}.
 
-Skica obdrži narisano črto. Ko jo spet odpreš, črto in konturo spreminjaš naprej, brez kljukice pa se spet zgradi ploskev. Krivulje se pri tem razstavijo na kratke ravne kose.
+Skica obdrži narisano črto. Ko jo spet odpreš, črto in konturo spreminjaš naprej, brez kljukice pa se spet zgradi ploskev. Na zaprtem obrisu krivulje običajno ostanejo prave krivulje; na odprti črti, pri posnetih vogalih ali pri vrtenju se razstavijo na kratke ravne kose.
 
 Pri vrtenju je poteza tanka stena: steno vaze ali skodelice nariši kot **eno odprto črto** levo od osi, obkljukaj {{ui:sketch.stroke}} in nastavi debelino, vrtenje pa zavrti ta trak. Kar sega čez os, se pri njej odreže.
 

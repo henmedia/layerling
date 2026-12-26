@@ -90,7 +90,7 @@ layerling 只能看到「檔案」App 顯示的內容，因為 iPad 上的檔案
 
 ### 有可以下載的應用程式嗎？
 
-layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，沒有網路也能啟動。沒有需要下載的安裝程式，也不會有適用於 Windows、macOS、iOS、iPadOS、Linux 或其他任何系統的安裝程式：瀏覽器版本已經幾乎能在所有平台上執行，為每個系統製作的版本每次更新都要重新建置，還要花錢，而且 Apple 裝置的應用程式只能在 Apple 裝置上建置。這樣的版本在效能、安全或其他方面都不會帶來任何好處，反而恰恰相反：它們只會帶來額外的負擔，因為每個版本都得自帶一個網頁伺服器。正版只在 layerling.com。**不要從任何其他網站下載或執行任何系統的「layerling」安裝程式：** 它並非來自 layerling，可能含有惡意軟體。為了安全，請一律只從 layerling.com 取得 layerling。如果要執行自己的副本，有 Windows 快速開始方式和 Docker 映像。
+layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，沒有網路也能啟動。沒有需要下載的安裝程式，也不會有適用於 Windows、macOS、iOS、iPadOS、Linux 或其他任何系統的安裝程式：瀏覽器版本已經幾乎能在所有平台上執行，為每個系統製作的版本每次更新都要重新建置，還要花錢，而且 Apple 裝置的應用程式只能在 Apple 裝置上建置。這樣的版本在效能、安全或其他方面都不會帶來任何好處，反而恰恰相反：它們只會帶來額外的負擔，因為每個版本都得自帶一個網頁伺服器。正版只在 layerling.com。**不要從任何其他網站下載或執行任何系統的「layerling」安裝程式：** 它並非來自 layerling，可能含有惡意軟體。為了安全，請一律只從 layerling.com 取得 layerling。如果要執行自己的副本，有 Windows 快速上手、Mac 快速上手和 Docker 映像。
 
 更多：[安裝為應用程式](chapter:offline-and-install#installing-as-an-app)和[自行執行](chapter:offline-and-install#running-it-yourself)
 
@@ -138,7 +138,7 @@ layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，�
 
 ### 為什麼兩個共面表面會閃爍，或者如何看出兩個面位於同一平面？
 
-開啟設定，在 {{ui:workspace.appearance}} 下找到 {{ui:workspace.flushFaces}}。預設為 {{ui:workspace.flushFacesHatch}}，既可防止共面表面閃爍，又會以平穩的斜向剖面線標示所選物體與所有其他可見物體重疊的平面（超過 20,000 個三角形的非常精細的網格會被略過）。若希望畫面穩定且不顯示任何標記，請選擇 {{ui:workspace.flushFacesCalm}}；選擇 {{ui:workspace.flushFacesFlicker}} 則恢復先前的閃爍效果（因顯示卡與瀏覽器而異）。
+開啟設定，在 {{ui:workspace.appearance}} 下找到 {{ui:workspace.flushFaces}}。預設為 {{ui:workspace.flushFacesHatch}}，既可防止共面表面閃爍，又會以平穩的斜向剖面線標示所選實體與所有其他可見實體重疊的平面（超過 20,000 個三角形的非常精細的網格會被略過）。若希望畫面穩定且不顯示任何標記，請選擇 {{ui:workspace.flushFacesCalm}}；選擇 {{ui:workspace.flushFacesFlicker}} 則恢復先前的閃爍效果（因顯示卡與瀏覽器而異）。
 
 更多： [外觀：座標軸箭頭與邊線](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 
@@ -194,7 +194,7 @@ AI 和編輯器之間的橋接只存在於在你自己電腦上執行的 layerli
 
 ### 哪些資料會傳給 AI 供應商？
 
-AI 讀取的內容：目前開啟的設計中的物體，以及它拍下的檢視圖片。這些會像你在 AI 程式裡輸入的其他內容一樣，傳給該程式的供應商。橋接本身在你的電腦上執行，沒有使用 AI 時，不會有任何東西離開你的電腦。
+AI 讀取的內容：目前開啟的設計中的實體，以及它拍下的檢視圖片。這些會像你在 AI 程式裡輸入的其他內容一樣，傳給該程式的供應商。橋接本身在你的電腦上執行，沒有使用 AI 時，不會有任何東西離開你的電腦。
 
 更多：[AI 能做什麼](chapter:ai-with-mcp#what-the-ai-can-do)
 
@@ -314,7 +314,7 @@ SVG 匯入後是一個高 4 mm 的草圖實體，它的點可以在草圖模式�
 
 ### 如何把盒子或平板的角做成圓角？
 
-做新零件時，從{{ui:library.section.basic}}中選{{ui:shape.roundedBox}}，而不是{{ui:shape.box}}。在它的屬性裡用{{ui:prop.cornerFillet}}，或拖動模型上的圓點，設定四個豎直角的半徑；改變尺寸時它們仍保持圓形。{{ui:prop.topBottomFillet}}還會把頂部和底部的邊做成圓角；做平板時保持為 0。對於已有的實體，選取它，點擊{{ui:editor.tool.fillet}}，再點{{ui:edge.verticalEdges}}，設定大小後點擊{{ui:edge.apply}}。
+做新零件時，從{{ui:library.section.basic}}中選{{ui:shape.roundedBox}}，或選{{ui:shape.box}}——一經倒圓它就會變成圓角長方體。在屬性裡用{{ui:prop.cornerFillet}}，或拖動模型上的圓點，設定四個垂直角的半徑；改變尺寸時它們仍保持圓形。{{ui:prop.topBottomFillet}}還會把頂部和底部的邊做成圓角；做平板時保持為 0。對於已有的實體，選取它，點擊{{ui:editor.tool.fillet}}，再點{{ui:edge.verticalEdges}}，設定大小後點擊{{ui:edge.apply}}。
 
 更多：[為邊做倒角與圓角](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
@@ -360,13 +360,13 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 ### 為什麼群組失敗？為什麼結果有缺口？
 
-不是某個零件沒有封閉（訊息會指出它），就是兩個零件幾乎相接卻沒有真正碰到。請解散群組、把零件精確對齊，或稍微改一下尺寸或位置，然後重新群組。超過匯入網格切割上限的非常密集的網格根本不會被合併。
+不是某個零件沒有封閉（訊息會指出它），就是兩個零件幾乎相接卻沒有真正碰到。請取消群組、把零件精確對齊，或稍微改一下尺寸或位置，然後重新群組。超過匯入網格切割上限的非常密集的網格根本不會被合併。
 
 更多：[群組](chapter:solids-and-holes#grouping)
 
 ### 為什麼組成群組後有個零件不見了？
 
-在一個群組裡，孔會切掉群組內它接觸到的每一個實體。本該放在孔裡的零件（例如鏜孔裡的襯套），如果一步把所有東西組在一起，也會被切掉。用 [[Ctrl]]+[[Shift]]+[[G]] 重新解散群組，先把主體和它的孔組成群組，再把這個群組和那個零件一起選取，再組一次。這樣第一個群組裡的孔只切它群組內的東西。
+在一個群組裡，孔會切掉群組內它接觸到的每一個實體。本該放在孔裡的零件（例如鏜孔裡的襯套），如果一步把所有東西組在一起，也會被切掉。用 [[Ctrl]]+[[Shift]]+[[G]] 重新取消群組，先把實體和它的孔組成群組，再把這個群組和那個零件一起選取，再組一次。這樣第一個群組裡的孔只切它群組內的東西。
 
 更多：[群組](chapter:solids-and-holes#grouping)
 
@@ -392,7 +392,7 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 ### 用控點調整零件大小時，為什麼保護區域不起作用？
 
-保護區域只對圍繞它縮放或變形零件的指令起作用：{{ui:scalePercent.title}}（右鍵點擊零件）、拉伸，以及用於錐化、扭轉或傾斜的{{ui:inspector.deformKeepingZones}}。如果你拖動控點或輸入尺寸，layerling 會像往常一樣縮放整個零件，區域不起任何作用。另外請檢查區域是否與零件重疊，以及區域的屬性中是否勾選了{{ui:inspector.keepShapeZone}}。
+保護區域只對圍繞它縮放或變形零件的命令起作用：{{ui:scalePercent.title}}（右鍵點擊零件）、拉伸，以及用於錐化、扭轉或傾斜的{{ui:inspector.deformKeepingZones}}。如果你拖動控點或輸入尺寸，layerling 會像往常一樣縮放整個零件，區域不起任何作用。另外請檢查區域是否與零件重疊，以及區域的屬性中是否勾選了{{ui:inspector.keepShapeZone}}。
 
 更多：[依百分比縮放](chapter:select-and-arrange#scaling-by-percent)
 
@@ -434,7 +434,7 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 ### 如何讓挖空物件的底部比側壁更厚？
 
-在 {{ui:editor.tool.hollow}} 視窗中開啟 {{ui:shell.floorOwn}} 並設定 {{ui:shell.floorThickness}}，例如 2 mm 的側壁配 4 mm 的底部。如果物件已經挖空，就選取它，在 {{ui:editor.section.mirrorPattern}} 群組中開啟 {{ui:faceTool.title}}，點擊底部內側，選擇 {{ui:faceTool.direction.out}}，將 {{ui:faceTool.inset}} 保持為 0，並把 {{ui:faceTool.depth}} 設為額外增加的厚度，例如在 2 mm 的側壁下做 4 mm 厚的底部，就設為 2 mm。然後點擊 {{ui:faceTool.apply}}。外形尺寸保持不變。
+在 {{ui:editor.tool.hollow}} 視窗中開啟 {{ui:shell.floorOwn}} 並設定 {{ui:shell.floorThickness}}，例如 2 mm 的側壁配 4 mm 的底部。如果物件已經抽殼，就選取它，在 {{ui:editor.section.mirrorPattern}} 群組中開啟 {{ui:faceTool.title}}，點擊底部內側，選擇 {{ui:faceTool.direction.out}}，將 {{ui:faceTool.inset}} 保持為 0，並把 {{ui:faceTool.depth}} 設為額外增加的厚度，例如在 2 mm 的側壁下做 4 mm 厚的底部，就設為 2 mm。然後點擊 {{ui:faceTool.apply}}。外形尺寸保持不變。
 
 更多：[將面推出或推入 (Pushing a face out or in)](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
@@ -446,13 +446,13 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 ### 如何選擇分割時哪一半帶凸銷？
 
-使用 {{ui:split.connectors.plugs}}、{{ui:split.connectors.lip}} 和 {{ui:split.connectors.dovetail}} 時，凸銷、止口或榫舌始終位於切割平面箭頭後方的一半（負側），孔、凹槽或榫槽則位於箭頭指向的一半（正側）。點擊 {{ui:split.title}} 視窗中的 {{ui:split.swapSides}}，即可原地將平面翻轉 180°——在不移動切面的情況下互換兩半的角色。燕尾榫在某一刀中，如果帶減號的那一半比帶加號的那一半能容納更多凹槽（例如零件只在切口一側加厚），會自動互換兩半的角色，這樣每一刀都能保留它的榫舌。
+使用 {{ui:split.connectors.plugs}}、{{ui:split.connectors.lip}}、{{ui:split.connectors.dovetail}} 和 {{ui:split.connectors.snaps}} 時，凸銷、止口、榫舌或夾持片始終位於切割平面箭頭後方的一半（負側），孔、凹槽、榫槽或插槽則位於箭頭指向的一半（正側）。點擊 {{ui:split.title}} 視窗中的 {{ui:split.swapSides}}，即可原地將平面翻轉 180°——在不移動切面的情況下互換兩半的角色。燕尾榫在某一刀中，如果帶減號的那一半比帶加號的那一半能容納更多凹槽（例如零件只在切口一側加厚），會自動互換兩半的角色，這樣每一刀都能保留它的榫舌。
 
 更多：[分割](chapter:solids-and-holes#splitting)
 
 ### 如何製作漏斗或空心圓錐？
 
-從形狀庫（{{ui:library.section.vessels}}）中選取{{ui:shape.loft}}。將兩個輪廓都設為{{ui:loft.round}}，給底部和頂部各自設定寬度和長度（即你的兩個直徑），再設定高度和{{ui:prop.loftWall}}（例如 3 mm）：物體就變成兩端開口的管。{{ui:prop.loftTopWall}}可給頂部單獨的壁厚，頂部的偏移和傾斜可使其向一側傾斜（如倒料嘴），{{ui:prop.loftSegments}}決定它有多圓。
+從形狀庫（{{ui:library.section.vessels}}）中選取{{ui:shape.loft}}。將兩個輪廓都設為{{ui:loft.round}}，給底部和頂部各自設定寬度和長度（即你的兩個直徑），再設定高度和{{ui:prop.loftWall}}（例如 3 mm）：實體就變成兩端開口的管。{{ui:prop.loftTopWall}}可給頂部單獨的壁厚，頂部的偏移和傾斜可使其向一側傾斜（如倒料嘴），{{ui:prop.loftSegments}}決定它有多圓。
 
 更多：[放樣](chapter:threads-and-mechanics#loft)
 
@@ -490,13 +490,13 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 ### 為什麼我的 STL 大了或小了十倍？
 
-STL 檔案不帶單位，只有數字。layerling 以公釐寫入。若某個程式把這些數字當成公分讀取，模型就會大十倍。在該程式匯入時選擇公釐，或匯出會註明單位的 3MF。如果 3MF 也太大，請檢查 layerling 中的單位：在{{ui:workspace.title}}選擇{{ui:scale.centimeters}}時，10 表示 100 公釐。 如果程式把這些數字當作英吋讀取,模型會顯得大 25.4 倍:一個高 3.5 英吋(88.9 毫米)的零件會以約 90 英吋匯入。請在那裡同樣選擇毫米。
+STL 檔案不帶單位，只有數字。layerling 以公釐寫入。若某個程式把這些數字當成公分讀取，模型就會大十倍。在該程式匯入時選擇公釐，或匯出會註明單位的 3MF。如果 3MF 也太大，請檢查 layerling 中的單位：在{{ui:workspace.title}}選擇{{ui:scale.centimeters}}時，10 表示 100 公釐。 如果程式把這些數字當作英吋讀取,模型會顯得大 25.4 倍:一個高 3.5 英吋(88.9 公釐)的零件會以約 90 英吋匯入。請在那裡同樣選擇公釐。
 
 更多：[匯出](chapter:files-and-saving#exporting)
 
 ### 3MF 在切片軟體裡只開在一塊板上。怎樣讓每個零件各占一塊板？
 
-layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同專案設定一起讀取 3MF 裡的板，而這些設定會取代你自己的印表機、線材和製程設定檔，所以匯出時不寫入。開啟檔案後在切片軟體裡按 **Arrange**（A）：占滿大部分熱床的零件會一板放一個。或者在匯出的{{ui:export.plates}}下選擇{{ui:export.platesEach}}：得到一個 ZIP，每塊板一個 3MF。
+layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同專案設定一起讀取 3MF 裡的板，而這些設定會取代你自己的印表機、線材和製程設定檔，所以匯出時不寫入。開啟檔案後在切片軟體裡按 **Arrange**（A）：占滿大部分列印平台的零件會一板放一個。或者在匯出的{{ui:export.plates}}下選擇{{ui:export.platesEach}}：得到一個 ZIP，每塊板一個 3MF；使用{{ui:export.saveToShared}}時則在伺服器資料夾中產生各個單獨檔案。
 
 更多：[匯出](chapter:files-and-saving#exporting)
 
@@ -518,7 +518,7 @@ layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同�
 
 ### 我的零件裝不進彼此。需要多少間隙？
 
-通常是 0.2 到 0.4 mm，視印表機而定。配合測試可以量出它：列印有七個孔的小板，找出插銷在裡面還轉得動的最緊的孔，把這個值填為你的印表機間隙。之後新建的蓋子、鳩尾榫和螺紋都會以它為起點。
+通常是 0.2 到 0.4 mm，視印表機而定。配合測試可以量出它：列印有七個孔的小板，找出銷釘在裡面還轉得動的最緊的孔，把這個值填為你的印表機間隙。之後新建的蓋子、鳩尾榫和螺紋都會以它為起點。
 
 更多：[印表機間隙：配合測試](chapter:printing#your-printer-s-play-the-fit-test)
 
@@ -566,7 +566,7 @@ layerling 是採用 AGPL-3.0 授權的自由軟體，不需要帳號。這項授
 
 ### 我可以在學校班級中使用 layerling 嗎？
 
-可以。在 layerling.com 上或安裝為離線應用程式後，班級不需帳號或登入即可開始；{{ui:workspace.simpleMode}}（`?mode=simple`）會為低年級學生精簡工具列，{{ui:workspace.classicLook}} 與 Tinkercad 的網格及打光一致，而起始 `.lyl` 檔案可以攜帶逐步[備註](chapter:measuring-and-notes#notes)與[{{ui:editor.attachments}}](chapter:files-and-saving#attachments)。若你在校園網路或雲端伺服器上自行架設 layerling，`LAYERLING_SHARED_PROJECTS_DIR` 搭配 `LAYERLING_NEW_DESIGNS_ON_SERVER=always` 會把所有設計儲存在伺服器上，學生可透過 {{ui:dashboard.openCopy}} 開啟範本，而位於 Basic Auth 或學校 SSO 後方的 `LAYERLING_USER_HEADER` 則會把每位學生隔離到伺服器上的 `.users/<user>/` 資料夾中。
+可以。在 layerling.com 上或安裝為離線應用程式後，班級不需帳號或登入即可開始；{{ui:workspace.simpleMode}}（`?mode=simple`）會為低年級學生精簡工具列，{{ui:workspace.classicLook}} 與 Tinkercad 的格線及打光一致，而起始 `.lyl` 檔案可以攜帶逐步[備註](chapter:measuring-and-notes#notes)與[{{ui:editor.attachments}}](chapter:files-and-saving#attachments)。若你在校園網路或雲端伺服器上自行架設 layerling，`LAYERLING_SHARED_PROJECTS_DIR` 搭配 `LAYERLING_NEW_DESIGNS_ON_SERVER=always` 會把所有設計儲存在伺服器上，學生可透過 {{ui:dashboard.openCopy}} 開啟範本，而位於 Basic Auth 或學校 SSO 後方的 `LAYERLING_USER_HEADER` 則會把每位學生隔離到伺服器上的 `.users/<user>/` 資料夾中。
 設定 `LAYERLING_TEACHERS` 後，其中列出的教師還會看到 {{ui:shared.studentsFolder}} 資料夾，並能以副本方式開啟每位學生的設計，不會改動學生的檔案。
 
 更多：[在學校與課堂中使用 layerling](chapter:offline-and-install#using-layerling-in-schools-and-classes)

@@ -11,7 +11,7 @@ layerling ialah program reka bentuk untuk percetakan 3D yang berjalan terus dala
 
 Buka [layerling.com](https://layerling.com/). Pada halaman permulaan, klik {{ui:dashboard.createDesign}}. Editor akan dibuka dengan satah kerja kosong, iaitu grid tempat segala-galanya dibentuk.
 
-Jika anda sudah mempunyai fail untuk disambung, gunakan {{ui:dashboard.importGeometry}}. Ini berfungsi untuk reka bentuk layerling (`.lyl`) serta fail STL, OBJ, 3MF, STEP atau SVG. Anda juga boleh menyeret fail daripada pengurus fail ke halaman mula.
+Jika anda sudah mempunyai fail untuk disambung, gunakan {{ui:dashboard.importGeometry}}. Ini berfungsi untuk reka bentuk layerling (`.lyl`) serta fail STL, OBJ, 3MF, STEP, SVG, DXF, PNG atau JPG. Anda juga boleh menyeret fail daripada pengurus fail ke halaman mula.
 
 Semua reka bentuk anda kemudiannya akan muncul pada halaman permulaan bersama gambar pratonton. Reka bentuk tersebut disimpan dalam storan pelayar anda dan disimpan secara automatik selepas setiap perubahan, jadi tiada butang simpan. **layerling tidak bertanggungjawab ke atas reka bentuk yang disimpan dalam pelayar.** Pelayar boleh mengalami kegagalan, atau kemas kini pelayar boleh menimbulkan masalah, oleh itu sandarkan reka bentuk anda dari semasa ke semasa menggunakan {{ui:dashboard.backupAll}} pada halaman permulaan, atau simpannya sebagai fail. Sandaran boleh dipulihkan semula dengan {{ui:dashboard.restoreBackup}}. Cara membungkus reka bentuk ke dalam fail dan berkongsinya dibincangkan dalam [Fail dan penyimpanan](chapter:files-and-saving). Jika anda mahukan peringatan, hidupkan {{ui:workspace.confirmTabClose}} dalam tetapan (ikon gear dalam baris tajuk): pelayar akan bertanya sebelum tab dengan reka bentuk yang terbuka ditutup atau dimuat semula. Tetapan ini berlaku untuk setiap reka bentuk dalam pelayar ini.
 
@@ -62,7 +62,7 @@ Nama reka bentuk ({{ui:confirm.projectName}}) terletak di bahagian paling atas. 
 
 ### Pilihan kebolehlihatan
 
-{{ui:editor.visibilityOptions}}, anak panah di sebelah ikon mata, mengandungi perkara yang boleh anda tunjuk atau sembunyikan: senarai objek, semua yang telah anda sembunyikan, nota dan juluran cetakan. Maklumat lanjut dalam [Pilih dan susun](chapter:select-and-arrange).
+{{ui:editor.visibilityOptions}}, anak panah di sebelah ikon mata, mengandungi perkara yang boleh anda tunjuk atau sembunyikan: senarai objek, semua yang telah anda sembunyikan, semua kecuali pilihan ({{ui:contextMenu.hideOthers}}), nota dan juluran cetakan. Maklumat lanjut dalam [Pilih dan susun](chapter:select-and-arrange).
 
 ### Sembunyikan yang dipilih
 
@@ -86,7 +86,7 @@ Suis **mm | in** di sebelah {{ui:inspector.snapGrid}} menukar unit, grid plat da
 
 ### Pengaki
 
-Di bahagian bawah tetingkap: {{ui:dashboard.sponsor}} membawa ke halaman tempat anda boleh menyokong projek ini; {{ui:dashboard.userGuide}} membuka panduan ini; {{ui:dashboard.forum}} membawa ke tempat untuk soalan, idea dan laporan pepijat (perbincangan di GitHub, dalam bahasa Jerman forum drucktipps3d); {{ui:editor.bugReport}} menghasilkan fail ZIP untuk laporan pepijat; {{ui:dashboard.projectOnGitHub}} membawa ke projek di GitHub, dan nombor versi membuka nota keluaran. Pautan ke maklumat penerbit dan dasar privasi adalah milik pihak yang mengendalikan salinan layerling yang anda gunakan. Di halaman mula, {{ui:dashboard.shortcutsLink}} membuka senarai pintasan papan kekunci, dan maklumat penerbit serta dasar privasi berada dalam baris kecil di bawah, di sebelah nota tanda dagangan.
+Di bahagian bawah tetingkap: {{ui:dashboard.sponsor}} membawa ke halaman tempat anda boleh menyokong projek ini; {{ui:dashboard.userGuide}} membuka panduan ini; {{ui:dashboard.faq}} membuka halaman soalan lazimnya; {{ui:dashboard.forum}} membawa ke tempat untuk soalan, idea dan laporan pepijat (perbincangan di GitHub, dalam bahasa Jerman forum drucktipps3d); **Facebook** membawa ke kumpulan pengguna di sana; {{ui:editor.bugReport}} menghasilkan fail ZIP untuk laporan pepijat; **GitHub** membawa ke projek di GitHub, dan nombor versi membuka nota keluaran. Pautan ke maklumat penerbit dan dasar privasi adalah milik pihak yang mengendalikan salinan layerling yang anda gunakan. Di halaman mula, {{ui:dashboard.shortcutsLink}} membuka senarai pintasan papan kekunci, dan maklumat penerbit serta dasar privasi berada dalam baris kecil di bawah, di sebelah nota tanda dagangan.
 
 ### Mod fokus
 

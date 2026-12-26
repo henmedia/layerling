@@ -99,9 +99,9 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_shape_settings` | indica as definições de um ou mais tipos de forma, com unidades e limites; a IA consulta-as antes de as definir |
 | `layerling_create_shape` | cria uma forma: caixa, cilindro, texto (também curvo), rosca, engrenagem, corpo de esboço e todas as outras |
 | `layerling_import_file` | importa um ficheiro tal como a janela de importação faz: um OBJ ou 3MF colorido como um corpo por cor, um 3MF com vários objetos como um corpo por objeto, um corpo que só fica fechado com todas as suas cores juntas como um único corpo pintado |
-| `layerling_add_font` | adiciona um tipo de letra próprio para texto a partir de um ficheiro TrueType, OpenType ou WOFF; fica no navegador e um desenho guarda apenas de A a Z, de a a z e as restantes letras que utiliza |
+| `layerling_add_font` | adiciona um tipo de letra próprio para texto a partir de um ficheiro TrueType, OpenType ou WOFF; fica no navegador e um projeto guarda apenas de A a Z, de a a z e as restantes letras que utiliza |
 | `layerling_list_fonts` | lista os tipos de letra integrados e os tipos de letra próprios, com id e nome |
-| `layerling_import_mesh` | traz uma malha de triângulos para o desenho |
+| `layerling_import_mesh` | traz uma malha de triângulos para o projeto |
 | `layerling_update_object` | altera dimensões, posição, cor, nome, sólido ou furo e tudo o resto que compõe a forma, incluindo o rebordo das letras de um texto; a pasta na lista de objetos |
 | `layerling_align_objects` | alinha objetos entre si |
 | `layerling_scale_objects` | redimensiona objetos por uma percentagem, em conjunto ou cada um no seu lugar, ou para uma escala de modelo como 1:87 |
@@ -138,7 +138,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_list_edges` | lista as arestas CAD reais de um objeto |
 | `layerling_apply_edge_treatment` | chanfra ou arredonda as arestas escolhidas |
 | `layerling_change_edge_treatment` | dá outra medida a um chanfro ou arredondamento que o corpo já tem; os mais recentes voltam a ser aplicados |
-| `layerling_hollow_object` | esvazia um corpo com uma parede uniforme |
+| `layerling_hollow_object` | cria uma cavidade num corpo com uma parede uniforme |
 | `layerling_cut_out` | corta um sólido noutro para que encaixem: a peça mantém-se, uma cópia aumentada pela folga é subtraída do outro corpo; com `keepBoth`, a peça serve de forma de corte e o corpo é cortado em duas peças no local |
 | `layerling_punch` | perfura o contorno de um sólido, visto ao longo de x, y ou z, diretamente através de outro; o punção mantém-se e não precisa de lhe tocar |
 | `layerling_offset_object` | cria a folga de um encaixe por pressão: aumenta ou reduz um sólido, ou adiciona a cópia aumentada como um furo, ou move apenas os lados |
@@ -159,7 +159,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_reference_image` | adiciona uma imagem de referência a partir de uma imagem, tal como {{ui:import.referenceImage}} faz, ou move, roda, calibra (dois pontos da imagem e a sua distância real), atenua ou bloqueia uma — um guia que nunca é exportado nem impresso; `trace` transforma a sua parte escura ou clara num corpo de esboço assente nela |
 | `layerling_measure_section` | mede num plano de corte entre dois pontos que se encaixam ao contorno — espessura de parede, folgas, encaixes |
 | `layerling_show_overhangs` | ativa ou desativa o sombreado de saliências, define o ângulo e indica para cada corpo a área que precisaria de suportes |
-| `layerling_estimate_print` | estima o volume, o peso e o filamento para a seleção ou para todo o desenho: para um corpo sólido e como estimativa aproximada com paredes e preenchimento, como a janela de exportação |
+| `layerling_estimate_print` | estima o volume, o peso e o filamento para a seleção ou para todo o projeto: para um corpo sólido e como estimativa aproximada com paredes e preenchimento, como a janela de exportação |
 | `layerling_check_clearance` | verifica antes de imprimir quais as partes que se sobrepõem, se tocam ou ficam mais próximas do que uma folga mínima (Check clearance), incluindo as partes separadas de um mesmo objeto |
 | `layerling_printer_play` | lê, define ou limpa a folga da impressora ({{ui:workspace.printerPlay}} nas definições) e coloca o teste de encaixe que a mede |
 | `layerling_check_print` | verifica antes de imprimir o que correria mal: paredes demasiado finas para o bico, partes flutuantes, pouco contacto com a base, saliências e malhas abertas (Print check) |
@@ -182,10 +182,10 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_texture_surface` | aplica uma textura de superfície a um corpo: ranhuras, recartilhado, favo de mel ou saliências, para aderência ou aspeto, e altera-a ou remove-a mais tarde |
 | `layerling_simplify_mesh` | reduz a contagem de triângulos de uma malha importada, para uma percentagem ou para um número de triângulos |
 | `layerling_make_exact` | transforma uma malha importada num corpo CAD exato: planos, cilindros, cones, esferas e toros tornam-se faces reais, para que as arestas arredondem com perfeição e o formato STEP as transporte |
-| `layerling_save_custom_shape` | guarda corpos como uma forma personalizada, no servidor ou no navegador, para os inserir noutros desenhos |
-| `layerling_new_design_from_selection` | cria um novo desenho apenas com os corpos selecionados (ou `ids`), deixando o desenho aberto inalterado |
+| `layerling_save_custom_shape` | guarda corpos como uma forma personalizada, no servidor ou no navegador, para os inserir noutros projetos |
+| `layerling_new_design_from_selection` | cria um novo projeto apenas com os corpos selecionados (ou `ids`), deixando o projeto aberto inalterado |
 | `layerling_list_custom_shapes` | lista as formas personalizadas no servidor e no navegador |
-| `layerling_insert_custom_shape` | insere uma forma personalizada no desenho aberto, num ponto x/z se quiseres |
+| `layerling_insert_custom_shape` | insere uma forma personalizada no projeto aberto, num ponto x/z se quiseres |
 | `layerling_delete_custom_shape` | remove uma forma personalizada; os corpos já inseridos mantêm-se |
 | `layerling_show_workplane` | oculta e mostra a base com a sua grelha, para uma imagem da parte inferior por exemplo (apenas a vista) |
 | `layerling_focus_mode` | ativa e desativa o modo de foco: oculta a barra de título e o rodapé para dar mais espaço (apenas a moldura do editor) |
@@ -194,23 +194,23 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_set_section_view` | corta a vista ao longo de um plano para espreitar lá para dentro (apenas a vista, nada é cortado na realidade) |
 | `layerling_measurements` | mostra ou oculta as medidas da fita métrica e lista-as com os respetivos comprimentos, oculta ou mostra as medidas à volta da seleção como [[Q]] e escreve um comprimento para uma delas, o que move o corpo na sua extremidade tal como clicar no respetivo número |
 | `layerling_measure_angle` | mede um ângulo como o transferidor: no vértice de três pontos, entre duas faces planas ou de uma linha em relação aos eixos, e mostra-o na vista |
-| `layerling_saved_view` | guarda a vista atual na tecla 7, 8, 9 ou 0 e regressa a ela, como Shift+tecla e a tecla (apenas a vista); também define a vista inicial de novos desenhos; com frame, aproxima ou afasta a vista até os objetos indicados, ou todos os visíveis, a preencherem, como F |
+| `layerling_saved_view` | guarda a vista atual na tecla 7, 8, 9 ou 0 e regressa a ela, como Shift+tecla e a tecla (apenas a vista); também define a vista inicial de novos projetos; com frame, aproxima ou afasta a vista até os objetos indicados, ou todos os visíveis, a preencherem, como F |
 | `layerling_build_plates` | lista, adiciona, dá nome, ordena e remove as bases de impressão, move objetos para uma base e organiza-os nas bases, tal como a barra das bases |
 | `layerling_clear_history` | elimina definitivamente todos os passos de anulação, como o botão "Eliminar histórico" da vista Histórico; requer `confirm: true` |
 | `layerling_delete_history_steps` | elimina definitivamente estados individuais do histórico, nunca o atual, como o caixote do lixo ao lado de um passo na lista da vista Histórico; requer `steps` e `confirm: true` |
-| `layerling_list_backups` | lista as cópias de segurança automáticas (Versões anteriores) do desenho aberto ou, com `all: true`, de todos os desenhos neste navegador |
-| `layerling_open_backup` | abre uma cópia de segurança pelo seu `id` como um novo desenho, nunca ligado ao ficheiro original |
-| `layerling_set_history_view` | consulta um estado anterior do projeto, como a vista Histórico (o desenho real mantém-se intacto; as ferramentas de alteração devolvem um erro até ser fechada) |
-| `layerling_restore_from_history` | traz objetos (também partes dentro de grupos) de um estado anterior de volta para o desenho como cópias, tal como "Trazer para o desenho" na vista Histórico — um único passo que a anulação desfaz |
+| `layerling_list_backups` | lista as cópias de segurança automáticas (Versões anteriores) do projeto aberto ou, com `all: true`, de todos os projetos neste navegador |
+| `layerling_open_backup` | abre uma cópia de segurança pelo seu `id` como um novo projeto, nunca ligado ao ficheiro original |
+| `layerling_set_history_view` | consulta um estado anterior do projeto, como a vista Histórico (o projeto real mantém-se intacto; as ferramentas de alteração devolvem um erro até ser fechada) |
+| `layerling_restore_from_history` | traz objetos (também partes dentro de grupos) de um estado anterior de volta para o projeto como cópias, tal como "Trazer para o projeto" na vista Histórico — um único passo que Anular reverte |
 | `layerling_export_section_svg` | devolve os contornos num plano de corte como um SVG à escala 1:1, a partir dos mesmos corpos que a exportação |
 | `layerling_sketch_from_section` | cria um esboço a partir dos contornos num plano de corte, assente no corte: aberto no editor para alterar, ou transformado de imediato num corpo com uma altura indicada |
 | `layerling_sketch_from_face` | cria um esboço a partir do contorno de um lado plano de um objeto, furos incluídos, assente nesse lado: aberto no editor para alterar, ou transformado de imediato num corpo com uma altura indicada |
 | `layerling_sketch_from_outline` | cria um esboço a partir do contorno de objetos inteiros vistos diretamente sobre o plano de trabalho atual, assente nele: aberto no editor para alterar, ou transformado de imediato num corpo com uma altura indicada |
 | `layerling_export_drawing` | cria o desenho técnico da exportação "2D": três vistas à escala 1:1 numa folha ISO com medidas gerais e uma tabela dos furos redondos, como texto SVG ou PDF |
 | `layerling_export_mesh` | grava o ficheiro da janela de exportação como STL, 3MF, OBJ, STEP, SVG (vista superior, projeção na base, arestas visíveis ou a vista atual em linhas) ou DXF para corte a laser, a partir dos mesmos corpos; num caminho neste computador ou em base64; um ficheiro existente só é substituído com `overwrite` |
-| `layerling_save_project` | guarda todo o desenho editável como um ficheiro .lyl num caminho do computador onde o servidor MCP corre, sem caixa de diálogo; um ficheiro existente só é substituído com `overwrite`, é gravado através de um ficheiro temporário e o destino de Ctrl+S no editor mantém-se tal como está |
-| `layerling_open_project` | abre um ficheiro .lyl guardado a partir de um caminho do computador onde o servidor MCP corre como um novo desenho, tal como quando abres o ficheiro manualmente; o novo desenho não fica ligado ao ficheiro, pelo que as alterações são gravadas de volta com `layerling_save_project` para o mesmo caminho com `overwrite` |
-| `layerling_list_attachments` | lista os ficheiros anexados ao desenho (nome, tipo, tamanho), tal como o painel Anexos os mostra |
+| `layerling_save_project` | guarda todo o projeto editável como um ficheiro .lyl num caminho do computador onde o servidor MCP corre, sem caixa de diálogo; um ficheiro existente só é substituído com `overwrite`, é gravado através de um ficheiro temporário e o destino de Ctrl+S no editor mantém-se tal como está |
+| `layerling_open_project` | abre um ficheiro .lyl guardado a partir de um caminho do computador onde o servidor MCP corre como um novo projeto, tal como quando abres o ficheiro manualmente; o novo projeto não fica ligado ao ficheiro, pelo que as alterações são gravadas de volta com `layerling_save_project` para o mesmo caminho com `overwrite` |
+| `layerling_list_attachments` | lista os ficheiros anexados ao projeto (nome, tipo, tamanho), tal como o painel Anexos os mostra |
 | `layerling_get_attachment` | lê um ficheiro anexado, os respetivos bytes em base64, como Transferir no painel faz |
 | `layerling_add_attachment` | anexa um ficheiro fornecido em base64, com as verificações do painel; um nome já anexado só é substituído com `replace` |
 | `layerling_rename_attachment` | dá outro nome a um ficheiro anexado; o seu conteúdo mantém-se |
@@ -222,6 +222,6 @@ Isso permite que a IA se verifique a si própria: cria algo, tira uma imagem, ob
 
 ## Um exemplo
 
-Tu dizes: "Constrói-me uma caixa redonda com 60 mm de diâmetro, 40 mm de altura e parede de 2,5 mm, aberta em cima, mais uma tampa plana com 'Chá' escrito em arco." A IA cria os cilindros, esvazia um deles, coloca o texto curvo na tampa e tira imagens no final para ver se encaixa.
+Tu dizes: "Constrói-me uma caixa redonda com 60 mm de diâmetro, 40 mm de altura e parede de 2,5 mm, aberta em cima, mais uma tampa plana com 'Chá' escrito em arco." A IA cria os cilindros, cria uma cavidade num deles, coloca o texto curvo na tampa e tira imagens no final para ver se encaixa.
 
 > **Dica:** Dá à IA dimensões concretas e diz-lhe para que serve a peça ("suporte para um varão de 12 mm, compatível com uma Bambu Lab A1"). Assim ela toma decisões mais sensatas. E acompanha a construção: podes intervir a qualquer momento, porque é o mesmo editor.

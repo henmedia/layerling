@@ -42,7 +42,7 @@ Gratis, geen account, niets te installeren: open **https://layerling.com/** en g
 
 - **Bouwen zoals je het kent** – sleep vormen naar het printbed, maak er gaten van, groepeer, lijn uit, snap op andere onderdelen, sleep met Alt voor een kopie. Typ exacte maten en posities in als je die nodig hebt, zet het werkvlak op elk vlak, zet vormen neer op schuine vlakken. Met mappen blijft een lange objectenlijst overzichtelijk.
 - **Randen afwerken** – schuin elke rand af of rond hem af, ook hol, en pas hem later aan of haal de bewerking weg. De geometrie blijft exact.
-- **Tekenen en vormgeven** – schetsen met exacte lengtes en hoeken, geëxtrudeerd, gewenteld, langs een pad getrokken of als overgang tussen schetsen tot lichamen gemaakt; een foto omgezet in lijnen. Hol een lichaam uit tot een gelijkmatige wand, splits of rek het op een vlak, offset, pons, omhulsel, adapter, doorsnijding.
+- **Tekenen en vormgeven** – schetsen met exacte lengtes en hoeken, geëxtrudeerd, gewenteld, langs een pad getrokken of als overgang tussen schetsen tot lichamen gemaakt; een foto omgezet in lijnen. Hol een lichaam uit tot een gelijkmatige wand, splits of rek het op een vlak, offset, pons, omhulsel, samensmelten, adapter, doorsnijding.
 - **Onderdelen die op elkaar passen** – schroefdraad (metrisch, UNC/UNF, G en NPT), schroeven, moeren en getapte gaten, gaten voor warm in te drukken inzetstukken en magneten, deksels die vastklikken, sluiten of afdichten met een afdichting, scharnieren en kabelrupsen die in één keer worden geprint, tandwielen (waaronder worm- en globoidale wormwielaandrijvingen), GT2-, V-groef- en touwpoelies (optioneel met steunringen of kogellagerzittingen), en een controle van de speling voordat je print.
 - **Kant-en-klare hulpmiddelen** – ruim honderd vormen en gereedschappen: Gridfinity-bakken en grondplaten, Raspberry Pi-borden en uitsparingen voor aansluitingen, ventilatoren, veren, vazen, gatenpatronen en oppervlaktestructuren, mallen, uitsteekvormen, flexi-figuren, naambordjes.
 - **Goed printen** – meer dan 230 printerplaten, meerdere platen per ontwerp, gemarkeerde overhangen, een printcontrole die dunne wanden en zwevende delen vindt, ondersteuningsribben en kleuren aanbrengen voor meerkleurenprints.
@@ -562,7 +562,7 @@ layerling is een aangepaste versie van SketchForge-3D en valt onder de **GNU Aff
 (`AGPL-3.0-only`) – dezelfde licentie als het origineel. Zie [LICENSE](LICENSE).
 
 Pas je layerling aan en laat je mensen de aangepaste versie via een netwerk gebruiken, dan verplicht artikel 13 van de
-licentie je om hun de bijbehorende broncode aan te bieden. Het dashboard heeft precies daarvoor een **Source**-link: zet
+licentie je om hun de bijbehorende broncode aan te bieden. Het dashboard heeft precies daarvoor een **GitHub**-link: zet
 `NEXT_PUBLIC_SOURCE_CODE_URL` bij het bouwen op de openbare URL van de broncode waaruit je build is gemaakt.
 
 De vertaling naar Engelse braille graad 2 (UEB) gebruikt [liblouis](https://github.com/liblouis/liblouis) 3.40.0 (ongewijzigd naar WebAssembly gebouwd in `apps/web/public/liblouis/`), onder de **GNU Lesser General Public License v2.1 or later** (`LGPL-2.1-or-later`; zie `apps/web/public/liblouis/COPYING.LESSER`).

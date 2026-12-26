@@ -27,7 +27,7 @@ FLSun, SeeMeCNC 또는 Anycubic Predator와 같은 델타 프린터는 원형 �
 
 경고가 나타나더라도 작업을 계속 진행할 수 있습니다. 이는 슬라이서로 넘긴 뒤에야 부품이 너무 크다는 사실을 알게 되는 상황을 막기 위한 안내입니다. 너무 큰 부품은 {{ui:editor.tool.split}} 도구로 반으로 나누어 두 부분을 따로 출력하면 해결할 수 있는 경우가 많습니다.
 
-메시지의 {{ui:status.bedOverhangMove}} 버튼은 옆으로 벗어난 물체를 다른 것들을 피해 플레이트 위로 다시 놓습니다. [[Ctrl+Z]]로 되돌립니다.
+메시지의 {{ui:status.bedOverhangMove}} 버튼은 옆으로 벗어난 바디를 다른 것들을 피해 플레이트 위로 다시 놓습니다. [[Ctrl+Z]]로 되돌립니다.
 
 일부 부품을 의도적으로 플레이트 옆에 치워 두었다면 메시지의 작은 X 아이콘을 클릭하세요. 그러면 해당 바디들에 대한 경고만 사라집니다. 그중 하나가 다시 영역 안으로 들어왔다가 나중에 밖으로 이동하거나, 다른 바디가 새로 벗어나면 메시지가 다시 나타납니다. 숨겨진 바디는 계산에 포함되지 않으므로, 치워 둔 부품을 숨기는 것도 방법입니다.
 
@@ -81,7 +81,7 @@ FLSun, SeeMeCNC 또는 Anycubic Predator와 같은 델타 프린터는 원형 �
 그대로 출력한 뒤 모따기된 쪽이 먼저 들어가도록 핀을 가장 좁은 구멍부터 순서대로 끼워 보세요. **핀이 뻑뻑하지 않고 겨우 돌아가는 가장 작은 구멍**의 수치가 사용하는 프린터의 유격입니다. 해당 숫자를 {{ui:workspace.printerPlay}} 필드에 입력하거나 필드 아래의 값 목록에서 클릭하세요. 이 유격은 한쪽 면 기준 밀리미터(mm) 단위이며, 브라우저에 저장되어 모든 디자인에 유지됩니다. 필드가 비어 있으면 아직 측정하지 않았음을 뜻합니다.
 프린터를 여러 대 사용한다면 먼저 {{ui:workspace.printer}} 항목에서 출력할 프린터를 선택하세요. 각 프린터마다 고유의 유격 값이 저장되며, 이후 새로 적용하는 기능들은 현재 디자인에 설정된 프린터의 유격 값을 기본값으로 시작합니다. 유격이 저장되지 않은 프린터는 프린터를 선택하지 않았을 때 설정한 유격 값을 사용합니다.
 
-유격을 설정하고 나면, 이후 새로 생성하는 요소들은 내장 기본값 대신 이 유격 값으로 시작합니다. {{ui:editor.tool.lid}} 도구의 {{ui:lid.gap}} 및 {{ui:lid.hingePinPlay}}, 새로 만드는 {{ui:shape.dovetail}}, {{ui:shape.snapFit}} 및 {{ui:shape.egg}}의 유격, 새 너트나 탭 구멍의 {{ui:prop.clearance}}(전체 지름에 걸친 여유 공간이므로 유격의 2배 적용), 그리고 {{ui:editor.tool.clearance}} 도구의 {{ui:clearance.threshold}}가 이에 해당합니다. {{ui:editor.tool.split}} 도구에 포함된 다웰, 플러그 및 도브테일의 {{ui:split.connectorClearance}} 역시 마찬가지입니다. 해당 필드에 이 값이 그대로 유지되는 동안에는 옆에 “{{ui:printerPlay.fromFitTest}}” 표시가 나타나 출처를 알려줍니다. 일체형으로 출력되는 경첩과 {{ui:editor.tool.flexi}} 도구의 관절은 0.4 mm 값을 유지합니다. 한 번에 출력되는 부품은 레이어 사이 간격도 열려 있어야 하는데, 따로 출력한 핀으로는 이 간격을 측정할 수 없기 때문입니다. 자석이나 Gridfinity 키를 압입할 공간, 기성품 소켓이나 회로 기판이 들어갈 공간 역시 각자의 고유 값을 유지합니다. 이미 디자인에 배치된 바디나 기존 디자인을 열었을 때의 바디는 절대 변경되지 않습니다.
+유격을 설정하고 나면, 이후 새로 생성하는 요소들은 내장 기본값 대신 이 유격 값으로 시작합니다. {{ui:editor.tool.lid}} 도구의 {{ui:lid.gap}} 및 {{ui:lid.hingePinPlay}}, 새로 만드는 {{ui:shape.dovetail}}, {{ui:shape.profileBar}}, {{ui:shape.snapFit}}, {{ui:shape.bearing}}, {{ui:shape.egg}}, {{ui:shape.foldingHandle}}, {{ui:shape.frenchCleat}} 및 {{ui:shape.energyChain}}과 U 채널의 {{ui:prop.uChannelLid}} 유격, 새 너트나 탭 구멍의 {{ui:prop.clearance}}(전체 지름에 걸친 여유 공간이므로 유격의 2배 적용), 그리고 {{ui:editor.tool.clearance}} 도구의 {{ui:clearance.threshold}}가 이에 해당합니다. {{ui:editor.tool.split}} 도구에 포함된 모든 커넥터의 {{ui:split.connectorClearance}} 역시 마찬가지입니다. 해당 필드에 이 값이 그대로 유지되는 동안에는 옆에 “{{ui:printerPlay.fromFitTest}}” 표시가 나타나 출처를 알려줍니다. 일체형으로 출력되는 경첩과 {{ui:editor.tool.flexi}} 도구의 관절은 0.4 mm 값을 유지합니다. 한 번에 출력되는 부품은 레이어 사이 간격도 열려 있어야 하는데, 따로 출력한 핀으로는 이 간격을 측정할 수 없기 때문입니다. 자석({{ui:editor.tool.split}}의 자석 제외)이나 Gridfinity 키를 압입할 공간, 기성품 소켓이나 회로 기판이 들어갈 공간 역시 각자의 고유 값을 유지합니다. 이미 디자인에 배치된 바디나 기존 디자인을 열었을 때의 바디는 절대 변경되지 않습니다.
 
 ## 종이로 크기 확인하기
 

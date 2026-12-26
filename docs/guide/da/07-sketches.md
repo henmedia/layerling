@@ -329,7 +329,7 @@ Knappen slår stregen til, når den åbner vinduet, så fluebenet er allerede sa
 - En **åben linje** bliver til en stribe, centreret på linjen. {{ui:sketch.strokeCap}} sætter hvordan dens ender ser ud: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (længere med halv bredde) eller {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} gælder for begge: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} eller {{ui:sketch.strokeJoin.bevel}}.
 
-Skitsen beholder den tegnede linje. Åbn den igen og du fortsætter med at ændre linje og streg; fjern krydset og arealet bygges igen. Kurver brydes i korte lige stykker til det. En revolvering har ingen streg.
+Skitsen beholder den tegnede linje. Åbn den igen og du fortsætter med at ændre linje og streg; fjern krydset og arealet bygges igen. På et lukket omrids forbliver kurver normalt ægte kurver; på en åben linje, med affasede hjørner eller i en revolvering brydes de i korte lige stykker. En revolvering har ingen streg.
 
 I en revolvering er stregen en tynd væg: tegn væggen af en vase eller et krus som **én åben linje** til venstre for aksen, kryds {{ui:sketch.stroke}} og sæt bredden, så drejer revolveringen båndet. Det der når hen over aksen, skæres af ved den.
 
