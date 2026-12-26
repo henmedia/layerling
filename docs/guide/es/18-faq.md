@@ -522,6 +522,12 @@ Normalmente de 0,2 a 0,4 mm, según la impresora. La prueba de ajuste la mide: i
 
 Más información: [La holgura de tu impresora: la prueba de ajuste](chapter:printing#la-holgura-de-tu-impresora-la-prueba-de-ajuste)
 
+### Mis bloques de construcción encajan demasiado apretados o demasiado flojos. ¿Cómo encuentro el ajuste correcto?
+
+Selecciona un bloque y haz clic en {{ui:workspace.fitTestMake}} en sus ajustes. Se ponen seis bloques pequeños en la placa, cada uno con un ajuste distinto y su número en la parte delantera. Imprímelos y pruébalos en bloques que tengas. Escribe el número del que mejor sujete en {{ui:brick.play}} de un bloque y haz clic en {{ui:brick.playForAll}}: todos los bloques del diseño reciben este ajuste y los nuevos empiezan con él. Los bloques bloqueados y los que están en grupos conservan el suyo.
+
+Más información: [Bloques de construcción](chapter:shapes#bloques-de-construccion)
+
 ### Mi tornillo entra en la tuerca impresa, pero no en el agujero roscado. ¿Por qué?
 
 Un {{ui:thread.bore}} se corta igual que una {{ui:thread.nut}}, pero tiene sus propios ajustes y no toma los de tu tuerca. Lo más fácil: duplica la tuerca que encaja, pon {{ui:inspector.threadRole}} en {{ui:thread.bore}}, así conserva {{ui:prop.clearance}} y la holgura axial, y ajusta la longitud. Después usa {{ui:editor.tool.ungroup}} en la pieza, cambia la rosca antigua por esta y vuelve a {{ui:editor.tool.group}}. Una rosca a través de una pieza gruesa es más larga que en una tuerca y gira más dura; si sigue atascándose, añade 0,1 mm de {{ui:prop.clearance}}.

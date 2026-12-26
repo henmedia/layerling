@@ -522,6 +522,12 @@ Meestal 0,2 tot 0,4 mm, afhankelijk van de printer. De pastest meet het: print d
 
 Meer: [De speling van je printer: de pastest](chapter:printen#de-speling-van-je-printer-de-pastest)
 
+### Mijn bouwstenen zitten te vast of te los. Hoe vind ik de juiste passing?
+
+Selecteer een steen en klik in de instellingen ervan op {{ui:workspace.fitTestMake}}. Er komen zes kleine stenen op de plaat, elk met een andere passing en het getal ervan op de voorkant. Print ze en probeer ze op stenen die je hebt. Vul het getal van de steen die het best houdt in bij {{ui:brick.play}} van een steen en klik op {{ui:brick.playForAll}}: alle stenen in het ontwerp krijgen deze passing, en nieuwe stenen beginnen ermee. Vergrendelde stenen en stenen in groepen houden hun eigen passing.
+
+Meer: [Bouwstenen](chapter:vormen#bouwstenen)
+
 ### Mijn bout past in de geprinte moer maar niet in het getapte gat. Waarom?
 
 Een {{ui:thread.bore}} wordt op dezelfde manier gesneden als een {{ui:thread.nut}}, maar heeft eigen instellingen en neemt die van je moer niet over. Het makkelijkst: dupliceer de moer die past, zet {{ui:inspector.threadRole}} op {{ui:thread.bore}}, waarbij {{ui:prop.clearance}} en de axiale speling behouden blijven, en stel de lengte in. Kies daarna {{ui:editor.tool.ungroup}} bij het onderdeel, vervang de oude draad door deze en kies weer {{ui:editor.tool.group}}. Schroefdraad door een dik onderdeel is langer dan in een moer en draait zwaarder; blijft hij hangen, geef dan 0,1 mm meer {{ui:prop.clearance}}.

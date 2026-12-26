@@ -522,6 +522,12 @@ Obvykle 0,2 až 0,4 mm, podle tiskárny. Změří ji test vůle: vytiskněte mal
 
 Více: [Vůle vaší tiskárny: test vůle](chapter:printing#vule-vasi-tiskarny-test-vule)
 
+### Moje kostky drží příliš pevně, nebo příliš volně. Jak najdu správnou vůli?
+
+Vyberte kostku a v jejím nastavení klikněte na {{ui:workspace.fitTestMake}}. Na desku se položí šest malých kostek, každá s jinou vůlí a jejím číslem na přední straně. Vytiskněte je a vyzkoušejte na kostkách, které máte. Číslo té, která drží nejlépe, zadejte u některé kostky do pole {{ui:brick.play}} a klikněte na {{ui:brick.playForAll}}: tuto vůli dostanou všechny kostky v návrhu a nové kostky s ní začínají. Zamčené kostky a kostky ve skupinách si nechají svou.
+
+Více: [Stavebnicové kostky](chapter:shapes#stavebnicove-kostky)
+
 ### Šroub sedí do vytištěné matice, ale ne do závitové díry. Proč?
 
 {{ui:thread.bore}} se řeže stejně jako {{ui:thread.nut}}, ale má vlastní nastavení a nepřebírá nastavení vaší matice. Nejjednodušší cesta: zduplikujte matici, která sedí, přepněte {{ui:inspector.threadRole}} na {{ui:thread.bore}}, přičemž {{ui:prop.clearance}} a axiální vůle zůstanou, a nastavte délku. Potom u dílu použijte {{ui:editor.tool.ungroup}}, vyměňte starý závit za tento a znovu použijte {{ui:editor.tool.group}}. Závit skrz tlustý díl je delší než v matici a točí se ztuha; pokud se stále zastavuje, přidejte 0,1 mm {{ui:prop.clearance}}.

@@ -522,6 +522,12 @@ Meist 0,2 bis 0,4 mm, je nach Drucker. Die Passprobe misst es: Drucke die kleine
 
 Mehr dazu: [Spiel deines Druckers: die Passprobe](chapter:drucken#spiel-deines-druckers-die-passprobe)
 
+### Meine Bausteine sitzen zu fest oder zu locker. Wie finde ich die richtige Passung?
+
+Wähle einen Baustein aus und klicke in seinen Einstellungen auf {{ui:workspace.fitTestMake}}. Das legt sechs kleine Steine auf die Platte, jeder mit einer anderen Passung und ihrer Zahl auf der Vorderseite. Drucke sie aus und probiere sie an Steinen, die du hast. Trag die Zahl des Steins, der am besten hält, bei einem Baustein unter {{ui:brick.play}} ein und klicke auf {{ui:brick.playForAll}}: Alle Bausteine im Entwurf bekommen diese Passung, und neue Steine fangen damit an. Gesperrte Steine und Steine in Gruppen behalten ihre.
+
+Mehr dazu: [Bausteine](chapter:formen#bausteine)
+
 ### Meine Schraube passt in die gedruckte Mutter, aber nicht ins Gewindeloch. Warum?
 
 Ein {{ui:thread.bore}} wird genauso geschnitten wie eine {{ui:thread.nut}}, hat aber eigene Einstellungen und übernimmt die deiner Mutter nicht. Am einfachsten: die passende Mutter duplizieren, {{ui:inspector.threadRole}} auf {{ui:thread.bore}} stellen, dabei bleiben {{ui:prop.clearance}} und {{ui:prop.axialClearance}} erhalten, und die Länge einstellen. Dann beim Teil {{ui:editor.tool.ungroup}} wählen, das alte Gewinde gegen dieses tauschen und wieder {{ui:editor.tool.group}} wählen. Ein Gewinde durch ein dickes Teil ist länger als in einer Mutter und dreht schwerer; bleibt es stecken, gib 0,1 mm mehr {{ui:prop.clearance}}.

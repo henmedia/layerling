@@ -522,6 +522,12 @@ Zwykle od 0,2 do 0,4 mm, zależnie od drukarki. Mierzy to test pasowania: wydruk
 
 Więcej: [Luz twojej drukarki: test pasowania](chapter:printing#luz-twojej-drukarki-test-pasowania)
 
+### Moje klocki trzymają za mocno albo za luźno. Jak znaleźć właściwe pasowanie?
+
+Zaznacz klocek i kliknij {{ui:workspace.fitTestMake}} w jego ustawieniach. Na płycie pojawi się sześć małych klocków, każdy z innym pasowaniem i jego liczbą z przodu. Wydrukuj je i wypróbuj na klockach, które masz. Wpisz liczbę tego, który trzyma najlepiej, w polu {{ui:brick.play}} dowolnego klocka i kliknij {{ui:brick.playForAll}}: wszystkie klocki w projekcie dostaną to pasowanie, a nowe będą od niego zaczynać. Zablokowane klocki i klocki w grupach zachowują swoje.
+
+Więcej: [Klocki](chapter:shapes#klocki)
+
 ### Śruba pasuje do wydrukowanej nakrętki, ale nie do otworu gwintowanego. Dlaczego?
 
 {{ui:thread.bore}} jest nacinany tak samo jak {{ui:thread.nut}}, ale ma własne ustawienia i nie przejmuje ustawień nakrętki. Najprościej: zduplikuj pasującą nakrętkę, ustaw {{ui:inspector.threadRole}} na {{ui:thread.bore}}, dzięki czemu {{ui:prop.clearance}} i luz osiowy zostają, i ustaw długość. Następnie użyj {{ui:editor.tool.ungroup}} na części, wymień stary gwint na ten i ponownie {{ui:editor.tool.group}}. Gwint przez grubą część jest dłuższy niż w nakrętce i obraca się ciężej; jeśli nadal się zacina, dodaj 0,1 mm do {{ui:prop.clearance}}.

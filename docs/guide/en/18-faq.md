@@ -522,6 +522,12 @@ Usually 0.2 to 0.4 mm, depending on the printer. The fit test measures it: print
 
 More: [Your printer's play: the fit test](chapter:printing#your-printer-s-play-the-fit-test)
 
+### My building bricks hold too tight or too loose. How do I find the right fit?
+
+Select a brick and click {{ui:workspace.fitTestMake}} in its settings. It puts six small bricks on the plate, each with a different fit and its number on the front. Print them and try them on bricks you have. Enter the number of the one that holds best under {{ui:brick.play}} of a brick and click {{ui:brick.playForAll}}: every brick in the design gets this fit, and new bricks start with it. Locked bricks and bricks in groups keep theirs.
+
+More: [Building bricks](chapter:shapes#building-bricks)
+
 ### My bolt fits the printed nut but not the tapped hole. Why?
 
 A {{ui:thread.bore}} is cut the same way as a {{ui:thread.nut}}, but it has its own settings and does not take over those of your nut. The easiest way: duplicate the nut that fits, set {{ui:inspector.threadRole}} to {{ui:thread.bore}}, which keeps its {{ui:prop.clearance}} and play, and set the length. Then {{ui:editor.tool.ungroup}} the part, swap the old thread for this one and {{ui:editor.tool.group}} again. A thread through a thick part is longer than in a nut and turns harder; if it still stops, add 0.1 mm of {{ui:prop.clearance}}.

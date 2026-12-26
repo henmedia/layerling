@@ -522,6 +522,12 @@ Biasanya 0.2 hingga 0.4 mm, bergantung pada pencetak. Ujian padanan mengukurnya:
 
 Lagi: [Kelonggaran pencetak anda: ujian padanan](chapter:printing#your-printer-s-play-the-fit-test)
 
+### Blok binaan saya terlalu ketat atau terlalu longgar. Bagaimanakah saya mencari kesesuaian yang betul?
+
+Pilih satu blok dan klik {{ui:workspace.fitTestMake}} dalam tetapannya. Enam blok kecil diletakkan di atas plat, setiap satu dengan kesesuaian berbeza dan nombornya di bahagian hadapan. Cetak dan cuba pada blok yang anda ada. Masukkan nombor blok yang paling baik cengkamannya di bawah {{ui:brick.play}} pada satu blok dan klik {{ui:brick.playForAll}}: semua blok dalam reka bentuk mendapat kesesuaian ini, dan blok baharu bermula dengannya. Blok yang dikunci dan blok dalam kumpulan mengekalkan nilainya.
+
+Lagi: [Blok binaan](chapter:shapes#blok-binaan)
+
 ### Bolt saya muat pada nat yang dicetak tetapi tidak pada lubang berulir. Mengapa?
 
 {{ui:thread.bore}} dipotong dengan cara yang sama seperti {{ui:thread.nut}}, tetapi mempunyai tetapan sendiri dan tidak mengambil tetapan nat anda. Cara paling mudah: gandakan nat yang muat, tukar {{ui:inspector.threadRole}} kepada {{ui:thread.bore}}, yang mengekalkan {{ui:prop.clearance}} dan kelonggaran paksi, lalu tetapkan panjangnya. Kemudian {{ui:editor.tool.ungroup}} bahagian itu, gantikan ulir lama dengan yang ini dan {{ui:editor.tool.group}} semula. Ulir melalui bahagian tebal lebih panjang daripada dalam nat dan lebih ketat dipusing; jika masih tersekat, tambah 0.1 mm pada {{ui:prop.clearance}}.

@@ -522,6 +522,12 @@ layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同�
 
 更多：[印表機間隙：配合測試](chapter:printing#your-printer-s-play-the-fit-test)
 
+### 我的積木太緊或太鬆。怎樣找到合適的配合？
+
+選取一塊積木，在它的設定中點擊 {{ui:workspace.fitTestMake}}。列印板上會放置六塊小積木，每塊的配合不同，數值標在正面。列印後在你已有的積木上試一試。把咬合最好的那塊的數值填到任意一塊積木的 {{ui:brick.play}} 中，再點擊 {{ui:brick.playForAll}}：設計中的所有積木都會使用此配合，新積木也以它開始。已鎖定的積木和群組中的積木保持各自的數值。
+
+更多：[積木](chapter:shapes#building-bricks)
+
 ### 螺栓能鎖進列印的螺帽，卻鎖不進螺紋孔，為什麼？
 
 {{ui:thread.bore}}和{{ui:thread.nut}}的切削方式相同，但它有自己的設定，不會沿用螺帽的設定。最簡單的做法：複製能配合的螺帽，把{{ui:inspector.threadRole}}改為{{ui:thread.bore}}，這樣會保留{{ui:prop.clearance}}和軸向間隙，然後設定長度。接著對零件執行{{ui:editor.tool.ungroup}}，用這個螺紋換掉舊的，再重新{{ui:editor.tool.group}}。穿過厚零件的螺紋比螺帽裡的長，轉起來較緊；如果仍然卡住，把{{ui:prop.clearance}}再增加 0.1 mm。

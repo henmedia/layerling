@@ -522,6 +522,12 @@ Yazıcıya bağlı olarak genellikle 0,2 ila 0,4 mm. Uyum testi bunu ölçer: ye
 
 Daha fazla bilgi: [Yazıcınızın boşluk payı: uyum testi](chapter:printing#your-printer-s-play-the-fit-test)
 
+### Yapı bloklarım çok sıkı ya da çok gevşek oturuyor. Doğru geçmeyi nasıl bulurum?
+
+Bir blok seçin ve ayarlarında {{ui:workspace.fitTestMake}} düğmesine tıklayın. Tablaya altı küçük blok konur; her birinin geçmesi farklıdır ve değeri ön yüzünde yazar. Bunları yazdırın ve elinizdeki bloklarda deneyin. En iyi tutan bloğun sayısını bir bloğun {{ui:brick.play}} alanına girin ve {{ui:brick.playForAll}} düğmesine tıklayın: tasarımdaki tüm bloklar bu geçmeyi alır, yeni bloklar da bununla başlar. Kilitli bloklar ve gruplardaki bloklar kendi değerini korur.
+
+Daha fazla bilgi: [Yapı blokları](chapter:shapes#yap-bloklar)
+
 ### Cıvatam basılan somuna uyuyor ama diş açılmış deliğe uymuyor. Neden?
 
 {{ui:thread.bore}}, {{ui:thread.nut}} ile aynı şekilde kesilir ama kendi ayarları vardır ve somununkileri almaz. En kolayı: uyan somunu çoğaltın, {{ui:inspector.threadRole}} alanını {{ui:thread.bore}} yapın; {{ui:prop.clearance}} ve eksenel boşluk korunur, ardından uzunluğu ayarlayın. Sonra parçada {{ui:editor.tool.ungroup}} seçin, eski dişi bununla değiştirin ve yeniden {{ui:editor.tool.group}} yapın. Kalın bir parçadan geçen diş, somundakinden uzundur ve daha zor döner; hâlâ takılıyorsa {{ui:prop.clearance}} değerine 0,1 mm ekleyin.

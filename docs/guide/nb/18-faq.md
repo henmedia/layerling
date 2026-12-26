@@ -522,6 +522,12 @@ Vanligvis 0,2 til 0,4 mm, avhengig av skriveren. Pasningstesten måler det: skri
 
 Mer: [Skriverens spillerom: pasningstesten](chapter:printing#your-printer-s-play-the-fit-test)
 
+### Byggeklossene mine sitter for stramt eller for løst. Hvordan finner jeg riktig pasning?
+
+Velg en kloss og klikk på {{ui:workspace.fitTestMake}} i innstillingene dens. Det legger seks små klosser på platen, hver med sin pasning og tallet på forsiden. Skriv dem ut og prøv dem på klosser du har. Skriv inn tallet fra den som holder best, under {{ui:brick.play}} på en kloss, og klikk på {{ui:brick.playForAll}}: alle klosser i designet får denne pasningen, og nye klosser starter med den. Låste klosser og klosser i grupper beholder sin.
+
+Mer: [Byggeklosser](chapter:shapes#byggeklosser)
+
 ### Skruen passer i den printede mutteren, men ikke i gjengehullet. Hvorfor?
 
 Et {{ui:thread.bore}} skjæres på samme måte som en {{ui:thread.nut}}, men har egne innstillinger og tar ikke over mutterens. Det enkleste: dupliser mutteren som passer, sett {{ui:inspector.threadRole}} til {{ui:thread.bore}}, så {{ui:prop.clearance}} og aksialt spillerom blir beholdt, og still inn lengden. Bruk så {{ui:editor.tool.ungroup}} på delen, bytt den gamle gjengen med denne og {{ui:editor.tool.group}} igjen. En gjenge gjennom en tykk del er lengre enn i en mutter og går tyngre; stopper den fortsatt, legg til 0,1 mm på {{ui:prop.clearance}}.

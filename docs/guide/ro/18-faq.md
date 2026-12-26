@@ -522,6 +522,12 @@ De obicei 0,2 până la 0,4 mm, în funcție de imprimantă. Testul de potrivire
 
 Mai mult: [Jocul imprimantei tale: testul de potrivire](chapter:printing#your-printer-s-play-the-fit-test)
 
+### Cărămizile mele de construcție se prind prea strâns sau prea slab. Cum găsesc ajustajul potrivit?
+
+Selectează o cărămidă și dă clic pe {{ui:workspace.fitTestMake}} în setările ei. Pe placă apar șase cărămizi mici, fiecare cu alt ajustaj și cu numărul lui pe față. Tipărește-le și încearcă-le pe cărămizi pe care le ai. Introdu numărul celei care ține cel mai bine la {{ui:brick.play}} al unei cărămizi și dă clic pe {{ui:brick.playForAll}}: toate cărămizile din proiect primesc acest ajustaj, iar cele noi încep cu el. Cărămizile blocate și cele din grupuri îl păstrează pe al lor.
+
+Mai mult: [Cărămizi de construcție](chapter:shapes#caramizi-de-constructie)
+
 ### Șurubul se potrivește în piulița printată, dar nu în gaura filetată. De ce?
 
 O {{ui:thread.bore}} este tăiată la fel ca o {{ui:thread.nut}}, dar are setări proprii și nu le preia pe cele ale piuliței. Cel mai simplu: duplică piulița care se potrivește, pune {{ui:inspector.threadRole}} pe {{ui:thread.bore}}, ceea ce păstrează {{ui:prop.clearance}} și jocul axial, apoi setează lungimea. După aceea {{ui:editor.tool.ungroup}} la piesă, înlocuiește filetul vechi cu acesta și {{ui:editor.tool.group}} din nou. Un filet printr-o piesă groasă este mai lung decât într-o piuliță și se rotește mai greu; dacă tot se blochează, adaugă 0,1 mm la {{ui:prop.clearance}}.

@@ -522,6 +522,12 @@ Som regel 0,2 til 0,4 mm, afhængigt af printeren. Pasprøven måler det: print 
 
 Mere: [Din printers spillerum: pasprøven](chapter:printing#din-printers-spillerum-paspr-ven)
 
+### Mine byggeklodser sidder for stramt eller for løst. Hvordan finder jeg den rigtige pasning?
+
+Vælg en klods, og klik på {{ui:workspace.fitTestMake}} i dens indstillinger. Det lægger seks små klodser på pladen, hver med sin pasning og tallet på forsiden. Print dem, og prøv dem på klodser, du har. Skriv tallet fra den, der holder bedst, under {{ui:brick.play}} på en klods, og klik på {{ui:brick.playForAll}}: alle klodser i designet får denne pasning, og nye klodser starter med den. Låste klodser og klodser i grupper beholder deres.
+
+Mere: [Byggeklodser](chapter:shapes#byggeklodser)
+
 ### Min skrue passer i den printede møtrik, men ikke i gevindhullet. Hvorfor?
 
 Et {{ui:thread.bore}} skæres på samme måde som en {{ui:thread.nut}}, men har sine egne indstillinger og overtager ikke møtrikkens. Det nemmeste: dupliker den møtrik, der passer, sæt {{ui:inspector.threadRole}} til {{ui:thread.bore}}, så {{ui:prop.clearance}} og aksialspillet bevares, og indstil længden. Brug derefter {{ui:editor.tool.ungroup}} på emnet, skift det gamle gevind ud med dette og {{ui:editor.tool.group}} igen. Et gevind gennem et tykt emne er længere end i en møtrik og går tungere; stopper det stadig, så læg 0,1 mm til {{ui:prop.clearance}}.

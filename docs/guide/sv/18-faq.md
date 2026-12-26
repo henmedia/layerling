@@ -522,6 +522,12 @@ Oftast 0,2 till 0,4 mm, beroende på skrivaren. Passningstestet mäter det: skri
 
 Mer: [Skrivarens spel: passningstestet](chapter:printing#skrivarens-spel-passningstestet)
 
+### Mina byggklossar sitter för hårt eller för löst. Hur hittar jag rätt passning?
+
+Markera en kloss och klicka på {{ui:workspace.fitTestMake}} i dess inställningar. Då läggs sex små klossar på plattan, var och en med sin passning och talet på framsidan. Skriv ut dem och prova dem på klossar du har. Ange talet från den som håller bäst under {{ui:brick.play}} på en kloss och klicka på {{ui:brick.playForAll}}: alla klossar i designen får den här passningen, och nya klossar börjar med den. Låsta klossar och klossar i grupper behåller sin.
+
+Mer: [Byggklossar](chapter:shapes#byggklossar)
+
 ### Skruven passar i den utskrivna muttern men inte i det gängade hålet. Varför?
 
 Ett {{ui:thread.bore}} skärs på samma sätt som en {{ui:thread.nut}}, men har egna inställningar och tar inte över mutterns. Enklast: duplicera muttern som passar, ställ {{ui:inspector.threadRole}} på {{ui:thread.bore}}, så att {{ui:prop.clearance}} och axiellt spel behålls, och ställ in längden. Använd sedan {{ui:editor.tool.ungroup}} på delen, byt den gamla gängan mot denna och {{ui:editor.tool.group}} igen. En gänga genom en tjock del är längre än i en mutter och går trögare; stannar den fortfarande, lägg till 0,1 mm på {{ui:prop.clearance}}.

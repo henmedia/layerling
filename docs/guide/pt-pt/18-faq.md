@@ -522,6 +522,12 @@ Normalmente 0,2 a 0,4 mm, conforme a impressora. O teste de encaixe mede-a: impr
 
 Mais informações: [A folga da tua impressora: o teste de encaixe](chapter:printing#your-printer-s-play-the-fit-test)
 
+### Os meus blocos de construção ficam demasiado apertados ou demasiado soltos. Como encontro o encaixe certo?
+
+Seleciona um bloco e clica em {{ui:workspace.fitTestMake}} nas definições dele. São colocados seis blocos pequenos na base, cada um com um encaixe diferente e o respetivo número na frente. Imprime-os e experimenta-os em blocos que já tenhas. Introduz o número do que segura melhor em {{ui:brick.play}} de um bloco e clica em {{ui:brick.playForAll}}: todos os blocos do projeto recebem este encaixe, e os novos começam com ele. Os blocos bloqueados e os que estão em grupos mantêm o seu.
+
+Mais informações: [Blocos de construção](chapter:shapes#blocos-de-construcao)
+
 ### O meu parafuso encaixa na porca impressa, mas não no furo roscado. Porquê?
 
 Um {{ui:thread.bore}} é cortado da mesma forma que uma {{ui:thread.nut}}, mas tem definições próprias e não assume as da porca. O mais fácil: duplica a porca que encaixa, muda {{ui:inspector.threadRole}} para {{ui:thread.bore}}, o que mantém {{ui:prop.clearance}} e a folga axial, e define o comprimento. Depois usa {{ui:editor.tool.ungroup}} na peça, troca a rosca antiga por esta e volta a {{ui:editor.tool.group}}. Uma rosca através de uma peça espessa é mais comprida do que numa porca e roda mais presa; se ainda encravar, junta 0,1 mm a {{ui:prop.clearance}}.

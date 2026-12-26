@@ -522,6 +522,12 @@ Bővebben: [Kettévágás](chapter:solids-and-holes#kettevagas)
 
 Bővebben: [A nyomtatód hézaga: az illesztési próba](chapter:printing#a-nyomtatod-hezaga-az-illesztesi-proba)
 
+### Az építőkockáim túl szorosak vagy túl lazák. Hogyan találom meg a megfelelő illesztést?
+
+Jelölj ki egy kockát, és a beállításaiban kattints erre: {{ui:workspace.fitTestMake}}. Hat kis kocka kerül a tálcára, mindegyik más illesztéssel, a számával az elején. Nyomtasd ki, és próbáld ki őket a meglévő kockáidon. Írd be a legjobban tartó kocka számát egy kocka {{ui:brick.play}} mezőjébe, és kattints erre: {{ui:brick.playForAll}}. A terv minden kockája ezt az illesztést kapja, és az új kockák ezzel indulnak. A zárolt és a csoportban lévő kockák megtartják a sajátjukat.
+
+Bővebben: [Építőkockák](chapter:shapes#epitokockak)
+
 ### A csavarom a nyomtatott anyába illik, de a menetes furatba nem. Miért?
 
 A {{ui:thread.bore}} ugyanúgy van kivágva, mint az {{ui:thread.nut}}, de saját beállításai vannak, és nem veszi át az anyáét. A legegyszerűbb: kettőzd meg a jó anyát, állítsd a {{ui:inspector.threadRole}} mezőt erre: {{ui:thread.bore}}, így a {{ui:prop.clearance}} és a tengelyirányú hézag megmarad, majd add meg a hosszt. Ezután használd az alkatrészen a {{ui:editor.tool.ungroup}} gombot, cseréld a régi menetet erre, majd újra a {{ui:editor.tool.group}} gombot. A vastag alkatrészen átmenő menet hosszabb, mint az anyában, és nehezebben forog; ha még mindig elakad, adj 0,1 mm-t a {{ui:prop.clearance}} értékhez.

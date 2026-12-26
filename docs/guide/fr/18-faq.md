@@ -522,6 +522,12 @@ En général de 0,2 à 0,4 mm, selon l'imprimante. Le test d'ajustement le mesur
 
 Pour en savoir plus : [Le jeu de votre imprimante : le test d'ajustement](chapter:printing#le-jeu-de-votre-imprimante-le-test-d-ajustement)
 
+### Mes briques de construction tiennent trop fort ou pas assez. Comment trouver le bon ajustement ?
+
+Sélectionnez une brique et cliquez sur {{ui:workspace.fitTestMake}} dans ses réglages. Six petites briques se posent sur le plateau, chacune avec un ajustement différent et son nombre sur la face avant. Imprimez-les et essayez-les sur des briques que vous avez. Saisissez le nombre de celle qui tient le mieux sous {{ui:brick.play}} d'une brique et cliquez sur {{ui:brick.playForAll}} : toutes les briques du design prennent cet ajustement, et les nouvelles commencent avec lui. Les briques verrouillées et celles dans des groupes gardent le leur.
+
+Pour en savoir plus : [Briques de construction](chapter:shapes#briques-de-construction)
+
 ### Ma vis entre dans l'écrou imprimé, mais pas dans le trou taraudé. Pourquoi ?
 
 Un {{ui:thread.bore}} est taillé comme un {{ui:thread.nut}}, mais il a ses propres réglages et ne reprend pas ceux de votre écrou. Le plus simple : dupliquez l'écrou qui convient, mettez {{ui:inspector.threadRole}} sur {{ui:thread.bore}}, ce qui conserve {{ui:prop.clearance}} et le jeu axial, puis réglez la longueur. Ensuite, utilisez {{ui:editor.tool.ungroup}} sur la pièce, remplacez l'ancien filetage par celui-ci et utilisez de nouveau {{ui:editor.tool.group}}. Un filetage à travers une pièce épaisse est plus long que dans un écrou et tourne plus dur ; s'il bloque encore, ajoutez 0,1 mm à {{ui:prop.clearance}}.

@@ -522,6 +522,12 @@ Creality Print처럼 분리된 바디의 색상을 가져오지 못하는 슬라
 
 자세히 보기: [프린터 유격 측정: 맞춤 테스트](chapter:printing#your-printer-s-play-the-fit-test)
 
+### 블록이 너무 빡빡하거나 너무 헐겁습니다. 알맞은 맞춤은 어떻게 찾나요?
+
+블록을 선택하고 설정에서 {{ui:workspace.fitTestMake}} 버튼을 클릭하세요. 맞춤이 서로 다른 작은 블록 여섯 개가 플레이트에 놓이며, 각 블록 앞면에 값이 적혀 있습니다. 출력해서 가지고 있는 블록에 끼워 보세요. 가장 잘 고정되는 블록의 값을 블록 하나의 {{ui:brick.play}} 항목에 입력하고 {{ui:brick.playForAll}} 버튼을 클릭하면 디자인의 모든 블록에 이 맞춤이 적용되고 새 블록도 이 값으로 시작합니다. 잠긴 블록과 그룹 안의 블록은 원래 값을 유지합니다.
+
+자세히 보기: [블록](chapter:shapes#building-bricks)
+
 ### 볼트가 출력한 너트에는 맞는데 탭 구멍에는 안 맞습니다. 왜 그런가요?
 
 {{ui:thread.bore}}은 {{ui:thread.nut}}와 같은 방식으로 깎이지만 설정이 따로 있어 너트의 설정을 가져오지 않습니다. 가장 쉬운 방법은 잘 맞는 너트를 복제한 뒤 {{ui:inspector.threadRole}}를 {{ui:thread.bore}}(으)로 바꾸는 것입니다. {{ui:prop.clearance}}와 축 방향 유격은 그대로 남으므로 길이만 정하세요. 그런 다음 부품을 {{ui:editor.tool.ungroup}}하고 기존 나사산을 이것으로 바꾼 뒤 다시 {{ui:editor.tool.group}}하세요. 두꺼운 부품을 지나는 나사산은 너트보다 길어서 더 뻑뻑합니다. 여전히 걸리면 {{ui:prop.clearance}}를 0.1 mm 늘리세요.

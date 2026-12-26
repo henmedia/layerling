@@ -522,6 +522,12 @@ Yleensä 0,2–0,4 mm tulostimesta riippuen. Sovitustesti mittaa sen: tulosta pi
 
 Lisätietoja: [Tulostimesi välys: sovitustesti](chapter:printing#your-printer-s-play-the-fit-test)
 
+### Rakennuspalikkani ovat liian tiukkoja tai liian löysiä. Miten löydän oikean sovitteen?
+
+Valitse palikka ja napsauta sen asetuksissa {{ui:workspace.fitTestMake}}. Alustalle tulee kuusi pientä palikkaa, joissa jokaisessa on eri sovite ja sen luku etupuolella. Tulosta ne ja kokeile niitä omiin palikoihisi. Kirjoita parhaiten pitävän luku jonkin palikan kenttään {{ui:brick.play}} ja napsauta {{ui:brick.playForAll}}: kaikki mallin palikat saavat tämän sovitteen, ja uudet palikat alkavat sillä. Lukitut ja ryhmissä olevat palikat pitävät omansa.
+
+Lisätietoja: [Rakennuspalikat](chapter:shapes#rakennuspalikat)
+
 ### Ruuvi sopii tulostettuun mutteriin, mutta ei kierrereikään. Miksi?
 
 {{ui:thread.bore}} leikataan samalla tavalla kuin {{ui:thread.nut}}, mutta sillä on omat asetuksensa eikä se peri mutterin asetuksia. Helpoin tapa: kopioi sopiva mutteri, vaihda {{ui:inspector.threadRole}} arvoon {{ui:thread.bore}}, jolloin {{ui:prop.clearance}} ja aksiaalivälys säilyvät, ja aseta pituus. Sen jälkeen {{ui:editor.tool.ungroup}} kappaleelle, vaihda vanha kierre tähän ja {{ui:editor.tool.group}} uudelleen. Paksun kappaleen läpi menevä kierre on pidempi kuin mutterissa ja pyörii raskaammin; jos se yhä jumittuu, lisää {{ui:prop.clearance}}-arvoon 0,1 mm.

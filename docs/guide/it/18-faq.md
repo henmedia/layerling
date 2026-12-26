@@ -522,6 +522,12 @@ Di solito da 0,2 a 0,4 mm, a seconda della stampante. La prova di accoppiamento 
 
 Per saperne di più: [Il gioco della tua stampante: la prova di accoppiamento](chapter:printing#il-gioco-della-tua-stampante-la-prova-di-accoppiamento)
 
+### I miei mattoncini sono troppo stretti o troppo larghi. Come trovo il gioco giusto?
+
+Seleziona un mattoncino e fai clic su {{ui:workspace.fitTestMake}} nelle sue impostazioni. Sul piano compaiono sei piccoli mattoncini, ognuno con un gioco diverso e il suo numero sul davanti. Stampali e provali su mattoncini che hai già. Inserisci il numero di quello che tiene meglio in {{ui:brick.play}} di un mattoncino e fai clic su {{ui:brick.playForAll}}: tutti i mattoncini del progetto prendono questo gioco e quelli nuovi partono con esso. I mattoncini bloccati e quelli nei gruppi mantengono il loro.
+
+Per saperne di più: [Mattoncini](chapter:shapes#mattoncini)
+
 ### La vite entra nel dado stampato ma non nel foro filettato. Perché?
 
 Un {{ui:thread.bore}} è tagliato come un {{ui:thread.nut}}, ma ha impostazioni proprie e non prende quelle del dado. Il modo più semplice: duplica il dado che calza, imposta {{ui:inspector.threadRole}} su {{ui:thread.bore}}, che mantiene {{ui:prop.clearance}} e il gioco assiale, e regola la lunghezza. Poi {{ui:editor.tool.ungroup}} sul pezzo, sostituisci il vecchio filetto con questo e {{ui:editor.tool.group}} di nuovo. Un filetto attraverso un pezzo spesso è più lungo che in un dado e gira più duro; se si blocca ancora, aggiungi 0,1 mm a {{ui:prop.clearance}}.

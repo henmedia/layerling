@@ -522,6 +522,12 @@ Običajno od 0,2 do 0,4 mm, odvisno od tiskalnika. Izmeri jo preizkus ujemanja: 
 
 Več: [Zračnost tvojega tiskalnika: preizkus ujemanja](chapter:tiskanje#zracnost-tvojega-tiskalnika-preizkus-ujemanja)
 
+### Moji gradniki držijo pretesno ali preohlapno. Kako najdem pravi ujem?
+
+Izberi gradnik in v njegovih nastavitvah klikni {{ui:workspace.fitTestMake}}. Na ploščo se postavi šest majhnih gradnikov, vsak z drugim ujemom in njegovo številko spredaj. Natisni jih in preizkusi na gradnikih, ki jih imaš. Številko tistega, ki drži najbolje, vnesi pri enem od gradnikov pod {{ui:brick.play}} in klikni {{ui:brick.playForAll}}: vsi gradniki v načrtu dobijo ta ujem, novi pa začnejo z njim. Zaklenjeni gradniki in gradniki v skupinah obdržijo svojega.
+
+Več: [Gradniki](chapter:oblike#gradniki)
+
 ### Vijak se prilega natisnjeni matici, ne pa navojni luknji. Zakaj?
 
 {{ui:thread.bore}} se izreže enako kot {{ui:thread.nut}}, vendar ima svoje nastavitve in ne prevzame nastavitev matice. Najlažje: podvoji matico, ki se prilega, nastavi {{ui:inspector.threadRole}} na {{ui:thread.bore}}, pri čemer se {{ui:prop.clearance}} in osna zračnost ohranita, ter nastavi dolžino. Nato pri delu {{ui:editor.tool.ungroup}}, zamenjaj stari navoj s tem in znova {{ui:editor.tool.group}}. Navoj skozi debel del je daljši kot v matici in se vrti težje; če se še vedno zatika, dodaj 0,1 mm pri {{ui:prop.clearance}}.
