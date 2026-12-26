@@ -14080,10 +14080,11 @@ export function LayerlingEditor({
     // beyond the lid and stays there: turned with it, it would come to lie on the box.
     const printed = lid;
     const printedOnLid = latch?.inPlace ? latch.clips : undefined;
-    if (hinge && lidTurnsWithHinge(options.hinge, options.hingeSide, options.stackTop)) {
+    if (!onItsPlace && hinge && lidTurnsWithHinge(options.hinge, options.hingeSide, options.stackTop)) {
       ({ lid, loose } = lidTurnedWithHinge(lid, loose, (part) => onBox.has(part.id) || part.id === gasket?.ring.id));
     }
-    // Onto the box from where it was before that half turn, with the clips printed in place on it.
+    // Onto the box instead, with the clips printed in place on it. What is loose stays where it was laid beside the box:
+    // half round with the lid it would come to lie in or behind the box, as split lids lie together, not in their row.
     if (onItsPlace) {
       lid = lidClosedOnBox(printed, onItsPlace);
       if (printedOnLid) loose = loose.map((part) => (part.id === printedOnLid.id ? lidClosedOnBox(printedOnLid, onItsPlace) : part));
@@ -14445,7 +14446,7 @@ export function LayerlingEditor({
             const closed = lidSetOnBox(asked, result) ? result.closed ?? null : null;
             const lidClips = result.latch?.inPlace ? result.latch.clips : undefined;
             const shown = (list: LidPreviewPart[]) => done(closed ? list.map((part, index) => (part.role === "lid" || parts[index].shape === lidClips ? { ...part, shape: lidClosedOnBox(parts[index].shape, closed) } : part)) : list, null);
-            if (!result.hinge || !lidTurnsWithHinge(asked.hinge, asked.hingeSide, asked.stackTop)) return shown(parts);
+            if (closed || !result.hinge || !lidTurnsWithHinge(asked.hinge, asked.hingeSide, asked.stackTop)) return shown(parts);
             const clips = result.latch?.clips && lidLatchOnBox(result.latch.style) ? result.latch.clips : null;
             const beside = parts.filter((part) => part.role === "loose").map((part) => part.shape);
             const turned = lidTurnedWithHinge(result.lid, beside, (shape) => shape === clips || shape === result.gasket?.ring);

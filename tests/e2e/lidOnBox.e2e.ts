@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -124,6 +125,18 @@ describe("a lid set closed on its box (real Manifold kernel)", () => {
     // Down where the box's cheeks hold them, and not in its wall.
     expect(clips.intersect(kernel.Manifold.cube([200, 4, 200], true).translate([0, boxBox.max[1] - 12, 0])).volume()).toBeGreaterThan(1);
     expect(clips.intersect(openBox(kernel)).volume()).toBeLessThan(0.5);
+  });
+
+  it("keeps the loose pins of hinged doors beside the box, not turned with the lid", async () => {
+    const kernel = await runtime();
+    const body = openBox(kernel, { divider: "x" });
+    const { result } = closedOn(kernel, body, { type: "plug", split: "doors", hinge: true, hingePrintPin: true });
+    const [pin, box] = [result.hinge!.pin!.boundingBox(), body.boundingBox()];
+    expect(pin.min[0] > box.max[0] || pin.max[0] < box.min[0] || pin.min[2] > box.max[2] || pin.max[2] < box.min[2]).toBe(true);
+    // The half turn that brings a hinge to the box's side is for a lid beside the box, in the editor and its preview alike.
+    const editor = readFileSync(path.resolve("apps/web/src/components/LayerlingEditor.tsx"), "utf8");
+    expect(editor).toContain("if (!onItsPlace && hinge && lidTurnsWithHinge(options.hinge, options.hingeSide, options.stackTop))");
+    expect(editor).toContain("if (closed || !result.hinge || !lidTurnsWithHinge(asked.hinge, asked.hingeSide, asked.stackTop)) return shown(parts);");
   });
 
   it("lays the lids of a split box in a row as before when they go beside it", async () => {

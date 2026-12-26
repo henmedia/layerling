@@ -24,7 +24,7 @@ afterEach(unmount);
 
 const room = (x: number) => ({ points: [[x, 0], [x + 10, 0], [x + 10, 10], [x, 10]] as [number, number][], centre: [x + 5, 5] as [number, number] });
 
-function mount(settings: Partial<LidOptions>, rooms: number) {
+function mount(settings: Partial<LidOptions>, rooms: number, dividersFrom?: number) {
   const changes: Partial<LidOptions>[] = [];
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -33,7 +33,7 @@ function mount(settings: Partial<LidOptions>, rooms: number) {
     root!.render(createElement(LidPanel, {
       targetName: "Box",
       settings: { ...LID_DEFAULTS, type: "slide", clickBumps: true, ...settings },
-      rooms: { outline: [], rooms: Array.from({ length: rooms }, (_, index) => room(index * 12)) },
+      rooms: { outline: [], rooms: Array.from({ length: rooms }, (_, index) => room(index * 12)), dividersFrom },
       workspace: DEFAULT_WORKPLANE_WORKSPACE,
       busy: false,
       error: null,
@@ -80,6 +80,18 @@ describe("the lid panel's stops of a slide-in lid", () => {
     expect(on.choices).toHaveLength(0);
     act(() => on.box!.click());
     expect(on.changes.at(-1)).toEqual({ slideStops: false });
+  });
+
+  it("offers two or one over dividers below the rim that the bumps still reach", () => {
+    // 2 mm of lid, 0.2 mm of gap and 0.35 mm of bump: 2.4 mm below the top is reached, 2.6 mm is not.
+    const { box, words, changes } = mount({}, 1, 2.4);
+    expect(words).toBe(t("lid.slideStops"));
+    act(() => box!.click());
+    expect(changes.at(-1)).toEqual({ slideStops: true });
+    unmount();
+    expect(mount({ slideStops: true, slideStopBumps: "one" }, 1, 2.4).choices).toHaveLength(2);
+    unmount();
+    expect(mount({}, 1, 2.6).words).toBe(t("lid.slideEndStop"));
   });
 
   it("stays away without an opening, bumps or a slide-in lid", () => {

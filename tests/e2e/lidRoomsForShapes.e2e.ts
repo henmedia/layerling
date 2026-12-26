@@ -19,7 +19,7 @@ function shape(overrides: Partial<WorkplaneShape> = {}): WorkplaneShape {
 }
 
 /** A box 100 x 70 x 35 built of a floor, four walls 2 mm thick and a divider across at x -10, all turned `turn` degrees. */
-function dividedBox(turn = 0) {
+function dividedBox(turn = 0, wallHeight = 33) {
   const rad = (turn * Math.PI) / 180;
   const part = (id: string, x: number, z: number, width: number, depth: number, height: number, elevation: number) =>
     shape({ id, x: x * Math.cos(rad) + z * Math.sin(rad), z: -x * Math.sin(rad) + z * Math.cos(rad), rotation: turn, width, depth, height, elevation, size: Math.max(width, depth) });
@@ -29,7 +29,7 @@ function dividedBox(turn = 0) {
     part("right", 49, 0, 2, 70, 33, 2),
     part("back", 0, -34, 100, 2, 33, 2),
     part("front", 0, 34, 100, 2, 33, 2),
-    part("wall", -10, 0, 1.2, 70, 33, 2),
+    part("wall", -10, 0, 1.2, 70, wallHeight, 2),
   ];
 }
 
@@ -51,6 +51,16 @@ describe("the compartments the lid panel numbers for the labels (real Manifold k
     const size = (points: [number, number][]) => [Math.max(...points.map(([x]) => x)) - Math.min(...points.map(([x]) => x)), Math.max(...points.map(([, z]) => z)) - Math.min(...points.map(([, z]) => z))];
     turned!.rooms.forEach((room, index) => size(room.points).forEach((value, axis) => expect(value).toBeCloseTo(size(square!.rooms[index].points)[axis], 1)));
     expect(size(turned!.outline[0])[0]).toBeCloseTo(100, 1);
+  });
+
+  it("says how far below the rim lower dividers start, for the stops of a slide-in lid (Discussion #3000)", async () => {
+    // Up to the rim there is nothing to look for; 2.35 mm lower is within the bumps' reach under a 2 mm lid, 20 mm is not.
+    expect((await lidTool.lidRoomsForShapes(dividedBox()))!.dividersFrom).toBeUndefined();
+    const lower = (await lidTool.lidRoomsForShapes(dividedBox(0, 30.65)))!;
+    expect(lower.rooms).toHaveLength(1);
+    expect(Math.abs(lower.dividersFrom! - 2.35)).toBeLessThan(0.02);
+    expect(lower.dividersFrom!).toBeLessThan(lidTool.lidSlideStopReach(lidTool.normalizeLidOptions({ type: "slide", clickBumps: true, slideStops: true })));
+    expect((await lidTool.lidRoomsForShapes(dividedBox(0, 13)))!.dividersFrom).toBeUndefined();
   });
 
   it("has nothing for a body without an opening at the top, or for holes alone", async () => {

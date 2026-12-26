@@ -974,6 +974,13 @@ export function slideSlotRoom(options: Pick<LidOptions, "gap"> & SlideBumpOption
 export function slideFrameNeeded(options: Pick<LidOptions, "gap"> & SlideBumpOptions) {
   return Math.ceil((slideSlotRoom(options) + SLIDE_FRAME_KEEP) * 10 - 1e-6) / 10;
 }
+/**
+ * How far below the box's top the bumps of a slide-in lid's stops look for a wall to stop at, in mm (`slidePlan`): the
+ * panel says with it whether a lower divider counts, before the lid is made.
+ */
+export function lidSlideStopReach(options: Pick<LidOptions, "slideFrame" | "thickness" | "gap" | "clickBumpHeight" | "slideStopHeight">) {
+  return options.slideFrame + options.thickness + options.gap + Math.max(SLIDE_BELOW, lidSlideStopHeight(options) - SLIDE_STOP_CATCH);
+}
 /** How far below the grooves' floor the opening must still be whole, in mm, so the lid's underside does not lie on it. */
 const SLIDE_BELOW = 0.05;
 /** A wall inside the box counts as one a slide-in lid stops at if its bumps reach at least this far past the wall's top, in mm. */
@@ -7716,13 +7723,47 @@ export function lidLabelsMoved(labels: readonly string[], before: readonly (read
   return moved;
 }
 
+/** The step in mm in which `lowerDividersFrom` goes down a box: no divider is that low that it lies between two steps. */
+const LOWER_DIVIDER_STEP = 0.5;
+/**
+ * How far below the top of `up` the first divider starts that parts its single compartment, in mm to about a hundredth;
+ * undefined where none does before the box's floor or as deep as the bumps of a slide-in lid can reach (Discussion #3000).
+ */
+function lowerDividersFrom(runtime: ManifoldToplevel, up: ManifoldSolid, created: { delete?: () => void }[]): number | undefined {
+  const box = up.boundingBox();
+  const top = box.max[2];
+  const roomsAt = (depth: number) => {
+    const section = keep(created, up.slice(top - depth));
+    const opening = keep(created, filled(runtime, section, created).subtract(section));
+    return opening.area() < MIN_OPENING_AREA ? 0 : lidRooms(opening.toPolygons() as Point[][]).length;
+  };
+  const deepest = Math.min(top - box.min[2], MAX_SLIDE_FRAME + MAX_LID_THICKNESS + MAX_LID_GAP + MAX_CLICK_BUMP_HEIGHT);
+  let above = 0;
+  for (let depth = LOWER_DIVIDER_STEP; depth < deepest; depth += LOWER_DIVIDER_STEP) {
+    const count = roomsAt(depth);
+    if (!count) return undefined;
+    if (count > 1) {
+      let below = depth;
+      while (below - above > 0.01) {
+        const middle = (above + below) / 2;
+        if (roomsAt(middle) > 1) below = middle;
+        else above = middle;
+      }
+      return below;
+    }
+    above = depth;
+  }
+  return undefined;
+}
+
 /**
  * The compartments of the selected bodies as Make lid numbers them for their labels (`lidRooms`), for the lid panel's
  * plan: the body's outline below the rim and each compartment's outline and middle, seen from above, x to the right and z
  * to the front as in the scene, a box that stands turned drawn square (`lidBoxTurn`). Null for no body, one that is not
- * closed, or one without an opening at the top.
+ * closed, or one without an opening at the top. Where the rim shows a single compartment, `dividersFrom` is how far below
+ * the top, in mm, lower dividers part it, if they do within a slide-in lid's reach.
  */
-export async function lidRoomsForShapes(targets: readonly WorkplaneShape[]): Promise<{ outline: [number, number][][]; rooms: { points: [number, number][]; centre: [number, number] }[] } | null> {
+export async function lidRoomsForShapes(targets: readonly WorkplaneShape[]): Promise<{ outline: [number, number][][]; rooms: { points: [number, number][]; centre: [number, number] }[]; dividersFrom?: number } | null> {
   if (!targets.some((shape) => !shape.hidden && !shape.hole && !isNonSolidShape(shape))) return null;
   const created: { delete?: () => void }[] = [];
   try {
@@ -7737,9 +7778,12 @@ export async function lidRoomsForShapes(targets: readonly WorkplaneShape[]): Pro
     const opening = keep(created, outline.subtract(section));
     if (opening.area() < MIN_OPENING_AREA) return null;
     const scene = ([x, y]: Point): [number, number] => [x, -y];
+    const rooms = lidRooms(opening.toPolygons() as Point[][]);
+    const dividersFrom = rooms.length === 1 ? lowerDividersFrom(runtime, up, created) : undefined;
     return {
       outline: (outline.toPolygons() as Point[][]).map((polygon) => polygon.map(scene)),
-      rooms: lidRooms(opening.toPolygons() as Point[][]).map((room) => ({ points: room.points.map(scene), centre: scene(room.centre) })),
+      rooms: rooms.map((room) => ({ points: room.points.map(scene), centre: scene(room.centre) })),
+      ...(dividersFrom === undefined ? {} : { dividersFrom }),
     };
   } catch (error) {
     noteManifoldFault(error);

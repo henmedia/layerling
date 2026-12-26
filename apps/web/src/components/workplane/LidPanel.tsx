@@ -119,6 +119,7 @@ import {
   MAX_LID_GRIP_DEPTH,
   normalizeLidOptions,
   lidSlideStopHeight,
+  lidSlideStopReach,
   lidSlideStopsFit,
   LID_SLIDE_STOP_BUMPS,
   MIN_SLIDE_STOP_HEIGHT,
@@ -198,7 +199,7 @@ export function LidPanel({
    * With labels, the body's compartments as Make lid numbers them (`lidRoomsForShapes`), seen from above: undefined while
    * they are measured, null for a body without an opening at the top.
    */
-  rooms?: { outline: [number, number][][]; rooms: { points: [number, number][]; centre: [number, number] }[] } | null;
+  rooms?: { outline: [number, number][][]; rooms: { points: [number, number][]; centre: [number, number] }[]; dividersFrom?: number } | null;
   /** The body has a lid from this tool already: the panel starts from its settings, and Apply changes that lid. */
   replaces?: boolean;
   /** The body has a lid on its other end only (it was turned over since): Apply makes a second lid, for this end. */
@@ -283,8 +284,8 @@ export function LidPanel({
   const neckMiss = neckStandard && neckTop !== undefined ? lidNeckFit(neckStandard, neckTop) : null;
   // A slide-in lid's frame must leave the wall whole above the slot: thinner, it says how much is needed.
   const frameNeeds = slideFrameNeeded(settings);
-  // Whether the body has dividers between compartments.
-  const divided = (rooms?.rooms.length ?? 0) > 1;
+  // Whether the body has dividers a slide-in lid's stops click at: up to the rim, or lower but within the bumps' reach.
+  const divided = (rooms?.rooms.length ?? 0) > 1 || (rooms?.dividersFrom !== undefined && rooms.dividersFrom < lidSlideStopReach(settings));
   // Latches go on a plug or flat lid whose plate lies on the rim; a pivot lid lies in the opening.
   const latchesFit = lidLatchesFit(settings) && !(settings.hinge && hingeStyle === "pivot");
   // A gasket lies in a rim the lid's plate presses on; its ring as it comes out of the settings.
