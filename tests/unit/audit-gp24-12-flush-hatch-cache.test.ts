@@ -138,13 +138,13 @@ describe("audit gp24-12: syncFlushHatchOverlay caching, material reuse, and 300-
       let selected = ["s5"];
       for (let step = 0; step < 300; step += 1) {
         const phase = step % 6;
+        // This test is about reuse and memory, not the time budget: a slow machine must not put the hatch off here.
+        state.flushHatchLastDurationMs = 0;
         if (phase === 0) {
           syncFlushHatchOverlay(state, true, selected, false);
         } else if (phase === 1) {
           state.shapeRecords.get("s5")!.object.position.x = 20 + (step % 4) * 2;
           state.flushHatchLastSyncMs = 0;
-          // This test is about reuse and memory, not the drag budget: a slow machine must not pause the hatch here.
-          state.flushHatchLastDurationMs = 0;
           syncFlushHatchOverlay(state, true, selected, true);
         } else if (phase === 2) {
           syncFlushHatchOverlay(state, true, selected, false);
