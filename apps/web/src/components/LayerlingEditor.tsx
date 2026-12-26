@@ -7727,6 +7727,7 @@ export function LayerlingEditor({
     setPaintTool(null);
     deleteFaceRunRef.current += 1;
     setDeleteFaceTool(null);
+    iconTagReadRunRef.current += 1;
     setIconTagPanelOpen(false);
     setQrCodePanelOpen(false);
     setToolInsertPanelOpen(false);
@@ -10778,6 +10779,7 @@ export function LayerlingEditor({
     closeSplit();
     if (!invalidateCadModifierSession()) setEdgeModifier(null);
     setFontManagerOpen(false);
+    iconTagReadRunRef.current += 1;
     setIconTagPanelOpen(false);
     setQrCodePanelOpen(false);
     setAlignMode(false);
@@ -32081,6 +32083,7 @@ export function LayerlingEditor({
     setSurfaceFacePick(null);
     setSurfaceRegionDraw(null);
     setSurfaceDrawnRegion(null);
+    iconTagReadRunRef.current += 1;
     setIconTagPanelOpen(false);
     setQrCodePanelOpen(false);
     setToolInsertPanelOpen(false);
