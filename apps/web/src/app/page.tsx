@@ -72,6 +72,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { WelcomeGuideBody } from "@/components/WelcomeGuide";
 import { DashboardWelcome, useWelcomeHidden } from "@/components/DashboardWelcome";
 import {
+  DESIGN_FAVORITES_STORAGE_KEY,
   emptyDesignFavorites,
   isBrowserFavorite,
   isServerFavorite,
@@ -127,7 +128,7 @@ import { readSelectionSets, writeSelectionSets } from "@/lib/selectionSets";
 import { readCornerRulers, seedStartCornerRuler, writeCornerRulers } from "@/lib/cornerRulerStore";
 import { readTape, writeTape } from "@/lib/tapeStore";
 import { readDesignDrawingInfo, writeDesignDrawingInfo } from "@/lib/drawingInfo";
-import { DESIGN_DESCRIPTION_MAX_LENGTH, normalizeDesignDescription, readDesignDescription, writeDesignDescription } from "@/lib/designDescription";
+import { DESIGN_DESCRIPTION_MAX_LENGTH, DESIGN_DESCRIPTION_STORAGE_PREFIX, normalizeDesignDescription, readDesignDescription, writeDesignDescription } from "@/lib/designDescription";
 import { DesignDescriptionPopover } from "@/components/DesignDescriptionPopover";
 import { loadServerDescription, saveServerDescription, sendServerDescription, type ServerDescription } from "@/lib/serverDescription";
 import { useFileAccept } from "@/lib/fileAccept";
@@ -1432,18 +1433,53 @@ export default function Home() {
   // Favorite designs on the start page (Discussion #2810), kept in this browser only.
   const [designFavorites, setDesignFavorites] = useState<DesignFavorites>(emptyDesignFavorites);
   const designFavoritesRef = useRef<DesignFavorites>(designFavorites);
+  const designFavoritesJsonRef = useRef<string | null>(null);
   designFavoritesRef.current = designFavorites;
   useEffect(() => {
-    const stored = readDesignFavorites();
-    designFavoritesRef.current = stored;
-    setDesignFavorites(stored);
+    const syncFavorites = () => {
+      const storage = safeLocalStorage();
+      try {
+        designFavoritesJsonRef.current = storage?.getItem(DESIGN_FAVORITES_STORAGE_KEY) ?? null;
+      } catch {
+        designFavoritesJsonRef.current = null;
+      }
+      const stored = readDesignFavorites(storage);
+      designFavoritesRef.current = stored;
+      setDesignFavorites(stored);
+    };
+    syncFavorites();
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === DESIGN_FAVORITES_STORAGE_KEY) syncFavorites();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
   const updateDesignFavorites = useCallback((transform: (current: DesignFavorites) => DesignFavorites) => {
-    const next = transform(designFavoritesRef.current);
-    if (next === designFavoritesRef.current) return;
+    const storage = safeLocalStorage();
+    let base = designFavoritesRef.current;
+    if (storage) {
+      try {
+        const raw = storage.getItem(DESIGN_FAVORITES_STORAGE_KEY);
+        if (raw !== designFavoritesJsonRef.current) {
+          designFavoritesJsonRef.current = raw;
+          base = readDesignFavorites(storage);
+        }
+      } catch {
+        // Keep in-memory favourites when storage cannot be read.
+      }
+    }
+    const next = transform(base);
+    if (next === base && base === designFavoritesRef.current) return;
     designFavoritesRef.current = next;
     setDesignFavorites(next);
-    writeDesignFavorites(next);
+    if (next !== base) {
+      writeDesignFavorites(next, storage);
+      try {
+        designFavoritesJsonRef.current = storage?.getItem(DESIGN_FAVORITES_STORAGE_KEY) ?? null;
+      } catch {
+        // Keep last known serialized value when storage refuses writes.
+      }
+    }
   }, []);
   const toServerFavorite = useCallback((project: SharedProject): ServerFavoriteDesign => {
     const path = project.path ?? "";
@@ -1465,6 +1501,15 @@ export default function Home() {
   const [query, setQuery] = useState("");
   // Bumped whenever a local design description is saved so search hits and card popovers re-read storage.
   const [descriptionsChanged, setDescriptionsChanged] = useState(0);
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key.startsWith(DESIGN_DESCRIPTION_STORAGE_PREFIX)) {
+        setDescriptionsChanged((count) => count + 1);
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
   // The design whose name and description are open in a window, from its card or from the editor (Discussion #2998).
   const [detailsDesignId, setDetailsDesignId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
