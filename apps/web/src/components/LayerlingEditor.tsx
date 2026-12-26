@@ -29264,7 +29264,7 @@ export function LayerlingEditor({
           ? capturedPicture
           : (liveWholeDesign ? ownDesignPreview(ownPreviewRef.current, sourceProjectId) : null) ?? "";
         const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(picture));
-        if (projectInfoRef.current.projectId !== sourceProjectId || projectInteractionActiveRef.current) {
+        if (projectInfoRef.current.projectId !== sourceProjectId || projectInteractionActiveRef.current || vaseBeingDragged()) {
           throw new Error("The project changed while saving; run the command again");
         }
         const view = historyViewStateRef.current;

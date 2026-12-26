@@ -1187,8 +1187,9 @@ function isCustomShapesFolder(root: string, folder: string) {
 async function renameFolder(root: string, folder: string, name: string) {
   if (folder === root) throw new RequestFailure("The store folder itself cannot be renamed", 400);
   if (isCustomShapesFolder(root, folder)) throw new RequestFailure("The custom shapes folder cannot be renamed", 400);
-  const wanted = storeFolderNameOnDisk(name.trim(), process.platform === "win32");
-  if (storeFolderNameProblem(wanted, []) !== null) throw new RequestFailure("That folder name is not allowed", 400);
+  const asked = name.trim();
+  if (storeFolderNameProblem(asked, []) !== null) throw new RequestFailure("That folder name is not allowed", 400);
+  const wanted = storeFolderNameOnDisk(asked, process.platform === "win32");
   const current = path.basename(folder);
   if (wanted === current) throw new RequestFailure("That folder is already called that", 409);
   const target = path.join(path.dirname(folder), wanted);
