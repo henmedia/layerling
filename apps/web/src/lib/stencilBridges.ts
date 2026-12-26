@@ -301,52 +301,80 @@ function bridgeAt(outline: Outline, index: number, obstacles: readonly number[],
     high = Math.max(high, across);
   }
   const middle = (low + high) / 2;
-  const at: P = [d[0] * reach + n[0] * middle, d[1] * reach + n[1] * middle];
   const rays = Math.max(3, Math.ceil(width / RAY_SPACING) + 1);
   const offsets = Array.from({ length: rays }, (_, k) => (k / (rays - 1) - 0.5) * width);
-  // Across its whole width the bridge has to reach the same material; the edge furthest away counts.
-  let length = 0;
-  let target = -1;
-  for (const offset of offsets) {
-    const origin: P = [at[0] + n[0] * offset, at[1] + n[1] * offset];
-    const hit = rayHit(origin, d, obstacles, outline);
-    if (!Number.isFinite(hit.distance)) return null;
-    if (target >= 0 && hit.loop !== target) return null;
-    target = hit.loop;
-    length = Math.max(length, hit.distance);
-  }
-  // How far the part's edge lies behind the outermost corner at the bridge's sides: the bridge reaches back that much
-  // further, so its corners sit in the part and not beside it in the gap.
-  let recede = 0;
   const behind: P = [-d[0], -d[1]];
-  for (const offset of [offsets[0], offsets[offsets.length - 1]]) {
-    const origin: P = [at[0] + n[0] * offset + d[0] * 1e-6, at[1] + n[1] * offset + d[1] * 1e-6];
-    const hit = rayHit(origin, behind, [index], outline);
-    if (Number.isFinite(hit.distance) && hit.distance < width * 2) recede = Math.max(recede, hit.distance - 1e-6);
-  }
   const half = width / 2;
-  const point = (along: number, across: number): [number, number] => [at[0] + d[0] * along + n[0] * across, at[1] + d[1] * along + n[1] * across];
   const solid = (x: number, y: number) => inMaterial(x, y, outline) || inPlaced(x, y, placed, placedBoxes);
-  // Beside the bridge, along the middle of the gap, no edge nearer than a cut can be narrow: else the bridge would
-  // leave a sliver there (a bridge down a channel only a little wider than itself).
-  const from = Math.max(BRIDGE_SLIVER_ENDS, length * 0.25);
-  const to = Math.min(length - BRIDGE_SLIVER_ENDS, length * 0.75);
-  for (let along = from; along <= to + 1e-9; along += RAY_SPACING) {
-    for (let side = -1; side <= 1; side += 2) {
-      for (const clearance of SLIVER_PROBES) {
-        const across = side * (half + clearance);
-        if (solid(at[0] + d[0] * along + n[0] * across, at[1] + d[1] * along + n[1] * across)) return null;
+  const tryAt = (across: number): Bridge | null => {
+    const at: P = [d[0] * reach + n[0] * across, d[1] * reach + n[1] * across];
+    // Across its whole width the bridge has to reach the same material; the edge furthest away counts.
+    let length = 0;
+    let target = -1;
+    for (const offset of offsets) {
+      const origin: P = [at[0] + n[0] * offset, at[1] + n[1] * offset];
+      const hit = rayHit(origin, d, obstacles, outline);
+      if (!Number.isFinite(hit.distance)) return null;
+      if (target >= 0 && hit.loop !== target) return null;
+      target = hit.loop;
+      length = Math.max(length, hit.distance);
+    }
+    // How far the part's edge lies behind the outermost corner at the bridge's sides: the bridge reaches back that much
+    // further, so its corners sit in the part and not beside it in the gap.
+    let recede = 0;
+    for (const offset of [offsets[0], offsets[offsets.length - 1]]) {
+      const origin: P = [at[0] + n[0] * offset + d[0] * 1e-6, at[1] + n[1] * offset + d[1] * 1e-6];
+      const hit = rayHit(origin, behind, [index], outline);
+      if (Number.isFinite(hit.distance) && hit.distance < width * 2) recede = Math.max(recede, hit.distance - 1e-6);
+    }
+    const point = (along: number, sideways: number): [number, number] => [at[0] + d[0] * along + n[0] * sideways, at[1] + d[1] * along + n[1] * sideways];
+    // Beside the bridge, along the middle of the gap, no edge nearer than a cut can be narrow: else the bridge would
+    // leave a sliver there (a bridge down a channel only a little wider than itself).
+    const from = Math.max(BRIDGE_SLIVER_ENDS, length * 0.25);
+    const to = Math.min(length - BRIDGE_SLIVER_ENDS, length * 0.75);
+    for (let along = from; along <= to + 1e-9; along += RAY_SPACING) {
+      for (let side = -1; side <= 1; side += 2) {
+        for (const clearance of SLIVER_PROBES) {
+          const sideways = side * (half + clearance);
+          if (solid(at[0] + d[0] * along + n[0] * sideways, at[1] + d[1] * along + n[1] * sideways)) return null;
+        }
       }
     }
+    // As far into the material at both ends as the outline lets it: a thin web beside the edge takes a shorter reach.
+    for (const overlap of BRIDGE_OVERLAPS) {
+      const back = recede + overlap;
+      const forth = length + overlap;
+      const rect: Rect = [point(-back, -half), point(forth, -half), point(forth, half), point(-back, half)];
+      if (rectFits(outline, index, target, rect, placed, placedBoxes) && endsInMaterial(outline, point, forth - overlap / 2, -overlap / 2, width)) return { length, rect, target };
+    }
+    return null;
+  };
+  const direct = tryAt(middle);
+  if (direct || !(high - low > 1e-4)) return direct;
+  // A concave part (such as an "H" or a "U") has separate prongs at `reach` with empty air between them:
+  // fall back to each maximal side or isolated prong tip along `reach`, widest first.
+  const isTop = (corner: P) => corner[0] * d[0] + corner[1] * d[1] >= reach - 1e-4;
+  const candidates: Array<{ across: number; span: number }> = [];
+  for (let i = 0; i < part.length; i += 1) {
+    const a = part[i];
+    if (!isTop(a)) continue;
+    const b = part[i + 1 < part.length ? i + 1 : 0];
+    const aa = a[0] * n[0] + a[1] * n[1];
+    if (isTop(b)) {
+      const ba = b[0] * n[0] + b[1] * n[1];
+      candidates.push({ across: (aa + ba) / 2, span: Math.abs(ba - aa) });
+    } else if (!isTop(part[i === 0 ? part.length - 1 : i - 1])) {
+      candidates.push({ across: aa, span: 0 });
+    }
   }
-  // As far into the material at both ends as the outline lets it: a thin web beside the edge takes a shorter reach.
-  for (const overlap of BRIDGE_OVERLAPS) {
-    const back = recede + overlap;
-    const forth = length + overlap;
-    const rect: Rect = [point(-back, -half), point(forth, -half), point(forth, half), point(-back, half)];
-    if (rectFits(outline, index, target, rect, placed, placedBoxes) && endsInMaterial(outline, point, forth - overlap / 2, -overlap / 2, width)) return { length, rect, target };
+  candidates.sort((x, y) => y.span - x.span || Math.abs(x.across - middle) - Math.abs(y.across - middle));
+  let best: Bridge | null = null;
+  for (const candidate of candidates) {
+    if (Math.abs(candidate.across - middle) < 1e-6) continue;
+    const bridge = tryAt(candidate.across);
+    if (bridge && (!best || bridge.length < best.length)) best = bridge;
   }
-  return null;
+  return best;
 }
 
 /** It may cross only the part's edge and the edge it holds the part to - no other outline or bridge, nor have one inside it. */
