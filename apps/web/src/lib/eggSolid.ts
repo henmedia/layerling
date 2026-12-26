@@ -131,7 +131,12 @@ function turnedAside(cad: OcctKernel, own: OwnShape, outline: EggOutline, crack:
 /** The round from one height to another, as arcs. */
 function arcsBetween(plan: EggPlan, by: number, from: number, to: number): EggArc[] {
   const round = eggInset(eggRound(plan), by);
-  const angleOf = (axis: number, z: number) => Math.asin(Math.min(1, Math.max(-1, (z - round.seam) / axis)));
+  // An arc to the tip or to the bottom ends on the axis itself. The height's last digit alone put its end up to a
+  // millionth of a millimetre beside it, and the kernel took the turned body for not valid.
+  const angleOf = (axis: number, z: number) => {
+    const share = (z - round.seam) / axis;
+    return Math.abs(share) > 1 - 1e-14 ? Math.sign(share) * (Math.PI / 2) : Math.asin(share);
+  };
   const arc = (rz: number, start: number, end: number): EggArc => ({ kind: "arc", rx: round.radius, rz, cz: round.seam, start, end });
   const { seam, lowerAxis, upperAxis } = round;
   if (Math.min(from, to) >= seam) return [arc(upperAxis, angleOf(upperAxis, from), angleOf(upperAxis, to))];
