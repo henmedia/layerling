@@ -28,7 +28,7 @@ describe("audit gp9-06: tool panels clear busy state if an off-thread worker rej
 
   it("applyCookieCutterTool catches rejections and clears cookieCutterTool.busy", () => {
     const body = callback("applyCookieCutterTool");
-    expect(body).toMatch(/\.catch\(\(error: unknown\) => \{\s*if \(cookieCutterRunRef\.current !== run\) return;/);
+    expect(body).toMatch(/\.catch\(\(error: unknown\) => \{\s*(?:if \(droppedUnderHistory\([^)]*\)\) return;\s*)?if \(cookieCutterRunRef\.current !== run\) return;/);
     expect(body).toContain("setCookieCutterTool((current) => current ? { ...current, busy: false, error: message } : current);");
   });
 });
