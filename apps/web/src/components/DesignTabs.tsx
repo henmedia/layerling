@@ -50,7 +50,7 @@ export function DesignTabs<Id extends string>({ tabs, active, onSelect, children
                 aria-selected={tab.id === active}
                 onClick={() => onSelect(tab.id)}
                 onKeyDown={(event) => {
-                  if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+                  if (event.defaultPrevented || event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
                   const targetIndex = event.key === "ArrowRight"
                     ? (index + 1) % tabs.length
                     : event.key === "ArrowLeft"
