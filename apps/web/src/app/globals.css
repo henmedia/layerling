@@ -18033,6 +18033,47 @@ html[data-theme="dark"] .transform-guides #dimension-arrow path {
   fill: rgba(244, 233, 222, 0.94);
 }
 
+html[data-theme="dark"] .rotation-protractor-plane {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+
+html[data-theme="dark"] .rotation-protractor-outer,
+html[data-theme="dark"] .rotation-protractor-inner {
+  fill: rgba(255, 186, 98, 0.12);
+  stroke: rgba(255, 186, 98, 0.96);
+}
+
+html[data-theme="dark"] .rotation-protractor-inner {
+  fill: none;
+  stroke: rgba(255, 198, 122, 0.76);
+}
+
+html[data-theme="dark"] .rotation-tick {
+  stroke: rgba(255, 190, 108, 0.9);
+}
+
+html[data-theme="dark"] .rotation-tick.major {
+  stroke: rgba(255, 224, 174, 0.98);
+}
+
+html[data-theme="dark"] .rotation-tick.fine {
+  stroke: rgba(255, 186, 102, 0.76);
+}
+
+html[data-theme="dark"] .rotation-tick.aimed,
+html[data-theme="dark"] .rotation-current-line {
+  stroke: #ff7b47;
+}
+
+html[data-theme="dark"] .rotation-zero-line {
+  stroke: rgba(244, 232, 218, 0.74);
+}
+
+html[data-theme="dark"] .rotation-zero-label {
+  fill: #fff7eb;
+  stroke: rgba(28, 22, 16, 0.92);
+}
+
 html[data-theme="dark"] .rotate-handle {
   --rotate-handle-ink: #ffffff;
   --rotate-handle-halo: rgba(28, 24, 20, 0.9);
