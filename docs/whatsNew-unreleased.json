@@ -138,5 +138,20 @@
     "guide": {
       "chapter": "sketches"
     }
+  },
+  {
+    "title": {
+      "en": "Profile bar: C purlin",
+      "de": "Profilstab: C-Pfette",
+      "da": "Profilstang: C-profil med læber"
+    },
+    "body": {
+      "en": "The Profile bar has a new section, the C purlin: a U channel with two lips turned in, as used in metal buildings. You set how long the lips are. It stands on them, so it prints without supports.",
+      "de": "Der Profilstab hat ein neues Profil, die C-Pfette: ein U-Profil mit zwei Lippen, die nach innen zeigen, wie im Metallbau. Wie lang die Lippen sind, stellst du ein. Sie steht auf ihnen und druckt so ohne Stützen.",
+      "da": "Profilstangen har fået en ny profil, C-profilen: en U-profil med to læber, der vender indad, som i metalbyggeri. Du indstiller, hvor lange læberne er. Den står på dem, så den printes uden støtte."
+    },
+    "guide": {
+      "section": "profileBar"
+    }
   }
 ]
