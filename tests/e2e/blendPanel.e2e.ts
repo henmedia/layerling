@@ -10,7 +10,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-/** The settings of a blend (Discussion #2166): the width at the size the blend has now. */
+/** The settings of a blend (Discussion #2166): the width at the size the blend has now, and a drag that outlasts a build. */
 beforeAll(() => {
   Element.prototype.scrollTo ??= () => {};
 });
@@ -47,5 +47,19 @@ describe("the settings of a blend", () => {
     expect(show(blend(doubled)).value).toBe("8");
     expect(mcpShapeSummary(blend())).toMatchObject({ blendRadius: 4 });
     expect(mcpShapeSummary(blend(doubled))).toMatchObject({ blendRadius: 8 });
+  });
+
+  it("send what the slider is let go at, also when a build before it ends during the drag", () => {
+    const sent: unknown[] = [];
+    const slider = show(blend(), (options) => sent.push(options));
+    act(() => slider.dispatchEvent(new Event("pointerdown", { bubbles: true })));
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(slider, "7");
+      slider.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(sent).toEqual([]);
+    show(blend({ blendRadius: 6 }), (options) => sent.push(options));
+    act(() => slider.dispatchEvent(new Event("pointerup", { bubbles: true })));
+    expect(sent).toEqual([{ radius: 7 }]);
   });
 });

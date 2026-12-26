@@ -16616,10 +16616,11 @@ export function BlendCard({ shape, workspace, disabled, onChange, onInteractionA
   const [draft, setDraft] = useState<number | null>(null);
   const pendingRef = useRef<number | null>(null);
   const draggingRef = useRef(false);
+  useEffect(() => setDraft(null), [shape]);
+  // A blend built while the slider is dragged on is not the one let go afterwards: only another body ends the drag.
   useEffect(() => {
     pendingRef.current = null;
-    setDraft(null);
-  }, [shape]);
+  }, [shape.id]);
   const send = () => {
     const radius = pendingRef.current;
     pendingRef.current = null;
