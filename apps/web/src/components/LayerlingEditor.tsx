@@ -2353,13 +2353,15 @@ function arrayPieceSize(sources: WorkplaneShape[]) {
 
 /**
  * What each original of a pattern takes up, for the size of the whole (#3073): the bodies, by their vertices as the
- * group they become is sized. Holes only count where the pattern is of nothing else. Null: that one does not count.
+ * group they become is sized. Holes only count where there is no body, rulers and pictures where there is neither.
+ * Null: that one does not count.
  */
 function arrayFootprints(sources: WorkplaneShape[], turned: boolean): (ArrayFootprint | null)[] {
   const isBody = (shape: WorkplaneShape) => !shape.hole && !isNonSolidShape(shape);
-  const bodies = sources.some(isBody);
+  const isHole = (shape: WorkplaneShape) => Boolean(shape.hole) && !isNonSolidShape(shape);
+  const counts = sources.some(isBody) ? isBody : sources.some(isHole) ? isHole : () => true;
   return sources.map((shape) => {
-    if (bodies && !isBody(shape)) return null;
+    if (!counts(shape)) return null;
     return (turned ? turnedFootprint((visit) => forEachFramingWorldPoint(shape, visit)) : null) ?? boxFootprint(boundsForShapesOfVertices([shape]));
   });
 }
@@ -4789,7 +4791,7 @@ export function LayerlingEditor({
   /** The window for fonts of one's own (#customFonts), opened from a text's font select. */
   const [fontManagerOpen, setFontManagerOpen] = useState(false);
   // A font that came or went changes the font select and maybe the letters drawn: draw again.
-  const [, setCustomFontRound] = useState(0);
+  const [customFontRound, setCustomFontRound] = useState(0);
   useEffect(() => onFontManagerRequested(() => setFontManagerOpen(true)), []);
   useEffect(() => onCustomFontsChanged(() => setCustomFontRound((round) => round + 1)), []);
   // A text with a fill mode draws plain until the 2D kernel is there, then again properly (#215).
@@ -5903,10 +5905,11 @@ export function LayerlingEditor({
     const anchor = effectiveAlignAnchorId ? alignSelection.find((shape) => shape.id === effectiveAlignAnchorId) : null;
     return measuredForView(() => boundsForCuboids((anchor ? [anchor] : measuredOf(selectedShapes)).map((shape) => alignBounds(shape, alignAxes))));
   }, [alignAxes, alignMode, alignSelection, effectiveAlignAnchorId, selectedShapes]);
-  // The copies a pattern would add, shown on the workplane until "Create".
+  // The copies a pattern would add, shown on the workplane until "Create". Placed and measured again when a font, the
+  // kernel or the braille tables arrive (customFontRound): until then a text is measured by its plain letters.
   const arrayPlaced = useMemo(
     () => (arrayTool && selectedShapes.length > 0 ? measuredForView(() => arrayPlacedCopies(selectedShapes, arraySettingsResolved(arrayTool, selectedShapes, shapes))) : null),
-    [arrayTool, selectedShapes, shapes],
+    [arrayTool, customFontRound, selectedShapes, shapes],
   );
   const arrayPreview = arrayPlaced?.copies ?? null;
   // How large the whole pattern gets (#3073): the originals are measured once, not at every step of a slider.
@@ -5914,7 +5917,7 @@ export function LayerlingEditor({
   const arrayTurns = arrayTool?.mode === "circle" && arrayTool.rotateCopies;
   const arrayFootprintsShown = useMemo(
     () => (arrayOpen && selectedShapes.length > 0 ? measuredForView(() => arrayFootprints(selectedShapes, arrayTurns)) : null),
-    [arrayOpen, arrayTurns, selectedShapes],
+    [arrayOpen, arrayTurns, customFontRound, selectedShapes],
   );
   const arraySize = useMemo(
     () => (arrayPlaced && arrayFootprintsShown && arrayTool ? arrayOverallSize(arrayFootprintsShown, arrayPlaced.placements, { x: arrayTool.centerX, y: arrayTool.centerY }) : null),
@@ -6512,7 +6515,7 @@ export function LayerlingEditor({
   const arrayFitAxis = arrayTool?.fit?.axis;
   const arrayFitBody = useMemo(
     () => (!arrayIsRow ? null : arrayFitBodyId ? shapes.find((shape) => shape.id === arrayFitBodyId) ?? null : measuredForView(() => arrayFitBodyFor(selectedShapes, shapes))),
-    [arrayFitBodyId, arrayIsRow, selectedShapes, shapes],
+    [arrayFitBodyId, arrayIsRow, customFontRound, selectedShapes, shapes],
   );
   const measureArrayFitSpans = useCallback(() => {
     if (!arrayFitBody || !arrayFitAxis || selectedShapes.length === 0) return null;
@@ -6522,7 +6525,7 @@ export function LayerlingEditor({
       ? { piece: { min: pieces.minX, max: pieces.maxX }, body: { min: body.minX, max: body.maxX } }
       : { piece: { min: pieces.minZ, max: pieces.maxZ }, body: { min: body.minZ, max: body.maxZ } };
   }, [arrayFitAxis, arrayFitBody, selectedShapes]);
-  const arrayFitSpans = useMemo(() => measuredForView(measureArrayFitSpans), [measureArrayFitSpans]);
+  const arrayFitSpans = useMemo(() => measuredForView(measureArrayFitSpans), [customFontRound, measureArrayFitSpans]);
 
 
   const pickRotationPivot = useCallback(async (target: PivotPoint | null, face?: LayFlatPick | null) => {
