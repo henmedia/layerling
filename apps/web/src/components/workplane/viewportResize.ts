@@ -923,8 +923,21 @@ function resizeShapeFromFrameHandleBox(
         const own = ownMeasureAlong(shape, axis);
         return own ? eggSizeAlong(shape, own, next) : next;
       };
-      if (signs.x) nextWidth = fitted(frame.xAxis, nextWidth);
-      if (signs.z) nextDepth = fitted(frame.zAxis, nextDepth);
+      const [ownX, ownY, ownZ] = [frame.xAxis, frame.yAxis, frame.zAxis].map((axis) => ownMeasureAlong(shape, axis));
+      if (uniformScale !== 1 && eggHasHalves(shape) && ownX && ownY && ownZ) {
+        // The halves' box does not grow by one factor (the room between them and the neck stay): both sides are what the
+        // scaled egg makes of them, before the middle is placed, or the side that stays crept along.
+        const now = eggSize(shape);
+        const own = signs.x && signs.z ? null : signs.x ? ownX : ownZ;
+        const asked = own ? eggFromSize(shape, { [own]: signs.x ? nextWidth : nextDepth }) : null;
+        const box = eggFootprint({ ...shape, ...eggScaledPatch(shape, !asked ? uniformScale : own === "height" ? asked.eggHeight / now.height : asked.eggWidth / now.width) });
+        nextWidth = box[ownX];
+        nextDepth = box[ownZ];
+        uniformScale = box[ownY] / Math.max(MIN_SHAPE_SIZE, frame.height);
+      } else {
+        if (signs.x) nextWidth = fitted(frame.xAxis, nextWidth);
+        if (signs.z) nextDepth = fitted(frame.zAxis, nextDepth);
+      }
     } else {
       let fitted = eggSizedPatch(shape, { ...(signs.x ? { width: nextWidth } : {}), ...(signs.z ? { depth: nextDepth } : {}) });
       // Split halves include a fixed spacing in total width (and a fixed neck in height): derive the proportional
@@ -1287,6 +1300,17 @@ export function resizeKeepingProportionsFromHeight(
       patch.x = cleanNearZero((patch.x ?? item.startShape.x) + across.x, 0.0005);
       patch.z = cleanNearZero((patch.z ?? item.startShape.z) + across.z, 0.0005);
       patch.elevation = cleanNearZero(clamp((patch.elevation ?? 0) + across.y, MIN_ELEVATION, MAX_ELEVATION), 0.0005);
+    }
+    // The halves of an egg are not as high as the factor makes the rest (their neck keeps its length): the face towards
+    // the side that stays is held, or the egg came off the face it shares with the others.
+    if (isParametricEgg(item.startShape) && eggHasHalves(item.startShape) && Math.abs(up.y) > 0.999) {
+      const past = nextFrameHeight < 0;
+      const fromTop = up.y > 0 === resizingFromBottom;
+      const before = worldBoxOfShapes([item.startShape]);
+      const built = worldBoxOfShapes([builtDraft(item.startShape, patch)]);
+      const wanted = anchor.y + ((fromTop ? before.max.y : before.min.y) - anchor.y) * (past ? -factor : factor);
+      const face = fromTop !== past ? built.max.y : built.min.y;
+      patch.elevation = cleanNearZero(clamp((patch.elevation ?? 0) + wanted - face, MIN_ELEVATION, MAX_ELEVATION), 0.0005);
     }
     return { id: item.id, patch: hingeScaledPatch(item.startShape, patch) };
   });
