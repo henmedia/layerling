@@ -1694,8 +1694,9 @@ export function SecondaryToolbar({
       ...(onRemoveSurfaceTexture ? [plain("surface-texture-remove", t("inspector.surfaceRemove"), t(modifySectionLabel("surface")), canRemoveSurfaceTexture, onRemoveSurfaceTexture, { icon: Eraser })] : []),
       plain("carry", t("contextMenu.carry"), t("editor.group.arrange"), canModifySelection, onCarryOntoFace, { icon: ArrowDownToLine }),
       plain("scalePercent", t("scalePercent.title"), t("editor.group.modify"), canModifySelection && !selectionFacts.bodyLocked, onScalePercent, { icon: Percent, active: scalePercentActive }),
-      ...(onAlignBaseline ? [plain("alignBaseline", t("inspector.alignBaseline"), t("editor.group.arrange"), canAlignBaseline, onAlignBaseline, { icon: Baseline })] : []),
       ...arrangeTools.map((tool) => fromTool(tool, t("editor.group.arrange"))),
+      // After the tools of the group: a search for "align" finds Align first.
+      ...(onAlignBaseline ? [plain("alignBaseline", t("inspector.alignBaseline"), t("editor.group.arrange"), canAlignBaseline, onAlignBaseline, { icon: Baseline })] : []),
       ...printTools.map((tool) => fromTool(tool, t("editor.group.print"))),
       ...(onAlignFrame ? [plain("alignFrame", t("inspector.alignFrame"), t("editor.group.arrange"), canAlignFrame, onAlignFrame, { icon: ToolbarLayFlatIcon, active: alignFrameActive })] : []),
       plain("note", t("editor.tool.note"), visibilityGroup, true, onNoteTool, { icon: ToolbarNoteIcon, active: noteMode }),
