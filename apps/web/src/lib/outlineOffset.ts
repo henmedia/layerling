@@ -334,7 +334,15 @@ export function outlineOffsetPlan(runtime: ManifoldToplevel, shape: WorkplaneSha
     if (before && channel && line && !shrink) {
       // The new body stands on 0, the old one's underside `distance` higher, or level with it.
       const lift = sideways ? 0 : distance;
-      const old = Float64Array.from(before.faces.flatMap((face) => face.flatMap((index) => [before.vertices[index][0], before.vertices[index][1] - top.low + lift, before.vertices[index][2]])));
+      const old = new Float64Array(before.faces.length * 9);
+      for (let face = 0; face < before.faces.length; face += 1) {
+        for (let corner = 0; corner < 3; corner += 1) {
+          const [x, y, z] = before.vertices[before.faces[face][corner]];
+          old[face * 9 + corner * 3] = x;
+          old[face * 9 + corner * 3 + 1] = y - top.low + lift;
+          old[face * 9 + corner * 3 + 2] = z;
+        }
+      }
       if (growsPastItsCorners(old, positions, line.z, tagCableCircle(channel).radius + distance, (edges === "sharp" ? SHARP_REACH : ROUND_REACH) * distance)) return null;
     }
     return { profile, positions, indices, area, volume: cable ? solid.volume() : area * height, ...(cable ? { cable } : {}), bounds: { minX: min[0], maxX: max[0], minZ: min[1], maxZ: max[1] }, height, middle: (top.low + top.high) / 2, turn };

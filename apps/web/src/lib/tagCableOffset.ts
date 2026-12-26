@@ -188,20 +188,70 @@ export function growsPastItsCorners(old: ArrayLike<number>, grown: ArrayLike<num
   const triangle = new THREE.Triangle();
   const point = new THREE.Vector3();
   const nearest = new THREE.Vector3();
+  const { boxes, items, starts, sliceAt } = trianglesNear(old, z, reach, limit);
   for (let at = 0; at + 2 < grown.length; at += 3) {
     if (Math.abs(grown[at + 2] - z) > reach) continue;
     point.set(grown[at], grown[at + 1], grown[at + 2]);
-    let near = false;
-    for (let from = 0; from + 8 < old.length && !near; from += 9) {
-      if ([0, 1, 2].some((axis) => Math.min(old[from + axis], old[from + 3 + axis], old[from + 6 + axis]) - grown[at + axis] > limit || grown[at + axis] - Math.max(old[from + axis], old[from + 3 + axis], old[from + 6 + axis]) > limit)) continue;
+    const slice = sliceAt(grown[at]);
+    let found = false;
+    for (let entry = starts[slice]; entry < starts[slice + 1] && !found; entry += 1) {
+      const box = items[entry] * 6;
+      if (
+        boxes[box] - grown[at] > limit || grown[at] - boxes[box + 3] > limit ||
+        boxes[box + 1] - grown[at + 1] > limit || grown[at + 1] - boxes[box + 4] > limit ||
+        boxes[box + 2] - grown[at + 2] > limit || grown[at + 2] - boxes[box + 5] > limit
+      ) continue;
+      const from = items[entry] * 9;
       triangle.a.fromArray(old, from);
       triangle.b.fromArray(old, from + 3);
       triangle.c.fromArray(old, from + 6);
-      near = triangle.closestPointToPoint(point, nearest).distanceTo(point) <= limit;
+      found = triangle.closestPointToPoint(point, nearest).distanceTo(point) <= limit;
     }
-    if (!near) return true;
+    if (!found) return true;
   }
   return false;
+}
+
+/** At most so many slices along the body: a triangle as long as the body is listed in each. */
+const MAX_SLICES = 256;
+
+/**
+ * The triangles by slices along x, each listed in all it is within `limit` of, and none that lies further than `limit`
+ * from the strip `reach` either side of `z`. A slice only leaves out what the test of the boxes would (a hair more is
+ * kept, for the rounding), so asking the triangles of a corner's slice gives the answer that asking all of them does.
+ */
+function trianglesNear(old: ArrayLike<number>, z: number, reach: number, limit: number) {
+  const count = Math.floor(old.length / 9);
+  const boxes = new Float64Array(count * 6);
+  let low = Infinity;
+  let high = -Infinity;
+  for (let index = 0; index < count; index += 1) {
+    for (let axis = 0; axis < 3; axis += 1) {
+      const a = old[index * 9 + axis], b = old[index * 9 + 3 + axis], c = old[index * 9 + 6 + axis];
+      boxes[index * 6 + axis] = Math.min(a, b, c);
+      boxes[index * 6 + 3 + axis] = Math.max(a, b, c);
+    }
+    low = Math.min(low, boxes[index * 6]);
+    high = Math.max(high, boxes[index * 6 + 3]);
+  }
+  const wide = limit + 1e-6 * (1 + Math.abs(z) + reach + limit + (high > low ? high - low + Math.abs(low) : 0));
+  const slices = high > low ? Math.min(MAX_SLICES, Math.max(1, Math.ceil((high - low) / limit) || 1)) : 1;
+  // Numbers that are none fall into the first slice.
+  const sliceAt = (x: number) => Math.min(slices - 1, Math.max(0, Math.floor(((x - low) / (high - low)) * slices))) || 0;
+  const inStrip = (index: number) => !(boxes[index * 6 + 2] - (z + reach) > wide || z - reach - boxes[index * 6 + 5] > wide);
+  const starts = new Uint32Array(slices + 1);
+  for (let index = 0; index < count; index += 1) {
+    if (!inStrip(index)) continue;
+    for (let slice = sliceAt(boxes[index * 6] - wide), last = sliceAt(boxes[index * 6 + 3] + wide); slice <= last; slice += 1) starts[slice] += 1;
+  }
+  for (let slice = 1; slice <= slices; slice += 1) starts[slice] += starts[slice - 1];
+  const items = new Uint32Array(starts[slices]);
+  // Each slice is filled from its end down, which leaves `starts` where it begins.
+  for (let index = count - 1; index >= 0; index -= 1) {
+    if (!inStrip(index)) continue;
+    for (let slice = sliceAt(boxes[index * 6] - wide), last = sliceAt(boxes[index * 6 + 3] + wide); slice <= last; slice += 1) items[(starts[slice] -= 1)] = index;
+  }
+  return { boxes, items, starts, sliceAt };
 }
 
 /** How much higher than the body the outline is pulled up at either end for cableTagSolid. */
