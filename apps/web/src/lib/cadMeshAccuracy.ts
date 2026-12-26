@@ -51,6 +51,98 @@ function releaseAll(cad: OcctKernel, handles: ShapeHandle[]) {
   });
 }
 
+/** How many samples of an offset surface are taken each way to start from (nearSurfacePoint). */
+const NEAR_SAMPLES = 24;
+/** How many steps towards the point beneath are tried before the kernel is asked. */
+const NEAR_STEPS = 6;
+
+type Vec = { x: number; y: number; z: number };
+
+/**
+ * Whether a point lies within `limit` of a face's surface, told from points of that surface alone: any one that near
+ * proves it, so a yes is as good as the kernel's own nearest point, and a no only says that the kernel has to be asked.
+ * On an offset surface, which an egg or a head grown by the kernel has, the kernel takes 5 to 7 ms for one projection
+ * and 0.01 ms for one point of the surface: the 5,000 triangles of an egg took it half a minute.
+ */
+function nearSurfacePoint(cad: OcctKernel, face: ShapeHandle, limit: number): (point: Vec) => boolean {
+  const { uMin, uMax, vMin, vMax } = cad.uvBounds(face);
+  const width = uMax - uMin;
+  const height = vMax - vMin;
+  if (!(width > 0 && height > 0 && Number.isFinite(width) && Number.isFinite(height))) return () => false;
+  // Never past the face's own range: a surface may run on there where it has nothing to do with the face.
+  const at = (u: number, v: number) => cad.pointOnSurface(face, u, v);
+  const samples: Array<{ u: number; v: number; at: Vec }> = [];
+  // In the middle of its cell each: at a pole every u is the same point, and none says which way to go.
+  for (let i = 0; i < NEAR_SAMPLES; i += 1) {
+    for (let j = 0; j < NEAR_SAMPLES; j += 1) {
+      const u = uMin + (width * (i + 0.5)) / NEAR_SAMPLES;
+      const v = vMin + (height * (j + 0.5)) / NEAR_SAMPLES;
+      samples.push({ u, v, at: at(u, v) });
+    }
+  }
+  const away = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+  // A hair inside the limit, so rounding never says yes where the kernel would say no.
+  const near = limit * 0.999;
+  const du = width * 1e-5;
+  const dv = height * 1e-5;
+  return (point) => {
+    let best = samples[0];
+    let distance = Infinity;
+    for (const sample of samples) {
+      const from = away(sample.at, point);
+      if (from < distance) {
+        distance = from;
+        best = sample;
+      }
+    }
+    let { u, v, at: here } = best;
+    for (let step = 0; step < NEAR_STEPS && distance > near; step += 1) {
+      // The derivatives from a step to the side, back from the upper end of the range.
+      const su = u + du > uMax ? -du : du;
+      const sv = v + dv > vMax ? -dv : dv;
+      const pu = at(u + su, v);
+      const pv = at(u, v + sv);
+      const a = { x: (pu.x - here.x) / su, y: (pu.y - here.y) / su, z: (pu.z - here.z) / su };
+      const b = { x: (pv.x - here.x) / sv, y: (pv.y - here.y) / sv, z: (pv.z - here.z) / sv };
+      const r = { x: point.x - here.x, y: point.y - here.y, z: point.z - here.z };
+      const aa = a.x * a.x + a.y * a.y + a.z * a.z;
+      const bb = b.x * b.x + b.y * b.y + b.z * b.z;
+      const ab = a.x * b.x + a.y * b.y + a.z * b.z;
+      const ar = a.x * r.x + a.y * r.y + a.z * r.z;
+      const br = b.x * r.x + b.y * r.y + b.z * r.z;
+      const det = aa * bb - ab * ab;
+      // At a pole the surface does not move along u at all.
+      const flat = !(det > 1e-12 * aa * bb);
+      const mu = flat ? 0 : (ar * bb - br * ab) / det;
+      const mv = flat ? (bb > 0 ? br / bb : 0) : (br * aa - ar * ab) / det;
+      const nextU = Math.min(uMax, Math.max(uMin, u + mu));
+      const nextV = Math.min(vMax, Math.max(vMin, v + mv));
+      const next = at(nextU, nextV);
+      const reached = away(next, point);
+      if (!(reached < distance)) break;
+      u = nextU;
+      v = nextV;
+      here = next;
+      distance = reached;
+    }
+    return distance <= near;
+  };
+}
+
+/** The same, a surface that gives no point there counted as no answer: the kernel's own projection has the last word. */
+function nearSurfaceTest(cad: OcctKernel, face: ShapeHandle, limit: number): (point: Vec) => boolean {
+  const asked = <T>(ask: () => T, none: T): T => {
+    try {
+      return ask();
+    } catch (error) {
+      if (isWasmMemoryFault(error)) throw error;
+      return none;
+    }
+  };
+  const near = asked<((point: Vec) => boolean) | null>(() => nearSurfacePoint(cad, face, limit), null);
+  return (point) => near !== null && asked(() => near(point), false);
+}
+
 /**
  * Whether the mesh just stored on `shape` (by cad.tessellate with `options`)
  * strays from a face whose kind is not in UNCHECKED_SURFACE_TYPES: any
@@ -62,9 +154,11 @@ export function cadMeshStraysFromFaces(cad: OcctKernel, shape: ShapeHandle, opti
   const faces = cad.getSubShapes(shape, "face");
   try {
     for (const face of faces) {
-      if (UNCHECKED_SURFACE_TYPES.has(cad.surfaceType(face))) continue;
+      const surface = cad.surfaceType(face);
+      if (UNCHECKED_SURFACE_TYPES.has(surface)) continue;
       // The face keeps the triangulation the whole shape just got.
       const { positions, indices, triangleCount } = cad.tessellate(face, options);
+      const near = surface === "offset" ? nearSurfaceTest(cad, face, limit) : null;
       for (let triangle = 0; triangle < triangleCount; triangle += 1) {
         const a = indices[triangle * 3] * 3;
         const b = indices[triangle * 3 + 1] * 3;
@@ -72,6 +166,7 @@ export function cadMeshStraysFromFaces(cad: OcctKernel, shape: ShapeHandle, opti
         const x = (positions[a] + positions[b] + positions[c]) / 3;
         const y = (positions[a + 1] + positions[b + 1] + positions[c + 1]) / 3;
         const z = (positions[a + 2] + positions[b + 2] + positions[c + 2]) / 3;
+        if (near?.({ x, y, z })) continue;
         const projected = cad.projectPointOnFace(face, { x, y, z });
         if (Math.hypot(projected.x - x, projected.y - y, projected.z - z) > limit) return true;
       }
@@ -295,7 +390,8 @@ function accurateMeshBody(cad: OcctKernel, components: ShapeHandle[], result: Sh
     }
     if (current) releaseMeshed(cad, current);
     current = next;
-    if (!straysWith(next, next.deflection)) break;
+    // The last angle is kept whether its mesh strays or not: nothing hangs on the answer, which took half a minute on an egg.
+    if (angular === angles[angles.length - 1] || !straysWith(next, next.deflection)) break;
   }
   if (!current) return kept;
   if (components.length > 1) releaseAll(cad, [result]);
