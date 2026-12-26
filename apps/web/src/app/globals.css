@@ -383,6 +383,10 @@ input:where([type='button'], [type='reset'], [type='submit']),
   display: none !important;
 }
 
+/* Colours that come out of a design file: registered as colours, so that nothing else (an address, say) is ever taken for one. */
+@property --swatch { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --shape-swatch { syntax: "<color>"; inherits: true; initial-value: transparent; }
+
 :root {
   --background: #fafafa;
   --foreground: #5d4731;
@@ -11920,7 +11924,7 @@ html[data-theme="dark"] .rotation-angle-badge {
 }
 
 .large-solid-swatch {
-  background: var(--swatch);
+  background-color: var(--swatch);
   box-shadow: inset 0 0 0 4px white;
 }
 
@@ -12002,7 +12006,7 @@ html[data-theme="dark"] .rotation-angle-badge {
   aspect-ratio: 1;
   min-width: 0;
   padding: 0;
-  background: var(--shape-swatch);
+  background-color: var(--shape-swatch);
   border: 1px solid rgba(68, 50, 31, 0.22);
   border-radius: 999px;
   cursor: pointer;
@@ -14124,7 +14128,7 @@ html[data-theme="dark"] .shape-inspector .tag-side-switch {
   overflow: hidden;
   border: 1px solid rgba(0, 0, 0, 0.25);
   border-radius: 8px;
-  background: var(--swatch);
+  background-color: var(--swatch);
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
   cursor: pointer;
 }
@@ -23307,7 +23311,7 @@ html[data-theme="dark"] .layer-view-chart path {
   height: 20px;
   border: 1px solid rgba(68, 50, 31, 0.22);
   border-radius: 999px;
-  background: var(--shape-swatch);
+  background-color: var(--shape-swatch);
 }
 
 /* A hint of the look on the swatch itself: a highlight for metal, rings for wood, mottling for stone. */
