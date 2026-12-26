@@ -2035,6 +2035,8 @@ export type WorkplaneShape = {
   bearingClearance?: number;
   /** Print-in-place bearing: radial depth of the 45-degree V-ridge locking inner and outer rings axially, in mm. */
   bearingRidgeDepth?: number;
+  /** Bearing: rings with as many sides as its size and play need (lib/bearingGeometry); missing on one saved before, which keeps its 64. */
+  bearingV2?: true;
   gearType?: GearType;
   helixAngle?: number;
   helixQuality?: number;

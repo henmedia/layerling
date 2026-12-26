@@ -889,6 +889,9 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   if (shape.kind === "brick" && next.boreRotation !== undefined) {
     next.boreRotation = brickSettings(next).boreRotation;
   }
+  if (next.bearingV2 !== undefined) {
+    next.bearingV2 = shape.kind === "bearing" && next.bearingV2 === true ? true : undefined;
+  }
   if (next.platformV2 !== undefined) {
     next.platformV2 = shape.kind === "gratingPlatform" && next.platformV2 === true ? true : undefined;
   }
@@ -1243,6 +1246,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.bearingWidth === b.bearingWidth &&
     a.bearingClearance === b.bearingClearance &&
     a.bearingRidgeDepth === b.bearingRidgeDepth &&
+    a.bearingV2 === b.bearingV2 &&
     a.gearType === b.gearType &&
     a.helixAngle === b.helixAngle &&
     a.bevelHelixAngle === b.bevelHelixAngle &&

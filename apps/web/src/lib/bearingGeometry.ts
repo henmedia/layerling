@@ -57,6 +57,8 @@ export const DEFAULT_BEARING_WIDTH = 7;
 export const DEFAULT_BEARING_CLEARANCE = 0.4;
 export const DEFAULT_BEARING_RIDGE_DEPTH = 1.2;
 export const DEFAULT_BEARING_SEGMENTS = 64;
+/** The most sides a new bearing's rings are drawn with; the largest one with the least play takes 316. */
+export const MAX_BEARING_SEGMENTS = 320;
 
 /** Minimum radial wall thickness kept on both the inner and outer rings, in mm. */
 export const MIN_BEARING_WALL = 0.8;
@@ -80,7 +82,7 @@ export const BEARING_PRESETS: readonly BearingPreset[] = [
 
 export type BearingInput = Partial<Pick<
   WorkplaneShape,
-  "bearingBore" | "bearingOuterDiameter" | "bearingWidth" | "bearingClearance" | "bearingRidgeDepth" | "width" | "depth" | "height"
+  "bearingBore" | "bearingOuterDiameter" | "bearingWidth" | "bearingClearance" | "bearingRidgeDepth" | "bearingV2" | "width" | "depth" | "height"
 >>;
 
 export type BearingMeasures = {
@@ -351,10 +353,25 @@ export function bearingExactVolumes(measures: BearingMeasures) {
 }
 
 /**
+ * How many sides the rings are drawn with. The outer ring's groove is a polygon whose sides reach in towards the inner
+ * ring by `r * (1 - cos(pi / sides))`: with 64 sides a wide bearing with little play lost most of it and, from about
+ * 190 mm at 0.1 mm, was welded. A new bearing (`bearingV2`) takes as many sides as keep that under 15 % of the play and
+ * under 0.015 mm; one saved before keeps its 64.
+ */
+export function bearingSegments(input: BearingInput = {}): number {
+  if (input.bearingV2 !== true) return DEFAULT_BEARING_SEGMENTS;
+  const { clearance, rOuterGroove } = bearingMeasures(input);
+  const loss = Math.min(0.015, clearance * 0.15);
+  const needed = Math.PI / Math.acos(1 - loss / rOuterGroove);
+  // A multiple of four, so the box stays the outer diameter both ways.
+  return clamp(4 * Math.ceil(needed / 4), DEFAULT_BEARING_SEGMENTS, MAX_BEARING_SEGMENTS);
+}
+
+/**
  * Build the watertight, two-part BufferGeometry of the bearing (inner ring + outer ring as separate
  * closed shells with no shared vertices) standing from y = 0 to y = width, centred on x and z.
  */
-export function createBearingGeometry(input: BearingInput = {}, segments = DEFAULT_BEARING_SEGMENTS): THREE.BufferGeometry {
+export function createBearingGeometry(input: BearingInput = {}, segments = bearingSegments(input)): THREE.BufferGeometry {
   const measures = bearingMeasures(input);
   const { inner, outer } = bearingRingProfiles(measures);
   const count = Math.max(16, Math.round(segments));

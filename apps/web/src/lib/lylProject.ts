@@ -3133,6 +3133,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     for (const key of BEARING_NUMBER_KEYS) {
       if (definition[key] !== undefined && definition[key] !== null) finiteNumber(definition[key], `${label}.${key}`);
     }
+    if (definition.bearingV2 !== undefined && definition.bearingV2 !== null && typeof definition.bearingV2 !== "boolean") throw new Error(`${label}.bearingV2 must be true or false`);
   }
   if (kind === "profileBar") {
     // A profile bar (lib/profileBar): its measures are brought within what the section takes when it is built; only nonsense is refused.
