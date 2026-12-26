@@ -787,7 +787,7 @@ function shellByRevolution(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
       if (sampledOutline) {
         const polyWhole = keep(cad.makeFace(sampledOutline));
         const again = keep(cad.revolve(half(polyWhole), axis, 2 * Math.PI));
-        if (Math.abs(cad.getVolume(again) - volume) <= Math.max(1e-6, volume * 5e-3)) {
+        if (Math.abs(cad.getVolume(again) - volume) <= Math.max(1e-6, volume * 2e-3)) {
           const offsetPoly = openSides.length > 0 ? mirroredFaceWire2D(cad, polyWhole, cx, cz, openSides, keep) : sampledOutline;
           if (offsetPoly) {
             inner = movedOutlineFaces(cad, offsetPoly, -thickness, [JoinType.Intersection], keep);
