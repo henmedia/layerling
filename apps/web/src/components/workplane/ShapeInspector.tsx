@@ -6,6 +6,7 @@ import { displayY, displayYTurn, insideZ, insideZTurn } from "@/lib/displayAxes"
 import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
 import { editorKeysHeld, isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
+import { scrollIntoViewSmooth } from "@/lib/scrollIntoView";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { SnapGridMenuItems } from "@/components/workplane/SnapGridMenu";
 import { hasBrickShape, UnitsSwitch } from "@/components/workplane/UnitsSwitch";
@@ -14662,7 +14663,7 @@ export function SurfaceTextureCard({
   const cardRef = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(open);
   useEffect(() => {
-    if (open && !wasOpen.current) cardRef.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+    if (open && !wasOpen.current) scrollIntoViewSmooth(cardRef.current, { block: "nearest" });
     wasOpen.current = open;
   }, [open]);
   const [moreOpen, setMoreOpen] = useState(false);

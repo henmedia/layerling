@@ -12,6 +12,7 @@ import { cardMenuShouldOpenUp } from "@/lib/cardMenuPlacement";
 import { useStartPageFileDrop } from "@/lib/useStartPageFileDrop";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type DragEvent, type FormEvent, type ReactNode, type RefObject } from "react";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
+import { scrollIntoViewSmooth } from "@/lib/scrollIntoView";
 import { modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { moveMenuFocus } from "@/lib/menuKeys";
 import { useModalDialog } from "@/lib/useModalDialog";
@@ -7383,7 +7384,7 @@ function Dashboard({
   const showWelcome = () => {
     welcome.show();
     setWelcomeReopened(true);
-    window.requestAnimationFrame(() => document.getElementById("welcome")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    window.requestAnimationFrame(() => scrollIntoViewSmooth(document.getElementById("welcome"), { block: "start" }));
   };
 
   // The counts are of the whole place, or of what the search found there.
@@ -7501,7 +7502,7 @@ function Dashboard({
             onProblem={() => {
               // The warning stands over this browser's designs: their tab first, then into view.
               if (activeSection === "shared") onSelectSection("home");
-              window.setTimeout(() => document.querySelector(".browser-backup-note")?.scrollIntoView({ block: "center", behavior: "smooth" }), 50);
+              window.setTimeout(() => scrollIntoViewSmooth(document.querySelector(".browser-backup-note"), { block: "center" }), 50);
             }}
           />
           {/* The settings without a design open (Discussion #2450): the default for new designs and this browser's own. */}
