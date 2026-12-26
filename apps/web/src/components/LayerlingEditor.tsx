@@ -158,7 +158,7 @@ import { CUSTOM_THREAD_INSERT, THREAD_INSERT_DEFAULT, THREAD_INSERT_SIZES, threa
 import { cornerSpotsApart, faceSpotsInCorners, faceWithSpotFromCorner, makeThreadInsertHole, measureThreadInsert, spotFromCorner, threadInsertSurfaceCenter, type SpotCorner, type ThreadInsertFace } from "@/lib/threadInsertGeometry";
 import type { MagnetPartnerState } from "./workplane/MagnetPocketPanel";
 import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SHAPES, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_GAP, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_HEIGHT, magnetPocketMeasures, magnetSizeLabel, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
-import { boxNearPoint, findMagnetPartnerSpot, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHoles } from "@/lib/magnetPocketGeometry";
+import { checkMagnetPartner, findMagnetPartner, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHoles, readMagnetFace } from "@/lib/magnetPocketGeometry";
 import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintColoursWholeFaces, paintedBodyMesh, paintLassoStroke, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, withPaintFinished, withRebasedPaint, type PaintBrushSample, type PaintLassoView } from "@/lib/paintMesh";
 import { canPaintShape, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, paintStrokeCuts, PAINT_MAX_STROKES, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
 import { normalizeHexColor } from "@/lib/coloredImport";
@@ -17176,38 +17176,30 @@ export function LayerlingEditor({
       return;
     }
     const sourceId = threadInsertTool.sourceId;
-    const { origin: point, normal } = face.workplane;
     const controller = new AbortController();
+    const calledOff = () => controller.signal.aborted || run !== magnetPartnerRunRef.current;
     setMagnetPartner({ state: "looking" });
     const timer = window.setTimeout(() => {
       void (async () => {
-        // A hidden part counts: the face where two parts meet is covered by the other one, which is hidden to reach it.
-        const candidates = shapesRef.current.filter((shape) => shape.id !== sourceId && !shape.hole && !isNonSolidShape(shape) && boxNearPoint(meshAabb(shape), point));
-        let best: { shape: WorkplaneShape; spot: NonNullable<ReturnType<typeof findMagnetPartnerSpot>>; triangles: ArrayLike<number>; fingerprint: string } | null = null;
-        for (const shape of candidates) {
+        const partner = await findMagnetPartner(shapesRef.current, sourceId, face, async (shape) => {
           const fingerprint = projectShapesFingerprint([shape]);
           let kept = magnetPartnerTrianglesRef.current.get(shape.id);
           if (!kept || kept.fingerprint !== fingerprint) {
             kept = { fingerprint, triangles: await faceReadPositionsOffThread(shape, controller.signal) };
             // The tool closed meanwhile (a read on the page does not stop when asked): its faces are not kept.
-            if (controller.signal.aborted || run !== magnetPartnerRunRef.current) return;
+            if (calledOff()) return null;
             magnetPartnerTrianglesRef.current.set(shape.id, kept);
           }
-          if (controller.signal.aborted || run !== magnetPartnerRunRef.current) return;
-          const spot = findMagnetPartnerSpot(kept.triangles, point, normal);
-          if (spot && (!best || spot.distance < best.spot.distance)) best = { shape, spot, triangles: kept.triangles, fingerprint };
-        }
-        if (controller.signal.aborted || run !== magnetPartnerRunRef.current) return;
-        if (!best) {
-          setMagnetPartner({ state: "missing" });
-          return;
-        }
-        const read = readHolePatternFace(best.triangles, best.spot.point, best.spot.normal);
-        setMagnetPartner(read.ok
-          ? { state: "found", shapeId: best.shape.id, name: displayShapeName(best.shape), face: read.face, fingerprint: best.fingerprint }
-          : { state: "unreadable", name: displayShapeName(best.shape) });
+          return calledOff() ? null : kept.triangles;
+        });
+        if (!partner || calledOff()) return;
+        setMagnetPartner(partner.state === "missing"
+          ? partner
+          : partner.state === "found"
+            ? { state: "found", shape: partner.shape, name: displayShapeName(partner.shape), face: partner.face, fingerprint: projectShapesFingerprint([partner.shape]) }
+            : { state: "unreadable", name: displayShapeName(partner.shape) });
       })().catch(() => {
-        if (!controller.signal.aborted && run === magnetPartnerRunRef.current) setMagnetPartner({ state: "missing" });
+        if (!calledOff()) setMagnetPartner({ state: "missing" });
       });
     }, 200);
     return () => {
@@ -17216,7 +17208,7 @@ export function LayerlingEditor({
     };
   }, [magnetPartnerKey, shapes]); // eslint-disable-line react-hooks/exhaustive-deps -- the key and the scene name everything it reads
   const magnetPartnerResult = useMemo(
-    () => (magnetPartner.state === "found" && threadInsertSizeSpec ? measureThreadInsert(magnetPartner.face, threadInsertSizeSpec) : null),
+    () => (magnetPartner.state === "found" && threadInsertSizeSpec ? checkMagnetPartner(magnetPartner.shape, magnetPartner.face, threadInsertSizeSpec) : null),
     [magnetPartner, threadInsertSizeSpec],
   );
 
@@ -17230,9 +17222,9 @@ export function LayerlingEditor({
     // In all four corners the part that meets the face gets no pocket: its spots are not looked for.
     const spots = threadInsertCornerSpots?.length ? threadInsertCornerSpots : [tool.face];
     const partnerState = magnetPocketBoth && !threadInsertFourCorners && magnetPartner.state === "found" ? magnetPartner : null;
-    const partnerLive = partnerState ? shapesRef.current.find((shape) => shape.id === partnerState.shapeId) ?? null : null;
-    const partner = partnerState && partnerLive && projectShapesFingerprint([partnerLive]) === partnerState.fingerprint && !partnerLive.locked && !holdsShapeLock(partnerLive)
-      && measureThreadInsert(partnerState.face, insert).allowed ? { state: partnerState, live: partnerLive } : null;
+    const partnerLive = partnerState ? shapesRef.current.find((shape) => shape.id === partnerState.shape.id) ?? null : null;
+    const partner = partnerState && partnerLive && projectShapesFingerprint([partnerLive]) === partnerState.fingerprint
+      && checkMagnetPartner(partnerLive, partnerState.face, insert).allowed ? { state: partnerState, live: partnerLive } : null;
     const projectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
     const fingerprint = projectShapesFingerprint(shapesRef.current);
@@ -25611,6 +25603,7 @@ export function LayerlingEditor({
         const target = mcpTargetShape(params.targetId ?? params.id);
         if (!target) throw new Error("thread_insert needs targetId (or exactly one selected object)");
         if (bodyLocked(target)) throw new Error("Unlock the object before making a hole in it");
+        if (target.hidden) throw new Error("Show the object before making a hole in it");
         if (target.hole || isNonSolidShape(target)) throw new Error("thread_insert needs a solid body, not a hole");
         const vec3 = (value: unknown) => (Array.isArray(value) && value.length === 3 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry))
           ? new THREE.Vector3(value[0] as number, value[1] as number, value[2] as number)
@@ -25714,6 +25707,7 @@ export function LayerlingEditor({
         const target = mcpTargetShape(params.targetId ?? params.id);
         if (!target) throw new Error("magnet_pocket needs targetId (or exactly one selected object)");
         if (bodyLocked(target)) throw new Error("Unlock the object before making a pocket in it");
+        if (target.hidden) throw new Error("Show the object before making a pocket in it");
         if (target.hole || isNonSolidShape(target)) throw new Error("magnet_pocket needs a solid body, not a hole");
         const vec3 = (value: unknown) => (Array.isArray(value) && value.length === 3 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry))
           ? new THREE.Vector3(value[0] as number, value[1] as number, value[2] as number)
@@ -25762,14 +25756,14 @@ export function LayerlingEditor({
         const sourceFingerprint = projectShapesFingerprint(currentShapes());
         const sourceProjectId = projectInfoRef.current.projectId;
         const triangles = await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal);
-        const read = readHolePatternFace(triangles, point, normal);
+        const read = readMagnetFace(triangles, point, normal);
         if (!read.ok) throw new Error(read.reason === "curved" ? "That face is curved but not a round wall; magnet_pocket needs a flat face or the outside wall of a cylinder or tube" : "magnet_pocket found no face there");
         let face: ThreadInsertFace = read.face;
         // Without a point of its own the pocket goes to the middle of the face, where the purple mark is in the view.
         if (!givenPoint) {
           const middle = threadInsertSurfaceCenter(face);
           if (middle) {
-            const moved = readHolePatternFace(triangles, new THREE.Vector3(middle.point.x, middle.point.y, middle.point.z), normal);
+            const moved = readMagnetFace(triangles, new THREE.Vector3(middle.point.x, middle.point.y, middle.point.z), normal);
             if (moved.ok) face = moved.face;
           }
         }
@@ -25779,26 +25773,14 @@ export function LayerlingEditor({
         let partner: { shape: WorkplaneShape; face: ThreadInsertFace; allowed: boolean; wall: number; depth: number } | null = null;
         let partnerNote: string | null = null;
         if (wantPartner) {
-          const spotPoint = face.workplane.origin;
-          const spotNormal = face.workplane.normal;
-          let best: { shape: WorkplaneShape; spot: NonNullable<ReturnType<typeof findMagnetPartnerSpot>>; triangles: ArrayLike<number> } | null = null;
-          for (const shape of currentShapes()) {
-            if (shape.id === target.id || shape.hole || isNonSolidShape(shape) || !boxNearPoint(meshAabb(shape), spotPoint)) continue;
-            const others = await faceReadPositionsOffThread(shape, geometryAbortRef.current?.signal);
-            const spot = findMagnetPartnerSpot(others, spotPoint, spotNormal);
-            if (spot && (!best || spot.distance < best.spot.distance)) best = { shape, spot, triangles: others };
-          }
-          if (best) {
-            const partnerRead = readHolePatternFace(best.triangles, best.spot.point, best.spot.normal);
-            if (partnerRead.ok) {
-              const partnerMeasured = measureThreadInsert(partnerRead.face, insert);
-              partner = { shape: best.shape, face: partnerRead.face, allowed: partnerMeasured.allowed && !bodyLocked(best.shape), wall: partnerMeasured.wall, depth: partnerMeasured.materialDepth };
-              if (!partner.allowed) partnerNote = bodyLocked(best.shape) ? `${best.shape.name} is locked` : `not enough material in ${best.shape.name} there (wall ${partnerMeasured.wall.toFixed(2)} of ${insert.W} mm, depth ${partnerMeasured.materialDepth.toFixed(2)} of ${insert.L} mm)`;
-            } else {
-              partnerNote = `${best.shape.name} meets the spot on a curved face`;
-            }
+          const found = await findMagnetPartner(currentShapes(), target.id, face, (shape) => faceReadPositionsOffThread(shape, geometryAbortRef.current?.signal));
+          if (found?.state === "found") {
+            const { measured: room, locked, allowed } = checkMagnetPartner(found.shape, found.face, insert);
+            partner = { shape: found.shape, face: found.face, allowed, wall: room.wall, depth: room.materialDepth };
+            if (locked) partnerNote = `${found.shape.name} is locked`;
+            else if (!allowed) partnerNote = `not enough material in ${found.shape.name} there (wall ${room.wall.toFixed(2)} of ${insert.W} mm, depth ${room.materialDepth.toFixed(2)} of ${insert.L} mm)`;
           } else {
-            partnerNote = "no other part meets the face at that spot";
+            partnerNote = found?.state === "unreadable" ? `${found.shape.name} meets the spot on a curved face` : "no other part meets the face at that spot";
           }
         }
         const measures = magnetPocketMeasures(spec);

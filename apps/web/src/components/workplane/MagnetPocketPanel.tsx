@@ -24,7 +24,7 @@ import { displayToMillimeters, formatLengthWithUnit, lengthDisplayUnit, millimet
 import { useLanguage } from "@/lib/useLanguage";
 import { SpotCornerFields } from "@/components/workplane/SpotCornerFields";
 import type { SpotCorner } from "@/lib/threadInsertGeometry";
-import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
+import type { MeasurementAccuracy, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 type Coordinates = { x: number; y: number };
 const DEFAULT_COORDINATE_UNITS: Pick<WorkplaneWorkspaceSettings, "units" | "scale"> = { units: "Metric (Default)", scale: "1:1 (millimeters)" };
@@ -35,7 +35,7 @@ export type MagnetPartnerState =
   | { state: "looking" }
   | { state: "missing" }
   | { state: "unreadable"; name: string }
-  | { state: "found"; shapeId: string; name: string; face: ThreadInsertFace; fingerprint: string };
+  | { state: "found"; shape: WorkplaneShape; name: string; face: ThreadInsertFace; fingerprint: string };
 
 /**
  * "Magnet pocket": the magnet's size, the spot picked on the part, whether the part has the wall and the depth for the
@@ -73,8 +73,8 @@ export function MagnetPocketPanel({
   /** The same pocket in the part that meets the spot. */
   both: boolean;
   partner: MagnetPartnerState;
-  /** What the partner offers at its spot; null without one. */
-  partnerResult: ThreadInsertResult | null;
+  /** Whether the partner gets the pocket at its spot, and whether it is locked (checkMagnetPartner); null without one. */
+  partnerResult: { allowed: boolean; locked?: boolean } | null;
   /** What the part offers at the picked spot; null before a spot is picked. */
   result: ThreadInsertResult | null;
   ready: boolean;
@@ -230,7 +230,7 @@ export function MagnetPocketPanel({
           ? t("magnetPocket.partner.unreadable", { name: partner.name })
           : partnerResult?.allowed
             ? t("magnetPocket.partner.found", { name: partner.name })
-            : t("magnetPocket.partner.blocked", { name: partner.name });
+            : t(partnerResult?.locked ? "status.shapeLocked" : "magnetPocket.partner.blocked", { name: partner.name });
   const allowed = Boolean(ready && result?.allowed && !(allCorners && cornersProblem));
   const sizeId = magnetSizeId(spec);
 

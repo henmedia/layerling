@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { t } from "@/lib/i18n";
 import { HOLE_OVERSHOOT, isRoundWallFace, type HolePatternFace, type PerforableFace } from "@/lib/holePatternShapes";
 import { placementPatchForNewShape } from "@/lib/placementWorkplane";
+import { rayTriangleDistance } from "@/lib/rayTriangle";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { checkThreadInsert, CUSTOM_THREAD_INSERT, type ThreadInsertResult, type ThreadInsertSpec } from "@/lib/threadInsert";
 import { canonicalizeShape, withHoleMode } from "@/lib/workplaneShapes";
@@ -59,22 +60,13 @@ function depthBehind(face: PerforableFace, u: number, v: number) {
   const origin = vec3(w.origin).addScaledVector(vec3(w.xAxis), u).addScaledVector(vec3(w.zAxis), v);
   const normal = vec3(w.normal).normalize();
   // Starts a hair inside the face so that it does not measure the face's own triangles.
-  const ray = new THREE.Ray(origin.clone().addScaledVector(normal, -0.0005), normal.clone().negate());
+  const start = 0.0005;
+  const from = origin.clone().addScaledVector(normal, -start);
   const triangles = face.body;
-  const a = new THREE.Vector3();
-  const b = new THREE.Vector3();
-  const c = new THREE.Vector3();
-  const hitPoint = new THREE.Vector3();
   let nearest = Infinity;
   for (let i = 0; i + 8 < triangles.length; i += 9) {
-    a.set(triangles[i], triangles[i + 1], triangles[i + 2]);
-    b.set(triangles[i + 3], triangles[i + 4], triangles[i + 5]);
-    c.set(triangles[i + 6], triangles[i + 7], triangles[i + 8]);
-    const hit = ray.intersectTriangle(a, b, c, false, hitPoint);
-    if (hit) {
-      const distance = hit.distanceTo(origin);
-      if (distance > 0.001 && distance < nearest) nearest = distance;
-    }
+    const met = rayTriangleDistance(triangles, i, from.x, from.y, from.z, -normal.x, -normal.y, -normal.z);
+    if (met >= 0 && met + start > 0.001 && met + start < nearest) nearest = met + start;
   }
   return Number.isFinite(nearest) ? nearest : null;
 }
@@ -137,24 +129,15 @@ function measureRoundWall(face: Extract<HolePatternFace, { round: unknown }>, sp
   const normal = vec3(face.workplane.normal).normalize();
   const tangent = vec3(face.workplane.xAxis).normalize();
   const vertical = vec3(face.workplane.zAxis).normalize();
-  const a = new THREE.Vector3();
-  const b = new THREE.Vector3();
-  const c = new THREE.Vector3();
-  const hitPoint = new THREE.Vector3();
   /** The next surface behind a point of the wall, looking into the body. */
   const nextSurface = (start: THREE.Vector3) => {
-    const ray = new THREE.Ray(start.clone().addScaledVector(normal, -0.001), normal.clone().negate());
+    const inside = 0.001;
+    const from = start.clone().addScaledVector(normal, -inside);
     const triangles = wall.others;
     let nearest = Infinity;
     for (let i = 0; i + 8 < triangles.length; i += 9) {
-      a.set(triangles[i], triangles[i + 1], triangles[i + 2]);
-      b.set(triangles[i + 3], triangles[i + 4], triangles[i + 5]);
-      c.set(triangles[i + 6], triangles[i + 7], triangles[i + 8]);
-      const hit = ray.intersectTriangle(a, b, c, false, hitPoint);
-      if (hit) {
-        const distance = hit.distanceTo(start);
-        if (distance > 0.002 && distance < nearest) nearest = distance;
-      }
+      const met = rayTriangleDistance(triangles, i, from.x, from.y, from.z, -normal.x, -normal.y, -normal.z);
+      if (met >= 0 && met + inside > 0.002 && met + inside < nearest) nearest = met + inside;
     }
     return nearest;
   };
