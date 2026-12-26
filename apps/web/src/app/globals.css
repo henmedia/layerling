@@ -6613,7 +6613,7 @@ html[data-simple-mode="on"]:not([data-toolbar-size], [data-simple-mode-enlarge="
 }
 
 .export-file-section {
-  grid-template-columns: minmax(72px, fit-content(40%)) minmax(0, 1fr);
+  grid-template-columns: minmax(72px, max-content) minmax(0, 1fr);
   align-items: center;
 }
 
@@ -19016,8 +19016,7 @@ html[data-theme="dark"] .theme-check {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 10px 14px;
+  padding: 10px 10px;
   /* The title bar moves the panel. */
   cursor: grab;
   touch-action: none;
@@ -19028,7 +19027,7 @@ html[data-theme="dark"] .theme-check {
 .outliner-title-wrap {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
   overflow: hidden;
   font-size: 13px;
@@ -23684,12 +23683,13 @@ html[data-theme="dark"] .shape-inspector .energy-chain-tip-bubble {
 
 /* Arabic and Hebrew keep the unmirrored layout, while each text element uses
    plaintext bidi so trailing punctuation (., ?, !, :, …) sits at the left end
-   of RTL text instead of jumping to its start on the right. Block elements
-   keep left alignment at zero specificity so left-hand bullets and icons stay
-   beside their text while centered/right-aligned rules still win. */
+   of RTL text instead of jumping to its start on the right. Setting text-align:
+   left on html replaces the root start default so labels, headings and grid
+   items stay beside their icons/controls without overriding centered buttons. */
+html[lang="ar"],
+html[lang="he"] {
+  text-align: left;
+}
 :where(html[lang="ar"], html[lang="he"]) :where(p, h1, h2, h3, h4, li, dt, dd, strong, small, label, button, a, span, summary, .edge-modifier-selection-help) {
   unicode-bidi: plaintext;
-}
-:where(html[lang="ar"], html[lang="he"]) :where(p, h1, h2, h3, h4, li, dt, dd, .edge-modifier-selection-help) {
-  text-align: left;
 }
