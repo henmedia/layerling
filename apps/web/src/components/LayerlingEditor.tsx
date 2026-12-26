@@ -21297,12 +21297,15 @@ export function LayerlingEditor({
   const iconLayerTimerRef = useRef<number | null>(null);
   const iconLayerRequestRef = useRef(0);
   const iconLayerPatchRef = useRef<{ id: string; projectId: string | null | undefined; patch: IconLayerPatch } | null>(null);
+  // What the build now running was asked for: a change that overtakes it takes that along, or it would be lost with it.
+  const iconLayerBuildingRef = useRef<typeof iconLayerPatchRef.current>(null);
   useEffect(() => () => {
     if (iconLayerTimerRef.current !== null) {
       window.clearTimeout(iconLayerTimerRef.current);
       iconLayerTimerRef.current = null;
     }
     iconLayerPatchRef.current = null;
+    iconLayerBuildingRef.current = null;
     iconLayerRequestRef.current += 1;
   }, [projectId]);
   const layerSelectedIcon = useCallback((patch: IconLayerPatch) => {
@@ -21310,8 +21313,11 @@ export function LayerlingEditor({
     const id = selectedShape.id;
     const scheduledProjectId = projectInfoRef.current.projectId;
     // Changes in one burst add up: a new width and then new layers both count.
-    const pending = iconLayerPatchRef.current;
-    iconLayerPatchRef.current = { id, projectId: scheduledProjectId, patch: pending?.id === id && pending.projectId === scheduledProjectId ? { ...pending.patch, ...patch } : patch };
+    const pending = iconLayerPatchRef.current ?? iconLayerBuildingRef.current;
+    const earlier = pending?.id === id && pending.projectId === scheduledProjectId ? { ...pending.patch } : {};
+    // A hole chosen after "Free" stands in for the tab that asked for.
+    if (patch.keyring !== undefined) delete earlier.keyringTab;
+    iconLayerPatchRef.current = { id, projectId: scheduledProjectId, patch: { ...earlier, ...patch } };
     if (iconLayerTimerRef.current !== null) window.clearTimeout(iconLayerTimerRef.current);
     const request = ++iconLayerRequestRef.current;
     iconLayerTimerRef.current = window.setTimeout(() => {
@@ -21333,6 +21339,7 @@ export function LayerlingEditor({
         return;
       }
       setNotice(t("status.buildingSketch"), true);
+      iconLayerBuildingRef.current = wanted;
       const sourceProjectId = projectInfoRef.current.projectId;
       const sourceFingerprint = projectShapesFingerprint([current]);
       void (async () => {
@@ -21375,7 +21382,8 @@ export function LayerlingEditor({
         })
         .catch((error) => {
           if (iconLayerRequestRef.current === request) setNotice(error instanceof Error ? localizedError(error.message) : t("status.sketchCannotExtrude"), true);
-        });
+        })
+        .finally(() => { if (iconLayerBuildingRef.current === wanted) iconLayerBuildingRef.current = null; });
     }, 250);
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
