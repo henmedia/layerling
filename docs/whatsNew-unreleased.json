@@ -123,5 +123,20 @@
       "width": 1200,
       "height": 896
     }
+  },
+  {
+    "title": {
+      "en": "Sketch: drag a copy once, then repeat it",
+      "de": "Skizze: Kopie einmal ziehen, dann wiederholen",
+      "da": "Skitse: træk en kopi én gang, og gentag den"
+    },
+    "body": {
+      "en": "Hold Alt and drag a copy of your selection in the sketch, then press Ctrl+D: every further copy goes on by the same distance in the same direction, as in the 3D editor. That way a row takes one drag and a few presses.\n\nIt also works with a copy you move after duplicating it.",
+      "de": "Ziehe in der Skizze mit gedrückter Alt-Taste eine Kopie deiner Auswahl weg und drücke dann Strg+D: Jede weitere Kopie geht um dasselbe Stück in dieselbe Richtung weiter, wie im 3D-Editor. So entsteht eine Reihe mit einmal Ziehen und ein paar Mal Drücken.\n\nDas klappt auch mit einer Kopie, die du nach dem Duplizieren verschiebst.",
+      "da": "Hold Alt nede, og træk en kopi af det valgte i skitsen, og tryk så på Ctrl+D: hver ny kopi går lige så langt videre i samme retning, som i 3D-editoren. Så kræver en række kun ét træk og nogle få tryk.\n\nDet virker også med en kopi, du flytter efter duplikeringen."
+    },
+    "guide": {
+      "chapter": "sketches"
+    }
   }
 ]
