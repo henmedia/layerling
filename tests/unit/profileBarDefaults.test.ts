@@ -79,6 +79,15 @@ describe("the reset arrows of a profile bar", () => {
     expect(inspect({ profileBarType: "omega", height: 15 }).names).toEqual([t("prop.profileBarType"), t("prop.profileBarSize"), t("prop.height")]);
   });
 
+  it("shows none beside the walls of an insert or of two cells (Discussion #3039)", () => {
+    const type = t("prop.profileBarType");
+    expect(inspect({ profileBarType: "insert" }).names).toEqual([type]);
+    expect(inspect({ profileBarType: "insert", width: 16.1 }).names).toEqual([type, t("prop.profileBarSize"), t("prop.width"), t("prop.height")]);
+    expect(inspect({ profileBarType: "slotted", profileBarDouble: true }).names).toEqual([type, t("prop.profileBarSize"), t("prop.height")]);
+    // Its clearance goes back with the size that belongs to it.
+    expect(inspect({ profileBarType: "insert", profileBarClearance: 0.4 }).reset(t("prop.snapFitClearance"))).toMatchObject({ profileBarClearance: 0.2, width: 10.6, height: 3.2, profileBarWeb: 5.8 });
+  });
+
   it("takes a changed measure back to the rail's own", () => {
     expect(inspect({ profileBarType: "omega", profileBarSlot: 20 }).reset(t("prop.profileBarHat"))).toMatchObject({ profileBarSlot: 27 });
     expect(inspect({ profileBarType: "omega", height: 15, profileBarWeb: 3 }).reset(t("prop.profileBarWeb"))).toMatchObject({ profileBarWeb: 1.5 });

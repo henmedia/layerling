@@ -1547,6 +1547,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.profileBarRadius === b.profileBarRadius &&
     a.profileBarSlot === b.profileBarSlot &&
     a.profileBarBore === b.profileBarBore &&
+    a.profileBarDouble === b.profileBarDouble &&
     a.profileBarClearance === b.profileBarClearance &&
     a.corrugatedType === b.corrugatedType &&
     a.corrugatedThickness === b.corrugatedThickness &&

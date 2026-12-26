@@ -4301,6 +4301,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "profileBar.l": "L-vinkel",
   "profileBar.omega": "Omega (DIN-skinne)",
   "profileBar.slotted": "Sporprofil",
+  "profileBar.insert": "Sporinnsats",
+  "profileBar.insertHint": "Mellomrommet på hver side mellom innsatsen og sporet den glir i: et større gjør innsatsen smalere. Som hull vokser innsatsen med dette og skjærer selve sporet.",
   "profileBar.ownSize": "Egen størrelse",
   "profileBar.clearanceHint": "Bare som hull: tverrsnittet vokser så mye på hver side, så en kopi av stangen satt til hull skjærer sporet den glir i. Lengden blir den samme.",
   "shape.corrugatedSheet": "Bølgeplate",

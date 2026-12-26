@@ -4259,6 +4259,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "profileBar.l": "L 型角材",
   "profileBar.omega": "Ω 型（DIN 导轨）",
   "profileBar.slotted": "带槽型材",
+  "profileBar.insert": "槽盖条",
+  "profileBar.insertHint": "槽盖条与它滑入的槽之间每侧的间隙：间隙越大，槽盖条越窄。作为孔时，槽盖条会增大这么多，切出槽本身。",
   "profileBar.ownSize": "自定义尺寸",
   "profileBar.clearanceHint": "仅作为孔时有效：截面每侧增大这么多，因此把条的副本设为孔，就能切出它可滑入的槽。长度不变。",
   "shape.corrugatedSheet": "波纹板",

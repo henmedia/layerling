@@ -4373,6 +4373,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "profileBar.l": "Angolare a L",
   "profileBar.omega": "Omega (guida DIN)",
   "profileBar.slotted": "Profilo scanalato",
+  "profileBar.insert": "Inserto per scanalatura",
+  "profileBar.insertHint": "Lo spazio su ogni lato tra l’inserto e la scanalatura in cui scorre: più è grande, più l’inserto è stretto. Come foro l’inserto cresce di questa misura e taglia la scanalatura stessa.",
   "profileBar.ownSize": "Misura propria",
   "profileBar.clearanceHint": "Solo come foro: la sezione cresce di questa misura su ogni lato, così una copia della barra impostata come foro taglia la scanalatura in cui scorre. La lunghezza resta.",
   "shape.corrugatedSheet": "Lamiera ondulata",

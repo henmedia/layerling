@@ -544,16 +544,17 @@ Polovici ali lupini stojita druga ob drugi, pripravljeni za tisk; {{ui:inspector
 
 ## Profilna palica
 
-{{ui:shape.profileBar}} v razdelku {{ui:library.section.basic}} je ravna palica s prerezom gradbenega profila, za okvirje, vodila in ojačitve. {{ui:prop.profileBarType}} izbere prerez: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} ali {{ui:profileBar.slotted}}.
+{{ui:shape.profileBar}} v razdelku {{ui:library.section.basic}} je ravna palica s prerezom gradbenega profila, za okvirje, vodila in ojačitve. {{ui:prop.profileBarType}} izbere prerez: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} ali {{ui:profileBar.insert}}.
 
 - {{ui:prop.width}} in {{ui:prop.height}} sta zunanji meri prereza, {{ui:prop.length}} je dolžina palice. {{ui:prop.profileBarWeb}} je debelina stoječega dela, {{ui:prop.profileBarFlange}} debelina plošč prečno nanj, {{ui:prop.profileBarRadius}} pa zaokroži kote med njimi. Nosilec I, ki je enako širok kot visok, je nosilec H. Pri U-profilu je stojina dno, pasnici pa sta obe strani.
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} ponuja 35-milimetrsko letev DIN, visoko 7,5 ali 15 mm. Leži na obeh pasnicah, {{ui:prop.profileBarHat}} pa je zunanja mera dvignjenega dela. {{ui:prop.profileBarFlange}} naj ostane blizu izvirnika, da se sponke še prilegajo, {{ui:prop.profileBarWeb}} pa povečaj, če mora letev kaj nositi: plastika se upogne prej kot jeklo.
-- {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} ponuja 20, 30 in 40 mm z utorom na vsaki strani. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} in {{ui:prop.profileBarBore}} lahko spremeniš. Utori se med proizvajalci razlikujejo, zato najprej izmeri svoje matice.
+- {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} ponuja 20, 30 in 40 mm z utorom na vsaki strani. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} in {{ui:prop.profileBarBore}} lahko spremeniš. Utori se med proizvajalci razlikujejo, zato najprej izmeri svoje matice. 20 × 40 mm ima po dva utora na vsaki dolgi strani in po enega na vsaki kratki.
+- {{ui:profileBar.insert}}: s konca zdrsne v utor profila {{ui:profileBar.slotted}} in ga zapre poravnano z zunanjostjo. {{ui:prop.profileBarSize}} pove, kateremu profilu ustreza, {{ui:prop.snapFitClearance}} pa je reža na vsaki strani. Leži na široki strani, zato se natisne brez podpor. Za druge utore spremeni širino, višino in obe debelini.
 - Če naj palica drsi v drugem delu, jo kopiraj, iz kopije naredi luknjo in jo združi s tem delom. {{ui:prop.profileBarClearance}} poveča prerez luknje na vsaki strani; dolžina ostane, zato naj luknja na koncih malo štrli iz dela.
 
 Vsak profil je natančno telo: njegove robove lahko zaokrožiš in posnameš, izvoz STEP pa ga tako tudi zapiše.
 
-![Sedem profilov drug ob drugem: I, T, U, Z in L, letev DIN ter utorni profil.](shot:profile-bar)
+![Osem profilov drug ob drugem: I, T, U, Z in L, letev DIN, utorni profil ter vložek za utor.](shot:profile-bar)
 
 ## Valovita pločevina
 

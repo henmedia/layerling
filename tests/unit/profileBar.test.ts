@@ -7,6 +7,12 @@ import { mcpProfileBarTypeChange } from "@/lib/mcpShapeSettings";
 import { printerPlayShapeStart } from "@/lib/printerPlay";
 import {
   createProfileBarGeometry,
+  profileBarClearancePatch,
+  profileBarDefaultsForType,
+  profileBarInsertPatch,
+  profileBarInsertSize,
+  profileBarIsStretched,
+  profileBarStartSize,
   PROFILE_BAR_TYPES,
   profileBarLayout,
   profileBarLoops,
@@ -177,7 +183,7 @@ describe("profile bar (Discussion #3039)", () => {
   it("gives the kernel the same section: one outline of lines and true arcs along the depth", () => {
     expect(CAD_PROFILE_SHAPE_KINDS.has("profileBar")).toBe(true);
     const arcs = (type: ProfileBarType) => profileBarOutline(section(type)).outline.filter((piece) => piece.kind === "arc").length;
-    expect(PROFILE_BAR_TYPES.map(arcs)).toEqual([4, 2, 2, 2, 1, 4, 4]);
+    expect(PROFILE_BAR_TYPES.map(arcs)).toEqual([4, 2, 2, 2, 1, 4, 4, 0]);
     for (const type of PROFILE_BAR_TYPES) {
       for (const hole of [false, true]) {
         const part = cadModifierProfileForShape(bar({ ...section(type), hole } as Partial<WorkplaneShape>));
@@ -243,5 +249,155 @@ describe("profile bar (Discussion #3039)", () => {
     expect(mcpProfileBarTypeChange(beam, { profileBarType: "omega", height: 15, profileBarFlange: 2 })).toMatchObject({ width: 35, height: 15, profileBarWeb: 1.5, profileBarFlange: 2 });
     expect(mcpProfileBarTypeChange(beam, { profileBarType: "l", profileBarWeb: 4 })).toMatchObject({ profileBarType: "l", profileBarWeb: 4 });
     expect(mcpProfileBarTypeChange(beam, { profileBarWeb: 4 })).toEqual({});
+  });
+});
+
+const DOUBLE = { ...profileBarSlottedPatch(20, true) } as ProfileBarSection;
+
+/** A profile bar with everything that goes through it taken off, and its section as loops. */
+const inner = (shape: ProfileBarSection) => profileBarLoops(shape).slice(1);
+
+describe("the slotted profile of two cells, 20 x 40 mm (Discussion #3039)", () => {
+  it("has two slots on each high side, one below and above, two bores and a cavity between the cells", () => {
+    expect(DOUBLE).toMatchObject({ width: 20, height: 40, profileBarDouble: true, profileBarSlot: 6.2, profileBarBore: 5 });
+    const outline = profileBarLoops({ ...DOUBLE, profileBarRadius: 0 })[0];
+    const openings = (side: (p: { x: number; y: number }) => boolean, along: "x" | "y") => outline.filter(side).map((p) => +p[along].toFixed(3)).sort((a, b) => a - b);
+    expect(openings((p) => Math.abs(p.x - 10) < 1e-9, "y")).toEqual([0, 6.9, 13.1, 26.9, 33.1, 40]);
+    expect(openings((p) => Math.abs(p.x + 10) < 1e-9, "y")).toEqual([0, 6.9, 13.1, 26.9, 33.1, 40]);
+    expect(openings((p) => Math.abs(p.y - 40) < 1e-9, "x")).toEqual([-10, -3.1, 3.1, 10]);
+    expect(openings((p) => Math.abs(p.y) < 1e-9, "x")).toEqual([-10, -3.1, 3.1, 10]);
+    expect(profileBarOutline(DOUBLE).bores.map(({ x, z, r }) => [x, z, r])).toEqual([[0, 10, 2.5], [0, 30, 2.5]]);
+    expect(profileBarOutline(DOUBLE).cavity).toHaveLength(8);
+    // Its upper slot is that of the 20 mm profile, 20 mm higher.
+    const single = profileBarLoops(section("slotted"))[0];
+    for (const p of single.filter((q) => q.y > 10.001)) expect(distance({ x: p.x, y: p.y + 20 }, profileBarLoops(DOUBLE)[0])).toBeLessThan(1e-9);
+  });
+
+  it("is a closed body, and as a hole one loop without the pins of bores and cavity", () => {
+    for (const extra of [{}, { profileBarBore: 0 }, { width: 30, height: 60 }, { width: 40, height: 40 }, { width: 8, height: 90 }]) {
+      for (const value of [undefined, 0, 1000]) {
+        const own = value === undefined ? {} : { profileBarWeb: value, profileBarFlange: value, profileBarRadius: value, profileBarSlot: value, profileBarBore: value };
+        const shape = { ...DOUBLE, ...own, ...extra } as ProfileBarSection;
+        const [outline, ...holes] = profileBarLoops(shape);
+        expect(crosses(outline)).toBe(false);
+        for (const hole of holes) for (const p of hole) expect(distance(p, outline), JSON.stringify(shape)).toBeGreaterThan(0.05);
+        expect(closedVolume(createProfileBarGeometry({ ...shape, depth: 60 }))).toBeCloseTo((area(outline) - holes.reduce((sum, hole) => sum + area(hole), 0)) * 60, 0);
+      }
+    }
+    expect(inner(DOUBLE)).toHaveLength(3);
+    const hole = profileBarLoops({ ...DOUBLE, hole: true, profileBarClearance: 0.3 });
+    expect(hole).toHaveLength(1);
+    const solid = profileBarLoops(DOUBLE)[0];
+    hole[0].forEach((p, i) => {
+      const q = hole[0][(i + 1) % hole[0].length];
+      if (Math.hypot(q.x - p.x, q.y - p.y) >= 1) expect(distance({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, solid)).toBeCloseTo(0.3, 2);
+    });
+  });
+
+  it("leaves a bar of 20 x 40 mm made before it as it was: one cell, stretched", () => {
+    const old = { profileBarType: "slotted", width: 20, height: 40, profileBarWeb: 1.5, profileBarFlange: 1.8, profileBarRadius: 1.5, profileBarSlot: 6.2, profileBarBore: 5 } as ProfileBarSection;
+    const outline = profileBarLoops({ ...old, profileBarRadius: 0 })[0];
+    // One slot on the high side, in its middle.
+    expect(outline.filter((p) => Math.abs(p.x - 10) < 1e-9).map((p) => +p.y.toFixed(3)).sort((a, b) => a - b)).toEqual([0, 16.9, 23.1, 40]);
+    expect(inner(old)).toHaveLength(1);
+    expect(profileBarIsStretched(old, DOUBLE)).toBe(false);
+  });
+
+  it("starts twice as high as wide, keeps its cells when stretched and loses them with another size or type", () => {
+    const start = (asked: Parameters<typeof profileBarStartSize>[0]) => { const { width, height } = profileBarStartSize({ profileBarType: "slotted", profileBarDouble: true, ...asked }); return [width, height]; };
+    expect([start({}), start({ width: 30 }), start({ height: 40 })]).toEqual([[20, 40], [30, 60], [20, 40]]);
+    const asset = toolbarShapeAssets.find((entry) => entry.id === "profileBar")!;
+    expect(makeShapeFromAsset(asset, undefined, { profileBarType: "slotted", profileBarDouble: true })).toMatchObject({ width: 20, height: 40, profileBarDouble: true, profileBarSlot: 6.2 });
+    expect(makeShapeFromAsset(asset, undefined, { profileBarType: "i", profileBarDouble: true }).profileBarDouble).toBeUndefined();
+    // Up to 30 mm a chamber is the same share of its side, as on one cell.
+    const twice = { ...DOUBLE, width: 28, height: 56, ...profileBarScaledPatch(DOUBLE, 1.4, 1.4) } as ProfileBarSection;
+    expect(profileBarIsStretched(DOUBLE, twice)).toBe(true);
+    expect(profileBarIsStretched(DOUBLE, { ...twice, height: 40 })).toBe(false);
+    const cleared = (patch: Partial<WorkplaneShape>) => "profileBarDouble" in patch && patch.profileBarDouble === undefined;
+    expect([profileBarSlottedPatch(30), profileBarTypePatch(DOUBLE, "i"), profileBarTypePatch(DOUBLE, "omega"), profileBarTypePatch(DOUBLE, "insert")].map(cleared)).toEqual([true, true, true, true]);
+    expect(profileBarDefaultsForType({ profileBarType: "slotted", profileBarDouble: true }, "u").profileBarDouble).toBeUndefined();
+    expect(normalizeShapeCustomizations({ profileBar: { profileBarType: "slotted", profileBarDouble: true } } as never).profileBar).toMatchObject({ profileBarDouble: true });
+  });
+});
+
+describe("the insert for the slots of the slotted profile (Discussion #3039)", () => {
+  const insert = (size: 20 | 30 | 40, clearance = 0.2) => ({ ...profileBarInsertPatch(size, clearance), profileBarClearance: clearance }) as ProfileBarSection;
+  /** The insert as it sits in the slot on top of a profile: turned over it has its flange below already, so it is only raised. */
+  const seated = (shape: ProfileBarSection, top: number) => profileBarLoops(shape)[0].map((p) => ({ x: p.x, y: p.y + top - shape.height }));
+  const within = (p: { x: number; y: number }, loop: { x: number; y: number }[]) => loop.reduce((odd, a, i) => {
+    const b = loop[(i + 1) % loop.length];
+    return (a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x ? !odd : odd;
+  }, false);
+
+  it.each([[20, false], [30, false], [40, false], [20, true]] as const)("%i mm (two cells: %s): lies in the slot with the clearance all round and closes it flush", (size, double) => {
+    const profile = profileBarSlottedPatch(size, double) as ProfileBarSection;
+    const outline = profileBarLoops(profile)[0];
+    for (const clearance of [0.1, 0.2, 0.3]) {
+      const loop = seated(insert(size, clearance), profile.height);
+      expect(Math.max(...loop.map((p) => p.y))).toBeCloseTo(profile.height, 9);
+      const samples = loop.flatMap((p, i) => { const q = loop[(i + 1) % loop.length]; return Array.from({ length: 40 }, (_, k) => ({ x: p.x + ((q.x - p.x) * k) / 40, y: p.y + ((q.y - p.y) * k) / 40 })); });
+      const gaps = samples.map((p) => distance(p, outline));
+      expect(Math.min(...gaps)).toBeCloseTo(clearance, 6);
+      expect(samples.filter((p) => p.y < profile.height - 1e-6 && within(p, outline))).toEqual([]);
+      // Its flange is wider than the opening, so it cannot fall out.
+      expect(insert(size, clearance).width).toBeGreaterThan(profileBarLayout(profile).slot + 2);
+    }
+  });
+
+  it("takes the size of the profile it fits, and goes back and forth with it", () => {
+    expect(insert(20)).toMatchObject({ width: 10.6, height: 3.2, profileBarWeb: 5.8, profileBarFlange: 1.2, profileBarRadius: 0 });
+    for (const size of [20, 30, 40] as const) {
+      expect(profileBarInsertSize(insert(size, 0.35).width, insert(size, 0.35).height, 0.35)).toBe(size);
+      expect(profileBarTypePatch(section("slotted", size), "insert")).toMatchObject({ width: insert(size).width, height: insert(size).height });
+      expect(profileBarTypePatch(insert(size), "slotted")).toMatchObject({ width: size, height: size });
+    }
+    expect(profileBarInsertSize(12, 3.2, 0.2)).toBeNull();
+    expect(profileBarTypePatch(insert(20), "i")).toMatchObject({ profileBarType: "i", width: 20, height: 20, profileBarWeb: 3 });
+    const asset = toolbarShapeAssets.find((entry) => entry.id === "profileBar")!;
+    expect(makeShapeFromAsset(asset, undefined, { profileBarType: "insert", profileBarClearance: 0.3 })).toMatchObject({ width: 10.4, height: 3.3, profileBarWeb: 5.6, profileBarClearance: 0.3 });
+    expect(makeShapeFromAsset(asset, undefined, { profileBarType: "insert", width: 16.1 })).toMatchObject({ width: 16.1, height: 4.6, profileBarWeb: 7.8 });
+  });
+
+  it("changes its size with the clearance, on its own measures too; as a hole it is the slot whatever the clearance", () => {
+    for (const size of [20, 30, 40] as const) {
+      expect({ ...insert(size), ...profileBarClearancePatch(insert(size), 0.45) }).toMatchObject(profileBarInsertPatch(size, 0.45));
+    }
+    const own = { ...insert(20), width: 12, profileBarWeb: 5 };
+    expect(profileBarClearancePatch(own, 0.3)).toMatchObject({ width: 11.8, profileBarWeb: 4.8, height: 3.3 });
+    // There and back again.
+    expect({ ...own, ...profileBarClearancePatch({ ...own, ...profileBarClearancePatch(own, 0.7) } as ProfileBarSection, 0.2) }).toMatchObject({ width: 12, profileBarWeb: 5, height: 3.2, profileBarClearance: 0.2 });
+    // The neck keeps a wall.
+    expect(profileBarClearancePatch({ ...own, profileBarWeb: 1 }, 2)).toMatchObject({ profileBarClearance: 0.5, profileBarWeb: 0.4 });
+    expect(profileBarClearancePatch({ ...own, hole: true }, 0.7)).toEqual({ profileBarClearance: 0.7 });
+    expect(profileBarClearancePatch(section("t"), 0.7)).toEqual({ profileBarClearance: 0.7 });
+    // As a hole it has the width of the slot and its chamber again.
+    const cut = profileBarLoops({ ...insert(30, 0.3), hole: true })[0].map((p) => p.x);
+    expect(Math.max(...cut)).toBeCloseTo(16.5 / 2, 9);
+    expect(cut.some((x) => Math.abs(x - 4.1) < 1e-9)).toBe(true);
+  });
+
+  it("is reached over the AI bridge, with its size, and so are the two cells", () => {
+    const beam = bar(section("i") as Partial<WorkplaneShape>);
+    expect(mcpProfileBarTypeChange(beam, { profileBarType: "insert" })).toMatchObject({ width: 10.6, height: 3.2, profileBarWeb: 5.8 });
+    expect(mcpProfileBarTypeChange(beam, { profileBarType: "insert", width: 19.6, profileBarClearance: 0.2 })).toMatchObject({ width: 19.6, height: 7.4, profileBarWeb: 9.6 });
+    expect(mcpProfileBarTypeChange(bar(section("slotted", 40) as Partial<WorkplaneShape>), { profileBarType: "insert" })).toMatchObject({ width: 19.6, height: 7.4 });
+    expect(mcpProfileBarTypeChange(bar(insert(20) as Partial<WorkplaneShape>), { profileBarClearance: 0.3 })).toMatchObject({ width: 10.4, height: 3.3, profileBarClearance: 0.3 });
+    expect(mcpProfileBarTypeChange(beam, { profileBarType: "slotted", profileBarDouble: true })).toMatchObject({ width: 20, height: 40, profileBarDouble: true, profileBarSlot: 6.2 });
+    const slotted = bar(section("slotted") as Partial<WorkplaneShape>);
+    expect(mcpProfileBarTypeChange(slotted, { profileBarDouble: true })).toMatchObject({ width: 20, height: 40 });
+    expect(mcpProfileBarTypeChange(bar(DOUBLE as Partial<WorkplaneShape>), { profileBarDouble: false })).toMatchObject({ width: 20, height: 20 });
+    expect(mcpProfileBarTypeChange(slotted, { profileBarDouble: true, height: 60 })).toMatchObject({ width: 30, height: 60 });
+  });
+
+  it("both come back from a saved design as they were", async () => {
+    const shapes = [bar({ ...DOUBLE, id: "double" } as Partial<WorkplaneShape>), bar({ ...insert(30, 0.3), id: "insert" } as Partial<WorkplaneShape>)];
+    const saved = await exportLylProject({
+      projectId: "slots", projectName: "Slots", createdAt: 1_700_000_000_000, modifiedAt: 1_700_000_100_000,
+      shapes, history: [editorHistoryEntry(shapes, [])], historyIndex: 0, assets: [],
+      workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
+    });
+    const restored = (await importLylProject(saved)).shapes;
+    expect(restored.map(meshForShape)).toEqual(shapes.map(meshForShape));
+    expect(restored[0].profileBarDouble).toBe(true);
   });
 });

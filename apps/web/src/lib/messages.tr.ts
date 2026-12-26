@@ -4301,6 +4301,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "profileBar.l": "L köşebent",
   "profileBar.omega": "Omega (DIN rayı)",
   "profileBar.slotted": "Kanallı profil",
+  "profileBar.insert": "Kanal kapağı",
+  "profileBar.insertHint": "Kapak ile içinde kaydığı kanal arasında her yandaki boşluk: büyüdükçe kapak daralır. Delik olarak kapak bu kadar büyür ve kanalın kendisini keser.",
   "profileBar.ownSize": "Kendi boyutum",
   "profileBar.clearanceHint": "Yalnızca delik olarak: kesit her yandan bu kadar büyür, böylece çubuğun delik yapılmış kopyası içinde kaydığı kanalı keser. Uzunluk değişmez.",
   "shape.corrugatedSheet": "Oluklu sac",

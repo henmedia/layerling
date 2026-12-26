@@ -344,6 +344,7 @@ export const settingKinds = {
   profileBarRadius: ["profileBar"],
   profileBarSlot: ["profileBar"],
   profileBarBore: ["profileBar"],
+  profileBarDouble: ["profileBar"],
   profileBarClearance: ["profileBar"],
   corrugatedType: ["corrugatedSheet"],
   corrugatedThickness: ["corrugatedSheet"],

@@ -4301,6 +4301,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "profileBar.l": "L-kulmaprofiili",
   "profileBar.omega": "Omega (DIN-kisko)",
   "profileBar.slotted": "Uraprofiili",
+  "profileBar.insert": "Uralista",
+  "profileBar.insertHint": "Rako joka sivulla listan ja uran välissä, jossa se liukuu: suurempi rako tekee listasta kapeamman. Reikänä lista kasvaa tämän verran ja leikkaa itse uran.",
   "profileBar.ownSize": "Oma koko",
   "profileBar.clearanceHint": "Vain reikänä: poikkileikkaus kasvaa tämän verran joka sivulta, joten reiäksi asetettu tangon kopio leikkaa uran, jossa tanko liukuu. Pituus säilyy.",
   "shape.corrugatedSheet": "Aaltopelti",

@@ -4317,6 +4317,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "profileBar.l": "L-Winkel",
   "profileBar.omega": "Hutschiene (Ω)",
   "profileBar.slotted": "Nutprofil",
+  "profileBar.insert": "Nuteinsatz",
+  "profileBar.insertHint": "Der Spalt an jeder Seite zwischen dem Einsatz und der Nut, in der er gleitet: Mehr Spiel macht den Einsatz schmaler. Als Aussparung wächst der Einsatz um dieses Maß und schneidet die Nut selbst.",
   "profileBar.ownSize": "Eigene Größe",
   "profileBar.clearanceHint": "Nur als Aussparung: Der Querschnitt wächst um dieses Maß an jeder Seite. Eine Kopie des Stabs, zur Aussparung gemacht, schneidet so die Nut, in der er gleitet. Die Länge bleibt.",
   "shape.corrugatedSheet": "Wellblech",

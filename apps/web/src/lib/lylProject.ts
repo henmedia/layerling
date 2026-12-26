@@ -3148,6 +3148,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   if (kind === "profileBar") {
     // A profile bar (lib/profileBar): its measures are brought within what the section takes when it is built; only nonsense is refused.
     if (definition.profileBarType !== undefined && definition.profileBarType !== null && typeof definition.profileBarType !== "string") throw new Error(`${label}.profileBarType must be a name`);
+    if (definition.profileBarDouble !== undefined && definition.profileBarDouble !== null && typeof definition.profileBarDouble !== "boolean") throw new Error(`${label}.profileBarDouble must be true or false`);
     for (const key of ["profileBarWeb", "profileBarFlange", "profileBarRadius", "profileBarSlot", "profileBarBore", "profileBarClearance"] as const) {
       if (definition[key] !== undefined && finiteNumber(definition[key], `${label}.${key}`) < 0) throw new Error(`${label}.${key} must not be below 0`);
     }

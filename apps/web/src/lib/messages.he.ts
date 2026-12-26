@@ -4453,6 +4453,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "profileBar.l": "זוויתן L",
   "profileBar.omega": "אומגה (פס DIN)",
   "profileBar.slotted": "פרופיל מחורץ",
+  "profileBar.insert": "כיסוי חריץ",
+  "profileBar.insertHint": "הרווח בכל צד בין הכיסוי לחריץ שבו הוא מחליק: רווח גדול יותר עושה את הכיסוי צר יותר. כחור הכיסוי גדל במידה זו וחותך את החריץ עצמו.",
   "profileBar.ownSize": "מידה משלך",
   "profileBar.clearanceHint": "רק כחור: החתך גדל במידה זו מכל צד, כך שעותק של המוט שהוגדר כחור חותך את החריץ שבו הוא מחליק. האורך נשאר.",
   "shape.corrugatedSheet": "פח גלי",

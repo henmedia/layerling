@@ -3580,6 +3580,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "profileBar.l": "L-kotnik",
   "profileBar.omega": "Omega (letev DIN)",
   "profileBar.slotted": "Utorni profil",
+  "profileBar.insert": "Vložek za utor",
+  "profileBar.insertHint": "Reža na vsaki strani med vložkom in utorom, v katerem drsi: večja naredi vložek ožji. Kot luknja se vložek poveča za to mero in izreže sam utor.",
   "profileBar.ownSize": "Lastna velikost",
   "profileBar.clearanceHint": "Samo kot luknja: prerez se na vsaki strani poveča za to mero, zato kopija palice, nastavljena kot luknja, izreže utor, v katerem palica drsi. Dolžina ostane.",
   "shape.corrugatedSheet": "Valovita pločevina",

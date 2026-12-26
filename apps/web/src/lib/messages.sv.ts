@@ -4390,6 +4390,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "profileBar.l": "L-vinkel",
   "profileBar.omega": "Omega (DIN-skena)",
   "profileBar.slotted": "Spårprofil",
+  "profileBar.insert": "Spårlist",
+  "profileBar.insertHint": "Mellanrummet på varje sida mellan listen och spåret den glider i: ett större gör listen smalare. Som hål växer listen med detta och skär själva spåret.",
   "profileBar.ownSize": "Egen storlek",
   "profileBar.clearanceHint": "Bara som hål: tvärsnittet växer så mycket på varje sida, så en kopia av stången satt som hål skär spåret den glider i. Längden är oförändrad.",
   "shape.corrugatedSheet": "Korrugerad plåt",

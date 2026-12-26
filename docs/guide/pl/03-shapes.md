@@ -544,16 +544,17 @@ Połówki i skorupki stoją obok siebie, gotowe do druku; {{ui:inspector.separat
 
 ## Pręt profilowy
 
-{{ui:shape.profileBar}} w sekcji {{ui:library.section.basic}} to prosty pręt o przekroju profilu konstrukcyjnego, na ramy, prowadnice i usztywnienia. {{ui:prop.profileBarType}} wybiera przekrój: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} lub {{ui:profileBar.slotted}}.
+{{ui:shape.profileBar}} w sekcji {{ui:library.section.basic}} to prosty pręt o przekroju profilu konstrukcyjnego, na ramy, prowadnice i usztywnienia. {{ui:prop.profileBarType}} wybiera przekrój: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} lub {{ui:profileBar.insert}}.
 
 - {{ui:prop.width}} i {{ui:prop.height}} to zewnętrzne wymiary przekroju, {{ui:prop.length}} to długość pręta. {{ui:prop.profileBarWeb}} to grubość części stojącej, {{ui:prop.profileBarFlange}} grubość płyt w poprzek, a {{ui:prop.profileBarRadius}} zaokrągla naroża między nimi. Dwuteownik I tak szeroki jak wysoki to dwuteownik H. W ceowniku U środnik jest dnem, a półki są dwoma bokami.
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} oferuje szynę DIN 35 mm o wysokości 7,5 lub 15 mm. Leży na obu półkach, a {{ui:prop.profileBarHat}} to zewnętrzny wymiar wypukłej części. Zostaw {{ui:prop.profileBarFlange}} blisko oryginału, aby zaczepy nadal pasowały, i zwiększ {{ui:prop.profileBarWeb}}, jeśli szyna ma coś unieść: tworzywo wygina się szybciej niż stal.
-- {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} oferuje 20, 30 i 40 mm z rowkiem z każdej strony. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} i {{ui:prop.profileBarBore}} można zmienić. Rowki różnią się zależnie od producenta, więc najpierw zmierz swoje nakrętki.
+- {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} oferuje 20, 30 i 40 mm z rowkiem z każdej strony. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} i {{ui:prop.profileBarBore}} można zmienić. Rowki różnią się zależnie od producenta, więc najpierw zmierz swoje nakrętki. 20 × 40 mm ma dwa rowki na każdym dłuższym boku i jeden na każdym krótszym.
+- {{ui:profileBar.insert}}: wsuwa się od końca w rowek profilu {{ui:profileBar.slotted}} i zamyka go równo z powierzchnią zewnętrzną. {{ui:prop.profileBarSize}} określa profil, do którego pasuje, a {{ui:prop.snapFitClearance}} to szczelina z każdej strony. Leży na szerokim boku, więc drukuje się bez podpór. Do innych rowków zmień szerokość, wysokość i obie grubości.
 - Aby pręt przesuwał się w innej części, skopiuj go, zamień kopię w otwór i zgrupuj ją z tą częścią. {{ui:prop.profileBarClearance}} powiększa przekrój otworu z każdej strony; długość się nie zmienia, więc niech otwór trochę wystaje z części na końcach.
 
 Każdy profil jest dokładną bryłą: możesz zaokrąglać i fazować jego krawędzie, a eksport STEP tak go zapisuje.
 
-![Siedem profili obok siebie: I, T, U, Z i L, szyna DIN oraz profil rowkowy.](shot:profile-bar)
+![Osiem profili obok siebie: I, T, U, Z i L, szyna DIN, profil rowkowy oraz zaślepka rowka.](shot:profile-bar)
 
 ## Blacha falista
 

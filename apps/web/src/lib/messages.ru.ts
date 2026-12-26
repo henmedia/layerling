@@ -4719,6 +4719,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "profileBar.l": "Уголок L",
   "profileBar.omega": "Омега (DIN-рейка)",
   "profileBar.slotted": "Профиль с пазами",
+  "profileBar.insert": "Заглушка паза",
+  "profileBar.insertHint": "Зазор с каждой стороны между заглушкой и пазом, в котором она скользит: чем он больше, тем заглушка уже. Как отверстие заглушка увеличивается на это значение и вырезает сам паз.",
   "profileBar.ownSize": "Свой размер",
   "profileBar.clearanceHint": "Только как отверстие: сечение увеличивается на это значение с каждой стороны, поэтому копия бруса, заданная отверстием, вырезает паз, в котором он скользит. Длина не меняется.",
   "shape.corrugatedSheet": "Волнистый лист",

@@ -4885,6 +4885,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "profileBar.l": "L-vinkel",
   "profileBar.omega": "Omega (DIN-skinne)",
   "profileBar.slotted": "Notprofil",
+  "profileBar.insert": "Notindsats",
+  "profileBar.insertHint": "Mellemrummet på hver side mellem indsatsen og den not, den glider i: et større gør indsatsen smallere. Som hul vokser indsatsen med det og skærer selve noten.",
   "profileBar.ownSize": "Egen størrelse",
   "profileBar.clearanceHint": "Kun som hul: tværsnittet vokser så meget på hver side, så en kopi af stangen sat til hul skærer den not, den glider i. Længden bliver.",
   "shape.corrugatedSheet": "Bølgeplade",

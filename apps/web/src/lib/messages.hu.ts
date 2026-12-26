@@ -4307,6 +4307,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "profileBar.l": "L-szögprofil",
   "profileBar.omega": "Omega (DIN-sín)",
   "profileBar.slotted": "Hornyolt profil",
+  "profileBar.insert": "Horonybetét",
+  "profileBar.insertHint": "A rés minden oldalon a betét és a horony között, amelyben csúszik: nagyobb réssel a betét keskenyebb. Lyukként a betét ennyivel nő, és magát a hornyot vágja ki.",
   "profileBar.ownSize": "Saját méret",
   "profileBar.clearanceHint": "Csak lyukként: a keresztmetszet minden oldalon ennyivel nő, így a rúd lyukra állított másolata kivágja a hornyot, amelyben csúszik. A hossz marad.",
   "shape.corrugatedSheet": "Hullámlemez",

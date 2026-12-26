@@ -4301,6 +4301,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "profileBar.l": "เหล็กฉาก L",
   "profileBar.omega": "โอเมกา (ราง DIN)",
   "profileBar.slotted": "โปรไฟล์มีร่อง",
+  "profileBar.insert": "ฝาปิดร่อง",
+  "profileBar.insertHint": "ช่องว่างแต่ละด้านระหว่างฝาปิดกับร่องที่เลื่อนเข้าไป ยิ่งมากฝาปิดยิ่งแคบลง เมื่อเป็นรู ฝาปิดจะขยายเท่านี้และตัดเป็นตัวร่องเอง",
   "profileBar.ownSize": "ขนาดกำหนดเอง",
   "profileBar.clearanceHint": "เฉพาะเมื่อเป็นรู: หน้าตัดจะขยายเท่านี้ทุกด้าน สำเนาของแท่งที่ตั้งเป็นรูจึงตัดร่องให้แท่งเลื่อนเข้าไปได้ ความยาวคงเดิม",
   "shape.corrugatedSheet": "แผ่นลอน",

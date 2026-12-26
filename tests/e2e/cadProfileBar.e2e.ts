@@ -8,7 +8,7 @@ import { cadModifierProfileForShape, cadProfileExpectation } from "@/lib/cadProf
 import { cadProfileSolidMismatch, profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { cadTransformRequiresGeneralTransform } from "@/lib/cadModifierRuntime";
 import { meshForShape } from "@/lib/editorMeshCore";
-import { PROFILE_BAR_TYPES, profileBarStartFields, profileBarStartSize, type ProfileBarType } from "@/lib/profileBar";
+import { PROFILE_BAR_TYPES, profileBarInsertPatch, profileBarSlottedPatch, profileBarStartFields, profileBarStartSize, type ProfileBarType } from "@/lib/profileBar";
 
 /*
  * The profile bar (Discussion #3039) as an exact body: one outline pushed straight along its length, so every side is a
@@ -31,6 +31,8 @@ const BARS: Array<[ProfileBarType, Partial<WorkplaneShape>]> = [
   ["omega", { height: 15, ...profileBarStartFields("omega", 35, 15) }],
   ["slotted", { width: 30, height: 30 }],
   ["slotted", { width: 40, height: 40 }],
+  ["slotted", profileBarSlottedPatch(20, true)],
+  ["insert", profileBarInsertPatch(40, 0.2)],
   ["i", { width: 40, height: 40, profileBarWeb: 5, profileBarFlange: 8, profileBarRadius: 4 }],
 ];
 
@@ -60,7 +62,7 @@ describe("the profile bar as an exact body", () => {
   const count = (solid: ShapeHandle, kind: string) => cad.getSubShapes(solid, "face").filter((face) => cad.surfaceType(face) === kind).length;
 
   // Flat faces with the two ends, and round ones: the inner roots, on the slotted one its four corners and the bore.
-  const FACES: Record<ProfileBarType, [number, number]> = { i: [14, 4], t: [10, 2], u: [10, 2], z: [10, 2], l: [8, 1], omega: [14, 4], slotted: [0, 0] };
+  const FACES: Record<ProfileBarType, [number, number]> = { i: [14, 4], t: [10, 2], u: [10, 2], z: [10, 2], l: [8, 1], omega: [14, 4], slotted: [0, 0], insert: [10, 0] };
 
   it("builds each section from planes and cylinders, also turned and mirrored", () => {
     for (const [type, size] of BARS) {
@@ -107,6 +109,19 @@ describe("the profile bar as an exact body", () => {
       expect(cad.isValid(cut), type).toBe(true);
       // Bar and block do not touch, and nowhere is there less room than the clearance.
       expect(cad.distanceBetween(cut, inside), type).toBeCloseTo(clearance, 3);
+    }
+  });
+
+  it("holds the insert in every slot of the slotted profile, the clearance all round and flush outside", () => {
+    for (const [size, double] of [[20, false], [30, false], [40, false], [20, true]] as const) {
+      const profile = bar("slotted", profileBarSlottedPatch(size, double));
+      const slotted = body(profile).solid;
+      const clearance = 0.25;
+      const insert = bar("insert", { ...profileBarInsertPatch(size, clearance), profileBarClearance: clearance });
+      const seated = cad.translate(body(insert).solid, 0, profile.height - insert.height, 0);
+      expect(cad.distanceBetween(slotted, seated), `${size} ${double}`).toBeCloseTo(clearance, 3);
+      expect(Math.abs(cad.getVolume(cad.cut(slotted, seated)) - cad.getVolume(slotted))).toBeLessThan(1e-3);
+      expect(cad.getBoundingBox(seated).ymax).toBeCloseTo(cad.getBoundingBox(slotted).ymax, 4);
     }
   });
 

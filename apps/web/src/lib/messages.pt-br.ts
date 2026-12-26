@@ -4307,6 +4307,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "profileBar.l": "Cantoneira L",
   "profileBar.omega": "Ômega (trilho DIN)",
   "profileBar.slotted": "Perfil ranhurado",
+  "profileBar.insert": "Tampa de ranhura",
+  "profileBar.insertHint": "O espaço em cada lado entre a tampa e a ranhura em que ela desliza: um espaço maior deixa a tampa mais estreita. Como buraco, a tampa cresce essa medida e corta a própria ranhura.",
   "profileBar.ownSize": "Tamanho próprio",
   "profileBar.clearanceHint": "Só como buraco: a seção cresce essa medida em cada lado, então uma cópia da barra definida como buraco corta a ranhura em que ela desliza. O comprimento não muda.",
   "shape.corrugatedSheet": "Chapa ondulada",

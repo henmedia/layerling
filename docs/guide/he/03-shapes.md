@@ -544,16 +544,17 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 ## מוט פרופיל
 
-{{ui:shape.profileBar}} תחת {{ui:library.section.basic}} הוא מוט ישר עם חתך של פרופיל בנייה, למסגרות, למסילות ולחיזוקים. {{ui:prop.profileBarType}} בוחר את החתך: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} או {{ui:profileBar.slotted}}.
+{{ui:shape.profileBar}} תחת {{ui:library.section.basic}} הוא מוט ישר עם חתך של פרופיל בנייה, למסגרות, למסילות ולחיזוקים. {{ui:prop.profileBarType}} בוחר את החתך: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} או {{ui:profileBar.insert}}.
 
 - {{ui:prop.width}} ו{{ui:prop.height}} הם המידות החיצוניות של החתך, ו{{ui:prop.length}} הוא אורך המוט. {{ui:prop.profileBarWeb}} הוא עובי החלק העומד, {{ui:prop.profileBarFlange}} עובי הלוחות שלרוחבו, ו{{ui:prop.profileBarRadius}} מעגל את הפינות שביניהם. קורת I שרוחבה שווה לגובהה היא קורת H. בפרופיל U הדופן האנכית היא הרצפה והאוגנים הם שני הצדדים.
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} מציע את פס ה-DIN ברוחב 35 מ"מ, בגובה 7.5 או 15 מ"מ. הוא מונח על שני האוגנים שלו, ו{{ui:prop.profileBarHat}} הוא המידה החיצונית של החלק המוגבה. השאירו את {{ui:prop.profileBarFlange}} קרוב למקור כדי שהתפסים עדיין יתאימו, והגדילו את {{ui:prop.profileBarWeb}} אם הפס צריך לשאת משהו: פלסטיק מתכופף לפני פלדה.
-- {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} מציע 20, 30 ו-40 מ"מ עם חריץ בכל צד. אפשר לשנות את {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} ו{{ui:prop.profileBarBore}}. החריצים שונים מיצרן ליצרן, לכן מדדו קודם את האומים שלכם.
+- {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} מציע 20, 30 ו-40 מ"מ עם חריץ בכל צד. אפשר לשנות את {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} ו{{ui:prop.profileBarBore}}. החריצים שונים מיצרן ליצרן, לכן מדדו קודם את האומים שלכם. במידה 20 × 40 מ"מ יש שני חריצים בכל צד ארוך ואחד בכל צד קצר.
+- {{ui:profileBar.insert}}: מחליק מהקצה לתוך החריץ של {{ui:profileBar.slotted}} וסוגר אותו במישור הצד החיצוני. {{ui:prop.profileBarSize}} מציין לאיזה פרופיל הוא מתאים, ו{{ui:prop.snapFitClearance}} הוא הרווח בכל צד. הוא מונח על הצד הרחב ולכן מודפס בלי תמיכות. לחריצים אחרים שנו את הרוחב, את הגובה ואת שני העוביים.
 - כדי שמוט יחליק בתוך חלק אחר, העתיקו אותו, הפכו את העותק לחור וקבצו אותו עם החלק. {{ui:prop.profileBarClearance}} מגדיל את חתך החור מכל צד; האורך נשאר, לכן תנו לחור לבלוט מעט מקצות החלק.
 
 כל פרופיל הוא גוף מדויק: אפשר לעגל ולקטום את הקצוות שלו, וייצוא STEP כותב אותו ככזה.
 
-![שבעת הפרופילים זה לצד זה: I, ‏T, ‏U, ‏Z ו-L, פס DIN והפרופיל המחורץ.](shot:profile-bar)
+![שמונת הפרופילים זה לצד זה: I, ‏T, ‏U, ‏Z ו-L, פס DIN, הפרופיל המחורץ וכיסוי החריץ.](shot:profile-bar)
 
 ## פח גלי
 

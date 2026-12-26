@@ -465,8 +465,8 @@ export type ShapeCustomization = {
   vesaSpacing?: number;
   vesaHole?: number;
   vesaCorner?: number;
-  /** Profile bar: its section - i, t, u, z, l, omega or slotted (lib/profileBar). */
-  profileBarType?: "i" | "t" | "u" | "z" | "l" | "omega" | "slotted";
+  /** Profile bar: its section - i, t, u, z, l, omega, slotted or insert, which closes a slotted one's slot (lib/profileBar). */
+  profileBarType?: "i" | "t" | "u" | "z" | "l" | "omega" | "slotted" | "insert";
   /** Profile bar: web thickness in mm; on a U the floor, on an omega the crown and its two sides, on a slotted profile the diagonal webs. */
   profileBarWeb?: number;
   /** Profile bar: flange thickness in mm; on a slotted profile the lips beside the slots. */
@@ -477,7 +477,9 @@ export type ShapeCustomization = {
   profileBarSlot?: number;
   /** Slotted profile bar: diameter of the bore through the middle in mm, 0 for none. */
   profileBarBore?: number;
-  /** Profile bar as a hole: how much its section grows on every side, in mm. */
+  /** Slotted profile bar: two cells one above the other, each half the height (20 × 40 mm). */
+  profileBarDouble?: boolean;
+  /** Profile bar as a hole: how much its section grows on every side, in mm. An insert as a solid is that much smaller than its slot. */
   profileBarClearance?: number;
   /** Corrugated sheet: a wave, trapezoidal ribs, ribs with low stiffeners between them, or standing seams (lib/corrugatedSheet). */
   corrugatedType?: "wave" | "trapezoid" | "rib" | "seam";
@@ -2172,8 +2174,8 @@ export type WorkplaneShape = {
   vesaSpacing?: number;
   vesaHole?: number;
   vesaCorner?: number;
-  /** Profile bar: its section - i, t, u, z, l, omega or slotted (lib/profileBar). */
-  profileBarType?: "i" | "t" | "u" | "z" | "l" | "omega" | "slotted";
+  /** Profile bar: its section - i, t, u, z, l, omega, slotted or insert, which closes a slotted one's slot (lib/profileBar). */
+  profileBarType?: "i" | "t" | "u" | "z" | "l" | "omega" | "slotted" | "insert";
   /** Profile bar: web thickness in mm; on a U the floor, on an omega the crown and its two sides, on a slotted profile the diagonal webs. */
   profileBarWeb?: number;
   /** Profile bar: flange thickness in mm; on a slotted profile the lips beside the slots. */
@@ -2184,7 +2186,9 @@ export type WorkplaneShape = {
   profileBarSlot?: number;
   /** Slotted profile bar: diameter of the bore through the middle in mm, 0 for none. */
   profileBarBore?: number;
-  /** Profile bar as a hole: how much its section grows on every side, in mm. */
+  /** Slotted profile bar: two cells one above the other, each half the height (20 × 40 mm). */
+  profileBarDouble?: boolean;
+  /** Profile bar as a hole: how much its section grows on every side, in mm. An insert as a solid is that much smaller than its slot. */
   profileBarClearance?: number;
   /** Corrugated sheet: a wave, trapezoidal ribs, ribs with low stiffeners between them, or standing seams (lib/corrugatedSheet). */
   corrugatedType?: "wave" | "trapezoid" | "rib" | "seam";

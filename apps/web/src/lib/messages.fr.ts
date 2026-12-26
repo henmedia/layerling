@@ -4304,6 +4304,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "profileBar.l": "Cornière en L",
   "profileBar.omega": "Oméga (rail DIN)",
   "profileBar.slotted": "Profilé rainuré",
+  "profileBar.insert": "Insert de rainure",
+  "profileBar.insertHint": "L’espace de chaque côté entre l’insert et la rainure dans laquelle il coulisse : plus il est grand, plus l’insert est étroit. Comme trou, l’insert grandit d’autant et taille la rainure elle-même.",
   "profileBar.ownSize": "Taille personnalisée",
   "profileBar.clearanceHint": "Seulement comme trou : la section grandit d’autant de chaque côté, si bien qu’une copie de la barre réglée sur trou taille la rainure dans laquelle elle coulisse. La longueur reste la même.",
   "shape.corrugatedSheet": "Tôle ondulée",

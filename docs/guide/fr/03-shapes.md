@@ -544,16 +544,17 @@ Moitiés et coquilles sont posées côte à côte, prêtes à imprimer ; {{ui:in
 
 ## Barre profilée
 
-{{ui:shape.profileBar}}, sous {{ui:library.section.basic}}, est une barre droite qui a la section d’un profilé de construction, pour des cadres, des rails et des renforts. {{ui:prop.profileBarType}} choisit la section : {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} ou {{ui:profileBar.slotted}}.
+{{ui:shape.profileBar}}, sous {{ui:library.section.basic}}, est une barre droite qui a la section d’un profilé de construction, pour des cadres, des rails et des renforts. {{ui:prop.profileBarType}} choisit la section : {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} ou {{ui:profileBar.insert}}.
 
 - {{ui:prop.width}} et {{ui:prop.height}} sont les cotes extérieures de la section, {{ui:prop.length}} est la longueur de la barre. {{ui:prop.profileBarWeb}} est l’épaisseur de la partie verticale, {{ui:prop.profileBarFlange}} celle des plaques en travers, et {{ui:prop.profileBarRadius}} arrondit les coins entre elles. Une poutre en I aussi large que haute est une poutre en H. Dans le profilé en U, l’âme est le fond et les ailes sont les deux côtés.
 - {{ui:profileBar.omega}} : {{ui:prop.profileBarSize}} propose le rail DIN de 35 mm, haut de 7,5 ou 15 mm. Il repose sur ses deux ailes, et {{ui:prop.profileBarHat}} est la cote extérieure de la partie surélevée. Gardez {{ui:prop.profileBarFlange}} proche de l’original pour que les clips s’adaptent encore, et augmentez {{ui:prop.profileBarWeb}} si le rail doit porter une charge : le plastique plie avant l’acier.
-- {{ui:profileBar.slotted}} : {{ui:prop.profileBarSize}} propose 20, 30 et 40 mm avec une rainure de chaque côté. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} et {{ui:prop.profileBarBore}} sont modifiables. Les rainures varient d’un fabricant à l’autre : mesurez d’abord vos écrous.
+- {{ui:profileBar.slotted}} : {{ui:prop.profileBarSize}} propose 20, 30 et 40 mm avec une rainure de chaque côté. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} et {{ui:prop.profileBarBore}} sont modifiables. Les rainures varient d’un fabricant à l’autre : mesurez d’abord vos écrous. Le 20 × 40 mm a deux rainures sur chaque grand côté et une sur chaque petit côté.
+- {{ui:profileBar.insert}} : il se glisse par l’extrémité dans la rainure d’un {{ui:profileBar.slotted}} et la ferme à fleur de l’extérieur. {{ui:prop.profileBarSize}} indique le profilé auquel il convient, et {{ui:prop.snapFitClearance}} est l’espace de chaque côté. Il repose sur son côté large et s’imprime donc sans supports. Pour d’autres rainures, modifiez la largeur, la hauteur et les deux épaisseurs.
 - Pour qu’une barre coulisse dans une autre pièce, copiez-la, faites de la copie un trou et groupez-la avec cette pièce. {{ui:prop.profileBarClearance}} agrandit la section du trou de chaque côté ; la longueur reste la même, laissez donc le trou dépasser un peu de la pièce aux extrémités.
 
 Chaque profilé est un corps exact : vous pouvez arrondir et chanfreiner ses arêtes, et l’export STEP l’écrit comme tel.
 
-![Les sept profilés côte à côte : I, T, U, Z et L, le rail DIN et le profilé rainuré.](shot:profile-bar)
+![Les huit profilés côte à côte : I, T, U, Z et L, le rail DIN, le profilé rainuré et l’insert de rainure.](shot:profile-bar)
 
 ## Tôle ondulée
 

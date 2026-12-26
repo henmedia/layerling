@@ -544,16 +544,17 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 ## قضيب بروفيل
 
-{{ui:shape.profileBar}} ضمن {{ui:library.section.basic}} قضيب مستقيم له مقطع بروفيل إنشائي، للإطارات والقضبان الدليلية والتقوية. يحدد {{ui:prop.profileBarType}} المقطع: {{ui:profileBar.i}} أو {{ui:profileBar.t}} أو {{ui:profileBar.u}} أو {{ui:profileBar.z}} أو {{ui:profileBar.l}} أو {{ui:profileBar.omega}} أو {{ui:profileBar.slotted}}.
+{{ui:shape.profileBar}} ضمن {{ui:library.section.basic}} قضيب مستقيم له مقطع بروفيل إنشائي، للإطارات والقضبان الدليلية والتقوية. يحدد {{ui:prop.profileBarType}} المقطع: {{ui:profileBar.i}} أو {{ui:profileBar.t}} أو {{ui:profileBar.u}} أو {{ui:profileBar.z}} أو {{ui:profileBar.l}} أو {{ui:profileBar.omega}} أو {{ui:profileBar.slotted}} أو {{ui:profileBar.insert}}.
 
 - {{ui:prop.width}} و{{ui:prop.height}} هما المقاسان الخارجيان للمقطع، و{{ui:prop.length}} طول القضيب. {{ui:prop.profileBarWeb}} سماكة الجزء القائم، و{{ui:prop.profileBarFlange}} سماكة الألواح المتعامدة معه، ويدوّر {{ui:prop.profileBarRadius}} الزوايا بينهما. العارضة I التي يساوي عرضها ارتفاعها هي عارضة H. في مجرى U يكون العصب هو القاع والشفتان هما الجانبين.
 - {{ui:profileBar.omega}}: يوفر {{ui:prop.profileBarSize}} سكة DIN بعرض 35 مم وارتفاع 7.5 أو 15 مم. تستند السكة إلى شفتيها، و{{ui:prop.profileBarHat}} هو القياس الخارجي للجزء المرتفع. أبقِ {{ui:prop.profileBarFlange}} قريبًا من الأصل كي تظل المشابك مناسبة، وزِد {{ui:prop.profileBarWeb}} إذا كانت السكة ستحمل شيئًا: فالبلاستيك ينثني أسرع من الفولاذ.
-- {{ui:profileBar.slotted}}: يوفر {{ui:prop.profileBarSize}} المقاسات 20 و30 و40 مم مع مجرى في كل جانب. يمكن تغيير {{ui:prop.profileBarSlot}} و{{ui:prop.profileBarLip}} و{{ui:prop.profileBarBore}}. تختلف المجاري من مُصنّع إلى آخر، فقِس الصواميل أولًا.
+- {{ui:profileBar.slotted}}: يوفر {{ui:prop.profileBarSize}} المقاسات 20 و30 و40 مم مع مجرى في كل جانب. يمكن تغيير {{ui:prop.profileBarSlot}} و{{ui:prop.profileBarLip}} و{{ui:prop.profileBarBore}}. تختلف المجاري من مُصنّع إلى آخر، فقِس الصواميل أولًا. مقاس 20 × 40 مم له مجريان في كل جانب طويل ومجرى واحد في كل جانب قصير.
+- {{ui:profileBar.insert}}: تنزلق من الطرف في مجرى {{ui:profileBar.slotted}} وتغلقه بمستوى السطح الخارجي. يحدد {{ui:prop.profileBarSize}} البروفيل الذي تناسبه، و{{ui:prop.snapFitClearance}} هو الفراغ من كل جانب. ترتكز على جانبها العريض فتُطبع دون دعامات. للمجاري الأخرى غيّر العرض والارتفاع والسماكتين.
 - لكي ينزلق القضيب داخل قطعة أخرى، انسخه واجعل النسخة ثقبًا واجمعها مع تلك القطعة. يكبّر {{ui:prop.profileBarClearance}} مقطع الثقب من كل جانب؛ ويبقى الطول كما هو، لذا اجعل الثقب يبرز قليلًا من طرفي القطعة.
 
 كل بروفيل جسم دقيق: يمكنك تدوير حوافه وشطفها، ويكتبه تصدير STEP كذلك.
 
-![المقاطع السبعة جنبًا إلى جنب: I وT وU وZ وL وسكة DIN والبروفيل ذو المجاري.](shot:profile-bar)
+![المقاطع الثمانية جنبًا إلى جنب: I وT وU وZ وL وسكة DIN والبروفيل ذو المجاري وحشوة المجرى.](shot:profile-bar)
 
 ## لوح مموّج
 

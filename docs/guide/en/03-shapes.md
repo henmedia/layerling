@@ -543,16 +543,17 @@ Halves and shells stand side by side, ready to print; {{ui:inspector.separatePar
 
 ## Profile bar
 
-{{ui:shape.profileBar}} under {{ui:library.section.basic}} is a straight bar with the cross-section of a structural profile, for frames, rails and stiffeners. {{ui:prop.profileBarType}} picks the section: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} or {{ui:profileBar.slotted}}.
+{{ui:shape.profileBar}} under {{ui:library.section.basic}} is a straight bar with the cross-section of a structural profile, for frames, rails and stiffeners. {{ui:prop.profileBarType}} picks the section: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} or {{ui:profileBar.insert}}.
 
 - {{ui:prop.width}} and {{ui:prop.height}} are the outside of the section, {{ui:prop.length}} is how long the bar is. {{ui:prop.profileBarWeb}} is the upright part, {{ui:prop.profileBarFlange}} the plates across it, and {{ui:prop.profileBarRadius}} rounds the corners between them. An I beam as wide as it is high is an H beam. In the U channel the web is the floor and the flanges are the two sides.
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} offers the 35 mm DIN rail, 7.5 or 15 mm high. It lies on its two flanges, and {{ui:prop.profileBarHat}} is the outside of the raised part. Keep {{ui:prop.profileBarFlange}} close to the original so that clips still fit, and make {{ui:prop.profileBarWeb}} stronger if the rail has to carry something: plastic bends sooner than steel.
-- {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} offers 20, 30 and 40 mm with a slot on each side. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} and {{ui:prop.profileBarBore}} can be changed. Slots differ from maker to maker, so measure your nuts first.
+- {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} offers 20, 30 and 40 mm with a slot on each side. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} and {{ui:prop.profileBarBore}} can be changed. Slots differ from maker to maker, so measure your nuts first. 20 × 40 mm has two slots on each long side and one on each short side.
+- {{ui:profileBar.insert}}: slides into the slot of a {{ui:profileBar.slotted}} from the end and closes it flush with the outside. {{ui:prop.profileBarSize}} names the profile it fits, and {{ui:prop.snapFitClearance}} is the gap on each side. It lies on its wide side, so it prints without supports. For other slots, change the width, the height and the two thicknesses.
 - To let a bar slide in another part, copy it, make the copy a hole and group it with that part. {{ui:prop.profileBarClearance}} makes the section of the hole larger on every side; the length stays, so let the hole stick out of the part a little at the ends.
 
 Every profile is an exact body: you can fillet and chamfer its edges, and the STEP export writes it as one.
 
-![The seven profiles side by side: I, T, U, Z and L, the DIN rail and the slotted extrusion.](shot:profile-bar)
+![The eight profiles side by side: I, T, U, Z and L, the DIN rail, the slotted extrusion and the slot insert.](shot:profile-bar)
 
 ## Corrugated sheet
 

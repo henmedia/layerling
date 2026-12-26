@@ -544,16 +544,17 @@ Metades e cascas ficam lado a lado, prontas a imprimir; {{ui:inspector.separateP
 
 ## Barra perfilada
 
-{{ui:shape.profileBar}} em {{ui:library.section.basic}} é uma barra reta com a secção de um perfil estrutural, para estruturas, calhas e reforços. {{ui:prop.profileBarType}} escolhe a secção: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} ou {{ui:profileBar.slotted}}.
+{{ui:shape.profileBar}} em {{ui:library.section.basic}} é uma barra reta com a secção de um perfil estrutural, para estruturas, calhas e reforços. {{ui:prop.profileBarType}} escolhe a secção: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} ou {{ui:profileBar.insert}}.
 
 - {{ui:prop.width}} e {{ui:prop.height}} são as medidas exteriores da secção, {{ui:prop.length}} é o comprimento da barra. {{ui:prop.profileBarWeb}} é a espessura da parte vertical, {{ui:prop.profileBarFlange}} a das placas transversais, e {{ui:prop.profileBarRadius}} arredonda os cantos entre elas. Uma viga I tão larga como alta é uma viga H. No perfil U, a alma é o fundo e os banzos são os dois lados.
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} oferece a calha DIN de 35 mm, com 7,5 ou 15 mm de altura. Assenta nos dois banzos, e {{ui:prop.profileBarHat}} é a medida exterior da parte elevada. Mantém {{ui:prop.profileBarFlange}} perto do original para que os clipes ainda encaixem e aumenta {{ui:prop.profileBarWeb}} se a calha tiver de suportar peso: o plástico dobra antes do aço.
-- {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} oferece 20, 30 e 40 mm com uma ranhura em cada lado. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} e {{ui:prop.profileBarBore}} podem ser alterados. As ranhuras variam consoante o fabricante, por isso mede primeiro as tuas porcas.
+- {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} oferece 20, 30 e 40 mm com uma ranhura em cada lado. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} e {{ui:prop.profileBarBore}} podem ser alterados. As ranhuras variam consoante o fabricante, por isso mede primeiro as tuas porcas. O de 20 × 40 mm tem duas ranhuras em cada lado comprido e uma em cada lado curto.
+- {{ui:profileBar.insert}}: entra pela ponta na ranhura de um {{ui:profileBar.slotted}} e fecha-a à face do exterior. {{ui:prop.profileBarSize}} indica o perfil a que se ajusta, e {{ui:prop.snapFitClearance}} é o espaço de cada lado. Assenta no lado largo, por isso imprime-se sem suportes. Para outras ranhuras, altera a largura, a altura e as duas espessuras.
 - Para uma barra deslizar noutra peça, copia-a, transforma a cópia em furo e agrupa-a com essa peça. {{ui:prop.profileBarClearance}} aumenta a secção do furo de cada lado; o comprimento mantém-se, por isso deixa o furo sair um pouco da peça nas pontas.
 
 Cada perfil é um corpo exato: podes arredondar e chanfrar as suas arestas, e a exportação STEP grava-o assim.
 
-![Os sete perfis lado a lado: I, T, U, Z e L, a calha DIN e o perfil ranhurado.](shot:profile-bar)
+![Os oito perfis lado a lado: I, T, U, Z e L, a calha DIN, o perfil ranhurado e a tampa de ranhura.](shot:profile-bar)
 
 ## Chapa ondulada
 

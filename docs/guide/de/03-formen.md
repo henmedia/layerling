@@ -543,16 +543,17 @@ Hälften und Schalen stehen druckfertig nebeneinander; {{ui:inspector.separatePa
 
 ## Profilstab
 
-{{ui:shape.profileBar}} unter {{ui:library.section.basic}} ist ein gerader Stab mit dem Querschnitt eines Bauprofils, für Rahmen, Schienen und Versteifungen. Unter {{ui:prop.profileBarType}} wählst du den Querschnitt: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} oder {{ui:profileBar.slotted}}.
+{{ui:shape.profileBar}} unter {{ui:library.section.basic}} ist ein gerader Stab mit dem Querschnitt eines Bauprofils, für Rahmen, Schienen und Versteifungen. Unter {{ui:prop.profileBarType}} wählst du den Querschnitt: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} oder {{ui:profileBar.insert}}.
 
 - {{ui:prop.width}} und {{ui:prop.height}} sind die Außenmaße des Querschnitts, {{ui:prop.length}} ist die Länge des Stabs. {{ui:prop.profileBarWeb}} ist die Dicke des stehenden Teils, {{ui:prop.profileBarFlange}} die der Platten quer dazu, und {{ui:prop.profileBarRadius}} rundet die Ecken dazwischen. Ein I-Träger, der so breit wie hoch ist, ist ein H-Träger. Beim U-Profil ist der Steg der Boden, und die Flansche sind die beiden Seiten.
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} bietet die 35-mm-Hutschiene, 7,5 oder 15 mm hoch. Sie liegt auf ihren beiden Flanschen, und {{ui:prop.profileBarHat}} ist das Außenmaß des erhöhten Teils. Lass {{ui:prop.profileBarFlange}} nahe am Original, damit Clips noch passen, und mache {{ui:prop.profileBarWeb}} größer, wenn die Schiene etwas tragen soll: Kunststoff biegt sich eher als Stahl.
-- {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} bietet 20, 30 und 40 mm mit einer Nut an jeder Seite. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} und {{ui:prop.profileBarBore}} lassen sich ändern. Die Nuten sind je nach Hersteller verschieden, miss also zuerst deine Muttern.
+- {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} bietet 20, 30 und 40 mm mit einer Nut an jeder Seite. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} und {{ui:prop.profileBarBore}} lassen sich ändern. Die Nuten sind je nach Hersteller verschieden, miss also zuerst deine Muttern. 20 × 40 mm hat zwei Nuten an jeder langen Seite und eine an jeder kurzen.
+- {{ui:profileBar.insert}}: Er wird vom Ende her in die Nut eines Stabs mit dem Profil {{ui:profileBar.slotted}} geschoben und schließt sie außen bündig. {{ui:prop.profileBarSize}} nennt das Profil, zu dem er passt, und {{ui:prop.snapFitClearance}} ist der Spalt an jeder Seite. Er liegt auf der breiten Seite und druckt so ohne Stützen. Für andere Nuten änderst du Breite, Höhe und die beiden Dicken.
 - Soll ein Stab in einem anderen Teil gleiten, kopiere ihn, mache die Kopie zur Aussparung und gruppiere sie mit dem Teil. {{ui:prop.profileBarClearance}} vergrößert den Querschnitt der Aussparung an jeder Seite; die Länge bleibt, lass die Aussparung also an den Enden etwas aus dem Teil herausragen.
 
 Jedes Profil ist ein exakter Körper: Du kannst seine Kanten verrunden und fasen, und der STEP-Export schreibt es als solchen.
 
-![Die sieben Profile nebeneinander: I, T, U, Z und L, die Hutschiene und das Nutprofil.](shot:profile-bar)
+![Die acht Profile nebeneinander: I, T, U, Z und L, die Hutschiene, das Nutprofil und der Nuteinsatz.](shot:profile-bar)
 
 ## Wellblech
 

@@ -189,7 +189,7 @@ import {
 import { MAX_TEXT_LENGTH } from "@/lib/textLength";
 import { DEFAULT_KEYHOLE_LIP, DEFAULT_KEYHOLE_SHANK, MIN_KEYHOLE_LIP, MIN_KEYHOLE_MARGIN } from "@/lib/keyholeShape";
 import { CORRUGATED_TYPES, corrugatedDefaultsForType, corrugatedLayout, corrugatedStartFields, MIN_CORRUGATED_PITCH, MIN_CORRUGATED_THICKNESS, normalizeCorrugatedType } from "@/lib/corrugatedSheet";
-import { MAX_PROFILE_BAR_CLEARANCE, MIN_PROFILE_BAR_SLOT, MIN_PROFILE_BAR_WALL, normalizeProfileBarType, PROFILE_BAR_TYPES, profileBarDefaultsForType, profileBarLayout, profileBarStartFields, profileBarStartSize } from "@/lib/profileBar";
+import { MAX_PROFILE_BAR_CLEARANCE, MIN_PROFILE_BAR_SLOT, MIN_PROFILE_BAR_WALL, normalizeProfileBarType, PROFILE_BAR_TYPES, profileBarClearancePatch, profileBarDefaultsForType, profileBarLayout, profileBarStartFields, profileBarStartSize } from "@/lib/profileBar";
 import { DEFAULT_ARROW_ANGLE, DEFAULT_ARROW_HEAD, DEFAULT_ARROW_HEAD_WIDTH, DEFAULT_ARROW_SHAFT, MAX_ARROW_ANGLE, MIN_ARROW_ANGLE, MIN_ARROW_HEAD, MIN_ARROW_SHAFT } from "@/lib/arrowShape";
 import { DEFAULT_HIRTH_BORE, DEFAULT_HIRTH_TEETH, MAX_HIRTH_TEETH, MIN_HIRTH_TEETH, MIN_HIRTH_TOOTH_HEIGHT, hirthBoreLimit, hirthToothHeightLimit } from "@/lib/hirthGeometry";
 
@@ -682,21 +682,23 @@ export function specialFieldsForShape(
   }
   if (kind === "profileBar") {
     const type = normalizeProfileBarType(customization.profileBarType);
-    const start = profileBarStartFields(type, dimensions.width, dimensions.height);
+    const start = profileBarStartFields(type, dimensions.width, dimensions.height, { double: customization.profileBarDouble, clearance: customization.profileBarClearance ?? defaults.profileBarClearance });
     const { limits } = profileBarLayout({ ...start, ...customization, width: dimensions.width, height: dimensions.height });
     const slotted = type === "slotted";
     return [
       { type: "select", key: "profileBarType", label: t("prop.profileBarType"), defaultValue: "i", options: PROFILE_BAR_TYPES.map((value) => ({ value, label: t(`profileBar.${value}`) })) },
       { type: "number", key: "profileBarWeb", label: t("prop.profileBarWeb"), defaultValue: start.profileBarWeb, min: MIN_PROFILE_BAR_WALL, max: Math.max(MIN_PROFILE_BAR_WALL, limits.web), step: 0.1, unit: "mm" },
       { type: "number", key: "profileBarFlange", label: t(slotted ? "prop.profileBarLip" : "prop.profileBarFlange"), defaultValue: start.profileBarFlange, min: MIN_PROFILE_BAR_WALL, max: Math.max(MIN_PROFILE_BAR_WALL, limits.flange), step: 0.1, unit: "mm" },
-      { type: "number", key: "profileBarRadius", label: t(slotted ? "prop.profileBarCorner" : "prop.profileBarRadius"), defaultValue: start.profileBarRadius, min: 0, max: Math.max(0.1, limits.radius), step: 0.1, unit: "mm" },
+      ...(type === "insert" ? [] : [
+        { type: "number" as const, key: "profileBarRadius" as const, label: t(slotted ? "prop.profileBarCorner" : "prop.profileBarRadius"), defaultValue: start.profileBarRadius, min: 0, max: Math.max(0.1, limits.radius), step: 0.1, unit: "mm" },
+      ]),
       ...(slotted || type === "omega" ? [
         { type: "number" as const, key: "profileBarSlot" as const, label: t(slotted ? "prop.profileBarSlot" : "prop.profileBarHat"), defaultValue: start.profileBarSlot ?? MIN_PROFILE_BAR_SLOT, min: MIN_PROFILE_BAR_SLOT, max: Math.max(MIN_PROFILE_BAR_SLOT, limits.slot), step: 0.1, unit: "mm" },
       ] : []),
       ...(slotted ? [
         { type: "number" as const, key: "profileBarBore" as const, label: t("prop.profileBarBore"), defaultValue: start.profileBarBore ?? 0, min: 0, max: Math.max(0.1, limits.bore), step: 0.1, unit: "mm" },
       ] : []),
-      { type: "number", key: "profileBarClearance", label: t("prop.profileBarClearance"), defaultValue: defaults.profileBarClearance ?? 0.2, min: 0, max: MAX_PROFILE_BAR_CLEARANCE, step: 0.05, unit: "mm" },
+      { type: "number", key: "profileBarClearance", label: t(type === "insert" ? "prop.snapFitClearance" : "prop.profileBarClearance"), defaultValue: defaults.profileBarClearance ?? 0.2, min: 0, max: MAX_PROFILE_BAR_CLEARANCE, step: 0.05, unit: "mm" },
     ];
   }
   if (kind === "keyhole") {
@@ -939,7 +941,7 @@ export function WorkspaceSettingsModal({
   // A Gridfinity tray (#837) starts at a tray's size, as a new one is made, not at the bin's.
   const selectedShapeAppDefaults = selectedShapeKind === "gridfinity" && normalizeGridfinityType(selectedShapeCustomization.gridfinityType) === "tray" ? DEFAULT_GRIDFINITY_TRAY_SIZE
     // A slotted profile bar (Discussion #3039) is square: one side given is both; an omega starts as a DIN rail.
-    : selectedShapeKind === "profileBar" ? profileBarStartSize(selectedShapeCustomization) : shapeAssetDefaultDimensions(selectedShapeKind);
+    : selectedShapeKind === "profileBar" ? profileBarStartSize({ ...printerPlayShapeStart("profileBar", printerPlay, selectedShapeCustomization), ...selectedShapeCustomization }) : shapeAssetDefaultDimensions(selectedShapeKind);
   const selectedShapeEffectiveDimensions = {
     width: selectedShapeCustomization.width ?? selectedShapeAppDefaults.width,
     depth: selectedShapeCustomization.depth ?? selectedShapeAppDefaults.depth,
@@ -1014,6 +1016,13 @@ export function WorkspaceSettingsModal({
         ? { width: nextValue, depth: nextValue }
         : { [key]: nextValue });
   };
+  /** Another clearance of a saved profile bar: the size saved for an insert follows it, as in the properties (Discussion #3039). */
+  const savedBarClearance = (value: number): Partial<ShapeCustomization> => {
+    const saved = selectedShapeCustomization;
+    const { width, height } = selectedShapeEffectiveDimensions;
+    const change = profileBarClearancePatch({ ...printerPlayShapeStart("profileBar", printerPlay, saved), ...saved, width, height }, value) as Partial<ShapeCustomization>;
+    return Object.fromEntries(Object.entries(change).filter(([key]) => key === "profileBarClearance" || saved[key as keyof ShapeCustomization] !== undefined));
+  };
   const setShapeSpecialNumber = (field: Extract<ShapeSpecialField, { type: "number" }>, rawValue: string) => {
     if (!rawValue.trim()) {
       patchShapeCustomization(selectedShapeKind, { [field.key]: undefined });
@@ -1025,6 +1034,7 @@ export function WorkspaceSettingsModal({
     const nextValue = field.step === 1 ? Math.round(clamped) : clamped;
     patchShapeCustomization(selectedShapeKind, field.key === "baseRadius" && selectedShapeKind === "cone"
       ? { baseRadius: nextValue, width: nextValue * 2, depth: nextValue * 2 }
+      : field.key === "profileBarClearance" ? savedBarClearance(nextValue)
       : { [field.key]: nextValue });
   };
   // The app's own colour is not stored, so the kind goes on following it (as with "Save as default").

@@ -4572,6 +4572,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "profileBar.l": "L úhelník",
   "profileBar.omega": "Omega (DIN lišta)",
   "profileBar.slotted": "Drážkový profil",
+  "profileBar.insert": "Vložka do drážky",
+  "profileBar.insertHint": "Mezera na každé straně mezi vložkou a drážkou, ve které klouže: větší vůle vložku zúží. Jako otvor se vložka o tuto míru zvětší a vyřízne samotnou drážku.",
   "profileBar.ownSize": "Vlastní velikost",
   "profileBar.clearanceHint": "Jen jako otvor: průřez se na každé straně zvětší o tuto míru, takže kopie tyče nastavená jako otvor vyřízne drážku, ve které tyč klouže. Délka zůstává.",
   "shape.corrugatedSheet": "Vlnitý plech",

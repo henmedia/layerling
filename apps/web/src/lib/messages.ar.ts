@@ -4801,6 +4801,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "profileBar.l": "زاوية L",
   "profileBar.omega": "أوميغا (سكة DIN)",
   "profileBar.slotted": "بروفيل بمجارٍ",
+  "profileBar.insert": "حشوة المجرى",
+  "profileBar.insertHint": "الفراغ من كل جانب بين الحشوة والمجرى الذي تنزلق فيه: كلما زاد أصبحت الحشوة أضيق. وكثقب تكبر الحشوة بهذا القدر وتقطع المجرى نفسه.",
   "profileBar.ownSize": "مقاس خاص",
   "profileBar.clearanceHint": "كثقب فقط: يكبر المقطع بهذا القدر من كل جانب، فتقطع نسخة من القضيب مضبوطة كثقب المجرى الذي ينزلق فيه. يبقى الطول كما هو.",
   "shape.corrugatedSheet": "لوح مموّج",

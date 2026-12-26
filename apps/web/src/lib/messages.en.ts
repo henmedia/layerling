@@ -4318,6 +4318,8 @@ export const MESSAGES_EN = {
   "profileBar.l": "L angle",
   "profileBar.omega": "Omega (DIN rail)",
   "profileBar.slotted": "Slotted extrusion",
+  "profileBar.insert": "Slot insert",
+  "profileBar.insertHint": "The gap on each side between the insert and the slot it slides in: a larger one makes the insert narrower. As a hole the insert grows by it and cuts the slot itself.",
   "profileBar.ownSize": "Own size",
   "profileBar.clearanceHint": "Only as a hole: the section grows by this much on every side, so a copy of the bar set to hole cuts the slot it slides in. The length stays.",
   "shape.corrugatedSheet": "Corrugated sheet",

@@ -4309,6 +4309,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "profileBar.l": "L形アングル",
   "profileBar.omega": "オメガ形（DINレール）",
   "profileBar.slotted": "溝付きフレーム",
+  "profileBar.insert": "溝カバー",
+  "profileBar.insertHint": "カバーと、カバーが滑り込む溝との各側のすき間です。大きくするとカバーは細くなります。穴にするとカバーがこの分だけ大きくなり、溝そのものを切ります。",
   "profileBar.ownSize": "独自サイズ",
   "profileBar.clearanceHint": "穴のときだけ有効です。断面が各側にこの分だけ大きくなるので、穴にしたバーのコピーで、バーが滑り込む溝を切れます。長さは変わりません。",
   "shape.corrugatedSheet": "波板",

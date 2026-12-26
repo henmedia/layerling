@@ -1352,8 +1352,8 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
       return { loops: honeycombProfileLoops(width, depth, shape) };
     case "profileBar": {
       // The section in the front view, the same straight lines and true arcs as the display mesh (lib/profileBar.ts), pushed along the depth.
-      const { outline, bore } = profileBarOutline({ ...shape, width });
-      return { loops: [loopFromPieces(outline), ...(bore ? [mapLoop(ellipseLoop(bore.r, bore.r), 1, bore.x, 1, bore.z)] : [])], frame: alongDepthFrame(depth) };
+      const { outline, bores, cavity } = profileBarOutline({ ...shape, width });
+      return { loops: [loopFromPieces(outline), ...bores.map((bore) => mapLoop(ellipseLoop(bore.r, bore.r), 1, bore.x, 1, bore.z)), ...(cavity ? [loopFromPieces(cavity)] : [])], frame: alongDepthFrame(depth) };
     }
     case "corrugatedSheet":
       // The section in the front view, as the display mesh has it (lib/corrugatedSheet.ts), pushed along the depth.

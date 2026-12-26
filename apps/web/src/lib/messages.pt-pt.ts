@@ -4301,6 +4301,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "profileBar.l": "Cantoneira L",
   "profileBar.omega": "Ómega (calha DIN)",
   "profileBar.slotted": "Perfil ranhurado",
+  "profileBar.insert": "Tampa de ranhura",
+  "profileBar.insertHint": "O espaço de cada lado entre a tampa e a ranhura em que ela desliza: um espaço maior torna a tampa mais estreita. Como forma de corte, a tampa cresce esta medida e corta a própria ranhura.",
   "profileBar.ownSize": "Tamanho próprio",
   "profileBar.clearanceHint": "Só como forma de corte: a secção cresce esta medida de cada lado, por isso uma cópia da barra definida como forma de corte corta a ranhura em que ela desliza. O comprimento mantém-se.",
   "shape.corrugatedSheet": "Chapa ondulada",

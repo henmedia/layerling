@@ -4318,6 +4318,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "profileBar.l": "L-hoekprofiel",
   "profileBar.omega": "Omega (DIN-rail)",
   "profileBar.slotted": "Sleufprofiel",
+  "profileBar.insert": "Sleufvulling",
+  "profileBar.insertHint": "De ruimte aan elke kant tussen de vulling en de sleuf waarin hij schuift: meer ruimte maakt de vulling smaller. Als gat wordt de vulling met deze maat groter en snijdt hij de sleuf zelf.",
   "profileBar.ownSize": "Eigen maat",
   "profileBar.clearanceHint": "Alleen als gat: de doorsnede groeit aan elke kant met deze maat, zodat een kopie van de staaf als gat de sleuf snijdt waarin hij schuift. De lengte blijft.",
   "shape.corrugatedSheet": "Golfplaat",

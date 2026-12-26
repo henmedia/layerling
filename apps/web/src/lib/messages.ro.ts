@@ -4460,6 +4460,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "profileBar.l": "Cornier L",
   "profileBar.omega": "Omega (șină DIN)",
   "profileBar.slotted": "Profil canelat",
+  "profileBar.insert": "Capac de canal",
+  "profileBar.insertHint": "Spațiul de pe fiecare parte dintre capac și canalul în care alunecă: unul mai mare face capacul mai îngust. Ca gaură, capacul crește cu atât și taie chiar canalul.",
   "profileBar.ownSize": "Mărime proprie",
   "profileBar.clearanceHint": "Doar ca gaură: secțiunea crește cu atât pe fiecare parte, astfel că o copie a barei setată ca gaură taie canalul în care alunecă. Lungimea rămâne.",
   "shape.corrugatedSheet": "Tablă ondulată",

@@ -4,8 +4,8 @@ import type { ShapeCustomization, WorkplaneShape } from "@/types/layerling";
 
 /**
  * The profile bar (Discussion #3039): a straight bar with the section of a rolled or extruded profile - an I or H beam,
- * a T bar, a U channel, a Z purlin, an angle, an omega (the DIN rail, Discussion #1959), or a slotted extrusion with a
- * T-slot on each side.
+ * a T bar, a U channel, a Z purlin, an angle, an omega (the DIN rail, Discussion #1959), a slotted extrusion with a
+ * T-slot on each side, or the insert that slides into such a slot and closes it.
  *
  * The section stands in the front view (x across, z up from 0) and is pushed along the depth, like the wedge and the
  * cove: width and height are the section, the depth is the bar's length. The T has its flange below and the U opens
@@ -16,9 +16,13 @@ import type { ShapeCustomization, WorkplaneShape } from "@/types/layerling";
  * (cadProfileExtrusion.ts).
  *
  * As a hole the section grows by the clearance all round, its length stays: a copy of the bar set to "hole" in another
- * part is the slot the bar slides in. The bore of a slotted profile is closed in a hole, or it would leave a pin.
+ * part is the slot the bar slides in. The bores and the cavity of a slotted profile are closed in a hole, or they would
+ * leave pins.
+ *
+ * The insert is a T as a solid, its wide side below so it prints without supports. Its measures are those of the slot less
+ * the clearance on every side; as a hole it grows by the same clearance and is the slot again.
  */
-export const PROFILE_BAR_TYPES = ["i", "t", "u", "z", "l", "omega", "slotted"] as const;
+export const PROFILE_BAR_TYPES = ["i", "t", "u", "z", "l", "omega", "slotted", "insert"] as const;
 export type ProfileBarType = (typeof PROFILE_BAR_TYPES)[number];
 
 export const DEFAULT_PROFILE_BAR_TYPE: ProfileBarType = "i";
@@ -40,6 +44,10 @@ const SLOTTED_MEASURES: Record<ProfileBarSlottedSize, SlottedMeasures> = {
   30: { slot: 8.2, lip: 2, web: 2, bore: 6.8, radius: 1.5 },
   40: { slot: 10, lip: 4, web: 2.4, bore: 10, radius: 1.5 },
 };
+/** The slotted profile of two cells, one above the other: two slots on each high side, one below and above. */
+export const PROFILE_BAR_DOUBLE_SIZE = 20;
+/** How thick the insert's flange behind the lips is: within the straight part of the slot's chamber, before its diagonals. */
+const INSERT_FLANGE: Record<ProfileBarSlottedSize, number> = { 20: 1.2, 30: 2.4, 40: 3.2 };
 
 /**
  * The 35 mm DIN rail (EN 60715) by its height: 35 mm over the flanges, 27 mm over the raised part, rolled from sheet of
@@ -66,7 +74,7 @@ const CORE_SHARE = 0.2;
 const LIP_SHARE = 0.6;
 const MIN_BORE_WALL = 0.8;
 
-export type ProfileBarFields = Pick<WorkplaneShape, "profileBarType" | "profileBarWeb" | "profileBarFlange" | "profileBarRadius" | "profileBarSlot" | "profileBarBore" | "profileBarClearance">;
+export type ProfileBarFields = Pick<WorkplaneShape, "profileBarType" | "profileBarWeb" | "profileBarFlange" | "profileBarRadius" | "profileBarSlot" | "profileBarBore" | "profileBarDouble" | "profileBarClearance">;
 export type ProfileBarSection = ProfileBarFields & { width: number; height: number; hole?: boolean };
 
 /** A piece of the outline in the front view: a corner, or an arc of a circle. */
@@ -84,6 +92,8 @@ export type ProfileBarLayout = {
   radius: number;
   slot: number;
   bore: number;
+  /** A slotted profile of two cells, each half the height. */
+  double: boolean;
   /** The clearance the section has grown by: 0 for a solid. */
   clearance: number;
   limits: { web: number; flange: number; radius: number; slot: number; bore: number };
@@ -105,7 +115,7 @@ export function normalizeProfileBarClearance(value: unknown) {
   return clamp(finiteOr(value, DEFAULT_PROFILE_BAR_CLEARANCE), 0, MAX_PROFILE_BAR_CLEARANCE);
 }
 
-/** The slotted profile of this list a section has the size of, or null for a size of its own. */
+/** The slotted profile of this list a section of one cell has the size of, or null for a size of its own. */
 export function profileBarSlottedSize(width: number, height: number): ProfileBarSlottedSize | null {
   return PROFILE_BAR_SLOTTED_SIZES.find((size) => Math.abs(width - size) < 1e-6 && Math.abs(height - size) < 1e-6) ?? null;
 }
@@ -120,9 +130,45 @@ function nearestSlottedSize(size: number): ProfileBarSlottedSize {
   return PROFILE_BAR_SLOTTED_SIZES.reduce((best, entry) => (Math.abs(entry - size) < Math.abs(best - size) ? entry : best));
 }
 
+/** Rid of the last digits a subtraction leaves, so 10.6 is not shown as 10.600000000000001. */
+const tidy = (value: number) => Math.round(value * 1e6) / 1e6;
+
+/** The insert for the slots of a slotted profile of this size, its outside flush with the profile's while its flange has the clearance below the lips too. */
+function insertMeasures(size: ProfileBarSlottedSize, clearance: number) {
+  const { slot, lip } = SLOTTED_MEASURES[size];
+  const flange = INSERT_FLANGE[size];
+  return { width: tidy(2 * chamberHalf(size) - 2 * clearance), height: tidy(lip + clearance + flange), web: tidy(slot - 2 * clearance), flange };
+}
+
+function nearestInsertSize(width: number, clearance: number): ProfileBarSlottedSize {
+  const off = (size: ProfileBarSlottedSize) => Math.abs(insertMeasures(size, clearance).width - width);
+  return PROFILE_BAR_SLOTTED_SIZES.reduce((best, entry) => (off(entry) < off(best) ? entry : best));
+}
+
+/** The slotted profile whose slots an insert of this size and clearance closes, or null for a size of its own. */
+export function profileBarInsertSize(width: number, height: number, clearance: unknown): ProfileBarSlottedSize | null {
+  return PROFILE_BAR_SLOTTED_SIZES.find((size) => {
+    const insert = insertMeasures(size, normalizeProfileBarClearance(clearance));
+    return Math.abs(width - insert.width) < 1e-5 && Math.abs(height - insert.height) < 1e-5;
+  }) ?? null;
+}
+
+/** What the measures a bar starts with follow from beside its type and size: the slotted profile's second cell, and the insert's clearance. */
+export type ProfileBarStart = { double?: unknown; clearance?: unknown };
+
 /** The measures a profile of this type and size starts with. A slotted size not on the list takes the nearest one's, in proportion. */
-export function profileBarStartFields(type: ProfileBarType, width: number, height: number) {
-  const side = Math.max(0.01, Math.min(width, height));
+export function profileBarStartFields(type: ProfileBarType, width: number, height: number, start: ProfileBarStart = {}) {
+  return { profileBarDouble: type === "slotted" && start.double === true ? true : undefined, ...startMeasures(type, width, height, start) };
+}
+
+function startMeasures(type: ProfileBarType, width: number, height: number, start: ProfileBarStart) {
+  if (type === "insert") {
+    const clearance = normalizeProfileBarClearance(start.clearance);
+    const insert = insertMeasures(nearestInsertSize(width, clearance), clearance);
+    const factor = width / insert.width;
+    return { profileBarType: type, profileBarWeb: insert.web * factor, profileBarFlange: insert.flange * factor, profileBarRadius: 0, profileBarSlot: undefined, profileBarBore: undefined };
+  }
+  const side = Math.max(0.01, Math.min(width, start.double === true ? height / 2 : height));
   const nearest = nearestSlottedSize(side);
   const slotted = SLOTTED_MEASURES[nearest];
   if (type === "slotted") {
@@ -158,17 +204,19 @@ export function profileBarLayout(shape: ProfileBarSection): ProfileBarLayout {
   const type = normalizeProfileBarType(shape.profileBarType);
   const width = Math.max(0.01, finiteOr(shape.width, DEFAULT_PROFILE_BAR_SIZE));
   const height = Math.max(0.01, finiteOr(shape.height, DEFAULT_PROFILE_BAR_SIZE));
-  const start = profileBarStartFields(type, width, height);
+  const double = type === "slotted" && shape.profileBarDouble === true;
+  const start = profileBarStartFields(type, width, height, { double, clearance: shape.profileBarClearance });
   const wall = (value: unknown, fallback: number, max: number) => clamp(finiteOr(value, fallback), Math.min(MIN_PROFILE_BAR_WALL, max), max);
   const clearance = shape.hole ? normalizeProfileBarClearance(shape.profileBarClearance) : 0;
 
   if (type === "slotted") {
-    const { cx, cz, kx, kz, e, g, length } = slottedFrame(width, height);
-    const maxFlange = LIP_SHARE * Math.min(width / 2 - cx, height / 2 - cz);
+    const cell = double ? height / 2 : height;
+    const { cx, cz, kx, kz, e, g, length } = slottedFrame(width, cell);
+    const maxFlange = LIP_SHARE * Math.min(width / 2 - cx, cell / 2 - cz);
     const flange = wall(shape.profileBarFlange, start.profileBarFlange, maxFlange);
     // The diagonal web meets the lips' solid above the chamber and leaves the chamber a bottom.
     const maxWeb = 2 * ONE_WALL_SHARE * Math.min(
-      ((height / 2 - flange - cz) * e) / length,
+      ((cell / 2 - flange - cz) * e) / length,
       ((width / 2 - flange - cx) * g) / length,
       (kx * g) / length,
       (kz * e) / length,
@@ -180,9 +228,9 @@ export function profileBarLayout(shape: ProfileBarSection): ProfileBarLayout {
     const maxBore = Math.max(core * 0.5, core - 2 * MIN_BORE_WALL);
     const bore = clamp(finiteOr(shape.profileBarBore, start.profileBarBore ?? 0), 0, maxBore);
     // The outer corners' rounding stays within the solid square beside the chambers.
-    const maxRadius = ONE_WALL_SHARE * Math.min(width / 2 - cx, height / 2 - cz);
+    const maxRadius = ONE_WALL_SHARE * Math.min(width / 2 - cx, cell / 2 - cz);
     const radius = clamp(finiteOr(shape.profileBarRadius, start.profileBarRadius), 0, maxRadius);
-    return { type, width, height, web, flange, radius, slot, bore: bore < 0.1 ? 0 : bore, clearance, limits: { web: maxWeb, flange: maxFlange, radius: maxRadius, slot: maxSlot, bore: maxBore } };
+    return { type, width, height, web, flange, radius, slot, bore: bore < 0.1 ? 0 : bore, double, clearance, limits: { web: maxWeb, flange: maxFlange, radius: maxRadius, slot: maxSlot, bore: maxBore } };
   }
 
   if (type === "omega") {
@@ -196,7 +244,7 @@ export function profileBarLayout(shape: ProfileBarSection): ProfileBarLayout {
     // Two roundings below the crown, two between the sides and the flanges.
     const maxRadius = Math.max(0, Math.min(slot / 2 - web, height - web, (width - slot) / 2, height - flange) - EDGE_REST);
     const radius = clamp(finiteOr(shape.profileBarRadius, start.profileBarRadius), 0, maxRadius);
-    return { type, width, height, web, flange, radius, slot, bore: 0, clearance, limits: { web: maxWeb, flange: maxFlange, radius: maxRadius, slot: maxSlot, bore: 0 } };
+    return { type, width, height, web, flange, radius, slot, bore: 0, double, clearance, limits: { web: maxWeb, flange: maxFlange, radius: maxRadius, slot: maxSlot, bore: 0 } };
   }
 
   // The web stands upright, except on the U, whose web is its floor and whose flanges are its two sides.
@@ -205,13 +253,13 @@ export function profileBarLayout(shape: ProfileBarSection): ProfileBarLayout {
   const web = wall(shape.profileBarWeb, start.profileBarWeb, maxWeb);
   const flange = wall(shape.profileBarFlange, start.profileBarFlange, maxFlange);
   const room = type === "i" ? Math.min((width - web) / 2, (height - 2 * flange) / 2)
-    : type === "t" ? Math.min((width - web) / 2, height - flange)
+    : type === "t" || type === "insert" ? Math.min((width - web) / 2, height - flange)
       : type === "u" ? Math.min((width - 2 * flange) / 2, height - web)
         : type === "z" ? Math.min((width - web) / 2, height - flange)
           : Math.min(width - web, height - flange);
   const maxRadius = Math.max(0, room - EDGE_REST);
   const radius = clamp(finiteOr(shape.profileBarRadius, start.profileBarRadius), 0, maxRadius);
-  return { type, width, height, web, flange, radius, slot: 0, bore: 0, clearance, limits: { web: maxWeb, flange: maxFlange, radius: maxRadius, slot: 0, bore: 0 } };
+  return { type, width, height, web, flange, radius, slot: 0, bore: 0, double, clearance, limits: { web: maxWeb, flange: maxFlange, radius: maxRadius, slot: 0, bore: 0 } };
 }
 
 type Corner = { x: number; z: number; r?: number };
@@ -242,12 +290,16 @@ function rectangle(left: number, right: number, bottom: number, top: number, r =
   return [{ x: left, z: bottom, r }, { x: right, z: bottom, r }, { x: right, z: top, r }, { x: left, z: top, r }];
 }
 
-/** The slotted section's corners about its middle, or null where the clearance leaves its slots no room. */
-function slottedCorners(layout: ProfileBarLayout): Corner[] | null {
+/**
+ * The slotted section's corners about its middle and those of the cavity between its two cells, or null where the clearance
+ * leaves its slots no room. Where the cells meet, their slots facing each other are the cavity, without the lips.
+ */
+function slottedCorners(layout: ProfileBarLayout): { outline: Corner[]; cavity: Corner[] | null } | null {
   const c = layout.clearance;
-  const { cx, cz, kx, kz, e, g, length } = slottedFrame(layout.width, layout.height);
+  const cell = layout.double ? layout.height / 2 : layout.height;
+  const { cx, cz, kx, kz, e, g, length } = slottedFrame(layout.width, cell);
   const halfX = layout.width / 2;
-  const halfZ = layout.height / 2;
+  const halfZ = cell / 2;
   const a = layout.slot / 2 - c;
   // Every side of the section moves out by the clearance, the diagonal web's too, square to it.
   const h = layout.web / 2 + c;
@@ -260,18 +312,39 @@ function slottedCorners(layout: ProfileBarLayout): Corner[] | null {
   const x = halfX + c;
   const z = halfZ + c;
   const r = layout.radius > 0 ? layout.radius + c : 0;
+  const slot: Corner[] = [{ x: side.floor, z: side.foot }, { x: side.turn, z: side.wall }, { x: side.lip, z: side.wall }, { x: side.lip, z: a }, { x, z: a }];
   // A quarter from the middle of the right side to the middle of the top, counter-clockwise; the others are its mirror images.
+  // Of two cells it is the right half of the upper one, whose slot on the right is whole.
   const quarter: Corner[] = [
-    { x: side.floor, z: side.foot }, { x: side.turn, z: side.wall }, { x: side.lip, z: side.wall }, { x: side.lip, z: a }, { x, z: a },
+    ...(layout.double ? slot.map((corner) => ({ ...corner, z: -corner.z })).reverse() : []),
+    ...slot,
     { x, z, r },
     { x: a, z }, { x: a, z: top.lip }, { x: top.wall, z: top.lip }, { x: top.wall, z: top.turn }, { x: top.foot, z: top.floor },
-  ];
+  ].map((corner) => (layout.double ? { ...corner, z: corner.z + halfZ } : corner));
   const mirrored = (sx: number, sz: number) => quarter.map((corner) => ({ ...corner, x: corner.x * sx, z: corner.z * sz }));
-  return [...quarter, ...mirrored(-1, 1).reverse(), ...mirrored(-1, -1), ...mirrored(1, -1).reverse()];
+  const turn = halfZ - top.turn;
+  const floor = halfZ - top.floor;
+  return {
+    outline: [...quarter, ...mirrored(-1, 1).reverse(), ...mirrored(-1, -1), ...mirrored(1, -1).reverse()],
+    cavity: layout.double
+      ? [
+          { x: top.wall, z: -turn }, { x: top.wall, z: turn }, { x: top.foot, z: floor }, { x: -top.foot, z: floor },
+          { x: -top.wall, z: turn }, { x: -top.wall, z: -turn }, { x: -top.foot, z: -floor }, { x: top.foot, z: -floor },
+        ]
+      : null,
+  };
 }
 
-/** The outline once round, counter-clockwise in the front view, and the bore through a slotted profile. */
-export function profileBarOutline(shape: ProfileBarSection): { outline: ProfileBarPiece[]; bore: { x: number; z: number; r: number } | null } {
+export type ProfileBarOutline = {
+  outline: ProfileBarPiece[];
+  /** The bores through a slotted profile, one in each cell. */
+  bores: { x: number; z: number; r: number }[];
+  /** The hollow between the two cells of a slotted profile. */
+  cavity: ProfileBarPiece[] | null;
+};
+
+/** The outline once round, counter-clockwise in the front view, and what goes through a slotted profile. */
+export function profileBarOutline(shape: ProfileBarSection): ProfileBarOutline {
   const layout = profileBarLayout(shape);
   const c = layout.clearance;
   const left = -layout.width / 2 - c;
@@ -281,10 +354,11 @@ export function profileBarOutline(shape: ProfileBarSection): { outline: ProfileB
   if (layout.type === "slotted") {
     const corners = slottedCorners(layout);
     const middle = layout.height / 2;
-    const outline = corners
-      ? corners.map((corner) => ({ ...corner, z: corner.z + middle }))
-      : rectangle(left, right, bottom, top, layout.radius > 0 ? layout.radius + c : 0);
-    return { outline: piecesFromCorners(outline), bore: layout.bore > 0 && !shape.hole ? { x: 0, z: middle, r: layout.bore / 2 } : null };
+    const raised = (loop: Corner[]) => piecesFromCorners(loop.map((corner) => ({ ...corner, z: corner.z + middle })));
+    const outline = corners ? raised(corners.outline) : piecesFromCorners(rectangle(left, right, bottom, top, layout.radius > 0 ? layout.radius + c : 0));
+    if (shape.hole) return { outline, bores: [], cavity: null };
+    const centers = layout.double ? [layout.height / 4, (layout.height * 3) / 4] : [middle];
+    return { outline, bores: layout.bore > 0 ? centers.map((z) => ({ x: 0, z, r: layout.bore / 2 })) : [], cavity: corners?.cavity ? raised(corners.cavity) : null };
   }
   const web = layout.web + 2 * c;
   const flange = layout.flange + 2 * c;
@@ -296,6 +370,7 @@ export function profileBarOutline(shape: ProfileBarSection): { outline: ProfileB
   let corners: Corner[];
   switch (layout.type) {
     case "t":
+    case "insert":
       corners = [{ x: left, z: bottom }, { x: right, z: bottom }, { x: right, z: low }, { x: s, z: low, r }, { x: s, z: top }, { x: -s, z: top }, { x: -s, z: low, r }, { x: left, z: low }];
       break;
     case "u": {
@@ -329,7 +404,7 @@ export function profileBarOutline(shape: ProfileBarSection): { outline: ProfileB
             { x: right, z: top }, { x: left, z: top }, { x: left, z: high }, { x: -s, z: high, r }, { x: -s, z: low, r }, { x: left, z: low },
           ];
   }
-  return { outline: piecesFromCorners(corners), bore: null };
+  return { outline: piecesFromCorners(corners), bores: [], cavity: null };
 }
 
 /** How many straight pieces draw an arc: the gap to the true circle stays below 0.005 mm. */
@@ -338,11 +413,9 @@ function arcSteps(radius: number, sweep: number) {
   return clamp(Math.ceil(Math.abs(sweep) / Math.max(step, 1e-4)), 4, 128);
 }
 
-/** The section's loops as points (x across, y up), arcs walked in small steps; the bore, if any, second. */
-export function profileBarLoops(shape: ProfileBarSection): OutlinePoint[][] {
-  const { outline, bore } = profileBarOutline(shape);
+function pointsOfPieces(pieces: ProfileBarPiece[]): OutlinePoint[] {
   const points: OutlinePoint[] = [];
-  for (const piece of outline) {
+  for (const piece of pieces) {
     if (piece.kind === "point") {
       points.push({ x: piece.x, y: piece.z });
       continue;
@@ -353,12 +426,23 @@ export function profileBarLoops(shape: ProfileBarSection): OutlinePoint[][] {
       points.push({ x: piece.cx + piece.r * Math.cos(angle), y: piece.cz + piece.r * Math.sin(angle) });
     }
   }
-  if (!bore) return [points];
-  const steps = Math.max(24, arcSteps(bore.r, Math.PI * 2));
-  return [points, Array.from({ length: steps }, (_, i) => {
-    const angle = (i / steps) * Math.PI * 2;
-    return { x: bore.x + bore.r * Math.cos(angle), y: bore.z + bore.r * Math.sin(angle) };
-  })];
+  return points;
+}
+
+/** The section's loops as points (x across, y up), arcs walked in small steps; the bores and the cavity, if any, after the outline. */
+export function profileBarLoops(shape: ProfileBarSection): OutlinePoint[][] {
+  const { outline, bores, cavity } = profileBarOutline(shape);
+  return [
+    pointsOfPieces(outline),
+    ...bores.map((bore) => {
+      const steps = Math.max(24, arcSteps(bore.r, Math.PI * 2));
+      return Array.from({ length: steps }, (_, i) => {
+        const angle = (i / steps) * Math.PI * 2;
+        return { x: bore.x + bore.r * Math.cos(angle), y: bore.z + bore.r * Math.sin(angle) };
+      });
+    }),
+    ...(cavity ? [pointsOfPieces(cavity)] : []),
+  ];
 }
 
 /** The bar as a closed mesh: the section x across and y up from 0, its length along z about the middle. */
@@ -373,17 +457,57 @@ export function createProfileBarGeometry(shape: ProfileBarSection & { depth: num
   return geometry;
 }
 
-/** The box a new bar of this type starts in: a slotted profile is square, so one side asked for is both; an omega is the usual DIN rail. */
-export function profileBarStartSize(asked: { profileBarType?: string; width?: number; height?: number }) {
+/**
+ * The box a new bar of this type starts in: a slotted profile is square, so one side asked for is both, and twice as high
+ * with two cells; an omega is the usual DIN rail; an insert closes the slot of the profile whose insert is nearest in width.
+ */
+export function profileBarStartSize(asked: { profileBarType?: string; profileBarDouble?: boolean; profileBarClearance?: number; width?: number; height?: number }) {
   const type = normalizeProfileBarType(asked.profileBarType);
-  if (type === "omega") return { width: PROFILE_BAR_OMEGA_WIDTH, depth: DEFAULT_PROFILE_BAR_LENGTH, height: PROFILE_BAR_OMEGA_HEIGHTS[0] };
-  const side = type === "slotted" ? asked.width ?? asked.height ?? DEFAULT_PROFILE_BAR_SIZE : DEFAULT_PROFILE_BAR_SIZE;
-  return { width: side, depth: DEFAULT_PROFILE_BAR_LENGTH, height: side };
+  const depth = DEFAULT_PROFILE_BAR_LENGTH;
+  if (type === "omega") return { width: PROFILE_BAR_OMEGA_WIDTH, depth, height: PROFILE_BAR_OMEGA_HEIGHTS[0] };
+  if (type === "insert") {
+    const clearance = normalizeProfileBarClearance(asked.profileBarClearance);
+    const { width, height } = insertMeasures(asked.width === undefined ? PROFILE_BAR_SLOTTED_SIZES[0] : nearestInsertSize(asked.width, clearance), clearance);
+    return { width, depth, height };
+  }
+  if (type !== "slotted") return { width: DEFAULT_PROFILE_BAR_SIZE, depth, height: DEFAULT_PROFILE_BAR_SIZE };
+  const cells = asked.profileBarDouble === true ? 2 : 1;
+  const side = asked.width ?? (asked.height === undefined ? DEFAULT_PROFILE_BAR_SIZE : asked.height / cells);
+  return { width: side, depth, height: side * cells };
 }
 
-/** The patch that makes a slotted profile one of the usual sizes. */
-export function profileBarSlottedPatch(size: ProfileBarSlottedSize): Partial<WorkplaneShape> {
-  return { width: size, height: size, ...profileBarStartFields("slotted", size, size) };
+/** The patch that makes a slotted profile one of the usual sizes, or two cells of it one above the other. */
+export function profileBarSlottedPatch(size: ProfileBarSlottedSize, double = false): Partial<WorkplaneShape> {
+  const height = double ? size * 2 : size;
+  return { width: size, height, ...profileBarStartFields("slotted", size, height, { double }) };
+}
+
+/** The patch that makes an insert fit the slots of a slotted profile of this size. */
+export function profileBarInsertPatch(size: ProfileBarSlottedSize, clearance: unknown): Partial<WorkplaneShape> {
+  const { width, height } = insertMeasures(size, normalizeProfileBarClearance(clearance));
+  return { width, height, ...profileBarStartFields("insert", width, height, { clearance }) };
+}
+
+/**
+ * Another clearance. On an insert it is the gap to the slot, so the insert changes with it: narrower by it on both sides,
+ * and higher by it, as its flange lies that much deeper below the lips while its outside stays flush. As a hole every bar
+ * grows by it instead.
+ */
+export function profileBarClearancePatch(shape: ProfileBarSection, value: unknown): Partial<WorkplaneShape> {
+  const next = normalizeProfileBarClearance(value);
+  const layout = profileBarLayout(shape);
+  if (layout.type !== "insert" || shape.hole) return { profileBarClearance: next };
+  const before = normalizeProfileBarClearance(shape.profileBarClearance);
+  // The neck keeps its least thickness, and the lips something to hold.
+  const profileBarClearance = tidy(clamp(next, 0, Math.max(before, before + (layout.web - MIN_PROFILE_BAR_WALL) / 2)));
+  const change = profileBarClearance - before;
+  return {
+    profileBarClearance,
+    width: tidy(layout.width - 2 * change),
+    height: tidy(Math.max(layout.flange + MIN_PROFILE_BAR_WALL, layout.height + change)),
+    profileBarWeb: tidy(layout.web - 2 * change),
+    profileBarFlange: layout.flange,
+  };
 }
 
 /** The patch that makes an omega the DIN rail of this height. */
@@ -392,30 +516,36 @@ export function profileBarOmegaPatch(height: ProfileBarOmegaHeight): Partial<Wor
 }
 
 /**
- * What changing the type does: to and from the slotted profile and the omega the measures mean something else, so they
- * start anew; the slotted one takes the usual size nearest to the bar, the omega the usual DIN rail. The other types
- * share theirs.
+ * What changing the type does: to and from the slotted profile, its insert and the omega the measures mean something else,
+ * so they start anew; the slotted one takes the usual size nearest to the bar, the insert the one that closes its slots,
+ * the omega the usual DIN rail. The other types share theirs.
  */
 export function profileBarTypePatch(shape: ProfileBarSection, type: ProfileBarType): Partial<WorkplaneShape> {
   const current = normalizeProfileBarType(shape.profileBarType);
   if (current === type) return {};
-  if (type === "slotted") return profileBarSlottedPatch(nearestSlottedSize(Math.min(shape.width, shape.height)));
+  const usual = current === "insert"
+    ? nearestInsertSize(shape.width, normalizeProfileBarClearance(shape.profileBarClearance))
+    : nearestSlottedSize(Math.min(shape.width, profileBarLayout(shape).double ? shape.height / 2 : shape.height));
+  if (type === "slotted") return profileBarSlottedPatch(usual);
+  if (type === "insert") return profileBarInsertPatch(usual, shape.profileBarClearance);
   if (type === "omega") return profileBarOmegaPatch(PROFILE_BAR_OMEGA_HEIGHTS[0]);
+  // An insert is too small for the walls of the others.
+  if (current === "insert") return { width: DEFAULT_PROFILE_BAR_SIZE, height: DEFAULT_PROFILE_BAR_SIZE, ...profileBarStartFields(type, DEFAULT_PROFILE_BAR_SIZE, DEFAULT_PROFILE_BAR_SIZE) };
   if (current === "slotted" || current === "omega") return profileBarStartFields(type, shape.width, shape.height);
   return { profileBarType: type };
 }
 
-const hasOwnMeasures = (type: ProfileBarType) => type === "slotted" || type === "omega";
+const hasOwnMeasures = (type: ProfileBarType) => type === "slotted" || type === "omega" || type === "insert";
 
 /**
- * The saved defaults of the profile bar for a bar of this type. The slotted profile and the omega have a size and measures
- * of their own: what was saved for another type says nothing about them, nor theirs about the others.
+ * The saved defaults of the profile bar for a bar of this type. The slotted profile, its insert and the omega have a size
+ * and measures of their own: what was saved for another type says nothing about them, nor theirs about the others.
  */
 export function profileBarDefaultsForType(saved: ShapeCustomization | undefined, type: ProfileBarType): ShapeCustomization {
   const before = normalizeProfileBarType(saved?.profileBarType);
   const kept = { ...saved, profileBarType: type };
   if (before === type || !(hasOwnMeasures(before) || hasOwnMeasures(type))) return kept;
-  return { ...kept, width: undefined, height: undefined, profileBarWeb: undefined, profileBarFlange: undefined, profileBarRadius: undefined, profileBarSlot: undefined, profileBarBore: undefined };
+  return { ...kept, width: undefined, height: undefined, profileBarWeb: undefined, profileBarFlange: undefined, profileBarRadius: undefined, profileBarSlot: undefined, profileBarBore: undefined, profileBarDouble: undefined };
 }
 
 /**
@@ -433,7 +563,7 @@ export function profileBarIsStretched(shape: ProfileBarSection, next: ProfileBar
   const sameY = (a: number, b: number) => Math.abs(a - b) <= nearY;
   const drawn = profileBarOutline({ ...shape, profileBarRadius: 0 });
   const built = profileBarOutline({ ...next, profileBarRadius: 0 });
-  if (Boolean(drawn.bore) !== Boolean(built.bore) || drawn.outline.length !== built.outline.length) return false;
+  if (drawn.bores.length !== built.bores.length || drawn.outline.length !== built.outline.length || drawn.cavity?.length !== built.cavity?.length) return false;
   const drawnLayout = profileBarLayout(shape);
   const builtLayout = profileBarLayout(next);
   // The straight piece beside a rounding is as long on a bar of any size.
@@ -447,9 +577,13 @@ export function profileBarIsStretched(shape: ProfileBarSection, next: ProfileBar
       : drawnLayout.type === "u" ? (["y", "x"] as const) : (["x", "y"] as const);
   if (!wallKept(drawnLayout.web, builtLayout.web, wallScale(webAxis)) || !wallKept(drawnLayout.flange, builtLayout.flange, wallScale(flangeAxis))) return false;
   if (drawnLayout.slot > 0 && !wallKept(drawnLayout.slot, builtLayout.slot, drawnLayout.type === "omega" ? scaleX : even)) return false;
-  if (drawn.bore && built.bore && !(sameX(drawn.bore.r * scaleX, built.bore.r) && sameY(drawn.bore.r * scaleY, built.bore.r))) return false;
-  return drawn.outline.every((piece, index) => {
-    const other = built.outline[index];
+  const boresKept = drawn.bores.every((bore, index) => {
+    const other = built.bores[index];
+    return sameX(bore.r * scaleX, other.r) && sameY(bore.r * scaleY, other.r) && sameY(bore.z * scaleY, other.z);
+  });
+  if (!boresKept) return false;
+  return [...drawn.outline, ...(drawn.cavity ?? [])].every((piece, index) => {
+    const other = index < built.outline.length ? built.outline[index] : built.cavity![index - built.outline.length];
     return piece.kind === "point" && other.kind === "point" && sameX(piece.x * scaleX, other.x) && sameY(piece.z * scaleY, other.z);
   });
 }

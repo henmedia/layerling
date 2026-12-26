@@ -4544,6 +4544,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "profileBar.l": "Kątownik L",
   "profileBar.omega": "Omega (szyna DIN)",
   "profileBar.slotted": "Profil rowkowy",
+  "profileBar.insert": "Zaślepka rowka",
+  "profileBar.insertHint": "Szczelina z każdej strony między zaślepką a rowkiem, w który się wsuwa: większa zwęża zaślepkę. Jako otwór zaślepka rośnie o tyle i wycina sam rowek.",
   "profileBar.ownSize": "Własny rozmiar",
   "profileBar.clearanceHint": "Tylko jako otwór: przekrój rośnie o tyle z każdej strony, więc kopia pręta ustawiona jako otwór wycina rowek, w którym pręt się przesuwa. Długość się nie zmienia.",
   "shape.corrugatedSheet": "Blacha falista",

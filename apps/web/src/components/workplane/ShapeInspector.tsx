@@ -226,7 +226,7 @@ import { BRAILLE_GRADES, BRAILLE_ISO_DEFAULTS, BRAILLE_ISO_RANGES, BRAILLE_LIMIT
 import { brailleSettingsPatch } from "@/lib/brailleEdit";
 import { isLiblouisLoaded, loadLiblouis, onLiblouisReady, translateBrailleGrade2, translateBrailleGrade2Sync } from "@/lib/brailleLiblouis";
 import { CORRUGATED_TYPES, corrugatedDefaultsForType, corrugatedLayout, corrugatedTypePatch, MIN_CORRUGATED_PITCH, MIN_CORRUGATED_THICKNESS, normalizeCorrugatedType } from "@/lib/corrugatedSheet";
-import { MAX_PROFILE_BAR_CLEARANCE, MIN_PROFILE_BAR_SLOT, MIN_PROFILE_BAR_WALL, normalizeProfileBarClearance, normalizeProfileBarType, PROFILE_BAR_OMEGA_HEIGHTS, PROFILE_BAR_OMEGA_WIDTH, PROFILE_BAR_SLOTTED_SIZES, PROFILE_BAR_TYPES, profileBarDefaultsForType, profileBarLayout, profileBarOmegaHeight, profileBarOmegaPatch, profileBarSlottedPatch, profileBarSlottedSize, profileBarTypePatch } from "@/lib/profileBar";
+import { MAX_PROFILE_BAR_CLEARANCE, MIN_PROFILE_BAR_SLOT, MIN_PROFILE_BAR_WALL, normalizeProfileBarClearance, normalizeProfileBarType, PROFILE_BAR_DOUBLE_SIZE, PROFILE_BAR_OMEGA_HEIGHTS, PROFILE_BAR_OMEGA_WIDTH, PROFILE_BAR_SLOTTED_SIZES, PROFILE_BAR_TYPES, profileBarClearancePatch, profileBarDefaultsForType, profileBarInsertPatch, profileBarInsertSize, profileBarLayout, profileBarOmegaHeight, profileBarOmegaPatch, profileBarSlottedPatch, profileBarSlottedSize, profileBarTypePatch } from "@/lib/profileBar";
 import { MAX_VESA_HOLE, MAX_VESA_THICKNESS, MIN_VESA_HOLE, MIN_VESA_THICKNESS, VESA_SPACINGS, maxVesaCorner, normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, vesaLayout, vesaMinSize } from "@/lib/vesaPlate";
 import { DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_BORDER, normalizeWindowFrameBar, normalizeWindowFrameCount, WINDOW_FRAME_MAX_BAR, WINDOW_FRAME_MAX_CELLS, WINDOW_FRAME_MIN_BAR, WINDOW_FRAME_THIN_BAR, windowFrameLayout } from "@/lib/windowFrameLayout";
 import { DEFAULT_PIPE_CLAMP_WALL, MAX_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_SLOT_PITCH, MAX_PIPE_CLAMP_SLOT_WIDTH, MAX_PIPE_CLAMP_SPACER_THICKNESS, MIN_PIPE_CLAMP_SPACER_THICKNESS, normalizePipeClampSpacer, normalizePipeClampSpacerThickness, MIN_PIPE_CLAMP_SLOT_DEPTH, MIN_PIPE_CLAMP_SLOT_PITCH, MIN_PIPE_CLAMP_SLOT_WIDTH, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, MAX_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_SCREW_ROWS, MAX_PIPE_CLAMP_WALL, MIN_PIPE_CLAMP_DIAMETER, MIN_PIPE_CLAMP_GAP, MIN_PIPE_CLAMP_PLAY, MIN_PIPE_CLAMP_SCREW_ROWS, MIN_PIPE_CLAMP_WALL, normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampScrewRows, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSingleEar, normalizePipeClampSinkHead, normalizePipeClampWall, PIPE_CLAMP_SCREW_SIZES, pipeClampPlan } from "@/lib/pipeClamp";
@@ -4236,10 +4236,21 @@ function getShapePropertiesWithAppLimits(
     const layout = profileBarLayout({ ...shape, width, hole: false });
     const slotted = layout.type === "slotted";
     const omega = layout.type === "omega";
-    // The usual sizes of the types that have any: the square slotted profiles, and the DIN rail by its height.
-    const preset = slotted ? profileBarSlottedSize(width, shape.height) : omega ? profileBarOmegaHeight(width, shape.height) : null;
+    const insert = layout.type === "insert";
+    // The usual sizes of the types that have any: the slotted profiles, the insert by the profile it fits, and the DIN rail by its height.
+    const doubleSize = `${PROFILE_BAR_DOUBLE_SIZE}x${PROFILE_BAR_DOUBLE_SIZE * 2}`;
+    const preset = slotted
+      ? layout.double
+        ? profileBarSlottedSize(width, shape.height / 2) === PROFILE_BAR_DOUBLE_SIZE ? doubleSize : null
+        : profileBarSlottedSize(width, shape.height)
+      : insert ? profileBarInsertSize(width, shape.height, shape.profileBarClearance) : omega ? profileBarOmegaHeight(width, shape.height) : null;
     const presets = slotted
-      ? PROFILE_BAR_SLOTTED_SIZES.map((size) => ({ value: String(size), label: `${size} × ${size} mm`, patch: () => profileBarSlottedPatch(size) }))
+      ? [
+          ...PROFILE_BAR_SLOTTED_SIZES.map((size) => ({ value: String(size), label: `${size} × ${size} mm`, patch: () => profileBarSlottedPatch(size) })),
+          { value: doubleSize, label: `${PROFILE_BAR_DOUBLE_SIZE} × ${PROFILE_BAR_DOUBLE_SIZE * 2} mm`, patch: () => profileBarSlottedPatch(PROFILE_BAR_DOUBLE_SIZE, true) },
+        ]
+      : insert
+        ? PROFILE_BAR_SLOTTED_SIZES.map((size) => ({ value: String(size), label: `${size} mm`, patch: () => profileBarInsertPatch(size, shape.profileBarClearance) }))
       : omega
         ? PROFILE_BAR_OMEGA_HEIGHTS.map((height) => ({ value: String(height), label: `${PROFILE_BAR_OMEGA_WIDTH} × ${height.toLocaleString(numberLocale())} mm`, patch: () => profileBarOmegaPatch(height) }))
         : [];
@@ -4279,7 +4290,7 @@ function getShapePropertiesWithAppLimits(
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
       measure("profileBarWeb", "prop.profileBarWeb", layout.web, MIN_PROFILE_BAR_WALL, layout.limits.web),
       measure("profileBarFlange", slotted ? "prop.profileBarLip" : "prop.profileBarFlange", layout.flange, MIN_PROFILE_BAR_WALL, layout.limits.flange),
-      measure("profileBarRadius", slotted ? "prop.profileBarCorner" : "prop.profileBarRadius", layout.radius, 0, Math.max(0.1, layout.limits.radius)),
+      ...(insert ? [] : [measure("profileBarRadius", slotted ? "prop.profileBarCorner" : "prop.profileBarRadius", layout.radius, 0, Math.max(0.1, layout.limits.radius))]),
       ...(omega ? [measure("profileBarSlot", "prop.profileBarHat", layout.slot, MIN_PROFILE_BAR_SLOT, layout.limits.slot)] : []),
       ...(slotted ? [
         measure("profileBarSlot", "prop.profileBarSlot", layout.slot, MIN_PROFILE_BAR_SLOT, layout.limits.slot),
@@ -4287,13 +4298,13 @@ function getShapePropertiesWithAppLimits(
       ] : []),
       {
         id: "profileBarClearance",
-        label: t("prop.profileBarClearance"),
+        label: t(insert ? "prop.snapFitClearance" : "prop.profileBarClearance"),
         value: normalizeProfileBarClearance(shape.profileBarClearance),
         min: 0,
         max: MAX_PROFILE_BAR_CLEARANCE,
         step: 0.05,
-        hint: t("profileBar.clearanceHint"),
-        onChange: (value) => onUpdate({ profileBarClearance: normalizeProfileBarClearance(value) }),
+        hint: t(insert ? "profileBar.insertHint" : "profileBar.clearanceHint"),
+        onChange: (value) => applyPatch(profileBarClearancePatch({ ...shape, width }, value)),
       },
     ];
   }
@@ -16337,7 +16348,9 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
       // Its walls start by its size: a rail 15 mm high has 1.5 mm, and nothing to take back. Each is held to what this bar's
       // other walls leave it, as the row shows it.
       const width = shapeWidth(bar);
-      const sized = makeShapeFromAsset(asset, undefined, { ...saved, width, height: bar.height });
+      // An insert's follow its clearance too, and a slotted one's its cells.
+      const own = bar.profileBarType === "insert" ? { profileBarClearance: bar.profileBarClearance } : { profileBarDouble: bar.profileBarDouble };
+      const sized = makeShapeFromAsset(asset, undefined, { ...saved, ...own, width, height: bar.height });
       for (const [id, key] of BAR_WALLS) {
         if (main.has(id)) main.set(id, profileBarLayout({ ...bar, width, hole: false, [id]: sized[id] })[key]);
       }

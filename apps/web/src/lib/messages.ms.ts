@@ -4301,6 +4301,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "profileBar.l": "Besi sudut L",
   "profileBar.omega": "Omega (rel DIN)",
   "profileBar.slotted": "Profil beralur",
+  "profileBar.insert": "Penutup alur",
+  "profileBar.insertHint": "Ruang pada setiap sisi antara penutup dan alur tempat ia menggelongsor: ruang lebih besar menjadikan penutup lebih sempit. Sebagai lubang, penutup membesar sebanyak ini dan memotong alur itu sendiri.",
   "profileBar.ownSize": "Saiz sendiri",
   "profileBar.clearanceHint": "Hanya sebagai lubang: keratan membesar sebanyak ini pada setiap sisi, jadi salinan bar yang ditetapkan sebagai lubang memotong alur tempat bar itu menggelongsor. Panjangnya kekal.",
   "shape.corrugatedSheet": "Kepingan beralun",

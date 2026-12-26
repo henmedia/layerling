@@ -4707,6 +4707,8 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "profileBar.l": "Кутник L",
   "profileBar.omega": "Омега (DIN-рейка)",
   "profileBar.slotted": "Профіль із пазами",
+  "profileBar.insert": "Заглушка паза",
+  "profileBar.insertHint": "Зазор з кожного боку між заглушкою і пазом, у якому вона ковзає: що він більший, то заглушка вужча. Як отвір заглушка збільшується на це значення і вирізає сам паз.",
   "profileBar.ownSize": "Власний розмір",
   "profileBar.clearanceHint": "Лише як отвір: переріз збільшується на це значення з кожного боку, тож копія балки, задана отвором, вирізає паз, у якому вона ковзає. Довжина не змінюється.",
   "shape.corrugatedSheet": "Хвилястий лист",

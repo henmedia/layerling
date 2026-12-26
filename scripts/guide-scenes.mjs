@@ -1384,11 +1384,11 @@ scenes["egg"] = async (ctx) => {
   await quiet(ctx);
   await ctx.shot("egg");
 };
-// The seven sections of the profile bar in two rows, their front ends to the viewer; the slotted one shows its settings.
+// The eight sections of the profile bar in two rows, their front ends to the viewer; the slotted one shows its settings.
 scenes["profile-bar"] = async (ctx) => {
   await freshEditor(ctx);
-  const colors = { i: "#4f9fd0", t: "#e8b84a", u: "#6fb36f", z: "#c97b63", l: "#8d7fc7", omega: "#d98cae", slotted: "#9aa3ab" };
-  const places = { i: [-51, -44], t: [-17, -44], u: [17, -44], z: [51, -44], l: [-62, 32], omega: [-16, 32], slotted: [44, 32] };
+  const colors = { i: "#4f9fd0", t: "#e8b84a", u: "#6fb36f", z: "#c97b63", l: "#8d7fc7", omega: "#d98cae", slotted: "#9aa3ab", insert: "#5fb3a8" };
+  const places = { i: [-51, -44], t: [-17, -44], u: [17, -44], z: [51, -44], l: [-62, 32], omega: [-22, 32], slotted: [18, 32], insert: [56, 32] };
   const ids = [];
   for (const [type, [x, z]] of Object.entries(places)) {
     ids.push(await create(ctx, { kind: "profileBar", profileBarType: type, x, z, color: colors[type] }));

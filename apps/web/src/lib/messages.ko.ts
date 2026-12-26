@@ -4301,6 +4301,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "profileBar.l": "L형 앵글",
   "profileBar.omega": "오메가형 (DIN 레일)",
   "profileBar.slotted": "홈 프로파일",
+  "profileBar.insert": "홈 덮개",
+  "profileBar.insertHint": "덮개와 덮개가 미끄러져 들어가는 홈 사이의 각 면 간격입니다. 크게 하면 덮개가 좁아집니다. 구멍일 때는 덮개가 이만큼 커져 홈 자체를 잘라냅니다.",
   "profileBar.ownSize": "직접 정한 크기",
   "profileBar.clearanceHint": "구멍일 때만: 단면이 각 면에서 이만큼 커지므로, 구멍으로 설정한 바의 복사본이 바가 미끄러져 들어갈 홈을 잘라냅니다. 길이는 그대로입니다.",
   "shape.corrugatedSheet": "골판",

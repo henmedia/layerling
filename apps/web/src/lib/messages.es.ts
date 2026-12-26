@@ -4388,6 +4388,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "profileBar.l": "Ángulo en L",
   "profileBar.omega": "Omega (carril DIN)",
   "profileBar.slotted": "Perfil ranurado",
+  "profileBar.insert": "Tapa de ranura",
+  "profileBar.insertHint": "El espacio en cada lado entre la tapa y la ranura en la que se desliza: uno mayor hace la tapa más estrecha. Como orificio, la tapa crece esa medida y corta la propia ranura.",
   "profileBar.ownSize": "Tamaño propio",
   "profileBar.clearanceHint": "Solo como orificio: la sección crece esta medida por cada lado, así que una copia de la barra puesta como orificio corta la ranura en la que se desliza. La longitud no cambia.",
   "shape.corrugatedSheet": "Chapa ondulada",
