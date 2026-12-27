@@ -215,20 +215,23 @@ export function withPocketLabel(settings: ToolInsertSettings, ring: PocketRing, 
 export function mcpToolInsertLabels(input: unknown, rings: readonly PocketRing[], order: readonly number[]): ToolInsertLabel[] {
   const wrong = `labels must be up to ${MAX_TOOL_INSERT_LABELS} objects with pocket (its number) and text, and optionally turned, or x and z together`;
   if (!Array.isArray(input) || input.length > MAX_TOOL_INSERT_LABELS) throw new Error(wrong);
+  if (input.length > 0 && rings.length === 0) throw new Error("No tool was found in the picture or drawing");
   const taken = new Set<number>();
   return input.map((entry: unknown, index) => {
-    if (!entry || typeof entry !== "object") throw new Error(wrong);
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw new Error(wrong);
     const { pocket, text, turned, x, z } = entry as Record<string, unknown>;
     if (typeof text !== "string" || !text.trim()) throw new Error(wrong);
     if (text.length > MAX_TOOL_INSERT_LABEL_LENGTH) throw new Error(`a label's text must have at most ${MAX_TOOL_INSERT_LABEL_LENGTH} characters`);
-    if (turned !== undefined && typeof turned !== "boolean") throw new Error("a label's turned must be true or false");
+    if (turned !== undefined && turned !== null && typeof turned !== "boolean") throw new Error("a label's turned must be true or false");
     if (typeof pocket !== "number" || !Number.isInteger(pocket) || pocket < 1 || pocket > rings.length) throw new Error(`a label's pocket must be 1 to ${rings.length}, the number of pockets found, counted from left to right`);
     if (taken.has(pocket)) throw new Error(`pocket ${pocket} has two labels: give one for each pocket`);
     taken.add(pocket);
-    const moved = x !== undefined || z !== undefined;
-    const reach = (value: unknown): value is number => typeof value === "number" && Math.abs(value) <= MAX_TOOL_INSERT_SIZE;
+    const hasX = x !== undefined && x !== null;
+    const hasZ = z !== undefined && z !== null;
+    const moved = hasX || hasZ;
+    const reach = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= MAX_TOOL_INSERT_SIZE;
     if (moved && !(reach(x) && reach(z))) throw new Error(`a label's x and z go together, each -${MAX_TOOL_INSERT_SIZE} to ${MAX_TOOL_INSERT_SIZE} mm from the middle of its pocket`);
-    return { id: `label-${index + 1}`, ...pocketSpot(rings[order[pocket - 1]]), text: toolInsertLabelText(text), ...(turned ? { turned } : {}), ...(moved ? { offset: { x: x as number, y: z as number } } : {}) };
+    return { id: `label-${index + 1}`, ...pocketSpot(rings[order[pocket - 1]]), text: toolInsertLabelText(text), ...(turned === true ? { turned: true } : {}), ...(moved ? { offset: { x: x as number, y: z as number } } : {}) };
   });
 }
 

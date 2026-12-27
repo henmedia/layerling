@@ -168,7 +168,7 @@ import type { MagnetPartnerState } from "./workplane/MagnetPocketPanel";
 import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SHAPES, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_GAP, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_HEIGHT, magnetPocketMeasures, magnetSizeLabel, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { checkMagnetPartner, findMagnetPartner, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHoles, readMagnetFace } from "@/lib/magnetPocketGeometry";
 import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintColoursWholeFaces, paintedBodyMesh, paintLassoStroke, paintLassoStrokeInSight, paintOccluders, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, withPaintFinished, withRebasedPaint, type PaintBrushSample, type PaintLassoView, type PaintOccluder } from "@/lib/paintMesh";
-import { canPaintShape, paintableBodies, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, paintStrokeCuts, PAINT_MAX_STROKES, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
+import { canPaintShape, paintableBodies, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, paintStrokeCuts, PAINT_MAX_ANGLE, PAINT_MAX_BAND, PAINT_MAX_DIAMETER, PAINT_MAX_GAP_AREA, PAINT_MAX_STROKES, PAINT_MIN_ANGLE, PAINT_MIN_BAND, PAINT_MIN_DIAMETER, PAINT_MIN_GAP_AREA, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
 import { normalizePicturePaint, picturePaintSteps, picturePaintTargets, picturePassesThrough, pictureAreas, preparePicturePaint, PICTURE_PAINT_MAX_COLORS, PICTURE_PAINT_MIN_COLORS, PICTURE_PAINT_RASTER_SIDE, type PicturePaintSettings } from "@/lib/picturePaint";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { DEFAULT_FACE_TOOL, facesThickness, faceToolSettingsOn, normalizeFaceTool, sameFace, toggledFacePick, type FaceToolPick, type FaceToolSettings } from "@/lib/faceTool";
@@ -26653,11 +26653,19 @@ export function LayerlingEditor({
         // A hidden body is not painted unseen, as the paint tool does not (Antigravity round 38).
         if (target.hidden) throw new Error("Show the object before painting it");
         if (!canPaintShape(target)) throw new Error("Only a single solid body, or a group cut into one body in one colour, can be painted - not a hole, a sketch, a bundle or a group of separate parts (paint its parts instead)");
+        if (params.clear !== undefined && typeof params.clear !== "boolean") throw new Error("clear must be true or false");
         const requested = params.strokes === undefined ? [] : Array.isArray(params.strokes) ? params.strokes : null;
         if (!requested) throw new Error("paint_object strokes must be a list");
         const vec3 = (value: unknown) => (Array.isArray(value) && value.length === 3 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry))
           ? new THREE.Vector3(value[0] as number, value[1] as number, value[2] as number)
           : null);
+        const paintRange = (value: unknown, min: number, max: number, label: string): number | undefined => {
+          if (value === undefined || value === null) return undefined;
+          if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) {
+            throw new Error(`${label} must be a number from ${min} to ${max}`);
+          }
+          return value;
+        };
         // The kernel first: the circles and lassos are cut into the mesh, not laid on whole faces.
         const sourceProjectId = projectInfoRef.current.projectId;
         await getManifoldRuntime().catch(() => null);
@@ -26668,32 +26676,41 @@ export function LayerlingEditor({
         let strokes: PaintStroke[] = params.clear === true ? [] : [...(target.paint ?? [])];
         let skipped = 0;
         for (const [index, entry] of requested.entries()) {
-          if (!entry || typeof entry !== "object") throw new Error(`strokes[${index}] must be an object`);
+          if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw new Error(`strokes[${index}] must be an object`);
           const raw = entry as Record<string, unknown>;
           const mode = raw.mode === "circle" || raw.mode === "lasso" || raw.mode === "fill" || raw.mode === "brush" || raw.mode === "height" || raw.mode === "gaps" ? raw.mode : null;
           if (!mode) throw new Error(`strokes[${index}].mode must be fill, circle, brush, height, lasso or gaps`);
           if (mode === "gaps") {
-            const gaps = normalizePaintStroke({ mode: "gaps", size: [shapeWidth(target), target.height, shapeDepth(target)], area: mcpOptionalNumber(raw.area) });
+            const area = paintRange(raw.area, PAINT_MIN_GAP_AREA, PAINT_MAX_GAP_AREA, `strokes[${index}].area`);
+            const gaps = normalizePaintStroke({ mode: "gaps", size: [shapeWidth(target), target.height, shapeDepth(target)], area });
             if (gaps) strokes = [...strokes, gaps];
             continue;
           }
+          if (raw.erase !== undefined && raw.erase !== null && typeof raw.erase !== "boolean") throw new Error(`strokes[${index}].erase must be true or false`);
+          if (raw.ball !== undefined && raw.ball !== null && typeof raw.ball !== "boolean") throw new Error(`strokes[${index}].ball must be true or false`);
+          const angle = paintRange(raw.angle, PAINT_MIN_ANGLE, PAINT_MAX_ANGLE, `strokes[${index}].angle`);
+          const diameter = paintRange(raw.diameter, PAINT_MIN_DIAMETER, PAINT_MAX_DIAMETER, `strokes[${index}].diameter`);
+          const band = paintRange(raw.band, PAINT_MIN_BAND, PAINT_MAX_BAND, `strokes[${index}].band`);
           const erase = raw.erase === true || raw.color === null;
           const color = erase ? DEFAULT_PAINT_TOOL.color : normalizeHexColor(typeof raw.color === "string" ? raw.color : undefined);
           if (!color) throw new Error(`strokes[${index}].color must be a colour as #rrggbb (or erase: true)`);
-          const settings = normalizePaintTool({ mode, color, erase, angle: mcpOptionalNumber(raw.angle), diameter: mcpOptionalNumber(raw.diameter), band: mcpOptionalNumber(raw.band), ball: raw.ball === true });
+          const settings = normalizePaintTool({ mode, color, erase, angle, diameter, band, ball: raw.ball === true });
           let stroke: PaintStroke | null;
           if (mode === "lasso") {
             const side = PAINT_VIEW_SIDES.find((name) => name === raw.view);
             if (!side) throw new Error(`strokes[${index}].view must be one of ${PAINT_VIEW_SIDES.join(", ")}`);
-            const outline = Array.isArray(raw.outline)
-              ? raw.outline.filter((point): point is [number, number] => Array.isArray(point) && point.length === 2 && point.every((value) => typeof value === "number" && Number.isFinite(value)))
-              : [];
-            if (outline.length < 3) throw new Error(`strokes[${index}].outline needs at least three points`);
-            const lasso = paintSideLasso(side, outline);
+            const outlinePoints = Array.isArray(raw.outline) ? raw.outline : null;
+            if (!outlinePoints || outlinePoints.length < 3 || outlinePoints.some((point) => !Array.isArray(point) || point.length !== 2 || !point.every((value) => typeof value === "number" && Number.isFinite(value)))) {
+              throw new Error(`strokes[${index}].outline needs at least three [a, b] points`);
+            }
+            const lasso = paintSideLasso(side, outlinePoints as [number, number][]);
             stroke = paintLassoStroke(target, lasso.view, lasso.outline, settings);
           } else if (mode === "brush") {
             const path = Array.isArray(raw.path) ? raw.path.map(vec3) : [];
             if (!path.length || path.some((point) => !point)) throw new Error(`strokes[${index}].path must be a list of points [x, y, z] on the body's surface (y is the height)`);
+            if (raw.normals !== undefined && raw.normals !== null && (!Array.isArray(raw.normals) || raw.normals.some((entry) => !vec3(entry)))) {
+              throw new Error(`strokes[${index}].normals must be a list of [x, y, z] vectors`);
+            }
             const normals = Array.isArray(raw.normals) ? raw.normals.map(vec3) : [];
             const samples = (path as THREE.Vector3[]).map((point, at) => {
               const normal = normals[at] ?? paintSurfaceNormalAt(target, point);
@@ -26704,6 +26721,9 @@ export function LayerlingEditor({
           } else {
             const point = vec3(raw.point);
             if (!point) throw new Error(`strokes[${index}].point must be [x, y, z] on the body's surface (y is the height)`);
+            if (raw.normal !== undefined && raw.normal !== null && !vec3(raw.normal)) {
+              throw new Error(`strokes[${index}].normal must be [x, y, z]`);
+            }
             const normal = vec3(raw.normal) ?? paintSurfaceNormalAt(target, point);
             if (!normal || normal.lengthSq() < 1e-12) throw new Error(`strokes[${index}].point is not on the body's surface`);
             stroke = paintStrokeAt(target, point, normal, settings);
@@ -27236,6 +27256,10 @@ export function LayerlingEditor({
 
       if (command.action === "reference_image") {
         // A reference image (#680): add one from a picture, or change one - move, turn, calibrate, fade, lock.
+        if (params.id !== undefined && (typeof params.id !== "string" || !params.id)) throw new Error("id must be the id of a reference image");
+        if (params.name !== undefined && typeof params.name !== "string") throw new Error("name must be a text");
+        if (params.locked !== undefined && typeof params.locked !== "boolean") throw new Error("locked must be true or false");
+        if (params.fileName !== undefined && typeof params.fileName !== "string") throw new Error("fileName must be a file name ending in .png, .jpg, .jpeg, .webp, .gif or .bmp");
         const id = typeof params.id === "string" ? params.id : null;
         const sourceProjectId = projectInfoRef.current.projectId;
         let targetFingerprint: string | null = null;
@@ -27311,20 +27335,20 @@ export function LayerlingEditor({
           return [...live.filter((shape) => shape.id !== image.id), image];
         };
         if (params.trace !== undefined && params.trace !== false && params.paint !== undefined && params.paint !== false) throw new Error("trace and paint do not go together; use one call for each");
-        if (params.trace !== undefined) {
+        if (params.trace !== undefined && params.trace !== false) {
           // Tracing the picture (#1060), as the sketch's Trace does: its dark or light part becomes a sketch body standing on it.
           const trace = (params.trace === true ? {} : params.trace) as { part?: unknown; threshold?: unknown; height?: unknown } | null;
-          if (!trace || typeof trace !== "object") throw new Error("trace must be true or { part, threshold, height }");
-          if (trace.part !== undefined && trace.part !== "dark" && trace.part !== "light") throw new Error("trace.part must be dark or light");
-          if (trace.threshold !== undefined && !(finite(trace.threshold) && trace.threshold >= 0.05 && trace.threshold <= 0.95)) throw new Error("trace.threshold must be 0.05 to 0.95");
-          if (trace.height !== undefined && !(finite(trace.height) && trace.height >= 0.2 && trace.height <= 500)) throw new Error("trace.height must be 0.2 to 500 mm");
+          if (!trace || typeof trace !== "object" || Array.isArray(trace)) throw new Error("trace must be true or { part, threshold, height }");
+          if (trace.part !== undefined && trace.part !== null && trace.part !== "dark" && trace.part !== "light") throw new Error("trace.part must be dark or light");
+          if (trace.threshold !== undefined && trace.threshold !== null && !(finite(trace.threshold) && trace.threshold >= 0.05 && trace.threshold <= 0.95)) throw new Error("trace.threshold must be 0.05 to 0.95");
+          if (trace.height !== undefined && trace.height !== null && !(finite(trace.height) && trace.height >= 0.2 && trace.height <= 500)) throw new Error("trace.height must be 0.2 to 500 mm");
           if (Math.abs(image.rotationX ?? 0) > 1e-6 || Math.abs(image.rotationZ ?? 0) > 1e-6) throw new Error("Only a reference image lying flat can be traced; this one stands on a side face");
           const plate = image.imagePlate!;
           const pixels = await picturePixels(plate.dataUrl);
           const traced = imageTraceProfile(
             { width: shapeWidth(image), depth: shapeDepth(image), pixelWidth: plate.pixelWidth, pixelHeight: plate.pixelHeight },
             pixels,
-            { part: trace.part as RasterPart | undefined, threshold: trace.threshold as number | undefined },
+            { part: (trace.part ?? undefined) as RasterPart | undefined, threshold: (trace.threshold ?? undefined) as number | undefined },
             createLocalId("trace"),
           );
           const built = await cadShapeFromSketchProfile({ points: traced.points, segments: traced.segments }, finite(trace.height) ? trace.height : 2);
@@ -27343,12 +27367,12 @@ export function LayerlingEditor({
         if (params.paint !== undefined && params.paint !== false) {
           // Painting the picture onto the bodies it lies over (Discussion #3096), as the button in its card does.
           const paint = (params.paint === true ? {} : params.paint) as { colors?: unknown; background?: unknown; ids?: unknown } | null;
-          if (!paint || typeof paint !== "object") throw new Error("paint must be true or { colors, background, ids }");
-          if (paint.colors !== undefined && !(Number.isInteger(paint.colors) && (paint.colors as number) >= PICTURE_PAINT_MIN_COLORS && (paint.colors as number) <= PICTURE_PAINT_MAX_COLORS)) {
+          if (!paint || typeof paint !== "object" || Array.isArray(paint)) throw new Error("paint must be true or { colors, background, ids }");
+          if (paint.colors !== undefined && paint.colors !== null && !(Number.isInteger(paint.colors) && (paint.colors as number) >= PICTURE_PAINT_MIN_COLORS && (paint.colors as number) <= PICTURE_PAINT_MAX_COLORS)) {
             throw new Error(`paint.colors must be a whole number from ${PICTURE_PAINT_MIN_COLORS} to ${PICTURE_PAINT_MAX_COLORS}`);
           }
-          if (paint.background !== undefined && typeof paint.background !== "boolean") throw new Error("paint.background must be true or false");
-          const ids = paint.ids === undefined ? null : mcpObjectIds(paint.ids);
+          if (paint.background !== undefined && paint.background !== null && typeof paint.background !== "boolean") throw new Error("paint.background must be true or false");
+          const ids = paint.ids === undefined || paint.ids === null ? null : mcpObjectIds(paint.ids);
           if (ids && !ids.length) throw new Error("paint.ids must name at least one object");
           const unknown = ids?.filter((entry) => !currentShapes().some((shape) => shape.id === entry)) ?? [];
           if (unknown.length) throw new Error(`No object with id ${unknown.join(", ")}`);
@@ -27356,7 +27380,7 @@ export function LayerlingEditor({
           if (picturePaintRunRef.current) throw new Error("A picture is being painted already; run the command again when it is done");
           // Only a new or changed picture is a step of its own.
           if ((!id || projectShapesFingerprint([image]) !== targetFingerprint) && !commitShapes(buildWithImage(), image.id, status)) throw new Error("The reference image could not be placed");
-          const result = await paintPicture(image.id, normalizePicturePaint({ colors: paint.colors as number | undefined, background: paint.background as boolean | undefined }), ids);
+          const result = await paintPicture(image.id, normalizePicturePaint({ colors: (paint.colors ?? undefined) as number | undefined, background: (paint.background ?? undefined) as boolean | undefined }), ids);
           if (!result) throw new Error("The design changed while the picture was being painted; run the command again");
           return { object: mcpShapeSummary(image), ...result };
         }
@@ -27378,6 +27402,10 @@ export function LayerlingEditor({
         if (params.base !== undefined && params.base !== "box" && params.base !== "gridfinity") throw new Error("base must be box or gridfinity");
         if (params.gripShape !== undefined && params.gripShape !== "straight" && params.gripShape !== "round") throw new Error("gripShape must be straight or round");
         if (params.magnets !== undefined && typeof params.magnets !== "boolean") throw new Error("magnets must be true or false");
+        if (params.name !== undefined && typeof params.name !== "string") throw new Error("name must be a text");
+        if (params.fileName !== undefined && typeof params.fileName !== "string") throw new Error("fileName must be a file name ending in .png, .jpg or .jpeg");
+        if (params.svg !== undefined && typeof params.svg !== "string") throw new Error("svg must be the text of an SVG drawing");
+        if (params.base64 !== undefined && typeof params.base64 !== "string") throw new Error("base64 must be a base64-encoded PNG or JPG photo");
         if ((params.width === undefined) !== (params.depth === undefined)) throw new Error("width and depth go together: give both for a box of a set size, or neither");
         const hasSvg = typeof params.svg === "string" && params.svg.trim() !== "";
         const hasPhoto = typeof params.base64 === "string" && params.base64 !== "";
@@ -27440,7 +27468,7 @@ export function LayerlingEditor({
         const { plan } = toolInsertLayout(outline, labelled);
         // Grips are given from the insert's middle, as the finished body is measured; the picture counts from its corner.
         const grips = params.grips === undefined ? [] : Array.isArray(params.grips) ? params.grips : null;
-        if (!grips || grips.length > MAX_TOOL_INSERT_GRIPS || grips.some((grip) => !grip || typeof grip !== "object" || !Number.isFinite((grip as { x?: unknown }).x) || !Number.isFinite((grip as { z?: unknown }).z))) {
+        if (!grips || grips.length > MAX_TOOL_INSERT_GRIPS || grips.some((grip) => !grip || typeof grip !== "object" || Array.isArray(grip) || !Number.isFinite((grip as { x?: unknown }).x) || !Number.isFinite((grip as { z?: unknown }).z))) {
           throw new Error(`grips must be up to ${MAX_TOOL_INSERT_GRIPS} objects with x and z in mm from the insert's middle`);
         }
         const settings = normalizeToolInsertSettings({ ...labelled, grips: (grips as Array<{ x: number; z: number }>).map((grip, index) => ({ id: `grip-${index + 1}`, x: plan.centre.x + grip.x, y: plan.centre.y + grip.z })) });
