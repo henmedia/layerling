@@ -24,8 +24,8 @@ import { createCoveGeometry } from "@/lib/coveGeometry";
 import { archPartFormerTriangles, archPartIndexedBody, createArchPartGeometry, type ArchPartBody, type FormerArchPartJoin } from "@/lib/archPartShape";
 import { createPictureFrameGeometry } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
-import { createProfileBarGeometry } from "@/lib/profileBar";
-import { createCorrugatedSheetGeometry } from "@/lib/corrugatedSheet";
+import { createProfileBarGeometry, profileBarLoops } from "@/lib/profileBar";
+import { corrugatedLoop, createCorrugatedSheetGeometry } from "@/lib/corrugatedSheet";
 import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry, pipeClampNeedsKernel } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
@@ -61,12 +61,12 @@ import { createProfiledTubeGeometry, tubeProfilesOf, tubeUsesProfiledGeometry } 
 import { createRoundedBoxGeometry, DEFAULT_ROUNDED_BOX_QUALITY } from "@/lib/roundedBoxGeometry";
 import { createBentTubeGeometry } from "@/lib/bentTubeGeometry";
 import { createPrismGeometry } from "@/lib/prismGeometry";
-import { polygonFlatAngle } from "@/lib/regularPolygonFootprint";
+import { polygonFlatAngle, regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
 import { createRoundedPolygonGeometry } from "@/lib/roundedPolygonGeometry";
 import { shapeHasAlongDeform, slopeMesh } from "@/lib/slopeAlong";
 import { createBooleanHalfSphereGeometry, createBooleanHollowCylinderGeometry, createBooleanRoundRoofGeometry, createParaboloidGeometry } from "@/lib/roundBodyGeometry";
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
-import { createShapedCylinderGeometry } from "@/lib/shapedCylinder";
+import { createShapedCylinderGeometry, shapedCylinderPlan } from "@/lib/shapedCylinder";
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { createEggGeometry } from "@/lib/eggGeometry";
@@ -287,16 +287,39 @@ export function shapePlacementOf(shape: WorkplaneShape) {
     ),
   );
   const inverse = matrix.clone().invert();
+  const m = matrix.elements;
+  const m00 = m[0], m01 = m[4], m02 = m[8];
+  const m10 = m[1], m11 = m[5], m12 = m[9];
+  const m20 = m[2], m21 = m[6], m22 = m[10];
+  const inv = inverse.elements;
+  const i00 = inv[0], i01 = inv[4], i02 = inv[8];
+  const i10 = inv[1], i11 = inv[5], i12 = inv[9];
+  const i20 = inv[2], i21 = inv[6], i22 = inv[10];
+  const tx = shape.x;
+  const ty = (shape.elevation ?? 0) + centerY;
+  const tz = shape.z;
   const mirrorX = mirrorSign(shape.mirrorX);
   const mirrorY = mirrorSign(shape.mirrorY);
   const mirrorZ = mirrorSign(shape.mirrorZ);
   const place = ([localX, y, localZ]: readonly [number, number, number]): Vec3 => {
-    const vertex = new THREE.Vector3(localX * mirrorX, (y - centerY) * mirrorY, localZ * mirrorZ).applyMatrix4(matrix);
-    return [vertex.x + shape.x, vertex.y + (shape.elevation ?? 0) + centerY, vertex.z + shape.z];
+    const px = localX * mirrorX;
+    const py = (y - centerY) * mirrorY;
+    const pz = localZ * mirrorZ;
+    return [
+      m00 * px + m01 * py + m02 * pz + tx,
+      m10 * px + m11 * py + m12 * pz + ty,
+      m20 * px + m21 * py + m22 * pz + tz,
+    ];
   };
   const unplace = ([x, y, z]: readonly [number, number, number]): Vec3 => {
-    const vertex = new THREE.Vector3(x - shape.x, y - (shape.elevation ?? 0) - centerY, z - shape.z).applyMatrix4(inverse);
-    return [vertex.x * mirrorX, vertex.y * mirrorY + centerY, vertex.z * mirrorZ];
+    const dx = x - tx;
+    const dy = y - ty;
+    const dz = z - tz;
+    return [
+      (i00 * dx + i01 * dy + i02 * dz) * mirrorX,
+      (i10 * dx + i11 * dy + i12 * dz) * mirrorY + centerY,
+      (i20 * dx + i21 * dy + i22 * dz) * mirrorZ,
+    ];
   };
   return { place, unplace };
 }
@@ -451,29 +474,58 @@ function sphereMesh(shape: WorkplaneShape): MeshData {
 }
 
 function bufferGeometryToMeshData(name: string, geometry: THREE.BufferGeometry): MeshData {
-  const prepared = geometry.index ? geometry.toNonIndexed() : geometry;
-  prepared.computeVertexNormals();
-  prepared.computeBoundingBox();
-  const minY = prepared.boundingBox?.min.y ?? 0;
+  const position = geometry.getAttribute("position");
+  if (!position || position.count === 0) {
+    geometry.dispose();
+    return { name, vertices: [], faces: [] };
+  }
+  const index = geometry.index;
+  const keepsHeight = Boolean(geometry.userData.keepsItsHeight);
+  const isFloat32 = position.array instanceof Float32Array;
+  let minY = Number.POSITIVE_INFINITY;
+  if (index) {
+    const idx = index.array;
+    for (let i = 0; i < idx.length; i += 1) {
+      const y = position.getY(idx[i]);
+      if (y < minY) minY = y;
+    }
+  } else {
+    for (let i = 0; i < position.count; i += 1) {
+      const y = position.getY(i);
+      if (y < minY) minY = y;
+    }
+  }
   // A screw boss grouped as a hole stands where it is drawn in its box (see createScrewBossGeometry).
-  if (Math.abs(minY) > 0.000001 && !geometry.userData.keepsItsHeight) {
-    prepared.translate(0, -minY, 0);
-    prepared.computeBoundingBox();
+  const shiftY = !keepsHeight && Number.isFinite(minY) && Math.abs(minY) > 0.000001 ? -minY : 0;
+  const count = index ? index.count : position.count;
+  const vertices: Vec3[] = new Array(count);
+  if (index) {
+    const idx = index.array;
+    for (let i = 0; i < count; i += 1) {
+      const v = idx[i];
+      const y = position.getY(v);
+      vertices[i] = [
+        position.getX(v),
+        shiftY === 0 ? y : isFloat32 ? Math.fround(y + shiftY) : y + shiftY,
+        position.getZ(v),
+      ];
+    }
+  } else {
+    for (let i = 0; i < count; i += 1) {
+      const y = position.getY(i);
+      vertices[i] = [
+        position.getX(i),
+        shiftY === 0 ? y : isFloat32 ? Math.fround(y + shiftY) : y + shiftY,
+        position.getZ(i),
+      ];
+    }
+  }
+  const faceCount = Math.floor(count / 3);
+  const faces: [number, number, number][] = new Array(faceCount);
+  for (let f = 0, i = 0; f < faceCount; f += 1, i += 3) {
+    faces[f] = [i, i + 1, i + 2];
   }
 
-  const position = prepared.getAttribute("position");
-  const vertices: Vec3[] = [];
-  const faces: [number, number, number][] = [];
-  for (let i = 0; i < position.count; i += 1) {
-    vertices.push([position.getX(i), position.getY(i), position.getZ(i)]);
-  }
-  for (let i = 0; i + 2 < position.count; i += 3) {
-    faces.push([i, i + 1, i + 2]);
-  }
-
-  if (prepared !== geometry) {
-    prepared.dispose();
-  }
   geometry.dispose();
   return { name, vertices, faces };
 }
@@ -535,7 +587,7 @@ function createBooleanTextGeometry(shape: WorkplaneShape) {
   return textDisplayGeometry(shape);
 }
 
-function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
+function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null {
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
   const height = shape.height;
@@ -544,7 +596,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
 
   // A flared shape (shapeFlare.ts): its outline pushed up and run out at the foot and top, built at its size.
   const flared = createFlaredShapeGeometry(shape);
-  if (flared) return bufferGeometryToMeshData(sanitizeName(shape.name), flared);
+  if (flared) return flared;
 
   switch (shape.kind) {
     case "box":
@@ -715,23 +767,8 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
     case "knurl":
       geometry = createKnurlGeometry({ width, height, knurlPattern: shape.knurlPattern, knurlCount: shape.knurlCount, knurlDepth: shape.knurlDepth, knurlAngle: shape.knurlAngle, knurlChamfer: shape.knurlChamfer });
       break;
-    case "vase": {
-      // The triangles as they are: the shaded geometry's normals cost twice the vase itself here, for nothing.
-      const { vertices: meshVerts, indices } = fittedVaseMesh({ width, depth, height, vase: shape.vase });
-      const vertices: Vec3[] = [];
-      const faces: [number, number, number][] = [];
-      for (let i = 0; i + 2 < indices.length; i += 3) {
-        const a = indices[i] * 3, b = indices[i + 1] * 3, c = indices[i + 2] * 3;
-        const base = vertices.length;
-        vertices.push(
-          [meshVerts[a], meshVerts[a + 1], meshVerts[a + 2]],
-          [meshVerts[b], meshVerts[b + 1], meshVerts[b + 2]],
-          [meshVerts[c], meshVerts[c + 1], meshVerts[c + 2]],
-        );
-        faces.push([base, base + 1, base + 2]);
-      }
-      return { name: sanitizeName(shape.name), vertices, faces };
-    }
+    case "vase":
+      return null;
     case "hinge":
       geometry = createHingeGeometry({
         width,
@@ -1121,6 +1158,31 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
   }
 
+  return geometry;
+}
+
+function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
+  if (shape.kind === "vase" && !shapeFlare(shape)) {
+    const width = shapeWidth(shape);
+    const depth = shapeDepth(shape);
+    const height = shape.height;
+    // The triangles as they are: the shaded geometry's normals cost twice the vase itself here, for nothing.
+    const { vertices: meshVerts, indices } = fittedVaseMesh({ width, depth, height, vase: shape.vase });
+    const vertices: Vec3[] = [];
+    const faces: [number, number, number][] = [];
+    for (let i = 0; i + 2 < indices.length; i += 3) {
+      const a = indices[i] * 3, b = indices[i + 1] * 3, c = indices[i + 2] * 3;
+      const base = vertices.length;
+      vertices.push(
+        [meshVerts[a], meshVerts[a + 1], meshVerts[a + 2]],
+        [meshVerts[b], meshVerts[b + 1], meshVerts[b + 2]],
+        [meshVerts[c], meshVerts[c + 1], meshVerts[c + 2]],
+      );
+      faces.push([base, base + 1, base + 2]);
+    }
+    return { name: sanitizeName(shape.name), vertices, faces };
+  }
+  const geometry = rawGeometryForShape(shape);
   return geometry ? bufferGeometryToMeshData(sanitizeName(shape.name), geometry) : null;
 }
 
@@ -1310,6 +1372,269 @@ function bundleLeavesOutHoles(shape: WorkplaneShape): boolean {
 export function framingMeshForShape(shape: WorkplaneShape): MeshData {
   if (!(shape.kind === "mesh" && shape.importedMesh) && shape.groupedShapes?.length) return transformMesh(groupedContentMesh(shape, true), shape);
   return meshForShape(shape);
+}
+
+/**
+ * Visits the world-space vertices of a single undeformed shape directly from its exact vertex formula or BufferGeometry,
+ * skipping non-indexed face array allocation and unplacedMeshCache churn during interactive measurement/resize drags.
+ * Returns false when the shape needs the full framingMeshForShape pipeline (deforms, groups, imports, vases, cutter pads).
+ */
+export function visitFramingShapeVertices(shape: WorkplaneShape, visit: (x: number, y: number, z: number) => void): boolean {
+  if (
+    shape.importedMesh?.positions.length
+    || shape.groupedShapes?.length
+    || cutterMeshPads.has(shape)
+    || shapeHasExtrudeDeform(shape)
+    || shapeHasAlongDeform(shape)
+    || shapeHasTaper(shape)
+  ) {
+    return false;
+  }
+
+  const centerY = shape.height / 2;
+  const matrix = new THREE.Matrix4().makeRotationFromEuler(
+    new THREE.Euler(
+      THREE.MathUtils.degToRad(shape.rotationX ?? 0),
+      THREE.MathUtils.degToRad(meshYawDegrees(shape)),
+      THREE.MathUtils.degToRad(shape.rotationZ ?? 0),
+      "XYZ",
+    ),
+  );
+  const m = matrix.elements;
+  const m00 = m[0], m01 = m[4], m02 = m[8];
+  const m10 = m[1], m11 = m[5], m12 = m[9];
+  const m20 = m[2], m21 = m[6], m22 = m[10];
+  const tx = shape.x;
+  const ty = (shape.elevation ?? 0) + centerY;
+  const tz = shape.z;
+  const mirrorX = mirrorSign(shape.mirrorX);
+  const mirrorY = mirrorSign(shape.mirrorY);
+  const mirrorZ = mirrorSign(shape.mirrorZ);
+
+  const emitLocal = (lx: number, ly: number, lz: number) => {
+    const px = lx * mirrorX;
+    const py = (ly - centerY) * mirrorY;
+    const pz = lz * mirrorZ;
+    visit(
+      m00 * px + m01 * py + m02 * pz + tx,
+      m10 * px + m11 * py + m12 * pz + ty,
+      m20 * px + m21 * py + m22 * pz + tz,
+    );
+  };
+
+  const width = shapeWidth(shape);
+  const depth = shapeDepth(shape);
+  const height = shape.height;
+
+  // Exact analytical vertex generators for common primitives (matching rawGeometryForShape float32 vertices):
+  if (!shapeFlare(shape)) {
+    if (shape.kind === "box" && !(shape.radius && shape.radius > 0) && shapeCornerReliefDiameter(shape) <= 0 && !shapeBoxFrame(shape)) {
+      const hx = Math.fround(width / 2);
+      const hz = Math.fround(depth / 2);
+      const topY = Math.fround(height);
+      emitLocal(-hx, 0, -hz);
+      emitLocal(hx, 0, -hz);
+      emitLocal(hx, 0, hz);
+      emitLocal(-hx, 0, hz);
+      emitLocal(-hx, topY, -hz);
+      emitLocal(hx, topY, -hz);
+      emitLocal(hx, topY, hz);
+      emitLocal(-hx, topY, hz);
+      return true;
+    }
+    if (
+      ((shape.kind === "cylinder" || shape.kind === "ellipse") && shapeCylinderSlice(shape) === undefined && shapeDrillPointLength(shape) <= 0)
+      || (shape.kind === "polygon" && !(shape.cornerFillet && shape.cornerFillet > 0))
+    ) {
+      const safeWidth = Math.max(0.001, Number.isFinite(width) ? width : 10);
+      const safeHeight = Math.max(0.001, Number.isFinite(height) ? height : 10);
+      const safeDepth = Math.max(0.001, Number.isFinite(depth) ? depth : 10);
+      const rawSides = shape.kind === "polygon" ? (shape.sides ?? 6) : roundSideCount(shape.sides, width, depth);
+      const count = Math.max(3, Math.round(Number.isFinite(rawSides) ? rawSides : 6));
+      const angleOffset = shape.kind === "polygon" ? polygonFlatAngle(shape.sides, shape.polygonFlat) : 0;
+      const fit = regularPolygonFootprintScale(safeWidth, safeDepth, count, angleOffset);
+      const halfH = safeHeight / 2;
+      const botY = Math.fround(Math.fround(-halfH) + halfH);
+      const topY = Math.fround(Math.fround(halfH) + halfH);
+      const shiftY = Math.abs(botY) > 0.000001 ? -botY : 0;
+      const y0 = shiftY === 0 ? botY : Math.fround(botY + shiftY);
+      const y1 = shiftY === 0 ? topY : Math.fround(topY + shiftY);
+      const step = (Math.PI * 2) / count;
+      for (let i = 0; i < count; i += 1) {
+        const theta = i * step + angleOffset;
+        const lx = Math.fround(Math.fround(Math.fround(Math.sin(theta)) * fit.x) + fit.offsetX);
+        const lz = Math.fround(Math.fround(Math.fround(Math.cos(theta)) * fit.z) + fit.offsetZ);
+        emitLocal(lx, y0, lz);
+        emitLocal(lx, y1, lz);
+      }
+      return true;
+    }
+    if (shape.kind === "cone" && height > 0) {
+      const baseRadius = shape.baseRadius ?? width / 2;
+      const topRadius = shape.topRadius ?? 0;
+      const zScale = depth / Math.max(0.001, width);
+      const count = Math.max(3, Math.round(roundSideCount(shape.sides, width, depth)));
+      const halfH = height / 2;
+      const botY = Math.fround(-halfH);
+      const topY = Math.fround(halfH);
+      const shiftY = Math.abs(botY) > 0.000001 ? -botY : 0;
+      const y0 = shiftY === 0 ? botY : Math.fround(botY + shiftY);
+      const y1 = shiftY === 0 ? topY : Math.fround(topY + shiftY);
+      const step = (Math.PI * 2) / count;
+      for (let i = 0; i < count; i += 1) {
+        const theta = i * step;
+        const s = Math.sin(theta);
+        const c = Math.cos(theta);
+        emitLocal(Math.fround(baseRadius * s), y0, Math.fround(Math.fround(baseRadius * c) * zScale));
+        emitLocal(Math.fround(topRadius * s), y1, Math.fround(Math.fround(topRadius * c) * zScale));
+      }
+      return true;
+    }
+    if ((shape.kind === "tube" || shape.kind === "ring") && !tubeUsesProfiledGeometry(shape)) {
+      const safeHeight = Math.max(0.001, Number.isFinite(height) ? height : 0.001);
+      const outerX = Math.max(0.02, (Number.isFinite(width) ? width : 0.04) / 2);
+      const outerZ = Math.max(0.02, (Number.isFinite(depth) ? depth : 0.04) / 2);
+      const count = Math.max(12, Math.round(roundSideCount(shape.sides, width, depth)));
+      const topY = Math.fround(safeHeight);
+      const step = (Math.PI * 2) / count;
+      for (let i = 0; i < count; i += 1) {
+        const angle = i * step;
+        const lx = Math.fround(Math.cos(angle) * outerX);
+        const lz = Math.fround(Math.sin(angle) * outerZ);
+        emitLocal(lx, 0, lz);
+        emitLocal(lx, topY, lz);
+      }
+      return true;
+    }
+    if (shape.kind === "corrugatedSheet") {
+      const safeDepth = Math.max(0.01, Number.isFinite(depth) ? depth : 60);
+      const halfD = safeDepth / 2;
+      const loop = corrugatedLoop({ ...shape, width, height });
+      if (loop.length === 0) return true;
+      let minY = Number.POSITIVE_INFINITY;
+      for (let i = 0; i < loop.length; i += 1) {
+        const y = Math.fround(loop[i].y);
+        if (y < minY) minY = y;
+      }
+      const shiftY = Number.isFinite(minY) && Math.abs(minY) > 0.000001 ? -minY : 0;
+      const zFront = Math.fround(halfD);
+      const zBack = Math.fround(-halfD);
+      for (let i = 0; i < loop.length; i += 1) {
+        const p = loop[i];
+        const lx = Math.fround(p.x);
+        const rawY = Math.fround(p.y);
+        const ly = shiftY === 0 ? rawY : Math.fround(rawY + shiftY);
+        emitLocal(lx, ly, zFront);
+        emitLocal(lx, ly, zBack);
+      }
+      return true;
+    }
+    if (shape.kind === "profileBar") {
+      const safeDepth = Math.max(0.01, Number.isFinite(depth) ? depth : 60);
+      const halfD = safeDepth / 2;
+      const loops = profileBarLoops({ ...shape, width, height });
+      const outer = loops[0];
+      if (!outer || outer.length === 0) return true;
+      let minY = Number.POSITIVE_INFINITY;
+      for (let i = 0; i < outer.length; i += 1) {
+        const y = Math.fround(outer[i].y);
+        if (y < minY) minY = y;
+      }
+      const shiftY = !shape.hole && Number.isFinite(minY) && Math.abs(minY) > 0.000001 ? -minY : 0;
+      const zFront = Math.fround(halfD);
+      const zBack = Math.fround(-halfD);
+      for (let i = 0; i < outer.length; i += 1) {
+        const p = outer[i];
+        const lx = Math.fround(p.x);
+        const rawY = Math.fround(p.y);
+        const ly = shiftY === 0 ? rawY : Math.fround(rawY + shiftY);
+        emitLocal(lx, ly, zFront);
+        emitLocal(lx, ly, zBack);
+      }
+      return true;
+    }
+    if (shape.kind === "shapedCylinder") {
+      const plan = shapedCylinderPlan({ width, depth, height }, shape);
+      if (plan.top === 0 && plan.bottom === 0 && plan.topRim === 0 && plan.bottomRim === 0) {
+        const y0 = Math.fround(plan.foot);
+        const y1 = Math.fround(plan.edge);
+        const shiftY = Math.abs(y0) > 0.000001 ? -y0 : 0;
+        const botY = shiftY === 0 ? y0 : Math.fround(y0 + shiftY);
+        const topY = shiftY === 0 ? y1 : Math.fround(y1 + shiftY);
+        for (let i = 0; i < plan.outer.length; i += 1) {
+          const p = plan.outer[i];
+          const lx = Math.fround(p.x);
+          const lz = Math.fround(p.z);
+          emitLocal(lx, botY, lz);
+          emitLocal(lx, topY, lz);
+        }
+        return true;
+      }
+    }
+  }
+
+  // If the unplaced mesh is already cached, iterate its vertices directly without cloning faces or rebuilding geometry.
+  const cached = cachedUnplacedMesh(shape);
+  if (cached) {
+    const verts = cached.vertices;
+    for (let i = 0; i < verts.length; i += 1) {
+      const v = verts[i];
+      emitLocal(v[0], v[1], v[2]);
+    }
+    return true;
+  }
+
+  const geometry = measuringForView()
+    ? drawnWithManifold(() => bodyKey(shape), () => rawGeometryForShape(shape))
+    : madeWhole(() => rawGeometryForShape(shape));
+  if (!geometry) return false;
+  try {
+    const position = geometry.getAttribute("position");
+    if (!position || position.count === 0) return true;
+    const index = geometry.index;
+    const keepsHeight = Boolean(geometry.userData.keepsItsHeight);
+    const isFloat32 = position.array instanceof Float32Array;
+    if (index) {
+      const seen = new Uint8Array(position.count);
+      const idx = index.array;
+      let minY = Number.POSITIVE_INFINITY;
+      for (let i = 0; i < idx.length; i += 1) {
+        const v = idx[i];
+        if (seen[v]) continue;
+        seen[v] = 1;
+        const y = position.getY(v);
+        if (y < minY) minY = y;
+      }
+      const shiftY = !keepsHeight && Number.isFinite(minY) && Math.abs(minY) > 0.000001 ? -minY : 0;
+      for (let v = 0; v < position.count; v += 1) {
+        if (!seen[v]) continue;
+        const y = position.getY(v);
+        emitLocal(
+          position.getX(v),
+          shiftY === 0 ? y : isFloat32 ? Math.fround(y + shiftY) : y + shiftY,
+          position.getZ(v),
+        );
+      }
+    } else {
+      let minY = Number.POSITIVE_INFINITY;
+      for (let i = 0; i < position.count; i += 1) {
+        const y = position.getY(i);
+        if (y < minY) minY = y;
+      }
+      const shiftY = !keepsHeight && Number.isFinite(minY) && Math.abs(minY) > 0.000001 ? -minY : 0;
+      for (let i = 0; i < position.count; i += 1) {
+        const y = position.getY(i);
+        emitLocal(
+          position.getX(i),
+          shiftY === 0 ? y : isFloat32 ? Math.fround(y + shiftY) : y + shiftY,
+          position.getZ(i),
+        );
+      }
+    }
+    return true;
+  } finally {
+    geometry.dispose();
+  }
 }
 
 /** What a body's mesh is made of, by content, for manifoldGaveUpOn; kept per object, as it is asked for at every measure. */

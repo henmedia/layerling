@@ -34,7 +34,8 @@ import { tapeLengthMover, type TapeLengthMover, type TapeLengthRefusal } from "@
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
 import { unselectedShapePivots } from "@/lib/rotationPivot";
-import { framingMeshForShape } from "@/lib/editorMeshCore";
+import { framingMeshForShape, visitFramingShapeVertices } from "@/lib/editorMeshCore";
+import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { madeToKeep, manifoldFaults, manifoldRevision, measuredForView } from "@/lib/manifoldHandle";
@@ -3240,16 +3241,61 @@ export function projectShapesExtent(
   return { min, max };
 }
 
-type MeasuredReach = { shape: WorkplaneShape; key: string; min: THREE.Vector3; max: THREE.Vector3 };
+type MeasuredReach = { shape: WorkplaneShape; key: string; bucketKey: string; min: THREE.Vector3; max: THREE.Vector3 };
 /** The mesh's reach from the body's middle, kept with the body as long as it does not change: the overlays ask in every frame. */
 const measuredReachOf = new WeakMap<WorkplaneShape, Map<string, MeasuredReach>>();
 const MAX_REACHES_PER_BODY = 16;
-/** Those measured last, newest last: a body that was only moved is a new one and takes its reach from here. */
-const measuredReaches: MeasuredReach[] = [];
-const MAX_MEASURED_REACHES = 256;
-registerSessionCacheCleanup(() => {
-  measuredReaches.length = 0;
-});
+/** Bucketed O(1) LRU of recently measured reaches: a moved body is a new object and reuses its reach without O(N) scans or thrashing above 256 bodies. */
+const measuredReachBuckets = new Map<string, MeasuredReach[]>();
+const measuredReachLru = new Set<MeasuredReach>();
+const MAX_MEASURED_REACHES = 1024;
+
+function clearMeasuredReaches() {
+  measuredReachBuckets.clear();
+  measuredReachLru.clear();
+}
+
+function measuredReachBucketKey(key: string, shape: WorkplaneShape) {
+  return `${key}|${shape.kind}|${shape.width ?? ""}|${shape.depth ?? ""}|${shape.height}|${shape.size}|${shape.rotation ?? 0}|${shape.rotationX ?? 0}|${shape.rotationZ ?? 0}|${shape.mirrorX ? 1 : 0}${shape.mirrorY ? 1 : 0}${shape.mirrorZ ? 1 : 0}`;
+}
+
+function findMeasuredReach(bucketKey: string, shape: WorkplaneShape): MeasuredReach | undefined {
+  const bucket = measuredReachBuckets.get(bucketKey);
+  if (!bucket) return undefined;
+  for (let i = 0; i < bucket.length; i += 1) {
+    const entry = bucket[i];
+    if (sameShapeApartFromPosition(entry.shape, shape)) {
+      measuredReachLru.delete(entry);
+      measuredReachLru.add(entry);
+      return entry;
+    }
+  }
+  return undefined;
+}
+
+function rememberMeasuredReach(entry: MeasuredReach) {
+  let bucket = measuredReachBuckets.get(entry.bucketKey);
+  if (!bucket) {
+    bucket = [];
+    measuredReachBuckets.set(entry.bucketKey, bucket);
+  }
+  bucket.push(entry);
+  measuredReachLru.add(entry);
+  if (measuredReachLru.size > MAX_MEASURED_REACHES) {
+    const oldest = measuredReachLru.values().next().value;
+    if (oldest) {
+      measuredReachLru.delete(oldest);
+      const oldBucket = measuredReachBuckets.get(oldest.bucketKey);
+      if (oldBucket) {
+        const idx = oldBucket.indexOf(oldest);
+        if (idx >= 0) oldBucket.splice(idx, 1);
+        if (oldBucket.length === 0) measuredReachBuckets.delete(oldest.bucketKey);
+      }
+    }
+  }
+}
+
+registerSessionCacheCleanup(clearMeasuredReaches);
 
 /** Whether each of these axes runs along one of the body's own: turned by quarter turns against them, or not at all. */
 function standsAlongAxes(shape: WorkplaneShape, axes: readonly THREE.Vector3[]) {
@@ -3291,37 +3337,100 @@ const FILLS_HEIGHT_MM = 0.001;
  * A body whose mesh does not fill its box goes by the box turned as well, so that nothing jumps at the first tenth of a degree.
  * `toKeep`: for what is stored by it, which fails where the kernel breaks instead of going by a stand-in (measuredForView).
  */
+const measuredBackMatrix = new THREE.Matrix4();
+
 export function measuredShapeExtent(shape: WorkplaneShape, xAxis: THREE.Vector3, yAxis: THREE.Vector3, zAxis: THREE.Vector3, origin: THREE.Vector3, toKeep = false): { min: THREE.Vector3; max: THREE.Vector3 } {
   if (shape.importedMesh?.positions.length || shape.cylinderWrap || isNonSolidShape(shape) || measuresByBox(shape)) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
   // Leaning, twisted or sloped, and as a slice, a sector or a star, a body does not reach its box even standing straight.
   const fillsBox = !shapeHasExtrudeDeform(shape) && !shapeHasAlongDeform(shape) && !deformsAboutOrigin(shape);
   if (fillsBox && standsAlongAxes(shape, [xAxis, yAxis, zAxis])) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
+  // A plain undeformed box's mesh is its exact 8 box corners at every angle.
+  if (fillsBox && shape.kind === "box" && !(shape.radius && shape.radius > 0) && !shapeBoxFrame(shape) && !shapeHasTaper(shape)) {
+    return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
+  }
   // A text's mesh changes when its font arrives, contracted Braille when its tables do, others when the kernel does, with no new shape.
-  const key = [...xAxis.toArray(), ...yAxis.toArray(), ...zAxis.toArray(), manifoldRevision(), fontChangeCount(), isLiblouisLoaded(), toKeep || manifoldFaults() === 0].join(":");
+  const key = `${xAxis.x}:${xAxis.y}:${xAxis.z}:${yAxis.x}:${yAxis.y}:${yAxis.z}:${zAxis.x}:${zAxis.y}:${zAxis.z}:${manifoldRevision()}:${fontChangeCount()}:${isLiblouisLoaded()}:${toKeep || manifoldFaults() === 0}`;
   const center = shapeCenter(shape);
   let own = measuredReachOf.get(shape);
-  let known = own?.get(key) ?? measuredReaches.find((entry) => entry.key === key && sameShapeApartFromPosition(entry.shape, shape));
+  const bucketKey = measuredReachBucketKey(key, shape);
+  let known = own?.get(key) ?? findMeasuredReach(bucketKey, shape);
   if (!known) {
-    const mesh = measuringMesh(shape, toKeep);
-    if (!mesh) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
-    const min = new THREE.Vector3(Infinity, Infinity, Infinity);
-    const max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
-    const reach = new THREE.Vector3();
+    let minX = Infinity, minY = Infinity, minZ = Infinity;
+    let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+    let ownMinX = Infinity, ownMinY = Infinity, ownMinZ = Infinity;
+    let ownMaxX = -Infinity, ownMaxY = -Infinity, ownMaxZ = -Infinity;
+    const cx = center.x, cy = center.y, cz = center.z;
+    const xx = xAxis.x, xy = xAxis.y, xz = xAxis.z;
+    const yx = yAxis.x, yy = yAxis.y, yz = yAxis.z;
+    const zx = zAxis.x, zy = zAxis.y, zz = zAxis.z;
+    const sameAxis = xAxis === yAxis && yAxis === zAxis;
     const back = quaternionForShape(shape).invert();
-    const ownSides = new THREE.Box3();
-    for (const [x, y, z] of mesh.vertices) {
-      const [dx, dy, dz] = [x - center.x, y - center.y, z - center.z];
-      reach.set(dx * xAxis.x + dy * xAxis.y + dz * xAxis.z, dx * yAxis.x + dy * yAxis.y + dz * yAxis.z, dx * zAxis.x + dy * zAxis.y + dz * zAxis.z);
-      min.min(reach);
-      max.max(reach);
-      ownSides.expandByPoint(reach.set(dx, dy, dz).applyQuaternion(back));
+    measuredBackMatrix.makeRotationFromQuaternion(back);
+    const b = measuredBackMatrix.elements;
+    const b00 = b[0], b01 = b[4], b02 = b[8];
+    const b10 = b[1], b11 = b[5], b12 = b[9];
+    const b20 = b[2], b21 = b[6], b22 = b[10];
+    const visitPoint = (x: number, y: number, z: number) => {
+      const dx = x - cx;
+      const dy = y - cy;
+      const dz = z - cz;
+      if (sameAxis) {
+        const along = dx * xx + dy * xy + dz * xz;
+        if (along < minX) minX = along;
+        if (along > maxX) maxX = along;
+      } else {
+        const px = dx * xx + dy * xy + dz * xz;
+        const py = dx * yx + dy * yy + dz * yz;
+        const pz = dx * zx + dy * zy + dz * zz;
+        if (px < minX) minX = px;
+        if (px > maxX) maxX = px;
+        if (py < minY) minY = py;
+        if (py > maxY) maxY = py;
+        if (pz < minZ) minZ = pz;
+        if (pz > maxZ) maxZ = pz;
+      }
+      if (fillsBox) {
+        const ox = b00 * dx + b01 * dy + b02 * dz;
+        const oy = b10 * dx + b11 * dy + b12 * dz;
+        const oz = b20 * dx + b21 * dy + b22 * dz;
+        if (ox < ownMinX) ownMinX = ox;
+        if (ox > ownMaxX) ownMaxX = ox;
+        if (oy < ownMinY) ownMinY = oy;
+        if (oy > ownMaxY) ownMaxY = oy;
+        if (oz < ownMinZ) ownMinZ = oz;
+        if (oz > ownMaxZ) ownMaxZ = oz;
+      }
+    };
+    let visited = false;
+    try {
+      visited = toKeep
+        ? madeToKeep(() => visitFramingShapeVertices(shape, visitPoint))
+        : measuredForView(() => visitFramingShapeVertices(shape, visitPoint));
+    } catch (error) {
+      if (toKeep && isKernelMemoryFault(error)) throw error;
+      return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
     }
+    if (!visited) {
+      const mesh = measuringMesh(shape, toKeep);
+      if (!mesh) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
+      const verts = mesh.vertices;
+      for (let i = 0; i < verts.length; i += 1) {
+        const v = verts[i];
+        visitPoint(v[0], v[1], v[2]);
+      }
+    }
+    if (sameAxis) {
+      minY = minZ = minX;
+      maxY = maxZ = maxX;
+    }
+    const min = new THREE.Vector3(minX, minY, minZ);
+    const max = new THREE.Vector3(maxX, maxY, maxZ);
     // The box with a taper's wider end, as projectShapeExtent takes it.
     const { x: halfWidth, y: halfHeight, z: halfDepth } = shapeLocalExtents(shape);
     const ends = (low: number, high: number, half: number, slack: number) => Math.abs(low + half) <= slack && Math.abs(high - half) <= slack;
-    if (fillsBox && !(ends(ownSides.min.x, ownSides.max.x, halfWidth, FILLS_SIDES_MM)
-      && ends(ownSides.min.y, ownSides.max.y, halfHeight, FILLS_HEIGHT_MM)
-      && ends(ownSides.min.z, ownSides.max.z, halfDepth, FILLS_SIDES_MM))) {
+    if (fillsBox && !(ends(ownMinX, ownMaxX, halfWidth, FILLS_SIDES_MM)
+      && ends(ownMinY, ownMaxY, halfHeight, FILLS_HEIGHT_MM)
+      && ends(ownMinZ, ownMaxZ, halfDepth, FILLS_SIDES_MM))) {
       const box = projectShapeExtent(shape, xAxis, yAxis, zAxis, center);
       min.copy(box.min);
       max.copy(box.max);
@@ -3335,10 +3444,11 @@ export function measuredShapeExtent(shape: WorkplaneShape, xAxis: THREE.Vector3,
         max[name] = sides.max[name];
       });
     }
-    if (![...min.toArray(), ...max.toArray()].every(Number.isFinite)) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
-    known = { shape: shapeForProjectionBoundsCache(shape), key, min, max };
-    measuredReaches.push(known);
-    if (measuredReaches.length > MAX_MEASURED_REACHES) measuredReaches.shift();
+    if (!(Number.isFinite(min.x) && Number.isFinite(min.y) && Number.isFinite(min.z) && Number.isFinite(max.x) && Number.isFinite(max.y) && Number.isFinite(max.z))) {
+      return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
+    }
+    known = { shape: shapeForProjectionBoundsCache(shape), key, bucketKey, min, max };
+    rememberMeasuredReach(known);
   }
   if (!own) measuredReachOf.set(shape, (own = new Map()));
   if (!own.has(key)) {
@@ -3550,7 +3660,7 @@ export function pruneUnusedSharedViewportResources() {
     materials += 1;
   }
   unusedSharedVerticesBound = 0;
-  measuredReaches.length = 0;
+  clearMeasuredReaches();
   return { geometries, materials };
 }
 

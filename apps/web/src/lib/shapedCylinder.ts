@@ -291,15 +291,30 @@ const inward = (p: { dx: number; dz: number }) => {
 
 /** The largest ball that touches the curve at any one point without reaching over it elsewhere; `side` -1 for the far side. */
 function ballRoom(points: ReadonlyArray<{ x: number; z: number; dx: number; dz: number }>, side: 1 | -1) {
+  const n = points.length;
+  const xs = new Float64Array(n);
+  const zs = new Float64Array(n);
+  for (let i = 0; i < n; i += 1) {
+    xs[i] = points[i].x;
+    zs[i] = points[i].z;
+  }
   let room = Infinity;
-  for (let i = 0; i < points.length; i += 1) {
-    const n = inward(points[i]);
-    for (let j = 0; j < points.length; j += 1) {
-      const x = points[j].x - points[i].x;
-      const z = points[j].z - points[i].z;
-      const into = side * (n.x * x + n.z * z);
+  for (let i = 0; i < n; i += 1) {
+    const p = points[i];
+    const len = Math.hypot(p.dx, p.dz) || 1;
+    const nx = (side * -p.dz) / len;
+    const nz = (side * p.dx) / len;
+    const ix = xs[i];
+    const iz = zs[i];
+    for (let j = 0; j < n; j += 1) {
+      const x = xs[j] - ix;
+      const z = zs[j] - iz;
+      const into = nx * x + nz * z;
       const square = x * x + z * z;
-      if (square > 1e-12 && into > square * 1e-9) room = Math.min(room, square / (2 * into));
+      if (square > 1e-12 && into > square * 1e-9) {
+        const radius = square / (2 * into);
+        if (radius < room) room = radius;
+      }
     }
   }
   return room;
@@ -323,7 +338,36 @@ function remember<Value>(limit: number) {
 }
 
 
-const outlines = remember<ShapedOutline>(32);
+const unitOutlines = remember<ShapedOutline>(64);
+
+/** buildOutline is homogeneous of degree 1 in (width, depth); reuse a unit-width outline across uniform resizes. */
+function outlineFor(width: number, depth: number, side: number, widest: number, fullness: number): ShapedOutline {
+  const aspect = Math.round((depth / width) * 1e9) / 1e9;
+  const unit = unitOutlines([aspect, side, widest, fullness].join("|"), () => buildOutline(1, aspect, side, widest, fullness));
+  if (width === 1 && depth === aspect) return unit;
+  const scaleX = width;
+  // Re-evaluate only if aspect rounding changed depth noticeably; exact width scaling matches buildOutline to machine precision.
+  if (Math.abs(aspect * width - depth) > 1e-9 * Math.max(1, depth)) {
+    return buildOutline(width, depth, side, widest, fullness);
+  }
+  return {
+    centre: { x: unit.centre.x * scaleX, z: unit.centre.z * scaleX },
+    at: (t: number) => {
+      const p = unit.at(t);
+      return {
+        x: p.x * scaleX,
+        z: p.z * scaleX,
+        dx: p.dx * scaleX,
+        dz: p.dz * scaleX,
+        ddx: p.ddx * scaleX,
+        ddz: p.ddz * scaleX,
+      };
+    },
+    reach: unit.reach * scaleX,
+    towards: unit.towards,
+    corners: unit.corners,
+  };
+}
 
 /* ---- the plan ---- */
 
@@ -498,8 +542,12 @@ const STEP_GROWTH = 0.4;
 
 const ROUND_SLOTS = 48;
 
+const outlineSpansCache = new WeakMap<ShapedOutline, { marks: number[]; spans: Array<Array<{ speed: number; bend: number; step: number }>> }>();
+
 /** Speed and bend sampled along each span of the half-outline, shared by `roundAbout` and the triangle budget. */
 function outlineSpans(outline: ShapedOutline) {
+  const cached = outlineSpansCache.get(outline);
+  if (cached) return cached;
   const marks = outline.corners.filter((t) => t <= TABLE / 2 + 1e-9);
   const spans = marks.slice(1).map((to, i) => {
     const from = marks[i];
@@ -511,7 +559,9 @@ function outlineSpans(outline: ShapedOutline) {
       return { speed, bend, step };
     });
   });
-  return { marks, spans };
+  const result = { marks, spans };
+  outlineSpansCache.set(outline, result);
+  return result;
 }
 
 /** Uncapped upper bound on `roundAbout`'s vertex count for `chord`, smooth even past the 64-step cap on 400-500 mm bodies. */
@@ -575,7 +625,7 @@ type Asked = { width: number; depth: number; top: number; bottom: number; topRim
 
 /** The body for a wall of any height: `at(edge)` says how far the faces reach over and under it. */
 function bodyOf({ width, depth, topRim, bottomRim, side, widest, fullness, ...asked }: Asked) {
-  const outline = outlines([width, depth, side, widest, fullness].join("|"), () => buildOutline(width, depth, side, widest, fullness));
+  const outline = outlineFor(width, depth, side, widest, fullness);
   const fine = chordOf(width, depth);
   // The mesh's own corners: the box is exactly as large as what is drawn.
   const spotTs = roundAbout(outline, width + depth, fine);
@@ -643,16 +693,24 @@ function bodyOf({ width, depth, topRim, bottomRim, side, widest, fullness, ...as
   const meshTs = chords.around > fine ? roundAbout(outline, width + depth, chords.around) : spotTs;
   const halfMeshTs = meshTs.slice(0, meshTs.length / 2 + 1);
   const defaultMesh = chords.around > fine ? holds(meshTs.map((t) => outline.at(t))) : base;
-  const woven = holds(roundAbout(outline, width + depth, fine * wovenChord(side), true).map((t) => outline.at(t)));
-  // Sample the symmetric half-outline every 2 deg + corners (95 pts) so straight clearance and box height never miss flat-side peaks or drift with coarsening.
-  const sampledTs = [
-    ...Array.from({ length: TABLE / 4 + 1 }, (_, i) => i * 2),
-    ...outline.corners.filter((t) => t <= TABLE / 2 + 1e-9),
-  ];
-  const sampled = holds(sampledTs.map((t) => outline.at(t)));
-  const places = sampled.opening ? [...sampled.outer, ...sampled.opening] : sampled.outer;
-  const placeTs = sampled.opening ? [...sampledTs, ...sampledTs] : sampledTs;
-  const placeOpening = sampled.opening ? [...sampledTs.map(() => false), ...sampledTs.map(() => true)] : sampledTs.map(() => false);
+  let cachedWoven: { outer: Foothold[]; opening: Foothold[] | null } | null = null;
+  const getWoven = () => (cachedWoven ??= holds(roundAbout(outline, width + depth, fine * wovenChord(side), true).map((t) => outline.at(t))));
+  // Sample the symmetric half-outline every 2 deg + corners (95 pts) lazily: only needed when bulges or rims are non-zero.
+  let cachedSampled: { places: Foothold[]; placeTs: number[]; placeOpening: boolean[] } | null = null;
+  const getSampled = () => {
+    if (cachedSampled) return cachedSampled;
+    const sampledTs = [
+      ...Array.from({ length: TABLE / 4 + 1 }, (_, i) => i * 2),
+      ...outline.corners.filter((t) => t <= TABLE / 2 + 1e-9),
+    ];
+    const sampled = holds(sampledTs.map((t) => outline.at(t)));
+    cachedSampled = {
+      places: sampled.opening ? [...sampled.outer, ...sampled.opening] : sampled.outer,
+      placeTs: sampled.opening ? [...sampledTs, ...sampledTs] : sampledTs,
+      placeOpening: sampled.opening ? [...sampledTs.map(() => false), ...sampledTs.map(() => true)] : sampledTs.map(() => false),
+    };
+    return cachedSampled;
+  };
   /** Whether a dished face keeps its order with a rim of `r`: seen from above none of the strips the mesh lays over it, from the touching balls to the middle or to the opening, folds over. */
   const ordered = (face: Face, r: number) => {
     const from = base.outer.map((p) => rimArc(face, p, p.into, r));
@@ -681,6 +739,9 @@ function bodyOf({ width, depth, topRim, bottomRim, side, widest, fullness, ...as
     return low;
   };
   const at = (edge: number, flatter = 1) => {
+    if (asked.top === 0 && asked.bottom === 0 && topRim === 0 && bottomRim === 0) {
+      return { top: 0, bottom: 0, topRim: 0, bottomRim: 0, up: 0, down: 0, topAt: null as number | null, bottomAt: null as number | null, edge };
+    }
     // A face that dishes in keeps a floor over the other one.
     const [wantTop, wantBottom] = [asked.top, asked.bottom].map((bulge) => clamp(bulge, -steepest, steepest) * flatter);
     const floor = Math.min(MIN_THICKNESS, edge * 0.5);
@@ -689,6 +750,7 @@ function bodyOf({ width, depth, topRim, bottomRim, side, widest, fullness, ...as
     const share = dish > space ? space / dish : 1;
     const top = wantTop < 0 ? wantTop * share : wantTop;
     const bottom = wantBottom < 0 ? wantBottom * share : wantBottom;
+    const { places, placeTs, placeOpening } = getSampled();
     const faces = [{ bulge: top, outline }, { bulge: bottom, outline }];
     const full = [rimFor(faces[0], Math.min(topRim, ball, under(top))), rimFor(faces[1], Math.min(bottomRim, ball, under(bottom)))];
     const arcs = (rims: number[]) => places.map((p) => faces.map((face, i) => rimArc(face, p, p.into, rims[i])));
@@ -772,7 +834,7 @@ function bodyOf({ width, depth, topRim, bottomRim, side, widest, fullness, ...as
     const full = [...ts, ...ts.slice(1, -1).reverse().map((t) => TABLE - t)];
     return holds(full.map((t) => outline.at(t)));
   };
-  return { at, meshAt, outline, woven, chord: chords.across, wall, limits: { ball, bulge: steepest, wall: wallLimit, dish: (edge: number) => Math.max(0, (edge - Math.min(MIN_THICKNESS, edge * 0.5)) / deep) } };
+  return { at, meshAt, outline, get woven() { return getWoven(); }, chord: chords.across, wall, limits: { ball, bulge: steepest, wall: wallLimit, dish: (edge: number) => Math.max(0, (edge - Math.min(MIN_THICKNESS, edge * 0.5)) / deep) } };
 }
 
 /** Where a rising `value` passes 0 between `low`, below it, and `high`: secant steps kept inside the two, a stale end counted for half. */
@@ -855,7 +917,9 @@ function buildPlan(asked: Asked, height: number): ShapedCylinderPlan {
   const { outer, opening } = body.meshAt([made.topAt, made.bottomAt]);
   const wallHeight = edge + Math.min(0, made.up) + Math.min(0, made.down);
   return {
-    width: asked.width, depth: asked.depth, height, outline: body.outline, outer, opening, woven: body.woven, chord: body.chord,
+    width: asked.width, depth: asked.depth, height, outline: body.outline, outer, opening,
+    get woven() { return body.woven; },
+    chord: body.chord,
     round: asked.side === 100 && asked.widest === 50 && asked.fullness === 0,
     top: made.top, bottom: made.bottom, topRim: made.topRim, bottomRim: made.bottomRim,
     foot: made.down, edge: made.down + edge,
