@@ -1013,13 +1013,13 @@ export function toolCardText(text, { name = "", fromName = false, after = "", mo
     if (!needed && textRoom(longer) > TOOL_CARD_LENGTH) break;
     card = longer;
   }
-  const limit = long && card.indexOf(name) > TOOL_CARD_LENGTH / 3 ? TOOL_CARD_LENGTH_LONG : TOOL_CARD_LENGTH;
+  const limit = long && name && textRoom(card.slice(0, Math.max(card.indexOf(name), 0))) > TOOL_CARD_LENGTH / 3 ? TOOL_CARD_LENGTH_LONG : TOOL_CARD_LENGTH;
   if (textRoom(card) <= limit + TOOL_CARD_SLACK) return card;
   let end = card.length;
   while (textRoom(card.slice(0, end)) > limit) end -= 1;
   // "... as an exact CAD body: a bore becomes ...": the words before the colon are a sentence of their own.
   const colon = Math.max(card.lastIndexOf(": ", end), card.lastIndexOf("\uff1a", end));
-  if (colon > end / 2) return `${card.slice(0, colon).trimEnd()}${/[\u3000-\u9fff]/.test(card) ? "\u3002" : "."}`;
+  if (colon > end / 2) return `${card.slice(0, colon).trimEnd()}${/[\u3000-\u9fff]/.test(card) ? "\u3002" : /[\u0e00-\u0e7f]/.test(card) ? "" : "."}`;
   // Back to the end of a word, where the language has spaces between them.
   const words = card.slice(0, end).replace(/\s+\S*$/, "");
   return `${(words.length > end / 2 ? words : card.slice(0, end)).replace(/[\s,;:\u3001\uff0c-]+$/, "")} \u2026`;

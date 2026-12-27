@@ -306,7 +306,7 @@ Skissläget har sina egna färger: {{ui:workspace.sketchBackground}} för områd
 
 {{ui:workspace.showHoverHints}}: de små skyltar som visas när musen vilar på en knapp, ett handtag eller en pil. Avstängda uteblir de överallt; frågetecknen och kommandosökningen ([[Ctrl]]+[[K]]) förklarar fortfarande verktygen. När de är avstängda behåller {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} nedanför hjälptexterna i verktygsfältet, vyfältet och fönstren och tar bort dem bara över 3D-vyn och skissen.
 
-{{ui:workspace.showToolCards}}: Låt musen vila en sekund på ett verktyg i verktygsfältet, så berättar ett kort vad det gör, för många verktyg med en bild. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) visar samma text och bild vid ett klick, även på en surfplatta.
+{{ui:workspace.showToolCards}}: Låt musen vila en sekund på ett verktyg i verktygsfältet, så berättar ett kort vad det gör, för många verktyg med en bild. {{ui:interactiveHelp.title}} ([[Skift]]+[[F1]]) visar samma text och bild vid ett klick, även på en surfplatta.
 
 {{ui:workspace.viewCubeKeepsTurn}}: ett klick på Ovan eller Under på vykuben, eller tangenterna 5 och 6, tittar rakt ned eller upp och låter vyn vara vriden som den står, avrundad till närmaste kvarts varv. Tittade du på plattan från höger stannar högersidan nederst. Avstängt, som från början, ligger framsidan alltid nederst.
 

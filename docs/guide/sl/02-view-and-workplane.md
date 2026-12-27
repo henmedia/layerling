@@ -306,7 +306,7 @@ Skicirni pogled ima lastne barve: {{ui:workspace.sketchBackground}} za okno okol
 
 {{ui:workspace.showHoverHints}}: majhne oznake, ki se pojavijo, ko miška obstane na gumbu, ročaju ali puščici. Ko so izklopljene, jih ni nikjer; orodja še naprej razložijo vprašaji in iskanje ukazov ([[Ctrl]]+[[K]]). Ko so izklopljeni, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} pod njimi ohrani namige v orodni vrstici, vrstici pogleda in oknih ter jih odstrani samo nad 3D-pogledom in skico.
 
-{{ui:workspace.showToolCards}}: Pustite miško sekundo na orodju v orodni vrstici in kartica pove, kaj orodje naredi, pri številnih orodjih s sliko. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) pokaže isto besedilo in isto sliko ob kliku, tudi na tablici.
+{{ui:workspace.showToolCards}}: Pusti miško sekundo na orodju v orodni vrstici in kartica pove, kaj orodje naredi, pri številnih orodjih s sliko. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) pokaže isto besedilo in isto sliko ob kliku, tudi na tablici.
 
 {{ui:workspace.viewCubeKeepsTurn}}: klik na Zgoraj ali Spodaj na kocki pogleda ali tipki 5 in 6 pogleda naravnost navzdol ali navzgor in pusti pogled zasukan, kot stoji, zaokroženo na najbližjo četrtino obrata. Če si ploščo gledal z desne, ostane desna stran spodaj. Izklopljeno, kot na začetku, je sprednja stran vedno spodaj.
 

@@ -118,6 +118,8 @@ describe("audit gp22-08: guide pictures across all 27 languages", () => {
 
         for (let i = 0; i < myShots.length; i += 1) {
           expect(myShots[i].alt.trim().length, `${language}/${myFile} (${myShots[i].name}) non-empty alt`).toBeGreaterThan(0);
+          // A caption that is a tool's name alone is translated by the interface.
+          if (/^\{\{ui:[\w.-]+\}\}$/.test(myShots[i].alt.trim())) continue;
           expect(myShots[i].alt.trim(), `${language}/${myFile} (${myShots[i].name}) translated alt`).not.toBe(enShots[i].alt.trim());
         }
       }

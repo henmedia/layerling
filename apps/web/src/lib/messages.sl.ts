@@ -7644,7 +7644,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.hoverHintsOffOnWorkplaneOnly": "Izklopljeni samo na delovni ravnini",
   "workspace.hoverHintsOffOnWorkplaneOnlyHint": "Namigi izginejo samo nad 3D-pogledom in skico; orodna vrstica, vrstica pogleda in okna obdržijo svoje.",
   "workspace.showToolCards": "Kartice s pomočjo v orodni vrstici",
-  "workspace.showToolCardsHint": "Pustite miško sekundo na orodju v orodni vrstici in kartica pove, kaj orodje naredi, pri številnih orodjih s sliko. Izklopite, če vam zadošča ime.",
+  "workspace.showToolCardsHint": "Pusti miško sekundo na orodju v orodni vrstici in kartica pove, kaj orodje naredi, pri številnih orodjih s sliko. Izklopi, če ti zadošča ime.",
   "sketch.segmentActions": "Dejanja črte",
   "sketch.curveLine": "Ukrivi črto",
   "sketch.curveLineHint": "Ukrivi to ravno stranico v krivuljo; z vlečenjem obeh ročajev ji oblikuješ obliko ali pa drži Alt in neposredno povleci črto",
