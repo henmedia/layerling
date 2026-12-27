@@ -1,6 +1,6 @@
 "use client";
 
-import { FolderOpen, Maximize2, Minimize2, X } from "lucide-react";
+import { FolderOpen, Maximize2, Minimize2, RotateCcw, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
@@ -28,6 +28,7 @@ import { isPictureFile, PICTURE_FILE_ACCEPT, picturePixels } from "@/lib/picture
 import type { TracePoint } from "@/lib/pictureTrace";
 import type { RasterPixels } from "@/lib/rasterTrace";
 import {
+  boxOfRings,
   defaultToolSensitivity,
   MAX_DRAWING_WIDTH,
   MAX_TOOL_INSERT_CHAMFER,
@@ -36,6 +37,10 @@ import {
   MAX_TOOL_INSERT_FLOOR,
   MAX_TOOL_INSERT_GRIP,
   MAX_TOOL_INSERT_GRIPS,
+  MAX_TOOL_INSERT_LABEL_DEPTH,
+  MAX_TOOL_INSERT_LABEL_LENGTH,
+  MAX_TOOL_INSERT_LABEL_SIZE,
+  MAX_TOOL_INSERT_LABELS,
   MAX_TOOL_INSERT_POCKET_DEPTH,
   MAX_TOOL_INSERT_RIM,
   MAX_TOOL_INSERT_SIZE,
@@ -44,6 +49,8 @@ import {
   MIN_TOOL_INSERT_CLEARANCE,
   MIN_TOOL_INSERT_FLOOR,
   MIN_TOOL_INSERT_GRIP,
+  MIN_TOOL_INSERT_LABEL_DEPTH,
+  MIN_TOOL_INSERT_LABEL_SIZE,
   MIN_TOOL_INSERT_POCKET_DEPTH,
   MIN_TOOL_INSERT_RIM,
   MIN_TOOL_INSERT_SIZE,
@@ -54,7 +61,6 @@ import {
   TOOL_INSERT_DEFAULTS,
   TOOL_INSERT_GRIP_SHAPES,
   toolField,
-  toolInsertPlan,
   type PocketOutline,
   type PocketRing,
   type ToolField,
@@ -63,6 +69,7 @@ import {
   type ToolInsertSettings,
   type ToolPicture,
 } from "@/lib/toolInsert";
+import { labelOfPocket, labelPathData, loadToolInsertLabelFonts, numberedPockets, pocketSpot, toolInsertLayout, withPocketLabel } from "@/lib/toolInsertLabels";
 import { useLanguage } from "@/lib/useLanguage";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { localizedError } from "@/lib/userErrors";
@@ -165,7 +172,8 @@ function rememberChosen(key: string, chosen: Chosen) {
  * its corners can be dragged where it was not found well. The picture then shows the pockets as they will
  * be cut, with the room round each tool, the insert's edge, and the grip recesses: a click sets one, a
  * drag moves it, a click on it takes it out. Switched over, a click takes a pocket out where something was
- * taken for a tool that is none, and puts it back. The picture can be shown large over the editor, to set the
+ * taken for a tool that is none, and puts it back. Every pocket has a text field for its label, which is engraved beside
+ * it and dragged in the picture to move it (Discussion #3084). The picture can be shown large over the editor, to set the
  * recesses exactly. OK makes the insert on the plate.
  *
  * Opened again for an insert from its properties panel (`editing`, Discussion #2427), the window starts with the
@@ -214,6 +222,13 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
   const fieldRef = useRef<{ picture: ToolPicture; sensitivity: number; field: ToolField } | null>(null);
   // Past the recesses an insert opened again has, so a new one never takes the id of one already there.
   const gripCountRef = useRef(Math.max(0, ...(start?.record.settings.grips ?? []).map((grip) => Number(/^grip-(\d+)$/.exec(grip.id)?.[1] ?? 0))));
+  const labelCountRef = useRef(Math.max(0, ...(start?.record.settings.labels ?? []).map((label) => Number(/^label-(\d+)$/.exec(label.id)?.[1] ?? 0))));
+  // A label being dragged: which pocket's, how far the pointer lies from the label's middle, and the picture's frame as it
+  // was, so the tray growing with the label does not slide the picture away under the pointer.
+  const [labelDrag, setLabelDrag] = useState<{ ring: PocketRing; dx: number; dy: number; startX: number; startY: number; moved: boolean; frame: { left: number; top: number; width: number; height: number } } | null>(null);
+  // The pocket whose label is being typed, shown in the picture.
+  const [labelFocus, setLabelFocus] = useState<PocketRing | null>(null);
+  const [lettersLoaded, setLettersLoaded] = useState(0);
   // The sheet read out when the photo was chosen: the picture below takes it as it is for the same photo, corners
   // and paper, instead of reading the sheet out of the photo a second time.
   const chosenSheetRef = useRef<{ photo: RasterPixels; corners: PaperCorners; format: PaperFormat; width: number; height: number; picture: ToolPicture | null } | null>(null);
@@ -244,6 +259,28 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
   const pictureUrl = useMemo(() => (picture ? pixelsUrl(picture.pixels) : null), [picture]);
   const pictureSize = picture ? { width: picture.pixels.width / picture.pixelsPerMm, height: picture.pixels.height / picture.pixelsPerMm } : null;
 
+  // A label's spot is a place in the picture: at another scale it goes along with its pocket, so what was typed is not
+  // lost with the drawing's width or the sheet's size.
+  const labelScaleRef = useRef<{ source: Source; width: number; height: number } | null>(null);
+  const sizeX = pictureSize?.width;
+  const sizeY = pictureSize?.height;
+  useEffect(() => {
+    if (!source || !sizeX || !sizeY) return;
+    const before = labelScaleRef.current;
+    labelScaleRef.current = { source, width: sizeX, height: sizeY };
+    if (!before || before.source !== source || (before.width === sizeX && before.height === sizeY)) return;
+    setSettings((current) => (current.labels.length ? { ...current, labels: current.labels.map((label) => ({ ...label, x: (label.x * sizeX) / before.width, y: (label.y * sizeY) / before.height })) } : current));
+  }, [source, sizeX, sizeY]);
+  // Letters of a typeface that is fetched when it is first needed, such as Japanese: the labels are measured again with them.
+  const labelTexts = settings.labels.map((label) => label.text).join("\n");
+  useEffect(() => {
+    if (!labelTexts) return;
+    let wanted = true;
+    void loadToolInsertLabelFonts(settings.labels).then(() => { if (wanted) setLettersLoaded((count) => count + 1); }, () => undefined);
+    return () => { wanted = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the texts say which letters are needed
+  }, [labelTexts]);
+
   const outlineInputsRef = useRef<{ picture: ToolPicture; sensitivity: number; clearance: number; smoothing: number } | null>(null);
 
   // The pockets, found again a moment after the picture, the sensitivity or the clearance last changed.
@@ -273,6 +310,10 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
   const choose = async (file: File) => {
     const run = ++chooseRunRef.current;
     setFileName(file.name);
+    // The window asks for the photo again to find a kept insert's pockets anew: its labels are for the same tools and stay.
+    // Another picture shows other tools.
+    const keepLabels = keptPockets !== null;
+    setLabelFocus(null);
     setKeptPockets(null);
     setSource(null);
     setCorners(null);
@@ -291,7 +332,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
         setSheetFound(sheet.found);
         // A sheet that was not found is shown with its corners to set; a found one with its pockets.
         setView(sheet.found ? "pockets" : "sheet");
-        setSettings((current) => ({ ...current, grips: [], sensitivity: sheet.picture ? defaultToolSensitivity(sheet.picture) : TOOL_INSERT_DEFAULTS.sensitivity }));
+        setSettings((current) => ({ ...current, grips: [], ...(keepLabels ? {} : { labels: [] }), sensitivity: sheet.picture ? defaultToolSensitivity(sheet.picture) : TOOL_INSERT_DEFAULTS.sensitivity }));
       } else {
         const svgText = await file.text();
         if (!mountedRef.current || chooseRunRef.current !== run) return;
@@ -299,7 +340,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
         setSource({ kind: "drawing", drawing });
         setDrawingWidth(String(drawing.width));
         setView("pockets");
-        setSettings((current) => ({ ...current, grips: [], sensitivity: TOOL_INSERT_DEFAULTS.sensitivity }));
+        setSettings((current) => ({ ...current, grips: [], ...(keepLabels ? {} : { labels: [] }), sensitivity: TOOL_INSERT_DEFAULTS.sensitivity }));
       }
     } catch (reason) {
       if (!mountedRef.current || chooseRunRef.current !== run) return;
@@ -311,8 +352,15 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
 
   // The pockets the insert gets: those found, without the ones taken out.
   const kept = useMemo(() => (outline ? pocketsWithout(outline, dropped) : null), [outline, dropped]);
-  const plan = useMemo(() => toolInsertPlan(settings, kept?.box ?? null), [settings, kept]);
-  const problem = kept ? toolInsertProblemText(plan) : null;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- measured again when a label's letters have loaded
+  const { plan, labels: labelPlaces } = useMemo(() => toolInsertLayout(kept ?? { rings: [], box: null }, settings), [settings, kept, lettersLoaded]);
+  const problem = kept ? toolInsertProblemText(plan, labelPlaces.length > 0) : null;
+  // The pockets with their numbers, as the label fields and the picture show them.
+  const numbered = useMemo(() => (kept ? numberedPockets(kept.rings).slice(0, MAX_TOOL_INSERT_LABELS).map((index) => ({ ring: kept.rings[index], spot: pocketSpot(kept.rings[index]) })) : []), [kept]);
+  const labelPocket = (ring: PocketRing, patch: Parameters<typeof withPocketLabel>[2]) => {
+    if (!labelOfPocket(ring, settings.labels)) labelCountRef.current += 1;
+    change(withPocketLabel(settings, ring, patch, `label-${labelCountRef.current}`));
+  };
   const ready = Boolean(kept?.rings.length) && !problem && !busy;
   const create = async () => {
     if (!kept || !ready || creatingRef.current) return;
@@ -326,7 +374,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
       outlineInputsRef.current = { picture, sensitivity: settings.sensitivity, clearance: settings.clearance, smoothing: settings.smoothing };
       setOutline(fresh);
       activeKept = pocketsWithout(fresh, dropped);
-      if (!activeKept.rings.length || toolInsertProblemText(toolInsertPlan(settings, activeKept.box))) return;
+      if (!activeKept.rings.length || toolInsertProblemText(toolInsertLayout(activeKept, settings).plan)) return;
     }
     creatingRef.current = true;
     setBusy(true);
@@ -380,7 +428,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
   const ground = pictureSize
     ? { x: 0, y: 0, width: pictureSize.width, height: pictureSize.height }
     : outline?.box ? { x: outline.box.minX, y: outline.box.minY, width: outline.box.maxX - outline.box.minX, height: outline.box.maxY - outline.box.minY } : null;
-  const frame = useMemo(() => {
+  const wholeFrame = useMemo(() => {
     if (!ground) return null;
     const left = Math.min(ground.x, kept?.box ? plan.centre.x - plan.width / 2 : ground.x) - 2;
     const top = Math.min(ground.y, kept?.box ? plan.centre.y - plan.depth / 2 : ground.y) - 2;
@@ -388,6 +436,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
     const bottom = Math.max(ground.y + ground.height, kept?.box ? plan.centre.y + plan.depth / 2 : 0) + 2;
     return { left, top, width: right - left, height: bottom - top };
   }, [ground?.x, ground?.y, ground?.width, ground?.height, kept, plan]);
+  const frame = labelDrag?.frame ?? wholeFrame;
   const gripRadius = settings.gripDiameter / 2;
   // The pockets taken out, drawn faint, so a click on one puts it back.
   const droppedRings = useMemo(() => (outline && kept && kept !== outline ? outline.rings.filter((ring) => !kept.rings.includes(ring)) : []), [outline, kept]);
@@ -423,7 +472,21 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
     gripCountRef.current += 1;
     change({ grips: [...settings.grips, { id: `grip-${gripCountRef.current}`, x: Math.round(spot.x * 10) / 10, y: Math.round(spot.y * 10) / 10 }] });
   };
+  const moveLabel = (event: React.PointerEvent) => {
+    if (!labelDrag || event.isPrimary === false) return;
+    if (!labelDrag.moved && Math.hypot(event.clientX - labelDrag.startX, event.clientY - labelDrag.startY) <= CLICK_SLACK) return;
+    const spot = pointerIn(pocketsRef.current, event);
+    const box = boxOfRings([labelDrag.ring]);
+    if (!spot || !box) return;
+    if (!labelDrag.moved) setLabelDrag({ ...labelDrag, moved: true });
+    const tenth = (value: number) => Math.round(value * 10) / 10;
+    labelPocket(labelDrag.ring, { offset: { x: tenth(spot.x + labelDrag.dx - (box.minX + box.maxX) / 2), y: tenth(spot.y + labelDrag.dy - (box.minY + box.maxY) / 2) } });
+  };
   const moveGrip = (event: React.PointerEvent) => {
+    if (labelDrag) {
+      moveLabel(event);
+      return;
+    }
     if (!gripDrag) {
       setHover(clickMode === "grip" && event.pointerType !== "touch" ? pointerIn(pocketsRef.current, event) : null);
       return;
@@ -437,6 +500,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
     change({ grips: settings.grips.map((grip) => (grip.id === gripDrag.id ? { ...grip, x: Math.round(spot.x * 10) / 10, y: Math.round(spot.y * 10) / 10 } : grip)) });
   };
   const dropGrip = (event?: React.PointerEvent) => {
+    if (event?.isPrimary !== false) setLabelDrag(null);
     if (!gripDrag || event?.isPrimary === false) return;
     if (!gripDrag.moved) change({ grips: settings.grips.filter((grip) => grip.id !== gripDrag.id) });
     setGripDrag(null);
@@ -446,6 +510,8 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
   const sizeNote = !kept?.box ? null : plan.cells
     ? t("toolInsert.sizeGridfinity", { x: plan.cells.x, z: plan.cells.z, y: plan.cells.y, width: formatMm(plan.width), depth: formatMm(plan.depth), height: formatMm(plan.height) })
     : t("toolInsert.sizeBox", { width: formatMm(plan.width), depth: formatMm(plan.depth), height: formatMm(plan.height) });
+  // As large in the picture whatever its scale, and never larger than the picture is good for.
+  const numberSize = frame ? Math.max(frame.width, frame.height) / 24 : 0;
   const showSheet = Boolean(photo) && view === "sheet";
   const pictureHint = showSheet ? sheetNote : kept?.box || droppedRings.length ? t(clickMode === "pocket" ? "toolInsert.pocketsHint" : "toolInsert.gripsHint") : null;
   // A click would set a recess where the pointer is: shown there, as large as it will be, unless one is there already.
@@ -507,6 +573,10 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
       ) : null}
       {kept?.rings.length ? <path className="tool-insert-pocket" d={pocketPathData(kept)} data-testid="tool-insert-pocket" pointerEvents="none" /> : null}
       {droppedRings.length ? <path className="tool-insert-pocket dropped" d={pocketPathData({ rings: droppedRings })} data-testid="tool-insert-pocket-dropped" pointerEvents="none" /> : null}
+      {labelFocus && kept?.rings.includes(labelFocus) ? <path className="tool-insert-pocket labelled" d={pocketPathData({ rings: [labelFocus] })} data-testid="tool-insert-pocket-labelled" pointerEvents="none" /> : null}
+      {numbered.length > 1 ? numbered.map(({ spot }, index) => (
+        <text key={index} className="tool-insert-number" x={spot.x} y={spot.y} fontSize={numberSize} textAnchor="middle" dominantBaseline="central" pointerEvents="none" aria-hidden="true">{index + 1}</text>
+      )) : null}
       {settings.grips.map((grip) => (
         <g key={grip.id}>
           <circle
@@ -527,6 +597,29 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
           />
           {/* Its middle, so it can be set exactly where the pointer hides the circle. */}
           <circle className="tool-insert-grip-middle" cx={grip.x} cy={grip.y} r={Math.max(0.4, gripRadius * 0.07)} pointerEvents="none" />
+        </g>
+      ))}
+      {labelPlaces.map((place) => (
+        <g
+          key={place.label.id}
+          className={`tool-insert-label${place.clash ? " clash" : ""}`}
+          data-testid="tool-insert-label"
+          // While pockets are taken out, a click goes through a label too.
+          pointerEvents={clickMode === "pocket" ? "none" : undefined}
+          onPointerCancel={() => setLabelDrag(null)}
+          onLostPointerCapture={() => setLabelDrag(null)}
+          onPointerDown={(event) => {
+            if (busy || !primaryPointer(event) || !kept || !frame) return;
+            const spot = pointerIn(pocketsRef.current, event);
+            if (!spot) return;
+            event.stopPropagation();
+            capturePointer(event.currentTarget, event.pointerId);
+            setHover(null);
+            setLabelDrag({ ring: kept.rings[place.pocket], dx: place.x - spot.x, dy: place.y - spot.y, startX: event.clientX, startY: event.clientY, moved: false, frame });
+          }}
+        >
+          <rect x={place.x - place.width / 2 - 1} y={place.y - place.depth / 2 - 1} width={place.width + 2} height={place.depth + 2} rx={0.8} />
+          <path d={labelPathData(place)} transform={`translate(${place.x} ${place.y})${place.label.turned ? " rotate(-90)" : ""}`} />
         </g>
       ))}
       {ghost ? <circle className="tool-insert-grip-ghost" cx={ghost.x} cy={ghost.y} r={gripRadius} data-testid="tool-insert-grip-ghost" pointerEvents="none" /> : null}
@@ -634,6 +727,42 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
           <ToolInsertLargeView pictureHint={pictureHint} clickModeSwitch={clickModeSwitch} pictureView={pictureView} onShrink={() => setEnlarged(false)} />,
           editorWindowHome(),
         ) : null}
+        {/* Under the picture, whose numbers they go by. */}
+        {numbered.length ? (
+          <div className="tool-insert-labels" role="group" aria-label={t("toolInsert.labels")} data-testid="tool-insert-labels">
+            <span>{t("toolInsert.labels")}</span>
+            <small className="qr-code-note">{t("toolInsert.labelsHint")}</small>
+            <div className="tool-insert-label-list">
+              {numbered.map(({ ring }, index) => {
+                const label = labelOfPocket(ring, settings.labels);
+                return (
+                  <div key={index} className="tool-insert-label-row">
+                    <span aria-hidden="true">{index + 1}</span>
+                    <input
+                      type="text"
+                      value={label?.text ?? ""}
+                      maxLength={MAX_TOOL_INSERT_LABEL_LENGTH}
+                      disabled={busy || (!label && settings.labels.length >= MAX_TOOL_INSERT_LABELS)}
+                      aria-label={t("toolInsert.labelFor", { number: index + 1 })}
+                      data-testid={`tool-insert-label-text-${index + 1}`}
+                      onFocus={() => setLabelFocus(ring)}
+                      onBlur={() => setLabelFocus(null)}
+                      onChange={(event) => labelPocket(ring, { text: event.currentTarget.value })}
+                    />
+                    <button type="button" aria-pressed={label?.turned === true} aria-label={t("toolInsert.labelTurn", { number: index + 1 })} title={t("toolInsert.labelTurn", { number: index + 1 })} disabled={busy || !label} data-testid={`tool-insert-label-turn-${index + 1}`} onClick={() => labelPocket(ring, { turned: label?.turned !== true })}>
+                      <RotateCcw size={15} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
+        {labelPlaces.length ? (<>
+          <EdgeModifierSlider label={t("toolInsert.labelSize")} value={settings.labelSize} min={MIN_TOOL_INSERT_LABEL_SIZE} max={MAX_TOOL_INSERT_LABEL_SIZE} step={0.5} workspace={workspace} length disabled={busy} onChange={(value) => change({ labelSize: value })} />
+          <EdgeModifierSlider label={t("toolInsert.labelDepth")} value={settings.labelDepth} min={MIN_TOOL_INSERT_LABEL_DEPTH} max={MAX_TOOL_INSERT_LABEL_DEPTH} step={0.1} workspace={workspace} length disabled={busy} onChange={(value) => change({ labelDepth: value })} />
+        </>) : null}
+        {labelPlaces.some((place) => place.clash) ? <small className="qr-code-note tool-insert-clash" role="status" data-testid="tool-insert-labels-clash">{t("toolInsert.labelsClash")}</small> : null}
         {source?.kind === "photo" ? (
           <EdgeModifierSlider label={t("toolInsert.sensitivity")} value={settings.sensitivity} min={0} max={100} step={1} unit="%" workspace={workspace} disabled={busy} onChange={(value) => change({ sensitivity: value })} />
         ) : null}

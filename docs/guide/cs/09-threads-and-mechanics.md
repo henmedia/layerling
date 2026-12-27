@@ -262,6 +262,7 @@ Ostatní nastavení jsou pro obojí stejná:
 - **{{ui:toolInsert.chamfer}}:** zkosí horní hrany lůžek pod úhlem 45°, 0 až 5 mm, aby nástroj snáz zapadl. Při 0 zůstane hrana ostrá. Zkosení vzniká po krocích nejvýše 0,2 mm, přibližně po jedné tiskové vrstvě, a nikdy neprořízne bok vložky.
 - **{{ui:toolInsert.gripDiameter}}:** šířka prohlubní pro prsty, 8 až 50 mm. Kliknutím do obrázku {{ui:toolInsert.view.pockets}} vložíte kulatou prohlubeň hlubokou jako lůžka, aby se prst dostal pod nástroj - nejlépe napříč přes dřík, napůl vedle něj. Tažením prohlubeň posunete, dalším kliknutím na ni ji odstraníte; může jich být až 24. Tečka označuje střed každé prohlubně a čárkovaný kruh ukazuje, kam další kliknutí jednu přidá.
 - **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} jde svisle dolů a má rovné dno; {{ui:toolInsert.gripShape.round}} vyhloubí prohlubeň jako misku až ke dnu lůžek, což je příjemnější pro prst.
+- **{{ui:toolInsert.labels}}:** text vyrytý vedle lůžka, aby bylo vidět, které nářadí kam patří. Každé lůžko má pole se stejným číslem jako v obrázku; prázdné pole nevytvoří popisek. Popisek stojí před svým lůžkem; tlačítko vedle pole ho otočí a umístí vpravo od lůžka, pro dlouhé nářadí ležící na výšku. Popisek přesunete tažením v obrázku. Zčervená tam, kde zasahuje do lůžka, prohlubně pro prsty nebo jiného popisku. {{ui:toolInsert.labelSize}} (3 až 30 mm) a {{ui:toolInsert.labelDepth}} (0,2 až 5 mm) platí pro všechny popisky a vložka se zvětší, aby se vešly.
 
 V poli {{ui:toolInsert.base}} zvolíte, k čemu vložka je:
 

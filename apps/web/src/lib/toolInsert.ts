@@ -1,4 +1,5 @@
 import { GRIDFINITY_BIN_RADIUS, GRIDFINITY_CLEARANCE, GRIDFINITY_FOOT_HEIGHT, GRIDFINITY_GRID, GRIDFINITY_HEIGHT_UNIT, MAX_GRIDFINITY_HEIGHT_UNITS, MAX_GRIDFINITY_UNITS } from "@/lib/gridfinityGeometry";
+import { sliceStartSafe } from "@/lib/exportNames";
 import { splitLevel } from "@/lib/paperPhoto";
 import { preparePicture, tracePicture, traceRange, type TraceNode, type TracePoint } from "@/lib/pictureTrace";
 import type { RasterPixels } from "@/lib/rasterTrace";
@@ -22,7 +23,8 @@ import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerlin
  * The tray is a box with rounded corners, as large as the pockets and a rim need or of a size typed in to
  * fit a drawer, or a Gridfinity bin filled to its top with as many cells as the pockets take. The pockets' rims may
  * be bevelled, so a tool drops in more easily. Grip recesses are round holes set at the pockets' edges, as deep as
- * the pockets, to get a finger under the tool: straight down, or a round hollow.
+ * the pockets, to get a finger under the tool: straight down, or a round hollow. A pocket can have a label, a text
+ * engraved in the tray's top beside it (Discussion #3084, toolInsertLabels.ts), so it shows which tool goes where.
  */
 
 /** The tray the pockets are cut into: a plain box, or a Gridfinity bin filled to the top. */
@@ -32,6 +34,14 @@ export type ToolInsertGrip = { id: string; x: number; y: number };
 /** A grip recess straight down with a flat bottom, or a round hollow that runs down to the pocket's floor. */
 export type ToolInsertGripShape = "straight" | "round";
 export const TOOL_INSERT_GRIP_SHAPES: readonly ToolInsertGripShape[] = ["straight", "round"];
+
+/**
+ * A pocket's label (Discussion #3084): the text engraved beside it. `x` and `y` are a spot in its pocket, in mm from the
+ * picture's left and top edge, not the pocket itself: so a label stays with its tool when the outlines are found again
+ * with more room, and waits while its pocket is taken out. `offset` is where the text's middle was moved to, in mm from
+ * the middle of the pocket's box; without it the text stands in front of the pocket, or at its right when it is turned.
+ */
+export type ToolInsertLabel = { id: string; x: number; y: number; text: string; turned?: boolean; offset?: { x: number; y: number } };
 
 export type ToolInsertSettings = {
   base: ToolInsertBase;
@@ -65,6 +75,10 @@ export type ToolInsertSettings = {
   grips: ToolInsertGrip[];
   /** A Gridfinity bin with the usual holes for 6 x 2 mm magnets under its feet (Discussion #2427); a box has none. */
   magnets: boolean;
+  /** The pockets' labels, how tall their capitals stand and how deep they are engraved, in mm (Discussion #3084). */
+  labels: ToolInsertLabel[];
+  labelSize: number;
+  labelDepth: number;
 };
 
 export const MIN_TOOL_INSERT_CLEARANCE = 0;
@@ -83,6 +97,13 @@ export const MAX_TOOL_INSERT_CORNER_RADIUS = 20;
 export const MIN_TOOL_INSERT_GRIP = 8;
 export const MAX_TOOL_INSERT_GRIP = 50;
 export const MAX_TOOL_INSERT_GRIPS = 24;
+/** The most labels, the most characters in one, and the limits of their letters' height and depth, in mm. */
+export const MAX_TOOL_INSERT_LABELS = 60;
+export const MAX_TOOL_INSERT_LABEL_LENGTH = 40;
+export const MIN_TOOL_INSERT_LABEL_SIZE = 3;
+export const MAX_TOOL_INSERT_LABEL_SIZE = 30;
+export const MIN_TOOL_INSERT_LABEL_DEPTH = 0.2;
+export const MAX_TOOL_INSERT_LABEL_DEPTH = 5;
 /** The thinnest wall left between a pocket and the side of a box of a typed size, in mm. */
 export const MIN_TOOL_INSERT_WALL = 0.8;
 
@@ -103,10 +124,35 @@ export const TOOL_INSERT_DEFAULTS: ToolInsertSettings = {
   gripShape: "straight",
   grips: [],
   magnets: false,
+  labels: [],
+  labelSize: 5,
+  labelDepth: 0.6,
 };
 
 const within = (value: unknown, min: number, max: number, fallback: number) => (typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback);
 const hundredth = (value: number) => Math.round(value * 100) / 100;
+
+/** A label's text on one line and no longer than a label takes, never cut within a character. */
+export function toolInsertLabelText(text: string) {
+  return sliceStartSafe(text.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " "), MAX_TOOL_INSERT_LABEL_LENGTH);
+}
+
+function normalizeLabels(input: unknown): ToolInsertLabel[] {
+  if (!Array.isArray(input)) return [];
+  const reach = (value: number) => hundredth(Math.min(MAX_TOOL_INSERT_SIZE, Math.max(-MAX_TOOL_INSERT_SIZE, value)));
+  return (input as Partial<ToolInsertLabel>[])
+    .filter((label) => label && typeof label === "object" && Number.isFinite(label.x) && Number.isFinite(label.y) && typeof label.text === "string" && label.text.trim() !== "")
+    .slice(0, MAX_TOOL_INSERT_LABELS)
+    .map((label, index) => ({
+      id: typeof label.id === "string" && label.id ? label.id : `label-${index + 1}`,
+      // The spot as it is, not rounded: a rounded one can fall just outside a narrow pocket.
+      x: label.x!,
+      y: label.y!,
+      text: toolInsertLabelText(label.text!),
+      ...(label.turned === true ? { turned: true } : {}),
+      ...(label.offset && Number.isFinite(label.offset.x) && Number.isFinite(label.offset.y) ? { offset: { x: reach(label.offset.x), y: reach(label.offset.y) } } : {}),
+    }));
+}
 
 /** Settings as they are used: every value within its limits, what is missing or no number as the defaults have it. */
 export function normalizeToolInsertSettings(input: Partial<ToolInsertSettings> | null | undefined): ToolInsertSettings {
@@ -132,6 +178,9 @@ export function normalizeToolInsertSettings(input: Partial<ToolInsertSettings> |
       .slice(0, MAX_TOOL_INSERT_GRIPS)
       .map((grip, index) => ({ id: typeof grip.id === "string" && grip.id ? grip.id : `grip-${index + 1}`, x: hundredth(grip.x), y: hundredth(grip.y) })),
     magnets: input?.magnets === true,
+    labels: normalizeLabels(input?.labels),
+    labelSize: hundredth(within(input?.labelSize, MIN_TOOL_INSERT_LABEL_SIZE, MAX_TOOL_INSERT_LABEL_SIZE, base.labelSize)),
+    labelDepth: hundredth(within(input?.labelDepth, MIN_TOOL_INSERT_LABEL_DEPTH, MAX_TOOL_INSERT_LABEL_DEPTH, base.labelDepth)),
   };
 }
 
@@ -419,7 +468,8 @@ export function pocketRingPoints({ nodes }: PocketRing): TracePoint[] {
   return points;
 }
 
-function boxOfRings(rings: readonly PocketRing[]): PocketBox | null {
+/** The box round some pockets, or null without any. */
+export function boxOfRings(rings: readonly PocketRing[]): PocketBox | null {
   const box = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
   rings.forEach((ring) => pocketRingPoints(ring).forEach(({ x, y }) => {
     box.minX = Math.min(box.minX, x);
@@ -631,7 +681,8 @@ export type ToolInsertPlan = {
 };
 
 /**
- * The insert for some pockets: a box as large as they and the rim need, or of the size typed in; or a bin of
+ * The insert for some pockets - `box` is the box round them, and round their labels where there are any
+ * (toolInsertLayout): a box as large as they and the rim need, or of the size typed in; or a bin of
  * as many cells as they need with the rim, with a thinner rim when that saves a row of cells. As high as the
  * pockets are deep and the floor under them, a bin in whole height units above its feet.
  */

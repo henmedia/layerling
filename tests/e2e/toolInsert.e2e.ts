@@ -276,6 +276,54 @@ describe("the tool insert as a group", () => {
     expect(toolInsertOf(next)?.settings).toMatchObject({ base: "gridfinity", magnets: true, pocketDepth: 8 });
     expect(toolInsertOf(next)?.pockets.rings).toHaveLength(2);
   });
+
+  it("engraves the labels beside their pockets as deep as set, and keeps them when it is made anew (Discussion #3084)", async () => {
+    const outline = outlineOf(sheet(180, 70, barAndRound), 1);
+    const set = settings({
+      clearance: 1, pocketDepth: 8, floor: 2, rim: 5, cornerRadius: 0, labelSize: 8, labelDepth: 1,
+      labels: [{ id: "label-1", x: 60, y: 35, text: "PLIERS" }, { id: "label-2", x: 125, y: 35, text: "Tape", turned: true }],
+    });
+    const plain = await toolInsertShape(outline, { ...set, labels: [] }, LIMIT);
+    const insert = await toolInsertShape(outline, set, LIMIT);
+    const texts = (insert.groupedShapes ?? []).filter((part) => part.kind === "text").sort((a, b) => (a.name < b.name ? -1 : 1));
+    expect(texts.map((part) => [part.name, part.text, part.hole, part.rotation])).toEqual([["PLIERS", "PLIERS", true, 0], ["Tape", "Tape", true, 90]]);
+    // From the top 1 mm down, and a little above it, so no skin is left.
+    texts.forEach((part) => expect(part.elevation).toBeCloseTo(9, 6));
+    // The tray is larger by the labels at its front and its right, and as high as before.
+    const [before, after] = [extent(plain), extent(insert)];
+    expect(after.depth).toBeGreaterThan(before.depth);
+    expect(after.width).toBeGreaterThan(before.width + 8);
+    expect(after.height).toBeCloseTo(10, 3);
+    // Letters are cut into the top: a floor 1 mm under it, where nothing else has one.
+    const depths = (shape: WorkplaneShape) => {
+      const { positions } = shape.importedMesh!;
+      let top = -Infinity;
+      for (let i = 1; i < positions.length; i += 3) top = Math.max(top, positions[i]);
+      const found: [number, number][] = [];
+      for (let i = 0; i < positions.length; i += 3) if (Math.abs(top - 1 - positions[i + 1]) < 1e-3) found.push([positions[i], positions[i + 2]]);
+      return found;
+    };
+    expect(depths(plain)).toHaveLength(0);
+    const engraved = depths(insert);
+    expect(engraved.length).toBeGreaterThan(50);
+    // The turned one stands at the right and is taller than wide there.
+    const right = engraved.filter(([x]) => x > texts[1].x! - texts[1].depth! / 2 - 0.01);
+    const span = (values: number[]) => Math.max(...values) - Math.min(...values);
+    expect(span(right.map(([, z]) => z))).toBeCloseTo(texts[1].width!, 1);
+    expect(span(right.map(([x]) => x))).toBeCloseTo(texts[1].depth!, 1);
+
+    const kept = toolInsertOf(insert)!;
+    expect(kept.settings.labels).toEqual(set.labels);
+    const next = await regeneratedToolInsertShape(insert, kept.pockets, { ...kept.settings, pocketDepth: 12 }, LIMIT);
+    expect((next.groupedShapes ?? []).filter((part) => part.kind === "text").map((part) => part.text).sort()).toEqual(["PLIERS", "Tape"]);
+  });
+
+  it("never engraves deeper than the pockets, so the floor stays whole (Discussion #3084)", async () => {
+    const outline = outlineOf(sheet(120, 70, bar), 1);
+    const insert = await toolInsertShape(outline, settings({ clearance: 1, pocketDepth: 1, floor: 0.6, labelDepth: 5, labels: [{ id: "label-1", x: 60, y: 35, text: "Saw" }] }), LIMIT);
+    const [text] = (insert.groupedShapes ?? []).filter((part) => part.kind === "text");
+    expect(text.elevation).toBeCloseTo(0.6, 6);
+  });
 });
 
 describe("the pockets' outline as an exact body", () => {
