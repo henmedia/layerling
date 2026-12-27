@@ -64,8 +64,8 @@ export function innerMeasuresScaledPatch(shape: WorkplaneShape, scaleX: number, 
   if (shape.kind === "houseRoof") return houseRoofScaledPatch(shape, scaleX, scaleZ, scaleHeight);
   // A shaped cylinder's bulges, rims and wall grow with it (Discussion #3065).
   if (shape.kind === "shapedCylinder") return shapedScaledPatch(shape, scaleX, scaleZ, scaleHeight);
-  if (shape.kind === "arrow") return arrowScaledPatch(shape, scaleX, scaleZ);
-  if (shape.kind === "profileBar") return profileBarScaledPatch(shape, scaleX, scaleHeight);
+  if (shape.kind === "arrow") return arrowScaledPatch({ ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) }, scaleX, scaleZ);
+  if (shape.kind === "profileBar") return profileBarScaledPatch({ ...shape, width: shapeWidth(shape) }, scaleX, scaleHeight);
   if (shape.kind === "corrugatedSheet") return corrugatedScaledPatch({ ...shape, width: shapeWidth(shape) }, scaleX, scaleHeight);
   return {};
 }
@@ -290,7 +290,7 @@ export function scaleShapesByPercent(
           ...scaledHorizontalShapePatch(shape, factor, depthFactor),
           ...((shape.kind === "box" || shape.kind === "roundedBox") && shape.boxFrame && shape.boxFrameZ ? { boxFrameZ: shape.boxFrameZ * factor } : {}),
           ...(scaledSlopePatch(shape, { x: factor, z: factor, height: factor }) ?? {}),
-          ...innerMeasuresScaledPatch(shape, factor),
+          ...(plain ? innerMeasuresScaledPatch(shape, factor) : {}),
           height,
           x: cleanNearZero(next.x, 0.0005),
           z: cleanNearZero(next.z, 0.0005),

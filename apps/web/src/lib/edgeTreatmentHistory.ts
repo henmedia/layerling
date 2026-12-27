@@ -269,9 +269,9 @@ function scaledRestoredParamsPatch(before: WorkplaneShape, stretch: { x: number;
   if (before.extrudeTopOffsetZ) patch.extrudeTopOffsetZ = before.extrudeTopOffsetZ * scaleZ;
   // Walls, heads, edges, bulges and points kept in millimetres stretch with the body, as in a stretched group
   // (restoreGroupedChildren): it is drawn that way.
-  if (before.kind === "profileBar" && (Math.abs(scaleX - 1) > 1e-6 || Math.abs(scaleY - 1) > 1e-6)) Object.assign(patch, profileBarScaledPatch(before, scaleX, scaleY));
+  if (before.kind === "profileBar" && (Math.abs(scaleX - 1) > 1e-6 || Math.abs(scaleY - 1) > 1e-6)) Object.assign(patch, profileBarScaledPatch({ ...before, width: shapeWidth(before) }, scaleX, scaleY));
   if (before.kind === "corrugatedSheet" && (Math.abs(scaleX - 1) > 1e-6 || Math.abs(scaleY - 1) > 1e-6)) Object.assign(patch, corrugatedScaledPatch({ ...before, width: shapeWidth(before) }, scaleX, scaleY));
-  if (before.kind === "arrow" && (Math.abs(scaleX - 1) > 1e-6 || Math.abs(scaleZ - 1) > 1e-6)) Object.assign(patch, arrowScaledPatch(before, scaleX, scaleZ));
+  if (before.kind === "arrow" && (Math.abs(scaleX - 1) > 1e-6 || Math.abs(scaleZ - 1) > 1e-6)) Object.assign(patch, arrowScaledPatch({ ...before, width: shapeWidth(before), depth: shapeDepth(before) }, scaleX, scaleZ));
   if (before.kind === "houseRoof") Object.assign(patch, houseRoofScaledPatch(before, scaleX, scaleZ, scaleY));
   if (before.kind === "shapedCylinder") Object.assign(patch, shapedScaledPatch(before, scaleX, scaleZ, scaleY));
   if (before.kind === "star") {

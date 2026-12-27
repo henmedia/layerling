@@ -6173,13 +6173,13 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       ...(parametricSizePatch ?? {}),
       ...(child.kind === "star" ? starSettingsForSize({ ...child, width: shapeWidth(child), depth: shapeDepth(child) }, width, depth) : {}),
       // An arrow (#2961) is its shaft and head in millimetres: left as they were, its hole in the STEP file was not the drawn one.
-      ...(resized && child.kind === "arrow" ? arrowScaledPatch(child, partScale.width, partScale.depth) : {}),
+      ...(resized && child.kind === "arrow" ? arrowScaledPatch({ ...child, width: shapeWidth(child), depth: shapeDepth(child) }, partScale.width, partScale.depth) : {}),
       // A house roof (#2924) has its overhang and its upright edge in millimetres: they stretch with it, so it keeps its pitch.
       ...(resized && child.kind === "houseRoof" ? houseRoofScaledPatch(child, partScale.width, partScale.depth, partScale.height) : {}),
       // A shaped cylinder's bulges, rims and wall are in millimetres and stretch with it (Discussion #3065).
       ...(resized && child.kind === "shapedCylinder" ? shapedScaledPatch(child, partScale.width, partScale.depth, partScale.height) : {}),
       // A profile bar's walls stretch with the side they lie across (Discussion #3039).
-      ...(resized && child.kind === "profileBar" ? profileBarScaledPatch(child, partScale.width, partScale.height) : {}),
+      ...(resized && child.kind === "profileBar" ? profileBarScaledPatch({ ...child, width: shapeWidth(child) }, partScale.width, partScale.height) : {}),
       // A corrugated sheet keeps its corrugations, each as much wider as the sheet is (Discussion #2824).
       ...(resized && child.kind === "corrugatedSheet" ? corrugatedScaledPatch({ ...child, width: shapeWidth(child) }, partScale.width, partScale.height) : {}),
       // A taper and a lean are kept in millimetres: they stretch with the part, or a tapered top fell back to its
