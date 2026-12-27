@@ -24,13 +24,13 @@ function shape(extra: BrickFields & Partial<WorkplaneShape> = {}): WorkplaneShap
   return { id: "brick-1", name: "Brick", kind: "brick", x: 0, z: 0, elevation: 0, size: natural.width, width: natural.width, depth: natural.depth, height: natural.height, rotation: 0, color: "#c9302c", ...brickSettings(extra), ...extra } as WorkplaneShape;
 }
 
-/** One closed body that fills the box the settings give, standing on the table. */
+/** One closed body (a figure that moves: its four parts) that fills the box the settings give, standing on the table. */
 function expectWhole(fields: BrickFields, label: string) {
   const settings = brickSettings(fields);
   const body = brickManifold(runtime, settings);
   expect(body.status(), label).toBe("NoError");
   expect(body.isEmpty(), label).toBe(false);
-  expect(body.decompose().length, label).toBe(1);
+  expect(body.decompose().length, label).toBe(settings.brickType === "movingFigure" ? 4 : 1);
   const size = brickNaturalSize(settings);
   const box = bounds(brickTriangles(settings));
   expect(box.max[0] - box.min[0], label).toBeCloseTo(size.width, 3);
@@ -79,8 +79,8 @@ describe("building bricks", () => {
       const body = brickManifold(runtime, settings);
       expect(body.status(), entry.id).toBe("NoError");
       expect(body.isEmpty(), entry.id).toBe(false);
-      // Stud holes and loose studs are 8 pieces, the hollow under a 2 × 4 plate itself and the bores of its 3 tubes.
-      const pieces = settings.brickType === "studHoles" || settings.brickType === "looseStuds" ? 8 : settings.brickType === "undersideHole" ? 4 : 1;
+      // Stud holes and loose studs are 8 pieces, the hollow under a 2 × 4 plate itself and the bores of its 3 tubes, and a figure that moves is a body, a head and two arms.
+      const pieces = settings.brickType === "studHoles" || settings.brickType === "looseStuds" ? 8 : settings.brickType === "undersideHole" || settings.brickType === "movingFigure" ? 4 : 1;
       expect(body.decompose().length, entry.id).toBe(pieces);
       const size = brickNaturalSize(settings);
       const box = bounds(brickTriangles(settings));
@@ -89,7 +89,7 @@ describe("building bricks", () => {
       expect(box.max[2] - box.min[2], entry.id).toBeCloseTo(size.depth, 3);
       expect(box.min[1], entry.id).toBeCloseTo(0, 6);
     }
-  });
+  }, 20_000);
 
   it("is hollow underneath with tubes, and solid when asked", () => {
     const hollow = brickManifold(runtime, { brickLength: 2, brickWidth: 2 });

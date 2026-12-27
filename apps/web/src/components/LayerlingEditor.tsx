@@ -167,6 +167,7 @@ import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SHAPES, MAX_MAGNET_POCKET_DIAMETE
 import { checkMagnetPartner, findMagnetPartner, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHoles, readMagnetFace } from "@/lib/magnetPocketGeometry";
 import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintColoursWholeFaces, paintedBodyMesh, paintLassoStroke, paintLassoStrokeInSight, paintOccluders, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, withPaintFinished, withRebasedPaint, type PaintBrushSample, type PaintLassoView, type PaintOccluder } from "@/lib/paintMesh";
 import { canPaintShape, paintableBodies, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, paintStrokeCuts, PAINT_MAX_STROKES, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
+import { normalizePicturePaint, picturePaintSteps, picturePaintTargets, picturePassesThrough, pictureAreas, preparePicturePaint, PICTURE_PAINT_MAX_COLORS, PICTURE_PAINT_MIN_COLORS, PICTURE_PAINT_RASTER_SIDE, type PicturePaintSettings } from "@/lib/picturePaint";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { DEFAULT_FACE_TOOL, facesThickness, faceToolSettingsOn, normalizeFaceTool, sameFace, toggledFacePick, type FaceToolPick, type FaceToolSettings } from "@/lib/faceTool";
 import { buildSupportRib, normalizeSupportRib, readSupportRibSettings, supportRibFace, supportRibShape, writeSupportRibSettings, type SupportRibFace, type SupportRibPlan, type SupportRibSettings } from "@/lib/supportRib";
@@ -23243,6 +23244,86 @@ export function LayerlingEditor({
     });
   }, []);
 
+  // Painting the picture onto the bodies under it (picturePaint.ts, Discussion #3096): the settings are kept from image to image.
+  const [picturePaintSettings, setPicturePaintSettings] = useState(() => normalizePicturePaint({}));
+  const [picturePainting, setPicturePainting] = useState(false);
+  const picturePaintRunRef = useRef(false);
+
+  /**
+   * Paints a reference image onto the bodies it reaches, or onto those of `ids` alone, as one step of the history.
+   * Colour by colour, with a breath in between, so the page stays alive on a wall of many bricks and on a large mesh.
+   * A body that changed or went meanwhile is left as it is. Null when the design was closed, a sketch was opened,
+   * a step was undone or redone, or another run is still under way.
+   */
+  const paintPicture = useCallback(async (imageId: string, settings: PicturePaintSettings, ids: readonly string[] | null = null) => {
+    const image = shapesRef.current.find((shape) => shape.id === imageId);
+    if (picturePaintRunRef.current || !isReferenceImage(image)) return null;
+    picturePaintRunRef.current = true;
+    setPicturePainting(true);
+    setNotice(t("status.picturePaintRunning"));
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
+    const gone = () => Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || historyJumpRef.current !== sourceHistoryJump || droppedUnderHistory(sourceProjectId);
+    let picture: ReturnType<typeof preparePicturePaint> | null = null;
+    try {
+      const [runtime, pixels] = await Promise.all([getManifoldRuntime(), picturePixels(image.imagePlate.dataUrl, PICTURE_PAINT_RASTER_SIDE)]);
+      if (gone()) return null;
+      const scene = shapesRef.current;
+      const areas = pictureAreas(pixels, settings, (shapeWidth(image) * shapeDepth(image)) / (pixels.width * pixels.height));
+      if (!areas.palette.length) {
+        setNotice(t("status.picturePaintEmpty"));
+        return { painted: [], leftOut: [], colors: [] };
+      }
+      picture = preparePicturePaint(runtime, image, areas);
+      const { targets, leftOut } = picturePaintTargets(picture, scene);
+      const wanted = (shape: WorkplaneShape) => !ids || ids.includes(shape.id);
+      const refused = leftOut.filter(wanted).map((shape) => shape.id);
+      // Asked for by name, a hole or a hidden body is left out with a word, not in silence.
+      if (ids) refused.push(...scene.filter((shape) => ids.includes(shape.id) && picturePassesThrough(shape)).map((shape) => shape.id));
+      const painted = new Map<string, { before: WorkplaneShape; after: WorkplaneShape }>();
+      let breath = 0;
+      for (const target of targets.filter(wanted)) {
+        const steps = picturePaintSteps(runtime, picture, target);
+        let after: WorkplaneShape | null = null;
+        for (;;) {
+          if (performance.now() - breath > 80) {
+            await new Promise((resolve) => window.setTimeout(resolve, 0));
+            if (gone()) return null;
+            breath = performance.now();
+          }
+          const step = steps.next();
+          if (!step.done) continue;
+          after = step.value;
+          break;
+        }
+        if (!after) continue;
+        if (after.paint!.length > PAINT_MAX_STROKES) refused.push(target.id);
+        else painted.set(target.id, { before: target, after });
+      }
+      const live = new Map(shapesRef.current.map((shape) => [shape.id, shape]));
+      for (const [id, { before }] of painted) {
+        if (live.get(id) === before) continue;
+        painted.delete(id);
+        refused.push(id);
+      }
+      const left = refused.length ? ` ${t("status.picturePaintLeftOut", { count: refused.length })}` : "";
+      if (!painted.size) {
+        setNotice(t("status.picturePaintNone") + left);
+        return { painted: [], leftOut: refused, colors: [] };
+      }
+      const done = commitShapes(
+        shapesRef.current.map((shape) => painted.get(shape.id)?.after ?? shape),
+        selectedIdsRef.current,
+        t("status.picturePaintDone", { count: painted.size }) + left,
+      );
+      return done ? { painted: [...painted.keys()], leftOut: refused, colors: areas.palette } : null;
+    } finally {
+      picture?.release();
+      picturePaintRunRef.current = false;
+      setPicturePainting(false);
+    }
+  }, [commitShapes, droppedUnderHistory]);
+
   const referenceImageControls = useMemo<ReferenceImageControls | null>(() => {
     const image = selectedReferenceImage;
     if (!image || historyViewState) return null;
@@ -23286,8 +23367,18 @@ export function LayerlingEditor({
         setImageCalibration(null);
         setNotice("");
       },
+      paint: picturePaintSettings,
+      painting: picturePainting,
+      onPaintSettings: (patch) => setPicturePaintSettings((current) => normalizePicturePaint({ ...current, ...patch })),
+      onPaint: () => {
+        const sourceProjectId = projectInfoRef.current.projectId;
+        paintPicture(image.id, picturePaintSettings).catch((error) => {
+          if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return;
+          setNotice(error instanceof Error ? localizedError(error.message) : t("status.picturePaintNone"));
+        });
+      },
     };
-  }, [commitShapes, historyViewState, imageCalibration, selectedReferenceImage, updateShape]);
+  }, [commitShapes, historyViewState, imageCalibration, paintPicture, picturePaintSettings, picturePainting, selectedReferenceImage, updateShape]);
 
   // The surface texture card, opened and closed by the button under "Modify" as by its own header. Unlike the other
   // cards it is not kept: it starts closed and closes when another body or none is chosen (surfaceTextureCardStaysOpen).
@@ -26925,6 +27016,7 @@ export function LayerlingEditor({
           }
           return [...live.filter((shape) => shape.id !== image.id), image];
         };
+        if (params.trace !== undefined && params.trace !== false && params.paint !== undefined && params.paint !== false) throw new Error("trace and paint do not go together; use one call for each");
         if (params.trace !== undefined) {
           // Tracing the picture (#1060), as the sketch's Trace does: its dark or light part becomes a sketch body standing on it.
           const trace = (params.trace === true ? {} : params.trace) as { part?: unknown; threshold?: unknown; height?: unknown } | null;
@@ -26953,6 +27045,26 @@ export function LayerlingEditor({
           });
           commitShapes([...buildWithImage(), body], body.id, t("status.mcpReferenceImageTraced", { outlines: traced.outlines, lines: traced.segments.length }));
           return { object: mcpShapeSummary(image), traced: mcpShapeSummary(body), outlines: traced.outlines, lines: traced.segments.length };
+        }
+        if (params.paint !== undefined && params.paint !== false) {
+          // Painting the picture onto the bodies it lies over (Discussion #3096), as the button in its card does.
+          const paint = (params.paint === true ? {} : params.paint) as { colors?: unknown; background?: unknown; ids?: unknown } | null;
+          if (!paint || typeof paint !== "object") throw new Error("paint must be true or { colors, background, ids }");
+          if (paint.colors !== undefined && !(Number.isInteger(paint.colors) && (paint.colors as number) >= PICTURE_PAINT_MIN_COLORS && (paint.colors as number) <= PICTURE_PAINT_MAX_COLORS)) {
+            throw new Error(`paint.colors must be a whole number from ${PICTURE_PAINT_MIN_COLORS} to ${PICTURE_PAINT_MAX_COLORS}`);
+          }
+          if (paint.background !== undefined && typeof paint.background !== "boolean") throw new Error("paint.background must be true or false");
+          const ids = paint.ids === undefined ? null : mcpObjectIds(paint.ids);
+          if (ids && !ids.length) throw new Error("paint.ids must name at least one object");
+          const unknown = ids?.filter((entry) => !currentShapes().some((shape) => shape.id === entry)) ?? [];
+          if (unknown.length) throw new Error(`No object with id ${unknown.join(", ")}`);
+          if (sketchActiveRef.current) throw new Error("A sketch is open in the editor: finish or cancel it first");
+          if (picturePaintRunRef.current) throw new Error("A picture is being painted already; run the command again when it is done");
+          // Only a new or changed picture is a step of its own.
+          if ((!id || projectShapesFingerprint([image]) !== targetFingerprint) && !commitShapes(buildWithImage(), image.id, status)) throw new Error("The reference image could not be placed");
+          const result = await paintPicture(image.id, normalizePicturePaint({ colors: paint.colors as number | undefined, background: paint.background as boolean | undefined }), ids);
+          if (!result) throw new Error("The design changed while the picture was being painted; run the command again");
+          return { object: mcpShapeSummary(image), ...result };
         }
         commitShapes(buildWithImage(), image.id, status);
         return { object: mcpShapeSummary(image) };
