@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Presentation: choose the background",
+      "de": "Präsentation: Hintergrund wählen",
+      "da": "Præsentation: vælg baggrunden"
+    },
+    "body": {
+      "en": "White and light parts now stand out in the presentation: “Background” at the top right gives it a color of its own. Pick a ready one, any color from the color field or type a hex value. The editor keeps its background.\n\nA video or GIF of the turning model gets the same color. Start the presentation with Ctrl+Alt+F.",
+      "de": "Weiße und helle Teile heben sich in der Präsentation jetzt ab: „Hintergrund“ oben rechts gibt ihr eine eigene Farbe. Nimm eine der fertigen, eine beliebige aus dem Farbfeld oder tippe einen Hex-Wert ein. Der Editor behält seinen Hintergrund.\n\nEin Video oder GIF vom drehenden Modell bekommt dieselbe Farbe. Die Präsentation startest du mit Strg+Alt+F.",
+      "da": "Hvide og lyse dele træder nu frem i præsentationen: »Baggrund« øverst til højre giver den sin egen farve. Vælg en af de færdige, en vilkårlig fra farvefeltet, eller skriv en hex-værdi. Editoren beholder sin baggrund.\n\nEn video eller GIF af den drejende model får samme farve. Start præsentationen med Ctrl+Alt+F."
+    },
+    "guide": {
+      "section": "viewMode"
+    }
+  },
+  {
+    "title": {
       "en": "Holes in color",
       "de": "Löcher in Farbe",
       "da": "Huller i farve"
