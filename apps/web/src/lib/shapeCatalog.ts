@@ -30,7 +30,7 @@ import {
   DEFAULT_TURNING_KNOB_POCKET_ROOM,
   DEFAULT_TURNING_KNOB_POCKET_SIDE,
   DEFAULT_TURNING_KNOB_TIP_RADIUS,
-  DEFAULT_TURNING_KNOB_WING_LENGTH,
+  normalizeTurningKnobGrip,
   turningKnobPlan,
 } from "@/lib/turningKnob";
 import { DEFAULT_CURVED_CONE_BEND, DEFAULT_CURVED_CONE_TOP, normalizeCurvedConeBend, normalizeCurvedConeTop } from "@/lib/curvedCone";
@@ -1286,14 +1286,12 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
   if (kind === "curvedCone") return { curvedConeTop: DEFAULT_CURVED_CONE_TOP, curvedConeBend: DEFAULT_CURVED_CONE_BEND };
   if (kind === "shapedCylinder") return { ...SHAPED_CYLINDER_DEFAULTS };
   if (kind === "turningKnob") {
-    const plan = turningKnobPlan({});
     return {
       turningKnobGrip: DEFAULT_TURNING_KNOB_GRIP,
       turningKnobDiameter: DEFAULT_TURNING_KNOB_DIAMETER,
       turningKnobLobes: DEFAULT_TURNING_KNOB_LOBES,
       turningKnobNotchDepth: DEFAULT_TURNING_KNOB_NOTCH_DEPTH,
       turningKnobTipRadius: DEFAULT_TURNING_KNOB_TIP_RADIUS,
-      turningKnobLength: DEFAULT_TURNING_KNOB_WING_LENGTH,
       turningKnobHubDiameter: DEFAULT_TURNING_KNOB_HUB_DIAMETER,
       turningKnobArmWidth: DEFAULT_TURNING_KNOB_ARM_WIDTH,
       turningKnobArmTipWidth: DEFAULT_TURNING_KNOB_ARM_TIP_WIDTH,
@@ -1304,7 +1302,6 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
       turningKnobChamfer: DEFAULT_TURNING_KNOB_CHAMFER,
       turningKnobCenter: DEFAULT_TURNING_KNOB_CENTER,
       turningKnobHexSize: DEFAULT_TURNING_KNOB_HEX_SIZE,
-      turningKnobPocketDepth: plan.pocketDepth,
       turningKnobPocketSide: DEFAULT_TURNING_KNOB_POCKET_SIDE,
       turningKnobPocketRoom: DEFAULT_TURNING_KNOB_POCKET_ROOM,
       turningKnobInsertSize: DEFAULT_TURNING_KNOB_INSERT_SIZE,
@@ -2497,7 +2494,21 @@ export function makeShapeFromAsset(
   // A cone given only its radii (MCP, scripts) is as wide as its base, or its top when it stands on its tip.
   const coneBase = asset.kind === "cone" ? customization.baseRadius : undefined;
   const coneDiameter = coneBase === undefined ? undefined : coneBase > 0 ? coneBase * 2 : (customization.topRadius ?? 0) > 0 ? (customization.topRadius as number) * 2 : undefined;
-  const turningKnobStart = asset.kind === "turningKnob" ? turningKnobPlan({ ...customization }) : null;
+  const turningKnobStart = asset.kind === "turningKnob" ? (() => {
+    const grip = normalizeTurningKnobGrip(customization.turningKnobGrip);
+    const isRoundGrip = grip === "star" || grip === "fluted";
+    return turningKnobPlan({
+      ...customization,
+      ...(isRoundGrip
+        ? {
+          turningKnobDiameter: customization.turningKnobDiameter ?? customization.width ?? customization.depth,
+        }
+        : {
+          turningKnobLength: customization.turningKnobLength ?? customization.width,
+          turningKnobHubDiameter: customization.turningKnobHubDiameter ?? customization.depth,
+        }),
+    });
+  })() : null;
   const naturalWidth = washerStart?.width ?? skadisSnapPegBox?.width ?? bearingFields?.width ?? eggPatch?.width ?? turningKnobStart?.width ?? pulleyFields?.width ?? gearSize?.width ?? gridfinityFootprint?.width ?? loftFootprint?.width ?? bentTubeFootprint?.width ?? threadFootprint?.width ?? (asset.kind === "gear" ? gearWidthAsked : customization.width) ?? coneDiameter ?? defaults.width;
   // A rib on its foot (Discussion #1307) keeps its own thickness, a new one's four lines; its box is the foot's width,
   // three times the rib unless a depth was asked for.

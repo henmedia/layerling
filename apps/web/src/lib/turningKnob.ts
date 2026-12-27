@@ -37,13 +37,18 @@ import type { WorkplaneShape } from "@/types/layerling";
  *   centre at its widest (hex across corners / insert d3 / shaft bore outer / round diameter)
  *     + 2 * 1.2 mm wall
  *     <= collar diameter (when collarHeight > 0)
- *     <= narrowest place of the grip (star root circle / wing & pointer hub / flute foot)
- *   and for height:
+ *     and collar diameter + 2 * (chamfer + 0.3 mm ledge) <= narrowest place of the grip
+ *     (star root circle / wing & pointer hub / flute foot)
+ *   Without a collar, each grip end that has an opening keeps at least a 0.4 mm flat ring between the
+ *   chamfer and the opening.
+ *   For height:
  *     pocket or blind hole depth + 0.8 mm floor <= totalHeight (= gripHeight + collarHeight).
  *
  * A larger centre makes the collar and then the grip grow as far as needed (for a star, the root grows by
  * enlarging the outer diameter while keeping lobes, notch depth and tip radius where possible). Making the
- * grip or collar smaller stops at that limit; the centre never shrinks by itself and no wall is cut through.
+ * grip or collar smaller stops at that limit; making the collar wider stops at the ledge limit; the centre
+ * never shrinks by itself and no wall is cut through. The requested chamfer is kept unless its own geometric
+ * limit (outline radius, half grip height, or opening flat ring) cuts it.
  *
  * Scaling by percent and stretched groups (same rule as the pulley's bore):
  *   The centre (hex pocket, insert hole, shaft bore, round hole) holds bought hardware and never scales.
@@ -69,7 +74,11 @@ export type TurningKnobHexSize = TurningKnobMetricHexSize | "custom";
 
 export const TURNING_KNOB_MIN_WALL = 1.2;
 export const TURNING_KNOB_MIN_FLOOR = 0.8;
+export const TURNING_KNOB_COLLAR_LEDGE = 0.3;
+export const TURNING_KNOB_OPENING_RING = 0.4;
 export const TURNING_KNOB_MIN_STAR_NOTCH_RADIUS = 0.5;
+export const TURNING_KNOB_MIN_STAR_TIP_GAP = 0.5;
+export const TURNING_KNOB_MIN_STAR_NECK = 2;
 export const TURNING_KNOB_MIN_TIP_RADIUS = 0.5;
 export const TURNING_KNOB_MIN_LOBES = 3;
 export const TURNING_KNOB_MAX_LOBES = 12;
@@ -89,7 +98,7 @@ export const DEFAULT_TURNING_KNOB_NOTCH_DEPTH = 4;
 export const DEFAULT_TURNING_KNOB_TIP_RADIUS = 4.5;
 export const DEFAULT_TURNING_KNOB_WING_LENGTH = 48;
 export const DEFAULT_TURNING_KNOB_POINTER_LENGTH = 36;
-export const DEFAULT_TURNING_KNOB_HUB_DIAMETER = 22;
+export const DEFAULT_TURNING_KNOB_HUB_DIAMETER = 24;
 export const DEFAULT_TURNING_KNOB_ARM_WIDTH = 12;
 export const DEFAULT_TURNING_KNOB_ARM_TIP_WIDTH = 7;
 export const DEFAULT_TURNING_KNOB_FLUTES = 24;
@@ -289,6 +298,8 @@ export type TurningKnobPlan = {
 };
 
 const round4 = (value: number) => Math.round(value * 10000) / 10000;
+const ceil4 = (value: number) => Math.ceil(value * 10000 - 1e-9) / 10000;
+const floor4 = (value: number) => Math.floor(value * 10000 + 1e-9) / 10000;
 const finite = (value: unknown, fallback: number) => (typeof value === "number" && Number.isFinite(value) ? value : fallback);
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
@@ -321,8 +332,29 @@ export function normalizeTurningKnobInsertSize(value: unknown): string {
 }
 
 /**
+ * Minimum gap between neighbouring convex lobe arcs and narrowest neck width of a lobe
+ * (measured only on the arc spans that actually appear in the outline), at the given inward `inset`.
+ */
+export function starClearances(star: StarGeometry, inset = 0): { tipGap: number; neck: number } {
+  const { outerRadius: R, lobes: n, tipRadius: t, notchCenterDistance: D, notchRadius: rho } = star;
+  const alpha = Math.PI / n;
+  const c = R - t;
+  const tEff = t - inset;
+  const rhoEff = rho + inset;
+  const beta = Math.atan2(D * Math.sin(alpha), D * Math.cos(alpha) - c);
+  const tipGap = beta >= alpha + Math.PI / 2
+    ? 2 * (c * Math.sin(alpha) - tEff)
+    : 2 * (c * Math.sin(alpha) - tEff * Math.sin(beta - alpha));
+  const neck = beta >= Math.PI / 2
+    ? 2 * (D * Math.sin(alpha) - rhoEff)
+    : 2 * (tEff * Math.sin(beta));
+  return { tipGap, neck };
+}
+
+/**
  * Star knob concave notch geometry for outer radius R, root radius r = R - notchDepth, lobes n, tip radius t.
- * Returns null if the denominator is <= 0 or the concave radius D - r < minNotchRadius.
+ * Returns null if the tangent circle does not exist, the concave radius is < minNotchRadius,
+ * neighbouring tips come closer than TURNING_KNOB_MIN_STAR_TIP_GAP, or a lobe neck is narrower than TURNING_KNOB_MIN_STAR_NECK.
  */
 export function solveStarNotch(R: number, r: number, n: number, t: number, minNotchRadius = TURNING_KNOB_MIN_STAR_NOTCH_RADIUS): StarGeometry | null {
   if (!(R > 0 && r > 0 && r < R && t >= TURNING_KNOB_MIN_TIP_RADIUS && t < R - 0.1 && n >= TURNING_KNOB_MIN_LOBES)) return null;
@@ -334,43 +366,109 @@ export function solveStarNotch(R: number, r: number, n: number, t: number, minNo
   const D = (rmT * rmT - rMinusT * rMinusT) / (2 * den);
   const rho = D - r;
   if (!(rho >= minNotchRadius - 1e-9) || !Number.isFinite(D) || D > 1e5) return null;
-  // Also check (R - t)^2 + r^2 - 2(R - t)r cos(pi/n) > t^2 explicitly.
+  const disc = rmT * rmT + r * r - 2 * rmT * r * cosAlpha - t * t;
+  if (!(disc > 0)) return null;
+  const candidate: StarGeometry = { outerRadius: R, rootRadius: r, lobes: n, tipRadius: t, notchCenterDistance: D, notchRadius: rho };
+  const { tipGap, neck } = starClearances(candidate, 0);
+  if (tipGap < TURNING_KNOB_MIN_STAR_TIP_GAP - 1e-6) return null;
+  if (neck < TURNING_KNOB_MIN_STAR_NECK - 1e-6) return null;
+  return candidate;
+}
+
+/**
+ * Unchecked star circle solution (ignoring tip-gap and neck limits) used internally to bracket bounds.
+ */
+function rawStarNotch(R: number, r: number, n: number, t: number): StarGeometry | null {
+  if (!(R > 0 && r > 0 && r < R && t >= TURNING_KNOB_MIN_TIP_RADIUS && t < R - 0.1 && n >= TURNING_KNOB_MIN_LOBES)) return null;
+  const cosAlpha = Math.cos(Math.PI / n);
+  const rmT = R - t;
+  const rMinusT = r - t;
+  const den = rmT * cosAlpha - rMinusT;
+  if (!(den > 1e-4)) return null;
+  const D = (rmT * rmT - rMinusT * rMinusT) / (2 * den);
+  const rho = D - r;
+  if (!(rho >= TURNING_KNOB_MIN_STAR_NOTCH_RADIUS - 1e-9) || !Number.isFinite(D) || D > 1e5) return null;
   const disc = rmT * rmT + r * r - 2 * rmT * r * cosAlpha - t * t;
   if (!(disc > 0)) return null;
   return { outerRadius: R, rootRadius: r, lobes: n, tipRadius: t, notchCenterDistance: D, notchRadius: rho };
 }
 
 /**
- * Valid tipRadius bounds [minTip, maxTip] for a star knob of outer radius R, root radius r, and n lobes,
- * guaranteeing both den > 0 and concave radius D - r >= TURNING_KNOB_MIN_STAR_NOTCH_RADIUS.
+ * Valid tipRadius bounds [min, max] for a star knob of outer radius R, root radius r, and n lobes,
+ * enforcing den > 0, concave radius >= minNotchRadius, tip gap >= 0.5 mm, and lobe neck >= 2 mm.
  */
 export function starTipRadiusBounds(R: number, r: number, n: number, minNotchRadius = TURNING_KNOB_MIN_STAR_NOTCH_RADIUS): { min: number; max: number } {
   const cosAlpha = Math.cos(Math.PI / n);
   const oneMinusCos = 1 - cosAlpha;
-  // den = (R - t) cos(a) - (r - t) > 0  =>  t * (1 - cos(a)) > r - R cos(a)
   const minFromDen = (r - R * cosAlpha) / oneMinusCos + 0.05;
-  // rho = D - r >= rho_min  is linear in t:
-  // R^2 + r^2 - 2 R r cos(a) - 2 rho_min (R cos(a) - r) >= 2 t (R - r cos(a) + rho_min (1 - cos(a)))
   const num = R * R + r * r - 2 * R * r * cosAlpha - 2 * minNotchRadius * (R * cosAlpha - r);
   const den = 2 * (R - r * cosAlpha + minNotchRadius * oneMinusCos);
   const maxFromRho = den > 1e-9 ? num / den : 0;
-  // Keep tip circle well inside outer circle so centre radius R - t >= 0.5 mm.
   const maxFromR = R - 0.5;
-  const min = Math.max(TURNING_KNOB_MIN_TIP_RADIUS, minFromDen);
-  const max = Math.min(maxFromRho, maxFromR);
-  return { min, max };
+  let lo = Math.max(TURNING_KNOB_MIN_TIP_RADIUS, minFromDen);
+  let hi = Math.min(maxFromRho, maxFromR);
+  if (lo > hi) return { min: lo, max: hi };
+
+  // Neck width increases monotonically with t: tighten `lo` until neck >= TURNING_KNOB_MIN_STAR_NECK.
+  const neckAt = (t: number) => {
+    const s = rawStarNotch(R, r, n, t);
+    return s ? starClearances(s, 0).neck : -Infinity;
+  };
+  if (neckAt(hi) < TURNING_KNOB_MIN_STAR_NECK) return { min: hi + 1, max: hi };
+  if (neckAt(lo) < TURNING_KNOB_MIN_STAR_NECK) {
+    let a = lo;
+    let b = hi;
+    for (let i = 0; i < 28; i += 1) {
+      const mid = (a + b) / 2;
+      if (neckAt(mid) >= TURNING_KNOB_MIN_STAR_NECK) b = mid;
+      else a = mid;
+    }
+    lo = b;
+  }
+
+  // Tip gap decreases monotonically with t: tighten `hi` until tipGap >= TURNING_KNOB_MIN_STAR_TIP_GAP.
+  const gapAt = (t: number) => {
+    const s = rawStarNotch(R, r, n, t);
+    return s ? starClearances(s, 0).tipGap : -Infinity;
+  };
+  if (gapAt(lo) < TURNING_KNOB_MIN_STAR_TIP_GAP) return { min: lo, max: lo - 1 };
+  if (gapAt(hi) < TURNING_KNOB_MIN_STAR_TIP_GAP) {
+    let a = lo;
+    let b = hi;
+    for (let i = 0; i < 28; i += 1) {
+      const mid = (a + b) / 2;
+      if (gapAt(mid) >= TURNING_KNOB_MIN_STAR_TIP_GAP) a = mid;
+      else b = mid;
+    }
+    hi = a;
+  }
+
+  return { min: lo, max: hi };
 }
 
 /**
- * Valid notchDepth bounds [minNotch, maxNotch] for a star knob of outer radius R, n lobes, tip radius t,
+ * Valid notchDepth bounds [min, max] for a star knob of outer radius R, n lobes, tip radius t,
  * and minimum root radius minRoot.
  */
 export function starNotchDepthBounds(R: number, n: number, t: number, minRoot: number): { min: number; max: number } {
   const cosAlpha = Math.cos(Math.PI / n);
-  // den = notchDepth - (R - t)(1 - cos(a)) > 0
   const minFromDen = Math.max(0.5, (R - t) * (1 - cosAlpha) + 0.15);
-  const maxFromRoot = Math.max(minFromDen, R - minRoot);
-  return { min: minFromDen, max: maxFromRoot };
+  const rawMax = Math.max(minFromDen, R - minRoot);
+  if (solveStarNotch(R, R - minFromDen, n, t) === null) {
+    return { min: minFromDen, max: rawMax };
+  }
+  if (solveStarNotch(R, R - rawMax, n, t) !== null) {
+    return { min: minFromDen, max: rawMax };
+  }
+  // Deepening the notch narrows both the lobe neck and the tip gap: bisect the deepest valid notch.
+  let lo = minFromDen;
+  let hi = rawMax;
+  for (let i = 0; i < 28; i += 1) {
+    const mid = (lo + hi) / 2;
+    if (solveStarNotch(R, R - mid, n, t) !== null) lo = mid;
+    else hi = mid;
+  }
+  return { min: minFromDen, max: lo };
 }
 
 /**
@@ -746,176 +844,17 @@ export function turningKnobPlan(fields: TurningKnobFields = {}): TurningKnobPlan
   const finalInsertHoleDepth = Math.min(insertHoleDepth, Math.max(1, totalHeight - TURNING_KNOB_MIN_FLOOR));
   const holeDepth = rawHoleDepth > 0 ? Math.min(rawHoleDepth, Math.max(0.5, totalHeight - TURNING_KNOB_MIN_FLOOR)) : 0;
 
-  // 3. Resolve collar diameter (at least minCollarDiameter when collarHeight > 0).
-  const minNeededRootDiameter = Math.max(6, minCollarDiameter);
-  let collarDiameter = collarHeight > 0
-    ? clamp(finite(fields.turningKnobCollarDiameter, DEFAULT_TURNING_KNOB_COLLAR_DIAMETER), Math.max(4, minCollarDiameter), TURNING_KNOB_MAX_DIAMETER)
-    : Math.max(4, minCollarDiameter);
-
-  // 4. Resolve grip geometry, growing the grip if needed so gripNarrowestDiameter >= max(minCollarDiameter, collarDiameter? No: chain is centre+wall <= collar <= grip).
-  // Wait: if user enlarged centre, collar grew to minCollarDiameter, and grip must be >= minCollarDiameter.
-  // If user enlarged collar directly (above minCollarDiameter), collar clamps to gripNarrowestDiameter (making collar larger stops at grip, or grip stays; wait: spec says:
-  // "A larger centre makes the collar and then the grip grow as far as needed... Making the grip or the collar smaller stops at that limit").
-  // So minGripNarrowest = minNeededRootDiameter (from centre + wall), and afterwards collarDiameter is clamped to [minCollarDiameter, gripNarrowestDiameter]!
-  let diameter = clamp(finite(fields.turningKnobDiameter, DEFAULT_TURNING_KNOB_DIAMETER), 10, TURNING_KNOB_MAX_DIAMETER);
-  const lobes = clamp(Math.round(finite(fields.turningKnobLobes, DEFAULT_TURNING_KNOB_LOBES)), TURNING_KNOB_MIN_LOBES, TURNING_KNOB_MAX_LOBES);
-  let notchDepth = Math.max(0.5, finite(fields.turningKnobNotchDepth, DEFAULT_TURNING_KNOB_NOTCH_DEPTH));
-  let tipRadius = Math.max(TURNING_KNOB_MIN_TIP_RADIUS, finite(fields.turningKnobTipRadius, DEFAULT_TURNING_KNOB_TIP_RADIUS));
-
-  let hubDiameter = clamp(finite(fields.turningKnobHubDiameter, DEFAULT_TURNING_KNOB_HUB_DIAMETER), minNeededRootDiameter, TURNING_KNOB_MAX_DIAMETER);
-  let length = finite(fields.turningKnobLength, grip === "pointer" ? DEFAULT_TURNING_KNOB_POINTER_LENGTH : DEFAULT_TURNING_KNOB_WING_LENGTH);
-  let armWidth = finite(fields.turningKnobArmWidth, DEFAULT_TURNING_KNOB_ARM_WIDTH);
-  let armTipWidth = finite(fields.turningKnobArmTipWidth, DEFAULT_TURNING_KNOB_ARM_TIP_WIDTH);
-
-  let flutes = clamp(Math.round(finite(fields.turningKnobFlutes, DEFAULT_TURNING_KNOB_FLUTES)), TURNING_KNOB_MIN_FLUTES, TURNING_KNOB_MAX_FLUTES);
-  let fluteDepth = Math.max(TURNING_KNOB_MIN_FLUTE_DEPTH, finite(fields.turningKnobFluteDepth, DEFAULT_TURNING_KNOB_FLUTE_DEPTH));
-
-  let star: StarGeometry | null = null;
-  let wing: WingGeometry | null = null;
-  let gripNarrowestDiameter = diameter;
-  let maxChamferFromOutline = gripHeight / 2 - 0.1;
-
-  // Limits defaults (refined per grip below).
-  let minDiameter = minNeededRootDiameter + 2;
-  let minNotchDepth = 0.5;
-  let maxNotchDepth = 10;
-  let minTipRadius = TURNING_KNOB_MIN_TIP_RADIUS;
-  let maxTipRadius = 10;
-  let minLength = hubDiameter + 4;
-  let minArmWidth = 3;
-  let maxArmWidth = Math.max(3, hubDiameter - 0.5);
-  let minArmTipWidth = 2;
-  let maxArmTipWidth = armWidth;
-  let maxFlutes = TURNING_KNOB_MAX_FLUTES;
-  let maxFluteDepth = 5;
-
-  if (grip === "star") {
-    // Grow diameter if root circle is smaller than minNeededRootDiameter, keeping notchDepth where possible.
-    const minRoot = minNeededRootDiameter / 2;
-    const cosAlpha = Math.cos(Math.PI / lobes);
-    // Smallest possible notchDepth for den > 0 with a valid tipRadius >= 0.5:
-    // Roughly R - r > (R - t)(1 - cos(alpha)).
-    // First ensure R >= minRoot + notchDepth (grow diameter if centre requires a larger root).
-    const wantedRoot = diameter / 2 - notchDepth;
-    if (wantedRoot < minRoot) {
-      diameter = Math.min(TURNING_KNOB_MAX_DIAMETER, round4(2 * (minRoot + notchDepth)));
-    }
-    // Re-check minimum diameter: even at smallest notch, R must exceed minRoot + minNotch.
-    const minR = Math.max(5, (minRoot + 0.25) / Math.max(0.2, cosAlpha));
-    minDiameter = round4(Math.max(2 * minRoot + 2, 2 * minR));
-    diameter = clamp(diameter, minDiameter, TURNING_KNOB_MAX_DIAMETER);
-    const R = diameter / 2;
-
-    // Clamp tipRadius first to a sane upper bound for (R, lobes), then clamp notchDepth, then finalize tipRadius.
-    // Find valid notchDepth range where a valid tipRadius >= MIN_TIP_RADIUS exists.
-    // At t = MIN_TIP_RADIUS, minNotch from den is (R - MIN_TIP_RADIUS) * (1 - cosAlpha) + 0.15.
-    // Wait: larger t REDUCES minNotch from den (since (R - t)(1 - cosAlpha) shrinks as t grows!).
-    // So the true minimum notchDepth that admits SOME valid tipRadius is found when t = maxTip(R, r, n).
-    const notchRangeAtT = starNotchDepthBounds(R, lobes, Math.min(tipRadius, R - 1), minRoot);
-    // Also check with a larger t if needed so shallow notches with larger tips are allowed.
-    const minNotchPossible = Math.max(0.5, (R - Math.min(R * 0.45, R - 1)) * (1 - cosAlpha) + 0.15);
-    minNotchDepth = round4(Math.min(notchRangeAtT.min, minNotchPossible));
-    maxNotchDepth = round4(Math.max(minNotchDepth, R - minRoot));
-    notchDepth = clamp(notchDepth, minNotchDepth, maxNotchDepth);
-
-    let r = R - notchDepth;
-    let tipBounds = starTipRadiusBounds(R, r, lobes);
-    if (tipBounds.min > tipBounds.max) {
-      // Notch is too shallow for any tip radius to satisfy both den > 0 and rho >= 0.5; deepen notch until feasible.
-      let lo = notchDepth;
-      let hi = maxNotchDepth;
-      for (let i = 0; i < 24; i += 1) {
-        const mid = (lo + hi) / 2;
-        const b = starTipRadiusBounds(R, R - mid, lobes);
-        if (b.min <= b.max) hi = mid;
-        else lo = mid;
-      }
-      notchDepth = round4(hi);
-      r = R - notchDepth;
-      tipBounds = starTipRadiusBounds(R, r, lobes);
-      // If still infeasible (huge minRoot vs small R), grow R slightly.
-      if (tipBounds.min > tipBounds.max) {
-        diameter = Math.min(TURNING_KNOB_MAX_DIAMETER, round4(2 * (minRoot + Math.max(notchDepth, 2)) / Math.max(0.4, cosAlpha)));
-        r = diameter / 2 - notchDepth;
-        tipBounds = starTipRadiusBounds(diameter / 2, r, lobes);
-      }
-    }
-
-    minTipRadius = round4(Math.max(TURNING_KNOB_MIN_TIP_RADIUS, tipBounds.min));
-    maxTipRadius = round4(Math.max(minTipRadius, tipBounds.max));
-    tipRadius = clamp(tipRadius, minTipRadius, maxTipRadius);
-
-    // Recompute notchDepth limits for the final tipRadius so inspector matches.
-    const finalNotchBounds = starNotchDepthBounds(diameter / 2, lobes, tipRadius, minRoot);
-    minNotchDepth = round4(finalNotchBounds.min);
-    maxNotchDepth = round4(Math.max(minNotchDepth, diameter / 2 - minRoot));
-    notchDepth = clamp(notchDepth, minNotchDepth, maxNotchDepth);
-
-    star = solveStarNotch(diameter / 2, diameter / 2 - notchDepth, lobes, tipRadius);
-    if (!star) {
-      // Guaranteed valid fallback: pick a safe notch depth and mid-range tip radius.
-      let Rf = diameter / 2;
-      let nf = Math.min(Math.max(Rf * (1 - cosAlpha) + 0.5, 1.5), Math.max(1.5, Rf - minRoot));
-      if (Rf - nf < minRoot) {
-        Rf = Math.min(TURNING_KNOB_MAX_DIAMETER / 2, minRoot + nf);
-        diameter = round4(2 * Rf);
-      }
-      const tb = starTipRadiusBounds(Rf, Rf - nf, lobes);
-      tipRadius = round4(clamp(Math.min(tipRadius, (tb.min + tb.max) / 2), tb.min, Math.max(tb.min, tb.max)));
-      notchDepth = round4(nf);
-      star = solveStarNotch(Rf, Rf - nf, lobes, tipRadius) ?? solveStarNotch(Rf, Rf - nf, lobes, TURNING_KNOB_MIN_TIP_RADIUS)!;
-    }
-
-    gripNarrowestDiameter = round4(2 * star.rootRadius);
-    maxChamferFromOutline = Math.max(0, star.tipRadius - 0.15);
-  } else if (grip === "wing" || grip === "pointer") {
-    const double = grip === "wing";
-    hubDiameter = clamp(hubDiameter, minNeededRootDiameter, TURNING_KNOB_MAX_DIAMETER);
-    maxArmWidth = round4(Math.max(2, hubDiameter - 0.5));
-    minArmWidth = Math.min(3, maxArmWidth);
-    armWidth = clamp(armWidth, minArmWidth, maxArmWidth);
-    minArmTipWidth = Math.min(2, armWidth);
-    maxArmTipWidth = armWidth;
-    armTipWidth = clamp(armTipWidth, minArmTipWidth, maxArmTipWidth);
-
-    minLength = round4(double ? hubDiameter + armTipWidth + 4 : hubDiameter + armTipWidth / 2 + 3);
-    length = clamp(length, minLength, TURNING_KNOB_MAX_DIAMETER);
-    wing = solveWingGeometry(double, hubDiameter, length, armWidth, armTipWidth);
-    gripNarrowestDiameter = hubDiameter;
-    maxChamferFromOutline = Math.max(0, Math.min(wing.tipRadius, wing.hubRadius) - 0.15);
-  } else {
-    // Fluted grip: round knurl wave.
-    const minRoot = minNeededRootDiameter / 2;
-    minDiameter = round4(Math.max(10, 2 * (minRoot + TURNING_KNOB_MIN_FLUTE_DEPTH)));
-    if (diameter / 2 - fluteDepth < minRoot) {
-      diameter = Math.min(TURNING_KNOB_MAX_DIAMETER, round4(2 * (minRoot + fluteDepth)));
-    }
-    diameter = clamp(diameter, minDiameter, TURNING_KNOB_MAX_DIAMETER);
-    maxFlutes = clamp(Math.floor((Math.PI * diameter) / MIN_KNURL_PITCH), TURNING_KNOB_MIN_FLUTES, TURNING_KNOB_MAX_FLUTES);
-    flutes = clamp(flutes, TURNING_KNOB_MIN_FLUTES, maxFlutes);
-    maxFluteDepth = round4(Math.max(
-      TURNING_KNOB_MIN_FLUTE_DEPTH,
-      Math.min(maxRoundKnurlDepth(diameter, flutes), diameter / 2 - minRoot),
-    ));
-    fluteDepth = clamp(fluteDepth, TURNING_KNOB_MIN_FLUTE_DEPTH, maxFluteDepth);
-    gripNarrowestDiameter = round4(diameter - 2 * fluteDepth);
-    const wave = roundKnurlWave(diameter, flutes, fluteDepth);
-    const arcs = roundToothArcs(wave, 0);
-    maxChamferFromOutline = Math.max(0, arcs.tooth.radius - 0.1);
-  }
-
-  // 5. Finalize collar diameter: minCollarDiameter <= collarDiameter <= gripNarrowestDiameter.
-  const minCollar = Math.max(4, minCollarDiameter);
-  const maxCollar = Math.max(minCollar, gripNarrowestDiameter);
-  collarDiameter = clamp(collarDiameter, minCollar, maxCollar);
-
-  // 6. Finalize chamfers: never turn over an outline arc, never meet at mid-height, and top chamfer never undercuts collar.
-  const maxChamfer = round4(Math.max(0, Math.min(maxChamferFromOutline, gripHeight / 2 - 0.1)));
-  const chamfer = clamp(finite(fields.turningKnobChamfer, DEFAULT_TURNING_KNOB_CHAMFER), 0, maxChamfer);
-  const gripTopChamfer = collarHeight > 0
-    ? round4(Math.min(chamfer, Math.max(0, (gripNarrowestDiameter - collarDiameter) / 2 - 0.05)))
-    : chamfer;
-  // Rim chamfer on collar: small, never eats into the top centre opening.
+  // 3. Determine centre openings on the bottom (grip) and top (collar) faces.
+  const bottomOpeningDiameter =
+    center === "hex"
+      ? (pocketSide === "grip" ? hexPocketAcrossCorners : hexHoleDiameter)
+      : center === "insert"
+        ? 0
+        : center === "shaft"
+          ? (holeDepth > 0 ? 0 : centerMaxDiameter)
+          : center === "round"
+            ? (holeDepth > 0 ? 0 : centerHoleSize)
+            : 0;
   const topOpeningDiameter =
     center === "hex"
       ? (pocketSide === "collar" ? hexPocketAcrossCorners : hexHoleDiameter)
@@ -926,9 +865,287 @@ export function turningKnobPlan(fields: TurningKnobFields = {}): TurningKnobPlan
           : center === "round"
             ? centerHoleSize
             : 0;
+
+  // 4. Resolve grip geometry along the conflict chain:
+  //    centre + 2 * 1.2 mm <= collar (if present), and collar + 2 * (chamfer + 0.3 mm) <= narrowest grip.
+  const minCollar = Math.max(4, minCollarDiameter);
+  const maxChamferFromHeight = Math.max(0, gripHeight / 2 - 0.1);
+  const wantedChamfer = clamp(finite(fields.turningKnobChamfer, DEFAULT_TURNING_KNOB_CHAMFER), 0, maxChamferFromHeight);
+
+  const lobes = clamp(Math.round(finite(fields.turningKnobLobes, DEFAULT_TURNING_KNOB_LOBES)), TURNING_KNOB_MIN_LOBES, TURNING_KNOB_MAX_LOBES);
+
+  const resolveGripForChamfer = (chamferForRoot: number) => {
+    const minNeededRootDiameter = collarHeight > 0
+      ? Math.max(6, ceil4(minCollar + 2 * (chamferForRoot + TURNING_KNOB_COLLAR_LEDGE)))
+      : Math.max(6, ceil4(minCollarDiameter));
+
+    let diameter = clamp(finite(fields.turningKnobDiameter, DEFAULT_TURNING_KNOB_DIAMETER), 10, TURNING_KNOB_MAX_DIAMETER);
+    let notchDepth = Math.max(0.5, finite(fields.turningKnobNotchDepth, DEFAULT_TURNING_KNOB_NOTCH_DEPTH));
+    let tipRadius = Math.max(TURNING_KNOB_MIN_TIP_RADIUS, finite(fields.turningKnobTipRadius, DEFAULT_TURNING_KNOB_TIP_RADIUS));
+
+    let hubDiameter = clamp(finite(fields.turningKnobHubDiameter, DEFAULT_TURNING_KNOB_HUB_DIAMETER), minNeededRootDiameter, TURNING_KNOB_MAX_DIAMETER);
+    let length = finite(fields.turningKnobLength, grip === "pointer" ? DEFAULT_TURNING_KNOB_POINTER_LENGTH : DEFAULT_TURNING_KNOB_WING_LENGTH);
+    let armWidth = finite(fields.turningKnobArmWidth, DEFAULT_TURNING_KNOB_ARM_WIDTH);
+    let armTipWidth = finite(fields.turningKnobArmTipWidth, DEFAULT_TURNING_KNOB_ARM_TIP_WIDTH);
+
+    let flutes = clamp(Math.round(finite(fields.turningKnobFlutes, DEFAULT_TURNING_KNOB_FLUTES)), TURNING_KNOB_MIN_FLUTES, TURNING_KNOB_MAX_FLUTES);
+    let fluteDepth = Math.max(TURNING_KNOB_MIN_FLUTE_DEPTH, finite(fields.turningKnobFluteDepth, DEFAULT_TURNING_KNOB_FLUTE_DEPTH));
+
+    let star: StarGeometry | null = null;
+    let wing: WingGeometry | null = null;
+    let gripNarrowestDiameter = diameter;
+    let maxChamferFromOutline = maxChamferFromHeight;
+
+    let minDiameter = minNeededRootDiameter + 2;
+    let minNotchDepth = 0.5;
+    let maxNotchDepth = 10;
+    let minTipRadius = TURNING_KNOB_MIN_TIP_RADIUS;
+    let maxTipRadius = 10;
+    let minLength = hubDiameter + 4;
+    let minArmWidth = 3;
+    let maxArmWidth = Math.max(3, hubDiameter - 0.5);
+    let minArmTipWidth = 2;
+    let maxArmTipWidth = armWidth;
+    let maxFlutes = TURNING_KNOB_MAX_FLUTES;
+    let maxFluteDepth = 5;
+
+    if (grip === "star") {
+      const minRoot = minNeededRootDiameter / 2;
+      const cosAlpha = Math.cos(Math.PI / lobes);
+      // Grow diameter if the root circle would be narrower than minRoot, keeping notchDepth where possible.
+      if (diameter / 2 - notchDepth < minRoot) {
+        diameter = Math.min(TURNING_KNOB_MAX_DIAMETER, ceil4(2 * (minRoot + notchDepth)));
+      }
+      const minR = Math.max(5, (minRoot + 0.25) / Math.max(0.2, cosAlpha));
+      minDiameter = ceil4(Math.max(2 * minRoot + 2, 2 * minR));
+      diameter = clamp(diameter, minDiameter, TURNING_KNOB_MAX_DIAMETER);
+
+      // Find a feasible notchDepth in [0.5, R - minRoot] closest to the requested value; grow R if none fits.
+      const findFeasibleNotch = (R: number, targetNotch: number): { notch: number; bounds: { min: number; max: number } } | null => {
+        const hiLimit = R - minRoot;
+        if (hiLimit < 0.5) return null;
+        const clamped = clamp(targetNotch, 0.5, hiLimit);
+        const atClamped = starTipRadiusBounds(R, R - clamped, lobes);
+        if (atClamped.min <= atClamped.max) return { notch: clamped, bounds: atClamped };
+
+        // Probe the range to locate a feasible notchDepth, then bisect towards targetNotch.
+        const probes = 32;
+        let bestFeasible: number | null = null;
+        for (let i = 0; i <= probes; i += 1) {
+          const d = 0.5 + ((hiLimit - 0.5) * i) / probes;
+          const b = starTipRadiusBounds(R, R - d, lobes);
+          if (b.min <= b.max) {
+            if (bestFeasible === null || Math.abs(d - clamped) < Math.abs(bestFeasible - clamped)) {
+              bestFeasible = d;
+            }
+          }
+        }
+        if (bestFeasible === null) return null;
+
+        let ok = bestFeasible;
+        let bad = clamped;
+        for (let i = 0; i < 24; i += 1) {
+          const mid = (ok + bad) / 2;
+          const b = starTipRadiusBounds(R, R - mid, lobes);
+          if (b.min <= b.max) ok = mid;
+          else bad = mid;
+        }
+        const finalD = round4(ok);
+        const finalB = starTipRadiusBounds(R, R - finalD, lobes);
+        if (finalB.min <= finalB.max) return { notch: finalD, bounds: finalB };
+        return { notch: bestFeasible, bounds: starTipRadiusBounds(R, R - bestFeasible, lobes) };
+      };
+
+      let R = diameter / 2;
+      let feasible = findFeasibleNotch(R, notchDepth);
+      while (!feasible && R < TURNING_KNOB_MAX_DIAMETER / 2) {
+        R = Math.min(TURNING_KNOB_MAX_DIAMETER / 2, ceil4(R + Math.max(1.5, R * 0.08)));
+        feasible = findFeasibleNotch(R, notchDepth);
+      }
+      diameter = round4(2 * R);
+      minDiameter = Math.min(minDiameter, diameter);
+
+      if (feasible) {
+        notchDepth = feasible.notch;
+        const tb = feasible.bounds;
+        minTipRadius = ceil4(Math.max(TURNING_KNOB_MIN_TIP_RADIUS, tb.min));
+        maxTipRadius = floor4(Math.max(minTipRadius, tb.max));
+        if (minTipRadius > maxTipRadius) {
+          const mid = round4((tb.min + tb.max) / 2);
+          minTipRadius = mid;
+          maxTipRadius = mid;
+        }
+        tipRadius = clamp(tipRadius, minTipRadius, maxTipRadius);
+
+        const finalNotchBounds = starNotchDepthBounds(R, lobes, tipRadius, minRoot);
+        minNotchDepth = ceil4(finalNotchBounds.min);
+        maxNotchDepth = floor4(Math.max(minNotchDepth, finalNotchBounds.max));
+        if (minNotchDepth > maxNotchDepth) {
+          minNotchDepth = notchDepth;
+          maxNotchDepth = notchDepth;
+        }
+        notchDepth = clamp(notchDepth, minNotchDepth, maxNotchDepth);
+        star = solveStarNotch(R, R - notchDepth, lobes, tipRadius);
+      }
+
+      if (!star) {
+        // Fallback when diameter is capped at TURNING_KNOB_MAX_DIAMETER.
+        const fallback = findFeasibleNotch(R, Math.min(R - minRoot, Math.max(1.5, R * (1 - cosAlpha) + 0.5)));
+        if (fallback) {
+          notchDepth = round4(fallback.notch);
+          tipRadius = round4((fallback.bounds.min + fallback.bounds.max) / 2);
+          minNotchDepth = notchDepth;
+          maxNotchDepth = notchDepth;
+          minTipRadius = tipRadius;
+          maxTipRadius = tipRadius;
+          star = solveStarNotch(R, R - notchDepth, lobes, tipRadius);
+        }
+      }
+      if (!star) {
+        const nf = Math.max(0.5, Math.min(R - minRoot, R * (1 - cosAlpha) + 0.5));
+        notchDepth = round4(nf);
+        tipRadius = TURNING_KNOB_MIN_TIP_RADIUS;
+        star = rawStarNotch(R, R - nf, lobes, tipRadius)!;
+      }
+
+      gripNarrowestDiameter = round4(2 * star.rootRadius);
+      // Chamfer inset loop must keep tip radius >= 0.15 mm and lobe neck >= 0.5 mm.
+      const alpha = Math.PI / star.lobes;
+      const c = star.outerRadius - star.tipRadius;
+      const beta = Math.atan2(star.notchCenterDistance * Math.sin(alpha), star.notchCenterDistance * Math.cos(alpha) - c);
+      const minInsetNeck = 0.5;
+      const maxFromNeck = beta >= Math.PI / 2
+        ? star.notchCenterDistance * Math.sin(alpha) - star.notchRadius - minInsetNeck / 2
+        : star.tipRadius - minInsetNeck / Math.max(1e-6, 2 * Math.sin(beta));
+      maxChamferFromOutline = Math.max(0, Math.min(star.tipRadius - 0.15, maxFromNeck));
+    } else if (grip === "wing" || grip === "pointer") {
+      const double = grip === "wing";
+      hubDiameter = clamp(hubDiameter, minNeededRootDiameter, TURNING_KNOB_MAX_DIAMETER);
+      maxArmWidth = floor4(Math.max(2, hubDiameter - 0.5));
+      minArmWidth = Math.min(3, maxArmWidth);
+      armWidth = clamp(armWidth, minArmWidth, maxArmWidth);
+      minArmTipWidth = Math.min(2, armWidth);
+      maxArmTipWidth = armWidth;
+      armTipWidth = clamp(armTipWidth, minArmTipWidth, maxArmTipWidth);
+
+      minLength = ceil4(double ? hubDiameter + armTipWidth + 4 : hubDiameter + armTipWidth / 2 + 3);
+      length = clamp(length, minLength, TURNING_KNOB_MAX_DIAMETER);
+      wing = solveWingGeometry(double, hubDiameter, length, armWidth, armTipWidth);
+      gripNarrowestDiameter = hubDiameter;
+      maxChamferFromOutline = Math.max(0, Math.min(wing.tipRadius, wing.hubRadius) - 0.15);
+    } else {
+      // Fluted grip: round knurl wave.
+      const minRoot = minNeededRootDiameter / 2;
+      minDiameter = ceil4(Math.max(10, 2 * (minRoot + TURNING_KNOB_MIN_FLUTE_DEPTH)));
+      if (diameter / 2 - fluteDepth < minRoot) {
+        diameter = Math.min(TURNING_KNOB_MAX_DIAMETER, ceil4(2 * (minRoot + fluteDepth)));
+      }
+      diameter = clamp(diameter, minDiameter, TURNING_KNOB_MAX_DIAMETER);
+      maxFlutes = clamp(Math.floor((Math.PI * diameter) / MIN_KNURL_PITCH), TURNING_KNOB_MIN_FLUTES, TURNING_KNOB_MAX_FLUTES);
+      flutes = clamp(flutes, TURNING_KNOB_MIN_FLUTES, maxFlutes);
+      maxFluteDepth = floor4(Math.max(
+        TURNING_KNOB_MIN_FLUTE_DEPTH,
+        Math.min(maxRoundKnurlDepth(diameter, flutes), diameter / 2 - minRoot),
+      ));
+      fluteDepth = clamp(fluteDepth, TURNING_KNOB_MIN_FLUTE_DEPTH, maxFluteDepth);
+      gripNarrowestDiameter = round4(diameter - 2 * fluteDepth);
+      const wave = roundKnurlWave(diameter, flutes, fluteDepth);
+      const arcs = roundToothArcs(wave, 0);
+      maxChamferFromOutline = Math.max(0, arcs.tooth.radius - 0.1);
+    }
+
+    return {
+      minNeededRootDiameter,
+      diameter,
+      notchDepth,
+      tipRadius,
+      hubDiameter,
+      length,
+      armWidth,
+      armTipWidth,
+      flutes,
+      fluteDepth,
+      star,
+      wing,
+      gripNarrowestDiameter,
+      maxChamferFromOutline,
+      minDiameter,
+      minNotchDepth,
+      maxNotchDepth,
+      minTipRadius,
+      maxTipRadius,
+      minLength,
+      minArmWidth,
+      maxArmWidth,
+      minArmTipWidth,
+      maxArmTipWidth,
+      maxFlutes,
+      maxFluteDepth,
+    };
+  };
+
+  let resolvedGrip = resolveGripForChamfer(wantedChamfer);
+  if (collarHeight > 0 && wantedChamfer > resolvedGrip.maxChamferFromOutline + 1e-6) {
+    // Re-resolve with the geometrically achievable chamfer so the grip does not grow for an impossible chamfer.
+    resolvedGrip = resolveGripForChamfer(floor4(resolvedGrip.maxChamferFromOutline));
+  }
+
+  const {
+    minNeededRootDiameter,
+    diameter,
+    notchDepth,
+    tipRadius,
+    hubDiameter,
+    length,
+    armWidth,
+    armTipWidth,
+    flutes,
+    fluteDepth,
+    star,
+    wing,
+    gripNarrowestDiameter,
+    maxChamferFromOutline,
+    minDiameter,
+    minNotchDepth,
+    maxNotchDepth,
+    minTipRadius,
+    maxTipRadius,
+    minLength,
+    minArmWidth,
+    maxArmWidth,
+    minArmTipWidth,
+    maxArmTipWidth,
+    maxFlutes,
+    maxFluteDepth,
+  } = resolvedGrip;
+
+  // 5. Finalize chamfers: bounded by outline arcs, half grip height, collar ledge (when collared),
+  //    and the 0.4 mm flat ring around any centre opening on the grip's ends.
+  const maxChamferFromCollar = collarHeight > 0
+    ? Math.max(0, (gripNarrowestDiameter - minCollar) / 2 - TURNING_KNOB_COLLAR_LEDGE)
+    : Infinity;
+  const maxGripEndOpening = collarHeight > 0
+    ? bottomOpeningDiameter
+    : Math.max(bottomOpeningDiameter, topOpeningDiameter);
+  const maxChamferFromOpening = maxGripEndOpening > 0
+    ? Math.max(0, (gripNarrowestDiameter - maxGripEndOpening) / 2 - TURNING_KNOB_OPENING_RING)
+    : Infinity;
+  const maxChamfer = floor4(Math.max(0, Math.min(maxChamferFromOutline, maxChamferFromHeight, maxChamferFromCollar, maxChamferFromOpening)));
+  const chamfer = clamp(wantedChamfer, 0, maxChamfer);
+  const gripTopChamfer = chamfer;
+
+  // 6. Finalize collar diameter: minCollar <= collarDiameter <= gripNarrowestDiameter - 2 * (chamfer + 0.3 mm).
+  const maxCollar = collarHeight > 0
+    ? Math.max(minCollar, floor4(gripNarrowestDiameter - 2 * (gripTopChamfer + TURNING_KNOB_COLLAR_LEDGE)))
+    : Math.max(minCollar, gripNarrowestDiameter);
+  const collarDiameter = collarHeight > 0
+    ? clamp(finite(fields.turningKnobCollarDiameter, DEFAULT_TURNING_KNOB_COLLAR_DIAMETER), minCollar, maxCollar)
+    : minCollar;
+
+  // Rim chamfer on collar: small, never eats into the top centre opening.
   const collarWall = Math.max(0, (collarDiameter - topOpeningDiameter) / 2);
   const collarChamfer = collarHeight > 0 && chamfer > 0
-    ? round4(Math.min(chamfer, 0.6, collarHeight * 0.4, collarWall * 0.5))
+    ? floor4(Math.min(chamfer, 0.6, collarHeight * 0.4, collarWall * 0.5))
     : 0;
 
   // 7. Compute exact bounding box and local axis offset from the raw outline loop.
@@ -1066,12 +1283,31 @@ export function turningKnobAxisKeepPatch(
   return patch;
 }
 
+function defaultTurningKnobPocketDepth(hexSize: TurningKnobHexSize, hexAcrossFlats: number, pocketRoom: number): number {
+  return hexSize === "custom"
+    ? round4(hexAcrossFlats * 0.52 + pocketRoom)
+    : round4(nutPocketMeasures(hexSize).height + pocketRoom);
+}
+
 /**
  * Resolves a partial edit to a turning knob into a complete, valid shape patch (including box size,
  * any fields grown by the conflict chain, and the axis-keep position shift) for a single undo step.
  */
 export function turningKnobResolvedPatch(shape: WorkplaneShape, edits: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
-  const merged = { ...shape, ...edits };
+  const merged: WorkplaneShape = { ...shape, ...edits };
+  // Changing pocket room moves a pocket depth that is still at the standard (nut height + old room) along;
+  // a depth the user explicitly typed stays.
+  if (
+    edits.turningKnobPocketRoom !== undefined
+    && edits.turningKnobPocketDepth === undefined
+    && shape.turningKnobPocketDepth !== undefined
+  ) {
+    const prevPlan = turningKnobPlan(turningKnobFieldsOf(shape));
+    const prevDefault = defaultTurningKnobPocketDepth(prevPlan.hexSize, prevPlan.hexAcrossFlats, prevPlan.pocketRoom);
+    if (prevPlan.center === "hex" && Math.abs(prevPlan.pocketDepth - prevDefault) < 1e-3) {
+      merged.turningKnobPocketDepth = undefined;
+    }
+  }
   const plan = turningKnobPlan(turningKnobFieldsOf(merged));
   const axisPatch = turningKnobAxisKeepPatch(shape, plan);
   const resolved: Partial<WorkplaneShape> = {
@@ -1136,7 +1372,10 @@ export function turningKnobGripSwitchPatch(shape: WorkplaneShape, nextGrip: Turn
     edits.turningKnobNotchDepth = shape.turningKnobNotchDepth ?? DEFAULT_TURNING_KNOB_NOTCH_DEPTH;
     edits.turningKnobTipRadius = shape.turningKnobTipRadius ?? DEFAULT_TURNING_KNOB_TIP_RADIUS;
   } else if (nextGrip === "wing" || nextGrip === "pointer") {
-    const hub = Math.max(DEFAULT_TURNING_KNOB_HUB_DIAMETER, current.minCollarDiameter);
+    const minHub = current.collarHeight > 0
+      ? Math.max(4, current.minCollarDiameter) + 2 * (current.chamfer + TURNING_KNOB_COLLAR_LEDGE)
+      : current.minCollarDiameter;
+    const hub = Math.max(DEFAULT_TURNING_KNOB_HUB_DIAMETER, ceil4(minHub));
     edits.turningKnobHubDiameter = hub;
     edits.turningKnobArmWidth = Math.min(DEFAULT_TURNING_KNOB_ARM_WIDTH, round4(hub * 0.65));
     edits.turningKnobArmTipWidth = Math.min(DEFAULT_TURNING_KNOB_ARM_TIP_WIDTH, round4(hub * 0.38));
@@ -1274,23 +1513,60 @@ export function turningKnobScaledPatch(shape: WorkplaneShape, scaleX: number, sc
 }
 
 /**
- * Samples a `CadModifierProfileLoop` with a deterministic vertex count per segment so that
- * two offset loops (e.g. chamfered vs unchamfered) share exact 1-to-1 vertex correspondence.
+ * Builds deterministic sample angles for every segment of a `CadModifierProfileLoop`,
+ * including every interior cardinal angle (multiples of pi/2) so the sampled outline
+ * hits all outermost +/-x and +/-z spots of the exact bounding box.
  */
-function sampleLoopPoints(loop: CadModifierProfileLoop, stepsPerSegment: number[]): Vec2[] {
+function loopSegmentAngles(loop: CadModifierProfileLoop, grip: TurningKnobGrip): number[][] {
+  const maxAngle = grip === "fluted" ? Math.PI / 20 : Math.PI / 48;
+  return loop.segments.map((seg) => {
+    if (seg.kind !== "arc") return [];
+    const sweep = seg.end - seg.start;
+    const steps = Math.max(4, Math.ceil(Math.abs(sweep) / maxAngle));
+    const angles: number[] = [];
+    for (let s = 0; s < steps; s += 1) {
+      angles.push(seg.start + (sweep * s) / steps);
+    }
+    // Insert every strictly interior cardinal angle (q * pi/2) on convex (CCW) arcs so +/-x and +/-z extrema are exact vertices.
+    // Snap an adjacent uniform sample when close so earcut never sees near-duplicate vertices.
+    if (sweep > 0) {
+      const edgeTol = 1e-3;
+      const snapGap = Math.max(edgeTol, sweep / (steps * 4));
+      for (let q = Math.ceil((seg.start + edgeTol) / (Math.PI / 2)); q * (Math.PI / 2) < seg.end - edgeTol; q += 1) {
+        const card = q * (Math.PI / 2);
+        let snapped = false;
+        for (let k = 1; k < angles.length; k += 1) {
+          if (Math.abs(angles[k] - card) < snapGap) {
+            angles[k] = card;
+            snapped = true;
+            break;
+          }
+        }
+        if (!snapped) angles.push(card);
+      }
+      angles.sort((a, b) => a - b);
+    }
+    return angles;
+  });
+}
+
+/**
+ * Samples a `CadModifierProfileLoop` with the shared `segmentAngles` so that
+ * two offset loops (e.g. chamfered vs unchamfered) have exact 1-to-1 vertex correspondence.
+ */
+function sampleLoopPoints(loop: CadModifierProfileLoop, segmentAngles: number[][]): Vec2[] {
   const points: Vec2[] = [];
   let cx = loop.x;
   let cz = loop.z;
   for (let i = 0; i < loop.segments.length; i += 1) {
     const seg = loop.segments[i];
-    const steps = stepsPerSegment[i];
     if (seg.kind === "line") {
       points.push({ x: cx, z: cz });
       cx = seg.x;
       cz = seg.z;
     } else if (seg.kind === "arc") {
-      for (let s = 0; s < steps; s += 1) {
-        const a = seg.start + ((seg.end - seg.start) * s) / steps;
+      const angles = segmentAngles[i];
+      for (const a of angles) {
         points.push({ x: seg.cx + seg.rx * Math.cos(a), z: seg.cz + seg.rz * Math.sin(a) });
       }
       cx = seg.x;
@@ -1302,15 +1578,6 @@ function sampleLoopPoints(loop: CadModifierProfileLoop, stepsPerSegment: number[
     }
   }
   return points;
-}
-
-function loopSegmentSteps(loop: CadModifierProfileLoop, grip: TurningKnobGrip): number[] {
-  const maxAngle = grip === "fluted" ? Math.PI / 20 : Math.PI / 48;
-  return loop.segments.map((seg) => {
-    if (seg.kind !== "arc") return 1;
-    const sweep = Math.abs(seg.end - seg.start);
-    return Math.max(4, Math.ceil(sweep / maxAngle));
-  });
 }
 
 function circleRing(cx: number, cz: number, radius: number, segments = 64): Vec2[] {
@@ -1389,49 +1656,44 @@ export function createTurningKnobGeometry(fields: TurningKnobFields = {}): THREE
     }
   };
 
-  // 1. Sample grip outer loops (same segment steps for full and chamfered loops).
+  // 1. Sample grip outer loops (same segment angles for full and chamfered loops).
   const mainLoop = turningKnobOutlineLoop(plan, 0);
-  const steps = loopSegmentSteps(mainLoop, plan.grip);
-  const mainPts = sampleLoopPoints(mainLoop, steps);
+  const segAngles = loopSegmentAngles(mainLoop, plan.grip);
+  const mainPts = sampleLoopPoints(mainLoop, segAngles);
 
   const botChamfer = plan.chamfer;
   const topChamfer = plan.gripTopChamfer;
 
   const ringGripBotOut = addRing(mainPts, botChamfer);
   const ringGripBotIn = botChamfer > 1e-6
-    ? addRing(sampleLoopPoints(turningKnobOutlineLoop(plan, botChamfer), steps), 0)
+    ? addRing(sampleLoopPoints(turningKnobOutlineLoop(plan, botChamfer), segAngles), 0)
     : ringGripBotOut;
 
   const hasMiddleWall = plan.gripHeight - botChamfer - topChamfer > 1e-6;
   const ringGripTopOut = hasMiddleWall ? addRing(mainPts, plan.gripHeight - topChamfer) : ringGripBotOut;
   const ringGripTopIn = topChamfer > 1e-6
-    ? addRing(sampleLoopPoints(turningKnobOutlineLoop(plan, topChamfer), steps), plan.gripHeight)
+    ? addRing(sampleLoopPoints(turningKnobOutlineLoop(plan, topChamfer), segAngles), plan.gripHeight)
     : ringGripTopOut;
 
   if (botChamfer > 1e-6) stitchRings(ringGripBotIn, ringGripBotOut, true);
   if (hasMiddleWall) stitchRings(ringGripBotOut, ringGripTopOut, true);
   if (topChamfer > 1e-6) stitchRings(ringGripTopOut, ringGripTopIn, true);
 
-  // 2. Collar outer wall (if collarHeight > 0).
+  // 2. Collar outer wall (if collarHeight > 0). The plan guarantees a >= 0.3 mm radial ledge inside ringGripTopIn.
   const collarR = plan.collarDiameter / 2;
   let topOuterRing = ringGripTopIn;
   if (plan.collarHeight > 1e-6) {
-    // Keep collar ring strictly inside grip top chamfered ring by 0.002 mm when equal, so earcut never gets a zero-width sliver.
-    const topInnerR = plan.gripNarrowestDiameter / 2 - topChamfer;
-    const meshCollarR = collarR >= topInnerR - 2e-3
-      ? Math.max(0.1, topInnerR - 2e-3)
-      : collarR;
-    const ringCollarBot = addRing(circleRing(plan.axisX, plan.axisZ, meshCollarR, 64), plan.gripHeight);
+    const ringCollarBot = addRing(circleRing(plan.axisX, plan.axisZ, collarR, 64), plan.gripHeight);
     addPlanarCap(ringGripTopIn, ringCollarBot, true);
 
     if (plan.collarChamfer > 1e-6) {
-      const ringCollarRim = addRing(circleRing(plan.axisX, plan.axisZ, meshCollarR, 64), plan.totalHeight - plan.collarChamfer);
-      const ringCollarTop = addRing(circleRing(plan.axisX, plan.axisZ, Math.max(0.1, meshCollarR - plan.collarChamfer), 64), plan.totalHeight);
+      const ringCollarRim = addRing(circleRing(plan.axisX, plan.axisZ, collarR, 64), plan.totalHeight - plan.collarChamfer);
+      const ringCollarTop = addRing(circleRing(plan.axisX, plan.axisZ, Math.max(0.1, collarR - plan.collarChamfer), 64), plan.totalHeight);
       stitchRings(ringCollarBot, ringCollarRim, true);
       stitchRings(ringCollarRim, ringCollarTop, true);
       topOuterRing = ringCollarTop;
     } else {
-      const ringCollarTop = addRing(circleRing(plan.axisX, plan.axisZ, meshCollarR, 64), plan.totalHeight);
+      const ringCollarTop = addRing(circleRing(plan.axisX, plan.axisZ, collarR, 64), plan.totalHeight);
       stitchRings(ringCollarBot, ringCollarTop, true);
       topOuterRing = ringCollarTop;
     }

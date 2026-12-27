@@ -84,36 +84,19 @@ export function turningKnobSolid(cad: OcctKernel, fields: TurningKnobFields = {}
       ),
     );
 
-    // 2. Apply true 45-degree chamfers along bottom and top outer wires.
-    if (plan.chamfer > 1e-6 && Math.abs(plan.chamfer - plan.gripTopChamfer) < 1e-6) {
+    // 2. Apply true 45-degree chamfers along both bottom and top outer wires.
+    if (plan.chamfer > 1e-6) {
       const botEdges = edgesOnYPlane(cad, own, body, 0);
       const topEdges = edgesOnYPlane(cad, own, body, plan.gripHeight);
       if (botEdges.length > 0 || topEdges.length > 0) {
         body = oneSolid(cad, own, own(cad.chamfer(body, [...botEdges, ...topEdges], plan.chamfer)), "chamfered turning knob grip");
       }
-    } else {
-      if (plan.chamfer > 1e-6) {
-        const botEdges = edgesOnYPlane(cad, own, body, 0);
-        if (botEdges.length > 0) {
-          body = oneSolid(cad, own, own(cad.chamfer(body, botEdges, plan.chamfer)), "bottom-chamfered turning knob grip");
-        }
-      }
-      if (plan.gripTopChamfer > 1e-6) {
-        const topEdges = edgesOnYPlane(cad, own, body, plan.gripHeight);
-        if (topEdges.length > 0) {
-          body = oneSolid(cad, own, own(cad.chamfer(body, topEdges, plan.gripTopChamfer)), "top-chamfered turning knob grip");
-        }
-      }
     }
 
     // 3. Fuse collar (revolved cylinder + optional top rim chamfer) if collarHeight > 0.
+    // The plan enforces a >= 0.3 mm radial ledge inside the chamfered top face, so overlapping into the grip is always clean.
     if (plan.collarHeight > 1e-6) {
-      // When the collar is strictly narrower than the grip, overlap slightly into the grip so fuse is robust;
-      // when equal to the grip's narrowest diameter (e.g. collar == wing hub), start at y = gripHeight to avoid co-cylindrical overlap.
-      const collarFlushWithGrip = plan.collarDiameter >= plan.gripNarrowestDiameter - 1e-3;
-      const collarBottom = collarFlushWithGrip
-        ? plan.gripHeight
-        : Math.min(plan.gripHeight - 0.1, Math.max(plan.chamfer + 0.1, plan.gripHeight - Math.max(plan.gripTopChamfer, 0.5)));
+      const collarBottom = Math.max(0.1, plan.gripHeight - Math.min(plan.gripHeight * 0.25, 0.5));
       const collar = makeCollarSolid(
         cad,
         own,

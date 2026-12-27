@@ -34,6 +34,12 @@ const KERNEL_CASES: Array<[string, TurningKnobFields]> = [
   ["pointer + shaft (D-flat)", { turningKnobGrip: "pointer", turningKnobCenter: "shaft", centerHoleSize: 5, boreForm: "d", boreFlat: 4.5, boreClearance: 0.15 }],
   ["fluted + round (blind)", { turningKnobGrip: "fluted", turningKnobFlutes: 24, turningKnobFluteDepth: 1, turningKnobCenter: "round", centerHoleSize: 6, turningKnobHoleDepth: 8 }],
   ["fluted + shaft (spline)", { turningKnobGrip: "fluted", turningKnobFlutes: 18, turningKnobFluteDepth: 1, turningKnobCenter: "shaft", centerHoleSize: 5.92, boreForm: "spline", boreFlat: 5.32, boreTeeth: 25 }],
+  // Round 2 required cases
+  ["pointer + M12 (defaults)", { turningKnobGrip: "pointer", turningKnobCenter: "hex", turningKnobHexSize: "M12" }],
+  ["wing + M12 (defaults)", { turningKnobGrip: "wing", turningKnobCenter: "hex", turningKnobHexSize: "M12" }],
+  ["star + M20 (defaults)", { turningKnobGrip: "star", turningKnobCenter: "hex", turningKnobHexSize: "M20" }],
+  ["fluted D 60 / 12 / 1", { turningKnobGrip: "fluted", turningKnobDiameter: 60, turningKnobFlutes: 12, turningKnobFluteDepth: 1 }],
+  ["no-collar M20 max chamfer", { turningKnobGrip: "star", turningKnobCollarHeight: 0, turningKnobCenter: "hex", turningKnobHexSize: "M20", turningKnobDiameter: 45.5, turningKnobChamfer: 5.48 }],
 ];
 
 describe("turningKnob exact CAD solid", () => {
@@ -56,7 +62,7 @@ describe("turningKnob exact CAD solid", () => {
       const drawn = createTurningKnobGeometry(fields);
       const exactVol = cad.getVolume(solid);
       const drawVol = meshVolume(drawn);
-      expect(exactVol / drawVol).toBeCloseTo(1, 2);
+      expect(Math.abs(exactVol / drawVol - 1)).toBeLessThan(0.004);
 
       const box = cad.getBoundingBox(solid);
       expect(box.xmax - box.xmin).toBeCloseTo(plan.width, 1);
@@ -103,4 +109,55 @@ describe("turningKnob exact CAD solid", () => {
     cad.release(rotated);
     cad.release(solid);
   }, 120_000);
+
+  it("matches exact vs mesh volume within 0.4% across 20 seeded random knobs", () => {
+    let a = 311609 >>> 0;
+    const rand = () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const grips = ["star", "wing", "pointer", "fluted"] as const;
+    const centers = ["hex", "insert", "shaft", "round", "none"] as const;
+    const hexSizes = ["M4", "M6", "M8", "M10", "M12", "M16", "M20"] as const;
+
+    for (let i = 0; i < 20; i += 1) {
+      const grip = grips[i % grips.length];
+      const center = centers[i % centers.length];
+      const fields: TurningKnobFields = {
+        turningKnobGrip: grip,
+        turningKnobCenter: center,
+        turningKnobDiameter: 24 + rand() * 60,
+        turningKnobLobes: 3 + Math.floor(rand() * 10),
+        turningKnobNotchDepth: 1 + rand() * 10,
+        turningKnobTipRadius: 1 + rand() * 8,
+        turningKnobLength: 32 + rand() * 70,
+        turningKnobHubDiameter: 14 + rand() * 30,
+        turningKnobArmWidth: 5 + rand() * 14,
+        turningKnobArmTipWidth: 3 + rand() * 10,
+        turningKnobFlutes: 12 + Math.floor(rand() * 24),
+        turningKnobFluteDepth: 0.4 + rand() * 2,
+        turningKnobCollarHeight: rand() < 0.3 ? 0 : 1 + rand() * 6,
+        turningKnobCollarDiameter: 10 + rand() * 35,
+        turningKnobChamfer: rand() < 0.2 ? 0 : 0.3 + rand() * 2.5,
+        height: 10 + rand() * 20,
+        turningKnobHexSize: hexSizes[Math.floor(rand() * hexSizes.length)],
+        turningKnobPocketSide: rand() < 0.5 ? "grip" : "collar",
+        turningKnobInsertSize: "M4",
+        centerHoleSize: 4 + rand() * 8,
+        boreForm: i % 2 === 0 ? "d" : "round",
+        turningKnobHoleDepth: rand() < 0.5 ? 0 : 5 + rand() * 8,
+      };
+      const solid = turningKnobSolid(cad, fields);
+      expect(cad.isValid(solid)).toBe(true);
+      expect(cad.getSubShapes(solid, "solid").length).toBe(1);
+      const drawn = createTurningKnobGeometry(fields);
+      const exactVol = cad.getVolume(solid);
+      const drawVol = meshVolume(drawn);
+      expect(Math.abs(exactVol / drawVol - 1)).toBeLessThan(0.004);
+      drawn.dispose();
+      cad.release(solid);
+    }
+  }, 180_000);
 });
