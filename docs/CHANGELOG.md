@@ -136,6 +136,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Undo after a size drag back to the start:** Dragging a size handle and returning to where it began no longer leaves an empty undo step on a slope.
 
+- **CAD kernel occt-wasm 5.29.0 (from 5.28.0):** Bodies, edge numbers and STEP files stay as they were.
+
 ## 1.215.0
 
 ### If you run your own server: please read
