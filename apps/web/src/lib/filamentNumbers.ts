@@ -23,6 +23,18 @@ function colorKey(color: unknown) {
   return typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color) ? color.toUpperCase() : null;
 }
 
+function uniqueColors(colors: readonly string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const color of colors) {
+    const token = colorKey(color) ?? color;
+    if (seen.has(token)) continue;
+    seen.add(token);
+    out.push(color);
+  }
+  return out;
+}
+
 /** A design's filament numbers as they are read back: only colours and whole numbers 1 to 32, each number once. */
 export function normalizeFilamentNumbers(value: unknown): Record<string, number> | undefined {
   if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
@@ -46,11 +58,12 @@ export function normalizeFilamentNumbers(value: unknown): Record<string, number>
 export function filamentSlots(colors: readonly string[], given: FilamentNumbers | undefined): (string | null)[] {
   // Read as a design keeps them: a lower-case colour, 2.5 or -1 from a direct caller is not a place in the list.
   const numbers = normalizeFilamentNumbers(given);
+  const list = uniqueColors(colors);
   const slots: (string | null)[] = [];
   const rest: string[] = [];
-  const listed = new Set(colors.map((color) => colorKey(color)));
+  const listed = new Set(list.map((color) => colorKey(color)));
   const held = new Set(Object.entries(numbers ?? {}).filter(([color]) => !listed.has(color)).map(([, number]) => number - 1));
-  for (const color of colors) {
+  for (const color of list) {
     const number = numbers?.[colorKey(color) ?? ""];
     if (number && number <= MAX_FILAMENT_NUMBER && slots[number - 1] === undefined) slots[number - 1] = color;
     else rest.push(color);
@@ -79,16 +92,17 @@ export function filamentNumberOf(colors: readonly string[], numbers: FilamentNum
  */
 export function withFilamentNumber(colors: readonly string[], given: FilamentNumbers | undefined, color: string, number: number): Record<string, number> | undefined {
   const numbers = normalizeFilamentNumbers(given);
-  const shown = filamentNumberOf(colors, numbers);
   const key = colorKey(color);
-  if (!key) return normalizeFilamentNumbers(numbers);
+  if (!key || !Number.isFinite(number)) return normalizeFilamentNumbers(numbers);
+  const list = uniqueColors(colors);
+  const shown = filamentNumberOf(list, numbers);
   const next: Record<string, number> = {};
   const wanted = number >= 1 ? Math.min(Math.round(number), MAX_FILAMENT_NUMBER) : 0;
   if (wanted) next[key] = wanted;
   // The colour that shows the number now moves to colour's old one.
-  const holder = wanted ? colors.find((listed) => shown.get(listed) === wanted && colorKey(listed) !== key) : undefined;
-  const own = shown.get(colors.find((listed) => colorKey(listed) === key) ?? "");
-  for (const listed of colors) {
+  const holder = wanted ? list.find((listed) => shown.get(listed) === wanted && colorKey(listed) !== key) : undefined;
+  const own = shown.get(list.find((listed) => colorKey(listed) === key) ?? "");
+  for (const listed of list) {
     const listedKey = colorKey(listed);
     if (!listedKey || listedKey === key) continue;
     const value = listed === holder ? own : shown.get(listed);
@@ -97,7 +111,7 @@ export function withFilamentNumber(colors: readonly string[], given: FilamentNum
   // Numbers of colours not in this export stay as the design had them, where no colour of the list has taken them.
   const taken = new Set(Object.values(next));
   for (const [other, value] of Object.entries(numbers ?? {})) {
-    if (!(other in next) && !colors.some((listed) => colorKey(listed) === other) && !taken.has(value)) next[other] = value;
+    if (!(other in next) && !list.some((listed) => colorKey(listed) === other) && !taken.has(value)) next[other] = value;
   }
   return normalizeFilamentNumbers(next);
 }
@@ -124,8 +138,14 @@ export function withoutFilamentNumbers(colors: readonly string[], numbers: Filam
  * showed them, then every other colour of the design where it is free, so each plate's file keeps the numbers.
  */
 export function withFilamentNumberInWindow(exportColors: readonly string[], designColors: readonly string[], numbers: FilamentNumbers | undefined, color: string, number: number) {
-  const start = { ...normalizeFilamentNumbers(numbers), ...Object.fromEntries(filamentNumberOf(exportColors, numbers)) };
-  return withFilamentNumber([...new Set([...exportColors, ...designColors])], start, color, number);
+  if (!colorKey(color) || !Number.isFinite(number)) return normalizeFilamentNumbers(numbers);
+  const shown: Record<string, number> = {};
+  for (const [listed, slot] of filamentNumberOf(exportColors, numbers)) {
+    const key = colorKey(listed);
+    if (key) shown[key] = slot;
+  }
+  const start = { ...normalizeFilamentNumbers(numbers), ...shown };
+  return withFilamentNumber(uniqueColors([...exportColors, ...designColors]), start, color, number);
 }
 
 /** The filaments the export window shows for the export's colours: as its file writes them, null for an unused one. */
