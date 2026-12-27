@@ -38,6 +38,11 @@ function partColorSolid({ positions, groups, color, partKey, order, mirrored }: 
 export function partColorFaces({ positions: meshPositions, normals: meshNormals, offsetY, sources }: PartColorInput): PartColorFaces {
   if (sources.length === 0) return { colors: new Float32Array(meshPositions.length), cut: null };
   const solids = sources.map(partColorSolid);
+  const boxIndex = solids.length > 8 ? new SolidBoxIndex(solids) : null;
+  const surfaceHits: number[] = [];
+  const insideHits: number[] = [];
+  const coverHits: number[] = [];
+  const reachHits: number[] = [];
   const positions = new THREE.BufferAttribute(meshPositions, 3);
   const triangleCount = Math.floor(positions.count / 3);
   const colors = new Float32Array(positions.count * 3);
@@ -47,6 +52,7 @@ export function partColorFaces({ positions: meshPositions, normals: meshNormals,
   const normal = new THREE.Vector3();
   const edge = new THREE.Vector3();
   const probePoint = new THREE.Vector3();
+  const coverInner = new THREE.Vector3();
   const raycaster = new THREE.Raycaster();
   const size = new THREE.Box3().setFromBufferAttribute(positions).getSize(new THREE.Vector3()).length();
   const inset = Math.min(0.05, Math.max(1e-4, size * 1e-4));
@@ -55,11 +61,23 @@ export function partColorFaces({ positions: meshPositions, normals: meshNormals,
   const stablePartOrder = (left: (typeof solids)[number], right: (typeof solids)[number]) => left.order - right.order;
   // The solids are listed in part order already (a part's own pieces after one another), and a stable sort kept that
   // order: the first one that holds the point is the one sorting picked, without casting rays through the rest.
-  const insideOf = (point: THREE.Vector3) => solids.find((solid) => {
-    if (!solid.box.containsPoint(point)) return false;
-    raycaster.set(point, PART_COLOR_PROBE_DIRECTION);
-    return raycaster.intersectObject(solid.probe, false).length % 2 === 1;
-  }) ?? null;
+  const insideOf = (point: THREE.Vector3) => {
+    if (boxIndex) {
+      boxIndex.queryPoint(point.x, point.y, point.z, 0, insideHits);
+      for (let i = 0; i < insideHits.length; i += 1) {
+        const solid = solids[insideHits[i]];
+        if (!solid.box.containsPoint(point)) continue;
+        raycaster.set(point, PART_COLOR_PROBE_DIRECTION);
+        if (raycaster.intersectObject(solid.probe, false).length % 2 === 1) return solid;
+      }
+      return null;
+    }
+    return solids.find((solid) => {
+      if (!solid.box.containsPoint(point)) return false;
+      raycaster.set(point, PART_COLOR_PROBE_DIRECTION);
+      return raycaster.intersectObject(solid.probe, false).length % 2 === 1;
+    }) ?? null;
+  };
   const nearestTo = (point: THREE.Vector3) => solids.reduce((best, solid) => {
     const distance = solid.box.distanceToPoint(point);
     const bestDistance = best.box.distanceToPoint(point);
@@ -77,27 +95,40 @@ export function partColorFaces({ positions: meshPositions, normals: meshNormals,
   const surfaceOrigin = new THREE.Vector3();
   const surfaceDirection = new THREE.Vector3();
   const surfaceInside = new THREE.Vector3();
+  const surfaceRayHits: THREE.Intersection[] = [];
   const surfaceOwnerOf = (point: THREE.Vector3, faceNormal: THREE.Vector3) => {
     surfaceOrigin.copy(point).addScaledVector(faceNormal, probeOffset);
     surfaceRay.set(surfaceOrigin, surfaceDirection.copy(faceNormal).negate());
     let best: (typeof solids)[number] | null = null;
     let bestError = Number.POSITIVE_INFINITY;
-    for (const solid of solids) {
-      if (!solid.box.containsPoint(point) && solid.box.distanceToPoint(point) > surfaceBoxMargin) continue;
+    const consider = (solid: PartColorSolid) => {
+      if (!solid.box.containsPoint(point) && solid.box.distanceToPoint(point) > surfaceBoxMargin) return;
       // Only faces turned the same way give a surface here: a part standing on a floor has its underside in the floor's
       // plane, and it coloured the whole long floor triangle running past it (Tournesol01 on PR #2758). Culled in the
       // search itself, so a part's back face just in front does not hide its own right face behind it.
       const material = solid.probe.material as THREE.MeshBasicMaterial;
       material.side = solid.mirrored ? THREE.BackSide : THREE.FrontSide;
-      const hit = surfaceRay.intersectObject(solid.probe, false)[0];
+      surfaceRayHits.length = 0;
+      solid.probe.raycast(surfaceRay, surfaceRayHits);
       material.side = THREE.DoubleSide;
-      if (!hit) continue;
+      if (surfaceRayHits.length === 0) return;
+      let hit = surfaceRayHits[0];
+      for (let h = 1; h < surfaceRayHits.length; h += 1) {
+        if (surfaceRayHits[h].distance < hit.distance) hit = surfaceRayHits[h];
+      }
       const error = Math.abs(hit.distance - probeOffset);
       if (error < bestError - 1e-7 || (Math.abs(error - bestError) <= 1e-7 && best && stablePartOrder(solid, best) < 0)) {
         best = solid;
         bestError = error;
       }
+    };
+    if (boxIndex) {
+      boxIndex.queryPoint(point.x, point.y, point.z, surfaceBoxMargin, surfaceHits);
+      for (let i = 0; i < surfaceHits.length; i += 1) consider(solids[surfaceHits[i]]);
+    } else {
+      for (const solid of solids) consider(solid);
     }
+    surfaceRayHits.length = 0;
     // A genuine contributor should have a source surface at the output triangle. If mesh tolerances
     // prevent that match, fall back to a stable geometric probe rather than source triangle IDs.
     return best && bestError <= surfaceMatch ? best : insideOf(surfaceInside.copy(point).addScaledVector(faceNormal, -inset)) ?? nearestTo(point);
@@ -106,14 +137,27 @@ export function partColorFaces({ positions: meshPositions, normals: meshNormals,
   // joins flush faces and lays long triangles across the overlap and one part's own ground (Issue #2212). The part
   // that covers the whole triangle owns it; points spread over the triangle tell which one does.
   const coveringOwnerOf = (pa: THREE.Vector3, pb: THREE.Vector3, pc: THREE.Vector3, faceNormal: THREE.Vector3, centre: THREE.Vector3) => {
-    const inner = centre.clone().addScaledVector(faceNormal, -inset);
+    coverInner.copy(centre).addScaledVector(faceNormal, -inset);
     // Fewer than two boxes hold the point (most faces of a group): no rays are cast, the answer is no.
+    if (boxIndex) {
+      boxIndex.queryPoint(coverInner.x, coverInner.y, coverInner.z, 0, coverHits);
+      if (coverHits.length < 2) return null;
+      const candidates: PartColorSolid[] = [];
+      for (let i = 0; i < coverHits.length; i += 1) {
+        const solid = solids[coverHits[i]];
+        if (!solid.box.containsPoint(coverInner)) continue;
+        raycaster.set(coverInner, PART_COLOR_PROBE_DIRECTION);
+        if (raycaster.intersectObject(solid.probe, false).length % 2 === 1) candidates.push(solid);
+      }
+      if (candidates.length < 2) return null;
+      return ownerCoveringTriangle(candidates, pa, pb, pc, faceNormal, inset, raycaster, stablePartOrder);
+    }
     let boxes = 0;
-    for (const solid of solids) if (solid.box.containsPoint(inner)) boxes += 1;
+    for (const solid of solids) if (solid.box.containsPoint(coverInner)) boxes += 1;
     if (boxes < 2) return null;
     const candidates = solids.filter((solid) => {
-      if (!solid.box.containsPoint(inner)) return false;
-      raycaster.set(inner, PART_COLOR_PROBE_DIRECTION);
+      if (!solid.box.containsPoint(coverInner)) return false;
+      raycaster.set(coverInner, PART_COLOR_PROBE_DIRECTION);
       return raycaster.intersectObject(solid.probe, false).length % 2 === 1;
     });
     if (candidates.length < 2) return null;
@@ -147,7 +191,7 @@ export function partColorFaces({ positions: meshPositions, normals: meshNormals,
     cP.copy(c); cP.y += offsetY;
     let solid: PartColorSolid | null = null;
     if (solids.length > 1) {
-      const pieces = splitTriangleByPartFaces(solids, aP, bP, cP, normal, planeTolerance, triangleBox, e1, e2, rel, stablePartOrder, (point) => surfaceOwnerOf(point, normal));
+      const pieces = splitTriangleByPartFaces(solids, boxIndex, reachHits, aP, bP, cP, normal, planeTolerance, triangleBox, e1, e2, rel, stablePartOrder, (point) => surfaceOwnerOf(point, normal));
       if (pieces?.uniform) solid = pieces.uniform;
       else if (pieces) {
         const pieceNormals = (point: THREE.Vector3) => {
@@ -214,6 +258,147 @@ export function partColorFaces({ positions: meshPositions, normals: meshNormals,
 }
 
 type PartColorSolid = { probe: THREE.Mesh; box: THREE.Box3; color: THREE.Color; partKey: string; edgeGroupKey: string; order: number; mirrored: boolean };
+
+/**
+ * Compact flat AABB tree over `solids` bounding boxes so large multi-part groups (hundreds of parts, hundreds of
+ * thousands of triangles) avoid scanning every solid's bounding box for every triangle. Results are sorted back to
+ * original solid index order so every tie-break and face order stays bit-identical to the linear scan.
+ */
+class SolidBoxIndex {
+  private readonly bounds: Float64Array;
+  private readonly left: Int32Array;
+  private readonly right: Int32Array;
+  private readonly items: Int32Array;
+  private readonly solidBounds: Float64Array;
+  private readonly stack: Int32Array;
+  private nodeCount = 0;
+
+  constructor(solids: readonly PartColorSolid[]) {
+    const n = solids.length;
+    const maxNodes = Math.max(1, n * 2);
+    this.bounds = new Float64Array(maxNodes * 6);
+    this.left = new Int32Array(maxNodes);
+    this.right = new Int32Array(maxNodes);
+    this.items = Int32Array.from({ length: n }, (_, index) => index);
+    this.solidBounds = new Float64Array(n * 6);
+    this.stack = new Int32Array(n + 2);
+    const centroids = new Float64Array(n * 3);
+    for (let i = 0; i < n; i += 1) {
+      const { min, max } = solids[i].box;
+      const o = i * 6;
+      this.solidBounds[o] = min.x;
+      this.solidBounds[o + 1] = min.y;
+      this.solidBounds[o + 2] = min.z;
+      this.solidBounds[o + 3] = max.x;
+      this.solidBounds[o + 4] = max.y;
+      this.solidBounds[o + 5] = max.z;
+      centroids[i * 3] = (min.x + max.x) * 0.5;
+      centroids[i * 3 + 1] = (min.y + max.y) * 0.5;
+      centroids[i * 3 + 2] = (min.z + max.z) * 0.5;
+    }
+    this.build(0, n, centroids);
+  }
+
+  private build(start: number, end: number, centroids: Float64Array): number {
+    const node = this.nodeCount++;
+    const bo = node * 6;
+    let minX = Infinity, minY = Infinity, minZ = Infinity;
+    let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+    let cMinX = Infinity, cMinY = Infinity, cMinZ = Infinity;
+    let cMaxX = -Infinity, cMaxY = -Infinity, cMaxZ = -Infinity;
+    for (let i = start; i < end; i += 1) {
+      const idx = this.items[i];
+      const so = idx * 6;
+      if (this.solidBounds[so] < minX) minX = this.solidBounds[so];
+      if (this.solidBounds[so + 1] < minY) minY = this.solidBounds[so + 1];
+      if (this.solidBounds[so + 2] < minZ) minZ = this.solidBounds[so + 2];
+      if (this.solidBounds[so + 3] > maxX) maxX = this.solidBounds[so + 3];
+      if (this.solidBounds[so + 4] > maxY) maxY = this.solidBounds[so + 4];
+      if (this.solidBounds[so + 5] > maxZ) maxZ = this.solidBounds[so + 5];
+      const co = idx * 3;
+      if (centroids[co] < cMinX) cMinX = centroids[co];
+      if (centroids[co + 1] < cMinY) cMinY = centroids[co + 1];
+      if (centroids[co + 2] < cMinZ) cMinZ = centroids[co + 2];
+      if (centroids[co] > cMaxX) cMaxX = centroids[co];
+      if (centroids[co + 1] > cMaxY) cMaxY = centroids[co + 1];
+      if (centroids[co + 2] > cMaxZ) cMaxZ = centroids[co + 2];
+    }
+    this.bounds[bo] = minX;
+    this.bounds[bo + 1] = minY;
+    this.bounds[bo + 2] = minZ;
+    this.bounds[bo + 3] = maxX;
+    this.bounds[bo + 4] = maxY;
+    this.bounds[bo + 5] = maxZ;
+
+    const count = end - start;
+    if (count <= 4) {
+      this.left[node] = -1 - start;
+      this.right[node] = count;
+      return node;
+    }
+    const dx = cMaxX - cMinX;
+    const dy = cMaxY - cMinY;
+    const dz = cMaxZ - cMinZ;
+    const axis = dx >= dy && dx >= dz ? 0 : dy >= dz ? 1 : 2;
+    const midVal = axis === 0 ? (cMinX + cMaxX) * 0.5 : axis === 1 ? (cMinY + cMaxY) * 0.5 : (cMinZ + cMaxZ) * 0.5;
+    let leftCursor = start;
+    let rightCursor = end - 1;
+    while (leftCursor <= rightCursor) {
+      if (centroids[this.items[leftCursor] * 3 + axis] < midVal) leftCursor += 1;
+      else {
+        const tmp = this.items[leftCursor];
+        this.items[leftCursor] = this.items[rightCursor];
+        this.items[rightCursor] = tmp;
+        rightCursor -= 1;
+      }
+    }
+    let split = leftCursor;
+    if (split === start || split === end) split = (start + end) >> 1;
+    this.left[node] = this.build(start, split, centroids);
+    this.right[node] = this.build(split, end, centroids);
+    return node;
+  }
+
+  queryBox(minX: number, minY: number, minZ: number, maxX: number, maxY: number, maxZ: number, out: number[]): void {
+    out.length = 0;
+    const { bounds, left, right, items, solidBounds, stack } = this;
+    let sp = 1;
+    stack[0] = 0;
+    while (sp > 0) {
+      const node = stack[--sp];
+      const bo = node * 6;
+      if (maxX < bounds[bo] || minX > bounds[bo + 3] || maxY < bounds[bo + 1] || minY > bounds[bo + 4] || maxZ < bounds[bo + 2] || minZ > bounds[bo + 5]) continue;
+      const l = left[node];
+      if (l < 0) {
+        const start = -1 - l;
+        const end = start + right[node];
+        for (let i = start; i < end; i += 1) {
+          const idx = items[i];
+          const so = idx * 6;
+          if (maxX < solidBounds[so] || minX > solidBounds[so + 3] || maxY < solidBounds[so + 1] || minY > solidBounds[so + 4] || maxZ < solidBounds[so + 2] || minZ > solidBounds[so + 5]) continue;
+          out.push(idx);
+        }
+      } else {
+        stack[sp++] = right[node];
+        stack[sp++] = l;
+      }
+    }
+    // Insertion sort preserves ascending solid index order with zero allocations (typically 1-4 hits).
+    for (let i = 1; i < out.length; i += 1) {
+      const value = out[i];
+      let j = i - 1;
+      while (j >= 0 && out[j] > value) {
+        out[j + 1] = out[j];
+        j -= 1;
+      }
+      out[j + 1] = value;
+    }
+  }
+
+  queryPoint(x: number, y: number, z: number, margin: number, out: number[]): void {
+    this.queryBox(x - margin, y - margin, z - margin, x + margin, y + margin, z + margin, out);
+  }
+}
 
 type Point2 = [number, number];
 
@@ -290,6 +475,8 @@ function segmentReachesTriangle(p: Point2, q: Point2, t: [Point2, Point2, Point2
  */
 function splitTriangleByPartFaces(
   solids: PartColorSolid[],
+  boxIndex: SolidBoxIndex | null,
+  reachHits: number[],
   a: THREE.Vector3,
   b: THREE.Vector3,
   c: THREE.Vector3,
@@ -302,10 +489,26 @@ function splitTriangleByPartFaces(
   stableOrder: (left: PartColorSolid, right: PartColorSolid) => number,
   fallbackOwner: (point: THREE.Vector3) => PartColorSolid,
 ): { uniform?: PartColorSolid; cells: Array<{ corners: THREE.Vector3[]; solid: PartColorSolid }> } | null {
-  triangleBox.setFromPoints([a, b, c]).expandByScalar(planeTolerance);
+  const minX = Math.min(a.x, b.x, c.x) - planeTolerance;
+  const minY = Math.min(a.y, b.y, c.y) - planeTolerance;
+  const minZ = Math.min(a.z, b.z, c.z) - planeTolerance;
+  const maxX = Math.max(a.x, b.x, c.x) + planeTolerance;
+  const maxY = Math.max(a.y, b.y, c.y) + planeTolerance;
+  const maxZ = Math.max(a.z, b.z, c.z) + planeTolerance;
   // Cheap exit: a triangle only one part reaches has nothing to share.
-  const reaching = solids.filter((solid) => solid.box.intersectsBox(triangleBox));
-  if (reaching.length < 2) return null;
+  if (boxIndex) {
+    boxIndex.queryBox(minX, minY, minZ, maxX, maxY, maxZ, reachHits);
+    if (reachHits.length < 2) return null;
+  } else {
+    reachHits.length = 0;
+    for (let i = 0; i < solids.length; i += 1) {
+      const box = solids[i].box;
+      if (maxX >= box.min.x && minX <= box.max.x && maxY >= box.min.y && minY <= box.max.y && maxZ >= box.min.z && minZ <= box.max.z) reachHits.push(i);
+    }
+    if (reachHits.length < 2) return null;
+  }
+  triangleBox.min.set(minX, minY, minZ);
+  triangleBox.max.set(maxX, maxY, maxZ);
 
   e1.subVectors(b, a).normalize();
   e2.crossVectors(normal, e1);
@@ -318,7 +521,8 @@ function splitTriangleByPartFaces(
   const faces: Array<{ solid: PartColorSolid; corners: [Point2, Point2, Point2] }> = [];
   const corner = new THREE.Vector3();
   const faceNormal = new THREE.Vector3();
-  for (const solid of reaching) {
+  for (let i = 0; i < reachHits.length; i += 1) {
+    const solid = solids[reachHits[i]];
     const tree = solid.probe.geometry.boundsTree as MeshBVH | undefined;
     if (!tree) continue;
     tree.shapecast({
@@ -327,10 +531,9 @@ function splitTriangleByPartFaces(
         triangle.getNormal(faceNormal);
         if (solid.mirrored) faceNormal.negate();
         if (faceNormal.dot(normal) < 0.999) return false;
-        for (const vertex of [triangle.a, triangle.b, triangle.c]) {
-          corner.copy(vertex).sub(a);
-          if (Math.abs(corner.dot(normal)) > planeTolerance) return false;
-        }
+        if (Math.abs(corner.copy(triangle.a).sub(a).dot(normal)) > planeTolerance) return false;
+        if (Math.abs(corner.copy(triangle.b).sub(a).dot(normal)) > planeTolerance) return false;
+        if (Math.abs(corner.copy(triangle.c).sub(a).dot(normal)) > planeTolerance) return false;
         faces.push({ solid, corners: [project(triangle.a), project(triangle.b), project(triangle.c)] });
         return false;
       },

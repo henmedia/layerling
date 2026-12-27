@@ -68,4 +68,47 @@ describe("partColorFaces audit gp40-05", () => {
     expect(result.cut).toBeNull();
     expect(result.colors).toHaveLength(9);
   });
+
+  it("colours large multi-part assemblies (>8 parts) accurately including mirrored and flush coplanar parts", () => {
+    // 16 parts in a 4x4 grid with flush coplanar neighbours and alternating mirrored sources.
+    const sources: PartColorSource[] = [];
+    const mergedChunks: Float32Array[] = [];
+    for (let i = 0; i < 16; i += 1) {
+      const gx = (i % 4) * 10;
+      const gz = Math.floor(i / 4) * 10;
+      const mirrored = i % 3 === 0;
+      const g = new THREE.BoxGeometry(10, 10, 10).toNonIndexed();
+      if (mirrored) g.scale(-1, 1, 1);
+      g.translate(gx + 5, 5, gz + 5);
+      const pos = Float32Array.from(g.getAttribute("position").array);
+      g.dispose();
+      const color: [number, number, number] = [((i + 1) % 5) / 4, ((i * 2 + 1) % 5) / 4, ((i * 3 + 1) % 5) / 4];
+      sources.push({ positions: pos, groups: [], color, partKey: `p${i}`, order: i, mirrored });
+      // Outward-wound merged mesh (un-mirrored geometry at the same place)
+      const out = boxPositions(gx, 0, gz, gx + 10, 10, gz + 10);
+      mergedChunks.push(out);
+    }
+    const merged = new Float32Array(mergedChunks.reduce((s, a) => s + a.length, 0));
+    let off = 0;
+    for (const chunk of mergedChunks) { merged.set(chunk, off); off += chunk.length; }
+
+    const result = partColorFaces({ positions: merged, normals: null, offsetY: 0, sources });
+    // Every triangle on the outer top face (y = 10) must take the colour of its own cell's part.
+    const pos = result.cut ? result.cut.positions : merged;
+    let checked = 0;
+    for (let t = 0; t < pos.length / 9; t += 1) {
+      const y0 = pos[t * 9 + 1], y1 = pos[t * 9 + 4], y2 = pos[t * 9 + 7];
+      if (Math.abs(y0 - 10) < 1e-4 && Math.abs(y1 - 10) < 1e-4 && Math.abs(y2 - 10) < 1e-4) {
+        const cx = (pos[t * 9] + pos[t * 9 + 3] + pos[t * 9 + 6]) / 3;
+        const cz = (pos[t * 9 + 2] + pos[t * 9 + 5] + pos[t * 9 + 8]) / 3;
+        const idx = Math.floor(cz / 10) * 4 + Math.floor(cx / 10);
+        const expected = new THREE.Color().setRGB(...sources[idx].color, THREE.ColorManagement.workingColorSpace);
+        expect(result.colors[t * 9]).toBeCloseTo(expected.r, 4);
+        expect(result.colors[t * 9 + 1]).toBeCloseTo(expected.g, 4);
+        expect(result.colors[t * 9 + 2]).toBeCloseTo(expected.b, 4);
+        checked += 1;
+      }
+    }
+    expect(checked).toBe(32);
+  });
 });
