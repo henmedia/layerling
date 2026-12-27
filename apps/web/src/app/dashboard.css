@@ -194,6 +194,58 @@
   font-size: inherit;
 }
 
+/* What comes ready to use: a picture and a line for each kind of part. */
+.dashboard-welcome-more .dashboard-welcome-tiles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 18px;
+  padding: 6px 0 4px;
+  list-style: none;
+}
+
+.dashboard-welcome-more .dashboard-welcome-tiles li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 9px;
+  overflow-wrap: break-word;
+}
+
+.dashboard-welcome-tiles img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
+@media (max-width: 860px) {
+  .dashboard-welcome-more .dashboard-welcome-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .dashboard-welcome-more .dashboard-welcome-tiles {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .dashboard-welcome-more .dashboard-welcome-tiles li {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+/* Too narrow for long words beside a picture. */
+@media (max-width: 370px) {
+  .dashboard-welcome-more .dashboard-welcome-tiles li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+html[data-theme="dark"] .dashboard-welcome-tiles img {
+  filter: brightness(0.9);
+}
+
 .dashboard-welcome-videos a {
   color: #8f4700;
   font-weight: 700;

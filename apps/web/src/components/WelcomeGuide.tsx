@@ -12,17 +12,18 @@ const STEPS = [
 ] as const satisfies ReadonlyArray<readonly [MessageKey, MessageKey]>;
 
 /**
- * What comes ready to use, by what people build with it. Kept short: look through it now and then, and add a kind of
- * part once the library has grown one that no line covers.
+ * What comes ready to use, by what people build with it, each with a picture of things made in layerling (the same six
+ * as in the READMEs' `docs/media/ready-to-use.webp`). Kept short: look through it now and then, and add a kind of part
+ * once the library has grown one that no line covers.
  */
 const INCLUDED = [
-  ["welcome.includedStorageTitle", "welcome.includedStorageBody"],
-  ["welcome.includedEnclosureTitle", "welcome.includedEnclosureBody"],
-  ["welcome.includedMechanicsTitle", "welcome.includedMechanicsBody"],
-  ["welcome.includedPlayTitle", "welcome.includedPlayBody"],
-  ["welcome.includedModelTitle", "welcome.includedModelBody"],
-  ["welcome.includedDecorTitle", "welcome.includedDecorBody"],
-] as const satisfies ReadonlyArray<readonly [MessageKey, MessageKey]>;
+  ["welcome.includedStorageTitle", "welcome.includedStorageBody", "storage"],
+  ["welcome.includedEnclosureTitle", "welcome.includedEnclosureBody", "enclosure"],
+  ["welcome.includedMechanicsTitle", "welcome.includedMechanicsBody", "mechanics"],
+  ["welcome.includedPlayTitle", "welcome.includedPlayBody", "play"],
+  ["welcome.includedModelTitle", "welcome.includedModelBody", "model"],
+  ["welcome.includedDecorTitle", "welcome.includedDecorBody", "decor"],
+] as const satisfies ReadonlyArray<readonly [MessageKey, MessageKey, string]>;
 
 /**
  * What layerling does, in a few groups. The full list is the guide chapter "features" the link below
@@ -54,18 +55,26 @@ function chapterHref(overview: string, chapter: GuideChapter) {
   return overview.replace(/index\.html$/, `${guideHref("en", chapter).split("/").pop()}`);
 }
 
-/** The body of the welcome panel on the start page. */
-export function WelcomeGuideBody({ tr }: { tr: Translate }) {
+/**
+ * The body of the welcome panel on the start page. The hidden texts for search engines leave the pictures out: a browser
+ * fetches even lazy ones there, though the panel itself may be folded shut.
+ */
+export function WelcomeGuideBody({ tr, pictures = true }: { tr: Translate; pictures?: boolean }) {
   return (
     <>
       <p>{tr("welcome.lead")}</p>
       <div className="dashboard-welcome-more">
         <h3>{tr("welcome.includedTitle")}</h3>
         <p>{tr("welcome.includedLead")}</p>
-        <ul>
-          {INCLUDED.map(([title, body]) => (
+        <ul className="dashboard-welcome-tiles">
+          {INCLUDED.map(([title, body, picture]) => (
             <li key={title}>
-              <strong>{tr(title)}:</strong> {tr(body)}
+              {/* eslint-disable-next-line @next/next/no-img-element -- a small picture from the site's own folder, no optimising needed */}
+              {pictures && <img src={`assets/welcome/${picture}.webp`} alt="" width={640} height={480} loading="lazy" decoding="async" />}
+              <div>
+                <strong>{tr(title)}</strong>
+                <p>{tr(body)}</p>
+              </div>
             </li>
           ))}
         </ul>

@@ -9919,7 +9919,7 @@ function StaticIntro() {
       <h1>layerling - Free 3D CAD for 3D printing in your browser</h1>
       <section lang="en">
         <h2>{translate("en", "welcome.teaserTitle")}</h2>
-        <WelcomeGuideBody tr={(key) => translate("en", key)} />
+        <WelcomeGuideBody tr={(key) => translate("en", key)} pictures={false} />
       </section>
       {/* The German half is written by the layout (GermanStaticIntro): it reads the German sentences on the server,
           which this page no longer carries (Antigravity round 31). */}
