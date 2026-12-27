@@ -755,15 +755,22 @@ export function patchWithUniformHeightScale(
   const wantedDepth = patch.depth;
   // A GT2 pulley takes a new size as teeth: without them the height step below set the old width back. A shaped cylinder
   // with an opening would take a height that keeps its wall, and the step below scaled that one: 23.85 mm instead of 20.
+  const wantedHeight = patch.height;
   if (!isParametricShapedCylinder(shape)) patch = pulleySizedPatch(shape, patch);
+  // A brick of the free scale took its height along with its width or depth: scaled below as well, it grew twice.
+  const grownWhole = isFreeBrick(shape) && (wantedWidth !== undefined || wantedDepth !== undefined);
+  // Its elevation was worked out for the old height: the middle stays where the patch put it, or a tilted brick and one
+  // on a wall slid along the face they stand on.
+  if (grownWhole && wantedHeight === undefined && patch.elevation !== undefined && patch.height !== undefined) {
+    patch = { ...patch, elevation: patch.elevation - (patch.height - shape.height) / 2 };
+  }
   const base = { ...shape, ...patch } as WorkplaneShape;
   const frame = selectionFrameForShapes([base], [base.id]);
   if (!frame) {
     return patch;
   }
-  // A brick of the free scale took its height along with its width or depth: scaled here as well, it grew twice. Its
-  // lowest point is then the one it had before, for that height moved it already where the brick is tilted.
-  const grownWhole = isFreeBrick(shape) && (wantedWidth !== undefined || wantedDepth !== undefined);
+  // The lowest point of a brick that grew as a whole is the one it had before: its height moved it already where the
+  // brick is tilted.
   const startFrame = grownWhole ? selectionFrameForShapes([shape], [shape.id]) : null;
   const startBottom = fromBottom ?? selectionWorldYBounds(startFrame ?? frame).min;
   let merged: Partial<WorkplaneShape> = {

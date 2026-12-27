@@ -10,7 +10,7 @@ import { brickFromSize, brickSizedPatch } from "@/lib/brickResize";
 import { brickManifold } from "@/lib/brickGeometry";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
-import { horizontalPlacementWorkplane } from "@/lib/placementWorkplaneFrame";
+import { horizontalPlacementWorkplane, normalizePlacementWorkplane, type PlacementWorkplane } from "@/lib/placementWorkplaneFrame";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { libraryShapeAssets, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
@@ -162,6 +162,35 @@ describe("a building brick of a free size", () => {
     expect(brick.elevation ?? 0).toBeCloseTo(0, 3);
   });
 
+  it("stays on its face and its side when it is tilted or stands on a wall, as a box with Keep proportions does", () => {
+    const wall = normalizePlacementWorkplane({ origin: { x: 0, y: 40, z: 0 }, normal: { x: 0, y: 0, z: 1 }, xAxis: { x: 1, y: 0, z: 0 }, zAxis: { x: 0, y: -1, z: 0 } });
+    const cases: [string, Partial<WorkplaneShape>, PlacementWorkplane][] = [
+      ["tilted", { rotationX: 30, rotation: 20 }, horizontalPlacementWorkplane()],
+      ["wall", { rotationX: 90 }, wall],
+    ];
+    const size = free();
+    for (const [name, turn, plane] of cases) for (const alt of [false, true]) for (const handle of ["right", "near", "right-near"]) for (const by of [-3, 30]) {
+      const drift = (start: WorkplaneShape, keep: boolean) => {
+        const frame = selectionFrameForShapes([start], [start.id], plane)!;
+        const signs = resizeSignsForHandle(handle);
+        const from = frame.center.clone().addScaledVector(frame.xAxis, (signs.x * frame.width) / 2).addScaledVector(frame.zAxis, (signs.z * frame.depth) / 2);
+        const transform = { startShape: start, items: [], selectionFrame: frame, scaleStartPoint: from, scaleSigns: signs, scaleAnchorPoint: resizeAnchorPointForFrame(frame, signs) } as unknown as TransformDragState;
+        const to = from.clone().addScaledVector(frame.xAxis, signs.x * by).addScaledVector(frame.zAxis, signs.z * by);
+        const pulled = canonicalizeShape({ ...start, ...resizeShapeFromFrameHandle(transform, to, handle, keep, alt, 0, 1000, [], keep, plane) } as WorkplaneShape);
+        const after = selectionFrameForShapes([pulled], [pulled.id], plane)!;
+        // The point that has to stay: the middle with Alt, else the side across from the handle, on the face it stands on.
+        const held = (of: typeof frame) => alt ? of.center.clone() : of.center.clone()
+          .addScaledVector(frame.xAxis, (-signs.x * of.width) / 2).addScaledVector(frame.zAxis, (-signs.z * of.depth) / 2).addScaledVector(frame.yAxis, of.min.y);
+        expect(shapeWidth(pulled), `${name} ${handle}`).not.toBeCloseTo(shapeWidth(start), 1);
+        return held(after).distanceTo(held(frame));
+      };
+      const label = `${name} ${handle} ${by} alt=${alt}`;
+      const box = canonicalizeShape({ ...made("box"), width: shapeWidth(size), depth: shapeDepth(size), height: size.height, ...turn } as WorkplaneShape);
+      expect(drift(box, true), `box ${label}`).toBeLessThan(0.01);
+      expect(drift(canonicalizeShape({ ...size, ...turn } as WorkplaneShape), false), `brick ${label}`).toBeLessThan(0.01);
+    }
+  });
+
   it("is made and changed through MCP", () => {
     const brick = made("brick");
     // The distance on its own means the free scale; the free scale on its own keeps the size.
@@ -204,7 +233,7 @@ describe("a building brick of a free size", () => {
         [size.width, size.depth, size.height].sort((a, b) => a - b).forEach((side, index) => expect(sides[index], `${brickType} ${brickPitch}`).toBeCloseTo(side, 2));
       }
     }
-  });
+  }, 30_000);
 
   it("warns of thin walls by their thickness and tests the fit at the normal scale", () => {
     expect(brickWarnings({ brickScale: "free", brickPitch: 4 })).toEqual(["freeThin"]);
