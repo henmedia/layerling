@@ -247,6 +247,8 @@ export type TransformDragState = {
   rotationWheelSnapDegrees?: number;
   wheelCenter?: RotationWheelView;
   hasMoved?: boolean;
+  /** The fields a size handle has changed of each shape so far (patchesFromDragStart). */
+  sizedFields?: Map<string, Set<string>>;
   /** The height a drag on a height handle last gave the shapes (heightDragHasNewHeight). */
   lastFrameHeight?: number;
   /** Whether that height grew round the middle (Alt, or Grow from the centre): the same height then stands elsewhere. */
@@ -272,6 +274,26 @@ export function heightDragHasNewHeight(transform: Pick<TransformDragState, "last
   transform.lastFrameHeight = nextFrameHeight;
   transform.lastFrameHeightCentred = centred;
   return true;
+}
+
+/**
+ * A move of a size handle says what changes from the start of the drag, but it is laid onto the shape as the last move
+ * left it. What an earlier move changed and this one leaves alone goes back to its start: with the pointer back where it
+ * began, or Shift let go, the body otherwise kept the height of a moment ago.
+ */
+export function patchesFromDragStart(
+  transform: Pick<TransformDragState, "items" | "companions" | "sizedFields">,
+  patches: { id: string; patch: Partial<WorkplaneShape> }[],
+): { id: string; patch: Partial<WorkplaneShape> }[] {
+  const sizedFields = (transform.sizedFields ??= new Map());
+  return patches.map(({ id, patch }) => {
+    const earlier = sizedFields.get(id) ?? new Set<string>();
+    const left = [...earlier].filter((field) => !(field in patch));
+    sizedFields.set(id, new Set([...earlier, ...Object.keys(patch)]));
+    const start = left.length ? [...transform.items, ...(transform.companions ?? [])].find((item) => item.id === id)?.startShape : undefined;
+    if (!start) return { id, patch };
+    return { id, patch: { ...Object.fromEntries(left.map((field) => [field, start[field as keyof WorkplaneShape]])), ...patch } };
+  });
 }
 
 const WORLD_X_AXIS = new THREE.Vector3(1, 0, 0);
