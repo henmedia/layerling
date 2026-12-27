@@ -607,9 +607,16 @@ describe("turningKnob round 2 regressions (collar ledge, openings, star clearanc
     const stdKnurl = roundKnurlWave(20, 30, 0.6);
     expect(stdKnurl.toothRadius).toBeLessThanOrEqual(0.6);
 
+    // A knurl whose shallow grooves already closed keeps its narrow ridges, so saved designs stay as they are.
+    const saved = roundKnurlWave(75, 28, 0.8);
+    expect(saved.toothRadius).toBeCloseTo(0.8, 6);
+    expect(saved.gapRadius).toBeCloseTo(14.316, 2);
+    // One that fell apart is repaired, also as a plain knurl.
+    expect(roundKnurlWave(60, 12, 1).toothRadius).toBeGreaterThan(2);
+
     // Wide shallow flutes: D 60 / 12 / 1 and D 120 / 24 / 1 form even, tangent waves
     for (const [d, n, depth] of [[60, 12, 1], [120, 24, 1]] as const) {
-      const wave = roundKnurlWave(d, n, depth);
+      const wave = roundKnurlWave(d, n, depth, true);
       const arcs = roundToothArcs(wave, 0);
       const tx = arcs.tooth.x + arcs.tooth.radius * Math.cos(arcs.tooth.end);
       const tz = arcs.tooth.z + arcs.tooth.radius * Math.sin(arcs.tooth.end);

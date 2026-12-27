@@ -40,6 +40,7 @@ const KERNEL_CASES: Array<[string, TurningKnobFields]> = [
   ["star + M20 (defaults)", { turningKnobGrip: "star", turningKnobCenter: "hex", turningKnobHexSize: "M20" }],
   ["fluted D 60 / 12 / 1", { turningKnobGrip: "fluted", turningKnobDiameter: 60, turningKnobFlutes: 12, turningKnobFluteDepth: 1 }],
   ["no-collar M20 max chamfer", { turningKnobGrip: "star", turningKnobCollarHeight: 0, turningKnobCenter: "hex", turningKnobHexSize: "M20", turningKnobDiameter: 45.5, turningKnobChamfer: 5.48 }],
+  ["star 3 lobes, wide shallow notches", { turningKnobGrip: "star", turningKnobDiameter: 31.2493, turningKnobLobes: 3, turningKnobNotchDepth: 7.95924, turningKnobTipRadius: 1.505866, turningKnobCollarHeight: 3.189, turningKnobChamfer: 0, turningKnobCenter: "round", centerHoleSize: 12, height: 19.464 }],
 ];
 
 describe("turningKnob exact CAD solid", () => {

@@ -611,7 +611,7 @@ function rawGripOutlineLoop(plan: Pick<TurningKnobPlan, "grip" | "star" | "wing"
   }
 
   if (plan.grip === "fluted") {
-    const wave = roundKnurlWave(plan.diameter, plan.flutes, plan.fluteDepth);
+    const wave = roundKnurlWave(plan.diameter, plan.flutes, plan.fluteDepth, true);
     const first = roundToothArcs(wave, 0);
     const tR = Math.max(0.05, first.tooth.radius - inset);
     const gR = first.gap.radius + inset;
@@ -1049,7 +1049,7 @@ export function turningKnobPlan(fields: TurningKnobFields = {}): TurningKnobPlan
       ));
       fluteDepth = clamp(fluteDepth, TURNING_KNOB_MIN_FLUTE_DEPTH, maxFluteDepth);
       gripNarrowestDiameter = round4(diameter - 2 * fluteDepth);
-      const wave = roundKnurlWave(diameter, flutes, fluteDepth);
+      const wave = roundKnurlWave(diameter, flutes, fluteDepth, true);
       const arcs = roundToothArcs(wave, 0);
       maxChamferFromOutline = Math.max(0, arcs.tooth.radius - 0.1);
     }
@@ -1512,6 +1512,8 @@ export function turningKnobScaledPatch(shape: WorkplaneShape, scaleX: number, sc
   return result;
 }
 
+const MAX_CHORD_ERROR = 0.01;
+
 /**
  * Builds deterministic sample angles for every segment of a `CadModifierProfileLoop`,
  * including every interior cardinal angle (multiples of pi/2) so the sampled outline
@@ -1522,7 +1524,9 @@ function loopSegmentAngles(loop: CadModifierProfileLoop, grip: TurningKnobGrip):
   return loop.segments.map((seg) => {
     if (seg.kind !== "arc") return [];
     const sweep = seg.end - seg.start;
-    const steps = Math.max(4, Math.ceil(Math.abs(sweep) / maxAngle));
+    // A wide arc needs finer steps than the angle alone gives: no chord strays more than 0.01 mm from it.
+    const chordAngle = 2 * Math.acos(1 - Math.min(1, MAX_CHORD_ERROR / Math.max(seg.rx, seg.rz)));
+    const steps = Math.max(4, Math.ceil(Math.abs(sweep) / Math.min(maxAngle, chordAngle)));
     const angles: number[] = [];
     for (let s = 0; s < steps; s += 1) {
       angles.push(seg.start + (sweep * s) / steps);

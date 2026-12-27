@@ -951,8 +951,12 @@ export type RoundGearMeasures = RoundWave & {
  * `halfThickness` (an angle from its centre line) wide on each side where it crosses `midRadius`.
  * Two arcs per pitch cannot stand deeper than about half a pitch without bulging at the foot -
  * the callers keep their teeth lower than that.
+ *
+ * A wide, shallow wave needs tooth arcs rounder than it is deep. Gears and knurls have always stopped
+ * at that depth, with narrower teeth, and keep that form so saved designs stay as they are; the wave is
+ * only evened out where it would fall apart otherwise. `even` asks for the full thickness always.
  */
-export function roundWave(teeth: number, tipRadius: number, rootRadius: number, midRadius: number, halfThickness: number, firstCentre: number): RoundWave {
+export function roundWave(teeth: number, tipRadius: number, rootRadius: number, midRadius: number, halfThickness: number, firstCentre: number, even = false): RoundWave {
   const half = Math.PI / teeth;
   const gapCos = Math.cos(half);
   const gapSin = Math.sin(half);
@@ -985,18 +989,17 @@ export function roundWave(teeth: number, tipRadius: number, rootRadius: number, 
     return Math.hypot(touchX, touchZ) <= midRadius ? angleAt(toothCentre, toothRadius) : half - angleAt(gapCentre, gapRadius);
   };
   const depth = Math.max(1e-6, tipRadius - rootRadius);
-  const atDepth = thickness(depth);
-  if (atDepth !== null && atDepth >= halfThickness) {
-    let low = depth * 0.02;
-    let high = depth;
-    for (let step = 0; step < 60; step += 1) {
-      const middle = (low + high) / 2;
-      const at = thickness(middle);
-      if (at !== null && at < halfThickness) low = middle;
-      else high = middle;
-    }
-    const gap = gapFor(low) ?? { toothCentre: tipRadius - low, gapRadius: depth * 0.02, gapCentre: rootRadius + depth * 0.02 };
-    return { teeth, tipRadius, rootRadius, toothCentre: gap.toothCentre, toothRadius: low, gapCentre: gap.gapCentre, gapRadius: gap.gapRadius, firstCentre };
+  let low = depth * 0.02;
+  let high = depth;
+  for (let step = 0; step < 60; step += 1) {
+    const middle = (low + high) / 2;
+    const at = thickness(middle);
+    if (at !== null && at < halfThickness) low = middle;
+    else high = middle;
+  }
+  const within = gapFor(low);
+  if (within && (!even || (thickness(depth) ?? 0) >= halfThickness)) {
+    return { teeth, tipRadius, rootRadius, toothCentre: within.toothCentre, toothRadius: low, gapCentre: within.gapCentre, gapRadius: within.gapRadius, firstCentre };
   }
 
   // Shallow wave: the tooth arc needs a radius larger than `depth` to reach `halfThickness`.
@@ -1026,8 +1029,8 @@ export function roundWave(teeth: number, tipRadius: number, rootRadius: number, 
   const rtMax = rtMaxDen > 1e-12
     ? (tipRadius * tipRadius + rootRadius * rootRadius - 2 * tipRadius * rootRadius * gapCos) / rtMaxDen
     : tipRadius;
-  let high = Math.min(rtMax, tipRadius) * (1 - 1e-9);
-  let low = Math.min(high, Math.max(depth, rtMin + Math.max(1e-6, (high - rtMin) * 1e-6)));
+  high = Math.min(rtMax, tipRadius) * (1 - 1e-9);
+  low = Math.min(high, Math.max(depth, rtMin + Math.max(1e-6, (high - rtMin) * 1e-6)));
   const atLow = thicknessExact(low);
   if (atLow !== null && atLow >= halfThickness) {
     low = Math.max(depth * 0.02, rtMin + Math.max(1e-6, (high - rtMin) * 1e-6));
