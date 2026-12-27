@@ -334,7 +334,7 @@ Folder itu juga boleh berada di luar akar web, tempat tiada alamat boleh mencapa
 `fastcgi_param LAYERLING_SHARED_PROJECTS_DIR /var/layerling-projects;`, dalam Docker sebagai pemboleh ubah persekitaran
 bekas. Folder itu kemudian mengambil tempat `store`; ia juga mesti wujud dan boleh ditulis oleh pelayan web.
 
-Satu perkara yang perlu diingat semasa menggunakan: jika anda mencerminkan eksport dengan pilihan yang membuang apa-apa lebihan – `rsync
+Satu perkara yang perlu diingat semasa membuat penempatan: jika anda mencerminkan eksport dengan pilihan yang membuang apa-apa lebihan – `rsync
 --delete`, `robocopy /MIR`, WinSCP `-delete` – kecualikan `store` secara jelas, jika tidak setiap kemas kini akan memadamkan projek.
 
 ### Sekolah dan Bilik Darjah

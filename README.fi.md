@@ -67,7 +67,7 @@ Voit myös **ajaa sitä itse**: asenna se sovellukseksi (silloin se käynnistyy 
 
 > **Tekoäly voi rakentaa kanssasi.** layerlingin mukana tulee MCP-palvelin: Claude, Codex, Antigravity ja muut tekoälyasiakkaat näkevät avoimen
 > editorisi ja rakentavat siinä, kun katsot vierestä – lisäävät muotoja, muuttavat mittoja, pyöristävät särmiä ja lukevat näkymän takaisin. Se toimii kopiossa,
-> jota ajat itse; osoitteessa layerling.com tekoälyyhteys on pois käytöstä. Käyttöönotto: [layerlingin MCP-taito](#layerlingin-mcp-taito). Helpoin
+> jota ajat itse; osoitteessa layerling.com tekoäly-yhteys on pois käytöstä. Käyttöönotto: [layerlingin MCP-taito](#layerlingin-mcp-taito). Helpoin
 > tapa: anna tekoälyavustajallesi linkki tähän projektiin ja pyydä sitä hoitamaan koko käyttöönotto.
 
 ### Tuletko Tinkercadista?
@@ -417,7 +417,7 @@ tunnukset, tehdä viisteitä tai pyöristyksiä, kovertaa kappaleen ontoksi, tar
 
 **Helpoin tapa: kysy tekoälyltäsi.** Anna tekoälyavustajallesi tämän projektin osoite `https://github.com/henmedia/layerling` ja kirjoita: ”Haluan rakentaa kanssasi 3D-malleja layerlingissä sen MCP-palvelimen kautta. Asenna ja määritä kaikki tietokoneelleni.” Se lataa ja asentaa layerlingin, yhdistää itsensä MCP-palvelimeen ja kertoo, kun kaikki on valmista. Tämä vaatii tekoälyn, joka pystyy toimimaan tietokoneellasi, kuten Claude-sovelluksen Code-välilehden, Claude Coden, Codexin, Antigravityn tai Grok Buildin; selaimessa toimiva keskustelu ei voi asentaa mitään. Jos se ei onnistu, seuraa alla olevia vaiheita.
 
-Se toimii paikallista kehityspalvelinta vasten. Tuotantokoonneissa ja staattisessa isännöinnissa MCP-reitti on pois käytöstä, ellei
+Se toimii paikallista kehityspalvelinta vasten. Tuotantokoonneissa ja staattisessa isännöinnissä MCP-reitti on pois käytöstä, ellei
 palvelin kytke sitä päälle käyttötunnuksella ([katso alempaa](#tekoälyasiakkaan-pääsy-nas-asemalla-tai-palvelimella-olevaan-kopioon)); osoitteessa layerling.com se on aina pois.
 
 1. Käynnistä layerling projektikansiosta komennolla `npm run dev` (katso [Asennus ja käynnistys](#asennus-ja-käynnistys)).
@@ -444,8 +444,8 @@ Use the layerling MCP tools to list my open layerling editors and inspect the cu
 
 ### Claude Desktop
 
-Claude Desktop ei lue projektin `.mcp.json`-tiedostoa eikä taitotiedostoja, mutta se voi käyttää samaa `scripts/layerling-mcp-server.mjs`
--MCP-palvelinta oman `mcpServers`-JSON-määrityksensä kautta. Lisää palvelin sinne käyttäen mallina tiedostoa [`docs/mcp/claude-desktop-config.example.json`](docs/mcp/claude-desktop-config.example.json)
+Claude Desktop ei lue projektin `.mcp.json`-tiedostoa eikä taitotiedostoja, mutta se voi käyttää samaa `scripts/layerling-mcp-server.mjs`-MCP-palvelinta
+oman `mcpServers`-JSON-määrityksensä kautta. Lisää palvelin sinne käyttäen mallina tiedostoa [`docs/mcp/claude-desktop-config.example.json`](docs/mcp/claude-desktop-config.example.json)
 ja korvaa komentosarjan polku absoluuttisella polulla omalla koneellasi. Kun olet käynnistänyt Claude Desktopin uudelleen, pyydä:
 
 ```text

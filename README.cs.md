@@ -8,7 +8,7 @@
         <h1 align="right">layerling</h1>
         <h3 align="right">Snadné 3D CAD pro 3D tisk</h3>
         <p align="right">
-          CAD, které vidíte: stavíte přímo z plných těles, nepotřebujete žádné zkušenosti a výsledek je přesto přesný. V prohlížeči a bez účtu.
+          CAD, který vidíte: stavíte přímo z plných těles, nepotřebujete žádné zkušenosti a výsledek je přesto přesný. V prohlížeči a bez účtu.
         </p>
       </td>
     </tr>
@@ -37,7 +37,7 @@
 Máte 3D tiskárnu a chcete díl, který bude pasovat, ne kariéru v CAD. layerling se snadno naučíte, i když jste s žádným CAD programem nikdy nepracovali. Nezačínáte plochým výkresem a seznamem vazeb: položíte na podložku plná tělesa, spojíte je, vyříznete otvory a vidíte, jak vám díl roste před očima.
 
 <p align="center">
-  <img src="docs/media/four-steps.webp" width="800" alt="Z kvádru k krabičce ve čtyřech krocích: kvádr, zaoblené rohy, vydlabaný vnitřek s přihrádkami, víko s nápisem">
+  <img src="docs/media/four-steps.webp" width="800" alt="Z kvádru ke krabičce ve čtyřech krocích: kvádr, zaoblené rohy, vydlabaný vnitřek s přihrádkami, víko s nápisem">
 </p>
 
 Jen málokdy začínáte od nuly: závity, víka, díly krabiček, boxy Gridfinity, stavební kostky a mnoho dalšího už čeká, stačí nastavit vlastní rozměry. Na všechno ostatní jsou tu náčrty, zaoblení a vytváření dutin. Geometrie zůstává přesná a můžete ji exportovat jako STEP. Není to plnohodnotný CAD balík: chybí parametrická časová osa i sestavy. Díky tomu zůstává ovládání jednoduché.

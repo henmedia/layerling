@@ -111,7 +111,7 @@ irm https://raw.githubusercontent.com/henmedia/layerling/main/scripts/windows-qu
 
 Instala o Git e o Node.js caso faltem, descarrega o layerling para `%USERPROFILE%\layerling` e abre-o no
 navegador em `http://127.0.0.1:3000/`. Deixa a janela do PowerShell aberta enquanto usas o layerling; `Ctrl+C` nessa
-janela pára-o.
+janela para-o.
 
 Executa a mesma linha outra vez sempre que quiseres **atualizar** o layerling – deteta a pasta existente e obtém a
 versão mais recente em vez de o descarregar uma segunda vez. O script em si está em
@@ -140,7 +140,7 @@ cd -LiteralPath "$env:USERPROFILE\layerling"
 npm.cmd run dev
 ```
 
-depois abre tu mesmo `http://127.0.0.1:3000/`. `Ctrl+C` nessa janela pára-o em qualquer dos casos.
+depois abre tu mesmo `http://127.0.0.1:3000/`. `Ctrl+C` nessa janela para-o em qualquer dos casos.
 
 ### Início rápido no macOS
 
@@ -150,7 +150,7 @@ Num Mac, abre a aplicação **Terminal** (prime Cmd+Espaço, escreve `Terminal`,
 curl -fsSL https://raw.githubusercontent.com/henmedia/layerling/main/scripts/mac-quickstart.sh | sh
 ```
 
-Precisa do Git e do Node.js 22.18 ou mais recente. Se faltar algum, o script diz o que instalar (o macOS propõe numa janela as ferramentas de programador com o Git, o Node.js vem como instalador em [nodejs.org](https://nodejs.org); com o Homebrew instala-os ele próprio) e pára, para poderes executar a mesma linha outra vez. Depois descarrega o layerling para `~/layerling`, coloca **"Start layerling"** no ambiente de trabalho e abre o layerling no navegador em `http://127.0.0.1:3000/`. Deixa a janela do Terminal aberta enquanto usas o layerling; `Ctrl+C` nessa janela pára-o.
+Precisa do Git e do Node.js 22.18 ou mais recente. Se faltar algum, o script diz o que instalar (o macOS propõe numa janela as ferramentas de programador com o Git, o Node.js vem como instalador em [nodejs.org](https://nodejs.org); com o Homebrew instala-os ele próprio) e para, para poderes executar a mesma linha outra vez. Depois descarrega o layerling para `~/layerling`, coloca **"Start layerling"** no ambiente de trabalho e abre o layerling no navegador em `http://127.0.0.1:3000/`. Deixa a janela do Terminal aberta enquanto usas o layerling; `Ctrl+C` nessa janela para-o.
 
 Executa a mesma linha outra vez sempre que quiseres **atualizar**: a pasta existente é mantida e, ao arrancar, o layerling obtém primeiro a versão mais recente. O script está em [`scripts/mac-quickstart.sh`](scripts/mac-quickstart.sh), por isso podes ler o que faz antes de o executares. Para outra pasta: `LAYERLING_DIR=~/3D/layerling sh mac-quickstart.sh` (depois de descarregares o script). Ainda não foi experimentado num Mac real; se algo correr mal, diz-nos nas discussões.
 
@@ -372,7 +372,7 @@ npm run dev
 Não tens Git? Carrega no botão verde **Code** na página do GitHub, escolhe **Download ZIP**, extrai-o, abre um terminal na
 pasta extraída e começa com `npm install`.
 
-Depois abre `http://127.0.0.1:3000/`. Deixa o terminal aberto enquanto usas a aplicação; `Ctrl+C` pára o servidor de desenvolvimento.
+Depois abre `http://127.0.0.1:3000/`. Deixa o terminal aberto enquanto usas a aplicação; `Ctrl+C` para o servidor de desenvolvimento.
 
 Para abrires o servidor de desenvolvimento a partir de outro computador por um nome, como `http://myhost.local:3000/`, indica esse nome na variável de ambiente `LAYERLING_ALLOWED_DEV_ORIGINS` antes de arrancares (vários nomes separados por vírgulas, `*.local` para todos os nomes terminados em `.local`). Sem isso, o servidor de desenvolvimento só responde a `localhost` e `127.0.0.1`. A exportação estática e o `npm run start` não precisam disso.
 
@@ -389,7 +389,7 @@ docker compose -f docker/compose.dev.yml up
 ```
 
 Abre `http://127.0.0.1:3000/`. O primeiro arranque instala as dependências; os seguintes vão diretamente para o servidor de desenvolvimento com
-recarregamento em tempo real. Pára-o com `Ctrl+C`. Se atualizares dependências e algo parecer desatualizado, elimina `node_modules/` na
+recarregamento em tempo real. Para-o com `Ctrl+C`. Se atualizares dependências e algo parecer desatualizado, elimina `node_modules/` na
 pasta do projeto e arranca de novo.
 
 Estás a executar ao mesmo tempo o contentor de produção de `docker/compose.yml`? Também usa a porta 3000 – muda a

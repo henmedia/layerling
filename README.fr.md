@@ -318,7 +318,7 @@ PHP limite par défaut les envois (`upload_max_filesize` et `post_max_size`, que
 nombreux designs peut dépasser cette taille. `store.php` indique alors quelle limite a été atteinte et quelle est sa valeur ; augmentez les deux dans `php.ini`, ou dans
 l'image Docker avec un fichier tel que `uploads.ini` dans `/usr/local/etc/php/conf.d/` (`upload_max_filesize = 512M`, `post_max_size = 512M`).
 
-Le dossier n'a **pas de connexion** : quiconque peut atteindre la page peut lire, écrire et supprimer son contenu. Sur un réseau domestique ou dans
+Le dossier n'a **aucune authentification** : quiconque peut atteindre la page peut lire, écrire et supprimer son contenu. Sur un réseau domestique ou dans
 un atelier, c'est le but recherché ; sur un site accessible au public, protégez-le ou laissez-le de côté.
 
 Rien dans le dossier n'est destiné à être ouvert par son adresse : layerling ne le lit et ne l'écrit que via `store.php`.

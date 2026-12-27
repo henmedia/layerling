@@ -86,7 +86,7 @@
 - [I Tried Layerling After Tinkercad… Is It REALLY Better?](https://youtu.be/5DpOxdoNwqs) – Maker Mates Studio 3D Printing (אנגלית). מי שמגיע מ-Tinkercad מנסה את layerling ומשווה בין השתיים.
 - [Print by Layer](https://www.youtube.com/playlist?list=PLejZBz4L7CGQ) – Print N Repeat (אנגלית). רשימת השמעה על layerling, ובה עד כה «The EASIEST Way to Design Hinges in Layerling» ו-«The EASIEST Way to 3D Model Threads!».
 - [LAYERLING TUTORIAL](https://www.youtube.com/playlist?list=PLeO8WpNAyBw8) – 3D BOE (גרמנית). רשימת השמעה בגרמנית להתחלה ולתרגול: היסודות וחילול, וכן פרויקטים שלב אחר שלב כמו קופסאות עם מכסה, ציר ותפס, בקבוקים עם פקקי הברגה, מחזיקי מפתחות, כלי שחמט וחותכני עוגיות.
-- [Começando no Layerling](https://www.youtube.com/playlist?list=PLb1yAFnn3_K0) – Oficina 3D Maker (פורטוגזית). רשימת השמעה בפורטוגזית להתחלה, ובה עד כה חמישה סרטונים: צעדים ראשונים בדוגמנות תלת-ממדית, היכרות עם layerling בדפדפן, יצירת אגרטל, דפנות חלולות, מכסים ושיפועים, ו-Combine ודגמי חורים.
+- [Começando no Layerling](https://www.youtube.com/playlist?list=PLb1yAFnn3_K0) – Oficina 3D Maker (פורטוגזית). רשימת השמעה בפורטוגזית להתחלה, ובה עד כה חמישה סרטונים: צעדים ראשונים במידול תלת-ממדי, היכרות עם layerling בדפדפן, יצירת אגרטל, דפנות חלולות, מכסים ושיפועים, ו-Combine ודגמי חורים.
 - [Layerling en español | Del primer contacto al proyecto completo](https://www.youtube.com/playlist?list=PLVWA8wsStnyw) – Random Maker (ספרדית). רשימת השמעה בספרדית, ממבט ראשון על layerling ועד פרויקטים שלמים: במה היא שונה מ-Tinkercad, השוואה נקודה אחר נקודה והעברת פרויקטים.
 - [Proyectos en Layerling](https://www.youtube.com/playlist?list=PLTEdmvVC2bxs) – Fulcro 1900 (ספרדית). רשימת השמעה של פרויקטים ב-layerling, ובה עד כה היכרות עם layerling ככלי חינמי שלם יותר מ-Tinkercad, אביזרי שולחן (שלושה דגמים), נרתיק לטלפון, ומוט הברגה עם אום וברגים.
 - [Layerling](https://www.youtube.com/playlist?list=PLQuXPoMXTnRQ) – Werkplaats Marc (הולנדית). רשימת השמעה על layerling, ובה עד כה מבט ראשון למשתמשי Tinkercad («Layerling - De Gratis Tussenstap van Tinkercad naar Fusion 360») והדרכה על סקיצות: שרטוט לפי תצלום, סיבוב ושליפה לאורך מסלול («Schetsen Uitgelegd»).
@@ -416,7 +416,7 @@ docker compose -f docker/compose.dev.yml up
 חיה: להציג את העורכים הפתוחים, לקרוא את הסצנה, ליצור, לעדכן ולבחור גופים, לקבץ, לחתוך ולהפריד חלקים, להציג מזהי קצוות CAD,
 להחיל שיפוע או עיגול פינה, ליצור בגוף חלל, לבדוק שגיאות ולצלם את התצוגה.
 
-**הדרך הקלה ביותר: לשאול את ה-AI שלכם.** תנו לעוזר ה-AI את כתובת הפרויקט, `https://github.com/henmedia/layerling`, וכתבו: "I want to build 3D models with you in layerling through its MCP server. Please set everything up on my computer." הוא מוריד ומתקין את layerling, מתחבר לשרת ה-MCP ומודיע לכם כשהוא מוכן. לשם כך נדרש AI שיכול לעבוד במחשב שלכם, כמו לשונית Code באפליקציית Claude,‏ Claude Code,‏ Codex,‏ Antigravity או Grok Build; צ׳אט בדפדפן לא יכול להתקין כלום. אם זה לא עובד, פעלו לפי השלבים שלהלן.
+**הדרך הקלה ביותר: לשאול את ה-AI שלכם.** תנו לעוזר ה-AI את כתובת הפרויקט, `https://github.com/henmedia/layerling`, וכתבו: "אני רוצה לבנות איתך דגמי תלת-ממד ב-layerling דרך שרת ה-MCP שלה. אנא הגדר הכול במחשב שלי." הוא מוריד ומתקין את layerling, מתחבר לשרת ה-MCP ומודיע לכם כשהוא מוכן. לשם כך נדרש AI שיכול לעבוד במחשב שלכם, כמו לשונית Code באפליקציית Claude,‏ Claude Code,‏ Codex,‏ Antigravity או Grok Build; צ׳אט בדפדפן לא יכול להתקין כלום. אם זה לא עובד, פעלו לפי השלבים שלהלן.
 
 הוא פועל מול שרת פיתוח מקומי. בבניות ייצור ובאירוח סטטי נתיב ה-MCP מושבת, אלא אם
 השרת מפעיל אותו עם אסימון גישה ([ראו בהמשך](#גישה-של-לקוח-ai-לעותק-ב-nas-או-בשרת)); ב-layerling.com הוא תמיד כבוי.
@@ -591,7 +591,7 @@ Copyright (C) 2026 SketchForge contributors.
 &rlm;layerling היא גרסה שהותאמה מתוך SketchForge-3D והיא מורשית תחת **GNU Affero General Public License v3.0 only**
 (`AGPL-3.0-only`) – אותו רישיון כמו המקור. ראו [LICENSE](LICENSE).
 
-אם אתם משנים את layerling ומאפשרים לאנשים להשתמש בגרסה המשונה דרך רשת, סעיף 13 של הרישיון מחייב אתכם
+אם אתם משנים את layerling ומאפשרים לאנשים להשתמש בגרסה ששיניתם דרך רשת, סעיף 13 של הרישיון מחייב אתכם
 להציע להם את קוד המקור המתאים. לוח הבקרה נושא קישור **GitHub** בדיוק לשם כך: הגדירו
 `NEXT_PUBLIC_SOURCE_CODE_URL` בזמן הבנייה לכתובת הציבורית של קוד המקור שממנו נבנתה הגרסה שלכם.
 
