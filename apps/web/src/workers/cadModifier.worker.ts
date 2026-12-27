@@ -1522,7 +1522,19 @@ class EdgeTreatmentError extends Error {
 // Measuring the picked curves for a bend tighter than the fillet (#1473) runs only once the fillet was refused.
 const TIGHT_BEND_BUDGET_MS = 3000;
 
+/** The longest single treatment since the request came in, in ms: about what one more takes (secondTryWays). */
+let longestTreatMs = 0;
+
 function treatEdges(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[], request: Extract<CadModifierWorkerRequest, { type: "preview" }>) {
+  const started = performance.now();
+  try {
+    return treatEdgesTimed(cad, solid, edges, request);
+  } finally {
+    longestTreatMs = Math.max(longestTreatMs, performance.now() - started);
+  }
+}
+
+function treatEdgesTimed(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[], request: Extract<CadModifierWorkerRequest, { type: "preview" }>) {
   // A variable fillet (#687) runs from `amount` at the edge's start to `endAmount` at its end; the kernel takes one edge.
   if (request.kind === "fillet" && request.endAmount !== undefined) {
     return cad.filletVariable(solid, edges[0], request.amount, request.endAmount);
@@ -1817,6 +1829,19 @@ let prepareBuildMs = 0;
 const EXACT_EDGES_MAX_BUILD_MS = 5_000;
 /** The refusal, the second build and a second try as long as the first are to stay below this, well within the page's 30 s (90 s for the largest size). */
 const SECOND_TRY_MAX_ANSWER_MS = { preview: 20_000, largest: 60_000 };
+/** The same where the second try is one treatment and none of the other ways round a refusal: a guess of one call, not of a dozen. */
+const PLAIN_TRY_MAX_ANSWER_MS = 25_000;
+
+/**
+ * What there is time for on the body with exact edges: "all" the ways the held body was tried in, should they take as long
+ * again, the "plain" treatment, or nothing. Half the rim of an imported boss of 16 sides takes the kernel four times a
+ * second to refuse on the listed edges, and 30 ms to chamfer on the exact ones: on a busy computer there was no time for
+ * all of it again, and the chamfer was refused.
+ */
+function secondTryWays(type: "preview" | "largest", refusalMs: number, buildMs: number): "all" | "plain" | null {
+  if (2 * refusalMs + buildMs <= SECOND_TRY_MAX_ANSWER_MS[type]) return "all";
+  return type === "preview" && refusalMs + buildMs + longestTreatMs <= PLAIN_TRY_MAX_ANSWER_MS ? "plain" : null;
+}
 /** How far the volume of the body with exact edges may be from the held one's: on 16 sides its rims cut 2.2 % off the round end faces. */
 const EXACT_EDGES_VOLUME_SHARE = 0.03;
 
@@ -1884,7 +1909,7 @@ async function withExactEdgeSession<R extends Extract<CadModifierWorkerRequest, 
   request: R,
   /** How long the held body took to refuse. */
   refusalMs: number,
-  use: (request: R, listed: (ids: number[]) => number[], putBack: (fresh: OcctKernel) => void) => Promise<T | null> | T | null,
+  use: (request: R, listed: (ids: number[]) => number[], putBack: (fresh: OcctKernel) => void, plainOnly: boolean) => Promise<T | null> | T | null,
 ): Promise<T | null> {
   const { kind } = request;
   if (kind !== "fillet" && kind !== "chamfer" && kind !== "chamfillet") return null;
@@ -1892,7 +1917,8 @@ async function withExactEdgeSession<R extends Extract<CadModifierWorkerRequest, 
   if (request.endAmount !== undefined) return null;
   const prepared = lastPrepare;
   if (!halter.cad || !prepared || prepared.exact || baseShape === null || exactReports.length === 0 || prepareBuildMs > EXACT_EDGES_MAX_BUILD_MS) return null;
-  if (2 * refusalMs + prepareBuildMs > SECOND_TRY_MAX_ANSWER_MS[request.type]) return null;
+  const ways = secondTryWays(request.type, refusalMs, prepareBuildMs);
+  if (ways === null) return null;
   return withListedBodyAfter(halter, prepared, async () => {
     let there: ExactEdgesBody | null = null;
     try {
@@ -1903,7 +1929,7 @@ async function withExactEdgeSession<R extends Extract<CadModifierWorkerRequest, 
         // The kernel crashed over a size and the listed body stands on a fresh one: the exact edges go on there.
         there = enterExactEdges(fresh, prepared.parts, request.edgeIds);
         if (there?.edgeIds.join() !== edgeIds.join()) throw new Error("The body came back with other edges");
-      });
+      }, ways === "plain");
     } finally {
       if (there && halter.cad === there.cad) there.leave();
     }
@@ -2128,6 +2154,7 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
   }
   if (baseShape === null) throw new Error("Prepare an object before previewing the modifier");
   const asked = performance.now();
+  longestTreatMs = 0;
   if (request.type === "largest") {
     if (request.edgeIds.every((id) => edgeHandles[id] === undefined)) throw new Error("Select at least one highlighted edge");
     const found = await largestWorkingAmount(request, halter)
@@ -2140,9 +2167,9 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
     answerPreview(activeCad, request);
   } catch (error) {
     if (isFatalKernelFault(error)) throw error;
-    const tried = (exact: EdgePreviewRequest, listed?: (ids: number[]) => number[]) => {
+    const tried = (exact: EdgePreviewRequest, listed?: (ids: number[]) => number[], plainOnly = false) => {
       try {
-        answerPreview(halter.cad!, exact, listed);
+        answerPreview(halter.cad!, exact, listed, plainOnly);
         return true;
       } catch (again) {
         if (isFatalKernelFault(again)) throw again;
@@ -2150,13 +2177,13 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
       }
     };
     const answered = await withTurnedRimsSession(halter, request, performance.now() - asked, () => tried(request))
-      ?? await withExactEdgeSession(halter, request, performance.now() - asked, tried);
+      ?? await withExactEdgeSession(halter, request, performance.now() - asked, (exact, listed, _putBack, plainOnly) => tried(exact, listed, plainOnly));
     if (!answered) throw error;
   }
 }
 
-/** A preview is worked out and posted, or refused by an error. `listed`: the numbers the page knows the held body's edges by, where they are others. */
-function answerPreview(activeCad: OcctKernel, request: EdgePreviewRequest, listed: (ids: number[]) => number[] = (ids) => ids) {
+/** A preview is worked out and posted, or refused by an error. `listed`: the numbers the page knows the held body's edges by, where they are others. `plainOnly`: no other way round a refused treatment is tried. */
+function answerPreview(activeCad: OcctKernel, request: EdgePreviewRequest, listed: (ids: number[]) => number[] = (ids) => ids, plainOnly = false) {
   if (baseShape === null) throw new Error("Prepare an object before previewing the modifier");
   const selected = request.edgeIds.map((id) => ({ id, edge: edgeHandles[id], owner: edgeOwners[id] })).filter((entry): entry is { id: number; edge: ShapeHandle; owner: number } => entry.edge !== undefined);
   const selectedFaces = request.kind === "deleteFace"
@@ -2335,7 +2362,7 @@ function answerPreview(activeCad: OcctKernel, request: EdgePreviewRequest, liste
           }
           treatedEdges = componentEdges;
         } catch (error) {
-          if (isFatalKernelFault(error)) throw error;
+          if (isFatalKernelFault(error) || plainOnly) throw error;
           const otherStart = treatFromOtherStart(activeCad, solid, componentEntries, request);
           const nearLimit = otherStart ? null : treatEdgesNearLimit(activeCad, solid, componentEdges, request);
           const retried = otherStart || nearLimit ? null : treatWithCornerEdges(activeCad, solid, componentEntries, request);

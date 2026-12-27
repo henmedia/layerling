@@ -335,6 +335,65 @@ describe("gp33-107: the round rims of an imported body", () => {
     }
   });
 
+  describe("where the kernel takes long to refuse a chamfer", () => {
+    const whole = (cad: OcctKernel, edge: ShapeHandle) => {
+      const { first, last } = cad.curveParameters(edge);
+      return last - first > 6.28;
+    };
+    /**
+     * A clock that only moves on by what each refusal is said to have taken: the load of the computer has no part in it.
+     * With `circlesToo` whole circles, which only the body with exact edges has, are refused as well.
+     */
+    const refusalsTaking = (ms: number, circlesToo = false) => {
+      let now = 1_000;
+      vi.spyOn(performance, "now").mockImplementation(() => now);
+      const refused = { arcs: 0, circles: 0 };
+      const chamfer = OcctKernel.prototype.chamfer;
+      vi.spyOn(OcctKernel.prototype, "chamfer").mockImplementation(function (this: OcctKernel, ...args) {
+        const circle = whole(this, args[1][0]);
+        try {
+          if (circle && circlesToo) throw new Error("chamfer: operation failed");
+          return chamfer.apply(this, args);
+        } catch (error) {
+          now += ms;
+          refused[circle ? "circles" : "arcs"] += 1;
+          throw error;
+        }
+      });
+      return refused;
+    };
+    // Turned, each its own way: no other test has the body with exact edges kept.
+    const boss = (degrees: number) => imported(moved(plateWith("boss", 16), [0, 0, 0], degrees), "3mf");
+
+    it("still takes half the rim of a boss of 16 sides on the exact edges", async () => {
+      const ready = await prepare([boss(20)]);
+      // A second and a quarter each on an idle computer.
+      const refused = refusalsTaking(4_500);
+      const preview = await treated("chamfer", [rim(ready.edges, 10)[1]], 3);
+      expect(refused).toEqual({ arcs: 4, circles: 0 });
+      const volume = 60 * 50 * 8 + Math.PI * 100 * 10;
+      expect(Math.abs(cad.getVolume(cad.fromBREP(preview.brep)) - (volume - rimVolume("chamfer", 10, 3, true)))).toBeLessThan(volume * 2e-5);
+    });
+
+    it("asks the exact edges only once then, so the answer comes before the page gives up", async () => {
+      const ready = await prepare([boss(40)]);
+      const refused = refusalsTaking(4_500, true);
+      const asked = performance.now();
+      await expect(treated("chamfer", [rim(ready.edges, 10)[1]], 3)).rejects.toThrow("cannot be chamfered together");
+      expect(refused).toEqual({ arcs: 4, circles: 1 });
+      expect(performance.now() - asked).toBeLessThanOrEqual(25_000);
+    });
+
+    it("leaves it at the refusal where that took most of the time the page waits", async () => {
+      const ready = await prepare([boss(60)]);
+      const refused = refusalsTaking(6_000);
+      const sewn = vi.spyOn(OcctKernel.prototype, "sewAndSolidify");
+      await expect(treated("chamfer", [rim(ready.edges, 10)[1]], 3)).rejects.toThrow("cannot be chamfered together");
+      expect(refused).toEqual({ arcs: 4, circles: 0 });
+      expect(sewn).not.toHaveBeenCalled();
+    });
+  });
+
   it("lets go of the points it looks the picked edges up with at once (gp33-124)", async () => {
     const ready = await prepare([imported(moved(turned(CYLINDER, 64), [0, 0, 0], 64), "3mf")]);
     const made = vi.spyOn(OcctKernel.prototype, "makeVertex");
