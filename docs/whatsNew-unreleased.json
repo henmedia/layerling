@@ -106,6 +106,21 @@
   },
   {
     "title": {
+      "en": "Tool insert: correct an outline by hand",
+      "de": "Werkzeugeinlage: Umrisse von Hand ändern",
+      "da": "Værktøjsindsats: ret et omrids i hånden"
+    },
+    "body": {
+      "en": "Shadows and shiny tools can trip up the outlines found in a photo. Under A click in the picture, choose Changes an outline.\n\nDrag a point to move it, click on the line to add one, and click a point to take it out. Your corrections stay when you change the settings afterwards.",
+      "de": "Schatten und glänzendes Werkzeug können die Umrisse aus einem Foto verfälschen. Wähle unter Ein Klick ins Bild den Punkt Ändert einen Umriss.\n\nZiehe einen Punkt, um ihn zu verschieben, klicke auf die Linie, um einen zu setzen, und auf einen Punkt, um ihn zu entfernen. Deine Korrekturen bleiben, wenn du danach die Einstellungen änderst.",
+      "da": "Skygger og blankt værktøj kan narre omridsene fra et foto. Under Et klik i billedet vælger du Ændrer et omrids.\n\nTræk et punkt for at flytte det, klik på linjen for at tilføje et, og klik på et punkt for at fjerne det. Dine rettelser bliver, når du bagefter ændrer indstillingerne."
+    },
+    "guide": {
+      "section": "toolInsert"
+    }
+  },
+  {
+    "title": {
       "en": "Lids, texts, bricks and photos: many small repairs",
       "de": "Deckel, Texte, Bausteine und Fotos: viele kleine Reparaturen",
       "da": "Låg, tekster, klodser og fotos: mange små rettelser"
