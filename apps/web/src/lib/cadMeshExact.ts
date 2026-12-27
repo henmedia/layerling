@@ -173,7 +173,7 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
   if (tapered) {
     try {
       const result = solidFrom(cad, tapered.found, tapered.options, 1, tapered.overdue);
-      // Out of time, a solid comes back unchecked (meshesWhole): not good enough here, where there is another way.
+      // Out of time: there is another way, and the time that is left is for it.
       if (result && !tapered.overdue() && standsInItsMesh(cad, result.solid, tapered.found.seg, meshVolume, meshArea)) return result;
     } catch (error) {
       if (isKernelMemoryFault(error)) throw error;
@@ -189,7 +189,7 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
   }
   const gap = chordGap(seg);
   const ball = wholeSphere(cad, seg, meshVolume, meshArea, gap, options.debug);
-  if (ball && meshesWhole(cad, ball, overdue, options.debug)) return { solid: ball, report: { ...summarizeSegmentation(seg), faces: cad.subShapeCount(ball, "face"), triangles: welded.triangles.length } };
+  if (ball && meshesWhole(cad, ball, options.debug)) return { solid: ball, report: { ...summarizeSegmentation(seg), faces: cad.subShapeCount(ball, "face"), triangles: welded.triangles.length } };
   if ((freeform || found.seg.timedOut) && welded.triangles.length > FACETED_MESH_TRIANGLES && seg.regions.length > welded.triangles.length / 2) {
     options.debug?.(`${seg.regions.length} faces for ${welded.triangles.length} triangles: not built`);
     if (options.refuseFreeform) throw new Error(EXACT_MESH_TIME_MESSAGE);
@@ -245,7 +245,7 @@ function withStraightWalls(cad: OcctKernel, welded: ReturnType<typeof weldMesh>,
     const mark = cad.checkpoint();
     const seg = way();
     const result = seg && !late() ? orNull(() => solidFrom(cad, { seg }, own, 1, late), options) : null;
-    // Out of time, a solid comes back unchecked (meshesWhole): not good enough here, where there is another way.
+    // Out of time: there is another way, and the time that is left is for it.
     if (seg && result && !late() && standsInItsMesh(cad, result.solid, seg, meshVolume, meshArea)) return result;
     // What this way made is let go before the next one builds as much again.
     orNull(() => cad.releaseSince(mark), options);
@@ -382,10 +382,7 @@ function checkDeflection(cad: OcctKernel, solid: ShapeHandle) {
  * face. A face the kernel leaves empty, or fills across the wrong side, is a hole closed or opened in the body that
  * goes to the editor and the slicer (Discussion #2618).
  */
-function meshesWhole(cad: OcctKernel, solid: ShapeHandle, overdue: () => boolean, debug?: (message: string) => void) {
-  // Out of time, never accept an unchecked solid: a timed-out partial rebuild can leave folded or empty faces
-  // that split into a zero-volume solid on STEP round-trip; callers either fall back or report timeout.
-  if (overdue()) return false;
+function meshesWhole(cad: OcctKernel, solid: ShapeHandle, debug?: (message: string) => void) {
   const mesh = cad.meshShape(solid, checkDeflection(cad, solid));
   const faces = cad.getSubShapes(solid, "face");
   const groups = mesh.faceGroups;
@@ -826,12 +823,14 @@ function buildSolid(cad: OcctKernel, seg: MeshSegmentation, topo: MeshTopology, 
       }
       // Joined, a face can also come out that the kernel does not mesh (a whole ring, no triangles at all): then the
       // pieces apart, if they mesh. A solid that meshes neither way goes back all the same, for its caller to judge.
-      if (overdue()) return { solid: null, failedRegions };
+      // Out of time too, a finished solid is looked at, never handed on unchecked: one of a search cut short can have
+      // folded or empty faces, which leave a solid without volume in the STEP file. Thrown away unseen, a slow computer
+      // would lose the good ones as well.
       const joined = unified && checked(unified, "unified");
-      if (joined && meshesWhole(cad, joined, overdue, debug)) { keepSew = true; return { solid: joined, meshable: true, failedRegions }; }
+      if (joined && meshesWhole(cad, joined, debug)) { keepSew = true; return { solid: joined, meshable: true, failedRegions }; }
       if (overdue()) return { solid: null, failedRegions };
       const separate = checked(apart, "apart");
-      if (separate && meshesWhole(cad, separate, overdue, debug)) { keepSew = true; return { solid: separate, meshable: true, failedRegions }; }
+      if (separate && meshesWhole(cad, separate, debug)) { keepSew = true; return { solid: separate, meshable: true, failedRegions }; }
       if (overdue()) return { solid: null, failedRegions };
       const done = joined ?? separate;
       if (done) { keepSew = true; return { solid: done, meshable: false, failedRegions }; }

@@ -95,9 +95,9 @@ function meshArrays(body: WorkplaneShape) {
 }
 
 describe("exactSolidFromMesh and STEP export never accept an unchecked solid on timeout", () => {
-  it("refuses an unchecked solid when time runs out right before meshesWhole", () => {
+  it("looks at a finished solid also when time ran out right before the check", () => {
     const body = raisedLetters("O");
-    const { positions, indices } = meshArrays(body);
+    const { positions, indices, volume } = meshArrays(body);
     const BASE = 1_760_000_000_000;
     let expired = false;
     let unifyCalls = 0;
@@ -110,8 +110,18 @@ describe("exactSolidFromMesh and STEP export never accept an unchecked solid on 
       return res;
     });
 
-    // Without freeNumbers, solidFrom runs directly on the segmentation and reaches unifySameDomain -> meshesWhole.
-    // Once overdue() flips true inside unifySameDomain, meshesWhole must NOT accept the solid unchecked.
+    // Nothing goes back unseen: the solid is meshed once, and a good one is kept however slow the computer was.
+    const real = cad.meshShape.bind(cad);
+    const meshed = vi.spyOn(cad, "meshShape");
+    const made = exactSolidFromMesh(cad, positions, indices, { budgetMs: 20_000, refuseFreeform: true });
+    expect(meshed).toHaveBeenCalled();
+    expect(Math.abs(cad.getVolume(made!.solid) - volume)).toBeLessThan(volume * 1e-3);
+    // One whose faces do not mesh is not: the time is up, and nobody gets it.
+    expired = false;
+    meshed.mockImplementation((...args) => {
+      const mesh = real(...args);
+      return expired ? { ...mesh, positions: new Float32Array(mesh.positions.length) } as typeof mesh : mesh;
+    });
     expect(() => exactSolidFromMesh(cad, positions, indices, { budgetMs: 20_000, refuseFreeform: true })).toThrow(EXACT_MESH_TIME_MESSAGE);
     expect(unifyCalls).toBeGreaterThan(0);
     cad.releaseAll();
