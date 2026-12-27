@@ -197,6 +197,12 @@ export function stepColors(text: string): StepColors {
     if ((tried.get(id) ?? Infinity) <= depth || (globalMissDepth.get(id) ?? Infinity) <= depth) return undefined;
     const body = entities.get(id);
     if (!body || depth > 8) return undefined;
+    // Context-scoped instance styles colour one placement in an assembly (read per instance by XCAF), not the shared
+    // prototype body itself: reading them here leaks one instance's colour onto every sibling instance of the same part.
+    if (/^PRESENTATION_STYLE_BY_CONTEXT\s*\(/i.test(body)) {
+      if (depth === 0) topColorCache.set(id, undefined);
+      return undefined;
+    }
     tried.set(id, depth);
     const rgb = COLOUR_RGB.exec(body);
     if (rgb) {

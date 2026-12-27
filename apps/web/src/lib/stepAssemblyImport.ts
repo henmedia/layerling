@@ -191,7 +191,7 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
   let unwalkable = false;
   try {
     type Label = ReturnType<typeof doc.getRoots>[number];
-    const walk = (label: Label, parent: Matrix, path: StepAssemblyLevel[], above: ReadonlySet<Label> = new Set()) => {
+    const walk = (label: Label, parent: Matrix, path: StepAssemblyLevel[], above: ReadonlySet<Label> = new Set(), inherited?: string) => {
       if (unwalkable || leaves.length > MAX_STEP_ASSEMBLY_BODIES) return;
       if ((visits += 1) > MAX_STEP_ASSEMBLY_VISITS || above.size > MAX_STEP_ASSEMBLY_DEPTH) {
         unwalkable = true;
@@ -205,6 +205,7 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
       if (referred && targetInfo.shapeHandle) handles.push(targetInfo.shapeHandle);
       const matrix = info.isComponent ? multiply(parent, doc.getLocation(label)) : parent;
       const name = partName(info.name, targetInfo.name, unnamed);
+      const color = info.hasColor ? hexColor(info.color) : targetInfo.hasColor ? hexColor(targetInfo.color) : undefined;
       const children = doc.getChildren(target);
       if (children.length) {
         if (above.has(target)) {
@@ -213,11 +214,11 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
         }
         const inside = [...path, { key: (assemblies += 1), name }];
         const within = new Set(above).add(target);
-        children.forEach((child) => walk(child, matrix, inside, within));
+        const branchColor = color ?? inherited;
+        children.forEach((child) => walk(child, matrix, inside, within, branchColor));
         return;
       }
       if (!targetInfo.shapeHandle) return;
-      const color = info.hasColor ? hexColor(info.color) : targetInfo.hasColor ? hexColor(targetInfo.color) : undefined;
       const pieces = bodiesOf(targetInfo.shapeHandle);
       // The colours the file gives the bodies themselves, which the document leaves out; one per body, in their order.
       const colors = fileColors.bodies.get(targetInfo.name) ?? fileColors.bodies.get(info.name);
@@ -229,7 +230,7 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
       pieces.forEach((shape, index) =>
         leaves.push({
           name: pieces.length > 1 && name ? `${name} ${index + 1}` : name, entryName: name, entry, path, shape, matrix,
-          color: color ?? bodyColor(index) ?? mainFaceColor(shape, faceColors[index]),
+          color: color ?? bodyColor(index) ?? mainFaceColor(shape, faceColors[index]) ?? inherited,
         }));
     };
     // The colour that covers most of a body coloured face by face (#2959); undefined when that is the faces without one.
