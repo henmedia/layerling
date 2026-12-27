@@ -31775,7 +31775,7 @@ export function LayerlingEditor({
         serverSavePendingRef.current = true;
         if (preview.retry) scheduleServerSaveRetry(SERVER_SAVE_BUSY_MS);
         // The browser's copy has the change, and the next opening of the design sends it: no other tab waits for this one.
-        else serverParts?.gaveUp();
+        else serverParts?.gaveUp(serverOpeningRef.current);
         return;
       }
       const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(thumbnailDataUrl));
@@ -31831,15 +31831,15 @@ export function LayerlingEditor({
         // Somebody else changed the file. Carrying on would overwrite their work.
         serverSaveStoppedRef.current = true;
         serverSavePendingRef.current = true;
-        serverParts?.gaveUp();
+        serverParts?.gaveUp(serverOpeningRef.current);
         setNotice(t("status.serverSaveStopped"), true);
       } else if ((error as Error & { outdated?: boolean }).outdated) {
         // Opened from the server again while this was packed: taking that state over has decided what is still to send.
         if (serverParts?.waiting() || serverParts?.full) serverSavePendingRef.current = true;
-        if (editorGone) serverParts?.gaveUp();
+        if (editorGone) serverParts?.gaveUp(serverOpeningRef.current);
       } else if ((error as Error & { deleted?: boolean }).deleted) {
         // Tried on for a design that is gone, the editor taken down would stay in memory with all of it for good.
-        serverParts?.gaveUp();
+        serverParts?.gaveUp(serverOpeningRef.current);
       } else {
         // A hiccup on the way, not a decision: keep the change pending and say
         // plainly what the server answered instead of falling silent.
@@ -31848,10 +31848,11 @@ export function LayerlingEditor({
         serverSavePendingRef.current = true;
         serverSaveFailuresRef.current += 1;
         scheduleServerSaveRetry(serverSaveRetryDelay(SERVER_SAVE_IDLE_MS, serverSaveFailuresRef.current));
+        if (serverSaveEditorGoneRef.current) serverParts?.triesAgain(serverOpeningRef.current);
         setNotice(error instanceof Error ? localizedError(error.message) : t("status.serverSaveRetry"));
       }
     } finally {
-      if (editorGone && projectInfoRef.current.projectId !== sourceProjectId) serverParts?.gaveUp();
+      if (editorGone && projectInfoRef.current.projectId !== sourceProjectId) serverParts?.gaveUp(serverOpeningRef.current);
       serverSaveRunningRef.current = false;
       saveEnded?.();
     }

@@ -423,6 +423,8 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
   let arrived: ServerDesignState | null = null;
   let arrivedFile: OpenedServerFile | null = null;
   let latest = newOpening();
+  /** The opening the editor there now stands on, or the last one did: an older one than `latest` once it was refused at a limit. */
+  let standing = latest;
   /** The storage refused what was last to be written into the record. */
   let refusedRecord = false;
   const write = (kept: Kept) => {
@@ -522,13 +524,15 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
      */
     mayGo({ owed, stopped, opening, running, held, gone }: { owed: boolean; stopped: boolean; opening: ServerOpening | null; running: boolean; held: boolean; gone: boolean }) {
       const no = !owed || stopped || own.full || arrived || opening !== latest;
-      // An editor taken down goes on trying by itself (`busy`).
-      goneOwes = gone && !no;
+      // An editor taken down goes on trying by itself (`busy`). One before it, asking once more, says nothing about that.
+      if (opening === latest) goneOwes = gone && !no;
       // Nobody drags in an editor that is gone; a hold left over there must not keep this asking for ever.
       return no ? "no" : running || (held && !gone) ? "later" : "now";
     },
+    /** A save under way as its editor was taken down did not come through, and that editor tries again: until it asks, it owes it already. */
+    triesAgain(opening: ServerOpening | null) { if (opening === latest && !own.full && !arrived) goneOwes = true; },
     /** Somebody else changed the file: what this page still has does not go any more. */
-    gaveUp() { goneOwes = false; },
+    gaveUp(opening: ServerOpening | null = latest) { if (opening === latest) goneOwes = false; },
     /** Whether this page has something of the design on its way to the server, or will send it: another tab leaves it to this one. */
     busy() {
       if (onTheirWay.size > 0 || goneOwes) return true;
@@ -706,6 +710,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       own.elsewhere = goneOwes = false;
       own.owes = Boolean(here && !arrived && !own.full && (own.unsent(here.mine, here.bodies) || carried));
       if (here && !arrived) latest = newOpening();
+      standing = latest;
       return latest;
     },
     /** Set by `start`: what the editor opened has something that never reached the server file. */
@@ -765,6 +770,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
         own.refuse();
       } else {
         refused = own.stopped = false;
+        standing = latest;
         // What was handed on while it waited lacks it; the copy the page stored with it does not.
         if (known || file?.unsure || !(merged.filesDiffer || merged.notesDiffer)) know(contentsOf(theirs, both?.theirs ?? file?.bodies, file?.sides), file?.revision ?? null, file ? new Map([[file.storedAt, { turn: ++turn, same: file.copyBodies === file.bodies }]]) : undefined);
         else drop();
@@ -791,7 +797,9 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
      */
     sent(packed: { parts: DesignPartsList; opening?: ServerOpening | null; bodies?: string; sides?: DesignSides; turn?: number; over?: string | null; copy?: number }, file?: string) {
       goneOwes = false;
-      if (packed.over && file) goesOnAs.set(packed.over, { to: file, turn: ++turn });
+      // What it really went over: a save sent before it may have written the file since it was packed.
+      const over = packed.over === undefined ? null : own.savesOver(revision ?? "", { over: packed.over, turn: packed.turn ?? 0 });
+      if (over && file) goesOnAs.set(over, { to: file, turn: ++turn });
       const wasFull = own.full;
       refused = own.stopped = false;
       if (arrived) {
@@ -803,8 +811,9 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       const asBefore = base !== null && alike(base, holds);
       const later = [...copies].filter(([, copy]) => (packed.turn !== undefined && copy.turn > packed.turn) || (copy.holds ? alike(copy.holds, holds) : copy.same && asBefore));
       know(holds, file ?? null, new Map(packed.copy === undefined ? later : [[packed.copy, { turn: ++turn, same: true }]]));
-      // The editor stopped at a limit stands on the opening before that one, and goes on with the file it has now.
-      if (packed.opening && wasFull) latest = packed.opening;
+      // The editor stopped at a limit stands on the opening before that one, and goes on with the file it has now. Not one
+      // taken down before: its save may come through after the design was opened again.
+      if (packed.opening && wasFull) latest = standing;
       keep();
     },
     /** What the file holds is no longer known here. What is kept in the browser is of the tab that wrote the file. */
