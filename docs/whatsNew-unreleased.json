@@ -221,6 +221,76 @@
   },
   {
     "title": {
+      "en": "Building bricks: a figure, and giant bricks",
+      "de": "Bausteine: eine Figur und Riesensteine",
+      "da": "Byggeklodser: en figur og kæmpeklodser"
+    },
+    "body": {
+      "en": "Building bricks have a little figure now. It stands on two studs, and you set how tall it is, from a child to an adult.\n\nAnd a brick can have a free size: choose Free under Size and pull it larger. The studs grow with it instead of becoming more, for a giant brick as a pencil holder, for example.",
+      "de": "Bei den Bausteinen gibt es jetzt eine kleine Figur. Sie steht auf zwei Noppen, und du stellst ein, wie groß sie ist, vom Kind bis zum Erwachsenen.\n\nAußerdem kann ein Baustein eine freie Größe haben: Wähle unter Größe „Frei“ und zieh ihn größer. Die Noppen wachsen mit, statt mehr zu werden, zum Beispiel für einen Riesenstein als Stiftehalter.",
+      "da": "Blandt byggeklodserne er der nu en lille figur. Den står på to knopper, og du indstiller, hvor høj den er, fra barn til voksen.\n\nEn klods kan også have en fri størrelse: vælg Fri under Størrelse, og træk den større. Knopperne vokser med i stedet for at blive flere, for eksempel til en kæmpeklods som blyantholder."
+    },
+    "guide": {
+      "section": "brick"
+    },
+    "image": {
+      "file": "brick-figure.jpg",
+      "width": 1200,
+      "height": 538
+    }
+  },
+  {
+    "title": {
+      "en": "Building bricks: a fit of its own underneath",
+      "de": "Bausteine: eigene Passung für die Unterseite",
+      "da": "Byggeklodser: egen pasning til undersiden"
+    },
+    "body": {
+      "en": "If your bricks hold well on top but too tightly or too loosely underneath, turn on Own fit underneath and set the underside on its own.\n\nThe fit test has twelve bricks now, wide and narrow ones, as the two grip in different ways.",
+      "de": "Halten deine Steine oben gut, unten aber zu fest oder zu locker, schalte „Eigene Passung für die Unterseite“ ein und stelle die Unterseite für sich ein.\n\nDer Passungstest hat jetzt zwölf Steine, breite und schmale, denn beide klemmen auf verschiedene Weise.",
+      "da": "Sidder dine klodser godt foroven, men for stramt eller for løst forneden, så slå Egen pasning til undersiden til, og indstil undersiden for sig.\n\nPasningstesten har nu tolv klodser, brede og smalle, for de to slags griber på hver sin måde."
+    },
+    "guide": {
+      "section": "brick"
+    }
+  },
+  {
+    "title": {
+      "en": "Tool insert: a label at every pocket",
+      "de": "Werkzeugeinlage: Beschriftung an jeder Mulde",
+      "da": "Værktøjsindsats: en tekst ved hver lomme"
+    },
+    "body": {
+      "en": "In the Tool insert window you can now type a name for every pocket. It is engraved beside the pocket, so you see at once which tool goes where.\n\nDrag a label in the picture to move it, or turn it for a long tool.",
+      "de": "Im Fenster der Werkzeugeinlage kannst du jetzt für jede Mulde einen Namen eintippen. Er wird neben der Mulde eingraviert, so siehst du sofort, welches Werkzeug wohin gehört.\n\nZieh eine Beschriftung im Bild an eine andere Stelle, oder drehe sie für ein langes Werkzeug.",
+      "da": "I vinduet til værktøjsindsatsen kan du nu skrive et navn til hver lomme. Det graveres ved siden af lommen, så du straks ser, hvilket værktøj der hører til hvor.\n\nTræk en tekst i billedet for at flytte den, eller drej den til et langt værktøj."
+    },
+    "guide": {
+      "section": "toolInsert"
+    },
+    "image": {
+      "file": "tool-insert-labels.jpg",
+      "width": 1200,
+      "height": 371
+    }
+  },
+  {
+    "title": {
+      "en": "Draw the vase: sliders beside the drawing",
+      "de": "Vase zeichnen: Schieber neben der Zeichnung",
+      "da": "Tegn vasen: skydere ved siden af tegningen"
+    },
+    "body": {
+      "en": "The settings in the Draw the vase window now look and work like those in the editor. A point's radius, height and angle have sliders, too.\n\nThe body form is drawn left of the axis, as in a sketch you revolve. Vases you drew before stay as they are.",
+      "de": "Die Einstellungen im Fenster „Vase zeichnen“ sehen jetzt aus wie im Editor und lassen sich genauso bedienen. Auch Radius, Höhe und Winkel eines Punkts haben Schieber.\n\nDie Körperform zeichnest du links der Achse, wie in einer Skizze, die du drehst. Schon gezeichnete Vasen bleiben, wie sie sind.",
+      "da": "Indstillingerne i vinduet Tegn vasen ser nu ud og virker som i editoren. Et punkts radius, højde og vinkel har også skydere.\n\nKropsformen tegnes til venstre for aksen, som i en skitse du drejer. Vaser, du har tegnet før, forbliver, som de er."
+    },
+    "guide": {
+      "section": "vase"
+    }
+  },
+  {
+    "title": {
       "en": "Smoother with many bodies, faster server lists",
       "de": "Flüssiger mit vielen Körpern, schnellere Serverlisten",
       "da": "Mere flydende med mange legemer, hurtigere serverlister"
