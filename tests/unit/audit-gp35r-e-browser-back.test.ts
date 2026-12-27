@@ -684,6 +684,49 @@ describe("a Back that came with the middle button is not a Back", () => {
     expect([inEditor(), address()]).toEqual([false, "/"]);
   });
 
+  it("a release that is never heard: leaving the window or losing the pointer lets the button go", async () => {
+    await openStartPage();
+    await openCard();
+    await middle("pointerdown", 4);
+    await act(async () => void document.documentElement.dispatchEvent(new MouseEvent("pointerleave", { relatedTarget: null })));
+    later += 1000;
+    expect(sidePress(3)).toBe(false);
+    await middle("pointerdown", 4);
+    await act(async () => void document.body.dispatchEvent(new MouseEvent("lostpointercapture", { bubbles: true })));
+    later += 1000;
+    await go(-1);
+    expect([inEditor(), address()]).toEqual([false, "/"]);
+  });
+
+  it("switched off in the settings, Back waits while a design is still being read", async () => {
+    await openStartPage();
+    await openCard();
+    const there = address();
+    const [{ id }] = designs();
+    await finish();
+    writeBrowserBackLeaves(false);
+    let read = () => {};
+    seen.holdRead = { id, go: new Promise((resolve) => { read = resolve; }), asked: 0 };
+    window.dispatchEvent(new Event("pagehide"));
+    await act(async () => root?.unmount());
+    host?.remove();
+    seen.view = null;
+    window.history.replaceState(null, "", there);
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+    await act(async () => root!.render(createElement(Home)));
+    await until(() => seen.holdRead!.asked > 0, "the read of the design");
+    await press();
+    await go(-1);
+    await pass(500);
+    expect(address()).toBe(there);
+    await act(async () => read());
+    seen.holdRead = null;
+    await opened();
+    expect([inEditor(), address()]).toEqual([true, there]);
+  });
+
   it("switched off in the settings, Back stays in an open design at once; on again, it leads out", async () => {
     await openStartPage();
     await openCard();

@@ -59,13 +59,23 @@ export function watchBrowserBack(inDesign: () => boolean, now: () => number = ()
   const sideButton = (event: MouseEvent) => {
     if ((event.button === 3 || event.button === 4) && inDesign() && blocks()) event.preventDefault();
   };
+  // A press on a part that does not take the pointer can be let go outside the window without a word.
+  const left = (event: Event) => {
+    if ((event as PointerEvent).relatedTarget === null) release();
+  };
+  const hidden = () => {
+    if (document.hidden) release();
+  };
   // Mouse events too would do nothing more for the middle button: a view that takes the pointer may suppress them.
-  const pointerKinds = ["pointerdown", "pointermove", "pointerup"] as const;
+  const pointerKinds = ["pointerdown", "pointermove", "pointerup", "lostpointercapture"] as const;
   const mouseKinds = ["mousedown", "mouseup", "auxclick"] as const;
   pointerKinds.forEach((kind) => window.addEventListener(kind, pointer, true));
   mouseKinds.forEach((kind) => window.addEventListener(kind, sideButton, true));
   window.addEventListener("pointercancel", release, true);
   window.addEventListener("blur", release);
+  window.addEventListener("pagehide", release);
+  document.addEventListener("visibilitychange", hidden);
+  document.documentElement.addEventListener("pointerleave", left);
   return {
     blocks,
     stop() {
@@ -73,6 +83,9 @@ export function watchBrowserBack(inDesign: () => boolean, now: () => number = ()
       mouseKinds.forEach((kind) => window.removeEventListener(kind, sideButton, true));
       window.removeEventListener("pointercancel", release, true);
       window.removeEventListener("blur", release);
+      window.removeEventListener("pagehide", release);
+      document.removeEventListener("visibilitychange", hidden);
+      document.documentElement.removeEventListener("pointerleave", left);
     },
   };
 }

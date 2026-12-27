@@ -6385,7 +6385,9 @@ export default function Home() {
       if (wanted) return;
       // The editor is not up: a design still being read, or the page shown after an error. Nothing of it waits for a save.
       if (!leaveEditorRef.current) {
-        if (modalDialogsInFront().some((dialog) => !dialog.classList.contains("safe-mode-screen"))) {
+        // A held-back Back waits for a design that is still loading too; the safe-mode screen can always be left.
+        if ((backBlockedRef.current() && !document.querySelector(".safe-mode-screen"))
+          || modalDialogsInFront().some((dialog) => !dialog.classList.contains("safe-mode-screen"))) {
           window.history.go(1);
           return;
         }
