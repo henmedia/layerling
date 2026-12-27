@@ -124,7 +124,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **AI bridge, `layerling_mate_faces` with `concentric`:** On a counterbore or a stepped shaft, the round face at the height of the given point is taken, not the narrowest one on the same axis.
 
-- **Server designs:** An editor that was closed while its save was being tried again can no longer write its older state over newer changes once the design is open again.
+- **Server designs:** An editor that was closed while its save was being tried again can no longer write its older state over newer changes once the design is open again. A design opened again while its last save was still on its way goes on being saved to the server; before, later changes could stay in the browser without a word.
 
 - **Restoring a backup on the server:** Restoring the same backup again adds no further copy of a design with a very long name either.
 
