@@ -388,5 +388,25 @@
       "width": 1060,
       "height": 480
     }
+  },
+  {
+    "title": {
+      "en": "Cut out: several bodies at once",
+      "de": "Ausschneiden: mehrere Körper auf einmal",
+      "da": "Skær ud: flere legemer på én gang"
+    },
+    "body": {
+      "en": "A cabin log lying across two others now gets both notches in one step: select all three and choose Cut out. The others stay as they are, and the clearance counts for every notch.\n\nlayerling proposes the body that touches the most others and highlights it; under “Gets the cavity” you pick another. Each notch stays a hole of its own in the group.",
+      "de": "Ein Balken, der quer über zwei anderen liegt, bekommt jetzt beide Kerben in einem Schritt: Wähle alle drei aus und nimm „Passend ausschneiden“. Die anderen bleiben, wie sie sind, und das Spiel gilt für jede Kerbe.\n\nlayerling schlägt den Körper vor, der die meisten anderen berührt, und hebt ihn hervor; unter „Bekommt die Aussparung“ nimmst du einen anderen. Jede Kerbe bleibt eine eigene Aussparung in der Gruppe.",
+      "da": "En bjælke, der ligger på tværs af to andre, får nu begge udskæringer i ét trin: vælg alle tre, og brug »Skær ud«. De andre forbliver, som de er, og spillerummet gælder for hver udskæring.\n\nlayerling foreslår det legeme, der rører flest andre, og fremhæver det; under »Får hulrummet« vælger du et andet. Hver udskæring forbliver et hul for sig i gruppen."
+    },
+    "guide": {
+      "section": "cutOut"
+    },
+    "image": {
+      "file": "cut-out-logs.jpg",
+      "width": 1400,
+      "height": 560
+    }
   }
 ]
