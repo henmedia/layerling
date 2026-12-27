@@ -445,7 +445,7 @@ La {{ui:shape.turningKnob}} en {{ui:library.section.connections}} crea agarres p
 
 ![Los cuatro agarres uno junto al otro: estrella, mariposa, puntero y estriado.](shot:turning-knob)
 
-La perilla se apoya sobre el agarre en la placa y el collarín redondo queda arriba hacia la pieza, de modo que se imprime sin soportes. En {{ui:prop.turningKnobCenter}} eliges el centro: {{ui:turningKnob.center.hex}} (hueco hexagonal M3–M20 o personalizado más orificio pasante; en el lado {{ui:turningKnob.pocketSide.grip}}, el techo del hueco es un pequeño puente al imprimir), {{ui:turningKnob.center.insert}} (orificio en el lado del collarín, 1 mm más profundo que el inserto), {{ui:turningKnob.center.shaft}} (eje redondo, D, doble D o estriado), {{ui:turningKnob.center.round}} o {{ui:turningKnob.center.none}}. Para una perilla con rosca impresa, usa la forma {{ui:shape.thread}}.
+La perilla se apoya sobre el agarre en la placa y el collar redondo queda arriba hacia la pieza, de modo que se imprime sin soportes. En {{ui:prop.turningKnobCenter}} eliges el centro: {{ui:turningKnob.center.hex}} (hueco hexagonal M3–M20 o personalizado más orificio pasante; en el lado {{ui:turningKnob.pocketSide.grip}}, el techo del hueco es un pequeño puente al imprimir), {{ui:turningKnob.center.insert}} (orificio en el lado del collar, 1 mm más profundo que el inserto), {{ui:turningKnob.center.shaft}} (eje redondo, D, doble D o estriado), {{ui:turningKnob.center.round}} o {{ui:turningKnob.center.none}}. Para una perilla con rosca impresa, usa la forma {{ui:shape.thread}}.
 
 ## Cola de milano
 

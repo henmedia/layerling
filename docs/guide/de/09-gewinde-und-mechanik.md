@@ -444,15 +444,15 @@ Der {{ui:shape.turningKnob}} unter {{ui:library.section.connections}} baut Griff
 
 ![Die vier Griffe nebeneinander: Sterngriff, Flügelgriff, Zeigerknopf und geriffelt, rechts die Einstellungen.](shot:turning-knob)
 
-Der Knopf steht mit dem Griff auf der Druckplatte, der runde Kragen liegt oben und zeigt später zum Werkstück – so druckt er ohne Stützen. {{ui:prop.chamfer}} legt eine 45°-Fase an beide Außenkanten des Griffs und eine kleine an den Rand des Kragens.
+Der Knopf steht mit dem Griff auf der Druckplatte, der runde Bund liegt oben und zeigt später zum Werkstück – so druckt er ohne Stützen. {{ui:prop.chamfer}} legt eine 45°-Fase an beide Außenkanten des Griffs und eine kleine an den Rand des Bunds.
 
 Unter {{ui:prop.turningKnobCenter}} wählst du die Aufnahme in der Mitte:
 - **{{ui:turningKnob.center.hex}}:** eine Sechskant-Tasche für Schraubenkopf oder Mutter (M3 bis M20 oder {{ui:turningKnob.custom}}) samt Durchgangsloch durch den ganzen Knopf. Mit {{ui:prop.turningKnobPocketSide}} auf {{ui:turningKnob.pocketSide.grip}} ziehen sich Schraubenkopf oder Mutter beim Festziehen gegen den Taschenboden; die Tasche öffnet zur Druckplatte, ihre Decke ist beim Drucken eine kleine Brücke. Auf {{ui:turningKnob.pocketSide.collar}} liegt die Mutter am Werkstück an. Über {{ui:prop.turningKnobPocketRoom}} stellst du den Sitz ein.
-- **{{ui:turningKnob.center.insert}}:** ein Loch auf der Kragenseite für einen Einschmelz-Gewindeeinsatz (1 mm tiefer als der Einsatz).
-- **{{ui:turningKnob.center.shaft}}:** eine runde, D-, Doppel-D- oder verzahnte Wellenbohrung mit Vorgaben, Spiel und Drehung; {{ui:prop.turningKnobHoleDepth}} 0 geht durch, ein größerer Wert öffnet zur Kragenseite.
-- **{{ui:turningKnob.center.round}}** oder **{{ui:turningKnob.center.none}}:** ein glattes Rundloch (durchgehend oder als Sackloch zur Kragenseite) oder ein massiver Knopf.
+- **{{ui:turningKnob.center.insert}}:** ein Loch auf der Bundseite für einen Einschmelz-Gewindeeinsatz (1 mm tiefer als der Einsatz).
+- **{{ui:turningKnob.center.shaft}}:** eine runde, D-, Doppel-D- oder verzahnte Wellenbohrung mit Vorgaben, Spiel und Drehung; {{ui:prop.turningKnobHoleDepth}} 0 geht durch, ein größerer Wert öffnet zur Bundseite.
+- **{{ui:turningKnob.center.round}}** oder **{{ui:turningKnob.center.none}}:** ein glattes Rundloch (durchgehend oder als Sackloch zur Bundseite) oder ein massiver Knopf.
 
-Wählst du eine größere Schraube, einen größeren Einsatz oder eine dickere Welle, wachsen Kragen und Griff von selbst mit, damit mindestens 1,2 mm Wand und 0,8 mm Boden bleiben; die Mittelachse bleibt beim Wechsel von Griff oder Maß stehen. Für einen Knopf mit gedrucktem Gewinde gibt es die Form {{ui:shape.thread}}.
+Wählst du eine größere Schraube, einen größeren Einsatz oder eine dickere Welle, wachsen Bund und Griff von selbst mit, damit mindestens 1,2 mm Wand und 0,8 mm Boden bleiben; die Mittelachse bleibt beim Wechsel von Griff oder Maß stehen. Für einen Knopf mit gedrucktem Gewinde gibt es die Form {{ui:shape.thread}}.
 
 ## Schwalbenschwanz
 

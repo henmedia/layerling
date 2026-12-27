@@ -1423,8 +1423,8 @@ scenes["corrugated-sheet"] = async (ctx) => {
 scenes["turning-knob"] = async (ctx) => {
   await freshEditor(ctx);
   const starId = await create(ctx, { kind: "turningKnob", turningKnobGrip: "star", turningKnobDiameter: 40, turningKnobLobes: 6, turningKnobCollarHeight: 3.5, turningKnobCenter: "hex", turningKnobHexSize: "M6", turningKnobPocketSide: "collar", x: -48, z: -18, color: "#4f9fd0" });
-  const wingId = await create(ctx, { kind: "turningKnob", turningKnobGrip: "wing", turningKnobLength: 48, turningKnobHubDiameter: 22, turningKnobCollarHeight: 3.5, turningKnobCenter: "hex", turningKnobHexSize: "M6", turningKnobPocketSide: "collar", x: 12, z: -18, color: "#e0793a" });
-  const pointerId = await create(ctx, { kind: "turningKnob", turningKnobGrip: "pointer", turningKnobLength: 38, turningKnobHubDiameter: 22, turningKnobCollarHeight: 3.5, turningKnobCenter: "shaft", centerHoleSize: 6, boreForm: "d", boreFlat: 5.2, x: -38, z: 32, color: "#5aa469" });
+  const wingId = await create(ctx, { kind: "turningKnob", turningKnobGrip: "wing", turningKnobLength: 48, turningKnobHubDiameter: 24, turningKnobCollarHeight: 3.5, turningKnobCenter: "hex", turningKnobHexSize: "M6", turningKnobPocketSide: "collar", x: 12, z: -18, color: "#e0793a" });
+  const pointerId = await create(ctx, { kind: "turningKnob", turningKnobGrip: "pointer", turningKnobLength: 38, turningKnobHubDiameter: 24, turningKnobCollarHeight: 3.5, turningKnobCenter: "shaft", centerHoleSize: 6, boreForm: "d", boreFlat: 5.2, x: -38, z: 32, color: "#5aa469" });
   const flutedId = await create(ctx, { kind: "turningKnob", turningKnobGrip: "fluted", turningKnobDiameter: 38, turningKnobFlutes: 24, turningKnobFluteDepth: 1, turningKnobCollarHeight: 3.5, turningKnobCenter: "insert", turningKnobInsertSize: "M4", x: 22, z: 32, color: "#8e7cc3" });
   await ctx.wait(3000);
   await select(ctx, [starId, wingId, pointerId, flutedId]);

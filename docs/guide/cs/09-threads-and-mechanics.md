@@ -444,7 +444,7 @@ Přímé a oblé rýhování mají přesnou geometrii pro úpravy hran. Křížo
 
 ![Čtyři tvary úchopu vedle sebe: hvězdicový, křídlový, ukazatel a drážkovaný.](shot:turning-knob)
 
-Knoflík stojí úchopem na tiskové podložce a kulatý límec je nahoře směrem k obrobku, takže se tiskne bez podpěr. Pod {{ui:prop.turningKnobCenter}} vybereš střed: {{ui:turningKnob.center.hex}} (šestihranná kapsa M3–M20 nebo vlastní + průchozí otvor; při straně {{ui:turningKnob.pocketSide.grip}} se kapsa otevírá na podložce a její strop je při tisku krátký můstek), {{ui:turningKnob.center.insert}} (otvor na straně límce o 1 mm hlubší než vložka), {{ui:turningKnob.center.shaft}} (kulatý, D, dvojitý D nebo drážkovaný hřídel), {{ui:turningKnob.center.round}} nebo {{ui:turningKnob.center.none}}. Pro knoflík s tištěným závitem použij tvar {{ui:shape.thread}}.
+Knoflík stojí úchopem na tiskové podložce a kulatý nákružek je nahoře směrem k obrobku, takže se tiskne bez podpěr. Pod {{ui:prop.turningKnobCenter}} vybereš střed: {{ui:turningKnob.center.hex}} (šestihranná kapsa M3–M20 nebo vlastní + průchozí otvor; při straně {{ui:turningKnob.pocketSide.grip}} se kapsa otevírá na podložce a její strop je při tisku krátký můstek), {{ui:turningKnob.center.insert}} (otvor na straně nákružku o 1 mm hlubší než vložka), {{ui:turningKnob.center.shaft}} (kulatý, D, dvojitý D nebo drážkovaný hřídel), {{ui:turningKnob.center.round}} nebo {{ui:turningKnob.center.none}}. Pro knoflík s tištěným závitem použij tvar {{ui:shape.thread}}.
 
 ## Rybinový spoj
 
