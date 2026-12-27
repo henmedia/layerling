@@ -439,6 +439,14 @@ O {{ui:shape.knurl}} é uma empunhadura redonda com ranhuras por toda a volta, p
 
 Serrilhado reto e redondo são corpos exatos, então suas arestas podem ser quebradas e arredondadas. Serrilhado cruzado continua sendo uma malha, porque como corpo exato levaria quase um minuto para calcular com 30 ranhuras. Para um botão em um eixo, agrupe o serrilhado com um buraco, como uma {{ui:shape.thread}} definida como furo roscado. Ranhuras mais rasas que 0,4 mm quase nenhuma impressora imprime limpas, e o layerling não as coloca mais próximas que 0,8 mm ao redor da empunhadura: uma empunhadura fina recebe menos delas.
 
+## Botões giratórios
+
+O {{ui:shape.turningKnob}} em {{ui:library.section.connections}} cria pegas para girar e prender sem rosca impressa, para parafuso, porca, inserto roscado ou eixo comprado. Em {{ui:prop.turningKnobGrip}} você escolhe {{ui:turningKnob.grip.star}} (3 a 12 pontas para aperto firme), {{ui:turningKnob.grip.wing}} (dois braços para apertar rápido à mão), {{ui:turningKnob.grip.pointer}} (um ponteiro) ou {{ui:turningKnob.grip.fluted}} (pega redonda canelada para ajuste fino).
+
+![As quatro pegas lado a lado: estrela, borboleta, ponteiro e canelado.](shot:turning-knob)
+
+O botão apoia-se na pega sobre a mesa de impressão e o colar redondo fica em cima voltado para a peça, imprimindo sem suportes. Em {{ui:prop.turningKnobCenter}} você escolhe o centro: {{ui:turningKnob.center.hex}} (alojamento sextavado M3–M20 ou personalizado mais furo passante; no lado {{ui:turningKnob.pocketSide.grip}}, o teto do alojamento é uma pequena ponte na impressão), {{ui:turningKnob.center.insert}} (furo no lado do colar, 1 mm mais fundo que o inserto), {{ui:turningKnob.center.shaft}} (eixo redondo, D, duplo D ou estriado), {{ui:turningKnob.center.round}} ou {{ui:turningKnob.center.none}}. Para um botão com rosca impressa, use a forma {{ui:shape.thread}}.
+
 ## Rabo de andorinha
 
 O {{ui:shape.dovetail}} é o encaixe em que duas peças travam uma na outra e só podem deslizar para encaixar pelo lado. Você define a largura na ponta larga, a {{ui:prop.dovetailNeckWidth}} e o comprimento do encaixe. Copie o rabo de andorinha para o outro lado e transforme a cópia em buraco: {{ui:prop.dovetailClearance}} dá então uma pequena folga para o encaixe não travar depois de impresso.

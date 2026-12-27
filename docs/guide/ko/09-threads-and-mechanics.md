@@ -439,6 +439,14 @@ PETG로 출력하세요. PLA에서는 분해할 때 링크의 판이 부러집�
 
 직선 널링과 둥근 널링은 정밀 바디이므로 모서리를 모따기하거나 모깎기할 수 있습니다. 교차 널링은 30개 홈 기준으로 정밀 바디 계산에 거의 1분이 걸리므로 메시로 유지됩니다. 축에 끼우는 노브를 만들려면 널링과 탭 구멍으로 설정한 {{ui:shape.thread}} 등의 구멍 개체를 그룹화하세요. 깊이가 0.4 mm보다 얕은 홈은 거의 모든 프린터에서 깔끔하게 나오지 않으며, layerling은 둘레 간격이 0.8 mm보다 좁아지지 않도록 제한하므로 지름이 가는 그립에서는 홈 수가 자동으로 줄어듭니다.
 
+## 회전 노브
+
+{{ui:library.section.connections}} 아래의 {{ui:shape.turningKnob}}는 출력 나사산 없이 시판 볼트, 너트, 열삽입 인서트 또는 샤프트에 끼우는 그립을 만듭니다. {{ui:prop.turningKnobGrip}}에서 {{ui:turningKnob.grip.star}}(단단히 조이는 3~12날), {{ui:turningKnob.grip.wing}}(손으로 빠르게 조이는 양날), {{ui:turningKnob.grip.pointer}}(눈금을 가리키는 단일 암), {{ui:turningKnob.grip.fluted}}(미세 조절용 둥근 홈) 중 선택합니다.
+
+![네 가지 그립: 별형, 날개형, 포인터형, 홈형.](shot:turning-knob)
+
+노브는 그립이 빌드 플레이트에 닿도록 서고 둥근 칼라가 위쪽 공작물 방향을 향하므로 서포트 없이 출력됩니다. {{ui:prop.turningKnobCenter}}에서 중앙부를 고릅니다: {{ui:turningKnob.center.hex}}(M3~M20 또는 사용자 지정 육각 포켓 + 관통 구멍; {{ui:turningKnob.pocketSide.grip}} 방향에서는 포켓 천장이 출력 시 작은 브리지가 됨), {{ui:turningKnob.center.insert}}(칼라 쪽 열삽입 인서트 구멍, 인서트보다 1 mm 깊음), {{ui:turningKnob.center.shaft}}(원형·D·이중 D·스플라인 축), {{ui:turningKnob.center.round}} 또는 {{ui:turningKnob.center.none}}. 출력 나사산이 있는 노브는 {{ui:shape.thread}} 모양을 사용하세요.
+
 ## 도브테일
 
 {{ui:shape.dovetail}} 도형은 두 부품이 서로 맞물려 옆으로 밀어 넣는 방향으로만 조립·분해되는 결합부입니다. 넓은 쪽 끝의 너비, {{ui:prop.dovetailNeckWidth}} 값, 꼬리 길이를 설정합니다. 반대쪽 부품용 홈을 파려면 이 도브테일을 복사해 구멍으로 만드세요. 이때 {{ui:prop.dovetailClearance}} 값을 주면 약간 깎여 들어가 출력 후에도 빡빡하게 걸리지 않고 부드럽게 결합됩니다.

@@ -439,6 +439,14 @@ Sonuç, olduğu gibi yatırıp basacağınız bir halkalar grubudur (ağ nesnele
 
 Düz ve yuvarlak tırtıllar tam geometrik gövdelerdir, bu yüzden kenarları pahlanabilir ve yuvarlatılabilir. Çapraz tırtıl ise ağ (mesh) olarak kalır; çünkü 30 oluklu tam bir gövde olarak hesaplanması neredeyse bir dakika sürerdi. Bir mil üzerine takılacak düğme için tırtılı, örneğin dişli delik olarak ayarlanmış bir {{ui:shape.thread}} gibi bir delikle gruplandırın. 0,4 mm'den daha sığ olukları neredeyse hiçbir yazıcı temiz basamaz ve layerling olukları tutamak çevresinde 0,8 mm'den daha yakın yerleştirmez: ince bir tutamak daha az oluk alır.
 
+## Çevirme düğmeleri
+
+{{ui:library.section.connections}} altındaki {{ui:shape.turningKnob}}, basılı diş olmadan hazır cıvata, somun, ısıl dişli ek veya mil için sıkma ve çevirme tutamakları oluşturur. {{ui:prop.turningKnobGrip}} altında {{ui:turningKnob.grip.star}} (güçlü sıkma için 3–12 kanat), {{ui:turningKnob.grip.wing}} (elle hızlı sıkma için iki kol), {{ui:turningKnob.grip.pointer}} (tek gösterge kolu) veya {{ui:turningKnob.grip.fluted}} (ince ayar için yuvarlak oluklu tutamak) seçebilirsin.
+
+![Dört tutamak yan yana: yıldız, kelebek, gösterge ve oluklu.](shot:turning-knob)
+
+Düğme tutamağıyla baskı tablası üzerinde durur, yuvarlak yaka üstte iş parçasına bakar; bu sayede desteksiz basılır. {{ui:prop.turningKnobCenter}} altında merkezi seçersin: {{ui:turningKnob.center.hex}} (M3–M20 veya özel altıgen yuva ve geçiş deliği; {{ui:turningKnob.pocketSide.grip}} tarafında yuva tavanı baskıda küçük bir köprü oluşturur), {{ui:turningKnob.center.insert}} (yaka tarafında ekten 1 mm daha derin delik), {{ui:turningKnob.center.shaft}} (yuvarlak, D, çift D veya kamalı mil), {{ui:turningKnob.center.round}} veya {{ui:turningKnob.center.none}}. Basılı dişli düğme için {{ui:shape.thread}} şeklini kullan.
+
 ## Kırlangıç kuyruğu
 
 {{ui:shape.dovetail}}, iki parçanın birbirine kilitlendiği ve yalnızca yana doğru kaydırılarak birleştirilebildiği bir bağlantı türüdür. Geniş uçtaki genişliği, {{ui:prop.dovetailNeckWidth}} değerini ve kuyruk uzunluğunu ayarlarsınız. Diğer taraf için kuyruğu kopyalayıp kopyayı delik haline getirin: {{ui:prop.dovetailClearance}}, baskıdan sonra bağlantının sıkışmaması için küçük bir çalışma boşluğu sağlar.

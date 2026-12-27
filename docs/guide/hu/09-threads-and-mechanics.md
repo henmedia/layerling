@@ -441,6 +441,14 @@ A {{ui:shape.knurl}} körben hornyolt kerek fogantyú gombokhoz, recés kerekekh
 
 Az egyenes és a kerek recézés pontos test, így az élei letörhetők és lekerekíthetők. A kereszt recézés háló marad, mert pontos testként 30 horonnyal majdnem egy percig tartana kiszámolni. Egy tengelyre kerülő gombhoz csoportosítsd a recézést egy lyukkal, például egy menetes furatnak beállított {{ui:shape.thread}} alakzattal. A 0,4 mm-nél sekélyebb hornyokat szinte egyik nyomtató sem nyomtatja tisztán, és a layerling a fogantyú körül nem teszi őket 0,8 mm-nél közelebb egymáshoz: egy vékony fogantyú kevesebbet kap belőlük.
 
+## Tekerőgombok
+
+A {{ui:shape.turningKnob}} a {{ui:library.section.connections}} csoportban nyomtatott menet nélküli fogantyúkat készít vásárolt csavarhoz, anyához, menetes betéthez vagy tengelyhez. A {{ui:prop.turningKnobGrip}} alatt választható a {{ui:turningKnob.grip.star}} (3–12 ág erős szorításhoz), a {{ui:turningKnob.grip.wing}} (két szárny gyors kézi meghúzáshoz), a {{ui:turningKnob.grip.pointer}} (mutatókar) vagy a {{ui:turningKnob.grip.fluted}} (kerek bordázott fogás finom állításhoz).
+
+![A négy fogás egymás mellett: csillag, szárnyas, mutatós és bordázott.](shot:turning-knob)
+
+A gomb a fogásán áll a tárgyasztalon, a kerek gallér pedig felül, a munkadarab felé néz, így támasz nélkül nyomtatható. A {{ui:prop.turningKnobCenter}} alatt választható a középrész: {{ui:turningKnob.center.hex}} (M3–M20 vagy egyéni hatlapfészek és átmenő furat; {{ui:turningKnob.pocketSide.grip}} oldalon a fészek teteje kis híd a nyomtatáskor), {{ui:turningKnob.center.insert}} (furat a gallér oldalán, 1 mm-rel mélyebb a betétnél), {{ui:turningKnob.center.shaft}} (kerek, D, dupla D vagy bordás tengely), {{ui:turningKnob.center.round}} vagy {{ui:turningKnob.center.none}}. Nyomtatott menethez használd a {{ui:shape.thread}} alakzatot.
+
 ## Fecskefark
 
 A {{ui:shape.dovetail}} az a kötés, amelyben két rész egymásba zár, és csak oldalirányban tolható össze. Beállítod a széles vég szélességét, a {{ui:prop.dovetailNeckWidth}} értékét és a fecskefark hosszát. Másold le a fecskefarkat a másik oldalhoz, és tedd lyukká a másolatot: a {{ui:prop.dovetailClearance}} ekkor egy kis játékot ad, hogy a kötés nyomtatás után ne szoruljon.

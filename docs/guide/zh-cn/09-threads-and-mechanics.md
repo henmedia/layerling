@@ -439,6 +439,14 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 直纹和圆形滚花是精确实体，所以其边可以断开和倒圆。交叉滚花仍是网格，因为作为精确实体，30 条沟槽要计算将近一分钟。要给轴上的旋钮用，把滚花与一个孔分组，例如设为螺纹孔的 {{ui:shape.thread}}。浅于 0.4 mm 的沟槽几乎没有打印机能够干净地打出，而且 layerling 不会让它们沿握持面间隔小于 0.8 mm：细的握持面得到的沟槽更少。
 
+## 旋钮
+
+{{ui:library.section.connections}} 中的 {{ui:shape.turningKnob}} 用于制作不带打印螺纹的锁紧与调节旋钮，适配市售螺栓、螺母、热熔螺母或转轴。在 {{ui:prop.turningKnobGrip}} 下可选择 {{ui:turningKnob.grip.star}}（3 至 12 叶平滑切圆弧，适合用力锁紧）、{{ui:turningKnob.grip.wing}}（双翼手柄，便于徒手快速拧紧）、{{ui:turningKnob.grip.pointer}}（单臂指针）或 {{ui:turningKnob.grip.fluted}}（圆弧直纹握柄，适合微调）。
+
+![四种握柄并排展示：星形、蝶形、指针形与直纹。](shot:turning-knob)
+
+旋钮以握柄朝下立在打印板上，圆形凸台在顶部朝向工件，因此无需支撑即可打印。在 {{ui:prop.turningKnobCenter}} 下可选择中心结构：{{ui:turningKnob.center.hex}}（M3–M20 或自定义六角沉孔加通孔；设为 {{ui:turningKnob.pocketSide.grip}} 时沉孔朝向打印板，打印时顶面为小桥接）、{{ui:turningKnob.center.insert}}（凸台侧热熔螺母孔，比螺母深 1 mm）、{{ui:turningKnob.center.shaft}}（圆轴、D 型轴、双 D 轴或花键轴）、{{ui:turningKnob.center.round}} 或 {{ui:turningKnob.center.none}}。如需带打印螺纹的旋钮，请使用 {{ui:shape.thread}} 形状。
+
 ## 燕尾
 
 {{ui:shape.dovetail}} 是一种两个零件相互锁住、只能从侧面滑入的接头。你设置宽端的宽度、{{ui:prop.dovetailNeckWidth}} 以及燕尾的长度。为另一侧复制燕尾，并把副本设为孔：{{ui:prop.dovetailClearance}} 随后提供一点间隙，使接头打印后不会卡死。

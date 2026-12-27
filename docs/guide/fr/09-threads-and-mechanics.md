@@ -438,6 +438,14 @@ Le {{ui:shape.knurl}} est une poignée ronde avec des rainures tout autour, pour
 
 Les moletages droits et ronds sont des corps exacts, leurs bords peuvent donc être cassés et arrondis. Le moletage croisé reste un maillage, car en tant que corps exact, il faudrait presque une minute pour calculer avec 30 rainures. Pour un bouton sur un arbre, regroupez la molette avec un trou, tel qu'un {{ui:shape.thread}} défini comme trou taraudé. Les rainures inférieures à 0,4 mm sont pratiquement impossibles à imprimer proprement, et layerling ne les place pas à moins de 0,8 mm autour du grip : un grip fin en obtient moins.
 
+## Boutons rotatifs
+
+Le {{ui:shape.turningKnob}} sous {{ui:library.section.connections}} crée des poignées de serrage et de réglage sans filetage imprimé – pour une vis, un écrou, un insert fileté ou un arbre du commerce. Sous {{ui:prop.turningKnobGrip}} vous choisissez {{ui:turningKnob.grip.star}} (3 à 12 lobes pour un serrage ferme), {{ui:turningKnob.grip.wing}} (deux bras pour serrer vite à la main), {{ui:turningKnob.grip.pointer}} (un bras index) ou {{ui:turningKnob.grip.fluted}} (poignée ronde cannelée pour un réglage fin).
+
+![Les quatre poignées côte à côte : étoile, papillon, index et cannelé.](shot:turning-knob)
+
+Le bouton repose sur la poignée sur le plateau et la collerette ronde est en haut côté pièce, ce qui permet d'imprimer sans supports. Sous {{ui:prop.turningKnobCenter}} vous choisissez le centre : {{ui:turningKnob.center.hex}} (poche hexagonale M3–M20 ou personnalisée et trou de passage ; côté {{ui:turningKnob.pocketSide.grip}}, le plafond de la poche forme un petit pont à l'impression), {{ui:turningKnob.center.insert}} (trou côté collerette, 1 mm plus profond que l'insert), {{ui:turningKnob.center.shaft}} (arbre rond, D, double D ou cannelé), {{ui:turningKnob.center.round}} ou {{ui:turningKnob.center.none}}. Pour un bouton avec filetage imprimé, utilisez la forme {{ui:shape.thread}}.
+
 ## Queue d'aronde
 
 Le {{ui:shape.dovetail}} est l'articulation dans laquelle deux pièces s'emboîtent l'une dans l'autre et ne peuvent coulisser ensemble que latéralement. Vous définissez la largeur à l'extrémité large, le {{ui:prop.dovetailNeckWidth}} et la longueur de la queue. Copiez la queue de l'autre côté et faites un trou dans la copie : {{ui:prop.dovetailClearance}} donne alors un peu de jeu pour que le joint ne se coince pas après l'impression.

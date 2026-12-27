@@ -438,6 +438,14 @@ Výsledkem je seskupení článků (sítí), které tisknete tak, jak leží. Kd
 
 Přímé a oblé rýhování mají přesnou geometrii pro úpravy hran. Křížové zůstává sítí, protože přesný výpočet 30 drážek by trval téměř minutu. Pro nasazení na hřídel odečtěte otvor, například {{ui:shape.thread}} v režimu závitového otvoru. Drážky mělčí než 0,4 mm se špatně tisknou. Rozteč po obvodu neklesá pod 0,8 mm, takže tenčí úchop má méně drážek.
 
+## Otočné knoflíky
+
+{{ui:shape.turningKnob}} v sekci {{ui:library.section.connections}} vytváří úchopy pro utahování a otáčení bez tištěného závitu – pro koupený šroub, matici, závitovou vložku nebo hřídel. Pod {{ui:prop.turningKnobGrip}} zvolíš {{ui:turningKnob.grip.star}} (3 až 12 cípů pro pevné utažení), {{ui:turningKnob.grip.wing}} (dvě ramena pro rychlé dotažení rukou), {{ui:turningKnob.grip.pointer}} (jedno rameno jako ukazatel) nebo {{ui:turningKnob.grip.fluted}} (kulatý drážkovaný úchop pro jemné nastavení).
+
+![Čtyři tvary úchopu vedle sebe: hvězdicový, křídlový, ukazatel a drážkovaný.](shot:turning-knob)
+
+Knoflík stojí úchopem na tiskové podložce a kulatý límec je nahoře směrem k obrobku, takže se tiskne bez podpěr. Pod {{ui:prop.turningKnobCenter}} vybereš střed: {{ui:turningKnob.center.hex}} (šestihranná kapsa M3–M20 nebo vlastní + průchozí otvor; při straně {{ui:turningKnob.pocketSide.grip}} se kapsa otevírá na podložce a její strop je při tisku krátký můstek), {{ui:turningKnob.center.insert}} (otvor na straně límce o 1 mm hlubší než vložka), {{ui:turningKnob.center.shaft}} (kulatý, D, dvojitý D nebo drážkovaný hřídel), {{ui:turningKnob.center.round}} nebo {{ui:turningKnob.center.none}}. Pro knoflík s tištěným závitem použij tvar {{ui:shape.thread}}.
+
 ## Rybinový spoj
 
 {{ui:shape.dovetail}} spojuje dva díly proti vytažení; zasouvají se do sebe ze strany. Zadejte šířku širšího konce, {{ui:prop.dovetailNeckWidth}} a délku. Pro druhou stranu vytvořte kopii jako výřez. {{ui:prop.dovetailClearance}} přidá vůli, aby se vytištěný spoj nezasekával.
