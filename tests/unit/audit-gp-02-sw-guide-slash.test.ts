@@ -6,11 +6,11 @@ const ORIGIN = "https://layerling.test";
 type Handler = (event: Record<string, unknown>) => void;
 
 describe("audit gp-02: service worker guide root without trailing slash", () => {
-  it("serves guide index.html offline when navigating to /guide or /anleitung without trailing slash", async () => {
+  it("serves guide index.html offline when navigating to /guide or /guide/de without trailing slash", async () => {
     const server = new Map([
       ["/", "<app>"],
       ["/guide/index.html", "<p>Guide EN</p>"],
-      ["/anleitung/index.html", "<p>Anleitung DE</p>"],
+      ["/guide/de/index.html", "<p>Anleitung DE</p>"],
     ]);
     const stores = new Map<string, Map<string, string>>();
     let online = true;
@@ -94,7 +94,7 @@ describe("audit gp-02: service worker guide root without trailing slash", () => 
     };
 
     expect(await navigate("/guide")).toBe("<p>Guide EN</p>");
-    expect(await navigate("/anleitung")).toBe("<p>Anleitung DE</p>");
+    expect(await navigate("/guide/de")).toBe("<p>Anleitung DE</p>");
     expect(await navigate("/guide/")).toBe("<p>Guide EN</p>");
   });
 });

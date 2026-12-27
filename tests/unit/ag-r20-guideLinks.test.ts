@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, "../..");
 describe("guide links into sections (Antigravity round 20)", () => {
   it("names a link whose section the target page does not carry", () => {
     const pages = new Map([
-      ["faq", { file: "18-faq.md", html: '<p><a href="/guide-ko/tablet-and-touch.html#fingers-and-stylus">x</a> <a href="/guide-ko/tablet-and-touch.html#fingers-and-a-stylus">y</a></p>' }],
+      ["faq", { file: "18-faq.md", html: '<p><a href="/guide/ko/tablet-and-touch.html#fingers-and-stylus">x</a> <a href="/guide/ko/tablet-and-touch.html#fingers-and-a-stylus">y</a></p>' }],
       ["tablet-and-touch", { file: "16-tablet.md", html: '<h2 id="fingers-and-a-stylus">Fingers</h2>' }],
     ]);
     expect(brokenSectionLinks("ko", pages)).toEqual(["ko/18-faq.md: link to tablet-and-touch#fingers-and-stylus finds no such section"]);
@@ -29,7 +29,7 @@ describe("guide links into sections (Antigravity round 20)", () => {
   });
 
   it("adds the English page as x-default, and nothing where there is no English one", () => {
-    expect(withDefaultLanguage({ en: "/guide/a.html", de: "/anleitung/a.html" })).toEqual({ en: "/guide/a.html", de: "/anleitung/a.html", "x-default": "/guide/a.html" });
-    expect(withDefaultLanguage({ de: "/anleitung/a.html" })).toEqual({ de: "/anleitung/a.html" });
+    expect(withDefaultLanguage({ en: "/guide/a.html", de: "/guide/de/a.html" })).toEqual({ en: "/guide/a.html", de: "/guide/de/a.html", "x-default": "/guide/a.html" });
+    expect(withDefaultLanguage({ de: "/guide/de/a.html" })).toEqual({ de: "/guide/de/a.html" });
   });
 });

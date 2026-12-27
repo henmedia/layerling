@@ -30,7 +30,7 @@
 
 <p align="center"><em>Semua ini dibuat dalam layerling</em></p>
 
-<p align="center"><a href="https://layerling.com/guide-ms/index.html"><strong>Panduan pengguna</strong></a>, langkah demi langkah dan bergambar</p>
+<p align="center"><a href="https://layerling.com/guide/ms/index.html"><strong>Panduan pengguna</strong></a>, langkah demi langkah dan bergambar</p>
 
 ## Untuk Siapa Ia Dibuat
 
@@ -63,7 +63,7 @@ Anda juga boleh **menjalankannya sendiri**: pasang sebagai aplikasi (ia kemudian
 - **Fail masuk, fail keluar** – import STL, OBJ, 3MF, STEP, SVG dan DXF, serta tukar jaringan yang dimuat turun menjadi badan yang tepat. Eksport STL, 3MF dan OBJ berserta warna, STEP, SVG, DXF, dan lukisan 1:1 sebagai PDF. Simpan satu pusingan model anda sebagai video atau GIF bergerak untuk ditunjukkan kepada orang lain.
 - **Cara kerja anda sendiri** – 28 bahasa, milimeter atau inci, butang tetikus seperti penghiris atau program CAD anda, tetikus 3D, tablet dan pen, carian arahan (Ctrl+K), kekunci dan reben anda sendiri, serta mod ringkas untuk kelas.
 
-**[Segala yang boleh dilakukan oleh layerling](https://layerling.com/guide-ms/features.html)** – senarai lengkap, dengan setiap pilihan, dalam panduan pengguna.
+**[Segala yang boleh dilakukan oleh layerling](https://layerling.com/guide/ms/features.html)** – senarai lengkap, dengan setiap pilihan, dalam panduan pengguna.
 
 > **AI boleh membina bersama anda.** layerling disertakan dengan pelayan MCP: Claude, Codex, Antigravity dan klien AI lain melihat editor
 > anda yang terbuka dan membina di dalamnya sementara anda memerhati – menambah bentuk, mengubah ukuran, membulatkan tepi, membaca semula adegan. Ia berjalan pada salinan
@@ -339,7 +339,7 @@ Satu perkara yang perlu diingat semasa membuat penempatan: jika anda mencerminka
 
 ### Sekolah dan Bilik Darjah
 
-Untuk kelas, bengkel dan ruang pembuat, pilihan di atas digabungkan menjadi persediaan bilik darjah hos sendiri yang lengkap (lihat juga [Menggunakan layerling di sekolah dan bilik darjah](https://layerling.com/guide-ms/offline-and-install.html#menggunakan-layerling-di-sekolah-dan-bilik-darjah) dalam panduan pengguna):
+Untuk kelas, bengkel dan ruang pembuat, pilihan di atas digabungkan menjadi persediaan bilik darjah hos sendiri yang lengkap (lihat juga [Menggunakan layerling di sekolah dan bilik darjah](https://layerling.com/guide/ms/offline-and-install.html#menggunakan-layerling-di-sekolah-dan-bilik-darjah) dalam panduan pengguna):
 
 - **Antara muka terfokus dan paparan gaya Tinkercad:** Tetapkan `LAYERLING_SIMPLE_MODE=always` (atau buka `?mode=simple`) untuk bar alat yang dikurangkan dengan butang lebih besar dan tiada pautan luar, atau gunakan `LAYERLING_EDITOR_PROFILE` ([Profil editor](#profil-editor)) untuk memilih alat reben dan nilai lalai yang tepat bagi setiap kelas. Dalam tetapan, **Penampilan klasik** sepadan dengan grid, garisan tepi dan pencahayaan atas Tinkercad, dan **Pilih sebelum mengalih** mengelakkan seretan tidak sengaja.
 - **Storan pusat dan bukannya data pelayar setempat:** Lekapkan `LAYERLING_SHARED_PROJECTS_DIR` dan tetapkan `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ([`docs/docker`](docs/docker/README.md)) supaya setiap reka bentuk disimpan sebagai fail `.lyl` pada pelayan sekolah atau awan, bukan dalam pelayar makmal masing-masing.

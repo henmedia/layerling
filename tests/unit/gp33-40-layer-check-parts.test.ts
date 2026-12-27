@@ -237,10 +237,10 @@ describe("the layer check with parts printed in place (gp33-40)", () => {
     expect(at).toBeGreaterThan(-1);
     expect(tools.slice(at, at + 3000)).toContain("held against itself");
     expect(read("docs/guide/en/11-printing.md")).toContain("held against itself");
-    expect(read("docs/guide/de/11-drucken.md")).toContain("nur an sich selbst gemessen");
+    expect(read("docs/guide/de/11-printing.md")).toContain("nur an sich selbst gemessen");
     // Grouped, a rib with a gap in its bridges is no longer known as one.
     expect(tools.slice(at, at + 3000)).toContain("loose or bundled");
     expect(read("docs/guide/en/11-printing.md")).toContain("a support rib, loose or bundled with its part");
-    expect(read("docs/guide/de/11-drucken.md")).toContain("eine Stützrippe, lose oder mit ihrem Teil gebündelt");
+    expect(read("docs/guide/de/11-printing.md")).toContain("eine Stützrippe, lose oder mit ihrem Teil gebündelt");
   });
 });

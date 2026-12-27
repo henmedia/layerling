@@ -30,6 +30,17 @@ try {
 // can carry it and a browser cache cannot hand out last release's copy.
 const appVersion: string = JSON.parse(readFileSync(path.resolve(process.cwd(), "package.json"), "utf8")).version;
 
+// The guide moved under /guide/ (1.217): bookmarks and links to the old folders, and to the page names German,
+// Dutch and Slovenian had, are sent on. A static export has no redirects; a web server in front does that there.
+const guideOld: { folders: Record<string, string>; pages: Record<string, Record<string, string>> } = JSON.parse(
+  readFileSync(path.resolve(process.cwd(), "apps", "web", "src", "lib", "guideOldAddresses.json"), "utf8"),
+);
+const guideRedirects = Object.entries(guideOld.folders).flatMap(([from, to]) => [
+  ...Object.entries(guideOld.pages[from] ?? {}).map(([page, english]) => ({ source: `/${from}/${page}.html`, destination: `/${to}/${english}.html`, permanent: true })),
+  { source: `/${from}`, destination: `/${to}/index.html`, permanent: true },
+  { source: `/${from}/:path+`, destination: `/${to}/:path+`, permanent: true },
+]);
+
 const nextConfig: NextConfig = {
   outputFileTracingRoot: path.resolve(process.cwd()),
   devIndicators: false,
@@ -71,6 +82,9 @@ const nextConfig: NextConfig = {
       }
     : {
         ...(isStandalone ? { output: "standalone" as const } : {}),
+        async redirects() {
+          return guideRedirects;
+        },
         async headers() {
           return [
             {

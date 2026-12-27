@@ -34,7 +34,7 @@ describe("the egg's question mark", () => {
   it("leads to the egg's own section of the guide in every form", () => {
     for (const parts of EGG_PARTS) expect(guideSectionForShape(egg({ eggParts: parts })), parts).toBe("egg");
     expect(guideHref("en", undefined, "egg")).toBe("/guide/shapes.html#egg");
-    expect(guideHref("de", undefined, "egg")).toBe("/anleitung/formen.html#ei");
+    expect(guideHref("de", undefined, "egg")).toBe("/guide/de/shapes.html#ei");
   });
 });
 

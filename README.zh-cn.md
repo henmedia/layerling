@@ -30,7 +30,7 @@
 
 <p align="center"><em>这些全都是在 layerling 中制作的</em></p>
 
-<p align="center"><a href="https://layerling.com/zh-cn/index.html"><strong>用户指南</strong></a>，一步步说明并配有图片</p>
+<p align="center"><a href="https://layerling.com/guide/zh-cn/index.html"><strong>用户指南</strong></a>，一步步说明并配有图片</p>
 
 ## 适合谁用
 
@@ -63,7 +63,7 @@
 - **导入与导出** – 导入 STL、OBJ、3MF、STEP、SVG 和 DXF，并把下载的网格转成精确实体。导出带颜色的 STL、3MF 和 OBJ，以及 STEP、SVG、DXF 和 1:1 的 PDF 图纸。还可以把模型旋转一圈保存为视频或 GIF 动图，方便展示。
 - **按你的方式工作** – 28 种语言，毫米或英寸，鼠标按键与切片软件一致，3D 鼠标，平板和手写笔，命令搜索（Ctrl+K），自定义按键和功能区，以及适合课堂的简易模式。
 
-**[layerling 的全部功能](https://layerling.com/zh-cn/features.html)** – 完整的列表和每一个选项，都在用户指南里。
+**[layerling 的全部功能](https://layerling.com/guide/zh-cn/features.html)** – 完整的列表和每一个选项，都在用户指南里。
 
 > **AI 可以和你一起建模。** layerling 自带 MCP 服务器。Claude、Codex、Antigravity 之类的 AI 客户端能看到打开的
 > 编辑器并在其中操作，你看着它完成：添加形状、修改尺寸、倒圆角、读回场景。它在你自己运行的副本上使用；
@@ -348,7 +348,7 @@ PHP 默认会限制上传大小（`upload_max_filesize` 和 `post_max_size`，�
 
 ### 学校与课堂
 
-面向课堂、工作坊和创客空间，上述选项可以组合成一套完整的自托管教学环境（另见用户指南中的[在学校和课堂中使用 layerling](https://layerling.com/zh-cn/offline-and-install.html#using-layerling-in-schools-and-classes)）：
+面向课堂、工作坊和创客空间，上述选项可以组合成一套完整的自托管教学环境（另见用户指南中的[在学校和课堂中使用 layerling](https://layerling.com/guide/zh-cn/offline-and-install.html#using-layerling-in-schools-and-classes)）：
 
 - **精简界面与 Tinkercad 风格视图：** 设置 `LAYERLING_SIMPLE_MODE=always`（或打开 `?mode=simple`）可获得按钮更大且无外部链接的精简工具栏，也可使用 `LAYERLING_EDITOR_PROFILE`（[编辑器配置文件](#编辑器配置文件)）按班级挑选功能区工具和默认值。在设置中，**经典外观** 提供与 Tinkercad 相同的网格、边线和顶部光照，**先选中再移动** 可防止误拖动。
 - **集中存储代替本地浏览器数据：** 挂载 `LAYERLING_SHARED_PROJECTS_DIR` 并设置 `LAYERLING_NEW_DESIGNS_ON_SERVER=always`（[`docs/docker`](docs/docker/README.md)），让每个设计都作为 `.lyl` 文件保存在校园服务器或云服务器上，而不是留在机房单台电脑的浏览器里。

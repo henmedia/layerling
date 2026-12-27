@@ -32,7 +32,7 @@ describe("audit gp23-10: guideLinks shape mapping and anchor heading parity", ()
       "/guide/threads-and-mechanics.html#gears",
     );
     expect(guideHref("de", guideChapterForShape({ kind: "bearing" }), guideSectionForShape({ kind: "bearing" }))).toBe(
-      "/anleitung/gewinde-und-mechanik.html#zahnraeder",
+      "/guide/de/threads-and-mechanics.html#zahnraeder",
     );
   });
 

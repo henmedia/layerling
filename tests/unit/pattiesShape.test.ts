@@ -136,6 +136,6 @@ describe("Patties: the guide", () => {
   it("has a section of its own behind the question mark", () => {
     expect(guideSectionForShape({ kind: "patties" })).toBe("patties");
     expect(guideHref("en", guideChapterForShape({ kind: "patties" }), guideSectionForShape({ kind: "patties" }))).toBe("/guide/shapes.html#patties-a-pattern-plate");
-    expect(guideHref("de", guideChapterForShape({ kind: "patties" }), guideSectionForShape({ kind: "patties" }))).toBe("/anleitung/formen.html#patties-eine-musterplatte");
+    expect(guideHref("de", guideChapterForShape({ kind: "patties" }), guideSectionForShape({ kind: "patties" }))).toBe("/guide/de/shapes.html#patties-eine-musterplatte");
   });
 });

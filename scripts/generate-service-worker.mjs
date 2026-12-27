@@ -64,25 +64,22 @@ export function precachePaths(relativeFiles) {
     // The pictures on its cards add up over the versions; offline a card stands without its picture.
     if (path.startsWith("/assets/whats-new/")) continue;
     // The guide's pages are small text and worth having offline; its pictures
-    // are not, and would triple the download for a page few people open. Every
-    // language has its own folder (guideDir in languages.ts), so any top folder
-    // counts: only three were named here, and 16 more went into the cache.
-    if (/^\/[^/]+\/img\//.test(path)) continue;
+    // are not, and would triple the download for a page few people open. English
+    // keeps its own in guide/img, every other language in guide/<code>/img.
+    if (/^\/guide\/(?:[^/]+\/)?img\//.test(path)) continue;
     // The page with every chapter in a row is for printing: about 400 KB per language, opened by few.
-    if (/^\/[^/]+\/print-all\.html$/.test(path)) continue;
+    if (/^\/guide\/(?:[^/]+\/)?print-all\.html$/.test(path)) continue;
     paths.push(path === "/index.html" ? "/" : path);
   }
   return paths.sort();
 }
 
 /**
- * Whether an offline path is a page or the search index of the guide: a file in a language's guide folder
- * (guideDir in languages.ts, any top folder but the program's own), as opposed to the program's files and the
- * site's top-level pages.
+ * Whether an offline path is a page or the search index of the guide: a file in guide/ or in a language's folder
+ * under it (guideDir in languages.ts), as opposed to the program's files and the site's top-level pages.
  */
 export function isGuidePath(path) {
-  if (/^\/(_next|assets|fonts|occt|liblouis|404)\//.test(path)) return false;
-  return /^\/[^/]+\/[^/]+\.html$/.test(path) || /^\/[^/]+\/search-index\.json$/.test(path);
+  return /^\/guide\/(?:[^/]+\/)?(?:[^/]+\.html|search-index\.json)$/.test(path);
 }
 
 /** A file's content hash as the service worker checks it: SHA-256, the first 16 hex digits. */

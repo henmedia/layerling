@@ -432,7 +432,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "welcome.videosHint": "Gemaakt door anderen, niet door dit project. De links openen YouTube in een nieuw tabblad; er wordt niets van daar geladen totdat je klikt.",
   "welcome.help": "In de editor bevat de groep Help een korte handleiding en de lijst met alle sneltoetsen. In de voettekst slaat “Foutrapport” je ontwerp op met alles wat nodig is voor een melding op het forum of op GitHub.",
   "welcome.guideLink": "Lees de volledige handleiding, met afbeeldingen",
-  "welcome.guideUrl": "/handleiding/index.html",
+  "welcome.guideUrl": "/guide/nl/index.html",
   "guide.helpLink": "Lees hierover in de handleiding",
   "guide.fullGuide": "Volledige handleiding openen, met afbeeldingen",
   "guide.videos": "Video's van anderen:",

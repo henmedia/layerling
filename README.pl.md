@@ -30,7 +30,7 @@
 
 <p align="center"><em>Wszystko to powstało w layerling</em></p>
 
-<p align="center"><a href="https://layerling.com/instrukcja/index.html"><strong>Instrukcja</strong></a>, krok po kroku i z obrazkami</p>
+<p align="center"><a href="https://layerling.com/guide/pl/index.html"><strong>Instrukcja</strong></a>, krok po kroku i z obrazkami</p>
 
 ## Dla kogo
 
@@ -63,7 +63,7 @@ Możesz go też **uruchomić sam**: zainstalować jako aplikację (startuje wted
 - **Pliki do środka, pliki na zewnątrz** – importuj STL, OBJ, 3MF, STEP, SVG i DXF, a pobraną siatkę zamień w dokładną bryłę. Eksportuj STL, 3MF i OBJ z kolorami, STEP, SVG, DXF oraz rysunek 1:1 jako PDF. Zapisz jeden obrót modelu jako film lub animowany GIF, żeby go pokazać innym.
 - **Twój sposób pracy** – 28 języków, milimetry lub cale, przyciski myszy jak w Twoim slicerze, mysz 3D, tablet i rysik, wyszukiwanie poleceń (Ctrl+K), własne klawisze i własna wstążka oraz prosty tryb dla klas szkolnych.
 
-**[Wszystko, co potrafi layerling](https://layerling.com/instrukcja/features.html)** – pełna lista ze wszystkimi opcjami, w instrukcji obsługi.
+**[Wszystko, co potrafi layerling](https://layerling.com/guide/pl/features.html)** – pełna lista ze wszystkimi opcjami, w instrukcji obsługi.
 
 > **AI może budować razem z Tobą.** layerling ma serwer MCP: Claude, Codex, Antigravity i inni klienci AI widzą Twój otwarty
 > edytor i budują w nim, a Ty patrzysz – dodają kształty, zmieniają wymiary, zaokrąglają krawędzie, odczytują scenę.
@@ -337,7 +337,7 @@ Jedna rzecz do zapamiętania przy wdrażaniu: jeśli kopiujesz eksport opcją, k
 
 ### Szkoły i zajęcia w klasie
 
-Na lekcjach, warsztatach i w pracowniach makerspace powyższe opcje łączą się w kompletną konfigurację szkolną na własnym serwerze (zobacz też [layerling w szkołach i na zajęciach](https://layerling.com/instrukcja/offline-and-install.html#using-layerling-in-schools-and-classes) w instrukcji):
+Na lekcjach, warsztatach i w pracowniach makerspace powyższe opcje łączą się w kompletną konfigurację szkolną na własnym serwerze (zobacz też [layerling w szkołach i na zajęciach](https://layerling.com/guide/pl/offline-and-install.html#using-layerling-in-schools-and-classes) w instrukcji):
 
 - **Uproszczony interfejs i widok w stylu Tinkercada:** Ustaw `LAYERLING_SIMPLE_MODE=always` (albo otwórz `?mode=simple`), aby uzyskać okrojony pasek narzędzi z większymi przyciskami i bez zewnętrznych odnośników, albo użyj `LAYERLING_EDITOR_PROFILE` ([Profile edytora](#profile-edytora)), aby dobrać dokładny zestaw narzędzi na wstążce i ustawienia domyślne dla danej klasy. W ustawieniach **Klasyczny wygląd** odwzorowuje siatkę, linie krawędzi i górne oświetlenie z Tinkercada, a **Zaznacz przed przesunięciem** chroni przed przypadkowym przeciągnięciem.
 - **Centralny zapis zamiast danych lokalnych w przeglądarce:** Podłącz `LAYERLING_SHARED_PROJECTS_DIR` i ustaw `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ([`docs/docker`](docs/docker/README.md)), aby każdy projekt zapisywał się jako plik `.lyl` na serwerze szkolnym lub w chmurze, a nie w poszczególnych przeglądarkach w pracowni.

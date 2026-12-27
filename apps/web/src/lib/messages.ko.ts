@@ -425,7 +425,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "welcome.videosHint": "이 프로젝트가 아닌 다른 사용자가 제작한 영상입니다. 링크를 클릭하면 새 탭에서 YouTube가 열리며, 클릭하기 전까지는 아무것도 불러오지 않습니다.",
   "welcome.help": "편집기의 도움말 그룹에는 짧은 가이드와 모든 단축키 목록이 들어 있습니다. 바닥글의 “버그 리포트”를 누르면 포럼이나 GitHub에 제보할 때 필요한 모든 정보와 함께 디자인이 저장됩니다.",
   "welcome.guideLink": "사진이 포함된 전체 사용자 가이드 읽기",
-  "welcome.guideUrl": "/guide-ko/index.html",
+  "welcome.guideUrl": "/guide/ko/index.html",
   "guide.helpLink": "사용자 가이드에서 이 내용 읽기",
   "guide.fullGuide": "사진이 포함된 전체 사용자 가이드 열기",
   "guide.videos": "다른 사용자의 동영상:",

@@ -27,7 +27,7 @@ describe("audit gp2-05: second-pass guide, README, and docs regressions", () => 
         "shapes",
         {
           file: "03-shapes.md",
-          html: '<p><a href="/guide-fr/no-such-chapter.html">Bad</a> and [Label] (chapter:select-and-arrange) vs <code>(chapter:ok-in-code)</code></p>',
+          html: '<p><a href="/guide/fr/no-such-chapter.html">Bad</a> and [Label] (chapter:select-and-arrange) vs <code>(chapter:ok-in-code)</code></p>',
         },
       ],
     ]);

@@ -30,7 +30,7 @@
 
 <p align="center"><em>Vse to je nastalo v programu layerling</em></p>
 
-<p align="center"><a href="https://layerling.com/navodila/index.html"><strong>Uporabniški priročnik</strong></a>, korak za korakom in s slikami</p>
+<p align="center"><a href="https://layerling.com/guide/sl/index.html"><strong>Uporabniški priročnik</strong></a>, korak za korakom in s slikami</p>
 
 ## Komu je namenjen
 
@@ -63,7 +63,7 @@ Lahko ga tudi **poganjaš sam**: namesti ga kot aplikacijo (takrat se zažene br
 - **Datoteke noter, datoteke ven** – uvozi STL, OBJ, 3MF, STEP, SVG in DXF, preneseno mrežo pa spremeni v natančno telo. Izvozi STL, 3MF in OBJ z barvami, STEP, SVG, DXF ter risbo 1:1 kot PDF. En obrat modela shrani kot video ali animirani GIF in ga pokaži naokoli.
 - **Tvoj način dela** – 28 jezikov, milimetri ali palci, tipke miške kot v tvojem rezalniku ali programu CAD, 3D miška, tablica in pisalo, iskanje ukazov (Ctrl+K), lastne tipke in lastna orodna vrstica ter preprosti način za šolske razrede.
 
-**[Vse, kar layerling zna](https://layerling.com/navodila/vse-na-prvi-pogled.html)** – celoten seznam z vsemi možnostmi v uporabniškem priročniku.
+**[Vse, kar layerling zna](https://layerling.com/guide/sl/features.html)** – celoten seznam z vsemi možnostmi v uporabniškem priročniku.
 
 > **Umetna inteligenca lahko gradi skupaj s teboj.** layerling vključuje strežnik MCP: Claude, Codex, Antigravity in drugi pomočniki z umetno inteligenco vidijo tvoj odprti
 > urejevalnik in v njem gradijo, medtem ko ti gledaš – dodajajo oblike, spreminjajo mere, zaobljajo robove, berejo prizor. To deluje na kopiji,
@@ -339,7 +339,7 @@ Pri objavljanju si zapomni eno stvar: če izvoz zrcališ z možnostjo, ki odstra
 
 ### Šole in učilnice
 
-Za razrede, delavnice in ustvarjalnice se zgornje možnosti združijo v celotno lastno gostovano postavitev za učilnico (glej tudi [Uporaba programa layerling v šolah in pri pouku](https://layerling.com/navodila/offline-in-namestitev.html#uporaba-programa-layerling-v-solah-in-pri-pouku) v uporabniškem priročniku):
+Za razrede, delavnice in ustvarjalnice se zgornje možnosti združijo v celotno lastno gostovano postavitev za učilnico (glej tudi [Uporaba programa layerling v šolah in pri pouku](https://layerling.com/guide/sl/offline-and-install.html#uporaba-programa-layerling-v-solah-in-pri-pouku) v uporabniškem priročniku):
 
 - **Osredotočen vmesnik in videz v slogu Tinkercada:** nastavi `LAYERLING_SIMPLE_MODE=always` (ali odpri `?mode=simple`) za skrčeno orodno vrstico z večjimi gumbi in brez zunanjih povezav ali pa z `LAYERLING_EDITOR_PROFILE` ([Profili urejevalnika](#profili-urejevalnika)) za vsak razred izberi natančna orodja vrstice in privzete vrednosti. V nastavitvah se **Klasičen videz** ujema z mrežo, robnimi črtami in osvetlitvijo od zgoraj v Tinkercadu, **Izberi pred premikanjem** pa prepreči nenamerno vlečenje.
 - **Osrednja shramba namesto podatkov v lokalnem brskalniku:** priklopi `LAYERLING_SHARED_PROJECTS_DIR` in nastavi `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ([`docs/docker`](docs/docker/README.md)), da se vsak projekt shrani kot datoteka `.lyl` na šolskem ali oblačnem strežniku in ne v posameznih brskalnikih v učilnici.

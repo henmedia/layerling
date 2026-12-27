@@ -30,7 +30,7 @@
 
 <p align="center"><em>Mindez layerlingben készült</em></p>
 
-<p align="center"><a href="https://layerling.com/utmutato/index.html"><strong>Útmutató</strong></a>, lépésről lépésre, képekkel</p>
+<p align="center"><a href="https://layerling.com/guide/hu/index.html"><strong>Útmutató</strong></a>, lépésről lépésre, képekkel</p>
 
 ## Kinek szól
 
@@ -63,7 +63,7 @@ Ingyenes, fiók nélkül, semmit sem kell telepíteni: nyisd meg a **https://lay
 - **Fájlok be, fájlok ki** – importálj STL, OBJ, 3MF, STEP, SVG és DXF fájlt, és alakíts egy letöltött hálót pontos testté. Exportálj STL-t, 3MF-et és OBJ-t színekkel, STEP-et, SVG-t, DXF-et és 1:1 méretarányú rajzot PDF-ben. Mentsd a modelled egy körbefordulását videóként vagy animált GIF-ként, hogy megmutathasd.
 - **A te munkamódszered szerint** – 28 nyelv, milliméter vagy hüvelyk, egérgombok úgy, mint a szeletelődben vagy a CAD-programodban, 3D egér, táblagép és toll, parancskereső (Ctrl+K), saját billentyűk és szalag, valamint egyszerű mód tanórákhoz.
 
-**[Minden, amit a layerling tud](https://layerling.com/utmutato/features.html)** – a teljes lista, minden opcióval, az útmutatóban.
+**[Minden, amit a layerling tud](https://layerling.com/guide/hu/features.html)** – a teljes lista, minden opcióval, az útmutatóban.
 
 > **Egy MI is építhet veled együtt.** A layerling MCP-szervert is tartalmaz: a Claude, a Codex, az Antigravity és más MI-kliensek látják
 > a megnyitott szerkesztődet, és építenek benne, miközben te nézed – alakzatokat adnak hozzá, méreteket módosítanak, éleket kerekítenek, visszaolvassák a jelenetet. Ehhez egy
@@ -339,7 +339,7 @@ Telepítéskor egy dologra figyelj: ha az exportot olyan kapcsolóval tükrözö
 
 ### Iskolák és tantermek
 
-Tanórákhoz, műhelyfoglalkozásokhoz és makerspace-ekhez a fenti lehetőségekből teljes, saját üzemeltetésű tantermi rendszer állítható össze (lásd még [A layerling használata iskolákban és tanórákon](https://layerling.com/utmutato/offline-and-install.html#a-layerling-hasznalata-iskolakban-es-tanorakon) az útmutatóban):
+Tanórákhoz, műhelyfoglalkozásokhoz és makerspace-ekhez a fenti lehetőségekből teljes, saját üzemeltetésű tantermi rendszer állítható össze (lásd még [A layerling használata iskolákban és tanórákon](https://layerling.com/guide/hu/offline-and-install.html#a-layerling-hasznalata-iskolakban-es-tanorakon) az útmutatóban):
 
 - **Letisztult felület és Tinkercad-szerű nézet:** Állítsd be a `LAYERLING_SIMPLE_MODE=always` értéket (vagy nyisd meg a `?mode=simple` linket) a szűkített, nagyobb gombos, külső linkek nélküli eszköztárhoz, vagy használd a `LAYERLING_EDITOR_PROFILE` változót ([Szerkesztőprofilok](#szerkesztőprofilok)), hogy osztályonként pontosan kiválaszd a szalag eszközeit és az alapértékeket. A beállításokban a **Klasszikus megjelenés** a Tinkercad rácsát, élvonalait és felső megvilágítását követi, a **Kijelölés mozgatás előtt** pedig megakadályozza a véletlen elhúzást.
 - **Központi tárolás a helyi böngészőadatok helyett:** Csatold a `LAYERLING_SHARED_PROJECTS_DIR` mappát, és állítsd be a `LAYERLING_NEW_DESIGNS_ON_SERVER=always` értéket ([`docs/docker`](docs/docker/README.md)), hogy minden terv `.lyl` fájlként az iskolai vagy felhőszerverre mentődjön, ne az egyes gépterem-böngészőkbe.

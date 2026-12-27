@@ -30,7 +30,7 @@
 
 <p align="center"><em>To všechno vzniklo v layerlingu</em></p>
 
-<p align="center"><a href="https://layerling.com/prirucka/index.html"><strong>Uživatelská příručka</strong></a>, krok za krokem a s obrázky</p>
+<p align="center"><a href="https://layerling.com/guide/cs/index.html"><strong>Uživatelská příručka</strong></a>, krok za krokem a s obrázky</p>
 
 ## Pro koho je layerling
 
@@ -63,7 +63,7 @@ Můžete si ho také **provozovat sami**: nainstalujte ho jako aplikaci (pak se 
 - **Soubory dovnitř i ven** – importujte STL, OBJ, 3MF, STEP, SVG a DXF a proměňte staženou síť v přesné těleso. Exportujte STL, 3MF a OBJ s barvami, STEP, SVG, DXF a výkres 1:1 ve formátu PDF. Uložte otočku modelu jako video nebo animovaný GIF a pochlubte se jím.
 - **Po svém** – 28 jazyků, milimetry nebo palce, tlačítka myši jako ve vašem sliceru nebo CAD programu, 3D myš, tablet a pero, vyhledávání příkazů (Ctrl+K), vlastní klávesové zkratky a pás nástrojů a jednoduchý režim pro výuku.
 
-**[Všechno, co layerling umí](https://layerling.com/prirucka/features.html)** – úplný seznam se všemi volbami v uživatelské příručce.
+**[Všechno, co layerling umí](https://layerling.com/guide/cs/features.html)** – úplný seznam se všemi volbami v uživatelské příručce.
 
 > **AI může stavět společně s vámi.** layerling obsahuje MCP server: Claude, Codex, Antigravity a další AI klienti vidí váš otevřený
 > editor a staví v něm, zatímco se díváte – přidávají tvary, mění rozměry, zaoblují hrany a čtou scénu zpět. Funguje to v kopii,
@@ -343,7 +343,7 @@ Při nasazování pamatujte na jedno: pokud export zrcadlíte s volbou, která o
 
 ### Školy a třídy
 
-Pro třídy, dílny a makerspace se z výše uvedených voleb skládá kompletní samostatně hostované řešení pro výuku (viz také [Použití layerlingu ve školách a ve výuce](https://layerling.com/prirucka/offline-and-install.html#pouziti-layerlingu-ve-skolach-a-ve-vyuce) v uživatelské příručce):
+Pro třídy, dílny a makerspace se z výše uvedených voleb skládá kompletní samostatně hostované řešení pro výuku (viz také [Použití layerlingu ve školách a ve výuce](https://layerling.com/guide/cs/offline-and-install.html#pouziti-layerlingu-ve-skolach-a-ve-vyuce) v uživatelské příručce):
 
 - **Soustředěné rozhraní a vzhled ve stylu Tinkercadu:** nastavte `LAYERLING_SIMPLE_MODE=always` (nebo otevřete `?mode=simple`) a získáte omezený panel nástrojů s většími tlačítky a bez externích odkazů, nebo pomocí `LAYERLING_EDITOR_PROFILE` ([Profily editoru](#profily-editoru)) vyberte pro každou třídu přesné nástroje pásu a výchozí hodnoty. V nastavení odpovídá **Klasický vzhled** mřížce, obrysovým čarám a hornímu osvětlení Tinkercadu a **Před posunem vyžadovat výběr** brání nechtěnému přetažení.
 - **Centrální úložiště místo lokálních dat v prohlížeči:** připojte `LAYERLING_SHARED_PROJECTS_DIR` a nastavte `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ([`docs/docker`](docs/docker/README.md)), takže se každý projekt ukládá jako soubor `.lyl` na školní nebo cloudový server, a ne do jednotlivých prohlížečů v učebně.

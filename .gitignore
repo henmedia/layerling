@@ -19,14 +19,7 @@ apps/web/public/datenschutz.html
 apps/web/public/kontakt.php
 
 # The user guide is built from docs/guide by scripts/build-guide.mjs.
-apps/web/public/anleitung/
 apps/web/public/guide/
-apps/web/public/handleiding/
-apps/web/public/instrukcja/
-apps/web/public/guide-fr/
-apps/web/public/ru/
-apps/web/public/navodila/
-apps/web/public/guide-ja/
 # The sitemap is written by the same build on every dev and build run, so it is not kept in Git (#498).
 apps/web/public/sitemap.xml
 # The Graphite and Silver themes are generated from globals.css by the same runs (scripts/generate-graphite-theme.mjs, #2470).
@@ -77,54 +70,6 @@ Thumbs.db
 # Staged occt-wasm runtime (copied from node_modules by scripts/copy-occt-wasm.mjs)
 apps/web/public/occt/
 
-# Built Czech user guide.
-apps/web/public/prirucka/
-
-# Built Hungarian user guide.
-apps/web/public/utmutato/
-# Built Danish user guide.
-apps/web/public/vejledning/
-# Built Italian user guide.
-apps/web/public/it/
-# Built Arabic user guide.
-apps/web/public/dalil/
-apps/web/public/madrich/
-# Built Simplified Chinese user guide.
-apps/web/public/zh-cn/
-# Built Traditional Chinese user guide.
-apps/web/public/zh-tw/
-
-# Built Turkish user guide.
-apps/web/public/kilavuz/
-# Built Brazilian Portuguese user guide.
-apps/web/public/guia/
-# Built Spanish user guide.
-apps/web/public/guia-es/
-
 # The Japanese typeface, cut from Zen Maru Gothic by scripts/build-japanese-typeface.mjs
 apps/web/public/fonts/japanese/
 
-# Built European Portuguese user guide.
-apps/web/public/guia-pt-pt/
-
-# Built Swedish user guide.
-apps/web/public/handbok/
-
-# Built Malay user guide.
-apps/web/public/guide-ms/
-apps/web/public/guide-th/
-
-# Built Korean user guide.
-apps/web/public/guide-ko/
-
-# Built Finnish user guide.
-apps/web/public/opas/
-
-# Built Norwegian user guide.
-apps/web/public/veiledning/
-
-# Built Romanian user guide.
-apps/web/public/ghid/
-
-# Built Ukrainian user guide.
-apps/web/public/posibnyk/

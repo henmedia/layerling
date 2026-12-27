@@ -688,7 +688,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "welcome.videosHint": "Videa vytvořili jiní autoři. Odkazy otevřou YouTube v nové kartě; před kliknutím se z něj nic nenačítá.",
   "welcome.help": "V editoru najdete v části Nápověda stručného průvodce a seznam klávesových zkratek. „Nahlásit chybu“ v zápatí uloží projekt s podklady pro hlášení na fóru nebo GitHubu.",
   "welcome.guideLink": "Otevřít úplnou příručku s obrázky",
-  "welcome.guideUrl": "/prirucka/index.html",
+  "welcome.guideUrl": "/guide/cs/index.html",
   "guide.helpLink": "Přečíst v uživatelské příručce",
   "guide.fullGuide": "Otevřít úplnou příručku s obrázky",
   "guide.videos": "Videa dalších autorů:",

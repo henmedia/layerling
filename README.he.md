@@ -30,7 +30,7 @@
 
 <p align="center"><em>כל זה נעשה ב-layerling</em></p>
 
-<p align="center"><a href="https://layerling.com/madrich/index.html"><strong>המדריך למשתמש</strong></a>, צעד אחר צעד ועם תמונות</p>
+<p align="center"><a href="https://layerling.com/guide/he/index.html"><strong>המדריך למשתמש</strong></a>, צעד אחר צעד ועם תמונות</p>
 
 ## למי זה מתאים
 
@@ -63,7 +63,7 @@
 - **קבצים נכנסים, קבצים יוצאים** – מייבאים STL,‏ OBJ,‏ 3MF,‏ STEP,‏ SVG ו-DXF, והופכים רשת משולשים שהורדתם לגוף מדויק. מייצאים STL,‏ 3MF ו-OBJ עם צבעים,‏ STEP,‏ SVG,‏ DXF ושרטוט בקנה מידה 1:1 כ-PDF. אפשר לשמור סיבוב אחד של הדגם כסרטון או כ-GIF מונפש כדי להראות אותו לאחרים.
 - **בדרך העבודה שלכם** – 28 שפות, מילימטרים או אינצ׳ים, כפתורי עכבר כמו בסלייסר או בתוכנת ה-CAD שלכם, עכבר תלת-ממדי, טאבלט ועט, חיפוש פקודות (Ctrl+K), מקשים וסרט כלים משלכם, ומצב פשוט לכיתות.
 
-**[כל מה ש-layerling יודעת לעשות](https://layerling.com/madrich/features.html)** – הרשימה המלאה, עם כל האפשרויות, במדריך למשתמש.
+**[כל מה ש-layerling יודעת לעשות](https://layerling.com/guide/he/features.html)** – הרשימה המלאה, עם כל האפשרויות, במדריך למשתמש.
 
 > **‏AI יכול לבנות יחד איתכם.** ‏layerling מגיעה עם שרת MCP: ‏Claude,‏ Codex,‏ Antigravity ולקוחות AI אחרים רואים את העורך
 > הפתוח שלכם ובונים בו בזמן שאתם צופים – מוסיפים צורות, משנים מידות, מעגלים קצוות וקוראים בחזרה את הסצנה. זה פועל על עותק
@@ -340,7 +340,7 @@ LAYERLING_SHARED_PROJECTS_DIR=/srv/layerling-projects npm run start
 
 ### בתי ספר וכיתות
 
-לשיעורים, לסדנאות ולמרחבי יצירה (makerspaces), האפשרויות שלמעלה מתחברות להתקנה מלאה לכיתה באירוח עצמי (ראו גם [שימוש ב-layerling בבתי ספר ובכיתות](https://layerling.com/madrich/offline-and-install.html#using-layerling-in-schools-and-classes) במדריך למשתמש):
+לשיעורים, לסדנאות ולמרחבי יצירה (makerspaces), האפשרויות שלמעלה מתחברות להתקנה מלאה לכיתה באירוח עצמי (ראו גם [שימוש ב-layerling בבתי ספר ובכיתות](https://layerling.com/guide/he/offline-and-install.html#using-layerling-in-schools-and-classes) במדריך למשתמש):
 
 - **ממשק ממוקד ותצוגה בסגנון Tinkercad:** הגדירו `LAYERLING_SIMPLE_MODE=always` (או פתחו `?mode=simple`) לסרגל כלים מצומצם עם כפתורים גדולים יותר ובלי קישורים חיצוניים, או השתמשו ב-`LAYERLING_EDITOR_PROFILE` ‏([פרופילי עורך](#פרופילי-עורך)) כדי לבחור בדיוק את כלי סרט הכלים ואת ברירות המחדל לכל כיתה. בהגדרות, **מראה קלאסי** תואם את הרשת, קווי הקצה והתאורה העליונה של Tinkercad, ו**בחירה לפני הזזה** מונעת גרירות בטעות.
 - **אחסון מרכזי במקום נתוני דפדפן מקומיים:** חברו את `LAYERLING_SHARED_PROJECTS_DIR` והגדירו `LAYERLING_NEW_DESIGNS_ON_SERVER=always` (‏[`docs/docker`](docs/docker/README.md)), כך שכל עיצוב נשמר כקובץ `.lyl` בשרת של בית הספר או בענן ולא בדפדפנים של מחשבי המעבדה.

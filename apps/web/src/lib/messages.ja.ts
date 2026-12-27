@@ -433,7 +433,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "welcome.videosHint": "このプロジェクトではなく、他の方が作ったものです。リンクは新しいタブでYouTubeを開きます。クリックするまで何も読みこまれません。",
   "welcome.help": "エディターの「ヘルプ」グループには短いガイドと、すべてのキーボードショートカットの一覧があります。フッターの「バグ報告」は、ディスカッションやGitHubでの報告に必要なものをすべて含めてデザインを保存します。",
   "welcome.guideLink": "図入りの完全なユーザーガイドを読む",
-  "welcome.guideUrl": "/guide-ja/index.html",
+  "welcome.guideUrl": "/guide/ja/index.html",
   "guide.helpLink": "ユーザーガイドでこの項目を読む",
   "guide.fullGuide": "図入りの完全なユーザーガイドを開く",
   "guide.videos": "他の方による動画:",

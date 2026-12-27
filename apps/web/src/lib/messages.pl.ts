@@ -446,7 +446,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "welcome.videosHint": "Zrobione przez innych, nie przez ten projekt. Linki otwierają YouTube w nowej karcie. Nic nie jest stamtąd wczytywane, dopóki nie klikniesz.",
   "welcome.help": "W edytorze grupa Pomoc zawiera krótki przewodnik i listę wszystkich skrótów klawiszowych. W stopce „Zgłoś błąd” zapisuje Twój projekt ze wszystkim, co potrzebne do zgłoszenia na forum lub na GitHubie.",
   "welcome.guideLink": "Przeczytaj pełną instrukcję z obrazkami",
-  "welcome.guideUrl": "/instrukcja/index.html",
+  "welcome.guideUrl": "/guide/pl/index.html",
   "guide.helpLink": "Przeczytaj o tym w instrukcji",
   "guide.fullGuide": "Otwórz pełną instrukcję z obrazkami",
   "guide.videos": "Filmy innych autorów:",

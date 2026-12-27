@@ -21,7 +21,7 @@ const entries: Entry[] = [
   { c: "Selecting and moving", h: "Mirror", u: "/guide/selecting.html#mirror", t: "Mirror flips the selection across a plane. For a mirrored copy, duplicate first." },
   { c: "Selecting and moving", h: "Align", u: "/guide/selecting.html#align", t: "Align lays several bodies out along one edge or centre." },
   { c: "Shapes", h: "", u: "/guide/shapes.html", t: "Every shape the palette offers, and how to mirror a half of a part." },
-  { c: "Anleitung", h: "Größe ändern", u: "/anleitung/groesse.html#groesse", t: "Über die Griffe oder die Felder. Ändere die Höhe, ohne die Breite zu verlieren." },
+  { c: "Anleitung", h: "Größe ändern", u: "/guide/de/groesse.html#groesse", t: "Über die Griffe oder die Felder. Ändere die Höhe, ohne die Breite zu verlieren." },
 ];
 const prepared = core.prepare(entries);
 const find = (query: string) => core.search(prepared, query).map((hit) => hit.entry.u);
@@ -89,33 +89,33 @@ describe("the matching", () => {
   });
 
   it("matches without caring for case or accents", () => {
-    expect(find("GROßE")).toEqual(["/anleitung/groesse.html#groesse"]);
-    expect(find("große")).toEqual(["/anleitung/groesse.html#groesse"]);
-    expect(find("uber griffe")).toEqual(["/anleitung/groesse.html#groesse"]);
+    expect(find("GROßE")).toEqual(["/guide/de/groesse.html#groesse"]);
+    expect(find("große")).toEqual(["/guide/de/groesse.html#groesse"]);
+    expect(find("uber griffe")).toEqual(["/guide/de/groesse.html#groesse"]);
   });
 
   it("takes ss and the sharp s for each other, in the query and in the text", () => {
     const tape = core.prepare([
-      { c: "Messen", h: "Das Maßband", u: "/anleitung/messen.html#das-massband", t: "Das Maßband misst zwischen zwei Punkten." },
-      { c: "Messen", h: "Straße und Fuß", u: "/anleitung/messen.html#strasse", t: "Eine Strasse ist kein Fuss." },
+      { c: "Messen", h: "Das Maßband", u: "/guide/de/messen.html#das-massband", t: "Das Maßband misst zwischen zwei Punkten." },
+      { c: "Messen", h: "Straße und Fuß", u: "/guide/de/messen.html#strasse", t: "Eine Strasse ist kein Fuss." },
     ]);
     const urls = (query: string) => core.search(tape, query).map((hit) => hit.entry.u);
-    expect(urls("massband")).toEqual(["/anleitung/messen.html#das-massband"]);
-    expect(urls("maßband")).toEqual(["/anleitung/messen.html#das-massband"]);
-    expect(urls("MASSBAND")).toEqual(["/anleitung/messen.html#das-massband"]);
-    expect(urls("strasse")).toEqual(["/anleitung/messen.html#strasse"]);
-    expect(urls("straße")).toEqual(["/anleitung/messen.html#strasse"]);
-    expect(urls("fuss")).toEqual(["/anleitung/messen.html#strasse"]);
-    expect(urls("fuß")).toEqual(["/anleitung/messen.html#strasse"]);
-    expect(urls("strasse fuß")).toEqual(["/anleitung/messen.html#strasse"]);
+    expect(urls("massband")).toEqual(["/guide/de/messen.html#das-massband"]);
+    expect(urls("maßband")).toEqual(["/guide/de/messen.html#das-massband"]);
+    expect(urls("MASSBAND")).toEqual(["/guide/de/messen.html#das-massband"]);
+    expect(urls("strasse")).toEqual(["/guide/de/messen.html#strasse"]);
+    expect(urls("straße")).toEqual(["/guide/de/messen.html#strasse"]);
+    expect(urls("fuss")).toEqual(["/guide/de/messen.html#strasse"]);
+    expect(urls("fuß")).toEqual(["/guide/de/messen.html#strasse"]);
+    expect(urls("strasse fuß")).toEqual(["/guide/de/messen.html#strasse"]);
   });
 
   it("finds an umlaut by its two letters where the language writes them so", () => {
     const search = (query: string, umlauts: boolean) => core.search(prepared, query, 8, umlauts).map((hit) => hit.entry.u);
-    expect(search("aendere", true)).toEqual(["/anleitung/groesse.html#groesse"]);
+    expect(search("aendere", true)).toEqual(["/guide/de/groesse.html#groesse"]);
     expect(search("groesse", true)).toEqual([]);
-    expect(search("hoehe", true)).toEqual(["/anleitung/groesse.html#groesse"]);
-    expect(search("ueber", true)).toEqual(["/anleitung/groesse.html#groesse"]);
+    expect(search("hoehe", true)).toEqual(["/guide/de/groesse.html#groesse"]);
+    expect(search("ueber", true)).toEqual(["/guide/de/groesse.html#groesse"]);
     // Without it a query is taken as typed: English "blue" must not turn into "blu".
     expect(search("aendere", false)).toEqual([]);
     expect(search("hoehe", false)).toEqual([]);

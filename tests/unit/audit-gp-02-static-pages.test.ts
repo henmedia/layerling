@@ -30,11 +30,8 @@ describe("audit gp-02: static pages support.html and logos.html", () => {
   it("support.html maps every language's #faqlink to its own guide FAQ page and existing anchor", () => {
     const html = readFileSync(path.join(root, "apps/web/public/support.html"), "utf8");
     const dirsMatch = html.match(/var GUIDE_DIRS = (\{[^\n]+\});/);
-    const filesMatch = html.match(/var FAQ_FILES = (\{[^\n]+\});/);
     expect(dirsMatch).not.toBeNull();
-    expect(filesMatch).not.toBeNull();
     const guideDirs = JSON.parse(dirsMatch![1]) as Record<string, string>;
-    const faqFiles = new Function(`return (${filesMatch![1]})`)() as Record<string, string>;
 
     const enFaqBody = parseFrontMatter(readFileSync(path.join(root, "docs/guide/en/18-faq.md"), "utf8")).body;
 
@@ -45,7 +42,7 @@ describe("audit gp-02: static pages support.html and logos.html", () => {
       const faqMd = readdirSync(docDir).find((f) => f.startsWith("18-"));
       expect(faqMd, `docs/guide/${lang}/18-*.md`).toBeTruthy();
       const expectedFile = faqMd!.replace(/^18-/, "").replace(/\.md$/, "");
-      const actualFile = faqFiles[lang] ?? "faq";
+      const actualFile = "faq";
       expect(actualFile, `FAQ file for ${lang}`).toBe(expectedFile);
 
       const faqBody = parseFrontMatter(readFileSync(path.join(docDir, faqMd!), "utf8")).body;

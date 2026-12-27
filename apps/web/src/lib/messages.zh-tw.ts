@@ -433,7 +433,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "welcome.videosHint": "由他人製作，並非本專案出品。連結會在新分頁中開啟 YouTube；在你點擊之前，不會從那裡載入任何內容。",
   "welcome.help": "編輯器中的「說明」群組收錄了簡明指南與所有鍵盤快速鍵的清單。頁尾的「錯誤回報」會儲存你的設計，以及論壇或 GitHub 回報所需的全部內容。",
   "welcome.guideLink": "閱讀附圖的完整使用指南",
-  "welcome.guideUrl": "/zh-tw/index.html",
+  "welcome.guideUrl": "/guide/zh-tw/index.html",
   "guide.helpLink": "在使用指南中閱讀相關說明",
   "guide.fullGuide": "開啟附圖的完整使用指南",
   "guide.videos": "他人製作的影片：",

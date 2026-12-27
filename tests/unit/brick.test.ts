@@ -192,7 +192,7 @@ describe("building bricks", () => {
   it("is told apart by every setting, saved and refused with nonsense", async () => {
     expect(workplaneShapesEqual(shape(), shape())).toBe(true);
     // The question mark opens the bricks' section of the shapes chapter.
-    expect(guideHref("de", guideChapterForShape(shape()), guideSectionForShape(shape()))).toBe("/anleitung/formen.html#bausteine");
+    expect(guideHref("de", guideChapterForShape(shape()), guideSectionForShape(shape()))).toBe("/guide/de/shapes.html#bausteine");
     for (const change of [{ brickType: "pinHole" }, { brickHollow: false }, { brickPlay: 0.1 }, { brickScale: "mini" }, { brickStuds: "center" }, { brickLength: 6 }, { brickWidth: 1 }, { brickPlates: 1 }] as BrickFields[]) {
       const other = { ...shape(), ...change } as WorkplaneShape;
       expect(workplaneShapesEqual(shape(), other), JSON.stringify(change)).toBe(false);

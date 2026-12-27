@@ -30,7 +30,7 @@
 
 <p align="center"><em>Alt dette er laget i layerling</em></p>
 
-<p align="center"><a href="https://layerling.com/veiledning/index.html"><strong>Brukerveiledning</strong></a>, steg for steg og med bilder</p>
+<p align="center"><a href="https://layerling.com/guide/nb/index.html"><strong>Brukerveiledning</strong></a>, steg for steg og med bilder</p>
 
 ## Hvem det er for
 
@@ -63,7 +63,7 @@ Du kan også **kjøre det selv**: installer det som en app (da starter det uten 
 - **Filer inn, filer ut** – importer STL, OBJ, 3MF, STEP, SVG og DXF, og gjør et nedlastet nett om til et eksakt legeme. Eksporter STL, 3MF og OBJ med farger, STEP, SVG, DXF og en tegning i 1:1 som PDF. Lagre én omdreining av modellen din som video eller animert GIF for å vise den frem.
 - **Din måte å jobbe på** – 28 språk, millimeter eller tommer, museknapper som i sliceren eller CAD-programmet ditt, 3D-mus, nettbrett og penn, kommandosøk (Ctrl+K), egne taster og eget verktøybånd, og en enkel modus for undervisning.
 
-**[Alt layerling kan gjøre](https://layerling.com/veiledning/features.html)** – den komplette listen, med alle valg, i brukerveiledningen.
+**[Alt layerling kan gjøre](https://layerling.com/guide/nb/features.html)** – den komplette listen, med alle valg, i brukerveiledningen.
 
 > **En KI kan bygge sammen med deg.** layerling leveres med en MCP-server: Claude, Codex, Antigravity og andre KI-klienter ser den åpne
 > editoren din og bygger i den mens du ser på – legger til former, endrer mål, runder av kanter, leser scenen tilbake. Det kjører på en kopi
@@ -339,7 +339,7 @@ containeren. Den mappen tar da plassen til `store`; også den må finnes og vær
 
 ### Skoler og klasserom
 
-For klasser, verksteder og makerspaces kan valgene ovenfor kombineres til et komplett klasseromsoppsett som du hoster selv (se også [Bruke layerling i skolen og i klasserommet](https://layerling.com/veiledning/offline-and-install.html#bruke-layerling-i-skolen-og-i-klasserommet) i brukerveiledningen):
+For klasser, verksteder og makerspaces kan valgene ovenfor kombineres til et komplett klasseromsoppsett som du hoster selv (se også [Bruke layerling i skolen og i klasserommet](https://layerling.com/guide/nb/offline-and-install.html#bruke-layerling-i-skolen-og-i-klasserommet) i brukerveiledningen):
 
 - **Ryddig grensesnitt og visning i Tinkercad-stil:** Sett `LAYERLING_SIMPLE_MODE=always` (eller åpne `?mode=simple`) for en redusert verktøylinje med større knapper og ingen eksterne lenker, eller bruk `LAYERLING_EDITOR_PROFILE` ([Editorprofiler](#editorprofiler)) til å velge nøyaktige verktøy på båndet og standardverdier per klasse. I innstillingene gir **Klassisk utseende** samme rutenett, kantlinjer og lys ovenfra som Tinkercad, og **Velg før flytting** hindrer utilsiktet draing.
 - **Sentral lagring i stedet for lokale nettleserdata:** Monter `LAYERLING_SHARED_PROJECTS_DIR` og sett `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ([`docs/docker`](docs/docker/README.md)), slik at hvert design lagres som en `.lyl`-fil på skolens server eller i skyen i stedet for i de enkelte nettleserne på datarommet.

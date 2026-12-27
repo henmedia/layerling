@@ -30,7 +30,7 @@
 
 <p align="center"><em>Kaikki tämä on tehty layerlingillä</em></p>
 
-<p align="center"><a href="https://layerling.com/opas/index.html"><strong>Käyttöopas</strong></a>, vaihe vaiheelta ja kuvien kanssa</p>
+<p align="center"><a href="https://layerling.com/guide/fi/index.html"><strong>Käyttöopas</strong></a>, vaihe vaiheelta ja kuvien kanssa</p>
 
 ## Kenelle se on tarkoitettu
 
@@ -63,7 +63,7 @@ Voit myös **ajaa sitä itse**: asenna se sovellukseksi (silloin se käynnistyy 
 - **Tiedostot sisään ja ulos** – tuo STL, OBJ, 3MF, STEP, SVG ja DXF ja muuta ladattu verkkomalli tarkaksi kappaleeksi. Vie STL, 3MF ja OBJ väreineen, STEP, SVG, DXF sekä 1:1-piirustus PDF-muodossa. Tallenna mallisi yksi pyörähdys videoksi tai animoiduksi GIF-kuvaksi näytettäväksi muille.
 - **Omalla tavallasi** – 28 kieltä, millimetrit tai tuumat, hiiren painikkeet kuten viipalointi- tai CAD-ohjelmassasi, 3D-hiiri, tabletti ja kynä, komentohaku (Ctrl+K), omat näppäimet ja valintanauha sekä yksinkertainen tila opetusryhmille.
 
-**[Kaikki, mitä layerling osaa](https://layerling.com/opas/features.html)** – täydellinen luettelo kaikkine asetuksineen käyttöoppaassa.
+**[Kaikki, mitä layerling osaa](https://layerling.com/guide/fi/features.html)** – täydellinen luettelo kaikkine asetuksineen käyttöoppaassa.
 
 > **Tekoäly voi rakentaa kanssasi.** layerlingin mukana tulee MCP-palvelin: Claude, Codex, Antigravity ja muut tekoälyasiakkaat näkevät avoimen
 > editorisi ja rakentavat siinä, kun katsot vierestä – lisäävät muotoja, muuttavat mittoja, pyöristävät särmiä ja lukevat näkymän takaisin. Se toimii kopiossa,
@@ -339,7 +339,7 @@ Yksi muistettava asia julkaistaessa: jos peilaat viennin valitsimella, joka pois
 
 ### Koulut ja luokkahuoneet
 
-Koululuokissa, työpajoissa ja makerspaceissa yllä olevista asetuksista saa kokonaisen itse isännöidyn luokkahuoneympäristön (katso myös käyttöoppaan luku [layerlingin käyttö kouluissa ja oppitunneilla](https://layerling.com/opas/offline-and-install.html#layerlingin-kaeyttoe-kouluissa-ja-oppitunneilla)):
+Koululuokissa, työpajoissa ja makerspaceissa yllä olevista asetuksista saa kokonaisen itse isännöidyn luokkahuoneympäristön (katso myös käyttöoppaan luku [layerlingin käyttö kouluissa ja oppitunneilla](https://layerling.com/guide/fi/offline-and-install.html#layerlingin-kaeyttoe-kouluissa-ja-oppitunneilla)):
 
 - **Keskittyvä käyttöliittymä ja Tinkercad-tyylinen näkymä:** Aseta `LAYERLING_SIMPLE_MODE=always` (tai avaa `?mode=simple`), niin saat supistetun työkalupalkin, suuremmat painikkeet eikä ulkoisia linkkejä, tai valitse `LAYERLING_EDITOR_PROFILE` -muuttujalla ([Editoriprofiilit](#editoriprofiilit)) luokkakohtaiset valintanauhan työkalut ja oletukset. Asetuksissa **Klassinen ulkoasu** vastaa Tinkercadin ruudukkoa, särmäviivoja ja ylävaloa, ja **Valitse ennen siirtämistä** estää vahingossa tapahtuvat vedot.
 - **Keskitetty tallennus selaimen paikallisten tietojen sijaan:** Liitä `LAYERLING_SHARED_PROJECTS_DIR` ja aseta `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ([`docs/docker`](docs/docker/README.md)), niin jokainen suunnitelma tallentuu `.lyl`-tiedostona koulun tai pilven palvelimelle eikä yksittäisten luokkakoneiden selaimiin.

@@ -425,7 +425,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "welcome.videosHint": "Dihasilkan oleh pihak lain, bukan projek ini. Pautan membuka YouTube dalam tab baharu; kandungannya tidak dimuatkan sehingga anda mengkliknya.",
   "welcome.help": "Dalam editor, kumpulan Bantuan menyediakan panduan ringkas dan senarai semua pintasan papan kekunci. Di bahagian kaki halaman, “Laporan pepijat” menyimpan reka bentuk bersama maklumat yang diperlukan untuk membuat laporan di forum atau GitHub.",
   "welcome.guideLink": "Baca panduan pengguna lengkap dengan gambar",
-  "welcome.guideUrl": "/guide-ms/index.html",
+  "welcome.guideUrl": "/guide/ms/index.html",
   "guide.helpLink": "Baca penerangan ini dalam panduan pengguna",
   "guide.fullGuide": "Buka panduan pengguna penuh dengan gambar",
   "guide.videos": "Video oleh pihak lain:",

@@ -38,7 +38,7 @@ A language is three things:
    `apps/web/src/lib/guideLinks.ts`, not only once the guide is complete. Without them a question mark opens the right chapter but not the right heading.
 
    Once every chapter is translated, a language may give them names of its own, as German, Dutch and Slovenian do
-   (`03-vormen.md`): add the names to `GUIDE_CHAPTERS`. The tests in `tests/unit/guide.test.ts` check both against
+   (`03-shapes.md`): add the names to `GUIDE_CHAPTERS`. The tests in `tests/unit/guide.test.ts` check both against
    the chapters.
 5. **Check.**
 

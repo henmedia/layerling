@@ -425,7 +425,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "welcome.videosHint": "Bu proje tarafından değil, başkaları tarafından yapıldı. Bağlantılar YouTube'u yeni sekmede açar; tıklayana kadar oradan hiçbir şey yüklenmez.",
   "welcome.help": "Editörde Yardım grubunda kısa bir kılavuz ve tüm klavye kısayollarının listesi var. Alt bilgideki \"Hata raporu\", tasarımınızı forumda veya GitHub'da bir rapor için gereken her şeyle birlikte kaydeder.",
   "welcome.guideLink": "Resimli tam kılavuzu oku",
-  "welcome.guideUrl": "/kilavuz/index.html",
+  "welcome.guideUrl": "/guide/tr/index.html",
   "guide.helpLink": "Bununla ilgili kılavuzda oku",
   "guide.fullGuide": "Resimli tam kılavuzu aç",
   "guide.videos": "Başkalarının videoları:",

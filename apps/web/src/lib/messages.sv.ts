@@ -428,7 +428,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "welcome.videosHint": "Gjorda av andra, inte av det här projektet. Länkarna öppnar YouTube i en ny flik; inget laddas därifrån förrän du klickar.",
   "welcome.help": "I redigeraren innehåller gruppen Hjälp en kort guide och listan över alla kortkommandona. I sidfoten sparar ”Felrapport” din design med allt som behövs för en rapport i forumet eller på GitHub.",
   "welcome.guideLink": "Läs hela användarhandboken, med bilder",
-  "welcome.guideUrl": "/handbok/index.html",
+  "welcome.guideUrl": "/guide/sv/index.html",
   "guide.helpLink": "Läs om detta i användarhandboken",
   "guide.fullGuide": "Öppna hela användarhandboken, med bilder",
   "guide.videos": "Videor av andra:",

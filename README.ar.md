@@ -30,7 +30,7 @@
 
 <p align="center"><em>كل هذا صُنع في layerling</em></p>
 
-<p align="center"><a href="https://layerling.com/dalil/index.html"><strong>دليل الاستخدام</strong></a>، خطوة بخطوة ومع الصور</p>
+<p align="center"><a href="https://layerling.com/guide/ar/index.html"><strong>دليل الاستخدام</strong></a>، خطوة بخطوة ومع الصور</p>
 
 ## لمن هو
 
@@ -63,7 +63,7 @@
 - **ملفات تدخل وملفات تخرج** – استورد STL وOBJ و3MF وSTEP وSVG وDXF، وحوّل شبكة نزّلتها إلى جسم دقيق. صدّر STL و3MF وOBJ بالألوان، وSTEP وSVG وDXF، ورسمًا بمقياس 1:1 بصيغة PDF. واحفظ دورة كاملة لنموذجك كفيديو أو صورة GIF متحركة لتعرضها على غيرك.
 - **طريقتك في العمل** – 28 لغة، وملّيمترات أو بوصات، وأزرار فأرة مثل برنامج التقطيع لديك، وفأرة ثلاثية الأبعاد، وجهاز لوحي وقلم، وبحث عن الأوامر (Ctrl+K)، ومفاتيح وشريط أدوات من اختيارك، ووضع مبسّط للصفوف الدراسية.
 
-**[كل ما يستطيع layerling فعله](https://layerling.com/dalil/features.html)** – القائمة الكاملة بكل الخيارات، في دليل الاستخدام.
+**[كل ما يستطيع layerling فعله](https://layerling.com/guide/ar/features.html)** – القائمة الكاملة بكل الخيارات، في دليل الاستخدام.
 
 > **يمكن للذكاء الاصطناعي أن يبني معك.** يأتي layerling مع خادم MCP: يرى Claude وCodex وAntigravity وغيرها من عملاء الذكاء الاصطناعي
 > المحرر المفتوح لديك ويبنون فيه وأنت تشاهد – يضيفون أشكالًا، ويغيّرون المقاسات، وينعّمون الحواف، ويقرؤون المشهد. يعمل ذلك على نسخة
@@ -337,7 +337,7 @@ LAYERLING_SHARED_PROJECTS_DIR=/srv/layerling-projects npm run start
 
 ### المدارس والفصول الدراسية
 
-للفصول الدراسية وورش العمل ومساحات الصنّاع (makerspaces)، تجتمع الخيارات أعلاه لتكوين إعداد متكامل لفصل دراسي مستضاف ذاتيًا (انظر أيضًا [استخدام layerling في المدارس والفصول الدراسية](https://layerling.com/dalil/offline-and-install.html#using-layerling-in-schools-and-classes) في دليل الاستخدام):
+للفصول الدراسية وورش العمل ومساحات الصنّاع (makerspaces)، تجتمع الخيارات أعلاه لتكوين إعداد متكامل لفصل دراسي مستضاف ذاتيًا (انظر أيضًا [استخدام layerling في المدارس والفصول الدراسية](https://layerling.com/guide/ar/offline-and-install.html#using-layerling-in-schools-and-classes) في دليل الاستخدام):
 
 - **واجهة مركّزة وعرض بأسلوب Tinkercad:** اضبط `LAYERLING_SIMPLE_MODE=always` (أو افتح `?mode=simple`) للحصول على شريط أدوات مختصر بأزرار أكبر ودون روابط خارجية، أو استخدم `LAYERLING_EDITOR_PROFILE` ([ملفات تعريف المحرر](#ملفات-تعريف-المحرر)) لاختيار أدوات الشريط والقيم الافتراضية بدقة لكل فصل. وفي الإعدادات، يطابق **«المظهر الكلاسيكي»** شبكة Tinkercad وخطوط الحواف والإضاءة العلوية، ويمنع **«التحديد قبل التحريك»** السحب غير المقصود.
 - **تخزين مركزي بدلًا من بيانات المتصفح المحلية:** اربط `LAYERLING_SHARED_PROJECTS_DIR` واضبط `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ([`docs/docker`](docs/docker/README.md)) حتى يُحفظ كل تصميم كملف `.lyl` على خادم المدرسة أو السحابة بدلًا من متصفحات أجهزة المختبر الفردية.

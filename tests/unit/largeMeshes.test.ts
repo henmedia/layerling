@@ -55,7 +55,7 @@ describe("large meshes", () => {
     expect(en["status.largeMeshes"]).toContain("{count}");
     expect(en["status.largeMeshes"]).toMatch(/exact CAD bodies/);
     expect(guideHref("en", undefined, "largeMeshes")).toBe("/guide/files-and-saving.html#large-meshes");
-    expect(guideHref("de", undefined, "largeMeshes")).toBe("/anleitung/dateien-und-speichern.html#grosse-netze");
+    expect(guideHref("de", undefined, "largeMeshes")).toBe("/guide/de/files-and-saving.html#grosse-netze");
   });
 
   it("picks the heaviest body Simplify mesh takes for the warning's \"Simplify now\", and none when it takes none", () => {

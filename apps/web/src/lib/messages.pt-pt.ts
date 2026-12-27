@@ -425,7 +425,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "welcome.videosHint": "Criados por terceiros, sem ligação a este projeto. As ligações abrem o YouTube num novo separador; nenhum conteúdo desse site é carregado até clicares.",
   "welcome.help": "No editor, o grupo Ajuda inclui um breve guia e a lista de todos os atalhos de teclado. No rodapé, a opção «Reportar um erro» guarda o teu projeto com todos os elementos necessários para comunicar o problema no fórum ou no GitHub.",
   "welcome.guideLink": "Ler o guia do utilizador completo, com imagens",
-  "welcome.guideUrl": "/guia-pt-pt/index.html",
+  "welcome.guideUrl": "/guide/pt-pt/index.html",
   "guide.helpLink": "Ler sobre este assunto no guia do utilizador",
   "guide.fullGuide": "Abrir o guia do utilizador completo, com imagens",
   "guide.videos": "Vídeos de terceiros:",

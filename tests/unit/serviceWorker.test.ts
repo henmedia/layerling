@@ -46,17 +46,17 @@ describe("offline copy of layerling", () => {
 
   it("keeps the guide's pages for offline use but not its pictures", () => {
     const paths = precachePaths([
-      "anleitung/index.html",
-      "anleitung/formen.html",
-      "anleitung/img/editor-overview.webp",
+      "guide/de/index.html",
+      "guide/de/shapes.html",
+      "guide/de/img/editor-overview.webp",
       "guide/shapes.html",
       "guide/img/editor-overview.webp",
     ]);
-    expect(paths).toEqual(["/anleitung/formen.html", "/anleitung/index.html", "/guide/shapes.html"]);
+    expect(paths).toEqual(["/guide/de/index.html", "/guide/de/shapes.html", "/guide/shapes.html"]);
     // The page for printing the whole guide is big and opened by few.
-    expect(precachePaths(["anleitung/print-all.html", "guide/print-all.html", "handleiding/print-all.html", "guide/shapes.html"])).toEqual(["/guide/shapes.html"]);
+    expect(precachePaths(["guide/de/print-all.html", "guide/print-all.html", "guide/nl/print-all.html", "guide/shapes.html"])).toEqual(["/guide/shapes.html"]);
     // Every language's folder, not only the first three (the Arabic pictures and 16 print pages went in, 28.10.2026).
-    expect(precachePaths(["dalil/img/editor-overview.webp", "dalil/print-all.html", "zh-cn/print-all.html", "zh-cn/index.html"])).toEqual(["/zh-cn/index.html"]);
+    expect(precachePaths(["guide/ar/img/editor-overview.webp", "guide/ar/print-all.html", "guide/zh-cn/print-all.html", "guide/zh-cn/index.html"])).toEqual(["/guide/zh-cn/index.html"]);
   });
 
   /*

@@ -435,7 +435,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "welcome.videosHint": "Їх створили інші люди, не цей проєкт. Посилання відкривають YouTube у новій вкладці; доки ви не натиснете, звідти нічого не завантажується.",
   "welcome.help": "У редакторі група «Довідка» містить короткий посібник і список усіх сполучень клавіш. «Звіт про помилку» в нижньому рядку зберігає ваш проєкт з усім потрібним для повідомлення на форумі або GitHub.",
   "welcome.guideLink": "Читати повний посібник користувача із зображеннями",
-  "welcome.guideUrl": "/posibnyk/index.html",
+  "welcome.guideUrl": "/guide/uk/index.html",
   "guide.helpLink": "Прочитати про це в посібнику користувача",
   "guide.fullGuide": "Відкрити повний посібник користувача із зображеннями",
   "guide.videos": "Відео інших авторів:",

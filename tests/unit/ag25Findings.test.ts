@@ -51,7 +51,7 @@ describe("a mirrored folding handle made again (finding 5)", () => {
 
 describe("the slovenian chapter with everything at a glance (finding 13)", () => {
   it("links to the page the guide builds", () => {
-    expect(guideHref("sl", "features")).toBe("/navodila/vse-na-prvi-pogled.html");
+    expect(guideHref("sl", "features")).toBe("/guide/sl/features.html");
   });
 });
 

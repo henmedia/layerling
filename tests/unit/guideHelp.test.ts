@@ -140,10 +140,10 @@ describe("what the guide says about a name", () => {
 
   it("knows a French button by its quotation marks, which keep to the word on the page and not in the index", () => {
     const french = guidePrepare([
-      { c: "Formes", h: "Grouper des formes", u: "/guide-fr/a.html#mot", t: "Grouper, puis grouper encore : grouper réunit les formes." },
-      { c: "Formes", h: "Solides", u: "/guide-fr/a.html#bouton", t: "Cliquez sur « Grouper »." },
+      { c: "Formes", h: "Grouper des formes", u: "/guide/fr/a.html#mot", t: "Grouper, puis grouper encore : grouper réunit les formes." },
+      { c: "Formes", h: "Solides", u: "/guide/fr/a.html#bouton", t: "Cliquez sur « Grouper »." },
     ]);
-    expect(lookupHelp(french, "Grouper", "fr").best?.entry.u).toBe("/guide-fr/a.html#bouton");
+    expect(lookupHelp(french, "Grouper", "fr").best?.entry.u).toBe("/guide/fr/a.html#bouton");
   });
 
   it("answers with nothing when the guide has nothing", () => {
@@ -157,18 +157,18 @@ describe("what the guide says about a name", () => {
   });
 
   it("matches ae and ue for the umlauts of German", () => {
-    const german = guidePrepare([{ c: "Auswählen", h: "Teile ändern", u: "/anleitung/a.html#aendern", t: "Ändere die Teile über die Griffe." }]);
-    expect(lookupHelp(german, "Teile aendern", "de").best?.entry.u).toBe("/anleitung/a.html#aendern");
+    const german = guidePrepare([{ c: "Auswählen", h: "Teile ändern", u: "/guide/de/a.html#aendern", t: "Ändere die Teile über die Griffe." }]);
+    expect(lookupHelp(german, "Teile aendern", "de").best?.entry.u).toBe("/guide/de/a.html#aendern");
     // English does not do that.
     expect(lookupHelp(german, "Teile aendern", "en").best).toBeNull();
   });
 
   it("uses the quotation marks of the language", () => {
     const german = guidePrepare([
-      { c: "Körper", h: "Verbinden", u: "/anleitung/k.html#v", t: "Mit „Gruppieren“ wird aus Teilen eins." },
-      { c: "Körper", h: "Anderes", u: "/anleitung/k.html#a", t: "Gruppieren ist auch im Menü. Gruppieren, gruppieren." },
+      { c: "Körper", h: "Verbinden", u: "/guide/de/k.html#v", t: "Mit „Gruppieren“ wird aus Teilen eins." },
+      { c: "Körper", h: "Anderes", u: "/guide/de/k.html#a", t: "Gruppieren ist auch im Menü. Gruppieren, gruppieren." },
     ]);
-    expect(lookupHelp(german, "Gruppieren", "de").best?.entry.u).toBe("/anleitung/k.html#v");
+    expect(lookupHelp(german, "Gruppieren", "de").best?.entry.u).toBe("/guide/de/k.html#v");
   });
 
   it("summarises with the sentence that mentions the name", () => {
@@ -191,7 +191,7 @@ describe("the index of a language", () => {
 
   it("lives in the guide folder of the language", () => {
     expect(guideIndexUrl("en")).toBe("/guide/search-index.json");
-    expect(guideIndexUrl("de")).toBe("/anleitung/search-index.json");
+    expect(guideIndexUrl("de")).toBe("/guide/de/search-index.json");
   });
 
   it("is fetched once, and a failure is not remembered", async () => {

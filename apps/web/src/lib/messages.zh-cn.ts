@@ -433,7 +433,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "welcome.videosHint": "由他人制作，并非本项目出品。链接会在新标签页中打开 YouTube；点击之前不会从那里加载任何内容。",
   "welcome.help": "编辑器中的“帮助”组里有简明指南和所有快捷键列表。页脚的“问题报告”会保存你的设计以及论坛或 GitHub 报告所需的全部内容。",
   "welcome.guideLink": "阅读带图完整用户指南",
-  "welcome.guideUrl": "/zh-cn/index.html",
+  "welcome.guideUrl": "/guide/zh-cn/index.html",
   "guide.helpLink": "在用户指南中了解此内容",
   "guide.fullGuide": "打开带图的完整用户指南",
   "guide.videos": "他人制作的视频：",

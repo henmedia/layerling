@@ -107,14 +107,14 @@ function site(guideShapes = "<p>Shapes</p>") {
     ["/guide/index.html", "<p>Guide</p>"],
     ["/guide/shapes.html", guideShapes],
     ["/guide/search-index.json", "[1,2,3]"],
-    ["/anleitung/formen.html", "<p>Formen</p>"],
+    ["/guide/de/shapes.html", "<p>Formen</p>"],
   ]);
 }
 
 describe("the guide in the offline copy (Antigravity, round 21)", () => {
   it("tells the guide's pages and indexes from the program's files", () => {
     expect(isGuidePath("/guide/shapes.html")).toBe(true);
-    expect(isGuidePath("/anleitung/search-index.json")).toBe(true);
+    expect(isGuidePath("/guide/de/search-index.json")).toBe(true);
     expect(isGuidePath("/support.html")).toBe(false);
     expect(isGuidePath("/")).toBe(false);
     expect(isGuidePath("/_next/static/chunks/a.html")).toBe(false);
@@ -150,7 +150,7 @@ describe("the guide in the offline copy (Antigravity, round 21)", () => {
     client.setOnline(false);
     expect((await client.request("/guide/", "navigate")).body).toBe("<p>Guide</p>");
     expect((await client.request("/guide/shapes", "navigate")).body).toBe("<p>Shapes</p>");
-    expect((await client.request("/anleitung/formen.html", "navigate")).body).toBe("<p>Formen</p>");
+    expect((await client.request("/guide/de/shapes.html", "navigate")).body).toBe("<p>Formen</p>");
     expect((await client.request("/guide/search-index.json")).body).toBe("[1,2,3]");
     expect((await client.request("/editor", "navigate")).body).toBe("<app>");
   });

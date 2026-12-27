@@ -30,7 +30,7 @@
 
 <p align="center"><em>Tutto questo è stato fatto con layerling</em></p>
 
-<p align="center"><a href="https://layerling.com/it/index.html"><strong>Guida utente</strong></a>, passo dopo passo e con immagini</p>
+<p align="center"><a href="https://layerling.com/guide/it/index.html"><strong>Guida utente</strong></a>, passo dopo passo e con immagini</p>
 
 ## Per chi è
 
@@ -63,7 +63,7 @@ Puoi anche **eseguirlo per conto tuo**: installarlo come app (così si avvia sen
 - **File in entrata, file in uscita** – importa STL, OBJ, 3MF, STEP, SVG e DXF e trasforma una mesh scaricata in un corpo esatto. Esporta STL, 3MF e OBJ con i colori, STEP, SVG, DXF e un disegno in scala 1:1 in PDF. Salva un giro completo del tuo modello come video o GIF animata per mostrarlo.
 - **Il tuo modo di lavorare** – 28 lingue, millimetri o pollici, pulsanti del mouse come nel tuo slicer o programma CAD, mouse 3D, tablet e penna, ricerca dei comandi (Ctrl+K), tasti e barra degli strumenti personalizzati e una modalità semplice per le lezioni.
 
-**[Tutto ciò che layerling sa fare](https://layerling.com/it/features.html)** – l'elenco completo, con ogni opzione, nella guida utente.
+**[Tutto ciò che layerling sa fare](https://layerling.com/guide/it/features.html)** – l'elenco completo, con ogni opzione, nella guida utente.
 
 > **Un'IA può costruire insieme a te.** layerling include un server MCP: Claude, Codex, Antigravity e altri client IA vedono il tuo
 > editor aperto e vi costruiscono mentre guardi: aggiungono forme, cambiano misure, arrotondano spigoli, rileggono la scena. Funziona
@@ -339,7 +339,7 @@ Una cosa da ricordare durante il deploy: se replichi l'esportazione con un'opzio
 
 ### Scuole e aule
 
-Per classi, laboratori e makerspace, le opzioni qui sopra si combinano in un'installazione completa e autogestita per l'aula (vedi anche [Usare layerling a scuola e in classe](https://layerling.com/it/offline-and-install.html#usare-layerling-a-scuola-e-in-classe) nella guida utente):
+Per classi, laboratori e makerspace, le opzioni qui sopra si combinano in un'installazione completa e autogestita per l'aula (vedi anche [Usare layerling a scuola e in classe](https://layerling.com/guide/it/offline-and-install.html#usare-layerling-a-scuola-e-in-classe) nella guida utente):
 
 - **Interfaccia essenziale e vista in stile Tinkercad:** imposta `LAYERLING_SIMPLE_MODE=always` (o apri `?mode=simple`) per una barra ridotta con pulsanti più grandi e senza link esterni, oppure usa `LAYERLING_EDITOR_PROFILE` ([Profili dell'editor](#profili-delleditor)) per scegliere con precisione strumenti della barra e valori predefiniti per ogni classe. Nelle impostazioni, **Aspetto classico** riprende la griglia, le linee degli spigoli e l'illuminazione dall'alto di Tinkercad, e **Seleziona prima di spostare** evita trascinamenti accidentali.
 - **Archiviazione centrale invece dei dati nel browser:** monta `LAYERLING_SHARED_PROJECTS_DIR` e imposta `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ([`docs/docker`](docs/docker/README.md)), così ogni progetto viene salvato come file `.lyl` sul server della scuola o nel cloud anziché nei singoli browser del laboratorio.

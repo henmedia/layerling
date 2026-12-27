@@ -425,7 +425,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "welcome.videosHint": "Laget av andre, ikke av dette prosjektet. Lenkene åpner YouTube i en ny fane; ingenting lastes derfra før du klikker.",
   "welcome.help": "I editoren inneholder Hjelp-gruppen en kort veiledning og listen over alle hurtigtaster. I bunnteksten lagrer «Feilrapport» designet ditt med alt som trengs for en rapport i forumet eller på GitHub.",
   "welcome.guideLink": "Les hele brukerveiledningen, med bilder",
-  "welcome.guideUrl": "/veiledning/index.html",
+  "welcome.guideUrl": "/guide/nb/index.html",
   "guide.helpLink": "Les om dette i brukerveiledningen",
   "guide.fullGuide": "Åpne hele brukerveiledningen, med bilder",
   "guide.videos": "Videoer av andre:",

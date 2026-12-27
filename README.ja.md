@@ -30,7 +30,7 @@
 
 <p align="center"><em>すべて layerling で作りました</em></p>
 
-<p align="center"><a href="https://layerling.com/guide-ja/index.html"><strong>ユーザーガイド</strong></a>（画像付きで一歩ずつ解説しています）</p>
+<p align="center"><a href="https://layerling.com/guide/ja/index.html"><strong>ユーザーガイド</strong></a>（画像付きで一歩ずつ解説しています）</p>
 
 ## 誰のためのものか
 
@@ -63,7 +63,7 @@
 - **読みこみと書き出し** – STL、OBJ、3MF、STEP、SVG、DXF を読みこみ、ダウンロードしたメッシュを正確なボディに変えます。STL、3MF、OBJ は色付きで、さらに STEP、SVG、DXF、そして原寸（1:1）の図面を PDF でエクスポートできます。モデルが1回転する様子を動画やアニメーション GIF として保存し、人に見せることもできます。
 - **あなたのやり方で** – 28 の言語、ミリメートルまたはインチ、スライサーと同じマウスボタン、3D マウス、タブレットとペン、コマンド検索（Ctrl+K）、自分のキーとリボン、授業向けのかんたんモード。
 
-**[layerling でできることのすべて](https://layerling.com/guide-ja/features.html)** – すべてのオプションを載せた完全な一覧が、ユーザーガイドにあります。
+**[layerling でできることのすべて](https://layerling.com/guide/ja/features.html)** – すべてのオプションを載せた完全な一覧が、ユーザーガイドにあります。
 
 > **AI がいっしょに作ってくれます。** layerling には MCP サーバーが付属しています。Claude、Codex、Antigravity などの AI クライアントは、開いている
 > エディターを見て、あなたが見ている前でその中で作ります：シェイプを追加し、寸法を変え、エッジを丸め、シーンを読み取ります。
@@ -329,7 +329,7 @@ Node のサーバーが読むのと同じ設定 `LAYERLING_SHARED_PROJECTS_DIR` 
 
 ### 学校と教室
 
-授業やワークショップ、メイカースペースでは、ここまでのオプションを組み合わせることで、セルフホスト型の授業環境をまるごと構築できます（ユーザーガイドの[学校や授業で layerling を使う](https://layerling.com/guide-ja/offline-and-install.html#using-layerling-in-schools-and-classes)も参照してください）：
+授業やワークショップ、メイカースペースでは、ここまでのオプションを組み合わせることで、セルフホスト型の授業環境をまるごと構築できます（ユーザーガイドの[学校や授業で layerling を使う](https://layerling.com/guide/ja/offline-and-install.html#using-layerling-in-schools-and-classes)も参照してください）：
 
 - **絞られた画面と Tinkercad 風の表示：** `LAYERLING_SIMPLE_MODE=always` を設定する（または `?mode=simple` を開く）と、ボタンが大きく外部リンクのないシンプルなツールバーになります。あるいは `LAYERLING_EDITOR_PROFILE`（[エディタープロファイル](#エディタープロファイル)）を使って、クラスごとにリボンのツールや初期値を細かく選べます。設定では、**「クラシックな外観」** が Tinkercad と同じグリッド・エッジの線・上からの照明を再現し、**「移動の前に選択する」** が誤ってドラッグしてしまうのを防ぎます。
 - **ブラウザー内のローカルデータではなく一元保存：** `LAYERLING_SHARED_PROJECTS_DIR` をマウントして `LAYERLING_NEW_DESIGNS_ON_SERVER=always`（[`docs/docker`](docs/docker/README.md)）を設定すると、すべてのデザインがパソコン教室の各ブラウザーではなく、学校やクラウドのサーバー上に `.lyl` ファイルとして保存されます。

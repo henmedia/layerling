@@ -43,7 +43,7 @@ describe("messages that lead to the FAQ", () => {
       expect(target.chapter).toBe("faq");
       for (const language of ["en", "de"] as const) {
         const directory = join(root, "docs", "guide", language);
-        const file = readdirSync(directory).find((entry) => entry.endsWith(`-${GUIDE_CHAPTERS.faq[language]}.md`))!;
+        const file = readdirSync(directory).find((entry) => entry.endsWith(`-${GUIDE_CHAPTERS.faq.en}.md`))!;
         expect(headingIds(join(directory, file)), `${language} ${section}`).toContain(target[language]);
       }
     }
@@ -55,7 +55,7 @@ describe("the FAQ chapter", () => {
     for (const language of ["en", "de"] as const) {
       const directory = join(root, "docs", "guide", language);
       const files = readdirSync(directory).filter((entry) => entry.endsWith(".md"));
-      const faq = files.find((entry) => entry.endsWith(`-${GUIDE_CHAPTERS.faq[language]}.md`))!;
+      const faq = files.find((entry) => entry.endsWith(`-${GUIDE_CHAPTERS.faq.en}.md`))!;
       const body = readFileSync(join(directory, faq), "utf8");
       const links = [...body.matchAll(/\(chapter:([\w-]+)#([\w-]+)\)/g)];
       expect(links.length).toBeGreaterThan(30);

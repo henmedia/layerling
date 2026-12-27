@@ -22,7 +22,7 @@ const RENAMED_PINNED_HEADINGS: Array<{
   { language: "pt-pt", section: "newFromSelection", chapterFile: "03-shapes.md", newId: "novo-projeto-a-partir-da-selecao", oldId: "novo-desenho-a-partir-da-selecao" },
   { language: "pt-pt", section: "rotating", chapterFile: "04-select-and-arrange.md", newId: "rodar-e-definir-o-ponto-de-rotacao", oldId: "rodar-e-definir-o-pivo" },
   { language: "hu", section: "buildPlates", chapterFile: "02-view-and-workplane.md", newId: "targyasztalok", oldId: "nyomtatotalcak" },
-  { language: "sl", section: "threadInsert", chapterFile: "04-izbiranje-in-razporejanje.md", newId: "luknja-za-navojni-vlozek", oldId: "luknja-za-navojno-vlozko" },
+  { language: "sl", section: "threadInsert", chapterFile: "04-select-and-arrange.md", newId: "luknja-za-navojni-vlozek", oldId: "luknja-za-navojno-vlozko" },
   { language: "sv", section: "settingsShapes", chapterFile: "02-view-and-workplane.md", newId: "standardvaerden-foer-former", oldId: "formstandarder" },
 ];
 

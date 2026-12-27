@@ -30,7 +30,7 @@
 
 <p align="center"><em>모두 layerling에서 만들었습니다</em></p>
 
-<p align="center"><a href="https://layerling.com/guide-ko/index.html"><strong>사용자 가이드</strong></a> — 사진과 함께 단계별로 안내합니다</p>
+<p align="center"><a href="https://layerling.com/guide/ko/index.html"><strong>사용자 가이드</strong></a> — 사진과 함께 단계별로 안내합니다</p>
 
 ## 누구를 위한 도구인가
 
@@ -63,7 +63,7 @@
 - **가져오기와 내보내기** – STL, OBJ, 3MF, STEP, SVG, DXF를 가져오고, 내려받은 메시를 정밀한 바디로 바꿉니다. STL, 3MF, OBJ는 색상과 함께, 그 밖에 STEP, SVG, DXF와 1:1 도면(PDF)을 내보낼 수 있습니다. 모델이 한 바퀴 도는 모습을 동영상이나 움직이는 GIF로 저장해 보여 줄 수도 있습니다.
 - **나에게 맞는 작업 방식** – 28개 언어, 밀리미터 또는 인치, 슬라이서와 같은 마우스 버튼, 3D 마우스, 태블릿과 펜, 명령 검색(Ctrl+K), 직접 정하는 단축키와 리본, 수업용 간편 모드.
 
-**[layerling이 할 수 있는 모든 것](https://layerling.com/guide-ko/features.html)** – 모든 옵션이 담긴 전체 목록은 사용자 가이드에 있습니다.
+**[layerling이 할 수 있는 모든 것](https://layerling.com/guide/ko/features.html)** – 모든 옵션이 담긴 전체 목록은 사용자 가이드에 있습니다.
 
 > **AI가 함께 제작을 도와줄 수 있습니다.** layerling은 MCP 서버를 기본 제공합니다. Claude, Codex, Antigravity 같은 AI 클라이언트가 열려 있는
 > 에디터를 보고, 사용자가 지켜보는 동안 그 안에서 작업합니다. 도형을 추가하고, 치수를 바꾸고, 모서리를 둥글게 다듬고, 장면을 다시 읽어 옵니다.
@@ -287,7 +287,7 @@ PHP는 기본적으로 업로드 용량을 제한하므로(`upload_max_filesize`
 
 ### 학교 및 교실 환경
 
-수업, 워크숍, 메이커스페이스에서는 위에서 소개한 옵션들을 조합해 자체 호스팅 교실 환경을 완성할 수 있습니다(사용자 가이드의 [학교와 수업에서 layerling 사용하기](https://layerling.com/guide-ko/offline-and-install.html#using-layerling-in-schools-and-classes)도 함께 참고하세요):
+수업, 워크숍, 메이커스페이스에서는 위에서 소개한 옵션들을 조합해 자체 호스팅 교실 환경을 완성할 수 있습니다(사용자 가이드의 [학교와 수업에서 layerling 사용하기](https://layerling.com/guide/ko/offline-and-install.html#using-layerling-in-schools-and-classes)도 함께 참고하세요):
 
 - **집중도를 높인 인터페이스와 Tinkercad 스타일 화면:** `LAYERLING_SIMPLE_MODE=always`를 설정하면(또는 `?mode=simple` 주소로 열면) 외부 링크 없이 버튼이 커진 간소화된 도구 모음이 제공되며, `LAYERLING_EDITOR_PROFILE`([에디터 프로필](#에디터-프로필))을 사용하면 학급별로 표시할 리본 도구와 기본값을 정확히 고를 수 있습니다. 설정에서 **클래식 스타일**을 켜면 Tinkercad와 같은 그리드, 모서리 선, 상단 조명이 적용되고, **선택한 후 이동**을 켜면 실수로 개체를 끌어 옮기는 일을 막아 줍니다.
 - **개별 브라우저 데이터 대신 중앙 저장소 사용:** `LAYERLING_SHARED_PROJECTS_DIR`을 마운트하고 `LAYERLING_NEW_DESIGNS_ON_SERVER=always`([`docs/docker`](docs/docker/README.md))를 설정하면 모든 디자인이 실습실의 개별 브라우저가 아니라 학교 또는 클라우드 서버에 `.lyl` 파일로 저장됩니다.

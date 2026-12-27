@@ -445,7 +445,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "welcome.videosHint": "נוצרו על ידי אחרים, לא על ידי הפרויקט. הקישורים פותחים את YouTube בכרטיסייה חדשה; שום דבר לא נטען משם עד הלחיצה.",
   "welcome.help": "בעורך, קבוצת «עזרה» מכילה מדריך קצר ואת רשימת כל קיצורי המקשים. בכותרת התחתונה, «דיווח על באג» שומר את העיצוב עם כל מה שנדרש לדיווח בפורום או ב-GitHub.",
   "welcome.guideLink": "המדריך המלא למשתמש, עם תמונות",
-  "welcome.guideUrl": "/madrich/index.html",
+  "welcome.guideUrl": "/guide/he/index.html",
   "guide.helpLink": "הסבר על זה במדריך למשתמש",
   "guide.fullGuide": "פתיחת המדריך המלא למשתמש, עם תמונות",
   "guide.videos": "סרטונים של אחרים:",

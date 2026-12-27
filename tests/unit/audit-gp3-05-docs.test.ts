@@ -8,7 +8,7 @@ const GUIDE = join(ROOT, "docs", "guide");
 describe("audit gp3-05: third-pass guide, FAQ, and What's-new regressions", () => {
   it("documents Sector Round/Sides in both English and German chapter 03", () => {
     const en = readFileSync(join(GUIDE, "en", "03-shapes.md"), "utf8");
-    const de = readFileSync(join(GUIDE, "de", "03-formen.md"), "utf8");
+    const de = readFileSync(join(GUIDE, "de", "03-shapes.md"), "utf8");
     expect(en).toContain("{{ui:prop.sectorRound}}");
     expect(de).toContain("{{ui:prop.sectorRound}}");
     const deSectorLine = de

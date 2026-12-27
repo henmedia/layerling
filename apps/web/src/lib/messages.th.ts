@@ -425,7 +425,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "welcome.videosHint": "ทำโดยผู้อื่น ไม่ใช่โครงการนี้ ลิงก์เปิด YouTube ในแท็บใหม่ จะไม่มีอะไรโหลดจากที่นั่นจนกว่าคุณจะคลิก",
   "welcome.help": "ในตัวแก้ไข กลุ่มช่วยเหลือมีคู่มือสั้น ๆ และรายการปุ่มลัดทั้งหมด ที่ส่วนท้ายหน้า \"รายงานข้อผิดพลาด\" จะบันทึกดีไซน์ของคุณพร้อมทุกอย่างที่ต้องใช้สำหรับรายงานในฟอรัมหรือบน GitHub",
   "welcome.guideLink": "อ่านคู่มือผู้ใช้ฉบับเต็ม พร้อมภาพประกอบ",
-  "welcome.guideUrl": "/guide-th/index.html",
+  "welcome.guideUrl": "/guide/th/index.html",
   "guide.helpLink": "อ่านเรื่องนี้ในคู่มือผู้ใช้",
   "guide.fullGuide": "เปิดคู่มือผู้ใช้ฉบับเต็ม พร้อมภาพประกอบ",
   "guide.videos": "วิดีโอโดยผู้อื่น:",

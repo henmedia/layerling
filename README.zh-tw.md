@@ -30,7 +30,7 @@
 
 <p align="center"><em>這些全都是在 layerling 中製作的</em></p>
 
-<p align="center"><a href="https://layerling.com/zh-tw/index.html"><strong>使用者指南</strong></a>，一步一步說明並附有圖片</p>
+<p align="center"><a href="https://layerling.com/guide/zh-tw/index.html"><strong>使用者指南</strong></a>，一步一步說明並附有圖片</p>
 
 ## 適合誰用
 
@@ -63,7 +63,7 @@
 - **匯入與匯出** – 匯入 STL、OBJ、3MF、STEP、SVG 與 DXF，並把下載的網格轉成精確實體。匯出帶顏色的 STL、3MF 與 OBJ，以及 STEP、SVG、DXF 和 1:1 的 PDF 圖面。還可以把模型旋轉一圈儲存為影片或 GIF 動畫，方便展示。
 - **照你的方式工作** – 28 種語言，公釐或英寸，滑鼠按鍵與切片軟體一致，3D 滑鼠，平板與手寫筆，命令搜尋（Ctrl+K），自訂按鍵與功能區，以及適合課堂的簡易模式。
 
-**[layerling 的全部功能](https://layerling.com/zh-tw/features.html)** – 完整的清單和每一個選項，都在使用者指南裡。
+**[layerling 的全部功能](https://layerling.com/guide/zh-tw/features.html)** – 完整的清單和每一個選項，都在使用者指南裡。
 
 > **AI 可以陪你一起建模。** layerling 內建 MCP 伺服器。Claude、Codex、Antigravity 之類的 AI 用戶端能看到開啟的
 > 編輯器並在其中操作，你看著它完成：新增形狀、修改尺寸、倒圓角、讀回場景。它在你自行執行的副本上使用；
@@ -347,7 +347,7 @@ PHP 預設會限制上傳大小（`upload_max_filesize` 與 `post_max_size`，�
 
 ### 學校與課堂
 
-針對課堂、工作坊與自造者空間（makerspace），結合上述選項即可組成一套完整的自架教學環境（另見使用者指南中的[在學校與課堂中使用 layerling](https://layerling.com/zh-tw/offline-and-install.html#using-layerling-in-schools-and-classes)）：
+針對課堂、工作坊與自造者空間（makerspace），結合上述選項即可組成一套完整的自架教學環境（另見使用者指南中的[在學校與課堂中使用 layerling](https://layerling.com/guide/zh-tw/offline-and-install.html#using-layerling-in-schools-and-classes)）：
 
 - **精簡介面與 Tinkercad 風格檢視：** 設定 `LAYERLING_SIMPLE_MODE=always`（或開啟 `?mode=simple`）即可使用按鈕更大且無外部連結的精簡工具列，也可使用 `LAYERLING_EDITOR_PROFILE`（[編輯器設定檔](#編輯器設定檔)）依班級挑選功能區工具與預設值。在設定中，**經典外觀** 提供與 Tinkercad 一致的網格、邊線與頂部打光，而 **先選取再移動** 則能防止誤拖曳。
 - **集中儲存取代本機瀏覽器資料：** 掛載 `LAYERLING_SHARED_PROJECTS_DIR` 並設定 `LAYERLING_NEW_DESIGNS_ON_SERVER=always`（[`docs/docker`](docs/docker/README.md)），讓每個設計都以 `.lyl` 檔案儲存在學校或雲端伺服器上，而非留在電腦教室個別瀏覽器裡。

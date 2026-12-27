@@ -39,7 +39,7 @@ describe("the language registry", () => {
       expect(info.name.trim(), language).not.toBe("");
       expect(info.htmlLang, language).toMatch(/^[a-z]{2,3}(-[A-Za-z0-9]+)*$/);
       expect(info.numberLocale, language).toMatch(/^[a-z]{2,3}-[A-Z]{2}$/);
-      expect(info.guideDir, language).toMatch(/^[a-z-]+$/);
+      expect(info.guideDir, language).toMatch(/^guide(\/[a-z-]+)?$/);
       expect(info.communityUrl, language).toMatch(/^https:\/\//);
       expect(info.quotes, language).toHaveLength(2);
     }

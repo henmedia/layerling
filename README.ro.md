@@ -30,7 +30,7 @@
 
 <p align="center"><em>Toate acestea au fost făcute în layerling</em></p>
 
-<p align="center"><a href="https://layerling.com/ghid/index.html"><strong>Ghidul utilizatorului</strong></a>, pas cu pas și cu imagini</p>
+<p align="center"><a href="https://layerling.com/guide/ro/index.html"><strong>Ghidul utilizatorului</strong></a>, pas cu pas și cu imagini</p>
 
 ## Pentru cine este
 
@@ -63,7 +63,7 @@ Poți și să **îl rulezi tu**: instalează-l ca aplicație (atunci pornește f
 - **Fișiere la intrare și la ieșire** – importă STL, OBJ, 3MF, STEP, SVG și DXF și transformă o plasă descărcată într-un corp exact. Exportă STL, 3MF și OBJ cu culori, STEP, SVG, DXF și un desen la scara 1:1 ca PDF. Salvează o rotire completă a modelului ca video sau GIF animat, ca să-l arăți și altora.
 - **Felul tău de lucru** – 28 de limbi, milimetri sau inci, butoanele mouse-ului ca în slicerul sau programul tău CAD, mouse 3D, tabletă și creion, căutare de comenzi (Ctrl+K), taste și panglică proprii și un mod simplu pentru clasă.
 
-**[Tot ce poate face layerling](https://layerling.com/ghid/features.html)** – lista completă, cu toate opțiunile, în ghidul utilizatorului.
+**[Tot ce poate face layerling](https://layerling.com/guide/ro/features.html)** – lista completă, cu toate opțiunile, în ghidul utilizatorului.
 
 > **Un AI poate construi împreună cu tine.** layerling vine cu un server MCP: Claude, Codex, Antigravity și alți clienți AI văd editorul
 > tău deschis și construiesc în el în timp ce te uiți – adaugă forme, schimbă cote, rotunjesc muchii, citesc scena. Funcționează pe o copie
@@ -339,7 +339,7 @@ Un lucru de reținut la publicare: dacă oglindești exportul cu o opțiune care
 
 ### Școli și săli de clasă
 
-Pentru clase, ateliere și makerspace-uri, opțiunile de mai sus se combină într-o configurație completă, găzduită de voi, pentru clasă (vezi și [Folosirea layerling în școli și la clasă](https://layerling.com/ghid/offline-and-install.html#folosirea-layerling-in-scoli-si-la-clasa) în ghidul utilizatorului):
+Pentru clase, ateliere și makerspace-uri, opțiunile de mai sus se combină într-o configurație completă, găzduită de voi, pentru clasă (vezi și [Folosirea layerling în școli și la clasă](https://layerling.com/guide/ro/offline-and-install.html#folosirea-layerling-in-scoli-si-la-clasa) în ghidul utilizatorului):
 
 - **Interfață concentrată și vedere în stil Tinkercad:** setează `LAYERLING_SIMPLE_MODE=always` (sau deschide `?mode=simple`) pentru o bară de instrumente redusă, cu butoane mai mari și fără linkuri externe, ori folosește `LAYERLING_EDITOR_PROFILE` ([Profiluri de editor](#profiluri-de-editor)) ca să alegi exact uneltele din panglică și valorile implicite pentru fiecare clasă. În setări, **Aspect clasic** reproduce grila, liniile muchiilor și lumina de sus din Tinkercad, iar **Selectează înainte de mutare** împiedică tragerile accidentale.
 - **Stocare centrală în loc de date locale în browser:** montează `LAYERLING_SHARED_PROJECTS_DIR` și setează `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ([`docs/docker`](docs/docker/README.md)), astfel încât fiecare proiect să fie salvat ca fișier `.lyl` pe serverul școlii sau din cloud, nu în browserele individuale din laborator.

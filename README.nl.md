@@ -30,7 +30,7 @@
 
 <p align="center"><em>Dit is allemaal in layerling gemaakt</em></p>
 
-<p align="center"><a href="https://layerling.com/handleiding/index.html"><strong>Handleiding</strong></a>, stap voor stap en met afbeeldingen</p>
+<p align="center"><a href="https://layerling.com/guide/nl/index.html"><strong>Handleiding</strong></a>, stap voor stap en met afbeeldingen</p>
 
 ## Voor wie is het
 
@@ -63,7 +63,7 @@ Je kunt het ook **zelf draaien**: installeer het als app (dan start het ook zond
 - **Bestanden erin, bestanden eruit** – importeer STL, OBJ, 3MF, STEP, SVG en DXF en maak van een gedownload mesh een exact lichaam. Exporteer STL, 3MF en OBJ met kleuren, STEP, SVG, DXF en een tekening op ware grootte (1:1) als PDF. Bewaar één omwenteling van je model als video of bewegende GIF om het te laten zien.
 - **Werk op jouw manier** – 28 talen, millimeters of inches, muisknoppen zoals in je slicer, 3D-muis, tablet en pen, opdrachten zoeken (Ctrl+K), eigen toetsen en een eigen lint, en een eenvoudige modus voor in de klas.
 
-**[Alles wat layerling kan](https://layerling.com/handleiding/alles-in-een-oogopslag.html)** – de volledige lijst, met elke optie, in de handleiding.
+**[Alles wat layerling kan](https://layerling.com/guide/nl/features.html)** – de volledige lijst, met elke optie, in de handleiding.
 
 > **Een AI kan met je meebouwen.** layerling heeft een MCP-server aan boord: Claude, Codex, Antigravity en andere AI-clients zien je open
 > editor en bouwen erin terwijl jij meekijkt – vormen toevoegen, maten aanpassen, randen afronden, de scène uitlezen. Dit draait op een kopie
@@ -326,7 +326,7 @@ Eén ding om te onthouden bij het uitrollen: spiegel je de export met een optie 
 
 ### Scholen en klaslokalen
 
-Voor lessen, workshops en makerspaces vormen de opties hierboven samen een complete, zelf gehoste omgeving voor in de klas (zie ook [layerling gebruiken op school en in de klas](https://layerling.com/handleiding/offline-en-installeren.html#using-layerling-in-schools-and-classes) in de handleiding):
+Voor lessen, workshops en makerspaces vormen de opties hierboven samen een complete, zelf gehoste omgeving voor in de klas (zie ook [layerling gebruiken op school en in de klas](https://layerling.com/guide/nl/offline-and-install.html#using-layerling-in-schools-and-classes) in de handleiding):
 
 - **Overzichtelijke interface en weergave in Tinkercad-stijl:** Stel `LAYERLING_SIMPLE_MODE=always` in (of open `?mode=simple`) voor een beperktere werkbalk met grotere knoppen en zonder externe links, of gebruik `LAYERLING_EDITOR_PROFILE` ([Editorprofielen](#editorprofielen)) om per klas precies de gewenste gereedschappen in het lint en standaardwaarden te kiezen. In de instellingen zorgt **Klassieke weergave** voor hetzelfde raster, dezelfde randlijnen en hetzelfde bovenlicht als in Tinkercad, en voorkomt **Eerst selecteren, dan verplaatsen** onbedoeld verslepen.
 - **Centrale opslag in plaats van lokale browsergegevens:** Koppel `LAYERLING_SHARED_PROJECTS_DIR` en stel `LAYERLING_NEW_DESIGNS_ON_SERVER=always` in ([`docs/docker`](docs/docker/README.md)), zodat elk ontwerp als `.lyl`-bestand op de school- of cloudserver wordt opgeslagen in plaats van in de afzonderlijke browsers in het computerlokaal.

@@ -107,7 +107,7 @@ describe("service worker update under full quota (audit gp10-03)", () => {
     const v1Files = new Map<string, string>([
       ["/", "<html>v1</html>"],
       ["/_next/static/chunks/app-v1.js", "v1-app"],
-      ["/en/index.html", "<h1>guide v1</h1>"],
+      ["/guide/index.html", "<h1>guide v1</h1>"],
     ]);
     const harness = createQuotaSwHarness(v1Files);
     await harness.runInstall("v1", true);
@@ -121,8 +121,8 @@ describe("service worker update under full quota (audit gp10-03)", () => {
     const v2Files = new Map<string, string>([
       ["/", "<html>v2</html>"],
       ["/_next/static/chunks/app-v2.js", "v2-app"],
-      ["/en/index.html", "<h1>guide v2</h1>"],
-      ["/en/shapes.html", "<h1>shapes v2</h1>"],
+      ["/guide/index.html", "<h1>guide v2</h1>"],
+      ["/guide/shapes.html", "<h1>shapes v2</h1>"],
     ]);
     // Pre-existing entries: layerling-v1 (2) + layerling-guide (1) + layerling-meta (1) = 4.
     // Cap at 7 so layerling-v2 (2) + 1 guide page fit, and the 2nd guide page hits QuotaExceededError.
@@ -141,7 +141,7 @@ describe("service worker update under full quota (audit gp10-03)", () => {
 
   it("writes nothing more after the clean-up, however many files were still to come", async () => {
     const files = new Map<string, string>([["/", "<html>v2</html>"]]);
-    for (let page = 0; page < 60; page += 1) files.set(`/en/page-${page}.html`, `<h1>${page}</h1>`);
+    for (let page = 0; page < 60; page += 1) files.set(`/guide/page-${page}.html`, `<h1>${page}</h1>`);
     const harness = createQuotaSwHarness(files);
     harness.setMaxTotalEntries(20);
     await expect(harness.runInstall("v2", false)).rejects.toThrow(/quota/i);
@@ -154,7 +154,7 @@ describe("service worker update under full quota (audit gp10-03)", () => {
     const files = new Map<string, string>([
       ["/", "<html>v1</html>"],
       ["/_next/static/chunks/app-v1.js", "v1-app"],
-      ["/en/index.html", "<h1>guide v1</h1>"],
+      ["/guide/index.html", "<h1>guide v1</h1>"],
     ]);
     const harness = createQuotaSwHarness(files);
     await harness.runInstall("v1", true);

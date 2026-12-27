@@ -87,7 +87,7 @@ describe("audit gp19-18: decimal commas in comma-decimal messages and guides", (
     expect(tr07).toContain("75,5°");
     const ro02 = readFileSync(resolve(GUIDE_ROOT, "ro/02-view-and-workplane.md"), "utf8");
     expect(ro02).toContain("2,54 mm");
-    const nl07 = readFileSync(resolve(GUIDE_ROOT, "nl/07-schetsen.md"), "utf8");
+    const nl07 = readFileSync(resolve(GUIDE_ROOT, "nl/07-sketches.md"), "utf8");
     expect(nl07).toContain("75,5°");
     expect(nl07).toContain("0,2 mm");
     const pt07 = readFileSync(resolve(GUIDE_ROOT, "pt-pt/07-sketches.md"), "utf8");

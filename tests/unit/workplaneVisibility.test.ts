@@ -126,7 +126,7 @@ describe("workplane visibility labels and guide", () => {
   it("describes the button in the view bar section of both guides", () => {
     const chapters = {
       "docs/guide/en/02-view-and-workplane.md": "### The view bar",
-      "docs/guide/de/02-ansicht-und-arbeitsebene.md": "### Die Ansichtsleiste",
+      "docs/guide/de/02-view-and-workplane.md": "### Die Ansichtsleiste",
     };
     for (const [chapter, heading] of Object.entries(chapters)) {
       const text = read(chapter);

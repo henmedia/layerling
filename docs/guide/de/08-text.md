@@ -28,7 +28,7 @@ Ein Text ist zunächst ein einzelner Körper. Willst du die Buchstaben einzeln b
 
 **Mehrere Zeilen:** Ein Text hat eine Zeile. Für ein Schild oder eine Tafel mit mehreren Zeilen öffnest du unter den Einstellungen die Karte {{ui:textBlock.title}}: Gib die Zeilen unter {{ui:textBlock.lines}} ein, wähle {{ui:textBlock.align}} ({{ui:textBlock.align.left}}, {{ui:textBlock.align.center}} oder {{ui:textBlock.align.right}}), {{ui:textBlock.gap}} und {{ui:textBlock.step}} - bei 80 % ist jede Zeile ein Fünftel kleiner als die darüber. Der Knopf macht jede Zeile zu einem eigenen Text unter der darüber, in Schrift, Höhe und Füllung dieses Textes; die erste nimmt den Platz dieses Textes ein. Danach kann jede Zeile eine eigene Größe, Schrift oder Farbe bekommen.
 
-Auch die Kanten einer Schrift lassen sich fasen oder verrunden, gerade oder gebogen, siehe [Kanten brechen und Körper aushöhlen](chapter:kanten-und-aushoehlen). Nimm dafür kleine Maße wie 0,2 bis 0,5 mm, denn die Striche der Buchstaben sind schmal.
+Auch die Kanten einer Schrift lassen sich fasen oder verrunden, gerade oder gebogen, siehe [Kanten brechen und Körper aushöhlen](chapter:edges-and-hollowing). Nimm dafür kleine Maße wie 0,2 bis 0,5 mm, denn die Striche der Buchstaben sind schmal.
 
 ## Eigene Schriften
 
@@ -83,7 +83,7 @@ Daraus folgt:
 - **Erhaben:** Setze den Text auf die Fläche und gruppiere ihn mit dem Körper. Er wächst als Relief heraus.
 - **Vertieft:** Schalte den Text auf {{ui:inspector.hole}}, lasse ihn ein Stück in die Fläche ragen und gruppiere ihn mit dem Körper. Die Buchstaben sind dann eingraviert.
 
-Für Beschriftungen auf einer Seitenfläche legst du vorher die Arbeitsebene auf diese Fläche, siehe [Ansicht und Arbeitsebene](chapter:ansicht-und-arbeitsebene).
+Für Beschriftungen auf einer Seitenfläche legst du vorher die Arbeitsebene auf diese Fläche, siehe [Ansicht und Arbeitsebene](chapter:view-and-workplane).
 
 ## Schablonen: Stege für die Mitte von Buchstaben
 
@@ -96,7 +96,7 @@ Durch eine Platte geschnitten, verlieren Buchstaben wie O, A und B ihre Mitte: S
 3. Stelle {{ui:stencilBridges.width}} und {{ui:stencilBridges.count}} ein. {{ui:stencilBridges.height}} beginnt bei der Dicke der Platte; niedrigere Stege sitzen bündig unten, in der Mitte oder bündig oben, wie es {{ui:stencilBridges.position}} sagt. Bei einer Sprühschablone lassen Stege oben darunter Platz für die Farbe.
 4. {{ui:stencilBridges.apply}} gruppiert die Stege mit der Platte.
 
-Jeder Steg ist ein gewöhnlicher Quader: Öffne die Gruppe, um einen zu verschieben, zu löschen oder einen eigenen dazuzulegen. Änderst du den Text später, wähle die Gruppe und klicke noch einmal auf {{ui:stencilBridges.title}}; neue Stege treten an die Stelle der alten. Ein Text, der nur eingraviert ist und nicht durchgeht, bekommt keine Stege, denn dort fällt nichts heraus. Für einen Laser oder Plotter setzen der DXF- und der SVG-Export dieselben Stege, siehe [Dateien, Speichern und Weitergeben](chapter:dateien-und-speichern).
+Jeder Steg ist ein gewöhnlicher Quader: Öffne die Gruppe, um einen zu verschieben, zu löschen oder einen eigenen dazuzulegen. Änderst du den Text später, wähle die Gruppe und klicke noch einmal auf {{ui:stencilBridges.title}}; neue Stege treten an die Stelle der alten. Ein Text, der nur eingraviert ist und nicht durchgeht, bekommt keine Stege, denn dort fällt nichts heraus. Für einen Laser oder Plotter setzen der DXF- und der SVG-Export dieselben Stege, siehe [Dateien, Speichern und Weitergeben](chapter:files-and-saving).
 
 ## Kontur, Silhouette und breiter
 
@@ -142,7 +142,7 @@ Alle Einstellungen des Schilds stehen in der Karte {{ui:nameTag.title}}, ganz ob
 
 ![Ein umgedrehtes Namensschild: Der Kanal für das Kabel läuft über die ganze Länge der Unterseite; der Schalter Kabelkanal und der Durchmesser des Kabels stehen rechts in der Karte.](shot:name-tag-cable)
 
-Jede Änderung siehst du sofort. Das Schild ist ein Bündel: Es bewegt sich als Ganzes, und jede Schicht bleibt ein eigener Körper in eigener Farbe, so wie der Slicer sie für den Mehrfarbdruck braucht. Um die Kanten einer Schicht abzurunden oder abzuschrägen, klicke auf {{ui:group.editBundle}} und wähle die Schicht, siehe [Kanten brechen und Körper aushöhlen](chapter:kanten-und-aushoehlen).
+Jede Änderung siehst du sofort. Das Schild ist ein Bündel: Es bewegt sich als Ganzes, und jede Schicht bleibt ein eigener Körper in eigener Farbe, so wie der Slicer sie für den Mehrfarbdruck braucht. Um die Kanten einer Schicht abzurunden oder abzuschrägen, klicke auf {{ui:group.editBundle}} und wähle die Schicht, siehe [Kanten brechen und Körper aushöhlen](chapter:edges-and-hollowing).
 
 ### Viele Namensschilder auf einmal
 

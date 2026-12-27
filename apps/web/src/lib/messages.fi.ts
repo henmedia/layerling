@@ -425,7 +425,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "welcome.videosHint": "Muiden tekemiä, ei tämän projektin. Linkit avaavat YouTuben uudessa välilehdessä; sieltä ei ladata mitään ennen kuin napsautat.",
   "welcome.help": "Editorissa Ohje-ryhmä sisältää lyhyen oppaan sekä luettelon kaikista pikanäppäimistä. Alatunnisteen ”Virheraportti” tallentaa suunnitelmasi ja kaiken tarvittavan foorumilla tai GitHubissa tehtävää ilmoitusta varten.",
   "welcome.guideLink": "Lue koko käyttöopas kuvineen",
-  "welcome.guideUrl": "/opas/index.html",
+  "welcome.guideUrl": "/guide/fi/index.html",
   "guide.helpLink": "Lue tästä käyttöoppaasta",
   "guide.fullGuide": "Avaa koko käyttöopas kuvineen",
   "guide.videos": "Muiden tekemiä videoita:",

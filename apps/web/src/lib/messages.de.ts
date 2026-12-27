@@ -432,7 +432,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "welcome.videosHint": "Von anderen gemacht, nicht von diesem Projekt. Die Links öffnen YouTube in einem neuen Tab; von dort wird erst etwas geladen, wenn du klickst.",
   "welcome.help": "Im Editor findest du im Bereich Hilfe eine Kurzanleitung und die Übersicht aller Tastenkürzel. Unten in der Fußzeile speichert „Fehlerbericht“ deinen Entwurf samt den nötigen Angaben für eine Meldung im Forum oder bei GitHub.",
   "welcome.guideLink": "Die ausführliche Anleitung mit Bildern lesen",
-  "welcome.guideUrl": "/anleitung/index.html",
+  "welcome.guideUrl": "/guide/de/index.html",
   "guide.helpLink": "Dazu in der Anleitung nachlesen",
   "guide.fullGuide": "Zur ausführlichen Anleitung mit Bildern",
   "guide.videos": "Videos von anderen:",

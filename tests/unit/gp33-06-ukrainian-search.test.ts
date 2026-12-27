@@ -53,7 +53,7 @@ describe("gp33-06: Ukrainian words with an apostrophe are found however they are
 
   it("in the guide, letter for letter so the marks stay in place", () => {
     const text = "Список об’єктів показує кожну зв’язку. Ґратка лежить на ґрунті.";
-    const prepared = guidePrepare([{ c: "Вибір", h: "Список об’єктів", u: "/posibnyk/x.html#a", t: text }]);
+    const prepared = guidePrepare([{ c: "Вибір", h: "Список об’єктів", u: "/guide/uk/x.html#a", t: text }]);
     expect(guideFold(text)).toHaveLength(text.length);
     for (const sign of APOSTROPHES) {
       expect(guideSearch(prepared, `об${sign}єктів`), sign).toHaveLength(1);

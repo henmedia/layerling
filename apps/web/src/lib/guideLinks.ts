@@ -3,32 +3,32 @@ import type { ShapeKind } from "@/types/layerling";
 
 /**
  * The chapters of the user guide (docs/guide) by what they are about, with the
- * file name each language gave them. The pages are static files next to the
+ * file name, which is the English one in every language. The pages are static files next to the
  * program, so a link is a plain path. A test compares this table with the
  * chapters on disk - a chapter renamed there without a change here would leave
  * every question mark pointing nowhere.
  */
 export const GUIDE_CHAPTERS = {
-  start: { de: "erste-schritte", en: "getting-started", nl: "aan-de-slag", ru: "getting-started", cs: "getting-started", sl: "prvi-koraki", hu: "getting-started", es: "getting-started", uk: "getting-started" },
-  view: { de: "ansicht-und-arbeitsebene", en: "view-and-workplane", nl: "weergave-en-werkvlak", ru: "view-and-workplane", cs: "view-and-workplane", sl: "pogled-in-delovna-ravnina", hu: "view-and-workplane", es: "view-and-workplane", uk: "view-and-workplane" },
-  shapes: { de: "formen", en: "shapes", nl: "vormen", ru: "shapes", cs: "shapes", sl: "oblike", hu: "shapes", es: "shapes", uk: "shapes" },
-  select: { de: "auswaehlen-und-anordnen", en: "select-and-arrange", nl: "selecteren-en-schikken", ru: "select-and-arrange", cs: "select-and-arrange", sl: "izbiranje-in-razporejanje", hu: "select-and-arrange", es: "select-and-arrange", uk: "select-and-arrange" },
-  solids: { de: "koerper-und-aussparungen", en: "solids-and-holes", nl: "lichamen-en-gaten", ru: "solids-and-holes", cs: "solids-and-holes", sl: "telesa-in-luknje", hu: "solids-and-holes", es: "solids-and-holes", uk: "solids-and-holes" },
-  edges: { de: "kanten-und-aushoehlen", en: "edges-and-hollowing", nl: "randen-en-uithollen", ru: "edges-and-hollowing", cs: "edges-and-hollowing", sl: "robovi-in-izdolbljenje", hu: "edges-and-hollowing", es: "edges-and-hollowing", uk: "edges-and-hollowing" },
-  sketches: { de: "skizzen", en: "sketches", nl: "schetsen", ru: "sketches", cs: "sketches", sl: "skice", hu: "sketches", es: "sketches", uk: "sketches" },
-  text: { de: "text", en: "text", nl: "tekst", ru: "text", cs: "text", sl: "besedilo", hu: "text", es: "text", uk: "text" },
-  threads: { de: "gewinde-und-mechanik", en: "threads-and-mechanics", nl: "schroefdraad-en-mechanica", ru: "threads-and-mechanics", cs: "threads-and-mechanics", sl: "navoji-in-mehanika", hu: "threads-and-mechanics", es: "threads-and-mechanics", uk: "threads-and-mechanics" },
-  measuring: { de: "messen-und-notizen", en: "measuring-and-notes", nl: "meten-en-notities", ru: "measuring-and-notes", cs: "measuring-and-notes", sl: "merjenje-in-opombe", hu: "measuring-and-notes", es: "measuring-and-notes", uk: "measuring-and-notes" },
-  printing: { de: "drucken", en: "printing", nl: "printen", ru: "printing", cs: "printing", sl: "tiskanje", hu: "printing", es: "printing", uk: "printing" },
-  files: { de: "dateien-und-speichern", en: "files-and-saving", nl: "bestanden-en-opslaan", ru: "files-and-saving", cs: "files-and-saving", sl: "datoteke-in-shranjevanje", hu: "files-and-saving", es: "files-and-saving", uk: "files-and-saving" },
-  shortcuts: { de: "tastenkuerzel", en: "shortcuts", nl: "sneltoetsen", ru: "shortcuts", cs: "shortcuts", sl: "bliznjice", hu: "shortcuts", es: "shortcuts", uk: "shortcuts" },
-  ai: { de: "ki-mit-mcp", en: "ai-with-mcp", nl: "ai-met-mcp", ru: "ai-with-mcp", cs: "ai-with-mcp", sl: "ai-z-mcp", hu: "ai-with-mcp", es: "ai-with-mcp", uk: "ai-with-mcp" },
-  tablet: { de: "tablet-und-touch", en: "tablet-and-touch", nl: "tablet-en-touch", ru: "tablet-and-touch", cs: "tablet-and-touch", sl: "tablica-in-dotik", hu: "tablet-and-touch", es: "tablet-and-touch", uk: "tablet-and-touch" },
-  offline: { de: "offline-und-installieren", en: "offline-and-install", nl: "offline-en-installeren", ru: "offline-and-install", cs: "offline-and-install", sl: "offline-in-namestitev", hu: "offline-and-install", es: "offline-and-install", uk: "offline-and-install" },
+  start: { en: "getting-started", ru: "getting-started", cs: "getting-started", hu: "getting-started", es: "getting-started", uk: "getting-started" },
+  view: { en: "view-and-workplane", ru: "view-and-workplane", cs: "view-and-workplane", hu: "view-and-workplane", es: "view-and-workplane", uk: "view-and-workplane" },
+  shapes: { en: "shapes", ru: "shapes", cs: "shapes", hu: "shapes", es: "shapes", uk: "shapes" },
+  select: { en: "select-and-arrange", ru: "select-and-arrange", cs: "select-and-arrange", hu: "select-and-arrange", es: "select-and-arrange", uk: "select-and-arrange" },
+  solids: { en: "solids-and-holes", ru: "solids-and-holes", cs: "solids-and-holes", hu: "solids-and-holes", es: "solids-and-holes", uk: "solids-and-holes" },
+  edges: { en: "edges-and-hollowing", ru: "edges-and-hollowing", cs: "edges-and-hollowing", hu: "edges-and-hollowing", es: "edges-and-hollowing", uk: "edges-and-hollowing" },
+  sketches: { en: "sketches", ru: "sketches", cs: "sketches", hu: "sketches", es: "sketches", uk: "sketches" },
+  text: { en: "text", ru: "text", cs: "text", hu: "text", es: "text", uk: "text" },
+  threads: { en: "threads-and-mechanics", ru: "threads-and-mechanics", cs: "threads-and-mechanics", hu: "threads-and-mechanics", es: "threads-and-mechanics", uk: "threads-and-mechanics" },
+  measuring: { en: "measuring-and-notes", ru: "measuring-and-notes", cs: "measuring-and-notes", hu: "measuring-and-notes", es: "measuring-and-notes", uk: "measuring-and-notes" },
+  printing: { en: "printing", ru: "printing", cs: "printing", hu: "printing", es: "printing", uk: "printing" },
+  files: { en: "files-and-saving", ru: "files-and-saving", cs: "files-and-saving", hu: "files-and-saving", es: "files-and-saving", uk: "files-and-saving" },
+  shortcuts: { en: "shortcuts", ru: "shortcuts", cs: "shortcuts", hu: "shortcuts", es: "shortcuts", uk: "shortcuts" },
+  ai: { en: "ai-with-mcp", ru: "ai-with-mcp", cs: "ai-with-mcp", hu: "ai-with-mcp", es: "ai-with-mcp", uk: "ai-with-mcp" },
+  tablet: { en: "tablet-and-touch", ru: "tablet-and-touch", cs: "tablet-and-touch", hu: "tablet-and-touch", es: "tablet-and-touch", uk: "tablet-and-touch" },
+  offline: { en: "offline-and-install", ru: "offline-and-install", cs: "offline-and-install", hu: "offline-and-install", es: "offline-and-install", uk: "offline-and-install" },
   // Frequent questions, each answered in a few sentences with the way into the chapters.
-  faq: { de: "haeufige-fragen", en: "faq", cs: "faq", es: "faq", hu: "faq", nl: "veelgestelde-vragen", ru: "faq", sl: "pogosta-vprasanja", uk: "faq" },
+  faq: { en: "faq", cs: "faq", es: "faq", hu: "faq", ru: "faq", uk: "faq" },
   // Everything layerling can do in one list; the start page and the README link to it.
-  features: { de: "alles-auf-einen-blick", en: "features", nl: "alles-in-een-oogopslag", ru: "features", cs: "features", sl: "vse-na-prvi-pogled", uk: "features" },
+  features: { en: "features", ru: "features", cs: "features", uk: "features" },
 } as const satisfies Record<string, { en: string } & Partial<Record<Language, string>>>;
 
 export type GuideChapter = keyof typeof GUIDE_CHAPTERS;

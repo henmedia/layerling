@@ -431,7 +431,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "welcome.videosHint": "Mások készítették, nem ez a projekt. A linkek új lapon nyitják meg a YouTube-ot; kattintásig onnan semmi sem töltődik be.",
   "welcome.help": "A szerkesztőben a Súgó csoportban van egy rövid útmutató és az összes billentyűparancs listája. A láblécben a „Hibajelentés” elmenti a tervedet mindazzal, ami egy fórumos vagy GitHubos bejelentéshez kell.",
   "welcome.guideLink": "A teljes, képes útmutató elolvasása",
-  "welcome.guideUrl": "/utmutato/index.html",
+  "welcome.guideUrl": "/guide/hu/index.html",
   "guide.helpLink": "Erről bővebben az útmutatóban",
   "guide.fullGuide": "A teljes, képes útmutató megnyitása",
   "guide.videos": "Mások videói:",

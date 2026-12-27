@@ -451,7 +451,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "welcome.videosHint": "من صنع آخرين، وليست من هذا المشروع. الروابط تفتح YouTube في تبويب جديد؛ ولا يُحمَّل أي شيء من هناك حتى تنقر.",
   "welcome.help": "في المحرر، تحتوي مجموعة المساعدة على دليل قصير وقائمة بجميع اختصارات لوحة المفاتيح. في التذييل، \"تقرير عن خطأ\" يحفظ تصميمك مع كل ما يلزم لتقرير في المنتدى أو على GitHub.",
   "welcome.guideLink": "اقرأ دليل المستخدم الكامل مع الصور",
-  "welcome.guideUrl": "/dalil/index.html",
+  "welcome.guideUrl": "/guide/ar/index.html",
   "guide.helpLink": "اقرأ عن هذا في دليل المستخدم",
   "guide.fullGuide": "افتح دليل المستخدم الكامل مع الصور",
   "guide.videos": "فيديوهات من صنع آخرين:",

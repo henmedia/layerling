@@ -1266,13 +1266,18 @@ export async function buildGuide({ log = console.log } = {}) {
     await Promise.all(englishWebps.map(async (file) => [file.slice(0, -5), webpSize(await readFile(join(englishImageDir, file)))])),
   );
 
+  // Every language sits in a folder under guide/ (English in guide/ itself), so the whole tree goes at once,
+  // before any of it is written. The folders the languages had in the top folder until 1.216 go too: a checkout
+  // that was built before would otherwise still export them.
+  const oldAddresses = JSON.parse(await readFile(join(root, "apps", "web", "src", "lib", "guideOldAddresses.json"), "utf8"));
+  await Promise.all(["guide", ...Object.keys(oldAddresses.folders)].map((folder) => rm(join(publicDirectory, folder), { recursive: true, force: true })));
+
   for (const [language, strings] of Object.entries(GUIDE_LANGUAGES)) {
     const chapters = effective[language];
     const messages = await loadMessages(language);
     const shortcutsHtml = renderShortcuts(shortcutGroups, messages, language);
     const footer = renderFooter({ language, messages, environment, version });
     const outputRoot = join(publicDirectory, strings.dir);
-    await rm(outputRoot, { recursive: true, force: true });
     await mkdir(join(outputRoot, "img"), { recursive: true });
 
     // The pictures are shared: a language copies only the ones it has of its own,

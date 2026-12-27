@@ -30,7 +30,7 @@
 
 <p align="center"><em>Bunların hepsi layerling'de yapıldı</em></p>
 
-<p align="center"><a href="https://layerling.com/kilavuz/index.html"><strong>Kullanım kılavuzu</strong></a>, adım adım ve resimlerle</p>
+<p align="center"><a href="https://layerling.com/guide/tr/index.html"><strong>Kullanım kılavuzu</strong></a>, adım adım ve resimlerle</p>
 
 ## Kimler İçin
 
@@ -63,7 +63,7 @@ Ayrıca **kendiniz çalıştırabilirsiniz**: uygulama olarak kurun (o zaman int
 - **Dosya alın, dosya verin**: STL, OBJ, 3MF, STEP, SVG ve DXF içe aktarın ve indirdiğiniz bir ağı kesin bir gövdeye dönüştürün. Renkli STL, 3MF ve OBJ, STEP, SVG, DXF ve PDF olarak 1:1 teknik çizim dışa aktarın. Modelinizin bir tur dönüşünü göstermek için video veya hareketli GIF olarak kaydedin.
 - **Kendi çalışma biçiminiz**: 28 dil, milimetre veya inç, dilimleyiciniz veya CAD programınız gibi fare tuşları, 3D fare, tablet ve kalem, komut arama (Ctrl+K), kendi kısayollarınız ve şeridiniz, sınıflar için basit bir mod.
 
-**[layerling'in yapabildiği her şey](https://layerling.com/kilavuz/features.html)**: tüm seçenekleriyle eksiksiz liste, kullanım kılavuzunda.
+**[layerling'in yapabildiği her şey](https://layerling.com/guide/tr/features.html)**: tüm seçenekleriyle eksiksiz liste, kullanım kılavuzunda.
 
 > **Bir yapay zekâ sizinle birlikte inşa edebilir.** layerling bir MCP sunucusuyla gelir: Claude, Codex, Antigravity ve diğer yapay zekâ istemcileri açık
 > düzenleyicinizi görür ve siz izlerken içinde inşa eder: şekil ekler, ölçüleri değiştirir, kenarları yuvarlatır, sahneyi geri okur. Bu, kendiniz
@@ -341,7 +341,7 @@ Dağıtım yaparken unutulmaması gereken bir şey: dışa aktarımı fazlalıkl
 
 ### Okullar ve Sınıflar
 
-Sınıflar, atölyeler ve maker alanları için yukarıdaki seçenekler birleşerek eksiksiz, kendi barındırdığınız bir sınıf kurulumu oluşturur (kullanım kılavuzundaki [layerling'i okullarda ve sınıflarda kullanma](https://layerling.com/kilavuz/offline-and-install.html#layerling-i-okullarda-ve-s-n-flarda-kullanma) bölümüne de bakın):
+Sınıflar, atölyeler ve maker alanları için yukarıdaki seçenekler birleşerek eksiksiz, kendi barındırdığınız bir sınıf kurulumu oluşturur (kullanım kılavuzundaki [layerling'i okullarda ve sınıflarda kullanma](https://layerling.com/guide/tr/offline-and-install.html#layerling-i-okullarda-ve-s-n-flarda-kullanma) bölümüne de bakın):
 
 - **Odaklı arayüz ve Tinkercad tarzı görünüm:** Daha büyük düğmeli, dış bağlantısız, sadeleştirilmiş bir araç çubuğu için `LAYERLING_SIMPLE_MODE=always` ayarlayın (veya `?mode=simple` adresini açın) ya da sınıf başına hangi şerit araçlarının ve varsayılanların olacağını seçmek için `LAYERLING_EDITOR_PROFILE` kullanın ([Düzenleyici profilleri](#düzenleyici-profilleri)). Ayarlardaki **Klasik görünüm** Tinkercad'in ızgarasını, kenar çizgilerini ve üstten aydınlatmasını yakalar; **Taşımadan önce seç** ise kazara sürüklemeleri önler.
 - **Tarayıcı verisi yerine merkezi depolama:** `LAYERLING_SHARED_PROJECTS_DIR` klasörünü bağlayın ve `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ayarlayın ([`docs/docker`](docs/docker/README.md)); böylece her tasarım tek tek laboratuvar tarayıcılarında değil, okul veya bulut sunucusunda bir `.lyl` dosyası olarak kaydedilir.

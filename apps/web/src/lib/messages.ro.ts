@@ -430,7 +430,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "welcome.videosHint": "Realizate de alții, nu de acest proiect. Linkurile deschid YouTube într-o filă nouă; nimic nu se încarcă de acolo până nu faci clic.",
   "welcome.help": "În editor, grupul Ajutor conține un ghid scurt și lista tuturor scurtăturilor de tastatură. În subsol, „Raport de eroare” salvează proiectul tău cu tot ce este necesar pentru un raport în forum sau pe GitHub.",
   "welcome.guideLink": "Citește ghidul complet al utilizatorului, cu imagini",
-  "welcome.guideUrl": "/ghid/index.html",
+  "welcome.guideUrl": "/guide/ro/index.html",
   "guide.helpLink": "Citește despre asta în ghidul utilizatorului",
   "guide.fullGuide": "Deschide ghidul complet al utilizatorului, cu imagini",
   "guide.videos": "Videoclipuri de la alții:",

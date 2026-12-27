@@ -1,7 +1,7 @@
 # The user guide
 
 The guide at [layerling.com/guide](https://layerling.com/guide/index.html) (English),
-[layerling.com/anleitung](https://layerling.com/anleitung/index.html) (German) and in twenty-six more languages (Arabic,
+[layerling.com/anleitung](https://layerling.com/guide/de/index.html) (German) and in twenty-six more languages (Arabic,
 Brazilian Portuguese, Czech, Danish, Dutch, Finnish, French, Hebrew, Hungarian, Italian, Japanese, Korean, Malay, Norwegian, Polish, Portuguese (Portugal), Romanian, Russian, Simplified Chinese, Slovenian, Spanish, Swedish, Thai, Traditional Chinese, Turkish, Ukrainian) is written here and built into plain static pages;
 all twenty-eight interface languages have a guide of their own. It ships with the program: `npm run export` and `npm run dev` build it, nothing else to deploy. The build
 also writes a `search-index.json` per language (one entry per section of every chapter), which the search box in the
@@ -10,8 +10,8 @@ header of each page reads; nothing to maintain, a new chapter or heading is in i
 ```
 docs/guide/
   en/01-getting-started.md    one file per chapter, the number is the order and pairs the languages
-  de/01-erste-schritte.md     a language may give its chapters names of its own (de, nl, sl do)
-  fr/01-getting-started.md    ... or keep the English file names
+  de/01-getting-started.md    the same file name in every language: it is the page's address
+  fr/01-getting-started.md    ... /guide/fr/getting-started.html
   images/en/*.webp            the pictures, taken from the running program
   images/de/*.webp            a language with pictures of its own; the others show the English ones
 ```
