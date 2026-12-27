@@ -514,7 +514,7 @@ Zaten sahip olduğunuz yapı taşlarının çıkıntılarına uyar.
 - {{ui:brick.type}} parçanın türünü değiştirir. Plaka, blok, düz plaka ve taban plakası hep {{ui:brick.type.block}} olarak geçer: yalnızca yükseklik, çıkıntılar ve alt yüzde ayrılırlar.
 - {{ui:brick.commonSize}} hemen yaygın bir boyutu seçer. {{ui:brick.length}} ve {{ui:brick.width}} çıkıntıları, {{ui:brick.plates}} plakaları sayar: 1 plaka, 3 blok demektir. Altındaki satır boyutu mm olarak, eğimli blokta ise açısını da verir.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} düz plaka, {{ui:brick.studs.center}} kaydırılmış plaka verir. {{ui:brick.hollow}}, alttaki çıkıntıları kavrayan tüpleri verir; kapatılınca alt yüz taban plakasındaki gibi dolu olur.
-- {{ui:brick.scale}}: {{ui:brick.scale.large}} her şeyi iki katına çıkarır, {{ui:brick.scale.mini}} yarıya indirir.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} her şeyi iki katına çıkarır, {{ui:brick.scale.mini}} yarıya indirir. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} geçmeyi yazıcınıza göre ayarlar: önce 2 × 2 bir blok yazdırın ve elinizdeki bloklarda deneyin. Çok sıkıysa 0,05 artırın; çok gevşekse azaltın. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 

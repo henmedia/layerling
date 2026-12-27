@@ -514,7 +514,7 @@ S'adapte aux tenons des briques de construction que vous avez déjà.
 - {{ui:brick.type}} change le genre de pièce. Une plaque, une brique, une plaque lisse et une plaque de base sont toutes {{ui:brick.type.block}} : elles ne diffèrent que par la hauteur, les tenons et le dessous.
 - {{ui:brick.commonSize}} choisit aussitôt une taille courante. {{ui:brick.length}} et {{ui:brick.width}} comptent les tenons, {{ui:brick.plates}} compte les plaques : 1 est une plaque, 3 une brique. La ligne en dessous donne la taille en mm et, pour une pente, son angle.
 - {{ui:brick.studs}} : {{ui:brick.studs.none}} donne une plaque lisse, {{ui:brick.studs.center}} une plaque décalée. {{ui:brick.hollow}} donne les tubes qui saisissent les tenons du dessous ; désactivé, le dessous est plein comme sur une plaque de base.
-- {{ui:brick.scale}} : {{ui:brick.scale.large}} double tout, {{ui:brick.scale.mini}} divise tout par deux.
+- {{ui:brick.scale}} : {{ui:brick.scale.large}} double tout, {{ui:brick.scale.mini}} divise tout par deux. {{ui:brick.scale.free}} : {{ui:brick.pitchHint}}
 - {{ui:brick.play}} règle l'ajustement à votre imprimante : imprimez d'abord une brique 2 × 2 et essayez-la sur des briques que vous avez. Trop serré, augmentez de 0,05 ; trop lâche, diminuez. {{ui:brick.playForAll}} : {{ui:brick.playForAllHint}}
 - {{ui:workspace.fitTestMake}} : {{ui:brick.fitTestHint}}
 

@@ -528,6 +528,7 @@ export const settingKinds = {
   brickStuds: ["brick"],
   brickHollow: ["brick"],
   brickScale: ["brick"],
+  brickPitch: ["brick"],
   brickPlay: ["brick"],
   brickArm: ["brick"],
   brailleText: ["braille"],

@@ -1,4 +1,4 @@
-import { BRICK_GEAR_MAX_SIZE, BRICK_GEAR_MIN_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, brickBodyHeight, brickNaturalSize, brickSettings, type BrickFields, type BrickSettings } from "@/lib/brick";
+import { BRICK_GEAR_MAX_SIZE, BRICK_GEAR_MIN_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, brickBodyHeight, brickMeasures, brickNaturalSize, brickSettings, normalizeBrickPitch, type BrickFields, type BrickSettings } from "@/lib/brick";
 import type { WorkplaneShape } from "@/types/layerling";
 
 type BrickBox = { width: number; depth: number; height: number };
@@ -43,13 +43,47 @@ function sets(settings: BrickSettings, key: BrickSizeKey, axis: (typeof AXES)[nu
   return [settings[key] + 1, settings[key] - 1].some((value) => value >= min && value <= max && differs(naturalSide(brickSettings({ ...settings, [key]: value }), axis), own));
 }
 
+/** Whether a brick is of the free scale: a resize then keeps its studs and plates and changes how large they are. */
+export function brickResizesFreely(fields: BrickFields): boolean {
+  return fields.brickScale === "free";
+}
+
+/**
+ * The distance between studs that makes a brick of the free scale as large as a box asks (Discussion #3095). A brick has
+ * one scale, so the side that changes the most sets it and the other two follow. The part grows with that distance but
+ * for the fit, which stays in mm, so a few rounds of scaling by what is still missing come to the size asked for.
+ */
+function freePitchFromSize(settings: BrickSettings, wanted: Partial<BrickBox>): number {
+  let pitch = brickMeasures(settings).pitch;
+  const own = brickNaturalSize(settings);
+  const change = (axis: (typeof AXES)[number]) => Math.abs(Math.log((wanted[axis] as number) / own[axis]));
+  const [axis] = AXES
+    .filter((side) => {
+      const value = wanted[side];
+      return typeof value === "number" && Number.isFinite(value) && value > 0 && differs(value, own[side]);
+    })
+    .sort((a, b) => change(b) - change(a));
+  if (!axis) return pitch;
+  const target = wanted[axis] as number;
+  for (let round = 0; round < 12; round += 1) {
+    const size = naturalSide({ ...settings, brickPitch: pitch }, axis);
+    if (!differs(size, target)) break;
+    pitch = normalizeBrickPitch((pitch * target) / size);
+  }
+  return pitch;
+}
+
 /**
  * The settings of the part nearest to a box: each side asked for takes the whole studs or plates whose size comes
  * closest to it, horizontal sides first (the one that changes the most first, so width/depth stud changes settle before
- * plates are picked). A side no setting makes (a wheel's width) stays as it is.
+ * plates are picked). A side no setting makes (a wheel's width) stays as it is. A brick of the free scale keeps its
+ * studs and plates and takes the distance between studs that fits.
  */
 export function brickFromSize(fields: BrickFields, wanted: Partial<BrickBox>): BrickFields {
   let settings = brickSettings(fields);
+  if (brickResizesFreely(settings)) {
+    return { brickLength: settings.brickLength, brickWidth: settings.brickWidth, brickPlates: settings.brickPlates, brickArm: settings.brickArm, brickPitch: freePitchFromSize(settings, wanted) };
+  }
   const own = brickNaturalSize(settings);
   const horizontal = (["width", "depth"] as const)
     .filter((axis) => {
@@ -84,7 +118,7 @@ export function brickFromSize(fields: BrickFields, wanted: Partial<BrickBox>): B
 
 /**
  * A building brick is never stretched by a resize: a box dragged, scaled or typed for it becomes the whole studs and
- * plates nearest to it, and the box the part they make. The place in `patch` is kept; the resize rounds the sides
+ * plates nearest to it (at the free scale: a larger or smaller brick of the same studs), and the box the part they make. The place in `patch` is kept; the resize rounds the sides
  * before it places the part where it can, so the side not dragged stays where it was.
  */
 export function brickSizedPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {

@@ -514,7 +514,7 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 - {{ui:brick.type}} เปลี่ยนชนิดของชิ้นส่วน แผ่น ตัวต่อ แผ่นเรียบ และแผ่นฐานล้วนเป็น {{ui:brick.type.block}} ต่างกันเพียงความสูง ปุ่ม และด้านล่าง
 - {{ui:brick.commonSize}} เลือกขนาดที่ใช้บ่อยทันที {{ui:brick.length}} และ {{ui:brick.width}} นับจำนวนปุ่ม {{ui:brick.plates}} นับจำนวนแผ่น: 1 คือแผ่น 3 คือตัวต่อ บรรทัดด้านล่างบอกขนาดเป็น มม. และสำหรับตัวต่อลาดจะบอกมุมด้วย
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} ให้แผ่นเรียบ {{ui:brick.studs.center}} ให้แผ่นเหลื่อม {{ui:brick.hollow}} ให้ท่อที่จับปุ่มด้านล่าง เมื่อปิด ด้านล่างจะตันเหมือนแผ่นฐาน
-- {{ui:brick.scale}}: {{ui:brick.scale.large}} ขยายทุกอย่างเป็นสองเท่า {{ui:brick.scale.mini}} ลดเหลือครึ่งหนึ่ง
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} ขยายทุกอย่างเป็นสองเท่า {{ui:brick.scale.mini}} ลดเหลือครึ่งหนึ่ง {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} ปรับความพอดีให้เข้ากับเครื่องพิมพ์ของคุณ: พิมพ์ตัวต่อ 2 × 2 ก่อนแล้วลองสวมกับตัวต่อที่คุณมี หากแน่นเกินไปให้เพิ่มทีละ 0.05 หากหลวมเกินไปให้ลด {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 

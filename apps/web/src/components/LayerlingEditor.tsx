@@ -409,7 +409,7 @@ import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
 import { cagedLadderUpdatePatch } from "@/lib/cagedLadderEdit";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
-import { BRICK_CHANGE_KEYS, BRICK_SCALES, brickIsCutter, normalizeBrickType, type BrickScale } from "@/lib/brick";
+import { BRICK_CHANGE_KEYS, BRICK_SCALES, brickIsCutter, normalizeBrickType, type BrickFixedScale } from "@/lib/brick";
 import { brickCreatePatch, brickUpdatePatch } from "@/lib/brickEdit";
 import { withKeptBrickFit } from "@/lib/brickFit";
 import { brickFitTestBricks, brickFitTestShape } from "@/lib/brickFitTest";
@@ -22892,7 +22892,7 @@ export function LayerlingEditor({
 
   /** The fit test for building bricks (brickFitTest.ts, Discussion #2995): the brick panel's button and the MCP tool place it. */
   const placeBrickFitTest = useCallback(
-    (scale: BrickScale) =>
+    (scale: BrickFixedScale) =>
       placeTestPiece(
         () => brickFitTestShape(workspaceSettingsRef.current.booleanTriangleLimit, scale),
         t("status.brickFitTestAdded", { field: t("brick.play"), button: t("brick.playForAll") }),
@@ -27139,7 +27139,7 @@ export function LayerlingEditor({
       if (command.action === "brick_fit_test") {
         // The fit test for building bricks, as the brick panel's button places it (brickFitTest.ts, Discussion #2995).
         mcpCheckEnum(params.brickScale, BRICK_SCALES, "brickScale");
-        const made = await placeBrickFitTest((params.brickScale as BrickScale | null | undefined) ?? "normal");
+        const made = await placeBrickFitTest((params.brickScale as BrickFixedScale | null | undefined) ?? "normal");
         if ("error" in made) throw new Error(made.error);
         const pieces = made.shape.groupedShapes ?? [];
         return {

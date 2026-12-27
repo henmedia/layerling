@@ -516,7 +516,7 @@ Passer på knopperne på de byggeklodser, du allerede har.
 - {{ui:brick.type}} skifter delens art. En plade, en klods, en flise og en grundplade er alle {{ui:brick.type.block}}: de adskiller sig kun i højde, knopper og underside.
 - {{ui:brick.commonSize}} vælger straks en gængs størrelse. {{ui:brick.length}} og {{ui:brick.width}} tæller knopper, {{ui:brick.plates}} tæller plader: 1 er en plade, 3 en klods. Linjen under angiver størrelsen i mm og for en skråklods dens vinkel.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} giver en flise, {{ui:brick.studs.center}} en forskudt plade. {{ui:brick.hollow}} giver rørene, der griber om knopperne nedenunder; slået fra er undersiden massiv som på en grundplade.
-- {{ui:brick.scale}}: {{ui:brick.scale.large}} fordobler alt, {{ui:brick.scale.mini}} halverer det.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} fordobler alt, {{ui:brick.scale.mini}} halverer det. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} tilpasser pasningen til din printer: Print først en 2 × 2-klods og prøv den på klodser, du har. For stram: hæv den med 0,05; for løs: sænk den. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 

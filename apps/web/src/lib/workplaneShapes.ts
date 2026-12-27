@@ -885,6 +885,10 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   if (next.brickV2 !== undefined) {
     next.brickV2 = shape.kind === "brick" && next.brickV2 === true ? true : undefined;
   }
+  // Of the building bricks only one of the free scale has a distance between studs of its own.
+  if (next.brickPitch !== undefined) {
+    next.brickPitch = shape.kind === "brick" ? brickSettings(next).brickPitch : undefined;
+  }
   // Of the building bricks only a gear has a cross hole to turn.
   if (shape.kind === "brick" && next.boreRotation !== undefined) {
     next.boreRotation = brickSettings(next).boreRotation;
@@ -1651,6 +1655,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.brickStuds === b.brickStuds &&
     a.brickHollow === b.brickHollow &&
     a.brickScale === b.brickScale &&
+    a.brickPitch === b.brickPitch &&
     a.brickPlay === b.brickPlay &&
     a.brickArm === b.brickArm &&
     a.brickV2 === b.brickV2 &&

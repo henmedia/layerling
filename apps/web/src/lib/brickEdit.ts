@@ -1,18 +1,30 @@
 import { transformMesh } from "@/lib/editorMeshCore";
-import { BRICK_CHANGE_KEYS, brickIsCutter, brickNaturalSize, brickSettings, type BrickFields } from "@/lib/brick";
+import { BRICK_CHANGE_KEYS, brickIsCutter, brickMeasures, brickNaturalSize, brickSettings, type BrickFields } from "@/lib/brick";
 import { brickFromSize } from "@/lib/brickResize";
 import { resizedShapeSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
-/** Settings that change a brick's own size (studs, plates or grid scale); changing one un-stretches a legacy stretched brick. */
-const BRICK_SIZE_KEYS = ["brickLength", "brickWidth", "brickPlates", "brickScale"] as const;
+/** Settings that change a brick's own size (studs, plates, grid scale or the free scale's distance between studs); changing one un-stretches a legacy stretched brick. */
+const BRICK_SIZE_KEYS = ["brickLength", "brickWidth", "brickPlates", "brickScale", "brickPitch"] as const;
 
 /** Where a shape's point (in its own frame, before it is placed) stands in the design. */
 function placedPoint(shape: WorkplaneShape, point: [number, number, number]) {
   return transformMesh({ name: "point", vertices: [point], faces: [] }, shape).vertices[0];
 }
 
-function brickPatch(shape: WorkplaneShape, change: BrickFields, unstretch: boolean): Partial<WorkplaneShape> {
+/**
+ * A distance between studs asked for on its own means the free scale, and the free scale asked for on its own starts at
+ * the distance the brick has, so choosing it changes nothing until a size is set.
+ */
+function withFreeScale(shape: WorkplaneShape, change: BrickFields): BrickFields {
+  const prev = brickSettings(shape);
+  if (change.brickPitch !== undefined && change.brickScale === undefined && prev.brickScale !== "free") return { ...change, brickScale: "free" };
+  if (change.brickScale === "free" && change.brickPitch === undefined) return { ...change, brickPitch: brickMeasures(prev).pitch };
+  return change;
+}
+
+function brickPatch(shape: WorkplaneShape, asked: BrickFields, unstretch: boolean): Partial<WorkplaneShape> {
+  const change = withFreeScale(shape, asked);
   const prev = brickSettings(shape);
   const before = brickNaturalSize(prev);
   const settings = brickSettings({ ...shape, ...change });
@@ -29,6 +41,8 @@ function brickPatch(shape: WorkplaneShape, change: BrickFields, unstretch: boole
     ...settings,
     // Named even when there is none, so that turning the cross hole back, or a type without one, clears it.
     boreRotation: settings.boreRotation,
+    // The same for the distance between studs, which only the free scale has.
+    brickPitch: settings.brickPitch,
     // A type that is taken out of a shape becomes a hole, and one that is not becomes solid again (Discussion #1865).
     ...(brickIsCutter(settings.brickType) !== brickIsCutter(prev.brickType) ? { hole: brickIsCutter(settings.brickType) } : {}),
     width,
@@ -56,12 +70,13 @@ export function brickSettingsPatch(shape: WorkplaneShape, change: BrickFields): 
  * An update of a building brick through MCP (update_object), as the panel makes it: the settings asked for are brought
  * within their limits and the box follows them, the middle of the underside staying in place. A size asked for as well
  * (width, depth, height, or size for the footprint) is taken as the whole studs and plates nearest to it, as a dragged
- * handle takes it: the part is never stretched. Unrelated setting edits keep a legacy stretched brick's size. A place
+ * handle takes it: the part is never stretched (at the free scale the studs and plates stay and their size follows). Unrelated setting edits keep a legacy stretched brick's size. A place
  * asked for is kept as asked, and so is whether it is a hole.
  */
 export function brickUpdatePatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
   if (shape.kind !== "brick" || shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length) return patch;
   const change = Object.fromEntries(BRICK_CHANGE_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as BrickFields;
+  const scaled = withFreeScale(shape, change);
   const footprint = patch.size !== undefined && patch.width === undefined && patch.depth === undefined && Number.isFinite(patch.size) && (patch.size as number) > 0
     ? (patch.size as number) / Math.max(shapeWidth(shape), shapeDepth(shape))
     : null;
@@ -74,8 +89,8 @@ export function brickUpdatePatch(shape: WorkplaneShape, patch: Partial<Workplane
     (typeof wanted.width === "number" && Number.isFinite(wanted.width) && wanted.width > 0) ||
     (typeof wanted.depth === "number" && Number.isFinite(wanted.depth) && wanted.depth > 0) ||
     (typeof wanted.height === "number" && Number.isFinite(wanted.height) && wanted.height > 0);
-  const fromSize = hasBoxSize ? brickFromSize({ ...shape, ...change }, wanted) : {};
-  const fitted = brickPatch(shape, { ...change, ...fromSize }, hasBoxSize);
+  const fromSize = hasBoxSize ? brickFromSize({ ...shape, ...scaled }, wanted) : {};
+  const fitted = brickPatch(shape, { ...scaled, ...fromSize }, hasBoxSize);
   const out: Partial<WorkplaneShape> = { ...patch, ...fitted };
   for (const key of ["x", "z", "elevation", "hole"] as const) if (key in patch) Object.assign(out, { [key]: patch[key] });
   return out;
@@ -88,5 +103,5 @@ export function brickUpdatePatch(shape: WorkplaneShape, patch: Partial<Workplane
 export function brickCreatePatch(shape: WorkplaneShape, wanted: { width?: number; depth?: number; height?: number }): Partial<WorkplaneShape> {
   const settings = brickSettings({ ...shape, ...brickFromSize(shape, wanted) });
   const box = brickNaturalSize(settings);
-  return { ...settings, boreRotation: settings.boreRotation, width: box.width, depth: box.depth, height: box.height, size: Math.max(box.width, box.depth) };
+  return { ...settings, boreRotation: settings.boreRotation, brickPitch: settings.brickPitch, width: box.width, depth: box.depth, height: box.height, size: Math.max(box.width, box.depth) };
 }

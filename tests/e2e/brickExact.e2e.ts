@@ -90,6 +90,7 @@ const VARIANTS: Array<{ name: string; shape: () => WorkplaneShape }> = [
     { name: `${brickType} 1 wide`, shape: () => brick({ brickType, brickLength: 4, brickWidth: 1, brickPlates: 3 }) },
     { name: `${brickType} 3 × 3, tall`, shape: () => brick({ brickType, brickLength: 3, brickWidth: 3, brickPlates: 6 }) },
     { name: `${brickType} 2 × 2, solid, large`, shape: () => brick({ brickType, brickLength: 2, brickWidth: 2, brickHollow: false, brickScale: "large" }) },
+    { name: `${brickType} 2 × 2, free size`, shape: () => brick({ brickType, brickLength: 2, brickWidth: 2, brickScale: "free", brickPitch: 37.5 }) },
     { name: `${brickType} 4 × 2, mini, play`, shape: () => brick({ brickType, brickLength: 4, brickWidth: 2, brickScale: "mini", brickPlay: 0.3 }) },
     { name: `${brickType} 3 × 2, center stud`, shape: () => brick({ brickType, brickLength: 3, brickWidth: 2, brickStuds: "center" }) },
   ]),

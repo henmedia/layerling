@@ -514,7 +514,7 @@ Muat pada bonjolan blok binaan yang anda sudah ada.
 - {{ui:brick.type}} menukar jenis bahagian. Plat, blok, jubin dan plat asas semuanya {{ui:brick.type.block}}: hanya berbeza pada ketinggian, tonjolan dan bahagian bawah.
 - {{ui:brick.commonSize}} terus memilih saiz lazim. {{ui:brick.length}} dan {{ui:brick.width}} mengira tonjolan, {{ui:brick.plates}} mengira plat: 1 ialah plat, 3 ialah blok. Baris di bawahnya memberi saiz dalam mm dan, untuk cerun, sudutnya.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} menghasilkan jubin, {{ui:brick.studs.center}} plat berimbang. {{ui:brick.hollow}} memberi tiub yang memegang tonjolan di bawah; apabila dimatikan, bahagian bawah padat seperti pada plat asas.
-- {{ui:brick.scale}}: {{ui:brick.scale.large}} menggandakan segalanya, {{ui:brick.scale.mini}} memotongnya separuh.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} menggandakan segalanya, {{ui:brick.scale.mini}} memotongnya separuh. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} melaraskan kesesuaian kepada pencetak anda: cetak blok 2 × 2 dahulu dan cuba pada blok yang anda ada. Terlalu ketat, naikkan 0.05; terlalu longgar, turunkan. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
