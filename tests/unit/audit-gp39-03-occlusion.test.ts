@@ -181,8 +181,8 @@ describe("Audit gp39-03: picture paint and multi-body paint occlusion", () => {
 
   it.each([400, 790, 800])("sees a body beside a post and one a plate goes through, in a picture of %i rows", (side) => {
     // Every so many-th pixel stood in one column for 400 and 800 rows: what lay beside it went unseen.
-    const red = picture(side, side, () => RED);
-    const plate = image(red, 40, { elevation: 60 });
+    const red = picture(40, side, () => RED);
+    const plate = image(red, 40, { elevation: 60, depth: 40 });
     const slab = box("slab", { width: 60, depth: 60, height: 5 });
     const post = box("post", { width: 6, depth: 60, height: 10, elevation: 5, x: -19 });
     const through = box("through", { width: 40, depth: 60, height: 2, elevation: 4, x: 6, rotationZ: 20 });

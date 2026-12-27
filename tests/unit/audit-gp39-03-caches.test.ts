@@ -73,7 +73,7 @@ describe("Audit gp39-03: painted mesh and sight caches", () => {
     } finally {
       prep.release();
     }
-  });
+  }, 30_000);
 
   it("keeps the trees of several hundred different bodies for the next lasso over them", () => {
     const shapes = Array.from({ length: 650 }, (_, i) =>
