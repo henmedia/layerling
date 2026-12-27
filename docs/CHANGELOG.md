@@ -138,6 +138,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **CAD kernel occt-wasm 5.29.0 (from 5.28.0):** Bodies, edge numbers and STEP files stay as they were. All the licence texts its source note names now lie beside it.
 
+- **A hole in a resized group takes away only the hole:** Tubes, springs, screw holes, screw bosses, snap-fits, flower pots, gears, Wall-System parts and others keep some measures in millimetres. When a group with such a part was made larger or smaller and then grouped with a hole, that part jumped back to its old wall or wire: a tube made half as large again lost 28 %, a spring half. The group is now cut as you see it. Stretched the same in all directions, its round edges stay true circles for fillet and chamfer; stretched more one way than the other, they are facets there. Groups cut before stay as they are until you group them anew.
+
 ## 1.215.0
 
 ### If you run your own server: please read

@@ -9,7 +9,7 @@ import { libraryShapeAssets, makeShapeFromAsset } from "@/lib/shapeCatalog";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 
 /*
- * A resized group with parts of the Wall System is cut as it is drawn, up to version 1.215.0 it was cut with its parts at
+ * A resized group whose parts keep measures in millimetres is cut as it is drawn, up to version 1.215.0 it was cut with its parts at
  * their own measures. The STEP file is the body on the screen either way, with exact faces.
  */
 (globalThis as unknown as { window: unknown }).window = { location: { href: pathToFileURL(resolve("apps/web/public") + "/").href } };
@@ -63,16 +63,16 @@ const expectAsDrawn = async (shape: WorkplaneShape) => {
   expect(await blob.text()).not.toContain("B_SPLINE_SURFACE");
 };
 
-describe("a hole in a resized group with Wall-System parts, in the STEP file", () => {
-  for (const id of ["skadis", "skadisBin", "skadisCup"]) {
+describe("a hole in a resized group whose parts keep measures in millimetres, in the STEP file", () => {
+  for (const id of ["skadis", "skadisBin", "skadisCup", "tube", "counterbore", "screwBoss", "windowFrame", "roundedBox"]) {
     it(id, async () => {
-      const part = canonicalizeShape({ ...makeShapeFromAsset(libraryShapeAssets.find((each) => each.id === id)!, { x: 0, z: 0, elevation: 0 }), id: "part" } as WorkplaneShape);
+      const part = canonicalizeShape({ ...makeShapeFromAsset(libraryShapeAssets.find((each) => each.id === id)!, { x: 0, z: 0, elevation: 0 }), id: "part", hole: false } as WorkplaneShape);
       const resized = stretched(await group([part, box({ id: "side", x: part.width / 2 })]), 1.5);
       const drill = box({ id: "drill", hole: true, x: resized.x + resized.width / 2 - 6, z: resized.z, width: 4, depth: 4, size: 4, height: 400 });
       const cut = await group([resized, drill]);
       await expectAsDrawn(cut);
       await expectAsDrawn(stretched(cut, 1.2));
-      await expectAsDrawn({ ...await group([...restoreGroupedChildren(resized), drill]), groupedShapes: cut.groupedShapes });
+      await expectAsDrawn({ ...await group([...restoreGroupedChildren(resized), drill]), groupedShapes: cut.groupedShapes!.map(({ cutAsDrawn: _mark, ...part }) => part) });
     }, 60000);
   }
 });

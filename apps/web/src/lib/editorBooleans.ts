@@ -12,6 +12,7 @@ import { BLEND_RADIUS, clampBlendRadius, defaultBlendRadius, widestBlendRadius }
 import { blendSolids } from "@/lib/blendShapes";
 import { closeSmallMeshHoles } from "@/lib/meshHoleFill";
 import { meshConvexContainsBoxCenter } from "@/lib/meshConvexity";
+import type { CadPartGrowth } from "@/lib/cadModifierTypes";
 import type { ManifoldToplevel } from "manifold-3d";
 import { freeManifold, loadedManifoldRuntime, madeToKeep, manifoldGaveUpOn, noteManifoldFault } from "@/lib/manifoldHandle";
 import { ADDITION, Brush, Evaluator, HOLLOW_INTERSECTION, HOLLOW_SUBTRACTION, INTERSECTION, SUBTRACTION, type CSGOperation } from "three-bvh-csg";
@@ -1270,12 +1271,14 @@ function coplanarRescueCutterShape(shape: WorkplaneShape): WorkplaneShape {
 }
 
 export function cloneAsGroupChild(shape: WorkplaneShape, centerX: number, centerZ: number, minY: number): WorkplaneShape {
+  const { cutAsDrawn: _former, ...kept } = shape;
   return {
-    ...shape,
+    ...kept,
     id: derivedLocalId(shape.id, "group-child"),
     x: shape.x - centerX,
     z: shape.z - centerZ,
     elevation: (shape.elevation ?? 0) - minY,
+    ...(isCutAsDrawn(shape) ? { cutAsDrawn: true } : {}),
   };
 }
 
@@ -6320,91 +6323,148 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
   });
 }
 
-/**
- * The parts of the Wall System (hooks, bins, cups, boards) a resized group stretches. Their hooks, walls and boards are
- * in millimetres: opened, a part has the stretched box but not the stretched body, a bin made half as large again 30 %
- * less of it. A baked one stretches as any mesh does.
- */
-export function stretchedWallParts(group: WorkplaneShape): WorkplaneShape[] {
-  if (!group.groupedShapes?.length || !groupIsResized(group)) return [];
-  const stretch = groupedContentScale(group, localGroupBounds(group.groupedShapes));
-  return group.groupedShapes.filter((child) => {
-    if (child.kind !== "skadis" || child.hidden || child.groupedShapes?.length || child.importedMesh || child.cadBrep) return false;
-    const { width, height, depth } = groupedPartSizeScale(groupPartAxes(child), stretch);
-    return [width, height, depth].some((factor) => Math.abs(factor - 1) > 1e-6);
-  });
+/** Volume and spread along the three axes of a mesh, its points stretched by `stretch`: two bodies that agree in all of them are taken as the same. */
+export function meshMeasures(mesh: MeshData, [sx, sy, sz]: readonly [number, number, number]) {
+  let volume = 0;
+  let mx = 0;
+  let my = 0;
+  let mz = 0;
+  let xx = 0;
+  let yy = 0;
+  let zz = 0;
+  const vertices = mesh.vertices;
+  const faces = mesh.faces;
+  for (let i = 0; i < faces.length; i += 1) {
+    const face = faces[i];
+    const p = vertices[face[0]];
+    const q = vertices[face[1]];
+    const r = vertices[face[2]];
+    const px = p[0] * sx;
+    const py = p[1] * sy;
+    const pz = p[2] * sz;
+    const qx = q[0] * sx;
+    const qy = q[1] * sy;
+    const qz = q[2] * sz;
+    const rx = r[0] * sx;
+    const ry = r[1] * sy;
+    const rz = r[2] * sz;
+    const v = (px * (qy * rz - qz * ry) - py * (qx * rz - qz * rx) + pz * (qx * ry - qy * rx)) / 6;
+    volume += v;
+    mx += (v * (px + qx + rx)) / 4;
+    my += (v * (py + qy + ry)) / 4;
+    mz += (v * (pz + qz + rz)) / 4;
+    xx += (v * (px * px + qx * qx + rx * rx + px * qx + qx * rx + rx * px)) / 10;
+    yy += (v * (py * py + qy * qy + ry * ry + py * qy + qy * ry + ry * py)) / 10;
+    zz += (v * (pz * pz + qz * qz + rz * rz + pz * qz + qz * rz + rz * pz)) / 10;
+  }
+  const cx = mx / volume;
+  const cy = my / volume;
+  const cz = mz / volume;
+  return {
+    volume,
+    spread: [
+      Math.sqrt(Math.max(0, xx / volume - cx * cx)),
+      Math.sqrt(Math.max(0, yy / volume - cy * cy)),
+      Math.sqrt(Math.max(0, zz / volume - cz * cz)),
+    ],
+  };
 }
+
+export function stretchIsEven([sx, sy, sz]: readonly [number, number, number]) {
+  return Math.abs(sx - sy) < 1e-6 && Math.abs(sy - sz) < 1e-6;
+}
+
+/** What openedPartDeviation measured, for a group and a part of it. */
+const partDeviations = new WeakMap<WorkplaneShape, WeakMap<WorkplaneShape, number>>();
+
+/**
+ * How far a part opened out of a resized group is from what the group draws, as a share of the drawn volume or spread:
+ * opened, a part takes the group's size by its own measures and keeps those it has in millimetres.
+ */
+export function openedPartDeviation(part: WorkplaneShape, group: WorkplaneShape, stretch: readonly [number, number, number]): number {
+  let known = partDeviations.get(group);
+  if (!known) partDeviations.set(group, known = new WeakMap());
+  const before = known.get(part);
+  if (before !== undefined) return before;
+  // Opened without the group's own turn, so both are measured along the same axes.
+  const [upright] = restoreGroupedChildren({
+    ...group, groupedShapes: [part], rotation: 0, rotationX: 0, rotationZ: 0, mirrorX: undefined, mirrorY: undefined, mirrorZ: undefined,
+    groupedBaseWidth: shapeWidth(group) / stretch[0], groupedBaseHeight: group.height / stretch[1], groupedBaseDepth: shapeDepth(group) / stretch[2],
+  });
+  const drawn = meshMeasures(meshForShape(part), stretch);
+  const own = meshMeasures(meshForShape(upright), [1, 1, 1]);
+  const off = (value: number, wanted: number) => {
+    if (value === wanted) return 0;
+    const share = Math.abs(value - wanted) / Math.abs(wanted);
+    return Number.isNaN(share) ? Infinity : share;
+  };
+  const deviation = Math.max(off(own.volume, drawn.volume), ...drawn.spread.map((spread, axis) => off(own.spread[axis], spread)));
+  known.set(part, deviation);
+  return deviation;
+}
+
+/** From which deviation on (openedPartDeviation) a group stretched evenly is cut as it is drawn: the STEP file and the edge tool then have its parts just as exact. */
+const EVEN_CUT_TOLERANCE = 0.005;
+/** The same for one stretched unevenly, whose edges are facets once it stays whole. */
+const UNEVEN_CUT_TOLERANCE = 0.02;
 
 /**
  * Whether a cut takes a group apart into its parts: only where they are the body it is drawn as, or the cut changes more
- * than what its hole takes away. Asked apart from groupOpensAsDrawn, which lets the Wall System pass: the STEP file builds
- * such parts as they are drawn (partOrigins), and the edge tool's numbers are kept in the design.
+ * than what its hole takes away. A tube keeps its wall in millimetres, a spring its wire, a screw hole its head: cut with
+ * its parts opened, a group with a tube made half as large again lost 28 % of the tube to a small hole beside it.
+ * Asked apart from groupOpensAsDrawn, which lets such parts pass: the STEP file builds them as they are drawn
+ * (partOrigins), and the edge tool's numbers are kept in the design.
  */
 export function groupCutsAsParts(group: WorkplaneShape): boolean {
-  return groupOpensAsDrawn(group) && !stretchedWallParts(group).length;
+  if (!groupOpensAsDrawn(group)) return false;
+  if (!group.groupedShapes?.length || !groupIsResized(group)) return true;
+  const stretch = groupedContentScale(group, localGroupBounds(group.groupedShapes));
+  const even = stretchIsEven(stretch);
+  return !group.groupedShapes.some((part) => {
+    // A thread is drawn at the size opening gives it (groupedThreadAtStretch), and a group in the group stays closed in the cut.
+    if (part.hidden || part.kind === "thread" || part.groupedShapes?.length) return false;
+    if ((part.importedMesh || part.cadBrep) && !preservesEdgeTreatmentSize(part)) return false;
+    // Stretched unevenly, a rounded box keeps its roundings round, whatever the stretch.
+    if (!even && part.kind === "roundedBox") return false;
+    try {
+      return openedPartDeviation(part, group, stretch) > (even ? EVEN_CUT_TOLERANCE : UNEVEN_CUT_TOLERANCE);
+    } catch (error) {
+      if (noteManifoldFault(error)) throw error;
+      return false;
+    }
+  });
 }
 
-/** How far off a cut group's body a point of its parts may lie: a cutter is made a hair larger or smaller than its hole. */
-const ON_BODY_TOLERANCE = 0.05;
-/** How many faces of a part are looked for on the body. */
-const SAMPLED_FACES = 250;
-
-/** How much of a mesh lies on the surface of a body, 0 to 1, told by points spread over its faces. */
-function shareOnBody(mesh: MeshData, body: MeshData): number {
-  const step = Math.max(1, Math.floor(mesh.faces.length / SAMPLED_FACES));
-  let points: THREE.Vector3[] = [];
-  for (let index = 0; index < mesh.faces.length; index += step) {
-    const corners = mesh.faces[index].map((corner) => new THREE.Vector3(...mesh.vertices[corner]));
-    const middle = corners[0].clone().add(corners[1]).add(corners[2]).divideScalar(3);
-    points.push(middle, ...corners.map((corner) => corner.lerp(middle, 0.5)));
-  }
-  const total = points.length;
-  const triangle = new THREE.Triangle();
-  const box = new THREE.Box3();
-  const nearest = new THREE.Vector3();
-  for (const face of body.faces) {
-    triangle.a.set(...body.vertices[face[0]]);
-    triangle.b.set(...body.vertices[face[1]]);
-    triangle.c.set(...body.vertices[face[2]]);
-    box.makeEmpty().expandByPoint(triangle.a).expandByPoint(triangle.b).expandByPoint(triangle.c).expandByScalar(ON_BODY_TOLERANCE);
-    if (!points.some((point) => box.containsPoint(point))) continue;
-    points = points.filter((point) => !box.containsPoint(point) || triangle.closestPointToPoint(point, nearest).distanceTo(point) > ON_BODY_TOLERANCE);
-  }
-  return total ? 1 - points.length / total : 0;
+/** Whether a group is one that opens, but is cut whole as it is drawn: what the mark cutAsDrawn says of a part. */
+function isCutAsDrawn(shape: WorkplaneShape): boolean {
+  return Boolean(shape.groupedShapes?.length) && shape.groupOperation !== "bundle" && groupIsResized(shape)
+    && !shapeHasShapeDeform(shape) && groupOpensAsDrawn(shape) && !groupCutsAsParts(shape);
 }
-
-/** What cutAsDrawn found, for a cut body and a part of it: neither moving nor resizing the group changes it. */
-const cutsAsDrawn = new WeakMap<object, WeakMap<WorkplaneShape, boolean>>();
 
 /**
- * Whether a cut group was cut with a resized group in it as that one is drawn, though its parts could be opened: so it is
- * with parts of the Wall System (groupCutsAsParts), but up to version 1.215.0 they were opened first, and a design does
- * not say when it was cut. Its body does: the parts lie on it as they are drawn, or as they come out opened.
+ * A group stretched evenly, at its own size on the same middle, and what makes it as large as it is drawn: so its parts
+ * reach the edge tool as the exact bodies they are and grow there, a tube with its wall. Null where the stretch is uneven,
+ * or a thread is in it, which does not grow with its group.
  */
-export function cutAsDrawn(group: WorkplaneShape, part: WorkplaneShape): boolean {
-  // One with a mesh of its own was never opened, and a bundle always is (openedParts).
-  if (!group.importedMesh || part.importedMesh || part.groupOperation === "bundle" || shapeHasShapeDeform(part)) return false;
-  const wallParts = stretchedWallParts(part);
-  if (!wallParts.length || !groupOpensAsDrawn(part)) return false;
-  let known = cutsAsDrawn.get(group.importedMesh);
-  if (!known) cutsAsDrawn.set(group.importedMesh, known = new WeakMap());
-  const before = known.get(part);
-  if (before !== undefined) return before;
-  const [sx, sy, sz] = groupedContentScale(group, localGroupBounds(group.groupedShapes!));
-  const [px, py, pz] = groupedContentScale(part, localGroupBounds(part.groupedShapes!));
-  // The body as it was cut, in the frame its parts are kept in; the wall parts alone, stretched as in their group.
-  const body = meshForShape({
-    ...group, x: 0, z: 0, elevation: 0, rotation: 0, rotationX: 0, rotationZ: 0, mirrorX: undefined, mirrorY: undefined, mirrorZ: undefined,
-    width: shapeWidth(group) / sx, height: group.height / sy, depth: shapeDepth(group) / sz,
-  });
-  const stretched: WorkplaneShape = {
-    ...part, groupedShapes: wallParts, groupedBaseWidth: shapeWidth(part) / px, groupedBaseHeight: part.height / py, groupedBaseDepth: shapeDepth(part) / pz,
+function atOwnSize(group: WorkplaneShape): { shape: WorkplaneShape; grown: CadPartGrowth } | null {
+  const holdsThread = (shape: WorkplaneShape): boolean => !shape.hidden && (shape.kind === "thread" || Boolean(shape.groupedShapes?.some(holdsThread)));
+  const stretch = groupedContentScale(group, localGroupBounds(group.groupedShapes!));
+  if (!stretchIsEven(stretch) || !(stretch[0] > 0) || holdsThread(group)) return null;
+  const factor = stretch[0];
+  const width = shapeWidth(group) / factor;
+  const depth = shapeDepth(group) / factor;
+  const height = group.height / factor;
+  const middle = [group.x, (group.elevation ?? 0) + group.height / 2, group.z];
+  return {
+    shape: { ...group, width, depth, height, size: resizedShapeSize(width, depth), elevation: middle[1] - height / 2 },
+    grown: { factor, offset: middle.map((value) => value * (1 - factor)) as [number, number, number] },
   };
-  const opened = restoreGroupedChildren(stretched).map((child) => shareOnBody(meshForShape(child), body));
-  // Told by neither (a part buried in another one), it counts as opened: so the edges of an older design keep their numbers.
-  const asDrawn = shareOnBody(meshForShape(stretched), body) > opened.reduce((total, share) => total + share, 0) / opened.length;
-  known.set(part, asDrawn);
-  return asDrawn;
+}
+
+/** One growth after another as a single one. */
+function grownTwice(inner: CadPartGrowth, outer: CadPartGrowth | undefined): CadPartGrowth {
+  if (!outer) return inner;
+  return { factor: inner.factor * outer.factor, offset: inner.offset.map((value, axis) => value * outer.factor + outer.offset[axis]) as [number, number, number] };
 }
 
 /**
@@ -6417,21 +6477,27 @@ export function cutAsDrawn(group: WorkplaneShape, part: WorkplaneShape): boolean
  * the kernel cuts its holes into its solids before the rest is added. Left closed it went as its mesh, and four
  * such groups patterned and grouped were thousands of triangles the edge tool could not finish (#996).
  */
-export type EdgeToolPart = { shape: WorkplaneShape; scope: number[] };
+/** `grown`: the part is at its own size, and grows by this once it is built (atOwnSize). */
+export type EdgeToolPart = { shape: WorkplaneShape; scope: number[]; grown?: CadPartGrowth };
 
-export function restoreGroupedChildrenForEdges(group: WorkplaneShape, scope: number[] = [], nestedScopes = { count: 0 }): EdgeToolPart[] {
+export function restoreGroupedChildrenForEdges(group: WorkplaneShape, scope: number[] = [], nestedScopes = { count: 0 }, within: { cut?: boolean; grown?: CadPartGrowth } = {}): EdgeToolPart[] {
+  const cut = within.cut || Boolean(group.importedMesh);
+  const asPart = (shape: WorkplaneShape): EdgeToolPart => ({ shape, scope, ...(within.grown ? { grown: within.grown } : {}) });
   // A hull or an intersection is its own body, not the sum of its parts: opened, Hollow hollowed the two rounds of a
   // hull one by one and the hull was gone, and an intersection could not be hollowed at all (#908). Its mesh goes.
   // A loft between two sketches is the same: its parts are only its two outlines.
-  if (group.groupOperation === "hull" || group.groupOperation === "blend" || group.groupOperation === "intersection" || group.groupOperation === "loft") return [{ shape: group, scope }];
+  if (group.groupOperation === "hull" || group.groupOperation === "blend" || group.groupOperation === "intersection" || group.groupOperation === "loft") return [asPart(group)];
   // A hidden group's own flag is not handed down: restoreGroupedChildren stamps it on every part, and all would drop out.
-  // A group the cut took as it is drawn stays whole here too (cutAsDrawn), or its walls jumped back with the first fillet.
-  const keptWhole = new Set<WorkplaneShape>();
   const children = restoreGroupedChildren(group.hidden ? { ...group, hidden: false } : group);
-  children.forEach((child, index) => {
-    if (cutAsDrawn(group, group.groupedShapes![index])) keptWhole.add(child);
-  });
-  return children.filter(shownInCut).flatMap((child) => {
+  return children.flatMap((restored, index) => {
+    if (!shownInCut(restored)) return [];
+    // A group the cut took as it is drawn is that here too, or its walls jumped back with the first fillet: at its own size,
+    // to grow in the kernel, or stretched unevenly as its mesh.
+    const drawn = cut && group.groupedShapes![index].cutAsDrawn === true;
+    const own = drawn ? atOwnSize(restored) : null;
+    if (drawn && !own) return [asPart(restored)];
+    const child = own?.shape ?? restored;
+    const inside = { cut, grown: own ? grownTwice(own.grown, within.grown) : within.grown };
     // A part hidden in the group is no part of its body (#1323): handed on, the edge tool built it into the result.
     const grandChildren = (child.groupedShapes ?? []).filter(shownInCut);
     // A tube whose bore cuts as a hole counts as both, a solid and a hole (#1790): a group with one in it cuts its own
@@ -6441,7 +6507,6 @@ export function restoreGroupedChildrenForEdges(group: WorkplaneShape, scope: num
     // nothing; baking an edge treatment, a deform or a simplification drops the parts, and texture, wrap or vase stay out.
     // A resized group whose opened parts are not the body it is drawn as (groupOpensAsDrawn) goes as its mesh.
     const plainParts = grandChildren.length > 0
-      && !keptWhole.has(child)
       && groupOpensAsDrawn(child)
       && !shapeHasShapeDeform(child)
       && !child.edgeTreatments?.length
@@ -6457,12 +6522,12 @@ export function restoreGroupedChildrenForEdges(group: WorkplaneShape, scope: num
       && (cutParts.every((part) => part.hole) || cutParts.every((part) => !part.hole))
       && (child.hole || cutParts.every((part) => !part.hole)));
     // Opened into the same level, so it numbers the scopes inside it on with that level's count.
-    if (opensCleanly) return restoreGroupedChildrenForEdges(child, scope, nestedScopes);
+    if (opensCleanly) return restoreGroupedChildrenForEdges(child, scope, nestedScopes, inside);
     const opensInOwnScope = plainGroup
       && !child.hole
       && cutParts.some((part) => part.hole)
       && cutParts.some((part) => !part.hole);
-    if (opensInOwnScope) return restoreGroupedChildrenForEdges(child, [...scope, nestedScopes.count++], { count: 0 });
+    if (opensInOwnScope) return restoreGroupedChildrenForEdges(child, [...scope, nestedScopes.count++], { count: 0 }, inside);
     // A bundle that mixes solids and holes: its holes cut what it is grouped with, not its own solids (#646). Left closed it
     // went as its mesh, which has the hole already taken out of its own solids and so no hole at all: a peg standing in its
     // own hole came out of a chamfer with the hole filled (#1164).
@@ -6478,7 +6543,9 @@ export function restoreGroupedChildrenForEdges(group: WorkplaneShape, scope: num
       && !child.vase
       && cutParts.some((part) => part.hole)
       && cutParts.some((part) => !part.hole);
-    if (opensAsBundle) return restoreGroupedChildrenForEdges(child, [...scope, BUNDLE_SCOPE_BASE + nestedScopes.count++], { count: 0 });
+    if (opensAsBundle) return restoreGroupedChildrenForEdges(child, [...scope, BUNDLE_SCOPE_BASE + nestedScopes.count++], { count: 0 }, inside);
+    // A group that stays closed stays as large as it is drawn.
+    if (own) return [asPart(restored)];
     // A tube whose bore cuts as a hole goes as the group was cut: the tube and its bore, a hole (#1790). Handed on as the
     // one hollow tube it is, its bore cut nothing, and a chamfer on the group filled the opening it had made in the rest.
     // Inside a bundle scope, cadModifier.worker.ts cuts bundleHoles into outer solids only and fuses bundleSolids afterwards,
@@ -6487,9 +6554,9 @@ export function restoreGroupedChildrenForEdges(group: WorkplaneShape, scope: num
     // Only directly in the bundle's own scope: a tube in a plain group nested inside a bundle opens in a scope of its own,
     // where the worker already cuts the bore, and changing it there renumbered sound bodies' edges (cross-read gp19-02).
     if (split.length > 1 && scope.length > 0 && isBundleScopeKey(scope[scope.length - 1])) {
-      return [{ shape: { ...child, tubeBoreHole: undefined }, scope }, ...split.slice(1).map((bore) => ({ shape: bore, scope }))];
+      return [asPart({ ...child, tubeBoreHole: undefined }), ...split.slice(1).map((bore) => asPart(bore))];
     }
-    return split.map((shape) => ({ shape, scope }));
+    return split.map((shape) => asPart(shape));
   });
 }
 

@@ -618,6 +618,9 @@ export type CadModifierEnclosurePart = (
   expected?: { bounds: number[]; volume: number };
 };
 
+/** How a part built at its own size becomes as large as its group is drawn: every point times `factor`, then moved by `offset`. */
+export type CadPartGrowth = { factor: number; offset: [number, number, number] };
+
 export type CadModifierMeshPart = {
   positions?: Float32Array;
   indices?: Uint32Array;
@@ -654,6 +657,8 @@ export type CadModifierMeshPart = {
    * holes cut only the solids with the same scope (#996). Missing or empty for the treated group's own level.
    */
   scope?: number[];
+  /** Everything above is the part at its own size; the finished body grows by this. */
+  grown?: CadPartGrowth;
 };
 
 export type CadModifierComponentMesh = {
