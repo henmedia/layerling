@@ -31768,7 +31768,7 @@ export function LayerlingEditor({
       if (isDesignPreview(captured)) ownPreviewRef.current = { projectId: ownProjectId, picture: captured };
       // A hidden view (behind the start page) gives no picture: the last one taken of this design goes instead of
       // waiting for a view that may never come back, with the change never reaching the server.
-      const preview = serverSavePreview(captured, ownDesignPreview(ownPreviewRef.current, ownProjectId), editorGone);
+      const preview = serverSavePreview(captured, ownDesignPreview(ownPreviewRef.current, ownProjectId), serverSaveEditorGoneRef.current);
       const thumbnailDataUrl = preview.picture;
       if (!thumbnailDataUrl) {
         // No preview to be had yet - keep the change pending for the next round. Not once the editor is gone.
@@ -31836,7 +31836,7 @@ export function LayerlingEditor({
       } else if ((error as Error & { outdated?: boolean }).outdated) {
         // Opened from the server again while this was packed: taking that state over has decided what is still to send.
         if (serverParts?.waiting() || serverParts?.full) serverSavePendingRef.current = true;
-        if (editorGone) serverParts?.gaveUp(serverOpeningRef.current);
+        if (serverSaveEditorGoneRef.current) serverParts?.gaveUp(serverOpeningRef.current);
       } else if ((error as Error & { deleted?: boolean }).deleted) {
         // Tried on for a design that is gone, the editor taken down would stay in memory with all of it for good.
         serverParts?.gaveUp(serverOpeningRef.current);
@@ -31852,7 +31852,7 @@ export function LayerlingEditor({
         setNotice(error instanceof Error ? localizedError(error.message) : t("status.serverSaveRetry"));
       }
     } finally {
-      if (editorGone && projectInfoRef.current.projectId !== sourceProjectId) serverParts?.gaveUp(serverOpeningRef.current);
+      if (serverSaveEditorGoneRef.current && projectInfoRef.current.projectId !== sourceProjectId) serverParts?.gaveUp(serverOpeningRef.current);
       serverSaveRunningRef.current = false;
       saveEnded?.();
     }
