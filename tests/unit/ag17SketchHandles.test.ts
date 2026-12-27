@@ -2,6 +2,15 @@ import { describe, expect, it } from "vitest";
 import { sketchProfileWithoutPoint } from "@/lib/sketchPointRemoval";
 import type { SketchProfile } from "@/types/layerling";
 
+/** A curve as it is drawn, from its end nearer the left: start, out handle, in handle, end. The same read from either end. */
+function drawn(profile: SketchProfile, id: string) {
+  const { startId, endId } = profile.segments.find((segment) => segment.id === id)!;
+  const start = profile.points.find((entry) => entry.id === startId)!;
+  const end = profile.points.find((entry) => entry.id === endId)!;
+  const read = [start, start.handleOut ?? start, end.handleIn ?? end, end].map(({ x, z }) => ({ x, z }));
+  return start.x <= end.x ? read : read.reverse();
+}
+
 // Runde 17, point 9b: a point has one handleOut (for the curve that starts there) and one handleIn (for the
 // curve that ends there). Deleting a point between a line and a curve laid the joined side so that it read a
 // handle another curve bends by, and two lines saved without a kind were joined into a curve.
@@ -23,15 +32,11 @@ describe("deleting a point between a line and a curve (Runde 17)", () => {
   it("lays the joined side so the curve's end keeps its own handle", () => {
     const after = sketchProfileWithoutPoint(mixed(), "b");
     const joined = after.segments.find((s) => !["s1", "s2", "s3"].includes(s.id))!;
-    // c -> a: at c it reads handleOut, the handle the removed curve had; laid a -> c it would read c.handleIn, s3's.
-    expect([joined.startId, joined.endId]).toEqual(["c", "a"]);
-    const c = after.points.find((p) => p.id === "c")!;
-    const a = after.points.find((p) => p.id === "a")!;
-    // No handle changed places: s3 keeps c.handleIn.
-    expect(c.handleOut).toEqual({ x: 33, z: -8 });
-    expect(c.handleIn).toEqual({ x: 45, z: 8 });
-    expect(a.handleIn).toBeUndefined();
-    expect(a.handleOut).toBeUndefined();
+    // The handle the removed curve had at c, not the one s3 bends by.
+    expect(drawn(after, joined.id)).toEqual([{ x: 0, z: 0 }, { x: 0, z: 0 }, { x: 33, z: -8 }, { x: 40, z: 0 }]);
+    expect(drawn(after, "s3")).toEqual(drawn(mixed(), "s3"));
+    // The line keeps the direction it was drawn in, a to d, so a stroke on one side stays there (gp40).
+    expect(after.segments.map((s) => `${s.startId}>${s.endId}`).sort()).toEqual(["a>c", "c>d"]);
   });
 
   it("joins two lines saved without a kind into a line", () => {

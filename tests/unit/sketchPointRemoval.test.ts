@@ -30,6 +30,15 @@ function bezierPoint(p0: { x: number; z: number }, p1: { x: number; z: number },
   };
 }
 
+/** A curve as it is drawn, from its end nearer the left: start, out handle, in handle, end. The same read from either end. */
+function drawn(profile: SketchProfile, id: string) {
+  const { startId, endId } = profile.segments.find((segment) => segment.id === id)!;
+  const start = profile.points.find((entry) => entry.id === startId)!;
+  const end = profile.points.find((entry) => entry.id === endId)!;
+  const read = [start, start.handleOut ?? start, end.handleIn ?? end, end].map(({ x, z }) => ({ x, z }));
+  return start.x <= end.x ? read : read.reverse();
+}
+
 describe("sketchProfileWithoutPoint (#641)", () => {
   it("joins the arc halves and the line halves at a crossing, instead of dropping all four", () => {
     // A circle with a straight line across its east point, both cut there.
@@ -184,16 +193,15 @@ describe("deleting the point two curves both end at, or both start at", () => {
     expect(mid.z).toBeCloseTo(20, 1);
   });
 
-  it("lays the joined curve the other way round where another curve bends by the slot", () => {
-    // A curve r -> q ends at q and bends by q's in handle: q cannot take the handle, p can.
+  it("keeps both curves and the drawn direction where another curve bends by the slot", () => {
+    // A curve r -> q ends at q and bends by q's in handle, which the joined curve would need too: both are turned round.
     const profile = head();
     profile.points.push({ id: "r", x: 60, z: 20, handleOut: { x: 60, z: 10 } });
     profile.points[2] = { ...profile.points[2], handleIn: { x: 50, z: 0 } };
     profile.segments.push({ id: "rq", kind: "bezier", startId: "r", endId: "q" });
     const next = sketchProfileWithoutPoint(profile, "m");
-    expect(next.segments.map((segment) => `${segment.startId}>${segment.endId}`)).toEqual(["r>q", "q>p"]);
-    expect(point(next, "q").handleIn).toEqual({ x: 50, z: 0 });
-    expect(point(next, "r")).toEqual(point(profile, "r"));
+    expect(next.segments.map((segment) => `${segment.startId}>${segment.endId}`)).toEqual(["q>r", "p>q"]);
+    expect(drawn(next, "rq")).toEqual(drawn(profile, "rq"));
     expect(middle(next)!.z).toBeCloseTo(20, 1);
   });
 
