@@ -64,7 +64,6 @@ describe("withStraightWalls avoids redundant multi-tolerance re-segmentation", (
     const res = exactSolidFromMesh(cad, positions, indices, {
       freeNumbers: true,
       refuseFreeform: true,
-      budgetMs: 15_000,
       debug: (line) => {
         if (line.startsWith("tolerance ")) tolerances.push(line);
       },
@@ -76,8 +75,9 @@ describe("withStraightWalls avoids redundant multi-tolerance re-segmentation", (
     expect(kinds.torus ?? 0).toBe(0);
     expect(kinds.cylinder ?? 0).toBeGreaterThan(20);
     expect(Math.abs(cad.getVolume(res!.solid) - volume) / volume).toBeLessThan(0.005);
-    // Initial bestSegmentation tests up to 3 tolerances; withStraightWalls must not repeat a full 3-tolerance sweep.
-    expect(tolerances.length).toBeLessThanOrEqual(4);
+    // Counted without a time limit, so a busy computer changes nothing: six sweeps, nine with the straight walls looked
+    // for at every tolerance again.
+    expect(tolerances.length).toBeLessThanOrEqual(6);
     cad.releaseAll();
   }, 60_000);
 });

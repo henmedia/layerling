@@ -195,7 +195,7 @@ describe("Audit gp24-04: page.tsx unsaved tracking, queued background saves, and
   it("registers background createAndOpenProject and relievedMeshes/legacy idle saves in projectShapeSaveQueuesRef", () => {
     const loadEffect = sectionBetween("const reconciled = reconcileLoadedProjectShapeCacheEntry(", ".catch((error) => {");
     expect(loadEffect).toContain("projectShapeSaveQueuesRef.current");
-    expect(loadEffect).toContain("deletedProjectIdsRef.current.has(");
+    expect(loadEffect).toContain("!isDesignDeleted(deletedProjectIdsRef.current)(projectId)");
 
     const createFn = sectionBetween("const createAndOpenProject = (", "const openLylProjectFromFile = useCallback(");
     expect(createFn).toContain("projectShapeSaveQueuesRef.current[project.id]");

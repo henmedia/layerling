@@ -80,7 +80,7 @@ describe("saving the turn (Discussion #3031)", () => {
     const hold = await saving();
     expect(hold.now.videoKind).toBeUndefined();
     expect(missing).not.toHaveBeenCalled();
-    await act(async () => { await expect(hold.now.save("video")).rejects.toThrow(t("viewMode.saveFailed")); });
+    await act(async () => { await expect(hold.now.save("video")).rejects.toThrow(t("error.programPartLoadFailed")); });
     expect(missing).toHaveBeenCalledTimes(1);
     window.removeEventListener("layerling:program-file-missing", missing);
     code.loads = true;
