@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import {
   createEmbedHostLink,
   fileMessage,
+  parseOpenPath,
   type EmbedHostOpenRequest,
   type EmbedHostWindow,
 } from "@/lib/embedHost";
@@ -120,29 +122,123 @@ describe("audit gp38-13: embedHost media-type safety, origin isolation, and open
     }
   });
 
-  it("queues only recognized embed messages while allowedOrigins is pending", () => {
-    const src = readFileSync(resolve(__dirname, "../../apps/web/src/lib/embedHost.ts"), "utf8");
-    const onMessage = src.slice(src.indexOf("const onMessage = (event: MessageEvent) => {"), src.indexOf("self.addEventListener(\"message\", onMessage);"));
-    expect(onMessage).toContain("parseHostMessage(event.data) || parseOpenMessage(event.data)");
+  it("what the host said before the operator's list was there is handled in its order, whatever else was sent between", async () => {
+    const frame = framedEditor();
+    let resolveOrigins!: (list: string[]) => void;
+    const opened: string[] = [];
+    const link = createEmbedHostLink(frame.self, () => undefined, {
+      allowedOrigins: () => new Promise<string[]>((r) => { resolveOrigins = r; }),
+      onOpen: (request) => opened.push(request.path),
+    })!;
+    frame.deliver({ type: "layerling:host", version: 1, name: "Class" });
+    frame.deliver("noise");
+    frame.deliver({ type: "layerling:open", version: 1, path: "A.lyl" });
+    frame.deliver({ type: "other", version: 1 });
+    frame.deliver({ type: "layerling:open", version: 1, path: "Homework/B.lyl" });
+    resolveOrigins(["https://class.example"]);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(opened).toEqual(["A.lyl", "Homework/B.lyl"]);
+    expect(frame.posted.at(-1)?.message).toMatchObject({ type: "layerling:ready", features: ["open", "saved"] });
+    link.dispose();
   });
 
-  it("serializes rapid layerling:open requests with latest-wins pending slot cleared on host change or dispose", () => {
+  /** The page's own handler and its opening of a server design, run with a server whose answers wait. */
+  function openingPage(missing: string[] = []) {
+    const page = readFileSync(resolve(__dirname, "../../apps/web/src/app/page.tsx"), "utf8").replace(/\r\n/g, "\n");
+    const part = (start: string, end: string) => {
+      const from = page.indexOf(start);
+      const to = page.indexOf(end, from);
+      if (from < 0 || to < 0) throw new Error(`Not found in page.tsx: ${start}`);
+      return page.slice(from, to);
+    };
+    const source = `${part("  const pendingEmbedOpenRef = useRef", "  useEffect(() => {\n    const link = createEmbedHostLink(")}
+      ${part("  const openSharedProject = useCallback(", "  /**\n   * A design an app that frames layerling asks for")}
+      ${part("  openForEmbedHostRef.current = (request) => {", "  /**\n   * A design that is gone has nothing left unsaved")}
+      return { ask: (request) => openForEmbedHostRef.current(request), click: openSharedProject };`;
+    const opened: string[] = [];
+    const waiting: Array<() => void> = [];
+    const path = (project: { path?: string; fileName: string }) => [project.path, project.fileName].filter(Boolean).join("/");
+    const scope: Record<string, unknown> = {
+      useRef: (current: unknown) => ({ current }),
+      useCallback: (run: unknown) => run,
+      openingSharedRef: { current: false },
+      openForEmbedHostRef: { current: () => undefined },
+      viewRef: { current: "dashboard" },
+      openDashboard: () => undefined,
+      openLylProjectFromFile: async () => ({ ok: true }),
+      setOpeningSharedKey: () => undefined,
+      setDashboardNotice: () => undefined,
+      sharedProjectKey: path,
+      joinStorePath: (folder: string, name: string) => (folder ? `${folder}/${name}` : name),
+      localizedError: (text: string) => text,
+      t: (key: string) => key,
+      SHARED_PROJECTS_ENDPOINT: "/api/shared-projects",
+      fetch: async (url: string) => {
+        const folder = new URLSearchParams(url.split("?")[1] ?? "").get("path") ?? "";
+        const names = ["A.lyl", "B.lyl", "C.lyl"].filter((name) => !missing.includes(name));
+        return { ok: true, json: async () => ({ projects: names.map((fileName) => ({ fileName, path: folder, name: fileName })) }) };
+      },
+      readSharedInTurn: (project: { path?: string; fileName: string }) => {
+        opened.push(path(project));
+        return new Promise<void>((done) => waiting.push(done));
+      },
+    };
+    const js = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
+    const made = new Function(...Object.keys(scope), js)(...Object.values(scope)) as { ask: (request: EmbedHostOpenRequest) => void; click: (project: { path?: string; fileName: string; name: string }) => Promise<void> };
+    const settle = () => new Promise((r) => setTimeout(r, 5));
+    return {
+      opened,
+      ask: (wanted: string) => made.ask(parseOpenPath(wanted)!),
+      click: (fileName: string) => void made.click({ fileName, path: "", name: fileName }),
+      settle,
+      finish: async () => { waiting.shift()?.(); await settle(); },
+    };
+  }
+
+  it("while one design opens, the last one asked for waits and opens after it, once", async () => {
+    const page = openingPage();
+    page.ask("A.lyl");
+    page.ask("B.lyl");
+    page.ask("Homework/C.lyl");
+    await page.settle();
+    expect(page.opened).toEqual(["A.lyl"]);
+    await page.finish();
+    expect(page.opened).toEqual(["A.lyl", "Homework/C.lyl"]);
+    await page.finish();
+    await page.finish();
+    expect(page.opened).toEqual(["A.lyl", "Homework/C.lyl"]);
+  });
+
+  it("a design that is opening anyway is not opened a second time, and is the last one asked for", async () => {
+    const page = openingPage();
+    page.ask("A.lyl");
+    page.ask("A.lyl");
+    page.ask("B.lyl");
+    page.ask("A.lyl");
+    await page.settle();
+    await page.finish();
+    expect(page.opened).toEqual(["A.lyl"]);
+
+    page.click("B.lyl");
+    page.ask("B.lyl");
+    await page.settle();
+    await page.finish();
+    expect(page.opened).toEqual(["A.lyl", "B.lyl"]);
+  });
+
+  it("one that is not there does not hold up the one waiting, nor the next", async () => {
+    const page = openingPage(["A.lyl", "B.lyl"]);
+    page.ask("A.lyl");
+    page.ask("B.lyl");
+    await page.settle();
+    expect(page.opened).toEqual([]);
+    page.ask("C.lyl");
+    await page.settle();
+    expect(page.opened).toEqual(["C.lyl"]);
+  });
+
+  it("a host that introduces itself again keeps its waiting request", () => {
     const page = readFileSync(resolve(__dirname, "../../apps/web/src/app/page.tsx"), "utf8");
-    expect(page).toContain("const pendingEmbedOpenRef = useRef<EmbedHostOpenRequest | null>(null);");
-
-    const openFn = page.slice(
-      page.indexOf("openForEmbedHostRef.current = (request) => {"),
-      page.indexOf("const forgetUnsavedDesigns = useCallback("),
-    );
-    expect(openFn).toContain("pendingEmbedOpenRef.current = request;");
-    expect(openFn).toContain("const next = pendingEmbedOpenRef.current;");
-    expect(openFn).toContain("pendingEmbedOpenRef.current = null;");
-    expect(openFn).toContain("openForEmbedHostRef.current(next);");
-
-    const linkEffect = page.slice(
-      page.indexOf("const embedHostLinkRef = useRef<EmbedHostLink | null>(null);"),
-      page.indexOf("const sendToEmbedHost = useCallback("),
-    );
-    expect(linkEffect).toContain("pendingEmbedOpenRef.current = null;");
+    expect(page).toContain("createEmbedHostLink(window, setEmbedHost, {");
   });
 });

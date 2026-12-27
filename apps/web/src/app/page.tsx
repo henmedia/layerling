@@ -1911,12 +1911,11 @@ export default function Home() {
   const embedHostLinkRef = useRef<EmbedHostLink | null>(null);
   const [embedHost, setEmbedHost] = useState<EmbedHost | null>(null);
   const openForEmbedHostRef = useRef<(request: EmbedHostOpenRequest) => void>(() => undefined);
+  // One request waits while a design opens, the last one asked for. One for the design that is opening anyway does not.
   const pendingEmbedOpenRef = useRef<EmbedHostOpenRequest | null>(null);
+  const openingSharedPathRef = useRef<string | null>(null);
   useEffect(() => {
-    const link = createEmbedHostLink(window, (host) => {
-      pendingEmbedOpenRef.current = null;
-      setEmbedHost(host);
-    }, {
+    const link = createEmbedHostLink(window, setEmbedHost, {
       // Asked only when framed: a page in its own tab never makes this request.
       allowedOrigins: () => fetchEmbedHostOrigins(SHARED_PROJECTS_ENDPOINT),
       onOpen: (request) => openForEmbedHostRef.current(request),
@@ -4056,6 +4055,7 @@ export default function Home() {
     if (!heldByCaller) {
       if (openingSharedRef.current) return;
       openingSharedRef.current = true;
+      openingSharedPathRef.current = joinStorePath(sharedProject.path ?? "", sharedProject.fileName);
     }
     const key = sharedProjectKey(sharedProject);
     setOpeningSharedKey(key);
@@ -4114,10 +4114,11 @@ export default function Home() {
    */
   openForEmbedHostRef.current = (request) => {
     if (openingSharedRef.current) {
-      pendingEmbedOpenRef.current = request;
+      pendingEmbedOpenRef.current = request.path === openingSharedPathRef.current ? null : request;
       return;
     }
     openingSharedRef.current = true;
+    openingSharedPathRef.current = request.path;
     void (async () => {
       try {
         const query = request.folder ? `?path=${encodeURIComponent(request.folder)}` : "";
