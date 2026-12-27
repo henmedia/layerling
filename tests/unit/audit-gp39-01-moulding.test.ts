@@ -1,4 +1,7 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { cadModifierBaseDeflection } from "@/lib/cadModifierRuntime";
 import { mouldingArc, mouldingProfileFromSketch, mouldingProfilePoints } from "@/lib/mouldingProfile";
 import type { SketchProfile } from "@/types/layerling";
 
@@ -80,5 +83,19 @@ describe("audit gp39-01: mouldingProfileFromSketch curves", () => {
     ], ["s1"]);
     const profile = mouldingProfileFromSketch(quarter, 5, 5);
     expect(profile.sides.filter((side) => side.kind === "arc")).toHaveLength(2);
+  });
+
+  it("initializes moulding tessellation amount from moulding width/height on startEdgeModifier", () => {
+    const src = fs.readFileSync(path.resolve(__dirname, "../../apps/web/src/components/LayerlingEditor.tsx"), "utf8");
+    const start = src.indexOf("const startEdgeModifier = useCallback(");
+    expect(start).toBeGreaterThan(-1);
+    const setCall = src.indexOf("setEdgeModifier({", start);
+    expect(setCall).toBeGreaterThan(start);
+    const block = src.slice(setCall - 220, setCall + 500);
+    expect(block).toContain("readMouldingSettings(");
+    expect(block).toContain("amount: moulding ? Math.min(moulding.width, moulding.height) : amount");
+    // A 0.2 mm moulding needs 0.01 mm linear deflection, not the 0.05 mm deflection of defaultAmount=1.
+    expect(cadModifierBaseDeflection("standard", 0.2).linear).toBeCloseTo(0.01, 6);
+    expect(cadModifierBaseDeflection("standard", 1).linear).toBeCloseTo(0.05, 6);
   });
 });

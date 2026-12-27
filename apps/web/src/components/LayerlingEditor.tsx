@@ -12353,18 +12353,19 @@ export function LayerlingEditor({
     const facePickDisabledReason = meshPart
       ? (meshPart.shape.cadBrep && meshPart.shape.cadBrepFrame ? t("edge.pickFaceDisabledResized") : t("edge.pickFaceDisabledMesh"))
       : null;
+    const moulding = kind === "moulding" ? readMouldingSettings(Math.min(shapeWidth(selectedShape), shapeDepth(selectedShape), selectedShape.height)) : undefined;
     setEdgeModifier({
       kind,
       edges: [],
       selectedEdgeIds: [],
-      amount,
+      amount: moulding ? Math.min(moulding.width, moulding.height) : amount,
       sharpAngle: kept.sharpAngle ?? 25,
       chamferAngle: kept.chamferAngle ?? 45,
       quality: kept.quality ?? "standard",
       tangentChain: defaultCadModifierTangentChain(appliedEdgeTreatmentCount),
       ...(onlyVisibleEdges !== undefined ? { onlyVisibleEdges } : {}),
       ...(kind === "fillet" && kept.concave !== undefined ? { concave: kept.concave } : {}),
-      ...(kind === "moulding" ? { moulding: readMouldingSettings(Math.min(shapeWidth(selectedShape), shapeDepth(selectedShape), selectedShape.height)) } : {}),
+      ...(moulding ? { moulding } : {}),
       preserveEdgeSize: selectedShape.edgeResizeMode === "preserve",
       facePickMode: false,
       faceMesh: null,
