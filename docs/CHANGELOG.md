@@ -12,6 +12,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Vase drawing window: a Done button (Discussion #3113, PabloJonesUK):** **Draw the vase** now has a **Done** button at the bottom that closes the window, and its hint says that every change applies to the vase at once. In a low window the drawing board shrinks instead of running over the hint. In the dark theme, the divider lines in the tool panels are no longer light.
 
+- **Sketch: the stroke's position is greyed out for an open line (Discussion #3115, Richard6360):** Inside, Outside, Wider and Narrower only work on a closed outline; an open line is always centred. The buttons could still be clicked and lit up, and nothing moved. With open lines alone they are now greyed out and **Centred** is shown, in the **Stroke** window of the sketch and under **Fill** in the properties of the finished body. The position you chose is kept and counts again once the outline is closed.
+
 ## 1.216.0
 
 ### New tools, shapes and bricks
