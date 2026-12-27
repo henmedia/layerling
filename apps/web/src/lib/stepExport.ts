@@ -113,66 +113,74 @@ function unsupportedReason(): string {
  */
 export type StepSource = "primitive" | "imported" | "baked" | "profile" | "thread" | "spring" | "helicalGear" | "gridfinity" | "hirth" | "energyChain" | "enclosure" | "icosahedron" | "unsupported";
 
-function hasExactProfile(shape: WorkplaneShape) {
+function hasExactProfile(shape: WorkplaneShape, rethrowMemoryFault = false) {
   try {
     return cadModifierProfileForShape(asDesignedRound(shape), { designedRound: true }) !== null;
-  } catch {
+  } catch (error) {
+    if (rethrowMemoryFault) throwIfKernelBroken(error);
     return false;
   }
 }
 
-function hasExactThread(shape: WorkplaneShape) {
+function hasExactThread(shape: WorkplaneShape, rethrowMemoryFault = false) {
   try {
     return cadModifierThreadForShape(shape) !== null;
-  } catch {
+  } catch (error) {
+    if (rethrowMemoryFault) throwIfKernelBroken(error);
     return false;
   }
 }
 
-function hasExactSpring(shape: WorkplaneShape) {
+function hasExactSpring(shape: WorkplaneShape, rethrowMemoryFault = false) {
   try {
     return cadModifierSpringForShape(shape) !== null;
-  } catch {
+  } catch (error) {
+    if (rethrowMemoryFault) throwIfKernelBroken(error);
     return false;
   }
 }
 
-function hasExactHelicalGear(shape: WorkplaneShape) {
+function hasExactHelicalGear(shape: WorkplaneShape, rethrowMemoryFault = false) {
   try {
     return cadModifierHelicalGearForShape(shape, { anySize: true }) !== null;
-  } catch {
+  } catch (error) {
+    if (rethrowMemoryFault) throwIfKernelBroken(error);
     return false;
   }
 }
 
-function hasExactHirth(shape: WorkplaneShape) {
+function hasExactHirth(shape: WorkplaneShape, rethrowMemoryFault = false) {
   try {
     return cadModifierHirthForShape(shape) !== null;
-  } catch {
+  } catch (error) {
+    if (rethrowMemoryFault) throwIfKernelBroken(error);
     return false;
   }
 }
 
-function hasExactEnergyChain(shape: WorkplaneShape) {
+function hasExactEnergyChain(shape: WorkplaneShape, rethrowMemoryFault = false) {
   try {
     return cadModifierEnergyChainForShape(shape) !== null;
-  } catch {
+  } catch (error) {
+    if (rethrowMemoryFault) throwIfKernelBroken(error);
     return false;
   }
 }
 
-function hasExactEnclosure(shape: WorkplaneShape) {
+function hasExactEnclosure(shape: WorkplaneShape, rethrowMemoryFault = false) {
   try {
     return cadModifierEnclosureForShape(shape, { forStep: true }) !== null;
-  } catch {
+  } catch (error) {
+    if (rethrowMemoryFault) throwIfKernelBroken(error);
     return false;
   }
 }
 
-function hasExactGridfinity(shape: WorkplaneShape) {
+function hasExactGridfinity(shape: WorkplaneShape, rethrowMemoryFault = false) {
   try {
     return cadModifierGridfinityForShape(shape) !== null;
-  } catch {
+  } catch (error) {
+    if (rethrowMemoryFault) throwIfKernelBroken(error);
     return false;
   }
 }
@@ -202,6 +210,10 @@ function exactTorusPart(shape: WorkplaneShape) {
 }
 
 export function stepSourceForShape(shape: WorkplaneShape): StepSource {
+  return classifyStepSource(shape, false);
+}
+
+function classifyStepSource(shape: WorkplaneShape, rethrowMemoryFault: boolean): StepSource {
   // A taper or lean is no part of the primitives: the box would go out as a
   // plain box. A tapered, leaning or twisted prism goes out as its loft. A
   // stored or imported B-Rep never holds one: an edge treatment bakes the
@@ -212,7 +224,7 @@ export function stepSourceForShape(shape: WorkplaneShape): StepSource {
     // Sewn from the triangles it is drawn with. A twisted one is drawn in bands, thousands of triangles the kernel sews
     // for minutes.
     if (shape.kind === "icosahedron" && !shape.extrudeTwist && !shapeHasAlongDeform(shape)) return "icosahedron";
-    return hasExactProfile(shape) ? "profile" : "unsupported";
+    return hasExactProfile(shape, rethrowMemoryFault) ? "profile" : "unsupported";
   }
   if (shape.kind === "mesh" && shape.importedMesh?.brepStep) return "imported";
   const oval = (shape.kind === "cylinder" || shape.kind === "cone") && Math.abs(shapeWidth(shape) - shapeDepth(shape)) >= SIZE_EPS;
@@ -229,14 +241,14 @@ export function stepSourceForShape(shape: WorkplaneShape): StepSource {
   if (EXACT_KINDS.has(shape.kind) && !oval && !drilled && !relieved && !roundedLegacyBox && !sliced && !flared) return "primitive";
   if (exactTorusPart(shape) || exactBoxFramePart(shape)) return "primitive";
   if (shape.cadBrep) return "baked";
-  if (hasExactProfile(shape)) return "profile";
-  if (hasExactThread(shape)) return "thread";
-  if (hasExactSpring(shape)) return "spring";
-  if (hasExactHelicalGear(shape)) return "helicalGear";
-  if (hasExactGridfinity(shape)) return "gridfinity";
-  if (hasExactHirth(shape)) return "hirth";
-  if (hasExactEnergyChain(shape)) return "energyChain";
-  if (hasExactEnclosure(shape)) return "enclosure";
+  if (hasExactProfile(shape, rethrowMemoryFault)) return "profile";
+  if (hasExactThread(shape, rethrowMemoryFault)) return "thread";
+  if (hasExactSpring(shape, rethrowMemoryFault)) return "spring";
+  if (hasExactHelicalGear(shape, rethrowMemoryFault)) return "helicalGear";
+  if (hasExactGridfinity(shape, rethrowMemoryFault)) return "gridfinity";
+  if (hasExactHirth(shape, rethrowMemoryFault)) return "hirth";
+  if (hasExactEnergyChain(shape, rethrowMemoryFault)) return "energyChain";
+  if (hasExactEnclosure(shape, rethrowMemoryFault)) return "enclosure";
   if (shape.kind === "icosahedron") return "icosahedron";
   // An oval cylinder or cone without a profile: the builder says why it is skipped.
   if (EXACT_KINDS.has(shape.kind) && !roundedLegacyBox && !sliced) return "primitive";
@@ -988,7 +1000,7 @@ function buildHingeBodyParts(brep: Brep, shape: WorkplaneShape, options?: { rais
   const holes: BrepSolid[] = [];
   const knuckles = new Map<number, { solids: BrepSolid[]; holes: BrepSolid[] }>();
   for (const part of hingeWorldParts(shape, options)) {
-    const source = stepSourceForShape(part);
+    const source = classifyStepSource(part, true);
     const built = source === "primitive" ? buildExactSolid(brep, part) : source === "profile" ? buildProfileBody(brep, part) : { skip: `its ${part.kind} part has no exact body` };
     if ("skip" in built) return built;
     const own = part.knuckle === undefined ? { solids, holes } : knuckles.get(part.knuckle) ?? { solids: [], holes: [] };
@@ -1647,7 +1659,7 @@ async function buildBodyAsDrawn(brep: Brep, shape: WorkplaneShape, source: StepS
   const origin = partOrigins.get(shape);
   const stretchedBody = async (): Promise<BuildOutcome | null> => {
     if (!origin) return null;
-    const own = await buildSourcedBody(brep, origin.part, stepSourceForShape(origin.part), budget);
+    const own = await buildSourcedBody(brep, origin.part, classifyStepSource(origin.part, true), budget);
     const solid = own && !("skip" in own) ? transformGroupSolid(brep, own.solid, origin.group, origin.stretch) : null;
     if (solid && budget.stretching) budget.stretching.parts += 1;
     return solid && { solid, ...(own && "missing" in own && own.missing ? { missing: own.missing } : {}) };
@@ -1835,7 +1847,7 @@ async function collectStretchedGroupHoles(
 async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: SkippedShape[], holes: ScopeHole[], budget: ExactExportBudget) {
   // A bundle of holes among the holes of a group set as a hole is its holes too.
   for (const shape of withBundlesOpened(shapes).map((entry) => entry.shape).filter((s) => s.hole)) {
-    const source = stepSourceForShape(shape);
+    const source = classifyStepSource(shape, true);
     if (source === "unsupported" && isOpenableGroup(shape)) {
       const rawVisible = (shape.groupedShapes ?? []).filter((child) => !child.hidden);
       const children = openedGroupParts(shape);
@@ -1909,7 +1921,7 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
   const parts: ScopePart[] = [];
   for (const { shape, bundle, boreOwner, fromBundle } of entries.filter((entry) => !entry.shape.hole)) {
     let built: BuildOutcome;
-    const source = stepSourceForShape(shape);
+    const source = classifyStepSource(shape, true);
     if (source === "unsupported" && isOpenableGroup(shape)) {
       // Its holes were cut inside; the holes around it still reach its bodies below.
       // Shown in one colour, its touching solids are one body; with Multicolor each part keeps its own (#2372). Where only

@@ -65,6 +65,7 @@ import { normalizeSketchStroke } from "@/lib/sketchStroke";
 import { textHasEdge } from "@/lib/textEdge";
 import { textFillComponents, textFillPieceGeometry, textHasFill } from "@/lib/textFill";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { energyChainSpec, normalizeEnergyChain } from "@/lib/energyChain";
 import { energyChainExactPiece } from "@/lib/energyChainGeometry";
 import { threadBuildPlan, WHITWORTH_PROFILE_CONSTANTS } from "@/lib/threadGeometry";
@@ -2119,7 +2120,8 @@ export function cadModifierProfileForShape(shape: WorkplaneShape, options: { des
       const part: CadModifierProfilePart = { kind: "extrusion", loops: [outline], height: shape.height, transform: profileTransformForShape(shape), flare };
       validateCadProfile(part);
       return part;
-    } catch {
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
       return null;
     }
   }
@@ -2135,14 +2137,16 @@ export function cadModifierProfileForShape(shape: WorkplaneShape, options: { des
     if (shapeHasSymmetricDeform(shape)) return null;
     try {
       return slopedProfile(shape, width, depth, options.designedRound);
-    } catch {
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
       return null;
     }
   }
   if (shapeHasShapeDeform(shape)) {
     try {
       return deformedLoftProfile(shape, width, depth, options.designedRound);
-    } catch {
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
       return null;
     }
   }
@@ -2152,7 +2156,8 @@ export function cadModifierProfileForShape(shape: WorkplaneShape, options: { des
       const part: CadModifierProfilePart = { kind: "extrusion", loops: [cornerReliefLoop(width, depth, relief)], height: shape.height, transform: profileTransformForShape(shape) };
       validateCadProfile(part);
       return part;
-    } catch {
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
       return null;
     }
   }
@@ -2185,7 +2190,8 @@ export function cadModifierProfileForShape(shape: WorkplaneShape, options: { des
     if (profile.grow) part.grow = profile.grow;
     validateCadProfile(part);
     return part;
-  } catch {
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
     // Whatever goes wrong here, the shape still has its display mesh.
     return null;
   }
