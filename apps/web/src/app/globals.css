@@ -4143,6 +4143,29 @@ html[data-theme="dark"] .shell-openings-summary {
   font-weight: 700;
 }
 
+.edge-modifier-field.tool-roles .tool-role-select-row {
+  display: flex;
+  width: 100%;
+}
+
+.edge-modifier-field.tool-roles .tool-role-select-row select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.edge-modifier-field.tool-roles .cut-out-parts-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0 0 0 8px;
+  list-style: none;
+}
+
+.edge-modifier-field.tool-roles .cut-out-parts-more {
+  color: #7a6650;
+  font-size: 12px;
+}
+
 .edge-modifier-field.tool-roles button {
   display: inline-flex;
   align-items: center;
