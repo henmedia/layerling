@@ -920,10 +920,19 @@ function houseRoofProfile(shape: WorkplaneShape, width: number, depth: number): 
 function headLoftProfile(shape: WorkplaneShape, width: number, depth: number): CadModifierProfilePart | null {
   if (!drawnRound(shape.sides, ROUND_FROM_SIDES, Math.floor(roundSideCount(shape.sides, width, depth)), width, depth)) return null;
   const stretch = depth / width;
+  // When wider than deep (rx > rz), OCCT's smooth loft through horizontal ellipses yields a defective B-spline side
+  // face that fails fillet/chamfer and reads back invalid from STEP. Lofting with the major axis along Z and turning
+  // 90 deg about Y keeps the exact body, seam position, and edge numbering while building a valid solid.
+  const wide = width > depth;
   const through = headLoftStations(width, shape.height, shape.headCrown, shape.headJaw, shape.headNeck, shape.headTop, shape.headNeckStraight)
-    .map((station) => ({ y: station.y, loops: [ellipseLoop(station.r, station.r * stretch)] }));
+    .map((station) => ({ y: station.y, loops: [wide ? ellipseLoop(station.r * stretch, station.r) : ellipseLoop(station.r, station.r * stretch)] }));
   const part: CadModifierProfilePart = {
-    kind: "loft", loops: through[0].loops, topLoops: through[through.length - 1].loops, height: shape.height, through, transform: profileTransformForShape(shape),
+    kind: "loft",
+    loops: through[0].loops,
+    topLoops: through[through.length - 1].loops,
+    height: shape.height,
+    through,
+    transform: profileTransformForShape(shape, wide ? new THREE.Matrix4().makeRotationY(Math.PI / 2) : undefined),
   };
   validateCadProfile(part);
   return part;
