@@ -7,7 +7,7 @@ import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { isProgramLoadErrorMessage } from "@/lib/programLoadError";
 import { localizedErrorDetail } from "@/lib/userErrors";
-import { createLocalId, localIdBase } from "@/lib/localIds";
+import { CLONED_ID_END, createLocalId, localIdBase } from "@/lib/localIds";
 import { DEFAULT_SNAP_FIT_THICKNESS } from "@/lib/snapFit";
 import { DEFAULT_LID_DRAW_CLAMP, DRAW_LATCH_EMBED, MAX_LID_DRAW_CLAMP, MIN_LID_DRAW_CLAMP, lidDrawLatchMeasures, lidDrawLatchSections } from "@/lib/lidDrawLatch";
 import { DEFAULT_LID_HOOK_LENGTH, MAX_LID_HOOK_LENGTH, MIN_LID_HOOK_LENGTH, lidHookClaspMeasures, lidHookClaspSection } from "@/lib/lidHookClasp";
@@ -7591,7 +7591,8 @@ export function lidPanelAsk(tool: LidOptions): LidOptions {
 }
 
 /** Whether an id is that of the brick hinge from the shape library, which ends as a lid's knuckles do and is none of them. */
-export const isBrickHingeId = (id: string) => /^brick-hinge(?:-[0-9a-z]+){3,5}(?:-(?:copy|paste|insert|restore)(?:-[0-9a-z]+){3,5})*$/.test(localIdBase(id));
+const BRICK_HINGE_ID = new RegExp(`^brick-hinge(?:-[0-9a-z]+){3,5}${CLONED_ID_END}$`);
+export const isBrickHingeId = (id: string) => BRICK_HINGE_ID.test(localIdBase(id));
 
 /** Whether a body has a hinge from an earlier lid: its knuckles stand over the rim, so no level rim is found under them. */
 export function lidHingedBefore(shape: WorkplaneShape): boolean {

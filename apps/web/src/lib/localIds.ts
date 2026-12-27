@@ -22,6 +22,12 @@ export function derivedLocalId(sourceId: string, role: "group-child" | "ungroup"
   return createLocalId(`${localIdBase(sourceId)}-${role}`);
 }
 
+/**
+ * What copying, pasting, inserting and restoring hang onto an id, once or several times, as the source of a pattern. No
+ * part of the unique end may be one of the words: read in two ways, a long id would take the pattern for ever.
+ */
+export const CLONED_ID_END = "(?:-(?:copy|paste|insert|restore)(?:-(?!(?:copy|paste|insert|restore)(?:-|$))[0-9a-z]+){3,5})*";
+
 /** The id an object had before any grouping or ungrouping gave it a derived one. */
 export function localIdBase(id: string) {
   return id.split(/-(?:group-child|ungroup|bore)-/)[0] || id;

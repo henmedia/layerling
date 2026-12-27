@@ -8,7 +8,7 @@ import { shapeBedFootprint } from "@/lib/printBed";
 import { multicolorChoiceOf } from "@/lib/groupColors";
 import { groupedContentScale } from "@/lib/groupScale";
 import { hingeKnuckleRadius, isBrickHingeId } from "@/lib/lidTool";
-import { localIdBase } from "@/lib/localIds";
+import { CLONED_ID_END, localIdBase } from "@/lib/localIds";
 import { canChangeSurfaceTexture, shapeUnderSurfaceTexture } from "@/lib/surfaceTextureShape";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
@@ -35,11 +35,10 @@ export const isLidBox = (child: WorkplaneShape) => isHollowedBox(child) || (!chi
  * cheeks (or tubes, rails ...) and its labels, magnets' posts and pockets, a gasket's groove and rim, dimples, a finger
  * notch, a thread, lugs, a tether's bead, a slide-in lid's grooves. The id keeps saying it as the part is grouped and ungrouped.
  */
-const CLONE_SUFFIX = "(?:-(?:copy|paste|insert|restore)(?:-[0-9a-z]+){3,5})*";
 const LID_PART = new RegExp(`-(?:${[
   "hinge", "hinge-cuts", "latch-(?:rails|tubes|catches|blocks|ledges|bosses|cheeks)(?:-[0-9a-z]+){3,5}-label-\\d+", "latch-(?:rails|tubes|catches|blocks|ledges|bosses|cheeks)",
   "magnet", "magnet-posts?", "gasket-groove", "gasket-rim", "click-dimples", "finger-notch", "thread", "lugs", "tether-bead", "slide-grooves",
-].join("|")})(?:-[0-9a-z]+){3,5}${CLONE_SUFFIX}$`);
+].join("|")})(?:-[0-9a-z]+){3,5}${CLONED_ID_END}$`);
 export const lidGroupPart = (shape: Pick<WorkplaneShape, "id">) => LID_PART.test(localIdBase(shape.id)) && !isBrickHingeId(shape.id);
 
 /**

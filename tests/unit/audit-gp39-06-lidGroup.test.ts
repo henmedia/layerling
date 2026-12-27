@@ -203,4 +203,11 @@ describe("Audit gp39-06: own parts in a lid's group (Discussion #3087)", () => {
     });
     expect(lidGroupBodyResized(stretchedHidden, isBox)?.hidden).toBe(true);
   });
+
+  it("reads a very long id of repeated words at once", () => {
+    const started = performance.now();
+    expect(lidGroupPart({ id: `box-hinge-a-b-c${"-copy".repeat(400)}!` })).toBe(false);
+    expect(isBrickHingeId(`brick-hinge-a-b-c${"-copy".repeat(400)}!`)).toBe(false);
+    expect(performance.now() - started).toBeLessThan(500);
+  });
 });
