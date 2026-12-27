@@ -117,4 +117,37 @@ describe("Audit gp39-06: own parts in a lid's group (Discussion #3087)", () => {
       expect(restored.filter(lidGroupPart)).toHaveLength(hinge ? 1 : 0);
     }
   });
+
+  it("recognizes cloned lid parts and brick hinges after copy, paste, insert or restore", () => {
+    const box = part("case", 0, 0, 20, { color: "#cc0000" });
+    const hinge = part(createLocalId("case-hinge"), 0, -17, 6, { width: 39, depth: 6, elevation: 14 });
+    const magnet = part(createLocalId("case-magnet"), 15, 10, 4, { width: 6, depth: 6, hole: true });
+    const latchLabel = part(createLocalId(`${createLocalId("case-latch-tubes")}-label-0`), 0, 15, 2, { width: 10, depth: 4 });
+    const brickHinge = part(createLocalId("brick-hinge"), 23, 0, 6, { width: 6, depth: 10 });
+    const handle = part("handle", 23, 0, 6, { width: 6, depth: 10 });
+
+    const orig = canonicalizeShape({ ...groupedShape([box, hinge, magnet, latchLabel, handle])!, id: "box", groupOperation: "group" });
+    const origOnly = canonicalizeShape({ ...groupedShape([box, hinge])!, id: "box2", groupOperation: "group" });
+    const origLid: WorkplaneShape = { ...part("lid", 80, 0, 6), lidFor: { body: "box", options: normalizeLidOptions({ hinge: true }), parts: ["pin1"] } };
+    const origPin = part("pin1", 80, 25, 2);
+
+    const [copied, copiedOnly, copiedBrick] = cloneWorkplaneShapesWithFreshIds([orig, origOnly, brickHinge], "copy");
+    const [pasted] = cloneWorkplaneShapesWithFreshIds([copied], "paste");
+
+    for (const candidate of [copied, pasted]) {
+      const own = lidGroupOwnParts(candidate, (child) => localIdBase(child.id).startsWith("case") && !lidGroupPart(child));
+      expect(own.lidParts).toBe(true);
+      expect(own.parts.map((child) => child.name)).toEqual(["handle"]);
+    }
+    expect(lidGroupOnlyBox(copiedOnly)).not.toBeNull();
+    expect(isBrickHingeId(copiedBrick.id)).toBe(true);
+    expect(lidGroupPart(copiedBrick)).toBe(false);
+    // Editing the box in an opened copied group still detects box changes.
+    const opened = restoreGroupedChildren(copiedOnly);
+    const taller = opened.map((child) => (lidGroupPart(child) ? child : { ...child, height: child.height + 10 }));
+    expect(lidGroupBoxChanged(opened, taller)).toBe(true);
+    // Keep origLid/origPin used cleanly (verify link rewrite alongside group copy)
+    const [cBody, cLid] = cloneWorkplaneShapesWithFreshIds([orig, origLid, origPin], "copy");
+    expect(cLid.lidFor?.body).toBe(cBody.id);
+  });
 });
