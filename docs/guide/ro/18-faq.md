@@ -284,6 +284,8 @@ Mai mult: [Simplificarea unei plase importate](chapter:files-and-saving#simplify
 
 Nu. Cele 250.000 de triunghiuri sunt doar valoarea implicită pentru tăierea plaselor importate, ca să nu se blocheze calculatoarele mai lente. Salvează proiectul, apoi apasă în mesaj butonul care mărește limita; după o grupare, grupează imediat din nou. Poți seta și singur {{ui:workspace.booleanTriangleLimit}}, în setări, la {{ui:workspace.appearance}}, până la 5 milioane. Pe un calculator rapid, o gaură într-o plasă de 600.000 de triunghiuri durează câteva secunde; la 2 milioane pot fi 20 de secunde sau mai mult și mai mulți GB de memorie. Dacă este prea mult pentru calculatorul tău, redu mai întâi plasa cu {{ui:editor.tool.simplify}}.
 
+De multe ori nu trebuie să grupezi deloc: o gaură lăsată negrupată este scoasă la export din fiecare corp separat. Este mai rapid, iar un model în mai multe culori, cum ar fi o litofanie, își păstrează straturile de culoare, pe care gruparea le-ar uni într-un singur corp. Dacă exportul durează tot mult și corpurile doar se ating, bifează {{ui:export.keepOverlaps}} în fereastra de export.
+
 Mai mult: [Simplificarea unei plase importate](chapter:files-and-saving#simplifying-an-imported-mesh)
 
 ### De ce eșuează o tăiere sau de ce plasa mea „nu este etanșă”?

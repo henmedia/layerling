@@ -2685,6 +2685,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "status.deletedOne": "도형 1개를 삭제했습니다",
   "status.deletedMany": "도형 {count}개를 삭제했습니다",
   "status.cutTooComplex": "이 형상은 너무 복잡하여 잘라낼 수 없습니다. 삼각형 {triangles}개이며 한도는 {limit}개입니다. 먼저 메시를 데시메이트(단순화)하거나 작업 공간 설정에서 한도를 높이세요.",
+  "status.holeMayStayLoose": "또는 구멍을 그룹화하지 않고 두세요. 내보낼 때 맞닿은 모든 바디에서 깎여 나갑니다.",
   "status.raiseTriangleLimit": "한도를 {limit}개로 올리기",
   "status.triangleLimitRaised": "이제 가져온 메시를 삼각형 {limit}개까지 잘라냅니다. 마지막 단계를 다시 실행하세요. 큰 메시는 시간이 조금 걸릴 수 있습니다.",
   "status.groupNotMerged": "그룹화되었으나 하나의 솔리드로 병합되지는 않았습니다. 부품들의 삼각형 합계가 {triangles}개로 한도({limit}개)를 초과합니다. 내보내면 겹친 상태로 남아 슬라이서에서 오류(비다양체 모서리)로 보고될 수 있습니다. 작업 공간 설정에서 한도를 높이거나 메시를 단순화한 후 다시 그룹화하세요.",

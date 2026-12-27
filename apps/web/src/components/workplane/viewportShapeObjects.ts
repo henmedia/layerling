@@ -79,7 +79,7 @@ import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
 import { createBrickGeometry } from "@/lib/brickGeometry";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
 import { pictureFrameSettingsKey } from "@/lib/pictureFrame/frameSettings";
-import { buildGroupDisplayMesh, groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
+import { buildGroupDisplayMesh, drawnPartColorMeshes, groupCutsAsParts, groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { boundsForShapesOfVertices } from "@/lib/editorMeshCore";
 import { customFontRevision, fontChangeCount } from "@/lib/textFonts";
 import { rulerTicks } from "@/lib/rulerDimensions";
@@ -5942,6 +5942,26 @@ function partColorInputOf(mesh: NonNullable<WorkplaneShape["importedMesh"]>, par
       // own closed parts, as the export has it: the faces of its mesh by colour are open shells, which cannot tell what
       // lies inside them (Discussion #2604, Antigravity round 2).
       if (part.groupedShapes?.length && (part.importedMesh || holdsColoredCutGroup(part)) && groupShowsPartColors(part) && groupOpensAsDrawn(part) && !shapeHasShapeDeform(part) && !part.edgeTreatments?.length && !part.paint?.length && !part.surfaceTexture && !part.cylinderWrap && !part.vase) {
+        // Opening gives some parts of a resized group another form: a tube's wall came back thinner, and a hole in it took
+        // the colour of the plug inside. Those go in as they are drawn.
+        if (!groupCutsAsParts(part)) {
+          drawnPartColorMeshes(part).forEach(({ mesh: { vertices, faces }, color, faceColors }, index) => {
+            const byColor = new Map<string, typeof faces>();
+            faces.forEach((face, at) => {
+              const key = faceColors?.[at] ?? color;
+              const list = byColor.get(key);
+              if (list) list.push(face);
+              else byColor.set(key, [face]);
+            });
+            byColor.forEach((list, key) => {
+              const positions = new Float32Array(list.length * 9);
+              list.forEach((face, at) => face.forEach((corner, k) => positions.set(vertices[corner], at * 9 + k * 3)));
+              const { r, g, b } = new THREE.Color(key);
+              sources.push({ positions, groups: [], color: [r, g, b], partKey: `${part.id}/${index}#${key}`, order: partIndex, mirrored: false });
+            });
+          });
+          return;
+        }
         const inner = restoreGroupedChildren(part);
         if (inner.length) {
           inner.forEach((child) => addPart(child, partIndex));

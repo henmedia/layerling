@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { numberLocale, translate, type Language } from "@/lib/i18n";
 import { noticeHelpSection } from "@/lib/noticeHelp";
-import { raisedTriangleLimit } from "@/lib/triangleLimitNotice";
+import { raisedTriangleLimit, withLooseHoleHint } from "@/lib/triangleLimitNotice";
 import { DEFAULT_BOOLEAN_TRIANGLE_LIMIT, normalizeWorkspaceSettings, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 
 /*
@@ -56,5 +56,26 @@ describe("the button that raises the triangle limit", () => {
 
   it("leads to the question about the limit in the FAQ", () => {
     for (const language of languages) expect(noticeHelpSection(message("status.cutTooComplex", 616_208, 250_000, language), language), language).toBe("faqCutLimit");
+  });
+});
+
+describe("the hint that a hole may stay ungrouped", () => {
+  it("follows a cut too large for the limit, the time or the memory, in every language", () => {
+    for (const language of languages) {
+      const hint = translate(language, "status.holeMayStayLoose");
+      const atLimit = message("status.cutTooComplex", 616_208, 250_000, language);
+      for (const told of [atLimit, translate(language, "status.computeTimedOut"), translate(language, "error.outOfMemory")]) {
+        expect(withLooseHoleHint(told, true, language), language).toContain(hint);
+        expect(withLooseHoleHint(told, false, language), language).toBe(told);
+      }
+      // The button that raises the limit and the way to the FAQ stay.
+      expect(raisedTriangleLimit(withLooseHoleHint(atLimit, true, language), 250_000, language), language).toBe(1_000_000);
+      expect(noticeHelpSection(withLooseHoleHint(translate(language, "status.computeTimedOut"), true, language), language), language).toBe("faqCutLimit");
+    }
+  });
+
+  it("does not follow a cut that failed for another reason", () => {
+    const open = translate("en", "status.cutOpenPart", { name: "Box", count: 3 });
+    expect(withLooseHoleHint(open, true, "en")).toBe(open);
   });
 });

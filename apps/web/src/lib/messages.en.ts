@@ -2698,6 +2698,7 @@ export const MESSAGES_EN = {
   "status.deletedOne": "Deleted 1 shape",
   "status.deletedMany": "Deleted {count} shapes",
   "status.cutTooComplex": "This geometry is too complex to cut: {triangles} triangles, the limit is {limit}. Decimate (simplify) the mesh first, or raise the limit in the workspace settings.",
+  "status.holeMayStayLoose": "Or leave the hole ungrouped: the export cuts it out of every body it reaches.",
   "status.raiseTriangleLimit": "Raise limit to {limit}",
   "status.triangleLimitRaised": "Imported meshes are now cut up to {limit} triangles. Repeat the last step; a large mesh can take a while.",
   "status.groupNotMerged": "Grouped, but not merged into one solid: together the parts have {triangles} triangles, more than the limit of {limit}. An export keeps them overlapping, which slicers report as errors (non-manifold edges). Raise the limit in the workspace settings or simplify the mesh, then group again.",

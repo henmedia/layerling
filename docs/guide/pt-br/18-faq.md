@@ -284,6 +284,8 @@ Saiba mais: [Simplificando uma malha importada](chapter:files-and-saving#simplif
 
 Não. Os 250.000 triângulos são apenas o padrão para cortar malhas importadas, para que computadores mais lentos não travem. Salve o projeto e clique, na mensagem, no botão que aumenta o limite; depois de um agrupamento, ele agrupa de novo na hora. Você também pode ajustar {{ui:workspace.booleanTriangleLimit}} por conta própria, nas configurações, em {{ui:workspace.appearance}}, até 5 milhões. Em um computador rápido, um furo em uma malha de 600.000 triângulos leva alguns segundos; com 2 milhões, podem ser 20 segundos ou mais e vários GB de memória. Se for demais para o seu computador, reduza antes a malha com {{ui:editor.tool.simplify}}.
 
+Muitas vezes nem é preciso agrupar: um buraco que você deixa sem agrupar é retirado de cada corpo separadamente na exportação. É mais rápido, e um modelo de várias cores, como uma litofania, mantém suas camadas de cor, que o agrupamento juntaria em um só corpo. Se a exportação ainda demorar e os corpos apenas se tocarem, marque {{ui:export.keepOverlaps}} na janela de exportação.
+
 Saiba mais: [Simplificando uma malha importada](chapter:files-and-saving#simplifying-an-imported-mesh)
 
 ### Por que um corte falha, ou por que a minha malha "não é fechada"?

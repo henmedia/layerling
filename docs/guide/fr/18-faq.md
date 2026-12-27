@@ -284,6 +284,8 @@ Pour en savoir plus : [Simplifier un maillage importé](chapter:files-and-saving
 
 Non. Les 250 000 triangles ne sont que la valeur par défaut pour la découpe des maillages importés, afin que les ordinateurs plus lents ne se bloquent pas. Enregistrez votre design, puis cliquez dans le message sur le bouton qui relève la limite ; après un groupement, il groupe de nouveau aussitôt. Vous pouvez aussi régler {{ui:workspace.booleanTriangleLimit}} vous-même, dans les paramètres sous {{ui:workspace.appearance}}, jusqu’à 5 millions. Sur un ordinateur rapide, un trou dans un maillage de 600 000 triangles prend quelques secondes ; avec 2 millions, cela peut être 20 secondes ou plus et plusieurs Go de mémoire. Si c’est trop pour votre ordinateur, réduisez d’abord le maillage avec {{ui:editor.tool.simplify}}.
 
+Souvent, il n’est pas nécessaire de grouper : un trou que vous laissez non groupé est retiré de chaque corps séparément lors de l’exportation. C’est plus rapide, et un modèle multicolore comme une lithophanie garde ses couches de couleur, que le groupement réunirait en un seul corps. Si l’exportation reste longue et que les corps ne font que se toucher, cochez {{ui:export.keepOverlaps}} dans la fenêtre d’exportation.
+
 Pour en savoir plus : [Simplifier un maillage importé](chapter:files-and-saving#simplifier-un-maillage-importe)
 
 ### Pourquoi une découpe échoue-t-elle, ou pourquoi mon maillage n'est-il « pas étanche » ?

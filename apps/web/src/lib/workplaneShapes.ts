@@ -1803,6 +1803,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.groupedBaseWidth === b.groupedBaseWidth &&
     a.groupedBaseDepth === b.groupedBaseDepth &&
     a.groupedBaseHeight === b.groupedBaseHeight &&
+    Boolean(a.cutAsDrawn) === Boolean(b.cutAsDrawn) &&
     a.groupOperation === b.groupOperation &&
     a.multicolor === b.multicolor &&
     Boolean(a.multicolorFromPaint) === Boolean(b.multicolorFromPaint) &&

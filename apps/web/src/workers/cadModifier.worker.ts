@@ -386,7 +386,7 @@ function restoredExactSolid(cad: OcctKernel, stored: ShapeHandle, transform: num
 
 /** The torus of a session that holds one plain torus and nothing else, with the even scale its placement carries. */
 function plainTorusOf(parts: CadModifierMeshPart[]) {
-  if (parts.length !== 1) return null;
+  if (parts.length !== 1 || parts[0].grown) return null;
   const primitive = parts[0].primitive;
   if (primitive?.kind !== "torus" || parts[0].profile) return null;
   // Part of a tube or a hollow tube is no plain torus: its offset is left to the kernel's own offset.
@@ -397,7 +397,14 @@ function plainTorusOf(parts: CadModifierMeshPart[]) {
   return scale > 1e-9 ? { primitive, scale } : null;
 }
 
+/** A part's body. One of an evenly stretched group is built at its own size and grown, which keeps every plane and circle. */
 function reconstructSolid(cad: OcctKernel, part: CadModifierMeshPart) {
+  if (!part.grown) return reconstructOwnSolid(cad, part);
+  const { factor, offset: [x, y, z] } = part.grown;
+  return withSolidHandles(cad, (own) => applyCadTransform(cad, own(reconstructOwnSolid(cad, part)), [factor, 0, 0, x, 0, factor, 0, y, 0, 0, factor, z]));
+}
+
+function reconstructOwnSolid(cad: OcctKernel, part: CadModifierMeshPart) {
   if (part.primitive) {
     return reconstructPrimitiveSolid(cad, part.primitive);
   }

@@ -963,7 +963,9 @@ describe("the cone hinge as exact parts (#1007)", () => {
 
   it("goes to the kernel in parts from both of the editor's calls, each knuckle of B in its scope, and as its mesh as a hole", () => {
     const editor = readFileSync(fileURLToPath(new URL("../../apps/web/src/components/LayerlingEditor.tsx", import.meta.url)), "utf8").replace(/\s+/g, " ");
-    expect(editor.match(/cadModifierSourceParts\((?:entry\.)?shape\)\.map\(\(part\) => \(\{ part, scope: hingePartScope\((?:entry\.)?scope, part\) \}\)\)/g)).toHaveLength(2);
+    expect(editor).toMatch(/function cadSourceEntries\(\{ shape, scope, grown \}: EdgeToolPart\) \{ return cadModifierSourceParts\(shape\)\.map\(\(part\) => \{[^}]*return \{ part, scope: hingePartScope\(scope, part\), grown \};/);
+    expect(editor.match(/\.flatMap\(cadSourceEntries\)/g)).toHaveLength(2);
+    expect(editor.match(/cadModifierSourceParts\(/g)).toHaveLength(2);
     // Set as a hole, its parts would be joined as solids; its mesh is cut out whole.
     expect(editor).toMatch(/if \(shape\.kind === "hinge" && !shape\.hole && [^;]*\) return hingeWorldParts\(shape\);/);
   });

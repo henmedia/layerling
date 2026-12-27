@@ -2685,6 +2685,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "status.deletedOne": "1 bentuk dipadam",
   "status.deletedMany": "{count} bentuk dipadam",
   "status.cutTooComplex": "Geometri ini terlalu rumit untuk dipotong: {triangles} segi tiga, hadnya {limit}. Kurangkan bilangan segi tiga (ringkaskan) jaringan dahulu, atau naikkan had dalam tetapan ruang kerja.",
+  "status.holeMayStayLoose": "Atau biarkan lubang itu tidak dikumpulkan: eksport menolaknya daripada setiap jasad yang disentuhnya.",
   "status.raiseTriangleLimit": "Naikkan had kepada {limit}",
   "status.triangleLimitRaised": "Mesh yang diimport kini dipotong sehingga {limit} segi tiga. Ulangi langkah terakhir; mesh yang besar boleh mengambil sedikit masa.",
   "status.groupNotMerged": "Objek telah dikumpulkan, tetapi tidak digabungkan menjadi satu pepejal: jumlah bahagian mempunyai {triangles} segi tiga, melebihi had {limit}. Eksport akan mengekalkan bahagian yang bertindih, yang akan dilaporkan oleh slicer sebagai ralat (tepi bukan manifold). Naikkan had dalam tetapan ruang kerja atau ringkaskan jaringan, kemudian kumpulkan semula.",

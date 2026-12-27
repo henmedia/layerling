@@ -1972,6 +1972,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.deletedMany.two": "Izbrisana {count} predmeta",
   "status.deletedMany.one": "Izbrisan {count} predmet",
   "status.cutTooComplex": "Ta geometrija je prezapletena za rezanje: {triangles} trikotnikov, omejitev je {limit}. Najprej poenostavi mrežo ali povečaj omejitev v nastavitvah delovnega prostora.",
+  "status.holeMayStayLoose": "Ali pusti luknjo nezdruženo: izvoz jo odšteje od vsakega telesa, ki se ga dotika.",
   "status.raiseTriangleLimit": "Povečaj omejitev na {limit}",
   "status.triangleLimitRaised": "Uvožene mreže se zdaj režejo do omejitve trikotnikov: {limit}. Ponovi zadnji korak; velika mreža lahko traja nekaj časa.",
   "status.groupNotMerged": "Združeno, a ne zlito v eno telo: deli imajo skupaj {triangles} trikotnikov, več od omejitve {limit}. Izvoz jih pusti prekrivajoče se, kar rezalniki javijo kot napake (non-manifold robovi). Povečaj omejitev v nastavitvah delovnega prostora ali poenostavi mrežo in nato znova združi.",

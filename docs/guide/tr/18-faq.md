@@ -284,6 +284,8 @@ Daha fazla bilgi: [İçe aktarılan bir ağı sadeleştirme](chapter:files-and-s
 
 Hayır. 250.000 üçgen, yavaş bilgisayarlar donmasın diye içe aktarılan ağların kesilmesi için yalnızca varsayılan değerdir. Tasarımınızı kaydedin, sonra iletideki sınırı yükselten düğmeye tıklayın; gruplamadan sonra hemen yeniden gruplar. {{ui:workspace.booleanTriangleLimit}} değerini ayarlarda {{ui:workspace.appearance}} altında kendiniz de 5 milyona kadar ayarlayabilirsiniz. Hızlı bir bilgisayarda 600.000 üçgenli bir ağda delik açmak birkaç saniye sürer; 2 milyonda 20 saniye veya daha fazla sürebilir ve birkaç GB bellek gerekebilir. Bu, bilgisayarınız için fazlaysa ağı önce {{ui:editor.tool.simplify}} ile küçültün.
 
+Çoğu zaman gruplamanız hiç gerekmez: gruplamadan bıraktığınız bir delik, dışa aktarırken her gövdeden ayrı ayrı çıkarılır. Bu daha hızlıdır ve litofan gibi çok renkli bir model, gruplamanın tek gövdede birleştireceği renk katmanlarını korur. Dışa aktarma yine de uzun sürüyorsa ve gövdeler yalnızca birbirine değiyorsa, dışa aktarma penceresinde {{ui:export.keepOverlaps}} kutusunu işaretleyin.
+
 Daha fazla bilgi: [İçe aktarılan bir ağı sadeleştirme](chapter:files-and-saving#simplifying-an-imported-mesh)
 
 ### Kesme işlemi neden başarısız oluyor veya ağım neden "su geçirmez değil"?

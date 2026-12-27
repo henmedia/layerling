@@ -2653,6 +2653,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "status.deletedOne": "已刪除 1 個形狀",
   "status.deletedMany": "已刪除 {count} 個形狀",
   "status.cutTooComplex": "此幾何過於複雜，無法切割：{triangles} 個三角形，上限為 {limit}。請先簡化（減面）網格，或在「工作區設定」中提高上限。",
+  "status.holeMayStayLoose": "也可以不將孔群組：匯出時會從它接觸到的每個實體上挖除。",
   "status.raiseTriangleLimit": "將上限提高到 {limit}",
   "status.triangleLimitRaised": "現在可切割最多 {limit} 個三角形的匯入網格。請重複上一步；較大的網格可能需要一些時間。",
   "status.groupNotMerged": "已群組，但未合併成一個實體：各零件合計 {triangles} 個三角形，超過上限 {limit}。匯出時它們會以重疊狀態保留，切片軟體會回報為錯誤（非流形邊）。請在「工作區設定」中提高上限或簡化網格，然後重新群組。",

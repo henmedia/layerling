@@ -28,7 +28,7 @@ import { enclosurePartSolid } from "@/lib/enclosureSolid";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import { hingeWorldParts } from "@/lib/hingeParts";
-import { expandBundles, exportBundleScopeOf, groupOpensAsDrawn, restoreGroupedChildren, splitBoreTube } from "@/lib/editorBooleans";
+import { expandBundles, exportBundleScopeOf, groupOpensAsDrawn, meshMeasures, openedPartDeviation, restoreGroupedChildren, splitBoreTube, stretchIsEven } from "@/lib/editorBooleans";
 import { exportColorKey } from "@/lib/exportColors";
 import { groupShowsPartColors, multicolorIsFromPaint } from "@/lib/groupColors";
 import { groupIsResized, localGroupBounds, meshForShape, type MeshData } from "@/lib/editorMeshCore";
@@ -1528,53 +1528,6 @@ function transformGroupSolid(brep: Brep, solid: BrepSolid, group: WorkplaneShape
   return brep.translate(body, [group.x, (group.elevation ?? 0) + h / 2, group.z]);
 }
 
-/** Volume and spread along the three axes of a mesh, its points stretched by `stretch`: two bodies that agree in all of them are taken as the same. */
-function meshMeasures(mesh: MeshData, [sx, sy, sz]: readonly [number, number, number]) {
-  let volume = 0;
-  let mx = 0;
-  let my = 0;
-  let mz = 0;
-  let xx = 0;
-  let yy = 0;
-  let zz = 0;
-  const vertices = mesh.vertices;
-  const faces = mesh.faces;
-  for (let i = 0; i < faces.length; i += 1) {
-    const face = faces[i];
-    const p = vertices[face[0]];
-    const q = vertices[face[1]];
-    const r = vertices[face[2]];
-    const px = p[0] * sx;
-    const py = p[1] * sy;
-    const pz = p[2] * sz;
-    const qx = q[0] * sx;
-    const qy = q[1] * sy;
-    const qz = q[2] * sz;
-    const rx = r[0] * sx;
-    const ry = r[1] * sy;
-    const rz = r[2] * sz;
-    const v = (px * (qy * rz - qz * ry) - py * (qx * rz - qz * rx) + pz * (qx * ry - qy * rx)) / 6;
-    volume += v;
-    mx += (v * (px + qx + rx)) / 4;
-    my += (v * (py + qy + ry)) / 4;
-    mz += (v * (pz + qz + rz)) / 4;
-    xx += (v * (px * px + qx * qx + rx * rx + px * qx + qx * rx + rx * px)) / 10;
-    yy += (v * (py * py + qy * qy + ry * ry + py * qy + qy * ry + ry * py)) / 10;
-    zz += (v * (pz * pz + qz * qz + rz * rz + pz * qz + qz * rz + rz * pz)) / 10;
-  }
-  const cx = mx / volume;
-  const cy = my / volume;
-  const cz = mz / volume;
-  return {
-    volume,
-    spread: [
-      Math.sqrt(Math.max(0, xx / volume - cx * cx)),
-      Math.sqrt(Math.max(0, yy / volume - cy * cy)),
-      Math.sqrt(Math.max(0, zz / volume - cz * cz)),
-    ],
-  };
-}
-
 /**
  * Where a part opened out of a resized group comes from: the part at its own size, its group and the group's stretch.
  * `tube`: for the bore of a tube, the tube, which it is stretched with.
@@ -1585,13 +1538,13 @@ const partOrigins = new WeakMap<WorkplaneShape, PartOrigin>();
 const openedByTheCut = new WeakSet<WorkplaneShape>();
 
 /**
- * Marks the groups in a cut group that were resized before the cut and carry no mesh of their own: the editor cut with
- * their parts opened (expandGroupsForBoolean). `parts`: the group's parts as they are built, in their order.
+ * Marks the groups in a cut group that were resized before the cut and carry no mesh of their own, where the editor cut
+ * with their parts opened (expandGroupsForBoolean): up to version 1.215.0 every one, now those without the mark cutAsDrawn. `parts`: the group's parts as they are built, in their order.
  */
 function markOpenedByTheCut(group: WorkplaneShape, parts: readonly WorkplaneShape[]) {
   if (!group.importedMesh) return;
   group.groupedShapes?.forEach((part, index) => {
-    if (part.groupedShapes?.length && !part.importedMesh && groupIsResized(part)) openedByTheCut.add(parts[index]);
+    if (part.groupedShapes?.length && !part.importedMesh && groupIsResized(part) && !part.cutAsDrawn) openedByTheCut.add(parts[index]);
   });
 }
 
@@ -1609,10 +1562,6 @@ function openedGroupParts(group: WorkplaneShape): WorkplaneShape[] {
   return opened.filter((child) => !child.hidden);
 }
 
-function stretchIsEven([sx, sy, sz]: readonly [number, number, number]) {
-  return Math.abs(sx - sy) < 1e-6 && Math.abs(sy - sz) < 1e-6;
-}
-
 /**
  * Whether an opened part differs from what its group is drawn as. Opened, a part takes the group's size by its own
  * measures and keeps those it has in millimetres: a tube its wall, a bore its depth, a frame its bars. The drawing
@@ -1628,15 +1577,7 @@ function openedPartDiffers({ part, group, stretch }: PartOrigin, cache?: WeakMap
   const tolerance = stretchIsEven(stretch) ? 1e-3 : 0.02;
   let differs: boolean;
   try {
-    // Opened without the group's own turn, so both are measured along the same axes.
-    const [upright] = restoreGroupedChildren({
-      ...group, groupedShapes: [part], rotation: 0, rotationX: 0, rotationZ: 0, mirrorX: undefined, mirrorY: undefined, mirrorZ: undefined,
-      groupedBaseWidth: shapeWidth(group) / stretch[0], groupedBaseHeight: group.height / stretch[1], groupedBaseDepth: shapeDepth(group) / stretch[2],
-    });
-    const drawn = meshMeasures(meshForShape(part), stretch);
-    const own = meshMeasures(meshForShape(upright), [1, 1, 1]);
-    differs = !(Math.abs(own.volume - drawn.volume) <= tolerance * Math.abs(drawn.volume))
-      || drawn.spread.some((spread, axis) => !(Math.abs(own.spread[axis] - spread) <= tolerance * spread));
+    differs = openedPartDeviation(part, group, stretch) > tolerance;
   } catch (error) {
     throwIfKernelBroken(error);
     differs = false;

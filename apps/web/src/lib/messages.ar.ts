@@ -2929,6 +2929,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.deletedMany.few": "حُذفت {count} أشكال",
   "status.deletedMany.two": "حُذف شكلان ({count})",
   "status.cutTooComplex": "هذه الهندسة معقدة جدًا للقطع: {triangles} مثلث، والحد {limit}. بسّط الشبكة أولًا، أو ارفع الحد في إعدادات مساحة العمل.",
+  "status.holeMayStayLoose": "أو اترك الثقب دون تجميع: يقتطعه التصدير من كل جسم يصل إليه.",
   "status.raiseTriangleLimit": "رفع الحد إلى {limit}",
   "status.triangleLimitRaised": "تُقطع الشبكات المستوردة الآن حتى {limit} مثلث. كرر الخطوة الأخيرة؛ وقد تستغرق الشبكة الكبيرة بعض الوقت.",
   "status.groupNotMerged": "جُمّعت الأجزاء، لكنها لم تُدمج في جسم صلب واحد: مجموع مثلثاتها {triangles}، وهذا أكثر من الحد ({limit}). ويُبقيها التصدير متداخلة، وهو ما تعدّه برامج التقطيع أخطاء (حواف غير متشعّبة، non-manifold). ارفع الحد في إعدادات مساحة العمل أو بسّط الشبكة، ثم جمّعها مجددًا.",

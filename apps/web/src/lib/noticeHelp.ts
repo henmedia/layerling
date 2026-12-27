@@ -14,7 +14,7 @@ const NOTICE_HELP: ReadonlyArray<{ section: GuideSection; keys: readonly Message
   { section: "faqOutOfMemory", keys: ["error.outOfMemory"] },
   { section: "faqOpensSlowly", keys: ["notice.projectShapesLoadFailed", "notice.openWithoutHistoryFailed"] },
   { section: "faqStandsStill", keys: ["edge.errorKernelRestart", "status.edgeKernelReopened", "shell.errorTooSlow"] },
-  { section: "faqCutLimit", keys: ["status.cutTooComplex"] },
+  { section: "faqCutLimit", keys: ["status.cutTooComplex", "status.holeMayStayLoose"] },
   { section: "faqGroupingFails", keys: ["status.groupCutOpen", "status.groupNotMerged"] },
   {
     section: "faqCutFails",

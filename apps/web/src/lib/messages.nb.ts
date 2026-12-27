@@ -2685,6 +2685,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "status.deletedOne": "Slettet 1 form",
   "status.deletedMany": "Slettet {count} former",
   "status.cutTooComplex": "Denne geometrien er for kompleks til å kuttes: {triangles} trekanter, grensen er {limit}. Forenkle nettet først, eller øk grensen i innstillingene for arbeidsområdet.",
+  "status.holeMayStayLoose": "Eller la hullet være ugruppert: eksporten skjærer det ut av hvert legeme det når borti.",
   "status.raiseTriangleLimit": "Øk grensen til {limit}",
   "status.triangleLimitRaised": "Importerte nett skjæres nå opptil {limit} trekanter. Gjenta det siste trinnet; et stort nett kan ta litt tid.",
   "status.groupNotMerged": "Gruppert, men ikke slått sammen til ett massivt legeme: til sammen har delene {triangles} trekanter, som er over grensen på {limit}. Ved eksport blir de liggende overlappende, noe slicere melder som feil (ikke-manifold-kanter). Øk grensen i innstillingene for arbeidsområdet eller forenkle nettet, og grupper deretter på nytt.",

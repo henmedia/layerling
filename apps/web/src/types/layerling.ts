@@ -3188,6 +3188,12 @@ export type WorkplaneShape = {
   groupedBaseDepth?: number;
   groupedBaseHeight?: number;
   /**
+   * On a group inside a cut group: it was resized before the cut and went into it as it is drawn, though opened its parts
+   * would keep measures in millimetres (a tube its wall). Without the mark the cut took its parts opened, as every
+   * version up to 1.215.0 did. See groupCutsAsParts.
+   */
+  cutAsDrawn?: boolean;
+  /**
    * How the parts are put together. "bundle" (the usual Ctrl+B) only holds
    * them together: no cutting, every part keeps its colour and goes out as
    * its own body.
