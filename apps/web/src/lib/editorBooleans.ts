@@ -6448,11 +6448,13 @@ export function openedPartDeviation(part: WorkplaneShape, group: WorkplaneShape,
   let known = partDeviations.get(group);
   if (!known) partDeviations.set(group, known = new WeakMap());
   const before = known.get(part);
-  const using = measuredWith();
+  const using = `${measuredWith()}|${stretch[0]}|${stretch[1]}|${stretch[2]}`;
   if (before?.with === using) return before.deviation;
   // Opened without the group's own turn, so both are measured along the same axes.
+  // Keep mixed-group hole semantics: restoreGroupedChildren only turns parts into holes when none of the group's children already cut as holes.
+  const inheritHole = Boolean(group.hole && !group.groupedShapes?.some(cutsAsHoleInGroup));
   const [upright] = restoreGroupedChildren({
-    ...group, groupedShapes: [part], rotation: 0, rotationX: 0, rotationZ: 0, mirrorX: undefined, mirrorY: undefined, mirrorZ: undefined,
+    ...group, hole: inheritHole, groupedShapes: [part], rotation: 0, rotationX: 0, rotationZ: 0, mirrorX: undefined, mirrorY: undefined, mirrorZ: undefined,
     groupedBaseWidth: shapeWidth(group) / stretch[0], groupedBaseHeight: group.height / stretch[1], groupedBaseDepth: shapeDepth(group) / stretch[2],
   });
   const drawn = meshMeasures(meshForShape(part), stretch);
