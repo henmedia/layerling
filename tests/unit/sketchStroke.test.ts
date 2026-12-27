@@ -13,6 +13,7 @@ import { sketchProfileWithoutPoint } from "@/lib/sketchPointRemoval";
 import { stretchedSketchProfile } from "@/lib/sketchResize";
 import { removeSketchSegments } from "@/lib/sketchSegmentCurve";
 import { builtSketchStroke, filledGrowPockets, flippedSketchStrokeSide, normalizeSketchStroke, orientedOpenPath, sampledPath, sketchLineKinds, steppedEdgeWall, strokeEdgeChamfer, strokedSketchProfile } from "@/lib/sketchStroke";
+import { textStrokeForChoice } from "@/lib/textFillChoice";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { sketchStrokesEqual } from "@/lib/workplaneShapes";
 import type { SketchProfile, SketchStroke, WorkplaneShape } from "@/types/layerling";
@@ -686,5 +687,218 @@ describe("one-sided open sketch stroke (#3115)", () => {
     expect(inspectorSrc).toContain('id: "sketchOpenSide"');
     expect(inspectorSrc).toContain('t("prop.sketchFill.left")');
     expect(inspectorSrc).toContain('t("prop.sketchFill.right")');
+
+    // Text has no open lines, so textStroke never stores `side`.
+    const textStroke = textStrokeForChoice("outer", { width: 2, align: "center", join: "miter", cap: "flat", side: "left" });
+    expect(textStroke).toEqual({ width: 2, align: "outside", join: "miter", cap: "flat" });
+    expect("side" in textStroke!).toBe(false);
+  });
+
+  it("clips tight U-curves and segmented U-shapes narrower than width with no leaks or floating islands (#3115 r3)", () => {
+    const pointInLoops = (x: number, z: number, loops: Array<Array<{ x: number; z: number }>>) => {
+      let inside = false;
+      for (const loop of loops) {
+        for (let i = 0, j = loop.length - 1; i < loop.length; j = i, i += 1) {
+          const xi = loop[i].x, zi = loop[i].z, xj = loop[j].x, zj = loop[j].z;
+          if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+        }
+      }
+      return inside;
+    };
+
+    // Finding 1a: Bezier U-curve p0=(0,0) handleOut=(0,8), p1=(3,0) handleIn=(3,8), width=6, side="left" (inside).
+    const bezierU: SketchProfile = {
+      points: [
+        { id: "p0", x: 0, z: 0, handleOut: { x: 0, z: 8 } },
+        { id: "p1", x: 3, z: 0, handleIn: { x: 3, z: 8 } },
+      ],
+      segments: [{ id: "s0", startId: "p0", endId: "p1", kind: "bezier" }],
+      stroke: { width: 6, align: "center", join: "miter", cap: "flat", side: "left" },
+    };
+    const bezStroked = strokedSketchProfile(runtime, bezierU)!;
+    expect(bezStroked).not.toBeNull();
+    const bezLoops = orderedCadSketchPaths(bezStroked).filter((p) => p.closed).map((p) => p.points.map((pt) => ({ x: pt.x, z: pt.z })));
+    expect(bezLoops).toHaveLength(1);
+    const bezBounds = boundsOf(bezStroked)!;
+    expect(bezBounds.minX).toBeGreaterThanOrEqual(-0.02);
+    expect(bezBounds.maxX).toBeLessThanOrEqual(3.02);
+    expect(pointInLoops(1.5, 3, bezLoops)).toBe(true);
+    expect(pointInLoops(-0.5, 3, bezLoops)).toBe(false);
+    expect(pointInLoops(3.5, 3, bezLoops)).toBe(false);
+    expect(pointInLoops(5, 2, bezLoops)).toBe(false);
+
+    // Finding 1b: 6-segment polyline U narrower than width.
+    const polyU = polyline([[0, 0], [0, 3], [0, 6], [1.5, 6], [3, 6], [3, 3], [3, 0]], false, { width: 6, join: "miter", cap: "flat", side: "left" });
+    const polyStroked = strokedSketchProfile(runtime, polyU)!;
+    expect(polyStroked).not.toBeNull();
+    const polyLoops = orderedCadSketchPaths(polyStroked).filter((p) => p.closed).map((p) => p.points.map((pt) => ({ x: pt.x, z: pt.z })));
+    expect(polyLoops).toHaveLength(1);
+    const polyBounds = boundsOf(polyStroked)!;
+    expect(polyBounds.minX).toBeGreaterThanOrEqual(-1e-6);
+    expect(polyBounds.maxX).toBeLessThanOrEqual(3 + 1e-6);
+    expect(area(polyStroked)).toBeCloseTo(18, 2);
+  });
+
+  it("clips round and square end caps when an open line's ends touch (#3115 r3)", () => {
+    const pointInLoops = (x: number, z: number, loops: Array<Array<{ x: number; z: number }>>) => {
+      let inside = false;
+      for (const loop of loops) {
+        for (let i = 0, j = loop.length - 1; i < loop.length; j = i, i += 1) {
+          const xi = loop[i].x, zi = loop[i].z, xj = loop[j].x, zj = loop[j].z;
+          if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+        }
+      }
+      return inside;
+    };
+    const openSquareCoords: Array<[number, number]> = [[0, 0], [20, 0], [20, 20], [0, 20], [0, 0]];
+    for (const cap of ["flat", "square", "round"] as const) {
+      const stroked = strokedSketchProfile(runtime, polyline(openSquareCoords, false, { width: 4, join: "miter", cap, side: "right" }))!;
+      expect(stroked).not.toBeNull();
+      expect(area(stroked)).toBeCloseTo(256, 1);
+      const loops = orderedCadSketchPaths(stroked).filter((p) => p.closed).map((p) => p.points.map((pt) => ({ x: pt.x, z: pt.z })));
+      expect(pointInLoops(-1, 2, loops)).toBe(false);
+      expect(pointInLoops(2, -1, loops)).toBe(false);
+    }
+  });
+
+  it("handles exact 180-degree foldbacks with a round join and matches centred for miter/bevel (#3115 r3)", () => {
+    const pointInLoops = (x: number, z: number, loops: Array<Array<{ x: number; z: number }>>) => {
+      let inside = false;
+      for (const loop of loops) {
+        for (let i = 0, j = loop.length - 1; i < loop.length; j = i, i += 1) {
+          const xi = loop[i].x, zi = loop[i].z, xj = loop[j].x, zj = loop[j].z;
+          if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+        }
+      }
+      return inside;
+    };
+    const foldCoords: Array<[number, number]> = [[0, 0], [10, 0], [0, 0]];
+    for (const side of ["left", "right"] as const) {
+      const roundStroked = strokedSketchProfile(runtime, polyline(foldCoords, false, { width: 4, join: "round", cap: "flat", side }))!;
+      expect(roundStroked).not.toBeNull();
+      expect(area(roundStroked)).toBeCloseTo(80 + 8 * Math.PI, 0);
+      const roundLoops = orderedCadSketchPaths(roundStroked).filter((p) => p.closed).map((p) => p.points.map((pt) => ({ x: pt.x, z: pt.z })));
+      expect(pointInLoops(11, 0, roundLoops)).toBe(true);
+      expect(pointInLoops(13.5, 0, roundLoops)).toBe(true);
+
+      for (const join of ["miter", "bevel"] as const) {
+        const flatStroked = strokedSketchProfile(runtime, polyline(foldCoords, false, { width: 4, join, cap: "flat", side }))!;
+        const centeredStroked = strokedSketchProfile(runtime, polyline(foldCoords, false, { width: 4, join, cap: "flat" }))!;
+        expect(area(flatStroked)).toBeCloseTo(80, 4);
+        const flatLoops = orderedCadSketchPaths(flatStroked).filter((p) => p.closed).map((p) => p.points.map((pt) => ({ x: pt.x, z: pt.z })));
+        expect(pointInLoops(11, 0, flatLoops)).toBe(false);
+        expect(boundsOf(flatStroked)!.maxX).toBeCloseTo(boundsOf(centeredStroked)!.maxX, 5);
+      }
+    }
+  });
+
+  it("never deletes or moves a handle used by another curve in preserveOpenPathDirections (#3115 r3)", () => {
+    // Exact repro from review (no stroke / no side): s1 (p2->p1) and s2 (p2->p3) share p2.handleOut.
+    const sketch: SketchProfile = {
+      points: [
+        { id: "p0", x: 0, z: 0 },
+        { id: "p1", x: 10, z: 0, handleIn: { x: 12, z: 4 } },
+        { id: "p2", x: 20, z: 0, handleOut: { x: 18, z: 6 } },
+        { id: "p3", x: 30, z: 10, handleIn: { x: 26, z: 12 } },
+      ],
+      segments: [
+        { id: "s0", startId: "p0", endId: "p1", kind: "line" },
+        { id: "s1", startId: "p2", endId: "p1", kind: "bezier" },
+        { id: "s2", startId: "p2", endId: "p3", kind: "bezier" },
+        { id: "s3", startId: "p3", endId: "p2", kind: "line" },
+      ],
+    };
+    const afterDelete = removeSketchSegments(sketch, ["s0"]);
+    const p2After = afterDelete.points.find((p) => p.id === "p2")!;
+    expect(p2After.handleOut).toEqual({ x: 18, z: 6 });
+
+    // Random sketches with curves and branches (no stroke.side): delete, cut, copy, remove point
+    // must preserve the exact sampled shape of every remaining curve segment.
+    const curveShape = (profile: SketchProfile, segId: string) => {
+      const seg = profile.segments.find((s) => s.id === segId);
+      if (!seg || (seg.kind ?? "line") === "line") return null;
+      const from = profile.points.find((p) => p.id === seg.startId)!;
+      const to = profile.points.find((p) => p.id === seg.endId)!;
+      const h1 = from.handleOut;
+      const h2 = to.handleIn;
+      const pts: Array<[number, number]> = [];
+      for (let k = 0; k <= 8; k += 1) {
+        const t = k / 8;
+        const u = 1 - t;
+        if (!h1 || !h2) {
+          pts.push([from.x + (to.x - from.x) * t, from.z + (to.z - from.z) * t]);
+        } else {
+          pts.push([
+            u ** 3 * from.x + 3 * u ** 2 * t * h1.x + 3 * u * t ** 2 * h2.x + t ** 3 * to.x,
+            u ** 3 * from.z + 3 * u ** 2 * t * h1.z + 3 * u * t ** 2 * h2.z + t ** 3 * to.z,
+          ]);
+        }
+      }
+      return pts;
+    };
+    const sameCurve = (a: Array<[number, number]>, b: Array<[number, number]>) => {
+      const fwd = a.every(([x, z], i) => Math.hypot(x - b[i][0], z - b[i][1]) < 1e-9);
+      if (fwd) return true;
+      return a.every(([x, z], i) => Math.hypot(x - b[b.length - 1 - i][0], z - b[b.length - 1 - i][1]) < 1e-9);
+    };
+
+    let seed = 918273;
+    const rand = () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    for (let trial = 0; trial < 80; trial += 1) {
+      const nPts = 4 + Math.floor(rand() * 4);
+      const points: SketchProfile["points"] = Array.from({ length: nPts }, (_, i) => {
+        const x = (rand() - 0.5) * 40;
+        const z = (rand() - 0.5) * 40;
+        return {
+          id: `p${i}`,
+          x,
+          z,
+          ...(rand() < 0.85 ? { handleOut: { x: x + (rand() - 0.5) * 10, z: z + (rand() - 0.5) * 10 } } : {}),
+          ...(rand() < 0.85 ? { handleIn: { x: x + (rand() - 0.5) * 10, z: z + (rand() - 0.5) * 10 } } : {}),
+        };
+      });
+      const nSegs = nPts + Math.floor(rand() * 3);
+      const segments: SketchProfile["segments"] = [];
+      for (let i = 0; i < nSegs; i += 1) {
+        const a = Math.floor(rand() * nPts);
+        let b = Math.floor(rand() * nPts);
+        if (b === a) b = (a + 1) % nPts;
+        if (segments.some((s) => (s.startId === `p${a}` && s.endId === `p${b}`) || (s.startId === `p${b}` && s.endId === `p${a}`))) continue;
+        segments.push({ id: `s${i}`, startId: `p${a}`, endId: `p${b}`, kind: rand() < 0.65 ? "bezier" : "line" });
+      }
+      if (segments.length < 2) continue;
+      const base: SketchProfile = { points, segments };
+      const checkPreserved = (after: SketchProfile) => {
+        for (const seg of after.segments) {
+          const beforePts = curveShape(base, seg.id);
+          if (!beforePts) continue;
+          const afterPts = curveShape(after, seg.id);
+          expect(afterPts).not.toBeNull();
+          expect(sameCurve(beforePts, afterPts!)).toBe(true);
+        }
+      };
+      // Delete first segment
+      checkPreserved(removeSketchSegments(base, [segments[0].id]));
+      // Cut (delete half the segments)
+      checkPreserved(removeSketchSegments(base, segments.filter((_, idx) => idx % 2 === 0).map((s) => s.id)));
+      // Copy subset of segments
+      const copied = copySketchSelection(base, { kind: "multiple", pointIds: [], segmentIds: segments.slice(1).map((s) => s.id) });
+      if (copied) {
+        for (const seg of copied.segments) {
+          const beforePts = curveShape(base, seg.id);
+          if (!beforePts) continue;
+          const afterPts = curveShape({ points: copied.points, segments: copied.segments }, seg.id);
+          expect(afterPts).not.toBeNull();
+          expect(sameCurve(beforePts, afterPts!)).toBe(true);
+        }
+      }
+      // Remove a point
+      checkPreserved(sketchProfileWithoutPoint(base, points[0].id));
+    }
   });
 });

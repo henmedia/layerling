@@ -42,7 +42,7 @@ export function textFillChoice(textStroke: unknown): TextFillChoice {
 export function textStrokeForChoice(choice: TextFillChoice, textStroke: unknown): SketchStroke | undefined {
   const align = TEXT_FILL_CHOICES.find((entry) => entry.choice === choice)?.align ?? null;
   if (!align) return undefined;
-  const stroke = normalizeSketchStroke(textStroke) ?? DEFAULT_SKETCH_STROKE;
+  const { side: _side, ...stroke } = normalizeSketchStroke(textStroke) ?? DEFAULT_SKETCH_STROKE;
   const startWidth = (of: SketchStrokeAlign) => (of === "shrink" ? DEFAULT_NARROWER_WIDTH : DEFAULT_SKETCH_STROKE.width);
   const width = stroke.width === startWidth(stroke.align) ? startWidth(align) : stroke.width;
   return { ...stroke, width, align };

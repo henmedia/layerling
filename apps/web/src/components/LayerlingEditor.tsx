@@ -24877,7 +24877,7 @@ export function LayerlingEditor({
           if (shape.kind === "text" && ((params.stroke !== undefined && params.stroke !== null && params.stroke !== false) || typeof params.silhouette === "boolean")) {
             const fill: Partial<WorkplaneShape> = {};
             if (params.stroke !== undefined && params.stroke !== null && params.stroke !== false) {
-              const stroke = normalizeSketchStroke({ ...DEFAULT_SKETCH_STROKE, ...(params.stroke as object) });
+              const stroke = normalizeSketchStroke({ ...DEFAULT_SKETCH_STROKE, ...(params.stroke as object), side: undefined });
               if (!stroke) throw new Error("stroke needs a width above 0, or leave it out for the filled letters");
               fill.textStroke = stroke;
             }
@@ -25576,7 +25576,7 @@ export function LayerlingEditor({
             if (params.stroke === null || params.stroke === false) {
               patch.textStroke = undefined;
             } else {
-              const stroke = normalizeSketchStroke({ ...DEFAULT_SKETCH_STROKE, ...target.textStroke, ...(params.stroke as object) });
+              const stroke = normalizeSketchStroke({ ...DEFAULT_SKETCH_STROKE, ...target.textStroke, ...(params.stroke as object), side: undefined });
               if (!stroke) throw new Error("stroke needs a width above 0, or null for the filled letters");
               patch.textStroke = stroke;
             }

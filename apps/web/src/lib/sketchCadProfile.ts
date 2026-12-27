@@ -724,7 +724,7 @@ export function preserveOpenPathDirections(before: SketchProfile, after: SketchP
       continue;
     }
 
-    // 3. All remaining segments in this path are curves: turn the anchor curve only if its endpoints are unlocked and the target handle slots are free.
+    // 3. All remaining segments in this path are curves: turn the anchor curve only if its endpoints are unlocked and neither source nor target handle slots are used by another curve.
     const currentSegs = nextSegments ?? after.segments;
     const currentPoints = nextPoints ?? after.points;
     const startPt = currentPoints.find((point) => point.id === seg.startId);
@@ -732,7 +732,12 @@ export function preserveOpenPathDirections(before: SketchProfile, after: SketchP
     if (!startPt || !endPt || startPt.id === endPt.id || startPt.locked || endPt.locked) continue;
     const slotUsed = (pointId: string, slot: "handleOut" | "handleIn") => currentSegs.some((entry) =>
       entry.id !== seg.id && (entry.kind ?? "line") !== "line" && (slot === "handleOut" ? entry.startId === pointId : entry.endId === pointId));
-    if (slotUsed(startPt.id, "handleIn") || slotUsed(endPt.id, "handleOut")) continue;
+    if (
+      slotUsed(startPt.id, "handleIn") ||
+      slotUsed(endPt.id, "handleOut") ||
+      slotUsed(startPt.id, "handleOut") ||
+      slotUsed(endPt.id, "handleIn")
+    ) continue;
     const segs = ensureSegments();
     const pts = ensurePoints();
     const sPt = pts.find((point) => point.id === seg.startId)!;

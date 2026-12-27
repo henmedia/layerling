@@ -189,35 +189,43 @@ function segmentsProperlyCross(a1: Vec, a2: Vec, b1: Vec, b2: Vec): boolean {
     && ((o3 > 1e-9 && o4 < -1e-9) || (o3 < -1e-9 && o4 > 1e-9));
 }
 
-/** Whether segment [a, b] enters the interior of convex CCW polygon `poly`. */
-function segmentIntersectsConvexPoly(a: Vec, b: Vec, poly: Vec[]): boolean {
-  if (poly.length < 3) return false;
-  let tMin = 0;
-  let tMax = 1;
-  const dx = b.x - a.x;
-  const dz = b.z - a.z;
+/** Unsigned area of a simple polygon. */
+function polyAreaAbs(poly: Vec[]): number {
+  if (poly.length < 3) return 0;
+  let sum = 0;
   for (let i = 0; i < poly.length; i += 1) {
-    const p = poly[i];
-    const q = poly[(i + 1) % poly.length];
+    const a = poly[i];
+    const b = poly[(i + 1) % poly.length];
+    sum += a.x * b.z - b.x * a.z;
+  }
+  return Math.abs(sum) * 0.5;
+}
+
+/** Clip convex polygon `subject` against the interior of CCW convex polygon `clipper`. */
+function clipConvexByConvex(subject: Vec[], clipper: Vec[]): Vec[] {
+  let out = subject;
+  for (let i = 0; i < clipper.length && out.length >= 3; i += 1) {
+    const p = clipper[i];
+    const q = clipper[(i + 1) % clipper.length];
     const ex = q.x - p.x;
     const ez = q.z - p.z;
-    if (ex * ex + ez * ez < 1e-24) continue;
-    // For CCW polygon in (x, z), inward normal is (-ez, ex).
-    const num = (a.x - p.x) * (-ez) + (a.z - p.z) * ex;
-    const den = dx * (-ez) + dz * ex;
-    if (Math.abs(den) < 1e-12) {
-      if (num <= 1e-9) return false;
-    } else {
-      const t = -num / den;
-      if (den > 0) {
-        if (t > tMin) tMin = t;
-      } else {
-        if (t < tMax) tMax = t;
-      }
-      if (tMin >= tMax - 1e-9) return false;
-    }
+    const len = Math.hypot(ex, ez);
+    if (len < 1e-12) continue;
+    // Inward normal for CCW polygon in (x, z) is (-ez, ex) / len.
+    out = clipPolygonByHalfPlane(out, p, { x: -ez / len, z: ex / len });
   }
-  return tMax > tMin + 1e-9;
+  return out;
+}
+
+/** Squared distance from point (px, pz) to segment [a, b]. */
+function distSqToSegment(px: number, pz: number, a: Vec, b: Vec): number {
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  const lenSq = dx * dx + dz * dz;
+  const t = lenSq > 0 ? Math.max(0, Math.min(1, ((px - a.x) * dx + (pz - a.z) * dz) / lenSq)) : 0;
+  const rx = px - (a.x + dx * t);
+  const rz = pz - (a.z + dz * t);
+  return rx * rx + rz * rz;
 }
 
 /** Circular sector from unit vector `fromDir` to `toDir` (angle <= pi) around `center` with `radius`. */
@@ -253,10 +261,17 @@ function semicircleCapPolygon(start: Vec, end: Vec, outDir: Vec, radius: number)
   return pts;
 }
 
+type PieceOwner =
+  | { kind: "strip"; seg: number }
+  | { kind: "join"; segA: number; segB: number; vertexIdx: number; vertex: Vec; reach: number }
+  | { kind: "cap"; seg: number; vertexIdx: number; vertex: Vec; baseEnd: Vec; reach: number };
+
 /**
  * An open line of `width` lying strictly on one side (`stroke.side`), with the drawn line as its edge (#3115).
- * Outer corners on the chosen side take miter/round/bevel; inner corners are cleanly intersected and nothing
- * sticks out onto the opposite side even at acute corners, short segments, or tight curves.
+ * Each piece (strip, outer corner join, or end cap) is clipped against the Voronoi-bounded forbidden regions of
+ * all non-crossing segments, inner corners, and open endpoints within reach, keeping only components connected
+ * to the piece's owner. Nothing leaks onto the opposite side or leaves floating islands even on tight U-curves,
+ * short chords, touching ends, or acute corners.
  */
 function strokeOpenPathOneSided(runtime: ManifoldToplevel, keep: Keep, points: Vec[], stroke: SketchStroke): CrossSection | null {
   if (points.length < 2 || !stroke.side) return null;
@@ -276,22 +291,18 @@ function strokeOpenPathOneSided(runtime: ManifoldToplevel, keep: Keep, points: V
     dirs.push(d);
     normals.push({ x: -d.z * sideSign, z: d.x * sideSign });
   }
-  const ends = points.map((point) => ({ ...point }));
-  if (stroke.cap === "square") {
-    ends[0] = { x: ends[0].x - dirs[0].x * half, z: ends[0].z - dirs[0].z * half };
-    const last = ends.length - 1;
-    ends[last] = { x: ends[last].x + dirs[segCount - 1].x * half, z: ends[last].z + dirs[segCount - 1].z * half };
-  }
   const isOuter = new Array<boolean>(points.length).fill(false);
   const isInner = new Array<boolean>(points.length).fill(false);
+  const isFoldback = new Array<boolean>(points.length).fill(false);
   for (let i = 1; i + 1 < points.length; i += 1) {
     const turn = dirs[i - 1].x * dirs[i].z - dirs[i - 1].z * dirs[i].x;
     if (turn * sideSign < -1e-9) isOuter[i] = true;
     else if (turn * sideSign > 1e-9) isInner[i] = true;
+    else if (dirs[i - 1].x * dirs[i].x + dirs[i - 1].z * dirs[i].z < 0) isFoldback[i] = true;
   }
 
   // Precompute segment bounding boxes sorted along the wider axis (with prefix max) so crossing detection
-  // and forbidden-side hit lookup stay near-linear instead of quadratic on long polylines (#3115).
+  // and nearby-barrier lookup stay near-linear instead of quadratic on long polylines (#3115).
   const segMinX = new Float64Array(segCount);
   const segMaxX = new Float64Array(segCount);
   const segMinZ = new Float64Array(segCount);
@@ -350,144 +361,287 @@ function strokeOpenPathOneSided(runtime: ManifoldToplevel, keep: Keep, points: V
       }
     }
   }
-
-  const clipDepth = w * (MITER_LIMIT + 1);
-  const segBarrierCache = new Map<number, CrossSection>();
-  const cornerBarrierCache = new Map<number, CrossSection>();
-  const forbiddenSegmentBarrier = (j: number): CrossSection => {
-    let cached = segBarrierCache.get(j);
-    if (!cached) {
-      const a = points[j];
-      const b = points[j + 1];
-      const fn = { x: -normals[j].x * clipDepth, z: -normals[j].z * clipDepth };
-      cached = keep(new runtime.CrossSection([toPolygon(ccw([
-        a,
-        b,
-        { x: b.x + fn.x, z: b.z + fn.z },
-        { x: a.x + fn.x, z: a.z + fn.z },
-      ]))]));
-      segBarrierCache.set(j, cached);
-    }
-    return cached;
-  };
-  const forbiddenCornerBarrier = (c: number): CrossSection => {
-    let cached = cornerBarrierCache.get(c);
-    if (!cached) {
-      const fromDir = { x: -normals[c - 1].x, z: -normals[c - 1].z };
-      const toDir = { x: -normals[c].x, z: -normals[c].z };
-      cached = keep(new runtime.CrossSection([toPolygon(ccw(sectorPolygon(points[c], fromDir, toDir, clipDepth, 32)))]));
-      cornerBarrierCache.set(c, cached);
-    }
-    return cached;
+  const hasCrossings = crossingPairs.size > 0;
+  const ownerCrosses = (owner: PieceOwner, j: number): boolean => {
+    if (!hasCrossings) return false;
+    if (owner.kind === "join") return crossingPairs.has(pairKey(owner.segA, j)) || crossingPairs.has(pairKey(owner.segB, j));
+    return crossingPairs.has(pairKey(owner.seg, j));
   };
 
-  const clipPiece = (rawPoly: Vec[], ownerA: number, ownerB: number, adjA: number, adjB: number): CrossSection | null => {
-    let poly = rawPoly;
-    if (adjA >= 0) {
-      poly = clipPolygonByHalfPlane(poly, points[adjA], normals[adjA]);
-      if (poly.length < 3) return null;
+  const clipVertexBarrier = (sector: Vec[], pb: Vec, owner: PieceOwner): Vec[] => {
+    if (owner.kind === "strip") {
+      const p0 = points[owner.seg];
+      const n0 = normals[owner.seg];
+      const t0 = dirs[owner.seg];
+      const h = (pb.x - p0.x) * n0.x + (pb.z - p0.z) * n0.z;
+      if (h <= 1e-9) return [];
+      const uF = (pb.x - p0.x) * t0.x + (pb.z - p0.z) * t0.z;
+      // Exact Voronoi region closer to vertex `pb` than to line `(p0, n0)` is the convex parabola
+      // y >= h/2 + (u - uF)^2 / (2h). Intersect `sector` with tangent half-planes of that parabola.
+      let out = sector;
+      for (const s of [-2.4, -1.2, -0.5, 0, 0.5, 1.2, 2.4]) {
+        if (out.length < 3) return [];
+        const du = s * h;
+        const u = uF + du;
+        const y = h * (0.5 + 0.5 * s * s);
+        const origin = { x: p0.x + t0.x * u + n0.x * y, z: p0.z + t0.z * u + n0.z * y };
+        const inv = 1 / Math.hypot(s, 1);
+        const normal = { x: (-s * t0.x + n0.x) * inv, z: (-s * t0.z + n0.z) * inv };
+        out = clipPolygonByHalfPlane(out, origin, normal);
+      }
+      return out;
     }
-    if (adjB >= 0) {
-      poly = clipPolygonByHalfPlane(poly, points[adjB], normals[adjB]);
-      if (poly.length < 3) return null;
+    const dx = pb.x - owner.vertex.x;
+    const dz = pb.z - owner.vertex.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist < 1e-9) return [];
+    const mid = { x: (owner.vertex.x + pb.x) * 0.5, z: (owner.vertex.z + pb.z) * 0.5 };
+    return clipPolygonByHalfPlane(sector, mid, { x: dx / dist, z: dz / dist });
+  };
+
+  const componentTouchesOwner = (comp: CrossSection, owner: PieceOwner): boolean => {
+    const tolSq = 1e-6;
+    const rings = comp.toPolygons();
+    for (const ring of rings) {
+      for (const [x, z] of ring) {
+        if (owner.kind === "strip") {
+          if (distSqToSegment(x, z, points[owner.seg], points[owner.seg + 1]) <= tolSq) return true;
+        } else if (owner.kind === "join") {
+          const dx = x - owner.vertex.x;
+          const dz = z - owner.vertex.z;
+          if (dx * dx + dz * dz <= tolSq) return true;
+          if (distSqToSegment(x, z, points[owner.segA], points[owner.segA + 1]) <= tolSq) return true;
+          if (distSqToSegment(x, z, points[owner.segB], points[owner.segB + 1]) <= tolSq) return true;
+        } else {
+          if (distSqToSegment(x, z, owner.vertex, owner.baseEnd) <= tolSq) return true;
+        }
+      }
     }
+    return false;
+  };
+
+  const clipPiece = (rawPoly: Vec[], owner: PieceOwner): CrossSection | null => {
     let area2 = 0;
-    let polyMinP = Infinity;
-    let polyMaxP = -Infinity;
-    let polyMinS = Infinity;
-    let polyMaxS = -Infinity;
-    for (let i = 0; i < poly.length; i += 1) {
-      const pt = poly[i];
-      const next = poly[(i + 1) % poly.length];
+    let polyMinX = Infinity;
+    let polyMaxX = -Infinity;
+    let polyMinZ = Infinity;
+    let polyMaxZ = -Infinity;
+    for (let i = 0; i < rawPoly.length; i += 1) {
+      const pt = rawPoly[i];
+      const next = rawPoly[(i + 1) % rawPoly.length];
       area2 += pt.x * next.z - next.x * pt.z;
-      const pv = sweepX ? pt.x : pt.z;
-      const sv = sweepX ? pt.z : pt.x;
-      if (pv < polyMinP) polyMinP = pv;
-      if (pv > polyMaxP) polyMaxP = pv;
-      if (sv < polyMinS) polyMinS = sv;
-      if (sv > polyMaxS) polyMaxS = sv;
+      if (pt.x < polyMinX) polyMinX = pt.x;
+      if (pt.x > polyMaxX) polyMaxX = pt.x;
+      if (pt.z < polyMinZ) polyMinZ = pt.z;
+      if (pt.z > polyMaxZ) polyMaxZ = pt.z;
     }
     if (Math.abs(area2) * 0.5 <= 1e-12) return null;
-    const ordered = area2 < 0 ? [...poly].reverse() : poly;
+    const ordered = area2 < 0 ? [...rawPoly].reverse() : rawPoly;
+    const reach = (owner.kind === "strip" ? w : owner.reach) + 1e-4;
+    const polyMinP = sweepX ? polyMinX : polyMinZ;
+    const polyMaxP = sweepX ? polyMaxX : polyMaxZ;
+    const polyMinS = sweepX ? polyMinZ : polyMinX;
+    const polyMaxS = sweepX ? polyMaxZ : polyMaxX;
+    const queryMinP = polyMinP - reach;
+    const queryMaxP = polyMaxP + reach;
+    const queryMinS = polyMinS - reach;
+    const queryMaxS = polyMaxS + reach;
 
-    // Binary search upper bound where sortedMin[k] <= polyMaxP, then scan backwards while prefixMax[k] >= polyMinP.
+    const polyOverlapsOrdered = (cand: Vec[]): boolean => {
+      if (cand.length < 3) return false;
+      let cMinX = Infinity, cMaxX = -Infinity, cMinZ = Infinity, cMaxZ = -Infinity;
+      for (const p of cand) {
+        if (p.x < cMinX) cMinX = p.x;
+        if (p.x > cMaxX) cMaxX = p.x;
+        if (p.z < cMinZ) cMinZ = p.z;
+        if (p.z > cMaxZ) cMaxZ = p.z;
+      }
+      if (cMaxX < polyMinX || cMinX > polyMaxX || cMaxZ < polyMinZ || cMinZ > polyMaxZ) return false;
+      if (polyAreaAbs(cand) <= 1e-12) return false;
+      if (ordered.length <= 8) return polyAreaAbs(clipConvexByConvex(cand, ordered)) > 1e-12;
+      return true;
+    };
+
+    // Binary search upper bound where sortedMin[k] <= queryMaxP, then scan backwards while prefixMax[k] >= queryMinP.
     let lo = 0;
     let hi = segCount;
     while (lo < hi) {
       const mid = (lo + hi) >>> 1;
-      if (sortedMin[mid] <= polyMaxP) lo = mid + 1;
+      if (sortedMin[mid] <= queryMaxP) lo = mid + 1;
       else hi = mid;
     }
-    const hitSegments: number[] = [];
-    const hasCrossings = crossingPairs.size > 0;
+
+    const barriers: CrossSection[] = [];
+    const checkedCorners = new Set<number>();
+    const considerInnerCorner = (c: number) => {
+      if (c <= 0 || c >= points.length - 1 || !isInner[c] || checkedCorners.has(c)) return;
+      checkedCorners.add(c);
+      if (owner.kind === "join" && owner.vertexIdx === c) return;
+      if (ownerCrosses(owner, c - 1) || ownerCrosses(owner, c)) return;
+      const pc = points[c];
+      if (pc.x + reach < polyMinX || pc.x - reach > polyMaxX || pc.z + reach < polyMinZ || pc.z - reach > polyMaxZ) return;
+      const sector = clipVertexBarrier(
+        ccw(sectorPolygon(pc, { x: -normals[c - 1].x, z: -normals[c - 1].z }, { x: -normals[c].x, z: -normals[c].z }, reach, 24)),
+        pc,
+        owner,
+      );
+      if (polyOverlapsOrdered(sector)) {
+        barriers.push(keep(new runtime.CrossSection([toPolygon(ccw(sector))])));
+      }
+    };
+
     for (let k = lo - 1; k >= 0; k -= 1) {
-      if (prefixMax[k] < polyMinP) break;
+      if (prefixMax[k] < queryMinP) break;
       const j = sortedSegs[k];
-      if (pMax[j] < polyMinP || sMax[j] < polyMinS || sMin[j] > polyMaxS) continue;
-      if (j === ownerA || j === ownerB || j === adjA || j === adjB) continue;
-      if (hasCrossings && ((ownerA >= 0 && crossingPairs.has(pairKey(ownerA, j))) || (ownerB >= 0 && crossingPairs.has(pairKey(ownerB, j))))) continue;
-      if (segmentIntersectsConvexPoly(points[j], points[j + 1], ordered)) {
-        hitSegments.push(j);
+      if (pMax[j] < queryMinP || sMax[j] < queryMinS || sMin[j] > queryMaxS) continue;
+      if (owner.kind === "join" ? (j === owner.segA || j === owner.segB) : j === owner.seg) continue;
+      if (ownerCrosses(owner, j)) continue;
+
+      if (isInner[j]) considerInnerCorner(j);
+      if (isInner[j + 1]) considerInnerCorner(j + 1);
+
+      // Fast pure-JS AABB check on forbidden quad of segment j before any array allocation.
+      const a = points[j];
+      const b = points[j + 1];
+      const nj = normals[j];
+      const fnx = -nj.x * reach;
+      const fnz = -nj.z * reach;
+      const x0 = a.x, x1 = b.x, x2 = b.x + fnx, x3 = a.x + fnx;
+      const z0 = a.z, z1 = b.z, z2 = b.z + fnz, z3 = a.z + fnz;
+      const bMinX = Math.min(x0, x1, x2, x3);
+      const bMaxX = Math.max(x0, x1, x2, x3);
+      if (bMaxX < polyMinX || bMinX > polyMaxX) continue;
+      const bMinZ = Math.min(z0, z1, z2, z3);
+      const bMaxZ = Math.max(z0, z1, z2, z3);
+      if (bMaxZ < polyMinZ || bMinZ > polyMaxZ) continue;
+
+      // Skip if every vertex of `ordered` lies on the allowed side of segment j.
+      let entersForbidden = false;
+      for (let v = 0; v < ordered.length; v += 1) {
+        if ((ordered[v].x - a.x) * nj.x + (ordered[v].z - a.z) * nj.z < -1e-9) {
+          entersForbidden = true;
+          break;
+        }
+      }
+      if (!entersForbidden) continue;
+
+      let quad: Vec[] = ccw([a, b, { x: x2, z: z2 }, { x: x3, z: z3 }]);
+      if (owner.kind === "strip") {
+        const pi = points[owner.seg];
+        const ni = normals[owner.seg];
+        const bx = ni.x + nj.x;
+        const bz = ni.z + nj.z;
+        const rhs = pi.x * ni.x + pi.z * ni.z + a.x * nj.x + a.z * nj.z;
+        const bLen = Math.hypot(bx, bz);
+        if (bLen < 1e-9) {
+          // Anti-parallel normals: keep if separated (tight U), skip if coincident (180-deg foldback).
+          if (rhs >= -1e-9) continue;
+        } else {
+          const invLen2 = 1 / (bLen * bLen);
+          quad = clipPolygonByHalfPlane(quad, { x: bx * rhs * invLen2, z: bz * rhs * invLen2 }, { x: bx / bLen, z: bz / bLen });
+        }
+      } else {
+        const signed = (owner.vertex.x - a.x) * nj.x + (owner.vertex.z - a.z) * nj.z;
+        if (signed < -1e-9) {
+          // Exact Voronoi region closer to segment j than to `owner.vertex` (at depth h > 0 on j's forbidden side):
+          // depth y <= min(reach, h/2 + (u - uF)^2 / (2h)) along segment j.
+          const h = -signed;
+          const tj = dirs[j];
+          const segLen = Math.hypot(b.x - a.x, b.z - a.z);
+          const uF = (owner.vertex.x - a.x) * tj.x + (owner.vertex.z - a.z) * tj.z;
+          const samples = 8;
+          const poly: Vec[] = [a, b];
+          for (let s = samples; s >= 0; s -= 1) {
+            const u = (segLen * s) / samples;
+            const du = u - uF;
+            const depth = Math.min(reach, h * 0.5 + (du * du) / (2 * h));
+            poly.push({ x: a.x + tj.x * u - nj.x * depth, z: a.z + tj.z * u - nj.z * depth });
+          }
+          quad = ccw(poly);
+        }
+      }
+      if (polyOverlapsOrdered(quad)) {
+        barriers.push(keep(new runtime.CrossSection([toPolygon(ccw(quad))])));
+      }
+    }
+
+    // Forbidden back-quadrant barriers at the two open endpoints prevent tilted chords from poking behind open ends.
+    const lastIdx = points.length - 1;
+    const ownsStart = owner.kind === "join" ? owner.segA === 0 : owner.seg === 0;
+    if (!ownsStart && !ownerCrosses(owner, 0)) {
+      const p0 = points[0];
+      if (p0.x + reach >= polyMinX && p0.x - reach <= polyMaxX && p0.z + reach >= polyMinZ && p0.z - reach <= polyMaxZ) {
+        const ep = clipVertexBarrier(
+          ccw(sectorPolygon(p0, { x: -normals[0].x, z: -normals[0].z }, { x: -dirs[0].x, z: -dirs[0].z }, reach, 12)),
+          p0,
+          owner,
+        );
+        if (polyOverlapsOrdered(ep)) barriers.push(keep(new runtime.CrossSection([toPolygon(ccw(ep))])));
+      }
+    }
+    const ownsEnd = owner.kind === "join" ? owner.segB === segCount - 1 : owner.seg === segCount - 1;
+    if (!ownsEnd && !ownerCrosses(owner, segCount - 1)) {
+      const pe = points[lastIdx];
+      if (pe.x + reach >= polyMinX && pe.x - reach <= polyMaxX && pe.z + reach >= polyMinZ && pe.z - reach <= polyMaxZ) {
+        const ep = clipVertexBarrier(
+          ccw(sectorPolygon(pe, { x: -normals[segCount - 1].x, z: -normals[segCount - 1].z }, dirs[segCount - 1], reach, 12)),
+          pe,
+          owner,
+        );
+        if (polyOverlapsOrdered(ep)) barriers.push(keep(new runtime.CrossSection([toPolygon(ccw(ep))])));
       }
     }
 
     let section = keep(new runtime.CrossSection([toPolygon(ordered)]));
-    if (hitSegments.length > 0) {
-      if (hitSegments.length > 1) hitSegments.sort((a, b) => a - b);
-      const barriers: CrossSection[] = [];
-      const addedSegs = new Set<number>();
-      const addedCorners = new Set<number>();
-      const addSeg = (j: number) => {
-        if (j < 0 || j >= segCount || addedSegs.has(j)) return;
-        if (j === ownerA || j === ownerB) return;
-        if (hasCrossings && ((ownerA >= 0 && crossingPairs.has(pairKey(ownerA, j))) || (ownerB >= 0 && crossingPairs.has(pairKey(ownerB, j))))) return;
-        addedSegs.add(j);
-        barriers.push(forbiddenSegmentBarrier(j));
-      };
-      const addCorner = (c: number) => {
-        if (c <= 0 || c >= points.length - 1 || !isInner[c] || addedCorners.has(c)) return;
-        addedCorners.add(c);
-        barriers.push(forbiddenCornerBarrier(c));
-      };
-      for (const j of hitSegments) {
-        addSeg(j);
-        if (j > 0 && isInner[j]) {
-          addCorner(j);
-          addSeg(j - 1);
-        }
-        if (j + 1 < segCount && isInner[j + 1]) {
-          addCorner(j + 1);
-          addSeg(j + 1);
-        }
-      }
-      if (barriers.length > 0) {
-        const barrier = barriers.length === 1 ? barriers[0] : keep(runtime.CrossSection.union(barriers));
-        section = keep(section.subtract(barrier));
-        if (section.isEmpty() || section.area() <= 1e-12) return null;
+    if (barriers.length > 0) {
+      const barrier = barriers.length === 1 ? barriers[0] : keep(runtime.CrossSection.union(barriers));
+      section = keep(section.subtract(barrier));
+      if (section.isEmpty() || section.area() <= 1e-12) return null;
+      const comps = section.decompose().map((comp) => keep(comp));
+      if (comps.length > 1) {
+        const attached = comps.filter((comp) => comp.area() > 1e-12 && componentTouchesOwner(comp, owner));
+        if (!attached.length) return null;
+        section = attached.length === 1 ? attached[0] : keep(runtime.CrossSection.union(attached));
       }
     }
     return section;
   };
 
+  const maxDistFrom = (poly: Vec[], origin: Vec): number => {
+    let maxD = 0;
+    for (const p of poly) {
+      const d = Math.hypot(p.x - origin.x, p.z - origin.z);
+      if (d > maxD) maxD = d;
+    }
+    return maxD;
+  };
+
   const pieces: CrossSection[] = [];
   for (let i = 0; i < segCount; i += 1) {
-    const a = ends[i];
-    const b = ends[i + 1];
+    const a = points[i];
+    const b = points[i + 1];
     const n = { x: normals[i].x * w, z: normals[i].z * w };
-    const adjA = i > 0 && isInner[i] ? i - 1 : -1;
-    const adjB = i + 1 < segCount && isInner[i + 1] ? i + 1 : -1;
     const piece = clipPiece([
       a,
       b,
       { x: b.x + n.x, z: b.z + n.z },
       { x: a.x + n.x, z: a.z + n.z },
-    ], i, -1, adjA, adjB);
+    ], { kind: "strip", seg: i });
     if (piece) pieces.push(piece);
   }
 
   for (let i = 1; i + 1 < points.length; i += 1) {
-    if (!isOuter[i]) continue;
     const corner = points[i];
+    if (isFoldback[i]) {
+      if (stroke.join !== "round") continue;
+      const start = { x: corner.x + normals[i - 1].x * w, z: corner.z + normals[i - 1].z * w };
+      const end = { x: corner.x + normals[i].x * w, z: corner.z + normals[i].z * w };
+      const foldPoly = semicircleCapPolygon(start, end, dirs[i - 1], w);
+      const piece = clipPiece(foldPoly, { kind: "join", segA: i - 1, segB: i, vertexIdx: i, vertex: corner, reach: w });
+      if (piece) pieces.push(piece);
+      continue;
+    }
+    if (!isOuter[i]) continue;
     let joinPoly: Vec[];
     if (stroke.join === "round") {
       joinPoly = sectorPolygon(corner, normals[i - 1], normals[i], w, 48);
@@ -506,33 +660,65 @@ function strokeOpenPathOneSided(runtime: ManifoldToplevel, keep: Keep, points: V
         }
       }
     }
-    const piece = clipPiece(joinPoly, i - 1, i, -1, -1);
+    const piece = clipPiece(joinPoly, { kind: "join", segA: i - 1, segB: i, vertexIdx: i, vertex: corner, reach: maxDistFrom(joinPoly, corner) });
     if (piece) pieces.push(piece);
   }
 
-  if (stroke.cap === "round") {
+  if (stroke.cap === "square") {
     const startEdgeEnd = { x: points[0].x + normals[0].x * w, z: points[0].z + normals[0].z * w };
-    const startCap = clipPiece(
-      semicircleCapPolygon(points[0], startEdgeEnd, { x: -dirs[0].x, z: -dirs[0].z }, half),
-      0,
-      -1,
-      segCount > 1 && isInner[1] ? 1 : -1,
-      -1,
-    );
+    const startPoly: Vec[] = [
+      points[0],
+      startEdgeEnd,
+      { x: startEdgeEnd.x - dirs[0].x * half, z: startEdgeEnd.z - dirs[0].z * half },
+      { x: points[0].x - dirs[0].x * half, z: points[0].z - dirs[0].z * half },
+    ];
+    const startCap = clipPiece(startPoly, { kind: "cap", seg: 0, vertexIdx: 0, vertex: points[0], baseEnd: startEdgeEnd, reach: maxDistFrom(startPoly, points[0]) });
     if (startCap) pieces.push(startCap);
     const last = points.length - 1;
     const endEdgeEnd = { x: points[last].x + normals[segCount - 1].x * w, z: points[last].z + normals[segCount - 1].z * w };
-    const endCap = clipPiece(
-      semicircleCapPolygon(points[last], endEdgeEnd, dirs[segCount - 1], half),
-      segCount - 1,
-      -1,
-      segCount > 1 && isInner[last - 1] ? segCount - 2 : -1,
-      -1,
-    );
+    const endPoly: Vec[] = [
+      points[last],
+      endEdgeEnd,
+      { x: endEdgeEnd.x + dirs[segCount - 1].x * half, z: endEdgeEnd.z + dirs[segCount - 1].z * half },
+      { x: points[last].x + dirs[segCount - 1].x * half, z: points[last].z + dirs[segCount - 1].z * half },
+    ];
+    const endCap = clipPiece(endPoly, { kind: "cap", seg: segCount - 1, vertexIdx: last, vertex: points[last], baseEnd: endEdgeEnd, reach: maxDistFrom(endPoly, points[last]) });
+    if (endCap) pieces.push(endCap);
+  } else if (stroke.cap === "round") {
+    const startEdgeEnd = { x: points[0].x + normals[0].x * w, z: points[0].z + normals[0].z * w };
+    const startPoly = semicircleCapPolygon(points[0], startEdgeEnd, { x: -dirs[0].x, z: -dirs[0].z }, half);
+    const startCap = clipPiece(startPoly, { kind: "cap", seg: 0, vertexIdx: 0, vertex: points[0], baseEnd: startEdgeEnd, reach: maxDistFrom(startPoly, points[0]) });
+    if (startCap) pieces.push(startCap);
+    const last = points.length - 1;
+    const endEdgeEnd = { x: points[last].x + normals[segCount - 1].x * w, z: points[last].z + normals[segCount - 1].z * w };
+    const endPoly = semicircleCapPolygon(points[last], endEdgeEnd, dirs[segCount - 1], half);
+    const endCap = clipPiece(endPoly, { kind: "cap", seg: segCount - 1, vertexIdx: last, vertex: points[last], baseEnd: endEdgeEnd, reach: maxDistFrom(endPoly, points[last]) });
     if (endCap) pieces.push(endCap);
   }
 
-  return pieces.length ? keep(runtime.CrossSection.union(pieces)) : null;
+  if (!pieces.length) return null;
+  let result = keep(runtime.CrossSection.union(pieces));
+  if (!hasCrossings) {
+    const comps = result.decompose().map((comp) => keep(comp));
+    if (comps.length > 1) {
+      const tolSq = 1e-4;
+      const attached = comps.filter((comp) => {
+        if (comp.area() <= 1e-12) return false;
+        const rings = comp.toPolygons();
+        for (const ring of rings) {
+          for (const [x, z] of ring) {
+            for (let i = 0; i < segCount; i += 1) {
+              if (distSqToSegment(x, z, points[i], points[i + 1]) <= tolSq) return true;
+            }
+          }
+        }
+        return false;
+      });
+      if (!attached.length) return null;
+      result = attached.length === 1 ? attached[0] : keep(runtime.CrossSection.union(attached));
+    }
+  }
+  return result;
 }
 
 /** An open line of `width`, centred on it or on one side: one bar per piece, the corners and ends filled as chosen. */
