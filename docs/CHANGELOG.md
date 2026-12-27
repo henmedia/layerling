@@ -80,6 +80,16 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Sketch:** Switching to another browser tab with an arrow key, Z, Alt or Shift held no longer leaves that key held when you come back.
 
+- **Own server (`store.php` and Node):** A request refused for its origin or its method no longer leaves an empty user folder behind with `store.php`, and on Windows `store.php` leaves out folders that are links to another place, as Node did. The address a request comes from is read more strictly, and the same way by both; `LAYERLING_ALLOWED_ORIGINS` works as before.
+
+- **New designs on the server:** "Keep both" when restoring a backup now puts the backup's version into the server folder as well, and restoring the same backup again does not ask again or add another copy. A folder created before the server has answered goes to the server when new designs are kept there. Continuing without any design in the browser, and starting a new one after an error in the editor, follow the setting too, and a double click on "Create new 3D design" makes one design instead of two.
+
+- **Embedding:** A request to open a design that arrives while another one is still opening is no longer lost; the last one opens afterwards.
+
+- **Simple mode set by the server:** The browser's own earlier choice is kept instead of being overwritten. A workspace profile whose name is cut at 40 characters right after a space stays selected after saving.
+
+- **Offline copy and updates:** A tab left open over an update, or a connection that fails in the middle of one, can no longer end up with an engine for grouping and cutting made of an old and a new file. If a stored program file is damaged, importing and exporting models, STEP files, the pictures of backups and announcements now fetch it again instead of failing until the page is reloaded.
+
 ## 1.215.0
 
 ### If you run your own server: please read
