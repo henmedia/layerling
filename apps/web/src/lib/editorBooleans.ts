@@ -6412,6 +6412,9 @@ export function meshMeasures(mesh: MeshData, [sx, sy, sz]: readonly [number, num
     yy += (v * (py * py + qy * qy + ry * ry + py * qy + qy * ry + ry * py)) / 10;
     zz += (v * (pz * pz + qz * qz + rz * rz + pz * qz + qz * rz + rz * pz)) / 10;
   }
+  if (Math.abs(volume) <= 1e-18) {
+    return { volume: 0, spread: [0, 0, 0] };
+  }
   const cx = mx / volume;
   const cy = my / volume;
   const cz = mz / volume;
