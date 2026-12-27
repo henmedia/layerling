@@ -55,8 +55,11 @@ function chapterHref(overview: string, chapter: GuideChapter) {
   return overview.replace(/index\.html$/, `${guideHref("en", chapter).split("/").pop()}`);
 }
 
-/** The body of the welcome panel on the start page. */
-export function WelcomeGuideBody({ tr }: { tr: Translate }) {
+/**
+ * The body of the welcome panel on the start page. The hidden texts for search engines leave the pictures out: a browser
+ * fetches even lazy ones there, though the panel itself may be folded shut.
+ */
+export function WelcomeGuideBody({ tr, pictures = true }: { tr: Translate; pictures?: boolean }) {
   return (
     <>
       <p>{tr("welcome.lead")}</p>
@@ -67,7 +70,7 @@ export function WelcomeGuideBody({ tr }: { tr: Translate }) {
           {INCLUDED.map(([title, body, picture]) => (
             <li key={title}>
               {/* eslint-disable-next-line @next/next/no-img-element -- a small picture from the site's own folder, no optimising needed */}
-              <img src={`assets/welcome/${picture}.webp`} alt="" width={640} height={480} loading="lazy" decoding="async" />
+              {pictures && <img src={`assets/welcome/${picture}.webp`} alt="" width={640} height={480} loading="lazy" decoding="async" />}
               <div>
                 <strong>{tr(title)}</strong>
                 <p>{tr(body)}</p>

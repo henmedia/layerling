@@ -19,4 +19,10 @@ describe("start page: what comes ready to use", () => {
       expect(tag).toContain('loading="lazy"');
     }
   });
+
+  it("leaves them out of the hidden text for search engines, which would fetch them for nothing", () => {
+    const text = renderToStaticMarkup(createElement(WelcomeGuideBody, { tr: (key) => translate("en", key), pictures: false }));
+    expect(text).not.toContain("<img");
+    expect(text).toContain(translate("en", "welcome.includedStorageBody"));
+  });
 });

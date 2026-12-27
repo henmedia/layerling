@@ -169,7 +169,7 @@ function GermanStaticIntro() {
       <main className="visually-hidden">
         <section lang="de">
           <h2>{tr("welcome.teaserTitle")}</h2>
-          <WelcomeGuideBody tr={tr} />
+          <WelcomeGuideBody tr={tr} pictures={false} />
         </section>
       </main>
     </noscript>

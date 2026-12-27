@@ -207,6 +207,7 @@
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 9px;
+  overflow-wrap: break-word;
 }
 
 .dashboard-welcome-tiles img {
@@ -231,6 +232,13 @@
   .dashboard-welcome-more .dashboard-welcome-tiles li {
     grid-template-columns: 112px minmax(0, 1fr);
     gap: 12px;
+  }
+}
+
+/* Too narrow for long words beside a picture. */
+@media (max-width: 370px) {
+  .dashboard-welcome-more .dashboard-welcome-tiles li {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
