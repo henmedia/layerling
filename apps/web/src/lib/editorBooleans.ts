@@ -768,8 +768,8 @@ export function cutterReachesBody(body: WorkplaneShape, cutter: WorkplaneShape) 
 }
 
 function hasSolidHoleOverlap(solids: WorkplaneShape[], holes: WorkplaneShape[]) {
-  const solidBounds = solids.map(meshAabb);
-  const holeBounds = holes.map((hole) => meshAabb(paddedCutterShape(hole)));
+  const solidBounds = solids.filter((solid) => meshForShape(solid).faces.length > 0).map(meshAabb);
+  const holeBounds = holes.filter((hole) => meshForShape(hole).faces.length > 0).map((hole) => meshAabb(paddedCutterShape(hole)));
   return solidBounds.some((solid) => holeBounds.some((hole) => cuboidsOverlap(solid, hole)));
 }
 
@@ -1083,18 +1083,23 @@ function booleanMeshShape(selection: WorkplaneShape[], groupChildren?: Workplane
   }
 
   try {
-    const sourceTriangleCount = solids.reduce((total, solid) => total + meshForShape(solid).faces.length, 0);
-    const overlappingCut = hasSolidHoleOverlap(solids, holes);
+    const activeSolids = solids.filter((solid) => meshForShape(solid).faces.length > 0);
+    if (activeSolids.length === 0) {
+      return null;
+    }
+    const activeHoles = holes.filter((hole) => meshForShape(hole).faces.length > 0);
+    const sourceTriangleCount = activeSolids.reduce((total, solid) => total + meshForShape(solid).faces.length, 0);
+    const overlappingCut = hasSolidHoleOverlap(activeSolids, activeHoles);
     const evaluator = new Evaluator();
     evaluator.useGroups = false;
     evaluator.attributes = ["position", "normal"];
-    let result = brushFromShape(solids[0]);
+    let result = brushFromShape(activeSolids[0]);
 
-    solids.slice(1).forEach((solid) => {
+    activeSolids.slice(1).forEach((solid) => {
       result = evaluator.evaluate(result, brushFromShape(solid), ADDITION);
     });
 
-    holes.forEach((hole) => {
+    activeHoles.forEach((hole) => {
       result = evaluator.evaluate(result, brushFromShape(hole, true), SUBTRACTION);
     });
 
@@ -2056,13 +2061,16 @@ export function shapeToManifoldSolid(runtime: ManifoldToplevel, shape: Workplane
 export function targetsToManifoldSolid(runtime: ManifoldToplevel, targets: readonly WorkplaneShape[], created: ManifoldSolid[]): ManifoldSolid | null {
   const shown = targets.filter((shape) => !shape.hidden && !isNonSolidShape(shape));
   const ok = (part: ManifoldSolid | null): part is ManifoldSolid => Boolean(part && part.status() === "NoError" && part.numTri() > 0);
+  const valid = (part: ManifoldSolid | null): part is ManifoldSolid => Boolean(part && part.status() === "NoError");
   const needsExpand = shown.some(isBundleWithHole) || (shown.length > 1 && shown.some((shape) => !shape.hole && shape.tubeBoreHole === true));
   if (!needsExpand) {
     const solids = shown.filter((shape) => !shape.hole);
     const holes = shown.filter((shape) => shape.hole).map(paddedCutterShape);
-    const built = solids.map((shape) => shapeToManifoldSolid(runtime, shape, created));
+    const rawSolids = solids.map((shape) => shapeToManifoldSolid(runtime, shape, created));
     const rawCutters = holes.map((shape) => shapeToManifoldSolid(runtime, shape, created));
-    if (!built.length || !built.every(ok) || rawCutters.some((part) => !part || part.status() !== "NoError")) return null;
+    if (!rawSolids.every(valid) || !rawCutters.every(valid)) return null;
+    const built = rawSolids.filter(ok);
+    if (!built.length) return null;
     const cutters = rawCutters.filter(ok);
     let body = built.length === 1 ? built[0] : runtime.Manifold.union(built);
     created.push(body);
@@ -2082,9 +2090,12 @@ export function targetsToManifoldSolid(runtime: ManifoldToplevel, targets: reado
   });
   const solids = [...rest.filter((shape) => !shape.hole), ...bundleSets.flatMap((set) => set.solids)];
   const outerHoles = rest.filter((shape) => shape.hole);
-  const built = solids.map((shape) => shapeToManifoldSolid(runtime, shape, created));
-  const builtOuterHoles = outerHoles.map((shape) => shapeToManifoldSolid(runtime, paddedCutterShape(shape), created));
-  if (!built.length || !built.every(ok) || !builtOuterHoles.every(ok)) return null;
+  const rawSolids = solids.map((shape) => shapeToManifoldSolid(runtime, shape, created));
+  const rawOuterHoles = outerHoles.map((shape) => shapeToManifoldSolid(runtime, paddedCutterShape(shape), created));
+  if (!rawSolids.every(valid) || !rawOuterHoles.every(valid)) return null;
+  const built = rawSolids.filter(ok);
+  if (!built.length) return null;
+  const builtOuterHoles = rawOuterHoles.filter(ok);
   let body = built.length === 1 ? built[0] : runtime.Manifold.union(built);
   created.push(body);
   if (builtOuterHoles.length) {
@@ -2101,17 +2112,22 @@ export function targetsToManifoldSolid(runtime: ManifoldToplevel, targets: reado
     ];
     for (const { holes, own } of groups) {
       if (!holes.length) continue;
-      const builtHoles = holes.map((shape) => shapeToManifoldSolid(runtime, paddedCutterShape(shape), created));
-      if (!builtHoles.every(ok)) return null;
+      const rawHoles = holes.map((shape) => shapeToManifoldSolid(runtime, paddedCutterShape(shape), created));
+      if (!rawHoles.every(valid)) return null;
+      const builtHoles = rawHoles.filter(ok);
+      if (!builtHoles.length) continue;
       let cutter = builtHoles.length === 1 ? builtHoles[0] : runtime.Manifold.union(builtHoles);
       if (builtHoles.length > 1) created.push(cutter);
       if (own.length) {
-        const builtOwn = own.map((shape) => shapeToManifoldSolid(runtime, paddedCutterShape(shape), created));
-        if (!builtOwn.every(ok)) return null;
-        const kept = builtOwn.length === 1 ? builtOwn[0] : runtime.Manifold.union(builtOwn);
-        if (builtOwn.length > 1) created.push(kept);
-        cutter = cutter.subtract(kept);
-        created.push(cutter);
+        const rawOwn = own.map((shape) => shapeToManifoldSolid(runtime, paddedCutterShape(shape), created));
+        if (!rawOwn.every(valid)) return null;
+        const builtOwn = rawOwn.filter(ok);
+        if (builtOwn.length) {
+          const kept = builtOwn.length === 1 ? builtOwn[0] : runtime.Manifold.union(builtOwn);
+          if (builtOwn.length > 1) created.push(kept);
+          cutter = cutter.subtract(kept);
+          created.push(cutter);
+        }
       }
       body = body.subtract(cutter);
       created.push(body);
@@ -5811,7 +5827,7 @@ function boxedBooleanMeshShape(selection: WorkplaneShape[], groupChildren?: Work
 
 function cutFullyConsumesSolids(selection: WorkplaneShape[]) {
   const solids = selection.filter((shape) => !shape.hole && !shape.locked);
-  const holes = selection.filter((shape) => shape.hole).map(paddedCutterShape);
+  const holes = selection.filter((shape) => shape.hole && meshForShape(shape).faces.length > 0).map(paddedCutterShape);
   if (solids.length === 0 || holes.length === 0) {
     return false;
   }
