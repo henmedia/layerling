@@ -204,7 +204,7 @@ Pro nápis podél okraje mince, víčka nebo prstence zapněte {{ui:prop.textCur
 
 Písmena se rozmístí po kružnici se společným účařím stejně rovnoměrně jako v přímém textu. K dispozici je pět voleb:
 
-- **{{ui:prop.textRadius}}**, 5 až 500 mm: poloměr kružnice, po níž vede účaří. Písmena přitom zůstávají na svém místě, mění se jen jejich zakřivení.
+- **{{ui:prop.textRadius}}**, 5 až 5000 mm: poloměr kružnice, po níž vede účaří. Písmena přitom zůstávají na svém místě, mění se jen jejich zakřivení. Posuvník sahá do 500 mm, větší hodnoty zadejte do pole.
 - **{{ui:prop.textLetterWidth}}**, 25 až 400 %: jak široce se každé písmeno kreslí, v procentech jeho vlastní šířky. Pod 100 jsou písmena užší, nad 100 širší; jejich výška zůstává a oblouk, který zabírají, se s nimi prodlouží nebo zkrátí. Hodí se třeba pro vysoký úzký nápis na minci. U přímého textu to dělá {{ui:prop.textStretch}} s rámečkem.
 - **{{ui:prop.textFullCircle}}:** Uzavře kruh: písmena se rovnoměrně rozloží kolem celého kruhu, takže mezera mezi posledním a prvním písmenem je stejná jako mezi ostatními. Například pro datumový kroužek („1 2 3 … 31“), ciferník nebo stupnici. Má-li text mezery, je mezera i ve spoji. Spoj leží naproti středu textu; otočením textu ho posunete. Písmena si zachovají velikost, zmenší se jen text, který je pro kruh příliš dlouhý. Bez této volby zabere text nejvýše 84 % kruhu. Neplatí pro {{ui:prop.textVertical}}.
 - **{{ui:prop.textInward}}:** přesune text z horního na spodní oblouk; vršky písmen míří do středu.

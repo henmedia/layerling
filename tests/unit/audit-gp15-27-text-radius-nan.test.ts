@@ -47,7 +47,9 @@ describe("Audit gp15-27: textGeometry non-finite guards", () => {
   it("preserves curvedRadius for valid finite values and guards non-finite bevel/segments", () => {
     expect(curvedRadius(textShape({ textRadius: 2 }))).toBe(5);
     expect(curvedRadius(textShape({ textRadius: 42 }))).toBe(42);
-    expect(curvedRadius(textShape({ textRadius: 900 }))).toBe(500);
+    expect(curvedRadius(textShape({ textRadius: 900 }))).toBe(900);
+    expect(curvedRadius(textShape({ textRadius: 5000 }))).toBe(5000);
+    expect(curvedRadius(textShape({ textRadius: 6000 }))).toBe(5000);
     expect(curvedRadius(textShape({ textRadius: undefined }))).toBe(30);
 
     const shape = textShape({ bevel: Number.NaN, segments: Number.NaN });

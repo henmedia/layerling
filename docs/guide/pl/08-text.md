@@ -204,7 +204,7 @@ Napis ma biec nie prosto, tylko wzdłuż krawędzi monety, pokrywki albo pierśc
 
 Gdy je włączysz, tekst biegnie wzdłuż okręgu. Wszystkie litery stoją na tej samej linii bazowej, tak równo jak w zwykłym tekście. Jest pięć ustawień:
 
-- **{{ui:prop.textRadius}}** (od 5 do 500 mm): promień okręgu, po którym biegnie linia bazowa liter. Litery zostają na swoim miejscu, zmienia się tylko ich wygięcie.
+- **{{ui:prop.textRadius}}** (od 5 do 5000 mm): promień okręgu, po którym biegnie linia bazowa liter. Litery zostają na swoim miejscu, zmienia się tylko ich wygięcie. Suwak sięga do 500 mm; większe wartości wpisuje się w pole.
 - **{{ui:prop.textLetterWidth}}** (od 25 do 400 %): jak szeroko rysowana jest każda litera, w procentach jej własnej szerokości. Poniżej 100 litery są węższe, powyżej szersze; ich wysokość zostaje, a łuk, który zajmują, wydłuża się lub skraca razem z nimi. Na przykład dla wysokiego, wąskiego napisu na monecie. W prostym tekście robi to {{ui:prop.textStretch}} z ramką.
 - **{{ui:prop.textFullCircle}}:** Zamyka okrąg: litery są rozłożone równomiernie dookoła, więc odstęp między ostatnią a pierwszą literą jest taki sam jak między pozostałymi. Na przykład do pierścienia z datami („1 2 3 … 31”), tarczy lub podziałki. Jeśli tekst zawiera spacje, spacja znajduje się także w miejscu łączenia. Łączenie leży naprzeciw środka tekstu; obróć tekst, aby je przesunąć. Litery zachowują rozmiar, zmniejsza się tylko tekst zbyt długi dla okręgu. Bez tej opcji tekst zajmuje najwyżej 84 % okręgu. Niedostępne z opcją {{ui:prop.textVertical}}.
 - **{{ui:prop.textInward}}:** przenosi tekst z góry okręgu na jego dół. Litery są wtedy zwrócone głowami do środka.
