@@ -670,53 +670,6 @@ export function patchWithUniformHeightScale(
   if (!Number.isFinite(scale) || Math.abs(scale - 1) < 1e-6) {
     return patch;
   }
-  // Fast path for plain upright unrotated non-parametric bodies: frame.height === base.height and bottom === base.elevation,
-  // avoiding two full selectionFrameForShapes + Vector3 passes per body during multi-body Shift+corner drags.
-  if (
-    !shape.hidden
-    && !patch.hidden
-    && !shape.importedMesh
-    && !patch.importedMesh
-    && !shape.cylinderWrap
-    && !patch.cylinderWrap
-    && !shapeIsTurned(shape)
-    && !patch.rotation
-    && !patch.rotationX
-    && !patch.rotationZ
-    && !isParametricSized(shape)
-    && !isParametricPipeClamp(shape)
-    && !isParametricClampedSkadis(shape)
-    && shape.kind !== "gridfinity"
-    && shape.kind !== "hinge"
-    && shape.kind !== "pulley"
-    && shape.kind !== "bearing"
-    && shape.kind !== "brick"
-    && shape.kind !== "braille"
-    && shape.kind !== "egg"
-    && shape.kind !== "latch"
-    && shape.kind !== "shapedCylinder"
-  ) {
-    const baseHeight = patch.height ?? shape.height;
-    const baseElevation = patch.elevation ?? shape.elevation ?? 0;
-    const baseX = patch.x ?? shape.x;
-    const baseZ = patch.z ?? shape.z;
-    const nextFrameHeight = Math.max(MIN_SHAPE_SIZE, baseHeight * scale);
-    const scaleNorm = nextFrameHeight / Math.max(MIN_SHAPE_SIZE, baseHeight);
-    const nextHeight = Math.max(MIN_SHAPE_SIZE, baseHeight * Math.abs(scaleNorm));
-    const startBottom = fromBottom ?? baseElevation;
-    const nextCenterY = baseElevation + (baseHeight / 2) * scaleNorm;
-    const mergedElevation = cleanNearZero(nextCenterY - nextHeight / 2, 0.0005);
-    const wantedBottom = anchorY + (startBottom - anchorY) * scale;
-    const delta = wantedBottom - mergedElevation;
-    return {
-      ...patch,
-      x: cleanNearZero(baseX, 0.0005),
-      z: cleanNearZero(baseZ, 0.0005),
-      height: nextHeight,
-      ...boxFrameHeightFollowerPatch({ ...shape, ...patch } as WorkplaneShape, nextHeight),
-      elevation: cleanNearZero(clamp(mergedElevation + delta, MIN_ELEVATION, MAX_ELEVATION), 0.0005),
-    };
-  }
   const wantedWidth = patch.width;
   const wantedDepth = patch.depth;
   // A GT2 pulley takes a new size as teeth: without them the height step below set the old width back. A shaped cylinder
