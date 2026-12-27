@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
-import { freeManifold, loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, manifoldRevision, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 import { pictureFrameMesh } from "@/lib/pictureFrame/frameGeometry";
 import { pictureFrameHangerLayout, PICTURE_FRAME_KEYHOLE, type PictureFrameKeyhole } from "@/lib/pictureFrame/frameHangers";
@@ -256,7 +256,9 @@ function withHangers(settings?: PictureFrameSettings | null): { positions: Float
       for (let axis = 0; axis < 3; axis += 1) positions[vertex * 3 + axis] = out.vertProperties[vertex * out.numProp + axis];
     }
     return { positions, indices: Uint32Array.from(out.triVerts) };
-  } catch {
+  } catch (error) {
+    // Told, not thrown: who only asks for the frame's size has it all the same, and who keeps the body is told by madeWhole.
+    noteManifoldFault(error);
     return pair.kind === "one" ? single : besideEachOther(single, pair.shift);
   } finally {
     for (const value of made) freeManifold(value);
