@@ -9858,7 +9858,7 @@ function sketchFillProperties(profile: SketchProfile, onUpdate: ShapeInspectorUp
       },
     },
     // A wall's top run in to a cutting edge (#982); a wider or narrower area has no wall to sharpen.
-    ...(stroke.align === "grow" || stroke.align === "shrink" ? [] : [{
+    ...(!centredOnly && (stroke.align === "grow" || stroke.align === "shrink") ? [] : [{
       id: "sketchCuttingEdge",
       label: t("prop.sketchCuttingEdge"),
       value: stroke.edge ?? 0,

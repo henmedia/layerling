@@ -21,7 +21,7 @@ import { sweepPlan, type SweepProblem } from "@/lib/cadSketchSweep";
 import type { CableCut } from "@/lib/tagCableOffset";
 import type { MessageKey } from "@/lib/messages.en";
 import { SKETCH_LOFT_FAILED, SKETCH_LOFT_HOLES, SKETCH_LOFT_OUTLINES, SKETCH_LOFT_STROKE_UNSUPPORTED, type SketchLoftSection } from "@/lib/cadSketchLoft";
-import { filledGrowPockets, steppedEdgeWall, strokeEdgeChamfer, strokedSketchProfile } from "@/lib/sketchStroke";
+import { builtSketchStroke, filledGrowPockets, steppedEdgeWall, strokeEdgeChamfer, strokedSketchProfile } from "@/lib/sketchStroke";
 import { keyringSketchProfile } from "@/lib/sketchKeyring";
 import { bakedSketchPose, placeKeepingBase, sketchBodyAnchor } from "@/lib/sketchPlacement";
 import type { ManifoldToplevel } from "manifold-3d";
@@ -238,7 +238,7 @@ export async function cadShapeFromSketchProfile(profile: SketchProfile, height: 
   // A silhouette leaves its holes out first, so its outer line runs round the outside only (#197).
   const buildProfile = profile.silhouette ? silhouetteSketchProfile(profile) : profile;
   // A cutting edge (#982) is chamfered onto whatever the stroke is built as, the kernel's own outline or the straight pieces.
-  const topChamfer = strokeEdgeChamfer(profile.stroke, safeHeight);
+  const topChamfer = strokeEdgeChamfer(builtSketchStroke(profile), safeHeight);
   const buildOnWorker = (build: SketchProfile, stroke?: SketchStroke, inset?: SketchInset) =>
     requestSketchCad({ type: "build", profile: cloneSketchProfile(build), height: safeHeight, ...(stroke ? { stroke } : {}), ...(inset ? { inset } : {}), ...(topChamfer > 0 ? { topChamfer } : {}) });
   // An icon tag layer laid in flush (#215): the layer above lies in a pocket in its top, which the 2D kernel builds as a mesh.

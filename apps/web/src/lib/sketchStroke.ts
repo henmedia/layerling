@@ -59,6 +59,14 @@ export function sketchLineKinds(profile: SketchProfile): { closed: boolean; open
   return kinds;
 }
 
+/** The stroke of a sketch as it is built: with open lines alone it is centred, whatever position the sketch keeps (#3115). */
+export function builtSketchStroke(profile: SketchProfile): SketchStroke | undefined {
+  const { stroke } = profile;
+  if (!stroke || stroke.align === "center") return stroke;
+  const { closed, open } = sketchLineKinds(profile);
+  return open && !closed ? { ...stroke, align: "center" } : stroke;
+}
+
 /** The narrowest cutting edge, in mm: less is no flat top the kernel can still chamfer down to. */
 export const MIN_SKETCH_STROKE_EDGE = 0.1;
 

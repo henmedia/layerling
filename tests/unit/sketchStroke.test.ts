@@ -1,7 +1,7 @@
 import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
 import { orderedCadSketchPaths } from "@/lib/sketchCadProfile";
-import { normalizeSketchStroke, sampledPath, sketchLineKinds, steppedEdgeWall, strokeEdgeChamfer, strokedSketchProfile } from "@/lib/sketchStroke";
+import { builtSketchStroke, normalizeSketchStroke, sampledPath, sketchLineKinds, steppedEdgeWall, strokeEdgeChamfer, strokedSketchProfile } from "@/lib/sketchStroke";
 import type { SketchProfile, SketchStroke } from "@/types/layerling";
 
 let runtime: ManifoldToplevel;
@@ -267,6 +267,14 @@ describe("sketchLineKinds: when the position of the stroke counts (#3115)", () =
     const flat = polyline([[0, 0], [10, 0], [10, 1e-5]], true);
     expect(sketchLineKinds(flat)).toEqual({ closed: false, open: true });
     expect(new Set(areas(flat).map((value) => value.toFixed(6))).size).toBe(1);
+  });
+
+  it("an open line kept as Wider can still take a cutting edge, a closed outline cannot", () => {
+    const stroke: SketchStroke = { width: 2, align: "grow", join: "miter", cap: "flat", edge: 0.4 };
+    const line = { ...polyline([[0, 0], [10, 15], [20, 0]], false), stroke };
+    expect(strokeEdgeChamfer(builtSketchStroke(line), 10)).toBeCloseTo(0.8, 9);
+    expect(line.stroke.align).toBe("grow");
+    expect(strokeEdgeChamfer(builtSketchStroke({ ...polyline([[0, 0], [10, 0], [10, 10]], true), stroke }), 10)).toBe(0);
   });
 
   it("an empty sketch has neither, so its stroke can be set ahead", () => {
