@@ -5684,7 +5684,13 @@ export default function Home() {
     const createdServerFolders: string[] = [];
     const usedServerFolders = new Set<string>();
     const keptEmptyServerFolders = new Set<string>();
-    const matchedServerPaths: string[] = [];
+    let matchedSameServerBase = false;
+    const noteMatchedServerPlace = (matched: readonly DashboardProject[], folder: readonly string[]) => {
+      const expectedPath = [serverBase, ...folder].filter(Boolean).join("/").toLowerCase();
+      if (matched.some((card) => card.sharedProject && (card.sharedProject.path ?? "").toLowerCase() === expectedPath)) {
+        matchedSameServerBase = true;
+      }
+    };
     const markServerAncestors = (set: Set<string>, path: string) => {
       for (let cur = path; cur; cur = parentStorePath(cur)) set.add(cur);
     };
@@ -5868,7 +5874,7 @@ export default function Home() {
           }
           const mine = cards.filter((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === restoredName);
           if (!mine.length) {
-            for (const card of namesakes) if (card.sharedProject) matchedServerPaths.push(card.sharedProject.path ?? "");
+            noteMatchedServerPlace(namesakes, entries[index].folder ?? []);
             onServer += 1;
             continue;
           }
@@ -5903,7 +5909,7 @@ export default function Home() {
         // Restored onto the server earlier under a copy suffix because its name was already taken there: counts while the file is still there.
         const renamedOnServer = backupRenamedOnServer(cards, { name: restoredName, createdAt: restored.createdAt }, duplicateNamePatterns(), PROJECT_NAME_LIMIT);
         if (renamedOnServer.length > 0 && await serverStillHasAny(renamedOnServer)) {
-          for (const card of renamedOnServer) if (card.sharedProject) matchedServerPaths.push(card.sharedProject.path ?? "");
+          noteMatchedServerPlace(renamedOnServer, entries[index].folder ?? []);
           onServer += 1;
           continue;
         }
@@ -6079,10 +6085,9 @@ export default function Home() {
       }
     }
     const restoredCount = restoredProjects.length + refilledProjects.length;
-    const sameServerPlace = !serverBase || matchedServerPaths.some((path) => path === serverBase || path.startsWith(`${serverBase}/`));
     const restoreEmptyFolders = restoredCount > 0
       || (alreadyThere + onServer === 0)
-      || (toServer ? onServer > 0 && sameServerPlace : alreadyThere > 0);
+      || (toServer ? onServer > 0 && matchedSameServerBase : alreadyThere > 0);
     if (restoreEmptyFolders) {
       for (const path of emptyFolderPaths) {
         if (toServer && !(placedOnServer === 0 && stayedInBrowser > 0)) {
