@@ -382,6 +382,11 @@
     },
     "guide": {
       "section": "mold"
+    },
+    "image": {
+      "file": "slip-handle.jpg",
+      "width": 1060,
+      "height": 480
     }
   }
 ]
