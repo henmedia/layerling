@@ -28,10 +28,15 @@ function partColorSolid({ positions, groups, color, partKey, order, mirrored }: 
   computeBoundsTree.call(geometry, { targetLeafSize: 12 });
   const probe = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
   probe.raycast = acceleratedRaycast;
-  return { probe, box: geometry.boundingBox ?? new THREE.Box3(), color: new THREE.Color().setRGB(...color, THREE.ColorManagement.workingColorSpace), partKey, order, mirrored };
+  const rgb = new THREE.Color().setRGB(...color, THREE.ColorManagement.workingColorSpace);
+  // A single part with several colour regions (such as a Gridfinity bin and its coloured letters) may share `partKey`;
+  // including its colour keeps internal same-colour seams suppressed while never hiding a boundary between two colours.
+  const edgeGroupKey = `${partKey}|${rgb.r.toFixed(6)},${rgb.g.toFixed(6)},${rgb.b.toFixed(6)}`;
+  return { probe, box: geometry.boundingBox ?? new THREE.Box3(), color: rgb, partKey, edgeGroupKey, order, mirrored };
 }
 
 export function partColorFaces({ positions: meshPositions, normals: meshNormals, offsetY, sources }: PartColorInput): PartColorFaces {
+  if (sources.length === 0) return { colors: new Float32Array(meshPositions.length), cut: null };
   const solids = sources.map(partColorSolid);
   const positions = new THREE.BufferAttribute(meshPositions, 3);
   const triangleCount = Math.floor(positions.count / 3);
@@ -62,6 +67,8 @@ export function partColorFaces({ positions: meshPositions, normals: meshNormals,
   }, solids[0]);
   const probeOffset = Math.max(1e-3, inset * 2);
   const surfaceMatch = Math.max(0.01, probeOffset * 1.5);
+  // On small assemblies (< 50 mm) `probeOffset * 2` is tighter than `surfaceMatch`; keep every box that could yield a hit within `surfaceMatch`.
+  const surfaceBoxMargin = Math.max(probeOffset * 2, surfaceMatch);
   // Only the nearest hit counts, and only one within the match is taken: a ray of its own that stops at the first
   // surface and goes no further than that (with room over the ties below), not one through every wall behind.
   const surfaceRay = new THREE.Raycaster();
@@ -76,7 +83,7 @@ export function partColorFaces({ positions: meshPositions, normals: meshNormals,
     let best: (typeof solids)[number] | null = null;
     let bestError = Number.POSITIVE_INFINITY;
     for (const solid of solids) {
-      if (!solid.box.containsPoint(point) && solid.box.distanceToPoint(point) > probeOffset * 2) continue;
+      if (!solid.box.containsPoint(point) && solid.box.distanceToPoint(point) > surfaceBoxMargin) continue;
       // Only faces turned the same way give a surface here: a part standing on a floor has its underside in the floor's
       // plane, and it coloured the whole long floor triangle running past it (Tournesol01 on PR #2758). Culled in the
       // search itself, so a part's back face just in front does not hide its own right face behind it.
@@ -206,7 +213,7 @@ export function partColorFaces({ positions: meshPositions, normals: meshNormals,
   };
 }
 
-type PartColorSolid = { probe: THREE.Mesh; box: THREE.Box3; color: THREE.Color; partKey: string; order: number; mirrored: boolean };
+type PartColorSolid = { probe: THREE.Mesh; box: THREE.Box3; color: THREE.Color; partKey: string; edgeGroupKey: string; order: number; mirrored: boolean };
 
 type Point2 = [number, number];
 
@@ -341,7 +348,7 @@ function splitTriangleByPartFaces(
   // of each part's faces cuts, and only where it reaches the triangle.
   const edgeKey = (solid: PartColorSolid, p: Point2, q: Point2) => {
     const [first, second] = p[0] < q[0] || (p[0] === q[0] && p[1] <= q[1]) ? [p, q] : [q, p];
-    return `${solid.partKey}|${first[0].toFixed(5)},${first[1].toFixed(5)}|${second[0].toFixed(5)},${second[1].toFixed(5)}`;
+    return `${solid.edgeGroupKey}|${first[0].toFixed(5)},${first[1].toFixed(5)}|${second[0].toFixed(5)},${second[1].toFixed(5)}`;
   };
   const edgeUses = new Map<string, number>();
   for (const face of faces) {
