@@ -192,8 +192,9 @@ describe("GP39-10 completeness regressions", () => {
 
     for (const file of readmeFiles) {
       const lines = readFileSync(join(ROOT, file), "utf8").split(/\r?\n/);
-      const edgeBullet = lines[43];
-      expect(edgeBullet, `${file}: line 44`).toContain(README_MOULDING_TERM[file]);
+      // The list of what layerling can do: ready to use, simple shapes, then the edges.
+      const edgeBullet = lines.filter((line) => line.startsWith("- **"))[2];
+      expect(edgeBullet, `${file}: third bullet`).toContain(README_MOULDING_TERM[file]);
     }
   });
 });
