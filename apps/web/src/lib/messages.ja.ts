@@ -5144,6 +5144,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.mcpTextLayered": "MCPがテキストを{count}枚のレイヤーで作りました",
   "status.mcpTextTagsMade": "MCPが{count}個のタグを作りました",
   "prop.textFillHint": "ベベルとセグメントは塗りつぶした文字にのみ反映されます。線モードやシルエットでは文字が平らに描かれます。",
+  "prop.textFillEmpty": "文字が何も残りません。線の幅を小さくしてください。",
   "prop.sketchLineWidth": "線の幅",
   "prop.sketchCuttingEdge": "刃",
   "prop.sketchCuttingEdgeHint": "壁のいちばん上の幅です。両側から45°の面取りでこの幅までせばまり、クッキー型のするどい刃になります。0なら上は平らなままです。",

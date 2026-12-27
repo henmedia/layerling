@@ -5136,6 +5136,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.mcpTextLayered": "MCP metni {count} katmanda oluşturdu",
   "status.mcpTextTagsMade": "MCP {count} etiket yaptı",
   "prop.textFillHint": "Pah ve segmentler sadece dolu harflere uygulanır; bir dolgu modu veya silüet harfleri düz çizer.",
+  "prop.textFillEmpty": "Harflerden geriye hiçbir şey kalmadı. Daha küçük bir çizgi genişliği seçin.",
   "prop.sketchLineWidth": "Çizgi genişliği",
   "prop.sketchCuttingEdge": "Kesici kenar",
   "prop.sketchCuttingEdgeHint": "Duvarın üst kısmının genişliği: kurabiye kalıbı için keskin bir kenar oluşturacak şekilde her iki yandan 45° pah ile bu genişliğe daralır. 0 üstü düz bırakır.",

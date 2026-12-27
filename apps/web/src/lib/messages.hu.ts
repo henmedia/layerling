@@ -5142,6 +5142,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.mcpTextLayered": "Az MCP rétegekből építette fel a szöveget, rétegek: {count}",
   "status.mcpTextTagsMade": "Az MCP {count} címkét készített",
   "prop.textFillHint": "A letörés és a szegmensek csak a kitöltött betűkre vonatkoznak; egy kitöltési mód vagy a sziluett laposan rajzolja meg a betűket.",
+  "prop.textFillEmpty": "Semmi sem maradt a betűkből. Válassz kisebb vonalvastagságot.",
   "prop.sketchLineWidth": "Vonalvastagság",
   "prop.sketchCuttingEdge": "Vágóél",
   "prop.sketchCuttingEdgeHint": "Milyen széles a fal teteje: két oldalról 45°-os élletöréssel erre a szélességre fut össze, éles élt adva egy kekszkiszúrónak. 0-nál a teteje lapos marad.",

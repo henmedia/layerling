@@ -5153,6 +5153,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.mcpTextLayered": "MCP heeft de tekst in {count} lagen opgebouwd",
   "status.mcpTextTagsMade": "MCP heeft {count} naambordjes gemaakt",
   "prop.textFillHint": "Afschuining en segmenten gelden alleen voor gevulde letters; een vulmodus of het silhouet tekent de letters plat.",
+  "prop.textFillEmpty": "Er blijft niets van de letters over. Kies een kleinere lijndikte.",
   "prop.sketchLineWidth": "Lijndikte",
   "prop.sketchCuttingEdge": "Snijrand",
   "prop.sketchCuttingEdgeHint": "Hoe breed de bovenkant van de wand is: hij loopt met een afschuining van 45° aan beide kanten toe naar deze breedte, een scherpe rand voor een uitsteekvorm. 0 laat de bovenkant vlak.",

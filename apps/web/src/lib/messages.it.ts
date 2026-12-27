@@ -5218,6 +5218,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.mcpTextLayered": "MCP ha suddiviso il testo in {count} strati",
   "status.mcpTextTagsMade": "MCP ha creato {count} targhette",
   "prop.textFillHint": "Smusso e segmenti si applicano solo alle lettere piene; le modalità di riempimento o silhouette disegnano le lettere in piano.",
+  "prop.textFillEmpty": "Non rimane nulla delle lettere. Scegli uno spessore della linea inferiore.",
   "prop.sketchLineWidth": "Spessore della linea",
   "prop.sketchCuttingEdge": "Bordo di taglio",
   "prop.sketchCuttingEdgeHint": "Larghezza della parte superiore della parete: il bordo si restringe fino a questa larghezza con uno smusso a 45° su entrambi i lati, creando un filo tagliente per il taglia-biscotti. Con 0, la parte superiore rimane piatta.",

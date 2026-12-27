@@ -5136,6 +5136,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "status.mcpTextLayered": "O MCP criou o texto em {count} camadas",
   "status.mcpTextTagsMade": "O MCP criou {count} placas",
   "prop.textFillHint": "O chanfro e os segmentos só se aplicam a letras preenchidas; os modos de preenchimento ou a silhueta desenham as letras sem relevo.",
+  "prop.textFillEmpty": "Não resta nada das letras. Escolhe uma largura da linha menor.",
   "prop.sketchLineWidth": "Largura da linha",
   "prop.sketchCuttingEdge": "Aresta de corte",
   "prop.sketchCuttingEdgeHint": "Largura do topo da parede: a parede estreita até esta largura com um chanfro de 45° de ambos os lados, formando uma aresta afiada para um cortador de bolachas. 0 mantém o topo plano.",

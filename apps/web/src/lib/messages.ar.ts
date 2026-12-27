@@ -5679,6 +5679,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.mcpTextTagsMade.few": "أنشأ MCP {count} بطاقات",
   "status.mcpTextTagsMade.two": "أنشأ MCP بطاقتين ({count})",
   "prop.textFillHint": "الحافة المائلة والمقاطع ينطبقان فقط على الحروف الممتلئة؛ ووضع التعبئة أو الظل الخارجي يرسم الحروف مسطحة.",
+  "prop.textFillEmpty": "لم يبقَ شيء من الحروف. اختر عرض خط أصغر.",
   "prop.sketchLineWidth": "عرض الخط",
   "prop.sketchCuttingEdge": "حافة القطع",
   "prop.sketchCuttingEdgeHint": "عرض أعلى الجدار: يضيق إلى هذا العرض بشطف 45° من الجانبين، حافة حادة لقطّاعة كعك. 0 يترك الأعلى مسطحًا.",

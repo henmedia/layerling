@@ -5136,6 +5136,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "status.mcpTextLayered": "MCP bygde teksten i {count} lag",
   "status.mcpTextTagsMade": "MCP laget {count} skilt",
   "prop.textFillHint": "Fas og segmenter gjelder bare for fylte bokstaver; en annen fyllmodus eller silhuetten tegner bokstavene flate.",
+  "prop.textFillEmpty": "Ingenting er igjen av bokstavene. Velg en mindre linjebredde.",
   "prop.sketchLineWidth": "Linjebredde",
   "prop.sketchCuttingEdge": "Skjærekant",
   "prop.sketchCuttingEdgeHint": "Hvor bred toppen av veggen er: den smalner inn til denne bredden med en 45° fas på begge sider, som gir en skarp kant til en pepperkakeform. 0 lar toppen være flat.",

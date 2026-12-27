@@ -5104,6 +5104,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "status.mcpTextLayered": "MCP 已將文字分成 {count} 層",
   "status.mcpTextTagsMade": "MCP 已製作 {count} 個名牌",
   "prop.textFillHint": "倒角與分段僅適用於實心字母；填充模式或剪影會把字母畫成平面。",
+  "prop.textFillEmpty": "字母已全部消失。請選擇更小的線寬。",
   "prop.sketchLineWidth": "線寬",
   "prop.sketchCuttingEdge": "刃口",
   "prop.sketchCuttingEdgeHint": "壁頂有多寬：兩側以 45° 倒角收攏到這個寬度，形成餅乾壓模的利刃。0 表示頂部保持平直。",

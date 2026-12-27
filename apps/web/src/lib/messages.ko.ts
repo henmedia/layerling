@@ -5136,6 +5136,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "status.mcpTextLayered": "MCP가 텍스트를 {count}개 레이어로 생성했습니다.",
   "status.mcpTextTagsMade": "MCP가 태그 {count}개를 만들었습니다.",
   "prop.textFillHint": "베벨과 세그먼트는 채워진 글자에만 적용됩니다. 선 채우기 모드나 실루엣에서는 글자가 평평하게 그려집니다.",
+  "prop.textFillEmpty": "글자가 아무것도 남지 않습니다. 선 두께를 더 작게 선택하세요.",
   "prop.sketchLineWidth": "선 두께",
   "prop.sketchCuttingEdge": "커팅 날",
   "prop.sketchCuttingEdgeHint": "벽 윗면의 너비입니다. 양쪽에서 45° 모따기로 이 너비까지 좁아져 쿠키 커터용 날카로운 날을 만듭니다. 0이면 윗면이 평평하게 남습니다.",

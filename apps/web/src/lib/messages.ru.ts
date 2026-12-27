@@ -5587,6 +5587,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.mcpTextTagsMade.few": "MCP создал {count} бирки",
   "status.mcpTextTagsMade.one": "MCP создал {count} бирку",
   "prop.textFillHint": "Фаска и сегменты применяются только к залитым буквам; при обводке или силуэте буквы остаются плоскими.",
+  "prop.textFillEmpty": "От букв ничего не осталось. Выберите меньшую толщину линии.",
   "prop.sketchLineWidth": "Толщина линии",
   "prop.sketchCuttingEdge": "Режущая кромка",
   "prop.sketchCuttingEdgeHint": "Ширина стенки сверху: она сужается до этой ширины фаской 45° с обеих сторон, острая кромка для формочки. 0 оставляет верх плоским.",

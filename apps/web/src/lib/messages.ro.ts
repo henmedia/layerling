@@ -5314,6 +5314,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.mcpTextTagsMade.few": "MCP a creat {count} etichete",
   "status.mcpTextTagsMade.one": "MCP a creat {count} etichetă",
   "prop.textFillHint": "Teșitura și segmentele se aplică doar literelor umplute; un mod de umplere sau silueta desenează literele plat.",
+  "prop.textFillEmpty": "Nu mai rămâne nimic din litere. Alege o grosime a liniei mai mică.",
   "prop.sketchLineWidth": "Grosimea liniei",
   "prop.sketchCuttingEdge": "Muchie tăioasă",
   "prop.sketchCuttingEdgeHint": "Cât de lat este vârful peretelui: se îngustează până la această lățime cu o teșitură de 45° pe ambele părți, o muchie ascuțită pentru un tăietor de biscuiți. 0 lasă vârful plat.",

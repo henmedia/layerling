@@ -5139,6 +5139,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "status.mcpTextLayered": "MCP a créé le texte en {count} couches",
   "status.mcpTextTagsMade": "MCP a créé {count} badges",
   "prop.textFillHint": "Le biseau et les segments ne s'appliquent qu'aux lettres remplies ; un mode remplissage ou la silhouette dessine les lettres à plat.",
+  "prop.textFillEmpty": "Il ne reste rien des lettres. Choisissez une largeur de ligne plus petite.",
   "prop.sketchLineWidth": "Largeur de ligne",
   "prop.sketchCuttingEdge": "Tranchant",
   "prop.sketchCuttingEdgeHint": "Largeur du haut de la paroi : elle se resserre jusqu'à cette largeur avec un chanfrein à 45° des deux côtés, un bord tranchant pour un emporte-pièce. 0 laisse le dessus plat.",

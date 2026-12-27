@@ -5575,6 +5575,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.mcpTextTagsMade.few": "MCP створив {count} бирки",
   "status.mcpTextTagsMade.one": "MCP створив {count} бирку",
   "prop.textFillHint": "Скіс і сегменти діють лише для заповнених літер; з іншим режимом заповнення або силуетом літери плоскі.",
+  "prop.textFillEmpty": "Від літер нічого не залишилося. Виберіть меншу ширину лінії.",
   "prop.sketchLineWidth": "Ширина лінії",
   "prop.sketchCuttingEdge": "Різальний край",
   "prop.sketchCuttingEdgeHint": "Ширина верху стінки: стінка звужується до неї фаскою 45° з обох боків і утворює гострий край для формочки для печива. 0 лишає верх плоским.",

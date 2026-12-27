@@ -5405,6 +5405,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "status.mcpTextTagsMade": "MCP vytvořilo jmenovky (počet: {count})",
   "status.mcpTextTagsMade.few": "MCP vytvořilo {count} jmenovky",
   "prop.textFillHint": "Zkosení a počet segmentů se používají pouze pro vyplněná písmena. Obrysové režimy a silueta vytvářejí písmena plošně.",
+  "prop.textFillEmpty": "Z písmen nic nezbylo. Zvolte menší šířku čáry.",
   "prop.sketchLineWidth": "Šířka čáry",
   "prop.sketchCuttingEdge": "Ostří",
   "prop.sketchCuttingEdgeHint": "Jak široká je stěna nahoře: zužuje se na tuto šířku zkosením 45° z obou stran, ostrá hrana pro vykrajovátko. 0 ji nechá nahoře plochou.",

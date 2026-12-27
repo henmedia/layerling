@@ -5599,6 +5599,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.mcpTextLayered": "MCP byggede teksten i {count} lag",
   "status.mcpTextTagsMade": "MCP lavede {count} navneskilte",
   "prop.textFillHint": "Fas og segmenter gælder kun fyldte bogstaver; en fyld-tilstand eller silhuetten tegner bogstaverne fladt.",
+  "prop.textFillEmpty": "Der er intet tilbage af bogstaverne. Vælg en mindre linjebredde.",
   "prop.sketchLineWidth": "Linjebredde",
   "prop.sketchSilhouette": "Silhuet (ingen huller)",
   "prop.slotSmallEnd": "Lille ende (diameter)",

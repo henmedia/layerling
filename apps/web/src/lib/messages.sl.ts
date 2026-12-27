@@ -7917,6 +7917,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.mcpTextTagsMade.two": "MCP je naredil {count} napisa",
   "status.mcpTextTagsMade.one": "MCP je naredil {count} napis",
   "prop.textFillHint": "Posnetek robov in segmenti veljajo samo za polne črke; način polnila ali silhueta nariše črke ploščato.",
+  "prop.textFillEmpty": "Od črk ni ostalo nič. Izberi manjšo širino črte.",
   "sketch.imageAlign": "Poravnava",
   "sketch.imageRotation": "Vrtenje",
   "sketch.imageRotated": "Slika skice zasukana",

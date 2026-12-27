@@ -5136,6 +5136,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.mcpTextLayered": "MCP loi tekstin {count} kerroksena",
   "status.mcpTextTagsMade": "MCP loi kylttejä: {count}",
   "prop.textFillHint": "Viiste ja segmentit koskevat vain täytettyjä kirjaimia; täyttötila tai siluetti piirtää kirjaimet tasaisina.",
+  "prop.textFillEmpty": "Kirjaimista ei jää mitään jäljelle. Valitse pienempi viivan leveys.",
   "prop.sketchLineWidth": "Viivan leveys",
   "prop.sketchCuttingEdge": "Leikkuureuna",
   "prop.sketchCuttingEdgeHint": "Kuinka leveä seinämän yläreuna on: se kapenee tähän leveyteen 45° viisteellä molemmilta puolilta tehden piparkakkumuotille terävän reunan. 0 jättää yläreunan tasaiseksi.",

@@ -5225,6 +5225,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.mcpTextLayered": "MCP byggde texten i {count} lager",
   "status.mcpTextTagsMade": "MCP skapade {count} skyltar",
   "prop.textFillHint": "Fasning och segment gäller bara fyllda bokstäver; ett annat fyllningsläge eller silhuetten ritar bokstäverna platta.",
+  "prop.textFillEmpty": "Inget blir kvar av bokstäverna. Välj en mindre linjebredd.",
   "prop.sketchLineWidth": "Linjebredd",
   "prop.sketchCuttingEdge": "Skäregg",
   "prop.sketchCuttingEdgeHint": "Hur bred väggens topp är: den smalnar av till den här bredden med 45° fasning på båda sidor, en vass egg för en pepparkaksform. 0 lämnar toppen platt.",

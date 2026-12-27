@@ -5299,6 +5299,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.mcpTextTagsMade": "MCP יצר {count} תגים",
   "status.mcpTextTagsMade.two": "MCP יצר שני תגים ({count})",
   "prop.textFillHint": "שיפוע קצה וקטעים חלים רק על אותיות מלאות; מצב מילוי או צללית מציירים את האותיות שטוחות.",
+  "prop.textFillEmpty": "לא נשאר דבר מהאותיות. בחרו רוחב קו קטן יותר.",
   "prop.sketchLineWidth": "רוחב קו",
   "prop.sketchCuttingEdge": "להב חיתוך",
   "prop.sketchCuttingEdgeHint": "כמה רחב ראש הדופן: הוא מצטמצם לרוחב הזה עם שיפוע של 45° משני הצדדים, קצה חד לחותכן עוגיות. 0 משאיר את הראש שטוח.",

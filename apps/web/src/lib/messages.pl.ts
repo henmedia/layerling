@@ -5411,6 +5411,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.mcpTextTagsMade.many": "MCP utworzył {count} plakietek",
   "status.mcpTextTagsMade.few": "MCP utworzył {count} plakietki",
   "prop.textFillHint": "Skos i segmenty działają tylko na wypełnione litery. Tryb wypełnienia lub sylwetka rysuje litery płasko.",
+  "prop.textFillEmpty": "Z liter nic nie zostało. Wybierz mniejszą szerokość linii.",
   "prop.sketchLineWidth": "Szerokość linii",
   "prop.sketchCuttingEdge": "Ostrze",
   "prop.sketchCuttingEdgeHint": "Jak szeroka jest góra ścianki: zwęża się do tej szerokości fazką 45° z obu stron, czyli ostra krawędź foremki do ciastek. 0 zostawia górę płaską.",

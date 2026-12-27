@@ -5136,6 +5136,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "status.mcpTextLayered": "MCP membina teks dalam {count} lapisan",
   "status.mcpTextTagsMade": "MCP menghasilkan {count} tag",
   "prop.textFillHint": "Serongan dan segmen hanya berfungsi pada huruf berisi; mod isian atau siluet menghasilkan huruf rata.",
+  "prop.textFillEmpty": "Tiada apa-apa yang tinggal daripada huruf. Pilih lebar garisan yang lebih kecil.",
   "prop.sketchLineWidth": "Lebar Garisan",
   "prop.sketchCuttingEdge": "Mata Pemotong",
   "prop.sketchCuttingEdgeHint": "Lebar bahagian atas dinding: bahagian ini mengecil ke lebar tersebut dengan chamfer 45° pada kedua-dua sisi, menghasilkan tepi tajam seperti pemotong biskut. Nilai 0 menjadikan bahagian atas rata.",

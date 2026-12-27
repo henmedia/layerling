@@ -5142,6 +5142,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "status.mcpTextLayered": "O MCP montou o texto em {count} camadas",
   "status.mcpTextTagsMade": "O MCP criou {count} etiquetas",
   "prop.textFillHint": "Bisel e segmentos só valem para letras preenchidas; um modo de preenchimento ou a silhueta desenha as letras planas.",
+  "prop.textFillEmpty": "Não sobrou nada das letras. Escolha uma largura da linha menor.",
   "prop.sketchLineWidth": "Largura da linha",
   "prop.sketchCuttingEdge": "Fio de corte",
   "prop.sketchCuttingEdgeHint": "A largura do topo da parede: ela afina até essa largura com um chanfro de 45° dos dois lados, um fio afiado para cortador de biscoito. Com 0, o topo fica plano.",

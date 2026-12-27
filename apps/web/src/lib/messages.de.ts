@@ -5152,6 +5152,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.mcpTextLayered": "MCP hat den Text in {count} Schichten gebaut",
   "status.mcpTextTagsMade": "MCP hat {count} Schilder erzeugt",
   "prop.textFillHint": "Abschrägung und Segmente gelten nur für gefüllte Buchstaben; ein Füllmodus oder die Silhouette baut die Buchstaben flach.",
+  "prop.textFillEmpty": "Von den Buchstaben bleibt nichts übrig. Wähle eine kleinere Linienbreite.",
   "prop.sketchLineWidth": "Linienbreite",
   "prop.sketchCuttingEdge": "Schneidkante",
   "prop.sketchCuttingEdgeHint": "Wie breit die Wand oben ist: Sie läuft mit einer 45°-Fase auf beiden Seiten auf diese Breite zu, eine scharfe Kante für eine Ausstechform. 0 lässt sie oben flach.",

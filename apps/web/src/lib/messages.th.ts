@@ -5136,6 +5136,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "status.mcpTextLayered": "MCP สร้างข้อความเป็น {count} ชั้นแล้ว",
   "status.mcpTextTagsMade": "MCP สร้างป้าย {count} อันแล้ว",
   "prop.textFillHint": "การลบมุมเฉียงและจำนวนส่วนใช้ได้กับตัวอักษรแบบเติมเต็มเท่านั้น โหมดการเติมหรือเงาทึบจะวาดตัวอักษรแบบแบน",
+  "prop.textFillEmpty": "ไม่มีส่วนใดของตัวอักษรเหลืออยู่ เลือกความกว้างของเส้นให้เล็กลง",
   "prop.sketchLineWidth": "ความกว้างของเส้น",
   "prop.sketchCuttingEdge": "ขอบคม",
   "prop.sketchCuttingEdgeHint": "ส่วนบนของผนังกว้างเท่าไร ผนังจะแคบลงจนเหลือความกว้างนี้โดยลบมุมเฉียง 45° ทั้งสองด้าน เป็นขอบคมสำหรับพิมพ์คุกกี้ 0 คือปล่อยด้านบนเรียบ",
