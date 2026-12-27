@@ -1655,11 +1655,11 @@ function folder_contents_count(string $folder): array
         if (is_link($full)) {
             continue;
         }
-        if (is_own_folder($full)) {
-            $folders += 1;
+        if (is_dir($full)) {
+            $folders += is_own_folder($full) ? 1 : 0;
             continue;
         }
-        if (regular_file_stat($full) === null) {
+        if (!is_file($full)) {
             continue;
         }
         if (preg_match('/\.(lyl|skf)$/iD', $entry)) {
@@ -1774,7 +1774,7 @@ function search_store(string $root, string $term): void
                 return;
             }
             $full = $folder . DIRECTORY_SEPARATOR . $entry;
-            if (is_own_folder($full)) {
+            if (is_dir($full) && is_own_folder($full)) {
                 if ($contains($entry)) {
                     $folders[] = ['name' => $entry, 'path' => $folderKey] + @folder_contents_count($full);
                 }
@@ -1844,14 +1844,17 @@ function store_designs(string $root): array
             if (is_link($full)) {
                 continue;
             }
-            if (is_own_folder($full)) {
+            if (is_dir($full)) {
+                if (!is_own_folder($full)) {
+                    continue;
+                }
                 if ($depth === 0 && $entry === 'Custom shapes') {
                     continue;
                 }
                 $subfolders[] = $entry;
                 continue;
             }
-            if (preg_match('/\.(lyl|skf)$/iD', $entry) && regular_file_stat($full) !== null) {
+            if (preg_match('/\.(lyl|skf)$/iD', $entry) && is_file($full)) {
                 $designs[] = ['folder' => $folder, 'entry' => $entry];
             }
         }
@@ -1910,7 +1913,7 @@ function handle_list(string $root, string $folder, ?string $studentsRoot = null)
             continue;
         }
         $full = $folder . DIRECTORY_SEPARATOR . $entry;
-        if (is_own_folder($full)) {
+        if (is_dir($full) && is_own_folder($full)) {
             $folders[] = ['name' => $entry] + @folder_contents_count($full);
             continue;
         }
