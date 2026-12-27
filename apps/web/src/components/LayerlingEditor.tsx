@@ -31826,6 +31826,7 @@ export function LayerlingEditor({
       } else if ((error as Error & { outdated?: boolean }).outdated) {
         // Opened from the server again while this was packed: taking that state over has decided what is still to send.
         if (serverParts?.waiting() || serverParts?.full) serverSavePendingRef.current = true;
+        if (editorGone) serverParts?.gaveUp();
       } else if ((error as Error & { deleted?: boolean }).deleted) {
         // Tried on for a design that is gone, the editor taken down would stay in memory with all of it for good.
         serverParts?.gaveUp();
@@ -31840,6 +31841,7 @@ export function LayerlingEditor({
         setNotice(error instanceof Error ? localizedError(error.message) : t("status.serverSaveRetry"));
       }
     } finally {
+      if (editorGone && projectInfoRef.current.projectId !== sourceProjectId) serverParts?.gaveUp();
       serverSaveRunningRef.current = false;
       saveEnded?.();
     }

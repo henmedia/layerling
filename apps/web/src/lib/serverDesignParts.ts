@@ -491,6 +491,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
     refuse() {
       refusedAt = revision ?? readKept(storage, key)?.base?.revision ?? (refused ? refusedAt : null);
       refused = true;
+      goneOwes = false;
       keep();
       // No room for it: the refusal alone takes the record's place. What is here then counts as unsure, no more.
       if (!readKept(storage, key)?.refused) write({ tab: THIS_TAB, refused, copies: [] });
@@ -567,6 +568,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
     came(state: ServerDesignState, file?: OpenedServerFile) {
       arrivedFile = file ?? null;
       arrived = state;
+      goneOwes = false;
       latest = newOpening();
       if (file) write(record(contentsOf(designPartsOf(state), file.bodies, file.sides), file.revision, [[file.storedAt, file.copyBodies === file.bodies]]));
     },
@@ -575,7 +577,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       arrived = null;
       arrivedFile = null;
       latest = newOpening();
-      refused = own.stopped = false;
+      refused = own.stopped = goneOwes = false;
       know(contentsOf(theirs, file.bodies, file.sides), file.revision, new Map([[file.storedAt, { turn: ++turn, same: file.copyBodies === file.bodies }]]));
       keep();
     },
@@ -651,7 +653,10 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
      */
     wroteElsewhere(to: string | null | undefined, here?: { at: number; mine: DesignParts; bodies: string } | null) {
       const kept = readKept(storage, key);
-      if (to === null) refused = own.stopped = false;
+      if (to === null) {
+        refused = own.stopped = goneOwes = false;
+        latest = newOpening();
+      }
       if (to === null || to === undefined || !kept?.base) return know(null, null);
       if (arrived || kept.base.revision !== to) return;
       if (base && base.bodies === kept.base.bodies && alike(base, { attachments: new Map(kept.base.files), notes: new Map(kept.base.notes), bodies: base.bodies })) {
@@ -665,11 +670,14 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
     untied() {
       drop();
       know(null, null);
-      refused = own.stopped = false;
+      refused = own.stopped = goneOwes = false;
+      latest = newOpening();
     },
     /** Another state was put in the place of the browser's copy, from a backup: the record does not name it. */
     replaced() {
       know(null, null);
+      goneOwes = false;
+      latest = newOpening();
       const kept = readKept(storage, key);
       if (kept) write({ ...kept, copies: [] });
     },
