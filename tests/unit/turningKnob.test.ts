@@ -1,5 +1,9 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
+import { exportLylProject, importLylProject } from "@/lib/lylProject";
+import { shapeDefaultsFromShape } from "@/lib/shapeDefaults";
+import { stepSourceForShape } from "@/lib/stepExport";
+import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import {
   createTurningKnobGeometry,
   solveStarNotch,
@@ -108,6 +112,7 @@ function makeKnobShape(fields: TurningKnobFields = {}): WorkplaneShape {
   const plan = turningKnobPlan(fields);
   return {
     id: "knob-1",
+    name: "Turning knob",
     kind: "turningKnob",
     x: 15,
     z: -10,
@@ -358,5 +363,41 @@ describe("turningKnob axis stability, handles, and scaling", () => {
     expect(downPlan.hexSize).toBe("M6");
     expect(downPlan.collarDiameter).toBeGreaterThanOrEqual(downPlan.hexPocketAcrossCorners + 2 * TURNING_KNOB_MIN_WALL - 1e-4);
     expect(downPlan.totalHeight).toBeGreaterThanOrEqual(downPlan.pocketDepth + TURNING_KNOB_MIN_FLOOR - 1e-4);
+  });
+
+  it("exports via exact CAD enclosure (stepSourceForShape !== unsupported), round-trips in lylProject, and saves defaults", async () => {
+    const knob = makeKnobShape({
+      turningKnobGrip: "wing",
+      turningKnobLength: 52,
+      turningKnobHubDiameter: 24,
+      turningKnobCenter: "hex",
+      turningKnobHexSize: "M8",
+      turningKnobPocketSide: "collar",
+      turningKnobPocketRoom: 0.3,
+    });
+    expect(stepSourceForShape(knob)).toBe("enclosure");
+
+    // Save and load round-trip in .lyl project format
+    const exported = await exportLylProject({
+      projectName: "Knob Test",
+      shapes: [knob],
+      selectedIds: [],
+      snapGrid: DEFAULT_SNAP_GRID,
+      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      assets: [],
+    });
+    const loaded = await importLylProject(exported);
+    expect(loaded.shapes.length).toBe(1);
+    expect(loaded.shapes[0].kind).toBe("turningKnob");
+    expect(loaded.shapes[0].turningKnobGrip).toBe("wing");
+    expect(loaded.shapes[0].turningKnobHexSize).toBe("M8");
+    expect(loaded.shapes[0].turningKnobPocketSide).toBe("collar");
+    expect(loaded.shapes[0].turningKnobPocketRoom).toBe(0.3);
+
+    // Shape defaults capture turningKnob settings
+    const defaults = shapeDefaultsFromShape(knob, {});
+    expect(defaults?.turningKnobGrip).toBe("wing");
+    expect(defaults?.turningKnobHexSize).toBe("M8");
+    expect(defaults?.turningKnobPocketSide).toBe("collar");
   });
 });

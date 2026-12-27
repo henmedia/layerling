@@ -9,6 +9,30 @@ import { normalizePyramidTop, pyramidDefaultDimensions } from "@/lib/pyramidGeom
 import { DEFAULT_TRAPEZOHEDRON_SIDES, normalizeTrapezohedronSides, trapezohedronDefaultDimensions } from "@/lib/trapezohedronShape";
 import { createLocalId } from "@/lib/localIds";
 import { normalizeShapedBottomMode, normalizeShapedBulge, normalizeShapedFullness, normalizeShapedRim, normalizeShapedSide, normalizeShapedWall, normalizeShapedWidest, SHAPED_CYLINDER_DEFAULTS } from "@/lib/shapedCylinderSettings";
+import {
+  DEFAULT_TURNING_KNOB_ARM_TIP_WIDTH,
+  DEFAULT_TURNING_KNOB_ARM_WIDTH,
+  DEFAULT_TURNING_KNOB_CENTER,
+  DEFAULT_TURNING_KNOB_CHAMFER,
+  DEFAULT_TURNING_KNOB_COLLAR_DIAMETER,
+  DEFAULT_TURNING_KNOB_COLLAR_HEIGHT,
+  DEFAULT_TURNING_KNOB_DIAMETER,
+  DEFAULT_TURNING_KNOB_FLUTE_DEPTH,
+  DEFAULT_TURNING_KNOB_FLUTES,
+  DEFAULT_TURNING_KNOB_GRIP,
+  DEFAULT_TURNING_KNOB_HEX_SIZE,
+  DEFAULT_TURNING_KNOB_HOLE_DEPTH,
+  DEFAULT_TURNING_KNOB_HOLE_DIAMETER,
+  DEFAULT_TURNING_KNOB_HUB_DIAMETER,
+  DEFAULT_TURNING_KNOB_INSERT_SIZE,
+  DEFAULT_TURNING_KNOB_LOBES,
+  DEFAULT_TURNING_KNOB_NOTCH_DEPTH,
+  DEFAULT_TURNING_KNOB_POCKET_ROOM,
+  DEFAULT_TURNING_KNOB_POCKET_SIDE,
+  DEFAULT_TURNING_KNOB_TIP_RADIUS,
+  DEFAULT_TURNING_KNOB_WING_LENGTH,
+  turningKnobPlan,
+} from "@/lib/turningKnob";
 import { DEFAULT_CURVED_CONE_BEND, DEFAULT_CURVED_CONE_TOP, normalizeCurvedConeBend, normalizeCurvedConeTop } from "@/lib/curvedCone";
 import { DEFAULT_EGG_CRACK_AT, DEFAULT_EGG_CRACK_DEPTH, DEFAULT_EGG_CRACK_WIDTH, DEFAULT_EGG_TEETH, DEFAULT_EGG_TOOTH_HEIGHT } from "@/lib/eggCrack";
 import { DEFAULT_EGG_BASE, DEFAULT_EGG_BEAD, DEFAULT_EGG_GAP, DEFAULT_EGG_HEIGHT, DEFAULT_EGG_HOLE, DEFAULT_EGG_NECK, DEFAULT_EGG_PARTS, DEFAULT_EGG_PITCH, DEFAULT_EGG_WALL, DEFAULT_EGG_WIDEST, DEFAULT_EGG_WIDTH, eggFootprint, eggSettings } from "@/lib/eggPlan";
@@ -452,6 +476,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   doubleCountersink: "shape.doubleCountersink",
   washer: "shape.washer",
   finishingWasher: "shape.finishingWasher",
+  turningKnob: "shape.turningKnob",
   thread: "shape.thread",
   spring: "shape.spring",
   gridfinity: "shape.gridfinity",
@@ -498,6 +523,7 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "braille", name: "Braille", src: "assets/editor/shape-icons-gray/braille.png", menuIcon: "assets/editor/shape-icons-gray/braille.png", kind: "braille", color: "#2d6ea3" },
   { id: "thread", name: "Thread", src: "assets/editor/shape-icons-gray/thread.png", menuIcon: "assets/editor/shape-icons-gray/thread.png", kind: "thread", color: "#8a98a6" },
   { id: "finishingWasher", name: "Finishing Washer", src: "assets/editor/shape-icons-gray/finishingWasher.png", menuIcon: "assets/editor/shape-icons-gray/finishingWasher.png", kind: "finishingWasher", color: "#9aa4ae" },
+  { id: "turningKnob", name: "Turning Knob", src: "assets/editor/shape-icons-gray/turningKnob.png", menuIcon: "assets/editor/shape-icons-gray/turningKnob.png", kind: "turningKnob", color: "#52606d" },
   { id: "spring", name: "Spring", src: "assets/editor/shape-icons-gray/spring.png", menuIcon: "assets/editor/shape-icons-gray/spring.png", kind: "spring", color: "#18b99a" },
   { id: "gridfinity", name: "Gridfinity", src: "assets/editor/shape-icons-gray/gridfinity.png", menuIcon: "assets/editor/shape-icons-gray/gridfinity.png", kind: "gridfinity", color: "#4f7fa8" },
   { id: "skadis", name: "Nordic Hook", src: "assets/editor/shape-icons-gray/skadis.png", menuIcon: "assets/editor/shape-icons-gray/skadis.png", kind: "skadis", color: "#5f7f9a" },
@@ -1210,6 +1236,10 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
   if (kind === "curvedCone") return { width: 30, depth: 30, height: 30 };
   // A wall of 10 mm under a bulge of 4.
   if (kind === "shapedCylinder") return { width: 40, depth: 40, height: 14 };
+  if (kind === "turningKnob") {
+    const plan = turningKnobPlan({});
+    return { width: plan.width, depth: plan.depth, height: plan.totalHeight };
+  }
   // A blank head, life size: 150 mm wide, 190 mm long, 230 mm from the neck to the crown.
   // About a goose egg: room for sweets once it is in halves.
   if (kind === "egg") return eggFootprint({});
@@ -1255,6 +1285,33 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
   if (kind === "cone") return { topRadius: 0, baseRadius: dimensions.width / 2 };
   if (kind === "curvedCone") return { curvedConeTop: DEFAULT_CURVED_CONE_TOP, curvedConeBend: DEFAULT_CURVED_CONE_BEND };
   if (kind === "shapedCylinder") return { ...SHAPED_CYLINDER_DEFAULTS };
+  if (kind === "turningKnob") {
+    const plan = turningKnobPlan({});
+    return {
+      turningKnobGrip: DEFAULT_TURNING_KNOB_GRIP,
+      turningKnobDiameter: DEFAULT_TURNING_KNOB_DIAMETER,
+      turningKnobLobes: DEFAULT_TURNING_KNOB_LOBES,
+      turningKnobNotchDepth: DEFAULT_TURNING_KNOB_NOTCH_DEPTH,
+      turningKnobTipRadius: DEFAULT_TURNING_KNOB_TIP_RADIUS,
+      turningKnobLength: DEFAULT_TURNING_KNOB_WING_LENGTH,
+      turningKnobHubDiameter: DEFAULT_TURNING_KNOB_HUB_DIAMETER,
+      turningKnobArmWidth: DEFAULT_TURNING_KNOB_ARM_WIDTH,
+      turningKnobArmTipWidth: DEFAULT_TURNING_KNOB_ARM_TIP_WIDTH,
+      turningKnobFlutes: DEFAULT_TURNING_KNOB_FLUTES,
+      turningKnobFluteDepth: DEFAULT_TURNING_KNOB_FLUTE_DEPTH,
+      turningKnobCollarHeight: DEFAULT_TURNING_KNOB_COLLAR_HEIGHT,
+      turningKnobCollarDiameter: DEFAULT_TURNING_KNOB_COLLAR_DIAMETER,
+      turningKnobChamfer: DEFAULT_TURNING_KNOB_CHAMFER,
+      turningKnobCenter: DEFAULT_TURNING_KNOB_CENTER,
+      turningKnobHexSize: DEFAULT_TURNING_KNOB_HEX_SIZE,
+      turningKnobPocketDepth: plan.pocketDepth,
+      turningKnobPocketSide: DEFAULT_TURNING_KNOB_POCKET_SIDE,
+      turningKnobPocketRoom: DEFAULT_TURNING_KNOB_POCKET_ROOM,
+      turningKnobInsertSize: DEFAULT_TURNING_KNOB_INSERT_SIZE,
+      turningKnobHoleDepth: DEFAULT_TURNING_KNOB_HOLE_DEPTH,
+      centerHoleSize: DEFAULT_TURNING_KNOB_HOLE_DIAMETER,
+    };
+  }
   if (kind === "keyhole") return { keyholeShank: DEFAULT_KEYHOLE_SHANK, keyholeLip: DEFAULT_KEYHOLE_LIP };
   if (kind === "arrow") return { arrowStyle: "straight", arrowShaft: DEFAULT_ARROW_SHAFT, arrowHead: DEFAULT_ARROW_HEAD, arrowHeadWidth: DEFAULT_ARROW_HEAD_WIDTH, arrowAngle: DEFAULT_ARROW_ANGLE, arrowDouble: false, arrowReverse: false };
   if (kind === "egg") {
@@ -2148,7 +2205,7 @@ const KNOWN_SHAPE_KINDS: Record<ShapeKind, true> = {
   roof: true, text: true, roundRoof: true, halfSphere: true, paraboloid: true, curvedCone: true, shapedCylinder: true, head: true, egg: true, torus: true, tube: true, bentTube: true,
   star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, bearing: true, patties: true, honeycomb: true, hinge: true,
   knurl: true, dovetail: true, skadis: true, screwBoss: true, snapFit: true, latch: true, rib: true, counterbore: true, countersink: true,
-  doubleCountersink: true, finishingWasher: true, teardrop: true, keyhole: true, arrow: true, port: true, loft: true, vase: true, thread: true, spring: true,
+  doubleCountersink: true, finishingWasher: true, turningKnob: true, teardrop: true, keyhole: true, arrow: true, port: true, loft: true, vase: true, thread: true, spring: true,
   gridfinity: true, ring: true, wedge: true, cove: true, profileBar: true, corrugatedSheet: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, marbleTrack: true, gratingPlatform: true, brick: true, braille: true,
   polygon: true, icosahedron: true, ruler: true, mesh: true,
 };
@@ -2440,7 +2497,8 @@ export function makeShapeFromAsset(
   // A cone given only its radii (MCP, scripts) is as wide as its base, or its top when it stands on its tip.
   const coneBase = asset.kind === "cone" ? customization.baseRadius : undefined;
   const coneDiameter = coneBase === undefined ? undefined : coneBase > 0 ? coneBase * 2 : (customization.topRadius ?? 0) > 0 ? (customization.topRadius as number) * 2 : undefined;
-  const naturalWidth = washerStart?.width ?? skadisSnapPegBox?.width ?? bearingFields?.width ?? eggPatch?.width ?? pulleyFields?.width ?? gearSize?.width ?? gridfinityFootprint?.width ?? loftFootprint?.width ?? bentTubeFootprint?.width ?? threadFootprint?.width ?? (asset.kind === "gear" ? gearWidthAsked : customization.width) ?? coneDiameter ?? defaults.width;
+  const turningKnobStart = asset.kind === "turningKnob" ? turningKnobPlan({ ...customization }) : null;
+  const naturalWidth = washerStart?.width ?? skadisSnapPegBox?.width ?? bearingFields?.width ?? eggPatch?.width ?? turningKnobStart?.width ?? pulleyFields?.width ?? gearSize?.width ?? gridfinityFootprint?.width ?? loftFootprint?.width ?? bentTubeFootprint?.width ?? threadFootprint?.width ?? (asset.kind === "gear" ? gearWidthAsked : customization.width) ?? coneDiameter ?? defaults.width;
   // A rib on its foot (Discussion #1307) keeps its own thickness, a new one's four lines; its box is the foot's width,
   // three times the rib unless a depth was asked for.
   const ribOnFoot = asset.kind === "rib" && customization.ribFoot === true;
@@ -2456,8 +2514,8 @@ export function makeShapeFromAsset(
   // A cylinder is always circular - depth follows width here too, so it never
   // snaps between insert and first render (canonicalizeShape enforces this
   // again afterwards as the actual safety net).
-  const rawDepth = asset.kind === "cylinder" ? naturalWidth : washerStart?.depth ?? skadisSnapPegBox?.depth ?? bearingFields?.depth ?? eggPatch?.depth ?? pulleyFields?.depth ?? gearSize?.depth ?? gridfinityFootprint?.depth ?? loftFootprint?.depth ?? bentTubeFootprint?.depth ?? threadFootprint?.depth ?? ribFootDepth ?? customDepth ?? coneDiameter ?? defaults.depth;
-  const rawHeight = washerStart?.height ?? skadisSnapPegBox?.height ?? bearingFields?.height ?? eggPatch?.height ?? pulleyFields?.height ?? gridfinityFootprint?.height ?? bentTubeFootprint?.height ?? customHeight ?? (threadDefaults ? threadNaturalHeight(threadDefaults) : defaults.height);
+  const rawDepth = asset.kind === "cylinder" ? naturalWidth : washerStart?.depth ?? skadisSnapPegBox?.depth ?? bearingFields?.depth ?? eggPatch?.depth ?? turningKnobStart?.depth ?? pulleyFields?.depth ?? gearSize?.depth ?? gridfinityFootprint?.depth ?? loftFootprint?.depth ?? bentTubeFootprint?.depth ?? threadFootprint?.depth ?? ribFootDepth ?? customDepth ?? coneDiameter ?? defaults.depth;
+  const rawHeight = washerStart?.height ?? skadisSnapPegBox?.height ?? bearingFields?.height ?? eggPatch?.height ?? turningKnobStart?.totalHeight ?? pulleyFields?.height ?? gridfinityFootprint?.height ?? bentTubeFootprint?.height ?? customHeight ?? (threadDefaults ? threadNaturalHeight(threadDefaults) : defaults.height);
   // On an oval foot the box is the ellipse's: the new rib is as long as without, the box longer by what reaches past
   // its ends, unless a width was asked for, which is the box's as a depth asked for is the foot's width.
   const ribFootShape = asset.kind === "rib" && (customization.ribFootShape === "square" || customization.ribFootShape === "oval") ? customization.ribFootShape : undefined;
@@ -2578,6 +2636,31 @@ export function makeShapeFromAsset(
     shapedSide: asset.kind === "shapedCylinder" ? normalizeShapedSide(customization.shapedSide) : undefined,
     shapedWidest: asset.kind === "shapedCylinder" ? normalizeShapedWidest(customization.shapedWidest) : undefined,
     shapedFullness: asset.kind === "shapedCylinder" ? normalizeShapedFullness(customization.shapedFullness) : undefined,
+    turningKnobGrip: turningKnobStart?.grip,
+    turningKnobDiameter: turningKnobStart?.diameter,
+    turningKnobLobes: turningKnobStart?.lobes,
+    turningKnobNotchDepth: turningKnobStart?.notchDepth,
+    turningKnobTipRadius: turningKnobStart?.tipRadius,
+    turningKnobLength: turningKnobStart?.length,
+    turningKnobHubDiameter: turningKnobStart?.hubDiameter,
+    turningKnobArmWidth: turningKnobStart?.armWidth,
+    turningKnobArmTipWidth: turningKnobStart?.armTipWidth,
+    turningKnobFlutes: turningKnobStart?.flutes,
+    turningKnobFluteDepth: turningKnobStart?.fluteDepth,
+    turningKnobCollarHeight: turningKnobStart?.collarHeight,
+    turningKnobCollarDiameter: turningKnobStart?.collarDiameter,
+    turningKnobChamfer: turningKnobStart?.chamfer,
+    turningKnobCenter: turningKnobStart?.center,
+    turningKnobHexSize: turningKnobStart?.hexSize,
+    turningKnobHexAcrossFlats: turningKnobStart?.hexSize === "custom" ? turningKnobStart.hexAcrossFlats : undefined,
+    turningKnobHexHoleDiameter: turningKnobStart?.hexSize === "custom" ? turningKnobStart.hexHoleDiameter : undefined,
+    turningKnobPocketDepth: turningKnobStart?.pocketDepth,
+    turningKnobPocketSide: turningKnobStart?.pocketSide,
+    turningKnobPocketRoom: turningKnobStart?.pocketRoom,
+    turningKnobInsertSize: turningKnobStart?.insertSize,
+    turningKnobInsertDiameter: turningKnobStart?.insertSize === "custom" ? turningKnobStart.insertDiameter : undefined,
+    turningKnobInsertLength: turningKnobStart?.insertSize === "custom" ? turningKnobStart.insertLength : undefined,
+    turningKnobHoleDepth: turningKnobStart?.holeDepth,
     arrowStyle: asset.kind === "arrow" ? normalizeArrowStyle(customization.arrowStyle) : undefined,
     arrowShaft: asset.kind === "arrow" ? customization.arrowShaft ?? DEFAULT_ARROW_SHAFT : undefined,
     arrowHead: asset.kind === "arrow" ? customization.arrowHead ?? DEFAULT_ARROW_HEAD : undefined,
@@ -2647,7 +2730,7 @@ export function makeShapeFromAsset(
       : undefined,
     centerHoleSize: asset.kind === "gear"
       ? normalizeGearCenterHoleSize(customization.centerHoleSize ?? DEFAULT_GEAR_CENTER_HOLE_SIZE, width, depth, gearToothSize, { teeth: gearTeeth, gearProfile, gearType, wormStarts: customization.wormStarts, wormDiameterFactor: customization.wormDiameterFactor, wormThroated: customization.wormThroated, ratchetToothDepth: customization.ratchetToothDepth, ratchetDirection: customization.ratchetDirection })
-      : asset.kind === "hirth" ? normalizeHirthBore(customization.centerHoleSize, width, depth) : pulleyFields?.centerHoleSize,
+      : asset.kind === "hirth" ? normalizeHirthBore(customization.centerHoleSize, width, depth) : asset.kind === "turningKnob" ? turningKnobStart?.centerHoleSize : pulleyFields?.centerHoleSize,
     // The bore for a motor shaft (Discussion #2436): only what is not the plain round hole is kept.
     ...shaftBoreCustomization(asset.kind, customization),
     pulleyGroove: pulleyFields?.pulleyGroove,

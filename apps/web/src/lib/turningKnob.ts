@@ -55,15 +55,17 @@ export type TurningKnobGrip = "star" | "wing" | "pointer" | "fluted";
 export type TurningKnobCenter = "hex" | "insert" | "shaft" | "round" | "none";
 export type TurningKnobPocketSide = "grip" | "collar";
 
+export type TurningKnobMetricHexSize = "M3" | "M3.5" | "M4" | "M5" | "M6" | "M8" | "M10" | "M12" | "M14" | "M16" | "M20";
+
 /** Metric hex sizes M3..M20 present in both `nutPocketSizes.ts` and `screwHoleSizes.ts`. */
 const HEX_SIZE_SET = new Set<string>(SCREW_HOLE_SIZE_ORDER);
-export const TURNING_KNOB_METRIC_HEX_SIZES: readonly NutPocketSize[] = NUT_POCKET_SIZE_ORDER.filter((size) => {
+export const TURNING_KNOB_METRIC_HEX_SIZES: readonly TurningKnobMetricHexSize[] = NUT_POCKET_SIZE_ORDER.filter((size): size is TurningKnobMetricHexSize => {
   if (!HEX_SIZE_SET.has(size)) return false;
   const num = Number(size.slice(1));
   return Number.isFinite(num) && num >= 3 && num <= 20;
 });
 
-export type TurningKnobHexSize = (typeof TURNING_KNOB_METRIC_HEX_SIZES)[number] | "custom";
+export type TurningKnobHexSize = TurningKnobMetricHexSize | "custom";
 
 export const TURNING_KNOB_MIN_WALL = 1.2;
 export const TURNING_KNOB_MIN_FLOOR = 0.8;

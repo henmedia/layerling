@@ -189,6 +189,21 @@ import {
 import { MAX_TEXT_LENGTH } from "@/lib/textLength";
 import { DEFAULT_KEYHOLE_LIP, DEFAULT_KEYHOLE_SHANK, MIN_KEYHOLE_LIP, MIN_KEYHOLE_MARGIN } from "@/lib/keyholeShape";
 import { CORRUGATED_TYPES, corrugatedDefaultsForType, corrugatedLayout, corrugatedStartFields, MIN_CORRUGATED_PITCH, MIN_CORRUGATED_THICKNESS, normalizeCorrugatedType } from "@/lib/corrugatedSheet";
+import {
+  DEFAULT_TURNING_KNOB_CENTER,
+  DEFAULT_TURNING_KNOB_CHAMFER,
+  DEFAULT_TURNING_KNOB_COLLAR_DIAMETER,
+  DEFAULT_TURNING_KNOB_COLLAR_HEIGHT,
+  DEFAULT_TURNING_KNOB_DIAMETER,
+  DEFAULT_TURNING_KNOB_GRIP,
+  DEFAULT_TURNING_KNOB_HEX_SIZE,
+  DEFAULT_TURNING_KNOB_LOBES,
+  TURNING_KNOB_MAX_DIAMETER,
+  TURNING_KNOB_MAX_LOBES,
+  TURNING_KNOB_METRIC_HEX_SIZES,
+  TURNING_KNOB_MIN_LOBES,
+  turningKnobPlan,
+} from "@/lib/turningKnob";
 import { MAX_PROFILE_BAR_CLEARANCE, MIN_PROFILE_BAR_SLOT, MIN_PROFILE_BAR_WALL, normalizeProfileBarType, PROFILE_BAR_TYPES, profileBarClearancePatch, profileBarDefaultsForType, profileBarLayout, profileBarStartFields, profileBarStartSize } from "@/lib/profileBar";
 import { DEFAULT_ARROW_ANGLE, DEFAULT_ARROW_HEAD, DEFAULT_ARROW_HEAD_WIDTH, DEFAULT_ARROW_SHAFT, MAX_ARROW_ANGLE, MIN_ARROW_ANGLE, MIN_ARROW_HEAD, MIN_ARROW_SHAFT } from "@/lib/arrowShape";
 import { DEFAULT_HIRTH_BORE, DEFAULT_HIRTH_TEETH, MAX_HIRTH_TEETH, MIN_HIRTH_TEETH, MIN_HIRTH_TOOTH_HEIGHT, hirthBoreLimit, hirthToothHeightLimit } from "@/lib/hirthGeometry";
@@ -335,12 +350,13 @@ type ShapeSpecialNumberKey = "corrugatedThickness" | "corrugatedPitch" | "profil
   | "loftBottomWidth" | "loftBottomDepth" | "loftTopWidth" | "loftTopDepth" | "loftWall"
   | "pulleyDiameter" | "pulleyGrooveAngle" | "pulleyGrooveDepth" | "pulleyGrooveWidth" | "pulleyRopeDiameter" | "pulleyBeltWidth" | "pulleyFlange" | "pulleyFlangeRise" | "pulleyHubHeight" | "pulleyHubDiameter"
   | "shapedTop" | "shapedBottom" | "shapedTopRim" | "shapedBottomRim" | "shapedWall" | "shapedSide" | "shapedWidest" | "shapedFullness"
+  | "turningKnobDiameter" | "turningKnobLobes" | "turningKnobCollarHeight" | "turningKnobCollarDiameter" | "turningKnobChamfer"
   | "eggWidth" | "eggHeight" | "eggHole" | "eggWall" | "eggNeck" | "eggPitch" | "eggGap" | "eggBead" | "eggTeeth" | "eggCrackWidth" | "eggCrackDepth"
   | "bearingBore" | "bearingOuterDiameter" | "bearingWidth" | "bearingClearance" | "bearingRidgeDepth"
   | "wormStarts" | "wormDiameterFactor" | "ratchetToothDepth";
 type ShapeSpecialField =
   | { type: "number"; key: ShapeSpecialNumberKey; label: string; defaultValue: number; min: number; max: number; step?: number; unit?: string }
-  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "wormHand" | "ratchetDirection" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline" | "arrowStyle" | "eggParts" | "profileBarType" | "corrugatedType" | "shapedBottomMode"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
+  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "wormHand" | "ratchetDirection" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline" | "arrowStyle" | "eggParts" | "profileBarType" | "corrugatedType" | "shapedBottomMode" | "turningKnobGrip" | "turningKnobCenter" | "turningKnobHexSize"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
   | { type: "text"; key: "text"; label: string; defaultValue: string; maxLength: number };
 
 function clamp(value: number, min: number, max: number) {
@@ -678,6 +694,19 @@ export function specialFieldsForShape(
       { type: "select", key: "corrugatedType", label: t("prop.corrugatedType"), defaultValue: "wave", options: CORRUGATED_TYPES.map((value) => ({ value, label: t(`corrugated.${value}`) })) },
       { type: "number", key: "corrugatedThickness", label: t("prop.corrugatedThickness"), defaultValue: start.corrugatedThickness, min: MIN_CORRUGATED_THICKNESS, max: Math.max(MIN_CORRUGATED_THICKNESS, limits.thickness), step: 0.1, unit: "mm" },
       { type: "number", key: "corrugatedPitch", label: t("prop.corrugatedPitch"), defaultValue: start.corrugatedPitch, min: MIN_CORRUGATED_PITCH, max: Math.max(MIN_CORRUGATED_PITCH, limits.pitch), step: 0.1, unit: "mm" },
+    ];
+  }
+  if (kind === "turningKnob") {
+    const plan = turningKnobPlan({ ...customization, height: dimensions.height });
+    return [
+      { type: "select", key: "turningKnobGrip", label: t("prop.turningKnobGrip"), defaultValue: DEFAULT_TURNING_KNOB_GRIP, options: (["star", "wing", "pointer", "fluted"] as const).map((value) => ({ value, label: t(`turningKnob.grip.${value}`) })) },
+      { type: "number", key: "turningKnobDiameter", label: t("prop.diameter"), defaultValue: DEFAULT_TURNING_KNOB_DIAMETER, min: plan.limits.minDiameter, max: TURNING_KNOB_MAX_DIAMETER, step: 1, unit: "mm" },
+      { type: "number", key: "turningKnobLobes", label: t("prop.knobLobes"), defaultValue: DEFAULT_TURNING_KNOB_LOBES, min: TURNING_KNOB_MIN_LOBES, max: TURNING_KNOB_MAX_LOBES, step: 1 },
+      { type: "number", key: "turningKnobCollarHeight", label: t("prop.collarHeight"), defaultValue: DEFAULT_TURNING_KNOB_COLLAR_HEIGHT, min: 0, max: 80, step: 0.5, unit: "mm" },
+      { type: "number", key: "turningKnobCollarDiameter", label: t("prop.collarDiameter"), defaultValue: DEFAULT_TURNING_KNOB_COLLAR_DIAMETER, min: plan.limits.minCollarDiameter, max: plan.limits.maxCollarDiameter, step: 0.5, unit: "mm" },
+      { type: "number", key: "turningKnobChamfer", label: t("prop.chamfer"), defaultValue: DEFAULT_TURNING_KNOB_CHAMFER, min: 0, max: plan.limits.maxChamfer, step: 0.1, unit: "mm" },
+      { type: "select", key: "turningKnobCenter", label: t("prop.turningKnobCenter"), defaultValue: DEFAULT_TURNING_KNOB_CENTER, options: (["hex", "insert", "shaft", "round", "none"] as const).map((value) => ({ value, label: t(`turningKnob.center.${value}`) })) },
+      { type: "select", key: "turningKnobHexSize", label: t("prop.turningKnobHexSize"), defaultValue: DEFAULT_TURNING_KNOB_HEX_SIZE, options: [...TURNING_KNOB_METRIC_HEX_SIZES.map((value) => ({ value, label: value })), { value: "custom", label: t("turningKnob.custom") }] },
     ];
   }
   if (kind === "profileBar") {

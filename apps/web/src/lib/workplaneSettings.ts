@@ -88,6 +88,22 @@ import {
 } from "@/lib/shapeSettingLimits";
 import { MAX_EGG_CRACK_AT, MAX_EGG_CRACK_DEPTH, MAX_EGG_CRACK_WIDTH, MAX_EGG_TEETH, MAX_EGG_TOOTH_HEIGHT, MIN_EGG_CRACK_AT, MIN_EGG_CRACK_DEPTH, MIN_EGG_CRACK_WIDTH, MIN_EGG_TEETH, MIN_EGG_TOOTH_HEIGHT } from "@/lib/eggCrack";
 import { isShapedBottomMode, MAX_SHAPED_BULGE, MAX_SHAPED_RIM, MAX_SHAPED_WALL, MAX_SHAPED_WIDEST, MIN_SHAPED_WIDEST, normalizeShapedWall } from "@/lib/shapedCylinderSettings";
+import {
+  isTurningKnobHexSize,
+  isTurningKnobInsertSize,
+  normalizeTurningKnobCenter,
+  normalizeTurningKnobGrip,
+  normalizeTurningKnobPocketSide,
+  TURNING_KNOB_MAX_DIAMETER,
+  TURNING_KNOB_MAX_FLUTES,
+  TURNING_KNOB_MAX_HEIGHT,
+  TURNING_KNOB_MAX_LOBES,
+  TURNING_KNOB_MAX_POCKET_ROOM,
+  TURNING_KNOB_MIN_FLUTE_DEPTH,
+  TURNING_KNOB_MIN_FLUTES,
+  TURNING_KNOB_MIN_LOBES,
+  TURNING_KNOB_MIN_TIP_RADIUS,
+} from "@/lib/turningKnob";
 import { isEggParts, MAX_EGG_BASE, MAX_EGG_BEAD, MAX_EGG_GAP, MAX_EGG_HOLE, MAX_EGG_NECK, MAX_EGG_PITCH, MAX_EGG_SIZE, MAX_EGG_WALL, MAX_EGG_WIDEST, MIN_EGG_BEAD, MIN_EGG_GAP, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIZE, MIN_EGG_WALL, MIN_EGG_WIDEST } from "@/lib/eggPlan";
 import type { CustomSnapGrid, CustomSnapGridSize, FlushFacesMode, GridSize, HistoryRetentionLimit, HoleColorMode, MeasurementAccuracy, ShapeCustomization, ShapeCustomizationMap, ShapeKind, WorkplaneWorkspaceSettings, MouseScheme } from "@/types/layerling";
 import { normalizeScaleForUnits } from "@/lib/measurementUnits";
@@ -514,7 +530,7 @@ export function snapGridForUnits(units: string, snap: GridSize): GridSize {
 }
 const customizableShapeKinds: ShapeKind[] = [
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "trapezohedron", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "corrugatedSheet", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "corrugatedSheet", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
 ];
 
 function numberOrDefault(value: unknown, fallback: number) {
@@ -661,6 +677,34 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.shapedSide = optionalShapeNumber(source.shapedSide, fallbackEntry?.shapedSide, -100, 100);
       entry.shapedWidest = optionalShapeNumber(source.shapedWidest, fallbackEntry?.shapedWidest, MIN_SHAPED_WIDEST, MAX_SHAPED_WIDEST);
       entry.shapedFullness = optionalShapeNumber(source.shapedFullness, fallbackEntry?.shapedFullness, 0, 100);
+    }
+    if (kind === "turningKnob") {
+      entry.turningKnobGrip = source.turningKnobGrip !== undefined ? normalizeTurningKnobGrip(source.turningKnobGrip) : fallbackEntry?.turningKnobGrip;
+      entry.turningKnobDiameter = optionalShapeNumber(source.turningKnobDiameter, fallbackEntry?.turningKnobDiameter, 10, TURNING_KNOB_MAX_DIAMETER);
+      entry.turningKnobLobes = optionalShapeNumber(source.turningKnobLobes, fallbackEntry?.turningKnobLobes, TURNING_KNOB_MIN_LOBES, TURNING_KNOB_MAX_LOBES, true);
+      entry.turningKnobNotchDepth = optionalShapeNumber(source.turningKnobNotchDepth, fallbackEntry?.turningKnobNotchDepth, 0.5, TURNING_KNOB_MAX_DIAMETER / 2);
+      entry.turningKnobTipRadius = optionalShapeNumber(source.turningKnobTipRadius, fallbackEntry?.turningKnobTipRadius, TURNING_KNOB_MIN_TIP_RADIUS, TURNING_KNOB_MAX_DIAMETER / 2);
+      entry.turningKnobLength = optionalShapeNumber(source.turningKnobLength, fallbackEntry?.turningKnobLength, 10, TURNING_KNOB_MAX_DIAMETER);
+      entry.turningKnobHubDiameter = optionalShapeNumber(source.turningKnobHubDiameter, fallbackEntry?.turningKnobHubDiameter, 6, TURNING_KNOB_MAX_DIAMETER);
+      entry.turningKnobArmWidth = optionalShapeNumber(source.turningKnobArmWidth, fallbackEntry?.turningKnobArmWidth, 2, TURNING_KNOB_MAX_DIAMETER);
+      entry.turningKnobArmTipWidth = optionalShapeNumber(source.turningKnobArmTipWidth, fallbackEntry?.turningKnobArmTipWidth, 2, TURNING_KNOB_MAX_DIAMETER);
+      entry.turningKnobFlutes = optionalShapeNumber(source.turningKnobFlutes, fallbackEntry?.turningKnobFlutes, TURNING_KNOB_MIN_FLUTES, TURNING_KNOB_MAX_FLUTES, true);
+      entry.turningKnobFluteDepth = optionalShapeNumber(source.turningKnobFluteDepth, fallbackEntry?.turningKnobFluteDepth, TURNING_KNOB_MIN_FLUTE_DEPTH, 20);
+      entry.turningKnobCollarHeight = optionalShapeNumber(source.turningKnobCollarHeight, fallbackEntry?.turningKnobCollarHeight, 0, 80);
+      entry.turningKnobCollarDiameter = optionalShapeNumber(source.turningKnobCollarDiameter, fallbackEntry?.turningKnobCollarDiameter, 4, TURNING_KNOB_MAX_DIAMETER);
+      entry.turningKnobChamfer = optionalShapeNumber(source.turningKnobChamfer, fallbackEntry?.turningKnobChamfer, 0, 20);
+      entry.turningKnobCenter = source.turningKnobCenter !== undefined ? normalizeTurningKnobCenter(source.turningKnobCenter) : fallbackEntry?.turningKnobCenter;
+      entry.turningKnobHexSize = isTurningKnobHexSize(source.turningKnobHexSize) ? source.turningKnobHexSize : fallbackEntry?.turningKnobHexSize;
+      entry.turningKnobHexAcrossFlats = optionalShapeNumber(source.turningKnobHexAcrossFlats, fallbackEntry?.turningKnobHexAcrossFlats, 2, 100);
+      entry.turningKnobHexHoleDiameter = optionalShapeNumber(source.turningKnobHexHoleDiameter, fallbackEntry?.turningKnobHexHoleDiameter, 0.5, 99);
+      entry.turningKnobPocketDepth = optionalShapeNumber(source.turningKnobPocketDepth, fallbackEntry?.turningKnobPocketDepth, 1, TURNING_KNOB_MAX_HEIGHT);
+      entry.turningKnobPocketSide = source.turningKnobPocketSide !== undefined ? normalizeTurningKnobPocketSide(source.turningKnobPocketSide) : fallbackEntry?.turningKnobPocketSide;
+      entry.turningKnobPocketRoom = optionalShapeNumber(source.turningKnobPocketRoom, fallbackEntry?.turningKnobPocketRoom, 0, TURNING_KNOB_MAX_POCKET_ROOM);
+      entry.turningKnobInsertSize = isTurningKnobInsertSize(source.turningKnobInsertSize) ? (source.turningKnobInsertSize as string) : fallbackEntry?.turningKnobInsertSize;
+      entry.turningKnobInsertDiameter = optionalShapeNumber(source.turningKnobInsertDiameter, fallbackEntry?.turningKnobInsertDiameter, 1, 60);
+      entry.turningKnobInsertLength = optionalShapeNumber(source.turningKnobInsertLength, fallbackEntry?.turningKnobInsertLength, 1, 100);
+      entry.turningKnobHoleDepth = optionalShapeNumber(source.turningKnobHoleDepth, fallbackEntry?.turningKnobHoleDepth, 0, TURNING_KNOB_MAX_HEIGHT);
+      entry.centerHoleSize = optionalShapeNumber(source.centerHoleSize, fallbackEntry?.centerHoleSize, 1, 100);
     }
     if (kind === "tube" || kind === "ring") {
       entry.bevel = optionalShapeNumber(source.bevel, fallbackEntry?.bevel, 0.2, 250);
@@ -1308,7 +1352,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
         : optionalShapeNumber(source.hirthSteepFlank, fallbackEntry?.hirthSteepFlank, MIN_HIRTH_STEEP_FLANK, MAX_HIRTH_STEEP_FLANK);
       entry.hirthReverse = typeof source.hirthReverse === "boolean" ? source.hirthReverse || undefined : fallbackEntry?.hirthReverse;
     }
-    if (kind === "gear" || kind === "hirth" || kind === "pulley") {
+    if (kind === "gear" || kind === "hirth" || kind === "pulley" || kind === "turningKnob") {
       // The bore for a motor shaft (Discussion #2436); a round one keeps nothing.
       if (source.boreForm === "round" || source.boreForm === "d" || source.boreForm === "doubleD" || source.boreForm === "spline") entry.boreForm = source.boreForm === "round" ? undefined : source.boreForm;
       else entry.boreForm = fallbackEntry?.boreForm;
