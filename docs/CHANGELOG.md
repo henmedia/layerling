@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Paint several bodies at once (Discussion #3096, dlguess):** **Paint** took one body at a time, so a picture across a wall of bricks had to be drawn brick by brick. Now you select them all and draw it once: **Lasso**, **Magnetic lasso**, **Brush** and **Height band** paint every selected body they reach, **Fill** and **Circle** the one you click. Each brick stays a body of its own, and one stroke over all of them is one step for **Undo**. Across several bodies the lasso leaves out what others hide: bodies standing behind, and the faces two bricks touch with. Clicks and brush strokes also go through a reference image in front, so you can paint after a logo placed there.
+
 - **Building bricks: a little figure (Discussion #3085, djr0728; PR #3101 by @marcus040473):** **Figure** under Building bricks is a small person of a design of its own, in one piece and without moving parts. It stands on two studs, and only its height is set, from 7 plates (a child) to 15 plates. It is shaped to print standing without supports.
 
 - **Building bricks: a free size (Discussion #3095, dlguess; PR #3103 by @marcus040473):** A brick pulled larger gets more studs, so that it fits other bricks. With **Size** set to **Free (the studs grow with it)** it keeps its studs and grows as a whole, for a giant brick as a pencil holder for one. Drag it, type a size or set the distance from stud to stud (4 to 160 mm). It then fits only bricks of the same size. In the AI bridge: `brickScale: "free"` and `brickPitch`.
