@@ -641,6 +641,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
   // The point of an outline a press would take, or where on its line it would set one.
   const hold = hover && clickMode === "outline" && !busy && kept ? outlineSpotAt(kept.rings, hover, reachIn(pocketsRef.current, OUTLINE_REACH)) : null;
   const held = outlineDrag?.at ?? hold;
+  const picturePointer = clickMode === "pocket" ? "taking-out" : clickMode === "outline" ? `outlining${outlineDrag ? " dragging" : hold ? hold.share === null ? " on-point" : " on-line" : ""}` : undefined;
   const pointSize = frame ? Math.max(frame.width, frame.height) / 170 : 0;
 
   const pictureView = showSheet && photo && shownCorners && room ? (
@@ -677,14 +678,14 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
       ref={pocketsRef}
       viewBox={`${frame.left} ${frame.top} ${frame.width} ${frame.height}`}
       data-testid="tool-insert-pockets"
-      className={clickMode === "pocket" ? "taking-out" : clickMode === "outline" ? `outlining${outlineDrag ? " dragging" : hold ? hold.share === null ? " on-point" : " on-line" : ""}` : undefined}
+      className={picturePointer}
       onPointerMove={moveGrip}
       onPointerLeave={() => setHover(null)}
       onPointerUp={dropGrip}
       onPointerCancel={() => { setGripDrag(null); cancelOutline(); }}
-      onLostPointerCapture={() => { setGripDrag(null); dropOutline(); }}
+      onLostPointerCapture={() => setGripDrag(null)}
     >
-      <rect className="tool-insert-ground" x={frame.left} y={frame.top} width={frame.width} height={frame.height} onPointerDown={addGrip} />
+      <rect className="tool-insert-ground" x={frame.left} y={frame.top} width={frame.width} height={frame.height} onPointerDown={addGrip} onLostPointerCapture={() => dropOutline()} />
       {pictureUrl && pictureSize ? <image href={pictureUrl} x={0} y={0} width={pictureSize.width} height={pictureSize.height} preserveAspectRatio="none" pointerEvents="none" /> : null}
       {kept?.box ? (
         <rect
