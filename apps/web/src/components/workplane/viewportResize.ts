@@ -338,6 +338,16 @@ export function selectionWorldYBounds(frame: SelectionFrame) {
   return { min, max, height: Math.max(MIN_SHAPE_SIZE, max - min) };
 }
 
+/** Whether a body that keeps its height while the others grow stays at its height above the plate as well (scaleSelectionItems). */
+function staysAtItsOffset(shape: WorkplaneShape, axis: THREE.Vector3) {
+  return !shapeIsTurned(shape) && Math.abs(axis.y) > 1 - 1e-6;
+}
+
+/** The way a workplane faces; up without one. */
+function workplaneNormal(workplane?: PlacementWorkplane) {
+  return workplane ? new THREE.Vector3(workplane.normal.x, workplane.normal.y, workplane.normal.z).normalize() : WORLD_Y_AXIS;
+}
+
 /**
  * The way a selection's bodies stand on, which its height is held along: up, but away from the workplane where several
  * bodies are scaled on one that is not level (a wall, a slope, the underside of a part). Held by their lowest points
@@ -632,6 +642,8 @@ export function patchWithUniformHeightScale(
   // True for Alt / Grow from the centre on a handle drag: a non-upright body keeps its centre along its own up axis
   // instead of holding its base face.
   centred = false,
+  // The workplane the body stands on: the face towards it is the one that stays.
+  workplane?: PlacementWorkplane,
 ): Partial<WorkplaneShape> {
   if (!Number.isFinite(scale) || Math.abs(scale - 1) < 1e-6) {
     return patch;
@@ -673,14 +685,15 @@ export function patchWithUniformHeightScale(
   }
   // A non-upright body dragged by its own handles (on a wall, underside, slope or tilted) already placed its footprint
   // along the handle axes: anchor the scaled height along frame.yAxis instead of world Y, which otherwise doubled
-  // vertical shifts on walls and pushed bodies into undersides and slopes.
-  if (fromBottom === undefined && frame.yAxis.y <= 1 - 1e-6) {
+  // vertical shifts on walls and pushed bodies into undersides and slopes. Upside down on its workplane it stands on its
+  // own top: that face stays, or the body sank into the plate by all it grew.
+  const standsOnTop = frame.yAxis.dot(workplaneNormal(workplane)) < -1e-3;
+  if (fromBottom === undefined && (standsOnTop || frame.yAxis.y <= 1 - 1e-6)) {
     const startFrame = selectionFrameForShapes([shape], [shape.id]);
     if (!startFrame) return merged;
     const axis = frame.yAxis.clone().normalize();
-    const wanted = startFrame.center.dot(axis) + (centred ? 0 : startFrame.min.y);
-    const current = scaledFrame.center.dot(axis) + (centred ? 0 : scaledFrame.min.y);
-    const center = shapeCenter(built).addScaledVector(axis, wanted - current);
+    const held = (of: SelectionFrame) => of.center.dot(axis) + (centred ? 0 : standsOnTop ? of.max.y : of.min.y);
+    const center = shapeCenter(built).addScaledVector(axis, held(startFrame) - held(scaledFrame));
     return {
       ...merged,
       x: cleanNearZero(center.x, 0.0005),
@@ -729,9 +742,10 @@ export function resizeShapeFromFrameHandle(
   maxSize: number,
   freeAxes: readonly ("x" | "z")[] = [],
   keepOnSides = false,
+  workplane?: PlacementWorkplane,
 ): Partial<WorkplaneShape> {
   // A GT2 pulley (Discussion #1319) takes the size as teeth and belt width.
-  return sizedPatchKeepingBase(transform.startShape, resizeShapeFromFrameHandleBox(transform, point, handleKey, shiftKey, altKey, step, maxSize, freeAxes, keepOnSides));
+  return sizedPatchKeepingBase(transform.startShape, resizeShapeFromFrameHandleBox(transform, point, handleKey, shiftKey, altKey, step, maxSize, freeAxes, keepOnSides, workplane));
 }
 
 function resizeShapeFromFrameHandleBox(
@@ -744,6 +758,7 @@ function resizeShapeFromFrameHandleBox(
   maxSize: number,
   freeAxes: readonly ("x" | "z")[] = [],
   keepOnSides = false,
+  workplane?: PlacementWorkplane,
 ): Partial<WorkplaneShape> {
   const shape = transform.startShape;
   const frame = transform.selectionFrame;
@@ -1186,9 +1201,9 @@ function resizeShapeFromFrameHandleBox(
       x: cleanNearZero(nextCenter.x, 0.0005),
       z: cleanNearZero(nextCenter.z, 0.0005),
       elevation: cleanNearZero(nextCenter.y - shape.height / 2, 0.0005),
-    }, uniformScale, heightAnchorY, undefined, altKey);
+    }, uniformScale, heightAnchorY, undefined, altKey, workplane);
   }
-  return patchWithUniformHeightScale(shape, { ...resizedShapePatchFromFrame(shape, nextCenter, nextWidth, nextDepth), ...proportionalFollow }, uniformScale, heightAnchorY, undefined, altKey);
+  return patchWithUniformHeightScale(shape, { ...resizedShapePatchFromFrame(shape, nextCenter, nextWidth, nextDepth), ...proportionalFollow }, uniformScale, heightAnchorY, undefined, altKey, workplane);
 }
 
 /** The factor a side handle gives with Keep proportions: the side that follows stays within the size limits. */
@@ -1212,6 +1227,7 @@ export function resizeKeepingProportionsFromHeight(
   maxAcross: number,
   /** Hidden bodies of the selection: they grow by the same factor and have no say in it. */
   companions: TransformDragItem[] = [],
+  workplane?: PlacementWorkplane,
 ) {
   // A Gridfinity bin or baseplate is whole units; a tray's sizes are free.
   const fixed = (shape: WorkplaneShape) => shape.kind === "gridfinity" && normalizeGridfinityType(shape.gridfinityType) !== "tray";
@@ -1344,8 +1360,10 @@ export function resizeKeepingProportionsFromHeight(
       patch.elevation = cleanNearZero(clamp((patch.elevation ?? 0) + across.y, MIN_ELEVATION, MAX_ELEVATION), 0.0005);
     }
     // The halves of an egg are not as high as the factor makes the rest (their neck keeps its length): the face towards
-    // the side that stays is held along the frame normal, on the plate as on walls and slopes.
-    if (isParametricEgg(item.startShape) && eggHasHalves(item.startShape)) {
+    // the side that stays is held along the frame normal, on the plate as on walls and slopes. The frame of one body
+    // leaning on its workplane has no side the others stand on.
+    const standsOnFrame = !frame.singleShape || frame.singleShape.id === item.id || Math.abs(up.y) > 0.999 || Math.abs(up.dot(workplaneNormal(workplane))) > 0.999;
+    if (isParametricEgg(item.startShape) && eggHasHalves(item.startShape) && standsOnFrame) {
       const past = nextFrameHeight < 0;
       const before = measuredShapesExtent([item.startShape], up, up, up, WORLD_ORIGIN);
       const built = measuredShapesExtent([builtDraft(item.startShape, patch)], up, up, up, WORLD_ORIGIN);
@@ -1913,10 +1931,14 @@ export function companionsOfLoneResize(transform: Pick<TransformDragState, "star
     ? (shape: WorkplaneShape) => keepsProportionsOnAxis(shape, "height") && !isParametricPipeClamp(shape)
     : undefined;
   const patches = scaleCompanions(before, transform.companions, nextX, nextZ, upScale, center, heightAnchorY, heightFollows, proportional);
-  if (before.yAxis.y > 1 - 1e-6) return patches;
-  // A leaning, wall, or underside body grows along its frame axes: anchor each companion along before.yAxis by its
-  // measured foot so hidden text/pipe clamps keep their fixed thickness/offset and split eggs stay flush.
-  const axis = before.yAxis.clone().normalize();
+  const normal = workplaneNormal(workplane);
+  // Upright or upside down their bottoms are held already, save on the underside of a part, where the workplane is above.
+  if (Math.abs(before.yAxis.y) > 1 - 1e-6 && normal.y > -1 + 1e-6) return patches;
+  // Flat on a wall, a slope or an underside each one is held by its measured foot there, so hidden text and pipe clamps
+  // keep their thickness and split eggs stay flush. Leaning on its workplane the body has no such side: the others go by
+  // their middles.
+  const flat = Math.abs(before.yAxis.dot(normal)) > 1 - 1e-6;
+  const axis = before.yAxis.clone().normalize().multiplyScalar(before.yAxis.dot(normal) < 0 ? -1 : 1);
   const beforeLow = before.center.dot(axis) + before.min.y;
   const afterLow = after.center.dot(axis) + after.min.y;
   const axisAnchor = Math.abs(upScale - 1) < 1e-6 ? beforeLow : (afterLow - upScale * beforeLow) / (1 - upScale);
@@ -1928,10 +1950,12 @@ export function companionsOfLoneResize(transform: Pick<TransformDragState, "star
       .addScaledVector(before.yAxis, at.y * upScale)
       .addScaledVector(before.zAxis, at.z * nextZ.scale);
     const height = builtDraft(startShape, patch).height;
+    if (!flat) {
+      return { id, patch: { ...patch, x: cleanNearZero(middle.x, 0.0005), z: cleanNearZero(middle.z, 0.0005), elevation: cleanNearZero(clamp(middle.y - height / 2, MIN_ELEVATION, MAX_ELEVATION), 0.0005) } };
+    }
     const placed = builtDraft(startShape, { ...patch, x: middle.x, z: middle.z, elevation: middle.y - height / 2 });
     const ownHeightStays = Boolean(heightFollows && !heightFollows(startShape));
-    const ownUp = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(startShape));
-    const bottomScale = ownHeightStays && Math.abs(ownUp.dot(axis)) > 1 - 1e-6 ? 1 : upScale;
+    const bottomScale = ownHeightStays && staysAtItsOffset(startShape, axis) ? 1 : upScale;
     const beforeFoot = measuredShapesExtent([startShape], axis, axis, axis, WORLD_ORIGIN).min.x;
     const builtFoot = measuredShapesExtent([placed], axis, axis, axis, WORLD_ORIGIN).min.x;
     const wantedFoot = axisAnchor + (beforeFoot - axisAnchor) * bottomScale;
@@ -2197,9 +2221,7 @@ export function turnedItemScalePatch(
       });
   const axis = heightHoldAxis(frame);
   const bottomOf = (body: WorkplaneShape) => (axis.y === 1 ? worldBoxOfShapes([body]).min.y : measuredShapesExtent([body], axis, axis, axis, new THREE.Vector3()).min.x);
-  // One that keeps its height while the others grow stays at its offset along the plane normal too, whether unrotated
-  // on the plate, turned about Y, or standing flat on a wall, underside, or slope.
-  const bottomScale = ownHeightStays && Math.abs(new THREE.Vector3(0, 1, 0).applyQuaternion(turn).dot(axis)) > 1 - 1e-6 ? 1 : uniformScale;
+  const bottomScale = ownHeightStays && staysAtItsOffset(shape, axis) ? 1 : uniformScale;
   const wantedBottom = heightAnchor + (bottomOf(shape) - heightAnchor) * bottomScale;
   const delta = wantedBottom - bottomOf(builtDraft(shape, { ...patch, x: center.x, z: center.z }));
   return {

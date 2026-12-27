@@ -47,13 +47,14 @@ const make = (kind: WorkplaneShape["kind"], fields: Partial<WorkplaneShape> = {}
     ...fields,
   } as WorkplaneShape);
 
-function placeOnPlane(shape: WorkplaneShape, wp: PlacementWorkplane): WorkplaneShape {
+/** Stands on the plane; `own` is its turn in the plane's own axes. */
+function placeOnPlane(shape: WorkplaneShape, wp: PlacementWorkplane, own = new THREE.Quaternion()): WorkplaneShape {
   const n = v(wp.normal.x, wp.normal.y, wp.normal.z).normalize();
   const x = v(wp.xAxis.x, wp.xAxis.y, wp.xAxis.z).normalize();
   const z = v(wp.zAxis.x, wp.zAxis.y, wp.zAxis.z).normalize();
   const origin = v(wp.origin.x, wp.origin.y, wp.origin.z);
   const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, n, z));
-  const turned = canonicalizeShape({ ...shape, ...rotationPatchFromQuaternion(q) } as WorkplaneShape);
+  const turned = canonicalizeShape({ ...shape, ...rotationPatchFromQuaternion(q.multiply(own)) } as WorkplaneShape);
   const target = origin.clone().addScaledVector(x, 10).addScaledVector(z, -5);
   const placed = { ...turned, x: target.x, z: target.z, elevation: target.y };
   const foot = measuredShapesExtent([placed], n, n, n, origin).min.x;
@@ -104,7 +105,7 @@ describe("Audit gp38-02: single-body proportional handle resize on walls, unders
           } as unknown as TransformDragState;
           const mult = alt ? 0.5 : 1;
           const to = start.clone().addScaledVector(frame.xAxis, signs.x * frame.width * mult).addScaledVector(frame.zAxis, signs.z * frame.depth * mult);
-          const after = builtDraft(shape, resizeShapeFromFrameHandle(transform, to, handleKey, true, alt, 0, 2000, [], false));
+          const after = builtDraft(shape, resizeShapeFromFrameHandle(transform, to, handleKey, true, alt, 0, 2000, [], false, wp));
           const afterFrame = selectionFrameForShapes([after], [after.id], wp)!;
 
           expect(shapeWidth(after), `${shapeName} on ${planeName} ${handleKey} alt=${alt} width`).toBeCloseTo(shapeWidth(expected), 1);
@@ -131,7 +132,7 @@ describe("Audit gp38-02: single-body proportional handle resize on walls, unders
             scaleStartPoint: start,
           } as unknown as TransformDragState;
           const to = start.clone().addScaledVector(frame.xAxis, frame.width);
-          const after = builtDraft(shape, resizeShapeFromFrameHandle(transform, to, "right", false, false, 0, 2000, [], true));
+          const after = builtDraft(shape, resizeShapeFromFrameHandle(transform, to, "right", false, false, 0, 2000, [], true, wp));
           const afterFrame = selectionFrameForShapes([after], [after.id], wp)!;
 
           expect(footOnPlane(after, wp), `${shapeName} on ${planeName} sideKeep foot`).toBeCloseTo(0, 2);
@@ -139,6 +140,60 @@ describe("Audit gp38-02: single-body proportional handle resize on walls, unders
         }
       }
     }
+  });
+
+  it("keeps a body standing upside down on its workplane where it stands, on the plate as on walls and slopes", () => {
+    const turns = {
+      "about X": new THREE.Quaternion().setFromAxisAngle(v(1, 0, 0), Math.PI),
+      "about Z": new THREE.Quaternion().setFromAxisAngle(v(0, 0, 1), Math.PI),
+    };
+    const planes = { plate: plane(v(1, 0, 0), v(0, 1, 0)), ...NON_LEVEL_PLANES };
+    for (const [planeName, wp] of Object.entries(planes)) {
+      for (const [turnName, own] of Object.entries(turns)) {
+        for (const shapeName of ["box", "corrugatedSheet"]) {
+          const shape = placeOnPlane(SHAPES[shapeName](), wp, own);
+          const frame = selectionFrameForShapes([shape], [shape.id], wp)!;
+          for (const [handleKey, keep] of [["near-right", false], ["far-left", false], ["right", true]] as const) {
+            const signs = resizeSignsForHandle(handleKey);
+            const start = v(0, 0, 0);
+            const transform = {
+              startShape: shape,
+              selectionFrame: frame,
+              handleKey,
+              scaleSigns: signs,
+              scaleAnchorPoint: resizeAnchorPointForFrame(frame, signs),
+              scaleStartPoint: start,
+            } as unknown as TransformDragState;
+            const to = start.clone().addScaledVector(frame.xAxis, signs.x * frame.width).addScaledVector(frame.zAxis, signs.z * frame.depth);
+            const after = builtDraft(shape, resizeShapeFromFrameHandle(transform, to, handleKey, !keep, false, 0, 2000, [], keep, wp));
+            const label = `${shapeName} turned ${turnName} on ${planeName}, ${handleKey}`;
+            expect(after.height, `${label}: height`).toBeCloseTo(shape.height * 2, 2);
+            expect(footOnPlane(after, wp), `${label}: foot`).toBeCloseTo(0, 2);
+          }
+        }
+      }
+    }
+  });
+
+  it("grows an unturned body on the underside of a part away from it", () => {
+    const wp = NON_LEVEL_PLANES.underside;
+    const shape = canonicalizeShape({ ...SHAPES.box(), x: 3, z: -7, elevation: 30 } as WorkplaneShape);
+    expect(footOnPlane(shape, wp)).toBeCloseTo(0, 6);
+    const frame = selectionFrameForShapes([shape], [shape.id], wp)!;
+    const signs = resizeSignsForHandle("near-right");
+    const start = v(0, 0, 0);
+    const transform = {
+      startShape: shape,
+      selectionFrame: frame,
+      handleKey: "near-right",
+      scaleSigns: signs,
+      scaleAnchorPoint: resizeAnchorPointForFrame(frame, signs),
+      scaleStartPoint: start,
+    } as unknown as TransformDragState;
+    const to = start.clone().addScaledVector(frame.xAxis, frame.width).addScaledVector(frame.zAxis, frame.depth);
+    const after = builtDraft(shape, resizeShapeFromFrameHandle(transform, to, "near-right", true, false, 0, 2000, [], false, wp));
+    expect(after.height).toBeCloseTo(20, 3);
+    expect(footOnPlane(after, wp)).toBeCloseTo(0, 3);
   });
 
   it("control: upright body on the flat plate keeps its bottom and Alt center unchanged", () => {

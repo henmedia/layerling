@@ -7450,6 +7450,7 @@ export function WorkplaneViewport({
                 transform.items, transform.selectionFrame, nextFrameHeight, resizingFromBottom, maxHeight,
                 Math.max(...transform.items.map((item) => handleDimensionLimit(workspaceRef.current, item.startShape.kind, 260, "across", Math.max(transform.selectionFrame.width, transform.selectionFrame.depth, transform.selectionFrame.height)))),
                 transform.companions,
+                placementWorkplaneRef.current,
               )
             : null;
           const patches = kept ?? transform.items.map((item) => ({
@@ -7638,7 +7639,7 @@ export function WorkplaneViewport({
           syncObjectSnapGuides(snapState, detailRef.current.snapGuides ? guides : [], snap.guideY + 0.06, undefined, workspaceRef.current.snapHighlight);
         }
         if (transform.items.length === 1) {
-          const next = resizeShapeFromFrameHandle(transform, worldPoint, transform.handleKey, shiftKey || proportionLockRef.current, altKey, step, maxSize, freeAxes, proportionLockRef.current);
+          const next = resizeShapeFromFrameHandle(transform, worldPoint, transform.handleKey, shiftKey || proportionLockRef.current, altKey, step, maxSize, freeAxes, proportionLockRef.current, placementWorkplaneRef.current);
           onUpdateShape(transform.id, next);
           // Shift keeps the proportions at a corner only.
           const signs = transform.scaleSigns ?? resizeSignsForHandle(transform.handleKey);

@@ -73,7 +73,7 @@ function footOnPlane(shape: WorkplaneShape, wp: PlacementWorkplane): number {
 }
 
 describe("Audit gp38-02: multi-body wall/slope resize for text offset, grid-snapped eggs, and hidden companions", () => {
-  it("keeps rotated and wall/slope-aligned text at its workplane offset on side-handle Keep proportions", () => {
+  it("keeps text on top of a box there on side-handle Keep proportions, turned on the plate or flat on a wall or slope", () => {
     const cases: Array<[string, PlacementWorkplane, WorkplaneShape, WorkplaneShape]> = [
       [
         "rotated text on plate",
@@ -131,7 +131,50 @@ describe("Audit gp38-02: multi-body wall/slope resize for text offset, grid-snap
       const patches = resizeSelectionFromHandle(transform, start.clone().addScaledVector(frame.xAxis, frame.width), "right", false, false, 0, 2000, [], true);
       const afterText = builtDraft(text, patches.find((p) => p.id === "t")!.patch);
       expect(afterText.height, `${label}: text height stays`).toBeCloseTo(4, 3);
-      expect(footOnPlane(afterText, wp), `${label}: text offset stays`).toBeCloseTo(10, 2);
+      const afterBox = builtDraft(box, patches.find((p) => p.id === "b")!.patch);
+      const n = v(wp.normal.x, wp.normal.y, wp.normal.z);
+      const boxTop = measuredShapesExtent([afterBox], n, n, n, v(wp.origin.x, wp.origin.y, wp.origin.z)).max.x;
+      expect(boxTop, `${label}: box doubled`).toBeCloseTo(20, 2);
+      expect(footOnPlane(afterText, wp), `${label}: text stays on the box`).toBeCloseTo(boxTop, 2);
+
+      // Hidden beside the lone visible box the text goes the same way.
+      const lone = { ...transform, items: [transformDragItem(box)], companions: [transformDragItem({ ...text, hidden: true })], selectionFrame: selectionFrameForShapes([box], ["b"], wp)! };
+      lone.scaleAnchorPoint = resizeAnchorPointForFrame(lone.selectionFrame, signs);
+      const boxPatch = resizeShapeFromFrameHandle(lone, start.clone().addScaledVector(lone.selectionFrame.xAxis, lone.selectionFrame.width), "right", false, false, 0, 2000, [], true, wp);
+      const afterHidden = builtDraft(text, companionsOfLoneResize(lone, boxPatch, wp, true)[0].patch);
+      expect(afterHidden.height, `${label}: hidden text height stays`).toBeCloseTo(4, 3);
+      expect(footOnPlane(afterHidden, wp), `${label}: hidden text stays on the box`).toBeCloseTo(20, 2);
+    }
+  });
+
+  it("keeps a hidden body on the plate beside a visible one standing upside down, dragged freely or in proportion", () => {
+    const upsideDown = { rotationX: 180 } as Partial<WorkplaneShape>;
+    const slope = placeOnPlane(make("box", "v", { width: 30, depth: 20, height: 12, ...upsideDown }), PLATE, 0, 0, false);
+    const hidden = { ...placeOnPlane(make("box", "h", { width: 20, depth: 12, height: 9, rotationX: 30 }), PLATE, 60, 0, false), hidden: true };
+    const all = [slope, hidden];
+    expect(footOnPlane(hidden, PLATE)).toBeCloseTo(0, 3);
+    const frame = selectionFrameForShapes([slope], ["v"], PLATE)!;
+    for (const [handleKey, shift, keep, height] of [["right", false, false, 9], ["near-right", false, false, 9], ["near-right", true, false, 18], ["right", false, true, 18]] as const) {
+      const signs = resizeSignsForHandle(handleKey);
+      const start = v(0, 0, 0);
+      const transform = {
+        startShape: slope,
+        items: [transformDragItem(slope)],
+        companions: companionItems(all, ["v", "h"]),
+        selectionFrame: frame,
+        handleKey,
+        scaleSigns: signs,
+        scaleAnchorPoint: resizeAnchorPointForFrame(frame, signs),
+        scaleStartPoint: start,
+      } as unknown as TransformDragState;
+      const to = start.clone().addScaledVector(frame.xAxis, signs.x * frame.width).addScaledVector(frame.zAxis, signs.z * frame.depth);
+      const patch = resizeShapeFromFrameHandle(transform, to, handleKey, shift, false, 0, 2000, [], keep, PLATE);
+      const along = companionsOfLoneResize(transform, patch, PLATE, shift || keep);
+      const label = `${handleKey} shift=${shift} keep=${keep}`;
+      expect(footOnPlane(builtDraft(slope, patch), PLATE), `${label}: visible body`).toBeCloseTo(0, 2);
+      const after = builtDraft(hidden, along[0].patch);
+      if (shift || keep) expect(after.height, `${label}: hidden height`).toBeCloseTo(height, 2);
+      expect(footOnPlane(after, PLATE), `${label}: hidden body`).toBeCloseTo(0, 2);
     }
   });
 
@@ -196,7 +239,7 @@ describe("Audit gp38-02: multi-body wall/slope resize for text offset, grid-snap
         scaleAnchorPoint: resizeAnchorPointForFrame(frame, sideSigns),
         scaleStartPoint: start,
       } as unknown as TransformDragState;
-      const visSidePatch = resizeShapeFromFrameHandle(sideTransform, start.clone().addScaledVector(frame.xAxis, frame.width), "right", false, false, 0, 2000, [], true);
+      const visSidePatch = resizeShapeFromFrameHandle(sideTransform, start.clone().addScaledVector(frame.xAxis, frame.width), "right", false, false, 0, 2000, [], true, wp);
       const sideAlong = companionsOfLoneResize(sideTransform, visSidePatch, wp, true);
       const afterHidText = builtDraft(hidText, sideAlong.find((p) => p.id === "ht")!.patch);
       const afterHidEgg = builtDraft(hidEgg, sideAlong.find((p) => p.id === "he")!.patch);
@@ -226,6 +269,7 @@ describe("Audit gp38-02: multi-body wall/slope resize for text offset, grid-snap
         2000,
         [],
         false,
+        wp,
       );
       const cornerAlong = companionsOfLoneResize(cornerTransform, visCornerPatch, wp, true);
       const afterCornerEgg = builtDraft(hidEgg, cornerAlong.find((p) => p.id === "he")!.patch);
