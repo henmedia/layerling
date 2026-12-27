@@ -7919,6 +7919,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.startInPerspective": "Uruchamiaj edytor w widoku perspektywicznym",
   "workspace.startWithCornerRuler": "Zaczynaj nowe projekty z kątownikiem",
   "workspace.startWithCornerRulerHint": "Dotyczy każdego nowego projektu w tej przeglądarce. Istniejące projekty pozostają bez zmian.",
+  "workspace.browserBackLeaves": "Przycisk Wstecz przeglądarki opuszcza projekt",
+  "workspace.browserBackLeavesHint": "Wyłącz, jeśli przechylane kółko myszy lub przycisk myszy przypadkiem wyrzuca Cię z projektu. Dotyczy wszystkich projektów w tej przeglądarce.",
   "workspace.startCornerRulerPlace": "Gdzie go umieścić",
   "workspace.startCornerRulerPlace.origin": "W początku układu",
   "workspace.startCornerRulerPlace.plateCorner": "Lewy przedni róg stołu, ramiona tak długie jak stół",

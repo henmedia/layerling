@@ -7578,6 +7578,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "workspace.startInPerspective": "エディターを透視投影表示で開始",
   "workspace.startWithCornerRuler": "新しいデザインを角定規を置いて開始",
   "workspace.startWithCornerRulerHint": "このブラウザーで作るすべての新しいデザインに適用されます。既存のデザインはそのままです。",
+  "workspace.browserBackLeaves": "ブラウザーの「戻る」でデザインを閉じる",
+  "workspace.browserBackLeavesHint": "チルトホイールやマウスのボタンで意図せずデザインから出てしまう場合はオフにしてください。このブラウザーのすべてのデザインに適用されます。",
   "workspace.startCornerRulerPlace": "置く場所",
   "workspace.startCornerRulerPlace.origin": "原点",
   "workspace.startCornerRulerPlace.plateCorner": "ビルドプレートの左手前の角、腕はプレートと同じ長さ",

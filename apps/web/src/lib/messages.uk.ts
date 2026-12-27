@@ -8045,6 +8045,8 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.startInPerspective": "Відкривати редактор у перспективі",
   "workspace.startWithCornerRuler": "Починати нові проєкти з косинцем",
   "workspace.startWithCornerRulerHint": "Стосується кожного нового проєкту в цьому браузері. Наявні проєкти лишаються як є.",
+  "workspace.browserBackLeaves": "Кнопка «Назад» браузера закриває проєкт",
+  "workspace.browserBackLeavesHint": "Вимкніть, якщо похиле коліщатко або кнопка миші випадково викидає вас із проєкту. Стосується всіх проєктів у цьому браузері.",
   "workspace.startCornerRulerPlace": "Де його розмістити",
   "workspace.startCornerRulerPlace.origin": "На початку координат",
   "workspace.startCornerRulerPlace.plateCorner": "Передній лівий кут пластини друку, плечі завдовжки з пластину",

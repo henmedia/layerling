@@ -7570,6 +7570,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "workspace.startInPerspective": "원근 보기로 에디터 시작",
   "workspace.startWithCornerRuler": "직각자를 배치한 상태로 새 디자인 시작",
   "workspace.startWithCornerRulerHint": "이 브라우저에서 만드는 모든 새 디자인에 적용됩니다. 이미 만든 디자인은 그대로 유지됩니다.",
+  "workspace.browserBackLeaves": "브라우저 뒤로 버튼으로 디자인 나가기",
+  "workspace.browserBackLeavesHint": "틸트 휠이나 마우스 버튼 때문에 실수로 디자인에서 나가게 되면 끄세요. 이 브라우저의 모든 디자인에 적용됩니다.",
   "workspace.startCornerRulerPlace": "배치 위치",
   "workspace.startCornerRulerPlace.origin": "원점",
   "workspace.startCornerRulerPlace.plateCorner": "빌드 플레이트 앞쪽 왼쪽 모서리(플레이트 길이와 동일)",

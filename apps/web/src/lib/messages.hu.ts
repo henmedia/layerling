@@ -7576,6 +7576,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "workspace.startInPerspective": "A szerkesztő perspektivikus nézetben induljon",
   "workspace.startWithCornerRuler": "Az új tervek derékszögvonalzóval induljanak",
   "workspace.startWithCornerRulerHint": "Minden új tervre érvényes ebben a böngészőben. A meglévő tervek változatlanok maradnak.",
+  "workspace.browserBackLeaves": "A böngésző Vissza gombja kilép a tervből",
+  "workspace.browserBackLeavesHint": "Kapcsold ki, ha egy billenthető egérgörgő vagy egy egérgomb véletlenül kidob a tervből. A böngészőben minden tervre érvényes.",
   "workspace.startCornerRulerPlace": "Hová kerüljön",
   "workspace.startCornerRulerPlace.origin": "Az origóba",
   "workspace.startCornerRulerPlace.plateCorner": "A tárgyasztal bal első sarkába, a szárak olyan hosszúak, mint az asztal",

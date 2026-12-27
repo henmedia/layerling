@@ -7578,6 +7578,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "workspace.startInPerspective": "编辑器以透视视图启动",
   "workspace.startWithCornerRuler": "新设计自带直角尺",
   "workspace.startWithCornerRulerHint": "适用于此浏览器中的每个新设计。已有的设计保持不变。",
+  "workspace.browserBackLeaves": "浏览器后退按钮会离开设计",
+  "workspace.browserBackLeavesHint": "如果可倾斜滚轮或鼠标按键让你意外退出设计，请关闭。适用于此浏览器中的所有设计。",
   "workspace.startCornerRulerPlace": "放置位置",
   "workspace.startCornerRulerPlace.origin": "原点",
   "workspace.startCornerRulerPlace.plateCorner": "打印平台左前角，尺臂与平台一样长",

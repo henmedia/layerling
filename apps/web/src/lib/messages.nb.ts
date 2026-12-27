@@ -7570,6 +7570,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "workspace.startInPerspective": "Start redigeringsvisningen i perspektivvisning",
   "workspace.startWithCornerRuler": "Start nye design med en vinkelhake",
   "workspace.startWithCornerRulerHint": "Gjelder for alle nye design i denne nettleseren. Design du allerede har, forblir som de er.",
+  "workspace.browserBackLeaves": "Tilbake-knappen i nettleseren går ut av designet",
+  "workspace.browserBackLeavesHint": "Slå det av hvis et vippehjul eller en museknapp kaster deg ut av designet ved et uhell. Gjelder alle design i denne nettleseren.",
   "workspace.startCornerRulerPlace": "Hvor den skal stå",
   "workspace.startCornerRulerPlace.origin": "Ved origo",
   "workspace.startCornerRulerPlace.plateCorner": "Fremre venstre hjørne av utskriftsplaten, armer like lange som platen",

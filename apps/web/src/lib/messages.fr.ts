@@ -7573,6 +7573,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "workspace.startInPerspective": "Démarrer l'éditeur en vue perspective",
   "workspace.startWithCornerRuler": "Commencer les nouveaux designs avec une équerre",
   "workspace.startWithCornerRulerHint": "Vaut pour chaque nouveau design de ce navigateur. Les designs existants restent tels quels.",
+  "workspace.browserBackLeaves": "Le bouton Précédent du navigateur quitte le design",
+  "workspace.browserBackLeavesHint": "Désactivez-le si une molette inclinable ou un bouton de la souris vous fait sortir du design par erreur. Vaut pour tous les designs de ce navigateur.",
   "workspace.startCornerRulerPlace": "Où le placer",
   "workspace.startCornerRulerPlace.origin": "À l’origine",
   "workspace.startCornerRulerPlace.plateCorner": "Coin avant gauche du plateau, bras aussi longs que le plateau",

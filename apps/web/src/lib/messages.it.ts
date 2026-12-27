@@ -7652,6 +7652,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "workspace.startInPerspective": "Avvia l'editor in vista prospettica",
   "workspace.startWithCornerRuler": "Avvia i nuovi progetti con una squadra",
   "workspace.startWithCornerRulerHint": "Vale per ogni nuovo progetto in questo browser. I progetti che esistono già restano come sono.",
+  "workspace.browserBackLeaves": "Il pulsante Indietro del browser esce dal progetto",
+  "workspace.browserBackLeavesHint": "Disattivalo se una rotellina inclinabile o un pulsante del mouse ti fa uscire dal progetto per sbaglio. Vale per tutti i progetti in questo browser.",
   "workspace.startCornerRulerPlace": "Dove va",
   "workspace.startCornerRulerPlace.origin": "All’origine",
   "workspace.startCornerRulerPlace.plateCorner": "Angolo anteriore sinistro del piano, bracci lunghi quanto il piano",

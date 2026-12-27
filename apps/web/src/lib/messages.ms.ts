@@ -7570,6 +7570,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "workspace.startInPerspective": "Mulakan editor dalam paparan perspektif",
   "workspace.startWithCornerRuler": "Mulakan reka bentuk baharu dengan sesiku",
   "workspace.startWithCornerRulerHint": "Digunakan untuk setiap reka bentuk baharu dalam pelayar ini. Reka bentuk sedia ada tidak berubah.",
+  "workspace.browserBackLeaves": "Butang Kembali pelayar meninggalkan reka bentuk",
+  "workspace.browserBackLeavesHint": "Matikan jika roda tetikus yang boleh senget atau butang tetikus mengeluarkan anda daripada reka bentuk secara tidak sengaja. Digunakan untuk semua reka bentuk dalam pelayar ini.",
   "workspace.startCornerRulerPlace": "Lokasi sesiku",
   "workspace.startCornerRulerPlace.origin": "Pada titik asal",
   "workspace.startCornerRulerPlace.plateCorner": "Di penjuru kiri hadapan Platform binaan, dengan lengan sepanjang Platform",

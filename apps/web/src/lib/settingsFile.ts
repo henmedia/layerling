@@ -1,3 +1,4 @@
+import { BROWSER_BACK_LEAVES_STORAGE_KEY } from "@/lib/browserBackGuard";
 import { normalizeAppThemePreference, type AppThemePreference } from "@/lib/appTheme";
 import { viewHabitsIn } from "@/lib/viewHabits";
 import {
@@ -96,6 +97,8 @@ export type BrowserSettings = {
   startView?: DesignView | null;
   /** Whether a new design starts with a framing square (#1386); always written, read only from a file that has it. */
   startWithCornerRuler?: boolean;
+  /** Whether the browser's Back leaves an open design; always written, read only from a file that has it. */
+  browserBackLeaves?: boolean;
   /** Where the framing square of a new design starts (Discussion #1961); always written, read only from a file that has it. */
   startCornerRulerPlace?: StartCornerRulerPlace;
   /** Automatic backup timing (snapshotMinutes, reminderDays), never the folder handle; always written, read only from a file that has it. */
@@ -217,6 +220,7 @@ export function readBrowserSettings(storage: Pick<Storage, "getItem"> | null): B
     startInPerspective: readText(storage, START_IN_PERSPECTIVE_STORAGE_KEY) !== "false",
     startView,
     startWithCornerRuler: readText(storage, START_WITH_CORNER_RULER_STORAGE_KEY) === "true",
+    browserBackLeaves: readText(storage, BROWSER_BACK_LEAVES_STORAGE_KEY) !== "false",
     startCornerRulerPlace: readText(storage, START_CORNER_RULER_PLACE_STORAGE_KEY) === "plateCorner" ? "plateCorner" : "origin",
     fileBackupSettings,
     surfaceTextureDefault: readStoredSurfaceTextureDefault(storage),
@@ -308,6 +312,7 @@ export function parseSettingsFile(text: string): SettingsFile | null {
       ...(hasValidStartView ? { startView } : {}),
       ...(presentationBackground === null ? {} : { presentationBackground }),
       ...(typeof browser.startWithCornerRuler === "boolean" ? { startWithCornerRuler: browser.startWithCornerRuler } : {}),
+      ...(typeof browser.browserBackLeaves === "boolean" ? { browserBackLeaves: browser.browserBackLeaves } : {}),
       ...(browser.startCornerRulerPlace === "origin" || browser.startCornerRulerPlace === "plateCorner"
         ? { startCornerRulerPlace: browser.startCornerRulerPlace }
         : {}),

@@ -3859,7 +3859,7 @@ export function LayerlingEditor({
   initialPlacementWorkplane?: PlacementWorkplane;
   onHome?: (leaving: { itemCount: number; byBack?: boolean }) => void;
   /** Filled while the editor is up: takes it to the start page as Home does, for the browser's Back. */
-  leaveRef?: { current: ((afterBlur?: boolean) => "left" | "stay" | "blur") | null };
+  leaveRef?: { current: ((afterBlur?: boolean, stayOnly?: boolean) => "left" | "stay" | "blur") | null };
   onOpenLylProjectFile?: (file: File, shared?: undefined, fileHandle?: LylFileHandle, options?: { name?: string; onSlow?: (message: string) => void }) => Promise<{ ok: boolean; message: string } | void> | { ok: boolean; message: string } | void;
   /** "Back up all" of the start page, for the reminder in the status line; it starts with the save dialog. */
   onBackUpAllDesigns?: () => void;
@@ -32789,7 +32789,12 @@ export function LayerlingEditor({
   // Home is off while a sketch is open, and out of reach in the middle of a drag: Back stays here then too.
   useLayoutEffect(() => {
     if (!leaveRef) return;
-    leaveRef.current = (afterBlur = false) => {
+    leaveRef.current = (afterBlur = false, stayOnly = false) => {
+      // Back is not to act here: only the last lines of a sketch are kept, as the next one may leave the page.
+      if (stayOnly) {
+        sketchDraftWriteRef.current?.();
+        return "stay";
+      }
       if (sketchOnScreenRef.current) {
         // Pressed again before this step is taken back, Back leaves the page: the sketch is kept with its last lines.
         sketchDraftWriteRef.current?.();

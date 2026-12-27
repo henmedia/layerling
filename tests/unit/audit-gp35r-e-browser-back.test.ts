@@ -136,6 +136,7 @@ vi.mock("@/lib/projectShapesDb", async (original) => {
   };
 });
 
+import { writeBrowserBackLeaves } from "@/lib/browserBackGuard";
 import Home from "@/app/page";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
@@ -626,5 +627,95 @@ describe("a server design whose working copy is deleted while it opens (gp35r-E)
     await width(36);
     await finish();
     expect([await storedCopy(now.id), server.uploads]).toEqual(["a36 [] []", ["a36 [] []"]]);
+  });
+});
+
+describe("a Back that came with the middle button is not a Back", () => {
+  /** The middle button as a mouse reports it; `buttons` 4 while it is held. */
+  const middle = (kind: "pointerdown" | "pointermove" | "pointerup", buttons: number, button = kind === "pointermove" ? -1 : 1) => (
+    act(async () => void document.body.dispatchEvent(new MouseEvent(kind, { button, buttons, bubbles: true })))
+  );
+  const sidePress = (button: number) => {
+    const event = new MouseEvent("mouseup", { button, bubbles: true, cancelable: true });
+    document.body.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  let clock: ReturnType<typeof vi.spyOn> | null = null;
+  let later = 0;
+  beforeEach(() => {
+    const real = performance.now.bind(performance);
+    later = 0;
+    clock = vi.spyOn(performance, "now").mockImplementation(() => real() + later);
+  });
+  afterEach(() => clock?.mockRestore());
+
+  it("held: the design stays, with its address and the same entries; long after the release Back leads out", async () => {
+    await openStartPage();
+    await openCard();
+    const there = address();
+    const length = window.history.length;
+    await middle("pointerdown", 4);
+    later += 5000;
+    expect(sidePress(3)).toBe(true);
+    await go(-1);
+    await pass(500);
+    expect([inEditor(), address(), window.history.length]).toEqual([true, there, length]);
+    await middle("pointerup", 0);
+    await go(-1);
+    await pass(500);
+    expect([inEditor(), address()]).toEqual([true, there]);
+    later += 1000;
+    expect(sidePress(3)).toBe(false);
+    await go(-1);
+    expect([inEditor(), address()]).toEqual([false, "/"]);
+  });
+
+  it("pressed while another button is down, and a release outside the window that was never heard", async () => {
+    await openStartPage();
+    await openCard();
+    const there = address();
+    await middle("pointermove", 5);
+    await go(-1);
+    await pass(500);
+    expect([inEditor(), address()]).toEqual([true, there]);
+    await middle("pointermove", 0);
+    later += 1000;
+    await go(-1);
+    expect([inEditor(), address()]).toEqual([false, "/"]);
+  });
+
+  it("switched off in the settings, Back stays in an open design at once; on again, it leads out", async () => {
+    await openStartPage();
+    await openCard();
+    const there = address();
+    expect(sidePress(3)).toBe(false);
+    writeBrowserBackLeaves(false);
+    expect([sidePress(3), sidePress(4), sidePress(1)]).toEqual([true, true, false]);
+    for (let turn = 0; turn < 2; turn += 1) {
+      await go(-1);
+      await pass(500);
+      expect([inEditor(), address()]).toEqual([true, there]);
+    }
+    writeBrowserBackLeaves(true);
+    await go(-1);
+    expect([inEditor(), address()]).toEqual([false, "/"]);
+    // On the start page the side buttons are the browser's own.
+    writeBrowserBackLeaves(false);
+    expect(sidePress(3)).toBe(false);
+  });
+
+  it("an open sketch keeps its last lines when the step is taken back", async () => {
+    const { emptySketchProfile } = await import("@/lib/editorSketchCad");
+    const { horizontalPlacementWorkplane } = await import("@/lib/placementWorkplane");
+    await openStartPage();
+    seen.sketch = { operation: "extrude", profile: { ...emptySketchProfile(), points: [{ id: "p", x: 1, z: 2 }] }, workplane: horizontalPlacementWorkplane(), editingId: null, turn: null, anchor: null, savedAt: 1 };
+    await openCard();
+    await until(() => document.querySelector(".sketch-workspace, [class*=sketch]"), "the sketch");
+    await pass(1500);
+    seen.sketches.length = 0;
+    await middle("pointerdown", 4);
+    await go(-1);
+    await pass(100);
+    expect([inEditor(), seen.sketches.map((draft) => draft.profile.points.length)]).toEqual([true, [1]]);
   });
 });

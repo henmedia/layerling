@@ -324,6 +324,8 @@ X 버튼과 [[Esc]] 키는 도구 창을 닫습니다. 측정이 진행 중일 �
 
 같은 탭의 {{ui:workspace.customSnapGrids}}에서는 이름과 밀리미터 크기를 지정해 나만의 스냅 간격을 추가할 수 있습니다. 예를 들어 DIP 칩, 핀 헤더, 만능기판 구멍 간격용으로 `"Pin pitch 2.54 mm"`, 키보드 키캡 간격용으로 `"MX Key Unit"`에 `19.05 mm`를 등록할 수 있습니다. 그러면 스냅 간격 메뉴에 해당 간격의 1배, ½배, ¼배(`1 ×`, `½ ×`, `¼ ×`)가 함께 표시되어 1피치, 반 피치, 1/4피치 단위로 도형을 움직일 수 있습니다. 딱 그 크기 하나만 쓰고 싶다면 옆의 {{ui:workspace.customSnapGridParts}} 체크를 해제하세요. 그러면 메뉴에 해당 값 하나만 표시됩니다. 사용자 지정 간격은 디자인에 저장되며 {{ui:workspace.makeDefault}}를 누르면 기본 설정에도 포함됩니다. 메뉴에는 표준 간격들 아래에 목록 순서대로 나열되며, 항목 앞의 손잡이를 드래그하거나 손잡이 옆의 화살표로 순서를 옮기거나, {{ui:workspace.customSnapGridSort}} 버튼으로 한 번에 작은 값부터 큰 값 순으로 정렬할 수 있습니다.
 
+{{ui:workspace.browserBackLeaves}}: 브라우저의 뒤로 버튼은 디자인에서 시작 페이지로 이동합니다. 틸트 휠이나 마우스 측면 버튼 때문에 실수로 디자인에서 나가게 되면 끄세요. 끄면 뒤로를 눌러도 디자인이 열린 채로 있고, 홈 버튼으로는 계속 나갈 수 있습니다. 보기를 이동하려고 가운데 버튼을 누르고 있는 동안에는 설정과 관계없이 뒤로가 무시됩니다.
+
 {{ui:workspace.startWithCornerRuler}} 옵션을 켜면 이 브라우저에서 새로 만드는 모든 디자인이 원점에 직각자가 놓인 상태로 시작합니다(자세한 내용은 [측정과 메모](chapter:measuring-and-notes) 장 참고). 기존 디자인은 영향을 받지 않으며, 디자인에서 직각자를 한 번 삭제하면 삭제된 채로 유지됩니다. 그 아래의 {{ui:workspace.startCornerRulerPlace}} 옵션에서는 {{ui:workspace.startCornerRulerPlace.origin}} 또는 {{ui:workspace.startCornerRulerPlace.plateCorner}} 중 위치를 고를 수 있습니다. 후자를 고르면 디자인의 빌드 플레이트 전체 크기에 맞춰 왼쪽 앞 모서리를 기준으로 직각자가 놓입니다.
 
 ### 작업 평면: 플레이트 및 프린터

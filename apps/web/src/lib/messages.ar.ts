@@ -8151,6 +8151,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.startInPerspective": "بدء المحرر في عرض المنظور (Perspective)",
   "workspace.startWithCornerRuler": "بدء التصاميم الجديدة مع زاوية النجار",
   "workspace.startWithCornerRulerHint": "ينطبق على كل تصميم جديد في هذا المتصفح. تبقى التصاميم الموجودة كما هي.",
+  "workspace.browserBackLeaves": "زر الرجوع في المتصفح يغادر التصميم",
+  "workspace.browserBackLeavesHint": "أوقفه إذا كانت عجلة فأرة مائلة أو أحد أزرار الفأرة يخرجك من التصميم دون قصد. ينطبق على كل التصاميم في هذا المتصفح.",
   "workspace.startCornerRulerPlace": "مكانها",
   "workspace.startCornerRulerPlace.origin": "عند نقطة الأصل",
   "workspace.startCornerRulerPlace.plateCorner": "الزاوية الأمامية اليسرى للوحة الطباعة، والذراعان بطول اللوحة",

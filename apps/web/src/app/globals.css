@@ -506,6 +506,8 @@ body {
   height: 100%;
   margin: 0;
   overflow: hidden;
+  /* No sideways swipe or tilted wheel that goes back or forward in the browser. */
+  overscroll-behavior-x: none;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-ui);

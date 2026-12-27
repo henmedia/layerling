@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import React, { act } from "react";
+import { readBrowserBackLeaves, writeBrowserBackLeaves } from "@/lib/browserBackGuard";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
 import { StartPageSettings } from "@/components/StartPageSettings";
@@ -44,13 +45,14 @@ afterEach(() => {
 });
 
 describe("audit gp21-01: settings file completeness and live UI sync", () => {
-  it("always writes the seven browser settings and restores them across export -> reset -> import", () => {
+  it("always writes the eight browser settings and restores them across export -> reset -> import", () => {
     const empty = readBrowserSettings({ getItem: () => null });
     expect(empty.moveDimensionsEnabled).toBe(true);
     expect(empty.originDimensionsEnabled).toBe(true);
     expect(empty.startInPerspective).toBe(true);
     expect(empty.startView).toBeNull();
     expect(empty.startWithCornerRuler).toBe(false);
+    expect(empty.browserBackLeaves).toBe(true);
     expect(empty.startCornerRulerPlace).toBe("origin");
     expect(empty.fileBackupSettings).toEqual(DEFAULT_FILE_BACKUP_SETTINGS);
 
@@ -60,6 +62,7 @@ describe("audit gp21-01: settings file completeness and live UI sync", () => {
     writeStartView(CUSTOM_START_VIEW);
     writeStartWithCornerRuler(true);
     writeStartCornerRulerPlace("plateCorner");
+    writeBrowserBackLeaves(false);
     writeFileBackupSettings({ snapshotMinutes: 5, reminderDays: 14 });
 
     const exported = browserSettingsFile(new Date("2026-12-20T09:00:00Z"));
@@ -68,13 +71,14 @@ describe("audit gp21-01: settings file completeness and live UI sync", () => {
     expect(exported.browser.startInPerspective).toBe(false);
     expect(exported.browser.startView).toEqual(CUSTOM_START_VIEW);
     expect(exported.browser.startWithCornerRuler).toBe(true);
+    expect(exported.browser.browserBackLeaves).toBe(false);
     expect(exported.browser.startCornerRulerPlace).toBe("plateCorner");
     expect(exported.browser.fileBackupSettings).toEqual({ snapshotMinutes: 5, reminderDays: 14 });
     expect(Object.keys(exported.browser.fileBackupSettings ?? {}).sort()).toEqual(["reminderDays", "snapshotMinutes"]);
 
     const json = settingsFileText(exported);
 
-    // Reset all seven to defaults / opposite values.
+    // Reset all eight to defaults / opposite values.
     window.localStorage.clear();
     writeEditorViewPreference(MOVE_DIMENSIONS_ENABLED_STORAGE_KEY, true);
     writeEditorViewPreference(ORIGIN_DIMENSIONS_ENABLED_STORAGE_KEY, true);
@@ -82,6 +86,7 @@ describe("audit gp21-01: settings file completeness and live UI sync", () => {
     writeStartView(null);
     writeStartWithCornerRuler(false);
     writeStartCornerRulerPlace("origin");
+    writeBrowserBackLeaves(true);
     writeFileBackupSettings(DEFAULT_FILE_BACKUP_SETTINGS);
 
     const parsed = parseSettingsFile(json);
@@ -94,6 +99,7 @@ describe("audit gp21-01: settings file completeness and live UI sync", () => {
     expect(readStartView()).toEqual(CUSTOM_START_VIEW);
     expect(readStartWithCornerRuler()).toBe(true);
     expect(readStartCornerRulerPlace()).toBe("plateCorner");
+    expect(readBrowserBackLeaves()).toBe(false);
     expect(readFileBackupSettings()).toEqual({ snapshotMinutes: 5, reminderDays: 14 });
 
     // Explicit startView: null clears an existing start view.
@@ -110,13 +116,14 @@ describe("audit gp21-01: settings file completeness and live UI sync", () => {
     expect(readStartView()).toBeNull();
   });
 
-  it("leaves this browser's seven values untouched when importing older files or malformed fields", () => {
+  it("leaves this browser's eight values untouched when importing older files or malformed fields", () => {
     writeEditorViewPreference(MOVE_DIMENSIONS_ENABLED_STORAGE_KEY, false);
     writeEditorViewPreference(ORIGIN_DIMENSIONS_ENABLED_STORAGE_KEY, false);
     writeEditorViewPreference(START_IN_PERSPECTIVE_STORAGE_KEY, false);
     writeStartView(CUSTOM_START_VIEW);
     writeStartWithCornerRuler(true);
     writeStartCornerRulerPlace("plateCorner");
+    writeBrowserBackLeaves(false);
     writeFileBackupSettings({ snapshotMinutes: 5, reminderDays: 14 });
 
     const older = parseSettingsFile(
@@ -133,6 +140,7 @@ describe("audit gp21-01: settings file completeness and live UI sync", () => {
     expect(older!.browser.startInPerspective).toBeUndefined();
     expect(older!.browser.startView).toBeUndefined();
     expect(older!.browser.startWithCornerRuler).toBeUndefined();
+    expect(older!.browser.browserBackLeaves).toBeUndefined();
     expect(older!.browser.startCornerRulerPlace).toBeUndefined();
     expect(older!.browser.fileBackupSettings).toBeUndefined();
 
@@ -144,6 +152,7 @@ describe("audit gp21-01: settings file completeness and live UI sync", () => {
     expect(readStartView()).toEqual(CUSTOM_START_VIEW);
     expect(readStartWithCornerRuler()).toBe(true);
     expect(readStartCornerRulerPlace()).toBe("plateCorner");
+    expect(readBrowserBackLeaves()).toBe(false);
     expect(readFileBackupSettings()).toEqual({ snapshotMinutes: 5, reminderDays: 14 });
 
     const malformed = parseSettingsFile(
@@ -157,6 +166,7 @@ describe("audit gp21-01: settings file completeness and live UI sync", () => {
           startInPerspective: null,
           startView: { orthographic: false, position: [0, 0, 0], target: [0, 0, 0], up: [0, 1, 0], zoom: 1 },
           startWithCornerRuler: "false",
+          browserBackLeaves: "true",
           startCornerRulerPlace: "center",
           fileBackupSettings: { snapshotMinutes: 99, reminderDays: 14 },
         },
@@ -168,6 +178,7 @@ describe("audit gp21-01: settings file completeness and live UI sync", () => {
     expect(malformed!.browser.startInPerspective).toBeUndefined();
     expect(malformed!.browser.startView).toBeUndefined();
     expect(malformed!.browser.startWithCornerRuler).toBeUndefined();
+    expect(malformed!.browser.browserBackLeaves).toBeUndefined();
     expect(malformed!.browser.startCornerRulerPlace).toBeUndefined();
     expect(malformed!.browser.fileBackupSettings).toBeUndefined();
 
@@ -179,6 +190,7 @@ describe("audit gp21-01: settings file completeness and live UI sync", () => {
     expect(readStartView()).toEqual(CUSTOM_START_VIEW);
     expect(readStartWithCornerRuler()).toBe(true);
     expect(readStartCornerRulerPlace()).toBe("plateCorner");
+    expect(readBrowserBackLeaves()).toBe(false);
     expect(readFileBackupSettings()).toEqual({ snapshotMinutes: 5, reminderDays: 14 });
 
     // Extra keys (e.g. a bogus folder handle) in fileBackupSettings are stripped.

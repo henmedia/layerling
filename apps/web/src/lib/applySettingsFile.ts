@@ -1,5 +1,6 @@
 "use client";
 
+import { writeBrowserBackLeaves } from "@/lib/browserBackGuard";
 import { storeViewHabits } from "@/lib/viewHabits";
 import { setAppTheme } from "@/lib/appTheme";
 import { writeStartCornerRulerPlace, writeStartWithCornerRuler } from "@/lib/cornerRulerStore";
@@ -69,6 +70,7 @@ export function applySettingsFile(file: SettingsFile) {
   if (file.browser.presentationBackground !== undefined) setPresentationBackground(file.browser.presentationBackground);
   if (file.browser.startView !== undefined) writeStartView(file.browser.startView);
   if (typeof file.browser.startWithCornerRuler === "boolean") writeStartWithCornerRuler(file.browser.startWithCornerRuler);
+  if (typeof file.browser.browserBackLeaves === "boolean") writeBrowserBackLeaves(file.browser.browserBackLeaves);
   if (file.browser.startCornerRulerPlace === "origin" || file.browser.startCornerRulerPlace === "plateCorner") {
     writeStartCornerRulerPlace(file.browser.startCornerRulerPlace);
   }

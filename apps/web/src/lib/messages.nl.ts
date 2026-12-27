@@ -7589,6 +7589,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "workspace.startInPerspective": "Editor starten in perspectiefweergave",
   "workspace.startWithCornerRuler": "Nieuwe ontwerpen starten met een winkelhaak",
   "workspace.startWithCornerRulerHint": "Geldt voor elk nieuw ontwerp in deze browser. Bestaande ontwerpen blijven zoals ze zijn.",
+  "workspace.browserBackLeaves": "Terugknop van de browser verlaat het ontwerp",
+  "workspace.browserBackLeavesHint": "Zet dit uit als een kantelend muiswiel of een muisknop je per ongeluk uit het ontwerp gooit. Geldt voor elk ontwerp in deze browser.",
   "workspace.startCornerRulerPlace": "Waar hij komt",
   "workspace.startCornerRulerPlace.origin": "In de oorsprong",
   "workspace.startCornerRulerPlace.plateCorner": "Linkervoorhoek van het printbed, armen zo lang als het bed",

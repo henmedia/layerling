@@ -7745,6 +7745,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.startInPerspective": "פתיחת העורך בתצוגת פרספקטיבה",
   "workspace.startWithCornerRuler": "פתיחת עיצובים חדשים עם זווית נגרים",
   "workspace.startWithCornerRulerHint": "חל על כל עיצוב חדש בדפדפן הזה. עיצובים קיימים נשארים כמו שהם.",
+  "workspace.browserBackLeaves": "כפתור החזרה של הדפדפן יוצא מהעיצוב",
+  "workspace.browserBackLeavesHint": "כבו אם גלגלת עכבר נוטה או כפתור בעכבר מוציאים אתכם מהעיצוב בטעות. חל על כל העיצובים בדפדפן הזה.",
   "workspace.startCornerRulerPlace": "היכן להציב",
   "workspace.startCornerRulerPlace.origin": "בראשית הצירים",
   "workspace.startCornerRulerPlace.plateCorner": "הפינה הקדמית השמאלית של משטח ההדפסה, הזרועות באורך המשטח",

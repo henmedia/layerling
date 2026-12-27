@@ -7570,6 +7570,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "workspace.startInPerspective": "Editörü perspektif görünümde başlat",
   "workspace.startWithCornerRuler": "Yeni tasarımlara bir gönyeyle başla",
   "workspace.startWithCornerRulerHint": "Bu tarayıcıdaki her yeni tasarım için geçerlidir. Mevcut tasarımlar olduğu gibi kalır.",
+  "workspace.browserBackLeaves": "Tarayıcının Geri düğmesi tasarımdan çıkar",
+  "workspace.browserBackLeavesHint": "Eğilebilen bir fare tekerleği veya bir fare düğmesi sizi yanlışlıkla tasarımdan atıyorsa kapatın. Bu tarayıcıdaki tüm tasarımlar için geçerlidir.",
   "workspace.startCornerRulerPlace": "Nereye konur",
   "workspace.startCornerRulerPlace.origin": "Orijine",
   "workspace.startCornerRulerPlace.plateCorner": "Baskı tablasının sol ön köşesine, kollar tabla kadar uzun",

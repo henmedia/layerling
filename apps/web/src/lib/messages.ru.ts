@@ -8057,6 +8057,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.startInPerspective": "Открывать редактор в перспективном виде",
   "workspace.startWithCornerRuler": "Начинать новые проекты с угольником",
   "workspace.startWithCornerRulerHint": "Действует для каждого нового проекта в этом браузере. Уже существующие проекты остаются как есть.",
+  "workspace.browserBackLeaves": "Кнопка «Назад» браузера закрывает проект",
+  "workspace.browserBackLeavesHint": "Отключите, если наклоняемое колесо или кнопка мыши случайно выбрасывает вас из проекта. Действует для всех проектов в этом браузере.",
   "workspace.startCornerRulerPlace": "Где он появляется",
   "workspace.startCornerRulerPlace.origin": "В начале координат",
   "workspace.startCornerRulerPlace.plateCorner": "В левом переднем углу стола, плечи длиной во весь стол",

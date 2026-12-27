@@ -6300,6 +6300,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.startInPerspective": "Zaženi urejevalnik v perspektivnem pogledu",
   "workspace.startWithCornerRuler": "Nove osnutke začni s kotnikom",
   "workspace.startWithCornerRulerHint": "Velja za vsak nov osnutek v tem brskalniku. Obstoječi osnutki ostanejo, kot so.",
+  "workspace.browserBackLeaves": "Gumb Nazaj v brskalniku zapusti osnutek",
+  "workspace.browserBackLeavesHint": "Izklopi, če te nagibni kolešček ali gumb na miški po nesreči vrže iz osnutka. Velja za vse osnutke v tem brskalniku.",
   "workspace.startCornerRulerPlace": "Kam ga postavim",
   "workspace.startCornerRulerPlace.origin": "V izhodišče",
   "workspace.startCornerRulerPlace.plateCorner": "V levi sprednji kot tiskalne plošče, kraka dolga kot plošča",

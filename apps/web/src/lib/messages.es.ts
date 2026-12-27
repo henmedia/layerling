@@ -7669,6 +7669,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "workspace.startInPerspective": "Abrir el editor en vista en perspectiva",
   "workspace.startWithCornerRuler": "Empezar los diseños nuevos con una escuadra",
   "workspace.startWithCornerRulerHint": "Vale para cada diseño nuevo de este navegador. Los diseños que ya existen se quedan como están.",
+  "workspace.browserBackLeaves": "El botón Atrás del navegador sale del diseño",
+  "workspace.browserBackLeavesHint": "Desactívalo si una rueda de ratón basculante o un botón del ratón te saca del diseño sin querer. Vale para todos los diseños de este navegador.",
   "workspace.startCornerRulerPlace": "Dónde va",
   "workspace.startCornerRulerPlace.origin": "En el origen",
   "workspace.startCornerRulerPlace.plateCorner": "Esquina delantera izquierda de la cama, brazos tan largos como la cama",

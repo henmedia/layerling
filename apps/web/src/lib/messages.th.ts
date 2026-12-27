@@ -7570,6 +7570,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "workspace.startInPerspective": "เริ่มตัวแก้ไขในมุมมองเปอร์สเปกทีฟ",
   "workspace.startWithCornerRuler": "เริ่มดีไซน์ใหม่พร้อมฉากวัดมุม",
   "workspace.startWithCornerRulerHint": "ใช้กับทุกดีไซน์ใหม่ในเบราว์เซอร์นี้ ดีไซน์ที่มีอยู่แล้วจะไม่เปลี่ยน",
+  "workspace.browserBackLeaves": "ปุ่มย้อนกลับของเบราว์เซอร์ออกจากแบบงาน",
+  "workspace.browserBackLeavesHint": "ปิดหากล้อเมาส์แบบเอียงได้หรือปุ่มเมาส์ทำให้คุณออกจากแบบงานโดยไม่ตั้งใจ ใช้กับทุกแบบงานในเบราว์เซอร์นี้",
   "workspace.startCornerRulerPlace": "วางไว้ที่ไหน",
   "workspace.startCornerRulerPlace.origin": "ที่จุดกำเนิด",
   "workspace.startCornerRulerPlace.plateCorner": "มุมซ้ายหน้าของแท่นพิมพ์ แขนยาวเท่าแท่นพิมพ์",

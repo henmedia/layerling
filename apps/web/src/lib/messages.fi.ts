@@ -7570,6 +7570,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "workspace.startInPerspective": "Avaa muokkain perspektiivinäkymässä",
   "workspace.startWithCornerRuler": "Aloita uudet suunnitelmat suorakulmalla",
   "workspace.startWithCornerRulerHint": "Koskee jokaista uutta suunnitelmaa tässä selaimessa. Jo olemassa olevat suunnitelmasi pysyvät ennallaan.",
+  "workspace.browserBackLeaves": "Selaimen Takaisin-painike poistuu suunnitelmasta",
+  "workspace.browserBackLeavesHint": "Kytke pois, jos kallistuva hiiren rulla tai hiiren painike heittää sinut vahingossa ulos suunnitelmasta. Koskee kaikkia suunnitelmia tässä selaimessa.",
   "workspace.startCornerRulerPlace": "Sijainti",
   "workspace.startCornerRulerPlace.origin": "Origossa",
   "workspace.startCornerRulerPlace.plateCorner": "Tulostusalustan vasen etukulma, haarat alustan pituiset",

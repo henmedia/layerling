@@ -7340,6 +7340,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "workspace.startInPerspective": "Start editoren i perspektivvisning",
   "workspace.startWithCornerRuler": "Start nye designs med vinkelmåler",
   "workspace.startWithCornerRulerHint": "Gælder hvert nyt design i denne browser. Eksisterende designs forbliver, som de er.",
+  "workspace.browserBackLeaves": "Browserens Tilbage-knap forlader designet",
+  "workspace.browserBackLeavesHint": "Slå det fra, hvis et vippehjul eller en museknap ved et uheld smider dig ud af designet. Gælder alle designs i denne browser.",
   "workspace.startCornerRulerPlace": "Hvor den placeres",
   "workspace.startCornerRulerPlace.origin": "I nulpunktet",
   "workspace.startCornerRulerPlace.plateCorner": "Forreste venstre hjørne af printpladen, arme så lange som pladen",

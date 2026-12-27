@@ -7752,6 +7752,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "workspace.startInPerspective": "Spouštět editor v perspektivním pohledu",
   "workspace.startWithCornerRuler": "Začínat nové návrhy s úhelníkem",
   "workspace.startWithCornerRulerHint": "Platí pro každý nový návrh v tomto prohlížeči. Stávající návrhy zůstanou, jak jsou.",
+  "workspace.browserBackLeaves": "Tlačítko Zpět v prohlížeči opustí návrh",
+  "workspace.browserBackLeavesHint": "Vypněte to, když vás naklápěcí kolečko myši nebo tlačítko myši omylem vyhodí z návrhu. Platí pro všechny návrhy v tomto prohlížeči.",
   "workspace.startCornerRulerPlace": "Kam se umístí",
   "workspace.startCornerRulerPlace.origin": "Do počátku souřadnic",
   "workspace.startCornerRulerPlace.plateCorner": "Levý přední roh tiskové podložky, ramena dlouhá jako podložka",

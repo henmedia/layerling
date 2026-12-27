@@ -7576,6 +7576,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "workspace.startInPerspective": "Abrir o editor na vista em perspectiva",
   "workspace.startWithCornerRuler": "Começar novos projetos com um esquadro",
   "workspace.startWithCornerRulerHint": "Vale para cada projeto novo deste navegador. Os projetos que já existem ficam como estão.",
+  "workspace.browserBackLeaves": "O botão Voltar do navegador sai do projeto",
+  "workspace.browserBackLeavesHint": "Desative se uma roda de mouse inclinável ou um botão do mouse tira você do projeto sem querer. Vale para todos os projetos neste navegador.",
   "workspace.startCornerRulerPlace": "Onde fica",
   "workspace.startCornerRulerPlace.origin": "Na origem",
   "workspace.startCornerRulerPlace.plateCorner": "Canto frontal esquerdo da mesa, braços tão longos quanto a mesa",

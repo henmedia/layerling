@@ -7760,6 +7760,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.startInPerspective": "Pornește editorul în vedere în perspectivă",
   "workspace.startWithCornerRuler": "Pornește proiectele noi cu un echer",
   "workspace.startWithCornerRulerHint": "Se aplică fiecărui proiect nou din acest browser. Proiectele pe care le ai deja rămân neschimbate.",
+  "workspace.browserBackLeaves": "Butonul Înapoi al browserului părăsește proiectul",
+  "workspace.browserBackLeavesHint": "Dezactivează-l dacă o rotiță de mouse care se înclină sau un buton al mouse-ului te scoate din proiect din greșeală. Se aplică tuturor proiectelor din acest browser.",
   "workspace.startCornerRulerPlace": "Unde se așază",
   "workspace.startCornerRulerPlace.origin": "La origine",
   "workspace.startCornerRulerPlace.plateCorner": "Colțul din față stânga al platformei de printare, cu brațe cât platforma",

@@ -7578,6 +7578,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "workspace.startInPerspective": "編輯器以透視視圖啟動",
   "workspace.startWithCornerRuler": "新設計自帶角尺",
   "workspace.startWithCornerRulerHint": "適用於此瀏覽器中的每個新設計。既有的設計保持不變。",
+  "workspace.browserBackLeaves": "瀏覽器上一頁按鈕會離開設計",
+  "workspace.browserBackLeavesHint": "如果可傾斜滾輪或滑鼠按鍵讓你不小心離開設計，請關閉。適用於此瀏覽器中的所有設計。",
   "workspace.startCornerRulerPlace": "放置位置",
   "workspace.startCornerRulerPlace.origin": "原點",
   "workspace.startCornerRulerPlace.plateCorner": "列印平台左前角，尺臂與平台一樣長",

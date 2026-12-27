@@ -7589,6 +7589,8 @@ export const MESSAGES_EN = {
   "workspace.startInPerspective": "Start editor in perspective view",
   "workspace.startWithCornerRuler": "Start new designs with a framing square",
   "workspace.startWithCornerRulerHint": "Applies to every new design in this browser. Designs you already have stay as they are.",
+  "workspace.browserBackLeaves": "Browser Back button leaves the design",
+  "workspace.browserBackLeavesHint": "Turn it off if a tilting mouse wheel or a mouse button throws you out of the design by accident. Applies to every design in this browser.",
   "workspace.startCornerRulerPlace": "Where it goes",
   "workspace.startCornerRulerPlace.origin": "At the origin",
   "workspace.startCornerRulerPlace.plateCorner": "Front left corner of the build plate, arms as long as the plate",

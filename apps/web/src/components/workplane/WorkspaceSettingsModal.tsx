@@ -1,5 +1,6 @@
 "use client";
 
+import { BROWSER_BACK_EVENT, BROWSER_BACK_LEAVES_STORAGE_KEY, readBrowserBackLeaves, writeBrowserBackLeaves } from "@/lib/browserBackGuard";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { RibbonButtonsSetting } from "@/components/workplane/RibbonButtonsSetting";
 import { ViewBarButtonsSetting } from "@/components/workplane/ViewBarButtonsSetting";
@@ -911,25 +912,30 @@ export function WorkspaceSettingsModal({
   const [activeSection, setActiveSection] = useState<WorkspaceSettingsSection>("appearance");
   // A setting of this browser, not of the design: read when the window opens (#1386) and synced on settings import.
   const [startWithCornerRuler, setStartWithCornerRuler] = useState(readStartWithCornerRuler);
+  const [browserBackLeaves, setBrowserBackLeaves] = useState(readBrowserBackLeaves);
   const [startCornerRulerPlace, setStartCornerRulerPlace] = useState(readStartCornerRulerPlace);
   useEffect(() => {
     const sync = () => {
       setStartWithCornerRuler(readStartWithCornerRuler());
       setStartCornerRulerPlace(readStartCornerRulerPlace());
+      setBrowserBackLeaves(readBrowserBackLeaves());
     };
     const onStorage = (event: StorageEvent) => {
       if (
         event.key === null
         || event.key === START_WITH_CORNER_RULER_STORAGE_KEY
         || event.key === START_CORNER_RULER_PLACE_STORAGE_KEY
+        || event.key === BROWSER_BACK_LEAVES_STORAGE_KEY
       ) {
         sync();
       }
     };
     window.addEventListener(START_CORNER_RULER_EVENT, sync);
+    window.addEventListener(BROWSER_BACK_EVENT, sync);
     window.addEventListener("storage", onStorage);
     return () => {
       window.removeEventListener(START_CORNER_RULER_EVENT, sync);
+      window.removeEventListener(BROWSER_BACK_EVENT, sync);
       window.removeEventListener("storage", onStorage);
     };
   }, []);
@@ -2036,6 +2042,15 @@ export function WorkspaceSettingsModal({
                     unitLabel="°"
                     perUnit={1}
                     onChange={(wheelTurnStep) => patchWorkspace({ wheelTurnStep })}
+                  />
+                  <WorkspaceToggle
+                    label={t("workspace.browserBackLeaves")}
+                    description={t("workspace.browserBackLeavesHint")}
+                    checked={browserBackLeaves}
+                    onChange={(on) => {
+                      setBrowserBackLeaves(on);
+                      writeBrowserBackLeaves(on);
+                    }}
                   />
                   <WorkspaceToggle
                     label={t("workspace.startWithCornerRuler")}

@@ -7588,6 +7588,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "workspace.startInPerspective": "Editor in perspektivischer Ansicht starten",
   "workspace.startWithCornerRuler": "Neue Entwürfe mit Winkellineal beginnen",
   "workspace.startWithCornerRulerHint": "Gilt für jeden neuen Entwurf in diesem Browser. Vorhandene Entwürfe bleiben, wie sie sind.",
+  "workspace.browserBackLeaves": "Zurück-Taste des Browsers verlässt den Entwurf",
+  "workspace.browserBackLeavesHint": "Schalte das aus, wenn dich ein Kipp-Mausrad oder eine Maustaste versehentlich aus dem Entwurf wirft. Gilt für alle Entwürfe in diesem Browser.",
   "workspace.startCornerRulerPlace": "Wohin es kommt",
   "workspace.startCornerRulerPlace.origin": "In den Nullpunkt",
   "workspace.startCornerRulerPlace.plateCorner": "Linke vordere Ecke der Druckplatte, Arme so lang wie die Platte",

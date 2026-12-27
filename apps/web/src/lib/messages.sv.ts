@@ -7661,6 +7661,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "workspace.startInPerspective": "Starta redigeraren i perspektivvy",
   "workspace.startWithCornerRuler": "Starta nya designer med en vinkelhake",
   "workspace.startWithCornerRulerHint": "Gäller för varje ny design i den här webbläsaren. Designer du redan har förblir som de är.",
+  "workspace.browserBackLeaves": "Webbläsarens Bakåt-knapp lämnar designen",
+  "workspace.browserBackLeavesHint": "Stäng av det om ett vippande scrollhjul eller en musknapp av misstag kastar ut dig ur designen. Gäller alla designer i den här webbläsaren.",
   "workspace.startCornerRulerPlace": "Var den hamnar",
   "workspace.startCornerRulerPlace.origin": "I origo",
   "workspace.startCornerRulerPlace.plateCorner": "Främre vänstra hörnet av byggplattan, armar lika långa som plattan",
