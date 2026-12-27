@@ -34,6 +34,7 @@ import { normalizeViewCubePosition, VIEW_CUBE_POSITION_STORAGE_KEY, type ViewCub
 import { normalizeWorkspaceProfiles, readWorkspaceProfiles, type WorkspaceProfile } from "@/lib/workspaceProfiles";
 import { APP_THEME_STORAGE_KEY } from "@/lib/appTheme";
 import { CONFIRM_TAB_CLOSE_STORAGE_KEY, normalizeConfirmTabClose } from "@/lib/confirmTabClose";
+import { normalizePresentationBackground, PRESENTATION_BACKGROUND_STORAGE_KEY } from "@/lib/presentationBackground";
 import { DEFAULT_SNAP_GRID, normalizeSnapGrid, normalizeWorkspaceSettings } from "@/lib/workplaneSettings";
 import type { GridSize, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -81,6 +82,8 @@ export type BrowserSettings = {
   viewBars?: { viewBar: boolean; measureBar: boolean };
   /** "Ask before closing the tab" of this browser (Discussion #2450); only when it chose, read only from a file that has it. */
   confirmTabClose?: boolean;
+  /** The presentation's own background (Discussion #3092), "" for the editor's; always written, read only from a file that has it. */
+  presentationBackground?: string;
   /** The named workspace profiles (#850); read only from a file that has them. */
   workspaceProfiles?: WorkspaceProfile[];
   /** Distance dimensions while moving a shape; always written, read only from a file that has it. */
@@ -217,6 +220,7 @@ export function readBrowserSettings(storage: Pick<Storage, "getItem"> | null): B
     startCornerRulerPlace: readText(storage, START_CORNER_RULER_PLACE_STORAGE_KEY) === "plateCorner" ? "plateCorner" : "origin",
     fileBackupSettings,
     surfaceTextureDefault: readStoredSurfaceTextureDefault(storage),
+    presentationBackground: normalizePresentationBackground(readText(storage, PRESENTATION_BACKGROUND_STORAGE_KEY)) ?? "",
     ...(workspaceProfiles.length ? { workspaceProfiles } : {}),
     ...(confirmTabClose === null ? {} : { confirmTabClose }),
   };
@@ -273,6 +277,7 @@ export function parseSettingsFile(text: string): SettingsFile | null {
   const surfaceTextureDefault = browser.surfaceTextureDefault === null
     ? null
     : sanitizeStoredSurfaceTextureDefault(browser.surfaceTextureDefault);
+  const presentationBackground = normalizePresentationBackground(browser.presentationBackground);
   const hasValidSurfaceTextureDefault = browser.surfaceTextureDefault === null || surfaceTextureDefault !== null;
   return {
     format: SETTINGS_FILE_FORMAT,
@@ -301,6 +306,7 @@ export function parseSettingsFile(text: string): SettingsFile | null {
       ...(typeof browser.originDimensionsEnabled === "boolean" ? { originDimensionsEnabled: browser.originDimensionsEnabled } : {}),
       ...(typeof browser.startInPerspective === "boolean" ? { startInPerspective: browser.startInPerspective } : {}),
       ...(hasValidStartView ? { startView } : {}),
+      ...(presentationBackground === null ? {} : { presentationBackground }),
       ...(typeof browser.startWithCornerRuler === "boolean" ? { startWithCornerRuler: browser.startWithCornerRuler } : {}),
       ...(browser.startCornerRulerPlace === "origin" || browser.startCornerRulerPlace === "plateCorner"
         ? { startCornerRulerPlace: browser.startCornerRulerPlace }

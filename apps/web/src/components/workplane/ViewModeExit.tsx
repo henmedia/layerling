@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, Film, ImagePlay, Minimize2, RefreshCw, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { PresentationBackground } from "@/components/workplane/PresentationBackground";
 import { t } from "@/lib/i18n";
 import { comboLabel } from "@/lib/keyNames";
 import { moveMenuFocus } from "@/lib/menuKeys";
@@ -22,10 +23,19 @@ function TurnPercent() {
  * The way back from the preview and the presentation (Discussion #2858), for a tablet without keys as well: a small
  * button in the top right corner. In the presentation it fades while the pointer rests and comes back when it moves.
  * A sketch is flat and has no turntable (Discussion #2954): without `onTurntable` its button stays away, and so does
- * "Save", which makes a video or a GIF of one turn (Discussion #3031). All it has to say stands here as well: the
+ * "Save", which makes a video or a GIF of one turn (Discussion #3031), and "Background" (Discussion #3092), as a sketch
+ * lies on a sheet with a colour of its own. All it has to say stands here as well: the
  * presentation hides the editor's own messages.
  */
-export function ViewModeExit({ mode, onLeave, turntable, onTurntable, saving }: { mode: ViewMode; onLeave: () => void; turntable: boolean; onTurntable?: () => void; saving?: TurnSaving }) {
+export function ViewModeExit({ mode, onLeave, turntable, onTurntable, saving, backgroundOpen = false, onBackgroundOpenChange }: {
+  mode: ViewMode;
+  onLeave: () => void;
+  turntable: boolean;
+  onTurntable?: () => void;
+  saving?: TurnSaving;
+  backgroundOpen?: boolean;
+  onBackgroundOpenChange?: (open: boolean) => void;
+}) {
   const [resting, setResting] = useState(false);
 
   useEffect(() => {
@@ -68,7 +78,12 @@ export function ViewModeExit({ mode, onLeave, turntable, onTurntable, saving }: 
   const running = state.phase === "running";
   // What went wrong stands under the button until it goes by itself.
   const save = (format: TurnFormat) => void saving?.save(format).catch(() => undefined);
-  const awake = Boolean(canSave && (menuOpen || state.phase !== "idle"));
+  // One window at a time: by the keys there is no press beside the open one that would close it.
+  const openBackground = useCallback((open: boolean) => {
+    if (open) setMenuOpen?.(false);
+    onBackgroundOpenChange?.(open);
+  }, [onBackgroundOpenChange, setMenuOpen]);
+  const awake = Boolean(canSave && (menuOpen || state.phase !== "idle")) || backgroundOpen;
   const keys = comboLabel(mode === "presentation" ? PRESENTATION_SHORTCUT : PREVIEW_SHORTCUT);
   const label = mode === "presentation" ? t("viewMode.leavePresentation") : t("viewMode.leavePreview");
   return (
@@ -85,6 +100,7 @@ export function ViewModeExit({ mode, onLeave, turntable, onTurntable, saving }: 
           <span>{t("viewMode.turntable")}</span>
         </button>
       ) : null}
+      {mode === "presentation" && onTurntable && onBackgroundOpenChange ? <PresentationBackground open={backgroundOpen} onOpenChange={openBackground} /> : null}
       {canSave ? (
         <div className="view-mode-save" ref={menuRef}>
           {running ? (
@@ -93,7 +109,10 @@ export function ViewModeExit({ mode, onLeave, turntable, onTurntable, saving }: 
               <TurnPercent />
             </button>
           ) : (
-            <button type="button" aria-haspopup="menu" aria-expanded={menuOpen} title={t("viewMode.saveHint")} onClick={() => saving.setMenuOpen(!menuOpen)}>
+            <button type="button" aria-haspopup="menu" aria-expanded={menuOpen} title={t("viewMode.saveHint")} onClick={() => {
+              onBackgroundOpenChange?.(false);
+              saving.setMenuOpen(!menuOpen);
+            }}>
               <Download size={16} strokeWidth={2.2} aria-hidden="true" />
               <span>{t("viewMode.save")}</span>
             </button>

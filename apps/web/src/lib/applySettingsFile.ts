@@ -23,6 +23,7 @@ import { buildSettingsFile, readBrowserSettings, type SettingsFile } from "@/lib
 import { setShapeColors } from "@/lib/shapeColors";
 import { writeStoredSurfaceTextureDefault } from "@/lib/surfaceTextureDefaultStorage";
 import { setConfirmTabClose } from "@/lib/confirmTabClose";
+import { setPresentationBackground } from "@/lib/presentationBackground";
 import { setToolbarSize } from "@/lib/toolbarSize";
 import { setViewCubePosition } from "@/lib/viewCubePosition";
 import { writeViewBars } from "@/lib/viewBars";
@@ -65,6 +66,7 @@ export function applySettingsFile(file: SettingsFile) {
   if (typeof file.browser.startInPerspective === "boolean") {
     writeEditorViewPreference(START_IN_PERSPECTIVE_STORAGE_KEY, file.browser.startInPerspective);
   }
+  if (file.browser.presentationBackground !== undefined) setPresentationBackground(file.browser.presentationBackground);
   if (file.browser.startView !== undefined) writeStartView(file.browser.startView);
   if (typeof file.browser.startWithCornerRuler === "boolean") writeStartWithCornerRuler(file.browser.startWithCornerRuler);
   if (file.browser.startCornerRulerPlace === "origin" || file.browser.startCornerRulerPlace === "plateCorner") {

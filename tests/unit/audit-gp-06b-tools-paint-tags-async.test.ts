@@ -13,10 +13,10 @@ function sliceBetween(startMarker: string, endMarker: string) {
 }
 
 describe("Group C editor tools: paint, intersect, cookieCutter, shellPocket, tags, reference image, async creators", () => {
-  it("addPaintStroke checks projectId, active paintTool sourceId, and source fingerprint after awaiting Manifold", () => {
+  it("addPaintStroke checks projectId, active paintTool sourceIds, and source fingerprint after awaiting Manifold", () => {
     const block = sliceBetween("const addPaintStroke = useCallback", "const paintAtPick = useCallback");
-    expect(block).toContain("projectInfoRef.current.projectId !== sourceProjectId || paintToolRef.current?.sourceId !== tool.sourceId");
-    expect(block).toContain("projectShapesFingerprint([source]) !== sourceFingerprint");
+    expect(block).toContain("projectInfoRef.current.projectId === sourceProjectId && paintToolRef.current?.sourceIds === tool.sourceIds");
+    expect(block).toContain("projectShapesFingerprint(sources) !== sourceFingerprint");
   });
 
   it("intersectSelected checks locked and hidden on previewed operands rather than selectedShapes", () => {

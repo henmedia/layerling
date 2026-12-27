@@ -178,7 +178,8 @@ import { pasteWorkplaneAt, useViewportDoubleClick, viewCentreAt } from "@/compon
 import { aimPickRay, firstShapeHit, intersectShapeLayer, liftedDragWorkplane, moveSnapWalls, paintLassoInView, pickImagePoint, pickLayFlatFace, pickMateFace, pickPaintFace, pickFaceCentre, pickRotationPivot, pickShapeAt, pointerRayFor, pressedSpotOf, shapesUnderPointer, rayPointOnRotationPlane, RENDER_LAYER_SHAPES, splitAxisParameter, splitPlanePointUnder, usePickOnlyPointer, WALL_RAYS_ACROSS, WALL_RAYS_UP, wallRaySkip, wallSnapForSelection, worldTrianglePositions, type LayFlatPick, type PickOnlySelection } from "@/components/workplane/viewportPicking";
 import { RENDER_LAYER_HELPERS, setObjectRenderLayer, activeClippingPlanes, hasActiveClipping, pointCutAway, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreen, projectToScreenInFront, viewScreenSize, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, syncUnselectedPivotsOverlay, UnselectedPivotsOverlay, type UnselectedPivotsOverlayState, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, measuredRulerMatch, measuredShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, trimSharedShapeMaterialCache, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, partColorsDrawn, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setHoleColor, setFlushFaces, syncFlushHatchOverlay, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, turnCentreForFrame, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, setShapeColorPreview, syncSectionCapColorPreview, withColorPreviewSuspended, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById } from "./workplane/viewportShapeObjects";
-import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, updateSplitPlaneArrowScale, type SplitConnectorMarks, disposeOrbitControls, disposeViewportScene } from "./workplane/viewportScene";
+import { getPresentationBackground, subscribeToPresentationBackground } from "@/lib/presentationBackground";
+import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, setOwnBackground, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, updateSplitPlaneArrowScale, type SplitConnectorMarks, disposeOrbitControls, disposeViewportScene } from "./workplane/viewportScene";
 import { pointInsideOutline } from "@/lib/screenHull";
 import { editorEditKeysHeld, editorKeysHeld, isNonTextControl, isTypingTarget, spaceMouseHeld } from "@/lib/editorKeyTargets";
 import { liftHandleOffset, screenAngle, framePoint, selectionFrameCorners, workplaneFootprintY, syncTransformOverlay, syncAlignOverlay, syncMirrorOverlay, syncLayFlatHover, computePinnedSizeOverlay, transformOverlayForDetail, type PinnedSizeOverlayState } from "./workplane/viewportTransformOverlays";
@@ -533,7 +534,7 @@ type WorkplaneViewportProps = {
    * when `pressure`), in `color` (null for the eraser); in magnet mode clicks lay a lasso along the body's edges. A lasso's
    * outline is smoothed by `smooth` (0 to 100) before it is laid.
    */
-  paintPick?: { shapeId: string; mode: PaintToolMode; color?: string | null; diameter?: number; pressure?: boolean; smooth?: number; band?: number } | null;
+  paintPick?: { shapeIds: readonly string[]; mode: PaintToolMode; color?: string | null; diameter?: number; pressure?: boolean; smooth?: number; band?: number } | null;
   onPaintPick?: (pick: LayFlatPick | null) => void;
   /** A brush line drawn for the paint tool: the points it took over the body, in the world. */
   onPaintBrush?: (samples: PaintBrushSample[]) => void;
@@ -2513,6 +2514,13 @@ function protractorHint(kind: ProtractorKind) {
 }
 
 /** How wide a brush line is in the view, in pixels, where it lies at `point`: its width there in mm, as many pixels as the view shows it. */
+/** Whether the bodies `ids` in `list` are the very ones in `taken`: none changed, gone or new. */
+function samePaintedShapes(list: readonly WorkplaneShape[], ids: readonly string[], taken: ReadonlySet<WorkplaneShape>) {
+  const wanted = new Set(ids);
+  const now = list.filter((shape) => wanted.has(shape.id));
+  return now.length === taken.size && now.every((shape) => taken.has(shape));
+}
+
 function brushWidthInView(state: ThreeState, point: THREE.Vector3Like, paint: { diameter?: number; pressure?: boolean }, pressure: number | null) {
   const diameter = paint.pressure !== false && pressure !== null ? pressureDiameter(paint.diameter ?? 1, pressure) : paint.diameter ?? 1;
   const rect = state.renderer.domElement.getBoundingClientRect();
@@ -3444,9 +3452,19 @@ export function WorkplaneViewport({
     if (!state) return;
     const cursor = paintCursorRef.current;
     const band = paintBandRef.current;
-    const bandPick = at && paint?.mode === "height" ? pickPaintFace(state, paint.shapeId, at.x, at.y) : null;
-    const body = bandPick && paint ? findShapeObject(state, paint.shapeId) : null;
-    if (bandPick && body && paint) {
+    const bandPick = at && paint?.mode === "height" ? pickPaintFace(state, paint.shapeIds, at.x, at.y) : null;
+    const box = new THREE.Box3();
+    if (bandPick && paint) {
+      // Round all the bodies the band would meet at that height.
+      const half = (paint.band ?? 1) / 2;
+      for (const id of paint.shapeIds) {
+        const body = findShapeObject(state, id);
+        if (!body) continue;
+        const reach = new THREE.Box3().setFromObject(body);
+        if (reach.min.y <= bandPick.point.y + half && reach.max.y >= bandPick.point.y - half) box.union(reach);
+      }
+    }
+    if (bandPick && paint && !box.isEmpty()) {
       let ring = band;
       if (!ring) {
         ring = new THREE.Mesh(
@@ -3459,7 +3477,6 @@ export function WorkplaneViewport({
         paintBandRef.current = ring;
       }
       if (ring.parent !== state.scene) state.scene.add(ring);
-      const box = new THREE.Box3().setFromObject(body);
       const centre = box.getCenter(new THREE.Vector3());
       const size = box.getSize(new THREE.Vector3());
       ring.position.set(centre.x, bandPick.point.y, centre.z);
@@ -3471,7 +3488,7 @@ export function WorkplaneViewport({
       band.visible = false;
       state.needsRender = true;
     }
-    const pick = at && paint && (paint.mode === "brush" || paint.mode === "circle") ? pickPaintFace(state, paint.shapeId, at.x, at.y) : null;
+    const pick = at && paint && (paint.mode === "brush" || paint.mode === "circle") ? pickPaintFace(state, paint.shapeIds, at.x, at.y) : null;
     if (!pick || !paint) {
       if (cursor?.visible) {
         cursor.visible = false;
@@ -3501,7 +3518,7 @@ export function WorkplaneViewport({
   // A new size, colour or mode shows on the ball at once; another tool or none takes it away.
   useEffect(() => {
     placePaintCursor(paintCursorAtRef.current);
-  }, [paintPick?.band, paintPick?.color, paintPick?.diameter, paintPick?.mode, paintPick?.shapeId, placePaintCursor]);
+  }, [paintPick?.band, paintPick?.color, paintPick?.diameter, paintPick?.mode, paintPick?.shapeIds, placePaintCursor]);
   useEffect(() => () => {
     for (const ref of [paintCursorRef, paintBandRef] as const) {
       const mesh = ref.current;
@@ -3554,7 +3571,7 @@ export function WorkplaneViewport({
   // The view and the body the lasso's picture was taken of. Its clicks are pixels of that picture: once the camera
   // moved (view cube, keys, scroll bars, resize) or the body changed (undo, clear paint), they would land on another
   // place of the model, so the lasso is thrown away instead (Antigravity round 32).
-  const paintMagnetViewRef = useRef<{ camera: THREE.Camera; world: THREE.Matrix4; projection: THREE.Matrix4; width: number; height: number; shape: WorkplaneShape | undefined } | null>(null);
+  const paintMagnetViewRef = useRef<{ camera: THREE.Camera; world: THREE.Matrix4; projection: THREE.Matrix4; width: number; height: number; shapes: ReadonlySet<WorkplaneShape> } | null>(null);
   const [paintMagnetDraw, setPaintMagnetDraw] = useState<{ laid: string; ahead: string; anchors: Array<{ x: number; y: number }> } | null>(null);
   const showPaintMagnet = useCallback((draft: PaintMagnetDraft | null, pointer?: { x: number; y: number } | null) => {
     if (!draft || !draft.anchors.length) {
@@ -3578,7 +3595,7 @@ export function WorkplaneViewport({
       || !camera.projectionMatrix.equals(taken.projection)
       || Math.abs(rect.width - taken.width) > 0.5
       || Math.abs(rect.height - taken.height) > 0.5
-      || list.find((shape) => shape.id === paintPickRef.current?.shapeId) !== taken.shape;
+      || !samePaintedShapes(list, paintPickRef.current?.shapeIds ?? [], taken.shapes);
   }, []);
   const endPaintMagnet = useCallback((close: boolean) => {
     const draft = paintMagnetRef.current;
@@ -3591,7 +3608,7 @@ export function WorkplaneViewport({
     if (!close || !draft || !state || stale) return;
     const outline = closeMagnet(draft, paintPickRef.current?.smooth ?? 0);
     const drawn = outline ? paintLassoInView(state, outline) : null;
-    if (drawn) onPaintLassoRef.current?.(drawn.view, drawn.outline);
+    if (drawn) onPaintLassoRef.current?.({ ...drawn.view, cutAway: hasActiveClipping(state) }, drawn.outline);
   }, [paintMagnetStale]);
   const surfaceRegionDrawingRef = useRef(surfaceRegionDrawing);
   surfaceRegionDrawingRef.current = surfaceRegionDrawing;
@@ -3633,7 +3650,7 @@ export function WorkplaneViewport({
       // endPaintMagnet asks again with shapesRef; nothing is closed here, so only the clean-up counts.
       endPaintMagnet(false);
     }
-  }, [endPaintMagnet, paintMagnetStale, paintPick?.shapeId, shapes]);
+  }, [endPaintMagnet, paintMagnetStale, paintPick?.shapeIds, shapes]);
   // The magnetic lasso's keys, ahead of the editor's: Enter closes it, Backspace takes the last click back, Escape throws it away.
   const magnetDrafting = paintMagnetDraw !== null;
   useEffect(() => {
@@ -4781,6 +4798,19 @@ export function WorkplaneViewport({
     }
   }, [detail.referencePoints, noteMode, notes, notesVisible, presentationMode]);
 
+  // The presentation's own background (Discussion #3092), straight from its store: a drag in the colour field draws the
+  // view again and nothing else. The editor's comes back with the editor.
+  useEffect(() => {
+    if (!presentationMode) return;
+    const show = () => setOwnBackground(threeRef.current, getPresentationBackground());
+    show();
+    const stop = subscribeToPresentationBackground(show);
+    return () => {
+      stop();
+      setOwnBackground(threeRef.current, "");
+    };
+  }, [presentationMode]);
+
   // Leaving the presentation puts the view and zoom back as they were found, whether the turntable or a hand moved it (#2974).
   useEffect(() => {
     const state = threeRef.current;
@@ -5176,6 +5206,7 @@ export function WorkplaneViewport({
 
     const state = createThreeScene(host);
     state.palette = themePaletteRef.current;
+    state.ownBackground = presentationModeRef.current ? getPresentationBackground() : "";
     state.rotationArrowsOnPlate = workspaceRef.current.rotationArrowsOnPlate;
     threeRef.current = state;
     rebuildWorkplane(state, workspaceAtDetail(workspaceRef.current, detailRef.current), resolvedThemeRef.current, drawnWorkplane(), projectNameRef.current, (index) => plateLabel(workspaceRef.current, index));
@@ -5221,6 +5252,7 @@ export function WorkplaneViewport({
         sceneSpan: state.sceneSpan,
       };
       let framed = false;
+      const ownBackground = state.ownBackground ?? "";
       let showViewAgain: (() => void) | null = null;
       // Whatever fails while the graphics card is in trouble, the view goes back to how it was. Nothing is waited for in
       // here: the view is put back before the browser draws again.
@@ -5231,6 +5263,8 @@ export function WorkplaneViewport({
             state.flushHatchLayer.visible = false;
             leftOut.push(state.flushHatchLayer);
           }
+          // The card in the overview keeps the editor's background, whatever the presentation shows (Discussion #3092).
+          setOwnBackground(state, "");
           showViewAgain = showWholeDesign(state);
           if (only) {
             state.shapeRecords.forEach((record, id) => {
@@ -5255,6 +5289,7 @@ export function WorkplaneViewport({
         } finally {
           leftOut.forEach((object) => { object.visible = true; });
           if (leftOut.length) state.needsRender = true;
+          setOwnBackground(state, ownBackground);
           try {
             showViewAgain?.();
           } finally {
@@ -10229,7 +10264,7 @@ export function WorkplaneViewport({
         if (paint.mode === "brush" || paint.mode === "circle") {
           // Pressed on the body, the line is drawn while the button is held; beside it, the view turns as ever. A circle
           // clicked lays one round patch; dragged, it paints a line as wide as itself, as the brush does.
-          const pick = pickPaintFace(state, paint.shapeId, event.clientX, event.clientY);
+          const pick = pickPaintFace(state, paint.shapeIds, event.clientX, event.clientY);
           if (!pick) {
             const missed = () => {
               if (paint.mode === "circle") onPaintPickRef.current?.(null);
@@ -10242,7 +10277,7 @@ export function WorkplaneViewport({
           dragButtonBitsRef.current.set(event.pointerId, dragButtonBit(event));
           paintBrushRef.current = {
             pointerId: event.pointerId,
-            samples: [{ point: pick.point, normal: pick.normal, pressure }],
+            samples: [{ point: pick.point, normal: pick.normal, pressure, shapeId: pick.shapeId }],
             marks: [{ x: event.clientX - rect.left, y: event.clientY - rect.top, width: brushWidthInView(state, pick.point, paint, pressure) }],
             ...(paint.mode === "circle" ? { press: pick } : {}),
           };
@@ -10272,7 +10307,7 @@ export function WorkplaneViewport({
           }
           if (secondPress) return;
           if (!draft) {
-            const picture = paintMagnetPicture(state, paint.shapeId);
+            const picture = paintMagnetPicture(state, paint.shapeIds);
             if (!picture) return;
             draft = { picture, anchors: [], segments: [] };
             state.camera.updateMatrixWorld();
@@ -10282,7 +10317,7 @@ export function WorkplaneViewport({
               projection: state.camera.projectionMatrix.clone(),
               width: rect.width,
               height: rect.height,
-              shape: shapesRef.current.find((shape) => shape.id === paint.shapeId),
+              shapes: new Set(shapesRef.current.filter((shape) => paint.shapeIds.includes(shape.id))),
             };
             state.controls.enabled = false;
           }
@@ -10301,7 +10336,7 @@ export function WorkplaneViewport({
           onInteractionActiveChange?.(true);
           return;
         }
-        const pick = pickPaintFace(state, paint.shapeId, event.clientX, event.clientY);
+        const pick = pickPaintFace(state, paint.shapeIds, event.clientX, event.clientY);
         if (!pick && turnInTool(() => onPaintPickRef.current?.(null))) return;
         onPaintPickRef.current?.(pick);
         return;
@@ -10953,10 +10988,10 @@ export function WorkplaneViewport({
           const y = entry.clientY - rect.top;
           const last = brush.marks[brush.marks.length - 1];
           if (last && Math.hypot(x - last.x, y - last.y) < 2) continue;
-          const pick = pickPaintFace(state, paint.shapeId, entry.clientX, entry.clientY);
+          const pick = pickPaintFace(state, paint.shapeIds, entry.clientX, entry.clientY);
           if (!pick) continue;
           const pressure = entry.pointerType === "pen" ? entry.pressure : null;
-          brush.samples.push({ point: pick.point, normal: pick.normal, pressure });
+          brush.samples.push({ point: pick.point, normal: pick.normal, pressure, shapeId: pick.shapeId });
           brush.marks.push({ x, y, width: brushWidthInView(state, pick.point, paint, pressure) });
           added = true;
         }
@@ -11500,7 +11535,7 @@ export function WorkplaneViewport({
             const smooth = !lasso.region ? paintPickRef.current?.smooth ?? 0 : 0;
             const drawn = paintLassoInView(state, smooth ? smoothOutline(lasso.points, smooth, true) : lasso.points);
             if (drawn && lasso.region) onSurfaceRegionLassoRef.current?.(lasso.region, drawn.view, drawn.outline);
-            else if (drawn) onPaintLassoRef.current?.(drawn.view, drawn.outline);
+            else if (drawn) onPaintLassoRef.current?.({ ...drawn.view, cutAway: hasActiveClipping(state) }, drawn.outline);
           }
         }
         onInteractionActiveChange?.(false);
