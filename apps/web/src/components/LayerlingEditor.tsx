@@ -4279,6 +4279,7 @@ export function LayerlingEditor({
   const paintSettingsRef = useRef<PaintToolSettings>(DEFAULT_PAINT_TOOL);
   // Whether a colour was chosen in the panel this session: then a new body starts with it.
   const paintColorChosenRef = useRef(false);
+  const picturePaintSeqRef = useRef(0);
   // "Support rib" (Discussion #1385): the lower face of a tilted part, then a thin rib under it with bridges on the layers.
   const [supportRibTool, setSupportRibTool] = useState<{
     sourceId: string;
@@ -11060,7 +11061,7 @@ export function LayerlingEditor({
       setNotice(t("status.historyViewEmpty"));
       return false;
     }
-    runsAtHistoryRef.current = new Map([deleteFaceRunRef, iconTagCreateRunRef, qrCodeCreateRunRef, toolInsertCreateRunRef, faceToolApplyRunRef, supportRibApplyRunRef, threadInsertRunRef, cableApplyRunRef, lidApplyRunRef, moldApplyRunRef, flexiApplyRunRef, shellRunRef, cutOutRunRef, punchRunRef, cookieCutterRunRef, adapterRunRef, holePatternApplyRunRef, stencilBridgeApplyRunRef].map((ref) => [ref, ref.current]));
+    runsAtHistoryRef.current = new Map([deleteFaceRunRef, iconTagCreateRunRef, qrCodeCreateRunRef, toolInsertCreateRunRef, faceToolApplyRunRef, supportRibApplyRunRef, threadInsertRunRef, cableApplyRunRef, lidApplyRunRef, moldApplyRunRef, flexiApplyRunRef, shellRunRef, cutOutRunRef, punchRunRef, cookieCutterRunRef, adapterRunRef, holePatternApplyRunRef, stencilBridgeApplyRunRef, picturePaintSeqRef].map((ref) => [ref, ref.current]));
     const stoppedRuns = historyStoppedRunsRef.current.projectId === projectInfoRef.current.projectId
       ? historyStoppedRunsRef.current.runs
       : new Map<{ current: number }, Set<number>>();
@@ -11121,6 +11122,7 @@ export function LayerlingEditor({
     setAdapterTool(null);
     stencilBridgeApplyRunRef.current += 1;
     setStencilBridgeTool(null);
+    picturePaintSeqRef.current += 1;
     setPaintTool(null);
     // Delete faces, a split and the edge tool stood over the state shown as well; the toolbar's History button waits
     // for them, but the MCP bridge and the trimmed-history notice open the view directly (Antigravity round 36).
@@ -18248,6 +18250,7 @@ export function LayerlingEditor({
 
   // A stroke laid onto many bodies gives the page room between them; the next one waits for it, or it would be laid on them as they were.
   const paintRunRef = useRef<Promise<void>>(Promise.resolve());
+  const paintStrokeResetRef = useRef(0);
 
   /**
    * A stroke onto the painted bodies `ids`, as one step of the history: `strokesOf` makes it for each of them. A body on
@@ -18261,9 +18264,13 @@ export function LayerlingEditor({
     const before = bodies().filter((shape) => !shape.hidden);
     if (!before.length) return;
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
+    const sourceReset = paintStrokeResetRef.current;
     const sourceFingerprint = projectShapesFingerprint(before);
     const stillPainting = () => !geometryAbortRef.current?.signal.aborted
-      && projectInfoRef.current.projectId === sourceProjectId && paintToolRef.current?.sourceIds === tool.sourceIds;
+      && projectInfoRef.current.projectId === sourceProjectId && paintToolRef.current?.sourceIds === tool.sourceIds
+      && historyJumpRef.current === sourceHistoryJump && paintStrokeResetRef.current === sourceReset
+      && !sketchActiveRef.current && !historyViewStateRef.current;
     const lay = async () => {
       if (!stillPainting()) return;
       // A circle or a lasso is cut in by the kernel; without it, it would colour whole faces, and a small one find none.
@@ -18297,9 +18304,13 @@ export function LayerlingEditor({
           const more = { ...next, paint: [...(next.paint ?? []), stroke] };
           // Laid now, the painted mesh is ready for the view; a stroke that found nothing would only sit in the file.
           if ((paintedBodyMesh(more)?.skipped ?? 0) > (paintedBodyMesh(next)?.skipped ?? 0)) continue;
-          if ((next.paint?.length ?? 0) >= PAINT_MAX_STROKES) full = true;
+          if ((next.paint?.length ?? 0) >= PAINT_MAX_STROKES) {
+            full = true;
+            break;
+          }
           next = more;
         }
+        if (full) break;
         if (next !== source) painted.set(source.id, next);
       }
       // One body that is full keeps the whole stroke off, or the picture painted over several would have a gap there.
@@ -18384,6 +18395,7 @@ export function LayerlingEditor({
       setNotice(t("status.paintNoGaps"));
       return;
     }
+    paintStrokeResetRef.current += 1;
     commitShapes(shapesRef.current.map((shape) => filled.get(shape.id) ?? shape), selectedIdsRef.current, t("status.paintGaps"));
   }, [commitShapes, paintSourcesOf, paintTool, refuseLockedSelection]);
 
@@ -18394,6 +18406,7 @@ export function LayerlingEditor({
       refuseLockedSelection();
       return;
     }
+    paintStrokeResetRef.current += 1;
     const cleared = new Set(sources.map((source) => source.id));
     commitShapes(shapesRef.current.map((shape) => (cleared.has(shape.id) ? { ...shape, paint: undefined } : shape)), selectedIdsRef.current,
       paintTool!.sourceIds.length > 1 ? t("status.paintClearedMany") : t("status.paintCleared"));
@@ -23490,11 +23503,12 @@ export function LayerlingEditor({
     const image = shapesRef.current.find((shape) => shape.id === imageId);
     if (picturePaintRunRef.current || !isReferenceImage(image)) return null;
     picturePaintRunRef.current = true;
+    const run = ++picturePaintSeqRef.current;
     setPicturePainting(true);
     setNotice(t("status.picturePaintRunning"));
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
-    const gone = () => Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || historyJumpRef.current !== sourceHistoryJump || droppedUnderHistory(sourceProjectId);
+    const gone = () => Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || historyJumpRef.current !== sourceHistoryJump || Boolean(edgeModifierRef.current || shellToolRef.current || paintToolRef.current) || droppedUnderHistory(sourceProjectId, picturePaintSeqRef, run) || droppedUnderHistory(sourceProjectId);
     let picture: ReturnType<typeof preparePicturePaint> | null = null;
     try {
       const [runtime, pixels] = await Promise.all([getManifoldRuntime(), picturePixels(image.imagePlate.dataUrl, PICTURE_PAINT_RASTER_SIDE)]);
@@ -23516,16 +23530,20 @@ export function LayerlingEditor({
       for (const target of targets.filter(wanted)) {
         const steps = picturePaintSteps(runtime, picture, target);
         let after: WorkplaneShape | null = null;
-        for (;;) {
-          if (performance.now() - breath > 80) {
-            await new Promise((resolve) => window.setTimeout(resolve, 0));
-            if (gone()) return null;
-            breath = performance.now();
+        try {
+          for (;;) {
+            if (performance.now() - breath > 80) {
+              await new Promise((resolve) => window.setTimeout(resolve, 0));
+              if (gone()) return null;
+              breath = performance.now();
+            }
+            const step = steps.next();
+            if (!step.done) continue;
+            after = step.value;
+            break;
           }
-          const step = steps.next();
-          if (!step.done) continue;
-          after = step.value;
-          break;
+        } finally {
+          steps.return(null);
         }
         if (!after) continue;
         if (after.paint!.length > PAINT_MAX_STROKES) refused.push(target.id);
