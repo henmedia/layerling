@@ -10,7 +10,7 @@ import { createLocalId } from "@/lib/localIds";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { LOOSE_BRICK_NAME, LOOSE_PLASTER_NAME } from "@/lib/surfaceTextureLooseBricks";
-import { surfaceTextureInputAsync } from "@/lib/surfaceTextureShape";
+import { surfaceTextureInput, surfaceTextureInputAsync } from "@/lib/surfaceTextureShape";
 import { canonicalizeShape, isNonSolidShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -102,15 +102,15 @@ export function openedRuinHouse(house: WorkplaneShape): RuinHouse {
 /** What of the house goes where `shape` covers it; throws where nothing does, or nothing would be left. */
 export async function ruinResult({ wall, bricks }: RuinHouse, shape: WorkplaneShape, settings: RuinSettings, signal?: AbortSignal): Promise<RuinResult> {
   const [body, cover] = await wholeOnThePage(async () => [await surfaceTextureInputAsync(wall), await surfaceTextureInputAsync({ ...shape, hole: false })], signal);
-  const result = await ruinedBricksOffThread(body, bricks.map(brickOf), cover, settings, signal);
+  const result = await ruinedBricksOffThread(body, bricks.map((brick) => (brick.kind === "box" ? brickOf(brick) : { ...brickOf(brick), body: surfaceTextureInput(brick) })), cover, settings, signal);
   if (result.problem) throw new Error(result.problem === "miss" ? RUIN_MISS_MESSAGE : RUIN_NOTHING_LEFT_MESSAGE);
   return result;
 }
 
 /** The bundle again, with the wall `wall` and the bricks that stay; under the house's id, without its texture, which would lay the wall anew. */
-function ruinBundle({ house, bricks, rest }: RuinHouse, wall: WorkplaneShape, gone: readonly number[]): WorkplaneShape | null {
+function ruinBundle({ house, bricks, rest }: RuinHouse, wall: WorkplaneShape, gone: readonly number[], broken: ReadonlyMap<number, WorkplaneShape | null>): WorkplaneShape | null {
   const off = new Set(gone);
-  const parts = [wall, ...rest, ...bricks.filter((_, index) => !off.has(index))];
+  const parts = [wall, ...rest, ...bricks.flatMap((brick, index) => (off.has(index) ? [] : broken.get(index) ?? brick))];
   const same = {
     id: house.id,
     name: house.name,
@@ -130,11 +130,15 @@ function ruinBundle({ house, bricks, rest }: RuinHouse, wall: WorkplaneShape, go
 /** The ruin as the preview shows it: the wall as the triangles the worker left. */
 export function ruinPreview(opened: RuinHouse, result: RuinResult): WorkplaneShape | null {
   const wall = result.body ? splitShapeFromWorldPositions(opened.wall, Array.from(result.body), opened.wall.id, opened.wall.name) : opened.wall;
-  return wall && ruinBundle(opened, wall, result.gone);
+  const broken = new Map(result.broken.map(({ brick, body }) => {
+    const was = opened.bricks[brick];
+    return [brick, splitShapeFromWorldPositions(was, Array.from(body), was.id, was.name)] as const;
+  }));
+  return wall && ruinBundle(opened, wall, result.gone, broken);
 }
 
-/** A piece to cut out, as a hole: the exact body a sketch of its outline makes, pulled out of the wall. */
-async function cutShape({ rings, u, v, n, from, to }: RuinCut): Promise<WorkplaneShape> {
+/** A straight-sided piece where it is on the wall: the exact body a sketch of its outline makes, pulled out of the wall. */
+async function pieceShape({ rings, u, v, n, from, to }: RuinCut): Promise<WorkplaneShape> {
   const points = rings.flat();
   const [left, low] = [0, 1].map((axis) => Math.min(...points.map((point) => point[axis])));
   const [right, high] = [0, 1].map((axis) => Math.max(...points.map((point) => point[axis])));
@@ -144,7 +148,7 @@ async function cutShape({ rings, u, v, n, from, to }: RuinCut): Promise<Workplan
   const [cx, cy, cz] = [0, 1, 2].map((axis) => u[axis] * x + v[axis] * y + n[axis] * ((from + to) / 2));
   const basis = new THREE.Matrix4().makeBasis(new THREE.Vector3(...u), new THREE.Vector3(...n), new THREE.Vector3(...v).negate());
   return canonicalizeShape({
-    ...built, id: createLocalId("mesh"), hole: true, x: cx, z: cz, elevation: cy - built.height / 2,
+    ...built, id: createLocalId("mesh"), x: cx, z: cz, elevation: cy - built.height / 2,
     ...rotationPatchFromQuaternion(new THREE.Quaternion().setFromRotationMatrix(basis)),
   });
 }
@@ -153,12 +157,16 @@ async function cutShape({ rings, u, v, n, from, to }: RuinCut): Promise<Workplan
 export async function ruinedHouse(opened: RuinHouse, result: RuinResult, triangleLimit: number, signal?: AbortSignal): Promise<WorkplaneShape> {
   let { wall } = opened;
   if (result.cuts.length) {
-    const holes = await Promise.all(result.cuts.map(cutShape));
+    const holes = await Promise.all(result.cuts.map(async (cut) => ({ ...(await pieceShape(cut)), hole: true })));
     const { group, failureNotice } = await buildGroupedShapeOffThread([wall, ...holes], triangleLimit, signal);
     if (!group) throw new Error(failureNotice || RUIN_NOTHING_LEFT_MESSAGE);
     wall = canonicalizeShape({ ...group, name: wall.name, nameTyped: wall.nameTyped, color: wall.color, groupOperation: "group" });
   }
-  const ruin = ruinBundle(opened, wall, result.gone);
+  const broken = new Map(await Promise.all(result.broken.map(async ({ brick, piece }) => {
+    const { name, color } = opened.bricks[brick];
+    return [brick, { ...(await pieceShape(piece)), name, color }] as const;
+  })));
+  const ruin = ruinBundle(opened, wall, result.gone, broken);
   if (!ruin) throw new Error(RUIN_NOTHING_LEFT_MESSAGE);
   return ruin;
 }

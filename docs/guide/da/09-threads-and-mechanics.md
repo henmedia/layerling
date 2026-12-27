@@ -439,6 +439,14 @@ Resultatet er et bundt af stykker (meshes), der printes som de ligger. Kan du ik
 
 Lige og rund rifling er eksakte former, så deres kanter kan brydes og rundes. Krydset rifling forbliver et mesh, fordi det som eksakt form ville tage næsten et minut at beregne med 30 riller. Til en knop på en aksel, gruppér rilringen med et hul, såsom et {{ui:shape.thread}} sat som gevindhul. Riller smallere end 0,4 mm printer næsten ingen printer rent, og layerling sætter dem ikke tættere end 0,8 mm rundt om grebet: et tyndt greb får færre af dem.
 
+## Drejeknapper
+
+{{ui:shape.turningKnob}} under {{ui:library.section.connections}} laver greb til spænding og drejning uden printet gevind – til en købt bolt, møtrik, gevindindsats eller aksel. Under {{ui:prop.turningKnobGrip}} vælger du {{ui:turningKnob.grip.star}} (3 til 12 spidser til fast spænding), {{ui:turningKnob.grip.wing}} (to vinger til hurtig håndspænding), {{ui:turningKnob.grip.pointer}} (en viserarm) eller {{ui:turningKnob.grip.fluted}} (rundt riflet greb til finjustering).
+
+![De fire greb side om side: stjernegreb, vingegreb, viserknap og riflet.](shot:turning-knob)
+
+Knappen står på grebet på byggepladen med den runde krave øverst mod emnet, så den printes uden støtter. Under {{ui:prop.turningKnobCenter}} vælger du centrum: {{ui:turningKnob.center.hex}} (sekskantlomme M3–M20 eller brugerdefineret plus gennemgangshul; med {{ui:turningKnob.pocketSide.grip}} danner lommeloftet en lille bro under print), {{ui:turningKnob.center.insert}} (hul på kravesiden, 1 mm dybere end indsatsen), {{ui:turningKnob.center.shaft}} (rund, D, dobbelt-D eller stråleaksel), {{ui:turningKnob.center.round}} eller {{ui:turningKnob.center.none}}. En knap med printet gevind findes i formen {{ui:shape.thread}}.
+
 ## Svalehale
 
 {{ui:shape.dovetail}} er samlingen hvor to dele låser ind i hinanden og kun kan skydes sammen sidelæns. Du sætter bredden ved den brede ende, {{ui:prop.dovetailNeckWidth}} og længden af halen. Kopiér halen til den anden side og gør kopien til et hul: {{ui:prop.dovetailClearance}} giver så lidt spil så samlingen ikke klemmer efter print.

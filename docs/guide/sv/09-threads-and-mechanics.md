@@ -439,6 +439,14 @@ Resultatet blir en bunt av länkar (nät) som du skriver ut som den ligger. Blir
 
 Rak och rund lättring är exakta kroppar, så deras kanter kan fasas och avrundas. Kryssad lättring förblir ett nät, eftersom den som exakt kropp skulle ta nästan en minut att beräkna med 30 spår. För ett vred på en axel grupperar du lättringen med ett hål, till exempel en {{ui:shape.thread}} inställd som gängat hål. Spår grundare än 0,4 mm skriver nästan ingen skrivare ut rent, och layerling sätter dem inte tätare än 0,8 mm runt greppet: ett smalt grepp får färre av dem.
 
+## Vred
+
+{{ui:shape.turningKnob}} under {{ui:library.section.connections}} skapar grepp för åtdragning och inställning utan utskriven gänga – för köpt bult, mutter, gänginsats eller axel. Under {{ui:prop.turningKnobGrip}} väljer du {{ui:turningKnob.grip.star}} (3 till 12 uddar för hård åtdragning), {{ui:turningKnob.grip.wing}} (två vingar för snabb handåtdragning), {{ui:turningKnob.grip.pointer}} (en visararm) eller {{ui:turningKnob.grip.fluted}} (runt räfflat grepp för finjustering).
+
+![De fyra greppen sida vid sida: stjärngrepp, vinggrepp, visarvred och räfflat.](shot:turning-knob)
+
+Vredet står på greppet på byggplattan med den runda kragen upptill mot arbetsstycket, så att det skrivs ut utan stöd. Under {{ui:prop.turningKnobCenter}} väljer du centrum: {{ui:turningKnob.center.hex}} (sexkantsficka M3–M20 eller anpassad samt genomföringshål; på sidan {{ui:turningKnob.pocketSide.grip}} bildar fickans tak en liten brygga vid utskrift), {{ui:turningKnob.center.insert}} (hål på kragsidan, 1 mm djupare än insatsen), {{ui:turningKnob.center.shaft}} (rund, D-, dubbel-D- eller splinesaxel), {{ui:turningKnob.center.round}} eller {{ui:turningKnob.center.none}}. För ett vred med utskriven gänga använder du formen {{ui:shape.thread}}.
+
 ## Laxstjärt
 
 {{ui:shape.dovetail}} är fogen där två delar låser i varandra och bara kan skjutas ihop från sidan. Du ställer in bredden i den breda änden, {{ui:prop.dovetailNeckWidth}} och längden på laxstjärten. Kopiera stjärten till den andra sidan och gör kopian till ett hål: {{ui:prop.dovetailClearance}} ger då lite spel så att fogen inte kärvar efter utskrift.

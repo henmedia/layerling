@@ -117,6 +117,7 @@ Chcete-li vyříznout obrys jednoho tělesa rovně skrz druhé, vyberte nejprve 
 
 Cihly uvnitř tvaru spadnou. Spadnou i cihly, které přijdou o většinu toho, na čem ležely, a všechno, co by viselo ve vzduchu. Zeď za nimi se láme po spárách do schodů jako skutečné zdivo. {{ui:ruin.ragged}} určuje, jak hrubý je okraj, a {{ui:ruin.another}} nechá podél něj spadnout jiné cihly.
 
+- {{ui:ruin.rough}} dělá okraj méně uhlazený: při 0 zůstanou cihly celé a zeď se láme do schodů, při vyšší hodnotě se cihly podél okraje lámou napůl a zeď se drolí nerovnoměrně. V obou případech zůstává přesným tělesem.
 - Bez volby {{ui:ruin.wall}} opadají jen cihly, jako u staré zdi, která přišla o část líce.
 - Po dokončení tvar zůstane. Posuňte ho a použijte znovu, nebo ho smažte.
 - Zeď zůstává přesným tělesem: hrany na ní jdou dál zaoblovat a v exportu STEP je s každou zbylou cihlou.

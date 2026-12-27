@@ -79,7 +79,7 @@ describe("audit gp39-02: overlapping brickRuin worker runs and Ruin panel guards
     const w2 = FakeWorker.instances[1];
     expect(w2.posted).toHaveLength(1);
 
-    const expected = { gone: [0, 1], cuts: [], body: null, problem: null };
+    const expected = { gone: [0, 1], cuts: [], broken: [], body: null, problem: null };
     w2.reply(w2.posted[0].requestId, expected);
     await expect(p2).resolves.toEqual(expected);
     await flush();

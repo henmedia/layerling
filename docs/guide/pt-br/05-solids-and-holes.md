@@ -117,6 +117,7 @@ Para cortar o contorno de um sólido em linha reta através de outro, selecione 
 
 Os tijolos dentro da forma caem. Os que perdem a maior parte do apoio também, assim como tudo o que ficar solto. A parede atrás quebra pelas juntas, em degraus, como alvenaria de verdade. {{ui:ruin.ragged}} define o quanto a borda é irregular, e com {{ui:ruin.another}} outros tijolos caem ao longo dela.
 
+- {{ui:ruin.rough}} deixa a borda menos arrumada: em 0 os tijolos ficam inteiros e a parede quebra em degraus; mais alto, tijolos na borda se partem ao meio e a parede desmorona de forma desigual. Continua sendo um sólido exato nos dois casos.
 - Sem {{ui:ruin.wall}} só os tijolos caem, para uma parede antiga que perdeu parte da face.
 - A forma continua lá. Mova-a e use de novo, ou exclua.
 - A parede continua sendo um sólido exato: o arredondamento ainda funciona e ela entra numa exportação STEP com cada tijolo que sobrou.

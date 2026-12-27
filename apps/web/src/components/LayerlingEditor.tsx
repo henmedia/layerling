@@ -362,6 +362,7 @@ import { latchBox, latchPartSwitch, latchPlan, normalizeLatchPart } from "@/lib/
 import { pipeClampPlan } from "@/lib/pipeClamp";
 import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
 import { mcpCheckLidWords } from "@/lib/mcpLidWords";
+import { turningKnobGripSwitchPatch, turningKnobResolvedPatch } from "@/lib/turningKnob";
 import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpNonSolidRefusal, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, referencePoints } from "@/lib/workplaneNotes";
@@ -13679,12 +13680,17 @@ export function LayerlingEditor({
   const shapeColorById = (id: string) => shapesRef.current.find((candidate) => candidate.id === id)?.color;
 
   const punchRunRef = useRef(0);
+  // The last settings of Ruin, for the next place on the house.
+  const ruinSettingsRef = useRef<RuinSettings>({ ...RUIN_DEFAULTS });
 
   const startPunchTool = useCallback((ruin = false) => {
     if (punchTool) {
       punchRunRef.current += 1;
       setPunchTool(null);
-      if (Boolean(punchTool.ruin) === ruin) return;
+      if (Boolean(punchTool.ruin) === ruin) {
+        if (ruin) setSelectedIds([punchTool.targetId, punchTool.punchId]);
+        return;
+      }
     }
     if (refuseBodyLockedSelection()) return;
     // The punch is the body picked first, as one holds the stamp before choosing what to stamp.
@@ -13734,7 +13740,9 @@ export function LayerlingEditor({
     setShellTool((current) => (current && !current.busy ? null : current));
     setDeleteFaceTool((current) => (current && !current.busy ? null : current));
     if (ruin) {
-      setPunchTool({ punchId: punch.id, targetId: target.id, axis: "y", clearance: 0, busy: false, error: null, ruin: { ...RUIN_DEFAULTS } });
+      setPunchTool({ punchId: punch.id, targetId: target.id, axis: "y", clearance: 0, busy: false, error: null, ruin: ruinSettingsRef.current });
+      // Only the shape stays selected, so dragging moves it and not the house along with it.
+      setSelectedIds([punch.id]);
       return;
     }
     setPunchTool({ punchId: punch.id, targetId: target.id, axis: measuredForView(() => punchAxisBetween(meshForShape(punch), meshForShape(target))), clearance: 0, busy: false, error: null });
@@ -25302,16 +25310,25 @@ export function LayerlingEditor({
         }
         // The bore for a motor shaft (Discussion #2436): "round" clears the form, which the settings above leave
         // out, and a new form without a width starts from its own, as in the properties.
-        if ((target.kind === "gear" || target.kind === "hirth" || target.kind === "pulley") && (params.boreForm === "round" || params.boreForm === "d" || params.boreForm === "doubleD" || params.boreForm === "spline")) {
+        if ((target.kind === "gear" || target.kind === "hirth" || target.kind === "pulley" || target.kind === "turningKnob") && (params.boreForm === "round" || params.boreForm === "d" || params.boreForm === "doubleD" || params.boreForm === "spline")) {
           patch.boreForm = params.boreForm === "round" ? undefined : params.boreForm;
           if (params.boreFlat === undefined && patch.boreForm !== target.boreForm) patch.boreFlat = undefined;
           if (params.boreTeeth === undefined && patch.boreForm !== target.boreForm) patch.boreTeeth = undefined;
           if (patch.boreForm === undefined) patch.boreRotation = undefined;
         }
-        if ((target.kind === "gear" || target.kind === "hirth" || target.kind === "pulley") && typeof params.boreRotation === "number" && Number.isFinite(params.boreRotation)) {
+        if ((target.kind === "gear" || target.kind === "hirth" || target.kind === "pulley" || target.kind === "turningKnob") && typeof params.boreRotation === "number" && Number.isFinite(params.boreRotation)) {
           const nextForm = "boreForm" in patch ? patch.boreForm : target.boreForm;
           const rot = nextForm ? normalizeBoreRotation(params.boreRotation) : 0;
           patch.boreRotation = rot !== 0 ? rot : undefined;
+        }
+        if (target.kind === "turningKnob") {
+          const gripChanged = typeof patch.turningKnobGrip === "string" && patch.turningKnobGrip !== target.turningKnobGrip;
+          const base = gripChanged ? { ...turningKnobGripSwitchPatch(target, patch.turningKnobGrip as "star" | "wing" | "pointer" | "fluted"), ...patch } : patch;
+          // If hex size changed without an explicit pocketDepth, let the plan default pocketDepth to the new nut height + room.
+          if (patch.turningKnobHexSize !== undefined && patch.turningKnobHexSize !== target.turningKnobHexSize && params.turningKnobPocketDepth === undefined) {
+            base.turningKnobPocketDepth = undefined;
+          }
+          Object.assign(patch, turningKnobResolvedPatch(target, base));
         }
         // The settings keep only a reversed flank, so false is left out above: it turns the flank back here (Antigravity round 27).
         if (target.kind === "hirth" && params.hirthReverse === false) patch.hirthReverse = undefined;
@@ -29376,8 +29393,8 @@ export function LayerlingEditor({
         if (!ruinPair([house, cover])) throw new Error("shapeId must be a single body without loose bricks of its own");
         if (bodyLocked(house)) throw new Error("Unlock the object before breaking its bricks off");
         if (house.hidden || cover.hidden) throw new Error("Show both objects before breaking the bricks off");
-        mcpCheckFiniteNumbers(params, ["ragged", "seed"]);
-        if (typeof params.ragged === "number" && (params.ragged < 0 || params.ragged > 1)) throw new Error("ragged must be from 0 to 1");
+        mcpCheckFiniteNumbers(params, ["ragged", "seed", "rough"]);
+        for (const key of ["ragged", "rough"]) if (typeof params[key] === "number" && (params[key] < 0 || params[key] > 1)) throw new Error(`${key} must be from 0 to 1`);
         if (typeof params.seed === "number" && (!Number.isInteger(params.seed) || params.seed < 1 || params.seed > 999_999)) throw new Error("seed must be a whole number from 1 to 999999");
         if (params.wall !== undefined && params.wall !== null && typeof params.wall !== "boolean") throw new Error("wall must be true or false");
         const settings = normalizeRuinSettings(params);
@@ -29391,7 +29408,7 @@ export function LayerlingEditor({
           throw new Error("The scene changed while the bricks were breaking off; run the command again");
         }
         commitShapes(shapesRef.current.map((shape) => shape.id === house.id ? ruin : shape), ruin.id, tPlural(result.gone.length, "status.ruinDoneOne", "status.ruinDoneMany"));
-        return { object: committedSummary(ruin), fallen: result.gone.length, bricksLeft: opened.bricks.length - result.gone.length, wallBroken: result.cuts.length > 0, settings };
+        return { object: committedSummary(ruin), fallen: result.gone.length, broken: result.broken.length, bricksLeft: opened.bricks.length - result.gone.length, wallBroken: result.cuts.length > 0, settings };
       }
 
       if (command.action === "array_objects") {
@@ -33523,7 +33540,11 @@ export function LayerlingEditor({
           : shellTool ? () => setShellTool(null)
           : cableTool ? (cableTool.busy ? atWork : cableTool.picking ? () => setCableTool((current) => (current ? { ...current, picking: null } : current)) : () => setCableTool(null))
           : cutOutTool ? (cutOutTool.busy ? atWork : () => setCutOutTool(null))
-          : punchTool ? (punchTool.busy ? atWork : () => setPunchTool(null))
+          : punchTool ? (punchTool.busy ? atWork : () => {
+            setPunchTool(null);
+            // Ruin had only the shape selected; both are again, as with its Cancel button.
+            if (punchTool.ruin) setSelectedIds([punchTool.targetId, punchTool.punchId]);
+          })
           : flexiTool ? (flexiTool.busy ? atWork : () => setFlexiTool(null))
           : cookieCutterTool ? (cookieCutterTool.busy ? atWork : () => setCookieCutterTool(null))
           : adapterTool ? (adapterTool.busy ? atWork : adapterTool.picking ? () => setAdapterTool((current) => (current ? { ...current, picking: false } : current)) : () => setAdapterTool(null))
@@ -35674,7 +35695,11 @@ export function LayerlingEditor({
           working={ruinShown?.key !== ruinKey}
           busy={punchTool.busy}
           error={punchTool.error ?? (ruinShown?.key === ruinKey ? ruinShown?.error ?? null : null)}
-          onChange={(patch) => setPunchTool((current) => current?.ruin ? { ...current, error: null, ruin: normalizeRuinSettings({ ...current.ruin, ...patch }) } : current)}
+          onChange={(patch) => {
+            if (!punchTool?.ruin) return;
+            const ruin = (ruinSettingsRef.current = normalizeRuinSettings({ ...ruinSettingsRef.current, ...patch }));
+            setPunchTool((current) => current?.ruin ? { ...current, error: null, ruin } : current);
+          }}
           onApply={applyRuin}
           onCancel={() => startPunchTool(true)}
         />

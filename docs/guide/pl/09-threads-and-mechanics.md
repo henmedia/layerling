@@ -439,6 +439,14 @@ Wynikiem jest pakiet ogniw (siatek), który drukujesz tak, jak leży. Jeśli pod
 
 Radełko proste i okrągłe to dokładne bryły, więc ich krawędzie można łamać i zaokrąglać. Radełko krzyżowe zostaje siatką, bo jako dokładna bryła z 30 rowkami liczyłoby się prawie minutę. Do pokrętła na wał zgrupuj radełko z otworem, na przykład z kształtem {{ui:shape.thread}} ustawionym jako otwór gwintowany. Rowków płytszych niż 0,4 mm prawie żadna drukarka nie wydrukuje czysto, a layerling nie ustawia ich gęściej niż co 0,8 mm na obwodzie uchwytu: cienki uchwyt dostaje ich mniej.
 
+## Pokrętła
+
+{{ui:shape.turningKnob}} w sekcji {{ui:library.section.connections}} tworzy uchwyty do dokręcania i regulacji bez drukowanego gwintu – pod kupną śrubę, nakrętkę, wkładkę gwintowaną lub wał. W {{ui:prop.turningKnobGrip}} wybierasz {{ui:turningKnob.grip.star}} (3–12 ramion do mocnego docisku), {{ui:turningKnob.grip.wing}} (dwa skrzydełka do szybkiego dokręcania ręką), {{ui:turningKnob.grip.pointer}} (jedna wskazówka) lub {{ui:turningKnob.grip.fluted}} (okrągłe karbowane do precyzyjnej regulacji).
+
+![Cztery kształty pokrętła obok siebie: gwiazdkowe, motylkowe, ze wskazówką i karbowane.](shot:turning-knob)
+
+Pokrętło stoi uchwytem na stole drukarki, a okrągły kołnierz znajduje się u góry od strony elementu, dzięki czemu drukuje się bez podpór. W {{ui:prop.turningKnobCenter}} wybierasz środek: {{ui:turningKnob.center.hex}} (gniazdo sześciokątne M3–M20 lub własne + otwór przelotowy; po stronie {{ui:turningKnob.pocketSide.grip}} sufit gniazda tworzy krótki mostek podczas druku), {{ui:turningKnob.center.insert}} (otwór od strony kołnierza o 1 mm głębszy od wkładki), {{ui:turningKnob.center.shaft}} (wał okrągły, D, podwójny D lub wielowypust), {{ui:turningKnob.center.round}} lub {{ui:turningKnob.center.none}}. Pokrętło z drukowanym gwintem znajdziesz w kształcie {{ui:shape.thread}}.
+
 ## Jaskółczy ogon
 
 {{ui:shape.dovetail}} to połączenie, w którym dwie części zazębiają się ze sobą i dają się złożyć tylko przez wsunięcie z boku. Ustawiasz szerokość na szerokim końcu, {{ui:prop.dovetailNeckWidth}} i długość ogona. Skopiuj ogon dla drugiej strony i zmień kopię w otwór: {{ui:prop.dovetailClearance}} daje wtedy trochę luzu, żeby połączenie nie zacinało się po wydruku.

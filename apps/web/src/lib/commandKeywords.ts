@@ -287,6 +287,11 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "half-sphere": ["dome", "halbkugel", "kuppel"],
   paraboloid: ["parabola", "parabel", "bullet", "kuppe"],
   shapedCylinder: ["dome", "domed", "lens", "dished", "crowned", "knob", "button", "ergonomic", "grip", "bean", "kidney", "d shape", "gewölbt", "linse", "knopf", "griff", "domború", "homorú", "gomb", "markolat", "lencse"],
+  turningKnob: [
+    "knob", "turning knob", "wing nut", "wing knob", "star knob", "star grip", "clamping knob", "clamp", "thumb screw", "thumbscrew", "pointer", "pointer knob", "dial", "fluted knob", "hand wheel", "handwheel",
+    "drehknopf", "sterngriff", "flügelgriff", "fluegelgriff", "flügelmutter", "fluegelmutter", "klemmknopf", "klemmschraube", "zeigerknopf", "zeiger", "rändelknopf", "raendelknopf", "handrad", "knauf",
+    "bouton", "bouton moleté", "bouton étoile", "écrou papillon", "perilla", "pomo", "tuerca de mariposa", "manopola", "pomello", "draaiknop", "sterknop", "vleugelmoer", "pokrętło", "otočný knoflík", "tekerőgomb", "ручка", "барашек", "маховик", "рукоятка", "旋钮", "つまみ", "노브",
+  ],
   curvedCone: ["pseudosphere", "hyperbolic", "trumpet", "horn", "flared cone", "funnel", "gebogener kegel", "trompete", "trichter", "horn"],
   screwBoss: ["boss", "screw boss", "standoff", "screw post", "heat-set insert", "heat set insert", "threaded insert", "insert", "self-tapping", "schraubdom", "dom", "einschmelzmutter", "einpressmutter", "abstandshalter", "schraubsäule", "schraubsaeule"],
   snapFit: ["snap", "snap fit", "snap-fit", "clip", "hook", "cantilever", "catch", "schnapphaken", "rasthaken", "schnappverbindung", "raste", "klipp", "klick", "einrasten"],

@@ -439,6 +439,14 @@ El {{ui:shape.knurl}} es una empuñadura redonda con estrías alrededor, para po
 
 El moleteado recto y el redondo son cuerpos exactos, así que sus aristas se pueden achaflanar y redondear. El cruzado sigue siendo una malla, porque como cuerpo exacto tardaría casi un minuto en calcularse con 30 estrías. Para un pomo sobre un eje, agrupa el moleteado con un orificio, por ejemplo una {{ui:shape.thread}} configurada como orificio roscado. Casi ninguna impresora imprime limpias las estrías de menos de 0,4 mm de profundidad, y layerling no las pone a menos de 0,8 mm unas de otras alrededor de la empuñadura: una empuñadura fina lleva menos.
 
+## Perillas giratorias
+
+La {{ui:shape.turningKnob}} en {{ui:library.section.connections}} crea agarres para girar y sujetar sin rosca impresa, pensados para un tornillo, tuerca, inserto roscado o eje comercial. En {{ui:prop.turningKnobGrip}} eliges {{ui:turningKnob.grip.star}} (de 3 a 12 lóbulos para apretar con fuerza), {{ui:turningKnob.grip.wing}} (dos brazos para apretar rápido a mano), {{ui:turningKnob.grip.pointer}} (un brazo indicador) o {{ui:turningKnob.grip.fluted}} (agarre redondo estriado para ajuste fino).
+
+![Los cuatro agarres uno junto al otro: estrella, mariposa, puntero y estriado.](shot:turning-knob)
+
+La perilla se apoya sobre el agarre en la placa y el collar redondo queda arriba hacia la pieza, de modo que se imprime sin soportes. En {{ui:prop.turningKnobCenter}} eliges el centro: {{ui:turningKnob.center.hex}} (hueco hexagonal M3–M20 o personalizado más orificio pasante; en el lado {{ui:turningKnob.pocketSide.grip}}, el techo del hueco es un pequeño puente al imprimir), {{ui:turningKnob.center.insert}} (orificio en el lado del collar, 1 mm más profundo que el inserto), {{ui:turningKnob.center.shaft}} (eje redondo, D, doble D o estriado), {{ui:turningKnob.center.round}} o {{ui:turningKnob.center.none}}. Para una perilla con rosca impresa, usa la forma {{ui:shape.thread}}.
+
 ## Cola de milano
 
 La {{ui:shape.dovetail}} es la unión en la que dos piezas quedan trabadas entre sí y solo se pueden encajar deslizándolas de lado. Ajustas la anchura en el extremo ancho, {{ui:prop.dovetailNeckWidth}} y la longitud de la cola. Copia la cola para la otra pieza y convierte la copia en orificio: {{ui:prop.dovetailClearance}} da entonces un poco de juego para que la unión no se atasque después de imprimir.

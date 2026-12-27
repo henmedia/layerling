@@ -439,6 +439,14 @@ O {{ui:shape.knurl}} é uma pega redonda com ranhuras a toda a volta, para botõ
 
 O recartilhado reto e o redondo são corpos exatos, pelo que as suas arestas podem ser chanfradas e arredondadas. O recartilhado cruzado mantém-se como malha, porque como corpo exato demoraria quase um minuto a calcular com 30 ranhuras. Para um botão num veio, agrupa o recartilhado com um furo, como uma {{ui:shape.thread}} definida como furo roscado. Quase nenhuma impressora imprime com nitidez ranhuras com menos de 0,4 mm de profundidade, e o layerling não as coloca a menos de 0,8 mm de distância à volta da pega: uma pega fina recebe menos ranhuras.
 
+## Botões rotativos
+
+O {{ui:shape.turningKnob}} em {{ui:library.section.connections}} cria pegas para girar e fixar sem rosca impressa, para parafuso, porca, inserto roscado ou veio comprado. Em {{ui:prop.turningKnobGrip}} escolhe {{ui:turningKnob.grip.star}} (3 a 12 pontas para aperto firme), {{ui:turningKnob.grip.wing}} (dois braços para apertar depressa à mão), {{ui:turningKnob.grip.pointer}} (um ponteiro) ou {{ui:turningKnob.grip.fluted}} (pega redonda canelada para ajuste fino).
+
+![As quatro pegas lado a lado: estrela, borboleta, ponteiro e canelado.](shot:turning-knob)
+
+O botão assenta na pega sobre a base de impressão e o colar redondo fica em cima virado para a peça, imprimindo sem suportes. Em {{ui:prop.turningKnobCenter}} escolhe o centro: {{ui:turningKnob.center.hex}} (alojamento sextavado M3–M20 ou personalizado mais furo passante; do lado {{ui:turningKnob.pocketSide.grip}}, o teto do alojamento forma uma pequena ponte na impressão), {{ui:turningKnob.center.insert}} (furo do lado do colar, 1 mm mais fundo que o inserto), {{ui:turningKnob.center.shaft}} (veio redondo, D, duplo D ou estriado), {{ui:turningKnob.center.round}} ou {{ui:turningKnob.center.none}}. Para um botão com rosca impressa, utilize a forma {{ui:shape.thread}}.
+
 ## Cauda de andorinha
 
 A {{ui:shape.dovetail}} é a união em que duas peças encaixam uma na outra e só podem deslizar entre si lateralmente. Defines a largura na extremidade mais larga, {{ui:prop.dovetailNeckWidth}} e o comprimento do encaixe. Copia o encaixe para o outro lado e transforma a cópia num furo: {{ui:prop.dovetailClearance}} dá então uma pequena folga para que a união não encrave após a impressão.

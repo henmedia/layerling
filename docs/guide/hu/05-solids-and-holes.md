@@ -117,6 +117,7 @@ A {{ui:editor.tool.ruin}} eszközzel a téglafal egy része leomlik. Egy másodi
 
 Az alakzaton belüli téglák leesnek. Azok is, amelyek elveszítik az alátámasztásuk nagy részét, és minden, ami szabadon lóg. A mögöttük lévő fal a fugák mentén, lépcsőzetesen törik, mint az igazi falazat. A(z) {{ui:ruin.ragged}} azt adja meg, mennyire szabálytalan a szél, a(z) {{ui:ruin.another}} pedig más téglákat ejt le mellette.
 
+- A(z) {{ui:ruin.rough}} kevésbé rendezetté teszi a szélt: 0 értéknél a téglák épek maradnak, a fal lépcsőzetesen törik, nagyobb értéknél a szél menti téglák kettétörnek, és a fal egyenetlenül omlik. Mindkét esetben pontos test marad.
 - A(z) {{ui:ruin.wall}} nélkül csak a téglák esnek le, ilyen az a régi fal, amelynek a külseje hiányos.
 - Az alakzat megmarad. Mozgasd el és használd újra, vagy töröld.
 - A fal pontos test marad: a lekerekítés továbbra is működik, és a STEP-exportban minden megmaradt tégla benne van.

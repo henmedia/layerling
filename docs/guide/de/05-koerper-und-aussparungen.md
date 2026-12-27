@@ -117,6 +117,7 @@ Um den Umriss eines Körpers gerade durch einen anderen zu schneiden, wählst du
 
 Die Ziegel innerhalb der Form fallen. Auch Ziegel, die den größten Teil ihrer Auflage verlieren, fallen, und alles, was lose hängt. Die Mauer dahinter bricht entlang der Fugen ab, in Stufen, wie echtes Mauerwerk. {{ui:ruin.ragged}} stellt ein, wie unregelmäßig der Rand ist, und mit {{ui:ruin.another}} fallen am Rand andere Ziegel.
 
+- {{ui:ruin.rough}} macht den Rand weniger ordentlich: bei 0 bleiben die Ziegel ganz und die Mauer bricht in Stufen, bei höheren Werten brechen Ziegel am Rand entzwei und die Mauer bröckelt unregelmäßig. Sie bleibt in jedem Fall ein exakter Körper.
 - Ohne {{ui:ruin.wall}} fallen nur die Ziegel ab, für eine alte Mauer, die einen Teil ihrer Vorderseite verloren hat.
 - Die Form bleibt stehen. Verschiebe sie und benutze sie noch einmal, oder lösche sie.
 - Die Mauer bleibt ein exakter Körper: Verrundungen gehen weiterhin, und sie steht mit jedem übrigen Ziegel im STEP-Export.

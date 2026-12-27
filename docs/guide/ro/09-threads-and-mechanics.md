@@ -439,6 +439,14 @@ Rezultatul este un pachet de zale (plase) pe care le printezi așa cum stau. Dac
 
 Moletarea dreaptă și cea rotundă sunt corpuri exacte, deci muchiile lor pot fi teșite și rotunjite. Moletarea încrucișată rămâne o plasă, deoarece ca un corp exact ar dura aproape un minut de calcul cu 30 de caneluri. Pentru un buton pe un arbore, grupează moletarea cu o gaură, cum ar fi un {{ui:shape.thread}} setat ca gaură filetată. Caneluri mai puțin adânci de 0,4 mm abia le printează curat vreo imprimantă, iar layerling nu le așază mai aproape de 0,8 mm în jurul prizei: o priză subțire primește mai puține.
 
+## Butoane rotative
+
+{{ui:shape.turningKnob}} din {{ui:library.section.connections}} creează mânere de strângere și reglare fără filet imprimat – pentru un șurub, o piuliță, o inserție filetată sau un ax cumpărat. La {{ui:prop.turningKnobGrip}} alegi {{ui:turningKnob.grip.star}} (3 până la 12 lobi pentru strângere fermă), {{ui:turningKnob.grip.wing}} (două brațe pentru strângere rapidă cu mâna), {{ui:turningKnob.grip.pointer}} (un braț indicator) sau {{ui:turningKnob.grip.fluted}} (mâner rotund canelat pentru reglaj fin).
+
+![Cele patru mânere unul lângă altul: stea, fluture, indicator și canelat.](shot:turning-knob)
+
+Butonul stă cu mânerul pe placa de imprimare, iar gulerul rotund este sus, spre piesă, astfel încât se imprimă fără suporturi. La {{ui:prop.turningKnobCenter}} alegi centrul: {{ui:turningKnob.center.hex}} (locaș hexagonal M3–M20 sau personalizat plus gaură de trecere; pe partea {{ui:turningKnob.pocketSide.grip}}, tavanul locașului formează o mică punte la imprimare), {{ui:turningKnob.center.insert}} (gaură pe partea gulerului, cu 1 mm mai adâncă decât inserția), {{ui:turningKnob.center.shaft}} (ax rotund, D, dublu D sau canelat), {{ui:turningKnob.center.round}} sau {{ui:turningKnob.center.none}}. Pentru un buton cu filet imprimat folosește forma {{ui:shape.thread}}.
+
 ## Coadă de rândunică
 
 {{ui:shape.dovetail}} este îmbinarea în care două piese se blochează una în alta și pot fi glisate împreună doar lateral. Setezi lățimea la capătul larg, {{ui:prop.dovetailNeckWidth}} și lungimea cozii. Copiază coada pentru cealaltă parte și transformă-o într-o gaură: {{ui:prop.dovetailClearance}} dă atunci puțin joc ca îmbinarea să nu se blocheze după printare.

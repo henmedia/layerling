@@ -26,9 +26,9 @@
       "da": "Ruin: lad en murstensmur styrte sammen"
     },
     "body": {
-      "en": "Give a wall or a house loose bricks, put a sphere or another shape over it, select both and click Ruin. The bricks inside the shape fall, and the wall behind breaks in steps along the joints.\n\nYou set how ragged the edge is, and Another break lets other bricks fall. You see the result at once and can still move the shape.\n\nIf you like, only the bricks come off and the wall behind them stays whole.",
-      "de": "Gib einer Mauer oder einem Haus lose Ziegel, stelle eine Kugel oder eine andere Form darüber, wähle beide aus und klicke auf Ruine. Die Ziegel innerhalb der Form fallen, und die Mauer dahinter bricht in Stufen entlang der Fugen ab.\n\nDu stellst ein, wie ausgefranst der Rand ist, und mit „Anderer Bruch“ fallen andere Ziegel. Du siehst das Ergebnis sofort und kannst die Form noch verschieben.\n\nAuf Wunsch fallen nur die Ziegel ab, und die Mauer dahinter bleibt ganz.",
-      "da": "Giv en mur eller et hus løse mursten, sæt en kugle eller en anden form over, vælg begge, og klik på Ruin. Stenene inden i formen falder, og muren bagved brydes i trin langs fugerne.\n\nDu indstiller, hvor ujævn kanten er, og med Et andet brud falder andre sten. Du ser resultatet med det samme og kan stadig flytte formen.\n\nHvis du vil, falder kun stenene af, og muren bagved forbliver hel."
+      "en": "Give a wall or a house loose bricks, put a sphere or another shape over it, select both and click Ruin. The bricks inside the shape fall, and the wall behind breaks in steps along the joints.\n\nYou set how ragged the edge is, and Another break lets other bricks fall. With Broken bricks, bricks along the edge break in two and the wall crumbles unevenly. You see the result at once and can still move the shape.\n\nIf you like, only the bricks come off and the wall behind them stays whole.",
+      "de": "Gib einer Mauer oder einem Haus lose Ziegel, stelle eine Kugel oder eine andere Form darüber, wähle beide aus und klicke auf Ruine. Die Ziegel innerhalb der Form fallen, und die Mauer dahinter bricht in Stufen entlang der Fugen ab.\n\nDu stellst ein, wie ausgefranst der Rand ist, und mit „Anderer Bruch“ fallen andere Ziegel. Mit „Zerbrochene Ziegel“ brechen Ziegel am Rand entzwei, und die Mauer bröckelt unregelmäßig. Du siehst das Ergebnis sofort und kannst die Form noch verschieben.\n\nAuf Wunsch fallen nur die Ziegel ab, und die Mauer dahinter bleibt ganz.",
+      "da": "Giv en mur eller et hus løse mursten, sæt en kugle eller en anden form over, vælg begge, og klik på Ruin. Stenene inden i formen falder, og muren bagved brydes i trin langs fugerne.\n\nDu indstiller, hvor ujævn kanten er, og med Et andet brud falder andre sten. Med Knækkede sten knækker sten langs kanten over, og muren smuldrer ujævnt. Du ser resultatet med det samme og kan stadig flytte formen.\n\nHvis du vil, falder kun stenene af, og muren bagved forbliver hel."
     },
     "guide": {
       "section": "ruin"
@@ -52,6 +52,26 @@
     },
     "guide": {
       "chapter": "select"
+    }
+  },
+  {
+    "title": {
+      "en": "Turning knobs for bolts, nuts and shafts",
+      "de": "Drehknöpfe für Schrauben, Muttern und Wellen",
+      "da": "Drejeknapper til bolte, møtrikker og aksler"
+    },
+    "body": {
+      "en": "The new shape Turning knob is under Connections. Choose the grip: star, wing, pointer or fluted. The centre takes a hex bolt or nut, a heat-set insert or a shaft.\n\nWith a larger bolt, the collar and the grip grow by themselves so the walls hold. The knob prints without supports.",
+      "de": "Die neue Form Drehknopf liegt unter Verbindungen. Wähle den Griff: Stern, Flügel, Zeiger oder geriffelt. In die Mitte passt eine Sechskantschraube oder Mutter, ein Gewindeeinsatz oder eine Welle.\n\nBei einer größeren Schraube wachsen Bund und Griff von selbst mit, damit die Wände halten. Der Knopf druckt ohne Stützen.",
+      "da": "Den nye form Drejeknap ligger under Samlinger. Vælg grebet: stjerne, vinge, viser eller riflet. I midten er der plads til en sekskantbolt eller møtrik, en gevindindsats eller en aksel.\n\nMed en større bolt vokser kraven og grebet af sig selv, så væggene holder. Knappen printes uden støtte."
+    },
+    "guide": {
+      "chapter": "threads"
+    },
+    "image": {
+      "file": "turning-knob.jpg",
+      "width": 1200,
+      "height": 786
     }
   }
 ]

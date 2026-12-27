@@ -96,7 +96,7 @@ function openSketch(more: Record<string, unknown> = {}) {
 
 describe("A list used in the sketch", () => {
   it.each(["mouse", "touch", "pen"])("gives the keys back when the sheet is pressed (%s)", (pointerType) => {
-    const { host: page, pointer } = openSketch();
+    const { host: page, pointer } = openSketch({ operation: "sweep", onSweepAnchorChange: () => {} });
     const list = page.querySelector<HTMLSelectElement>(".sketch-mode-badge select")!;
     list.focus();
     expect(document.activeElement).toBe(list);

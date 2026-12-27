@@ -18,6 +18,7 @@ import type { BrailleSettings } from "@/lib/braille";
 import type { EggFields } from "@/lib/eggPlan";
 import type { MarbleTrackFields } from "@/lib/marbleTrack";
 import type { ShapedCylinderSolidFields } from "@/lib/shapedCylinderSettings";
+import type { TurningKnobFields } from "@/lib/turningKnob";
 import type { CagedLadderSolidFields, EntryStairsSolidFields, GratingPlatformSolidFields } from "@/lib/modelPartSolid";
 import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, GridfinityLabelCorner, GridfinityLabelOutside, GridfinityOpening, GridfinityOutlinePoint, GridfinityType, ShellEdges, ShellOpenings } from "@/types/layerling";
 
@@ -613,6 +614,7 @@ export type CadModifierEnclosurePart = (
   | { kind: "braille"; fields: BrailleSettings }
   | { kind: "egg"; fields: EggFields }
   | { kind: "shapedCylinder"; fields: ShapedCylinderSolidFields }
+  | { kind: "turningKnob"; fields: TurningKnobFields }
   | { kind: "rib"; fields: RibFields }
   | { kind: "pipeClamp"; fields: PipeClampFields }
 ) & {

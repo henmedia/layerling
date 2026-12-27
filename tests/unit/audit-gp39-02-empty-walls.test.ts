@@ -24,7 +24,7 @@ describe("audit gp39-02: empty walls and no-cut rounds in ruinedBricks", () => {
       { center: [12, 5, 50], u: [1, 0, 0], v: [0, 1, 0], n: [0, 0, 1], size: [10, 5, 1] },
     ];
     const result = ruinedBricks(runtime, soupOf(body), bricks, soupOf(ball(8, 0, 5, 50)), normalizeRuinSettings({ ragged: 0 }));
-    expect(result).toEqual({ gone: [0], cuts: [], body: null, problem: null });
+    expect(result).toEqual({ gone: [0], cuts: [], broken: [], body: null, problem: null });
     body.delete();
   });
 
@@ -35,7 +35,7 @@ describe("audit gp39-02: empty walls and no-cut rounds in ruinedBricks", () => {
       { center: [0, 5, 50], u: [1, 0, 0], v: [0, 1, 0], n: [0, 0, 1], size: [10, 5, 1] },
     ];
     const result = ruinedBricks(runtime, soupOf(body), bricks, soupOf(ball(8, 0, 5, 50)), normalizeRuinSettings({ ragged: 0 }));
-    expect(result).toEqual({ gone: [1], cuts: [], body: null, problem: null });
+    expect(result).toEqual({ gone: [1], cuts: [], broken: [], body: null, problem: null });
     body.delete();
   });
 });
