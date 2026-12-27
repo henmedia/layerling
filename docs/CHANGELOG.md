@@ -6,7 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Egg: set how smooth it is, as on a cylinder:** The egg now has **Sides follow the size** and **Sides**. The switch is on, so every egg looks as before. Turn it off and you choose 32 to 512 sides, in steps of four, round the egg and from bottom to top, also for halves, a cracked and a broken egg. Halves that screw, slip or click together never get coarser than their size asks for, so the room between them stays. The exact body, and with it STEP, is round either way. The value can be saved as default, and AI assistants can set it.
+
 - **The user guide lives under `/guide/`:** instead of 28 folders in the top folder with a name per language, English stays in `/guide/` and every other language sits in `/guide/<code>/` (`/guide/de/`, `/guide/fr/`, …). The page names are the English ones everywhere; German, Dutch and Slovenian had their own. The Node and Docker server forwards the old addresses; a static copy (plain files on a web server) does not, so old bookmarks to the guide need a redirect there.
+
 - **Tool insert: correct a pocket's outline by hand (Discussion #2427, Graham-Stoppani; PR #3124 by @marcus040473):** **A click in the picture** has a third choice, **Changes an outline**. Every pocket then shows the points of its outline, on your photo or drawing: drag a point to move it, click on the line to add one, click a point to take it out. **Undo last correction** and **Outlines as found** take changes back. A corrected pocket stays as you made it when you change the sensitivity, the room all round or the smoothing, and is still there when the insert is opened again. The AI bridge takes the same corrections as `outlines`.
 
 - **README in every language of the app:** 17 new READMEs (Čeština, Dansk, Suomi, Français, עברית, Magyar, Italiano, Bahasa Melayu, Norsk, Português (Brasil), Português (Portugal), Română, Русский, Slovenščina, ไทย, Türkçe, Українська), so all 28 languages have their own. The language line at the top lists all of them, and the source link in the app's footer opens the README in your language.

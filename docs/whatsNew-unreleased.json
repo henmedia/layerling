@@ -121,6 +121,21 @@
   },
   {
     "title": {
+      "en": "Egg: as smooth as you like",
+      "de": "Ei: so glatt, wie du willst",
+      "da": "Æg: så glat, som du vil"
+    },
+    "body": {
+      "en": "The egg now has the same two settings as a cylinder: Sides follow the size, and Sides.\n\nTurn the switch off and choose 32 to 512 sides, for a very smooth egg or one with visible facets. As long as it is on, your eggs look as before.",
+      "de": "Das Ei hat jetzt dieselben zwei Einstellungen wie ein Zylinder: „Seiten folgen der Größe“ und „Seiten“.\n\nSchalte das Erste aus und wähle 32 bis 512 Seiten, für ein ganz glattes Ei oder eines mit sichtbaren Flächen. Solange es an ist, sehen deine Eier aus wie bisher.",
+      "da": "Ægget har nu de samme to indstillinger som en cylinder: „Sider følger størrelsen“ og „Sider“.\n\nSlå den første fra, og vælg 32 til 512 sider, til et helt glat æg eller et med synlige flader. Så længe den er slået til, ser dine æg ud som før."
+    },
+    "guide": {
+      "section": "egg"
+    }
+  },
+  {
+    "title": {
       "en": "Lids, texts, bricks and photos: many small repairs",
       "de": "Deckel, Texte, Bausteine und Fotos: viele kleine Reparaturen",
       "da": "Låg, tekster, klodser og fotos: mange små rettelser"
