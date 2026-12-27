@@ -155,12 +155,21 @@ describe("Audit gp16-05: geometryWorker fault injection", () => {
     w1.onmessage!({ data: { requestId: w1.posted[1].requestId, ok: false, message: "memory access out of bounds", name: "RuntimeError" } });
     await expect(failed).rejects.toThrow("memory access out of bounds");
     expect(w1.terminated).toBe(true);
-    // What was still waiting there is worked out on the page, the failed task itself is not.
+    // What was still waiting there goes to the fresh worker, not to the page, where it froze the editor (Discussion
+    // #3090); the failed task itself is not tried again.
+    expect(FakeWorker.instances).toHaveLength(2);
+    const w2 = FakeWorker.instances[1];
+    w2.hello();
+    await flush();
+    expect(w2.posted).toHaveLength(1);
+    w2.answer(w2.posted[0].requestId, { positions, triangleCount: 1 });
     await expect(waiting).resolves.toMatchObject({ triangleCount: 1 });
-    expect(page.simplifyCalls).toBe(1);
+    expect(page.simplifyCalls).toBe(0);
 
     void simplifyTrianglePositionsOffThread(positions, 1);
+    await flush();
     expect(FakeWorker.instances).toHaveLength(2);
+    expect(w2.posted).toHaveLength(2);
   });
 
   it("ignores late replies from a replaced worker even if carrying the new worker's requestId", async () => {
