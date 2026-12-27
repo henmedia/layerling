@@ -6,6 +6,7 @@
  */
 import { normalizeDesignDescription } from "@/lib/designDescription";
 import { LYL_MEDIA_TYPE } from "@/lib/lylConstants";
+import { loadRepairing } from "@/lib/programFileRepair";
 
 export type ServerDescription = {
   bytes: Uint8Array;
@@ -28,14 +29,14 @@ export async function loadServerDescription(url: string, listedRevision: string)
   }
   const revision = response.headers.get("etag")?.replace(/^W\//, "").replace(/^"|"$/g, "") || listedRevision;
   const bytes = new Uint8Array(await response.arrayBuffer());
-  const { readLylCardText } = await import("@/lib/lylProject");
+  const { readLylCardText } = await loadRepairing(() => import("@/lib/lylProject"));
   const text = await readLylCardText(bytes);
   if (!text) throw new ServerDescriptionError("");
   return { bytes, revision, ...text };
 }
 
 export async function saveServerDescription(url: string, fileName: string, loaded: ServerDescription, description: string, picture: Blob | null): Promise<ServerDescriptionSaved> {
-  const { withLylProjectName } = await import("@/lib/lylProject");
+  const { withLylProjectName } = await loadRepairing(() => import("@/lib/lylProject"));
   const bytes = await withLylProjectName(loaded.bytes, loaded.projectName, description);
   const file = new Blob([bytes.slice().buffer as ArrayBuffer], { type: LYL_MEDIA_TYPE });
   const text = normalizeDesignDescription(description);

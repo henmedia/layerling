@@ -621,6 +621,9 @@ export function crackEdgeNear(net: CrackNetwork, verts: ArrayLike<number>, a: nu
   return false;
 }
 
+/** How far a touching border edge sinks into the body so two pieces meeting along it stay 2-manifold (matches PART_TOUCH_SINK). */
+const FILL_TOUCH_SINK = 0.02;
+
 /**
  * The body that fills the notch, closed: its bottom lies exactly on the notch's floor (the finished points
  * `out`), its top `recess` mm below the surface without the notch. `g`: the notch's depth per point (mm), `dir`:
@@ -628,7 +631,110 @@ export function crackEdgeNear(net: CrackNetwork, verts: ArrayLike<number>, a: nu
  * exactly on each edge, and top and bottom meet there. The gold of the cracks, in single precision.
  */
 export function crackFillBody(out: ArrayLike<number>, indices: ArrayLike<number>, g: ArrayLike<number>, dir: ArrayLike<number>, recess: number) {
-  const body = surfaceFillBody(out, indices, g, dir, recess);
+  const eps = 1e-6;
+  const count = out.length / 3;
+  const triCount = indices.length / 3;
+  // Two active triangles sharing a border edge (both ends at `recess`, e.g. `crackRecess === 0`) would put four faces
+  // on that edge: sink the bottom at those touching border vertices per fan, as patternPartBody does.
+  const along = new Map<number, number[]>();
+  const key = (a: number, b: number) => (a < b ? a * count + b : b * count + a);
+  const inFill = (t: number) => g[indices[t * 3]] - recess > eps || g[indices[t * 3 + 1]] - recess > eps || g[indices[t * 3 + 2]] - recess > eps;
+  const onBorder = (i: number) => Math.abs(g[i] - recess) <= eps;
+  for (let t = 0; t < triCount; t += 1) {
+    if (!inFill(t)) continue;
+    for (let k = 0; k < 3; k += 1) {
+      const p = indices[t * 3 + k], q = indices[t * 3 + ((k + 1) % 3)];
+      if (onBorder(p) && onBorder(q)) {
+        const edge = key(p, q);
+        const list = along.get(edge);
+        if (list) list.push(t);
+        else along.set(edge, [t]);
+      }
+    }
+  }
+  const touching = new Map<number, Set<number>>();
+  along.forEach((tris, edge) => {
+    if (tris.length < 2) return;
+    for (const point of [Math.floor(edge / count), edge % count]) {
+      let set = touching.get(point);
+      if (!set) {
+        set = new Set<number>();
+        touching.set(point, set);
+      }
+      for (const t of tris) set.add(t);
+    }
+  });
+  if (!touching.size) {
+    const body = surfaceFillBody(out, indices, g, dir, recess);
+    return { vertices: Float32Array.from(body.vertices), indices: body.indices };
+  }
+  const faces = Uint32Array.from(indices);
+  const round = new Map<number, number[]>();
+  for (let t = 0; t < triCount; t += 1) {
+    if (!inFill(t)) continue;
+    for (let k = 0; k < 3; k += 1) {
+      const p = faces[t * 3 + k];
+      if (!touching.has(p)) continue;
+      const list = round.get(p);
+      if (list) list.push(t);
+      else round.set(p, [t]);
+    }
+  }
+  const pts = Array.from(out);
+  const depth = Array.from(g);
+  const way = Array.from(dir);
+  const sunk = new Map<number, number[]>();
+  const topPoint = (i: number): Vec3 => {
+    const k = Math.max(0, depth[i] - recess);
+    return [pts[i * 3] + way[i * 3] * k, pts[i * 3 + 1] + way[i * 3 + 1] * k, pts[i * 3 + 2] + way[i * 3 + 2] * k];
+  };
+  let nextVert = count;
+  round.forEach((tris, point) => {
+    const fan = new Map<number, number>(tris.map((t) => [t, t]));
+    const find = (t: number): number => (fan.get(t) === t ? t : find(fan.get(t)!));
+    const byEdge = new Map<number, number>();
+    for (const t of tris) {
+      for (let k = 0; k < 3; k += 1) {
+        const other = faces[t * 3 + k];
+        if (other === point) continue;
+        const seen = byEdge.get(other);
+        if (seen === undefined) byEdge.set(other, t);
+        else fan.set(find(t), find(seen));
+      }
+    }
+    const fans = new Map<number, number[]>();
+    for (const t of tris) {
+      const root = find(t);
+      const list = fans.get(root);
+      if (list) list.push(t);
+      else fans.set(root, [t]);
+    }
+    let kept = false;
+    fans.forEach((members) => {
+      const sinks = members.some((t) => touching.get(point)!.has(t));
+      let at = point;
+      if (kept || !sinks) {
+        at = nextVert;
+        nextVert += 1;
+        pts.push(pts[point * 3], pts[point * 3 + 1], pts[point * 3 + 2]);
+        depth.push(depth[point]);
+        way.push(way[point * 3], way[point * 3 + 1], way[point * 3 + 2]);
+        for (const t of members) for (let k = 0; k < 3; k += 1) if (faces[t * 3 + k] === point) faces[t * 3 + k] = at;
+      }
+      if (!sinks) return;
+      kept = true;
+      const normal = [0, 0, 0];
+      for (const t of members) {
+        const A = topPoint(indices[t * 3]), B = topPoint(indices[t * 3 + 1]), C = topPoint(indices[t * 3 + 2]);
+        const c = cross([B[0] - A[0], B[1] - A[1], B[2] - A[2]], [C[0] - A[0], C[1] - A[1], C[2] - A[2]]);
+        for (let k = 0; k < 3; k += 1) normal[k] += c[k];
+      }
+      const n = norm(normal) ?? [way[point * 3], way[point * 3 + 1], way[point * 3 + 2]];
+      const nl = Math.hypot(n[0], n[1], n[2]);
+      if (nl > 1e-12) sunk.set(at, [pts[point * 3] - (n[0] / nl) * FILL_TOUCH_SINK, pts[point * 3 + 1] - (n[1] / nl) * FILL_TOUCH_SINK, pts[point * 3 + 2] - (n[2] / nl) * FILL_TOUCH_SINK]);
+    });
+  });
+  const body = surfaceFillBody(pts, faces, depth, way, recess, sunk);
   return { vertices: Float32Array.from(body.vertices), indices: body.indices };
 }
 
@@ -690,14 +796,14 @@ export function surfaceFillBody(out: ArrayLike<number>, indices: ArrayLike<numbe
     const c = [indices[f], indices[f + 1], indices[f + 2]];
     const s = c.map((i) => g[i] - recess);
     if (!s.some((x) => x > eps)) continue;
-    // The polygon of the face where the notch is deeper than `recess`: per corner [bottom, top].
-    const poly: Array<[number, number]> = [];
+    // The polygon of the face where the notch is deeper than `recess`: per corner [bottom, top, where it lies].
+    const poly: Array<[number, number, "inside" | "border" | "cut"]> = [];
     for (let k = 0; k < 3; k++) {
       const a = c[k], b = c[(k + 1) % 3], sa = s[k], sb = s[(k + 1) % 3];
-      if (sa >= -eps) poly.push([bottom(a), top(a)]);
+      if (sa >= -eps) poly.push([bottom(a), top(a), sa > eps ? "inside" : "border"]);
       if ((sa > eps && sb < -eps) || (sa < -eps && sb > eps)) {
         const id = iso(a, b);
-        poly.push([id, id]);
+        poly.push([id, id, "cut"]);
       }
     }
     for (let k = 1; k + 1 < poly.length; k++) {
@@ -707,6 +813,13 @@ export function surfaceFillBody(out: ArrayLike<number>, indices: ArrayLike<numbe
       if (A[0] !== B[0] && B[0] !== C[0] && A[0] !== C[0]) tris.push(A[0], C[0], B[0]);
     }
     if (sunk?.size) {
+      // The body ends across the face, from a corner on the border to the point on the edge facing it: a corner that sank
+      // leaves a gap there. From a corner inside, that edge belongs to the next face as well and is closed already.
+      for (let k = 0; k < poly.length; k++) {
+        const P = poly[k], Q = poly[(k + 1) % poly.length];
+        if (P[2] === "border" && P[0] !== P[1] && Q[2] === "cut") tris.push(P[1], P[0], Q[0]);
+        else if (P[2] === "cut" && Q[2] === "border" && Q[0] !== Q[1]) tris.push(P[0], Q[0], Q[1]);
+      }
       for (let k = 0; k < 3; k++) {
         const a = c[k], b = c[(k + 1) % 3];
         if (Math.abs(s[k]) > eps || Math.abs(s[(k + 1) % 3]) > eps) continue;

@@ -265,6 +265,7 @@ import { displayStepFromMillimeters, formatLengthShort, formatLengthWithUnit, fo
 import { getLanguage, numberLocale, shownNumber, t, tPlural, type MessageKey } from "@/lib/i18n";
 import { portOfScrewHoleGroup } from "@/lib/editorPortScrewHoles";
 import { comboLabel } from "@/lib/keyNames";
+import { loadProgramPart } from "@/lib/lazyPanel";
 import { localizedError, localizedErrorDetail } from "@/lib/userErrors";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { displayShapeName, lampshadeAsset, makeShapeFromAsset, planterAsset, renamedShapeName, ropePulleyAsset, shapeAssetDefaultDimensions, shapeKindLabel, typedNamePatch, washerAsset } from "@/lib/shapeCatalog";
@@ -12815,7 +12816,7 @@ export function NameTagLogoFields({ shapeId, logo, workspace, disabled, onChange
     (async () => {
       const source = await iconSourceFromFile(file);
       if (requestId.current !== token) return;
-      const { textLogoFromSvg } = await import("@/lib/editorTextTags");
+      const { textLogoFromSvg } = await loadProgramPart(() => import("@/lib/editorTextTags"));
       const next = await textLogoFromSvg(source.name, source.svg, Boolean(source.picture), logo);
       if (requestId.current !== token) return;
       onChange(next);

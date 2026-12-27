@@ -145,9 +145,21 @@ export function authorizeRemoteRequest(request: Request, role: McpRole, settings
   }
   const origin = request.headers.get("origin");
   if (origin) {
+    const trimmedOrigin = origin.trim();
+    const originWithoutSlash = trimmedOrigin.endsWith("/") ? trimmedOrigin.slice(0, -1) : trimmedOrigin;
+    if (!/^https?:\/\/[^/?#@\s\\]+$/i.test(originWithoutSlash) || originWithoutSlash.endsWith(":")) {
+      return { ok: false, status: 403, error: "layerling MCP rejects requests from other sites." };
+    }
     try {
-      const originUrl = new URL(origin);
-      if (originUrl.protocol !== "http:" && originUrl.protocol !== "https:") {
+      const originUrl = new URL(originWithoutSlash);
+      if (
+        (originUrl.protocol !== "http:" && originUrl.protocol !== "https:") ||
+        originUrl.username ||
+        originUrl.password ||
+        originUrl.pathname !== "/" ||
+        originUrl.search ||
+        originUrl.hash
+      ) {
         return { ok: false, status: 403, error: "layerling MCP rejects requests from other sites." };
       }
       // Reverse proxies often forward X-Forwarded-Host: example.com:443 or Host: nas.local:80 while browsers omit default ports in Origin.

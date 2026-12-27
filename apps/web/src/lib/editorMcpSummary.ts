@@ -4,7 +4,7 @@ import { paintColors } from "@/lib/paint";
 import { loftEffectiveLips, loftMeasures } from "@/lib/loftGeometry";
 import { normalizeShapedFullness, normalizeShapedRim, normalizeShapedSide, normalizeShapedWall, normalizeShapedWidest, shapedBulges, shapedCylinderPlan } from "@/lib/shapedCylinder";
 import { corrugatedLayout } from "@/lib/corrugatedSheet";
-import { normalizeProfileBarType, profileBarLayout, type ProfileBarType } from "@/lib/profileBar";
+import { normalizeProfileBarClearance, normalizeProfileBarType, PROFILE_BAR_SLOT_TYPES, profileBarLayout } from "@/lib/profileBar";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { tubeProfileHasRoundCurve, tubeProfilesOf } from "@/lib/tubeProfile";
 import { tubeInnerDiameter } from "@/lib/tubeDiameters";
@@ -159,9 +159,14 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
   // So do a corrugated sheet and a profile bar: the stored measures may be more than the section takes.
   if ((shape.kind === "corrugatedSheet" || shape.kind === "profileBar") && !shape.importedMesh && !shape.groupedShapes?.length) {
     Object.assign(settings, shape.kind === "profileBar" ? mcpProfileBarSettings(shape) : mcpCorrugatedSettings(shape));
-    // A slot or a bore the bar's type does not have is not there.
+    // A slot, bore or second cell the bar's type does not have is not there.
     const type = shape.kind === "profileBar" ? normalizeProfileBarType(shape.profileBarType) : null;
-    if (type && type !== "slotted") delete settings.profileBarBore;
+    if (type && type !== "slotted") {
+      delete settings.profileBarBore;
+      delete settings.profileBarDouble;
+    } else if (type === "slotted" && !settings.profileBarDouble) {
+      delete settings.profileBarDouble;
+    }
     if (type && !PROFILE_BAR_SLOT_TYPES.has(type)) delete settings.profileBarSlot;
   }
   // Durchmesser und Steigung sagen einer KI nicht, dass hier ein G1/2 steht;
@@ -407,9 +412,6 @@ function mcpCorrugatedSettings(shape: WorkplaneShape): Record<string, string | n
   };
 }
 
-/** The types with a measure in profileBarSlot: the slot, the hat of the omega, the lips of the C purlin. */
-const PROFILE_BAR_SLOT_TYPES: ReadonlySet<ProfileBarType> = new Set(["slotted", "omega", "c"]);
-
 /** The bar's measures as its section takes them, as the properties show them: those its type has. */
 function mcpProfileBarSettings(shape: WorkplaneShape): Record<string, string | number> {
   const layout = profileBarLayout({ ...shape, width: shapeWidth(shape), hole: false });
@@ -420,6 +422,7 @@ function mcpProfileBarSettings(shape: WorkplaneShape): Record<string, string | n
     profileBarRadius: builtMeasure(shape.profileBarRadius, layout.radius),
     ...(PROFILE_BAR_SLOT_TYPES.has(layout.type) ? { profileBarSlot: builtMeasure(shape.profileBarSlot, layout.slot) } : {}),
     ...(layout.type === "slotted" ? { profileBarBore: builtMeasure(shape.profileBarBore, layout.bore) } : {}),
+    ...(shape.profileBarClearance !== undefined ? { profileBarClearance: builtMeasure(shape.profileBarClearance, normalizeProfileBarClearance(shape.profileBarClearance)) } : {}),
   };
 }
 

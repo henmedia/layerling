@@ -2366,7 +2366,7 @@ function arrayFootprints(sources: WorkplaneShape[], turned: boolean): (ArrayFoot
   const counts = sources.some(isBody) ? isBody : sources.some(isHole) ? isHole : () => true;
   return sources.map((shape) => {
     if (!counts(shape)) return null;
-    return (turned ? turnedFootprint((visit) => forEachFramingWorldPoint(shape, visit)) : null) ?? boxFootprint(boundsForShapesOfVertices([shape]));
+    return (turned ? turnedFootprint((visit) => forEachFramingWorldPoint(shape, visit)) : null) ?? boxFootprint(boundsForShapesOfVertices([shape]), turned);
   });
 }
 

@@ -2396,13 +2396,18 @@ export function SketchWorkspace({
     const release = () => {
       zHeldRef.current = false;
     };
+    const releaseOnHide = () => {
+      if (document.visibilityState !== "visible") release();
+    };
     window.addEventListener("keydown", onKey);
     window.addEventListener("keyup", onKey);
     window.addEventListener("blur", release);
+    document.addEventListener("visibilitychange", releaseOnHide);
     return () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("keyup", onKey);
       window.removeEventListener("blur", release);
+      document.removeEventListener("visibilitychange", releaseOnHide);
     };
   }, []);
 
@@ -3088,17 +3093,14 @@ export function SketchWorkspace({
     };
     const onBlur = () => {
       arrowKeysDownRef.current.clear();
+      if (lastPointerRef.current) lastPointerRef.current = { ...lastPointerRef.current, altKey: false, shiftKey: false };
       setAltHeld(false);
       setBendHover(null);
       handOverNow();
       cancelPointerDrags();
     };
     const onVisibility = () => {
-      if (document.visibilityState !== "visible") {
-        setAltHeld(false);
-        setBendHover(null);
-        cancelPointerDrags();
-      }
+      if (document.visibilityState !== "visible") onBlur();
     };
     const onEscapeDrag = (event: KeyboardEvent) => {
       if (event.isComposing || event.keyCode === 229) return;

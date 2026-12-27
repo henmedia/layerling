@@ -136,6 +136,60 @@ function fail(string $message, int $status, array $extra = []): void
 }
 
 /**
+ * Normalises a single bare http(s) origin ("https://class.example.org") as a browser writes it: lower case,
+ * canonical IPv6, and without a default port. Returns null for credentials, paths, queries, fragments, invalid
+ * hostnames, or out-of-range ports.
+ */
+function normalize_origin(string $value, bool $allowTrailingSlash = false): ?string
+{
+    $written = trim($value);
+    if ($allowTrailingSlash) {
+        $written = (string) preg_replace('~/$~', '', $written);
+    }
+    if (!preg_match('~^(https?)://(\[[0-9a-f:]+\]|[^/?#@\s:\\\\[\]]+)(?::(\d+))?$~iD', $written, $parts)) {
+        return null;
+    }
+    $scheme = strtolower($parts[1]);
+    $host = strtolower($parts[2]);
+    if ($host[0] === '[') {
+        $ipv6 = substr($host, 1, -1);
+        if (filter_var($ipv6, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) === false) {
+            return null;
+        }
+        $packed = @inet_pton($ipv6);
+        $canonical = $packed === false ? false : @inet_ntop($packed);
+        if (!is_string($canonical)) {
+            return null;
+        }
+        $host = '[' . strtolower($canonical) . ']';
+    } else {
+        if (preg_match('/[\x00-\x20#%\/:<>?@\[\\\\\]^|\x7f]/', $host) === 1) {
+            return null;
+        }
+        $trimmedDots = rtrim($host, '.');
+        if ($trimmedDots !== '' && preg_match('/^[0-9.]+$/', $trimmedDots) === 1 && filter_var($trimmedDots, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
+            return null;
+        }
+    }
+    $port = '';
+    if (isset($parts[3]) && $parts[3] !== '') {
+        $trimmedPort = ltrim($parts[3], '0');
+        if (strlen($trimmedPort) > 5) {
+            return null;
+        }
+        $portNumber = $trimmedPort === '' ? 0 : (int) $trimmedPort;
+        if ($portNumber > 65535) {
+            return null;
+        }
+        // As a browser writes the origin: lower case, without the default port.
+        if (!(($scheme === 'https' && $portNumber === 443) || ($scheme === 'http' && $portNumber === 80))) {
+            $port = ':' . $portNumber;
+        }
+    }
+    return $scheme . '://' . $host . $port;
+}
+
+/**
  * LAYERLING_EMBED_HOST_ORIGINS: the full origins ("https://class.example.org"), separated by commas, of pages that
  * may frame this copy and use the embedding messages `open` and `saved`. Anything that is not an http(s) origin is
  * left out, as in lib/embedHost.ts.
@@ -151,41 +205,10 @@ function embed_host_origins(): array
     }
     $origins = [];
     foreach (explode(',', $listed) as $entry) {
-        $written = (string) preg_replace('~/$~', '', trim($entry));
-        if (!preg_match('~^(https?)://(\[[0-9a-f:]+\]|[^/?#@\s:\\\\[\]]+)(?::(\d+))?$~i', $written, $parts)) {
-            continue;
+        $origin = normalize_origin($entry, true);
+        if ($origin !== null) {
+            $origins[$origin] = true;
         }
-        $scheme = strtolower($parts[1]);
-        $host = strtolower($parts[2]);
-        if ($host[0] === '[') {
-            $ipv6 = substr($host, 1, -1);
-            if (filter_var($ipv6, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) === false) {
-                continue;
-            }
-            $packed = @inet_pton($ipv6);
-            $canonical = $packed === false ? false : @inet_ntop($packed);
-            if (!is_string($canonical)) {
-                continue;
-            }
-            $host = '[' . strtolower($canonical) . ']';
-        }
-        $port = '';
-        if (isset($parts[3]) && $parts[3] !== '') {
-            $trimmedPort = ltrim($parts[3], '0');
-            if (strlen($trimmedPort) > 5) {
-                continue;
-            }
-            $portNumber = $trimmedPort === '' ? 0 : (int) $trimmedPort;
-            if ($portNumber > 65535) {
-                continue;
-            }
-            // As a browser writes the origin: lower case, without the default port.
-            if (!(($scheme === 'https' && $portNumber === 443) || ($scheme === 'http' && $portNumber === 80))) {
-                $port = ':' . $portNumber;
-            }
-        }
-        $origin = $scheme . '://' . $host . $port;
-        $origins[$origin] = true;
     }
     return array_keys($origins);
 }
@@ -436,8 +459,8 @@ function is_teacher(): bool
 /** The rest of a path that goes into the students' folder (".users/anna" gives "anna"), or null when it does not. */
 function students_path_rest(string $requested): ?string
 {
-    $segments = explode('/', trim(trim(str_replace(chr(92), '/', $requested)), '/'));
-    if (trim($segments[0]) !== STUDENTS_FOLDER) {
+    $segments = explode('/', trim(js_trim(str_replace(chr(92), '/', $requested)), '/'));
+    if (js_trim($segments[0]) !== STUDENTS_FOLDER) {
         return null;
     }
     return implode('/', array_slice($segments, 1));
@@ -486,13 +509,16 @@ function store_root(): ?string
                 @mkdir($usersBase, 0775, true);
             }
             $created = @mkdir($userRoot, 0775, false);
-            if (!$created && !is_dir($userRoot)) {
-                return null;
+            if (!$created) {
+                clearstatcache(true, $userRoot);
+                if (!is_dir($userRoot)) {
+                    return null;
+                }
             }
         }
         if ($created && $user['legacyFolder'] !== null && $user['legacyFolder'] !== $user['folder']) {
             $legacyPath = $usersBase . DIRECTORY_SEPARATOR . $user['legacyFolder'];
-            if (!@is_link($legacyPath) && @is_dir($legacyPath)) {
+            if (is_own_folder($legacyPath)) {
                 error_log(
                     'shared-projects: created user folder .users/' . $user['folder']
                     . '; an earlier folder .users/' . $user['legacyFolder']
@@ -500,6 +526,7 @@ function store_root(): ?string
                 );
             }
         }
+        clearstatcache(true, $userRoot);
         $resolved = realpath($userRoot);
         return $resolved === false ? null : $resolved;
     }
@@ -686,14 +713,32 @@ function revision_for(array $stat): string
 /** Stat of a plain file - symbolic links and directories are refused. */
 function regular_file_stat(string $path): ?array
 {
-    if (!is_file($path) || is_link($path)) {
+    clearstatcache(true, $path);
+    $stat = @lstat($path);
+    if ($stat !== false) {
+        $type = $stat['mode'] & 0170000;
+        if ($type === 0100000) {
+            return ['size' => (int) $stat['size'], 'mtime' => (int) $stat['mtime']];
+        }
+        // On Windows, non-link reparse points (OneDrive placeholders, deduplicated files) report file type 0 in lstat().
+        if ($type !== 0) {
+            return null;
+        }
+    } elseif (DIRECTORY_SEPARATOR === '/') {
         return null;
     }
-    $stat = @stat($path);
-    if ($stat === false) {
+    if (is_link($path)) {
         return null;
     }
-    return ['size' => (int) $stat['size'], 'mtime' => (int) $stat['mtime']];
+    clearstatcache(true, $path);
+    if (!is_file($path)) {
+        return null;
+    }
+    $resolved = @stat($path);
+    if ($resolved === false || ($resolved['mode'] & 0170000) !== 0100000) {
+        return null;
+    }
+    return ['size' => (int) $resolved['size'], 'mtime' => (int) $resolved['mtime']];
 }
 
 /** Whether anything already occupies `$path` on disk, including a directory or a broken symbolic link. */
@@ -1064,10 +1109,11 @@ function same_origin(): bool
         $fetchSite = strtolower(trim((string) ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '')));
         return $fetchSite === '' || $fetchSite === 'same-origin' || $fetchSite === 'none';
     }
-    if (preg_match('#^https?://#i', $origin) !== 1) {
+    $given = normalize_origin((string) $origin, false);
+    if ($given === null) {
         return false;
     }
-    $forwardedHost  = isset($_SERVER['HTTP_X_FORWARDED_HOST']) ? trim(explode(',', $_SERVER['HTTP_X_FORWARDED_HOST'])[0]) : '';
+    $forwardedHost = isset($_SERVER['HTTP_X_FORWARDED_HOST']) ? trim(explode(',', $_SERVER['HTTP_X_FORWARDED_HOST'])[0]) : '';
     $forwardedProto = isset($_SERVER['HTTP_X_FORWARDED_PROTO']) ? strtolower(trim(explode(',', $_SERVER['HTTP_X_FORWARDED_PROTO'])[0])) : '';
     $host = trim($forwardedHost !== '' ? $forwardedHost : ($_SERVER['HTTP_HOST'] ?? ''));
     if ($forwardedProto !== '') {
@@ -1081,16 +1127,15 @@ function same_origin(): bool
         return false;
     }
     if ($host !== '') {
-        $hostForScheme = $scheme === 'https'
-            ? (string) preg_replace('/:443$/', '', $host)
-            : (string) preg_replace('/:80$/', '', $host);
-        if (strcasecmp($origin, $scheme . '://' . $hostForScheme) === 0) {
-            return true;
-        }
-        // A proxy that closes HTTPS but does not say so: an https Origin on the very same host is this site.
-        $hostForHttps = (string) preg_replace('/:443$/', '', $host);
-        if ($forwardedProto === '' && strcasecmp($origin, 'https://' . $hostForHttps) === 0) {
-            return true;
+        $expected = normalize_origin($scheme . '://' . $host, false);
+        if ($expected !== null) {
+            if ($given === $expected) {
+                return true;
+            }
+            // A proxy that closes HTTPS but does not say so: an https Origin on the very same host is this site.
+            if ($forwardedProto === '' && strpos($given, 'https://') === 0 && $given === normalize_origin('https://' . $host, false)) {
+                return true;
+            }
         }
     }
     // LAYERLING_ALLOWED_ORIGINS: full origins or bare hosts, for a proxy that rewrites the host.
@@ -1099,10 +1144,10 @@ function same_origin(): bool
         $listed = $_ENV['LAYERLING_ALLOWED_ORIGINS'] ?? $_SERVER['LAYERLING_ALLOWED_ORIGINS'] ?? null;
     }
     if (is_string($listed) && trim($listed) !== '') {
-        $bare = preg_replace('#^https?://#i', '', $origin);
+        $bare = (string) preg_replace('#^https?://#i', '', $given);
         foreach (explode(',', $listed) as $entry) {
             $entry = rtrim(trim($entry), '/');
-            if ($entry !== '' && (strcasecmp($entry, $origin) === 0 || strcasecmp($entry, $bare) === 0)) {
+            if ($entry !== '' && (strcasecmp($entry, $given) === 0 || strcasecmp($entry, $bare) === 0)) {
                 return true;
             }
         }
@@ -1611,7 +1656,7 @@ function folder_contents_count(string $folder): array
             continue;
         }
         if (is_dir($full)) {
-            $folders += 1;
+            $folders += is_own_folder($full) ? 1 : 0;
             continue;
         }
         if (!is_file($full)) {
@@ -1729,7 +1774,7 @@ function search_store(string $root, string $term): void
                 return;
             }
             $full = $folder . DIRECTORY_SEPARATOR . $entry;
-            if (is_dir($full) && !is_link($full)) {
+            if (is_dir($full) && is_own_folder($full)) {
                 if ($contains($entry)) {
                     $folders[] = ['name' => $entry, 'path' => $folderKey] + @folder_contents_count($full);
                 }
@@ -1800,13 +1845,16 @@ function store_designs(string $root): array
                 continue;
             }
             if (is_dir($full)) {
+                if (!is_own_folder($full)) {
+                    continue;
+                }
                 if ($depth === 0 && $entry === 'Custom shapes') {
                     continue;
                 }
                 $subfolders[] = $entry;
                 continue;
             }
-            if (is_file($full) && preg_match('/\.(lyl|skf)$/iD', $entry)) {
+            if (preg_match('/\.(lyl|skf)$/iD', $entry) && is_file($full)) {
                 $designs[] = ['folder' => $folder, 'entry' => $entry];
             }
         }
@@ -1865,7 +1913,7 @@ function handle_list(string $root, string $folder, ?string $studentsRoot = null)
             continue;
         }
         $full = $folder . DIRECTORY_SEPARATOR . $entry;
-        if (is_dir($full) && !is_link($full)) {
+        if (is_dir($full) && is_own_folder($full)) {
             $folders[] = ['name' => $entry] + @folder_contents_count($full);
             continue;
         }
@@ -2300,7 +2348,7 @@ function handle_save(string $root, string $folder): void
     // The same for a design whose name holds a wide space from before those counted as spaces: it is opened under
     // that name and saved back under the name written today, checked against the revision of the one opened.
     $nameOnDisk = existing_project_file_name($requestedFileName);
-    $savedBefore = preg_match('/\.skf$/iD', trim($requestedFileName)) === 1
+    $savedBefore = preg_match('/\.skf$/iD', js_trim($requestedFileName)) === 1
         || ($nameOnDisk === $requestedFileName && $nameOnDisk !== $fileName);
     // "Box.LYL" is saved back as "Box.lyl". A file system that ignores case finds the same file under both names: then
     // it is written over like any other, with one lock, and nothing is removed afterwards - that would be the design
@@ -2607,8 +2655,11 @@ function handle_save_settings(string $root, string $requested): void
         fail('The settings are not JSON', 400);
     }
     $folder = dirname($filePath);
-    if (!is_dir($folder) && !@mkdir($folder, 0775, true) && !is_dir($folder)) {
-        fail('The store folder is not writable by the web server', 500);
+    if (!is_dir($folder) && !@mkdir($folder, 0775, true)) {
+        clearstatcache(true, $folder);
+        if (!is_dir($folder)) {
+            fail('The store folder is not writable by the web server', 500);
+        }
     }
     $temporaryPath = $folder . DIRECTORY_SEPARATOR . '.' . $requested . '.' . bin2hex(random_bytes(8)) . '.tmp';
     cleanup_later($temporaryPath);
@@ -2961,21 +3012,7 @@ if ($method === 'GET' && ($_GET['embedHost'] ?? '') === '1') {
     send_json(['embedHostOrigins' => embed_host_origins()]);
 }
 
-$root = store_root();
-
-if ($root === null && is_dir(store_base_path())) {
-    // The folder is there, but a signed-in user's own folder in it could not be made (LAYERLING_USER_HEADER):
-    // the web server cannot write to it, which "create a folder" would not explain.
-    $notWritable = configured_store_path() !== null
-        ? 'The folder named in LAYERLING_SHARED_PROJECTS_DIR exists but the web server cannot write to it.'
-        : 'The "' . STORE_DIRECTORY . '" folder exists but the web server cannot write to it.';
-    if ($method === 'GET' && !isset($_GET['fileName'])) {
-        send_json(['enabled' => true, 'projects' => [], 'error' => $notWritable], 500);
-    }
-    fail($notWritable, 500);
-}
-
-if ($root === null) {
+if (!is_dir(store_base_path())) {
     // Not an error: the folder is the switch, and it is off.
     if ($method === 'GET') {
         send_json([
@@ -2987,18 +3024,6 @@ if ($root === null) {
         ]);
     }
     fail('Shared project storage is disabled', 404);
-}
-
-if (!is_writable($root)) {
-    if ($method === 'GET' && !isset($_GET['fileName'])) {
-        send_json([
-            'enabled'  => true,
-            'projects' => [],
-            'error'    => configured_store_path() !== null
-                ? 'The folder named in LAYERLING_SHARED_PROJECTS_DIR exists but the web server cannot write to it.'
-                : 'The "' . STORE_DIRECTORY . '" folder exists but the web server cannot write to it.',
-        ], 500);
-    }
 }
 
 if ($method === 'OPTIONS') {
@@ -3020,6 +3045,32 @@ if ($method === 'POST' && !same_origin()) {
         || (($_GET['copyTo'] ?? '') !== '')
         || (($_GET['renameFileTo'] ?? '') !== '');
     fail($isMutation ? 'Shared projects only accept same-origin changes' : 'Shared projects only accept same-origin saves', 403);
+}
+
+$root = store_root();
+
+if ($root === null) {
+    // The folder is there, but a signed-in user's own folder in it could not be made (LAYERLING_USER_HEADER):
+    // the web server cannot write to it, which "create a folder" would not explain.
+    $notWritable = configured_store_path() !== null
+        ? 'The folder named in LAYERLING_SHARED_PROJECTS_DIR exists but the web server cannot write to it.'
+        : 'The "' . STORE_DIRECTORY . '" folder exists but the web server cannot write to it.';
+    if ($method === 'GET' && !isset($_GET['fileName'])) {
+        send_json(['enabled' => true, 'projects' => [], 'error' => $notWritable], 500);
+    }
+    fail($notWritable, 500);
+}
+
+if (!is_writable($root)) {
+    if ($method === 'GET' && !isset($_GET['fileName'])) {
+        send_json([
+            'enabled'  => true,
+            'projects' => [],
+            'error'    => configured_store_path() !== null
+                ? 'The folder named in LAYERLING_SHARED_PROJECTS_DIR exists but the web server cannot write to it.'
+                : 'The "' . STORE_DIRECTORY . '" folder exists but the web server cannot write to it.',
+        ], 500);
+    }
 }
 
 ensure_store_guard($root);

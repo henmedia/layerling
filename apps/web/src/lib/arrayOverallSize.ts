@@ -13,14 +13,15 @@ export type ArrayPlacement = { at: number; degrees: number; dx: number; dy: numb
 type Point = { x: number; z: number };
 
 /** What an original takes up, in the scene: its height span and an outline that holds it seen from above. */
-export type ArrayFootprint = { minY: number; maxY: number; outline: Point[] };
+export type ArrayFootprint = { minY: number; maxY: number; outline: Point[]; /** Keeps the box axis-aligned around each copy's rotated centre (zero-vertex fallback). */ unrotated?: boolean };
 
 /** The footprint of a body that is only moved: the corners of its box. */
-export function boxFootprint(box: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number }): ArrayFootprint {
+export function boxFootprint(box: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number }, unrotated = false): ArrayFootprint {
   return {
     minY: box.minY,
     maxY: box.maxY,
     outline: [{ x: box.minX, z: box.minZ }, { x: box.maxX, z: box.minZ }, { x: box.maxX, z: box.maxZ }, { x: box.minX, z: box.maxZ }],
+    ...(unrotated ? { unrotated: true } : {}),
   };
 }
 
@@ -76,6 +77,27 @@ export function arrayOverallSize(footprints: readonly (ArrayFootprint | null)[],
     if (!footprint) continue;
     minY = Math.min(minY, footprint.minY + dy);
     maxY = Math.max(maxY, footprint.maxY + dy);
+    if (degrees && footprint.unrotated && footprint.outline.length > 0) {
+      let fMinX = Number.POSITIVE_INFINITY;
+      let fMaxX = Number.NEGATIVE_INFINITY;
+      let fMinZ = Number.POSITIVE_INFINITY;
+      let fMaxZ = Number.NEGATIVE_INFINITY;
+      for (const point of footprint.outline) {
+        if (point.x < fMinX) fMinX = point.x;
+        if (point.x > fMaxX) fMaxX = point.x;
+        if (point.z < fMinZ) fMinZ = point.z;
+        if (point.z > fMaxZ) fMaxZ = point.z;
+      }
+      const mid = { x: (fMinX + fMaxX) / 2, z: (fMinZ + fMaxZ) / 2 };
+      const turned = rotateAroundVertical(mid, center, degrees);
+      const shiftX = turned.x - mid.x + dx;
+      const shiftZ = turned.z - mid.z + dz;
+      minX = Math.min(minX, fMinX + shiftX);
+      maxX = Math.max(maxX, fMaxX + shiftX);
+      minZ = Math.min(minZ, fMinZ + shiftZ);
+      maxZ = Math.max(maxZ, fMaxZ + shiftZ);
+      continue;
+    }
     for (const point of footprint.outline) {
       const turned = degrees ? rotateAroundVertical(point, center, degrees) : point;
       minX = Math.min(minX, turned.x + dx);
