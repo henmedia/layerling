@@ -3427,6 +3427,8 @@ export default function Home() {
   }, [designFolders, normalizedQuery, openFolderId]);
 
   const createFolder = (name: string) => {
+    // Where it was asked for, also when another folder is opened during the wait.
+    const parentId = openFolderIdRef.current;
     void (async () => {
       await serverAnswer.wait();
       // With new designs on the server, a folder belongs there too: one in the browser would only ever stay empty.
@@ -3436,7 +3438,6 @@ export default function Home() {
         return;
       }
       // The name was free when it was typed; the same one asked for again during the wait gets a number.
-      const parentId = openFolderIdRef.current;
       setDesignFolders((current) => createDesignFolder(current, suggestDesignFolderName(current, name, folderOfDesign(current, parentId)), parentId, createLocalId("folder"), Date.now()));
     })();
   };
@@ -3892,9 +3893,9 @@ export default function Home() {
     });
   }, []);
 
-  const createAndOpenProject = (name?: string, options: { keepQuery?: boolean } = {}) => {
+  const createAndOpenProject = (name?: string, options: { keepQuery?: boolean; folderId?: string | null } = {}) => {
     const existing = projectsRef.current;
-    const folderId = folderOfDesign(designFoldersRef.current, openFolderIdRef.current);
+    const folderId = folderOfDesign(designFoldersRef.current, options.folderId === undefined ? openFolderIdRef.current : options.folderId);
     const project = newProject(name ?? t("dashboard.untitledDesign", { number: existing.length + 1 }), existing.length, 0, folderId);
     seedStartCornerRuler(project.id, project.workspace);
     // One entry for memory and the save, so the stored mark below is on the entry memory holds (Antigravity round 40).
@@ -4855,8 +4856,9 @@ export default function Home() {
     const path = writableStorePath(wanted);
     await serverAnswer.wait();
     if (!(options.forceServer ? sharedEnabledRef.current : newDesignsGoToServer())) return { project };
-    // The names of the folder on screen plus working copies bound there; any others show on a 409.
-    const taken = knownServerNamesIn(path);
+    // The names of the folder on screen are known; a name taken in another folder shows when the server refuses it. Not
+    // those of the cards bound there: a file deleted on another computer leaves its card, and its name is free again.
+    const taken = path === sharedPathRef.current ? sharedProjectsRef.current.map((entry) => entry.name) : [];
     const nameFor = (name: string) => duplicateName(name, taken, duplicateNamePatterns(), PROJECT_NAME_LIMIT);
     let named = taken.some((name) => name.trim().toLowerCase() === project.name.trim().toLowerCase()) ? { ...project, name: nameFor(project.name) } : project;
     let queriedServer = false;
@@ -4878,7 +4880,7 @@ export default function Home() {
         return { project, problem: message ? localizedError(message) : t("notice.saveSharedFailed") };
       }
     }
-  }, [knownServerNamesIn, listServerFolderNames, newDesignsGoToServer, putProjectOnServer, serverAnswer]);
+  }, [listServerFolderNames, newDesignsGoToServer, putProjectOnServer, serverAnswer]);
   // For the ways in that are set up above this point.
   const placeNewDesignRef = useRef(placeNewDesign);
   placeNewDesignRef.current = placeNewDesign;
@@ -5071,11 +5073,12 @@ export default function Home() {
     // A second click while the server is still asked would make a second file there.
     if (creatingDesignRef.current) return;
     creatingDesignRef.current = true;
+    const folderId = openFolderIdRef.current;
     try {
       await serverAnswer.wait();
       // On the server's tab a new design goes into the server folder that is open.
       if ((dashboardSectionRef.current === "shared" && sharedEnabledRef.current) || newDesignsGoToServer()) await createProjectInStoreFolder();
-      else createAndOpenProject();
+      else createAndOpenProject(undefined, { folderId });
     } finally {
       creatingDesignRef.current = false;
     }
@@ -5727,20 +5730,24 @@ export default function Home() {
     const emptyInBackup: string[] = [];
     // The files the server really holds, asked for once and only when a design of the backup is here as working copies
     // of server files alone. Not known (server off, an older server, a list cut short): taken as there, as before.
-    let serverFiles: Promise<Set<string> | null> | null = null;
-    const serverStillHasAny = async (cards: DashboardProject[]) => {
+    // `unchanged`: only as this browser knows it, not saved from another computer since.
+    let serverFiles: Promise<Map<string, string | undefined> | null> | null = null;
+    const serverStillHasAny = async (cards: DashboardProject[], unchanged = false) => {
       if (!sharedEnabledRef.current) return true;
       serverFiles ??= fetch(`${SHARED_PROJECTS_ENDPOINT}?all=1`, { cache: "no-store" })
         .then(async (response) => {
           if (!response.ok) return null;
-          const payload = await response.json() as { projects?: Array<{ fileName: string; path?: string }>; emptyFolders?: unknown; truncated?: boolean };
+          const payload = await response.json() as { projects?: Array<{ fileName: string; path?: string; revision?: string }>; emptyFolders?: unknown; truncated?: boolean };
           // An older server answers with the top folder only, which says nothing about the files in folders.
           if (!Array.isArray(payload.projects) || !Array.isArray(payload.emptyFolders) || payload.truncated) return null;
-          return new Set(payload.projects.map((entry) => `${entry.path ?? ""}\n${entry.fileName}`));
+          return new Map(payload.projects.map((entry) => [`${entry.path ?? ""}\n${entry.fileName}`, entry.revision]));
         })
         .catch(() => null);
       const files = await serverFiles;
-      return files === null || cards.some((card) => card.sharedProject && files.has(`${card.sharedProject.path ?? ""}\n${card.sharedProject.fileName}`));
+      return files === null || cards.some((card) => {
+        const key = `${card.sharedProject?.path ?? ""}\n${card.sharedProject?.fileName}`;
+        return Boolean(card.sharedProject) && files.has(key) && (!unchanged || files.get(key) === card.sharedProject!.revision);
+      });
     };
     const addedHere = new Set<string>();
     const showRestored = async (project: DashboardProject, refilled: boolean, thumbnail: Uint8Array | null | undefined, shapes: number) => {
@@ -5882,8 +5889,8 @@ export default function Home() {
           const copyName = t("backupDiffers.copyName", { name: restoredName });
           const versions = [...mine];
           for (const copy of backupCopiesHere(cards, { name: copyName, createdAt: restored.createdAt }, duplicateNamePatterns(), PROJECT_NAME_LIMIT)) {
-            // With new designs on the server the copy went there; it counts as long as its file is still there.
-            if (!copy.sharedProject || await serverStillHasAny([copy])) versions.push(copy);
+            // With new designs on the server the copy went there; it counts as long as its file is still there as it is here.
+            if (!copy.sharedProject || await serverStillHasAny([copy], true)) versions.push(copy);
           }
           await loadEditorHistory();
           const fromBackup = { content: designContentFingerprint(restored), modifiedAt: restored.modifiedAt };
@@ -5906,10 +5913,19 @@ export default function Home() {
           }
           continue;
         }
-        // Restored onto the server earlier under a copy suffix because its name was already taken there: counts while the file is still there.
-        const renamedOnServer = backupRenamedOnServer(cards, { name: restoredName, createdAt: restored.createdAt }, duplicateNamePatterns(), PROJECT_NAME_LIMIT);
-        if (renamedOnServer.length > 0 && await serverStillHasAny(renamedOnServer)) {
-          noteMatchedServerPlace(renamedOnServer, entries[index].folder ?? []);
+        // Restored onto the server earlier under a copy's name, because its own was taken there. A copy made on the server
+        // has the time of its original and such a name too: only one that holds the same is this design, all others are not it.
+        await loadEditorHistory();
+        let renamedOnServer: DashboardProject | null = null;
+        for (const card of backupRenamedOnServer(cards, { name: restoredName, createdAt: restored.createdAt }, duplicateNamePatterns(), PROJECT_NAME_LIMIT)) {
+          if (!(await serverStillHasAny([card], true))) continue;
+          const stored = await loadProjectShapes(card.id, { inPassing: true }).catch(() => null);
+          if (!stored || designContentFingerprint(stored) !== designContentFingerprint(restored)) continue;
+          renamedOnServer = card;
+          break;
+        }
+        if (renamedOnServer) {
+          noteMatchedServerPlace([renamedOnServer], entries[index].folder ?? []);
           onServer += 1;
           continue;
         }
@@ -5927,7 +5943,6 @@ export default function Home() {
           placementWorkplane: restored.placementWorkplane,
           sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
         };
-        await loadEditorHistory();
         const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
         // Before the save and the upload, which pack these values with the design; the design keeps this id on a server.
         restoreSidecars = () => takeBackDesignStorage(local.id);
@@ -6117,12 +6132,9 @@ export default function Home() {
     if (toServer) void refreshSharedProjects();
     commitBrowserFolders(keptFolders());
     const onServerNote = onServer > 0 ? ` ${t("notice.backupOnServerToo", { count: onServer })}` : "";
+    // The sentence counts designs: an empty folder that stayed here is named by the reason alone.
     const serverNote = [
-      stayedInBrowser > 0
-        ? t("notice.sentAllPartial", { done: placedOnServer, failed: stayedInBrowser })
-        : foldersStayedInBrowser > 0
-          ? t("notice.sentAllPartial", { done: placedOnServer, failed: foldersStayedInBrowser })
-          : "",
+      stayedInBrowser > 0 ? t("notice.sentAllPartial", { done: placedOnServer, failed: stayedInBrowser }) : "",
       serverProblem,
     ].filter(Boolean).join(" ");
     const versionsNote = [

@@ -174,9 +174,9 @@ export function backupDesignAlreadyThere(existing: ReadonlyArray<{ name: string;
 }
 
 /**
- * Server working copies of a restored design whose original name was already taken in the server folder and
- * therefore got a copy suffix when placed on the server. Checked on a repeated restore so the same backup
- * adds no second copy.
+ * Cards bound to a server file that a restored design may have become when its name was already taken there and it
+ * got a copy's. Only candidates: a copy made on the server keeps the creation time of its original as well, so the
+ * caller compares what they hold before it takes one for the design.
  */
 export function backupRenamedOnServer<T extends { name: string; createdAt: number; sharedProject?: unknown }>(
   existing: readonly T[],
@@ -187,7 +187,7 @@ export function backupRenamedOnServer<T extends { name: string; createdAt: numbe
   const base = duplicateBaseName(restored.name, patterns);
   return existing.filter((project) => {
     if (!project.sharedProject || project.createdAt !== restored.createdAt) return false;
-    if (project.name === restored.name) return true;
+    if (project.name === restored.name) return false;
     const candidateBase = duplicateBaseName(project.name, patterns);
     if (candidateBase === project.name) return false;
     if (candidateBase === base) return true;
