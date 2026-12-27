@@ -142,7 +142,7 @@ import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, PICTURE_FILE_ACCEPT } from "@
 import type { RemeshCadBrep } from "@/lib/cadMeshRelief";
 import type { LylRestoredProject } from "@/lib/lylProject";
 import { closeNewerDesignWarning, newerDesignWarnings, subscribeToNewerDesigns, warnOfNewerDesign } from "@/lib/newerDesignWarning";
-import { backupCopiesHere, backupDesignAlreadyThere, backupDifference, designsWithoutStoredContent, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, manualBackupFileName, backupNamePrefix, backupThumbnailPath, isBackupFileName, SETTINGS_BACKUP_FILE, type BackupDiffersChoice } from "@/lib/projectBackupNames";
+import { backupCopiesHere, backupDesignAlreadyThere, backupDifference, backupRenamedOnServer, designsWithoutStoredContent, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, manualBackupFileName, backupNamePrefix, backupThumbnailPath, isBackupFileName, SETTINGS_BACKUP_FILE, type BackupDiffersChoice } from "@/lib/projectBackupNames";
 import { applySettingsFile, browserSettingsFile } from "@/lib/applySettingsFile";
 import { parseSettingsFile, settingsFileText } from "@/lib/settingsFile";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
@@ -4846,30 +4846,39 @@ export default function Home() {
    * The design has to be stored here already. A name that is taken in the folder becomes a copy's name; without the
    * server, or if the upload fails, the design stays in this browser and `problem` says why, for the caller's message.
    */
-  const placeNewDesign = useCallback(async (project: DashboardProject, wanted = sharedPathRef.current): Promise<{ project: DashboardProject; problem?: string }> => {
+  const placeNewDesign = useCallback(async (
+    project: DashboardProject,
+    wanted = sharedPathRef.current,
+    options: { forceServer?: boolean } = {},
+  ): Promise<{ project: DashboardProject; problem?: string }> => {
     // Never into the students' folder a teacher reads (Discussion #2536), whichever way the path came.
     const path = writableStorePath(wanted);
     await serverAnswer.wait();
-    if (!newDesignsGoToServer()) return { project };
-    // The names of the folder on screen are known; a name taken in another folder shows when the server refuses it.
-    const taken = path === sharedPathRef.current ? sharedProjectsRef.current.map((entry) => entry.name) : [];
+    if (!(options.forceServer ? sharedEnabledRef.current : newDesignsGoToServer())) return { project };
+    // The names of the folder on screen plus working copies bound there; any others show on a 409.
+    const taken = knownServerNamesIn(path);
     const nameFor = (name: string) => duplicateName(name, taken, duplicateNamePatterns(), PROJECT_NAME_LIMIT);
     let named = taken.some((name) => name.trim().toLowerCase() === project.name.trim().toLowerCase()) ? { ...project, name: nameFor(project.name) } : project;
+    let queriedServer = false;
     for (let attempt = 0; ; attempt += 1) {
       try {
         const saved = await putProjectOnServer(named, path);
         return { project: { ...named, folderId: null, sharedProject: { fileName: saved.fileName, revision: saved.revision, path: saved.path ?? path } } };
       } catch (error) {
         const message = error instanceof Error ? error.message : "";
-        if (message === t("notice.serverNameTaken", { name: named.name }) && attempt < 3) {
+        if (message === t("notice.serverNameTaken", { name: named.name }) && attempt < 10) {
           taken.push(named.name);
+          if (!queriedServer) {
+            queriedServer = true;
+            taken.push(...await listServerFolderNames(path));
+          }
           named = { ...project, name: nameFor(project.name) };
           continue;
         }
         return { project, problem: message ? localizedError(message) : t("notice.saveSharedFailed") };
       }
     }
-  }, [newDesignsGoToServer, putProjectOnServer, serverAnswer]);
+  }, [knownServerNamesIn, listServerFolderNames, newDesignsGoToServer, putProjectOnServer, serverAnswer]);
   // For the ways in that are set up above this point.
   const placeNewDesignRef = useRef(placeNewDesign);
   placeNewDesignRef.current = placeNewDesign;
@@ -5639,12 +5648,25 @@ export default function Home() {
     const restoredProjects: DashboardProject[] = [];
     // Cards that were here but empty and got their content back from the backup; they keep their place and folder.
     const refilledProjects: DashboardProject[] = [];
-    let restoredFolders = designFolders;
+    // On the server's tab, or with new designs on the server, the backup goes there, into the open folder, its folders made below it.
+    await serverAnswer.wait();
+    const toServer = (dashboardSectionRef.current === "shared" && sharedEnabledRef.current) || newDesignsGoToServer();
+    const serverBase = writableStorePath(sharedPathRef.current);
+    const initialFolders = designFoldersRef.current;
+    let restoredFolders = initialFolders;
     // Only the folders a restored design is in are made, and the empty folders the backup holds;
     // a folder of designs that were already here is not.
     const usedFolders = new Set<string>();
-    const keptFolders = () => restoredFolders.filter((folder) => designFolders.some((existing) => existing.id === folder.id)
+    const keptFolders = () => restoredFolders.filter((folder) => initialFolders.some((existing) => existing.id === folder.id)
       || [...usedFolders].some((used) => folderTrail(restoredFolders, used).some((onTheWay) => onTheWay.id === folder.id)));
+    const commitBrowserFolders = (folders: DesignFolder[]) => {
+      if (!folders.some((folder) => !initialFolders.some((existing) => existing.id === folder.id))) return;
+      setDesignFolders((current) => {
+        const next = joinDesignFolders(current, folders, isDesignDeleted(deletedProjectIdsRef.current));
+        designFoldersRef.current = next;
+        return next;
+      });
+    };
     let failed = 0;
     let alreadyThere = 0;
     // Here already, but another version: the backup's is newer (asked about at the end), or the one here is.
@@ -5655,11 +5677,42 @@ export default function Home() {
     let notKept = 0;
     // Of those, the ones whose card here is bound to a file on the server: the notice says where they are (#1572).
     let onServer = 0;
-    // On the server's tab, or with new designs on the server, the backup goes there, into the open folder, its folders made below it.
-    await serverAnswer.wait();
-    const toServer = (dashboardSection === "shared" && sharedEnabledRef.current) || newDesignsGoToServer();
-    const serverBase = writableStorePath(sharedPathRef.current);
+    let placedOnServer = 0;
+    let stayedInBrowser = 0;
+    let foldersStayedInBrowser = 0;
     let serverProblem = "";
+    const createdServerFolders: string[] = [];
+    const usedServerFolders = new Set<string>();
+    const keptEmptyServerFolders = new Set<string>();
+    const matchedServerPaths: string[] = [];
+    const markServerAncestors = (set: Set<string>, path: string) => {
+      for (let cur = path; cur; cur = parentStorePath(cur)) set.add(cur);
+    };
+    const ensureBackupServerFolder = async (base: string, names: string[]): Promise<{ path: string; ok: boolean; error?: string }> => {
+      let path = base;
+      for (const name of names) {
+        const query = new URLSearchParams({ folder: name });
+        if (path) query.set("path", path);
+        const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${query.toString()}`, { method: "POST" }).catch(() => null);
+        if (!response) return { path, ok: false, error: t("notice.folderCreateFailed") };
+        const answer = await response.json().catch(() => null) as { path?: unknown; error?: unknown; created?: unknown } | null;
+        if (!response.ok && response.status !== 409) {
+          const reason = typeof answer?.error === "string" && answer.error ? localizedError(answer.error) : t("notice.folderCreateFailed");
+          return { path, ok: false, error: reason };
+        }
+        path = typeof answer?.path === "string" && answer.path ? answer.path : path ? `${path}/${name}` : name;
+        if ((response.status === 201 || answer?.created === true) && !createdServerFolders.includes(path)) {
+          createdServerFolders.push(path);
+        }
+      }
+      return { path, ok: true };
+    };
+    const placeInBrowserFolder = (project: DashboardProject, folderNames: readonly string[], now: number): DashboardProject => {
+      if (folderNames.length === 0) return project;
+      const fallback = ensureFolderPath(foldersNow(restoredFolders), folderNames, () => createLocalId("folder"), now);
+      restoredFolders = fallback.folders;
+      return { ...project, folderId: fallback.folderId };
+    };
     // Each design goes on its card as soon as it is stored, with its picture, and is not kept in memory beyond its
     // turn (#1945): an iPad's Safari ends a page that holds a whole backup's designs at once, and a restore cut off
     // there left the designs stored but none of them on the list. A design is read from storage when it is opened.
@@ -5683,6 +5736,7 @@ export default function Home() {
       const files = await serverFiles;
       return files === null || cards.some((card) => card.sharedProject && files.has(`${card.sharedProject.path ?? ""}\n${card.sharedProject.fileName}`));
     };
+    const addedHere = new Set<string>();
     const showRestored = async (project: DashboardProject, refilled: boolean, thumbnail: Uint8Array | null | undefined, shapes: number) => {
       if (shapes === 0) {
         emptyInBackup.push(project.name);
@@ -5691,20 +5745,20 @@ export default function Home() {
       if (refilled) {
         refilledProjects.push(project);
         // Its name, its folder and the file it saves into are as they are by now, another tab may have changed them.
-        setProjects((current) => current.map((existing) => (existing.id === project.id
+        updateProjectsNow((current) => current.map((existing) => (existing.id === project.id
           ? { ...project, name: existing.name, folderId: existing.folderId, cardAt: existing.cardAt, sharedProject: existing.sharedProject, sharedAt: existing.sharedAt }
-          : existing)));
+          : existing)), false);
       } else {
+        addedHere.add(project.id);
         restoredProjects.push(project);
         if (project.folderId) usedFolders.add(project.folderId);
         const mine = new Set(restoredProjects.map((restored) => restored.id));
-        setProjects((current) => [
+        updateProjectsNow((current) => [
           ...current.filter((existing) => mine.has(existing.id) && existing.id !== project.id),
           project,
           ...current.filter((existing) => !mine.has(existing.id)),
-        ]);
-        const folders = keptFolders();
-        if (folders.some((folder) => !designFolders.some((existing) => existing.id === folder.id))) setDesignFolders((current) => joinDesignFolders(current, folders, isDesignDeleted(deletedProjectIdsRef.current)));
+        ], false);
+        commitBrowserFolders(keptFolders());
       }
       if (thumbnail) await updateProjectSnapshot({ projectId: project.id, image: pngDataUrl(thumbnail), shapes }).catch(() => undefined);
     };
@@ -5713,10 +5767,10 @@ export default function Home() {
     const noteNewer = (error: unknown) => {
       if (!newerNote && error instanceof Error && /newer than this layerling|requires a newer layerling/.test(error.message)) newerNote = ` ${localizedError(error.message)}`;
     };
-    /** The designs that were here when the restore began, as they are by now: renamed, moved or deleted meanwhile, in another tab too. */
+    /** The designs that were here before this restore began, as they are by now: renamed, moved or deleted meanwhile, in another tab too. */
     const cardsNow = () => {
-      const [live, deleted] = [new Map(projectsRef.current.map((project) => [project.id, project])), isDesignDeleted(deletedProjectIdsRef.current, readDeletedDesignMarks())];
-      return projects.flatMap((project) => (deleted(project.id) ? [] : live.get(project.id) ?? []));
+      const deleted = isDesignDeleted(deletedProjectIdsRef.current, readDeletedDesignMarks());
+      return projectsRef.current.filter((project) => !addedHere.has(project.id) && !deleted(project.id));
     };
     /**
      * The editor stays mounted behind the start page: it must not keep the version that is replaced and save it back. What
@@ -5814,13 +5868,14 @@ export default function Home() {
           }
           const mine = cards.filter((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === restoredName);
           if (!mine.length) {
+            for (const card of namesakes) if (card.sharedProject) matchedServerPaths.push(card.sharedProject.path ?? "");
             onServer += 1;
             continue;
           }
           // A copy added by an earlier restore counts too: the same backup again then asks nothing.
           const copyName = t("backupDiffers.copyName", { name: restoredName });
           const versions = [...mine];
-          for (const copy of backupCopiesHere(cards, { name: copyName, createdAt: restored.createdAt })) {
+          for (const copy of backupCopiesHere(cards, { name: copyName, createdAt: restored.createdAt }, duplicateNamePatterns(), PROJECT_NAME_LIMIT)) {
             // With new designs on the server the copy went there; it counts as long as its file is still there.
             if (!copy.sharedProject || await serverStillHasAny([copy])) versions.push(copy);
           }
@@ -5845,11 +5900,18 @@ export default function Home() {
           }
           continue;
         }
+        // Restored onto the server earlier under a copy suffix because its name was already taken there: counts while the file is still there.
+        const renamedOnServer = backupRenamedOnServer(cards, { name: restoredName, createdAt: restored.createdAt }, duplicateNamePatterns(), PROJECT_NAME_LIMIT);
+        if (renamedOnServer.length > 0 && await serverStillHasAny(renamedOnServer)) {
+          for (const card of renamedOnServer) if (card.sharedProject) matchedServerPaths.push(card.sharedProject.path ?? "");
+          onServer += 1;
+          continue;
+        }
         const now = Date.now() + index;
         const placed = toServer ? { folders: restoredFolders, folderId: null } : ensureFolderPath(foldersNow(restoredFolders), entries[index].folder, () => createLocalId("folder"), now);
         restoredFolders = placed.folders;
         const local: DashboardProject = {
-          ...newProject(restored.projectName || projectNameFromFileName(entries[index].name), projects.length + index, restored.shapes.length, placed.folderId),
+          ...newProject(restored.projectName || projectNameFromFileName(entries[index].name), projectsRef.current.length + index, restored.shapes.length, placed.folderId),
           createdAt: restored.createdAt,
           updatedAt: now,
           revision: now,
@@ -5876,12 +5938,25 @@ export default function Home() {
         // A design the backup holds empty goes up without the picture of the shapes it lost (#2411).
         const thumbnail = restored.shapes.length > 0 ? design.thumbnail : null;
         if (toServer) {
-          const where = await storeFolderPath(serverBase, entries[index].folder ?? []);
-          // The picture from the backup goes up with the design: the server's card showed none until the design was
-          // next saved from the editor (Jürgen Keller, a browser backup restored into the Docker version).
-          const outcome = await placeNewDesign(thumbnail ? { ...local, thumbnailUrl: pngDataUrl(thumbnail) } : local, where);
-          project = outcome.project;
-          if (outcome.problem && !serverProblem) serverProblem = outcome.problem;
+          const folderOutcome = await ensureBackupServerFolder(serverBase, entries[index].folder ?? []);
+          if (folderOutcome.ok) {
+            // The picture from the backup goes up with the design: the server's card showed none until the design was
+            // next saved from the editor (Jürgen Keller, a browser backup restored into the Docker version).
+            const outcome = await placeNewDesign(thumbnail ? { ...local, thumbnailUrl: pngDataUrl(thumbnail) } : local, folderOutcome.path, { forceServer: true });
+            project = outcome.project;
+            if (project.sharedProject) {
+              placedOnServer += 1;
+              markServerAncestors(usedServerFolders, project.sharedProject.path ?? folderOutcome.path);
+            } else {
+              stayedInBrowser += 1;
+              if (outcome.problem && !serverProblem) serverProblem = outcome.problem;
+              project = placeInBrowserFolder(project, entries[index].folder ?? [], now);
+            }
+          } else {
+            stayedInBrowser += 1;
+            if (folderOutcome.error && !serverProblem) serverProblem = folderOutcome.error;
+            project = placeInBrowserFolder(project, entries[index].folder ?? [], now);
+          }
         }
         if (saved.historyTrimmed) restoredHistoryTrimmed.push({ name: project.name, ...saved.historyTrimmed });
         warnOfNewerDesign(project.name, restored.savedWithNewerVersion);
@@ -5925,7 +6000,7 @@ export default function Home() {
           // Replacing keeps the card, its folder and the file it saves into; a copy is a card of its own beside it.
           const base: DashboardProject = choice === "replace"
             ? card
-            : { ...newProject(t("backupDiffers.copyName", { name }), projects.length + index, restored.shapes.length, card.folderId ?? null), createdAt: restored.createdAt };
+            : { ...newProject(t("backupDiffers.copyName", { name }), projectsRef.current.length + index, restored.shapes.length, card.folderId ?? null), createdAt: restored.createdAt };
           let taken: DashboardProject = {
             ...base,
             // A version the backup holds empty does not keep the picture of the shapes it replaces (#2411).
@@ -5969,12 +6044,23 @@ export default function Home() {
             clearUnsavedProject(taken.id, now);
             replaced += 1;
           } else {
-            if (newDesignsGoToServer()) {
-              const where = await storeFolderPath(serverBase, entries[index].folder ?? []);
-              const thumb = restored.shapes.length > 0 ? design.thumbnail : null;
-              const outcome = await placeNewDesign(thumb ? { ...taken, thumbnailUrl: pngDataUrl(thumb) } : taken, where);
-              taken = outcome.project;
-              if (outcome.problem && !serverProblem) serverProblem = outcome.problem;
+            if (toServer) {
+              const folderOutcome = await ensureBackupServerFolder(serverBase, entries[index].folder ?? []);
+              if (folderOutcome.ok) {
+                const thumb = restored.shapes.length > 0 ? design.thumbnail : null;
+                const outcome = await placeNewDesign(thumb ? { ...taken, thumbnailUrl: pngDataUrl(thumb) } : taken, folderOutcome.path, { forceServer: true });
+                taken = outcome.project;
+                if (taken.sharedProject) {
+                  placedOnServer += 1;
+                  markServerAncestors(usedServerFolders, taken.sharedProject.path ?? folderOutcome.path);
+                } else {
+                  stayedInBrowser += 1;
+                  if (outcome.problem && !serverProblem) serverProblem = outcome.problem;
+                }
+              } else {
+                stayedInBrowser += 1;
+                if (folderOutcome.error && !serverProblem) serverProblem = folderOutcome.error;
+              }
             }
             copied += 1;
           }
@@ -5992,20 +6078,48 @@ export default function Home() {
         }
       }
     }
-    for (const path of emptyFolderPaths) {
-      if (toServer) {
-        await storeFolderPath(serverBase, path);
-        continue;
+    const restoredCount = restoredProjects.length + refilledProjects.length;
+    const sameServerPlace = !serverBase || matchedServerPaths.some((path) => path === serverBase || path.startsWith(`${serverBase}/`));
+    const restoreEmptyFolders = restoredCount > 0
+      || (alreadyThere + onServer === 0)
+      || (toServer ? onServer > 0 && sameServerPlace : alreadyThere > 0);
+    if (restoreEmptyFolders) {
+      for (const path of emptyFolderPaths) {
+        if (toServer && !(placedOnServer === 0 && stayedInBrowser > 0)) {
+          const folderOutcome = await ensureBackupServerFolder(serverBase, path);
+          if (folderOutcome.ok) {
+            markServerAncestors(keptEmptyServerFolders, folderOutcome.path);
+            continue;
+          }
+          foldersStayedInBrowser += 1;
+          if (folderOutcome.error && !serverProblem) serverProblem = folderOutcome.error;
+        }
+        const placed = ensureFolderPath(foldersNow(restoredFolders), path, () => createLocalId("folder"), Date.now());
+        restoredFolders = placed.folders;
+        if (placed.folderId) usedFolders.add(placed.folderId);
       }
-      const placed = ensureFolderPath(foldersNow(restoredFolders), path, () => createLocalId("folder"), Date.now());
-      restoredFolders = placed.folders;
-      if (placed.folderId) usedFolders.add(placed.folderId);
+    }
+    // Remove newly created empty server folders whose designs fell back to the browser.
+    if (createdServerFolders.length > 0 && (stayedInBrowser > 0 || foldersStayedInBrowser > 0)) {
+      const unused = [...createdServerFolders]
+        .filter((folderPath) => !usedServerFolders.has(folderPath) && !keptEmptyServerFolders.has(folderPath))
+        .sort((a, b) => b.split("/").length - a.split("/").length);
+      for (const folderPath of unused) {
+        const query = new URLSearchParams({ path: folderPath, deleteFolder: "1" });
+        await fetch(`${SHARED_PROJECTS_ENDPOINT}?${query.toString()}`, { method: "DELETE" }).catch(() => null);
+      }
     }
     if (toServer) void refreshSharedProjects();
-    const folders = keptFolders();
-    if (folders.some((folder) => !designFolders.some((existing) => existing.id === folder.id))) setDesignFolders((current) => joinDesignFolders(current, folders, isDesignDeleted(deletedProjectIdsRef.current)));
+    commitBrowserFolders(keptFolders());
     const onServerNote = onServer > 0 ? ` ${t("notice.backupOnServerToo", { count: onServer })}` : "";
-    const restoredCount = restoredProjects.length + refilledProjects.length;
+    const serverNote = [
+      stayedInBrowser > 0
+        ? t("notice.sentAllPartial", { done: placedOnServer, failed: stayedInBrowser })
+        : foldersStayedInBrowser > 0
+          ? t("notice.sentAllPartial", { done: placedOnServer, failed: foldersStayedInBrowser })
+          : "",
+      serverProblem,
+    ].filter(Boolean).join(" ");
     const versionsNote = [
       replaced > 0 ? t("notice.backupReplaced", { count: replaced }) : "",
       copied > 0 ? t("notice.backupCopied", { count: copied }) : "",
@@ -6015,9 +6129,10 @@ export default function Home() {
     // The notes are sentences of their own; the notice before them does not always end with a full stop.
     const withVersions = (text: string) => (versionsNote ? `${text}${/[.!?。]$/.test(text) ? "" : "."} ${versionsNote}` : text);
     if (restoredCount === 0 && failed === 0 && notKept === 0 && alreadyThere + onServer > 0) {
-      setDashboardNotice((alreadyThere === 0
+      const base = alreadyThere === 0
         ? t("notice.backupAllOnServer", { count: onServer, name: file.name })
-        : withVersions(t("notice.backupAllThere", { count: alreadyThere + onServer, name: file.name }) + onServerNote)) + shapesNote);
+        : withVersions(t("notice.backupAllThere", { count: alreadyThere + onServer, name: file.name }) + onServerNote);
+      setDashboardNotice(appendNoticeSentence(base + shapesNote, serverNote), Boolean(serverNote));
       return;
     }
     const skippedNote = (alreadyThere > 0 && restoredCount > 0 ? ` ${t("notice.backupAlreadyThere", { count: alreadyThere })}` : "") + onServerNote;
@@ -6026,21 +6141,21 @@ export default function Home() {
       : tPlural(restoredCount, "notice.backupRestored", "notice.backupRestored", { name: file.name })) + skippedNote;
     // The names end the sentence: a note after them needs a full stop between.
     const emptyNote = emptyInBackup.length
-      ? ` ${t("notice.backupEmptyInBackup", { count: emptyInBackup.length, names: emptyInBackup.join("; ") })}${shapesNote || serverProblem ? "." : ""}`
+      ? ` ${t("notice.backupEmptyInBackup", { count: emptyInBackup.length, names: emptyInBackup.join("; ") })}${shapesNote || serverNote ? "." : ""}`
       : "";
     const restoredWithVersions = withVersions(restoredText + (newerNote && !/[.!?。]$/.test(restoredText) ? "." : "") + newerNote);
     const trimmedNote = restoredHistoryTrimmed
       .map((trimmed) => `${trimmed.name}: ${historyTrimmedText(trimmed)}`)
       .reduce((acc, part) => appendNoticeSentence(acc, part), "");
     setDashboardNotice(appendNoticeSentence(
-      restoredWithVersions + ((emptyNote || shapesNote || serverProblem) && !/[.!?。]$/.test(restoredWithVersions) ? "." : "") + emptyNote + shapesNote + (serverProblem ? ` ${serverProblem}` : ""),
+      restoredWithVersions + ((emptyNote || shapesNote || serverNote) && !/[.!?。]$/.test(restoredWithVersions) ? "." : "") + emptyNote + shapesNote + (serverNote ? ` ${serverNote}` : ""),
       trimmedNote,
-    ), failed > 0 || notKept > 0 || emptyInBackup.length > 0 || restoredHistoryTrimmed.length > 0 || Boolean(serverProblem));
+    ), failed > 0 || notKept > 0 || emptyInBackup.length > 0 || restoredHistoryTrimmed.length > 0 || Boolean(serverNote));
     } finally {
       fontsRead?.();
       restoreBusyRef.current = false;
     }
-  }, [claimStoredWriteRevision, clearUnsavedProject, dashboardSection, designFolders, newDesignsGoToServer, placeNewDesign, projects, refreshSharedProjects, serverAnswer, storeFolderPath, updateProjectSnapshot]);
+  }, [claimStoredWriteRevision, clearUnsavedProject, newDesignsGoToServer, placeNewDesign, refreshSharedProjects, serverAnswer, updateProjectSnapshot]);
 
   // A 3MF with colour changes by height asks whether to cut it into a body per colour (Discussion #2108), as in the editor.
   const { ask: askHeightColours, dialog: heightColoursDialog } = useHeightColoursQuestion();

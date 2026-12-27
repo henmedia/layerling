@@ -5,6 +5,7 @@
  * The .lyl files are already compressed, so the ZIP only stores them.
  */
 
+import { duplicateBaseName, type DuplicateNamePatterns } from "@/lib/duplicateName";
 import { sliceStartSafe } from "@/lib/exportNames";
 import { backupStamp } from "@/lib/fileBackupRules";
 
@@ -173,12 +174,40 @@ export function backupDesignAlreadyThere(existing: ReadonlyArray<{ name: string;
 }
 
 /**
+ * Server working copies of a restored design whose original name was already taken in the server folder and
+ * therefore got a copy suffix when placed on the server. Checked on a repeated restore so the same backup
+ * adds no second copy.
+ */
+export function backupRenamedOnServer<T extends { name: string; createdAt: number; sharedProject?: unknown }>(
+  existing: readonly T[],
+  restored: { name: string; createdAt: number },
+  patterns: DuplicateNamePatterns,
+  limit = 80,
+): T[] {
+  const base = duplicateBaseName(restored.name, patterns);
+  return existing.filter((project) => {
+    if (!project.sharedProject || project.createdAt !== restored.createdAt) return false;
+    if (project.name === restored.name) return true;
+    const candidateBase = duplicateBaseName(project.name, patterns);
+    if (candidateBase === project.name) return false;
+    if (candidateBase === base) return true;
+    return project.name.length >= limit - 1 && candidateBase.length > 0 && base.startsWith(candidateBase);
+  });
+}
+
+/**
  * The copies an earlier restore of the backup added beside a design ("Keep both"). `name` is the name such a copy gets;
  * one that went to the server may carry a number or "copy" as well, where the name was taken in the folder.
  */
-export function backupCopiesHere<T extends { name: string; createdAt: number; sharedProject?: unknown }>(existing: readonly T[], copy: { name: string; createdAt: number }): T[] {
+export function backupCopiesHere<T extends { name: string; createdAt: number; sharedProject?: unknown }>(
+  existing: readonly T[],
+  copy: { name: string; createdAt: number },
+  patterns?: DuplicateNamePatterns,
+  limit = 80,
+): T[] {
+  const renamed = patterns ? new Set(backupRenamedOnServer(existing, copy, patterns, limit)) : null;
   return existing.filter((project) => project.createdAt === copy.createdAt
-    && (project.name === copy.name || (Boolean(project.sharedProject) && project.name.includes(copy.name))));
+    && (project.name === copy.name || (Boolean(project.sharedProject) && (project.name.includes(copy.name) || Boolean(renamed?.has(project))))));
 }
 
 /**
