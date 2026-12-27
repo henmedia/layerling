@@ -487,7 +487,12 @@ function paintedPlaces({ areas, pixel, flip }: PreparedPicturePaint, box: Box): 
     }
   }
   if (places.length <= SIGHT_SAMPLES) return places;
-  return Array.from({ length: SIGHT_SAMPLES }, (_, index) => places[Math.floor((index * places.length) / SIGHT_SAMPLES)]);
+  // One from each of SIGHT_SAMPLES equal stretches, each at another spot in it: every so many-th one stood in a single
+  // column wherever the rows were a multiple of the samples (400 or 800 rows), and whatever lay beside it went unseen.
+  return Array.from({ length: SIGHT_SAMPLES }, (_, index) => {
+    const spot = (index * 0.6180339887498949) % 1;
+    return places[Math.floor(((index + spot) * places.length) / SIGHT_SAMPLES)];
+  });
 }
 
 /**

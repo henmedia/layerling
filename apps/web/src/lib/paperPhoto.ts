@@ -451,6 +451,9 @@ function meeting(a: PaperPoint, b: PaperPoint, c: PaperPoint, d: PaperPoint): Pa
   return { x: (first * (c.x - d.x) - (a.x - b.x) * second) / denominator, y: (first * (c.y - d.y) - (a.y - b.y) * second) / denominator };
 }
 
+/** How far outside the photo, in its own lengths, a corner cut off by its border is looked for. */
+const REACH_OUTSIDE = 0.4;
+
 function reduceToFour(outline: readonly PaperPoint[], bounds?: { width: number; height: number }): PaperPoint[] | null {
   const corners = [...outline];
   if (corners.length < 4) return null;
@@ -480,11 +483,11 @@ function reduceToFour(outline: readonly PaperPoint[], bounds?: { width: number; 
       if (ahead < 0 || beyond < 0) continue;
       const area = Math.abs(cross(from, point, to)) / 2;
       // A segment along the photo's border is a cropped corner, not a real paper edge: drop it before a real side
-      // as long as the reconstructed corner stays within one photo length of the frame.
+      // as long as the reconstructed corner stays near the frame. Farther out it hangs on a side only a few pixels long.
       const isBorder = Boolean(
         onBorder?.(from, to)
-        && point.x >= -bounds!.width && point.x <= 2 * bounds!.width
-        && point.y >= -bounds!.height && point.y <= 2 * bounds!.height,
+        && point.x >= -REACH_OUTSIDE * bounds!.width && point.x <= (1 + REACH_OUTSIDE) * bounds!.width
+        && point.y >= -REACH_OUTSIDE * bounds!.height && point.y <= (1 + REACH_OUTSIDE) * bounds!.height,
       );
       if ((isBorder && !bestIsBorder) || (isBorder === bestIsBorder && area < bestArea)) {
         bestIsBorder = isBorder;

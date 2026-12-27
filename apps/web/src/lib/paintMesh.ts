@@ -1706,13 +1706,14 @@ const MAX_PAINTED_MESHES = 600;
 const MAX_PAINTED_MESH_FACES = 2_000_000;
 type PaintedCacheEntry = { shape: WorkplaneShape; revision: number; fontState: string; painted: PaintedMesh };
 const paintedMeshCache = new Set<PaintedCacheEntry>();
-const paintedByStrokes = new WeakMap<readonly PaintStroke[], PaintedCacheEntry>();
+/** Weak on both sides: the Undo history holds the strokes, and an entry the limits let go would live on with them. */
+const paintedByStrokes = new WeakMap<readonly PaintStroke[], WeakRef<PaintedCacheEntry>>();
 let paintedMeshFaces = 0;
 
 function storePaintedCacheEntry(shape: WorkplaneShape, revision: number, fontState: string, painted: PaintedMesh) {
   const entry: PaintedCacheEntry = { shape: { ...shape }, revision, fontState, painted };
   paintedMeshCache.add(entry);
-  if (shape.paint) paintedByStrokes.set(shape.paint, entry);
+  if (shape.paint) paintedByStrokes.set(shape.paint, new WeakRef(entry));
   paintedMeshFaces += painted.faces.length;
   while (paintedMeshCache.size > MAX_PAINTED_MESHES || (paintedMeshCache.size > 2 && paintedMeshFaces > MAX_PAINTED_MESH_FACES)) {
     const oldest = paintedMeshCache.values().next().value;
@@ -1792,7 +1793,7 @@ export function paintedBodyMesh(shape: WorkplaneShape): PaintedMesh | null {
   const runtime = loaded && !manifoldGaveUpOn(shape.paint) ? loaded : null;
   const revision = manifoldRevision();
   const fontState = paintFontState(shape);
-  const fast = paintedByStrokes.get(shape.paint);
+  const fast = paintedByStrokes.get(shape.paint)?.deref();
   if (fast && paintedMeshCache.has(fast) && fast.revision === revision && fast.fontState === fontState && fast.shape.paint === shape.paint && sameShapeApartFromPlacement(fast.shape, shape)) {
     paintedMeshCache.delete(fast);
     paintedMeshCache.add(fast);
@@ -1802,7 +1803,7 @@ export function paintedBodyMesh(shape: WorkplaneShape): PaintedMesh | null {
     if (entry.revision === revision && entry.fontState === fontState && entry.shape.paint === shape.paint && sameShapeApartFromPlacement(entry.shape, shape)) {
       paintedMeshCache.delete(entry);
       paintedMeshCache.add(entry);
-      paintedByStrokes.set(shape.paint, entry);
+      paintedByStrokes.set(shape.paint, new WeakRef(entry));
       return entry.painted;
     }
   }
@@ -2087,7 +2088,8 @@ function colorsOfFacesBelow<T>(mesh: MeshData, painted: MeshData, colors: readon
 type SightBody = { shape: WorkplaneShape; revision: number; fontState: string; mesh: MeshData; bvh: MeshBVH; box: THREE.Box3; geometry: THREE.BufferGeometry };
 /** The bodies looked past last, each with a tree over its own mesh: the next lasso over the same bodies builds none. */
 const sightBodies = new Set<SightBody>();
-const sightBodyByShape = new WeakMap<WorkplaneShape, SightBody>();
+/** Weak on both sides, as paintedByStrokes. */
+const sightBodyByShape = new WeakMap<WorkplaneShape, WeakRef<SightBody>>();
 let sightBodyFaces = 0;
 /** At most this many distinct sight bodies kept: far more than one design shows, or every lasso over it would build all their trees again. */
 const MAX_SIGHT_BODIES = 5000;
@@ -2098,7 +2100,7 @@ function sightBody(given: WorkplaneShape): SightBody | null {
   const shape = given.paint ? { ...given, paint: undefined } : given;
   const revision = manifoldRevision();
   const fontState = paintFontState(shape);
-  const fast = sightBodyByShape.get(given);
+  const fast = sightBodyByShape.get(given)?.deref();
   if (fast && sightBodies.has(fast) && fast.revision === revision && fast.fontState === fontState && sameShapeApartFromPlacement(fast.shape, shape)) {
     sightBodies.delete(fast);
     sightBodies.add(fast);
@@ -2108,7 +2110,7 @@ function sightBody(given: WorkplaneShape): SightBody | null {
     if (entry.revision === revision && entry.fontState === fontState && sameShapeApartFromPlacement(entry.shape, shape)) {
       sightBodies.delete(entry);
       sightBodies.add(entry);
-      sightBodyByShape.set(given, entry);
+      sightBodyByShape.set(given, new WeakRef(entry));
       return entry;
     }
   }
@@ -2133,7 +2135,7 @@ function sightBody(given: WorkplaneShape): SightBody | null {
     throw error;
   }
   sightBodies.add(made);
-  sightBodyByShape.set(given, made);
+  sightBodyByShape.set(given, new WeakRef(made));
   sightBodyFaces += made.mesh.faces.length;
   while (sightBodies.size > MAX_SIGHT_BODIES || (sightBodies.size > 1 && sightBodyFaces > MAX_SIGHT_FACES)) {
     const dropped = sightBodies.values().next().value;

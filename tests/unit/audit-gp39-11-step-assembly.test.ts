@@ -117,5 +117,9 @@ ENDSEC;`;
     const placed = step.replace("ENDSEC;", "#50=NEXT_ASSEMBLY_USAGE_OCCURRENCE('1','Red','',#60,#4,$);\nENDSEC;");
     expect(stepColors(placed).bodies.size).toBe(0);
     expect(stepColors(step).bodies.get("SubRoot")).toEqual(["#0000ff"]);
+    // The context is the representation the body stands in, or one the file says is the same shape: the body's own colour.
+    expect(stepColors(placed.replace("(#40),#99", "(#40),#8")).bodies.get("SubRoot")).toEqual(["#0000ff"]);
+    const related = placed.replace("ENDSEC;", "#99=SHAPE_REPRESENTATION('',(#11),#11);\n#98=SHAPE_REPRESENTATION_RELATIONSHIP('','',#99,#8);\nENDSEC;");
+    expect(stepColors(related).bodies.get("SubRoot")).toEqual(["#0000ff"]);
   });
 });

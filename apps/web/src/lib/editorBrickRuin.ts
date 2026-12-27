@@ -118,12 +118,12 @@ function ruinBundle({ house, bricks, rest }: RuinHouse, wall: WorkplaneShape, go
     color: house.color,
     hidden: house.hidden,
     locked: house.locked,
-    surfaceTexture: undefined,
-    surfaceTextureLayers: undefined,
-    edgeTreatmentHistory: undefined,
   };
   const group = parts.length > 1 ? groupedShape(parts) : null;
-  const built = group ? { ...group, ...same, groupOperation: "bundle" as const } : { ...wall, ...same };
+  // The wall left alone is the wall's own body: its edge steps and its own texture stay with it.
+  const built = group
+    ? { ...group, ...same, groupOperation: "bundle" as const, surfaceTexture: undefined, surfaceTextureLayers: undefined, edgeTreatmentHistory: undefined }
+    : { ...wall, ...same };
   return carryPreservedShapeMetadata(house, canonicalizeShape(carryShapePivot(house, built)));
 }
 

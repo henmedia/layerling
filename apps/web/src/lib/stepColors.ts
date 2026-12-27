@@ -125,6 +125,8 @@ export function stepColors(text: string): StepColors {
   const overridingStyledBodies: string[] = [];
   const products: Array<[number, string]> = [];
   let placesParts = false;
+  // Representations the file says are the same shape (a part's placements and its solid are often two of them).
+  const plainRelations = new Map<number, number[]>();
   // Linear O(N) scan of `#id = body;` statements (skipping single-quoted strings) to avoid quadratic regex backtracking
   // on malformed STEP files with many `#id=` headers and missing semicolons.
   let pos = 0;
@@ -177,6 +179,12 @@ export function stepColors(text: string): StepColors {
     else if (/^OVER_RIDING_STYLED_ITEM\s*\(/i.test(body)) overridingStyledBodies.push(body);
     else if (/^PRODUCT\s*\(/i.test(body)) products.push([id, body]);
     else if (/^NEXT_ASSEMBLY_USAGE_OCCURRENCE\s*\(/i.test(body)) placesParts = true;
+    else if (/^SHAPE_REPRESENTATION_RELATIONSHIP\s*\(/i.test(body)) {
+      const [one, other] = references(body);
+      if (one === undefined || other === undefined) continue;
+      plainRelations.set(one, [...(plainRelations.get(one) ?? []), other]);
+      plainRelations.set(other, [...(plainRelations.get(other) ?? []), one]);
+    }
   }
 
   const refCache = new Map<number, number[]>();
@@ -199,13 +207,6 @@ export function stepColors(text: string): StepColors {
     if ((tried.get(id) ?? Infinity) <= depth || (globalMissDepth.get(id) ?? Infinity) <= depth) return undefined;
     const body = entities.get(id);
     if (!body || depth > 8) return undefined;
-    // Context-scoped instance styles colour one placement in an assembly (read per instance by XCAF), not the shared
-    // prototype body itself: reading them here leaks one instance's colour onto every sibling instance of the same part.
-    // A file that places no parts has no instances: there it is the body's own colour.
-    if (placesParts && /^PRESENTATION_STYLE_BY_CONTEXT\s*\(/i.test(body)) {
-      if (depth === 0) topColorCache.set(id, undefined);
-      return undefined;
-    }
     tried.set(id, depth);
     const rgb = COLOUR_RGB.exec(body);
     if (rgb) {
@@ -238,6 +239,36 @@ export function stepColors(text: string): StepColors {
   // The colour of each styled body; a STYLED_ITEM names its styles first and the item it colours last. An
   // OVER_RIDING_STYLED_ITEM (ISO 10303-46) names the style it replaces after the item: read as a plain one, that style
   // was taken for the item, and the colour set over a body's own was lost. It comes second, so it wins.
+  // What a representation holds: itself, its bodies and their faces, also those of the ones it is plainly related to.
+  const heldBy = new Map<number, Set<number>>();
+  const holds = (representation: number, item: number) => {
+    let held = heldBy.get(representation);
+    if (!held) {
+      held = new Set([representation]);
+      const next = [representation];
+      for (const other of plainRelations.get(representation) ?? []) next.push(other);
+      for (let id = next.pop(); id !== undefined; id = next.pop()) {
+        for (const reference of references(entities.get(id) ?? "")) {
+          const kind = entities.get(reference) ?? "";
+          if (held.has(reference)) continue;
+          if (BODY_ITEMS.test(kind) || SHELL_ITEMS.test(kind)) next.push(reference);
+          else if (!FACE_ITEMS.test(kind)) continue;
+          held.add(reference);
+        }
+      }
+      heldBy.set(representation, held);
+    }
+    return held.has(item);
+  };
+  // A style by context may colour one placement of a part in an assembly (read per instance by XCAF): read as the body's
+  // own, one instance's colour leaked onto every other instance of that part. It is the body's own where its context, named
+  // last, is the representation the body stands in, and in a file that places no parts.
+  const colorsOnePlacement = (style: number, item: number) => {
+    const body = entities.get(style) ?? "";
+    if (!placesParts || !/^PRESENTATION_STYLE_BY_CONTEXT\s*\(/i.test(body)) return false;
+    const context = references(body).pop();
+    return context === undefined || !holds(context, item);
+  };
   const itemColors = new Map<number, string>();
   const faceColors = new Map<number, string>();
   const applyStyled = (body: string, afterItem: number) => {
@@ -247,7 +278,7 @@ export function stepColors(text: string): StepColors {
     const kind = entities.get(item) ?? "";
     const target = BODY_ITEMS.test(kind) ? itemColors : FACE_ITEMS.test(kind) ? faceColors : null;
     if (!target) return;
-    const color = ids.slice(0, ids.length - 1 - afterItem).map((id) => colorOf(id)).find(Boolean);
+    const color = ids.slice(0, ids.length - 1 - afterItem).map((id) => (colorsOnePlacement(id, item) ? undefined : colorOf(id))).find(Boolean);
     if (color) target.set(item, color);
   };
   for (const body of styledBodies) applyStyled(body, 0);

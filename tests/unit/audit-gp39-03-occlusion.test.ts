@@ -179,6 +179,27 @@ describe("Audit gp39-03: picture paint and multi-body paint occlusion", () => {
     }
   });
 
+  it.each([400, 790, 800])("sees a body beside a post and one a plate goes through, in a picture of %i rows", (side) => {
+    // Every so many-th pixel stood in one column for 400 and 800 rows: what lay beside it went unseen.
+    const red = picture(side, side, () => RED);
+    const plate = image(red, 40, { elevation: 60 });
+    const slab = box("slab", { width: 60, depth: 60, height: 5 });
+    const post = box("post", { width: 6, depth: 60, height: 10, elevation: 5, x: -19 });
+    const through = box("through", { width: 40, depth: 60, height: 2, elevation: 4, x: 6, rotationZ: 20 });
+    const up = new THREE.Vector3(0, 1, 0);
+    const prep = preparePicturePaint(kernel, plate, pictureAreas(red, normalizePicturePaint({ background: true })));
+    try {
+      expect(picturePaintTargets(prep, [slab, post]).targets.map((s) => s.id)).toContain("slab");
+      expect(colorAtWorldPoint(withPicturePaint(kernel, prep, slab)!, new THREE.Vector3(5, 5, 3), up)).toBe("#dc1414");
+      picturePaintTargets(prep, [slab, through]);
+      const painted = withPicturePaint(kernel, prep, slab)!;
+      const colors = [-10, 16].map((x) => colorAtWorldPoint(painted, new THREE.Vector3(x, 5, 3), up));
+      expect([...colors].sort()).toEqual(["#888888", "#dc1414"]);
+    } finally {
+      prep.release();
+    }
+  });
+
   it("handles interlocking tilted bodies without painting the covered half or dropping the visible half", () => {
     const red = picture(80, 40, () => RED);
     // Two crossed planks tilting opposite ways around Z: plankA is higher on the left (x<0), plankB is higher on the right (x>0).

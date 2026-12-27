@@ -78,4 +78,13 @@ describe("Audit gp39-11: paperPhoto degenerate corners, collinear projections, a
       });
     }
   });
+
+  it("does not throw a cut-off corner far out of the photo where the next side is only a few pixels long", () => {
+    const sheet: PaperCorners = [{ x: 68, y: 60 }, { x: 202, y: 46 }, { x: 232, y: 218 }, { x: 78, y: 238 }];
+    const found = findPaperCorners(renderSheetPhoto(300, 220, sheet, { width: 160, height: 180 }));
+    expect(found).not.toBeNull();
+    for (const corner of sheet) {
+      expect(Math.min(...found!.map((point) => Math.hypot(point.x - corner.x, point.y - corner.y)))).toBeLessThan(25);
+    }
+  });
 });

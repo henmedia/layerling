@@ -72,5 +72,10 @@ describe("audit gp39-02: ruin preserves lock, pivot and metadata", () => {
     expect(singlePivot.x).toBeCloseTo(pivotBefore.x, 4);
     expect(singlePivot.y).toBeCloseTo(pivotBefore.y, 4);
     expect(singlePivot.z).toBeCloseTo(pivotBefore.z, 4);
+
+    // The wall left alone keeps its own edge steps, so its fillet can still be changed.
+    const steps = [{ id: "h1", createdAt: 1, feature: { kind: "fillet", amount: 1, edgeCount: 1 }, before: wall }] as unknown as WorkplaneShape["edgeTreatmentHistory"];
+    const rounded = { ...opened, wall: { ...opened.wall, edgeTreatmentHistory: steps } };
+    expect(ruinPreview(rounded, singleRes)!.edgeTreatmentHistory).toHaveLength(1);
   });
 });
