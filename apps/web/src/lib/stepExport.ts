@@ -28,7 +28,7 @@ import { enclosurePartSolid } from "@/lib/enclosureSolid";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import { hingeWorldParts } from "@/lib/hingeParts";
-import { expandBundles, exportBundleScopeOf, groupOpensAsDrawn, restoreGroupedChildren, splitBoreTube } from "@/lib/editorBooleans";
+import { cutAsDrawn, expandBundles, exportBundleScopeOf, groupOpensAsDrawn, restoreGroupedChildren, splitBoreTube } from "@/lib/editorBooleans";
 import { exportColorKey } from "@/lib/exportColors";
 import { groupShowsPartColors, multicolorIsFromPaint } from "@/lib/groupColors";
 import { groupIsResized, localGroupBounds, meshForShape, type MeshData } from "@/lib/editorMeshCore";
@@ -1585,13 +1585,13 @@ const partOrigins = new WeakMap<WorkplaneShape, PartOrigin>();
 const openedByTheCut = new WeakSet<WorkplaneShape>();
 
 /**
- * Marks the groups in a cut group that were resized before the cut and carry no mesh of their own: the editor cut with
- * their parts opened (expandGroupsForBoolean). `parts`: the group's parts as they are built, in their order.
+ * Marks the groups in a cut group that were resized before the cut and carry no mesh of their own, where the editor cut
+ * with their parts opened (expandGroupsForBoolean). `parts`: the group's parts as they are built, in their order.
  */
 function markOpenedByTheCut(group: WorkplaneShape, parts: readonly WorkplaneShape[]) {
   if (!group.importedMesh) return;
   group.groupedShapes?.forEach((part, index) => {
-    if (part.groupedShapes?.length && !part.importedMesh && groupIsResized(part)) openedByTheCut.add(parts[index]);
+    if (part.groupedShapes?.length && !part.importedMesh && groupIsResized(part) && !cutAsDrawn(group, part)) openedByTheCut.add(parts[index]);
   });
 }
 
