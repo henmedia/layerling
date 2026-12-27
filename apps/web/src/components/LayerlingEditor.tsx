@@ -19323,7 +19323,7 @@ export function LayerlingEditor({
       result = await buildGroupedShapeOffThread(selectedShapes, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
     } catch (error) {
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
-      setNotice(localizedThrownError(error));
+      setNotice(withLooseHoleHint(localizedThrownError(error), selectedShapes.some((shape) => shape.hole)));
       return;
     } finally {
       if (groupUnderWayRef.current === underWay) groupUnderWayRef.current = null;

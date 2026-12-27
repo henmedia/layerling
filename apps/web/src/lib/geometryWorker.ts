@@ -82,6 +82,8 @@ type Pending = {
 
 let worker: Worker | null = null;
 let workerReady: Promise<Worker | null> | null = null;
+/** Ends a worker that has not said hello yet, without giving workers up. */
+let cancelStart: (() => void) | null = null;
 let disabled = false;
 let crashes = 0;
 let requestCounter = 0;
@@ -180,6 +182,9 @@ export function wholeOnThePage<T>(make: () => Promise<T>): Promise<T> {
 
 /** Stops the worker, and forgets what it kept. */
 function stopWorker() {
+  // One still starting too: it would take the work a second time beside the one started after it (Antigravity).
+  cancelStart?.();
+  cancelStart = null;
   worker?.terminate();
   worker = null;
   simplifySourceInWorker = null;
@@ -244,6 +249,14 @@ function startWorker(): Promise<Worker | null> {
       resolve(null);
     };
     const startTimer = setTimeout(giveUp, GEOMETRY_WORKER_START_TIMEOUT_MS);
+    cancelStart = () => {
+      if (started) return;
+      started = true;
+      clearTimeout(startTimer);
+      created.terminate();
+      // Not the worker in use: whoever waits for it asks for the next one.
+      resolve(created);
+    };
     created.onmessage = (event: MessageEvent<GeometryWorkerResponse>) => {
       if (isBuildMessage(event.data)) {
         if (started) return;
@@ -281,14 +294,15 @@ function startWorker(): Promise<Worker | null> {
         } catch (error) {
           entry.reject(error instanceof Error ? error : new Error(String(error)));
         }
-        if (response.kernelLost) replaceWorker();
+        // Not when passOverCalledOff has just done so.
+        if (response.kernelLost && worker === created) replaceWorker();
         return;
       }
       const error = new Error(response.message);
       error.name = response.name;
       // Out of memory in the kernel: what it holds is not to be trusted any more, so the next task gets a fresh worker.
       // By name too: a loading that was "aborted" leaves the kernels sound.
-      if (response.kernelLost || (/^(?:WebAssembly\.)?RuntimeError$|^OcctError$/.test(error.name) && isKernelMemoryFault(error))) replaceWorker();
+      if (worker === created && (response.kernelLost || (/^(?:WebAssembly\.)?RuntimeError$|^OcctError$/.test(error.name) && isKernelMemoryFault(error)))) replaceWorker();
       entry.reject(error);
     };
     const crash = () => {
@@ -363,6 +377,8 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
       if (entry) runFallback(entry.fallback, entry.signal).then(entry.resolve, entry.reject);
     };
     const handOverAgain = () => {
+      // The time it waited behind the task that was stopped does not count, nor does the start of the new worker.
+      clearTimeout(pending.get(requestId)?.timer);
       void startWorker().then((again) => {
         const entry = pending.get(requestId);
         // Answered, called off, or that worker was stopped as well: whoever stopped it hands over what waits.
@@ -371,8 +387,6 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
           toPage();
           return;
         }
-        // The time it waited behind the task called off does not count.
-        clearTimeout(entry.timer);
         entry.timer = startTimer();
         try {
           const packedAgain = packValue(args);
