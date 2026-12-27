@@ -5989,7 +5989,10 @@ function SketchStrokePanel({
   if (stroke) lastStroke.current = stroke;
   const current = stroke ?? lastStroke.current;
   const set = (patch: Partial<SketchStroke>) => onChange({ ...current, ...patch });
-  const options = <T extends string>(label: string, values: readonly T[], value: T, labelOf: (option: T) => string, apply: (next: T) => void, note?: string) => (
+  // An open line is always centred, so with open lines alone the position cannot be chosen (#3115: the buttons lit up and nothing
+  // moved). The chosen position stays in the sketch and counts again once an outline is closed; an empty sketch can be set ahead.
+  const alignLocked = hasOpen && !hasClosed;
+  const options = <T extends string>(label: string, values: readonly T[], value: T, labelOf: (option: T) => string, apply: (next: T) => void, note?: string, locked = false) => (
     <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={label}>
       <span>{label}</span>
       <div className="shell-opening-options">
@@ -6000,7 +6003,7 @@ function SketchStrokePanel({
             role="radio"
             aria-checked={value === option}
             className={value === option ? "active" : ""}
-            disabled={!stroke}
+            disabled={!stroke || locked}
             onClick={() => apply(option)}
           >
             {labelOf(option)}
@@ -6034,7 +6037,7 @@ function SketchStrokePanel({
             <span>{t("sketch.strokeOn")}</span>
           </label>
           <SketchImageRange label={t("sketch.strokeWidth")} value={current.width} min={0.05} max={20} accuracy={accuracy} disabled={!stroke} onChange={(width) => set({ width })} />
-          {options<SketchStrokeAlign>(t("sketch.strokeAlign"), SKETCH_STROKE_ALIGNS, current.align, (option) => t(`sketch.strokeAlign.${option}`), (align) => set({ align }), hasClosed ? undefined : t("sketch.strokeAlignHint"))}
+          {options<SketchStrokeAlign>(t("sketch.strokeAlign"), SKETCH_STROKE_ALIGNS, alignLocked ? "center" : current.align, (option) => t(`sketch.strokeAlign.${option}`), (align) => set({ align }), hasClosed ? undefined : t("sketch.strokeAlignHint"), alignLocked)}
           {options<SketchStrokeJoin>(t("sketch.strokeJoin"), SKETCH_STROKE_JOINS, current.join, (option) => t(`sketch.strokeJoin.${option}`), (join) => set({ join }))}
           {options<SketchStrokeCap>(t("sketch.strokeCap"), SKETCH_STROKE_CAPS, current.cap, (option) => t(`sketch.strokeCap.${option}`), (cap) => set({ cap }), hasOpen ? undefined : t("sketch.strokeCapHint"))}
           <label className="sketch-stroke-toggle">
