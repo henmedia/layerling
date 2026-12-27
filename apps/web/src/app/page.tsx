@@ -1912,14 +1912,19 @@ export default function Home() {
   const embedHostLinkRef = useRef<EmbedHostLink | null>(null);
   const [embedHost, setEmbedHost] = useState<EmbedHost | null>(null);
   const openForEmbedHostRef = useRef<(request: EmbedHostOpenRequest) => void>(() => undefined);
+  const pendingEmbedOpenRef = useRef<EmbedHostOpenRequest | null>(null);
   useEffect(() => {
-    const link = createEmbedHostLink(window, setEmbedHost, {
+    const link = createEmbedHostLink(window, (host) => {
+      pendingEmbedOpenRef.current = null;
+      setEmbedHost(host);
+    }, {
       // Asked only when framed: a page in its own tab never makes this request.
       allowedOrigins: () => fetchEmbedHostOrigins(SHARED_PROJECTS_ENDPOINT),
       onOpen: (request) => openForEmbedHostRef.current(request),
     });
     embedHostLinkRef.current = link;
     return () => {
+      pendingEmbedOpenRef.current = null;
       link?.dispose();
       embedHostLinkRef.current = null;
     };
@@ -4095,7 +4100,14 @@ export default function Home() {
       setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.openSharedFailed"));
     } finally {
       setOpeningSharedKey(null);
-      if (!heldByCaller) openingSharedRef.current = false;
+      if (!heldByCaller) {
+        openingSharedRef.current = false;
+        const next = pendingEmbedOpenRef.current;
+        if (next) {
+          pendingEmbedOpenRef.current = null;
+          openForEmbedHostRef.current(next);
+        }
+      }
     }
   }, [openLylProjectFromFile]);
 
@@ -4105,7 +4117,10 @@ export default function Home() {
    * left for the start page first, and a student's design opens as the teacher's read-only copy.
    */
   openForEmbedHostRef.current = (request) => {
-    if (openingSharedRef.current) return;
+    if (openingSharedRef.current) {
+      pendingEmbedOpenRef.current = request;
+      return;
+    }
     openingSharedRef.current = true;
     void (async () => {
       try {
@@ -4125,6 +4140,11 @@ export default function Home() {
         setDashboardNotice(t("notice.openSharedFailed"));
       } finally {
         openingSharedRef.current = false;
+        const next = pendingEmbedOpenRef.current;
+        if (next) {
+          pendingEmbedOpenRef.current = null;
+          openForEmbedHostRef.current(next);
+        }
       }
     })();
   };

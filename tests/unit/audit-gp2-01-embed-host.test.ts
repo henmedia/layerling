@@ -84,7 +84,7 @@ describe("audit gp2-01: embedHost origin parity and layerling:open serialization
 
   it("serializes openForEmbedHostRef and openSharedProject via a synchronous ref", () => {
     const pageSource = readFileSync(path.join(process.cwd(), "apps/web/src/app/page.tsx"), "utf8");
-    expect(pageSource).toMatch(/openForEmbedHostRef\.current = \(request\) => \{\s*if \(openingSharedRef\.current\) return;\s*openingSharedRef\.current = true;/);
+    expect(pageSource).toMatch(/openForEmbedHostRef\.current = \(request\) => \{\s*if \(openingSharedRef\.current\) \{\s*pendingEmbedOpenRef\.current = request;\s*return;\s*\}\s*openingSharedRef\.current = true;/);
     expect(pageSource).toContain('if (viewRef.current === "editor") openDashboard();');
   });
 });
