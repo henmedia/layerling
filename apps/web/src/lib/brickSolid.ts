@@ -395,12 +395,24 @@ function figureTrunk(cad: OcctKernel, own: OwnShape, trunk: { reach: number; rad
   return own(cad.unifySameDomain(fuse(cad, own, own(cad.extrude(section, 2 * trunk.reach, 0, 0)), [side, other])));
 }
 
+/** A figure's outer body before the stud holes are cut: every dimension is linear in `m.scale`. */
+function figureWhole(cad: OcctKernel, own: OwnShape, plan: NonNullable<ReturnType<typeof brickFigurePlan>>): ShapeHandle {
+  const { sole, trunk, nose } = plan;
+  const ball = own(cad.translate(own(cad.makeSphere(nose.radius)), 0, -nose.y, nose.z));
+  return fuse(cad, own, figureSole(cad, own, sole), [figureTrunk(cad, own, trunk), ...plan.turns.map((turn) => figureTurn(cad, own, turn)), ball]);
+}
+
 /** A figure standing on two studs, as its mesh. */
 function figureBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: BrickMeasures): ShapeHandle {
   const plan = brickFigurePlan(settings, m)!;
-  const { sole, trunk, nose } = plan;
-  const ball = own(cad.translate(own(cad.makeSphere(nose.radius)), 0, -nose.y, nose.z));
-  const whole = fuse(cad, own, figureSole(cad, own, sole), [figureTrunk(cad, own, trunk), ...plan.turns.map((turn) => figureTurn(cad, own, turn)), ball]);
+  let whole = figureWhole(cad, own, plan);
+  // At very large free scales (pitch >= 150 mm) OCCT's multi-piece fuse on the revolved arms/trunk can lose a shell;
+  // falling back to fusing at normal scale and uniformly scaling keeps normal/1.216.0 figures untouched.
+  if (!cad.isValid(whole) && m.scale !== 1) {
+    const unit = brickSettings({ ...settings, brickScale: "normal", brickPitch: undefined });
+    whole = own(cad.scale(figureWhole(cad, own, brickFigurePlan(unit, brickMeasures(unit))!), { x: 0, y: 0, z: 0 }, m.scale));
+  }
+  const { sole } = plan;
   return cut(cad, own, whole, [-sole.reach, sole.reach].map((x) => upright(cad, own, x, 0, sole.hole, -1, sole.holeDepth)));
 }
 
