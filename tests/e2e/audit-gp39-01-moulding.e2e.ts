@@ -1,7 +1,7 @@
 import { OcctKernel, type ShapeHandle, type Vec3 } from "occt-wasm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { mouldingSolid } from "@/lib/cadMoulding";
-import { mouldingProfile } from "@/lib/mouldingProfile";
+import { mouldingProfile, type MouldingProfile } from "@/lib/mouldingProfile";
 
 let cad: OcctKernel;
 beforeAll(async () => {
@@ -55,5 +55,42 @@ describe("audit gp39-01: moulding kernel fixes", () => {
     for (const made of [batten2, batten25, ogee25, qr2, qr25]) cad.release(made.solid);
     cad.release(cut);
     cad.release(prism);
+  }, 60_000);
+
+  it("checks leaningSolid volume against exact circular arcs, not a 16-step polygon", () => {
+    const rise = 20;
+    const house = cad.extrude(cad.makeFace(cad.makeWire([[-20, 0], [20, 0], [20, 20], [0, 20 + rise], [-20, 20]].map(([x, y], i, all) => {
+      const [x2, y2] = all[(i + 1) % all.length];
+      return cad.makeLineEdge(v([x, y, 0]), v([x2, y2, 0]));
+    }))), 0, 0, 50);
+    const roof = edgesOf(house, (low, high) => low[1] > 19.9 && !(low[1] > 20.1 && high[2] - low[2] > 49));
+
+    // Both profiles have >2% area difference between exact arcs and the 16-step polygon.
+    const deepCut: MouldingProfile = {
+      start: [0, 0],
+      sides: [
+        { kind: "line", to: [4.0, 0] },
+        { kind: "line", to: [4.0, 0.05] },
+        { kind: "arc", via: [0.05, 4.0], to: [4.0, 7.95] },
+        { kind: "line", to: [4.0, 8.0] },
+        { kind: "line", to: [0, 8.0] },
+        { kind: "line", to: [0, 0] },
+      ],
+    };
+    const bigTurn: MouldingProfile = {
+      start: [0, 1.8],
+      sides: [
+        { kind: "arc", via: [5.0, 2.0], to: [0, 2.2] },
+        { kind: "line", to: [0, 1.8] },
+      ],
+    };
+    for (const profile of [deepCut, bigTurn]) {
+      const made = mouldingSolid(cad, roof, { profile, otherFace: false });
+      expect(made.openCorners).toBe(0);
+      expect(cad.isValid(made.solid)).toBe(true);
+      expect(cad.getVolume(made.solid)).toBeGreaterThan(1000);
+      cad.release(made.solid);
+    }
+    cad.release(house);
   }, 60_000);
 });

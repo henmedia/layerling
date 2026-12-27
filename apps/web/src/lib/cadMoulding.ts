@@ -191,6 +191,30 @@ const areaOf = (points: MouldingPoint[]) => points.reduce((sum, [p, q], index) =
   return sum + (p * q2 - p2 * q) / 2;
 }, 0);
 
+/** Exact signed area and first moments of a profile with straight lines and circular arcs. */
+function profileMoments(profile: MouldingProfile) {
+  let area = 0, mp = 0, mq = 0;
+  let from = profile.start;
+  for (const side of profile.sides) {
+    const to = side.to;
+    const cross2 = from[0] * to[1] - to[0] * from[1];
+    area += cross2 / 2;
+    mp += ((from[0] + to[0]) * cross2) / 6;
+    mq += ((from[1] + to[1]) * cross2) / 6;
+    if (side.kind === "arc") {
+      const { centre, radius, begin, turn } = mouldingArc(from, side.via, to);
+      const seg = 0.5 * radius * radius * (turn - Math.sin(turn));
+      const arm = (2 / 3) * radius ** 3 * Math.sin(turn / 2) ** 3;
+      const mid = begin + turn / 2;
+      area += seg;
+      mp += seg * centre[0] + arm * Math.cos(mid);
+      mq += seg * centre[1] + arm * Math.sin(mid);
+    }
+    from = to;
+  }
+  return { area, mp, mq };
+}
+
 /** The profile as a flat face, facing `way`: a face looking back would come out as a body turned inside out. */
 function profileFace(cad: OcctKernel, frame: Frame, profile: MouldingProfile, points: MouldingPoint[], leans: boolean, way: Vec3, own: OwnShape) {
   return own(cad.makeFace(own(cad.makeWire(profileEdges(cad, frame, profile, leans, own, areaOf(points) * dot(cross(frame.out, frame.away), way) < 0)))));
@@ -226,13 +250,13 @@ function leaningSolid(cad: OcctKernel, run: Run, profile: MouldingProfile, point
   const caps = [rows[0], rows[rows.length - 1]].map((edges) => own(cad.makeFace(own(cad.makeWire(edges)))));
   const solid = own(cad.sewAndSolidify([...caps, ...sides.flatMap((side) => cad.getSubShapes(side, "face").map(own))], 1e-5));
   // As large as the section is, times the way between the two: a side the kernel turned over would show here.
-  const [low, high] = sections.map((section) => points.map((point) => placed(section, point)));
-  const triangles = points.slice(2).map((_, index) => [0, index + 1, index + 2]);
-  const across = triangles.reduce((sum, [a, b, c]) => {
-    const way = add(add(add(add(add(high[a], high[b]), high[c]), low[a], -1), low[b], -1), low[c], -1);
-    return sum + dot(cross(add(low[b], low[a], -1), add(low[c], low[a], -1)), way) / 6;
-  }, 0);
-  if (Math.abs(cad.getVolume(solid) / Math.abs(across) - 1) > 0.02) throw new Error(MOULDING_FAILED_MESSAGE);
+  const { area, mp, mq } = profileMoments(profile);
+  const along = run.ends[0].along;
+  const reach0 = dot(add(sections[1].point, sections[0].point, -1), along);
+  const reachP = dot(add(sections[1].out, sections[0].out, -1), along);
+  const reachQ = dot(add(sections[1].away, sections[0].away, -1), along);
+  const across = dot(cross(sections[0].out, sections[0].away), along) * (area * reach0 + mp * reachP + mq * reachQ);
+  if (!(Math.abs(across) > 0) || Math.abs(cad.getVolume(solid) / Math.abs(across) - 1) > 0.02) throw new Error(MOULDING_FAILED_MESSAGE);
   return solid;
 }
 
