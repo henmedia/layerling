@@ -7923,7 +7923,33 @@ html[data-theme="dark"] .visibility-hidden-badge {
   appearance: none;
 }
 
-.sketch-mode-badge.switchable :is(select, input):focus-visible {
+.sketch-operation-switch {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.sketch-operation-switch button {
+  padding: 4px 10px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sketch-operation-switch button:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.sketch-operation-switch button[aria-pressed="true"] {
+  color: #1d6b39;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px #37a95b;
+}
+
+.sketch-mode-badge.switchable :is(select, input, button):focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 1px;
 }

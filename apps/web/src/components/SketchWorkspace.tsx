@@ -3940,15 +3940,14 @@ export function SketchWorkspace({
     <main className="sketch-workspace-stage" style={sketchColorStyle}>
       {onOperationChange ? (
         <div className="sketch-mode-badge switchable" title={t("sketch.operationHint")}>
-          <select
-            aria-label={t("sketch.operationHint")}
-            value={operation}
-            onChange={(event) => onOperationChange(event.target.value as SketchOperation)}
-          >
-            <option value="extrude">{t("sketch.modeBadgeExtrude")}</option>
-            <option value="revolve">{t("sketch.modeBadgeRevolve")}</option>
-            <option value="sweep">{t("sketch.modeBadgeSweep")}</option>
-          </select>
+          {/* All three in view, one click apart (Discussion #3091). */}
+          <div className="sketch-operation-switch" role="group" aria-label={t("sketch.operationHint")}>
+            {(["extrude", "revolve", "sweep"] as const).map((kind) => (
+              <button key={kind} type="button" aria-pressed={operation === kind} onClick={() => onOperationChange(kind)}>
+                {t(kind === "revolve" ? "sketch.modeBadgeRevolve" : kind === "sweep" ? "sketch.modeBadgeSweep" : "sketch.modeBadgeExtrude")}
+              </button>
+            ))}
+          </div>
           {operation === "sweep" && onSweepAnchorChange ? (
             <select
               aria-label={t("sketch.sweepAnchorHint")}
