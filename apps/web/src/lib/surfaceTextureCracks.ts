@@ -696,7 +696,7 @@ export function crackFillBody(out: ArrayLike<number>, indices: ArrayLike<number>
     for (const t of tris) {
       for (let k = 0; k < 3; k += 1) {
         const other = faces[t * 3 + k];
-        if (other === point) continue;
+        if (other === point || depth[other] - recess < -eps) continue;
         const seen = byEdge.get(other);
         if (seen === undefined) byEdge.set(other, t);
         else fan.set(find(t), find(seen));
