@@ -1,6 +1,26 @@
 [
   {
     "title": {
+      "en": "The tools explain themselves, with pictures",
+      "de": "Die Werkzeuge erklären sich selbst, mit Bildern",
+      "da": "Værktøjerne forklarer sig selv, med billeder"
+    },
+    "body": {
+      "en": "Rest the mouse on a tool of the ribbon for a second. A card says what it does, and many tools show a small picture, before and after. It works on greyed-out tools too.\n\nInteractive Help (Shift+F1) shows the same text and picture on a click, on a tablet too.\n\nIf the name is enough for you, switch off Help cards in the ribbon in the workspace settings.",
+      "de": "Lass die Maus eine Sekunde auf einem Werkzeug des Menübands ruhen. Eine Karte sagt, was es tut, und viele Werkzeuge zeigen ein kleines Bild, vorher und nachher. Das geht auch bei ausgegrauten Werkzeugen.\n\nDie Interaktive Hilfe (Umschalt+F1) zeigt denselben Text und dasselbe Bild auf einen Klick, auch auf dem Tablet.\n\nGenügt dir der Name, schalte in den Arbeitsbereich-Einstellungen „Hilfekarten im Menüband“ aus.",
+      "da": "Lad musen hvile et sekund på et værktøj i båndet. Et kort fortæller, hvad det gør, og mange værktøjer viser et lille billede, før og efter. Det virker også på grå værktøjer.\n\nInteraktiv hjælp (Shift+F1) viser den samme tekst og det samme billede ved et klik, også på en tablet.\n\nEr navnet nok for dig, så slå Hjælpekort i båndet fra i Arbejdsområdeindstillinger."
+    },
+    "guide": {
+      "chapter": "view"
+    },
+    "image": {
+      "file": "help-cards.jpg",
+      "width": 1200,
+      "height": 730
+    }
+  },
+  {
+    "title": {
       "en": "Mouldings: cornices, skirting boards and window frames",
       "de": "Zierleisten: Gesims, Sockelleiste und Fensterrahmen",
       "da": "Lister: gesims, fodliste og vinduesramme"
