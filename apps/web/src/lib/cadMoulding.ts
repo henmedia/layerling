@@ -308,15 +308,109 @@ function runSolid(cad: OcctKernel, run: Run, profile: MouldingProfile, points: M
   const foot = { ...start, point: add(start.point, along, -before) };
   const reach = scaled(along, before + length + after);
   let solid = own(cad.extrude(profileFace(cad, foot, profile, points, false, along, own), reach.x, reach.y, reach.z));
+  if (start.mitre && finish.mitre) {
+    // Cutting both mitres in one cutAll call avoids a second full boolean pass on the extruded prism.
+    try {
+      const trimmed = own(cad.cutAll(solid, [
+        own(cad.halfSpace(start.point, scaled(start.mitre.normal, -1))),
+        own(cad.halfSpace(finish.point, scaled(finish.mitre.normal, -1))),
+      ]));
+      if (cad.subShapeCount(trimmed, "solid") === 1) return trimmed;
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
+    }
+  }
   for (const end of run.ends) if (end.mitre) solid = own(cad.common(solid, own(cad.halfSpace(end.point, end.mitre.normal))));
   return solid;
 }
+
+/** Exact analytical volume of a straight (mitred or square) run using profileMoments; null for curved runs. */
+function straightRunVolume(run: Run, moments: ReturnType<typeof profileMoments>): number | null {
+  if (run.round) return null;
+  const s0 = { ...run.ends[0], ...run.ends[0].mitre };
+  const s1 = { ...run.ends[1], ...run.ends[1].mitre };
+  const along = run.ends[0].along;
+  const reach0 = dot(add(s1.point, s0.point, -1), along);
+  const reachP = dot(add(s1.out, s0.out, -1), along);
+  const reachQ = dot(add(s1.away, s0.away, -1), along);
+  const across = dot(cross(s0.out, s0.away), along) * (moments.area * reach0 + moments.mp * reachP + moments.mq * reachQ);
+  return Math.abs(across);
+}
+
+const MAX_MOULDING_RUN_CACHE = 256;
+const MAX_MOULDING_RUN_CACHE_BYTES = 16 * 1024 * 1024;
+type CachedRunEntry = { brep: string; volume: number | null };
+const mouldingRunCache = new Map<string, CachedRunEntry>();
+let mouldingRunCacheBytes = 0;
+
+/** Clears cached per-run moulding BREP strings (called when a modifier session closes). */
+export function clearMouldingRunCache() {
+  mouldingRunCache.clear();
+  mouldingRunCacheBytes = 0;
+}
+
+const vecKey = (v: Vec3) => `${v.x},${v.y},${v.z}`;
+const endKey = (end: End) =>
+  `${vecKey(end.point)};${vecKey(end.out)};${vecKey(end.away)};${vecKey(end.along)};${end.mitre ? `${vecKey(end.mitre.out)};${vecKey(end.mitre.away)};${vecKey(end.mitre.normal)}` : ""}`;
+
+function runCacheKey(profileKey: string, run: Run): string {
+  const round = run.round ? `${vecKey(run.round.centre)};${vecKey(run.round.axis)};${run.round.angle}` : "";
+  return `${profileKey}|${run.leans ? 1 : 0}|${run.closed ? 1 : 0}|${round}|${endKey(run.ends[0])}|${endKey(run.ends[1])}`;
+}
+
+function cachedRunSolid(
+  cad: OcctKernel,
+  run: Run,
+  profile: MouldingProfile,
+  profileKey: string,
+  points: MouldingPoint[],
+  moments: ReturnType<typeof profileMoments>,
+  own: OwnShape,
+): { solid: ShapeHandle; volume: number | null } {
+  const key = runCacheKey(profileKey, run);
+  const hit = mouldingRunCache.get(key);
+  if (hit !== undefined) {
+    mouldingRunCache.delete(key);
+    mouldingRunCache.set(key, hit);
+    try {
+      return { solid: own(cad.fromBREP(hit.brep)), volume: hit.volume };
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
+      mouldingRunCache.delete(key);
+      mouldingRunCacheBytes -= hit.brep.length;
+    }
+  }
+  const built = runSolid(cad, run, profile, points, own);
+  const volume = straightRunVolume(run, moments);
+  try {
+    const brep = cad.toBREP(built);
+    if (brep.length <= MAX_MOULDING_RUN_CACHE_BYTES / 2) {
+      mouldingRunCache.set(key, { brep, volume });
+      mouldingRunCacheBytes += brep.length;
+      while (mouldingRunCache.size > MAX_MOULDING_RUN_CACHE || (mouldingRunCache.size > 1 && mouldingRunCacheBytes > MAX_MOULDING_RUN_CACHE_BYTES)) {
+        const oldest = mouldingRunCache.entries().next().value;
+        if (!oldest) break;
+        mouldingRunCache.delete(oldest[0]);
+        mouldingRunCacheBytes -= oldest[1].brep.length;
+      }
+    }
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+  }
+  return { solid: built, volume };
+}
+
+type Box3 = { xmin: number; ymin: number; zmin: number; xmax: number; ymax: number; zmax: number };
+const boxesOverlap = (a: Box3, b: Box3, tol = 1e-3) =>
+  a.xmin <= b.xmax + tol && a.xmax >= b.xmin - tol
+  && a.ymin <= b.ymax + tol && a.ymax >= b.ymin - tol
+  && a.zmin <= b.zmax + tol && a.zmax >= b.zmin - tol;
 
 /**
  * The runs as one body. The kernel now and then breaks one that is sound when they are joined another way: all at once,
  * else one after the other. Faces that go on in one plane become one, where that leaves the body sound.
  */
-function joinedParts(cad: OcctKernel, parts: ShapeHandle[], own: OwnShape): ShapeHandle {
+function fuseParts(cad: OcctKernel, parts: ShapeHandle[], own: OwnShape): ShapeHandle {
   for (const join of [() => own(cad.fuseAll(parts)), () => parts.reduce((body, part) => own(cad.fuse(body, part)))]) {
     try {
       const joined = join(), plain = own(cad.simplify(joined));
@@ -330,6 +424,131 @@ function joinedParts(cad: OcctKernel, parts: ShapeHandle[], own: OwnShape): Shap
 }
 
 /**
+ * Joins a connected chain or loop of mitred/smooth runs by sewing their outer faces (dropping the matching internal joint
+ * cap faces), avoiding an O(N^2) 3D boolean fuse across dozens of coplanar mitres. Falls back to null whenever non-adjacent
+ * runs overlap or sewing does not preserve exact solid validity and volume.
+ */
+function trySewComponent(
+  cad: OcctKernel,
+  comp: number[],
+  runs: Run[],
+  parts: ShapeHandle[],
+  boxes: Box3[],
+  volumes: (number | null)[],
+  own: OwnShape,
+): ShapeHandle | null {
+  for (let a = 0; a < comp.length; a += 1) {
+    const i = comp[a];
+    const runI = runs[i];
+    for (let b = a + 1; b < comp.length; b += 1) {
+      const j = comp[b];
+      const runJ = runs[j];
+      const adjacent = runI.ends[0].joined === runJ || runI.ends[1].joined === runJ;
+      if (!adjacent && boxesOverlap(boxes[i], boxes[j]) && cad.distanceBetween(parts[i], parts[j]) < 1e-3) return null;
+    }
+  }
+  const outerFaces: ShapeHandle[] = [];
+  let expectedVolume = 0;
+  for (const idx of comp) {
+    const run = runs[idx];
+    const vol = volumes[idx] ?? (volumes[idx] = cad.getVolume(parts[idx]));
+    expectedVolume += vol;
+    const jointPlanes = run.ends
+      .filter((end) => end.joined !== null)
+      .map((end) => ({ point: end.point, normal: end.mitre ? end.mitre.normal : end.along }));
+    const faces = cad.getSubShapes(parts[idx], "face").map(own);
+    let dropped = 0;
+    for (const face of faces) {
+      let internal = false;
+      if (jointPlanes.length && cad.surfaceType(face) === "plane") {
+        // A plane has constant normal everywhere, and any vertex lies on it; avoids expensive numerical surface integration.
+        const rawN = cad.surfaceNormal(face, 0, 0);
+        const lenN = Math.hypot(rawN.x, rawN.y, rawN.z);
+        if (lenN > 1e-6) {
+          const fn = scaled(rawN, 1 / lenN);
+          for (const plane of jointPlanes) {
+            if (Math.abs(dot(fn, plane.normal)) <= 1 - 1e-4) continue;
+            const verts = cad.getSubShapes(face, "vertex").map(own);
+            if (!verts.length) continue;
+            const pt = cad.vertexPosition(verts[0]);
+            if (Math.abs(dot(add(pt, plane.point, -1), plane.normal)) < 1e-3) {
+              internal = true;
+              break;
+            }
+          }
+        }
+      }
+      if (internal) dropped += 1;
+      else outerFaces.push(face);
+    }
+    if (dropped !== jointPlanes.length) return null;
+  }
+  if (!outerFaces.length || !(expectedVolume > 0)) return null;
+  try {
+    const sewn = own(cad.sewAndSolidify(outerFaces, 1e-4));
+    const sewnSolids = cad.isSolid(sewn) ? [sewn] : cad.getSubShapes(sewn, "solid").map(own);
+    if (sewnSolids.length !== 1) return null;
+    const solid = sewnSolids[0];
+    const plain = own(cad.simplify(solid));
+    if (cad.isValid(plain) && Math.abs(cad.getVolume(plain) / expectedVolume - 1) <= 1e-4) return plain;
+    if (cad.isValid(solid) && Math.abs(cad.getVolume(solid) / expectedVolume - 1) <= 1e-4) return solid;
+    return null;
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    return null;
+  }
+}
+
+function joinedParts(cad: OcctKernel, runs: Run[], parts: ShapeHandle[], volumes: (number | null)[], own: OwnShape): { body: ShapeHandle; validated: boolean } {
+  const indexOf = new Map<Run, number>(runs.map((run, index) => [run, index]));
+  const visited = new Uint8Array(runs.length);
+  const components: number[][] = [];
+  for (let i = 0; i < runs.length; i += 1) {
+    if (visited[i]) continue;
+    const comp: number[] = [];
+    const stack = [i];
+    visited[i] = 1;
+    while (stack.length) {
+      const cur = stack.pop()!;
+      comp.push(cur);
+      for (const end of runs[cur].ends) {
+        if (!end.joined) continue;
+        const next = indexOf.get(end.joined);
+        if (next !== undefined && !visited[next]) {
+          visited[next] = 1;
+          stack.push(next);
+        }
+      }
+    }
+    components.push(comp);
+  }
+  const boxes = parts.map((part) => cad.getBoundingBox(part));
+  let allSewnValidated = true;
+  const compSolids = components.map((comp) => {
+    if (comp.length === 1) {
+      allSewnValidated = false;
+      return parts[comp[0]];
+    }
+    const sewn = trySewComponent(cad, comp, runs, parts, boxes, volumes, own);
+    if (sewn !== null) return sewn;
+    allSewnValidated = false;
+    return fuseParts(cad, comp.map((idx) => parts[idx]), own);
+  });
+  if (compSolids.length === 1) return { body: compSolids[0], validated: allSewnValidated };
+  const compBoxes = compSolids.map((solid) => cad.getBoundingBox(solid));
+  let anyOverlap = false;
+  for (let a = 0; a < compBoxes.length && !anyOverlap; a += 1) {
+    for (let b = a + 1; b < compBoxes.length; b += 1) {
+      if (boxesOverlap(compBoxes[a], compBoxes[b]) && cad.distanceBetween(compSolids[a], compSolids[b]) < 1e-3) {
+        anyOverlap = true;
+        break;
+      }
+    }
+  }
+  return anyOverlap ? { body: fuseParts(cad, compSolids, own), validated: false } : { body: own(cad.makeCompound(compSolids)), validated: allSewnValidated };
+}
+
+/**
  * A moulding along the picked edges (Discussion #3106): the profile drawn along each straight edge and turned round each
  * arc, mitred where two of them meet, as an exact body of its own; `openCorners` counts the corners where the profiles
  * do not meet and the runs end square instead.
@@ -339,12 +558,16 @@ export function mouldingSolid(cad: OcctKernel, edges: MouldingEdge[], { profile,
   let openCorners = 0;
   const solid = withSolidHandles(cad, (own) => {
     const points = mouldingProfilePoints(profile);
+    const moments = profileMoments(profile);
+    const profileKey = JSON.stringify(profile);
     const runs = edges.map((edge) => runAlong(cad, edge, otherFace, own));
     openCorners = joinRuns(runs, points);
-    const parts = runs.map((run) => runSolid(cad, run, profile, points, own));
-    const body = parts.length > 1 ? joinedParts(cad, parts, own) : parts[0];
+    const built = runs.map((run) => cachedRunSolid(cad, run, profile, profileKey, points, moments, own));
+    const parts = built.map((entry) => entry.solid);
+    const volumes = built.map((entry) => entry.volume);
+    const { body, validated } = parts.length > 1 ? joinedParts(cad, runs, parts, volumes, own) : { body: parts[0], validated: false };
     const solids = cad.isSolid(body) ? [body] : cad.getSubShapes(body, "solid").map(own);
-    if (solids.length === 0 || !cad.isValid(body) || !(cad.getVolume(body) > 0)) throw new Error(MOULDING_FAILED_MESSAGE);
+    if (solids.length === 0 || (!validated && (!cad.isValid(body) || !(cad.getVolume(body) > 0)))) throw new Error(MOULDING_FAILED_MESSAGE);
     return solids.length === 1 ? solids[0] : own(cad.makeCompound(solids));
   });
   return { solid, openCorners };

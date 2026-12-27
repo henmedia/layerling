@@ -33,7 +33,7 @@ import { hasRimAgainstCone, withConeRimsTurned } from "@/lib/cadConeRims";
 import { chamferDistAngleFromSharedFaces } from "@/lib/cadChamferReference";
 import { outwardEdgeSolid } from "@/lib/cadOutwardEdge";
 import { isBundleScopeKey } from "@/lib/cadModifierGroups";
-import { MOULDING_FAILED_MESSAGE, mouldingSolid } from "@/lib/cadMoulding";
+import { clearMouldingRunCache, MOULDING_FAILED_MESSAGE, mouldingSolid } from "@/lib/cadMoulding";
 import { cadLidSolid } from "@/lib/cadLid";
 import { concaveFilletSolid } from "@/lib/cadConcaveFillet";
 import { cadFaceList, cadFaceTessellation, DELETE_FACES_UNCHANGED_MESSAGE, deleteFacesSolid } from "@/lib/cadDeleteFaces";
@@ -161,6 +161,7 @@ function releaseSession(cad: OcctKernel) {
   turnedRims = undefined;
   faceHandles = [];
   faceOwners = [];
+  clearMouldingRunCache();
 }
 
 function cadShapeIsValid(cad: OcctKernel, shape: ShapeHandle) {
