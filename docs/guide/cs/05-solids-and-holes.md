@@ -100,6 +100,8 @@ U dílů, které k sobě musí pasovat, hřídele v objímce nebo šroubu ve sk�
 
 S volbou {{ui:cutOut.keepBoth}} je díl jen řezným tvarem: těleso vyjde na svém místě ve dvou částech, s dutinou a s kusem, který ležel v řezném tvaru, a řezný tvar se smaže. Tak v jednom kroku vyjde sekce z trupu nebo víko z krabičky. Řezným tvarem může být jakékoli těleso, i skupina nebo importovaná síť. S vůlí si kus ponechá velikost a dutina se zvětší, takže mezi nimi zůstane místo.
 
+Když vyberete tři nebo více plných těles, layerling zvolí těleso, které se překrývá s nejvíce ostatními, a vyřízne všechny jejich dutiny v jednom kroku; jiné můžete vybrat u {{ui:cutOut.host}}. Díly zůstanou, jak jsou, {{ui:cutOut.clearance}} platí pro všechny a {{ui:editor.tool.ungroup}} oddělí každou dutinu zvlášť; {{ui:cutOut.keepBoth}} je k dispozici jen pro dvě tělesa.
+
 ## Proražení obrysu tělesem
 
 Chcete-li vyříznout obrys jednoho tělesa rovně skrz druhé, vyberte nejprve razník a potom těleso k proražení a klikněte na {{ui:editor.tool.punch}} v oblasti {{ui:editor.group.combine}}, nebo to zvolte po kliknutí pravým tlačítkem. Tělesa se nemusí dotýkat: razník může stát kdekoli před tělesem a počítá se jen jeho obrys při pohledu ve směru ({{ui:punch.axis}}). Konvice držená nad deskou v ní tak zanechá otvor ve tvaru konvice. layerling začne osou, podél které stojí razník od tělesa nejdál; X vede zleva doprava, Y zepředu dozadu, Z nahoru. {{ui:punch.swap}} prohodí role a {{ui:punch.clearance}} zvětší otvor po celém obvodu, 0,2 mm pro tištěný díl, který má projít. {{ui:punch.apply}} sloučí otvor s tělesem jako přesné těleso náčrtu nastavené jako díra, takže {{ui:editor.tool.ungroup}} ho zase odebere; razník zůstane, kde je. Posuňte ho nebo otočte a prorazte znovu pro jiný otvor.
