@@ -101,7 +101,11 @@ import {
   MIN_DRAWING_WIDTH,
   MIN_TOOL_INSERT_CLEARANCE,
   MIN_TOOL_INSERT_FLOOR,
+  MAX_TOOL_INSERT_LABEL_DEPTH,
+  MAX_TOOL_INSERT_LABEL_SIZE,
   MIN_TOOL_INSERT_GRIP,
+  MIN_TOOL_INSERT_LABEL_DEPTH,
+  MIN_TOOL_INSERT_LABEL_SIZE,
   MIN_TOOL_INSERT_POCKET_DEPTH,
   MIN_TOOL_INSERT_RIM,
   MIN_TOOL_INSERT_SIZE,
@@ -110,11 +114,11 @@ import {
   TOOL_INSERT_DEFAULTS,
   toolField,
   toolInsertGripPlaces,
-  toolInsertPlan,
   type PocketOutline,
   type ToolInsertSettings,
   type ToolPicture,
 } from "@/lib/toolInsert";
+import { loadToolInsertLabelFonts, mcpToolInsertLabels, mcpToolInsertPockets, numberedPockets, toolInsertLayout } from "@/lib/toolInsertLabels";
 import { qrCodeOf, qrCodeShape, regeneratedQrCodeShape } from "@/lib/editorQrCode";
 import { regeneratedSbcBoardShape, sbcBoardOf, sbcBoardShape } from "@/lib/editorSbcBoard";
 import { fanOf, fanShape, regeneratedFanShape } from "@/lib/editorFan";
@@ -26795,7 +26799,7 @@ export function LayerlingEditor({
         const ranges: Array<[keyof typeof params & string, number, number]> = [
           ["sensitivity", 0, 100], ["clearance", MIN_TOOL_INSERT_CLEARANCE, MAX_TOOL_INSERT_CLEARANCE], ["pocketDepth", MIN_TOOL_INSERT_POCKET_DEPTH, MAX_TOOL_INSERT_POCKET_DEPTH],
           ["floor", MIN_TOOL_INSERT_FLOOR, MAX_TOOL_INSERT_FLOOR], ["chamfer", 0, MAX_TOOL_INSERT_CHAMFER], ["smoothing", 0, MAX_TOOL_INSERT_SMOOTHING], ["rim", MIN_TOOL_INSERT_RIM, MAX_TOOL_INSERT_RIM], ["width", MIN_TOOL_INSERT_SIZE, MAX_TOOL_INSERT_SIZE], ["depth", MIN_TOOL_INSERT_SIZE, MAX_TOOL_INSERT_SIZE],
-          ["cornerRadius", 0, MAX_TOOL_INSERT_CORNER_RADIUS], ["gripDiameter", MIN_TOOL_INSERT_GRIP, MAX_TOOL_INSERT_GRIP], ["drawingWidth", MIN_DRAWING_WIDTH, MAX_DRAWING_WIDTH],
+          ["cornerRadius", 0, MAX_TOOL_INSERT_CORNER_RADIUS], ["gripDiameter", MIN_TOOL_INSERT_GRIP, MAX_TOOL_INSERT_GRIP], ["labelSize", MIN_TOOL_INSERT_LABEL_SIZE, MAX_TOOL_INSERT_LABEL_SIZE], ["labelDepth", MIN_TOOL_INSERT_LABEL_DEPTH, MAX_TOOL_INSERT_LABEL_DEPTH], ["drawingWidth", MIN_DRAWING_WIDTH, MAX_DRAWING_WIDTH],
           ["paperWidth", MIN_PAPER_SIDE, MAX_PAPER_SIDE], ["paperHeight", MIN_PAPER_SIDE, MAX_PAPER_SIDE],
         ];
         for (const [key, min, max] of ranges) if (params[key] !== undefined && !inRange(params[key], min, max)) throw new Error(`${key} must be ${min} to ${max}`);
@@ -26852,15 +26856,22 @@ export function LayerlingEditor({
           ...(typeof params.gripDiameter === "number" ? { gripDiameter: params.gripDiameter } : {}),
           ...(params.gripShape === "round" ? { gripShape: "round" as const } : {}),
           ...(params.magnets === true ? { magnets: true } : {}),
+          ...(typeof params.labelSize === "number" ? { labelSize: params.labelSize } : {}),
+          ...(typeof params.labelDepth === "number" ? { labelDepth: params.labelDepth } : {}),
         });
         const outline = pocketOutline(toolField(picture, draft.sensitivity), draft.clearance, draft.smoothing);
-        const plan = toolInsertPlan(draft, outline.box);
+        const order = numberedPockets(outline.rings);
+        const labels = params.labels === undefined ? [] : mcpToolInsertLabels(params.labels, outline.rings, order);
+        const labelled = { ...draft, labels };
+        await loadToolInsertLabelFonts(labels);
+        // With labels the insert is larger, and its middle, from which the grips are given, lies elsewhere.
+        const { plan } = toolInsertLayout(outline, labelled);
         // Grips are given from the insert's middle, as the finished body is measured; the picture counts from its corner.
         const grips = params.grips === undefined ? [] : Array.isArray(params.grips) ? params.grips : null;
         if (!grips || grips.length > MAX_TOOL_INSERT_GRIPS || grips.some((grip) => !grip || typeof grip !== "object" || !Number.isFinite((grip as { x?: unknown }).x) || !Number.isFinite((grip as { z?: unknown }).z))) {
           throw new Error(`grips must be up to ${MAX_TOOL_INSERT_GRIPS} objects with x and z in mm from the insert's middle`);
         }
-        const settings = normalizeToolInsertSettings({ ...draft, grips: (grips as Array<{ x: number; z: number }>).map((grip, index) => ({ id: `grip-${index + 1}`, x: plan.centre.x + grip.x, y: plan.centre.y + grip.z })) });
+        const settings = normalizeToolInsertSettings({ ...labelled, grips: (grips as Array<{ x: number; z: number }>).map((grip, index) => ({ id: `grip-${index + 1}`, x: plan.centre.x + grip.x, y: plan.centre.y + grip.z })) });
         const built = await toolInsertShape(outline, settings, workspaceSettingsRef.current.booleanTriangleLimit);
         if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the tool insert");
         const shape = canonicalizeShape({ ...built, ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}) });
@@ -26871,6 +26882,7 @@ export function LayerlingEditor({
           size: { width: plan.width, depth: plan.depth, height: plan.height },
           ...(plan.cells ? { cells: plan.cells } : {}),
           grips: toolInsertGripPlaces(settings, plan).length,
+          pocketPlaces: mcpToolInsertPockets(outline, settings, order),
           sensitivity: settings.sensitivity,
           ...(sheet ? { sheet } : {}),
         };
