@@ -13696,6 +13696,34 @@ export function LayerlingEditor({
     setPunchTool({ punchId: punch.id, targetId: target.id, axis: measuredForView(() => punchAxisBetween(meshForShape(punch), meshForShape(target))), clearance: 0, busy: false, error: null });
   }, [adapterTool?.busy, cableTool?.busy, closeSplit, cookieCutterTool?.busy, cutOutTool?.busy, deleteFaceTool?.busy, edgeModifier, faceTool?.busy, flexiTool?.busy, holePatternTool?.busy, invalidateCadModifierSession, lidTool?.busy, moldTool?.busy, punchTool, refuseLockedSelection, selectedIds, selectedShapes, shellTool?.busy, stencilBridgeTool?.busy, supportRibTool?.busy, threadInsertTool?.busy, refuseBodyLockedSelection, stopCruise]);
 
+  const applyPunchTool = useCallback(() => {
+    if (!punchTool || punchTool.busy) return;
+    const punch = shapesRef.current.find((shape) => shape.id === punchTool.punchId);
+    const target = shapesRef.current.find((shape) => shape.id === punchTool.targetId);
+    if (!punch || !target) {
+      setPunchTool(null);
+      return;
+    }
+    const { axis, clearance } = punchTool;
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const run = ++punchRunRef.current;
+    setPunchTool((current) => current ? { ...current, busy: true, error: null } : current);
+    void punchShape(punch, target, axis, clearance)
+      .then(({ group, ...news }) => {
+        if (droppedUnderHistory(sourceProjectId, punchRunRef, run)) return;
+        if (punchRunRef.current !== run) return;
+        const remaining = shapesRef.current.filter((shape) => shape.id !== target.id);
+        commitShapes(group ? [...remaining, group] : remaining, group ? group.id : punch.id, cutResultNotice(t("status.punchDone", { punch: displayShapeName(punch), target: displayShapeName(target) }), { group, ...news }));
+        setPunchTool(null);
+      })
+      .catch((error: unknown) => {
+        if (droppedUnderHistory(sourceProjectId, punchRunRef, run)) return;
+        if (punchRunRef.current !== run) return;
+        const message = error instanceof Error ? localizedError(error.message) : String(error);
+        setPunchTool((current) => current ? { ...current, busy: false, error: message } : current);
+      });
+  }, [commitShapes, droppedUnderHistory, punchShape, punchTool]);
+
   // The ruin as it would be, worked out a moment after the settings or one of the two bodies change.
   const ruinSource = punchTool?.ruin ? { shape: shapes.find((shape) => shape.id === punchTool.punchId), house: shapes.find((shape) => shape.id === punchTool.targetId) } : null;
   const ruinKey = punchTool?.ruin && ruinSource?.shape && ruinSource.house
@@ -13752,34 +13780,6 @@ export function LayerlingEditor({
         setPunchTool((current) => current ? { ...current, busy: false, error: message } : current);
       });
   }, [commitShapes, droppedUnderHistory, punchTool, ruinKey]);
-
-  const applyPunchTool = useCallback(() => {
-    if (!punchTool || punchTool.busy) return;
-    const punch = shapesRef.current.find((shape) => shape.id === punchTool.punchId);
-    const target = shapesRef.current.find((shape) => shape.id === punchTool.targetId);
-    if (!punch || !target) {
-      setPunchTool(null);
-      return;
-    }
-    const { axis, clearance } = punchTool;
-    const sourceProjectId = projectInfoRef.current.projectId;
-    const run = ++punchRunRef.current;
-    setPunchTool((current) => current ? { ...current, busy: true, error: null } : current);
-    void punchShape(punch, target, axis, clearance)
-      .then(({ group, ...news }) => {
-        if (droppedUnderHistory(sourceProjectId, punchRunRef, run)) return;
-        if (punchRunRef.current !== run) return;
-        const remaining = shapesRef.current.filter((shape) => shape.id !== target.id);
-        commitShapes(group ? [...remaining, group] : remaining, group ? group.id : punch.id, cutResultNotice(t("status.punchDone", { punch: displayShapeName(punch), target: displayShapeName(target) }), { group, ...news }));
-        setPunchTool(null);
-      })
-      .catch((error: unknown) => {
-        if (droppedUnderHistory(sourceProjectId, punchRunRef, run)) return;
-        if (punchRunRef.current !== run) return;
-        const message = error instanceof Error ? localizedError(error.message) : String(error);
-        setPunchTool((current) => current ? { ...current, busy: false, error: message } : current);
-      });
-  }, [commitShapes, droppedUnderHistory, punchShape, punchTool]);
 
   useEffect(() => {
     const otherToolOpen = Boolean(
