@@ -85,9 +85,9 @@ describe("Audit gp18-01: brickSolid handle cleanup and seeded property checks", 
           const solid = brickSolid(cad, fields);
           expect(cad.shapeCount - before, `${brickType}#${i} handles`).toBe(1);
           const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid");
-          // Stud holes and loose studs are a solid each; the hollow under a part is one, and one more for each tube's bore (Discussion #1865).
+          // Stud holes and loose studs are a solid each; the hollow under a part is one, and one more for each tube's bore (Discussion #1865). A figure that moves is its four parts.
           const pieces = brickAdapterSpots(fields, brickMeasures(fields))?.centres.length
-            ?? (brickType === "undersideHole" ? 1 + (fields.brickLength - 1) * (fields.brickWidth - 1) : 1);
+            ?? (brickType === "undersideHole" ? 1 + (fields.brickLength - 1) * (fields.brickWidth - 1) : brickType === "movingFigure" ? 4 : 1);
           expect(solids.length, `${brickType}#${i} solids`).toBe(pieces);
           expect(cad.getVolume(solid), `${brickType}#${i} volume`).toBeGreaterThan(0);
         } finally {
