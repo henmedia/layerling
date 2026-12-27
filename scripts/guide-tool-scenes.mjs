@@ -168,7 +168,7 @@ export const toolScenes = Object.fromEntries([
     async (ctx, id) => {
       await ctx.mcp("make_mold", { ids: [id], kind: "twoPart" });
       await ctx.mcp("delete_objects", { ids: [id] });
-    }, { frame: 130, apart: true }),
+    }, { frame: 170, apart: true }),
   toolScene("chamfer",
     (ctx) => make(ctx, "box", { width: 46, depth: 40, height: 24 }),
     (ctx, id) => ctx.mcp("apply_edge_treatment", { id, kind: "chamfer", edgeIds: "top", amount: 6 })),
@@ -206,7 +206,10 @@ export const toolScenes = Object.fromEntries([
     async (ctx) => [await make(ctx, "box", { width: 56, depth: 46, height: 2, color: "#c9c2b4" }), await make(ctx, "cylinder", { width: 24, depth: 24, height: 16, elevation: 26, color: ORANGE })],
     (ctx, ids) => ctx.mcp("update_object", { id: ids[1], elevation: 2 })),
   toolScene("layFlat",
-    (ctx) => make(ctx, "wedge", { width: 44, depth: 30, height: 30, color: ORANGE, rotationZ: 28 }),
+    async (ctx) => {
+      await make(ctx, "box", { width: 62, depth: 50, height: 1, elevation: -1, color: "#c9c2b4" });
+      return make(ctx, "wedge", { width: 40, depth: 28, height: 24, elevation: 14, color: ORANGE, rotationZ: 35 });
+    },
     (ctx, id) => ctx.mcp("lay_flat", { ids: [id], face: "bottom" })),
   toolScene("mateFaces",
     async (ctx) => ({ still: await make(ctx, "box", { x: -16, width: 24, depth: 30, height: 28 }), moving: await make(ctx, "box", { x: 26, width: 18, depth: 22, height: 14, rotation: 35, color: ORANGE }) }),

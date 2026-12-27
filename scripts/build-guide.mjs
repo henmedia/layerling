@@ -1008,13 +1008,18 @@ export function toolCardText(text, { name = "", fromName = false, after = "", mo
   const gap = /[\u3002\uff01\uff1f][\u300d\u300f\uff09]*$/.test(card) ? "" : " ";
   for (const sentence of sentences.slice(1)) {
     const longer = `${card}${gap}${sentence}`;
-    if (textRoom(longer) > (long && name && !card.includes(name) ? TOOL_CARD_LENGTH_LONG : TOOL_CARD_LENGTH)) break;
+    // A card does not end with a question, nor a long one before the tool's name: what follows comes in and is cut below.
+    const needed = /[?\uff1f\u061f]["'\u201d\u201c\u00bb\u00ab)\]\u300d\u300f\uff09]*$/.test(card) || (long && name && !card.includes(name));
+    if (!needed && textRoom(longer) > TOOL_CARD_LENGTH) break;
     card = longer;
   }
   const limit = long && card.indexOf(name) > TOOL_CARD_LENGTH / 3 ? TOOL_CARD_LENGTH_LONG : TOOL_CARD_LENGTH;
   if (textRoom(card) <= limit + TOOL_CARD_SLACK) return card;
   let end = card.length;
   while (textRoom(card.slice(0, end)) > limit) end -= 1;
+  // "... as an exact CAD body: a bore becomes ...": the words before the colon are a sentence of their own.
+  const colon = Math.max(card.lastIndexOf(": ", end), card.lastIndexOf("\uff1a", end));
+  if (colon > end / 2) return `${card.slice(0, colon).trimEnd()}${/[\u3000-\u9fff]/.test(card) ? "\u3002" : "."}`;
   // Back to the end of a word, where the language has spaces between them.
   const words = card.slice(0, end).replace(/\s+\S*$/, "");
   return `${(words.length > end / 2 ? words : card.slice(0, end)).replace(/[\s,;:\u3001\uff0c-]+$/, "")} \u2026`;
@@ -1062,7 +1067,7 @@ export function toolCards({ cards, chapters, english, messages, language, imageS
     const text = plainText(renderInline(written, { language, messages, references: undefined }));
     const picture = toolPictureName(id);
     const size = imageSize(picture);
-    const heading = headingEntries(chapter.body)[position].id;
+    const heading = headingIds(chapter.body)[position];
     result[id] = {
       t: toolCardText(text, { name: messages[source.key], fromName: source.fromKey, after: messages[source.after], most: source.sentences, long: source.long }),
       u: `/${GUIDE_LANGUAGES[language].dir}/${chapter.slug}.html#${heading || source.section}`,

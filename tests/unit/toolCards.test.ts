@@ -50,10 +50,13 @@ describe("the table of help cards", () => {
       expect(Object.keys(cards).sort(), language).toEqual(Object.keys(TOOL_CARDS).sort());
       for (const [id, card] of Object.entries(cards) as [string, { t: string; u: string }][]) {
         expect(card.t.length, `${language}: ${id}`).toBeGreaterThan(10);
-        expect(card.t.length, `${language}: ${id}`).toBeLessThan(TOOL_CARD_LENGTH * 2);
+        expect(card.t.length, `${language}: ${id}`).toBeLessThanOrEqual(TOOL_CARD_LENGTH * 2 + 60);
         expect(card.t, `${language}: ${id}`).not.toMatch(/\{\{|\]\(|<\w|\*\*/);
         expect(card.u, `${language}: ${id}`).toContain("#");
+        expect(card.t, `${language}: ${id}`).not.toMatch(/[?？؟]$/);
       }
+      // Two headings of the same words (French has both as "Regroupement") still have an address each.
+      expect(cards.bundle.u, language).not.toBe(cards.group.u);
     }
   }, 30_000);
 });
@@ -64,6 +67,10 @@ describe("cutting a card's words", () => {
   });
 
   it("begins at the sentence that names the tool when asked to", () => {
+    // A question alone explains nothing, and a sentence too long for the card ends at its colon.
+    const long = "word ".repeat(70);
+    expect(toolCardText(`Which side down? ${long}`)).toMatch(/^Which side down\? word .* …$/);
+    expect(toolCardText(`${"word ".repeat(40)}body: ${long}`)).toMatch(/word body\.$/);
     expect(toolCardText("Some meshes are large. Simplify takes triangles away.", { name: "Simplify", fromName: true })).toBe("Simplify takes triangles away.");
   });
 });

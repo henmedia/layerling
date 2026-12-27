@@ -59,7 +59,7 @@ export const TOOL_CARDS: Record<string, ToolCardSource> = {
   offset: { chapter: "06", section: "offsetting-bodies" },
   deleteFace: { chapter: "06", section: "deleting-faces" },
   simplify: { chapter: "12", section: "simplifying-an-imported-mesh", key: "simplify.title", fromKey: true },
-  makeExact: { chapter: "12", section: "making-an-imported-mesh-exact", key: "editor.tool.makeExact", fromKey: true },
+  makeExact: { chapter: "12", section: "making-an-imported-mesh-exact", key: "editor.tool.makeExact", long: true, sentences: 2 },
   surfaceTexture: { chapter: "03", section: "a-surface-texture", key: "inspector.surfaceTexture" },
   paint: { chapter: "03", section: "painting-in-several-colours", key: "paint.title" },
   align: { chapter: "04", section: "aligning", key: "editor.tool.align" },
