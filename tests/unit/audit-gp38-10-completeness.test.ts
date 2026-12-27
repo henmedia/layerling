@@ -31,6 +31,23 @@ const README_PRINT_SECTION: Record<string, string> = {
   "README.sv.md": "utskrift",
   "README.zh-cn.md": "打印",
   "README.zh-tw.md": "列印",
+  "README.cs.md": "Tisk",
+  "README.da.md": "print",
+  "README.fi.md": "Tulostus",
+  "README.fr.md": "Impression",
+  "README.he.md": "הדפסה",
+  "README.hu.md": "nyomtatás",
+  "README.it.md": "Stampa",
+  "README.ms.md": "cetak",
+  "README.nb.md": "Utskrift",
+  "README.pt-br.md": "Impressão",
+  "README.pt-pt.md": "Impressão",
+  "README.ro.md": "imprimare",
+  "README.ru.md": "Печать",
+  "README.sl.md": "tiska",
+  "README.th.md": "การพิมพ์",
+  "README.tr.md": "baskı",
+  "README.uk.md": "Друк",
 };
 
 function mulberry32(seed: number) {

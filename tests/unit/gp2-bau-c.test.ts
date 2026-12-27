@@ -313,7 +313,7 @@ describe("gp2-bau-c fixes", () => {
       heading
         .trim()
         .toLowerCase()
-        .replace(/[^\p{L}\p{N}\s_-]/gu, "")
+        .replace(/[^\p{L}\p{M}\p{N}\s_-]/gu, "")
         .replace(/ /g, "-");
 
     expect(LANGUAGE_INFO.ko.quickstartAnchor).toBe("windows-빠른-시작");

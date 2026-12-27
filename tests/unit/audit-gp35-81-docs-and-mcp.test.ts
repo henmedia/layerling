@@ -31,11 +31,11 @@ const chapterFile = (lang: string, prefix: string) => {
 };
 
 describe("Audit gp35-81: user-facing docs, READMEs, and MCP schemas match merged changes", () => {
-  it("carries all gp35-26 PowerShell and Docker Compose fixes across README.md and all 10 translated READMEs", () => {
+  it("carries all gp35-26 PowerShell and Docker Compose fixes across README.md and all 27 translated READMEs", () => {
     const readmes = readdirSync(ROOT)
       .filter((entry) => entry === "README.md" || (/^README\.[a-z-]+\.md$/.test(entry)))
       .sort();
-    expect(readmes.length).toBe(11);
+    expect(readmes.length).toBe(28);
 
     for (const file of readmes) {
       const text = readFileSync(path.join(ROOT, file), "utf8");

@@ -16,7 +16,9 @@ A language is three things:
 
 1. **Register it.** In `languages.ts` add the code to `LANGUAGES` - at its place in the menu order described above the list: English first, then the Latin-script languages by their own names, then the others - and an entry to `LANGUAGE_INFO`, plus the guide page strings in `guideLanguageTexts.ts`. Copy the English
    one and change it. Leave `complete: false` for now. Name chapters like the English files (`readme: "README.md"` is
-   right until the language has its own README).
+   right until the language has its own README). Every language layerling has now also has its own `README.<code>.md`:
+   add one, link it in the language line of all READMEs, point `readme` and `quickstartAnchor` at it, and add it to
+   `README_LANGUAGES` in `scripts/sync-videos.mjs`.
 2. **The sentences.** Copy `messages.en.ts` to `messages.<code>.ts`, change the export to `MESSAGES_<CODE>` and its
    type to `Partial<Record<MessageKey, string>>`, and translate. Delete the sentences you have not translated yet;
    do not leave English in them. Keep every `{placeholder}` exactly as it is, the program fills it in. You can work on

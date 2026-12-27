@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **README in every language of the app:** 17 new READMEs (Čeština, Dansk, Suomi, Français, עברית, Magyar, Italiano, Bahasa Melayu, Norsk, Português (Brasil), Português (Portugal), Română, Русский, Slovenščina, ไทย, Türkçe, Українська), so all 28 languages have their own. The language line at the top lists all of them, and the source link in the app's footer opens the README in your language.
+
 - **Sketch: Extrude, Revolve and Sweep as three buttons (Discussion #3091, tomzehner1):** what the sketch becomes is now picked with three buttons at the top, one click apart, instead of a list. Switching keeps the sketch, as before.
 
 - **Moulding: a profile along picked edges (Discussion #3106; PR #3111 by @yoerin):** A new tool next to **Fillet** and **Chamfer** lays a cornice, a skirting board or a window frame along the edges you click. There are seven profiles (quarter round, cove, ogee, skirting board, bead, batten and chamfer), or you take the outline of a sketch in your design. **Stands out** and **Height** set the size, with a live preview. Straight edges are mitred where they meet, arcs of a circle are followed, and under a sloping roof the moulding runs from the eave up the gable without a gap. It is an exact body of its own, so it can have its own colour; grouped with the wall the two are one piece. In the AI bridge: `layerling_add_moulding`.
