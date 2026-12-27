@@ -23,6 +23,7 @@ const MODES: readonly PaintToolMode[] = ["fill", "circle", "brush", "height", "l
  */
 export function PaintPanel({
   targetName,
+  bodies = 1,
   settings,
   colors,
   strokes,
@@ -34,10 +35,12 @@ export function PaintPanel({
   onClose,
 }: {
   targetName: string;
+  /** How many bodies are painted at once. */
+  bodies?: number;
   settings: PaintToolSettings;
   /** The colours to offer: the design's own and those painted with before; the basic colours follow under them. */
   colors: readonly string[];
-  /** How many strokes the body carries. */
+  /** How many strokes the bodies carry together. */
   strokes: number;
   /** The body's mesh is not closed: its circles and lassos colour whole triangles instead of being cut in. */
   wholeFaces: boolean;
@@ -102,6 +105,7 @@ export function PaintPanel({
       <div className="edge-modifier-target">
         <strong>{targetName}</strong>
         <span role="status">{hint}</span>
+        {bodies > 1 ? <span>{t("paint.severalHint")}</span> : null}
       </div>
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("paint.mode")}>
@@ -231,7 +235,7 @@ export function PaintPanel({
         <p className="cylinder-wrap-hint">{t("paint.gapsHint")}</p>
       </div>
       <p className="cylinder-wrap-hint paint-count">
-        {strokes ? t("paint.strokes", { count: strokes }) : t("paint.noStrokes")}
+        {strokes ? t(bodies > 1 ? "paint.strokesMany" : "paint.strokes", { count: strokes }) : t(bodies > 1 ? "paint.noStrokesMany" : "paint.noStrokes")}
       </p>
 
       <div className="edge-modifier-footer">

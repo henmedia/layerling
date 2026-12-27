@@ -68,9 +68,13 @@ export type PaintStroke = {
   angle?: number;
   /** circle: how wide the patch is, in mm; brush: how wide the line is where no pen pressure says otherwise. */
   diameter?: number;
-  /** brush: the points the line runs through on the surface, in order. */
+  /**
+   * brush: the points the line runs through on the surface, in order. lasso drawn over several bodies at once: a point on
+   * each of the body's surfaces that the others left in sight; the surfaces with none are not painted. Left out, no other
+   * body hid any.
+   */
   path?: PaintVec3[];
-  /** brush: the surface's outward normal at each point of `path`, of length 1. */
+  /** brush and lasso: the surface's outward normal at each point of `path`, of length 1. */
   normals?: PaintVec3[];
   /** brush, drawn with a pen: how wide the line is at each point of `path`, in mm. */
   diameters?: number[];
@@ -321,6 +325,18 @@ export function normalizePaintStroke(value: unknown): PaintStroke | null {
   // A point on the plane in front of the eye is a fraction of a millimetre; across a flat view it is millimetres.
   const digits = stroke.perspective ? 6 : 4;
   stroke.outline = thinnedOutline(outline).map(([x, y]) => [round(x, digits), round(y, digits)]);
+  if (Array.isArray(raw.path) && raw.path.length && raw.path.length <= PAINT_MAX_PATH_POINTS && Array.isArray(raw.normals)) {
+    const normals = raw.normals;
+    const kept = raw.path.flatMap((entry, index) => {
+      const point = vec3(entry);
+      const normal = unit(normals[index]);
+      return point && normal ? [{ point: roundVec(point), normal: roundVec(normal, 6) }] : [];
+    });
+    if (kept.length) {
+      stroke.path = kept.map((entry) => entry.point);
+      stroke.normals = kept.map((entry) => entry.normal);
+    }
+  }
   return stroke;
 }
 
@@ -362,6 +378,11 @@ export function canPaintShape(shape: WorkplaneShape) {
   if (shape.hole || isNonSolidShape(shape) || shape.kind === "ruler") return false;
   if (!shape.groupedShapes?.length) return true;
   return Boolean(shape.importedMesh) && shape.groupOperation !== "bundle" && !groupShowsPartColors(shape);
+}
+
+/** The bodies of a selection that the paint tool takes, all at once (Discussion #3096): those it can paint, in view and not locked. */
+export function paintableBodies(shapes: readonly WorkplaneShape[]) {
+  return shapes.filter((shape) => !shape.hidden && !shape.locked && canPaintShape(shape));
 }
 
 /**

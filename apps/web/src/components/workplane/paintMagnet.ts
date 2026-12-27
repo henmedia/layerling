@@ -6,7 +6,7 @@ import type { PreparedPicture, TracePoint } from "@/lib/pictureTrace";
 
 /*
  * The paint tool's magnetic lasso: the sketch's magnetic lasso (pictureEdgePath.ts), laid on a picture of the
- * body being painted as the view shows it. Its edges are where the body's surface turns (its normals drawn as
+ * bodies being painted as the view shows them. Its edges are where the body's surface turns (its normals drawn as
  * colours), where its outline meets what lies behind it, and the borders of its paint; and, taken over a few
  * pixels at a time, where a gently curved surface bends most - the rim of an eye socket on a sculpted face, the
  * crest of a cheek - which a sharp edge would outshine. The clicks are snapped onto them and the line between two
@@ -125,16 +125,19 @@ function picture(width: number, height: number, pixels: { width: number; height:
  * turns, and its outline) and once in its colours flat (the borders of its paint), and each pixel takes the
  * stronger of the two edges.
  */
-export function paintMagnetPicture(state: ThreeState, shapeId: string): PaintMagnetPicture | null {
-  const object = findShapeObject(state, shapeId);
+export function paintMagnetPicture(state: ThreeState, shapeIds: readonly string[]): PaintMagnetPicture | null {
   const rect = state.renderer.domElement.getBoundingClientRect();
-  if (!object || !object.visible || rect.width < 2 || rect.height < 2) return null;
-  object.updateWorldMatrix(true, true);
+  if (rect.width < 2 || rect.height < 2) return null;
   const meshes: THREE.Mesh[] = [];
-  object.traverseVisible((child) => {
-    const mesh = child as THREE.Mesh;
-    if (mesh.isMesh && mesh.userData.shapeId === shapeId && mesh.geometry?.getAttribute("position")) meshes.push(mesh);
-  });
+  for (const shapeId of shapeIds) {
+    const object = findShapeObject(state, shapeId);
+    if (!object?.visible) continue;
+    object.updateWorldMatrix(true, true);
+    object.traverseVisible((child) => {
+      const mesh = child as THREE.Mesh;
+      if (mesh.isMesh && mesh.userData.shapeId === shapeId && mesh.geometry?.getAttribute("position")) meshes.push(mesh);
+    });
+  }
   if (!meshes.length) return null;
   const shrink = Math.max(1, Math.max(rect.width, rect.height) / MAGNET_PICTURE_SIDE);
   const width = Math.max(2, Math.round(rect.width / shrink));

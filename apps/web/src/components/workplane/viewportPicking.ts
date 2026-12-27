@@ -276,7 +276,7 @@ export function liftedDragWorkplane(workplane: PlacementWorkplane, point: THREE.
  * looks past transparent bodies and holes to a solid one behind them, and
  * takes the first see-through one only when nothing solid is there.
  */
-export function firstShapeHit(state: ThreeState, options: { needsFace?: boolean; skip?: ReadonlySet<string>; throughSeeThrough?: boolean; prefer?: string } = {}) {
+export function firstShapeHit(state: ThreeState, options: { needsFace?: boolean; skip?: ReadonlySet<string>; throughSeeThrough?: boolean; prefer?: string | readonly string[] } = {}) {
   const hits = intersectShapeLayer(state).filter((entry) => {
     if (cutAway(state, entry.point)) return false;
     if (!(entry.object instanceof THREE.Mesh)) return false;
@@ -287,7 +287,7 @@ export function firstShapeHit(state: ThreeState, options: { needsFace?: boolean;
     if (shape && ((shape.imagePlate && shape.locked) || shape.previewOnly)) return false;
     return !options.needsFace || Boolean(entry.face);
   });
-  const ordered = recordPressOrder(state, hits, options.prefer ? [options.prefer] : []);
+  const ordered = recordPressOrder(state, hits, options.prefer === undefined ? [] : typeof options.prefer === "string" ? [options.prefer] : options.prefer);
   if (!options.throughSeeThrough) return ordered[0];
   return ordered.find((entry) => !seeThrough(entry.object as THREE.Mesh)) ?? ordered[0];
 }
@@ -575,13 +575,14 @@ export function paintLassoInView(state: PickRayState, points: ReadonlyArray<[num
 }
 
 /**
- * Where a click lands on the body being painted (paint.ts): the point and the face's outward normal there,
- * when that body is the first one the ray meets; a body in front of it, or the plate, gives null.
+ * Where a click lands on the body being painted, or on one of them (paint.ts): the point and the face's outward normal
+ * there, when that body is the first one the ray meets; a body in front of it, or the plate, gives null.
  */
-export function pickPaintFace(state: ThreeState, shapeId: string, clientX: number, clientY: number): LayFlatPick | null {
+export function pickPaintFace(state: ThreeState, shapeIds: string | readonly string[], clientX: number, clientY: number): LayFlatPick | null {
+  const ids = typeof shapeIds === "string" ? [shapeIds] : shapeIds;
   aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
-  const hit = firstShapeHit(state, { needsFace: true, prefer: shapeId });
-  if (!hit || !hit.face || hit.object.userData.shapeId !== shapeId) return null;
+  const hit = firstShapeHit(state, { needsFace: true, prefer: ids });
+  if (!hit || !hit.face || !ids.includes(hit.object.userData.shapeId)) return null;
   // The hit already found, not a second ray through the same pixel (round 40).
   return layFlatPickFromHit(state, hit);
 }
