@@ -12,7 +12,7 @@ import { freeManifold, kernelBroke, loadedManifoldRuntime, manifoldFaults, manif
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { normalizeSketchStroke, strokeRegion, type Keep } from "@/lib/sketchStroke";
 import { createTextGeometry, emptyTextGeometry, freeKeyringStrip, keyringBandCenter, keyringEarRadius, textFillExtent, textGlyphCharacters, textGlyphShapes, textKeyringCenters, textKeyringsOf, textLetterBox, textLetterOffset, textTakesPlate } from "@/lib/textGeometry";
-import { customFontRevision } from "@/lib/textFonts";
+import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
 import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 import type { TextEdge, TextKeyringSide, WorkplaneShape } from "@/types/layerling";
 
@@ -1025,23 +1025,25 @@ export function textEdgeGeometry(runtime: ManifoldToplevel, shape: WorkplaneShap
   }
 }
 
-const fillEmpty = new WeakMap<WorkplaneShape, boolean>();
+const fillEmpty = new WeakMap<WorkplaneShape, { revision: number; value: boolean }>();
 
 /**
  * Whether an inward text fill (Narrower or Inner line) leaves nothing of the letters.
  * False when no such fill is set or there are no glyphs to shrink; null before the 2D kernel
- * is loaded or when it faulted on the shape. Kept per shape, which changes as a whole when edited.
+ * or fonts are loaded, or when the kernel faulted on the shape. Kept per shape and font revision.
  */
 export function textFillIsEmpty(shape: WorkplaneShape): boolean | null {
   if (shape.kind !== "text") return false;
   const stroke = normalizeSketchStroke(shape.textStroke);
   if (!stroke || (stroke.align !== "shrink" && stroke.align !== "inside")) return false;
+  if (!textFontsLoaded()) return null;
+  const revision = fontChangeCount();
   const known = fillEmpty.get(shape);
-  if (known !== undefined) return known;
+  if (known && known.revision === revision) return known.value;
   const runtime = loadedManifoldRuntime();
   if (!runtime || manifoldGaveUpOn(shape)) return null;
   if (!textGlyphShapes(shape)) {
-    fillEmpty.set(shape, false);
+    fillEmpty.set(shape, { revision, value: false });
     return false;
   }
   const made: { delete: () => void }[] = [];
@@ -1052,7 +1054,7 @@ export function textFillIsEmpty(shape: WorkplaneShape): boolean | null {
   try {
     const region = textRegion(runtime, keep as Keep, shape);
     const empty = !region || region.area() <= 1e-9;
-    fillEmpty.set(shape, empty);
+    fillEmpty.set(shape, { revision, value: empty });
     return empty;
   } catch (error) {
     if (!noteManifoldFault(error, shape)) throw error;
@@ -1062,19 +1064,21 @@ export function textFillIsEmpty(shape: WorkplaneShape): boolean | null {
   }
 }
 
-const footFloats = new WeakMap<WorkplaneShape, boolean>();
+const footFloats = new WeakMap<WorkplaneShape, { revision: number; value: boolean }>();
 
 /**
  * Whether a piece of the letters is thinner everywhere than twice its edge on the bottom, so that
  * it starts above the underside and would be printed in the air - for a text standing on the bed;
  * a text cut out of a body just cuts shallower there, as a V-shaped bit does. False for an edge on
- * the top, null before the kernel is there. Kept per shape, which changes as a whole when edited.
+ * the top, null before the kernel or fonts are there. Kept per shape and font revision.
  */
 export function textEdgeFootFloats(shape: WorkplaneShape): boolean | null {
   const edge = normalizeTextEdge(shape.textEdge);
   if (!edge || textEdgeSide(edge) === "top" || !textHasEdge(shape) || shape.height <= 0) return false;
+  if (!textFontsLoaded()) return null;
+  const revision = fontChangeCount();
   const known = footFloats.get(shape);
-  if (known !== undefined) return known;
+  if (known && known.revision === revision) return known.value;
   const runtime = loadedManifoldRuntime();
   if (!runtime || manifoldGaveUpOn(shape)) return null;
   const made: { delete: () => void }[] = [];
@@ -1086,7 +1090,7 @@ export function textEdgeFootFloats(shape: WorkplaneShape): boolean | null {
     const region = textBodyRegion(runtime, keep as Keep, shape);
     const size = builtEdgeSize(edge, shape.height);
     const floats = Boolean(region) && region!.decompose().map(keep).some((piece) => keep(piece.offset(-size, "Round", 2, 48)).area() <= 1e-9);
-    footFloats.set(shape, floats);
+    footFloats.set(shape, { revision, value: floats });
     return floats;
   } catch (error) {
     // Asked for while the properties are drawn: a kernel that broke is no answer, and no reason to take the page down.
