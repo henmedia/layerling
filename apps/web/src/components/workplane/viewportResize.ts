@@ -629,6 +629,9 @@ export function patchWithUniformHeightScale(
   // for a drag whose patch already placed the body, but not for a size typed on a body lying on its side: its diameter is
   // its height in the world, so the patch alone had moved the lowest point (Discussion #2624).
   fromBottom?: number,
+  // True for Alt / Grow from the centre on a handle drag: a non-upright body keeps its centre along its own up axis
+  // instead of holding its base face.
+  centred = false,
 ): Partial<WorkplaneShape> {
   if (!Number.isFinite(scale) || Math.abs(scale - 1) < 1e-6) {
     return patch;
@@ -663,9 +666,27 @@ export function patchWithUniformHeightScale(
     // so the height is not scaled twice (GP35-66).
     merged = pulleySizedPatch(shape, { ...merged, width: wantedWidth, height: Math.max(MIN_SHAPE_SIZE, shape.height * scale) });
   }
-  const scaledFrame = selectionFrameForShapes([builtDraft(shape, merged)], [shape.id]);
+  const built = builtDraft(shape, merged);
+  const scaledFrame = selectionFrameForShapes([built], [shape.id]);
   if (!scaledFrame) {
     return merged;
+  }
+  // A non-upright body dragged by its own handles (on a wall, underside, slope or tilted) already placed its footprint
+  // along the handle axes: anchor the scaled height along frame.yAxis instead of world Y, which otherwise doubled
+  // vertical shifts on walls and pushed bodies into undersides and slopes.
+  if (fromBottom === undefined && frame.yAxis.y <= 1 - 1e-6) {
+    const startFrame = selectionFrameForShapes([shape], [shape.id]);
+    if (!startFrame) return merged;
+    const axis = frame.yAxis.clone().normalize();
+    const wanted = startFrame.center.dot(axis) + (centred ? 0 : startFrame.min.y);
+    const current = scaledFrame.center.dot(axis) + (centred ? 0 : scaledFrame.min.y);
+    const center = shapeCenter(built).addScaledVector(axis, wanted - current);
+    return {
+      ...merged,
+      x: cleanNearZero(center.x, 0.0005),
+      z: cleanNearZero(center.z, 0.0005),
+      elevation: cleanNearZero(clamp(center.y - built.height / 2, MIN_ELEVATION, MAX_ELEVATION), 0.0005),
+    };
   }
   const wantedBottom = anchorY + (startBottom - anchorY) * scale;
   const delta = wantedBottom - selectionWorldYBounds(scaledFrame).min;
@@ -1165,9 +1186,9 @@ function resizeShapeFromFrameHandleBox(
       x: cleanNearZero(nextCenter.x, 0.0005),
       z: cleanNearZero(nextCenter.z, 0.0005),
       elevation: cleanNearZero(nextCenter.y - shape.height / 2, 0.0005),
-    }, uniformScale, heightAnchorY);
+    }, uniformScale, heightAnchorY, undefined, altKey);
   }
-  return patchWithUniformHeightScale(shape, { ...resizedShapePatchFromFrame(shape, nextCenter, nextWidth, nextDepth), ...proportionalFollow }, uniformScale, heightAnchorY);
+  return patchWithUniformHeightScale(shape, { ...resizedShapePatchFromFrame(shape, nextCenter, nextWidth, nextDepth), ...proportionalFollow }, uniformScale, heightAnchorY, undefined, altKey);
 }
 
 /** The factor a side handle gives with Keep proportions: the side that follows stays within the size limits. */
