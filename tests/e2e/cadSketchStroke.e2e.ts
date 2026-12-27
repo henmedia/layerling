@@ -1,8 +1,12 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
 import { OcctKernel } from "occt-wasm";
-import { buildStrokedSketchSolid } from "@/lib/cadSketchStroke";
+import { buildStrokedSketchSolid, hasCrackedOffsetMesh } from "@/lib/cadSketchStroke";
+import { cadSketchRegions } from "@/lib/sketchCadProfile";
+import { pathWire } from "@/lib/sketchCadWire";
+import { strokedSketchProfile } from "@/lib/sketchStroke";
 import type { SketchPoint, SketchProfile, SketchStroke } from "@/types/layerling";
 
 const HEIGHT = 6;
@@ -151,5 +155,41 @@ describe("a stroked or widened sketch as an exact solid, with the real OCCT kern
       segments: [{ id: "pq", kind: "line", startId: "p", endId: "q" }, { id: "qr", kind: "line", startId: "q", endId: "r" }],
     };
     expect(buildStrokedSketchSolid(kernel, open, stroke("center", 2), HEIGHT)).toBeNull();
+  });
+
+  it("builds a watertight solid for an open V line on left and right sides with expected volume (#3115)", async () => {
+    const runtime: ManifoldToplevel = await manifoldModule();
+    runtime.setup();
+    const v: SketchProfile = {
+      points: [{ id: "a", x: 0, z: 0 }, { id: "b", x: 10, z: 15 }, { id: "c", x: 20, z: 0 }],
+      segments: [{ id: "ab", kind: "line", startId: "a", endId: "b" }, { id: "bc", kind: "line", startId: "b", endId: "c" }],
+    };
+    const buildV = (side: "left" | "right") => {
+      const stroked = strokedSketchProfile(runtime, { ...v, stroke: { width: 2, align: "center", join: "miter", cap: "flat", side } })!;
+      expect(stroked).not.toBeNull();
+      const regions = cadSketchRegions(stroked);
+      expect(regions).toHaveLength(1);
+      const wire = pathWire(kernel, regions[0].outer);
+      const face = kernel.makeFace(wire);
+      const solid = kernel.extrude(face, 0, HEIGHT, 0);
+      kernel.release(face);
+      kernel.release(wire);
+      try {
+        expect(kernel.isValid(solid)).toBe(true);
+        expect(hasCrackedOffsetMesh(kernel, solid, stroked)).toBe(false);
+        return kernel.getVolume(solid);
+      } finally {
+        kernel.release(solid);
+      }
+    };
+    const leftVol = buildV("left");
+    const rightVol = buildV("right");
+    // Two legs of length sqrt(10^2 + 15^2) = 18.02776 mm, width 2 mm, height 6 mm:
+    // left is inside the V (corner cut back), right is outside the V (outer miter adds area).
+    const twoBars = 2 * Math.hypot(10, 15) * 2 * HEIGHT;
+    expect(leftVol).toBeGreaterThan(twoBars * 0.8);
+    expect(leftVol).toBeLessThan(twoBars);
+    expect(rightVol).toBeGreaterThan(twoBars);
+    expect(rightVol).toBeLessThan(twoBars * 1.25);
   });
 });

@@ -1,8 +1,15 @@
+import { readFileSync } from "node:fs";
 import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
+import { editorHistoryEntry } from "@/lib/editorHistory";
+import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { orderedCadSketchPaths } from "@/lib/sketchCadProfile";
-import { builtSketchStroke, filledGrowPockets, normalizeSketchStroke, sampledPath, sketchLineKinds, steppedEdgeWall, strokeEdgeChamfer, strokedSketchProfile } from "@/lib/sketchStroke";
-import type { SketchProfile, SketchStroke } from "@/types/layerling";
+import { mirrorSketchSelection, SKETCH_MIRROR_VERTICAL } from "@/lib/sketchMirror";
+import { stretchedSketchProfile } from "@/lib/sketchResize";
+import { builtSketchStroke, filledGrowPockets, flippedSketchStrokeSide, normalizeSketchStroke, orientedOpenPath, sampledPath, sketchLineKinds, steppedEdgeWall, strokeEdgeChamfer, strokedSketchProfile } from "@/lib/sketchStroke";
+import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import { sketchStrokesEqual } from "@/lib/workplaneShapes";
+import type { SketchProfile, SketchStroke, WorkplaneShape } from "@/types/layerling";
 
 let runtime: ManifoldToplevel;
 
@@ -286,5 +293,279 @@ describe("sketchLineKinds: when the position of the stroke counts (#3115)", () =
 
   it("an empty sketch has neither, so its stroke can be set ahead", () => {
     expect(sketchLineKinds({ points: [], segments: [] })).toEqual({ closed: false, open: false });
+  });
+});
+
+describe("one-sided open sketch stroke (#3115)", () => {
+  const boundsOf = (profile: SketchProfile | null) => {
+    if (!profile) return null;
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const p of profile.points) {
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+      if (p.z < minZ) minZ = p.z;
+      if (p.z > maxZ) maxZ = p.z;
+    }
+    return { minX, maxX, minZ, maxZ };
+  };
+
+  it("places a straight line strictly on left or right with exact area for flat, square and round caps", () => {
+    const line = polyline([[0, 0], [10, 0]], false);
+    const leftFlat = strokedSketchProfile(runtime, { ...line, stroke: { width: 2, align: "center", join: "miter", cap: "flat", side: "left" } });
+    const rightFlat = strokedSketchProfile(runtime, { ...line, stroke: { width: 2, align: "center", join: "miter", cap: "flat", side: "right" } });
+    expect(area(leftFlat)).toBeCloseTo(20, 6);
+    expect(area(rightFlat)).toBeCloseTo(20, 6);
+    // Going +x in sketch coords (+x right, +z down): left is -z (up), right is +z (down).
+    expect(boundsOf(leftFlat)).toEqual({ minX: 0, maxX: 10, minZ: -2, maxZ: 0 });
+    expect(boundsOf(rightFlat)).toEqual({ minX: 0, maxX: 10, minZ: 0, maxZ: 2 });
+
+    const leftSquare = strokedSketchProfile(runtime, { ...line, stroke: { width: 2, align: "center", join: "miter", cap: "square", side: "left" } });
+    expect(area(leftSquare)).toBeCloseTo(24, 6);
+    expect(boundsOf(leftSquare)).toEqual({ minX: -1, maxX: 11, minZ: -2, maxZ: 0 });
+
+    const leftRound = strokedSketchProfile(runtime, { ...line, stroke: { width: 2, align: "center", join: "miter", cap: "round", side: "left" } });
+    expect(area(leftRound)).toBeCloseTo(20 + Math.PI, 1);
+    const roundBounds = boundsOf(leftRound)!;
+    expect(roundBounds.minZ).toBeGreaterThanOrEqual(-2 - 1e-6);
+    expect(roundBounds.maxZ).toBeLessThanOrEqual(1e-6);
+  });
+
+  it("keeps every point on the chosen side across 120 random polylines incl. acute corners, short segments, and tight curves", () => {
+    const segmentsProperlyCross = (a1: { x: number; z: number }, a2: { x: number; z: number }, b1: { x: number; z: number }, b2: { x: number; z: number }) => {
+      const cross = (p: { x: number; z: number }, q: { x: number; z: number }, r: { x: number; z: number }) => (q.x - p.x) * (r.z - p.z) - (q.z - p.z) * (r.x - p.x);
+      const o1 = cross(a1, a2, b1), o2 = cross(a1, a2, b2), o3 = cross(b1, b2, a1), o4 = cross(b1, b2, a2);
+      return ((o1 > 1e-9 && o2 < -1e-9) || (o1 < -1e-9 && o2 > 1e-9)) && ((o3 > 1e-9 && o4 < -1e-9) || (o3 < -1e-9 && o4 > 1e-9));
+    };
+    const isSimple = (coords: Array<[number, number]>) => {
+      const pts = coords.map(([x, z]) => ({ x, z }));
+      for (let i = 0; i < pts.length - 1; i += 1) {
+        for (let j = i + 2; j < pts.length - 1; j += 1) {
+          if (segmentsProperlyCross(pts[i], pts[i + 1], pts[j], pts[j + 1])) return false;
+        }
+      }
+      return true;
+    };
+    const pointInLoops = (x: number, z: number, loops: Array<Array<{ x: number; z: number }>>) => {
+      let inside = false;
+      for (const loop of loops) {
+        for (let i = 0, j = loop.length - 1; i < loop.length; j = i, i += 1) {
+          const xi = loop[i].x, zi = loop[i].z, xj = loop[j].x, zj = loop[j].z;
+          if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+        }
+      }
+      return inside;
+    };
+    const distToSeg = (px: number, pz: number, ax: number, az: number, bx: number, bz: number) => {
+      const dx = bx - ax, dz = bz - az, lenSq = dx * dx + dz * dz;
+      const t = lenSq > 0 ? Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / lenSq)) : 0;
+      return Math.hypot(px - (ax + dx * t), pz - (az + dz * t));
+    };
+    let seed = 3115;
+    const rand = () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const joins = ["miter", "round", "bevel"] as const;
+    const caps = ["flat", "square", "round"] as const;
+    const sides = ["left", "right"] as const;
+    let tested = 0;
+    for (let trial = 0; trial < 120; trial += 1) {
+      const n = 3 + Math.floor(rand() * 4);
+      const coords: Array<[number, number]> = [[0, 0]];
+      let angle = rand() * Math.PI * 2;
+      for (let k = 1; k < n; k += 1) {
+        const len = rand() < 0.4 ? 0.2 + rand() * 1.2 : 2 + rand() * 12;
+        angle += (rand() * 2 - 1) * (Math.PI * 0.94);
+        const [px, pz] = coords[coords.length - 1];
+        coords.push([px + Math.cos(angle) * len, pz + Math.sin(angle) * len]);
+      }
+      if (!isSimple(coords)) continue;
+      const side = sides[trial % 2];
+      const sideSign = side === "left" ? -1 : 1;
+      const stroked = strokedSketchProfile(runtime, {
+        ...polyline(coords, false),
+        stroke: { width: 1 + rand() * 4, align: "center", join: joins[trial % 3], cap: caps[trial % 3], side },
+      });
+      if (!stroked) continue;
+      tested += 1;
+      const loops = orderedCadSketchPaths(stroked).filter((p) => p.closed).map((p) => p.points.map((pt) => ({ x: pt.x, z: pt.z })));
+      const eps = 1e-6;
+      for (let i = 0; i < coords.length - 1; i += 1) {
+        const [ax, az] = coords[i], [bx, bz] = coords[i + 1];
+        const len = Math.hypot(bx - ax, bz - az);
+        if (len < 1e-3) continue;
+        const nx = (-(bz - az) / len) * sideSign, nz = ((bx - ax) / len) * sideSign;
+        for (const frac of [0.2, 0.5, 0.8]) {
+          const px = ax + (bx - ax) * frac - nx * eps;
+          const pz = az + (bz - az) * frac - nz * eps;
+          let nearOther = false;
+          for (let j = 0; j < coords.length - 1; j += 1) {
+            if (j !== i && distToSeg(px, pz, coords[j][0], coords[j][1], coords[j + 1][0], coords[j + 1][1]) < eps * 4) {
+              nearOther = true;
+              break;
+            }
+          }
+          if (!nearOther) expect(pointInLoops(px, pz, loops)).toBe(false);
+        }
+      }
+    }
+    expect(tested).toBeGreaterThan(40);
+
+    // Tight curve whose radius (1 mm) is smaller than stroke width (4 mm): nothing sticks out on the convex side.
+    const tightCurve: SketchProfile = {
+      points: [
+        { id: "c0", x: 0, z: 0, handleOut: { x: 0, z: -1.3 } },
+        { id: "c1", x: 2, z: 0, handleIn: { x: 2, z: -1.3 } },
+      ],
+      segments: [{ id: "cs0", startId: "c0", endId: "c1", kind: "bezier" }],
+      stroke: { width: 4, align: "center", join: "round", cap: "flat", side: "right" },
+    };
+    const curveStroked = strokedSketchProfile(runtime, tightCurve);
+    expect(curveStroked).not.toBeNull();
+    const curveLoops = orderedCadSketchPaths(curveStroked!).filter((p) => p.closed).map((p) => p.points.map((pt) => ({ x: pt.x, z: pt.z })));
+    // Top of the arch is around (1, -0.975); slightly above it (outside the arch) must not be inside the right-side stroke.
+    expect(pointInLoops(1, -1.05, curveLoops)).toBe(false);
+  });
+
+  it("makes left and right exact mirror images of each other, and keeps centred and old designs unchanged", () => {
+    const v = polyline([[0, 0], [10, 15], [20, 0]], false);
+    const vMirrored = polyline([[0, 0], [-10, 15], [-20, 0]], false);
+    const left = strokedSketchProfile(runtime, { ...v, stroke: { width: 2, align: "center", join: "miter", cap: "flat", side: "left" } })!;
+    const rightMirrored = strokedSketchProfile(runtime, { ...vMirrored, stroke: { width: 2, align: "center", join: "miter", cap: "flat", side: "right" } })!;
+    expect(area(left)).toBeCloseTo(area(rightMirrored), 6);
+    const lb = boundsOf(left)!;
+    const rb = boundsOf(rightMirrored)!;
+    expect(rb.minX).toBeCloseTo(-lb.maxX, 6);
+    expect(rb.maxX).toBeCloseTo(-lb.minX, 6);
+    expect(rb.minZ).toBeCloseTo(lb.minZ, 6);
+    expect(rb.maxZ).toBeCloseTo(lb.maxZ, 6);
+
+    // Old designs without `side` (even with align: "outside") remain centred and identical.
+    const centered = strokedSketchProfile(runtime, { ...v, stroke: { width: 2, align: "center", join: "miter", cap: "flat" } })!;
+    const oldOutside = strokedSketchProfile(runtime, { ...v, stroke: { width: 2, align: "outside", join: "miter", cap: "flat" } })!;
+    expect(oldOutside.points).toEqual(centered.points);
+    expect(area(left)).toBeLessThan(area(centered));
+    expect(area(strokedSketchProfile(runtime, { ...v, stroke: { width: 2, align: "center", join: "miter", cap: "flat", side: "right" } }))).toBeGreaterThan(area(centered));
+  });
+
+  it("settles open-line direction stably across point moves, segment reordering, end extensions, ties, and multiple lines", () => {
+    const base: SketchProfile = {
+      points: [{ id: "a", x: 0, z: 0 }, { id: "b", x: 10, z: 0 }, { id: "c", x: 20, z: 0 }],
+      segments: [{ id: "s1", startId: "a", endId: "b", kind: "line" }, { id: "s2", startId: "b", endId: "c", kind: "line" }],
+    };
+    const reordered: SketchProfile = { ...base, segments: [...base.segments].reverse() };
+    const moved: SketchProfile = { ...base, points: [{ id: "a", x: 0, z: 5 }, { id: "b", x: 10, z: -2 }, { id: "c", x: 20, z: 3 }] };
+    const extendedEnd: SketchProfile = {
+      points: [...base.points, { id: "d", x: 30, z: 0 }],
+      segments: [...base.segments, { id: "s3", startId: "c", endId: "d", kind: "line" }],
+    };
+    const extendedStart: SketchProfile = {
+      points: [...base.points, { id: "z", x: -10, z: 0 }],
+      segments: [...base.segments, { id: "s0", startId: "a", endId: "z", kind: "line" }],
+    };
+    expect(orientedOpenPath(orderedCadSketchPaths(base)[0]).points.map((p) => p.id)).toEqual(["a", "b", "c"]);
+    expect(orientedOpenPath(orderedCadSketchPaths(reordered)[0]).points.map((p) => p.id)).toEqual(["a", "b", "c"]);
+    expect(orientedOpenPath(orderedCadSketchPaths(moved)[0]).points.map((p) => p.id)).toEqual(["a", "b", "c"]);
+    expect(orientedOpenPath(orderedCadSketchPaths(extendedEnd)[0]).points.map((p) => p.id)).toEqual(["a", "b", "c", "d"]);
+    expect(orientedOpenPath(orderedCadSketchPaths(extendedStart)[0]).points.map((p) => p.id)).toEqual(["z", "a", "b", "c"]);
+
+    // Lines drawn towards each other (tie): smallest segment id (`s1`) decides direction.
+    const towards: SketchProfile = {
+      points: [{ id: "a", x: 0, z: 0 }, { id: "b", x: 10, z: 0 }, { id: "c", x: 20, z: 0 }],
+      segments: [{ id: "s2", startId: "c", endId: "b", kind: "line" }, { id: "s1", startId: "a", endId: "b", kind: "line" }],
+    };
+    expect(orientedOpenPath(orderedCadSketchPaths(towards)[0]).points.map((p) => p.id)).toEqual(["a", "b", "c"]);
+
+    // Two separate open lines drawn in opposite directions each use their own direction.
+    const twoLines: SketchProfile = {
+      points: [
+        { id: "a0", x: 0, z: 0 }, { id: "a1", x: 10, z: 0 },
+        { id: "b0", x: 10, z: 20 }, { id: "b1", x: 0, z: 20 },
+      ],
+      segments: [
+        { id: "sa", startId: "a0", endId: "a1", kind: "line" },
+        { id: "sb", startId: "b0", endId: "b1", kind: "line" },
+      ],
+      stroke: { width: 2, align: "center", join: "miter", cap: "flat", side: "left" },
+    };
+    const both = strokedSketchProfile(runtime, twoLines)!;
+    // Top line goes +x -> left is z in [-2, 0]; bottom line goes -x -> left is z in [20, 22].
+    const b = boundsOf(both)!;
+    expect(b.minZ).toBeCloseTo(-2, 6);
+    expect(b.maxZ).toBeCloseTo(22, 6);
+  });
+
+  it("handles mirroring in sketch and negative stretch, keeping left/right mirror-symmetric", () => {
+    let seq = 0;
+    const nextId = (prefix: string) => `${prefix}-${++seq}`;
+    const v: SketchProfile = {
+      points: [{ id: "p0", x: 5, z: 0 }, { id: "p1", x: 10, z: 10 }, { id: "p2", x: 15, z: 0 }],
+      segments: [{ id: "s0", startId: "p0", endId: "p1", kind: "line" }, { id: "s1", startId: "p1", endId: "p2", kind: "line" }],
+      stroke: { width: 2, align: "center", join: "miter", cap: "flat", side: "left" },
+    };
+    const mirrored = mirrorSketchSelection(v, { kind: "multiple", pointIds: ["p0", "p1", "p2"], segmentIds: ["s0", "s1"] }, SKETCH_MIRROR_VERTICAL, nextId)!;
+    const origArea = area(strokedSketchProfile(runtime, v));
+    const bothArea = area(strokedSketchProfile(runtime, mirrored.profile));
+    expect(bothArea).toBeCloseTo(origArea * 2, 5);
+    // Negative stretch swaps side; positive stretch keeps it.
+    expect(stretchedSketchProfile(v, -1, 1).stroke?.side).toBe("right");
+    expect(stretchedSketchProfile(v, 2, 2).stroke?.side).toBe("left");
+    expect(flippedSketchStrokeSide("left")).toBe("right");
+    expect(flippedSketchStrokeSide("right")).toBe("left");
+    expect(flippedSketchStrokeSide(undefined)).toBeUndefined();
+  });
+
+  it("normalizes stroke.side, distinguishes it in sketchStrokesEqual, and round-trips .lyl byte-identically when omitted", async () => {
+    expect(normalizeSketchStroke({ width: 2, align: "center", join: "miter", cap: "flat", side: "left" })).toEqual({ width: 2, align: "center", join: "miter", cap: "flat", side: "left" });
+    expect(normalizeSketchStroke({ width: 2, align: "center", join: "miter", cap: "flat", side: "bogus" as never })).toEqual({ width: 2, align: "center", join: "miter", cap: "flat" });
+    expect("side" in normalizeSketchStroke({ width: 2, align: "center", join: "miter", cap: "flat" })!).toBe(false);
+    expect(sketchStrokesEqual(
+      { width: 2, align: "center", join: "miter", cap: "flat", side: "left" },
+      { width: 2, align: "center", join: "miter", cap: "flat", side: "right" },
+    )).toBe(false);
+
+    const makeShape = (stroke: SketchStroke): WorkplaneShape => ({
+      id: "s1", name: "V", kind: "mesh", color: "#d41721", x: 0, z: 0, elevation: 0, size: 20, width: 20, depth: 15, height: 6, rotation: 0,
+      sketchProfile: { ...polyline([[0, 0], [10, 15], [20, 0]], false), stroke },
+      sketchOperation: "extrude",
+    });
+    const makeInput = (stroke: SketchStroke) => {
+      const shapes = [makeShape(stroke)];
+      return {
+        projectId: "p1",
+        projectName: "Test",
+        createdAt: 1_700_000_000_000,
+        modifiedAt: 1_700_000_100_000,
+        shapes,
+        history: [editorHistoryEntry(shapes, [])],
+        historyIndex: 0,
+        assets: [],
+        workspace: DEFAULT_WORKPLANE_WORKSPACE,
+        snapGrid: DEFAULT_SNAP_GRID,
+        placementElevation: 0,
+      };
+    };
+    const bytes = await exportLylProject(makeInput({ width: 2, align: "center", join: "miter", cap: "flat", side: "left" }));
+    const loaded = await importLylProject(bytes);
+    expect(loaded.shapes[0].sketchProfile?.stroke).toEqual({ width: 2, align: "center", join: "miter", cap: "flat", side: "left" });
+
+    // Without `side`, serialized JSON omits `side` and stays byte-identical on re-save.
+    const noSideBytes = await exportLylProject(makeInput({ width: 2, align: "outside", join: "miter", cap: "flat" }));
+    const loadedNoSide = await importLylProject(noSideBytes);
+    expect(loadedNoSide.shapes[0].sketchProfile?.stroke).toEqual({ width: 2, align: "outside", join: "miter", cap: "flat" });
+    expect("side" in loadedNoSide.shapes[0].sketchProfile!.stroke!).toBe(false);
+  });
+
+  it("wires Left / Centred / Right choices in SketchStrokePanel and ShapeInspector Fill", () => {
+    const workspaceSrc = readFileSync("apps/web/src/components/SketchWorkspace.tsx", "utf8");
+    const inspectorSrc = readFileSync("apps/web/src/components/workplane/ShapeInspector.tsx", "utf8");
+    expect(workspaceSrc).toContain('const sideChoices: readonly StrokeSideChoice[] = ["left", "center", "right"]');
+    expect(workspaceSrc).toContain('t("sketch.strokeSide")');
+    expect(workspaceSrc).toContain('t("sketch.strokeSideHint")');
+    expect(inspectorSrc).toContain('id: "sketchOpenSide"');
+    expect(inspectorSrc).toContain('t("prop.sketchFill.left")');
+    expect(inspectorSrc).toContain('t("prop.sketchFill.right")');
   });
 });

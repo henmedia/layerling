@@ -126,13 +126,23 @@ export function mirrorSketchSelection(
   const laidHandles = new Map<string, { pointId: string; slot: HandleSlot; handle: Vec | undefined }>();
   const reversedSegmentIds = new Set<string>();
   const reversedPointIds = new Set<string>();
+  const pieceHasOpenEnd = (piece: readonly SketchSegment[]) => {
+    const degree = new Map<string, number>();
+    for (const segment of piece) {
+      degree.set(segment.startId, (degree.get(segment.startId) ?? 0) + 1);
+      degree.set(segment.endId, (degree.get(segment.endId) ?? 0) + 1);
+    }
+    return [...degree.values()].some((count) => count === 1);
+  };
   pieces.forEach((piece) => {
     const atAxis = piece.flatMap((segment) => (segment.kind ?? "line") === "line" ? [] : [
       ...(onAxis(segment.startId) ? [{ pointId: segment.startId, slot: "handleOut" as HandleSlot }] : []),
       ...(onAxis(segment.endId) ? [{ pointId: segment.endId, slot: "handleIn" as HandleSlot }] : []),
     ]);
     const handleOf = (entry: { pointId: string; slot: HandleSlot }) => copiedById.get(entry.pointId)?.[entry.slot];
-    if (atAxis.every((entry) => { const handle = handleOf(entry); return !handle || distanceToAxis(axis, handle) <= ON_AXIS; })) return;
+    // For a one-sided open-line stroke (#3115), reversing the mirrored copy keeps its side the mirror image of the original.
+    const reverseForSide = Boolean(profile.stroke?.side) && pieceHasOpenEnd(piece);
+    if (!reverseForSide && atAxis.every((entry) => { const handle = handleOf(entry); return !handle || distanceToAxis(axis, handle) <= ON_AXIS; })) return;
     const wanted = new Map<string, { pointId: string; slot: HandleSlot; handle: Vec | undefined }>();
     const fits = atAxis.every((entry) => {
       const handle = handleOf(entry);

@@ -1092,11 +1092,11 @@ function sketchRevolveEqual(a: WorkplaneShape["sketchRevolve"], b: WorkplaneShap
     && (a.pitch || 0) === (b.pitch || 0) && (a.smoothness ?? "standard") === (b.smoothness ?? "standard");
 }
 
-/** Two strokes (#154/#215) with the same width, position, corners and ends. */
+/** Two strokes (#154/#215/#3115) with the same width, position, side, corners and ends. */
 export function sketchStrokesEqual(a: SketchStroke | undefined, b: SketchStroke | undefined) {
   if (a === b) return true;
   if (!a || !b) return false;
-  return a.width === b.width && a.align === b.align && a.join === b.join && a.cap === b.cap && (a.edge ?? 0) === (b.edge ?? 0);
+  return a.width === b.width && a.align === b.align && a.join === b.join && a.cap === b.cap && (a.edge ?? 0) === (b.edge ?? 0) && (a.side ?? null) === (b.side ?? null);
 }
 
 /** Two lists of numbers that hold the same values (a missing list equals only a missing one). */

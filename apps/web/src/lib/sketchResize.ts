@@ -1,6 +1,6 @@
 import { orderedCadSketchPaths } from "@/lib/sketchCadProfile";
 import { MAX_SKETCH_REVOLVE_PITCH } from "@/lib/sketchRevolve";
-import { MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_EDGE, MIN_SKETCH_STROKE_WIDTH, sampledPath } from "@/lib/sketchStroke";
+import { flippedSketchStrokeSide, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_EDGE, MIN_SKETCH_STROKE_WIDTH, sampledPath } from "@/lib/sketchStroke";
 import { shapeHasShapeDeform } from "@/lib/workplaneShapes";
 import type { SketchProfile, SketchRevolveSettings, SketchStroke, WorkplaneShape } from "@/types/layerling";
 
@@ -137,7 +137,14 @@ export function stretchedSketchPoint(profile: SketchProfile, point: { x: number;
 export function stretchedSketchProfile(profile: SketchProfile, x: number, z: number): SketchProfile {
   const center = sketchPointsMidpoint(profile);
   const map = (point: { x: number; z: number }) => ({ x: center.x + (point.x - center.x) * x, z: center.z + (point.z - center.z) * z });
-  return mappedSketchProfile(profile, map, x, z, profile.stroke ? { ...profile.stroke } : undefined);
+  const flipped = x * z < 0;
+  const stroke = profile.stroke
+    ? {
+        ...profile.stroke,
+        ...(flipped && profile.stroke.side ? { side: flippedSketchStrokeSide(profile.stroke.side) } : {}),
+      }
+    : undefined;
+  return mappedSketchProfile(profile, map, x, z, stroke);
 }
 
 /** How a revolved sketch body was resized since it was built, or null when it still matches its profile. */

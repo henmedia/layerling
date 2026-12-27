@@ -331,7 +331,7 @@ Normalt blir ytan inuti en sluten kontur själva kroppen. Med {{ui:sketch.stroke
 Knappen slår på linjen när den öppnar fönstret, så bocken är redan satt; ta bort den för att bygga ytan igen.
 
 - En **sluten kontur** blir en ram. {{ui:sketch.strokeAlign}} styr var väggen hamnar: {{ui:sketch.strokeAlign.center}} på den ritade linjen, {{ui:sketch.strokeAlign.inside}} innanför den eller {{ui:sketch.strokeAlign.outside}} utanför den. Utanför är praktiskt för ett spelrum: rita konturen av ett hål, till exempel en laxstjärt, och ge den 0,2 mm linjebredd utanför för att få mellanrummet som utskriften kräver.
-- En **öppen linje** blir en remsa, centrerad på linjen. {{ui:sketch.strokeCap}} anger hur dess ändar ser ut: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (längre med halva bredden) eller {{ui:sketch.strokeCap.round}}.
+- En **öppen linje** blir en remsa, {{ui:sketch.strokeAlign.center}} på linjen eller helt på ena sidan ({{ui:sketch.strokeSide.left}} eller {{ui:sketch.strokeSide.right}}, sett i den riktning linjen ritades, så att den ritade linjen utgör en kant på kroppen). {{ui:sketch.strokeCap}} anger hur dess ändar ser ut: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (längre med halva bredden) eller {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} gäller för båda: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} eller {{ui:sketch.strokeJoin.bevel}}.
 
 Skissen behåller den ritade linjen. Öppna den igen så fortsätter du ändra både linje och linjebredd; avmarkera rutan så byggs ytan igen. På en sluten kontur förblir kurvor normalt äkta kurvor; på en öppen linje, med avfasade hörn eller i en rotationsskiss delas de upp i korta raka stycken.

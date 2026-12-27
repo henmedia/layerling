@@ -331,7 +331,7 @@ Běžně se vyplňuje plocha uzavřeného obrysu. {{ui:sketch.stroke}} v {{ui:sk
 Tlačítko obrys zapne hned při otevření okna, zatržítko je tedy už nastavené; zrušte ho, chcete-li znovu stavět plochu.
 
 - **Uzavřený obrys** vytvoří rám. {{ui:sketch.strokeAlign}} umístí stěnu {{ui:sketch.strokeAlign.center}}, {{ui:sketch.strokeAlign.inside}} nebo {{ui:sketch.strokeAlign.outside}}. Vnější rozšíření se hodí pro vůli: obrys otvoru, například rybiny, rozšíříte ven o 0,2 mm.
-- **Otevřená čára** vytvoří pás souměrný kolem ní. {{ui:sketch.strokeCap}} určí zakončení {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}}, delší o polovinu šířky, nebo {{ui:sketch.strokeCap.round}}.
+- **Otevřená čára** vytvoří pás – {{ui:sketch.strokeAlign.center}} na čáře, nebo celý na jedné straně ({{ui:sketch.strokeSide.left}} či {{ui:sketch.strokeSide.right}}, při pohledu ve směru kreslení čáry, takže nakreslená čára tvoří hranu tělesa). {{ui:sketch.strokeCap}} určí zakončení {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}}, delší o polovinu šířky, nebo {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} určuje rohy obou typů: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} nebo {{ui:sketch.strokeJoin.bevel}}.
 
 Původní čára zůstává upravitelná. Po otevření měníte čáru i rozšíření; vypnutím volby se opět vyplní plocha. U uzavřeného obrysu zůstávají křivky obvykle skutečnými křivkami; u otevřené čáry, se zkosenými rohy nebo při rotaci se rozloží na krátké úsečky.

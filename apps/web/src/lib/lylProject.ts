@@ -2131,6 +2131,13 @@ function validateSketchProfile(value: unknown, label: string) {
       if (image.opacity !== undefined) finiteNumber(image.opacity, `${imageLabel}.opacity`);
     });
   }
+  if (profile.stroke !== undefined) {
+    const stroke = objectRecord(profile.stroke, `${label}.stroke`);
+    if (!normalizeSketchStroke(stroke)) throw new Error(`${label}.stroke must be a stroke with a width above 0`);
+    if (stroke.side !== undefined && stroke.side !== "left" && stroke.side !== "right") {
+      throw new Error(`${label}.stroke.side must be left or right`);
+    }
+  }
   if (profile.silhouette !== undefined && typeof profile.silhouette !== "boolean") throw new Error(`${label}.silhouette must be true or false`);
   if (profile.flush !== undefined && !normalizeFlushLayer(profile.flush)) throw new Error(`${label}.flush must be { depth, height } above 0 and, if it has one, a pocket { grow, join, silhouette }`);
   // Text on an icon tag's back, and the part that fills it.

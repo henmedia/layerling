@@ -331,7 +331,7 @@ X と Y のらんには、選んだもののまん中がスケッチの原点か
 このボタンを押すとウィンドウが開くと同時に線として作るのがオンになるため、チェックは最初から入っています。チェックを外すと、もう一度面として作られます。
 
 - **閉じた輪郭**は枠になります。{{ui:sketch.strokeAlign}}で壁をどこに作るかを決めます：描いた線の真上に作る{{ui:sketch.strokeAlign.center}}、線の内側に作る{{ui:sketch.strokeAlign.inside}}、線の外側に作る{{ui:sketch.strokeAlign.outside}}があります。外側に作るのは、ゆとり（すき間）を作るときに便利です。たとえばアリ溝など、はめる穴の輪郭を描いて外側に 0.2 mm の線幅を付けると、3D プリントに必要なすき間ができます。
-- **開いた線**は、線を中心とした帯になります。{{ui:sketch.strokeCap}}で両はしの形を選べます：{{ui:sketch.strokeCap.flat}}、{{ui:sketch.strokeCap.square}}（線の幅の半分だけ先にのびます）、{{ui:sketch.strokeCap.round}}があります。
+- **開いた線**は、線の{{ui:sketch.strokeAlign.center}}に置くか、片側だけに寄せる帯になります（線を描いた向きから見て{{ui:sketch.strokeSide.left}}または{{ui:sketch.strokeSide.right}}。描いた線がそのまま立体の辺になります）。{{ui:sketch.strokeCap}}で両はしの形を選べます：{{ui:sketch.strokeCap.flat}}、{{ui:sketch.strokeCap.square}}（線の幅の半分だけ先にのびます）、{{ui:sketch.strokeCap.round}}があります。
 - {{ui:sketch.strokeJoin}}はどちらにも効き、{{ui:sketch.strokeJoin.miter}}、{{ui:sketch.strokeJoin.round}}、{{ui:sketch.strokeJoin.bevel}}から選べます。
 
 スケッチには、描いた線そのものが残っています。もう一度スケッチを開けば、線も線幅もつづけて直せますし、チェックを外せばまた面から作れます。閉じた輪郭では、曲線はふつう本物の曲線のまま保たれます。開いた線、斜めに切った角、または回転体では、短い直線をつないだ形に分けられます。

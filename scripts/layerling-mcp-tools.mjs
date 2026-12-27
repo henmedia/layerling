@@ -973,10 +973,11 @@ export const tools = [
         hole: { type: "boolean", description: "true makes the shape a hole that cuts once it is grouped, false a solid. Left out, a thread bore and a port opening start as holes, everything else as a solid." },
         stroke: {
           type: "object",
-          description: "For kind sketch and kind text: build the outline as a frame of this width instead of the filled area, as the editor's fill modes do. align says where the wall lies against the outline (center, inside or outside), or grow keeps the area and widens it by the width all round (a base layer under a text or logo for a multicolour print); join how corners are filled (miter, round or bevel), cap the ends of an open line (flat, square or round). On a text the box grows with an outside, centred or grow stroke; the letters keep their size.",
+          description: "For kind sketch and kind text: build the outline as a frame of this width instead of the filled area, as the editor's fill modes do. align says where the wall lies against the outline (center, inside or outside), or grow keeps the area and widens it by the width all round (a base layer under a text or logo for a multicolour print); join how corners are filled (miter, round or bevel), cap the ends of an open line (flat, square or round), side which side of an open line (left or right, seen as drawn; omitted = centred). On a text the box grows with an outside, centred or grow stroke; the letters keep their size.",
           properties: {
             width: { type: "number" },
             align: { type: "string", enum: ["center", "inside", "outside", "grow", "shrink"] },
+            side: { type: "string", enum: ["left", "right"] },
             join: { type: "string", enum: ["miter", "round", "bevel"] },
             cap: { type: "string", enum: ["flat", "square", "round"] },
             edge: { type: "number", description: "Kind sketch with align outside, inside or center: a cutting edge, the width in mm the wall's top runs in to with a 45° chamfer on both sides." },
@@ -1103,6 +1104,7 @@ export const tools = [
               properties: {
                 width: { type: "number" },
                 align: { type: "string", enum: ["center", "inside", "outside", "grow", "shrink"] },
+                side: { anyOf: [{ type: "string", enum: ["left", "right"] }, { type: "null" }] },
                 join: { type: "string", enum: ["miter", "round", "bevel"] },
                 cap: { type: "string", enum: ["flat", "square", "round"] },
                 edge: { type: "number", description: "Extruded sketch bodies with align outside, inside or center: a cutting edge, the width in mm the wall's top runs in to with a 45° chamfer on both sides (a cookie cutter's wall); 0 for a flat top, and an edge as wide as the line or wider is none." },
@@ -1110,7 +1112,7 @@ export const tools = [
             },
             { type: "null" },
           ],
-          description: "Extruded sketch bodies (an imported SVG among them) and texts: how the body is filled. An object builds the outline as a frame - align outside is Tinkercad's outer line, inside its inner line, center on the line - or with align grow keeps the area and widens it by width all round; width in mm; join miter (sharp), round or bevel; edge a cutting edge on top of a sketch body's wall; values left out keep the current ones. null makes it a filled area again. A sketch body is built again from its sketch, where it stands; a text keeps its letters and its box grows by the stroke's reach (outside and grow by width, center by half).",
+          description: "Extruded sketch bodies (an imported SVG among them) and texts: how the body is filled. An object builds the outline as a frame - align outside is Tinkercad's outer line, inside its inner line, center on the line - or with align grow keeps the area and widens it by width all round; side places an open line on one side (left, right, or null for centred); width in mm; join miter (sharp), round or bevel; edge a cutting edge on top of a sketch body's wall; values left out keep the current ones. null makes it a filled area again. A sketch body is built again from its sketch, where it stands; a text keeps its letters and its box grows by the stroke's reach (outside and grow by width, center by half).",
         },
         silhouette: { type: "boolean", description: "Extruded sketch bodies and texts: true leaves out every outline inside another - holes, and islands in them; on a text the counters of its letters - false brings them back. With an outside stroke this makes a cookie cutter from one SVG; with grow, a base layer under a text." },
         sketchProfile: sketchProfileProperty,

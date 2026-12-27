@@ -1,22 +1,28 @@
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
 import { freeManifold } from "@/lib/manifoldHandle";
 import { orderedCadSketchPaths, silhouetteSketchProfile, type OrderedCadSketchPath } from "@/lib/sketchCadProfile";
-import type { SketchProfile, SketchStroke, SketchStrokeAlign, SketchStrokeCap, SketchStrokeJoin } from "@/types/layerling";
+import type { SketchProfile, SketchStroke, SketchStrokeAlign, SketchStrokeCap, SketchStrokeJoin, SketchStrokeSide } from "@/types/layerling";
 
 /**
  * Stroke for sketches (#154): instead of filling its outlines, a sketch can be drawn as a line of
  * a given width. A closed outline becomes a frame - its wall inside, outside or centred on the
  * drawn line, as in similar tools (a 0.2 mm outside stroke round a dovetail hole is a print
- * tolerance). An open line becomes a stripe with chosen corners and ends. The sketch keeps the
- * drawn line; the stroked outline is worked out when the body is built.
+ * tolerance). An open line becomes a stripe with chosen corners and ends, centred or on one side
+ * (#3115). The sketch keeps the drawn line; the stroked outline is worked out when the body is built.
  */
 
 export const SKETCH_STROKE_ALIGNS: readonly SketchStrokeAlign[] = ["center", "inside", "outside", "grow", "shrink"];
+export const SKETCH_STROKE_SIDES: readonly SketchStrokeSide[] = ["left", "right"];
 export const SKETCH_STROKE_JOINS: readonly SketchStrokeJoin[] = ["miter", "round", "bevel"];
 export const SKETCH_STROKE_CAPS: readonly SketchStrokeCap[] = ["flat", "square", "round"];
 export const DEFAULT_SKETCH_STROKE: SketchStroke = { width: 2, align: "center", join: "miter", cap: "flat" };
 export const MIN_SKETCH_STROKE_WIDTH = 0.05;
 export const MAX_SKETCH_STROKE_WIDTH = 500;
+
+/** Swaps left and right for a mirrored sketch (#3115); centred stays undefined. */
+export function flippedSketchStrokeSide(side: SketchStrokeSide | undefined): SketchStrokeSide | undefined {
+  return side === "left" ? "right" : side === "right" ? "left" : undefined;
+}
 
 /** The most pieces a curve is cut into, and the fewest; a short or flat curve needs few (#461). */
 const CURVE_SAMPLES = 32;
@@ -33,12 +39,14 @@ export function normalizeSketchStroke(value: unknown): SketchStroke | undefined 
   const width = Number(candidate.width);
   if (!Number.isFinite(width) || width <= 0) return undefined;
   const edge = Number(candidate.edge);
+  const side = candidate.side === "left" || candidate.side === "right" ? candidate.side : undefined;
   return {
     width: Math.max(MIN_SKETCH_STROKE_WIDTH, Math.min(MAX_SKETCH_STROKE_WIDTH, width)),
     align: SKETCH_STROKE_ALIGNS.includes(candidate.align as SketchStrokeAlign) ? candidate.align as SketchStrokeAlign : DEFAULT_SKETCH_STROKE.align,
     join: SKETCH_STROKE_JOINS.includes(candidate.join as SketchStrokeJoin) ? candidate.join as SketchStrokeJoin : DEFAULT_SKETCH_STROKE.join,
     cap: SKETCH_STROKE_CAPS.includes(candidate.cap as SketchStrokeCap) ? candidate.cap as SketchStrokeCap : DEFAULT_SKETCH_STROKE.cap,
     ...(Number.isFinite(edge) && edge > 0 ? { edge: Math.min(MAX_SKETCH_STROKE_WIDTH, edge) } : {}),
+    ...(side ? { side } : {}),
   };
 }
 
@@ -145,8 +153,327 @@ function ccw(points: Vec[]) {
   return area < 0 ? [...points].reverse() : points;
 }
 
-/** An open line of `width`, centred on it: one bar per piece, the corners and ends filled as chosen. */
+/**
+ * Orients an open path in the direction its segments were drawn (#3115): majority of segments running startId -> endId;
+ * on a tie (e.g. two lines drawn towards each other), follows the drawn direction of the segment with the smallest id.
+ * Stable when points move, segments are reordered, or a segment is added at either end.
+ */
+export function orientedOpenPath(path: OrderedCadSketchPath): OrderedCadSketchPath {
+  if (path.closed || path.steps.length === 0) return path;
+  let forward = 0;
+  let backward = 0;
+  let anchor = path.steps[0];
+  for (const step of path.steps) {
+    if (step.segment.startId === step.from.id) forward += 1;
+    else backward += 1;
+    if (step.segment.id < anchor.segment.id) anchor = step;
+  }
+  const reverse = forward !== backward
+    ? backward > forward
+    : anchor.segment.startId !== anchor.from.id;
+  if (!reverse) return path;
+  return {
+    ...path,
+    points: [...path.points].reverse(),
+    steps: [...path.steps].reverse().map((step) => ({ segment: step.segment, from: step.to, to: step.from })),
+  };
+}
+
+/** Sutherland-Hodgman clip of a polygon to the closed half-plane `(p - origin) . normal >= 0`. */
+function clipPolygonByHalfPlane(poly: Vec[], origin: Vec, normal: Vec): Vec[] {
+  if (poly.length < 3) return [];
+  const out: Vec[] = [];
+  const signed = (p: Vec) => (p.x - origin.x) * normal.x + (p.z - origin.z) * normal.z;
+  let prev = poly[poly.length - 1];
+  let prevDist = signed(prev);
+  for (const curr of poly) {
+    const currDist = signed(curr);
+    const prevIn = prevDist >= -1e-12;
+    const currIn = currDist >= -1e-12;
+    if (currIn !== prevIn) {
+      const denom = prevDist - currDist;
+      const t = Math.abs(denom) > 1e-15 ? Math.max(0, Math.min(1, prevDist / denom)) : 0.5;
+      out.push({ x: prev.x + (curr.x - prev.x) * t, z: prev.z + (curr.z - prev.z) * t });
+    }
+    if (currIn) out.push(curr);
+    prev = curr;
+    prevDist = currDist;
+  }
+  return out;
+}
+
+/** Whether two non-adjacent segments properly cross each other (self-crossing open line). */
+function segmentsProperlyCross(a1: Vec, a2: Vec, b1: Vec, b2: Vec): boolean {
+  const cross = (p: Vec, q: Vec, r: Vec) => (q.x - p.x) * (r.z - p.z) - (q.z - p.z) * (r.x - p.x);
+  const o1 = cross(a1, a2, b1);
+  const o2 = cross(a1, a2, b2);
+  const o3 = cross(b1, b2, a1);
+  const o4 = cross(b1, b2, a2);
+  return ((o1 > 1e-9 && o2 < -1e-9) || (o1 < -1e-9 && o2 > 1e-9))
+    && ((o3 > 1e-9 && o4 < -1e-9) || (o3 < -1e-9 && o4 > 1e-9));
+}
+
+/** Whether segment [a, b] enters the interior of convex CCW polygon `poly`. */
+function segmentIntersectsConvexPoly(a: Vec, b: Vec, poly: Vec[]): boolean {
+  if (poly.length < 3) return false;
+  let tMin = 0;
+  let tMax = 1;
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  for (let i = 0; i < poly.length; i += 1) {
+    const p = poly[i];
+    const q = poly[(i + 1) % poly.length];
+    const ex = q.x - p.x;
+    const ez = q.z - p.z;
+    if (ex * ex + ez * ez < 1e-24) continue;
+    // For CCW polygon in (x, z), inward normal is (-ez, ex).
+    const num = (a.x - p.x) * (-ez) + (a.z - p.z) * ex;
+    const den = dx * (-ez) + dz * ex;
+    if (Math.abs(den) < 1e-12) {
+      if (num <= 1e-9) return false;
+    } else {
+      const t = -num / den;
+      if (den > 0) {
+        if (t > tMin) tMin = t;
+      } else {
+        if (t < tMax) tMax = t;
+      }
+      if (tMin >= tMax - 1e-9) return false;
+    }
+  }
+  return tMax > tMin + 1e-9;
+}
+
+/** Circular sector from unit vector `fromDir` to `toDir` (angle <= pi) around `center` with `radius`. */
+function sectorPolygon(center: Vec, fromDir: Vec, toDir: Vec, radius: number, segmentsPerCircle = 48): Vec[] {
+  const startAngle = Math.atan2(fromDir.z, fromDir.x);
+  const endAngle = Math.atan2(toDir.z, toDir.x);
+  let delta = endAngle - startAngle;
+  while (delta > Math.PI) delta -= 2 * Math.PI;
+  while (delta < -Math.PI) delta += 2 * Math.PI;
+  const steps = Math.max(2, Math.ceil((Math.abs(delta) / (2 * Math.PI)) * segmentsPerCircle));
+  const pts: Vec[] = [center];
+  for (let s = 0; s <= steps; s += 1) {
+    const angle = startAngle + (delta * s) / steps;
+    pts.push({ x: center.x + Math.cos(angle) * radius, z: center.z + Math.sin(angle) * radius });
+  }
+  return pts;
+}
+
+/** Semicircle over an end edge from `start` to `end` bulging in unit direction `outDir`. */
+function semicircleCapPolygon(start: Vec, end: Vec, outDir: Vec, radius: number): Vec[] {
+  const center = { x: (start.x + end.x) / 2, z: (start.z + end.z) / 2 };
+  const fromDir = { x: (start.x - center.x) / radius, z: (start.z - center.z) / radius };
+  const steps = 24;
+  // Choose sweep sign so midpoint aligns with `outDir`.
+  const cross = fromDir.x * outDir.z - fromDir.z * outDir.x;
+  const sign = cross >= 0 ? 1 : -1;
+  const startAngle = Math.atan2(fromDir.z, fromDir.x);
+  const pts: Vec[] = [];
+  for (let s = 0; s <= steps; s += 1) {
+    const angle = startAngle + (sign * Math.PI * s) / steps;
+    pts.push({ x: center.x + Math.cos(angle) * radius, z: center.z + Math.sin(angle) * radius });
+  }
+  return pts;
+}
+
+/**
+ * An open line of `width` lying strictly on one side (`stroke.side`), with the drawn line as its edge (#3115).
+ * Outer corners on the chosen side take miter/round/bevel; inner corners are cleanly intersected and nothing
+ * sticks out onto the opposite side even at acute corners, short segments, or tight curves.
+ */
+function strokeOpenPathOneSided(runtime: ManifoldToplevel, keep: Keep, points: Vec[], stroke: SketchStroke): CrossSection | null {
+  if (points.length < 2 || !stroke.side) return null;
+  const w = stroke.width;
+  const half = w / 2;
+  // In sketch coordinates (+x right, +z down): left of travel (dx, dz) is (dz, -dx); right is (-dz, dx).
+  const sideSign = stroke.side === "left" ? -1 : 1;
+  const direction = (a: Vec, b: Vec) => {
+    const length = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+    return { x: (b.x - a.x) / length, z: (b.z - a.z) / length };
+  };
+  const segCount = points.length - 1;
+  const dirs: Vec[] = [];
+  const normals: Vec[] = [];
+  for (let i = 0; i < segCount; i += 1) {
+    const d = direction(points[i], points[i + 1]);
+    dirs.push(d);
+    normals.push({ x: -d.z * sideSign, z: d.x * sideSign });
+  }
+  const ends = points.map((point) => ({ ...point }));
+  if (stroke.cap === "square") {
+    ends[0] = { x: ends[0].x - dirs[0].x * half, z: ends[0].z - dirs[0].z * half };
+    const last = ends.length - 1;
+    ends[last] = { x: ends[last].x + dirs[segCount - 1].x * half, z: ends[last].z + dirs[segCount - 1].z * half };
+  }
+  const isOuter = new Array<boolean>(points.length).fill(false);
+  const isInner = new Array<boolean>(points.length).fill(false);
+  for (let i = 1; i + 1 < points.length; i += 1) {
+    const turn = dirs[i - 1].x * dirs[i].z - dirs[i - 1].z * dirs[i].x;
+    if (turn * sideSign < -1e-9) isOuter[i] = true;
+    else if (turn * sideSign > 1e-9) isInner[i] = true;
+  }
+
+  // Track self-crossing segment pairs so a line crossing itself stays a union as today.
+  const crossingPairs = new Set<string>();
+  const pairKey = (i: number, j: number) => (i < j ? `${i}:${j}` : `${j}:${i}`);
+  for (let i = 0; i < segCount; i += 1) {
+    for (let j = i + 2; j < segCount; j += 1) {
+      if (segmentsProperlyCross(points[i], points[i + 1], points[j], points[j + 1])) {
+        crossingPairs.add(pairKey(i, j));
+      }
+    }
+  }
+
+  const clipDepth = w * (MITER_LIMIT + 1);
+  const segBarrierCache = new Map<number, CrossSection>();
+  const cornerBarrierCache = new Map<number, CrossSection>();
+  const forbiddenSegmentBarrier = (j: number): CrossSection => {
+    let cached = segBarrierCache.get(j);
+    if (!cached) {
+      const a = points[j];
+      const b = points[j + 1];
+      const fn = { x: -normals[j].x * clipDepth, z: -normals[j].z * clipDepth };
+      cached = keep(new runtime.CrossSection([toPolygon(ccw([
+        a,
+        b,
+        { x: b.x + fn.x, z: b.z + fn.z },
+        { x: a.x + fn.x, z: a.z + fn.z },
+      ]))]));
+      segBarrierCache.set(j, cached);
+    }
+    return cached;
+  };
+  const forbiddenCornerBarrier = (c: number): CrossSection => {
+    let cached = cornerBarrierCache.get(c);
+    if (!cached) {
+      const fromDir = { x: -normals[c - 1].x, z: -normals[c - 1].z };
+      const toDir = { x: -normals[c].x, z: -normals[c].z };
+      cached = keep(new runtime.CrossSection([toPolygon(ccw(sectorPolygon(points[c], fromDir, toDir, clipDepth, 32)))]));
+      cornerBarrierCache.set(c, cached);
+    }
+    return cached;
+  };
+
+  const clipPiece = (rawPoly: Vec[], ownerSegments: readonly number[], adjacentInnerSegments: readonly number[]): CrossSection | null => {
+    let poly = rawPoly;
+    for (const k of adjacentInnerSegments) {
+      poly = clipPolygonByHalfPlane(poly, points[k], normals[k]);
+      if (poly.length < 3) return null;
+    }
+    const ordered = ccw(poly);
+    let section = keep(new runtime.CrossSection([toPolygon(ordered)]));
+    if (section.isEmpty() || section.area() <= 1e-12) return null;
+
+    const hitSegments = new Set<number>();
+    for (let j = 0; j < segCount; j += 1) {
+      if (ownerSegments.includes(j) || adjacentInnerSegments.includes(j)) continue;
+      if (ownerSegments.some((owner) => crossingPairs.has(pairKey(owner, j)))) continue;
+      if (segmentIntersectsConvexPoly(points[j], points[j + 1], ordered)) {
+        hitSegments.add(j);
+      }
+    }
+    if (hitSegments.size > 0) {
+      const barriers: CrossSection[] = [];
+      const addedSegs = new Set<number>();
+      const addedCorners = new Set<number>();
+      const addSeg = (j: number) => {
+        if (j < 0 || j >= segCount || addedSegs.has(j)) return;
+        if (ownerSegments.includes(j) || ownerSegments.some((owner) => crossingPairs.has(pairKey(owner, j)))) return;
+        addedSegs.add(j);
+        barriers.push(forbiddenSegmentBarrier(j));
+      };
+      const addCorner = (c: number) => {
+        if (c <= 0 || c >= points.length - 1 || !isInner[c] || addedCorners.has(c)) return;
+        addedCorners.add(c);
+        barriers.push(forbiddenCornerBarrier(c));
+      };
+      for (const j of hitSegments) {
+        addSeg(j);
+        if (j > 0 && isInner[j]) {
+          addCorner(j);
+          addSeg(j - 1);
+        }
+        if (j + 1 < segCount && isInner[j + 1]) {
+          addCorner(j + 1);
+          addSeg(j + 1);
+        }
+      }
+      if (barriers.length > 0) {
+        const barrier = barriers.length === 1 ? barriers[0] : keep(runtime.CrossSection.union(barriers));
+        section = keep(section.subtract(barrier));
+        if (section.isEmpty() || section.area() <= 1e-12) return null;
+      }
+    }
+    return section;
+  };
+
+  const pieces: CrossSection[] = [];
+  for (let i = 0; i < segCount; i += 1) {
+    const a = ends[i];
+    const b = ends[i + 1];
+    const n = { x: normals[i].x * w, z: normals[i].z * w };
+    const adjInner: number[] = [];
+    if (i > 0 && isInner[i]) adjInner.push(i - 1);
+    if (i + 1 < segCount && isInner[i + 1]) adjInner.push(i + 1);
+    const piece = clipPiece([
+      a,
+      b,
+      { x: b.x + n.x, z: b.z + n.z },
+      { x: a.x + n.x, z: a.z + n.z },
+    ], [i], adjInner);
+    if (piece) pieces.push(piece);
+  }
+
+  for (let i = 1; i + 1 < points.length; i += 1) {
+    if (!isOuter[i]) continue;
+    const corner = points[i];
+    let joinPoly: Vec[];
+    if (stroke.join === "round") {
+      joinPoly = sectorPolygon(corner, normals[i - 1], normals[i], w, 48);
+    } else {
+      const outerBefore = { x: corner.x + normals[i - 1].x * w, z: corner.z + normals[i - 1].z * w };
+      const outerAfter = { x: corner.x + normals[i].x * w, z: corner.z + normals[i].z * w };
+      joinPoly = [corner, outerBefore, outerAfter];
+      if (stroke.join === "miter") {
+        const bisector = { x: outerBefore.x + outerAfter.x - 2 * corner.x, z: outerBefore.z + outerAfter.z - 2 * corner.z };
+        const bisectorLength = Math.hypot(bisector.x, bisector.z);
+        const cosHalf = bisectorLength / (2 * w);
+        const miterLength = cosHalf > 1e-6 ? w / cosHalf : Number.POSITIVE_INFINITY;
+        if (miterLength <= w * MITER_LIMIT && bisectorLength > 1e-9) {
+          const tip = { x: corner.x + (bisector.x / bisectorLength) * miterLength, z: corner.z + (bisector.z / bisectorLength) * miterLength };
+          joinPoly.splice(2, 0, tip);
+        }
+      }
+    }
+    const piece = clipPiece(joinPoly, [i - 1, i], []);
+    if (piece) pieces.push(piece);
+  }
+
+  if (stroke.cap === "round") {
+    const startEdgeEnd = { x: points[0].x + normals[0].x * w, z: points[0].z + normals[0].z * w };
+    const startCap = clipPiece(
+      semicircleCapPolygon(points[0], startEdgeEnd, { x: -dirs[0].x, z: -dirs[0].z }, half),
+      [0],
+      segCount > 1 && isInner[1] ? [1] : [],
+    );
+    if (startCap) pieces.push(startCap);
+    const last = points.length - 1;
+    const endEdgeEnd = { x: points[last].x + normals[segCount - 1].x * w, z: points[last].z + normals[segCount - 1].z * w };
+    const endCap = clipPiece(
+      semicircleCapPolygon(points[last], endEdgeEnd, dirs[segCount - 1], half),
+      [segCount - 1],
+      segCount > 1 && isInner[last - 1] ? [segCount - 2] : [],
+    );
+    if (endCap) pieces.push(endCap);
+  }
+
+  return pieces.length ? keep(runtime.CrossSection.union(pieces)) : null;
+}
+
+/** An open line of `width`, centred on it or on one side: one bar per piece, the corners and ends filled as chosen. */
 function strokeOpenPath(runtime: ManifoldToplevel, keep: Keep, points: Vec[], stroke: SketchStroke): CrossSection | null {
+  if (stroke.side) return strokeOpenPathOneSided(runtime, keep, points, stroke);
   if (points.length < 2) return null;
   const half = stroke.width / 2;
   const pieces: CrossSection[] = [];
@@ -241,7 +568,7 @@ export function strokedSketchProfile(runtime: ManifoldToplevel, profile: SketchP
   if (!stroke) return null;
   const paths = orderedCadSketchPaths(profile);
   const closed = paths.filter((path) => path.closed).map(sampledPath).filter((loop) => loop.length >= 3);
-  const open = paths.filter((path) => !path.closed).map(sampledPath).filter((line) => line.length >= 2);
+  const open = paths.filter((path) => !path.closed).map((path) => sampledPath(stroke.side ? orientedOpenPath(path) : path)).filter((line) => line.length >= 2);
   const made: CrossSection[] = [];
   const keep: Keep = (section) => {
     made.push(section);

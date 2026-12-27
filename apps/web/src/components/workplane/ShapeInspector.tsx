@@ -9812,16 +9812,33 @@ function sketchFillProperties(profile: SketchProfile, onUpdate: ShapeInspectorUp
     if (!next.silhouette) delete next.silhouette;
     onUpdate({ sketchProfile: withAskedFields(next, fields) });
   };
-  // Open lines alone are always centred and have no area to fill (#3115); the position the sketch keeps is left as it is.
+  // Open lines alone offer Left / Centred / Right in Fill; mixed sketches keep Fill for closed outlines and add a side select (#3115).
   const kinds = stroke ? sketchLineKinds(profile) : null;
-  const centredOnly = Boolean(kinds?.open && !kinds.closed);
-  const fill: ShapePropertyConfig = {
+  const openOnly = Boolean(kinds?.open && !kinds.closed);
+  const mixed = Boolean(kinds?.open && kinds.closed);
+  const updateSide = (value: string) => {
+    if (!stroke) return;
+    const nextSide = value === "left" || value === "right" ? value : undefined;
+    const { side: _side, ...rest } = stroke;
+    update({ stroke: nextSide ? { ...rest, side: nextSide } : rest }, { stroke: { side: nextSide } });
+  };
+  const fill: ShapePropertyConfig = openOnly ? {
     type: "select",
     id: "sketchFill",
     label: t("prop.sketchFill"),
-    value: centredOnly ? "center" : stroke ? stroke.align : "area",
-    disabled: centredOnly,
-    showHint: centredOnly,
+    value: stroke!.side ?? "center",
+    options: [
+      { value: "left", label: t("prop.sketchFill.left") },
+      { value: "center", label: t("prop.sketchFill.center") },
+      { value: "right", label: t("prop.sketchFill.right") },
+    ],
+    hint: t("sketch.strokeSideHint"),
+    onChange: updateSide,
+  } : {
+    type: "select",
+    id: "sketchFill",
+    label: t("prop.sketchFill"),
+    value: stroke ? stroke.align : "area",
     options: [
       { value: "area", label: t("prop.sketchFill.area") },
       { value: "outside", label: t("prop.sketchFill.outside") },
@@ -9830,7 +9847,7 @@ function sketchFillProperties(profile: SketchProfile, onUpdate: ShapeInspectorUp
       { value: "grow", label: t("prop.sketchFill.grow") },
       { value: "shrink", label: t("prop.sketchFill.shrink") },
     ],
-    hint: centredOnly ? t("sketch.strokeAlignHint") : stroke?.align === "grow" ? t("prop.sketchFill.growHint") : stroke?.align === "shrink" ? t("prop.sketchFill.shrinkHint") : undefined,
+    hint: stroke?.align === "grow" ? t("prop.sketchFill.growHint") : stroke?.align === "shrink" ? t("prop.sketchFill.shrinkHint") : undefined,
     onChange: (value) => update({
       stroke: value === "area" ? undefined : { ...(stroke ?? DEFAULT_SKETCH_STROKE), align: value as SketchStrokeAlign },
     }, { stroke: value === "area" ? undefined : { align: value as SketchStrokeAlign } }),
@@ -9845,6 +9862,19 @@ function sketchFillProperties(profile: SketchProfile, onUpdate: ShapeInspectorUp
   if (!stroke) return [fill, silhouette];
   return [
     fill,
+    ...(mixed ? [{
+      type: "select",
+      id: "sketchOpenSide",
+      label: t("sketch.strokeSide"),
+      value: stroke.side ?? "center",
+      options: [
+        { value: "left", label: t("sketch.strokeSide.left") },
+        { value: "center", label: t("sketch.strokeAlign.center") },
+        { value: "right", label: t("sketch.strokeSide.right") },
+      ],
+      hint: t("sketch.strokeSideHint"),
+      onChange: updateSide,
+    } satisfies ShapePropertyConfig] : []),
     {
       id: "sketchLineWidth",
       label: t("prop.sketchLineWidth"),
@@ -9858,7 +9888,7 @@ function sketchFillProperties(profile: SketchProfile, onUpdate: ShapeInspectorUp
       },
     },
     // A wall's top run in to a cutting edge (#982); a wider or narrower area has no wall to sharpen.
-    ...(!centredOnly && (stroke.align === "grow" || stroke.align === "shrink") ? [] : [{
+    ...(!openOnly && (stroke.align === "grow" || stroke.align === "shrink") ? [] : [{
       id: "sketchCuttingEdge",
       label: t("prop.sketchCuttingEdge"),
       value: stroke.edge ?? 0,

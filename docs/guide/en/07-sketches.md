@@ -331,7 +331,7 @@ Normally the area inside a closed outline becomes the body. With {{ui:sketch.str
 The button switches the stroke on as it opens the window, so the tick is already set; take it off to build the area again.
 
 - A **closed outline** becomes a frame. {{ui:sketch.strokeAlign}} says where the wall lies: {{ui:sketch.strokeAlign.center}} on the drawn line, {{ui:sketch.strokeAlign.inside}} within it or {{ui:sketch.strokeAlign.outside}} outside it. Outside is handy for a tolerance: draw the outline of a hole, a dovetail for instance, and give it a 0.2 mm stroke outside to get the gap the print needs.
-- An **open line** becomes a stripe, centred on the line. {{ui:sketch.strokeCap}} sets how its ends look: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (longer by half the width) or {{ui:sketch.strokeCap.round}}.
+- An **open line** becomes a stripe, {{ui:sketch.strokeAlign.center}} on the line or wholly on one side ({{ui:sketch.strokeSide.left}} or {{ui:sketch.strokeSide.right}}, seen in the direction the line was drawn, so the drawn line is an edge of the body). {{ui:sketch.strokeCap}} sets how its ends look: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (longer by half the width) or {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} applies to both: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} or {{ui:sketch.strokeJoin.bevel}}.
 
 The sketch keeps the drawn line. Open it again and you go on changing line and stroke; untick the box and the area is built again. On a closed outline curves normally stay true curves; on an open line, with bevelled corners or in a revolve they are broken into short straight pieces.

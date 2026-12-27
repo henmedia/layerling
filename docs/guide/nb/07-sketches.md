@@ -331,7 +331,7 @@ Vanligvis blir området inne i et lukket omriss til legemet. Med {{ui:sketch.str
 Knappen slår på strek idet den åpner vinduet, så haken er allerede satt; fjern den for å bygge området igjen.
 
 - Et **lukket omriss** blir en ramme. {{ui:sketch.strokeAlign}} angir hvor veggen ligger: {{ui:sketch.strokeAlign.center}} på den tegnede linjen, {{ui:sketch.strokeAlign.inside}} innenfor den eller {{ui:sketch.strokeAlign.outside}} utenfor den. Utvendig er praktisk for toleranse: tegn omrisset av et hull, for eksempel en svalehale, og gi det en strek på 0,2 mm utenfor for å få spalten utskriften trenger.
-- En **åpen linje** blir en stripe, midtstilt på linjen. {{ui:sketch.strokeCap}} bestemmer hvordan endene ser ut: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (forlenget med halve bredden) eller {{ui:sketch.strokeCap.round}}.
+- En **åpen linje** blir en stripe, {{ui:sketch.strokeAlign.center}} på linjen eller helt på én side ({{ui:sketch.strokeSide.left}} eller {{ui:sketch.strokeSide.right}}, sett i retningen linjen ble tegnet, slik at den tegnede linjen blir en kant på kroppen). {{ui:sketch.strokeCap}} bestemmer hvordan endene ser ut: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (forlenget med halve bredden) eller {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} gjelder for begge: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} eller {{ui:sketch.strokeJoin.bevel}}.
 
 Skissen beholder den tegnede linjen. Åpner du den igjen, kan du fortsette å endre linje og strek; fjerner du avmerkingen, bygges området igjen. På et lukket omriss forblir kurver normalt ekte kurver; på en åpen linje, med skråskårne hjørner eller ved rotasjon deles de opp i korte rette stykker.
