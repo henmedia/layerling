@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { groupedShape, restoreGroupedChildren } from "@/lib/editorBooleans";
+import { meshAabb } from "@/lib/editorMeshCore";
 import { extrudedBrick } from "@/lib/editorLooseBricks";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { buildGroupedShapeOffThread, ruinedBricksOffThread, wholeOnThePage } from "@/lib/geometryWorker";
@@ -20,10 +21,11 @@ export const RUIN_MISS_MESSAGE = "The shape covers no bricks: move it over the p
 export const RUIN_NOTHING_LEFT_MESSAGE = "Nothing would be left of the wall";
 
 const isBrick = (part: WorkplaneShape) => part.name === LOOSE_BRICK_NAME && !part.hole;
+const isWallCandidate = (part: WorkplaneShape) => !isBrick(part) && !part.hole && !isNonSolidShape(part) && !part.hidden && part.name !== LOOSE_PLASTER_NAME;
 
-/** Whether this is a body with loose bricks on it: a bundle that has bricks and a wall (a non-brick part). */
+/** Whether this is a body with loose bricks on it: a solid bundle that has bricks and a solid wall part. */
 export function hasLooseBricks(shape: WorkplaneShape | null | undefined) {
-  return Boolean(shape?.groupOperation === "bundle" && shape.groupedShapes?.some(isBrick) && shape.groupedShapes.some((part) => !isBrick(part)));
+  return Boolean(shape && !shape.hole && shape.groupOperation === "bundle" && shape.groupedShapes?.some(isBrick) && shape.groupedShapes.some(isWallCandidate));
 }
 
 /** Which of two bodies breaks and which one shows where: the one with loose bricks, and the other solid. Null when it is not one of each. */
@@ -61,9 +63,30 @@ export type RuinHouse = { house: WorkplaneShape; wall: WorkplaneShape; bricks: W
 export function openedRuinHouse(house: WorkplaneShape): RuinHouse {
   const parts = restoreGroupedChildren(house);
   if (parts.some((part) => part.name === LOOSE_PLASTER_NAME)) throw new Error(RUIN_PLASTER_MESSAGE);
-  const [wall, ...rest] = parts.filter((part) => !isBrick(part));
-  if (!wall) throw new Error(RUIN_NOTHING_LEFT_MESSAGE);
-  return { house, wall, bricks: parts.filter(isBrick), rest };
+  const bricks = parts.filter(isBrick);
+  const candidates = parts.filter(isWallCandidate);
+  if (!candidates.length) throw new Error(RUIN_NOTHING_LEFT_MESSAGE);
+  let wall = candidates[0];
+  if (candidates.length > 1 && bricks.length) {
+    // When extra solid parts sit in the bundle ahead of the wall, pick the candidate the bricks actually rest on.
+    const anchors = bricks.map((part) => {
+      const { center, n, size } = brickOf(part);
+      return [center[0] - n[0] * (size[2] / 2), center[1] - n[1] * (size[2] / 2), center[2] - n[2] * (size[2] / 2)] as const;
+    });
+    let bestHits = -1;
+    for (const candidate of candidates) {
+      const box = meshAabb(candidate);
+      let hits = 0;
+      for (const [x, y, z] of anchors) {
+        if (x >= box.minX - 0.5 && x <= box.maxX + 0.5 && y >= box.minY - 0.5 && y <= box.maxY + 0.5 && z >= box.minZ - 0.5 && z <= box.maxZ + 0.5) hits += 1;
+      }
+      if (hits > bestHits) {
+        bestHits = hits;
+        wall = candidate;
+      }
+    }
+  }
+  return { house, wall, bricks, rest: parts.filter((part) => !isBrick(part) && part !== wall) };
 }
 
 /** What of the house goes where `shape` covers it; throws where nothing does, or nothing would be left. */
