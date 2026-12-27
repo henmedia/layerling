@@ -3,7 +3,9 @@ import type { CadModifierEdge } from "@/lib/cadModifierTypes";
 import { GRIDFINITY_FLOOR } from "@/lib/gridfinityGeometry";
 import { shellGridFloor } from "@/lib/shellGridLimits";
 import { shellOpenSides } from "@/lib/shellLimits";
+import { poseMatrix } from "@/lib/shellRebuildPose";
 import { shellStackFloor, shellStackRoom } from "@/lib/shellStackLimits";
+import { preservesEdgeTreatmentSize, resizedImportedCoordinates, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { EdgeTreatmentFeature, WorkplaneShape } from "@/types/layerling";
 
 type Point = [number, number, number];
@@ -95,6 +97,38 @@ export function sharpAngleForEdges(
  */
 export function samePreparedPartKinds(oldParts: readonly string[], freshParts: readonly string[]): boolean {
   return oldParts.length === freshParts.length && oldParts.every((kind, index) => kind === freshParts[index]);
+}
+
+/**
+ * The edges of `before` where they lie on `restored`, the same body at another size. A body stretches along its own axes,
+ * which `matchingEdgeIds` does not know: of one turned by 30 degrees it found no edge again. And with "Keep edge size when
+ * resizing" on, its chamfers stay as wide as they were while the rest stretches, so by its share of the body an edge
+ * beside one is somewhere else, up to a quarter of the body off, and counted as gone. Null for such a body that was no
+ * longer at the size its mesh was made in.
+ */
+export function edgesCarriedByResize(edges: readonly CadModifierEdge[], before: WorkplaneShape, restored: WorkplaneShape): CadModifierEdge[] | null {
+  const keepsSize = preservesEdgeTreatmentSize(restored);
+  const mesh = restored.importedMesh;
+  const near = (a: number, b: number) => Math.abs(a - b) < 1e-3;
+  if (keepsSize && !(mesh && near(shapeWidth(before), mesh.baseWidth) && near(before.height, mesh.baseHeight) && near(shapeDepth(before), mesh.baseDepth))) return null;
+  const stretch = [shapeWidth(restored) / shapeWidth(before), restored.height / before.height, shapeDepth(restored) / shapeDepth(before)];
+  if (!stretch.every((factor) => Number.isFinite(factor) && factor > 0)) return null;
+  // Into the body's own frame (middle at x = z = 0, bottom at y = 0), resized there as its mesh is, and turned as it stands now.
+  const back = poseMatrix(before).invert().elements;
+  const on = poseMatrix(restored).elements;
+  const turned = (m: readonly number[], x: number, y: number, z: number) => [0, 1, 2].map((row) => m[row] * x + m[row + 4] * y + m[row + 8] * z);
+  const middle = (before.elevation ?? 0) + before.height / 2;
+  return edges.map((edge) => {
+    const own: number[] = [];
+    for (let i = 0; i + 2 < edge.points.length; i += 3) {
+      const [x, y, z] = turned(back, edge.points[i] - before.x, edge.points[i + 1] - middle, edge.points[i + 2] - before.z);
+      own.push(x, y + before.height / 2, z);
+    }
+    const resized = keepsSize ? resizedImportedCoordinates(restored, own) : own.map((value, index) => value * stretch[index % 3]);
+    const points: number[] = [];
+    for (let i = 0; i + 2 < resized.length; i += 3) points.push(...turned(on, resized[i], resized[i + 1] - restored.height / 2, resized[i + 2]));
+    return { ...edge, points };
+  });
 }
 
 /**

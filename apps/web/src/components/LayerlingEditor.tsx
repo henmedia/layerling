@@ -250,7 +250,7 @@ import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle } from "@/lib/overhang";
 import { bodyOverhang, overhangBodies, overhangCover, overhangFiguresText, plateEdgeOverhang, type OverhangFigures } from "@/lib/overhangFigures";
 import { sectionMeasurement, sectionPointToWorld, snapSectionPoint } from "@/lib/sectionMeasure";
 import { DEFAULT_INFILL_PERCENT, DEFAULT_WALLS, PRINT_MATERIAL_DENSITY, PRINT_MATERIALS, FILAMENT_DIAMETER_MM, normalizePrintMaterial, printEstimate, printEstimateWithInfill, roundPrintEstimateValue } from "@/lib/printEstimate";
-import { edgesCarriedByPose, hollowWallBands, matchingEdgeIds, sameNumberedEdgeIds, samePreparedPartKinds, sharpAngleForEdges } from "@/lib/edgeMatching";
+import { edgesCarriedByResize, edgesCarriedByPose, hollowWallBands, matchingEdgeIds, sameNumberedEdgeIds, samePreparedPartKinds, sharpAngleForEdges } from "@/lib/edgeMatching";
 import { readEdgeModifierSettings, rememberEdgeModifierSetting, startingEdgeModifierAmount, type EdgeModifierSettings } from "@/lib/edgeModifierMemory";
 import { getEditorProfile, profileBooleanValue, profileToolVisible } from "@/lib/editorProfile";
 import { simpleModeKeepsTool } from "@/lib/simpleMode";
@@ -12673,7 +12673,8 @@ export function LayerlingEditor({
       return found;
     }
     if (!samePreparedPartKinds(oldParts, freshParts)) {
-      return matchingEdgeIds(oldEdges, storedIds, fresh.edges, selectable(fresh.edges, freshAngle)) ?? [];
+      const carried = edgesCarriedByResize(old.edges, entry.before, restored) ?? oldEdges;
+      return matchingEdgeIds(carried, storedIds, fresh.edges, selectable(fresh.edges, freshAngle)) ?? [];
     }
     return sameNumberedEdgeIds(oldEdges, storedIds, fresh.edges, selectable(fresh.edges, freshAngle), selectable(oldEdges, oldAngle))
       ?? matchingEdgeIds(oldEdges, storedIds, fresh.edges, selectable(fresh.edges, freshAngle)) ?? storedIds;
@@ -16054,6 +16055,7 @@ export function LayerlingEditor({
     const fingerprint = projectShapesFingerprint([target]);
     const projectId = projectInfoRef.current.projectId;
     const resolvedEdgeIds = await resolveEditedEdgeIds(target, restored, entry);
+    if (!resolvedEdgeIds.length) throw new Error("The edges of the stored treatment were not found again at the body's new size: take the treatment back and lay it on newly picked edges");
     let rebuilt: WorkplaneShape | null = null;
     await edgeTreatedShape(restored, {
       kind: feature.kind,

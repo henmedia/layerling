@@ -25,7 +25,7 @@ function poseFields(pose: Pose) {
 }
 
 /** A pose as a matrix: the body is mirrored in its own frame, then turned, as the viewport draws it. */
-function poseMatrix(pose: Pose) {
+export function poseMatrix(pose: Pose) {
   const mirror = new THREE.Matrix4().makeScale(pose.mirrorX ? -1 : 1, pose.mirrorY ? -1 : 1, pose.mirrorZ ? -1 : 1);
   return new THREE.Matrix4().makeRotationFromQuaternion(quaternionForShape(pose)).multiply(mirror);
 }
