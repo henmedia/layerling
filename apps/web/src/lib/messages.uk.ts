@@ -8621,6 +8621,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "edge.errorKernelRestart": "Ядру CAD забракло місця, і його перезапущено. Зачекайте мить і запустіть інструмент для ребер ще раз; оновлювати сторінку не потрібно.",
   "error.kernelNeedsSimd": "Ядру CAD потрібен WebAssembly SIMD, якого цей браузер або комп’ютер не підтримує. Скористайтеся сучасною версією Chrome, Edge, Firefox або Safari.",
   "error.outOfMemory": "Браузеру забракло пам’яті для цього кроку. Проєкт дуже великий. Зменште кількість трикутників імпортованих мешів командою «Спростити меш», закрийте інші вкладки й спробуйте ще раз.",
+  "error.programPartLoadFailed": "Не вдалося завантажити частину layerling. Перевірте з’єднання й спробуйте ще раз.",
   "split.title": "Розділити",
   "split.subtitle": "Установіть площину, потім створіть два тіла",
   "split.cancelAria": "Скасувати розділення",

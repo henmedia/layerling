@@ -1,3 +1,4 @@
+import { isProgramLoadErrorMessage } from "@/lib/programLoadError";
 import { cleanText, compareVersions, isText as isLocalizedText, type WhatsNewText } from "@/lib/whatsNew";
 
 /**
@@ -73,5 +74,5 @@ export const PROGRAM_FILE_MISSING_EVENT = "layerling:program-file-missing";
  * Firefox and Safari. A bare "Failed to fetch" or "Load failed" is a request of any kind and none of these.
  */
 export function looksLikeMissingProgramFile(message: string) {
-  return /ChunkLoadError|Loading chunk|Loading CSS chunk|worker failed to start|Failed to fetch dynamically imported module|Failed to load chunk|error loading dynamically imported module|Importing a module script failed|Failed to load module script/i.test(message);
+  return isProgramLoadErrorMessage(message) || /worker failed to start/i.test(message);
 }

@@ -8207,6 +8207,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "edge.errorKernelRestart": "Il kernel CAD ha esaurito la memoria disponibile ed è stato riavviato. Attendi qualche istante, poi avvia nuovamente lo strumento per gli spigoli: non è necessario ricaricare la pagina.",
   "error.kernelNeedsSimd": "Il kernel CAD richiede WebAssembly SIMD, non disponibile in questo browser o computer. Usa una versione aggiornata di Chrome, Edge, Firefox o Safari.",
   "error.outOfMemory": "Il browser ha esaurito la memoria durante questa operazione. Il progetto è molto grande. Riduci i triangoli delle mesh importate con Semplifica mesh, chiudi le altre schede e riprova.",
+  "error.programPartLoadFailed": "Non è stato possibile caricare una parte di layerling. Controlla la connessione e riprova.",
   "split.title": "Dividi",
   "split.subtitle": "Posiziona il piano, poi crea due corpi",
   "split.cancelAria": "Annulla divisione",

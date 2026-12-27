@@ -8307,6 +8307,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "edge.errorKernelRestart": "לליבת ה-CAD נגמר המקום והיא הופעלה מחדש. יש להמתין רגע, ואז להפעיל שוב את כלי הקצוות; אין צורך לרענן את הדף.",
   "error.kernelNeedsSimd": "ליבת ה-CAD צריכה WebAssembly SIMD, שהדפדפן או המחשב הזה לא מציעים. יש להשתמש ב-Chrome, Edge, Firefox או Safari עדכניים.",
   "error.outOfMemory": "לדפדפן נגמר הזיכרון לשלב הזה. העיצוב גדול מאוד. יש להקטין את המשולשים של רשתות מיובאות עם «פישוט רשת», לסגור כרטיסיות אחרות ולנסות שוב.",
+  "error.programPartLoadFailed": "לא ניתן היה לטעון חלק של layerling. בדקו את החיבור ונסו שוב.",
   "split.title": "פיצול",
   "split.subtitle": "הצבת המישור, ואז יצירת שני גופים",
   "split.cancelAria": "ביטול הפיצול",

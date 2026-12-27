@@ -8133,6 +8133,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "edge.errorKernelRestart": "CAD 内核空间不足并已重启。请稍等片刻，然后重新启动边工具；无需刷新页面。",
   "error.kernelNeedsSimd": "CAD 内核需要 WebAssembly SIMD，而此浏览器或计算机不支持。请使用最新版 Chrome、Edge、Firefox 或 Safari。",
   "error.outOfMemory": "浏览器在此步骤中内存不足。设计体积非常大。请用“简化网格”减少导入网格的三角面，关闭其他标签页后重试。",
+  "error.programPartLoadFailed": "无法加载 layerling 的一部分。请检查网络连接后重试。",
   "split.title": "分割",
   "split.subtitle": "摆放平面，然后生成两个实体",
   "split.cancelAria": "取消分割",

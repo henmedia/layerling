@@ -1,6 +1,7 @@
 import { hollowGridSettings } from "@/lib/hollowGridLimits";
 import { getLanguage, isInterfaceSentence, numberLocale, shownNumber, t } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/messages.en";
+import { isProgramLoadError, isProgramLoadErrorMessage } from "@/lib/programLoadError";
 
 /*
  * Many errors are thrown deep in a worker or a library as plain English text
@@ -308,6 +309,8 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /Deleting these faces took too long/i, key: "deleteFace.errorTooSlow" },
   { pattern: /The faces of this body could not be read/i, key: "deleteFace.errorNoFaces" },
   { pattern: /The CAD worker did not return a body without the faces|Select at least one face/i, key: "deleteFace.errorFailed" },
+  // A program part or WebAssembly engine could not be fetched/compiled (also when handed on as its English sentence).
+  { pattern: /A part of layerling could not be loaded\. Check the connection and try again\./, key: "error.programPartLoadFailed" },
   // Since occt-wasm 5.24.1 a kernel failure without text names its OCCT exception (andymai/occt-wasm#583), such as
   // "makeBox: Standard_DomainError": no English words around it, so it gets the sentence for an unknown error here.
   { pattern: /\b(?:Standard|StdFail)_[A-Za-z]\w*/, key: "error.unknown", values: (m) => ({ detail: m.input ?? m[0] }) },
@@ -337,6 +340,7 @@ export function looksEnglish(text: string): boolean {
 export function localizedErrorDetail(raw: string): string {
   const text = String(raw ?? "").trim();
   if (!text) return text;
+  if (isProgramLoadErrorMessage(text)) return t("error.programPartLoadFailed");
   for (const rule of ERROR_RULES) {
     if (rule.key === "error.unknown") continue;
     const match = text.match(rule.pattern);
@@ -349,6 +353,7 @@ export function localizedErrorDetail(raw: string): string {
 export function localizedError(raw: string): string {
   const text = String(raw ?? "").trim();
   if (!text) return text;
+  if (isProgramLoadErrorMessage(text)) return t("error.programPartLoadFailed");
   // Already worded as an unknown error: several panels word a message a second time, and the rule for a named OCCT
   // exception or the English fallback would wrap the sentence round itself again. The rules for known texts still
   // come first, so a raw English text that happens to begin the same way is still worded.
@@ -376,6 +381,7 @@ export function localizedError(raw: string): string {
  * to `error.storageFull`, and falls back to `error.name` or `fallback` rather than returning "".
  */
 export function localizedThrownError(error: unknown, fallback?: string): string {
+  if (isProgramLoadError(error)) return t("error.programPartLoadFailed");
   if (error instanceof Error || (typeof error === "object" && error !== null && typeof (error as { name?: unknown }).name === "string")) {
     const name = (error as { name?: string }).name ?? "";
     const message = typeof (error as { message?: unknown }).message === "string" ? (error as { message: string }).message : "";

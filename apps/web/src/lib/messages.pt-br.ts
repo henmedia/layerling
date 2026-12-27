@@ -8131,6 +8131,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "edge.errorKernelRestart": "O núcleo CAD ficou sem espaço e foi reiniciado. Espere um instante e abra a ferramenta de arestas de novo; não é preciso recarregar a página.",
   "error.kernelNeedsSimd": "O núcleo CAD precisa de WebAssembly SIMD, que este navegador ou computador não oferece. Use uma versão atual do Chrome, Edge, Firefox ou Safari.",
   "error.outOfMemory": "O navegador ficou sem memória para esta etapa. O projeto é muito grande. Reduza os triângulos das malhas importadas com Simplificar malha, feche outras abas e tente de novo.",
+  "error.programPartLoadFailed": "Não foi possível carregar uma parte do layerling. Verifique a conexão e tente de novo.",
   "split.title": "Dividir",
   "split.subtitle": "Posicione o plano e depois crie dois sólidos",
   "split.cancelAria": "Cancelar divisão",

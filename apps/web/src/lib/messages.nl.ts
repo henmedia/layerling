@@ -8149,6 +8149,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "edge.errorKernelRestart": "De CAD-kernel had geen ruimte meer en is opnieuw gestart. Wacht even en start daarna het randgereedschap opnieuw; de pagina hoeft niet te worden vernieuwd.",
   "error.kernelNeedsSimd": "De CAD-kernel heeft WebAssembly SIMD nodig, en deze browser of computer biedt dat niet aan. Gebruik een actuele versie van Chrome, Edge, Firefox of Safari.",
   "error.outOfMemory": "De browser heeft voor deze stap geen geheugen meer. Het ontwerp is erg groot. Verminder de driehoeken van geïmporteerde meshes met Mesh vereenvoudigen, sluit andere tabbladen en probeer het opnieuw.",
+  "error.programPartLoadFailed": "Een deel van layerling kon niet worden geladen. Controleer de verbinding en probeer het opnieuw.",
 
   "split.title": "Splitsen",
   "split.subtitle": "Plaats het vlak en maak dan twee lichamen",

@@ -8128,6 +8128,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "edge.errorKernelRestart": "Le noyau CAO a manqué de mémoire et a été redémarré. Attendez un instant, puis relancez l'outil d'arêtes ; il n'est pas nécessaire de recharger la page.",
   "error.kernelNeedsSimd": "Le noyau CAO a besoin de WebAssembly SIMD, que ce navigateur ou cet ordinateur ne propose pas. Utilisez une version récente de Chrome, Edge, Firefox ou Safari.",
   "error.outOfMemory": "Le navigateur n'a plus assez de mémoire pour cette étape. Le design est très grand. Réduisez les triangles des maillages importés avec Simplifier le maillage, fermez les autres onglets et réessayez.",
+  "error.programPartLoadFailed": "Une partie de layerling n'a pas pu être chargée. Vérifiez la connexion et réessayez.",
   "split.title": "Diviser",
   "split.subtitle": "Positionnez le plan, puis créez deux corps",
   "split.cancelAria": "Annuler la division",

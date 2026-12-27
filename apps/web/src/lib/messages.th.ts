@@ -8125,6 +8125,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "edge.errorKernelRestart": "เอนจิน CAD หน่วยความจำเต็มและถูกรีสตาร์ต รอสักครู่แล้วเริ่มเครื่องมือขอบใหม่ ไม่ต้องรีเฟรชหน้า",
   "error.kernelNeedsSimd": "เอนจิน CAD ต้องใช้ WebAssembly SIMD ซึ่งเบราว์เซอร์หรือคอมพิวเตอร์เครื่องนี้ไม่รองรับ ใช้ Chrome, Edge, Firefox หรือ Safari เวอร์ชันล่าสุด",
   "error.outOfMemory": "หน่วยความจำของเบราว์เซอร์หมดในขั้นตอนนี้ ดีไซน์ใหญ่มาก ลดสามเหลี่ยมของเมชที่นำเข้าด้วยเครื่องมือลดความซับซ้อนของเมช ปิดแท็บอื่นแล้วลองอีกครั้ง",
+  "error.programPartLoadFailed": "โหลดส่วนหนึ่งของ layerling ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
   "split.title": "แบ่ง",
   "split.subtitle": "วางตำแหน่งระนาบ แล้วสร้างเป็นสองชิ้นงาน",
   "split.cancelAria": "ยกเลิกการแบ่ง",

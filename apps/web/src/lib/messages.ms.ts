@@ -8125,6 +8125,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "edge.errorKernelRestart": "Enjin CAD kehabisan ruang dan dimulakan semula. Tunggu sebentar, kemudian buka alat tepi sekali lagi; halaman tidak perlu dimuat semula.",
   "error.kernelNeedsSimd": "Enjin CAD memerlukan WebAssembly SIMD, yang tidak disediakan oleh pelayar atau komputer ini. Gunakan versi terkini Chrome, Edge, Firefox atau Safari.",
   "error.outOfMemory": "Pelayar kehabisan memori untuk langkah ini. Reka bentuk ini sangat besar. Kurangkan bilangan segi tiga mesh yang diimport menggunakan Ringkaskan jejaring, tutup tab lain dan cuba lagi.",
+  "error.programPartLoadFailed": "Sebahagian layerling tidak dapat dimuatkan. Semak sambungan dan cuba lagi.",
   "split.title": "Pisahkan",
   "split.subtitle": "Letakkan satah, kemudian hasilkan dua badan",
   "split.cancelAria": "Batal pemisahan",

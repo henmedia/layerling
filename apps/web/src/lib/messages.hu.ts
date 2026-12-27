@@ -8131,6 +8131,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "edge.errorKernelRestart": "A CAD-magnak elfogyott a helye, ezért újraindult. Várj egy pillanatot, majd indítsd újra az élműveleti eszközt; az oldalt nem kell frissíteni.",
   "error.kernelNeedsSimd": "A CAD-mag WebAssembly SIMD-et igényel, amit ez a böngésző vagy számítógép nem kínál. Használj friss Chrome-ot, Edge-et, Firefoxot vagy Safarit.",
   "error.outOfMemory": "A böngészőnek elfogyott a memóriája ehhez a lépéshez. A terv nagyon nagy. Csökkentsd a behozott hálók háromszögeinek számát a Háló egyszerűsítése eszközzel, zárd be a többi lapot, és próbáld újra.",
+  "error.programPartLoadFailed": "A layerling egyik részét nem sikerült betölteni. Ellenőrizd a kapcsolatot, és próbáld újra.",
   "split.title": "Kettévágás",
   "split.subtitle": "Helyezd el a síkot, majd hozz létre két testet",
   "split.cancelAria": "Kettévágás megszakítása",

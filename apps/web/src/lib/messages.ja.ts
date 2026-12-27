@@ -8133,6 +8133,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "edge.errorKernelRestart": "CADカーネルのメモリーが足りなくなったため、再起動されました。少し待ってから、エッジツールをもう一度始めてください。ページの再読みこみは不要です。",
   "error.kernelNeedsSimd": "CADカーネルにはWebAssembly SIMDが必要ですが、このブラウザーかコンピューターでは使えません。新しいChrome、Edge、Firefox、Safariを使ってください。",
   "error.outOfMemory": "この作業に使うブラウザーのメモリーが足りなくなりました。デザインがとても大きいです。「メッシュを簡略化」で読みこんだメッシュの三角形を減らし、ほかのタブを閉じて、もう一度試してください。",
+  "error.programPartLoadFailed": "layerling の一部を読み込めませんでした。接続を確認して、もう一度試してください。",
   "split.title": "分割",
   "split.subtitle": "平面を配置してから、2つのボディを作ります",
   "split.cancelAria": "分割をキャンセル",

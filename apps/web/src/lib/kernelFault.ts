@@ -1,8 +1,10 @@
+import { isProgramLoadErrorMessage } from "@/lib/programLoadError";
+
 /**
  * WebAssembly out of memory or trapped ("memory access out of bounds", "unreachable", an abort): after such an
  * error the CAD kernel's memory is not to be trusted, so it must reach the worker (which starts a fresh kernel)
- * instead of being read as "not valid", "no face" or "try the other way". No imports, so every kernel module can
- * use it without a cycle.
+ * instead of being read as "not valid", "no face" or "try the other way". Only imports programLoadError.ts (which
+ * itself has no imports), so every kernel module can still use it without a cycle.
  */
 /**
  * occt-wasm rethrows everything as an OcctError ("fuse: unreachable"), so the name of the original RuntimeError is
@@ -15,6 +17,9 @@ const WASM_FAULT_TEXT =
   /memory access out of bounds|out of bounds memory access|index out of bounds|table index is out of bounds|\bunreachable\b|null function or function signature mismatch|\bbad_alloc\b|out of memory|cannot enlarge memory|maximum call stack size exceeded|too much recursion|\babort(?:ed)?\b/i;
 
 export function isWasmMemoryFaultMessage(message: string, errorName = "") {
+  // Emscripten also throws WebAssembly.RuntimeError("Aborted(CompileError: ...)") when fetching/compiling .wasm fails;
+  // that is a load failure, not a broken kernel heap.
+  if (isProgramLoadErrorMessage(message)) return false;
   return (
     WASM_FAULT_TEXT.test(message) ||
     /^(?:WebAssembly\.)?RuntimeError$/i.test(errorName)

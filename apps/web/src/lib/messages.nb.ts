@@ -8125,6 +8125,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "edge.errorKernelRestart": "CAD-kjernen gikk tom for plass og ble startet på nytt. Vent et øyeblikk, og start kantverktøyet på nytt; du trenger ikke å laste inn siden på nytt.",
   "error.kernelNeedsSimd": "CAD-kjernen krever WebAssembly SIMD, som denne nettleseren eller datamaskinen ikke tilbyr. Bruk en oppdatert Chrome, Edge, Firefox eller Safari.",
   "error.outOfMemory": "Nettleseren har gått tom for minne i dette steget. Designet er veldig stort. Reduser antall trekanter på importerte nett med «Forenkle nett», lukk andre faner og prøv igjen.",
+  "error.programPartLoadFailed": "En del av layerling kunne ikke lastes inn. Sjekk tilkoblingen og prøv igjen.",
   "split.title": "Del",
   "split.subtitle": "Plasser planet, og lag deretter to legemer",
   "split.cancelAria": "Avbryt deling",

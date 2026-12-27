@@ -8732,6 +8732,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "edge.errorKernelRestart": "نفدت ذاكرة نواة CAD فأُعيد تشغيلها. انتظر لحظة، ثم ابدأ أداة الحواف مرة أخرى؛ لا حاجة لتحديث الصفحة.",
   "error.kernelNeedsSimd": "نواة CAD تحتاج إلى WebAssembly SIMD، وهو غير متوفر في هذا المتصفح أو الكمبيوتر. استخدم إصدارًا حديثًا من Chrome أو Edge أو Firefox أو Safari.",
   "error.outOfMemory": "نفدت ذاكرة المتصفح لهذه الخطوة. التصميم كبير جدًا. قلّل مثلثات الشبكات المستوردة بـ\"تبسيط الشبكة\"، وأغلق التبويبات الأخرى، وحاول مرة أخرى.",
+  "error.programPartLoadFailed": "تعذّر تحميل جزء من layerling. تحقّق من الاتصال وحاول مرة أخرى.",
 
   "split.title": "تقسيم",
   "split.subtitle": "اضبط موضع المستوى، ثم أنشئ جسمين",

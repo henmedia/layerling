@@ -8125,6 +8125,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "edge.errorKernelRestart": "CAD çekirdeğinin yeri doldu ve yeniden başlatıldı. Biraz bekleyin, sonra kenar aracını yeniden başlatın; sayfayı yenilemeye gerek yok.",
   "error.kernelNeedsSimd": "CAD çekirdeği, bu tarayıcının veya bilgisayarın sunmadığı WebAssembly SIMD'e ihtiyaç duyuyor. Güncel bir Chrome, Edge, Firefox veya Safari kullanın.",
   "error.outOfMemory": "Tarayıcının bu adım için belleği tükendi. Tasarım çok büyük. İçe aktarılmış ağların üçgenlerini Ağı sadeleştir ile azaltın, diğer sekmeleri kapatın ve tekrar deneyin.",
+  "error.programPartLoadFailed": "layerling'in bir bölümü yüklenemedi. Bağlantıyı kontrol edip tekrar deneyin.",
   "split.title": "Böl",
   "split.subtitle": "Düzlemi konumlandırın, sonra iki gövde oluşturun",
   "split.cancelAria": "Bölmeyi iptal et",

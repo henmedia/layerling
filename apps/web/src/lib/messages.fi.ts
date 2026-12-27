@@ -8125,6 +8125,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "edge.errorKernelRestart": "CAD-ytimeltä loppui tila kesken ja se käynnistettiin uudelleen. Odota hetki ja käynnistä sitten särmätyökalu uudelleen; sivua ei tarvitse ladata uudelleen.",
   "error.kernelNeedsSimd": "CAD-ydin tarvitsee WebAssembly SIMD -tuen, jota tämä selain tai tietokone ei tarjoa. Käytä ajantasaista Chrome-, Edge-, Firefox- tai Safari-selainta.",
   "error.outOfMemory": "Selaimelta loppui muisti tässä vaiheessa. Suunnitelma on hyvin suuri. Vähennä tuotujen verkkojen kolmioita työkalulla ”Yksinkertaista verkko”, sulje muut välilehdet ja yritä uudelleen.",
+  "error.programPartLoadFailed": "Yhtä layerlingin osaa ei voitu ladata. Tarkista yhteys ja yritä uudelleen.",
   "split.title": "Jaa",
   "split.subtitle": "Aseta taso paikalleen ja luo sitten kaksi kappaletta",
   "split.cancelAria": "Peruuta jako",

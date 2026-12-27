@@ -8125,6 +8125,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "edge.errorKernelRestart": "CAD 커널의 메모리가 부족하여 다시 시작되었습니다. 잠시 기다린 후 모서리 도구를 다시 시작하세요. 페이지를 새로고침할 필요는 없습니다.",
   "error.kernelNeedsSimd": "CAD 커널에는 이 브라우저나 컴퓨터에서 지원하지 않는 WebAssembly SIMD가 필요합니다. 최신 버전의 Chrome, Edge, Firefox 또는 Safari를 사용하세요.",
   "error.outOfMemory": "이 단계를 처리할 브라우저 메모리가 부족합니다. 디자인이 매우 큽니다. 메시 단순화로 가져온 메시의 삼각형 수를 줄이고 다른 탭을 닫은 뒤 다시 시도하세요.",
+  "error.programPartLoadFailed": "layerling의 일부를 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.",
   "split.title": "분할",
   "split.subtitle": "평면을 배치한 다음 두 개의 바디로 만듭니다",
   "split.cancelAria": "분할 취소",

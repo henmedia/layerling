@@ -8323,6 +8323,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "edge.errorKernelRestart": "Nucleul CAD a rămas fără spațiu și a fost repornit. Așteaptă un moment, apoi pornește din nou instrumentul de muchii; nu e nevoie să reîmprospătezi pagina.",
   "error.kernelNeedsSimd": "Nucleul CAD are nevoie de WebAssembly SIMD, pe care acest browser sau calculator nu îl oferă. Folosește un Chrome, Edge, Firefox sau Safari actual.",
   "error.outOfMemory": "Browserul a rămas fără memorie pentru acest pas. Proiectul este foarte mare. Redu triunghiurile plaselor importate cu Simplificare plasă, închide celelalte file și încearcă din nou.",
+  "error.programPartLoadFailed": "O parte din layerling nu a putut fi încărcată. Verifică conexiunea și încearcă din nou.",
   "split.title": "Împarte",
   "split.subtitle": "Poziționează planul, apoi creează două corpuri",
   "split.cancelAria": "Anulează împărțirea",

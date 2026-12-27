@@ -8221,6 +8221,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "edge.errorKernelRestart": "CAD-kärnan fick slut på utrymme och startades om. Vänta ett ögonblick och starta sedan kantverktyget igen; sidan behöver inte laddas om.",
   "error.kernelNeedsSimd": "CAD-kärnan kräver WebAssembly SIMD, vilket den här webbläsaren eller datorn inte stöder. Använd en aktuell Chrome, Edge, Firefox eller Safari.",
   "error.outOfMemory": "Webbläsaren har fått slut på minne för det här steget. Designen är mycket stor. Minska antalet trianglar i importerade nät med Förenkla nät, stäng andra flikar och försök igen.",
+  "error.programPartLoadFailed": "En del av layerling kunde inte läsas in. Kontrollera anslutningen och försök igen.",
 
   "split.title": "Dela",
   "split.subtitle": "Placera planet och skapa sedan två kroppar",

@@ -8239,6 +8239,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "editor.tool.intersectPreview": "Vis fælles del",
   "error.kernelNeedsSimd": "CAD-kernen kræver WebAssembly SIMD, som denne browser eller computer ikke tilbyder. Brug en aktuel Chrome, Edge, Firefox eller Safari.",
   "error.outOfMemory": "Browseren er løbet tør for hukommelse til dette trin. Designet er meget stort. Reducer trekanterne i importerede mesh med Forenkl mesh, luk andre faner og prøv igen.",
+  "error.programPartLoadFailed": "En del af layerling kunne ikke indlæses. Tjek forbindelsen, og prøv igen.",
   "error.pictureEmpty": "Der er intet at spore i denne del af billedet. Prøv den anden del.",
   "error.pictureUnreadable": "Billedet kunne ikke læses. Gem det som PNG eller JPG og prøv igen.",
   "error.svgPicture": "Denne SVG indeholder et billede ved siden af sin tegning, og et billede er ikke en tegning. Et billede spores kun når det er alt hvad SVG'en indeholder: tag det ud af SVG'en, eller åbn billedet direkte (PNG eller JPG).",
