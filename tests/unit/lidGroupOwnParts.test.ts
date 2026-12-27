@@ -83,9 +83,14 @@ describe("the person's own parts in a lid's group", () => {
 describe("the colours of a group with the person's own parts", () => {
   it("stay as they were set", () => {
     const body = group([box("case"), knuckles(), handle()]);
-    expect(lidGroupColours({ ...body, multicolor: undefined })).toEqual({});
-    expect(lidGroupColours({ ...body, multicolor: true, multicolorFromPaint: true })).toEqual({ multicolor: true, multicolorFromPaint: true });
-    expect(lidGroupColours({ ...body, multicolor: false, color: "#123456" })).toEqual({ multicolor: false, color: "#123456" });
+    expect(lidGroupColours({ ...body, multicolor: undefined })).toEqual({ color: body.color });
+    expect(lidGroupColours({ ...body, multicolor: true, multicolorFromPaint: true })).toEqual({ color: body.color, multicolor: true, multicolorFromPaint: true });
+    // Switched by hand: said so, as a group just built of painted parts takes it for the paint's.
+    const byHand = lidGroupColours({ ...body, multicolor: true });
+    expect({ ...byHand, has: "multicolorFromPaint" in byHand }).toEqual({ color: body.color, multicolor: true, multicolorFromPaint: undefined, has: true });
+    // The handle first: its colour is the group's, and stays though the box comes first once it was made again.
+    const handleFirst = group([box("handle", { color: "#0000ff", width: 6, x: 32 }), box("case")]);
+    expect(lidGroupColours({ ...handleFirst, color: "#0000ff", multicolor: false })).toMatchObject({ color: "#0000ff", multicolor: false });
   });
 });
 

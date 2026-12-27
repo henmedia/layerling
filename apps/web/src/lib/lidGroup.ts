@@ -5,6 +5,7 @@ import { restoreGroupedChildren } from "@/lib/editorBooleans";
 import { normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { composedShapeRotation, quaternionForShape, rotationPatchFromQuaternion } from "@/lib/geometryRotation";
 import { shapeBedFootprint } from "@/lib/printBed";
+import { multicolorChoiceOf } from "@/lib/groupColors";
 import { groupedContentScale } from "@/lib/groupScale";
 import { hingeKnuckleRadius, isBrickHingeId } from "@/lib/lidTool";
 import { localIdBase } from "@/lib/localIds";
@@ -316,16 +317,11 @@ function resizedLidGroupLayout(group: WorkplaneShape, at: number) {
 }
 
 /**
- * How a group that is built again with the person's own parts in it shows its colours: with Multicolor as it was switched,
- * and in the group's own colour where it was given one apart from its first part.
+ * How a group that is built again with the person's own parts in it shows its colours: in the colour it had, whichever part
+ * comes first in it now, and with Multicolor as it was switched, by hand or by paint.
  */
 export function lidGroupColours(group: WorkplaneShape): Partial<WorkplaneShape> {
-  const first = group.groupedShapes?.find((child) => !child.hole);
-  return {
-    ...(group.multicolor !== undefined ? { multicolor: group.multicolor } : {}),
-    ...(group.multicolorFromPaint ? { multicolorFromPaint: true } : {}),
-    ...(first && first.color !== group.color ? { color: group.color } : {}),
-  };
+  return { color: group.color, ...(group.multicolor !== undefined ? multicolorChoiceOf(group) : {}) };
 }
 
 /** A part of the person's own no thinner than this, in mm, where a smaller box would squeeze it between two walls. */
