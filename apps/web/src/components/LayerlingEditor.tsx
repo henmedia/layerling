@@ -33436,7 +33436,11 @@ export function LayerlingEditor({
           : shellTool ? () => setShellTool(null)
           : cableTool ? (cableTool.busy ? atWork : cableTool.picking ? () => setCableTool((current) => (current ? { ...current, picking: null } : current)) : () => setCableTool(null))
           : cutOutTool ? (cutOutTool.busy ? atWork : () => setCutOutTool(null))
-          : punchTool ? (punchTool.busy ? atWork : () => setPunchTool(null))
+          : punchTool ? (punchTool.busy ? atWork : () => {
+            setPunchTool(null);
+            // Ruin had only the shape selected; both are again, as with its Cancel button.
+            if (punchTool.ruin) setSelectedIds([punchTool.targetId, punchTool.punchId]);
+          })
           : flexiTool ? (flexiTool.busy ? atWork : () => setFlexiTool(null))
           : cookieCutterTool ? (cookieCutterTool.busy ? atWork : () => setCookieCutterTool(null))
           : adapterTool ? (adapterTool.busy ? atWork : adapterTool.picking ? () => setAdapterTool((current) => (current ? { ...current, picking: false } : current)) : () => setAdapterTool(null))
@@ -35589,7 +35593,7 @@ export function LayerlingEditor({
           error={punchTool.error ?? (ruinShown?.key === ruinKey ? ruinShown?.error ?? null : null)}
           onChange={(patch) => {
             if (!punchTool?.ruin) return;
-            const ruin = (ruinSettingsRef.current = normalizeRuinSettings({ ...punchTool.ruin, ...patch }));
+            const ruin = (ruinSettingsRef.current = normalizeRuinSettings({ ...ruinSettingsRef.current, ...patch }));
             setPunchTool((current) => current?.ruin ? { ...current, error: null, ruin } : current);
           }}
           onApply={applyRuin}
