@@ -68,6 +68,22 @@ Bei einer Gruppe, etwa einem Zylinder mit einer Bohrung, gehört die bearbeitete
 
 Ein als STEP importiertes Teil behält seine CAD-Geometrie ebenfalls: Fasen, Rundungen und das Aushöhlen arbeiten am Körper aus der Datei, egal wie fein das Teil auf dem Bildschirm gezeichnet ist. STL, OBJ und 3MF bringen nur Dreiecke mit, und ein fein gezeichnetes Teil kann für die Kantenbearbeitung zu dicht sein. Gibt es ein Teil auch als STEP, importiere lieber das. {{ui:editor.tool.makeExact}} macht aus so einem Teil zuerst einen exakten Körper mit echten Ebenen und Zylindern, siehe [Dateien, Speichern und Weitergeben](chapter:dateien-und-speichern), „Ein importiertes Netz exakt machen“.
 
+## Zierleisten an Kanten
+
+{{ui:editor.tool.moulding}}, neben {{ui:editor.tool.fillet}} und {{ui:editor.tool.chamfer}}, legt ein Profil an Kanten entlang: ein Gesims unter der Kante eines Flachdachs, eine Sockelleiste, einen Rahmen um ein Fenster.
+
+1. Wähle einen Körper und klicke auf {{ui:editor.tool.moulding}}.
+2. Wähle die Kanten wie bei einer Verrundung: klicke sie einzeln an, nimm {{ui:edge.topEdges}} oder {{ui:edge.bottomEdges}}, oder schalte {{ui:edge.pickFace}} ein und klicke auf eine Fläche für alle ihre Kanten.
+3. Wähle ein Profil und stelle mit {{ui:moulding.width}} ein, wie weit es aus der Wand steht, und mit {{ui:moulding.height}}, wie hoch es an ihr ist. Die Vorschau folgt.
+4. Klicke auf {{ui:edge.apply}}.
+
+Die Zierleiste ist ein eigener Körper und kann deshalb eine eigene Farbe haben. Gruppiere sie mit der Wand, wenn du ein Stück willst. Sie ist ein exakter Körper: Kanten lassen sich verrunden, und sie steht im STEP-Export.
+
+- **Welche Fläche:** an einer Kante treffen sich zwei Flächen, und die Leiste liegt an der, die steiler steht. Stehen beide aufrecht, wie um ein Fenster, nimmt sie die größere. {{ui:moulding.otherFace}} legt sie an die andere.
+- **Ecken** zwischen geraden Kanten laufen auf Gehrung. Die Leiste folgt auch Kreisbögen, etwa dem Rand eines Zylinders oder den Ecken einer abgerundeten Platte. Wo die gewählten Kanten enden, endet sie gerade, wie eine Sockelleiste an einer Tür.
+- {{ui:moulding.sketch}} nimmt den äußeren Umriss einer Skizze in deinem Entwurf. Zeichne ihn mit der Wand links und der Kante oben; er wird auf das eingestellte Maß gestreckt.
+- **Unter einem schrägen Dach** läuft die Oberseite der Leiste in der Neigung des Dachs weiter. So geht sie ohne Lücke von der Traufe den Giebel hinauf und über den First. Wo sich Profile nicht treffen können, etwa wo ein Bogen von einer geraden Kante wegführt, sagt layerling es, und die Leiste endet dort in getrennten Stücken.
+
 ## Körper aushöhlen
 
 Dosen, Becher, Gehäuse und Abdeckungen haben eines gemeinsam: Sie sind innen leer, mit Wänden gleicher Stärke. Genau das macht {{ui:editor.tool.hollow}}.

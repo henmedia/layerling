@@ -68,6 +68,22 @@ En un grupo, por ejemplo un cilindro con un orificio, la arista tratada pertenec
 
 Una pieza importada en STEP también conserva su geometría CAD: los chaflanes, los redondeos y el vaciado trabajan sobre el cuerpo del archivo, por muy detallada que se dibuje la pieza en pantalla. STL, OBJ y 3MF solo traen triángulos, y una pieza dibujada con mucho detalle puede ser demasiado densa para la herramienta de aristas. Si una pieza también está disponible en STEP, importa esa. {{ui:editor.tool.makeExact}} convierte primero una pieza así en un cuerpo exacto con planos y cilindros reales, ver [Archivos: guardar y compartir](chapter:files-and-saving), «Hacer exacta una malla importada».
 
+## Molduras a lo largo de las aristas
+
+{{ui:editor.tool.moulding}}, junto a {{ui:editor.tool.fillet}} y {{ui:editor.tool.chamfer}}, hace correr un perfil por las aristas: una cornisa bajo el borde de un tejado plano, un rodapié o un marco alrededor de una ventana.
+
+1. Selecciona un solo cuerpo y haz clic en {{ui:editor.tool.moulding}}.
+2. Elige las aristas como para un redondeo: haz clic en ellas una a una, usa {{ui:edge.topEdges}} o {{ui:edge.bottomEdges}}, o activa {{ui:edge.pickFace}} y haz clic en una cara para tomar todas sus aristas.
+3. Elige un perfil y ajusta {{ui:moulding.width}}, lo que sobresale de la pared, y {{ui:moulding.height}}, su altura a lo largo de ella. La vista previa se actualiza.
+4. Haz clic en {{ui:edge.apply}}.
+
+La moldura es un cuerpo propio, así que puede tener su propio color. Agrúpala con la pared cuando quieras una sola pieza. Es un cuerpo exacto: los redondeos funcionan en ella y aparece en una exportación STEP.
+
+- **Qué cara:** en una arista se juntan dos caras y la moldura se apoya en la más vertical. Cuando las dos están verticales, como alrededor de una ventana, toma la mayor. {{ui:moulding.otherFace}} la pasa a la otra.
+- **Las esquinas** entre aristas rectas se cortan a inglete. La moldura también sigue arcos de circunferencia, como el borde de un cilindro o las esquinas de una placa redondeada. Termina en corte recto donde acaban las aristas elegidas, como hace un rodapié en una puerta.
+- {{ui:moulding.sketch}} toma el contorno exterior de un boceto de tu diseño. Dibújalo con la pared a la izquierda y la arista arriba; se estira al tamaño que indiques.
+- **Bajo un tejado inclinado**, la parte superior de la moldura sigue la pendiente del tejado, de modo que sube desde el alero por el hastial y pasa por la cumbrera sin huecos. Donde los perfiles no pueden encontrarse, por ejemplo donde un arco se aparta de una arista recta, layerling lo indica y la moldura termina allí en tramos separados.
+
 ## Vaciar cuerpos
 
 Cajas, vasos, carcasas y tapas tienen algo en común: están huecos por dentro, con paredes de grosor uniforme. Eso es justo lo que hace {{ui:editor.tool.hollow}}.

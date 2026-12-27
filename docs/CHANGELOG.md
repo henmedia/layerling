@@ -6,6 +6,14 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Moulding: a profile along picked edges (Discussion #3106; PR #3111 by @yoerin):** A new tool next to **Fillet** and **Chamfer** lays a cornice, a skirting board or a window frame along the edges you click. There are seven profiles (quarter round, cove, ogee, skirting board, bead, batten and chamfer), or you take the outline of a sketch in your design. **Stands out** and **Height** set the size, with a live preview. Straight edges are mitred where they meet, arcs of a circle are followed, and under a sloping roof the moulding runs from the eave up the gable without a gap. It is an exact body of its own, so it can have its own colour; grouped with the wall the two are one piece. In the AI bridge: `layerling_add_moulding`.
+
+- **Ruin: a brick wall breaks off where a shape covers it (Discussion #3107; PR #3112 by @yoerin):** Put any body, such as a sphere, over a wall with loose bricks, select both and click **Ruin**. The bricks inside the shape fall, and so do those that lose what they lay on. The wall behind breaks along the joints, in steps, and stays an exact body. **Ragged edge** sets how rough the break is, **Another break** lets other bricks fall, and without **Break the wall along** only the bricks come off. The preview is live while you move the shape. Bricks with plaster over them cannot be broken yet. In the AI bridge: `layerling_break_bricks`.
+
+- **Vase drawing window: a Done button (Discussion #3113, PabloJonesUK):** **Draw the vase** now has a **Done** button at the bottom that closes the window, and its hint says that every change applies to the vase at once. In a low window the drawing board shrinks instead of running over the hint. In the dark theme, the divider lines in the tool panels are no longer light.
+
+## 1.216.0
+
 ### New tools, shapes and bricks
 
 - **Building bricks: a figure with a turning head and swinging arms (Discussion #3085, dlguess; PR #3109 by @marcus040473):** **Movable figure** is the little figure in four parts that lie side by side as they print: body, head and two arms. After printing they click onto split pegs; the head then turns, and the arms swing all the way round. Its height is set from 7 to 15 plates, and **Fit (mm)** makes the joints looser or tighter. The measures of the joints are calculated, it has not been printed yet. In the AI bridge: `brickType: "movingFigure"`.

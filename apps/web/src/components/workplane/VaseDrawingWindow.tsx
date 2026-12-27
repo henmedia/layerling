@@ -1,7 +1,7 @@
 "use client";
 
 import { loadProgramPart } from "@/lib/lazyPanel";
-import { X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
@@ -156,6 +156,13 @@ export function VaseDrawingWindow({
         </div>
         <p className="cylinder-wrap-hint">{t("inspector.vaseDrawHint")}</p>
         <VaseDrawingHost key={`${shape.id}-${mode}-${language}`} mode={mode} shape={shape} disabled={disabled} onUpdate={onUpdate} onInteractionActiveChange={onInteractionActiveChange} />
+      </div>
+      {/* Every change is on the vase already; people look for a way to say they are done (Discussion #3113). */}
+      <div className="edge-modifier-footer">
+        <button type="button" className="primary" onClick={onClose}>
+          <Check size={17} aria-hidden="true" />
+          {t("inspector.vaseDrawDone")}
+        </button>
       </div>
     </aside>,
     document.body,

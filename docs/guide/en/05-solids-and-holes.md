@@ -117,6 +117,7 @@ To cut the outline of one body straight through another, select the punch first 
 
 The bricks inside the shape fall. So do bricks that lose most of what they lay on, and anything that hangs loose. The wall behind breaks along the joints, in steps, as real brickwork does. {{ui:ruin.ragged}} sets how rough the edge is, and {{ui:ruin.another}} lets other bricks fall along it.
 
+- {{ui:ruin.rough}} makes the edge less tidy: at 0 the bricks stay whole and the wall breaks in steps, higher up bricks along the edge break in two and the wall crumbles unevenly. It stays an exact body either way.
 - Without {{ui:ruin.wall}} only the bricks come off, for an old wall that has lost some of its face.
 - The shape stays when you are done. Move it and use it again, or delete it.
 - The wall stays an exact body: fillets still work on it, and it is in a STEP export with every brick that is left.

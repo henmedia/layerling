@@ -285,6 +285,8 @@ async function callTool(name, args) {
       return bridgeCommand("array_objects", args, 30000);
     case "layerling_apply_edge_treatment":
       return bridgeCommand("apply_edge_treatment", args, 120000);
+    case "layerling_add_moulding":
+      return bridgeCommand("add_moulding", args, 120000);
     case "layerling_change_edge_treatment":
       return bridgeCommand("change_edge_treatment", args, 180000);
     case "layerling_inspect_errors":

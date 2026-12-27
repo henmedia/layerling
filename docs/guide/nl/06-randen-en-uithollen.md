@@ -68,6 +68,22 @@ Bij een groep, bijvoorbeeld een cilinder met een gat, hoort de bewerkte rand bij
 
 Een onderdeel dat als STEP is geïmporteerd houdt ook zijn CAD-geometrie: afschuiningen, afrondingen en uithollen werken op het lichaam uit het bestand, hoe fijn het onderdeel op het scherm ook getekend is. STL, OBJ en 3MF brengen alleen driehoeken mee, en een fijn getekend onderdeel kan te dicht zijn voor het randgereedschap. Is een onderdeel ook als STEP beschikbaar, importeer dat dan. {{ui:editor.tool.makeExact}} maakt van zo'n onderdeel eerst een exact lichaam met echte vlakken en cilinders, zie [Bestanden, opslaan en delen](chapter:bestanden-en-opslaan), "Een geïmporteerde mesh exact maken".
 
+## Lijstwerk langs randen
+
+{{ui:editor.tool.moulding}}, naast {{ui:editor.tool.fillet}} en {{ui:editor.tool.chamfer}}, legt een profiel langs randen: een kroonlijst onder de rand van een plat dak, een plint, een lijst om een raam.
+
+1. Selecteer één lichaam en klik op {{ui:editor.tool.moulding}}.
+2. Kies de randen zoals bij een afronding: klik ze een voor een aan, neem {{ui:edge.topEdges}} of {{ui:edge.bottomEdges}}, of zet {{ui:edge.pickFace}} aan en klik op een vlak voor al zijn randen.
+3. Kies een profiel, en stel met {{ui:moulding.width}} in hoe ver het uit de muur steekt en met {{ui:moulding.height}} hoe hoog het erlangs is. Het voorbeeld loopt mee.
+4. Klik op {{ui:edge.apply}}.
+
+Het lijstwerk is een eigen lichaam en kan dus een eigen kleur krijgen. Groepeer het met de muur als je één geheel wilt. Het is een exact lichaam: je kunt het afronden en het staat in een STEP-export.
+
+- **Welk vlak:** bij een rand komen twee vlakken samen, en het lijstwerk ligt tegen het vlak dat het meest rechtop staat. Staan ze allebei rechtop, zoals om een raam, dan neemt het het grootste. {{ui:moulding.otherFace}} legt het op het andere.
+- **Hoeken** tussen rechte randen komen in verstek. Het lijstwerk volgt ook cirkelbogen, zoals de rand van een cilinder of de hoeken van een afgeronde plaat. Waar de gekozen randen ophouden, eindigt het recht, zoals een plint bij een deur.
+- {{ui:moulding.sketch}} neemt de buitenste omtrek van een schets in je ontwerp. Teken hem met de muur links en de rand bovenaan; hij wordt uitgerekt tot de maat die je instelt.
+- **Onder een schuin dak** loopt de bovenkant van het lijstwerk door in de helling van het dak. Zo gaat het zonder gat van de goot langs de topgevel omhoog en over de nok. Waar profielen niet op elkaar aan kunnen sluiten, zoals waar een boog wegbuigt van een rechte rand, meldt layerling dat en eindigt het lijstwerk daar in losse stukken.
+
 ## Lichamen uithollen
 
 Dozen, bekers, behuizingen en deksels hebben één ding gemeen: ze zijn vanbinnen leeg, met wanden van gelijke dikte. Precies dat doet {{ui:editor.tool.hollow}}.

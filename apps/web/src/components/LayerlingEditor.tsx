@@ -258,6 +258,8 @@ import { bodyOverhang, overhangBodies, overhangCover, overhangFiguresText, plate
 import { sectionMeasurement, sectionPointToWorld, snapSectionPoint } from "@/lib/sectionMeasure";
 import { DEFAULT_INFILL_PERCENT, DEFAULT_WALLS, PRINT_MATERIAL_DENSITY, PRINT_MATERIALS, FILAMENT_DIAMETER_MM, normalizePrintMaterial, printEstimate, printEstimateWithInfill, roundPrintEstimateValue } from "@/lib/printEstimate";
 import { edgesCarriedByResize, edgesCarriedByPose, hollowWallBands, matchingEdgeIds, sameNumberedEdgeIds, samePreparedPartKinds, sharpAngleForEdges } from "@/lib/edgeMatching";
+import { clampMouldingSize, mouldingRequest, mouldingSketches, normalizeMouldingSettings, readMouldingSettings, validateMouldingParams, writeMouldingSettings, type MouldingSettings } from "@/lib/mouldingSettings";
+import { MOULDING_PROFILES, type MouldingProfile } from "@/lib/mouldingProfile";
 import { readEdgeModifierSettings, rememberEdgeModifierSetting, startingEdgeModifierAmount, type EdgeModifierSettings } from "@/lib/edgeModifierMemory";
 import { getEditorProfile, profileBooleanValue, profileToolVisible } from "@/lib/editorProfile";
 import { simpleModeKeepsTool } from "@/lib/simpleMode";
@@ -438,7 +440,7 @@ import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
 import { copiedSurfaceTexture, rememberSurfaceTexture, surfaceTextureClipboardKey, surfaceTexturePasteLayers } from "@/lib/surfaceTextureMemory";
 import { bodyWithLooseBricks } from "@/lib/editorLooseBricks";
-import { hasLooseBricks, openedRuinHouse, ruinedHouse, ruinPair, ruinPreview, ruinResult } from "@/lib/editorBrickRuin";
+import { hasLooseBricks, openedRuinHouse, punchSelectionStillMatches, ruinedHouse, ruinPair, ruinPreview, ruinResult } from "@/lib/editorBrickRuin";
 import { normalizeRuinSettings, RUIN_DEFAULTS, type RuinSettings } from "@/lib/brickRuin";
 import { LOOSE_BRICKS_MAX } from "@/lib/surfaceTextureLooseBricks";
 import { canChangeSurfaceTexture, canTextureSurface, isSurfacePatternBundle, laysLooseBricks, looseBricksChanged, offersSurfaceTexture, offersSurfaceTextureMask, rememberPatternColor, reopenedLooseBricks, sceneWithSurfaceBody, shapeUnderSurfaceTexture, surfaceTextureEntry, surfaceTextureGoldShape, surfacePatternLabel, surfacePatternPartOf, surfacePatternPartWay, surfaceTextureResultShape, SurfaceTextureMaskTooDenseError, surfaceTextureInput, surfaceTextureInputAsync, surfaceTextureInputReady, surfaceTextureMaskOf, surfaceTextureMasksFor, surfaceTextureLayersToMake, surfaceTextureLayerPlaced, mergedSurfaceTextureOutcome, releaseIdleSurfaceTextureWorker, textureSurfaceOffThread } from "@/lib/surfaceTextureShape";
@@ -530,6 +532,7 @@ const IconTagPanel = lazyPanel(() => import("@/components/workplane/IconTagPanel
 const QrCodePanel = lazyPanel(() => import("@/components/workplane/QrCodePanel").then((module) => module.QrCodePanel));
 const ToolInsertPanel = lazyPanel(() => import("@/components/workplane/ToolInsertPanel").then((module) => module.ToolInsertPanel));
 const SketchWorkspace = lazyPanel(() => import("./SketchWorkspace").then((module) => module.SketchWorkspace));
+const MouldingFields = lazyPanel(() => import("./workplane/MouldingFields").then((module) => module.MouldingFields));
 const EdgeModifierPanel = lazyPanel(() => import("./workplane/EdgeModifierPanel").then((module) => module.EdgeModifierPanel));
 const ShellPanel = lazyPanel(() => import("./workplane/ShellPanel").then((module) => module.ShellPanel));
 const OffsetPanel = lazyPanel(() => import("./workplane/OffsetPanel").then((module) => module.OffsetPanel));
@@ -777,6 +780,8 @@ type EdgeModifierSession = {
   concave?: boolean;
   // A fillet or chamfer that runs the edge out into a foot, the negative size of the panel (Discussion #2775).
   outward?: boolean;
+  // A moulding along the edges (Discussion #3106): a body of its own, the picked one stays as it is.
+  moulding?: MouldingSettings;
   quality: CadModifierQuality;
   tangentChain: boolean;
   // Off: every edge shows through the body. On: only the ones facing the camera.
@@ -803,6 +808,47 @@ type EdgeModifierSession = {
   preview: WorkplaneShape | null;
   componentPreviews: EdgeModifierComponentPreview[];
 };
+
+/** The moulding the CAD worker built along edges of `source`, as an exact body in its colour (Discussion #3106). */
+function mouldingShape(source: WorkplaneShape, made: Extract<CadModifierWorkerResponse, { type: "preview" }>, id: string): WorkplaneShape | null {
+  const positions = Array.from(made.indices, (vertex) => [0, 1, 2].map((axis) => made.positions[vertex * 3 + axis])).flat();
+  const mesh = splitShapeFromWorldPositions(source, positions, id, "Moulding");
+  const exact = mesh && shapeFromCadMesh(mesh, made.positions, made.normals, made.indices, made.brep, made.deflection);
+  return exact ? canonicalizeShape({ ...exact, cadDisplayEdges: cadDisplayEdgesForShape(exact, made.displayEdges), cadDisplayEdgesVersion: 2 as const }) : null;
+}
+
+function mouldingOpenCornersNotice(count: number) {
+  return tPlural(count, "status.mouldingOpenCorner", "status.mouldingOpenCorners");
+}
+
+/** The edges an MCP call names, among those sharp enough: by number, or as the edge panel's quick buttons pick them. */
+function mcpPickedEdgeIds(params: Record<string, unknown>, edges: CadModifierEdge[], sharpAngle: number) {
+  const requestedIds = mcpNumberArray(params.edgeIds);
+  const selectableIds = edges.filter((edge) => selectableCadModifierEdge(edge, sharpAngle)).map((edge) => edge.id);
+  const selectableIdSet = new Set(selectableIds);
+  const selectedEdgeIds = params.edgeIds === "all" || params.allEdges === true
+    // A copy: corner edges taken along by the worker are added to it below.
+    ? [...selectableIds]
+    : params.edgeIds === "top"
+      // The rim along the very top, as the panel's "Top edges" picks it (#154).
+      ? topCadModifierEdgeIds(edges, selectableIds)
+      : params.edgeIds === "bottom"
+      // The foot along the very bottom, as the panel's "Bottom edges" picks it (#473).
+      ? bottomCadModifierEdgeIds(edges, selectableIds)
+      : params.edgeIds === "vertical"
+        // Every edge that stands straight up, as the panel's "Vertical edges" picks it (#427).
+        ? verticalCadModifierEdgeIds(edges, selectableIds)
+        : requestedIds.filter((edgeId) => selectableIdSet.has(edgeId));
+  const missingIds = requestedIds.filter((edgeId) => !selectableIdSet.has(edgeId));
+  if (selectedEdgeIds.length === 0) {
+    throw new Error("Select at least one valid highlighted edge ID");
+  }
+  // An entry laid again carries the corner edges the worker took along the first time; those are not picked, and it takes them along again.
+  if (missingIds.length > 0 && params.passOverUnselectable !== true) {
+    throw new Error(`These edge IDs are not selectable at the current threshold: ${missingIds.join(", ")}`);
+  }
+  return { selectedEdgeIds, selectableIds };
+}
 
 /**
  * The edge to unselect: the one added when a working treatment broke. It
@@ -2898,7 +2944,7 @@ function offersCylinderWrap(selected: readonly WorkplaneShape[]) {
 
 /** Rows of the menu at the pointer that are ribbon tools of the same id: they follow the ribbon in the simple mode and the profile. */
 const CONTEXT_MENU_RIBBON_TOOLS: ReadonlySet<string> = new Set([
-  "duplicate", "copy", "paste", "delete", "group", "ungroup", "cutOut", "punch", "ruin", "offset", "chamfer", "fillet", "hollow", "deleteFace",
+  "duplicate", "copy", "paste", "delete", "group", "ungroup", "cutOut", "punch", "ruin", "offset", "chamfer", "fillet", "moulding", "hollow", "deleteFace",
   "holePattern", "faceTool", "supportRib", "stencilBridges", "align", "mirror", "simplify", "makeExact", "drop",
 ]);
 
@@ -5101,13 +5147,14 @@ export function LayerlingEditor({
         }
         const base = cadModifierBaseShapeRef.current;
         const sourceParts = cadModifierSourcePartsRef.current.length ? cadModifierSourcePartsRef.current : (base ? [base] : []);
-        const rawPreview = base ? cadModifiedShape(base, message.positions, message.normals, message.indices, message.brep, message.deflection, true) : null;
-        const preview = rawPreview ? {
+        const laysMoulding = edgeModifierRef.current?.kind === "moulding";
+        const rawPreview = base && !laysMoulding ? cadModifiedShape(base, message.positions, message.normals, message.indices, message.brep, message.deflection, true) : null;
+        const preview = base && laysMoulding ? mouldingShape(base, message, "moulding-preview") : rawPreview ? {
           ...rawPreview,
           cadDisplayEdges: cadDisplayEdgesForShape(rawPreview, message.displayEdges),
           cadDisplayEdgesVersion: 2 as const,
         } : null;
-        const componentPreviews = cadModifierComponentPreviews(sourceParts, message.components, message.deflection, base ? { source: base, shape: preview } : undefined, true);
+        const componentPreviews = laysMoulding ? [] : cadModifierComponentPreviews(sourceParts, message.components, message.deflection, base ? { source: base, shape: preview } : undefined, true);
         // The short corner edges the worker took along join the picked ones, drawn and kept with them (#1178).
         const cornerEdgeIds = preview ? message.cornerEdgeIds ?? [] : [];
         const asked = cadPreviewSentRef.current;
@@ -5134,7 +5181,8 @@ export function LayerlingEditor({
         const innerCorners = preview ? message.innerCorners : undefined;
         if (preview && innerCorners) setNotice(innerCornersNotice(innerCorners, edgeModifierRef.current?.kind, workspaceSettingsRef.current), true);
         else if (preview && cornerEdgeIds.length) setNotice(tPlural(cornerEdgeIds.length, "status.edgeCornerEdgeAdded", "status.edgeCornerEdgesAdded"), true);
-        else if (preview && stillWanted && nachgeschoben.status !== "sent") setNotice(t("status.edgePreviewReady"));
+        else if (preview && message.openCorners) setNotice(mouldingOpenCornersNotice(message.openCorners), true);
+        else if (preview && stillWanted && nachgeschoben.status !== "sent") setNotice(t(laysMoulding ? "status.mouldingPreviewReady" : "status.edgePreviewReady"));
         return;
       }
       if (message.type === "error") {
@@ -6071,6 +6119,8 @@ export function LayerlingEditor({
         ? shapes.map((shape) => shape.id === punchTool.targetId ? ruinShown.shape as WorkplaneShape : shape.id === punchTool.punchId ? { ...shape, hole: true } : shape)
         : stencilBridgePreview?.bridges.length
         ? [...shapes, ...stencilBridgePreview.bridges]
+        : edgeModifier?.preview && edgeModifier.kind === "moulding"
+        ? [...shapes, edgeModifier.preview]
         : edgeModifier?.preview && cadModifierBaseShapeRef.current
         ? shapes.map((shape) => shape.id === cadModifierBaseShapeRef.current?.id ? edgeModifier.preview as WorkplaneShape : shape)
         : shellPreviewShape
@@ -7493,7 +7543,7 @@ export function LayerlingEditor({
   // "nothing needs supports" over a rounded edge on the plate.
   const [overhangLine, setOverhangLine] = useState<OverhangFigures | null>(null);
   const overhangAngle = workspaceSettings.overhangAngle;
-  const edgePreviewShape = edgeModifier?.preview ?? null;
+  const edgePreviewShape = edgeModifier?.kind === "moulding" ? null : edgeModifier?.preview ?? null;
   const overhangLineShapes = useMemo(() => {
     const base = cadModifierBaseShapeRef.current;
     return edgePreviewShape && base ? shapes.map((shape) => shape.id === base.id ? edgePreviewShape : shape) : shapes;
@@ -12137,9 +12187,9 @@ export function LayerlingEditor({
 
   const startEdgeModifier = useCallback((kind: CadModifierKind, startOptions?: { allowBusy?: boolean }) => {
     if (refuseBodyLockedSelection()) return;
-    const kindLabel = t(kind === "fillet" ? "editor.tool.fillet" : kind === "chamfillet" ? "edge.chamfillet" : "editor.tool.chamfer");
+    const kindLabel = t(kind === "moulding" ? "editor.tool.moulding" : kind === "fillet" ? "editor.tool.fillet" : kind === "chamfillet" ? "edge.chamfillet" : "editor.tool.chamfer");
     if (selectedShapes.length !== 1 || !selectedShape || bodyLocked(selectedShape) || isNonSolidShape(selectedShape)) {
-      setNotice(t("status.selectOneSolid", { kind: kindLabel }));
+      setNotice(kind === "moulding" ? t("status.mouldingSelectOne") : t("status.selectOneSolid", { kind: kindLabel }));
       return;
     }
     if (selectedShape.groupOperation === "bundle") {
@@ -12294,6 +12344,7 @@ export function LayerlingEditor({
       tangentChain: defaultCadModifierTangentChain(appliedEdgeTreatmentCount),
       ...(onlyVisibleEdges !== undefined ? { onlyVisibleEdges } : {}),
       ...(kind === "fillet" && kept.concave !== undefined ? { concave: kept.concave } : {}),
+      ...(kind === "moulding" ? { moulding: readMouldingSettings(Math.min(shapeWidth(selectedShape), shapeDepth(selectedShape), selectedShape.height)) } : {}),
       preserveEdgeSize: selectedShape.edgeResizeMode === "preserve",
       facePickMode: false,
       faceMesh: null,
@@ -12522,29 +12573,7 @@ export function LayerlingEditor({
     const sharpAngle = options?.lowerSharpAngleForEdges && params.sharpAngle === undefined
       ? sharpAngleForEdges(response.edges, requestedIds, baseSharpAngle)
       : baseSharpAngle;
-    const selectableIds = response.edges.filter((edge) => selectableCadModifierEdge(edge, sharpAngle)).map((edge) => edge.id);
-    const selectableIdSet = new Set(selectableIds);
-    const selectedEdgeIds = params.edgeIds === "all" || params.allEdges === true
-      // A copy: corner edges taken along by the worker are added to it below.
-      ? [...selectableIds]
-      : params.edgeIds === "top"
-        // The rim along the very top, as the panel's "Top edges" picks it (#154).
-        ? topCadModifierEdgeIds(response.edges, selectableIds)
-        : params.edgeIds === "bottom"
-        // The foot along the very bottom, as the panel's "Bottom edges" picks it (#473).
-        ? bottomCadModifierEdgeIds(response.edges, selectableIds)
-        : params.edgeIds === "vertical"
-          // Every edge that stands straight up, as the panel's "Vertical edges" picks it (#427).
-          ? verticalCadModifierEdgeIds(response.edges, selectableIds)
-          : requestedIds.filter((edgeId) => selectableIdSet.has(edgeId));
-    const missingIds = requestedIds.filter((edgeId) => !selectableIdSet.has(edgeId));
-    if (selectedEdgeIds.length === 0) {
-      throw new Error("Select at least one valid highlighted edge ID");
-    }
-    // An entry laid again carries the corner edges the worker took along the first time; those are not picked, and it takes them along again.
-    if (missingIds.length > 0 && params.passOverUnselectable !== true) {
-      throw new Error(`These edge IDs are not selectable at the current threshold: ${missingIds.join(", ")}`);
-    }
+    const { selectedEdgeIds, selectableIds } = mcpPickedEdgeIds(params, response.edges, sharpAngle);
     if (endAmount !== undefined && selectedEdgeIds.length !== 1) {
       throw new Error("endAmount (a variable radius) works on exactly one edge id");
     }
@@ -12666,6 +12695,40 @@ export function LayerlingEditor({
       // The sharp inner corners at the picked edges' ends, rounded or chamfered first at this size so they went through.
       ...(previewResponse.innerCorners ? { innerCorners: previewResponse.innerCorners } : {}),
       selectableEdgeIds: selectableIds,
+    };
+  }, [commitShapes, invalidateCadModifierSession, prepareCadModifierForMcp, postCadModifierRequestAsync]);
+  /** add_moulding (Discussion #3106): a moulding along edges of `shape`, laid into the design as a body of its own. */
+  const addMouldingForMcp = useCallback(async (shape: WorkplaneShape, params: Record<string, unknown>) => {
+    mcpCheckEnum(params.profile, [...MOULDING_PROFILES, "sketch"], "profile");
+    mcpCheckFiniteNumbers(params, ["width", "height", "sharpAngle"]);
+    validateMouldingParams(params);
+    const sketchId = typeof params.sketchId === "string" ? params.sketchId : null;
+    const settings = normalizeMouldingSettings({ ...params, sketchId, ...(sketchId ? { profile: "sketch" } : {}) }, Math.min(shapeWidth(shape), shapeDepth(shape), shape.height));
+    const { profile: mouldingProfile } = mouldingRequest(settings, shapesRef.current);
+    invalidateCadModifierSession();
+    const sourceFingerprint = projectShapesFingerprint([shape]);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const sharpAngle = Math.max(1, Math.min(CAD_MODIFIER_MAX_SHARP_ANGLE, mcpNumber(params.sharpAngle, 25)));
+    const { response } = await prepareCadModifierForMcp(shape, sharpAngle);
+    const { selectedEdgeIds } = mcpPickedEdgeIds(params, response.edges, sharpAngle);
+    const made = await postCadModifierRequestAsync({
+      type: "preview", kind: "moulding", edgeIds: selectedEdgeIds, amount: Math.min(settings.width, settings.height),
+      quality: "standard", chamferAngle: 45, moulding: settings, mouldingProfile, sessionId: response.requestId,
+    }, [], 60000);
+    const moulding = made.type === "preview" ? mouldingShape(shape, made, createLocalId("moulding")) : null;
+    if (made.type !== "preview" || !moulding) throw new Error("The CAD worker did not return a moulding");
+    const currentTarget = shapesRef.current.find((candidate) => candidate.id === shape.id);
+    if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
+      throw new Error("The target object or project changed while the moulding was made; try again");
+    }
+    commitShapes([...shapesRef.current, moulding], moulding.id, tPlural(selectedEdgeIds.length, "status.mouldingOne", "status.mouldingMany"));
+    return {
+      object: mcpShapeSummary(moulding),
+      edgeIds: selectedEdgeIds,
+      profile: settings.profile,
+      width: settings.width,
+      height: settings.height,
+      ...(made.openCorners ? { openCorners: made.openCorners, warning: mouldingOpenCornersNotice(made.openCorners) } : {}),
     };
   }, [commitShapes, invalidateCadModifierSession, prepareCadModifierForMcp, postCadModifierRequestAsync]);
   const applyCadModifierForMcp = useCallback(async (shape: WorkplaneShape, params: Record<string, unknown>) => {
@@ -13660,13 +13723,17 @@ export function LayerlingEditor({
   }, [commitShapes, droppedUnderHistory, punchShape, punchTool]);
 
   // The ruin as it would be, worked out a moment after the settings or one of the two bodies change.
-  const ruinSource = punchTool?.ruin ? { shape: shapes.find((shape) => shape.id === punchTool.punchId), house: shapes.find((shape) => shape.id === punchTool.targetId) } : null;
-  const ruinKey = punchTool?.ruin && ruinSource?.shape && ruinSource.house
-    ? JSON.stringify([projectShapesFingerprint([ruinSource.house]), projectShapesFingerprint([ruinSource.shape]), punchTool.ruin])
-    : null;
+  const ruinShape = punchTool?.ruin ? shapes.find((shape) => shape.id === punchTool.punchId) : undefined;
+  const ruinHouse = punchTool?.ruin ? shapes.find((shape) => shape.id === punchTool.targetId) : undefined;
+  const ruinHouseFingerprint = useMemo(() => (ruinHouse ? projectShapesFingerprint([ruinHouse]) : null), [ruinHouse]);
+  const ruinShapeFingerprint = useMemo(() => (ruinShape ? projectShapesFingerprint([ruinShape]) : null), [ruinShape]);
+  const ruinKey = useMemo(
+    () => (punchTool?.ruin && ruinHouseFingerprint && ruinShapeFingerprint ? JSON.stringify([ruinHouseFingerprint, ruinShapeFingerprint, punchTool.ruin]) : null),
+    [punchTool?.ruin, ruinHouseFingerprint, ruinShapeFingerprint],
+  );
   const ruinFoundRef = useRef<{ key: string; opened: ReturnType<typeof openedRuinHouse>; result: Awaited<ReturnType<typeof ruinResult>> } | null>(null);
   useEffect(() => {
-    const [house, shape, settings] = [ruinSource?.house, ruinSource?.shape, punchTool?.ruin];
+    const [house, shape, settings] = [ruinHouse, ruinShape, punchTool?.ruin];
     if (!ruinKey || !house || !shape || !settings) {
       ruinFoundRef.current = null;
       setRuinShown(null);
@@ -13723,7 +13790,7 @@ export function LayerlingEditor({
       || deleteFaceTool || edgeModifier || simplifyToolId || holePatternTool || faceTool || supportRibTool
       || stencilBridgeTool || paintTool || threadInsertTool || mateTool,
     );
-    setPunchTool((current) => current && !current.busy && (otherToolOpen || !(selectedIds.length === 2 && selectedIds.includes(current.punchId) && selectedIds.includes(current.targetId)) || toolTargetsGone([current.punchId, current.targetId], shapes, true)) ? null : current);
+    setPunchTool((current) => current && !current.busy && (otherToolOpen || !punchSelectionStillMatches(selectedIds, current.punchId, current.targetId, Boolean(current.ruin)) || toolTargetsGone([current.punchId, current.targetId], shapes, true)) ? null : current);
   }, [alignFramePickMode, alignMode, arrayTool, cableTool, adapterTool, cookieCutterTool, cutOutTool, deleteFaceTool, edgeModifier, faceTool, flexiTool, holePatternTool, layFlatPickMode, lidTool, mateTool, mirrorMode, moldTool, paintTool, pivotPickMode, punchTool?.busy, scalePercentTool, selectedIds, shapes, shellTool, simplifyToolId, splitSession, stencilBridgeTool, supportRibTool, threadInsertTool]);
 
   /**
@@ -16391,6 +16458,13 @@ export function LayerlingEditor({
       setNotice(t("status.waitForPreview"), true);
       return;
     }
+    if (edgeModifier.kind === "moulding") {
+      const moulding = { ...edgeModifier.preview, id: createLocalId("moulding") };
+      const count = edgeModifier.selectedEdgeIds.length;
+      invalidateCadModifierSession();
+      commitShapes([...shapesRef.current, moulding], moulding.id, tPlural(count, "status.mouldingOne", "status.mouldingMany"));
+      return;
+    }
     const feature = {
       kind: edgeModifier.kind,
       amount: edgeModifier.amount,
@@ -16535,6 +16609,18 @@ export function LayerlingEditor({
     setNotice(t("status.edgeLargestFound", { size: `${session.outward ? "-" : ""}${shownNumber(formatLengthMm(amount, workspace.accuracy, workspace))} ${lengthDisplayUnit(workspace).label}` }), true);
   }, [edgeModifierMaxAmount, keepEdgeSetting, postCadModifierRequestAsync]);
 
+  const changeMoulding = useCallback((patch: Partial<MouldingSettings>) => {
+    const current = edgeModifierRef.current;
+    if (!current?.prepared || !current.moulding) return;
+    const moulding = { ...current.moulding, ...patch };
+    moulding.width = clampMouldingSize(moulding.width);
+    moulding.height = clampMouldingSize(moulding.height);
+    // The same value again changes nothing and asks for no preview (#204).
+    if (JSON.stringify(moulding) === JSON.stringify(current.moulding)) return;
+    writeMouldingSettings(moulding);
+    setEdgeModifier((latest) => latest ? { ...latest, moulding, amount: Math.min(moulding.width, moulding.height), preview: null, busy: latest.selectedEdgeIds.length > 0, error: null } : latest);
+  }, []);
+
   useEffect(() => {
     if (!edgeModifier) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -16598,6 +16684,14 @@ export function LayerlingEditor({
     setEdgeModifier((current) => current?.busy ? { ...current, busy: false } : current);
   }, [clearCadModifierWatchdog]);
 
+  const mouldingSketchShape = edgeModifier?.moulding?.profile === "sketch" && edgeModifier.moulding.sketchId
+    ? shapes.find((shape) => shape.id === edgeModifier.moulding?.sketchId) ?? null
+    : null;
+  const mouldingSketchFingerprint = useMemo(
+    () => (mouldingSketchShape ? projectShapesFingerprint([mouldingSketchShape]) : null),
+    [mouldingSketchShape],
+  );
+
   useEffect(() => {
     if (!edgeModifier?.prepared) return;
     if (edgeModifier.selectedEdgeIds.length === 0) {
@@ -16620,15 +16714,24 @@ export function LayerlingEditor({
       // Read from the ref: the working selection moves with every preview and
       // must not send a new one by itself.
       const addedEdgeIds = edgeModifierRef.current ? edgesAddedSinceWorking(edgeModifierRef.current) : [];
+      let mouldingProfile: MouldingProfile | undefined;
+      try {
+        if (edgeModifier.moulding) mouldingProfile = mouldingRequest(edgeModifier.moulding, shapesRef.current).profile;
+      } catch (error) {
+        discardPendingCadPreviews();
+        const message = cadModifierUserErrorMessage(error instanceof Error ? error.message : String(error));
+        setEdgeModifier((current) => current ? { ...current, busy: false, preview: null, error: message } : current);
+        return;
+      }
       cadPreviewQueueRef.current.request({
         type: "preview",
         ...cadPreviewSettings(edgeModifier),
-        minDeflection: cadModifierBaseShapeRef.current?.cadMeshDeflection,
+        ...(mouldingProfile ? { mouldingProfile } : { minDeflection: cadModifierBaseShapeRef.current?.cadMeshDeflection }),
         ...(addedEdgeIds.length ? { addedEdgeIds } : {}),
       });
     }, 120);
     return () => window.clearTimeout(timer);
-  }, [discardPendingCadPreviews, edgeModifier?.amount, edgeModifier?.chamferAngle, edgeModifier?.concave, edgeModifier?.endAmount, edgeModifier?.kind, edgeModifier?.outward, edgeModifier?.prepared, edgeModifier?.quality, edgeModifier?.selectedEdgeIds]);
+  }, [discardPendingCadPreviews, edgeModifier?.amount, edgeModifier?.chamferAngle, edgeModifier?.concave, edgeModifier?.endAmount, edgeModifier?.kind, edgeModifier?.moulding, edgeModifier?.outward, edgeModifier?.prepared, edgeModifier?.quality, edgeModifier?.selectedEdgeIds, mouldingSketchFingerprint]);
 
   const snapSelected = useCallback(() => {
     const { shapes, selectedIds, selected, selectedShapes } = liveSelection();
@@ -29158,9 +29261,11 @@ export function LayerlingEditor({
         const [house, cover] = pair;
         if (!house || !cover) throw new Error("Object not found: pass id, the body with loose bricks, and shapeId, the body that covers what has fallen");
         if (!hasLooseBricks(house)) throw new Error("id must be a body with loose bricks on it: lay them first with layerling_texture_surface (pattern bricks, patternPart and brickLoose true)");
+        const notSolid = mcpNonSolidRefusal([cover], "can't break bricks off");
+        if (notSolid) throw new Error(notSolid);
         if (!ruinPair([house, cover])) throw new Error("shapeId must be a single body without loose bricks of its own");
         if (bodyLocked(house)) throw new Error("Unlock the object before breaking its bricks off");
-        if (house.hidden) throw new Error("Show the object before breaking its bricks off");
+        if (house.hidden || cover.hidden) throw new Error("Show both objects before breaking the bricks off");
         mcpCheckFiniteNumbers(params, ["ragged", "seed", "rough"]);
         for (const key of ["ragged", "rough"]) if (typeof params[key] === "number" && (params[key] < 0 || params[key] > 1)) throw new Error(`${key} must be from 0 to 1`);
         if (params.wall !== undefined && typeof params.wall !== "boolean") throw new Error("wall must be true or false");
@@ -29314,6 +29419,16 @@ export function LayerlingEditor({
         if (bodyLocked(target)) throw new Error("Unlock the object before treating its edges");
         if (target.hidden) throw new Error("Show the object before treating its edges");
         return applyCadModifierForMcp(target, params);
+      }
+
+      if (command.action === "add_moulding") {
+        const target = findShape(params.id);
+        if (!target) throw new Error("Object not found");
+        const notSolid = mcpNonSolidRefusal([target], "has no edges for a moulding");
+        if (notSolid) throw new Error(notSolid);
+        if (bodyLocked(target)) throw new Error("Unlock the object before laying a moulding along its edges");
+        if (target.hidden) throw new Error("Show the object before laying a moulding along its edges");
+        return addMouldingForMcp(target, params);
       }
 
       if (command.action === "change_edge_treatment") {
@@ -33894,6 +34009,7 @@ export function LayerlingEditor({
       items.push(
         { key: "chamfer", label: t("editor.tool.chamfer"), separated: true, onSelect: () => startEdgeModifier("chamfer") },
         { key: "fillet", label: t("editor.tool.fillet"), onSelect: () => startEdgeModifier("fillet") },
+        { key: "moulding", label: t("editor.tool.moulding"), onSelect: () => startEdgeModifier("moulding") },
         ...(single.groupOperation !== "bundle" ? [
           { key: "hollow", label: t("editor.tool.hollow"), onSelect: startShellTool },
           { key: "offset", label: t("editor.tool.offset"), onSelect: startOffsetTool },
@@ -34232,6 +34348,7 @@ export function LayerlingEditor({
         onLayerCheck={toggleLayerCheck}
         layerCheckActive={Boolean(layerCheckTool)}
         printCheckActive={Boolean(printCheckTool)}
+        onMoulding={() => edgeModifier?.kind === "moulding" ? cancelEdgeModifier() : startEdgeModifier("moulding")}
         onFillet={() => edgeModifier?.kind === "fillet" ? cancelEdgeModifier() : startEdgeModifier("fillet")}
         onHollow={startShellTool}
         hollowActive={Boolean(shellTool && shellTool.mode !== "offset")}
@@ -35689,9 +35806,12 @@ export function LayerlingEditor({
           preserveEdgeSize={edgeModifier.preserveEdgeSize}
           targetName={selectedShape ? displayShapeName(selectedShape) : "Object"}
           groupedCount={selectedShape?.groupedShapes?.length ?? 0}
-          appliedFeatureCount={selectedEdgeFeatureCount}
+          appliedFeatureCount={edgeModifier.kind === "moulding" ? 0 : selectedEdgeFeatureCount}
           reversibleFeatureCount={selectedReversibleEdgeFeatureCount}
           historyOptions={selectedEdgeHistoryOptions}
+          mouldingFields={edgeModifier.moulding ? (
+            <MouldingFields settings={edgeModifier.moulding} sketches={mouldingSketches(shapes)} workspace={workspaceSettings} disabled={!edgeModifier.prepared} onChange={changeMoulding} />
+          ) : undefined}
           selectedCount={edgeModifier.selectedEdgeIds.length}
           availableCount={modifierAvailableEdgeIds.length}
           busy={edgeModifier.busy}
@@ -35699,7 +35819,7 @@ export function LayerlingEditor({
           error={edgeModifier.error}
           sizeRefused={edgeModifier.error !== null && edgeModifier.error === edgeModifier.sizeRefusedError}
           searchingLargest={edgeModifier.searchingLargest === true}
-          onFindLargest={() => void findLargestEdgeAmount()}
+          onFindLargest={edgeModifier.kind === "moulding" ? undefined : () => void findLargestEdgeAmount()}
           // The same value again changes nothing: dropping the preview for it left Apply
           // waiting on a computation nobody started (#204).
           onAmountChange={(value) => { keepEdgeSetting({ amount: value }); setEdgeModifier((current) => {

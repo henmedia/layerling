@@ -55,6 +55,7 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   snap: ["snap", "grid", "raster", "einrasten", "gitter"],
   chamfer: ["chamfer", "chamfillet", "bevel", "fase", "abschraegen", "abschrägen", "kante", "afschuinen", "rand"],
   fillet: ["fillet", "round", "radius", "verrunden", "abrunden", "runden", "kante", "afronden", "rand", "concave", "scoop", "cove", "konkav", "hohlkehle", "auskehlen"],
+  moulding: ["moulding", "molding", "cornice", "crown", "skirting", "baseboard", "casing", "trim", "ogee", "cove", "window frame", "architrave", "profile along edge", "zierleiste", "leiste", "gesims", "fussleiste", "fußleiste", "stuckleiste", "profilleiste", "lijst", "lijstwerk", "kroonlijst", "plint", "sierlijst"],
   simplify: ["simplify", "decimate", "reduce", "fewer triangles", "optimize", "vereinfachen", "reduzieren", "dezimieren", "weniger dreiecke", "netz", "mesh", "optimieren"],
   makeExact: ["make exact", "exact", "mesh to solid", "stl to step", "convert", "reverse engineer", "recognize", "cylinder", "brep", "b-rep", "solid", "exakt", "exakt machen", "netz in körper", "netz in koerper", "umwandeln", "konvertieren", "erkennen", "zylinder", "volumenkörper", "volumenkoerper", "step"],
   paint: ["paint", "painting", "colour", "color", "multicolour", "multicolor", "multi-colour", "multi-color", "multi material", "mmu", "ams", "brush", "fill", "bucket", "lasso", "smart fill", "paint_color", "bemalen", "malen", "einfärben", "einfaerben", "färben", "faerben", "farbe", "mehrfarbig", "pinsel", "füllen", "fuellen", "farbeimer"],
