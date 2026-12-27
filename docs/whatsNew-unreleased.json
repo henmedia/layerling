@@ -241,9 +241,9 @@
       "da": "Byggeklodser: en figur og kæmpeklodser"
     },
     "body": {
-      "en": "Building bricks have a little figure now. It stands on two studs, and you set how tall it is, from a child to an adult.\n\nAnd a brick can have a free size: choose Free under Size and pull it larger. The studs grow with it instead of becoming more, for a giant brick as a pencil holder, for example.",
-      "de": "Bei den Bausteinen gibt es jetzt eine kleine Figur. Sie steht auf zwei Noppen, und du stellst ein, wie groß sie ist, vom Kind bis zum Erwachsenen.\n\nAußerdem kann ein Baustein eine freie Größe haben: Wähle unter Größe „Frei“ und zieh ihn größer. Die Noppen wachsen mit, statt mehr zu werden, zum Beispiel für einen Riesenstein als Stiftehalter.",
-      "da": "Blandt byggeklodserne er der nu en lille figur. Den står på to knopper, og du indstiller, hvor høj den er, fra barn til voksen.\n\nEn klods kan også have en fri størrelse: vælg Fri under Størrelse, og træk den større. Knopperne vokser med i stedet for at blive flere, for eksempel til en kæmpeklods som blyantholder."
+      "en": "Building bricks have a little figure now. It stands on two studs, and you set how tall it is, from a child to an adult.\n\nThe Movable figure comes in four parts: print them as they lie, then click the head and both arms on. The head turns and the arms swing.\n\nAnd a brick can have a free size: choose Free under Size and pull it larger. The studs grow with it instead of becoming more, for a giant brick as a pencil holder, for example.",
+      "de": "Bei den Bausteinen gibt es jetzt eine kleine Figur. Sie steht auf zwei Noppen, und du stellst ein, wie groß sie ist, vom Kind bis zum Erwachsenen.\n\nDie „Bewegliche Figur“ besteht aus vier Teilen: Drucke sie so, wie sie liegen, und stecke Kopf und Arme auf, bis sie einrasten. Dann dreht sich der Kopf, und die Arme schwingen.\n\nAußerdem kann ein Baustein eine freie Größe haben: Wähle unter Größe „Frei“ und zieh ihn größer. Die Noppen wachsen mit, statt mehr zu werden, zum Beispiel für einen Riesenstein als Stiftehalter.",
+      "da": "Blandt byggeklodserne er der nu en lille figur. Den står på to knopper, og du indstiller, hvor høj den er, fra barn til voksen.\n\nDen bevægelige figur består af fire dele: print dem, som de ligger, og klik hovedet og begge arme på. Så drejer hovedet, og armene svinger.\n\nEn klods kan også have en fri størrelse: vælg Fri under Størrelse, og træk den større. Knopperne vokser med i stedet for at blive flere, for eksempel til en kæmpeklods som blyantholder."
     },
     "guide": {
       "section": "brick"
@@ -352,6 +352,21 @@
       "file": "paint-bodies.jpg",
       "width": 1400,
       "height": 491
+    }
+  },
+  {
+    "title": {
+      "en": "Paint a logo onto many bodies with one click",
+      "de": "Ein Logo mit einem Klick auf viele Körper malen",
+      "da": "Mal et logo på mange legemer med ét klik"
+    },
+    "body": {
+      "en": "Lay a logo over your bodies as a reference image and choose “Paint onto bodies” in its card. Each body takes its part of the picture and stays a body of its own, in the 3MF too.\n\nYou set how many colors the picture gets, and the plain background is left out. One Undo takes it all back.",
+      "de": "Leg ein Logo als Referenzbild über deine Körper und wähle in seiner Karte „Auf Körper malen“. Jeder Körper bekommt seinen Teil des Bildes und bleibt ein eigener Körper, auch in der 3MF.\n\nDu stellst ein, wie viele Farben das Bild bekommt, und der einfarbige Hintergrund bleibt weg. Einmal Rückgängig nimmt alles zurück.",
+      "da": "Læg et logo som referencebillede over dine legemer, og vælg »Mal på legemer« på dets kort. Hvert legeme får sin del af billedet og forbliver sit eget legeme, også i 3MF-filen.\n\nDu indstiller, hvor mange farver billedet får, og den ensfarvede baggrund udelades. Ét Fortryd tager det hele tilbage."
+    },
+    "guide": {
+      "section": "referenceImage"
     }
   }
 ]
