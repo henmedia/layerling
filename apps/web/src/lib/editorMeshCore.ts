@@ -86,6 +86,7 @@ import { dropBrokenManifoldRuntime, drawnWithManifold, loadedManifoldRuntime, ma
 import { countSlicedFacesForTwist, meshForTwist, TWIST_MAX_SUBDIVIDE_FACES, twistBandCount } from "@/lib/heightSlices";
 import { groupedContentScale, groupedPartSizeScale, scaleGroupedVertices } from "@/lib/groupScale";
 import { quaternionForShape } from "@/lib/geometryRotation";
+import { isProgramLoadError } from "@/lib/programLoadError";
 import { canonicalizeShape, deformsAboutOrigin, extrudeTwistPivot, meshYawDegrees, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, shapeHasShapeDeform, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -183,6 +184,12 @@ export function getManifoldRuntime() {
     })
     .catch((error) => {
       manifoldRuntimePromise = null;
+      // The script came, its manifold.wasm did not. After an update on the server the script kept here may be the old one,
+      // which never fits the new wasm: the next try fetches both, or it failed until the page was loaded again.
+      if (manifoldModuleFactory && isProgramLoadError(error)) {
+        manifoldModuleFactory = null;
+        manifoldScriptAttempt += 1;
+      }
       throw error;
     });
   return manifoldRuntimePromise;

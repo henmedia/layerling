@@ -19960,7 +19960,7 @@ export function LayerlingEditor({
       setNotice(t("status.selectSolidAndHole"));
       return;
     }
-    if (intersectPreviewTriangles(operands) > INTERSECT_PREVIEW_MAX_TRIANGLES) {
+    if (measuredForView(() => intersectPreviewTriangles(operands)) > INTERSECT_PREVIEW_MAX_TRIANGLES) {
       void intersectSelected();
       return;
     }
