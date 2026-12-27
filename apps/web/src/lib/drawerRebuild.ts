@@ -103,7 +103,8 @@ export type DrawerRebuildEditor = {
   /** Goes back to the step at `index` as Undo does and says `reason` and which step that was; false where it cannot. */
   takeBack: (index: number, reason: string) => boolean;
   rehollow: (box: WorkplaneShape, watched?: WorkplaneShape) => Promise<WorkplaneShape | null>;
-  remakeParts: (shapes: WorkplaneShape[], body: WorkplaneShape) => Promise<PartsRemade>;
+  /** `from` is the resized group the box was taken out of: what else stands in it goes back into the group. */
+  remakeParts: (shapes: WorkplaneShape[], body: WorkplaneShape, from?: WorkplaneShape) => Promise<PartsRemade>;
   /** Lays the rebuilt body in for the one with that fingerprint, in the resize's own step; false where that is gone. */
   layIn: (id: string, fingerprint: string, body: WorkplaneShape, parts?: { before: WorkplaneShape[]; after: WorkplaneShape[] }) => boolean;
   notice: (message: string, lasting?: boolean) => void;
@@ -210,7 +211,7 @@ export async function rebuildResizedBox(editor: DrawerRebuildEditor, stale: Work
   const follows = group || before.some((shape) => shape.lidFor?.body === body.id || shape.insertFor?.body === body.id) || shellRebuildEntry(body)?.feature.shellDividers?.insert === true;
   let parts: PartsRemade | null;
   try {
-    parts = follows ? await editor.remakeParts(before, body) : null;
+    parts = follows ? await editor.remakeParts(before, body, group ? stale : undefined) : null;
   } catch (error) {
     if (changedMeanwhile(error)) return "waits";
     return leave(group ? lidFailed(messageOf(error)) : t("status.shellRebuildFailed"), group ? lidFailed(messageOf(error)) : messageOf(error), workerStopped(error));
@@ -259,7 +260,7 @@ export async function withResizedDrawersRebuilt(editor: Pick<DrawerRebuildEditor
     }) : null;
     if (!rebuilt) throw new Error(t("status.shellRebuildFailed"));
     const body = canonicalizeShape(rebuilt);
-    const parts = await editor.remakeParts(shapes.map((shape) => (shape.id === body.id ? body : shape)), body);
+    const parts = await editor.remakeParts(shapes.map((shape) => (shape.id === body.id ? body : shape)), body, found.group ? under ?? resized : undefined);
     if (found.group && (!parts.remade || parts.failed !== null)) throw new Error(t("status.lidNotRemade", { reason: parts.failed ?? "" }));
     const refusal = drawerRefusal(body, parts);
     if (refusal) throw new Error(refusal);

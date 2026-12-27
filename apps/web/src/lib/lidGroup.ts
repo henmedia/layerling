@@ -270,9 +270,35 @@ export function lidGroupBodyResized(group: WorkplaneShape, isBox: (child: Workpl
     ...(group.formulas ? { formulas: group.formulas } : {}),
     ...(group.shapeLocked ? { shapeLocked: group.shapeLocked } : {}),
   }));
-  const [sx, sy, sz] = groupedContentScale(group, localGroupBounds(children));
+  const layout = resizedLidGroupLayout(group, at);
+  if (layout === "stretched") return named(restoreGroupedChildren(group)[at]);
+  if (!layout) return null;
+  const { scale, size, past } = layout;
+  const placements = children.map((part, index) => index === at
+    ? {
+      center: [-shapeWidth(group) / 2 + past.left + size.width / 2, past.below + size.height / 2, -shapeDepth(group) / 2 + past.back + size.depth / 2] as [number, number, number],
+      stretch: [size.width / shapeWidth(part), size.height / part.height, size.depth / shapeDepth(part)] as [number, number, number],
+    }
+    : stretchedPlacement(part, scale));
+  return named(restoreGroupedChildren(group, placements)[at]);
+}
+
+const stretchedPlacement = (part: WorkplaneShape, scale: [number, number, number]) => ({
+  center: [part.x * scale[0], ((part.elevation ?? 0) + part.height / 2) * scale[1], part.z * scale[2]] as [number, number, number], stretch: scale,
+});
+
+/**
+ * How a resized lid's group is laid out anew: the box at `at` as it was in the group (`made`, standing square), how far the
+ * group reaches past it on each side, and the box's new size. "stretched" where the box stands turned in the group or the
+ * group is mirrored, and all of it just takes the group's stretch; null where no box would be left.
+ */
+function resizedLidGroupLayout(group: WorkplaneShape, at: number) {
+  const children = group.groupedShapes!;
+  const child = children[at];
+  const scale = groupedContentScale(group, localGroupBounds(children)) as [number, number, number];
+  const [sx, sy, sz] = scale;
   const turned = Math.abs(child.rotation ?? 0) > 1e-6 || Math.abs(child.rotationX ?? 0) > 1e-6 || Math.abs(child.rotationZ ?? 0) > 1e-6;
-  if (turned || group.mirrorX || group.mirrorY || group.mirrorZ) return named(restoreGroupedChildren(group)[at]);
+  if (turned || group.mirrorX || group.mirrorY || group.mirrorZ) return "stretched" as const;
   // The group as it was made, standing square where it stands now: the box in it, and how far the group reaches past it.
   const width = shapeWidth(group);
   const depth = shapeDepth(group);
@@ -286,13 +312,66 @@ export function lidGroupBodyResized(group: WorkplaneShape, isBox: (child: Workpl
   };
   const size = { width: width - past.left - past.right, depth: depth - past.back - past.front, height: group.height - past.below - past.above };
   if (size.width < MIN_BOX || size.depth < MIN_BOX || size.height < MIN_BOX) return null;
-  const placements = children.map((part, index) => index === at
-    ? {
-      center: [-width / 2 + past.left + size.width / 2, past.below + size.height / 2, -depth / 2 + past.back + size.depth / 2] as [number, number, number],
-      stretch: [size.width / shapeWidth(part), size.height / part.height, size.depth / shapeDepth(part)] as [number, number, number],
-    }
-    : { center: [part.x * sx, ((part.elevation ?? 0) + part.height / 2) * sy, part.z * sz] as [number, number, number], stretch: [sx, sy, sz] as [number, number, number] });
-  return named(restoreGroupedChildren(group, placements)[at]);
+  return { scale, made, box, past, size };
+}
+
+/** A part of the person's own no thinner than this, in mm, where a smaller box would squeeze it between two walls. */
+const MIN_OWN = 0.5;
+
+/**
+ * What of the person's own stands in a lid's group beside its box and the lid's parts - a handle, a foot, a hole for a
+ * cable - as it stands in the design, to be put back into the group once the lid was made again for the box alone.
+ * In a resized group each keeps its size and its distance to the wall, the floor or the rim it stands at, as the lid's own
+ * parts do: stretched with the group, a handle would reach through the wall. What reaches from one wall to the other
+ * still does, and what stands at none keeps its share of the way. `lidParts` says whether a lid's parts are in the group:
+ * without them the lid was made for the box and the person's parts as one.
+ */
+export function lidGroupOwnParts(group: WorkplaneShape, isBox: (child: WorkplaneShape) => boolean = isHollowedBox): { parts: WorkplaneShape[]; lidParts: boolean } {
+  const children = group.groupedShapes ?? [];
+  const at = group.hole ? -1 : children.findIndex(isBox);
+  const own = children.flatMap((child, index) => (index === at || lidGroupPart(child) ? [] : [index]));
+  const lidParts = children.some(lidGroupPart);
+  if (at < 0 || !own.length) return { parts: [], lidParts };
+  // A hidden group hides each part it gives back; put into the group again they would be left out of it.
+  const shown = group.hidden ? { ...group, hidden: false } : group;
+  const layout = lidGroupStretched(group) ? resizedLidGroupLayout(shown, at) : "stretched";
+  if (!layout || layout === "stretched") {
+    const standing = restoreGroupedChildren(shown);
+    return { parts: own.map((index) => standing[index]), lidParts };
+  }
+  const { scale, made, box, past, size } = layout;
+  const feature = shellRebuildEntry(children[at])?.feature;
+  // What ends in the wall, at its inside or outside is at it.
+  const wall = (feature?.amount ?? 0) + 1;
+  const floor = Math.max(feature?.amount ?? 0, feature?.shellFloor ?? 0) + 1;
+  const foot = group.elevation ?? 0;
+  // The box before and after, from the group's middle and its foot, as the placements count.
+  const before = { x: [box.minX - group.x, box.maxX - group.x], y: [box.minY - foot, box.maxY - foot], z: [box.minZ - group.z, box.maxZ - group.z] };
+  const left = -shapeWidth(group) / 2 + past.left;
+  const back = -shapeDepth(group) / 2 + past.back;
+  const after = { x: [left, left + size.width], y: [past.below, past.below + size.height], z: [back, back + size.depth] };
+  const along = (axis: "x" | "y" | "z", low: number, high: number, below: number) => {
+    const [oldLow, oldHigh] = before[axis];
+    const [newLow, newHigh] = after[axis];
+    const atLow = low <= oldLow + below;
+    const atHigh = high >= oldHigh - wall;
+    const between = high + newHigh - oldHigh - (low + newLow - oldLow);
+    if (atLow && atHigh && between >= MIN_OWN) return { center: (low + newLow - oldLow + high + newHigh - oldHigh) / 2, stretch: between / (high - low) };
+    if (atLow && !atHigh) return { center: (low + high) / 2 + newLow - oldLow, stretch: 1 };
+    if (atHigh && !atLow) return { center: (low + high) / 2 + newHigh - oldHigh, stretch: 1 };
+    return { center: newLow + (((low + high) / 2 - oldLow) * (newHigh - newLow)) / (oldHigh - oldLow), stretch: 1 };
+  };
+  const was = restoreGroupedChildren(made);
+  const placements = children.map((part, index) => {
+    if (!own.includes(index)) return stretchedPlacement(part, scale);
+    const bounds = boundsForShapes([was[index]]);
+    const x = along("x", bounds.minX - group.x, bounds.maxX - group.x, wall);
+    const y = along("y", bounds.minY - foot, bounds.maxY - foot, floor);
+    const z = along("z", bounds.minZ - group.z, bounds.maxZ - group.z, wall);
+    return { center: [x.center, y.center, z.center] as [number, number, number], stretch: [x.stretch, y.stretch, z.stretch] as [number, number, number] };
+  });
+  const standing = restoreGroupedChildren(shown, placements);
+  return { parts: own.map((index) => standing[index]), lidParts };
 }
 
 /**
