@@ -71,41 +71,84 @@ export function arrayOverallSize(footprints: readonly (ArrayFootprint | null)[],
   let maxY = Number.NEGATIVE_INFINITY;
   let minZ = Number.POSITIVE_INFINITY;
   let maxZ = Number.NEGATIVE_INFINITY;
-  const originals = footprints.map((_footprint, at) => ({ at, degrees: 0, dx: 0, dy: 0, dz: 0 }));
-  for (const { at, degrees, dx, dy, dz } of [...originals, ...placements]) {
+  const cx = center.x;
+  const cy = center.y;
+
+  // Originals sit at their own position (degrees = 0, offset = 0).
+  for (let at = 0; at < footprints.length; at += 1) {
     const footprint = footprints[at];
     if (!footprint) continue;
-    minY = Math.min(minY, footprint.minY + dy);
-    maxY = Math.max(maxY, footprint.maxY + dy);
-    if (degrees && footprint.unrotated && footprint.outline.length > 0) {
-      let fMinX = Number.POSITIVE_INFINITY;
-      let fMaxX = Number.NEGATIVE_INFINITY;
-      let fMinZ = Number.POSITIVE_INFINITY;
-      let fMaxZ = Number.NEGATIVE_INFINITY;
-      for (const point of footprint.outline) {
-        if (point.x < fMinX) fMinX = point.x;
-        if (point.x > fMaxX) fMaxX = point.x;
-        if (point.z < fMinZ) fMinZ = point.z;
-        if (point.z > fMaxZ) fMaxZ = point.z;
+    if (footprint.minY < minY) minY = footprint.minY;
+    if (footprint.maxY > maxY) maxY = footprint.maxY;
+    const outline = footprint.outline;
+    for (let i = 0; i < outline.length; i += 1) {
+      const point = outline[i]!;
+      if (point.x < minX) minX = point.x;
+      if (point.x > maxX) maxX = point.x;
+      if (point.z < minZ) minZ = point.z;
+      if (point.z > maxZ) maxZ = point.z;
+    }
+  }
+
+  for (let p = 0; p < placements.length; p += 1) {
+    const { at, degrees, dx, dy, dz } = placements[p]!;
+    const footprint = footprints[at];
+    if (!footprint) continue;
+    const y0 = footprint.minY + dy;
+    const y1 = footprint.maxY + dy;
+    if (y0 < minY) minY = y0;
+    if (y1 > maxY) maxY = y1;
+    const outline = footprint.outline;
+    if (degrees) {
+      if (footprint.unrotated && outline.length > 0) {
+        let fMinX = Number.POSITIVE_INFINITY;
+        let fMaxX = Number.NEGATIVE_INFINITY;
+        let fMinZ = Number.POSITIVE_INFINITY;
+        let fMaxZ = Number.NEGATIVE_INFINITY;
+        for (let i = 0; i < outline.length; i += 1) {
+          const point = outline[i]!;
+          if (point.x < fMinX) fMinX = point.x;
+          if (point.x > fMaxX) fMaxX = point.x;
+          if (point.z < fMinZ) fMinZ = point.z;
+          if (point.z > fMaxZ) fMaxZ = point.z;
+        }
+        const mid = { x: (fMinX + fMaxX) / 2, z: (fMinZ + fMaxZ) / 2 };
+        const turned = rotateAroundVertical(mid, center, degrees);
+        const shiftX = turned.x - mid.x + dx;
+        const shiftZ = turned.z - mid.z + dz;
+        if (fMinX + shiftX < minX) minX = fMinX + shiftX;
+        if (fMaxX + shiftX > maxX) maxX = fMaxX + shiftX;
+        if (fMinZ + shiftZ < minZ) minZ = fMinZ + shiftZ;
+        if (fMaxZ + shiftZ > maxZ) maxZ = fMaxZ + shiftZ;
+        continue;
       }
-      const mid = { x: (fMinX + fMaxX) / 2, z: (fMinZ + fMaxZ) / 2 };
-      const turned = rotateAroundVertical(mid, center, degrees);
-      const shiftX = turned.x - mid.x + dx;
-      const shiftZ = turned.z - mid.z + dz;
-      minX = Math.min(minX, fMinX + shiftX);
-      maxX = Math.max(maxX, fMaxX + shiftX);
-      minZ = Math.min(minZ, fMinZ + shiftZ);
-      maxZ = Math.max(maxZ, fMaxZ + shiftZ);
+      // Hoist sin/cos once per placement (exact match to rotateAroundVertical).
+      const radians = (degrees * Math.PI) / 180;
+      const cos = Math.cos(radians);
+      const sin = Math.sin(radians);
+      for (let i = 0; i < outline.length; i += 1) {
+        const point = outline[i]!;
+        const relX = point.x - cx;
+        const relY = -point.z - cy;
+        const x = cx + (relX * cos - relY * sin) + dx;
+        const z = -(cy + (relX * sin + relY * cos)) + dz;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (z < minZ) minZ = z;
+        if (z > maxZ) maxZ = z;
+      }
       continue;
     }
-    for (const point of footprint.outline) {
-      const turned = degrees ? rotateAroundVertical(point, center, degrees) : point;
-      minX = Math.min(minX, turned.x + dx);
-      maxX = Math.max(maxX, turned.x + dx);
-      minZ = Math.min(minZ, turned.z + dz);
-      maxZ = Math.max(maxZ, turned.z + dz);
+    for (let i = 0; i < outline.length; i += 1) {
+      const point = outline[i]!;
+      const x = point.x + dx;
+      const z = point.z + dz;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (z < minZ) minZ = z;
+      if (z > maxZ) maxZ = z;
     }
   }
   const size = { x: maxX - minX, y: maxZ - minZ, z: maxY - minY };
-  return Object.values(size).every(Number.isFinite) ? size : null;
+  return Number.isFinite(size.x) && Number.isFinite(size.y) && Number.isFinite(size.z) ? size : null;
 }
