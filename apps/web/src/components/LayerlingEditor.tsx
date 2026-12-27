@@ -23988,7 +23988,8 @@ export function LayerlingEditor({
     const openGroupSummaries = view
       ? []
       : (() => {
-          const presentIds = new Set(currentShapes.map((shape) => shape.id));
+          // A group open inside another one is off the workplane, but still its part.
+          const presentIds = new Set([...currentShapes.map((shape) => shape.id), ...openGroupsRef.current.map((level) => level.original.id)]);
           return openGroupsRef.current.map((level) => mcpOpenGroupSummary(level, presentIds));
         })();
     return {

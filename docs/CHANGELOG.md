@@ -48,6 +48,14 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Guide and help:** The guide describes the newest tools in all 28 languages, also in the overview. More words find them in the command search, and messages about a calculation that took too long lead to the matching answer.
 
+- **Picture frame:** An upright oval frame for two pictures side by side can be exported as STEP and worked on further; it was refused as not valid. A low frame with wide **Broken edges** has clean, flat chamfers, the same in the view and in STEP. If a calculation runs out of memory, a frame is no longer kept without its hangers or turn buttons. **Relief depth** is hidden for a flat profile, where it did nothing.
+
+- **Colours of parts:** Where two colours of one part meet in the same plane, each keeps its own side. Faces you painted one by one keep their colour when a design with very fine rounded edges is opened again. A group of very many parts gets its colours about twice as fast.
+
+- **Sketch: lines and curves:** The curve through points leaves locked outlines and neighbouring curves alone, and says so when there is nothing it can bend. A loft from an outline with a line width no longer drops a separate open line without a word; it asks for a single outline instead.
+
+- **AI bridge: open groups and hidden bodies:** Reading the scene lists only the parts an open group still has, and no open group while the history shows an earlier step. Changing a chamfer or fillet of a hidden body is refused, as applying one already was.
+
 - **Start page and README: what layerling is, in its own words:** layerling was introduced as Tinkercad with more to it. The start page and the READMEs now say what it is: CAD that is easy to learn, where you work directly with solid shapes. A new list shows what comes ready to use, from storage and enclosures to building bricks and decoration, on the start page with a picture for each. The part for people who know Tinkercad is still there, further down. The READMEs have two new pictures: six things made in layerling, and a box made from a block in four steps.
 
 ## 1.216.0

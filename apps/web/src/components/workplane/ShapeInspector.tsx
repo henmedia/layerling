@@ -325,7 +325,7 @@ import { archPartModelPatch, archPartSettingsPatch } from "@/lib/archPartWall";
 import { rememberArchPartScale } from "@/lib/archPartScaleMemory";
 import { pictureFrameHangerLayout, PICTURE_FRAME_KEYHOLE } from "@/lib/pictureFrame/frameHangers";
 import { pictureFrameTurnLayout } from "@/lib/pictureFrame/frameHolders";
-import { PICTURE_FRAME_EDGES, PICTURE_FRAME_FORMATS, PICTURE_FRAME_GLASSES, PICTURE_FRAME_HANGERS, PICTURE_FRAME_LIMITS, PICTURE_FRAME_OUTLINES, PICTURE_FRAME_PICTURES, PICTURE_FRAME_PROFILES, PICTURE_FRAME_TURN_BUTTONS, normalizePictureFrameSettings, pictureFrameDims, type PictureFrameNumberKey, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
+import { PICTURE_FRAME_EDGES, PICTURE_FRAME_FORMATS, PICTURE_FRAME_GLASSES, PICTURE_FRAME_HANGERS, PICTURE_FRAME_LIMITS, PICTURE_FRAME_OUTLINES, PICTURE_FRAME_PICTURES, PICTURE_FRAME_PROFILES, PICTURE_FRAME_TURN_BUTTONS, normalizePictureFrameSettings, pictureFrameDims, pictureFrameSettingsKey, type PictureFrameNumberKey, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { pictureFramePair, PICTURE_FRAME_PAIR } from "@/lib/pictureFrame/framePair";
 import { pictureFrameSettingsPatch, pictureFrameSwapPatch } from "@/lib/pictureFrameEdit";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
@@ -710,7 +710,7 @@ import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel
 import { INSPECTOR_POSITION_KEY } from "@/components/workplane/viewCentre";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { boundsForShapes, meshAabb } from "@/lib/editorMeshCore";
-import { madeToKeep, manifoldFaults, manifoldRevision, measuredForView } from "@/lib/manifoldHandle";
+import { drawnWithManifold, madeToKeep, manifoldFaults, manifoldRevision, measuredForView } from "@/lib/manifoldHandle";
 import { undersideOffsetFromBox } from "@/lib/positionUnderside";
 import { MAX_BUILD_PLATES, plateMiddleOfShapes, plateOffsetOfShape, plateOffsetZOfShape } from "@/lib/buildPlates";
 import { isNonSolidShape, normalizeGroupResize, resizedShapeSize, shapeDepth, shapeHasExtrudeDeform, shapeHasTaper, shapeLocalOffset, shapeOverallFootprintDimensions, shapeSupportsTaper, shapeTaperDimensions, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
@@ -7656,7 +7656,7 @@ function getShapePropertiesWithAppLimits(
   if (shape.kind === "pictureFrame") {
     // The box stretches the frame; its own settings build it anew. The three sizes say so behind their i, and the first
     // one that is stretched says it openly (Discussion #2980).
-    const own = measuredForView(() => pictureFrameNaturalSize(shape.pictureFrame));
+    const own = measuredForView(() => drawnWithManifold(() => `picture-frame-size:${pictureFrameSettingsKey(shape.pictureFrame)}`, () => pictureFrameNaturalSize(shape.pictureFrame)));
     const stretched = Math.abs(depth - own.depth) > PICTURE_FRAME_STRETCH_TOLERANCE
       ? "length"
       : Math.abs(width - own.width) > PICTURE_FRAME_STRETCH_TOLERANCE

@@ -157,6 +157,19 @@ describe("audit gp40-04: openGroup snapshot consistency", () => {
     expect(closed.ok).toBe(true);
   });
 
+  it("keeps a group that is open inside another one among the outer one's parts", async () => {
+    const editor = await openEditor([box("b1", { x: 0 }), box("b2", { x: 12 }), box("b3", { x: 40 })]);
+    const inner = ((await editor.run("group_objects", { ids: ["b1", "b2"] })).data!.object as { id: string }).id;
+    const outer = ((await editor.run("group_objects", { ids: [inner, "b3"] })).data!.object as { id: string }).id;
+    const parts = (await editor.run("open_group", { id: outer })).data!.partIds as string[];
+    const scene = async () => (await editor.run("get_scene")).data as { shapes: { id: string; groupedCount: number }[]; openGroups: { groupId: string; partIds: string[] }[] };
+    const nested = (await scene()).shapes.find((shape) => parts.includes(shape.id) && shape.groupedCount > 0)!.id;
+    expect((await editor.run("open_group", { id: nested })).ok).toBe(true);
+    const { openGroups } = await scene();
+    expect(openGroups.map((level) => level.groupId)).toEqual([outer, nested]);
+    expect(openGroups[0].partIds).toEqual(parts);
+  });
+
   it("hides live openGroup/openGroups in get_scene while History view shows an earlier state", async () => {
     const editor = await openEditor([box("b1", { x: 0 }), box("b2", { x: 12 })]);
     const grp = await editor.run("group_objects", { ids: ["b1", "b2"] });

@@ -38,7 +38,8 @@ function partColorSolid({ positions, groups, color, partKey, order, mirrored }: 
 export function partColorFaces({ positions: meshPositions, normals: meshNormals, offsetY, sources }: PartColorInput): PartColorFaces {
   if (sources.length === 0) return { colors: new Float32Array(meshPositions.length), cut: null };
   const solids = sources.map(partColorSolid);
-  const boxIndex = solids.length > 8 ? new SolidBoxIndex(solids) : null;
+  // A box with a corner that is no number has no place in the index; the plain way through the list still tries it.
+  const boxIndex = solids.length > 8 && solids.every(({ box }) => !Number.isNaN(box.min.x + box.min.y + box.min.z + box.max.x + box.max.y + box.max.z)) ? new SolidBoxIndex(solids) : null;
   const surfaceHits: number[] = [];
   const insideHits: number[] = [];
   const coverHits: number[] = [];
