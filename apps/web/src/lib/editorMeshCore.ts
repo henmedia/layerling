@@ -288,37 +288,38 @@ export function shapePlacementOf(shape: WorkplaneShape) {
   );
   const inverse = matrix.clone().invert();
   const m = matrix.elements;
-  const m00 = m[0], m01 = m[4], m02 = m[8];
-  const m10 = m[1], m11 = m[5], m12 = m[9];
-  const m20 = m[2], m21 = m[6], m22 = m[10];
+  const m00 = m[0], m01 = m[4], m02 = m[8], e12 = m[12];
+  const m10 = m[1], m11 = m[5], m12 = m[9], e13 = m[13];
+  const m20 = m[2], m21 = m[6], m22 = m[10], e14 = m[14];
   const inv = inverse.elements;
-  const i00 = inv[0], i01 = inv[4], i02 = inv[8];
-  const i10 = inv[1], i11 = inv[5], i12 = inv[9];
-  const i20 = inv[2], i21 = inv[6], i22 = inv[10];
+  const i00 = inv[0], i01 = inv[4], i02 = inv[8], ie12 = inv[12];
+  const i10 = inv[1], i11 = inv[5], i12 = inv[9], ie13 = inv[13];
+  const i20 = inv[2], i21 = inv[6], i22 = inv[10], ie14 = inv[14];
   const tx = shape.x;
-  const ty = (shape.elevation ?? 0) + centerY;
+  const elev = shape.elevation ?? 0;
   const tz = shape.z;
   const mirrorX = mirrorSign(shape.mirrorX);
   const mirrorY = mirrorSign(shape.mirrorY);
   const mirrorZ = mirrorSign(shape.mirrorZ);
+  // Keep the exact association order of Vector3.applyMatrix4 + elev + centerY so bit-exact tests (ag9Ansicht) agree.
   const place = ([localX, y, localZ]: readonly [number, number, number]): Vec3 => {
     const px = localX * mirrorX;
     const py = (y - centerY) * mirrorY;
     const pz = localZ * mirrorZ;
     return [
-      m00 * px + m01 * py + m02 * pz + tx,
-      m10 * px + m11 * py + m12 * pz + ty,
-      m20 * px + m21 * py + m22 * pz + tz,
+      (m00 * px + m01 * py + m02 * pz + e12) + tx,
+      (m10 * px + m11 * py + m12 * pz + e13) + elev + centerY,
+      (m20 * px + m21 * py + m22 * pz + e14) + tz,
     ];
   };
   const unplace = ([x, y, z]: readonly [number, number, number]): Vec3 => {
     const dx = x - tx;
-    const dy = y - ty;
+    const dy = y - elev - centerY;
     const dz = z - tz;
     return [
-      (i00 * dx + i01 * dy + i02 * dz) * mirrorX,
-      (i10 * dx + i11 * dy + i12 * dz) * mirrorY + centerY,
-      (i20 * dx + i21 * dy + i22 * dz) * mirrorZ,
+      (i00 * dx + i01 * dy + i02 * dz + ie12) * mirrorX,
+      (i10 * dx + i11 * dy + i12 * dz + ie13) * mirrorY + centerY,
+      (i20 * dx + i21 * dy + i22 * dz + ie14) * mirrorZ,
     ];
   };
   return { place, unplace };
