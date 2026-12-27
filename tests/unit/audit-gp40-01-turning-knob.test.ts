@@ -2,12 +2,26 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import {
   createTurningKnobGeometry,
+  turningKnobFieldsOf,
   turningKnobOutlineLoop,
   turningKnobPlan,
   TURNING_KNOB_COLLAR_LEDGE,
   TURNING_KNOB_MIN_WALL,
   type TurningKnobFields,
+  type TurningKnobGrip,
 } from "@/lib/turningKnob";
+import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { withOwnSizeScaled } from "@/lib/alignSize";
+import { keptProportionsPatch } from "@/lib/scaleByPercent";
+import {
+  patchWithUniformHeightScale,
+  resizeShapeFromFrameHandle,
+  scaleSelectionItems,
+  type TransformDragState,
+} from "@/components/workplane/viewportResize";
+import { selectionFrameForShapes } from "@/components/workplane/viewportShapeObjects";
+import type { WorkplaneShape } from "@/types/layerling";
 
 function checkClosedManifold(geometry: THREE.BufferGeometry) {
   const pos = geometry.getAttribute("position");
@@ -131,5 +145,122 @@ describe("audit gp40-01: turningKnob geometry limits", () => {
       expect(check.flippedEdges).toBe(0);
       expect(check.signedVolume).toBeGreaterThan(0);
     }
+  });
+});
+
+function makeKnob(fields: TurningKnobFields = {}): WorkplaneShape {
+  const asset = toolbarShapeAssets.find((a) => a.kind === "turningKnob")!;
+  return makeShapeFromAsset(asset, undefined, fields as Record<string, unknown>);
+}
+
+describe("audit gp40-01: turningKnob proportional resize, align and canonical box", () => {
+  const grips: TurningKnobGrip[] = ["star", "wing", "pointer", "fluted"];
+
+  it("scales height once (not twice) on Shift+corner drag, Alt+Shift+corner drag, multi-select Shift drag, and typed proportional scale", () => {
+    for (const grip of grips) {
+      const knob = makeKnob({ turningKnobGrip: grip, turningKnobCenter: "hex", turningKnobHexSize: "M6", height: 15, turningKnobCollarHeight: 3 });
+      const frame = selectionFrameForShapes([knob], [knob.id])!;
+      const anchor = new THREE.Vector3(-frame.width / 2, 0, -frame.depth / 2);
+      const startPt = new THREE.Vector3(frame.width / 2, 0, frame.depth / 2);
+      const endPt = anchor.clone().add(startPt.clone().sub(anchor).multiplyScalar(1.5));
+      const drag: TransformDragState = {
+        id: knob.id,
+        ids: [knob.id],
+        kind: "scale",
+        handleKey: "corner-px-pz",
+        rotationAxis: "y",
+        pointerId: 1,
+        startShape: knob,
+        items: [{
+          id: knob.id,
+          startShape: knob,
+          startCenter: frame.center.clone(),
+          startFrameCenter: frame.center.clone(),
+          startBounds: {
+            min: new THREE.Vector3(-frame.width / 2, 0, -frame.depth / 2),
+            max: new THREE.Vector3(frame.width / 2, frame.height, frame.depth / 2),
+          },
+        }],
+        selectionFrame: frame,
+        startScreenAngle: 0,
+        startClientX: 0,
+        startClientY: 0,
+        scalePlaneY: 0,
+        scaleSigns: { x: 1, z: 1 },
+        scaleAnchorPoint: anchor,
+        scaleStartPoint: startPt,
+      };
+
+      // 1. Single Shift+corner drag (1.5x): height must be 22.5, not 33.75; bottom stays at 0.
+      const shiftCorner = resizeShapeFromFrameHandle(drag, endPt, "corner-px-pz", true, false, 0, 500)!;
+      expect(shiftCorner.height).toBeCloseTo(22.5, 2);
+      expect(shiftCorner.turningKnobCollarHeight).toBeCloseTo(4.5, 2);
+      expect(shiftCorner.elevation ?? 0).toBeCloseTo(0, 2);
+
+      // 2. Single Alt+Shift+corner drag (centred 1.5x): height 22.5, centre stays at y = 7.5.
+      const altShiftCorner = resizeShapeFromFrameHandle(drag, startPt.clone().multiplyScalar(1.5), "corner-px-pz", true, true, 0, 500)!;
+      expect(altShiftCorner.height).toBeCloseTo(22.5, 2);
+      expect((altShiftCorner.elevation ?? 0) + altShiftCorner.height! / 2).toBeCloseTo(7.5, 2);
+
+      // 3. Multi-select Shift+corner drag (two knobs, 1.5x): both scale height once to 22.5.
+      const second = { ...knob, id: `${knob.id}-2`, x: 80 };
+      const multiFrame = selectionFrameForShapes([knob, second], [knob.id, second.id])!;
+      const multiItems = [knob, second].map((s) => {
+        const sf = selectionFrameForShapes([s], [s.id])!;
+        return {
+          id: s.id,
+          startShape: s,
+          startCenter: sf.center.clone(),
+          startFrameCenter: sf.center.clone(),
+          startBounds: {
+            min: new THREE.Vector3(s.x - sf.width / 2, 0, s.z - sf.depth / 2),
+            max: new THREE.Vector3(s.x + sf.width / 2, sf.height, s.z + sf.depth / 2),
+          },
+        };
+      });
+      const multiPatches = scaleSelectionItems(
+        multiFrame,
+        multiItems,
+        { size: multiFrame.width * 1.5, scale: 1.5 },
+        { size: multiFrame.depth * 1.5, scale: 1.5 },
+        1.5,
+        multiFrame.center.clone(),
+        0,
+        0,
+        500,
+      );
+      expect(multiPatches[0].patch.height).toBeCloseTo(22.5, 2);
+      expect(multiPatches[1].patch.height).toBeCloseTo(22.5, 2);
+
+      // 4. Typed dimension with Keep proportions (factor 1.5 via keptProportionsPatch + patchWithUniformHeightScale).
+      const typedFollowers = keptProportionsPatch(knob, 1.5);
+      const typedPatch = patchWithUniformHeightScale(knob, { ...typedFollowers, width: knob.width * 1.5 }, 1.5, 0, 0);
+      expect(typedPatch.height).toBeCloseTo(22.5, 2);
+      expect(typedPatch.elevation ?? 0).toBeCloseTo(0, 2);
+    }
+  });
+
+  it("keeps turningKnob box aligned with its clamped plan on alignSize shrink and canonicalizeShape", () => {
+    for (const grip of grips) {
+      const knob = makeKnob({ turningKnobGrip: grip, turningKnobCenter: "hex", turningKnobHexSize: "M6" });
+      const shrunk = withOwnSizeScaled(knob, "width", 0.1);
+      const shrunkPlan = turningKnobPlan(turningKnobFieldsOf(shrunk));
+      expect(shrunk.width).toBeCloseTo(shrunkPlan.width, 3);
+      expect(shrunk.depth).toBeCloseTo(shrunkPlan.depth, 3);
+      expect(shrunk.height).toBeCloseTo(shrunkPlan.totalHeight, 3);
+    }
+
+    const mismatched: WorkplaneShape = {
+      ...makeKnob({ turningKnobGrip: "star", turningKnobDiameter: 40 }),
+      width: 10,
+      depth: 10,
+      height: 2,
+      turningKnobDiameter: 5,
+    };
+    const canonical = canonicalizeShape(mismatched);
+    const plan = turningKnobPlan(turningKnobFieldsOf(canonical));
+    expect(canonical.width).toBeCloseTo(plan.width, 4);
+    expect(canonical.depth).toBeCloseTo(plan.depth, 4);
+    expect(canonical.height).toBeCloseTo(plan.totalHeight, 4);
   });
 });

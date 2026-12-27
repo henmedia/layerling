@@ -757,13 +757,15 @@ export function patchWithUniformHeightScale(
   const wantedDepth = patch.depth;
   // A GT2 pulley takes a new size as teeth: without them the height step below set the old width back. A shaped cylinder
   // with an opening would take a height that keeps its wall, and the step below scaled that one: 23.85 mm instead of 20.
+  // A turning knob's keptProportionsPatch (turningKnobScaledPatch) already scaled its height, collarHeight and box.
   const wantedHeight = patch.height;
-  if (!isParametricShapedCylinder(shape)) patch = pulleySizedPatch(shape, patch);
+  const turningKnobPreScaled = shape.kind === "turningKnob" && hasOwnParametricSetting(shape, patch) && wantedHeight !== undefined;
+  if (!isParametricShapedCylinder(shape) && !turningKnobPreScaled) patch = pulleySizedPatch(shape, patch);
   // A brick of the free scale took its height along with its width or depth: scaled below as well, it grew twice.
-  const grownWhole = isFreeBrick(shape) && (wantedWidth !== undefined || wantedDepth !== undefined);
+  const grownWhole = (isFreeBrick(shape) && (wantedWidth !== undefined || wantedDepth !== undefined)) || turningKnobPreScaled;
   // Its elevation was worked out for the old height: the middle stays where the patch put it, or a tilted brick and one
   // on a wall slid along the face they stand on.
-  if (grownWhole && wantedHeight === undefined && patch.elevation !== undefined && patch.height !== undefined) {
+  if (grownWhole && (wantedHeight === undefined || turningKnobPreScaled) && patch.elevation !== undefined && patch.height !== undefined) {
     patch = { ...patch, elevation: patch.elevation - (patch.height - shape.height) / 2 };
   }
   const base = { ...shape, ...patch } as WorkplaneShape;
@@ -2190,8 +2192,8 @@ export function scaleSelectionItems(
       elevation: cleanNearZero(nextItemCenter.y - item.startShape.height / 2, 0.0005),
     };
     // A GT2 pulley (Discussion #1319) takes its new size as teeth before a Shift scale sets its belt width from them.
-    // A shaped cylinder whose height is scaled below keeps its old one until then.
-    const patch = isParametricShapedCylinder(item.startShape) && Math.abs(itemUniformScale - 1) >= 1e-6 ? box : pulleySizedPatch(item.startShape, box);
+    // A shaped cylinder whose height is scaled below keeps its old one until then; a turning knob scaled by keptProportionsPatch is already sized.
+    const patch = ((isParametricShapedCylinder(item.startShape) && Math.abs(itemUniformScale - 1) >= 1e-6) || (item.startShape.kind === "turningKnob" && hasOwnParametricSetting(item.startShape, box))) ? box : pulleySizedPatch(item.startShape, box);
     return {
       id: item.id,
       // From the shape the drag began with, not step by step on the shape as it is (a pin held at its least size would stay small).
