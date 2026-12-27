@@ -110,7 +110,7 @@ Um den Umriss eines Körpers gerade durch einen anderen zu schneiden, wählst du
 
 {{ui:editor.tool.ruin}} lässt einen Teil einer Ziegelmauer einstürzen. Ein zweiter Körper zeigt, welchen.
 
-1. Gib der Mauer oder dem Haus lose Ziegel: die Oberflächentextur {{ui:surfaceTexture.bricks}} mit {{ui:inspector.surfacePatternPart}} und {{ui:inspector.surfaceBrickLoose}}, siehe [Formen setzen und einstellen](chapter:shapes).
+1. Gib der Mauer oder dem Haus lose Ziegel: die Oberflächentextur {{ui:surfaceTexture.bricks}} mit {{ui:inspector.surfacePatternPart}} und {{ui:inspector.surfaceBrickLoose}}, siehe [Formen setzen und einstellen](chapter:formen).
 2. Stelle eine Form, etwa eine Kugel oder einen Quader, über den Teil, der eingestürzt ist.
 3. Wähle beide aus und klicke auf {{ui:editor.tool.ruin}}. Die Vorschau zeigt, was stehen bleibt; die Form lässt sich noch verschieben.
 4. Klicke auf {{ui:ruin.apply}}.

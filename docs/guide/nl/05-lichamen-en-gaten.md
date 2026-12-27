@@ -110,7 +110,7 @@ Om de omtrek van een lichaam recht door een ander te snijden, selecteer je eerst
 
 Met {{ui:editor.tool.ruin}} laat je een deel van een bakstenen muur instorten. Een tweede lichaam geeft aan welk deel.
 
-1. Geef de muur of het huis losse stenen: de oppervlaktestructuur {{ui:surfaceTexture.bricks}} met {{ui:inspector.surfacePatternPart}} en {{ui:inspector.surfaceBrickLoose}}, zie [Vormen plaatsen en aanpassen](chapter:shapes).
+1. Geef de muur of het huis losse stenen: de oppervlaktestructuur {{ui:surfaceTexture.bricks}} met {{ui:inspector.surfacePatternPart}} en {{ui:inspector.surfaceBrickLoose}}, zie [Vormen plaatsen en aanpassen](chapter:vormen).
 2. Zet een vorm, bijvoorbeeld een bol of een blok, over het deel dat is ingestort.
 3. Selecteer beide en klik op {{ui:editor.tool.ruin}}. Het voorbeeld laat zien wat overblijft; je kunt de vorm nog verschuiven.
 4. Klik op {{ui:ruin.apply}}.

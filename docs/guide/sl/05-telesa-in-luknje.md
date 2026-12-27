@@ -110,7 +110,7 @@ Ko izbereš tri ali več trdnih teles, layerling izbere telo, ki se prekriva z n
 
 {{ui:editor.tool.ruin}} poruši del opečnega zidu. Drugo telo pokaže, kateri.
 
-1. Zidu ali hiši dodaj ločene opeke: površinsko teksturo {{ui:surfaceTexture.bricks}} z vklopljenima {{ui:inspector.surfacePatternPart}} in {{ui:inspector.surfaceBrickLoose}}, glej [Postavljanje in nastavljanje oblik](chapter:shapes).
+1. Zidu ali hiši dodaj ločene opeke: površinsko teksturo {{ui:surfaceTexture.bricks}} z vklopljenima {{ui:inspector.surfacePatternPart}} in {{ui:inspector.surfaceBrickLoose}}, glej [Postavljanje in nastavljanje oblik](chapter:oblike).
 2. Postavi poljubno obliko, na primer kroglo ali škatlo, čez porušeni del.
 3. Izberi obe in klikni {{ui:editor.tool.ruin}}. Predogled pokaže, kaj ostane; obliko lahko še premikaš.
 4. Klikni {{ui:ruin.apply}}.
