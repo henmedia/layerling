@@ -3500,6 +3500,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.deletedOne": "Slettede 1 form",
   "status.deletedMany": "Slettede {count} former",
   "status.cutTooComplex": "Denne geometri er for kompleks at skære: {triangles} trekanter, grænsen er {limit}. Decimér (forenkl) meshet først, eller hæv grænsen i arbejdsområdeindstillingerne.",
+  "status.holeMayStayLoose": "Eller lad hullet være ugrupperet: eksporten skærer det ud af hvert legeme, det når.",
   "status.raiseTriangleLimit": "Hæv grænsen til {limit}",
   "status.triangleLimitRaised": "Importerede meshes skæres nu op til {limit} trekanter. Gentag det sidste trin; et stort mesh kan tage et stykke tid.",
   "status.groupNotMerged": "Grupperet, men ikke lagt sammen til ét legeme: delene har tilsammen {triangles} trekanter, mere end grænsen på {limit}. En eksport beholder dem overlappende, hvilket slicere melder som fejl (ikke-manifold kanter). Hæv grænsen i arbejdsområdeindstillingerne eller forenkl meshet, og gruppér så igen.",

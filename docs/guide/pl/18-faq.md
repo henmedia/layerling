@@ -284,6 +284,8 @@ Więcej: [Upraszczanie zaimportowanej siatki](chapter:files-and-saving#upraszcza
 
 Nie. 250 000 trójkątów to tylko wartość domyślna dla cięcia zaimportowanych siatek, żeby wolniejsze komputery się nie zawieszały. Zapisz projekt, a potem kliknij w komunikacie przycisk, który podnosi limit; po grupowaniu od razu grupuje jeszcze raz. Możesz też samodzielnie ustawić {{ui:workspace.booleanTriangleLimit}} w ustawieniach, w części {{ui:workspace.appearance}}, nawet do 5 milionów. Na szybkim komputerze otwór w siatce z 600 000 trójkątów zajmuje kilka sekund; przy 2 milionach może to być 20 sekund lub więcej i kilka GB pamięci. Jeśli to za dużo dla twojego komputera, najpierw zmniejsz siatkę narzędziem {{ui:editor.tool.simplify}}.
 
+Często w ogóle nie trzeba grupować: otwór pozostawiony bez grupowania jest przy eksporcie wycinany z każdej bryły osobno. Tak jest szybciej, a wielokolorowy model, na przykład litofania, zachowuje warstwy kolorów, które grupowanie połączyłoby w jedną bryłę. Jeśli eksport nadal trwa długo, a bryły tylko się stykają, zaznacz {{ui:export.keepOverlaps}} w oknie eksportu.
+
 Więcej: [Upraszczanie zaimportowanej siatki](chapter:files-and-saving#upraszczanie-zaimportowanej-siatki)
 
 ### Dlaczego cięcie się nie udaje albo dlaczego moja siatka „nie jest szczelna”?

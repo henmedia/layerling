@@ -2763,6 +2763,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.deletedOne": "Eliminata 1 forma",
   "status.deletedMany": "Eliminate {count} forme",
   "status.cutTooComplex": "Questa geometria è troppo complessa da tagliare: {triangles} triangoli, limite {limit}. Semplifica prima la mesh riducendo i triangoli oppure aumenta il limite nelle impostazioni dell'area di lavoro.",
+  "status.holeMayStayLoose": "Oppure lascia il foro non raggruppato: l'esportazione lo sottrae da ogni corpo che interseca.",
   "status.raiseTriangleLimit": "Alza il limite a {limit}",
   "status.triangleLimitRaised": "Ora le mesh importate vengono tagliate fino a {limit} triangoli. Ripeti l'ultimo passaggio; una mesh grande può richiedere un po' di tempo.",
   "status.groupNotMerged": "Raggruppato, ma non unito in un unico solido: le parti insieme hanno {triangles} triangoli, oltre il limite di {limit}. L'esportazione mantiene le parti sovrapposte, che i programmi di slicing segnalano come errori (spigoli non-manifold). Aumenta il limite nelle impostazioni dell'area di lavoro oppure semplifica la mesh, quindi raggruppa di nuovo.",

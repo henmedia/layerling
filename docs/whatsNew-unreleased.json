@@ -196,9 +196,9 @@
       "da": "Store meshes: hæv grænsen med ét klik"
     },
     "body": {
-      "en": "If an imported mesh has too many triangles to cut a hole in it, the message now has a button that raises the limit and groups again right away. Before, you had to look for the setting yourself.\n\nHow long that takes and what your computer needs for it is in the FAQ.",
-      "de": "Hat ein importiertes Netz zu viele Dreiecke, um ein Loch hineinzuschneiden, hat die Meldung jetzt einen Knopf, der die Grenze anhebt und gleich noch einmal gruppiert. Vorher musstest du die Einstellung selbst suchen.\n\nWie lange das dauert und was dein Rechner dafür braucht, steht in den Häufigen Fragen.",
-      "da": "Har et importeret mesh for mange trekanter til at skære et hul i det, har beskeden nu en knap, der hæver grænsen og straks grupperer igen. Før skulle du selv finde indstillingen.\n\nHvor lang tid det tager, og hvad din computer skal bruge, står i de ofte stillede spørgsmål."
+      "en": "If an imported mesh has too many triangles to cut a hole in it, the message now has a button that raises the limit and groups again right away. Before, you had to look for the setting yourself.\n\nOften you need not group at all: leave the hole ungrouped, and the export cuts it out of each body on its own. That is quicker, and a lithophane keeps its colour layers.\n\nHow long a cut takes and what your computer needs for it is in the FAQ.",
+      "de": "Hat ein importiertes Netz zu viele Dreiecke, um ein Loch hineinzuschneiden, hat die Meldung jetzt einen Knopf, der die Grenze anhebt und gleich noch einmal gruppiert. Vorher musstest du die Einstellung selbst suchen.\n\nOft musst du gar nicht gruppieren: Lass die Aussparung ungruppiert, dann schneidet der Export sie aus jedem Körper einzeln heraus. Das geht schneller, und eine Lithophanie behält ihre Farbschichten.\n\nWie lange ein Schnitt dauert und was dein Rechner dafür braucht, steht in den Häufigen Fragen.",
+      "da": "Har et importeret mesh for mange trekanter til at skære et hul i det, har beskeden nu en knap, der hæver grænsen og straks grupperer igen. Før skulle du selv finde indstillingen.\n\nOfte behøver du slet ikke at gruppere: lad hullet være ugrupperet, så skærer eksporten det ud af hvert legeme for sig. Det går hurtigere, og en litofani beholder sine farvelag.\n\nHvor lang tid et snit tager, og hvad din computer skal bruge, står i de ofte stillede spørgsmål."
     },
     "guide": {
       "section": "faqCutLimit"

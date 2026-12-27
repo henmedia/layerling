@@ -470,7 +470,7 @@ import { COLOR_SPLIT_DEPTH_MAX } from "@/lib/colorSplit";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenWall, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { HOLLOW_GRID_PLAIN_ONLY, HollowGridRefusal, notOnGrid } from "@/lib/hollowGridLimits";
 import { exactBehindMesh, hollowAskOf, hollowedAsMesh, KernelRefusals, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
-import { raisedTriangleLimit } from "@/lib/triangleLimitNotice";
+import { raisedTriangleLimit, withLooseHoleHint } from "@/lib/triangleLimitNotice";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
 import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker, wholeOnThePage } from "@/lib/geometryWorker";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
@@ -19286,6 +19286,8 @@ export function LayerlingEditor({
     if (stopped.at === undefined && notice === stopped.message) stopped.at = noticeAt;
     else if (stopped.at !== noticeAt || notice !== stopped.message) groupAtLimitRef.current = null;
   }, [notice, noticeAt]);
+  // What Group is working on: pressed again meanwhile, the same parts are not worked out a second time (Discussion #3090).
+  const groupUnderWayRef = useRef<{ what: string; signal: AbortSignal | undefined } | null>(null);
   const groupSelected = useCallback(async () => {
     const { selectedIds, selectedShapes } = liveSelection();
     // A locked part says why it stays out of a group, and the way round it, in place of the bare "Object locked".
@@ -19309,13 +19311,22 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
+    // With the signal: a grouping called off never answers, and the design opened again may be grouped as before.
+    const underWay = {
+      what: JSON.stringify([sourceProjectId, sourceHistoryJump, sourceFingerprint, workspaceSettingsRef.current.booleanTriangleLimit, selectedIds]),
+      signal: geometryAbortRef.current?.signal,
+    };
+    if (groupUnderWayRef.current?.what === underWay.what && groupUnderWayRef.current.signal === underWay.signal) return;
+    groupUnderWayRef.current = underWay;
     let result: Awaited<ReturnType<typeof buildGroupedShapeOffThread>>;
     try {
       result = await buildGroupedShapeOffThread(selectedShapes, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
     } catch (error) {
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
-      setNotice(localizedThrownError(error));
+      setNotice(withLooseHoleHint(localizedThrownError(error), selectedShapes.some((shape) => shape.hole)));
       return;
+    } finally {
+      if (groupUnderWayRef.current === underWay) groupUnderWayRef.current = null;
     }
     if (droppedUnderHistory(sourceProjectId)) return;
     if (geometryAbortRef.current?.signal.aborted) return;
@@ -19335,7 +19346,7 @@ export function LayerlingEditor({
         commitShapes(shapesRef.current.filter((shape) => !selected.has(shape.id)), null, t("status.groupedHoleConsumed"));
         return;
       }
-      const message = localizedError(result.failureNotice);
+      const message = withLooseHoleHint(localizedError(result.failureNotice), result.hasHole || selectedShapes.some((shape) => shape.hole));
       // Stopped at the triangle limit: the message stays, and its button raises the limit and groups again (Discussion #3090).
       const raisable = raisedTriangleLimit(message, workspaceSettingsRef.current.booleanTriangleLimit) !== null;
       groupAtLimitRef.current = raisable ? { message, ids: selectedIds } : null;

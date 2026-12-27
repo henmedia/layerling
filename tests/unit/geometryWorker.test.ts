@@ -254,6 +254,84 @@ describe("geometry worker on the page's side", () => {
     expect(page.calls).toBe(0);
   });
 
+  it("hands what waited behind a stuck task to a new worker, not to the page (Discussion #3090)", async () => {
+    vi.useFakeTimers();
+    const { buildGroupedShapeOffThread, GEOMETRY_WORKER_TIMEOUT_MS } = await load();
+    const first = buildGroupedShapeOffThread(solidAndHole, 1000);
+    FakeWorker.instances[0].hello();
+    await vi.advanceTimersByTimeAsync(10_000);
+    const second = buildGroupedShapeOffThread(solidAndHole, 1000);
+    await vi.advanceTimersByTimeAsync(GEOMETRY_WORKER_TIMEOUT_MS - 10_000);
+    expect((await first).failureNotice).toMatch(/too long/);
+    expect(FakeWorker.instances[0].terminated).toBe(true);
+    const next = FakeWorker.instances[1];
+    next.hello();
+    // The time it waited does not count against it.
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(next.posted.map(({ task }) => task)).toEqual(["group"]);
+    next.answer(next.posted[0].requestId, { group: { id: "second" } });
+    expect((await second).group?.id).toBe("second");
+    expect(page.calls).toBe(0);
+  });
+
+  it("gives what waited its full time, however slowly the new worker starts", async () => {
+    vi.useFakeTimers();
+    const { buildGroupedShapeOffThread, GEOMETRY_WORKER_TIMEOUT_MS } = await load();
+    const first = buildGroupedShapeOffThread(solidAndHole, 1000);
+    FakeWorker.instances[0].hello();
+    await vi.advanceTimersByTimeAsync(50);
+    const second = buildGroupedShapeOffThread(solidAndHole, 1000);
+    await vi.advanceTimersByTimeAsync(GEOMETRY_WORKER_TIMEOUT_MS - 50);
+    expect((await first).group).toBeNull();
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(FakeWorker.instances).toHaveLength(2);
+    const next = FakeWorker.instances[1];
+    next.hello();
+    await vi.advanceTimersByTimeAsync(GEOMETRY_WORKER_TIMEOUT_MS - 1_000);
+    next.answer(next.posted[0].requestId, { group: { id: "second" } });
+    expect((await second).group?.id).toBe("second");
+  });
+
+  it("starts one new worker only when a called-off task and a lost kernel both ask for it", async () => {
+    const { buildGroupedShapeOffThread, callOffGeometryTask, meshHollowPositionsOffThread } = await load();
+    const controller = new AbortController();
+    const first = buildGroupedShapeOffThread(solidAndHole, 1000);
+    void meshHollowPositionsOffThread({ id: "box", kind: "box" } as unknown as WorkplaneShape, 2, [], {}, controller.signal);
+    const third = buildGroupedShapeOffThread(solidAndHole, 1000);
+    const worker = FakeWorker.instances[0];
+    worker.hello();
+    await flush();
+    callOffGeometryTask(controller);
+    worker.onmessage?.({ data: { requestId: worker.posted[0].requestId, ok: true, payload: { group: { id: "first" } }, buffers: [], kernelLost: true } });
+    expect((await first).group?.id).toBe("first");
+    await flush();
+    expect(FakeWorker.instances).toHaveLength(2);
+    const next = FakeWorker.instances[1];
+    next.hello();
+    await flush();
+    expect(next.posted).toHaveLength(1);
+    next.answer(next.posted[0].requestId, { group: { id: "third" } });
+    expect((await third).group?.id).toBe("third");
+    expect(page.calls).toBe(0);
+  });
+
+  it("hands what waited to a new worker when the kernel of the old one is lost", async () => {
+    const { buildGroupedShapeOffThread } = await load();
+    const first = buildGroupedShapeOffThread(solidAndHole, 1000);
+    const second = buildGroupedShapeOffThread(solidAndHole, 1000);
+    const worker = FakeWorker.instances[0];
+    worker.hello();
+    await flush();
+    worker.onmessage?.({ data: { requestId: worker.posted[0].requestId, ok: false, name: "RuntimeError", message: "memory access out of bounds", kernelLost: true } });
+    await expect(first).rejects.toThrow();
+    const next = FakeWorker.instances[1];
+    next.hello();
+    await flush();
+    next.answer(next.posted[0].requestId, { group: { id: "second" } });
+    expect((await second).group?.id).toBe("second");
+    expect(page.calls).toBe(0);
+  });
+
   it("stops a STEP import the kernel is stuck on and says the file may be damaged (#286)", async () => {
     vi.useFakeTimers();
     const { importedShapesFromStepOffThread, GEOMETRY_WORKER_TIMEOUT_MS } = await load();

@@ -2758,6 +2758,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.deletedMany.many": "Usunięto {count} obiektów",
   "status.deletedMany.few": "Usunięto {count} obiekty",
   "status.cutTooComplex": "Ta geometria jest zbyt złożona do wycięcia: trójkąty: {triangles}, limit to {limit}. Najpierw zredukuj (uprość) siatkę albo podnieś limit w ustawieniach obszaru roboczego.",
+  "status.holeMayStayLoose": "Albo zostaw otwór niezgrupowany: eksport wytnie go z każdej bryły, do której sięga.",
   "status.raiseTriangleLimit": "Podnieś limit do {limit}",
   "status.triangleLimitRaised": "Zaimportowane siatki są teraz cięte do limitu trójkątów: {limit}. Powtórz ostatni krok; duża siatka może chwilę potrwać.",
   "status.groupNotMerged": "Zgrupowano, ale nie scalono w jedną bryłę: części mają razem {triangles} trójkątów, więcej niż limit {limit}. Eksport zostawia je nachodzące na siebie, co slicery zgłaszają jako błędy (krawędzie nie-manifold). Podnieś limit w ustawieniach obszaru roboczego albo uprość siatkę, a potem zgrupuj ponownie.",

@@ -284,6 +284,8 @@ Lisätietoja: [Tuodun verkon yksinkertaistaminen](chapter:files-and-saving#simpl
 
 Ei. 250 000 kolmiota on vain oletusarvo tuotujen verkkojen leikkaamiselle, jotta hitaammat tietokoneet eivät jumiudu. Tallenna suunnitelmasi ja napsauta sitten viestissä painiketta, joka nostaa rajan; ryhmittelyn jälkeen se ryhmittelee heti uudelleen. Voit myös säätää kohtaa {{ui:workspace.booleanTriangleLimit}} itse asetuksissa kohdassa {{ui:workspace.appearance}}, enintään 5 miljoonaan. Nopealla tietokoneella reikä 600 000 kolmion verkkoon vie muutaman sekunnin; 2 miljoonalla se voi viedä 20 sekuntia tai enemmän ja useita gigatavuja muistia. Jos se on tietokoneellesi liikaa, kevennä verkkoa ensin toiminnolla {{ui:editor.tool.simplify}}.
 
+Usein ryhmittelyä ei tarvita lainkaan: ryhmittämättä jätetty reikä leikataan viennissä jokaisesta kappaleesta erikseen. Se on nopeampaa, ja monivärinen malli, kuten litofania, säilyttää värikerroksensa, jotka ryhmittely yhdistäisi yhdeksi kappaleeksi. Jos vienti kestää silti kauan ja kappaleet vain koskettavat toisiaan, valitse vienti-ikkunassa {{ui:export.keepOverlaps}}.
+
 Lisätietoja: [Tuodun verkon yksinkertaistaminen](chapter:files-and-saving#simplifying-an-imported-mesh)
 
 ### Miksi leikkaus epäonnistuu tai verkko on ”ei vesitiivis”?

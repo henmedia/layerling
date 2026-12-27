@@ -284,6 +284,8 @@ Bővebben: [Importált háló egyszerűsítése](chapter:files-and-saving#import
 
 Nem. A 250 000 háromszög csak az importált hálók vágásának alapértéke, hogy a lassabb számítógépek ne fagyjanak le. Mentsd el a tervet, majd kattints az üzenetben arra a gombra, amely megemeli a határt; csoportosítás után rögtön újra csoportosít. A(z) {{ui:workspace.booleanTriangleLimit}} értékét magad is beállíthatod a beállításokban, a(z) {{ui:workspace.appearance}} részben, akár 5 millióig. Gyors számítógépen egy lyuk egy 600 000 háromszögből álló hálóba néhány másodperc; 2 milliónál ez 20 másodperc vagy több is lehet, és több GB memória. Ha ez sok a számítógépednek, előbb csökkentsd a hálót ezzel: {{ui:editor.tool.simplify}}.
 
+Gyakran egyáltalán nem kell csoportosítani: a csoportosítatlanul hagyott lyukat az exportálás minden testből külön vágja ki. Ez gyorsabb, és egy többszínű modell, például egy litofánia megtartja a színrétegeit, amelyeket a csoportosítás egyetlen testté egyesítene. Ha az exportálás így is sokáig tart, és a testek csak érintkeznek, jelöld be az exportálási ablakban ezt: {{ui:export.keepOverlaps}}.
+
 Bővebben: [Importált háló egyszerűsítése](chapter:files-and-saving#importalt-halo-egyszerusitese)
 
 ### Miért nem sikerül egy vágás, vagy miért „nem zárt” a hálóm?

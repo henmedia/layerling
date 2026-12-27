@@ -284,6 +284,8 @@ More: [Simplifying an imported mesh](chapter:files-and-saving#simplifying-an-imp
 
 No. The 250,000 triangles are only the default for cutting imported meshes, so that slower computers do not freeze. Save your design, then click the button in the message that raises the limit; after grouping, it groups again right away. You can also set {{ui:workspace.booleanTriangleLimit}} yourself, in the settings under {{ui:workspace.appearance}}, to as much as 5 million. On a fast computer, a hole in a mesh of 600,000 triangles takes a few seconds; with 2 million it can be 20 seconds or more and several GB of memory. If that is too much for your computer, reduce the mesh with {{ui:editor.tool.simplify}} first.
 
+Often you do not need to group at all: a hole you leave ungrouped is cut out of each body on its own when you export. That is quicker, and a multicolour model such as a lithophane keeps its colour layers, which grouping would join into one body. If the export still takes long and the bodies only touch each other, tick {{ui:export.keepOverlaps}} in the export window.
+
 More: [Simplifying an imported mesh](chapter:files-and-saving#simplifying-an-imported-mesh)
 
 ### Why does a cut fail, or why is my mesh "not watertight"?

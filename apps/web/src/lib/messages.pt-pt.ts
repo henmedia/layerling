@@ -2681,6 +2681,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "status.deletedOne": "1 forma eliminada",
   "status.deletedMany": "{count} formas eliminadas",
   "status.cutTooComplex": "Esta geometria é demasiado complexa para cortar: {triangles} triângulos, com um limite de {limit}. Simplifica primeiro a malha ou aumenta o limite nas definições da área de trabalho.",
+  "status.holeMayStayLoose": "Ou deixa o furo sem agrupar: a exportação subtrai-o de cada corpo que atinge.",
   "status.raiseTriangleLimit": "Aumentar o limite para {limit}",
   "status.triangleLimitRaised": "As malhas importadas são agora cortadas até {limit} triângulos. Repete o último passo; uma malha grande pode demorar um pouco.",
   "status.groupNotMerged": "As peças foram agrupadas, mas não fundidas num único sólido: no total, têm {triangles} triângulos, acima do limite de {limit}. A exportação mantém as peças sobrepostas, o que os programas de preparação da impressão assinalam como erros (arestas não manifold). Aumenta o limite nas definições da área de trabalho ou simplifica a malha e volta a agrupar.",

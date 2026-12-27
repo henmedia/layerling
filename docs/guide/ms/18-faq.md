@@ -284,6 +284,8 @@ Lagi: [Meringkaskan mesh yang diimport](chapter:files-and-saving#simplifying-an-
 
 Tidak. 250,000 segi tiga hanyalah tetapan lalai untuk memotong mesh yang diimport, supaya komputer yang lebih perlahan tidak terhenti. Simpan reka bentuk anda, kemudian klik butang dalam mesej yang menaikkan had; selepas pengumpulan, ia terus mengumpulkan semula. Anda juga boleh menetapkan {{ui:workspace.booleanTriangleLimit}} sendiri, dalam tetapan di bawah {{ui:workspace.appearance}}, sehingga 5 juta. Pada komputer yang pantas, lubang dalam mesh 600,000 segi tiga mengambil beberapa saat; dengan 2 juta, ia boleh mengambil 20 saat atau lebih dan beberapa GB memori. Jika itu terlalu berat untuk komputer anda, kurangkan mesh dahulu dengan {{ui:editor.tool.simplify}}.
 
+Selalunya anda tidak perlu membuat kumpulan langsung: lubang yang dibiarkan tidak dikumpulkan akan ditolak daripada setiap jasad secara berasingan apabila anda mengeksport. Cara ini lebih pantas, dan model berbilang warna seperti litofan mengekalkan lapisan warnanya, yang akan digabungkan menjadi satu jasad jika dikumpulkan. Jika eksport masih mengambil masa lama dan jasad-jasad itu hanya bersentuhan, tandakan {{ui:export.keepOverlaps}} dalam tetingkap eksport.
+
 Lagi: [Meringkaskan mesh yang diimport](chapter:files-and-saving#simplifying-an-imported-mesh)
 
 ### Mengapa pemotongan gagal, atau mengapa mesh saya "tidak kedap air"?

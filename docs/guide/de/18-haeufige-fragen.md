@@ -284,6 +284,8 @@ Mehr dazu: [Ein importiertes Netz vereinfachen](chapter:dateien-und-speichern#ei
 
 Nein. Die 250.000 Dreiecke sind nur die Voreinstellung für das Schneiden importierter Netze, damit langsamere Rechner nicht stehen bleiben. Speichere deinen Entwurf und klicke dann in der Meldung auf den Knopf, der die Grenze anhebt; nach dem Gruppieren gruppiert er gleich noch einmal. Du kannst {{ui:workspace.booleanTriangleLimit}} auch selbst einstellen, in den Einstellungen unter {{ui:workspace.appearance}}, bis 5 Millionen. Auf einem schnellen Rechner dauert ein Loch in einem Netz mit 600.000 Dreiecken ein paar Sekunden; bei 2 Millionen können es 20 Sekunden oder mehr und mehrere GB Arbeitsspeicher sein. Ist das für deinen Rechner zu viel, verkleinere das Netz zuerst mit {{ui:editor.tool.simplify}}.
 
+Oft musst du gar nicht gruppieren: Eine Aussparung, die du ungruppiert lässt, schneidet der Export aus jedem Körper einzeln heraus. Das geht schneller, und ein mehrfarbiges Modell wie eine Lithophanie behält seine Farbschichten, die das Gruppieren zu einem Körper verbinden würde. Dauert der Export trotzdem lange und berühren sich die Körper nur, setze im Exportfenster das Häkchen bei {{ui:export.keepOverlaps}}.
+
 Mehr dazu: [Ein importiertes Netz vereinfachen](chapter:dateien-und-speichern#ein-importiertes-netz-vereinfachen)
 
 ### Warum klappt ein Schnitt nicht, oder warum ist mein Netz „nicht dicht“?

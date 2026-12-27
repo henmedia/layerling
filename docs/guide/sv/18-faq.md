@@ -284,6 +284,8 @@ Mer: [Förenkla en importerad mesh](chapter:files-and-saving#foerenkla-en-import
 
 Nej. De 250 000 trianglarna är bara standardvärdet för att skära i importerade nät, så att långsammare datorer inte hänger sig. Spara din design och klicka sedan på knappen i meddelandet som höjer gränsen; efter en gruppering grupperar den genast igen. Du kan också ställa in {{ui:workspace.booleanTriangleLimit}} själv, i inställningarna under {{ui:workspace.appearance}}, upp till 5 miljoner. På en snabb dator tar ett hål i ett nät med 600 000 trianglar några sekunder; med 2 miljoner kan det bli 20 sekunder eller mer och flera GB minne. Är det för mycket för din dator, minska först nätet med {{ui:editor.tool.simplify}}.
 
+Ofta behöver du inte gruppera alls: ett hål som du lämnar ogrupperat skärs ut ur varje kropp för sig när du exporterar. Det går snabbare, och en flerfärgad modell som en litofani behåller sina färglager, som en gruppering skulle slå ihop till en enda kropp. Tar exporten ändå lång tid och kropparna bara rör vid varandra, kryssa i {{ui:export.keepOverlaps}} i exportfönstret.
+
 Mer: [Förenkla en importerad mesh](chapter:files-and-saving#foerenkla-en-importerad-mesh)
 
 ### Varför misslyckas en skärning, eller varför är mitt nät ”inte vattentätt”?

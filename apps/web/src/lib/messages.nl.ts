@@ -2693,6 +2693,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.deletedOne": "1 vorm verwijderd",
   "status.deletedMany": "{count} vormen verwijderd",
   "status.cutTooComplex": "Deze geometrie is te complex om te snijden: {triangles} driehoeken, de limiet is {limit}. Vereenvoudig de mesh eerst, of verhoog de limiet in de werkruimte-instellingen.",
+  "status.holeMayStayLoose": "Of laat het gat ongegroepeerd: de export haalt het uit elk lichaam dat het raakt.",
   "status.raiseTriangleLimit": "Limiet verhogen naar {limit}",
   "status.triangleLimitRaised": "Geïmporteerde meshes worden nu tot {limit} driehoeken gesneden. Herhaal de laatste stap; een grote mesh kan even duren.",
   "status.groupNotMerged": "Gegroepeerd, maar niet samengevoegd tot één lichaam: de delen hebben samen {triangles} driehoeken, meer dan de limiet van {limit}. Een export houdt ze overlappend, wat slicers als fouten melden (niet-manifold randen). Verhoog de limiet in de werkruimte-instellingen of vereenvoudig de mesh, en groepeer dan opnieuw.",

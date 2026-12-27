@@ -2683,6 +2683,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "status.deletedOne": "1 forme supprimée",
   "status.deletedMany": "{count} formes supprimées",
   "status.cutTooComplex": "Cette géométrie est trop complexe à découper : {triangles} triangles, la limite est {limit}. Décimez (simplifiez) d'abord le maillage ou augmentez la limite dans les paramètres de l'espace de travail.",
+  "status.holeMayStayLoose": "Ou laissez le trou non groupé : l'exportation le retire de chaque corps qu'il atteint.",
   "status.raiseTriangleLimit": "Relever la limite à {limit}",
   "status.triangleLimitRaised": "Les maillages importés sont maintenant découpés jusqu'à {limit} triangles. Répétez la dernière étape ; un grand maillage peut prendre un moment.",
   "status.groupNotMerged": "Groupé, mais pas fusionné en un seul solide : ensemble, les pièces ont {triangles} triangles, plus que la limite de {limit}. Un export les garde superposées, ce que les trancheurs signalent comme des erreurs (arêtes non-manifold). Augmentez la limite dans les paramètres de l'espace de travail ou simplifiez le maillage, puis groupez à nouveau.",

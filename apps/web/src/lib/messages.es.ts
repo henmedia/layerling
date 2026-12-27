@@ -2774,6 +2774,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "status.deletedOne": "1 forma eliminada",
   "status.deletedMany": "{count} formas eliminadas",
   "status.cutTooComplex": "Esta geometría es demasiado compleja para el corte: {triangles} triángulos, y el límite es {limit}. Simplifica (diezma) la malla primero o sube el límite en los ajustes del espacio de trabajo.",
+  "status.holeMayStayLoose": "O deja el orificio sin agrupar: la exportación lo resta de todos los cuerpos a los que llega.",
   "status.raiseTriangleLimit": "Subir el límite a {limit}",
   "status.triangleLimitRaised": "Ahora las mallas importadas se cortan hasta {limit} triángulos. Repite el último paso; una malla grande puede tardar un rato.",
   "status.groupNotMerged": "Agrupado, pero no fusionado en un solo sólido: juntas, las piezas tienen {triangles} triángulos, más que el límite de {limit}. Al exportar quedan solapadas, y los laminadores lo señalan como error (aristas non-manifold). Sube el límite en los ajustes del espacio de trabajo o simplifica la malla y vuelve a agrupar.",
