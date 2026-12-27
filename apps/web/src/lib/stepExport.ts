@@ -1961,7 +1961,7 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
         const onPlainUnsound = () => {
           for (const hole of overlapping) poisonedHoles.add(hole);
         };
-        if (budget.stretching && !overlapping.some((hole) => hole.madeFrom) && !cutIsMeasured(part.solid, originals)) budget.stretching.unmeasured = true;
+        if (budget.stretching && !overlapping.some((hole) => hole.madeFrom) && !cutIsMeasured(part.solid, originals) && ![part.solid, ...originals].some(volumeTakesLong)) budget.stretching.unmeasured = true;
         const oneByOne = budget.stretching?.oneByOne && !overlapping.some((hole) => hole.madeFrom) ? checkedCut(brep, getSpareBody(), getSpares()) : null;
         const cut = oneByOne ? oneByOne : overlapping.some((hole) => hole.madeFrom)
           ? cutWithMeshHoles(brep, part.solid, overlapping, originals, getSpares, skipped, getSpareBody, onPlainUnsound)
