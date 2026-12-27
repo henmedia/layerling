@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import manifoldModule from "manifold-3d";
 import * as THREE from "three";
-import { resizeAnchorPointForFrame, resizeSelectionFromHandle, resizeShapeAlongFrameNormal, resizeShapeFromFrameHandle, resizeSignsForHandle, selectionWorldYBounds, type TransformDragState } from "@/components/workplane/viewportResize";
+import { resizeAnchorPointForFrame, resizeKeepingProportionsFromHeight, resizeSelectionFromHandle, resizeShapeAlongFrameNormal, resizeShapeFromFrameHandle, resizeSignsForHandle, selectionWorldYBounds, type TransformDragState } from "@/components/workplane/viewportResize";
 import { selectionFrameForShapes } from "@/components/workplane/viewportShapeObjects";
 import { shapeCenter } from "@/components/workplane/ViewportOverlays";
 import { BRICK_PITCH_LIMITS, BRICK_TYPES, brickEntrySettings, brickFitTestScale, brickMeasures, brickNaturalSize, brickSettings, brickWarnings } from "@/lib/brick";
@@ -121,6 +121,12 @@ describe("a building brick of a free size", () => {
     sameStuds(high, shape);
     expect(high.height).toBeCloseTo(90, 2);
     expect(high.elevation ?? 0).toBeCloseTo(0, 3);
+    // With Keep proportions the height arrow takes another way, and scales it once as well.
+    const [{ patch }] = resizeKeepingProportionsFromHeight(dragState([shape], "right").transform.items, frame, 90, false, 1000, 1000)!;
+    const kept = canonicalizeShape({ ...shape, ...patch } as WorkplaneShape);
+    sameStuds(kept, shape);
+    expect(kept.height).toBeCloseTo(90, 2);
+    expect(kept.elevation ?? 0).toBeCloseTo(0, 3);
   });
 
   it("stays on the plate when it lies on its side or is pulled with another body", () => {
