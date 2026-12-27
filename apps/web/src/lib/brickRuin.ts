@@ -172,7 +172,7 @@ export function ruinedBricks(runtime: ManifoldToplevel, body: ArrayLike<number>,
     }
   };
   settle();
-  if (!breaks) return gone.size === bricks.length ? { ...none(null), gone: [...gone] } : { gone: [...gone], cuts: [], body: null, problem: null };
+  if (!breaks || !walls.length) return { gone: [...gone], cuts: [], body: null, problem: null };
 
   const made: { delete: () => void }[] = [];
   const keep = <T extends { delete: () => void }>(item: T) => {
@@ -222,7 +222,8 @@ export function ruinedBricks(runtime: ManifoldToplevel, body: ArrayLike<number>,
     for (let round = 0; round < 12; round += 1) {
       settle();
       cuts = cutsOf();
-      left = cuts.length ? keep(whole.subtract(keep(runtime.Manifold.union(cuts.map(solid))))) : whole;
+      if (!cuts.length) break;
+      left = keep(whole.subtract(keep(runtime.Manifold.union(cuts.map(solid)))));
       // What hangs loose of the part on the ground falls, and the bricks on it.
       const pieces = left.decompose().map(keep);
       const standing = pieces.filter((piece) => piece.boundingBox().min[1] < ground + 1e-3);
