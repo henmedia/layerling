@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import * as THREE from "three";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { measuredShapeExtent, quaternionForShape } from "@/components/workplane/ViewportOverlays";
 import { arrayOverallSize } from "@/lib/arrayOverallSize";
 import { clearUnplacedMeshCache, framingMeshForShape, shapePlacementOf, visitFramingShapeVertices } from "@/lib/editorMeshCore";
@@ -40,7 +40,7 @@ describe("audit gp38-09, second look: the faster paths give what the slower ones
     const random = mulberry32(38_09);
     const pick = <Value,>(values: readonly Value[]) => values[Math.floor(random() * values.length)];
     const kinds = ["box", "cylinder", "ellipse", "polygon", "cone", "tube", "ring", "corrugatedSheet", "profileBar", "shapedCylinder"] as const;
-    for (let i = 0; i < 400; i += 1) {
+    for (let i = 0; i < 800; i += 1) {
       const shape = canonicalizeShape(body({
         kind: kinds[i % kinds.length],
         width: 3 + random() * 150, depth: 3 + random() * 150, height: 1 + random() * 80, x: random() * 90, z: random() * 90, elevation: random() * 30,
@@ -48,7 +48,7 @@ describe("audit gp38-09, second look: the faster paths give what the slower ones
         sides: pick([undefined, 3, 4, 5, 7, 12, 64]), hole: random() < 0.3, polygonFlat: random() < 0.5, cornerFillet: pick([undefined, 0, 1.5]), radius: pick([undefined, 0, 1]), bevel: pick([undefined, 1, 4]),
         topRadius: pick([undefined, 0, 4]), baseRadius: pick([undefined, 9]), cylinderAngle: pick([undefined, undefined, 200]), drillPointAngle: pick([undefined, undefined, 118]), cornerRelief: pick([undefined, undefined, 2]),
         flareTop: pick([undefined, undefined, 2]), boxFrame: pick([undefined, undefined, true]), extrudeTwist: pick([undefined, undefined, undefined, 40]), taperTopScale: pick([undefined, undefined, undefined, 0.5]),
-        corrugatedType: pick(["wave", "trapezoid", "rib", "seam"]), profileBarType: pick(["i", "t", "u", "z", "l", "omega", "slotted"]), shapedSide: pick([undefined, 30]), shapedTop: pick([undefined, 0, 3]), shapedWall: pick([undefined, 2]),
+        corrugatedType: pick(["wave", "trapezoid", "rib", "seam"]), profileBarType: pick(["i", "t", "u", "z", "l", "omega", "slotted", "insert"]), profileBarDouble: random() < 0.3, profileBarClearance: pick([undefined, 0, 0.4]), shapedSide: pick([undefined, 30]), shapedTop: pick([undefined, 0, 3]), shapedWall: pick([undefined, 2]),
       } as Partial<WorkplaneShape>));
       const reach = (each: (visit: (x: number, y: number, z: number) => void) => void) => {
         const box = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
@@ -60,6 +60,21 @@ describe("audit gp38-09, second look: the faster paths give what the slower ones
       if (!taken) continue;
       const mesh = reach((visit) => framingMeshForShape(shape).vertices.forEach(([x, y, z]) => visit(x, y, z)));
       direct.forEach((value, side) => expect(Math.abs(value - mesh[side]), `${shape.kind} #${i} side ${side}`).toBeLessThan(1e-9));
+    }
+  });
+
+  it("builds a body that is turned step by step once", () => {
+    const gear = canonicalizeShape(body({ kind: "gear" }));
+    const parts: unknown[] = [];
+    const spy = vi.spyOn(THREE.BufferGeometry.prototype, "dispose").mockImplementation(function (this: THREE.BufferGeometry) { parts.push(this); });
+    try {
+      visitFramingShapeVertices({ ...gear, rotation: 1 }, () => undefined);
+      const built = parts.length;
+      expect(built).toBeGreaterThan(0);
+      for (let rotation = 2; rotation < 6; rotation += 1) visitFramingShapeVertices({ ...gear, rotation }, () => undefined);
+      expect(parts.length).toBe(built);
+    } finally {
+      spy.mockRestore();
     }
   });
 

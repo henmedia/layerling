@@ -1380,9 +1380,9 @@ export function framingMeshForShape(shape: WorkplaneShape): MeshData {
 }
 
 /**
- * Visits the world-space vertices of a single undeformed shape directly from its exact vertex formula or BufferGeometry,
- * skipping non-indexed face array allocation and unplacedMeshCache churn during interactive measurement/resize drags.
- * Returns false when the shape needs the full framingMeshForShape pipeline (deforms, groups, imports, vases, cutter pads).
+ * Visits the world-space corners of a single undeformed shape without putting a mesh of it in place: the plain kinds, whose
+ * mesh is quicker written down than built, by their outer corners (held to the mesh by a test), any other by its kept mesh.
+ * Returns false when the shape needs the full framingMeshForShape pipeline (deforms, groups, imports, cutter pads).
  */
 export function visitFramingShapeVertices(shape: WorkplaneShape, visit: (x: number, y: number, z: number) => void): boolean {
   if (
@@ -1578,68 +1578,13 @@ export function visitFramingShapeVertices(shape: WorkplaneShape, visit: (x: numb
     }
   }
 
-  // If the unplaced mesh is already cached, iterate its vertices directly without cloning faces or rebuilding geometry.
-  const cached = cachedUnplacedMesh(shape);
-  if (cached) {
-    const verts = cached.vertices;
-    for (let i = 0; i < verts.length; i += 1) {
-      const v = verts[i];
-      emitLocal(v[0], v[1], v[2]);
-    }
-    return true;
+  // Any other body by its kept or built mesh, as meshForShape takes it: a body turned step by step is built once.
+  const { vertices } = measuringForView() ? drawnWithManifold(() => bodyKey(shape), () => unplacedMesh(shape)) : madeWhole(() => unplacedMesh(shape));
+  for (let i = 0; i < vertices.length; i += 1) {
+    const vertex = vertices[i];
+    emitLocal(vertex[0], vertex[1], vertex[2]);
   }
-
-  const geometry = measuringForView()
-    ? drawnWithManifold(() => bodyKey(shape), () => rawGeometryForShape(shape))
-    : madeWhole(() => rawGeometryForShape(shape));
-  if (!geometry) return false;
-  try {
-    const position = geometry.getAttribute("position");
-    if (!position || position.count === 0) return true;
-    const index = geometry.index;
-    const keepsHeight = Boolean(geometry.userData.keepsItsHeight);
-    const isFloat32 = position.array instanceof Float32Array;
-    if (index) {
-      const seen = new Uint8Array(position.count);
-      const idx = index.array;
-      let minY = Number.POSITIVE_INFINITY;
-      for (let i = 0; i < idx.length; i += 1) {
-        const v = idx[i];
-        if (seen[v]) continue;
-        seen[v] = 1;
-        const y = position.getY(v);
-        minY = Math.min(minY, y);
-      }
-      const shiftY = !keepsHeight && Number.isFinite(minY) && Math.abs(minY) > 0.000001 ? -minY : 0;
-      for (let v = 0; v < position.count; v += 1) {
-        if (!seen[v]) continue;
-        const y = position.getY(v);
-        emitLocal(
-          position.getX(v),
-          shiftY === 0 ? y : isFloat32 ? Math.fround(y + shiftY) : y + shiftY,
-          position.getZ(v),
-        );
-      }
-    } else {
-      let minY = Number.POSITIVE_INFINITY;
-      for (let i = 0; i < position.count; i += 1) {
-        const y = position.getY(i);
-        minY = Math.min(minY, y);
-      }
-      const shiftY = !keepsHeight && Number.isFinite(minY) && Math.abs(minY) > 0.000001 ? -minY : 0;
-      for (let i = 0; i < position.count; i += 1) {
-        const y = position.getY(i);
-        emitLocal(
-          position.getX(i),
-          shiftY === 0 ? y : isFloat32 ? Math.fround(y + shiftY) : y + shiftY,
-          position.getZ(i),
-        );
-      }
-    }
-    return true;
-  } finally {
-    geometry.dispose();
-  }
+  return true;
 }
 
 /** What a body's mesh is made of, by content, for manifoldGaveUpOn; kept per object, as it is asked for at every measure. */

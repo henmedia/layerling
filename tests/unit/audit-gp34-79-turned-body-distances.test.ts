@@ -48,7 +48,16 @@ const plate = horizontalPlacementWorkplane();
 const meshes = vi.hoisted(() => ({ framed: 0 }));
 vi.mock("@/lib/editorMeshCore", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/lib/editorMeshCore")>();
-  return { ...original, framingMeshForShape: (shape: WorkplaneShape) => { meshes.framed += 1; return original.framingMeshForShape(shape); } };
+  return {
+    ...original,
+    framingMeshForShape: (shape: WorkplaneShape) => { meshes.framed += 1; return original.framingMeshForShape(shape); },
+    // Measured by its corners alone, without a mesh of its own; one it does not take goes to framingMeshForShape.
+    visitFramingShapeVertices: (...args: Parameters<typeof original.visitFramingShapeVertices>) => {
+      const taken = original.visitFramingShapeVertices(...args);
+      if (taken) meshes.framed += 1;
+      return taken;
+    },
+  };
 });
 
 describe("the distance to a turned round body", () => {
