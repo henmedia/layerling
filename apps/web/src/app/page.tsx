@@ -141,7 +141,7 @@ import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, PICTURE_FILE_ACCEPT } from "@
 import type { RemeshCadBrep } from "@/lib/cadMeshRelief";
 import type { LylRestoredProject } from "@/lib/lylProject";
 import { closeNewerDesignWarning, newerDesignWarnings, subscribeToNewerDesigns, warnOfNewerDesign } from "@/lib/newerDesignWarning";
-import { backupDesignAlreadyThere, backupDifference, designsWithoutStoredContent, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, manualBackupFileName, backupNamePrefix, backupThumbnailPath, isBackupFileName, SETTINGS_BACKUP_FILE, type BackupDiffersChoice } from "@/lib/projectBackupNames";
+import { backupCopiesHere, backupDesignAlreadyThere, backupDifference, designsWithoutStoredContent, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, manualBackupFileName, backupNamePrefix, backupThumbnailPath, isBackupFileName, SETTINGS_BACKUP_FILE, type BackupDiffersChoice } from "@/lib/projectBackupNames";
 import { applySettingsFile, browserSettingsFile } from "@/lib/applySettingsFile";
 import { parseSettingsFile, settingsFileText } from "@/lib/settingsFile";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
@@ -1695,7 +1695,6 @@ export default function Home() {
   const newDesignsOnServerLocked = serverNewDesigns === "always";
   const newDesignsOnServer = newDesignsOnServerLocked || (newDesignsChoice ?? serverNewDesigns === "on");
   const changeNewDesignsOnServer = useCallback((on: boolean) => {
-    if (serverNewDesignsRef.current === "always") return;
     setNewDesignsChoice(on);
     try {
       window.localStorage.setItem(NEW_DESIGNS_ON_SERVER_KEY, on ? "1" : "0");
@@ -1984,7 +1983,6 @@ export default function Home() {
   const newDesignsGoToServer = useCallback(() => sharedEnabledRef.current && (
     serverNewDesignsRef.current === "always" || (newDesignsChoiceRef.current ?? serverNewDesignsRef.current === "on")
   ), []);
-  const createProjectInStoreFolderRef = useRef<(options?: { keepQuery?: boolean }) => Promise<void>>(async () => undefined);
   // Left open on an iPad, which greys out files of types it does not know (#219).
   const dashboardImportAccept = useFileAccept(`.lyl,.skf,.zip,.stl,.obj,.mtl,.3mf,.step,.stp,.svg,.dxf,image/svg+xml,${PICTURE_FILE_ACCEPT}`);
   // A backup ZIP or a .lyl from a backup folder; left open on an iPad too, which greys out .lyl (#2385).
@@ -3390,7 +3388,8 @@ export default function Home() {
         if (made) setDashboardNotice(t("notice.folderMadeOnServer", { name: name.trim() }));
         return;
       }
-      setDesignFolders((current) => createDesignFolder(current, name, openFolderId, createLocalId("folder"), Date.now()));
+      // The name was free when it was typed; the same one asked for again during the wait gets a number.
+      setDesignFolders((current) => createDesignFolder(current, suggestDesignFolderName(current, name, folderOfDesign(current, openFolderId)), openFolderId, createLocalId("folder"), Date.now()));
     })();
   };
   const changeFolders = (change: (folders: DesignFolder[]) => DesignFolder[]) => {
@@ -3876,12 +3875,9 @@ export default function Home() {
     if (!bareEditorStart || !mounted) return;
     setBareEditorStart(false);
     // What else the address carried (the screenshot script's guide mark, diagnose, test cases) stays on it.
-    void (async () => {
-      await serverAnswer.wait();
-      if (viewRef.current !== "editor" || activeProjectIdRef.current || openingSharedRef.current) return;
-      if (newDesignsGoToServer()) await createProjectInStoreFolderRef.current({ keepQuery: true });
-      else createAndOpenProject(undefined, { keepQuery: true });
-    })();
+    // Made at once and in this browser, also with new designs on the server: the editor is already up, and what is drawn
+    // in it before its design is there would be lost. The server would get an empty file for every such address opened.
+    createAndOpenProject(undefined, { keepQuery: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bareEditorStart, mounted]);
 
@@ -4443,7 +4439,6 @@ export default function Home() {
    * went away - the design is in both places, and the notice says so.
    */
   const takeSharedProjectIntoBrowser = useCallback(async (sharedProject: SharedProject) => {
-    if (serverNewDesignsRef.current === "always") return;
     setDashboardNotice(t("notice.takingIntoBrowser", { name: sharedProject.name }));
     let putBack: (() => Promise<void>) | null = null;
     // A save or rename of the working copy still on its way to the server goes first, so the file fetched is the
@@ -4927,7 +4922,7 @@ export default function Home() {
    * away - an empty file, but a real one - so the editor's automatic save has
    * somewhere to write from the first change on.
    */
-  const createProjectInStoreFolder = useCallback(async (options: { keepQuery?: boolean } = {}) => {
+  const createProjectInStoreFolder = useCallback(async () => {
     const targetPath = writableStorePath(sharedPathRef.current);
     // The name has to be free in both places, or the upload would collide with
     // a file this browser cannot see in its own list.
@@ -4961,16 +4956,23 @@ export default function Home() {
     }
     setProjects((current) => [{ ...project, sharedProject: binding }, ...current]);
     if (binding) void refreshSharedProjects();
-    openEditor(project.id, { allowMissingFromStorage: true, keepQuery: options.keepQuery });
+    openEditor(project.id, { allowMissingFromStorage: true });
   }, [projects, putProjectOnServer, refreshSharedProjects, sharedProjects]);
-  createProjectInStoreFolderRef.current = createProjectInStoreFolder;
 
+  const creatingDesignRef = useRef(false);
   /** "Create new 3D design": in the server folder when new designs start there, decided once the server has answered. */
-  const createNewDesign = async (options: { keepQuery?: boolean } = {}) => {
-    await serverAnswer.wait();
-    // On the server's tab a new design goes into the server folder that is open.
-    if ((dashboardSection === "shared" && sharedEnabledRef.current) || newDesignsGoToServer()) await createProjectInStoreFolder(options);
-    else createAndOpenProject(undefined, options);
+  const createNewDesign = async () => {
+    // A second click while the server is still asked would make a second file there.
+    if (creatingDesignRef.current) return;
+    creatingDesignRef.current = true;
+    try {
+      await serverAnswer.wait();
+      // On the server's tab a new design goes into the server folder that is open.
+      if ((dashboardSection === "shared" && sharedEnabledRef.current) || newDesignsGoToServer()) await createProjectInStoreFolder();
+      else createAndOpenProject();
+    } finally {
+      creatingDesignRef.current = false;
+    }
   };
 
   const openStoreFolder = useCallback((path: string) => {
@@ -5720,7 +5722,11 @@ export default function Home() {
           }
           // A copy added by an earlier restore counts too: the same backup again then asks nothing.
           const copyName = t("backupDiffers.copyName", { name: restoredName });
-          const versions = [...mine, ...cards.filter((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === copyName)];
+          const versions = [...mine];
+          for (const copy of backupCopiesHere(cards, { name: copyName, createdAt: restored.createdAt })) {
+            // With new designs on the server the copy went there; it counts as long as its file is still there.
+            if (!copy.sharedProject || await serverStillHasAny([copy])) versions.push(copy);
+          }
           await loadEditorHistory();
           const fromBackup = { content: designContentFingerprint(restored), modifiedAt: restored.modifiedAt };
           let difference: ReturnType<typeof backupDifference> = "same";
@@ -5866,7 +5872,7 @@ export default function Home() {
             clearUnsavedProject(taken.id, now);
             replaced += 1;
           } else {
-            if (toServer) {
+            if (newDesignsGoToServer()) {
               const where = await storeFolderPath(serverBase, entries[index].folder ?? []);
               const thumb = restored.shapes.length > 0 ? design.thumbnail : null;
               const outcome = await placeNewDesign(thumb ? { ...taken, thumbnailUrl: pngDataUrl(thumb) } : taken, where);

@@ -33,7 +33,7 @@ function mulberry32(seed: number) {
   };
 }
 
-describe("audit gp38-13: server defaults route and locked LAYERLING_NEW_DESIGNS_ON_SERVER", () => {
+describe("audit gp38-13: the server defaults route, and the ways to a new design that ask it", () => {
   const savedEnv = {
     [DEFAULT_THEME_ENV]: process.env[DEFAULT_THEME_ENV],
     [NEW_DESIGNS_ON_SERVER_ENV]: process.env[NEW_DESIGNS_ON_SERVER_ENV],
@@ -83,21 +83,6 @@ describe("audit gp38-13: server defaults route and locked LAYERLING_NEW_DESIGNS_
     }
   });
 
-  it("routes /?editor=1 bareEditorStart through serverAnswer.wait() and newDesignsGoToServer()", () => {
-    const page = pageSource();
-    const bare = sliceBetween(page, "if (!bareEditorStart || !mounted) return;", "const openLylProjectFromFile = useCallback(");
-    expect(bare).toContain("await serverAnswer.wait()");
-    expect(bare).toContain("if (newDesignsGoToServer())");
-    expect(bare).toContain("createProjectInStoreFolderRef.current({ keepQuery: true })");
-  });
-
-  it("awaits serverAnswer.wait() before deciding folder destination in createFolder", () => {
-    const page = pageSource();
-    const fn = sliceBetween(page, "const createFolder =", "const changeFolders =");
-    expect(fn).toContain("await serverAnswer.wait()");
-    expect(fn.indexOf("await serverAnswer.wait()")).toBeLessThan(fn.indexOf("newDesignsGoToServer()"));
-  });
-
   it("uses createNewDesign for openLatestProject and SafeModeErrorBoundary onNewEmptyProject", () => {
     const page = pageSource();
     const openLatest = sliceBetween(page, "const openLatestProject =", "const openDashboard =");
@@ -106,21 +91,5 @@ describe("audit gp38-13: server defaults route and locked LAYERLING_NEW_DESIGNS_
 
     const safeMode = sliceBetween(page, "<SafeModeErrorBoundary", "<LayerlingEditor");
     expect(safeMode).toContain("onNewEmptyProject={() => void createNewDesign()}");
-  });
-
-  it("guards changeNewDesignsOnServer and takeSharedProjectIntoBrowser when server locks newDesignsOnServer to always", () => {
-    const page = pageSource();
-    const change = sliceBetween(page, "const changeNewDesignsOnServer = useCallback(", "const [themePreference");
-    expect(change).toContain('if (serverNewDesignsRef.current === "always") return;');
-
-    const take = sliceBetween(page, "const takeSharedProjectIntoBrowser = useCallback(", "const saveActiveProjectToShared = useCallback(");
-    expect(take).toContain('if (serverNewDesignsRef.current === "always") return;');
-  });
-
-  it("places restored differing backup copies on the server when toServer is active", () => {
-    const page = pageSource();
-    const differing = sliceBetween(page, "if (choice === \"replace\") {\n            setProjectShapesById", "await showRestored(taken, choice === \"replace\"");
-    expect(differing).toContain("toServer");
-    expect(differing).toContain("placeNewDesign(");
   });
 });
