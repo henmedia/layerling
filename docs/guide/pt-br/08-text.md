@@ -111,7 +111,7 @@ Um texto não precisa ser construído só com letras preenchidas. {{ui:prop.text
 
 Com qualquer opção que não seja {{ui:prop.textFill.filled}}, dois ajustes aparecem logo abaixo da lista: {{ui:prop.sketchLineWidth}} define a espessura da linha, ou quanto as letras se alargam ou se estreitam, e {{ui:sketch.strokeJoin}} define como ela contorna os cantos ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} ou {{ui:sketch.strokeJoin.miter}}). Abaixo deles, {{ui:prop.sketchSilhouette}} deixa de fora os furos em O, A ou e.
 
-Com uma linha externa, um contorno centralizado ou {{ui:prop.sketchFill.grow}}, a moldura do texto cresce, enquanto as letras mantêm o tamanho. {{ui:prop.bevel}} e {{ui:prop.segments}} existem apenas para letras preenchidas.
+Com uma linha externa, um contorno centralizado ou {{ui:prop.sketchFill.grow}}, a moldura do texto cresce, enquanto as letras mantêm o tamanho. Se {{ui:prop.sketchFill.shrink}} não deixar nada das letras, um aviso abaixo de {{ui:prop.textFill}} informa isso; um texto vazio não corta nada e fica de fora da exportação. {{ui:prop.bevel}} e {{ui:prop.segments}} existem apenas para letras preenchidas.
 
 ## Camadas e etiquetas de nome
 

@@ -111,7 +111,7 @@ Tekst nie musi być budowany jako wypełnione litery. {{ui:prop.textFill}} we w�
 
 Przy każdym wyborze innym niż {{ui:prop.textFill.filled}} tuż pod listą pojawiają się dwa ustawienia: {{ui:prop.sketchLineWidth}} ustawia grubość linii albo to, o ile litery się poszerzą lub zwężą, a {{ui:sketch.strokeJoin}} to, jak obchodzi narożniki ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} albo {{ui:sketch.strokeJoin.miter}}). Pod nimi {{ui:prop.sketchSilhouette}} pomija otwory w literach O, A albo e.
 
-Przy linii zewnętrznej, linii na środku albo poszerzeniu prostokąt otaczający tekstu rośnie, a litery zachowują rozmiar. {{ui:prop.bevel}} i {{ui:prop.segments}} istnieją tylko dla wypełnionych liter.
+Przy linii zewnętrznej, linii na środku albo {{ui:prop.sketchFill.grow}} prostokąt otaczający tekstu rośnie, a litery zachowują rozmiar. Jeśli {{ui:prop.sketchFill.shrink}} nie zostawi nic z liter, ostrzeżenie pod {{ui:prop.textFill}} o tym informuje; pusty tekst niczego nie wycina i jest pomijany przy eksporcie. {{ui:prop.bevel}} i {{ui:prop.segments}} istnieją tylko dla wypełnionych liter.
 
 ## Warstwy i plakietki z imieniem
 

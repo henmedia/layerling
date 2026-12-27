@@ -111,7 +111,7 @@ Un texto no tiene por qué construirse con letras rellenas. {{ui:prop.textFill}}
 
 Con cualquier opción que no sea {{ui:prop.textFill.filled}}, aparecen dos ajustes justo debajo de la lista: {{ui:prop.sketchLineWidth}} fija el grosor de la línea, o cuánto se ensanchan o estrechan las letras, y {{ui:sketch.strokeJoin}}, cómo dobla las esquinas ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} o {{ui:sketch.strokeJoin.miter}}). Debajo, {{ui:prop.sketchSilhouette}} deja fuera los huecos de la O, la A o la e.
 
-Con una línea exterior, una línea centrada o {{ui:prop.sketchFill.grow}}, el recuadro del texto crece, pero las letras conservan su tamaño. {{ui:prop.bevel}} y {{ui:prop.segments}} solo existen para las letras rellenas.
+Con una línea exterior, una línea centrada o {{ui:prop.sketchFill.grow}}, el recuadro del texto crece, pero las letras conservan su tamaño. Si {{ui:prop.sketchFill.shrink}} no deja nada de las letras, aparece un aviso debajo de {{ui:prop.textFill}}; un texto vacío no corta nada y se omite al exportar. {{ui:prop.bevel}} y {{ui:prop.segments}} solo existen para las letras rellenas.
 
 ## Capas y placas con nombre
 

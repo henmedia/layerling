@@ -111,7 +111,7 @@ Een tekst hoeft niet uit gevulde letters te bestaan. {{ui:prop.textFill}} in de 
 
 Kies je iets anders dan {{ui:prop.textFill.filled}}, dan verschijnen er direct onder de lijst twee instellingen: {{ui:prop.sketchLineWidth}} bepaalt hoe dik de lijn is, of hoeveel breder of smaller de letters worden, {{ui:sketch.strokeJoin}} hoe hij om de hoeken gaat ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} of {{ui:sketch.strokeJoin.miter}}). Daaronder laat {{ui:prop.sketchSilhouette}} de gaten in O, A of e weg.
 
-Met een lijn aan de buitenkant, een gecentreerde lijn of {{ui:prop.sketchFill.grow}} groeit het kader van de tekst, terwijl de letters hun grootte houden. {{ui:prop.bevel}} en {{ui:prop.segments}} zijn er alleen voor gevulde letters.
+Met een lijn aan de buitenkant, een gecentreerde lijn of {{ui:prop.sketchFill.grow}} groeit het kader van de tekst, terwijl de letters hun grootte houden. Laat {{ui:prop.sketchFill.shrink}} niets van de letters over, dan meldt een waarschuwing onder {{ui:prop.textFill}} dat; zo'n lege tekst snijdt niets uit en blijft bij export weg. {{ui:prop.bevel}} en {{ui:prop.segments}} zijn er alleen voor gevulde letters.
 
 ## Lagen en naambordjes
 

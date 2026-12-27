@@ -179,7 +179,7 @@ Vložte pod náčrt předlohový obrázek k obkreslení, viz [Obrázek jako pře
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} a {{ui:editor.tool.delete}} pracují s vybranými body, čarami a obrázky jako ve 3D editoru; [[Ctrl]]+[[X]] vyjme.
 => Vložená a duplikovaná geometrie se umístí vedle originálu s mezerou alespoň 10 mm, v celých krocích rastru, na volné místo, kde se nedotýká žádné existující čáry, takže se nikdy nespojí s tím, co už v náčrtu je.
 => Zůstává vybraná, takže ji můžete hned přetáhnout na místo.
-=> Kopii umístíte přesně tam, kam chcete, když vyberete více částí, podržíte [[Alt]] (na Macu [[Option]]) a táhnete za některou z jejich čar nebo uvnitř jejich rámečku. Jediná vybraná čára se tímto tahem místo toho ohne.
+=> Kopii umístíte přesně tam, kam chcete, když vyberete více částí (nebo obrázek předlohy), podržíte [[Alt]] (na Macu [[Option]]) a táhnete za některou z jejich čar, uvnitř jejich rámečku nebo za obrázek. Jediná vybraná čára se tímto tahem místo toho ohne.
 => Když pak stisknete [[Ctrl]]+[[D]], další kopie se posune o stejný kus dál, jako ve 3D editoru: jedno tažení a pár stisknutí vytvoří celou řadu. Totéž platí pro kopii, kterou jste po duplikování posunuli. Takové kopie se mohou i dotýkat jiných čar nebo je křížit. Jakmile vyberete něco jiného nebo kopii otočíte či změníte její velikost, další se zase umístí na volné místo.
 {{ui:sketch.undo}} a {{ui:sketch.redo}} vrátí krok zpět a znovu vpřed.
 :::
@@ -359,7 +359,7 @@ Stěny nyní mají sklon zvenku i zevnitř. Zúžení škáluje celý obrys, pro
 
 ## Obrázek jako předloha
 
-{{ui:sketch.addImage}} vloží fotografii či kresbu pod náčrt pro obkreslení. Nastavte rozměry, průhlednost a polohu. Poté ji zamkněte [[Ctrl]]+[[L]], abyste ji nechtěně neposouvali. Kliknutí i rámeček procházejí zamčeným obrázkem a vybírají body a čáry nad ním. Klik na zámek v jeho rohu ho odemkne; [[Alt]]+klik ho vybere bez odemknutí. Překážející pravý panel lze přesunout za záhlaví a dvojklikem znovu ukotvit.
+{{ui:sketch.addImage}} vloží fotografii či kresbu pod náčrt pro obkreslení. Nastavte rozměry, průhlednost a polohu. Poté ji zamkněte [[Ctrl]]+[[L]], abyste ji nechtěně neposouvali. Kliknutí i rámeček procházejí zamčeným obrázkem a vybírají body a čáry nad ním. Klik na zámek v jeho rohu ho odemkne; [[Alt]]+klik ho vybere bez odemknutí. Překážející pravý panel lze přesunout za záhlaví a dvojklikem znovu ukotvit. Odemčený obrázek vybraný spolu s čarami nebo body se posouvá s nimi (tažením, šipkami i zadanou polohou) a [[Alt]] s tažením z něj odtáhne kopii.
 
 {{ui:sketch.imageBrightness}} a {{ui:sketch.imageContrast}} usnadní ruční obkreslování přesvětlené nebo tmavé fotky. Mění jen zobrazení, ne samotný obrázek ani to, co čte automatické obkreslení.
 
@@ -398,7 +398,7 @@ Strom vedle domu, postava před neklidným pozadím – kde žádná barva neodd
 | [[Shift]] | kreslení po 15°, při přesunu omezení na jednu osu |
 | [[X]], [[Y]] | při kreslení nebo tažení: držet čáru nebo posun na této ose; stejná klávesa znovu uvolní |
 | kolečko myši | při kreslení: přiblížení, s drženým [[Z]] o něco delší nebo kratší; při tažení: o něco delší nebo kratší, s drženým [[Z]] přiblížení |
-| [[Alt]] | při kladení nebo tažení bodu: jen na mřížku, bez přichycení k rohům a středům; s nástrojem {{ui:sketch.select}}: kliknutí na bod přepne roh a hladký bod, tažení za ovládací bod oddělí oba ovládací body, tažení čáry ji ohne do křivky, tažení výběru z více částí jej zkopíruje |
+| [[Alt]] | při kladení nebo tažení bodu: jen na mřížku, bez přichycení k rohům a středům; s nástrojem {{ui:sketch.select}}: kliknutí na bod přepne roh a hladký bod, tažení za ovládací bod oddělí oba ovládací body, tažení čáry ji ohne do křivky, tažení výběru z více částí nebo obrázku jej zkopíruje |
 | číslice, [[<]], [[Tab]], [[Enter]] | zadání a potvrzení délky a úhlu další úsečky |
 | [[1]] až [[5]] | mimo kreslení: výběr {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} nebo {{ui:sketch.freehand}}; s {{ui:sketch.select}} a výběrem [[1]]–[[3]] udělají přímku/roh, křivku nebo hladký bod |
 | [[6]], [[7]], [[8]] | mimo kreslení: přepnutí {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} a {{ui:sketch.bezierSplit}}; [[8]] oddělí ovládací body vybraných hladkých bodů |

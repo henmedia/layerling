@@ -179,7 +179,7 @@ Podłóż pod szkic obraz wzorcowy, aby go obrysować, zobacz [Obraz jako wzorze
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} i {{ui:editor.tool.delete}} działają na zaznaczone punkty, linie i obrazy, jak w edytorze 3D. [[Ctrl]]+[[X]] wycina.
 => Wklejona i zduplikowana geometria ląduje obok oryginału z odstępem co najmniej 10 mm, o pełne kroki siatki przyciągania, w wolnym miejscu, w którym nie dotyka żadnej istniejącej linii, więc nigdy nie łączy się z tym, co już jest.
 => Zostaje zaznaczona, więc możesz od razu przeciągnąć ją na miejsce.
-=> Aby położyć kopię dokładnie tam, gdzie chcesz, zaznacz kilka elementów, przytrzymaj [[Alt]] (na Macu [[Option]]) i przeciągnij jedną z ich linii lub wnętrze ich ramki. Pojedyncza zaznaczona linia zostaje tym przeciągnięciem wygięta.
+=> Aby położyć kopię dokładnie tam, gdzie chcesz, zaznacz kilka elementów (albo obraz szablonu), przytrzymaj [[Alt]] (na Macu [[Option]]) i przeciągnij jedną z ich linii, wnętrze ich ramki lub obraz. Pojedyncza zaznaczona linia zostaje tym przeciągnięciem wygięta.
 => Jeśli potem naciśniesz [[Ctrl]]+[[D]], następna kopia pójdzie o tyle samo dalej w tę samą stronę, jak w edytorze 3D: jedno przeciągnięcie i kilka naciśnięć daje cały rząd. Tak samo jest z kopią, którą przesuniesz po zduplikowaniu. Takie kopie mogą też dotykać innych linii lub je przecinać. Gdy tylko zaznaczysz coś innego albo obrócisz kopię lub zmienisz jej rozmiar, następna znów trafi w wolne miejsce.
 {{ui:sketch.undo}} i {{ui:sketch.redo}} cofają krok i przywracają go.
 :::
@@ -359,7 +359,7 @@ Wyciągnięty szkic ma pionowe ścianki. Stempel, matryca do tłoczenia albo wyk
 
 ## Obraz jako wzorzec
 
-Przez {{ui:sketch.addImage}} podkładasz pod szkic zdjęcie albo rysunek i obrysowujesz go, w dowolnej chwili, także przed pierwszą linią. Możesz ustawić jego rozmiar, przezroczystość i położenie. Gdy obraz leży dobrze, zablokuj go skrótem [[Ctrl]]+[[L]], żeby przypadkiem go nie przesunąć podczas rysowania. Zablokowany obraz nie przeszkadza: kliknięcia przechodzą przez niego, więc możesz wybierać linie i punkty na nim i przeciągać nad nimi ramkę. Kliknięcie kłódki w jego narożniku odblokowuje go; kliknięcie z [[Alt]] zaznacza go bez odblokowania. Jeśli jego ustawienia przy prawej krawędzi zasłaniają obraz, odsuń je za pasek tytułu. Dwukrotne kliknięcie paska je dokuje.
+Przez {{ui:sketch.addImage}} podkładasz pod szkic zdjęcie albo rysunek i obrysowujesz go, w dowolnej chwili, także przed pierwszą linią. Możesz ustawić jego rozmiar, przezroczystość i położenie. Gdy obraz leży dobrze, zablokuj go skrótem [[Ctrl]]+[[L]], żeby przypadkiem go nie przesunąć podczas rysowania. Zablokowany obraz nie przeszkadza: kliknięcia przechodzą przez niego, więc możesz wybierać linie i punkty na nim i przeciągać nad nimi ramkę. Kliknięcie kłódki w jego narożniku odblokowuje go; kliknięcie z [[Alt]] zaznacza go bez odblokowania. Jeśli jego ustawienia przy prawej krawędzi zasłaniają obraz, odsuń je za pasek tytułu. Dwukrotne kliknięcie paska je dokuje. Odblokowany obraz zaznaczony razem z liniami lub punktami przesuwa się z nimi (przeciąganiem, strzałkami i po wpisaniu pozycji), a [[Alt]] z przeciągnięciem tworzy jego kopię.
 
 {{ui:sketch.imageBrightness}} i {{ui:sketch.imageContrast}} ułatwiają ręczne obrysowanie wyblakłego lub ciemnego zdjęcia. Zmieniają tylko sposób wyświetlania, nie sam obraz ani to, co odczytuje automatyczne obrysowywanie.
 
@@ -398,7 +398,7 @@ Drzewo obok domu, postać na pstrokatym tle: tam, gdzie żaden kolor nie odróż
 | [[Shift]] | podczas rysowania: przyciąga linię co 15°, podczas przeciągania: utrzymuje ruch na jednej osi |
 | [[X]], [[Y]] | podczas rysowania lub przeciągania: trzymaj linię lub ruch na tej osi; ten sam klawisz ponownie zwalnia |
 | kółko myszy | podczas rysowania: przybliżanie, z wciśniętym [[Z]] nieco dłużej lub krócej; podczas przeciągania: nieco dłużej lub krócej, z wciśniętym [[Z]] przybliżanie |
-| [[Alt]] | przy stawianiu lub przeciąganiu punktu: tylko na siatkę, bez przyciągania do narożników i środków; z narzędziem {{ui:sketch.select}}: kliknięcie punktu przełącza między narożnikiem a punktem gładkim, przeciągnięcie uchwytu rozdziela uchwyty, przeciągnięcie linii wygina ją w krzywą, przeciągnięcie zaznaczenia z kilku części przeciąga kopię |
+| [[Alt]] | przy stawianiu lub przeciąganiu punktu: tylko na siatkę, bez przyciągania do narożników i środków; z narzędziem {{ui:sketch.select}}: kliknięcie punktu przełącza między narożnikiem a punktem gładkim, przeciągnięcie uchwytu rozdziela uchwyty, przeciągnięcie linii wygina ją w krzywą, przeciągnięcie zaznaczenia z kilku części lub obrazu przeciąga kopię |
 | cyfra, [[<]], [[Tab]], [[Enter]] | podczas rysowania: wpisuje i ustawia długość i kąt następnej linii |
 | [[1]] do [[5]] | gdy nie rysujesz: wybiera {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} lub {{ui:sketch.freehand}}; z {{ui:sketch.select}} i zaznaczeniem [[1]]–[[3]] robią prostą/narożnik, krzywą lub punkt gładki |
 | [[6]], [[7]], [[8]] | gdy nie rysujesz: przełącza {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} i {{ui:sketch.bezierSplit}}; [[8]] rozdziela uchwyty zaznaczonych punktów gładkich |

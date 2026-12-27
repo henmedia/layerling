@@ -179,7 +179,7 @@ Inserisci un’immagine modello sotto lo schizzo per ricalcarla, vedi [Usare un�
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} e {{ui:editor.tool.delete}} agiscono sui punti, sulle linee e sulle immagini selezionate, come nell’editor 3D; [[Ctrl]]+[[X]] taglia.
 => Gli elementi incollati o duplicati finiscono accanto all’originale con uno spazio di almeno 10 mm, a passi interi della griglia di aggancio, in un punto libero dove non toccano alcuna linea esistente, così non vengono mai uniti a ciò che è già presente.
 => Restano selezionati, così puoi trascinarli subito al loro posto.
-=> Per mettere una copia dove vuoi, seleziona più parti, tieni premuto [[Alt]] ([[Option]] su Mac) e trascina una delle loro linee o l’interno del riquadro. Una sola linea selezionata viene invece curvata da questo trascinamento.
+=> Per mettere una copia dove vuoi, seleziona più parti (o un’immagine modello), tieni premuto [[Alt]] ([[Option]] su Mac) e trascina una delle loro linee, l’interno del riquadro o l’immagine. Una sola linea selezionata viene invece curvata da questo trascinamento.
 => Se poi premi [[Ctrl]]+[[D]], la copia successiva prosegue dello stesso spostamento, come nell’editor 3D: un trascinamento e qualche pressione bastano per un’intera fila. Lo stesso vale per una copia che hai spostato dopo averla duplicata. Queste copie possono anche toccare o incrociare altre linee. Appena selezioni qualcos’altro, oppure ruoti o ridimensioni la copia, la successiva torna su un punto libero.
 {{ui:sketch.undo}} e {{ui:sketch.redo}} fanno un passo indietro e di nuovo avanti.
 :::
@@ -358,7 +358,7 @@ Le pareti saranno inclinate sia all’esterno sia all’interno. La rastremazion
 
 ## Usare un’immagine come modello
 
-Con {{ui:sketch.addImage}} puoi inserire una foto o un disegno sotto lo schizzo e ricalcarlo. Puoi modificarne dimensioni, opacità e posizione. Quando l’immagine è nella posizione giusta, bloccarla con [[Ctrl]]+[[L]] evita di spostarla per sbaglio mentre disegni. Un’immagine bloccata non intralcia: i clic la attraversano, così puoi selezionare punti e linee sovrapposti e trascinare un riquadro attorno a essi. Un clic sul lucchetto nel suo angolo la sblocca; un clic tenendo premuto [[Alt]] la seleziona senza sbloccarla. Se le impostazioni sul bordo destro coprono l’immagine, spostale trascinando la barra del titolo; un doppio clic le riancora.
+Con {{ui:sketch.addImage}} puoi inserire una foto o un disegno sotto lo schizzo e ricalcarlo. Puoi modificarne dimensioni, opacità e posizione. Quando l’immagine è nella posizione giusta, bloccarla con [[Ctrl]]+[[L]] evita di spostarla per sbaglio mentre disegni. Un’immagine bloccata non intralcia: i clic la attraversano, così puoi selezionare punti e linee sovrapposti e trascinare un riquadro attorno a essi. Un clic sul lucchetto nel suo angolo la sblocca; un clic tenendo premuto [[Alt]] la seleziona senza sbloccarla. Se le impostazioni sul bordo destro coprono l’immagine, spostale trascinando la barra del titolo; un doppio clic le riancora. Un’immagine sbloccata selezionata insieme a linee o punti si sposta con essi (trascinando, con le frecce o digitando la posizione), e [[Alt]] trascinando ne trae una copia.
 
 {{ui:sketch.imageBrightness}} e {{ui:sketch.imageContrast}} rendono più facile ricalcare a mano una foto sbiadita o scura. Cambiano solo la visualizzazione, non l'immagine né ciò che legge il ricalco automatico.
 
@@ -397,7 +397,7 @@ L'albero accanto a una casa, una figura davanti a uno sfondo affollato – dove 
 | [[Maiusc]] | durante il disegno: aggancia la linea a incrementi di 15°; durante il trascinamento: vincola il movimento a un asse |
 | [[X]], [[Y]] | mentre disegni o trascini: tieni la linea o lo spostamento su quell’asse; lo stesso tasto di nuovo sblocca |
 | rotellina del mouse | durante il disegno: zoom, con [[Z]] premuto un po' più lungo o più corto; durante il trascinamento: un po' più lungo o più corto, con [[Z]] premuto zoom |
-| [[Alt]] | mentre metti o trascini un punto: solo sulla griglia, senza agganciarsi ad angoli e punti medi; con {{ui:sketch.select}}: clic su un punto alterna tra spigolo e punto morbido, trascinare una maniglia separa le maniglie, trascinare una linea la curva, trascinare una selezione di più parti ne trascina una copia |
+| [[Alt]] | mentre metti o trascini un punto: solo sulla griglia, senza agganciarsi ad angoli e punti medi; con {{ui:sketch.select}}: clic su un punto alterna tra spigolo e punto morbido, trascinare una maniglia separa le maniglie, trascinare una linea la curva, trascinare una selezione di più parti o un’immagine ne trascina una copia |
 | cifra, [[<]], [[Tab]], [[Enter]] | durante il disegno: inserisce e conferma lunghezza e angolo della linea successiva |
 | da [[1]] a [[5]] | quando non stai disegnando: sceglie {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} o {{ui:sketch.freehand}}; con {{ui:sketch.select}} e una selezione, [[1]]–[[3]] trasformano in linea retta/angolo, curva o morbido |
 | [[6]], [[7]], [[8]] | quando non stai disegnando: attiva o disattiva {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} e {{ui:sketch.bezierSplit}}; [[8]] separa le maniglie dei punti morbidi selezionati |

@@ -111,7 +111,7 @@ Egy szöveget nem kell kitöltött betűkként felépíteni. A tulajdonságok k�
 
 Ha nem a {{ui:prop.textFill.filled}} van kiválasztva, közvetlenül a lista alatt két beállítás jelenik meg: a {{ui:prop.sketchLineWidth}} adja meg, milyen vastag a vonal, vagy mennyivel lesznek szélesebbek vagy keskenyebbek a betűk, a {{ui:sketch.strokeJoin}} pedig azt, hogyan fordul a sarkoknál ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} vagy {{ui:sketch.strokeJoin.miter}}). Alattuk a {{ui:prop.sketchSilhouette}} kihagyja a lyukakat az O, az A vagy az e betűben.
 
-Külső vonalnál, középre igazított vonalnál vagy a {{ui:prop.sketchFill.grow}} beállításnál a szöveg doboza nő, a betűk viszont megtartják a méretüket. A {{ui:prop.bevel}} és a {{ui:prop.segments}} csak kitöltött betűknél létezik.
+Külső vonalnál, középre igazított vonalnál vagy a {{ui:prop.sketchFill.grow}} beállításnál a szöveg doboza nő, a betűk viszont megtartják a méretüket. Ha a {{ui:prop.sketchFill.shrink}} nem hagy semmit a betűkből, a {{ui:prop.textFill}} alatt figyelmeztetés jelenik meg; az ilyen üres szöveg nem vág ki semmit, és kimarad az exportból. A {{ui:prop.bevel}} és a {{ui:prop.segments}} csak kitöltött betűknél létezik.
 
 ## Rétegek és névcímkék
 

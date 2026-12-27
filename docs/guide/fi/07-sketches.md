@@ -179,7 +179,7 @@ Aseta luonnoksen alle mallikuva jäljentämistä varten, katso [Kuva mallipohjan
 Toiminnot {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} ja {{ui:editor.tool.delete}} toimivat valituille pisteille, viivoille ja kuville samaan tapaan kuin 3D-muokkaimessa; [[Ctrl]]+[[X]] leikkaa.
 => Liitetty ja monistettu geometria asettuu alkuperäisen viereen vähintään 10 mm välin päähän, kohdistusruudukon täysin askelin, vapaaseen kohtaan, jossa se ei kosketa olemassa olevia viivoja, joten se ei koskaan liity jo piirrettyyn muotoon.
 => Se pysyy valittuna, joten voit vetää sen heti paikalleen.
-=> Kun haluat sijoittaa kopion haluamaasi kohtaan, valitse useita osia, pidä [[Alt]] (Macissa [[Option]]) painettuna ja vedä jotakin niiden viivaa tai niiden kehyksen sisältä. Yksittäinen valittu viiva sen sijaan taipuu tällä vedolla.
+=> Kun haluat sijoittaa kopion haluamaasi kohtaan, valitse useita osia (tai mallikuva), pidä [[Alt]] (Macissa [[Option]]) painettuna ja vedä jotakin niiden viivaa, niiden kehyksen sisältä tai kuvaa. Yksittäinen valittu viiva sen sijaan taipuu tällä vedolla.
 => Jos painat sen jälkeen [[Ctrl]]+[[D]], seuraava kopio jatkaa saman matkan samaan suuntaan, kuten 3D-editorissa: yksi veto ja muutama painallus tekee kokonaisen rivin. Sama koskee kopiota, jota siirsit monistamisen jälkeen. Tällaiset kopiot saavat myös koskettaa tai leikata muita viivoja. Heti kun valitset jotain muuta tai käännät kopiota tai muutat sen kokoa, seuraava menee taas vapaaseen kohtaan.
 Painikkeet {{ui:sketch.undo}} ja {{ui:sketch.redo}} siirtyvät askeleen taakse- ja eteenpäin.
 :::
@@ -359,7 +359,7 @@ Seinämät viettävät nyt sekä ulko- että sisäpuolelta. Kavennus skaalaa kok
 
 ## Kuva mallipohjana
 
-Toiminnolla {{ui:sketch.addImage}} asetat valokuvan tai piirustuksen luonnoksen alle ja jäljennät sen milloin tahansa, myös ennen ensimmäistä viivaa. Voit säätää sen kokoa, peittävyyttä ja sijaintia. Kun kuva on oikealla paikallaan, lukitse se näppäinyhdistelmällä [[Ctrl]]+[[L]], jottet siirrä sitä vahingossa piirtäessäsi. Lukittu kuva ei ole tiellä: napsautukset menevät sen läpi, joten voit valita sen päältä viivoja ja pisteitä sekä vetää niiden yli valintakehyksen. Kulmassa oleva riippulukko avaa lukituksen yhdellä napsautuksella; [[Alt]]+napsautus valitsee kuvan avaamatta lukitusta. Jos oikeassa reunassa olevat kuvan asetukset peittävät kuvaa, vedä ne sivuun otsikkopalkista; otsikkopalkin kaksoisnapsautus telakoi ne takaisin.
+Toiminnolla {{ui:sketch.addImage}} asetat valokuvan tai piirustuksen luonnoksen alle ja jäljennät sen milloin tahansa, myös ennen ensimmäistä viivaa. Voit säätää sen kokoa, peittävyyttä ja sijaintia. Kun kuva on oikealla paikallaan, lukitse se näppäinyhdistelmällä [[Ctrl]]+[[L]], jottet siirrä sitä vahingossa piirtäessäsi. Lukittu kuva ei ole tiellä: napsautukset menevät sen läpi, joten voit valita sen päältä viivoja ja pisteitä sekä vetää niiden yli valintakehyksen. Kulmassa oleva riippulukko avaa lukituksen yhdellä napsautuksella; [[Alt]]+napsautus valitsee kuvan avaamatta lukitusta. Jos oikeassa reunassa olevat kuvan asetukset peittävät kuvaa, vedä ne sivuun otsikkopalkista; otsikkopalkin kaksoisnapsautus telakoi ne takaisin. Lukitsematon kuva, joka on valittu yhdessä viivojen tai pisteiden kanssa, liikkuu niiden mukana (vedettäessä, nuolinäppäimillä ja kirjoitetulla sijainnilla), ja [[Alt]]-veto vetää siitä kopion.
 
 {{ui:sketch.imageBrightness}} ja {{ui:sketch.imageContrast}} helpottavat haalean tai tumman valokuvan jäljentämistä käsin. Ne muuttavat vain näyttöä, eivät itse kuvaa eivätkä sitä, mitä automaattinen jäljitys lukee.
 
@@ -398,7 +398,7 @@ Puu talon vieressä tai hahmo kirjavaa taustaa vasten – kun väri ei erota muo
 | [[Shift]] | piirrettäessä: kohdista viiva 15° askelin; vedettäessä: pidä liike yhdellä akselilla |
 | [[X]], [[Y]] | piirrettäessä tai vedettäessä: pidä viiva tai siirto sillä akselilla; sama näppäin uudelleen vapauttaa |
 | hiiren rulla | piirrettäessä: zoomaus, [[Z]] painettuna hieman pidempi tai lyhyempi; vedettäessä: hieman pidempi tai lyhyempi, [[Z]] painettuna zoomaus |
-| [[Alt]] | pistettä asetettaessa tai vedettäessä: vain ruudukolla, ei tarttumista kulmiin tai keskikohtiin; kun {{ui:sketch.select}} on valittuna: pisteen napsautus vaihtaa kulman ja tasaisen pisteen välillä, kahvan vetäminen erottaa kahvat, viivan vetäminen taivuttaa sen kaareksi, useamman osan valinnan vetäminen vetää kopion |
+| [[Alt]] | pistettä asetettaessa tai vedettäessä: vain ruudukolla, ei tarttumista kulmiin tai keskikohtiin; kun {{ui:sketch.select}} on valittuna: pisteen napsautus vaihtaa kulman ja tasaisen pisteen välillä, kahvan vetäminen erottaa kahvat, viivan vetäminen taivuttaa sen kaareksi, useamman osan valinnan tai kuvan vetäminen vetää kopion |
 | numero, [[<]], [[Tab]], [[Enter]] | piirrettäessä: syötä ja vahvista seuraavan viivan pituus ja kulma |
 | [[1]]–[[5]] | kun ei piirretä: valitse {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} tai {{ui:sketch.freehand}}; työkalulla {{ui:sketch.select}} valinnan kanssa [[1]]–[[3]] muuttavat suoraksi/kulmaksi, kaareksi tai pehmeäksi |
 | [[6]], [[7]], [[8]] | kun ei piirretä: kytke {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} ja {{ui:sketch.bezierSplit}} päälle tai pois; [[8]] erottaa valittujen tasaisten pisteiden kahvat |

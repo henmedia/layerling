@@ -111,7 +111,7 @@ Ein Text muss nicht als gefüllte Buchstaben gebaut werden. {{ui:prop.textFill}}
 
 Bei allem außer {{ui:prop.textFill.filled}} erscheinen direkt unter der Liste zwei Einstellungen: {{ui:prop.sketchLineWidth}} bestimmt, wie dick die Linie ist oder um wie viel die Buchstaben breiter oder schmaler werden, {{ui:sketch.strokeJoin}}, wie sie um die Ecken läuft ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} oder {{ui:sketch.strokeJoin.miter}}). Darunter lässt {{ui:prop.sketchSilhouette}} die Löcher in O, A oder e weg.
 
-Mit einer Linie außen, einer mittigen Linie oder {{ui:prop.sketchFill.grow}} wächst der Kasten des Texts mit, die Buchstaben behalten ihre Größe. {{ui:prop.bevel}} und {{ui:prop.segments}} gibt es nur für gefüllte Buchstaben.
+Mit einer Linie außen, einer mittigen Linie oder {{ui:prop.sketchFill.grow}} wächst der Kasten des Texts mit, die Buchstaben behalten ihre Größe. Lässt {{ui:prop.sketchFill.shrink}} nichts von den Buchstaben übrig, meldet ein Hinweis unter {{ui:prop.textFill}} das; ein leerer Text schneidet nichts und bleibt beim Export weg. {{ui:prop.bevel}} und {{ui:prop.segments}} gibt es nur für gefüllte Buchstaben.
 
 ## Schichten und Namensschilder
 

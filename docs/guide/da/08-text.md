@@ -111,7 +111,7 @@ En tekst behøver ikke bygges som fyldte bogstaver. {{ui:prop.textFill}} i egens
 
 Med alt andet end {{ui:prop.textFill.filled}} valgt vises to indstillinger lige under listen: {{ui:prop.sketchLineWidth}} sætter hvor tyk linjen er, eller hvor meget bredere eller smallere bogstaverne bliver, {{ui:sketch.strokeJoin}} hvordan den går rundt om hjørnerne ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} eller {{ui:sketch.strokeJoin.miter}}). Under dem udelader {{ui:prop.sketchSilhouette}} hullerne i O, A eller e.
 
-Med en linje udenpå, en centreret linje eller {{ui:prop.sketchFill.grow}} vokser tekstens boks, mens bogstaverne beholder deres størrelse. {{ui:prop.bevel}} og {{ui:prop.segments}} findes kun for fyldte bogstaver.
+Med en linje udenpå, en centreret linje eller {{ui:prop.sketchFill.grow}} vokser tekstens boks, mens bogstaverne beholder deres størrelse. Hvis {{ui:prop.sketchFill.shrink}} ikke levner noget af bogstaverne, siger en advarsel under {{ui:prop.textFill}} det; en tom tekst skærer intet og udelades ved eksport. {{ui:prop.bevel}} og {{ui:prop.segments}} findes kun for fyldte bogstaver.
 
 ## Lag og navneskilte
 

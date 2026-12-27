@@ -111,7 +111,7 @@ Un texte n'a pas besoin d'être construit sous forme de lettres remplies. {{ui:p
 
 Avec tout autre choix que {{ui:prop.textFill.filled}}, deux paramètres apparaissent juste sous la liste : {{ui:prop.sketchLineWidth}} définit l'épaisseur de la ligne, ou de combien les lettres s'élargissent ou se rétrécissent, {{ui:sketch.strokeJoin}} la manière dont elle contourne les coins ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} ou {{ui:sketch.strokeJoin.miter}}). En dessous, {{ui:prop.sketchSilhouette}} laisse de côté les trous de O, A ou e.
 
-Avec une ligne à l'extérieur, une ligne centrée ou {{ui:prop.sketchFill.grow}}, la case du texte s'agrandit, tandis que les lettres gardent leur taille. {{ui:prop.bevel}} et {{ui:prop.segments}} existent uniquement pour les lettres remplies.
+Avec une ligne à l'extérieur, une ligne centrée ou {{ui:prop.sketchFill.grow}}, la case du texte s'agrandit, tandis que les lettres gardent leur taille. Si {{ui:prop.sketchFill.shrink}} ne laisse rien des lettres, un avertissement sous {{ui:prop.textFill}} l'indique ; un tel texte vide ne coupe rien et est omis à l'export. {{ui:prop.bevel}} et {{ui:prop.segments}} existent uniquement pour les lettres remplies.
 
 ## Couches et badges nominatifs
 

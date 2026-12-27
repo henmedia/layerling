@@ -111,7 +111,7 @@ Un text nu trebuie construit din litere pline. {{ui:prop.textFill}} din propriet
 
 Cu orice altă alegere decât {{ui:prop.textFill.filled}}, apar două setări chiar sub listă: {{ui:prop.sketchLineWidth}} stabilește cât de groasă este linia sau cu cât se lățesc ori se îngustează literele, {{ui:sketch.strokeJoin}} cum ocolește colțurile ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} sau {{ui:sketch.strokeJoin.miter}}). Sub ele, {{ui:prop.sketchSilhouette}} omite găurile din O, A sau e.
 
-Cu o linie în exterior, o linie centrată sau {{ui:prop.sketchFill.grow}}, caseta textului crește, în timp ce literele își păstrează mărimea. {{ui:prop.bevel}} și {{ui:prop.segments}} există doar pentru litere pline.
+Cu o linie în exterior, o linie centrată sau {{ui:prop.sketchFill.grow}}, caseta textului crește, în timp ce literele își păstrează mărimea. Dacă {{ui:prop.sketchFill.shrink}} nu lasă nimic din litere, un avertisment sub {{ui:prop.textFill}} spune acest lucru; un text gol nu taie nimic și este omis la export. {{ui:prop.bevel}} și {{ui:prop.segments}} există doar pentru litere pline.
 
 ## Straturi și etichete cu nume
 

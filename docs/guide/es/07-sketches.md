@@ -179,7 +179,7 @@ Pon una imagen de plantilla debajo del boceto para calcarla; consulta [Una image
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} y {{ui:editor.tool.delete}} actúan sobre los puntos, las líneas y las imágenes seleccionados, igual que en el Editor 3D; [[Ctrl]]+[[X]] corta.
 => Lo que pegas o duplicas aparece junto al original, a 10 mm de distancia como mínimo, en pasos enteros de la cuadrícula de ajuste, en un hueco libre donde no toca ninguna línea existente, de modo que nunca se une a lo que ya hay.
 => Se queda seleccionado, para que puedas arrastrarlo directamente a su sitio.
-=> Para poner una copia donde quieras, selecciona varias partes, mantén [[Alt]] ([[Option]] en Mac) y arrastra una de sus líneas o el interior de su marco. Una sola línea seleccionada se curva con ese arrastre.
+=> Para poner una copia donde quieras, selecciona varias partes (o una imagen de plantilla), mantén [[Alt]] ([[Option]] en Mac) y arrastra una de sus líneas, el interior de su marco o la imagen. Una sola línea seleccionada se curva con ese arrastre.
 => Si después pulsas [[Ctrl]]+[[D]], la copia siguiente avanza lo mismo en la misma dirección, como en el editor 3D: con un arrastre y unas pulsaciones sale una fila entera. Lo mismo vale para una copia que hayas movido después de duplicarla. Estas copias también pueden tocar o cruzar otras líneas. En cuanto seleccionas otra cosa, o giras la copia o cambias su tamaño, la siguiente vuelve a colocarse en un hueco libre.
 {{ui:sketch.undo}} y {{ui:sketch.redo}} dan un paso atrás y vuelven a avanzar.
 :::
@@ -359,7 +359,7 @@ Ahora las paredes están inclinadas por fuera y por dentro. Esta opción escala 
 
 ## Una imagen como plantilla
 
-Con {{ui:sketch.addImage}} pones una foto o un dibujo debajo del boceto y lo calcas. Puedes ajustar su tamaño, su opacidad y su posición. Cuando la imagen esté bien colocada, bloquéala con [[Ctrl]]+[[L]] para no moverla sin querer mientras dibujas. Una imagen bloqueada no estorba: los clics la atraviesan, así que puedes elegir líneas y puntos que estén encima y arrastrar un marco sobre ellos. Un clic en el candado de su esquina la desbloquea; [[Alt]]+clic la selecciona sin desbloquearla. Si sus ajustes, en el borde derecho, tapan la imagen, apártalos arrastrándolos por la barra de título; con un doble clic en ella vuelven a acoplarse.
+Con {{ui:sketch.addImage}} pones una foto o un dibujo debajo del boceto y lo calcas. Puedes ajustar su tamaño, su opacidad y su posición. Cuando la imagen esté bien colocada, bloquéala con [[Ctrl]]+[[L]] para no moverla sin querer mientras dibujas. Una imagen bloqueada no estorba: los clics la atraviesan, así que puedes elegir líneas y puntos que estén encima y arrastrar un marco sobre ellos. Un clic en el candado de su esquina la desbloquea; [[Alt]]+clic la selecciona sin desbloquearla. Si sus ajustes, en el borde derecho, tapan la imagen, apártalos arrastrándolos por la barra de título; con un doble clic en ella vuelven a acoplarse. Una imagen desbloqueada seleccionada junto con líneas o puntos se mueve con ellos (al arrastrar, con las flechas o al escribir la posición), y [[Alt]] al arrastrar saca una copia.
 
 {{ui:sketch.imageBrightness}} y {{ui:sketch.imageContrast}} facilitan calcar a mano una foto muy clara u oscura. Solo cambian cómo se muestra la imagen, no la imagen en sí ni lo que lee el calco automático.
 
@@ -398,7 +398,7 @@ El árbol junto a una casa, una figura ante un fondo recargado: donde ningún co
 | [[Mayús]] | al dibujar: ajustar la línea en pasos de 15°; al arrastrar: limitar el movimiento a un eje |
 | [[X]], [[Y]] | al dibujar o arrastrar: mantener la línea o el movimiento en ese eje; la misma tecla otra vez lo libera |
 | rueda del ratón | al dibujar: zoom, con [[Z]] pulsada un poco más largo o más corto; al arrastrar: un poco más largo o más corto, con [[Z]] pulsada zoom |
-| [[Alt]] | al poner o arrastrar un punto: solo en la cuadrícula, sin ajustarse a esquinas ni puntos medios; con {{ui:sketch.select}}: clic en un punto cambia entre esquina y punto suave, arrastrar un tirador separa los tiradores, arrastrar una línea la curva, arrastrar una selección de varias partes arrastra una copia |
+| [[Alt]] | al poner o arrastrar un punto: solo en la cuadrícula, sin ajustarse a esquinas ni puntos medios; con {{ui:sketch.select}}: clic en un punto cambia entre esquina y punto suave, arrastrar un tirador separa los tiradores, arrastrar una línea la curva, arrastrar una selección de varias partes o una imagen arrastra una copia |
 | cifra, [[<]], [[Tab]], [[Intro]] | al dibujar: escribir y fijar la longitud y el ángulo de la línea siguiente |
 | [[1]] a [[5]] | mientras no dibujas: elegir {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} o {{ui:sketch.freehand}}; con {{ui:sketch.select}} y una selección, [[1]]–[[3]] pasan a recto/esquina, curva o suave |
 | [[6]], [[7]], [[8]] | mientras no dibujas: activar o desactivar {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} y {{ui:sketch.bezierSplit}}; [[8]] separa los tiradores de los puntos suaves seleccionados |

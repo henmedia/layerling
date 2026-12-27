@@ -111,7 +111,7 @@ A text need not be built as filled letters. {{ui:prop.textFill}} in the properti
 
 With anything but {{ui:prop.textFill.filled}} chosen, two settings appear right under the list: {{ui:prop.sketchLineWidth}} sets how thick the line is, or by how much the letters get wider or narrower, {{ui:sketch.strokeJoin}} how it goes round the corners ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} or {{ui:sketch.strokeJoin.miter}}). Below them, {{ui:prop.sketchSilhouette}} leaves out the holes in O, A or e.
 
-With a line outside, a centred line or {{ui:prop.sketchFill.grow}} the box of the text grows, while the letters keep their size. {{ui:prop.bevel}} and {{ui:prop.segments}} exist for filled letters only.
+With a line outside, a centred line or {{ui:prop.sketchFill.grow}} the box of the text grows, while the letters keep their size. If {{ui:prop.sketchFill.shrink}} leaves nothing of the letters, a warning below {{ui:prop.textFill}} says so; such an empty text cuts nothing and is left out of exports. {{ui:prop.bevel}} and {{ui:prop.segments}} exist for filled letters only.
 
 ## Layers and name tags
 

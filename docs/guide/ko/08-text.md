@@ -111,7 +111,7 @@ layerling은 WOFF2 파일(대부분 TTF 또는 OTF 버전이 함께 제공됩니
 
 {{ui:prop.textFill.filled}} 이외의 항목을 선택하면 목록 바로 아래에 두 가지 설정이 나타납니다. {{ui:prop.sketchLineWidth}} 설정은 선의 두께나 글자가 넓어지거나 좁아지는 양을 정하고, {{ui:sketch.strokeJoin}} 설정은 모서리가 꺾이는 모양({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} 또는 {{ui:sketch.strokeJoin.miter}})을 정합니다. 그 아래의 {{ui:prop.sketchSilhouette}} 옵션은 O, A, e 안의 구멍을 채워 생략합니다.
 
-바깥쪽 선, 가운데 선 또는 {{ui:prop.sketchFill.grow}} 옵션을 사용하면 글자 크기는 유지되면서 텍스트의 바운딩 박스가 커집니다. {{ui:prop.bevel}} 및 {{ui:prop.segments}} 설정은 채워진 글자에서만 사용할 수 있습니다.
+바깥쪽 선, 가운데 선 또는 {{ui:prop.sketchFill.grow}} 옵션을 사용하면 글자 크기는 유지되면서 텍스트의 바운딩 박스가 커집니다. {{ui:prop.sketchFill.shrink}}로 글자가 아무것도 남지 않으면 {{ui:prop.textFill}} 아래에 경고가 표시되며, 빈 텍스트는 아무것도 파내지 않고 내보내기에서 제외됩니다. {{ui:prop.bevel}} 및 {{ui:prop.segments}} 설정은 채워진 글자에서만 사용할 수 있습니다.
 
 ## 레이어와 네임택
 

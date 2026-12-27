@@ -111,7 +111,7 @@ Besedila ni treba zgraditi kot napolnjene črke. {{ui:prop.textFill}} v lastnost
 
 Pri vsem razen {{ui:prop.textFill.filled}} se tik pod seznamom pokažeta dve nastavitvi: {{ui:prop.sketchLineWidth}} določa, kako debela je črta ali za koliko se črke razširijo oziroma zožijo, {{ui:sketch.strokeJoin}}, kako teče okoli vogalov ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} ali {{ui:sketch.strokeJoin.miter}}). Pod njima {{ui:prop.sketchSilhouette}} izpusti luknje v O, A ali e.
 
-S črto zunaj, sredinsko črto ali {{ui:prop.sketchFill.grow}} raste tudi okvir besedila, črke pa obdržijo svojo velikost. {{ui:prop.bevel}} in {{ui:prop.segments}} sta samo za napolnjene črke.
+S črto zunaj, sredinsko črto ali {{ui:prop.sketchFill.grow}} raste tudi okvir besedila, črke pa obdržijo svojo velikost. Če {{ui:prop.sketchFill.shrink}} od črk ne pusti ničesar, na to opozori vrstica pod {{ui:prop.textFill}}; prazno besedilo ničesar ne izreže in se pri izvozu izpusti. {{ui:prop.bevel}} in {{ui:prop.segments}} sta samo za napolnjene črke.
 
 ## Plasti in napisi z imenom
 

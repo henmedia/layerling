@@ -111,7 +111,7 @@ layerling は WOFF2 ファイル（たいてい TTF 版か OTF 版がありま�
 
 {{ui:prop.textFill.filled}}以外を選ぶと、一覧のすぐ下に 2 つの設定が出ます。{{ui:prop.sketchLineWidth}}で線の太さ、または文字を太らせる量や細らせる量を、{{ui:sketch.strokeJoin}}で角のまがり方（{{ui:sketch.strokeJoin.round}}、{{ui:sketch.strokeJoin.bevel}}、{{ui:sketch.strokeJoin.miter}}）を決めます。その下の{{ui:prop.sketchSilhouette}}は O、A、e の中にある穴をなくします。
 
-外側の線、輪郭線、{{ui:prop.sketchFill.grow}}を使ったときは、文字の大きさはそのままでテキストの枠だけが大きくなります。{{ui:prop.bevel}}と{{ui:prop.segments}}は、塗りつぶした文字のときだけ使えます。
+外側の線、輪郭線、{{ui:prop.sketchFill.grow}}を使ったときは、文字の大きさはそのままでテキストの枠だけが大きくなります。{{ui:prop.sketchFill.shrink}}で文字が何も残らなくなると{{ui:prop.textFill}}の下に警告が表示され、空になったテキストは何も切り抜かずエクスポートからも省かれます。{{ui:prop.bevel}}と{{ui:prop.segments}}は、塗りつぶした文字のときだけ使えます。
 
 ## レイヤーとネームタグ
 

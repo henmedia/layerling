@@ -111,7 +111,7 @@ summary: كتابة بارزة أو محفورة بثمانية خطوط أو ب
 
 مع كل خيار غير {{ui:prop.textFill.filled}}، يظهر إعدادان أسفل القائمة مباشرة: {{ui:prop.sketchLineWidth}} يضبط مدى سمك الخط، أو بكم تصبح الأحرف أعرض أو أضيق، و{{ui:sketch.strokeJoin}} كيف يلتف حول الزوايا ({{ui:sketch.strokeJoin.round}}، {{ui:sketch.strokeJoin.bevel}} أو {{ui:sketch.strokeJoin.miter}}). وتحتهما {{ui:prop.sketchSilhouette}} الذي يغلق الثقوب في O أو A أو e.
 
-مع وجود خط في الخارج، خط متمركز أو {{ui:prop.sketchFill.grow}} يكبر صندوق النص، بينما تحتفظ الأحرف بحجمها. {{ui:prop.bevel}} و{{ui:prop.segments}} توجد للأحرف المعبأة فقط.
+مع وجود خط في الخارج، خط متمركز أو {{ui:prop.sketchFill.grow}} يكبر صندوق النص، بينما تحتفظ الأحرف بحجمها. إذا لم يُبقِ {{ui:prop.sketchFill.shrink}} شيئًا من الأحرف، يظهر تحذير أسفل {{ui:prop.textFill}}؛ ولا يقصّ النص الفارغ شيئًا ويُستبعد من التصدير. {{ui:prop.bevel}} و{{ui:prop.segments}} توجد للأحرف المعبأة فقط.
 
 ## الطبقات وبطاقات الأسماء
 

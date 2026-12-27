@@ -111,7 +111,7 @@ Teks tidak semestinya dibina sebagai huruf berisi. {{ui:prop.textFill}} dalam si
 
 Dengan pilihan selain {{ui:prop.textFill.filled}}, dua tetapan muncul tepat di bawah senarai: {{ui:prop.sketchLineWidth}} menetapkan ketebalan garis, atau sebanyak mana huruf menjadi lebih lebar atau lebih sempit, manakala {{ui:sketch.strokeJoin}} menentukan bagaimana ia melingkari bucu ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} atau {{ui:sketch.strokeJoin.miter}}). Di bawahnya, {{ui:prop.sketchSilhouette}} menutup lubang dalam O, A atau e.
 
-Dengan garis di luar, garis berpusat atau {{ui:prop.sketchFill.grow}}, kotak teks membesar sementara huruf mengekalkan saiznya. {{ui:prop.bevel}} dan {{ui:prop.segments}} hanya wujud untuk huruf berisi.
+Dengan garis di luar, garis berpusat atau {{ui:prop.sketchFill.grow}}, kotak teks membesar sementara huruf mengekalkan saiznya. Jika {{ui:prop.sketchFill.shrink}} tidak meninggalkan apa-apa daripada huruf, amaran di bawah {{ui:prop.textFill}} akan memaklumkannya; teks kosong tidak memotong apa-apa dan ditinggalkan daripada eksport. {{ui:prop.bevel}} dan {{ui:prop.segments}} hanya wujud untuk huruf berisi.
 
 ## Lapisan dan tag nama
 

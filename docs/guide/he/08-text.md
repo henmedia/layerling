@@ -111,7 +111,7 @@ layerling אינו יכול לקרוא קובצי WOFF2 (כמעט תמיד יש 
 
 בכל בחירה מלבד {{ui:prop.textFill.filled}} מופיעות שתי הגדרות ממש מתחת לרשימה: {{ui:prop.sketchLineWidth}} קובע עד כמה הקו עבה, או בכמה האותיות נעשות רחבות או צרות יותר, ו-{{ui:sketch.strokeJoin}} קובע איך הוא עובר סביב הפינות ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} או {{ui:sketch.strokeJoin.miter}}). מתחתיהן, {{ui:prop.sketchSilhouette}} משמיט את החורים ב-O, ב-A או ב-e.
 
-עם קו בחוץ, קו ממורכז או {{ui:prop.sketchFill.grow}} תיבת הטקסט גדלה, בעוד שהאותיות שומרות על גודלן. {{ui:prop.bevel}} ו-{{ui:prop.segments}} קיימים רק לאותיות מלאות.
+עם קו בחוץ, קו ממורכז או {{ui:prop.sketchFill.grow}} תיבת הטקסט גדלה, בעוד שהאותיות שומרות על גודלן. אם {{ui:prop.sketchFill.shrink}} לא משאיר דבר מהאותיות, מופיעה אזהרה מתחת ל-{{ui:prop.textFill}}; טקסט ריק כזה אינו חותך דבר ומושמט מהייצוא. {{ui:prop.bevel}} ו-{{ui:prop.segments}} קיימים רק לאותיות מלאות.
 
 ## שכבות ושלטי שם
 

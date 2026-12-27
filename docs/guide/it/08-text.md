@@ -111,7 +111,7 @@ Il testo non deve per forza essere composto da lettere piene. {{ui:prop.textFill
 
 Con qualsiasi scelta diversa da {{ui:prop.textFill.filled}}, subito sotto compaiono due impostazioni: {{ui:prop.sketchLineWidth}} determina lo spessore della linea, o di quanto le lettere si allargano o si restringono, e {{ui:sketch.strokeJoin}} la forma degli angoli ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} o {{ui:sketch.strokeJoin.miter}}). Più in basso, {{ui:prop.sketchSilhouette}} esclude i fori in lettere come O, A o e.
 
-Con una linea esterna, centrata o con l’opzione {{ui:prop.sketchFill.grow}}, il riquadro del testo si allarga, mentre le lettere mantengono la propria dimensione. {{ui:prop.bevel}} e {{ui:prop.segments}} sono disponibili solo per le lettere piene.
+Con una linea esterna, centrata o con l’opzione {{ui:prop.sketchFill.grow}}, il riquadro del testo si allarga, mentre le lettere mantengono la propria dimensione. Se {{ui:prop.sketchFill.shrink}} non lascia nulla delle lettere, un avviso sotto {{ui:prop.textFill}} lo segnala; un testo vuoto non taglia nulla e viene escluso dall’esportazione. {{ui:prop.bevel}} e {{ui:prop.segments}} sono disponibili solo per le lettere piene.
 
 ## Livelli e cartellini con nome
 

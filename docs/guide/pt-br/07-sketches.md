@@ -179,7 +179,7 @@ Coloque uma imagem de modelo sob o esboço para contorná-la, veja [Uma imagem c
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} e {{ui:editor.tool.delete}} funcionam nos pontos, linhas e imagens selecionados, como no Editor 3D; [[Ctrl]]+[[X]] recorta.
 => A geometria colada e duplicada cai ao lado da original com uma folga de pelo menos 10 mm, em passos inteiros da grade de encaixe, em um ponto livre onde não toca nenhuma linha existente, para nunca ser ligada ao que já está lá.
 => Ela continua selecionada, para você poder arrastá-la direto para o lugar.
-=> Para colocar uma cópia onde quiser, selecione várias partes, segure [[Alt]] ([[Option]] no Mac) e arraste uma de suas linhas ou a área dentro da moldura. Uma única linha selecionada, em vez disso, é curvada por esse arraste.
+=> Para colocar uma cópia onde quiser, selecione várias partes (ou uma imagem de modelo), segure [[Alt]] ([[Option]] no Mac) e arraste uma de suas linhas, a área dentro da moldura ou a imagem. Uma única linha selecionada, em vez disso, é curvada por esse arraste.
 => Se depois você pressionar [[Ctrl]]+[[D]], a próxima cópia avança o mesmo tanto na mesma direção, como no editor 3D: um arraste e alguns toques formam uma fileira inteira. O mesmo vale para uma cópia que você moveu depois de duplicar. Essas cópias também podem tocar ou cruzar outras linhas. Assim que você seleciona outra coisa, ou gira ou redimensiona a cópia, a próxima volta a ir para um ponto livre.
 {{ui:sketch.undo}} e {{ui:sketch.redo}} voltam um passo e avançam de novo.
 :::
@@ -359,7 +359,7 @@ As paredes agora são inclinadas por fora e por dentro. O afunilamento escala o 
 
 ## Uma imagem como modelo
 
-Com {{ui:sketch.addImage}} você coloca uma foto ou um desenho sob o esboço e o contorna, a qualquer momento, inclusive antes da primeira linha. Você pode ajustar tamanho, opacidade e posição. Assim que a imagem estiver no lugar certo, bloqueie-a com [[Ctrl]]+[[L]] para não movê-la sem querer enquanto desenha. Uma imagem bloqueada não atrapalha: os cliques passam por ela, então você seleciona linhas e pontos por cima dela e arrasta uma moldura sobre eles. O cadeado no canto dela a desbloqueia com um clique; [[Alt]]+clique a seleciona sem desbloquear. Se as configurações dela na borda direita cobrirem a imagem, arraste-as pela barra de título; um clique duplo nela as encaixa de novo.
+Com {{ui:sketch.addImage}} você coloca uma foto ou um desenho sob o esboço e o contorna, a qualquer momento, inclusive antes da primeira linha. Você pode ajustar tamanho, opacidade e posição. Assim que a imagem estiver no lugar certo, bloqueie-a com [[Ctrl]]+[[L]] para não movê-la sem querer enquanto desenha. Uma imagem bloqueada não atrapalha: os cliques passam por ela, então você seleciona linhas e pontos por cima dela e arrasta uma moldura sobre eles. O cadeado no canto dela a desbloqueia com um clique; [[Alt]]+clique a seleciona sem desbloquear. Se as configurações dela na borda direita cobrirem a imagem, arraste-as pela barra de título; um clique duplo nela as encaixa de novo. Uma imagem desbloqueada selecionada junto com linhas ou pontos se move com eles (ao arrastar, com as setas ou pela posição digitada), e [[Alt]] ao arrastar puxa uma cópia.
 
 {{ui:sketch.imageBrightness}} e {{ui:sketch.imageContrast}} facilitam contornar à mão uma foto muito clara ou escura. Eles mudam só a exibição, não a imagem em si nem o que o contorno automático lê.
 
@@ -398,7 +398,7 @@ A árvore ao lado de uma casa, uma figura diante de um fundo cheio de detalhes �
 | [[Shift]] | ao desenhar: travar a linha em passos de 15°; ao arrastar: manter o movimento em um eixo |
 | [[X]], [[Y]] | ao desenhar ou arrastar: manter a linha ou o movimento nesse eixo; a mesma tecla de novo solta |
 | roda do mouse | ao desenhar: zoom, com [[Z]] pressionada um pouco mais longo ou mais curto; ao arrastar: um pouco mais longo ou mais curto, com [[Z]] pressionada zoom |
-| [[Alt]] | ao colocar ou arrastar um ponto: apenas na grade, sem encaixar em cantos e meios; com {{ui:sketch.select}}: clicar em um ponto alterna entre canto e ponto suave, arrastar uma alça separa as alças, arrastar uma linha curva-a, arrastar uma seleção de várias partes arrasta uma cópia |
+| [[Alt]] | ao colocar ou arrastar um ponto: apenas na grade, sem encaixar em cantos e meios; com {{ui:sketch.select}}: clicar em um ponto alterna entre canto e ponto suave, arrastar uma alça separa as alças, arrastar uma linha curva-a, arrastar uma seleção de várias partes ou uma imagem arrasta uma cópia |
 | dígito, [[<]], [[Tab]], [[Enter]] | ao desenhar: digitar e definir o comprimento e o ângulo da próxima linha |
 | [[1]] a [[5]] | quando não estiver desenhando: escolher {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} ou {{ui:sketch.freehand}}; com {{ui:sketch.select}} e uma seleção, [[1]]–[[3]] deixam reto/canto, curva ou suave |
 | [[6]], [[7]], [[8]] | quando não estiver desenhando: alternar {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} e {{ui:sketch.bezierSplit}}; [[8]] separa as alças dos pontos suaves selecionados |

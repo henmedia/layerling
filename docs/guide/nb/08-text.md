@@ -111,7 +111,7 @@ En tekst trenger ikke å bygges som fylte bokstaver. Innstillingen {{ui:prop.tex
 
 Når noe annet enn {{ui:prop.textFill.filled}} er valgt, dukker to innstillinger opp rett under listen: innstillingen {{ui:prop.sketchLineWidth}} bestemmer hvor tykk linjen er, eller hvor mye bredere eller smalere bokstavene blir, og {{ui:sketch.strokeJoin}} hvordan den går rundt hjørnene ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} eller {{ui:sketch.strokeJoin.miter}}). Under dem utelater {{ui:prop.sketchSilhouette}} hullene i O, A og e.
 
-Med ytterlinje, midtstilt linje eller {{ui:prop.sketchFill.grow}} vokser boksen rundt teksten, mens bokstavene beholder størrelsen sin. Innstillingene {{ui:prop.bevel}} og {{ui:prop.segments}} finnes bare for fylte bokstaver.
+Med ytterlinje, midtstilt linje eller {{ui:prop.sketchFill.grow}} vokser boksen rundt teksten, mens bokstavene beholder størrelsen sin. Hvis {{ui:prop.sketchFill.shrink}} ikke lar noe bli igjen av bokstavene, viser en advarsel under {{ui:prop.textFill}} dette; en tom tekst skjærer ingenting og utelates fra eksport. Innstillingene {{ui:prop.bevel}} og {{ui:prop.segments}} finnes bare for fylte bokstaver.
 
 ## Lag og navneskilt
 

@@ -111,7 +111,7 @@ Bir metin mutlaka içi dolu harfler olarak oluşturulmak zorunda değildir. Öze
 
 {{ui:prop.textFill.filled}} dışında bir seçenek seçildiğinde listenin hemen altında iki ayar görünür: {{ui:prop.sketchLineWidth}} çizginin ne kadar kalın olacağını ya da harflerin ne kadar genişleyip daralacağını, {{ui:sketch.strokeJoin}} ise köşeleri nasıl döneceğini belirler ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} veya {{ui:sketch.strokeJoin.miter}}). Bunların altında {{ui:prop.sketchSilhouette}}, O, A veya e harflerindeki boşlukları dışarıda bırakır.
 
-Dışarıda bir çizgi, ortalanmış bir çizgi veya {{ui:prop.sketchFill.grow}} seçildiğinde harfler boyutlarını korurken metnin kutusu büyür. {{ui:prop.bevel}} ve {{ui:prop.segments}} yalnızca içi dolu harfler için mevcuttur.
+Dışarıda bir çizgi, ortalanmış bir çizgi veya {{ui:prop.sketchFill.grow}} seçildiğinde harfler boyutlarını korurken metnin kutusu büyür. {{ui:prop.sketchFill.shrink}} harflerden hiçbir şey bırakmazsa {{ui:prop.textFill}} altında bir uyarı görünür; böyle boş bir metin hiçbir şey kesmez ve dışa aktarımda atlanır. {{ui:prop.bevel}} ve {{ui:prop.segments}} yalnızca içi dolu harfler için mevcuttur.
 
 ## Katmanlar ve isimlikler
 

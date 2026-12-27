@@ -179,7 +179,7 @@ Legg et malbilde under skissen for å tegne etter det, se [Et bilde som mal](#a-
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} og {{ui:editor.tool.delete}} fungerer på de valgte punktene, linjene og bildene, som i 3D-editoren; [[Ctrl]]+[[X]] klipper ut.
 => Innlimt og duplisert geometri havner ved siden av originalen med minst 10 mm mellomrom, i hele trinn på festerutenettet, på en ledig plass der den ikke berører noen eksisterende linje, slik at den aldri blir koblet sammen med det som allerede er der.
 => Den forblir valgt, slik at du kan dra den rett på plass.
-=> Vil du sette en kopi der du vil ha den, velger du flere deler, holder [[Alt]] ([[Option]] på Mac) og drar i en av linjene eller inne i rammen. Én enkelt valgt linje bøyes i stedet av dette draget.
+=> Vil du sette en kopi der du vil ha den, velger du flere deler (eller et malbilde), holder [[Alt]] ([[Option]] på Mac) og drar i en av linjene, inne i rammen eller i bildet. Én enkelt valgt linje bøyes i stedet av dette draget.
 => Trykker du deretter på [[Ctrl]]+[[D]], går neste kopi like langt videre samme vei, som i 3D-redigeringen: ett drag og noen få trykk gir en hel rekke. Det samme gjelder en kopi du har flyttet etter at du dupliserte den. Slike kopier kan også berøre eller krysse andre linjer. Så snart du velger noe annet, eller dreier kopien eller endrer størrelsen på den, havner den neste på en ledig plass igjen.
 {{ui:sketch.undo}} og {{ui:sketch.redo}} går ett trinn tilbake og frem igjen.
 :::
@@ -359,7 +359,7 @@ Veggene skråner nå både utvendig og innvendig. Koning skalerer hele omrisset,
 
 ## Et bilde som mal
 
-Med {{ui:sketch.addImage}} legger du et bilde eller en tegning under skissen og tegner etter det, når som helst, også før den første linjen. Du kan stille inn størrelse, gjennomsiktighet og posisjon. Når bildet ligger riktig, låser du det med [[Ctrl]]+[[L]] slik at du ikke flytter det ved et uhell mens du tegner. Et låst bilde er ikke i veien: klikk går rett gjennom det, slik at du kan velge linjer og punkter oppå det og dra en ramme over dem. Hengelåsen i hjørnet låser det opp med ett klikk; [[Alt]]+klikk velger det uten å låse det opp. Hvis innstillingene langs høyre kant dekker bildet, drar du dem bort i tittellinjen; et dobbeltklikk på den fester dem igjen.
+Med {{ui:sketch.addImage}} legger du et bilde eller en tegning under skissen og tegner etter det, når som helst, også før den første linjen. Du kan stille inn størrelse, gjennomsiktighet og posisjon. Når bildet ligger riktig, låser du det med [[Ctrl]]+[[L]] slik at du ikke flytter det ved et uhell mens du tegner. Et låst bilde er ikke i veien: klikk går rett gjennom det, slik at du kan velge linjer og punkter oppå det og dra en ramme over dem. Hengelåsen i hjørnet låser det opp med ett klikk; [[Alt]]+klikk velger det uten å låse det opp. Hvis innstillingene langs høyre kant dekker bildet, drar du dem bort i tittellinjen; et dobbeltklikk på den fester dem igjen. Et ulåst bilde som er valgt sammen med linjer eller punkter, følger med dem (ved dra, piltaster eller inntastet posisjon), og [[Alt]] med et drag drar av en kopi.
 
 {{ui:sketch.imageBrightness}} og {{ui:sketch.imageContrast}} gjør det lettere å tegne opp et utvasket eller mørkt bilde for hånd. De endrer bare visningen, ikke selve bildet eller det den automatiske opptegningen leser.
 
@@ -398,7 +398,7 @@ Treet ved siden av et hus, en figur foran en urolig bakgrunn – der ingen farge
 | [[Shift]] | mens du tegner: fest linjen i trinn på 15°; mens du drar: hold bevegelsen langs én akse |
 | [[X]], [[Y]] | mens du tegner eller drar: hold linjen eller flyttingen på den aksen; samme tast igjen slipper |
 | musehjul | mens du tegner: zoom, med [[Z]] holdt inne litt lengre eller kortere; mens du drar: litt lengre eller kortere, med [[Z]] holdt inne zoom |
-| [[Alt]] | når du setter eller drar et punkt: bare på rutenettet, ingen festing til hjørner og midtpunkter; med {{ui:sketch.select}}: klikk på et punkt bytter mellom hjørne og jevnt punkt, dra i et håndtak deler håndtakene, dra i en linje bøyer den til en kurve, dra et utvalg av flere deler for å dra en kopi |
+| [[Alt]] | når du setter eller drar et punkt: bare på rutenettet, ingen festing til hjørner og midtpunkter; med {{ui:sketch.select}}: klikk på et punkt bytter mellom hjørne og jevnt punkt, dra i et håndtak deler håndtakene, dra i en linje bøyer den til en kurve, dra et utvalg av flere deler eller et bilde for å dra en kopi |
 | tall, [[<]], [[Tab]], [[Enter]] | mens du tegner: skriv inn og angi lengden og vinkelen på neste linje |
 | [[1]] til [[5]] | når du ikke tegner: velg {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} eller {{ui:sketch.freehand}}; med {{ui:sketch.select}} og et utvalg gjør [[1]]–[[3]] rett/hjørne, kurve eller jevn |
 | [[6]], [[7]], [[8]] | når du ikke tegner: slå {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} og {{ui:sketch.bezierSplit}} av og på; [[8]] deler håndtakene på de valgte jevne punktene |

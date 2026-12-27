@@ -111,7 +111,7 @@ Text nemusí tvořit plná písmena. {{ui:prop.textFill}} nabízí stejné možn
 
 U všech voleb kromě {{ui:prop.textFill.filled}} se hned pod seznamem zobrazí {{ui:prop.sketchLineWidth}}, tedy tloušťka čáry nebo to, o kolik se písmena rozšíří či zúží, a {{ui:sketch.strokeJoin}}, tedy napojení rohů {{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} nebo {{ui:sketch.strokeJoin.miter}}. Pod nimi {{ui:prop.sketchSilhouette}} vyplní otvory v O, A či e.
 
-Vnější nebo souměrná čára a rozšíření zvětší ohraničení textu, ale zachovají velikost původních písmen. {{ui:prop.bevel}} a {{ui:prop.segments}} se používají pouze u plných písmen.
+Vnější nebo souměrná čára a {{ui:prop.sketchFill.grow}} zvětší ohraničení textu, ale zachovají velikost původních písmen. Pokud při {{ui:prop.sketchFill.shrink}} z písmen nic nezůstane, zobrazí se pod {{ui:prop.textFill}} upozornění; prázdný text nic nevyřezává a vynechá se z exportu. {{ui:prop.bevel}} a {{ui:prop.segments}} se používají pouze u plných písmen.
 
 ## Vrstvy a jmenovky
 

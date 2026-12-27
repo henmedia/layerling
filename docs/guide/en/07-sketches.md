@@ -179,7 +179,7 @@ Put a template picture under the sketch to trace it, see [A picture as template]
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} and {{ui:editor.tool.delete}} work on the selected points, lines and images, as in the 3D editor; [[Ctrl]]+[[X]] cuts.
 => Pasted and duplicated geometry lands next to the original with a gap of at least 10 mm, in whole steps of the snap grid, on a free spot where it touches no existing line, so it never gets joined to what is already there.
 => It stays selected, so you can drag it straight into place.
-=> To put a copy where you want it, select several parts, hold [[Alt]] ([[Option]] on a Mac) and drag one of their lines or the space inside their frame. A single selected line is bent by that drag instead.
+=> To put a copy where you want it, select several parts (or a template picture), hold [[Alt]] ([[Option]] on a Mac) and drag one of their lines, the space inside their frame or the picture. A single selected line is bent by that drag instead.
 => If you then press [[Ctrl]]+[[D]], the next copy goes on the same way, as in the 3D editor: one drag and a few presses make a whole row. The same goes for a copy you moved after duplicating it. Such copies may also touch or cross other lines. Once you select something else, or turn or resize the copy, the next one goes on a free spot again.
 {{ui:sketch.undo}} and {{ui:sketch.redo}} take a step back and forward again.
 :::
@@ -359,7 +359,7 @@ The walls now slope outside and inside. Taper scales the whole outline, so this 
 
 ## A picture as template
 
-With {{ui:sketch.addImage}} you put a photo or a drawing under the sketch and trace it, at any time, also before the first line. You can set its size, opacity and position. Once the picture sits right, lock it with [[Ctrl]]+[[L]] so you do not move it by accident while drawing. A locked image is out of the way: clicks go through it, so you can pick lines and points on top of it and drag a frame over them. The padlock in its corner unlocks it with one click; [[Alt]]+click selects it without unlocking it. If its settings at the right edge cover the picture, drag them away by their title bar; a double-click on it docks them again.
+With {{ui:sketch.addImage}} you put a photo or a drawing under the sketch and trace it, at any time, also before the first line. You can set its size, opacity and position. Once the picture sits right, lock it with [[Ctrl]]+[[L]] so you do not move it by accident while drawing. A locked image is out of the way: clicks go through it, so you can pick lines and points on top of it and drag a frame over them. The padlock in its corner unlocks it with one click; [[Alt]]+click selects it without unlocking it. If its settings at the right edge cover the picture, drag them away by their title bar; a double-click on it docks them again. An unlocked picture selected together with lines or points moves along with them (when dragged, nudged with the arrow keys or moved by typed position), and [[Alt]] with a drag drags off a copy.
 
 {{ui:sketch.imageBrightness}} and {{ui:sketch.imageContrast}} make a washed-out or dark photo easier to trace by hand. They only change how the picture is shown, not the picture itself or what {{ui:sketch.traceImage}} reads.
 
@@ -398,7 +398,7 @@ The tree beside a house, a figure before a busy background – where no colour t
 | [[Shift]] | while drawing: snap the line in 15° steps; while dragging: keep movement on one axis |
 | [[X]], [[Y]] | while drawing or dragging: keep the line or the move on that axis; the same key again lets go |
 | mouse wheel | while drawing: zoom, with [[Z]] held a little longer or shorter; while dragging: a little longer or shorter, with [[Z]] held zoom |
-| [[Alt]] | while setting or dragging a point: on the grid only, no snapping to corners and middles; with {{ui:sketch.select}}: click a point to switch between corner and smooth, drag a handle to split the handles, drag a line to bend it into a curve, drag a selection of several parts to drag a copy |
+| [[Alt]] | while setting or dragging a point: on the grid only, no snapping to corners and middles; with {{ui:sketch.select}}: click a point to switch between corner and smooth, drag a handle to split the handles, drag a line to bend it into a curve, drag a selection of several parts or a picture to drag a copy |
 | digit, [[<]], [[Tab]], [[Enter]] | while drawing: type and set the length and angle of the next line |
 | [[1]] to [[5]] | while not drawing: pick {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} or {{ui:sketch.freehand}}; with {{ui:sketch.select}} and a selection, [[1]]–[[3]] make straight/corner, curve or smooth |
 | [[6]], [[7]], [[8]] | while not drawing: toggle {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} and {{ui:sketch.bezierSplit}}; [[8]] splits the handles of the selected smooth points |

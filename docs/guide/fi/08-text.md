@@ -111,7 +111,7 @@ Tekstiä ei tarvitse rakentaa täytettyinä kirjaimina. Ominaisuuksien asetus {{
 
 Kun valittuna on jokin muu kuin {{ui:prop.textFill.filled}}, luettelon alle ilmestyy kaksi asetusta: {{ui:prop.sketchLineWidth}} määrää viivan paksuuden tai sen, kuinka paljon kirjaimet levenevät tai kapenevat, ja {{ui:sketch.strokeJoin}} sen, miten viiva kiertää kulmat ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} tai {{ui:sketch.strokeJoin.miter}}). Niiden alla {{ui:prop.sketchSilhouette}} jättää pois O-, A- tai e-kirjainten reiät.
 
-Ulkoviiva, keskitetty ääriviiva ja {{ui:prop.sketchFill.grow}} kasvattavat tekstin kehystä, mutta kirjaimet säilyttävät kokonsa. Asetukset {{ui:prop.bevel}} ja {{ui:prop.segments}} ovat saatavilla vain täytetyille kirjaimille.
+Ulkoviiva, keskitetty ääriviiva ja {{ui:prop.sketchFill.grow}} kasvattavat tekstin kehystä, mutta kirjaimet säilyttävät kokonsa. Jos {{ui:prop.sketchFill.shrink}} ei jätä kirjaimista mitään jäljelle, {{ui:prop.textFill}}-kohdan alla näkyy varoitus; tyhjä teksti ei leikkaa mitään ja jää pois viennistä. Asetukset {{ui:prop.bevel}} ja {{ui:prop.segments}} ovat saatavilla vain täytetyille kirjaimille.
 
 ## Kerrokset ja nimikyltit
 

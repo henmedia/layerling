@@ -111,7 +111,7 @@ layerling 無法讀取 WOFF2 檔案（幾乎總是有 TTF 或 OTF 版本）、�
 
 選擇 {{ui:prop.textFill.filled}} 以外的選項後，清單正下方會出現兩項設定：{{ui:prop.sketchLineWidth}} 設定線條粗細，或字母加寬、收窄的量；{{ui:sketch.strokeJoin}} 設定線條如何繞過轉角（{{ui:sketch.strokeJoin.round}}、{{ui:sketch.strokeJoin.bevel}} 或 {{ui:sketch.strokeJoin.miter}}）。再往下，{{ui:prop.sketchSilhouette}} 會略去 O、A 或 e 中的孔。
 
-使用外側線、置中線條或{{ui:prop.sketchFill.grow}}時，文字外框會變大，而字母大小維持不變。{{ui:prop.bevel}} 與 {{ui:prop.segments}} 僅適用於實心字母。
+使用外側線、置中線條或{{ui:prop.sketchFill.grow}}時，文字外框會變大，而字母大小維持不變。如果{{ui:prop.sketchFill.shrink}}讓字母不復存在，{{ui:prop.textFill}}下方會顯示警告；這樣的空文字不會挖孔，匯出時也會被略過。{{ui:prop.bevel}} 與 {{ui:prop.segments}} 僅適用於實心字母。
 
 ## 分層與名牌
 

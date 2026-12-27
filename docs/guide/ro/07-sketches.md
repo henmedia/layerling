@@ -179,7 +179,7 @@ Pune o imagine șablon sub schiță ca s-o copiezi, vezi [O imagine ca șablon](
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} și {{ui:editor.tool.delete}} lucrează cu punctele, liniile și imaginile selectate, ca în editorul 3D; [[Ctrl]]+[[X]] taie.
 => Geometria lipită și cea duplicată ajunge lângă original, la cel puțin 10 mm distanță, în pași întregi ai grilei de fixare, într-un loc liber unde nu atinge nicio linie existentă, așa că nu se unește niciodată cu ce se află deja acolo.
 => Rămâne selectată, așa că o poți trage direct la locul ei.
-=> Ca să pui o copie unde vrei, selectează mai multe părți, ține apăsat [[Alt]] ([[Option]] pe Mac) și trage una dintre liniile lor sau interiorul cadrului. O singură linie selectată se curbează în schimb la această tragere.
+=> Ca să pui o copie unde vrei, selectează mai multe părți (sau o imagine șablon), ține apăsat [[Alt]] ([[Option]] pe Mac) și trage una dintre liniile lor, interiorul cadrului sau imaginea. O singură linie selectată se curbează în schimb la această tragere.
 => Dacă apeși apoi [[Ctrl]]+[[D]], copia următoare merge mai departe cu aceeași deplasare, ca în editorul 3D: o tragere și câteva apăsări fac un rând întreg. La fel este și cu o copie pe care ai mutat-o după duplicare. Astfel de copii pot și să atingă sau să traverseze alte linii. De îndată ce selectezi altceva sau rotești ori redimensionezi copia, următoarea ajunge din nou într-un loc liber.
 {{ui:sketch.undo}} și {{ui:sketch.redo}} fac un pas înapoi și din nou înainte.
 :::
@@ -359,7 +359,7 @@ Pereții sunt acum înclinați în exterior și în interior. Conicitatea scalea
 
 ## O imagine ca șablon
 
-Cu {{ui:sketch.addImage}} pui o fotografie sau un desen sub schiță și îl urmărești, oricând, chiar și înainte de prima linie. Îi poți seta dimensiunea, opacitatea și poziția. Când imaginea stă bine, blochează-o cu [[Ctrl]]+[[L]] ca să nu o muți din greșeală în timp ce desenezi. O imagine blocată nu stă în cale: clicurile trec prin ea, deci poți alege linii și puncte deasupra ei și poți trage un cadru peste ele. Lacătul din colțul ei o deblochează cu un singur clic; [[Alt]]+clic o selectează fără a o debloca. Dacă setările ei de la marginea din dreapta acoperă imaginea, trage-le de lângă ea de bara de titlu; un dublu clic pe ea le fixează la loc.
+Cu {{ui:sketch.addImage}} pui o fotografie sau un desen sub schiță și îl urmărești, oricând, chiar și înainte de prima linie. Îi poți seta dimensiunea, opacitatea și poziția. Când imaginea stă bine, blochează-o cu [[Ctrl]]+[[L]] ca să nu o muți din greșeală în timp ce desenezi. O imagine blocată nu stă în cale: clicurile trec prin ea, deci poți alege linii și puncte deasupra ei și poți trage un cadru peste ele. Lacătul din colțul ei o deblochează cu un singur clic; [[Alt]]+clic o selectează fără a o debloca. Dacă setările ei de la marginea din dreapta acoperă imaginea, trage-le de lângă ea de bara de titlu; un dublu clic pe ea le fixează la loc. O imagine deblocată selectată împreună cu linii sau puncte se mută cu ele (la tragere, cu săgețile sau prin poziția tastată), iar [[Alt]] la tragere scoate o copie.
 
 {{ui:sketch.imageBrightness}} și {{ui:sketch.imageContrast}} ușurează conturarea manuală a unei fotografii șterse sau întunecate. Ele schimbă doar afișarea, nu imaginea în sine și nici ce citește conturarea automată.
 
@@ -398,7 +398,7 @@ Copacul de lângă o casă, o siluetă în fața unui fundal aglomerat – acolo
 | [[Shift]] | la desenare: fixează linia în pași de 15°; la tragere: păstrează mișcarea pe o singură axă |
 | [[X]], [[Y]] | la desenare sau tragere: ține linia sau mutarea pe acea axă; aceeași tastă din nou eliberează |
 | rotița mouse-ului | la desenare: zoom, cu [[Z]] apăsat puțin mai lung sau mai scurt; la tragere: puțin mai lung sau mai scurt, cu [[Z]] apăsat zoom |
-| [[Alt]] | la setarea sau tragerea unui punct: doar pe grilă, fără fixare pe colțuri și mijloace; cu {{ui:sketch.select}}: clic pe un punct comută între colț și punct neted, tragerea unui mâner separă mânerele, tragerea unei linii o îndoaie într-o curbă, tragerea unei selecții din mai multe părți trage o copie |
+| [[Alt]] | la setarea sau tragerea unui punct: doar pe grilă, fără fixare pe colțuri și mijloace; cu {{ui:sketch.select}}: clic pe un punct comută între colț și punct neted, tragerea unui mâner separă mânerele, tragerea unei linii o îndoaie într-o curbă, tragerea unei selecții din mai multe părți sau a unei imagini trage o copie |
 | digit, [[<]], [[Tab]], [[Enter]] | la desenare: tastează și setează lungimea și unghiul următoarei linii |
 | [[1]] până la [[5]] | când nu desenezi: alege {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} sau {{ui:sketch.freehand}}; cu {{ui:sketch.select}} și o selecție, [[1]]–[[3]] fac drept/colț, curbă sau neted |
 | [[6]], [[7]], [[8]] | când nu desenezi: comută {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} și {{ui:sketch.bezierSplit}}; [[8]] separă mânerele punctelor netede selectate |
