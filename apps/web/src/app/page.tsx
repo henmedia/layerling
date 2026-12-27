@@ -1695,6 +1695,7 @@ export default function Home() {
   const newDesignsOnServerLocked = serverNewDesigns === "always";
   const newDesignsOnServer = newDesignsOnServerLocked || (newDesignsChoice ?? serverNewDesigns === "on");
   const changeNewDesignsOnServer = useCallback((on: boolean) => {
+    if (serverNewDesignsRef.current === "always") return;
     setNewDesignsChoice(on);
     try {
       window.localStorage.setItem(NEW_DESIGNS_ON_SERVER_KEY, on ? "1" : "0");
@@ -1978,6 +1979,7 @@ export default function Home() {
   const newDesignsGoToServer = useCallback(() => sharedEnabledRef.current && (
     serverNewDesignsRef.current === "always" || (newDesignsChoiceRef.current ?? serverNewDesignsRef.current === "on")
   ), []);
+  const createProjectInStoreFolderRef = useRef<(options?: { keepQuery?: boolean }) => Promise<void>>(async () => undefined);
   // Left open on an iPad, which greys out files of types it does not know (#219).
   const dashboardImportAccept = useFileAccept(`.lyl,.skf,.zip,.stl,.obj,.mtl,.3mf,.step,.stp,.svg,.dxf,image/svg+xml,${PICTURE_FILE_ACCEPT}`);
   // A backup ZIP or a .lyl from a backup folder; left open on an iPad too, which greys out .lyl (#2385).
@@ -3375,14 +3377,16 @@ export default function Home() {
   }, [designFolders, normalizedQuery, openFolderId]);
 
   const createFolder = (name: string) => {
-    // With new designs on the server, a folder belongs there too: one in the browser would only ever stay empty.
-    if (newDesignsGoToServer()) {
-      void createStoreFolderRef.current(name).then((made) => {
+    void (async () => {
+      await serverAnswer.wait();
+      // With new designs on the server, a folder belongs there too: one in the browser would only ever stay empty.
+      if (newDesignsGoToServer()) {
+        const made = await createStoreFolderRef.current(name);
         if (made) setDashboardNotice(t("notice.folderMadeOnServer", { name: name.trim() }));
-      });
-      return;
-    }
-    setDesignFolders((current) => createDesignFolder(current, name, openFolderId, createLocalId("folder"), Date.now()));
+        return;
+      }
+      setDesignFolders((current) => createDesignFolder(current, name, openFolderId, createLocalId("folder"), Date.now()));
+    })();
   };
   const changeFolders = (change: (folders: DesignFolder[]) => DesignFolder[]) => {
     setDesignFolders((current) => stampChangedFolders(current, change(current)));
@@ -3867,7 +3871,12 @@ export default function Home() {
     if (!bareEditorStart || !mounted) return;
     setBareEditorStart(false);
     // What else the address carried (the screenshot script's guide mark, diagnose, test cases) stays on it.
-    createAndOpenProject(undefined, { keepQuery: true });
+    void (async () => {
+      await serverAnswer.wait();
+      if (viewRef.current !== "editor" || activeProjectIdRef.current || openingSharedRef.current) return;
+      if (newDesignsGoToServer()) await createProjectInStoreFolderRef.current({ keepQuery: true });
+      else createAndOpenProject(undefined, { keepQuery: true });
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bareEditorStart, mounted]);
 
@@ -4414,6 +4423,7 @@ export default function Home() {
    * went away - the design is in both places, and the notice says so.
    */
   const takeSharedProjectIntoBrowser = useCallback(async (sharedProject: SharedProject) => {
+    if (serverNewDesignsRef.current === "always") return;
     setDashboardNotice(t("notice.takingIntoBrowser", { name: sharedProject.name }));
     let putBack: (() => Promise<void>) | null = null;
     // A save or rename of the working copy still on its way to the server goes first, so the file fetched is the
@@ -4897,7 +4907,7 @@ export default function Home() {
    * away - an empty file, but a real one - so the editor's automatic save has
    * somewhere to write from the first change on.
    */
-  const createProjectInStoreFolder = useCallback(async () => {
+  const createProjectInStoreFolder = useCallback(async (options: { keepQuery?: boolean } = {}) => {
     const targetPath = writableStorePath(sharedPathRef.current);
     // The name has to be free in both places, or the upload would collide with
     // a file this browser cannot see in its own list.
@@ -4931,15 +4941,16 @@ export default function Home() {
     }
     setProjects((current) => [{ ...project, sharedProject: binding }, ...current]);
     if (binding) void refreshSharedProjects();
-    openEditor(project.id, { allowMissingFromStorage: true });
+    openEditor(project.id, { allowMissingFromStorage: true, keepQuery: options.keepQuery });
   }, [projects, putProjectOnServer, refreshSharedProjects, sharedProjects]);
+  createProjectInStoreFolderRef.current = createProjectInStoreFolder;
 
   /** "Create new 3D design": in the server folder when new designs start there, decided once the server has answered. */
-  const createNewDesign = async () => {
+  const createNewDesign = async (options: { keepQuery?: boolean } = {}) => {
     await serverAnswer.wait();
     // On the server's tab a new design goes into the server folder that is open.
-    if ((dashboardSection === "shared" && sharedEnabledRef.current) || newDesignsGoToServer()) await createProjectInStoreFolder();
-    else createAndOpenProject();
+    if ((dashboardSection === "shared" && sharedEnabledRef.current) || newDesignsGoToServer()) await createProjectInStoreFolder(options);
+    else createAndOpenProject(undefined, options);
   };
 
   const openStoreFolder = useCallback((path: string) => {
@@ -5792,7 +5803,7 @@ export default function Home() {
           const base: DashboardProject = choice === "replace"
             ? card
             : { ...newProject(t("backupDiffers.copyName", { name }), projects.length + index, restored.shapes.length, card.folderId ?? null), createdAt: restored.createdAt };
-          const taken: DashboardProject = {
+          let taken: DashboardProject = {
             ...base,
             // A version the backup holds empty does not keep the picture of the shapes it replaces (#2411).
             ...(restored.shapes.length === 0 ? { thumbnailUrl: null, thumbnailVersion: undefined } : {}),
@@ -5835,6 +5846,13 @@ export default function Home() {
             clearUnsavedProject(taken.id, now);
             replaced += 1;
           } else {
+            if (toServer) {
+              const where = await storeFolderPath(serverBase, entries[index].folder ?? []);
+              const thumb = restored.shapes.length > 0 ? design.thumbnail : null;
+              const outcome = await placeNewDesign(thumb ? { ...taken, thumbnailUrl: pngDataUrl(thumb) } : taken, where);
+              taken = outcome.project;
+              if (outcome.problem && !serverProblem) serverProblem = outcome.problem;
+            }
             copied += 1;
           }
           warnOfNewerDesign(taken.name, restored.savedWithNewerVersion);
@@ -6053,7 +6071,7 @@ export default function Home() {
       openEditor(latest.id);
       return;
     }
-    createAndOpenProject();
+    void createNewDesign();
   };
 
   const openDashboard = (leaving?: { itemCount: number }) => {
@@ -6762,7 +6780,7 @@ export default function Home() {
             setEditorStarted(false);
             openDashboard();
           }}
-          onNewEmptyProject={() => createAndOpenProject()}
+          onNewEmptyProject={() => void createNewDesign()}
         >
           <div className={view === "editor" ? "editor-stage active" : "editor-stage"} aria-hidden={view !== "editor"}>
             <LayerlingEditor
