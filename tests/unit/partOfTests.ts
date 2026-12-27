@@ -25,7 +25,8 @@ export function itOfPart(starts: readonly number[]): typeof every {
     (mine() ? every : every.skip)(name, run, timeout);
   };
   const each = (rows: readonly unknown[]) => (name: string, run: (...row: unknown[]) => void | Promise<void>, timeout?: number) => {
-    for (const row of rows) (mine() ? every : every.skip).each([row])(name, run, timeout);
+    // Row by row, so the number of the row ("%#") is put in here.
+    rows.forEach((row, index) => (mine() ? every : every.skip).each([row])(name.replaceAll("%#", String(index)), run, timeout));
   };
   return Object.assign(one, { each }) as unknown as typeof every;
 }
