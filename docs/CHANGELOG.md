@@ -6,6 +6,16 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Building bricks: a little figure (Discussion #3085, djr0728; PR #3101 by @marcus040473):** **Figure** under Building bricks is a small person of a design of its own, in one piece and without moving parts. It stands on two studs, and only its height is set, from 7 plates (a child) to 15 plates. It is shaped to print standing without supports.
+
+- **Building bricks: a free size (Discussion #3095, dlguess; PR #3103 by @marcus040473):** A brick pulled larger gets more studs, so that it fits other bricks. With **Size** set to **Free (the studs grow with it)** it keeps its studs and grows as a whole, for a giant brick as a pencil holder for one. Drag it, type a size or set the distance from stud to stud (4 to 160 mm). It then fits only bricks of the same size. In the AI bridge: `brickScale: "free"` and `brickPitch`.
+
+- **Building bricks: a fit of its own for the underside (Discussion #1865; PR #3102 by @marcus040473):** Studs and underside can want different fits on the same printer. **Own fit underneath** in a brick's settings opens a second value for the tubes and pins that grip the studs below; while it is off, nothing changes. **Use this fit for all bricks** hands on both. The fit test now has twelve bricks, six two studs wide and six one stud wide. In the AI bridge: `brickPlayUnder`.
+
+- **Tool insert: a label at every pocket (Discussion #3084, trikesalot; PR #3100 by @marcus040473):** The Tool insert window has a text field for every pocket, numbered as in the picture. The text is engraved in front of the pocket, or turned at its right for a long tool, and can be dragged in the picture; it turns red where it runs into something. Letter height and engraving depth are the same for all labels, and the insert grows to take them. In the AI bridge: `labels`, `labelSize` and `labelDepth`.
+
+- **Draw the vase: settings like the editor's (Discussion #3091, tomzehner1; PR #3099 by @marcus040473):** The settings beside the drawing are now the editor's own rows, with a slider under each number, in groups that fold. A point's radius, height and angle have sliders too. The body form is drawn left of the axis, as in a sketch you revolve; vases drawn before stay as they are.
+
 - **A handle or a hole of your own stays when the lid is made again (found while fixing Discussion #3087):** A box made with **Hollow** that had a lid lost whatever else was in its group - a handle, a foot, a hole for a cable - as soon as the group was resized, the box was hollowed anew or its lid was changed, even with a plain lid. Now it stays in the group. After a resize it keeps its size and its distance to the wall, floor or rim it stands at; what reaches from wall to wall still does. The group keeps its color and its **Multicolor** setting.
 
 - **Arabic (PR #3094, @sevagjb):** The release-note cards of 1.209.0 to 1.215.0 in Arabic, with 66 corrected interface lines, the guide sentences that were missing and the QR code picture taken again.

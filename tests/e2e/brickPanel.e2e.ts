@@ -5,6 +5,7 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { ShapeInspector } from "@/components/workplane/ShapeInspector";
 import { libraryShapeAssets, makeShapeFromAsset } from "@/lib/shapeCatalog";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import type { BrickFit } from "@/lib/brickFit";
 import type { WorkplaneShape } from "@/types/layerling";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -27,7 +28,7 @@ afterEach(() => {
   root = null;
 });
 
-function mount(assetId = "brick", fields: Partial<WorkplaneShape> = {}, onUpdate: (patch: Partial<WorkplaneShape>) => void = () => {}, onBrickFitForAll?: (fit: number) => void, onMakeBrickFitTest?: (scale: string) => void) {
+function mount(assetId = "brick", fields: Partial<WorkplaneShape> = {}, onUpdate: (patch: Partial<WorkplaneShape>) => void = () => {}, onBrickFitForAll?: (fit: BrickFit) => void, onMakeBrickFitTest?: (scale: string) => void) {
   const asset = libraryShapeAssets.find((entry) => entry.id === assetId)!;
   const shape = { ...makeShapeFromAsset(asset, { x: 0, z: 0, elevation: 0 }), ...fields } as WorkplaneShape;
   container = document.createElement("div");
@@ -63,16 +64,50 @@ function choose(select: HTMLSelectElement, value: string) {
 
 describe("the building brick in the settings panel", () => {
   it("offers its fit for all bricks, and not on a locked brick (Discussion #2995)", () => {
-    const fits: number[] = [];
+    const fits: BrickFit[] = [];
     const button = (panel: HTMLElement) => panel.querySelector<HTMLButtonElement>("[data-testid=brick-fit-for-all]");
     const { panel } = mount("brick", { brickPlay: 0.15 }, () => {}, (fit) => fits.push(fit));
     expect(button(panel)!.textContent).toBe("Use this fit for all bricks");
     act(() => button(panel)!.click());
-    expect(fits).toEqual([0.15]);
+    expect(fits).toEqual([{ play: 0.15, under: null }]);
     act(() => root?.unmount());
     expect(button(mount("brick", { locked: true }, () => {}, () => {}).panel)!.disabled).toBe(true);
     act(() => root?.unmount());
     expect(button(mount().panel)).toBeNull();
+  });
+
+  it("gives the underside a fit of its own when asked, and lets it follow again (Discussion #1865)", () => {
+    const patches: Partial<WorkplaneShape>[] = [];
+    const own = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLLabelElement>("label")].find((label) => label.textContent === "Own fit underneath")?.querySelector<HTMLInputElement>("input");
+    const { panel } = mount("brick", { brickPlay: 0.1 }, (patch) => patches.push(patch));
+    expect(rowNamed(panel, "Fit underneath (mm)")).toBeUndefined();
+    act(() => own(panel)!.click());
+    expect(patches.at(-1)).toMatchObject({ brickPlay: 0.1, brickPlayUnder: 0.1 });
+    act(() => root?.unmount());
+    const set = mount("brick", { brickPlay: 0, brickPlayUnder: 0.1 }, (patch) => patches.push(patch)).panel;
+    expect(Number(field(set, "Fit (mm)").value)).toBe(0);
+    type(field(set, "Fit underneath (mm)"), "0.15");
+    expect(patches.at(-1)).toMatchObject({ brickPlay: 0, brickPlayUnder: 0.15 });
+    act(() => own(set)!.click());
+    expect(patches.at(-1)).toHaveProperty("brickPlayUnder", undefined);
+    act(() => root?.unmount());
+    for (const [id, fields] of [["brick-gear", {}], ["brick-looseStuds", {}], ["brick-baseplate", {}]] as const) {
+      expect(own(mount(id, fields).panel), id).toBeUndefined();
+      act(() => root?.unmount());
+    }
+    // The holes for studs have one fit, the underside's.
+    const holes = mount("brick-studHoles", { brickPlay: 0.1 }, (patch) => patches.push(patch)).panel;
+    expect(own(holes)).toBeUndefined();
+    expect(Number(field(holes, "Fit (mm)").value)).toBe(0.1);
+    type(field(holes, "Fit (mm)"), "0.2");
+    expect(patches.at(-1)).toMatchObject({ brickPlay: 0.1, brickPlayUnder: 0.2 });
+    act(() => root?.unmount());
+    // A figure has no studs either: its one fit is that of the holes in its sole (Discussion #3085).
+    const figure = mount("brick-figure", { brickPlay: 0, brickPlayUnder: 0.1 }, (patch) => patches.push(patch)).panel;
+    expect(own(figure)).toBeUndefined();
+    expect(Number(field(figure, "Fit (mm)").value)).toBe(0.1);
+    type(field(figure, "Fit (mm)"), "0.15");
+    expect(patches.at(-1)).toMatchObject({ brickPlay: 0, brickPlayUnder: 0.15 });
   });
 
   it("makes the brick fit test in the brick's own scale, from a locked brick too (Discussion #2995)", () => {
@@ -96,7 +131,7 @@ describe("the building brick in the settings panel", () => {
     expect(hint(panel, "Height (plates)")).toBe("31.8 × 15.8 mm, 11.4 mm high with the studs. One plate is a third of a brick. Fits the studs of toy bricks you already have.");
     expect(selectNamed(panel, "Common size")!.value).toBe("4x2");
     expect([...selectNamed(panel, "Studs on top")!.options].map((option) => option.textContent)).toEqual(["All", "None (smooth tile)", "One in the middle"]);
-    expect(selectNamed(panel, "Type")!.options).toHaveLength(21);
+    expect(selectNamed(panel, "Type")!.options).toHaveLength(22);
   });
 
   it("shows the slope's angle, a diameter for round parts and the arm of a corner", () => {
@@ -188,6 +223,21 @@ describe("the building brick in the settings panel", () => {
     expect(hint(mount("brick-axleHole").panel, "Height (plates)")).not.toContain("Axle holes go where");
     act(() => root?.unmount());
     expect(hint(mount("brick-axleHole", { brickWidth: 1 }).panel, "Height (plates)")).toContain("Axle holes go where four studs meet");
+  });
+
+  it("sets only the height of a figure, within what a figure can be, and its fit (Discussion #3085)", () => {
+    const patches: Partial<WorkplaneShape>[] = [];
+    const { panel } = mount("brick-figure", {}, (patch) => patches.push(patch));
+    for (const label of ["Length (studs)", "Width (studs)"]) expect(rowNamed(panel, label), label).toBeUndefined();
+    for (const label of ["Common size", "Studs on top"]) expect(selectNamed(panel, label), label).toBeUndefined();
+    expect(panel.textContent).not.toContain("Hollow underneath");
+    expect(hint(panel, "Height (plates)")).toContain("Stands on two studs");
+    type(field(panel, "Height (plates)"), "13");
+    expect(patches.at(-1)).toMatchObject({ brickType: "figure", brickPlates: 13, width: 15.8, depth: 7.8 });
+    type(field(panel, "Height (plates)"), "30");
+    expect(patches.at(-1)).toMatchObject({ brickPlates: 15 });
+    choose(selectNamed(panel, "Type")!, "block");
+    expect(patches.at(-1)).toMatchObject({ brickType: "block", brickLength: 2, brickWidth: 1 });
   });
 
   it("warns about a window or door too small for its opening", () => {

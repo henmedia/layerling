@@ -21053,7 +21053,7 @@ html[data-theme="dark"] .color-recent {
 
 .vase-drawing-window .vz {
   flex: 1;
-  grid-template-rows: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
   min-height: 0;
 }
 
@@ -21061,9 +21061,47 @@ html[data-theme="dark"] .color-recent {
   min-height: 0;
 }
 
-.vase-drawing-window .vz svg {
+.vase-drawing-window .vz-board > svg {
   height: 100%;
   min-height: 220px;
+}
+
+/* The settings beside the board are the editor's own rows and folding groups (Discussion #3091); their buttons share
+   the column's width. */
+.vase-drawing-window .vz-group:first-child {
+  border-top: 0;
+}
+
+.vase-drawing-window .vz-group .vz-row {
+  gap: 8px;
+}
+
+.vase-drawing-window .vz-group .vz-num + .vz-num {
+  margin-top: 6px;
+}
+
+.vase-drawing-window .vz-group .vz-row > button {
+  flex: 1 1 auto;
+}
+
+/* A number that is only shown (opacity, Trace's settings) stands where a number field's would. */
+.vase-drawing-window .vz-group .range-value-control output {
+  flex: 1;
+  color: #57432f;
+  font: 750 14px/1 var(--font-ui);
+  text-align: right;
+}
+
+html[data-theme="dark"] .vase-drawing-window .vz-group .range-value-control output {
+  color: #f1e9dc;
+}
+
+html[data-theme="dark"] .vase-drawing-window .range-control input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, #d27009 0 var(--slider-pos), #5a4a3a var(--slider-pos) 100%);
+}
+
+html[data-theme="dark"] .vase-drawing-window .range-control input[type="range"]::-moz-range-track {
+  background: #5a4a3a;
 }
 
 /* Wide: the board on the left, the settings in a column on the right. The column scrolls on its own when the
@@ -21074,7 +21112,8 @@ html[data-theme="dark"] .color-recent {
     column-gap: 14px;
   }
 
-  .vase-drawing-window .vz > .vz-board {
+  .vase-drawing-window .vz > .vz-board,
+  .vase-drawing-window .vz > .vz-hint {
     grid-column: 1;
   }
 
@@ -21083,6 +21122,7 @@ html[data-theme="dark"] .color-recent {
     flex-direction: column;
     gap: 8px;
     grid-column: 2;
+    grid-row: 1 / span 2;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -21121,7 +21161,7 @@ html[data-theme="dark"] .color-recent {
     grid-template-rows: none;
   }
 
-  .vase-drawing-window .vz svg {
+  .vase-drawing-window .vz-board > svg {
     height: min(62dvh, 520px);
   }
 }
@@ -21724,6 +21764,110 @@ svg.taking-out .tool-insert-ground {
   vector-effect: non-scaling-stroke;
 }
 
+/* A pocket's number, as the label fields count them, and the pocket whose label is being typed. */
+.tool-insert-number {
+  fill: #7a3f05;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 3;
+  paint-order: stroke;
+  vector-effect: non-scaling-stroke;
+  font-weight: 700;
+}
+
+.tool-insert-pocket.labelled {
+  fill: rgba(208, 114, 16, 0.45);
+  stroke-width: 3;
+}
+
+.tool-insert-label {
+  cursor: move;
+}
+
+.tool-insert-label > rect {
+  fill: rgba(255, 255, 255, 0.72);
+}
+
+.tool-insert-label > path {
+  fill: #1d2b3a;
+}
+
+/* A label that runs into a pocket, a grip recess or another label. */
+.tool-insert-label.clash > rect {
+  stroke: #c62828;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.tool-insert-label.clash > path {
+  fill: #c62828;
+}
+
+.tool-insert-labels {
+  display: grid;
+  gap: 6px;
+}
+
+.tool-insert-labels > span {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Many pockets scroll here, so the settings below stay near. */
+.tool-insert-label-list {
+  display: grid;
+  gap: 6px;
+  max-height: 230px;
+  overflow-y: auto;
+}
+
+.tool-insert-label-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 32px;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+}
+
+.tool-insert-label-row > span {
+  text-align: end;
+}
+
+.tool-insert-label-row > input {
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  color: #1d2b3a;
+  background: #fff;
+  border: 1px solid #c9d1da;
+  border-radius: 6px;
+}
+
+.top-action-body .tool-insert-label-row > button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: #1d2b3a;
+  background: #fff;
+  border: 1px solid #c9d1da;
+  border-radius: 6px;
+}
+
+.top-action-body .tool-insert-label-row > button[aria-pressed="true"] {
+  color: #fff;
+  background: #2f6fb3;
+  border-color: #2f6fb3;
+}
+
+.top-action-body .tool-insert-label-row > button:disabled {
+  opacity: 0.45;
+}
+
+.tool-insert-panel .tool-insert-clash {
+  color: #b3261e;
+}
+
 .top-action-body .tool-insert-clear {
   justify-self: start;
   padding: 4px 10px;
@@ -21739,6 +21883,17 @@ html[data-theme="dark"] .tool-insert-paper select {
   color: #ddccb9;
   background: #35281b;
   border-color: #5e4c3a;
+}
+
+html[data-theme="dark"] .tool-insert-label-row > input,
+html[data-theme="dark"] .top-action-body .tool-insert-label-row > button:not([aria-pressed="true"]) {
+  color: #ddccb9;
+  background: #35281b;
+  border-color: #5e4c3a;
+}
+
+html[data-theme="dark"] .tool-insert-panel .tool-insert-clash {
+  color: #ff9c8f;
 }
 
 html[data-theme="dark"] .tool-insert-large {

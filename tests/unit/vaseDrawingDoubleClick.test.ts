@@ -76,8 +76,8 @@ describe("the vase drawing: a double-click on the line adds a point (Discussion 
     const { svg, points } = board();
     const before = points();
     const [[, y0], [, y1]] = before;
-    // Left of the axis lies only the mirrored half, which is not edited.
-    doubleClick(svg, () => svg, -5, (y0 + y1) / 2);
+    // Right of the axis lies only the mirrored half, which is not edited.
+    doubleClick(svg, () => svg, 5, (y0 + y1) / 2);
     expect(points()).toEqual(before);
   });
 

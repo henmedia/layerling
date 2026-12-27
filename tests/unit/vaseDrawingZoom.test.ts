@@ -52,7 +52,7 @@ describe("the vase drawing keeps its zoom when a point is dropped (Discussion #1
   it("still follows a shape that grows past a view showing all of it", () => {
     const { svg, viewBox } = board();
     const fitted = viewBox();
-    drag(svg, 1, fitted[0] + fitted[2] * 3, -(fitted[1] + fitted[3] / 2));
+    drag(svg, 1, fitted[0] - fitted[2] * 3, -(fitted[1] + fitted[3] / 2));
     const after = viewBox();
     expect(after[2]).toBeGreaterThan(fitted[2]);
   });

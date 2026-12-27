@@ -262,6 +262,7 @@ Druge nastavitve so za oboje enake:
 - **{{ui:toolInsert.chamfer}}:** posname zgornje robove ležišč pod 45°, od 0 do 5 mm, da orodje laže pade na mesto. Pri 0 ostane rob raven. Posnetje nastane v stopnicah po največ 0,2 mm, približno po en tiskalni sloj, in nikoli ne prereže stranice vložka.
 - **{{ui:toolInsert.gripDiameter}}:** širina vdolbin za prste, 8 do 50 mm. Klikni v sliko {{ui:toolInsert.view.pockets}}, da postaviš okroglo vdolbino, globoko kot ležišča, da prst pride pod orodje - najbolje počez čez steblo, napol ob njem. Povleci vdolbino, da jo premakneš, klikni jo znova, da jo odstraniš; lahko jih je do 24. Pika označuje sredino vsake vdolbine, črtkan krog pa kaže, kam jo bo postavil naslednji klik.
 - **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} gre navpično navzdol z ravnim dnom; {{ui:toolInsert.gripShape.round}} izdolbe vdolbino kot skodelico do dna ležišč, kar je prijetnejše za prst.
+- **{{ui:toolInsert.labels}}:** besedilo, vgravirano ob ležišču, da se vidi, katero orodje sodi kam. Vsako ležišče ima polje z isto številko kot na sliki; prazno polje ne naredi napisa. Napis stoji pred svojim ležiščem; gumb ob polju ga zavrti in postavi desno od ležišča, za dolgo orodje, ki leži pokonci. Napis premakneš tako, da ga povlečeš na sliki. Obarva se rdeče, kjer sega v ležišče, vdolbino za prste ali drug napis. {{ui:toolInsert.labelSize}} (3 do 30 mm) in {{ui:toolInsert.labelDepth}} (0,2 do 5 mm) veljata za vse napise, vložek pa se poveča, da imajo prostor.
 
 Pod {{ui:toolInsert.base}} izbereš, za kaj je vložek:
 

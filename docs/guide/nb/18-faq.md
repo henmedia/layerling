@@ -536,7 +536,7 @@ Mer: [Skriverens spillerom: pasningstesten](chapter:printing#your-printer-s-play
 
 ### Byggeklossene mine sitter for stramt eller for løst. Hvordan finner jeg riktig pasning?
 
-Velg en kloss og klikk på {{ui:workspace.fitTestMake}} i innstillingene dens. Det legger seks små klosser på platen, hver med sin pasning og tallet på forsiden. Skriv dem ut og prøv dem på klosser du har. Skriv inn tallet fra den som holder best, under {{ui:brick.play}} på en kloss, og klikk på {{ui:brick.playForAll}}: alle klosser i designet får denne pasningen, og nye klosser starter med den. Låste klosser og klosser i grupper beholder sin.
+Velg en kloss og klikk på {{ui:workspace.fitTestMake}} i innstillingene dens. Det legger tolv små klosser på platen, hver med sin pasning og tallet på forsiden. Skriv dem ut og prøv dem på klosser du har. Skriv inn tallet fra den som holder best, under {{ui:brick.play}} på en kloss, og klikk på {{ui:brick.playForAll}}: alle klosser i designet får denne pasningen, og nye klosser starter med den. Låste klosser og klosser i grupper beholder sin. {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
 
 Mer: [Byggeklosser](chapter:shapes#byggeklosser)
 

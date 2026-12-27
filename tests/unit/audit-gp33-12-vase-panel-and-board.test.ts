@@ -306,8 +306,8 @@ describe("Audit gp33-12: the vase's panel and its drawing board change it one af
     await finish();
     const steps = vase.editor.history.length - 1;
     const height = vase.editor.shape.height, width = vase.editor.shape.width;
-    act(() => { svg.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", shiftKey: true, bubbles: true })); });
-    act(() => { svg.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", shiftKey: true, bubbles: true })); });
+    act(() => { svg.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", shiftKey: true, bubbles: true })); });
+    act(() => { svg.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", shiftKey: true, bubbles: true })); });
     const before = points(vase.vase());
     choose("Cross-section", "welle");
     await finish();
@@ -467,7 +467,7 @@ describe("Audit gp33-12: the vase's panel and its drawing board change it one af
     pointer(board().querySelectorAll(".vase-drawing-host .vz-hit")[1], "pointerdown", 10, 10);
     pointer(svg, "pointerup", 10, 10);
     await finish();
-    const arrow = () => act(() => { svg.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", shiftKey: true, bubbles: true })); });
+    const arrow = () => act(() => { svg.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", shiftKey: true, bubbles: true })); });
     const width = () => vase.editor.shape.width;
     const before = width();
     arrow();

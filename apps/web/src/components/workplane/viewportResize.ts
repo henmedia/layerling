@@ -10,7 +10,7 @@ import { MAX_EGG_SIZE, eggFootprint, eggFromSize, eggHasHalves, eggScaledPatch, 
 import { isParametricLatch, latchFromSize } from "@/lib/latchShape";
 import { isParametricShapedCylinder, shapedBulgeDragPatch } from "@/lib/shapedCylinder";
 import { pulleyFootprint, pulleyFromSize, pulleySizedPatch } from "@/lib/pulleyGeometry";
-import { brickSizeAlong, brickSizedPatch } from "@/lib/brickResize";
+import { brickResizesFreely, brickSizeAlong, brickSizedPatch } from "@/lib/brickResize";
 import { brailleLayout } from "@/lib/braille";
 import { brailleFromSize, brailleSizeAlong, brailleSizedPatch } from "@/lib/brailleResize";
 import { pipeClampPlan } from "@/lib/pipeClamp";
@@ -88,6 +88,11 @@ function isParametricOpenGrid(shape: WorkplaneShape) {
 /** A building brick built from its settings (never stretched): whole studs and plates. */
 function isParametricBrick(shape: WorkplaneShape) {
   return shape.kind === "brick" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+}
+
+/** A building brick of the free scale (Discussion #3095): it keeps its studs and is made larger or smaller as a whole. */
+function isFreeBrick(shape: WorkplaneShape) {
+  return isParametricBrick(shape) && brickResizesFreely(shape);
 }
 
 /** A Braille body built from its settings (never stretched): plate dimensions clamp around ISO dots. */
@@ -750,16 +755,27 @@ export function patchWithUniformHeightScale(
   const wantedDepth = patch.depth;
   // A GT2 pulley takes a new size as teeth: without them the height step below set the old width back. A shaped cylinder
   // with an opening would take a height that keeps its wall, and the step below scaled that one: 23.85 mm instead of 20.
+  const wantedHeight = patch.height;
   if (!isParametricShapedCylinder(shape)) patch = pulleySizedPatch(shape, patch);
+  // A brick of the free scale took its height along with its width or depth: scaled below as well, it grew twice.
+  const grownWhole = isFreeBrick(shape) && (wantedWidth !== undefined || wantedDepth !== undefined);
+  // Its elevation was worked out for the old height: the middle stays where the patch put it, or a tilted brick and one
+  // on a wall slid along the face they stand on.
+  if (grownWhole && wantedHeight === undefined && patch.elevation !== undefined && patch.height !== undefined) {
+    patch = { ...patch, elevation: patch.elevation - (patch.height - shape.height) / 2 };
+  }
   const base = { ...shape, ...patch } as WorkplaneShape;
   const frame = selectionFrameForShapes([base], [base.id]);
   if (!frame) {
     return patch;
   }
-  const startBottom = fromBottom ?? selectionWorldYBounds(frame).min;
+  // The lowest point of a brick that grew as a whole is the one it had before: its height moved it already where the
+  // brick is tilted.
+  const startFrame = grownWhole ? selectionFrameForShapes([shape], [shape.id]) : null;
+  const startBottom = fromBottom ?? selectionWorldYBounds(startFrame ?? frame).min;
   let merged: Partial<WorkplaneShape> = {
     ...patch,
-    ...resizeShapeAlongFrameNormal(base, frame, Math.max(MIN_SHAPE_SIZE, frame.height * scale), false),
+    ...(grownWhole ? {} : resizeShapeAlongFrameNormal(base, frame, Math.max(MIN_SHAPE_SIZE, frame.height * scale), false)),
   };
   // On a round-rope pulley, changing height (rope diameter) also changes flangeRadius; sizing width and height
   // together against the original target keeps the requested outer diameter instead of inflating it by the new rim.
@@ -842,8 +858,11 @@ export function resizeShapeFromFrameHandle(
   keepOnSides = false,
   workplane?: PlacementWorkplane,
 ): Partial<WorkplaneShape> {
+  // A brick of the free scale has one size for all directions: every handle keeps its proportions, as with Shift on a
+  // corner and Keep proportions on a side.
+  const whole = isFreeBrick(transform.startShape);
   // A GT2 pulley (Discussion #1319) takes the size as teeth and belt width.
-  return sizedPatchKeepingBase(transform.startShape, resizeShapeFromFrameHandleBox(transform, point, handleKey, shiftKey, altKey, step, maxSize, freeAxes, keepOnSides, workplane));
+  return sizedPatchKeepingBase(transform.startShape, resizeShapeFromFrameHandleBox(transform, point, handleKey, shiftKey || whole, altKey, step, maxSize, freeAxes, keepOnSides || whole, workplane));
 }
 
 function resizeShapeFromFrameHandleBox(

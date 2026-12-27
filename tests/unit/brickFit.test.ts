@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { brickEntrySettings } from "@/lib/brick";
-import { brickFitChanges, keptBrickFit, saveBrickFitForNewDesigns, withBrickFit, withKeptBrickFit } from "@/lib/brickFit";
+import { brickEntrySettings, brickSettings } from "@/lib/brick";
+import { brickFitChanges, brickFitMessage, brickFitOf, keptBrickFit, saveBrickFitForNewDesigns, withBrickFit, withKeptBrickFit } from "@/lib/brickFit";
 import { libraryShapeAssets, makeShapeFromAsset } from "@/lib/shapeCatalog";
 import { normalizeWorkspaceSettings, readWorkspaceDefault, saveShapeDefaultsForNewDesigns } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -27,7 +27,7 @@ function memoryStorage(): Storage {
 describe("one fit for all building bricks (Discussion #2995)", () => {
   it("changes only the fit of the bricks that have another one, their size and place staying", () => {
     const shapes = [brick("a", { brickPlay: 0.15 }), brick("b"), brick("c", {}, "brick-slope"), brick("d", { rotation: 30, rotationX: 90 })];
-    const changes = brickFitChanges(shapes, 0.15);
+    const changes = brickFitChanges(shapes, { play: 0.15, under: null });
     expect(changes.map(({ id }) => id)).toEqual(["b", "c", "d"]);
     for (const { id, patch } of changes) {
       const before = shapes.find((shape) => shape.id === id)!;
@@ -48,11 +48,11 @@ describe("one fit for all building bricks (Discussion #2995)", () => {
       { ...box, id: "group", groupedShapes: [brick("inside")] } as WorkplaneShape,
       brick("mesh", { importedMesh: mesh }),
     ];
-    expect(brickFitChanges(shapes, 0.2)).toEqual([]);
+    expect(brickFitChanges(shapes, { play: 0.2, under: 0.1 })).toEqual([]);
   });
 
   it("takes the smallest and largest fit, zero and values between the steps", () => {
-    const fitOf = (fit: number, from = 0.1) => brickFitChanges([brick("a", { brickPlay: from })], fit)[0]?.patch.brickPlay;
+    const fitOf = (fit: number, from = 0.1) => brickFitChanges([brick("a", { brickPlay: from })], { play: fit })[0]?.patch.brickPlay;
     expect(fitOf(-0.3)).toBe(-0.3);
     expect(fitOf(0.5)).toBe(0.5);
     expect(fitOf(0)).toBe(0);
@@ -62,7 +62,7 @@ describe("one fit for all building bricks (Discussion #2995)", () => {
   });
 
   it("starts every library brick with the fit kept, and nothing else of it", () => {
-    const { brick: kept } = normalizeWorkspaceSettings({ shapeCustomizations: withBrickFit({}, 0.1) }).shapeCustomizations;
+    const { brick: kept } = normalizeWorkspaceSettings({ shapeCustomizations: withBrickFit({}, { play: 0.1 }) }).shapeCustomizations;
     for (const asset of libraryShapeAssets.filter((candidate) => candidate.kind === "brick")) {
       expect(makeShapeFromAsset(asset, undefined, kept), asset.id).toMatchObject({ ...brickEntrySettings(asset.id), brickPlay: 0.1 });
     }
@@ -70,9 +70,9 @@ describe("one fit for all building bricks (Discussion #2995)", () => {
 
   it("keeps the kind's other defaults, and stores nothing for the app's own fit", () => {
     const defaults = { brick: { color: "#112233", brickPlay: 0.1 }, box: { height: 12 } };
-    expect(withBrickFit(defaults, -0.05)).toEqual({ brick: { color: "#112233", brickPlay: -0.05 }, box: { height: 12 } });
-    expect(withBrickFit(defaults, 0)).toEqual({ brick: { color: "#112233" }, box: { height: 12 } });
-    expect(withBrickFit({ brick: { brickPlay: 0.1 } }, 0)).toEqual({});
+    expect(withBrickFit(defaults, { play: -0.05 })).toEqual({ brick: { color: "#112233", brickPlay: -0.05 }, box: { height: 12 } });
+    expect(withBrickFit(defaults, { play: 0 })).toEqual({ brick: { color: "#112233" }, box: { height: 12 } });
+    expect(withBrickFit({ brick: { brickPlay: 0.1 } }, { play: 0 })).toEqual({});
     expect(keptBrickFit({})).toBe(0);
     expect(keptBrickFit(defaults)).toBe(0.1);
   });
@@ -81,9 +81,9 @@ describe("one fit for all building bricks (Discussion #2995)", () => {
     const storage = memoryStorage();
     saveShapeDefaultsForNewDesigns("cone", { height: 40 }, storage);
     saveShapeDefaultsForNewDesigns("brick", { color: "#112233" }, storage);
-    expect(saveBrickFitForNewDesigns(0.15, storage)).toBe(true);
+    expect(saveBrickFitForNewDesigns({ play: 0.15 }, storage)).toBe(true);
     expect(readWorkspaceDefault(storage)?.workspace.shapeCustomizations).toMatchObject({ cone: { height: 40 }, brick: { color: "#112233", brickPlay: 0.15 } });
-    saveBrickFitForNewDesigns(0, storage);
+    saveBrickFitForNewDesigns({ play: 0 }, storage);
     expect(readWorkspaceDefault(storage)?.workspace.shapeCustomizations.brick?.brickPlay).toBeUndefined();
   });
 
@@ -93,5 +93,55 @@ describe("one fit for all building bricks (Discussion #2995)", () => {
     expect(withKeptBrickFit("brick", { brickPlay: 0 }, defaults)).toEqual({ brickPlay: 0 });
     expect(withKeptBrickFit("brick", { brickLength: 6 }, {})).toEqual({ brickLength: 6 });
     expect(withKeptBrickFit("box", { height: 3 }, defaults)).toEqual({ height: 3 });
+  });
+});
+
+describe("a fit of its own for the underside (Discussion #1865)", () => {
+  const fitOf = (fields: Parameters<typeof brickSettings>[0]) => brickFitOf(brickSettings(fields));
+
+  it("hands on what the brick has: both fits, only the one on top, or only the one underneath", () => {
+    expect(fitOf({ brickPlay: 0.1 })).toEqual({ play: 0.1, under: null });
+    expect(fitOf({ brickPlay: 0, brickPlayUnder: 0.1 })).toEqual({ play: 0, under: 0.1 });
+    // No tubes or pins: a gear, loose studs, a solid baseplate, a brick of one stud.
+    for (const fields of [{ brickType: "gear" }, { brickType: "looseStuds" }, { brickHollow: false }, { brickLength: 1, brickWidth: 1 }] as const) expect(fitOf({ ...fields, brickPlay: 0.1, brickPlayUnder: 0.2 })).toEqual({ play: 0.1 });
+    expect(fitOf({ brickType: "studHoles", brickPlay: 0.1 })).toEqual({ under: 0.1 });
+    expect(fitOf({ brickType: "undersideHole", brickPlay: 0.1, brickPlayUnder: 0 })).toEqual({ under: 0 });
+  });
+
+  it("gives every brick both, and lets the underside follow again", () => {
+    const shapes = [brick("a"), brick("b", { brickPlayUnder: 0.1 }), brick("c", { brickPlay: 0.05, brickPlayUnder: 0.1 })];
+    const both = brickFitChanges(shapes, { play: 0.05, under: 0.1 });
+    expect(both.map(({ id, patch }) => [id, patch.brickPlay, patch.brickPlayUnder])).toEqual([["a", 0.05, 0.1], ["b", 0.05, 0.1]]);
+    const follow = brickFitChanges(shapes, { play: 0, under: null });
+    expect(follow.map(({ id }) => id)).toEqual(["b", "c"]);
+    for (const { patch } of follow) expect(patch).toHaveProperty("brickPlayUnder", undefined);
+  });
+
+  it("leaves the part not handed on as each brick has it", () => {
+    const shapes = [brick("a", { brickPlay: 0.05, brickPlayUnder: 0.1 })];
+    expect(brickFitChanges(shapes, { play: 0.2 })[0].patch).toMatchObject({ brickPlay: 0.2, brickPlayUnder: 0.1 });
+    expect(brickFitChanges(shapes, { under: 0 })[0].patch).toMatchObject({ brickPlay: 0.05, brickPlayUnder: 0 });
+    // A gear has no underside to change.
+    expect(brickFitChanges([brick("g", {}, "brick-gear")], { under: 0.1 })).toEqual([]);
+  });
+
+  it("starts new bricks with it, from the library and through MCP", () => {
+    const defaults = normalizeWorkspaceSettings({ shapeCustomizations: withBrickFit({}, { play: 0, under: 0.1 }) }).shapeCustomizations;
+    expect(defaults.brick).toEqual({ brickPlayUnder: 0.1 });
+    const asset = libraryShapeAssets.find((candidate) => candidate.id === "brick-plate")!;
+    expect(makeShapeFromAsset(asset, undefined, defaults.brick)).toMatchObject({ brickPlay: 0, brickPlayUnder: 0.1, brickPlates: 1 });
+    expect(withBrickFit(defaults, { play: 0.1 }).brick).toEqual({ brickPlay: 0.1, brickPlayUnder: 0.1 });
+    expect(withBrickFit(defaults, { play: 0, under: null })).toEqual({});
+    expect(withKeptBrickFit("brick", { brickLength: 6 }, defaults)).toEqual({ brickLength: 6, brickPlayUnder: 0.1 });
+    // A fit asked for holds underneath as well, one asked for there wins, and null follows.
+    expect(withKeptBrickFit("brick", { brickPlay: 0.2 }, defaults)).toEqual({ brickPlay: 0.2 });
+    expect(withKeptBrickFit("brick", { brickPlayUnder: 0 }, defaults)).toEqual({ brickPlayUnder: 0 });
+    expect(withKeptBrickFit("brick", { brickLength: 6 }, defaults, true)).toEqual({ brickLength: 6 });
+  });
+
+  it("says which fit all bricks have now", () => {
+    expect(brickFitMessage({ play: 0.1, under: null })).toBe("Fit for all bricks: 0.1 mm");
+    expect(brickFitMessage({ play: 0, under: 0.1 })).toBe("Fit for all bricks: 0 mm, underneath 0.1 mm");
+    expect(brickFitMessage({ under: 0.1 })).toBe("Fit underneath for all bricks: 0.1 mm");
   });
 });
