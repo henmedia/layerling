@@ -526,14 +526,18 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
     setCorrections(withPocketCorrection(drag.corrections, drag.shown, ring));
     change({ labels: labelsOfChangedPocket(drag.labels, drag.shown, ring) });
   };
+  /** Where the pointer takes the dragged point: no further than the picture shows, so the point can always be taken again. */
+  const draggedPointTo = (drag: NonNullable<typeof outlineDrag>, event: React.PointerEvent): TracePoint | null => {
+    const spot = pointerIn(pocketsRef.current, event);
+    if (!spot) return null;
+    const { left, top, width, height } = drag.frame;
+    return { x: Math.min(left + width, Math.max(left, spot.x + drag.dx)), y: Math.min(top + height, Math.max(top, spot.y + drag.dy)) };
+  };
   const moveOutline = (event: React.PointerEvent) => {
     if (!outlineDrag || event.isPrimary === false) return;
     if (!outlineDrag.moved && Math.hypot(event.clientX - outlineDrag.startX, event.clientY - outlineDrag.startY) <= CLICK_SLACK) return;
-    const spot = pointerIn(pocketsRef.current, event);
-    if (!spot) return;
-    // No further than the picture shows, so the point can always be taken again.
-    const { left, top, width, height } = outlineDrag.frame;
-    const to = { x: Math.min(left + width, Math.max(left, spot.x + outlineDrag.dx)), y: Math.min(top + height, Math.max(top, spot.y + outlineDrag.dy)) };
+    const to = draggedPointTo(outlineDrag, event);
+    if (!to) return;
     setOutlineDrag({ ...outlineDrag, at: to, moved: true });
     setDraggedOutline(outlineDrag, outlineWithPointAt(outlineDrag.ring, outlineDrag.index, to));
   };
@@ -547,6 +551,10 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
       const ring = event ? outlineWithoutPoint(outlineDrag.ring, outlineDrag.index) : null;
       if (!ring) return;
       setDraggedOutline(outlineDrag, ring);
+    } else if (event && moved) {
+      // The point ends where it was let go, also when a quick drag came without a move in between.
+      const to = draggedPointTo(outlineDrag, event);
+      if (to) setDraggedOutline(outlineDrag, outlineWithPointAt(outlineDrag.ring, outlineDrag.index, to));
     }
     setCorrectionSteps((steps) => [...steps, outlineDrag.corrections]);
   };

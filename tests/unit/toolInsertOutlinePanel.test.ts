@@ -98,6 +98,30 @@ describe("changing a pocket's outline in the picture", () => {
     expect(find(host, "tool-insert-outline-undo")).toBeNull();
   });
 
+  it("ends a point where it is let go, also without a move in between, and takes that back in one step", async () => {
+    const create = onCreate();
+    const host = mount(create, { id: "insert-x", record: recordOf() });
+    click(host, "tool-insert-click-outline");
+    pointer(host, "pointerdown", 80, 20);
+    pointer(host, "pointerup", 90, 25);
+    expect((await made(host, create)).rings).toEqual([[[20, 20], [90, 25], [80, 60], [20, 60]], RIGHT]);
+    // A new point on the line too.
+    pointer(host, "pointerdown", 50, 60);
+    pointer(host, "pointerup", 50, 65);
+    expect((await made(host, create)).rings[0]).toEqual([[20, 20], [90, 25], [80, 60], [50, 65], [20, 60]]);
+    // Let go further on than the last move came.
+    pointer(host, "pointerdown", 160, 20);
+    pointer(host, "pointermove", 162, 28);
+    pointer(host, "pointerup", 164, 30);
+    expect((await made(host, create)).rings[1]).toEqual([[120, 20], [164, 30], [160, 60], [120, 60]]);
+
+    click(host, "tool-insert-outline-undo");
+    click(host, "tool-insert-outline-undo");
+    click(host, "tool-insert-outline-undo");
+    expect((await made(host, create)).rings).toEqual([LEFT, RIGHT]);
+    expect(find(host, "tool-insert-outline-undo")).toBeNull();
+  });
+
   it("brings all outlines back as found, and that can be taken back too", async () => {
     const create = onCreate();
     const host = mount(create, { id: "insert-x", record: recordOf() });
