@@ -146,7 +146,7 @@ function normalize_origin(string $value, bool $allowTrailingSlash = false): ?str
     if ($allowTrailingSlash) {
         $written = (string) preg_replace('~/$~', '', $written);
     }
-    if (!preg_match('~^(https?)://(\[[0-9a-f:]+\]|[^/?#@\s:\\\\[\]]+)(?::(\d+))?$~iD', $written, $parts)) {
+    if (!preg_match('~^(https?)://(\[[0-9a-f:.]+\]|[^/?#@\s:\\\\[\]]+)(?::(\d+))?$~iD', $written, $parts)) {
         return null;
     }
     $scheme = strtolower($parts[1]);
@@ -157,18 +157,33 @@ function normalize_origin(string $value, bool $allowTrailingSlash = false): ?str
             return null;
         }
         $packed = @inet_pton($ipv6);
-        $canonical = $packed === false ? false : @inet_ntop($packed);
-        if (!is_string($canonical)) {
+        if (!is_string($packed) || strlen($packed) !== 16) {
             return null;
+        }
+        $hi = (ord($packed[12]) << 8) | ord($packed[13]);
+        $lo = (ord($packed[14]) << 8) | ord($packed[15]);
+        if (substr($packed, 0, 12) === "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff") {
+            // WHATWG URL serialises IPv4-mapped IPv6 in hex, matching browsers and Node's new URL().origin.
+            $canonical = sprintf('::ffff:%x:%x', $hi, $lo);
+        } elseif (substr($packed, 0, 12) === "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" && ($hi !== 0 || $lo > 1)) {
+            $canonical = $hi === 0 ? sprintf('::%x', $lo) : sprintf('::%x:%x', $hi, $lo);
+        } else {
+            $canonical = @inet_ntop($packed);
+            if (!is_string($canonical)) {
+                return null;
+            }
         }
         $host = '[' . strtolower($canonical) . ']';
     } else {
         if (preg_match('/[\x00-\x20#%\/:<>?@\[\\\\\]^|\x7f]/', $host) === 1) {
             return null;
         }
-        $trimmedDots = rtrim($host, '.');
-        if ($trimmedDots !== '' && preg_match('/^[0-9.]+$/', $trimmedDots) === 1 && filter_var($trimmedDots, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
-            return null;
+        $trimmedDot = substr($host, -1) === '.' ? substr($host, 0, -1) : $host;
+        if ($trimmedDot !== '' && preg_match('/^[0-9.]+$/', $trimmedDot) === 1) {
+            if (filter_var($trimmedDot, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
+                return null;
+            }
+            $host = $trimmedDot;
         }
     }
     $port = '';
@@ -1144,10 +1159,20 @@ function same_origin(): bool
         $listed = $_ENV['LAYERLING_ALLOWED_ORIGINS'] ?? $_SERVER['LAYERLING_ALLOWED_ORIGINS'] ?? null;
     }
     if (is_string($listed) && trim($listed) !== '') {
+        $givenScheme = strpos($given, 'https://') === 0 ? 'https' : 'http';
         $bare = (string) preg_replace('#^https?://#i', '', $given);
         foreach (explode(',', $listed) as $entry) {
             $entry = rtrim(trim($entry), '/');
-            if ($entry !== '' && (strcasecmp($entry, $given) === 0 || strcasecmp($entry, $bare) === 0)) {
+            if ($entry === '') {
+                continue;
+            }
+            if (strcasecmp($entry, $given) === 0 || strcasecmp($entry, $bare) === 0) {
+                return true;
+            }
+            $normalized = strpos($entry, '://') !== false
+                ? normalize_origin($entry, true)
+                : normalize_origin($givenScheme . '://' . $entry, false);
+            if ($normalized !== null && $normalized === $given) {
                 return true;
             }
         }

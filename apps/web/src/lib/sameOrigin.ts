@@ -65,7 +65,17 @@ export function originMatchesRequest(request: Request, env: Environment = proces
       if (!forwardedProtocol && given.protocol === "https:" && given.origin === parseCleanHostOrigin("https", host)) return true;
     }
     const allowed = allowedOrigins(env);
-    if (allowed.includes(given.origin.toLowerCase()) || allowed.includes(given.host.toLowerCase())) return true;
+    const givenOrigin = given.origin.toLowerCase();
+    const givenHost = given.host.toLowerCase();
+    const givenProtocol = given.protocol.slice(0, -1);
+    const matchesAllowed = allowed.some((entry) => {
+      if (entry === givenOrigin || entry === givenHost) return true;
+      const normalized = entry.includes("://")
+        ? parseBareHttpOrigin(entry, true)?.origin ?? null
+        : parseCleanHostOrigin(givenProtocol, entry);
+      return normalized !== null && normalized.toLowerCase() === givenOrigin;
+    });
+    if (matchesAllowed) return true;
     console.warn(`layerling: refused a write from origin ${given.origin}; the app sees ${protocol}://${host}. Pass the original Host and X-Forwarded-Proto from the proxy, or list the origin in LAYERLING_ALLOWED_ORIGINS.`);
     return false;
   } catch {
