@@ -2372,16 +2372,17 @@ export const tools = [
   },
   {
     name: "layerling_cut_out",
-    description: "Cut one solid out of another so the two fit, like the editor's Cut out tool: a copy of the part is subtracted from the host and the part itself stays where it is. This replaces copying the part, making the copy a hole, aligning it and grouping. `clearance` (millimetres, 0 to 10, default 0) makes the cavity that much larger than the part on every side, the room for a printed fit (0.2 is usual); as for layerling_offset_object, an exact CAD body or a group is grown along its faces, and a plain triangle mesh, a group with holes, or a single shape the kernel cannot grow (a cove at its smallest radius), of up to 3,000 triangles is grown as a mesh, with round edges. A plain text without bevel, taper, twist, back text, cable channel or flush inlay pocket, an extruded sketch or SVG and a group of these without holes are grown through their outlines, however many triangles they have. The host is replaced by the result, a group that can be ungrouped again; the part is returned unchanged. With `keepBoth` true the part is only a cutting shape: the host comes out in two pieces in place, the one with the cavity (as above, with the clearance) and `piece`, what of the host lay inside the cutting shape (no clearance); the cutting shape is deleted (`cutterRemoved`). Any solid works as the cutting shape, also a group or an imported mesh; a bundle is not one body. Both must be unlocked solids, neither a hole nor a bundle.",
+    description: "Cut one or more solids out of a host solid so they fit, like the editor's Cut out tool: a copy of each part is subtracted from the host as its own hole in one group, and the parts stay where they are. Pass either `partId` (one part, answers `part`) or `partIds` (one or more distinct parts, answers `parts`), never both, and never include `hostId`. `clearance` (0 to 10 mm, default 0) grows each cavity on every side (0.2 is usual); exact CAD bodies/groups grow along faces, plain meshes/groups with holes up to 3,000 triangles grow as a mesh with round edges, and plain text without bevel, taper, twist, back text, cable channel or flush inlay pocket, extruded sketches/SVGs and groups of them without holes grow through their outlines. `keepBoth` (only with one part) cuts the host in two in place: cavity + `piece` (no clearance), deleting the cutter (`cutterRemoved`). All bodies must be unlocked solids, neither holes nor bundles.",
     inputSchema: {
       ...editorTargetSchema,
-      required: ["partId", "hostId"],
+      required: ["hostId"],
       properties: {
         ...editorTargetSchema.properties,
-        partId: { type: "string", description: "The part that stays, such as a shaft, a bolt or a sleeve." },
-        hostId: { type: "string", description: "The body that is cut, such as a collar or a case." },
+        partId: { type: "string", description: "One part that stays (mutually exclusive with partIds)." },
+        partIds: { type: "array", minItems: 1, items: { type: "string" }, description: "One or more distinct parts that stay (mutually exclusive with partId)." },
+        hostId: { type: "string", description: "The body that is cut, such as a collar, case or log." },
         clearance: { type: "number", minimum: 0, maximum: 10, description: "Extra room all round in millimetres, 0 to 10; 0 when omitted." },
-        keepBoth: { type: "boolean", description: "True cuts the host in two along the part: the host with the cavity and the piece inside the part are both kept, the part (the cutting shape) is deleted. False or omitted keeps the part and only cuts the host." },
+        keepBoth: { type: "boolean", description: "Only with one part: true cuts the host in two along the part and deletes the cutting shape." },
       },
     },
   },

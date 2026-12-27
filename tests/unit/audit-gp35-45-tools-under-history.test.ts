@@ -325,7 +325,7 @@ describe("audit gp35-45: all 14 tools register with runsAtHistoryRef and call dr
     ["applyMoldTool", "const applyMoldTool = useCallback(", "const run = ++moldApplyRunRef.current;", "// Cancel, X, Escape", "moldApplyRunRef", 3],
     ["applyCookieCutterTool", "const applyCookieCutterTool = useCallback(", "makeCookieCutter(", "const cookieCutterToolOpen =", "cookieCutterRunRef", 2],
     ["applyAdapterTool", "const applyAdapterTool = useCallback(", "makeAdapter(", "const adapterToolOpen =", "adapterRunRef", 2],
-    ["applyCutOutTool", "const applyCutOutTool = useCallback(", "cutOutShape(", "// The panel belongs to the two selected bodies", "cutOutRunRef", 2],
+    ["applyCutOutTool", "const applyCutOutTool = useCallback(", "cutOutShape(", "// The panel belongs to the selected bodies", "cutOutRunRef", 2],
     ["applyPunchTool", "const applyPunchTool = useCallback(", "punchShape(", "useEffect(() => {", "punchRunRef", 2],
     ["applyFlexiTool", "const applyFlexiTool = useCallback(", "makeFlexi(", "const flexiToolOpen =", "flexiApplyRunRef", 2],
     ["applyShellTool", "const applyShellTool = useCallback(", "const run = shellRunRef.current;", "const shellPreviewKeyNow = useMemo(", "shellRunRef", 5],

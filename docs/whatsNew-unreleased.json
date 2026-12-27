@@ -1,240 +1,10 @@
 [
   {
-    "title": {
-      "en": "Presentation: choose the background",
-      "de": "Präsentation: Hintergrund wählen",
-      "da": "Præsentation: vælg baggrunden"
+    "topic": {
+      "en": "New tools, shapes and bricks",
+      "de": "Neue Werkzeuge, Formen und Bausteine",
+      "da": "Nye værktøjer, former og klodser"
     },
-    "body": {
-      "en": "White and light parts now stand out in the presentation: “Background” at the top right gives it a color of its own. Pick a ready one, any color from the color field or type a hex value. The editor keeps its background.\n\nA video or GIF of the turning model gets the same color. Start the presentation with Ctrl+Alt+F.",
-      "de": "Weiße und helle Teile heben sich in der Präsentation jetzt ab: „Hintergrund“ oben rechts gibt ihr eine eigene Farbe. Nimm eine der fertigen, eine beliebige aus dem Farbfeld oder tippe einen Hex-Wert ein. Der Editor behält seinen Hintergrund.\n\nEin Video oder GIF vom drehenden Modell bekommt dieselbe Farbe. Die Präsentation startest du mit Strg+Alt+F.",
-      "da": "Hvide og lyse dele træder nu frem i præsentationen: »Baggrund« øverst til højre giver den sin egen farve. Vælg en af de færdige, en vilkårlig fra farvefeltet, eller skriv en hex-værdi. Editoren beholder sin baggrund.\n\nEn video eller GIF af den drejende model får samme farve. Start præsentationen med Ctrl+Alt+F."
-    },
-    "guide": {
-      "section": "viewMode"
-    }
-  },
-  {
-    "title": {
-      "en": "Holes in color",
-      "de": "Löcher in Farbe",
-      "da": "Huller i farve"
-    },
-    "body": {
-      "en": "Holes that are not grouped yet no longer have to be grey: draw each in the color it has as a solid, or all of them in one color of your own. A dark line round them keeps them apart from see-through bodies. Only the view changes, not what you export. You find it under Settings → Appearance: Hole color.",
-      "de": "Löcher, die noch nicht gruppiert sind, müssen nicht mehr grau sein: Zeichne jedes in der Farbe, die es als Körper hat, oder alle in einer eigenen Farbe. Eine dunkle Linie drumherum unterscheidet sie von durchsichtigen Körpern. Es ändert sich nur die Ansicht, nicht der Export. Du findest das unter Einstellungen → Darstellung: Farbe der Löcher.",
-      "da": "Huller, der endnu ikke er grupperet, behøver ikke længere at være grå: tegn hvert hul i den farve, det har som solid, eller alle i en farve efter eget valg. En mørk linje rundt om adskiller dem fra gennemsigtige legemer. Kun visningen ændres, ikke det du eksporterer. Du finder det under Indstillinger → Udseende: Hullers farve."
-    },
-    "guide": {
-      "section": "settingsAppearance"
-    }
-  },
-  {
-    "title": {
-      "en": "Hollow: find dividers and box extras faster",
-      "de": "Aushöhlen: Trennstege und Box-Extras schneller finden",
-      "da": "Udhul: find skillevægge og kasse-tilbehør hurtigere"
-    },
-    "body": {
-      "en": "Dividers, stacking, the Gridfinity floor and shelf ledges sit under “Box extras” in the Hollow window. The folded section now names what is inside, and once you unfold it, it stays unfolded the next time too.\n\nWith the direction Outward, where these extras are not available, the window now says so.",
-      "de": "Trennstege, Stapeln, Gridfinity-Boden und Regalauflagen stecken im Fenster Aushöhlen unter „Box-Extras“. Der zugeklappte Abschnitt nennt jetzt, was darin ist, und klappst du ihn einmal auf, bleibt er auch beim nächsten Mal offen.\n\nBei der Richtung „Nach außen“, wo es diese Extras nicht gibt, steht das jetzt im Fenster.",
-      "da": "Skillevægge, stabling, Gridfinity-bund og hyldekanter ligger under »Kasse-tilbehør« i vinduet Udhul. Når afsnittet er foldet sammen, viser det nu, hvad der er i det, og folder du det ud én gang, er det også foldet ud næste gang.\n\nMed retningen »Udad«, hvor dette tilbehør ikke findes, står det nu i vinduet."
-    },
-    "guide": {
-      "section": "hollowing"
-    }
-  },
-  {
-    "title": {
-      "de": "Muster: Gesamtgröße gleich im Fenster",
-      "en": "Pattern: the overall size right in the window",
-      "da": "Mønster: den samlede størrelse direkte i vinduet"
-    },
-    "body": {
-      "de": "Über den Knöpfen des Muster-Fensters steht jetzt, wie breit, lang und hoch das ganze Muster samt Original wird. Die Zahlen ändern sich mit jedem Wert, bei Reihe, Raster und Kreis. So siehst du schon vor dem Erzeugen, ob das Muster dorthin passt, wo es hin soll.",
-      "en": "Above the buttons of the Pattern window you now read how wide, long and high the whole pattern gets, the original included. The numbers follow every change, in a row, a grid and a circle. So you see before creating it whether the pattern fits where it should go.",
-      "da": "Over knapperne i vinduet Mønster står der nu, hvor bredt, langt og højt hele mønstret bliver, originalen medregnet. Tallene følger hver ændring, i en række, et gitter og en cirkel. Så du ser, om mønstret passer, hvor det skal være, før du opretter det."
-    },
-    "guide": {
-      "section": "pattern"
-    }
-  },
-  {
-    "title": {
-      "en": "Text: letter size at the object, your own font as default",
-      "de": "Text: Buchstabengröße am Objekt, eigene Schrift als Vorgabe",
-      "da": "Tekst: bogstavstørrelse ved objektet, egen skrifttype som standard"
-    },
-    "body": {
-      "en": "Select a text and its letter size now stands right beside it on the workplane. Click it to type another one.\n\n“Save as default” now also keeps a font of your own, so every new text starts in it.",
-      "de": "Wähle einen Text aus, und seine Buchstabengröße steht jetzt direkt daneben auf der Arbeitsfläche. Klick sie an, um eine andere einzutippen.\n\n„Als Vorgabe speichern“ merkt sich jetzt auch eine eigene Schrift, sodass jeder neue Text damit beginnt.",
-      "da": "Vælg en tekst, og dens bogstavstørrelse står nu lige ved siden af den på arbejdsfladen. Klik på den for at skrive en anden.\n\n“Gem som standard” husker nu også en af dine egne skrifttyper, så hver ny tekst begynder med den."
-    },
-    "guide": {
-      "chapter": "text"
-    }
-  },
-  {
-    "title": {
-      "en": "Letters in a STEP file: straight walls stay straight",
-      "de": "Buchstaben in der STEP-Datei: gerade Wände bleiben gerade",
-      "da": "Bogstaver i en STEP-fil: lige vægge forbliver lige"
-    },
-    "body": {
-      "en": "Some curved walls of letters, gears and arches bulged by up to 0.4 mm in a STEP file and after Make exact, because they were taken for pieces of a sphere. They now stand upright, as in your design.",
-      "de": "Manche gebogenen Wände von Buchstaben, Zahnrädern und Bögen waren in der STEP-Datei und nach „Exakt machen“ um bis zu 0,4 mm ausgebeult, weil sie für Teile einer Kugel gehalten wurden. Jetzt stehen sie senkrecht wie in deinem Entwurf.",
-      "da": "Nogle buede vægge i bogstaver, tandhjul og buer bulede op til 0,4 mm ud i en STEP-fil og efter »Gør eksakt«, fordi de blev taget for dele af en kugle. Nu står de lodret som i dit design."
-    },
-    "guide": {
-      "section": "exporting"
-    }
-  },
-  {
-    "title": {
-      "en": "Scale several bodies on a wall",
-      "de": "Mehrere Körper an einer Wand skalieren",
-      "da": "Skalér flere legemer på en væg"
-    },
-    "body": {
-      "en": "With the workplane on a wall, an underside or a slope, several selected bodies now grow the way you pull the handle and stay on their face, just as on the plate. Typed sizes work there too.",
-      "de": "Liegt die Arbeitsebene an einer Wand, einer Unterseite oder einer Schräge, wachsen mehrere ausgewählte Körper jetzt so, wie du am Griff ziehst, und bleiben auf ihrer Fläche stehen, genau wie auf der Platte. Auch eingetippte Maße wirken dort so.",
-      "da": "Ligger arbejdsplanet på en væg, en underside eller en skråning, vokser flere valgte legemer nu, som du trækker i håndtaget, og bliver på deres flade, ligesom på pladen. Indtastede mål virker også der."
-    },
-    "guide": {
-      "section": "selectionProperties"
-    }
-  },
-  {
-    "title": {
-      "en": "Nordic Hook, Box and Cup: a stronger snap lock",
-      "de": "Nordic Hook, Box und Cup rasten fester ein",
-      "da": "Nordic Hook, Box og Cup: en stærkere kliklås"
-    },
-    "body": {
-      "en": "The springy tongue of the snap lock now has wider legs and is about 45 % stiffer by calculation. So it should also hold in PLA when something pushes from below. Designs you saved with it get the new tongue when you open them. It has not been printed yet.",
-      "de": "Die federnde Zunge von „Einrasten“ hat jetzt breitere Schenkel und ist rechnerisch rund 45 % steifer. So sollte sie auch in PLA halten, wenn etwas von unten drückt. Gespeicherte Entwürfe damit bekommen beim Öffnen die neue Zunge. Probegedruckt ist sie noch nicht.",
-      "da": "Den fjedrende tunge i \"Kliklås\" har nu bredere ben og er efter beregning omkring 45 % stivere. Så den bør også holde i PLA, når noget trykker nedefra. Gemte designs med den får den nye tunge, når du åbner dem. Den er endnu ikke prøveprintet."
-    },
-    "guide": {
-      "section": "skadis"
-    }
-  },
-  {
-    "title": {
-      "en": "Profile bar: close the slots, and 20 × 40 mm",
-      "de": "Profilstab: Nuten schließen, und 20 × 40 mm",
-      "da": "Profilstang: luk noterne, og 20 × 40 mm"
-    },
-    "body": {
-      "en": "The Profile bar has a new section, the Slot insert: it slides into the slot of the slotted extrusion and closes it flush with the outside. Pick 20, 30 or 40 mm, and set the clearance if it should move more easily.\n\nThe slotted extrusion now also comes as 20 × 40 mm, with two slots on each long side.",
-      "de": "Der Profilstab hat ein neues Profil, den Nuteinsatz: Er gleitet in die Nut des Nutprofils und schließt sie außen bündig. Wähle 20, 30 oder 40 mm und stelle das Spiel ein, wenn er leichter gleiten soll.\n\nDas Nutprofil gibt es jetzt auch mit 20 × 40 mm, mit zwei Nuten an jeder langen Seite.",
-      "da": "Profilstangen har fået en ny profil, notindsatsen: den glider ind i noten på notprofilen og lukker den plant med ydersiden. Vælg 20, 30 eller 40 mm, og indstil frirummet, hvis den skal glide lettere.\n\nNotprofilen fås nu også i 20 × 40 mm med to noter på hver lang side."
-    },
-    "guide": {
-      "section": "profileBar"
-    },
-    "image": {
-      "file": "slot-insert.jpg",
-      "width": 1200,
-      "height": 896
-    }
-  },
-  {
-    "title": {
-      "en": "Sketch: drag a copy once, then repeat it",
-      "de": "Skizze: Kopie einmal ziehen, dann wiederholen",
-      "da": "Skitse: træk en kopi én gang, og gentag den"
-    },
-    "body": {
-      "en": "Hold Alt and drag a copy of your selection in the sketch, then press Ctrl+D: every further copy goes on by the same distance in the same direction, as in the 3D editor. That way a row takes one drag and a few presses.\n\nIt also works with a copy you move after duplicating it.",
-      "de": "Ziehe in der Skizze mit gedrückter Alt-Taste eine Kopie deiner Auswahl weg und drücke dann Strg+D: Jede weitere Kopie geht um dasselbe Stück in dieselbe Richtung weiter, wie im 3D-Editor. So entsteht eine Reihe mit einmal Ziehen und ein paar Mal Drücken.\n\nDas klappt auch mit einer Kopie, die du nach dem Duplizieren verschiebst.",
-      "da": "Hold Alt nede, og træk en kopi af det valgte i skitsen, og tryk så på Ctrl+D: hver ny kopi går lige så langt videre i samme retning, som i 3D-editoren. Så kræver en række kun ét træk og nogle få tryk.\n\nDet virker også med en kopi, du flytter efter duplikeringen."
-    },
-    "guide": {
-      "chapter": "sketches"
-    }
-  },
-  {
-    "title": {
-      "en": "Profile bar: C purlin",
-      "de": "Profilstab: C-Pfette",
-      "da": "Profilstang: C-profil med læber"
-    },
-    "body": {
-      "en": "The Profile bar has a new section, the C purlin: a U channel with two lips turned in, as used in metal buildings. You set how long the lips are. It stands on them, so it prints without supports.",
-      "de": "Der Profilstab hat ein neues Profil, die C-Pfette: ein U-Profil mit zwei Lippen, die nach innen zeigen, wie im Metallbau. Wie lang die Lippen sind, stellst du ein. Sie steht auf ihnen und druckt so ohne Stützen.",
-      "da": "Profilstangen har fået en ny profil, C-profilen: en U-profil med to læber, der vender indad, som i metalbyggeri. Du indstiller, hvor lange læberne er. Den står på dem, så den printes uden støtte."
-    },
-    "guide": {
-      "section": "profileBar"
-    },
-    "image": {
-      "file": "c-purlin.jpg",
-      "width": 1200,
-      "height": 750
-    }
-  },
-  {
-    "title": {
-      "en": "Keep proportions: waves and walls grow along",
-      "de": "Proportionen beibehalten: Wellen und Wände wachsen mit",
-      "da": "Bevar proportioner: bølger og vægge vokser med"
-    },
-    "body": {
-      "en": "Corrugated sheets, profile bars, arrows, shaped cylinders and house roofs now keep their look when you resize them with their proportions kept. Before, a corrugated sheet at twice the size had twice as many waves.\n\nIt also works with typed sizes and with several bodies at once.",
-      "de": "Wellblech, Profilstab, Pfeil, Formbarer Zylinder und Hausdach behalten jetzt ihr Aussehen, wenn du beim Vergrößern die Proportionen beibehältst. Vorher hatte ein doppelt so großes Wellblech doppelt so viele Wellen.\n\nDas geht auch mit eingetippten Maßen und mit mehreren Körpern auf einmal.",
-      "da": "Bølgeplader, profilstænger, pile, formbare cylindre og hustage beholder nu deres udseende, når du ændrer størrelsen med bevarede proportioner. Før fik en dobbelt så stor bølgeplade dobbelt så mange bølger.\n\nDet virker også med indtastede mål og med flere legemer på én gang."
-    },
-    "guide": {
-      "section": "scaleByPercent"
-    }
-  },
-  {
-    "title": {
-      "en": "History: what a step really frees",
-      "de": "Verlauf: was ein Schritt wirklich freigibt",
-      "da": "Historik: hvad et trin virkelig frigør"
-    },
-    "body": {
-      "en": "“Delete largest steps” now goes by what a step really frees. Before, an imported mesh counted twice once the body was rounded or hollowed, and deleting its step could free nothing.",
-      "de": "„Größte Schritte löschen“ richtet sich jetzt danach, was ein Schritt wirklich freigibt. Vorher zählte ein importiertes Netz doppelt, sobald der Körper verrundet oder ausgehöhlt war, und das Löschen seines Schritts brachte manchmal nichts.",
-      "da": "»Slet de største trin« går nu efter, hvad et trin virkelig frigør. Før talte et importeret net dobbelt, så snart legemet var afrundet eller udhulet, og at slette dets trin frigjorde nogle gange ingenting."
-    },
-    "guide": {
-      "section": "historyView"
-    }
-  },
-  {
-    "title": {
-      "en": "Large meshes: raise the limit with one click",
-      "de": "Große Netze: Grenze mit einem Klick anheben",
-      "da": "Store meshes: hæv grænsen med ét klik"
-    },
-    "body": {
-      "en": "If an imported mesh has too many triangles to cut a hole in it, the message now has a button that raises the limit and groups again right away. Before, you had to look for the setting yourself.\n\nOften you need not group at all: leave the hole ungrouped, and the export cuts it out of each body on its own. That is quicker, and a lithophane keeps its colour layers.\n\nHow long a cut takes and what your computer needs for it is in the FAQ.",
-      "de": "Hat ein importiertes Netz zu viele Dreiecke, um ein Loch hineinzuschneiden, hat die Meldung jetzt einen Knopf, der die Grenze anhebt und gleich noch einmal gruppiert. Vorher musstest du die Einstellung selbst suchen.\n\nOft musst du gar nicht gruppieren: Lass die Aussparung ungruppiert, dann schneidet der Export sie aus jedem Körper einzeln heraus. Das geht schneller, und eine Lithophanie behält ihre Farbschichten.\n\nWie lange ein Schnitt dauert und was dein Rechner dafür braucht, steht in den Häufigen Fragen.",
-      "da": "Har et importeret mesh for mange trekanter til at skære et hul i det, har beskeden nu en knap, der hæver grænsen og straks grupperer igen. Før skulle du selv finde indstillingen.\n\nOfte behøver du slet ikke at gruppere: lad hullet være ugrupperet, så skærer eksporten det ud af hvert legeme for sig. Det går hurtigere, og en litofani beholder sine farvelag.\n\nHvor lang tid et snit tager, og hvad din computer skal bruge, står i de ofte stillede spørgsmål."
-    },
-    "guide": {
-      "section": "faqCutLimit"
-    }
-  },
-  {
-    "title": {
-      "en": "The lid follows your box",
-      "de": "Der Deckel folgt deiner Kiste",
-      "da": "Låget følger din kasse"
-    },
-    "body": {
-      "en": "If you make a box with a hinge or latches larger, they now move along and the lid is made again to match, even if the box was not made with Hollow: a cube with a hole or a Gridfinity bin, for example.\n\nIt also works when you change the box in its opened group. The lid is made again as soon as you close the group.\n\nIf you grouped a handle or a hole for a cable with a hollowed box, it now stays when the lid is made again.",
-      "de": "Ziehst du eine Kiste mit Scharnier oder Verschlüssen größer, wandern diese jetzt mit, und der Deckel wird passend neu gemacht, auch wenn die Kiste nicht mit Aushöhlen entstanden ist, zum Beispiel ein Quader mit Loch oder eine Gridfinity-Box.\n\nDas klappt auch, wenn du die Kiste in ihrer geöffneten Gruppe änderst: Sobald du die Gruppe schließt, wird der Deckel neu gemacht.\n\nHast du einen Griff oder ein Kabelloch mit einer ausgehöhlten Kiste gruppiert, bleibt beides jetzt erhalten, wenn der Deckel neu gemacht wird.",
-      "da": "Gør du en kasse med hængsel eller låse større, flytter de nu med, og låget laves om, så det passer, også når kassen ikke er lavet med Udhul, for eksempel en terning med et hul eller en Gridfinity-kasse.\n\nDet virker også, når du ændrer kassen i dens åbnede gruppe: låget laves om, så snart du lukker gruppen.\n\nHar du grupperet et håndtag eller et kabelhul med en udhulet kasse, bliver det nu, når låget laves om."
-    },
-    "guide": {
-      "section": "lid"
-    }
-  },
-  {
     "title": {
       "en": "Building bricks: a figure, and giant bricks",
       "de": "Bausteine: eine Figur und Riesensteine",
@@ -255,6 +25,11 @@
     }
   },
   {
+    "topic": {
+      "en": "New tools, shapes and bricks",
+      "de": "Neue Werkzeuge, Formen und Bausteine",
+      "da": "Nye værktøjer, former og klodser"
+    },
     "title": {
       "en": "Building bricks: a fit of its own underneath",
       "de": "Bausteine: eigene Passung für die Unterseite",
@@ -270,6 +45,36 @@
     }
   },
   {
+    "topic": {
+      "en": "New tools, shapes and bricks",
+      "de": "Neue Werkzeuge, Formen und Bausteine",
+      "da": "Nye værktøjer, former og klodser"
+    },
+    "title": {
+      "en": "Cut out: several bodies at once",
+      "de": "Ausschneiden: mehrere Körper auf einmal",
+      "da": "Skær ud: flere legemer på én gang"
+    },
+    "body": {
+      "en": "A cabin log lying across two others now gets both notches in one step: select all three and choose Cut out. The others stay as they are, and the clearance counts for every notch.\n\nlayerling proposes the body that touches the most others and highlights it; under “Gets the cavity” you pick another. Each notch stays a hole of its own in the group.",
+      "de": "Ein Balken, der quer über zwei anderen liegt, bekommt jetzt beide Kerben in einem Schritt: Wähle alle drei aus und nimm „Passend ausschneiden“. Die anderen bleiben, wie sie sind, und das Spiel gilt für jede Kerbe.\n\nlayerling schlägt den Körper vor, der die meisten anderen berührt, und hebt ihn hervor; unter „Bekommt die Aussparung“ nimmst du einen anderen. Jede Kerbe bleibt eine eigene Aussparung in der Gruppe.",
+      "da": "En bjælke, der ligger på tværs af to andre, får nu begge udskæringer i ét trin: vælg alle tre, og brug »Skær ud«. De andre forbliver, som de er, og spillerummet gælder for hver udskæring.\n\nlayerling foreslår det legeme, der rører flest andre, og fremhæver det; under »Får hulrummet« vælger du et andet. Hver udskæring forbliver et hul for sig i gruppen."
+    },
+    "guide": {
+      "section": "cutOut"
+    },
+    "image": {
+      "file": "cut-out-logs.jpg",
+      "width": 1400,
+      "height": 560
+    }
+  },
+  {
+    "topic": {
+      "en": "New tools, shapes and bricks",
+      "de": "Neue Werkzeuge, Formen und Bausteine",
+      "da": "Nye værktøjer, former og klodser"
+    },
     "title": {
       "en": "Tool insert: a label at every pocket",
       "de": "Werkzeugeinlage: Beschriftung an jeder Mulde",
@@ -290,6 +95,86 @@
     }
   },
   {
+    "topic": {
+      "en": "New tools, shapes and bricks",
+      "de": "Neue Werkzeuge, Formen und Bausteine",
+      "da": "Nye værktøjer, former og klodser"
+    },
+    "title": {
+      "en": "Slip cast mold: seams through the handle",
+      "de": "Schlickergussform: Nähte durch den Henkel",
+      "da": "Støbeform til støbeler: sømme gennem hanken"
+    },
+    "body": {
+      "en": "For a cup with a handle, the slip cast mold now lays the seams through the handle on its own, so the cast comes off cleanly. Molds you made before keep their seams.\n\nBlue planes on the model show where the seams run, a purple knob turns them by hand, and places that would lock show up in red.",
+      "de": "Bei einer Tasse mit Henkel legt die Schlickergussform die Nähte jetzt von selbst durch den Henkel, sodass sich der Guss löst. Schon gemachte Formen behalten ihre Nähte.\n\nBlaue Ebenen am Modell zeigen, wo die Nähte laufen, ein violetter Knopf dreht sie von Hand, und Stellen, die sich verhaken, sind rot.",
+      "da": "Ved en kop med hank lægger støbeformen til støbeler nu af sig selv sømmene gennem hanken, så støbningen slipper rent. Forme, du har lavet før, beholder deres sømme.\n\nBlå planer på modellen viser, hvor sømmene går, en lilla knap drejer dem i hånden, og steder, der ville låse, vises med rødt."
+    },
+    "guide": {
+      "section": "mold"
+    },
+    "image": {
+      "file": "slip-handle.jpg",
+      "width": 1060,
+      "height": 480
+    }
+  },
+  {
+    "topic": {
+      "en": "New tools, shapes and bricks",
+      "de": "Neue Werkzeuge, Formen und Bausteine",
+      "da": "Nye værktøjer, former og klodser"
+    },
+    "title": {
+      "en": "Profile bar: close the slots, and 20 × 40 mm",
+      "de": "Profilstab: Nuten schließen, und 20 × 40 mm",
+      "da": "Profilstang: luk noterne, og 20 × 40 mm"
+    },
+    "body": {
+      "en": "The Profile bar has a new section, the Slot insert: it slides into the slot of the slotted extrusion and closes it flush with the outside. Pick 20, 30 or 40 mm, and set the clearance if it should move more easily.\n\nThe slotted extrusion now also comes as 20 × 40 mm, with two slots on each long side.",
+      "de": "Der Profilstab hat ein neues Profil, den Nuteinsatz: Er gleitet in die Nut des Nutprofils und schließt sie außen bündig. Wähle 20, 30 oder 40 mm und stelle das Spiel ein, wenn er leichter gleiten soll.\n\nDas Nutprofil gibt es jetzt auch mit 20 × 40 mm, mit zwei Nuten an jeder langen Seite.",
+      "da": "Profilstangen har fået en ny profil, notindsatsen: den glider ind i noten på notprofilen og lukker den plant med ydersiden. Vælg 20, 30 eller 40 mm, og indstil frirummet, hvis den skal glide lettere.\n\nNotprofilen fås nu også i 20 × 40 mm med to noter på hver lang side."
+    },
+    "guide": {
+      "section": "profileBar"
+    },
+    "image": {
+      "file": "slot-insert.jpg",
+      "width": 1200,
+      "height": 896
+    }
+  },
+  {
+    "topic": {
+      "en": "New tools, shapes and bricks",
+      "de": "Neue Werkzeuge, Formen und Bausteine",
+      "da": "Nye værktøjer, former og klodser"
+    },
+    "title": {
+      "en": "Profile bar: C purlin",
+      "de": "Profilstab: C-Pfette",
+      "da": "Profilstang: C-profil med læber"
+    },
+    "body": {
+      "en": "The Profile bar has a new section, the C purlin: a U channel with two lips turned in, as used in metal buildings. You set how long the lips are. It stands on them, so it prints without supports.",
+      "de": "Der Profilstab hat ein neues Profil, die C-Pfette: ein U-Profil mit zwei Lippen, die nach innen zeigen, wie im Metallbau. Wie lang die Lippen sind, stellst du ein. Sie steht auf ihnen und druckt so ohne Stützen.",
+      "da": "Profilstangen har fået en ny profil, C-profilen: en U-profil med to læber, der vender indad, som i metalbyggeri. Du indstiller, hvor lange læberne er. Den står på dem, så den printes uden støtte."
+    },
+    "guide": {
+      "section": "profileBar"
+    },
+    "image": {
+      "file": "c-purlin.jpg",
+      "width": 1200,
+      "height": 750
+    }
+  },
+  {
+    "topic": {
+      "en": "New tools, shapes and bricks",
+      "de": "Neue Werkzeuge, Formen und Bausteine",
+      "da": "Nye værktøjer, former og klodser"
+    },
     "title": {
       "en": "Draw the vase: sliders beside the drawing",
       "de": "Vase zeichnen: Schieber neben der Zeichnung",
@@ -305,36 +190,51 @@
     }
   },
   {
+    "topic": {
+      "en": "New tools, shapes and bricks",
+      "de": "Neue Werkzeuge, Formen und Bausteine",
+      "da": "Nye værktøjer, former og klodser"
+    },
     "title": {
-      "en": "Text: letters wider or narrower",
-      "de": "Text: Buchstaben breiter oder schmaler",
-      "da": "Tekst: bredere eller smallere bogstaver"
+      "en": "Nordic Hook, Box and Cup: a stronger snap lock",
+      "de": "Nordic Hook, Box und Cup rasten fester ein",
+      "da": "Nordic Hook, Box og Cup: en stærkere kliklås"
     },
     "body": {
-      "en": "Fill of a text now also offers Wider and Narrower. Wider makes a base under a name, Narrower gives letters the clearance they need as an inlay.\n\nSilhouette (No Holes) stands right below, you no longer have to open More.",
-      "de": "Bei der Füllung eines Texts gibt es jetzt auch Breiter und Schmaler. Mit Breiter machst du eine Grundplatte unter einem Namen, mit Schmaler bekommen Buchstaben das Spiel, das sie als Einlage brauchen.\n\nSilhouette (ohne Löcher) steht direkt darunter, du musst nicht mehr „Mehr“ aufklappen.",
-      "da": "En teksts fyldning har nu også Bredere og Smallere. Bredere laver en bund under et navn, Smallere giver bogstaver det spillerum, de skal have som indlæg.\n\nSilhuetten uden huller står lige nedenunder, så du ikke længere skal åbne Mere."
+      "en": "The springy tongue of the snap lock now has wider legs and is about 45 % stiffer by calculation. So it should also hold in PLA when something pushes from below. Designs you saved with it get the new tongue when you open them. It has not been printed yet.",
+      "de": "Die federnde Zunge von „Einrasten“ hat jetzt breitere Schenkel und ist rechnerisch rund 45 % steifer. So sollte sie auch in PLA halten, wenn etwas von unten drückt. Gespeicherte Entwürfe damit bekommen beim Öffnen die neue Zunge. Probegedruckt ist sie noch nicht.",
+      "da": "Den fjedrende tunge i \"Kliklås\" har nu bredere ben og er efter beregning omkring 45 % stivere. Så den bør også holde i PLA, når noget trykker nedefra. Gemte designs med den får den nye tunge, når du åbner dem. Den er endnu ikke prøveprintet."
     },
     "guide": {
-      "section": "textFill"
+      "section": "skadis"
     }
   },
   {
+    "topic": {
+      "en": "Painting, colors and view",
+      "de": "Bemalen, Farben und Ansicht",
+      "da": "Maling, farver og visning"
+    },
     "title": {
-      "en": "Smoother with many bodies, faster server lists",
-      "de": "Flüssiger mit vielen Körpern, schnellere Serverlisten",
-      "da": "Mere flydende med mange legemer, hurtigere serverlister"
+      "en": "Paint a logo onto many bodies with one click",
+      "de": "Ein Logo mit einem Klick auf viele Körper malen",
+      "da": "Mal et logo på mange legemer med ét klik"
     },
     "body": {
-      "en": "Moving hundreds of turned bodies at once no longer stutters. With 300 turned cylinders, each step of the drag used to take about a quarter of a second; now it takes a few thousandths.\n\nIf layerling runs on your own web server with PHP and holds many designs, the start page answers faster too: with 1,000 designs, the list takes about half as long and a search about a third.",
-      "de": "Verschiebst du Hunderte gedrehte Körper auf einmal, ruckelt es nicht mehr. Bei 300 gedrehten Zylindern dauerte jeder Schritt beim Ziehen bisher etwa eine Viertelsekunde, jetzt sind es wenige Tausendstel.\n\nLäuft layerling auf deinem eigenen Webserver mit PHP und liegen dort viele Entwürfe, antwortet auch die Startseite schneller: Bei 1.000 Entwürfen braucht die Liste etwa die Hälfte der Zeit und die Suche etwa ein Drittel.",
-      "da": "Når du flytter hundredvis af drejede legemer på én gang, hakker det ikke længere. Med 300 drejede cylindre tog hvert trin under trækket før cirka et kvart sekund, nu tager det få tusindedele.\n\nKører layerling på din egen webserver med PHP, og ligger der mange designs, svarer startsiden også hurtigere: med 1.000 designs tager listen cirka halvt så lang tid og en søgning cirka en tredjedel."
+      "en": "Lay a logo over your bodies as a reference image and choose “Paint onto bodies” in its card. Each body takes its part of the picture and stays a body of its own, in the 3MF too.\n\nYou set how many colors the picture gets, and the plain background is left out. One Undo takes it all back.",
+      "de": "Leg ein Logo als Referenzbild über deine Körper und wähle in seiner Karte „Auf Körper malen“. Jeder Körper bekommt seinen Teil des Bildes und bleibt ein eigener Körper, auch in der 3MF.\n\nDu stellst ein, wie viele Farben das Bild bekommt, und der einfarbige Hintergrund bleibt weg. Einmal Rückgängig nimmt alles zurück.",
+      "da": "Læg et logo som referencebillede over dine legemer, og vælg »Mal på legemer« på dets kort. Hvert legeme får sin del af billedet og forbliver sit eget legeme, også i 3MF-filen.\n\nDu indstiller, hvor mange farver billedet får, og den ensfarvede baggrund udelades. Ét Fortryd tager det hele tilbage."
     },
     "guide": {
-      "chapter": "select"
+      "section": "referenceImage"
     }
   },
   {
+    "topic": {
+      "en": "Painting, colors and view",
+      "de": "Bemalen, Farben und Ansicht",
+      "da": "Maling, farver og visning"
+    },
     "title": {
       "en": "Paint several bodies at once",
       "de": "Mehrere Körper auf einmal bemalen",
@@ -355,38 +255,323 @@
     }
   },
   {
+    "topic": {
+      "en": "Painting, colors and view",
+      "de": "Bemalen, Farben und Ansicht",
+      "da": "Maling, farver og visning"
+    },
     "title": {
-      "en": "Paint a logo onto many bodies with one click",
-      "de": "Ein Logo mit einem Klick auf viele Körper malen",
-      "da": "Mal et logo på mange legemer med ét klik"
+      "en": "Holes in color",
+      "de": "Löcher in Farbe",
+      "da": "Huller i farve"
     },
     "body": {
-      "en": "Lay a logo over your bodies as a reference image and choose “Paint onto bodies” in its card. Each body takes its part of the picture and stays a body of its own, in the 3MF too.\n\nYou set how many colors the picture gets, and the plain background is left out. One Undo takes it all back.",
-      "de": "Leg ein Logo als Referenzbild über deine Körper und wähle in seiner Karte „Auf Körper malen“. Jeder Körper bekommt seinen Teil des Bildes und bleibt ein eigener Körper, auch in der 3MF.\n\nDu stellst ein, wie viele Farben das Bild bekommt, und der einfarbige Hintergrund bleibt weg. Einmal Rückgängig nimmt alles zurück.",
-      "da": "Læg et logo som referencebillede over dine legemer, og vælg »Mal på legemer« på dets kort. Hvert legeme får sin del af billedet og forbliver sit eget legeme, også i 3MF-filen.\n\nDu indstiller, hvor mange farver billedet får, og den ensfarvede baggrund udelades. Ét Fortryd tager det hele tilbage."
+      "en": "Holes that are not grouped yet no longer have to be grey: draw each in the color it has as a solid, or all of them in one color of your own. A dark line round them keeps them apart from see-through bodies. Only the view changes, not what you export. You find it under Settings → Appearance: Hole color.",
+      "de": "Löcher, die noch nicht gruppiert sind, müssen nicht mehr grau sein: Zeichne jedes in der Farbe, die es als Körper hat, oder alle in einer eigenen Farbe. Eine dunkle Linie drumherum unterscheidet sie von durchsichtigen Körpern. Es ändert sich nur die Ansicht, nicht der Export. Du findest das unter Einstellungen → Darstellung: Farbe der Löcher.",
+      "da": "Huller, der endnu ikke er grupperet, behøver ikke længere at være grå: tegn hvert hul i den farve, det har som solid, eller alle i en farve efter eget valg. En mørk linje rundt om adskiller dem fra gennemsigtige legemer. Kun visningen ændres, ikke det du eksporterer. Du finder det under Indstillinger → Udseende: Hullers farve."
     },
     "guide": {
-      "section": "referenceImage"
+      "section": "settingsAppearance"
     }
   },
   {
+    "topic": {
+      "en": "Painting, colors and view",
+      "de": "Bemalen, Farben und Ansicht",
+      "da": "Maling, farver og visning"
+    },
     "title": {
-      "en": "Slip cast mold: seams through the handle",
-      "de": "Schlickergussform: Nähte durch den Henkel",
-      "da": "Støbeform til støbeler: sømme gennem hanken"
+      "en": "Presentation: choose the background",
+      "de": "Präsentation: Hintergrund wählen",
+      "da": "Præsentation: vælg baggrunden"
     },
     "body": {
-      "en": "For a cup with a handle, the slip cast mold now lays the seams through the handle on its own, so the cast comes off cleanly. Molds you made before keep their seams.\n\nBlue planes on the model show where the seams run, a purple knob turns them by hand, and places that would lock show up in red.",
-      "de": "Bei einer Tasse mit Henkel legt die Schlickergussform die Nähte jetzt von selbst durch den Henkel, sodass sich der Guss löst. Schon gemachte Formen behalten ihre Nähte.\n\nBlaue Ebenen am Modell zeigen, wo die Nähte laufen, ein violetter Knopf dreht sie von Hand, und Stellen, die sich verhaken, sind rot.",
-      "da": "Ved en kop med hank lægger støbeformen til støbeler nu af sig selv sømmene gennem hanken, så støbningen slipper rent. Forme, du har lavet før, beholder deres sømme.\n\nBlå planer på modellen viser, hvor sømmene går, en lilla knap drejer dem i hånden, og steder, der ville låse, vises med rødt."
+      "en": "White and light parts now stand out in the presentation: “Background” at the top right gives it a color of its own. Pick a ready one, any color from the color field or type a hex value. The editor keeps its background.\n\nA video or GIF of the turning model gets the same color. Start the presentation with Ctrl+Alt+F.",
+      "de": "Weiße und helle Teile heben sich in der Präsentation jetzt ab: „Hintergrund“ oben rechts gibt ihr eine eigene Farbe. Nimm eine der fertigen, eine beliebige aus dem Farbfeld oder tippe einen Hex-Wert ein. Der Editor behält seinen Hintergrund.\n\nEin Video oder GIF vom drehenden Modell bekommt dieselbe Farbe. Die Präsentation startest du mit Strg+Alt+F.",
+      "da": "Hvide og lyse dele træder nu frem i præsentationen: »Baggrund« øverst til højre giver den sin egen farve. Vælg en af de færdige, en vilkårlig fra farvefeltet, eller skriv en hex-værdi. Editoren beholder sin baggrund.\n\nEn video eller GIF af den drejende model får samme farve. Start præsentationen med Ctrl+Alt+F."
     },
     "guide": {
-      "section": "mold"
+      "section": "viewMode"
+    }
+  },
+  {
+    "topic": {
+      "en": "Boxes and lids",
+      "de": "Kisten und Deckel",
+      "da": "Kasser og låg"
     },
-    "image": {
-      "file": "slip-handle.jpg",
-      "width": 1060,
-      "height": 480
+    "title": {
+      "en": "The lid follows your box",
+      "de": "Der Deckel folgt deiner Kiste",
+      "da": "Låget følger din kasse"
+    },
+    "body": {
+      "en": "If you make a box with a hinge or latches larger, they now move along and the lid is made again to match, even if the box was not made with Hollow: a cube with a hole or a Gridfinity bin, for example.\n\nIt also works when you change the box in its opened group. The lid is made again as soon as you close the group.\n\nIf you grouped a handle or a hole for a cable with a hollowed box, it now stays when the lid is made again.",
+      "de": "Ziehst du eine Kiste mit Scharnier oder Verschlüssen größer, wandern diese jetzt mit, und der Deckel wird passend neu gemacht, auch wenn die Kiste nicht mit Aushöhlen entstanden ist, zum Beispiel ein Quader mit Loch oder eine Gridfinity-Box.\n\nDas klappt auch, wenn du die Kiste in ihrer geöffneten Gruppe änderst: Sobald du die Gruppe schließt, wird der Deckel neu gemacht.\n\nHast du einen Griff oder ein Kabelloch mit einer ausgehöhlten Kiste gruppiert, bleibt beides jetzt erhalten, wenn der Deckel neu gemacht wird.",
+      "da": "Gør du en kasse med hængsel eller låse større, flytter de nu med, og låget laves om, så det passer, også når kassen ikke er lavet med Udhul, for eksempel en terning med et hul eller en Gridfinity-kasse.\n\nDet virker også, når du ændrer kassen i dens åbnede gruppe: låget laves om, så snart du lukker gruppen.\n\nHar du grupperet et håndtag eller et kabelhul med en udhulet kasse, bliver det nu, når låget laves om."
+    },
+    "guide": {
+      "section": "lid"
+    }
+  },
+  {
+    "topic": {
+      "en": "Boxes and lids",
+      "de": "Kisten und Deckel",
+      "da": "Kasser og låg"
+    },
+    "title": {
+      "en": "Hollow: find dividers and box extras faster",
+      "de": "Aushöhlen: Trennstege und Box-Extras schneller finden",
+      "da": "Udhul: find skillevægge og kasse-tilbehør hurtigere"
+    },
+    "body": {
+      "en": "Dividers, stacking, the Gridfinity floor and shelf ledges sit under “Box extras” in the Hollow window. The folded section now names what is inside, and once you unfold it, it stays unfolded the next time too.\n\nWith the direction Outward, where these extras are not available, the window now says so.",
+      "de": "Trennstege, Stapeln, Gridfinity-Boden und Regalauflagen stecken im Fenster Aushöhlen unter „Box-Extras“. Der zugeklappte Abschnitt nennt jetzt, was darin ist, und klappst du ihn einmal auf, bleibt er auch beim nächsten Mal offen.\n\nBei der Richtung „Nach außen“, wo es diese Extras nicht gibt, steht das jetzt im Fenster.",
+      "da": "Skillevægge, stabling, Gridfinity-bund og hyldekanter ligger under »Kasse-tilbehør« i vinduet Udhul. Når afsnittet er foldet sammen, viser det nu, hvad der er i det, og folder du det ud én gang, er det også foldet ud næste gang.\n\nMed retningen »Udad«, hvor dette tilbehør ikke findes, står det nu i vinduet."
+    },
+    "guide": {
+      "section": "hollowing"
+    }
+  },
+  {
+    "topic": {
+      "en": "Text and sketch",
+      "de": "Text und Skizze",
+      "da": "Tekst og skitse"
+    },
+    "title": {
+      "en": "Text: letters wider or narrower",
+      "de": "Text: Buchstaben breiter oder schmaler",
+      "da": "Tekst: bredere eller smallere bogstaver"
+    },
+    "body": {
+      "en": "Fill of a text now also offers Wider and Narrower. Wider makes a base under a name, Narrower gives letters the clearance they need as an inlay.\n\nSilhouette (No Holes) stands right below, you no longer have to open More.",
+      "de": "Bei der Füllung eines Texts gibt es jetzt auch Breiter und Schmaler. Mit Breiter machst du eine Grundplatte unter einem Namen, mit Schmaler bekommen Buchstaben das Spiel, das sie als Einlage brauchen.\n\nSilhouette (ohne Löcher) steht direkt darunter, du musst nicht mehr „Mehr“ aufklappen.",
+      "da": "En teksts fyldning har nu også Bredere og Smallere. Bredere laver en bund under et navn, Smallere giver bogstaver det spillerum, de skal have som indlæg.\n\nSilhuetten uden huller står lige nedenunder, så du ikke længere skal åbne Mere."
+    },
+    "guide": {
+      "section": "textFill"
+    }
+  },
+  {
+    "topic": {
+      "en": "Text and sketch",
+      "de": "Text und Skizze",
+      "da": "Tekst og skitse"
+    },
+    "title": {
+      "en": "Text: letter size at the object, your own font as default",
+      "de": "Text: Buchstabengröße am Objekt, eigene Schrift als Vorgabe",
+      "da": "Tekst: bogstavstørrelse ved objektet, egen skrifttype som standard"
+    },
+    "body": {
+      "en": "Select a text and its letter size now stands right beside it on the workplane. Click it to type another one.\n\n“Save as default” now also keeps a font of your own, so every new text starts in it.",
+      "de": "Wähle einen Text aus, und seine Buchstabengröße steht jetzt direkt daneben auf der Arbeitsfläche. Klick sie an, um eine andere einzutippen.\n\n„Als Vorgabe speichern“ merkt sich jetzt auch eine eigene Schrift, sodass jeder neue Text damit beginnt.",
+      "da": "Vælg en tekst, og dens bogstavstørrelse står nu lige ved siden af den på arbejdsfladen. Klik på den for at skrive en anden.\n\n“Gem som standard” husker nu også en af dine egne skrifttyper, så hver ny tekst begynder med den."
+    },
+    "guide": {
+      "chapter": "text"
+    }
+  },
+  {
+    "topic": {
+      "en": "Text and sketch",
+      "de": "Text und Skizze",
+      "da": "Tekst og skitse"
+    },
+    "title": {
+      "en": "Sketch: drag a copy once, then repeat it",
+      "de": "Skizze: Kopie einmal ziehen, dann wiederholen",
+      "da": "Skitse: træk en kopi én gang, og gentag den"
+    },
+    "body": {
+      "en": "Hold Alt and drag a copy of your selection in the sketch, then press Ctrl+D: every further copy goes on by the same distance in the same direction, as in the 3D editor. That way a row takes one drag and a few presses.\n\nIt also works with a copy you move after duplicating it.",
+      "de": "Ziehe in der Skizze mit gedrückter Alt-Taste eine Kopie deiner Auswahl weg und drücke dann Strg+D: Jede weitere Kopie geht um dasselbe Stück in dieselbe Richtung weiter, wie im 3D-Editor. So entsteht eine Reihe mit einmal Ziehen und ein paar Mal Drücken.\n\nDas klappt auch mit einer Kopie, die du nach dem Duplizieren verschiebst.",
+      "da": "Hold Alt nede, og træk en kopi af det valgte i skitsen, og tryk så på Ctrl+D: hver ny kopi går lige så langt videre i samme retning, som i 3D-editoren. Så kræver en række kun ét træk og nogle få tryk.\n\nDet virker også med en kopi, du flytter efter duplikeringen."
+    },
+    "guide": {
+      "chapter": "sketches"
+    }
+  },
+  {
+    "topic": {
+      "en": "Text and sketch",
+      "de": "Text und Skizze",
+      "da": "Tekst og skitse"
+    },
+    "title": {
+      "en": "Sketch: pictures move and copy along",
+      "de": "Skizze: Bilder wandern mit und lassen sich kopieren",
+      "da": "Skitse: billeder flytter med og kan kopieres"
+    },
+    "body": {
+      "en": "A picture you select together with lines now moves with them, whether you drag, use the arrow keys or type a position. Hold Alt and drag a picture to pull off a copy; Ctrl+D continues the row. A locked picture stays where it is.",
+      "de": "Ein Bild, das du zusammen mit Linien auswählst, wandert jetzt mit, ob du ziehst, die Pfeiltasten nimmst oder eine Position eintippst. Mit gedrückter Alt-Taste ziehst du eine Kopie des Bildes ab, Strg+D setzt die Reihe fort. Ein gesperrtes Bild bleibt, wo es ist.",
+      "da": "Et billede, du vælger sammen med linjer, flytter nu med dem, uanset om du trækker, bruger piletasterne eller skriver en position. Hold Alt nede, og træk i et billede for at trække en kopi af; Ctrl+D fortsætter rækken. Et låst billede bliver, hvor det er."
+    },
+    "guide": {
+      "section": "sketchImage"
+    }
+  },
+  {
+    "topic": {
+      "en": "Resizing and patterns",
+      "de": "Größe ändern und Muster",
+      "da": "Størrelse og mønstre"
+    },
+    "title": {
+      "en": "Resized groups keep their shape when you cut them",
+      "de": "Vergrößerte Gruppen behalten beim Schneiden ihre Form",
+      "da": "Grupper med ny størrelse beholder formen, når du skærer i dem"
+    },
+    "body": {
+      "en": "If you made a group with a tube, a spring, a gear or a screw hole larger or smaller and then grouped it with a hole, that part jumped back to its old wall thickness. Now the group is cut exactly as you see it.\n\nGroups you cut before stay as they are until you group them anew.",
+      "de": "Hast du eine Gruppe mit einem Rohr, einer Feder, einem Zahnrad oder einem Schraubloch vergrößert oder verkleinert und dann mit einer Aussparung gruppiert, sprang dieses Teil auf seine alte Wandstärke zurück. Jetzt wird die Gruppe genau so geschnitten, wie du sie siehst.\n\nFrüher geschnittene Gruppen bleiben, wie sie sind, bis du sie neu gruppierst.",
+      "da": "Hvis du gjorde en gruppe med et rør, en fjeder, et tandhjul eller et skruehul større eller mindre og derefter grupperede den med et hul, sprang delen tilbage til sin gamle vægtykkelse. Nu skæres gruppen præcis, som du ser den.\n\nGrupper, du har skåret tidligere, forbliver, som de er, indtil du grupperer dem på ny."
+    },
+    "guide": {
+      "section": "groupResize"
+    }
+  },
+  {
+    "topic": {
+      "en": "Resizing and patterns",
+      "de": "Größe ändern und Muster",
+      "da": "Størrelse og mønstre"
+    },
+    "title": {
+      "en": "Keep proportions: waves and walls grow along",
+      "de": "Proportionen beibehalten: Wellen und Wände wachsen mit",
+      "da": "Bevar proportioner: bølger og vægge vokser med"
+    },
+    "body": {
+      "en": "Corrugated sheets, profile bars, arrows, shaped cylinders and house roofs now keep their look when you resize them with their proportions kept. Before, a corrugated sheet at twice the size had twice as many waves.\n\nIt also works with typed sizes and with several bodies at once.",
+      "de": "Wellblech, Profilstab, Pfeil, Formbarer Zylinder und Hausdach behalten jetzt ihr Aussehen, wenn du beim Vergrößern die Proportionen beibehältst. Vorher hatte ein doppelt so großes Wellblech doppelt so viele Wellen.\n\nDas geht auch mit eingetippten Maßen und mit mehreren Körpern auf einmal.",
+      "da": "Bølgeplader, profilstænger, pile, formbare cylindre og hustage beholder nu deres udseende, når du ændrer størrelsen med bevarede proportioner. Før fik en dobbelt så stor bølgeplade dobbelt så mange bølger.\n\nDet virker også med indtastede mål og med flere legemer på én gang."
+    },
+    "guide": {
+      "section": "scaleByPercent"
+    }
+  },
+  {
+    "topic": {
+      "en": "Resizing and patterns",
+      "de": "Größe ändern und Muster",
+      "da": "Størrelse og mønstre"
+    },
+    "title": {
+      "en": "Scale several bodies on a wall",
+      "de": "Mehrere Körper an einer Wand skalieren",
+      "da": "Skalér flere legemer på en væg"
+    },
+    "body": {
+      "en": "With the workplane on a wall, an underside or a slope, several selected bodies now grow the way you pull the handle and stay on their face, just as on the plate. Typed sizes work there too.",
+      "de": "Liegt die Arbeitsebene an einer Wand, einer Unterseite oder einer Schräge, wachsen mehrere ausgewählte Körper jetzt so, wie du am Griff ziehst, und bleiben auf ihrer Fläche stehen, genau wie auf der Platte. Auch eingetippte Maße wirken dort so.",
+      "da": "Ligger arbejdsplanet på en væg, en underside eller en skråning, vokser flere valgte legemer nu, som du trækker i håndtaget, og bliver på deres flade, ligesom på pladen. Indtastede mål virker også der."
+    },
+    "guide": {
+      "section": "selectionProperties"
+    }
+  },
+  {
+    "topic": {
+      "en": "Resizing and patterns",
+      "de": "Größe ändern und Muster",
+      "da": "Størrelse og mønstre"
+    },
+    "title": {
+      "de": "Muster: Gesamtgröße gleich im Fenster",
+      "en": "Pattern: the overall size right in the window",
+      "da": "Mønster: den samlede størrelse direkte i vinduet"
+    },
+    "body": {
+      "de": "Über den Knöpfen des Muster-Fensters steht jetzt, wie breit, lang und hoch das ganze Muster samt Original wird. Die Zahlen ändern sich mit jedem Wert, bei Reihe, Raster und Kreis. So siehst du schon vor dem Erzeugen, ob das Muster dorthin passt, wo es hin soll.",
+      "en": "Above the buttons of the Pattern window you now read how wide, long and high the whole pattern gets, the original included. The numbers follow every change, in a row, a grid and a circle. So you see before creating it whether the pattern fits where it should go.",
+      "da": "Over knapperne i vinduet Mønster står der nu, hvor bredt, langt og højt hele mønstret bliver, originalen medregnet. Tallene følger hver ændring, i en række, et gitter og en cirkel. Så du ser, om mønstret passer, hvor det skal være, før du opretter det."
+    },
+    "guide": {
+      "section": "pattern"
+    }
+  },
+  {
+    "topic": {
+      "en": "Large meshes, STEP and history",
+      "de": "Große Netze, STEP und Verlauf",
+      "da": "Store net, STEP og historik"
+    },
+    "title": {
+      "en": "Large meshes: raise the limit with one click",
+      "de": "Große Netze: Grenze mit einem Klick anheben",
+      "da": "Store meshes: hæv grænsen med ét klik"
+    },
+    "body": {
+      "en": "If an imported mesh has too many triangles to cut a hole in it, the message now has a button that raises the limit and groups again right away. Before, you had to look for the setting yourself.\n\nOften you need not group at all: leave the hole ungrouped, and the export cuts it out of each body on its own. That is quicker, and a lithophane keeps its colour layers.\n\nHow long a cut takes and what your computer needs for it is in the FAQ.",
+      "de": "Hat ein importiertes Netz zu viele Dreiecke, um ein Loch hineinzuschneiden, hat die Meldung jetzt einen Knopf, der die Grenze anhebt und gleich noch einmal gruppiert. Vorher musstest du die Einstellung selbst suchen.\n\nOft musst du gar nicht gruppieren: Lass die Aussparung ungruppiert, dann schneidet der Export sie aus jedem Körper einzeln heraus. Das geht schneller, und eine Lithophanie behält ihre Farbschichten.\n\nWie lange ein Schnitt dauert und was dein Rechner dafür braucht, steht in den Häufigen Fragen.",
+      "da": "Har et importeret mesh for mange trekanter til at skære et hul i det, har beskeden nu en knap, der hæver grænsen og straks grupperer igen. Før skulle du selv finde indstillingen.\n\nOfte behøver du slet ikke at gruppere: lad hullet være ugrupperet, så skærer eksporten det ud af hvert legeme for sig. Det går hurtigere, og en litofani beholder sine farvelag.\n\nHvor lang tid et snit tager, og hvad din computer skal bruge, står i de ofte stillede spørgsmål."
+    },
+    "guide": {
+      "section": "faqCutLimit"
+    }
+  },
+  {
+    "topic": {
+      "en": "Large meshes, STEP and history",
+      "de": "Große Netze, STEP und Verlauf",
+      "da": "Store net, STEP og historik"
+    },
+    "title": {
+      "en": "Letters in a STEP file: straight walls stay straight",
+      "de": "Buchstaben in der STEP-Datei: gerade Wände bleiben gerade",
+      "da": "Bogstaver i en STEP-fil: lige vægge forbliver lige"
+    },
+    "body": {
+      "en": "Some curved walls of letters, gears and arches bulged by up to 0.4 mm in a STEP file and after Make exact, because they were taken for pieces of a sphere. They now stand upright, as in your design.",
+      "de": "Manche gebogenen Wände von Buchstaben, Zahnrädern und Bögen waren in der STEP-Datei und nach „Exakt machen“ um bis zu 0,4 mm ausgebeult, weil sie für Teile einer Kugel gehalten wurden. Jetzt stehen sie senkrecht wie in deinem Entwurf.",
+      "da": "Nogle buede vægge i bogstaver, tandhjul og buer bulede op til 0,4 mm ud i en STEP-fil og efter »Gør eksakt«, fordi de blev taget for dele af en kugle. Nu står de lodret som i dit design."
+    },
+    "guide": {
+      "section": "exporting"
+    }
+  },
+  {
+    "topic": {
+      "en": "Large meshes, STEP and history",
+      "de": "Große Netze, STEP und Verlauf",
+      "da": "Store net, STEP og historik"
+    },
+    "title": {
+      "en": "History: what a step really frees",
+      "de": "Verlauf: was ein Schritt wirklich freigibt",
+      "da": "Historik: hvad et trin virkelig frigør"
+    },
+    "body": {
+      "en": "“Delete largest steps” now goes by what a step really frees. Before, an imported mesh counted twice once the body was rounded or hollowed, and deleting its step could free nothing.",
+      "de": "„Größte Schritte löschen“ richtet sich jetzt danach, was ein Schritt wirklich freigibt. Vorher zählte ein importiertes Netz doppelt, sobald der Körper verrundet oder ausgehöhlt war, und das Löschen seines Schritts brachte manchmal nichts.",
+      "da": "»Slet de største trin« går nu efter, hvad et trin virkelig frigør. Før talte et importeret net dobbelt, så snart legemet var afrundet eller udhulet, og at slette dets trin frigjorde nogle gange ingenting."
+    },
+    "guide": {
+      "section": "historyView"
+    }
+  },
+  {
+    "topic": {
+      "en": "Speed",
+      "de": "Tempo",
+      "da": "Hastighed"
+    },
+    "title": {
+      "en": "Smoother with many bodies, faster server lists",
+      "de": "Flüssiger mit vielen Körpern, schnellere Serverlisten",
+      "da": "Mere flydende med mange legemer, hurtigere serverlister"
+    },
+    "body": {
+      "en": "Moving hundreds of turned bodies at once no longer stutters. With 300 turned cylinders, each step of the drag used to take about a quarter of a second; now it takes a few thousandths.\n\nIf layerling runs on your own web server with PHP and holds many designs, the start page answers faster too: with 1,000 designs, the list takes about half as long and a search about a third.",
+      "de": "Verschiebst du Hunderte gedrehte Körper auf einmal, ruckelt es nicht mehr. Bei 300 gedrehten Zylindern dauerte jeder Schritt beim Ziehen bisher etwa eine Viertelsekunde, jetzt sind es wenige Tausendstel.\n\nLäuft layerling auf deinem eigenen Webserver mit PHP und liegen dort viele Entwürfe, antwortet auch die Startseite schneller: Bei 1.000 Entwürfen braucht die Liste etwa die Hälfte der Zeit und die Suche etwa ein Drittel.",
+      "da": "Når du flytter hundredvis af drejede legemer på én gang, hakker det ikke længere. Med 300 drejede cylindre tog hvert trin under trækket før cirka et kvart sekund, nu tager det få tusindedele.\n\nKører layerling på din egen webserver med PHP, og ligger der mange designs, svarer startsiden også hurtigere: med 1.000 designs tager listen cirka halvt så lang tid og en søgning cirka en tredjedel."
+    },
+    "guide": {
+      "chapter": "select"
     }
   }
 ]
