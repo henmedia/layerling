@@ -473,7 +473,7 @@ import { TEXT_FILL_CHOICES, textFillChoice, textStrokeForChoice, type TextFillCh
 import { apartAlong, MAX_TEXT_LAYERS, MAX_TEXT_LAYER_GROW, MIN_TEXT_LAYER_HEIGHT, nameTagKeyringAlongLimit, namesFromList, spreadSameSideKeyrings, type NameTagKeyring, type TagFlush, type TextLayer } from "@/lib/textLayers";
 import { DEFAULT_FLUSH_DEPTH, flushDepthFor, MAX_FLUSH_DEPTH, MIN_FLUSH_DEPTH, MIN_FLUSH_FLOOR } from "@/lib/flushLayers";
 import { iconKeyringAlongLimit } from "@/lib/sketchKeyring";
-import { DEFAULT_KEYRING_DIAMETER, curvedRadiusPatch, startingTextPath, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_SPACING, MIN_KEYRING_DIAMETER, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_SPACING, oppositeKeyringSide, TEXT_KEYRING_SIDES } from "@/lib/textGeometry";
+import { DEFAULT_KEYRING_DIAMETER, curvedRadiusPatch, startingTextPath, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_RADIUS, MAX_TEXT_SPACING, MIN_KEYRING_DIAMETER, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_RADIUS, MIN_TEXT_SPACING, oppositeKeyringSide, TEXT_KEYRING_SIDES } from "@/lib/textGeometry";
 import { DEFAULT_TEXT_BLOCK_GAP, MAX_TEXT_BLOCK_GAP, MAX_TEXT_BLOCK_LINES, MAX_TEXT_BLOCK_STEP, MIN_TEXT_BLOCK_STEP, TEXT_BLOCK_ALIGNS, textBlockLines, type TextBlockAlign, type TextBlockOptions } from "@/lib/textBlock";
 import { limitedText, MAX_TEXT_LENGTH } from "@/lib/textLength";
 import { addTextLayer, MAX_LETTER_SIZE, MIN_LETTER_SIZE, MIN_NAME_TAG_LAYERS, NAME_TAG_GAP, NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, nameTagFinishedWidth, nameTagLetterSizeFor, removeTextLayer, tagHasLayerSteps, textBaselineKeepShift, textLetterSize, textLetterSizePatch, textKerningPatch, textSpacingPatch, textWordsPatch, type NameTagStack } from "@/lib/nameTag";
@@ -9613,8 +9613,9 @@ function getShapePropertiesWithAppLimits(
           id: "textRadius",
           label: t("prop.textRadius"),
           value: shape.textRadius ?? 30,
-          min: 5,
+          min: MIN_TEXT_RADIUS,
           max: 500,
+          typedMax: MAX_TEXT_RADIUS,
           step: 1,
           // The letters stay where they sit; only their bend changes (#981).
           onChange: (textRadius: number) => onUpdate(curvedRadiusPatch(shape, textRadius)),

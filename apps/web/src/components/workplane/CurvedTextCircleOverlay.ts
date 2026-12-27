@@ -11,7 +11,16 @@ import type { WorkplaneShape } from "@/types/layerling";
  */
 
 const groups = new WeakMap<ThreeState, THREE.Group>();
-const SEGMENTS = 128;
+const MIN_SEGMENTS = 128;
+const MAX_SEGMENTS = 2048;
+const MAX_CIRCLE_SAGITTA_MM = 0.1;
+
+/** Enough segments to keep the helper circle within 0.1 mm of the true circle, even at large radii. */
+export function curvedTextCircleSegments(radius: number): number {
+  if (!Number.isFinite(radius) || radius <= MAX_CIRCLE_SAGITTA_MM) return MIN_SEGMENTS;
+  const needed = Math.ceil(Math.PI / Math.acos(1 - MAX_CIRCLE_SAGITTA_MM / radius));
+  return Math.min(MAX_SEGMENTS, Math.max(MIN_SEGMENTS, needed));
+}
 
 /** Whether the shape is a curved text laid on a circle (a column of letters follows the circle at its side, not on it). */
 export function showsCurvedTextCircle(shape: WorkplaneShape | null | undefined): shape is WorkplaneShape {
@@ -41,9 +50,12 @@ export function syncCurvedTextCircleOverlay(state: ThreeState, shape: WorkplaneS
     if (own) {
       const middle = textPathMiddle(shape);
       textPathRun(own.path, false).line.forEach((point) => ring.push((point.x - middle.x) * (shape.mirrorX ? -1 : 1), 0, (point.z - middle.z) * (shape.mirrorZ ? -1 : 1)));
-    } else for (let step = 0; step < SEGMENTS; step += 1) {
-      const angle = (step / SEGMENTS) * Math.PI * 2;
-      ring.push(radius * Math.sin(angle), 0, radius * Math.cos(angle));
+    } else {
+      const segments = curvedTextCircleSegments(radius);
+      for (let step = 0; step < segments; step += 1) {
+        const angle = (step / segments) * Math.PI * 2;
+        ring.push(radius * Math.sin(angle), 0, radius * Math.cos(angle));
+      }
     }
     const line = new (own ? THREE.Line : THREE.LineLoop)(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(ring, 3)), material());
     line.renderOrder = 1003;
