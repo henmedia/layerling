@@ -42,6 +42,23 @@ export function normalizeSketchStroke(value: unknown): SketchStroke | undefined 
   };
 }
 
+const lineKindsBySketch = new WeakMap<SketchProfile, { closed: boolean; open: boolean }>();
+
+/**
+ * Which kinds of lines the stroke finds in a sketch, walked as the body is built: a closed outline takes the position, an open
+ * line is always centred (#3115). The walk the sketch draws with counts otherwise: a square with a spur is one open line there,
+ * and a closed outline with a spur here. Kept per sketch, which is replaced on every change, never changed in place.
+ */
+export function sketchLineKinds(profile: SketchProfile): { closed: boolean; open: boolean } {
+  let kinds = lineKindsBySketch.get(profile);
+  if (!kinds) {
+    const paths = orderedCadSketchPaths(profile);
+    kinds = { closed: paths.some((path) => path.closed), open: paths.some((path) => !path.closed) };
+    lineKindsBySketch.set(profile, kinds);
+  }
+  return kinds;
+}
+
 /** The narrowest cutting edge, in mm: less is no flat top the kernel can still chamfer down to. */
 export const MIN_SKETCH_STROKE_EDGE = 0.1;
 

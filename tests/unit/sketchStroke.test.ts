@@ -1,7 +1,7 @@
 import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
 import { orderedCadSketchPaths } from "@/lib/sketchCadProfile";
-import { normalizeSketchStroke, sampledPath, steppedEdgeWall, strokeEdgeChamfer, strokedSketchProfile } from "@/lib/sketchStroke";
+import { normalizeSketchStroke, sampledPath, sketchLineKinds, steppedEdgeWall, strokeEdgeChamfer, strokedSketchProfile } from "@/lib/sketchStroke";
 import type { SketchProfile, SketchStroke } from "@/types/layerling";
 
 let runtime: ManifoldToplevel;
@@ -240,5 +240,36 @@ describe("a cutting edge in steps where the kernel cannot chamfer (#982)", () =>
     expect(steppedEdgeWall(runtime, { ...square, stroke: { width: 1.2, align: "grow", join: "miter", cap: "flat" } }, 15, 0.4)).toBeNull();
     expect(steppedEdgeWall(runtime, { ...square, segments: square.segments.slice(0, 3) }, 15, 0.4)).toBeNull();
     expect(steppedEdgeWall(runtime, square, 0.4, 0.4)).toBeNull();
+  });
+});
+
+describe("sketchLineKinds: when the position of the stroke counts (#3115)", () => {
+  const areas = (profile: SketchProfile) => (["center", "inside", "outside", "grow", "shrink"] as const)
+    .map((align) => area(strokedSketchProfile(runtime, { ...profile, stroke: { width: 1, align, join: "miter", cap: "flat" } })));
+
+  it("an open line alone is centred whatever is chosen", () => {
+    const line = polyline([[0, 0], [10, 15], [20, 0]], false);
+    expect(sketchLineKinds(line)).toEqual({ closed: false, open: true });
+    expect(new Set(areas(line).map((value) => value.toFixed(6))).size).toBe(1);
+  });
+
+  it("a square with a spur still has its closed outline, and there the position counts", () => {
+    const square = polyline([[0, 0], [10, 0], [10, 10], [0, 10]], true);
+    const spur: SketchProfile = {
+      points: [...square.points, { id: "tip", x: 15, z: 0 }],
+      segments: [...square.segments, { id: "spur", startId: "p1", endId: "tip", kind: "line" }],
+    };
+    expect(sketchLineKinds(spur)).toEqual({ closed: true, open: true });
+    expect(new Set(areas(spur).map((value) => value.toFixed(3))).size).toBe(5);
+  });
+
+  it("an outline whose one side has shrunk to nothing is an open line", () => {
+    const flat = polyline([[0, 0], [10, 0], [10, 1e-5]], true);
+    expect(sketchLineKinds(flat)).toEqual({ closed: false, open: true });
+    expect(new Set(areas(flat).map((value) => value.toFixed(6))).size).toBe(1);
+  });
+
+  it("an empty sketch has neither, so its stroke can be set ahead", () => {
+    expect(sketchLineKinds({ points: [], segments: [] })).toEqual({ closed: false, open: false });
   });
 });

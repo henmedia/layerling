@@ -464,7 +464,7 @@ import {
   openGridScrewNodes,
 } from "@/lib/skadisGeometry";
 import { MAX_DOVETAIL_CLEARANCE, maxDovetailNeckWidth, minDovetailNeckWidth, normalizeDovetailClearance, normalizeDovetailNeckWidth } from "@/lib/dovetailGeometry";
-import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_EDGE, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
+import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_EDGE, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, SKETCH_STROKE_JOINS, sketchLineKinds } from "@/lib/sketchStroke";
 import { isTextEdgeSide, MAX_EDGED_TEXT_LENGTH, MAX_TEXT_EDGE, maxTextEdgeSize, MIN_TEXT_EDGE, normalizeTextEdge, SLOW_BOTH_EDGES_LENGTH, TEXT_EDGE_SIDES, textAllowsEdge, textEdgeBuildsSlowly, textEdgeSide, textHasEdge } from "@/lib/textEdge";
 import { lengthFieldWheelStep, wheelBaseStep, wheelNextValue, wheelTurn } from "@/lib/wheelValueStep";
 import { proportionsKeptOnce, withCenterKeptOnce, withProportionsKeptOnce } from "@/lib/keepProportions";
@@ -9812,11 +9812,16 @@ function sketchFillProperties(profile: SketchProfile, onUpdate: ShapeInspectorUp
     if (!next.silhouette) delete next.silhouette;
     onUpdate({ sketchProfile: withAskedFields(next, fields) });
   };
+  // Open lines alone are always centred and have no area to fill (#3115); the position the sketch keeps is left as it is.
+  const kinds = stroke ? sketchLineKinds(profile) : null;
+  const centredOnly = Boolean(kinds?.open && !kinds.closed);
   const fill: ShapePropertyConfig = {
     type: "select",
     id: "sketchFill",
     label: t("prop.sketchFill"),
-    value: stroke ? stroke.align : "area",
+    value: centredOnly ? "center" : stroke ? stroke.align : "area",
+    disabled: centredOnly,
+    showHint: centredOnly,
     options: [
       { value: "area", label: t("prop.sketchFill.area") },
       { value: "outside", label: t("prop.sketchFill.outside") },
@@ -9825,7 +9830,7 @@ function sketchFillProperties(profile: SketchProfile, onUpdate: ShapeInspectorUp
       { value: "grow", label: t("prop.sketchFill.grow") },
       { value: "shrink", label: t("prop.sketchFill.shrink") },
     ],
-    hint: stroke?.align === "grow" ? t("prop.sketchFill.growHint") : stroke?.align === "shrink" ? t("prop.sketchFill.shrinkHint") : undefined,
+    hint: centredOnly ? t("sketch.strokeAlignHint") : stroke?.align === "grow" ? t("prop.sketchFill.growHint") : stroke?.align === "shrink" ? t("prop.sketchFill.shrinkHint") : undefined,
     onChange: (value) => update({
       stroke: value === "area" ? undefined : { ...(stroke ?? DEFAULT_SKETCH_STROKE), align: value as SketchStrokeAlign },
     }, { stroke: value === "area" ? undefined : { align: value as SketchStrokeAlign } }),

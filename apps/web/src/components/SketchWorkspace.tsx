@@ -75,7 +75,7 @@ import { calibrateImage, centreImage, cropImage, imageAngleTo, imageCorners, ima
 import { MAX_TRACE_CORNER_ANGLE, MIN_TRACE_CORNER_ANGLE, type PictureTrace, type TracePart } from "@/lib/pictureTrace";
 import { planePointToTraced, tracedLinePath, tracedPixelSize, tracedPointOnPlane, tracePreviewPath, type TracedSize } from "@/lib/sketchImageTrace";
 import { useSketchImageTrace, type SketchImageTraceState } from "@/lib/useSketchImageTrace";
-import { DEFAULT_SKETCH_STROKE, SKETCH_STROKE_ALIGNS, SKETCH_STROKE_CAPS, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
+import { DEFAULT_SKETCH_STROKE, SKETCH_STROKE_ALIGNS, SKETCH_STROKE_CAPS, SKETCH_STROKE_JOINS, sketchLineKinds } from "@/lib/sketchStroke";
 import { selectWholeValue } from "@/lib/numberField";
 import { currentWheelSettings, frameHandleOutward, pointCarriedAlong, wheelNudgeAfterTurn, wheelNudgesSketch, wheelTurn } from "@/lib/wheelValueStep";
 import { isSweepEndSize, MAX_SWEEP_END_SIZE, MIN_SWEEP_END_SIZE } from "@/lib/sweepSketch";
@@ -5224,8 +5224,8 @@ export function SketchWorkspace({
       {strokePanelOpen ? (
         <SketchStrokePanel
           stroke={profile.stroke}
-          hasClosed={paths.some((path) => path.closed)}
-          hasOpen={paths.some((path) => !path.closed)}
+          hasClosed={sketchLineKinds(displayProfile).closed}
+          hasOpen={sketchLineKinds(displayProfile).open}
           accuracy={workspace.accuracy}
           onChange={(stroke) => onStrokeChange?.(stroke)}
           silhouette={Boolean(profile.silhouette)}
