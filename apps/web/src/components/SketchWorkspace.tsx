@@ -1057,6 +1057,20 @@ export function SketchWorkspace({
   const toneFilterPrefix = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const cameraBarMove = useMovablePanel<HTMLDivElement>("layerling.sketch.cameraBarPosition", CAMERA_BAR_PANEL);
   const [cameraBarCollapsed, setCameraBarCollapsed] = useState(false);
+  // How far down the switch at the top reaches, for what stands below it (--sketch-badge-bottom on the stage).
+  const badgeRef = useRef<HTMLDivElement>(null);
+  const switchable = Boolean(onOperationChange);
+  useEffect(() => {
+    const badge = badgeRef.current;
+    const stage = badge?.parentElement;
+    if (!badge || !stage || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => stage.style.setProperty("--sketch-badge-bottom", `${badge.offsetTop + badge.offsetHeight}px`));
+    observer.observe(badge);
+    return () => {
+      observer.disconnect();
+      stage.style.removeProperty("--sketch-badge-bottom");
+    };
+  }, [switchable]);
   // The buttons taken out of the view bar in the settings (Discussion #2645) stay out of the sketch's view bar as well,
   // those it shares with the 3D one (Antigravity round 39, point 29); its own two, measurements and part edges, stay.
   const viewBarHidden = useViewBarHidden();
@@ -3939,7 +3953,7 @@ export function SketchWorkspace({
   return (
     <main className="sketch-workspace-stage" style={sketchColorStyle}>
       {onOperationChange ? (
-        <div className="sketch-mode-badge switchable" title={t("sketch.operationHint")}>
+        <div ref={badgeRef} className="sketch-mode-badge switchable" title={t("sketch.operationHint")}>
           {/* All three in view, one click apart (Discussion #3091). */}
           <div className="sketch-operation-switch" role="group" aria-label={t("sketch.operationHint")}>
             {(["extrude", "revolve", "sweep"] as const).map((kind) => (
@@ -3947,13 +3961,14 @@ export function SketchWorkspace({
                 key={kind}
                 type="button"
                 aria-pressed={operation === kind}
+                title={t(kind === "revolve" ? "sketch.modeBadgeRevolve" : kind === "sweep" ? "sketch.modeBadgeSweep" : "sketch.modeBadgeExtrude")}
                 onClick={(event) => {
                   // A mouse or finger hands the keys back, so Enter finishes the line and does not press this again.
                   if (event.detail > 0) event.currentTarget.blur();
                   onOperationChange(kind);
                 }}
               >
-                {t(kind === "revolve" ? "sketch.modeBadgeRevolve" : kind === "sweep" ? "sketch.modeBadgeSweep" : "sketch.modeBadgeExtrude")}
+                {t(kind === "revolve" ? "sketch.switchRevolve" : kind === "sweep" ? "sketch.switchSweep" : "sketch.switchExtrude")}
               </button>
             ))}
           </div>

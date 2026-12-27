@@ -7952,6 +7952,14 @@ html[data-theme="dark"] .visibility-hidden-badge {
 .sketch-mode-badge.switchable :is(select, input, button):focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 1px;
+  /* A second ring: white alone does not show on the light sheet. */
+  box-shadow: 0 0 0 5px #1d6b39;
+}
+
+@media (max-width: 820px) {
+  .sketch-mode-badge.switchable ~ .sketch-revolve-preview {
+    top: calc(var(--sketch-badge-bottom, 80px) + 8px);
+  }
 }
 
 .sketch-sweep-end-size {
@@ -8012,6 +8020,8 @@ html[data-theme="dark"] .visibility-hidden-badge {
 /* The bar over a selection stands there too; the badge shows while a point is held, so it lies on top. */
 .sketch-workspace-stage .axis-lock-badge {
   top: 86px;
+  /* The switch may wrap into more rows, on a phone or in a long language: what stands below follows it. */
+  top: max(86px, calc(var(--sketch-badge-bottom, 0px) + 6px));
   z-index: 11;
 }
 
@@ -8702,6 +8712,7 @@ html[data-theme="dark"] .sketch-shape-options .unit {
 .sketch-point-actions {
   position: absolute;
   top: 86px;
+  top: max(86px, calc(var(--sketch-badge-bottom, 0px) + 6px));
   left: 50%;
   z-index: 10;
   display: flex;
@@ -8789,6 +8800,7 @@ html[data-theme="dark"] .sketch-shape-options .unit {
   .sketch-mode-badge:has(.sketch-sweep-end-size) ~ .sketch-point-actions,
   .sketch-workspace-stage .sketch-mode-badge:has(.sketch-sweep-end-size) ~ .axis-lock-badge {
     top: 112px;
+    top: max(112px, calc(var(--sketch-badge-bottom, 0px) + 6px));
   }
 }
 
