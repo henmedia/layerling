@@ -4166,6 +4166,10 @@ html[data-theme="dark"] .shell-openings-summary {
   font-size: 12px;
 }
 
+html[data-theme="dark"] .edge-modifier-field.tool-roles .cut-out-parts-more {
+  color: #a8957f;
+}
+
 .edge-modifier-field.tool-roles button {
   display: inline-flex;
   align-items: center;

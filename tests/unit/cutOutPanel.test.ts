@@ -56,6 +56,8 @@ describe("CutOutPanel", () => {
       onCancel: noop,
     });
 
+    expect(view.querySelector(".edge-modifier-header strong")?.textContent).toBe("Cut one body out of another");
+    expect(view.querySelector('[role="dialog"]')?.getAttribute("aria-label") ?? view.querySelector(".edge-modifier-panel")?.getAttribute("aria-label")).toBe("Cut one body out of another");
     expect(view.textContent).toContain("Pin → Collar");
     expect(view.querySelector("select")).toBeNull();
     const swap = view.querySelector<HTMLButtonElement>(".tool-roles button.secondary")!;
@@ -100,6 +102,8 @@ describe("CutOutPanel", () => {
       onCancel: noop,
     });
 
+    expect(view.querySelector(".edge-modifier-header strong")?.textContent).toBe("Cut bodies out of another");
+    expect(view.querySelector('[role="dialog"]')?.getAttribute("aria-label") ?? view.querySelector(".edge-modifier-panel")?.getAttribute("aria-label")).toBe("Cut bodies out of another");
     expect(view.textContent).toContain("3 parts → Top log");
     expect(view.querySelector(".tool-roles button.secondary")).toBeNull();
 

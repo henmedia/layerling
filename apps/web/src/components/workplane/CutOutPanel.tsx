@@ -68,8 +68,8 @@ export function CutOutPanel({
   onCancel: () => void;
 }) {
   useLanguage();
-  const title = t("cutOut.title");
   const isMany = Boolean(parts && parts.length > 1);
+  const title = t(isMany ? "cutOut.titleMany" : "cutOut.title");
   const effectiveKeepBoth = isMany ? false : keepBoth;
   const shownParts = isMany && parts ? parts.slice(0, MAX_SHOWN_PARTS) : [];
   const hiddenPartsCount = isMany && parts ? Math.max(0, parts.length - MAX_SHOWN_PARTS) : 0;
