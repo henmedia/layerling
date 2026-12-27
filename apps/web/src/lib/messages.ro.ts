@@ -8727,6 +8727,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.folderDeleteFailed": "Folderul nu a putut fi șters",
   "notice.deletingShared": "Se șterge proiectul de pe server {name}",
   "notice.deletedShared": "Proiectul de pe server {name} a fost șters",
+  "notice.deletedInOtherTab": "{name} a fost șters într-o altă filă, așa că editorul a fost închis.",
   "notice.deletedDesigns": "{count} de proiecte șterse",
   "notice.deletedDesigns.few": "{count} proiecte șterse",
   "notice.deleteSharedFailed": "Proiectul de pe server nu a putut fi șters",

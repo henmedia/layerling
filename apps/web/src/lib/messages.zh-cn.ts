@@ -8506,6 +8506,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "notice.folderDeleteFailed": "无法删除文件夹",
   "notice.deletingShared": "正在删除服务器设计 {name}",
   "notice.deletedShared": "已删除服务器设计 {name}",
+  "notice.deletedInOtherTab": "{name} 已在另一个标签页中删除，因此编辑器已关闭。",
   "notice.deletedDesigns": "已删除 {count} 个设计",
   "notice.deleteSharedFailed": "无法删除服务器设计",
   "notice.renameSharedFailed": "服务器设计的文件无法重命名，仍保留旧名称",

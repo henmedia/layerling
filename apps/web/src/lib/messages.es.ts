@@ -8605,6 +8605,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "notice.folderDeleteFailed": "No se ha podido eliminar la carpeta",
   "notice.deletingShared": "Eliminando el diseño del servidor {name}",
   "notice.deletedShared": "Diseño del servidor {name} eliminado",
+  "notice.deletedInOtherTab": "{name} se eliminó en otra pestaña, así que se cerró el editor.",
   "notice.deletedDesigns": "{count} diseños eliminados",
   "notice.deleteSharedFailed": "No se ha podido eliminar el diseño del servidor",
   "notice.renameSharedFailed": "No se ha podido cambiar el nombre del archivo del diseño del servidor; conserva su nombre anterior",

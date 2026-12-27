@@ -8580,6 +8580,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "notice.folderDeleteFailed": "Impossibile eliminare la cartella",
   "notice.deletingShared": "Eliminazione del progetto {name} dal server",
   "notice.deletedShared": "Progetto {name} eliminato dal server",
+  "notice.deletedInOtherTab": "{name} è stato eliminato in un'altra scheda, quindi l'editor è stato chiuso.",
   "notice.deletedDesigns": "Eliminati {count} progetti",
   "notice.deleteSharedFailed": "Impossibile eliminare il progetto dal server",
   "notice.renameSharedFailed": "Impossibile rinominare il file del progetto sul server: mantiene il nome precedente",

@@ -8524,6 +8524,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "notice.folderDeleteFailed": "Der Ordner konnte nicht gelöscht werden",
   "notice.deletingShared": "Serverentwurf {name} wird gelöscht",
   "notice.deletedShared": "Serverentwurf {name} gelöscht",
+  "notice.deletedInOtherTab": "{name} wurde in einem anderen Tab gelöscht, deshalb wurde der Editor geschlossen.",
   "notice.deletedDesigns": "{count} Entwürfe gelöscht",
   "notice.deleteSharedFailed": "Der Serverentwurf konnte nicht gelöscht werden",
   "notice.renameSharedFailed": "Die Datei des Serverentwurfs ließ sich nicht umbenennen, sie behält ihren alten Namen",

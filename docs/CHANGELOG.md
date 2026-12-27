@@ -130,6 +130,12 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Texts with an edge or an outline:** When the geometry engine runs out of memory, the letters are drawn plain instead of the view failing.
 
+- **Design deleted in another tab:** When the design you have open is deleted in another tab, the start page now says why the editor closed. Before, it closed without a word.
+
+- **Text: dragging it smaller:** The size now depends only on where the pointer is. Before, a text dragged smaller got a tight or a loose frame by chance, stayed small when it was dragged back to where it began, and its opposite corner moved.
+
+- **Undo after a size drag back to the start:** Dragging a size handle and returning to where it began no longer leaves an empty undo step on a slope.
+
 ## 1.215.0
 
 ### If you run your own server: please read

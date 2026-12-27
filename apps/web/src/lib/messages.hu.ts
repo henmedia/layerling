@@ -8504,6 +8504,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "notice.folderDeleteFailed": "Nem sikerült törölni a mappát",
   "notice.deletingShared": "Szerveren lévő terv törlése: {name}",
   "notice.deletedShared": "Szerveren lévő terv törölve: {name}",
+  "notice.deletedInOtherTab": "{name} törölve lett egy másik lapon, ezért a szerkesztő bezárult.",
   "notice.deletedDesigns": "Törölt tervek: {count}",
   "notice.deleteSharedFailed": "Nem sikerült törölni a szerveren lévő tervet",
   "notice.renameSharedFailed": "A szerveren lévő terv fájlját nem sikerült átnevezni, a régi nevét tartja meg",

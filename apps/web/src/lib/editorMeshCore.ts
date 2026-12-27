@@ -96,7 +96,8 @@ export type MeshData = { name: string; vertices: Vec3[]; faces: [number, number,
 
 export type Cuboid = { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number };
 
-export type ShapeUpdatePatch = Partial<WorkplaneShape> & { bakeTransform?: boolean };
+/** `textBoxDone`: a size drag has made the box of the text already (patchesFromDragStart), measured from where it began. */
+export type ShapeUpdatePatch = Partial<WorkplaneShape> & { bakeTransform?: boolean; textBoxDone?: boolean };
 
 export type ManifoldSolid = ReturnType<ManifoldToplevel["Manifold"]["cube"]>;
 

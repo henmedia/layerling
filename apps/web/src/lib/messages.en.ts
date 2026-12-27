@@ -8525,6 +8525,7 @@ export const MESSAGES_EN = {
   "notice.folderDeleteFailed": "Could not delete the folder",
   "notice.deletingShared": "Deleting server design {name}",
   "notice.deletedShared": "Deleted server design {name}",
+  "notice.deletedInOtherTab": "{name} was deleted in another tab, so the editor was closed.",
   "notice.deletedDesigns": "{count} designs deleted",
   "notice.deleteSharedFailed": "Could not delete the server design",
   "notice.renameSharedFailed": "The file of the server design could not be renamed, it keeps its old name",

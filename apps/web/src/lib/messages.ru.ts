@@ -8614,6 +8614,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.folderDeleteFailed": "Не удалось удалить папку",
   "notice.deletingShared": "Удаление проекта {name} с сервера",
   "notice.deletedShared": "Удалён проект {name} с сервера",
+  "notice.deletedInOtherTab": "Проект {name} удалён в другой вкладке, поэтому редактор закрыт.",
   "notice.deletedDesigns": "Удалено проектов: {count}",
   "notice.deletedDesigns.many": "Удалено {count} проектов",
   "notice.deletedDesigns.few": "Удалены {count} проекта",

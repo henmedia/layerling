@@ -8498,6 +8498,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "notice.folderDeleteFailed": "Klasör silinemedi",
   "notice.deletingShared": "{name} sunucu tasarımı siliniyor",
   "notice.deletedShared": "{name} sunucu tasarımı silindi",
+  "notice.deletedInOtherTab": "{name} başka bir sekmede silindi, bu yüzden düzenleyici kapatıldı.",
   "notice.deletedDesigns": "{count} tasarım silindi",
   "notice.deleteSharedFailed": "Sunucu tasarımı silinemedi",
   "notice.renameSharedFailed": "Sunucu tasarımının dosyası yeniden adlandırılamadı, eski adını koruyor",

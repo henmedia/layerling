@@ -9198,6 +9198,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.folderDeleteFailed": "تعذر حذف المجلد",
   "notice.deletingShared": "جارٍ حذف تصميم الخادم {name}",
   "notice.deletedShared": "تم حذف تصميم الخادم {name}",
+  "notice.deletedInOtherTab": "حُذف {name} في تبويب آخر، لذلك أُغلق المحرر.",
   "notice.deletedDesigns": "التصاميم المحذوفة: {count}",
   "notice.deletedDesigns.many": "حُذف {count} تصميمًا",
   "notice.deletedDesigns.few": "حُذفت {count} تصاميم",

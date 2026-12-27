@@ -9084,6 +9084,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.folderDeleteFailed": "Не вдалося видалити папку",
   "notice.deletingShared": "Видалення проєкту із сервера: {name}",
   "notice.deletedShared": "Видалено проєкт із сервера: {name}",
+  "notice.deletedInOtherTab": "Проєкт {name} видалено в іншій вкладці, тому редактор закрито.",
   "notice.deletedDesigns": "Видалено проєктів: {count}",
   "notice.deletedDesigns.many": "Видалено {count} проєктів",
   "notice.deletedDesigns.few": "Видалено {count} проєкти",

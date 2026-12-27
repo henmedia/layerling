@@ -8501,6 +8501,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "notice.folderDeleteFailed": "Impossible de supprimer le dossier",
   "notice.deletingShared": "Suppression du design du serveur {name}",
   "notice.deletedShared": "Design du serveur {name} supprimé",
+  "notice.deletedInOtherTab": "{name} a été supprimé dans un autre onglet : l'éditeur a donc été fermé.",
   "notice.deletedDesigns": "{count} designs supprimés",
   "notice.deleteSharedFailed": "Impossible de supprimer le design du serveur",
   "notice.renameSharedFailed": "Le fichier du design du serveur n'a pas pu être renommé, il garde son ancien nom",

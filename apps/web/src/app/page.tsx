@@ -3127,6 +3127,10 @@ export default function Home() {
       }
       const deletedElsewhere = [...new Set([...projectsRef.current.map((project) => project.id), ...unsavedProjectsRef.current.keys()])].filter((id) => deleted(id));
       if (deletedElsewhere.length) {
+        // The one on screen: its editor closes with this list, and what was drawn last goes with it. That is said.
+        const onScreen = viewRef.current === "editor" && deletedElsewhere.find((id) => id === activeProjectIdRef.current);
+        const gone = onScreen && projectsRef.current.find((project) => project.id === onScreen);
+        if (gone) setDashboardNotice(t("notice.deletedInOtherTab", { name: gone.name }), true);
         deletedElsewhere.forEach((id) => {
           deletedProjectIdsRef.current.add(id);
           unsavedProjectsRef.current.delete(id);
@@ -6152,10 +6156,13 @@ export default function Home() {
       setDashboardNotice(appendNoticeSentence(base + shapesNote, serverNote), Boolean(serverNote));
       return;
     }
-    const skippedNote = (alreadyThere > 0 && restoredCount > 0 ? ` ${t("notice.backupAlreadyThere", { count: alreadyThere })}` : "") + onServerNote;
-    const restoredText = (failed
+    const skippedNote = [
+      alreadyThere > 0 && restoredCount > 0 ? t("notice.backupAlreadyThere", { count: alreadyThere }) : "",
+      onServer > 0 ? t("notice.backupOnServerToo", { count: onServer }) : "",
+    ].filter(Boolean).reduce(appendNoticeSentence, "");
+    const restoredText = appendNoticeSentence(failed
       ? tPlural(restoredCount, "notice.backupRestoredPartly", "notice.backupRestoredPartly", { failed, name: file.name })
-      : tPlural(restoredCount, "notice.backupRestored", "notice.backupRestored", { name: file.name })) + skippedNote;
+      : tPlural(restoredCount, "notice.backupRestored", "notice.backupRestored", { name: file.name }), skippedNote);
     // The names end the sentence: a note after them needs a full stop between.
     const emptyNote = emptyInBackup.length
       ? ` ${t("notice.backupEmptyInBackup", { count: emptyInBackup.length, names: emptyInBackup.join("; ") })}${shapesNote || serverNote ? "." : ""}`

@@ -267,6 +267,8 @@ describe("Audit gp38-07: two-tab deletion cleanup and settledInOtherTab passing 
     const event = new Event("beforeunload", { cancelable: true });
     window.dispatchEvent(event);
     expect([designSaveState().unsaved, event.defaultPrevented, document.querySelector(".editor-stage")]).toEqual([false, false, null]);
+    // The editor closed, and the start page says why (browser check of the bundle, 27.12.2026).
+    expect(document.body.textContent).toContain(t("notice.deletedInOtherTab", { name: "Part" }));
   });
 
   it("does not re-mark a design unsaved when an in-flight IndexedDB write fails after another tab deleted it", async () => {

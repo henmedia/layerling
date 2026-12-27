@@ -8506,6 +8506,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "notice.folderDeleteFailed": "無法刪除資料夾",
   "notice.deletingShared": "正在刪除伺服器設計 {name}",
   "notice.deletedShared": "已刪除伺服器設計 {name}",
+  "notice.deletedInOtherTab": "{name} 已在另一個分頁中刪除，因此編輯器已關閉。",
   "notice.deletedDesigns": "已刪除 {count} 個設計",
   "notice.deleteSharedFailed": "無法刪除伺服器設計",
   "notice.renameSharedFailed": "伺服器設計的檔案無法重新命名，仍保留舊名稱",

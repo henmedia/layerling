@@ -18,6 +18,8 @@ import { type SelectionFrame } from "@/lib/liftGeometry";
 import { type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { edgeSnapGuide, snapResizeEdge, type EdgeSnapTarget, type HeightSnapBox, type MoveWallSnap, type ObjectSnapGuide, type SnapBox } from "@/lib/objectSnap";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
+import { textShrinkPatch } from "@/lib/nameTag";
+import type { ShapeUpdatePatch } from "@/lib/editorMeshCore";
 import { scaledSlopePatch } from "@/lib/edgeTreatmentHistory";
 import { footprintFollowerPatch, keptProportionsPatch, scaledHorizontalShapePatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
@@ -277,6 +279,35 @@ export function heightDragHasNewHeight(transform: Pick<TransformDragState, "last
 }
 
 /**
+ * A straight text made smaller takes its box along (`textShrinkPatch`), and in a drag that is asked against the text the
+ * drag began with. Against the text of the move before, the same place of the pointer gave a box round the letters or a
+ * loose one, by the way it had come there. A text dragged by itself keeps the side that stands still in the drag.
+ */
+function textShrunkInDrag(start: WorkplaneShape, patch: Partial<WorkplaneShape>, alone: boolean): Partial<WorkplaneShape> {
+  const shrunk = textShrinkPatch(start, patch);
+  if (shrunk === patch || !alone || start.rotationX || start.rotationZ) return shrunk;
+  const turn = THREE.MathUtils.degToRad(start.rotation ?? 0);
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  const [movedX, movedZ] = [(patch.x ?? start.x) - start.x, (patch.z ?? start.z) - start.z];
+  // From the middle to the dragged side: 1 or -1, and 0 where both sides move or this measure was not dragged.
+  const towards = (moved: number, before: number, after: number) => (Math.abs(after - before) < 1e-6 ? 0 : clamp((2 * moved) / (after - before), -1, 1));
+  const sized = { ...start, ...patch } as WorkplaneShape;
+  const boxed = { ...start, ...shrunk } as WorkplaneShape;
+  const alongX = (towards(movedX * cos - movedZ * sin, shapeWidth(start), shapeWidth(sized)) * (shapeWidth(boxed) - shapeWidth(sized))) / 2;
+  const alongZ = (towards(movedX * sin + movedZ * cos, shapeDepth(start), shapeDepth(sized)) * (shapeDepth(boxed) - shapeDepth(sized))) / 2;
+  return { ...shrunk, x: start.x + movedX + alongX * cos + alongZ * sin, z: start.z + movedZ - alongX * sin + alongZ * cos };
+}
+
+/** A number as good as the one at the start of the drag is that one: 54.64101600000001 made an undo step with nothing in it. */
+function withoutRoundingNoise(start: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  const noisy = (Object.keys(patch) as (keyof WorkplaneShape)[]).filter((field) => {
+    const [before, after] = [start[field], patch[field]];
+    return typeof before === "number" && typeof after === "number" && before !== after && Math.abs(after - before) < 1e-9;
+  });
+  return noisy.length ? { ...patch, ...Object.fromEntries(noisy.map((field) => [field, start[field]])) } : patch;
+}
+
+/**
  * A move of a size handle says what changes from the start of the drag, but it is laid onto the shape as the last move
  * left it. What an earlier move changed and this one leaves alone goes back to its start: with the pointer back where it
  * began, or Shift let go, the body otherwise kept the height of a moment ago.
@@ -284,15 +315,17 @@ export function heightDragHasNewHeight(transform: Pick<TransformDragState, "last
 export function patchesFromDragStart(
   transform: Pick<TransformDragState, "items" | "companions" | "sizedFields">,
   patches: { id: string; patch: Partial<WorkplaneShape> }[],
-): { id: string; patch: Partial<WorkplaneShape> }[] {
+): { id: string; patch: ShapeUpdatePatch }[] {
   const sizedFields = (transform.sizedFields ??= new Map());
-  return patches.map(({ id, patch }) => {
+  return patches.map(({ id, patch: given }) => {
+    const start = [...transform.items, ...(transform.companions ?? [])].find((item) => item.id === id)?.startShape;
+    const patch = start ? withoutRoundingNoise(start, textShrunkInDrag(start, given, patches.length === 1 && transform.items.length === 1)) : given;
     const earlier = sizedFields.get(id) ?? new Set<string>();
     const left = [...earlier].filter((field) => !(field in patch));
     sizedFields.set(id, new Set([...earlier, ...Object.keys(patch)]));
-    const start = left.length ? [...transform.items, ...(transform.companions ?? [])].find((item) => item.id === id)?.startShape : undefined;
     if (!start) return { id, patch };
-    return { id, patch: { ...Object.fromEntries(left.map((field) => [field, start[field as keyof WorkplaneShape]])), ...patch } };
+    const back = Object.fromEntries(left.map((field) => [field, start[field as keyof WorkplaneShape]]));
+    return { id, patch: { ...back, ...patch, ...(start.kind === "text" ? { textBoxDone: true } : {}) } };
   });
 }
 

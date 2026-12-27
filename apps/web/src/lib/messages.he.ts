@@ -8710,6 +8710,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.folderDeleteFailed": "לא ניתן היה למחוק את התיקייה",
   "notice.deletingShared": "מוחק את עיצוב השרת {name}",
   "notice.deletedShared": "עיצוב השרת {name} נמחק",
+  "notice.deletedInOtherTab": "{name} נמחק בכרטיסייה אחרת, ולכן העורך נסגר.",
   "notice.deletedDesigns": "{count} עיצובים נמחקו",
   "notice.deletedDesigns.two": "שני עיצובים ({count}) נמחקו",
   "notice.deleteSharedFailed": "לא ניתן היה למחוק את עיצוב השרת",

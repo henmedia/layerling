@@ -8498,6 +8498,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "notice.folderDeleteFailed": "Kansiota ei voitu poistaa",
   "notice.deletingShared": "Poistetaan palvelinsuunnitelmaa {name}",
   "notice.deletedShared": "Palvelinsuunnitelma {name} poistettu",
+  "notice.deletedInOtherTab": "Suunnitelma {name} poistettiin toisessa välilehdessä, joten editori suljettiin.",
   "notice.deletedDesigns": "Suunnitelmia poistettu: {count}",
   "notice.deleteSharedFailed": "Palvelinsuunnitelmaa ei voitu poistaa",
   "notice.renameSharedFailed": "Palvelinsuunnitelman tiedostoa ei voitu nimetä uudelleen, joten se säilyttää vanhan nimensä",

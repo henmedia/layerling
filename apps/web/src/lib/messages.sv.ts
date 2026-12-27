@@ -8597,6 +8597,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "notice.folderDeleteFailed": "Kunde inte ta bort mappen",
   "notice.deletingShared": "Tar bort serverdesignen {name}",
   "notice.deletedShared": "Tog bort serverdesignen {name}",
+  "notice.deletedInOtherTab": "{name} togs bort i en annan flik, så redigeraren stängdes.",
   "notice.deletedDesigns": "{count} designer borttagna",
   "notice.deleteSharedFailed": "Kunde inte ta bort serverdesignen",
   "notice.renameSharedFailed": "Filen för serverdesignen kunde inte döpas om, den behåller sitt gamla namn",

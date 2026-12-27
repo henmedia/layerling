@@ -8498,6 +8498,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "notice.folderDeleteFailed": "Não foi possível eliminar a pasta",
   "notice.deletingShared": "A eliminar o projeto {name} do servidor",
   "notice.deletedShared": "Projeto {name} do servidor eliminado",
+  "notice.deletedInOtherTab": "{name} foi eliminado noutro separador, pelo que o editor foi fechado.",
   "notice.deletedDesigns": "{count} projetos eliminados",
   "notice.deleteSharedFailed": "Não foi possível eliminar o projeto do servidor",
   "notice.renameSharedFailed": "Não foi possível mudar o nome do ficheiro do projeto no servidor; mantém o nome anterior",

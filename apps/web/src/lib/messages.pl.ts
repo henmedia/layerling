@@ -8929,6 +8929,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.folderDeleteFailed": "Nie udało się usunąć folderu",
   "notice.deletingShared": "Usuwanie projektu z serwera {name}",
   "notice.deletedShared": "Usunięto projekt z serwera {name}",
+  "notice.deletedInOtherTab": "Projekt {name} został usunięty w innej karcie, więc edytor został zamknięty.",
   "notice.deletedDesigns": "Usunięte projekty: {count}",
   "notice.deletedDesigns.many": "Usunięto {count} projektów",
   "notice.deletedDesigns.few": "Usunięto {count} projekty",

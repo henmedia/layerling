@@ -8504,6 +8504,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "notice.folderDeleteFailed": "Não foi possível excluir a pasta",
   "notice.deletingShared": "Excluindo o projeto do servidor {name}",
   "notice.deletedShared": "Projeto do servidor {name} excluído",
+  "notice.deletedInOtherTab": "{name} foi excluído em outra aba, então o editor foi fechado.",
   "notice.deletedDesigns": "Projetos excluídos: {count}",
   "notice.deleteSharedFailed": "Não foi possível excluir o projeto do servidor",
   "notice.renameSharedFailed": "Não foi possível renomear o arquivo do projeto do servidor, ele mantém o nome antigo",

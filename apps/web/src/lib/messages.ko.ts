@@ -8498,6 +8498,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "notice.folderDeleteFailed": "폴더를 삭제할 수 없습니다.",
   "notice.deletingShared": "서버 디자인 {name} 항목을 삭제하는 중입니다.",
   "notice.deletedShared": "서버 디자인 {name} 항목을 삭제했습니다.",
+  "notice.deletedInOtherTab": "{name} 디자인이 다른 탭에서 삭제되어 편집기를 닫았습니다.",
   "notice.deletedDesigns": "디자인 {count}개를 삭제했습니다.",
   "notice.deleteSharedFailed": "서버 디자인을 삭제할 수 없습니다.",
   "notice.renameSharedFailed": "서버 디자인 파일의 이름을 바꿀 수 없어 기존 이름이 유지됩니다.",

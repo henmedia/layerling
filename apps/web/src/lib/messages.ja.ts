@@ -8506,6 +8506,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "notice.folderDeleteFailed": "フォルダーを削除できませんでした",
   "notice.deletingShared": "サーバーのデザイン{name}を削除しています",
   "notice.deletedShared": "サーバーのデザイン{name}を削除しました",
+  "notice.deletedInOtherTab": "{name}は別のタブで削除されたため、エディターを閉じました。",
   "notice.deletedDesigns": "{count}件のデザインを削除しました",
   "notice.deleteSharedFailed": "サーバーのデザインを削除できませんでした",
   "notice.renameSharedFailed": "サーバーのデザインのファイル名を変更できませんでした。元の名前のままです",

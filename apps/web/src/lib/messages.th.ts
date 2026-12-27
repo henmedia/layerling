@@ -8498,6 +8498,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "notice.folderDeleteFailed": "ลบโฟลเดอร์ไม่ได้",
   "notice.deletingShared": "กำลังลบดีไซน์บนเซิร์ฟเวอร์ {name}",
   "notice.deletedShared": "ลบดีไซน์บนเซิร์ฟเวอร์ {name} แล้ว",
+  "notice.deletedInOtherTab": "{name} ถูกลบในอีกแท็บหนึ่ง ตัวแก้ไขจึงถูกปิด",
   "notice.deletedDesigns": "ลบ {count} ดีไซน์แล้ว",
   "notice.deleteSharedFailed": "ลบดีไซน์บนเซิร์ฟเวอร์ไม่ได้",
   "notice.renameSharedFailed": "เปลี่ยนชื่อไฟล์ของดีไซน์บนเซิร์ฟเวอร์ไม่ได้ จึงยังใช้ชื่อเดิม",

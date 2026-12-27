@@ -8525,6 +8525,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "notice.folderDeleteFailed": "Kon de map niet verwijderen",
   "notice.deletingShared": "Serverontwerp {name} wordt verwijderd",
   "notice.deletedShared": "Serverontwerp {name} verwijderd",
+  "notice.deletedInOtherTab": "{name} is in een ander tabblad verwijderd, dus de editor is gesloten.",
   "notice.deletedDesigns": "{count} ontwerpen verwijderd",
   "notice.deleteSharedFailed": "Kon het serverontwerp niet verwijderen",
   "notice.renameSharedFailed": "Het bestand van het serverontwerp kon niet worden hernoemd en houdt zijn oude naam",

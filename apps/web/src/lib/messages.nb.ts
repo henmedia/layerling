@@ -8498,6 +8498,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "notice.folderDeleteFailed": "Kunne ikke slette mappen",
   "notice.deletingShared": "Sletter serverdesignet {name}",
   "notice.deletedShared": "Slettet serverdesignet {name}",
+  "notice.deletedInOtherTab": "{name} ble slettet i en annen fane, så editoren ble lukket.",
   "notice.deletedDesigns": "{count} design slettet",
   "notice.deleteSharedFailed": "Kunne ikke slette serverdesignet",
   "notice.renameSharedFailed": "Filen til serverdesignet kunne ikke få nytt navn; den beholder det gamle navnet",

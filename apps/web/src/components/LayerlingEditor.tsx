@@ -1749,7 +1749,7 @@ function bodyLockRefusalMessage(shapes: readonly WorkplaneShape[]): string {
 }
 
 /** A change from the settings panel on one shape, as `updateShape` makes it - and the two gears of "Fit module" (#645). */
-function shapeWithInspectorPatch(shape: WorkplaneShape, cleanedPatch: Partial<WorkplaneShape>, bakeTransform = false) {
+function shapeWithInspectorPatch(shape: WorkplaneShape, cleanedPatch: Partial<WorkplaneShape>, bakeTransform = false, textBoxDone = false) {
   // Unlocking the shape (#2517) clears every shape lock nested inside a group too.
   const base = cleanedPatch.shapeLocked === false ? clearShapeLock(shape) : shape;
   // A hinge sized the same in all three directions takes its pin and leaf along, from whatever way the size came (#2845).
@@ -1758,7 +1758,8 @@ function shapeWithInspectorPatch(shape: WorkplaneShape, cleanedPatch: Partial<Wo
   // das Netz verbiegen. Ein Zug am Anfasser trifft dagegen nur den
   // Rahmen und laesst das gebackene Netz in Ruhe.
   const neugebaut = patchTouchesBodyParameters(patch) ? rebuiltParametricShape(base, patch) : null;
-  const patched = neugebaut ?? { ...base, ...textShrinkPatch(base, curvedTextPatch(base, heightPatchKeepingBase(base, patch))) };
+  const boxed = curvedTextPatch(base, heightPatchKeepingBase(base, patch));
+  const patched = neugebaut ?? { ...base, ...(textBoxDone ? boxed : textShrinkPatch(base, boxed)) };
   const canonicalBase = canonicalizeShape("hole" in patch ? withHoleMode(patched, Boolean(patch.hole), colorForParts(patched, patch.color)) : patched);
   const result = bakeTransform ? canonicalizeShape(bakeShapeTransformIntoMesh(canonicalBase)) : canonicalBase;
   const named = keepDefaultName(shape, result);
@@ -10217,7 +10218,7 @@ export function LayerlingEditor({
             return shape;
           }
 
-          const canonical = shapeWithInspectorPatch(shape, cleanedPatch, bakeTransform);
+          const canonical = shapeWithInspectorPatch(shape, cleanedPatch, bakeTransform, patch.textBoxDone);
           if (workplaneShapesEqual(shape, canonical)) {
             return shape;
           }
@@ -10266,7 +10267,7 @@ export function LayerlingEditor({
         return;
       }
       const shapeById = changes.length > 1 ? new Map(shapesRef.current.map((shape) => [shape.id, shape])) : null;
-      const patchesById = new Map<string, { patch: Partial<WorkplaneShape>; bakeTransform: boolean }[]>();
+      const patchesById = new Map<string, { patch: Partial<WorkplaneShape>; bakeTransform: boolean; textBoxDone?: boolean }[]>();
       changes.forEach(({ id, patch }) => {
         // The same refusals as updateShape, for each shape in turn.
         const patchTarget = shapeById ? shapeById.get(id) : shapesRef.current.find((shape) => shape.id === id);
@@ -10279,7 +10280,7 @@ export function LayerlingEditor({
           return;
         }
         const list = patchesById.get(id);
-        const entry = { patch: cleanShapePatch(patch), bakeTransform: Boolean(patch.bakeTransform) };
+        const entry = { patch: cleanShapePatch(patch), bakeTransform: Boolean(patch.bakeTransform), textBoxDone: patch.textBoxDone };
         if (list) list.push(entry);
         else patchesById.set(id, [entry]);
       });
@@ -10288,7 +10289,7 @@ export function LayerlingEditor({
         const { changed, next } = shapesWithPatchesInTurn(
           shapesRef.current,
           patchesById,
-          (shape, { patch, bakeTransform }) => shapeWithInspectorPatch(shape, patch, bakeTransform),
+          (shape, { patch, bakeTransform, textBoxDone }) => shapeWithInspectorPatch(shape, patch, bakeTransform, textBoxDone),
           workplaneShapesEqual,
         );
         if (changed) commitShapes(next, selectedIdsRef.current);
@@ -10298,7 +10299,7 @@ export function LayerlingEditor({
         const { changed, next } = shapesWithPatchesInTurn(
           current,
           patchesById,
-          (shape, { patch, bakeTransform }) => shapeWithInspectorPatch(shape, patch, bakeTransform),
+          (shape, { patch, bakeTransform, textBoxDone }) => shapeWithInspectorPatch(shape, patch, bakeTransform, textBoxDone),
           workplaneShapesEqual,
         );
         if (!changed) return current;

@@ -8693,6 +8693,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "notice.folderDeleteFailed": "Složku se nepodařilo smazat",
   "notice.deletingShared": "Mazání serverového projektu {name}",
   "notice.deletedShared": "Serverový projekt {name} byl smazán",
+  "notice.deletedInOtherTab": "Návrh {name} byl smazán v jiné kartě, proto se editor zavřel.",
   "notice.deletedDesigns": "Smazáno projektů: {count}",
   "notice.deletedDesigns.few": "Smazány {count} projekty",
   "notice.deleteSharedFailed": "Serverový projekt se nepodařilo smazat",

@@ -6037,7 +6037,7 @@ export function rotationFromQuaternion(quaternion: THREE.Quaternion) {
 }
 
 export function cleanShapePatch(patch: ShapeUpdatePatch): Partial<WorkplaneShape> {
-  const { bakeTransform: _bakeTransform, ...rest } = patch;
+  const { bakeTransform: _bakeTransform, textBoxDone: _textBoxDone, ...rest } = patch;
   const next = { ...rest };
   if (typeof next.rotation === "number") {
     next.rotation = cleanRotationDegrees(next.rotation, 2);

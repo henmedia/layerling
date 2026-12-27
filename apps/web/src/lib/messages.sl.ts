@@ -7273,6 +7273,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.folderDeleteFailed": "Mape ni bilo mogoče izbrisati",
   "notice.deletingShared": "Brisanje projekta na strežniku: {name}",
   "notice.deletedShared": "Projekt na strežniku izbrisan: {name}",
+  "notice.deletedInOtherTab": "Projekt {name} je bil izbrisan v drugem zavihku, zato se je urejevalnik zaprl.",
   "notice.deletedDesigns": "Izbrisanih projektov: {count}",
   "notice.deletedDesigns.few": "Izbrisani {count} projekti",
   "notice.deletedDesigns.two": "Izbrisana {count} projekta",

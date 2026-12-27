@@ -8498,6 +8498,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "notice.folderDeleteFailed": "Tidak dapat memadam folder",
   "notice.deletingShared": "Memadam reka bentuk pelayan {name}",
   "notice.deletedShared": "Reka bentuk pelayan {name} dipadamkan",
+  "notice.deletedInOtherTab": "{name} telah dipadamkan dalam tab lain, jadi editor ditutup.",
   "notice.deletedDesigns": "{count} reka bentuk dipadamkan",
   "notice.deleteSharedFailed": "Tidak dapat memadam reka bentuk pelayan",
   "notice.renameSharedFailed": "Fail reka bentuk pelayan tidak dapat dinamakan semula; nama asal dikekalkan",
