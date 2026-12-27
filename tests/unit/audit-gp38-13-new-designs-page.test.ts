@@ -138,9 +138,10 @@ async function open(address = "/") {
   host = document.body.appendChild(document.createElement("div"));
   root = createRoot(host);
   await act(async () => { root!.render(createElement(Home)); });
-  await settle(80);
+  await until(() => expect(document.querySelector("button.dashboard-action-tile") ?? editor.projectIds.length).toBeTruthy());
 }
 const until = (check: () => void) => vi.waitFor(async () => { await settle(20); check(); }, 15_000);
+const said = () => document.querySelector("[role='status']")?.textContent ?? "";
 const button = (text: string) => [...document.querySelectorAll("button")].find((entry) => entry.textContent?.trim() === text)!;
 const cards = () => JSON.parse(window.localStorage.getItem("layerling.projects") ?? "[]") as Array<{ id: string; name: string; sharedProject?: { path?: string; fileName: string } }>;
 const folderNames = () => (JSON.parse(window.localStorage.getItem("layerling.designFolders") ?? "[]") as Array<{ name: string }>).map((folder) => folder.name);
@@ -225,9 +226,11 @@ describe("audit gp38-13: where a new design goes", () => {
     expect(copy.sharedProject).toMatchObject({ path: "Shop", fileName: "Bracket (backup).lyl" });
     expect(cards().find((card) => card.id === "p")!.sharedProject).toBeUndefined();
 
-    await settle(100);
+    // The first restore is over: a second one during it is turned away.
+    await until(() => expect(said()).toContain(t("notice.backupCopied", { count: 1 })));
+    await settle();
     await restore(backup);
-    await until(() => expect(document.querySelector("[role='status']")?.textContent).toContain(t("notice.backupAllThere", { count: 1, name: "layerling backup 2026-12-26 02-00-00.zip" })));
+    await until(() => expect(said()).toContain(t("notice.backupAllThere", { count: 1, name: "layerling backup 2026-12-26 02-00-00.zip" })));
     expect(button(t("backupDiffers.copy"))).toBeUndefined();
     expect(server.files.size).toBe(1);
   }, 60_000);
