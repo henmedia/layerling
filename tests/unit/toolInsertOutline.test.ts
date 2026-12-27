@@ -3,6 +3,7 @@ import { boxOfRings, MAX_KEPT_POCKETS, MAX_TOOL_INSERT_SIZE, pocketContains, poc
 import {
   clashingPockets,
   correctedOutline,
+  correctedWithout,
   labelsOfChangedCorrections,
   labelsOfChangedPocket,
   MAX_GIVEN_OUTLINE_POINTS,
@@ -218,5 +219,26 @@ describe("the MCP tool's outlines", () => {
       items: { required: ["pocket", "points"], properties: { points: { minItems: 3, maxItems: MAX_GIVEN_OUTLINE_POINTS, items: { properties: { x: reach, z: reach } } } } },
     });
     expect(tool.description).toMatch(/`outlines`/);
+  });
+});
+
+describe("a corrected pocket and the pockets taken out", () => {
+  it("stays when it is stretched over a spot taken out, and goes when it was taken out itself", () => {
+    const found = rect(0, 0, 40, 20);
+    const speck = rect(60, 0, 10, 10);
+    const entry = { found, ring: rect(0, 0, 80, 20) };
+    const corrected = correctedOutline(outlineOf(found, speck), [entry]);
+    expect(correctedWithout(corrected, [entry], [{ x: 65, y: 5 }]).rings).toEqual([entry.ring]);
+    expect(correctedWithout(corrected, [entry], [{ x: 10, y: 10 }]).rings).toEqual([speck]);
+  });
+});
+
+describe("the outlines given to the MCP tool", () => {
+  it("refuses more points than a kept insert takes, and outlines where nothing was found", () => {
+    const rings = Array.from({ length: 41 }, (_, index) => rect(index * 20, 0, 10, 10));
+    const points = Array.from({ length: MAX_GIVEN_OUTLINE_POINTS }, (_, index) => ({ x: Math.cos(index) * 5, z: Math.sin(index) * 5 }));
+    const input = rings.map((_, index) => ({ pocket: index + 1, points }));
+    expect(() => mcpToolInsertOutlines(input, rings, numberedPockets(rings))).toThrow(/at most 20000 points/);
+    expect(() => mcpToolInsertOutlines(input.slice(0, 1), [], [])).toThrow(/No tool was found/);
   });
 });

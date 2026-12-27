@@ -1,6 +1,7 @@
 import type { TraceNode, TracePoint } from "@/lib/pictureTrace";
 import {
   boxOfRings,
+  MAX_KEPT_POCKET_NODES,
   MAX_KEPT_POCKETS,
   MAX_TOOL_INSERT_SIZE,
   pocketContains,
@@ -187,6 +188,18 @@ export function withPocketCorrection(corrections: readonly PocketCorrection[], s
  * pocket is the same when either of the two has the other's middle in it; the parts a tool falls into at a lower
  * sensitivity are all replaced by its corrected outline. One that is found no more stays as it was corrected.
  */
+/** The pocket as it was found: of a corrected one the outline it stands for. */
+export function foundPocket(ring: PocketRing, corrections: readonly PocketCorrection[]) {
+  return corrections.find((entry) => entry.ring === ring)?.found ?? ring;
+}
+
+/** The corrected pockets without those taken out (pocketsWithout), each judged by where it was found. */
+export function correctedWithout(corrected: PocketOutline, corrections: readonly PocketCorrection[], spots: readonly TracePoint[]): PocketOutline {
+  if (!spots.length) return corrected;
+  const rings = corrected.rings.filter((ring) => !spots.some((spot) => pocketContains(foundPocket(ring, corrections), spot)));
+  return rings.length === corrected.rings.length ? corrected : { rings, box: boxOfRings(rings) };
+}
+
 export function correctedOutline(outline: PocketOutline, corrections: readonly PocketCorrection[]): PocketOutline {
   if (!corrections.length) return outline;
   const spots = corrections.map(({ found }) => pocketSpot(found));
@@ -316,16 +329,20 @@ export function outlinePointsPathData(rings: readonly PocketRing[], radius: numb
 export function mcpToolInsertOutlines(input: unknown, rings: readonly PocketRing[], order: readonly number[]): PocketCorrection[] {
   const wrong = `outlines must be up to ${MAX_KEPT_POCKETS} objects with pocket (its number) and points, 3 to ${MAX_GIVEN_OUTLINE_POINTS} objects with x and z in mm from the middle of the pocket, each -${MAX_TOOL_INSERT_SIZE} to ${MAX_TOOL_INSERT_SIZE}`;
   if (!Array.isArray(input) || input.length > MAX_KEPT_POCKETS) throw new Error(wrong);
+  if (input.length > 0 && rings.length === 0) throw new Error("No tool was found in the picture or drawing");
   const taken = new Set<number>();
+  // The points the insert keeps: with more it could not be opened again.
+  let kept = rings.reduce((count, ring) => count + ring.nodes.length, 0);
   const reach = (value: unknown): value is number => typeof value === "number" && Math.abs(value) <= MAX_TOOL_INSERT_SIZE;
-  return input.map((entry: unknown) => {
-    if (!entry || typeof entry !== "object") throw new Error(wrong);
+  const corrections = input.map((entry: unknown) => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw new Error(wrong);
     const { pocket, points } = entry as Record<string, unknown>;
     if (typeof pocket !== "number" || !Number.isInteger(pocket) || pocket < 1 || pocket > rings.length) throw new Error(`an outline's pocket must be 1 to ${rings.length}, the number of pockets found, counted from left to right`);
     if (taken.has(pocket)) throw new Error(`pocket ${pocket} has two outlines: give one for each pocket`);
     taken.add(pocket);
     if (!Array.isArray(points) || points.length < 3 || points.length > MAX_GIVEN_OUTLINE_POINTS) throw new Error(wrong);
     const found = rings[order[pocket - 1]];
+    kept += points.length - found.nodes.length;
     const box = boxOfRings([found])!;
     const middle = { x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 };
     const nodes = points.map((point: unknown) => {
@@ -335,4 +352,6 @@ export function mcpToolInsertOutlines(input: unknown, rings: readonly PocketRing
     });
     return { found, ring: { nodes } };
   });
+  if (kept > MAX_KEPT_POCKET_NODES) throw new Error(`the outlines together must have at most ${MAX_KEPT_POCKET_NODES} points`);
+  return corrections;
 }

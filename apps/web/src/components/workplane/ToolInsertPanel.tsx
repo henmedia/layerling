@@ -58,7 +58,6 @@ import {
   pocketContains,
   pocketOutline,
   pocketPathData,
-  pocketsWithout,
   TOOL_INSERT_DEFAULTS,
   TOOL_INSERT_GRIP_SHAPES,
   toolField,
@@ -73,6 +72,8 @@ import {
 import {
   clashingPockets,
   correctedOutline,
+  correctedWithout,
+  foundPocket,
   labelsOfChangedCorrections,
   labelsOfChangedPocket,
   outlinePointsPathData,
@@ -391,7 +392,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
 
   // The pockets found, those corrected by hand in their places; and the ones the insert gets, without those taken out.
   const corrected = useMemo(() => (outline ? correctedOutline(outline, corrections) : null), [outline, corrections]);
-  const kept = useMemo(() => (corrected ? pocketsWithout(corrected, dropped) : null), [corrected, dropped]);
+  const kept = useMemo(() => (corrected ? correctedWithout(corrected, corrections, dropped) : null), [corrected, corrections, dropped]);
   const clashing = useMemo(() => (kept ? clashingPockets(kept.rings, corrections) : { rings: [], spots: [] }), [kept, corrections]);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- measured again when a label's letters have loaded
   const { plan, labels: labelPlaces } = useMemo(() => toolInsertLayout(kept ?? { rings: [], box: null }, settings), [settings, kept, lettersLoaded]);
@@ -414,7 +415,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
       const fresh = pocketOutline(field, settings.clearance, settings.smoothing);
       outlineInputsRef.current = { picture, sensitivity: settings.sensitivity, clearance: settings.clearance, smoothing: settings.smoothing };
       setOutline(fresh);
-      activeKept = pocketsWithout(correctedOutline(fresh, corrections), dropped);
+      activeKept = correctedWithout(correctedOutline(fresh, corrections), corrections, dropped);
       if (!activeKept.rings.length || clashingPockets(activeKept.rings, corrections).rings.length || toolInsertProblemText(toolInsertLayout(activeKept, settings).plan)) return;
     }
     creatingRef.current = true;
@@ -484,10 +485,12 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
   const togglePocket = (spot: TracePoint) => {
     const ring = corrected?.rings.find((candidate) => pocketContains(candidate, spot));
     if (!ring) return;
-    const inside = dropped.filter((point) => pocketContains(ring, point));
+    // A corrected pocket is taken out by where it was found: stretched over a spot taken out before, it stays.
+    const found = foundPocket(ring, corrections);
+    const inside = dropped.filter((point) => pocketContains(found, point));
     setError("");
     // The spot as clicked, not rounded: a rounded one can fall just outside the pocket it was meant for.
-    setDropped(inside.length ? dropped.filter((point) => !inside.includes(point)) : [...dropped, { x: spot.x, y: spot.y }]);
+    setDropped(inside.length ? dropped.filter((point) => !inside.includes(point)) : [...dropped, pocketContains(found, spot) ? { x: spot.x, y: spot.y } : pocketSpot(found)]);
   };
   // The spots are positions in the picture in mm: a new scale or a sheet read from other corners puts every pocket
   // elsewhere, so a spot kept from before could take out another pocket.
@@ -690,7 +693,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
       onPointerMove={moveGrip}
       onPointerLeave={() => setHover(null)}
       onPointerUp={dropGrip}
-      onPointerCancel={() => { setGripDrag(null); cancelOutline(); }}
+      onPointerCancel={(event) => { if (event.isPrimary === false) return; setGripDrag(null); cancelOutline(); }}
       onLostPointerCapture={() => setGripDrag(null)}
     >
       <rect className="tool-insert-ground" x={frame.left} y={frame.top} width={frame.width} height={frame.height} onPointerDown={addGrip} onLostPointerCapture={() => dropOutline()} />
@@ -742,7 +745,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
           data-testid="tool-insert-label"
           // While pockets are taken out or changed, a click goes through a label too.
           pointerEvents={clickMode !== "grip" ? "none" : undefined}
-          onPointerCancel={() => setLabelDrag(null)}
+          onPointerCancel={(event) => { if (event.isPrimary !== false) setLabelDrag(null); }}
           onLostPointerCapture={() => setLabelDrag(null)}
           onPointerDown={(event) => {
             if (busy || !primaryPointer(event) || !kept || !frame) return;
@@ -870,7 +873,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
         {pictureHint ? <small className="qr-code-note" role={showSheet ? "status" : undefined}>{pictureHint}</small> : null}
         {clickModeSwitch}
         {enlarged ? createPortal(
-          <ToolInsertLargeView pictureHint={pictureHint} clickModeSwitch={clickModeSwitch} pictureView={pictureView} onShrink={() => setEnlarged(false)} />,
+          <ToolInsertLargeView pictureHint={pictureHint} clickModeSwitch={clickModeSwitch} pictureView={pictureView} onShrink={() => { cancelOutline(); setGripDrag(null); setLabelDrag(null); setEnlarged(false); }} />,
           editorWindowHome(),
         ) : null}
         {/* Under the picture, whose numbers they go by. */}
