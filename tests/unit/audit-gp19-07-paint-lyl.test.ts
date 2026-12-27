@@ -156,7 +156,8 @@ describe("audit gp19-07: paint_object MCP cut status parity", () => {
     const editor = readFileSync(path.resolve(__dirname, "../../apps/web/src/components/LayerlingEditor.tsx"), "utf8");
     const paintStart = editor.indexOf('if (command.action === "paint_object")');
     expect(paintStart).toBeGreaterThan(-1);
-    const block = editor.slice(paintStart, paintStart + 7500);
+    const paintEnd = editor.indexOf('if (command.action === "', paintStart + 10);
+    const block = editor.slice(paintStart, paintEnd > paintStart ? paintEnd : paintStart + 12000);
     // The modes that cut nothing (fill, gaps and the faces read from a slicer's 3MF) are named once, in paintStrokeCuts.
     expect(block).toContain("laid.cut || !strokes.some(paintStrokeCuts)");
     expect(paintStrokeCuts({ mode: "fill" })).toBe(false);
