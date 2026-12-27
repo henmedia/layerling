@@ -149,8 +149,10 @@ export function findPatternPeriod(turned: ManifoldSolid, plane: number, bottom: 
       // The corners' spacing only where the cuts agree with it as well as with the middle, so a stray pair of heights
       // does not move a spacing the cuts found.
       const levelled = byLevels(turned, plane, refining[refining.length - 1] * PATTERN_GRID, middle);
-      const best = levelled !== null && levelled >= PATTERN_PERIOD_MIN && levelled <= roomMm && differAt(levelled) <= least + 1e-6 ? levelled : middle;
-      const bestValue = least;
+      const levelledValue = levelled !== null && levelled >= PATTERN_PERIOD_MIN && levelled <= roomMm ? differAt(levelled) : Number.POSITIVE_INFINITY;
+      const useLevelled = levelled !== null && levelledValue <= least + 1e-6;
+      const best = useLevelled ? levelled : middle;
+      const bestValue = useLevelled ? levelledValue : least;
       return bestValue <= PATTERN_MATCH ? Math.round(best * 1000) / 1000 : null;
     };
     let highest = 0;
