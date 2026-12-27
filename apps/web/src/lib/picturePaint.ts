@@ -22,7 +22,7 @@ import { closedMeshSolid } from "@/lib/editorBooleans";
 import { meshForShape, type MeshData } from "@/lib/editorMeshCore";
 import { isKeepShapeZone } from "@/lib/keepShapeZone";
 import { noteManifoldFault } from "@/lib/manifoldHandle";
-import { canPaintShape, DEFAULT_PAINT_TOOL, PAINT_MAX_OUTLINE_POINTS, type PaintStroke } from "@/lib/paint";
+import { canPaintShape, DEFAULT_PAINT_TOOL, PAINT_MAX_OUTLINE_POINTS, PAINT_MAX_STROKES, type PaintStroke } from "@/lib/paint";
 import { paintBodyMatrix, paintedBodyMesh, paintLassoStroke, type PaintLassoView } from "@/lib/paintMesh";
 import { fieldRings, shrinkRaster, softened, type RasterPixels } from "@/lib/rasterTrace";
 import { isNonSolidShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
@@ -335,7 +335,15 @@ export function preparePicturePaint(runtime: ManifoldToplevel, image: ReferenceI
   const { width, height, labels, palette } = areas;
   const pixel: [number, number] = [shapeWidth(image) / width, shapeDepth(image) / height];
   const colors: PreparedPicturePaint["colors"] = [];
-  const release = () => colors.splice(0).forEach(({ section }) => section.delete());
+  let prepared!: PreparedPicturePaint;
+  const release = () => {
+    colors.splice(0).forEach(({ section }) => section.delete());
+    const owned = prepared ? pictureOwned.get(prepared) : undefined;
+    if (owned) {
+      owned.forEach((item) => item.delete());
+      owned.clear();
+    }
+  };
   const [halfWidth, halfDepth] = [shapeWidth(image) / 2, shapeDepth(image) / 2];
   const sheet = new runtime.CrossSection([[[-halfWidth, -halfDepth], [halfWidth, -halfDepth], [halfWidth, halfDepth], [-halfWidth, halfDepth]]]);
   try {
@@ -387,7 +395,8 @@ export function preparePicturePaint(runtime: ManifoldToplevel, image: ReferenceI
   } finally {
     sheet.delete();
   }
-  return { areas, view, flip, pixel, colors, release };
+  prepared = { areas, view, flip, pixel, colors, release };
+  return prepared;
 }
 
 type Box = { minX: number; maxX: number; minY: number; maxY: number };
@@ -402,6 +411,23 @@ type PictureBlocker =
 
 /** Per-picture blockers found by picturePaintTargets for each target body id, so covered parts stay unpainted. */
 const pictureBlockers = new WeakMap<PreparedPicturePaint, Map<string, PictureBlocker[]>>();
+/** Extra WASM resources allocated during a picture paint run, released if a caller abandons a generator early. */
+const pictureOwned = new WeakMap<PreparedPicturePaint, Set<{ delete(): void }>>();
+
+function trackOwned(picture: PreparedPicturePaint, item: { delete(): void }) {
+  let set = pictureOwned.get(picture);
+  if (!set) {
+    set = new Set();
+    pictureOwned.set(picture, set);
+  }
+  set.add(item);
+}
+
+function releaseOwned(picture: PreparedPicturePaint, item: { delete(): void }) {
+  const set = pictureOwned.get(picture);
+  if (set && !set.delete(item)) return;
+  item.delete();
+}
 
 /** Where a mesh lies across the view and along its line of sight. */
 function extentInView(mesh: MeshData, view: PreparedPicturePaint["view"]): { box: Box; minDepth: number; maxDepth: number } {
@@ -665,32 +691,242 @@ function coverInFrontOf(runtime: ManifoldToplevel, picture: PreparedPicturePaint
   }
 }
 
-function ringArea(ring: ReadonlyArray<readonly [number, number]>) {
+function signedRingArea(ring: ReadonlyArray<readonly [number, number]>) {
   let twice = 0;
-  ring.forEach(([x, y], index) => {
+  for (let index = 0; index < ring.length; index += 1) {
+    const [x, y] = ring[index];
     const [nextX, nextY] = ring[(index + 1) % ring.length];
     twice += x * nextY - nextX * y;
-  });
-  return Math.abs(twice) / 2;
+  }
+  return twice / 2;
+}
+
+function ringArea(ring: ReadonlyArray<readonly [number, number]>) {
+  return Math.abs(signedRingArea(ring));
+}
+
+function pointInRing(point: readonly [number, number], ring: ReadonlyArray<readonly [number, number]>) {
+  const [px, py] = point;
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i];
+    const [xj, yj] = ring[j];
+    if ((yi > py) !== (yj > py) && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+function joinedLength(rings: ReadonlyArray<ReadonlyArray<[number, number]>>) {
+  if (!rings.length) return 0;
+  let sum = 2 * (rings.length - 1);
+  for (const ring of rings) sum += ring.length;
+  return sum;
 }
 
 /**
  * Several rings as one closed line, as a lasso stroke holds one: from ring to ring over a bridge walked there and
  * back, which encloses nothing. The holes run the other way round than the outlines, so they stay open.
+ * Uses Prim's minimum spanning tree with per-ring bounding-box pruning so noisy pictures stay fast.
  */
 export function joinedRings(rings: ReadonlyArray<ReadonlyArray<[number, number]>>): Array<[number, number]> {
-  let line = rings.length ? [...rings[0]] : [];
-  const left = rings.slice(1);
-  while (left.length) {
-    let best = { ring: 0, from: 0, to: 0, distance: Infinity };
-    left.forEach((ring, index) => ring.forEach(([x, y], to) => line.forEach(([atX, atY], from) => {
-      const distance = (x - atX) ** 2 + (y - atY) ** 2;
-      if (distance < best.distance) best = { ring: index, from, to, distance };
-    })));
-    const [ring] = left.splice(best.ring, 1);
-    line = [...line.slice(0, best.from + 1), ...ring.slice(best.to), ...ring.slice(0, best.to + 1), ...line.slice(best.from)];
+  const count = rings.length;
+  if (count === 0) return [];
+  if (count === 1) return rings[0].map(([x, y]): [number, number] => [x, y]);
+  const boxes = new Float64Array(count * 4);
+  for (let r = 0; r < count; r += 1) {
+    const ring = rings[r];
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (let i = 0; i < ring.length; i += 1) {
+      const x = ring[i][0];
+      const y = ring[i][1];
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+    boxes[r * 4] = minX;
+    boxes[r * 4 + 1] = minY;
+    boxes[r * 4 + 2] = maxX;
+    boxes[r * 4 + 3] = maxY;
+  }
+  const boxDistSq = (a: number, b: number) => {
+    const dx = boxes[a * 4 + 2] < boxes[b * 4] ? boxes[b * 4] - boxes[a * 4 + 2] : boxes[b * 4 + 2] < boxes[a * 4] ? boxes[a * 4] - boxes[b * 4 + 2] : 0;
+    const dy = boxes[a * 4 + 3] < boxes[b * 4 + 1] ? boxes[b * 4 + 1] - boxes[a * 4 + 3] : boxes[b * 4 + 3] < boxes[a * 4 + 1] ? boxes[a * 4 + 1] - boxes[b * 4 + 3] : 0;
+    return dx * dx + dy * dy;
+  };
+  const inTree = new Uint8Array(count);
+  inTree[0] = 1;
+  const bestDist = new Float64Array(count).fill(Infinity);
+  const bestParent = new Int32Array(count);
+  const bestFrom = new Int32Array(count);
+  const bestTo = new Int32Array(count);
+  const children: Array<Map<number, Array<{ ring: number; to: number }>> | null> = new Array(count).fill(null);
+
+  const updateFrom = (added: number) => {
+    const src = rings[added];
+    for (let r = 1; r < count; r += 1) {
+      if (inTree[r] || boxDistSq(added, r) >= bestDist[r]) continue;
+      const dst = rings[r];
+      let limit = bestDist[r];
+      let foundFrom = -1;
+      let foundTo = -1;
+      for (let to = 0; to < dst.length; to += 1) {
+        const x = dst[to][0];
+        const y = dst[to][1];
+        for (let from = 0; from < src.length; from += 1) {
+          const dx = x - src[from][0];
+          const dy = y - src[from][1];
+          const d = dx * dx + dy * dy;
+          if (d < limit) {
+            limit = d;
+            foundFrom = from;
+            foundTo = to;
+          }
+        }
+      }
+      if (foundFrom >= 0) {
+        bestDist[r] = limit;
+        bestParent[r] = added;
+        bestFrom[r] = foundFrom;
+        bestTo[r] = foundTo;
+      }
+    }
+  };
+
+  updateFrom(0);
+  for (let step = 1; step < count; step += 1) {
+    let next = -1;
+    let smallest = Infinity;
+    for (let r = 1; r < count; r += 1) {
+      if (!inTree[r] && bestDist[r] < smallest) {
+        smallest = bestDist[r];
+        next = r;
+      }
+    }
+    if (next < 0) break;
+    inTree[next] = 1;
+    const parent = bestParent[next];
+    let map = children[parent];
+    if (!map) {
+      map = new Map();
+      children[parent] = map;
+    }
+    const at = bestFrom[next];
+    const list = map.get(at);
+    if (list) list.push({ ring: next, to: bestTo[next] });
+    else map.set(at, [{ ring: next, to: bestTo[next] }]);
+    updateFrom(next);
+  }
+
+  // Iterative DFS emitting each ring once around from its entry vertex, walking out and back over every child bridge.
+  const line: Array<[number, number]> = [];
+  type Frame = { ring: number; start: number; offset: number; len: number; childIdx: number; pending: Array<{ ring: number; to: number }> | null; returnTo: [number, number] | null };
+  const stack: Frame[] = [{ ring: 0, start: 0, offset: 0, len: rings[0].length, childIdx: 0, pending: null, returnTo: null }];
+  while (stack.length) {
+    const frame = stack[stack.length - 1];
+    if (frame.pending && frame.childIdx < frame.pending.length) {
+      const child = frame.pending[frame.childIdx++];
+      const parentRing = rings[frame.ring];
+      const vertexIndex = (frame.start + frame.offset - 1) % parentRing.length;
+      stack.push({
+        ring: child.ring,
+        start: child.to,
+        offset: 0,
+        len: rings[child.ring].length + 1,
+        childIdx: 0,
+        pending: null,
+        returnTo: parentRing[vertexIndex],
+      });
+      continue;
+    }
+    frame.pending = null;
+    if (frame.offset < frame.len) {
+      const ring = rings[frame.ring];
+      const vertexIndex = (frame.start + frame.offset) % ring.length;
+      const isFinalReturn = frame.len > ring.length && frame.offset === frame.len - 1;
+      line.push(ring[vertexIndex]);
+      frame.offset += 1;
+      if (!isFinalReturn) {
+        const attached = children[frame.ring]?.get(vertexIndex);
+        if (attached?.length) {
+          frame.pending = attached;
+          frame.childIdx = 0;
+        }
+      }
+      continue;
+    }
+    stack.pop();
+    if (frame.returnTo) line.push(frame.returnTo);
   }
   return line;
+}
+
+/** Simplifies a set of rings just enough that their joined outline fits within PAINT_MAX_OUTLINE_POINTS. */
+function fitRingsToOutlineLimit(rings: ReadonlyArray<ReadonlyArray<[number, number]>>): Array<[number, number]> {
+  if (joinedLength(rings) <= PAINT_MAX_OUTLINE_POINTS) return joinedRings(rings);
+  let tol = 0.01;
+  let current = rings.map((ring) => ring.map(([x, y]) => ({ x, y })));
+  for (let round = 0; round < 16; round += 1) {
+    const next = current.map((ring) => (ring.length > 4 ? plainRing(ring, tol) : ring)).filter((ring) => ring.length >= 3);
+    const tuples = next.map((ring) => ring.map(({ x, y }): [number, number] => [x, y]));
+    if (tuples.length && joinedLength(tuples) <= PAINT_MAX_OUTLINE_POINTS) return joinedRings(tuples);
+    tol *= 2;
+  }
+  const fallback = current.map((ring) => (ring.length > 4 ? plainRing(ring, tol) : ring))
+    .filter((ring) => ring.length >= 3)
+    .map((ring) => ring.map(({ x, y }): [number, number] => [x, y]));
+  return fallback.length ? joinedRings(fallback) : [];
+}
+
+/** Splits rings that still exceed PAINT_MAX_OUTLINE_POINTS at max depth into independent outer+holes outlines. */
+function splitRingsToOutlineLimit(rings: ReadonlyArray<ReadonlyArray<[number, number]>>): Array<Array<[number, number]>> {
+  const outers: Array<{ ring: ReadonlyArray<[number, number]>; area: number; holes: Array<ReadonlyArray<[number, number]>> }> = [];
+  const holes: Array<ReadonlyArray<[number, number]>> = [];
+  for (const ring of rings) {
+    const signed = signedRingArea(ring);
+    if (signed < 0) holes.push(ring);
+    else outers.push({ ring, area: signed, holes: [] });
+  }
+  if (!outers.length) return [fitRingsToOutlineLimit(rings)].filter((line) => line.length >= 3);
+  for (const hole of holes) {
+    let owner = -1;
+    let smallest = Infinity;
+    for (let i = 0; i < outers.length; i += 1) {
+      if (outers[i].area < smallest && pointInRing(hole[0], outers[i].ring)) {
+        smallest = outers[i].area;
+        owner = i;
+      }
+    }
+    if (owner >= 0) outers[owner].holes.push(hole);
+  }
+  const out: Array<Array<[number, number]>> = [];
+  let batch: Array<ReadonlyArray<[number, number]>> = [];
+  let batchLen = 0;
+  for (const component of outers) {
+    const group = [component.ring, ...component.holes];
+    const groupLen = joinedLength(group);
+    if (groupLen > PAINT_MAX_OUTLINE_POINTS) {
+      if (batch.length) {
+        out.push(joinedRings(batch));
+        batch = [];
+        batchLen = 0;
+      }
+      const fitted = fitRingsToOutlineLimit(group);
+      if (fitted.length >= 3) out.push(fitted);
+      continue;
+    }
+    const added = batch.length ? groupLen + 2 : groupLen;
+    if (batch.length && batchLen + added > PAINT_MAX_OUTLINE_POINTS) {
+      out.push(joinedRings(batch));
+      batch = [...group];
+      batchLen = groupLen;
+    } else {
+      batch.push(...group);
+      batchLen += added;
+    }
+  }
+  if (batch.length) out.push(joinedRings(batch));
+  return out;
 }
 
 /** A colour's shape inside the box as lines of a lasso each; a shape with too many points for one is halved. */
@@ -704,12 +940,24 @@ function outlinesIn(runtime: ManifoldToplevel, section: CrossSection, box: Box, 
       .filter((ring) => ring.length >= 3 && ringArea(ring) >= LEAST_PIECE);
     if (!rings.length) return [];
     // Every ring after the first adds its first point again and the point the bridge left from.
-    if (rings.reduce((sum, ring) => sum + ring.length, 0) + 2 * (rings.length - 1) <= PAINT_MAX_OUTLINE_POINTS || depth >= 12) return [joinedRings(rings)];
-    const wide = box.maxX - box.minX >= box.maxY - box.minY;
-    const middle = wide ? (box.minX + box.maxX) / 2 : (box.minY + box.maxY) / 2;
+    if (joinedLength(rings) <= PAINT_MAX_OUTLINE_POINTS) return [joinedRings(rings)];
+    if (depth >= 12) return splitRingsToOutlineLimit(rings);
+    // Tighten to the geometry's own bounds so a small logo off-centre on a large body splits right away instead of burning all 12 halvings on empty space.
+    const { min, max } = share.bounds();
+    const tight: Box = {
+      minX: Math.max(box.minX, min[0]),
+      maxX: Math.min(box.maxX, max[0]),
+      minY: Math.max(box.minY, min[1]),
+      maxY: Math.min(box.maxY, max[1]),
+    };
+    const spanX = tight.maxX - tight.minX;
+    const spanY = tight.maxY - tight.minY;
+    if (Math.max(spanX, spanY) <= 1e-4) return splitRingsToOutlineLimit(rings);
+    const wide = spanX >= spanY;
+    const middle = wide ? (tight.minX + tight.maxX) / 2 : (tight.minY + tight.maxY) / 2;
     return [
-      ...outlinesIn(runtime, share, wide ? { ...box, maxX: middle } : { ...box, maxY: middle }, depth + 1),
-      ...outlinesIn(runtime, share, wide ? { ...box, minX: middle } : { ...box, minY: middle }, depth + 1),
+      ...outlinesIn(runtime, share, wide ? { ...tight, maxX: middle } : { ...tight, maxY: middle }, depth + 1),
+      ...outlinesIn(runtime, share, wide ? { ...tight, minX: middle } : { ...tight, minY: middle }, depth + 1),
     ];
   } finally {
     frame.delete();
@@ -717,45 +965,45 @@ function outlinesIn(runtime: ManifoldToplevel, section: CrossSection, box: Box, 
   }
 }
 
-/** The strokes that would paint this body's share of the picture. */
-function picturePaintStrokes(runtime: ManifoldToplevel, picture: PreparedPicturePaint, shape: WorkplaneShape): PaintStroke[] {
-  const mesh = meshForShape(shape);
-  if (!mesh.faces.length) return [];
-  const { box: across } = extentInView(mesh, picture.view);
-  // A little past the body, so its own edge is not cut a second time by the frame.
-  const box: Box = { minX: across.minX - 0.5, maxX: across.maxX + 0.5, minY: across.minY - 0.5, maxY: across.maxY + 0.5 };
-  const cover = coverInFrontOf(runtime, picture, shape);
-  try {
-    return picture.colors.flatMap(({ color, section }) => {
-      const visible = cover ? section.subtract(cover) : section;
-      try {
-        return outlinesIn(runtime, visible, box)
-          .map((outline) => paintLassoStroke(shape, picture.view, outline, { ...DEFAULT_PAINT_TOOL, mode: "lasso", color }))
-          .filter((stroke): stroke is PaintStroke => stroke !== null);
-      } finally {
-        if (visible !== section) visible.delete();
-      }
-    });
-  } finally {
-    cover?.delete();
-  }
-}
-
 /**
  * The body with its share of the picture on it, over the paint it has already, or null when nothing of the picture
  * lands on it. A stroke that finds nothing on the body is left out, as in the paint tool: it would only sit in the file.
- * It stops before every stroke, as one takes seconds on a large mesh: the page can breathe there, or the run be given up.
+ * It stops before every colour and every stroke, as one takes seconds on a large mesh: the page can breathe there, or
+ * the run be given up. Stops early once a body passes PAINT_MAX_STROKES so a noisy picture never cuts thousands of strokes.
  */
 export function* picturePaintSteps(runtime: ManifoldToplevel, picture: PreparedPicturePaint, shape: WorkplaneShape): Generator<void, WorkplaneShape | null, void> {
+  const mesh = meshForShape(shape);
+  if (!mesh.faces.length) return null;
+  const { box: across } = extentInView(mesh, picture.view);
+  // A little past the body, so its own edge is not cut a second time by the frame.
+  const box: Box = { minX: across.minX - 0.5, maxX: across.maxX + 0.5, minY: across.minY - 0.5, maxY: across.maxY + 0.5 };
   let painted = shape;
   let skipped = paintedBodyMesh(shape)?.skipped ?? 0;
-  for (const stroke of picturePaintStrokes(runtime, picture, shape)) {
-    yield;
-    const next = { ...painted, paint: [...(painted.paint ?? []), stroke] };
-    const after = paintedBodyMesh(next)?.skipped ?? 0;
-    if (after > skipped) continue;
-    painted = next;
-    skipped = after;
+  const cover = coverInFrontOf(runtime, picture, shape);
+  if (cover) trackOwned(picture, cover);
+  try {
+    for (const { color, section } of picture.colors) {
+      const visible = cover ? section.subtract(cover) : section;
+      let outlines: Array<Array<[number, number]>>;
+      try {
+        outlines = outlinesIn(runtime, visible, box);
+      } finally {
+        if (visible !== section) visible.delete();
+      }
+      for (const outline of outlines) {
+        const stroke = paintLassoStroke(shape, picture.view, outline, { ...DEFAULT_PAINT_TOOL, mode: "lasso", color });
+        if (!stroke) continue;
+        yield;
+        const next = { ...painted, paint: [...(painted.paint ?? []), stroke] };
+        const after = paintedBodyMesh(next)?.skipped ?? 0;
+        if (after > skipped) continue;
+        painted = next;
+        skipped = after;
+        if (painted.paint!.length > PAINT_MAX_STROKES) return painted;
+      }
+    }
+  } finally {
+    if (cover) releaseOwned(picture, cover);
   }
   return painted === shape ? null : painted;
 }
