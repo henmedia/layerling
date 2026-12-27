@@ -140,7 +140,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_change_edge_treatment` | dá outra medida a um chanfro ou arredondamento que o corpo já tem; os mais recentes voltam a ser aplicados |
 | `layerling_add_moulding` | coloca uma cornija, um rodapé ou um caixilho ao longo das arestas escolhidas, como um corpo próprio |
 | `layerling_hollow_object` | cria uma cavidade num corpo com uma parede uniforme |
-| `layerling_cut_out` | corta um sólido noutro para que encaixem: a peça mantém-se, uma cópia aumentada pela folga é subtraída do outro corpo; com `keepBoth`, a peça serve de forma de corte e o corpo é cortado em duas peças no local |
+| `layerling_cut_out` | corta um ou mais sólidos noutro para que encaixem: as peças mantêm-se (`partId` ou `partIds`), e cópias aumentadas pela folga são subtraídas do outro corpo; com `keepBoth` (para uma peça), a peça serve de forma de corte e o corpo é cortado em duas peças no local |
 | `layerling_punch` | perfura o contorno de um sólido, visto ao longo de x, y ou z, diretamente através de outro; o punção mantém-se e não precisa de lhe tocar |
 | `layerling_break_bricks` | parte uma parede de tijolos soltos onde outro sólido a cobre, até ficar em ruína |
 | `layerling_offset_object` | cria a folga de um encaixe por pressão: aumenta ou reduz um sólido, ou adiciona a cópia aumentada como um furo, ou move apenas os lados |

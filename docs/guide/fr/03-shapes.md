@@ -521,7 +521,7 @@ S'adapte aux tenons des briques de construction que vous avez déjà.
 - {{ui:brick.playUnderOwn}} : {{ui:brick.playUnderHint}} La valeur se règle sous {{ui:brick.playUnder}}.
 - {{ui:workspace.fitTestMake}} : {{ui:brick.fitTestHint}}
 
-Le cadre suit les réglages. Tirer sur le cadre ou saisir une taille prend les tenons et plaques entiers les plus proches, de sorte que la pièce n'est jamais étirée et s'adapte toujours aux autres briques. Imprimez les briques tenons vers le haut, sans supports.
+Le cadre suit les réglages. Sauf en taille libre, tirer sur le cadre ou saisir une taille prend les tenons et plaques entiers les plus proches, de sorte que la pièce n'est jamais étirée et s'adapte toujours aux autres briques. Imprimez les briques tenons vers le haut, sans supports.
 
 ## Flèche
 

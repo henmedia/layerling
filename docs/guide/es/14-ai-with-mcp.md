@@ -140,7 +140,7 @@ La IA trabaja con las mismas funciones que tú, por el mismo camino que sigues c
 | `layerling_change_edge_treatment` | da otra medida a un chaflán o redondeo que el cuerpo ya tiene; los más recientes se vuelven a aplicar |
 | `layerling_add_moulding` | coloca una cornisa, un rodapié o un marco a lo largo de las aristas elegidas, como un cuerpo propio |
 | `layerling_hollow_object` | vacía un cuerpo con una pared uniforme |
-| `layerling_cut_out` | recorta un sólido de otro para que encajen: la pieza se queda, una copia ampliada con la holgura se resta del otro cuerpo; con `keepBoth` la pieza es una forma de corte y el cuerpo se corta en dos piezas en su sitio |
+| `layerling_cut_out` | recorta uno o varios sólidos de otro para que encajen: las piezas se quedan (`partId` o `partIds`) y sus copias ampliadas con la holgura se restan del otro cuerpo; con `keepBoth` (para una pieza) la pieza es una forma de corte y el cuerpo se corta en dos piezas en su sitio |
 | `layerling_punch` | troquela el contorno de un sólido, visto a lo largo de x, y o z, en línea recta a través de otro; el troquel se queda y no tiene que tocarlo |
 | `layerling_break_bricks` | rompe un muro de ladrillos sueltos donde lo cubre otro cuerpo, hasta dejarlo en ruina |
 | `layerling_offset_object` | desfasa todas las caras de un cuerpo para la holgura de un ajuste: lo agranda o reduce, o añade la copia agrandada como orificio, o mueve solo los lados |

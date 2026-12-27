@@ -521,7 +521,7 @@ Zaten sahip olduğunuz yapı taşlarının çıkıntılarına uyar.
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Değer {{ui:brick.playUnder}} altında ayarlanır.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
-Çerçeve ayarları izler. Çerçeveyi sürüklemek veya bir boyut yazmak en yakın tam çıkıntı ve plaka sayısını alır; böylece parça hiçbir zaman uzatılmaz ve diğer bloklara oturmaya devam eder. Blokları çıkıntılar yukarıda, destek olmadan yazdırın.
+Çerçeve ayarları izler. Serbest boyut dışında çerçeveyi sürüklemek veya bir boyut yazmak en yakın tam çıkıntı ve plaka sayısını alır; böylece parça hiçbir zaman uzatılmaz ve diğer bloklara oturmaya devam eder. Blokları çıkıntılar yukarıda, destek olmadan yazdırın.
 
 ## Ok
 

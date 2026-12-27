@@ -521,7 +521,7 @@ Passer på knottene til byggeklossene du allerede har.
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Verdien stiller du inn under {{ui:brick.playUnder}}.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
-Rammen følger innstillingene. Drar du i rammen eller skriver inn en størrelse, tar delen nærmeste hele knotter og plater, så den aldri strekkes og fortsatt passer på andre klosser. Skriv ut klosser med knottene opp og uten støtter.
+Rammen følger innstillingene. Unntatt ved fri størrelse tar det å dra i rammen eller skrive inn en størrelse nærmeste hele knotter og plater, så delen aldri strekkes og fortsatt passer på andre klosser. Skriv ut klosser med knottene opp og uten støtter.
 
 ## Pil
 

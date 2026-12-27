@@ -521,7 +521,7 @@ Sopii jo omistamiesi rakennuspalikoiden nappeihin.
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Arvo asetetaan kohdassa {{ui:brick.playUnder}}.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
-Kehys seuraa asetuksia. Kehyksen vetäminen tai koon kirjoittaminen ottaa lähimmät kokonaiset nupit ja levyt, joten osa ei koskaan veny ja sopii yhä muihin palikoihin. Tulosta palikat nupit ylöspäin ilman tukia.
+Kehys seuraa asetuksia. Vapaata kokoa lukuun ottamatta kehyksen vetäminen tai koon kirjoittaminen ottaa lähimmät kokonaiset nupit ja levyt, joten osa ei koskaan veny ja sopii yhä muihin palikoihin. Tulosta palikat nupit ylöspäin ilman tukia.
 
 ## Nuoli
 

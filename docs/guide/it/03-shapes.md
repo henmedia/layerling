@@ -521,7 +521,7 @@ Si incastra sui bottoncini dei mattoncini da costruzione che hai già.
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Il valore si imposta in {{ui:brick.playUnder}}.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
-Il riquadro segue le impostazioni. Trascinando il riquadro o digitando una misura il pezzo prende i bottoncini e le piastre interi più vicini, così non si stira mai e continua a incastrarsi sugli altri mattoncini. Stampa i mattoncini con i bottoncini verso l'alto, senza supporti.
+Il riquadro segue le impostazioni. Tranne con la misura libera, trascinando il riquadro o digitando una misura il pezzo prende i bottoncini e le piastre interi più vicini, così non si stira mai e continua a incastrarsi sugli altri mattoncini. Stampa i mattoncini con i bottoncini verso l'alto, senza supporti.
 
 ## Freccia
 

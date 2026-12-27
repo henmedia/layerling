@@ -521,7 +521,7 @@ Encaja en las espigas de las piezas de construcción que ya tienes.
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} El valor se ajusta en {{ui:brick.playUnder}}.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
-El recuadro sigue los ajustes. Arrastrar el recuadro o escribir un tamaño toma las espigas y placas enteras más cercanas, así la pieza nunca se estira y sigue encajando en otros bloques. Imprime los bloques con las espigas hacia arriba y sin soportes.
+El recuadro sigue los ajustes. Salvo con el tamaño libre, arrastrar el recuadro o escribir un tamaño toma las espigas y placas enteras más cercanas, así la pieza nunca se estira y sigue encajando en otros bloques. Imprime los bloques con las espigas hacia arriba y sin soportes.
 
 ## Flecha
 

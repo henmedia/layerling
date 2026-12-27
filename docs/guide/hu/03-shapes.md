@@ -521,7 +521,7 @@ Illeszkedik a már meglévő építőkockáid bütykeire.
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Az értéket itt állítod be: {{ui:brick.playUnder}}.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
-A keret követi a beállításokat. A keret húzása vagy egy beírt méret a legközelebbi egész bütyköket és lapokat veszi fel, így az alkatrész sosem nyúlik meg és továbbra is illik más kockákra. A kockákat bütykökkel felfelé nyomtasd, támaszok nélkül.
+A keret követi a beállításokat. A szabad méretet kivéve a keret húzása vagy egy beírt méret a legközelebbi egész bütyköket és lapokat veszi fel, így az alkatrész sosem nyúlik meg és továbbra is illik más kockákra. A kockákat bütykökkel felfelé nyomtasd, támaszok nélkül.
 
 ## Nyíl
 

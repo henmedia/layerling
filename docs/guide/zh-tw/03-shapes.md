@@ -521,7 +521,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - {{ui:brick.playUnderOwn}}：{{ui:brick.playUnderHint}}數值在 {{ui:brick.playUnder}} 中設定。
 - {{ui:workspace.fitTestMake}}：{{ui:brick.fitTestHint}}
 
-外框跟隨設定。拖曳外框或輸入尺寸會取最接近的整顆凸點和整層薄板，因此零件永遠不會被拉伸，依然適配其他積木。列印時凸點朝上，無需支撐。
+外框跟隨設定。除自由尺寸外，拖曳外框或輸入尺寸會取最接近的整顆凸點和整層薄板，因此零件永遠不會被拉伸，依然適配其他積木。列印時凸點朝上，無需支撐。
 
 ## 箭頭
 

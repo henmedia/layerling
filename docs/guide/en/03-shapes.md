@@ -520,7 +520,7 @@ Fits the studs of toy bricks you already have.
 - {{ui:brick.playUnderOwn}} is for a printer that needs another value underneath than on the studs: {{ui:brick.playUnder}} then sets the tubes and pins, and {{ui:brick.play}} only the studs. Until you turn it on, the underside follows {{ui:brick.play}}. The holes for studs and the underside to cut out have one fit only, the one for the underside.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
-The box follows the settings. Dragging the box or typing a size takes the nearest whole studs and plates, so the part is never stretched and still fits other bricks. Print bricks with the studs up, without supports.
+The box follows the settings. Except at the free size, dragging the box or typing a size takes the nearest whole studs and plates, so the part is never stretched and still fits other bricks. Print bricks with the studs up, without supports.
 
 ## Arrow
 

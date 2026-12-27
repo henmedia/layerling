@@ -521,7 +521,7 @@ Passar på knopparna på de byggklossar du redan har.
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Värdet ställer du in under {{ui:brick.playUnder}}.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
-Ramen följer inställningarna. Drar du i ramen eller skriver in en storlek tar delen närmaste hela knoppar och plattor, så den sträcks aldrig och passar fortfarande på andra klossar. Skriv ut klossar med knopparna uppåt och utan stöd.
+Ramen följer inställningarna. Utom vid fri storlek tar det att dra i ramen eller skriva in en storlek närmaste hela knoppar och plattor, så delen sträcks aldrig och passar fortfarande på andra klossar. Skriv ut klossar med knopparna uppåt och utan stöd.
 
 ## Pil
 

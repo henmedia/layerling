@@ -521,7 +521,7 @@ Encaixa nos pinos das peças de encaixe que já tens.
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} O valor define-se em {{ui:brick.playUnder}}.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
-A caixa segue as definições. Arrastar a caixa ou escrever um tamanho escolhe os pinos e placas inteiros mais próximos, pelo que a peça nunca estica e continua a encaixar noutros blocos. Imprima os blocos com os pinos para cima e sem suportes.
+A caixa segue as definições. Exceto no tamanho livre, arrastar a caixa ou escrever um tamanho escolhe os pinos e placas inteiros mais próximos, pelo que a peça nunca estica e continua a encaixar noutros blocos. Imprima os blocos com os pinos para cima e sem suportes.
 
 ## Seta
 

@@ -521,7 +521,7 @@ Se potrivește pe butonii pieselor de construcție pe care le ai deja.
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Valoarea se setează la {{ui:brick.playUnder}}.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
-Cadrul urmează setările. Tragerea cadrului sau introducerea unei mărimi ia cel mai apropiat număr întreg de nopi și plăci, astfel piesa nu se întinde niciodată și se potrivește în continuare pe alte cărămizi. Printează cărămizile cu nopii în sus, fără suporturi.
+Cadrul urmează setările. Cu excepția mărimii libere, tragerea cadrului sau introducerea unei mărimi ia cel mai apropiat număr întreg de nopi și plăci, astfel piesa nu se întinde niciodată și se potrivește în continuare pe alte cărămizi. Printează cărămizile cu nopii în sus, fără suporturi.
 
 ## Săgeată
 

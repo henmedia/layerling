@@ -521,7 +521,7 @@ Pasuje na wypustki klocków, które już masz.
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Wartość ustawisz w polu {{ui:brick.playUnder}}.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
-Ramka podąża za ustawieniami. Przeciąganie ramki lub wpisanie rozmiaru wybiera najbliższą pełną liczbę wypustek i płytek, dzięki czemu część nigdy się nie rozciąga i nadal pasuje do innych klocków. Drukuj klocki wypustkami do góry, bez podpór.
+Ramka podąża za ustawieniami. Poza rozmiarem dowolnym przeciąganie ramki lub wpisanie rozmiaru wybiera najbliższą pełną liczbę wypustek i płytek, dzięki czemu część nigdy się nie rozciąga i nadal pasuje do innych klocków. Drukuj klocki wypustkami do góry, bez podpór.
 
 ## Strzałka
 

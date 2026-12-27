@@ -520,7 +520,7 @@ Past op de noppen van de bouwstenen die je al hebt.
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} De waarde stel je in onder {{ui:brick.playUnder}}.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
-Het kader volgt de instellingen. Aan het kader trekken of een getypte maat neemt de dichtstbijzijnde hele noppen en plaatjes, zodat het onderdeel nooit wordt uitgerekt en op andere stenen blijft passen. Print stenen met de noppen omhoog, zonder ondersteuning.
+Het kader volgt de instellingen. Behalve bij vrije maat neemt aan het kader trekken of een getypte maat de dichtstbijzijnde hele noppen en plaatjes, zodat het onderdeel nooit wordt uitgerekt en op andere stenen blijft passen. Print stenen met de noppen omhoog, zonder ondersteuning.
 
 ## Pijl
 

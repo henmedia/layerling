@@ -520,7 +520,7 @@ Pasuje na čepy stavebnicových kostek, které už máte.
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Hodnotu nastavíte v poli {{ui:brick.playUnder}}.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
-Rámeček se řídí nastavením. Tažení za rámeček nebo zadaný rozměr vezme nejbližší celé výstupky a destičky, takže se díl nikdy neroztáhne a dál pasuje na jiné kostky. Kostky tiskněte výstupky nahoru, bez podpěr.
+Rámeček se řídí nastavením. Kromě volné velikosti tažení za rámeček nebo zadaný rozměr vezme nejbližší celé výstupky a destičky, takže se díl nikdy neroztáhne a dál pasuje na jiné kostky. Kostky tiskněte výstupky nahoru, bez podpěr.
 
 ## Šipka
 

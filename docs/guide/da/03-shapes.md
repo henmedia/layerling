@@ -523,7 +523,7 @@ Passer på knopperne på de byggeklodser, du allerede har.
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Værdien sætter du under {{ui:brick.playUnder}}.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
-Rammen følger indstillingerne. Trækker du i rammen eller indtaster en størrelse, tager delen de nærmeste hele knopper og plader, så den aldrig strækkes og stadig passer på andre klodser. Print klodser med knopperne opad og uden støtter.
+Rammen følger indstillingerne. Undtagen ved fri størrelse tager træk i rammen eller en indtastet størrelse de nærmeste hele knopper og plader, så delen aldrig strækkes og stadig passer på andre klodser. Print klodser med knopperne opad og uden støtter.
 
 ## Pil
 

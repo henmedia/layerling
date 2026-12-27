@@ -140,7 +140,7 @@ Umetna inteligenca dela z istimi funkcijami kot ti, teče po isti poti kot tvoje
 | `layerling_change_edge_treatment` | da obstoječemu posnetju ali zaokrožitvi drugo mero; novejše se znova nanesejo |
 | `layerling_add_moulding` | ob izbranih robovih položi venec, talno letev ali okvir kot samostojno telo |
 | `layerling_hollow_object` | izdolbe telo z enakomerno steno |
-| `layerling_cut_out` | izreže eno telo iz drugega, da si ustrezata: del ostane, kopija, povečana za zračnost, se odšteje od drugega telesa; s `keepBoth` je del rezalna oblika, telo pa se na mestu razreže na dva kosa |
+| `layerling_cut_out` | izreže eno ali več teles iz drugega, da si ustrezajo: deli ostanejo (`partId` ali `partIds`), kopije, povečane za zračnost, se odštejejo od drugega telesa; s `keepBoth` (za en del) je del rezalna oblika, telo pa se na mestu razreže na dva kosa |
 | `layerling_punch` | izseka obris enega telesa, gledan vzdolž x, y ali z, naravnost skozi drugo; pečat ostane in se ga ne rabi dotikati |
 | `layerling_break_bricks` | podre zid iz ločenih opek tam, kjer ga prekriva drugo telo, vse do ruševine |
 | `layerling_offset_object` | odmakne vse ploskve telesa za zračnost nasedanja: telo poveča ali zmanjša ali doda povečano kopijo kot luknjo ali premakne le stranice |

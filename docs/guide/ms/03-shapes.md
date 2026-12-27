@@ -521,7 +521,7 @@ Muat pada bonjolan blok binaan yang anda sudah ada.
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Tetapkan nilainya di bawah {{ui:brick.playUnder}}.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
-Kotak mengikut tetapan. Menyeret kotak atau menaip saiz mengambil bilangan bulat tonjolan dan plat yang terdekat, jadi bahagian itu tidak pernah diregangkan dan tetap muat pada blok lain. Cetak blok dengan tonjolan ke atas, tanpa sokongan.
+Kotak mengikut tetapan. Kecuali pada saiz bebas, menyeret kotak atau menaip saiz mengambil bilangan bulat tonjolan dan plat yang terdekat, jadi bahagian itu tidak pernah diregangkan dan tetap muat pada blok lain. Cetak blok dengan tonjolan ke atas, tanpa sokongan.
 
 ## Anak panah
 

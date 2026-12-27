@@ -521,7 +521,7 @@ Ustreza zatičem kock, ki jih že imaš.
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Vrednost nastaviš pod {{ui:brick.playUnder}}.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
-Okvir sledi nastavitvam. Vlečenje okvirja ali vpis velikosti vzame najbližje cele čepke in ploščice, tako da se del nikoli ne raztegne in še naprej ustreza drugim gradnikom. Gradnike tiskaj s čepki navzgor in brez podpor.
+Okvir sledi nastavitvam. Razen pri prosti velikosti vlečenje okvirja ali vpis velikosti vzame najbližje cele čepke in ploščice, tako da se del nikoli ne raztegne in še naprej ustreza drugim gradnikom. Gradnike tiskaj s čepki navzgor in brez podpor.
 
 ## Puščica
 

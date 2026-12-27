@@ -520,7 +520,7 @@ Passt auf die Noppen von Klemmbausteinen, die du schon hast.
 - {{ui:brick.playUnderOwn}} ist für Drucker, die unten einen anderen Wert brauchen als an den Noppen: {{ui:brick.playUnder}} gilt dann für Röhren und Stifte, {{ui:brick.play}} nur noch für die Noppen. Solange es aus ist, folgt die Unterseite {{ui:brick.play}}. Die Löcher für Noppen und die Unterseite zum Ausschneiden haben nur eine Passung, die für unten.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
-Der Rahmen folgt den Einstellungen. Ziehen am Rahmen oder eine getippte Größe nimmt die nächsten ganzen Noppen und Platten: Das Teil wird nie verzerrt und passt weiter auf andere Steine. Steine mit den Noppen nach oben drucken, ohne Stützen.
+Der Rahmen folgt den Einstellungen. Außer bei freier Größe nimmt Ziehen am Rahmen oder eine getippte Größe die nächsten ganzen Noppen und Platten: Das Teil wird nie verzerrt und passt weiter auf andere Steine. Steine mit den Noppen nach oben drucken, ohne Stützen.
 
 ## Pfeil
 

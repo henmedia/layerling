@@ -521,7 +521,7 @@ Encaixa nos pinos das peças de montar que você já tem.
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} O valor é ajustado em {{ui:brick.playUnder}}.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
-A caixa segue as configurações. Arrastar a caixa ou digitar um tamanho escolhe os pinos e placas inteiros mais próximos, então a peça nunca estica e continua encaixando em outros blocos. Imprima os blocos com os pinos para cima e sem suportes.
+A caixa segue as configurações. Exceto no tamanho livre, arrastar a caixa ou digitar um tamanho escolhe os pinos e placas inteiros mais próximos, então a peça nunca estica e continua encaixando em outros blocos. Imprima os blocos com os pinos para cima e sem suportes.
 
 ## Seta
 
