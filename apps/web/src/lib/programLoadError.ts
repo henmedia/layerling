@@ -7,7 +7,7 @@
  */
 
 const ENGINE_LOAD_ERROR =
-  /both async and sync fetching of the wasm failed|WebAssembly\.(?:instantiate|compile)(?:Streaming)?\b.*(?:magic word|magic number|extends past end|doesn't parse|invalid|expected|MIME|response|fetch|network|HTTP|5\d\d|4\d\d|CompileError|LinkError)|WebAssembly response has unsupported MIME type|WebAssembly\.Module doesn't parse|\bwasm validation error\b|Aborted\((?:CompileError|LinkError|both async and sync fetching of the wasm failed|TypeError:\s*(?:Failed to fetch|Load failed|NetworkError|Response has unsupported MIME type)|Error:\s*[45]\d\d\b|wasm\b)|(?:CompileError|LinkError):\s*WebAssembly\.|Could not load liblouis table\b/i;
+  /both async and sync fetching of the wasm failed|WebAssembly\.(?:instantiate|compile)(?:Streaming)?\b.*(?:magic word|magic number|extends past end|doesn't parse|invalid|expected|MIME|response|fetch|network|HTTP|5\d\d|4\d\d|CompileError|LinkError)|WebAssembly response has unsupported MIME type|WebAssembly\.Module doesn't parse|\bwasm validation error\b|Aborted\((?:CompileError|LinkError|NetworkError\b|both async and sync fetching of the wasm failed|TypeError:\s*(?:Failed to fetch|Load failed|NetworkError|Response has unsupported MIME type)|Error:\s*[45]\d\d\b|wasm\b)|(?:CompileError|LinkError):\s*WebAssembly\.|Could not load liblouis table\b/i;
 
 const PROGRAM_CHUNK_ERROR =
   /ChunkLoadError|Loading chunk|Loading CSS chunk|Failed to fetch dynamically imported module|Failed to load chunk|error loading dynamically imported module|Importing a module script failed|Failed to load module script/i;

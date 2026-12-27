@@ -11878,9 +11878,9 @@ export function LayerlingEditor({
         if (splitRunRef.current !== runId) return;
         if (!sourceContextIsCurrent()) return cancelledMeanwhile();
         if (made.parts === null) {
-          const failed = made.error;
+          const failed = localizedError(made.error);
           setSplitSession((current) => current ? { ...current, busy: false, error: failed } : current);
-          setNotice(t("status.splitColorsFailed"));
+          setNotice(failed === t("error.programPartLoadFailed") ? failed : t("status.splitColorsFailed"));
           return;
         }
         const colourCount = made.parts.length;

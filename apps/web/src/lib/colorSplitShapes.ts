@@ -91,11 +91,11 @@ export type ColorSplitShapesResult =
  * them.
  */
 export async function splitShapesByColors(targets: readonly WorkplaneShape[], depth = 0): Promise<ColorSplitShapesResult> {
-  const runtime = await getManifoldRuntime();
   const source = colorSplitSource(targets);
   if ("refusal" in source) return { parts: null, error: colorSplitRefusalText(source.refusal) };
   const created: Array<{ delete?: () => void }> = [];
   try {
+    const runtime = await getManifoldRuntime();
     // A body painted with bands alone is cut flat along them; bodies that close by themselves each keep their shape;
     // open shells that close only together are cut as one mesh.
     const result = splitAlongBands(runtime, targets, depth, created)
