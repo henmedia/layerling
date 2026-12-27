@@ -1,4 +1,5 @@
-import { dirname, join } from "node:path";
+import { readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
@@ -98,7 +99,7 @@ describe("Audit gp38-15: stretched oval head stays valid in STEP and accepts fil
     expect(head.depth).toBe(190);
     expect(head.height).toBe(230);
 
-    const profile = cadModifierProfileForShape(head);
+    const profile = cadModifierProfileForShape(head, { single: true });
     expect(profile).not.toBeNull();
     expect(profile!.transform).toBeUndefined();
 
@@ -163,7 +164,7 @@ describe("Audit gp38-15: stretched oval head stays valid in STEP and accepts fil
     for (const tc of cases) {
       const mark = kernel.checkpoint();
       try {
-        const profile = cadModifierProfileForShape(tc.shape);
+        const profile = cadModifierProfileForShape(tc.shape, { single: true });
         expect(profile, tc.label).not.toBeNull();
         const solid = applyCadTransform(kernel, profileExtrusionSolid(kernel, profile!), profile!.transform);
         expect(kernel.isValid(solid), `${tc.label}: solid valid`).toBe(true);
@@ -187,7 +188,7 @@ describe("Audit gp38-15: stretched oval head stays valid in STEP and accepts fil
 
   it("keeps seam and edge numbering unchanged on wide stretched heads that worked before", () => {
     const oldNeck = makeHead({ width: 195, depth: 152, height: 253, headNeckStraight: false });
-    const profile = cadModifierProfileForShape(oldNeck);
+    const profile = cadModifierProfileForShape(oldNeck, { single: true });
     expect(profile).not.toBeNull();
     const mark = kernel.checkpoint();
     try {
@@ -208,4 +209,15 @@ describe("Audit gp38-15: stretched oval head stays valid in STEP and accepts fil
       kernel.releaseSince(mark);
     }
   }, 60000);
+
+  it("keeps the edge numbers of a group with a wide head in it: there the head is lofted as before", () => {
+    // Cut through by a bar, the turned loft gave the same edges in another order; saved fillets of the group name them.
+    const head = makeHead({ width: 235.5, depth: 230.5, height: 276, headNeckStraight: false, headJaw: 0.84, headNeck: 1 });
+    const profile = cadModifierProfileForShape(head)!;
+    expect(profile.transform).toBeUndefined();
+    const arc = profile.loops[0].segments[0] as { rx: number; rz: number };
+    expect(arc.rx).toBeGreaterThan(arc.rz);
+    const src = readFileSync(resolve(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
+    expect(src.match(/cadModifierProfileForShape\((?:shape|partShape), \{ single: sourceParts\.length === 1 \}\)/g)).toHaveLength(2);
+  });
 });

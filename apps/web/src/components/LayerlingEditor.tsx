@@ -12141,7 +12141,7 @@ export function LayerlingEditor({
         }
         const primitive = cadModifierPrimitiveForShape(shape);
         if (primitive) return { shape, primitive };
-        const profile = cadModifierProfileForShape(shape) ?? textGlyphProfileByPart.get(shape);
+        const profile = cadModifierProfileForShape(shape, { single: sourceParts.length === 1 }) ?? textGlyphProfileByPart.get(shape);
         if (profile) return { shape, profile, profileMesh: meshForShape(shape) };
         // A thread is built exactly from its own measures; the display mesh only checks it, and stands in if it fails.
         const exactThread = cadModifierThreadForShape(shape);
@@ -12342,7 +12342,7 @@ export function LayerlingEditor({
         }
         const primitive = cadModifierPrimitiveForShape(partShape);
         if (primitive) return { shape: partShape, primitive };
-        const profile = cadModifierProfileForShape(partShape) ?? textGlyphProfileByPart.get(partShape);
+        const profile = cadModifierProfileForShape(partShape, { single: sourceParts.length === 1 }) ?? textGlyphProfileByPart.get(partShape);
         if (profile) return { shape: partShape, profile, profileMesh: meshForShape(partShape) };
         // A thread is built exactly from its own measures; the display mesh only checks it, and stands in if it fails.
         const exactThread = cadModifierThreadForShape(partShape);
