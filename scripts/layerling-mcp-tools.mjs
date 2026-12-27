@@ -2397,6 +2397,7 @@ export const tools = [
         id: { type: "string", description: "The body with loose bricks on it." },
         shapeId: { type: "string", description: "The body that covers what has fallen, a solid or a hole." },
         ragged: { type: "number", minimum: 0, maximum: 1, description: "How ragged the edge is, from 0 (as the shape has it) to 1. Default 0.5." },
+        rough: { type: "number", minimum: 0, maximum: 1, description: "How much the bricks along the edge break, from 0 (default: they stay whole and the wall breaks in steps) to 1; then bricks break in two and the wall breaks unevenly, still in flat faces." },
         seed: { type: "number", description: "Another whole number gives another break along the same edge. Default 1." },
         wall: { type: "boolean", description: "Break the wall along with its bricks (default true); false takes only the bricks off and leaves the wall behind them whole." },
       },

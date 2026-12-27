@@ -16,25 +16,29 @@ export type RuinSettings = {
   seed: number;
   /** Whether the wall breaks with its bricks, or only the bricks come off. */
   wall: boolean;
+  /** How much of the bricks along the edge is broken off, 0 (they stay whole, the wall breaks in steps) to 1. */
+  rough: number;
 };
-export const RUIN_DEFAULTS: Readonly<RuinSettings> = Object.freeze({ ragged: 0.5, seed: 1, wall: true });
+export const RUIN_DEFAULTS: Readonly<RuinSettings> = Object.freeze({ ragged: 0.5, seed: 1, wall: true, rough: 0 });
 
 export function normalizeRuinSettings(value: Partial<Record<keyof RuinSettings, unknown>> | null | undefined): RuinSettings {
-  const number = (key: "ragged" | "seed", low: number, high: number) => {
+  const number = (key: "ragged" | "seed" | "rough", low: number, high: number) => {
     const given = value?.[key];
     return typeof given === "number" && Number.isFinite(given) ? Math.min(high, Math.max(low, given)) : RUIN_DEFAULTS[key];
   };
-  return { ragged: number("ragged", 0, 1), seed: Math.round(number("seed", 1, 999_999)), wall: value?.wall !== false };
+  return { ragged: number("ragged", 0, 1), seed: Math.round(number("seed", 1, 999_999)), wall: value?.wall !== false, rough: number("rough", 0, 1) };
 }
 
 /** A brick as a block: its middle, its directions along the course, up and out of the wall, and its size along them. */
-export type RuinBrick = { center: Vec3; u: Vec3; v: Vec3; n: Vec3; size: Vec3 };
+export type RuinBrick = { center: Vec3; u: Vec3; v: Vec3; n: Vec3; size: Vec3; /** No plain block (cut along a gable, or broken before): it stays or goes as a whole. */ odd?: boolean };
 /** A straight-sided piece to cut out of the wall: outlines in the wall's (u, v), from `from` to `to` along n. */
 export type RuinCut = { rings: Vec2[][]; u: Vec3; v: Vec3; n: Vec3; from: number; to: number };
 export type RuinResult = {
   /** The bricks that go, by their place in the list given. */
   gone: number[];
   cuts: RuinCut[];
+  /** What is left of the bricks that broke in two, in the place of the brick itself; `body` as triangles. */
+  broken: { brick: number; piece: RuinCut; body: Float64Array }[];
   /** The wall that is left, as triangles; null when it stays as it was. */
   body: Float64Array | null;
   /** Why nothing was done: the shape covers no brick, or nothing would be left. */
@@ -45,6 +49,12 @@ export type RuinResult = {
 const SUPPORT = 0.4;
 /** A wall this share of the whole body thick or more is no wall but a solid block: it breaks only as deep as the shape goes. */
 const BLOCK = 0.5;
+/** A broken brick falls when less than this share of it is left. */
+const STUMP = 0.3;
+/** How deep in the wall it breaks further back than at its face, as shares of its thickness. */
+const LAYERS = [0.35, 0.7];
+/** Edges shorter than this along a rough break are left out, mm: they would make splinters of faces. */
+const SHORTEST = 0.08;
 /** How far the cuts reach past the wall's two faces, mm. */
 const PAST = 0.01;
 
@@ -145,13 +155,16 @@ const box = ([left, bottom, right, top]: Rect): Vec2[] => [[left, bottom], [righ
 
 /** `body` and `shape` as triangles, nine numbers each. */
 export function ruinedBricks(runtime: ManifoldToplevel, body: ArrayLike<number>, bricks: readonly RuinBrick[], shape: ArrayLike<number>, input: RuinSettings): RuinResult {
-  const { ragged, seed, wall: breaks } = normalizeRuinSettings(input);
-  const none = (problem: RuinResult["problem"]): RuinResult => ({ gone: [], cuts: [], body: null, problem });
+  const { ragged, seed, wall: breaks, rough } = normalizeRuinSettings(input);
+  const none = (problem: RuinResult["problem"]): RuinResult => ({ gone: [], cuts: [], broken: [], body: null, problem });
   const walls = wallsOf(body, bricks);
   layOut(walls);
 
   // Half the raggedness is shared by bricks near each other, half is each brick's own.
   const reach = ragged * 1.5 * (middleOf(bricks.map(({ size }) => size[0])) || 0);
+  const course = middleOf(bricks.map(({ size }) => size[1])) || 1;
+  // Little roughness is a chip here and there, much is bites side by side.
+  const bite = course * (0.6 + 0.6 * rough);
   const gone = new Set<number>();
   bricks.forEach(({ center }, index) => {
     const near = center.map((value) => Math.floor(value / Math.max(3, reach * 2)));
@@ -172,7 +185,7 @@ export function ruinedBricks(runtime: ManifoldToplevel, body: ArrayLike<number>,
     }
   };
   settle();
-  if (!breaks) return gone.size === bricks.length ? { ...none(null), gone: [...gone] } : { gone: [...gone], cuts: [], body: null, problem: null };
+  if (!breaks && !rough) return { ...none(null), gone: [...gone] };
 
   const made: { delete: () => void }[] = [];
   const keep = <T extends { delete: () => void }>(item: T) => {
@@ -188,11 +201,13 @@ export function ruinedBricks(runtime: ManifoldToplevel, body: ArrayLike<number>,
   };
 
   /** What of each wall goes with its bricks, but for what has a standing brick of another wall before it. */
-  const cutsOf = (): RuinCut[] => walls.flatMap((wall) => {
+  type Fallen = { wall: Wall; depth: number; section: CrossSection; /** What other walls keep standing. */ held: Vec2[][] };
+  const fallenOf = (): Fallen[] => walls.flatMap((wall) => {
     const off = wall.cells.filter((cell) => gone.has(cell.brick));
     const depth = off.length ? depthOf(wall) : 0;
     if (depth <= 1e-3) return [];
-    const standing = wall.cells.filter((cell) => !gone.has(cell.brick)).map((cell) => box(cell.room));
+    const own = wall.cells.filter((cell) => !gone.has(cell.brick)).map((cell) => box(cell.room));
+    const held: Vec2[][] = [];
     for (const other of walls) {
       if (other === wall || Math.abs(dot(other.n, wall.n)) > 0.99) continue;
       for (const cell of other.cells) {
@@ -202,15 +217,69 @@ export function ruinedBricks(runtime: ManifoldToplevel, body: ArrayLike<number>,
         const out = corners.map((corner) => dot(corner, wall.n));
         if (Math.max(...out) < wall.d - depth + 1e-3 || Math.min(...out) > wall.d - 1e-3) continue;
         const [us, vs] = [wall.u, wall.v].map((way) => corners.map((corner) => dot(corner, way)));
-        standing.push(box([Math.min(...us), Math.min(...vs), Math.max(...us), Math.max(...vs)]));
+        held.push(box([Math.min(...us), Math.min(...vs), Math.max(...us), Math.max(...vs)]));
       }
     }
     let section: CrossSection = keep(new runtime.CrossSection(off.map((cell) => box(cell.room)), "NonZero"));
-    if (standing.length) section = keep(section.subtract(keep(new runtime.CrossSection(standing, "NonZero"))));
-    return section.decompose().map(keep).filter((part) => part.area() > 1e-4)
-      .map((part) => ({ rings: keep(part.simplify(1e-4)).toPolygons() as Vec2[][], u: wall.u, v: wall.v, n: wall.n, from: wall.d - depth - PAST, to: wall.d + PAST }));
+    if (own.length + held.length) section = keep(section.subtract(keep(new runtime.CrossSection([...own, ...held], "NonZero"))));
+    return [{ wall, depth, section, held }];
   });
+  /** A part of a wall's (u, v) as pieces to cut out of it, from its back to `under` its face. */
+  const piecesOf = ({ wall, depth }: Fallen, section: CrossSection, under = -PAST): RuinCut[] => section.decompose().map(keep).filter((part) => part.area() > 1e-4)
+    .map((part) => ({ rings: keep(part.simplify(1e-4)).toPolygons() as Vec2[][], u: wall.u, v: wall.v, n: wall.n, from: wall.d - depth - PAST, to: wall.d - under }));
+  const cutsOf = () => fallenOf().flatMap((fallen) => piecesOf(fallen, fallen.section));
+
+  /** What fell of a wall with bites of up to `size` out of its edge: corners knocked off at places and in shapes of their own. */
+  const bitten = ({ section, held }: Fallen, size: number, salt: number): CrossSection => {
+    const bites: Vec2[][] = [];
+    section.toPolygons().forEach((ring, r) => ring.forEach(([x, y], i) => {
+      const [x2, y2] = ring[(i + 1) % ring.length];
+      const count = Math.max(1, Math.round(Math.hypot(x2 - x, y2 - y) / course));
+      for (let k = 0; k < count; k += 1) {
+        // Told apart by where they are, so a bite stays as it is when the shape moves a little.
+        const chance = (which: number) => (noise(Math.round((x + (x2 - x) * k / count) * 50) + which * 7919, Math.round((y + (y2 - y) * k / count) * 50) + r, seed * 131 + salt) + 1) / 2;
+        if (chance(0) > 0.15 + 0.6 * rough) continue;
+        const at = (k + chance(1)) / count, corners = 4 + Math.floor(chance(2) * 1.99), turn = chance(3) * 2 * Math.PI, reach = size * (0.35 + 0.65 * chance(4));
+        bites.push(Array.from({ length: corners }, (_, c): Vec2 => {
+          const angle = turn + (c / corners) * 2 * Math.PI, out = reach * (0.6 + 0.6 * chance(5 + c));
+          return [x + (x2 - x) * at + Math.cos(angle) * out, y + (y2 - y) * at + Math.sin(angle) * out];
+        }));
+      }
+    }));
+    if (!bites.length) return section;
+    let more = keep(new runtime.CrossSection(bites, "NonZero"));
+    if (held.length) more = keep(more.subtract(keep(new runtime.CrossSection(held, "NonZero"))));
+    return keep(keep(section.add(more)).simplify(SHORTEST));
+  };
   const solid = ({ rings, u, v, n, from, to }: RuinCut) => keep(keep(keep(new runtime.CrossSection(rings, "EvenOdd")).extrude(to - from)).transform([...u, 0, ...v, 0, ...n, 0, ...n.map((value) => value * from), 1] as never));
+
+  const trianglesOf = (item: Manifold) => {
+    const { triVerts, vertProperties, numProp } = item.getMesh();
+    const positions = new Float64Array(triVerts.length * 3);
+    triVerts.forEach((vertex, index) => positions.set(vertProperties.subarray(vertex * numProp, vertex * numProp + 3), index * 3));
+    return positions;
+  };
+  /** The standing bricks the rough edge runs through, broken along it; those with too little left fall. */
+  const breakBricks = (fallen: Fallen[]): RuinResult["broken"] => fallen.flatMap((part) => {
+    const { wall } = part;
+    const edge = bitten(part, bite, 0);
+    return wall.cells.flatMap(({ brick, own }) => {
+      const { center, n, size, odd } = bricks[brick];
+      if (gone.has(brick) || odd) return [];
+      const full = keep(new runtime.CrossSection([box(own)], "NonZero"));
+      const rest = keep(full.subtract(edge));
+      if (rest.area() > full.area() - 0.01) return [];
+      const most = rest.decompose().map(keep).sort((a, b) => b.area() - a.area())[0];
+      if (!most || most.area() < STUMP * full.area()) {
+        gone.add(brick);
+        return [];
+      }
+      const middle = dot(center, n);
+      const piece: RuinCut = { rings: keep(keep(most.simplify(SHORTEST)).intersect(full)).toPolygons() as Vec2[][], u: wall.u, v: wall.v, n: wall.n, from: middle - size[2] / 2, to: middle + size[2] / 2 };
+      return [{ brick, piece, body: trianglesOf(solid(piece)) }];
+    });
+  });
+  let roughened = false;
 
   try {
     const soup = new runtime.Mesh({ numProp: 3, vertProperties: Float32Array.from(body), triVerts: Uint32Array.from({ length: body.length / 3 }, (_, index) => index) });
@@ -219,6 +288,11 @@ export function ruinedBricks(runtime: ManifoldToplevel, body: ArrayLike<number>,
     const ground = whole.boundingBox().min[1];
     let cuts: RuinCut[] = [];
     let left = whole;
+    if (!breaks) {
+      const broken = breakBricks(fallenOf());
+      return { gone: [...gone], cuts: [], broken, body: null, problem: null };
+    }
+    let broken: RuinResult["broken"] = [];
     for (let round = 0; round < 12; round += 1) {
       settle();
       cuts = cutsOf();
@@ -237,6 +311,25 @@ export function ruinedBricks(runtime: ManifoldToplevel, body: ArrayLike<number>,
         }
       }
       if (gone.size !== before) continue;
+      if (rough && !broken.length && !roughened) {
+        // Only now that it is settled what stands: the edge itself breaks off roughly, further back within the wall.
+        roughened = true;
+        const fallen = fallenOf();
+        broken = breakBricks(fallen);
+        cuts = fallen.flatMap((part) => [
+          ...piecesOf(part, bitten(part, bite, 0)),
+          ...LAYERS.flatMap((share, layer) => piecesOf(part, bitten(part, bite * (1.25 + 0.35 * layer), layer + 1), share * part.depth)),
+        ]);
+        left = keep(whole.subtract(keep(runtime.Manifold.union(cuts.map(solid)))));
+        loose.splice(0, loose.length, ...left.decompose().map(keep).filter((piece) => piece.boundingBox().min[1] >= ground + 1e-3));
+        // A piece of a brick whose bit of wall fell goes with it.
+        broken = broken.filter(({ brick, piece }) => {
+          const behind = solid({ ...piece, from: piece.from - 0.05, to: piece.from });
+          if (!loose.some((part) => keep(part.intersect(behind)).volume() > 1e-6)) return true;
+          gone.add(brick);
+          return false;
+        });
+      }
       // Pieces no brick lies on go as they are, each as the block it fills on the wall it is a part of.
       for (const piece of loose) {
         if (piece.volume() < 1e-6) continue;
@@ -254,10 +347,8 @@ export function ruinedBricks(runtime: ManifoldToplevel, body: ArrayLike<number>,
       break;
     }
     if (left.volume() < 1e-3) return none("nothingLeft");
-    const { triVerts, vertProperties, numProp } = left.getMesh();
-    const positions = new Float64Array(triVerts.length * 3);
-    triVerts.forEach((vertex, index) => positions.set(vertProperties.subarray(vertex * numProp, vertex * numProp + 3), index * 3));
-    return { gone: [...gone], cuts, body: cuts.length ? positions : null, problem: null };
+    const positions = trianglesOf(left);
+    return { gone: [...gone], cuts, broken, body: cuts.length ? positions : null, problem: null };
   } finally {
     new Set(made).forEach((item) => item.delete());
   }

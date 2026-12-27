@@ -29161,8 +29161,8 @@ export function LayerlingEditor({
         if (!ruinPair([house, cover])) throw new Error("shapeId must be a single body without loose bricks of its own");
         if (bodyLocked(house)) throw new Error("Unlock the object before breaking its bricks off");
         if (house.hidden) throw new Error("Show the object before breaking its bricks off");
-        mcpCheckFiniteNumbers(params, ["ragged", "seed"]);
-        if (typeof params.ragged === "number" && (params.ragged < 0 || params.ragged > 1)) throw new Error("ragged must be from 0 to 1");
+        mcpCheckFiniteNumbers(params, ["ragged", "seed", "rough"]);
+        for (const key of ["ragged", "rough"]) if (typeof params[key] === "number" && (params[key] < 0 || params[key] > 1)) throw new Error(`${key} must be from 0 to 1`);
         if (params.wall !== undefined && typeof params.wall !== "boolean") throw new Error("wall must be true or false");
         const settings = normalizeRuinSettings(params);
         const sourceProjectId = projectInfoRef.current.projectId;
@@ -29175,7 +29175,7 @@ export function LayerlingEditor({
           throw new Error("The scene changed while the bricks were breaking off; run the command again");
         }
         commitShapes(shapesRef.current.map((shape) => shape.id === house.id ? ruin : shape), ruin.id, tPlural(result.gone.length, "status.ruinDoneOne", "status.ruinDoneMany"));
-        return { object: committedSummary(ruin), fallen: result.gone.length, bricksLeft: opened.bricks.length - result.gone.length, wallBroken: result.cuts.length > 0, settings };
+        return { object: committedSummary(ruin), fallen: result.gone.length, broken: result.broken.length, bricksLeft: opened.bricks.length - result.gone.length, wallBroken: result.cuts.length > 0, settings };
       }
 
       if (command.action === "array_objects") {

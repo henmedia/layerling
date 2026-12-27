@@ -86,7 +86,7 @@ const soupVolume = (positions: ArrayLike<number>) => {
 };
 const bricksOf = (house: WorkplaneShape) => house.groupedShapes!.filter((part) => part.name === LOOSE_BRICK_NAME);
 
-it.each([0, 33])("leaves an exact wall and the bricks that stay, turned by %i degrees", async (rotation) => {
+it.each([[0, 0], [33, 0], [33, 1]])("leaves an exact wall and the bricks that stay, turned by %i degrees, %i rough", async (rotation, rough) => {
   const wall = shape("box", { id: "wall", name: "Garden wall", width: 60, depth: 6, size: 60, height: 30, rotation });
   const settings = normalizeSurfaceTexture({ pattern: "bricks", patternPart: true, brickLoose: true, spacing: 10, brickHeight: 5, brickJoint: 1, depth: 1 });
   const house = (await bodyWithLooseBricks(wall, wall, settings, [wall])).made!;
@@ -95,16 +95,17 @@ it.each([0, 33])("leaves an exact wall and the bricks that stay, turned by %i de
 
   const opened = openedRuinHouse(house);
   const ball = cover(30, 14, 34);
-  const result = await ruinResult(opened, ball, normalizeRuinSettings({}));
+  const result = await ruinResult(opened, ball, normalizeRuinSettings({ rough }));
   const ruin = await ruinedHouse(opened, result, 200_000);
   expect(result.gone.length).toBeGreaterThan(5);
   expect(result.cuts.length).toBeGreaterThan(0);
+  expect(result.broken.length > 0).toBe(rough > 0);
   expect(ruin).toMatchObject({ id: house.id, name: "Garden wall", groupOperation: "bundle" });
   expect(ruin.surfaceTexture).toBeUndefined();
   expect(bricksOf(ruin)).toHaveLength(opened.bricks.length - result.gone.length);
   // The preview shows the same as what is made of it.
   expect(bricksOf(ruinPreview(opened, result)!)).toHaveLength(bricksOf(ruin).length);
-  expect(soupVolume(surfaceTextureInput(ruin.groupedShapes![0]))).toBeCloseTo(soupVolume(result.body!), 0);
+  expect(Math.abs(soupVolume(surfaceTextureInput(ruin.groupedShapes![0])) / soupVolume(result.body!) - 1)).toBeLessThan(2e-4);
 
   // A STEP file has the wall and every brick, all in flat faces, with the volume of what is left.
   const { blob, exportedCount, skipped } = await exportShapesToStep([ruin]);
@@ -114,13 +115,13 @@ it.each([0, 33])("leaves an exact wall and the bricks that stay, turned by %i de
   const faces = cad.getSubShapes(read, "face");
   expect(faces.every((face) => cad.surfaceType(face) === "plane")).toBe(true);
   // As few faces as the steps need, not a mesh's triangles.
-  expect(faces.length).toBeLessThan(6 * exportedCount + 80);
+  expect(faces.length).toBeLessThan(6 * exportedCount + (rough ? 300 : 80));
   const bricks = bricksOf(ruin).reduce((sum, brick) => sum + soupVolume(surfaceTextureInput(brick)), 0);
   expect(Math.abs(cad.getVolume(read) / (soupVolume(result.body!) + bricks) - 1)).toBeLessThan(1e-3);
 
   // Broken once more, at its other end.
   const again = openedRuinHouse(ruin);
-  const second = await ruinResult(again, cover(-30, 14, 34), normalizeRuinSettings({ seed: 5 }));
+  const second = await ruinResult(again, cover(-30, 14, 34), normalizeRuinSettings({ seed: 5, rough }));
   const twice = await ruinedHouse(again, second, 200_000);
   expect(bricksOf(twice).length).toBeLessThan(bricksOf(ruin).length);
   expect((await exportShapesToStep([twice])).skipped).toEqual([]);

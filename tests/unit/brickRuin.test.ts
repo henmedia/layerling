@@ -86,6 +86,25 @@ describe("a brick wall broken into a ruin", () => {
     expect(left.intersect(block(-30, 0, -20, 60, 40, 10)).volume()).toBeCloseTo(60 * 40 * 10, 0);
   });
 
+  it.each([[0.3, 1], [1, 1], [1, 2]])("breaks bricks along a rough edge in two and hangs together, %f rough (break %i)", (rough, seed) => {
+    const shape = ball(22, 30, 42, 20);
+    const steps = ruin(house(), shape, { seed }), { broken, gone, left, bricks } = ruin(house(), shape, { seed, rough });
+    expect(broken.length).toBeGreaterThan(2);
+    // What fell in steps falls here too, and more of the wall.
+    expect(gone).toEqual(expect.arrayContaining(steps.gone));
+    expect(left.volume()).toBeLessThan(steps.left.volume());
+    expect(left.decompose()).toHaveLength(1);
+    const pieces = new Map(broken.map(({ brick, body }) => [brick, solidOf(body)]));
+    for (const [brick, piece] of pieces) {
+      expect(gone).not.toContain(brick);
+      const whole = brickSolid(bricks[brick]);
+      expect(piece.volume()).toBeGreaterThan(0.25 * whole.volume());
+      expect(piece.subtract(whole).volume()).toBeLessThan(0.01);
+    }
+    const standing = bricks.flatMap((brick, i) => (gone.includes(i) ? [] : [(pieces.get(i) ?? brickSolid(brick)).scale(1.0001)]));
+    expect(runtime.Manifold.union([left, ...standing]).decompose()).toHaveLength(1);
+  });
+
   it("takes only the bricks off without the wall", () => {
     const { gone, cuts, body } = ruin(house(), ball(22, 30, 42, 20), { wall: false });
     expect(gone.length).toBeGreaterThan(10);
@@ -106,9 +125,9 @@ describe("a brick wall broken into a ruin", () => {
   });
 
   it("keeps its settings within their bounds", () => {
-    expect(normalizeRuinSettings(null)).toEqual({ ragged: 0.5, seed: 1, wall: true });
-    expect(normalizeRuinSettings({ ragged: 7, seed: 2.6, wall: false })).toEqual({ ragged: 1, seed: 3, wall: false });
-    expect(normalizeRuinSettings({ ragged: Number.NaN, seed: "4", wall: "no" })).toEqual({ ragged: 0.5, seed: 1, wall: true });
+    expect(normalizeRuinSettings(null)).toEqual({ ragged: 0.5, seed: 1, wall: true, rough: 0 });
+    expect(normalizeRuinSettings({ ragged: 7, seed: 2.6, wall: false, rough: -2 })).toEqual({ ragged: 1, seed: 3, wall: false, rough: 0 });
+    expect(normalizeRuinSettings({ ragged: Number.NaN, seed: "4", wall: "no" })).toEqual({ ragged: 0.5, seed: 1, wall: true, rough: 0 });
   });
 });
 

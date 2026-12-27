@@ -1730,6 +1730,8 @@ export const MESSAGES_EN = {
   "ruin.shape": "Shows where",
   "ruin.help": "The bricks inside the shape fall, and those that lose what they lay on. Move the shape to break another part; it stays when you are done.",
   "ruin.ragged": "Ragged edge",
+  "ruin.rough": "Broken bricks",
+  "ruin.roughHint": "0: the bricks stay whole and the wall breaks in steps. Higher: bricks along the edge break in two, and the wall breaks unevenly.",
   "ruin.another": "Another break",
   "ruin.anotherHint": "The same shape and settings, with other bricks along the edge",
   "ruin.wall": "Break the wall along",

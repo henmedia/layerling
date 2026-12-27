@@ -66,6 +66,19 @@ export function RuinPanel({ houseName, shapeName, houseColor, shapeColor, settin
         disabled={busy}
         onChange={(value) => onChange({ ragged: value / 100 })}
       />
+      <div title={t("ruin.roughHint")}>
+        <EdgeModifierSlider
+          label={t("ruin.rough")}
+          value={Math.round(settings.rough * 100)}
+          min={0}
+          max={100}
+          step={1}
+          unit="%"
+          workspace={workspace}
+          disabled={busy}
+          onChange={(value) => onChange({ rough: value / 100 })}
+        />
+      </div>
       <div className="edge-modifier-quick-actions">
         <button type="button" disabled={busy} title={t("ruin.anotherHint")} onClick={() => onChange({ seed: settings.seed + 1 })}>
           <Dices size={16} /> {t("ruin.another")}
