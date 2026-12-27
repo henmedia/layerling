@@ -10,6 +10,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Ruin: a brick wall breaks off where a shape covers it (Discussion #3107; PR #3112 by @yoerin):** Put any body, such as a sphere, over a wall with loose bricks, select both and click **Ruin**. The bricks inside the shape fall, and so do those that lose what they lay on. The wall behind breaks along the joints, in steps, and stays an exact body. **Ragged edge** sets how rough the break is, **Another break** lets other bricks fall, and without **Break the wall along** only the bricks come off. The preview is live while you move the shape. Bricks with plaster over them cannot be broken yet. In the AI bridge: `layerling_break_bricks`.
 
+- **Vase drawing window: a Done button (Discussion #3113, PabloJonesUK):** **Draw the vase** now has a **Done** button at the bottom that closes the window, and its hint says that every change applies to the vase at once. In a low window the drawing board shrinks instead of running over the hint. In the dark theme, the divider lines in the tool panels are no longer light.
+
 ## 1.216.0
 
 ### New tools, shapes and bricks
