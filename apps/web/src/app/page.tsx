@@ -1487,6 +1487,8 @@ export default function Home() {
   // Folders for the designs of this browser (#496), and the one that is open on the start page.
   const [designFolders, setDesignFolders] = useState<DesignFolder[]>([]);
   const [openFolderId, setOpenFolderId] = useState<string | null>(null);
+  const openFolderIdRef = useRef<string | null>(openFolderId);
+  openFolderIdRef.current = openFolderId;
   const designFoldersJsonRef = useRef<string | null>(null);
   // Favorite designs on the start page (Discussion #2810), kept in this browser only.
   const [designFavorites, setDesignFavorites] = useState<DesignFavorites>(emptyDesignFavorites);
@@ -1578,6 +1580,8 @@ export default function Home() {
     return entry;
   }, []);
   const [dashboardSection, setDashboardSection] = useState<DashboardSection>("home");
+  const dashboardSectionRef = useRef<DashboardSection>(dashboardSection);
+  dashboardSectionRef.current = dashboardSection;
   const [query, setQuery] = useState("");
   // Bumped only when all local design descriptions must be re-read (e.g. localStorage.clear());
   // single-key updates re-read only the named design instead of scanning every card.
@@ -2646,6 +2650,7 @@ export default function Home() {
         sharedEnabledRef.current = outcome.keepEnabled;
         setSharedProjectsEnabled(outcome.keepEnabled);
         if (!outcome.keepEnabled) {
+          sharedProjectsRef.current = [];
           setSharedProjects([]);
           setSharedFolders([]);
           setSharedAllFolders([]);
@@ -2660,6 +2665,8 @@ export default function Home() {
       setSharedProjectsEnabled(Boolean(payload.enabled));
       if (typeof payload.total === "number") setSharedTotal(payload.total);
       const listedProjects = Array.isArray(payload.projects) ? payload.projects : [];
+      // Kept in the ref before serverAnswer.listing() wakes work that runs ahead of the next render.
+      sharedProjectsRef.current = listedProjects;
       setSharedProjects(listedProjects);
       if (listedProjects.length > 0) {
         updateDesignFavorites((current) => syncServerFavoritesFromListing(current, listedProjects.map(toServerFavorite)));
@@ -2676,6 +2683,7 @@ export default function Home() {
       sharedEnabledRef.current = outcome.keepEnabled;
       setSharedProjectsEnabled(outcome.keepEnabled);
       if (!outcome.keepEnabled) {
+        sharedProjectsRef.current = [];
         setSharedProjects([]);
         setSharedFolders([]);
         setSharedAllFolders([]);
@@ -2982,7 +2990,10 @@ export default function Home() {
     if (!mounted || serverTabFirst !== null || !sharedProjectsEnabled || sharedTotal === null) return;
     const first = sharedTotal > projects.filter((project) => !project.sharedProject).length;
     setServerTabFirst(first);
-    if (first && !tabChosenRef.current) setDashboardSection("shared");
+    if (first && !tabChosenRef.current) {
+      dashboardSectionRef.current = "shared";
+      setDashboardSection("shared");
+    }
   }, [mounted, projects, serverTabFirst, sharedProjectsEnabled, sharedTotal]);
 
   useEffect(() => {
@@ -3425,7 +3436,8 @@ export default function Home() {
         return;
       }
       // The name was free when it was typed; the same one asked for again during the wait gets a number.
-      setDesignFolders((current) => createDesignFolder(current, suggestDesignFolderName(current, name, folderOfDesign(current, openFolderId)), openFolderId, createLocalId("folder"), Date.now()));
+      const parentId = openFolderIdRef.current;
+      setDesignFolders((current) => createDesignFolder(current, suggestDesignFolderName(current, name, folderOfDesign(current, parentId)), parentId, createLocalId("folder"), Date.now()));
     })();
   };
   const changeFolders = (change: (folders: DesignFolder[]) => DesignFolder[]) => {
@@ -3881,7 +3893,9 @@ export default function Home() {
   }, []);
 
   const createAndOpenProject = (name?: string, options: { keepQuery?: boolean } = {}) => {
-    const project = newProject(name ?? t("dashboard.untitledDesign", { number: projects.length + 1 }), projects.length, 0, openFolderId);
+    const existing = projectsRef.current;
+    const folderId = folderOfDesign(designFoldersRef.current, openFolderIdRef.current);
+    const project = newProject(name ?? t("dashboard.untitledDesign", { number: existing.length + 1 }), existing.length, 0, folderId);
     seedStartCornerRuler(project.id, project.workspace);
     // One entry for memory and the save, so the stored mark below is on the entry memory holds (Antigravity round 40).
     const entry = projectShapeCacheEntry(project.revision ?? project.updatedAt, []);
@@ -3903,7 +3917,7 @@ export default function Home() {
         delete projectShapeSaveQueuesRef.current[project.id];
       }
     });
-    setProjects((current) => [project, ...current]);
+    updateProjectsNow((current) => [project, ...current], false);
     openEditor(project.id, { allowMissingFromStorage: true, keepQuery: options.keepQuery });
   };
 
@@ -4804,6 +4818,27 @@ export default function Home() {
     return answer.project;
   }, []);
 
+  /** Names already known in one server folder: the listing on screen (if it shows that folder) plus working copies bound there. */
+  const knownServerNamesIn = useCallback((path: string): string[] => [
+    ...(path === sharedPathRef.current ? sharedProjectsRef.current.map((entry) => entry.name) : []),
+    ...projectsRef.current
+      .filter((entry) => entry.sharedProject && (entry.sharedProject.path ?? "") === path)
+      .flatMap((entry) => [entry.name, entry.sharedProject!.fileName.replace(/\.(lyl|skf)$/i, "")]),
+  ], []);
+
+  /** Live design names in one server folder, asked only when an upload meets a name already taken there. */
+  const listServerFolderNames = useCallback(async (path: string): Promise<string[]> => {
+    const query = path ? `?path=${encodeURIComponent(path)}` : "";
+    const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}${query}`, { cache: "no-store" }).catch(() => null);
+    if (!response?.ok) return [];
+    const payload = await response.json().catch(() => null) as { projects?: Array<{ name?: unknown; fileName?: unknown }> } | null;
+    if (!Array.isArray(payload?.projects)) return [];
+    return payload.projects.flatMap((entry) => [
+      ...(typeof entry.name === "string" && entry.name ? [entry.name] : []),
+      ...(typeof entry.fileName === "string" && entry.fileName ? [entry.fileName.replace(/\.(lyl|skf)$/i, "")] : []),
+    ]);
+  }, []);
+
   /**
    * A design just made here - opened from a file, imported, restored from a backup, duplicated or taken from the
    * history - goes into the server folder when new designs start there, not only one from "Create new 3D design".
@@ -4962,20 +4997,21 @@ export default function Home() {
    */
   const createProjectInStoreFolder = useCallback(async () => {
     const targetPath = writableStorePath(sharedPathRef.current);
+    const currentProjects = projectsRef.current;
     // The name has to be free in both places, or the upload would collide with
     // a file this browser cannot see in its own list.
     const taken = new Set([
-      ...projects.map((project) => project.name.toLowerCase()),
-      ...sharedProjects.map((project) => project.name.toLowerCase()),
+      ...currentProjects.map((project) => project.name.toLowerCase()),
+      ...knownServerNamesIn(targetPath).map((entry) => entry.toLowerCase()),
     ]);
-    let number = projects.length + 1;
+    let number = currentProjects.length + 1;
     let name = t("dashboard.untitledDesign", { number });
     while (taken.has(name.toLowerCase())) {
       number += 1;
       name = t("dashboard.untitledDesign", { number });
     }
 
-    const project = newProject(name, projects.length);
+    const project = newProject(name, currentProjects.length);
     // Before the first upload, so the file on the server carries the square from the start (#1386).
     seedStartCornerRuler(project.id, project.workspace);
     const entry = projectShapeCacheEntry(project.revision ?? project.updatedAt, []);
@@ -4984,18 +5020,41 @@ export default function Home() {
       setDashboardNotice(t("notice.projectShapesPrepareFailed"), true);
     });
 
+    let named = project;
     let binding: DashboardProject["sharedProject"];
-    try {
-      const saved = await putProjectOnServer(project, targetPath);
-      binding = { fileName: saved.fileName, revision: saved.revision, path: saved.path ?? targetPath };
-    } catch (error) {
-      // The design still exists, it just stays in this browser for now.
-      setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.saveSharedFailed"), true);
+    let queriedServer = false;
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        const saved = await putProjectOnServer(named, targetPath);
+        binding = { fileName: saved.fileName, revision: saved.revision, path: saved.path ?? targetPath };
+        break;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "";
+        if (message === t("notice.serverNameTaken", { name: named.name }) && attempt < 10) {
+          taken.add(named.name.toLowerCase());
+          if (!queriedServer) {
+            queriedServer = true;
+            for (const existing of await listServerFolderNames(targetPath)) taken.add(existing.toLowerCase());
+          }
+          do {
+            number += 1;
+            name = t("dashboard.untitledDesign", { number });
+          } while (taken.has(name.toLowerCase()));
+          named = { ...named, name };
+          continue;
+        }
+        // The design still exists, it just stays in this browser for now.
+        const reason = message ? localizedError(message) : t("notice.saveSharedFailed");
+        const stayed = `${t("notice.sentAllPartial", { done: 0, failed: 1 })} ${reason}`;
+        setDashboardNotice(stayed, true);
+        setOpenedMessage({ projectId: named.id, text: stayed, wrong: true });
+        break;
+      }
     }
-    setProjects((current) => [{ ...project, sharedProject: binding }, ...current]);
+    updateProjectsNow((current) => [{ ...named, sharedProject: binding }, ...current], false);
     if (binding) void refreshSharedProjects();
-    openEditor(project.id, { allowMissingFromStorage: true });
-  }, [projects, putProjectOnServer, refreshSharedProjects, sharedProjects]);
+    openEditor(named.id, { allowMissingFromStorage: true });
+  }, [knownServerNamesIn, listServerFolderNames, putProjectOnServer, refreshSharedProjects]);
 
   const creatingDesignRef = useRef(false);
   /** "Create new 3D design": in the server folder when new designs start there, decided once the server has answered. */
@@ -5006,7 +5065,7 @@ export default function Home() {
     try {
       await serverAnswer.wait();
       // On the server's tab a new design goes into the server folder that is open.
-      if ((dashboardSection === "shared" && sharedEnabledRef.current) || newDesignsGoToServer()) await createProjectInStoreFolder();
+      if ((dashboardSectionRef.current === "shared" && sharedEnabledRef.current) || newDesignsGoToServer()) await createProjectInStoreFolder();
       else createAndOpenProject();
     } finally {
       creatingDesignRef.current = false;
@@ -6149,7 +6208,9 @@ export default function Home() {
     }
     // Back where you came from: a project opened from the folder returns to it.
     tabChosenRef.current = true;
-    setDashboardSection(leavingProject?.sharedProject ? "shared" : "home");
+    const nextSection: DashboardSection = leavingProject?.sharedProject ? "shared" : "home";
+    dashboardSectionRef.current = nextSection;
+    setDashboardSection(nextSection);
     setEditorLoading(false);
     setView("dashboard");
     if (typeof window !== "undefined") {
@@ -6712,6 +6773,7 @@ export default function Home() {
           onAllowBackupFolder={() => void allowBackupFolderNow()}
           onShowBackups={setBackupsScope}
           onOpenFolder={(folderId) => {
+            openFolderIdRef.current = folderId;
             setOpenFolderId(folderId);
             setDashboardNotice("");
           }}
@@ -6778,6 +6840,7 @@ export default function Home() {
           serverTabFirst={Boolean(serverTabFirst)}
           onSelectSection={(section) => {
             tabChosenRef.current = true;
+            dashboardSectionRef.current = section;
             setDashboardSection(section);
             setDashboardNotice("");
             if (section === "shared") void refreshSharedProjects();
