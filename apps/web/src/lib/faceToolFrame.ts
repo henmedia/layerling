@@ -25,7 +25,8 @@ export function sketchBodyFrame(shape: WorkplaneShape): PlacementWorkplane | nul
   // A pocket laid in flush or text sunk in the back is cut out of the top or the bottom: they are not the sketch any more (Antigravity round 37).
   if (profile.flush || profile.back || profile.backFill) return null;
   if (shape.hole || shape.mirrorX || shape.mirrorY || shape.mirrorZ || shape.edgeTreatments?.length || shape.groupedShapes?.length) return null;
-  if (shapeHasShapeDeform(shape) || sketchBodyStretch(shape)) return null;
+  const stretchedMesh = Boolean(shape.importedMesh && (Math.abs(shape.width - shape.importedMesh.baseWidth) > 0.005 || Math.abs(shape.depth - shape.importedMesh.baseDepth) > 0.005));
+  if (shapeHasShapeDeform(shape) || sketchBodyStretch(shape) || stretchedMesh) return null;
   let regions: ReturnType<typeof cadSketchRegions>;
   try {
     regions = cadSketchRegions(builtOutline(profile));
