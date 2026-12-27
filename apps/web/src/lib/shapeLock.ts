@@ -132,11 +132,11 @@ export function shapeLockBroken(before: WorkplaneShape[], after: WorkplaneShape[
       const changed = next.get(shape.id);
       if (changed && holdsShapeLock(changed)) {
         if (sizeChanged(shape, changed)) return shape;
+        if (Boolean(shape.mirrorX) !== Boolean(changed.mirrorX) || Boolean(shape.mirrorY) !== Boolean(changed.mirrorY) || Boolean(shape.mirrorZ) !== Boolean(changed.mirrorZ)) return shape;
         if (shape.shapeLocked && changed.shapeLocked) {
           if ((shape.name ?? "") !== (changed.name ?? "")) return shape;
           if (Boolean(shape.hole) !== Boolean(changed.hole)) return shape;
           if (shape.kind !== changed.kind) return shape;
-          if (Boolean(shape.mirrorX) !== Boolean(changed.mirrorX) || Boolean(shape.mirrorY) !== Boolean(changed.mirrorY) || Boolean(shape.mirrorZ) !== Boolean(changed.mirrorZ)) return shape;
           if (childIds(shape) !== childIds(changed)) return shape;
         }
       }
