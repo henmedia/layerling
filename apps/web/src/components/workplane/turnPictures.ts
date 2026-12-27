@@ -177,12 +177,7 @@ export function captureCleanImage(
   }));
 }
 
-/**
- * The pictures of one turn round the model (Discussion #3031), as the presentation shows it: from the angle and distance
- * the view has now, round the middle of `onlyIds` (the current build plate's parts) or of everything drawn. Drawn with a
- * camera of its own into a picture of its own, so neither the screen nor a hand on the view has a part in it.
- * Null while there is nothing to show.
- */
+/** Runs `fn` with every name tag as it is; one turned over to show its back is turned again afterwards. */
 function withoutFlippedTags<T>(state: ThreeState, fn: () => T): T {
   const turned = tagsShownTurnedNow();
   if (!turned.length) return fn();
@@ -194,6 +189,12 @@ function withoutFlippedTags<T>(state: ThreeState, fn: () => T): T {
   }
 }
 
+/**
+ * The pictures of one turn round the model (Discussion #3031), as the presentation shows it: from the angle and distance
+ * the view has now, round the middle of `onlyIds` (the current build plate's parts) or of everything drawn. Drawn with a
+ * camera of its own into a picture of its own, so neither the screen nor a hand on the view has a part in it.
+ * Null while there is nothing to show.
+ */
 export function openTurnPictures(state: ThreeState, side: number, onlyIds?: readonly string[]): TurnPictures | null {
   const bounds = withoutFlippedTags(state, () => (onlyIds?.length ? pictureBounds(state, new Set(onlyIds)) : null) ?? pictureBounds(state));
   const view = state.renderer.domElement;
