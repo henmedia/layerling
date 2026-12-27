@@ -946,7 +946,6 @@ export function textEdgePieceLetters(runtime: ManifoldToplevel, shape: Workplane
     return [...found].sort(([a], [b]) => a - b).map(([, char]) => char).join("");
   } catch (error) {
     noteManifoldFault(error, shape);
-    if (isKernelMemoryFault(error)) throw error;
     return "";
   } finally {
     new Set(made).forEach(freeManifold);
