@@ -42,6 +42,12 @@ function profileRuns(input: PictureFrameSettings) {
   return runs;
 }
 
+/** Unify coplanar/same-domain faces only when OCCT keeps the resulting solid valid. */
+function unified(cad: OcctKernel, own: OwnShape, shape: ShapeHandle) {
+  const clean = own(cad.unifySameDomain(shape));
+  return cad.isValid(clean) ? clean : shape;
+}
+
 /** All sections are in the editor's frame: the top bar is at negative z and the back is at y=0. */
 export function pictureFrameSolid(cad: OcctKernel, fields: FrameSolidFields) {
   return withSolidHandles(cad, (own) => buildPictureFrameSolid(cad, own, fields));
@@ -129,7 +135,7 @@ function buildPictureFrameSolid(cad: OcctKernel, own: OwnShape, fields: FrameSol
   if (shells.length !== 1) throw new Error("The picture frame is not a valid solid");
   let body = own(cad.makeSolid(shells[0]));
   if (cad.getVolume(body) < 0) body = own(cad.reverseShape(body));
-  body = own(cad.unifySameDomain(body));
+  body = unified(cad, own, body);
   const pair = pictureFramePair(s);
   if (pair.kind !== "one") {
     let left = own(cad.translate(body, -pair.shift, 0, 0));
@@ -143,7 +149,7 @@ function buildPictureFrameSolid(cad: OcctKernel, own: OwnShape, fields: FrameSol
       left = withKnuckles(cad, own, left, pair.hinge, "left");
       right = withKnuckles(cad, own, right, pair.hinge, "right");
     }
-    body = pair.kind === "joined" ? own(cad.unifySameDomain(own(cad.fuse(left, right)))) : own(cad.makeCompound([left, right]));
+    body = pair.kind === "joined" ? unified(cad, own, own(cad.fuse(left, right))) : own(cad.makeCompound([left, right]));
   }
   // The head and the shank enter from below. Behind the lip the head can travel the full length.
   const { head, shank } = PICTURE_FRAME_KEYHOLE;
@@ -165,7 +171,7 @@ function buildPictureFrameSolid(cad: OcctKernel, own: OwnShape, fields: FrameSol
     const cutter = own(cad.extrude(opening, 0, lip + 1.01, 0));
     body = own(cad.cut(body, cutter));
     body = own(cad.cut(body, slot(shank, -1, lip + 0.01)));
-    body = own(cad.unifySameDomain(own(cad.cut(body, slot(head, lip, lip + chamber)))));
+    body = unified(cad, own, own(cad.cut(body, slot(head, lip, lip + chamber))));
   }
   const turn = pictureFrameTurnLayout(s);
   if (turn.buttons.length) body = turnButtons(cad, own, body, turn.buttons, turn.heights);
@@ -194,7 +200,7 @@ function withKnuckles(cad: OcctKernel, own: OwnShape, frame: ShapeHandle, hinge:
     return own(cad.extrude(own(cad.makeFace(own(cad.makeWire([rim])))), 0, 0, from - to - 2));
   });
   const joined = own(cad.fuse(frame, own(cad.makeCompound(knuckles))));
-  return own(cad.unifySameDomain(own(cad.cut(joined, own(cad.makeCompound(bores))))));
+  return unified(cad, own, own(cad.cut(joined, own(cad.makeCompound(bores)))));
 }
 
 /**
@@ -253,8 +259,8 @@ function turnButtons(cad: OcctKernel, own: OwnShape, frame: ShapeHandle, buttons
     const wire = own(cad.makeWire(points.map((point, index) => own(cad.makeLineEdge(point, points[(index + 1) % points.length])))));
     const pin = own(cad.revolve(own(cad.makeFace(wire)), { point: at(x, y, 0), direction: up }, 2 * Math.PI));
     const bump = prism(pictureFrameTurnBox(x + tx * h.detent, y + ty * h.detent, tx, ty, k.bumpLength, k.bumpWidth), h.barTop - 0.01, h.bumpTop);
-    parts.push(own(cad.unifySameDomain(own(cad.fuse(partBase, own(cad.makeCompound([pin, bump])))))));
+    parts.push(unified(cad, own, own(cad.fuse(partBase, own(cad.makeCompound([pin, bump]))))));
   }
   const body = own(cad.cut(frame, cutters.length === 1 ? cutters[0] : own(cad.makeCompound(cutters))));
-  return own(cad.makeCompound([own(cad.unifySameDomain(body)), ...parts]));
+  return own(cad.makeCompound([unified(cad, own, body), ...parts]));
 }
