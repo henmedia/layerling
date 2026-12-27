@@ -1,5 +1,6 @@
 import { CAD_MODIFIER_RUNTIME_BASE } from "@/lib/cadModifierRuntime";
 import { loadRepairing } from "@/lib/programFileRepair";
+import { isProgramLoadError } from "@/lib/programLoadError";
 import { assertCadKernelRunnable } from "@/lib/wasmSupport";
 
 // Shared lazy loader for brepjs + the occt-wasm (OpenCascade) kernel. Both the
@@ -81,6 +82,17 @@ export async function loadBrepWithOcct(): Promise<Brep> {
   })().catch((error) => {
     brepReady = null;
     rawKernel = null;
+    // The scripts came, occt-wasm.wasm (or occt-wasm.js) did not: fetch them anew together next time.
+    if (isProgramLoadError(error)) {
+      if (occtIndexModule) {
+        occtIndexModule = null;
+        occtIndexAttempt += 1;
+      }
+      if (occtModuleFactory) {
+        occtModuleFactory = null;
+        occtModuleAttempt += 1;
+      }
+    }
     throw error;
   });
   return brepReady;

@@ -14,6 +14,7 @@ import { cornerEdgeCandidates, edgesTouchingEnds } from "@/lib/cadCornerEdges";
 import { innerCornerEdges, openMeshEdges, treatAfterInnerCorners } from "@/lib/cadInnerCorners";
 import { cadTreatmentCrossesFaces } from "@/lib/cadCrossedFaces";
 import { OcctKernel, type OcctModuleFactory, type ShapeHandle } from "occt-wasm";
+import { isProgramLoadError } from "@/lib/programLoadError";
 import { assertCadKernelRunnable } from "@/lib/wasmSupport";
 import { STACK_NEEDS_TOP_MESSAGE, shellStackFloor, shellStackSolid } from "@/lib/cadShellStack";
 import { normalizeShellStackFoot, shellStackRoom } from "@/lib/shellStackLimits";
@@ -131,6 +132,11 @@ function kernel() {
     wasm: `${CAD_MODIFIER_RUNTIME_BASE}/occt-wasm.wasm`,
   })).catch((error) => {
     kernelPromise = null;
+    // The script came, its occt-wasm.wasm did not (e.g. a server update in between): fetch both anew next time.
+    if (occtModuleFactory && isProgramLoadError(error)) {
+      occtModuleFactory = null;
+      occtModuleAttempt += 1;
+    }
     throw error;
   }), (message) => self.postMessage(message));
   return kernelPromise;

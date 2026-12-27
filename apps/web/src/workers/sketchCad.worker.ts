@@ -5,6 +5,7 @@ import { CAD_MODIFIER_RUNTIME_BASE } from "@/lib/cadModifierRuntime";
 import { announceKernel } from "@/lib/cadKernelGate";
 import { assertCadKernelRunnable } from "@/lib/wasmSupport";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { isProgramLoadError } from "@/lib/programLoadError";
 import { sketchCadDeflection, sketchRevolveCadDeflection } from "@/lib/sketchCadDeflection";
 import { cadSketchRegions } from "@/lib/sketchCadProfile";
 import { buildExtrudedSketchSolid } from "@/lib/cadSketchExtrude";
@@ -56,6 +57,11 @@ function kernel() {
     }))
     .catch((error) => {
       kernelPromise = null;
+      // The script came, its occt-wasm.wasm did not (e.g. a server update in between): fetch both anew next time.
+      if (occtModuleFactory && isProgramLoadError(error)) {
+        occtModuleFactory = null;
+        occtModuleAttempt += 1;
+      }
       throw error;
     }), (message) => self.postMessage(message));
   return kernelPromise;
