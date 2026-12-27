@@ -655,7 +655,8 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       const kept = readKept(storage, key);
       if (to === null) {
         refused = own.stopped = goneOwes = false;
-        latest = newOpening();
+        // A left editor sends nothing any more; one that still has the design goes on, or it never saved to a file again.
+        if (!own.holds) latest = newOpening();
       }
       if (to === null || to === undefined || !kept?.base) return know(null, null);
       if (arrived || kept.base.revision !== to) return;
@@ -671,13 +672,13 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       drop();
       know(null, null);
       refused = own.stopped = goneOwes = false;
-      latest = newOpening();
+      if (!own.holds) latest = newOpening();
     },
     /** Another state was put in the place of the browser's copy, from a backup: the record does not name it. */
     replaced() {
       know(null, null);
       goneOwes = false;
-      latest = newOpening();
+      if (!own.holds) latest = newOpening();
       const kept = readKept(storage, key);
       if (kept) write({ ...kept, copies: [] });
     },

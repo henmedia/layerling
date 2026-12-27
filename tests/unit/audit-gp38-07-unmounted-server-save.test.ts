@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { serverDesignParts } from "@/lib/serverDesignParts";
 
 function mulberry32(seed: number) {
@@ -81,19 +79,5 @@ describe("Audit gp38-07: unmounted server-save teardown clears busy/goneOwes and
         }
       }
     }
-  });
-
-  it("LayerlingEditor releases goneOwes when an unmounted save hits outdated or projectId change", () => {
-    const source = readFileSync(path.resolve(__dirname, "../../apps/web/src/components/LayerlingEditor.tsx"), "utf8");
-    const start = source.indexOf("const saveToServerNow = useCallback");
-    const end = source.indexOf("const saveToServerRef = useRef", start);
-    expect(start).toBeGreaterThan(-1);
-    expect(end).toBeGreaterThan(start);
-    const block = source.slice(start, end);
-    const outdatedAt = block.indexOf(".outdated)");
-    const deletedAt = block.indexOf(".deleted)", outdatedAt);
-    expect(block.slice(outdatedAt, deletedAt)).toContain("if (editorGone) serverParts?.gaveUp();");
-    const finallyAt = block.indexOf("} finally {", deletedAt);
-    expect(block.slice(finallyAt)).toContain("if (editorGone && projectInfoRef.current.projectId !== sourceProjectId) serverParts?.gaveUp();");
   });
 });

@@ -222,8 +222,9 @@ async function answer(input: RequestInfo | URL, init: RequestInit = {}): Promise
   }
   if (server.refuse) return server.refuse();
   server.tried += 1;
-  if (headers.get("If-Match") !== `"${etag()}"`) return json({ error: "changed", currentRevision: etag() }, 412);
-  const sent = (init.body as FormData).get("project") as Blob;
+  if (headers.get("If-None-Match") === "*" ? server.bytes.length > 0 : headers.get("If-Match") !== `"${etag()}"`) return json({ error: "changed", currentRevision: etag() }, 412);
+  // A new file is sent as it is, a changed one with its parts.
+  const sent = (typeof (init.body as FormData).get === "function" ? (init.body as FormData).get("project") : init.body) as Blob;
   server.bytes = new Uint8Array(await sent.arrayBuffer());
   server.revision += 1;
   server.uploads.push(look(await unpack(server.bytes)));
@@ -1325,6 +1326,59 @@ describe("Audit gp33-53: a server design taken into the browser", () => {
     expect(lists).toBeGreaterThan(1);
     expect(await keptVersions()).toContain(`${COPY}: a30 [] []`);
     expect(said()).toContain(t("notice.ownVersionKept", { name: "Part", copy: COPY }));
+  });
+
+  // Reading of gp38-07: the editor stays behind the start page. Untied from its file it counted as left, and nothing of it
+  // went to a file any more, without a word.
+  const openAgain = async () => {
+    await act(async () => document.querySelector<HTMLButtonElement>(".project-card:not(.shared-project-card) .project-card-open")!.click());
+    await until(() => document.querySelector(".editor-stage.active"), "the editor");
+    await pass(1500);
+  };
+  const saveByHand = async () => {
+    seen.panel = null;
+    await act(async () => document.querySelector<HTMLButtonElement>('button[data-favorite-id="export"]')!.click());
+    await until(() => seen.panel, "the export window");
+    await act(async () => void (seen.panel as { onExportLyl: (...args: unknown[]) => void }).onExportLyl("Part", "full", "shared"));
+    await finish();
+  };
+  const inOtherTab = async (change: (design: Record<string, unknown>) => object) => {
+    await act(async () => {
+      const value = JSON.stringify(designs().map((design) => ({ ...design, ...change(design) })));
+      localStorage.setItem("layerling.projects", value);
+      window.dispatchEvent(new StorageEvent("storage", { key: "layerling.projects", newValue: value }));
+    });
+    await pass(500);
+  };
+
+  it("and saved to the server again by hand: what is changed after that goes there as well", async () => {
+    await openStartPage();
+    await openCard();
+    await home();
+    await take();
+    await tab("dashboard.tabBrowser");
+    await openAgain();
+    await width(30);
+    await finish();
+    await saveByHand();
+    expect(server.uploads).toEqual(["a30 [] []"]);
+    await width(40);
+    await finish();
+    expect([server.uploads.at(-1), await onServer()]).toEqual(["a40 [] []", "a40 [] []"]);
+  });
+
+  it("by another tab, which puts it back on the server: what is changed here after that goes there", async () => {
+    await openStartPage();
+    await openCard();
+    await width(25);
+    await finish();
+    await inOtherTab(() => ({ sharedProject: undefined, sharedAt: Date.now() }));
+    server.revision += 1;
+    await inOtherTab(() => ({ sharedProject: { fileName: server.fileName, path: "", revision: etag() }, sharedAt: Date.now() + 1 }));
+    await width(40);
+    await finish();
+    await finish();
+    expect([server.uploads.at(-1), here()]).toEqual(["a40 [] []", "a40 [] []"]);
   });
 });
 
