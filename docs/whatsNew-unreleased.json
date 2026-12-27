@@ -1,1 +1,42 @@
-[]
+[
+  {
+    "title": {
+      "en": "Mouldings: cornices, skirting boards and window frames",
+      "de": "Zierleisten: Gesims, Sockelleiste und Fensterrahmen",
+      "da": "Lister: gesims, fodliste og vinduesramme"
+    },
+    "body": {
+      "en": "Next to Fillet and Chamfer there is a new tool, Moulding. Click the edges of a wall, a roof or a window, and a profile runs along them, mitred at the corners.\n\nChoose one of seven profiles or the outline of your own sketch, and set how far it stands out and how high it is.\n\nThe moulding is a body of its own, so you can give it another colour. Group it with the wall if you want one piece.",
+      "de": "Neben Verrundung und Fase gibt es ein neues Werkzeug: Zierleiste. Klicke die Kanten einer Wand, eines Dachs oder eines Fensters an, und ein Profil läuft daran entlang, an den Ecken auf Gehrung.\n\nWähle eines von sieben Profilen oder den Umriss deiner eigenen Skizze, und stelle ein, wie weit die Leiste heraussteht und wie hoch sie ist.\n\nDie Leiste ist ein eigener Körper, du kannst ihr also eine andere Farbe geben. Gruppiere sie mit der Wand, wenn du ein Stück willst.",
+      "da": "Ved siden af Rund og Fas er der et nyt værktøj: Liste. Klik på kanterne på en væg, et tag eller et vindue, så løber en profil langs dem, samlet i gering i hjørnerne.\n\nVælg en af syv profiler eller konturen af din egen skitse, og indstil, hvor langt listen stikker ud, og hvor høj den er.\n\nListen er et legeme for sig, så du kan give den en anden farve. Gruppér den med væggen, hvis du vil have ét stykke."
+    },
+    "guide": {
+      "section": "moulding"
+    },
+    "image": {
+      "file": "moulding-cornice.jpg",
+      "width": 1200,
+      "height": 766
+    }
+  },
+  {
+    "title": {
+      "en": "Ruin: let a brick wall collapse",
+      "de": "Ruine: eine Ziegelmauer einstürzen lassen",
+      "da": "Ruin: lad en murstensmur styrte sammen"
+    },
+    "body": {
+      "en": "Give a wall or a house loose bricks, put a sphere or another shape over it, select both and click Ruin. The bricks inside the shape fall, and the wall behind breaks in steps along the joints.\n\nYou set how ragged the edge is, and Another break lets other bricks fall. You see the result at once and can still move the shape.\n\nIf you like, only the bricks come off and the wall behind them stays whole.",
+      "de": "Gib einer Mauer oder einem Haus lose Ziegel, stelle eine Kugel oder eine andere Form darüber, wähle beide aus und klicke auf Ruine. Die Ziegel innerhalb der Form fallen, und die Mauer dahinter bricht in Stufen entlang der Fugen ab.\n\nDu stellst ein, wie ausgefranst der Rand ist, und mit „Anderer Bruch“ fallen andere Ziegel. Du siehst das Ergebnis sofort und kannst die Form noch verschieben.\n\nAuf Wunsch fallen nur die Ziegel ab, und die Mauer dahinter bleibt ganz.",
+      "da": "Giv en mur eller et hus løse mursten, sæt en kugle eller en anden form over, vælg begge, og klik på Ruin. Stenene inden i formen falder, og muren bagved brydes i trin langs fugerne.\n\nDu indstiller, hvor ujævn kanten er, og med Et andet brud falder andre sten. Du ser resultatet med det samme og kan stadig flytte formen.\n\nHvis du vil, falder kun stenene af, og muren bagved forbliver hel."
+    },
+    "guide": {
+      "section": "ruin"
+    },
+    "image": {
+      "file": "brick-ruin.jpg",
+      "width": 1200,
+      "height": 830
+    }
+  }
+]
