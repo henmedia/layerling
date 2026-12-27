@@ -33,6 +33,7 @@ import { loadedManifoldRuntime, manifoldBrokeOn, manifoldGaveUpOn, manifoldRevis
 import { canPaintShape, normalizePaintStroke, PAINT_MAX_PATH_POINTS, paintStrokeCuts, pressureDiameter, type PaintStroke, type PaintToolSettings, type PaintVec3 } from "@/lib/paint";
 import { isNonSolidShape, mirroredAxisCount, mirrorSign, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { gridfinityLabelTextGiven } from "@/lib/gridfinityGeometry";
+import { isKeepShapeZone } from "@/lib/keepShapeZone";
 import { paintFaceRuns } from "@/lib/slicerPaint";
 import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -1309,31 +1310,34 @@ function seenFaces(mesh: WorkMesh, normals: Float64Array, candidates: Uint8Array
   // A lasso that missed the body: nothing to look for, so no tree over the whole mesh is built.
   if (!candidates.includes(1)) return new Uint8Array(candidates.length);
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(mesh.positions, 3));
-  geometry.setIndex(mesh.faces);
-  const bvh = new MeshBVH(geometry);
-  const size = bounds(mesh).getSize(new THREE.Vector3()).length();
-  const lift = Math.max(1e-4, size * 1e-5);
-  const middle = new THREE.Vector3();
-  const towards = new THREE.Vector3();
-  const ray = new THREE.Ray();
-  const seen = new Uint8Array(candidates.length);
-  for (let face = 0; face < candidates.length; face += 1) {
-    if (!candidates[face]) continue;
-    centroid(mesh, face, middle);
-    if (eye) towards.subVectors(eye, middle);
-    else towards.copy(look).negate();
-    const distance = eye ? towards.length() : Number.POSITIVE_INFINITY;
-    towards.normalize();
-    const facing = normals[face * 3] * towards.x + normals[face * 3 + 1] * towards.y + normals[face * 3 + 2] * towards.z;
-    if (facing <= 1e-6) continue;
-    ray.origin.copy(middle).addScaledVector(towards, lift);
-    ray.direction.copy(towards);
-    const hit = bvh.raycastFirst(ray, THREE.DoubleSide, 0, distance);
-    if (!hit) seen[face] = 1;
+  try {
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(mesh.positions, 3));
+    geometry.setIndex(mesh.faces);
+    const bvh = new MeshBVH(geometry);
+    const size = bounds(mesh).getSize(new THREE.Vector3()).length();
+    const lift = Math.max(1e-4, size * 1e-5);
+    const middle = new THREE.Vector3();
+    const towards = new THREE.Vector3();
+    const ray = new THREE.Ray();
+    const seen = new Uint8Array(candidates.length);
+    for (let face = 0; face < candidates.length; face += 1) {
+      if (!candidates[face]) continue;
+      centroid(mesh, face, middle);
+      if (eye) towards.subVectors(eye, middle);
+      else towards.copy(look).negate();
+      const distance = eye ? towards.length() : Number.POSITIVE_INFINITY;
+      towards.normalize();
+      const facing = normals[face * 3] * towards.x + normals[face * 3 + 1] * towards.y + normals[face * 3 + 2] * towards.z;
+      if (facing <= 1e-6) continue;
+      ray.origin.copy(middle).addScaledVector(towards, lift);
+      ray.direction.copy(towards);
+      const hit = bvh.raycastFirst(ray, THREE.DoubleSide, 0, distance);
+      if (!hit) seen[face] = 1;
+    }
+    return seen;
+  } finally {
+    geometry.dispose();
   }
-  geometry.dispose();
-  return seen;
 }
 
 /** Two faces whose normals differ by less than this many degrees belong to one surface of a body, for what other bodies hide. */
@@ -1807,6 +1811,7 @@ export function paintColoursWholeFaces(shape: WorkplaneShape) {
 /** Forget the painted meshes kept: in tests, and when the editor closes (Antigravity round 40, point 9). */
 export function clearPaintedMeshCache() {
   paintedMeshCache.length = 0;
+  for (const entry of sightBodies) entry.geometry.dispose();
   sightBodies.length = 0;
 }
 
@@ -1977,10 +1982,15 @@ function paintedFaceTree(painted: MeshData) {
     positions[index * 3 + 2] = z;
   }
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  geometry.setIndex(new THREE.BufferAttribute(flatFaceIndices(painted.faces), 1));
-  // Indirect, so the tree leaves the faces in their order and a hit's face is the painted mesh's own.
-  return { bvh: new MeshBVH(geometry, { indirect: true }), dispose: () => geometry.dispose() };
+  try {
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geometry.setIndex(new THREE.BufferAttribute(flatFaceIndices(painted.faces), 1));
+    // Indirect, so the tree leaves the faces in their order and a hit's face is the painted mesh's own.
+    return { bvh: new MeshBVH(geometry, { indirect: true }), dispose: () => geometry.dispose() };
+  } catch (error) {
+    geometry.dispose();
+    throw error;
+  }
 }
 
 /**
@@ -2013,7 +2023,7 @@ function colorsOfFacesBelow<T>(mesh: MeshData, painted: MeshData, colors: readon
   });
 }
 
-type SightBody = { shape: WorkplaneShape; revision: number; fontState: string; mesh: MeshData; bvh: MeshBVH; box: THREE.Box3 };
+type SightBody = { shape: WorkplaneShape; revision: number; fontState: string; mesh: MeshData; bvh: MeshBVH; box: THREE.Box3; geometry: THREE.BufferGeometry };
 /** The bodies looked past last, each with a tree over its own mesh: the next lasso over the same bodies builds none. */
 const sightBodies: SightBody[] = [];
 /** The faces the bodies kept may hold together. */
@@ -2028,13 +2038,23 @@ function sightBody(given: WorkplaneShape): SightBody | null {
   const mesh = paintBaseMesh(shape);
   if (!mesh.faces.length) return null;
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(mesh.vertices.flat()), 3));
-  geometry.setIndex(mesh.faces.flat());
-  geometry.computeBoundingBox();
-  const made = { shape, revision, fontState, mesh, bvh: new MeshBVH(geometry), box: geometry.boundingBox! };
+  let made: SightBody;
+  try {
+    geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(mesh.vertices.flat()), 3));
+    geometry.setIndex(mesh.faces.flat());
+    geometry.computeBoundingBox();
+    made = { shape, revision, fontState, mesh, bvh: new MeshBVH(geometry), box: geometry.boundingBox!, geometry };
+  } catch (error) {
+    geometry.dispose();
+    throw error;
+  }
   sightBodies.push(made);
   let held = sightBodies.reduce((sum, entry) => sum + entry.mesh.faces.length, 0);
-  while (sightBodies.length > 1 && held > MAX_SIGHT_FACES) held -= sightBodies.shift()!.mesh.faces.length;
+  while (sightBodies.length > 1 && held > MAX_SIGHT_FACES) {
+    const dropped = sightBodies.shift()!;
+    held -= dropped.mesh.faces.length;
+    dropped.geometry.dispose();
+  }
   return made;
 }
 
@@ -2046,7 +2066,7 @@ export type PaintOccluder = { id: string; bvh: MeshBVH; into: THREE.Matrix4; box
  * Hidden, not left out: the bundle's parts are fitted into its box, and all of them count for that.
  */
 function opaqueBody(shape: WorkplaneShape): WorkplaneShape | null {
-  if (shape.hidden || shape.hole || shape.transparent) return null;
+  if (shape.hidden || shape.hole || shape.transparent || isKeepShapeZone(shape)) return null;
   if (shape.groupOperation !== "bundle" || !shape.groupedShapes?.length) return shape;
   const parts = shape.groupedShapes.map(opaqueBody);
   if (parts.every((part) => part === null)) return null;

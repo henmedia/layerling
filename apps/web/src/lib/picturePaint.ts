@@ -18,8 +18,10 @@
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
-import { meshForShape } from "@/lib/editorMeshCore";
+import { closedMeshSolid } from "@/lib/editorBooleans";
+import { meshForShape, type MeshData } from "@/lib/editorMeshCore";
 import { isKeepShapeZone } from "@/lib/keepShapeZone";
+import { noteManifoldFault } from "@/lib/manifoldHandle";
 import { canPaintShape, DEFAULT_PAINT_TOOL, PAINT_MAX_OUTLINE_POINTS, type PaintStroke } from "@/lib/paint";
 import { paintBodyMatrix, paintedBodyMesh, paintLassoStroke, type PaintLassoView } from "@/lib/paintMesh";
 import { fieldRings, shrinkRaster, softened, type RasterPixels } from "@/lib/rasterTrace";
@@ -390,34 +392,58 @@ export function preparePicturePaint(runtime: ManifoldToplevel, image: ReferenceI
 
 type Box = { minX: number; maxX: number; minY: number; maxY: number };
 
-/** A body's mesh as it stands in the world, and its box across the view. */
-type SeenBody = { shape: WorkplaneShape; box: Box; bvh: MeshBVH; geometry: THREE.BufferGeometry };
+/** A body's mesh as it stands in the world, and its box across the view and depth along the view. */
+type SeenBody = { shape: WorkplaneShape; mesh: MeshData; box: Box; minDepth: number; maxDepth: number; bvh: MeshBVH; geometry: THREE.BufferGeometry };
 
-/** Where a mesh lies across the view. */
-function boxAcross(mesh: ReturnType<typeof meshForShape>, view: PreparedPicturePaint["view"]): Box {
+/** What hides part of a target body from the picture: a whole body in front of it, or traced rings where two interlock. */
+type PictureBlocker =
+  | { kind: "mesh"; mesh: MeshData }
+  | { kind: "rings"; rings: Array<Array<[number, number]>> };
+
+/** Per-picture blockers found by picturePaintTargets for each target body id, so covered parts stay unpainted. */
+const pictureBlockers = new WeakMap<PreparedPicturePaint, Map<string, PictureBlocker[]>>();
+
+/** Where a mesh lies across the view and along its line of sight. */
+function extentInView(mesh: MeshData, view: PreparedPicturePaint["view"]): { box: Box; minDepth: number; maxDepth: number } {
   const box: Box = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+  let minDepth = Infinity;
+  let maxDepth = -Infinity;
   const point = new THREE.Vector3();
   mesh.vertices.forEach((vertex) => {
     point.set(...vertex).sub(view.origin);
-    const [x, y] = [point.dot(view.right), point.dot(view.up)];
-    box.minX = Math.min(box.minX, x);
-    box.maxX = Math.max(box.maxX, x);
-    box.minY = Math.min(box.minY, y);
-    box.maxY = Math.max(box.maxY, y);
+    const [x, y, z] = [point.dot(view.right), point.dot(view.up), point.dot(view.forward)];
+    if (x < box.minX) box.minX = x;
+    if (x > box.maxX) box.maxX = x;
+    if (y < box.minY) box.minY = y;
+    if (y > box.maxY) box.maxY = y;
+    if (z < minDepth) minDepth = z;
+    if (z > maxDepth) maxDepth = z;
   });
-  return box;
+  return { box, minDepth, maxDepth };
 }
 
-function seenBody(shape: WorkplaneShape, view: PreparedPicturePaint["view"]): SeenBody | null {
-  const mesh = meshForShape(shape);
+function seenBody(shape: WorkplaneShape, opaque: WorkplaneShape, view: PreparedPicturePaint["view"]): SeenBody | null {
+  const mesh = meshForShape(opaque);
   if (!mesh.faces.length) return null;
-  const box = boxAcross(mesh, view);
+  const { box, minDepth, maxDepth } = extentInView(mesh, view);
   const positions = new Float32Array(mesh.vertices.length * 3);
   mesh.vertices.forEach((vertex, index) => positions.set(vertex, index * 3));
+  const indices = new Uint32Array(mesh.faces.length * 3);
+  for (let face = 0; face < mesh.faces.length; face += 1) {
+    const [a, b, c] = mesh.faces[face];
+    indices[face * 3] = a;
+    indices[face * 3 + 1] = b;
+    indices[face * 3 + 2] = c;
+  }
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  geometry.setIndex(mesh.faces.flat());
-  return { shape, box, bvh: new MeshBVH(geometry), geometry };
+  try {
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+    return { shape, mesh, box, minDepth, maxDepth, bvh: new MeshBVH(geometry), geometry };
+  } catch (error) {
+    geometry.dispose();
+    throw error;
+  }
 }
 
 /** The middles of painted pixels over this box, across the view, evenly taken, at most SIGHT_SAMPLES. */
@@ -438,52 +464,205 @@ function paintedPlaces({ areas, pixel, flip }: PreparedPicturePaint, box: Box): 
   return Array.from({ length: SIGHT_SAMPLES }, (_, index) => places[Math.floor((index * places.length) / SIGHT_SAMPLES)]);
 }
 
-/** What the picture passes through: hidden bodies, holes, keep-size zones and what is no solid. */
+/**
+ * The opaque part of a body that stops the picture (matching paintOccluders): a bundle with its see-through and hole
+ * parts hidden so its solid parts stay in place, or null where nothing stops the picture.
+ */
+function opaquePictureShape(shape: WorkplaneShape): WorkplaneShape | null {
+  if (shape.hidden || shape.hole || shape.transparent || shape.previewOnly || isNonSolidShape(shape) || isKeepShapeZone(shape)) return null;
+  if (shape.groupOperation !== "bundle" || !shape.groupedShapes?.length) return shape;
+  const parts = shape.groupedShapes.map(opaquePictureShape);
+  if (parts.every((part) => part === null)) return null;
+  if (parts.every((part, index) => part === shape.groupedShapes![index])) return shape;
+  return { ...shape, groupedShapes: parts.map((part, index) => part ?? { ...shape.groupedShapes![index], hidden: true }) };
+}
+
+/** What the picture passes through: hidden, see-through, preview, holes, keep-size zones, non-solids and empty bundles. */
 export function picturePassesThrough(shape: WorkplaneShape) {
-  return Boolean(shape.hidden || shape.hole) || isNonSolidShape(shape) || isKeepShapeZone(shape);
+  return opaquePictureShape(shape) === null;
+}
+
+/** Traced 2D rings of the pixels inside `overlap` where `other` stands closer to the picture than `body`. */
+function interlockedCoverRings(picture: PreparedPicturePaint, overlap: Box, body: SeenBody, other: SeenBody, depthOf: (entry: SeenBody, x: number, y: number) => number): Array<Array<[number, number]>> {
+  const { areas, pixel, flip } = picture;
+  const { width, height, labels } = areas;
+  const across = [(overlap.minX * flip) / pixel[0] + width / 2, (overlap.maxX * flip) / pixel[0] + width / 2].sort((a, b) => a - b);
+  const fromX = Math.max(0, Math.floor(across[0]));
+  const toX = Math.min(width - 1, Math.ceil(across[1]));
+  const fromY = Math.max(0, Math.floor(height / 2 - overlap.maxY / pixel[1]));
+  const toY = Math.min(height - 1, Math.ceil(height / 2 - overlap.minY / pixel[1]));
+  const spanX = toX - fromX + 1;
+  const spanY = toY - fromY + 1;
+  if (spanX <= 0 || spanY <= 0) return [];
+  const gridWidth = spanX + 2;
+  const gridHeight = spanY + 2;
+  const field = new Float32Array(gridWidth * gridHeight);
+  let any = false;
+  for (let py = fromY; py <= toY; py += 1) {
+    for (let px = fromX; px <= toX; px += 1) {
+      if (labels[py * width + px] < 0) continue;
+      const vx = (px + 0.5 - width / 2) * pixel[0] * flip;
+      const vy = (height / 2 - py - 0.5) * pixel[1];
+      const depth = depthOf(body, vx, vy);
+      if (depth < Infinity && depthOf(other, vx, vy) < depth - 1e-4) {
+        field[(py - fromY + 1) * gridWidth + (px - fromX + 1)] = 1;
+        any = true;
+      }
+    }
+  }
+  if (!any) return [];
+  return fieldRings(field, gridWidth, gridHeight, 0.5)
+    .map((ring) => plainRing(ring, OUTLINE_TOLERANCE))
+    .filter((ring) => ring.length >= 3)
+    .map((ring) => ring.map(({ x, y }): [number, number] => [(fromX + x - width / 2) * pixel[0] * flip, (height / 2 - (fromY + y)) * pixel[1]]));
 }
 
 /**
  * The bodies the picture reaches first, of those that can be painted, and how many it reaches that cannot be: locked
- * ones, bundles and groups showing their parts' colours. Hidden bodies, holes and keep-size
+ * ones, bundles and groups showing their parts' colours. Hidden, see-through and preview bodies, holes and keep-size
  * zones are passed through.
  */
 export function picturePaintTargets(picture: PreparedPicturePaint, shapes: readonly WorkplaneShape[]): { targets: WorkplaneShape[]; leftOut: WorkplaneShape[] } {
   const { view } = picture;
-  const bodies = shapes
-    .filter((shape) => !picturePassesThrough(shape))
-    .map((shape) => seenBody(shape, view))
-    .filter((body): body is SeenBody => body !== null);
+  const bodies: SeenBody[] = [];
   const targets: WorkplaneShape[] = [];
   const leftOut: WorkplaneShape[] = [];
-  const ray = new THREE.Ray();
-  ray.direction.copy(view.forward);
-  // Far enough in front of everything, whichever side of the picture it stands on.
-  let nearest = 0;
-  const corner = new THREE.Vector3();
-  bodies.forEach(({ geometry }) => {
-    geometry.computeBoundingBox();
-    const { min, max } = geometry.boundingBox!;
-    for (let index = 0; index < 8; index += 1) {
-      corner.set(index & 1 ? max.x : min.x, index & 2 ? max.y : min.y, index & 4 ? max.z : min.z).sub(view.origin);
-      nearest = Math.min(nearest, corner.dot(view.forward));
+  const blockersByTarget = new Map<string, PictureBlocker[]>();
+  try {
+    for (const shape of shapes) {
+      const opaque = opaquePictureShape(shape);
+      if (!opaque) continue;
+      const body = seenBody(shape, opaque, view);
+      if (body) bodies.push(body);
     }
-  });
-  const depthOf = (body: SeenBody, x: number, y: number) => {
-    if (x < body.box.minX || x > body.box.maxX || y < body.box.minY || y > body.box.maxY) return Infinity;
-    ray.origin.copy(view.origin).addScaledVector(view.right, x).addScaledVector(view.up, y).addScaledVector(view.forward, nearest - 1);
-    return body.bvh.raycastFirst(ray, THREE.DoubleSide)?.distance ?? Infinity;
-  };
-  for (const body of bodies) {
-    const others = bodies.filter((other) => other !== body && other.box.minX < body.box.maxX && other.box.maxX > body.box.minX && other.box.minY < body.box.maxY && other.box.maxY > body.box.minY);
-    const reached = paintedPlaces(picture, body.box).some(([x, y]) => {
-      const depth = depthOf(body, x, y);
-      return depth < Infinity && others.every((other) => depthOf(other, x, y) >= depth - 1e-4);
-    });
-    if (reached) (canPaintShape(body.shape) && !body.shape.locked ? targets : leftOut).push(body.shape);
+    const ray = new THREE.Ray();
+    ray.direction.copy(view.forward);
+    // Far enough in front of everything, whichever side of the picture it stands on.
+    let nearest = 0;
+    for (const { minDepth } of bodies) nearest = Math.min(nearest, minDepth);
+    const depthOf = (body: SeenBody, x: number, y: number) => {
+      if (x < body.box.minX || x > body.box.maxX || y < body.box.minY || y > body.box.maxY) return Infinity;
+      ray.origin.copy(view.origin).addScaledVector(view.right, x).addScaledVector(view.up, y).addScaledVector(view.forward, nearest - 1);
+      return body.bvh.raycastFirst(ray, THREE.DoubleSide)?.distance ?? Infinity;
+    };
+    for (const body of bodies) {
+      const others = bodies.filter((other) => other !== body
+        && other.minDepth < body.maxDepth - 1e-4
+        && other.box.minX < body.box.maxX && other.box.maxX > body.box.minX
+        && other.box.minY < body.box.maxY && other.box.maxY > body.box.minY);
+      const reached = paintedPlaces(picture, body.box).some(([x, y]) => {
+        const depth = depthOf(body, x, y);
+        return depth < Infinity && others.every((other) => depthOf(other, x, y) >= depth - 1e-4);
+      });
+      if (!reached) continue;
+      if (!canPaintShape(body.shape) || body.shape.locked) {
+        leftOut.push(body.shape);
+        continue;
+      }
+      targets.push(body.shape);
+      if (!others.length) continue;
+      const blockers: PictureBlocker[] = [];
+      for (const other of others) {
+        if (other.maxDepth <= body.minDepth + 1e-4) {
+          blockers.push({ kind: "mesh", mesh: other.mesh });
+          continue;
+        }
+        const overlap: Box = {
+          minX: Math.max(body.box.minX, other.box.minX),
+          maxX: Math.min(body.box.maxX, other.box.maxX),
+          minY: Math.max(body.box.minY, other.box.minY),
+          maxY: Math.min(body.box.maxY, other.box.maxY),
+        };
+        let blocksAny = false;
+        let behindAny = false;
+        for (const [x, y] of paintedPlaces(picture, overlap)) {
+          const depth = depthOf(body, x, y);
+          const otherDepth = depthOf(other, x, y);
+          if (depth < Infinity && otherDepth < depth - 1e-4) blocksAny = true;
+          else if (otherDepth < Infinity && depth < otherDepth - 1e-4) behindAny = true;
+          if (blocksAny && behindAny) break;
+        }
+        if (!blocksAny) continue;
+        if (!behindAny) {
+          blockers.push({ kind: "mesh", mesh: other.mesh });
+        } else {
+          const rings = interlockedCoverRings(picture, overlap, body, other, depthOf);
+          if (rings.length) blockers.push({ kind: "rings", rings });
+        }
+      }
+      if (blockers.length) blockersByTarget.set(body.shape.id, blockers);
+    }
+  } finally {
+    bodies.forEach(({ geometry }) => geometry.dispose());
   }
-  bodies.forEach(({ geometry }) => geometry.dispose());
+  pictureBlockers.set(picture, blockersByTarget);
   return { targets, leftOut };
+}
+
+/** A 3D mesh's 2D shadow in the picture's view coordinates (right, up). Caller deletes the returned CrossSection. */
+function projectedMeshCover(runtime: ManifoldToplevel, mesh: MeshData, view: PreparedPicturePaint["view"]): CrossSection | null {
+  const point = new THREE.Vector3();
+  const vertices: Array<[number, number, number]> = mesh.vertices.map((vertex) => {
+    point.set(...vertex).sub(view.origin);
+    // (right, up, -forward) is right-handed, so outward winding is kept for Manifold.project().
+    return [point.dot(view.right), point.dot(view.up), -point.dot(view.forward)];
+  });
+  let solid: ReturnType<typeof closedMeshSolid> | null = null;
+  try {
+    solid = closedMeshSolid(runtime, { name: mesh.name, vertices, faces: mesh.faces });
+    if (solid.status() === "NoError" && solid.numTri() > 0) return solid.project();
+  } catch (error) {
+    noteManifoldFault(error);
+  } finally {
+    try {
+      solid?.delete();
+    } catch {
+      // Already freed.
+    }
+  }
+  // Fallback for open meshes: union of projected non-degenerate triangles.
+  const parts: CrossSection[] = [];
+  try {
+    for (const [a, b, c] of mesh.faces) {
+      const [ax, ay] = vertices[a];
+      const [bx, by] = vertices[b];
+      const [cx, cy] = vertices[c];
+      const area2 = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
+      if (Math.abs(area2) <= 1e-8) continue;
+      const tri: Array<[number, number]> = area2 > 0 ? [[ax, ay], [bx, by], [cx, cy]] : [[ax, ay], [cx, cy], [bx, by]];
+      parts.push(new runtime.CrossSection([tri], "NonZero"));
+    }
+    if (!parts.length) return null;
+    return parts.length === 1 ? parts.pop()! : runtime.CrossSection.union(parts);
+  } finally {
+    parts.forEach((part) => part.delete());
+  }
+}
+
+/** A hair wider than an occluder's shadow (mm) so flush edges do not sit coplanar with the target's sides in Manifold.split. */
+const COVER_LEEWAY = 2e-3;
+
+/** Combined 2D cover standing in front of `shape` from `picture.view`, or null when nothing covers it. */
+function coverInFrontOf(runtime: ManifoldToplevel, picture: PreparedPicturePaint, shape: WorkplaneShape): CrossSection | null {
+  const blockers = pictureBlockers.get(picture)?.get(shape.id);
+  if (!blockers?.length) return null;
+  const pieces: CrossSection[] = [];
+  let combined: CrossSection | null = null;
+  try {
+    for (const blocker of blockers) {
+      const piece = blocker.kind === "mesh"
+        ? projectedMeshCover(runtime, blocker.mesh, picture.view)
+        : new runtime.CrossSection(blocker.rings, "EvenOdd");
+      if (piece && !piece.isEmpty()) pieces.push(piece);
+      else piece?.delete();
+    }
+    if (!pieces.length) return null;
+    combined = pieces.length === 1 ? pieces.pop()! : runtime.CrossSection.union(pieces);
+    return combined.offset(COVER_LEEWAY, "Miter");
+  } finally {
+    combined?.delete();
+    pieces.forEach((piece) => piece.delete());
+  }
 }
 
 function ringArea(ring: ReadonlyArray<readonly [number, number]>) {
@@ -542,12 +721,24 @@ function outlinesIn(runtime: ManifoldToplevel, section: CrossSection, box: Box, 
 function picturePaintStrokes(runtime: ManifoldToplevel, picture: PreparedPicturePaint, shape: WorkplaneShape): PaintStroke[] {
   const mesh = meshForShape(shape);
   if (!mesh.faces.length) return [];
-  const across = boxAcross(mesh, picture.view);
+  const { box: across } = extentInView(mesh, picture.view);
   // A little past the body, so its own edge is not cut a second time by the frame.
   const box: Box = { minX: across.minX - 0.5, maxX: across.maxX + 0.5, minY: across.minY - 0.5, maxY: across.maxY + 0.5 };
-  return picture.colors.flatMap(({ color, section }) => outlinesIn(runtime, section, box)
-    .map((outline) => paintLassoStroke(shape, picture.view, outline, { ...DEFAULT_PAINT_TOOL, mode: "lasso", color }))
-    .filter((stroke): stroke is PaintStroke => stroke !== null));
+  const cover = coverInFrontOf(runtime, picture, shape);
+  try {
+    return picture.colors.flatMap(({ color, section }) => {
+      const visible = cover ? section.subtract(cover) : section;
+      try {
+        return outlinesIn(runtime, visible, box)
+          .map((outline) => paintLassoStroke(shape, picture.view, outline, { ...DEFAULT_PAINT_TOOL, mode: "lasso", color }))
+          .filter((stroke): stroke is PaintStroke => stroke !== null);
+      } finally {
+        if (visible !== section) visible.delete();
+      }
+    });
+  } finally {
+    cover?.delete();
+  }
 }
 
 /**
