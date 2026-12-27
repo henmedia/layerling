@@ -8327,7 +8327,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.faceToolFailed": "Orodje za ploskev ni moglo zgraditi tega telesa: {message}",
   "paint.title": "Barvanje",
   "paint.subtitle": "Deli telesa v lastnih barvah, za tisk v več barvah",
-  "paint.severalHint": "Laso, čopič in pas pobarvajo vsa telesa hkrati, polnilo in krog pa telo, ki ga kliknete. Laso izpusti, kar zakrivajo druga telesa.",
+  "paint.severalHint": "Laso, čopič in pas pobarvajo vsa telesa hkrati, polnilo in krog pa telo, ki ga klikneš. Laso izpusti, kar zakrivajo druga telesa.",
   "paint.close": "Zapri barvanje",
   "paint.mode": "Barvaj z",
   "paint.mode.fill": "Polnilo",

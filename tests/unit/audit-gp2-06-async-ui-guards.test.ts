@@ -101,6 +101,6 @@ describe("audit gp2-06: async races, hydration, sketch draft isolation, and UI/k
     const toolbarBlock = sliceBetween("<SecondaryToolbar", "onSplit={toggleSplitMode}");
     expect(toolbarBlock).toContain("!sketchActive && !edgeModifier");
     expect(toolbarBlock).toContain("selectedShapes[0].groupOperation !== \"bundle\"");
-    expect(toolbarBlock).toContain("canPaint={!selectionLocked && selectedShapes.length === 1 && !selectedShapes[0].hidden && canPaintShape(selectedShapes[0])}");
+    expect(toolbarBlock).toContain("canPaint={paintableBodies(selectedShapes).length > 0}");
   });
 });

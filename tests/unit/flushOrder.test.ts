@@ -126,6 +126,23 @@ describe("a press where faces lie flush", () => {
     expect(pickPaintFace(state, "small", 200, 203)?.shapeId).toBe("small");
   });
 
+  it("paints after a reference image that stands in front, locked or not, and after no other body (Discussion #3096)", () => {
+    const behind = box("behind", 10);
+    const front = (extra: Partial<WorkplaneShape>) => {
+      const shapes = [behind, box("front", 20, extra)];
+      const state = scene(shapes);
+      state.shapeLayer.children[0]!.position.y = -20;
+      state.shapeLayer.children[0]!.updateMatrixWorld(true);
+      state.shapeRecords = new Map(shapes.map((shape) => [shape.id, { shape }])) as unknown as ThreeState["shapeRecords"];
+      return state;
+    };
+    const imagePlate = { dataUrl: "data:," } as unknown as WorkplaneShape["imagePlate"];
+    expect(pickPaintFace(front({ imagePlate }), ["behind"], 200, 203)?.shapeId).toBe("behind");
+    expect(pickPaintFace(front({ imagePlate, locked: true }), ["behind"], 200, 203)?.shapeId).toBe("behind");
+    expect(pickPaintFace(front({}), ["behind"], 200, 203)).toBeNull();
+    expect(pickPaintFace(front({}), ["behind", "front"], 200, 203)?.shapeId).toBe("front");
+  });
+
   it("orders a ruler in front of a solid it lies flush in, and finds a tapered top reaching into a neighbour", () => {
     const ruler = box("ruler", 40, { kind: "ruler", height: 3 } as Partial<WorkplaneShape>);
     const solid = box("solid", 3);

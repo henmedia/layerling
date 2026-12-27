@@ -302,7 +302,7 @@ Za tisk v več barvah {{ui:paint.title}} pobarva dele telesa kar v načrtu: plos
 
 ![Kvader, pobarvan s tremi od orodij: zgoraj zapolnjen z rumeno, spredaj bel krog in ob strani zelena zvezda, obkrožena z lasom; ob njem okno Barvanje.](shot:paint)
 
-Hkrati lahko pobarvate več teles, na primer zid iz kock: izberite vsa in odprite {{ui:paint.title}}. {{ui:paint.mode.lasso}}, {{ui:paint.mode.magnet}}, {{ui:paint.mode.brush}} in {{ui:paint.mode.height}} nato pobarvajo vsako izbrano telo, ki ga dosežejo, {{ui:paint.mode.fill}} in {{ui:paint.mode.circle}} pa tisto, ki ga kliknete. Vsako telo ostane samostojno, ena poteza čez vsa pa je en sam korak za Razveljavi. Laso, narisan čez več teles, izpusti, kar zakriva drugo telo: telesa zadaj in ploskve, s katerimi se dve kocki dotikata.
+Hkrati lahko pobarvaš več teles, na primer zid iz kock: izberi vsa in odpri {{ui:paint.title}}. {{ui:paint.mode.lasso}}, {{ui:paint.mode.magnet}}, {{ui:paint.mode.brush}} in {{ui:paint.mode.height}} nato pobarvajo vsako izbrano telo, ki ga dosežejo, {{ui:paint.mode.fill}} in {{ui:paint.mode.circle}} pa tisto, ki ga klikneš. Vsako telo ostane samostojno, ena poteza čez vsa pa je en sam korak za Razveljavi. Laso, narisan čez več teles, izpusti, kar zakriva drugo telo: telesa zadaj in ploskve, s katerimi se dve kocki dotikata.
 
 {{ui:paint.eraser}} z istimi orodji barvo spet odstrani, {{ui:paint.clear}} vso naenkrat. Vsaka poteza je svoj korak, zato [[Ctrl]]+[[Z]] vzame zadnjo nazaj. Med potezami desni gumb miške kot vedno vrti pogled; {{ui:paint.done}} ali [[Esc]] zapre okno. {{ui:paint.gaps}} pospravi: ploskve ene barve, manjše od {{ui:paint.gapArea}}, dobijo barvo okolice, zato zablodeli madeži izginejo in tiskalnik redkeje menja barvo.
 

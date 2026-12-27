@@ -34809,7 +34809,7 @@ export function LayerlingEditor({
       ) : null}
       {paintTool && paintedBodies.length ? (
         <PaintPanel
-          targetName={paintedBodies.length > 1 ? t("historyView.objectsMany", { count: paintedBodies.length }) : displayShapeName(paintedBodies[0])}
+          targetName={paintedBodies.length > 1 ? tPlural(paintedBodies.length, "historyView.objectsOne", "historyView.objectsMany") : displayShapeName(paintedBodies[0])}
           bodies={paintedBodies.length}
           settings={paintTool.settings}
           colors={paintPalette}
