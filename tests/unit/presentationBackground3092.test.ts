@@ -15,6 +15,7 @@ import {
   setPresentationBackground,
   subscribeToPresentationBackground,
 } from "@/lib/presentationBackground";
+import type { TurnSaving } from "@/lib/useTurnRecording";
 import { parseSettingsFile, settingsFileText } from "@/lib/settingsFile";
 
 /* Discussion #3092: a background of its own for the presentation, which the editor does not take over. */
@@ -57,6 +58,12 @@ describe("the presentation's background", () => {
     window.localStorage.setItem(PRESENTATION_BACKGROUND_STORAGE_KEY, "#3a3f44");
     window.dispatchEvent(new StorageEvent("storage", { key: PRESENTATION_BACKGROUND_STORAGE_KEY, newValue: "#3a3f44" }));
     expect(getPresentationBackground()).toBe("#3a3f44");
+    expect(told).toHaveBeenCalledTimes(1);
+    // Also with no presentation on, when nobody listens.
+    cleanups.pop()!();
+    window.localStorage.setItem(PRESENTATION_BACKGROUND_STORAGE_KEY, "#ffffff");
+    window.dispatchEvent(new StorageEvent("storage", { key: PRESENTATION_BACKGROUND_STORAGE_KEY, newValue: "#ffffff" }));
+    expect(getPresentationBackground()).toBe("#ffffff");
     expect(told).toHaveBeenCalledTimes(1);
   });
 
@@ -144,7 +151,9 @@ describe("the button \"Background\"", () => {
     const root = createRoot(host);
     function Bar() {
       const [open, setOpen] = useState(false);
-      return createElement(ViewModeExit, { mode: "presentation", onLeave: () => {}, turntable: false, onTurntable: sketch ? undefined : () => {}, backgroundOpen: open, onBackgroundOpenChange: setOpen });
+      const [menuOpen, setMenuOpen] = useState(false);
+      const saving = { state: { phase: "idle" }, menuOpen, setMenuOpen, videoKind: "mp4", save: async () => {}, cancel: () => {}, escape: () => false } as unknown as TurnSaving;
+      return createElement(ViewModeExit, { mode: "presentation", onLeave: () => {}, turntable: false, onTurntable: sketch ? undefined : () => {}, saving, backgroundOpen: open, onBackgroundOpenChange: setOpen });
     }
     act(() => root.render(createElement(Bar)));
     cleanups.push(() => { act(() => root.unmount()); host.remove(); });
@@ -194,6 +203,9 @@ describe("the button \"Background\"", () => {
     expect(host.querySelector(".view-mode-exit")!.className).not.toContain("resting");
     expect(press(dialog()!.querySelector("button")!, "ArrowLeft").defaultPrevented).toBe(true);
     expect(press(dialog()!.querySelector("input")!, "ArrowLeft").defaultPrevented).toBe(false);
+    const back = new KeyboardEvent("keydown", { key: "ArrowLeft", altKey: true, bubbles: true, cancelable: true });
+    act(() => { dialog()!.querySelector("input")!.dispatchEvent(back); });
+    expect(back.defaultPrevented).toBe(true);
     press(dialog()!.querySelector("input")!, "Escape");
     expect(dialog()).toBeNull();
     expect(document.activeElement).toBe(button());
@@ -201,6 +213,17 @@ describe("the button \"Background\"", () => {
     act(() => button().click());
     act(() => { document.body.dispatchEvent(new Event("pointerdown", { bubbles: true })); });
     expect(dialog()).toBeNull();
+  });
+
+  it("never stands open together with Save, by the keys either", () => {
+    const { host, button, dialog } = show();
+    const save = () => host.querySelector<HTMLButtonElement>(".view-mode-save > button")!;
+    const menu = () => host.querySelector("[role=menu]");
+    act(() => button().click());
+    act(() => save().click());
+    expect([Boolean(dialog()), Boolean(menu())]).toEqual([false, true]);
+    act(() => button().click());
+    expect([Boolean(dialog()), Boolean(menu())]).toEqual([true, false]);
   });
 
   it("stays away in a sketch, which lies on a sheet with a colour of its own", () => {

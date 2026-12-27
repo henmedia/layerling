@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, Film, ImagePlay, Minimize2, RefreshCw, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { PresentationBackground } from "@/components/workplane/PresentationBackground";
@@ -78,6 +78,11 @@ export function ViewModeExit({ mode, onLeave, turntable, onTurntable, saving, ba
   const running = state.phase === "running";
   // What went wrong stands under the button until it goes by itself.
   const save = (format: TurnFormat) => void saving?.save(format).catch(() => undefined);
+  // One window at a time: by the keys there is no press beside the open one that would close it.
+  const openBackground = useCallback((open: boolean) => {
+    if (open) setMenuOpen?.(false);
+    onBackgroundOpenChange?.(open);
+  }, [onBackgroundOpenChange, setMenuOpen]);
   const awake = Boolean(canSave && (menuOpen || state.phase !== "idle")) || backgroundOpen;
   const keys = comboLabel(mode === "presentation" ? PRESENTATION_SHORTCUT : PREVIEW_SHORTCUT);
   const label = mode === "presentation" ? t("viewMode.leavePresentation") : t("viewMode.leavePreview");
@@ -95,7 +100,7 @@ export function ViewModeExit({ mode, onLeave, turntable, onTurntable, saving, ba
           <span>{t("viewMode.turntable")}</span>
         </button>
       ) : null}
-      {mode === "presentation" && onTurntable && onBackgroundOpenChange ? <PresentationBackground open={backgroundOpen} onOpenChange={onBackgroundOpenChange} /> : null}
+      {mode === "presentation" && onTurntable && onBackgroundOpenChange ? <PresentationBackground open={backgroundOpen} onOpenChange={openBackground} /> : null}
       {canSave ? (
         <div className="view-mode-save" ref={menuRef}>
           {running ? (
@@ -104,7 +109,10 @@ export function ViewModeExit({ mode, onLeave, turntable, onTurntable, saving, ba
               <TurnPercent />
             </button>
           ) : (
-            <button type="button" aria-haspopup="menu" aria-expanded={menuOpen} title={t("viewMode.saveHint")} onClick={() => saving.setMenuOpen(!menuOpen)}>
+            <button type="button" aria-haspopup="menu" aria-expanded={menuOpen} title={t("viewMode.saveHint")} onClick={() => {
+              onBackgroundOpenChange?.(false);
+              saving.setMenuOpen(!menuOpen);
+            }}>
               <Download size={16} strokeWidth={2.2} aria-hidden="true" />
               <span>{t("viewMode.save")}</span>
             </button>

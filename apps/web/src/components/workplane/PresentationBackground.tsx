@@ -64,7 +64,7 @@ export function PresentationBackground({ open, onOpenChange }: { open: boolean; 
             } else if (event.key.startsWith("Arrow")) {
               // The arrow keys move the colour here, not the view, and Alt+left leaves no page.
               event.stopPropagation();
-              if (!field) event.preventDefault();
+              if (!field || event.altKey) event.preventDefault();
             }
           }}
         >

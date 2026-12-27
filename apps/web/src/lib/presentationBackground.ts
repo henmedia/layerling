@@ -29,6 +29,15 @@ function readStored(): string {
 const listeners = new Set<() => void>();
 let current: string | null = null;
 
+// Another tab's choice counts here too, also while no presentation is on and nobody listens.
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (event) => {
+    if (event.key !== PRESENTATION_BACKGROUND_STORAGE_KEY && event.key !== null) return;
+    current = readStored();
+    listeners.forEach((listener) => listener());
+  });
+}
+
 /** The chosen colour, or "" while the presentation takes the editor's. */
 export function getPresentationBackground(): string {
   if (typeof window === "undefined") return "";
@@ -52,14 +61,7 @@ export function setPresentationBackground(value: string) {
 
 export function subscribeToPresentationBackground(listener: () => void) {
   listeners.add(listener);
-  const onStorage = (event: StorageEvent) => {
-    if (event.key !== PRESENTATION_BACKGROUND_STORAGE_KEY && event.key !== null) return;
-    current = readStored();
-    listener();
-  };
-  if (typeof window !== "undefined") window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
-    if (typeof window !== "undefined") window.removeEventListener("storage", onStorage);
   };
 }
