@@ -724,33 +724,84 @@ export function preserveOpenPathDirections(before: SketchProfile, after: SketchP
       continue;
     }
 
-    // 3. All remaining segments in this path are curves: turn the anchor curve only if its endpoints are unlocked and neither source nor target handle slots are used by another curve.
+    // 3. All remaining segments in this path are curves: turn the anchor curve if its endpoints are unlocked and neither
+    // source nor target handle slots are used by another curve; otherwise, if the whole open curve chain is unlocked
+    // with no outside curves attached, reverse every curve in the chain together (swapping handleIn/handleOut on each
+    // point) so every cubic keeps its exact geometry while preserving the path's original direction.
     const currentSegs = nextSegments ?? after.segments;
     const currentPoints = nextPoints ?? after.points;
     const startPt = currentPoints.find((point) => point.id === seg.startId);
     const endPt = currentPoints.find((point) => point.id === seg.endId);
-    if (!startPt || !endPt || startPt.id === endPt.id || startPt.locked || endPt.locked) continue;
     const slotUsed = (pointId: string, slot: "handleOut" | "handleIn") => currentSegs.some((entry) =>
       entry.id !== seg.id && (entry.kind ?? "line") !== "line" && (slot === "handleOut" ? entry.startId === pointId : entry.endId === pointId));
-    if (
-      slotUsed(startPt.id, "handleIn") ||
-      slotUsed(endPt.id, "handleOut") ||
-      slotUsed(startPt.id, "handleOut") ||
-      slotUsed(endPt.id, "handleIn")
-    ) continue;
+    const canFlipSingle = Boolean(
+      startPt && endPt && startPt.id !== endPt.id && !startPt.locked && !endPt.locked
+      && !slotUsed(startPt.id, "handleIn")
+      && !slotUsed(endPt.id, "handleOut")
+      && !slotUsed(startPt.id, "handleOut")
+      && !slotUsed(endPt.id, "handleIn"),
+    );
+    if (canFlipSingle) {
+      const segs = ensureSegments();
+      const pts = ensurePoints();
+      const sPt = pts.find((point) => point.id === seg.startId)!;
+      const ePt = pts.find((point) => point.id === seg.endId)!;
+      const oldStartOut = sPt.handleOut;
+      const oldEndIn = ePt.handleIn;
+      delete sPt.handleOut;
+      if (oldStartOut) sPt.handleIn = oldStartOut;
+      else delete sPt.handleIn;
+      delete ePt.handleIn;
+      if (oldEndIn) ePt.handleOut = oldEndIn;
+      else delete ePt.handleOut;
+      segs[anchorIdx] = { ...segs[anchorIdx], startId: seg.endId, endId: seg.startId };
+      continue;
+    }
+
+    const chainIds = new Set(path.steps.map((step) => step.segment.id));
+    const chainPointIds = new Set(path.points.map((point) => point.id));
+    const usedStarts = new Set<string>();
+    const usedEnds = new Set<string>();
+    let canReverseChain = path.steps.length > 1;
+    for (const step of path.steps) {
+      if (!canReverseChain) break;
+      const idx = afterOrder.get(step.segment.id);
+      const entry = idx !== undefined ? currentSegs[idx] : undefined;
+      if (!entry || (entry.kind ?? "line") === "line" || entry.startId === entry.endId || usedStarts.has(entry.startId) || usedEnds.has(entry.endId)) {
+        canReverseChain = false;
+        break;
+      }
+      usedStarts.add(entry.startId);
+      usedEnds.add(entry.endId);
+    }
+    if (canReverseChain) {
+      for (const id of chainPointIds) {
+        const pt = currentPoints.find((point) => point.id === id);
+        if (!pt || pt.locked) {
+          canReverseChain = false;
+          break;
+        }
+      }
+    }
+    if (canReverseChain && currentSegs.some((entry) => !chainIds.has(entry.id) && (entry.kind ?? "line") !== "line" && (chainPointIds.has(entry.startId) || chainPointIds.has(entry.endId)))) {
+      canReverseChain = false;
+    }
+    if (!canReverseChain) continue;
     const segs = ensureSegments();
     const pts = ensurePoints();
-    const sPt = pts.find((point) => point.id === seg.startId)!;
-    const ePt = pts.find((point) => point.id === seg.endId)!;
-    const oldStartOut = sPt.handleOut;
-    const oldEndIn = ePt.handleIn;
-    delete sPt.handleOut;
-    if (oldStartOut) sPt.handleIn = oldStartOut;
-    else delete sPt.handleIn;
-    delete ePt.handleIn;
-    if (oldEndIn) ePt.handleOut = oldEndIn;
-    else delete ePt.handleOut;
-    segs[anchorIdx] = { ...segs[anchorIdx], startId: seg.endId, endId: seg.startId };
+    for (const pt of pts) {
+      if (!chainPointIds.has(pt.id)) continue;
+      const oldIn = pt.handleIn;
+      const oldOut = pt.handleOut;
+      if (oldOut) pt.handleIn = oldOut;
+      else delete pt.handleIn;
+      if (oldIn) pt.handleOut = oldIn;
+      else delete pt.handleOut;
+    }
+    for (const step of path.steps) {
+      const idx = afterOrder.get(step.segment.id)!;
+      segs[idx] = { ...segs[idx], startId: segs[idx].endId, endId: segs[idx].startId };
+    }
   }
 
   if (!nextSegments && !nextPoints) return after;
