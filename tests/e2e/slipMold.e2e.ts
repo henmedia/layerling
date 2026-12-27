@@ -105,10 +105,10 @@ describe("slip cast mold", () => {
     expect(overlap).toBeLessThan(0.01);
     console.log("SLIP", JSON.stringify({ optimal: result.slip!.optimal, foot: result.slip!.foot, pieces: result.slip!.pieces.map((p) => [p.name, p.number, Math.round(p.stuckMm2), +p.dryKg.toFixed(2)]) }));
   });
-  it("flags a base seam through the foot and pieces that lock", async () => {
+  it("makes the foot's hollow with the base, its seam below the hollow's top too, and flags pieces that lock", async () => {
     const low = await run({ slipSides: 3, slipBase: true, slipBaseSeam: 2, slipMake: "plaster" });
-    expect(low.slip!.flags.map((flag) => flag.kind)).toContain("seamInFoot");
-    expect(low.slip!.ok).toBe(false);
+    expect(low.slip!.flags).toEqual([]);
+    expect(low.slip!.ok).toBe(true);
     const drop = await run({ slipSides: 1, slipBase: false, slipMake: "plaster" });
     expect(drop.slip!.ok).toBe(false);
     expect(drop.warnings).toContain("undercut");
