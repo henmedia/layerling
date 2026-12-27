@@ -132,11 +132,11 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Design deleted in another tab:** When the design you have open is deleted in another tab, the start page now says why the editor closed. Before, it closed without a word.
 
-- **Text: dragging it smaller:** The size now depends only on where the pointer is. Before, a text dragged smaller got a tight or a loose frame by chance, stayed small when it was dragged back to where it began, and its opposite corner moved.
+- **Text: dragging it smaller:** The size now depends only on where the pointer is. Before, a text dragged smaller got a tight or a loose frame by chance, stayed small when it was dragged back to where it began, and its opposite corner moved. The corner also stays in place on walls and slopes and when you drag past the other side, and an upright text stays on the plate.
 
 - **Undo after a size drag back to the start:** Dragging a size handle and returning to where it began no longer leaves an empty undo step on a slope.
 
-- **CAD kernel occt-wasm 5.29.0 (from 5.28.0):** Bodies, edge numbers and STEP files stay as they were.
+- **CAD kernel occt-wasm 5.29.0 (from 5.28.0):** Bodies, edge numbers and STEP files stay as they were. All the licence texts its source note names now lie beside it.
 
 ## 1.215.0
 

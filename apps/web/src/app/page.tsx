@@ -3086,6 +3086,10 @@ export default function Home() {
         && !unsavedProjectsRef.current.has(project.id) && !legacyShapesPendingRef.current[project.id]).map((project) => project.id);
       stored.forEach((projectId) => seenStoredDesigns.add(projectId));
       if (!gone.length) return;
+      // The one on screen: its editor closes with this list, as for a marked deletion below.
+      const onScreen = viewRef.current === "editor" && gone.find((id) => id === activeProjectIdRef.current && !deletedProjectIdsRef.current.has(id));
+      const openGone = onScreen ? projectsRef.current.find((project) => project.id === onScreen) : undefined;
+      if (openGone) setDashboardNotice(t("notice.deletedInOtherTab", { name: openGone.name }), true);
       gone.forEach((projectId) => seenStoredDesigns.delete(projectId));
       forgetUnsavedDesigns(gone);
       updateProjectsNow((list) => list.filter((project) => !gone.includes(project.id)));
@@ -3128,7 +3132,7 @@ export default function Home() {
       const deletedElsewhere = [...new Set([...projectsRef.current.map((project) => project.id), ...unsavedProjectsRef.current.keys()])].filter((id) => deleted(id));
       if (deletedElsewhere.length) {
         // The one on screen: its editor closes with this list, and what was drawn last goes with it. That is said.
-        const onScreen = viewRef.current === "editor" && deletedElsewhere.find((id) => id === activeProjectIdRef.current);
+        const onScreen = viewRef.current === "editor" && deletedElsewhere.find((id) => id === activeProjectIdRef.current && !deletedProjectIdsRef.current.has(id));
         const gone = onScreen && projectsRef.current.find((project) => project.id === onScreen);
         if (gone) setDashboardNotice(t("notice.deletedInOtherTab", { name: gone.name }), true);
         deletedElsewhere.forEach((id) => {
@@ -5643,9 +5647,9 @@ export default function Home() {
       return;
     }
     const shapesText = restoredShapesNotice(shapes);
-    const shapesNote = (shapesText ? ` ${shapesText}` : "") + settingsNote;
+    const shapesNote = [shapesText, settingsNote.trim()].filter(Boolean).reduce(appendNoticeSentence, "");
     if (entries.length === 0 && shapesNote) {
-      setDashboardNotice(shapesNote.trim());
+      setDashboardNotice(shapesNote);
       return;
     }
     if (entries.length === 0) {
@@ -6152,29 +6156,28 @@ export default function Home() {
     if (restoredCount === 0 && failed === 0 && notKept === 0 && alreadyThere + onServer > 0) {
       const base = alreadyThere === 0
         ? t("notice.backupAllOnServer", { count: onServer, name: file.name })
-        : withVersions(t("notice.backupAllThere", { count: alreadyThere + onServer, name: file.name }) + onServerNote);
-      setDashboardNotice(appendNoticeSentence(base + shapesNote, serverNote), Boolean(serverNote));
+        : withVersions(appendNoticeSentence(t("notice.backupAllThere", { count: alreadyThere + onServer, name: file.name }), onServerNote.trim()));
+      setDashboardNotice([base, shapesNote, serverNote].filter(Boolean).reduce(appendNoticeSentence, ""), Boolean(serverNote));
       return;
     }
     const skippedNote = [
-      alreadyThere > 0 && restoredCount > 0 ? t("notice.backupAlreadyThere", { count: alreadyThere }) : "",
+      alreadyThere > 0 ? t("notice.backupAlreadyThere", { count: alreadyThere }) : "",
       onServer > 0 ? t("notice.backupOnServerToo", { count: onServer }) : "",
     ].filter(Boolean).reduce(appendNoticeSentence, "");
     const restoredText = appendNoticeSentence(failed
       ? tPlural(restoredCount, "notice.backupRestoredPartly", "notice.backupRestoredPartly", { failed, name: file.name })
       : tPlural(restoredCount, "notice.backupRestored", "notice.backupRestored", { name: file.name }), skippedNote);
-    // The names end the sentence: a note after them needs a full stop between.
-    const emptyNote = emptyInBackup.length
-      ? ` ${t("notice.backupEmptyInBackup", { count: emptyInBackup.length, names: emptyInBackup.join("; ") })}${shapesNote || serverNote ? "." : ""}`
+    const emptyText = emptyInBackup.length
+      ? t("notice.backupEmptyInBackup", { count: emptyInBackup.length, names: emptyInBackup.join("; ") })
       : "";
-    const restoredWithVersions = withVersions(restoredText + (newerNote && !/[.!?。]$/.test(restoredText) ? "." : "") + newerNote);
+    const restoredWithVersions = withVersions(appendNoticeSentence(restoredText, newerNote.trim()));
     const trimmedNote = restoredHistoryTrimmed
       .map((trimmed) => `${trimmed.name}: ${historyTrimmedText(trimmed)}`)
       .reduce((acc, part) => appendNoticeSentence(acc, part), "");
-    setDashboardNotice(appendNoticeSentence(
-      restoredWithVersions + ((emptyNote || shapesNote || serverNote) && !/[.!?。]$/.test(restoredWithVersions) ? "." : "") + emptyNote + shapesNote + (serverNote ? ` ${serverNote}` : ""),
-      trimmedNote,
-    ), failed > 0 || notKept > 0 || emptyInBackup.length > 0 || restoredHistoryTrimmed.length > 0 || Boolean(serverNote));
+    setDashboardNotice(
+      [restoredWithVersions, emptyText, shapesNote, serverNote, trimmedNote].filter(Boolean).reduce(appendNoticeSentence, ""),
+      failed > 0 || notKept > 0 || emptyInBackup.length > 0 || restoredHistoryTrimmed.length > 0 || Boolean(serverNote),
+    );
     } finally {
       fontsRead?.();
       restoreBusyRef.current = false;

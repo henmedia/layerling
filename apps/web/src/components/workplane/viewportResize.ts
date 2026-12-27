@@ -278,23 +278,65 @@ export function heightDragHasNewHeight(transform: Pick<TransformDragState, "last
   return true;
 }
 
+type TextDragAnchor = Pick<TransformDragState, "selectionFrame" | "handleKey" | "scaleSigns" | "scaleAnchorPoint">;
+
 /**
  * A straight text made smaller takes its box along (`textShrinkPatch`), and in a drag that is asked against the text the
  * drag began with. Against the text of the move before, the same place of the pointer gave a box round the letters or a
  * loose one, by the way it had come there. A text dragged by itself keeps the side that stands still in the drag.
  */
-function textShrunkInDrag(start: WorkplaneShape, patch: Partial<WorkplaneShape>, alone: boolean): Partial<WorkplaneShape> {
+function textShrunkInDrag(
+  start: WorkplaneShape,
+  patch: Partial<WorkplaneShape>,
+  alone: boolean,
+  drag?: Partial<TextDragAnchor>,
+): Partial<WorkplaneShape> {
   const shrunk = textShrinkPatch(start, patch);
-  if (shrunk === patch || !alone || start.rotationX || start.rotationZ) return shrunk;
+  if (shrunk === patch || !alone) return shrunk;
+  const sized = { ...start, ...patch } as WorkplaneShape;
+  const boxed = { ...start, ...shrunk } as WorkplaneShape;
+  const dW = shapeWidth(boxed) - shapeWidth(sized);
+  const dD = shapeDepth(boxed) - shapeDepth(sized);
+  if (Math.abs(dW) < 1e-9 && Math.abs(dD) < 1e-9) return shrunk;
+  const frame = drag?.selectionFrame;
+  const signs = drag?.scaleSigns ?? (drag?.handleKey ? resizeSignsForHandle(drag.handleKey) : undefined);
+  const anchor = drag?.scaleAnchorPoint ?? (frame && signs ? resizeAnchorPointForFrame(frame, signs) : undefined);
+  if (frame && signs && anchor && (signs.x || signs.z)) {
+    const sizedCenter = shapeCenter(sized);
+    const moved = sizedCenter.clone().sub(shapeCenter(start));
+    // Alt / Grow from the middle leaves the box's middle on the handle plane untouched.
+    if (Math.hypot(moved.dot(frame.xAxis), moved.dot(frame.zAxis)) < 1e-6) return shrunk;
+    const turn = quaternionForShape(start);
+    const shift = new THREE.Vector3();
+    for (const { axis, delta } of [
+      { axis: new THREE.Vector3(1, 0, 0).applyQuaternion(turn), delta: dW },
+      { axis: new THREE.Vector3(0, 0, 1).applyQuaternion(turn), delta: dD },
+    ]) {
+      if (Math.abs(delta) < 1e-9) continue;
+      if ((signs.x && Math.abs(axis.dot(frame.xAxis)) > 0.999) || (signs.z && Math.abs(axis.dot(frame.zAxis)) > 0.999)) {
+        const dir = Math.sign(sizedCenter.clone().sub(anchor).dot(axis));
+        if (dir) shift.addScaledVector(axis, (dir * delta) / 2);
+      } else if (frame.lying && Math.abs(axis.dot(frame.yAxis)) > 0.999) {
+        // Standing on its edge on the plate (frame.lying): keep its foot on the plate as the vertical box size shrinks.
+        shift.addScaledVector(frame.yAxis, delta / 2);
+      }
+    }
+    if (shift.lengthSq() < 1e-18) return shrunk;
+    return {
+      ...shrunk,
+      x: sized.x + shift.x,
+      z: sized.z + shift.z,
+      ...(Math.abs(shift.y) > 1e-9 ? { elevation: cleanNearZero(clamp((sized.elevation ?? 0) + shift.y, MIN_ELEVATION, MAX_ELEVATION), 0.0005) } : {}),
+    };
+  }
+  if (start.rotationX || start.rotationZ) return shrunk;
   const turn = THREE.MathUtils.degToRad(start.rotation ?? 0);
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
   const [movedX, movedZ] = [(patch.x ?? start.x) - start.x, (patch.z ?? start.z) - start.z];
   // From the middle to the dragged side: 1 or -1, and 0 where both sides move or this measure was not dragged.
   const towards = (moved: number, before: number, after: number) => (Math.abs(after - before) < 1e-6 ? 0 : clamp((2 * moved) / (after - before), -1, 1));
-  const sized = { ...start, ...patch } as WorkplaneShape;
-  const boxed = { ...start, ...shrunk } as WorkplaneShape;
-  const alongX = (towards(movedX * cos - movedZ * sin, shapeWidth(start), shapeWidth(sized)) * (shapeWidth(boxed) - shapeWidth(sized))) / 2;
-  const alongZ = (towards(movedX * sin + movedZ * cos, shapeDepth(start), shapeDepth(sized)) * (shapeDepth(boxed) - shapeDepth(sized))) / 2;
+  const alongX = (towards(movedX * cos - movedZ * sin, shapeWidth(start), shapeWidth(sized)) * dW) / 2;
+  const alongZ = (towards(movedX * sin + movedZ * cos, shapeDepth(start), shapeDepth(sized)) * dD) / 2;
   return { ...shrunk, x: start.x + movedX + alongX * cos + alongZ * sin, z: start.z + movedZ - alongX * sin + alongZ * cos };
 }
 
@@ -313,13 +355,14 @@ function withoutRoundingNoise(start: WorkplaneShape, patch: Partial<WorkplaneSha
  * began, or Shift let go, the body otherwise kept the height of a moment ago.
  */
 export function patchesFromDragStart(
-  transform: Pick<TransformDragState, "items" | "companions" | "sizedFields">,
+  transform: Pick<TransformDragState, "items" | "companions" | "sizedFields"> & Partial<TextDragAnchor>,
   patches: { id: string; patch: Partial<WorkplaneShape> }[],
 ): { id: string; patch: ShapeUpdatePatch }[] {
   const sizedFields = (transform.sizedFields ??= new Map());
   return patches.map(({ id, patch: given }) => {
     const start = [...transform.items, ...(transform.companions ?? [])].find((item) => item.id === id)?.startShape;
-    const patch = start ? withoutRoundingNoise(start, textShrunkInDrag(start, given, patches.length === 1 && transform.items.length === 1)) : given;
+    const alone = patches.length === 1 && transform.items.length === 1 && transform.items[0].id === id;
+    const patch = start ? withoutRoundingNoise(start, textShrunkInDrag(start, given, alone, transform)) : given;
     const earlier = sizedFields.get(id) ?? new Set<string>();
     const left = [...earlier].filter((field) => !(field in patch));
     sizedFields.set(id, new Set([...earlier, ...Object.keys(patch)]));
