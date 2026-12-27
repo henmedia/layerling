@@ -122,6 +122,8 @@ Jos haluat leikata yhden kappaleen ääriviivan suoraan toisen kappaleen läpi, 
 
 {{ui:editor.tool.ruin}} sortaa osan tiiliseinästä. Toinen kappale näyttää, minkä osan.
 
+![Rauniot-ikkuna tiiliseinällä, jossa on irtotiiliä, ja pallo sortuvan kohdan päällä: esikatselu näyttää, mitä jää jäljelle, sekä rosoinen reuna, rikkinäiset tiilet, Toinen murtuma ja Murra.](shot:ruin)
+
 1. Anna seinälle tai talolle irtotiilet: pintakuviointi {{ui:surfaceTexture.bricks}}, jossa {{ui:inspector.surfacePatternPart}} ja {{ui:inspector.surfaceBrickLoose}} ovat käytössä, katso [Muotojen asettaminen ja säätäminen](chapter:shapes).
 2. Aseta jokin muoto, vaikkapa pallo tai laatikko, sortuneen kohdan päälle.
 3. Valitse molemmat ja napsauta {{ui:editor.tool.ruin}}. Esikatselu näyttää, mitä jää jäljelle; muotoa voi vielä siirtää.

@@ -122,6 +122,8 @@ Pour découper le contour d'un corps tout droit à travers un autre, sélectionn
 
 {{ui:editor.tool.ruin}} fait s'écrouler une partie d'un mur de briques. Un second corps montre laquelle.
 
+![La fenêtre Ruine sur un mur de briques détachées avec une sphère sur la partie qui s'effondre : l'aperçu montre ce qui reste, avec le bord irrégulier, les briques cassées, Autre cassure et Casser.](shot:ruin)
+
 1. Donnez au mur ou à la maison des briques séparées : la texture de surface {{ui:surfaceTexture.bricks}} avec {{ui:inspector.surfacePatternPart}} et {{ui:inspector.surfaceBrickLoose}}, voir [Placer et ajuster les formes](chapter:shapes).
 2. Posez une forme, une sphère ou une boîte par exemple, sur la partie tombée.
 3. Sélectionnez les deux et cliquez sur {{ui:editor.tool.ruin}}. L'aperçu montre ce qui reste ; la forme peut encore être déplacée.

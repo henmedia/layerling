@@ -1805,3 +1805,19 @@ scenes["drawing-sheet"] = async (ctx) => {
   await ctx.wait(800);
   await ctx.shot("drawing-sheet");
 };
+
+// A brick wall with loose bricks and a sphere over a corner, then the Ruin tool open on both.
+scenes["ruin"] = async (ctx) => {
+  await freshEditor(ctx);
+  const wall = await create(ctx, { kind: "box", x: 0, z: 0, width: 80, depth: 10, height: 44, color: "#b5654a" });
+  await ctx.mcp("texture_surface", { id: wall, pattern: "bricks", spacing: 8, depth: 1.2, patternPart: true, brickLoose: true });
+  await ctx.wait(6000);
+  const ball = await create(ctx, { kind: "sphere", x: 28, z: 0, width: 34, depth: 34, height: 34, color: ORANGE });
+  const ids = (await ctx.mcp("get_scene")).shapes?.map((shape) => shape.id) ?? [];
+  await select(ctx, ids.length ? ids : [wall, ball]);
+  await ctx.wait(1500);
+  await ctx.click(ctx.t("editor.tool.ruin"));
+  await ctx.wait(5000);
+  await quiet(ctx, 1500);
+  await ctx.shot("ruin");
+};

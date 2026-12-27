@@ -122,6 +122,8 @@ Para cortar o contorno de um sólido em linha reta através de outro, selecione 
 
 {{ui:editor.tool.ruin}} faz parte de uma parede de tijolos desabar. Um segundo sólido mostra qual parte.
 
+![A janela Ruína num muro de tijolos soltos com uma esfera sobre a parte que cai: a visualização mostra o que sobra, com Borda irregular, Tijolos partidos, Outra quebra e Quebrar.](shot:ruin)
+
 1. Dê à parede ou à casa tijolos soltos: a textura de superfície {{ui:surfaceTexture.bricks}} com {{ui:inspector.surfacePatternPart}} e {{ui:inspector.surfaceBrickLoose}}, veja [Colocando e ajustando formas](chapter:shapes).
 2. Coloque uma forma qualquer, como uma esfera ou uma caixa, sobre a parte que desabou.
 3. Selecione os dois e clique em {{ui:editor.tool.ruin}}. A prévia mostra o que sobra; a forma ainda pode ser movida.

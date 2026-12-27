@@ -122,6 +122,8 @@ Para cortar o contorno de um corpo a direito através de outro, seleciona primei
 
 {{ui:editor.tool.ruin}} faz ruir parte de uma parede de tijolos. Um segundo sólido indica qual.
 
+![A janela Ruína num muro de tijolos soltos com uma esfera sobre a parte que cai: a pré-visualização mostra o que sobra, com a borda irregular, tijolos partidos, Outra quebra e Partir.](shot:ruin)
+
 1. Dá à parede ou à casa tijolos soltos: a textura de superfície {{ui:surfaceTexture.bricks}} com {{ui:inspector.surfacePatternPart}} e {{ui:inspector.surfaceBrickLoose}}, vê [Colocar e ajustar formas](chapter:shapes).
 2. Coloca uma forma qualquer, como uma esfera ou uma caixa, sobre a zona que ruiu.
 3. Seleciona os dois e clica em {{ui:editor.tool.ruin}}. A pré-visualização mostra o que fica; ainda podes mover a forma.

@@ -122,6 +122,8 @@ Aby wyciąć zarys jednej bryły na wylot przez drugą, zaznacz najpierw stempel
 
 {{ui:editor.tool.ruin}} zawala część ceglanego muru. Którą, pokazuje druga bryła.
 
+![Okno Ruina na murze z luźnych cegieł z kulą nad częścią, która się zawala: podgląd pokazuje, co zostaje, z postrzępioną krawędzią, połamanymi cegłami, Kolejnym złamaniem i przyciskiem Złam.](shot:ruin)
+
 1. Daj murowi lub domowi luźne cegły: tekstura powierzchni {{ui:surfaceTexture.bricks}} z opcjami {{ui:inspector.surfacePatternPart}} i {{ui:inspector.surfaceBrickLoose}}, zobacz [Kształty](chapter:shapes).
 2. Połóż dowolny kształt, na przykład kulę lub prostopadłościan, na części, która się zawaliła.
 3. Zaznacz oba i kliknij {{ui:editor.tool.ruin}}. Podgląd pokazuje, co zostanie; kształt można jeszcze przesuwać.
