@@ -39,16 +39,23 @@ const NOTICE_HELP: ReadonlyArray<{ section: GuideSection; keys: readonly Message
   { section: "faqPrinterFit", keys: ["status.bedOverhangOne", "status.bedOverhangMany"] },
 ];
 
-/** A sentence shorter than this could turn up inside an unrelated message. */
+/** A sentence shorter than this could turn up inside an unrelated message. CJK ideographs carry roughly two Latin characters each. */
 const SHORTEST_PATTERN = 16;
+const CJK_CHAR = /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af]/g;
 
 type Pattern = { section: GuideSection; pattern: RegExp };
 const patternsByLanguage = new Map<Language, Pattern[]>();
 
+/** Effective text weight so full sentences in Chinese, Japanese or Korean are not dropped by the Latin length floor. */
+function patternWeight(text: string): number {
+  const cjk = text.match(CJK_CHAR)?.length ?? 0;
+  return text.length + cjk;
+}
+
 /** The sentence of a key as a pattern: its fixed words, with anything in the place of a {name} or {count}. */
 function sentencePattern(template: string): RegExp | null {
   const fixed = template.split(/\{\w+\}/);
-  if (fixed.join("").trim().length < SHORTEST_PATTERN) return null;
+  if (patternWeight(fixed.join("").trim()) < SHORTEST_PATTERN) return null;
   return new RegExp(fixed.map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[\\s\\S]*?"));
 }
 
