@@ -3,6 +3,8 @@ import { shapeFinish } from "@/lib/shapeFinish";
 import { paintColors } from "@/lib/paint";
 import { loftEffectiveLips, loftMeasures } from "@/lib/loftGeometry";
 import { normalizeShapedFullness, normalizeShapedRim, normalizeShapedSide, normalizeShapedWall, normalizeShapedWidest, shapedBulges, shapedCylinderPlan } from "@/lib/shapedCylinder";
+import { TURNING_KNOB_KEYS, turningKnobFieldsOf, turningKnobPlan } from "@/lib/turningKnob";
+import { CUSTOM_THREAD_INSERT } from "@/lib/threadInsert";
 import { corrugatedLayout } from "@/lib/corrugatedSheet";
 import { normalizeProfileBarClearance, normalizeProfileBarType, PROFILE_BAR_SLOT_TYPES, profileBarLayout } from "@/lib/profileBar";
 import { roundSideCount } from "@/lib/roundSideCount";
@@ -157,6 +159,11 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
   if (shape.kind === "loft") Object.assign(settings, mcpLoftSettings(shape));
   // A shaped cylinder reports its bulges, rims and wall as built (shapedCylinderPlan), matching ShapeInspector.
   if (shape.kind === "shapedCylinder" && !shape.importedMesh && !shape.groupedShapes?.length) Object.assign(settings, mcpShapedCylinderSettings(shape));
+  // A turning knob reports only the active grip's and centre's resolved values (turningKnobPlan), matching ShapeInspector.
+  if (shape.kind === "turningKnob" && !shape.importedMesh && !shape.groupedShapes?.length) {
+    for (const key of TURNING_KNOB_KEYS) delete settings[key];
+    Object.assign(settings, mcpTurningKnobSettings(shape));
+  }
   // So do a corrugated sheet and a profile bar: the stored measures may be more than the section takes.
   if ((shape.kind === "corrugatedSheet" || shape.kind === "profileBar") && !shape.importedMesh && !shape.groupedShapes?.length) {
     Object.assign(settings, shape.kind === "profileBar" ? mcpProfileBarSettings(shape) : mcpCorrugatedSettings(shape));
@@ -501,4 +508,61 @@ function mcpShapedCylinderSettings(shape: WorkplaneShape): Record<string, string
     shapedWidest: normalizeShapedWidest(shape.shapedWidest),
     shapedFullness: normalizeShapedFullness(shape.shapedFullness),
   };
+}
+
+/** The turning knob's active grip, collar and centre values as built (turningKnobPlan), matching ShapeInspector. */
+function mcpTurningKnobSettings(shape: WorkplaneShape): Record<string, string | number> {
+  const plan = turningKnobPlan(turningKnobFieldsOf(shape));
+  const out: Record<string, string | number> = {
+    turningKnobGrip: plan.grip,
+  };
+  if (plan.grip === "star") {
+    out.turningKnobDiameter = plan.diameter;
+    out.turningKnobLobes = plan.lobes;
+    out.turningKnobNotchDepth = plan.notchDepth;
+    out.turningKnobTipRadius = plan.tipRadius;
+  } else if (plan.grip === "wing" || plan.grip === "pointer") {
+    out.turningKnobLength = plan.length;
+    out.turningKnobHubDiameter = plan.hubDiameter;
+    out.turningKnobArmWidth = plan.armWidth;
+    out.turningKnobArmTipWidth = plan.armTipWidth;
+  } else {
+    out.turningKnobDiameter = plan.diameter;
+    out.turningKnobFlutes = plan.flutes;
+    out.turningKnobFluteDepth = plan.fluteDepth;
+  }
+  out.turningKnobCollarHeight = plan.collarHeight;
+  if (plan.collarHeight > 0) out.turningKnobCollarDiameter = plan.collarDiameter;
+  out.turningKnobChamfer = plan.chamfer;
+  out.turningKnobCenter = plan.center;
+  if (plan.center === "hex") {
+    out.turningKnobHexSize = plan.hexSize;
+    if (plan.hexSize === "custom") {
+      out.turningKnobHexAcrossFlats = plan.hexAcrossFlats;
+      out.turningKnobHexHoleDiameter = plan.hexHoleDiameter;
+    }
+    out.turningKnobPocketDepth = plan.pocketDepth;
+    out.turningKnobPocketSide = plan.pocketSide;
+    out.turningKnobPocketRoom = plan.pocketRoom;
+  } else if (plan.center === "insert") {
+    out.turningKnobInsertSize = plan.insertSize;
+    if (plan.insertSize === CUSTOM_THREAD_INSERT) {
+      out.turningKnobInsertDiameter = plan.insertDiameter;
+      out.turningKnobInsertLength = plan.insertLength;
+    }
+  } else if (plan.center === "shaft") {
+    out.centerHoleSize = plan.centerHoleSize;
+    if (plan.boreForm && plan.boreForm !== "round") {
+      out.boreForm = plan.boreForm;
+      out.boreFlat = plan.boreFlat;
+      if (plan.boreForm === "spline") out.boreTeeth = plan.boreTeeth;
+      if (plan.boreRotation !== 0) out.boreRotation = plan.boreRotation;
+    }
+    if (plan.boreClearance > 0) out.boreClearance = plan.boreClearance;
+    out.turningKnobHoleDepth = plan.holeDepth;
+  } else if (plan.center === "round") {
+    out.centerHoleSize = plan.centerHoleSize;
+    out.turningKnobHoleDepth = plan.holeDepth;
+  }
+  return out;
 }

@@ -3,10 +3,13 @@ import { describe, expect, it } from "vitest";
 import {
   createTurningKnobGeometry,
   turningKnobFieldsOf,
+  turningKnobMcpUpdatePatch,
   turningKnobOutlineLoop,
   turningKnobPlan,
   TURNING_KNOB_COLLAR_LEDGE,
+  TURNING_KNOB_MAX_POCKET_DEPTH,
   TURNING_KNOB_MIN_WALL,
+  validateTurningKnobMcpParams,
   type TurningKnobFields,
   type TurningKnobGrip,
 } from "@/lib/turningKnob";
@@ -14,6 +17,8 @@ import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { withOwnSizeScaled } from "@/lib/alignSize";
 import { keptProportionsPatch } from "@/lib/scaleByPercent";
+import { mcpShapeSummary } from "@/lib/editorMcpSummary";
+import { normalizeShapeCustomizations } from "@/lib/workplaneSettings";
 import {
   patchWithUniformHeightScale,
   resizeShapeFromFrameHandle,
@@ -262,5 +267,72 @@ describe("audit gp40-01: turningKnob proportional resize, align and canonical bo
     expect(canonical.width).toBeCloseTo(plan.width, 4);
     expect(canonical.depth).toBeCloseTo(plan.depth, 4);
     expect(canonical.height).toBeCloseTo(plan.totalHeight, 4);
+  });
+});
+
+describe("audit gp40-01: turningKnob MCP sizing, enum validation, limits and summary", () => {
+  it("maps box width/depth in MCP updates to diameter or length/hub and lets explicit knob dimensions win", () => {
+    const star = makeKnob({ turningKnobGrip: "star", turningKnobDiameter: 40 });
+    const starWider = turningKnobMcpUpdatePatch(star, { width: 60 }, { width: 60 });
+    expect(starWider.turningKnobDiameter).toBeCloseTo(60, 2);
+    expect(starWider.width).toBeCloseTo(60, 2);
+
+    const starExplicit = turningKnobMcpUpdatePatch(star, { width: 60, turningKnobDiameter: 50 }, { width: 60, turningKnobDiameter: 50 });
+    expect(starExplicit.turningKnobDiameter).toBeCloseTo(50, 2);
+
+    const wing = makeKnob({ turningKnobGrip: "wing", turningKnobLength: 48, turningKnobHubDiameter: 24 });
+    const wingSized = turningKnobMcpUpdatePatch(wing, { width: 64, depth: 28 }, { width: 64, depth: 28 });
+    expect(wingSized.turningKnobLength).toBeCloseTo(64, 2);
+    expect(wingSized.turningKnobHubDiameter).toBeCloseTo(28, 2);
+    expect(wingSized.width).toBeCloseTo(64, 2);
+    expect(wingSized.depth).toBeCloseTo(28, 2);
+
+    const switchAndSize = turningKnobMcpUpdatePatch(
+      star,
+      { turningKnobGrip: "wing", width: 64, depth: 28 },
+      { turningKnobGrip: "wing", width: 64, depth: 28 },
+    );
+    expect(switchAndSize.turningKnobGrip).toBe("wing");
+    expect(switchAndSize.turningKnobLength).toBeCloseTo(64, 2);
+    expect(switchAndSize.turningKnobHubDiameter).toBeCloseTo(28, 2);
+  });
+
+  it("refuses unknown enum names in MCP turningKnob params instead of silently coercing", () => {
+    expect(() => validateTurningKnobMcpParams({ turningKnobGrip: "oval" })).toThrow(/turningKnobGrip/);
+    expect(() => validateTurningKnobMcpParams({ turningKnobCenter: "thread" })).toThrow(/turningKnobCenter/);
+    expect(() => validateTurningKnobMcpParams({ turningKnobHexSize: "M99" })).toThrow(/turningKnobHexSize/);
+    expect(() => validateTurningKnobMcpParams({ turningKnobPocketSide: "top" })).toThrow(/turningKnobPocketSide/);
+    expect(() => validateTurningKnobMcpParams({ turningKnobInsertSize: "M99" })).toThrow(/turningKnobInsertSize/);
+    expect(() => validateTurningKnobMcpParams({
+      turningKnobGrip: "fluted",
+      turningKnobCenter: "hex",
+      turningKnobHexSize: "M8",
+      turningKnobPocketSide: "collar",
+      turningKnobInsertSize: "M4",
+    })).not.toThrow();
+  });
+
+  it("aligns workplaneSettings chamfer/fluteDepth caps with turningKnobPlan and reports active-only resolved settings in mcpShapeSummary", () => {
+    const custom = normalizeShapeCustomizations({
+      turningKnob: { turningKnobFluteDepth: 30, turningKnobChamfer: 35, turningKnobPocketDepth: TURNING_KNOB_MAX_POCKET_DEPTH },
+    }).turningKnob!;
+    expect(custom.turningKnobFluteDepth).toBe(30);
+    expect(custom.turningKnobChamfer).toBe(35);
+
+    const starHex = makeKnob({ turningKnobGrip: "star", turningKnobCenter: "hex", turningKnobHexSize: "M6" });
+    const summary = mcpShapeSummary(starHex);
+    expect(summary.settings).toBeDefined();
+    expect(summary.settings!.turningKnobGrip).toBe("star");
+    expect(summary.settings!.turningKnobDiameter).toBe(40);
+    expect(summary.settings!.turningKnobHexSize).toBe("M6");
+    // Inactive grip and centre keys are omitted from read_scene.
+    expect(summary.settings!.turningKnobLength).toBeUndefined();
+    expect(summary.settings!.turningKnobFlutes).toBeUndefined();
+    expect(summary.settings!.turningKnobInsertSize).toBeUndefined();
+    expect(summary.settings!.centerHoleSize).toBeUndefined();
+
+    // Round-tripping summary.settings through makeShapeFromAsset reproduces the exact same plan.
+    const rebuilt = makeKnob({ ...(summary.settings as TurningKnobFields), height: starHex.height });
+    expect(turningKnobPlan(turningKnobFieldsOf(rebuilt))).toEqual(turningKnobPlan(turningKnobFieldsOf(starHex)));
   });
 });

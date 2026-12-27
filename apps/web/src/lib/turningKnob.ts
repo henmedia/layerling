@@ -63,6 +63,7 @@ import {
   normalizeTurningKnobHexSize,
   normalizeTurningKnobInsertSize,
   normalizeTurningKnobPocketSide,
+  validateTurningKnobMcpParams,
   type TurningKnobCenter,
   type TurningKnobGrip,
   type TurningKnobHexSize,
@@ -1375,6 +1376,46 @@ export function turningKnobGripSwitchPatch(shape: WorkplaneShape, nextGrip: Turn
     edits.turningKnobFluteDepth = shape.turningKnobFluteDepth ?? DEFAULT_TURNING_KNOB_FLUTE_DEPTH;
   }
   return turningKnobResolvedPatch(shape, edits);
+}
+
+/**
+ * Resolves an AI bridge (MCP) update on a turning knob: validates enums, applies grip switches, maps requested box
+ * width/depth onto the active grip's outer measures when explicit knob dimensions were omitted, and resolves conflicts.
+ */
+export function turningKnobMcpUpdatePatch(
+  target: WorkplaneShape,
+  patch: Partial<WorkplaneShape>,
+  params: Record<string, unknown>,
+): Partial<WorkplaneShape> {
+  validateTurningKnobMcpParams(params);
+  const gripChanged = typeof patch.turningKnobGrip === "string" && patch.turningKnobGrip !== target.turningKnobGrip;
+  const base: Partial<WorkplaneShape> = gripChanged
+    ? { ...turningKnobGripSwitchPatch(target, patch.turningKnobGrip as TurningKnobGrip), ...patch }
+    : { ...patch };
+  const nextGrip = normalizeTurningKnobGrip(base.turningKnobGrip ?? target.turningKnobGrip);
+  const hasBoxWidth = typeof patch.width === "number" && Number.isFinite(patch.width);
+  const hasBoxDepth = typeof patch.depth === "number" && Number.isFinite(patch.depth);
+  if (nextGrip === "star" || nextGrip === "fluted") {
+    if (params.turningKnobDiameter === undefined && (hasBoxWidth || hasBoxDepth)) {
+      if (!gripChanged) {
+        const sized = turningKnobSizedPatch(target, {
+          ...(hasBoxWidth ? { width: patch.width } : {}),
+          ...(hasBoxDepth ? { depth: patch.depth } : {}),
+        });
+        if (sized.turningKnobDiameter !== undefined) base.turningKnobDiameter = sized.turningKnobDiameter;
+      } else {
+        base.turningKnobDiameter = hasBoxWidth ? patch.width : patch.depth;
+      }
+    }
+  } else {
+    if (params.turningKnobLength === undefined && hasBoxWidth) base.turningKnobLength = patch.width;
+    if (params.turningKnobHubDiameter === undefined && hasBoxDepth) base.turningKnobHubDiameter = patch.depth;
+  }
+  // If hex size changed without an explicit pocketDepth, let the plan default pocketDepth to the new nut height + room.
+  if (patch.turningKnobHexSize !== undefined && patch.turningKnobHexSize !== target.turningKnobHexSize && params.turningKnobPocketDepth === undefined) {
+    base.turningKnobPocketDepth = undefined;
+  }
+  return turningKnobResolvedPatch(target, base);
 }
 
 /**

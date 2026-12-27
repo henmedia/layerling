@@ -38,6 +38,7 @@ export const TURNING_KNOB_MAX_FLUTES = 60;
 export const TURNING_KNOB_MIN_FLUTE_DEPTH = 0.2;
 export const TURNING_KNOB_MIN_GRIP_HEIGHT = 4;
 export const TURNING_KNOB_MAX_HEIGHT = 200;
+export const TURNING_KNOB_MAX_POCKET_DEPTH = TURNING_KNOB_MAX_HEIGHT - TURNING_KNOB_MIN_FLOOR;
 export const TURNING_KNOB_MAX_DIAMETER = 300;
 export const TURNING_KNOB_MAX_POCKET_ROOM = 1.5;
 export const TURNING_KNOB_INSERT_EXTRA_DEPTH = 1;
@@ -66,16 +67,32 @@ export const DEFAULT_TURNING_KNOB_INSERT_SIZE = THREAD_INSERT_DEFAULT;
 export const DEFAULT_TURNING_KNOB_HOLE_DIAMETER = 6;
 export const DEFAULT_TURNING_KNOB_HOLE_DEPTH = 0;
 
+export const TURNING_KNOB_GRIPS: readonly TurningKnobGrip[] = ["star", "wing", "pointer", "fluted"];
+export const TURNING_KNOB_CENTERS: readonly TurningKnobCenter[] = ["hex", "insert", "shaft", "round", "none"];
+export const TURNING_KNOB_POCKET_SIDES: readonly TurningKnobPocketSide[] = ["grip", "collar"];
+
+export function isTurningKnobGrip(value: unknown): value is TurningKnobGrip {
+  return value === "star" || value === "wing" || value === "pointer" || value === "fluted";
+}
+
 export function normalizeTurningKnobGrip(value: unknown): TurningKnobGrip {
-  return value === "wing" || value === "pointer" || value === "fluted" ? value : "star";
+  return isTurningKnobGrip(value) ? value : "star";
+}
+
+export function isTurningKnobCenter(value: unknown): value is TurningKnobCenter {
+  return value === "hex" || value === "insert" || value === "shaft" || value === "round" || value === "none";
 }
 
 export function normalizeTurningKnobCenter(value: unknown): TurningKnobCenter {
-  return value === "insert" || value === "shaft" || value === "round" || value === "none" ? value : "hex";
+  return isTurningKnobCenter(value) ? value : "hex";
+}
+
+export function isTurningKnobPocketSide(value: unknown): value is TurningKnobPocketSide {
+  return value === "grip" || value === "collar";
 }
 
 export function normalizeTurningKnobPocketSide(value: unknown): TurningKnobPocketSide {
-  return value === "collar" ? "collar" : "grip";
+  return isTurningKnobPocketSide(value) ? value : "grip";
 }
 
 export function isTurningKnobHexSize(value: unknown): value is TurningKnobHexSize {
@@ -92,4 +109,23 @@ export function isTurningKnobInsertSize(value: unknown): boolean {
 
 export function normalizeTurningKnobInsertSize(value: unknown): string {
   return isTurningKnobInsertSize(value) ? (value as string) : DEFAULT_TURNING_KNOB_INSERT_SIZE;
+}
+
+/** Validates enum parameters passed through the AI bridge (MCP), refusing unknown names instead of silently coercing. */
+export function validateTurningKnobMcpParams(params: Record<string, unknown>): void {
+  if (params.turningKnobGrip !== undefined && !isTurningKnobGrip(params.turningKnobGrip)) {
+    throw new Error(`turningKnobGrip must be one of ${TURNING_KNOB_GRIPS.join(", ")}`);
+  }
+  if (params.turningKnobCenter !== undefined && !isTurningKnobCenter(params.turningKnobCenter)) {
+    throw new Error(`turningKnobCenter must be one of ${TURNING_KNOB_CENTERS.join(", ")}`);
+  }
+  if (params.turningKnobHexSize !== undefined && !isTurningKnobHexSize(params.turningKnobHexSize)) {
+    throw new Error(`turningKnobHexSize must be one of ${TURNING_KNOB_METRIC_HEX_SIZES.join(", ")}, custom`);
+  }
+  if (params.turningKnobPocketSide !== undefined && !isTurningKnobPocketSide(params.turningKnobPocketSide)) {
+    throw new Error(`turningKnobPocketSide must be one of ${TURNING_KNOB_POCKET_SIDES.join(", ")}`);
+  }
+  if (params.turningKnobInsertSize !== undefined && !isTurningKnobInsertSize(params.turningKnobInsertSize)) {
+    throw new Error(`turningKnobInsertSize must be one of ${THREAD_INSERT_SIZES.map((s) => s.name).join(", ")}, ${CUSTOM_THREAD_INSERT}`);
+  }
 }

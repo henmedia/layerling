@@ -689,10 +689,10 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.turningKnobArmWidth = optionalShapeNumber(source.turningKnobArmWidth, fallbackEntry?.turningKnobArmWidth, 2, TURNING_KNOB_MAX_DIAMETER);
       entry.turningKnobArmTipWidth = optionalShapeNumber(source.turningKnobArmTipWidth, fallbackEntry?.turningKnobArmTipWidth, 2, TURNING_KNOB_MAX_DIAMETER);
       entry.turningKnobFlutes = optionalShapeNumber(source.turningKnobFlutes, fallbackEntry?.turningKnobFlutes, TURNING_KNOB_MIN_FLUTES, TURNING_KNOB_MAX_FLUTES, true);
-      entry.turningKnobFluteDepth = optionalShapeNumber(source.turningKnobFluteDepth, fallbackEntry?.turningKnobFluteDepth, TURNING_KNOB_MIN_FLUTE_DEPTH, 20);
+      entry.turningKnobFluteDepth = optionalShapeNumber(source.turningKnobFluteDepth, fallbackEntry?.turningKnobFluteDepth, TURNING_KNOB_MIN_FLUTE_DEPTH, TURNING_KNOB_MAX_DIAMETER / 2);
       entry.turningKnobCollarHeight = optionalShapeNumber(source.turningKnobCollarHeight, fallbackEntry?.turningKnobCollarHeight, 0, 80);
       entry.turningKnobCollarDiameter = optionalShapeNumber(source.turningKnobCollarDiameter, fallbackEntry?.turningKnobCollarDiameter, 4, TURNING_KNOB_MAX_DIAMETER);
-      entry.turningKnobChamfer = optionalShapeNumber(source.turningKnobChamfer, fallbackEntry?.turningKnobChamfer, 0, 20);
+      entry.turningKnobChamfer = optionalShapeNumber(source.turningKnobChamfer, fallbackEntry?.turningKnobChamfer, 0, TURNING_KNOB_MAX_HEIGHT / 2);
       entry.turningKnobCenter = source.turningKnobCenter !== undefined ? normalizeTurningKnobCenter(source.turningKnobCenter) : fallbackEntry?.turningKnobCenter;
       entry.turningKnobHexSize = isTurningKnobHexSize(source.turningKnobHexSize) ? source.turningKnobHexSize : fallbackEntry?.turningKnobHexSize;
       entry.turningKnobHexAcrossFlats = optionalShapeNumber(source.turningKnobHexAcrossFlats, fallbackEntry?.turningKnobHexAcrossFlats, 2, 100);
