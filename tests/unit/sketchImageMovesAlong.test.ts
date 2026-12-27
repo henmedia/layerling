@@ -271,6 +271,20 @@ describe("a picture selected with lines moves with them", () => {
     expect([ui.point(0), ui.image(), ui.state.steps]).toEqual([[20, 0], [27.5, 9.25], 1]);
   });
 
+  it("moves by a typed position of the one point it is selected with", () => {
+    const ui = mount(drawing(), { kind: "multiple", pointIds: ["p0"], segmentIds: [], imageIds: ["i0"] });
+    const [pointX, pointZ] = ui.point(0);
+    const field = ui.part(".sketch-point-position input") as HTMLInputElement;
+    act(() => {
+      field.focus();
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, String(pointX + 12));
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    act(() => { field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })); });
+    act(() => field.blur());
+    expect([ui.point(0), ui.image(), ui.state.steps]).toEqual([[pointX + 12, pointZ], [19.5, 9.25], 1]);
+  });
+
   it("stays put while it is locked", () => {
     vi.useFakeTimers();
     const ui = mount(drawing({ locked: true }), mixed);

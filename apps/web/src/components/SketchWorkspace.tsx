@@ -1870,7 +1870,9 @@ export function SketchWorkspace({
     if (point.locked) return;
     const moved = { x: clamp(x, -reach.halfWidth, reach.halfWidth), z: clamp(z, -reach.halfDepth, reach.halfDepth) };
     if (Math.abs(moved.x - point.x) < 1e-9 && Math.abs(moved.z - point.z) < 1e-9) return;
-    onMovePoint(point.id, moved);
+    // A picture selected with the point goes along, as with the arrow keys.
+    if (selected?.kind === "multiple" && sketchSelectionMoveImages(profile, selected).length) moveSelectionBy(moved.x - point.x, moved.z - point.z);
+    else onMovePoint(point.id, moved);
   };
   const coordinateFields = (point: SketchPoint | null) => {
     if (handleFieldPoint && handleFieldOffset && selectedHandle) {
@@ -2151,10 +2153,10 @@ export function SketchWorkspace({
     const handleKinds = new Set(["handle", "selection-handle", "selection-rotate-handle", "image-handle"]);
     const hitElement = (event.target as Element).closest?.("[data-sketch-entity]");
     const hit = hitElement?.getAttribute("data-sketch-entity");
-    // Right on a point or a handle: nothing to correct. With Alt held on the selection frame or one of its lines,
+    // Right on a point or a handle: nothing to correct. With Alt held on a picture, the selection frame or one of its lines,
     // keep the Alt-drag copy target instead of retargeting to a nearby corner point.
     if (hit && (hit === "point" || handleKinds.has(hit))) return;
-    if (event.altKey && (hit === "selection-box" || (hit === "segment" && sketchAltDragCopies(selected, hitElement?.getAttribute("data-segment-id") ?? "")))) return;
+    if (event.altKey && (hit === "image" || hit === "selection-box" || (hit === "segment" && sketchAltDragCopies(selected, hitElement?.getAttribute("data-segment-id") ?? "")))) return;
     const candidates: Array<TouchCandidate<Element>> = [];
     const segmentElements = new Map<string, Element>();
     svg.querySelectorAll("[data-sketch-entity]").forEach((element) => {
