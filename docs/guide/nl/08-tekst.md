@@ -106,10 +106,12 @@ Een tekst hoeft niet uit gevulde letters te bestaan. {{ui:prop.textFill}} in de 
 - **{{ui:prop.textFill.outline}}:** een lijn langs de contour van de letters, half binnen en half buiten.
 - **{{ui:prop.textFill.outer}}:** een lijn rond de buitenkant van de letters.
 - **{{ui:prop.textFill.inner}}:** een lijn aan de binnenkant van de letters.
+- **{{ui:prop.sketchFill.grow}}:** de gevulde letters, rondom een lijnbreedte dikker; letters die elkaar raken, groeien samen tot één stuk.
+- **{{ui:prop.sketchFill.shrink}}:** de gevulde letters, rondom een lijnbreedte dunner, bijvoorbeeld als speling voor een inleg.
 
-Kies je een lijn, dan verschijnen er direct onder de lijst twee instellingen: {{ui:prop.sketchLineWidth}} bepaalt hoe dik de lijn is, {{ui:sketch.strokeJoin}} hoe hij om de hoeken gaat ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} of {{ui:sketch.strokeJoin.miter}}). De minder gebruikte instellingen staan onder {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} laat de gaten in O, A of e weg, en {{ui:prop.textWider}} houdt de letters gevuld en maakt ze rondom een lijnbreedte dikker; letters die elkaar raken, groeien samen tot één stuk.
+Kies je iets anders dan {{ui:prop.textFill.filled}}, dan verschijnen er direct onder de lijst twee instellingen: {{ui:prop.sketchLineWidth}} bepaalt hoe dik de lijn is, of hoeveel breder of smaller de letters worden, {{ui:sketch.strokeJoin}} hoe hij om de hoeken gaat ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} of {{ui:sketch.strokeJoin.miter}}). Daaronder laat {{ui:prop.sketchSilhouette}} de gaten in O, A of e weg.
 
-Met een lijn aan de buitenkant, een gecentreerde lijn of "Breder" groeit het kader van de tekst, terwijl de letters hun grootte houden. {{ui:prop.bevel}} en {{ui:prop.segments}} zijn er alleen voor gevulde letters.
+Met een lijn aan de buitenkant, een gecentreerde lijn of {{ui:prop.sketchFill.grow}} groeit het kader van de tekst, terwijl de letters hun grootte houden. {{ui:prop.bevel}} en {{ui:prop.segments}} zijn er alleen voor gevulde letters.
 
 ## Lagen en naambordjes
 

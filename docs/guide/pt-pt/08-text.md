@@ -106,10 +106,12 @@ Um texto não tem de ser construído com letras preenchidas. {{ui:prop.textFill}
 - **{{ui:prop.textFill.outline}}:** uma linha ao longo do contorno das letras, metade por dentro e metade por fora.
 - **{{ui:prop.textFill.outer}}:** uma linha em volta do exterior das letras.
 - **{{ui:prop.textFill.inner}}:** uma linha no interior das letras.
+- **{{ui:prop.sketchFill.grow}}:** as letras preenchidas, mais grossas em toda a volta pela largura da linha; as letras que se tocam fundem-se numa única peça.
+- **{{ui:prop.sketchFill.shrink}}:** as letras preenchidas, mais finas em toda a volta pela largura da linha, por exemplo como folga para um embutido.
 
-Quando uma linha é escolhida, aparecem duas definições logo abaixo da lista: {{ui:prop.sketchLineWidth}} define a espessura da linha e {{ui:sketch.strokeJoin}} a forma como contorna os cantos ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} ou {{ui:sketch.strokeJoin.miter}}). As definições menos comuns encontram-se em {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} omite os furos em O, A ou e, e {{ui:prop.textWider}} mantém as letras preenchidas e torna-as mais grossas em toda a volta pela largura da linha; as letras que se tocam fundem-se numa única peça.
+Com qualquer opção que não seja {{ui:prop.textFill.filled}}, aparecem duas definições logo abaixo da lista: {{ui:prop.sketchLineWidth}} define a espessura da linha, ou quanto as letras alargam ou estreitam, e {{ui:sketch.strokeJoin}} a forma como contorna os cantos ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} ou {{ui:sketch.strokeJoin.miter}}). Por baixo, {{ui:prop.sketchSilhouette}} omite os furos em O, A ou e.
 
-Com uma linha por fora, uma linha centrada ou "Mais largo", a caixa do texto cresce, enquanto as letras mantêm o seu tamanho. {{ui:prop.bevel}} e {{ui:prop.segments}} existem apenas para letras preenchidas.
+Com uma linha por fora, uma linha centrada ou {{ui:prop.sketchFill.grow}}, a caixa do texto cresce, enquanto as letras mantêm o seu tamanho. {{ui:prop.bevel}} e {{ui:prop.segments}} existem apenas para letras preenchidas.
 
 ## Camadas e placas de identificação
 

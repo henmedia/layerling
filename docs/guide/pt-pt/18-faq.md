@@ -538,7 +538,7 @@ Mais informações: [A folga da tua impressora: o teste de encaixe](chapter:prin
 
 ### Os meus blocos de construção ficam demasiado apertados ou demasiado soltos. Como encontro o encaixe certo?
 
-Seleciona um bloco e clica em {{ui:workspace.fitTestMake}} nas definições dele. São colocados doze blocos pequenos na base, cada um com um encaixe diferente e o respetivo número na frente. Imprime-os e experimenta-os em blocos que já tenhas. Introduz o número do que segura melhor em {{ui:brick.play}} de um bloco e clica em {{ui:brick.playForAll}}: todos os blocos do projeto recebem este encaixe, e os novos começam com ele. Os blocos bloqueados e os que estão em grupos mantêm o seu. {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
+Seleciona um bloco e clica em {{ui:workspace.fitTestMake}} nas definições dele. São colocados doze blocos pequenos na base, cada um com um encaixe diferente e o respetivo número na frente. Imprime-os e experimenta-os em blocos que já tenhas. Introduz o número do que segura melhor em {{ui:brick.play}} de um bloco e clica em {{ui:brick.playForAll}}: todos os blocos do projeto recebem este encaixe, e os novos começam com ele. Os blocos bloqueados e os que estão em grupos mantêm o seu. Se outro número segurar melhor por baixo, ativa {{ui:brick.playUnderOwn}} e introduz esse número em {{ui:brick.playUnder}}.
 
 Mais informações: [Blocos de construção](chapter:shapes#blocos-de-construcao)
 

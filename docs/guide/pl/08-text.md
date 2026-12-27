@@ -106,8 +106,10 @@ Tekst nie musi być budowany jako wypełnione litery. {{ui:prop.textFill}} we w�
 - **{{ui:prop.textFill.outline}}:** linia wzdłuż konturu liter, w połowie wewnątrz, w połowie na zewnątrz.
 - **{{ui:prop.textFill.outer}}:** linia wokół liter od zewnątrz.
 - **{{ui:prop.textFill.inner}}:** linia po wewnętrznej stronie liter.
+- **{{ui:prop.sketchFill.grow}}:** wypełnione litery, pogrubione dookoła o szerokość linii. Stykające się litery zrastają się w jeden kawałek.
+- **{{ui:prop.sketchFill.shrink}}:** wypełnione litery, zwężone dookoła o szerokość linii, na przykład jako luz dla wkładki.
 
-Po wybraniu linii tuż pod listą pojawiają się dwa ustawienia: {{ui:prop.sketchLineWidth}} ustawia grubość linii, a {{ui:sketch.strokeJoin}} to, jak obchodzi narożniki ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} albo {{ui:sketch.strokeJoin.miter}}). Rzadsze ustawienia są w {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} pomija otwory w literach O, A albo e, a {{ui:prop.textWider}} zostawia litery wypełnione i pogrubia je dookoła o szerokość linii. Stykające się litery zrastają się w jeden kawałek.
+Przy każdym wyborze innym niż {{ui:prop.textFill.filled}} tuż pod listą pojawiają się dwa ustawienia: {{ui:prop.sketchLineWidth}} ustawia grubość linii albo to, o ile litery się poszerzą lub zwężą, a {{ui:sketch.strokeJoin}} to, jak obchodzi narożniki ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} albo {{ui:sketch.strokeJoin.miter}}). Pod nimi {{ui:prop.sketchSilhouette}} pomija otwory w literach O, A albo e.
 
 Przy linii zewnętrznej, linii na środku albo poszerzeniu prostokąt otaczający tekstu rośnie, a litery zachowują rozmiar. {{ui:prop.bevel}} i {{ui:prop.segments}} istnieją tylko dla wypełnionych liter.
 

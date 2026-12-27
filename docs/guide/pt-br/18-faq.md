@@ -538,7 +538,7 @@ Saiba mais: [A folga da sua impressora: o teste de encaixe](chapter:printing#a-f
 
 ### Meus blocos de montar ficam apertados ou soltos demais. Como encontro o encaixe certo?
 
-Selecione um bloco e clique em {{ui:workspace.fitTestMake}} nas configurações dele. Doze blocos pequenos vão para a mesa, cada um com um encaixe diferente e o número dele na frente. Imprima-os e teste-os em blocos que você tem. Digite o número do que segura melhor em {{ui:brick.play}} de um bloco e clique em {{ui:brick.playForAll}}: todos os blocos do projeto recebem este encaixe, e os novos começam com ele. Blocos bloqueados e blocos em grupos mantêm o seu. {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
+Selecione um bloco e clique em {{ui:workspace.fitTestMake}} nas configurações dele. Doze blocos pequenos vão para a mesa, cada um com um encaixe diferente e o número dele na frente. Imprima-os e teste-os em blocos que você tem. Digite o número do que segura melhor em {{ui:brick.play}} de um bloco e clique em {{ui:brick.playForAll}}: todos os blocos do projeto recebem este encaixe, e os novos começam com ele. Blocos bloqueados e blocos em grupos mantêm o seu. Se outro número segurar melhor por baixo, ative {{ui:brick.playUnderOwn}} e digite-o em {{ui:brick.playUnder}}.
 
 Saiba mais: [Blocos de montar](chapter:shapes#blocos-de-montar)
 

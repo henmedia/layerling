@@ -106,10 +106,12 @@ layerling은 WOFF2 파일(대부분 TTF 또는 OTF 버전이 함께 제공됩니
 - **{{ui:prop.textFill.outline}}:** 글자 윤곽선을 따라 그리는 선으로, 절반은 안쪽, 절반은 바깥쪽에 놓입니다.
 - **{{ui:prop.textFill.outer}}:** 글자 바깥쪽을 두르는 선입니다.
 - **{{ui:prop.textFill.inner}}:** 글자 안쪽에 그려지는 선입니다.
+- **{{ui:prop.sketchFill.grow}}:** 속을 채운 글자를 사방으로 선 두께만큼 더 두껍게 만듭니다. 서로 닿는 글자들은 한 덩어리로 합쳐집니다.
+- **{{ui:prop.sketchFill.shrink}}:** 속을 채운 글자를 사방으로 선 두께만큼 더 가늘게 만듭니다. 예를 들어 끼워 넣는 부품의 여유 간격으로 쓸 수 있습니다.
 
-선 스타일을 선택하면 목록 바로 아래에 두 가지 설정이 나타납니다. {{ui:prop.sketchLineWidth}} 설정은 선의 두께를 정하고, {{ui:sketch.strokeJoin}} 설정은 모서리가 꺾이는 모양({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} 또는 {{ui:sketch.strokeJoin.miter}})을 정합니다. 덜 자주 쓰이는 설정은 {{ui:inspector.more}} 메뉴 아래에 있습니다. {{ui:prop.sketchSilhouette}} 옵션은 O, A, e 안의 구멍을 채워 생략하고, {{ui:prop.textWider}} 옵션은 글자 속을 채운 상태로 사방에 선 두께만큼 더 두껍게 만듭니다. 이때 서로 닿는 글자들은 한 덩어리로 합쳐집니다.
+{{ui:prop.textFill.filled}} 이외의 항목을 선택하면 목록 바로 아래에 두 가지 설정이 나타납니다. {{ui:prop.sketchLineWidth}} 설정은 선의 두께나 글자가 넓어지거나 좁아지는 양을 정하고, {{ui:sketch.strokeJoin}} 설정은 모서리가 꺾이는 모양({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} 또는 {{ui:sketch.strokeJoin.miter}})을 정합니다. 그 아래의 {{ui:prop.sketchSilhouette}} 옵션은 O, A, e 안의 구멍을 채워 생략합니다.
 
-바깥쪽 선, 가운데 선 또는 "더 넓게" 옵션을 사용하면 글자 크기는 유지되면서 텍스트의 바운딩 박스가 커집니다. {{ui:prop.bevel}} 및 {{ui:prop.segments}} 설정은 채워진 글자에서만 사용할 수 있습니다.
+바깥쪽 선, 가운데 선 또는 {{ui:prop.sketchFill.grow}} 옵션을 사용하면 글자 크기는 유지되면서 텍스트의 바운딩 박스가 커집니다. {{ui:prop.bevel}} 및 {{ui:prop.segments}} 설정은 채워진 글자에서만 사용할 수 있습니다.
 
 ## 레이어와 네임택
 

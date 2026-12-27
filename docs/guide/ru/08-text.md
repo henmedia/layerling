@@ -106,10 +106,12 @@ layerling не читает файлы WOFF2 (почти всегда есть �
 - {{ui:prop.textFill.outline}}: линия по контуру букв, наполовину внутри, наполовину снаружи.
 - {{ui:prop.textFill.outer}}: линия вокруг букв снаружи.
 - {{ui:prop.textFill.inner}}: линия внутри букв.
+- {{ui:prop.sketchFill.grow}}: залитые буквы, шире на ширину линии со всех сторон; соприкасающиеся буквы срастаются в одно целое.
+- {{ui:prop.sketchFill.shrink}}: залитые буквы, уже на ширину линии со всех сторон, например как зазор для вставки.
 
-Когда выбрана линия, под списком появляются две настройки: {{ui:prop.sketchLineWidth}} задаёт толщину линии, а {{ui:sketch.strokeJoin}} — как она проходит углы ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} или {{ui:sketch.strokeJoin.miter}}). Более редкие настройки — под {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} убирает отверстия в O, A или e, а {{ui:prop.textWider}} оставляет буквы залитыми и делает их шире на ширину линии со всех сторон; соприкасающиеся буквы срастаются в одно целое.
+При любом выборе, кроме {{ui:prop.textFill.filled}}, под списком появляются две настройки: {{ui:prop.sketchLineWidth}} задаёт толщину линии или то, насколько буквы становятся шире или уже, а {{ui:sketch.strokeJoin}} — как она проходит углы ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} или {{ui:sketch.strokeJoin.miter}}). Под ними {{ui:prop.sketchSilhouette}} убирает отверстия в O, A или e.
 
-С линией снаружи, линией по центру или режимом «Шире» габаритная коробка текста растёт, а буквы сохраняют размер. {{ui:prop.bevel}} и {{ui:prop.segments}} существуют только для залитых букв.
+С линией снаружи, линией по центру или режимом {{ui:prop.sketchFill.grow}} габаритная коробка текста растёт, а буквы сохраняют размер. {{ui:prop.bevel}} и {{ui:prop.segments}} существуют только для залитых букв.
 
 ## Слои и бирки с именем
 

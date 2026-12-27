@@ -106,10 +106,12 @@ En tekst behøver ikke bygges som fyldte bogstaver. {{ui:prop.textFill}} i egens
 - **{{ui:prop.textFill.outline}}:** en linje langs bogstavernes omrids, halvt indenfor og halvt udenfor.
 - **{{ui:prop.textFill.outer}}:** en linje rundt om ydersiden af bogstaverne.
 - **{{ui:prop.textFill.inner}}:** en linje på indersiden af bogstaverne.
+- **{{ui:prop.sketchFill.grow}}:** de fyldte bogstaver, tykkere med linjebredden hele vejen rundt; bogstaver der rører hinanden vokser sammen til ét stykke.
+- **{{ui:prop.sketchFill.shrink}}:** de fyldte bogstaver, smallere med linjebredden hele vejen rundt, for eksempel som spillerum til et indlæg.
 
-Med en linje valgt vises to indstillinger lige under listen: {{ui:prop.sketchLineWidth}} sætter hvor tyk linjen er, {{ui:sketch.strokeJoin}} hvordan den går rundt om hjørnerne ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} eller {{ui:sketch.strokeJoin.miter}}). De sjældnere indstillinger er under {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} udelader hullerne i O, A eller e, og {{ui:prop.textWider}} bevarer bogstaverne fyldte og gør dem tykkere med linjebredden hele vejen rundt; bogstaver der rører vokser sammen til ét stykke.
+Med alt andet end {{ui:prop.textFill.filled}} valgt vises to indstillinger lige under listen: {{ui:prop.sketchLineWidth}} sætter hvor tyk linjen er, eller hvor meget bredere eller smallere bogstaverne bliver, {{ui:sketch.strokeJoin}} hvordan den går rundt om hjørnerne ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} eller {{ui:sketch.strokeJoin.miter}}). Under dem udelader {{ui:prop.sketchSilhouette}} hullerne i O, A eller e.
 
-Med en linje udenpå, en centreret linje eller "Bredere" vokser tekstens boks, mens bogstaverne beholder deres størrelse. {{ui:prop.bevel}} og {{ui:prop.segments}} findes kun for fyldte bogstaver.
+Med en linje udenpå, en centreret linje eller {{ui:prop.sketchFill.grow}} vokser tekstens boks, mens bogstaverne beholder deres størrelse. {{ui:prop.bevel}} og {{ui:prop.segments}} findes kun for fyldte bogstaver.
 
 ## Lag og navneskilte
 

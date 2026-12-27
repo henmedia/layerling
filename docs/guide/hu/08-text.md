@@ -106,10 +106,12 @@ Egy szöveget nem kell kitöltött betűkként felépíteni. A tulajdonságok k�
 - **{{ui:prop.textFill.outline}}:** egy vonal a betűk körvonala mentén, félig azon belül, félig kívül.
 - **{{ui:prop.textFill.outer}}:** egy vonal a betűk külső oldalán körben.
 - **{{ui:prop.textFill.inner}}:** egy vonal a betűk belső oldalán.
+- **{{ui:prop.sketchFill.grow}}:** a kitöltött betűk, körben a vonalvastagsággal vastagabban; az egymáshoz érő betűk egy darabbá nőnek össze.
+- **{{ui:prop.sketchFill.shrink}}:** a kitöltött betűk, körben a vonalvastagsággal vékonyabban, például egy betét hézagának.
 
-Ha vonalat választottál, közvetlenül a lista alatt két beállítás jelenik meg: a {{ui:prop.sketchLineWidth}} adja meg, milyen vastag a vonal, a {{ui:sketch.strokeJoin}} pedig azt, hogyan fordul a sarkoknál ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} vagy {{ui:sketch.strokeJoin.miter}}). A ritkább beállítások a {{ui:inspector.more}} alatt vannak: a {{ui:prop.sketchSilhouette}} kihagyja a lyukakat az O, az A vagy az e betűben, a {{ui:prop.textWider}} pedig kitöltve hagyja a betűket, és körben a vonalvastagsággal vastagabbá teszi őket; az egymáshoz érő betűk egy darabbá nőnek össze.
+Ha nem a {{ui:prop.textFill.filled}} van kiválasztva, közvetlenül a lista alatt két beállítás jelenik meg: a {{ui:prop.sketchLineWidth}} adja meg, milyen vastag a vonal, vagy mennyivel lesznek szélesebbek vagy keskenyebbek a betűk, a {{ui:sketch.strokeJoin}} pedig azt, hogyan fordul a sarkoknál ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} vagy {{ui:sketch.strokeJoin.miter}}). Alattuk a {{ui:prop.sketchSilhouette}} kihagyja a lyukakat az O, az A vagy az e betűben.
 
-Külső vonalnál, középre igazított vonalnál vagy a „Szélesebb” beállításnál a szöveg doboza nő, a betűk viszont megtartják a méretüket. A {{ui:prop.bevel}} és a {{ui:prop.segments}} csak kitöltött betűknél létezik.
+Külső vonalnál, középre igazított vonalnál vagy a {{ui:prop.sketchFill.grow}} beállításnál a szöveg doboza nő, a betűk viszont megtartják a méretüket. A {{ui:prop.bevel}} és a {{ui:prop.segments}} csak kitöltött betűknél létezik.
 
 ## Rétegek és névcímkék
 

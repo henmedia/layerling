@@ -1235,10 +1235,22 @@ export function textGlyphCharacters(shape: WorkplaneShape): { char: string; inde
   return drawn.flatMap(({ char, index }) => (char.trim() || !shape.textVertical ? font.generateShapes(char, LAYOUT_SIZE).map(() => ({ char: char.trim() || "?", index })) : []));
 }
 
+/**
+ * Placeholder geometry returned when a text or fill leaves nothing behind (e.g. Narrower wider than all strokes,
+ * a flush pocket consuming the whole layer, or a cable channel swallowing a thin text). Tagged `userData.emptyFill`
+ * so the viewport skips drawing it and mesh/boolean/export paths treat it as empty rather than a 0.001 mm needle.
+ */
+export function emptyTextGeometry(height = 0.001): THREE.BufferGeometry {
+  const empty = new THREE.BoxGeometry(0.001, Math.max(0.001, height), 0.001);
+  empty.userData.emptyFill = true;
+  empty.computeBoundingBox();
+  return empty;
+}
+
 export function createTextGeometry(shape: WorkplaneShape): THREE.BufferGeometry {
   if (shape.textCurved) {
     const curved = buildCurvedText(shape);
-    if (!curved) return new THREE.BoxGeometry(0.001, shape.height, 0.001);
+    if (!curved) return emptyTextGeometry(shape.height);
     // The letters' middle in the middle of the box (#2196); an older text keeps the circle's centre there.
     const middle = curvedExtent(curved, curvedTextTight(shape));
     if (middle && (middle.x !== 0 || middle.z !== 0)) curved.translate(-middle.x, 0, -middle.z);
