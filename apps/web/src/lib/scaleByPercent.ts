@@ -7,6 +7,7 @@ import { eggScaledPatch, eggSize, isParametricEgg } from "@/lib/eggPlan";
 import { scaledSlopePatch } from "@/lib/edgeTreatmentHistory";
 import { houseRoofScaledPatch } from "@/lib/houseRoof";
 import { shapedScaledPatch } from "@/lib/shapedCylinder";
+import { turningKnobScaledPatch } from "@/lib/turningKnob";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampParts, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, normalizePipeClampSpacer, normalizePipeClampSpacerThickness, normalizePipeClampWall, pipeClampPlan } from "@/lib/pipeClampPlan";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
@@ -64,6 +65,8 @@ export function innerMeasuresScaledPatch(shape: WorkplaneShape, scaleX: number, 
   if (shape.kind === "houseRoof") return houseRoofScaledPatch(shape, scaleX, scaleZ, scaleHeight);
   // A shaped cylinder's bulges, rims and wall grow with it (Discussion #3065).
   if (shape.kind === "shapedCylinder") return shapedScaledPatch(shape, scaleX, scaleZ, scaleHeight);
+  // A turning knob's outer grip and collar grow with it while bought-part centre measures stay fixed (Discussion #3116).
+  if (shape.kind === "turningKnob") return turningKnobScaledPatch(shape, scaleX, scaleZ, scaleHeight);
   if (shape.kind === "arrow") return arrowScaledPatch({ ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) }, scaleX, scaleZ);
   if (shape.kind === "profileBar") return profileBarScaledPatch({ ...shape, width: shapeWidth(shape) }, scaleX, scaleHeight);
   if (shape.kind === "corrugatedSheet") return corrugatedScaledPatch({ ...shape, width: shapeWidth(shape) }, scaleX, scaleHeight);
@@ -300,7 +303,7 @@ export function scaleShapesByPercent(
       : plain && shape.kind === "pipeClamp" ? pipeClampScaledPatch(shape, factor, height)
         : plain && (shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "thread") ? canonicalScaledPatch(shape, patch)
           : null;
-    if (rebuilt || isSkadisHolder || isOpenGrid || shape.kind === "pulley" || shape.kind === "bearing" || (plain && (shape.kind === "egg" || shape.kind === "brick" || shape.kind === "braille" || shape.kind === "latch"))) {
+    if (rebuilt || isSkadisHolder || isOpenGrid || shape.kind === "pulley" || shape.kind === "bearing" || shape.kind === "turningKnob" || (plain && (shape.kind === "egg" || shape.kind === "brick" || shape.kind === "braille" || shape.kind === "latch"))) {
       // Its sizes are not quite the box's times the factor where a setting reached its limit (or, on a clamp, the
       // screws set the least height, or, on a pulley, teeth or belt width snap): the middle stays where the scale puts
       // it, and the bottom is set as the scale says, so a turned one neither floats nor sinks under the plate.

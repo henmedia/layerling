@@ -951,8 +951,12 @@ export type RoundGearMeasures = RoundWave & {
  * `halfThickness` (an angle from its centre line) wide on each side where it crosses `midRadius`.
  * Two arcs per pitch cannot stand deeper than about half a pitch without bulging at the foot -
  * the callers keep their teeth lower than that.
+ *
+ * A wide, shallow wave needs tooth arcs rounder than it is deep. Gears and knurls have always stopped
+ * at that depth, with narrower teeth, and keep that form so saved designs stay as they are; the wave is
+ * only evened out where it would fall apart otherwise. `even` asks for the full thickness always.
  */
-export function roundWave(teeth: number, tipRadius: number, rootRadius: number, midRadius: number, halfThickness: number, firstCentre: number): RoundWave {
+export function roundWave(teeth: number, tipRadius: number, rootRadius: number, midRadius: number, halfThickness: number, firstCentre: number, even = false): RoundWave {
   const half = Math.PI / teeth;
   const gapCos = Math.cos(half);
   const gapSin = Math.sin(half);
@@ -993,7 +997,51 @@ export function roundWave(teeth: number, tipRadius: number, rootRadius: number, 
     if (at !== null && at < halfThickness) low = middle;
     else high = middle;
   }
-  const gap = gapFor(low) ?? { toothCentre: tipRadius - low, gapRadius: depth * 0.02, gapCentre: rootRadius + depth * 0.02 };
+  const within = gapFor(low);
+  if (within && (!even || (thickness(depth) ?? 0) >= halfThickness)) {
+    return { teeth, tipRadius, rootRadius, toothCentre: within.toothCentre, toothRadius: low, gapCentre: within.gapCentre, gapRadius: within.gapRadius, firstCentre };
+  }
+
+  // Shallow wave: the tooth arc needs a radius larger than `depth` to reach `halfThickness`.
+  // Closed-form tangent gap circle for any toothRadius in (rtMin, rtMax).
+  const gapExact = (toothRadius: number) => {
+    const toothCentre = tipRadius - toothRadius;
+    const num = toothCentre * toothCentre + rootRadius * rootRadius - 2 * toothCentre * rootRadius * gapCos - toothRadius * toothRadius;
+    const den = 2 * (toothRadius + toothCentre * gapCos - rootRadius);
+    if (!(num > 0 && den > 1e-12)) return null;
+    const gapRadius = num / den;
+    if (!Number.isFinite(gapRadius) || gapRadius <= 0) return null;
+    return { toothCentre, gapRadius, gapCentre: rootRadius + gapRadius };
+  };
+  const thicknessExact = (toothRadius: number) => {
+    const gap = gapExact(toothRadius);
+    if (!gap) return null;
+    const { toothCentre, gapCentre, gapRadius } = gap;
+    if (toothCentre <= 1e-9 || gapCentre <= 1e-9) return null;
+    const towards = toothRadius / (toothRadius + gapRadius);
+    const touchX = toothCentre + (gapCentre * gapCos - toothCentre) * towards;
+    const touchZ = gapCentre * gapSin * towards;
+    const angleAt = (centre: number, radius: number) => Math.acos(clamp((midRadius ** 2 + centre ** 2 - radius ** 2) / (2 * midRadius * centre), -1, 1));
+    return Math.hypot(touchX, touchZ) <= midRadius ? angleAt(toothCentre, toothRadius) : half - angleAt(gapCentre, gapRadius);
+  };
+  const rtMin = Math.max(0, (rootRadius - tipRadius * gapCos) / Math.max(1e-12, 1 - gapCos));
+  const rtMaxDen = 2 * (tipRadius - rootRadius * gapCos);
+  const rtMax = rtMaxDen > 1e-12
+    ? (tipRadius * tipRadius + rootRadius * rootRadius - 2 * tipRadius * rootRadius * gapCos) / rtMaxDen
+    : tipRadius;
+  high = Math.min(rtMax, tipRadius) * (1 - 1e-9);
+  low = Math.min(high, Math.max(depth, rtMin + Math.max(1e-6, (high - rtMin) * 1e-6)));
+  const atLow = thicknessExact(low);
+  if (atLow !== null && atLow >= halfThickness) {
+    low = Math.max(depth * 0.02, rtMin + Math.max(1e-6, (high - rtMin) * 1e-6));
+  }
+  for (let step = 0; step < 60; step += 1) {
+    const middle = (low + high) / 2;
+    const at = thicknessExact(middle);
+    if (at !== null && at < halfThickness) low = middle;
+    else high = middle;
+  }
+  const gap = gapExact(low) ?? { toothCentre: tipRadius - low, gapRadius: depth * 0.02, gapCentre: rootRadius + depth * 0.02 };
   return { teeth, tipRadius, rootRadius, toothCentre: gap.toothCentre, toothRadius: low, gapCentre: gap.gapCentre, gapRadius: gap.gapRadius, firstCentre };
 }
 

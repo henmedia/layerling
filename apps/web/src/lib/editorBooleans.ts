@@ -49,6 +49,7 @@ import { corrugatedIsStretched, corrugatedScaledPatch } from "@/lib/corrugatedSh
 import { arrowScaledPatch } from "@/lib/arrowShape";
 import { houseRoofIsStretched, houseRoofScaledPatch } from "@/lib/houseRoof";
 import { shapedIsStretched, shapedScaledPatch } from "@/lib/shapedCylinder";
+import { turningKnobScaledPatch } from "@/lib/turningKnob";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { normalizeTClipSeatWall } from "@/lib/skadisGeometry";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cutsAsHoleInGroup, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
@@ -6217,6 +6218,8 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       ...(resized && child.kind === "houseRoof" ? houseRoofScaledPatch(child, partScale.width, partScale.depth, partScale.height) : {}),
       // A shaped cylinder's bulges, rims and wall are in millimetres and stretch with it (Discussion #3065).
       ...(resized && child.kind === "shapedCylinder" ? shapedScaledPatch(child, partScale.width, partScale.depth, partScale.height) : {}),
+      // A turning knob's outer grip and collar stretch with it while its bought-part centre stays fixed (Discussion #3116).
+      ...(resized && child.kind === "turningKnob" ? turningKnobScaledPatch(child, partScale.width, partScale.depth, partScale.height) : {}),
       // A profile bar's walls stretch with the side they lie across (Discussion #3039).
       ...(resized && child.kind === "profileBar" ? profileBarScaledPatch({ ...child, width: shapeWidth(child) }, partScale.width, partScale.height) : {}),
       // A corrugated sheet keeps its corrugations, each as much wider as the sheet is (Discussion #2824).

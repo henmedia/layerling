@@ -48,10 +48,13 @@ export function maxRoundKnurlDepth(diameter: number, count: number) {
   return Math.max(MIN_KNURL_DEPTH, (0.45 * Math.PI * diameter) / Math.max(1, count));
 }
 
-/** The round knurl's wave: ridges on the outer radius, grooves `depth` in, as wide as the ridges halfway down. */
-export function roundKnurlWave(diameter: number, count: number, depth: number): RoundWave {
+/**
+ * The round knurl's wave: ridges on the outer radius, grooves `depth` in, as wide as the ridges halfway down.
+ * Few shallow grooves are wider than the ridges unless `even` is asked for (see roundWave).
+ */
+export function roundKnurlWave(diameter: number, count: number, depth: number, even = false): RoundWave {
   const radius = diameter / 2;
-  return roundWave(count, radius, radius - depth, radius - depth / 2, Math.PI / (2 * count), 0);
+  return roundWave(count, radius, radius - depth, radius - depth / 2, Math.PI / (2 * count), 0, even);
 }
 
 /** Narrowest groove pitch around the grip, in mm: finer than this no FDM printer shows. */

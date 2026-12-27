@@ -438,6 +438,14 @@ De {{ui:shape.knurl}} is een ronde greep met groeven rondom, voor knoppen, duimw
 
 Rechte en ronde kartels zijn exacte lichamen, dus de randen kunnen worden gebroken en afgerond. Gekruiste kartels blijven een mesh, omdat het als exact lichaam met 30 groeven bijna een minuut zou duren om te berekenen. Voor een knop op een as groepeer je de kartel met een gat, zoals een {{ui:shape.thread}} ingesteld als getapt gat. Groeven ondieper dan 0,4 mm print bijna geen printer netjes, en layerling zet ze rondom de greep niet dichter dan 0,8 mm bij elkaar: een dunne greep krijgt er minder.
 
+## Draaiknoppen
+
+De {{ui:shape.turningKnob}} onder {{ui:library.section.connections}} maakt grepen om te klemmen en te draaien zonder geprinte schroefdraad – voor een gekochte bout, moer, draadinzet of as. Onder {{ui:prop.turningKnobGrip}} kies je {{ui:turningKnob.grip.star}} (3 tot 12 punten om stevig vast te draaien), {{ui:turningKnob.grip.wing}} (twee vleugels om snel met de hand aan te draaien), {{ui:turningKnob.grip.pointer}} (één arm als wijzer) of {{ui:turningKnob.grip.fluted}} (ronde gecanneleerde greep voor fijn afstellen).
+
+![De vier grepen naast elkaar: sterknop, vleugelknop, wijzerknop en gecanneleerd.](shot:turning-knob)
+
+De knop staat met de greep op de bouwplaat en de ronde kraag zit bovenop naar het werkstuk toe, zodat hij zonder steunen print. Onder {{ui:prop.turningKnobCenter}} kies je het midden: {{ui:turningKnob.center.hex}} (zeskantkamer M3–M20 of eigen maat plus doorgaand gat; met {{ui:turningKnob.pocketSide.grip}} opent de kamer op de bouwplaat en vormt het plafond een kleine brug bij het printen), {{ui:turningKnob.center.insert}} (gat aan de kraagzijde, 1 mm dieper dan de inzet), {{ui:turningKnob.center.shaft}} (ronde, D-, dubbel-D- of vertande as), {{ui:turningKnob.center.round}} of {{ui:turningKnob.center.none}}. Voor een knop met geprinte schroefdraad gebruik je de vorm {{ui:shape.thread}}.
+
 ## Zwaluwstaart
 
 De {{ui:shape.dovetail}} is de verbinding waarbij twee delen in elkaar haken en alleen zijwaarts in elkaar geschoven kunnen worden. Je stelt de breedte aan het brede uiteinde in, de {{ui:prop.dovetailNeckWidth}} en de lengte van de staart. Kopieer de staart voor de andere kant en maak van de kopie een gat: {{ui:prop.dovetailClearance}} geeft dan een beetje speling, zodat de verbinding na het printen niet klemt.

@@ -362,6 +362,7 @@ import { latchBox, latchPartSwitch, latchPlan, normalizeLatchPart } from "@/lib/
 import { pipeClampPlan } from "@/lib/pipeClamp";
 import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
 import { mcpCheckLidWords } from "@/lib/mcpLidWords";
+import { turningKnobGripSwitchPatch, turningKnobResolvedPatch } from "@/lib/turningKnob";
 import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpNonSolidRefusal, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, referencePoints } from "@/lib/workplaneNotes";
@@ -25240,16 +25241,25 @@ export function LayerlingEditor({
         }
         // The bore for a motor shaft (Discussion #2436): "round" clears the form, which the settings above leave
         // out, and a new form without a width starts from its own, as in the properties.
-        if ((target.kind === "gear" || target.kind === "hirth" || target.kind === "pulley") && (params.boreForm === "round" || params.boreForm === "d" || params.boreForm === "doubleD" || params.boreForm === "spline")) {
+        if ((target.kind === "gear" || target.kind === "hirth" || target.kind === "pulley" || target.kind === "turningKnob") && (params.boreForm === "round" || params.boreForm === "d" || params.boreForm === "doubleD" || params.boreForm === "spline")) {
           patch.boreForm = params.boreForm === "round" ? undefined : params.boreForm;
           if (params.boreFlat === undefined && patch.boreForm !== target.boreForm) patch.boreFlat = undefined;
           if (params.boreTeeth === undefined && patch.boreForm !== target.boreForm) patch.boreTeeth = undefined;
           if (patch.boreForm === undefined) patch.boreRotation = undefined;
         }
-        if ((target.kind === "gear" || target.kind === "hirth" || target.kind === "pulley") && typeof params.boreRotation === "number" && Number.isFinite(params.boreRotation)) {
+        if ((target.kind === "gear" || target.kind === "hirth" || target.kind === "pulley" || target.kind === "turningKnob") && typeof params.boreRotation === "number" && Number.isFinite(params.boreRotation)) {
           const nextForm = "boreForm" in patch ? patch.boreForm : target.boreForm;
           const rot = nextForm ? normalizeBoreRotation(params.boreRotation) : 0;
           patch.boreRotation = rot !== 0 ? rot : undefined;
+        }
+        if (target.kind === "turningKnob") {
+          const gripChanged = typeof patch.turningKnobGrip === "string" && patch.turningKnobGrip !== target.turningKnobGrip;
+          const base = gripChanged ? { ...turningKnobGripSwitchPatch(target, patch.turningKnobGrip as "star" | "wing" | "pointer" | "fluted"), ...patch } : patch;
+          // If hex size changed without an explicit pocketDepth, let the plan default pocketDepth to the new nut height + room.
+          if (patch.turningKnobHexSize !== undefined && patch.turningKnobHexSize !== target.turningKnobHexSize && params.turningKnobPocketDepth === undefined) {
+            base.turningKnobPocketDepth = undefined;
+          }
+          Object.assign(patch, turningKnobResolvedPatch(target, base));
         }
         // The settings keep only a reversed flank, so false is left out above: it turns the flank back here (Antigravity round 27).
         if (target.kind === "hirth" && params.hirthReverse === false) patch.hirthReverse = undefined;

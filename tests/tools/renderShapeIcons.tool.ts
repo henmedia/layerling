@@ -31,6 +31,7 @@ import { createLoftGeometry } from "@/lib/loftGeometry";
 import { createArrowGeometry } from "@/lib/arrowShape";
 import { createProfileBarGeometry } from "@/lib/profileBar";
 import { createCorrugatedSheetGeometry } from "@/lib/corrugatedSheet";
+import { createTurningKnobGeometry } from "@/lib/turningKnob";
 import { createScrewHoleGeometry } from "@/lib/screwHoleGeometry";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
 import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
@@ -652,6 +653,15 @@ describe("palette icons", () => {
       azimuth: 28,
       elevation: 30,
       build: () => createCorrugatedSheetGeometry({ width: 36, height: 7, depth: 30, corrugatedType: "wave", corrugatedThickness: 1.8, corrugatedPitch: 12 }),
+    });
+    render({
+      // A 6-lobe star turning knob with collar and hex pocket on top so the lobes, collar and centre pocket read clearly (Discussion #3116).
+      name: "apps/web/public/assets/editor/shape-icons-gray/turningKnob.png",
+      height: 15,
+      lay: false,
+      azimuth: 30,
+      elevation: 38,
+      build: () => createTurningKnobGeometry({ turningKnobGrip: "star", turningKnobDiameter: 40, turningKnobLobes: 6, turningKnobNotchDepth: 5, turningKnobTipRadius: 4.5, turningKnobCollarHeight: 3.5, turningKnobCollarDiameter: 22, turningKnobChamfer: 1, turningKnobCenter: "hex", turningKnobHexSize: "M8", turningKnobPocketSide: "collar", height: 15 }),
     });
     render({
       // A post with its hole and four gussets, from above so the hole shows.

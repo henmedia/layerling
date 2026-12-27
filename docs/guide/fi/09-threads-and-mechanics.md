@@ -439,6 +439,14 @@ Lopputuloksena on nippu paloja (verkkoja), jotka tulostat sellaisinaan. Jos et p
 
 Suora ja pyöreä uurteitus ovat tarkkoja kappaleita, joten niiden särmiä voi viistää ja pyöristää. Ristiin uurrettu jää verkoksi, koska tarkkana kappaleena sen laskenta 30 uralla kestäisi lähes minuutin. Jos haluat nupin akseliin, ryhmitä uurteitus reiän kanssa, esimerkiksi kierteitetyksi reiäksi asetetun muodon {{ui:shape.thread}} kanssa. Alle 0,4 mm syviä uria tuskin mikään tulostin tulostaa siististi, eikä layerling aseta niitä tiheämpään kuin 0,8 mm:n välein tartuntapinnan ympärillä: ohut varsi saa niitä vähemmän.
 
+## Kääntönupit
+
+{{ui:shape.turningKnob}} kohdassa {{ui:library.section.connections}} luo kiristys- ja säätönuppeja ilman tulostettua kierrettä – ostetulle pultille, mutterille, kierreholkille tai akselille. Kohdassa {{ui:prop.turningKnobGrip}} valitset {{ui:turningKnob.grip.star}} (3–12 sakaraa lujaan kiristykseen), {{ui:turningKnob.grip.wing}} (kaksi siipeä nopeaan käsinkiristykseen), {{ui:turningKnob.grip.pointer}} (osoitin) tai {{ui:turningKnob.grip.fluted}} (pyöreä uritettu ote hienosäätöön).
+
+![Neljä otetta vierekkäin: tähti, siipi, osoitin ja uritettu.](shot:turning-knob)
+
+Nuppi seisoo otteellaan tulostusalustalla ja pyöreä kaulus on päällä työkappaletta vasten, joten se tulostuu ilman tukia. Kohdassa {{ui:prop.turningKnobCenter}} valitset keskiosan: {{ui:turningKnob.center.hex}} (kuusiotasku M3–M20 tai mukautettu sekä läpireikä; puolella {{ui:turningKnob.pocketSide.grip}} taskun katto on tulostettaessa pieni silta), {{ui:turningKnob.center.insert}} (reikä kauluksen puolella, 1 mm holkkia syvempi), {{ui:turningKnob.center.shaft}} (pyöreä, D-, tupla-D- tai ura-akseli), {{ui:turningKnob.center.round}} tai {{ui:turningKnob.center.none}}. Tulostetulla kierteellä varustettu nuppi tehdään muodolla {{ui:shape.thread}}.
+
 ## Lohenpyrstö
 
 {{ui:shape.dovetail}} on liitos, jossa kaksi osaa lukittuu toisiinsa ja voidaan liu'uttaa yhteen vain sivusuunnassa. Asetat leveän pään leveyden, arvon {{ui:prop.dovetailNeckWidth}} ja hännän pituuden. Kopioi häntä toiselle puolelle ja tee kopiosta reikä: {{ui:prop.dovetailClearance}} antaa tällöin hieman välystä, jotta liitos ei jumitu tulostuksen jälkeen.

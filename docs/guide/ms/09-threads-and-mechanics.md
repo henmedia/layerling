@@ -439,6 +439,14 @@ Hasilnya ialah himpunan ruas (jejaring) yang anda cetak sebagaimana keadaannya. 
 
 Lorekan lurus dan bulat ialah jasad tepat, maka tepinya boleh diserongkan dan dibundarkan. Lorekan bersilang kekal sebagai jejaring, kerana sebagai jasad tepat ia mengambil masa hampir seminit untuk dikira dengan 30 alur. Untuk tombol pada aci, himpunkan lorekan dengan lubang, seperti {{ui:shape.thread}} yang ditetapkan sebagai lubang berulir. Alur yang lebih cetek daripada 0.4 mm sukar dicetak dengan bersih oleh hampir mana-mana pencetak, dan layerling tidak meletakkannya lebih rapat daripada 0.8 mm di sekeliling genggaman: genggaman yang nipis mendapat bilangan alur yang lebih sedikit.
 
+## Tombol pusing
+
+{{ui:shape.turningKnob}} di bawah {{ui:library.section.connections}} membina genggaman untuk mengapit dan memutar tanpa ulir bercetak – bagi bolt, nat, sisipan berulir atau aci beli. Di bawah {{ui:prop.turningKnobGrip}} anda memilih {{ui:turningKnob.grip.star}} (3 hingga 12 bucu untuk apitan kuat), {{ui:turningKnob.grip.wing}} (dua lengan untuk pengetatan tangan pantas), {{ui:turningKnob.grip.pointer}} (satu lengan penunjuk) atau {{ui:turningKnob.grip.fluted}} (genggaman bulat beralur untuk pelarasan halus).
+
+![Empat genggaman bersebelahan: bintang, sayap, penunjuk dan beralur.](shot:turning-knob)
+
+Tombol berdiri tegak di atas genggamannya pada plat cetakan dengan kolar bulat di atas menghadap bahan kerja, jadi ia dicetak tanpa sokongan. Di bawah {{ui:prop.turningKnobCenter}} anda memilih bahagian tengah: {{ui:turningKnob.center.hex}} (poket heksagon M3–M20 atau tersuai dengan lubang tembus; pada sisi {{ui:turningKnob.pocketSide.grip}} siling poket menjadi jambatan kecil semasa dicetak), {{ui:turningKnob.center.insert}} (lubang di sisi kolar, 1 mm lebih dalam daripada sisipan), {{ui:turningKnob.center.shaft}} (aci bulat, D, D-berkembar atau bergelugur), {{ui:turningKnob.center.round}} atau {{ui:turningKnob.center.none}}. Untuk tombol dengan ulir bercetak, gunakan bentuk {{ui:shape.thread}}.
+
 ## Ekor merpati
 
 {{ui:shape.dovetail}} ialah sendi yang mengunci dua bahagian antara satu sama lain dan hanya boleh digelongsorkan masuk dari sisi. Anda menetapkan lebar pada hujung lebar, {{ui:prop.dovetailNeckWidth}} dan panjang ekor. Salin ekor tersebut untuk bahagian satu lagi dan jadikan salinan itu sebagai lubang: {{ui:prop.dovetailClearance}} kemudiannya memberikan sedikit ruang gerak supaya sendi tidak tersekat selepas dicetak.

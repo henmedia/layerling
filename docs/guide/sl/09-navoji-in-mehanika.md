@@ -438,6 +438,14 @@ Rezultat je sveženj členov (mrež), ki ga natisneš, kot leži. Če ti razdeli
 
 Ravno in okroglo narebričenje sta natančni telesi, njuni robovi se lahko posnamejo in zaobljijo. Križno ostane mreža, saj bi ga kot natančno telo pri 30 žlebičih izračunavala skoraj minuto. Za gumb na osi narebričenje združiš v skupino z izvrtino, na primer z {{ui:shape.thread}} kot navojno luknjo. Žlebičev pod 0,4 mm globine skoraj noben tiskalnik ne natisne čisto, ožje od 0,8 mm na obodu pa layerling žlebičev sploh ne pusti: tanek ročaj dobi ustrezno manj.
 
+## Vrtljivi gumbi
+
+{{ui:shape.turningKnob}} pod {{ui:library.section.connections}} ustvari oprijeme za vpenjanje in vrtenje brez tiskanega navoja – za kupljen vijak, matico, navojni vložek ali gred. Pod {{ui:prop.turningKnobGrip}} izbereš {{ui:turningKnob.grip.star}} (3 do 12 krakov za močno zategovanje), {{ui:turningKnob.grip.wing}} (dve krili za hitro ročno zategovanje), {{ui:turningKnob.grip.pointer}} (en krak kazalec) ali {{ui:turningKnob.grip.fluted}} (okrogel žlebljen oprijem za fino nastavitev).
+
+![Štirje oprijemi drug ob drugem: zvezdast, krilat, kazalec in žlebljen.](shot:turning-knob)
+
+Gumb stoji z oprijemom na tiskalni plošči, okrogel ovratnik pa je zgoraj proti obdelovancu, zato se tiska brez podpor. Pod {{ui:prop.turningKnobCenter}} izbereš sredino: {{ui:turningKnob.center.hex}} (šestrobno ležišče M3–M20 ali po meri ter prehodna luknja; na strani {{ui:turningKnob.pocketSide.grip}} je strop ležišča pri tisku majhen most), {{ui:turningKnob.center.insert}} (luknja na strani ovratnika, 1 mm globlja od vložka), {{ui:turningKnob.center.shaft}} (okrogla, D, dvojna D ali ozobljena gred), {{ui:turningKnob.center.round}} ali {{ui:turningKnob.center.none}}. Za gumb s tiskanim navojem uporabi obliko {{ui:shape.thread}}.
+
 ## Lastovičji rep
 
 {{ui:shape.dovetail}} je zveza, pri kateri se dva dela zaskočita drug v drugega in ju je mogoče zložiti samo od strani. Nastaviš širino na širokem koncu, {{ui:prop.dovetailNeckWidth}} in dolžino čepa. Čep kopiraj za nasprotno stran in kopijo naredi za luknjo: {{ui:prop.dovetailClearance}} potem poskrbi za malo zračnosti, da se zveza po tisku ne zatika.

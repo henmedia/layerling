@@ -84,6 +84,9 @@ function mountDrawing(options: { workspace?: WorkplaneWorkspaceSettings } = {}) 
       initialSnap: 1,
       initialWorkspace: options.workspace ?? DEFAULT_WORKPLANE_WORKSPACE,
       onOperationChange: () => {},
+      // A sweep has a list beside the switch: which edge runs along the path.
+      operation: "sweep" as const,
+      onSweepAnchorChange: () => {},
       onPlanePoint: (pt: { x: number; z: number }) => {
         state.planePoints.push(pt);
         const newId = `p${profile.points.length + 1}`;
