@@ -241,4 +241,12 @@ describe("a loft between two sketches with the real OCCT kernel", () => {
     expect(() => loft(kernel, joined(rectangle(10, 10, 0, 0, "a"), rectangle(10, 10, 30, 0, "b")), rectangle(10, 10), at(0), at(10))).toThrow(SKETCH_LOFT_OUTLINES);
     expect(() => loft(kernel, joined(rectangle(20, 20, 0, 0, "o"), rectangle(10, 10, 0, 0, "i")), rectangle(20, 20), at(0), at(10))).toThrow(SKETCH_LOFT_HOLES);
   });
+
+  it("does not leave out an open line drawn beside a stroked outline", () => {
+    const wall: SketchStroke = { width: 2, align: "outside", join: "miter", cap: "flat" };
+    const line: SketchProfile = { points: [{ id: "l0", x: 40, z: 0, mode: "corner" }, { id: "l1", x: 60, z: 0, mode: "corner" }], segments: [{ id: "ls", kind: "line", startId: "l0", endId: "l1" }] };
+    expect(kernel.isValid(loft(kernel, rectangle(20, 20), rectangle(10, 10), at(0), at(10), wall))).toBe(true);
+    // The caller then takes the filled area, and says that there is more than one outline.
+    expect(() => loft(kernel, joined(rectangle(20, 20), line), rectangle(10, 10), at(0), at(10), wall)).toThrow(SKETCH_LOFT_STROKE_UNSUPPORTED);
+  });
 });

@@ -75,7 +75,7 @@ import { calibrateImage, centreImage, cropImage, imageAngleTo, imageCorners, ima
 import { MAX_TRACE_CORNER_ANGLE, MIN_TRACE_CORNER_ANGLE, type PictureTrace, type TracePart } from "@/lib/pictureTrace";
 import { planePointToTraced, tracedLinePath, tracedPixelSize, tracedPointOnPlane, tracePreviewPath, type TracedSize } from "@/lib/sketchImageTrace";
 import { useSketchImageTrace, type SketchImageTraceState } from "@/lib/useSketchImageTrace";
-import { DEFAULT_SKETCH_STROKE, SKETCH_STROKE_ALIGNS, SKETCH_STROKE_CAPS, SKETCH_STROKE_JOINS, sketchLineKinds } from "@/lib/sketchStroke";
+import { DEFAULT_SKETCH_STROKE, SKETCH_STROKE_ALIGNS, SKETCH_STROKE_CAPS, SKETCH_STROKE_JOINS, sketchLineKinds, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_WIDTH } from "@/lib/sketchStroke";
 import { selectWholeValue } from "@/lib/numberField";
 import { currentWheelSettings, frameHandleOutward, pointCarriedAlong, wheelNudgeAfterTurn, wheelNudgesSketch, wheelTurn } from "@/lib/wheelValueStep";
 import { isSweepEndSize, MAX_SWEEP_END_SIZE, MIN_SWEEP_END_SIZE } from "@/lib/sweepSketch";
@@ -6067,7 +6067,7 @@ function SketchStrokePanel({
             <input type="checkbox" checked={Boolean(stroke)} onChange={(event) => onChange(event.currentTarget.checked ? current : undefined)} />
             <span>{t("sketch.strokeOn")}</span>
           </label>
-          <SketchImageRange label={t("sketch.strokeWidth")} value={current.width} min={0.05} max={20} accuracy={accuracy} disabled={!stroke} onChange={(width) => set({ width })} />
+          <SketchImageRange label={t("sketch.strokeWidth")} value={current.width} min={MIN_SKETCH_STROKE_WIDTH} max={20} typedMax={MAX_SKETCH_STROKE_WIDTH} accuracy={accuracy} disabled={!stroke} onChange={(width) => set({ width })} />
           {openOnly
             ? options<StrokeSideChoice>(t("sketch.strokeAlign"), sideChoices, sideValue, sideLabel, setSide, t("sketch.strokeSideHint"), t("sketch.strokeSideHint"))
             : (

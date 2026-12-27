@@ -9074,6 +9074,8 @@ export function LayerlingEditor({
   const curveSketchThroughPointsAction = useCallback((ids: string[]) => {
     const result = curveThroughPoints(sketchProfile, ids);
     if (result) commitSketchProfile(result.profile, t("status.sketchCurveThroughPoints", { count: result.count }));
+    // Nothing to curve without taking the handles of the curves beside it.
+    else setNotice(t("status.sketchLineCannotCurve"));
   }, [commitSketchProfile, sketchProfile]);
 
   const curveSketchSegmentAction = useCallback((id: string) => {
