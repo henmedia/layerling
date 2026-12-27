@@ -1,8 +1,9 @@
-// @vitest-environment jsdom
+// The tests of audit-gp33-12-vase-in-the-editor.part1 to part3.test.ts, which share them out (partOfTests.ts) and set the jsdom environment.
 import { act, createElement, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, vi } from "vitest";
 import { t } from "@/lib/i18n";
+import { itOfPart } from "./partOfTests";
 import { projectShapesFingerprint } from "@/lib/editorHistory";
 import { buildVaseBody, type VaseBodyWorkerRequest } from "@/lib/vaseBody";
 import type { WorkplaneNote, WorkplaneShape } from "@/types/layerling";
@@ -85,6 +86,7 @@ const laterForReal = setImmediate;
 const PICTURE = `data:image/png;base64,${"A".repeat(200)}`;
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
+const it = itOfPart([1, 29, 57]);
 vi.setConfig({ testTimeout: 60000 });
 
 // One clock for all tests: the vase's module remembers when it showed a step last.
