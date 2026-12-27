@@ -3892,6 +3892,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "inspector.pivot": "Kiertopiste",
   "inspector.pivotRemove": "Poista",
   "inspector.taper": "Kavennus",
+  "inspector.partsOwnDeformHint": "Koskee kaikkia osia yhdessä. Jollakin sisällä olevalla osalla on omat arvonsa: ”{button}” näyttää ne.",
   "inspector.twist": "Kiertymä ja kallistus",
   "inspector.slope": "Kaltevuus",
   "prop.slopeSide": "Matalampi pää",

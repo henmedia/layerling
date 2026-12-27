@@ -4174,6 +4174,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "inspector.pivot": "Střed otáčení",
   "inspector.pivotRemove": "Odstranit",
   "inspector.taper": "Zúžení",
+  "inspector.partsOwnDeformHint": "Platí pro všechny části dohromady. Některá část uvnitř má vlastní hodnoty: zobrazí je „{button}“.",
   "inspector.twist": "Zkroucení a náklon",
   "inspector.slope": "Sklon po délce",
   "prop.slopeSide": "Nižší konec",

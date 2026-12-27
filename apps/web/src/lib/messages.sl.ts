@@ -3202,6 +3202,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.pivot": "Vrtišče",
   "inspector.pivotRemove": "Odstrani",
   "inspector.taper": "Zožitev",
+  "inspector.partsOwnDeformHint": "Velja za vse dele skupaj. Eden od delov v notranjosti ima svoje vrednosti: pokaže jih »{button}«.",
   "inspector.twist": "Zasuk in nagib",
   "inspector.slope": "Naklon po dolžini",
   "prop.slopeSide": "Nižji konec",

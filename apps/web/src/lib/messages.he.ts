@@ -4053,6 +4053,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.pivot": "ציר סיבוב",
   "inspector.pivotRemove": "הסרה",
   "inspector.taper": "התחדדות",
+  "inspector.partsOwnDeformHint": "חל על כל החלקים יחד. לחלק בפנים יש ערכים משלו: \"{button}\" מציג אותם.",
   "inspector.twist": "פיתול והטיה",
   "inspector.slope": "שיפוע לאורך",
   "prop.slopeSide": "הקצה הנמוך",

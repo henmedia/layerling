@@ -3892,6 +3892,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "inspector.pivot": "Dönme noktası",
   "inspector.pivotRemove": "Kaldır",
   "inspector.taper": "Daralma",
+  "inspector.partsOwnDeformHint": "Tüm parçalar için birlikte geçerlidir. İçindeki bir parçanın kendi değerleri var: \"{button}\" bunları gösterir.",
   "inspector.twist": "Burgu ve eğim",
   "inspector.slope": "Boyunca eğim",
   "prop.slopeSide": "Alçak uç",

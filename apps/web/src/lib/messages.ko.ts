@@ -3892,6 +3892,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "inspector.pivot": "회전 중심점",
   "inspector.pivotRemove": "제거",
   "inspector.taper": "테이퍼",
+  "inspector.partsOwnDeformHint": "모든 부품을 합친 전체에 적용되는 값입니다. 안에 있는 부품에 자체 값이 있습니다. \"{button}\"에서 볼 수 있습니다.",
   "inspector.twist": "비틀기 및 기울이기",
   "inspector.slope": "길이 방향 경사",
   "prop.slopeSide": "낮은 쪽 끝",

@@ -4325,6 +4325,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.pivot": "Точка обертання",
   "inspector.pivotRemove": "Прибрати",
   "inspector.taper": "Конусність",
+  "inspector.partsOwnDeformHint": "Стосується всіх частин разом. Одна з частин усередині має власні значення: їх покаже «{button}».",
   "inspector.twist": "Скручування й нахил",
   "inspector.slope": "Ухил уздовж",
   "prop.slopeSide": "Нижчий кінець",

@@ -3909,6 +3909,7 @@ export const MESSAGES_EN = {
   "inspector.pivot": "Pivot",
   "inspector.pivotRemove": "Remove",
   "inspector.taper": "Taper",
+  "inspector.partsOwnDeformHint": "For all parts together. A part inside has values of its own: \"{button}\" shows them.",
   "inspector.twist": "Twist & Lean",
   "inspector.slope": "Slope Along",
   "prop.slopeSide": "Lower End",

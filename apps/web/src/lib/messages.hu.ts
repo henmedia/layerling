@@ -3898,6 +3898,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "inspector.pivot": "Forgatási pont",
   "inspector.pivotRemove": "Eltávolítás",
   "inspector.taper": "Kúposítás",
+  "inspector.partsOwnDeformHint": "Az összes részre együtt vonatkozik. Egy belső résznek saját értékei vannak: a „{button}” megmutatja őket.",
   "inspector.twist": "Csavarás és döntés",
   "inspector.slope": "Lejtés hosszában",
   "prop.slopeSide": "Alacsonyabb vég",

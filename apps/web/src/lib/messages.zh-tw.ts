@@ -3860,6 +3860,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "inspector.pivot": "旋轉中心",
   "inspector.pivotRemove": "移除",
   "inspector.taper": "錐度",
+  "inspector.partsOwnDeformHint": "適用於所有部件整體。其中有部件帶有自己的數值：「{button}」可顯示它們。",
   "inspector.twist": "扭曲與傾斜",
   "inspector.slope": "沿長度傾斜",
   "prop.slopeSide": "較低的一端",

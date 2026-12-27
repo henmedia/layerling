@@ -4487,6 +4487,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "inspector.pivot": "Rotationspunkt",
   "inspector.pivotRemove": "Fjern",
   "inspector.taper": "Tilspidsning",
+  "inspector.partsOwnDeformHint": "Gælder for alle dele samlet. En del indeni har sine egne værdier: \"{button}\" viser dem.",
   "inspector.twist": "Snoning & hældning",
   "inspector.slope": "Hældning på langs",
   "prop.slopeSide": "Laveste ende",

@@ -4060,6 +4060,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.pivot": "Pivot",
   "inspector.pivotRemove": "Elimină",
   "inspector.taper": "Îngustare",
+  "inspector.partsOwnDeformHint": "Se aplică tuturor părților împreună. O parte din interior are valori proprii: „{button}” le arată.",
   "inspector.twist": "Răsucire și înclinare",
   "inspector.slope": "Pantă pe lungime",
   "prop.slopeSide": "Capătul inferior",

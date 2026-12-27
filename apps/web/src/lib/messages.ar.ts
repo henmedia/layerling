@@ -4429,6 +4429,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.pivot": "محور الدوران",
   "inspector.pivotRemove": "إزالة",
   "inspector.taper": "استدقاق",
+  "inspector.partsOwnDeformHint": "القيم هنا لجميع الأجزاء معًا. لأحد الأجزاء في الداخل قيم خاصة به: يعرضها «{button}».",
   "inspector.twist": "التواء وميل",
   "inspector.slope": "الميل على الطول",
   "prop.slopeSide": "الطرف الأدنى",

@@ -4163,6 +4163,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.pivot": "Punkt obrotu",
   "inspector.pivotRemove": "Usuń",
   "inspector.taper": "Zwężenie",
+  "inspector.partsOwnDeformHint": "Dotyczy wszystkich części razem. Jedna z części w środku ma własne wartości: pokaże je „{button}”.",
   "inspector.twist": "Skręt i pochylenie",
   "inspector.slope": "Spadek wzdłuż",
   "prop.slopeSide": "Niższy koniec",

@@ -3900,6 +3900,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "inspector.pivot": "ピボット",
   "inspector.pivotRemove": "削除",
   "inspector.taper": "テーパー",
+  "inspector.partsOwnDeformHint": "すべてのパーツをまとめた値です。中のパーツに固有の値があります。「{button}」で表示できます。",
   "inspector.twist": "ねじれと傾き",
   "inspector.slope": "長さ方向の勾配",
   "prop.slopeSide": "低い側のはし",

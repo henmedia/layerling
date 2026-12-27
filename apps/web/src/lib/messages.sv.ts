@@ -3981,6 +3981,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "inspector.pivot": "Rotationspunkt",
   "inspector.pivotRemove": "Ta bort",
   "inspector.taper": "Avsmalning",
+  "inspector.partsOwnDeformHint": "Gäller alla delar tillsammans. En del inuti har egna värden: \"{button}\" visar dem.",
   "inspector.twist": "Vridning & lutning",
   "inspector.slope": "Lutning längs med",
   "prop.slopeSide": "Lägre ände",

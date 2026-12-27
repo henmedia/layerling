@@ -4337,6 +4337,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.pivot": "Центр вращения",
   "inspector.pivotRemove": "Удалить",
   "inspector.taper": "Сужение",
+  "inspector.partsOwnDeformHint": "Относится ко всем частям вместе. У одной из частей внутри свои значения: их покажет «{button}».",
   "inspector.twist": "Скручивание и наклон",
   "inspector.slope": "Уклон по длине",
   "prop.slopeSide": "Нижний конец",

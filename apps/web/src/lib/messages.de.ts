@@ -3908,6 +3908,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "inspector.pivot": "Drehpunkt",
   "inspector.pivotRemove": "Entfernen",
   "inspector.taper": "Verjüngung",
+  "inspector.partsOwnDeformHint": "Gilt für alle Teile zusammen. Ein Teil darin hat eigene Werte: „{button}“ zeigt sie.",
   "inspector.twist": "Verdrehung & Neigung",
   "inspector.slope": "Gefälle in der Länge",
   "prop.slopeSide": "Tieferes Ende",

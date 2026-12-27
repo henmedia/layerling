@@ -3909,6 +3909,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "inspector.pivot": "Draaipunt",
   "inspector.pivotRemove": "Verwijderen",
   "inspector.taper": "Tapsheid",
+  "inspector.partsOwnDeformHint": "Geldt voor alle onderdelen samen. Een onderdeel erin heeft eigen waarden: \"{button}\" toont ze.",
   "inspector.twist": "Draaiing & helling",
   "inspector.slope": "Helling in de lengte",
   "prop.slopeSide": "Laagste uiteinde",

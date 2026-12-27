@@ -712,7 +712,7 @@ import { boundsForShapes, meshAabb } from "@/lib/editorMeshCore";
 import { madeToKeep, manifoldFaults, manifoldRevision, measuredForView } from "@/lib/manifoldHandle";
 import { undersideOffsetFromBox } from "@/lib/positionUnderside";
 import { MAX_BUILD_PLATES, plateMiddleOfShapes, plateOffsetOfShape, plateOffsetZOfShape } from "@/lib/buildPlates";
-import { isNonSolidShape, normalizeGroupResize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeOverallFootprintDimensions, shapeSupportsTaper, shapeTaperDimensions, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
+import { isNonSolidShape, normalizeGroupResize, resizedShapeSize, shapeDepth, shapeHasExtrudeDeform, shapeHasTaper, shapeLocalOffset, shapeOverallFootprintDimensions, shapeSupportsTaper, shapeTaperDimensions, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
 import { shapeBeforeEdgeTreatments, tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
 import { edgeHistoryLabel } from "@/lib/edgeHistoryLabel";
 import { MAX_SKETCH_REVOLVE_TURNS, normalizeSketchRevolveSettings } from "@/lib/sketchRevolve";
@@ -10400,6 +10400,11 @@ function PartColorInput({ color, disabled, onCommit }: { color: string; disabled
   return <input ref={ref} type="color" defaultValue={color} disabled={disabled} />;
 }
 
+/** Whether a part of the group, at any depth, passes the test; the group itself does not count. */
+function anyPart(group: WorkplaneShape, test: (part: WorkplaneShape) => boolean): boolean {
+  return group.groupedShapes?.some((part) => test(part) || anyPart(part, test)) ?? false;
+}
+
 export function ShapeInspector({
   shape,
   snap,
@@ -10892,6 +10897,10 @@ export function ShapeInspector({
     ? properties.filter((property) => ["helixAngle", "bevelHelixAngle", "ringRackHelixAngle", "ringRackHerringbone", "quality"].includes(property.id))
     : [];
   const taper = shapeTaperDimensions(shape);
+  // On a group these cards are about the whole: a tapered box with a hole pattern read as straight, its own taper gone.
+  const partsTapered = Boolean(onOpenGroup) && anyPart(shape, shapeHasTaper);
+  const partsTwisted = Boolean(onOpenGroup) && anyPart(shape, shapeHasExtrudeDeform);
+  const partsOwnDeformHint = t("inspector.partsOwnDeformHint", { button: t(shape.groupOperation === "bundle" ? "group.editBundle" : "group.edit") });
   const taperDimensionMax = shapeDimensionLimit(workspace, shape.kind, DEFAULT_TAPER_DIMENSION_MAX);
   // Keep proportions (#1229): length and width of one end change together, in the ratio they have now.
   // Top and bottom stay apart, or there would be nothing left to taper.
@@ -12183,6 +12192,7 @@ export function ShapeInspector({
           {taperOpen ? (
             <div className="property-list" id={`taper-${shape.id}`}>
               <ShapePropertyRows formulas={shape.formulas} onFormula={noteFormula} properties={taperProperties} defaults={propertyDefaults?.taper} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} />
+              {partsTapered ? <p className="cylinder-wrap-hint" data-testid="parts-own-taper">{partsOwnDeformHint}</p> : null}
               {deformZones > 0 && onDeformKeepingZones && hasZoneDeform(shape) ? (
                 <div className="keep-shape-zone-deform">
                   <p className="cylinder-wrap-hint">{t("inspector.deformZonesHint", { count: deformZones })}</p>
@@ -12210,6 +12220,7 @@ export function ShapeInspector({
           {twistOpen ? (
             <div className="property-list" id={`twist-${shape.id}`}>
               <ShapePropertyRows formulas={shape.formulas} onFormula={noteFormula} properties={twistProperties} defaults={propertyDefaults?.twist} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} />
+              {partsTwisted ? <p className="cylinder-wrap-hint" data-testid="parts-own-twist">{partsOwnDeformHint}</p> : null}
               {deformZones > 0 && onDeformKeepingZones && hasZoneDeform(shape) ? (
                 <div className="keep-shape-zone-deform">
                   <p className="cylinder-wrap-hint">{t("inspector.deformZonesHint", { count: deformZones })}</p>

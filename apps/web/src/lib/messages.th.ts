@@ -3892,6 +3892,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "inspector.pivot": "จุดหมุน",
   "inspector.pivotRemove": "เอาออก",
   "inspector.taper": "เรียวลง",
+  "inspector.partsOwnDeformHint": "ใช้กับทุกชิ้นส่วนรวมกัน ชิ้นส่วนข้างในมีค่าของตัวเอง: \"{button}\" จะแสดงค่าเหล่านั้น",
   "inspector.twist": "บิดและเอน",
   "inspector.slope": "ลาดไปตามแนว",
   "prop.slopeSide": "ปลายด้านต่ำ",

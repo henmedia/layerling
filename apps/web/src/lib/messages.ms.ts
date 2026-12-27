@@ -3892,6 +3892,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "inspector.pivot": "Titik pangsi",
   "inspector.pivotRemove": "Buang",
   "inspector.taper": "Tirus",
+  "inspector.partsOwnDeformHint": "Untuk semua bahagian bersama. Satu bahagian di dalamnya mempunyai nilai sendiri: \"{button}\" memaparkannya.",
   "inspector.twist": "Pulas dan condong",
   "inspector.slope": "Kecerunan sepanjang",
   "prop.slopeSide": "Hujung bawah",
