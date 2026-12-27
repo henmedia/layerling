@@ -250,7 +250,7 @@ import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle } from "@/lib/overhang";
 import { bodyOverhang, overhangBodies, overhangCover, overhangFiguresText, plateEdgeOverhang, type OverhangFigures } from "@/lib/overhangFigures";
 import { sectionMeasurement, sectionPointToWorld, snapSectionPoint } from "@/lib/sectionMeasure";
 import { DEFAULT_INFILL_PERCENT, DEFAULT_WALLS, PRINT_MATERIAL_DENSITY, PRINT_MATERIALS, FILAMENT_DIAMETER_MM, normalizePrintMaterial, printEstimate, printEstimateWithInfill, roundPrintEstimateValue } from "@/lib/printEstimate";
-import { edgesCarriedByPose, hollowWallBands, matchingEdgeIds, sameNumberedEdgeIds, sharpAngleForEdges } from "@/lib/edgeMatching";
+import { edgesCarriedByPose, hollowWallBands, matchingEdgeIds, sameNumberedEdgeIds, samePreparedPartKinds, sharpAngleForEdges } from "@/lib/edgeMatching";
 import { readEdgeModifierSettings, rememberEdgeModifierSetting, startingEdgeModifierAmount, type EdgeModifierSettings } from "@/lib/edgeModifierMemory";
 import { getEditorProfile, profileBooleanValue, profileToolVisible } from "@/lib/editorProfile";
 import { simpleModeKeepsTool } from "@/lib/simpleMode";
@@ -12442,7 +12442,8 @@ export function LayerlingEditor({
     if (response.type !== "ready") {
       throw new Error("The CAD worker did not return an edge list");
     }
-    return { response, sourceParts, prepareTimeoutMs };
+    const partKinds = partInputs.map((part) => (part.brep ? "brep" : part.mesh ? "mesh" : "exact"));
+    return { response, sourceParts, prepareTimeoutMs, partKinds };
   }, [postCadModifierRequestAsync]);
 
   // `lay` only computes the treated body and hands it back, without the checks and the commit: a hollow
@@ -12654,7 +12655,7 @@ export function LayerlingEditor({
     // A building part joined another way since: its numbers name other edges now, so nothing is prepared and the edges are picked anew.
     if (numberedOnFormerArchPart(entry)) throw new Error("The edges of the stored treatment were not found again on the exact body");
     if (!resized && !meshNumbered) return storedIds;
-    const [{ response: old }, { response: fresh }] = [
+    const [{ response: old, partKinds: oldParts }, { response: fresh, partKinds: freshParts }] = [
       await prepareCadModifierForMcp(entry.before, sharpAngle, { meshNumbered }),
       await prepareCadModifierForMcp(restored, sharpAngle),
     ];
@@ -12670,6 +12671,9 @@ export function LayerlingEditor({
       const found = matchingEdgeIds(oldEdges, storedIds, fresh.edges, selectable(fresh.edges, freshAngle));
       if (!found) throw new Error("The edges of the stored treatment were not found again on the exact body");
       return found;
+    }
+    if (!samePreparedPartKinds(oldParts, freshParts)) {
+      return matchingEdgeIds(oldEdges, storedIds, fresh.edges, selectable(fresh.edges, freshAngle)) ?? [];
     }
     return sameNumberedEdgeIds(oldEdges, storedIds, fresh.edges, selectable(fresh.edges, freshAngle), selectable(oldEdges, oldAngle))
       ?? matchingEdgeIds(oldEdges, storedIds, fresh.edges, selectable(fresh.edges, freshAngle)) ?? storedIds;

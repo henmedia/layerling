@@ -89,6 +89,15 @@ export function sharpAngleForEdges(
 }
 
 /**
+ * Whether `oldParts` and `freshParts` were prepared through the same part representations (`"brep"`, `"exact"`, or `"mesh"`).
+ * When a preserved B-Rep (e.g. an offset or filleted body) falls back to its retessellated mesh on resize, or an opened group
+ * collapses to one mesh, edge numbers come from a different builder and must be matched by place instead of `sameNumberedEdgeIds`.
+ */
+export function samePreparedPartKinds(oldParts: readonly string[], freshParts: readonly string[]): boolean {
+  return oldParts.length === freshParts.length && oldParts.every((kind, index) => kind === freshParts[index]);
+}
+
+/**
  * The picked edges of a body built anew from its changed sketch, by their numbers (#1804). A corner of the outline
  * dragged elsewhere takes its edges with it, so they do not lie where they lay, and in a frame that has grown the
  * others do not either. But a body built the same way from an outline with as many pieces has as many edges, and the
