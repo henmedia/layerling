@@ -14,7 +14,7 @@ import { closeSmallMeshHoles } from "@/lib/meshHoleFill";
 import { meshConvexContainsBoxCenter } from "@/lib/meshConvexity";
 import type { CadPartGrowth } from "@/lib/cadModifierTypes";
 import type { ManifoldToplevel } from "manifold-3d";
-import { freeManifold, loadedManifoldRuntime, madeToKeep, manifoldGaveUpOn, noteManifoldFault } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, madeToKeep, manifoldGaveUpOn, manifoldRevision, measuresStandIns, noteManifoldFault } from "@/lib/manifoldHandle";
 import { ADDITION, Brush, Evaluator, HOLLOW_INTERSECTION, HOLLOW_SUBTRACTION, INTERSECTION, SUBTRACTION, type CSGOperation } from "three-bvh-csg";
 import * as THREE from "three";
 import { ownerCoveringTriangle } from "@/lib/partColorCover";
@@ -4138,6 +4138,11 @@ function collectPartColors(shape: WorkplaneShape, into: Map<string, string>, pai
 /** A painted part of a group showing its parts' colours, and how a mesh in its place is put where the group's mesh lies. */
 type PaintedPartPlacement = { part: WorkplaneShape; place: (local: MeshData) => MeshData; affine: boolean };
 
+/** A group's visible solid parts, each closed, where and as large as the group draws it, with its colour. */
+export function drawnPartColorMeshes(group: WorkplaneShape) {
+  return partColorMeshes(group);
+}
+
 function partColorMeshes(
   shape: WorkplaneShape,
   painted?: PaintedPartPlacement[],
@@ -6374,8 +6379,13 @@ export function stretchIsEven([sx, sy, sz]: readonly [number, number, number]) {
   return Math.abs(sx - sy) < 1e-6 && Math.abs(sy - sz) < 1e-6;
 }
 
-/** What openedPartDeviation measured, for a group and a part of it. */
-const partDeviations = new WeakMap<WorkplaneShape, WeakMap<WorkplaneShape, number>>();
+/** What openedPartDeviation measured, for a group and a part of it, and with which kernel and fonts (measuredWith). */
+const partDeviations = new WeakMap<WorkplaneShape, WeakMap<WorkplaneShape, { with: string; deviation: number }>>();
+
+/** Until the kernel and the fonts are there, some parts are measured by a stand-in: a wall plate without its slots. */
+function measuredWith() {
+  return `${manifoldRevision()}|${measuresStandIns() ? 1 : 0}|${textFontsLoaded() ? 1 : 0}|${fontChangeCount()}`;
+}
 
 /**
  * How far a part opened out of a resized group is from what the group draws, as a share of the drawn volume or spread:
@@ -6385,7 +6395,8 @@ export function openedPartDeviation(part: WorkplaneShape, group: WorkplaneShape,
   let known = partDeviations.get(group);
   if (!known) partDeviations.set(group, known = new WeakMap());
   const before = known.get(part);
-  if (before !== undefined) return before;
+  const using = measuredWith();
+  if (before?.with === using) return before.deviation;
   // Opened without the group's own turn, so both are measured along the same axes.
   const [upright] = restoreGroupedChildren({
     ...group, groupedShapes: [part], rotation: 0, rotationX: 0, rotationZ: 0, mirrorX: undefined, mirrorY: undefined, mirrorZ: undefined,
@@ -6399,7 +6410,7 @@ export function openedPartDeviation(part: WorkplaneShape, group: WorkplaneShape,
     return Number.isNaN(share) ? Infinity : share;
   };
   const deviation = Math.max(off(own.volume, drawn.volume), ...drawn.spread.map((spread, axis) => off(own.spread[axis], spread)));
-  known.set(part, deviation);
+  known.set(part, { with: using, deviation });
   return deviation;
 }
 
@@ -6420,9 +6431,12 @@ export function groupCutsAsParts(group: WorkplaneShape): boolean {
   if (!group.groupedShapes?.length || !groupIsResized(group)) return true;
   const stretch = groupedContentScale(group, localGroupBounds(group.groupedShapes));
   const even = stretchIsEven(stretch);
-  return !group.groupedShapes.some((part) => {
-    // A thread is drawn at the size opening gives it (groupedThreadAtStretch), and a group in the group stays closed in the cut.
-    if (part.hidden || part.kind === "thread" || part.groupedShapes?.length) return false;
+  let opened: WorkplaneShape[] | null = null;
+  return !group.groupedShapes.some((part, index) => {
+    // A thread is drawn at the size opening gives it (groupedThreadAtStretch).
+    if (part.hidden || part.kind === "thread") return false;
+    // A group in the group stays closed in the cut, but the edge tool opens it too, and its parts jumped back there.
+    if (part.groupedShapes?.length) return isCutAsDrawn((opened ??= restoreGroupedChildren(group))[index]);
     if ((part.importedMesh || part.cadBrep) && !preservesEdgeTreatmentSize(part)) return false;
     // Stretched unevenly, a rounded box keeps its roundings round, whatever the stretch.
     if (!even && part.kind === "roundedBox") return false;

@@ -1,11 +1,12 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import manifoldModule from "manifold-3d";
 import type { WorkplaneShape } from "@/types/layerling";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { buildPartColoredMeshGeometry } from "@/components/workplane/viewportShapeObjects";
 import {
-  buildGroupedShapeFromSelection, groupCutsAsParts, groupOpensAsDrawn, restoreGroupedChildren, restoreGroupedChildrenForEdges, shapeToManifoldSolid,
+  buildGroupedShapeFromSelection, groupCutsAsParts, groupedShape, groupOpensAsDrawn, openedPartDeviation, restoreGroupedChildren, restoreGroupedChildrenForEdges, shapeToManifoldSolid,
 } from "@/lib/editorBooleans";
 import { libraryShapeAssets, makeShapeFromAsset } from "@/lib/shapeCatalog";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
@@ -18,9 +19,18 @@ import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, shapeDepth, sha
 // The cut loads Manifold from the app's own folder.
 (globalThis as unknown as { window: unknown }).window = { location: { href: pathToFileURL(resolve("apps/web/public") + "/").href } };
 
+// Each case cuts dense bodies several times.
+vi.setConfig({ testTimeout: 30_000 });
+
 let runtime: Awaited<ReturnType<typeof manifoldModule>>;
 
+/** What a wall board in a resized group is measured as before the kernel is there: a plate without its slots. */
+let withoutKernel: { board: WorkplaneShape; group: WorkplaneShape; deviation: number };
+
 beforeAll(async () => {
+  const board = asset("skadisBoard");
+  const early = stretched(groupedShape([board, box({ x: 200 })])!, 1.5, 1.5, 1);
+  withoutKernel = { board: early.groupedShapes![0], group: early, deviation: openedPartDeviation(early.groupedShapes![0], early, [1.5, 1.5, 1]) };
   runtime = await manifoldModule();
   runtime.setup();
   rememberManifoldRuntime(runtime);
@@ -102,6 +112,43 @@ describe("a hole cut into a resized group whose parts keep measures in millimetr
     const drawn = restoreGroupedChildren(restoreGroupedChildren(cutOnce)[0])[0];
     for (const [axis, at] of [[0, "x"], [2, "z"]] as const) expect(tube.shape[at] * tube.grown!.factor + tube.grown!.offset[axis]).toBeCloseTo(drawn[at], 5);
     expect((tube.shape.elevation ?? 0) * tube.grown!.factor + tube.grown!.offset[1]).toBeCloseTo(drawn.elevation ?? 0, 5);
+  });
+
+  it("goes to the edge tool as it was cut with a group in the group too", async () => {
+    for (const cutInside of [false, true]) {
+      const tube = asset("tube");
+      const side = box({ id: "side", x: shapeWidth(tube) / 2 + 20 });
+      const inner = await group(cutInside ? [tube, side, drillFor(side)] : [tube, side]);
+      const outer = stretched(await group([inner, box({ id: "far", x: -60 })]), ...EVEN);
+      const cut = await group([outer, box({ id: "hole", hole: true, x: outer.x - shapeWidth(outer) / 2 + 8, z: outer.z, width: 4, depth: 4, size: 4, height: 400 })]);
+      const part = restoreGroupedChildrenForEdges(cut).find((each) => each.shape.kind === "tube")!;
+      expect(part.grown?.factor, String(cutInside)).toBeCloseTo(1.5, 6);
+      expect(volume(part.shape) / volume(tube), String(cutInside)).toBeCloseTo(1, 6);
+    }
+  });
+
+  it("measures a part anew once the kernel is there", () => {
+    const { board, group: early, deviation } = withoutKernel;
+    expect(deviation).toBeLessThan(0.02);
+    expect(openedPartDeviation(board, early, [1.5, 1.5, 1])).toBeGreaterThan(0.02);
+    expect(groupCutsAsParts(early)).toBe(false);
+  });
+
+  it("keeps the colour of a resized tube's wall round a second hole in it", async () => {
+    const plug = canonicalizeShape({ ...box({ id: "plug", color: "#0000ff", width: 12, depth: 12, size: 12, height: 20 }), kind: "cylinder" });
+    const tube = asset("tube", { color: "#ff0000", width: 20, depth: 20, size: 20, height: 20, bevel: 4 });
+    const first = await group([plug, tube, box({ id: "one", hole: true, x: 9.5, width: 2, depth: 2, size: 2, height: 30 })]);
+    const cut = await group([stretched({ ...first, multicolor: true }, 2, 2, 2), box({ id: "two", hole: true, x: -9.5, z: -9.5, width: 2, depth: 2, size: 2, height: 50 })]);
+    const geometry = buildPartColoredMeshGeometry(cut.importedMesh!, cut.groupedShapes!)!;
+    const [position, color] = [geometry.getAttribute("position"), geometry.getAttribute("color")];
+    const inHole = (at: number) => Math.abs(at + 9.5) < 1.05;
+    const walls: string[] = [];
+    for (let at = 0; at < position.count; at += 3) {
+      const middle = (axis: "getX" | "getY" | "getZ") => (position[axis](at) + position[axis](at + 1) + position[axis](at + 2)) / 3;
+      if (inHole(middle("getX")) && inHole(middle("getZ")) && middle("getY") > 1 && middle("getY") < 39) walls.push(color.getX(at) > color.getZ(at) ? "red" : "blue");
+    }
+    expect(walls.length).toBeGreaterThan(3);
+    expect(new Set(walls)).toEqual(new Set(["red"]));
   });
 
   it("marks the group it cut as drawn, and the mark goes through storing and copying", async () => {
