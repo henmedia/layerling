@@ -21855,6 +21855,12 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
   vector-effect: non-scaling-stroke;
 }
 
+/* A pocket whose corrected outline crosses itself or runs into another one, and so cannot be cut. */
+.tool-insert-pocket.clash {
+  fill: rgba(198, 40, 40, 0.18);
+  stroke: #c62828;
+}
+
 /* A pocket taken out: drawn faint and dashed, a click puts it back. */
 .tool-insert-pocket.dropped {
   fill: rgba(120, 120, 120, 0.12);
@@ -21865,6 +21871,77 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
 /* While pockets are taken out, the pointer says so. */
 svg.taking-out .tool-insert-ground {
   cursor: pointer;
+}
+
+/* While the outlines are changed (Discussion #2427): their points, and the one under the pointer. */
+svg.outlining .tool-insert-ground {
+  cursor: default;
+}
+
+svg.outlining.on-point .tool-insert-ground {
+  cursor: grab;
+}
+
+svg.outlining.on-line .tool-insert-ground {
+  cursor: copy;
+}
+
+svg.outlining.dragging .tool-insert-ground {
+  cursor: grabbing;
+}
+
+/* The outline alone, so the edge of the tool under it is seen. */
+svg.outlining .tool-insert-pocket:not(.dropped) {
+  fill: rgba(208, 114, 16, 0.06);
+}
+
+.tool-insert-outline-points {
+  fill: #fff;
+  stroke: #b45f0a;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.tool-insert-outline-held {
+  fill: #2f6fb3;
+  stroke: #fff;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Where a corrected outline crosses itself or another one. */
+.tool-insert-outline-crossing {
+  fill: rgba(198, 40, 40, 0.15);
+  stroke: #c62828;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.tool-insert-large-bar .shell-opening-options {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.tool-insert-large-bar .tool-insert-clear {
+  padding: 5px 10px;
+  color: #523c26;
+  font-size: 12px;
+  font-weight: 600;
+  background: #fff;
+  border: 1px solid #ebe1cf;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tool-insert-large-bar .tool-insert-clear:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tool-insert-outline-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .tool-insert-grip {
@@ -22031,6 +22108,7 @@ html[data-theme="dark"] .tool-insert-shown-large {
 }
 
 html[data-theme="dark"] .top-action-body .tool-insert-enlarge,
+html[data-theme="dark"] .tool-insert-large-bar .tool-insert-clear,
 html[data-theme="dark"] .tool-insert-large-bar > button {
   color: #ddccb9;
   background: #35281b;

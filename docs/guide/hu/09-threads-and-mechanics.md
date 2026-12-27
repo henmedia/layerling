@@ -251,6 +251,8 @@ A {{ui:toolInsert.view}} alatt a {{ui:toolInsert.view.sheet}} a fotót mutatja, 
 
 Ha valamit szerszámnak vett, ami nem az - egy foltot, árnyékot, jelet a papíron -, válaszd a {{ui:toolInsert.clickMode}} alatt a {{ui:toolInsert.clickMode.pocket}} lehetőséget, és kattints a fészkébe: szaggatott vonallal rajzolódik, és kimarad a betétből. Egy második kattintás visszahozza. A kép jobb felső sarkában lévő gomb ({{ui:toolInsert.enlarge}}) nagyban mutatja a képet a szerkesztő fölött, hogy a sarkokat és az ujjmélyedéseket pontosan helyezhesd el; ugyanez a gomb vagy az Escape ismét kicsivé teszi.
 
+Ahol a kép nem adott jó körvonalat - egy árnyék is belekerült, vagy hiányzik egy fényes rész -, válaszd a {{ui:toolInsert.clickMode}} alatt a {{ui:toolInsert.clickMode.outline}} lehetőséget: ekkor minden körvonal megmutatja a pontjait. Húzással áthelyezheted a pontot, a vonalra kattintva újat tehetsz, egy pontra kattintva kiveheted; a nagy képen a legkönnyebb. A(z) {{ui:toolInsert.outlineUndo}} visszavonja az utolsó módosítást, a(z) {{ui:toolInsert.outlineReset}} visszahozza az összes körvonalat. A kézzel javított fészek olyan marad, amilyenre készítetted, ha a(z) {{ui:toolInsert.sensitivity}}, {{ui:toolInsert.clearance}} vagy {{ui:toolInsert.smoothing}} értékét módosítod, ezért ezeket állítsd be először. A lap sarkainak áthelyezése vagy másik fotó választása eldobja a javításokat. Az önmagát keresztező vagy másik fészekbe lógó körvonal piros lesz, és a betét csak a kijavítása után készíthető el.
+
 SVG-fájlnál minden zárt körvonal egy szerszám, a 12 mm²-nél kisebb pöttyök kivételével. A {{ui:toolInsert.drawingWidth}} azt adja meg, milyen széles az egész rajz mm-ben; kezdetben az SVG saját mérete áll ott.
 
 A többi beállítás mindkettőnél ugyanaz:

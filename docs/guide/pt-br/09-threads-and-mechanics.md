@@ -251,6 +251,8 @@ Para uma foto, coloque as ferramentas sobre uma folha de papel em uma mesa mais 
 
 Se algo que não é ferramenta foi tomado por uma - uma mancha, uma sombra, uma marca no papel -, escolha {{ui:toolInsert.clickMode.pocket}} em {{ui:toolInsert.clickMode}} e clique na cavidade dele: ela é desenhada tracejada e fica fora do organizador. Um segundo clique a traz de volta. O botão no canto superior direito da imagem ({{ui:toolInsert.enlarge}}) mostra a imagem grande sobre o editor, para posicionar com precisão os cantos e os rebaixos para os dedos; o mesmo botão ou Esc a deixa pequena de novo.
 
+Onde a imagem não deu um bom contorno - uma sombra foi incluída, falta uma parte brilhante -, escolha {{ui:toolInsert.clickMode.outline}} em {{ui:toolInsert.clickMode}}: cada contorno mostra então seus pontos. Arraste um ponto para movê-lo, clique na linha para colocar um novo e clique em um ponto para removê-lo; é mais fácil na imagem grande. {{ui:toolInsert.outlineUndo}} desfaz a última alteração, e {{ui:toolInsert.outlineReset}} traz de volta todos os contornos. Uma cavidade corrigida à mão fica como você a fez quando você muda {{ui:toolInsert.sensitivity}}, {{ui:toolInsert.clearance}} ou {{ui:toolInsert.smoothing}}, então ajuste isso primeiro. Mover os cantos da folha ou escolher outra foto descarta as correções. Um contorno que cruza a si mesmo ou invade outra cavidade fica vermelho, e o organizador só pode ser criado depois que isso for corrigido.
+
 Em um arquivo SVG, cada contorno fechado é uma ferramenta, exceto pontinhos menores que 12 mm². {{ui:toolInsert.drawingWidth}} define a largura do desenho inteiro em mm; ela começa com o tamanho do próprio SVG.
 
 As outras configurações são iguais nos dois casos:

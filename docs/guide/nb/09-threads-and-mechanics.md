@@ -251,6 +251,8 @@ For et foto legger du verktøyene på et papirark på et mørkere bord, slik de 
 
 Hvis noe som ikke er et verktøy, ble tatt for et - en flekk, en skygge, et merke på papiret - velger du {{ui:toolInsert.clickMode.pocket}} under {{ui:toolInsert.clickMode}} og klikker i lommen: den tegnes stiplet og blir ikke med i innsatsen. Et nytt klikk setter den tilbake. Knappen i bildets øvre høyre hjørne ({{ui:toolInsert.enlarge}}) viser bildet stort over editoren, så du kan sette hjørnene og fingergrepene nøyaktig; samme knapp eller Esc gjør det lite igjen.
 
+Der bildet ikke ga et godt omriss - en skygge kom med, en blank del mangler - velger du {{ui:toolInsert.clickMode.outline}} under {{ui:toolInsert.clickMode}}: da viser hvert omriss punktene sine. Dra i et punkt for å flytte det, klikk på linjen for å sette et nytt, og klikk på et punkt for å ta det bort; det er lettest i det store bildet. {{ui:toolInsert.outlineUndo}} angrer den siste endringen, og {{ui:toolInsert.outlineReset}} henter alle omrissene tilbake. En lomme du har rettet for hånd, blir slik du laget den når du endrer {{ui:toolInsert.sensitivity}}, {{ui:toolInsert.clearance}} eller {{ui:toolInsert.smoothing}}, så still inn dem først. Flytter du hjørnene på arket eller velger et annet bilde, forsvinner rettelsene. Et omriss som krysser seg selv eller går inn i en annen lomme, blir rødt, og innsatsen kan først lages når det er rettet.
+
 For en SVG-fil er hvert lukket omriss et verktøy, unntatt flekker som er mindre enn 12 mm². {{ui:toolInsert.drawingWidth}} angir hvor bred hele tegningen er i mm; den starter på SVG-filens egen størrelse.
 
 De andre innstillingene er de samme for begge:
