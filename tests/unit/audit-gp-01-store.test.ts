@@ -80,7 +80,8 @@ describe("audit gp-01: shared-projects and store.php", () => {
     const php = await fs.readFile(path.join(process.cwd(), "apps/web/public/store.php"), "utf8");
     expect(php).toContain("if ($thumbnailWritten && $finalRevision !== $savedRevision)");
     expect(php).toContain("remove_thumbnails($folder, $fileName, $thumbnailWritten ? [$finalRevision, $savedRevision] : []);");
-    expect(php).toMatch(/function folder_contents_count[\s\S]*?if \(is_link\(\$full\)\)/);
-    expect(php).toMatch(/function store_designs[\s\S]*?if \(is_link\(\$full\)\)/);
+    // classify_store_entry answers null for a link and a junction; what that does to a listing: audit-gp38-09-store-listing.
+    expect(php).toMatch(/function folder_contents_count\([\s\S]{0,1500}?\$info = classify_store_entry\([^\n]*\n\s*if \(\$info === null\)/);
+    expect(php).toMatch(/function store_designs\([\s\S]{0,1500}?\$info = classify_store_entry\([^\n]*\n\s*if \(\$info === null\)/);
   });
 });
