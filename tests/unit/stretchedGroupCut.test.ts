@@ -137,9 +137,13 @@ describe("a hole cut into a resized group whose parts keep measures in millimetr
     expect(volume(part.shape) / volume(tube)).toBeCloseTo(1, 6);
   });
 
-  it("leaves the parts beside a hull their exact edges", async () => {
+  it("leaves the parts beside a hull, or a bundle set as a hole, their exact edges", async () => {
     const hull = { ...await group([asset("tube"), box({ id: "side", x: 20 })]), groupOperation: "hull" as const };
-    expect(groupCutsAsParts(stretched(await group([hull, box({ id: "far", x: -60 })]), 1.5, 1, 1))).toBe(true);
+    const bundle = { ...groupedShape([asset("tube"), box({ id: "peg", hole: true, x: 30, width: 6, depth: 6, size: 6 })])!, groupOperation: "bundle" as const };
+    const beside = async (inner: WorkplaneShape) => groupCutsAsParts(stretched(await group([inner, box({ id: "far", x: -60 })]), 1.5, 1, 1));
+    expect(await beside(hull)).toBe(true);
+    expect(await beside({ ...bundle, hole: true })).toBe(true);
+    expect(await beside(bundle)).toBe(false);
   });
 
   it("measures a part anew once the kernel is there", () => {

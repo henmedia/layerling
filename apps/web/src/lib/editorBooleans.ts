@@ -6452,7 +6452,10 @@ function openedPartsDiffer(group: WorkplaneShape): boolean {
     // A thread is drawn at the size opening gives it (groupedThreadAtStretch).
     if (part.hidden || part.kind === "thread") return false;
     // A group in the group stays closed in the cut, but the edge tool opens it too, and its parts jumped back there.
-    if (part.groupedShapes?.length) return edgeToolOpens(part) && groupOpening((opened ??= restoreGroupedChildren(group))[index]) === "other";
+    if (part.groupedShapes?.length) {
+      const inner = (opened ??= restoreGroupedChildren(group))[index];
+      return edgeToolOpens(inner) && groupOpening(inner) === "other";
+    }
     if ((part.importedMesh || part.cadBrep) && !preservesEdgeTreatmentSize(part)) return false;
     // Stretched unevenly, a rounded box keeps its roundings round, whatever the stretch.
     if (!even && part.kind === "roundedBox") return false;
@@ -6465,16 +6468,21 @@ function openedPartsDiffer(group: WorkplaneShape): boolean {
   });
 }
 
-/** Whether restoreGroupedChildrenForEdges opens such a group in a group at all: a hull, a treated or textured one, or a bundle without a hole goes as its mesh. */
+/** Whether restoreGroupedChildrenForEdges opens such a group in a group at all: a hull, a treated or textured one, or one whose holes do not go with it as a hole or a solid goes as its mesh. */
 function edgeToolOpens(group: WorkplaneShape): boolean {
   if (shapeHasShapeDeform(group) || group.edgeTreatments?.length || group.cadBrep || group.surfaceTexture || group.cylinderWrap || group.vase) return false;
-  if (group.groupOperation === "bundle") return group.groupedShapes!.filter(shownInCut).flatMap(splitBoreTube).some((part) => part.hole);
-  return group.groupOperation === undefined || group.groupOperation === "group";
+  const parts = group.groupedShapes!.filter(shownInCut).flatMap(splitBoreTube);
+  const holes = parts.filter((part) => part.hole).length;
+  if (parts.length === 0) return false;
+  if (group.groupOperation === "bundle") return holes === parts.length || (holes > 0 && !group.hole);
+  if (group.groupOperation !== undefined && group.groupOperation !== "group") return false;
+  return holes === 0 || (group.hole ? holes === parts.length : holes < parts.length);
 }
 
 /** Whether a group is one that opens, but is cut whole as it is drawn: what the mark cutAsDrawn says of a part. */
 function isCutAsDrawn(shape: WorkplaneShape): boolean {
-  return Boolean(shape.groupedShapes?.length) && shape.groupOperation !== "bundle" && groupIsResized(shape) && edgeToolOpens(shape) && groupOpening(shape) === "other";
+  return Boolean(shape.groupedShapes?.length) && (shape.groupOperation === undefined || shape.groupOperation === "group")
+    && groupIsResized(shape) && !shapeHasShapeDeform(shape) && groupOpening(shape) === "other";
 }
 
 /**
