@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **The browser's Back no longer throws you out by accident (Facebook group):** On a mouse whose wheel tilts, pushing the middle button to move the view could also tilt it, which many mice send as the browser's Back, so the design closed. Back is now ignored while the middle button is held and for a moment after. A new setting, **Browser Back button leaves the design** (on to begin with, for this browser), switches it off altogether; the Home button still leads out. A sideways swipe or a tilted wheel no longer goes back or forward in the page either.
+
 - **Make lid: magnets go with a flush hinge (Discussion #3093; PR #3136 by @marcus040473):** With **Only the two corners opposite the hinge** ticked, a lid with a flush hinge now takes two magnets, which hold it shut at the front. The hinge comes out as it does without them. Four magnets still need the hinge outside, and the message now names the setting to tick. A lid on pivot pins takes no magnets, as before.
 
 - **FAQ: saving into your own folder (Discussion #3137, dalehk20):** The answer on saving STL and 3MF into the project folder now also covers the design file and what to set in Firefox and Safari, in every language of the guide.
