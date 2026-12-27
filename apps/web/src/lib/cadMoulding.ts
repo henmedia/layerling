@@ -444,6 +444,8 @@ function trySewComponent(
       const j = comp[b];
       const runJ = runs[j];
       const adjacent = runI.ends[0].joined === runJ || runI.ends[1].joined === runJ;
+      // A mitre parts two neighbours, but an arc of more than half a turn can come round into the very run it is joined to.
+      if (adjacent && [runI, runJ].some((run) => run.round && run.round.angle > Math.PI + 1e-6)) return null;
       if (!adjacent && boxesOverlap(boxes[i], boxes[j]) && cad.distanceBetween(parts[i], parts[j]) < 1e-3) return null;
     }
   }

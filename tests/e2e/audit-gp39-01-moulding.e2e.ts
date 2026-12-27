@@ -120,4 +120,24 @@ describe("audit gp39-01: moulding kernel fixes", () => {
     cad.release(halfCone);
     cad.release(cone);
   }, 60_000);
+
+  it("keeps a moulding whole where a long arc comes round into the edge it is joined to", () => {
+    // A disc with a strap running off it as a tangent: the arc of three quarters ends on the strap's inner side.
+    const upright = (shape: ShapeHandle) => cad.rotate(shape, { point: v([0, 0, 0]), direction: v([1, 0, 0]) }, -Math.PI / 2);
+    const disc = upright(cad.makeCylinder(10, 6));
+    const strap = cad.translate(cad.makeBox(30, 6, 3), 0, 0, 7);
+    const body = cad.simplify(cad.fuse(disc, strap));
+    const top = edgesOf(body, (low, high) => Math.abs(low[1] - 6) < 1e-3 && Math.abs(high[1] - 6) < 1e-3);
+    const picked = top.filter(({ edge }) => {
+      const b = cad.getBoundingBox(edge);
+      return cad.curveType(edge) === "circle" || (b.zmin > 9.9 && b.xmax - b.xmin > 20);
+    });
+    expect(picked).toHaveLength(2);
+    const { solid } = mouldingSolid(cad, picked, { profile: mouldingProfile("batten", 8, 4), otherFace: false });
+    expect(cad.isValid(solid)).toBe(true);
+    // Sewn from its parts the body would count the place where they run into each other twice.
+    const both = picked.map((edge) => mouldingSolid(cad, [edge], { profile: mouldingProfile("batten", 8, 4), otherFace: false }).solid);
+    expect(cad.getVolume(solid)).toBeCloseTo(cad.getVolume(cad.fuse(both[0], both[1])), 1);
+    expect(cad.getVolume(solid)).toBeLessThan(cad.getVolume(both[0]) + cad.getVolume(both[1]) - 10);
+  }, 60_000);
 });

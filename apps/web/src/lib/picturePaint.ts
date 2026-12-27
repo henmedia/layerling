@@ -540,7 +540,7 @@ export function preparePicturePaint(runtime: ManifoldToplevel, image: ReferenceI
         rim = next;
       }
       // Sub-grid bounds in fullGrid coordinates: include PAST_EDGE extension whenever the dilated region touches an image border,
-      // plus 3-pixel margin for two 3x3 softened passes + 1-pixel zero border so values are bit-identical to the full grid.
+      // plus 3-pixel margin for two 3x3 softened passes + 1-pixel zero border so the softened values are those of the full grid.
       const ix0 = Math.max(0, cMinX[index] - UNDERLAP);
       const ix1 = Math.min(width - 1, cMaxX[index] + UNDERLAP);
       const iy0 = Math.max(0, cMinY[index] - UNDERLAP);
