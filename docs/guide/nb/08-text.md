@@ -106,10 +106,12 @@ En tekst trenger ikke å bygges som fylte bokstaver. Innstillingen {{ui:prop.tex
 - **{{ui:prop.textFill.outline}}:** en linje langs omrisset av bokstavene, halvparten innenfor og halvparten utenfor.
 - **{{ui:prop.textFill.outer}}:** en linje rundt utsiden av bokstavene.
 - **{{ui:prop.textFill.inner}}:** en linje på innsiden av bokstavene.
+- **{{ui:prop.sketchFill.grow}}:** de fylte bokstavene, tykkere med linjebredden hele veien rundt; bokstaver som berører hverandre, vokser sammen til ett stykke.
+- **{{ui:prop.sketchFill.shrink}}:** de fylte bokstavene, smalere med linjebredden hele veien rundt, for eksempel som klaring for et innlegg.
 
-Når en linje er valgt, dukker to innstillinger opp rett under listen: innstillingen {{ui:prop.sketchLineWidth}} bestemmer hvor tykk linjen er, og {{ui:sketch.strokeJoin}} hvordan den går rundt hjørnene ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} eller {{ui:sketch.strokeJoin.miter}}). De mer sjeldne innstillingene ligger under {{ui:inspector.more}}: valget {{ui:prop.sketchSilhouette}} utelater hullene i O, A og e, og {{ui:prop.textWider}} holder bokstavene fylte og gjør dem tykkere med linjebredden rundt hele veien; bokstaver som berører hverandre, vokser sammen til ett stykke.
+Når noe annet enn {{ui:prop.textFill.filled}} er valgt, dukker to innstillinger opp rett under listen: innstillingen {{ui:prop.sketchLineWidth}} bestemmer hvor tykk linjen er, eller hvor mye bredere eller smalere bokstavene blir, og {{ui:sketch.strokeJoin}} hvordan den går rundt hjørnene ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} eller {{ui:sketch.strokeJoin.miter}}). Under dem utelater {{ui:prop.sketchSilhouette}} hullene i O, A og e.
 
-Med ytterlinje, midtstilt linje eller «Bredere» vokser boksen rundt teksten, mens bokstavene beholder størrelsen sin. Innstillingene {{ui:prop.bevel}} og {{ui:prop.segments}} finnes bare for fylte bokstaver.
+Med ytterlinje, midtstilt linje eller {{ui:prop.sketchFill.grow}} vokser boksen rundt teksten, mens bokstavene beholder størrelsen sin. Innstillingene {{ui:prop.bevel}} og {{ui:prop.segments}} finnes bare for fylte bokstaver.
 
 ## Lag og navneskilt
 

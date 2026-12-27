@@ -106,10 +106,12 @@ Bir metin mutlaka içi dolu harfler olarak oluşturulmak zorunda değildir. Öze
 - **{{ui:prop.textFill.outline}}:** yarısı içeride, yarısı dışarıda olacak şekilde harflerin dış hattı boyunca bir çizgi.
 - **{{ui:prop.textFill.outer}}:** harflerin dış çevresi boyunca bir çizgi.
 - **{{ui:prop.textFill.inner}}:** harflerin iç kısmında bir çizgi.
+- **{{ui:prop.sketchFill.grow}}:** dolu harfler, her yönden çizgi genişliği kadar daha kalın; birbirine değen harfler tek parça halinde birleşir.
+- **{{ui:prop.sketchFill.shrink}}:** dolu harfler, her yönden çizgi genişliği kadar daha ince; örneğin bir kakma parçanın boşluk payı için.
 
-Bir çizgi seçildiğinde listenin hemen altında iki ayar görünür: {{ui:prop.sketchLineWidth}} çizginin ne kadar kalın olacağını, {{ui:sketch.strokeJoin}} ise köşeleri nasıl döneceğini belirler ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} veya {{ui:sketch.strokeJoin.miter}}). Daha nadir kullanılan ayarlar {{ui:inspector.more}} altındadır: {{ui:prop.sketchSilhouette}} O, A veya e harflerindeki boşlukları dışarıda bırakır ve {{ui:prop.textWider}} harfleri dolu tutarak her yönden çizgi genişliği kadar kalınlaştırır; birbirine değen harfler tek parça halinde birleşir.
+{{ui:prop.textFill.filled}} dışında bir seçenek seçildiğinde listenin hemen altında iki ayar görünür: {{ui:prop.sketchLineWidth}} çizginin ne kadar kalın olacağını ya da harflerin ne kadar genişleyip daralacağını, {{ui:sketch.strokeJoin}} ise köşeleri nasıl döneceğini belirler ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} veya {{ui:sketch.strokeJoin.miter}}). Bunların altında {{ui:prop.sketchSilhouette}}, O, A veya e harflerindeki boşlukları dışarıda bırakır.
 
-Dışarıda bir çizgi, ortalanmış bir çizgi veya "Daha geniş" seçildiğinde harfler boyutlarını korurken metnin kutusu büyür. {{ui:prop.bevel}} ve {{ui:prop.segments}} yalnızca içi dolu harfler için mevcuttur.
+Dışarıda bir çizgi, ortalanmış bir çizgi veya {{ui:prop.sketchFill.grow}} seçildiğinde harfler boyutlarını korurken metnin kutusu büyür. {{ui:prop.bevel}} ve {{ui:prop.segments}} yalnızca içi dolu harfler için mevcuttur.
 
 ## Katmanlar ve isimlikler
 

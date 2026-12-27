@@ -5373,7 +5373,6 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "prop.textFill.outline": "Obrys",
   "prop.textFill.outer": "Vnější obrys",
   "prop.textFill.inner": "Vnitřní obrys",
-  "prop.textWider": "Rozšířený podklad pro vícebarevný tisk",
   "textLayers.layer": "Vrstva {number}",
   "textLayers.grow": "Rozšíření o",
   "textLayers.names": "Seznam jmen",

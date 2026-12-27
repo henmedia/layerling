@@ -5547,7 +5547,6 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textFill.outline": "Контур",
   "prop.textFill.outer": "Внешняя линия",
   "prop.textFill.inner": "Внутренняя линия",
-  "prop.textWider": "Шире (основа для многоцветной печати)",
   "textLayers.layer": "Слой {number}",
   "textLayers.grow": "Шире на",
   "textLayers.names": "Список имён",

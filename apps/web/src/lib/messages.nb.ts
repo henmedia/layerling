@@ -5108,7 +5108,6 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outline": "Omriss",
   "prop.textFill.outer": "Ytterlinje",
   "prop.textFill.inner": "Innerlinje",
-  "prop.textWider": "Bredere (bunn for flerfargeutskrift)",
   "textLayers.layer": "Lag {number}",
   "textLayers.grow": "Bredere med",
   "textLayers.names": "Navneliste",

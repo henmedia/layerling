@@ -5108,7 +5108,6 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outline": "Kontur",
   "prop.textFill.outer": "Garisan luar",
   "prop.textFill.inner": "Garisan dalam",
-  "prop.textWider": "Garisan luar lebih lebar (tapak untuk cetakan berbilang warna)",
   "textLayers.layer": "Lapisan {number}",
   "textLayers.grow": "Lebarkan sebanyak",
   "textLayers.names": "Senarai nama",

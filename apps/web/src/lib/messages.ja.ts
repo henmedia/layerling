@@ -5116,7 +5116,6 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outline": "輪郭線",
   "prop.textFill.outer": "外側の線",
   "prop.textFill.inner": "内側の線",
-  "prop.textWider": "太らせる（マルチカラープリントの土台）",
   "textLayers.layer": "レイヤー {number}",
   "textLayers.grow": "広げる幅",
   "textLayers.names": "名前リスト",

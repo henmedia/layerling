@@ -5108,7 +5108,6 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outline": "เส้นขอบ",
   "prop.textFill.outer": "เส้นด้านนอก",
   "prop.textFill.inner": "เส้นด้านใน",
-  "prop.textWider": "กว้างขึ้น (ฐานสำหรับงานพิมพ์หลายสี)",
   "textLayers.layer": "ชั้น {number}",
   "textLayers.grow": "กว้างขึ้น",
   "textLayers.names": "รายชื่อ",

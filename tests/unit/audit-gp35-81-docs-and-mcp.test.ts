@@ -115,7 +115,7 @@ describe("Audit gp35-81: user-facing docs, READMEs, and MCP schemas match merged
 
     for (const lang of guideLanguages) {
       const ch06 = readFileSync(chapterFile(lang, "06"), "utf8").split(/\r?\n/);
-      const offsetLine = ch06.find((line) => line.includes("{{ui:prop.textWider}}"));
+      const offsetLine = ch06.find((line) => line.includes("{{ui:prop.sketchFill.grow}}"));
       expect(offsetLine, `${lang}: ch06 offset paragraph`).toBeTruthy();
       expect(offsetLine, `${lang}: ch06 cable channel exclusion`).toContain(ch06Terms[lang]);
 

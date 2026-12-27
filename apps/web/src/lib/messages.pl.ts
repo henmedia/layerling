@@ -5375,7 +5375,6 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textFill.outline": "Kontur",
   "prop.textFill.outer": "Linia zewnętrzna",
   "prop.textFill.inner": "Linia wewnętrzna",
-  "prop.textWider": "Szerszy (baza do druku wielokolorowego)",
   "textLayers.layer": "Warstwa {number}",
   "textLayers.grow": "Szersza o",
   "textLayers.names": "Lista imion",

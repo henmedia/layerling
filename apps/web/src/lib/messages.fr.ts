@@ -5111,7 +5111,6 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outline": "Contour",
   "prop.textFill.outer": "Ligne extérieure",
   "prop.textFill.inner": "Ligne intérieure",
-  "prop.textWider": "Plus large (base pour une impression multicolore)",
   "textLayers.layer": "Couche {number}",
   "textLayers.grow": "Plus large par",
   "textLayers.names": "Liste de noms",

@@ -8509,7 +8509,6 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textFill.outline": "Kontura",
   "prop.textFill.outer": "Zunanja črta",
   "prop.textFill.inner": "Notranja črta",
-  "prop.textWider": "Širše (podlaga za večbarvni tisk)",
   "prop.tiltedMeasures": "Telo je nagnjeno: Dolžina, Širina in Višina so njegove lastne mere, ne smeri v prostoru.",
   "prop.fieldInputHint": "Številska polja sprejmejo tudi enote (1 in, 2,5 cm) in račune, kot sta 40+2 ali (140+2)/2; širina, dolžina, višina in premer sprejmejo še odstotke (50 %).",
   "prop.tiltedOverall": "Skupna velikost v prostoru: dolžina {length}, širina {width}, višina {height} ({unit}).",

@@ -5267,7 +5267,6 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textFill.outline": "קו מתאר",
   "prop.textFill.outer": "קו חיצוני",
   "prop.textFill.inner": "קו פנימי",
-  "prop.textWider": "רחב יותר (בסיס להדפסה רב-צבעית)",
   "textLayers.layer": "שכבה {number}",
   "textLayers.grow": "רחב יותר ב-",
   "textLayers.names": "רשימת שמות",

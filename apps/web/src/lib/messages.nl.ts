@@ -5125,7 +5125,6 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.textFill.outline": "Omtrek",
   "prop.textFill.outer": "Buitenlijn",
   "prop.textFill.inner": "Binnenlijn",
-  "prop.textWider": "Breder (basis voor een meerkleurenprint)",
   "textLayers.layer": "Laag {number}",
   "textLayers.grow": "Breder met",
   "textLayers.names": "Namenlijst",

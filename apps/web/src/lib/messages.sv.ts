@@ -5197,7 +5197,6 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outline": "Kontur",
   "prop.textFill.outer": "Ytterlinje",
   "prop.textFill.inner": "Innerlinje",
-  "prop.textWider": "Bredare (bas för flerfärgsutskrift)",
   "textLayers.layer": "Lager {number}",
   "textLayers.grow": "Bredare med",
   "textLayers.names": "Namnlista",

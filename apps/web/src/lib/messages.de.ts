@@ -5124,7 +5124,6 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.textFill.outline": "Kontur",
   "prop.textFill.outer": "Außenlinie",
   "prop.textFill.inner": "Innenlinie",
-  "prop.textWider": "Breiter (Unterlage für den Mehrfarbdruck)",
   "textLayers.layer": "Schicht {number}",
   "textLayers.grow": "Breiter um",
   "textLayers.names": "Namensliste",

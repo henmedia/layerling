@@ -5571,7 +5571,6 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outline": "Omrids",
   "prop.textFill.outer": "Ydre linje",
   "prop.textFill.inner": "Indre linje",
-  "prop.textWider": "Bredere (basis for flerfarvet print)",
   "textLayers.layer": "Lag {number}",
   "textLayers.grow": "Bredere med",
   "textLayers.names": "Navneliste",

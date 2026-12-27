@@ -5278,7 +5278,6 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textFill.outline": "Contur",
   "prop.textFill.outer": "Linie exterioară",
   "prop.textFill.inner": "Linie interioară",
-  "prop.textWider": "Mai lat (bază pentru o printare multicoloră)",
   "textLayers.layer": "Stratul {number}",
   "textLayers.grow": "Mai lat cu",
   "textLayers.names": "Listă de nume",

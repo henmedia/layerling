@@ -5535,7 +5535,6 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textFill.outline": "Контур",
   "prop.textFill.outer": "Зовнішня лінія",
   "prop.textFill.inner": "Внутрішня лінія",
-  "prop.textWider": "Ширше (основа для багатоколірного друку)",
   "textLayers.layer": "Шар {number}",
   "textLayers.grow": "Ширше на",
   "textLayers.names": "Список імен",

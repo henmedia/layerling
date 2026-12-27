@@ -5125,7 +5125,6 @@ export const MESSAGES_EN = {
   "prop.textFill.outline": "Outline",
   "prop.textFill.outer": "Outer line",
   "prop.textFill.inner": "Inner line",
-  "prop.textWider": "Wider (base for a multicolour print)",
   "textLayers.layer": "Layer {number}",
   "textLayers.grow": "Wider by",
   "textLayers.names": "Name list",

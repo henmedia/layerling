@@ -106,10 +106,12 @@ Un texto no tiene por qué construirse con letras rellenas. {{ui:prop.textFill}}
 - **{{ui:prop.textFill.outline}}:** una línea que sigue el contorno de las letras, mitad por dentro y mitad por fuera.
 - **{{ui:prop.textFill.outer}}:** una línea que rodea las letras por fuera.
 - **{{ui:prop.textFill.inner}}:** una línea por el interior de las letras.
+- **{{ui:prop.sketchFill.grow}}:** las letras rellenas, más gruesas por todo el contorno en la anchura de la línea; las letras que se tocan se unen en una sola pieza.
+- **{{ui:prop.sketchFill.shrink}}:** las letras rellenas, más finas por todo el contorno en la anchura de la línea, por ejemplo como holgura para una incrustación.
 
-Si eliges una línea, aparecen dos ajustes justo debajo de la lista: {{ui:prop.sketchLineWidth}} fija el grosor de la línea, y {{ui:sketch.strokeJoin}}, cómo dobla las esquinas ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} o {{ui:sketch.strokeJoin.miter}}). Los ajustes menos habituales están en {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} deja fuera los huecos de la O, la A o la e, y {{ui:prop.textWider}} mantiene las letras rellenas y las engorda por todo el contorno en la anchura de la línea; las letras que se tocan se unen en una sola pieza.
+Con cualquier opción que no sea {{ui:prop.textFill.filled}}, aparecen dos ajustes justo debajo de la lista: {{ui:prop.sketchLineWidth}} fija el grosor de la línea, o cuánto se ensanchan o estrechan las letras, y {{ui:sketch.strokeJoin}}, cómo dobla las esquinas ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} o {{ui:sketch.strokeJoin.miter}}). Debajo, {{ui:prop.sketchSilhouette}} deja fuera los huecos de la O, la A o la e.
 
-Con una línea exterior, una línea centrada o «Más ancho», el recuadro del texto crece, pero las letras conservan su tamaño. {{ui:prop.bevel}} y {{ui:prop.segments}} solo existen para las letras rellenas.
+Con una línea exterior, una línea centrada o {{ui:prop.sketchFill.grow}}, el recuadro del texto crece, pero las letras conservan su tamaño. {{ui:prop.bevel}} y {{ui:prop.segments}} solo existen para las letras rellenas.
 
 ## Capas y placas con nombre
 

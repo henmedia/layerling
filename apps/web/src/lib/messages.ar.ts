@@ -5639,7 +5639,6 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textFill.outline": "خط على الحد الخارجي",
   "prop.textFill.outer": "خط خارجي",
   "prop.textFill.inner": "خط داخلي",
-  "prop.textWider": "أعرض (قاعدة للطباعة متعددة الألوان)",
   "textLayers.layer": "الطبقة {number}",
   "textLayers.grow": "أعرض بمقدار",
   "textLayers.names": "قائمة الأسماء",

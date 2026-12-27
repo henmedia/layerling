@@ -5108,7 +5108,6 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outline": "윤곽선",
   "prop.textFill.outer": "바깥선",
   "prop.textFill.inner": "안쪽선",
-  "prop.textWider": "넓게 (다색 출력용 바탕)",
   "textLayers.layer": "레이어 {number}",
   "textLayers.grow": "확장 폭",
   "textLayers.names": "이름 목록",

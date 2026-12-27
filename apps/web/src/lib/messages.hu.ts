@@ -5114,7 +5114,6 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outline": "Körvonal",
   "prop.textFill.outer": "Külső vonal",
   "prop.textFill.inner": "Belső vonal",
-  "prop.textWider": "Szélesebb (alap többszínű nyomtatáshoz)",
   "textLayers.layer": "{number}. réteg",
   "textLayers.grow": "Szélesebb ennyivel",
   "textLayers.names": "Névlista",

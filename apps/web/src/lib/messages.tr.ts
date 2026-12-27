@@ -5108,7 +5108,6 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outline": "Dış hat",
   "prop.textFill.outer": "Dış çizgi",
   "prop.textFill.inner": "İç çizgi",
-  "prop.textWider": "Daha geniş (çok renkli baskı için taban)",
   "textLayers.layer": "Katman {number}",
   "textLayers.grow": "Genişleme",
   "textLayers.names": "İsim listesi",

@@ -5076,7 +5076,6 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outline": "轮廓",
   "prop.textFill.outer": "外轮廓线",
   "prop.textFill.inner": "内轮廓线",
-  "prop.textWider": "加宽（多色打印底座）",
   "textLayers.layer": "第 {number} 层",
   "textLayers.grow": "加宽量",
   "textLayers.names": "姓名列表",
