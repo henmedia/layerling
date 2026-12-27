@@ -49,6 +49,8 @@ export type RuinResult = {
 const SUPPORT = 0.4;
 /** A wall this share of the whole body thick or more is no wall but a solid block: it breaks only as deep as the shape goes. */
 const BLOCK = 0.5;
+/** So is one deeper than its face is wide and than this many bricks are long: a free wall seen from its end, also once its other end broke off. */
+const DEEP = 2;
 /** A broken brick falls when less than this share of it is left. */
 const STUMP = 0.3;
 /** A brick falls when less than this share of its back still lies on the wall. */
@@ -315,6 +317,7 @@ function wallsOf(body: ArrayLike<number>, bricks: readonly RuinBrick[]): Wall[] 
     if (back) depths.set(wall, [...(depths.get(wall) ?? []), back.at - hits[face].at]);
     placed.get(wall)!.push({ brick, center, u, v, n, width, height });
   });
+  const length = middleOf(bricks.map(({ size }) => size[0])) || 0;
   for (const wall of walls) {
     const entries = placed.get(wall)!;
     // Choose the most common upright right-handed frame on this plane so one turned brick cannot tilt the whole wall.
@@ -344,7 +347,8 @@ function wallsOf(body: ArrayLike<number>, bricks: readonly RuinBrick[]): Wall[] 
       const at = dot([body[i], body[i + 1], body[i + 2]], wall.n);
       [low, high] = [Math.min(low, at), Math.max(high, at)];
     }
-    wall.solid = wall.thick >= BLOCK * (high - low);
+    const wide = Math.max(...wall.cells.map(({ own }) => own[2])) - Math.min(...wall.cells.map(({ own }) => own[0]));
+    wall.solid = wall.thick >= BLOCK * (high - low) || wall.thick > Math.max(wide, DEEP * length);
     wall.skin = wall.solid ? Math.min(wall.thick, middleOf(wall.cells.map(({ own }) => own[2] - own[0]))) : wall.thick;
   }
   return walls;
