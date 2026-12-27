@@ -5279,7 +5279,6 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textFill.outer": "Linie exterioară",
   "prop.textFill.inner": "Linie interioară",
   "textLayers.layer": "Stratul {number}",
-  "textLayers.grow": "Mai lat cu",
   "textLayers.names": "Listă de nume",
   "textLayers.namesHint": "Un nume pe rând, până la 100: câte o etichetă ca aceasta pentru fiecare, aranjate în rânduri dedesubt.",
   "textLayers.namesPlaceholder": "Anna\nBen\nCarla",

@@ -5115,7 +5115,6 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outer": "Külső vonal",
   "prop.textFill.inner": "Belső vonal",
   "textLayers.layer": "{number}. réteg",
-  "textLayers.grow": "Szélesebb ennyivel",
   "textLayers.names": "Névlista",
   "textLayers.namesHint": "Soronként egy név, legfeljebb 100: mindegyikhez egy ilyen címke készül, alatta sorokba rendezve.",
   "textLayers.namesPlaceholder": "Anna\nBence\nKata",

@@ -5125,7 +5125,6 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.textFill.outer": "Außenlinie",
   "prop.textFill.inner": "Innenlinie",
   "textLayers.layer": "Schicht {number}",
-  "textLayers.grow": "Breiter um",
   "textLayers.names": "Namensliste",
   "textLayers.namesHint": "Ein Name je Zeile, bis zu 100: für jeden ein Schild wie dieses, in Reihen darunter.",
   "textLayers.namesPlaceholder": "Anna\nBen\nCarla",

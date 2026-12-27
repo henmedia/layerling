@@ -7878,7 +7878,6 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "sketch.strokeAlign.grow": "Širše",
   "sketch.strokeAlign.shrink": "Ožje",
   "textLayers.layer": "Plast {number}",
-  "textLayers.grow": "Širše za",
   "textLayers.names": "Seznam imen",
   "textLayers.namesHint": "Eno ime v vrstici, do 100: za vsako se naredi enak napis, razporejen po vrsticah spodaj.",
   "textLayers.namesPlaceholder": "Ana",

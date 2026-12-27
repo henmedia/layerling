@@ -5536,7 +5536,6 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textFill.outer": "Зовнішня лінія",
   "prop.textFill.inner": "Внутрішня лінія",
   "textLayers.layer": "Шар {number}",
-  "textLayers.grow": "Ширше на",
   "textLayers.names": "Список імен",
   "textLayers.namesHint": "Одне ім’я в рядку, до 100: для кожного буде створено таку саму бирку, їх буде розкладено рядами нижче.",
   "textLayers.namesPlaceholder": "Anna\nBen\nCarla",

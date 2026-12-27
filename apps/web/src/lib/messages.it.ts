@@ -5191,7 +5191,6 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outer": "Linea esterna",
   "prop.textFill.inner": "Linea interna",
   "textLayers.layer": "Strato {number}",
-  "textLayers.grow": "Allarga di",
   "textLayers.names": "Elenco dei nomi",
   "textLayers.namesHint": "Un nome per riga, fino a 100: verrà creata una targhetta come questa per ogni nome, disposte in righe sottostanti.",
   "textLayers.namesPlaceholder": "Anna\nBen\nCarla",

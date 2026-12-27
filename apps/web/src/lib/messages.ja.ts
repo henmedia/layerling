@@ -5117,7 +5117,6 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outer": "外側の線",
   "prop.textFill.inner": "内側の線",
   "textLayers.layer": "レイヤー {number}",
-  "textLayers.grow": "広げる幅",
   "textLayers.names": "名前リスト",
   "textLayers.namesHint": "1行に1つの名前、最大100個。それぞれにこれと同じタグを作り、下に行で並べます。",
   "textLayers.namesPlaceholder": "Anna\nBen\nCarla",

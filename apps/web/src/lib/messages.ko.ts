@@ -5109,7 +5109,6 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outer": "바깥선",
   "prop.textFill.inner": "안쪽선",
   "textLayers.layer": "레이어 {number}",
-  "textLayers.grow": "확장 폭",
   "textLayers.names": "이름 목록",
   "textLayers.namesHint": "한 줄에 이름 하나씩 최대 100개까지 입력하세요. 각 이름마다 이와 같은 태그가 만들어져 아래에 행으로 배치됩니다.",
   "textLayers.namesPlaceholder": "민준\n서연\n지호",

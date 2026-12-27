@@ -5109,7 +5109,6 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outer": "Ulkoviiva",
   "prop.textFill.inner": "Sisäviiva",
   "textLayers.layer": "Kerros {number}",
-  "textLayers.grow": "Lisäleveys",
   "textLayers.names": "Nimiluettelo",
   "textLayers.namesHint": "Yksi nimi rivilleen, enintään 100: jokaisesta tehdään tämän kaltainen kyltti riveihin alle.",
   "textLayers.namesPlaceholder": "Anna\nMikko\nSanni",

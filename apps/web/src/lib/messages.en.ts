@@ -5126,7 +5126,6 @@ export const MESSAGES_EN = {
   "prop.textFill.outer": "Outer line",
   "prop.textFill.inner": "Inner line",
   "textLayers.layer": "Layer {number}",
-  "textLayers.grow": "Wider by",
   "textLayers.names": "Name list",
   "textLayers.namesHint": "One name per line, up to 100: a tag like this one for each, laid out in rows below.",
   "textLayers.namesPlaceholder": "Anna\nBen\nCarla",

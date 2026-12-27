@@ -5548,7 +5548,6 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textFill.outer": "Внешняя линия",
   "prop.textFill.inner": "Внутренняя линия",
   "textLayers.layer": "Слой {number}",
-  "textLayers.grow": "Шире на",
   "textLayers.names": "Список имён",
   "textLayers.namesHint": "По одному имени в строке, до 100: для каждого имени создаётся такая же бирка; готовые бирки выкладываются рядами ниже.",
   "textLayers.namesPlaceholder": "Anna\nBen\nCarla",

@@ -5268,7 +5268,6 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textFill.outer": "קו חיצוני",
   "prop.textFill.inner": "קו פנימי",
   "textLayers.layer": "שכבה {number}",
-  "textLayers.grow": "רחב יותר ב-",
   "textLayers.names": "רשימת שמות",
   "textLayers.namesHint": "שם אחד בכל שורה, עד 100: תג כמו זה לכל אחד, מסודר בשורות למטה.",
   "textLayers.namesPlaceholder": "דנה\nיואב\nנועה",

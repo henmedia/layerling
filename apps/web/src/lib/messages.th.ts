@@ -5109,7 +5109,6 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outer": "เส้นด้านนอก",
   "prop.textFill.inner": "เส้นด้านใน",
   "textLayers.layer": "ชั้น {number}",
-  "textLayers.grow": "กว้างขึ้น",
   "textLayers.names": "รายชื่อ",
   "textLayers.namesHint": "หนึ่งชื่อต่อหนึ่งบรรทัด ได้สูงสุด 100 ชื่อ จะสร้างป้ายแบบนี้ให้ทุกชื่อ วางเรียงเป็นแถวด้านล่าง",
   "textLayers.namesPlaceholder": "แอนนา\nเบน\nคาร์ลา",

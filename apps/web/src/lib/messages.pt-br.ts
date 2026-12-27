@@ -5115,7 +5115,6 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outer": "Linha externa",
   "prop.textFill.inner": "Linha interna",
   "textLayers.layer": "Camada {number}",
-  "textLayers.grow": "Mais larga em",
   "textLayers.names": "Lista de nomes",
   "textLayers.namesHint": "Um nome por linha, até 100: uma etiqueta como esta para cada um, dispostas em fileiras abaixo.",
   "textLayers.namesPlaceholder": "Ana\nBruno\nCarla",

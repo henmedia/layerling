@@ -5126,7 +5126,6 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.textFill.outer": "Buitenlijn",
   "prop.textFill.inner": "Binnenlijn",
   "textLayers.layer": "Laag {number}",
-  "textLayers.grow": "Breder met",
   "textLayers.names": "Namenlijst",
   "textLayers.namesHint": "Eén naam per regel, tot 100: voor elk een bordje zoals dit, in rijen eronder neergelegd.",
   "textLayers.namesPlaceholder": "Anna\nBen\nCarla",

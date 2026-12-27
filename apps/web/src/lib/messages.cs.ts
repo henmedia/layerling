@@ -5374,7 +5374,6 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "prop.textFill.outer": "Vnější obrys",
   "prop.textFill.inner": "Vnitřní obrys",
   "textLayers.layer": "Vrstva {number}",
-  "textLayers.grow": "Rozšíření o",
   "textLayers.names": "Seznam jmen",
   "textLayers.namesHint": "Jedno jméno na řádku, nejvýše 100. Pro každé vznikne taková jmenovka, rozmístěná do řad níže.",
   "textLayers.namesPlaceholder": "Anna\nBen\nCarla",

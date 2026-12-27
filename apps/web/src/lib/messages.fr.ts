@@ -5112,7 +5112,6 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outer": "Ligne extérieure",
   "prop.textFill.inner": "Ligne intérieure",
   "textLayers.layer": "Couche {number}",
-  "textLayers.grow": "Plus large par",
   "textLayers.names": "Liste de noms",
   "textLayers.namesHint": "Un nom par ligne, jusqu'à 100 : un badge comme celui-ci pour chacun, disposés en rangées ci-dessous.",
   "textLayers.namesPlaceholder": "Anna\nBen\nCarla",

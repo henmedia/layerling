@@ -5109,7 +5109,6 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outer": "Ytterlinje",
   "prop.textFill.inner": "Innerlinje",
   "textLayers.layer": "Lag {number}",
-  "textLayers.grow": "Bredere med",
   "textLayers.names": "Navneliste",
   "textLayers.namesHint": "Ett navn per linje, opptil 100: det lages ett skilt som dette for hvert navn, lagt ut på rekke nedenfor.",
   "textLayers.namesPlaceholder": "Anna\nErik\nKari",

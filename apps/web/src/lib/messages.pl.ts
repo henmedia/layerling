@@ -5376,7 +5376,6 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textFill.outer": "Linia zewnętrzna",
   "prop.textFill.inner": "Linia wewnętrzna",
   "textLayers.layer": "Warstwa {number}",
-  "textLayers.grow": "Szersza o",
   "textLayers.names": "Lista imion",
   "textLayers.namesHint": "Jedno imię w wierszu, do 100: dla każdego taka plakietka jak ta, ułożone w rzędach poniżej.",
   "textLayers.namesPlaceholder": "Anna\nBartek\nKasia",

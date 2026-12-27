@@ -5198,7 +5198,6 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outer": "Ytterlinje",
   "prop.textFill.inner": "Innerlinje",
   "textLayers.layer": "Lager {number}",
-  "textLayers.grow": "Bredare med",
   "textLayers.names": "Namnlista",
   "textLayers.namesHint": "Ett namn per rad, upp till 100: en sådan här skylt för varje namn, utlagda i rader nedanför.",
   "textLayers.namesPlaceholder": "Anna\nErik\nKlara",

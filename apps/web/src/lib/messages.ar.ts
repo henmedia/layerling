@@ -5640,7 +5640,6 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textFill.outer": "خط خارجي",
   "prop.textFill.inner": "خط داخلي",
   "textLayers.layer": "الطبقة {number}",
-  "textLayers.grow": "أعرض بمقدار",
   "textLayers.names": "قائمة الأسماء",
   "textLayers.namesHint": "اسم واحد في كل سطر، حتى 100: بطاقة مثل هذه لكل اسم، مرتبة في صفوف تحتها.",
   "textLayers.namesPlaceholder": "أحمد\nمحمد\nسارة",

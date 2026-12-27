@@ -5109,7 +5109,6 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outer": "Garisan luar",
   "prop.textFill.inner": "Garisan dalam",
   "textLayers.layer": "Lapisan {number}",
-  "textLayers.grow": "Lebarkan sebanyak",
   "textLayers.names": "Senarai nama",
   "textLayers.namesHint": "Satu nama setiap baris, sehingga 100: setiap nama menghasilkan tag seperti ini, disusun dalam baris di bawah.",
   "textLayers.namesPlaceholder": "Anna\nBen\nCarla",

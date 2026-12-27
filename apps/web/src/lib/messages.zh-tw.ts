@@ -5077,7 +5077,6 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outer": "外輪廓線",
   "prop.textFill.inner": "內輪廓線",
   "textLayers.layer": "第 {number} 層",
-  "textLayers.grow": "加寬量",
   "textLayers.names": "姓名清單",
   "textLayers.namesHint": "每行一個姓名，最多 100 個：每個姓名各建立一個與這個相同的名牌，在下方逐列排好。",
   "textLayers.namesPlaceholder": "安娜\n小明\n怡君",

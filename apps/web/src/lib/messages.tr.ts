@@ -5109,7 +5109,6 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.textFill.outer": "Dış çizgi",
   "prop.textFill.inner": "İç çizgi",
   "textLayers.layer": "Katman {number}",
-  "textLayers.grow": "Genişleme",
   "textLayers.names": "İsim listesi",
   "textLayers.namesHint": "Satır başına bir isim, en fazla 100: her biri için bunun gibi bir etiket, altına sıralar halinde dizilir.",
   "textLayers.namesPlaceholder": "Ayşe\nMehmet\nZeynep",
