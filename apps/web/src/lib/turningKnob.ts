@@ -21,7 +21,6 @@ import {
   type ShaftBoreFields,
 } from "@/lib/shaftBore";
 import { CUSTOM_THREAD_INSERT, THREAD_INSERT_DEFAULT, THREAD_INSERT_SIZES } from "@/lib/threadInsert";
-import { cleanNearZero, meshYawDegrees, mirrorSign, resizedShapeSize } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -298,6 +297,10 @@ export type TurningKnobPlan = {
 };
 
 const round4 = (value: number) => Math.round(value * 10000) / 10000;
+// Not imported from workplaneShapes: it reaches this file through pulleyGeometry, and a circle of imports
+// leaves constants undefined in the CAD worker.
+const cleanNearZero = (value: number) => (Math.abs(value) < 0.005 ? 0 : value);
+const mirrorSign = (value?: boolean) => (value ? -1 : 1);
 const ceil4 = (value: number) => Math.ceil(value * 10000 - 1e-9) / 10000;
 const floor4 = (value: number) => Math.floor(value * 10000 + 1e-9) / 10000;
 const finite = (value: unknown, fallback: number) => (typeof value === "number" && Number.isFinite(value) ? value : fallback);
@@ -1267,7 +1270,7 @@ export function turningKnobAxisKeepPatch(
   ).applyEuler(
     new THREE.Euler(
       THREE.MathUtils.degToRad(oldShape.rotationX ?? 0),
-      THREE.MathUtils.degToRad(meshYawDegrees(oldShape as WorkplaneShape)),
+      THREE.MathUtils.degToRad(oldShape.rotation),
       THREE.MathUtils.degToRad(oldShape.rotationZ ?? 0),
       "XYZ",
     ),
@@ -1315,7 +1318,7 @@ export function turningKnobResolvedPatch(shape: WorkplaneShape, edits: Partial<W
     ...axisPatch,
     width: plan.width,
     depth: plan.depth,
-    size: resizedShapeSize(plan.width, plan.depth),
+    size: Math.max(plan.width, plan.depth),
     height: plan.totalHeight,
     turningKnobGrip: plan.grip,
     turningKnobCollarHeight: plan.collarHeight,
@@ -1436,7 +1439,7 @@ export function turningKnobSizedPatch(shape: WorkplaneShape, patch: Partial<Work
     ...edits,
     width: nextPlan.width,
     depth: nextPlan.depth,
-    size: resizedShapeSize(nextPlan.width, nextPlan.depth),
+    size: Math.max(nextPlan.width, nextPlan.depth),
     height: nextPlan.totalHeight,
     turningKnobCollarDiameter: nextPlan.collarDiameter,
     turningKnobChamfer: nextPlan.chamfer,
@@ -1489,7 +1492,7 @@ export function turningKnobScaledPatch(shape: WorkplaneShape, scaleX: number, sc
     ...edits,
     width: nextPlan.width,
     depth: nextPlan.depth,
-    size: resizedShapeSize(nextPlan.width, nextPlan.depth),
+    size: Math.max(nextPlan.width, nextPlan.depth),
     height: nextPlan.totalHeight,
     turningKnobCollarHeight: nextPlan.collarHeight,
     turningKnobCollarDiameter: nextPlan.collarDiameter,
