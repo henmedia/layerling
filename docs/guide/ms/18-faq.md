@@ -76,9 +76,9 @@ Lagi: [Melihat ke belakang: paparan sejarah](chapter:select-and-arrange#looking-
 
 ### Bolehkah STL dan 3MF terus masuk ke dalam folder projek saya? Dan bagaimanakah cara mendapatkan muat turun semula?
 
-Dalam Chrome dan Edge, eksport pertama bagi sesuatu reka bentuk akan bertanya tempat untuk disimpan, dan eksport seterusnya menulis terus ke dalam fail yang sama tanpa bertanya. Firefox dan Safari sentiasa memuat turun. Jika anda mahukan muat turun setiap kali, hidupkan {{ui:workspace.stlAsDownload}} dalam tetapan.
+Dalam Chrome dan Edge, eksport pertama bagi sesuatu reka bentuk akan bertanya tempat untuk disimpan, dan eksport seterusnya menulis terus ke dalam fail yang sama tanpa bertanya. Reka bentuk itu sendiri (LYL) berfungsi dengan cara yang sama, dan [[Ctrl]]+[[S]] menyimpan semula ke dalam failnya. Firefox dan Safari sentiasa memuat turun; dalam tetapan pelayar, anda boleh menetapkannya supaya bertanya tempat menyimpan setiap fail. Jika anda mahukan muat turun setiap kali, hidupkan dalam tetapan {{ui:workspace.stlAsDownload}} untuk STL dan 3MF, dan {{ui:workspace.lylAsDownload}} untuk reka bentuk.
 
-Lagi: [Mengeksport](chapter:files-and-saving#exporting)
+Lagi: [Mengeksport](chapter:files-and-saving#exporting) dan [Membuat sandaran dan memindahkan fail](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### Dialog simpan tertutup dan tiada fail terhasil. Mengapa?
 

@@ -76,9 +76,9 @@ Saiba mais: [Olhando para trás: a vista do histórico](chapter:select-and-arran
 
 ### O STL e o 3MF podem ir direto para a pasta do meu projeto? E como volto a ter um download?
 
-No Chrome e no Edge, a primeira exportação de um projeto pergunta onde salvar, e as exportações seguintes gravam no mesmo arquivo sem perguntar. O Firefox e o Safari sempre fazem download. Se você quiser um download toda vez, ative {{ui:workspace.stlAsDownload}} nas configurações.
+No Chrome e no Edge, a primeira exportação de um projeto pergunta onde salvar, e as exportações seguintes gravam no mesmo arquivo sem perguntar. O próprio projeto (LYL) funciona do mesmo jeito, e [[Ctrl]]+[[S]] salva de novo no arquivo dele. O Firefox e o Safari sempre fazem download; nas configurações do navegador, você pode fazer com que ele pergunte onde salvar cada arquivo. Se você quiser um download toda vez, ative nas configurações {{ui:workspace.stlAsDownload}} para STL e 3MF, e {{ui:workspace.lylAsDownload}} para o projeto.
 
-Saiba mais: [Exportando](chapter:files-and-saving#exporting)
+Saiba mais: [Exportando](chapter:files-and-saving#exporting) e [Fazer backup e compartilhar](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### A janela de salvamento fechou e não há arquivo nenhum. Por quê?
 

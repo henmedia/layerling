@@ -76,9 +76,9 @@ Mai mult: [Privire înapoi: vederea istoricului](chapter:select-and-arrange#look
 
 ### Pot salva STL și 3MF direct în dosarul proiectului meu? Și cum primesc din nou o descărcare?
 
-În Chrome și Edge, prima exportare a unui proiect întreabă unde să salveze, iar exporturile următoare scriu în același fișier fără să mai întrebe. Firefox și Safari descarcă întotdeauna. Dacă vrei o descărcare de fiecare dată, activează {{ui:workspace.stlAsDownload}} în setări.
+În Chrome și Edge, prima exportare a unui proiect întreabă unde să salveze, iar exporturile următoare scriu în același fișier fără să mai întrebe. Proiectul în sine (LYL) funcționează la fel, iar [[Ctrl]]+[[S]] salvează din nou în fișierul lui. Firefox și Safari descarcă întotdeauna; în setările browserului poți însă să îl faci să întrebe unde să salveze fiecare fișier. Dacă vrei o descărcare de fiecare dată, activează în setări {{ui:workspace.stlAsDownload}} pentru STL și 3MF, iar {{ui:workspace.lylAsDownload}} pentru proiect.
 
-Mai mult: [Exportul](chapter:files-and-saving#exporting)
+Mai mult: [Exportul](chapter:files-and-saving#exporting) și [Copii de siguranță și transmitere](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### Dialogul de salvare s-a închis și nu există niciun fișier. De ce?
 

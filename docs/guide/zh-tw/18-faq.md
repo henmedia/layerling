@@ -76,9 +76,9 @@ layerling 只能看到「檔案」App 顯示的內容，因為 iPad 上的檔案
 
 ### STL 和 3MF 能直接存進我的專案資料夾嗎？又怎樣改回下載？
 
-在 Chrome 和 Edge 中，一個設計第一次匯出時會詢問儲存位置，之後的匯出會直接寫入同一個檔案，不再詢問。Firefox 和 Safari 一律下載。如果你希望每次都下載，請在設定中開啟 {{ui:workspace.stlAsDownload}}。
+在 Chrome 和 Edge 中，一個設計第一次匯出時會詢問儲存位置，之後的匯出會直接寫入同一個檔案，不再詢問。設計本身（LYL）也是如此，按 [[Ctrl]]+[[S]] 會再次儲存到它的檔案。Firefox 和 Safari 一律下載，不過你可以在瀏覽器設定中讓它每個檔案都詢問儲存位置。如果你希望每次都下載，請在設定中為 STL 和 3MF 開啟 {{ui:workspace.stlAsDownload}}，為設計開啟 {{ui:workspace.lylAsDownload}}。
 
-更多：[匯出](chapter:files-and-saving#exporting)
+更多：[匯出](chapter:files-and-saving#exporting) 和 [備份與轉交](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### 儲存對話方塊關掉了，卻沒有檔案。為什麼？
 

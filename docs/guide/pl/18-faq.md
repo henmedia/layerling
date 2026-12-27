@@ -76,9 +76,9 @@ Więcej: [Spojrzenie wstecz: widok historii](chapter:select-and-arrange#spojrzen
 
 ### Czy STL i 3MF mogą trafiać prosto do folderu mojego projektu? I jak znów dostać zwykłe pobieranie?
 
-W Chrome i Edge pierwszy eksport projektu pyta, gdzie zapisać, a kolejne eksporty bez pytania zapisują do tego samego pliku. Firefox i Safari zawsze pobierają. Jeśli chcesz za każdym razem pobierać plik, włącz w ustawieniach {{ui:workspace.stlAsDownload}}.
+W Chrome i Edge pierwszy eksport projektu pyta, gdzie zapisać, a kolejne eksporty bez pytania zapisują do tego samego pliku. Tak samo działa sam projekt (LYL), a [[Ctrl]]+[[S]] zapisuje ponownie do jego pliku. Firefox i Safari zawsze pobierają; w ustawieniach przeglądarki możesz jednak włączyć pytanie o miejsce zapisu każdego pliku. Jeśli chcesz za każdym razem pobierać plik, włącz w ustawieniach {{ui:workspace.stlAsDownload}} dla STL i 3MF, a {{ui:workspace.lylAsDownload}} dla projektu.
 
-Więcej: [Eksport](chapter:files-and-saving#eksport)
+Więcej: [Eksport](chapter:files-and-saving#eksport) i [Kopie zapasowe i przekazywanie](chapter:files-and-saving#kopie-zapasowe-i-przekazywanie)
 
 ### Okno zapisu się zamknęło, a pliku nie ma. Dlaczego?
 

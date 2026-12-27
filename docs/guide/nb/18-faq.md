@@ -76,9 +76,9 @@ Mer: [Se tilbake: historikkvisningen](chapter:select-and-arrange#looking-back-th
 
 ### Kan STL og 3MF lagres rett i prosjektmappen min? Og hvordan får jeg en nedlasting igjen?
 
-I Chrome og Edge spør den første eksporten av et design hvor det skal lagres, og senere eksporter skriver til den samme filen uten å spørre. Firefox og Safari laster alltid ned. Hvis du vil ha en nedlasting hver gang, slår du på {{ui:workspace.stlAsDownload}} i innstillingene.
+I Chrome og Edge spør den første eksporten av et design hvor det skal lagres, og senere eksporter skriver til den samme filen uten å spørre. Selve designet (LYL) virker på samme måte, og [[Ctrl]]+[[S]] lagrer til filen igjen. Firefox og Safari laster alltid ned; i nettleserens innstillinger kan du likevel få den til å spørre hvor hver fil skal lagres. Hvis du vil ha en nedlasting hver gang, slår du på {{ui:workspace.stlAsDownload}} for STL og 3MF, og {{ui:workspace.lylAsDownload}} for designet, i innstillingene.
 
-Mer: [Eksportere](chapter:files-and-saving#exporting)
+Mer: [Eksportere](chapter:files-and-saving#exporting) og [Sikkerhetskopiere og gi videre](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### Lagringsdialogen lukket seg, og det finnes ingen fil. Hvorfor?
 

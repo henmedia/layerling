@@ -76,9 +76,9 @@ Más información: [Mirar atrás: la vista del historial](chapter:select-and-arr
 
 ### ¿Pueden ir el STL y el 3MF directamente a la carpeta de mi proyecto? ¿Y cómo vuelvo a tener una descarga?
 
-En Chrome y Edge, la primera exportación de un diseño pregunta dónde guardar, y las siguientes escriben en ese mismo archivo sin preguntar. Firefox y Safari siempre descargan. Si quieres una descarga cada vez, activa {{ui:workspace.stlAsDownload}} en los ajustes.
+En Chrome y Edge, la primera exportación de un diseño pregunta dónde guardar, y las siguientes escriben en ese mismo archivo sin preguntar. El propio diseño (LYL) funciona igual, y [[Ctrl]]+[[S]] vuelve a guardar en su archivo. Firefox y Safari siempre descargan; en los ajustes del navegador puedes hacer que pregunte dónde guardar cada archivo. Si quieres una descarga cada vez, activa en los ajustes {{ui:workspace.stlAsDownload}} para STL y 3MF, y {{ui:workspace.lylAsDownload}} para el diseño.
 
-Más información: [Exportar](chapter:files-and-saving#exportar)
+Más información: [Exportar](chapter:files-and-saving#exportar) y [Hacer copias de seguridad y compartir](chapter:files-and-saving#hacer-copias-de-seguridad-y-compartir)
 
 ### El cuadro de guardado se ha cerrado y no hay ningún archivo. ¿Por qué?
 

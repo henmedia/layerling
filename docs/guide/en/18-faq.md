@@ -76,9 +76,9 @@ More: [Looking back: the history view](chapter:select-and-arrange#looking-back-t
 
 ### Can STL and 3MF go straight into my project folder? And how do I get a download again?
 
-In Chrome and Edge the first export of a design asks where to save, and later exports write into that same file without asking. Firefox and Safari always download. If you want a download every time, switch on {{ui:workspace.stlAsDownload}} in the settings.
+In Chrome and Edge the first export of a design asks where to save, and later exports write into that same file without asking. The design itself (LYL) works the same way, and [[Ctrl]]+[[S]] saves into its file again. Firefox and Safari always download; in the browser's own settings you can have it ask where to save each file. If you want a download every time, switch on {{ui:workspace.stlAsDownload}} for STL and 3MF, and {{ui:workspace.lylAsDownload}} for the design, in the settings.
 
-More: [Exporting](chapter:files-and-saving#exporting)
+More: [Exporting](chapter:files-and-saving#exporting) and [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### The save dialog closed and there is no file. Why?
 

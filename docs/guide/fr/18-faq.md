@@ -76,9 +76,9 @@ Pour en savoir plus : [Rétrospective : la vue historique](chapter:select-and-a
 
 ### Les fichiers STL et 3MF peuvent-ils aller directement dans le dossier de mon projet ? Et comment retrouver un téléchargement ?
 
-Dans Chrome et Edge, le premier export d'un design demande où enregistrer, et les exports suivants écrivent dans ce même fichier sans rien demander. Firefox et Safari téléchargent toujours. Si vous voulez un téléchargement à chaque fois, activez {{ui:workspace.stlAsDownload}} dans les paramètres.
+Dans Chrome et Edge, le premier export d'un design demande où enregistrer, et les exports suivants écrivent dans ce même fichier sans rien demander. Le design lui-même (LYL) fonctionne de la même façon, et [[Ctrl]]+[[S]] enregistre de nouveau dans son fichier. Firefox et Safari téléchargent toujours ; dans les réglages du navigateur, vous pouvez lui faire demander où enregistrer chaque fichier. Si vous voulez un téléchargement à chaque fois, activez dans les paramètres {{ui:workspace.stlAsDownload}} pour STL et 3MF, et {{ui:workspace.lylAsDownload}} pour le design.
 
-Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
+Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation) et [Sauvegarde et transmission](chapter:files-and-saving#sauvegarde-et-transmission)
 
 ### La fenêtre d'enregistrement s'est fermée et il n'y a pas de fichier. Pourquoi ?
 

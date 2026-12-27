@@ -76,9 +76,9 @@ Mer: [Se bakåt: historikvyn](chapter:select-and-arrange#se-bakat-historikvyn) o
 
 ### Kan STL och 3MF hamna direkt i min projektmapp? Och hur får jag en nedladdning igen?
 
-I Chrome och Edge frågar den första exporten av en design var den ska sparas, och senare exporter skrivs till samma fil utan att fråga. Firefox och Safari laddar alltid ner. Vill du ha en nedladdning varje gång slår du på {{ui:workspace.stlAsDownload}} i inställningarna.
+I Chrome och Edge frågar den första exporten av en design var den ska sparas, och senare exporter skrivs till samma fil utan att fråga. Själva designen (LYL) fungerar likadant, och [[Ctrl]]+[[S]] sparar till dess fil igen. Firefox och Safari laddar alltid ner; i webbläsarens inställningar kan du dock låta den fråga var varje fil ska sparas. Vill du ha en nedladdning varje gång slår du i inställningarna på {{ui:workspace.stlAsDownload}} för STL och 3MF, och {{ui:workspace.lylAsDownload}} för designen.
 
-Mer: [Exportera](chapter:files-and-saving#exportera)
+Mer: [Exportera](chapter:files-and-saving#exportera) och [Säkerhetskopiera och dela](chapter:files-and-saving#saekerhetskopiera-och-dela)
 
 ### Spardialogen stängdes och det finns ingen fil. Varför?
 

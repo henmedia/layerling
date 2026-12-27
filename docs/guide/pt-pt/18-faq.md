@@ -76,9 +76,9 @@ Mais informações: [Olhar para trás: a vista do histórico](chapter:select-and
 
 ### O STL e o 3MF podem ir diretamente para a pasta do meu projeto? E como volto a ter uma transferência?
 
-No Chrome e no Edge, a primeira exportação de um projeto pergunta onde guardar, e as exportações seguintes gravam no mesmo ficheiro sem perguntar. O Firefox e o Safari fazem sempre uma transferência. Se quiseres uma transferência de cada vez, ativa {{ui:workspace.stlAsDownload}} nas definições.
+No Chrome e no Edge, a primeira exportação de um projeto pergunta onde guardar, e as exportações seguintes gravam no mesmo ficheiro sem perguntar. O próprio projeto (LYL) funciona da mesma forma, e [[Ctrl]]+[[S]] volta a guardar no ficheiro dele. O Firefox e o Safari fazem sempre uma transferência; nas definições do navegador, podes fazer com que ele pergunte onde guardar cada ficheiro. Se quiseres uma transferência de cada vez, ativa nas definições {{ui:workspace.stlAsDownload}} para STL e 3MF, e {{ui:workspace.lylAsDownload}} para o projeto.
 
-Mais informações: [Exportar](chapter:files-and-saving#exporting)
+Mais informações: [Exportar](chapter:files-and-saving#exporting) e [Fazer cópias de segurança e partilhar](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### A janela de gravação fechou-se e não há nenhum ficheiro. Porquê?
 

@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **FAQ: saving into your own folder (Discussion #3137, dalehk20):** The answer on saving STL and 3MF into the project folder now also covers the design file and what to set in Firefox and Safari, in every language of the guide.
+
 - **Egg: set how smooth it is, as on a cylinder:** The egg now has **Sides follow the size** and **Sides**. The switch is on, so every egg looks as before. Turn it off and you choose 32 to 512 sides, in steps of four, round the egg and from bottom to top, also for halves, a cracked and a broken egg. Halves that screw, slip or click together never get coarser than their size asks for, so the room between them stays. The exact body, and with it STEP, is round either way. The value can be saved as default, and AI assistants can set it.
 
 - **The user guide lives under `/guide/`:** instead of 28 folders in the top folder with a name per language, English stays in `/guide/` and every other language sits in `/guide/<code>/` (`/guide/de/`, `/guide/fr/`, …). The page names are the English ones everywhere; German, Dutch and Slovenian had their own. The Node and Docker server forwards the old addresses; a static copy (plain files on a web server) does not, so old bookmarks to the guide need a redirect there.

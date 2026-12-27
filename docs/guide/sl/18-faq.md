@@ -76,9 +76,9 @@ Več: [Pogled nazaj: pogled zgodovine](chapter:select-and-arrange#pogled-nazaj-p
 
 ### Ali lahko gresta STL in 3MF naravnost v mapo mojega projekta? In kako spet dobim navaden prenos?
 
-V Chromu in Edgeu prvi izvoz načrta vpraša, kam naj shrani, poznejši izvozi pa brez vprašanja pišejo v isto datoteko. Firefox in Safari vedno prenašata. Če želiš vsakič prenos, v nastavitvah vklopi {{ui:workspace.stlAsDownload}}.
+V Chromu in Edgeu prvi izvoz načrta vpraša, kam naj shrani, poznejši izvozi pa brez vprašanja pišejo v isto datoteko. Enako velja za sam načrt (LYL), [[Ctrl]]+[[S]] pa znova shrani v njegovo datoteko. Firefox in Safari vedno prenašata; v nastavitvah brskalnika pa lahko določiš, da pri vsaki datoteki vpraša, kam jo shraniti. Če želiš vsakič prenos, v nastavitvah vklopi {{ui:workspace.stlAsDownload}} za STL in 3MF, {{ui:workspace.lylAsDownload}} pa za načrt.
 
-Več: [Izvoz](chapter:files-and-saving#izvoz)
+Več: [Izvoz](chapter:files-and-saving#izvoz) in [Varnostno kopiranje in deljenje](chapter:files-and-saving#varnostno-kopiranje-in-deljenje)
 
 ### Okno za shranjevanje se je zaprlo, datoteke pa ni. Zakaj?
 

@@ -76,9 +76,9 @@ Ayrıntılar: [Geriye bakış: geçmiş görünümü](chapter:select-and-arrange
 
 ### STL ve 3MF doğrudan proje klasörüme kaydedilebilir mi? Tekrar nasıl indirme olarak alırım?
 
-Chrome ve Edge'de bir tasarımın ilk dışa aktarımı nereye kaydedileceğini sorar; sonraki dışa aktarımlar sormadan aynı dosyanın üzerine yazar. Firefox ve Safari her zaman indirir. Her seferinde indirme istiyorsanız ayarlarda {{ui:workspace.stlAsDownload}} seçeneğini açın.
+Chrome ve Edge'de bir tasarımın ilk dışa aktarımı nereye kaydedileceğini sorar; sonraki dışa aktarımlar sormadan aynı dosyanın üzerine yazar. Tasarımın kendisi (LYL) de aynı şekilde çalışır ve [[Ctrl]]+[[S]] yine onun dosyasına kaydeder. Firefox ve Safari her zaman indirir; ancak tarayıcının ayarlarından her dosya için kayıt yerini sormasını sağlayabilirsiniz. Her seferinde indirme istiyorsanız ayarlarda STL ve 3MF için {{ui:workspace.stlAsDownload}}, tasarım için {{ui:workspace.lylAsDownload}} seçeneğini açın.
 
-Ayrıntılar: [Dışa aktarma](chapter:files-and-saving#exporting)
+Ayrıntılar: [Dışa aktarma](chapter:files-and-saving#exporting) ve [Yedekleme ve aktarma](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### Kaydetme iletişim kutusu kapandı ve dosya yok. Neden?
 

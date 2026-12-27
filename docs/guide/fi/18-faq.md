@@ -76,9 +76,9 @@ Lisätietoja: [Palaaminen taaksepäin: historianäkymä](chapter:select-and-arra
 
 ### Voivatko STL ja 3MF mennä suoraan projektikansiooni? Ja miten saan taas tavallisen latauksen?
 
-Chromessa ja Edgessä suunnitelman ensimmäinen vienti kysyy tallennuspaikan, ja myöhemmät viennit kirjoittavat suoraan samaan tiedostoon kysymättä. Firefox ja Safari lataavat tiedoston aina selaimen latauksena. Jos haluat latauksen joka kerta, ota asetuksissa käyttöön valinta {{ui:workspace.stlAsDownload}}.
+Chromessa ja Edgessä suunnitelman ensimmäinen vienti kysyy tallennuspaikan, ja myöhemmät viennit kirjoittavat suoraan samaan tiedostoon kysymättä. Itse suunnitelma (LYL) toimii samoin, ja [[Ctrl]]+[[S]] tallentaa taas sen tiedostoon. Firefox ja Safari lataavat tiedoston aina; selaimen asetuksissa voit kuitenkin valita, että se kysyy jokaisen tiedoston tallennuspaikan. Jos haluat latauksen joka kerta, ota asetuksissa käyttöön {{ui:workspace.stlAsDownload}} STL- ja 3MF-tiedostoille ja {{ui:workspace.lylAsDownload}} suunnitelmalle.
 
-Lisätietoja: [Vienti](chapter:files-and-saving#exporting)
+Lisätietoja: [Vienti](chapter:files-and-saving#exporting) ja [Varmuuskopiointi ja jakaminen](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### Tallennusikkuna sulkeutui eikä tiedostoa näy. Miksi?
 
