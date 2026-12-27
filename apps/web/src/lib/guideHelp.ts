@@ -129,10 +129,15 @@ export function panelGuideHref(element: Element): string | null {
  */
 /** The names a button of a tool window carries that say nothing about the tool: the window's own title answers for them (#424). */
 const GENERIC_PANEL_KEYS = [
-  "common.cancel", "common.delete", "common.rename", "panel.close", "edge.apply", "edge.clear", "edge.cancelChamfer", "edge.cancelFillet",
+  "common.cancel", "common.delete", "common.rename", "panel.close", "edge.apply", "edge.clear", "edge.cancelChamfer", "edge.cancelFillet", "moulding.cancel",
   "split.apply", "split.cancelAria", "deleteFace.apply", "deleteFace.cancel", "shell.apply", "shell.cancel", "holePattern.apply", "holePattern.cancel",
   "holePattern.repick", "threadInsert.apply", "threadInsert.cancel", "threadInsert.repick", "magnetPocket.apply", "magnetPocket.cancel", "array.apply", "array.cancel", "faceTool.apply", "faceTool.cancel", "faceTool.repick", "simplify.apply", "mate.apply",
   "mate.cancel", "scalePercent.apply",
+  "ruin.apply", "ruin.cancel", "cutOut.cancel", "mold.apply", "mold.cancel", "paint.close", "toolInsert.ok", "toolInsert.update",
+  "lid.apply", "lid.cancel", "offset.cancel", "punch.cancel", "adapter.apply", "adapter.cancel", "cable.apply", "cable.cancel",
+  "cookieCutter.apply", "cookieCutter.cancel", "flexi.apply", "flexi.cancel", "stencilBridges.apply", "stencilBridges.cancel",
+  "supportRib.apply", "supportRib.cancel", "clearance.close", "layerCheck.close", "printCheck.close", "font.close",
+  "iconTag.ok", "qrCode.ok", "guideLine.apply",
 ] as const;
 
 /** Fields, sliders and the rows around them: they belong to the tool whose window they stand in. */
