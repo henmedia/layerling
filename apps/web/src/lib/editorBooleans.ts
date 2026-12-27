@@ -6427,16 +6427,32 @@ const UNEVEN_CUT_TOLERANCE = 0.02;
  * (partOrigins), and the edge tool's numbers are kept in the design.
  */
 export function groupCutsAsParts(group: WorkplaneShape): boolean {
-  if (!groupOpensAsDrawn(group)) return false;
-  if (!group.groupedShapes?.length || !groupIsResized(group)) return true;
+  return groupOpening(group) === "same";
+}
+
+/** What groupOpening found for a group, and with which kernel and fonts (measuredWith): asked several times in a cut, and once more by each group round it. */
+const groupOpenings = new WeakMap<WorkplaneShape, { with: string; opening: "same" | "other" | "closed" }>();
+
+/** What a group's parts are once opened: the body it is drawn as, another one, or it stays closed (groupOpensAsDrawn). */
+function groupOpening(group: WorkplaneShape): "same" | "other" | "closed" {
+  const using = measuredWith();
+  const before = groupOpenings.get(group);
+  if (before?.with === using) return before.opening;
+  const opening = !groupOpensAsDrawn(group) ? "closed" : openedPartsDiffer(group) ? "other" : "same";
+  groupOpenings.set(group, { with: using, opening });
+  return opening;
+}
+
+function openedPartsDiffer(group: WorkplaneShape): boolean {
+  if (!group.groupedShapes?.length || !groupIsResized(group)) return false;
   const stretch = groupedContentScale(group, localGroupBounds(group.groupedShapes));
   const even = stretchIsEven(stretch);
   let opened: WorkplaneShape[] | null = null;
-  return !group.groupedShapes.some((part, index) => {
+  return group.groupedShapes.some((part, index) => {
     // A thread is drawn at the size opening gives it (groupedThreadAtStretch).
     if (part.hidden || part.kind === "thread") return false;
     // A group in the group stays closed in the cut, but the edge tool opens it too, and its parts jumped back there.
-    if (part.groupedShapes?.length) return isCutAsDrawn((opened ??= restoreGroupedChildren(group))[index]);
+    if (part.groupedShapes?.length) return edgeToolOpens(part) && groupOpening((opened ??= restoreGroupedChildren(group))[index]) === "other";
     if ((part.importedMesh || part.cadBrep) && !preservesEdgeTreatmentSize(part)) return false;
     // Stretched unevenly, a rounded box keeps its roundings round, whatever the stretch.
     if (!even && part.kind === "roundedBox") return false;
@@ -6449,10 +6465,16 @@ export function groupCutsAsParts(group: WorkplaneShape): boolean {
   });
 }
 
+/** Whether restoreGroupedChildrenForEdges opens such a group in a group at all: a hull, a treated or textured one, or a bundle without a hole goes as its mesh. */
+function edgeToolOpens(group: WorkplaneShape): boolean {
+  if (shapeHasShapeDeform(group) || group.edgeTreatments?.length || group.cadBrep || group.surfaceTexture || group.cylinderWrap || group.vase) return false;
+  if (group.groupOperation === "bundle") return group.groupedShapes!.filter(shownInCut).flatMap(splitBoreTube).some((part) => part.hole);
+  return group.groupOperation === undefined || group.groupOperation === "group";
+}
+
 /** Whether a group is one that opens, but is cut whole as it is drawn: what the mark cutAsDrawn says of a part. */
 function isCutAsDrawn(shape: WorkplaneShape): boolean {
-  return Boolean(shape.groupedShapes?.length) && shape.groupOperation !== "bundle" && groupIsResized(shape)
-    && !shapeHasShapeDeform(shape) && groupOpensAsDrawn(shape) && !groupCutsAsParts(shape);
+  return Boolean(shape.groupedShapes?.length) && shape.groupOperation !== "bundle" && groupIsResized(shape) && edgeToolOpens(shape) && groupOpening(shape) === "other";
 }
 
 /**
