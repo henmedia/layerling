@@ -110,6 +110,7 @@ function pointToPath(p: Vec3, path: Vec3[]): Vec3 {
 
 /** The direction of a path that runs straight, else null. */
 function straight(path: Vec3[]): Vec3 | null {
+  if (path.length < 2) return null;
   const direction = unit(sub(path[path.length - 1], path[0]));
   if (length(direction) === 0) return null;
   return path.every((p) => length(cross(sub(p, path[0]), direction)) <= 1e-3) ? direction : null;

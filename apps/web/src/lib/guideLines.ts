@@ -135,7 +135,8 @@ export function guideLineIntersections(lines: readonly GuideLineSegment[]): Refe
       const dbx = b.x2 - b.x;
       const dbz = b.z2 - b.z;
       const denom = dax * dbz - daz * dbx;
-      if (Math.abs(denom) <= 1e-9) continue;
+      const scale = Math.hypot(dax, daz) * Math.hypot(dbx, dbz);
+      if (scale === 0 || Math.abs(denom) <= 1e-9 * scale) continue;
       const dx = b.x - a.x;
       const dz = b.z - a.z;
       const t = (dx * dbz - dz * dbx) / denom;
