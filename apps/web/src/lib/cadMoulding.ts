@@ -205,14 +205,23 @@ function leaningSolid(cad: OcctKernel, run: Run, profile: MouldingProfile, point
   const sections = run.ends.map((end) => ({ ...end, ...end.mitre }));
   // The first section faces away from the run, and the kernel turns the other faces after it.
   const inward = areaOf(points) * dot(cross(sections[0].out, sections[0].away), sections[0].along) > 0;
-  // Between two mitres that lean far apart the kernel takes the end of a side for its beginning. A square section
-  // halfway looks the same way as both.
+  // Between two mitres that lean far apart the kernel takes the end of a side for its beginning. Interpolated sections
+  // stay strictly on the straight ruling lines between both mitres so they never fold behind a steep mitre.
   const corners = [profile.start, ...profile.sides.flatMap((side) => (side.kind === "arc" ? [side.via, side.to] : [side.to]))];
-  const chords = sections.map((section) => corners.slice(1).map((corner, index) => unit(add(placed(section, corner), placed(section, corners[index]), -1))));
-  const apart = chords[0].some((chord, index) => dot(chord, chords[1][index]) < 0.2);
-  const [start, finish] = run.ends;
-  const halfway = { ...start, point: scaled(add(start.point, finish.point), 0.5) };
-  const rows = [sections[0], ...(apart ? [halfway] : []), sections[1]].map((section) => profileEdges(cad, section, profile, true, own, inward));
+  const chordsOf = (section: Frame) => corners.slice(1).map((corner, index) => unit(add(placed(section, corner), placed(section, corners[index]), -1)));
+  const betweenFrames = (first: Frame, second: Frame): Frame => ({
+    point: scaled(add(first.point, second.point), 0.5),
+    out: scaled(add(first.out, second.out), 0.5),
+    away: scaled(add(first.away, second.away), 0.5),
+  });
+  const span = (first: Frame, firstChords: Vec3[], second: Frame, secondChords: Vec3[], depth = 0): Frame[] => {
+    if (depth >= 3 || !firstChords.some((chord, index) => dot(chord, secondChords[index]) < 0.2)) return [];
+    const mid = betweenFrames(first, second);
+    const midChords = chordsOf(mid);
+    return [...span(first, firstChords, mid, midChords, depth + 1), mid, ...span(mid, midChords, second, secondChords, depth + 1)];
+  };
+  const middle = span(sections[0], chordsOf(sections[0]), sections[1], chordsOf(sections[1]));
+  const rows = [sections[0], ...middle, sections[1]].map((section) => profileEdges(cad, section, profile, true, own, inward));
   const sides = rows[0].map((_, index) => own(cad.loft(rows.map((edges) => own(cad.makeWire([edges[index]]))), false, true)));
   const caps = [rows[0], rows[rows.length - 1]].map((edges) => own(cad.makeFace(own(cad.makeWire(edges)))));
   const solid = own(cad.sewAndSolidify([...caps, ...sides.flatMap((side) => cad.getSubShapes(side, "face").map(own))], 1e-5));
