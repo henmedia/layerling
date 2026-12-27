@@ -8,6 +8,7 @@ import { houseRoofScaledPatch } from "@/lib/houseRoof";
 import { profileBarScaledPatch } from "@/lib/profileBar";
 import { corrugatedScaledPatch } from "@/lib/corrugatedSheet";
 import { shapedScaledPatch } from "@/lib/shapedCylinder";
+import { turningKnobScaledPatch } from "@/lib/turningKnob";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { shapePivotFromWorld, shapePivotWorld } from "@/lib/rotationPivot";
 import { PRESERVED_SHAPE_METADATA_KEYS } from "@/lib/shapeMetadataCarry";
@@ -274,6 +275,7 @@ function scaledRestoredParamsPatch(before: WorkplaneShape, stretch: { x: number;
   if (before.kind === "arrow" && (Math.abs(scaleX - 1) > 1e-6 || Math.abs(scaleZ - 1) > 1e-6)) Object.assign(patch, arrowScaledPatch({ ...before, width: shapeWidth(before), depth: shapeDepth(before) }, scaleX, scaleZ));
   if (before.kind === "houseRoof") Object.assign(patch, houseRoofScaledPatch(before, scaleX, scaleZ, scaleY));
   if (before.kind === "shapedCylinder") Object.assign(patch, shapedScaledPatch(before, scaleX, scaleZ, scaleY));
+  if (before.kind === "turningKnob") Object.assign(patch, turningKnobScaledPatch(before, scaleX, scaleZ, scaleY));
   if (before.kind === "star") {
     const [width, depth] = [shapeWidth(before), shapeDepth(before)];
     // It becomes round at its larger side, also where only its depth was pulled.

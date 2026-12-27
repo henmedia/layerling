@@ -227,6 +227,22 @@ import { BRAILLE_GRADES, BRAILLE_ISO_DEFAULTS, BRAILLE_ISO_RANGES, BRAILLE_LIMIT
 import { brailleSettingsPatch } from "@/lib/brailleEdit";
 import { isLiblouisLoaded, loadLiblouis, onLiblouisReady, translateBrailleGrade2, translateBrailleGrade2Sync } from "@/lib/brailleLiblouis";
 import { CORRUGATED_TYPES, corrugatedDefaultsForType, corrugatedLayout, corrugatedTypePatch, MIN_CORRUGATED_PITCH, MIN_CORRUGATED_THICKNESS, normalizeCorrugatedType } from "@/lib/corrugatedSheet";
+import {
+  normalizeTurningKnobCenter,
+  normalizeTurningKnobGrip,
+  normalizeTurningKnobHexSize,
+  normalizeTurningKnobInsertSize,
+  normalizeTurningKnobPocketSide,
+  TURNING_KNOB_MAX_LOBES,
+  TURNING_KNOB_MAX_POCKET_ROOM,
+  TURNING_KNOB_METRIC_HEX_SIZES,
+  TURNING_KNOB_MIN_LOBES,
+  turningKnobFieldsOf,
+  turningKnobGripSwitchPatch,
+  turningKnobPlan,
+  turningKnobResolvedPatch,
+} from "@/lib/turningKnob";
+import { CUSTOM_THREAD_INSERT, THREAD_INSERT_SIZES } from "@/lib/threadInsert";
 import { MAX_PROFILE_BAR_CLEARANCE, MIN_PROFILE_BAR_SLOT, MIN_PROFILE_BAR_WALL, normalizeProfileBarClearance, normalizeProfileBarType, PROFILE_BAR_DOUBLE_SIZE, PROFILE_BAR_OMEGA_HEIGHTS, PROFILE_BAR_OMEGA_WIDTH, PROFILE_BAR_SLOTTED_SIZES, PROFILE_BAR_TYPES, profileBarClearancePatch, profileBarDefaultsForType, profileBarInsertPatch, profileBarInsertSize, profileBarLayout, profileBarOmegaHeight, profileBarOmegaPatch, profileBarSlottedPatch, profileBarSlottedSize, profileBarTypePatch } from "@/lib/profileBar";
 import { MAX_VESA_HOLE, MAX_VESA_THICKNESS, MIN_VESA_HOLE, MIN_VESA_THICKNESS, VESA_SPACINGS, maxVesaCorner, normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, vesaLayout, vesaMinSize } from "@/lib/vesaPlate";
 import { DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_BORDER, normalizeWindowFrameBar, normalizeWindowFrameCount, WINDOW_FRAME_MAX_BAR, WINDOW_FRAME_MAX_CELLS, WINDOW_FRAME_MIN_BAR, WINDOW_FRAME_THIN_BAR, windowFrameLayout } from "@/lib/windowFrameLayout";
@@ -1360,7 +1376,7 @@ const SKADIS_PATTERN_LABELS: Record<SkadisBoardPattern, MessageKey> = {
 };
 
 /** Property ids whose value is a length in mm, shown and typed in the chosen unit. Built once, not per call. */
-const LENGTH_UNIT_PROPERTIES: ReadonlySet<string> = new Set(["corrugatedThickness", "corrugatedPitch", "shapedEdge", "shapedTop", "shapedBottom", "shapedTopRim", "shapedBottomRim", "shapedWall", "profileBarWeb", "profileBarFlange", "profileBarRadius", "profileBarSlot", "profileBarBore", "profileBarClearance", "eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggGap", "eggBead", "eggNeck", "eggPitch", "eggToothHeight", "eggCrackAt", "eggCrackWidth", "eggCrackDepth", "energyChainLength", "energyChainPinPlay", "pattiesGap", "pattiesFrame", "pattiesChamfer", "pattiesBase", "pattiesFanTop", "pattiesFanBottom", "pattiesFanSide", "textLineWidth", "textBlockGap", "textEdgeSize", "letterSize", "flushDepth", "iconWidth", "keyringDiameter", "keyringAlong", "keyring2Diameter", "keyring2Along", "positionX", "positionY", "positionZ", "pivotX", "pivotY", "pivotZ", "radius", "length", "width", "height", "bevel", "topRadius", "baseRadius", "headCrown", "headJaw", "headNeck", "headTop", "curvedConeTop", "thickness", "outerDiameter", "innerDiameter", "textRadius", "extrudeTopOffsetX", "extrudeTopOffsetZ", "toothSize", "toothWidth", "gearBacklash", "centerHole", "boreFlat", "boreClearance", "pulleyBeltWidth", "pulleyFlange", "pulleyFlangeRise", "pulleyHubHeight", "pulleyHubDiameter", "pulleyDiameter", "pulleyGrooveDepth", "pulleyGrooveWidth", "pulleyRopeDiameter", "pulleyThrustRingHeight", "pulleyThrustRingDiameter", "bearingBore", "bearingOuterDiameter", "bearingWidth", "bearingClearance", "bearingRidgeDepth", "slotSmallEnd", "slotCentreDistance", "torusTube", "torusWall", "boxFrameX", "boxFrameY", "boxFrameZ", "boxFrameInnerRadius", "boxFrameInnerTop", "boxFrameInnerFront", "boxFrameInnerSide", "sketchLineWidth", "sketchCuttingEdge", "topLength", "topWidth", "bottomLength", "bottomWidth", "diameter", "pitch", "clearance", "axialClearance", "boltClearance", "threadDepth", "threadCoreDiameter", "threadLength", "headHeight", "headDiameter", "nutSize", "wingWidth", "knobNotch", "collarHeight", "collarDiameter", "driveSize", "driveDepth", "chamfer", "chamferBottom", "headChamfer", "wire", "starOuterSize", "starInnerSize", "starOuterFillet", "starInnerFillet", "heartTipFillet", "crescentThickness", "crescentTipFillet", "sectorEndRadius", "honeycombCellSize", "honeycombWallThickness", "honeycombFrameWidth", "windowFrameBorder", "windowFrameDivider", "ladderWidth", "ladderRail", "ladderRung", "platformLength", "platformWidth", "platformThickness", "platformFrame", "platformBar", "platformGap", "platformCrossBar", "platformCrossSpacing", "platformReliefDepth", "platformMinimum", "platformRailHeight", "platformRailThickness", "platformPostSpacing", "platformToeHeight", "platformOpeningWidth", "platformOpeningOffset", "ladderRungSpacing", "ladderFirstRung", "ladderBracketSetback", "ladderBracketThickness", "ladderBracketBottom", "ladderBracketTop", "ladderCageStart", "ladderCageEnd", "ladderCageWidth", "ladderCageDepth", "ladderHoopSpacing", "ladderHoopThickness", "ladderBarThickness", "pipeClampDiameter", "pipeClampPlay", "pipeClampWall", "pipeClampGap", "pipeClampDiameter2", "pipeClampSlotWidth", "pipeClampSlotPitch", "pipeClampSlotDepth", "pipeClampSpacerThickness", "cornerFillet", "topBottomFillet", "bentTubeSize", "bentTubeProfileWidth", "bentTubeInner", "bentTubeWall", "bentTubeSegmentLength", "bentTubeBendRadius", "dovetailNeckWidth", "dovetailClearance", "vesaHole", "vesaCorner", "skadisPlate", "skadisClearance", "skadisFillet", "skadisRound", "skadisArm", "skadisArmThickness", "skadisTip", "skadisOpening", "skadisForkGap", "skadisDiameter", "skadisHolder", "skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisSpacer", "skadisSlotChamfer", "skadisSplitBed", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisLabelPartHeight", "skadisNotchWidth", "skadisNotchDepth", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussetHeight", "screwBossGussetThickness", "screwBossReach", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitFoot", "ribLength", "ribThickness", "ribFootThickness", "portClearance", "hingePinDiameter", "hingeLeafThickness", "hingeClearance", "hingeCornerRadius", "hingeScrewDiameter", "hingeScrewSpacing", "hingeScrewAcross", "hingeNutWidth", "hingeSnapGrip", "keyholeHead", "keyholeLength", "keyholeShank", "keyholeLip", "keyholeDepth", "screwHoleShaft", "screwHoleHeadDepth", "screwHoleSlotLength", "screwHoleRecess", "screwHoleChamfer", "screwHoleLengthBelowHead", "knurlDepth", "knurlChamfer", "loftBottomWidth", "loftBottomDepth", "loftTopWidth", "loftTopDepth", "loftBottomCorner", "loftTopCorner", "loftOffsetX", "loftOffsetZ", "loftWall", "loftTopWall", "loftBottomLip", "loftTopLip", "loftSectionHeight", "loftSectionWidth", "loftSectionDepth", "loftSectionCorner", "loftSectionOffsetX", "loftSectionOffsetZ", "gridfinityLabelBackLength", "gridfinityLabelBackOffset", "gridfinityLabelBackWidth", "gridfinityLabelCornerSize", "gridfinityLabelTextSize", "gridfinityLabelFrontLength", "gridfinityLabelFrontOffset", "gridfinityLabelFrontWidth", "gridfinityLabelLeftLength", "gridfinityLabelLeftOffset", "gridfinityLabelLeftWidth", "gridfinityLabelRightLength", "gridfinityLabelRightOffset", "gridfinityLabelRightWidth", "gridfinityScoopRadius", "gridfinityFloorHeight", "gridfinityLipChamfer", "gridfinityWallThickness", "gridfinityDrawerWidth", "gridfinityDrawerDepth", "gridfinityPaddingBack", "gridfinityPaddingFront", "gridfinityPaddingLeft", "gridfinityPaddingRight", "gridfinityOverhangBack", "gridfinityOverhangFront", "gridfinityOverhangLeft", "gridfinityOverhangRight", "gridfinityOverhangChamfer", "gridfinityCornerRadius", "gridfinityBinCornerRadius", "gridfinitySwallowtailClearance", "gridfinityDividerThickness", "gridfinityDividerHeight", "gridfinityDividerPositionX", "gridfinityDividerPositionZ", "gridfinityPartPositionX-0", "gridfinityPartPositionX-1", "gridfinityPartPositionX-2", "gridfinityPartPositionX-3", "gridfinityPartPositionX-4", "gridfinityPartPositionZ-0", "gridfinityPartPositionZ-1", "gridfinityPartPositionZ-2", "gridfinityPartPositionZ-3", "gridfinityPartPositionZ-4", "gridfinityCompartmentLabelWidth", "gridfinityOpeningCornerSize", "gridfinityOpeningDepthBack", "gridfinityOpeningDepthFront", "gridfinityOpeningDepthLeft", "gridfinityOpeningDepthRight", "gridfinityOpeningWidthBack", "gridfinityOpeningWidthFront", "gridfinityOpeningWidthLeft", "gridfinityOpeningWidthRight", "gridfinityOpeningDistanceBack", "gridfinityOpeningDistanceFront", "gridfinityOpeningDistanceLeft", "gridfinityOpeningDistanceRight", "surfaceSpacing", "surfaceDepth", "surfaceFade", "surfaceMargin", "surfaceCrackWidth", "surfaceCrackRecess", "surfaceTextSize", "surfaceCarbonCross", "surfaceBrickHeight", "surfaceBrickJoint", "surfaceBrickPlasterHole", "surfaceBrickPlasterDepth", "surfaceTimberHeight", "surfaceTimberBeam", "surfaceStoneJoint", "surfaceTileGap", "surfaceRingWidth", "surfaceTileHeight", "vase.wall", "vase.bottom", "vase.rimEdgeSize", "vase.baseEdgeSize", "vase.ribDepth", "vase.stripeDepth", "vase.voronoiCell", "vase.voronoiGap", "vase.voronoiDepth", "vase.waveAmplitude", "vaseFloor.drainDiameter", "vaseFloor.drainCenterDiameter", "vaseFloor.drainRingDiameter", "vaseFloor.floorSlope", "vasePot.drainDiameter", "vasePot.drainCenterDiameter", "vasePot.drainRingDiameter", "vasePot.floorSlope", "vasePot.saucerHeight", "vasePot.saucerRise", "vasePot.saucerGap", "vasePot.saucerWall", "vasePot.insertWall", "vasePot.insertStandoff", "vasePot.reservoirHeight", "vasePot.frogHole", "vasePot.tubeDiameter", "vaseParts.saucerRise", "vaseFloor.footHeight", "vaseFloor.rubberFootDiameter", "vaseFloor.rubberFootDepth", "vaseFloor.rubberFootRingDiameter", "vaseFloor.cutoutSize", "vaseFloor.cutoutWeb", "vaseFloor.lampHole", "vaseFloor.puckDiameter", "vaseFloor.lampNotch", "vaseFloor.lampNotchHeight", "vaseFloor.reinforceDepth", "vaseFloor.slitWidth", "vaseFloor.lineWidth", "vasePrint.lineWidth", "vaseParts.legHeight", "vaseParts.legDiameter", "vaseParts.saucerHeight", "vaseParts.saucerGap", "vaseParts.saucerWall", "vaseParts.insertWall", "vaseParts.insertStandoff", "vaseParts.reservoirHeight", "vaseParts.frogHole", "vaseParts.tubeDiameter", "vaseParts.lidClearance", "vaseParts.lidThickness", "vaseParts.lidDepth", "vaseParts.lidHeight", "vaseParts.lidJoint", "vaseParts.threadPitch", "vaseParts.fitClearance", "archPartWidth", "archPartHeight", "archPartRelief", "archPartSmokeDia", "archPartBarWidth", "archPartWall", "archPartClearance", "pictureFrame.artWidth", "pictureFrame.artHeight", "pictureFrame.overlap", "pictureFrame.artThickness", "pictureFrame.matBorder", "pictureFrame.matThickness", "pictureFrame.backerThickness", "pictureFrame.cornerRadius", "pictureFrame.profileWidth", "pictureFrame.profileHeight", "pictureFrame.relief", "pictureFrame.edgeBreak", "pictureFrame.edgeAmplitude", "pictureFrame.edgePitch", "skadisJoinerPlate", "skadisRailDepth", "skadisTClipBoard", "tClipSeatWall", "topFillet", "bottomFillet", "cornerFillet-backLeft", "cornerFillet-backRight", "cornerFillet-frontRight", "cornerFillet-frontLeft", "slopeEnd", "sideDrop", "narrowEnd", "tagBackSize", "tagBackDepth", "nameTagLogoSize", "nameTagFinishedWidth", "letterEdgeSize", "coveRadius", "coveLand", "hingeConeSize", "hingeKnuckleWidth", "latchWidth", "latchGrip", "latchSpacing", "gearRim", "screwHoleHead", "portCorner", "cornerReliefDiameter", "flareBottom", "flareTop", "skadisScrewSpacing", "skadisScrewSize", "skadisPatternRib", "skadisDividerThickness", "skadisDividerHeight", "gridfinityLabelWedgePullBack", "gridfinityLabelWedgePullFront", "gridfinityLabelWedgePullLeft", "gridfinityLabelWedgePullRight", "houseRoofLength", "houseRoofWidth", "houseRoofOverhang", "houseRoofEdge", "stairsRise", "stairsWidth", "stairsTread", "stairsLanding", "stairsPlank", "stairsStringer", "stairsRailHeight", "stairsRailThickness", "vase.reliefDepth", "vasePattern.reliefDepth", "vasePattern.ribDepth", "vasePattern.waveAmplitude", "vasePattern.stripeDepth", "vasePattern.voronoiDepth", "vasePattern.voronoiCell", "vasePattern.voronoiGap", "vasePatternMore.zoneFade", "vaseLamp.lampBaseHeight", "vaseLamp.lampDisc", "vaseLamp.lampDiscHeight", "vaseLamp.lampHole", "vaseLamp.lampRing", "vaseLamp.lampSpokeWidth", "vaseLamp.lampWallScrew", "vaseLamp.lampBulbDiameter", "vaseLamp.lampBulbLength", "vaseLamp.puckDiameter", "vaseLamp.lampNotch", "vaseLamp.lampNotchHeight", "vaseFloor.lampBaseHeight", "vaseFloor.lampDisc", "vaseFloor.lampDiscHeight", "vaseFloor.lampRing", "vaseFloor.lampSpokeWidth", "vaseFloor.lampWallScrew", "vaseFloor.lampBulbDiameter", "vaseFloor.lampBulbLength", "vasePot.magnetDiameter", "vasePot.magnetHeight", "vasePot.lampWallScrew", "vaseParts.magnetDiameter", "vaseParts.magnetHeight", "vaseParts.lampWallScrew", "surfaceSidingGap", "surfaceRoofWidth", "surfaceRoofGap", "arrowShaft", "arrowHead", "arrowHeadWidth", "brailleDotDiameter", "brailleDotHeight", "brailleDotSpacing", "brailleCellSpacing", "brailleLineSpacing", "braillePlateThickness", "brailleMargin", "brickPitch", "nameTagCableDiameter", "nameTagCableGrip", "marbleTrackMarble", "marbleTrackPlay", "marbleTrackWall", "marbleTrackLength", "marbleTrackRadius", "marbleTrackPinHole"]);
+const LENGTH_UNIT_PROPERTIES: ReadonlySet<string> = new Set(["corrugatedThickness", "corrugatedPitch", "shapedEdge", "shapedTop", "shapedBottom", "shapedTopRim", "shapedBottomRim", "shapedWall", "turningKnobDiameter", "turningKnobNotchDepth", "turningKnobTipRadius", "turningKnobLength", "turningKnobHubDiameter", "turningKnobArmWidth", "turningKnobArmTipWidth", "turningKnobFluteDepth", "turningKnobCollarHeight", "turningKnobCollarDiameter", "turningKnobChamfer", "turningKnobHexAcrossFlats", "turningKnobHexHoleDiameter", "turningKnobPocketDepth", "turningKnobPocketRoom", "turningKnobInsertDiameter", "turningKnobInsertLength", "turningKnobHoleDepth", "profileBarWeb", "profileBarFlange", "profileBarRadius", "profileBarSlot", "profileBarBore", "profileBarClearance", "eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggGap", "eggBead", "eggNeck", "eggPitch", "eggToothHeight", "eggCrackAt", "eggCrackWidth", "eggCrackDepth", "energyChainLength", "energyChainPinPlay", "pattiesGap", "pattiesFrame", "pattiesChamfer", "pattiesBase", "pattiesFanTop", "pattiesFanBottom", "pattiesFanSide", "textLineWidth", "textBlockGap", "textEdgeSize", "letterSize", "flushDepth", "iconWidth", "keyringDiameter", "keyringAlong", "keyring2Diameter", "keyring2Along", "positionX", "positionY", "positionZ", "pivotX", "pivotY", "pivotZ", "radius", "length", "width", "height", "bevel", "topRadius", "baseRadius", "headCrown", "headJaw", "headNeck", "headTop", "curvedConeTop", "thickness", "outerDiameter", "innerDiameter", "textRadius", "extrudeTopOffsetX", "extrudeTopOffsetZ", "toothSize", "toothWidth", "gearBacklash", "centerHole", "boreFlat", "boreClearance", "pulleyBeltWidth", "pulleyFlange", "pulleyFlangeRise", "pulleyHubHeight", "pulleyHubDiameter", "pulleyDiameter", "pulleyGrooveDepth", "pulleyGrooveWidth", "pulleyRopeDiameter", "pulleyThrustRingHeight", "pulleyThrustRingDiameter", "bearingBore", "bearingOuterDiameter", "bearingWidth", "bearingClearance", "bearingRidgeDepth", "slotSmallEnd", "slotCentreDistance", "torusTube", "torusWall", "boxFrameX", "boxFrameY", "boxFrameZ", "boxFrameInnerRadius", "boxFrameInnerTop", "boxFrameInnerFront", "boxFrameInnerSide", "sketchLineWidth", "sketchCuttingEdge", "topLength", "topWidth", "bottomLength", "bottomWidth", "diameter", "pitch", "clearance", "axialClearance", "boltClearance", "threadDepth", "threadCoreDiameter", "threadLength", "headHeight", "headDiameter", "nutSize", "wingWidth", "knobNotch", "collarHeight", "collarDiameter", "driveSize", "driveDepth", "chamfer", "chamferBottom", "headChamfer", "wire", "starOuterSize", "starInnerSize", "starOuterFillet", "starInnerFillet", "heartTipFillet", "crescentThickness", "crescentTipFillet", "sectorEndRadius", "honeycombCellSize", "honeycombWallThickness", "honeycombFrameWidth", "windowFrameBorder", "windowFrameDivider", "ladderWidth", "ladderRail", "ladderRung", "platformLength", "platformWidth", "platformThickness", "platformFrame", "platformBar", "platformGap", "platformCrossBar", "platformCrossSpacing", "platformReliefDepth", "platformMinimum", "platformRailHeight", "platformRailThickness", "platformPostSpacing", "platformToeHeight", "platformOpeningWidth", "platformOpeningOffset", "ladderRungSpacing", "ladderFirstRung", "ladderBracketSetback", "ladderBracketThickness", "ladderBracketBottom", "ladderBracketTop", "ladderCageStart", "ladderCageEnd", "ladderCageWidth", "ladderCageDepth", "ladderHoopSpacing", "ladderHoopThickness", "ladderBarThickness", "pipeClampDiameter", "pipeClampPlay", "pipeClampWall", "pipeClampGap", "pipeClampDiameter2", "pipeClampSlotWidth", "pipeClampSlotPitch", "pipeClampSlotDepth", "pipeClampSpacerThickness", "cornerFillet", "topBottomFillet", "bentTubeSize", "bentTubeProfileWidth", "bentTubeInner", "bentTubeWall", "bentTubeSegmentLength", "bentTubeBendRadius", "dovetailNeckWidth", "dovetailClearance", "vesaHole", "vesaCorner", "skadisPlate", "skadisClearance", "skadisFillet", "skadisRound", "skadisArm", "skadisArmThickness", "skadisTip", "skadisOpening", "skadisForkGap", "skadisDiameter", "skadisHolder", "skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisSpacer", "skadisSlotChamfer", "skadisSplitBed", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisLabelPartHeight", "skadisNotchWidth", "skadisNotchDepth", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussetHeight", "screwBossGussetThickness", "screwBossReach", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitFoot", "ribLength", "ribThickness", "ribFootThickness", "portClearance", "hingePinDiameter", "hingeLeafThickness", "hingeClearance", "hingeCornerRadius", "hingeScrewDiameter", "hingeScrewSpacing", "hingeScrewAcross", "hingeNutWidth", "hingeSnapGrip", "keyholeHead", "keyholeLength", "keyholeShank", "keyholeLip", "keyholeDepth", "screwHoleShaft", "screwHoleHeadDepth", "screwHoleSlotLength", "screwHoleRecess", "screwHoleChamfer", "screwHoleLengthBelowHead", "knurlDepth", "knurlChamfer", "loftBottomWidth", "loftBottomDepth", "loftTopWidth", "loftTopDepth", "loftBottomCorner", "loftTopCorner", "loftOffsetX", "loftOffsetZ", "loftWall", "loftTopWall", "loftBottomLip", "loftTopLip", "loftSectionHeight", "loftSectionWidth", "loftSectionDepth", "loftSectionCorner", "loftSectionOffsetX", "loftSectionOffsetZ", "gridfinityLabelBackLength", "gridfinityLabelBackOffset", "gridfinityLabelBackWidth", "gridfinityLabelCornerSize", "gridfinityLabelTextSize", "gridfinityLabelFrontLength", "gridfinityLabelFrontOffset", "gridfinityLabelFrontWidth", "gridfinityLabelLeftLength", "gridfinityLabelLeftOffset", "gridfinityLabelLeftWidth", "gridfinityLabelRightLength", "gridfinityLabelRightOffset", "gridfinityLabelRightWidth", "gridfinityScoopRadius", "gridfinityFloorHeight", "gridfinityLipChamfer", "gridfinityWallThickness", "gridfinityDrawerWidth", "gridfinityDrawerDepth", "gridfinityPaddingBack", "gridfinityPaddingFront", "gridfinityPaddingLeft", "gridfinityPaddingRight", "gridfinityOverhangBack", "gridfinityOverhangFront", "gridfinityOverhangLeft", "gridfinityOverhangRight", "gridfinityOverhangChamfer", "gridfinityCornerRadius", "gridfinityBinCornerRadius", "gridfinitySwallowtailClearance", "gridfinityDividerThickness", "gridfinityDividerHeight", "gridfinityDividerPositionX", "gridfinityDividerPositionZ", "gridfinityPartPositionX-0", "gridfinityPartPositionX-1", "gridfinityPartPositionX-2", "gridfinityPartPositionX-3", "gridfinityPartPositionX-4", "gridfinityPartPositionZ-0", "gridfinityPartPositionZ-1", "gridfinityPartPositionZ-2", "gridfinityPartPositionZ-3", "gridfinityPartPositionZ-4", "gridfinityCompartmentLabelWidth", "gridfinityOpeningCornerSize", "gridfinityOpeningDepthBack", "gridfinityOpeningDepthFront", "gridfinityOpeningDepthLeft", "gridfinityOpeningDepthRight", "gridfinityOpeningWidthBack", "gridfinityOpeningWidthFront", "gridfinityOpeningWidthLeft", "gridfinityOpeningWidthRight", "gridfinityOpeningDistanceBack", "gridfinityOpeningDistanceFront", "gridfinityOpeningDistanceLeft", "gridfinityOpeningDistanceRight", "surfaceSpacing", "surfaceDepth", "surfaceFade", "surfaceMargin", "surfaceCrackWidth", "surfaceCrackRecess", "surfaceTextSize", "surfaceCarbonCross", "surfaceBrickHeight", "surfaceBrickJoint", "surfaceBrickPlasterHole", "surfaceBrickPlasterDepth", "surfaceTimberHeight", "surfaceTimberBeam", "surfaceStoneJoint", "surfaceTileGap", "surfaceRingWidth", "surfaceTileHeight", "vase.wall", "vase.bottom", "vase.rimEdgeSize", "vase.baseEdgeSize", "vase.ribDepth", "vase.stripeDepth", "vase.voronoiCell", "vase.voronoiGap", "vase.voronoiDepth", "vase.waveAmplitude", "vaseFloor.drainDiameter", "vaseFloor.drainCenterDiameter", "vaseFloor.drainRingDiameter", "vaseFloor.floorSlope", "vasePot.drainDiameter", "vasePot.drainCenterDiameter", "vasePot.drainRingDiameter", "vasePot.floorSlope", "vasePot.saucerHeight", "vasePot.saucerRise", "vasePot.saucerGap", "vasePot.saucerWall", "vasePot.insertWall", "vasePot.insertStandoff", "vasePot.reservoirHeight", "vasePot.frogHole", "vasePot.tubeDiameter", "vaseParts.saucerRise", "vaseFloor.footHeight", "vaseFloor.rubberFootDiameter", "vaseFloor.rubberFootDepth", "vaseFloor.rubberFootRingDiameter", "vaseFloor.cutoutSize", "vaseFloor.cutoutWeb", "vaseFloor.lampHole", "vaseFloor.puckDiameter", "vaseFloor.lampNotch", "vaseFloor.lampNotchHeight", "vaseFloor.reinforceDepth", "vaseFloor.slitWidth", "vaseFloor.lineWidth", "vasePrint.lineWidth", "vaseParts.legHeight", "vaseParts.legDiameter", "vaseParts.saucerHeight", "vaseParts.saucerGap", "vaseParts.saucerWall", "vaseParts.insertWall", "vaseParts.insertStandoff", "vaseParts.reservoirHeight", "vaseParts.frogHole", "vaseParts.tubeDiameter", "vaseParts.lidClearance", "vaseParts.lidThickness", "vaseParts.lidDepth", "vaseParts.lidHeight", "vaseParts.lidJoint", "vaseParts.threadPitch", "vaseParts.fitClearance", "archPartWidth", "archPartHeight", "archPartRelief", "archPartSmokeDia", "archPartBarWidth", "archPartWall", "archPartClearance", "pictureFrame.artWidth", "pictureFrame.artHeight", "pictureFrame.overlap", "pictureFrame.artThickness", "pictureFrame.matBorder", "pictureFrame.matThickness", "pictureFrame.backerThickness", "pictureFrame.cornerRadius", "pictureFrame.profileWidth", "pictureFrame.profileHeight", "pictureFrame.relief", "pictureFrame.edgeBreak", "pictureFrame.edgeAmplitude", "pictureFrame.edgePitch", "skadisJoinerPlate", "skadisRailDepth", "skadisTClipBoard", "tClipSeatWall", "topFillet", "bottomFillet", "cornerFillet-backLeft", "cornerFillet-backRight", "cornerFillet-frontRight", "cornerFillet-frontLeft", "slopeEnd", "sideDrop", "narrowEnd", "tagBackSize", "tagBackDepth", "nameTagLogoSize", "nameTagFinishedWidth", "letterEdgeSize", "coveRadius", "coveLand", "hingeConeSize", "hingeKnuckleWidth", "latchWidth", "latchGrip", "latchSpacing", "gearRim", "screwHoleHead", "portCorner", "cornerReliefDiameter", "flareBottom", "flareTop", "skadisScrewSpacing", "skadisScrewSize", "skadisPatternRib", "skadisDividerThickness", "skadisDividerHeight", "gridfinityLabelWedgePullBack", "gridfinityLabelWedgePullFront", "gridfinityLabelWedgePullLeft", "gridfinityLabelWedgePullRight", "houseRoofLength", "houseRoofWidth", "houseRoofOverhang", "houseRoofEdge", "stairsRise", "stairsWidth", "stairsTread", "stairsLanding", "stairsPlank", "stairsStringer", "stairsRailHeight", "stairsRailThickness", "vase.reliefDepth", "vasePattern.reliefDepth", "vasePattern.ribDepth", "vasePattern.waveAmplitude", "vasePattern.stripeDepth", "vasePattern.voronoiDepth", "vasePattern.voronoiCell", "vasePattern.voronoiGap", "vasePatternMore.zoneFade", "vaseLamp.lampBaseHeight", "vaseLamp.lampDisc", "vaseLamp.lampDiscHeight", "vaseLamp.lampHole", "vaseLamp.lampRing", "vaseLamp.lampSpokeWidth", "vaseLamp.lampWallScrew", "vaseLamp.lampBulbDiameter", "vaseLamp.lampBulbLength", "vaseLamp.puckDiameter", "vaseLamp.lampNotch", "vaseLamp.lampNotchHeight", "vaseFloor.lampBaseHeight", "vaseFloor.lampDisc", "vaseFloor.lampDiscHeight", "vaseFloor.lampRing", "vaseFloor.lampSpokeWidth", "vaseFloor.lampWallScrew", "vaseFloor.lampBulbDiameter", "vaseFloor.lampBulbLength", "vasePot.magnetDiameter", "vasePot.magnetHeight", "vasePot.lampWallScrew", "vaseParts.magnetDiameter", "vaseParts.magnetHeight", "vaseParts.lampWallScrew", "surfaceSidingGap", "surfaceRoofWidth", "surfaceRoofGap", "arrowShaft", "arrowHead", "arrowHeadWidth", "brailleDotDiameter", "brailleDotHeight", "brailleDotSpacing", "brailleCellSpacing", "brailleLineSpacing", "braillePlateThickness", "brailleMargin", "brickPitch", "nameTagCableDiameter", "nameTagCableGrip", "marbleTrackMarble", "marbleTrackPlay", "marbleTrackWall", "marbleTrackLength", "marbleTrackRadius", "marbleTrackPinHole"]);
 
 export function propertyUsesLengthUnit(key: string) {
   return LENGTH_UNIT_PROPERTIES.has(key);
@@ -4238,6 +4254,351 @@ function getShapePropertiesWithAppLimits(
       isoRange("brailleCellSpacing", "braille.cellSpacing", "braille.cellSpacingHint", 12, 0.1),
       isoRange("brailleLineSpacing", "braille.lineSpacing", "braille.lineSpacingHint", 20, 0.5, resetIsoButton),
     ];
+  }
+
+  if (shape.kind === "turningKnob") {
+    // Discussion #3116: turning knob without a printed thread; one plan resolves conflicts and keeps the axis fixed.
+    const plan = turningKnobPlan(turningKnobFieldsOf(shape));
+    const applyKnob: ShapeInspectorUpdate = (edits) => onUpdate(turningKnobResolvedPatch(shape, edits));
+    const rows: ShapePropertyConfig[] = [
+      {
+        type: "select",
+        id: "turningKnobGrip",
+        label: t("prop.turningKnobGrip"),
+        value: plan.grip,
+        options: (["star", "wing", "pointer", "fluted"] as const).map((grip) => ({
+          value: grip,
+          label: t(`turningKnob.grip.${grip}`),
+        })),
+        onChange: (value) => onUpdate(turningKnobGripSwitchPatch(shape, normalizeTurningKnobGrip(value))),
+      },
+    ];
+
+    if (plan.grip === "star") {
+      rows.push(
+        {
+          id: "turningKnobDiameter",
+          label: t("prop.diameter"),
+          value: plan.diameter,
+          min: plan.limits.minDiameter,
+          max: plan.limits.maxDiameter,
+          step: 0.5,
+          onChange: (value) => applyKnob({ turningKnobDiameter: value }),
+        },
+        {
+          id: "turningKnobLobes",
+          label: t("prop.knobLobes"),
+          value: plan.lobes,
+          min: TURNING_KNOB_MIN_LOBES,
+          max: TURNING_KNOB_MAX_LOBES,
+          step: 1,
+          onChange: (value) => applyKnob({ turningKnobLobes: Math.round(value) }),
+        },
+        {
+          id: "turningKnobNotchDepth",
+          label: t("prop.turningKnobNotchDepth"),
+          value: plan.notchDepth,
+          min: plan.limits.minNotchDepth,
+          max: plan.limits.maxNotchDepth,
+          typedMax: plan.limits.maxNotchDepth,
+          step: 0.2,
+          onChange: (value) => applyKnob({ turningKnobNotchDepth: value }),
+        },
+        {
+          id: "turningKnobTipRadius",
+          label: t("prop.turningKnobTipRadius"),
+          value: plan.tipRadius,
+          min: plan.limits.minTipRadius,
+          max: plan.limits.maxTipRadius,
+          typedMax: plan.limits.maxTipRadius,
+          step: 0.2,
+          onChange: (value) => applyKnob({ turningKnobTipRadius: value }),
+        },
+      );
+    } else if (plan.grip === "wing" || plan.grip === "pointer") {
+      rows.push(
+        {
+          id: "turningKnobLength",
+          label: t("prop.length"),
+          value: plan.length,
+          min: plan.limits.minLength,
+          max: plan.limits.maxLength,
+          step: 0.5,
+          onChange: (value) => applyKnob({ turningKnobLength: value }),
+        },
+        {
+          id: "turningKnobHubDiameter",
+          label: t("prop.turningKnobHubDiameter"),
+          value: plan.hubDiameter,
+          min: plan.limits.minHubDiameter,
+          max: plan.limits.maxHubDiameter,
+          step: 0.5,
+          onChange: (value) => applyKnob({ turningKnobHubDiameter: value }),
+        },
+        {
+          id: "turningKnobArmWidth",
+          label: t("prop.turningKnobArmWidth"),
+          value: plan.armWidth,
+          min: plan.limits.minArmWidth,
+          max: plan.limits.maxArmWidth,
+          typedMax: plan.limits.maxArmWidth,
+          step: 0.5,
+          onChange: (value) => applyKnob({ turningKnobArmWidth: value }),
+        },
+        {
+          id: "turningKnobArmTipWidth",
+          label: t("prop.turningKnobArmTipWidth"),
+          value: plan.armTipWidth,
+          min: plan.limits.minArmTipWidth,
+          max: plan.limits.maxArmTipWidth,
+          typedMax: plan.limits.maxArmTipWidth,
+          step: 0.5,
+          onChange: (value) => applyKnob({ turningKnobArmTipWidth: value }),
+        },
+      );
+    } else {
+      rows.push(
+        {
+          id: "turningKnobDiameter",
+          label: t("prop.diameter"),
+          value: plan.diameter,
+          min: plan.limits.minDiameter,
+          max: plan.limits.maxDiameter,
+          step: 0.5,
+          onChange: (value) => applyKnob({ turningKnobDiameter: value }),
+        },
+        {
+          id: "turningKnobFlutes",
+          label: t("prop.turningKnobFlutes"),
+          value: plan.flutes,
+          min: plan.limits.minFlutes,
+          max: plan.limits.maxFlutes,
+          step: 1,
+          onChange: (value) => applyKnob({ turningKnobFlutes: Math.round(value) }),
+        },
+        {
+          id: "turningKnobFluteDepth",
+          label: t("prop.turningKnobFluteDepth"),
+          value: plan.fluteDepth,
+          min: plan.limits.minFluteDepth,
+          max: plan.limits.maxFluteDepth,
+          typedMax: plan.limits.maxFluteDepth,
+          step: 0.1,
+          onChange: (value) => applyKnob({ turningKnobFluteDepth: value }),
+        },
+      );
+    }
+
+    rows.push(
+      {
+        id: "height",
+        label: t("prop.height"),
+        value: plan.totalHeight,
+        min: plan.limits.minHeight,
+        max: plan.limits.maxHeight,
+        step: 0.5,
+        onChange: (value) => applyKnob({ height: value }),
+      },
+      {
+        id: "turningKnobCollarHeight",
+        label: t("prop.collarHeight"),
+        value: plan.collarHeight,
+        min: 0,
+        max: 80,
+        step: 0.5,
+        hint: t("prop.turningKnobCollarHint"),
+        onChange: (value) => applyKnob({ turningKnobCollarHeight: value }),
+      },
+    );
+
+    if (plan.collarHeight > 0) {
+      rows.push({
+        id: "turningKnobCollarDiameter",
+        label: t("prop.collarDiameter"),
+        value: plan.collarDiameter,
+        min: plan.limits.minCollarDiameter,
+        max: plan.limits.maxCollarDiameter,
+        typedMax: plan.limits.maxCollarDiameter,
+        step: 0.5,
+        onChange: (value) => applyKnob({ turningKnobCollarDiameter: value }),
+      });
+    }
+
+    rows.push(
+      {
+        id: "turningKnobChamfer",
+        label: t("prop.chamfer"),
+        value: plan.chamfer,
+        min: 0,
+        max: plan.limits.maxChamfer,
+        typedMax: plan.limits.maxChamfer,
+        step: 0.1,
+        hint: t("prop.turningKnobChamferHint"),
+        onChange: (value) => applyKnob({ turningKnobChamfer: value }),
+      },
+      {
+        type: "select",
+        id: "turningKnobCenter",
+        label: t("prop.turningKnobCenter"),
+        value: plan.center,
+        options: (["hex", "insert", "shaft", "round", "none"] as const).map((center) => ({
+          value: center,
+          label: t(`turningKnob.center.${center}`),
+        })),
+        onChange: (value) => applyKnob({ turningKnobCenter: normalizeTurningKnobCenter(value) }),
+      },
+    );
+
+    if (plan.center === "hex") {
+      rows.push({
+        type: "select",
+        id: "turningKnobHexSize",
+        label: t("prop.turningKnobHexSize"),
+        value: plan.hexSize,
+        options: [
+          ...TURNING_KNOB_METRIC_HEX_SIZES.map((size) => ({ value: size, label: size })),
+          { value: "custom", label: t("turningKnob.custom") },
+        ],
+        onChange: (value) => {
+          const nextSize = normalizeTurningKnobHexSize(value);
+          applyKnob({ turningKnobHexSize: nextSize, turningKnobPocketDepth: undefined });
+        },
+      });
+      if (plan.hexSize === "custom") {
+        rows.push(
+          {
+            id: "turningKnobHexAcrossFlats",
+            label: t("prop.turningKnobHexAcrossFlats"),
+            value: plan.hexAcrossFlats,
+            min: 2,
+            max: 100,
+            step: 0.5,
+            onChange: (value) => applyKnob({ turningKnobHexAcrossFlats: value }),
+          },
+          {
+            id: "turningKnobHexHoleDiameter",
+            label: t("prop.turningKnobHexHoleDiameter"),
+            value: plan.hexHoleDiameter,
+            min: 0.5,
+            max: Math.max(0.5, plan.hexPocketAcrossFlats - 0.2),
+            step: 0.1,
+            onChange: (value) => applyKnob({ turningKnobHexHoleDiameter: value }),
+          },
+        );
+      }
+      rows.push(
+        {
+          id: "turningKnobPocketDepth",
+          label: t("prop.turningKnobPocketDepth"),
+          value: plan.pocketDepth,
+          min: 1,
+          max: 190,
+          step: 0.2,
+          onChange: (value) => applyKnob({ turningKnobPocketDepth: value }),
+        },
+        {
+          type: "select",
+          id: "turningKnobPocketSide",
+          label: t("prop.turningKnobPocketSide"),
+          value: plan.pocketSide,
+          options: (["grip", "collar"] as const).map((side) => ({
+            value: side,
+            label: t(`turningKnob.pocketSide.${side}`),
+          })),
+          onChange: (value) => applyKnob({ turningKnobPocketSide: normalizeTurningKnobPocketSide(value) }),
+        },
+        {
+          id: "turningKnobPocketRoom",
+          label: t("prop.turningKnobPocketRoom"),
+          value: plan.pocketRoom,
+          min: 0,
+          max: TURNING_KNOB_MAX_POCKET_ROOM,
+          step: 0.05,
+          onChange: (value) => applyKnob({ turningKnobPocketRoom: value }),
+        },
+      );
+    } else if (plan.center === "insert") {
+      rows.push({
+        type: "select",
+        id: "turningKnobInsertSize",
+        label: t("prop.turningKnobInsertSize"),
+        value: plan.insertSize,
+        options: [
+          ...THREAD_INSERT_SIZES.map((spec) => ({ value: spec.name, label: spec.name })),
+          { value: CUSTOM_THREAD_INSERT, label: t("turningKnob.custom") },
+        ],
+        onChange: (value) => applyKnob({ turningKnobInsertSize: normalizeTurningKnobInsertSize(value) }),
+      });
+      if (plan.insertSize === CUSTOM_THREAD_INSERT) {
+        rows.push(
+          {
+            id: "turningKnobInsertDiameter",
+            label: t("prop.turningKnobInsertDiameter"),
+            value: plan.insertDiameter,
+            min: 1,
+            max: 60,
+            step: 0.1,
+            onChange: (value) => applyKnob({ turningKnobInsertDiameter: value }),
+          },
+          {
+            id: "turningKnobInsertLength",
+            label: t("prop.turningKnobInsertLength"),
+            value: plan.insertLength,
+            min: 1,
+            max: 100,
+            step: 0.5,
+            onChange: (value) => applyKnob({ turningKnobInsertLength: value }),
+          },
+        );
+      }
+    } else if (plan.center === "shaft") {
+      rows.push(
+        {
+          id: "centerHole",
+          label: t("prop.centerHole"),
+          value: plan.centerHoleSize,
+          min: 1,
+          max: 100,
+          step: 0.1,
+          onChange: (value) => applyKnob({ centerHoleSize: value }),
+        },
+        ...shaftBoreProperties(shape, plan.centerHoleSize, 100, applyKnob, workspace),
+        {
+          id: "turningKnobHoleDepth",
+          label: t("prop.turningKnobHoleDepth"),
+          value: plan.holeDepth,
+          min: 0,
+          max: 190,
+          step: 0.5,
+          hint: t("prop.turningKnobHoleDepthHint"),
+          onChange: (value) => applyKnob({ turningKnobHoleDepth: value }),
+        },
+      );
+    } else if (plan.center === "round") {
+      rows.push(
+        {
+          id: "centerHole",
+          label: t("prop.centerHole"),
+          value: plan.centerHoleSize,
+          min: 1,
+          max: 100,
+          step: 0.1,
+          onChange: (value) => applyKnob({ centerHoleSize: value }),
+        },
+        {
+          id: "turningKnobHoleDepth",
+          label: t("prop.turningKnobHoleDepth"),
+          value: plan.holeDepth,
+          min: 0,
+          max: 190,
+          step: 0.5,
+          hint: t("prop.turningKnobHoleDepthHint"),
+          onChange: (value) => applyKnob({ turningKnobHoleDepth: value }),
+        },
+      );
+    }
+
+    return rows;
   }
 
   if (shape.kind === "corrugatedSheet") {

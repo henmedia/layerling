@@ -53,5 +53,20 @@
     "guide": {
       "chapter": "select"
     }
+  },
+  {
+    "title": {
+      "en": "Turning knobs for bolts, nuts and shafts",
+      "de": "Drehknöpfe für Schrauben, Muttern und Wellen",
+      "da": "Drejeknapper til bolte, møtrikker og aksler"
+    },
+    "body": {
+      "en": "The new shape Turning knob is under Connections. Choose the grip: star, wing, pointer or fluted. The centre takes a hex bolt or nut, a heat-set insert or a shaft.\n\nWith a larger bolt, the collar and the grip grow by themselves so the walls hold. The knob prints without supports.",
+      "de": "Die neue Form Drehknopf liegt unter Verbindungen. Wähle den Griff: Stern, Flügel, Zeiger oder geriffelt. In die Mitte passt eine Sechskantschraube oder Mutter, ein Gewindeeinsatz oder eine Welle.\n\nBei einer größeren Schraube wachsen Bund und Griff von selbst mit, damit die Wände halten. Der Knopf druckt ohne Stützen.",
+      "da": "Den nye form Drejeknap ligger under Samlinger. Vælg grebet: stjerne, vinge, viser eller riflet. I midten er der plads til en sekskantbolt eller møtrik, en gevindindsats eller en aksel.\n\nMed en større bolt vokser kraven og grebet af sig selv, så væggene holder. Knappen printes uden støtte."
+    },
+    "guide": {
+      "chapter": "threads"
+    }
   }
 ]

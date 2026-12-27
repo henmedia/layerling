@@ -38,6 +38,11 @@ export function isNutPocketSize(value: unknown): value is NutPocketSize {
   return typeof value === "string" && Object.prototype.hasOwnProperty.call(NUTS, value);
 }
 
+/** ISO 4032 width across flats and height of a metric hex nut. */
+export function nutPocketMeasures(size: NutPocketSize): { acrossFlats: number; height: number } {
+  return { ...NUTS[size] };
+}
+
 /** The pocket as the hexagon's own fields: across flats as width, across corners as length, the nut's height. */
 export function nutPocketFields(size: NutPocketSize, flat = false) {
   const nut = NUTS[size];

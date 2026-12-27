@@ -438,6 +438,22 @@ Die {{ui:shape.knurl}} ist ein runder Griff mit Rillen ringsum, für Drehknöpfe
 
 Die gerade und die runde Rändelung sind exakte Körper, ihre Kanten lassen sich brechen und runden. Die gekreuzte bleibt ein Netz, denn als exakter Körper bräuchte sie bei 30 Rillen schon fast eine Minute zum Rechnen. Für einen Knopf auf einer Achse gruppierst du die Rändelung mit einer Bohrung, etwa einem {{ui:shape.thread}} als Gewindeloch. Rillen unter 0,4 mm Tiefe druckt kaum ein Drucker sauber, und enger als 0,8 mm am Umfang lässt layerling die Rillen gar nicht erst stehen: Ein dünner Griff bekommt entsprechend weniger.
 
+## Drehknöpfe
+
+Der {{ui:shape.turningKnob}} unter {{ui:library.section.connections}} baut Griffe zum Klemmen und Drehen ohne gedrucktes Gewinde – für eine gekaufte Schraube, Mutter, einen Gewindeeinsatz oder eine Welle. Unter {{ui:prop.turningKnobGrip}} wählst du {{ui:turningKnob.grip.star}} (3 bis 12 Spitzen aus weichen, tangentialen Bögen zum kräftigen Klemmen), {{ui:turningKnob.grip.wing}} (zwei zulaufende Arme zum schnellen Anziehen von Hand), {{ui:turningKnob.grip.pointer}} (ein Arm als Zeiger auf eine Skala) oder {{ui:turningKnob.grip.fluted}} (runder Griff mit weichen Rillen zum feinen Einstellen).
+
+![Die vier Griffe nebeneinander: Sterngriff, Flügelgriff, Zeigerknopf und geriffelt, rechts die Einstellungen.](shot:turning-knob)
+
+Der Knopf steht mit dem Griff auf der Druckplatte, der runde Bund liegt oben und zeigt später zum Werkstück – so druckt er ohne Stützen. {{ui:prop.chamfer}} legt eine 45°-Fase an beide Außenkanten des Griffs und eine kleine an den Rand des Bunds.
+
+Unter {{ui:prop.turningKnobCenter}} wählst du die Aufnahme in der Mitte:
+- **{{ui:turningKnob.center.hex}}:** eine Sechskant-Tasche für Schraubenkopf oder Mutter (M3 bis M20 oder {{ui:turningKnob.custom}}) samt Durchgangsloch durch den ganzen Knopf. Mit {{ui:prop.turningKnobPocketSide}} auf {{ui:turningKnob.pocketSide.grip}} ziehen sich Schraubenkopf oder Mutter beim Festziehen gegen den Taschenboden; die Tasche öffnet zur Druckplatte, ihre Decke ist beim Drucken eine kleine Brücke. Auf {{ui:turningKnob.pocketSide.collar}} liegt die Mutter am Werkstück an. Über {{ui:prop.turningKnobPocketRoom}} stellst du den Sitz ein.
+- **{{ui:turningKnob.center.insert}}:** ein Loch auf der Bundseite für einen Einschmelz-Gewindeeinsatz (1 mm tiefer als der Einsatz).
+- **{{ui:turningKnob.center.shaft}}:** eine runde, D-, Doppel-D- oder verzahnte Wellenbohrung mit Vorgaben, Spiel und Drehung; {{ui:prop.turningKnobHoleDepth}} 0 geht durch, ein größerer Wert öffnet zur Bundseite.
+- **{{ui:turningKnob.center.round}}** oder **{{ui:turningKnob.center.none}}:** ein glattes Rundloch (durchgehend oder als Sackloch zur Bundseite) oder ein massiver Knopf.
+
+Wählst du eine größere Schraube, einen größeren Einsatz oder eine dickere Welle, wachsen Bund und Griff von selbst mit, damit mindestens 1,2 mm Wand und 0,8 mm Boden bleiben; die Mittelachse bleibt beim Wechsel von Griff oder Maß stehen. Für einen Knopf mit gedrucktem Gewinde gibt es die Form {{ui:shape.thread}}.
+
 ## Schwalbenschwanz
 
 Der {{ui:shape.dovetail}} ist die Verbindung, bei der zwei Teile ineinander einrasten und sich nur seitlich zusammenschieben lassen. Du stellst die Breite am breiten Ende, die {{ui:prop.dovetailNeckWidth}} und die Länge des Zapfens ein. Kopiere den Zapfen für die Gegenseite und mache die Kopie zur Aussparung: {{ui:prop.dovetailClearance}} sorgt dann für ein wenig Spiel, damit die Verbindung nach dem Druck nicht klemmt.

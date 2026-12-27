@@ -438,6 +438,22 @@ The {{ui:shape.knurl}} is a round grip with grooves all around, for knobs, thumb
 
 Straight and round knurling are exact bodies, so their edges can be broken and rounded. Crossed knurling stays a mesh, because as an exact body it would take almost a minute to compute with 30 grooves. For a knob on a shaft, group the knurl with a hole, such as a {{ui:shape.thread}} set as a tapped hole. Grooves shallower than 0.4 mm hardly any printer prints cleanly, and layerling does not set them closer than 0.8 mm around the grip: a thin grip gets fewer of them.
 
+## Turning knobs
+
+The {{ui:shape.turningKnob}} under {{ui:library.section.connections}} builds grips for clamping and turning without a printed thread – for a bought bolt, nut, heat-set insert or shaft. Under {{ui:prop.turningKnobGrip}} you pick {{ui:turningKnob.grip.star}} (3 to 12 points, smooth tangent arcs for firm clamping), {{ui:turningKnob.grip.wing}} (two tapered arms for quick hand tightening), {{ui:turningKnob.grip.pointer}} (one arm to point at a mark or scale) or {{ui:turningKnob.grip.fluted}} (round grip with soft flutes for fine adjustment).
+
+![The four grips side by side: star, wing, pointer and fluted, with the settings on the right.](shot:turning-knob)
+
+The knob stands upright on its grip on the build plate, with the optional round collar on top facing the workpiece, so it prints without supports. {{ui:prop.chamfer}} adds a 45° chamfer along both outer ends of the grip and a small one on the rim of the collar.
+
+Under {{ui:prop.turningKnobCenter}} you choose what goes in the middle:
+- **{{ui:turningKnob.center.hex}}:** a hexagonal pocket for a bolt head or nut (M3 to M20, or {{ui:turningKnob.custom}}) plus a clearance hole through the whole knob. With {{ui:prop.turningKnobPocketSide}} set to {{ui:turningKnob.pocketSide.grip}}, the bolt head or nut is pulled against the pocket's floor when tightened; the pocket opens on the build plate, so its ceiling is a small bridge when printed. Set it to {{ui:turningKnob.pocketSide.collar}} for a nut that sits against the workpiece. {{ui:prop.turningKnobPocketRoom}} adjusts the fit.
+- **{{ui:turningKnob.center.insert}}:** a hole on the collar side for a heat-set threaded insert (1 mm deeper than the insert).
+- **{{ui:turningKnob.center.shaft}}:** a round, D, double-D or splined shaft bore with presets, clearance and rotation; {{ui:prop.turningKnobHoleDepth}} 0 goes through, a larger value opens on the collar side.
+- **{{ui:turningKnob.center.round}}** or **{{ui:turningKnob.center.none}}:** a plain round hole (through or blind on the collar side) or a solid knob.
+
+If you pick a larger bolt, insert or shaft, the collar and grip grow automatically so at least 1.2 mm of wall and 0.8 mm of floor always stay intact; the centre axis stays in place when you change the grip or size. For a knob with a printed thread, use the {{ui:shape.thread}} shape.
+
 ## Dovetail
 
 The {{ui:shape.dovetail}} is the joint in which two parts lock into each other and can only be slid together sideways. You set the width at the wide end, the {{ui:prop.dovetailNeckWidth}} and the length of the tail. Copy the tail for the other side and make the copy a hole: {{ui:prop.dovetailClearance}} then gives a little play so the joint does not jam after printing.

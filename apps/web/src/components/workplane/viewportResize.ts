@@ -107,7 +107,7 @@ function isParametricSized(shape: WorkplaneShape) {
     || isParametricEgg(shape)
     || isParametricLatch(shape)
     || isParametricShapedCylinder(shape)
-    || ((shape.kind === "bearing" || shape.kind === "pulley") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length);
+    || ((shape.kind === "bearing" || shape.kind === "pulley" || shape.kind === "turningKnob") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length);
 }
 
 /** Whether `patch` already carries own parametric settings (from Inspector/MCP) rather than a pure box-size request. */
@@ -120,6 +120,7 @@ function hasOwnParametricSetting(shape: WorkplaneShape, patch: Partial<Workplane
   if (shape.kind === "shapedCylinder") return keys.some((key) => key.startsWith("shaped"));
   if (shape.kind === "bearing") return keys.some((key) => key.startsWith("bearing"));
   if (shape.kind === "pulley") return keys.some((key) => key === "teeth" || key === "centerHoleSize" || key.startsWith("pulley"));
+  if (shape.kind === "turningKnob") return keys.some((key) => key.startsWith("turningKnob") || key === "centerHoleSize" || key.startsWith("bore"));
   return false;
 }
 

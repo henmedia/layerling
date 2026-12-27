@@ -439,6 +439,14 @@ PETG で印刷してください。PLA ではリンクのプレートが分解�
 
 平目と丸溝は正確なボディなので、エッジを面取りしたり丸めたりできます。綾目は、正確なボディにすると 30 本のみぞで計算に 1 分近くかかるためメッシュのままです。軸にはめるつまみにするには、ねじ穴にした{{ui:shape.thread}}などの穴をグループ化してください。0.4 mm より浅いみぞはほとんどのプリンターできれいに出ず、layerling はグリップのまわりに 0.8 mm より近い間かくではみぞを作らないため、細いグリップではみぞの数がへります。
 
+## 回転ノブ
+
+{{ui:library.section.connections}} の {{ui:shape.turningKnob}} は、市販のボルト・ナット・インサートナット・シャフト用の、ねじ山を印刷しないグリップを作ります。{{ui:prop.turningKnobGrip}} で {{ui:turningKnob.grip.star}}（3〜12枚、しっかり締める用途）、{{ui:turningKnob.grip.wing}}（素早く手で締める2枚羽根）、{{ui:turningKnob.grip.pointer}}（目盛り指示用の1本アーム）、{{ui:turningKnob.grip.fluted}}（微調整用の丸い溝付き）を選べます。
+
+![4種類のグリップ：スター型、ウイング型、ポインター型、フルート型。](shot:turning-knob)
+
+ノブはグリップ面を下にしてビルドプレートに立ち、上側の丸いカラーがワーク側を向くため、サポートなしで印刷できます。{{ui:prop.turningKnobCenter}} で中央部を選びます：{{ui:turningKnob.center.hex}}（M3〜M20またはカスタムの六角ポケット＋貫通穴。{{ui:turningKnob.pocketSide.grip}} 側ではポケットの天井が印刷時に小さなブリッジになります）、{{ui:turningKnob.center.insert}}（カラー側の熱圧入インサート用穴、インサートより1 mm深め）、{{ui:turningKnob.center.shaft}}（丸・D・両D・スプライン軸）、{{ui:turningKnob.center.round}}、{{ui:turningKnob.center.none}}。印刷ねじ付きノブには {{ui:shape.thread}} を使います。
+
 ## アリ溝
 
 {{ui:shape.dovetail}}は、2 つのパーツがかみ合って横からすべらせたときだけ出し入れできるつなぎ方です。広いほうのはしの幅、{{ui:prop.dovetailNeckWidth}}、アリ溝の長さを設定します。もう片方のパーツ用に複製して穴に変えると、{{ui:prop.dovetailClearance}}によって少しすき間ができ、プリントしたあとにきつくて入らなくなるのを防ぎます。

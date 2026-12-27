@@ -356,7 +356,7 @@ export function shaftPresetOf(diameter: number | undefined, fields: ShaftBoreFie
  * request): a round bore and no clearance keep nothing, so nothing changes for a shape without them.
  */
 export function shaftBoreCustomization(kind: string, fields: ShaftBoreFields): ShaftBoreFields {
-  if (kind !== "pulley" && kind !== "gear" && kind !== "hirth") return {};
+  if (kind !== "pulley" && kind !== "gear" && kind !== "hirth" && kind !== "turningKnob") return {};
   const form = normalizeShaftBoreForm(fields.boreForm);
   const clearance = normalizeBoreClearance(fields.boreClearance);
   const flat = form !== "round" && typeof fields.boreFlat === "number" && Number.isFinite(fields.boreFlat) && fields.boreFlat > 0 ? fields.boreFlat : undefined;

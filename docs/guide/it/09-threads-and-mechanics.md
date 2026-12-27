@@ -440,6 +440,14 @@ Il risultato è un raggruppamento di maglie (mesh) da stampare così com'è. Se 
 
 Le zigrinature dritte e rotonde sono geometrie esatte, quindi puoi smussarne e raccordarne gli spigoli. La zigrinatura incrociata resta una mesh, perché calcolarla come geometria esatta con 30 scanalature richiederebbe quasi un minuto. Per creare una manopola da montare su un albero, raggruppa la zigrinatura con un foro, per esempio un {{ui:shape.thread}} impostato come foro filettato. Le scanalature più sottili di 0,4 mm difficilmente vengono stampate in modo pulito; inoltre layerling non ne dispone più di una ogni 0,8 mm attorno all’impugnatura, quindi una manopola sottile ne avrà meno.
 
+## Manopole girevoli
+
+La {{ui:shape.turningKnob}} in {{ui:library.section.connections}} crea impugnature per serrare e regolare senza filettatura stampata, per viti, dadi, inserti filettati o alberi commerciali. In {{ui:prop.turningKnobGrip}} scegli {{ui:turningKnob.grip.star}} (da 3 a 12 lobi per un serraggio deciso), {{ui:turningKnob.grip.wing}} (due bracci per stringere rapidamente a mano), {{ui:turningKnob.grip.pointer}} (un braccio indicatore) o {{ui:turningKnob.grip.fluted}} (impugnatura tonda scanalata per regolazioni fini).
+
+![Le quattro impugnature affiancate: a stella, a farfalla, a lancetta e scanalata.](shot:turning-knob)
+
+La manopola appoggia sull'impugnatura sul piatto e il collare rotondo sta in alto verso il pezzo, così si stampa senza supporti. In {{ui:prop.turningKnobCenter}} scegli il centro: {{ui:turningKnob.center.hex}} (sede esagonale M3–M20 o personalizzata più foro passante; sul lato {{ui:turningKnob.pocketSide.grip}} il soffitto della sede forma un piccolo ponte in stampa), {{ui:turningKnob.center.insert}} (foro lato collare, 1 mm più profondo dell'inserto), {{ui:turningKnob.center.shaft}} (albero tondo, D, doppio D o scanalato), {{ui:turningKnob.center.round}} o {{ui:turningKnob.center.none}}. Per una manopola con filettatura stampata usa la forma {{ui:shape.thread}}.
+
 ## Coda di rondine
 
 {{ui:shape.dovetail}} crea un incastro in cui due parti si bloccano a vicenda e possono essere unite soltanto facendole scorrere lateralmente. Imposta la larghezza dell’estremità più larga, {{ui:prop.dovetailNeckWidth}} e la lunghezza della coda. Duplica la coda per creare l’altra metà e trasforma la copia in un foro: {{ui:prop.dovetailClearance}} aggiunge un piccolo gioco affinché l’incastro non si blocchi dopo la stampa.

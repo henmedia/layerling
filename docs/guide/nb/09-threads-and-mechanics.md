@@ -439,6 +439,14 @@ Formen {{ui:shape.knurl}} er et rundt grep med riller hele veien rundt, til knot
 
 Rett og rund rifling er eksakte legemer, så kantene deres kan fases og avrundes. Krysset rifling forblir et nett, fordi det som eksakt legeme ville tatt nesten ett minutt å beregne med 30 riller. For å lage en knott på en aksling grupperer du riflingen med et hull, for eksempel en {{ui:shape.thread}} satt som gjenget hull. Riller som er grunnere enn 0,4 mm er det knapt noen skriver som klarer å skrive ut rent, og layerling legger dem ikke tettere enn 0,8 mm rundt grepet: et tynt grep får færre av dem.
 
+## Dreieknapper
+
+{{ui:shape.turningKnob}} under {{ui:library.section.connections}} lager grep for stramming og dreiing uten printet gjenge – for kjøpt bolt, mutter, gjengeinnsats eller aksel. Under {{ui:prop.turningKnobGrip}} velger du {{ui:turningKnob.grip.star}} (3 til 12 spisser for kraftig klem), {{ui:turningKnob.grip.wing}} (to armer for rask håndstramming), {{ui:turningKnob.grip.pointer}} (én pekerarm) eller {{ui:turningKnob.grip.fluted}} (rundt rillet grep for finjustering).
+
+![De fire grepene side om side: stjernegrep, vingegrep, pekerknapp og rillet.](shot:turning-knob)
+
+Knappen står på grepet på byggeplaten med den runde kragen øverst mot arbeidsstykket, slik at den printes uten støtter. Under {{ui:prop.turningKnobCenter}} velger du senter: {{ui:turningKnob.center.hex}} (sekskantlomme M3–M20 eller egendefinert pluss gjennomgangshull; på siden {{ui:turningKnob.pocketSide.grip}} blir taket i lommen en liten bro ved printing), {{ui:turningKnob.center.insert}} (hull på kragesiden, 1 mm dypere enn innsatsen), {{ui:turningKnob.center.shaft}} (rund, D-, dobbel-D- eller splinet aksel), {{ui:turningKnob.center.round}} eller {{ui:turningKnob.center.none}}. For en knapp med printet gjenge bruker du formen {{ui:shape.thread}}.
+
 ## Svalehale
 
 Formen {{ui:shape.dovetail}} er sammenføyningen der to deler låser seg inn i hverandre og bare kan skyves sammen fra siden. Du stiller inn bredden i den brede enden, {{ui:prop.dovetailNeckWidth}} og lengden på tappen. Kopier svalehalen til den andre siden og gjør kopien til et hull: {{ui:prop.dovetailClearance}} gir da litt spillerom slik at sammenføyningen ikke kiler seg etter utskrift.

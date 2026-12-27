@@ -97,6 +97,11 @@ export const SCREW_HOLE_SIZE_ORDER = Object.keys(SCREW_HOLE_ROWS) as MetricScrew
 /** The inch sizes, smallest first: countersinks only. */
 export const INCH_SCREW_HOLE_SIZES = Object.keys(INCH_SCREW_ROWS) as InchScrewHoleSize[];
 
+/** Clearance hole diameter (ISO 273 medium series) for a metric screw size. */
+export function metricClearanceHoleDiameter(size: MetricScrewHoleSize): number {
+  return SCREW_HOLE_ROWS[size].shaft;
+}
+
 /** The sizes a hole of this kind offers: a counterbore the metric ones with a socket head, a countersink those ISO 15065 has and the inch ones. */
 export function screwHoleSizesFor(kind: ScrewHoleKind): ScrewHoleSize[] {
   return kind === "counterbore"
