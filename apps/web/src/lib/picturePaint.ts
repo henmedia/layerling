@@ -21,7 +21,7 @@ import { MeshBVH } from "three-mesh-bvh";
 import { closedMeshSolid } from "@/lib/editorBooleans";
 import { meshForShape, type MeshData } from "@/lib/editorMeshCore";
 import { isKeepShapeZone } from "@/lib/keepShapeZone";
-import { manifoldRevision, noteManifoldFault } from "@/lib/manifoldHandle";
+import { loadedManifoldRuntime, manifoldBrokeOn, manifoldRevision, noteManifoldFault } from "@/lib/manifoldHandle";
 import { canPaintShape, DEFAULT_PAINT_TOOL, PAINT_MAX_OUTLINE_POINTS, PAINT_MAX_STROKES, type PaintStroke } from "@/lib/paint";
 import { appendPaintStrokeOnMesh, paintBodyMatrix, paintedBodyMesh, paintLassoStroke, rememberPaintedBodyMesh, type PaintLassoView, type PaintedMesh } from "@/lib/paintMesh";
 import { fieldRings, shrinkRaster, softened, type RasterPixels } from "@/lib/rasterTrace";
@@ -983,9 +983,11 @@ export function* picturePaintSteps(runtime: ManifoldToplevel, picture: PreparedP
   // A little past the body, so its own edge is not cut a second time by the frame.
   const box: Box = { minX: across.minX - 0.5, maxX: across.maxX + 0.5, minY: across.minY - 0.5, maxY: across.maxY + 0.5 };
   const revision = manifoldRevision();
+  const trackedRuntime = loadedManifoldRuntime() === runtime;
   let painted = shape;
   let current: PaintedMesh | null = shape.paint?.length ? paintedBodyMesh(shape) : null;
   let skipped = current?.skipped ?? 0;
+  let kernelBroke = false;
   const cover = coverInFrontOf(runtime, picture, shape);
   if (cover) trackOwned(picture, cover);
   try {
@@ -1001,8 +1003,11 @@ export function* picturePaintSteps(runtime: ManifoldToplevel, picture: PreparedP
         const stroke = paintLassoStroke(shape, picture.view, outline, { ...DEFAULT_PAINT_TOOL, mode: "lasso", color });
         if (!stroke) continue;
         yield;
-        const next = { ...painted, paint: [...(painted.paint ?? []), stroke] };
-        const added = appendPaintStrokeOnMesh(runtime, painted, current, stroke);
+        const nextPaint = [...(painted.paint ?? []), stroke];
+        const next = { ...painted, paint: nextPaint };
+        const liveRuntime = !trackedRuntime || loadedManifoldRuntime() === runtime ? runtime : null;
+        const added = appendPaintStrokeOnMesh(liveRuntime, painted, current, stroke, nextPaint);
+        if (trackedRuntime && liveRuntime && loadedManifoldRuntime() !== runtime) kernelBroke = true;
         if (added.skipped > skipped) continue;
         painted = next;
         current = added;
@@ -1013,7 +1018,10 @@ export function* picturePaintSteps(runtime: ManifoldToplevel, picture: PreparedP
   } finally {
     if (cover) releaseOwned(picture, cover);
   }
-  if (painted !== shape && current) rememberPaintedBodyMesh(painted, current, revision);
+  if (painted !== shape && current) {
+    if (kernelBroke && painted.paint) manifoldBrokeOn(painted.paint);
+    rememberPaintedBodyMesh(painted, current, revision);
+  }
   return painted === shape ? null : painted;
 }
 

@@ -1728,8 +1728,14 @@ function storePaintedCacheEntry(shape: WorkplaneShape, revision: number, fontSta
  * polluting paintedMeshCache with intermediate states; used by picturePaintSteps so a multi-colour run caches only
  * each finished body instead of evicting earlier bodies with intermediate strokes.
  */
-export function appendPaintStrokeOnMesh(runtime: ManifoldToplevel | null, shape: WorkplaneShape, current: PaintedMesh | null, stroke: PaintStroke): PaintedMesh {
-  const nextStrokes = [...(shape.paint ?? []), stroke];
+export function appendPaintStrokeOnMesh(
+  runtime: ManifoldToplevel | null,
+  shape: WorkplaneShape,
+  current: PaintedMesh | null,
+  stroke: PaintStroke,
+  nextPaint?: readonly PaintStroke[],
+): PaintedMesh {
+  const nextStrokes = nextPaint ?? [...(shape.paint ?? []), stroke];
   const activeRuntime = runtime && !manifoldGaveUpOn(nextStrokes) ? runtime : null;
   let result: PaintedMesh;
   if (current) {
