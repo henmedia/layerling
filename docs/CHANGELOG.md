@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Vase drawing window: a Done button (Discussion #3113, PabloJonesUK):** **Draw the vase** now has a **Done** button at the bottom that closes the window, and its hint says that every change applies to the vase at once. In a low window the drawing board shrinks instead of running over the hint. In the dark theme, the divider lines in the tool panels are no longer light.
+
 ## 1.216.0
 
 ### New tools, shapes and bricks
