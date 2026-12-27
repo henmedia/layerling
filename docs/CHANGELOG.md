@@ -138,6 +138,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **CAD kernel occt-wasm 5.29.0 (from 5.28.0):** Bodies, edge numbers and STEP files stay as they were.
 
+- **Sketch: a picture moves along with the lines:** A picture selected together with lines or points now moves with them when you drag the selection, use the arrow keys or type its position, and Ctrl+D repeats that move. Before, it stayed behind. A locked picture stays where it is.
+
+- **Sketch: Alt and a drag copies a picture:** Alt and a drag on a picture now drags off a copy, as with lines, and Ctrl+D continues the row. Before, it moved the picture.
+
 ## 1.215.0
 
 ### If you run your own server: please read
