@@ -1,0 +1,557 @@
+/**
+ * Paint a picture onto bodies (Discussion #3096): a reference image, a logo laid over a wall of bricks say, becomes
+ * paint on the bodies under it, each body keeping its own share. The bodies stay as many bodies as they were, so
+ * they are exported one by one, each with its part of the picture.
+ *
+ * Nothing new is stored: the picture is brought down to a few flat colours, the area of each colour is traced, and
+ * every body gets one lasso stroke for each colour that reaches it (paint.ts), seen straight onto the picture. From
+ * then on it is paint as any other: it moves with the body, goes into the 3MF and can be erased or painted over.
+ *
+ * - The colours: the most common ones of the picture, found in its even areas, so the soft edge between two of them
+ *   does not count as a third one. The pixels of such an edge go to the side whose colour is nearer.
+ * - The background: where the picture's border is of one colour, all of that colour joined to the border is left out,
+ *   unless asked for. Transparent pixels are never painted.
+ * - The colours are laid the largest first, and each reaches a little under those laid after it, so no thin line of
+ *   the body's own colour is left where two traced outlines do not meet exactly.
+ * - Only a body the picture reaches first is painted: not one that stands wholly behind another.
+ */
+import type { CrossSection, ManifoldToplevel } from "manifold-3d";
+import * as THREE from "three";
+import { MeshBVH } from "three-mesh-bvh";
+import { meshForShape } from "@/lib/editorMeshCore";
+import { isKeepShapeZone } from "@/lib/keepShapeZone";
+import { canPaintShape, DEFAULT_PAINT_TOOL, PAINT_MAX_OUTLINE_POINTS, type PaintStroke } from "@/lib/paint";
+import { paintBodyMatrix, paintedBodyMesh, paintLassoStroke, type PaintLassoView } from "@/lib/paintMesh";
+import { fieldRings, shrinkRaster, softened, type RasterPixels } from "@/lib/rasterTrace";
+import { isNonSolidShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import type { WorkplaneShape } from "@/types/layerling";
+
+export const PICTURE_PAINT_MIN_COLORS = 1;
+export const PICTURE_PAINT_MAX_COLORS = 16;
+/** As many colours as one filament changer holds. */
+export const PICTURE_PAINT_DEFAULT_COLORS = 4;
+/** The picture's longer side, in pixels, it is worked out at, at most. */
+export const PICTURE_PAINT_RASTER_SIDE = 800;
+/** Two colours closer than this (the distance of their red, green and blue, 0 to about 441) count as one. */
+const SAME_COLOR = 48;
+/** A pixel this close to a colour belongs to it, also where the picture is not even round it: a thin line. */
+const NEAR_COLOR = 28;
+/** Neighbouring pixels that differ by no more than this lie in an even area. */
+const EVEN_STEP = 14;
+/** A colour that covers less than this share of what is painted is no colour of its own. */
+const LEAST_SHARE = 0.004;
+/** Specks smaller than this many mm² take the colour round them: no nozzle prints them. */
+const SPECK_AREA = 0.5;
+/** Shares of an outline smaller than this many mm² on one body are left out. */
+const LEAST_PIECE = 0.02;
+/** How far, in pixels, a colour reaches under those laid after it. */
+const UNDERLAP = 2;
+/** A smaller picture is traced at whole multiples of its pixels up to this side. */
+const SMALL_SIDE = 400;
+/** How far, in pixels, an outline may stray from the traced line to need fewer points. */
+const OUTLINE_TOLERANCE = 0.35;
+/** How many pixels the picture goes on past its edge while it is traced. */
+const PAST_EDGE = 5;
+/** At most this many places of the picture are looked at to see whether a body lies in front. */
+const SIGHT_SAMPLES = 400;
+
+export type PicturePaintSettings = {
+  /** How many colours the picture is brought down to at most, 1 to 16. */
+  colors: number;
+  /** Paint the picture's background too, the one colour round its border. */
+  background: boolean;
+};
+
+type ReferenceImageShape = WorkplaneShape & { imagePlate: NonNullable<WorkplaneShape["imagePlate"]> };
+
+/** The picture in flat colours: for each pixel the place of its colour in `palette`, or -1 where nothing is painted. */
+export type PictureAreas = { width: number; height: number; labels: Int16Array; palette: string[] };
+
+/** Keeps the settings inside what the tool offers. */
+export function normalizePicturePaint(settings: Partial<PicturePaintSettings>): PicturePaintSettings {
+  const colors = typeof settings.colors === "number" && Number.isFinite(settings.colors) ? Math.round(settings.colors) : PICTURE_PAINT_DEFAULT_COLORS;
+  return { colors: Math.min(PICTURE_PAINT_MAX_COLORS, Math.max(PICTURE_PAINT_MIN_COLORS, colors)), background: settings.background === true };
+}
+
+type Rgb = [number, number, number];
+const UNPAINTED = -1;
+const UNKNOWN = -2;
+
+function hexOf(color: Rgb) {
+  return `#${color.map((channel) => Math.min(255, Math.max(0, Math.round(channel))).toString(16).padStart(2, "0")).join("")}`;
+}
+
+function distanceTo(data: RasterPixels["data"], pixel: number, color: Rgb) {
+  const at = pixel * 4;
+  return Math.hypot(data[at] - color[0], data[at + 1] - color[1], data[at + 2] - color[2]);
+}
+
+/**
+ * The most common colours of these pixels, at most `limit`: the fullest cell of a coarse table of colours, the mean
+ * of all pixels near it, then the same again without those pixels.
+ */
+function commonColors(data: RasterPixels["data"], pixels: readonly number[], limit: number): Rgb[] {
+  const least = Math.max(1, pixels.length * LEAST_SHARE);
+  const colors: Rgb[] = [];
+  let left = pixels;
+  while (colors.length < limit && left.length >= least) {
+    const cells = new Uint32Array(4096);
+    let fullest = 0;
+    for (const pixel of left) {
+      const at = pixel * 4;
+      const cell = ((data[at] >> 4) << 8) | ((data[at + 1] >> 4) << 4) | (data[at + 2] >> 4);
+      cells[cell] += 1;
+      if (cells[cell] > cells[fullest]) fullest = cell;
+    }
+    const middle: Rgb = [((fullest >> 8) & 15) * 16 + 8, ((fullest >> 4) & 15) * 16 + 8, (fullest & 15) * 16 + 8];
+    const sum: Rgb = [0, 0, 0];
+    let count = 0;
+    const rest: number[] = [];
+    for (const pixel of left) {
+      if (distanceTo(data, pixel, middle) > SAME_COLOR) {
+        rest.push(pixel);
+        continue;
+      }
+      count += 1;
+      for (let channel = 0; channel < 3; channel += 1) sum[channel] += data[pixel * 4 + channel];
+    }
+    left = rest;
+    const mean: Rgb = [sum[0] / count, sum[1] / count, sum[2] / count];
+    // The rim of a colour found before, just outside its reach, is a shade of it and no new colour.
+    const shade = colors.some((color) => Math.hypot(color[0] - mean[0], color[1] - mean[1], color[2] - mean[2]) < SAME_COLOR);
+    if (count >= least && !shade) colors.push(mean);
+  }
+  return colors;
+}
+
+/** The one colour round the picture's border, or null where the border is transparent or of many colours. */
+function borderColor(pixels: RasterPixels, border: readonly number[]): Rgb | null {
+  const opaque = border.filter((pixel) => pixels.data[pixel * 4 + 3] >= 128);
+  if (opaque.length < border.length * 0.9) return null;
+  const color = commonColors(pixels.data, opaque, 1)[0];
+  if (!color) return null;
+  return opaque.filter((pixel) => distanceTo(pixels.data, pixel, color) <= SAME_COLOR).length >= opaque.length * 0.6 ? color : null;
+}
+
+/** A small picture's areas with every pixel made a square of several, so the smoothing of the outlines spares its thin lines. */
+function enlargedAreas(areas: PictureAreas): PictureAreas {
+  const times = Math.floor(SMALL_SIDE / Math.max(areas.width, areas.height));
+  if (times < 2) return areas;
+  const [width, height] = [areas.width * times, areas.height * times];
+  const labels = new Int16Array(width * height);
+  for (let y = 0; y < height; y += 1) {
+    const row = Math.floor(y / times) * areas.width;
+    for (let x = 0; x < width; x += 1) labels[y * width + x] = areas.labels[row + Math.floor(x / times)];
+  }
+  return { ...areas, width, height, labels };
+}
+
+/** A closed line with the points left out that lie within `tolerance` of the line without them (Douglas-Peucker). */
+function plainRing(ring: ReadonlyArray<{ x: number; y: number }>, tolerance: number) {
+  const count = ring.length;
+  // Opened at its first point and the one farthest from it: both stay.
+  let far = 0;
+  let farthest = -1;
+  ring.forEach((point, index) => {
+    const distance = Math.hypot(point.x - ring[0].x, point.y - ring[0].y);
+    if (distance > farthest) [far, farthest] = [index, distance];
+  });
+  const kept = new Set([0, far]);
+  const open: Array<[number, number]> = [[0, far], [far, count]];
+  while (open.length) {
+    const [from, to] = open.pop()!;
+    const start = ring[from];
+    const end = ring[to % count];
+    const [dx, dy] = [end.x - start.x, end.y - start.y];
+    const length = Math.hypot(dx, dy);
+    let worst = -1;
+    let strays = tolerance;
+    for (let index = from + 1; index < to; index += 1) {
+      const [x, y] = [ring[index].x - start.x, ring[index].y - start.y];
+      const distance = length > 1e-9 ? Math.abs(x * dy - y * dx) / length : Math.hypot(x, y);
+      if (distance > strays) [worst, strays] = [index, distance];
+    }
+    if (worst < 0) continue;
+    kept.add(worst);
+    open.push([from, worst], [worst, to]);
+  }
+  return [...kept].sort((a, b) => a - b).map((index) => ring[index]);
+}
+
+/** The picture brought down to flat colours; `pixelArea` is how many mm² one pixel of `source` covers. */
+export function pictureAreas(source: RasterPixels, settings: PicturePaintSettings, pixelArea = 0): PictureAreas {
+  const pixels = shrinkRaster(source, PICTURE_PAINT_RASTER_SIDE);
+  const { width, height, data } = pixels;
+  const area = pixelArea * ((source.width * source.height) / (width * height));
+  const count = width * height;
+  const labels = new Int16Array(count).fill(UNKNOWN);
+  const eachNeighbour = (pixel: number, visit: (other: number) => void) => {
+    const x = pixel % width;
+    if (x > 0) visit(pixel - 1);
+    if (x < width - 1) visit(pixel + 1);
+    if (pixel >= width) visit(pixel - width);
+    if (pixel < count - width) visit(pixel + width);
+  };
+  for (let pixel = 0; pixel < count; pixel += 1) if (data[pixel * 4 + 3] < 128) labels[pixel] = UNPAINTED;
+
+  const border: number[] = [];
+  for (let x = 0; x < width; x += 1) border.push(x, count - width + x);
+  for (let y = 1; y < height - 1; y += 1) border.push(y * width, y * width + width - 1);
+  const ground = settings.background ? null : borderColor(pixels, border);
+  if (ground) {
+    // Only what is joined to the border: a white letter inside a badge on white is part of the picture.
+    const queue = border.filter((pixel) => labels[pixel] === UNKNOWN && distanceTo(data, pixel, ground) <= SAME_COLOR);
+    for (const pixel of queue) labels[pixel] = UNPAINTED;
+    for (let at = 0; at < queue.length; at += 1) {
+      eachNeighbour(queue[at], (other) => {
+        if (labels[other] !== UNKNOWN || distanceTo(data, other, ground) > SAME_COLOR) return;
+        labels[other] = UNPAINTED;
+        queue.push(other);
+      });
+    }
+  }
+
+  const open: number[] = [];
+  for (let pixel = 0; pixel < count; pixel += 1) if (labels[pixel] === UNKNOWN) open.push(pixel);
+  const even = open.filter((pixel) => {
+    let calm = true;
+    eachNeighbour(pixel, (other) => {
+      const [at, to] = [pixel * 4, other * 4];
+      if (data[to + 3] < 128 || Math.hypot(data[at] - data[to], data[at + 1] - data[to + 1], data[at + 2] - data[to + 2]) > EVEN_STEP) calm = false;
+    });
+    return calm;
+  });
+  // A tiny or very busy picture has hardly an even area: all of it counts then.
+  const colors = commonColors(data, even.length >= open.length * 0.1 ? even : open, settings.colors);
+  if (!colors.length) return { width, height, labels: labels.fill(UNPAINTED), palette: [] };
+
+  const nearest = (pixel: number) => {
+    let best = 0;
+    let bestDistance = Infinity;
+    colors.forEach((color, index) => {
+      const distance = distanceTo(data, pixel, color);
+      if (distance < bestDistance) [best, bestDistance] = [index, distance];
+    });
+    return { best, bestDistance };
+  };
+  const isEven = new Uint8Array(count);
+  for (const pixel of even) isEven[pixel] = 1;
+  for (const pixel of open) {
+    const { best, bestDistance } = nearest(pixel);
+    if (isEven[pixel] || bestDistance <= NEAR_COLOR) labels[pixel] = best;
+  }
+  // The soft edges between two areas, from both sides inwards: each pixel to the neighbour whose colour is nearer.
+  let front = open.filter((pixel) => labels[pixel] === UNKNOWN);
+  while (front.length) {
+    const settled: Array<[number, number]> = [];
+    const waiting: number[] = [];
+    for (const pixel of front) {
+      let label = UNKNOWN;
+      let bestDistance = Infinity;
+      eachNeighbour(pixel, (other) => {
+        const next = labels[other];
+        const color = next >= 0 ? colors[next] : next === UNPAINTED ? ground : null;
+        if (!color) return;
+        const distance = distanceTo(data, pixel, color);
+        if (distance < bestDistance) [label, bestDistance] = [next, distance];
+      });
+      if (label === UNKNOWN) waiting.push(pixel);
+      else settled.push([pixel, label]);
+    }
+    if (!settled.length) {
+      for (const pixel of waiting) labels[pixel] = nearest(pixel).best;
+      break;
+    }
+    for (const [pixel, label] of settled) labels[pixel] = label;
+    front = waiting;
+  }
+  if (area > 0) joinSpecks(labels, eachNeighbour, SPECK_AREA / area);
+
+  // The largest colour first: it is laid first, and the others over it.
+  const sizes = colors.map(() => 0);
+  for (const label of labels) if (label >= 0) sizes[label] += 1;
+  const order = colors.map((_, index) => index).filter((index) => sizes[index] > 0).sort((a, b) => sizes[b] - sizes[a]);
+  const placeOf = colors.map((_, index) => order.indexOf(index));
+  for (let pixel = 0; pixel < count; pixel += 1) if (labels[pixel] >= 0) labels[pixel] = placeOf[labels[pixel]];
+  return { width, height, labels, palette: order.map((index) => hexOf(colors[index])) };
+}
+
+/** Every patch of fewer than `least` pixels takes what lies round most of its rim. */
+function joinSpecks(labels: Int16Array, eachNeighbour: (pixel: number, visit: (other: number) => void) => void, least: number) {
+  const seen = new Uint8Array(labels.length);
+  for (let start = 0; start < labels.length; start += 1) {
+    if (seen[start]) continue;
+    seen[start] = 1;
+    const label = labels[start];
+    const patch = [start];
+    const rim = new Map<number, number>();
+    for (let at = 0; at < patch.length; at += 1) {
+      eachNeighbour(patch[at], (other) => {
+        if (labels[other] !== label) rim.set(labels[other], (rim.get(labels[other]) ?? 0) + 1);
+        else if (!seen[other]) {
+          seen[other] = 1;
+          patch.push(other);
+        }
+      });
+    }
+    if (patch.length >= least || !rim.size) continue;
+    const [taken] = [...rim].reduce((most, entry) => (entry[1] > most[1] ? entry : most));
+    for (const pixel of patch) labels[pixel] = taken;
+  }
+}
+
+/** How the picture is looked at: from in front of it, square to it, far away; `flip` is -1 for a mirrored picture. */
+function pictureView(image: ReferenceImageShape) {
+  const matrix = paintBodyMatrix(image);
+  const [x, y, z] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  matrix.extractBasis(x, y, z);
+  const up = z.normalize().negate();
+  const facing = y.normalize();
+  const right = new THREE.Vector3().crossVectors(up, facing);
+  const origin = new THREE.Vector3(0, image.height, 0).applyMatrix4(matrix);
+  const view: PaintLassoView & { origin: THREE.Vector3; right: THREE.Vector3; up: THREE.Vector3; forward: THREE.Vector3 } = {
+    origin, right, up, forward: facing.negate(), perspective: false,
+  };
+  return { view, flip: x.dot(right) < 0 ? -1 : 1 };
+}
+
+/** The picture ready to be laid onto bodies: the shape of each colour across the view, in mm from the picture's middle. */
+export type PreparedPicturePaint = {
+  areas: PictureAreas;
+  view: ReturnType<typeof pictureView>["view"];
+  flip: number;
+  /** mm per pixel across and down. */
+  pixel: [number, number];
+  colors: Array<{ color: string; section: CrossSection }>;
+  release: () => void;
+};
+
+/** Traces the picture's colours for painting; `release` it when all bodies are done. */
+export function preparePicturePaint(runtime: ManifoldToplevel, image: ReferenceImageShape, found: PictureAreas): PreparedPicturePaint {
+  const areas = enlargedAreas(found);
+  const { view, flip } = pictureView(image);
+  const { width, height, labels, palette } = areas;
+  const pixel: [number, number] = [shapeWidth(image) / width, shapeDepth(image) / height];
+  const colors: PreparedPicturePaint["colors"] = [];
+  const release = () => colors.splice(0).forEach(({ section }) => section.delete());
+  const [halfWidth, halfDepth] = [shapeWidth(image) / 2, shapeDepth(image) / 2];
+  const sheet = new runtime.CrossSection([[[-halfWidth, -halfDepth], [halfWidth, -halfDepth], [halfWidth, halfDepth], [-halfWidth, halfDepth]]]);
+  try {
+    palette.forEach((color, index) => {
+      const inside = new Uint8Array(labels.length);
+      let rim: number[] = [];
+      labels.forEach((label, at) => {
+        if (label !== index) return;
+        inside[at] = 1;
+        rim.push(at);
+      });
+      for (let step = 0; step < UNDERLAP; step += 1) {
+        const next: number[] = [];
+        for (const at of rim) {
+          const x = at % width;
+          for (const [other, there] of [[at - 1, x > 0], [at + 1, x < width - 1], [at - width, at >= width], [at + width, at < labels.length - width]] as const) {
+            if (!there || inside[other] || labels[other] <= index) continue;
+            inside[other] = 1;
+            next.push(other);
+          }
+        }
+        rim = next;
+      }
+      // The rows and columns at the picture's edge go on past it and are cut off there, so its edges and corners stay sharp.
+      const [gridWidth, gridHeight] = [width + 2 * PAST_EDGE + 2, height + 2 * PAST_EDGE + 2];
+      const field = new Float32Array(gridWidth * gridHeight);
+      for (let y = 1; y < gridHeight - 1; y += 1) {
+        const row = Math.min(height - 1, Math.max(0, y - 1 - PAST_EDGE)) * width;
+        for (let x = 1; x < gridWidth - 1; x += 1) field[y * gridWidth + x] = inside[row + Math.min(width - 1, Math.max(0, x - 1 - PAST_EDGE))];
+      }
+      // Softened twice, the steps of the pixels become a smooth line.
+      const rings = fieldRings(softened(softened(field, gridWidth, gridHeight), gridWidth, gridHeight), gridWidth, gridHeight, 0.5)
+        .map((ring) => plainRing(ring, OUTLINE_TOLERANCE))
+        .filter((ring) => ring.length >= 3);
+      if (!rings.length) return;
+      const traced = new runtime.CrossSection(
+        rings.map((ring) => ring.map(({ x, y }): [number, number] => [(x - PAST_EDGE - width / 2) * pixel[0] * flip, (height / 2 - y + PAST_EDGE) * pixel[1]])),
+        "EvenOdd",
+      );
+      try {
+        colors.push({ color, section: traced.intersect(sheet) });
+      } finally {
+        traced.delete();
+      }
+    });
+  } catch (error) {
+    release();
+    throw error;
+  } finally {
+    sheet.delete();
+  }
+  return { areas, view, flip, pixel, colors, release };
+}
+
+type Box = { minX: number; maxX: number; minY: number; maxY: number };
+
+/** A body's mesh as it stands in the world, and its box across the view. */
+type SeenBody = { shape: WorkplaneShape; box: Box; bvh: MeshBVH; geometry: THREE.BufferGeometry };
+
+function seenBody(shape: WorkplaneShape, view: PreparedPicturePaint["view"]): SeenBody | null {
+  const mesh = meshForShape(shape);
+  if (!mesh.faces.length) return null;
+  const box: Box = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+  const point = new THREE.Vector3();
+  const positions = new Float32Array(mesh.vertices.length * 3);
+  mesh.vertices.forEach((vertex, index) => {
+    positions.set(vertex, index * 3);
+    point.set(...vertex).sub(view.origin);
+    const [x, y] = [point.dot(view.right), point.dot(view.up)];
+    box.minX = Math.min(box.minX, x);
+    box.maxX = Math.max(box.maxX, x);
+    box.minY = Math.min(box.minY, y);
+    box.maxY = Math.max(box.maxY, y);
+  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geometry.setIndex(mesh.faces.flat());
+  return { shape, box, bvh: new MeshBVH(geometry), geometry };
+}
+
+/** The middles of painted pixels over this box, across the view, evenly taken, at most SIGHT_SAMPLES. */
+function paintedPlaces({ areas, pixel, flip }: PreparedPicturePaint, box: Box): Array<[number, number]> {
+  const { width, height, labels } = areas;
+  const across = [(box.minX * flip) / pixel[0] + width / 2, (box.maxX * flip) / pixel[0] + width / 2].sort((a, b) => a - b);
+  const fromX = Math.max(0, Math.ceil(across[0] - 0.5));
+  const toX = Math.min(width - 1, Math.floor(across[1] - 0.5));
+  const fromY = Math.max(0, Math.ceil(height / 2 - box.maxY / pixel[1] - 0.5));
+  const toY = Math.min(height - 1, Math.floor(height / 2 - box.minY / pixel[1] - 0.5));
+  const places: Array<[number, number]> = [];
+  for (let y = fromY; y <= toY; y += 1) {
+    for (let x = fromX; x <= toX; x += 1) {
+      if (labels[y * width + x] >= 0) places.push([(x + 0.5 - width / 2) * pixel[0] * flip, (height / 2 - y - 0.5) * pixel[1]]);
+    }
+  }
+  if (places.length <= SIGHT_SAMPLES) return places;
+  return Array.from({ length: SIGHT_SAMPLES }, (_, index) => places[Math.floor((index * places.length) / SIGHT_SAMPLES)]);
+}
+
+/**
+ * The bodies the picture reaches first, of those that can be painted, and how many it reaches that cannot be: locked
+ * ones, bundles and groups showing their parts' colours. Hidden bodies, holes and keep-size
+ * zones are passed through.
+ */
+export function picturePaintTargets(picture: PreparedPicturePaint, shapes: readonly WorkplaneShape[]): { targets: WorkplaneShape[]; leftOut: WorkplaneShape[] } {
+  const { view } = picture;
+  const bodies = shapes
+    .filter((shape) => !shape.hidden && !shape.hole && !isNonSolidShape(shape) && !isKeepShapeZone(shape))
+    .map((shape) => seenBody(shape, view))
+    .filter((body): body is SeenBody => body !== null);
+  const targets: WorkplaneShape[] = [];
+  const leftOut: WorkplaneShape[] = [];
+  const ray = new THREE.Ray();
+  ray.direction.copy(view.forward);
+  // Far enough in front of everything, whichever side of the picture it stands on.
+  let nearest = 0;
+  const corner = new THREE.Vector3();
+  bodies.forEach(({ geometry }) => {
+    geometry.computeBoundingBox();
+    const { min, max } = geometry.boundingBox!;
+    for (let index = 0; index < 8; index += 1) {
+      corner.set(index & 1 ? max.x : min.x, index & 2 ? max.y : min.y, index & 4 ? max.z : min.z).sub(view.origin);
+      nearest = Math.min(nearest, corner.dot(view.forward));
+    }
+  });
+  const depthOf = (body: SeenBody, x: number, y: number) => {
+    if (x < body.box.minX || x > body.box.maxX || y < body.box.minY || y > body.box.maxY) return Infinity;
+    ray.origin.copy(view.origin).addScaledVector(view.right, x).addScaledVector(view.up, y).addScaledVector(view.forward, nearest - 1);
+    return body.bvh.raycastFirst(ray, THREE.DoubleSide)?.distance ?? Infinity;
+  };
+  for (const body of bodies) {
+    const others = bodies.filter((other) => other !== body && other.box.minX < body.box.maxX && other.box.maxX > body.box.minX && other.box.minY < body.box.maxY && other.box.maxY > body.box.minY);
+    const reached = paintedPlaces(picture, body.box).some(([x, y]) => {
+      const depth = depthOf(body, x, y);
+      return depth < Infinity && others.every((other) => depthOf(other, x, y) >= depth - 1e-4);
+    });
+    if (reached) (canPaintShape(body.shape) && !body.shape.locked ? targets : leftOut).push(body.shape);
+  }
+  bodies.forEach(({ geometry }) => geometry.dispose());
+  return { targets, leftOut };
+}
+
+function ringArea(ring: ReadonlyArray<readonly [number, number]>) {
+  let twice = 0;
+  ring.forEach(([x, y], index) => {
+    const [nextX, nextY] = ring[(index + 1) % ring.length];
+    twice += x * nextY - nextX * y;
+  });
+  return Math.abs(twice) / 2;
+}
+
+/**
+ * Several rings as one closed line, as a lasso stroke holds one: from ring to ring over a bridge walked there and
+ * back, which encloses nothing. The holes run the other way round than the outlines, so they stay open.
+ */
+export function joinedRings(rings: ReadonlyArray<ReadonlyArray<[number, number]>>): Array<[number, number]> {
+  let line = rings.length ? [...rings[0]] : [];
+  const left = rings.slice(1);
+  while (left.length) {
+    let best = { ring: 0, from: 0, to: 0, distance: Infinity };
+    left.forEach((ring, index) => ring.forEach(([x, y], to) => line.forEach(([atX, atY], from) => {
+      const distance = (x - atX) ** 2 + (y - atY) ** 2;
+      if (distance < best.distance) best = { ring: index, from, to, distance };
+    })));
+    const [ring] = left.splice(best.ring, 1);
+    line = [...line.slice(0, best.from + 1), ...ring.slice(best.to), ...ring.slice(0, best.to + 1), ...line.slice(best.from)];
+  }
+  return line;
+}
+
+/** A colour's shape inside the box as lines of a lasso each; a shape with too many points for one is halved. */
+function outlinesIn(runtime: ManifoldToplevel, section: CrossSection, box: Box, depth = 0): Array<Array<[number, number]>> {
+  const frame = new runtime.CrossSection([[[box.minX, box.minY], [box.maxX, box.minY], [box.maxX, box.maxY], [box.minX, box.maxY]]]);
+  let share: CrossSection | null = null;
+  try {
+    share = section.intersect(frame);
+    const rings = (share.toPolygons() as Array<Array<[number, number]>>)
+      .map((ring) => ring.map(([x, y]): [number, number] => [x, y]))
+      .filter((ring) => ring.length >= 3 && ringArea(ring) >= LEAST_PIECE);
+    if (!rings.length) return [];
+    // Every ring after the first adds its first point again and the point the bridge left from.
+    if (rings.reduce((sum, ring) => sum + ring.length, 0) + 2 * (rings.length - 1) <= PAINT_MAX_OUTLINE_POINTS || depth >= 12) return [joinedRings(rings)];
+    const wide = box.maxX - box.minX >= box.maxY - box.minY;
+    const middle = wide ? (box.minX + box.maxX) / 2 : (box.minY + box.maxY) / 2;
+    return [
+      ...outlinesIn(runtime, share, wide ? { ...box, maxX: middle } : { ...box, maxY: middle }, depth + 1),
+      ...outlinesIn(runtime, share, wide ? { ...box, minX: middle } : { ...box, minY: middle }, depth + 1),
+    ];
+  } finally {
+    frame.delete();
+    share?.delete();
+  }
+}
+
+/** The strokes that would paint this body's share of the picture. */
+function picturePaintStrokes(runtime: ManifoldToplevel, picture: PreparedPicturePaint, shape: WorkplaneShape): PaintStroke[] {
+  const body = seenBody(shape, picture.view);
+  if (!body) return [];
+  body.geometry.dispose();
+  // A little past the body, so its own edge is not cut a second time by the frame.
+  const box: Box = { minX: body.box.minX - 0.5, maxX: body.box.maxX + 0.5, minY: body.box.minY - 0.5, maxY: body.box.maxY + 0.5 };
+  return picture.colors.flatMap(({ color, section }) => outlinesIn(runtime, section, box)
+    .map((outline) => paintLassoStroke(shape, picture.view, outline, { ...DEFAULT_PAINT_TOOL, mode: "lasso", color }))
+    .filter((stroke): stroke is PaintStroke => stroke !== null));
+}
+
+/**
+ * The body with its share of the picture on it, over the paint it has already, or null when nothing of the picture
+ * lands on it. A stroke that finds nothing on the body is left out, as in the paint tool: it would only sit in the file.
+ */
+export function withPicturePaint(runtime: ManifoldToplevel, picture: PreparedPicturePaint, shape: WorkplaneShape): WorkplaneShape | null {
+  let painted = shape;
+  let skipped = paintedBodyMesh(shape)?.skipped ?? 0;
+  for (const stroke of picturePaintStrokes(runtime, picture, shape)) {
+    const next = { ...painted, paint: [...(painted.paint ?? []), stroke] };
+    const after = paintedBodyMesh(next)?.skipped ?? 0;
+    if (after > skipped) continue;
+    painted = next;
+    skipped = after;
+  }
+  return painted === shape ? null : painted;
+}
