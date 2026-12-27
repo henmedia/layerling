@@ -127,12 +127,12 @@ export function useSketchImageTrace(image: SketchImage | null, active: boolean):
     clearDraft();
     setHighlight(null);
     setAreaRejected(false);
+    // The prepared picture (its pixels and fields, tens of MB) goes with the trace or on image switch, not when the next one finishes (round 31).
+    rangeRef.current = null;
     if (!key || !dataUrl) {
       setPicture(null);
       setSettings(null);
       setTraced(null);
-      // The prepared picture (its pixels and fields, tens of MB) goes with the trace, not when the next one starts (round 31).
-      rangeRef.current = null;
       return;
     }
     let cancelled = false;

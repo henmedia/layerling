@@ -22,6 +22,7 @@ export type TracedSize = { width: number; height: number };
 
 /** The pixels of the rectangle x, y, width, height (in pixels) as a picture of their own. */
 export function croppedPixels(pixels: RasterPixels, [x, y, width, height]: readonly [number, number, number, number]): RasterPixels {
+  if (pixels.width <= 0 || pixels.height <= 0) return pixels;
   const left = Math.max(0, Math.min(pixels.width - 1, Math.round(x)));
   const top = Math.max(0, Math.min(pixels.height - 1, Math.round(y)));
   const right = Math.max(left + 1, Math.min(pixels.width, Math.round(x + width)));
@@ -119,6 +120,7 @@ export function tracePreviewPath(trace: Pick<PictureTrace, "rings">, image: Sket
     return `${Math.round(x * 1000) / 1000} ${Math.round(z * 1000) / 1000}`;
   };
   return trace.rings.map(({ nodes }) => {
+    if (!nodes.length) return "";
     const parts = [`M${at(nodes[0])}`];
     nodes.forEach((node, index) => {
       const next = nodes[(index + 1) % nodes.length];
