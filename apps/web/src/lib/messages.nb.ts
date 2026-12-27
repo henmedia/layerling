@@ -9040,7 +9040,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "mold.slipAuto": "Plasser sømmene automatisk",
   "mold.slipAutoIs": "I bruk: {setup}.",
   "mold.slipGuides": "De blå planene på modellen er sømmene. Dra den lilla knotten rundt modellen for å dreie sidesømmene selv; den fester seg der en søm går gjennom en hank eller en tut.",
-  "mold.slipStuck": "Med disse sømmene sitter støpen fast i formen. Stedene som låser, er røde på modellen så lenge dette vinduet er åpent. Drei sømmene, bruk andre deler eller endre formen.",
+  "mold.slipStuck": "Med disse sømmene sitter støpet fast i formen. Stedene som låser, er røde på modellen så lenge dette vinduet er åpent. Drei sømmene, bruk andre deler eller endre formen.",
   "mold.slipFlag.offSeam": "Delen som stikker ut ved {angle}°, ligger ved siden av sømmene og låser. Drei sidesømmene til {turn}°, så går en søm gjennom midten av den.",
   "mold.slipPlaster": "Gipstykkelse",
   "mold.spareHeight": "Innløpskrage over kanten",

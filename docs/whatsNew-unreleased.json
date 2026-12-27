@@ -338,5 +338,20 @@
       "width": 1400,
       "height": 491
     }
+  },
+  {
+    "title": {
+      "en": "Slip cast mold: seams through the handle",
+      "de": "Schlickergussform: Nähte durch den Henkel",
+      "da": "Støbeform til støbeler: sømme gennem hanken"
+    },
+    "body": {
+      "en": "For a cup with a handle, the slip cast mold now lays the seams through the handle on its own, so the cast comes off cleanly. Molds you made before keep their seams.\n\nBlue planes on the model show where the seams run, a purple knob turns them by hand, and places that would lock show up in red.",
+      "de": "Bei einer Tasse mit Henkel legt die Schlickergussform die Nähte jetzt von selbst durch den Henkel, sodass sich der Guss löst. Schon gemachte Formen behalten ihre Nähte.\n\nBlaue Ebenen am Modell zeigen, wo die Nähte laufen, ein violetter Knopf dreht sie von Hand, und Stellen, die sich verhaken, sind rot.",
+      "da": "Ved en kop med hank lægger støbeformen til støbeler nu af sig selv sømmene gennem hanken, så støbningen slipper rent. Forme, du har lavet før, beholder deres sømme.\n\nBlå planer på modellen viser, hvor sømmene går, en lilla knap drejer dem i hånden, og steder, der ville låse, vises med rødt."
+    },
+    "guide": {
+      "section": "mold"
+    }
   }
 ]
