@@ -137,15 +137,16 @@ describe("a brick wall broken into a ruin", () => {
     const before = ruin(gabled(), ball(5, 200, 0, 0));
     known = thinPlaces(runtime.Manifold.union([before.left, ...before.bricks.map(brickSolid)]));
   }, 30_000);
-  it.each([[0, 4], [0.4, 1], [0.4, 2], [1, 1], [1, 2], [1, 3]])("leaves nothing too thin to print, and what it breaks of a cut brick keeps its slope, %f rough (break %i)", (rough, seed) => {
-    for (const shape of [ball(15, 0, 42, 30), ball(11, 6, 22, 30), ball(20, 20, 30, 28)]) {
-      const { broken, left, bricks, gone } = ruin(gabled(), shape, { seed, rough });
-      const pieces = new Map(broken.map(({ brick, body }) => [brick, solidOf(body)]));
-      for (const [brick, piece] of pieces) expect(piece.subtract(brickSolid(bricks[brick])).volume()).toBeLessThan(0.02);
-      const whole = runtime.Manifold.union([left, ...bricks.flatMap((brick, i) => (gone.includes(i) ? [] : [pieces.get(i) ?? brickSolid(brick)]))]);
-      const made = thinPlaces(whole).filter(({ box }) => !known.some((old) => [0, 1, 2].every((axis) => box.min[axis] < old.box.max[axis] + 0.1 && box.max[axis] > old.box.min[axis] - 0.1)));
-      expect(made.map(({ thinnestMm, point, box }) => ({ thinnestMm, point, box }))).toEqual([]);
-    }
+  const covers = { gable: [15, 0, 42, 30], door: [11, 6, 22, 30], eaves: [20, 20, 30, 28] } as const;
+  // One place each, as measuring takes seconds.
+  it.each([[0, 4], [0.4, 1], [0.4, 2], [1, 1], [1, 2], [1, 3]].flatMap(([rough, seed]) => (Object.keys(covers) as (keyof typeof covers)[]).map((place) => [rough, seed, place] as const)))("leaves nothing too thin to print, and what it breaks of a cut brick keeps its slope, %f rough (break %i, %s)", (rough, seed, place) => {
+    const shape = ball(...covers[place]);
+    const { broken, left, bricks, gone } = ruin(gabled(), shape, { seed, rough });
+    const pieces = new Map(broken.map(({ brick, body }) => [brick, solidOf(body)]));
+    for (const [brick, piece] of pieces) expect(piece.subtract(brickSolid(bricks[brick])).volume()).toBeLessThan(0.02);
+    const whole = runtime.Manifold.union([left, ...bricks.flatMap((brick, i) => (gone.includes(i) ? [] : [pieces.get(i) ?? brickSolid(brick)]))]);
+    const made = thinPlaces(whole).filter(({ box }) => !known.some((old) => [0, 1, 2].every((axis) => box.min[axis] < old.box.max[axis] + 0.1 && box.max[axis] > old.box.min[axis] - 0.1)));
+    expect(made.map(({ thinnestMm, point, box }) => ({ thinnestMm, point, box }))).toEqual([]);
   });
 
   it("takes only the bricks off without the wall", () => {
