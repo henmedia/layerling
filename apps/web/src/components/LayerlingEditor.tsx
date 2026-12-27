@@ -68,7 +68,7 @@ import { LID_DEFAULTS, LID_TYPES, lidSlides, groupedWithMagnets, lidClickBumpsOn
 import { boltSplitFits, boltSplitStatus, type BoltSplitOptions } from "@/lib/boltSplit";
 import { MOLD_CAST_MATERIAL_DATA, MOLD_DEFAULTS, MOLD_SHEET_SETTINGS, moldSheetFor, moldOpeningAngles, moldOpeningAt, moldOpeningVector, moldPanelChange, moldPlateOf, moldPouredMaterial, type MoldSlipKept, normalizeMoldOpenings, normalizeMoldOptions, type MoldAnalysis, type MoldFigures, type MoldOpeningKind, type MoldOptions } from "@/lib/moldTool";
 import { readMoldSettings, writeMoldSettings } from "@/lib/moldSettings";
-import { slipReportForMcp } from "@/lib/slipMold";
+import { slipReportForMcp, slipSeamFaces, slipTurnTowards } from "@/lib/slipMold";
 import type { MoldOpeningPick, MoldPreview } from "./workplane/MoldPreviewOverlay";
 import { withArchPartScale } from "@/lib/archPartScaleMemory";
 import { FIT_TEST_CLEARANCES, getPrinterPlay, MAX_PRINTER_PLAY, MIN_PRINTER_PLAY, normalizePrinterPlay, PRINTER_PLAY_SETTINGS, printerPlayPrinter, printerPlaySource, printerPlayStart, setPrinterPlay, setPrinterPlayPrinter, withPrinterPlay } from "@/lib/printerPlay";
@@ -14719,7 +14719,7 @@ export function LayerlingEditor({
       closeConflictingTools("mold");
       closeOtherBodyTools("mold");
       setSelectedIds([master.id]);
-      setMoldTool({ ...normalizeMoldOptions(moldPart.settings, { ...MOLD_DEFAULTS, slipThickBase: false }), targetIds: [master.id], busy: false, error: null, replaceGroup: moldPart.group, regenerateOf: displayShapeName(master) });
+      setMoldTool({ ...normalizeMoldOptions(moldPart.settings, { ...MOLD_DEFAULTS, slipThickBase: false, slipAuto: moldPart.settings.kind !== "slip" }), targetIds: [master.id], busy: false, error: null, replaceGroup: moldPart.group, regenerateOf: displayShapeName(master) });
       return;
     }
     const targets = selectedShapes.filter((shape) => !isNonSolidShape(shape));
@@ -14734,8 +14734,9 @@ export function LayerlingEditor({
     closeConflictingTools("mold");
     closeOtherBodyTools("mold");
     const remembered = readMoldSettings();
+    // Seams set by hand were for the vessel before: another one starts with its own found.
     // "Assembled" left from a two-part mold would act unseen on another kind, whose panel does not show it.
-    setMoldTool({ ...remembered, ...(remembered.kind !== "twoPart" ? { output: "print" as const } : {}), targetIds: targets.map((shape) => shape.id), busy: false, error: null });
+    setMoldTool({ ...remembered, ...(remembered.kind !== "twoPart" ? { output: "print" as const } : {}), slipAuto: true, targetIds: targets.map((shape) => shape.id), busy: false, error: null });
   }, [busyBodyPanel, closeConflictingTools, closeOtherBodyTools, moldTool, selectedShapes]);
 
   const applyMoldTool = useCallback(() => {
@@ -14841,7 +14842,15 @@ export function LayerlingEditor({
   );
   // With a free direction the arrow follows the settings at once (the drag handle), the rest the analysis when it comes.
   const moldFree = moldTool?.kind === "twoPart" && moldTool.direction === "free";
+  const moldSlip = moldTool?.kind === "slip" ? moldTool.figures?.slip ?? null : null;
   const moldPreview = useMemo<MoldPreview | null>(() => {
+    // A slip mold's seams on the model: set by hand they follow the settings at once, placed automatically the last check.
+    if (moldTool?.kind === "slip") {
+      if (!moldSlip?.guide || !moldSlip.used) return null;
+      const config = moldTool.slipAuto ? moldSlip.used : { sides: moldTool.slipSides, base: moldTool.slipBase, baseSeam: moldTool.slipBaseSeam, turn: moldTool.slipTurn };
+      const { faces, centre, up, reach } = slipSeamFaces(moldSlip.guide, config, moldSlip.scale);
+      return { partingCorners: [], seams: faces, highPoints: [], up, handle: config.sides > 1 ? { centre, reach: reach * 0.8, oneWay: true } : null };
+    }
     const analysis = moldTool?.kind === "twoPart" || moldTool?.kind === "halves" ? moldTool.analysis : null;
     if (!analysis) return null;
     // Poured standing through the seam, the sprue and the vents run up the seam, not the way the mold opens.
@@ -14854,7 +14863,7 @@ export function LayerlingEditor({
       partingCorners: analysis.partingCorners, highPoints, up, handle: moldFree ? { centre: analysis.centre, reach: analysis.reach } : null,
       openingPick: own && moldTool ? { ids: moldTool.targetIds } : null,
     };
-  }, [moldTool?.analysis, moldTool?.kind, moldFree, moldTool?.openTilt, moldTool?.openTurn, moldTool?.ownOpenings, moldTool?.pieces, moldTool?.pour, moldTool?.analysing, moldTool?.pendingOpenings, moldTool?.targetIds]);
+  }, [moldTool?.analysis, moldTool?.kind, moldFree, moldTool?.openTilt, moldTool?.openTurn, moldTool?.ownOpenings, moldTool?.pieces, moldTool?.pour, moldTool?.analysing, moldTool?.pendingOpenings, moldTool?.targetIds, moldSlip, moldTool?.slipAuto, moldTool?.slipSides, moldTool?.slipBase, moldTool?.slipBaseSeam, moldTool?.slipTurn]);
   /**
    * A click in the view while the openings are set by the user: on an opening's post it is taken away, on the master a new
    * one of the kind chosen in the panel is set there. The point becomes a place across the parting face (from the master's
@@ -14876,10 +14885,21 @@ export function LayerlingEditor({
     const { tilt, turn } = moldOpeningAngles(direction);
     setMoldTool((current) => current && (current.direction !== "free" || current.openTilt !== tilt || current.openTurn !== turn) ? { ...current, direction: "free", openTilt: tilt, openTurn: turn, error: null } : current);
   }, []);
+  /** The knob on a slip mold's first seam: turns the side seams, which are then set by hand. */
+  const dragSlipSeams = useCallback((direction: [number, number, number]) => {
+    setMoldTool((current) => {
+      const slip = current?.figures?.slip;
+      if (!current || current.busy || current.kind !== "slip" || !slip?.guide || !slip.used) return current;
+      const placed = current.slipAuto ? { slipSides: slip.used.sides, slipBase: slip.used.base, slipBaseSeam: slip.used.baseSeam } : {};
+      const turn = slipTurnTowards(direction, placed.slipSides ?? current.slipSides, slip.guide.sticksOut);
+      return current.slipAuto || current.slipTurn !== turn ? { ...current, ...placed, slipAuto: false, slipTurn: turn, error: null } : current;
+    });
+  }, []);
   const moldUndercutView = useMemo(() => {
+    if (moldSlip) return moldSlip.stuckPositions?.length ? { thin: moldSlip.stuckPositions, focus: null, request: 0 } : null;
     const analysis = moldTool?.kind === "twoPart" || moldTool?.kind === "halves" ? moldTool.analysis : null;
     return analysis?.undercutPositions.length ? { thin: analysis.undercutPositions, focus: null, request: 0 } : null;
-  }, [moldTool?.analysis, moldTool?.kind]);
+  }, [moldTool?.analysis, moldTool?.kind, moldSlip]);
 
   // The panel belongs to the bodies it was opened for; another selection or conflicting tool closes it.
   useEffect(() => {
@@ -27495,6 +27515,8 @@ export function LayerlingEditor({
         const { ids: _ids, ...given } = params;
         // A parting height given means that height, unless the search is asked for too.
         if (given.parting !== undefined && given.autoParting === undefined) given.autoParting = false;
+        // A slip mold asked for without its pieces or seams has them placed for the vessel, as the panel does.
+        if (given.kind === "slip" && given.slipAuto === undefined) given.slipAuto = [given.slipSides, given.slipBase, given.slipBaseSeam, given.slipTurn].every((value) => value === undefined);
         // A casting material named without its figures brings its own shrinkage and density, as it does in the panel;
         // and what is poured (the cast, or the silicone or plaster of a mold) its usual mixing ratio.
         const named = typeof given.castMaterial === "string" && Object.hasOwn(MOLD_CAST_MATERIAL_DATA, given.castMaterial) ? MOLD_CAST_MATERIAL_DATA[given.castMaterial as keyof typeof MOLD_CAST_MATERIAL_DATA] : null;
@@ -34298,7 +34320,7 @@ export function LayerlingEditor({
           moldPreview={moldPreview}
           lidPreview={lidTool ? lidPreview?.parts ?? null : adapterTool ? adapterPreview?.parts ?? null : null}
           lidPreviewFocus={lidPreviewFocus}
-          onMoldDirectionDrag={moldFree ? dragMoldDirection : undefined}
+          onMoldDirectionDrag={moldFree ? dragMoldDirection : moldSlip && moldPreview?.handle ? dragSlipSeams : undefined}
           onMoldOpeningPick={moldPreview?.openingPick ? pickMoldOpening : undefined}
           onSetPlacementWorkplane={setViewportPlacementWorkplane}
           onToggleWorkplaneTool={activateWorkplaneTool}

@@ -34,7 +34,7 @@ const SIDEWAYS_DIRECTIONS: readonly MoldDirection[] = ["auto", "x", "y"];
  */
 export function MoldPanel({
   targetName,
-  settings,
+  settings: given,
   workspace,
   busy,
   error,
@@ -44,7 +44,7 @@ export function MoldPanel({
   regenerateOf = null,
   openingKind = "sprue",
   onOpeningKind,
-  onChange,
+  onChange: onSettings,
   onApply,
   onCancel,
 }: {
@@ -69,6 +69,12 @@ export function MoldPanel({
 }) {
   useLanguage();
   const title = t("editor.tool.mold");
+  // With a slip mold's seams placed automatically the controls show the pieces found, and changing one goes on from those by hand.
+  const placed = given.kind === "slip" && given.slipAuto ? figures?.slip?.used ?? null : null;
+  const found: Partial<MoldOptions> = placed ? { slipSides: placed.sides, slipBase: placed.base, slipBaseSeam: placed.baseSeam, slipTurn: placed.turn } : {};
+  const settings = { ...given, ...found };
+  const onChange = (patch: Partial<MoldOptions>) => onSettings(
+    given.slipAuto && ("slipSides" in patch || "slipBase" in patch || "slipBaseSeam" in patch || "slipTurn" in patch || patch.slipAuto === false) ? { ...found, slipAuto: false, ...patch } : patch);
   const kind = settings.kind;
   const slider = (key: Limited, step: number, label = t(`mold.${key}`), unit?: string, plain?: { max: number }) => (
     <EdgeModifierSlider
@@ -144,10 +150,11 @@ export function MoldPanel({
     const text = lenText(value, minDecimals);
     return text.endsWith(unitSuffix) ? text.slice(0, -unitSuffix.length) : text;
   };
+  const degreesText = (value: number) => formatEstimateNumber(value, Number.isInteger(value) ? 0 : 1);
   const setupText = (setup: { sides: number; base: boolean; baseSeam: number; turn: number }) => {
     let text = setup.sides === 1 ? t("mold.slipSetupOne") : t("mold.slipSetup", { sides: setup.sides });
     if (setup.base) text = t("mold.slipSetupBase", { setup: text, mm: lenText(setup.baseSeam) });
-    if (setup.sides > 1 && setup.turn) text = t("mold.slipSetupTurn", { setup: text, degrees: setup.turn });
+    if (setup.sides > 1 && setup.turn) text = t("mold.slipSetupTurn", { setup: text, degrees: degreesText(setup.turn) });
     return text;
   };
   const shownWarnings = (figures?.warnings ?? []).filter((warning) => !listed.includes(warning));
@@ -380,6 +387,13 @@ export function MoldPanel({
         </>) : null}
 
         {kind === "slip" ? (<>
+          <label className="edge-modifier-field offset-copy">
+            <input type="checkbox" checked={settings.slipAuto} disabled={busy} onChange={(event) => onChange({ slipAuto: event.target.checked })} />
+            <span>{t("mold.slipAuto")}</span>
+          </label>
+          {placed ? hint(t("mold.slipAutoIs", { setup: setupText(placed) })) : null}
+          {slip && !slip.ok ? <div className="edge-modifier-error" role="alert">{t("mold.slipStuck")}</div> : null}
+          {slip?.guide ? hint(t("mold.slipGuides")) : null}
           <div className="edge-modifier-field shell-openings">
             <div className="shell-opening-options">
               <button
@@ -414,7 +428,7 @@ export function MoldPanel({
             <span>{t("mold.slipBase")}</span>
           </label>
           {settings.slipBase ? slider("slipBaseSeam", 0.5, t("mold.slipBaseSeam")) : null}
-          {settings.slipSides > 1 ? slider("slipTurn", 5, t("mold.slipTurn"), "°") : null}
+          {settings.slipSides > 1 ? slider("slipTurn", 1, t("mold.slipTurn"), "°") : null}
           {slider("gap", 1, t("mold.slipPlaster"))}
           <label className="edge-modifier-field offset-copy">
             <input type="checkbox" checked={settings.slipSpout} disabled={busy} onChange={(event) => onChange({ slipSpout: event.target.checked })} />
@@ -476,11 +490,12 @@ export function MoldPanel({
                     </li>
                   )) : null}
                   {slip.flags.filter((flag) => flag.kind !== "locks").map((flag) => (
-                    <li key={flag.kind} className="layer-check-row warning">
+                    <li key={flag.kind === "offSeam" ? `${flag.kind}${flag.angle}` : flag.kind} className="layer-check-row warning">
                       <span className="layer-check-row-text"><span className="layer-check-remedy">{flag.kind === "seamInFoot"
                         ? t("mold.slipFlag.seamInFoot", { seam: lenText(flag.seam), foot: lenText(flag.foot) })
                         : flag.kind === "keysThin" ? t("mold.slipFlag.keysThin", { plaster: lenText(flag.plaster), key: lenText(flag.key) })
                         : flag.kind === "narrow" ? t("mold.slipFlag.narrow", { degrees: formatEstimateNumber(flag.degrees, 0) })
+                        : flag.kind === "offSeam" ? t("mold.slipFlag.offSeam", { angle: degreesText(flag.angle), turn: degreesText(flag.turn) })
                         : flag.kind === "clipsThick" ? t("mold.slipFlag.clipsThick", { mm: lenText(flag.mm) })
                         : t("mold.slipFlag.noHollow")}</span></span>
                     </li>
