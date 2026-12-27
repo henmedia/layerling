@@ -746,7 +746,10 @@ function scaledWithKeptProportions(
   if (!keepsProportionsOnAxis(shape, axis) || "x" in patch || "z" in patch || "elevation" in patch) return patch;
   // A free-scale brick already scales all three axes proportionally from the typed axis inside brickSizedPatch;
   // synthesizing equal-ratio targets on the other axes lets width win ties when brickPlay offsets the ratios.
-  if (shape.kind === "brick" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length && brickResizesFreely(shape)) return patch;
+  // When lying on its side and typed in height, keep its lowest point on the plate as turnedLengthKeepingBottom did.
+  if (shape.kind === "brick" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length && brickResizesFreely(shape)) {
+    return axis === "height" ? turnedLengthKeepingBottom(shape, patch, anchor?.shapeId === shape.id && anchor.pressedY === "bottom" ? "top" : "base") : patch;
+  }
   const draft = { ...shape, ...patch } as WorkplaneShape;
   // A SKADIS cup or bin's depth carries fixed hooks behind the holder (skadisHookDepth), and an openGrid board's depth
   // encodes its fixed Full (6.8 mm) or Lite (4.0 mm) thickness: scale only the holder depth and never flip openGrid (GP35-66).
