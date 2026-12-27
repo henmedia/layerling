@@ -440,11 +440,11 @@ Přímé a oblé rýhování mají přesnou geometrii pro úpravy hran. Křížo
 
 ## Otočné knoflíky
 
-{{ui:shape.turningKnob}} v sekci {{ui:library.section.connections}} vytváří úchopy pro utahování a otáčení bez tištěného závitu – pro koupený šroub, matici, závitovou vložku nebo hřídel. Pod {{ui:prop.turningKnobGrip}} zvolíš {{ui:turningKnob.grip.star}} (3 až 12 cípů pro pevné utažení), {{ui:turningKnob.grip.wing}} (dvě ramena pro rychlé dotažení rukou), {{ui:turningKnob.grip.pointer}} (jedno rameno jako ukazatel) nebo {{ui:turningKnob.grip.fluted}} (kulatý drážkovaný úchop pro jemné nastavení).
+{{ui:shape.turningKnob}} v sekci {{ui:library.section.connections}} vytváří úchopy pro utahování a otáčení bez tištěného závitu – pro koupený šroub, matici, závitovou vložku nebo hřídel. Pod {{ui:prop.turningKnobGrip}} zvolíte {{ui:turningKnob.grip.star}} (3 až 12 cípů pro pevné utažení), {{ui:turningKnob.grip.wing}} (dvě ramena pro rychlé dotažení rukou), {{ui:turningKnob.grip.pointer}} (jedno rameno jako ukazatel) nebo {{ui:turningKnob.grip.fluted}} (kulatý drážkovaný úchop pro jemné nastavení).
 
 ![Čtyři tvary úchopu vedle sebe: hvězdicový, křídlový, ukazatel a drážkovaný.](shot:turning-knob)
 
-Knoflík stojí úchopem na tiskové podložce a kulatý nákružek je nahoře směrem k obrobku, takže se tiskne bez podpěr. Pod {{ui:prop.turningKnobCenter}} vybereš střed: {{ui:turningKnob.center.hex}} (šestihranná kapsa M3–M20 nebo vlastní + průchozí otvor; při straně {{ui:turningKnob.pocketSide.grip}} se kapsa otevírá na podložce a její strop je při tisku krátký můstek), {{ui:turningKnob.center.insert}} (otvor na straně nákružku o 1 mm hlubší než vložka), {{ui:turningKnob.center.shaft}} (kulatý, D, dvojitý D nebo drážkovaný hřídel), {{ui:turningKnob.center.round}} nebo {{ui:turningKnob.center.none}}. Pro knoflík s tištěným závitem použij tvar {{ui:shape.thread}}.
+Knoflík stojí úchopem na tiskové podložce a kulatý nákružek je nahoře směrem k obrobku, takže se tiskne bez podpěr. Pod {{ui:prop.turningKnobCenter}} vyberete střed: {{ui:turningKnob.center.hex}} (šestihranná kapsa M3–M20 nebo vlastní + průchozí otvor; při straně {{ui:turningKnob.pocketSide.grip}} se kapsa otevírá na podložce a její strop je při tisku krátký můstek), {{ui:turningKnob.center.insert}} (otvor na straně nákružku o 1 mm hlubší než vložka), {{ui:turningKnob.center.shaft}} (kulatý, D, dvojitý D nebo drážkovaný hřídel), {{ui:turningKnob.center.round}} nebo {{ui:turningKnob.center.none}}. Pro knoflík s tištěným závitem použijte tvar {{ui:shape.thread}}.
 
 ## Rybinový spoj
 

@@ -441,7 +441,7 @@ Düz ve yuvarlak tırtıllar tam geometrik gövdelerdir, bu yüzden kenarları p
 
 ## Çevirme düğmeleri
 
-{{ui:library.section.connections}} altındaki {{ui:shape.turningKnob}}, basılı diş olmadan hazır cıvata, somun, ısıl dişli ek veya mil için sıkma ve çevirme tutamakları oluşturur. {{ui:prop.turningKnobGrip}} altında {{ui:turningKnob.grip.star}} (güçlü sıkma için 3–12 kanat), {{ui:turningKnob.grip.wing}} (elle hızlı sıkma için iki kol), {{ui:turningKnob.grip.pointer}} (tek gösterge kolu) veya {{ui:turningKnob.grip.fluted}} (ince ayar için yuvarlak oluklu tutamak) seçebilirsin.
+{{ui:library.section.connections}} altındaki {{ui:shape.turningKnob}}, basılı diş olmadan hazır cıvata, somun, ısıl dişli ek veya mil için sıkma ve çevirme tutamakları oluşturur. {{ui:prop.turningKnobGrip}} altında {{ui:turningKnob.grip.star}} (güçlü sıkma için 3–12 kanat), {{ui:turningKnob.grip.wing}} (elle hızlı sıkma için iki kol), {{ui:turningKnob.grip.pointer}} (tek gösterge kolu) veya {{ui:turningKnob.grip.fluted}} (ince ayar için yuvarlak oluklu tutamak) seçebilirsiniz.
 
 ![Dört tutamak yan yana: yıldız, kelebek, gösterge ve oluklu.](shot:turning-knob)
 
