@@ -78,15 +78,15 @@ export function arrayOverallSize(footprints: readonly (ArrayFootprint | null)[],
   for (let at = 0; at < footprints.length; at += 1) {
     const footprint = footprints[at];
     if (!footprint) continue;
-    if (footprint.minY < minY) minY = footprint.minY;
-    if (footprint.maxY > maxY) maxY = footprint.maxY;
+    minY = Math.min(minY, footprint.minY);
+    maxY = Math.max(maxY, footprint.maxY);
     const outline = footprint.outline;
     for (let i = 0; i < outline.length; i += 1) {
       const point = outline[i]!;
-      if (point.x < minX) minX = point.x;
-      if (point.x > maxX) maxX = point.x;
-      if (point.z < minZ) minZ = point.z;
-      if (point.z > maxZ) maxZ = point.z;
+      minX = Math.min(minX, point.x);
+      maxX = Math.max(maxX, point.x);
+      minZ = Math.min(minZ, point.z);
+      maxZ = Math.max(maxZ, point.z);
     }
   }
 
@@ -96,8 +96,8 @@ export function arrayOverallSize(footprints: readonly (ArrayFootprint | null)[],
     if (!footprint) continue;
     const y0 = footprint.minY + dy;
     const y1 = footprint.maxY + dy;
-    if (y0 < minY) minY = y0;
-    if (y1 > maxY) maxY = y1;
+    minY = Math.min(minY, y0);
+    maxY = Math.max(maxY, y1);
     const outline = footprint.outline;
     if (degrees) {
       if (footprint.unrotated && outline.length > 0) {
@@ -116,10 +116,10 @@ export function arrayOverallSize(footprints: readonly (ArrayFootprint | null)[],
         const turned = rotateAroundVertical(mid, center, degrees);
         const shiftX = turned.x - mid.x + dx;
         const shiftZ = turned.z - mid.z + dz;
-        if (fMinX + shiftX < minX) minX = fMinX + shiftX;
-        if (fMaxX + shiftX > maxX) maxX = fMaxX + shiftX;
-        if (fMinZ + shiftZ < minZ) minZ = fMinZ + shiftZ;
-        if (fMaxZ + shiftZ > maxZ) maxZ = fMaxZ + shiftZ;
+        minX = Math.min(minX, fMinX + shiftX);
+        maxX = Math.max(maxX, fMaxX + shiftX);
+        minZ = Math.min(minZ, fMinZ + shiftZ);
+        maxZ = Math.max(maxZ, fMaxZ + shiftZ);
         continue;
       }
       // Hoist sin/cos once per placement (exact match to rotateAroundVertical).
@@ -132,10 +132,10 @@ export function arrayOverallSize(footprints: readonly (ArrayFootprint | null)[],
         const relY = -point.z - cy;
         const x = cx + (relX * cos - relY * sin) + dx;
         const z = -(cy + (relX * sin + relY * cos)) + dz;
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-        if (z < minZ) minZ = z;
-        if (z > maxZ) maxZ = z;
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+        minZ = Math.min(minZ, z);
+        maxZ = Math.max(maxZ, z);
       }
       continue;
     }
@@ -143,10 +143,10 @@ export function arrayOverallSize(footprints: readonly (ArrayFootprint | null)[],
       const point = outline[i]!;
       const x = point.x + dx;
       const z = point.z + dz;
-      if (x < minX) minX = x;
-      if (x > maxX) maxX = x;
-      if (z < minZ) minZ = z;
-      if (z > maxZ) maxZ = z;
+      minX = Math.min(minX, x);
+      maxX = Math.max(maxX, x);
+      minZ = Math.min(minZ, z);
+      maxZ = Math.max(maxZ, z);
     }
   }
   const size = { x: maxX - minX, y: maxZ - minZ, z: maxY - minY };

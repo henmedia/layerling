@@ -35,7 +35,6 @@ import { displayShapeName } from "@/lib/shapeCatalog";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
 import { unselectedShapePivots } from "@/lib/rotationPivot";
 import { framingMeshForShape, visitFramingShapeVertices } from "@/lib/editorMeshCore";
-import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { madeToKeep, manifoldFaults, manifoldRevision, measuredForView } from "@/lib/manifoldHandle";
@@ -3344,10 +3343,6 @@ export function measuredShapeExtent(shape: WorkplaneShape, xAxis: THREE.Vector3,
   // Leaning, twisted or sloped, and as a slice, a sector or a star, a body does not reach its box even standing straight.
   const fillsBox = !shapeHasExtrudeDeform(shape) && !shapeHasAlongDeform(shape) && !deformsAboutOrigin(shape);
   if (fillsBox && standsAlongAxes(shape, [xAxis, yAxis, zAxis])) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
-  // A plain undeformed box's mesh is its exact 8 box corners at every angle.
-  if (fillsBox && shape.kind === "box" && !(shape.radius && shape.radius > 0) && !shapeBoxFrame(shape) && !shapeHasTaper(shape)) {
-    return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
-  }
   // A text's mesh changes when its font arrives, contracted Braille when its tables do, others when the kernel does, with no new shape.
   const key = `${xAxis.x}:${xAxis.y}:${xAxis.z}:${yAxis.x}:${yAxis.y}:${yAxis.z}:${zAxis.x}:${zAxis.y}:${zAxis.z}:${manifoldRevision()}:${fontChangeCount()}:${isLiblouisLoaded()}:${toKeep || manifoldFaults() === 0}`;
   const center = shapeCenter(shape);
@@ -3370,35 +3365,36 @@ export function measuredShapeExtent(shape: WorkplaneShape, xAxis: THREE.Vector3,
     const b00 = b[0], b01 = b[4], b02 = b[8];
     const b10 = b[1], b11 = b[5], b12 = b[9];
     const b20 = b[2], b21 = b[6], b22 = b[10];
+    // Math.min and Math.max keep a NaN, which sends the body to its box below; a comparison would skip it.
     const visitPoint = (x: number, y: number, z: number) => {
       const dx = x - cx;
       const dy = y - cy;
       const dz = z - cz;
       if (sameAxis) {
         const along = dx * xx + dy * xy + dz * xz;
-        if (along < minX) minX = along;
-        if (along > maxX) maxX = along;
+        minX = Math.min(minX, along);
+        maxX = Math.max(maxX, along);
       } else {
         const px = dx * xx + dy * xy + dz * xz;
         const py = dx * yx + dy * yy + dz * yz;
         const pz = dx * zx + dy * zy + dz * zz;
-        if (px < minX) minX = px;
-        if (px > maxX) maxX = px;
-        if (py < minY) minY = py;
-        if (py > maxY) maxY = py;
-        if (pz < minZ) minZ = pz;
-        if (pz > maxZ) maxZ = pz;
+        minX = Math.min(minX, px);
+        maxX = Math.max(maxX, px);
+        minY = Math.min(minY, py);
+        maxY = Math.max(maxY, py);
+        minZ = Math.min(minZ, pz);
+        maxZ = Math.max(maxZ, pz);
       }
       if (fillsBox) {
         const ox = b00 * dx + b01 * dy + b02 * dz;
         const oy = b10 * dx + b11 * dy + b12 * dz;
         const oz = b20 * dx + b21 * dy + b22 * dz;
-        if (ox < ownMinX) ownMinX = ox;
-        if (ox > ownMaxX) ownMaxX = ox;
-        if (oy < ownMinY) ownMinY = oy;
-        if (oy > ownMaxY) ownMaxY = oy;
-        if (oz < ownMinZ) ownMinZ = oz;
-        if (oz > ownMaxZ) ownMaxZ = oz;
+        ownMinX = Math.min(ownMinX, ox);
+        ownMaxX = Math.max(ownMaxX, ox);
+        ownMinY = Math.min(ownMinY, oy);
+        ownMaxY = Math.max(ownMaxY, oy);
+        ownMinZ = Math.min(ownMinZ, oz);
+        ownMaxZ = Math.max(ownMaxZ, oz);
       }
     };
     let visited = false;

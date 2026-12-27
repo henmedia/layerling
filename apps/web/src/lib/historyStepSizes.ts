@@ -42,14 +42,14 @@ function checkPictureSetting(
 function textsKeptOnce(shapes: readonly WorkplaneShape[], found: (key: string, bytes: number) => void) {
   for (let i = 0; i < shapes.length; i += 1) {
     const shape = shapes[i];
-    if (shape.surfaceTexture !== undefined) checkPictureSetting(shape.surfaceTexture as { imageOwn?: unknown; patternImage?: unknown }, found);
+    if (shape.surfaceTexture) checkPictureSetting(shape.surfaceTexture as { imageOwn?: unknown; patternImage?: unknown }, found);
     const layers = shape.surfaceTextureLayers;
-    if (layers !== undefined) {
+    if (layers) {
       for (let j = 0; j < layers.length; j += 1) {
         checkPictureSetting(layers[j] as { imageOwn?: unknown; patternImage?: unknown }, found);
       }
     }
-    if (shape.vase !== undefined) checkPictureSetting(shape.vase as { imageOwn?: unknown; patternImage?: unknown }, found);
+    if (shape.vase) checkPictureSetting(shape.vase as { imageOwn?: unknown; patternImage?: unknown }, found);
     if (shape.paint?.length) {
       for (const { strokes, chars } of paintFileParts(shape.paint).files) found(`paint:${objectResourceSignature(strokes).fingerprint}`, chars * 2);
     }
@@ -126,7 +126,7 @@ function rememberedResources(history: EdgeTreatmentHistoryEntry[], key: string):
   // A texture's step has its settings beside the body, and one's own picture in them.
   for (let i = 0; i < history.length; i += 1) {
     const surfaceTexture = history[i].feature?.surfaceTexture;
-    if (surfaceTexture !== undefined) {
+    if (surfaceTexture) {
       checkPictureSetting(surfaceTexture as { imageOwn?: unknown; patternImage?: unknown }, (part, bytes) => {
         result.sceneBytes -= bytes;
         result.resources.set(part, bytes);

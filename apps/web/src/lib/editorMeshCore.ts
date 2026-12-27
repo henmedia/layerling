@@ -292,6 +292,8 @@ export function shapePlacementOf(shape: WorkplaneShape) {
   const m10 = m[1], m11 = m[5], m12 = m[9], e13 = m[13];
   const m20 = m[2], m21 = m[6], m22 = m[10], e14 = m[14];
   const inv = inverse.elements;
+  // invert() leaves the last element a rounding away from 1, and applyMatrix4 divides by it.
+  const iw = 1 / inv[15];
   const i00 = inv[0], i01 = inv[4], i02 = inv[8], ie12 = inv[12];
   const i10 = inv[1], i11 = inv[5], i12 = inv[9], ie13 = inv[13];
   const i20 = inv[2], i21 = inv[6], i22 = inv[10], ie14 = inv[14];
@@ -317,9 +319,9 @@ export function shapePlacementOf(shape: WorkplaneShape) {
     const dy = y - elev - centerY;
     const dz = z - tz;
     return [
-      (i00 * dx + i01 * dy + i02 * dz + ie12) * mirrorX,
-      (i10 * dx + i11 * dy + i12 * dz + ie13) * mirrorY + centerY,
-      (i20 * dx + i21 * dy + i22 * dz + ie14) * mirrorZ,
+      ((i00 * dx + i01 * dy + i02 * dz + ie12) * iw) * mirrorX,
+      ((i10 * dx + i11 * dy + i12 * dz + ie13) * iw) * mirrorY + centerY,
+      ((i20 * dx + i21 * dy + i22 * dz + ie14) * iw) * mirrorZ,
     ];
   };
   return { place, unplace };
@@ -488,16 +490,18 @@ function bufferGeometryToMeshData(name: string, geometry: THREE.BufferGeometry):
     const idx = index.array;
     for (let i = 0; i < idx.length; i += 1) {
       const y = position.getY(idx[i]);
-      if (y < minY) minY = y;
+      minY = Math.min(minY, y);
     }
   } else {
     for (let i = 0; i < position.count; i += 1) {
       const y = position.getY(i);
-      if (y < minY) minY = y;
+      minY = Math.min(minY, y);
     }
   }
   // A screw boss grouped as a hole stands where it is drawn in its box (see createScrewBossGeometry).
   const shiftY = !keepsHeight && Number.isFinite(minY) && Math.abs(minY) > 0.000001 ? -minY : 0;
+  // A mesh that is set down loses its negative zeros, as geometry.translate drops them; -0 + -0 keeps them otherwise.
+  const zero = shiftY === 0 ? -0 : 0;
   const count = index ? index.count : position.count;
   const vertices: Vec3[] = new Array(count);
   if (index) {
@@ -506,18 +510,18 @@ function bufferGeometryToMeshData(name: string, geometry: THREE.BufferGeometry):
       const v = idx[i];
       const y = position.getY(v);
       vertices[i] = [
-        position.getX(v),
+        position.getX(v) + zero,
         shiftY === 0 ? y : isFloat32 ? Math.fround(y + shiftY) : y + shiftY,
-        position.getZ(v),
+        position.getZ(v) + zero,
       ];
     }
   } else {
     for (let i = 0; i < count; i += 1) {
       const y = position.getY(i);
       vertices[i] = [
-        position.getX(i),
+        position.getX(i) + zero,
         shiftY === 0 ? y : isFloat32 ? Math.fround(y + shiftY) : y + shiftY,
-        position.getZ(i),
+        position.getZ(i) + zero,
       ];
     }
   }
@@ -1515,7 +1519,7 @@ export function visitFramingShapeVertices(shape: WorkplaneShape, visit: (x: numb
       let minY = Number.POSITIVE_INFINITY;
       for (let i = 0; i < loop.length; i += 1) {
         const y = Math.fround(loop[i].y);
-        if (y < minY) minY = y;
+        minY = Math.min(minY, y);
       }
       const shiftY = Number.isFinite(minY) && Math.abs(minY) > 0.000001 ? -minY : 0;
       const zFront = Math.fround(halfD);
@@ -1539,7 +1543,7 @@ export function visitFramingShapeVertices(shape: WorkplaneShape, visit: (x: numb
       let minY = Number.POSITIVE_INFINITY;
       for (let i = 0; i < outer.length; i += 1) {
         const y = Math.fround(outer[i].y);
-        if (y < minY) minY = y;
+        minY = Math.min(minY, y);
       }
       const shiftY = !shape.hole && Number.isFinite(minY) && Math.abs(minY) > 0.000001 ? -minY : 0;
       const zFront = Math.fround(halfD);
@@ -1604,7 +1608,7 @@ export function visitFramingShapeVertices(shape: WorkplaneShape, visit: (x: numb
         if (seen[v]) continue;
         seen[v] = 1;
         const y = position.getY(v);
-        if (y < minY) minY = y;
+        minY = Math.min(minY, y);
       }
       const shiftY = !keepsHeight && Number.isFinite(minY) && Math.abs(minY) > 0.000001 ? -minY : 0;
       for (let v = 0; v < position.count; v += 1) {
@@ -1620,7 +1624,7 @@ export function visitFramingShapeVertices(shape: WorkplaneShape, visit: (x: numb
       let minY = Number.POSITIVE_INFINITY;
       for (let i = 0; i < position.count; i += 1) {
         const y = position.getY(i);
-        if (y < minY) minY = y;
+        minY = Math.min(minY, y);
       }
       const shiftY = !keepsHeight && Number.isFinite(minY) && Math.abs(minY) > 0.000001 ? -minY : 0;
       for (let i = 0; i < position.count; i += 1) {
