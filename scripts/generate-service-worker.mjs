@@ -397,6 +397,7 @@ async function engineFile(event, path) {
   }
   const script = path === "/manifold.wasm" ? await engineScriptOf(clientId) : null;
   if (!script) return networkFirst(request, path, 0);
+  let unverified = null;
   const others = (await caches.keys()).filter((name) => name.startsWith("layerling-") && name !== META_CACHE && name !== FONT_CACHE && name !== GUIDE_CACHE && name !== CACHE);
   for (const name of [CACHE, ...others]) {
     const beside = await caches.match("/manifold.js", { cacheName: name });
@@ -405,16 +406,19 @@ async function engineFile(event, path) {
     const stored = await caches.match(path, { cacheName: name });
     if (!stored) continue;
     // Stored as a server in between had changed it, or while a new version was being put on the server, when the two need
-    // not belong together: the server is asked first, offline it is all there is.
-    if (name === CACHE && !(ofThisVersion && (await isOwnFile(path, stored)))) return networkFirst(request, path, 0);
+    // not belong together: keep looking in older versions, then ask the server, and fall back to this copy only offline.
+    if (name === CACHE && !(ofThisVersion && (await isOwnFile(path, stored)))) {
+      unverified = stored;
+      continue;
+    }
     return stored;
   }
   // No kept version has it: the server's, as long as that is still the one beside this script.
   const ask = () => fetch("/manifold.js", { cache: "no-cache" }).catch(() => null);
   const now = await ask();
-  if (!now || !now.ok) return fetch(request);
+  if (!now || !now.ok) return unverified ? networkFirst(request, path, 0) : fetch(request);
   const hash = await hashOf(now);
-  if (hash === script) return fetch(request);
+  if (hash === script) return unverified ? networkFirst(request, path, 0) : fetch(request);
   // A proxy or a virus scanner that writes something new into the script every time: then its hash says nothing.
   const again = await ask();
   return again && again.ok && (await hashOf(again)) !== hash ? fetch(request) : Response.error();
