@@ -291,6 +291,21 @@
   },
   {
     "title": {
+      "en": "Text: letters wider or narrower",
+      "de": "Text: Buchstaben breiter oder schmaler",
+      "da": "Tekst: bredere eller smallere bogstaver"
+    },
+    "body": {
+      "en": "Fill of a text now also offers Wider and Narrower. Wider makes a base under a name, Narrower gives letters the clearance they need as an inlay.\n\nSilhouette (No Holes) stands right below, you no longer have to open More.",
+      "de": "Bei der Füllung eines Texts gibt es jetzt auch Breiter und Schmaler. Mit Breiter machst du eine Grundplatte unter einem Namen, mit Schmaler bekommen Buchstaben das Spiel, das sie als Einlage brauchen.\n\nSilhouette (ohne Löcher) steht direkt darunter, du musst nicht mehr „Mehr“ aufklappen.",
+      "da": "En teksts fyldning har nu også Bredere og Smallere. Bredere laver en bund under et navn, Smallere giver bogstaver det spillerum, de skal have som indlæg.\n\nSilhuetten uden huller står lige nedenunder, så du ikke længere skal åbne Mere."
+    },
+    "guide": {
+      "section": "textFill"
+    }
+  },
+  {
+    "title": {
       "en": "Smoother with many bodies, faster server lists",
       "de": "Flüssiger mit vielen Körpern, schnellere Serverlisten",
       "da": "Mere flydende med mange legemer, hurtigere serverlister"

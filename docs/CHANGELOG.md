@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Text: Wider and Narrower in the Fill list (Discussion #3097, Romeo26222):** **Fill** of a text now lists **Wider** and **Narrower** next to the outlines, as a sketch body does. Narrower makes the letters thinner all round and starts with 0.2 mm, a usual clearance for an inlay. Line width, corners and **Silhouette (No Holes)** stand right below the list, no longer under **More**. A text made smaller with **Offset** now reads as Narrower instead of Filled.
+
 - **Building bricks: a little figure (Discussion #3085, djr0728; PR #3101 by @marcus040473):** **Figure** under Building bricks is a small person of a design of its own, in one piece and without moving parts. It stands on two studs, and only its height is set, from 7 plates (a child) to 15 plates. It is shaped to print standing without supports.
 
 - **Building bricks: a free size (Discussion #3095, dlguess; PR #3103 by @marcus040473):** A brick pulled larger gets more studs, so that it fits other bricks. With **Size** set to **Free (the studs grow with it)** it keeps its studs and grows as a whole, for a giant brick as a pencil holder for one. Drag it, type a size or set the distance from stud to stud (4 to 160 mm). It then fits only bricks of the same size. In the AI bridge: `brickScale: "free"` and `brickPitch`.
