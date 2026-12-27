@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.216.0
+
 ### New tools, shapes and bricks
 
 - **Building bricks: a figure with a turning head and swinging arms (Discussion #3085, dlguess; PR #3109 by @marcus040473):** **Movable figure** is the little figure in four parts that lie side by side as they print: body, head and two arms. After printing they click onto split pegs; the head then turns, and the arms swing all the way round. Its height is set from 7 to 15 plates, and **Fit (mm)** makes the joints looser or tighter. The measures of the joints are calculated, it has not been printed yet. In the AI bridge: `brickType: "movingFigure"`.
