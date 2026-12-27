@@ -5,7 +5,8 @@ import { shapeMeshFootprint } from "@/components/SketchWorkspace";
 import { cadModifierEnclosureForShape, cadModifierProfileForShape } from "@/lib/cadProfileExtrusion";
 import { createEggGeometry } from "@/lib/eggGeometry";
 import { eggInset, eggRoundRadius } from "@/lib/eggCrack";
-import { EGG_PARTS, EGG_SPACING, eggFootprint, eggPartsPatch, eggPlainWall, eggPlan, type EggFields, type EggParts } from "@/lib/eggPlan";
+import { mcpShapeSummary } from "@/lib/editorMcpSummary";
+import { EGG_PARTS, EGG_SPACING, eggFootprint, eggPartsPatch, eggPlainWall, eggPlan, eggSides, type EggFields, type EggParts } from "@/lib/eggPlan";
 import { guideHref, guideSectionForShape } from "@/lib/guideLinks";
 import { setLanguage } from "@/lib/i18n";
 import { mcpPulleySizePatch } from "@/lib/mcpShapeSettings";
@@ -181,6 +182,59 @@ function meshFacts(fields: EggFields) {
   }
   return { volume, open: [...edges.values()].filter((count) => count !== 0).length };
 }
+
+describe("the egg's sides", () => {
+  const drawn = (fields: EggFields) => createEggGeometry(fields).getAttribute("position").count / 3;
+
+  it("follow the size without a count of their own, as before there was one", () => {
+    expect([[45, 60], [60, 80], [100, 130], [200, 260], [5, 7]].map(([eggWidth, eggHeight]) => eggSides({ eggWidth, eggHeight }))).toEqual([76, 88, 112, 160, 64]);
+    expect(drawn(egg())).toBe(drawn(egg({ sides: 76 })));
+  });
+
+  it("are a multiple of 4 from 32 to 512, however they are set", () => {
+    expect([1, 33, 90, 9999, Number.NaN].map((sides) => egg({ sides }).sides)).toEqual([32, 32, 92, 512, undefined]);
+    expect(makeShapeFromAsset(shapeDefaultsAsset("egg")!, { x: 0, z: 0, elevation: 0 }, { sides: 201 }).sides).toBe(200);
+  });
+
+  it.each(EGG_PARTS)("%s: closed and as wide as asked from few to many", { timeout: 60000 }, (parts) => {
+    for (const fields of [{ sides: 32 }, { sides: 36, eggWidth: 150, eggHeight: 200, eggHole: 4, eggBase: 0.4 }, { sides: 260 }]) {
+      const shape = halves(parts, fields);
+      expect(meshFacts(shape).open, `${parts} ${fields.sides}`).toBe(0);
+      const size = createEggGeometry(shape).boundingBox!.getSize(new THREE.Vector3());
+      // A crack through the widest point leaves a few hundredths of it out, as it always did.
+      expect(size.x).toBeCloseTo(shape.width!, parts === "crack" || parts === "broken" ? 1 : 3);
+      expect(size.z).toBeCloseTo(shape.depth!, parts === "crack" || parts === "broken" ? 1 : 3);
+    }
+  });
+
+  it("never eat up the gap between halves that go into each other", () => {
+    for (const parts of ["screw", "slip", "click"] as EggParts[]) {
+      expect(eggSides({ eggParts: parts, eggWidth: 200, eggHeight: 260, sides: 32 })).toBe(160);
+      expect(eggSides({ eggParts: parts, eggWidth: 200, eggHeight: 260, sides: 400 })).toBe(400);
+    }
+    expect(eggSides({ eggParts: "broken", eggWidth: 200, eggHeight: 260, sides: 32 })).toBe(32);
+  });
+
+  it("change the mesh only, the exact body is round either way", () => {
+    for (const parts of EGG_PARTS) {
+      const [plain, fine] = [halves(parts), halves(parts, { sides: 400 })];
+      expect(cadModifierEnclosureForShape(fine)).toEqual(cadModifierEnclosureForShape(plain));
+      expect(cadModifierProfileForShape(fine)).toEqual(cadModifierProfileForShape(plain));
+    }
+  });
+
+  it("are kept with Save as default, and are told and taken over the AI bridge", () => {
+    const saved = shapeDefaultsFromShape(egg({ sides: 256 }));
+    expect(saved).toMatchObject({ sides: 256 });
+    expect(shapeDefaultsFromShape(egg())?.sides).toBeUndefined();
+    expect(settingKinds.sides).toContain("egg");
+    expect(settingKinds.sidesFollowSize).toContain("egg");
+    const told = (shape: WorkplaneShape) => mcpShapeSummary(shape).settings;
+    expect(told(egg())).toMatchObject({ sides: 76, sidesFollowSize: true });
+    expect(told(egg({ sides: 256 }))).toMatchObject({ sides: 256 });
+    expect(told(egg({ sides: 256 }))?.sidesFollowSize).toBeUndefined();
+  });
+});
 
 describe("the egg's crack", () => {
   const everywhere = [3, 4, 9, 24].flatMap((eggTeeth) => [0.02, 0.18, 0.6].flatMap((eggToothHeight) => [0.1, 0.42, 0.52, 0.9].flatMap((eggCrackAt) =>

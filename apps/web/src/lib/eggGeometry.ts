@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { eggCrackCorners, eggCrackOn, eggCrackSlope, eggInset, eggRoundRadius, eggRoundTop, type EggRound } from "@/lib/eggCrack";
 import {
-  EGG_CONE_SLOPE, EGG_RUNOUT, EGG_TIP_INSET, eggArcPoint, eggHasHalves, eggLowerOutline, eggPlan, eggRound, eggScrewSections, eggSegments, eggThreadProfile, eggUpperOutline, eggWholeOutline,
+  EGG_CONE_SLOPE, EGG_RUNOUT, EGG_TIP_INSET, eggArcPoint, eggHasHalves, eggLowerOutline, eggPlan, eggRound, eggScrewSections, eggSides, eggThreadProfile, eggUpperOutline, eggWholeOutline,
   type EggFields, type EggOutline, type EggPlan,
 } from "@/lib/eggPlan";
 import { capRing, ring, threadWall, wall, type Builder } from "@/lib/threadGeometry";
@@ -231,7 +231,7 @@ function crackedEgg(builder: Builder, plan: EggPlan, segments: number) {
 /** The egg in its frame: y up, the bottom at y = 0, the middle of the frame on the axis. */
 export function createEggGeometry(fields: EggFields): THREE.BufferGeometry {
   const plan = eggPlan(fields);
-  const segments = eggSegments(plan.radius);
+  const segments = eggSides(fields);
   const angles = Array.from({ length: segments + 1 }, (_, index) => (index === segments ? 0 : (index / segments) * Math.PI * 2));
   const builder: Builder = { positions: [], indices: [] };
   let lowerEnd = 0;

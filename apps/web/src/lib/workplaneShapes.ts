@@ -8,7 +8,7 @@ import { repairClampedMeshBase } from "@/lib/importedMeshBase";
 import { fieldFormulasEqual } from "@/lib/fieldFormulas";
 import { threadFootprintPatch } from "@/lib/threadGeometry";
 import { bearingFootprint } from "@/lib/bearingGeometry";
-import { eggFootprint, eggHasHalves, eggSize, isParametricEgg } from "@/lib/eggPlan";
+import { eggFootprint, eggHasHalves, eggSize, isParametricEgg, normalizeEggSides } from "@/lib/eggPlan";
 import { pulleyFootprint } from "@/lib/pulleyGeometry";
 import { turningKnobFieldsOf, turningKnobPlan } from "@/lib/turningKnob";
 import { GRIDFINITY_LABEL_WEDGE_PULL_KEYS, GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityOverhang, normalizeGridfinityLabelWedgeAngle, normalizeGridfinityLabelWedgePull, gridfinityCompartmentLabelsEqual, gridfinityCompartmentSplitsEqual, gridfinityDividerPositionsEqual, gridfinityFootprintPatch, gridfinityOpeningsEqual, gridfinityOutlinesEqual, gridfinityPuzzleFit, gridfinityStripsEqual, normalizeGridfinityPadding, normalizeGridfinityPuzzleSides, normalizeGridfinityStrip, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
@@ -880,6 +880,8 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   } else if (next.polygonRoof !== undefined) {
     next.polygonRoof = undefined;
   }
+  // An egg's sides are a multiple of 4, whoever sets them.
+  if (shape.kind === "egg" && shape.sides !== undefined) next.sides = normalizeEggSides(shape.sides);
   if (next.archPartPotUpright !== undefined) {
     next.archPartPotUpright = shape.kind === "archPart" && next.archPartPotUpright === true ? true : undefined;
   }

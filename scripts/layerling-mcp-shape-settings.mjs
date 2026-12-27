@@ -11,7 +11,7 @@
 export const bodySettingKeys = ["taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth", "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ", "slopeEnd", "slopeSide", "slopeCurve", "slopeFrom", "sideDrop", "sideCurve", "narrowEnd", "narrowSide", "narrowCurve", "narrowStart", "narrowBoth"];
 
 export const settingKinds = {
-  sides: ["cylinder", "slot", "ellipse", "polygon", "roof", "cone", "pyramid", "trapezohedron", "roundRoof", "curvedCone", "head", "torus", "tube", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "sector", "hinge"],
+  sides: ["cylinder", "slot", "ellipse", "polygon", "roof", "cone", "pyramid", "trapezohedron", "roundRoof", "curvedCone", "head", "egg", "torus", "tube", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "sector", "hinge"],
   steps: ["sphere", "halfSphere", "paraboloid", "torus"],
   washer: ["tube"],
   bevel: ["tube", "text"],

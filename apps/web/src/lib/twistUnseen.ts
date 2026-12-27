@@ -1,4 +1,4 @@
-import { eggIsTurned, eggSegments } from "@/lib/eggPlan";
+import { eggIsTurned, eggSides } from "@/lib/eggPlan";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { tubeProfilesOf } from "@/lib/tubeProfile";
 import { roundSideCount } from "@/lib/roundSideCount";
@@ -31,7 +31,7 @@ function cornersAround(shape: WorkplaneShape, width: number, depth: number) {
     case "slot":
       return Math.max(4, Math.round(roundSideCount(shape.sides, width, depth) / 2)) * 2;
     case "egg":
-      return eggIsTurned(shape) ? eggSegments(width / 2) : 0;
+      return eggIsTurned(shape) ? eggSides(shape) : 0;
     case "polygon":
       return shape.sides ?? 6;
     case "sector":

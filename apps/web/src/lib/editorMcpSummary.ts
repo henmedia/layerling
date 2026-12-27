@@ -8,6 +8,7 @@ import { CUSTOM_THREAD_INSERT } from "@/lib/threadInsert";
 import { corrugatedLayout } from "@/lib/corrugatedSheet";
 import { normalizeProfileBarClearance, normalizeProfileBarType, PROFILE_BAR_SLOT_TYPES, profileBarLayout } from "@/lib/profileBar";
 import { roundSideCount } from "@/lib/roundSideCount";
+import { eggSides, isParametricEgg } from "@/lib/eggPlan";
 import { tubeProfileHasRoundCurve, tubeProfilesOf } from "@/lib/tubeProfile";
 import { tubeInnerDiameter } from "@/lib/tubeDiameters";
 import { washerSizeFor } from "@/lib/washerSizes";
@@ -154,6 +155,11 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
   if (MCP_FOLLOWING_SIDE_KINDS.has(shape.kind) && shape.sides === undefined && roundSides) {
     settings.sides = roundSideCount(undefined, shapeWidth(shape), shapeDepth(shape));
     settings.sidesFollowSize = true;
+  }
+  // An egg says how many sides it is drawn with: halves that go into each other are never coarser than their size asks.
+  if (isParametricEgg(shape)) {
+    settings.sides = eggSides(shape);
+    if (shape.sides === undefined) settings.sidesFollowSize = true;
   }
   // Ein Uebergang meldet seine Enden so, wie der Koerper sie zeigt, nicht wie sie gespeichert sind (#188).
   if (shape.kind === "loft") Object.assign(settings, mcpLoftSettings(shape));

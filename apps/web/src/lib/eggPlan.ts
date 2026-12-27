@@ -125,6 +125,8 @@ export type EggFields = {
   eggNeck?: number;
   eggPitch?: number;
   eggBead?: number;
+  /** How many sides the egg is drawn with; without it they follow its size. The exact body is round either way. */
+  sides?: number;
 } & EggCrackFields;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -664,13 +666,35 @@ export function eggLoop(outline: EggOutline): CadModifierProfileLoop {
 /** How far a chord may stay inside the true curve, in mm. */
 const CHORD = 0.02;
 
-/** Steps round the egg: a multiple of 4, so it is as wide as asked on both axes. */
-export function eggSegments(radius: number) {
+export const MIN_EGG_SIDES = 32;
+export const MAX_EGG_SIDES = 512;
+
+/** A side count set by hand: a multiple of 4, so the egg is as wide as asked on both axes. Without one it follows the size. */
+export const normalizeEggSides = (value: unknown) =>
+  typeof value === "number" && Number.isFinite(value) ? clamp(Math.round(value / 4) * 4, MIN_EGG_SIDES, MAX_EGG_SIDES) : undefined;
+
+/** The side count that follows the size, a multiple of 4 as well. */
+function followingSides(radius: number) {
   const step = 2 * Math.acos(1 - Math.min(0.5, CHORD / Math.max(0.01, radius)));
   return Math.min(192, Math.max(64, Math.ceil((2 * Math.PI) / step / 4) * 4));
 }
 
-/** The egg's own settings of a shape, and nothing else of it. */
+/**
+ * The fewest sides this egg is drawn with. Halves that go into each other are never drawn coarser than their size asks:
+ * the flats of a neck and a socket reach into the gap between them, and on a large egg they would take all of it.
+ */
+export function eggLeastSides(fields: EggFields) {
+  const { joint, radius } = eggPlan(fields);
+  return joint ? followingSides(radius) : MIN_EGG_SIDES;
+}
+
+/** Steps round the egg as it is drawn: the count set by hand, or the one that follows the size. */
+export function eggSides(fields: EggFields) {
+  const set = normalizeEggSides(fields.sides);
+  return set === undefined ? followingSides(eggPlan(fields).radius) : Math.max(set, eggLeastSides(fields));
+}
+
+/** The settings an egg's exact body is made of, and nothing else of the shape; it is round whatever `sides` says. */
 export function eggFields(shape: EggFields): EggFields {
   return Object.fromEntries((["eggParts", "eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggGap", "eggNeck", "eggPitch", "eggBead", "eggTeeth", "eggToothHeight", "eggCrackAt", "eggCrackWidth", "eggCrackDepth", "width", "depth", "height"] as const).filter((key) => shape[key] !== undefined).map((key) => [key, shape[key]]));
 }
