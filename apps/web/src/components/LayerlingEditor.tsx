@@ -29576,6 +29576,7 @@ export function LayerlingEditor({
         const notSolid = mcpNonSolidRefusal([target], "has no edges to treat");
         if (notSolid) throw new Error(notSolid);
         if (bodyLocked(target)) throw new Error("Unlock the object before treating its edges");
+        if (target.hidden) throw new Error("Show the object before treating its edges");
         return changeEdgeTreatmentForMcp(target, params);
       }
 
