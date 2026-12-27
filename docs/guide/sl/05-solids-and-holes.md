@@ -36,6 +36,8 @@ Pri velikih mrežah, na primer pri uvoženem STL s stotisoči trikotnikov, rez t
 
 Skupino smeš obravnavati naprej kot obliko: premikati, vrteti, barvati, spet združevati. Z {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) jo razdružiš in posamezni deli so spet tu. Če so v skupini še druge skupine, jih {{ui:contextMenu.ungroupAll}} v meniju desnega klika ali v iskanju ukazov ([[Ctrl]]+[[K]]) razdruži vse v enem koraku; svežnji in zaklenjene skupine ostanejo celi.
 
+Ko je skupina končana in se ne bo več spreminjala, jo klikni z desnim gumbom in izberi **{{ui:contextMenu.mergeGroup}}**: videti je enaka, z barvami vred, vendar je zdaj eno telo brez delov. Poznejši izrezi in združevanja izhajajo iz tega telesa, veliki osnutki pa imajo manj računanja. Razdružiti ni več česa; {{ui:editor.tool.undo}} vrne skupino.
+
 ### Zaobljeno vznožje, ki ostane pri obliki
 
 Kadar na plošči stoji čep, lahko orodje za robove po združitvi zaobli rob med njima, vendar to zaobljenje pripada skupini in izgine, ko skupino razdružiš. Namesto tega daj samemu čepu {{ui:prop.flareBottom}}: njegovo vznožje se nato v vbočenem loku izteče v ploskev, na kateri stoji, in ostane pri čepu, ko združiš, razdružiš, kopiraš ali spremeniš velikost. {{ui:prop.flareTop}} naredi enako zgoraj; pri luknji, katere vrh je poravnan s ploskvijo, zaobli rob luknje. Z {{ui:prop.flareStyle}} postaneta obe posnetje pod 45°. Imajo ga kvader, valj, elipsa, mnogokotnik, kapsula in zaobljen kvader z ravnim vrhom in dnom. Velikost oblike ostane velikost njenega telesa; zaobljenje sega čez. Obe nastavitvi se prikažeta, ko vklopiš {{ui:prop.flare}}.

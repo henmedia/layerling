@@ -145,5 +145,20 @@
       "de": "– Änderst du den Scharnierdeckel einer mehrfarbigen Kiste, geht die Kiste nicht mehr verloren.\n– Ein Text, von dem „Schmaler“ nichts übrig lässt, stört „Gruppieren“, „Hülle“ und „Verschmelzen“ nicht mehr.\n– Bausteine in freier Größe nehmen genau das getippte Maß an, und sehr große Figuren lassen sich wieder als STEP exportieren.\n– Die Werkzeugeinlage braucht für große Fotos viel weniger Speicher: etwa 150 MB statt 2,2 GB bei 50 Megapixeln.\n– Importierte STEP-Baugruppen behalten mehr von ihren Farben.\n– Bei einer Gruppe sagen die Karten „Verjüngung“ und „Verdrehung & Neigung“ jetzt, wenn ein Teil darin eigene Werte hat, zum Beispiel ein verjüngter Quader nach einem Lochmuster.\n– Ein Deckel mit bündigem Scharnier kann jetzt auch zwei Magnete bekommen, in den zwei Ecken gegenüber dem Scharnier.",
       "da": "– Når du ændrer det hængslede låg på en kasse i flere farver, forsvinder kassen ikke længere.\n– En tekst, som „Smallere“ ikke levner noget af, forstyrrer ikke længere „Gruppér“, „Hylster“ og „Sammensmelt“.\n– Klodser i fri størrelse får præcis det mål, du skriver, og meget store figurer kan igen eksporteres som STEP.\n– Værktøjsindlægget bruger langt mindre hukommelse til store fotos: cirka 150 MB i stedet for 2,2 GB ved 50 megapixel.\n– Importerede STEP-samlinger beholder flere af deres farver.\n– På en gruppe siger kortene „Tilspidsning“ og „Snoning & hældning“ nu, når en del indeni har sine egne værdier, for eksempel en tilspidset kasse efter et hulmønster.\n– Et låg med forsænket hængsel kan nu også få to magneter, i de to hjørner over for hængslet."
     }
+  },
+  {
+    "title": {
+      "en": "Merge a group into one body",
+      "de": "Eine Gruppe zu einem Körper vereinen",
+      "da": "Saml en gruppe til ét legeme"
+    },
+    "body": {
+      "en": "Right-click a finished group and choose “Merge into one body”.\n\nIt looks as before, colours included, but has no parts any more, so later cuts and groupings start from this one body. Undo brings the group back.",
+      "de": "Klick eine fertige Gruppe mit der rechten Maustaste an und wähle „Zu einem Körper vereinen“.\n\nSie sieht aus wie vorher, samt Farben, hat aber keine Teile mehr: Spätere Schnitte und Gruppierungen setzen an diesem einen Körper an. „Rückgängig“ holt die Gruppe zurück.",
+      "da": "Højreklik på en færdig gruppe og vælg „Saml til ét legeme“.\n\nDen ser ud som før, farver inklusive, men har ingen dele mere, så senere udskæringer og grupper tager udgangspunkt i dette ene legeme. „Fortryd“ henter gruppen tilbage."
+    },
+    "guide": {
+      "section": "grouping"
+    }
   }
 ]

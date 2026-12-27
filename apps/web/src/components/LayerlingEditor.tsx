@@ -272,6 +272,7 @@ import { cadFaceWall, toggledFaces } from "@/lib/cadFaceWall";
 import { isThinFace, thinFacesWith } from "@/lib/cadThinFaces";
 import { createCadPreviewQueue } from "@/lib/cadPreviewQueue";
 import { cloneWorkplaneShapeSnapshot, compactEdgeTreatmentHistory, edgeTreatmentAppliedFrame, edgeTreatmentsToRelay, laidTurned, newerEdgeTreatmentsToRelay, restoreShapeBeforeEdgeTreatment, sketchRebuildDropsTreatments, tubeBeforeEdgeTreatments, wasGroupBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
+import { canMergeGroup, mergedGroupBody } from "@/components/workplane/mergeGroup";
 import { poseChangeMatrix, rebuiltInPoseOf, shapeInHollowingPose } from "@/lib/shellRebuildPose";
 import { hasGroupsInside, ungroupAllLevels, ungroupedParts } from "@/lib/ungroupAllLevels";
 import { describeHistoryStep, historyStepsAround } from "@/lib/historyStepDescription";
@@ -21788,6 +21789,45 @@ export function LayerlingEditor({
     );
   }, [commitShapes, liveSelection, refuseHeldGroupSelection]);
   const ungroupSelected = useCallback(() => ungroupSelection(false), [ungroupSelection]);
+  /** The group as one body, without its parts (Discussion #3139). */
+  const mergeSelectedGroup = useCallback(async () => {
+    const { selectedShapes: chosen } = liveSelection();
+    const target = chosen.length === 1 ? chosen[0] : null;
+    if (!target || !canMergeGroup(target)) return;
+    if (bodyLocked(target) || groupHeld(target)) {
+      setNotice(bodyLocked(target) ? bodyLockRefusalMessage([target]) : t("status.shapeLockRefused"));
+      return;
+    }
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceFingerprint = projectShapesFingerprint([target]);
+    setNotice(t("status.computing"), "stay");
+    let merged: WorkplaneShape | null = null;
+    try {
+      merged = await mergedGroupBody(target, geometryAbortRef.current?.signal);
+    } catch (error) {
+      if (!geometryAbortRef.current?.signal.aborted && projectInfoRef.current.projectId === sourceProjectId) {
+        setNotice(localizedThrownError(error), true);
+      }
+      return;
+    }
+    if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return;
+    if (historyViewStateRef.current) {
+      setNotice(t("status.historyViewBlocksEdits"));
+      return;
+    }
+    const live = shapesRef.current.find((shape) => shape.id === target.id);
+    if (!live || projectShapesFingerprint([live]) !== sourceFingerprint) {
+      setNotice(t("threadInsert.status.changedWhile"));
+      return;
+    }
+    if (!merged) {
+      setNotice(t("status.groupMergeFailed"), true);
+      return;
+    }
+    const body = merged;
+    commitShapes(shapesRef.current.map((shape) => (shape.id === target.id ? body : shape)), [body.id], t("status.groupMerged"));
+  }, [commitShapes, liveSelection, setNotice]);
+
   const ungroupSelectedAllLevels = useCallback(() => ungroupSelection(true), [ungroupSelection]);
 
   /** Why a wrap failed, in the units the editor shows. */
@@ -34153,6 +34193,9 @@ export function LayerlingEditor({
     }
     if (selectedShapes.some(hasGroupsInside)) {
       items.push({ key: "ungroupAll", label: t("contextMenu.ungroupAll"), disabled: groupsHeld, title: groupsHeld ? lockedGroupReason : undefined, onSelect: ungroupSelectedAllLevels });
+    }
+    if (single && canMergeGroup(single)) {
+      items.push({ key: "mergeGroup", label: t("contextMenu.mergeGroup"), disabled: groupsHeld, title: groupsHeld ? lockedGroupReason : undefined, onSelect: () => void mergeSelectedGroup() });
     }
     if (canSeparateSelectedParts && !bodyHeld) items.push({ key: "separateParts", label: t("inspector.separateParts"), onSelect: separateSelectedParts });
     // Several bodies are offset one by one with the same settings (Discussion #2379).

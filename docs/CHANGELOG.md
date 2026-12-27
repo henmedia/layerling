@@ -6,6 +6,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Merge a group into one body:** Right-click a group and choose **Merge into one body** (Discussion #3139, suggested by minig0d). It looks as before, colours included, but it has no parts any more: later cuts and groupings start from this one body, and a large design has less to work out. Undo brings the group back.
 - **FAQ: the design closes while the view is moved:** A new question explains the tilting wheel that sends the browser's Back, and the setting that stops it, in every language.
 
 - **The browser's Back no longer throws you out by accident (Facebook group):** On a mouse whose wheel tilts, pushing the middle button to move the view could also tilt it, which many mice send as the browser's Back, so the design closed. Back is now ignored while the middle button is held and for a moment after. A new setting, **Browser Back button leaves the design** (on to begin with, for this browser), switches it off altogether; the Home button still leads out. A sideways swipe or a tilted wheel no longer goes back or forward in the page either.

@@ -36,6 +36,8 @@ Ved store nett, for eksempel en importert STL-fil med hundretusenvis av trekante
 
 Du kan behandle en gruppe som en vanlig form: flytte, rotere, fargelegge og gruppere på nytt. Verktøyet {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) deler opp gruppen, og de enkelte delene kommer tilbake. Hvis det ligger grupper inne i gruppen, løser {{ui:contextMenu.ungroupAll}} i høyreklikksmenyen eller kommandosøket ([[Ctrl]]+[[K]]) opp alle i ett trinn; bunter og låste grupper inni forblir hele.
 
+Når en gruppe er ferdig og ikke skal endres mer, høyreklikk på den og velg **{{ui:contextMenu.mergeGroup}}**: den ser lik ut, farger inkludert, men er nå ett legeme uten deler. Senere utskjæringer og grupper tar utgangspunkt i det legemet, og store design har mindre å regne på. Det er ikke mer å dele opp; {{ui:editor.tool.undo}} henter gruppen tilbake.
+
 ### En avrundet fot som blir på formen
 
 Når en tapp står på en plate, kan kantverktøyet runde kanten mellom dem når de er gruppert, men den avrundingen hører til gruppen og forsvinner når du løser den opp. Gi heller selve tappen en {{ui:prop.flareBottom}}: foten løper da ut i en hulkil i flaten den står på, og den blir på tappen når du grupperer, løser opp, kopierer eller endrer størrelse. {{ui:prop.flareTop}} gjør det samme oppe; på et hull der toppen ligger i flukt med en flate, runder den kanten av hullet. Med {{ui:prop.flareStyle}} blir begge en fas på 45°. Boksen, sylinderen, ellipsen, polygonet, kapselen og en avrundet boks med flat topp og bunn har den. Formens størrelse forblir kroppens; avrundingen når utenfor den. Begge innstillingene vises når {{ui:prop.flare}} er slått på.

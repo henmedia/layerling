@@ -36,6 +36,8 @@ Vid stora nät, exempelvis en importerad STL med hundratusentals trianglar, tar 
 
 Du kan hantera en grupp precis som vilken form som helst: flytta, rotera, färglägga och gruppera vidare. {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Skift]]+[[G]]) löser upp gruppen så att de enskilda delarna kommer tillbaka. Finns det grupper i gruppen löser {{ui:contextMenu.ungroupAll}} i högerklicksmenyn eller kommandosökningen ([[Ctrl]]+[[K]]) upp alla i ett steg; buntar och låsta grupper förblir hela.
 
+När en grupp är klar och inte ska ändras mer, högerklicka på den och välj **{{ui:contextMenu.mergeGroup}}**: den ser likadan ut, färgerna med, men är nu en enda kropp utan delar. Senare urtag och grupperingar utgår från den kroppen och stora konstruktioner får mindre att räkna på. Det finns inget kvar att dela upp; {{ui:editor.tool.undo}} hämtar tillbaka gruppen.
+
 ### En rundad fot som stannar på formen
 
 När en tapp står på en platta kan kantverktyget runda kanten mellan dem när de är grupperade, men den avrundningen hör till gruppen och försvinner när du delar upp den. Ge i stället tappen själv en {{ui:prop.flareBottom}}: foten löper då ut i en hålkäl i ytan den står på, och den stannar på tappen när du grupperar, delar upp, kopierar eller ändrar storlek. {{ui:prop.flareTop}} gör samma sak upptill; på ett hål vars topp ligger i jämnhöjd med en yta rundar den hålets kant. Med {{ui:prop.flareStyle}} blir båda en fas på 45°. Lådan, cylindern, ellipsen, polygonen, kapseln och en rundad låda med plan topp och botten har den. Formens storlek förblir kroppens; avrundningen når utanför den. Båda inställningarna visas när {{ui:prop.flare}} är påslaget.
