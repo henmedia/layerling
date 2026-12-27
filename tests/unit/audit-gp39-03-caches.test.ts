@@ -75,17 +75,14 @@ describe("Audit gp39-03: painted mesh and sight caches", () => {
     }
   });
 
-  it("bounds sightBodies entry count and reuses cached entries cleanly", () => {
+  it("keeps the trees of several hundred different bodies for the next lasso over them", () => {
     const shapes = Array.from({ length: 650 }, (_, i) =>
       box(`sb-${i}`, { x: (i % 30) * 15, z: Math.floor(i / 30) * 15, width: 10 + (i % 25) * 0.1, depth: 10 + Math.floor(i / 25) * 0.1, height: 10 }),
     );
     const first = paintOccluders(shapes);
     expect(first).toHaveLength(650);
-    // The last 600 must be cache hits (same bvh instance); the oldest 50 were evicted to honour MAX_SIGHT_BODIES.
-    const secondLast = paintOccluders([shapes[649]])[0];
-    const secondFirst = paintOccluders([shapes[0]])[0];
-    expect(secondLast.bvh).toBe(first[649].bvh);
-    expect(secondFirst.bvh).not.toBe(first[0].bvh);
+    const second = paintOccluders(shapes);
+    expect(second.every((entry, index) => entry.bvh === first[index].bvh)).toBe(true);
   });
 
   it("clears paintedMeshCache when switching to another design in LayerlingEditor", () => {

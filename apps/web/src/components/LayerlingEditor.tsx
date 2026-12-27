@@ -23497,7 +23497,7 @@ export function LayerlingEditor({
    * Paints a reference image onto the bodies it reaches, or onto those of `ids` alone, as one step of the history.
    * Colour by colour, with a breath in between, so the page stays alive on a wall of many bricks and on a large mesh.
    * A body that changed or went meanwhile is left as it is. Null when the design was closed, a sketch was opened,
-   * a step was undone or redone, or another run is still under way.
+   * a step was undone or redone, a tool was opened, or another run is still under way.
    */
   const paintPicture = useCallback(async (imageId: string, settings: PicturePaintSettings, ids: readonly string[] | null = null) => {
     const image = shapesRef.current.find((shape) => shape.id === imageId);
@@ -23508,7 +23508,10 @@ export function LayerlingEditor({
     setNotice(t("status.picturePaintRunning"));
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
-    const gone = () => Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || historyJumpRef.current !== sourceHistoryJump || Boolean(edgeModifierRef.current || shellToolRef.current || paintToolRef.current) || droppedUnderHistory(sourceProjectId, picturePaintSeqRef, run) || droppedUnderHistory(sourceProjectId);
+    // A tool opened during the run works on the bodies as they are; one open before (the AI bridge) does not stop it.
+    const toolsOpen = () => [edgeModifierRef.current, shellToolRef.current, paintToolRef.current].map(Boolean);
+    const openAtStart = toolsOpen();
+    const gone = () => Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || historyJumpRef.current !== sourceHistoryJump || toolsOpen().some((open, index) => open && !openAtStart[index]) || droppedUnderHistory(sourceProjectId, picturePaintSeqRef, run) || droppedUnderHistory(sourceProjectId);
     let picture: ReturnType<typeof preparePicturePaint> | null = null;
     try {
       const [runtime, pixels] = await Promise.all([getManifoldRuntime(), picturePixels(image.imagePlate.dataUrl, PICTURE_PAINT_RASTER_SIDE)]);

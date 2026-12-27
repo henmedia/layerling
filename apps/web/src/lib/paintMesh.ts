@@ -1755,10 +1755,11 @@ export function appendPaintStrokeOnMesh(runtime: ManifoldToplevel | null, shape:
   return result;
 }
 
-/** Stores a finished painted mesh in the cache (companion to appendPaintStrokeOnMesh). */
-export function rememberPaintedBodyMesh(shape: WorkplaneShape, painted: PaintedMesh) {
+/** Stores a finished painted mesh in the cache (companion to appendPaintStrokeOnMesh); `revision` is the kernel's it was begun with. */
+export function rememberPaintedBodyMesh(shape: WorkplaneShape, painted: PaintedMesh, revision: number) {
   if (!shape.paint?.length || !canPaintShape(shape)) return;
-  storePaintedCacheEntry(shape, manifoldRevision(), paintFontState(shape), painted);
+  // Kept under a lost kernel's revision, as paintedBodyMesh does: with the fresh one the strokes are laid again.
+  storePaintedCacheEntry(shape, revision, paintFontState(shape), painted);
 }
 
 /**
@@ -2088,8 +2089,8 @@ type SightBody = { shape: WorkplaneShape; revision: number; fontState: string; m
 const sightBodies = new Set<SightBody>();
 const sightBodyByShape = new WeakMap<WorkplaneShape, SightBody>();
 let sightBodyFaces = 0;
-/** At most this many distinct sight bodies kept, matching MAX_PAINTED_MESHES so thousands of small boxes stay bounded. */
-const MAX_SIGHT_BODIES = MAX_PAINTED_MESHES;
+/** At most this many distinct sight bodies kept: far more than one design shows, or every lasso over it would build all their trees again. */
+const MAX_SIGHT_BODIES = 5000;
 /** The faces the bodies kept may hold together. */
 const MAX_SIGHT_FACES = 2_000_000;
 

@@ -36,7 +36,7 @@ describe("Audit gp39-03: async paint and picture paint race guards", () => {
 
     const paintPic = sliceBetween("const paintPicture = useCallback(", "const referenceImageControls = useMemo");
     expect(paintPic).toContain("const run = ++picturePaintSeqRef.current;");
-    expect(paintPic).toContain("edgeModifierRef.current || shellToolRef.current || paintToolRef.current");
+    expect(paintPic).toContain("[edgeModifierRef.current, shellToolRef.current, paintToolRef.current]");
     expect(paintPic).toContain("droppedUnderHistory(sourceProjectId, picturePaintSeqRef, run)");
     expect(paintPic).toContain("steps.return(null);");
   });

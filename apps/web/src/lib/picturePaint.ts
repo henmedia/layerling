@@ -21,7 +21,7 @@ import { MeshBVH } from "three-mesh-bvh";
 import { closedMeshSolid } from "@/lib/editorBooleans";
 import { meshForShape, type MeshData } from "@/lib/editorMeshCore";
 import { isKeepShapeZone } from "@/lib/keepShapeZone";
-import { noteManifoldFault } from "@/lib/manifoldHandle";
+import { manifoldRevision, noteManifoldFault } from "@/lib/manifoldHandle";
 import { canPaintShape, DEFAULT_PAINT_TOOL, PAINT_MAX_OUTLINE_POINTS, PAINT_MAX_STROKES, type PaintStroke } from "@/lib/paint";
 import { appendPaintStrokeOnMesh, paintBodyMatrix, paintedBodyMesh, paintLassoStroke, rememberPaintedBodyMesh, type PaintLassoView, type PaintedMesh } from "@/lib/paintMesh";
 import { fieldRings, shrinkRaster, softened, type RasterPixels } from "@/lib/rasterTrace";
@@ -977,6 +977,7 @@ export function* picturePaintSteps(runtime: ManifoldToplevel, picture: PreparedP
   const { box: across } = extentInView(mesh, picture.view);
   // A little past the body, so its own edge is not cut a second time by the frame.
   const box: Box = { minX: across.minX - 0.5, maxX: across.maxX + 0.5, minY: across.minY - 0.5, maxY: across.maxY + 0.5 };
+  const revision = manifoldRevision();
   let painted = shape;
   let current: PaintedMesh | null = shape.paint?.length ? paintedBodyMesh(shape) : null;
   let skipped = current?.skipped ?? 0;
@@ -1007,7 +1008,7 @@ export function* picturePaintSteps(runtime: ManifoldToplevel, picture: PreparedP
   } finally {
     if (cover) releaseOwned(picture, cover);
   }
-  if (painted !== shape && current) rememberPaintedBodyMesh(painted, current);
+  if (painted !== shape && current) rememberPaintedBodyMesh(painted, current, revision);
   return painted === shape ? null : painted;
 }
 
