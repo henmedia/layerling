@@ -5,6 +5,7 @@ import { BRICK_LIBRARY_ENTRIES, BRICK_TYPES, brickEntrySettings, brickHasGrip, b
 import { brickSettingsPatch, brickUpdatePatch } from "@/lib/brickEdit";
 import { brickManifold } from "@/lib/brickGeometry";
 import { editorHistoryEntry } from "@/lib/editorHistory";
+import { mcpShapeParams } from "@/lib/layerlingMcpProtocol";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeShapeCustomizations } from "@/lib/workplaneSettings";
@@ -72,6 +73,8 @@ describe("the underside's own fit", () => {
     const read = (value: unknown) => flattenShapeSettings({ settings: { brickPlayUnder: value } }, { schema: lookupSettingSchema, toolProperties: update.inputSchema.properties, kind: "brick" });
     expect(read("0.1")).toEqual({ brickPlayUnder: 0.1 });
     expect(read(null)).toEqual({ brickPlayUnder: null });
+    // The editor passes over most nulls; this one it keeps.
+    for (const action of ["create_shape", "update_object"]) expect(mcpShapeParams(action, { brickPlayUnder: null, brickPlay: null })).toEqual({ brickPlayUnder: null });
     expect(MCP_SHAPE_SETTING_KEYS).toContain("brickPlayUnder");
     // The settings leave out what is not given, so the editor reads the null itself.
     const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
