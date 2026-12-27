@@ -1069,11 +1069,12 @@ function find_thumbnail(string $folder, string $fileName, array $stat, ?array &$
             return null;
         }
         // Avoid per-design stat() calls for missing thumbnails/descriptions during folder listings and searches,
-        // while keeping regular_file_stat() on hits (for link checks), unreadable picture dirs, and macOS NFD/NFC lookups.
+        // while keeping regular_file_stat() on hits (for link checks) and unreadable picture dirs. Whether two names with
+        // an umlaut are one (its case, NFC or NFD) only the file system knows, on any system: such a name is asked for.
         $mayExistExact = $listing['unreadable']
             || isset($listing['exact'][$exactName])
             || isset($listing['exactLower'][strtolower($exactName)])
-            || (PHP_OS_FAMILY === 'Darwin' && preg_match('/[^\x00-\x7F]/', $exactName) === 1);
+            || preg_match('/[^\x00-\x7F]/', $exactName) === 1;
         if ($mayExistExact && regular_file_stat($exact) !== null) {
             return $exact;
         }
