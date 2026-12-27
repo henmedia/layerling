@@ -261,7 +261,7 @@ LAYERLING_EDITOR_PROFILE="$(cat docs/examples/editor-profile.json)" npm run dev
 
 - `version` 必须为 `1`。可选的 `base` 设为 `simple` 或 `full` 时，会为此页面选择该布局，优先于浏览器中的选择和 Node 服务器的默认值。省略它则保留普通的模式切换。
 - 设置 `enlargeInSimpleMode: false`，工具栏、形状菜单和控件的大小就与完整模式相同。浏览器中选择的工具栏大小仍然有效。
-- 在 `tools` 下，`visible: true` 或 `false` 会覆盖 3D 功能区中剪贴板、历史、组合、修改和排列各部分工具的布局，`import` 也一样。请使用工具的 ID（普通功能区按钮上的 `data-layerling-tool` 属性）。功能区设置仍然可以隐藏或重新排列当前配置文件中可用的工具。可见的工具仍然需要通常的选择。未知条目不起作用。
+- 在 `tools` 下，`visible: true` 或 `false` 会覆盖 3D 功能区中剪贴板、历史、组合、修改、排列和打印各部分工具的布局，`import` 也一样。请使用工具的 ID（普通功能区按钮上的 `data-layerling-tool` 属性）。功能区设置仍然可以隐藏或重新排列当前配置文件中可用的工具。可见的工具仍然需要通常的选择。未知条目不起作用。
 - 在 `tools.fillet.options` 下，`amount.default` 是以毫米为单位的半径。有效的已记住半径优先；两者都不适合实体时，使用工具自己的起始值。`onlyVisibleEdges` 接受 `visible`、布尔值 `default` 和 `locked`。锁定需要一个默认值，并优先于已记住的值。
 - 配置文件影响功能区及相关的对话框选项。右键菜单、键盘快捷键、形状和相机保持正常行为。访问项目请使用宿主的授权机制。
 
