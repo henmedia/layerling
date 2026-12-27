@@ -89,6 +89,8 @@ let disabled = false;
 let crashes = 0;
 let requestCounter = 0;
 const pending = new Map<number, Pending>();
+/** Tasks awaiting a worker that has not said hello yet, so idle release does not stop it under them. */
+const startingTasks = new Set<{ signal?: AbortSignal }>();
 /**
  * What the worker was given and has not answered yet, in its order: it works on the first. A task called off stays in
  * the list until the worker answers it all the same. `stopAtWork`: called off, it is not let finish while others wait.
@@ -229,17 +231,16 @@ function dropWorker(crashed: boolean) {
 }
 
 function startWorker(): Promise<Worker | null> {
+  if (disabled) return Promise.resolve(null);
   if (workerReady) return workerReady;
+  let created: Worker;
+  try {
+    created = new Worker(new URL("../workers/geometry.worker.ts", import.meta.url), { type: "module" });
+  } catch {
+    disabled = true;
+    return Promise.resolve(null);
+  }
   workerReady = new Promise<Worker | null>((resolve) => {
-    let created: Worker;
-    try {
-      created = new Worker(new URL("../workers/geometry.worker.ts", import.meta.url), { type: "module" });
-    } catch {
-      disabled = true;
-      workerReady = null;
-      resolve(null);
-      return;
-    }
     let started = false;
     const giveUp = () => {
       if (started) return;
@@ -338,14 +339,21 @@ function startWorker(): Promise<Worker | null> {
 async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: () => Promise<T>, timedOut: () => T, signal?: AbortSignal, quiet = false, progress?: (fraction: number) => void, finishCalledOff = false, stopAtWork = false): Promise<T> {
   if (signal?.aborted) return new Promise<T>(() => {});
   if (disabled || typeof Worker === "undefined" || typeof window === "undefined") return runFallback(fallback, signal);
-  let ready = await startWorker();
-  if (signal?.aborted) return new Promise<T>(() => {});
-  // If another task dropped the worker while we awaited startWorker(), `ready` is already terminated:
-  // posting to it would hang until GEOMETRY_WORKER_TIMEOUT_MS and later drop the replacement worker.
-  while (ready && ready !== worker) {
-    if (disabled) return runFallback(fallback, signal);
+  const waiter = { signal };
+  startingTasks.add(waiter);
+  let ready: Worker | null;
+  try {
     ready = await startWorker();
     if (signal?.aborted) return new Promise<T>(() => {});
+    // If another task dropped the worker while we awaited startWorker(), `ready` is already terminated:
+    // posting to it would hang until GEOMETRY_WORKER_TIMEOUT_MS and later drop the replacement worker.
+    while (ready && ready !== worker) {
+      if (disabled) return runFallback(fallback, signal);
+      ready = await startWorker();
+      if (signal?.aborted) return new Promise<T>(() => {});
+    }
+  } finally {
+    startingTasks.delete(waiter);
   }
   if (!ready) return runFallback(fallback, signal);
   const requestId = ++requestCounter;
@@ -420,7 +428,8 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
 
 /** Terminates the geometry worker when no request is pending so its WASM heap and mesh caches are freed. */
 export function releaseIdleGeometryWorker() {
-  if (pending.size > 0 || !worker) return false;
+  const awaited = Array.from(startingTasks).some((waiter) => !waiter.signal?.aborted);
+  if (pending.size > 0 || awaited || (!worker && !workerReady)) return false;
   stopWorker();
   return true;
 }

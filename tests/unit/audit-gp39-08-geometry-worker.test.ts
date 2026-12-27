@@ -244,6 +244,47 @@ describe("Audit gp39-08: geometryWorker lifecycle invariants", () => {
     expect((await next).group?.id).toBe("worker-task-3");
   });
 
+  it("releases an idle replacement worker that is still starting once all pending work is called off, but keeps one a caller still awaits", async () => {
+    vi.useFakeTimers();
+    const mod = await loadMod();
+    const ac2 = new AbortController();
+    const first = mod.buildGroupedShapeOffThread(solidAndHole(1), 1000);
+    void mod.buildGroupedShapeOffThread(solidAndHole(2), 1000, ac2.signal);
+    SimWorker.instances[0].hello();
+    await vi.advanceTimersByTimeAsync(mod.GEOMETRY_WORKER_TIMEOUT_MS);
+    await first;
+
+    // Replacement worker w1 is mid-start for task 2: not idle yet.
+    const w1 = SimWorker.instances[1];
+    expect(w1.terminated).toBe(false);
+    expect(mod.releaseIdleGeometryWorker()).toBe(false);
+    expect(w1.terminated).toBe(false);
+
+    // Editor closes: task 2 is called off and idle worker is released while w1 has not said hello.
+    mod.callOffGeometryTask(ac2, true);
+    expect(mod.releaseIdleGeometryWorker()).toBe(true);
+    expect(w1.terminated).toBe(true);
+    expect(mod.releaseIdleGeometryWorker()).toBe(false);
+
+    // A worker that a live caller is still awaiting during start must not be released.
+    const third = mod.buildGroupedShapeOffThread(solidAndHole(3), 1000);
+    const w2 = SimWorker.instances[2];
+    expect(mod.releaseIdleGeometryWorker()).toBe(false);
+    expect(w2.terminated).toBe(false);
+    w2.hello();
+    await flush();
+    w2.answerOk(w2.posted[0]);
+    expect((await third).group?.id).toBe("worker-task-3");
+  });
+
+  it("leaves no stale workerReady handle when Worker construction throws", async () => {
+    SimWorker.failOnCreate = true;
+    const mod = await loadMod();
+    const res = await mod.buildGroupedShapeOffThread(solidAndHole(1), 1000);
+    expect(res.group?.id).toBe("page-group-1");
+    expect(mod.releaseIdleGeometryWorker()).toBe(false);
+  });
+
   it("holds worker lifecycle invariants across 100 seeded random schedules", async () => {
     const sharedPos = [0, 0, 0, 1, 0, 0, 0, 1, 0];
     const sharedMaster = [{ id: "m1", kind: "box" }] as unknown as WorkplaneShape[];
