@@ -613,12 +613,13 @@ html[data-view-mode="presentation"] .sketch-plate.panning * {
   opacity: 1;
 }
 
-html[data-theme="dark"] :is(.view-mode-exit, .view-mode-save, .view-mode-save-menu) > button,
+html[data-theme="dark"] :is(.view-mode-exit, .view-mode-background, .view-mode-background-menu, .view-mode-save, .view-mode-save-menu) > button,
+html[data-theme="dark"] :is(.view-mode-background-menu, .view-mode-save-menu) .guide-help-link,
 html[data-theme="dark"] .view-mode-save-note {
   color: #e3d3c0;
 }
 
-html[data-theme="dark"] :is(.view-mode-exit, .view-mode-save, .view-mode-save-menu) > button:hover,
+html[data-theme="dark"] :is(.view-mode-exit, .view-mode-background, .view-mode-background-menu, .view-mode-save, .view-mode-save-menu) > button:hover,
 html[data-theme="dark"] .view-mode-exit > button.active {
   color: #f7f2ea;
 }
