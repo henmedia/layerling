@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { AsyncLocalStorage } from "node:async_hooks";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { act, createElement } from "react";
@@ -65,7 +66,9 @@ vi.mock("@/components/WorkplaneViewport", async (original) => ({
 type WorkerHandler = (event: { data: unknown }) => Promise<void> | void;
 let cadWorkerOnMessage: WorkerHandler | null = null;
 let sketchWorkerOnMessage: WorkerHandler | null = null;
-let activeReplyListener: ((msg: unknown) => void) | null = null;
+// Both workers' code answers through the one global postMessage, also long after its handler returned: each answer goes
+// back to the worker whose message it came from.
+const asking = new AsyncLocalStorage<(msg: unknown) => void>();
 let workerQueue: Promise<void> = Promise.resolve();
 let origWindowPostMessage: typeof window.postMessage | null = null;
 
@@ -86,7 +89,7 @@ class FakeWorker {
     if (!origWindowPostMessage) {
       origWindowPostMessage = window.postMessage.bind(window);
       const dispatch = ((msg: unknown, targetOrigin?: unknown) => {
-        if (typeof targetOrigin !== "string") { activeReplyListener?.(msg); return; }
+        if (typeof targetOrigin !== "string") { asking.getStore()?.(msg); return; }
         return origWindowPostMessage!(msg, targetOrigin);
       }) as typeof window.postMessage;
       window.postMessage = dispatch;
@@ -94,8 +97,7 @@ class FakeWorker {
     }
     workerQueue = workerQueue.then(async () => {
       if (this.terminated) return;
-      activeReplyListener = (reply) => { if (!this.terminated) this.onmessage?.({ data: reply }); };
-      await this.handler({ data });
+      await asking.run((reply) => { if (!this.terminated) this.onmessage?.({ data: reply }); }, async () => this.handler({ data }));
     });
   }
   terminate() { this.terminated = true; }
@@ -107,7 +109,7 @@ let container: HTMLDivElement | null = null;
 
 beforeAll(async () => {
   vi.stubGlobal("WebAssembly", WebAssembly);
-  const fakeSelf = { postMessage: (msg: unknown) => activeReplyListener?.(msg), onmessage: null as WorkerHandler | null };
+  const fakeSelf = { postMessage: (msg: unknown) => asking.getStore()?.(msg), onmessage: null as WorkerHandler | null };
   const savedSelf = globalThis.self;
   (globalThis as unknown as { self: typeof fakeSelf }).self = fakeSelf;
   await import("@/workers/cadModifier.worker");
@@ -268,6 +270,12 @@ describe("audit gp40-04: real OCCT + Manifold interplay session", () => {
     expect((await editor.run("delete_objects", { ids: [coverId] })).ok).toBe(true);
 
     // 5. Undo + Redo, Save + Open, Export STL volume == shown volume
+    // The hollow box is stretched at first and gets its walls of 2 mm back once they are worked out.
+    const walls = 30 * 20 * 16 - 26 * 16 * 14;
+    await vi.waitFor(async () => {
+      const box = (await editor.getScene()).rawShapes.find((s) => s.id === boxId)!;
+      expect(Math.abs(meshVolume(meshForShape(box)) - walls)).toBeLessThan(1);
+    }, { timeout: 60_000, interval: 50 });
     const endRaw = (await editor.getScene()).rawShapes;
     const endVols = endRaw.map((s) => (isNonSolidShape(s) ? 0 : Number(meshVolume(meshForShape(s)).toFixed(1))));
     await editor.key("z", { ctrlKey: true });
