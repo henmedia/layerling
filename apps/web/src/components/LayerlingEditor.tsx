@@ -26,6 +26,7 @@ import * as THREE from "three";
 import type { AppThemePreference, ResolvedAppTheme } from "@/lib/appTheme";
 import { detailFlags, detailItems, detailSnapshot, isDetailLevel, isOwnDetail, setDetail, setDetailLevel, type DetailItem } from "@/lib/detailLevel";
 import { defaultCutOutHost } from "@/lib/cutOutHost";
+import { cutOutBodyLabels } from "@/lib/cutOutLabels";
 import { ADAPTER_DEFAULTS, adapterOptionsRefusal, adapterSideOfFace, adapterTargets, normalizeAdapterOptions, type AdapterOptions, type AdapterSide } from "@/lib/adapterOptions";
 import { getLanguage, numberLocale, shownNumber, t, tPlural, type MessageKey } from "@/lib/i18n";
 import { guideHref } from "@/lib/guideLinks";
@@ -13336,7 +13337,7 @@ export function LayerlingEditor({
    * With `keepBoth` (Facebook group, 30.11.2026) the part is only the cutting shape: what of `host` lay inside it comes
    * back as a piece of its own, without the clearance, and the caller drops the part, so the body is cut in two in place.
    */
-  const cutOutShape = useCallback(async (parts: WorkplaneShape[], host: WorkplaneShape, clearance: number, keepBoth = false) => {
+  const cutOutShape = useCallback(async (parts: WorkplaneShape[], host: WorkplaneShape, clearance: number, keepBoth = false, labels?: ReadonlyMap<string, string>) => {
     if (parts.length === 0) throw new Error("Cutting out needs two or more solids");
     if (parts.length > 1 && keepBoth) throw new Error("keepBoth is only available with one part");
     const seen = new Set<string>([host.id]);
@@ -13366,6 +13367,9 @@ export function LayerlingEditor({
       if (!shared.group) throw new Error(shared.failureNotice);
       piece = canonicalizeShape({ ...shared.group, name: t("cutOut.pieceName", { name: displayShapeName(host) }), color: host.color, finish: host.finish, transparent: host.transparent, groupOperation: "intersection" });
     }
+    const partLabels = parts.length > 1
+      ? (labels ?? cutOutBodyLabels([...parts, host], workspaceSettingsRef.current, displayShapeName))
+      : null;
     const holes: WorkplaneShape[] = [];
     for (const part of parts) {
       // A text, a sketch, an SVG or a group of them grows by the clearance through its outlines, at once: the kernel's
@@ -13384,7 +13388,7 @@ export function LayerlingEditor({
       if (!madeToKeep(() => cutterReachesBody(host, hole))) {
         throw new Error(parts.length === 1
           ? t("status.intersectPreviewEmpty")
-          : t("offset.errorBody", { name: displayShapeName(part), message: t("status.intersectPreviewEmpty") }));
+          : t("offset.errorBody", { name: partLabels?.get(part.id) ?? displayShapeName(part), message: t("status.intersectPreviewEmpty") }));
       }
       holes.push(hole);
     }
@@ -13458,12 +13462,16 @@ export function LayerlingEditor({
       setCutOutTool(null);
       return;
     }
+    const targetShapes = cutOutTool.targetIds
+      .map((id) => shapesRef.current.find((shape) => shape.id === id))
+      .filter((shape): shape is WorkplaneShape => Boolean(shape));
+    const labels = cutOutBodyLabels(targetShapes, workspaceSettingsRef.current, displayShapeName);
     const { clearance } = cutOutTool;
     const keepBoth = parts.length === 1 && cutOutTool.keepBoth;
     const sourceProjectId = projectInfoRef.current.projectId;
     const run = ++cutOutRunRef.current;
     setCutOutTool((current) => current ? { ...current, busy: true, error: null } : current);
-    void cutOutShape(parts, host, clearance, keepBoth)
+    void cutOutShape(parts, host, clearance, keepBoth, labels)
       .then(({ group, piece, ...news }) => {
         if (droppedUnderHistory(sourceProjectId, cutOutRunRef, run)) return;
         if (cutOutRunRef.current !== run) return;
@@ -13485,11 +13493,12 @@ export function LayerlingEditor({
         if (cutOutRunRef.current !== run) return;
         const failedPartId = error instanceof Error && "failedPartId" in error && typeof error.failedPartId === "string" ? error.failedPartId : parts[0].id;
         const part = parts.find((candidate) => candidate.id === failedPartId) ?? parts[0];
+        const partLabel = labels.get(part.id) ?? displayShapeName(part);
         // Growing the part in the kernel that does not finish said only that the worker was restarted.
         const message = error instanceof Error
           ? (error.message.includes("Timed out waiting for the CAD worker")
-            ? (parts.length > 1 ? t("offset.errorBody", { name: displayShapeName(part), message: t("cutOut.errorTooSlow") }) : t("cutOut.errorTooSlow"))
-            : "grownPart" in error ? t("offset.errorBody", { name: displayShapeName(part), message: localizedError(error.message) }) : localizedError(error.message))
+            ? (parts.length > 1 ? t("offset.errorBody", { name: partLabel, message: t("cutOut.errorTooSlow") }) : t("cutOut.errorTooSlow"))
+            : "grownPart" in error ? t("offset.errorBody", { name: partLabel, message: localizedError(error.message) }) : localizedError(error.message))
           : String(error);
         // Too many triangles: Simplify mesh is one click away, where the part has a mesh it can take.
         const simplifyId = error instanceof MeshTooDenseError && offersMeshSimplify(part) ? part.id : undefined;
@@ -29004,7 +29013,8 @@ export function LayerlingEditor({
       if (command.action === "cut_out") {
         const hasPartId = params.partId !== undefined && params.partId !== null;
         const hasPartIds = params.partIds !== undefined && params.partIds !== null;
-        if (hasPartId === hasPartIds) throw new Error("Pass either partId or partIds, not both");
+        if (hasPartId && hasPartIds) throw new Error("Pass either partId or partIds, not both");
+        if (!hasPartId && !hasPartIds) throw new Error("Pass partId or partIds");
         const host = findShape(params.hostId);
         if (!host) throw new Error("Object not found: pass hostId and partId or partIds of solids");
         let requestedPartIds: string[];
@@ -33589,6 +33599,10 @@ export function LayerlingEditor({
   // `stack`: every body under the pointer, front to back; `listing`: the menu shows them for "Select other" (#804).
   const [shapeContextMenu, setShapeContextMenu] = useState<{ x: number; y: number; onShape: boolean; shapeId?: string | null; stack: string[]; listing?: boolean; plateListing?: boolean; facePoint?: { x: number; y: number; z: number }; centreView?: () => void; pasteAt?: PasteSpot } | null>(null);
   const [menuHighlightIds, setMenuHighlightIds] = useState<string[]>([]);
+  const cutOutHostHighlightIds = useMemo(
+    () => (cutOutTool ? [cutOutTool.hostId] : null),
+    [cutOutTool?.hostId],
+  );
   const closeShapeContextMenu = useCallback(() => {
     setShapeContextMenu(null);
     setMenuHighlightIds([]);
@@ -34498,7 +34512,7 @@ export function LayerlingEditor({
           onMirrorSelection={mirrorSelectionAcross}
           onSelectShape={selectShape}
           onShapeContextMenu={historyViewState || presentationOn ? undefined : openShapeContextMenu}
-          highlightIds={clearanceHighlightIds ?? menuHighlightIds}
+          highlightIds={clearanceHighlightIds ?? cutOutHostHighlightIds ?? menuHighlightIds}
           clearanceMark={clearanceMark}
           printCheckView={printCheckView ?? layerFocusView ?? moldUndercutView}
           layerView={layerView}
@@ -35270,14 +35284,19 @@ export function LayerlingEditor({
         />
       ) : null}
       {cutOutTool ? (() => {
+        const targetShapes = cutOutTool.targetIds
+          .map((id) => shapes.find((shape) => shape.id === id))
+          .filter((shape): shape is WorkplaneShape => Boolean(shape));
+        const labels = cutOutBodyLabels(targetShapes, workspaceSettings, displayShapeName);
+        const labelOf = (id: string) => labels.get(id) ?? shapeNameById(id);
         const partIds = cutOutTool.targetIds.filter((id) => id !== cutOutTool.hostId);
         const firstPartId = partIds[0] ?? "";
-        const options = cutOutTool.targetIds.map((id) => ({ id, name: shapeNameById(id), color: shapeColorById(id) }));
-        const parts = partIds.map((id) => ({ id, name: shapeNameById(id), color: shapeColorById(id) }));
+        const options = cutOutTool.targetIds.map((id) => ({ id, name: labelOf(id), color: shapeColorById(id) }));
+        const parts = partIds.map((id) => ({ id, name: labelOf(id), color: shapeColorById(id) }));
         return (
           <CutOutPanel
-            partName={shapeNameById(firstPartId)}
-            hostName={shapeNameById(cutOutTool.hostId)}
+            partName={labelOf(firstPartId)}
+            hostName={labelOf(cutOutTool.hostId)}
             partColor={shapeColorById(firstPartId)}
             hostColor={shapeColorById(cutOutTool.hostId)}
             parts={parts}

@@ -26,8 +26,9 @@ describe("MCP layerling_cut_out schema and argument checks (#3098)", () => {
     expect(tool.inputSchema.properties.keepBoth).toMatchObject({ type: "boolean" });
   });
 
-  it("validates mutual exclusion, duplicates, host-in-partIds, and keepBoth with multiple parts", () => {
-    expect(cutOutMcpBlock).toContain('if (hasPartId === hasPartIds) throw new Error("Pass either partId or partIds, not both")');
+  it("validates mutual exclusion, missing part, duplicates, host-in-partIds, and keepBoth with multiple parts", () => {
+    expect(cutOutMcpBlock).toContain('if (hasPartId && hasPartIds) throw new Error("Pass either partId or partIds, not both")');
+    expect(cutOutMcpBlock).toContain('if (!hasPartId && !hasPartIds) throw new Error("Pass partId or partIds")');
     expect(cutOutMcpBlock).toContain('if (!Array.isArray(params.partIds) || params.partIds.length === 0');
     expect(cutOutMcpBlock).toContain('if (new Set(requestedPartIds).size !== requestedPartIds.length) throw new Error("partIds must not contain duplicates")');
     expect(cutOutMcpBlock).toContain('if (requestedPartIds.includes(host.id)) throw new Error("hostId must not be in partIds")');
