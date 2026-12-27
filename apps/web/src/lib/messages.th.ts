@@ -7570,6 +7570,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "workspace.showHoverHintsHint": "ป้ายข้อความเล็กๆ ที่เบราว์เซอร์แสดงเมื่อวางเมาส์บนปุ่ม จุดจับ หรือลูกศร (เช่น ความสูง ความกว้าง ปรับขนาด ...) ปิดได้หากบังชิ้นงานของคุณ ส่วนปุ่มเครื่องหมายคำถามและการค้นหาคำสั่งจะยังคงอยู่",
   "workspace.hoverHintsOffOnWorkplaneOnly": "ปิดเฉพาะบนระนาบทำงาน",
   "workspace.hoverHintsOffOnWorkplaneOnlyHint": "คำแนะนำจะหายไปเฉพาะเหนือมุมมอง 3D และสเก็ตช์ ส่วนริบบอน แถบมุมมอง และหน้าต่างยังคงมีคำแนะนำของตัวเอง",
+  "workspace.showToolCards": "การ์ดช่วยเหลือในริบบอน",
+  "workspace.showToolCardsHint": "วางเมาส์ค้างไว้บนเครื่องมือในริบบอนหนึ่งวินาที แล้วการ์ดจะบอกว่าเครื่องมือนั้นทำอะไร โดยหลายเครื่องมือมีภาพประกอบ ปิดได้หากชื่ออย่างเดียวเพียงพอสำหรับคุณ",
   "workspace.startInPerspective": "เริ่มตัวแก้ไขในมุมมองเปอร์สเปกทีฟ",
   "workspace.startWithCornerRuler": "เริ่มดีไซน์ใหม่พร้อมฉากวัดมุม",
   "workspace.startWithCornerRulerHint": "ใช้กับทุกดีไซน์ใหม่ในเบราว์เซอร์นี้ ดีไซน์ที่มีอยู่แล้วจะไม่เปลี่ยน",

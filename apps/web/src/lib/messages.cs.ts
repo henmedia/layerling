@@ -7752,6 +7752,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "workspace.showHoverHintsHint": "Malé štítky, které prohlížeč ukáže, když myš spočine na tlačítku, úchytu nebo šipce (Výška, Šířka, Změnit rozměry ...). Vypněte je, pokud zakrývají práci; otazníky a vyhledávání příkazů zůstávají.",
   "workspace.hoverHintsOffOnWorkplaneOnly": "Vypnout jen na pracovní ploše",
   "workspace.hoverHintsOffOnWorkplaneOnlyHint": "Nápovědy zmizí jen nad 3D pohledem a náčrtem; pás nástrojů, lišta pohledu a okna si své ponechají.",
+  "workspace.showToolCards": "Karty nápovědy na pásu nástrojů",
+  "workspace.showToolCardsHint": "Nechte myš vteřinu na nástroji na pásu a karta řekne, co dělá, u mnoha nástrojů i s obrázkem. Vypněte, pokud vám stačí název.",
   "workspace.startInPerspective": "Spouštět editor v perspektivním pohledu",
   "workspace.startWithCornerRuler": "Začínat nové návrhy s úhelníkem",
   "workspace.startWithCornerRulerHint": "Platí pro každý nový návrh v tomto prohlížeči. Stávající návrhy zůstanou, jak jsou.",

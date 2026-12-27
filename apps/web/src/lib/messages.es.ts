@@ -7669,6 +7669,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "workspace.showHoverHintsHint": "Las etiquetas pequeñas que muestra el navegador cuando el ratón se detiene sobre un botón, un tirador o una flecha (Altura, Anchura, Redimensionar…). Desactívalas si tapan tu trabajo; los signos de interrogación y la búsqueda de comandos siguen ahí.",
   "workspace.hoverHintsOffOnWorkplaneOnly": "Desactivar solo en el plano de trabajo",
   "workspace.hoverHintsOffOnWorkplaneOnlyHint": "Los avisos desaparecen solo sobre la vista 3D y el boceto; la cinta, la barra de vista y las ventanas conservan los suyos.",
+  "workspace.showToolCards": "Tarjetas de ayuda en la cinta",
+  "workspace.showToolCardsHint": "Deja el ratón un segundo sobre una herramienta de la cinta y una tarjeta explica qué hace, en muchas herramientas con una imagen. Desactívalo si te basta con el nombre.",
   "workspace.startInPerspective": "Abrir el editor en vista en perspectiva",
   "workspace.startWithCornerRuler": "Empezar los diseños nuevos con una escuadra",
   "workspace.startWithCornerRulerHint": "Vale para cada diseño nuevo de este navegador. Los diseños que ya existen se quedan como están.",

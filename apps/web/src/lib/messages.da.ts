@@ -7340,6 +7340,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "workspace.showHoverHintsHint": "De små skilte, browseren viser, når musen hviler på en knap, et håndtag eller en pil (Højde, Bredde, Ændr størrelse …). Slå fra, hvis de dækker dit arbejde; spørgsmålstegnene og kommandosøgningen bliver.",
   "workspace.hoverHintsOffOnWorkplaneOnly": "Kun slået fra på arbejdsplanet",
   "workspace.hoverHintsOffOnWorkplaneOnlyHint": "Hjælpeteksterne forsvinder kun over 3D-visningen og skitsen; båndet, visningsbjælken og vinduerne beholder deres.",
+  "workspace.showToolCards": "Hjælpekort i båndet",
+  "workspace.showToolCardsHint": "Lad musen hvile et sekund på et værktøj i båndet, så fortæller et kort, hvad det gør, for mange værktøjer med et billede. Slå fra, hvis navnet er nok for dig.",
   "workspace.startInPerspective": "Start editoren i perspektivvisning",
   "workspace.startWithCornerRuler": "Start nye designs med vinkelmåler",
   "workspace.startWithCornerRulerHint": "Gælder hvert nyt design i denne browser. Eksisterende designs forbliver, som de er.",

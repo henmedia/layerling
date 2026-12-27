@@ -306,6 +306,8 @@ Sen alla oleva {{ui:workspace.holeOpacity}} määrittää, kuinka peittävinä r
 
 {{ui:workspace.showHoverHints}}: pienet kyltit, jotka ilmestyvät, kun hiiri pysähtyy painikkeen, kahvan tai nuolen päälle. Pois päältä ne eivät näy missään; kysymysmerkit ja komentohaku ([[Ctrl]]+[[K]]) selittävät työkalut edelleen. Kun ne ovat pois päältä, alla oleva {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} pitää vihjeet valintanauhassa, näkymäpalkissa ja ikkunoissa ja poistaa ne vain 3D-näkymän ja luonnoksen päältä.
 
+{{ui:workspace.showToolCards}}: Pidä hiirtä sekunnin ajan valintanauhan työkalun päällä, niin kortti kertoo, mitä se tekee, monista työkaluista myös kuvan kanssa. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) näyttää saman tekstin ja kuvan napsautuksella, myös tabletilla.
+
 {{ui:workspace.viewCubeKeepsTurn}}: näkymäkuution Ylhäältä- tai Alhaalta-kohdan napsautus tai näppäimet 5 ja 6 katsovat suoraan alas tai ylös ja pitävät näkymän käännettynä nykyiseen suuntaansa pyöristettynä lähimpään neljänneskierrokseen. Jos katsoit alustaa oikealta, oikea puoli pysyy alareunassa. Pois päältä, kuten oletuksena, etupuoli on aina alareunassa.
 
 {{ui:workspace.viewCubeLocksSideView}}: oletuksena pois päältä. Kun se on käytössä, näkymäkuution sivun napsautus tai näppäimet [[1]]–[[6]] pitävät näkymän tasaisena kyseisellä sivulla, kunnes vapautat sen [[Esc]]-näppäimellä, lukosta tai samalta sivulta uudelleen. Pois päältä näkymä kääntyy kyseiselle sivulle ja sitä voi kääntää heti vapaasti. Koskee kaikkia tämän selaimen malleja.

@@ -98,6 +98,7 @@ export function AppFooter({
   version,
   showHoverHints,
   hoverHintsSkip,
+  toolCards,
   updateInfo,
   onBugReport,
   onShowWelcome,
@@ -110,6 +111,8 @@ export function AppFooter({
   showHoverHints?: boolean;
   /** Controls that get no hover bubble while the hints are off only on the workplane (Discussion #2459). */
   hoverHintsSkip?: (element: Element) => boolean;
+  /** The help cards of the ribbon's tools (Discussion #3140). */
+  toolCards?: boolean;
   updateInfo?: AppUpdateInfo | null;
   /** Im Editor: den Entwurf als Fehlerbericht speichern. */
   onBugReport?: () => void;
@@ -135,13 +138,15 @@ export function AppFooter({
 
   // The footer is all links out of the program: the project, the forum, the release notes, the support page (#695). Only
   // the memory bar is none, and keeps its place in the row under the workspace.
-  if (simpleMode) return memoryMeter ? <footer className="dashboard-legal editor-legal">{memoryMeter}</footer> : null;
+  // The hover bubble leads nowhere either, and its cards explain the few tools there are.
+  const hoverTips = variant === "editor" && showHoverHints !== false ? <PenHoverTips skip={hoverHintsSkip} cards={toolCards} /> : null;
+  if (simpleMode) return <>{hoverTips}{memoryMeter ? <footer className="dashboard-legal editor-legal">{memoryMeter}</footer> : null}</>;
 
   return (
     <>
     {variant === "editor" ? <InstallAppHint variant="editor" /> : null}
     {variant === "editor" ? <TabletHint variant="editor" /> : null}
-    {variant === "editor" && showHoverHints !== false ? <PenHoverTips skip={hoverHintsSkip} /> : null}
+    {hoverTips}
     {sponsor && supportCardEnabled(SUPPORT_SETTINGS) ? <SupportNudge href={sponsor.href} /> : null}
     <footer className={variant === "editor" ? "dashboard-legal editor-legal" : "dashboard-legal"}>
       <div className="dashboard-legal-group">

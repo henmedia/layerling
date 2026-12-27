@@ -306,6 +306,8 @@ Altındaki {{ui:workspace.holeOpacity}}, deliklerin yüzde 10 ile 90 arasında n
 
 {{ui:workspace.showHoverHints}}: fare bir düğmenin, tutamacın veya okun üzerinde beklediğinde beliren küçük ipucu etiketleridir. Kapatıldığında hiçbir yerde görünmezler; soru işaretleri ve komut araması ([[Ctrl]]+[[K]]) araçları açıklamaya devam eder. Kapalıyken alttaki {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} şeritteki, görünüm çubuğundaki ve pencerelerdeki ipuçlarını korur ve onları yalnızca 3D görünümün ve eskizin üzerinde kaldırır.
 
+{{ui:workspace.showToolCards}}: Fareyi şeritteki bir aracın üzerinde bir saniye bekletin; bir kart aracın ne yaptığını anlatır, birçok araçta resimle birlikte. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) aynı metni ve resmi bir tıklamayla gösterir, tablette de.
+
 {{ui:workspace.viewCubeKeepsTurn}}: görünüm küpünde Üst veya Alt yüzeye tıklandığında ya da 5 ve 6 tuşlarına basıldığında doğrudan aşağı veya yukarı bakar ve görünümü en yakın çeyrek dönüşe yuvarlayarak mevcut yönünü korur. Tablaya sağdan bakıyorsanız, sağ taraf altta kalır. Başlangıçta olduğu gibi kapalıyken ön taraf her zaman altta yer alır.
 
 {{ui:workspace.viewCubeLocksSideView}}: varsayılan olarak kapalıdır. Açıkken görünüm küpünün bir yüzüne tıklamak veya [[1]]–[[6]] tuşları, [[Esc]], kilit simgesi ya da aynı yüze tekrar tıklayarak serbest bırakana kadar görünümü o yüzde düz tutar. Kapalıyken görünüm o yüze döner ve hemen serbestçe döndürülebilir. Bu tarayıcıdaki tüm tasarımlar için geçerlidir.

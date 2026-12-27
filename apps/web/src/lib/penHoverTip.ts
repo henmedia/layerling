@@ -14,9 +14,9 @@ export const PEN_TIP_HEIGHT = 44;
 
 export type PenTipRect = { left: number; right: number; top: number; bottom: number };
 
-export function penTipPosition(rect: PenTipRect, viewport: { width: number; height: number }, preferAbove = false, height = PEN_TIP_HEIGHT) {
+export function penTipPosition(rect: PenTipRect, viewport: { width: number; height: number }, preferAbove = false, height = PEN_TIP_HEIGHT, halfWidth = PEN_TIP_HALF_WIDTH) {
   const centre = (rect.left + rect.right) / 2;
-  const left = Math.min(Math.max(centre, PEN_TIP_HALF_WIDTH + 8), Math.max(viewport.width - PEN_TIP_HALF_WIDTH - 8, PEN_TIP_HALF_WIDTH + 8));
+  const left = Math.min(Math.max(centre, halfWidth + 8), Math.max(viewport.width - halfWidth - 8, halfWidth + 8));
   const below = rect.bottom + PEN_TIP_GAP;
   const fitsBelow = below + height <= viewport.height;
   const fitsAbove = rect.top - PEN_TIP_GAP - height >= 8;

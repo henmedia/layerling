@@ -8057,6 +8057,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.showHoverHintsHint": "Маленькие подписи, которые браузер показывает, когда мышь задерживается на кнопке, маркере или стрелке (Высота, Ширина, Изменить размер ...). Отключите их, если они закрывают работу; вопросительные знаки и поиск команд остаются.",
   "workspace.hoverHintsOffOnWorkplaneOnly": "Выключить только на рабочей плоскости",
   "workspace.hoverHintsOffOnWorkplaneOnlyHint": "Подсказки исчезают только над 3D-видом и эскизом; лента, панель вида и окна сохраняют свои.",
+  "workspace.showToolCards": "Карточки справки на панели инструментов",
+  "workspace.showToolCardsHint": "Задержите мышь на секунду на инструменте панели, и карточка расскажет, что он делает, для многих инструментов с картинкой. Отключите, если вам достаточно названия.",
   "workspace.startInPerspective": "Открывать редактор в перспективном виде",
   "workspace.startWithCornerRuler": "Начинать новые проекты с угольником",
   "workspace.startWithCornerRulerHint": "Действует для каждого нового проекта в этом браузере. Уже существующие проекты остаются как есть.",

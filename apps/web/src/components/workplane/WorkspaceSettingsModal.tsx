@@ -1549,6 +1549,14 @@ export function WorkspaceSettingsModal({
                       onChange={(hoverHintsOffOnWorkplaneOnly) => patchWorkspace({ hoverHintsOffOnWorkplaneOnly })}
                     />
                   )}
+                  {workspace.showHoverHints || workspace.hoverHintsOffOnWorkplaneOnly ? (
+                    <WorkspaceToggle
+                      label={t("workspace.showToolCards")}
+                      description={t("workspace.showToolCardsHint")}
+                      checked={workspace.showToolCards}
+                      onChange={(showToolCards) => patchWorkspace({ showToolCards })}
+                    />
+                  ) : null}
                   <WorkspaceToggle
                     label={t("workspace.startInPerspective")}
                     checked={startInPerspective}

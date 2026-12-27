@@ -79,7 +79,7 @@ export function precachePaths(relativeFiles) {
  * under it (guideDir in languages.ts), as opposed to the program's files and the site's top-level pages.
  */
 export function isGuidePath(path) {
-  return /^\/guide\/(?:[^/]+\/)?(?:[^/]+\.html|search-index\.json)$/.test(path);
+  return /^\/guide\/(?:[^/]+\/)?(?:[^/]+\.html|(?:search-index|tool-cards)\.json)$/.test(path);
 }
 
 /** A file's content hash as the service worker checks it: SHA-256, the first 16 hex digits. */

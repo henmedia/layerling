@@ -7760,6 +7760,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.showHoverHintsHint": "Etichetele mici pe care browserul le arată când mouse-ul se oprește pe un buton, un mâner sau o săgeată (Înălțime, Lățime, Redimensionează …). Dezactivează-le dacă îți acoperă lucrul; semnele de întrebare și căutarea de comenzi rămân.",
   "workspace.hoverHintsOffOnWorkplaneOnly": "Oprite doar pe planul de lucru",
   "workspace.hoverHintsOffOnWorkplaneOnlyHint": "Sugestiile dispar doar deasupra vederii 3D și a schiței; panglica, bara de vizualizare și ferestrele le păstrează pe ale lor.",
+  "workspace.showToolCards": "Carduri de ajutor în panglică",
+  "workspace.showToolCardsHint": "Ține mouse-ul o secundă pe un instrument din panglică și un card îți spune ce face, la multe instrumente cu o imagine. Dezactivează dacă îți ajunge numele.",
   "workspace.startInPerspective": "Pornește editorul în vedere în perspectivă",
   "workspace.startWithCornerRuler": "Pornește proiectele noi cu un echer",
   "workspace.startWithCornerRulerHint": "Se aplică fiecărui proiect nou din acest browser. Proiectele pe care le ai deja rămân neschimbate.",

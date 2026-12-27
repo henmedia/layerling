@@ -7573,6 +7573,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "workspace.showHoverHintsHint": "Les petites étiquettes que le navigateur affiche quand la souris s'arrête sur un bouton, une poignée ou une flèche (Hauteur, Largeur, Redimensionner…). Désactivez-les si elles masquent votre travail ; les points d'interrogation et la recherche de commandes restent.",
   "workspace.hoverHintsOffOnWorkplaneOnly": "Désactivées seulement sur le plan de travail",
   "workspace.hoverHintsOffOnWorkplaneOnlyHint": "Les info-bulles disparaissent seulement au-dessus de la vue 3D et de l’esquisse ; le ruban, la barre de vue et les fenêtres gardent les leurs.",
+  "workspace.showToolCards": "Fiches d’aide dans le ruban",
+  "workspace.showToolCardsHint": "Laissez la souris une seconde sur un outil du ruban : une fiche dit ce qu’il fait, avec une image pour de nombreux outils. Désactivez-les si le nom vous suffit.",
   "workspace.startInPerspective": "Démarrer l'éditeur en vue perspective",
   "workspace.startWithCornerRuler": "Commencer les nouveaux designs avec une équerre",
   "workspace.startWithCornerRulerHint": "Vaut pour chaque nouveau design de ce navigateur. Les designs existants restent tels quels.",

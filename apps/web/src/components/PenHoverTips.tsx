@@ -2,13 +2,31 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { isAppleTouchDevice } from "@/lib/fileAccept";
+import { ToolCardPicture } from "@/components/ToolCardPicture";
+import { getLanguage } from "@/lib/i18n";
+import { loadToolCards, toolWithCard, type ToolCard } from "@/lib/toolCardIndex";
 import { holdTitle, hoverTipFor, hoverTitled, hoverTitleOf, PEN_TIP_HEIGHT, penTipPosition, type PenTipRect } from "@/lib/penHoverTip";
 
 /** The pointer has to rest on a control this long before its name appears, as a mouse waits for a tooltip. */
 const SHOW_DELAY_MS = 350;
+/** And this long before a tool of the ribbon explains itself in a card (Discussion #3140): whoever knows the tool has clicked by then. */
+const CARD_DELAY_MS = 1000;
+/** Half of .tool-help-card's width. */
+const CARD_HALF_WIDTH = 160;
 
 /** `height` is the bubble's height the place was worked out for; `anchor` and `preferAbove` work it out again. */
-type Tip = { text: string; left: number; top: number; above: boolean; height: number; anchor: PenTipRect; preferAbove: boolean };
+type Tip = { text: string; left: number; top: number; above: boolean; height: number; anchor: PenTipRect; preferAbove: boolean; card?: ToolCard };
+
+/**
+ * Where a card hangs: at its button's middle, but under the whole row of tools it stands in, also in the open box of a
+ * folded group, so it does not cover the tools beside it. A column of tools (the floating favourites) counts by the button.
+ */
+function cardAnchor(element: Element): PenTipRect {
+  const box = element.getBoundingClientRect();
+  const row = element.closest(".toolbar-section-tools")?.getBoundingClientRect();
+  const beside = row && row.height > 0 && row.height < 200 ? row : box;
+  return { left: box.left, right: box.right, top: beside.top, bottom: beside.bottom };
+}
 
 function runsAsInstalledApp() {
   return window.matchMedia("(display-mode: standalone)").matches
@@ -22,24 +40,31 @@ function runsAsInstalledApp() {
  * app the browser's own tooltip comes late or not at all (#1013), so there the mouse gets the bubble too.
  * While the bubble is in charge of a control its title is held back, or the browser's tooltip would
  * come up as well.
+ *
+ * A tool of the ribbon goes on from its name to a card that says what it does, with a picture (Discussion #3140). For those
+ * the bubble is in charge in every browser: a tooltip of the browser would lie over the card.
  */
 /** `skip`: controls that get no bubble, as the hover hints are off over them (the workplane, Discussion #2459). */
-export function PenHoverTips({ skip }: { skip?: (element: Element) => boolean } = {}) {
+export function PenHoverTips({ skip, cards = false }: { skip?: (element: Element) => boolean; cards?: boolean } = {}) {
   const [tip, setTip] = useState<Tip | null>(null);
   const skipRef = useRef(skip);
   skipRef.current = skip;
+  const cardsRef = useRef(cards);
+  cardsRef.current = cards;
 
   useEffect(() => {
     const place = {
       appleTouch: isAppleTouchDevice(navigator.userAgent, navigator.maxTouchPoints ?? 0),
       installedApp: runsAsInstalledApp(),
     };
-    if (!place.appleTouch && !place.installedApp) return;
     let current: HTMLElement | null = null;
     let release: (() => void) | null = null;
     let timer: number | undefined;
+    let cardTimer: number | undefined;
     const quiet = () => {
       window.clearTimeout(timer);
+      window.clearTimeout(cardTimer);
+      cardTimer = undefined;
       setTip(null);
     };
     const hide = () => {
@@ -49,9 +74,11 @@ export function PenHoverTips({ skip }: { skip?: (element: Element) => boolean } 
       current = null;
     };
     const move = (event: PointerEvent) => {
-      if (!hoverTipFor(event.pointerType, place) || event.buttons !== 0) return;
+      if (event.pointerType === "touch" || event.buttons !== 0) return;
       const found = hoverTitled(event.target);
-      if (!found || skipRef.current?.(found.element)) {
+      // Interactive Help explains the tools itself, on a click.
+      const tool = found && cardsRef.current && !document.body.classList.contains("help-mode") ? toolWithCard(found.element) : "";
+      if (!found || (!tool && !hoverTipFor(event.pointerType, place)) || skipRef.current?.(found.element)) {
         if (current) hide();
         return;
       }
@@ -69,6 +96,20 @@ export function PenHoverTips({ skip }: { skip?: (element: Element) => boolean } 
         const position = penTipPosition(anchor, { width: window.innerWidth, height: window.innerHeight }, preferAbove);
         setTip({ text, left: position.left, top: position.top, above: position.above, height: PEN_TIP_HEIGHT, anchor, preferAbove });
       }, SHOW_DELAY_MS);
+      if (!tool) return;
+      const loading = loadToolCards(getLanguage());
+      cardTimer = window.setTimeout(() => {
+        const asked = cardTimer;
+        void loading.then((index) => {
+          const card = index?.[tool];
+          const text = hoverTitleOf(found.element);
+          // Meanwhile the pointer may have moved on, or a click put the bubble away.
+          if (!card || !text || cardTimer !== asked || current !== found.element || !found.element.isConnected) return;
+          const anchor = cardAnchor(found.element);
+          const position = penTipPosition(anchor, { width: window.innerWidth, height: window.innerHeight }, false, PEN_TIP_HEIGHT, CARD_HALF_WIDTH);
+          setTip({ text, left: position.left, top: position.top, above: position.above, height: PEN_TIP_HEIGHT, anchor, preferAbove: false, card });
+        });
+      }, CARD_DELAY_MS);
     };
     // A click or a key only puts the bubble away: like the browser's tooltip it stays away until the
     // pointer moves on to another control, and so does the title.
@@ -100,14 +141,20 @@ export function PenHoverTips({ skip }: { skip?: (element: Element) => boolean } 
     if (!tip || !bubble.current) return;
     const height = Math.ceil(bubble.current.getBoundingClientRect().height);
     if (!height || height === tip.height) return;
-    const position = penTipPosition(tip.anchor, { width: window.innerWidth, height: window.innerHeight }, tip.preferAbove, height);
+    const position = penTipPosition(tip.anchor, { width: window.innerWidth, height: window.innerHeight }, tip.preferAbove, height, tip.card ? CARD_HALF_WIDTH : undefined);
     setTip({ ...tip, left: position.left, top: position.top, above: position.above, height });
   }, [tip]);
 
   if (!tip) return null;
   return (
-    <div ref={bubble} className={tip.above ? "pen-hover-tip pen-hover-tip-above" : "pen-hover-tip"} role="tooltip" style={{ left: tip.left, top: tip.top }}>
-      {tip.text}
+    <div ref={bubble} className={`pen-hover-tip${tip.above ? " pen-hover-tip-above" : ""}${tip.card ? " tool-help-card" : ""}`} role="tooltip" style={{ left: tip.left, top: tip.top }}>
+      {tip.card ? (
+        <>
+          <strong>{tip.text}</strong>
+          <ToolCardPicture card={tip.card} key={tip.card.p} />
+          <p>{tip.card.t}</p>
+        </>
+      ) : tip.text}
     </div>
   );
 }

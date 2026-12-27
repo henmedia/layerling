@@ -1680,6 +1680,33 @@ a.install-app-hint-button {
   transform: translate(-50%, -100%);
 }
 
+/* The help card a tool of the ribbon opens into when the mouse stays on it (Discussion #3140). PenHoverTips knows its half width. */
+.pen-hover-tip.tool-help-card {
+  width: 320px;
+  max-width: calc(100vw - 16px);
+  padding: 10px 12px 11px;
+  border-radius: 10px;
+}
+
+.tool-help-card strong {
+  display: block;
+}
+
+.tool-help-card p {
+  margin: 7px 0 0;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.tool-card-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 8px;
+  border-radius: 6px;
+}
+
 /* On a tablet over https both cards can float at once (install and tablet): the tablet card steps up. */
 body:has(.install-app-hint-floating:not(.tablet-hint)) .install-app-hint.install-app-hint-floating.tablet-hint {
   bottom: calc(230px + var(--plate-bar-room, 0px));

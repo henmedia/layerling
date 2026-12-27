@@ -1283,6 +1283,8 @@ export type WorkplaneWorkspaceSettings = {
   showHoverHints: boolean;
   /** With hover hints off, they go only over the 3D view and the sketch; the ribbon, the bars and the windows keep theirs (Discussion #2459). */
   hoverHintsOffOnWorkplaneOnly: boolean;
+  /** A tool of the ribbon explains itself in a card with a picture when the mouse rests on it (Discussion #3140). */
+  showToolCards: boolean;
   /** The editor opens a design with the view's scrollbars shown (Discussion #1241); the view bar still switches them. */
   startWithScrollbars: boolean;
   /** A folded view bar opens while the mouse is over its arrow and folds again once the mouse has left it (Discussion #1552). */

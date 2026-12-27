@@ -7576,6 +7576,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "workspace.showHoverHintsHint": "A kis feliratok, amelyeket a böngésző mutat, ha az egér egy gombon, fogantyún vagy nyílon pihen (Magasság, Szélesség, Átméretezés ...). Kapcsold ki, ha takarják a munkát; a kérdőjelek és a parancskeresés megmarad.",
   "workspace.hoverHintsOffOnWorkplaneOnly": "Csak a munkasíkon kikapcsolva",
   "workspace.hoverHintsOffOnWorkplaneOnlyHint": "A tippek csak a 3D nézet és a vázlat fölött tűnnek el; a szalag, a nézetsáv és az ablakok megtartják a sajátjukat.",
+  "workspace.showToolCards": "Súgókártyák a szalagon",
+  "workspace.showToolCardsHint": "Tartsa az egeret egy másodpercig a szalag egyik eszközén, és egy kártya elmondja, mire való, sok eszköznél képpel. Kapcsolja ki, ha elég a név.",
   "workspace.startInPerspective": "A szerkesztő perspektivikus nézetben induljon",
   "workspace.startWithCornerRuler": "Az új tervek derékszögvonalzóval induljanak",
   "workspace.startWithCornerRulerHint": "Minden új tervre érvényes ebben a böngészőben. A meglévő tervek változatlanok maradnak.",

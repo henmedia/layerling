@@ -10,6 +10,8 @@ import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { loadGuideIndex, lookupHelp, resolveHelpTarget, type HelpResult } from "@/lib/guideHelp";
 import { getLanguage, t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
+import { ToolCardPicture } from "@/components/ToolCardPicture";
+import { helpWithToolCard, loadToolCards, toolWithCard, type ToolCard } from "@/lib/toolCardIndex";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 
 /** The list of updates: it holds no tool, only text to read beside the mode, so it scrolls, opens its links and closes. */
@@ -56,7 +58,7 @@ export function helpKeyAction(event: Pick<KeyboardEvent, "key" | "code" | "ctrlK
 type Asked =
   | { state: "nothing" }
   | { state: "loading"; name: string }
-  | { state: "done"; name: string; result: HelpResult; href: string | null }
+  | { state: "done"; name: string; result: HelpResult; href: string | null; card?: ToolCard }
   | { state: "panel"; name: string; href: string }
   | { state: "noIndex"; name: string };
 
@@ -142,14 +144,17 @@ export function InteractiveHelp({ onExit }: { onExit: () => void }) {
         return;
       }
       setAsked({ state: "loading", name: target.name });
-      void loadGuideIndex(language).then((index) => {
+      // A tool of the ribbon has the words and the picture of its help card (Discussion #3140).
+      const tool = toolWithCard(target.element);
+      void Promise.all([loadGuideIndex(language), tool ? loadToolCards(language) : null]).then(([index, cards]) => {
         // A later click has its own answer coming.
         if (requestRef.current !== request) return;
         if (!index) {
           setAsked({ state: "noIndex", name: target.name });
           return;
         }
-        setAsked({ state: "done", name: target.name, result: lookupHelp(index, target.name, language), href: target.guideHref });
+        const card = cards?.[tool];
+        setAsked({ state: "done", name: target.name, result: helpWithToolCard(lookupHelp(index, target.name, language), card, index), href: target.guideHref, card });
       });
     };
 
@@ -256,6 +261,7 @@ export function InteractiveHelp({ onExit }: { onExit: () => void }) {
       {best ? (
         <section className="interactive-help-answer">
           <small>{best.entry.h ? `${best.entry.c} › ${best.entry.h}` : best.entry.c}</small>
+          {asked.state === "done" && asked.card ? <ToolCardPicture card={asked.card} key={asked.card.p} /> : null}
           <p>{best.summary}</p>
         </section>
       ) : null}

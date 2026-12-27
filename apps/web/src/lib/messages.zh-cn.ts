@@ -7578,6 +7578,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "workspace.showHoverHintsHint": "鼠标停在按钮、手柄或箭头上时，浏览器显示的小标签（高度、宽度、调整大小等）。如果它们遮住了你的工作，可以关闭；问号和命令搜索仍然保留。",
   "workspace.hoverHintsOffOnWorkplaneOnly": "仅在工作平面上关闭",
   "workspace.hoverHintsOffOnWorkplaneOnlyHint": "提示只在 3D 视图和草图上方消失；功能区、视图栏和窗口保留各自的提示。",
+  "workspace.showToolCards": "功能区帮助卡片",
+  "workspace.showToolCardsHint": "将鼠标停在功能区的工具上一秒，就会出现一张卡片说明它的作用，许多工具还配有图片。如果只看名称就够了，可以关闭。",
   "workspace.startInPerspective": "编辑器以透视视图启动",
   "workspace.startWithCornerRuler": "新设计自带直角尺",
   "workspace.startWithCornerRulerHint": "适用于此浏览器中的每个新设计。已有的设计保持不变。",

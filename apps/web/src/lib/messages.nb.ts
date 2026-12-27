@@ -7570,6 +7570,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "workspace.showHoverHintsHint": "De små skiltene nettleseren viser når musen hviler på en knapp, et håndtak eller en pil (Høyde, Bredde, Endre størrelse …). Slå av hvis de dekker arbeidet; spørsmålstegnene og kommandosøket blir.",
   "workspace.hoverHintsOffOnWorkplaneOnly": "Bare av på arbeidsplanet",
   "workspace.hoverHintsOffOnWorkplaneOnlyHint": "Hintene forsvinner bare over 3D-visningen og skissen; verktøybåndet, visningslinjen og vinduene beholder sine.",
+  "workspace.showToolCards": "Hjelpekort i verktøybåndet",
+  "workspace.showToolCardsHint": "La musen hvile et sekund på et verktøy i båndet, så forteller et kort hva det gjør, for mange verktøy med et bilde. Slå av hvis navnet er nok for deg.",
   "workspace.startInPerspective": "Start redigeringsvisningen i perspektivvisning",
   "workspace.startWithCornerRuler": "Start nye design med en vinkelhake",
   "workspace.startWithCornerRulerHint": "Gjelder for alle nye design i denne nettleseren. Design du allerede har, forblir som de er.",

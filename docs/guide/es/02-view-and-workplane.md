@@ -306,6 +306,8 @@ La vista de boceto tiene sus propios colores: {{ui:workspace.sketchBackground}} 
 
 {{ui:workspace.showHoverHints}}: las etiquetas pequeñas que aparecen cuando el ratón se detiene sobre un botón, un tirador o una flecha. Desactivadas, no aparecen en ninguna parte; los signos de interrogación y la búsqueda de comandos ([[Ctrl]]+[[K]]) siguen explicando las herramientas. Si están desactivados, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} debajo mantiene los avisos en la cinta, la barra de vista y las ventanas y los quita solo sobre la vista 3D y el boceto.
 
+{{ui:workspace.showToolCards}}: Deja el ratón un segundo sobre una herramienta de la cinta y una tarjeta explica qué hace, en muchas herramientas con una imagen. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) muestra el mismo texto y la misma imagen con un clic, también en una tableta.
+
 {{ui:workspace.viewCubeKeepsTurn}}: un clic en Superior o Inferior del cubo de vista, o las teclas 5 y 6, mira recto hacia abajo o hacia arriba y deja la vista girada como está, redondeada al cuarto de vuelta más cercano. Si mirabas la placa desde la derecha, el lado derecho queda abajo. Desactivado, como al principio, el frente queda siempre abajo.
 
 {{ui:workspace.viewCubeLocksSideView}}: desactivado por defecto. Si lo activas, un clic en una cara del cubo de vista o las teclas [[1]] a [[6]] mantienen la vista plana en ese lado hasta que la sueltas con [[Esc]], el candado o la misma cara otra vez. Desactivado, la vista gira a ese lado y se puede orbitar de inmediato. Vale para todos los diseños de este navegador.

@@ -306,6 +306,8 @@ Con {{ui:workspace.startWithScrollbars}} un progetto si apre con le barre di sco
 
 {{ui:workspace.showHoverHints}}: le piccole etichette che compaiono quando il mouse si ferma su un pulsante, una maniglia o una freccia. Disattivate, non compaiono da nessuna parte; i punti interrogativi e la ricerca dei comandi ([[Ctrl]]+[[K]]) continuano a spiegare gli strumenti. Se sono spenti, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} qui sotto lascia i suggerimenti nella barra, nella barra della vista e nelle finestre e li toglie solo sopra la vista 3D e lo schizzo.
 
+{{ui:workspace.showToolCards}}: Lascia il mouse per un secondo su uno strumento della barra e una scheda dice che cosa fa, per molti strumenti con un’immagine. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) mostra lo stesso testo e la stessa immagine con un clic, anche su un tablet.
+
 {{ui:workspace.viewCubeKeepsTurn}}: un clic su Alto o Basso del cubo di orientamento, o i tasti 5 e 6, guarda dritto in basso o in alto e lascia la vista ruotata com'è, arrotondata al quarto di giro più vicino. Se guardavi il piano da destra, il lato destro resta in basso. Disattivato, come all'inizio, il fronte è sempre in basso.
 
 {{ui:workspace.viewCubeLocksSideView}}: disattivato per impostazione predefinita. Se attivato, un clic su una faccia del cubo di orientamento o i tasti da [[1]] a [[6]] mantengono la vista piatta su quel lato finché non la liberi con [[Esc]], il lucchetto o la stessa faccia. Disattivato, la vista si gira su quel lato e resta subito libera di ruotare. Vale per tutti i progetti di questo browser.
