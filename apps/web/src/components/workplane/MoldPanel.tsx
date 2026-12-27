@@ -76,13 +76,14 @@ export function MoldPanel({
   const onChange = (patch: Partial<MoldOptions>) => onSettings(
     given.slipAuto && ("slipSides" in patch || "slipBase" in patch || "slipBaseSeam" in patch || "slipTurn" in patch || patch.slipAuto === false) ? { ...found, slipAuto: false, ...patch } : patch);
   const kind = settings.kind;
-  const slider = (key: Limited, step: number, label = t(`mold.${key}`), unit?: string, plain?: { max: number }) => (
+  const slider = (key: Limited, step: number, label = t(`mold.${key}`), unit?: string, plain?: { max: number }, decimals?: number) => (
     <EdgeModifierSlider
       label={label}
       value={settings[key]}
       min={MOLD_LIMITS[key][0]}
       max={MOLD_LIMITS[key][1]}
       step={step}
+      decimals={decimals}
       workspace={workspace}
       length={!unit && !plain}
       unit={unit}
@@ -428,7 +429,7 @@ export function MoldPanel({
             <span>{t("mold.slipBase")}</span>
           </label>
           {settings.slipBase ? slider("slipBaseSeam", 0.5, t("mold.slipBaseSeam")) : null}
-          {settings.slipSides > 1 ? slider("slipTurn", 1, t("mold.slipTurn"), "°") : null}
+          {settings.slipSides > 1 ? slider("slipTurn", 1, t("mold.slipTurn"), "°", undefined, 1) : null}
           {slider("gap", 1, t("mold.slipPlaster"))}
           <label className="edge-modifier-field offset-copy">
             <input type="checkbox" checked={settings.slipSpout} disabled={busy} onChange={(event) => onChange({ slipSpout: event.target.checked })} />

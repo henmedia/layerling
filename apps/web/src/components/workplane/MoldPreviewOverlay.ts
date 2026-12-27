@@ -141,12 +141,15 @@ export function pickMoldHandle(state: ThreeState, clientX: number, clientY: numb
  * Where the dragged knob points: the pointer ray met with the sphere the knob goes round (the nearer side), or where the
  * ray passes closest to the middle when it misses the sphere. A unit vector from the middle, or null.
  */
-export function moldHandleDirection(state: ThreeState, clientX: number, clientY: number, handle: { centre: ClearanceVec3; reach: number }) {
+export function moldHandleDirection(state: ThreeState, clientX: number, clientY: number, handle: { centre: ClearanceVec3; reach: number; oneWay?: boolean }) {
   pointerRayFor(state, clientX, clientY);
   const ray = state.raycaster.ray;
   const middle = new THREE.Vector3(...handle.centre);
   const sphere = new THREE.Sphere(middle, Math.max(handle.reach, 5) * HANDLE_REACH);
-  const point = ray.intersectSphere(sphere, new THREE.Vector3()) ?? ray.closestPointToPoint(middle, new THREE.Vector3());
+  // A slip mold's knob runs round the level ring (y = middle.y); intersecting the sphere would hit its near side first and jump off the cursor on the far half.
+  const point = (handle.oneWay ? ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -middle.y), new THREE.Vector3()) : null)
+    ?? ray.intersectSphere(sphere, new THREE.Vector3())
+    ?? ray.closestPointToPoint(middle, new THREE.Vector3());
   const direction = point.sub(middle);
   return direction.lengthSq() > 1e-9 ? direction.normalize() : null;
 }

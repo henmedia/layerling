@@ -265,7 +265,7 @@ export function slipTurnTowards(direction: readonly [number, number, number], si
   const each = 360 / sides;
   for (const out of sticksOut) {
     const off = ((((out - angle) % each) + 1.5 * each) % each) - each / 2;
-    if (Math.abs(off) <= SNAP) return Math.min(359, Math.round(((angle + off + 360) % 360) * 10) / 10);
+    if (Math.abs(off) <= SNAP) return turnWithin(angle + off, 360);
   }
   return Math.round(angle) % 360;
 }

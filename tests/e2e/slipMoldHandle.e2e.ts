@@ -136,5 +136,8 @@ describe("the seams on the model", () => {
     expect(slipTurnTowards(towards(35), 2, [37])).toBe(37);
     expect(slipTurnTowards(towards(220), 2, [37])).toBe(217);
     expect(slipTurnTowards(towards(359.8), 3, [])).toBe(0);
+    expect(slipTurnTowards(towards(359), 2, [359.6])).toBe(359.6);
+    expect(slipTurnTowards(towards(359), 2, [179.8])).toBe(359.8);
+    expect(slipTurnTowards(towards(359), 2, [359.96])).toBe(0);
   });
 });

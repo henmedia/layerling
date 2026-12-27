@@ -1826,7 +1826,7 @@ export const tools = [
         slipSides: { type: "integer", minimum: 1, maximum: 6, description: "slip: side pieces round the vessel (default 3); 1 is a drop-out mold that lifts off in one piece." },
         slipBase: { type: "boolean", description: "slip: a separate base piece (default true)." },
         slipBaseSeam: { type: "number", minimum: 0, maximum: 200, description: "slip: the base piece's seam, mm above the vessel's bottom (default 8); above a foot, or it warns seamInFoot." },
-        slipTurn: { type: "number", minimum: 0, maximum: 359, description: "slip: the side seams turned about the upright, degrees (default 0)." },
+        slipTurn: { type: "number", minimum: 0, maximum: 359.9, description: "slip: the side seams turned about the upright, degrees (default 0)." },
         slipAuto: { type: "boolean", description: "slip: place the seams for the vessel, one through a handle or a spout that sticks out: the pieces given are kept where they come off, turned if need be, else the fewest that do. Default true when none of slipSides, slipBase, slipBaseSeam and slipTurn is given, else false. The answer's slip.used says what was made; slip.ok false means the cast locks, and an offSeam flag gives the slipTurn that lays a seam through the part." },
         plasterExpansion: { type: "number", minimum: 0, maximum: 2, description: "slip: the plaster's setting expansion, % (default 0.21); with `shrinkage` (the clay's, wet to fired, 10 when the kind is picked in the panel) the vessel is made 1 / ((1 - shrinkage) (1 + expansion)) larger." },
         spare: { type: "number", minimum: 0, maximum: 80, description: "slip: the spare's height above the rim, mm (default 30); with `slipSpout` the printed spout's height." },

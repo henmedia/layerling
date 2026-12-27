@@ -271,7 +271,7 @@ export const MOLD_LIMITS = {
   wall: [2, 20], gap: [3, 50], parting: [5, 95], keySize: [4, 20], keyFit: [0, 0.6], sprueDiameter: [4, 20], ventDiameter: [1.5, 5],
   boltDiameter: [2, 8], floor: [1.2, 10], above: [3, 40], material: [0.1, 5], depth: [1, 30], base: [3, 15], pinDiameter: [3, 10],
   pinFit: [0, 0.6], rounding: [0, 5], shrinkage: [0, 20], density: [0.3, 4], draftLimit: [0, 10], screwDiameter: [2, 8], sprueShiftX: [-100, 100], sprueShiftY: [-100, 100],
-  openTilt: [0, 90], openTurn: [-180, 180], slipSides: [1, 6], slipBaseSeam: [0, 200], slipTurn: [0, 359], slipPlay: [0.05, 1], plasterExpansion: [0, 2], spare: [0, 80], wickDiameter: [1, 5], drainDiameter: [3, 30], allowance: [0, 50], mixA: [1, 1000], mixB: [0, 1000], price: [0, 100000],
+  openTilt: [0, 90], openTurn: [-180, 180], slipSides: [1, 6], slipBaseSeam: [0, 200], slipTurn: [0, 359.9], slipPlay: [0.05, 1], plasterExpansion: [0, 2], spare: [0, 80], wickDiameter: [1, 5], drainDiameter: [3, 30], allowance: [0, 50], mixA: [1, 1000], mixB: [0, 1000], price: [0, 100000],
 } as const;
 type Limited = keyof typeof MOLD_LIMITS;
 
