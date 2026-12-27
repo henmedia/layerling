@@ -123,12 +123,14 @@ const MEDIA_TYPES: Record<EmbedHostFormat, string> = {
 
 export async function fileMessage(fileName: string, blob: Blob) {
   const data = await blob.arrayBuffer();
-  const extension = fileName.slice(fileName.lastIndexOf(".") + 1).toLowerCase() as EmbedHostFormat;
+  const dot = fileName.lastIndexOf(".");
+  const extension = dot >= 0 ? fileName.slice(dot + 1).toLowerCase() : "";
+  const mediaType = (Object.hasOwn(MEDIA_TYPES, extension) ? MEDIA_TYPES[extension as EmbedHostFormat] : "") || blob.type.split(";")[0] || "application/octet-stream";
   return {
     type: "layerling:file" as const,
     version: EMBED_HOST_PROTOCOL_VERSION,
     fileName,
-    mediaType: MEDIA_TYPES[extension] || blob.type.split(";")[0] || "application/octet-stream",
+    mediaType,
     size: data.byteLength,
     data,
   };
@@ -141,7 +143,7 @@ export async function fileMessage(fileName: string, blob: Blob) {
 export function normalizeHostOrigin(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const written = value.trim().replace(/\/$/, "");
-  if (!/^https?:\/\/[^/?#@\s\\]+$/i.test(written)) return null;
+  if (!/^https?:\/\/[^/?#@\s\\]+$/i.test(written) || written.endsWith(":")) return null;
   try {
     // As the browser writes it in event.origin: lower case, without a default port.
     return new URL(written).origin;
@@ -249,8 +251,9 @@ export function createEmbedHostLink(
   };
   const onMessage = (event: MessageEvent) => {
     if (event.source !== (parent as unknown)) return;
-    if (allowed === null) waiting.push(event);
-    else handle(event);
+    if (allowed === null) {
+      if (parseHostMessage(event.data) || parseOpenMessage(event.data)) waiting.push(event);
+    } else handle(event);
   };
   self.addEventListener("message", onMessage);
   if (options.allowedOrigins) {

@@ -29,6 +29,7 @@ import { FILE_STUCK_MS, fileStuckMs, isPickerCancelled, withinTime, type LylFile
 import { rememberFolderBackup } from "@/lib/backupState";
 import { designContentOffThread } from "@/lib/designContentOffThread";
 import { createLocalId } from "@/lib/localIds";
+import { loadRepairing } from "@/lib/programFileRepair";
 import { sha256Hex } from "@/lib/projectAssets";
 
 const DB_NAME = "layerling-file-backups";
@@ -299,7 +300,7 @@ function base64(bytes: Uint8Array) {
 /** The picture in a .lyl package, as a data URL, or null for a package without one (or an old JSON design). */
 export async function thumbnailOfPackage(bytes: Uint8Array): Promise<string | null> {
   try {
-    const { unzipBoundedEntries } = await import("@/lib/boundedUnzip");
+    const { unzipBoundedEntries } = await loadRepairing(() => import("@/lib/boundedUnzip"));
     const files = unzipBoundedEntries(bytes, {
       filter: (file) => file.name === LYL_THUMBNAIL_FILE,
       maxTotalBytes: 16 * 1024 * 1024,

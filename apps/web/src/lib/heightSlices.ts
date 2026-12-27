@@ -68,10 +68,17 @@ export function sliceMeshAtHeights(vertices: readonly Vec3[], faces: readonly Fa
   };
   const result: Face[] = [];
   const sources: number[] = [];
+  const samePoint = (a: number, b: number) => {
+    if (a === b) return true;
+    const p = out[a], q = out[b];
+    return Math.round(p[0] * 1e6) === Math.round(q[0] * 1e6)
+      && Math.round(p[1] * 1e6) === Math.round(q[1] * 1e6)
+      && Math.round(p[2] * 1e6) === Math.round(q[2] * 1e6);
+  };
   const emit = (polygon: number[], source: number) => {
     for (let index = 1; index + 1 < polygon.length; index += 1) {
       const face: Face = [polygon[0], polygon[index], polygon[index + 1]];
-      if (face[0] === face[1] || face[1] === face[2] || face[0] === face[2]) continue;
+      if (samePoint(face[0], face[1]) || samePoint(face[1], face[2]) || samePoint(face[0], face[2])) continue;
       result.push(face);
       sources.push(source);
     }
@@ -82,7 +89,7 @@ export function sliceMeshAtHeights(vertices: readonly Vec3[], faces: readonly Fa
     const high = Math.max(...ys);
     let polygon: number[] = [...face];
     for (const level of sorted) {
-      if (level <= low + 1e-9 || level >= high - 1e-9) continue;
+      if (level <= low + 1e-12 || level >= high - 1e-12) continue;
       // Split the polygon at the level into the part below and the part above, keeping the order.
       const below: number[] = [];
       const above: number[] = [];
@@ -293,7 +300,7 @@ export function countSlicedFacesForTwist(
     let firstLevel = -1;
     for (let li = 0; li < nLevels; li += 1) {
       const level = levels[li];
-      if (level > low + 1e-9 && level < high - 1e-9) {
+      if (level > low + 1e-12 && level < high - 1e-12) {
         firstLevel = li;
         break;
       }
@@ -307,7 +314,7 @@ export function countSlicedFacesForTwist(
     let polygon: Vec3[] = [[x0, y0, z0], [x1, y1, z1], [x2, y2, z2]];
     for (let li = firstLevel; li < nLevels; li += 1) {
       const level = levels[li];
-      if (level >= high - 1e-9) break;
+      if (level >= high - 1e-12) break;
       const below: Vec3[] = [];
       const above: Vec3[] = [];
       const pLen = polygon.length;

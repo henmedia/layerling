@@ -110,12 +110,14 @@ const breathe = () => new Promise<void>((resolve) => {
   const { port1, port2 } = new MessageChannel();
   port1.onmessage = () => {
     port1.close();
+    port2.close();
     resolve();
   };
   port2.postMessage(null);
 });
 
 async function recordGif({ open, signal, onProgress }: TurnRecordingOptions): Promise<TurnRecording> {
+  if (signal.aborted) throw new TurnCancelledError();
   const count = Math.round((TURN_GIF.seconds * 100) / TURN_GIF.delay);
   const angles = turnAngles(count);
   const pictures = open(TURN_GIF.side);
@@ -127,10 +129,12 @@ async function recordGif({ open, signal, onProgress }: TurnRecordingOptions): Pr
       samples.push(pictures.draw(angles[index]).data.slice());
       await breathe();
     }
+    if (signal.aborted) throw new TurnCancelledError();
     const writer = new GifWriter(pictures.width, pictures.height, gifPaletteOf(samples), TURN_GIF.delay);
     for (let index = 0; index < count; index += 1) {
       if (signal.aborted) throw new TurnCancelledError();
       writer.add(pictures.draw(angles[index]).data);
+      if (signal.aborted) throw new TurnCancelledError();
       onProgress((index + 1) / count);
       await breathe();
     }
@@ -142,7 +146,9 @@ async function recordGif({ open, signal, onProgress }: TurnRecordingOptions): Pr
 }
 
 async function recordVideo({ open, signal, onProgress }: TurnRecordingOptions): Promise<TurnRecording> {
+  if (signal.aborted) throw new TurnCancelledError();
   const { BufferTarget, CanvasSource, Mp4OutputFormat, Output, WebMOutputFormat, canEncodeVideo } = await loadVideoWriter();
+  if (signal.aborted) throw new TurnCancelledError();
   const count = TURN_VIDEO.seconds * TURN_VIDEO.rate;
   const angles = turnAngles(count);
   // Asked for the very size: a tall window gives another one than the usual 16:9. A smaller MP4, as the menu says,
@@ -150,11 +156,13 @@ async function recordVideo({ open, signal, onProgress }: TurnRecordingOptions): 
   const chosen = async () => {
     for (const codec of VIDEO_CODECS) {
       for (const side of VIDEO_SIDES) {
+        if (signal.aborted) throw new TurnCancelledError();
         const pictures = open(side);
         let taken = false;
         try {
+          const supported = await canEncodeVideo(codec, { width: pictures.width, height: pictures.height, bitrate: TURN_VIDEO.bitrate });
           if (signal.aborted) throw new TurnCancelledError();
-          taken = await canEncodeVideo(codec, { width: pictures.width, height: pictures.height, bitrate: TURN_VIDEO.bitrate });
+          taken = supported;
           if (taken) return { codec, pictures };
         } finally {
           if (!taken) pictures.close();
@@ -178,9 +186,11 @@ async function recordVideo({ open, signal, onProgress }: TurnRecordingOptions): 
         pictures.draw(angles[index]);
         // Waits while the encoder is behind.
         await source.add(index / TURN_VIDEO.rate, 1 / TURN_VIDEO.rate);
+        if (signal.aborted) throw new TurnCancelledError();
         onProgress((index + 1) / count);
         await breathe();
       }
+      if (signal.aborted) throw new TurnCancelledError();
       await output.finalize();
     } catch (error) {
       await output.cancel().catch(() => undefined);

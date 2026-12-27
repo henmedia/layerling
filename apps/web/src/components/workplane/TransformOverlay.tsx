@@ -165,12 +165,17 @@ export function useHeldPointers(held: { current: Set<number> }) {
 /** Below this many screen pixels across, the handles of a touch screen lose their wide catch zone (#574). */
 const SMALL_BODY_SCREEN_PX = 80;
 
-/** A figure's place, pulled in so the whole box of it stays inside the visible area. */
-function overlayPoint(area: VisibleWorkArea, x: number, y: number, label = "", arrows: ReadonlyArray<{ x: number; y: number }> = []): CSSProperties {
+/** A figure's screen coordinates, pulled in so the whole box of it stays inside the visible area. */
+function overlayCoords(area: VisibleWorkArea, x: number, y: number, label = "", arrows: ReadonlyArray<{ x: number; y: number }> = []) {
   const halfWidth = 40;
   const halfHeight = 16;
   const range = { left: area.left + halfWidth, right: area.right - halfWidth, top: area.top + halfHeight, bottom: area.bottom - halfHeight };
-  const at = sizeNumberClearOfArrows({ x, y }, range, pinShiftPx(label), arrows);
+  return sizeNumberClearOfArrows({ x, y }, range, pinShiftPx(label), arrows);
+}
+
+/** A figure's place, pulled in so the whole box of it stays inside the visible area. */
+function overlayPoint(area: VisibleWorkArea, x: number, y: number, label = "", arrows: ReadonlyArray<{ x: number; y: number }> = []): CSSProperties {
+  const at = overlayCoords(area, x, y, label, arrows);
   return { "--overlay-x": `${at.x}px`, "--overlay-y": `${at.y}px` } as CSSProperties;
 }
 
@@ -473,7 +478,11 @@ export function TransformOverlay({
   const badgePoint = angleBadgePoint(box.handles, touchModeShowsHandle(handleMode, "rotate") ? box.rotateHandles : []);
   const letterSizePoint = letterSize && box.handles.length > 0
     ? letterSizeTagPoint({ x: badgePoint.x, y: badgePoint.y + (angleBadge ? 28 : 0) }, letterSizeTagHalfWidth(letterSize.label), LETTER_SIZE_TAG_HALF_HEIGHT, [
-        ...visibleMarks.map((mark) => ({ x: mark.labelX, y: mark.labelY, halfWidth: 48, halfHeight: 16 })),
+        ...visibleMarks.map((mark) => {
+          const at = overlayCoords(keepVisible, mark.labelX, mark.labelY, drawnLabel(mark.axis, mark.label), movedArrows);
+          return { x: at.x, y: at.y, halfWidth: 48, halfHeight: 16 };
+        }),
+        ...(angleBadge ? [{ x: badgePoint.x, y: badgePoint.y, halfWidth: 85, halfHeight: 12 }] : []),
         ...(touchModeShowsHandle(handleMode, "rotate") ? box.rotateHandles.map((handle) => ({ x: handle.x, y: handle.y, halfWidth: ROTATE_ARROW_REACH, halfHeight: ROTATE_ARROW_REACH })) : []),
       ], keepVisible)
     : null;

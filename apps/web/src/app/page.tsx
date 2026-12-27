@@ -141,7 +141,7 @@ import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, PICTURE_FILE_ACCEPT } from "@
 import type { RemeshCadBrep } from "@/lib/cadMeshRelief";
 import type { LylRestoredProject } from "@/lib/lylProject";
 import { closeNewerDesignWarning, newerDesignWarnings, subscribeToNewerDesigns, warnOfNewerDesign } from "@/lib/newerDesignWarning";
-import { backupDesignAlreadyThere, backupDifference, designsWithoutStoredContent, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, manualBackupFileName, backupNamePrefix, backupThumbnailPath, isBackupFileName, SETTINGS_BACKUP_FILE, type BackupDiffersChoice } from "@/lib/projectBackupNames";
+import { backupCopiesHere, backupDesignAlreadyThere, backupDifference, designsWithoutStoredContent, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, manualBackupFileName, backupNamePrefix, backupThumbnailPath, isBackupFileName, SETTINGS_BACKUP_FILE, type BackupDiffersChoice } from "@/lib/projectBackupNames";
 import { applySettingsFile, browserSettingsFile } from "@/lib/applySettingsFile";
 import { parseSettingsFile, settingsFileText } from "@/lib/settingsFile";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
@@ -1911,6 +1911,9 @@ export default function Home() {
   const embedHostLinkRef = useRef<EmbedHostLink | null>(null);
   const [embedHost, setEmbedHost] = useState<EmbedHost | null>(null);
   const openForEmbedHostRef = useRef<(request: EmbedHostOpenRequest) => void>(() => undefined);
+  // One request waits while a design opens, the last one asked for. One for the design that is opening anyway does not.
+  const pendingEmbedOpenRef = useRef<EmbedHostOpenRequest | null>(null);
+  const openingSharedPathRef = useRef<string | null>(null);
   useEffect(() => {
     const link = createEmbedHostLink(window, setEmbedHost, {
       // Asked only when framed: a page in its own tab never makes this request.
@@ -1919,6 +1922,7 @@ export default function Home() {
     });
     embedHostLinkRef.current = link;
     return () => {
+      pendingEmbedOpenRef.current = null;
       link?.dispose();
       embedHostLinkRef.current = null;
     };
@@ -3375,14 +3379,17 @@ export default function Home() {
   }, [designFolders, normalizedQuery, openFolderId]);
 
   const createFolder = (name: string) => {
-    // With new designs on the server, a folder belongs there too: one in the browser would only ever stay empty.
-    if (newDesignsGoToServer()) {
-      void createStoreFolderRef.current(name).then((made) => {
+    void (async () => {
+      await serverAnswer.wait();
+      // With new designs on the server, a folder belongs there too: one in the browser would only ever stay empty.
+      if (newDesignsGoToServer()) {
+        const made = await createStoreFolderRef.current(name);
         if (made) setDashboardNotice(t("notice.folderMadeOnServer", { name: name.trim() }));
-      });
-      return;
-    }
-    setDesignFolders((current) => createDesignFolder(current, name, openFolderId, createLocalId("folder"), Date.now()));
+        return;
+      }
+      // The name was free when it was typed; the same one asked for again during the wait gets a number.
+      setDesignFolders((current) => createDesignFolder(current, suggestDesignFolderName(current, name, folderOfDesign(current, openFolderId)), openFolderId, createLocalId("folder"), Date.now()));
+    })();
   };
   const changeFolders = (change: (folders: DesignFolder[]) => DesignFolder[]) => {
     setDesignFolders((current) => stampChangedFolders(current, change(current)));
@@ -3867,6 +3874,8 @@ export default function Home() {
     if (!bareEditorStart || !mounted) return;
     setBareEditorStart(false);
     // What else the address carried (the screenshot script's guide mark, diagnose, test cases) stays on it.
+    // Made at once and in this browser, also with new designs on the server: the editor is already up, and what is drawn
+    // in it before its design is there would be lost. The server would get an empty file for every such address opened.
     createAndOpenProject(undefined, { keepQuery: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bareEditorStart, mounted]);
@@ -4046,6 +4055,7 @@ export default function Home() {
     if (!heldByCaller) {
       if (openingSharedRef.current) return;
       openingSharedRef.current = true;
+      openingSharedPathRef.current = joinStorePath(sharedProject.path ?? "", sharedProject.fileName);
     }
     const key = sharedProjectKey(sharedProject);
     setOpeningSharedKey(key);
@@ -4086,7 +4096,14 @@ export default function Home() {
       setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.openSharedFailed"));
     } finally {
       setOpeningSharedKey(null);
-      if (!heldByCaller) openingSharedRef.current = false;
+      if (!heldByCaller) {
+        openingSharedRef.current = false;
+        const next = pendingEmbedOpenRef.current;
+        if (next) {
+          pendingEmbedOpenRef.current = null;
+          openForEmbedHostRef.current(next);
+        }
+      }
     }
   }, [openLylProjectFromFile]);
 
@@ -4096,8 +4113,12 @@ export default function Home() {
    * left for the start page first, and a student's design opens as the teacher's read-only copy.
    */
   openForEmbedHostRef.current = (request) => {
-    if (openingSharedRef.current) return;
+    if (openingSharedRef.current) {
+      pendingEmbedOpenRef.current = request.path === openingSharedPathRef.current ? null : request;
+      return;
+    }
     openingSharedRef.current = true;
+    openingSharedPathRef.current = request.path;
     void (async () => {
       try {
         const query = request.folder ? `?path=${encodeURIComponent(request.folder)}` : "";
@@ -4116,6 +4137,11 @@ export default function Home() {
         setDashboardNotice(t("notice.openSharedFailed"));
       } finally {
         openingSharedRef.current = false;
+        const next = pendingEmbedOpenRef.current;
+        if (next) {
+          pendingEmbedOpenRef.current = null;
+          openForEmbedHostRef.current(next);
+        }
       }
     })();
   };
@@ -4934,12 +4960,20 @@ export default function Home() {
     openEditor(project.id, { allowMissingFromStorage: true });
   }, [projects, putProjectOnServer, refreshSharedProjects, sharedProjects]);
 
+  const creatingDesignRef = useRef(false);
   /** "Create new 3D design": in the server folder when new designs start there, decided once the server has answered. */
   const createNewDesign = async () => {
-    await serverAnswer.wait();
-    // On the server's tab a new design goes into the server folder that is open.
-    if ((dashboardSection === "shared" && sharedEnabledRef.current) || newDesignsGoToServer()) await createProjectInStoreFolder();
-    else createAndOpenProject();
+    // A second click while the server is still asked would make a second file there.
+    if (creatingDesignRef.current) return;
+    creatingDesignRef.current = true;
+    try {
+      await serverAnswer.wait();
+      // On the server's tab a new design goes into the server folder that is open.
+      if ((dashboardSection === "shared" && sharedEnabledRef.current) || newDesignsGoToServer()) await createProjectInStoreFolder();
+      else createAndOpenProject();
+    } finally {
+      creatingDesignRef.current = false;
+    }
   };
 
   const openStoreFolder = useCallback((path: string) => {
@@ -5689,7 +5723,11 @@ export default function Home() {
           }
           // A copy added by an earlier restore counts too: the same backup again then asks nothing.
           const copyName = t("backupDiffers.copyName", { name: restoredName });
-          const versions = [...mine, ...cards.filter((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === copyName)];
+          const versions = [...mine];
+          for (const copy of backupCopiesHere(cards, { name: copyName, createdAt: restored.createdAt })) {
+            // With new designs on the server the copy went there; it counts as long as its file is still there.
+            if (!copy.sharedProject || await serverStillHasAny([copy])) versions.push(copy);
+          }
           await loadEditorHistory();
           const fromBackup = { content: designContentFingerprint(restored), modifiedAt: restored.modifiedAt };
           let difference: ReturnType<typeof backupDifference> = "same";
@@ -5792,7 +5830,7 @@ export default function Home() {
           const base: DashboardProject = choice === "replace"
             ? card
             : { ...newProject(t("backupDiffers.copyName", { name }), projects.length + index, restored.shapes.length, card.folderId ?? null), createdAt: restored.createdAt };
-          const taken: DashboardProject = {
+          let taken: DashboardProject = {
             ...base,
             // A version the backup holds empty does not keep the picture of the shapes it replaces (#2411).
             ...(restored.shapes.length === 0 ? { thumbnailUrl: null, thumbnailVersion: undefined } : {}),
@@ -5835,6 +5873,13 @@ export default function Home() {
             clearUnsavedProject(taken.id, now);
             replaced += 1;
           } else {
+            if (newDesignsGoToServer()) {
+              const where = await storeFolderPath(serverBase, entries[index].folder ?? []);
+              const thumb = restored.shapes.length > 0 ? design.thumbnail : null;
+              const outcome = await placeNewDesign(thumb ? { ...taken, thumbnailUrl: pngDataUrl(thumb) } : taken, where);
+              taken = outcome.project;
+              if (outcome.problem && !serverProblem) serverProblem = outcome.problem;
+            }
             copied += 1;
           }
           warnOfNewerDesign(taken.name, restored.savedWithNewerVersion);
@@ -6053,7 +6098,7 @@ export default function Home() {
       openEditor(latest.id);
       return;
     }
-    createAndOpenProject();
+    void createNewDesign();
   };
 
   const openDashboard = (leaving?: { itemCount: number }) => {
@@ -6762,7 +6807,7 @@ export default function Home() {
             setEditorStarted(false);
             openDashboard();
           }}
-          onNewEmptyProject={() => createAndOpenProject()}
+          onNewEmptyProject={() => void createNewDesign()}
         >
           <div className={view === "editor" ? "editor-stage active" : "editor-stage"} aria-hidden={view !== "editor"}>
             <LayerlingEditor

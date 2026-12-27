@@ -8391,7 +8391,7 @@ export function WorkplaneViewport({
   );
   const commitLetterSize = useCallback((id: string, typed: string) => {
     const shape = shapesRef.current.find((entry) => entry.id === id);
-    if (!shape || shape.kind !== "text") return;
+    if (!shape || shape.kind !== "text" || !textFontsLoaded() || shape.locked || holdsShapeLock(shape) || hasFixedSize(shape) || selectionHoldsFollowingLid(firstShapeById(shapesRef.current), [shape.id])) return;
     const size = resolveMeasureMm(typed, textLetterSize(shape));
     if (!(Number.isFinite(size) && size > 0)) return;
     // The calculation rides along, as from the field on the right, which has the same name for it.

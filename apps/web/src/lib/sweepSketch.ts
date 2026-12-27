@@ -109,12 +109,13 @@ export function sweepSketchProfile(request: SweepSketchRequest, makeId: (prefix:
 
   if (section.kind === "rectangle") {
     const height = section.height ?? section.width;
-    rectangle(section.width, height, first.z);
-    if (section.wall) rectangle(section.width - 2 * section.wall, height - 2 * section.wall, first.z - section.wall);
+    // Centred on the path's first point so sweepPlan never picks the far end as nearer when the path runs toward -z.
+    const bottomZ = first.z + height / 2;
+    rectangle(section.width, height, bottomZ);
+    if (section.wall) rectangle(section.width - 2 * section.wall, height - 2 * section.wall, bottomZ - section.wall);
   } else {
-    const centreZ = first.z - section.width / 2;
-    circle(section.width, centreZ);
-    if (section.wall) circle(section.width - 2 * section.wall, centreZ);
+    circle(section.width, first.z);
+    if (section.wall) circle(section.width - 2 * section.wall, first.z);
   }
 
   const pathPoints = request.path.map((point) => ({ id: makeId("sweep-path"), x: point.x, z: point.z, mode: "corner" as const }));
