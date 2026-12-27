@@ -82,7 +82,7 @@ import { isSweepEndSize, MAX_SWEEP_END_SIZE, MIN_SWEEP_END_SIZE } from "@/lib/sw
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { displayY, insideZ } from "@/lib/displayAxes";
 import { axisLockForKey, lockSketchPoint, toggleAxisLock, type AxisLock } from "@/lib/axisLock";
-import { addSketchSelectionGroup, clampNudge, constrainToAxis, sketchAltDragCopies, sketchSegmentDragPointIds, sketchSelectedPointIds, sketchSelectedSegmentIds, sketchSelectionMovePointIds, toggleSketchSelectionGroup, type SketchSelectableEntity, type SketchSelection } from "@/lib/sketchSelection";
+import { addSketchSelectionGroup, clampNudge, constrainToAxis, sketchAltDragCopies, sketchSegmentDragPointIds, sketchSelectedPointIds, sketchSelectedSegmentIds, sketchSelectionMoveImages, sketchSelectionMovePointIds, toggleSketchSelectionGroup, withMovedSketchParts, type SketchImagePlace, type SketchSelectableEntity, type SketchSelection } from "@/lib/sketchSelection";
 import { closedPathAt, closedPathRegions, cubicPoint, curveControls, isInsideEdges, orderedPaths, pathEdges, type DisplayPath, type PlaneEdge } from "@/lib/sketchPaths";
 import { capturePointer } from "@/lib/pointerCapture";
 import { pointerReach } from "@/lib/pointerReach";
@@ -179,7 +179,8 @@ type SketchWorkspaceProps = {
   onMovePoint: (id: string, point: { x: number; z: number }) => void;
   /** Locks the selected outline, or unlocks it when all of it is locked (#653). */
   onToggleOutlineLock?: () => void;
-  onTransformPoints: (points: SketchPoint[], message?: string, keyRunKey?: string) => void;
+  /** `images` are the pictures that moved along with the points, for one step of the history. */
+  onTransformPoints: (points: SketchPoint[], message?: string, keyRunKey?: string, images?: SketchImagePlace[]) => void;
   /** Places the copy made by Alt and a drag, moved by the offset (Discussion #2951). */
   onDropCopy?: (source: SketchClipboard, offset: { x: number; z: number }) => void;
   /** `split` (Alt held when the handle was grabbed) lets the two handles of a smooth point go their own ways (#2820). */
@@ -250,7 +251,7 @@ type PointerAction =
   | { kind: "bezier"; pointerId: number; origin: { x: number; z: number }; current: { x: number; z: number } }
   // `press` is where the pointer went down on the screen; the point only follows once the pointer has left the reach of a click (`dragging`, #1801).
   | { kind: "move-point"; pointerId: number; pointId: string; origin: { x: number; z: number }; current: { x: number; z: number }; press: { x: number; y: number }; dragging: boolean; toggle?: boolean }
-  | { kind: "move-selection"; pointerId: number; origin: { x: number; z: number }; current: { x: number; z: number }; startPoints: SketchPoint[]; fromBox?: boolean; snappedTarget?: { x: number; z: number } | null; copy?: SketchClipboard }
+  | { kind: "move-selection"; pointerId: number; origin: { x: number; z: number }; current: { x: number; z: number }; startPoints: SketchPoint[]; startImages?: SketchImage[]; fromBox?: boolean; snappedTarget?: { x: number; z: number } | null; copy?: SketchClipboard }
   | { kind: "resize-selection"; pointerId: number; handle: ResizeHandle; origin: { x: number; z: number }; current: { x: number; z: number }; press: { x: number; y: number }; dragging: boolean; startPoints: SketchPoint[]; bounds: SelectionBounds; proportional?: boolean; fromCenter?: boolean; grab?: { x: number; z: number } }
   | { kind: "move-handle"; pointerId: number; pointId: string; handle: "in" | "out"; current: { x: number; z: number }; press: { x: number; y: number }; dragging: boolean; split?: boolean }
   | { kind: "bend-segment"; pointerId: number; segmentId: string; amount: number; current: { x: number; z: number }; press: { x: number; y: number }; dragging: boolean }
@@ -268,7 +269,7 @@ type PointerAction =
  * again each time, which a single press felt as a delay and a held key as jumps.
  */
 type SketchKeyNudge =
-  | { kind: "points"; startPoints: SketchPoint[]; dx: number; dz: number }
+  | { kind: "points"; startPoints: SketchPoint[]; startImages: SketchImage[]; dx: number; dz: number }
   | { kind: "handle"; pointId: string; handle: "in" | "out"; at: { x: number; z: number } }
   | { kind: "image"; imageId: string; at: { x: number; z: number } };
 
@@ -349,6 +350,11 @@ function translateSketchPoints(points: SketchPoint[], dx: number, dz: number) {
     handleIn: point.handleIn ? { x: point.handleIn.x + dx, z: point.handleIn.z + dz } : undefined,
     handleOut: point.handleOut ? { x: point.handleOut.x + dx, z: point.handleOut.z + dz } : undefined,
   }));
+}
+
+/** Undefined with no picture to move, so a move of lines alone is handed over as ever. */
+function translateSketchImages(images: SketchImage[] | undefined, dx: number, dz: number): SketchImagePlace[] | undefined {
+  return images?.length ? images.map((image) => ({ id: image.id, x: image.x + dx, z: image.z + dz })) : undefined;
 }
 
 // The edge follows the pointer minus the gap the handle stands off it.
@@ -1314,8 +1320,7 @@ export function SketchWorkspace({
   };
   const previewProfile = useMemo(() => {
     if (keyNudge?.kind === "points") {
-      const movedById = new Map(translateSketchPoints(keyNudge.startPoints, keyNudge.dx, keyNudge.dz).map((point) => [point.id, point]));
-      return { ...profile, points: profile.points.map((point) => movedById.get(point.id) ?? point) };
+      return withMovedSketchParts(profile, translateSketchPoints(keyNudge.startPoints, keyNudge.dx, keyNudge.dz), translateSketchImages(keyNudge.startImages, keyNudge.dx, keyNudge.dz));
     }
     if (keyNudge?.kind === "handle") {
       return {
@@ -1338,13 +1343,9 @@ export function SketchWorkspace({
       return copyPreview(profile, pointerAction);
     }
     if (pointerAction?.kind === "move-selection") {
-      const moved = translateSketchPoints(
-        pointerAction.startPoints,
-        pointerAction.current.x - pointerAction.origin.x,
-        pointerAction.current.z - pointerAction.origin.z,
-      );
-      const movedById = new Map(moved.map((point) => [point.id, point]));
-      return { ...profile, points: profile.points.map((point) => movedById.get(point.id) ?? point) };
+      const dx = pointerAction.current.x - pointerAction.origin.x;
+      const dz = pointerAction.current.z - pointerAction.origin.z;
+      return withMovedSketchParts(profile, translateSketchPoints(pointerAction.startPoints, dx, dz), translateSketchImages(pointerAction.startImages, dx, dz));
     }
     if (pointerAction?.kind === "resize-selection") {
       if (!pointerAction.dragging || (pointerAction.current.x === pointerAction.origin.x && pointerAction.current.z === pointerAction.origin.z)) return profile;
@@ -1405,7 +1406,9 @@ export function SketchWorkspace({
     if (keyNudge?.kind === "image") {
       return images.map((image) => image.id === keyNudge.imageId ? { ...image, x: keyNudge.at.x, z: keyNudge.at.z } : image);
     }
-    if (pointerAction?.kind === "move-selection" && pointerAction.copy?.images.length) {
+    // Taken from the drawn sketch, where a locked outline in the selection holds the picture too.
+    if ((pointerAction?.kind === "move-selection" && (pointerAction.copy ? pointerAction.copy.images.length : pointerAction.startImages?.length))
+      || (keyNudge?.kind === "points" && keyNudge.startImages.length)) {
       return displayProfile.images ?? images;
     }
     if (pointerAction?.kind === "move-image") {
@@ -1528,10 +1531,11 @@ export function SketchWorkspace({
     const moving = new Set(sketchSelectionMovePointIds(profile, selected));
     const startPoints = profile.points.filter((point) => moving.has(point.id));
     if (!startPoints.length) return;
+    const startImages = sketchSelectionMoveImages(profile, selected);
     const farthest = sketchFarthestReach(workspace);
-    const allowed = clampNudge(startPoints, dx, dz, farthest.halfWidth, farthest.halfDepth);
+    const allowed = clampNudge([...startPoints, ...startImages], dx, dz, farthest.halfWidth, farthest.halfDepth);
     if (Math.abs(allowed.dx) < 1e-9 && Math.abs(allowed.dz) < 1e-9) return;
-    onTransformPoints(translateSketchPoints(startPoints, allowed.dx, allowed.dz), t("sketch.shapeMoved"));
+    onTransformPoints(translateSketchPoints(startPoints, allowed.dx, allowed.dz), t("sketch.shapeMoved"), undefined, translateSketchImages(startImages, allowed.dx, allowed.dz));
   };
   // Asked once for every point and line drawn: with thousands of them selected a list would be gone through each time
   // (Antigravity, round 22).
@@ -1866,7 +1870,9 @@ export function SketchWorkspace({
     if (point.locked) return;
     const moved = { x: clamp(x, -reach.halfWidth, reach.halfWidth), z: clamp(z, -reach.halfDepth, reach.halfDepth) };
     if (Math.abs(moved.x - point.x) < 1e-9 && Math.abs(moved.z - point.z) < 1e-9) return;
-    onMovePoint(point.id, moved);
+    // A picture selected with the point goes along, as with the arrow keys.
+    if (selected?.kind === "multiple" && sketchSelectionMoveImages(profile, selected).length) moveSelectionBy(moved.x - point.x, moved.z - point.z);
+    else onMovePoint(point.id, moved);
   };
   const coordinateFields = (point: SketchPoint | null) => {
     if (handleFieldPoint && handleFieldOffset && selectedHandle) {
@@ -2147,10 +2153,10 @@ export function SketchWorkspace({
     const handleKinds = new Set(["handle", "selection-handle", "selection-rotate-handle", "image-handle"]);
     const hitElement = (event.target as Element).closest?.("[data-sketch-entity]");
     const hit = hitElement?.getAttribute("data-sketch-entity");
-    // Right on a point or a handle: nothing to correct. With Alt held on the selection frame or one of its lines,
+    // Right on a point or a handle: nothing to correct. With Alt held on a picture, the selection frame or one of its lines,
     // keep the Alt-drag copy target instead of retargeting to a nearby corner point.
     if (hit && (hit === "point" || handleKinds.has(hit))) return;
-    if (event.altKey && (hit === "selection-box" || (hit === "segment" && sketchAltDragCopies(selected, hitElement?.getAttribute("data-segment-id") ?? "")))) return;
+    if (event.altKey && (hit === "image" || hit === "selection-box" || (hit === "segment" && sketchAltDragCopies(selected, hitElement?.getAttribute("data-segment-id") ?? "")))) return;
     const candidates: Array<TouchCandidate<Element>> = [];
     const segmentElements = new Map<string, Element>();
     svg.querySelectorAll("[data-sketch-entity]").forEach((element) => {
@@ -2746,6 +2752,8 @@ export function SketchWorkspace({
       else onTransformPoints(
         translateSketchPoints(action.startPoints, action.current.x - action.origin.x, action.current.z - action.origin.z),
         t("sketch.shapeMoved"),
+        undefined,
+        translateSketchImages(action.startImages, action.current.x - action.origin.x, action.current.z - action.origin.z),
       );
     } else if (action.kind === "resize-selection") {
       if (action.dragging && (action.current.x !== action.origin.x || action.current.z !== action.origin.z)) {
@@ -2971,9 +2979,9 @@ export function SketchWorkspace({
 
   /**
    * Moves what the arrow keys move by dx/dz: a clicked handle first (#347), else an image, else the
-   * selected points. Says whether there is anything to move; with `apply` false it only says so.
-   * The move is drawn here and added to the run of presses (#1930); `handOverKeyNudge` gives the
-   * run to the editor once the keys rest.
+   * selected points and the pictures selected with them. Says whether there is anything to move; with
+   * `apply` false it only says so. The move is drawn here and added to the run of presses (#1930);
+   * `handOverKeyNudge` gives the run to the editor once the keys rest.
    */
   const nudgeSketchSelection = (dx: number, dz: number, apply = true): boolean => {
     const run = keyNudgeRef.current;
@@ -3002,16 +3010,19 @@ export function SketchWorkspace({
     }
     const moving = new Set(sketchSelectionMovePointIds(profile, selected));
     const startPoints = profile.points.filter((point) => moving.has(point.id));
-    if (!startPoints.length) return false;
+    const startImages = sketchSelectionMoveImages(profile, selected);
+    if (!startPoints.length && !startImages.length) return false;
     if (!apply) return true;
     // The run keeps the points as they were when it began and adds the steps up, held at the edge of the plate.
     const sameRun = run?.kind === "points"
       && run.startPoints.length === startPoints.length
-      && run.startPoints.every((point) => moving.has(point.id));
-    const base = sameRun ? run : { kind: "points" as const, startPoints, dx: 0, dz: 0 };
-    const allowed = clampNudge(base.startPoints, base.dx + dx, base.dz + dz, reach.halfWidth, reach.halfDepth);
+      && run.startPoints.every((point) => moving.has(point.id))
+      && run.startImages.length === startImages.length
+      && run.startImages.every((image, index) => image.id === startImages[index].id);
+    const base = sameRun ? run : { kind: "points" as const, startPoints, startImages, dx: 0, dz: 0 };
+    const allowed = clampNudge([...base.startPoints, ...base.startImages], base.dx + dx, base.dz + dz, reach.halfWidth, reach.halfDepth);
     if (allowed.dx === base.dx && allowed.dz === base.dz) return true;
-    setKeyNudge({ kind: "points", startPoints: base.startPoints, dx: allowed.dx, dz: allowed.dz });
+    setKeyNudge({ ...base, dx: allowed.dx, dz: allowed.dz });
     return true;
   };
 
@@ -3022,7 +3033,7 @@ export function SketchWorkspace({
     keyNudgeRef.current = null;
     if (run.kind === "points") {
       if (run.dx !== 0 || run.dz !== 0) {
-        onTransformPoints(translateSketchPoints(run.startPoints, run.dx, run.dz), t("sketch.shapeMoved"), `points:${run.startPoints.map((point) => point.id).join(",")}`);
+        onTransformPoints(translateSketchPoints(run.startPoints, run.dx, run.dz), t("sketch.shapeMoved"), `points:${[...run.startPoints, ...run.startImages].map((part) => part.id).join(",")}`, translateSketchImages(run.startImages, run.dx, run.dz));
       }
     } else if (run.kind === "handle") {
       onMoveHandle(run.pointId, run.handle, run.at, `handle:${run.pointId}:${run.handle}`);
@@ -3886,12 +3897,13 @@ export function SketchWorkspace({
         // A line is moved by its two ends; one that belongs to a larger
         // selection moves all of it. The line is selected as it is grabbed.
         const moving = new Set(sketchSegmentDragPointIds(profile, selected, segment.id));
-        if (!(selected?.kind === "multiple" && selected.segmentIds.includes(segment.id))) onSelectSegment(segment.id);
+        const inSelection = selected?.kind === "multiple" && selected.segmentIds.includes(segment.id);
+        if (!inSelection) onSelectSegment(segment.id);
         const startPoints = profile.points
           .filter((entry) => moving.has(entry.id))
           .map((entry) => ({ ...entry, handleIn: entry.handleIn ? { ...entry.handleIn } : undefined, handleOut: entry.handleOut ? { ...entry.handleOut } : undefined }));
         const copy = event.altKey && sketchAltDragCopies(selected, segment.id) ? copySketchSelection(profile, selected) ?? undefined : undefined;
-        beginEntityDrag(event, { kind: "move-selection", pointerId: event.pointerId, origin: point, current: point, startPoints, copy });
+        beginEntityDrag(event, { kind: "move-selection", pointerId: event.pointerId, origin: point, current: point, startPoints, startImages: inSelection ? sketchSelectionMoveImages(profile, selected) : undefined, copy });
       } else if (event.button === 0) onSelectSegment(segment.id);
     },
     pointPointerEnter: (point) => setHoveredPointId(point.id),
@@ -4246,6 +4258,12 @@ export function SketchWorkspace({
                   if (image.locked) return;
                   const point = pointFromEvent(event);
                   if (!point) return;
+                  // Alt drags off a copy, as from a selection of several parts (Discussion #2951).
+                  const copy = event.altKey && onDropCopy ? copySketchSelection(profile, { kind: "image", id: image.id }) : null;
+                  if (copy) {
+                    beginEntityDrag(event, { kind: "move-selection", pointerId: event.pointerId, origin: point, current: point, startPoints: [], copy });
+                    return;
+                  }
                   beginEntityDrag(event, {
                     kind: "move-image",
                     pointerId: event.pointerId,
@@ -4566,7 +4584,7 @@ export function SketchWorkspace({
                     const moving = new Set(sketchSelectionMovePointIds(profile, selected));
                     const startPoints = profile.points.filter((entry) => moving.has(entry.id)).map((entry) => ({ ...entry, handleIn: entry.handleIn ? { ...entry.handleIn } : undefined, handleOut: entry.handleOut ? { ...entry.handleOut } : undefined }));
                     const copy = event.altKey ? copySketchSelection(profile, selected) ?? undefined : undefined;
-                    beginEntityDrag(event, { kind: "move-selection", pointerId: event.pointerId, origin: point, current: point, startPoints, fromBox: true, copy });
+                    beginEntityDrag(event, { kind: "move-selection", pointerId: event.pointerId, origin: point, current: point, startPoints, startImages: sketchSelectionMoveImages(profile, selected), fromBox: true, copy });
                   }}
                 />
                 {([

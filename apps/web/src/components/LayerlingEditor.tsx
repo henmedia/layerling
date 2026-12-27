@@ -305,7 +305,7 @@ import { relateSketchLine, type SketchLineRelation } from "@/lib/sketchLineRelat
 import { copySketchSelection, freeSketchPasteOffset, pasteSketchClipboard, type SketchClipboard } from "@/lib/sketchClipboard";
 import { repeatSketchDuplicate, sketchDuplicateChainSelected, startSketchDuplicateChain, type SketchDuplicateChain } from "@/lib/sketchDuplicateRepeat";
 import { sketchFarthestReach } from "@/lib/sketchBoard";
-import { sketchSelectedPointIds, sketchSelectionCount, toggleSketchSelection } from "@/lib/sketchSelection";
+import { sketchSelectedPointIds, sketchSelectionCount, toggleSketchSelection, withMovedSketchParts, type SketchImagePlace } from "@/lib/sketchSelection";
 import { applySketchCorners } from "@/lib/sketchFilletChamfer";
 import { rememberSketchCornerSize } from "@/lib/sketchCornerMemory";
 import { revolveAxisShift, revolveAxisWorld } from "@/lib/revolveAxis";
@@ -8916,13 +8916,9 @@ export function LayerlingEditor({
     commitSketchProfile(joinOpenEnds(next, id) ?? next, t("status.sketchPointMoved"));
   }, [commitSketchProfile, sketchProfile]);
 
-  const transformSketchPoints = useCallback((points: SketchPoint[], message = "Sketch geometry transformed", keyRunKey?: string) => {
-    if (!points.length) return;
-    const byId = new Map(points.map((point) => [point.id, point]));
-    commitSketchProfile({
-      ...sketchProfile,
-      points: sketchProfile.points.map((point) => byId.get(point.id) ?? point),
-    }, message, keyRunKey);
+  const transformSketchPoints = useCallback((points: SketchPoint[], message = "Sketch geometry transformed", keyRunKey?: string, images?: SketchImagePlace[]) => {
+    if (!points.length && !images?.length) return;
+    commitSketchProfile(withMovedSketchParts(sketchProfile, points, images), message, keyRunKey);
   }, [commitSketchProfile, sketchProfile]);
 
   const rotateSelectedClosedSketch45 = useCallback(() => {

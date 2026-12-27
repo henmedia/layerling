@@ -140,6 +140,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **A hole in a resized group takes away only the hole:** Tubes, springs, screw holes, screw bosses, snap-fits, flower pots, gears, Wall-System parts and others keep some measures in millimetres. When a group with such a part was made larger or smaller and then grouped with a hole, that part jumped back to its old wall or wire: a tube made half as large again lost 28 %, a spring half. The group is now cut as you see it. Stretched the same in all directions, its round edges stay true circles for fillet and chamfer; stretched more one way than the other, they are facets there. Groups cut before stay as they are until you group them anew.
 
+- **Sketch: a picture moves along with the lines:** A picture selected together with lines or points now moves with them when you drag the selection, use the arrow keys or type its position, and Ctrl+D repeats that move. Before, it stayed behind. A locked picture stays where it is.
+
+- **Sketch: Alt and a drag copies a picture:** Alt and a drag on a picture now drags off a copy, as with lines, and Ctrl+D continues the row. Before, it moved the picture.
+
 ## 1.215.0
 
 ### If you run your own server: please read
