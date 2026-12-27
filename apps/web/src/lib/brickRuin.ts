@@ -97,7 +97,12 @@ function wallsOf(body: ArrayLike<number>, bricks: readonly RuinBrick[]): Wall[] 
     if (face < 0) return;
     const d = dot(center, n) + depth / 2 - hits[face].at;
     let wall = walls.find((known) => dot(known.n, n) > 0.99999 && Math.abs(known.d - d) < 0.05);
-    if (!wall) walls.push((wall = { u, v, n, d, thick: 0, skin: 0, solid: false, cells: [] }));
+    if (!wall) {
+      let [wu, wv]: [Vec3, Vec3] = [u, v];
+      if (dot(cross(wu, wv), n) < 0) wu = [-wu[0], -wu[1], -wu[2]];
+      if (wv[1] < -1e-6) { wu = [-wu[0], -wu[1], -wu[2]]; wv = [-wv[0], -wv[1], -wv[2]]; }
+      walls.push((wall = { u: wu, v: wv, n, d, thick: 0, skin: 0, solid: false, cells: [] }));
+    }
     const back = hits.slice(face + 1).find((hit) => !hit.in);
     if (back) depths.set(wall, [...(depths.get(wall) ?? []), back.at - hits[face].at]);
     const [x, y] = [dot(center, wall.u), dot(center, wall.v)];

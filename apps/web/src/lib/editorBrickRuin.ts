@@ -45,10 +45,14 @@ export function punchSelectionStillMatches(selectedIds: readonly string[], punch
 /** A brick as looseBricksBundle laid it, a box or its outline pulled out of the wall, wherever it stands now. */
 function brickOf(part: WorkplaneShape): RuinBrick {
   const turn = quaternionForShape(part);
-  const way = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyQuaternion(turn).toArray() as Vec3;
+  const [sx, sy, sz] = [part.mirrorX ? -1 : 1, part.mirrorY ? -1 : 1, part.mirrorZ ? -1 : 1];
+  const way = (x: number, y: number, z: number) => new THREE.Vector3(x * sx, y * sy, z * sz).applyQuaternion(turn).toArray() as Vec3;
   const center: Vec3 = [part.x, (part.elevation ?? 0) + part.height / 2, part.z];
-  if (part.kind === "box") return { center, u: way(1, 0, 0), v: way(0, 1, 0), n: way(0, 0, 1), size: [shapeWidth(part), part.height, shapeDepth(part)] };
-  return { center, u: way(1, 0, 0), v: way(0, 0, -1), n: way(0, 1, 0), size: [shapeWidth(part), shapeDepth(part), part.height] };
+  const [u, v, n, size]: [Vec3, Vec3, Vec3, Vec3] = part.kind === "box"
+    ? [way(1, 0, 0), way(0, 1, 0), way(0, 0, 1), [shapeWidth(part), part.height, shapeDepth(part)]]
+    : [way(1, 0, 0), way(0, 0, -1), way(0, 1, 0), [shapeWidth(part), shapeDepth(part), part.height]];
+  // Odd mirror counts invert handedness; flipping u keeps v and outward n while keeping (u, v, n) right-handed for cutShape.
+  return { center, u: sx * sy * sz < 0 ? [-u[0], -u[1], -u[2]] : u, v, n, size };
 }
 
 /** A body with loose bricks taken apart: the wall, its bricks, and what else someone put into the bundle. */
