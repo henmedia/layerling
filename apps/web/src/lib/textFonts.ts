@@ -386,7 +386,7 @@ export function registerCustomFont(typeface: CustomTypeface, complete: boolean, 
   if (existing && !existing.complete && !complete) {
     data = { ...existing.data, glyphs: { ...(existing.data.glyphs as object), ...(typeface.data.glyphs as object) } } as FontData;
   }
-  customFonts.set(typeface.id, { id: typeface.id, name: existing?.complete ? existing.name : typeface.name, data, complete, font: null, revision: (existing?.revision ?? 0) + 1, passing: passing && (existing?.passing ?? true) });
+  customFonts.set(typeface.id, { id: typeface.id, name: existing && (existing.complete || (passing && !existing.passing)) ? existing.name : typeface.name, data, complete, font: null, revision: (existing?.revision ?? 0) + 1, passing: passing && (existing?.passing ?? true) });
   fontChanges += 1;
   customFontListeners.forEach((listener) => listener());
 }

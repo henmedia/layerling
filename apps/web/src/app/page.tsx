@@ -2159,7 +2159,13 @@ export default function Home() {
     const look = serverDesignParts(projectId);
     // Nobody can be asked where the browser opens no channel: no wait for an answer that cannot come.
     if (!look.ofAnotherTab() || !canAskOtherTabs() || serverPartsOf(projectId).busy()) return false;
-    const stored = await loadProjectShapes(projectId).catch(() => null);
+    const fontsRead = (await loadLylProject().catch(() => null))?.readingPassingFonts();
+    let stored: Awaited<ReturnType<typeof loadProjectShapes>> | null;
+    try {
+      stored = await loadProjectShapes(projectId, { inPassing: true }).catch(() => null);
+    } finally {
+      fontsRead?.();
+    }
     if (!stored) return false;
     const state = heldDesignState(projectShapeCacheEntry(stored.revision, stored.shapes, stored.history, stored.historyIndex, stored.assets, stored.attachments));
     const mine = designPartsOf(state);
