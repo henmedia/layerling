@@ -22,6 +22,17 @@ const entryResourceCache = new WeakMap<EditorHistoryEntry, EntryResources>();
 /** A shorter text of a picture stays in the scene, in the stored design too (lylProject.ts). */
 const PICTURE_MIN_CHARS = 2048;
 
+function checkPictureSetting(
+  settings: { imageOwn?: unknown; patternImage?: unknown } | undefined,
+  found: (key: string, bytes: number) => void,
+) {
+  if (!settings) return;
+  const data = ((settings.imageOwn ?? settings.patternImage) as { data?: unknown } | null | undefined)?.data;
+  if (typeof data === "string" && data.length >= PICTURE_MIN_CHARS) {
+    found(`picture:${stringResourceSignature(data).fingerprint}`, data.length * 2);
+  }
+}
+
 /**
  * Texts that stand in the scene of a state while the stored design keeps them once: one's own height picture of a
  * texture or a vase, and the paint of a finely painted body. Without this every step of a design with such a picture
@@ -29,11 +40,16 @@ const PICTURE_MIN_CHARS = 2048;
  * is no part of the scene (rememberedResources).
  */
 function textsKeptOnce(shapes: readonly WorkplaneShape[], found: (key: string, bytes: number) => void) {
-  for (const shape of shapes) {
-    for (const settings of [shape.surfaceTexture, ...(shape.surfaceTextureLayers ?? []), shape.vase] as Array<{ imageOwn?: unknown; patternImage?: unknown } | undefined>) {
-      const data = ((settings?.imageOwn ?? settings?.patternImage) as { data?: unknown } | null | undefined)?.data;
-      if (typeof data === "string" && data.length >= PICTURE_MIN_CHARS) found(`picture:${stringResourceSignature(data).fingerprint}`, data.length * 2);
+  for (let i = 0; i < shapes.length; i += 1) {
+    const shape = shapes[i];
+    if (shape.surfaceTexture !== undefined) checkPictureSetting(shape.surfaceTexture as { imageOwn?: unknown; patternImage?: unknown }, found);
+    const layers = shape.surfaceTextureLayers;
+    if (layers !== undefined) {
+      for (let j = 0; j < layers.length; j += 1) {
+        checkPictureSetting(layers[j] as { imageOwn?: unknown; patternImage?: unknown }, found);
+      }
     }
+    if (shape.vase !== undefined) checkPictureSetting(shape.vase as { imageOwn?: unknown; patternImage?: unknown }, found);
     if (shape.paint?.length) {
       for (const { strokes, chars } of paintFileParts(shape.paint).files) found(`paint:${objectResourceSignature(strokes).fingerprint}`, chars * 2);
     }
@@ -43,11 +59,25 @@ function textsKeptOnce(shapes: readonly WorkplaneShape[], found: (key: string, b
 
 /** The edge histories of these bodies and of the parts of groups, not those a remembered body has itself. */
 function edgeHistories(shapes: readonly WorkplaneShape[], found: (history: EdgeTreatmentHistoryEntry[]) => void) {
-  for (const shape of shapes) {
+  for (let i = 0; i < shapes.length; i += 1) {
+    const shape = shapes[i];
     if (shape.edgeTreatmentHistory?.length) found(shape.edgeTreatmentHistory);
     if (shape.groupedShapes) edgeHistories(shape.groupedShapes, found);
   }
 }
+
+function hasEdgeHistoryResource(resources: Map<string, number>) {
+  if (resources.size === 0) return false;
+  for (const key of resources.keys()) {
+    if (key.startsWith("edgeTreatmentHistory:")) return true;
+  }
+  return false;
+}
+
+type RememberedEdgeEntry = EntryResources & { key: string; pairs: Array<[string, number]> };
+
+/** By the list itself, which every state of a body that is only moved shares. */
+const rememberedResourceCache = new WeakMap<readonly EdgeTreatmentHistoryEntry[], RememberedEdgeEntry>();
 
 function resourcesOfShapes(shapes: WorkplaneShape[]): EntryResources {
   const { sceneBytes: counted, resources } = historyEntryResources(shapes);
@@ -56,18 +86,31 @@ function resourcesOfShapes(shapes: WorkplaneShape[]): EntryResources {
     sceneBytes -= bytes;
     resources.set(key, bytes);
   });
-  edgeHistories(canonicalShapeList(shapes), (history) => {
-    const key = `edgeTreatmentHistory:${objectResourceSignature(history).fingerprint}`;
-    if (!resources.has(key)) return;
-    const remembered = rememberedResources(history);
-    resources.set(key, remembered.sceneBytes);
-    remembered.resources.forEach((bytes, part) => resources.set(part, bytes));
-  });
+  if (hasEdgeHistoryResource(resources)) {
+    let lastHistory: EdgeTreatmentHistoryEntry[] | null = null;
+    let seenHistories: Set<EdgeTreatmentHistoryEntry[]> | null = null;
+    edgeHistories(canonicalShapeList(shapes), (history) => {
+      if (history === lastHistory) return;
+      if (lastHistory !== null) {
+        if (!seenHistories) seenHistories = new Set([lastHistory]);
+        if (seenHistories.has(history)) return;
+        seenHistories.add(history);
+      }
+      lastHistory = history;
+      const cached = rememberedResourceCache.get(history);
+      const key = cached ? cached.key : `edgeTreatmentHistory:${objectResourceSignature(history).fingerprint}`;
+      if (!resources.has(key)) return;
+      const remembered = cached ?? rememberedResources(history, key);
+      resources.set(key, remembered.sceneBytes);
+      const pairs = remembered.pairs;
+      for (let i = 0; i < pairs.length; i += 1) {
+        const pair = pairs[i];
+        resources.set(pair[0], pair[1]);
+      }
+    });
+  }
   return { sceneBytes: Math.max(0, sceneBytes), resources };
 }
-
-/** By the list itself, which every state of a body that is only moved shares. */
-const rememberedResourceCache = new WeakMap<readonly EdgeTreatmentHistoryEntry[], EntryResources>();
 
 /**
  * What the bodies hold that a rounded or hollowed one remembers from before each edge step. The stored design keeps
@@ -75,18 +118,29 @@ const rememberedResourceCache = new WeakMap<readonly EdgeTreatmentHistoryEntry[]
  * the mesh of an import counted twice once the body was rounded, and "Delete the largest steps" took the step of the
  * import and freed nothing, as the rounded body still held its mesh.
  */
-function rememberedResources(history: EdgeTreatmentHistoryEntry[]): EntryResources {
+function rememberedResources(history: EdgeTreatmentHistoryEntry[], key: string): RememberedEdgeEntry {
   const cached = rememberedResourceCache.get(history);
   if (cached) return cached;
   const result = resourcesOfShapes(canonicalShapeList(history.map((entry) => entry.before)));
   result.sceneBytes += JSON.stringify(history.map(({ before: _before, ...step }) => step)).length * 2;
   // A texture's step has its settings beside the body, and one's own picture in them.
-  textsKeptOnce(history.map(({ feature }) => ({ surfaceTexture: feature?.surfaceTexture }) as WorkplaneShape), (key, bytes) => {
-    result.sceneBytes -= bytes;
-    result.resources.set(key, bytes);
-  });
-  rememberedResourceCache.set(history, result);
-  return result;
+  for (let i = 0; i < history.length; i += 1) {
+    const surfaceTexture = history[i].feature?.surfaceTexture;
+    if (surfaceTexture !== undefined) {
+      checkPictureSetting(surfaceTexture as { imageOwn?: unknown; patternImage?: unknown }, (part, bytes) => {
+        result.sceneBytes -= bytes;
+        result.resources.set(part, bytes);
+      });
+    }
+  }
+  const entry: RememberedEdgeEntry = {
+    key,
+    sceneBytes: result.sceneBytes,
+    resources: result.resources,
+    pairs: [...result.resources.entries()],
+  };
+  rememberedResourceCache.set(history, entry);
+  return entry;
 }
 
 function resourcesOf(entry: EditorHistoryEntry): EntryResources {
