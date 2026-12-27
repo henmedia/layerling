@@ -1,8 +1,9 @@
 import manifoldModule, { type Manifold } from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
-import { BRICK_FIGURE_MAX_PLATES, BRICK_FIGURE_MIN_PLATES, BRICK_SCALES, BRICK_TYPES, brickEntrySettings, brickMeasures, brickMovingFigurePlan, brickNaturalSize, brickSettings, brickWarnings, type BrickFields } from "@/lib/brick";
+import { BRICK_FIGURE_MAX_PLATES, BRICK_FIGURE_MIN_PLATES, BRICK_SCALES, BRICK_TYPES, brickEntrySettings, brickHasGrip, brickMeasures, brickMovingFigurePlan, brickNaturalSize, brickSettings, brickWarnings, type BrickFields } from "@/lib/brick";
 import { brickSettingsPatch } from "@/lib/brickEdit";
+import { brickFitOf } from "@/lib/brickFit";
 import { brickManifold } from "@/lib/brickGeometry";
 import { brickSizedPatch } from "@/lib/brickResize";
 import { SHAPE_KEYWORDS } from "@/lib/commandKeywords";
@@ -162,5 +163,29 @@ describe("the figure whose head and arms move (Discussion #3085)", () => {
       history: [editorHistoryEntry([figure], [])], historyIndex: 0, assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
     }));
     expect(restored.shapes[0]).toMatchObject({ kind: "brick", brickType: "movingFigure", brickPlates: 13, brickPlay: 0.1, width: figure.width, depth: figure.depth, height: figure.height });
+  });
+});
+
+describe("the figure in parts with the newer brick settings (Discussions #1865 and #3095)", () => {
+  it("takes a fit of its own for the stud holes and leaves the joints as they are", () => {
+    const plain = brickSettings(MOVING);
+    const own = brickSettings({ ...MOVING, brickPlayUnder: 0.3 });
+    expect(brickHasGrip(plain)).toBe(true);
+    expect(brickFitOf(own)).toEqual({ play: own.brickPlay, under: 0.3 });
+    const [before, after] = [planOf(MOVING), planOf({ ...MOVING, brickPlayUnder: 0.3 })];
+    expect(after.sole.hole).toBeGreaterThan(before.sole.hole);
+    expect(after.hole).toEqual(before.hole);
+  });
+
+  it("is four sound parts at a free size too", () => {
+    for (const brickPitch of [4, 20, 160]) {
+      const fields: BrickFields = { ...MOVING, brickScale: "free", brickPitch };
+      const whole = brickManifold(runtime, fields);
+      const box = whole.boundingBox();
+      const size = brickNaturalSize(brickSettings(fields));
+      expect(whole.decompose()).toHaveLength(4);
+      expect(box.max[0] - box.min[0]).toBeCloseTo(size.width, 1);
+      expect(box.max[2] - box.min[2]).toBeCloseTo(size.height, 1);
+    }
   });
 });
