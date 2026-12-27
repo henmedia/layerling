@@ -117,6 +117,7 @@ Para cortar el contorno de un cuerpo en línea recta a través de otro, seleccio
 
 Caen los ladrillos que quedan dentro de la forma. También los que pierden casi todo su apoyo y todo lo que quede suelto. El muro de detrás se rompe por las juntas, en escalones, como la mampostería de verdad. {{ui:ruin.ragged}} ajusta lo irregular que es el borde, y con {{ui:ruin.another}} caen otros ladrillos a lo largo de él.
 
+- {{ui:ruin.rough}} hace el borde menos ordenado: en 0 los ladrillos quedan enteros y el muro se rompe en escalones; más arriba, los ladrillos del borde se parten en dos y el muro se desmorona de forma irregular. Sigue siendo un cuerpo exacto en ambos casos.
 - Sin {{ui:ruin.wall}} solo caen los ladrillos, para un muro viejo que ha perdido parte de su cara.
 - La forma se queda. Muévela y vuelve a usarla, o elimínala.
 - El muro sigue siendo un cuerpo exacto: los redondeos siguen funcionando y aparece en una exportación STEP con todos los ladrillos que quedan.

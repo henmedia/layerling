@@ -117,6 +117,7 @@ Per tagliare il contorno di un corpo dritto attraverso un altro, seleziona prima
 
 Cadono i mattoni dentro la forma. Cadono anche quelli che perdono gran parte dell'appoggio e tutto ciò che resta staccato. Il muro dietro si rompe lungo i giunti, a gradini, come una muratura vera. {{ui:ruin.ragged}} stabilisce quanto è irregolare il bordo, e con {{ui:ruin.another}} lungo il bordo cadono altri mattoni.
 
+- {{ui:ruin.rough}} rende il bordo meno ordinato: a 0 i mattoni restano interi e il muro si rompe a gradini, più in alto i mattoni lungo il bordo si spezzano in due e il muro si sgretola in modo irregolare. Resta un corpo esatto in entrambi i casi.
 - Senza {{ui:ruin.wall}} cadono solo i mattoni, per un muro vecchio che ha perso un pezzo di paramento.
 - La forma resta. Spostala e usala di nuovo, oppure eliminala.
 - Il muro resta un corpo esatto: gli arrotondamenti funzionano ancora e compare nell'esportazione STEP con ogni mattone rimasto.

@@ -117,6 +117,7 @@ Aby wyciąć zarys jednej bryły na wylot przez drugą, zaznacz najpierw stempel
 
 Cegły wewnątrz kształtu spadają. Spadają też te, które tracą większość oparcia, i wszystko, co wisiałoby w powietrzu. Mur za nimi pęka wzdłuż spoin, schodkowo, jak prawdziwy. {{ui:ruin.ragged}} ustawia, jak nierówna jest krawędź, a {{ui:ruin.another}} sprawia, że wzdłuż niej spadają inne cegły.
 
+- {{ui:ruin.rough}} sprawia, że krawędź jest mniej równa: przy 0 cegły pozostają całe, a mur pęka schodkowo, przy wyższych wartościach cegły wzdłuż krawędzi pękają na pół, a mur kruszy się nierówno. W obu przypadkach pozostaje bryłą dokładną.
 - Bez opcji {{ui:ruin.wall}} odpadają tylko cegły, jak w starym murze, który stracił część lica.
 - Po wszystkim kształt zostaje. Przesuń go i użyj ponownie albo usuń.
 - Mur pozostaje bryłą dokładną: nadal można zaokrąglać jego krawędzie, a eksport STEP zawiera każdą cegłę, która została.

@@ -117,6 +117,7 @@ Jos haluat leikata yhden kappaleen ääriviivan suoraan toisen kappaleen läpi, 
 
 Muodon sisällä olevat tiilet putoavat. Samoin putoavat tiilet, jotka menettävät suurimman osan tuestaan, ja kaikki irrallaan roikkuva. Takana oleva seinä murtuu saumoja pitkin portaittain, kuten oikea muuraus. {{ui:ruin.ragged}} määrää, kuinka rosoinen reuna on, ja {{ui:ruin.another}} pudottaa reunalta eri tiilet.
 
+- {{ui:ruin.rough}} tekee reunasta epäsiistimmän: arvolla 0 tiilet pysyvät ehjinä ja seinä murtuu portaittain, suuremmilla arvoilla reunan tiilet katkeavat kahtia ja seinä murenee epätasaisesti. Se pysyy kummassakin tapauksessa tarkkana kappaleena.
 - Ilman asetusta {{ui:ruin.wall}} irtoavat vain tiilet, kuten vanhassa muurissa, josta on lähtenyt osa pinnasta.
 - Muoto jää paikalleen. Siirrä sitä ja käytä uudelleen tai poista se.
 - Seinä pysyy tarkkana kappaleena: pyöristykset toimivat yhä, ja se on STEP-viennissä jokaisen jäljelle jääneen tiilen kanssa.

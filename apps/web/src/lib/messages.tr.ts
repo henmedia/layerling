@@ -1719,6 +1719,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "ruin.shape": "Yeri gösteren",
   "ruin.help": "Şeklin içindeki tuğlalar ve dayanağını yitirenler düşer. Başka bir yeri yıkmak için şekli taşıyın; işiniz bitince şekil kalır.",
   "ruin.ragged": "Girintili kenar",
+  "ruin.rough": "Kırık tuğlalar",
+  "ruin.roughHint": "0: tuğlalar bütün kalır ve duvar basamak basamak kırılır. Yüksek değerde kenardaki tuğlalar ikiye bölünür ve duvar düzensiz kırılır.",
   "ruin.another": "Başka bir yıkık",
   "ruin.anotherHint": "Aynı şekil ve ayarlar, kenar boyunca başka tuğlalarla",
   "ruin.wall": "Duvarı da yık",

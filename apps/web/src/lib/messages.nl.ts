@@ -1730,6 +1730,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "ruin.shape": "Geeft aan waar",
   "ruin.help": "De stenen binnen de vorm vallen, en ook de stenen die kwijtraken waar ze op lagen. Verschuif de vorm om een ander deel te breken; na afloop blijft hij staan.",
   "ruin.ragged": "Rafelige rand",
+  "ruin.rough": "Gebroken stenen",
+  "ruin.roughHint": "0: de stenen blijven heel en de muur breekt in treden. Hoger: stenen langs de rand breken in tweeën en de muur breekt ongelijk.",
   "ruin.another": "Andere breuk",
   "ruin.anotherHint": "Dezelfde vorm en instellingen, met andere stenen langs de rand",
   "ruin.wall": "Muur mee breken",

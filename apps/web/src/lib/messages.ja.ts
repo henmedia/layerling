@@ -1727,6 +1727,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "ruin.shape": "場所を示す",
   "ruin.help": "シェイプの内側のレンガと、支えを失ったレンガが落ちます。シェイプを動かすと別の場所を崩せます。終わってもシェイプは残ります。",
   "ruin.ragged": "ギザギザの縁",
+  "ruin.rough": "割れたレンガ",
+  "ruin.roughHint": "0：レンガは割れず、壁は階段状に崩れます。大きくすると縁のレンガが二つに割れ、壁は不ぞろいに崩れます。",
   "ruin.another": "別の崩れ方",
   "ruin.anotherHint": "同じシェイプと設定で、縁のレンガを変えます",
   "ruin.wall": "壁も崩す",

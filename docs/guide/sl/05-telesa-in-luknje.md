@@ -117,6 +117,7 @@ Ko izbereš tri ali več trdnih teles, layerling izbere telo, ki se prekriva z n
 
 Opeke znotraj oblike padejo. Padejo tudi tiste, ki izgubijo večino opore, in vse, kar ostane viseti prosto. Zid za njimi se zlomi ob fugah, stopničasto, kot pravo zidovje. {{ui:ruin.ragged}} določa, kako neraven je rob, z {{ui:ruin.another}} pa ob njem padejo druge opeke.
 
+- {{ui:ruin.rough}} naredi rob manj urejen: pri 0 ostanejo opeke cele in zid se zlomi stopničasto, pri višjih vrednostih se opeke ob robu prelomijo na pol in zid se kruši neenakomerno. V obeh primerih ostane natančno telo.
 - Brez {{ui:ruin.wall}} odpadejo le opeke, za star zid, ki je izgubil del lica.
 - Oblika ostane. Premakni jo in jo uporabi znova ali jo izbriši.
 - Zid ostane natančno telo: zaokrožitve še delujejo in v izvozu STEP je z vsako preostalo opeko.
