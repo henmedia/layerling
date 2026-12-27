@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { rebuildResizedBox, type DrawerRebuildEditor } from "@/lib/drawerRebuild";
 import { groupedShape } from "@/lib/editorBooleans";
 import { boundsForShapes } from "@/lib/editorMeshCore";
-import { lidGroupBodyResized, lidGroupOwnParts } from "@/lib/lidGroup";
+import { lidGroupBodyResized, lidGroupColours, lidGroupOwnParts } from "@/lib/lidGroup";
 import { createLocalId, localIdBase } from "@/lib/localIds";
 import { sceneShape } from "@/lib/shapeCatalog";
 import { canonicalizeShape, resizedShapeSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
@@ -77,6 +77,15 @@ describe("the person's own parts in a lid's group", () => {
     const plain = group([box("case"), knuckles(), handle()], { mirrorX: true });
     const mirrored = by(plain, shapeWidth(plain), 0, 0);
     expect(shapeWidth(own(mirrored).get("handle")!)).toBeCloseTo(12, 3);
+  });
+});
+
+describe("the colours of a group with the person's own parts", () => {
+  it("stay as they were set", () => {
+    const body = group([box("case"), knuckles(), handle()]);
+    expect(lidGroupColours({ ...body, multicolor: undefined })).toEqual({});
+    expect(lidGroupColours({ ...body, multicolor: true, multicolorFromPaint: true })).toEqual({ multicolor: true, multicolorFromPaint: true });
+    expect(lidGroupColours({ ...body, multicolor: false, color: "#123456" })).toEqual({ multicolor: false, color: "#123456" });
   });
 });
 

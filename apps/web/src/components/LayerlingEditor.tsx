@@ -61,7 +61,7 @@ import { NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, textKerningPatch, textLetterSize
 import { DEFAULT_ICON_TAG_WIDTH, ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconWidthInFinished, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, isIconLayerBody, layersOnlyRecolored, normalizeIconTagCount } from "@/lib/iconTag";
 import { automaticFlexiJoints, automaticFoldJoints, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, normalizeFlexiOptions, type FlexiOptions } from "@/lib/flexiJoints";
 import { bodyIsLeft, changedMeanwhile, drawerRefusal, forgetLeft, leaveBody, partsLaidOver, partsRemadeNote, rebuildResizedBox, resizedBox, settleRefusedDrawer, withResizedDrawersRebuilt, workerStopped, type DrawerRebuildEditor } from "@/lib/drawerRebuild";
-import { drawerLidFacts, isLidBox, lidBodyUp, lidClosedOnBox, lidGroupBody, lidGroupBoxChanged, lidGroupOwnParts, lidGroupWithBoxMetadata, lidLatchOnBox, lidOnOtherEndOnly, lidOnTop, lidPartsOnBox, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetOnBox, lidSetToPlateMiddle, lidsAllOnTop, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
+import { drawerLidFacts, isLidBox, lidBodyUp, lidClosedOnBox, lidGroupBody, lidGroupBoxChanged, lidGroupColours, lidGroupOwnParts, lidGroupWithBoxMetadata, lidLatchOnBox, lidOnOtherEndOnly, lidOnTop, lidPartsOnBox, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetOnBox, lidSetToPlateMiddle, lidsAllOnTop, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { shellInsertForShapes, shellInsertLaid, shellInsertRule } from "@/lib/shellInsertShapes";
 import { SHELL_INSERT_FRONT_KINDS, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_LID_ROOM, SHELL_INSERT_ROOF_ROOM } from "@/lib/shellInsert";
 import { LID_DEFAULTS, LID_TYPES, lidSlides, groupedWithMagnets, lidClickBumpsOnFits, lidSlideStopsFit, lidSplitFits, lidTargetsWithoutCorners, lidHingedBefore, lidPanelAsk, lidPreviewParts, type LidPreviewPart, lidLabelHoles, lidLabelsFit, lidLabelsMoved, lidDefaults, lidNeckFit, readLidCentreOnPlate, storeLidCentreOnPlate, lidNeckFitPatch, lidStandardThread, magnetPocketDepth, normalizeLidOptions, type LidOptions, type LidThreadStandard } from "@/lib/lidTool";
@@ -14275,20 +14275,27 @@ export function LayerlingEditor({
     const standing = shapesRef.current.find((shape) => shape.id === body.id) ?? body;
     const follow = Boolean(how.change) || !list.some((shape) => shape.lidFor?.body === body.id && shape.id !== body.id) || lidsAllOnTop(list, standing);
     const lids = follow ? list.filter((shape) => shape.lidFor?.body === body.id && shape.id !== body.id && (!how.change || shape.id === how.change.lidId)) : [];
-    const own = lids.length ? lidGroupOwnParts(how.from ?? standing, how.isBox) : { parts: [], lidParts: false };
+    const source = how.from ?? standing;
+    const own = lids.length ? lidGroupOwnParts(source, how.isBox) : { parts: [], lidParts: false };
     // The box, or the group of it and the lid's parts, with the person's own parts in it again, under its id and look.
-    const withOwn = async (of: WorkplaneShape, grouped: boolean) => {
-      const built = await buildGroupedShapeOffThread([
-        ...(grouped ? restoreGroupedChildren(of) : [{ ...of, id: createLocalId(`${of.id}-body`), pinnedSizes: undefined, pinnedSelections: undefined }]), ...own.parts,
-      ], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
-      if (!built.group) throw new Error(built.failureNotice || "The object changed while updating");
-      return canonicalizeShape({ ...lidGroupWithBoxMetadata(of, { ...built.group, groupOperation: "group", id: of.id, name: of.name }), pinnedSelections: of.pinnedSelections });
+    const withOwn = async (of: WorkplaneShape, parts: WorkplaneShape[]) => {
+      const built = await buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+      if (!built.group) throw new Error(built.failureNotice || t("status.groupChanged"));
+      return canonicalizeShape({ ...lidGroupWithBoxMetadata(of, { ...built.group, groupOperation: "group", id: of.id, name: of.name }), pinnedSelections: of.pinnedSelections, ...lidGroupColours(source) });
     };
-    const ownFailed = (error: unknown) => ({ shapes: given, remade: 0, failed: localizedThrownError(error), last: null });
+    const alone = (of: WorkplaneShape): WorkplaneShape => ({ ...of, id: createLocalId(`${of.id}-body`), pinnedSizes: undefined, pinnedSelections: undefined });
+    // Whoever asked says what became of it; what is refused after this must not leave the line standing.
+    const workDone = () => {
+      if (lids.length && noticeRef.current === t("lid.working")) dismissNotice();
+    };
+    const ownFailed = (error: unknown) => {
+      workDone();
+      return { shapes: given, remade: 0, failed: localizedThrownError(error), last: null };
+    };
     // Without a lid's parts in the group the lid was made for the box and the person's parts as one, and is again.
     if (own.parts.length && !own.lidParts) {
       try {
-        body = await withOwn(bare, false);
+        body = await withOwn(bare, [alone(bare), ...own.parts]);
       } catch (error) {
         return ownFailed(error);
       }
@@ -14368,7 +14375,7 @@ export function LayerlingEditor({
         lidFor: { ...plan.lid.lidFor!, body: body.id, parts: loose.map((part) => part.id) },
       }));
       const grouped = plan.body ? canonicalizeShape({ ...plan.body, id: body.id, pinnedSizes: body.pinnedSizes ?? standing.pinnedSizes, pinnedSelections: body.pinnedSelections ?? standing.pinnedSelections }) : null;
-      lidParts = Boolean(grouped);
+      if (grouped) lidParts = true;
       const gone = new Set(link.parts ?? []);
       shapes = [
         ...shapes.filter((shape) => !gone.has(shape.id)).map((shape) => shape.id === old.id ? lid : grouped && shape.id === body.id ? grouped : shape),
@@ -14377,16 +14384,19 @@ export function LayerlingEditor({
       remade += 1;
       last = { message: plan.message, result, ids };
     }
-    if (remade && own.parts.length && own.lidParts) {
+    // All of it side by side in one group, so the box is found in it the next time: with a lid's parts new in the group, the
+    // box and the person's parts, which the lid was made for as one, come out of the group they were put in for that.
+    if (remade && own.parts.length && (own.lidParts || lidParts)) {
       try {
-        const again = await withOwn(shapes.find((shape) => shape.id === body.id) ?? body, lidParts);
+        const made = shapes.find((shape) => shape.id === body.id) ?? body;
+        const parts = lidParts ? restoreGroupedChildren(made) : [alone(made)];
+        const again = await withOwn(made, own.lidParts ? [...parts, ...own.parts] : [...restoreGroupedChildren(parts[0]), ...parts.slice(1)]);
         shapes = shapes.map((shape) => (shape.id === body.id ? again : shape));
       } catch (error) {
         return ownFailed(error);
       }
     }
-    // Whoever asked says what became of it; what is refused after this must not leave the line standing.
-    if (lids.length && noticeRef.current === t("lid.working")) dismissNotice();
+    workDone();
     return { shapes, remade, failed, last: last as { message: string; result: Awaited<ReturnType<typeof makeLid>>; ids: Map<string, string> } | null };
   }, [dismissNotice, lidGeometryTargets, makeLid]);
 

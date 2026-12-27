@@ -315,6 +315,19 @@ function resizedLidGroupLayout(group: WorkplaneShape, at: number) {
   return { scale, made, box, past, size };
 }
 
+/**
+ * How a group that is built again with the person's own parts in it shows its colours: with Multicolor as it was switched,
+ * and in the group's own colour where it was given one apart from its first part.
+ */
+export function lidGroupColours(group: WorkplaneShape): Partial<WorkplaneShape> {
+  const first = group.groupedShapes?.find((child) => !child.hole);
+  return {
+    ...(group.multicolor !== undefined ? { multicolor: group.multicolor } : {}),
+    ...(group.multicolorFromPaint ? { multicolorFromPaint: true } : {}),
+    ...(first && first.color !== group.color ? { color: group.color } : {}),
+  };
+}
+
 /** A part of the person's own no thinner than this, in mm, where a smaller box would squeeze it between two walls. */
 const MIN_OWN = 0.5;
 
