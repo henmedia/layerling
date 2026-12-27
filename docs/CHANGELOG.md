@@ -44,7 +44,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Guide and help:** The guide describes the newest tools in all 28 languages, also in the overview. More words find them in the command search, and messages about a calculation that took too long lead to the matching answer.
 
-- **Start page and README: what layerling is, in its own words:** layerling was introduced as Tinkercad with more to it. The start page and the READMEs now say what it is: CAD that is easy to learn, where you work directly with solid shapes. A new list shows what comes ready to use, from storage and enclosures to building bricks and decoration. The part for people who know Tinkercad is still there, further down. The READMEs have two new pictures: six things made in layerling, and a box made from a block in four steps.
+- **Start page and README: what layerling is, in its own words:** layerling was introduced as Tinkercad with more to it. The start page and the READMEs now say what it is: CAD that is easy to learn, where you work directly with solid shapes. A new list shows what comes ready to use, from storage and enclosures to building bricks and decoration, on the start page with a picture for each. The part for people who know Tinkercad is still there, further down. The READMEs have two new pictures: six things made in layerling, and a box made from a block in four steps.
 
 ## 1.216.0
 
