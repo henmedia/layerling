@@ -31,15 +31,13 @@ A language is three things:
    names as the English ones** (`03-shapes.md`), and translate the text. The number in front pairs a chapter with the
    English one. The chapters you leave out are built from the English ones, with a line saying so at the top.
    Buttons are written `{{ui:key}}`, never by hand: the guide takes their names from your sentences, so they always
-   match the interface. The pictures are shared: do not copy the English ones. A language may take a set of its own from its own interface with `scripts/guide-screenshots.mjs` (Arabic has, in `docs/guide/images/ar`); a picture it lacks is taken from English. The built pages of a guide (`apps/web/public/<guide folder>/`) are generated: add that folder to `.gitignore`, as the others are, so they are not committed.
+   match the interface. The pictures are shared: do not copy the English ones. A language may take a set of its own from its own interface with `scripts/guide-screenshots.mjs` (Arabic has, in `docs/guide/images/ar`); a picture it lacks is taken from English. Its pages are built into `apps/web/public/guide/<code>/` (set `guideDir: "guide/<code>"`), which is already ignored by Git. The page names are the English ones in every language.
 
    A translated heading gets an id of its own, which the question marks in the program do not know yet. With each
    chapter you translate, add the ids of its translated headings to `GUIDE_SECTIONS` in
    `apps/web/src/lib/guideLinks.ts`, not only once the guide is complete. Without them a question mark opens the right chapter but not the right heading.
 
-   Once every chapter is translated, a language may give them names of its own, as German, Dutch and Slovenian do
-   (`03-shapes.md`): add the names to `GUIDE_CHAPTERS`. The tests in `tests/unit/guide.test.ts` check both against
-   the chapters.
+   The tests in `tests/unit/guide.test.ts` check the headings against the chapters.
 5. **Check.**
 
    ```

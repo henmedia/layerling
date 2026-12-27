@@ -54,7 +54,7 @@ describe("the index of a chapter", () => {
 
 describe("the guide that is built", () => {
   const root = join(__dirname, "..", "..");
-  for (const dir of ["guide", "anleitung"]) {
+  for (const dir of ["guide", "guide/de"]) {
     const file = join(root, "apps/web/public", dir, "search-index.json");
     it.skipIf(!existsSync(file))(`${dir} has an index whose entries point into its own pages`, () => {
       const list = JSON.parse(readFileSync(file, "utf8")) as Entry[];
