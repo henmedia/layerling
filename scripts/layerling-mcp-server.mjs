@@ -319,6 +319,8 @@ async function callTool(name, args) {
       return bridgeCommand("create_sbc_board", args, 60000);
     case "layerling_create_fan":
       return bridgeCommand("create_fan", args, 60000);
+    case "layerling_create_stepper_motor":
+      return bridgeCommand("create_stepper_motor", args, 60000);
     case "layerling_create_folding_handle":
       return bridgeCommand("create_folding_handle", args, 60000);
     case "layerling_create_french_cleat":

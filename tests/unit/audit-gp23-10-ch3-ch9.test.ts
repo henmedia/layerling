@@ -65,6 +65,7 @@ describe("audit gp23-10: chapters 3 and 9 bearing and Wall-System open patterns 
       "shape.pulley",
       "shape.ropePulley",
       "shape.spring",
+      "shape.stepperMotor",
       "shape.wormGearSet",
     ];
 

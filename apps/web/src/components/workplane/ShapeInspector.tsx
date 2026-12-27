@@ -508,6 +508,10 @@ import type { EnergyChainSettings, EnergyChainSize } from "@/types/layerling";
 import type { ToolInsertSettings } from "@/lib/toolInsert";
 import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, foldingHandleMaxPin, foldingHandleMinReach, foldingHandleMinThickness, foldingHandleSize, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { FRENCH_CLEAT_LIMITS, FRENCH_CLEAT_PARTS, frenchCleatMaxHead, frenchCleatMaxScrews, frenchCleatMinHeight, frenchCleatSize, normalizeFrenchCleatSettings, type FrenchCleatSettings } from "@/lib/frenchCleat";
+import {
+  MAX_STEPPER_CLEARANCE, MAX_STEPPER_CONNECTOR_CLEARANCE, MAX_STEPPER_REACH, MAX_STEPPER_SHAFT, MIN_STEPPER_SHAFT, normalizeStepperMotorSettings,
+  STEPPER_MOTOR_LABEL_KEYS, STEPPER_MOTOR_ORDER, STEPPER_MOTORS, type StepperMotorSettings, type StepperMotorType,
+} from "@/lib/stepperMotors";
 import { FAN_LABEL_KEYS, FAN_ORDER, FANS, MAX_FAN_CLEARANCE, MAX_FAN_REACH, normalizeFanSettings, type FanSettings, type FanType } from "@/lib/fans";
 import { PATTIES_MIN_HEIGHT, pattiesBaseThickness, pattiesPlanOfShape, pattiesSettingsOfShape } from "@/lib/pattiesGeometry";
 import { PattiesMotifLoader } from "@/components/workplane/PattiesMotifLoader";
@@ -10557,6 +10561,7 @@ export function ShapeInspector({
   gridfinityLabelText,
   sbcBoard,
   fan,
+  stepperMotor,
   foldingHandle,
   frenchCleat,
   energyChain,
@@ -10692,6 +10697,8 @@ export function ShapeInspector({
   sbcBoard?: SbcBoardControls | null;
   /** The fan card's wiring (Discussion #1962), for a fan; null for anything else. */
   fan?: FanControls | null;
+  /** The stepper motor card's wiring, for a stepper motor; null for anything else. */
+  stepperMotor?: StepperMotorControls | null;
   /** The folding handle card's wiring (Discussion #1897), for a folding handle; null for anything else. */
   foldingHandle?: FoldingHandleControls | null;
   frenchCleat?: FrenchCleatControls | null;
@@ -10733,7 +10740,7 @@ export function ShapeInspector({
   // here (a cut group shows one mesh, so only groups whose parts stay apart). Up to a dozen, so the card stays short.
   // A name tag's or an icon tag's layers have their colours in the tag's own card (#215): not shown twice. A fan's
   // parts are its openings and screw holes drawn on it, coloured to show them: nothing to pick there (Discussion #1962).
-  const partColors = !shape.hole && !shape.layeredText && !shape.layeredIcon && !shape.fan && !shape.foldingHandle && !shape.frenchCleat && !shape.energyChain && groupShowsPartColors(shape) && (shape.groupOperation === "bundle" || !shape.importedMesh)
+  const partColors = !shape.hole && !shape.layeredText && !shape.layeredIcon && !shape.fan && !shape.stepperMotor && !shape.foldingHandle && !shape.frenchCleat && !shape.energyChain && groupShowsPartColors(shape) && (shape.groupOperation === "bundle" || !shape.importedMesh)
     ? (shape.groupedShapes ?? [])
         .filter((part) => !part.hole && !isNonSolidShape(part))
         .slice(0, PART_COLOR_LIMIT + 1)
@@ -11545,6 +11552,7 @@ export function ShapeInspector({
       {frenchCleat ? <FrenchCleatCard key={`french-cleat-${shape.id}`} shapeId={shape.id} controls={frenchCleat} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {shape.kind === "archPart" ? <ArchPartCard key={`arch-part-${shape.id}`} shape={shape} disabled={frozen} onUpdate={onUpdate} onAddCutout={onArchPartCutout} /> : null}
       {fan ? <FanCard key={`fan-${shape.id}`} shapeId={shape.id} controls={fan} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
+      {stepperMotor ? <StepperMotorCard key={`stepper-motor-${shape.id}`} shapeId={shape.id} controls={stepperMotor} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {sbcBoard ? <SbcBoardCard key={`sbc-board-${shape.id}`} shapeId={shape.id} controls={sbcBoard} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {referenceImage ? <ReferenceImageCard key={`reference-image-${shape.id}`} shapeId={shape.id} controls={referenceImage} workspace={workspace} locked={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {iconTag?.isTag ? (
@@ -14552,6 +14560,93 @@ function FanCard({ shapeId, controls, workspace, disabled, onInteractionActiveCh
           {reachField("outletReach", "fan.outletReach")}
           {reachField("screwReach", "fan.screwReach")}
           <p className="name-tag-hint">{busy ? t("fan.building") : t(FANS[controls.settings.fan].kind === "axial" ? "fan.reachHintAxial" : "fan.reachHintBlower")}</p>
+          {error ? <p className="name-tag-hint icon-tag-card-error" role="alert">{error}</p> : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** The stepper motor card's wiring: the settings it was made with, and making it again with others. */
+export type StepperMotorControls = {
+  settings: StepperMotorSettings;
+  onRegenerate: (settings: StepperMotorSettings) => Promise<void>;
+};
+
+/**
+ * The stepper motor card, open and first: which motor, its shaft, then for cutting: the room round it, and how far the
+ * pilot, the screw holes and the connector reach through a wall. The screw holes never move whatever is changed.
+ */
+function StepperMotorCard({ shapeId, controls, workspace, disabled, onInteractionActiveChange }: {
+  shapeId: string;
+  controls: StepperMotorControls;
+  workspace: WorkplaneWorkspaceSettings;
+  disabled: boolean;
+  onInteractionActiveChange?: (active: boolean) => void;
+}) {
+  const [open, setOpen] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const { settings } = controls;
+  const spec = STEPPER_MOTORS[settings.motor];
+  const cable = spec.outlet.kind === "cable";
+  const regenerate = (patch: Partial<StepperMotorSettings>) => {
+    const next = normalizeStepperMotorSettings({ ...settings, ...patch });
+    const same = !next || JSON.stringify(next) === JSON.stringify(normalizeStepperMotorSettings(settings));
+    if (busy || disabled || same || !next) return;
+    setBusy(true);
+    setError("");
+    controls.onRegenerate(next)
+      .catch((reason) => setError(reason instanceof Error ? localizedError(reason.message) : String(reason)))
+      .finally(() => setBusy(false));
+  };
+  const unit = lengthDisplayUnit(workspace).label;
+  const field = (key: Exclude<keyof StepperMotorSettings, "motor">, label: MessageKey, value: number, max: number, min = 0) => (
+    <label className={`select-property stepper-motor-${key}`}>
+      <span>{t(label)} ({unit})</span>
+      <CompactMeasureField
+        label={t(label)}
+        value={value}
+        min={min}
+        max={max}
+        workspace={workspace}
+        disabled={disabled || busy}
+        onChange={(next) => regenerate({ [key]: next })}
+        onInteractionActiveChange={onInteractionActiveChange}
+      />
+    </label>
+  );
+  return (
+    <div className={`property-card name-tag-card stepper-motor-card ${open ? "" : "collapsed"}`}>
+      <button className="property-card-header" type="button" aria-expanded={open} aria-controls={`stepper-motor-${shapeId}`} onClick={() => setOpen((current) => !current)}>
+        <span>{t("stepperMotor.title")}</span>
+        <ChevronUp className={open ? "" : "collapsed"} size={25} strokeWidth={2.8} />
+      </button>
+      {open ? (
+        <p className="name-tag-hint">
+          {t("stepperMotor.cardHint")}
+          <GuideHelpLink chapter="threads" section="stepperMotor" className="inspector-help-link" />
+        </p>
+      ) : null}
+      {open ? (
+        <div className="property-list name-tag-body" id={`stepper-motor-${shapeId}`} data-testid="stepper-motor-card">
+          <SelectProperty
+            type="select"
+            label={t("stepperMotor.motor")}
+            value={settings.motor}
+            options={STEPPER_MOTOR_ORDER.map((motor) => ({ value: motor, label: t(STEPPER_MOTOR_LABEL_KEYS[motor]) }))}
+            disabled={disabled || busy}
+            onChange={(value) => regenerate({ motor: value as StepperMotorType })}
+          />
+          {field("shaftLength", "stepperMotor.shaftLength", settings.shaftLength ?? spec.shaftLength, MAX_STEPPER_SHAFT, MIN_STEPPER_SHAFT)}
+          {field("clearance", "stepperMotor.clearance", settings.clearance, MAX_STEPPER_CLEARANCE)}
+          <p className="name-tag-hint">{t("stepperMotor.clearanceHint")}</p>
+          {field("pilotReach", "stepperMotor.pilotReach", settings.pilotReach ?? 0, MAX_STEPPER_REACH)}
+          {field("screwReach", "stepperMotor.screwReach", settings.screwReach ?? 0, MAX_STEPPER_REACH)}
+          <p className="name-tag-hint">{t("stepperMotor.faceHint")}</p>
+          {field("connectorClearance", cable ? "stepperMotor.cableClearance" : "stepperMotor.connectorClearance", settings.connectorClearance ?? 0, MAX_STEPPER_CONNECTOR_CLEARANCE)}
+          {field("connectorReach", cable ? "stepperMotor.cableReach" : "stepperMotor.connectorReach", settings.connectorReach ?? 0, MAX_STEPPER_REACH)}
+          <p className="name-tag-hint">{busy ? t("stepperMotor.building") : t(cable ? "stepperMotor.cableHint" : "stepperMotor.connectorHint")}</p>
           {error ? <p className="name-tag-hint icon-tag-card-error" role="alert">{error}</p> : null}
         </div>
       ) : null}

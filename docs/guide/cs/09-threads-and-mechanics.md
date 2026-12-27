@@ -484,6 +484,12 @@ Deska ukazuje, kam přijdou sloupky pro její šrouby a jak vysoká musí krabi�
 
 Na deskách Raspberry Pi je slot na kartu microSD také konektor na levém okraji, pod deskou (u Zero 2 W nahoře), takže přesah prořízne stěnou cestu pro kartu; deska pak stojí na slotu, asi 1,4 mm pod svou spodní stranou (jiné desky ho mají tam, kde je na jejich desce plošných spojů). Ven mohou i ploché kabely: {{ui:sbcBoard.ribbonUp}} otevře konektory kamery, displeje a PCIe nahoru víkem, {{ui:sbcBoard.ribbonSide}} vede z každého napříč jeho dlouhou stranou - kudy z něj kabel vychází - otvor k bližšímu okraji a dál o přesah; na Raspberry Pi 5 vycházejí kabely kamery a displeje na konci PCIe, všechny tři otvory nad sebou, na Pi 4 a 3 B+ je otvor kamery nad otvorem displeje. {{ui:sbcBoard.gpioUp}} vyvede GPIO lištu nahoru víkem, pro HAT nebo propojovací kabely. Co jde nahoru, sahá {{ui:sbcBoard.upReach}} nad svůj vrch, nejméně 20 mm, a dostane kolem sebe vůli.
 
+### Krokové motory
+
+{{ui:shape.stepperMotor}} je motor NEMA 17 ve skutečné velikosti, kolem kterého postavíte držák nebo krabičku: jeho tělo, kruhové středicí osazení, hřídel s ploškou, čtyři otvory pro šrouby M3 a konektor. Délku těla vyberete v poli {{ui:stepperMotor.motor}}, od 20 do 60 mm; motor dlouhý 20 mm má místo konektoru čtyři vodiče. Rozměry pocházejí ze zveřejněných výkresů. Motor jiného výrobce se může trochu lišit, hlavně u konektoru, proto si ten svůj před tiskem změřte.
+
+Udělejte z něj otvor a seskupte ho se svým dílem: vyřízne si vlastní místo. {{ui:stepperMotor.clearance}} přidá místo kolem dokola, pro tištěný díl 0,2 až 0,5 mm. Hřídel je pak kulatá, bez plošky, aby se mohla ve svém otvoru otáčet. {{ui:stepperMotor.pilotReach}} a {{ui:stepperMotor.screwReach}} protáhnou osazení a otvory pro šrouby stěnou, ke které je motor přišroubovaný, a {{ui:stepperMotor.connectorReach}} vyvede otvor konektoru do strany skrz stěnu krabičky: pokaždé o něco víc, než je tloušťka stěny. Otvory pro šrouby zůstanou na svém místě, ať změníte cokoli.
+
 ## Válcové a kuželové zahloubení
 
 Pro zapuštěnou hlavu šroubu slouží {{ui:shape.counterbore}} jako válcová kapsa pro válcovou hlavu DIN 912 a {{ui:shape.countersink}} jako kužel pro zápustnou hlavu DIN 7991. Oba tvary míří hlavou vzhůru. {{ui:prop.screwHoleHead}} je průměr kapsy či kužele, {{ui:prop.screwHoleShaft}} průměr průchozího otvoru a {{ui:prop.screwHoleLength}} celková délka. U válcového nastavujete {{ui:prop.screwHoleHeadDepth}}, u kuželového {{ui:prop.screwHoleAngle}}, obvykle 90°. Výchozí hodnoty odpovídají M3.

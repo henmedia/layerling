@@ -485,6 +485,12 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 在 Raspberry Pi 板上，microSD 卡槽也是左邊緣的接頭，位於電路板下方（Zero 2 W 上在上方），因此延伸量會切出卡穿過壁的通道；這時電路板立在卡槽上，比其底面低約 1.4 mm（其他板則依其 PCB 上的位置放置）。排線也可以引出：{{ui:sbcBoard.ribbonUp}} 讓攝影機、顯示器與 PCIe 接頭向上穿過蓋子開口，{{ui:sbcBoard.ribbonSide}} 讓每個接頭的開口沿其長邊——排線離開的方向——延伸到較近的邊緣，再加上延伸量；在 Raspberry Pi 5 上，攝影機與顯示器排線從 PCIe 一端引出，三個開口上下疊放，在 Pi 4 與 3 B+ 上攝影機的開口在顯示器的上方。{{ui:sbcBoard.gpioUp}} 讓排針向上穿過蓋子，用於 HAT 或杜邦線。向上的部分會伸出其頂部 {{ui:sbcBoard.upReach}}，至少 20 mm，並在周圍留出餘量。
 
+### 步進馬達
+
+{{ui:shape.stepperMotor}} 是依實際尺寸製作的 NEMA 17 馬達，可圍繞它設計支架或外殼：包括機身、圓形止口、帶平面的 D 形軸、四個 M3 螺絲孔和接頭。在 {{ui:stepperMotor.motor}} 中選擇機身長度，從 20 到 60 mm；20 mm 的馬達沒有接頭，而是引出四根導線。尺寸來自公開的圖面。其他廠家的馬達可能略有不同，尤其是接頭處，所以列印前請先量一量你的馬達。
+
+把它設為孔並與你的零件組成群組，它就會切出自己的位置。{{ui:stepperMotor.clearance}} 在四周增加空間，列印的零件取 0.2 到 0.5 mm。此時軸為圓形，沒有平面，這樣它能在孔中轉動。{{ui:stepperMotor.pilotReach}} 和 {{ui:stepperMotor.screwReach}} 讓止口和螺絲孔穿過馬達所固定的壁面，{{ui:stepperMotor.connectorReach}} 讓接頭的開口向側面穿過外殼壁：每項都比壁厚稍大一些。無論變更什麼，螺絲孔都保持在原位。
+
 ## 沉頭孔與錐形沉頭孔
 
 螺絲頭常常不該凸出。{{ui:shape.counterbore}} 為內六角螺絲（DIN 912）切出圓形沉頭孔，{{ui:shape.countersink}} 為沉頭螺絲（DIN 7991）切出錐形沉頭孔。兩者都以頭部一端朝上：{{ui:prop.screwHoleHead}} 是沉頭孔或錐面的直徑，{{ui:prop.screwHoleShaft}} 是其下方的孔，{{ui:prop.screwHoleLength}} 是總長度。沉頭孔上你設定 {{ui:prop.screwHoleHeadDepth}}，錐形沉頭孔上設定 {{ui:prop.screwHoleAngle}}（90° 適合沉頭螺絲）。預設值適合 M3 螺絲。

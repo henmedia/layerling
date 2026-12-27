@@ -1823,6 +1823,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     (a.sbcBoard?.upReach ?? 0) === (b.sbcBoard?.upReach ?? 0) &&
     (a.sbcBoard?.buttonReach ?? 0) === (b.sbcBoard?.buttonReach ?? 0) &&
     JSON.stringify(a.fan ?? null) === JSON.stringify(b.fan ?? null) &&
+    JSON.stringify(a.stepperMotor ?? null) === JSON.stringify(b.stepperMotor ?? null) &&
     JSON.stringify(a.foldingHandle ?? null) === JSON.stringify(b.foldingHandle ?? null) &&
     JSON.stringify(a.frenchCleat ?? null) === JSON.stringify(b.frenchCleat ?? null) &&
     JSON.stringify(a.energyChain ?? null) === JSON.stringify(b.energyChain ?? null) &&

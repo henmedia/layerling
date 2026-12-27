@@ -29,6 +29,7 @@ const NO_GROUP = {
   foldingHandle: undefined,
   frenchCleat: undefined,
   sbcBoard: undefined,
+  stepperMotor: undefined,
   toolInsert: undefined,
   energyChain: undefined,
   energyChainPart: undefined,

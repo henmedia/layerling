@@ -3170,6 +3170,11 @@ export type WorkplaneShape = {
    */
   fan?: FanSettings;
   /**
+   * A stepper motor: its size, the room round it and how far its pilot, screw holes and connector reach out, so the
+   * properties panel can make it again. On the group that holds its parts.
+   */
+  stepperMotor?: StepperMotorSettings;
+  /**
    * A folding handle (Discussion #1897): its mount and measures, so the properties panel can make it
    * again. On the group that holds the handle, its lugs and pins, and for a recessed one its tray.
    */
@@ -3661,6 +3666,25 @@ export type FanSettings = {
   outletReach?: number;
   /** How far in mm the screw holes reach out of the fan on both faces, 0 to 50; missing is 0. */
   screwReach?: number;
+};
+
+/** The stepper motors the Stepper motor shape knows: frame size and body length. */
+export type StepperMotorType = "nema17x20" | "nema17x34" | "nema17x40" | "nema17x48" | "nema17x60";
+
+export type StepperMotorSettings = {
+  motor: StepperMotorType;
+  /** Extra room in mm at the sides and the rear, round the pilot and the shaft, 0 to 2; the mounting face and the screw holes stay. */
+  clearance: number;
+  /** The shaft from the mounting face to its end in mm, 5 to 100; missing is the motor's own. */
+  shaftLength?: number;
+  /** How far in mm the pilot's opening reaches on through a wall, 0 to 50; missing is 0. */
+  pilotReach?: number;
+  /** How far in mm the screw holes reach up from the mounting face, 0 to 50; missing is 0. */
+  screwReach?: number;
+  /** How far in mm the connector's (or the cable's) opening reaches out sideways, 0 to 50; missing is 0. */
+  connectorReach?: number;
+  /** Extra room in mm round the connector, 0 to 5, so its plug fits through as well; missing is 0. */
+  connectorClearance?: number;
 };
 
 export type QrCodeSettings = {

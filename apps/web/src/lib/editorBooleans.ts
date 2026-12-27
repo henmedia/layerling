@@ -6991,6 +6991,7 @@ function withMulticolorGroupsOpened(selection: WorkplaneShape[]): WorkplaneShape
       || shape.sbcBoard
       || shape.qrCode
       || shape.fan
+      || shape.stepperMotor
       || shape.foldingHandle
       || shape.frenchCleat
       || shape.energyChain

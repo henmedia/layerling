@@ -2948,6 +2948,27 @@ export const tools = [
     },
   },
   {
+    name: "layerling_create_stepper_motor",
+    description: "A NEMA 17 stepper motor true to size, like Stepper motor in the editor's shape library, to build a mount or a case around: 42.3 mm square, four M3 holes 31 mm apart, a 22 x 2 mm pilot, a 5 mm shaft with a flat, standing on its rear with the shaft up and the connector towards +z. Its screw holes, pilot and connector can reach out to cut through walls when it is made a hole. nema17x20 has four wires instead of a socket.",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        motor: { type: "string", enum: ["nema17x20", "nema17x34", "nema17x40", "nema17x48", "nema17x60"], description: "The motor by its body length in mm (default nema17x40)." },
+        clearance: { type: "number", minimum: 0, maximum: 2, description: "Extra room at the sides and the rear, round the pilot and the shaft, in mm (default 0)." },
+        shaftLength: { type: "number", minimum: 5, maximum: 100, description: "The shaft from the mounting face to its end, in mm (default: the motor's own)." },
+        pilotReach: { type: "number", minimum: 0, maximum: 50, description: "How far the pilot's opening reaches on up, in mm (default 0)." },
+        screwReach: { type: "number", minimum: 0, maximum: 50, description: "How far the 3.4 mm screw holes reach up from the mounting face, in mm (default 0)." },
+        connectorReach: { type: "number", minimum: 0, maximum: 50, description: "How far the connector's or the cable's opening reaches out sideways, in mm (default 0)." },
+        connectorClearance: { type: "number", minimum: 0, maximum: 5, description: "Extra room round the connector only, in mm (default 0)." },
+        x: { type: "number", description: "Move its middle to this x (mm)." },
+        z: { type: "number", description: "Move its middle to this z (mm)." },
+        asHole: { type: "boolean", description: "Make the motor a hole (default false)." },
+        name: { type: "string", description: "The object's name (default: the motor's name)." },
+      },
+    },
+  },
+  {
     name: "layerling_create_folding_handle",
     description: "A folding carry handle, like Folding handle in the editor's shape library (Discussion #1897), printed in place in one go: a bar with an arm at each end, each arm ending in a round eye that turns on a pin standing out of a lug beside it. It is a group of exact bodies (boxes, lying cylinders, lying tubes) and is made folded: the pins' axis lies along x, the bar towards +z, the folded handle `play` above what it stands on, so it breaks free with a push after printing and turns from then on. `mount` external (default) has the lugs stand on the face it is put on - group it with the body and the lugs join it; recessed puts the handle in a tray of its own (a 1.6 mm floor and a 2.4 mm rim round a pocket the folded handle lies in, its top flush with the rim, with 14 mm room for the fingers in front of the bar), to sink into a wall as thick or set into an opening of the tray's size. Measures in mm, each optional: `span` (15 to 300, default 80) the room between the arms, `reach` (15 to 200, default 40) from the pins' axis to the bar's far side, at least half the thickness plus the bar plus 2, `grip` (4 to 40, default 12) the bar along the reach, `armWidth` (3 to 40, default 8), `thickness` (4 to 30, default 8) of bar, arms and eyes, `pin` (1.5 to 20, default 4; held small enough to leave the eye a 1.2 mm ring), `play` (0.1 to 1; default the printer's measured play, else 0.3) round the pins, beside the eyes and under the handle. `x` and `z` move its middle (mm). The settings stay on the body (summary `foldingHandle`) and its properties card makes it again. One undo step.",
     inputSchema: {
