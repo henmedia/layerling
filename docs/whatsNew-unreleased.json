@@ -53,5 +53,20 @@
     "guide": {
       "chapter": "select"
     }
+  },
+  {
+    "title": {
+      "en": "Sketch: a line with its width on one side",
+      "de": "Skizze: eine Linie mit der Breite auf einer Seite",
+      "da": "Skitse: en linje med bredden på den ene side"
+    },
+    "body": {
+      "en": "An open line built as a stroke can now lie on one side of what you drew. In the Stroke window choose Left, Centred or Right, seen in the direction you drew the line.\n\nThe drawn line is then an edge of the body: handy for walls, angles and brackets whose outer or inner size has to be right.\n\nYou see the side in the sketch at once, and you can still change it later in the properties of the body.",
+      "de": "Eine offene Linie, die als Kontur gebaut wird, kann jetzt ganz auf einer Seite liegen. Wähle im Fenster „Kontur“ Links, Mittig oder Rechts, in Zeichenrichtung gesehen.\n\nDie gezeichnete Linie ist dann eine Kante des Körpers: praktisch für Wände, Winkel und Halter, bei denen das Außen- oder Innenmaß stimmen muss.\n\nDu siehst die Seite sofort in der Skizze und kannst sie auch später in den Eigenschaften des Körpers ändern.",
+      "da": "En åben linje, der bygges som streg, kan nu ligge helt på den ene side af det, du tegnede. Vælg Venstre, Centreret eller Højre i vinduet Streg, set i den retning, linjen blev tegnet.\n\nDen tegnede linje er så en kant på legemet: praktisk til vægge, vinkler og beslag, hvor det ydre eller indre mål skal passe.\n\nDu ser siden med det samme i skitsen og kan også ændre den senere i legemets egenskaber."
+    },
+    "guide": {
+      "section": "sketchStroke"
+    }
   }
 ]
