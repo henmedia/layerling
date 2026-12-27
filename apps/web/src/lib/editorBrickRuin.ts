@@ -7,6 +7,7 @@ import { buildGroupedShapeOffThread, ruinedBricksOffThread, wholeOnThePage } fro
 import { quaternionForShape, rotationPatchFromQuaternion } from "@/lib/geometryRotation";
 import type { RuinBrick, RuinCut, RuinResult, RuinSettings } from "@/lib/brickRuin";
 import { createLocalId } from "@/lib/localIds";
+import { carryShapePivot } from "@/lib/rotationPivot";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { LOOSE_BRICK_NAME, LOOSE_PLASTER_NAME } from "@/lib/surfaceTextureLooseBricks";
 import { surfaceTextureInputAsync } from "@/lib/surfaceTextureShape";
@@ -101,10 +102,20 @@ export async function ruinResult({ wall, bricks }: RuinHouse, shape: WorkplaneSh
 function ruinBundle({ house, bricks, rest }: RuinHouse, wall: WorkplaneShape, gone: readonly number[]): WorkplaneShape | null {
   const off = new Set(gone);
   const parts = [wall, ...rest, ...bricks.filter((_, index) => !off.has(index))];
-  const same = { id: house.id, name: house.name, nameTyped: house.nameTyped, color: house.color, hidden: house.hidden, locked: false };
+  const same = {
+    id: house.id,
+    name: house.name,
+    nameTyped: house.nameTyped,
+    color: house.color,
+    hidden: house.hidden,
+    locked: house.locked,
+    surfaceTexture: undefined,
+    surfaceTextureLayers: undefined,
+    edgeTreatmentHistory: undefined,
+  };
   const group = parts.length > 1 ? groupedShape(parts) : null;
-  if (!group) return canonicalizeShape({ ...wall, ...same });
-  return carryPreservedShapeMetadata(house, canonicalizeShape({ ...group, ...same, groupOperation: "bundle", surfaceTexture: undefined, surfaceTextureLayers: undefined, edgeTreatmentHistory: undefined }));
+  const built = group ? { ...group, ...same, groupOperation: "bundle" as const } : { ...wall, ...same };
+  return carryPreservedShapeMetadata(house, canonicalizeShape(carryShapePivot(house, built)));
 }
 
 /** The ruin as the preview shows it: the wall as the triangles the worker left. */
