@@ -13633,12 +13633,17 @@ export function LayerlingEditor({
   const shapeColorById = (id: string) => shapesRef.current.find((candidate) => candidate.id === id)?.color;
 
   const punchRunRef = useRef(0);
+  // The last settings of Ruin, for the next place on the house.
+  const ruinSettingsRef = useRef<RuinSettings>({ ...RUIN_DEFAULTS });
 
   const startPunchTool = useCallback((ruin = false) => {
     if (punchTool) {
       punchRunRef.current += 1;
       setPunchTool(null);
-      if (Boolean(punchTool.ruin) === ruin) return;
+      if (Boolean(punchTool.ruin) === ruin) {
+        if (ruin) setSelectedIds([punchTool.targetId, punchTool.punchId]);
+        return;
+      }
     }
     if (refuseBodyLockedSelection()) return;
     // The punch is the body picked first, as one holds the stamp before choosing what to stamp.
@@ -13688,7 +13693,9 @@ export function LayerlingEditor({
     setShellTool((current) => (current && !current.busy ? null : current));
     setDeleteFaceTool((current) => (current && !current.busy ? null : current));
     if (ruin) {
-      setPunchTool({ punchId: punch.id, targetId: target.id, axis: "y", clearance: 0, busy: false, error: null, ruin: { ...RUIN_DEFAULTS } });
+      setPunchTool({ punchId: punch.id, targetId: target.id, axis: "y", clearance: 0, busy: false, error: null, ruin: ruinSettingsRef.current });
+      // Only the shape stays selected, so dragging moves it and not the house along with it.
+      setSelectedIds([punch.id]);
       return;
     }
     setPunchTool({ punchId: punch.id, targetId: target.id, axis: measuredForView(() => punchAxisBetween(meshForShape(punch), meshForShape(target))), clearance: 0, busy: false, error: null });
@@ -35554,7 +35561,11 @@ export function LayerlingEditor({
           working={ruinShown?.key !== ruinKey}
           busy={punchTool.busy}
           error={punchTool.error ?? (ruinShown?.key === ruinKey ? ruinShown?.error ?? null : null)}
-          onChange={(patch) => setPunchTool((current) => current?.ruin ? { ...current, error: null, ruin: normalizeRuinSettings({ ...current.ruin, ...patch }) } : current)}
+          onChange={(patch) => {
+            if (!punchTool?.ruin) return;
+            const ruin = (ruinSettingsRef.current = normalizeRuinSettings({ ...punchTool.ruin, ...patch }));
+            setPunchTool((current) => current?.ruin ? { ...current, error: null, ruin } : current);
+          }}
           onApply={applyRuin}
           onCancel={() => startPunchTool(true)}
         />
