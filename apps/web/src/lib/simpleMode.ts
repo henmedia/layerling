@@ -74,7 +74,7 @@ export const SIMPLE_MODE_BOOT_SCRIPT = `try {
   let chosen = null;
   try {
     const url = new URL(location.href);
-    const mode = (url.searchParams.get(parameter) || "").toLowerCase();
+    const mode = (url.searchParams.get(parameter) || "").trim().toLowerCase();
     if (mode === "simple" || mode === "full") {
       chosen = mode === "simple" ? "on" : "off";
       if (!base) {
@@ -125,7 +125,7 @@ function publish() {
 
 /** Switches the simple mode on or off for this browser; a server that fixes it ignores the switch. */
 export function setSimpleMode(on: boolean) {
-  if (getEditorProfile()?.base) return;
+  if (isSimpleModeFixed()) return;
   try {
     window.localStorage.setItem(SIMPLE_MODE_STORAGE_KEY, on ? "on" : "off");
   } catch {

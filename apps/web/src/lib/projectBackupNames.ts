@@ -173,6 +173,15 @@ export function backupDesignAlreadyThere(existing: ReadonlyArray<{ name: string;
 }
 
 /**
+ * The copies an earlier restore of the backup added beside a design ("Keep both"). `name` is the name such a copy gets;
+ * one that went to the server may carry a number or "copy" as well, where the name was taken in the folder.
+ */
+export function backupCopiesHere<T extends { name: string; createdAt: number; sharedProject?: unknown }>(existing: readonly T[], copy: { name: string; createdAt: number }): T[] {
+  return existing.filter((project) => project.createdAt === copy.createdAt
+    && (project.name === copy.name || (Boolean(project.sharedProject) && project.name.includes(copy.name))));
+}
+
+/**
  * A design that is already here only blocks its copy from the backup while its own content is still there (forum,
  * RalphD05): after a crash the list of designs can outlive their content, the cards keep their names and shape counts
  * but open empty, and those are exactly the designs the backup has to bring back. `stored` is what the browser holds

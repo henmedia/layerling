@@ -1,5 +1,5 @@
 import { corrugatedTypePatch, heldCorrugatedMeasures, normalizeCorrugatedType } from "@/lib/corrugatedSheet";
-import { normalizeProfileBarType, profileBarClearancePatch, profileBarStartFields, profileBarStartSize, profileBarTypePatch } from "@/lib/profileBar";
+import { MIN_PROFILE_BAR_WALL, normalizeProfileBarClearance, normalizeProfileBarType, PROFILE_BAR_SLOT_TYPES, profileBarClearancePatch, profileBarLayout, profileBarStartFields, profileBarStartSize, profileBarTypePatch } from "@/lib/profileBar";
 import { arrowStylePatch } from "@/lib/arrowShape";
 import type { ThreadProfile, WorkplaneShape } from "@/types/layerling";
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
@@ -1142,9 +1142,21 @@ export function mcpCorrugatedPatch(target: WorkplaneShape, patch: Partial<Workpl
  * and another clearance changes a solid insert's size (Discussion #3039).
  */
 export function mcpProfileBarTypeChange(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
-  const change = profileBarChange(target, patch);
-  // One cell is the field left out, as everywhere else: a false would pass for a setting of its own.
-  return patch.profileBarDouble === undefined ? change : { ...change, profileBarDouble: patch.profileBarDouble || undefined };
+  if (target.cadBrep || target.groupedShapes?.length || (target.importedMesh && !target.parametricSource)) return {};
+  const type = patch.profileBarType === undefined ? normalizeProfileBarType(target.profileBarType) : normalizeProfileBarType(patch.profileBarType);
+  const change: Partial<WorkplaneShape> = { ...profileBarChange(target, patch) };
+  // One cell is the field left out, as everywhere else: a false would pass for a setting of its own;
+  // fields a type does not have (double/bore off slotted, slot off slotted/omega/c) are cleared too.
+  if (type === "slotted") {
+    if (patch.profileBarDouble !== undefined) change.profileBarDouble = patch.profileBarDouble || undefined;
+  } else {
+    if ("profileBarDouble" in change || patch.profileBarDouble !== undefined || target.profileBarDouble !== undefined) change.profileBarDouble = undefined;
+    if ("profileBarBore" in change || patch.profileBarBore !== undefined || target.profileBarBore !== undefined) change.profileBarBore = undefined;
+  }
+  if (!PROFILE_BAR_SLOT_TYPES.has(type) && ("profileBarSlot" in change || patch.profileBarSlot !== undefined || target.profileBarSlot !== undefined)) {
+    change.profileBarSlot = undefined;
+  }
+  return change;
 }
 
 function profileBarChange(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
@@ -1158,7 +1170,21 @@ function profileBarChange(target: WorkplaneShape, patch: Partial<WorkplaneShape>
       return { width, height: width * (patch.profileBarDouble ? 2 : 1), ...patch };
     }
     if (type === "insert" && patch.profileBarClearance !== undefined) {
-      const change = profileBarClearancePatch({ ...current, hole: patch.hole ?? target.hole }, patch.profileBarClearance);
+      const nextHole = patch.hole ?? target.hole;
+      if (nextHole || patch.profileBarWeb !== undefined) {
+        const profileBarClearance = normalizeProfileBarClearance(patch.profileBarClearance);
+        const delta = nextHole ? 0 : profileBarClearance - normalizeProfileBarClearance(target.profileBarClearance);
+        const layout = profileBarLayout({ ...current, ...patch, hole: nextHole });
+        return {
+          ...(Math.abs(delta) > 1e-9 ? {
+            width: Math.max(MIN_PROFILE_BAR_WALL, Math.round((layout.width - 2 * delta) * 1e6) / 1e6),
+            height: Math.max(layout.flange + MIN_PROFILE_BAR_WALL, Math.round((layout.height + delta) * 1e6) / 1e6),
+          } : {}),
+          ...patch,
+          profileBarClearance,
+        };
+      }
+      const change = profileBarClearancePatch({ ...current, ...patch, hole: nextHole, profileBarClearance: target.profileBarClearance }, patch.profileBarClearance);
       return { ...change, ...patch, profileBarClearance: change.profileBarClearance };
     }
     return {};

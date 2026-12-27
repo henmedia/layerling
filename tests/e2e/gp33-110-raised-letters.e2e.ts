@@ -150,6 +150,15 @@ describe("a mesh with nothing to mend is sewn and fixed once (plainMeshSolid in 
   }, 120_000);
 });
 
+/** A slow PC runs out of the export's time before it knows the reason (CI, 25.12.2026): with this the clock runs at a quarter. */
+function slowClock() {
+  for (const clock of [Date, performance]) {
+    const now = clock.now.bind(clock);
+    const from = now();
+    vi.spyOn(clock, "now").mockImplementation(() => from + (now() - from) / 4);
+  }
+}
+
 describe("STEP export of a mesh that does not come out exact", () => {
   it("writes the plate with its letters, closed and of the mesh's size", async () => {
     const body = raisedLetters();
@@ -184,12 +193,7 @@ describe("STEP export of a mesh that does not come out exact", () => {
 
   it("says of the bolt that it is mostly free-form, not only that there is nothing to write", async () => {
     const body = bolt();
-    // A slow PC runs out of the export's time before it knows (CI, 25.12.2026): here the clock runs at a quarter.
-    for (const clock of [Date, performance]) {
-      const now = clock.now.bind(clock);
-      const from = now();
-      vi.spyOn(clock, "now").mockImplementation(() => from + (now() - from) / 4);
-    }
+    slowClock();
     const error = await exportShapesToStep([body]).then(() => null, (thrown: unknown) => thrown).finally(() => vi.restoreAllMocks());
     expect(error).toBeInstanceOf(StepExportEmptyError);
     expect((error as StepExportEmptyError).skipped.map(({ name, code }) => ({ name, code }))).toEqual([{ name: "Bolt", code: "freeform" }]);
@@ -203,6 +207,7 @@ describe("STEP export of a mesh that does not come out exact", () => {
     const self = { postMessage: (message: (typeof replies)[number]) => replies.push(message), onmessage: null as ((event: unknown) => void) | null };
     vi.stubGlobal("self", self);
     await import("@/workers/geometry.worker");
+    slowClock();
     const packed = packValue({ shapes: [imported(man.Manifold.sphere(10, 48).scale([1.5, 1, 0.8]), "Pebble")] });
     self.onmessage!({ data: { requestId: 7, task: "stepExport", language: "en", assetBase: "", payload: packed.value, buffers: packed.buffers } });
     const reply = await vi.waitFor(() => replies.find((entry) => entry.requestId === 7) ?? Promise.reject(new Error("no answer yet")), { timeout: 60_000, interval: 50 });
@@ -211,4 +216,7 @@ describe("STEP export of a mesh that does not come out exact", () => {
   }, 120_000);
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});

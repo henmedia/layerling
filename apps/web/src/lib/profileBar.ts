@@ -25,6 +25,8 @@ import type { ShapeCustomization, WorkplaneShape } from "@/types/layerling";
  */
 export const PROFILE_BAR_TYPES = ["i", "t", "u", "c", "z", "l", "omega", "slotted", "insert"] as const;
 export type ProfileBarType = (typeof PROFILE_BAR_TYPES)[number];
+/** The types with a measure in profileBarSlot: the slot, the hat of the omega, the lips of the C purlin. */
+export const PROFILE_BAR_SLOT_TYPES: ReadonlySet<ProfileBarType> = new Set(["slotted", "omega", "c"]);
 
 export const DEFAULT_PROFILE_BAR_TYPE: ProfileBarType = "i";
 export const DEFAULT_PROFILE_BAR_SIZE = 20;
@@ -541,6 +543,7 @@ export function profileBarClearancePatch(shape: ProfileBarSection, value: unknow
   // The neck keeps its least thickness, and the lips something to hold.
   const profileBarClearance = tidy(clamp(next, 0, Math.max(before, before + (layout.web - MIN_PROFILE_BAR_WALL) / 2)));
   const change = profileBarClearance - before;
+  if (Math.abs(change) <= 1e-9) return { profileBarClearance };
   return {
     profileBarClearance,
     width: tidy(layout.width - 2 * change),

@@ -14,6 +14,8 @@ type Point = { x: number; z: number };
 
 /** The wall round a magnet's pocket, in mm, as the Lid tool draws it (lidTool's MAGNET_WALL). */
 export const MAGNET_POCKET_WALL = 1.2;
+/** The rim round a corner screw's head, in mm, as the Lid tool draws it (lidTool's CORNER_SCREW_HEAD_EDGE). */
+const CORNER_SCREW_HEAD_EDGE = 0.8;
 
 /** The Gridfinity floor a body was hollowed with: its wall, its most cells and the body's middle and size; null when it has none. */
 export function shellGridOf(shape: WorkplaneShape) {
@@ -31,12 +33,12 @@ export function shellGridCellsOf(width: number, depth: number, wall: number, mos
   return [...all].sort((p, q) => distance(p) - distance(q) || p.z - q.z || p.x - q.x).slice(0, Math.max(1, Math.min(most, MAX_SHELL_GRID_CELLS)));
 }
 
-/** Whether a rectangle turned by `turn` degrees about (x, z) meets an upright square: the separating axis test. */
+/** Whether a rectangle turned by `turn` degrees about (x, z) (Three.js +Y yaw) meets an upright square: the separating axis test. */
 function turnedMeetsSquare(x: number, z: number, width: number, depth: number, turn: number, cell: Point, half: number) {
   const a = (turn * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
-  const box = [[-width / 2, -depth / 2], [width / 2, -depth / 2], [width / 2, depth / 2], [-width / 2, depth / 2]].map(([u, v]) => ({ x: x + u * c - v * s, z: z + u * s + v * c }));
+  const box = [[-width / 2, -depth / 2], [width / 2, -depth / 2], [width / 2, depth / 2], [-width / 2, depth / 2]].map(([u, v]) => ({ x: x + u * c + v * s, z: z - u * s + v * c }));
   const square = [{ x: cell.x - half, z: cell.z - half }, { x: cell.x + half, z: cell.z - half }, { x: cell.x + half, z: cell.z + half }, { x: cell.x - half, z: cell.z + half }];
-  const axes = [{ x: 1, z: 0 }, { x: 0, z: 1 }, { x: c, z: s }, { x: -s, z: c }];
+  const axes = [{ x: 1, z: 0 }, { x: 0, z: 1 }, { x: c, z: -s }, { x: s, z: c }];
   return axes.every((axis) => {
     const project = (points: Point[]) => points.map((p) => p.x * axis.x + p.z * axis.z);
     const [lo1, hi1] = [Math.min(...project(box)), Math.max(...project(box))];
@@ -65,15 +67,30 @@ export function magnetsMeetGridCells(shape: WorkplaneShape, magnets: LidShapeMag
   const grid = shellGridOf(shape);
   if (!grid) return false;
   const half = GRIDFINITY_GRID / 2 - SHELL_GRID_PLAY / 2;
-  const cells = shellGridCellsOf(width, depth, grid.wall, grid.cells).map((cell) => ({ x: cell.x + shape.x, z: cell.z + shape.z }));
-  const meets = (part: WorkplaneShape, extra: number, cell: Point) => (part.kind === "box"
-    ? turnedMeetsSquare(part.x, part.z, shapeWidth(part) + 2 * extra, shapeDepth(part) + 2 * extra, part.rotation ?? 0, cell, half)
-    : circleMeetsSquare(part.x, part.z, acrossOf(part) / 2 + extra, cell, half));
+  // Work in the body's own unrotated, unmirrored frame so its Gridfinity cells stay upright squares when the body is turned or mirrored.
+  const cells = shellGridCellsOf(width, depth, grid.wall, grid.cells);
+  const yaw = shape.rotation ?? 0;
+  const a = (yaw * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+  const mx = shape.mirrorX ? -1 : 1, mz = shape.mirrorZ ? -1 : 1;
+  const toLocal = (part: WorkplaneShape) => {
+    const dx = part.x - shape.x, dz = part.z - shape.z;
+    return { x: (dx * c - dz * s) * mx, z: (dx * s + dz * c) * mz, turn: ((part.rotation ?? 0) - yaw) * mx * mz };
+  };
+  const screws = magnets.cornerScrews;
+  const pocketExtra = (part: WorkplaneShape) => (screws
+    ? Math.max(screws.wall, screws.head / 2 + CORNER_SCREW_HEAD_EDGE - acrossOf(part) / 2)
+    : MAGNET_POCKET_WALL);
+  const meets = (part: WorkplaneShape, extra: number, cell: Point) => {
+    const local = toLocal(part);
+    return part.kind === "box"
+      ? turnedMeetsSquare(local.x, local.z, shapeWidth(part) + 2 * extra, shapeDepth(part) + 2 * extra, local.turn, cell, half)
+      : circleMeetsSquare(local.x, local.z, acrossOf(part) / 2 + extra, cell, half);
+  };
   // A pocket with the wall round it, as far as a post's round part reaches. A post the kernel could not draw exactly is one
   // mesh for all four corners: its size says nothing about one corner, and it reaches no further towards the middle than
-  // its pocket's wall (the rest of it runs out to the corner), so only the exact parts, a cylinder or a box, are looked at.
+  // its pocket's wall (or screw post's reach), so only the exact parts, a cylinder or a box, are looked at.
   const exact = magnets.posts.filter((part) => part.kind === "box" || part.kind === "cylinder");
-  return cells.some((cell) => magnets.pockets.some((part) => meets(part, MAGNET_POCKET_WALL, cell)) || exact.some((part) => meets(part, 0, cell)));
+  return cells.some((cell) => magnets.pockets.some((part) => meets(part, pocketExtra(part), cell)) || exact.some((part) => meets(part, 0, cell)));
 }
 
 /**

@@ -63,6 +63,7 @@ Several origins are separated by commas. Each one is a full origin – scheme, h
 
 - `path`: the design's path relative to the signed-in user's server folder, with `/` between folder names, ending in `.lyl` – for example `"Rocket.lyl"` or `"Homework/Rocket.lyl"`. A teacher reaches a student's design through the students' folder, `".users/<student>/Rocket.lyl"`. A path rather than a bare file name, because two folders can hold designs of the same name.
 - Paths that are empty, longer than 1024 characters, start with `/`, contain a backslash, a control character, an empty segment, `.` or `..`, or do not end in `.lyl` are ignored.
+- While a design is still opening, one request waits: the last one received opens afterwards, earlier ones are dropped. A request for the design that is opening anyway does not open it a second time.
 
 ### Saved to the server (`layerling:saved`)
 
