@@ -191,7 +191,8 @@ export function backupRenamedOnServer<T extends { name: string; createdAt: numbe
     const candidateBase = duplicateBaseName(project.name, patterns);
     if (candidateBase === project.name) return false;
     if (candidateBase === base) return true;
-    return project.name.length >= limit - 1 && candidateBase.length > 0 && base.startsWith(candidateBase);
+    const suffixLength = project.name.length - candidateBase.length;
+    return base.length + suffixLength > limit && candidateBase.length > 0 && candidateBase === sliceStartSafe(base, Math.max(1, limit - suffixLength)).trim();
   });
 }
 
