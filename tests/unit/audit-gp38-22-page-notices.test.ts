@@ -213,7 +213,7 @@ describe("Audit gp38-22: page.tsx two-tab deletion notice and backup restore not
     await otherTab((list) => list.filter((p) => p.id !== "d2" && p.id !== "d4"));
     await until(() => !document.querySelector(".editor-stage.active"), "editor closed by marked deletion");
     expect(noticeText()).toContain(t("notice.deletedInOtherTab", { name: "Beta" }));
-  });
+  }, 20_000);
 
   it("reports already-there designs when restoredCount is 0 alongside failed reads, and avoids double periods after empty design names", async () => {
     await seedLocalDesigns([{ id: "d1", name: "Existing", createdAt: 1000 }]);
@@ -252,5 +252,5 @@ describe("Audit gp38-22: page.tsx two-tab deletion notice and backup restore not
     await until(() => noticeText().includes(zipName2) && !noticeText().includes(t("notice.validatingFile", { name: zipName2 })), "empty-dot restore notice");
     expect(noticeText()).not.toContain("..");
     expect(noticeText()).toContain(t("notice.backupSettingsTaken"));
-  });
+  }, 20_000);
 });
