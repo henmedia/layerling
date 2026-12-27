@@ -67,6 +67,11 @@
     },
     "guide": {
       "chapter": "threads"
+    },
+    "image": {
+      "file": "turning-knob.jpg",
+      "width": 1200,
+      "height": 786
     }
   },
   {
