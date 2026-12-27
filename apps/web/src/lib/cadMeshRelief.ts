@@ -26,7 +26,14 @@ const OUTLINE_TOLERANCE = 0.2;
 
 export function hasOverFineCadMesh(shape: WorkplaneShape) {
   const linear = shape.cadMeshDeflection?.linear;
-  return Boolean(shape.cadBrep && shape.importedMesh && typeof linear === "number" && linear < OVER_FINE_LINEAR_DEFLECTION);
+  return Boolean(
+    shape.cadBrep
+    && shape.importedMesh
+    && typeof linear === "number"
+    && linear < OVER_FINE_LINEAR_DEFLECTION
+    // Face-indexed paint strokes store triangle runs tied to the mesh's triangle count; remeshing would silently drop them.
+    && !shape.paint?.some((stroke) => stroke.mode === "faces"),
+  );
 }
 
 /**
