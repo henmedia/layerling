@@ -18,7 +18,7 @@ layerling kører i browseren på en tablet, og som en app fra hjemmeskærmen. En
 | Dreje visningen | Én finger på tom plads, eller træk i visningskuben. |
 | Zoome i visningen | To fingre: spred for at komme tættere på, knib for at komme længere væk. |
 | Flytte visningen | Skrub to fingre sammen. |
-| Rydde markeringen | Tryk på tom plads. Ikke mens {{ui:camera.touchRotate}} er slået til, hvor én finger drejer visningen; og i {{ui:contextMenu.selectMultiple}} afslutter det første tryk på tom plads kun tilstanden og lader markeringen være som den er, det næste rydder den. |
+| Rydde markeringen | Tryk på tom plads. Ikke mens {{ui:camera.touchRotate}} er slået til, hvor én finger drejer visningen; og i {{ui:contextMenu.selectMultiple}} afslutter det første tryk på tom plads kun tilstanden og lader markeringen være som den er, det næste rydder den. Hvis egenskaberne er fastgjort ({{ui:inspector.keepOpen}}), bevarer et tryk i tomt rum markeringen, til du løsner dem. |
 
 ## Vælg flere legemer
 

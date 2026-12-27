@@ -42,6 +42,31 @@ export function normalizeSketchStroke(value: unknown): SketchStroke | undefined 
   };
 }
 
+const lineKindsBySketch = new WeakMap<SketchProfile, { closed: boolean; open: boolean }>();
+
+/**
+ * Which kinds of lines the stroke finds in a sketch, walked as the body is built: a closed outline takes the position, an open
+ * line is always centred (#3115). The walk the sketch draws with counts otherwise: a square with a spur is one open line there,
+ * and a closed outline with a spur here. Kept per sketch, which is replaced on every change, never changed in place.
+ */
+export function sketchLineKinds(profile: SketchProfile): { closed: boolean; open: boolean } {
+  let kinds = lineKindsBySketch.get(profile);
+  if (!kinds) {
+    const paths = orderedCadSketchPaths(profile);
+    kinds = { closed: paths.some((path) => path.closed), open: paths.some((path) => !path.closed) };
+    lineKindsBySketch.set(profile, kinds);
+  }
+  return kinds;
+}
+
+/** The stroke of a sketch as it is built: with open lines alone it is centred, whatever position the sketch keeps (#3115). */
+export function builtSketchStroke(profile: SketchProfile): SketchStroke | undefined {
+  const { stroke } = profile;
+  if (!stroke || stroke.align === "center") return stroke;
+  const { closed, open } = sketchLineKinds(profile);
+  return open && !closed ? { ...stroke, align: "center" } : stroke;
+}
+
 /** The narrowest cutting edge, in mm: less is no flat top the kernel can still chamfer down to. */
 export const MIN_SKETCH_STROKE_EDGE = 0.1;
 
@@ -254,7 +279,7 @@ export function strokedSketchProfile(runtime: ManifoldToplevel, profile: SketchP
  * or when the line leaves nothing. `profile` is the sketch with its own holes already left out.
  */
 export function filledGrowPockets(runtime: ManifoldToplevel, profile: SketchProfile): SketchProfile | null {
-  if (profile.stroke?.align !== "grow") return null;
+  if (builtSketchStroke(profile)?.align !== "grow") return null;
   const stroked = strokedSketchProfile(runtime, profile);
   if (!stroked) return null;
   const filled = silhouetteSketchProfile(stroked);

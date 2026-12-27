@@ -12,7 +12,7 @@ import { SnapGridMenuItems } from "@/components/workplane/SnapGridMenu";
 import { hasBrickShape, UnitsSwitch } from "@/components/workplane/UnitsSwitch";
 import { guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
 import { useInspectorCard } from "@/lib/inspectorCards";
-import { Info, Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, CopyCheck, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Paintbrush, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
+import { Info, Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, CopyCheck, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Paintbrush, Pencil, Pin, PinOff, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
 import { transparencySetting } from "@/lib/selectionTransparency";
 import { firstInnerShapeLocked, groupHeld, holdsShapeLock } from "@/lib/shapeLock";
 import { selectionTakesBaseline } from "@/lib/textBaselineAlign";
@@ -464,7 +464,7 @@ import {
   openGridScrewNodes,
 } from "@/lib/skadisGeometry";
 import { MAX_DOVETAIL_CLEARANCE, maxDovetailNeckWidth, minDovetailNeckWidth, normalizeDovetailClearance, normalizeDovetailNeckWidth } from "@/lib/dovetailGeometry";
-import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_EDGE, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
+import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_EDGE, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, SKETCH_STROKE_JOINS, sketchLineKinds } from "@/lib/sketchStroke";
 import { isTextEdgeSide, MAX_EDGED_TEXT_LENGTH, MAX_TEXT_EDGE, maxTextEdgeSize, MIN_TEXT_EDGE, normalizeTextEdge, SLOW_BOTH_EDGES_LENGTH, TEXT_EDGE_SIDES, textAllowsEdge, textEdgeBuildsSlowly, textEdgeSide, textHasEdge } from "@/lib/textEdge";
 import { lengthFieldWheelStep, wheelBaseStep, wheelNextValue, wheelTurn } from "@/lib/wheelValueStep";
 import { proportionsKeptOnce, withCenterKeptOnce, withProportionsKeptOnce } from "@/lib/keepProportions";
@@ -9812,11 +9812,16 @@ function sketchFillProperties(profile: SketchProfile, onUpdate: ShapeInspectorUp
     if (!next.silhouette) delete next.silhouette;
     onUpdate({ sketchProfile: withAskedFields(next, fields) });
   };
+  // Open lines alone are always centred and have no area to fill (#3115); the position the sketch keeps is left as it is.
+  const kinds = stroke ? sketchLineKinds(profile) : null;
+  const centredOnly = Boolean(kinds?.open && !kinds.closed);
   const fill: ShapePropertyConfig = {
     type: "select",
     id: "sketchFill",
     label: t("prop.sketchFill"),
-    value: stroke ? stroke.align : "area",
+    value: centredOnly ? "center" : stroke ? stroke.align : "area",
+    disabled: centredOnly,
+    showHint: centredOnly,
     options: [
       { value: "area", label: t("prop.sketchFill.area") },
       { value: "outside", label: t("prop.sketchFill.outside") },
@@ -9825,7 +9830,7 @@ function sketchFillProperties(profile: SketchProfile, onUpdate: ShapeInspectorUp
       { value: "grow", label: t("prop.sketchFill.grow") },
       { value: "shrink", label: t("prop.sketchFill.shrink") },
     ],
-    hint: stroke?.align === "grow" ? t("prop.sketchFill.growHint") : stroke?.align === "shrink" ? t("prop.sketchFill.shrinkHint") : undefined,
+    hint: centredOnly ? t("sketch.strokeAlignHint") : stroke?.align === "grow" ? t("prop.sketchFill.growHint") : stroke?.align === "shrink" ? t("prop.sketchFill.shrinkHint") : undefined,
     onChange: (value) => update({
       stroke: value === "area" ? undefined : { ...(stroke ?? DEFAULT_SKETCH_STROKE), align: value as SketchStrokeAlign },
     }, { stroke: value === "area" ? undefined : { align: value as SketchStrokeAlign } }),
@@ -9853,7 +9858,7 @@ function sketchFillProperties(profile: SketchProfile, onUpdate: ShapeInspectorUp
       },
     },
     // A wall's top run in to a cutting edge (#982); a wider or narrower area has no wall to sharpen.
-    ...(stroke.align === "grow" || stroke.align === "shrink" ? [] : [{
+    ...(!centredOnly && (stroke.align === "grow" || stroke.align === "shrink") ? [] : [{
       id: "sketchCuttingEdge",
       label: t("prop.sketchCuttingEdge"),
       value: stroke.edge ?? 0,
@@ -10086,6 +10091,8 @@ export function ShapeInspector({
   onShapeDefaultsChange,
   onBrickFitForAll,
   onMakeBrickFitTest,
+  pinned = false,
+  onTogglePinned,
 }: {
   shape: WorkplaneShape;
   snap: GridSize;
@@ -10230,6 +10237,9 @@ export function ShapeInspector({
   onBrickFitForAll?: (fit: BrickFit) => void;
   /** Puts the fit test for bricks of this scale on the plate (brickFitTest.ts, Discussion #2995). */
   onMakeBrickFitTest?: (scale: BrickFixedScale) => void;
+  /** Keeps the properties open on empty-space clicks (Discussion #3114). */
+  pinned?: boolean;
+  onTogglePinned?: () => void;
 }) {
   useLanguage();
   const solidColor = shape.color;
@@ -10977,6 +10987,19 @@ export function ShapeInspector({
         </div>
         <div className="inspector-header-actions">
           <GuideHelpLink chapter={guideChapterForShape(shape)} section={guideSectionForShape(shape)} className="inspector-help-link" />
+          {onTogglePinned ? (
+            <button
+              type="button"
+              className={pinned ? "inspector-header-icon active" : "inspector-header-icon"}
+              aria-pressed={pinned}
+              aria-label={t("inspector.keepOpen")}
+              title={t(pinned ? "inspector.keepOpenOn" : "inspector.keepOpen")}
+              data-testid="inspector-pin-button"
+              onClick={onTogglePinned}
+            >
+              {pinned ? <PinOff size={16} aria-hidden="true" /> : <Pin size={16} aria-hidden="true" />}
+            </button>
+          ) : null}
           <button className={locked ? "inspector-header-icon active" : "inspector-header-icon"} aria-label={locked ? t("outliner.unlock") : t("outliner.lock")} aria-keyshortcuts="Control+L" title={t("camera.shortcut", { label: locked ? t("outliner.unlock") : t("outliner.lock"), keys: comboLabel("Ctrl+L") })} onClick={() => onUpdate({ locked: !locked })}>
             {locked ? <Lock size={16} /> : <Unlock size={16} />}
           </button>
@@ -18055,6 +18078,8 @@ export function SelectionInspector({
   pivot,
   onPivotChange,
   onPivotRemove,
+  pinned = false,
+  onTogglePinned,
 }: {
   shapes: readonly WorkplaneShape[];
   /** The point the selection turns about, while one is set for it, and where its numbers go. */
@@ -18090,6 +18115,9 @@ export function SelectionInspector({
   onSnapHighlightChange?: (enabled: boolean) => void;
   /** True while the snap grid is shown in this panel, so the free-standing control steps aside. */
   onSnapDockedChange?: (docked: boolean) => void;
+  /** Keeps the properties open on empty-space clicks (Discussion #3114). */
+  pinned?: boolean;
+  onTogglePinned?: () => void;
 }) {
   useLanguage();
   const movable = useMovablePanel<HTMLElement>(INSPECTOR_POSITION_KEY, INSPECTOR_PANEL);
@@ -18157,6 +18185,19 @@ export function SelectionInspector({
         </div>
         <div className="inspector-header-actions">
           <GuideHelpLink section="selectionProperties" className="inspector-help-link" />
+          {onTogglePinned ? (
+            <button
+              type="button"
+              className={pinned ? "inspector-header-icon active" : "inspector-header-icon"}
+              aria-pressed={pinned}
+              aria-label={t("inspector.keepOpen")}
+              title={t(pinned ? "inspector.keepOpenOn" : "inspector.keepOpen")}
+              data-testid="inspector-pin-button"
+              onClick={onTogglePinned}
+            >
+              {pinned ? <PinOff size={16} aria-hidden="true" /> : <Pin size={16} aria-hidden="true" />}
+            </button>
+          ) : null}
           <button className={allLocked ? "inspector-header-icon active" : "inspector-header-icon"} aria-label={allLocked ? t("outliner.unlock") : t("outliner.lock")} aria-keyshortcuts="Control+L" title={t("camera.shortcut", { label: allLocked ? t("outliner.unlock") : t("outliner.lock"), keys: comboLabel("Ctrl+L") })} onClick={onToggleLocked}>
             {allLocked ? <Lock size={16} /> : <Unlock size={16} />}
           </button>

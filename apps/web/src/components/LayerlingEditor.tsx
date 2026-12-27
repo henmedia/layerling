@@ -10512,6 +10512,23 @@ export function LayerlingEditor({
     if (chain && !sameIdSet(chain.map((link) => link.id), selectedIds)) smartDuplicateRef.current = null;
   }, [selectedIds]);
 
+  const handleViewportEmptySpaceClick = useCallback(() => {
+    smartDuplicateRef.current = null;
+  }, []);
+
+  const exitAlignOrMirror = useCallback(() => {
+    if (alignMode) {
+      setAlignMode(false);
+      setAlignAnchorId(null);
+      setAlignPreview(null);
+    }
+    if (mirrorMode) {
+      setMirrorMode(false);
+      setMirrorAnchorId(null);
+      setMirrorPreviewAxis(null);
+    }
+  }, [alignMode, mirrorMode]);
+
   const duplicateSelected = useCallback(() => {
     const { shapes, selectedShapes } = liveSelection();
     if (selectedShapes.length === 0) {
@@ -34739,6 +34756,15 @@ export function LayerlingEditor({
           onMirrorPreviewClear={clearMirrorPreview}
           onMirrorSelection={mirrorSelectionAcross}
           onSelectShape={selectShape}
+          selectionToolOpen={Boolean(
+            pivotPickMode || layFlatPickMode || alignFramePickMode || arrayTool || scalePercentTool
+            || shellTool || cutOutTool || punchTool || flexiTool || moldTool || lidTool || cableTool
+            || cookieCutterTool || adapterTool || mateTool || (threadInsertTool && threadInsertTool.sourceId !== "")
+            || holePatternTool || paintTool || faceTool || supportRibTool || stencilBridgeTool
+            || deleteFaceTool || simplifyToolId || surfaceFacePick || surfaceRegionDraw,
+          )}
+          onExitAlignOrMirror={exitAlignOrMirror}
+          onEmptySpaceClick={handleViewportEmptySpaceClick}
           onShapeContextMenu={historyViewState || presentationOn ? undefined : openShapeContextMenu}
           highlightIds={clearanceHighlightIds ?? cutOutHostHighlightIds ?? menuHighlightIds}
           clearanceMark={clearanceMark}

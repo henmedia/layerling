@@ -21,7 +21,7 @@ import { sweepPlan, type SweepProblem } from "@/lib/cadSketchSweep";
 import type { CableCut } from "@/lib/tagCableOffset";
 import type { MessageKey } from "@/lib/messages.en";
 import { SKETCH_LOFT_FAILED, SKETCH_LOFT_HOLES, SKETCH_LOFT_OUTLINES, SKETCH_LOFT_STROKE_UNSUPPORTED, type SketchLoftSection } from "@/lib/cadSketchLoft";
-import { filledGrowPockets, steppedEdgeWall, strokeEdgeChamfer, strokedSketchProfile } from "@/lib/sketchStroke";
+import { builtSketchStroke, filledGrowPockets, steppedEdgeWall, strokeEdgeChamfer, strokedSketchProfile } from "@/lib/sketchStroke";
 import { keyringSketchProfile } from "@/lib/sketchKeyring";
 import { bakedSketchPose, placeKeepingBase, sketchBodyAnchor } from "@/lib/sketchPlacement";
 import type { ManifoldToplevel } from "manifold-3d";
@@ -238,7 +238,7 @@ export async function cadShapeFromSketchProfile(profile: SketchProfile, height: 
   // A silhouette leaves its holes out first, so its outer line runs round the outside only (#197).
   const buildProfile = profile.silhouette ? silhouetteSketchProfile(profile) : profile;
   // A cutting edge (#982) is chamfered onto whatever the stroke is built as, the kernel's own outline or the straight pieces.
-  const topChamfer = strokeEdgeChamfer(profile.stroke, safeHeight);
+  const topChamfer = strokeEdgeChamfer(builtSketchStroke(profile), safeHeight);
   const buildOnWorker = (build: SketchProfile, stroke?: SketchStroke, inset?: SketchInset) =>
     requestSketchCad({ type: "build", profile: cloneSketchProfile(build), height: safeHeight, ...(stroke ? { stroke } : {}), ...(inset ? { inset } : {}), ...(topChamfer > 0 ? { topChamfer } : {}) });
   // An icon tag layer laid in flush (#215): the layer above lies in a pocket in its top, which the 2D kernel builds as a mesh.
@@ -251,7 +251,7 @@ export async function cadShapeFromSketchProfile(profile: SketchProfile, height: 
   // With No holes and a "Wider" line, parts that touch once wider can close a pocket between
   // them; without holes means without those too, as for a text (#215). Only then is the outline
   // worked out here, as the polygon stroke with its outer rings only, and built as an area.
-  const pocketsFilled = profile.stroke?.align === "grow" && profile.silhouette && !profile.inset ? filledGrowPockets(await getManifoldRuntime(), buildProfile) : null;
+  const pocketsFilled = builtSketchStroke(profile)?.align === "grow" && profile.silhouette && !profile.inset ? filledGrowPockets(await getManifoldRuntime(), buildProfile) : null;
   // A face tool body given a stroke: the stroke runs along the outline set in, built as straight lines.
   const strokedInset = profile.stroke && profile.inset ? insetSketchProfile(await getManifoldRuntime(), buildProfile, profile.inset) : null;
   if (profile.stroke && profile.inset && !strokedInset) throw new Error(t("faceTool.empty"));

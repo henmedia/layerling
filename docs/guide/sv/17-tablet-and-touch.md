@@ -18,7 +18,7 @@ layerling fungerar i webbläsaren på en surfplatta och som app från hemskärme
 | Vrida vyn | Ett finger på tom yta, eller dra i vykuben. |
 | Zooma vyn | Två fingrar: för isär för att komma närmare, nyp ihop för att gå längre ifrån. |
 | Flytta vyn | Dra två fingrar tillsammans över skärmen. |
-| Rensa markeringen | Tryck på tom yta. Dock inte medan {{ui:camera.touchRotate}} är påslaget, då ett finger vrider vyn; och i {{ui:contextMenu.selectMultiple}} avslutar det första trycket på tom yta bara läget utan att släppa markeringen, först nästa rensar den. |
+| Rensa markeringen | Tryck på tom yta. Dock inte medan {{ui:camera.touchRotate}} är påslaget, då ett finger vrider vyn; och i {{ui:contextMenu.selectMultiple}} avslutar det första trycket på tom yta bara läget utan att släppa markeringen, först nästa rensar den. När egenskaperna är nålade ({{ui:inspector.keepOpen}}) behåller ett tryck i tom yta markeringen tills du lossar nålen. |
 
 ## Markera flera kroppar
 

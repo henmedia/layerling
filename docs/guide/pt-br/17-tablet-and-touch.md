@@ -18,7 +18,7 @@ layerling roda no navegador de um tablet e como app a partir da tela inicial. Um
 | Girar a vista | Um dedo no espaço vazio, ou arraste o cubo de visualização. |
 | Dar zoom na vista | Dois dedos: afaste-os para aproximar, junte-os em pinça para afastar. |
 | Deslocar a vista | Deslize dois dedos juntos. |
-| Limpar a seleção | Toque no espaço vazio. Não enquanto {{ui:camera.touchRotate}} estiver ativado, pois aí um dedo gira a vista; e, em {{ui:contextMenu.selectMultiple}}, o primeiro toque no espaço vazio apenas encerra o modo e deixa a seleção como está — o toque seguinte a limpa. |
+| Limpar a seleção | Toque no espaço vazio. Não enquanto {{ui:camera.touchRotate}} estiver ativado, pois aí um dedo gira a vista; e, em {{ui:contextMenu.selectMultiple}}, o primeiro toque no espaço vazio apenas encerra o modo e deixa a seleção como está — o toque seguinte a limpa. Quando as propriedades estão fixadas ({{ui:inspector.keepOpen}}), tocar no espaço vazio mantém a seleção até você desafixar. |
 
 ## Selecionar vários corpos
 

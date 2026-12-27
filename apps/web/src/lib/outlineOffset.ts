@@ -17,7 +17,7 @@ import { carryShapePivot } from "@/lib/rotationPivot";
 import { outlineSketchProfile } from "@/lib/sectionSketch";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { sketchPoseOf } from "@/lib/sketchPlacement";
-import { MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, strokeEdgeChamfer } from "@/lib/sketchStroke";
+import { builtSketchStroke, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, strokeEdgeChamfer } from "@/lib/sketchStroke";
 import { normalizeTagCable, tagCableCircle } from "@/lib/tagCable";
 import { cutCableFromPrism, growsPastItsCorners, offsetCableSection, type CableCut } from "@/lib/tagCableOffset";
 import { textHasEdge } from "@/lib/textEdge";
@@ -85,7 +85,7 @@ export function mayHaveFlatOutline(shape: WorkplaneShape): boolean {
   if (shape.kind === "text") return !((shape.bevel ?? 0) > 0);
   if (!shape.sketchProfile) return false;
   if ((shape.sketchOperation ?? (shape.sketchRevolve ? "revolve" : "extrude")) !== "extrude") return false;
-  return strokeEdgeChamfer(shape.sketchProfile.stroke, shape.height) === 0;
+  return strokeEdgeChamfer(builtSketchStroke(shape.sketchProfile), shape.height) === 0;
 }
 
 /**
