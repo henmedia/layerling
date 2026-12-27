@@ -279,7 +279,11 @@ export function textFillPieceGeometry(component: TextFillComponent, height: numb
  * Null when the kernel makes nothing of it, so the pieces built by hand take over.
  */
 export function textFillClosedGeometry(runtime: ManifoldToplevel, shape: WorkplaneShape): THREE.BufferGeometry | null {
-  if (!textHasFill(shape)) return null;
+  return textFillClosedResult(runtime, shape).geometry;
+}
+
+function textFillClosedResult(runtime: ManifoldToplevel, shape: WorkplaneShape): { geometry: THREE.BufferGeometry | null; empty: boolean } {
+  if (!textHasFill(shape)) return { geometry: null, empty: false };
   const made: { delete: () => void }[] = [];
   const keep = <T extends { delete: () => void }>(item: T): T => {
     made.push(item);
@@ -308,21 +312,21 @@ export function textFillClosedGeometry(runtime: ManifoldToplevel, shape: Workpla
         backSolidCache.set(key, solid);
         trimByteLru(backSolidCache, BACK_SOLID_CACHE_SIZE, BACK_SOLID_CACHE_BYTES, (entry) => (entry ? entry.positions.byteLength + entry.indices.byteLength : 0));
       }
-      return solid ? indexedGeometry(solid.positions, solid.indices) : null;
+      return solid ? { geometry: indexedGeometry(solid.positions, solid.indices), empty: false } : { geometry: null, empty: true };
     }
     const region = textBodyRegion(runtime, keep as Keep, shape);
-    if (!region) return null;
+    if (!region) return { geometry: null, empty: true };
     const flushed = flushPocketRegion(runtime, keep as Keep, shape);
     if (flushed && shape.textFlush) {
       // A layer laid in flush (#215): the layer above it lies in a pocket in its top.
       const solid = flushLayerSolid(runtime, region, flushed, shape.height, shape.textFlush.depth);
-      return solid ? indexedGeometry(solid.positions, solid.indices) : null;
+      return solid ? { geometry: indexedGeometry(solid.positions, solid.indices), empty: false } : { geometry: null, empty: true };
     }
-    return extrudedRegionGeometry(keep, region, shape.height);
+    return { geometry: extrudedRegionGeometry(keep, region, shape.height), empty: false };
   } catch (error) {
     // The fill of a back text has no plain form (textDisplayGeometry): with a kernel that broke it stood as a dot in the file.
     if (noteManifoldFault(error) && shape.textBackFill) throw error;
-    return null;
+    return { geometry: null, empty: false };
   } finally {
     new Set(made).forEach(freeManifold);
   }
@@ -748,12 +752,12 @@ function textDisplayGeometryWithoutCable(shape: WorkplaneShape): THREE.BufferGeo
   }
   // The 2D kernel extrudes the region itself: its mesh is closed whatever the outline looks like, where the
   // pieces built by hand could leave gaps along letters that touch (a line round a block font, #352).
-  const closed = textFillClosedGeometry(runtime, shape);
-  if (closed) return closed;
+  const closed = textFillClosedResult(runtime, shape);
+  if (closed.geometry) return closed.geometry;
   // A kernel that broke in textFillClosedGeometry is already dropped: tell the caller without calling textFillComponents on its dead heap.
   if (loadedManifoldRuntime() !== runtime) throw kernelBroke();
-  // A back text's fill or a flush pocket that consumed the whole layer has no uncut fallback.
-  if (shape.textBackFill || shape.textFlush?.pocket) return emptyTextGeometry(shape.height);
+  // Only when the kernel genuinely left nothing (not on a caught error or non-NoError status) is the layer empty.
+  if (closed.empty || shape.textBackFill) return emptyTextGeometry(shape.height);
   const components = textFillComponents(runtime, shape);
   if (!components) return emptyTextGeometry(shape.height);
   const pieces = components.map((component) => textFillPieceGeometry(component, shape.height));
