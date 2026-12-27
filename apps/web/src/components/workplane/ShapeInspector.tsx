@@ -220,8 +220,9 @@ import { marbleTrackSettingsPatch } from "@/lib/marbleTrackEdit";
 import { houseRoofSettingsPatch, type HouseRoofHouseChange } from "@/lib/houseRoofEdit";
 import { GRATING_PLATFORM_EDGES, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_RAIL_KEY, gratingPlatformLayout, normalizeGratingPlatformBarsAlong, normalizeGratingPlatformGrating, normalizeGratingPlatformNumber, normalizeGratingPlatformOpening, type GratingPlatformFields, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatform";
 import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
-import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, brickGearPlan, brickHasFixedHeight, brickHasNoStuds, brickIsAdapter, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_SCALES, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickPlatesLimits, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, type BrickFields, type BrickNumberKey, type BrickScale } from "@/lib/brick";
+import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, brickGearPlan, brickHasFixedHeight, brickHasGrip, brickHasNoStuds, brickIsAdapter, brickIsCutter, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_SCALES, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickPlatesLimits, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickPlayUnder, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, type BrickFields, type BrickNumberKey, type BrickScale } from "@/lib/brick";
 import { brickSettingsPatch } from "@/lib/brickEdit";
+import { brickFitOf, type BrickFit } from "@/lib/brickFit";
 import { BRAILLE_GRADES, BRAILLE_ISO_DEFAULTS, BRAILLE_ISO_RANGES, BRAILLE_LIMITS, BRAILLE_MAX_TEXT_LENGTH, brailleIsIsoDefault, brailleIsoOutOfRangeKeys, brailleLayout, brailleSettings, normalizeBrailleGrade, normalizeBrailleNumber, normalizeBraillePlate, normalizeBrailleText, type BrailleFields, type BrailleGrade, type BrailleIsoKey } from "@/lib/braille";
 import { brailleSettingsPatch } from "@/lib/brailleEdit";
 import { isLiblouisLoaded, loadLiblouis, onLiblouisReady, translateBrailleGrade2, translateBrailleGrade2Sync } from "@/lib/brailleLiblouis";
@@ -3989,6 +3990,17 @@ function getShapePropertiesWithAppLimits(
       showHint,
       onChange: (value) => set({ [key]: normalizeBrickNumber(key, value) }),
     });
+    const playUnder = (label: MessageKey, hint: string, showHint: boolean): ShapePropertyConfig => ({
+      id: "brickPlayUnder",
+      label: t(label),
+      value: settings.brickPlayUnder ?? settings.brickPlay,
+      min: BRICK_LIMITS.brickPlay.min,
+      max: BRICK_LIMITS.brickPlay.max,
+      step: 0.05,
+      hint,
+      showHint,
+      onChange: (value) => set({ brickPlayUnder: normalizeBrickPlayUnder(value) }),
+    });
     const size = brickNaturalSize(settings);
     const angle = brickSlopeAngle(settings);
     const adapter = brickIsAdapter(type);
@@ -4060,7 +4072,25 @@ function getShapePropertiesWithAppLimits(
         options: BRICK_SCALES.map((value) => ({ value, label: t(`brick.scale.${value}` as MessageKey) })),
         onChange: (value) => set({ brickScale: normalizeBrickScale(value) }),
       },
-      range("brickPlay", "brick.play", BRICK_LIMITS.brickPlay.max, 0.05, t("brick.playHint"), true),
+      // The adapters cut out of a shape only grip the brick below: their one fit is the underside's (Discussion #1865).
+      ...(brickIsCutter(type)
+        ? [playUnder("brick.play", t("brick.playHint"), true)]
+        : [
+            range("brickPlay", "brick.play", BRICK_LIMITS.brickPlay.max, 0.05, t("brick.playHint"), true),
+            // The underside follows the fit until it is given its own, so most people see one number only.
+            ...(brickHasGrip(settings)
+              ? [
+                  {
+                    type: "toggle",
+                    id: "brickPlayUnderOwn",
+                    label: t("brick.playUnderOwn"),
+                    value: settings.brickPlayUnder !== undefined,
+                    onChange: (value: boolean) => set({ brickPlayUnder: value ? settings.brickPlay : undefined }),
+                  } as ShapePropertyConfig,
+                  ...(settings.brickPlayUnder !== undefined ? [playUnder("brick.playUnder", t("brick.playUnderHint"), true)] : []),
+                ]
+              : []),
+          ]),
     ];
   }
 
@@ -10192,7 +10222,7 @@ export function ShapeInspector({
   /** Saves the shape's values as the defaults of its kind, or removes them (null): the same "Shape defaults" the settings hold. */
   onShapeDefaultsChange?: (kind: WorkplaneShape["kind"], entry: ShapeCustomization | null) => void;
   /** Gives every building brick of the design this fit and keeps it for new ones (Discussion #2995). */
-  onBrickFitForAll?: (fit: number) => void;
+  onBrickFitForAll?: (fit: BrickFit) => void;
   /** Puts the fit test for bricks of this scale on the plate (brickFitTest.ts, Discussion #2995). */
   onMakeBrickFitTest?: (scale: BrickScale) => void;
 }) {
@@ -11562,7 +11592,7 @@ export function ShapeInspector({
             ) : null}
             {shape.kind === "brick" && onBrickFitForAll ? (
               <>
-                <button className="inspector-action-button" type="button" disabled={frozen} data-testid="brick-fit-for-all" onClick={() => onBrickFitForAll(brickSettings(shape).brickPlay)}>
+                <button className="inspector-action-button" type="button" disabled={frozen} data-testid="brick-fit-for-all" onClick={() => onBrickFitForAll(brickFitOf(brickSettings(shape)))}>
                   <CopyCheck size={17} strokeWidth={2.5} />
                   <span>{t("brick.playForAll")}</span>
                 </button>

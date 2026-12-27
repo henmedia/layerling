@@ -536,7 +536,7 @@ Lisätietoja: [Tulostimesi välys: sovitustesti](chapter:printing#your-printer-s
 
 ### Rakennuspalikkani ovat liian tiukkoja tai liian löysiä. Miten löydän oikean sovitteen?
 
-Valitse palikka ja napsauta sen asetuksissa {{ui:workspace.fitTestMake}}. Alustalle tulee kuusi pientä palikkaa, joissa jokaisessa on eri sovite ja sen luku etupuolella. Tulosta ne ja kokeile niitä omiin palikoihisi. Kirjoita parhaiten pitävän luku jonkin palikan kenttään {{ui:brick.play}} ja napsauta {{ui:brick.playForAll}}: kaikki mallin palikat saavat tämän sovitteen, ja uudet palikat alkavat sillä. Lukitut ja ryhmissä olevat palikat pitävät omansa.
+Valitse palikka ja napsauta sen asetuksissa {{ui:workspace.fitTestMake}}. Alustalle tulee kaksitoista pientä palikkaa, joissa jokaisessa on eri sovite ja sen luku etupuolella. Tulosta ne ja kokeile niitä omiin palikoihisi. Kirjoita parhaiten pitävän luku jonkin palikan kenttään {{ui:brick.play}} ja napsauta {{ui:brick.playForAll}}: kaikki mallin palikat saavat tämän sovitteen, ja uudet palikat alkavat sillä. Lukitut ja ryhmissä olevat palikat pitävät omansa. {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
 
 Lisätietoja: [Rakennuspalikat](chapter:shapes#rakennuspalikat)
 

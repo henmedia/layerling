@@ -536,7 +536,7 @@ Več: [Zračnost tvojega tiskalnika: preizkus ujemanja](chapter:tiskanje#zracnos
 
 ### Moji gradniki držijo pretesno ali preohlapno. Kako najdem pravi ujem?
 
-Izberi gradnik in v njegovih nastavitvah klikni {{ui:workspace.fitTestMake}}. Na ploščo se postavi šest majhnih gradnikov, vsak z drugim ujemom in njegovo številko spredaj. Natisni jih in preizkusi na gradnikih, ki jih imaš. Številko tistega, ki drži najbolje, vnesi pri enem od gradnikov pod {{ui:brick.play}} in klikni {{ui:brick.playForAll}}: vsi gradniki v načrtu dobijo ta ujem, novi pa začnejo z njim. Zaklenjeni gradniki in gradniki v skupinah obdržijo svojega.
+Izberi gradnik in v njegovih nastavitvah klikni {{ui:workspace.fitTestMake}}. Na ploščo se postavi dvanajst majhnih gradnikov, vsak z drugim ujemom in njegovo številko spredaj. Natisni jih in preizkusi na gradnikih, ki jih imaš. Številko tistega, ki drži najbolje, vnesi pri enem od gradnikov pod {{ui:brick.play}} in klikni {{ui:brick.playForAll}}: vsi gradniki v načrtu dobijo ta ujem, novi pa začnejo z njim. Zaklenjeni gradniki in gradniki v skupinah obdržijo svojega. {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
 
 Več: [Gradniki](chapter:oblike#gradniki)
 

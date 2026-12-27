@@ -536,7 +536,7 @@ More: [Your printer's play: the fit test](chapter:printing#your-printer-s-play-t
 
 ### My building bricks hold too tight or too loose. How do I find the right fit?
 
-Select a brick and click {{ui:workspace.fitTestMake}} in its settings. It puts six small bricks on the plate, each with a different fit and its number on the front. Print them and try them on bricks you have. Enter the number of the one that holds best under {{ui:brick.play}} of a brick and click {{ui:brick.playForAll}}: every brick in the design gets this fit, and new bricks start with it. Locked bricks and bricks in groups keep theirs.
+Select a brick and click {{ui:workspace.fitTestMake}} in its settings. It puts twelve small bricks on the plate, six two studs wide and six one stud wide, each with its fit as a number on the front. Print them and try them on bricks you have. Enter the number of the one that holds best under {{ui:brick.play}} of a brick and click {{ui:brick.playForAll}}: every brick in the design gets this fit, and new bricks start with it. Locked bricks and bricks in groups keep theirs. If another number holds better underneath, turn on {{ui:brick.playUnderOwn}} and enter it under {{ui:brick.playUnder}}.
 
 More: [Building bricks](chapter:shapes#building-bricks)
 

@@ -21,6 +21,8 @@ beforeEach(async () => {
   await setLanguage("en", false);
 });
 
+const EN = ["-0.05", "0.00", "0.05", "0.10", "0.15", "0.20"];
+
 describe("the fits of the brick fit test", () => {
   it("tries the fits people are told to print, and one tighter, all of them fits a brick can have", () => {
     for (const fit of [0, 0.05, 0.1, 0.15]) expect(BRICK_FIT_TEST_FITS).toContain(fit);
@@ -30,8 +32,8 @@ describe("the fits of the brick fit test", () => {
   });
 
   it("writes them in the reader's numbers, with signs the typeface has", () => {
-    expect(brickFitTestBricks("en-US").map((brick) => brick.label)).toEqual(["-0.05", "0.00", "0.05", "0.10", "0.15", "0.20"]);
-    expect(brickFitTestBricks("de-DE").map((brick) => brick.label)).toEqual(["-0,05", "0,00", "0,05", "0,10", "0,15", "0,20"]);
+    expect(brickFitTestBricks("en-US").map((brick) => brick.label)).toEqual([...EN, ...EN]);
+    expect(brickFitTestBricks("de-DE").map((brick) => brick.label)).toEqual([...EN, ...EN].map((label) => label.replace(".", ",")));
     const letters = textFont("Sans").generateShapes("-", 20);
     expect(letters.length).toBeGreaterThan(0);
     // Swedish writes a minus sign of its own and Arabic and Hebrew put direction marks before it.
@@ -42,9 +44,10 @@ describe("the fits of the brick fit test", () => {
 describe("the bricks of the brick fit test", () => {
   it.each(BRICK_SCALES)("keeps every number on the front of its brick in the %s scale, clear of the brick before it", (scale) => {
     const parts = brickFitTestParts(scale, "de-DE");
-    parts.forEach(({ fit, brick, text }) => {
+    expect(parts.map(({ width }) => width)).toEqual([2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1]);
+    parts.forEach(({ fit, width, brick, text }) => {
       const settings = brickSettings(brick);
-      expect(settings).toMatchObject({ brickType: "block", brickStuds: "all", brickHollow: true, brickPlates: 3, brickWidth: 2, brickLength: scale === "mini" ? 4 : 2, brickScale: scale, brickPlay: fit });
+      expect(settings).toMatchObject({ brickType: "block", brickStuds: "all", brickHollow: true, brickPlates: 3, brickWidth: width, brickLength: scale === "mini" ? 4 : 2, brickScale: scale, brickPlay: fit });
       const body = 3 * brickMeasures(settings).plate;
       // The letters stand upright: the text's depth is their height, its height how thick they are.
       const middle = (text.elevation ?? 0) + text.height / 2;
@@ -61,13 +64,12 @@ describe("the bricks of the brick fit test", () => {
     });
   });
 
-  it("stands them in two rows round the origin, the tightest at the back left", () => {
+  it("stands them in four rows, the wide ones behind the narrow ones, round the origin, the tightest at the back left", () => {
     const bricks = brickFitTestParts("normal", "en-US").map(({ brick }) => brick);
     const step = 15.8 + BRICK_FIT_TEST_GAP;
-    expect(bricks.map((brick) => [Number(brick.x.toFixed(6)), Number(brick.z.toFixed(6))])).toEqual([
-      [-step, -step / 2], [0, -step / 2], [step, -step / 2],
-      [-step, step / 2], [0, step / 2], [step, step / 2],
-    ]);
+    // Two rows 15.8 mm deep and two of 7.8 mm, with three gaps of 5 mm: 62.2 mm in all.
+    const rows = [-23.2, -2.4, 14.4, 27.2];
+    expect(bricks.map((brick) => [Number(brick.x.toFixed(6)), Number(brick.z.toFixed(6))])).toEqual(rows.flatMap((z) => [[-step, z], [0, z], [step, z]]));
   });
 });
 

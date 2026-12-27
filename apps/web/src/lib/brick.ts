@@ -96,16 +96,20 @@ export const BRICK_DEFAULTS = {
  * `boreRotation` is the setting the other gears have as well (shaftBore.ts, Discussion #2891): how far a gear's cross hole
  * is turned about its axis, in degrees from +x towards +z. It is there only on a gear that has it turned, so every other
  * brick, and every one saved before, reads as it did.
+ *
+ * `brickPlayUnder` is a fit of its own for the underside (Discussion #1865): a printer can draw studs well at one fit and
+ * the tubes and pins that grip the studs below at another. It is there only once someone sets it. Without it the
+ * underside follows `brickPlay`, as in every brick saved before.
  */
-export type BrickSettings = typeof BRICK_DEFAULTS & { brickV2?: true; boreRotation?: number };
+export type BrickSettings = typeof BRICK_DEFAULTS & { brickV2?: true; boreRotation?: number; brickPlayUnder?: number };
 export type BrickFields = Partial<BrickSettings>;
 export type BrickNumberKey = "brickLength" | "brickWidth" | "brickPlates" | "brickPlay" | "brickArm";
 
 /** The setting names, in the order the panel shows them. */
 export const BRICK_KEYS = Object.keys(BRICK_DEFAULTS) as (keyof BrickSettings)[];
 
-/** What a change to a brick may set: every brick's settings, and the turn of a gear's cross hole, which most do not have. */
-export const BRICK_CHANGE_KEYS: readonly (keyof BrickSettings)[] = [...BRICK_KEYS, "boreRotation"];
+/** What a change to a brick may set: every brick's settings, and the two most do not have: the turn of a gear's cross hole and the underside's own fit. */
+export const BRICK_CHANGE_KEYS: readonly (keyof BrickSettings)[] = [...BRICK_KEYS, "boreRotation", "brickPlayUnder"];
 
 /**
  * What each number may be. 48 studs is the largest baseplate there is (384 mm); the height goes to twelve bricks. The play
@@ -162,6 +166,11 @@ export function normalizeBrickNumber(key: BrickNumberKey, value: unknown): numbe
   const { min, max, whole } = BRICK_LIMITS[key];
   const clamped = Math.min(max, Math.max(min, value));
   return whole ? Math.round(clamped) : Math.round(clamped * 100) / 100;
+}
+
+/** The underside's own fit, within the limits of the fit; undefined where none is set and the underside follows it. */
+export function normalizeBrickPlayUnder(value: unknown): number | undefined {
+  return finite(value) ? normalizeBrickNumber("brickPlay", value) : undefined;
 }
 
 export function normalizeBrickType(value: unknown): BrickType {
@@ -225,6 +234,7 @@ export function brickSettings(fields: BrickFields): BrickSettings {
         : ownWidth;
   const plates = brickPlatesLimits(type);
   const boreRotation = type === "gear" ? normalizeBoreRotation(fields.boreRotation) : 0;
+  const under = brickIsMotionPart(type) || type === "looseStuds" ? undefined : normalizeBrickPlayUnder(fields.brickPlayUnder);
   const arm = Math.min(normalizeBrickNumber("brickArm", fields.brickArm), Math.max(1, Math.min(length, width) - 1));
   return {
     brickType: type,
@@ -238,13 +248,19 @@ export function brickSettings(fields: BrickFields): BrickSettings {
     brickArm: arm,
     ...(fields.brickV2 === true ? { brickV2: true as const } : {}),
     ...(boreRotation !== 0 ? { boreRotation } : {}),
+    ...(under !== undefined ? { brickPlayUnder: under } : {}),
   };
 }
 
-/** The measures in mm for this scale and play: the play is taken off studs, tubes and pins and added to the pin holes. */
-export function brickMeasures(settings: Pick<BrickSettings, "brickScale" | "brickPlay">) {
+/**
+ * The measures in mm for this scale and play: the play is taken off studs, tubes and pins and added to the pin holes and
+ * the holes for studs. Tubes, pins and holes for studs grip the brick below; they take the underside's own play where
+ * one is set.
+ */
+export function brickMeasures(settings: Pick<BrickSettings, "brickScale" | "brickPlay" | "brickPlayUnder">) {
   const s = SCALE_FACTOR[settings.brickScale];
   const play = settings.brickPlay;
+  const under = settings.brickPlayUnder ?? play;
   return {
     scale: s,
     pitch: BRICK_PITCH * s,
@@ -255,10 +271,11 @@ export function brickMeasures(settings: Pick<BrickSettings, "brickScale" | "bric
     studHoleDepth: BRICK_STUD_HOLE_DEPTH * s,
     wall: BRICK_WALL * s,
     top: BRICK_TOP * s,
-    tubeOuter: Math.max(BRICK_TUBE_INNER * s + 0.4 * s, BRICK_TUBE_OUTER * s - play),
+    tubeOuter: Math.max(BRICK_TUBE_INNER * s + 0.4 * s, BRICK_TUBE_OUTER * s - under),
     tubeInner: BRICK_TUBE_INNER * s,
-    pin: Math.max(0.4, BRICK_PIN_DIAMETER * s - play),
+    pin: Math.max(0.4, BRICK_PIN_DIAMETER * s - under),
     hole: BRICK_HOLE_DIAMETER * s + play,
+    studHole: BRICK_HOLE_DIAMETER * s + under,
     holeHeight: BRICK_HOLE_HEIGHT * s,
     holeSeat: BRICK_HOLE_SEAT * s + play,
     holeSeatDepth: BRICK_HOLE_SEAT_DEPTH * s,
@@ -513,6 +530,21 @@ export function brickHollowGroups(settings: BrickSettings, m: BrickMeasures, cel
 }
 
 /**
+ * Whether the part has something underneath that grips the studs below, and so a use for a fit of its own there: tubes
+ * or pins in its hollow, or an adapter that cuts the holes or the hollow for them. A single stud is held by the walls alone.
+ */
+export function brickHasGrip(settings: BrickSettings): boolean {
+  const type = settings.brickType;
+  if (type === "studHoles") return true;
+  if (brickIsMotionPart(type) || type === "looseStuds") return false;
+  if (type !== "undersideHole" && !settings.brickHollow) return false;
+  // An inverted slope one stud wide stands on an edge and stays solid.
+  if (type === "invertedSlope" && settings.brickWidth === 1) return false;
+  const groups = brickHollowGroups(settings, brickMeasures(settings), brickCells(settings), brickBodyHeight(settings));
+  return groups.some(({ cells, top }) => top > 1e-6 && (brickTubeSpots(settings, cells).length > 0 || brickPinSpots(cells).length > 0));
+}
+
+/**
  * A gutter's channel: half a round along its length, open at the top and at both ends, as wide as the part leaves with a
  * wall on each side and at most as deep as the part is over its first plate. Null for a gutter under 2 plates.
  */
@@ -672,7 +704,7 @@ export function brickAdapterSpots(settings: BrickSettings, m: BrickMeasures): { 
   if (settings.brickType !== "studHoles" && settings.brickType !== "looseStuds") return null;
   return {
     // A hole for a stud is as wide as a pin hole: the stud and a little room, more with a larger play.
-    diameter: settings.brickType === "studHoles" ? m.hole : m.stud,
+    diameter: settings.brickType === "studHoles" ? m.studHole : m.stud,
     centres: brickCells(settings).map(([i, j]) => ({ x: brickGridX(settings, m, i + 0.5), z: brickGridZ(settings, m, j + 0.5) })),
   };
 }

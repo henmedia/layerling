@@ -536,7 +536,7 @@ layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同�
 
 ### 我的積木太緊或太鬆。怎樣找到合適的配合？
 
-選取一塊積木，在它的設定中點擊 {{ui:workspace.fitTestMake}}。列印板上會放置六塊小積木，每塊的配合不同，數值標在正面。列印後在你已有的積木上試一試。把咬合最好的那塊的數值填到任意一塊積木的 {{ui:brick.play}} 中，再點擊 {{ui:brick.playForAll}}：設計中的所有積木都會使用此配合，新積木也以它開始。已鎖定的積木和群組中的積木保持各自的數值。
+選取一塊積木，在它的設定中點擊 {{ui:workspace.fitTestMake}}。列印板上會放置十二塊小積木，每塊的配合不同，數值標在正面。列印後在你已有的積木上試一試。把咬合最好的那塊的數值填到任意一塊積木的 {{ui:brick.play}} 中，再點擊 {{ui:brick.playForAll}}：設計中的所有積木都會使用此配合，新積木也以它開始。已鎖定的積木和群組中的積木保持各自的數值。{{ui:brick.playUnderOwn}}：{{ui:brick.playUnderHint}}
 
 更多：[積木](chapter:shapes#building-bricks)
 

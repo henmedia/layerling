@@ -29,6 +29,8 @@ function brickPatch(shape: WorkplaneShape, change: BrickFields, unstretch: boole
     ...settings,
     // Named even when there is none, so that turning the cross hole back, or a type without one, clears it.
     boreRotation: settings.boreRotation,
+    // The underside's own fit likewise: without one it follows the fit again.
+    brickPlayUnder: settings.brickPlayUnder,
     // A type that is taken out of a shape becomes a hole, and one that is not becomes solid again (Discussion #1865).
     ...(brickIsCutter(settings.brickType) !== brickIsCutter(prev.brickType) ? { hole: brickIsCutter(settings.brickType) } : {}),
     width,
