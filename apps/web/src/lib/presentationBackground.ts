@@ -18,11 +18,11 @@ export function normalizePresentationBackground(value: unknown): string | null {
   return /^#[0-9a-f]{3}$/.test(text) ? `#${[...text.slice(1)].map((digit) => digit + digit).join("")}` : null;
 }
 
-function readStored(): string {
+function readStored(): string | null {
   try {
     return normalizePresentationBackground(window.localStorage.getItem(PRESENTATION_BACKGROUND_STORAGE_KEY)) ?? "";
   } catch {
-    return "";
+    return null;
   }
 }
 
@@ -33,7 +33,14 @@ let current: string | null = null;
 if (typeof window !== "undefined") {
   window.addEventListener("storage", (event) => {
     if (event.key !== PRESENTATION_BACKGROUND_STORAGE_KEY && event.key !== null) return;
-    current = readStored();
+    try {
+      if (event.storageArea && event.storageArea !== window.localStorage) return;
+    } catch {
+      return;
+    }
+    const next = readStored();
+    if (next === null || next === current) return;
+    current = next;
     listeners.forEach((listener) => listener());
   });
 }
@@ -41,7 +48,7 @@ if (typeof window !== "undefined") {
 /** The chosen colour, or "" while the presentation takes the editor's. */
 export function getPresentationBackground(): string {
   if (typeof window === "undefined") return "";
-  current ??= readStored();
+  current ??= readStored() ?? "";
   return current;
 }
 
