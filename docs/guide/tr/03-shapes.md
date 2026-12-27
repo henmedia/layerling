@@ -228,6 +228,8 @@ Sonuç, içe aktarılmış bir model gibi bir örgüdür. Bununla birlikte şekl
 
 Daha iyi bir tutuş veya görünüm için bir gövde üzerinde oluklar, tırtıllar, bal peteği ya da kabartmalar oluşturabilirsiniz: bunun için şeklin ayarlarında {{ui:inspector.surfaceTexture}} kartını açın. Üstteki {{ui:editor.section.surface}} grubunda yer alan {{ui:inspector.surfaceTexture}} düğmesi de aynı işlevi görür; seçili gövde için kartı açıp kapatır ve kart açık olduğu sürece vurgulu kalır. Diğer kartların aksine kalıcı değildir: başka bir gövde seçtiğinizde veya seçimi kaldırdığınızda yeniden kapanır.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Yüzey dokulu iki silindir: bal peteği ve tırtıl.](shot:surface-texture)
 
 Z boyunca katmanlar hâlinde üst üste dizilen kopyalar, örneğin bir kafes veya halka yığını, yüzey dokusu değildir: bunları {{ui:editor.tool.array}}, {{ui:array.layers}} ile yapar.
@@ -292,6 +294,8 @@ Dokulu bir gövde, altındaki gövdenin eğimini ve daralmasını korur: {{ui:in
 ## Birden fazla renkte boyama
 
 Birden fazla renkle baskı almak için {{ui:paint.title}} doğrudan tasarımda bir gövdenin parçalarını boyar: bir yüzü, yuvarlak bir duvarı, bir deliğin içini, yuvarlak bir alanı veya etrafını çizdiğiniz bir bölgeyi. Dilimleyicilerin boyama araçları gibi çalışır, ancak boya tasarımla birlikte kaydedilir. Bir gövde seçin ve {{ui:editor.section.surface}} grubunda {{ui:inspector.surfaceTexture}} yanındaki {{ui:paint.title}} öğesine tıklayın. Panel tasarımınızdaki renkleri sunar ve {{ui:paint.customColor}} kendi renginizi karıştırmanızı sağlar. Bunların altında {{ui:paint.basicColors}} bir şeklin renk kartındaki renkleri içerir. Ardından görünümde altı araçtan biriyle boyayın:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: bir tıklamayla, bir boya programındaki kova aracı gibi yüzü keskin kenarlarına kadar doldurur: bir kutunun üstü, bir silindirin duvarı, bir oyuğun tabanı veya bir deliğin içi, her biri tek tıklamayla boyanır. {{ui:paint.angle}}, dolguyu durdurmak için bir kenarın ne kadar keskin olması gerektiğini belirler; 90°'de bir kutunun kenarlarından taşar.
 - {{ui:paint.mode.circle}}: bir tıklamayla, tıkladığınız yeri merkez alarak yüzeye {{ui:paint.diameter}} değerinde yuvarlak bir leke bırakır; kavisli bir yüzeyde de çalışır. Gövdenin keskin kenarlarında durur ve asla duvarın arka tarafına geçmez.

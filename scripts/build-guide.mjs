@@ -518,7 +518,10 @@ export function renderBlocks(markdown, context) {
       // A language that has no picture of its own uses the English one where it
       // lies, instead of a copy of it in its own folder (see the copy below).
       const source = context.imageSrc?.(name) ?? `/${GUIDE_LANGUAGES[context.language].dir}/img/${name}.webp`;
-      html.push(`<figure><img src="${source}" alt="${escapeHtml(alt)}"${dimensions} loading="lazy"><figcaption>${renderInline(alt, context)}</figcaption></figure>`);
+      const caption = renderInline(alt, context);
+      // A caption may be the tool's name alone (`{{ui:…}}`), which the alt text needs in words too.
+      const spoken = alt.includes("{{") ? caption.replace(/<[^>]*>/g, "") : escapeHtml(alt);
+      html.push(`<figure${/\/tool-[\w-]+\.webp/.test(source) ? ' class="tool-picture"' : ""}><img src="${source}" alt="${spoken}"${dimensions} loading="lazy"><figcaption>${caption}</figcaption></figure>`);
       index += 1;
       continue;
     }
@@ -790,6 +793,7 @@ code { padding: 1px 5px; border-radius: 5px; background: var(--code); font: 0.9e
 pre { overflow-x: auto; padding: 14px 16px; border-radius: 8px; background: var(--code); direction: ltr; text-align: left; }
 pre code { padding: 0; background: none; }
 figure { margin: 22px 0; }
+figure.tool-picture { max-width: 480px; }
 figure img { display: block; width: 100%; height: auto; border: 1px solid var(--edge); border-radius: 8px; background: var(--card); }
 figcaption { margin-top: 6px; color: var(--muted); font-size: 13.5px; }
 aside.tip { margin: 18px 0; padding: 12px 16px; border-radius: 8px; background: var(--tint); border: 1px solid var(--edge); }

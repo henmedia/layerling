@@ -228,6 +228,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 在实体上加凹槽、滚花、蜂窝或凸点，让它更好握或更好看：在形状设置中打开 {{ui:inspector.surfaceTexture}}。顶部 {{ui:editor.section.surface}} 组里的 {{ui:inspector.surfaceTexture}} 按钮作用相同：它为选中的实体打开或关闭这张卡片，卡片打开时按钮保持高亮。 与其他卡片不同，layerling 不会记住它：选择其他实体或不选任何实体时，它会重新关闭。
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![带有表面纹理的两个圆柱体：蜂窝和滚花。](shot:surface-texture)
 
 沿 Z 方向一层层叠起的副本（例如格栅或一叠圆环）不是表面纹理：用{{ui:editor.tool.array}}的{{ui:array.layers}}来做。
@@ -292,6 +294,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 ## 多色上色
 
 为了多色打印，{{ui:paint.title}} 直接在设计中给实体的部分表面上色：一个面、一圈圆柱壁、孔的内壁、一个圆斑，或者你圈出的一块区域。它和切片软件里的上色工具类似，但颜色随设计一起保存。选择一个实体，在 {{ui:editor.section.surface}} 组中点击 {{ui:paint.title}}（在 {{ui:inspector.surfaceTexture}} 旁边）。面板会列出设计中用到的颜色，{{ui:paint.customColor}} 可以调出自己的颜色。下方的 {{ui:paint.basicColors}} 中是形状颜色卡片上的颜色。然后在视图中用六种工具之一上色：
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}：点击一下，把面一直填充到它的锐利边缘，就像画图软件里的油漆桶：长方体的顶面、圆柱的侧壁、凹槽的底面或孔的内壁，各点一下即可。{{ui:paint.angle}} 决定边缘要多锐利才会让填充停下；设为 90° 时会越过长方体的棱边。
 - {{ui:paint.mode.circle}}：点击一下，在表面上放一个设定 {{ui:paint.diameter}} 的圆斑，圆心就在点击处，曲面上也可以。它会在实体的锐利边缘停下，也不会透到壁的背面。

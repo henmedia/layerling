@@ -315,6 +315,8 @@ Gdy okno jest otwarte, bryła jest przezroczysta, z kanałem w środku i znaczni
 
 Każdą ścianę bryły można przesunąć o tę samą odległość na zewnątrz lub do środka. Tego potrzebuje pasowanie, pokrywka lub połączenie zatrzaskowe: luz 0,1-0,3 mm dookoła, podczas gdy detale zostają na miejscu, czego skalowanie nie daje.
 
+![{{ui:editor.tool.offset}}](shot:tool-offset)
+
 1. Zaznacz jedną bryłę i kliknij {{ui:editor.tool.offset}} albo kliknij bryłę prawym przyciskiem i wybierz to tam.
 2. Wybierz {{ui:offset.grow}} lub {{ui:offset.shrink}} i ustaw {{ui:offset.distance}}.
 3. {{ui:offset.edges}} decydują o zewnętrznych narożach: zaokrąglone utrzymuje odsuniętą powierzchnię okrągłą, ostre pozwala ścianom biec dalej, aż się spotkają.

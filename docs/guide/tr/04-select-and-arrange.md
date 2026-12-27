@@ -68,6 +68,8 @@ Sürükleme başladığında [[Alt]] zaten basılıysa, Tinkercad'de olduğu gib
 
 İki veya daha fazla seçili şekil {{ui:editor.tool.align}} ile ([[L]] veya seçime sağ tıklayıp seçerek) hizalanır: seçimin etrafında sol, orta ve sağ; ön, orta ve arka; üst, orta ve alt için noktalar belirir. Bir noktaya tıklamak tüm şekilleri oraya taşır. Önce seçili şekillerden birine tıklarsanız o yerinde kalır ve diğerleri ona göre hizalanır. Seçimdeki kilitli bir şekil kendiliğinden bu sabit şekil olur. Sol, sağ, ön, arka, üst ve alt konumları şeklin etrafındaki kutuya göre belirlenir; bir üçgenin, beşgenin veya yıldızın merkezi ise kendi orta noktasıdır, bu nedenle üzerine ortalanmış bir delik kutusunun değil şeklin tam ortasına oturur.
 
+![{{ui:editor.tool.align}}](shot:tool-align)
+
 Örneğin 45° gibi bir açıyla döndürülmüş bir şekil, kendi kenarlarına göre değil etrafındaki kutuya göre hizalanır. Kenarlara göre hizalamak için önce o şeklin bir yüzeyine çalışma düzlemi yerleştirin ({{ui:camera.placeWorkplane}}, ardından yüzeye tıklayın): noktalar bu durumda o düzlemin eksenleri üzerinde durur ve şekiller Tinkercad'de olduğu gibi bu eksenler boyunca ölçülüp taşınır. Tekrar tabla boyunca hizalamak için çalışma düzlemini sıfırlayın.
 
 ![Hizalama, olası hedefleri seçimin etrafında noktalar halinde gösterir.](shot:align)
@@ -117,7 +119,11 @@ Açılar gövdeyle birlikte kalır. Ayarlarında {{ui:inspector.rotation}}, konu
 
 Bir parçanın baskı için en uygun tarafı üzerine yatması mı gerekiyor? Parçayı seçin, {{ui:editor.tool.layFlat}} düğmesine ve ardından alta gelmesi gereken yüzeye tıklayın. İmleci parçanın üzerinde hareket ettirirken altındaki yüzey aydınlanır, böylece hangisini seçmek üzere olduğunuzu görürsünüz; diğer tarafları kontrol etmek için görünümü çevirin. Parça, bu yüzey çalışma düzlemine oturacak şekilde döner.
 
+![{{ui:editor.tool.layFlat}}](shot:tool-lay-flat)
+
 İki parçanın yüz yüze birleşmesi veya aynı hizada hizalanması mı gerekiyor? Hareket etmesi gereken parçayı seçin, {{ui:editor.tool.mateFaces}} aracına tıklayın, ardından önce bu parçanın yüzeyine, sonra da diğer parçanın yüzeyine tıklayın. Araç penceresinde {{ui:mate.mode.against}} yüzeyleri birbirine karşı getirir (sırt sırta, temas edecek şekilde), {{ui:mate.mode.flush}} ise onları yan yana tek bir düzlemde hizalar; {{ui:mate.gap}} aralarında örneğin boşluk payı için mesafe bırakır. {{ui:mate.apply}} parçayı taşır: yüzeyler paralel olana kadar en kısa yoldan döner — zaten paralelse hiç dönmez — ve ardından yalnızca diğer yüzeye doğru kayar, böylece yanlamasına yerini korur. Tamamen ters dönmesi gerekiyorsa ({{ui:mate.mode.against}} ile, iki yüzey aynı yöne baktığında, örneğin bir göbeğin altına oturtulacak bir delik), tıkladığınız noktanın değil kendi yüzeyinin ortasının çevresinde döner, böylece yana sıçramaz. Diğer parça olduğu yerde kalır ve tek bir Geri Al işlemi her şeyi geri alır. {{ui:mate.apply}} düğmesine basana kadar seçilen yüzeyler işaretli kalır: hareket eden parçanınki turuncu, diğeri yeşil renkte. {{ui:mate.center}} seçeneğini açtığınızda parça ayrıca iki yüzeyin orta noktaları üst üste gelene kadar yanlamasına da kayar, böylece yüzeyler ortalanmış olarak buluşur; parçalar birbirine göre dönüş açılarını korur. Orta nokta, yüzeyin etrafındaki dış sınırın ortasıdır; dolayısıyla içindeki delikler bunu kaydırmaz.
+
+![{{ui:editor.tool.mateFaces}}](shot:tool-mate-faces)
 
 ![Yüzeyleri hizala araç penceresi: hareket eden parça seçilir, ardından diğer parçanın bir yüzeyi gelir; sonrasında yüz yüze veya aynı düzlemde seçeneği ve isteğe bağlı bir boşluk ayarlanır.](shot:mate-faces)
 
@@ -227,6 +233,8 @@ Her yuva, dişli burcun deliği gibi kendi parçasıyla gruplanmış sıradan bi
 ## Bir yüzeyi dışa veya içe itme
 
 Daha kalın bir duvar, bir yüzey üzerinde yükseltilmiş bir çıkıntı ya da içine oyulmuş bir cep oluşturmak için {{ui:faceTool.title}} aracı tek bir düz yüzeyde veya aynı gövdenin birden fazla düz yüzeyinde aynı anda çalışır. Değiştirilecek bir eskizi olmayan içe aktarılmış bir STL üzerinde de çalışır. Tam olarak bir gövde seçin ve şeridin {{ui:editor.section.mirrorPattern}} grubunda, delik dizisinin yanındaki {{ui:faceTool.title}} aracına tıklayın. Gövdeye sağ tıklayabilir veya [[Ctrl]]+[[K]] ile de bulabilirsiniz.
+
+![{{ui:faceTool.title}}](shot:tool-face-tool)
 
 ![Bir kutunun bir yüzü seçildikten sonra Yüz aracının penceresi: dışa veya içe yön, içeri çekme, köşe yarıçapı, derinlik ve Oluştur düğmesi.](shot:face-tool)
 

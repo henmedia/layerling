@@ -228,6 +228,8 @@ Rezultatul este o plasă, ca un model importat. Setările proprii ale formei dis
 
 Caneluri, moletare, fagure sau proeminențe pe un corp, pentru o priză mai bună sau pentru aspect: deschide {{ui:inspector.surfaceTexture}} în setările formei. Butonul {{ui:inspector.surfaceTexture}} din grupul {{ui:editor.section.surface}} de sus face același lucru: deschide și închide cardul pentru corpul selectat și rămâne aprins cât timp cardul este deschis. Spre deosebire de celelalte carduri, nu este păstrat: când alegi alt corp sau niciunul, se închide din nou.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Doi cilindri cu textură de suprafață: fagure și moletare.](shot:surface-texture)
 
 Copiile stivuite în straturi pe Z, cum ar fi o rețea sau un teanc de inele, nu sunt o textură de suprafață: le face {{ui:editor.tool.array}} cu {{ui:array.layers}}.
@@ -292,6 +294,8 @@ Pentru o printare în două culori, pornește {{ui:inspector.surfacePatternPart}
 ## Pictarea în mai multe culori
 
 Pentru o printare în mai multe culori, {{ui:paint.title}} colorează părți ale unui corp chiar în proiect: o față, un perete rotund, interiorul unei găuri, un petic rotund sau o zonă pe care o desenezi în jur. Funcționează ca uneltele de pictare ale slicerelor, dar vopseaua este salvată împreună cu proiectul. Selectează un corp și fă clic pe {{ui:paint.title}} în grupul {{ui:editor.section.surface}}, lângă {{ui:inspector.surfaceTexture}}. Panoul oferă culorile proiectului tău, iar {{ui:paint.customColor}} amestecă una proprie. Sub ele, {{ui:paint.basicColors}} are culorile din paleta de culori a unei forme. Apoi pictezi în vedere cu una dintre cele șase unelte:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: un clic umple fața până la muchiile ei ascuțite, ca găleata unui program de desen: partea de sus a unei cutii, peretele unui cilindru, fundul unei adâncituri sau interiorul unei găuri, fiecare dintr-un singur clic. {{ui:paint.angle}} spune cât de ascuțită trebuie să fie o muchie ca să oprească umplerea; la 90° trece peste muchiile unei cutii.
 - {{ui:paint.mode.circle}}: un clic așază pe suprafață un petic rotund de {{ui:paint.diameter}} stabilit, centrat unde faci clic, și pe o suprafață curbă. Se oprește la muchiile ascuțite ale corpului și nu trece niciodată pe spatele unui perete.

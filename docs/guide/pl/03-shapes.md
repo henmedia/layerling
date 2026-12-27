@@ -228,6 +228,8 @@ Wynikiem jest siatka, jak zaimportowany model. Własne ustawienia kształtu przy
 
 Rowki, radełko, plaster miodu albo wypukłości na bryle, dla lepszego chwytu albo dla wyglądu: otwórz {{ui:inspector.surfaceTexture}} w ustawieniach kształtu. Przycisk {{ui:inspector.surfaceTexture}} w grupie {{ui:editor.section.surface}} na górze robi to samo: otwiera i zamyka kartę dla zaznaczonej bryły i pozostaje podświetlony, dopóki karta jest otwarta. W przeciwieństwie do pozostałych kart layerling jej nie zapamiętuje: gdy wybierzesz inną bryłę albo żadną, znów się zamyka.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Dwa walce z teksturą powierzchni: plaster miodu i radełko.](shot:surface-texture)
 
 Kopie ułożone w warstwach wzdłuż Z, na przykład kratownica albo stos pierścieni, nie są teksturą powierzchni: tworzy je {{ui:editor.tool.array}} przez {{ui:array.layers}}.
@@ -292,6 +294,8 @@ Do wydruku w dwóch kolorach włącz {{ui:inspector.surfacePatternPart}}, przy d
 ## Malowanie w wielu kolorach
 
 Do druku w wielu kolorach {{ui:paint.title}} koloruje części bryły bezpośrednio w projekcie: ścianę, okrągłą ściankę, wnętrze otworu, okrągłą plamę albo obszar, który obrysujesz. Działa to jak narzędzia do malowania w slicerach, ale farba zostaje zapisana w projekcie. Zaznacz jedną bryłę i kliknij {{ui:paint.title}} w grupie {{ui:editor.section.surface}}, obok {{ui:inspector.surfaceTexture}}. Panel podsuwa kolory twojego projektu, a {{ui:paint.customColor}} pozwala zmieszać własny. Poniżej, pod nagłówkiem {{ui:paint.basicColors}}, są kolory z karty kolorów kształtów. Potem maluj w widoku jednym z sześciu narzędzi:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: kliknięcie wypełnia ścianę aż do jej ostrych krawędzi, jak wiaderko farby w programie graficznym: wierzch prostopadłościanu, ściankę walca, dno kieszeni albo wnętrze otworu, każde jednym kliknięciem. {{ui:paint.angle}} mówi, jak ostra musi być krawędź, żeby zatrzymać wypełnienie; przy 90° przechodzi ono przez krawędzie prostopadłościanu.
 - {{ui:paint.mode.circle}}: kliknięcie kładzie na powierzchni okrągłą plamę o ustawionej średnicy ({{ui:paint.diameter}}), ze środkiem tam, gdzie klikniesz, także na zakrzywionej powierzchni. Zatrzymuje się na ostrych krawędziach bryły i nigdy nie przechodzi na tył ścianki.

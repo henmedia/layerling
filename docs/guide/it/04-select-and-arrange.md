@@ -68,6 +68,8 @@ Se tieni già premuto [[Alt]] quando inizi a trascinare, sposti una copia, come 
 
 Seleziona almeno due forme e usa {{ui:editor.tool.align}} ([[L]], oppure clic destro sulla selezione e scelta del comando) per allinearle: intorno alla selezione compaiono punti per allineare a sinistra, al centro o a destra, davanti, al centro o dietro, in alto, al centro o in basso. Facendo clic su un punto, tutte le forme si spostano in quella posizione. Se prima fai clic su una delle forme selezionate, questa resta ferma e le altre si allineano a essa. Se nella selezione c’è una forma bloccata, quella diventa l’unico riferimento fisso. Sinistra, destra, davanti, dietro, sopra e sotto si riferiscono al riquadro d’ingombro della forma; invece, per un triangolo, un pentagono o una stella, il centro è il centro geometrico della forma stessa. Così un foro centrato su di essa finisce nel suo centro, non in quello del riquadro.
 
+![{{ui:editor.tool.align}}](shot:tool-align)
+
 Una forma ruotata, per esempio di 45°, viene allineata usando il proprio riquadro d’ingombro e non i suoi spigoli. Per allinearla secondo gli spigoli, imposta prima il piano di lavoro su una sua faccia ({{ui:camera.placeWorkplane}}, poi fai clic sulla faccia): i punti corrisponderanno agli assi del piano e le forme saranno misurate e spostate lungo quegli assi, come in Tinkercad. Reimposta il piano di lavoro per tornare ad allineare rispetto alla piastra.
 
 ![Lo strumento Allinea mostra con dei punti le possibili posizioni attorno alla selezione.](shot:align)
@@ -117,7 +119,11 @@ Selezionando **un solo corpo**, il punto di rotazione appartiene a quel corpo: p
 
 Vuoi appoggiare una parte sul lato migliore per stamparla? Selezionala, fai clic su {{ui:editor.tool.layFlat}} e poi sulla faccia che vuoi rivolgere verso il basso. Spostando il puntatore sulla parte, la faccia sottostante si illumina e puoi vedere quale stai per scegliere; ruota la vista per controllare gli altri lati. La parte ruota fino ad appoggiare quella faccia sul piano di lavoro.
 
+![{{ui:editor.tool.layFlat}}](shot:tool-lay-flat)
+
 Vuoi unire due parti faccia a faccia o allinearle sullo stesso piano? Seleziona la parte da spostare, fai clic su {{ui:editor.tool.mateFaces}}, poi sulla sua faccia e infine sulla faccia dell’altra parte. Nella finestra, {{ui:mate.mode.against}} mette le facce una contro l’altra, a contatto; {{ui:mate.mode.flush}} le dispone sullo stesso piano, affiancate. {{ui:mate.gap}} lascia uno spazio tra loro, utile per esempio per il gioco. {{ui:mate.apply}} sposta la parte: la ruota per la via più breve finché le facce diventano parallele, oppure non la ruota affatto se lo sono già, poi la sposta soltanto verso l’altra faccia, senza modificarne la posizione laterale. Se deve girarsi del tutto (con {{ui:mate.mode.against}}, quando le due facce guardano dalla stessa parte, come un foro da posare sul fondo di un mozzo), ruota attorno al centro della sua faccia e non al punto cliccato, quindi non salta di lato. L’altra parte resta ferma e un solo Annulla ripristina tutto. Finché non premi {{ui:mate.apply}}, le facce scelte restano evidenziate: quella della parte che si muove in arancione, l'altra in verde. Con {{ui:mate.center}} la parte scorre anche di lato finché i centri delle due facce coincidono, così le facce si incontrano centrate; l’orientamento di una parte rispetto all’altra resta invariato. Il centro è quello del contorno della faccia, quindi i fori al suo interno non lo spostano.
+
+![{{ui:editor.tool.mateFaces}}](shot:tool-mate-faces)
 
 ![La finestra Allinea le facce: scegli la parte da spostare, poi una faccia dell’altra parte, quindi il contatto faccia a faccia o l’allineamento e, facoltativamente, la distanza.](shot:mate-faces)
 
@@ -227,6 +233,8 @@ Ogni sede è un foro normale raggruppato con il suo pezzo; {{ui:editor.tool.ungr
 ## Estrudere una faccia verso l’esterno o l’interno
 
 Per ispessire una parete, aggiungere una sporgenza su una faccia o ricavarvi una cavità, lo strumento {{ui:faceTool.title}} agisce su una singola faccia piatta, o su più facce di uno stesso corpo insieme. Funziona anche con un file STL importato, che non contiene schizzi modificabili. Seleziona esattamente un corpo e fai clic su {{ui:faceTool.title}} nel gruppo {{ui:editor.section.mirrorPattern}} della barra degli strumenti, accanto allo schema di fori. Puoi anche fare clic destro sul corpo o cercare lo strumento con [[Ctrl]]+[[K]].
+
+![{{ui:faceTool.title}}](shot:tool-face-tool)
 
 ![La finestra dello strumento Faccia dopo aver scelto una faccia di una scatola: direzione verso l'esterno o l'interno, rientro, raggio degli angoli, profondità e il pulsante Crea.](shot:face-tool)
 

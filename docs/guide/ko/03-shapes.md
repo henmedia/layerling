@@ -228,6 +228,8 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 미끄럼 방지나 미관을 위해 바디 표면에 홈, 널링, 벌집 무늬 또는 돌기를 입히려면 도형 설정에서 {{ui:inspector.surfaceTexture}} 카드를 여세요. 상단 {{ui:editor.section.surface}} 그룹의 {{ui:inspector.surfaceTexture}} 버튼도 같은 역할을 하며, 선택한 바디의 카드를 열고 닫는 동안 불이 들어옵니다. 다른 카드와 달리 이 카드는 열림 상태가 유지되지 않아 다른 도형을 선택하거나 선택을 해제하면 자동으로 닫힙니다.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![표면 텍스처가 적용된 원기둥 두 개: 벌집과 널링.](shot:surface-texture)
 
 Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 질감이 아닙니다. {{ui:editor.tool.array}}의 {{ui:array.layers}}로 만듭니다.
@@ -292,6 +294,8 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 ## 여러 색상으로 칠하기
 
 다색 3D 출력을 위해 {{ui:paint.title}} 기능으로 디자인 안에서 바디의 특정 부위(평면, 둥근 벽면, 구멍 안쪽, 원형 패치 또는 직접 그린 영역)에 직접 색상을 칠할 수 있습니다. 슬라이서의 페인트 도구와 비슷하게 작동하지만 칠한 색상 데이터가 디자인 파일에 그대로 저장됩니다. 바디 하나를 선택하고 {{ui:editor.section.surface}} 그룹에서 {{ui:inspector.surfaceTexture}} 옆의 {{ui:paint.title}} 버튼을 클릭하세요. 패널에 현재 디자인에서 사용 중인 색상들이 표시되며 {{ui:paint.customColor}} 버튼으로 새 색상을 조합할 수 있습니다. 그 아래 {{ui:paint.basicColors}}에는 도형 색상 카드의 기본 색상이 들어 있습니다. 이제 다음 여섯 가지 도구 중 하나로 3D 화면에서 직접 색칠해 보세요.
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: 페인트 프로그램의 채우기 도구처럼 클릭 한 번으로 날카로운 모서리까지 한 면 전체를 채웁니다. 상자의 윗면, 원기둥의 옆면, 포켓의 바닥면, 구멍 안쪽 등을 한 번에 칠할 수 있습니다. {{ui:paint.angle}} 값은 어느 정도 각도의 모서리에서 채우기를 멈출지 결정하며, 90°로 설정하면 상자의 모서리를 넘어 옆면까지 채워집니다.
 - {{ui:paint.mode.circle}}: 클릭한 지점을 중심으로 {{ui:paint.diameter}} 크기만큼의 둥근 원 모양을 표면에 칠합니다. 곡면 위에서도 작동하며 날카로운 모서리에서 멈추고 얇은 벽 반대편으로 비쳐 나오지 않습니다.

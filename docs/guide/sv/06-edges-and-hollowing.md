@@ -315,6 +315,8 @@ Medan panelen är öppen blir kroppen halvgenomskinlig med kanalen synlig inuti 
 
 Varje yta på en kropp kan flyttas lika långt utåt eller inåt. Det behövs för presspassning, lock eller snäpplås: ett spelrum på 0,1 till 0,3 mm runtom medan alla detaljer ligger kvar på sina platser, vilket skalning inte klarar.
 
+![{{ui:editor.tool.offset}}](shot:tool-offset)
+
 1. Markera en kropp och klicka på {{ui:editor.tool.offset}}, eller högerklicka på kroppen och välj där.
 2. Välj {{ui:offset.grow}} eller {{ui:offset.shrink}} och ange {{ui:offset.distance}}.
 3. {{ui:offset.edges}} styr ytterhörnen: rundat behåller den förskjutna ytan rund i hörnen, skarpt låter ytorna löpa tills de skär varandra.

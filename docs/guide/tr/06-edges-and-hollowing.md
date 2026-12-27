@@ -315,6 +315,8 @@ Panel açıkken gövde yarı saydam görünür; içinde kanal, her iki ucunda da
 
 Bir gövdenin her yüzeyi dışa veya içe doğru aynı mesafe kadar kaydırılabilir. Sıkı geçme, kapak veya geçmeli bağlantı tam olarak bunu gerektirir: unsurlar yerlerinde kalırken her yönden 0,1 ila 0,3 mm'lik bir boşluk; ölçekleme bunu sağlayamaz.
 
+![{{ui:editor.tool.offset}}](shot:tool-offset)
+
 1. Bir gövde seçin ve {{ui:editor.tool.offset}} öğesine tıklayın ya da gövdeye sağ tıklayıp açılan menüden seçin.
 2. {{ui:offset.grow}} veya {{ui:offset.shrink}} seçeneğini belirleyin ve {{ui:offset.distance}} değerini ayarlayın.
 3. {{ui:offset.edges}} dış köşelerin biçimini belirler: yuvarlatılmış seçenek ötelenen yüzeyi buralarda yuvarlak bırakır, keskin seçenek ise yüzeylerin birbirleriyle kesişene kadar uzamasını sağlar.

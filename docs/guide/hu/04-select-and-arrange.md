@@ -68,6 +68,8 @@ Ha az [[Alt]] már a húzás kezdetekor le van nyomva, egy másolatot húzol, mi
 
 Két vagy több kijelölt alakzatot az {{ui:editor.tool.align}} ([[L]], vagy jobb kattintás a kijelölésen és kiválasztás) paranccsal rendezel egy vonalba: a kijelölés körül pontok jelennek meg balra, középre és jobbra, előre, középre és hátra, valamint felülre, középre és alulra. Egy pontra kattintva minden alakzat oda kerül. Ha előbb az egyik kijelölt alakzatra kattintasz, az a helyén marad, a többi pedig hozzá igazodik. Egy zárolt alakzat a kijelölésben magától is ez a rögzített alakzat. A bal, jobb, első, hátsó, felső és alsó az alakzat körüli dobozhoz igazodik; egy háromszög, ötszög vagy csillag közepe viszont a saját közepe, így egy rá középre igazított lyuk az alakzat közepére kerül, nem a dobozáéra.
 
+![{{ui:editor.tool.align}}](shot:tool-align)
+
 Egy szögben, mondjuk 45°-kal elforgatott alakzatnál a körülötte lévő dobozhoz igazodik, nem a saját éleihez. Ha az élekhez igazítanál, előbb tegyél egy munkasíkot az alakzat egyik lapjára ({{ui:camera.placeWorkplane}}, majd kattints a lapra): a pontok ekkor ennek a síknak a tengelyein állnak, az alakzatokat pedig ezek mentén méri és mozgatja, mint a Tinkercad. Állítsd vissza a munkasíkot, hogy újra a tárgyasztal mentén igazíts.
 
 ![Az Igazítás pontokként mutatja a lehetséges célokat a kijelölés körül.](shot:align)
@@ -117,7 +119,11 @@ Ha **egy test** van kijelölve, a forgatási pont ahhoz a testhez tartozik: jel�
 
 Nyomtatáshoz egy alkatrésznek a legjobb oldalán kellene feküdnie? Jelöld ki, kattints a {{ui:editor.tool.layFlat}} gombra, majd arra a lapra, amelyik lefelé kerüljön. Amíg a mutatót az alkatrész fölött mozgatod, az alatta lévő lap kivilágosodik, így látod, melyiket fogod kiválasztani; a többi oldal ellenőrzéséhez forgasd el a nézetet. Az alkatrész úgy fordul, hogy ez a lap feküdjön a munkasíkon.
 
+![{{ui:editor.tool.layFlat}}](shot:tool-lay-flat)
+
 Két alkatrésznek lappal lapra kellene illeszkednie, vagy egy síkba kerülnie? Jelöld ki a mozgatandó alkatrészt, kattints a {{ui:editor.tool.mateFaces}} gombra, majd kattints a lapjára, azután a másik alkatrész lapjára. Az ablakban a {{ui:mate.mode.against}} egymásnak fordítja a lapokat (háttal egymásnak, érintkezve), az {{ui:mate.mode.flush}} egy síkba fekteti őket egymás mellett; a {{ui:mate.gap}} helyet hagy közöttük, például hézagnak. Az {{ui:mate.apply}} elmozdítja az alkatrészt: a legrövidebb úton fordul, amíg a lapok párhuzamosak nem lesznek – egyáltalán nem, ha már azok –, majd csak a másik lap felé csúszik, így oldalirányban megtartja a helyét. Ha teljesen meg kell fordulnia ({{ui:mate.mode.against}} esetén, amikor mindkét lap ugyanabba az irányba néz, például egy furatnál, amelyet egy agy aljára kell ejteni), akkor a lapja közepe körül fordul, nem a rákattintott pont körül, így nem ugrik oldalra. A másik alkatrész a helyén marad, és egyetlen Visszavonás mindent visszavesz. Amíg meg nem nyomod a(z) {{ui:mate.apply}} gombot, a kiválasztott lapok jelölve maradnak: a mozgó alkatrészé narancssárgán, a másik zölden. Ha bekapcsolod a(z) {{ui:mate.center}} lehetőséget, az alkatrész oldalra is elcsúszik, amíg a két lap közepe egymás fölé nem kerül, így a lapok középen találkoznak; az alkatrészek egymáshoz képesti elfordulása megmarad. A közép a lap körvonalának közepe, a benne lévő furatok nem tolják el.
+
+![{{ui:editor.tool.mateFaces}}](shot:tool-mate-faces)
 
 ![A Lapok igazítása ablak: a mozgó alkatrész ki van választva, következik a másik alkatrész egy lapja, aztán laptól lapig vagy egy síkba, és egy tetszőleges hézag.](shot:mate-faces)
 
@@ -227,6 +233,8 @@ Minden fészek egy közönséges lyuk, csoportosítva az alkatrészével; az {{u
 ## Lap kitolása vagy benyomása
 
 Vastagabb falhoz, egy lapra emelt párnához vagy egy belevágott zsebhez a {{ui:faceTool.title}} eszköz egyetlen sík lapon dolgozik, vagy egy test több lapján egyszerre. Importált STL-en is működik, ahol nincs módosítható vázlat. Jelölj ki pontosan egy testet, és kattints a szalag {{ui:editor.section.mirrorPattern}} csoportjában a {{ui:faceTool.title}} gombra, a lyukminta mellett. A testre jobb gombbal is kattinthatsz, vagy megkeresheted a [[Ctrl]]+[[K]] billentyűkkel.
+
+![{{ui:faceTool.title}}](shot:tool-face-tool)
 
 ![A Lap eszköz ablaka, miután kiválasztották egy doboz egyik lapját: irány kifelé vagy befelé, behúzás, sarokrádiusz, mélység és a Létrehozás gomb.](shot:face-tool)
 

@@ -68,6 +68,8 @@ Ist [[Alt]] schon gedrückt, wenn das Ziehen beginnt, ziehst du eine Kopie, wie 
 
 Zwei oder mehr ausgewählte Formen richtest du mit {{ui:editor.tool.align}} ([[L]], oder per Rechtsklick auf die Auswahl) aneinander aus: Am Rand der Auswahl erscheinen Punkte für links, mittig und rechts, vorn, mittig und hinten sowie oben, mittig und unten. Ein Klick auf einen Punkt schiebt alle Formen dorthin. Klickst du zuerst eine der ausgewählten Formen an, bleibt sie an ihrem Platz und die anderen richten sich nach ihr. Eine gesperrte Form in der Auswahl ist von selbst diese feste Form. Links, rechts, vorn, hinten, oben und unten richten sich nach dem Kasten um eine Form; die Mitte eines Dreiecks, Fünfecks oder Sterns ist ihre eigene Mitte, eine darauf zentrierte Aussparung sitzt also in der Mitte der Form und nicht ihres Kastens.
 
+![{{ui:editor.tool.align}}](shot:tool-align)
+
 Eine schräg gedrehte Form, etwa um 45°, hat als Bezug den Kasten um sich herum, nicht ihre eigenen Kanten. Um an den Kanten auszurichten, setzt du zuerst eine Arbeitsebene auf eine Fläche dieser Form ({{ui:camera.placeWorkplane}}, dann die Fläche anklicken): Die Punkte stehen dann auf den Achsen dieser Ebene, und die Formen werden entlang davon gemessen und verschoben, wie in Tinkercad. Setzt du die Arbeitsebene zurück, richtest du wieder an der Platte aus.
 
 ![Das Ausrichten zeigt an den Rändern der Auswahl die möglichen Ziele als Punkte.](shot:align)
@@ -117,7 +119,11 @@ Ist **ein Körper** gewählt, gehört der Drehpunkt zu diesem Körper: Wähle an
 
 Ein Teil soll für den Druck auf seiner besten Seite liegen? Wähle es aus, klicke auf {{ui:editor.tool.layFlat}} und dann auf die Fläche, die nach unten soll. Wenn du mit dem Zeiger über das Teil fährst, leuchtet die Fläche darunter auf, du siehst also vorher, welche du gleich nimmst; drehe die Ansicht, um die anderen Seiten zu prüfen. Das Teil dreht sich so, dass diese Fläche auf der Arbeitsebene liegt.
 
+![{{ui:editor.tool.layFlat}}](shot:tool-lay-flat)
+
 Zwei Teile sollen Fläche an Fläche liegen oder bündig abschließen? Wähle das Teil aus, das sich bewegen soll, klicke auf {{ui:editor.tool.mateFaces}}, dann auf seine Fläche und danach auf die Fläche des anderen Teils. Im Werkzeugfenster legt {{ui:mate.mode.against}} die Flächen aneinander (Rücken an Rücken, berührend), {{ui:mate.mode.flush}} legt sie nebeneinander in eine Ebene; {{ui:mate.gap}} lässt Platz dazwischen, etwa als Spiel. {{ui:mate.apply}} bewegt das Teil: Es dreht sich auf kürzestem Weg, bis die Flächen parallel sind – gar nicht, wenn sie es schon sind –, und rückt dann nur auf die andere Fläche zu, behält seine seitliche Lage also. Muss es sich ganz umdrehen (bei {{ui:mate.mode.against}}, wenn beide Flächen in dieselbe Richtung zeigen, etwa ein Loch, das auf die Unterseite einer Nabe gesetzt werden soll), dreht es sich um die Mitte seiner Fläche und nicht um den angeklickten Punkt, springt also nicht zur Seite. Das andere Teil bleibt, wo es ist, und ein Rückgängig nimmt alles zurück. Bis du {{ui:mate.apply}} drückst, bleiben die gewählten Flächen markiert: die des Teils, das sich bewegt, orange, die andere grün. Mit {{ui:mate.center}} rückt das Teil auch seitlich, bis die Mitten der beiden Flächen übereinanderliegen, die Flächen treffen sich also mittig; wie die Teile gegeneinander verdreht sind, bleibt. Die Mitte ist die des Umrisses der Fläche, Löcher darin verschieben sie nicht.
+
+![{{ui:editor.tool.mateFaces}}](shot:tool-mate-faces)
 
 ![Das Fenster „Flächen ausrichten“: Das Teil, das sich bewegt, ist gewählt, als Nächstes kommt eine Fläche des anderen Teils, dann „Gegeneinander“ oder „Bündig“ und ein Abstand, wenn du willst.](shot:mate-faces)
 
@@ -227,6 +233,8 @@ Jede Tasche ist eine gewöhnliche Aussparung, mit ihrem Teil gruppiert wie das L
 ## Eine Fläche heraus- oder hineinziehen
 
 Für eine dickere Wand, eine Erhebung auf einer Fläche oder eine hineingeschnittene Tasche arbeitet das Werkzeug {{ui:faceTool.title}} an einer ebenen Fläche oder an mehreren eines Körpers zugleich. Es geht auch bei einem importierten STL, an dem es keine Skizze zu ändern gibt. Wähle genau einen Körper aus und klicke in der Gruppe {{ui:editor.section.mirrorPattern}} des Menübands auf {{ui:faceTool.title}}, gleich neben dem Lochmuster. Du kannst auch mit der rechten Maustaste auf den Körper klicken oder es mit [[Strg]]+[[K]] suchen.
+
+![{{ui:faceTool.title}}](shot:tool-face-tool)
 
 ![Das Fenster des Flächenwerkzeugs, nachdem eine Fläche eines Quaders gewählt ist: Richtung heraus oder hinein, Rand zur Flächenkante, Eckenradius, Tiefe und der Knopf Erzeugen.](shot:face-tool)
 

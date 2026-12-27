@@ -228,6 +228,8 @@ Hasilnya ialah jejaring seperti model yang diimport. Tetapan bentuk itu sendiri 
 
 Alur, lorek, sarang lebah atau bonjol pada sesuatu badan, untuk cengkaman yang lebih baik atau untuk penampilan: buka {{ui:inspector.surfaceTexture}} dalam tetapan bentuk. Butang {{ui:inspector.surfaceTexture}} dalam kumpulan {{ui:editor.section.surface}} di bahagian atas melakukan perkara yang sama: ia membuka dan menutup kad bagi badan yang dipilih dan kekal menyala semasa kad tersebut terbuka. Tidak seperti kad lain, ia tidak dikekalkan: apabila anda memilih badan lain, atau tiada sebarang badan, ia akan tertutup semula.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Dua silinder dengan tekstur permukaan: sarang lebah dan lorek.](shot:surface-texture)
 
 Salinan yang disusun berlapis sepanjang Z, seperti kekisi atau susunan cincin, bukan tekstur permukaan: {{ui:editor.tool.array}} membuatnya dengan {{ui:array.layers}}.
@@ -292,6 +294,8 @@ Untuk cetakan dalam dua warna, hidupkan {{ui:inspector.surfacePatternPart}} deng
 ## Mengecat dalam beberapa warna
 
 Untuk cetakan dalam beberapa warna, {{ui:paint.title}} mewarnakan bahagian jasad terus dalam reka bentuk: suatu muka, dinding bulat, bahagian dalam lubang, tompok bulat atau kawasan yang anda lukis sekelilingnya. Ia berfungsi seperti alat mengecat pada penghiris, tetapi cat disimpan bersama reka bentuk. Pilih satu jasad dan klik {{ui:paint.title}} dalam kumpulan {{ui:editor.section.surface}}, di sebelah {{ui:inspector.surfaceTexture}}. Panel menawarkan warna-warna reka bentuk anda, dan {{ui:paint.customColor}} membancuh warna anda sendiri. Di bawahnya, {{ui:paint.basicColors}} mengandungi warna daripada kad warna bentuk. Kemudian cat dalam paparan menggunakan salah satu daripada enam alat:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: satu klik mengisi muka sehingga ke tepi tajamnya, seperti baldi cat dalam program lukisan: bahagian atas kotak, dinding silinder, lantai poket atau bahagian dalam lubang, setiap satu dengan satu klik. {{ui:paint.angle}} menentukan betapa tajam sesuatu tepi perlu ada untuk menghentikan isian; pada 90°, cat melimpah melepasi tepi kotak.
 - {{ui:paint.mode.circle}}: satu klik meletakkan tompok bulat mengikut {{ui:paint.diameter}} yang ditetapkan pada permukaan, berpusat pada tempat anda klik, termasuk pada permukaan melengkung. Ia berhenti pada tepi tajam jasad dan tidak pernah menembusi bahagian belakang dinding.

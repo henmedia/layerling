@@ -68,6 +68,8 @@ Si ya tienes pulsado [[Alt]] al empezar a arrastrar, arrastras una copia, como e
 
 Dos o más formas seleccionadas se alinean con {{ui:editor.tool.align}} ([[L]], o haz clic derecho en la selección y elígelo): alrededor de la selección aparecen puntos para izquierda, centro y derecha; delante, centro y detrás; y arriba, centro y abajo. Un clic en un punto lleva ahí todas las formas. Si antes haces clic en una de las formas seleccionadas, esa se queda en su sitio y las demás se alinean con ella. Si en la selección hay una forma bloqueada, esa es automáticamente la que se queda fija. Izquierda, derecha, delante, detrás, arriba y abajo se rigen por el cuadro delimitador de cada forma; el centro de un triángulo, un pentágono o una estrella es su propio centro, así que un orificio centrado en una de esas formas queda en el centro de la forma y no en el de su cuadro.
 
+![{{ui:editor.tool.align}}](shot:tool-align)
+
 Una forma girada en ángulo, por ejemplo 45°, se alinea por el cuadro que la rodea, no por sus propias aristas. Para alinear por las aristas, pon antes un plano de trabajo sobre una cara de esa forma ({{ui:camera.placeWorkplane}} y luego clic en la cara): los puntos se colocan entonces sobre los ejes de ese plano, y las formas se miden y se mueven según ellos, como en Tinkercad. Para volver a alinear según la placa, devuelve el plano de trabajo a su sitio.
 
 ![Alinear muestra los destinos posibles como puntos alrededor de la selección.](shot:align)
@@ -117,7 +119,11 @@ Con **un solo cuerpo** seleccionado, el punto de giro pertenece a ese cuerpo: se
 
 ¿Quieres que una pieza se apoye en su mejor lado para imprimirla? Selecciónala, haz clic en {{ui:editor.tool.layFlat}} y luego en la cara que debe quedar abajo. Mientras pasas el puntero por encima de la pieza, la cara que hay debajo se ilumina, así que ves cuál vas a elegir; gira la vista para comprobar los otros lados. La pieza gira hasta que esa cara descansa sobre el plano de trabajo.
 
+![{{ui:editor.tool.layFlat}}](shot:tool-lay-flat)
+
 ¿Quieres que dos piezas queden cara contra cara, o alineadas a ras? Selecciona la pieza que se va a mover, haz clic en {{ui:editor.tool.mateFaces}}, luego en su cara y, después, en la cara de la otra pieza. En la ventana, {{ui:mate.mode.against}} pone las caras una contra otra (espalda con espalda, tocándose) y {{ui:mate.mode.flush}} las deja en un mismo plano, una al lado de la otra; {{ui:mate.gap}} deja espacio entre ellas, por ejemplo como holgura. {{ui:mate.apply}} mueve la pieza: gira por el camino más corto hasta que las caras son paralelas —nada, si ya lo son— y luego solo se desliza hacia la otra cara, de modo que conserva su posición lateral. Si tiene que darse la vuelta por completo (con {{ui:mate.mode.against}}, cuando ambas caras apuntan al mismo lado, como un agujero que se debe colocar en la parte inferior de un buje), gira en torno al centro de su cara, no del punto en que hiciste clic, así que no salta hacia un lado. La otra pieza se queda donde está, y un solo Deshacer lo revierte todo. Hasta que pulses {{ui:mate.apply}}, las caras elegidas quedan marcadas: la de la pieza que se mueve en naranja, la otra en verde. Con {{ui:mate.center}} la pieza se desplaza también hacia el lado hasta que coinciden los centros de las dos caras, de modo que se encuentran centradas; el giro de una pieza respecto a la otra se mantiene. El centro es el del contorno de la cara, así que sus agujeros no lo desplazan.
+
+![{{ui:editor.tool.mateFaces}}](shot:tool-mate-faces)
 
 ![La ventana Alinear caras: la pieza que se mueve ya está elegida; luego viene una cara de la otra pieza, después cara contra cara o a ras, y una separación opcional.](shot:mate-faces)
 
@@ -227,6 +233,8 @@ Cada alojamiento es un agujero normal agrupado con su pieza; {{ui:editor.tool.un
 ## Empujar una cara hacia fuera o hacia dentro
 
 Para engrosar una pared, poner un resalte sobre una cara o abrir un hueco en ella, la herramienta {{ui:faceTool.title}} trabaja sobre una cara plana, o sobre varias de un mismo cuerpo a la vez. También funciona con un STL importado, donde no hay ningún boceto que cambiar. Selecciona exactamente un cuerpo y haz clic en {{ui:faceTool.title}}, en el grupo {{ui:editor.section.mirrorPattern}} de la cinta, junto al patrón de orificios. También puedes hacer clic derecho en el cuerpo o buscarla con [[Ctrl]]+[[K]].
+
+![{{ui:faceTool.title}}](shot:tool-face-tool)
 
 ![La ventana de la herramienta Cara tras elegir una cara de una caja: dirección hacia fuera o hacia dentro, retranqueo, radio de esquina, profundidad y el botón Crear.](shot:face-tool)
 

@@ -315,6 +315,8 @@ While the panel is open the body is seen through, with the channel inside it and
 
 Every face of a body can be moved by the same distance, out or in. That is what a press fit, a lid or a snap joint needs: a gap of 0.1 to 0.3 mm all round while the features stay where they are, which scaling cannot give you.
 
+![{{ui:editor.tool.offset}}](shot:tool-offset)
+
 1. Select one body and click {{ui:editor.tool.offset}}, or right-click the body and choose it there.
 2. Choose {{ui:offset.grow}} or {{ui:offset.shrink}} and set the {{ui:offset.distance}}.
 3. The {{ui:offset.edges}} decide the outer corners: rounded keeps the offset surface round there, sharp lets the faces run on until they meet.

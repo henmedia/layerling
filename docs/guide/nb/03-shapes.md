@@ -228,6 +228,8 @@ Resultatet er et nett slik som en importert modell. Formens egne innstillinger f
 
 Riller, rifling, bikube eller nupper på et legeme, for bedre grep eller for utseendets skyld: åpne {{ui:inspector.surfaceTexture}} i formens innstillinger. Knappen {{ui:inspector.surfaceTexture}} i gruppen {{ui:editor.section.surface}} øverst gjør det samme: den åpner og lukker kortet for det valgte legemet og lyser mens kortet er åpent. I motsetning til de andre kortene holdes det ikke åpent: når du velger et annet legeme, eller ingen, lukker det seg igjen.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![To sylindere med overflatestruktur: bikube og rifling.](shot:surface-texture)
 
 Kopier stablet i lag langs Z, som et gitter eller en stabel ringer, er ikke en overflatestruktur: {{ui:editor.tool.array}} lager dem med {{ui:array.layers}}.
@@ -292,6 +294,8 @@ For en utskrift i to farger slår du på {{ui:inspector.surfacePatternPart}}, me
 ## Male i flere farger
 
 For en utskrift i flere farger lar {{ui:paint.title}} deg fargelegge deler av et legeme rett i designet: en flate, en rund vegg, innsiden av et hull, en rund flekk eller et område du tegner rundt. Det fungerer som maleverktøyene i slicerne, men malingen lagres sammen med designet. Velg ett legeme og klikk på {{ui:paint.title}} i gruppen {{ui:editor.section.surface}}, ved siden av {{ui:inspector.surfaceTexture}}. Panelet tilbyr fargene i designet ditt, og {{ui:paint.customColor}} blander en egen farge. Under dem har {{ui:paint.basicColors}} fargene fra fargekortet til en form. Deretter maler du i visningen med ett av seks verktøy:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: et klikk fyller flaten ut til de skarpe kantene sine, som malingsspannet i et tegneprogram: toppen av en boks, veggen på en sylinder, bunnen av en lomme eller innsiden av et hull, hver med ett klikk. {{ui:paint.angle}} bestemmer hvor skarp en kant må være for å stoppe fyllet; ved 90° renner det over kantene på en boks.
 - {{ui:paint.mode.circle}}: et klikk legger en rund flekk med den innstilte verdien for {{ui:paint.diameter}} på overflaten, sentrert der du klikker, også på en buet flate. Den stopper ved legemets skarpe kanter og slår aldri gjennom til baksiden av en vegg.

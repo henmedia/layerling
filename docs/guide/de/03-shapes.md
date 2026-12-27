@@ -228,6 +228,8 @@ Das Ergebnis ist ein Netz wie ein importiertes Modell. Die eigenen Einstellungen
 
 Rillen, Rändel, Waben oder Noppen auf einem Körper, für besseren Halt oder fürs Auge: Klappe in den Einstellungen der Form {{ui:inspector.surfaceTexture}} auf. Dasselbe geht oben in der Gruppe {{ui:editor.section.surface}}: Der Knopf {{ui:inspector.surfaceTexture}} klappt die Karte für den gewählten Körper auf und wieder zu und leuchtet, solange sie offen ist. Anders als die übrigen Karten merkt sich layerling diese nicht: Wählst du einen anderen Körper oder keinen, klappt sie wieder zu.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Zwei Zylinder mit aufgebrachter Oberfläche: Waben und Rändel.](shot:surface-texture)
 
 Kopien in Lagen übereinander in Z, etwa ein Gitter oder ein Stapel Ringe, sind keine Oberflächenstruktur: Das {{ui:editor.tool.array}} macht sie mit {{ui:array.layers}}.
@@ -292,6 +294,8 @@ Für einen Druck in zwei Farben schalte {{ui:inspector.surfacePatternPart}} ein,
 ## In mehreren Farben bemalen
 
 Für den Druck in mehreren Farben färbt {{ui:paint.title}} Teile eines Körpers direkt im Entwurf ein: eine Fläche, eine runde Wand, das Innere eines Lochs, einen runden Fleck oder einen Bereich, den du umfährst. Das geht wie mit den Malwerkzeugen der Slicer, nur bleibt die Farbe im Entwurf gespeichert. Wähle einen Körper und klicke oben in der Gruppe {{ui:editor.section.surface}} auf {{ui:paint.title}}, neben {{ui:inspector.surfaceTexture}}. Das Fenster bietet die Farben deines Entwurfs an, {{ui:paint.customColor}} mischt eine eigene. Darunter bietet {{ui:paint.basicColors}} die Farben der Farbkarte der Formen. Dann malst du in der Ansicht, mit einem von sechs Werkzeugen:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: Ein Klick füllt die Fläche bis an ihre scharfen Kanten, wie der Farbeimer eines Malprogramms: die Oberseite eines Quaders, die Wand eines Zylinders, den Boden einer Tasche oder das Innere eines Lochs, jeweils mit einem Klick. {{ui:paint.angle}} sagt, wie scharf eine Kante sein muss, damit die Füllung dort anhält; bei 90° läuft sie über die Kanten eines Quaders.
 - {{ui:paint.mode.circle}}: Ein Klick legt einen runden Fleck mit dem eingestellten {{ui:paint.diameter}} auf die Oberfläche, mittig dort, wo du klickst, auch auf eine gewölbte. Er hält an den scharfen Kanten des Körpers an und kommt nie auf der Rückseite einer Wand durch.

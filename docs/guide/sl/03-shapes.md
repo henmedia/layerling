@@ -228,6 +228,8 @@ Rezultat je mreža kot uvožen model. Lastne nastavitve oblike s tem izginejo, z
 
 Utori, narebričenje, satovje ali izbokline na telesu, za boljši oprijem ali za lepši videz: v nastavitvah oblike razpri {{ui:inspector.surfaceTexture}}. Enako naredi gumb {{ui:inspector.surfaceTexture}} zgoraj v skupini {{ui:editor.section.surface}}: kartico za izbrano telo razpre in spet zapre ter sveti, dokler je odprta. Za razliko od drugih kartic si je layerling ne zapomni: ko izbereš drugo telo ali nobenega, se spet zapre.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Dva valja s površinsko teksturo: satovje in narebričenje.](shot:surface-texture)
 
 Kopije, zložene v plasteh po Z, na primer mreža ali kup obročev, niso površinska tekstura: naredi jih {{ui:editor.tool.array}} z {{ui:array.layers}}.
@@ -292,6 +294,8 @@ Za tisk v dveh barvah vklopi {{ui:inspector.surfacePatternPart}}, pri katerem ko
 ## Barvanje v več barvah
 
 Za tisk v več barvah {{ui:paint.title}} pobarva dele telesa kar v načrtu: ploskev, okroglo steno, notranjost luknje, okroglo liso ali območje, ki ga obkrožiš. Deluje kot orodja za barvanje v rezalnikih, le da barva ostane shranjena v načrtu. Izberi eno telo in v skupini {{ui:editor.section.surface}} klikni {{ui:paint.title}}, poleg {{ui:inspector.surfaceTexture}}. Okno ponudi barve tvojega načrta, {{ui:paint.customColor}} pa zmeša tvojo lastno. Pod njimi so pod {{ui:paint.basicColors}} barve z barvne kartice oblik. Nato barvaj v pogledu z enim od šestih orodij:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: klik zapolni ploskev do njenih ostrih robov, kot vedro barve v risalnem programu: zgornjo stran kvadra, steno valja, dno žepa ali notranjost luknje, vsakič z enim klikom. {{ui:paint.angle}} pove, kako oster mora biti rob, da ustavi polnilo; pri 90° gre čez robove kvadra.
 - {{ui:paint.mode.circle}}: klik položi na površino okroglo liso nastavljene velikosti ({{ui:paint.diameter}}), s središčem tam, kjer klikneš, tudi na ukrivljeno površino. Ustavi se na ostrih robovih telesa in nikoli ne pride skozi na zadnjo stran stene.

@@ -5,7 +5,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadMessages } from "./build-guide.mjs";
 import { findChromium } from "./find-chromium.mjs";
-import { scenes } from "./guide-scenes.mjs";
+import { scenes as guideScenes } from "./guide-scenes.mjs";
+import { toolScenes } from "./guide-tool-scenes.mjs";
 import { isMainScript } from "./is-main-script.mjs";
 
 // Takes the guide's pictures from the running program, once per language.
@@ -17,6 +18,7 @@ import { isMainScript } from "./is-main-script.mjs";
 // A scene builds its situation through the MCP bridge and the real buttons,
 // so the picture shows what a person sees - and is renewed whenever the
 // interface changes. Scenes live in scripts/guide-scenes.mjs.
+const scenes = { ...guideScenes, ...toolScenes };
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const args = process.argv.slice(2);
 export function parseCliOption(argv, name, fallback) {
@@ -300,6 +302,11 @@ async function run(edgePath, language, port) {
       const ids = (scene.shapes ?? []).map((shape) => shape.id);
       if (ids.length) await ctx.mcp("delete_objects", { ids });
       await wait(300);
+    },
+    /** Writes a picture a scene has put together itself, given as a data URL. */
+    save(name, dataUrl) {
+      writeFileSync(join(imageDirectory, `${name}.webp`), Buffer.from(dataUrl.slice(dataUrl.indexOf(",") + 1), "base64"));
+      console.log(`  ${language}/${name}.webp`);
     },
     async shot(name, clip) {
       const options = { format: "webp", quality: 82 };

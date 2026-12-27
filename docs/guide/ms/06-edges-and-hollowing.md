@@ -315,6 +315,8 @@ Semasa panel dibuka, jasad menjadi lut sinar dengan saluran di dalamnya dan tand
 
 Setiap muka pada sesuatu jasad boleh digerakkan dengan jarak yang sama, sama ada ke luar atau ke dalam. Itulah yang diperlukan oleh padanan tekan, penutup atau sambungan klik: jurang 0.1 hingga 0.3 mm di sekeliling sementara ciri lain kekal di tempatnya, sesuatu yang tidak dapat diberikan oleh penskalaan.
 
+![{{ui:editor.tool.offset}}](shot:tool-offset)
+
 1. Pilih satu jasad dan klik {{ui:editor.tool.offset}}, atau klik kanan pada jasad itu dan pilih alat tersebut di situ.
 2. Pilih {{ui:offset.grow}} atau {{ui:offset.shrink}} dan tetapkan {{ui:offset.distance}}.
 3. {{ui:offset.edges}} menentukan penjuru luar: pilihan membulat mengekalkan permukaan ofset membulat di situ, manakala pilihan tajam membiarkan muka-muka bersambung sehingga bertemu.

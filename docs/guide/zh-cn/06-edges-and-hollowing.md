@@ -315,6 +315,8 @@ summary: 对指定的边做倒角或圆角，为盒子、杯子和壳体抽出�
 
 实体的每个面都可以向外或向内移动相同的距离。配合、盖子或卡扣连接需要的正是这个：四周留出 0.1 到 0.3 mm 的间隙，而各个特征留在原位，这是缩放做不到的。
 
+![{{ui:editor.tool.offset}}](shot:tool-offset)
+
 1. 选择一个实体并点击 {{ui:editor.tool.offset}}，或在实体上点右键后在菜单中选择。
 2. 选择 {{ui:offset.grow}} 或 {{ui:offset.shrink}}，并设置 {{ui:offset.distance}}。
 3. {{ui:offset.edges}} 决定外角：圆角让偏移后的曲面在外角保持圆滑，尖角让各面延伸直到相交。

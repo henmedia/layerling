@@ -315,6 +315,8 @@ Cât timp panoul este deschis, corpul se vede prin transparență, cu canalul î
 
 Fiecare față a unui corp poate fi mutată cu aceeași distanță, în afară sau înăuntru. De asta are nevoie o îmbinare cu strângere, un capac sau o îmbinare cu clic: un joc de 0,1 până la 0,3 mm peste tot în jur, în timp ce detaliile rămân unde sunt, lucru pe care scalarea nu ți-l poate da.
 
+![{{ui:editor.tool.offset}}](shot:tool-offset)
+
 1. Selectează un corp și fă clic pe {{ui:editor.tool.offset}} sau fă clic dreapta pe corp și alege-l de acolo.
 2. Alege {{ui:offset.grow}} sau {{ui:offset.shrink}} și setează {{ui:offset.distance}}.
 3. {{ui:offset.edges}} stabilesc colțurile exterioare: rotunjit păstrează suprafața decalată rotundă acolo, ascuțit lasă fețele să continue până se întâlnesc.

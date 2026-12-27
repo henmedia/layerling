@@ -315,6 +315,8 @@ Mens panelet er åpent, vises legemet gjennomsiktig, med kanalen inni og et merk
 
 Hver flate på et legeme kan flyttes med den samme avstanden, utover eller innover. Det er det en presspasning, et lokk eller et snapp-feste trenger: en spalte på 0,1 til 0,3 mm hele veien rundt mens detaljene blir værende der de er, noe skalering ikke kan gi deg.
 
+![{{ui:editor.tool.offset}}](shot:tool-offset)
+
 1. Velg ett legeme og klikk på {{ui:editor.tool.offset}}, eller høyreklikk på legemet og velg det der.
 2. Velg {{ui:offset.grow}} eller {{ui:offset.shrink}} og angi {{ui:offset.distance}}.
 3. Innstillingen {{ui:offset.edges}} bestemmer de ytre hjørnene: avrundet holder den forskjøvne overflaten rund der, mens skarp lar flatene løpe videre til de møtes.

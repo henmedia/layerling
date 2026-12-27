@@ -316,6 +316,8 @@ Mens panelet er åbent, ser du gennem legemet, med kanalen indeni og et mærke i
 
 Hver flade på et legeme kan flyttes den samme afstand, udad eller indad. Det er, hvad en pasning, et låg eller en snapsamling har brug for: et spillerum på 0,1 til 0,3 mm hele vejen rundt, mens detaljerne bliver, hvor de er, hvad skalering ikke kan give.
 
+![{{ui:editor.tool.offset}}](shot:tool-offset)
+
 1. Vælg ét legeme og klik på {{ui:editor.tool.offset}}, eller højreklik på legemet og vælg det der.
 2. Vælg {{ui:offset.grow}} eller {{ui:offset.shrink}} og indstil {{ui:offset.distance}}.
 3. {{ui:offset.edges}} bestemmer de ydre hjørner: afrundet holder den forskudte flade rund, skarp lader fladerne løbe videre, til de mødes.

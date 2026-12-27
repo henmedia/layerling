@@ -315,6 +315,8 @@ Kun paneeli on auki, kappale näkyy läpikuultavana, kanava sen sisällä ja mer
 
 Kappaleen jokaista pintaa voidaan siirtää saman verran ulos- tai sisäänpäin. Juuri tätä tarvitaan puristussovituksessa, kannessa tai napsautusliitoksessa: 0,1–0,3 mm välys joka puolelle niin, että muodot pysyvät paikoillaan – mihin pelkkä skaalaus ei pysty.
 
+![{{ui:editor.tool.offset}}](shot:tool-offset)
+
 1. Valitse yksi kappale ja napsauta työkalua {{ui:editor.tool.offset}}, tai napsauta kappaletta hiiren oikealla painikkeella ja valitse se valikosta.
 2. Valitse {{ui:offset.grow}} tai {{ui:offset.shrink}} ja aseta {{ui:offset.distance}}.
 3. Asetus {{ui:offset.edges}} määrää ulkokulmat: pyöristetty pitää siirretyn pinnan pyöreänä ulkokulmissa, terävä jatkaa pintoja, kunnes ne kohtaavat.

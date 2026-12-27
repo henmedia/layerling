@@ -230,6 +230,8 @@ Resultatet er et mesh som en importeret model. Formens egne indstillinger er der
 
 Riller, riflinger, bikager eller knopper på et legeme, for bedre greb eller for udseendet: åbn {{ui:inspector.surfaceTexture}} i legemets indstillinger. Knappen {{ui:inspector.surfaceTexture}} i gruppen {{ui:editor.section.surface}} foroven gør det samme: den åbner og lukker kortet for det valgte legeme og forbliver tændt, mens kortet er åbent. I modsætning til de andre kort husker layerling ikke dette: Vælger du et andet legeme eller intet, lukkes det igen.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![To cylindre med overfladestruktur: bikube og rifling.](shot:surface-texture)
 
 Kopier stablet i lag langs Z, fx et gitter eller en stabel ringe, er ikke en overfladestruktur: {{ui:editor.tool.array}} laver dem med {{ui:array.layers}}.
@@ -294,6 +296,8 @@ Til et print i to farver slår du {{ui:inspector.surfacePatternPart}} til, med e
 ## Mal i flere farver
 
 Til print i flere farver farver {{ui:paint.title}} dele af et legeme direkte i designet: en flade, en rund væg, indersiden af et hul, en rund plet eller et område, du tegner rundt om. Det virker som slicernes maleværktøjer, men malingen gemmes med designet. Vælg ét legeme, og klik på {{ui:paint.title}} i gruppen {{ui:editor.section.surface}}, ved siden af {{ui:inspector.surfaceTexture}}. Panelet tilbyder dit designs farver, og {{ui:paint.customColor}} blander en, du selv vælger. Under {{ui:paint.basicColors}} står farverne fra formernes farvekort. Mal så i visningen med et af seks værktøjer:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: et klik fylder fladen ud til dens skarpe kanter, som malerspanden i et tegneprogram: toppen af en kasse, væggen i en cylinder, bunden af en lomme eller indersiden af et hul, hver med ét klik. {{ui:paint.angle}} siger, hvor skarp en kant skal være for at stoppe fyldet; ved 90° går det hen over kanterne på en kasse.
 - {{ui:paint.mode.circle}}: et klik lægger en rund plet med den valgte {{ui:paint.diameter}} på overfladen, centreret der, hvor du klikker, også på en buet flade. Den stopper ved legemets skarpe kanter og kommer aldrig igennem på bagsiden af en væg.

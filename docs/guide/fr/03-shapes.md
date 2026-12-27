@@ -228,6 +228,8 @@ Le résultat est un maillage semblable à un modèle importé. Les réglages pro
 
 Des rainures, un moletage, un nid d'abeille ou des picots sur un corps, pour une meilleure prise ou pour le plaisir des yeux : ouvrez {{ui:inspector.surfaceTexture}} dans les réglages de la forme. Le bouton {{ui:inspector.surfaceTexture}} du groupe {{ui:editor.section.surface}}, en haut, fait de même : il ouvre et ferme la carte pour le corps sélectionné et reste allumé tant qu'elle est ouverte. Contrairement aux autres cartes, layerling ne la mémorise pas : si vous choisissez un autre corps, ou aucun, elle se referme.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Deux cylindres avec une texture de surface : nid d'abeille et moletage.](shot:surface-texture)
 
 Des copies empilées en couches selon Z, comme un treillis ou une pile d'anneaux, ne sont pas une texture de surface : le {{ui:editor.tool.array}} les fait avec {{ui:array.layers}}.
@@ -292,6 +294,8 @@ Pour une impression en deux couleurs, activez {{ui:inspector.surfacePatternPart}
 ## Peindre en plusieurs couleurs
 
 Pour une impression en plusieurs couleurs, {{ui:paint.title}} colore des parties d'un corps directement dans le design : une face, une paroi ronde, l'intérieur d'un trou, une tache ronde ou une zone que vous entourez. Cela fonctionne comme les outils de peinture des trancheurs, mais la peinture est enregistrée avec le design. Sélectionnez un corps et cliquez sur {{ui:paint.title}} dans le groupe {{ui:editor.section.surface}}, à côté de {{ui:inspector.surfaceTexture}}. Le panneau propose les couleurs de votre design, et {{ui:paint.customColor}} en mélange une à vous. En dessous, {{ui:paint.basicColors}} reprend les couleurs de la carte de couleur des formes. Peignez ensuite dans la vue, avec l'un des six outils :
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}} : un clic remplit la face jusqu'à ses arêtes vives, comme le pot de peinture d'un logiciel de dessin : le dessus d'un pavé, la paroi d'un cylindre, le fond d'une poche ou l'intérieur d'un trou, chacun d'un seul clic. {{ui:paint.angle}} indique à partir de quel angle une arête arrête le remplissage ; à 90°, il passe par-dessus les arêtes d'un pavé.
 - {{ui:paint.mode.circle}} : un clic pose sur la surface une tache ronde du {{ui:paint.diameter}} choisi, centrée là où vous cliquez, aussi sur une surface courbe. Elle s'arrête aux arêtes vives du corps et ne traverse jamais au dos d'une paroi.

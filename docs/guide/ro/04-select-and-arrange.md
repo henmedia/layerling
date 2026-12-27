@@ -68,6 +68,8 @@ Cu [[Alt]] deja apăsat când începe tragerea, tragi o copie, ca în Tinkercad:
 
 Două sau mai multe forme selectate se aliniază cu {{ui:editor.tool.align}} ([[L]], sau fă clic dreapta pe selecție și alege-l): în jurul selecției apar puncte pentru stânga, centru și dreapta, față, centru și spate, sus, centru și jos. Un clic pe un punct mută toate formele acolo. Dacă faci mai întâi clic pe una dintre formele selectate, aceasta rămâne pe loc, iar celelalte se aliniază după ea. O formă blocată din selecție este singură acea formă fixă. Stânga, dreapta, față, spate, sus și jos se iau după caseta din jurul unei forme; centrul unui triunghi, al unui pentagon sau al unei stele este propriul lui mijloc, așa că o gaură centrată pe una stă în mijlocul formei și nu al casetei ei.
 
+![{{ui:editor.tool.align}}](shot:tool-align)
+
 O formă rotită într-un unghi, să zicem 45°, are caseta din jurul ei drept reper de aliniere, nu muchiile ei proprii. Ca să aliniezi după muchii, setează mai întâi un plan de lucru pe o față a acelei forme ({{ui:camera.placeWorkplane}}, apoi fă clic pe față): punctele stau atunci pe axele acelui plan, iar formele sunt măsurate și mutate de-a lungul lor, ca în Tinkercad. Resetează planul de lucru ca să aliniezi din nou de-a lungul platformei.
 
 ![Alinierea arată țintele posibile ca puncte în jurul selecției.](shot:align)
@@ -117,7 +119,11 @@ Cu **un singur corp** selectat, pivotul aparține acelui corp: selectează alte 
 
 Ar trebui o piesă să stea pe cea mai bună latură pentru printare? Selectează-o, fă clic pe {{ui:editor.tool.layFlat}} și apoi pe fața care trebuie să ajungă jos. Cât timp muți cursorul peste piesă, fața de sub el se luminează, așa că vezi pe care urmează s-o alegi; rotește vederea ca să verifici celelalte laturi. Piesa se rotește astfel încât acea față să se sprijine pe planul de lucru.
 
+![{{ui:editor.tool.layFlat}}](shot:tool-lay-flat)
+
 Două piese ar trebui să se întâlnească față în față sau să se alinieze la același nivel? Selectează piesa care trebuie să se mute, fă clic pe {{ui:editor.tool.mateFaces}}, apoi fă clic pe fața ei și după aceea pe fața celeilalte piese. În fereastra uneltei, {{ui:mate.mode.against}} pune fețele una împotriva alteia (spate la spate, în contact), {{ui:mate.mode.flush}} le așază în același plan, una lângă alta; {{ui:mate.gap}} lasă loc între ele, de exemplu pentru joc. {{ui:mate.apply}} mută piesa: o rotește pe drumul cel mai scurt până când fețele sunt paralele - deloc, dacă deja sunt - și apoi o glisează doar spre cealaltă față, așa că își păstrează locul lateral. Dacă trebuie să se întoarcă de tot (cu {{ui:mate.mode.against}}, când ambele fețe privesc în aceeași parte, ca o gaură de așezat pe dedesubtul unui butuc), se rotește în jurul mijlocului feței sale, nu al punctului pe care ai dat clic, deci nu sare într-o parte. Cealaltă piesă rămâne unde este, iar o singură anulare readuce totul. Până apeși {{ui:mate.apply}}, fețele alese rămân marcate: cea a piesei care se mută în portocaliu, cealaltă în verde. Activează {{ui:mate.center}} și piesa glisează și lateral până când mijloacele celor două fețe se suprapun, astfel că fețele se întâlnesc centrate; piesele își păstrează orientarea una față de alta. Mijlocul este cel al conturului din jurul feței, așa că găurile din ea nu îl mută.
+
+![{{ui:editor.tool.mateFaces}}](shot:tool-mate-faces)
 
 ![Fereastra uneltei Aliniere fețe: piesa care se mută este aleasă, urmează o față a celeilalte piese, apoi față în față sau la același nivel și un spațiu opțional.](shot:mate-faces)
 
@@ -227,6 +233,8 @@ Fiecare locaș este o gaură obișnuită grupată cu piesa lui, ca gaura inserț
 ## Împingerea unei fețe în afară sau înăuntru
 
 Pentru un perete mai gros, un suport ridicat pe o față sau un buzunar tăiat în ea, unealta {{ui:faceTool.title}} lucrează pe o singură față plană sau pe mai multe ale aceluiași corp deodată. Funcționează și pe un STL importat, unde nu există nicio schiță de modificat. Selectează exact un corp și fă clic pe {{ui:faceTool.title}} în grupul {{ui:editor.section.mirrorPattern}} din panglică, lângă modelul de găuri. Poți face și clic dreapta pe corp sau o poți găsi cu [[Ctrl]]+[[K]].
+
+![{{ui:faceTool.title}}](shot:tool-face-tool)
 
 ![Fereastra instrumentului Fațetă după alegerea unei fețe a unei cutii: direcție în afară sau înăuntru, retragere, rază de colț, adâncime și butonul Creează.](shot:face-tool)
 

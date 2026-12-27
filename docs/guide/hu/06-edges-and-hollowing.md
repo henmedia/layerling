@@ -315,6 +315,8 @@ Amíg a panel nyitva van, a test átlátszó, benne a csatornával és mindkét 
 
 A test minden lapja ugyanannyival tolható el kifelé vagy befelé. Erre van szüksége egy illesztésnek, fedélnek vagy pattintós kötésnek: 0,1-0,3 mm rés körben, miközben a részletek a helyükön maradnak, amit a méretezés nem ad.
 
+![{{ui:editor.tool.offset}}](shot:tool-offset)
+
 1. Jelölj ki egy testet, és kattints az {{ui:editor.tool.offset}} gombra, vagy kattints a testre jobb gombbal, és ott válaszd.
 2. Válaszd a {{ui:offset.grow}} vagy a {{ui:offset.shrink}} lehetőséget, és állítsd be a {{ui:offset.distance}} értékét.
 3. A {{ui:offset.edges}} a külső sarkokat dönti el: a lekerekített kerekre hagyja az eltolt felületet, az éles tovább viszi a lapokat, míg találkoznak.

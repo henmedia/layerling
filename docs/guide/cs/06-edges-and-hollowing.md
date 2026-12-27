@@ -315,6 +315,8 @@ Dokud je panel otevřený, těleso je průhledné, s kanálem uvnitř a značkou
 
 Každou plochu tělesa lze posunout o stejnou vzdálenost ven nebo dovnitř. To potřebuje lícovaný spoj, víko nebo zacvakávací spoj: mezera 0,1 až 0,3 mm dokola, zatímco prvky zůstanou na místě, což změna měřítka nedá.
 
+![{{ui:editor.tool.offset}}](shot:tool-offset)
+
 1. Vyberte jedno těleso a klikněte na {{ui:editor.tool.offset}}, nebo na těleso klikněte pravým tlačítkem a vyberte to tam.
 2. Zvolte {{ui:offset.grow}} nebo {{ui:offset.shrink}} a nastavte {{ui:offset.distance}}.
 3. {{ui:offset.edges}} rozhodují o vnějších rozích: zaoblené drží odsazený povrch kulatý, ostré nechá plochy pokračovat, dokud se nepotkají.

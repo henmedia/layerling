@@ -89,6 +89,9 @@ describe("workplane settings helpers", () => {
     expect(normalizeWorkspaceSettings({}).showHoverHints).toBe(true);
     expect(normalizeWorkspaceSettings({ showHoverHints: false }).showHoverHints).toBe(false);
     expect(normalizeWorkspaceSettings({ showHoverHints: "no" }).showHoverHints).toBe(true);
+    expect(DEFAULT_WORKPLANE_WORKSPACE.showToolCards).toBe(true);
+    expect(normalizeWorkspaceSettings({}).showToolCards).toBe(true);
+    expect(normalizeWorkspaceSettings({ showToolCards: false }).showToolCards).toBe(false);
     // The message after each step can be switched off (Discussion #1708); older settings keep it.
     expect(DEFAULT_WORKPLANE_WORKSPACE.showStepNotices).toBe(true);
     expect(normalizeWorkspaceSettings({}).showStepNotices).toBe(true);

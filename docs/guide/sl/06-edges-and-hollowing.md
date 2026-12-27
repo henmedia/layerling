@@ -315,6 +315,8 @@ Dokler je plošča odprta, vidiš skozi telo, s kanalom v njem in oznako na vsak
 
 Vsako ploskev telesa lahko premakneš za isto razdaljo navzven ali navznoter. To potrebuje nasedanje, pokrov ali zaskočni spoj: reža 0,1 do 0,3 mm naokrog, medtem ko značilnosti ostanejo na mestu, česar spreminjanje merila ne zmore.
 
+![{{ui:editor.tool.offset}}](shot:tool-offset)
+
 1. Izberi eno telo in klikni {{ui:editor.tool.offset}} ali z desno tipko klikni telo in ga izberi tam.
 2. Izberi {{ui:offset.grow}} ali {{ui:offset.shrink}} in nastavi {{ui:offset.distance}}.
 3. {{ui:offset.edges}} določajo zunanje vogale: zaobljeno obdrži odmaknjeno površino okroglo, ostro pusti ploskvam, da tečejo naprej, dokler se ne srečajo.

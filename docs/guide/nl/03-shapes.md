@@ -228,6 +228,8 @@ Het resultaat is een mesh, net als een geïmporteerd model. De eigen instellinge
 
 Groeven, kartel, honingraat of noppen op een lichaam, voor meer grip of voor het oog: klap in de instellingen van de vorm {{ui:inspector.surfaceTexture}} open. Hetzelfde kan bovenin in de groep {{ui:editor.section.surface}}: de knop {{ui:inspector.surfaceTexture}} klapt de kaart voor het gekozen lichaam open en weer dicht en licht op zolang ze open is. Anders dan de andere kaarten onthoudt layerling deze niet: kies je een ander lichaam of geen, dan klapt ze weer dicht.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Twee cilinders met een oppervlaktestructuur: honingraat en kartel.](shot:surface-texture)
 
 Kopieën in lagen boven elkaar langs Z, zoals een rooster of een stapel ringen, zijn geen oppervlaktestructuur: het {{ui:editor.tool.array}} maakt ze met {{ui:array.layers}}.
@@ -292,6 +294,8 @@ Voor een print in twee kleuren zet je {{ui:inspector.surfacePatternPart}} aan, b
 ## In meerdere kleuren beschilderen
 
 Voor een print in meerdere kleuren kleurt {{ui:paint.title}} delen van een lichaam rechtstreeks in het ontwerp: een vlak, een ronde wand, de binnenkant van een gat, een ronde vlek of een gebied dat je omcirkelt. Het werkt zoals de schildergereedschappen van de slicers, maar de verf wordt met het ontwerp opgeslagen. Selecteer één lichaam en klik in de groep {{ui:editor.section.surface}} op {{ui:paint.title}}, naast {{ui:inspector.surfaceTexture}}. Het venster biedt de kleuren van je ontwerp aan, en {{ui:paint.customColor}} mengt een kleur van jezelf. Daaronder staan bij {{ui:paint.basicColors}} de kleuren van de kleurenkaart van vormen. Schilder dan in de weergave, met een van zes gereedschappen:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: een klik vult het vlak tot aan de scherpe randen, zoals de verfemmer van een tekenprogramma: de bovenkant van een balk, de wand van een cilinder, de bodem van een kamer of de binnenkant van een gat, elk met één klik. {{ui:paint.angle}} zegt hoe scherp een rand moet zijn om het vullen te stoppen; bij 90° loopt het over de randen van een balk.
 - {{ui:paint.mode.circle}}: een klik legt een ronde vlek met de ingestelde {{ui:paint.diameter}} op het oppervlak, gecentreerd waar je klikt, ook op een gebogen oppervlak. Hij stopt bij de scherpe randen van het lichaam en komt nooit door op de achterkant van een wand.

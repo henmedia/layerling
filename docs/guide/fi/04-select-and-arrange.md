@@ -68,6 +68,8 @@ Kun [[Alt]] on jo pohjassa vetämisen alkaessa, vedät kopion kuten Tinkercadiss
 
 Kaksi tai useampia valittuja muotoja tasataan työkalulla {{ui:editor.tool.align}} ([[L]], tai napsauta valintaa hiiren oikealla painikkeella ja valitse se): valinnan ympärille ilmestyy pisteitä vasemmalle, keskelle ja oikealle, eteen, keskelle ja taakse sekä ylös, keskelle ja alas. Pisteen napsautus siirtää kaikki muodot kyseiseen kohtaan. Jos napsautat ensin yhtä valituista muodoista, se pysyy paikallaan ja muut tasataan sen mukaan. Valinnassa oleva lukittu muoto toimii tällaisena kiinteänä muotona itsestään. Vasen, oikea, etu, taka, ylä ja ala määräytyvät muodon ympärillä olevan laatikon mukaan; kolmion, viisikulmion tai tähden keskipiste on kuitenkin sen oma keskus, joten sellaiseen keskitetty reikä asettuu muodon keskelle eikä sen rajalaatikon keskelle.
 
+![{{ui:editor.tool.align}}](shot:tool-align)
+
 Kulmaan, vaikkapa 45°, käännetyn muodon tasaaminen tapahtuu sen ympärillä olevan laatikon eikä sen omien reunojen mukaan. Jos haluat tasata reunojen mukaan, aseta työtaso ensin kyseisen muodon pinnalle ({{ui:camera.placeWorkplane}}, napsauta sitten pintaa): pisteet asettuvat tällöin tuon tason akseleille, ja muotoja mitataan ja siirretään niitä pitkin, kuten Tinkercadissä. Palauta työtaso tasataksesi taas tulostusalustan suuntaisesti.
 
 ![Tasaa-työkalu näyttää mahdolliset kohteet pisteinä valinnan ympärillä.](shot:align)
@@ -117,7 +119,11 @@ Kun **yksi kappale** on valittuna, kiertopiste kuuluu kyseiselle kappaleelle: va
 
 Pitäisikö osan maata parhaalla puolellaan tulostusta varten? Valitse se, napsauta työkalua {{ui:editor.tool.layFlat}} ja sitten pintaa, jonka tulee tulla alas. Kun liikutat osoitinta osan päällä, alla oleva pinta syttyy korostettuna, joten näet minkä pinnan olet valitsemassa; käännä näkymää tarkistaaksesi muut sivut. Osa kääntyy niin, että kyseinen pinta lepää työtasolla.
 
+![{{ui:editor.tool.layFlat}}](shot:tool-lay-flat)
+
 Tulisiko kahden osan kohdata pinta pintaa vasten tai asettua tasan rinnakkain? Valitse siirrettävä osa, napsauta työkalua {{ui:editor.tool.mateFaces}}, sitten kyseisen osan pintaa ja sen jälkeen toisen osan pintaa. Työkaluikkunassa valinta {{ui:mate.mode.against}} asettaa pinnat vastakkain (selät vastakkain, koskettaen), {{ui:mate.mode.flush}} asettaa ne samaan tasoon vierekkäin; asetus {{ui:mate.gap}} jättää niiden väliin tilaa, esimerkiksi välystä varten. Painike {{ui:mate.apply}} siirtää osaa: se kiertää lyhintä reittiä, kunnes pinnat ovat yhdensuuntaiset – ei lainkaan, jos ne jo ovat – ja liukuu sitten vain kohti toista pintaa säilyttäen sivuttaissijaintinsa. Jos sen täytyy kääntyä kokonaan ympäri ({{ui:mate.mode.against}}, kun molemmat pinnat osoittavat samaan suuntaan, kuten reikä, joka asetetaan navan alapinnalle), se kääntyy pintansa keskikohdan ympäri eikä napsauttamasi pisteen ympäri, joten se ei hyppää sivuun. Toinen osa pysyy paikallaan, ja yksi Kumoa-askel peruu kaiken. Kunnes painat painiketta {{ui:mate.apply}}, valitut pinnat pysyvät merkittyinä: siirtyvän osan pinta oranssina ja toinen vihreänä. Ota käyttöön kytkin {{ui:mate.center}}, niin osa liukuu myös sivusuunnassa, kunnes molempien pintojen keskipisteet ovat päällekkäin ja pinnat kohtaavat keskitettyinä; osat säilyttävät keskinäisen kiertonsa toisiinsa nähden. Keskipiste lasketaan pintaa kiertävästä ääriviivasta, joten pinnassa olevat reiät eivät siirrä sitä.
+
+![{{ui:editor.tool.mateFaces}}](shot:tool-mate-faces)
 
 ![Kohdista pinnat -työkaluikkuna: siirrettävä osa on valittu, seuraavaksi valitaan toisen osan pinta, sitten vastakkain tai tasan ja valinnainen väli.](shot:mate-faces)
 
@@ -227,6 +233,8 @@ Jokainen tasku on tavallinen reikä ryhmiteltynä osansa kanssa, kuten kierrehol
 ## Pinnan työntäminen ulos tai sisään
 
 Paksumpaa seinämää, pinnalle nousevaa koroketta tai siihen leikattavaa taskua varten työkalu {{ui:faceTool.title}} toimii yhdelle tasaiselle pinnalle tai useammalle saman kappaleen pinnalle kerralla. Se toimii myös tuodussa STL-kappaleessa, jossa ei ole muokattavaa luonnosta. Valitse tasan yksi kappale ja napsauta työkalua {{ui:faceTool.title}} valintanauhan ryhmässä {{ui:editor.section.mirrorPattern}} reikäkuvion vieressä. Voit myös napsauttaa kappaletta hiiren oikealla painikkeella tai etsiä sen yhdistelmällä [[Ctrl]]+[[K]].
+
+![{{ui:faceTool.title}}](shot:tool-face-tool)
 
 ![Pintatyökalun ikkuna, kun laatikon yksi pinta on valittu: suunta ulos tai sisään, sisennys, kulmasäde, syvyys ja Luo-painike.](shot:face-tool)
 

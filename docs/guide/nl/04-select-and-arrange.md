@@ -68,6 +68,8 @@ Heb je [[Alt]] al ingedrukt als het slepen begint, dan sleep je een kopie, zoals
 
 Twee of meer geselecteerde vormen zet je op één lijn met {{ui:editor.tool.align}} ([[L]], of klik met rechts op de selectie en kies het): rond de selectie verschijnen punten voor links, midden en rechts, voor, midden en achter, en boven, midden en onder. Een klik op een punt verplaatst alle vormen daarheen. Klik je eerst op een van de geselecteerde vormen, dan blijft die op zijn plek en lijnen de andere ermee uit. Een vergrendelde vorm in de selectie is vanzelf die vaste vorm. Links, rechts, voor, achter, boven en onder gaan uit van de kaders om een vorm; het midden van een driehoek, vijfhoek of ster is het eigen midden ervan, dus een gat dat daarop is gecentreerd, zit in het midden van de vorm en niet van zijn kader.
 
+![{{ui:editor.tool.align}}](shot:tool-align)
+
 Een vorm die schuin staat, zeg 45° gedraaid, wordt uitgelijnd op het kader eromheen, niet op zijn eigen randen. Om op de randen uit te lijnen, zet je eerst een werkvlak op een vlak van die vorm ({{ui:camera.placeWorkplane}}, dan op het vlak klikken): de punten staan dan op de assen van dat vlak, en de vormen worden langs die assen gemeten en verplaatst, zoals in Tinkercad. Zet het werkvlak terug om weer langs de plaat uit te lijnen.
 
 ![Uitlijnen toont de mogelijke doelen als stippen rond de selectie.](shot:align)
@@ -117,7 +119,11 @@ Met **één lichaam** geselecteerd hoort het draaipunt bij dat lichaam: selectee
 
 Moet een onderdeel op zijn beste kant liggen om te printen? Selecteer het, klik op {{ui:editor.tool.layFlat}} en dan op het vlak dat naar beneden moet. Terwijl je de aanwijzer over het onderdeel beweegt, licht het vlak eronder op, zodat je ziet welk vlak je gaat kiezen; draai de weergave om de andere kanten te bekijken. Het onderdeel draait zo dat dit vlak op het werkvlak rust.
 
+![{{ui:editor.tool.layFlat}}](shot:tool-lay-flat)
+
 Moeten twee onderdelen vlak tegen vlak komen, of strak gelijk liggen? Selecteer het onderdeel dat moet bewegen, klik op {{ui:editor.tool.mateFaces}}, klik dan op een vlak ervan en daarna op het vlak van het andere onderdeel. In het venster zet {{ui:mate.mode.against}} de vlakken tegen elkaar (rug aan rug, rakend), {{ui:mate.mode.flush}} legt ze in één vlak naast elkaar; {{ui:mate.gap}} laat ruimte ertussen, bijvoorbeeld voor speling. {{ui:mate.apply}} verplaatst het onderdeel: het draait de kortste weg tot de vlakken evenwijdig zijn - helemaal niet als ze dat al zijn - en schuift dan alleen in de richting van het andere vlak, zodat het zijdelings op zijn plek blijft. Moet het helemaal omkeren (bij {{ui:mate.mode.against}}, wanneer beide vlakken dezelfde kant op wijzen, zoals een gat dat op de onderkant van een naaf moet landen), dan draait het om het midden van zijn vlak, niet om het aangeklikte punt, zodat het niet zijwaarts wegspringt. Het andere onderdeel blijft waar het is, en één keer Ongedaan maken draait alles terug. Tot je op {{ui:mate.apply}} drukt, blijven de gekozen vlakken gemarkeerd: dat van het onderdeel dat beweegt oranje, het andere groen. Zet je {{ui:mate.center}} aan, dan schuift het onderdeel ook opzij tot de middens van de twee vlakken boven elkaar liggen, zodat de vlakken gecentreerd samenkomen; hoe de onderdelen ten opzichte van elkaar gedraaid zijn, blijft zo. Het midden is dat van de omtrek van het vlak, gaten erin verschuiven het niet.
+
+![{{ui:editor.tool.mateFaces}}](shot:tool-mate-faces)
 
 ![Het venster Vlakken uitlijnen: het onderdeel dat beweegt is gekozen, een vlak van het andere onderdeel komt daarna, dan vlak tegen vlak of gelijk, en een optionele tussenruimte.](shot:mate-faces)
 
@@ -227,6 +233,8 @@ Elke kamer is een gewoon gat, gegroepeerd met zijn deel; {{ui:editor.tool.ungrou
 ## Een vlak naar buiten of naar binnen trekken
 
 Voor een dikkere wand, een verhoogd plateau op een vlak of een kamer erin werkt het gereedschap {{ui:faceTool.title}} op één plat vlak, of op meerdere vlakken van één lichaam tegelijk. Het werkt ook op een geïmporteerde STL, waar geen schets is om te veranderen. Selecteer precies één lichaam en klik op {{ui:faceTool.title}} in de groep {{ui:editor.section.mirrorPattern}} van het lint, naast het gatenpatroon. Je kunt ook met rechts op het lichaam klikken, of het vinden met [[Ctrl]]+[[K]].
+
+![{{ui:faceTool.title}}](shot:tool-face-tool)
 
 ![Het venster van het gereedschap Vlak nadat één vlak van een balk is gekozen: richting naar buiten of naar binnen, inspringing, hoekstraal, diepte en de knop Maken.](shot:face-tool)
 

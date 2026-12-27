@@ -70,6 +70,8 @@ Med [[Alt]] allerede holdt når trækket begynder, trækker du en kopi, som i Ti
 
 To eller flere valgte former justeres med {{ui:editor.tool.align}} ([[L]], eller højreklik på markeringen og vælg den): punkter dukker op omkring markeringen for venstre, centrum og højre, for, centrum og bag, og top, centrum og bund. Et klik på et punkt flytter alle former derhen. Klikker du først på en af de valgte former, bliver den hvor den er, og de andre justeres med den. En låst form i markeringen er den faste form for sig selv. Venstre, højre, for, bag, top og bund går efter kassen omkring en form; midten af en trekant, en pentagon eller en stjerne er dens egen midte, så et hul centreret på en sidder i midten af formen og ikke af dens kasse.
 
+![{{ui:editor.tool.align}}](shot:tool-align)
+
 En form vendt i en vinkel, for eksempel med 45°, har sin kasse omkring sig at justere med, ikke dens egne kanter. For at justere med kanterne, sæt et arbejdsplan på en flade af den form først ({{ui:camera.placeWorkplane}}, klik så fladen): punkterne står så på det plans akser, og formerne måles og flyttes langs dem, som i Tinkercad. Nulstil arbejdsplanet for at justere langs pladen igen.
 
 ![Juster viser de mulige mål som prikker omkring markeringen.](shot:align)
@@ -119,7 +121,11 @@ Med **én legeme** valgt hører rotationspunktet til det legeme: vælg andre del
 
 Skal en del ligge på sin bedste side til printning? Vælg den, klik på {{ui:editor.tool.layFlat}} og klik så den flade der skal vende ned. Mens du flytter markøren over delen, lyser fladen under den op, så du ser hvilken du er ved at vælge; drej visningen for at tjekke de andre sider. Delen vender så den flade hviler på arbejdsplanet.
 
+![{{ui:editor.tool.layFlat}}](shot:tool-lay-flat)
+
 To dele skal mødes flade mod flade, eller flugte? Vælg den del der skal flyttes, klik på {{ui:editor.tool.mateFaces}}, klik så dens flade og derefter den anden dels flade. I vinduet lægger {{ui:mate.mode.against}} fladerne mod hinanden (ryg mod ryg, rørende), {{ui:mate.mode.flush}} lægger dem i ét plan side om side; {{ui:mate.gap}} efterlader plads mellem dem, for eksempel for frirum. {{ui:mate.apply}} flytter delen: den drejer den korteste vej indtil fladerne er parallelle - slet ikke hvis de allerede er det - og glider så kun mod den anden flade, så den beholder sin plads sideværts. Skal den vendes helt om (ved {{ui:mate.mode.against}}, når begge flader peger samme vej, som et hul der skal sættes på undersiden af et nav), drejer den om midten af sin flade, ikke om det punkt du klikkede på, så den springer ikke til siden. Den anden del bliver hvor den er, og én Fortryd tager det hele tilbage. Indtil du trykker på {{ui:mate.apply}}, forbliver de valgte flader markeret: fladen på den del, der flyttes, i orange, den anden i grøn. Slår du {{ui:mate.center}} til, glider delen også sidelæns, til midten af de to flader ligger over hinanden, så fladerne mødes centreret; delenes drejning i forhold til hinanden bevares. Midten er midten af fladens omrids, så huller i den flytter den ikke.
+
+![{{ui:editor.tool.mateFaces}}](shot:tool-mate-faces)
 
 ![Juster flader-vinduet: den del der flyttes vælges, en flade på den anden del kommer næst, så flade mod flade eller flugtende, og en valgfri afstand.](shot:mate-faces)
 
@@ -230,6 +236,8 @@ Hver lomme er et almindeligt hul grupperet med sin del; {{ui:editor.tool.ungroup
 ## Skub en flade ud eller ind
 
 Til en tykkere væg, et hævet stykke på en flade eller en lomme skåret ind i den arbejder {{ui:faceTool.title}} på én flad flade, eller på flere på samme form på én gang. Det virker også på en importeret STL, hvor der ingen skitse er at ændre. Vælg præcis én form og klik på {{ui:faceTool.title}} i {{ui:editor.section.mirrorPattern}}-gruppen i båndet, ved siden af hulmønsteret. Du kan også højreklikke på formen, eller finde den med [[Ctrl]]+[[K]].
+
+![{{ui:faceTool.title}}](shot:tool-face-tool)
 
 ![Vinduet Fladeværktøj efter valg af en flade på en kasse: retning ud eller ind, indrykning, hjørneradius, dybde og knappen Opret.](shot:face-tool)
 

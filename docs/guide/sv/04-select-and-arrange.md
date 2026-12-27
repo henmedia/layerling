@@ -68,6 +68,8 @@ Håller du [[Alt]] nere redan när dragningen börjar drar du fram en kopia, som
 
 Två eller flera markerade former riktas in med {{ui:editor.tool.align}} ([[L]], eller högerklicka på markeringen och välj där): punkter tänds runt markeringen för vänster, mitten och höger, fram, mitten och bak, samt botten, mitten och topp. Ett klick på en punkt flyttar alla former dit. Klickar du först på en av de markerade formerna stannar den still och de andra rättar sig efter den. En låst form i markeringen blir automatiskt den fasta formen. Vänster, höger, fram, bak, topp och botten går efter rambuxen runt formen; mitten på en triangel, femhörning eller stjärna är däremot dess egen tyngdmitt, så ett hål som centreras på den hamnar mitt i formen och inte i lådan runtom.
 
+![{{ui:editor.tool.align}}](shot:tool-align)
+
 En form som vridits snett, exempelvis 45°, har sin rätvinkliga ram runt sig vid inriktning i stället för sina egna sneda kanter. För att rikta in längs kanterna lägger du först arbetsytan på en yta på den formen ({{ui:camera.placeWorkplane}}, klicka på ytan): då ställer sig punkterna längs den ytans axlar och formerna mäts och flyttas längs dem, som i Tinkercad. Återställ arbetsytan för att rikta in längs plattan igen.
 
 ![Rikta in visar möjliga mål som punkter runt markeringen.](shot:align)
@@ -117,7 +119,11 @@ När **en enda kropp** är markerad tillhör rotationspunkten just den kroppen: 
 
 Ska en del vila på sin bästa sida för 3D-utskrift? Markera den, klicka på {{ui:editor.tool.layFlat}} och sedan på ytan som ska ligga nedåt. Medan du för muspekaren över delen tänds ytan under pekaren så att du ser vilken du väljer; vrid vyn för att komma åt andra sidor. Delen vrider sig så att den ytan ligger plant mot arbetsytan.
 
+![{{ui:editor.tool.layFlat}}](shot:tool-lay-flat)
+
 Ska två delar mötas yta mot yta eller ligga i samma plan? Markera den del som ska flyttas, klicka på {{ui:editor.tool.mateFaces}}, klicka först på dess yta och sedan på den andra delens yta. I verktygsfönstret ställer {{ui:mate.mode.against}} ytorna emot varandra (rygg mot rygg, dikt an), medan {{ui:mate.mode.flush}} lägger dem i samma plan bredvid varandra; {{ui:mate.gap}} lämnar ett mellanrum emellan, till exempel för spelrum. {{ui:mate.apply}} flyttar delen: den vrider sig kortaste vägen tills ytorna är parallella – inte alls om de redan är det – och glider sedan rakt mot den andra ytan så att sidoläget består. Måste den vändas helt (med {{ui:mate.mode.against}}, när båda ytorna pekar åt samma håll, som ett hål som ska sättas på undersidan av ett nav), vrids den kring mitten av sin yta, inte kring punkten du klickade på, så den hoppar inte åt sidan. Den andra delen ligger still, och ett enda Ångra tar tillbaka allt. Tills du trycker på {{ui:mate.apply}} förblir de valda ytorna markerade: ytan på delen som flyttas i orange, den andra i grönt. Slår du på {{ui:mate.center}} glider delen även i sidled tills mitten på de två ytorna ligger över varandra, så att ytorna möts centrerat; hur delarna är vridna mot varandra behålls. Mitten är mitten av ytans kontur, så hål i den flyttar den inte.
+
+![{{ui:editor.tool.mateFaces}}](shot:tool-mate-faces)
 
 ![Verktygsfönstret Rikta in ytor: delen som ska flyttas är vald, sedan väljs en yta på den andra delen, därefter yta mot yta eller i jämnhöjd samt eventuellt mellanrum.](shot:mate-faces)
 
@@ -227,6 +233,8 @@ Varje ficka är ett vanligt hål grupperat med sin del; {{ui:editor.tool.ungroup
 ## Dra ut eller trycka in en yta
 
 För att göra en vägg tjockare, höja en klack på en yta eller fälla in en ficka i den arbetar {{ui:faceTool.title}} på en plan yta, eller på flera ytor på samma kropp samtidigt. Det fungerar även på importerade STL-filer där det inte finns någon skiss att redigera. Markera exakt en kropp och klicka på {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}} i verktygsfältet bredvid hålmönstret. Du kan också högerklicka på kroppen eller söka med [[Ctrl]]+[[K]].
+
+![{{ui:faceTool.title}}](shot:tool-face-tool)
 
 ![Fönstret Ytverktyg efter att en yta på en låda valts: riktning ut eller in, indrag, hörnradie, djup och knappen Skapa.](shot:face-tool)
 

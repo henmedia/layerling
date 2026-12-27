@@ -68,6 +68,8 @@ Jeśli [[Alt]] jest wciśnięty już na początku przeciągania, przeciągasz ko
 
 Dwa lub więcej zaznaczonych kształtów ustawiasz w linii przyciskiem {{ui:editor.tool.align}} ([[L]] albo prawy klik na zaznaczeniu i wybór tej opcji): wokół zaznaczenia pojawiają się punkty dla lewej strony, środka i prawej strony, przodu, środka i tyłu oraz góry, środka i dołu. Kliknięcie punktu przesuwa tam wszystkie kształty. Jeśli najpierw klikniesz jeden z zaznaczonych kształtów, zostanie on na miejscu, a pozostałe wyrównają się do niego. Zablokowany kształt w zaznaczeniu sam staje się takim nieruchomym kształtem. Lewa, prawa, przód, tył, góra i dół liczą się według prostopadłościanu otaczającego kształt. Środek trójkąta, pięciokąta albo gwiazdy to ich własny środek, więc wyśrodkowany na nim otwór siedzi na środku kształtu, a nie jego prostopadłościanu otaczającego.
 
+![{{ui:editor.tool.align}}](shot:tool-align)
+
 Kształt obrócony pod kątem, na przykład o 45°, wyrównuje się według otaczającego go prostopadłościanu, a nie według własnych krawędzi. Aby wyrównać według krawędzi, najpierw połóż płaszczyznę roboczą na ścianie tego kształtu ({{ui:camera.placeWorkplane}}, potem kliknij ścianę): punkty staną wtedy na osiach tej płaszczyzny, a kształty będą mierzone i przesuwane wzdłuż nich, jak w Tinkercadzie. Przywróć płaszczyznę roboczą, aby znów wyrównywać wzdłuż płyty.
 
 ![Wyrównaj pokazuje możliwe cele jako kropki wokół zaznaczenia.](shot:align)
@@ -117,7 +119,11 @@ Gdy zaznaczona jest **jedna bryła**, punkt obrotu należy do tej bryły: zaznac
 
 Część ma leżeć do druku na swojej najlepszej stronie? Zaznacz ją, kliknij {{ui:editor.tool.layFlat}}, a potem ścianę, która ma trafić na dół. Gdy przesuwasz wskaźnik nad częścią, ściana pod nim się podświetla, więc widzisz, którą zaraz wybierzesz. Obróć widok, żeby sprawdzić pozostałe strony. Część obraca się tak, że ta ściana opiera się na płaszczyźnie roboczej.
 
+![{{ui:editor.tool.layFlat}}](shot:tool-lay-flat)
+
 Dwie części mają się zetknąć ścianami albo stanąć na równo? Zaznacz część, która ma się przesunąć, kliknij {{ui:editor.tool.mateFaces}}, potem kliknij jej ścianę, a następnie ścianę drugiej części. W oknie {{ui:mate.mode.against}} przykłada ściany do siebie (plecami, stykając się), a {{ui:mate.mode.flush}} kładzie je w jednej płaszczyźnie obok siebie. {{ui:mate.gap}} zostawia między nimi miejsce, na przykład na luz. {{ui:mate.apply}} przesuwa część: obraca ją najkrótszą drogą, aż ściany będą równoległe (wcale, jeśli już są), a potem przesuwa ją tylko w stronę drugiej ściany, więc w bok zostaje na miejscu. Jeśli musi się całkiem odwrócić (przy {{ui:mate.mode.against}}, gdy obie ściany są skierowane w tę samą stronę, jak otwór, który ma trafić na spód piasty), obraca się wokół środka swojej ściany, a nie klikniętego punktu, więc nie odskakuje w bok. Druga część zostaje tam, gdzie była, a jedno Cofnij cofa wszystko. Dopóki nie naciśniesz {{ui:mate.apply}}, wybrane ściany pozostają zaznaczone: ściana części, która się przesuwa, na pomarańczowo, druga na zielono. Po włączeniu opcji {{ui:mate.center}} część przesuwa się także w bok, aż środki obu ścian znajdą się nad sobą, więc ściany spotykają się wyśrodkowane; wzajemny obrót części zostaje bez zmian. Środkiem jest środek obrysu ściany, więc otwory w niej go nie przesuwają.
+
+![{{ui:editor.tool.mateFaces}}](shot:tool-mate-faces)
 
 ![Okno Wyrównaj ściany: część, która się przesuwa, jest wybrana, następna jest ściana drugiej części, potem ściana do ściany albo na równo i opcjonalna szczelina.](shot:mate-faces)
 
@@ -227,6 +233,8 @@ Każde gniazdo to zwykły otwór zgrupowany ze swoją częścią, tak jak otwór
 ## Wypychanie ściany na zewnątrz lub do środka
 
 Do grubszej ścianki, wypukłej podkładki na ścianie albo wyciętej w niej kieszeni służy narzędzie {{ui:faceTool.title}}, które działa na jednej płaskiej ścianie albo na kilku ścianach jednej bryły naraz. Działa też na zaimportowanym STL, gdzie nie ma szkicu do zmiany. Zaznacz dokładnie jedną bryłę i kliknij {{ui:faceTool.title}} w grupie {{ui:editor.section.mirrorPattern}} paska narzędzi, obok wzoru otworów. Możesz też kliknąć bryłę prawym przyciskiem albo znaleźć narzędzie przez [[Ctrl]]+[[K]].
+
+![{{ui:faceTool.title}}](shot:tool-face-tool)
 
 ![Okno narzędzia Ściana po wybraniu jednej ściany prostopadłościanu: kierunek na zewnątrz lub do wewnątrz, odsunięcie, promień narożników, głębokość i przycisk Utwórz.](shot:face-tool)
 

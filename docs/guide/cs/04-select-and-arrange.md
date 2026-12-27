@@ -68,6 +68,8 @@ Přidržíte-li [[Alt]] už před zahájením tažení, přesouváte kopii jako 
 
 Vyberte nejméně dva tvary a zapněte {{ui:editor.tool.align}} ([[L]] nebo příkaz v místní nabídce). Kolem výběru se objeví body pro levý okraj, střed, pravý okraj, předek, střed, zadek a horní, střední či spodní výšku. Kliknutí přesune tvary na zvolenou úroveň. Pokud nejprve kliknete na jedno vybrané těleso, zůstane pevné a ostatní se zarovnají podle něj. Zamčené těleso se stane pevným základem automaticky. Krajní zarovnání používá ohraničující kvádr, ale střed trojúhelníku, pětiúhelníku nebo hvězdy je vlastním středem tvaru. Otvor tak bude uprostřed tvaru, nikoli jeho obálky.
 
+![{{ui:editor.tool.align}}](shot:tool-align)
+
 U šikmo natočeného tvaru, například o 45°, se jinak zarovnává podle obálky, nikoli jeho vlastních hran. Chcete-li použít jeho osy, položte nejprve na jeho plochu pracovní rovinu přes {{ui:camera.placeWorkplane}}. Zarovnávací body pak používají osy této roviny jako v Tinkercadu. Pro návrat k osám podložky pracovní rovinu obnovte.
 
 ![Zarovnání zobrazuje cílové polohy jako body kolem výběru.](shot:align)
@@ -117,7 +119,11 @@ Při výběru **jednoho tělesa** patří střed otáčení jemu. Zachová se po
 
 Vyberte díl, zapněte {{ui:editor.tool.layFlat}} a klikněte na plochu, která má směřovat dolů. Plocha pod ukazatelem se zvýrazňuje; pro kontrolu ostatních stran otočte pohled. Díl se natočí a položí touto plochou na pracovní rovinu.
 
+![{{ui:editor.tool.layFlat}}](shot:tool-lay-flat)
+
 Pro přiložení dvou dílů vyberte pohyblivý díl, spusťte {{ui:editor.tool.mateFaces}}, klikněte na jeho plochu a pak na plochu druhého. {{ui:mate.mode.against}} přiloží plochy proti sobě, {{ui:mate.mode.flush}} je srovná do jedné roviny. {{ui:mate.gap}} ponechá mezeru, například pro vůli. {{ui:mate.apply}} otočí první díl nejkratší cestou do rovnoběžné orientace a přesune jej pouze kolmo k druhé ploše. Boční poloha se zachová. Pokud jsou plochy rovnoběžné, neotáčí se. Musí-li se díl úplně převrátit (u {{ui:mate.mode.against}}, když obě plochy míří stejným směrem, například otvor, který se má posadit na spodek náboje), otočí se kolem středu své plochy, ne kolem bodu, na který jste klikli, takže neuskočí do strany. Druhý díl zůstane na místě a jediný krok Zpět operaci vrátí. Dokud nestisknete {{ui:mate.apply}}, zůstanou vybrané plochy označené: plocha dílu, který se pohne, oranžově, druhá zeleně. Se zapnutou volbou {{ui:mate.center}} se díl posune i do strany, dokud středy obou ploch neleží nad sebou, plochy se tedy setkají na střed; vzájemné natočení dílů zůstane. Středem je střed obrysu plochy, otvory v ní ho neposunou.
+
+![{{ui:editor.tool.mateFaces}}](shot:tool-mate-faces)
 
 ![Okno zarovnání ploch: volba pohyblivého dílu, plochy druhého, režimu proti sobě nebo do roviny a případné mezery.](shot:mate-faces)
 
@@ -227,6 +233,8 @@ Každá kapsa je obyčejný otvor sloučený se svým dílem; {{ui:editor.tool.u
 ## Vysunutí plochy ven nebo dovnitř
 
 Pro zesílení stěny, vyvýšenou plošku nebo vyříznutou kapsu pracuje nástroj {{ui:faceTool.title}} s jednou rovinnou plochou, nebo s několika plochami jednoho tělesa najednou. Funguje i u importovaného STL, které nemá náčrt ke změně. Vyberte právě jedno těleso a spusťte {{ui:faceTool.title}} v {{ui:editor.section.mirrorPattern}} vedle rastru otvorů, pravým tlačítkem nebo vyhledáváním [[Ctrl]]+[[K]].
+
+![{{ui:faceTool.title}}](shot:tool-face-tool)
 
 ![Okno nástroje Plocha po výběru jedné plochy kvádru: směr ven nebo dovnitř, odsazení, poloměr rohů, hloubka a tlačítko Vytvořit.](shot:face-tool)
 

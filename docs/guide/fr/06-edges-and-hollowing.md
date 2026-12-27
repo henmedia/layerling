@@ -315,6 +315,8 @@ Tant que le panneau est ouvert, le corps est vu en transparence, avec le passage
 
 Chaque face d'un corps peut être déplacée de la même distance, vers l'extérieur ou l'intérieur. C'est ce qu'il faut pour un ajustement, un couvercle ou un assemblage à clip : un jeu de 0,1 à 0,3 mm tout autour, les éléments restant à leur place, ce que la mise à l'échelle ne donne pas.
 
+![{{ui:editor.tool.offset}}](shot:tool-offset)
+
 1. Sélectionnez un corps et cliquez sur {{ui:editor.tool.offset}}, ou faites un clic droit sur le corps et choisissez-le là.
 2. Choisissez {{ui:offset.grow}} ou {{ui:offset.shrink}} et réglez la {{ui:offset.distance}}.
 3. Les {{ui:offset.edges}} décident des coins extérieurs : arrondi garde la surface décalée ronde, vif laisse les faces se prolonger jusqu'à ce qu'elles se rencontrent.

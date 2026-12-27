@@ -228,6 +228,8 @@ The result is a mesh like an imported model. The shape's own settings are gone w
 
 Grooves, knurling, honeycomb or bumps on a body, for a better grip or for looks: open {{ui:inspector.surfaceTexture}} in the shape's settings. The button {{ui:inspector.surfaceTexture}} in the {{ui:editor.section.surface}} group at the top does the same: it opens and closes the card for the selected body and stays lit while the card is open. Unlike the other cards it is not kept: when you choose another body, or none, it closes again.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Two cylinders with a surface texture: honeycomb and knurling.](shot:surface-texture)
 
 Copies stacked in layers along Z, such as a lattice or a stack of rings, are not a surface texture: the {{ui:editor.tool.array}} makes them with {{ui:array.layers}}.
@@ -292,6 +294,8 @@ For a print in two colours, switch on {{ui:inspector.surfacePatternPart}}, with 
 ## Painting in several colours
 
 For a print in several colours, {{ui:paint.title}} colours parts of a body right in the design: a face, a round wall, the inside of a hole, a round patch or an area you draw round. It works like the paint tools of the slicers, but the paint is saved with the design. Select one body and click {{ui:paint.title}} in the {{ui:editor.section.surface}} group, next to {{ui:inspector.surfaceTexture}}. The panel offers the colours of your design, and {{ui:paint.customColor}} mixes one of your own. Under them, {{ui:paint.basicColors}} has the colours of a shape's colour card. Then paint in the view with one of six tools:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: a click fills the face up to its sharp edges, like the bucket of a paint program: the top of a box, the wall of a cylinder, the floor of a pocket or the inside of a hole, each in one click. {{ui:paint.angle}} says how sharp an edge has to be to stop the fill; at 90° it runs over the edges of a box.
 - {{ui:paint.mode.circle}}: a click lays a round patch of the {{ui:paint.diameter}} set onto the surface, centred where you click, on a curved surface too. It stops at the body's sharp edges and never comes through on the back of a wall.

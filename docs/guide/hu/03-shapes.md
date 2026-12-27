@@ -228,6 +228,8 @@ Az eredmény háló, mint egy importált modell. Az alakzat saját beállítása
 
 Hornyok, recézés, méhsejt vagy dudorok egy testen, a jobb fogásért vagy a látvány kedvéért: nyisd meg az alakzat beállításaiban a {{ui:inspector.surfaceTexture}} részt. A fenti {{ui:editor.section.surface}} csoport {{ui:inspector.surfaceTexture}} gombja ugyanezt teszi: megnyitja és bezárja a kijelölt test kártyáját, és világít, amíg a kártya nyitva van. A többi kártyával ellentétben ezt a layerling nem jegyzi meg: ha másik testet választ, vagy egyet sem, újra bezárul.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Két henger felületi textúrával: méhsejt és recézés.](shot:surface-texture)
 
 A Z mentén rétegekbe rakott másolatok, például egy rács vagy gyűrűk halma, nem felületi textúra: a(z) {{ui:editor.tool.array}} készíti őket a(z) {{ui:array.layers}} beállítással.
@@ -292,6 +294,8 @@ Kétszínű nyomtatáshoz kapcsold be a {{ui:inspector.surfacePatternPart}} lehe
 ## Festés több színben
 
 Többszínű nyomtatáshoz a {{ui:paint.title}} közvetlenül a tervben színezi ki egy test részeit: egy lapot, egy kerek falat, egy furat belsejét, egy kerek foltot vagy egy körberajzolt területet. Úgy működik, mint a szeletelők festőeszközei, de a festés a tervvel együtt mentődik. Jelölj ki egy testet, és kattints a {{ui:editor.section.surface}} csoportban a {{ui:paint.title}} gombra, a {{ui:inspector.surfaceTexture}} mellett. A panel felkínálja a terved színeit, a {{ui:paint.customColor}} pedig saját színt kever. Alattuk az {{ui:paint.basicColors}} alatt az alakzatok színkártyájának színei állnak. Utána fess a nézetben a hat eszköz egyikével:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: egy kattintás a lapot az éles széleiig kitölti, mint a rajzprogramok festékesvödre: egy hasáb tetejét, egy henger falát, egy zseb alját vagy egy furat belsejét, mindegyiket egy kattintással. A {{ui:paint.angle}} megadja, milyen élesnek kell lennie egy élnek, hogy megállítsa a kitöltést; 90°-nál átfut a hasáb élein.
 - {{ui:paint.mode.circle}}: egy kattintás a beállított méretű ({{ui:paint.diameter}}) kerek foltot tesz a felületre, ott középre, ahová kattintasz, íves felületen is. Megáll a test éles élein, és soha nem jön át egy fal hátoldalára.

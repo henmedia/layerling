@@ -68,6 +68,8 @@ Hvis du allerede holder inne [[Alt]] når draget begynner, drar du ut en kopi, s
 
 To eller flere valgte former justeres med {{ui:editor.tool.align}} ([[L]], eller høyreklikk på utvalget og velg det): rundt utvalget dukker det opp punkter for venstre, midten og høyre, foran, midten og bak, samt topp, midten og bunn. Et klikk på et punkt flytter alle formene dit. Hvis du først klikker på én av de valgte formene, blir den stående i ro, og de andre justeres etter den. En låst form i utvalget blir automatisk den faste formen. Venstre, høyre, foran, bak, topp og bunn følger boksen rundt formen; midten av en trekant, en femkant eller en stjerne er formens egen midte, slik at et hull som sentreres på den, havner midt i selve formen og ikke midt i boksen rundt den.
 
+![{{ui:editor.tool.align}}](shot:tool-align)
+
 En form som er dreid på skrå, for eksempel 45°, har boksen rundt seg å justere etter, ikke sine egne kanter. For å justere langs kantene setter du først et arbeidsplan på en flate av formen (verktøyet {{ui:camera.placeWorkplane}}, klikk deretter på flaten): punktene legger seg da langs aksene til det planet, og formene måles og flyttes langs dem, som i Tinkercad. Tilbakestill arbeidsplanet for å justere langs platen igjen.
 
 ![Juster viser de mulige målene som prikker rundt utvalget.](shot:align)
@@ -117,7 +119,11 @@ Når **ett legeme** er valgt, tilhører rotasjonspunktet det legemet: velger du 
 
 Skal en del ligge på sin beste side for utskrift? Velg den, klikk på {{ui:editor.tool.layFlat}} og deretter på flaten som skal ned. Mens du beveger pekeren over delen, lyser flaten under den opp, slik at du ser hvilken du er i ferd med å velge; vri visningen for å sjekke de andre sidene. Delen roterer slik at denne flaten hviler på arbeidsplanet.
 
+![{{ui:editor.tool.layFlat}}](shot:tool-lay-flat)
+
 Skal to deler møtes flate mot flate, eller ligge helt på linje? Velg delen som skal flyttes, klikk på {{ui:editor.tool.mateFaces}}, klikk først på dens flate og deretter på flaten til den andre delen. I verktøyvinduet legger {{ui:mate.mode.against}} flatene mot hverandre (rygg mot rygg, i kontakt), mens {{ui:mate.mode.flush}} legger dem i samme plan side om side; {{ui:mate.gap}} gir plass mellom dem, for eksempel til klaring. Knappen {{ui:mate.apply}} flytter delen: den roterer korteste vei til flatene er parallelle – ikke i det hele tatt hvis de allerede er det – og glir deretter bare mot den andre flaten, slik at den beholder plassen sin sideveis. Må den snus helt rundt (med {{ui:mate.mode.against}}, når begge flatene peker samme vei, som et hull som skal settes på undersiden av et nav), dreier den om midten av flaten sin, ikke om punktet du klikket på, så den hopper ikke til siden. Den andre delen blir stående der den er, og ett steg med Angre tar alt tilbake. Helt til du trykker på {{ui:mate.apply}}, forblir de valgte flatene markert: flaten på delen som flyttes i oransje, den andre i grønt. Slår du på {{ui:mate.center}}, glir delen også sideveis til midten av de to flatene ligger over hverandre, slik at flatene møtes sentrert; delene beholder dreiningen i forhold til hverandre. Midten er midten av omrisset rundt flaten, så hull i flaten forskyver den ikke.
+
+![{{ui:editor.tool.mateFaces}}](shot:tool-mate-faces)
 
 ![Verktøyvinduet for Juster flater: flaten på delen som flyttes er valgt, deretter velges en flate på den andre delen, så flate mot flate eller i flukt, og en valgfri avstand.](shot:mate-faces)
 
@@ -227,6 +233,8 @@ Hver lomme er et vanlig hull gruppert med delen sin, slik hullet til gjengeinnsa
 ## Skyve en flate ut eller inn
 
 For en tykkere vegg, en opphøyd pute på en flate eller en lomme skåret inn i den, fungerer verktøyet {{ui:faceTool.title}} på én flat flate, eller på flere flater på ett legeme samtidig. Det fungerer også på en importert STL-fil, der det ikke finnes noen skisse å endre. Velg nøyaktig ett legeme og klikk på {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}} i verktøybåndet, ved siden av hullmønsteret. Du kan også høyreklikke på legemet, eller finne det med [[Ctrl]]+[[K]].
+
+![{{ui:faceTool.title}}](shot:tool-face-tool)
 
 ![Vinduet Flateverktøy etter at en flate på en boks er valgt: retning ut eller inn, innrykk, hjørneradius, dybde og knappen Opprett.](shot:face-tool)
 

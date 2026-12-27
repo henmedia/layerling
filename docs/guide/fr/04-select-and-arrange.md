@@ -68,6 +68,8 @@ Avec [[Alt]] déjà maintenu lorsque le glisser commence, vous faites glisser un
 
 Deux formes sélectionnées ou plus sont alignées avec {{ui:editor.tool.align}} ([[L]], ou cliquez avec le bouton droit sur la sélection et choisissez-le) : des points apparaissent autour de la sélection pour la gauche, le centre et la droite, l'avant, le centre et l'arrière, et le haut, le centre et le bas. Un clic sur un point y déplace toutes les formes. Si vous cliquez d'abord sur l'une des formes sélectionnées, elle reste en place et les autres s'alignent avec elle. Une forme verrouillée dans la sélection est cette forme fixe en elle-même. Gauche, droite, avant, arrière, haut et bas suivent la boîte autour d'une forme ; le centre d'un triangle, d'un pentagone ou d'une étoile est son propre milieu, si bien qu'un trou centré dessus se place au milieu de la forme et non de sa boîte.
 
+![{{ui:editor.tool.align}}](shot:tool-align)
+
 Une forme tournée selon un angle, disons de 45°, a sa boîte autour d'elle pour s'aligner, et non ses propres bords. Pour aligner les bords, définissez d'abord un plan de travail sur une face de cette forme ({{ui:camera.placeWorkplane}}, puis cliquez sur la face) : les points se trouvent ensuite sur les axes de ce plan, et les formes sont mesurées et déplacées le long d'eux, comme dans Tinkercad. Réinitialisez le plan de travail pour l'aligner à nouveau le long de la plaque.
 
 ![Aligner affiche les cibles possibles sous forme de points autour de la sélection.](shot:align)
@@ -117,7 +119,11 @@ Avec **un corps** sélectionné, le pivot appartient à ce corps : sélectionne
 
 Une pièce doit-elle se trouver sur son meilleur côté pour l’impression ? Sélectionnez-le, cliquez sur {{ui:editor.tool.layFlat}} puis sur la face qui doit descendre. Pendant que vous déplacez le pointeur sur la pièce, la face située en dessous s'illumine, vous permettant ainsi de voir laquelle vous êtes sur le point de choisir ; tournez la vue pour vérifier les autres côtés. La pièce tourne pour que cette face repose sur le plan de travail.
 
+![{{ui:editor.tool.layFlat}}](shot:tool-lay-flat)
+
 Deux parties doivent-elles se rencontrer face à face ou s'aligner à égalité ? Sélectionnez la pièce qui doit bouger, cliquez sur {{ui:editor.tool.mateFaces}}, puis cliquez sur sa face et ensuite sur la face de l'autre pièce. Dans la fenêtre d'outil, {{ui:mate.mode.against}} place les faces les unes contre les autres (dos à dos, en contact), {{ui:mate.mode.flush}} les dispose dans un plan côte à côte ; {{ui:mate.gap}} laisse de la place entre eux, par exemple pour le dégagement. {{ui:mate.apply}} déplace la pièce : elle tourne du plus court chemin jusqu'à ce que les faces soient parallèles - pas du tout si elles le sont déjà - puis glisse uniquement vers l'autre face, elle garde donc sa place latéralement. Si elle doit se retourner complètement (avec {{ui:mate.mode.against}}, quand les deux faces regardent du même côté, comme un trou à poser sur le dessous d'un moyeu), elle tourne autour du milieu de sa face et non du point cliqué, donc elle ne saute pas de côté. L'autre partie reste là où elle est et une annulation reprend tout cela. Tant que vous n'appuyez pas sur {{ui:mate.apply}}, les faces choisies restent marquées : celle de la pièce qui bouge en orange, l'autre en vert. Avec {{ui:mate.center}}, la pièce glisse aussi sur le côté jusqu’à ce que les milieux des deux faces se superposent : les faces se rencontrent centrées ; l’orientation des pièces l’une par rapport à l’autre est conservée. Le milieu est celui du contour de la face, les trous ne le déplacent pas.
+
+![{{ui:editor.tool.mateFaces}}](shot:tool-mate-faces)
 
 ![La fenêtre Aligner les faces : la pièce qui bouge est sélectionnée, une face de l'autre pièce vient ensuite, puis face à face ou à fleur, et un espace optionnel.](shot:mate-faces)
 
@@ -227,6 +233,8 @@ Chaque logement est un trou ordinaire groupé avec sa pièce ; {{ui:editor.tool.
 ## Tirer une face vers l'extérieur ou l'intérieur
 
 Pour une paroi plus épaisse, un bossage sur une face ou une poche creusée dedans, l'outil {{ui:faceTool.title}} travaille sur une face plane, ou sur plusieurs faces d'un même corps à la fois. Il fonctionne aussi sur un STL importé, qui n'a pas d'esquisse à modifier. Sélectionnez exactement un corps et cliquez sur {{ui:faceTool.title}} dans le groupe {{ui:editor.section.mirrorPattern}} du ruban, à côté du motif de trous. Vous pouvez également cliquer avec le bouton droit sur le corps ou le trouver avec [[Ctrl]]+[[K]].
+
+![{{ui:faceTool.title}}](shot:tool-face-tool)
 
 ![La fenêtre de l'outil Face une fois une face de boîte choisie : direction vers l'extérieur ou l'intérieur, retrait, rayon d'angle, profondeur et le bouton Créer.](shot:face-tool)
 

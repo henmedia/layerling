@@ -315,6 +315,8 @@ Finché il pannello è aperto il corpo si vede in trasparenza, con il canale all
 
 Ogni faccia di un corpo può essere spostata della stessa distanza, verso l'esterno o l'interno. È ciò che serve a un accoppiamento, a un coperchio o a un incastro a scatto: un gioco di 0,1-0,3 mm tutto intorno mentre i dettagli restano dove sono, cosa che il ridimensionamento non dà.
 
+![{{ui:editor.tool.offset}}](shot:tool-offset)
+
 1. Seleziona un corpo e clicca su {{ui:editor.tool.offset}}, oppure fai clic destro sul corpo e sceglilo lì.
 2. Scegli {{ui:offset.grow}} o {{ui:offset.shrink}} e imposta la {{ui:offset.distance}}.
 3. Gli {{ui:offset.edges}} decidono gli angoli esterni: arrotondato mantiene tonda la superficie, netto lascia proseguire le facce finché non si incontrano.

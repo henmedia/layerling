@@ -228,6 +228,8 @@ El resultado es una malla, como un modelo importado. Con ello desaparecen los aj
 
 Estrías, moleteado, panal o bultos en un cuerpo, para agarrarlo mejor o por estética: abre {{ui:inspector.surfaceTexture}} en los ajustes de la forma. El botón {{ui:inspector.surfaceTexture}} del grupo {{ui:editor.section.surface}}, arriba, hace lo mismo: abre y cierra la tarjeta del cuerpo seleccionado y queda iluminado mientras la tarjeta está abierta. A diferencia de las demás tarjetas, layerling no la recuerda: al elegir otro cuerpo, o ninguno, se vuelve a cerrar.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Dos cilindros con textura de superficie: panal y moleteado.](shot:surface-texture)
 
 Las copias apiladas en capas en Z, como una retícula o una pila de anillos, no son una textura de superficie: las hace el {{ui:editor.tool.array}} con {{ui:array.layers}}.
@@ -292,6 +294,8 @@ Para una impresión en dos colores, activa {{ui:inspector.surfacePatternPart}}, 
 ## Pintar en varios colores
 
 Para imprimir en varios colores, {{ui:paint.title}} colorea partes de un cuerpo directamente en el diseño: una cara, una pared redonda, el interior de un orificio, una mancha redonda o una zona que rodeas. Funciona como las herramientas de pintura de los laminadores, pero la pintura se guarda con el diseño. Selecciona un cuerpo y haz clic en {{ui:paint.title}} en el grupo {{ui:editor.section.surface}}, junto a {{ui:inspector.surfaceTexture}}. El panel ofrece los colores de tu diseño, y {{ui:paint.customColor}} mezcla uno propio. Debajo, en {{ui:paint.basicColors}}, están los colores de la tarjeta de color de las formas. Luego pinta en la vista con una de seis herramientas:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: un clic rellena la cara hasta sus aristas vivas, como el bote de pintura de un programa de dibujo: la parte de arriba de un prisma, la pared de un cilindro, el fondo de un hueco o el interior de un orificio, cada uno con un clic. {{ui:paint.angle}} dice lo viva que tiene que ser una arista para detener el relleno; con 90° pasa por encima de las aristas de un prisma.
 - {{ui:paint.mode.circle}}: un clic pone sobre la superficie una mancha redonda del {{ui:paint.diameter}} elegido, centrada donde haces clic, también sobre una superficie curva. Se detiene en las aristas vivas del cuerpo y nunca atraviesa al dorso de una pared.

@@ -68,6 +68,8 @@ With [[Alt]] already held when the drag begins, you drag a copy, as in Tinkercad
 
 Two or more selected shapes are lined up with {{ui:editor.tool.align}} ([[L]], or right-click the selection and choose it): points appear around the selection for left, centre and right, front, centre and back, and top, centre and bottom. A click on a point moves all shapes there. If you first click one of the selected shapes, it stays in place and the others line up with it. A locked shape in the selection is that fixed shape by itself. Left, right, front, back, top and bottom go by the box round a shape; the centre of a triangle, a pentagon or a star is its own middle, so a hole centred on one sits in the middle of the shape and not of its box.
 
+![{{ui:editor.tool.align}}](shot:tool-align)
+
 A shape turned at an angle, say by 45°, has its box round it to line up with, not its own edges. To line up with the edges, set a workplane on a face of that shape first ({{ui:camera.placeWorkplane}}, then click the face): the points then stand on the axes of that plane, and the shapes are measured and moved along them, as in Tinkercad. Reset the workplane to line up along the plate again.
 
 ![Align shows the possible targets as dots around the selection.](shot:align)
@@ -117,7 +119,11 @@ With **one body** selected, the pivot belongs to that body: select other parts a
 
 Should a part lie on its best side for printing? Select it, click {{ui:editor.tool.layFlat}} and then the face that should go down. While you move the pointer over the part, the face under it lights up, so you see which one you are about to pick; turn the view to check the other sides. The part turns so that this face rests on the workplane.
 
+![{{ui:editor.tool.layFlat}}](shot:tool-lay-flat)
+
 Two parts should meet face to face, or line up flush? Select the part that should move, click {{ui:editor.tool.mateFaces}}, then click its face and after that the face of the other part. In the tool window, {{ui:mate.mode.against}} puts the faces against each other (back to back, touching), {{ui:mate.mode.flush}} lays them in one plane side by side; {{ui:mate.gap}} leaves room between them, for example for clearance. {{ui:mate.apply}} moves the part: it turns the shortest way until the faces are parallel - not at all if they already are - and then slides only towards the other face, so it keeps its place sideways. If it has to turn right over (for {{ui:mate.mode.against}}, when both faces point the same way, like a hole to be dropped onto the bottom of a hub), it turns about the middle of its face, not about the point you clicked, so it does not jump sideways. The other part stays where it is, and one Undo takes it all back. Until you press {{ui:mate.apply}}, the picked faces stay marked: the one of the part that moves in orange, the other in green. Switch on {{ui:mate.center}} and the part also slides sideways until the middles of the two faces lie over each other, so the faces meet centred; the parts keep the way they are turned against each other. The middle is that of the outline round the face, so holes in it do not move it.
+
+![{{ui:editor.tool.mateFaces}}](shot:tool-mate-faces)
 
 ![The Align faces tool window: the part that moves is picked, a face of the other part comes next, then face to face or flush, and an optional gap.](shot:mate-faces)
 
@@ -227,6 +233,8 @@ Each pocket is an ordinary hole grouped with its part, as the thread insert's ho
 ## Pushing a face out or in
 
 For a thicker wall, a raised pad on a face or a pocket cut into it, the {{ui:faceTool.title}} tool works on one flat face, or on several of one body at once. It works on an imported STL too, where there is no sketch to change. Select exactly one body and click {{ui:faceTool.title}} in the {{ui:editor.section.mirrorPattern}} group of the ribbon, next to the hole pattern. You can also right-click the body, or find it with [[Ctrl]]+[[K]].
+
+![{{ui:faceTool.title}}](shot:tool-face-tool)
 
 ![The Face tool window after one face of a box is picked: direction out or in, inset, corner radius, depth and the Create button.](shot:face-tool)
 

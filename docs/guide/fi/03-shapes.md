@@ -228,6 +228,8 @@ Lopputulos on kolmioverkko kuten tuotu malli. Muodon omat asetukset katoavat sam
 
 Urat, uurteitus, hunajakenno tai kohoumat kappaleessa parempaa otetta tai ulkonäköä varten: avaa muodon asetuksista {{ui:inspector.surfaceTexture}}. Ylhäällä ryhmässä {{ui:editor.section.surface}} oleva painike {{ui:inspector.surfaceTexture}} tekee saman: se avaa ja sulkee kortin valitulle kappaleelle ja pysyy korostettuna kortin ollessa auki. Toisin kuin muut kortit, tämä ei jää muistiin: kun valitset toisen kappaleen tai et mitään, se sulkeutuu uudelleen.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Kaksi sylinteriä pintakuvioinnilla: hunajakenno ja uurteitus.](shot:surface-texture)
 
 Z-suunnassa kerroksiin pinotut kopiot, kuten ristikko tai renkaiden pino, eivät ole pintakuviointi: {{ui:editor.tool.array}} tekee ne asetuksella {{ui:array.layers}}.
@@ -292,6 +294,8 @@ Kaksiväristä tulostusta varten kytke päälle {{ui:inspector.surfacePatternPar
 ## Maalaaminen usealla värillä
 
 Moniväritulostusta varten {{ui:paint.title}} värittää kappaleen osia suoraan suunnitelmassa: pinnan, pyöreän seinämän, reiän sisäpuolen, pyöreän läiskän tai alueen, jonka ympäri piirrät. Se toimii kuten viipalointiohjelmien maalaustyökalut, mutta maalaus tallentuu suunnitelman mukana. Valitse yksi kappale ja napsauta ryhmässä {{ui:editor.section.surface}} olevaa työkalua {{ui:paint.title}} kohdan {{ui:inspector.surfaceTexture}} vieressä. Paneeli tarjoaa suunnitelmasi värit, ja painike {{ui:paint.customColor}} sekoittaa oman värin. Niiden alla kohdassa {{ui:paint.basicColors}} ovat muodon värikortin värit. Maalaa sitten näkymässä yhdellä kuudesta työkalusta:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: napsautus täyttää pinnan sen teräviin särmiin asti, kuten maalausohjelman täyttökannu: laatikon yläpinnan, sylinterin seinämän, taskun pohjan tai reiän sisäpuolen, kunkin yhdellä napsautuksella. Asetus {{ui:paint.angle}} määrää, kuinka terävä särmän on oltava pysäyttääkseen täytön; arvolla 90° se virtaa laatikon särmien yli.
 - {{ui:paint.mode.circle}}: napsautus asettaa pinnalle asetetun koon ({{ui:paint.diameter}}) mukaisen pyöreän läiskän keskikohta napsautuskohdassa, myös kaarevalle pinnalle. Se pysähtyy kappaleen teräviin särmiin eikä koskaan tule läpi seinämän takapuolelle.

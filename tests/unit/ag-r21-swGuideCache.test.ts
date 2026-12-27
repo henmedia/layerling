@@ -115,6 +115,7 @@ describe("the guide in the offline copy (Antigravity, round 21)", () => {
   it("tells the guide's pages and indexes from the program's files", () => {
     expect(isGuidePath("/guide/shapes.html")).toBe(true);
     expect(isGuidePath("/guide/de/search-index.json")).toBe(true);
+    expect(isGuidePath("/guide/de/tool-cards.json")).toBe(true);
     expect(isGuidePath("/support.html")).toBe(false);
     expect(isGuidePath("/")).toBe(false);
     expect(isGuidePath("/_next/static/chunks/a.html")).toBe(false);

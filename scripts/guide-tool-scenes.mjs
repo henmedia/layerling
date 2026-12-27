@@ -1,0 +1,214 @@
+// The pictures of the help cards (Discussion #3140): what a tool of the ribbon makes of a design, before and after with an
+// arrow between them. They hold no words, so every language shows the ones in images/en. The names are those of
+// toolPictureName in build-guide.mjs; a tool without a scene here has a card without a picture.
+import { toolPictureName } from "./build-guide.mjs";
+
+const BLUE = "#3f8fd2";
+const ORANGE = "#e0793a";
+const GREEN = "#5aa469";
+
+/** The picture's size: twice the room it has on the card. */
+const WIDTH = 592;
+const HEIGHT = 270;
+
+async function make(ctx, kind, params) {
+  const { hole, ...rest } = params;
+  const created = await ctx.mcp("create_shape", { kind, x: 0, z: 0, color: BLUE, ...rest, name: kind });
+  const id = created.object?.id ?? created.id;
+  if (hole) await ctx.mcp("update_object", { id, hole: true });
+  return id;
+}
+
+/** The bodies alone, on nothing, from where the camera stands. */
+async function look(ctx) {
+  await ctx.mcp("select_objects", { ids: [] });
+  await ctx.wait(700);
+  return (await ctx.mcp("capture_image", { face: "current", plate: false, transparent: true })).dataUrl;
+}
+
+/** Both views in one picture, cut to what either of them shows, so the bodies keep their size and place from one to the other; `apart`: each cut for itself. */
+function compose(ctx, before, after, apart) {
+  return ctx.evaluate(`(async () => {
+    const load = (url) => new Promise((resolve, reject) => { const image = new Image(); image.onload = () => resolve(image); image.onerror = () => reject(new Error("no picture")); image.src = url; });
+    const views = await Promise.all([load(${JSON.stringify(before)}), load(${JSON.stringify(after)})]);
+    const empty = () => ({ left: Infinity, top: Infinity, right: 0, bottom: 0 });
+    const shared = empty();
+    const boxes = views.map((view) => {
+      const box = ${apart} ? empty() : shared;
+      const canvas = document.createElement("canvas");
+      canvas.width = view.width; canvas.height = view.height;
+      const context = canvas.getContext("2d");
+      context.drawImage(view, 0, 0);
+      const { data } = context.getImageData(0, 0, view.width, view.height);
+      for (let y = 0; y < view.height; y += 1) for (let x = 0; x < view.width; x += 1) {
+        if (data[(y * view.width + x) * 4 + 3] < 24) continue;
+        box.left = Math.min(box.left, x); box.right = Math.max(box.right, x + 1);
+        box.top = Math.min(box.top, y); box.bottom = Math.max(box.bottom, y + 1);
+      }
+      return box;
+    });
+    if (boxes.some((box) => !(box.right > box.left))) throw new Error("an empty picture");
+    const canvas = document.createElement("canvas");
+    canvas.width = ${WIDTH}; canvas.height = ${HEIGHT};
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+    context.fillStyle = "#f6f1e7";
+    context.fillRect(0, 0, ${WIDTH}, ${HEIGHT});
+    const gap = 56, margin = 14, room = (${WIDTH} - gap) / 2 - margin;
+    // One scale for both, so a body is as large on the right as it was on the left.
+    const scale = Math.min(...boxes.map((box) => Math.min(room / (box.right - box.left), (${HEIGHT} - 2 * margin) / (box.bottom - box.top))));
+    views.forEach((view, index) => {
+      const box = boxes[index];
+      const wide = box.right - box.left, high = box.bottom - box.top;
+      const middle = index === 0 ? margin + room / 2 : ${WIDTH} - margin - room / 2;
+      context.drawImage(view, box.left, box.top, wide, high, middle - (wide * scale) / 2, (${HEIGHT} - high * scale) / 2, wide * scale, high * scale);
+    });
+    const x = ${WIDTH / 2}, y = ${HEIGHT / 2};
+    context.fillStyle = "#cc7011";
+    context.beginPath();
+    context.moveTo(x - 20, y - 6); context.lineTo(x, y - 6); context.lineTo(x, y - 17); context.lineTo(x + 20, y);
+    context.lineTo(x, y + 17); context.lineTo(x, y + 6); context.lineTo(x - 20, y + 6); context.closePath(); context.fill();
+    return canvas.toDataURL("image/webp", 0.86);
+  })()`);
+}
+
+/**
+ * A scene: `before` builds the parts and may hand something on, `after` uses the tool. `face` turns the camera, `spread`
+ * is a body as large as both views need (`frame` mm), which the camera is framed on and which goes before the first picture;
+ * `apart` cuts each view to its own bodies, where the tool puts its result somewhere else.
+ */
+function toolScene(id, before, after, { face = "front-right-top", frame = 70, apart = false } = {}) {
+  return [toolPictureName(id), async (ctx) => {
+    if (ctx.language !== "en") return;
+    // One editor for all of them: loading it takes longer than a picture. A scene that failed leaves it to a fresh one.
+    if (!ctx.toolEditorOpen) await ctx.goto("/?editor=1");
+    ctx.toolEditorOpen = false;
+    await ctx.clearScene();
+    const spread = await make(ctx, "box", { width: frame, depth: frame, height: frame * 0.6 });
+    await ctx.mcp("capture_image", { face });
+    await ctx.mcp("select_objects", { ids: [spread] });
+    await ctx.wait(400);
+    await ctx.click(ctx.t("camera.focusSelection"));
+    await ctx.wait(1200);
+    await ctx.mcp("delete_objects", { ids: [spread] });
+    const parts = await before(ctx);
+    const first = await look(ctx);
+    await after(ctx, parts);
+    await ctx.wait(1200);
+    ctx.save(toolPictureName(id), await compose(ctx, first, await look(ctx), apart));
+    ctx.toolEditorOpen = true;
+  }];
+}
+
+const all = async (ctx) => (await ctx.mcp("get_scene")).shapes.map((shape) => shape.id);
+
+export const toolScenes = Object.fromEntries([
+  toolScene("group",
+    async (ctx) => [await make(ctx, "box", { width: 50, depth: 40, height: 20 }), await make(ctx, "cylinder", { width: 22, depth: 22, height: 34, color: ORANGE, hole: true })],
+    (ctx, ids) => ctx.mcp("group_objects", { ids })),
+  toolScene("intersect",
+    async (ctx) => [await make(ctx, "box", { x: -6, width: 36, depth: 36, height: 26 }), await make(ctx, "sphere", { x: 10, width: 40, depth: 40, height: 40, color: ORANGE })],
+    (ctx, ids) => ctx.mcp("intersect_objects", { ids })),
+  toolScene("cutOut",
+    async (ctx) => ({ host: await make(ctx, "box", { width: 50, depth: 40, height: 20 }), part: await make(ctx, "gear", { width: 30, depth: 30, height: 14, elevation: 12, color: ORANGE }) }),
+    async (ctx, { host, part }) => {
+      await ctx.mcp("cut_out", { partId: part, hostId: host });
+      await ctx.mcp("update_object", { id: part, elevation: 34 });
+    }),
+  toolScene("punch",
+    async (ctx) => ({ punch: await make(ctx, "star", { width: 28, depth: 28, height: 10, elevation: 30, color: ORANGE }), target: await make(ctx, "box", { width: 54, depth: 44, height: 12 }) }),
+    (ctx, { punch, target }) => ctx.mcp("punch", { punchId: punch, targetId: target })),
+  toolScene("hull",
+    async (ctx) => Promise.all([[-20, -14], [20, -14], [-20, 14], [20, 14]].map(([x, z]) => make(ctx, "cylinder", { x, z, width: 12, depth: 12, height: 18 }))),
+    (ctx, ids) => ctx.mcp("hull_objects", { ids })),
+  toolScene("blend",
+    async (ctx) => [await make(ctx, "box", { width: 50, depth: 40, height: 7 }), await make(ctx, "cylinder", { width: 13, depth: 13, height: 32, color: GREEN }), await make(ctx, "sphere", { width: 24, depth: 24, height: 24, elevation: 26, color: ORANGE })],
+    (ctx, ids) => ctx.mcp("blend_objects", { ids, radius: 10 })),
+  toolScene("adapter",
+    async (ctx) => [await make(ctx, "cylinder", { width: 40, depth: 40, height: 10 }), await make(ctx, "cylinder", { width: 18, depth: 18, height: 12, elevation: 34, color: ORANGE })],
+    (ctx, ids) => ctx.mcp("make_adapter", { ids })),
+  toolScene("array",
+    (ctx) => make(ctx, "cylinder", { x: 24, width: 9, depth: 9, height: 14, color: ORANGE }),
+    (ctx, id) => ctx.mcp("array_objects", { ids: [id], mode: "circle", count: 8, angle: 360, centerX: 0, centerY: 0 })),
+  toolScene("holePattern",
+    (ctx) => make(ctx, "box", { width: 56, depth: 44, height: 8 }),
+    (ctx, id) => ctx.mcp("perforate_face", { targetId: id, targetFace: "top", form: "hexagon", size: 7, spacing: 9, arrangement: "staggered", margin: 4 })),
+  toolScene("faceTool",
+    (ctx) => make(ctx, "box", { width: 50, depth: 40, height: 18 }),
+    (ctx, id) => ctx.mcp("push_face", { targetId: id, targetFace: "top", direction: "in", inset: 6, depth: 9 })),
+  toolScene("split",
+    (ctx) => make(ctx, "cylinder", { width: 30, depth: 30, height: 40 }),
+    async (ctx, id) => {
+      await ctx.mcp("split_objects", { ids: [id], axis: "z", position: 20, connectors: "none" });
+      const parts = (await ctx.mcp("get_scene")).shapes;
+      const upper = parts.reduce((best, part) => ((part.elevation ?? 0) > (best.elevation ?? 0) ? part : best));
+      await ctx.mcp("update_object", { id: upper.id, elevation: (upper.elevation ?? 20) + 12, color: ORANGE });
+    }),
+  toolScene("flexi",
+    (ctx) => make(ctx, "box", { width: 78, depth: 20, height: 10, color: GREEN }),
+    (ctx, id) => ctx.mcp("flexi_joints", { ids: [id] }), { frame: 78 }),
+  toolScene("supportRib",
+    async (ctx) => {
+      const id = await make(ctx, "box", { width: 40, depth: 50, height: 5, rotationZ: 45 });
+      await ctx.mcp("update_object", { id, elevation: (45 * Math.SQRT1_2 - 5) / 2 });
+      return id;
+    },
+    async (ctx, id) => {
+      await ctx.mcp("support_rib", { targetId: id, targetFace: "bottom" });
+      for (const other of await all(ctx)) if (other !== id) await ctx.mcp("update_object", { id: other, color: ORANGE });
+    }, { face: "front" }),
+  toolScene("stencilBridges",
+    async (ctx) => [await make(ctx, "box", { width: 78, depth: 36, height: 2 }), await make(ctx, "text", { height: 6, text: "BOA", color: ORANGE, hole: true })],
+    (ctx, ids) => ctx.mcp("stencil_bridges", { ids }), { face: "top", frame: 80 }),
+  toolScene("cookieCutter",
+    (ctx) => make(ctx, "star", { width: 50, depth: 50, height: 6, color: ORANGE }),
+    (ctx, id) => ctx.mcp("cookie_cutter", { ids: [id] })),
+  toolScene("mold",
+    (ctx) => make(ctx, "sphere", { width: 30, depth: 30, height: 30, color: ORANGE }),
+    async (ctx, id) => {
+      await ctx.mcp("make_mold", { ids: [id], kind: "twoPart" });
+      await ctx.mcp("delete_objects", { ids: [id] });
+    }, { frame: 130, apart: true }),
+  toolScene("chamfer",
+    (ctx) => make(ctx, "box", { width: 46, depth: 40, height: 24 }),
+    (ctx, id) => ctx.mcp("apply_edge_treatment", { id, kind: "chamfer", edgeIds: "top", amount: 6 })),
+  toolScene("fillet",
+    (ctx) => make(ctx, "box", { width: 46, depth: 40, height: 24 }),
+    (ctx, id) => ctx.mcp("apply_edge_treatment", { id, kind: "fillet", edgeIds: "top", amount: 7 })),
+  toolScene("hollow",
+    (ctx) => make(ctx, "box", { width: 46, depth: 40, height: 26 }),
+    (ctx, id) => ctx.mcp("hollow_object", { id, thickness: 3, openings: "top", edges: "round" })),
+  toolScene("lid",
+    async (ctx) => {
+      const box = await make(ctx, "box", { width: 46, depth: 40, height: 22 });
+      const hollow = await ctx.mcp("hollow_object", { id: box, thickness: 3, openings: "top" });
+      return hollow.object?.id ?? hollow.id ?? box;
+    },
+    async (ctx, id) => {
+      const before = await all(ctx);
+      await ctx.mcp("make_lid", { ids: [id] });
+      const lid = (await all(ctx)).find((other) => !before.includes(other));
+      await ctx.mcp("update_object", { id: lid, x: 0, z: 0, elevation: 32, color: ORANGE });
+    }),
+  toolScene("offset",
+    (ctx) => make(ctx, "star", { width: 34, depth: 34, height: 12, color: ORANGE }),
+    (ctx, id) => ctx.mcp("offset_object", { id, distance: 5, edges: "round" })),
+  toolScene("surfaceTexture",
+    (ctx) => make(ctx, "cylinder", { width: 36, depth: 36, height: 36 }),
+    (ctx, id) => ctx.mcp("texture_surface", { id, pattern: "knurl" })),
+  toolScene("paint",
+    (ctx) => make(ctx, "box", { width: 44, depth: 36, height: 26 }),
+    (ctx, id) => ctx.mcp("paint_object", { id, strokes: [{ mode: "fill", color: ORANGE, point: [0, 26, 0] }, { mode: "circle", color: "#f2c230", point: [0, 13, 18], diameter: 16 }] })),
+  toolScene("align",
+    async (ctx) => [await make(ctx, "box", { width: 44, depth: 40, height: 10 }), await make(ctx, "cylinder", { x: 16, z: 12, width: 18, depth: 18, height: 14, elevation: 10, color: ORANGE })],
+    async (ctx, ids) => { for (const axis of ["x", "z"]) await ctx.mcp("align_objects", { ids, anchorId: ids[0], axis, target: "center" }); }),
+  toolScene("drop",
+    async (ctx) => [await make(ctx, "box", { width: 56, depth: 46, height: 2, color: "#c9c2b4" }), await make(ctx, "cylinder", { width: 24, depth: 24, height: 16, elevation: 26, color: ORANGE })],
+    (ctx, ids) => ctx.mcp("update_object", { id: ids[1], elevation: 2 })),
+  toolScene("layFlat",
+    (ctx) => make(ctx, "wedge", { width: 44, depth: 30, height: 30, color: ORANGE, rotationZ: 28 }),
+    (ctx, id) => ctx.mcp("lay_flat", { ids: [id], face: "bottom" })),
+  toolScene("mateFaces",
+    async (ctx) => ({ still: await make(ctx, "box", { x: -16, width: 24, depth: 30, height: 28 }), moving: await make(ctx, "box", { x: 26, width: 18, depth: 22, height: 14, rotation: 35, color: ORANGE }) }),
+    (ctx, { still, moving }) => ctx.mcp("mate_faces", { id: moving, face: "left", targetId: still, targetFace: "right" })),
+]);

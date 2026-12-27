@@ -68,6 +68,8 @@ Ali povleci rdečo ali zeleno puščico na vrhu izbire: premika samo vzdolž X a
 
 Dve ali več izbranih oblik poravnaš med seboj z {{ui:editor.tool.align}} ([[L]] ali desni klik na izbor in izbira ukaza): na robu izbora se pokažejo točke za levo, sredino in desno, spredaj, sredino in zadaj ter zgoraj, sredino in spodaj. Klik na točko premakne vse oblike tja. Če najprej klikneš eno od izbranih oblik, ta ostane na mestu in se druge ravnajo po njej. Zaklenjena oblika v izboru je sama ta nepremična oblika. Levo, desno, spredaj, zadaj, zgoraj in spodaj gredo po okvirju okoli oblike; sredina trikotnika, petkotnika ali zvezde je njena lastna sredina, zato luknja, centrirana na tako obliko, leži na sredini oblike in ne njenega okvirja.
 
+![{{ui:editor.tool.align}}](shot:tool-align)
+
 Poševno zavrtena oblika, na primer za 45°, ima za izhodišče okvir okoli sebe, ne svojih lastnih robov. Za poravnavo po robovih najprej postaviš delovno ravnino na ploskev te oblike ({{ui:camera.placeWorkplane}}, nato klik na ploskev): točke potem stojijo na oseh te ravnine, oblike pa se merijo in premikajo vzdolž njih, kot v Tinkercadu. Če delovno ravnino ponastaviš, spet poravnavaš po plošči.
 
 ![Poravnava na robovih izbora kaže možne cilje kot točke.](shot:align)
@@ -117,7 +119,11 @@ Koti ostanejo na telesu. V njegovih nastavitvah jih {{ui:inspector.rotation}} ka
 
 Del naj za tisk leži na svoji najboljši strani? Izberi ga, klikni {{ui:editor.tool.layFlat}} in nato ploskev, ki naj gre navzdol. Ko s kazalcem zapelješ čez del, se ploskev pod njim posveti, torej vnaprej vidiš, katero boš vzel; zavrti pogled in preveri druge strani. Del se zavrti tako, da ta ploskev leži na delovni ravnini.
 
+![{{ui:editor.tool.layFlat}}](shot:tool-lay-flat)
+
 Dva dela naj ležita ploskev ob ploskvi ali naj se končata poravnano? Izberi del, ki naj se premakne, klikni {{ui:editor.tool.mateFaces}}, nato njegovo ploskev in zatem ploskev drugega dela. V oknu {{ui:mate.mode.against}} položi ploskvi druga ob drugo (hrbet ob hrbet, dotikanje), {{ui:mate.mode.flush}} ju položi poleg druga druge v isto ravnino; {{ui:mate.gap}} pusti prostor vmes, na primer kot zračnost. {{ui:mate.apply}} del premakne: zavrti se po najkrajši poti, dokler nista ploskvi vzporedni – sploh ne, če že sta – in se potem samo pomakne proti drugi ploskvi, zato obdrži svojo stransko lego. Če se mora povsem obrniti (pri {{ui:mate.mode.against}}, ko obe ploskvi kažeta v isto smer, na primer luknja, ki jo postaviš na spodnjo stran pesta), se zavrti okoli sredine svoje ploskve, ne okoli točke, ki si jo kliknil, zato ne skoči vstran. Drugi del ostane, kjer je, »Razveljavi« pa vse vrne. Dokler ne pritisneš {{ui:mate.apply}}, izbrani ploskvi ostaneta označeni: ploskev dela, ki se premakne, oranžno, druga zeleno. Če vklopiš {{ui:mate.center}}, se del premakne tudi vstran, dokler se sredini obeh ploskev ne pokrijeta, ploskvi se torej srečata na sredini; zasuk delov drug proti drugemu ostane. Sredina je sredina obrisa ploskve, zato je luknje v njej ne premaknejo.
+
+![{{ui:editor.tool.mateFaces}}](shot:tool-mate-faces)
 
 ![Okno »Poravnaj ploskve«: del, ki se premakne, je izbran, naslednja je ploskev drugega dela, nato »Drugo proti drugemu« ali »Poravnano« in razmik, če želiš.](shot:mate-faces)
 
@@ -227,6 +233,8 @@ Vsako ležišče je navadna luknja, združena s svojim delom; {{ui:editor.tool.u
 ## Vlečenje ploskve navzven ali navznoter
 
 Za debelejšo steno, dvignjeno ploščico na ploskvi ali vanjo izrezan žep orodje {{ui:faceTool.title}} dela na eni ravni ploskvi ali na več ploskvah enega telesa hkrati. Deluje tudi na uvoženem STL, ki nima skice za spreminjanje. Izberi natanko eno telo in v skupini {{ui:editor.section.mirrorPattern}} orodne vrstice klikni {{ui:faceTool.title}}, tik ob vzorcu lukenj. Lahko tudi z desnim gumbom klikneš na telo ali ga poiščeš s [[Ctrl]]+[[K]].
+
+![{{ui:faceTool.title}}](shot:tool-face-tool)
 
 ![Okno orodja Ploskev po izbiri ene ploskve škatle: smer navzven ali navznoter, zamik, polmer vogalov, globina in gumb Ustvari.](shot:face-tool)
 

@@ -57,3 +57,13 @@ before each release so the guide shows the current interface.
 
 A new picture needs a scene in `guide-scenes.mjs` that calls `ctx.shot("<name>")`. Scenes find buttons through
 `ctx.t("<message key>")`, so they work across languages.
+
+### The help cards of the ribbon
+
+A tool of the ribbon explains itself in a card when the mouse rests on it, and Interactive Help shows the same. The words
+are the guide's: `apps/web/src/lib/toolCards.ts` names the section and the text for each tool, and the build writes them to
+`tool-cards.json` in every language. Whoever rewords such a paragraph changes the card with it, so its first sentence
+should say what the tool does. A new tool needs a line in that table (a test asks for it).
+
+The before-and-after pictures come from `scripts/guide-tool-scenes.mjs`. They hold no words, so there is one of each, in
+`images/en`, and `--lang en` takes them. In a chapter the caption is the tool's name: `![{{ui:editor.tool.hull}}](shot:tool-hull)`.

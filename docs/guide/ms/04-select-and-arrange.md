@@ -68,6 +68,8 @@ Dengan [[Alt]] sudah ditekan ketika seretan bermula, anda menyeret satu salinan,
 
 Dua atau lebih bentuk yang dipilih dijajarkan dengan {{ui:editor.tool.align}} ([[L]], atau klik kanan pilihan dan pilihnya): titik-titik muncul di sekeliling pilihan untuk kiri, tengah dan kanan, hadapan, tengah dan belakang, serta atas, tengah dan bawah. Klik pada satu titik mengalihkan semua bentuk ke situ. Jika anda mengklik salah satu bentuk yang dipilih terlebih dahulu, ia kekal di tempatnya dan yang lain dijajarkan dengannya. Bentuk yang dikunci dalam pilihan menjadi bentuk tetap itu dengan sendirinya. Kiri, kanan, hadapan, belakang, atas dan bawah mengikut kotak di sekeliling bentuk; tengah segi tiga, pentagon atau bintang ialah tengahnya sendiri, jadi lubang yang dipusatkan pada salah satunya terletak di tengah bentuk tersebut dan bukan di tengah kotaknya.
 
+![{{ui:editor.tool.align}}](shot:tool-align)
+
 Bentuk yang dipusingkan pada sesuatu sudut, katakan 45°, menggunakan kotak di sekelilingnya untuk dijajarkan, bukan tepinya sendiri. Untuk menjajarkan mengikut tepinya, tetapkan satah kerja pada permukaan bentuk itu dahulu ({{ui:camera.placeWorkplane}}, kemudian klik permukaan tersebut): titik-titik kemudian berada pada paksi satah itu, dan bentuk diukur serta dialihkan di sepanjang paksi tersebut, seperti dalam Tinkercad. Tetapkan semula satah kerja untuk menjajar mengikut plat semula.
 
 ![Jajar menunjukkan sasaran yang mungkin sebagai titik-titik di sekeliling pilihan.](shot:align)
@@ -117,7 +119,11 @@ Dengan **satu jasad** dipilih, pangsi itu menjadi milik jasad tersebut: pilih ba
 
 Ingin meletakkan bahagian pada sisi terbaiknya untuk dicetak? Pilih bahagian itu, klik {{ui:editor.tool.layFlat}} dan kemudian klik muka yang patut menghala ke bawah. Semasa anda menggerakkan penunjuk di atas bahagian itu, muka di bawahnya menyala, jadi anda dapat melihat muka mana yang bakal anda pilih; putar paparan untuk memeriksa sisi lain. Bahagian itu berputar supaya muka ini terletak di atas satah kerja.
 
+![{{ui:editor.tool.layFlat}}](shot:tool-lay-flat)
+
 Dua bahagian perlu bertemu muka dengan muka, atau sejajar rata? Pilih bahagian yang patut bergerak, klik {{ui:editor.tool.mateFaces}}, kemudian klik mukanya dan selepas itu muka bahagian yang satu lagi. Dalam tetingkap alat, {{ui:mate.mode.against}} meletakkan muka-muka itu berhadapan antara satu sama lain (belakang ke belakang, bersentuhan), {{ui:mate.mode.flush}} meletakkannya dalam satu satah bersebelahan; {{ui:mate.gap}} meninggalkan ruang di antaranya, contohnya untuk kelegaan. {{ui:mate.apply}} menggerakkan bahagian tersebut: ia berputar melalui laluan terpendek sehingga muka-muka itu selari - tidak berputar langsung jika sudah selari - dan kemudian meluncur hanya ke arah muka satu lagi, supaya ia mengekalkan kedudukannya secara mengiring. Jika ia perlu terbalik sepenuhnya (dengan {{ui:mate.mode.against}}, apabila kedua-dua muka menghala ke arah yang sama, seperti lubang yang hendak diletakkan pada bahagian bawah hab), ia berputar di sekeliling tengah mukanya, bukan titik yang anda klik, jadi ia tidak melompat ke tepi. Bahagian yang satu lagi kekal di tempatnya, dan satu Undo membatalkan semuanya. Sehingga anda menekan {{ui:mate.apply}}, muka yang dipilih kekal bertanda: muka bahagian yang bergerak berwarna jingga, manakala yang satu lagi berwarna hijau. Hidupkan {{ui:mate.center}} dan bahagian itu juga meluncur ke tepi sehingga bahagian tengah kedua-dua muka bertindih antara satu sama lain, supaya muka bertemu secara berpusat; bahagian-bahagian mengekalkan cara ia diputar terhadap satu sama lain. Titik tengah tersebut ialah titik tengah bagi garis luar di sekeliling muka, jadi lubang di dalamnya tidak menganjakkannya.
+
+![{{ui:editor.tool.mateFaces}}](shot:tool-mate-faces)
 
 ![Tetingkap alat Jajarkan muka: bahagian yang bergerak dipilih, diikuti muka bahagian lain, kemudian berhadapan atau sejajar rata, serta jurang pilihan.](shot:mate-faces)
 
@@ -227,6 +233,8 @@ Setiap poket ialah lubang biasa yang dikumpulkan bersama bahagiannya, sama seper
 ## Menolak muka keluar atau ke dalam
 
 Untuk dinding yang lebih tebal, pad timbul pada sesuatu muka atau poket yang dipotong ke dalamnya, alat {{ui:faceTool.title}} berfungsi pada satu muka rata, atau pada beberapa muka daripada satu jasad serentak. Ia juga berfungsi pada STL yang diimport, apabila tiada lakaran untuk diubah. Pilih tepat satu jasad dan klik {{ui:faceTool.title}} dalam kumpulan {{ui:editor.section.mirrorPattern}} pada reben, di sebelah corak lubang. Anda juga boleh klik kanan pada jasad tersebut, atau mencarinya dengan [[Ctrl]]+[[K]].
+
+![{{ui:faceTool.title}}](shot:tool-face-tool)
 
 ![Tetingkap alat Permukaan selepas satu permukaan kotak dipilih: arah ke luar atau ke dalam, sorong masuk, jejari penjuru, kedalaman dan butang Cipta.](shot:face-tool)
 

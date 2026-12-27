@@ -68,6 +68,8 @@ Com [[Alt]] já premido quando o arrasto começa, arrastas uma cópia, como no T
 
 Duas ou mais formas selecionadas são alinhadas com {{ui:editor.tool.align}} ([[L]], ou clica com o botão direito na seleção e escolhe a opção): aparecem pontos à volta da seleção para esquerda, centro e direita, frente, centro e trás, e topo, centro e base. Um clique num ponto move todas as formas para lá. Se clicares primeiro numa das formas selecionadas, ela fica no lugar e as outras alinham-se por ela. Uma forma bloqueada na seleção passa automaticamente a ser essa forma fixa. Esquerda, direita, frente, trás, topo e base regem-se pela caixa envolvente da forma; já o centro de um triângulo, de um pentágono ou de uma estrela é o seu próprio centro geométrico, pelo que um furo centrado num deles fica no meio da forma e não da sua caixa.
 
+![{{ui:editor.tool.align}}](shot:tool-align)
+
 Uma forma rodada num ângulo, digamos 45°, usa a sua caixa envolvente como referência para o alinhamento, e não as suas próprias arestas. Para alinhar pelas arestas, coloca primeiro um plano de trabalho numa face dessa forma ({{ui:camera.placeWorkplane}} e depois clica na face): os pontos passam então a ficar nos eixos desse plano, e as formas são medidas e movidas ao longo deles, como no Tinkercad. Repõe o plano de trabalho para voltares a alinhar pela placa.
 
 ![O alinhamento mostra os alvos possíveis como pontos à volta da seleção.](shot:align)
@@ -117,7 +119,11 @@ Com **um único corpo** selecionado, o ponto de rotação pertence a esse corpo:
 
 Queres assentar uma peça pelo seu melhor lado para impressão? Seleciona-a, clica em {{ui:editor.tool.layFlat}} e depois na face que deve ficar virada para baixo. Enquanto moves o ponteiro sobre a peça, a face por baixo ilumina-se, para veres qual estás prestes a escolher; roda a vista para verificar os outros lados. A peça roda de modo que essa face assente no plano de trabalho.
 
+![{{ui:editor.tool.layFlat}}](shot:tool-lay-flat)
+
 Duas peças devem encostar face com face ou ficar niveladas? Seleciona a peça que se deve mover, clica em {{ui:editor.tool.mateFaces}}, depois clica na respetiva face e, a seguir, na face da outra peça. Na janela da ferramenta, {{ui:mate.mode.against}} coloca as faces uma contra a outra (costas com costas, a tocar-se) e {{ui:mate.mode.flush}} dispõe-nas no mesmo plano, lado a lado; {{ui:mate.gap}} deixa espaço entre elas, por exemplo para folga. {{ui:mate.apply}} move a peça: roda pelo caminho mais curto até as faces ficarem paralelas — sem rodar se já o estiverem — e depois desliza apenas na direção da outra face, mantendo a sua posição lateral. Se tiver de se virar por completo (com {{ui:mate.mode.against}}, quando as duas faces apontam para o mesmo lado, como um furo a assentar na parte de baixo de um cubo), roda em torno do centro da sua face, não do ponto clicado, e por isso não salta para o lado. A outra peça permanece onde está e um Anular reverte tudo. Até premires {{ui:mate.apply}}, as faces escolhidas ficam marcadas: a da peça que se move a laranja, a outra a verde. Ativa {{ui:mate.center}} e a peça também desliza lateralmente até os centros das duas faces coincidirem, ficando centradas uma sobre a outra; as peças mantêm a orientação relativa entre si. O centro é o do contorno exterior da face, pelo que eventuais furos nela não o deslocam.
+
+![{{ui:editor.tool.mateFaces}}](shot:tool-mate-faces)
 
 ![A janela da ferramenta Alinhar faces: escolhe-se a peça que se move, depois uma face da outra peça, a seguir face com face ou niveladas, e uma folga opcional.](shot:mate-faces)
 
@@ -227,6 +233,8 @@ Cada alojamento é um furo normal agrupado com a sua peça, tal como o furo do i
 ## Empurrar uma face para fora ou para dentro
 
 Para uma parede mais espessa, uma saliência numa face ou um rebaixo cortado nela, a ferramenta {{ui:faceTool.title}} funciona numa face plana ou em várias de um mesmo corpo de uma só vez. Também funciona num STL importado, onde não existe esboço para alterar. Seleciona exatamente um corpo e clica em {{ui:faceTool.title}} no grupo {{ui:editor.section.mirrorPattern}} do friso, ao lado do padrão de furos. Também podes clicar com o botão direito do rato no corpo ou procurá-la com [[Ctrl]]+[[K]].
+
+![{{ui:faceTool.title}}](shot:tool-face-tool)
 
 ![A janela da ferramenta Face depois de escolher uma face de uma caixa: direção para fora ou para dentro, recuo, raio dos cantos, profundidade e o botão Criar.](shot:face-tool)
 

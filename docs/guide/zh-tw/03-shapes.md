@@ -228,6 +228,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 在實體上加凹槽、滾花、蜂巢或凸點，讓它更好握或更好看：在形狀設定中開啟 {{ui:inspector.surfaceTexture}}。上方 {{ui:editor.section.surface}} 群組裡的 {{ui:inspector.surfaceTexture}} 按鈕作用相同：它為選取的實體開啟或關閉這張卡片，卡片開啟時按鈕保持亮起。 與其他卡片不同，layerling 不會記住它：選取其他實體或不選取任何實體時，它會重新關閉。
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![帶有表面紋理的兩個圓柱：蜂巢與滾花。](shot:surface-texture)
 
 沿 Z 方向一層層疊起的副本（例如格柵或一疊圓環）不是表面紋理：用{{ui:editor.tool.array}}的{{ui:array.layers}}來做。
@@ -292,6 +294,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 ## 多色上色
 
 為了多色列印，{{ui:paint.title}} 直接在設計中為實體的部分表面上色：一個面、一圈圓柱壁、孔的內壁、一個圓斑，或者你圈出的一塊區域。它和切片軟體裡的上色工具類似，但顏色會隨設計一起儲存。選取一個實體，在 {{ui:editor.section.surface}} 群組中點擊 {{ui:paint.title}}（在 {{ui:inspector.surfaceTexture}} 旁邊）。面板會列出設計中用到的顏色，{{ui:paint.customColor}} 可以調出自己的顏色。下方的 {{ui:paint.basicColors}} 中是形狀顏色卡片上的顏色。然後在檢視中用六種工具之一上色：
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}：點擊一下，把面一直填色到它的銳利邊緣，就像繪圖軟體裡的油漆桶：長方體的頂面、圓柱的側壁、凹槽的底面或孔的內壁，各點一下即可。{{ui:paint.angle}} 決定邊緣要多銳利才會讓填色停下；設為 90° 時會越過長方體的稜邊。
 - {{ui:paint.mode.circle}}：點擊一下，在表面上放一個設定 {{ui:paint.diameter}} 的圓斑，圓心就在點擊處，曲面上也可以。它會在實體的銳利邊緣停下，也不會透到壁的背面。

@@ -315,6 +315,8 @@ Enquanto o painel está aberto, o corpo aparece transparente, com o canal dentro
 
 Cada face de um corpo pode ser movida pela mesma distância, para fora ou para dentro. É disso que um encaixe por pressão, uma tampa ou uma trava de encaixe precisa: uma folga de 0,1 a 0,3 mm em toda a volta enquanto os detalhes ficam no lugar, algo que redimensionar não dá a você.
 
+![{{ui:editor.tool.offset}}](shot:tool-offset)
+
 1. Selecione um corpo e clique em {{ui:editor.tool.offset}}, ou clique com o botão direito no corpo e escolha ali.
 2. Escolha {{ui:offset.grow}} ou {{ui:offset.shrink}} e defina a {{ui:offset.distance}}.
 3. Em {{ui:offset.edges}}, você define os cantos externos: arredondados mantêm a superfície deslocada redonda ali, vivos deixam as faces seguirem até se encontrarem.

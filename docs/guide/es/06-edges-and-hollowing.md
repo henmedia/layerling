@@ -315,6 +315,8 @@ Mientras el panel está abierto, el cuerpo se ve en transparencia, con el canal 
 
 Cada cara de un cuerpo puede moverse la misma distancia, hacia fuera o hacia dentro. Es lo que necesitan un ajuste a presión, una tapa o un encaje elástico: una holgura de 0,1 a 0,3 mm alrededor sin que los detalles se muevan de su sitio, algo que el escalado no consigue.
 
+![{{ui:editor.tool.offset}}](shot:tool-offset)
+
 1. Selecciona un cuerpo y haz clic en {{ui:editor.tool.offset}}, o haz clic derecho en el cuerpo y elígelo ahí.
 2. Elige {{ui:offset.grow}} o {{ui:offset.shrink}} y fija la {{ui:offset.distance}}.
 3. Los {{ui:offset.edges}} deciden las esquinas exteriores: redondeado mantiene redonda la superficie desfasada, afilado deja que las caras sigan hasta encontrarse.
