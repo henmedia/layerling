@@ -338,36 +338,7 @@ function remember<Value>(limit: number) {
 }
 
 
-const unitOutlines = remember<ShapedOutline>(64);
-
-/** buildOutline is homogeneous of degree 1 in (width, depth); reuse a unit-width outline across uniform resizes. */
-function outlineFor(width: number, depth: number, side: number, widest: number, fullness: number): ShapedOutline {
-  const aspect = Math.round((depth / width) * 1e9) / 1e9;
-  const unit = unitOutlines([aspect, side, widest, fullness].join("|"), () => buildOutline(1, aspect, side, widest, fullness));
-  if (width === 1 && depth === aspect) return unit;
-  const scaleX = width;
-  // Re-evaluate only if aspect rounding changed depth noticeably; exact width scaling matches buildOutline to machine precision.
-  if (Math.abs(aspect * width - depth) > 1e-9 * Math.max(1, depth)) {
-    return buildOutline(width, depth, side, widest, fullness);
-  }
-  return {
-    centre: { x: unit.centre.x * scaleX, z: unit.centre.z * scaleX },
-    at: (t: number) => {
-      const p = unit.at(t);
-      return {
-        x: p.x * scaleX,
-        z: p.z * scaleX,
-        dx: p.dx * scaleX,
-        dz: p.dz * scaleX,
-        ddx: p.ddx * scaleX,
-        ddz: p.ddz * scaleX,
-      };
-    },
-    reach: unit.reach * scaleX,
-    towards: unit.towards,
-    corners: unit.corners,
-  };
-}
+const outlines = remember<ShapedOutline>(32);
 
 /* ---- the plan ---- */
 
@@ -625,7 +596,7 @@ type Asked = { width: number; depth: number; top: number; bottom: number; topRim
 
 /** The body for a wall of any height: `at(edge)` says how far the faces reach over and under it. */
 function bodyOf({ width, depth, topRim, bottomRim, side, widest, fullness, ...asked }: Asked) {
-  const outline = outlineFor(width, depth, side, widest, fullness);
+  const outline = outlines([width, depth, side, widest, fullness].join("|"), () => buildOutline(width, depth, side, widest, fullness));
   const fine = chordOf(width, depth);
   // The mesh's own corners: the box is exactly as large as what is drawn.
   const spotTs = roundAbout(outline, width + depth, fine);
