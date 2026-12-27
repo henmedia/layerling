@@ -7,7 +7,7 @@ import { tubeProfileFootprint, tubeProfileInnerSize, tubeProfileScale, tubeProfi
 import { BUNDLE_SCOPE_BASE, isBundleScopeKey } from "@/lib/cadModifierGroups";
 import { removeLooseSplinters, type DrawnMesh } from "@/lib/meshSplinters";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
-import { isProgramLoadError, isProgramLoadErrorMessage } from "@/lib/programLoadError";
+import { isProgramLoadError } from "@/lib/programLoadError";
 import { BLEND_RADIUS, clampBlendRadius, defaultBlendRadius, widestBlendRadius } from "@/lib/blendLimits";
 import { blendSolids } from "@/lib/blendShapes";
 import { closeSmallMeshHoles } from "@/lib/meshHoleFill";
@@ -2281,8 +2281,8 @@ export async function splitShapeByPlane(shape: WorkplaneShape, plane: SplitPlane
     }
   } catch (error) {
     const lost = noteManifoldFault(error);
+    if (isProgramLoadError(error)) return { parts: null, error: t("error.programPartLoadFailed") };
     const message = error instanceof Error ? error.message : String(error ?? "");
-    if (isProgramLoadErrorMessage(message)) return { parts: null, error: localizedErrorDetail(message) };
     return { parts: null, error: (lost ? null : openHolesError(holeTally)) ?? (message ? t("split.error.kernel", { message: localizedErrorDetail(message) }) : t("split.error.kernelUnknown")) };
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);
@@ -2506,8 +2506,8 @@ export async function stretchShapeByPlane(
     }
   } catch (error) {
     const lost = noteManifoldFault(error);
+    if (isProgramLoadError(error)) return { parts: null, error: t("error.programPartLoadFailed") };
     const message = error instanceof Error ? error.message : String(error ?? "");
-    if (isProgramLoadErrorMessage(message)) return { parts: null, error: localizedErrorDetail(message) };
     return { parts: null, error: (lost ? null : openHolesError(holeTally)) ?? (message ? t("split.error.kernel", { message: localizedErrorDetail(message) }) : t("split.error.kernelUnknown")) };
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);
@@ -5365,7 +5365,8 @@ async function manifoldIntersectionMeshShape(plan: IntersectionPlan, triangleLim
       ? { status: "success", group: asIntersectionGroup(group) }
       : { status: "unsupported" };
   } catch (error) {
-    if (noteManifoldFault(error) || isProgramLoadError(error)) return { status: "failed", failureNotice: localizedErrorDetail(error instanceof Error ? error.message : String(error ?? "")) };
+    if (isProgramLoadError(error)) return { status: "failed", failureNotice: t("error.programPartLoadFailed") };
+    if (noteManifoldFault(error)) return { status: "failed", failureNotice: localizedErrorDetail(error instanceof Error ? error.message : String(error ?? "")) };
     return { status: "unsupported" };
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);
@@ -5544,7 +5545,7 @@ export async function buildHullShapeFromSelection(groupable: WorkplaneShape[], t
       ? { group: withSharedSeeThrough({ ...group, name: "Hull", hole: holesOnly, ...(keepHoles ? { hullKeepHoles: true } : {}) }, children), failureNotice: "" }
       : { group: null, failureNotice: t("status.hullFailed") };
   } catch (error) {
-    return { group: null, failureNotice: (noteManifoldFault(error) || isProgramLoadError(error)) ? localizedErrorDetail(error instanceof Error ? error.message : String(error ?? "")) : t("status.hullFailed") };
+    return { group: null, failureNotice: isProgramLoadError(error) ? t("error.programPartLoadFailed") : noteManifoldFault(error) ? localizedErrorDetail(error instanceof Error ? error.message : String(error ?? "")) : t("status.hullFailed") };
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);
   }
@@ -6759,7 +6760,8 @@ export async function buildGroupedShapeFromSelection(selected: WorkplaneShape[],
     return await groupedShapeFromSelection(selected, triangleLimit);
   } catch (error) {
     // The kernel's memory gave out (or the engine could not be loaded): a refusal with its reason, as after a timeout (geometryWorker.ts), which every caller tells.
-    if (!noteManifoldFault(error) && !isProgramLoadError(error)) throw error;
+    if (isProgramLoadError(error)) return { group: null, booleanSelection: [], hasSolid: false, hasHole: false, hasImportedMesh: false, consumed: false, failureNotice: t("error.programPartLoadFailed") };
+    if (!noteManifoldFault(error)) throw error;
     return { group: null, booleanSelection: [], hasSolid: false, hasHole: false, hasImportedMesh: false, consumed: false, failureNotice: localizedErrorDetail(error instanceof Error ? error.message : String(error ?? "")) };
   }
 }

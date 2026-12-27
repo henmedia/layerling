@@ -13,7 +13,7 @@ export function customFontErrorMessage(error: unknown) {
   const raw = error instanceof Error
     ? (error.name === "QuotaExceededError" && !/quota/i.test(error.message) ? `${error.name}: ${error.message}` : error.message || error.name)
     : String(error);
-  if (isProgramLoadError(error)) return localizedError(raw);
+  if (isProgramLoadError(error)) return t("error.programPartLoadFailed");
   return t("font.error.generic", { message: localizedError(raw) });
 }
 

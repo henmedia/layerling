@@ -3,7 +3,7 @@ import { shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { t } from "@/lib/i18n";
 import { formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
-import { isProgramLoadErrorMessage } from "@/lib/programLoadError";
+import { isProgramLoadError } from "@/lib/programLoadError";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import { HINGE_PIN_GRIP, HINGE_PIN_GRIP_SHARE } from "@/lib/lidTool";
 import { createLocalId } from "@/lib/localIds";
@@ -476,8 +476,9 @@ export async function splitBoltForShape(shape: WorkplaneShape, given?: Partial<B
     return { parts, pins: split.pins.length, pinDiameter: split.pinDiameter, pinLength: split.pinLength, headPinLength: split.headPinLength, placed: split.placed, filament: split.filament };
   } catch (error) {
     noteManifoldFault(error);
+    if (isProgramLoadError(error)) return { parts: null, error: t("error.programPartLoadFailed") };
     const message = error instanceof Error ? error.message : String(error ?? "");
-    return { parts: null, error: isProgramLoadErrorMessage(message) ? localizedErrorDetail(message) : t("boltSplit.error.kernel", { message: localizedErrorDetail(message) }) };
+    return { parts: null, error: t("boltSplit.error.kernel", { message: localizedErrorDetail(message) }) };
   } finally {
     Array.from(new Set(created)).forEach((value) => {
       try {

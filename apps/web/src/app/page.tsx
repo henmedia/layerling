@@ -5597,8 +5597,8 @@ export default function Home() {
       bytes = new Uint8Array(await file.arrayBuffer());
       // The ZIP code may fail to load (offline, a newer release on the server): the backup is then not read either.
       backupZip = await loadBackupZip();
-    } catch {
-      setDashboardNotice(t("notice.backupNotReadable", { name: file.name }));
+    } catch (error) {
+      setDashboardNotice(isProgramLoadError(error) ? localizedThrownError(error) : t("notice.backupNotReadable", { name: file.name }));
       return;
     }
     // The settings the backup brings (Discussion #1678): asked before anything is restored. The box is ticked when this
@@ -6185,10 +6185,10 @@ export default function Home() {
         try {
           const { zipHoldsDesigns } = await loadBackupZip();
           zipContents = await Promise.all(zips.map(async (file) => zipHoldsDesigns(new Uint8Array(await file.arrayBuffer()))));
-        } catch {
+        } catch (error) {
           // The ZIP code did not load (offline, a newer release on the server), or a file could not be read (taken
           // away meanwhile): a ZIP cannot be told from a backup now.
-          setDashboardNotice(t("notice.backupNotReadable", { name: zips[0].name }));
+          setDashboardNotice(isProgramLoadError(error) ? localizedThrownError(error) : t("notice.backupNotReadable", { name: zips[0].name }));
           return;
         }
       }
@@ -6753,7 +6753,11 @@ export default function Home() {
   /** What the server refused, said where the design is seen: the start page's line is not there while the editor is open. */
   const sayServerFailure = (projectId: string, error: unknown, fallback: string) => {
     // A TypeError is fetch without a connection: its English words help nobody. A program chunk load error says so.
-    const text = error instanceof Error && error.message && (isProgramLoadError(error) || !(error instanceof TypeError)) ? localizedError(error.message) : fallback;
+    const text = isProgramLoadError(error)
+      ? localizedThrownError(error)
+      : error instanceof Error && error.message && !(error instanceof TypeError)
+        ? localizedError(error.message)
+        : fallback;
     if (viewRef.current === "editor" && activeProjectIdRef.current === projectId) setOpenedMessage({ projectId, text, wrong: true });
     else setDashboardNotice(text, true);
   };
