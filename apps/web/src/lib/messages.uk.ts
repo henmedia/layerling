@@ -4620,6 +4620,8 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.type.crank": "Кривошип",
   "brick.type.gutter": "Ринва",
   "brick.type.steps": "Сходинки",
+  "brick.type.figure": "Фігурка",
+  "brick.figureNote": "Стоїть на двох шипах. Друкується стоячи, без підтримок.",
   "brick.warning.axleHoleTooSmall": "Отвори під вісь розташовані там, де сходяться чотири шипи, тому їм потрібно щонайменше 2 × 2 шипи; тут їх немає.",
   "library.section.bricksAdapter": "Цеглинки: для власних форм",
   "brick.type.studHoles": "Отвори під шипи",

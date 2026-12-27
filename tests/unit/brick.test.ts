@@ -205,7 +205,7 @@ describe("building bricks", () => {
     const restored = await importLylProject(await pack([shape({ brickType: "corner", brickLength: 4, brickWidth: 3, brickArm: 2, brickStuds: "center", brickHollow: false, brickScale: "large", brickPlay: -0.1, brickPlates: 6 })]));
     expect(restored.shapes[0]).toMatchObject({ kind: "brick", brickType: "corner", brickLength: 4, brickWidth: 3, brickArm: 2, brickStuds: "center", brickHollow: false, brickScale: "large", brickPlay: -0.1, brickPlates: 6 });
     await expect(pack([{ ...shape(), brickPlay: 1 } as WorkplaneShape]).then(importLylProject)).rejects.toThrow(/brickPlay/);
-    await expect(pack([{ ...shape(), brickType: "figure" } as never]).then(importLylProject)).rejects.toThrow(/brickType/);
+    await expect(pack([{ ...shape(), brickType: "statue" } as never]).then(importLylProject)).rejects.toThrow(/brickType/);
     await expect(pack([{ ...shape(), brickHollow: "yes" } as never]).then(importLylProject)).rejects.toThrow(/brickHollow/);
     await expect(pack([{ ...shape(), brickLength: 0 } as WorkplaneShape]).then(importLylProject)).rejects.toThrow(/brickLength/);
   });

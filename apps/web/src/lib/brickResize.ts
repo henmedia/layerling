@@ -1,4 +1,4 @@
-import { BRICK_GEAR_MAX_SIZE, BRICK_GEAR_MIN_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, brickBodyHeight, brickNaturalSize, brickSettings, type BrickFields, type BrickSettings } from "@/lib/brick";
+import { BRICK_GEAR_MAX_SIZE, BRICK_GEAR_MIN_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, brickBodyHeight, brickNaturalSize, brickPlatesLimits, brickSettings, type BrickFields, type BrickSettings } from "@/lib/brick";
 import type { WorkplaneShape } from "@/types/layerling";
 
 type BrickBox = { width: number; depth: number; height: number };
@@ -26,6 +26,7 @@ function keyBounds(settings: BrickSettings, key: BrickSizeKey): { min: number; m
     if (settings.brickType === "pin") return { min: base.min, max: BRICK_PIN_MAX_LENGTH };
     if (settings.brickType === "crank") return { min: 2, max: base.max };
   }
+  if (key === "brickPlates") return brickPlatesLimits(settings.brickType);
   if (key === "brickWidth" && settings.brickType === "steps") return { min: 2, max: base.max };
   return base;
 }

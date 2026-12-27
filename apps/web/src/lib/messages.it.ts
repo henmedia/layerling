@@ -4296,6 +4296,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "brick.type.crank": "Manovella",
   "brick.type.gutter": "Grondaia",
   "brick.type.steps": "Gradini",
+  "brick.type.figure": "Omino",
+  "brick.figureNote": "Sta su due bottoncini. Va stampato in piedi, senza supporti.",
   "brick.warning.axleHoleTooSmall": "I fori per assi stanno dove si incontrano quattro bottoncini, quindi servono almeno 2 × 2 bottoncini; questo pezzo non ne ha.",
   "library.section.bricksAdapter": "Mattoncini: per le tue forme",
   "brick.type.studHoles": "Fori per bottoncini",

@@ -4311,6 +4311,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "brick.type.crank": "Manivela",
   "brick.type.gutter": "Canalón",
   "brick.type.steps": "Escalones",
+  "brick.type.figure": "Figura",
+  "brick.figureNote": "Se apoya en dos espigas. Imprímela de pie, sin soportes.",
   "brick.warning.axleHoleTooSmall": "Los agujeros para ejes van donde se juntan cuatro espigas, así que necesitan al menos 2 × 2 espigas; esta pieza no tiene ninguno.",
   "library.section.bricksAdapter": "Bloques: para tus propias formas",
   "brick.type.studHoles": "Agujeros para espigas",

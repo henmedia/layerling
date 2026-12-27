@@ -4467,6 +4467,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.type.crank": "Korba",
   "brick.type.gutter": "Rynna",
   "brick.type.steps": "Schodki",
+  "brick.type.figure": "Ludzik",
+  "brick.figureNote": "Stoi na dwóch wypustkach. Drukuj na stojąco, bez podpór.",
   "brick.warning.axleHoleTooSmall": "Otwory na osie są tam, gdzie spotykają się cztery wypustki, więc potrzeba co najmniej 2 × 2 wypustek; ten klocek ich nie ma.",
   "library.section.bricksAdapter": "Klocki: do własnych kształtów",
   "brick.type.studHoles": "Otwory na wypustki",

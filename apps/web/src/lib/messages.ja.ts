@@ -4222,6 +4222,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "brick.type.crank": "クランク",
   "brick.type.gutter": "雨どい",
   "brick.type.steps": "階段",
+  "brick.type.figure": "人形",
+  "brick.figureNote": "2つのポッチの上に立ちます。立てたまま、サポートなしで印刷できます。",
   "brick.warning.axleHoleTooSmall": "軸穴は4つのポッチが集まる所に開くため、2×2ポッチ以上が必要です。この部品には穴がありません。",
   "library.section.bricksAdapter": "ブロック：自分のシェイプ用",
   "brick.type.studHoles": "ポッチ用の穴",

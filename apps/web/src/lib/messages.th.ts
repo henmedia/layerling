@@ -4214,6 +4214,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "brick.type.crank": "ข้อเหวี่ยง",
   "brick.type.gutter": "รางน้ำ",
   "brick.type.steps": "ขั้นบันได",
+  "brick.type.figure": "ตุ๊กตาคน",
+  "brick.figureNote": "ยืนบนปุ่มสองปุ่ม พิมพ์ในท่ายืนได้โดยไม่ต้องใช้ซัพพอร์ต",
   "brick.warning.axleHoleTooSmall": "รูเพลาอยู่ตรงที่ปุ่มสี่ปุ่มมาบรรจบกัน จึงต้องมีอย่างน้อย 2 × 2 ปุ่ม ชิ้นนี้ไม่มีรู",
   "library.section.bricksAdapter": "ตัวต่อ: สำหรับรูปทรงของคุณเอง",
   "brick.type.studHoles": "รูสำหรับปุ่ม",

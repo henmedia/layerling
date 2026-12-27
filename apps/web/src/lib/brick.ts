@@ -8,8 +8,8 @@
  * 3.2 mm high and a brick three plates (9.6 mm), studs 4.8 mm across and 1.8 mm high, a gap of 0.1 mm on every side so
  * neighbours do not rub, walls 1.2 mm and a top 1 mm thick, and underneath tubes 6.51 mm across between every four studs
  * (or thin pins in a row one stud wide) that grip the studs of the part below. The large scale doubles all of it (bricks
- * for small hands), the mini scale halves it. Only plain geometric parts are made: no lettering on the studs, no figures
- * and no names of a maker.
+ * for small hands), the mini scale halves it. Only plain geometric parts are made: no lettering on the studs and no names
+ * of a maker. The one figure (brickFigurePlan) is a design of its own, not a copy of a toy figure.
  *
  * The part stands as it prints: the studs up, its length (studs along) on x and its width (studs across) on z, the
  * bottom at y = 0. A sloped side falls towards the front (+z). The box follows the settings (brickNaturalSize); a box
@@ -20,12 +20,12 @@
 
 import { normalizeBoreRotation } from "@/lib/shaftBore";
 
-export type BrickType = "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps" | "studHoles" | "undersideHole" | "looseStuds";
+export type BrickType = "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps" | "figure" | "studHoles" | "undersideHole" | "looseStuds";
 export type BrickStuds = "all" | "none" | "center";
 export type BrickScale = "normal" | "large" | "mini";
 
 /** Brick types offered for creating and switching shapes in the UI and MCP. */
-export const BRICK_TYPES: readonly BrickType[] = ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch", "window", "door", "fence", "gear", "wheel", "hinge", "axleHole", "gutter", "steps", "studHoles", "undersideHole", "looseStuds"];
+export const BRICK_TYPES: readonly BrickType[] = ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch", "window", "door", "fence", "gear", "wheel", "hinge", "axleHole", "gutter", "steps", "figure", "studHoles", "undersideHole", "looseStuds"];
 
 /**
  * Legacy types taken out of the library and create lists (Discussion #1865), kept readable and buildable so designs
@@ -34,7 +34,7 @@ export const BRICK_TYPES: readonly BrickType[] = ["block", "slope", "invertedSlo
 export const BRICK_LEGACY_TYPES: readonly BrickType[] = ["axle", "pin", "beam", "crank"];
 
 /** All brick types accepted when reading saved designs (offered types plus legacy types). */
-export const BRICK_ALL_TYPES: readonly BrickType[] = ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch", "window", "door", "fence", "axle", "pin", "gear", "wheel", "hinge", "axleHole", "beam", "crank", "gutter", "steps", "studHoles", "undersideHole", "looseStuds"];
+export const BRICK_ALL_TYPES: readonly BrickType[] = ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch", "window", "door", "fence", "axle", "pin", "gear", "wheel", "hinge", "axleHole", "beam", "crank", "gutter", "steps", "figure", "studHoles", "undersideHole", "looseStuds"];
 
 /**
  * The parts that turn and join, for the pin-hole bricks: a gear and a wheel (offered), plus the legacy cross axle, pin,
@@ -62,14 +62,14 @@ export function brickIsCutter(type: BrickType): boolean {
   return type === "studHoles" || type === "undersideHole";
 }
 
-/** The parts that never carry studs on top: those that turn and join, a fence (its rail is too thin), a gutter, steps and the adapters. */
+/** The parts that never carry studs on top: those that turn and join, a fence (its rail is too thin), a gutter, steps, a figure and the adapters. */
 export function brickHasNoStuds(type: BrickType): boolean {
-  return brickIsMotionPart(type) || type === "fence" || type === "gutter" || type === "steps" || brickIsAdapter(type);
+  return brickIsMotionPart(type) || type === "fence" || type === "gutter" || type === "steps" || type === "figure" || brickIsAdapter(type);
 }
 
-/** The parts one stud wide whatever the width says: an axle, a pin, a beam and a crank. */
+/** The parts one stud wide whatever the width says: an axle, a pin, a beam, a crank and a figure. */
 export function brickIsOneWide(type: BrickType): boolean {
-  return type === "axle" || type === "pin" || type === "beam" || type === "crank";
+  return type === "axle" || type === "pin" || type === "beam" || type === "crank" || type === "figure";
 }
 
 /** The parts whose height is not set in plates: an axle (as high as wide), a pin (as long as its studs), a beam, and holes for studs and loose studs. */
@@ -187,6 +187,19 @@ export function normalizeBrickScale(value: unknown): BrickScale {
 export const BRICK_GEAR_MIN_SIZE = 2;
 export const BRICK_GEAR_MAX_SIZE = 6;
 export const BRICK_PIN_MAX_LENGTH = 4;
+/**
+ * A figure stands on two studs side by side and is 7 plates (a child) to 15 plates high: lower, its arms have no room
+ * between shoulder and hip, and higher it would not go through the library's door.
+ */
+export const BRICK_FIGURE_LENGTH = 2;
+export const BRICK_FIGURE_MIN_PLATES = 7;
+export const BRICK_FIGURE_MAX_PLATES = 15;
+
+/** What the height in plates may be for this type: the limits of every part, a figure's own narrower ones. */
+export function brickPlatesLimits(type: BrickType): { min: number; max: number } {
+  if (type === "figure") return { min: BRICK_FIGURE_MIN_PLATES, max: BRICK_FIGURE_MAX_PLATES };
+  return { min: BRICK_LIMITS.brickPlates.min, max: BRICK_LIMITS.brickPlates.max };
+}
 
 export function brickSettings(fields: BrickFields): BrickSettings {
   const type = normalizeBrickType(fields.brickType);
@@ -198,7 +211,9 @@ export function brickSettings(fields: BrickFields): BrickSettings {
       ? Math.min(length, BRICK_PIN_MAX_LENGTH)
       : type === "crank"
         ? Math.max(2, length)
-        : length;
+        : type === "figure"
+          ? BRICK_FIGURE_LENGTH
+          : length;
   const ownWidth = normalizeBrickNumber("brickWidth", fields.brickWidth);
   // Steps need two rows at least, one to step from and one to step onto.
   const width = type === "round" || type === "cone" || type === "gear" || type === "wheel"
@@ -208,13 +223,14 @@ export function brickSettings(fields: BrickFields): BrickSettings {
       : type === "steps"
         ? Math.max(2, ownWidth)
         : ownWidth;
+  const plates = brickPlatesLimits(type);
   const boreRotation = type === "gear" ? normalizeBoreRotation(fields.boreRotation) : 0;
   const arm = Math.min(normalizeBrickNumber("brickArm", fields.brickArm), Math.max(1, Math.min(length, width) - 1));
   return {
     brickType: type,
     brickLength: lengthOfType,
     brickWidth: width,
-    brickPlates: normalizeBrickNumber("brickPlates", fields.brickPlates),
+    brickPlates: Math.min(plates.max, Math.max(plates.min, normalizeBrickNumber("brickPlates", fields.brickPlates))),
     brickStuds: normalizeBrickStuds(fields.brickStuds),
     brickHollow: typeof fields.brickHollow === "boolean" ? fields.brickHollow : BRICK_DEFAULTS.brickHollow,
     brickScale: normalizeBrickScale(fields.brickScale),
@@ -563,6 +579,66 @@ export function brickHingePlan(settings: BrickSettings, m: BrickMeasures): { rad
   return { radius, hole: m.knuckleHole, axisZ: front + radius, shift: radius, knuckles, front };
 }
 
+/**
+ * One turned piece of a figure: an outline of radius and height, turned about an upright axis at x. It runs from the
+ * axis at the bottom to the axis at the top. A point with `arc` is reached on a circle about the axis at that height,
+ * any other in a straight line.
+ */
+export type BrickFigureTurn = { x: number; points: { r: number; z: number; arc?: number }[] };
+
+/**
+ * A little figure of a design of its own (Discussion #3085), in one piece: a round-ended sole with a hole for each of the
+ * two studs below, two legs, a soft-shouldered body, two arms that end at the hips and a ball for a head, whose nose
+ * shows the front (+z). It keeps within the two studs it stands on, so figures stand side by side. The height goes into
+ * the legs and the body; the head, the sole and every thickness stay. It prints standing without supports: the arms
+ * taper into the legs and the neck meets the head where they lean out by 45°.
+ */
+export function brickFigurePlan(settings: BrickSettings, m: BrickMeasures) {
+  if (settings.brickType !== "figure") return null;
+  const s = m.scale;
+  const height = brickBodyHeight(settings);
+  const footX = m.pitch / 2;
+  const sole = { reach: footX, radius: m.pitch / 2 - m.gap, height: m.plate, hole: m.hole / 2, holeDepth: m.studHoleDepth };
+  const head = 3.6 * s;
+  const headZ = height - head;
+  // The neck is as wide as the ball where the ball leans out by 45°.
+  const neck = head * Math.SQRT1_2;
+  const shoulder = height - 2 * head + 0.3 * s;
+  const hip = sole.height + 0.42 * (shoulder - sole.height);
+  const leg = 2.7 * s;
+  const boot = 3.5 * s;
+  const trunk = 3.2 * s;
+  const arm = 1.7 * s;
+  const armX = 6.1 * s;
+  const armTop = shoulder - 2.2 * s;
+  const armEnd = hip + 2 * s;
+  const tip = 0.3 * s;
+  const legTurn = (x: number): BrickFigureTurn => ({
+    x,
+    points: [
+      { r: 0, z: sole.height - 0.5 * s }, { r: boot, z: sole.height - 0.5 * s }, { r: boot, z: sole.height },
+      { r: leg, z: sole.height + boot - leg }, { r: leg, z: hip }, { r: 0, z: hip + leg, arc: hip },
+    ],
+  });
+  const armTurn = (x: number): BrickFigureTurn => ({
+    x,
+    points: [{ r: 0, z: armEnd - arm + tip }, { r: tip, z: armEnd - arm + tip }, { r: arm, z: armEnd }, { r: arm, z: armTop }, { r: 0, z: armTop + arm, arc: armTop }],
+  });
+  return {
+    height,
+    sole,
+    turns: [
+      legTurn(-footX), legTurn(footX), armTurn(-armX), armTurn(armX),
+      // The neck and the head.
+      { x: 0, points: [{ r: 0, z: shoulder - s }, { r: neck, z: shoulder - s }, { r: neck, z: headZ - neck }, { r: 0, z: height, arc: headZ }] },
+    ] as BrickFigureTurn[],
+    /** The body: this wide from its middle to each side's axis, `radius` thick around it, its shoulders rounded. */
+    trunk: { reach: 2 * s, radius: trunk, z0: hip, z1: shoulder },
+    /** The nose, a ball `y` in front of the head's middle. */
+    nose: { y: 3.05 * s, z: headZ - 0.2 * s, radius: 0.8 * s },
+  };
+}
+
 /** How deep the flat top row of a slope or ridge is (one stud, or none when the part is too narrow for one), in studs. */
 export function brickFlatRows(settings: BrickSettings): number {
   if (settings.brickType === "slope" || settings.brickType === "invertedSlope") return settings.brickWidth >= 2 ? 1 : 0;
@@ -769,6 +845,8 @@ export const BRICK_LIBRARY_ENTRIES: readonly { id: string; preset: BrickFields; 
   { id: "brick-windowWide", preset: { brickType: "window", brickLength: 6, brickWidth: 1, brickPlates: 6 }, color: "#e8e4da" },
   { id: "brick-door", preset: { brickType: "door", brickLength: 4, brickWidth: 1, brickPlates: 18 }, color: "#8f4f3f" },
   { id: "brick-fence", preset: { brickType: "fence", brickLength: 4, brickWidth: 1, brickPlates: 3 }, color: "#7a5a3a" },
+  // A little figure to stand on the bricks.
+  { id: "brick-figure", preset: { brickType: "figure", brickLength: 2, brickWidth: 1, brickPlates: 10 }, color: "#e6b422" },
   { id: "brick-gutter", preset: { brickType: "gutter", brickLength: 4, brickWidth: 1, brickPlates: 2 }, color: "#7a7f85" },
   { id: "brick-steps", preset: { brickType: "steps", brickLength: 2, brickWidth: 3, brickPlates: 9 }, color: "#c9b48a" },
   // Gears and wheels, for an axle of one's own, and a plate with axle holes.

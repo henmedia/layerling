@@ -4632,6 +4632,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.type.crank": "Кривошип",
   "brick.type.gutter": "Водосточный жёлоб",
   "brick.type.steps": "Ступени",
+  "brick.type.figure": "Фигурка",
+  "brick.figureNote": "Стоит на двух шипах. Печатается стоя, без поддержек.",
   "brick.warning.axleHoleTooSmall": "Отверстия для осей стоят там, где сходятся четыре шипа, поэтому нужно не меньше 2 × 2 шипов; у этой детали их нет.",
   "library.section.bricksAdapter": "Детали: для своих форм",
   "brick.type.studHoles": "Отверстия под шипы",

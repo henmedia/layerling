@@ -4373,6 +4373,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.type.crank": "Manivelă",
   "brick.type.gutter": "Jgheab",
   "brick.type.steps": "Trepte",
+  "brick.type.figure": "Omuleț",
+  "brick.figureNote": "Stă pe doi nopi. Se tipărește în picioare, fără suporturi.",
   "brick.warning.axleHoleTooSmall": "Găurile pentru axe stau unde se întâlnesc patru nopi, deci e nevoie de cel puțin 2 × 2 nopi; aceasta nu are niciuna.",
   "library.section.bricksAdapter": "Cărămizi: pentru formele tale",
   "brick.type.studHoles": "Găuri pentru nopi",

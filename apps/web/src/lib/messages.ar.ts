@@ -4724,6 +4724,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.type.crank": "ذراع تدوير",
   "brick.type.gutter": "مزراب",
   "brick.type.steps": "درجات",
+  "brick.type.figure": "مجسم شخص",
+  "brick.figureNote": "يقف على نتوءين. اطبعه واقفًا بلا دعامات.",
   "brick.warning.axleHoleTooSmall": "تقع ثقوب المحاور حيث تلتقي أربعة نتوءات، فتحتاج إلى 2 × 2 نتوءات على الأقل؛ هذه القطعة بلا ثقوب.",
   "library.section.bricksAdapter": "قطع البناء: لأشكالك الخاصة",
   "brick.type.studHoles": "ثقوب للنتوءات",
