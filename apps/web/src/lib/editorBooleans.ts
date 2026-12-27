@@ -752,11 +752,16 @@ function cuboidsOverlap(a: Cuboid, b: Cuboid) {
   );
 }
 
+function shapeHasMesh(shape: WorkplaneShape): boolean {
+  return shape.importedMesh ? shape.importedMesh.positions.length >= 9 : meshForShape(shape).faces.length > 0;
+}
+
 /**
  * Whether the box round a cutter reaches into the box round a body: a quick no for bodies that stand apart or only touch.
  * Unlike hasSolidHoleOverlap it lets a layer thinner than 0.01 mm count, which a cut does take away.
  */
 export function cutterReachesBody(body: WorkplaneShape, cutter: WorkplaneShape) {
+  if (!shapeHasMesh(body) || !shapeHasMesh(cutter)) return false;
   // A body wrapped round a cylinder has the whole cylinder's box, unturned: a part behind an arc counted, one at a turned oval did not.
   const boxOf = (shape: WorkplaneShape) => (shape.cylinderWrap ? boundsForShapesOfVertices([shape]) : meshAabb(shape));
   const a = boxOf(body);
@@ -4713,8 +4718,9 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
   if (sourceMesh.faces.length + cutterTriangleCount > triangleLimit) {
     return null;
   }
-  const cutterShapes = holes.map(paddedCutterShape);
-  const residualValidationShapes = holes;
+  const activeHoles = holes.filter(shapeHasMesh);
+  const cutterShapes = activeHoles.map(paddedCutterShape);
+  const residualValidationShapes = activeHoles;
   let cachedSourceCutTriangles: number | null = null;
   const sourceCutTriangles = () => {
     if (cachedSourceCutTriangles === null) {
@@ -4733,8 +4739,10 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
     result = runWithHoleFillTally(holeTally, () => {
       return withWholeArchParts(runtime, [...solids, ...cutterShapes], created, () => {
         const solid = shapesToManifoldUnion(runtime, solids, created, true);
+        if (!solid) return null;
+        if (cutterShapes.length === 0) return solid;
         const cutterSolid = shapesToManifoldUnion(runtime, cutterShapes, created, true);
-        if (!solid || !cutterSolid) return null;
+        if (!cutterSolid) return null;
         const cut = solid.subtract(cutterSolid);
         created.push(cut);
         return cut.status() !== "NoError" || cut.numTri() < 1 ? null : foldCutterPaddingSteps(cut, created);
@@ -4746,13 +4754,13 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
 
     const outputMesh = result.getMesh();
     const positions = manifoldMeshToPositions(outputMesh);
-    const resultChanged = positionsDifferFromMeshData(positions, sourceMesh);
+    const resultChanged = cutterShapes.length === 0 || positionsDifferFromMeshData(positions, sourceMesh);
     if (!resultChanged) {
       return null;
     }
     const hasImportedOperand = selection.some((shape) => Boolean(shape.importedMesh));
     const canUseResidualInteriorValidation =
-      !hasImportedOperand && holes.every((hole) => hole.kind === "box" && !hole.importedMesh && !hole.groupedShapes?.length && shapeCornerReliefDiameter(hole) === 0 && !isRoundedLegacyBox(hole)
+      !hasImportedOperand && activeHoles.length > 0 && activeHoles.every((hole) => hole.kind === "box" && !hole.importedMesh && !hole.groupedShapes?.length && shapeCornerReliefDiameter(hole) === 0 && !isRoundedLegacyBox(hole)
         // A tapered, twisted or leaning box hole fills only part of its box: the triangles left in that box are no sign of a failed cut.
         && !shapeHasShapeDeform(hole)
         && !shapeBoxFrame(hole));
@@ -4765,8 +4773,8 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
     }
 
     const group = meshPositionsToGroupShape(selection, solids, positions, options.idPrefix ?? "grouped-manifold-cut", groupChildren);
-    const usable = isUsableBooleanGroup(group, sourceMesh.faces.length);
-    const changedEnough = !looksLikeUnchangedBooleanResult(group, sourceMesh.faces.length, true) || sourceCutTriangles() > 0;
+    const usable = isUsableBooleanGroup(group, sourceMesh.faces.length, cutterShapes.length > 0);
+    const changedEnough = cutterShapes.length === 0 || !looksLikeUnchangedBooleanResult(group, sourceMesh.faces.length, true) || sourceCutTriangles() > 0;
     if (!usable || !changedEnough) {
       return null;
     }
@@ -5248,11 +5256,12 @@ async function manifoldBundleCutShape(selected: WorkplaneShape[], triangleLimit:
       cutters.set(shape, cutter);
       return cutter;
     };
+    const activeOuterHoles = outerHoles.filter(shapeHasMesh);
     const cutBody = () => {
       let result = shapesToManifoldUnion(runtime, solids, created, true);
       if (!result) return null;
-      if (outerHoles.length) {
-        const cutter = shapesToManifoldUnion(runtime, outerHoles.map(padded), created, true);
+      if (activeOuterHoles.length) {
+        const cutter = shapesToManifoldUnion(runtime, activeOuterHoles.map(padded), created, true);
         if (!cutter) return null;
         result = result.subtract(cutter);
         created.push(result);
@@ -5266,11 +5275,13 @@ async function manifoldBundleCutShape(selected: WorkplaneShape[], triangleLimit:
           ...bores.map((bore) => ({ holes: [bore], own: set.solids.filter((solid) => solid !== boreSolids.get(bore)) })),
         ];
         for (const { holes, own } of steps) {
-          if (holes.length === 0) continue;
-          let cutter = shapesToManifoldUnion(runtime, holes.map(padded), created, true);
+          const activeHoles = holes.filter(shapeHasMesh);
+          if (activeHoles.length === 0) continue;
+          let cutter = shapesToManifoldUnion(runtime, activeHoles.map(padded), created, true);
           if (!cutter) return null;
-          if (own.length) {
-            const kept = shapesToManifoldUnion(runtime, own.map(padded), created, true);
+          const activeOwn = own.filter(shapeHasMesh);
+          if (activeOwn.length) {
+            const kept = shapesToManifoldUnion(runtime, activeOwn.map(padded), created, true);
             if (!kept) return null;
             cutter = cutter.subtract(kept);
             created.push(cutter);
@@ -5283,7 +5294,7 @@ async function manifoldBundleCutShape(selected: WorkplaneShape[], triangleLimit:
       return foldCutterPaddingSteps(result, created);
     };
     return runWithHoleFillTally(holeTally, () => {
-      const holes = [...outerHoles, ...bundleSets.flatMap((set) => set.holes)];
+      const holes = [...activeOuterHoles, ...bundleSets.flatMap((set) => set.holes).filter(shapeHasMesh)];
       const result = withWholeArchParts(runtime, [...solids, ...holes.map(padded)], created, cutBody);
       if (!result) return null;
       const positions = manifoldMeshToPositions(result.getMesh());
@@ -5570,8 +5581,9 @@ export async function buildHullShapeFromSelection(groupable: WorkplaneShape[], t
         created.push(result);
       }
     }
-    if (holes.length) {
-      const cutter = shapesToManifoldUnion(runtime, holes.map(paddedCutterShape), created, true);
+    const activeHullHoles = holes.filter(shapeHasMesh);
+    if (activeHullHoles.length) {
+      const cutter = shapesToManifoldUnion(runtime, activeHullHoles.map(paddedCutterShape), created, true);
       if (!cutter) return { group: null, failureNotice: t("status.hullFailed") };
       result = result.subtract(cutter);
       created.push(result);
@@ -5640,8 +5652,9 @@ export async function buildBlendShapeFromSelection(groupable: WorkplaneShape[], 
     }
     let result = blendSolids(runtime, parts, radius, detail) as ManifoldSolid;
     created.push(result);
-    if (holes.length) {
-      const cutter = shapesToManifoldUnion(runtime, holes.map(paddedCutterShape), created, true);
+    const activeBlendHoles = holes.filter(shapeHasMesh);
+    if (activeBlendHoles.length) {
+      const cutter = shapesToManifoldUnion(runtime, activeBlendHoles.map(paddedCutterShape), created, true);
       if (!cutter) return failed;
       result = result.subtract(cutter);
       created.push(result);
@@ -5707,9 +5720,16 @@ function importedBooleanMeshShape(selection: WorkplaneShape[], groupChildren?: W
     return null;
   }
 
-  const cutterShapes = holes.map(paddedCutterShape);
-  const hasImportedHole = holes.some(shapeIsImportedHole);
-  const hasStraightImportedHole = holes.some((hole) => shapeIsImportedHole(hole) && !hasNonZeroRotation(hole));
+  const activeHoles = holes.filter(shapeHasMesh);
+  if (activeHoles.length === 0) {
+    if (sourceTriangleCount < 1) return null;
+    const group = meshPositionsToGroupShape(selection, solids, meshDataPositions(mergedSolidMesh), "grouped-import-cut", groupChildren);
+    return isUsableBooleanGroup(group, sourceTriangleCount, false) ? group : null;
+  }
+
+  const cutterShapes = activeHoles.map(paddedCutterShape);
+  const hasImportedHole = activeHoles.some(shapeIsImportedHole);
+  const hasStraightImportedHole = activeHoles.some((hole) => shapeIsImportedHole(hole) && !hasNonZeroRotation(hole));
   const sourceInteriorTriangles = cutterInteriorTriangleCount(mergedSolidMesh, cutterShapes);
   const sourceTouchedTriangles = cutterTouchedTriangleCount(mergedSolidMesh, cutterShapes);
   const sourceCutTriangles = Math.max(sourceInteriorTriangles, sourceTouchedTriangles);
@@ -5735,7 +5755,7 @@ function importedBooleanMeshShape(selection: WorkplaneShape[], groupChildren?: W
       let result = new Brush(geometryFromMeshData(mergedSolidMesh));
       result.updateMatrixWorld(true);
 
-      const operationHoles = attempt.rescueCoplanar ? holes.map(coplanarRescueCutterShape) : holes;
+      const operationHoles = attempt.rescueCoplanar ? activeHoles.map(coplanarRescueCutterShape) : activeHoles;
       operationHoles.forEach((hole) => {
         result = evaluator.evaluate(result, brushFromShape(hole, true), attempt.operation);
         result.updateMatrixWorld(true);
