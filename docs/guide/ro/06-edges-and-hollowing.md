@@ -68,6 +68,22 @@ La un grup, de exemplu un cilindru cu o gaură, muchia tratată aparține corpul
 
 O piesă importată ca STEP își păstrează și ea geometria CAD: teșiturile, rotunjirile și scobirea funcționează pe corpul din fișier, oricât de fin este desenată piesa pe ecran. STL, OBJ și 3MF aduc doar triunghiuri, iar o piesă desenată fin poate fi prea densă pentru instrumentul pentru muchii. Dacă o piesă este disponibilă și ca STEP, importă-o pe aceea. {{ui:editor.tool.makeExact}} transformă mai întâi o astfel de piesă într-un corp exact, cu plane și cilindri reali, vezi [Fișiere, salvare și partajare](chapter:files-and-saving), „Transformarea unei plase importate într-una exactă”.
 
+## Baghete de-a lungul muchiilor
+
+{{ui:editor.tool.moulding}}, de lângă {{ui:editor.tool.fillet}} și {{ui:editor.tool.chamfer}}, duce un profil de-a lungul muchiilor: o cornișă sub marginea unui acoperiș plat, o plintă, o ramă în jurul unei ferestre.
+
+1. Selectează un corp și fă clic pe {{ui:editor.tool.moulding}}.
+2. Alege muchiile ca la o rotunjire: fă clic pe ele una câte una, folosește {{ui:edge.topEdges}} sau {{ui:edge.bottomEdges}}, ori activează {{ui:edge.pickFace}} și fă clic pe o față pentru toate muchiile ei.
+3. Alege un profil, apoi setează {{ui:moulding.width}}, adică cât iese bagheta din perete, și {{ui:moulding.height}}, înălțimea ei pe perete. Previzualizarea urmează.
+4. Fă clic pe {{ui:edge.apply}}.
+
+Bagheta este un corp separat, așa că poate avea propria culoare. Grupeaz-o cu peretele când vrei o singură piesă. Este un corp exact: rotunjirile funcționează pe ea și apare în exportul STEP.
+
+- **Care față:** la o muchie se întâlnesc două fețe, iar bagheta stă lipită de cea mai verticală. Când amândouă sunt verticale, ca în jurul unei ferestre, o alege pe cea mai mare. {{ui:moulding.otherFace}} o mută pe cealaltă.
+- **Colțurile** dintre muchiile drepte sunt îmbinate la 45 de grade. Bagheta urmează și arcele de cerc, cum sunt marginea unui cilindru sau colțurile unei plăci rotunjite. Se termină drept acolo unde se termină muchiile alese, ca o plintă lângă o ușă.
+- {{ui:moulding.sketch}} preia conturul exterior al unei schițe din proiectul tău. Desenează-l cu peretele în stânga și muchia sus; este întins la mărimea setată.
+- **Sub un acoperiș înclinat** partea de sus a baghetei continuă în panta acoperișului, așa că urcă de la streașină pe fronton și trece peste coamă fără gol. Unde profilele nu se pot întâlni, de exemplu când un arc se depărtează de o muchie dreaptă, layerling te anunță, iar bagheta se termină acolo în tronsoane separate.
+
 ## Scobirea corpurilor
 
 Cutiile, cănile, carcasele și capacele au un lucru în comun: sunt goale pe dinăuntru, cu pereți de grosime egală. Exact asta face {{ui:editor.tool.hollow}}.

@@ -3694,6 +3694,33 @@ html[data-theme="dark"] .edge-modifier-quick-actions button.active:hover:not(:di
   margin-top: 7px;
 }
 
+/* The profiles of a moulding, each drawn from its end. */
+.moulding-profile-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.moulding-profile-options button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  padding: 5px 3px;
+  color: #6d5133;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  background: #fbf8f4;
+  border: 1px solid #d8c8b7;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
 .shell-opening-options button {
   min-width: 0;
   min-height: 30px;
@@ -3924,13 +3951,15 @@ html[data-theme="dark"] .model-scale-result {
   fill: #fff1e0;
 }
 
-.shell-opening-options button.active {
+.shell-opening-options button.active,
+.moulding-profile-options button.active {
   color: #5f3000;
   background: #f6d9ae;
   border-color: #d97813;
 }
 
-.shell-opening-options button:disabled {
+.shell-opening-options button:disabled,
+.moulding-profile-options button:disabled {
   cursor: default;
   opacity: 0.6;
 }
@@ -17685,13 +17714,15 @@ html[data-theme="dark"] .bed-overhang-warning {
   border-color: #a8601f;
 }
 
-html[data-theme="dark"] .shell-opening-options button {
+html[data-theme="dark"] .shell-opening-options button,
+html[data-theme="dark"] .moulding-profile-options button {
   color: #ddccb9;
   background: #35281b;
   border-color: #5a4633;
 }
 
-html[data-theme="dark"] .shell-opening-options button.active {
+html[data-theme="dark"] .shell-opening-options button.active,
+html[data-theme="dark"] .moulding-profile-options button.active {
   color: #ffb866;
   background: #4a3217;
   border-color: #c7772a;

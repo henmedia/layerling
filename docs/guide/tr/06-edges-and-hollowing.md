@@ -68,6 +68,22 @@ Bir pahın, yuvarlatmanın veya içini boşaltma işleminin yanında {{ui:edge.e
 
 STEP olarak içe aktarılan bir parça da CAD geometrisini korur: parça ekranda ne kadar ince çizilmiş olursa olsun dosyadaki gövde üzerinde pahlar, yuvarlatmalar ve içini boşaltma çalışır. STL, OBJ ve 3MF yalnızca üçgenleri getirir ve ince işlenmiş bir parça kenar aracı için fazla yoğun olabilir. Bir parça STEP olarak da mevcutsa onu içe aktarın. {{ui:editor.tool.makeExact}} böyle bir parçayı önce gerçek düzlemlere ve silindirlere sahip tam bir gövdeye dönüştürür; bkz. [Dosyalar, kaydetme ve paylaşma](chapter:files-and-saving), "İçe aktarılan bir ağı tam geometriye dönüştürme".
 
+## Kenarlar boyunca süs çıtaları
+
+{{ui:editor.tool.fillet}} ve {{ui:editor.tool.chamfer}} yanındaki {{ui:editor.tool.moulding}}, bir profili kenarlar boyunca yürütür: düz bir çatının kenarı altında korniş, süpürgelik, pencere çevresinde çerçeve.
+
+1. Bir gövde seçin ve {{ui:editor.tool.moulding}} düğmesine tıklayın.
+2. Kenarları yuvarlatmadaki gibi seçin: tek tek tıklayın, {{ui:edge.topEdges}} veya {{ui:edge.bottomEdges}} kullanın ya da {{ui:edge.pickFace}} seçeneğini açıp bir yüzeye tıklayarak tüm kenarlarını alın.
+3. Bir profil seçin; çıtanın duvardan ne kadar çıkacağını {{ui:moulding.width}} ile, duvar boyunca yüksekliğini {{ui:moulding.height}} ile ayarlayın. Önizleme buna göre güncellenir.
+4. {{ui:edge.apply}} düğmesine tıklayın.
+
+Süs çıtası ayrı bir gövdedir, bu yüzden kendi rengi olabilir. Tek parça istiyorsanız duvarla gruplayın. Tam (exact) bir gövdedir: üzerinde yuvarlatma çalışır ve STEP dışa aktarımında yer alır.
+
+- **Hangi yüz:** bir kenarda iki yüz birleşir ve çıta daha dik olana yaslanır. Pencere çevresinde olduğu gibi ikisi de dikse büyük olan seçilir. {{ui:moulding.otherFace}} onu diğerine taşır.
+- Düz kenarlar arasındaki **köşeler** gönyeli birleştirilir. Çıta, silindirin ağzı veya köşeleri yuvarlatılmış bir plakanın köşeleri gibi daire yaylarını da izler. Seçilen kenarların bittiği yerde, kapıdaki süpürgelik gibi düz kesilerek biter.
+- {{ui:moulding.sketch}}, tasarımınızdaki bir eskizin dış hattını alır. Duvar solda, kenar üstte olacak şekilde çizin; ayarladığınız boyuta esnetilir.
+- **Eğimli bir çatının altında** çıtanın üstü çatı eğiminde devam eder, böylece saçaktan kalkan duvar boyunca yukarı çıkar ve mahyayı boşluksuz geçer. Profillerin buluşamadığı yerde, örneğin bir yay düz bir kenardan uzaklaştığında, layerling bunu bildirir ve çıta orada ayrı parçalar olarak biter.
+
 ## Gövdelerin içini boşaltma
 
 Kutuların, kapların, muhafazaların ve kapakların ortak bir özelliği vardır: içleri boştur ve duvarları eşit kalınlıktadır. {{ui:editor.tool.hollow}} tam olarak bunu yapar.

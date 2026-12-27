@@ -68,6 +68,22 @@ Pada suatu kumpulan, katakan silinder dengan lubang, tepi yang dirawat itu milik
 
 Bahagian yang diimport sebagai STEP juga mengekalkan geometri CADnya: chamfer, fillet dan peronggaan berfungsi pada badan daripada fail itu, tidak kira sehalus mana bahagian itu dilukis pada skrin. STL, OBJ dan 3MF hanya membawa segi tiga, dan bahagian yang dilukis terlalu halus boleh menjadi terlalu padat untuk alat tepi. Jika sesuatu bahagian turut tersedia sebagai STEP, importlah fail itu. {{ui:editor.tool.makeExact}} menukarkan bahagian sedemikian menjadi badan tepat dengan satah dan silinder sebenar terlebih dahulu, lihat [Fail, penyimpanan dan perkongsian](chapter:files-and-saving), "Menjadikan jejaring yang diimport tepat".
 
+## Kumai di sepanjang tepi
+
+{{ui:editor.tool.moulding}}, di sebelah {{ui:editor.tool.fillet}} dan {{ui:editor.tool.chamfer}}, menjalankan profil di sepanjang tepi: kornis di bawah tepi bumbung rata, papan skirting, atau bingkai di sekeliling tingkap.
+
+1. Pilih satu jasad dan klik {{ui:editor.tool.moulding}}.
+2. Pilih tepi seperti untuk fillet: klik satu demi satu, ambil {{ui:edge.topEdges}} atau {{ui:edge.bottomEdges}}, atau hidupkan {{ui:edge.pickFace}} dan klik satu muka untuk semua tepinya.
+3. Pilih profil, dan tetapkan {{ui:moulding.width}} untuk sejauh mana ia menonjol dari dinding serta {{ui:moulding.height}} untuk tingginya di sepanjang dinding. Pratonton mengikutinya.
+4. Klik {{ui:edge.apply}}.
+
+Kumai ialah jasad tersendiri, jadi ia boleh mempunyai warnanya sendiri. Kumpulkannya dengan dinding apabila anda mahu satu bahagian. Ia jasad yang tepat: fillet berfungsi padanya, dan ia ada dalam eksport STEP.
+
+- **Muka yang mana:** dua muka bertemu pada satu tepi, dan kumai bersandar pada yang lebih tegak. Jika kedua-duanya tegak, seperti di sekeliling tingkap, ia mengambil yang lebih besar. {{ui:moulding.otherFace}} memindahkannya ke muka yang satu lagi.
+- **Bucu** antara tepi lurus dipotong serong (mitre). Kumai juga mengikut lengkok bulatan, seperti bibir silinder atau bucu plat yang dibulatkan. Ia berakhir dengan potongan tegak di tempat tepi yang dipilih berakhir, seperti papan skirting di pintu.
+- {{ui:moulding.sketch}} mengambil garis luar sebuah lakaran dalam reka bentuk anda. Lukis dengan dinding di sebelah kiri dan tepi di bahagian atas; ia diregangkan kepada saiz yang anda tetapkan.
+- **Di bawah bumbung condong** bahagian atas kumai diteruskan mengikut kecerunan bumbung, jadi ia berjalan dari cucur atap naik ke tebar layar dan melepasi perabung tanpa celah. Di tempat profil tidak dapat bertemu, contohnya apabila lengkok membelok menjauhi tepi lurus, layerling memaklumkannya dan kumai berakhir di situ dalam laluan berasingan.
+
 ## Mengosongkan badan
 
 Kotak, cawan, bekas dan penutup mempunyai satu persamaan: bahagian dalamnya kosong, dengan dinding yang sama tebalnya. Itulah yang dilakukan oleh {{ui:editor.tool.hollow}}.

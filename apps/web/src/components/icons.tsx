@@ -166,6 +166,7 @@ export {
   ToolbarDuplicateIcon,
   ToolbarExportIcon,
   ToolbarFilletIcon,
+  ToolbarMouldingIcon,
   ToolbarFlexiIcon,
   ToolbarHistoryIcon,
   ToolbarHollowIcon,

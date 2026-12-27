@@ -68,6 +68,22 @@ Sur un groupe, par exemple un cylindre percé d'un trou, le bord traité apparti
 
 Une pièce importée en STEP conserve également sa géométrie CAO : chanfreins, congés et travaux d'évidement sur le corps à partir du fichier, quelle que soit la finesse avec laquelle la pièce est dessinée à l'écran. STL, OBJ et 3MF n'apportent que des triangles, et une pièce finement dessinée peut être trop dense pour l'outil d'arêtes. Si une pièce est également disponible en STEP, importez-la. {{ui:editor.tool.makeExact}} transforme d'abord une telle pièce en corps exact avec de vrais plans et cylindres, voir [Fichiers, sauvegarde et partage](chapter:files-and-saving), "Rendre exact un maillage importé".
 
+## Moulures le long des arêtes
+
+{{ui:editor.tool.moulding}}, à côté de {{ui:editor.tool.fillet}} et {{ui:editor.tool.chamfer}}, fait courir un profil le long d'arêtes : une corniche sous le bord d'un toit plat, une plinthe, un cadre autour d'une fenêtre.
+
+1. Sélectionnez un corps et cliquez sur {{ui:editor.tool.moulding}}.
+2. Choisissez les arêtes comme pour un congé : cliquez dessus une par une, prenez {{ui:edge.topEdges}} ou {{ui:edge.bottomEdges}}, ou activez {{ui:edge.pickFace}} et cliquez sur une face pour prendre toutes ses arêtes.
+3. Choisissez un profil, puis réglez {{ui:moulding.width}}, la distance dont il dépasse du mur, et {{ui:moulding.height}}, sa hauteur le long de celui-ci. L'aperçu suit.
+4. Cliquez sur {{ui:edge.apply}}.
+
+La moulure est un corps à part entière : elle peut donc avoir sa propre couleur. Groupez-la avec le mur si vous voulez une seule pièce. C'est un corps exact : les congés fonctionnent dessus et elle figure dans un export STEP.
+
+- **Quelle face :** deux faces se rejoignent à une arête, et la moulure s'appuie contre la plus verticale. Quand les deux sont verticales, comme autour d'une fenêtre, elle prend la plus grande. {{ui:moulding.otherFace}} la passe sur l'autre.
+- **Les coins** entre arêtes droites sont coupés d'onglet. La moulure suit aussi les arcs de cercle, comme le bord d'un cylindre ou les coins d'une plaque arrondie. Elle se termine d'équerre là où s'arrêtent les arêtes choisies, comme une plinthe devant une porte.
+- {{ui:moulding.sketch}} reprend le contour extérieur d'une esquisse de votre projet. Dessinez-la avec le mur à gauche et l'arête en haut ; elle est étirée à la taille que vous réglez.
+- **Sous un toit en pente**, le haut de la moulure continue selon la pente du toit : elle monte ainsi de l'égout le long du pignon et passe le faîte sans interruption. Là où les profils ne peuvent pas se rejoindre, par exemple quand un arc s'écarte d'une arête droite, layerling le signale et la moulure s'y termine en tronçons séparés.
+
 ## Évider des corps
 
 Boîtes, tasses, étuis et couvercles ont un point commun : ils sont vides à l'intérieur, avec des parois d'égale épaisseur. C'est exactement ce que fait {{ui:editor.tool.hollow}}.

@@ -68,6 +68,22 @@ Pri skupini, na primer valju z izvrtino, obdelani rob spada k dokončanemu teles
 
 Del, uvožen kot STEP, prav tako obdrži svojo geometrijo CAD: posnetja, zaokrožitve in izdolbljenje delujejo na telesu iz datoteke, ne glede na to, kako fino je del narisan na zaslonu. STL, OBJ in 3MF prinesejo samo trikotnike, fino narisan del pa je lahko za obdelavo robov preveč gost. Če del obstaja tudi kot STEP, raje uvozi tega. {{ui:editor.tool.makeExact}} tak del najprej spremeni v natančno telo s pravimi ravninami in valji, glej [Datoteke, shranjevanje in deljenje](chapter:datoteke-in-shranjevanje), »Uvoženo mrežo naredi natančno«.
 
+## Okrasne letve ob robovih
+
+{{ui:editor.tool.moulding}}, poleg {{ui:editor.tool.fillet}} in {{ui:editor.tool.chamfer}}, vodi profil ob robovih: venec pod robom ravne strehe, talno letev, okvir okoli okna.
+
+1. Izberi eno telo in klikni {{ui:editor.tool.moulding}}.
+2. Izberi robove kot pri zaokrožitvi: klikaj jih enega za drugim, uporabi {{ui:edge.topEdges}} ali {{ui:edge.bottomEdges}} ali vklopi {{ui:edge.pickFace}} in klikni ploskev za vse njene robove.
+3. Izberi profil ter nastavi {{ui:moulding.width}}, torej koliko letev izstopa iz stene, in {{ui:moulding.height}}, njeno višino ob steni. Predogled sproti sledi.
+4. Klikni {{ui:edge.apply}}.
+
+Letev je samostojno telo, zato ima lahko svojo barvo. Združi jo s steno v skupino, če želiš en sam kos. To je natančno telo: zaokrožitve na njem delujejo in je v izvozu STEP.
+
+- **Katera ploskev:** na robu se stikata dve ploskvi in letev leži ob bolj pokončni. Če sta obe pokončni, kot okoli okna, vzame večjo. {{ui:moulding.otherFace}} jo prestavi na drugo.
+- **Vogali** med ravnimi robovi so spojeni zajeralno. Letev sledi tudi krožnim lokom, na primer robu valja ali vogalom zaobljene plošče. Kjer se izbrani robovi končajo, se konča ravno, kot talna letev pri vratih.
+- {{ui:moulding.sketch}} vzame zunanji obris skice v tvojem projektu. Nariši ga s steno na levi in robom na vrhu; raztegne se na nastavljeno velikost.
+- **Pod poševno streho** se vrh letve nadaljuje v naklonu strehe, zato teče od kapi po čelni steni navzgor in čez sleme brez vrzeli. Kjer se profili ne morejo stikati, na primer ko se lok odmakne od ravnega roba, layerling to sporoči in letev se tam konča v ločenih delih.
+
 ## Izdolbljenje teles
 
 Škatle, kozarci, ohišja in pokrovi imajo skupno eno stvar: znotraj so prazni, s stenami enake debeline. Natanko to naredi {{ui:editor.tool.hollow}}.

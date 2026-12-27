@@ -33,6 +33,7 @@ import { hasRimAgainstCone, withConeRimsTurned } from "@/lib/cadConeRims";
 import { chamferDistAngleFromSharedFaces } from "@/lib/cadChamferReference";
 import { outwardEdgeSolid } from "@/lib/cadOutwardEdge";
 import { isBundleScopeKey } from "@/lib/cadModifierGroups";
+import { MOULDING_FAILED_MESSAGE, mouldingSolid } from "@/lib/cadMoulding";
 import { cadLidSolid } from "@/lib/cadLid";
 import { concaveFilletSolid } from "@/lib/cadConcaveFillet";
 import { cadFaceList, cadFaceTessellation, DELETE_FACES_UNCHANGED_MESSAGE, deleteFacesSolid } from "@/lib/cadDeleteFaces";
@@ -2238,7 +2239,17 @@ function answerPreview(activeCad: OcctKernel, request: EdgePreviewRequest, liste
       if (!lid) throw new Error("The lid cannot be built as an exact body");
       componentResults.push(lid);
     }
-    for (let owner = 0; request.kind !== "lid" && owner < baseSolids.length; owner += 1) {
+    // A moulding (Discussion #3106) is one too, along edges of the whole one.
+    let openCorners = 0;
+    if (request.kind === "moulding") {
+      if (!request.mouldingProfile) throw new Error(MOULDING_FAILED_MESSAGE);
+      const faces = activeCad.getSubShapes(baseShape, "face");
+      const edges = selected.map(({ id, edge }) => ({ edge, faces: (edgeInfos.find((info) => info.id === id)?.faceIds ?? []).map((face) => faces[face]) }));
+      const made = mouldingSolid(activeCad, edges, { profile: request.mouldingProfile, otherFace: request.moulding?.otherFace === true });
+      openCorners = made.openCorners;
+      componentResults.push(made.solid);
+    }
+    for (let owner = 0; request.kind !== "lid" && request.kind !== "moulding" && owner < baseSolids.length; owner += 1) {
       const solid = baseSolids[owner];
       const componentEntries = selected.filter((entry) => entry.owner === owner);
       const componentEdges = componentEntries.map((entry) => entry.edge);
@@ -2492,7 +2503,7 @@ function answerPreview(activeCad: OcctKernel, request: EdgePreviewRequest, liste
       };
     });
     post(
-      { type: "preview", requestId: request.requestId, positions: mesh.positions, normals: mesh.normals, indices: mesh.indices, triangleCount: mesh.triangleCount, brep, displayEdges, components, deflection, ...(cornerEdgeIds.length ? { cornerEdgeIds: listed(cornerEdgeIds) } : {}), ...(innerCorners.count ? { innerCorners: { count: innerCorners.count, amount: innerCorners.amount } } : {}) },
+      { type: "preview", requestId: request.requestId, positions: mesh.positions, normals: mesh.normals, indices: mesh.indices, triangleCount: mesh.triangleCount, brep, displayEdges, components, deflection, ...(cornerEdgeIds.length ? { cornerEdgeIds: listed(cornerEdgeIds) } : {}), ...(innerCorners.count ? { innerCorners: { count: innerCorners.count, amount: innerCorners.amount } } : {}), ...(openCorners ? { openCorners } : {}) },
       // Each buffer once: a buffer listed twice cannot be handed over.
       [...new Set([
         mesh.positions.buffer,

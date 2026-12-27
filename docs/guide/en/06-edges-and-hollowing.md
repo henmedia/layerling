@@ -68,6 +68,22 @@ On a group, say a cylinder with a hole, the treated edge belongs to the finished
 
 A part imported as STEP keeps its CAD geometry too: chamfers, fillets and hollowing work on the body from the file, however finely the part is drawn on screen. STL, OBJ and 3MF bring only triangles, and a finely drawn part can be too dense for the edge tool. If a part is also available as STEP, import that. {{ui:editor.tool.makeExact}} turns such a part into an exact body with real planes and cylinders first, see [Files, saving and sharing](chapter:files-and-saving), "Making an imported mesh exact".
 
+## Mouldings along edges
+
+{{ui:editor.tool.moulding}}, next to {{ui:editor.tool.fillet}} and {{ui:editor.tool.chamfer}}, runs a profile along edges: a cornice under the edge of a flat roof, a skirting board, a frame round a window.
+
+1. Select one body and click {{ui:editor.tool.moulding}}.
+2. Pick the edges as for a fillet: click them one by one, take {{ui:edge.topEdges}} or {{ui:edge.bottomEdges}}, or switch on {{ui:edge.pickFace}} and click a face for all its edges.
+3. Choose a profile, and set {{ui:moulding.width}} for how far it stands out of the wall and {{ui:moulding.height}} for its height along it. The preview follows.
+4. Click {{ui:edge.apply}}.
+
+The moulding is a body of its own, so it can have its own colour. Group it with the wall when you want one piece. It is an exact body: fillets work on it, and it is in a STEP export.
+
+- **Which face:** two faces meet at an edge, and the moulding lies against the more upright one. Where both stand upright, as round a window, it takes the larger. {{ui:moulding.otherFace}} moves it to the other.
+- **Corners** between straight edges are mitred. The moulding also follows arcs of a circle, such as the rim of a cylinder or the corners of a rounded plate. It ends square where the picked edges end, as a skirting board does at a door.
+- {{ui:moulding.sketch}} takes the outer outline of a sketch in your design. Draw it with the wall on the left and the edge at the top; it is stretched to the size you set.
+- **Under a sloping roof** the top of the moulding goes on in the slope of the roof, so it runs from the eave up the gable and over the ridge without a gap. Where profiles cannot meet, such as where an arc bends away from a straight edge, layerling says so and the moulding ends there in separate runs.
+
 ## Hollowing bodies
 
 Boxes, cups, cases and covers have one thing in common: they are empty inside, with walls of equal thickness. That is exactly what {{ui:editor.tool.hollow}} does.

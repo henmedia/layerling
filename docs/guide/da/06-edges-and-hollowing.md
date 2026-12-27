@@ -68,6 +68,22 @@ På en gruppe, for eksempel en cylinder med et hul, hører den behandlede kant t
 
 En del importeret som STEP beholder også sin CAD-geometri: fas, rund og udhuling virker på formen fra filen, uanset hvor fint delen er tegnet på skærmen. STL, OBJ og 3MF bringer kun trekanter, og en fint tegnet del kan være for tæt for kantværktøjet. Hvis en del også er tilgængelig som STEP, importér den. {{ui:editor.tool.makeExact}} gør først sådan en del til en eksakt form med rigtige planer og cylindre, se [Filer, lagring og deling](chapter:files-and-saving), "Gør et importeret mesh eksakt".
 
+## Lister langs kanter
+
+{{ui:editor.tool.moulding}}, ved siden af {{ui:editor.tool.fillet}} og {{ui:editor.tool.chamfer}}, fører en profil langs kanter: en gesims under kanten på et fladt tag, en fodliste eller en ramme om et vindue.
+
+1. Vælg ét legeme og klik på {{ui:editor.tool.moulding}}.
+2. Vælg kanterne som ved en runding: klik på dem én ad gangen, brug {{ui:edge.topEdges}} eller {{ui:edge.bottomEdges}}, eller slå {{ui:edge.pickFace}} til og klik på en flade for at få alle dens kanter.
+3. Vælg en profil, og indstil {{ui:moulding.width}} for, hvor langt den springer ud fra væggen, og {{ui:moulding.height}} for dens højde langs væggen. Forhåndsvisningen følger med.
+4. Klik på {{ui:edge.apply}}.
+
+Listen er et legeme for sig selv, så den kan have sin egen farve. Gruppér den med væggen, når du vil have ét stykke. Den er et eksakt legeme: rundinger virker på den, og den kommer med i en STEP-eksport.
+
+- **Hvilken flade:** to flader mødes i en kant, og listen ligger mod den mest lodrette. Hvor begge står lodret, som omkring et vindue, tager den den største. {{ui:moulding.otherFace}} flytter den til den anden.
+- **Hjørner** mellem lige kanter samles i gering. Listen følger også cirkelbuer, såsom randen på en cylinder eller hjørnerne på en afrundet plade. Den ender lige afskåret, hvor de valgte kanter slutter, ligesom en fodliste ved en dør.
+- {{ui:moulding.sketch}} bruger den ydre kontur af en skitse i dit design. Tegn den med væggen til venstre og kanten øverst; den strækkes til den størrelse, du indstiller.
+- **Under et skråt tag** fortsætter toppen af listen i tagets hældning, så den løber fra tagfoden op ad gavlen og over rygningen uden mellemrum. Hvor profiler ikke kan mødes, for eksempel hvor en bue drejer væk fra en lige kant, siger layerling til, og listen ender dér i separate forløb.
+
 ## Udhuling af former
 
 Kasser, krus, kabinetter og låg har én ting til fælles: de er tomme indeni, med vægge af jævn tykkelse. Det er præcis det {{ui:editor.tool.hollow}} gør.

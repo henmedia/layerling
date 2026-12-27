@@ -4,7 +4,7 @@ import { getEditorProfile } from "@/lib/editorProfile";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Check, LoaderCircle, Minus, Pencil, Plus, RotateCcw, X } from "lucide-react";
 import { displayStepFromMillimeters, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput, parseLengthInput } from "@/lib/measurementUnits";
 import type { CadModifierKind, CadModifierQuality } from "@/lib/cadModifierTypes";
@@ -377,8 +377,11 @@ export function EdgeModifierPanel({
   onEditFeature,
   onApply,
   onCancel,
+  mouldingFields,
 }: {
   kind: CadModifierKind;
+  /** A moulding's own settings (Discussion #3106), in the place of the size and what goes with cutting an edge. */
+  mouldingFields?: ReactNode;
   amount: number;
   maxAmount: number;
   chamferAngle: number;
@@ -453,7 +456,8 @@ export function EdgeModifierPanel({
 }) {
   const onlyVisibleEdgesOption = kind === "fillet" ? getEditorProfile()?.tools.fillet?.options?.onlyVisibleEdges : undefined;
   useLanguage();
-  const title = kind === "fillet" ? t("edge.filletTitle") : kind === "chamfillet" ? t("edge.chamfilletTitle") : t("edge.chamferTitle");
+  const moulding = kind === "moulding";
+  const title = moulding ? t("moulding.title") : kind === "fillet" ? t("edge.filletTitle") : kind === "chamfillet" ? t("edge.chamfilletTitle") : t("edge.chamferTitle");
   const amountMin = Math.min(MIN_EDGE_MODIFIER_AMOUNT, Math.max(Number.EPSILON, maxAmount));
   const amountMax = Math.max(amountMin, maxAmount);
   const variable = kind === "fillet" && endAmount !== null;
@@ -477,8 +481,8 @@ export function EdgeModifierPanel({
           <span>{!prepared && error && !busy ? null : edgeModifierSelectionStatus(prepared, selectedCount, availableCount)}</span>
         </div>
         <div className="panel-header-actions">
-          <GuideHelpLink section="edgeTreatment" />
-          <button type="button" aria-label={kind === "fillet" ? t("edge.cancelFillet") : t("edge.cancelChamfer")} onClick={onCancel}><X size={20} /></button>
+          <GuideHelpLink section={moulding ? "moulding" : "edgeTreatment"} />
+          <button type="button" aria-label={moulding ? t("moulding.cancel") : kind === "fillet" ? t("edge.cancelFillet") : t("edge.cancelChamfer")} onClick={onCancel}><X size={20} /></button>
         </div>
       </div>
 
@@ -576,7 +580,9 @@ export function EdgeModifierPanel({
         </label>
       ) : null}
 
-      <EdgeModifierSlider
+      {mouldingFields}
+
+      {moulding ? null : <EdgeModifierSlider
         label={kind === "fillet" ? t(variable ? "edge.radiusStart" : "edge.radius") : t("edge.distance")}
         value={outwardOn ? -amount : amount}
         min={outwardAvailable ? -amountMax : amountMin}
@@ -591,7 +597,7 @@ export function EdgeModifierPanel({
           if (outwardAvailable && onOutwardChange && (value < 0) !== outwardOn) onOutwardChange(value < 0);
           onAmountChange(Math.max(amountMin, Math.abs(value)));
         }}
-      />
+      />}
 
       {variable && onEndAmountChange ? (
         <>
@@ -616,7 +622,7 @@ export function EdgeModifierPanel({
 
       {(kind === "chamfer" && !outwardOn) || kind === "chamfillet" ? <EdgeModifierSlider label={t("edge.angle")} value={chamferAngle} min={kind === "chamfillet" ? 15 : 5} max={kind === "chamfillet" ? 75 : 85} step={1} decimals={2} unit="°" workspace={workspace} disabled={!prepared} onChange={onChamferAngleChange} /> : null}
 
-      {plateOverhang && !outwardOn ? (
+      {plateOverhang && !outwardOn && !moulding ? (
         // A rounded edge on the plate begins level with it, so its first layers hang in the air: say it here, where
         // the size is set, and what prints instead. The angle is rounded down, as in the line under the view.
         <p className="edge-modifier-note" role="note" data-testid="edge-plate-overhang">
@@ -637,7 +643,7 @@ export function EdgeModifierPanel({
         <input type="checkbox" checked={tangentChain} disabled={!prepared} onChange={(event) => onTangentChainChange(event.currentTarget.checked)} />
         <span>{t("edge.tangentChains")}</span>
       </label>
-      {impliedEdgeCount > 0 ? (
+      {impliedEdgeCount > 0 && !moulding ? (
         // The kernel always carries a chamfer or fillet on along edges that continue smoothly;
         // the switch above only decides what a click picks, so say what will happen (#161).
         <p className="edge-modifier-note" role="note">
@@ -645,10 +651,10 @@ export function EdgeModifierPanel({
         </p>
       ) : null}
 
-      <label className="edge-modifier-check">
+      {moulding ? null : <label className="edge-modifier-check">
         <input type="checkbox" checked={preserveEdgeSize} disabled={!prepared} onChange={(event) => onPreserveEdgeSizeChange(event.currentTarget.checked)} />
         <span>{t("edge.keepSize")}</span>
-      </label>
+      </label>}
 
       <label className="edge-modifier-field">
         <span>{t("edge.previewQuality")}</span>

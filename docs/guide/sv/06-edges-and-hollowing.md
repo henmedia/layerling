@@ -68,6 +68,22 @@ På en grupp, säg en cylinder med hål, tillhör den bearbetade kanten den fär
 
 En del som importerats som STEP behåller sin CAD-geometri också: avrundning, fasning och urgröpning fungerar direkt på filens kropp oavsett hur fint delen ritas på skärmen. STL, OBJ och 3MF bär bara trianglar, och en tätt indelad del kan bli för tät för kantverktyget. Finns delen även som STEP bör du importera den i stället. {{ui:editor.tool.makeExact}} omvandlar en sådan del till en exakt kropp med riktiga plan och cylindrar först, se [Filer, lagring och delning](chapter:files-and-saving), ”Göra ett importerat nät exakt”.
 
+## Profillister längs kanter
+
+{{ui:editor.tool.moulding}}, bredvid {{ui:editor.tool.fillet}} och {{ui:editor.tool.chamfer}}, drar en profil längs kanter: en taklist under kanten på ett platt tak, en golvsockel, en ram runt ett fönster.
+
+1. Markera en kropp och klicka på {{ui:editor.tool.moulding}}.
+2. Välj kanterna som för en avrundning: klicka på dem en i taget, använd {{ui:edge.topEdges}} eller {{ui:edge.bottomEdges}}, eller slå på {{ui:edge.pickFace}} och klicka på en yta för att få alla dess kanter.
+3. Välj en profil och ställ in {{ui:moulding.width}}, hur långt listen sticker ut från väggen, och {{ui:moulding.height}}, hur hög den är längs väggen. Förhandsvisningen följer med.
+4. Klicka på {{ui:edge.apply}}.
+
+Listen är en egen kropp och kan därför ha en egen färg. Gruppera den med väggen när du vill ha ett stycke. Den är en exakt kropp: avrundningar fungerar på den och den följer med i en STEP-export.
+
+- **Vilken yta:** två ytor möts i en kant, och listen ligger mot den mest upprätta. Står båda upprätt, som runt ett fönster, väljs den största. {{ui:moulding.otherFace}} flyttar den till den andra.
+- **Hörn** mellan raka kanter geras. Listen följer också cirkelbågar, till exempel kanten på en cylinder eller hörnen på en rundad platta. Den slutar rakt där de valda kanterna slutar, som en golvsockel vid en dörr.
+- {{ui:moulding.sketch}} tar den yttre konturen av en skiss i din design. Rita den med väggen till vänster och kanten överst; den sträcks till den storlek du ställt in.
+- **Under ett sluttande tak** fortsätter listens överdel i takets lutning, så att den går från takfoten upp längs gaveln och över nocken utan glipa. Där profilerna inte kan mötas, till exempel när en båge viker av från en rak kant, säger layerling till och listen slutar där i separata delar.
+
 ## Gröpa ur kroppar
 
 Lådor, koppar, höljen och kåpor har en sak gemensam: de är tomma inuti med jämntjocka väggar. Det är precis vad {{ui:editor.tool.hollow}} gör.

@@ -68,6 +68,22 @@ Egy csoportnál, mondjuk egy lyukas hengernél, a megmunkált él a kész testhe
 
 Egy STEP-ként importált alkatrész is megtartja a CAD-geometriáját: az élletörés, a lekerekítés és a kiüregelés a fájlból származó testen működik, akármilyen finoman rajzolódik is az alkatrész a képernyőn. Az STL, az OBJ és a 3MF csak háromszögeket hoz, és egy finoman rajzolt alkatrész túl sűrű lehet az élműveleti eszközhöz. Ha egy alkatrész STEP-ként is elérhető, azt importáld. A(z) {{ui:editor.tool.makeExact}} az ilyen alkatrészt előbb valódi síkokból és hengerekből álló pontos testté alakítja, lásd [Fájlok, mentés és megosztás](chapter:files-and-saving), „Importált háló pontossá tétele”.
 
+## Díszlécek az élek mentén
+
+A {{ui:editor.tool.fillet}} és a {{ui:editor.tool.chamfer}} mellett található {{ui:editor.tool.moulding}} egy profilt futtat végig az éleken: párkányt egy lapostető pereme alatt, szegőlécet vagy keretet egy ablak körül.
+
+1. Jelölj ki egy testet, és kattints erre: {{ui:editor.tool.moulding}}.
+2. Válaszd ki az éleket úgy, mint lekerekítésnél: kattints rájuk egyenként, használd ezt: {{ui:edge.topEdges}} vagy {{ui:edge.bottomEdges}}, vagy kapcsold be ezt: {{ui:edge.pickFace}}, és kattints egy felületre az összes éléhez.
+3. Válassz profilt, és állítsd be: {{ui:moulding.width}} (mennyire áll ki a falból) és {{ui:moulding.height}} (magassága a fal mentén). Az előnézet követi a változást.
+4. Kattints erre: {{ui:edge.apply}}.
+
+A díszléc önálló test, ezért saját színe lehet. Csoportosítsd a fallal, ha egy darabot szeretnél. Pontos test: a lekerekítés működik rajta, és benne van a STEP exportban.
+
+- **Melyik lap:** egy élnél két lap találkozik, és a léc a függőlegesebbre simul. Ahol mindkettő függőleges, például egy ablak körül, a nagyobbat választja. A {{ui:moulding.otherFace}} átteszi a másikra.
+- **Az egyenes élek közötti sarkok** gérbe vágva találkoznak. A léc a köríveket is követi, például egy henger peremét vagy egy lekerekített lap sarkait. Ott, ahol a kiválasztott élek véget érnek, egyenesre vágva végződik, mint a szegőléc az ajtónál.
+- A {{ui:moulding.sketch}} egy vázlat külső körvonalát veszi át a tervedből. Úgy rajzold meg, hogy a fal balra, az él felül legyen; a beállított méretre nyúlik.
+- **Ferde tető alatt** a léc teteje a tető lejtésében folytatódik, így az eresztől az oromfalon fel és a gerincen át hézag nélkül fut. Ahol a profilok nem tudnak találkozni, például ahol egy ív elkanyarodik egy egyenes éltől, a layerling jelzi, és a léc ott külön szakaszokban végződik.
+
 ## Testek kiüregelése
 
 A dobozokban, poharakban, házakban és fedelekben közös, hogy belül üresek, egyenletes vastagságú falakkal. Pontosan ezt csinálja a {{ui:editor.tool.hollow}}.

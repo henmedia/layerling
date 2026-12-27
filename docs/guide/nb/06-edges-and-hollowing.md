@@ -68,6 +68,22 @@ På en gruppe, for eksempel en sylinder med et hull, tilhører den behandlede ka
 
 En del som er importert som STEP, beholder også CAD-geometrien sin: faser, avrundinger og uthuling virker direkte på legemet fra filen, uansett hvor fint delen tegnes på skjermen. STL, OBJ og 3MF har bare trekanter, og en fint tegnet del kan være for tett for kantverktøyet. Hvis en del også finnes som STEP, bør du importere den i stedet. Verktøyet {{ui:editor.tool.makeExact}} gjør først en slik del om til et eksakt legeme med ekte plan og sylindere, se [Filer, lagring og deling](chapter:files-and-saving), «Gjøre et importert nett eksakt».
 
+## Lister langs kanter
+
+{{ui:editor.tool.moulding}}, ved siden av {{ui:editor.tool.fillet}} og {{ui:editor.tool.chamfer}}, fører en profil langs kanter: en gesims under kanten på et flatt tak, en fotlist eller en ramme rundt et vindu.
+
+1. Velg ett legeme og klikk på {{ui:editor.tool.moulding}}.
+2. Velg kantene som for en avrunding: klikk på dem én og én, bruk {{ui:edge.topEdges}} eller {{ui:edge.bottomEdges}}, eller slå på {{ui:edge.pickFace}} og klikk på en flate for å få alle kantene dens.
+3. Velg en profil, og sett {{ui:moulding.width}} for hvor langt den stikker ut fra veggen og {{ui:moulding.height}} for høyden langs veggen. Forhåndsvisningen følger med.
+4. Klikk på {{ui:edge.apply}}.
+
+Listen er et eget legeme, så den kan ha sin egen farge. Grupper den med veggen når du vil ha ett stykke. Den er et eksakt legeme: avrundinger virker på den, og den er med i en STEP-eksport.
+
+- **Hvilken flate:** to flater møtes i en kant, og listen ligger mot den mest loddrette. Der begge står loddrett, som rundt et vindu, tar den den største. {{ui:moulding.otherFace}} flytter den til den andre.
+- **Hjørner** mellom rette kanter gjæres. Listen følger også sirkelbuer, for eksempel randen på en sylinder eller hjørnene på en avrundet plate. Den ender rett avkuttet der de valgte kantene slutter, slik en fotlist gjør ved en dør.
+- {{ui:moulding.sketch}} bruker ytterkonturen til en skisse i designet ditt. Tegn den med veggen til venstre og kanten øverst; den strekkes til størrelsen du angir.
+- **Under et skrått tak** fortsetter toppen av listen i takets helning, slik at den løper fra takfoten opp gavlen og over mønet uten glipper. Der profilene ikke kan møtes, for eksempel der en bue bøyer bort fra en rett kant, sier layerling fra, og listen ender der i separate løp.
+
 ## Hule ut legemer
 
 Bokser, kopper, etuier og deksler har én ting til felles: de er tomme inni, med vegger av lik tykkelse. Det er akkurat dette {{ui:editor.tool.hollow}} gjør.

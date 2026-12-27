@@ -68,6 +68,22 @@ Na sloučeném celku, například válci s otvorem, patří upravovaná hrana v�
 
 Přesnou geometrii si zachová i import STEP. Úpravy hran a dutiny pracují s tělesem ze souboru bez ohledu na jemnost zobrazení. STL, OBJ a 3MF obsahují pouze trojúhelníky a příliš hustá síť může překročit možnosti nástroje. Je-li díl dostupný i jako STEP, použijte jej. {{ui:editor.tool.makeExact}} z takového dílu nejdřív udělá přesné těleso se skutečnými rovinami a válci, viz [Soubory, ukládání a sdílení](chapter:files-and-saving), „Převod importované sítě na přesné těleso“.
 
+## Lišty podél hran
+
+{{ui:editor.tool.moulding}} vedle nástrojů {{ui:editor.tool.fillet}} a {{ui:editor.tool.chamfer}} vede profil podél hran: římsu pod okrajem ploché střechy, soklovou lištu nebo rám kolem okna.
+
+1. Vyberte jedno těleso a klikněte na {{ui:editor.tool.moulding}}.
+2. Vyberte hrany jako u zaoblení: klikejte na ně jednu po druhé, použijte {{ui:edge.topEdges}} nebo {{ui:edge.bottomEdges}}, nebo zapněte {{ui:edge.pickFace}} a kliknutím na plochu vezměte všechny její hrany.
+3. Zvolte profil a nastavte {{ui:moulding.width}} (jak daleko vystupuje ze stěny) a {{ui:moulding.height}} (výšku podél stěny). Náhled se průběžně upravuje.
+4. Klikněte na {{ui:edge.apply}}.
+
+Lišta je samostatné těleso, takže může mít vlastní barvu. Když chcete jeden kus, sloučte ji se stěnou. Je to přesné těleso: fungují na něm zaoblení a je i v exportu STEP.
+
+- **Která plocha:** v hraně se setkávají dvě plochy a lišta přiléhá k té svislejší. Kde stojí svisle obě, jako kolem okna, vezme tu větší. {{ui:moulding.otherFace}} ji přesune na druhou.
+- **Rohy** mezi rovnými hranami se spojují na pokos. Lišta sleduje i kruhové oblouky, například okraj válce nebo rohy zaoblené desky. Tam, kde vybrané hrany končí, končí kolmým řezem, stejně jako soklová lišta u dveří.
+- {{ui:moulding.sketch}} převezme vnější obrys náčrtu z vašeho návrhu. Nakreslete jej se stěnou vlevo a hranou nahoře; roztáhne se na nastavenou velikost.
+- **Pod šikmou střechou** pokračuje vršek lišty ve sklonu střechy, takže vede od okapu nahoru po štítu a přes hřeben bez mezery. Tam, kde se profily nemohou potkat, například kde se oblouk odklání od rovné hrany, vám to layerling oznámí a lišta tam končí samostatnými úseky.
+
 ## Vytváření dutin
 
 Krabičky, nádoby a kryty mají uvnitř prázdný prostor a rovnoměrně silné stěny. Právě k tomu slouží {{ui:editor.tool.hollow}}.

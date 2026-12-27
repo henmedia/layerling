@@ -2468,6 +2468,31 @@ export const tools = [
     },
   },
   {
+    name: "layerling_add_moulding",
+    description: "Lay a moulding along edges of a body, like the editor's Moulding tool next to Fillet and Chamfer (Discussion #3106): a cornice under the edge of a roof, a skirting board, a frame round a window. The profile runs along straight edges and arcs of a circle and is mitred where they meet. The result is an exact body of its own in the body's colour, returned as object; the body itself stays as it is, and layerling_group_objects joins the two. The moulding lies against the more upright of the two faces at an edge, and of two alike against the larger: under the top edges of a wall, above its bottom edges, round a window on the wall. Edge ids come from layerling_list_edges. Under a sloping roof its top goes on in the roof's slope, so one call with the eaves and the gables' edges runs round the whole roof. Where two profiles cannot meet, as where an arc bends away from a straight edge, the runs end separately and openCorners counts those corners. Refused when the corners would run into each other at this size, and for edges that are other curves.",
+    inputSchema: {
+      ...editorTargetSchema,
+      required: ["id", "edgeIds"],
+      properties: {
+        ...editorTargetSchema.properties,
+        id: { type: "string" },
+        edgeIds: {
+          anyOf: [
+            { type: "array", items: { type: "number" } },
+            { type: "string", enum: ["all", "top", "bottom", "vertical"] },
+          ],
+          description: "Edge ids, or the edges the panel's buttons pick: top (along the body's highest level), bottom, vertical or all.",
+        },
+        profile: { type: "string", enum: ["quarterRound", "cove", "ogee", "skirting", "bead", "batten", "chamfer", "sketch"], description: "Default ogee. sketch: the outline of sketchId." },
+        sketchId: { type: "string", description: "A sketch body whose outer outline is the profile, stretched to width and height: the wall on the left of the sketch, the edge at its top." },
+        width: { type: "number", description: "How far it stands out of the wall in mm, 0.2 to 200. Default 3, less on a small body." },
+        height: { type: "number", description: "How high it is along the wall, away from the edge, in mm, 0.2 to 200. Default 4, less on a small body." },
+        otherFace: { type: "boolean", description: "Lay it on the other of the two faces at each edge, such as on top of a roof's edge instead of under it." },
+        sharpAngle: { type: "number", description: "Only edges at least this sharp count, in degrees. Default 25." },
+      },
+    },
+  },
+  {
     name: "layerling_change_edge_treatment",
     description: "Give a fillet, chamfer or chamfillet the object already has another size, on the edges it has, like Edit in the edge tool's list (Discussion #175). index is its place in the object's edgeTreatments, 0 the oldest; left out, the newest. The fillets and chamfers laid after it are laid again on the changed body, each on the edges that lie where its own lay, all in one step; the result says how many were laid again (relaid) and how many did not find their edges any more and were left out (skipped). Refused when a hollowing, an offset, deleted faces or a surface texture was laid after it - take those back first - and for a treatment inside a group's part. A hollowing's wall is changed with layerling_hollow_object.",
     inputSchema: {

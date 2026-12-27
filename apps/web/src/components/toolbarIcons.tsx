@@ -448,6 +448,17 @@ export function ToolbarFilletIcon(props: IconProps) {
   );
 }
 
+/** A wall with a cornice under its top edge, seen from its end. */
+export function ToolbarMouldingIcon(props: IconProps) {
+  return (
+    <ToolbarVectorIcon {...props}>
+      <path d="M8 40V8h8v32Z" />
+      <path d="M16 8h24v5c-8 0-8 5-12 8s-5 5-5 11h-7Z" {...SOLID} />
+      <path d="M16 8h24v5c-8 0-8 5-12 8s-5 5-5 11h-7Z" />
+    </ToolbarVectorIcon>
+  );
+}
+
 /** A cut through an open box: walls of equal thickness around the cavity. */
 export function ToolbarHollowIcon(props: IconProps) {
   return (

@@ -1,3 +1,6 @@
+import { MOULDING_CURVE_MESSAGE, MOULDING_FAILED_MESSAGE, MOULDING_TOO_LARGE_MESSAGE } from "@/lib/cadMoulding";
+import { MOULDING_NO_OUTLINE_MESSAGE } from "@/lib/mouldingProfile";
+import { MOULDING_NO_SKETCH_MESSAGE, type MouldingSettings } from "@/lib/mouldingSettings";
 import { CONCAVE_FILLET_STRAIGHT_MESSAGE } from "@/lib/cadConcaveFillet";
 import { OUTWARD_EDGE_FAILED_MESSAGE, OUTWARD_EDGE_FLAT_FACE_MESSAGE } from "@/lib/cadOutwardEdge";
 import { DIVIDERS_FAILED_MESSAGE, DIVIDERS_NEEDS_TOP_MESSAGE, DIVIDERS_WITH_GRID_MESSAGE, GRID_FAILED_MESSAGE, GRID_NEEDS_TOP_MESSAGE, GRID_NO_CELL_MESSAGE, GRID_TOO_LOW_MESSAGE, POCKETS_FAILED_MESSAGE, SCOOPS_FAILED_MESSAGE } from "@/lib/shellGridLimits";
@@ -229,11 +232,11 @@ export function cadModifierPresetValues<Kind extends string>(
  * What a chamfer or fillet preview is asked for, as one key: the preview that crashed the kernel is not sent again
  * by itself when the tool comes back with the same edges and size (Discussion #1970).
  */
-export function cadModifierPreviewKey(session: { kind: string; selectedEdgeIds: number[]; amount: number; quality: string; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean }) {
-  return JSON.stringify([session.kind, session.selectedEdgeIds, session.amount, session.quality, session.chamferAngle, session.endAmount ?? null, session.concave === true, session.outward === true]);
+export function cadModifierPreviewKey(session: { kind: string; selectedEdgeIds: number[]; amount: number; quality: string; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean; moulding?: MouldingSettings }) {
+  return JSON.stringify([session.kind, session.selectedEdgeIds, session.amount, session.quality, session.chamferAngle, session.endAmount ?? null, session.concave === true, session.outward === true, ...(session.kind === "moulding" ? [session.moulding] : [])]);
 }
 
-type CadPreviewSession<Kind extends string, Quality extends string> = { kind: Kind; selectedEdgeIds: number[]; amount: number; quality: Quality; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean };
+type CadPreviewSession<Kind extends string, Quality extends string> = { kind: Kind; selectedEdgeIds: number[]; amount: number; quality: Quality; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean; moulding?: MouldingSettings };
 
 /** What the edge tool's settings ask a preview for: only what the worker computes with, so nothing left over from the other kind. */
 export function cadPreviewSettings<Kind extends string, Quality extends string>(session: CadPreviewSession<Kind, Quality>) {
@@ -246,6 +249,7 @@ export function cadPreviewSettings<Kind extends string, Quality extends string>(
     ...(session.kind === "fillet" && session.endAmount != null ? { endAmount: session.endAmount } : {}),
     ...(session.kind === "fillet" && session.concave ? { concave: true } : {}),
     ...((session.kind === "fillet" || session.kind === "chamfer") && session.outward ? { outward: true } : {}),
+    ...(session.kind === "moulding" && session.moulding ? { moulding: session.moulding } : {}),
   };
 }
 
@@ -255,10 +259,10 @@ export function cadPreviewSettings<Kind extends string, Quality extends string>(
  */
 export function cadPreviewStillWanted(sent: ReturnType<typeof cadPreviewSettings> | null, session: CadPreviewSession<string, string>) {
   if (!sent) return false;
-  const { kind, edgeIds, amount, quality, chamferAngle, endAmount, concave, outward } = sent;
+  const { kind, edgeIds, amount, quality, chamferAngle, endAmount, concave, outward, moulding } = sent;
   const wanted = cadPreviewSettings(session);
-  return JSON.stringify([kind, edgeIds, amount, quality, chamferAngle, endAmount ?? null, concave === true, outward === true])
-    === JSON.stringify([wanted.kind, wanted.edgeIds, wanted.amount, wanted.quality, wanted.chamferAngle, wanted.endAmount ?? null, wanted.concave === true, wanted.outward === true]);
+  return JSON.stringify([kind, edgeIds, amount, quality, chamferAngle, endAmount ?? null, concave === true, outward === true, moulding ?? null])
+    === JSON.stringify([wanted.kind, wanted.edgeIds, wanted.amount, wanted.quality, wanted.chamferAngle, wanted.endAmount ?? null, wanted.concave === true, wanted.outward === true, wanted.moulding ?? null]);
 }
 
 export function defaultCadModifierTangentChain(appliedFeatureCount: number) {
@@ -496,6 +500,11 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
   if (rawError.includes(OUTWARD_EDGE_FLAT_FACE_MESSAGE)) {
     return t("edge.outwardFlatFaceOnly");
   }
+  if (rawError.includes(MOULDING_CURVE_MESSAGE)) return t("moulding.errorCurve");
+  if (rawError.includes(MOULDING_TOO_LARGE_MESSAGE)) return t("moulding.errorTooLarge");
+  if (rawError.includes(MOULDING_FAILED_MESSAGE)) return t("moulding.errorFailed");
+  if (rawError.includes(MOULDING_NO_OUTLINE_MESSAGE)) return t("moulding.errorNoOutline");
+  if (rawError.includes(MOULDING_NO_SKETCH_MESSAGE)) return t("moulding.errorNoSketch");
   if (rawError.includes(OUTWARD_EDGE_FAILED_MESSAGE)) {
     return t("edge.outwardFailed");
   }
