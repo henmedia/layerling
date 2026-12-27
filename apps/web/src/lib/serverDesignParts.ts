@@ -702,9 +702,10 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       own.stopped = Boolean(here && !arrived && !base && unsure && !own.elsewhere);
       // Left to another tab that was sending it: shown only.
       shown = own.elsewhere && here ? [contentsOf(here.mine, here.bodies)] : [];
+      const carried = !base && !own.elsewhere && (goneOwes || onTheirWay.size > 0);
       own.elsewhere = goneOwes = false;
-      own.owes = Boolean(here && !arrived && !own.full && own.unsent(here.mine, here.bodies));
-      if (here && !arrived && base) latest = newOpening();
+      own.owes = Boolean(here && !arrived && !own.full && (own.unsent(here.mine, here.bodies) || carried));
+      if (here && !arrived) latest = newOpening();
       return latest;
     },
     /** Set by `start`: what the editor opened has something that never reached the server file. */
