@@ -87,10 +87,19 @@ type Cell = { brick: number; own: Rect; room: Rect; below: Cell[] };
 const middleOf = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
 const shared = (a: Rect, b: Rect) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]);
 
+/** Right-handed (u, v, n) with v pointing upward in the scene so course support follows gravity. */
+function wallFrame(u: Vec3, v: Vec3, n: Vec3): [Vec3, Vec3] {
+  let [wu, wv]: [Vec3, Vec3] = [u, v];
+  if (dot(cross(wu, wv), n) < 0) wu = [-wu[0], -wu[1], -wu[2]];
+  if (wv[1] < -1e-6) { wu = [-wu[0], -wu[1], -wu[2]]; wv = [-wv[0], -wv[1], -wv[2]]; }
+  return [wu, wv];
+}
+
 /** The walls the bricks lie on. One that was moved off its wall has none: it only goes or stays itself. */
 function wallsOf(body: ArrayLike<number>, bricks: readonly RuinBrick[]): Wall[] {
   const walls: Wall[] = [];
   const depths = new Map<Wall, number[]>();
+  const placed = new Map<Wall, { brick: number; center: Vec3; u: Vec3; v: Vec3; n: Vec3; width: number; height: number }[]>();
   bricks.forEach(({ center, u, v, n, size: [width, height, depth] }, brick) => {
     const hits = crossings(body, along(center, n, depth / 2), [-n[0], -n[1], -n[2]]);
     const face = hits.findIndex(({ at, in: enters }) => enters && at > -1e-3 && at < depth + 0.5);
@@ -98,18 +107,37 @@ function wallsOf(body: ArrayLike<number>, bricks: readonly RuinBrick[]): Wall[] 
     const d = dot(center, n) + depth / 2 - hits[face].at;
     let wall = walls.find((known) => dot(known.n, n) > 0.99999 && Math.abs(known.d - d) < 0.05);
     if (!wall) {
-      let [wu, wv]: [Vec3, Vec3] = [u, v];
-      if (dot(cross(wu, wv), n) < 0) wu = [-wu[0], -wu[1], -wu[2]];
-      if (wv[1] < -1e-6) { wu = [-wu[0], -wu[1], -wu[2]]; wv = [-wv[0], -wv[1], -wv[2]]; }
+      const [wu, wv] = wallFrame(u, v, n);
       walls.push((wall = { u: wu, v: wv, n, d, thick: 0, skin: 0, solid: false, cells: [] }));
+      placed.set(wall, []);
     }
     const back = hits.slice(face + 1).find((hit) => !hit.in);
     if (back) depths.set(wall, [...(depths.get(wall) ?? []), back.at - hits[face].at]);
-    const [x, y] = [dot(center, wall.u), dot(center, wall.v)];
-    const own: Rect = [x - width / 2, y - height / 2, x + width / 2, y + height / 2];
-    wall.cells.push({ brick, own, room: [...own], below: [] });
+    placed.get(wall)!.push({ brick, center, u, v, n, width, height });
   });
   for (const wall of walls) {
+    const entries = placed.get(wall)!;
+    // Choose the most common upright right-handed frame on this plane so one turned brick cannot tilt the whole wall.
+    const votes: { u: Vec3; v: Vec3; n: Vec3; count: number }[] = [];
+    for (const entry of entries) {
+      const [wu, wv] = wallFrame(entry.u, entry.v, entry.n);
+      const match = votes.find((candidate) => dot(candidate.u, wu) > 0.999 && dot(candidate.v, wv) > 0.999);
+      if (match) match.count += 1;
+      else votes.push({ u: wu, v: wv, n: entry.n, count: 1 });
+    }
+    const chosen = votes.reduce((best, candidate) =>
+      candidate.count > best.count || (candidate.count === best.count && candidate.v[1] > best.v[1] + 1e-6) ? candidate : best,
+    );
+    wall.u = chosen.u;
+    wall.v = chosen.v;
+    wall.n = chosen.n;
+    for (const { brick, center, u, v, width, height } of entries) {
+      const [x, y] = [dot(center, wall.u), dot(center, wall.v)];
+      const halfU = (Math.abs(dot(u, wall.u)) * width + Math.abs(dot(v, wall.u)) * height) / 2;
+      const halfV = (Math.abs(dot(u, wall.v)) * width + Math.abs(dot(v, wall.v)) * height) / 2;
+      const own: Rect = [x - halfU, y - halfV, x + halfU, y + halfV];
+      wall.cells.push({ brick, own, room: [...own], below: [] });
+    }
     wall.thick = middleOf(depths.get(wall) ?? [0]);
     let [low, high] = [Infinity, -Infinity];
     for (let i = 0; i + 2 < body.length; i += 3) {
