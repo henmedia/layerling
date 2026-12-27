@@ -227,6 +227,8 @@ describe("the egg's sides", () => {
     const saved = shapeDefaultsFromShape(egg({ sides: 256 }));
     expect(saved).toMatchObject({ sides: 256 });
     expect(shapeDefaultsFromShape(egg())?.sides).toBeUndefined();
+    // The settings window and a stored default hold the number the egg is really built with.
+    expect(normalizeWorkspaceSettings({ shapeCustomizations: { egg: { sides: 50 } } }).shapeCustomizations.egg?.sides).toBe(52);
     expect(settingKinds.sides).toContain("egg");
     expect(settingKinds.sidesFollowSize).toContain("egg");
     const told = (shape: WorkplaneShape) => mcpShapeSummary(shape).settings;
