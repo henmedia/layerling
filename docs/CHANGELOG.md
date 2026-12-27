@@ -16,6 +16,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Sketch: the stroke's position is greyed out for an open line (Discussion #3115, Richard6360):** Inside, Outside, Wider and Narrower only work on a closed outline; an open line is always centred. The buttons could still be clicked and lit up, and nothing moved. With open lines alone they are now greyed out and **Centred** is shown, in the **Stroke** window of the sketch and under **Fill** in the properties of the finished body. The position you chose is kept and counts again once the outline is closed.
 
+- **Text on an arc: a radius up to 5000 mm (Discussion #3117, Marangony):** **Arc radius** ended at 500 mm (19 11/16 in), too tight for a word on a wide, slightly bent band. You can now type up to 5000 mm (about 197 in); the slider still goes to 500 mm, so it stays fine enough. The blue circle under a selected text is drawn finer at a large radius and stays on the letters' baseline. The AI bridge takes the larger radius too.
+
 ## 1.216.0
 
 ### New tools, shapes and bricks
