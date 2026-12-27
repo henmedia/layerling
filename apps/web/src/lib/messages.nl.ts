@@ -4231,6 +4231,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "brick.type.crank": "Slinger",
   "brick.type.gutter": "Dakgoot",
   "brick.type.steps": "Traptreden",
+  "brick.type.figure": "Poppetje",
+  "brick.figureNote": "Staat op twee noppen. Print het staand, zonder ondersteuning.",
   "brick.warning.axleHoleTooSmall": "Asgaten zitten waar vier noppen samenkomen en hebben minstens 2 × 2 noppen nodig; deze heeft er geen.",
   "library.section.bricksAdapter": "Bouwstenen: voor je eigen vormen",
   "brick.type.studHoles": "Gaten voor noppen",

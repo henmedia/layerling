@@ -4366,6 +4366,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.type.crank": "ארכובה",
   "brick.type.gutter": "מרזב",
   "brick.type.steps": "מדרגות",
+  "brick.type.figure": "דמות",
+  "brick.figureNote": "עומדת על שתי בליטות. מדפיסים אותה בעמידה, בלי תמיכות.",
   "brick.warning.axleHoleTooSmall": "חורי הציר נמצאים במקום שבו נפגשות ארבע בליטות, ולכן צריך לפחות 2 × 2 בליטות; בחלק זה אין חורים.",
   "library.section.bricksAdapter": "לבנים: לצורות משלכם",
   "brick.type.studHoles": "חורים לבליטות",

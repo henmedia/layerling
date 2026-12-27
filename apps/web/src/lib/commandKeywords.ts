@@ -148,6 +148,9 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
 /** What people type for the building bricks: the toy they know them from, and the German names. */
 const BRICK_SHAPE_KEYWORDS: readonly string[] = ["building brick", "building bricks", "toy brick", "studs", "baustein", "bausteine", "klemmbaustein", "klemmbausteine", "noppenstein", "steckbaustein", "brique", "briques", "bouwsteen", "bouwstenen", "klocki", "mattoncino", "ladrillo", "积木", "積木"];
 
+/** What people type for the little figure that stands on them. */
+const BRICK_FIGURE_KEYWORDS: readonly string[] = ["person", "people", "man", "woman", "child", "character", "miniature", "figurine", "doll", "mensch", "männchen", "maennchen", "spielfigur", "puppe", "kind"];
+
 /** The words of a shape, beyond its name: what people call it elsewhere. */
 const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   threadInsert: ["thread insert", "threaded insert", "heat set", "heat-set", "heat set insert", "brass insert", "insert nut", "screw insert", "m3 insert", "hole for insert", "gewindeeinsatz", "gewindeeinsätze", "gewindebuchse", "einpressmutter", "einschmelzmutter", "messingeinsatz", "schraubeneinsatz", "bohrung für einsatz"],
@@ -312,7 +315,7 @@ export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
     Object.entries(OWN_SHAPE_KEYWORDS).map(([id, words]) => [id, id.startsWith("archPart") ? [...words, ...archPartEntryPartNames(id)] : words]),
   ),
   // The building bricks: what people type who know them from the toy ("toy brick", "Klemmbaustein").
-  ...Object.fromEntries(BRICK_LIBRARY_ENTRIES.map((entry) => [entry.id, BRICK_SHAPE_KEYWORDS])),
+  ...Object.fromEntries(BRICK_LIBRARY_ENTRIES.map((entry) => [entry.id, entry.id === "brick-figure" ? [...BRICK_SHAPE_KEYWORDS, ...BRICK_FIGURE_KEYWORDS] : BRICK_SHAPE_KEYWORDS])),
 };
 
 /** The keys that do what a toolbar button does, shown beside it in the command search. */

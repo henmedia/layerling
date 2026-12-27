@@ -96,7 +96,7 @@ describe("the building brick in the settings panel", () => {
     expect(hint(panel, "Height (plates)")).toBe("31.8 × 15.8 mm, 11.4 mm high with the studs. One plate is a third of a brick. Fits the studs of toy bricks you already have.");
     expect(selectNamed(panel, "Common size")!.value).toBe("4x2");
     expect([...selectNamed(panel, "Studs on top")!.options].map((option) => option.textContent)).toEqual(["All", "None (smooth tile)", "One in the middle"]);
-    expect(selectNamed(panel, "Type")!.options).toHaveLength(21);
+    expect(selectNamed(panel, "Type")!.options).toHaveLength(22);
   });
 
   it("shows the slope's angle, a diameter for round parts and the arm of a corner", () => {
@@ -188,6 +188,21 @@ describe("the building brick in the settings panel", () => {
     expect(hint(mount("brick-axleHole").panel, "Height (plates)")).not.toContain("Axle holes go where");
     act(() => root?.unmount());
     expect(hint(mount("brick-axleHole", { brickWidth: 1 }).panel, "Height (plates)")).toContain("Axle holes go where four studs meet");
+  });
+
+  it("sets only the height of a figure, within what a figure can be, and its fit (Discussion #3085)", () => {
+    const patches: Partial<WorkplaneShape>[] = [];
+    const { panel } = mount("brick-figure", {}, (patch) => patches.push(patch));
+    for (const label of ["Length (studs)", "Width (studs)"]) expect(rowNamed(panel, label), label).toBeUndefined();
+    for (const label of ["Common size", "Studs on top"]) expect(selectNamed(panel, label), label).toBeUndefined();
+    expect(panel.textContent).not.toContain("Hollow underneath");
+    expect(hint(panel, "Height (plates)")).toContain("Stands on two studs");
+    type(field(panel, "Height (plates)"), "13");
+    expect(patches.at(-1)).toMatchObject({ brickType: "figure", brickPlates: 13, width: 15.8, depth: 7.8 });
+    type(field(panel, "Height (plates)"), "30");
+    expect(patches.at(-1)).toMatchObject({ brickPlates: 15 });
+    choose(selectNamed(panel, "Type")!, "block");
+    expect(patches.at(-1)).toMatchObject({ brickType: "block", brickLength: 2, brickWidth: 1 });
   });
 
   it("warns about a window or door too small for its opening", () => {

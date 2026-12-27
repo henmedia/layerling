@@ -4231,6 +4231,8 @@ export const MESSAGES_EN = {
   "brick.type.crank": "Crank",
   "brick.type.gutter": "Gutter",
   "brick.type.steps": "Steps",
+  "brick.type.figure": "Figure",
+  "brick.figureNote": "Stands on two studs. Print it standing, without supports.",
   "brick.warning.axleHoleTooSmall": "Axle holes go where four studs meet, so they need at least 2 × 2 studs; this one has none.",
   "library.section.bricksAdapter": "Bricks: for your own shapes",
   "brick.type.studHoles": "Stud holes",

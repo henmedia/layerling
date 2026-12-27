@@ -4214,6 +4214,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "brick.type.crank": "Sveiv",
   "brick.type.gutter": "Takrenne",
   "brick.type.steps": "Trappetrinn",
+  "brick.type.figure": "Figur",
+  "brick.figureNote": "Står på to knotter. Skriv den ut stående, uten støtte.",
   "brick.warning.axleHoleTooSmall": "Akselhull sitter der fire knotter møtes, og krever minst 2 × 2 knotter; denne har ingen.",
   "library.section.bricksAdapter": "Klosser: til dine egne former",
   "brick.type.studHoles": "Hull til knotter",

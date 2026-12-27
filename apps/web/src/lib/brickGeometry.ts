@@ -3,7 +3,7 @@ import type { CrossSection, Manifold, ManifoldToplevel } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { freeManifold, loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
-import { brickAdapterSpots, brickAxleHoleSpots, brickBarPlan, brickGutterGroove, brickStepHeights, brickHingePlan, brickHollowGroups, brickWheelGroove, brickArchOpening, brickCrossHoleOutline, brickCrossOutline, brickFencePlan, brickFrameOpening, brickGearOutline, brickIsAdapter, brickIsMotionPart, brickBodyHeight, brickCells, brickGridX as gridX, brickGridZ as gridZ, brickMeasures, brickNaturalSize, brickPinHoles, brickPinSpots, brickRoundPlan, brickSettings, brickSlopeProfile, brickStudCentres, brickTubeSpots as tubeSpots, type BrickFields, type BrickMeasures, type BrickSettings } from "@/lib/brick";
+import { brickAdapterSpots, brickAxleHoleSpots, brickBarPlan, brickGutterGroove, brickStepHeights, brickHingePlan, brickHollowGroups, brickWheelGroove, brickArchOpening, brickCrossHoleOutline, brickCrossOutline, brickFencePlan, brickFigurePlan, brickFrameOpening, brickGearOutline, brickIsAdapter, brickIsMotionPart, brickBodyHeight, brickCells, brickGridX as gridX, brickGridZ as gridZ, brickMeasures, brickNaturalSize, brickPinHoles, brickPinSpots, brickRoundPlan, brickSettings, brickSlopeProfile, brickStudCentres, brickTubeSpots as tubeSpots, type BrickFields, type BrickFigureTurn, type BrickMeasures, type BrickSettings } from "@/lib/brick";
 
 /**
  * The building brick's body (brick.ts). It is built by the kernel (Manifold) from plain solids: the outline of the cells
@@ -151,6 +151,43 @@ function fenceBody(rt: Runtime, keep: Keep, settings: BrickSettings, m: BrickMea
   const panel = keep(keep(rt.Manifold.cube([plan.length, plan.thickness, height - plan.bottom + 0.01])).translate([-plan.length / 2, -plan.thickness / 2, plan.bottom - 0.01]));
   const gaps = plan.gaps.map(([a, b]) => keep(keep(rt.Manifold.cube([b - a, plan.thickness + 2, plan.top - plan.bottom])).translate([a, -plan.thickness / 2 - 1, plan.bottom])));
   return keep(rt.Manifold.union([foot, gaps.length ? keep(panel.subtract(keep(rt.Manifold.union(gaps)))) : panel]));
+}
+
+/** A figure's turned piece: its outline, the arcs drawn as short chords, turned about its upright axis. */
+function figureTurn(rt: Runtime, keep: Keep, { x, points }: BrickFigureTurn): Manifold {
+  const outline: [number, number][] = [];
+  points.forEach((point, index) => {
+    const before = points[index - 1];
+    if (point.arc !== undefined && before) {
+      const radius = Math.hypot(before.r, before.z - point.arc);
+      const from = Math.atan2(before.z - point.arc, before.r);
+      const to = Math.atan2(point.z - point.arc, point.r);
+      const steps = Math.max(2, Math.ceil(((to - from) * ROUND_SEGMENTS) / (2 * Math.PI)));
+      for (let k = 1; k < steps; k += 1) {
+        const angle = from + ((to - from) * k) / steps;
+        outline.push([radius * Math.cos(angle), point.arc + radius * Math.sin(angle)]);
+      }
+    }
+    outline.push([point.r, point.z]);
+  });
+  return keep(keep(rt.Manifold.revolve(keep(new rt.CrossSection([outline], "NonZero")), ROUND_SEGMENTS)).translate([x, 0, 0]));
+}
+
+/** A figure standing on two studs: its sole with the stud holes, legs, body, arms and head, joined to one piece. */
+function figureBody(rt: Runtime, keep: Keep, settings: BrickSettings, m: BrickMeasures): Manifold {
+  const plan = brickFigurePlan(settings, m)!;
+  const { sole, trunk, nose } = plan;
+  const ends = (radius: number, z0: number, z1: number) => [-sole.reach, sole.reach].map((x) => keep(keep(rt.Manifold.cylinder(z1 - z0, radius, radius, ROUND_SEGMENTS)).translate([x, 0, z0])));
+  // The sole and the body are each drawn round two round pieces side by side.
+  const foot = keep(rt.Manifold.hull(ends(sole.radius, 0, sole.height)));
+  const side = (x: number): BrickFigureTurn => ({
+    x,
+    points: [{ r: 0, z: trunk.z0 }, { r: trunk.radius, z: trunk.z0 }, { r: trunk.radius, z: trunk.z1 - trunk.radius }, { r: 0, z: trunk.z1, arc: trunk.z1 - trunk.radius }],
+  });
+  const body = keep(rt.Manifold.hull([figureTurn(rt, keep, side(-trunk.reach)), figureTurn(rt, keep, side(trunk.reach))]));
+  const ball = keep(keep(rt.Manifold.sphere(nose.radius, STUD_SEGMENTS)).translate([0, -nose.y, nose.z]));
+  const whole = keep(rt.Manifold.union([foot, body, ball, ...plan.turns.map((turn) => figureTurn(rt, keep, turn))]));
+  return keep(whole.subtract(keep(rt.Manifold.union(ends(sole.hole, -1, sole.holeDepth)))));
 }
 
 /** The cross hole of a gear or wheel, through a part this high. */
@@ -355,6 +392,8 @@ function brickPiece(rt: Runtime, keep: Keep, settings: BrickSettings): Manifold 
       ? adapterBody(rt, keep, settings, m)
     : type === "fence"
       ? fenceBody(rt, keep, settings, m)
+    : type === "figure"
+      ? figureBody(rt, keep, settings, m)
       : type === "slope" || type === "invertedSlope" || type === "ridge"
     ? slopeBody(rt, keep, settings, m)
     : type === "round" || type === "cone"
