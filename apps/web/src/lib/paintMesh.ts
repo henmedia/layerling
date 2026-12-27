@@ -2042,12 +2042,26 @@ function sightBody(given: WorkplaneShape): SightBody | null {
 export type PaintOccluder = { id: string; bvh: MeshBVH; into: THREE.Matrix4; box: THREE.Box3 };
 
 /**
+ * A body with only what hides something: a bundle with its see-through parts hidden, or null where nothing is left.
+ * Hidden, not left out: the bundle's parts are fitted into its box, and all of them count for that.
+ */
+function opaqueBody(shape: WorkplaneShape): WorkplaneShape | null {
+  if (shape.hidden || shape.hole || shape.transparent) return null;
+  if (shape.groupOperation !== "bundle" || !shape.groupedShapes?.length) return shape;
+  const parts = shape.groupedShapes.map(opaqueBody);
+  if (parts.every((part) => part === null)) return null;
+  if (parts.every((part, index) => part === shape.groupedShapes![index])) return shape;
+  return { ...shape, groupedShapes: parts.map((part, index) => part ?? { ...shape.groupedShapes![index], hidden: true }) };
+}
+
+/**
  * The bodies of a design that hide what stands behind them: the solid ones in view. A hole, a sketch, a ruler or a
  * reference picture hides nothing, nor does a body drawn see-through.
  */
 export function paintOccluders(shapes: readonly WorkplaneShape[]): PaintOccluder[] {
-  return shapes.flatMap((shape) => {
-    if (shape.hidden || shape.hole || shape.transparent || shape.previewOnly || isNonSolidShape(shape)) return [];
+  return shapes.flatMap((given) => {
+    const shape = given.previewOnly || isNonSolidShape(given) ? null : opaqueBody(given);
+    if (!shape) return [];
     try {
       const body = sightBody(shape);
       if (!body) return [];

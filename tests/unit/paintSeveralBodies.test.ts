@@ -81,6 +81,23 @@ describe("one lasso over several bodies (Discussion #3096)", () => {
     }
   });
 
+  it("looks past the holes and the glass of a bundle, not past its solid parts, which stay where they are", () => {
+    const pile = (...groupedShapes: WorkplaneShape[]) => ({ ...box("pile", {}), kind: "group", groupOperation: "bundle", x: 40, z: 30, elevation: 5, groupedShapes }) as WorkplaneShape;
+    const pane = { x: 0, z: 0, width: 60, height: 60, depth: 2 };
+    expect(paintOccluders([pile(box("a", { ...pane, hole: true }))])).toHaveLength(0);
+    expect(paintOccluders([pile(box("a", { ...pane, transparent: true }), box("b", { ...pane, hole: true }))])).toHaveLength(0);
+    // The box of post and pane together: from -60 to 22, 60 high. The post is its right end.
+    const post = box("post", { x: 20, width: 4, height: 30, depth: 4 });
+    const frame = { width: 82, height: 60, depth: 4 };
+    const [glazed] = paintOccluders([{ ...pile(post, box("glass", { ...pane, x: -30, transparent: true })), ...frame }]);
+    const [solid] = paintOccluders([{ ...pile(post, box("wood", { ...pane, x: -30 })), ...frame }]);
+    expect(solid!.box.max.x - solid!.box.min.x).toBeCloseTo(82, 3);
+    expect(glazed!.box.max.x - glazed!.box.min.x).toBeCloseTo(4, 3);
+    expect(glazed!.box.max.y - glazed!.box.min.y).toBeCloseTo(30, 3);
+    expect(glazed!.box.max.x).toBeCloseTo(solid!.box.max.x, 3);
+    expect(glazed!.box.min.y).toBeCloseTo(solid!.box.min.y, 3);
+  });
+
   it("looks past a picture, a hole, a hidden and a see-through body, not past another solid", () => {
     const wall = { z: 30, width: 200, height: 200, depth: 2 };
     const picture = { ...box("wall", wall), imagePlate: { dataUrl: "data:,", mimeType: "image/png", pixelWidth: 1, pixelHeight: 1 } } as unknown as WorkplaneShape;

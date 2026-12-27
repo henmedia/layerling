@@ -17980,14 +17980,16 @@ export function LayerlingEditor({
   const addPaintStroke = useCallback((ids: readonly string[], cuts: boolean, strokesOf: (source: WorkplaneShape, all: readonly WorkplaneShape[]) => ReadonlyArray<PaintStroke | null>) => {
     const tool = paintTool;
     if (!tool) return;
+    // As the bodies are when the stroke is drawn, not when its turn comes: one moved while it waits was not painted there.
+    const bodies = () => paintSourcesOf({ sourceIds: ids });
+    const before = bodies().filter((shape) => !shape.hidden);
+    if (!before.length) return;
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceFingerprint = projectShapesFingerprint(before);
+    const stillPainting = () => !geometryAbortRef.current?.signal.aborted
+      && projectInfoRef.current.projectId === sourceProjectId && paintToolRef.current?.sourceIds === tool.sourceIds;
     const lay = async () => {
-      const bodies = () => paintSourcesOf({ sourceIds: ids });
-      const before = bodies().filter((shape) => !shape.hidden);
-      if (!before.length) return;
-      const sourceProjectId = projectInfoRef.current.projectId;
-      const sourceFingerprint = projectShapesFingerprint(before);
-      const stillPainting = () => !geometryAbortRef.current?.signal.aborted
-        && projectInfoRef.current.projectId === sourceProjectId && paintToolRef.current?.sourceIds === tool.sourceIds;
+      if (!stillPainting()) return;
       // A circle or a lasso is cut in by the kernel; without it, it would colour whole faces, and a small one find none.
       if (cuts && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
       if (!stillPainting()) return;
@@ -18091,15 +18093,16 @@ export function LayerlingEditor({
       const stroke = normalizePaintStroke({ mode: "gaps", size: [shapeWidth(source), source.height, shapeDepth(source)], area: tool.settings.gapArea });
       if (!stroke) continue;
       const paint = source.paint ?? [];
+      const next = { ...source, paint: [...paint, stroke] };
+      const before = paintedBodyMesh(source)?.colors ?? [];
+      const after = paintedBodyMesh(next)?.colors ?? [];
+      if (before.length === after.length && before.every((color, index) => color === after[index])) continue;
       // One more stroke than a body may carry: the design would be saved, but not open again (Antigravity round 39).
       if (paint.length >= PAINT_MAX_STROKES) {
         setNotice(t("status.paintTooMany", { count: PAINT_MAX_STROKES }), true);
         return;
       }
-      const next = { ...source, paint: [...paint, stroke] };
-      const before = paintedBodyMesh(source)?.colors ?? [];
-      const after = paintedBodyMesh(next)?.colors ?? [];
-      if (before.length !== after.length || before.some((color, index) => color !== after[index])) filled.set(source.id, next);
+      filled.set(source.id, next);
     }
     if (!filled.size) {
       setNotice(t("status.paintNoGaps"));
