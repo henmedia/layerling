@@ -514,7 +514,7 @@ Encaja en las espigas de las piezas de construcción que ya tienes.
 - {{ui:brick.type}} cambia el tipo de pieza. Una placa, un bloque, una placa lisa y una placa base son todos {{ui:brick.type.block}}: solo se diferencian en altura, espigas y parte inferior.
 - {{ui:brick.commonSize}} elige de inmediato un tamaño habitual. {{ui:brick.length}} y {{ui:brick.width}} cuentan espigas, {{ui:brick.plates}} cuenta placas: 1 es una placa, 3 un bloque. La línea de debajo da el tamaño en mm y, en un inclinado, su ángulo.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} da una placa lisa, {{ui:brick.studs.center}} una placa desplazada. {{ui:brick.hollow}} pone los tubos que agarran las espigas de abajo; desactivado, la parte inferior es maciza como en una placa base.
-- {{ui:brick.scale}}: {{ui:brick.scale.large}} duplica todo, {{ui:brick.scale.mini}} lo reduce a la mitad.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} duplica todo, {{ui:brick.scale.mini}} lo reduce a la mitad. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} ajusta el encaje a tu impresora: imprime primero un bloque de 2 × 2 y pruébalo en bloques que tengas. Si queda muy apretado, súbelo 0,05; si queda muy flojo, bájalo. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}

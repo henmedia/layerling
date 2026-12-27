@@ -1,4 +1,4 @@
-import { type BrickScale, brickMeasures, brickSettings, normalizeBrickScale } from "@/lib/brick";
+import { BRICK_SCALES, type BrickFixedScale, brickMeasures, brickSettings } from "@/lib/brick";
 import { brickCreatePatch } from "@/lib/brickEdit";
 import { buildGroupedShapeFromSelection, groupedShape } from "@/lib/editorBooleans";
 import { getManifoldRuntime } from "@/lib/editorMeshCore";
@@ -39,7 +39,7 @@ export const BRICK_FIT_TEST_LABEL_HEIGHT = 0.4;
 /** How far the numbers reach into the wall, in mm, so the brick and its number are one body. */
 const LABEL_SINK = 0.3;
 /** The numbers' capital height for each scale, in mm: as large as the front has room for beside the widest of them. */
-const LABEL_SIZE: Record<BrickScale, number> = { normal: 4.5, large: 9, mini: 3 };
+const LABEL_SIZE: Record<BrickFixedScale, number> = { normal: 4.5, large: 9, mini: 3 };
 const LABEL_FONT = "Sans";
 
 export type BrickFitTestBrick = {
@@ -66,12 +66,12 @@ export function brickFitTestBricks(locale = numberLocale()): BrickFitTestBrick[]
 }
 
 /** The bricks and their numbers before they are joined, the middle of them all at the origin. The text typefaces must be loaded. */
-export function brickFitTestParts(scale: BrickScale = "normal", locale = numberLocale()) {
+export function brickFitTestParts(scale: BrickFixedScale = "normal", locale = numberLocale()) {
   const brickAsset = libraryShapeAssets.find((entry) => entry.id === "brick");
   const textAsset = toolbarShapeAssets.find((entry) => entry.kind === "text");
   if (!brickAsset || !textAsset) throw new Error(t("fitTest.failed"));
   const color = shapeAssetColor(brickAsset);
-  const brickScale = normalizeBrickScale(scale);
+  const brickScale = BRICK_SCALES.includes(scale) ? scale : "normal";
   const bricks = brickFitTestBricks(locale);
   const sizedBricks = bricks.map(({ fit, label, width: studs }) => {
     const start = makeShapeFromAsset(brickAsset, { x: 0, z: 0 });
@@ -110,7 +110,7 @@ export function brickFitTestParts(scale: BrickScale = "normal", locale = numberL
  * The test as one new shape: a bundle of the bricks, each joined with its number, standing on the plate with their
  * middle at the origin. `scale` is the scale of the bricks it is for, as the brick it is made from has it.
  */
-export async function brickFitTestShape(triangleLimit: number, scale: BrickScale = "normal", locale = numberLocale()): Promise<WorkplaneShape> {
+export async function brickFitTestShape(triangleLimit: number, scale: BrickFixedScale = "normal", locale = numberLocale()): Promise<WorkplaneShape> {
   // A brick is built by the kernel. Without it the brick is a plain box for now, and so it would go into its group when
   // the test is the first thing made in a design, through MCP for one.
   await Promise.all([loadTextFonts(), getManifoldRuntime()]);

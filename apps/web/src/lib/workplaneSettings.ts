@@ -106,7 +106,7 @@ import { isMarbleTrackChoice, MARBLE_TRACK_CHOICES, MARBLE_TRACK_KEYS, MARBLE_TR
 import { HOUSE_ROOF_KEYS, HOUSE_ROOF_LIMITS, HOUSE_ROOF_TYPES } from "@/lib/houseRoof";
 import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_LIMITS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
 import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFORM_KEYS, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_SWITCHES, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatform";
-import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_SCALES, BRICK_STUDS, type BrickNumberKey } from "@/lib/brick";
+import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_PITCH_LIMITS, BRICK_SCALE_CHOICES, BRICK_STUDS, type BrickNumberKey } from "@/lib/brick";
 import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, normalizeBraillePlateSize, normalizeBrailleText, type BrailleNumberKey } from "@/lib/braille";
 import { readViewHabits, viewHabitsIn, type ViewHabits } from "@/lib/viewHabits";
 import { WINDOW_FRAME_MAX_BAR, WINDOW_FRAME_MAX_CELLS, WINDOW_FRAME_MIN_BAR } from "@/lib/windowFrameLayout";
@@ -803,13 +803,15 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       for (const key of BRICK_KEYS) {
         if (key === "brickType") entry.brickType = BRICK_ALL_TYPES.includes(source.brickType as never) ? source.brickType : fallbackEntry?.brickType;
         else if (key === "brickStuds") entry.brickStuds = BRICK_STUDS.includes(source.brickStuds as never) ? source.brickStuds : fallbackEntry?.brickStuds;
-        else if (key === "brickScale") entry.brickScale = BRICK_SCALES.includes(source.brickScale as never) ? source.brickScale : fallbackEntry?.brickScale;
+        else if (key === "brickScale") entry.brickScale = BRICK_SCALE_CHOICES.includes(source.brickScale as never) ? source.brickScale : fallbackEntry?.brickScale;
         else if (key === "brickHollow") entry.brickHollow = typeof source.brickHollow === "boolean" ? source.brickHollow : fallbackEntry?.brickHollow;
         else {
           const name = key as BrickNumberKey;
           entry[name] = optionalShapeNumber(source[name], fallbackEntry?.[name], BRICK_LIMITS[name].min, BRICK_LIMITS[name].max, BRICK_LIMITS[name].whole);
         }
       }
+      // The free scale's distance between studs (Discussion #3095); the other scales leave it out when they are built.
+      entry.brickPitch = optionalShapeNumber(source.brickPitch, fallbackEntry?.brickPitch, BRICK_PITCH_LIMITS.min, BRICK_PITCH_LIMITS.max);
       // The turn of a gear's cross hole (Discussion #2891); the other types leave it out when they are built (brickSettings).
       const turned = typeof source.boreRotation === "number" && Number.isFinite(source.boreRotation) ? normalizeBoreRotation(source.boreRotation) : fallbackEntry?.boreRotation;
       entry.boreRotation = turned || undefined;

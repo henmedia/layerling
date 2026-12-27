@@ -514,7 +514,7 @@ Passar på knopparna på de byggklossar du redan har.
 - {{ui:brick.type}} byter typ av del. En platta, en kloss, en slät platta och en basplatta är alla {{ui:brick.type.block}}: de skiljer sig bara i höjd, knoppar och undersida.
 - {{ui:brick.commonSize}} väljer genast en vanlig storlek. {{ui:brick.length}} och {{ui:brick.width}} räknar knoppar, {{ui:brick.plates}} räknar plattor: 1 är en platta, 3 en kloss. Raden under anger storleken i mm och, för en lutande kloss, dess vinkel.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} ger en slät platta, {{ui:brick.studs.center}} en förskjuten platta. {{ui:brick.hollow}} ger rören som greppar knopparna under; avstängt är undersidan massiv som på en basplatta.
-- {{ui:brick.scale}}: {{ui:brick.scale.large}} fördubblar allt, {{ui:brick.scale.mini}} halverar det.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} fördubblar allt, {{ui:brick.scale.mini}} halverar det. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} anpassar passningen till din skrivare: skriv först ut en 2 × 2-kloss och prova den på klossar du har. För trång: höj med 0,05; för lös: sänk. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}

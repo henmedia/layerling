@@ -514,7 +514,7 @@ Si incastra sui bottoncini dei mattoncini da costruzione che hai già.
 - {{ui:brick.type}} cambia il tipo di pezzo. Una piastra, un mattoncino, una piastrella e una piastra di base sono tutti {{ui:brick.type.block}}: si distinguono solo per altezza, bottoncini e lato inferiore.
 - {{ui:brick.commonSize}} sceglie subito una misura usuale. {{ui:brick.length}} e {{ui:brick.width}} contano i bottoncini, {{ui:brick.plates}} conta le piastre: 1 è una piastra, 3 un mattoncino. La riga sotto indica la misura in mm e, per uno spiovente, la sua inclinazione.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} dà una piastrella, {{ui:brick.studs.center}} una piastra sfalsata. {{ui:brick.hollow}} dà i tubi che stringono i bottoncini sottostanti; se è disattivato, il lato inferiore è pieno come in una piastra di base.
-- {{ui:brick.scale}}: {{ui:brick.scale.large}} raddoppia tutto, {{ui:brick.scale.mini}} lo dimezza.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} raddoppia tutto, {{ui:brick.scale.mini}} lo dimezza. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} regola l'incastro sulla tua stampante: stampa prima un mattoncino 2 × 2 e provalo su mattoncini che hai già. Troppo stretto: aumentalo di 0,05; troppo largo: diminuiscilo. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}

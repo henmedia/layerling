@@ -8,12 +8,14 @@
  * 3.2 mm high and a brick three plates (9.6 mm), studs 4.8 mm across and 1.8 mm high, a gap of 0.1 mm on every side so
  * neighbours do not rub, walls 1.2 mm and a top 1 mm thick, and underneath tubes 6.51 mm across between every four studs
  * (or thin pins in a row one stud wide) that grip the studs of the part below. The large scale doubles all of it (bricks
- * for small hands), the mini scale halves it. Only plain geometric parts are made: no lettering on the studs and no names
- * of a maker. The one figure (brickFigurePlan) is a design of its own, not a copy of a toy figure.
+ * for small hands), the mini scale halves it, and the free scale takes any distance between studs (brickPitch), for a
+ * giant brick to make something of (Discussion #3095). Only plain geometric parts are made: no lettering on the studs and
+ * no names of a maker. The one figure (brickFigurePlan) is a design of its own, not a copy of a toy figure.
  *
  * The part stands as it prints: the studs up, its length (studs along) on x and its width (studs across) on z, the
  * bottom at y = 0. A sloped side falls towards the front (+z). The box follows the settings (brickNaturalSize); a box
- * dragged, scaled or typed takes the nearest whole studs and plates (brickResize.ts), so the part is not stretched.
+ * dragged, scaled or typed takes the nearest whole studs and plates (brickResize.ts), so the part is not stretched. At
+ * the free scale it keeps its studs and plates instead and becomes larger or smaller as a whole.
  *
  * This module only does the arithmetic; the body is built by brickGeometry.ts.
  */
@@ -22,7 +24,8 @@ import { normalizeBoreRotation } from "@/lib/shaftBore";
 
 export type BrickType = "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps" | "figure" | "studHoles" | "undersideHole" | "looseStuds";
 export type BrickStuds = "all" | "none" | "center";
-export type BrickScale = "normal" | "large" | "mini";
+export type BrickFixedScale = "normal" | "large" | "mini";
+export type BrickScale = BrickFixedScale | "free";
 
 /** Brick types offered for creating and switching shapes in the UI and MCP. */
 export const BRICK_TYPES: readonly BrickType[] = ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch", "window", "door", "fence", "gear", "wheel", "hinge", "axleHole", "gutter", "steps", "figure", "studHoles", "undersideHole", "looseStuds"];
@@ -77,7 +80,10 @@ export function brickHasFixedHeight(type: BrickType): boolean {
   return type === "axle" || type === "pin" || type === "beam" || type === "studHoles" || type === "looseStuds";
 }
 export const BRICK_STUDS: readonly BrickStuds[] = ["all", "none", "center"];
-export const BRICK_SCALES: readonly BrickScale[] = ["normal", "large", "mini"];
+/** The scales with a measure of their own, which fit the bricks people have. */
+export const BRICK_SCALES: readonly BrickFixedScale[] = ["normal", "large", "mini"];
+/** Every scale a brick can have: the fixed ones, and "free" with the distance between studs in brickPitch. */
+export const BRICK_SCALE_CHOICES: readonly BrickScale[] = [...BRICK_SCALES, "free"];
 
 /** A brick of two by four studs, three plates high, hollow underneath: the one everybody knows. */
 export const BRICK_DEFAULTS = {
@@ -95,21 +101,22 @@ export const BRICK_DEFAULTS = {
 /**
  * `boreRotation` is the setting the other gears have as well (shaftBore.ts, Discussion #2891): how far a gear's cross hole
  * is turned about its axis, in degrees from +x towards +z. It is there only on a gear that has it turned, so every other
- * brick, and every one saved before, reads as it did.
+ * brick, and every one saved before, reads as it did. In the same way `brickPitch`, the distance between studs in mm, is
+ * there only on a brick of the free scale.
  *
  * `brickPlayUnder` is a fit of its own for the underside (Discussion #1865): a printer can draw studs well at one fit and
  * the tubes and pins that grip the studs below at another. It is there only once someone sets it. Without it the
  * underside follows `brickPlay`, as in every brick saved before.
  */
-export type BrickSettings = typeof BRICK_DEFAULTS & { brickV2?: true; boreRotation?: number; brickPlayUnder?: number };
+export type BrickSettings = typeof BRICK_DEFAULTS & { brickV2?: true; boreRotation?: number; brickPlayUnder?: number; brickPitch?: number };
 export type BrickFields = Partial<BrickSettings>;
 export type BrickNumberKey = "brickLength" | "brickWidth" | "brickPlates" | "brickPlay" | "brickArm";
 
 /** The setting names, in the order the panel shows them. */
 export const BRICK_KEYS = Object.keys(BRICK_DEFAULTS) as (keyof BrickSettings)[];
 
-/** What a change to a brick may set: every brick's settings, and the two most do not have: the turn of a gear's cross hole and the underside's own fit. */
-export const BRICK_CHANGE_KEYS: readonly (keyof BrickSettings)[] = [...BRICK_KEYS, "boreRotation", "brickPlayUnder"];
+/** What a change to a brick may set: every brick's settings, and the three most do not have: the turn of a gear's cross hole, the underside's own fit and the free scale's distance between studs. */
+export const BRICK_CHANGE_KEYS: readonly (keyof BrickSettings)[] = [...BRICK_KEYS, "boreRotation", "brickPlayUnder", "brickPitch"];
 
 /**
  * What each number may be. 48 studs is the largest baseplate there is (384 mm); the height goes to twelve bricks. The play
@@ -125,6 +132,8 @@ export const BRICK_LIMITS: Record<BrickNumberKey, { min: number; max: number; wh
 
 /** The system's measures at the normal scale, in mm. */
 export const BRICK_PITCH = 8;
+/** The distances between studs the free scale takes: from the mini scale's to twenty times the normal one. */
+export const BRICK_PITCH_LIMITS = { min: 4, max: 160 } as const;
 export const BRICK_PLATE_HEIGHT = 3.2;
 export const BRICK_GAP = 0.1;
 export const BRICK_STUD_DIAMETER = 4.8;
@@ -155,7 +164,7 @@ export const BRICK_KNUCKLE = 4.8;
 export const BRICK_KNUCKLE_HOLE = 1.9;
 export const BRICK_KNUCKLE_GAP = 0.4;
 
-const SCALE_FACTOR: Record<BrickScale, number> = { normal: 1, large: 2, mini: 0.5 };
+const SCALE_FACTOR: Record<BrickFixedScale, number> = { normal: 1, large: 2, mini: 0.5 };
 
 const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 
@@ -182,7 +191,18 @@ export function normalizeBrickStuds(value: unknown): BrickStuds {
 }
 
 export function normalizeBrickScale(value: unknown): BrickScale {
-  return BRICK_SCALES.includes(value as BrickScale) ? (value as BrickScale) : BRICK_DEFAULTS.brickScale;
+  return BRICK_SCALE_CHOICES.includes(value as BrickScale) ? (value as BrickScale) : BRICK_DEFAULTS.brickScale;
+}
+
+/** The scale the fit test is made at for a brick: a free one is tried at the normal scale, as the fit belongs to the printer. */
+export function brickFitTestScale(scale: BrickScale): BrickFixedScale {
+  return scale === "free" ? "normal" : scale;
+}
+
+/** The free scale's distance between studs within its limits; fine enough that a side typed as 100 mm comes out as 100 mm. */
+export function normalizeBrickPitch(value: unknown): number {
+  if (!finite(value)) return BRICK_PITCH;
+  return Math.round(Math.min(BRICK_PITCH_LIMITS.max, Math.max(BRICK_PITCH_LIMITS.min, value)) * 1e4) / 1e4;
 }
 
 /**
@@ -235,6 +255,7 @@ export function brickSettings(fields: BrickFields): BrickSettings {
   const plates = brickPlatesLimits(type);
   const boreRotation = type === "gear" ? normalizeBoreRotation(fields.boreRotation) : 0;
   const under = brickIsMotionPart(type) || type === "looseStuds" ? undefined : normalizeBrickPlayUnder(fields.brickPlayUnder);
+  const scale = normalizeBrickScale(fields.brickScale);
   const arm = Math.min(normalizeBrickNumber("brickArm", fields.brickArm), Math.max(1, Math.min(length, width) - 1));
   return {
     brickType: type,
@@ -243,12 +264,13 @@ export function brickSettings(fields: BrickFields): BrickSettings {
     brickPlates: Math.min(plates.max, Math.max(plates.min, normalizeBrickNumber("brickPlates", fields.brickPlates))),
     brickStuds: normalizeBrickStuds(fields.brickStuds),
     brickHollow: typeof fields.brickHollow === "boolean" ? fields.brickHollow : BRICK_DEFAULTS.brickHollow,
-    brickScale: normalizeBrickScale(fields.brickScale),
+    brickScale: scale,
     brickPlay: normalizeBrickNumber("brickPlay", fields.brickPlay),
     brickArm: arm,
     ...(fields.brickV2 === true ? { brickV2: true as const } : {}),
     ...(boreRotation !== 0 ? { boreRotation } : {}),
     ...(under !== undefined ? { brickPlayUnder: under } : {}),
+    ...(scale === "free" ? { brickPitch: normalizeBrickPitch(fields.brickPitch) } : {}),
   };
 }
 
@@ -257,8 +279,8 @@ export function brickSettings(fields: BrickFields): BrickSettings {
  * the holes for studs. Tubes, pins and holes for studs grip the brick below; they take the underside's own play where
  * one is set.
  */
-export function brickMeasures(settings: Pick<BrickSettings, "brickScale" | "brickPlay" | "brickPlayUnder">) {
-  const s = SCALE_FACTOR[settings.brickScale];
+export function brickMeasures(settings: Pick<BrickSettings, "brickScale" | "brickPlay" | "brickPlayUnder" | "brickPitch">) {
+  const s = settings.brickScale === "free" ? normalizeBrickPitch(settings.brickPitch) / BRICK_PITCH : SCALE_FACTOR[settings.brickScale];
   const play = settings.brickPlay;
   const under = settings.brickPlayUnder ?? play;
   return {
@@ -829,9 +851,10 @@ export function brickNaturalSize(fields: BrickFields) {
 
 /**
  * What the panel says about a part: an arch needs three studs along, a pin-hole brick shows its holes only from three
- * plates up, the mini scale has walls thinner than most nozzles print well, and a part larger than a common printer.
+ * plates up, the mini scale has walls thinner than most nozzles print well (at the free scale: below two lines of a 0.4 mm nozzle),
+ * and a part larger than a common printer.
  */
-export type BrickWarning = "archTooShort" | "pinHoleTooLow" | "openingTooSmall" | "axleHoleTooSmall" | "miniThin" | "large";
+export type BrickWarning = "archTooShort" | "pinHoleTooLow" | "openingTooSmall" | "axleHoleTooSmall" | "miniThin" | "freeThin" | "large";
 
 export function brickWarnings(fields: BrickFields): BrickWarning[] {
   const s = brickSettings(fields);
@@ -843,7 +866,10 @@ export function brickWarnings(fields: BrickFields): BrickWarning[] {
   if (s.brickType === "gutter" && !brickGutterGroove(s, brickMeasures(s))) warnings.push("openingTooSmall");
   if (s.brickType === "axleHole" && !brickAxleHoleSpots(s).length) warnings.push("axleHoleTooSmall");
   // Holes for studs and loose studs have no walls of their own.
-  if (s.brickScale === "mini" && s.brickType !== "studHoles" && s.brickType !== "looseStuds") warnings.push("miniThin");
+  if (s.brickType !== "studHoles" && s.brickType !== "looseStuds") {
+    if (s.brickScale === "mini") warnings.push("miniThin");
+    if (s.brickScale === "free" && brickMeasures(s).wall < 0.8) warnings.push("freeThin");
+  }
   const size = brickNaturalSize(s);
   if (Math.max(size.width, size.depth) > 250) warnings.push("large");
   return warnings;
@@ -900,6 +926,8 @@ export const BRICK_LIBRARY_ENTRIES: readonly { id: string; preset: BrickFields; 
 export function brickEntrySettings(assetId: string, fields: BrickFields = {}): BrickSettings {
   const preset = BRICK_LIBRARY_ENTRIES.find((entry) => entry.id === assetId)?.preset ?? {};
   const own = Object.fromEntries(Object.entries(fields).filter(([key, value]) => (BRICK_CHANGE_KEYS as readonly string[]).includes(key) && value !== undefined));
+  // A distance between studs asked for on its own means the free scale.
+  if (own.brickPitch !== undefined && own.brickScale === undefined) own.brickScale = "free";
   return brickSettings({ ...preset, ...own });
 }
 

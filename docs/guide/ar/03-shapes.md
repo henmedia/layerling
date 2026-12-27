@@ -514,7 +514,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 - {{ui:brick.type}} يغيّر نوع القطعة. اللوح والقطعة والبلاطة وألواح القاعدة كلها {{ui:brick.type.block}}: تختلف فقط في الارتفاع والنتوءات والسطح السفلي.
 - {{ui:brick.commonSize}} يختار مقاسًا شائعًا فورًا. {{ui:brick.length}} و{{ui:brick.width}} يعدّان النتوءات، و{{ui:brick.plates}} يعدّ الألواح: 1 لوح، 3 قطعة. السطر تحته يعطي المقاس بالمم، وللقطعة المائلة زاويتها.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} يعطي بلاطة، و{{ui:brick.studs.center}} لوح وصل (جمبر). {{ui:brick.hollow}} يعطي الأنابيب التي تمسك النتوءات من تحتها؛ وعند إيقافه يكون السطح السفلي مصمتًا كما في لوح القاعدة.
-- {{ui:brick.scale}}: {{ui:brick.scale.large}} يضاعف كل شيء، و{{ui:brick.scale.mini}} يقسمه على اثنين.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} يضاعف كل شيء، و{{ui:brick.scale.mini}} يقسمه على اثنين. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} يضبط الملاءمة على طابعتك: اطبع أولًا قطعة 2 × 2 وجرّبها على قطع لديك. إن كانت ضيقة جدًا فارفعه بمقدار 0.05، وإن كانت واسعة جدًا فاخفضه. {{ui:brick.playForAll}} يضع القيمة التي وجدتها في كل قطع البناء في التصميم ويبدأ القطع الجديدة بها، في التصاميم الجديدة أيضًا. وتحتفظ القطع المقفلة والقطع داخل المجموعات بقيمتها.
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}

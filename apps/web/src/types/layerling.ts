@@ -591,7 +591,7 @@ export type ShapeCustomization = {
   platformOpeningOffset?: number;
   /**
    * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
-   * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm) and the play in mm.
+   * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm, free) and the play in mm.
    */
   brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps" | "figure" | "studHoles" | "undersideHole" | "looseStuds";
   brickLength?: number;
@@ -599,7 +599,9 @@ export type ShapeCustomization = {
   brickPlates?: number;
   brickStuds?: "all" | "none" | "center";
   brickHollow?: boolean;
-  brickScale?: "normal" | "large" | "mini";
+  brickScale?: "normal" | "large" | "mini" | "free";
+  /** Only at the free scale: the distance from stud to stud in mm; everything else follows it (Discussion #3095). */
+  brickPitch?: number;
   brickPlay?: number;
   /** The underside's own fit in mm (tubes, pins, holes for studs); left out, the underside follows brickPlay (Discussion #1865). */
   brickPlayUnder?: number;
@@ -2304,7 +2306,7 @@ export type WorkplaneShape = {
   platformV2?: true;
   /**
    * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
-   * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm) and the play in mm.
+   * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm, free) and the play in mm.
    */
   brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps" | "figure" | "studHoles" | "undersideHole" | "looseStuds";
   brickLength?: number;
@@ -2312,7 +2314,9 @@ export type WorkplaneShape = {
   brickPlates?: number;
   brickStuds?: "all" | "none" | "center";
   brickHollow?: boolean;
-  brickScale?: "normal" | "large" | "mini";
+  brickScale?: "normal" | "large" | "mini" | "free";
+  /** Only at the free scale: the distance from stud to stud in mm; everything else follows it (Discussion #3095). */
+  brickPitch?: number;
   brickPlay?: number;
   /** The underside's own fit in mm (tubes, pins, holes for studs); left out, the underside follows brickPlay (Discussion #1865). */
   brickPlayUnder?: number;

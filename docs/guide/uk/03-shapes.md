@@ -513,7 +513,7 @@ summary: Бібліотека фігур, розміри числом і мар�
 - {{ui:brick.type}} змінює вид деталі. Пластинка, цеглинка, плитка й базова плита – це все варіант {{ui:brick.type.block}}: вони відрізняються лише висотою, шипами й нижнім боком.
 - {{ui:brick.commonSize}} одразу вибирає звичний розмір. {{ui:brick.length}} і {{ui:brick.width}} рахують шипи, {{ui:brick.plates}} рахує пластинки: 1 – це пластинка, 3 – цеглинка. Рядок під цим показує розмір у mm, а для схилу – його кут.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} робить плитку, {{ui:brick.studs.center}} – пластинку-перехідник. {{ui:brick.hollow}} дає трубки, що охоплюють шипи знизу; якщо вимкнути, нижній бік суцільний, як у базової плити.
-- {{ui:brick.scale}}: {{ui:brick.scale.large}} подвоює все, {{ui:brick.scale.mini}} зменшує вдвічі.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} подвоює все, {{ui:brick.scale.mini}} зменшує вдвічі. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} підганяє посадку під ваш принтер: спершу надрукуйте цеглинку 2 × 2 і приміряйте її до своїх цеглинок. Якщо надто туго, збільште значення на 0,05; якщо надто вільно, зменште його. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}

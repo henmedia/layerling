@@ -513,7 +513,7 @@ summary: Библиотека фигур, размеры числами и ма�
 - {{ui:brick.type}} меняет вид детали. Пластина, кирпичик, плитка и базовая пластина — это всё {{ui:brick.type.block}}: они отличаются только высотой, шипами и низом.
 - {{ui:brick.commonSize}} сразу выбирает обычный размер. {{ui:brick.length}} и {{ui:brick.width}} считают шипы, {{ui:brick.plates}} — пластины: 1 — это пластина, 3 — кирпичик. Строка под полем показывает размер в мм, а у скоса — его наклон.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} даёт плитку, {{ui:brick.studs.center}} — пластину-переходник. {{ui:brick.hollow}} добавляет трубки, которые держат шипы снизу; если выключить, низ будет сплошным, как у базовой пластины.
-- {{ui:brick.scale}}: {{ui:brick.scale.large}} увеличивает всё вдвое, {{ui:brick.scale.mini}} уменьшает вдвое.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} увеличивает всё вдвое, {{ui:brick.scale.mini}} уменьшает вдвое. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} подгоняет посадку под ваш принтер: сначала напечатайте кирпичик 2 × 2 и примерьте его к своим деталям. Слишком туго — увеличьте на 0,05; слишком свободно — уменьшите. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}

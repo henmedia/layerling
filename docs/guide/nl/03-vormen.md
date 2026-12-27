@@ -513,7 +513,7 @@ Past op de noppen van de bouwstenen die je al hebt.
 - {{ui:brick.type}} wisselt de soort onderdeel. Plaat, steen, tegel en grondplaat zijn allemaal {{ui:brick.type.block}}: ze verschillen alleen in hoogte, noppen en onderkant.
 - {{ui:brick.commonSize}} kiest meteen een gangbare maat. {{ui:brick.length}} en {{ui:brick.width}} tellen noppen, {{ui:brick.plates}} telt platen: 1 is een plaat, 3 een steen. De regel eronder geeft de maat in mm en bij een dakpan de helling.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} geeft een tegel, {{ui:brick.studs.center}} een verspringplaat. {{ui:brick.hollow}} geeft de buisjes die de noppen eronder vasthouden; uitgeschakeld is de onderkant dicht, zoals bij een grondplaat.
-- {{ui:brick.scale}}: {{ui:brick.scale.large}} verdubbelt alles, {{ui:brick.scale.mini}} halveert het.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} verdubbelt alles, {{ui:brick.scale.mini}} halveert het. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} stelt de passing af op je printer: print eerst een steen van 2 × 2 en probeer hem op stenen die je hebt. Te vast: 0,05 hoger; te los: lager. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}

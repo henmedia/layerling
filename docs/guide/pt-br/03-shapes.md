@@ -514,7 +514,7 @@ Encaixa nos pinos das peças de montar que você já tem.
 - {{ui:brick.type}} muda o tipo de peça. Uma placa, um bloco, uma placa lisa e uma placa base são todos {{ui:brick.type.block}}: só diferem em altura, pinos e parte de baixo.
 - {{ui:brick.commonSize}} escolhe na hora um tamanho comum. {{ui:brick.length}} e {{ui:brick.width}} contam pinos, {{ui:brick.plates}} conta placas: 1 é uma placa, 3 um bloco. A linha abaixo dá o tamanho em mm e, no caso de um inclinado, o ângulo.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} faz uma placa lisa, {{ui:brick.studs.center}} uma placa deslocada. {{ui:brick.hollow}} dá os tubos que seguram os pinos de baixo; desligado, a parte de baixo fica maciça como numa placa base.
-- {{ui:brick.scale}}: {{ui:brick.scale.large}} dobra tudo, {{ui:brick.scale.mini}} reduz à metade.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} dobra tudo, {{ui:brick.scale.mini}} reduz à metade. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} ajusta o encaixe à sua impressora: imprima primeiro um bloco 2 × 2 e teste-o em blocos que você tem. Apertado demais: aumente em 0,05; frouxo demais: diminua. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}

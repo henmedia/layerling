@@ -514,7 +514,7 @@ Passer på knottene til byggeklossene du allerede har.
 - {{ui:brick.type}} bytter hva slags del det er. En plate, en kloss, en flis og en grunnplate er alle {{ui:brick.type.block}}: de skiller seg bare i høyde, knotter og underside.
 - {{ui:brick.commonSize}} velger straks en vanlig størrelse. {{ui:brick.length}} og {{ui:brick.width}} teller knotter, {{ui:brick.plates}} teller plater: 1 er en plate, 3 en kloss. Linjen under oppgir størrelsen i mm og, for skråklosser, vinkelen.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} gir en flis, {{ui:brick.studs.center}} en forskjøvet plate. {{ui:brick.hollow}} gir rørene som griper knottene under; slått av er undersiden massiv som på en grunnplate.
-- {{ui:brick.scale}}: {{ui:brick.scale.large}} dobler alt, {{ui:brick.scale.mini}} halverer det.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} dobler alt, {{ui:brick.scale.mini}} halverer det. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} tilpasser pasningen til skriveren din: Skriv først ut en 2 × 2-kloss og prøv den på klosser du har. For stram: øk med 0,05; for løs: senk. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
