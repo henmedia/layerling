@@ -442,9 +442,7 @@ async function readSharedDescription(folder: string, fileName: string, stat: { s
  * been renamed or removed, and must not come back empty.
  */
 async function makePictureFolder(folder: string) {
-  const dir = path.join(folder, SHARED_THUMBNAILS_DIR);
-  await fs.mkdir(dir).catch(() => undefined);
-  return isFolder(dir);
+  await fs.mkdir(path.join(folder, SHARED_THUMBNAILS_DIR)).catch(() => undefined);
 }
 
 /**
@@ -462,7 +460,8 @@ async function carryPictures(
   for (const extension of ["png", "txt"] as const) {
     const found = await findSharedThumbnail(from.folder, from.fileName, from.stat, undefined, extension);
     const wanted = found !== null && (extension === "png" || found.imageStat.size <= MAX_DESCRIPTION_BYTES);
-    if (wanted && await makePictureFolder(to.folder)) {
+    if (wanted) {
+      await makePictureFolder(to.folder);
       const target = (extension === "png" ? sharedThumbnailPath : sharedDescriptionPath)(to.folder, to.fileName, to.revision);
       carried[extension] = await (copy ? fs.copyFile(found.imagePath, target) : fs.rename(found.imagePath, target)).then(() => true, () => false);
     }
@@ -517,15 +516,11 @@ function indexSharedThumbnails(listing: readonly string[], onlyFor?: string): Sh
 function sharedThumbnailIndex(folder: string, names?: SharedThumbnailNames, onlyFor?: string) {
   const known = names?.get(folder);
   if (known) return known;
-  const dir = path.join(folder, SHARED_THUMBNAILS_DIR);
-  const index = isFolder(dir).then((ok) => {
-    if (!ok) return indexSharedThumbnails([]);
-    return fs.readdir(dir).then(
-      (listing) => indexSharedThumbnails(listing, names ? undefined : onlyFor),
-      // Not there: no pictures. There and not to be listed (rights, a share that hangs): a picture may still be read by its name.
-      (error: NodeJS.ErrnoException) => ({ ...indexSharedThumbnails([]), unread: error.code !== "ENOENT" && error.code !== "ENOTDIR" }),
-    );
-  });
+  const index = fs.readdir(path.join(folder, SHARED_THUMBNAILS_DIR)).then(
+    (listing) => indexSharedThumbnails(listing, names ? undefined : onlyFor),
+    // Not there: no pictures. There and not to be listed (rights, a share that hangs): a picture may still be read by its name.
+    (error: NodeJS.ErrnoException) => ({ ...indexSharedThumbnails([]), unread: error.code !== "ENOENT" && error.code !== "ENOTDIR" }),
+  );
   names?.set(folder, index);
   return index;
 }
@@ -565,7 +560,7 @@ async function mayHaveThumbnail(folder: string, fileName: string, names: SharedT
  * from the request reaches a path here beyond the file name the caller has already validated.
  */
 async function findSharedThumbnail(folder: string, fileName: string, stat: { size: number; mtimeMs: number }, names?: SharedThumbnailNames, extension: "png" | "txt" = "png") {
-  if (names ? !(await mayHaveThumbnail(folder, fileName, names, extension)) : !(await isFolder(path.join(folder, SHARED_THUMBNAILS_DIR)))) return null;
+  if (names && !(await mayHaveThumbnail(folder, fileName, names, extension))) return null;
   const revision = revisionForStat(stat);
   const exactPath = (extension === "png" ? sharedThumbnailPath : sharedDescriptionPath)(folder, fileName, revision);
   const exactStat = await regularFileStat(exactPath);
@@ -593,7 +588,6 @@ async function findSharedThumbnail(folder: string, fileName: string, stat: { siz
  * stay behind, and could be shown again for later contents that happen to have the same length.
  */
 async function removeSharedThumbnails(folder: string, fileName: string, keepRevisions: string[] = [], extensions: ReadonlyArray<"png" | "txt"> = ["png", "txt"]) {
-  if (!(await isFolder(path.join(folder, SHARED_THUMBNAILS_DIR)))) return;
   // The descriptions beside the pictures go by the same rule.
   for (const extension of extensions) {
     const keep = new Set(keepRevisions.map((revision) => `${fileName}.${revision}.${extension}`));
@@ -1649,7 +1643,7 @@ function settingsPath(root: string, requested: string) {
 
 async function readSettings(root: string, requested: string) {
   const filePath = settingsPath(root, requested);
-  const stat = await isFolder(path.dirname(filePath)) ? await regularFileStat(filePath) : null;
+  const stat = await regularFileStat(filePath);
   let settings: unknown = null;
   if (stat) {
     try {
@@ -1678,13 +1672,7 @@ async function saveSettings(root: string, requested: string, request: Request) {
   }
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new RequestFailure("The settings are not JSON", 400);
   const folder = path.dirname(filePath);
-  if (await pathExists(folder) && !(await isFolder(folder))) {
-    throw new RequestFailure("The store folder is not writable by the web server", 500);
-  }
   await fs.mkdir(folder, { recursive: true }).catch(diskFailure(new RequestFailure("The store folder is not writable by the web server", 500)));
-  if (!(await isFolder(folder))) {
-    throw new RequestFailure("The store folder is not writable by the web server", 500);
-  }
   const temporaryPath = path.join(folder, `.${requested}.${randomUUID()}.tmp`);
   try {
     await fs.writeFile(temporaryPath, JSON.stringify(parsed), { flag: "wx" }).catch(diskFailure(new RequestFailure("The store folder is not writable by the web server", 500)));
@@ -1871,9 +1859,8 @@ export async function POST(request: Request) {
       const thumbnailsRoot = path.join(folder, SHARED_THUMBNAILS_DIR);
       temporaryThumbnailPath = path.join(thumbnailsRoot, temporaryName(fileName));
       thumbnailPending = await makePictureFolder(folder)
-        .then((ok) => (ok ? writeNewFile(temporaryThumbnailPath, thumbnailBytes).then(() => true) : false))
-        .catch(() => false);
-      if (!thumbnailPending) temporaryThumbnailPath = "";
+        .then(() => writeNewFile(temporaryThumbnailPath, thumbnailBytes))
+        .then(() => true, () => false);
     }
     await putInPlace(temporaryPath, filePath, currentRevision);
     temporaryPath = "";
@@ -1930,15 +1917,13 @@ export async function POST(request: Request) {
     // above failed, that is where it still is, and it is found there by its size.
     await removeSharedThumbnails(folder, fileName, thumbnailWritten ? [project.revision, savedRevision] : []);
     // Also one written under this very name before: the save says what the description is now.
-    if (await isFolder(path.join(folder, SHARED_THUMBNAILS_DIR))) {
-      await fs.unlink(sharedDescriptionPath(folder, fileName, project.revision)).catch(() => undefined);
-      if (savedRevision !== project.revision) await fs.unlink(sharedDescriptionPath(folder, fileName, savedRevision)).catch(() => undefined);
-    }
+    await fs.unlink(sharedDescriptionPath(folder, fileName, project.revision)).catch(() => undefined);
+    if (savedRevision !== project.revision) await fs.unlink(sharedDescriptionPath(folder, fileName, savedRevision)).catch(() => undefined);
     // A description that could not be written is not in the answer either, as in store.php: the list would not
     // show it, and the page would believe it is kept.
     const descriptionWritten = description !== "" && await makePictureFolder(folder)
-      .then((ok) => (ok ? fs.writeFile(sharedDescriptionPath(folder, fileName, project.revision), description, "utf8").then(() => true) : false))
-      .catch(() => false);
+      .then(() => fs.writeFile(sharedDescriptionPath(folder, fileName, project.revision), description, "utf8"))
+      .then(() => true, () => false);
     await removeDeadUploads(folder, fileName);
     return NextResponse.json(
       // Named by its file, as in the listing and as store.php answers (Antigravity round 35); the name inside the
