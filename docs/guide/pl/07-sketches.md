@@ -331,7 +331,7 @@ Zwykle bryłą staje się powierzchnia wewnątrz zamkniętego konturu. Przez {{u
 Przycisk włącza kontur już przy otwieraniu okna, więc pole jest od razu zaznaczone; odznacz je, aby znów budować powierzchnię.
 
 - **Zamknięty kontur** staje się ramką. {{ui:sketch.strokeAlign}} mówi, gdzie leży ścianka: {{ui:sketch.strokeAlign.center}} na narysowanej linii, {{ui:sketch.strokeAlign.inside}} wewnątrz niej albo {{ui:sketch.strokeAlign.outside}} poza nią. Na zewnątrz przydaje się do tolerancji: narysuj kontur otworu, na przykład jaskółczego ogona, i daj mu obrys 0,2 mm na zewnątrz, aby uzyskać szczelinę potrzebną na wydruku.
-- **Otwarta linia** staje się paskiem, wyśrodkowanym na linii. {{ui:sketch.strokeCap}} ustawia wygląd jej końców: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (dłuższe o połowę szerokości) albo {{ui:sketch.strokeCap.round}}.
+- **Otwarta linia** staje się paskiem – {{ui:sketch.strokeAlign.center}} na linii albo w całości po jednej stronie ({{ui:sketch.strokeSide.left}} lub {{ui:sketch.strokeSide.right}}, patrząc w kierunku rysowania linii, dzięki czemu narysowana linia tworzy krawędź bryły). {{ui:sketch.strokeCap}} ustawia wygląd jej końców: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (dłuższe o połowę szerokości) albo {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} dotyczy obu: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} albo {{ui:sketch.strokeJoin.bevel}}.
 
 Szkic zachowuje narysowaną linię. Otwórz go ponownie, a dalej będziesz zmieniać linię i obrys. Odznacz pole, a znów zostanie zbudowana powierzchnia. W zamkniętym obrysie krzywe zazwyczaj pozostają prawdziwymi krzywymi; na otwartej linii, ze ściętymi narożnikami albo przy obrocie są dzielone na krótkie proste odcinki.

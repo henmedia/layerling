@@ -24948,7 +24948,7 @@ export function LayerlingEditor({
             if ((params.stroke !== undefined && params.stroke !== null && params.stroke !== false) || typeof params.silhouette === "boolean") {
               const fill: Partial<WorkplaneShape> = {};
               if (params.stroke !== undefined && params.stroke !== null && params.stroke !== false) {
-                fill.textStroke = mcpStrokeParam(params.stroke, undefined, { requireWidth: true });
+                fill.textStroke = mcpStrokeParam(params.stroke, undefined, { requireWidth: true, closedOnly: true });
               }
               if (typeof params.silhouette === "boolean") fill.textSilhouette = params.silhouette || undefined;
               shape = { ...shape, ...curvedTextPatch(shape, fill) };
@@ -25658,7 +25658,7 @@ export function LayerlingEditor({
             if (params.stroke === null || params.stroke === false) {
               patch.textStroke = undefined;
             } else {
-              patch.textStroke = mcpStrokeParam(params.stroke, target.textStroke, { textNarrowerDefault: true });
+              patch.textStroke = mcpStrokeParam(params.stroke, target.textStroke, { textNarrowerDefault: true, closedOnly: true });
             }
           }
           if (typeof params.silhouette === "boolean") patch.textSilhouette = params.silhouette || undefined;

@@ -126,13 +126,26 @@ export function mirrorSketchSelection(
   const laidHandles = new Map<string, { pointId: string; slot: HandleSlot; handle: Vec | undefined }>();
   const reversedSegmentIds = new Set<string>();
   const reversedPointIds = new Set<string>();
+  const pieceHasOpenEnd = (piece: readonly SketchSegment[]) => {
+    const degree = new Map<string, number>();
+    for (const segment of piece) {
+      degree.set(segment.startId, (degree.get(segment.startId) ?? 0) + 1);
+      degree.set(segment.endId, (degree.get(segment.endId) ?? 0) + 1);
+    }
+    return [...degree.values()].some((count) => count === 1);
+  };
   pieces.forEach((piece) => {
     const atAxis = piece.flatMap((segment) => (segment.kind ?? "line") === "line" ? [] : [
       ...(onAxis(segment.startId) ? [{ pointId: segment.startId, slot: "handleOut" as HandleSlot }] : []),
       ...(onAxis(segment.endId) ? [{ pointId: segment.endId, slot: "handleIn" as HandleSlot }] : []),
     ]);
     const handleOf = (entry: { pointId: string; slot: HandleSlot }) => copiedById.get(entry.pointId)?.[entry.slot];
-    if (atAxis.every((entry) => { const handle = handleOf(entry); return !handle || distanceToAxis(axis, handle) <= ON_AXIS; })) return;
+    // An open piece of a stroked sketch is laid the other way round, so a one-sided stroke stays the mirror image
+    // (#3115). Without a stroke only straight pieces are: turning a curve swaps the handles of its points.
+    // A piece that lies completely on the axis is its own mirror image and stays as it is.
+    const reverseOpen = (Boolean(profile.stroke) || piece.every((segment) => (segment.kind ?? "line") === "line"))
+      && pieceHasOpenEnd(piece) && piece.some((segment) => !onAxis(segment.startId) || !onAxis(segment.endId));
+    if (!reverseOpen && atAxis.every((entry) => { const handle = handleOf(entry); return !handle || distanceToAxis(axis, handle) <= ON_AXIS; })) return;
     const wanted = new Map<string, { pointId: string; slot: HandleSlot; handle: Vec | undefined }>();
     const fits = atAxis.every((entry) => {
       const handle = handleOf(entry);

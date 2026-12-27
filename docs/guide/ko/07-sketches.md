@@ -331,7 +331,7 @@ X와 Y 필드는 선택 영역의 중심이 스케치 원점으로부터 얼마�
 이 버튼을 누르면 창이 열리면서 선 두께 기능이 자동으로 켜지므로 체크가 이미 되어 있습니다. 다시 면적으로 바디를 만들려면 체크를 해제하세요.
 
 - **닫힌 윤곽선**은 테두리(프레임)가 됩니다. {{ui:sketch.strokeAlign}} 옵션으로 벽이 놓일 위치를 지정합니다. {{ui:sketch.strokeAlign.center}}는 그린 선의 중앙에, {{ui:sketch.strokeAlign.inside}}는 선 안쪽에, {{ui:sketch.strokeAlign.outside}}는 선 바깥쪽에 벽을 세웁니다. 바깥쪽 정렬은 공차(여유 공간)를 줄 때 유용합니다. 예를 들어 도브테일 같은 구멍의 윤곽선을 그린 뒤 바깥쪽으로 0.2 mm 선 두께를 주면 3D 출력에 필요한 틈새를 손쉽게 얻을 수 있습니다.
-- **열린 선**은 선의 중앙을 따라 뻗는 띠 형태가 됩니다. {{ui:sketch.strokeCap}} 옵션으로 양 끝 모양을 정할 수 있습니다: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}}(너비의 절반만큼 더 길어짐) 또는 {{ui:sketch.strokeCap.round}}.
+- **열린 선**은 선의 {{ui:sketch.strokeAlign.center}}를 따라가거나 한쪽 면에만 붙는 띠가 됩니다(선을 그린 방향 기준으로 {{ui:sketch.strokeSide.left}} 또는 {{ui:sketch.strokeSide.right}}, 그린 선이 그대로 형상의 모서리가 됩니다). {{ui:sketch.strokeCap}} 옵션으로 양 끝 모양을 정할 수 있습니다: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}}(너비의 절반만큼 더 길어짐) 또는 {{ui:sketch.strokeCap.round}}.
 - 두 경우 모두 {{ui:sketch.strokeJoin}} 옵션이 적용됩니다: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} 또는 {{ui:sketch.strokeJoin.bevel}}.
 
 스케치에는 원래 그린 선이 그대로 유지됩니다. 스케치를 다시 열어 선이나 선 두께 설정을 계속 수정할 수 있으며, 체크박스를 해제하면 다시 면적으로 바디가 생성됩니다. 닫힌 윤곽선에서는 곡선이 보통 참 곡선으로 유지되며, 열린 선, 깎인 모서리 또는 회전 조형에서는 짧은 직선 구간들로 나뉘어 처리됩니다.

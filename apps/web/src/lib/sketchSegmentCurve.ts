@@ -1,3 +1,4 @@
+import { preserveOpenPathDirections } from "@/lib/sketchCadProfile";
 import { cloneSketchProfile, tidyFreedSketchPoints, withoutSmoothSidesAt } from "@/lib/sketchSmoothHandles";
 import type { SketchProfile, SketchSegment } from "@/types/layerling";
 
@@ -161,5 +162,5 @@ export function removeSketchSegments(profile: SketchProfile, segmentIds: Iterabl
     return false;
   });
   tidyFreedSketchPoints(next, ends);
-  return next;
+  return preserveOpenPathDirections(profile, next);
 }

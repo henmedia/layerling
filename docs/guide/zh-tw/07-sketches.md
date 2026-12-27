@@ -331,7 +331,7 @@ X 和 Y 欄位顯示選取範圍中心的位置，以你設定的單位計，從
 這個按鈕在開啟視窗的同時就開啟了描邊，所以勾選框已經勾上；取消勾選即可重新依面積建構。
 
 - **閉合輪廓**會變成一個邊框。{{ui:sketch.strokeAlign}} 說明壁落在哪裡：{{ui:sketch.strokeAlign.center}} 在畫出的線上，{{ui:sketch.strokeAlign.inside}} 在其內側，{{ui:sketch.strokeAlign.outside}} 在其外側。外側對齊在留公差時很方便：畫出孔的輪廓，例如燕尾，給它 0.2 mm 的外側描邊，就能得到列印所需的間隙。
-- **開放線條**會變成一條條帶，以線為中心。{{ui:sketch.strokeCap}} 決定端點樣式：{{ui:sketch.strokeCap.flat}}、{{ui:sketch.strokeCap.square}}（長出半個寬度）或 {{ui:sketch.strokeCap.round}}。
+- **開放線條**會變成一條條帶，可{{ui:sketch.strokeAlign.center}}於線上，或完全置於單側（依繪製線條的方向選擇{{ui:sketch.strokeSide.left}}或{{ui:sketch.strokeSide.right}}，讓所繪線條成為形體的一條邊）。{{ui:sketch.strokeCap}} 決定端點樣式：{{ui:sketch.strokeCap.flat}}、{{ui:sketch.strokeCap.square}}（長出半個寬度）或 {{ui:sketch.strokeCap.round}}。
 - {{ui:sketch.strokeJoin}} 對兩者都適用：{{ui:sketch.strokeJoin.miter}}、{{ui:sketch.strokeJoin.round}} 或 {{ui:sketch.strokeJoin.bevel}}。
 
 草圖會保留畫出的線。再次開啟後，可以繼續修改線條和描邊；取消勾選，區域就會重新建構。在封閉輪廓上，曲線通常會保持真正的曲線；在開放線條上、帶倒稜角或在旋轉中，曲線會拆成短的直線段。

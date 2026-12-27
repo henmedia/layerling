@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { NAME_TAG_GAP, NAME_TAG_LAYERS } from "@/lib/nameTag";
 import { sketchBodyStretch, stretchedSketchProfile } from "@/lib/sketchResize";
-import { normalizeSketchStroke, strokedSketchProfile } from "@/lib/sketchStroke";
+import { builtSketchStroke, normalizeSketchStroke, strokedSketchProfile } from "@/lib/sketchStroke";
 import { iconKeyringFor, sketchOutlineBounds } from "@/lib/sketchKeyring";
 import { normalizeTagBack } from "@/lib/tagBack";
 import { DEFAULT_TEXT_LAYERS, MAX_TEXT_LAYERS, normalizeTextLayer, type NameTagKeyring, type TagFlush, type TextLayer } from "@/lib/textLayers";
@@ -107,10 +107,11 @@ export function isIconLayerBody(shape: WorkplaneShape | null | undefined): shape
  */
 export function iconSourceProfile(profile: SketchProfile): SketchProfile {
   const stroke = normalizeSketchStroke(profile.stroke);
+  const built = stroke ? builtSketchStroke({ ...profile, stroke }) : undefined;
   return {
     points: profile.points.map((point) => ({ ...point })),
     segments: profile.segments.map((segment) => ({ ...segment })),
-    ...(stroke && stroke.align !== "grow" ? { stroke } : {}),
+    ...(built && built.align !== "grow" ? { stroke: built } : {}),
   };
 }
 

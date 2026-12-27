@@ -6012,11 +6012,18 @@ function SketchStrokePanel({
   if (stroke) lastStroke.current = stroke;
   const current = stroke ?? lastStroke.current;
   const set = (patch: Partial<SketchStroke>) => onChange({ ...current, ...patch });
-  // An open line is always centred, so with open lines alone the position cannot be chosen (#3115: the buttons lit up and nothing
-  // moved). The chosen position stays in the sketch and counts again once an outline is closed; an empty sketch can be set ahead.
-  const alignLocked = hasOpen && !hasClosed;
-  const options = <T extends string>(label: string, values: readonly T[], value: T, labelOf: (option: T) => string, apply: (next: T) => void, note?: string, locked = false) => (
-    <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={label}>
+  type StrokeSideChoice = "left" | "center" | "right";
+  const sideChoices: readonly StrokeSideChoice[] = ["left", "center", "right"];
+  const setSide = (choice: StrokeSideChoice) => {
+    const { side: _side, ...rest } = current;
+    onChange(choice === "center" ? rest : { ...rest, side: choice });
+  };
+  const sideValue: StrokeSideChoice = current.side ?? "center";
+  const sideLabel = (choice: StrokeSideChoice) => (choice === "center" ? t("sketch.strokeAlign.center") : t(`sketch.strokeSide.${choice}`));
+  // Open lines alone offer Left / Centred / Right; mixed sketches keep Position for closed outlines and add a row for open lines (#3115).
+  const openOnly = hasOpen && !hasClosed;
+  const options = <T extends string>(label: string, values: readonly T[], value: T, labelOf: (option: T) => string, apply: (next: T) => void, note?: string, tooltip?: string) => (
+    <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={label} title={tooltip}>
       <span>{label}</span>
       <div className="shell-opening-options">
         {values.map((option) => (
@@ -6026,7 +6033,8 @@ function SketchStrokePanel({
             role="radio"
             aria-checked={value === option}
             className={value === option ? "active" : ""}
-            disabled={!stroke || locked}
+            disabled={!stroke}
+            title={tooltip}
             onClick={() => apply(option)}
           >
             {labelOf(option)}
@@ -6060,7 +6068,14 @@ function SketchStrokePanel({
             <span>{t("sketch.strokeOn")}</span>
           </label>
           <SketchImageRange label={t("sketch.strokeWidth")} value={current.width} min={0.05} max={20} accuracy={accuracy} disabled={!stroke} onChange={(width) => set({ width })} />
-          {options<SketchStrokeAlign>(t("sketch.strokeAlign"), SKETCH_STROKE_ALIGNS, alignLocked ? "center" : current.align, (option) => t(`sketch.strokeAlign.${option}`), (align) => set({ align }), hasClosed ? undefined : t("sketch.strokeAlignHint"), alignLocked)}
+          {openOnly
+            ? options<StrokeSideChoice>(t("sketch.strokeAlign"), sideChoices, sideValue, sideLabel, setSide, t("sketch.strokeSideHint"), t("sketch.strokeSideHint"))
+            : (
+              <>
+                {options<SketchStrokeAlign>(t("sketch.strokeAlign"), SKETCH_STROKE_ALIGNS, current.align, (option) => t(`sketch.strokeAlign.${option}`), (align) => set({ align }), hasClosed ? undefined : t("sketch.strokeAlignHint"))}
+                {hasOpen ? options<StrokeSideChoice>(t("sketch.strokeSide"), sideChoices, sideValue, sideLabel, setSide, t("sketch.strokeSideHint"), t("sketch.strokeSideHint")) : null}
+              </>
+            )}
           {options<SketchStrokeJoin>(t("sketch.strokeJoin"), SKETCH_STROKE_JOINS, current.join, (option) => t(`sketch.strokeJoin.${option}`), (join) => set({ join }))}
           {options<SketchStrokeCap>(t("sketch.strokeCap"), SKETCH_STROKE_CAPS, current.cap, (option) => t(`sketch.strokeCap.${option}`), (cap) => set({ cap }), hasOpen ? undefined : t("sketch.strokeCapHint"))}
           <label className="sketch-stroke-toggle">

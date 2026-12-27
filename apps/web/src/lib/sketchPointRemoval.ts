@@ -1,4 +1,5 @@
 import { createLocalId } from "@/lib/localIds";
+import { preserveOpenPathDirections } from "@/lib/sketchCadProfile";
 import { isConstructionSegment } from "@/lib/sketchConstruction";
 import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
@@ -147,7 +148,8 @@ export function sketchProfileWithoutPoint(profile: SketchProfile, id: string): S
   const heldSlot = (pointId: string, slot: HandleSlot) => remaining.some((segment) =>
     !isLine(segment) && (slot === "handleOut" ? segment.startId === pointId : segment.endId === pointId));
   for (const [a, b] of pairs) {
-    let startSide = a.endId === id ? a : b.endId === id ? b : a;
+    // Follow the earlier segment `a`'s drawn direction when bridging so an open line's side stays put (#3115).
+    let startSide = a.endId === id ? a : b;
     let endSide = startSide === a ? b : a;
     let startId = startSide.startId === id ? startSide.endId : startSide.startId;
     let endId = endSide.startId === id ? endSide.endId : endSide.startId;
@@ -257,5 +259,5 @@ export function sketchProfileWithoutPoint(profile: SketchProfile, id: string): S
     start.handleOut = { x: start.x + startDir.x * reach, z: start.z + startDir.z * reach };
     end.handleIn = { x: end.x + endDir.x * reach, z: end.z + endDir.z * reach };
   }
-  return { ...profile, points, segments: remaining };
+  return preserveOpenPathDirections(profile, { ...profile, points, segments: remaining });
 }

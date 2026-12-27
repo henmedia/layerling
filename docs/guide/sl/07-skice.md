@@ -331,7 +331,7 @@ Običajno ploskev znotraj sklenjenega obrisa postane telo. Z {{ui:sketch.stroke}
 Gumb konturo vklopi že ob odpiranju okna, zato je kljukica že postavljena; odstrani jo, če želiš spet graditi ploskev.
 
 - **Sklenjen obris** postane okvir. {{ui:sketch.strokeAlign}} pove, kje leži stena: {{ui:sketch.strokeAlign.center}} na narisani črti, {{ui:sketch.strokeAlign.inside}} znotraj ali {{ui:sketch.strokeAlign.outside}} zunaj. Zunaj je praktično za toleranco: nariši obris luknje, na primer lastovičjega repa, in mu daj 0,2 mm konture zunaj. Tako nastane reža, ki jo tisk potrebuje.
-- **Odprta črta** postane trak, sredinsko na črti. Pod {{ui:sketch.strokeCap}} izbereš, kako izgledata njena konca: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (podaljšan za pol širine) ali {{ui:sketch.strokeCap.round}}.
+- **Odprta črta** postane trak, {{ui:sketch.strokeAlign.center}} na črti ali v celoti na eni strani ({{ui:sketch.strokeSide.left}} ali {{ui:sketch.strokeSide.right}}, gledano v smeri risanja črte, tako da narisana črta tvori rob telesa). Pod {{ui:sketch.strokeCap}} izbereš, kako izgledata njena konca: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (podaljšan za pol širine) ali {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} velja za oboje: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} ali {{ui:sketch.strokeJoin.bevel}}.
 
 Skica obdrži narisano črto. Ko jo spet odpreš, črto in konturo spreminjaš naprej, brez kljukice pa se spet zgradi ploskev. Na zaprtem obrisu krivulje običajno ostanejo prave krivulje; na odprti črti, pri posnetih vogalih ali pri vrtenju se razstavijo na kratke ravne kose.

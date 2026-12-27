@@ -331,7 +331,7 @@ Normalt bliver arealet inden for et lukket omrids til formen. Med {{ui:sketch.st
 Knappen slår stregen til, når den åbner vinduet, så fluebenet er allerede sat; fjern det for at bygge fladen igen.
 
 - Et **lukket omrids** bliver til en ramme. {{ui:sketch.strokeAlign}} siger hvor væggen ligger: {{ui:sketch.strokeAlign.center}} på den tegnede linje, {{ui:sketch.strokeAlign.inside}} inden i den eller {{ui:sketch.strokeAlign.outside}} uden på den. Udvendig er handy til en tolerance: tegn omridset af et hul, en svalehale for eksempel, og giv det 0,2 mm streg udenpå for at få det mellemrum printet har brug for.
-- En **åben linje** bliver til en stribe, centreret på linjen. {{ui:sketch.strokeCap}} sætter hvordan dens ender ser ud: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (længere med halv bredde) eller {{ui:sketch.strokeCap.round}}.
+- En **åben linje** bliver til en stribe – {{ui:sketch.strokeAlign.center}} på linjen eller helt på én side ({{ui:sketch.strokeSide.left}} eller {{ui:sketch.strokeSide.right}}, set i den retning linjen blev tegnet, så den tegnede linje danner en kant på emnet). {{ui:sketch.strokeCap}} sætter hvordan dens ender ser ud: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (længere med halv bredde) eller {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} gælder for begge: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} eller {{ui:sketch.strokeJoin.bevel}}.
 
 Skitsen beholder den tegnede linje. Åbn den igen og du fortsætter med at ændre linje og streg; fjern krydset og arealet bygges igen. På et lukket omrids forbliver kurver normalt ægte kurver; på en åben linje, med affasede hjørner eller i en revolvering brydes de i korte lige stykker. En revolvering har ingen streg.

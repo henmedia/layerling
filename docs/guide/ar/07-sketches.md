@@ -331,7 +331,7 @@ summary: ارسم حدًا خارجيًا مسطحًا، ونعّم زواياه
 الزر يفعّل الخط العريض عند فتح النافذة، فتكون علامة الاختيار موضوعة مسبقًا؛ أزلها لبناء المساحة من جديد.
 
 - **الحد الخارجي المغلق** يصبح إطارًا. {{ui:sketch.strokeAlign}} يحدد موضع الجدار: {{ui:sketch.strokeAlign.center}} على الخط المرسوم، أو {{ui:sketch.strokeAlign.inside}} داخله، أو {{ui:sketch.strokeAlign.outside}} خارجه. والخارج مفيد للتفاوت: ارسم الحد الخارجي لثقب، كذيل الحمامة مثلًا، وأعطه خطًا بعرض 0.2 مم للخارج لتحصل على الفجوة التي تحتاجها الطباعة.
-- **الخط المفتوح** يصبح شريطًا، متمركزًا على الخط. {{ui:sketch.strokeCap}} يضبط كيف تبدو أطرافه: {{ui:sketch.strokeCap.flat}}، {{ui:sketch.strokeCap.square}} (أطول بنصف العرض) أو {{ui:sketch.strokeCap.round}}.
+- **الخط المفتوح** يصبح شريطًا، إما {{ui:sketch.strokeAlign.center}} على الخط أو بالكامل على جانب واحد ({{ui:sketch.strokeSide.left}} أو {{ui:sketch.strokeSide.right}}، بالنظر في اتجاه رسم الخط، بحيث يكون الخط المرسوم حافة للجسم). {{ui:sketch.strokeCap}} يضبط كيف تبدو أطرافه: {{ui:sketch.strokeCap.flat}}، {{ui:sketch.strokeCap.square}} (أطول بنصف العرض) أو {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} ينطبق على الاثنين: {{ui:sketch.strokeJoin.miter}}، {{ui:sketch.strokeJoin.round}} أو {{ui:sketch.strokeJoin.bevel}}.
 
 يحتفظ الرسم التخطيطي بالخط المرسوم. افتحه مجددًا وواصل تغيير الخط وعرضه؛ وألغِ تحديد المربع فتُبنى المساحة من جديد. في الحد الخارجي المغلق تبقى المنحنيات عادةً منحنيات حقيقية؛ أما في الخط المفتوح أو مع الزوايا المشطوفة أو في الدوران فتُقسَّم إلى قطع مستقيمة قصيرة.

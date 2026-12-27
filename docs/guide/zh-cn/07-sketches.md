@@ -331,7 +331,7 @@ X 和 Y 字段显示选区中心的位置，以你设定的单位计，从草图
 这个按钮在打开窗口的同时就开启了描边，所以勾选框已经勾上；取消勾选即可重新按面积构建。
 
 - **闭合轮廓**变成一个边框。{{ui:sketch.strokeAlign}} 说明壁落在哪里：{{ui:sketch.strokeAlign.center}} 在画的线上，{{ui:sketch.strokeAlign.inside}} 在其内侧，{{ui:sketch.strokeAlign.outside}} 在其外侧。外侧对齐在留公差时很方便：画出孔的轮廓，比如燕尾，给它 0.2 mm 的外侧描边，就得到了打印所需的间隙。
-- **开放线条**变成一条带子，以线为中心。{{ui:sketch.strokeCap}} 决定端头的样子：{{ui:sketch.strokeCap.flat}}、{{ui:sketch.strokeCap.square}}（长出半个宽度）或 {{ui:sketch.strokeCap.round}}。
+- **开放线条**变成一条带子，可{{ui:sketch.strokeAlign.center}}于线条上，或完全位于一侧（按绘制线条的方向分为{{ui:sketch.strokeSide.left}}或{{ui:sketch.strokeSide.right}}，使所绘线条成为形体的一条边）。{{ui:sketch.strokeCap}} 决定端头的样子：{{ui:sketch.strokeCap.flat}}、{{ui:sketch.strokeCap.square}}（长出半个宽度）或 {{ui:sketch.strokeCap.round}}。
 - {{ui:sketch.strokeJoin}} 对两者都适用：{{ui:sketch.strokeJoin.miter}}、{{ui:sketch.strokeJoin.round}} 或 {{ui:sketch.strokeJoin.bevel}}。
 
 草图保留所画的线。再次打开后可以继续修改线条和描边；取消勾选，区域又会重新生成。在闭合轮廓上，曲线通常会保持真正的曲线；在开放线条上、带倒棱角或在旋转中，曲线会拆成短的直线段。

@@ -331,7 +331,7 @@ summary: משרטטים קו מתאר שטוח, מעגלים או משפעים �
 הכפתור מפעיל את משיכת הקו כשהוא פותח את החלון, ולכן הסימון כבר מוגדר; בטלו אותו כדי לבנות שוב את השטח.
 
 - **קו מיתארי סגור** הופך למסגרת. {{ui:sketch.strokeAlign}} אומר היכן הדופן נמצאת: {{ui:sketch.strokeAlign.center}} על הקו המצויר, {{ui:sketch.strokeAlign.inside}} בתוכו או {{ui:sketch.strokeAlign.outside}} מחוצה לו. בחוץ הוא שימושי לסובלנות: ציירו את הקו המיתארי של חור, זנב סנונית למשל, וקבעו לו משיכת קו של 0.2 mm בחוץ כדי לקבל את הרווח שההדפסה צריכה.
-- **קו פתוח** הופך לפס, ממורכז על הקו. {{ui:sketch.strokeCap}} קובע איך הקצוות שלו נראים: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (ארוך יותר בחצי מהרוחב) או {{ui:sketch.strokeCap.round}}.
+- **קו פתוח** הופך לפס, {{ui:sketch.strokeAlign.center}} על הקו או כולו בצד אחד ({{ui:sketch.strokeSide.left}} או {{ui:sketch.strokeSide.right}}, במבט בכיוון שבו צויר הקו, כך שהקו המצויר הוא קצה הגוף). {{ui:sketch.strokeCap}} קובע איך הקצוות שלו נראים: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (ארוך יותר בחצי מהרוחב) או {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} חל על שניהם: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} או {{ui:sketch.strokeJoin.bevel}}.
 
 הסקיצה שומרת את הקו המצויר. פתחו אותה שוב וכך תמשיכו לשנות קו ומשיכת קו; בטלו את הסימון והשטח ייבנה שוב. בקו מתאר סגור עקומות נשארות בדרך כלל עקומות אמיתיות; בקו פתוח, עם פינות משופעות או בסיבוב הן נשברות לקטעים ישרים קצרים.

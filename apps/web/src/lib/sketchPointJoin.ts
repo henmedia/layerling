@@ -98,9 +98,17 @@ export function joinOpenEnds(profile: SketchProfile, pointId: string): SketchPro
   const draggedStarts = draggedSide.startId === dragged.id;
   const targetStarts = targetSide.startId === target.id;
   // Both start here, or both end here: the straight one is turned round, so the outline runs on in one direction
-  // and the point keeps a free handle for each side. Left as it lay, the two sides took the same handle as soon
-  // as the straight one was bent. Neither side lies between two locked points: both joined ends are free.
-  const turns = draggedStarts !== targetStarts ? null : isLine(draggedSide) ? draggedSide : targetSide;
+  // and the point keeps a free handle for each side. When both are straight, turn the later-drawn one so an open
+  // line's first-drawn direction stays put (#3115).
+  const draggedIndex = profile.segments.indexOf(draggedSide);
+  const targetIndex = profile.segments.indexOf(targetSide);
+  const turns = draggedStarts !== targetStarts
+    ? null
+    : isLine(draggedSide) && isLine(targetSide)
+      ? (draggedIndex >= 0 && targetIndex >= 0 && draggedIndex < targetIndex ? targetSide : draggedSide)
+      : isLine(draggedSide)
+        ? draggedSide
+        : targetSide;
   // Only a curve bends by a handle; what a point with a straight side still carries is left behind.
   const draggedHandle = isLine(draggedSide) ? undefined : draggedStarts ? dragged.handleOut : dragged.handleIn;
   const merged: SketchPoint = { ...target };

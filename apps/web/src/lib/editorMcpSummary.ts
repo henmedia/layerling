@@ -346,7 +346,7 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
 export function mcpStrokeParam(
   value: unknown,
   base: SketchStroke | undefined,
-  options?: { requireWidth?: boolean; textNarrowerDefault?: boolean },
+  options?: { requireWidth?: boolean; textNarrowerDefault?: boolean; /** A text: no open line, so no side either. */ closedOnly?: boolean },
 ): SketchStroke {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new Error("stroke must be an object with width, align, join or cap, or null for filled");
@@ -360,6 +360,9 @@ export function mcpStrokeParam(
   }
   if (raw.cap !== undefined && raw.cap !== null && (typeof raw.cap !== "string" || !(SKETCH_STROKE_CAPS as readonly string[]).includes(raw.cap))) {
     throw new Error(`stroke.cap must be one of ${SKETCH_STROKE_CAPS.join(", ")}`);
+  }
+  if (raw.side !== undefined && raw.side !== null && raw.side !== "left" && raw.side !== "right") {
+    throw new Error("stroke.side must be left or right, or null for a centred line");
   }
   if (raw.width !== undefined && raw.width !== null) {
     if (typeof raw.width !== "number" || !Number.isFinite(raw.width) || raw.width < MIN_SKETCH_STROKE_WIDTH || raw.width > MAX_SKETCH_STROKE_WIDTH) {
@@ -386,6 +389,8 @@ export function mcpStrokeParam(
   };
   if (raw.edge === null || raw.edge === 0) delete merged.edge;
   else if (typeof raw.edge === "number") merged.edge = raw.edge;
+  if (raw.side === null || options?.closedOnly) delete merged.side;
+  else if (raw.side !== undefined) merged.side = raw.side;
   const stroke = normalizeSketchStroke(merged);
   if (!stroke) throw new Error(`stroke.width must be a number from ${MIN_SKETCH_STROKE_WIDTH} to ${MAX_SKETCH_STROKE_WIDTH} mm`);
   return stroke;
