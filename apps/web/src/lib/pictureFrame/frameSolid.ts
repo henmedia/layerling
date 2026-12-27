@@ -1,6 +1,6 @@
 import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
-import { pictureFrameAcrossSamples, pictureFrameProfileBreaks, pictureFrameCornerRadius, pictureFrameCrossSection } from "./frameGeometry";
+import { pictureFrameAcrossSamples, pictureFrameEdgeBreakClampBreaks, pictureFrameProfileBreaks, pictureFrameCornerRadius, pictureFrameCrossSection } from "./frameGeometry";
 import { normalizePictureFrameSettings, pictureFrameDims, type PictureFrameSettings } from "./frameSettings";
 import { pictureFrameHangerLayout, PICTURE_FRAME_KEYHOLE } from "./frameHangers";
 import { pictureFrameKnuckleOutline, pictureFramePair, type PictureFrameHinge } from "./framePair";
@@ -17,7 +17,12 @@ function profileRuns(input: PictureFrameSettings) {
   const ts = pictureFrameAcrossSamples(s, d);
   const section = pictureFrameCrossSection(s, d, ts, d.faceWidth);
   const stops = new Set([0, 1, 2, section.length - 3, section.length - 2, section.length - 1]);
-  const breaks = [s.edgeBreak / d.faceWidth, 1 - s.edgeBreak / d.faceWidth, ...pictureFrameProfileBreaks(s.profile, d.faceWidth)];
+  const breaks = [
+    s.edgeBreak / d.faceWidth,
+    1 - s.edgeBreak / d.faceWidth,
+    ...pictureFrameProfileBreaks(s.profile, d.faceWidth),
+    ...pictureFrameEdgeBreakClampBreaks(s, d),
+  ];
   // A ruled loft can reverse a symmetric run to shorten a diagonal. Split it at its extremum.
   if (s.profile === "channel" || s.profile === "bead") breaks.push(0.5);
   // Without an edge break the inner bead of ogee (0.8..1) and astragal (0.74..1) is symmetric too.
