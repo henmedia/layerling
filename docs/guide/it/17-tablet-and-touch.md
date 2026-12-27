@@ -18,7 +18,7 @@ layerling funziona nel browser di un tablet e come app dalla schermata Home. Un 
 | Ruotare la vista | Trascina un dito su uno spazio vuoto oppure trascina il cubo di orientamento. |
 | Ingrandire o ridurre la vista | Usa due dita: allargale per avvicinarti, avvicinale per allontanarti. |
 | Spostare la vista | Fai scorrere insieme due dita. |
-| Annullare la selezione | Tocca uno spazio vuoto. Non farlo mentre è attivo {{ui:camera.touchRotate}}, perché in quel caso un dito ruota la vista. Inoltre, in modalità {{ui:contextMenu.selectMultiple}}, il primo tocco su uno spazio vuoto chiude la modalità senza modificare la selezione; il tocco successivo la annulla. |
+| Annullare la selezione | Tocca uno spazio vuoto. Non farlo mentre è attivo {{ui:camera.touchRotate}}, perché in quel caso un dito ruota la vista. Inoltre, in modalità {{ui:contextMenu.selectMultiple}}, il primo tocco su uno spazio vuoto chiude la modalità senza modificare la selezione; il tocco successivo la annulla. Quando le proprietà sono fissate ({{ui:inspector.keepOpen}}), un tocco sullo spazio vuoto mantiene la selezione finché non le sblocchi. |
 
 ## Selezionare più corpi
 

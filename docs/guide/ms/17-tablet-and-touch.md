@@ -18,7 +18,7 @@ layerling berjalan dalam pelayar tablet, serta sebagai aplikasi daripada skrin u
 | Memutar paparan | Satu jari pada ruang kosong, atau seret kiub paparan. |
 | Mengezum paparan | Dua jari: renggangkan untuk mendekat, cubit untuk menjauh. |
 | Menggerakkan paparan | Luncurkan dua jari bersama-sama. |
-| Mengosongkan pilihan | Ketik ruang kosong. Tidak berlaku semasa {{ui:camera.touchRotate}} dihidupkan, iaitu apabila satu jari memutar paparan; dan dalam {{ui:contextMenu.selectMultiple}}, ketikan pertama pada ruang kosong hanya menamatkan mod tersebut dan mengekalkan pilihan sedia ada, manakala ketikan seterusnya akan mengosongkannya. |
+| Mengosongkan pilihan | Ketik ruang kosong. Tidak berlaku semasa {{ui:camera.touchRotate}} dihidupkan, iaitu apabila satu jari memutar paparan; dan dalam {{ui:contextMenu.selectMultiple}}, ketikan pertama pada ruang kosong hanya menamatkan mod tersebut dan mengekalkan pilihan sedia ada, manakala ketikan seterusnya akan mengosongkannya. Apabila sifat dipinkan ({{ui:inspector.keepOpen}}), ketikan pada ruang kosong mengekalkan pilihan sehingga anda menyahpinnya. |
 
 ## Memilih beberapa jasad
 

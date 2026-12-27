@@ -1,6 +1,7 @@
 "use client";
 import { noteSpaceMouseViewCamera, spaceMouseReportRecording } from "@/lib/spaceMouseReport";
 import { readViewHabits, VIEW_HABITS_CHANGED_EVENT, VIEW_HABITS_STORAGE_KEY, viewHabitPatch } from "@/lib/viewHabits";
+import { emptySpaceSelectionAction, readPropertiesPinned, writePropertiesPinned, type EmptySpaceGesture } from "@/lib/propertiesPin";
 import { onTextFontPreview } from "@/lib/fontPreviewEvents";
 import { onShapeColorPreview, previewShapeColor } from "@/lib/colorPreviewEvents";
 import { shapeFlare } from "@/lib/shapeFlare";
@@ -572,6 +573,12 @@ type WorkplaneViewportProps = {
   onWorkplaneModeChange: (active: boolean) => void;
   /** A short message for the editor's notice line, such as a view saved under 7. */
   onNotice?: (message: string) => void;
+  /** True while a selection-bound tool or pick mode (other than Align/Mirror) is open and relies on empty-space deselection to close (Discussion #3114). */
+  selectionToolOpen?: boolean;
+  /** Ends Align or Mirror without clearing the selection when the properties panel is pinned (Discussion #3114). */
+  onExitAlignOrMirror?: () => void;
+  /** Runs on every plain click/tap on empty space, even when the properties pin keeps the selection (breaks smart duplicate chain, #1691 / #3114). */
+  onEmptySpaceClick?: () => void;
   modifierActive?: boolean;
   modifierPreviewActive?: boolean;
   modifierEdges?: CadModifierEdge[];
@@ -2743,6 +2750,9 @@ export function WorkplaneViewport({
   projectId = null,
   onWorkplaneModeChange,
   onNotice,
+  selectionToolOpen = false,
+  onExitAlignOrMirror,
+  onEmptySpaceClick,
   modifierActive = false,
   modifierPreviewActive = false,
   modifierEdges = [],
@@ -3831,6 +3841,51 @@ export function WorkplaneViewport({
   });
 
   const selectedShape = useMemo(() => (selectedIds.length === 1 ? shapes.find((shape) => shape.id === selectedIds[0]) ?? null : null), [selectedIds, shapes]);
+  // Pin for keeping the properties panel open on empty-space clicks (Discussion #3114).
+  const [propertiesPinned, setPropertiesPinned] = useState(false);
+  const propertiesPinnedRef = useRef(false);
+  propertiesPinnedRef.current = propertiesPinned;
+  useEffect(() => {
+    setPropertiesPinned(readPropertiesPinned());
+  }, []);
+  const togglePropertiesPinned = useCallback(() => {
+    const next = !propertiesPinnedRef.current;
+    propertiesPinnedRef.current = next;
+    setPropertiesPinned(next);
+    writePropertiesPinned(next);
+  }, []);
+  const inspectorShown = Boolean(
+    (selectedShape || (selectedIds.length > 1 && onSelectionHole && onSelectionColor && onSelectionLock))
+    && !splitActive && !modifierActive && !tapeMode && !tapeDeleteMode && !tapeMoveMode,
+  );
+  const inspectorShownRef = useRef(inspectorShown);
+  inspectorShownRef.current = inspectorShown;
+  const selectionToolOpenRef = useRef(selectionToolOpen);
+  selectionToolOpenRef.current = selectionToolOpen;
+  const onExitAlignOrMirrorRef = useRef(onExitAlignOrMirror);
+  onExitAlignOrMirrorRef.current = onExitAlignOrMirror;
+  const onEmptySpaceClickRef = useRef(onEmptySpaceClick);
+  onEmptySpaceClickRef.current = onEmptySpaceClick;
+  const onNoticeRef = useRef(onNotice);
+  onNoticeRef.current = onNotice;
+  const handleEmptySpaceClickRef = useRef<(gesture: EmptySpaceGesture) => void>(() => {});
+  handleEmptySpaceClickRef.current = (gesture) => {
+    onEmptySpaceClickRef.current?.();
+    if (alignModeRef.current || mirrorModeRef.current) {
+      onExitAlignOrMirrorRef.current?.();
+    }
+    const action = emptySpaceSelectionAction({
+      pinned: propertiesPinnedRef.current,
+      inspectorShown: inspectorShownRef.current,
+      toolOpen: selectionToolOpenRef.current,
+      gesture,
+    });
+    if (action === "clear") {
+      onSelectShape(null);
+      return;
+    }
+    onNoticeRef.current?.(t("status.propertiesPinnedKept"));
+  };
   // Parts hanging on the pointer (C, or a custom shape from the library, #463) move on the screen only; their
   // measures and handles are worked out from where the parts stand in the design, so they would show at the old
   // place until the click sets the parts down. They stay out while the parts are carried.
@@ -11565,7 +11620,7 @@ export function WorkplaneViewport({
             // multiple ends here on empty space, and a plain tap clears the selection.
             if (!touchMultiSelectActiveRef.current) {
               if (multiSelectRef.current) onMultiSelectEndRef.current?.();
-              else onSelectShape(null);
+              else handleEmptySpaceClickRef.current("touchTap");
             }
           }
         }
@@ -11580,7 +11635,7 @@ export function WorkplaneViewport({
         if (!cancelled && Math.hypot(event.clientX - slicerEmptyPress.x, event.clientY - slicerEmptyPress.y) < 5) {
           if (slicerEmptyPress.onClick) slicerEmptyPress.onClick();
           else if (multiSelectRef.current) onMultiSelectEndRef.current?.();
-          else onSelectShape(null);
+          else handleEmptySpaceClickRef.current("slicerClick");
         }
         return;
       }
@@ -11707,7 +11762,7 @@ export function WorkplaneViewport({
           // A plain click there clears the selection and so ends Align, as people expect (#1340).
           onAlignAnchorChange(ALIGN_PLATE_ID);
         } else if (!marquee.additive) {
-          onSelectShape(null);
+          handleEmptySpaceClickRef.current("click");
         }
         if (state) {
           state.controls.enabled = true;
@@ -11779,7 +11834,7 @@ export function WorkplaneViewport({
 
       if (!movedShape && drag.toggleOnClick) onSelectShape(drag.primaryId, "toggle");
       // A click between the parts of a group clears the selection, as on empty space anywhere.
-      if (drag.onEmptySpace && !drag.started) onSelectShape(null);
+      if (drag.onEmptySpace && !drag.started) handleEmptySpaceClickRef.current("groupGapClick");
 
       const moveDimensionSession = moveDimensionSessionRef.current;
       // The distance moved is shown at the shape that moved; after a copy there is none.
@@ -14180,6 +14235,8 @@ export function WorkplaneViewport({
           onInteractionActiveChange={onInteractionActiveChange}
           onSnapGridAwayChange={setInspectorSnapGridAway}
           showStuds={showStudUnits}
+          pinned={propertiesPinned}
+          onTogglePinned={togglePropertiesPinned}
         />
         </TagSideViewContext.Provider>
       ) : null}
@@ -14221,6 +14278,8 @@ export function WorkplaneViewport({
           pivot={rotationPivot}
           onPivotChange={onSelectionPivotChange}
           onPivotRemove={onSelectionPivotRemove}
+          pinned={propertiesPinned}
+          onTogglePinned={togglePropertiesPinned}
         />
       ) : null}
 

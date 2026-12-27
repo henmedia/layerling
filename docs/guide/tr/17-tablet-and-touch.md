@@ -18,7 +18,7 @@ layerling, tablet tarayıcısında ve ana ekrandan bir uygulama olarak çalış�
 | Görünümü döndürmek | Boş alanda tek parmağınızı sürükleyin veya görünüm küpünü sürükleyin. |
 | Görünümü yakınlaştırmak | İki parmak: yaklaşmak için parmakları açın, uzaklaşmak için kıstırın. |
 | Görünümü kaydırmak | İki parmağınızı birlikte kaydırın. |
-| Seçimi temizlemek | Boş alana dokunun. Tek parmağın görünümü döndürdüğü {{ui:camera.touchRotate}} açıkken çalışmaz; {{ui:contextMenu.selectMultiple}} modundayken ise boş alana ilk dokunuş yalnızca modu sonlandırır ve seçimi olduğu gibi bırakır, bir sonraki dokunuş seçimi temizler. |
+| Seçimi temizlemek | Boş alana dokunun. Tek parmağın görünümü döndürdüğü {{ui:camera.touchRotate}} açıkken çalışmaz; {{ui:contextMenu.selectMultiple}} modundayken ise boş alana ilk dokunuş yalnızca modu sonlandırır ve seçimi olduğu gibi bırakır, bir sonraki dokunuş seçimi temizler. Özellikler sabitlendiğinde ({{ui:inspector.keepOpen}}), sabitlemeyi kaldırana kadar boş alana dokunmak seçimi korur. |
 
 ## Birden fazla gövde seçme
 

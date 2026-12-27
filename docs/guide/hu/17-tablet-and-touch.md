@@ -18,7 +18,7 @@ A layerling a tablet böngészőjében fut, valamint alkalmazásként a kezdők�
 | A nézet forgatása | Egy ujjal az üres területen, vagy húzd a nézetkockát. |
 | A nézet nagyítása és kicsinyítése | Két ujjal: távolítsd őket egymástól a közelítéshez, csippentsd össze őket a távolításhoz. |
 | A nézet mozgatása | Csúsztass két ujjat együtt. |
-| Kijelölés megszüntetése | Koppints az üres területre. Ez nem működik, amíg a {{ui:camera.touchRotate}} be van kapcsolva, mert ilyenkor egy ujj a nézetet forgatja; a {{ui:contextMenu.selectMultiple}} módban pedig az üres területre való első koppintás csak kilép a módból és megtartja a kijelölést, a következő koppintás törli azt. |
+| Kijelölés megszüntetése | Koppints az üres területre. Ez nem működik, amíg a {{ui:camera.touchRotate}} be van kapcsolva, mert ilyenkor egy ujj a nézetet forgatja; a {{ui:contextMenu.selectMultiple}} módban pedig az üres területre való első koppintás csak kilép a módból és megtartja a kijelölést, a következő koppintás törli azt. Ha a tulajdonságok rögzítve vannak ({{ui:inspector.keepOpen}}), az üres helyre koppintás megőrzi a kijelölést, amíg le nem választod őket. |
 
 ## Több test kijelölése
 

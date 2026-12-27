@@ -18,7 +18,7 @@ layerling rulează în browserul unei tablete și ca aplicație de pe ecranul de
 | Rotești vederea | Un deget pe spațiul gol sau trage cubul vederii. |
 | Mărești sau micșorezi vederea | Două degete: depărtează-le ca să te apropii, apropie-le ca să te îndepărtezi. |
 | Muți vederea | Alunecă cu două degete împreună. |
-| Ștergi selecția | Atinge spațiul gol. Nu cât timp {{ui:camera.touchRotate}} este activat, caz în care un deget rotește vederea; iar în {{ui:contextMenu.selectMultiple}} prima atingere pe spațiul gol doar încheie modul și lasă selecția așa cum este, următoarea o șterge. |
+| Ștergi selecția | Atinge spațiul gol. Nu cât timp {{ui:camera.touchRotate}} este activat, caz în care un deget rotește vederea; iar în {{ui:contextMenu.selectMultiple}} prima atingere pe spațiul gol doar încheie modul și lasă selecția așa cum este, următoarea o șterge. Când proprietățile sunt fixate ({{ui:inspector.keepOpen}}), atingerea spațiului gol păstrează selecția până le desprinzi. |
 
 ## Selectarea mai multor corpuri
 
