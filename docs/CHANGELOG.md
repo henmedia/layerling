@@ -24,6 +24,24 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Knurl: few, shallow round grooves (found while building Discussion #3116):** A round knurl with few and shallow grooves, such as 12 grooves 1 mm deep on 60 mm, came out with a broken outline. Its grooves are now even waves. All other knurls keep their form.
 
+- **Reference image: only what you see of a body is painted:** **Paint onto bodies** also painted the part of a body that stood behind another one, and next to a post at the edge of a plate it could leave the plate out altogether. Now exactly the visible part gets the picture. A detailed picture with very many small patches is ready much sooner: one step that took over 7 seconds now takes a few milliseconds. With 16 colours the preparation is more than twice as fast, and another lasso over 300 bricks about three times. **Undo** or opening the history while the picture is being painted stops it, instead of painting afterwards.
+
+- **Lids: a multicolour box with a hinged lid stays whole:** Changing the hinged lid of a group in several colours could lose the box. Copied lids are recognised as lids again and can be changed, and a hidden box stays hidden.
+
+- **Texts whose fill leaves nothing:** With **Narrower** set wider than the strokes a text is empty. As a hole, such a text made Hull and Blend fail, and in some cases Group too, and in one case a bundle lost material. It now simply cuts nothing. **Offset** refuses to shrink a text until nothing is left, instead of leaving an invisible object. The warnings under **Fill** follow a font of your own as soon as it is loaded.
+
+- **Building bricks: sizes that hold:** A very large figure at the free size can be exported as STEP again. A depth or height typed at the free size is met exactly, also with a fit of its own. **Grow from the middle** changes a brick's studs instead of stretching it, and a brick on a wall or resized with **Alt** stays where it stands. With **Alt**, other shapes keep their middle more exactly too.
+
+- **STEP import:** Parts inside a sub-assembly keep the colour the assembly gives them, and a file with a broken placement is still read, in the simpler way.
+
+- **Tool insert from a photo:** A photo of 50 megapixels needs about 150 MB of memory instead of 2.2 GB. A sheet of paper whose corner is just outside the photo is found properly.
+
+- **After a calculation ran out of memory** and was cancelled, the next one starts with a fresh kernel instead of failing as well.
+
+- **AI bridge:** Moulding, Ruin, Paint, reference images, tool inserts, molds, brick settings and the stroke of texts and sketches now refuse a wrong or contradictory value with a clear message. They passed it over before, and the answer still said done. `null` counts as left out everywhere it is not a value of its own.
+
+- **Guide and help:** The guide describes the newest tools in all 28 languages, also in the overview. More words find them in the command search, and messages about a calculation that took too long lead to the matching answer.
+
 ## 1.216.0
 
 ### New tools, shapes and bricks

@@ -73,5 +73,32 @@
       "width": 1200,
       "height": 786
     }
+  },
+  {
+    "title": {
+      "en": "A picture on bodies: only what you see is painted",
+      "de": "Bild auf Körper: bemalt wird nur, was du siehst",
+      "da": "Billede på legemer: kun det, du ser, bliver malet"
+    },
+    "body": {
+      "en": "When you paint a reference image onto bodies, the picture now ends where another body stands in front. Before, it was also painted on the hidden part behind it, and next to a post at the edge a plate could be left out altogether.\n\nPictures with very many small patches are ready much sooner.",
+      "de": "Malst du ein Referenzbild auf Körper, endet das Bild jetzt dort, wo ein anderer Körper davorsteht. Vorher wurde auch der verdeckte Teil dahinter bemalt, und neben einem Pfosten am Rand konnte eine Platte ganz leer ausgehen.\n\nBilder mit sehr vielen kleinen Flecken sind deutlich schneller fertig.",
+      "da": "Når du maler et referencebillede på legemer, slutter billedet nu dér, hvor et andet legeme står foran. Før blev den skjulte del bagved også malet, og ved siden af en stolpe i kanten kunne en plade blive helt sprunget over.\n\nBilleder med rigtig mange små pletter er færdige meget hurtigere."
+    },
+    "guide": {
+      "section": "referenceImage"
+    }
+  },
+  {
+    "title": {
+      "en": "Lids, texts, bricks and photos: many small repairs",
+      "de": "Deckel, Texte, Bausteine und Fotos: viele kleine Reparaturen",
+      "da": "Låg, tekster, klodser og fotos: mange små rettelser"
+    },
+    "body": {
+      "en": "– Changing the hinged lid of a box in several colours no longer loses the box.\n– A text of which Narrower leaves nothing no longer disturbs grouping, Hull and Blend.\n– Bricks at the free size take the exact size you type, and very large figures can be exported as STEP again.\n– The tool insert needs far less memory for large photos: about 150 MB instead of 2.2 GB at 50 megapixels.\n– Imported STEP assemblies keep more of their colours.",
+      "de": "– Änderst du den Scharnierdeckel einer mehrfarbigen Kiste, geht die Kiste nicht mehr verloren.\n– Ein Text, von dem „Schmaler“ nichts übrig lässt, stört „Gruppieren“, „Hülle“ und „Verschmelzen“ nicht mehr.\n– Bausteine in freier Größe nehmen genau das getippte Maß an, und sehr große Figuren lassen sich wieder als STEP exportieren.\n– Die Werkzeugeinlage braucht für große Fotos viel weniger Speicher: etwa 150 MB statt 2,2 GB bei 50 Megapixeln.\n– Importierte STEP-Baugruppen behalten mehr von ihren Farben.",
+      "da": "– Når du ændrer det hængslede låg på en kasse i flere farver, forsvinder kassen ikke længere.\n– En tekst, som „Smallere“ ikke levner noget af, forstyrrer ikke længere „Gruppér“, „Hylster“ og „Sammensmelt“.\n– Klodser i fri størrelse får præcis det mål, du skriver, og meget store figurer kan igen eksporteres som STEP.\n– Værktøjsindlægget bruger langt mindre hukommelse til store fotos: cirka 150 MB i stedet for 2,2 GB ved 50 megapixel.\n– Importerede STEP-samlinger beholder flere af deres farver."
+    }
   }
 ]
