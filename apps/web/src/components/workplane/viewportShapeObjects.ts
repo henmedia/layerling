@@ -6153,6 +6153,7 @@ const CALM_EDGES_KEY = -1;
 
 export function addTextShape(group: THREE.Group, material: THREE.MeshStandardMaterial, shape: WorkplaneShape, geometryCacheKey: string) {
   const geometry = sharedShapeGeometry(geometryCacheKey, () => textDisplayGeometry(shape));
+  if (geometry.userData.emptyFill) return;
   addMesh(group, geometry, material, shape);
 }
 

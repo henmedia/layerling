@@ -11,7 +11,7 @@ import { loftedTextEdge } from "@/lib/textEdgeLoft";
 import { freeManifold, kernelBroke, loadedManifoldRuntime, manifoldFaults, manifoldGaveUpOn, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { normalizeSketchStroke, strokeRegion, type Keep } from "@/lib/sketchStroke";
-import { createTextGeometry, freeKeyringStrip, keyringBandCenter, keyringEarRadius, textFillExtent, textGlyphCharacters, textGlyphShapes, textKeyringCenters, textKeyringsOf, textLetterBox, textLetterOffset, textTakesPlate } from "@/lib/textGeometry";
+import { createTextGeometry, emptyTextGeometry, freeKeyringStrip, keyringBandCenter, keyringEarRadius, textFillExtent, textGlyphCharacters, textGlyphShapes, textKeyringCenters, textKeyringsOf, textLetterBox, textLetterOffset, textTakesPlate } from "@/lib/textGeometry";
 import { customFontRevision } from "@/lib/textFonts";
 import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 import type { TextEdge, TextKeyringSide, WorkplaneShape } from "@/types/layerling";
@@ -744,7 +744,7 @@ function textDisplayGeometryWithoutCable(shape: WorkplaneShape): THREE.BufferGeo
     const edged = textEdgeGeometry(runtime, shape);
     if (edged) return edged;
     if (loadedManifoldRuntime() !== runtime) throw kernelBroke();
-    return new THREE.BoxGeometry(0.001, shape.height, 0.001);
+    return emptyTextGeometry(shape.height);
   }
   // The 2D kernel extrudes the region itself: its mesh is closed whatever the outline looks like, where the
   // pieces built by hand could leave gaps along letters that touch (a line round a block font, #352).
@@ -752,10 +752,10 @@ function textDisplayGeometryWithoutCable(shape: WorkplaneShape): THREE.BufferGeo
   if (closed) return closed;
   // A kernel that broke in textFillClosedGeometry is already dropped: tell the caller without calling textFillComponents on its dead heap.
   if (loadedManifoldRuntime() !== runtime) throw kernelBroke();
-  // A back text's fill is its letters alone; the text's own letters are no stand-in for them.
-  if (shape.textBackFill) return new THREE.BoxGeometry(0.001, shape.height, 0.001);
+  // A back text's fill or a flush pocket that consumed the whole layer has no uncut fallback.
+  if (shape.textBackFill || shape.textFlush?.pocket) return emptyTextGeometry(shape.height);
   const components = textFillComponents(runtime, shape);
-  if (!components) return new THREE.BoxGeometry(0.001, shape.height, 0.001);
+  if (!components) return emptyTextGeometry(shape.height);
   const pieces = components.map((component) => textFillPieceGeometry(component, shape.height));
   const merged = pieces.length === 1 ? pieces[0] : mergeGeometries(pieces, false);
   if (pieces.length > 1) pieces.forEach((piece) => piece.dispose());
@@ -1016,6 +1016,43 @@ export function textEdgeGeometry(runtime: ManifoldToplevel, shape: WorkplaneShap
     }
     const slabs = textEdgeSlabGeometry(runtime, keep, drawnEdgeSlabs(edge, size, shape.height), sectionAt);
     return slabs ? keepEdgeHeight(slabs, edge) : null;
+  } finally {
+    new Set(made).forEach(freeManifold);
+  }
+}
+
+const fillEmpty = new WeakMap<WorkplaneShape, boolean>();
+
+/**
+ * Whether an inward text fill (Narrower or Inner line) leaves nothing of the letters.
+ * False when no such fill is set or there are no glyphs to shrink; null before the 2D kernel
+ * is loaded or when it faulted on the shape. Kept per shape, which changes as a whole when edited.
+ */
+export function textFillIsEmpty(shape: WorkplaneShape): boolean | null {
+  if (shape.kind !== "text") return false;
+  const stroke = normalizeSketchStroke(shape.textStroke);
+  if (!stroke || (stroke.align !== "shrink" && stroke.align !== "inside")) return false;
+  const known = fillEmpty.get(shape);
+  if (known !== undefined) return known;
+  const runtime = loadedManifoldRuntime();
+  if (!runtime || manifoldGaveUpOn(shape)) return null;
+  if (!textGlyphShapes(shape)) {
+    fillEmpty.set(shape, false);
+    return false;
+  }
+  const made: { delete: () => void }[] = [];
+  const keep = <T extends { delete: () => void }>(item: T): T => {
+    made.push(item);
+    return item;
+  };
+  try {
+    const region = textRegion(runtime, keep as Keep, shape);
+    const empty = !region || region.area() <= 1e-9;
+    fillEmpty.set(shape, empty);
+    return empty;
+  } catch (error) {
+    if (!noteManifoldFault(error, shape)) throw error;
+    return null;
   } finally {
     new Set(made).forEach(freeManifold);
   }

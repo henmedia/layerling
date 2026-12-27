@@ -2061,8 +2061,9 @@ export function targetsToManifoldSolid(runtime: ManifoldToplevel, targets: reado
     const solids = shown.filter((shape) => !shape.hole);
     const holes = shown.filter((shape) => shape.hole).map(paddedCutterShape);
     const built = solids.map((shape) => shapeToManifoldSolid(runtime, shape, created));
-    const cutters = holes.map((shape) => shapeToManifoldSolid(runtime, shape, created));
-    if (!built.length || !built.every(ok) || !cutters.every(ok)) return null;
+    const rawCutters = holes.map((shape) => shapeToManifoldSolid(runtime, shape, created));
+    if (!built.length || !built.every(ok) || rawCutters.some((part) => !part || part.status() !== "NoError")) return null;
+    const cutters = rawCutters.filter(ok);
     let body = built.length === 1 ? built[0] : runtime.Manifold.union(built);
     created.push(body);
     if (cutters.length) {
@@ -2145,6 +2146,10 @@ function shapesToManifoldUnion(runtime: ManifoldToplevel, shapes: WorkplaneShape
   const parts: ManifoldSolid[] = [];
   for (const shape of shapes) {
     const part = solidsKept?.get(shape) ?? shapeToManifoldSolid(runtime, shape, created, useBoxPrimitive);
+    if (part && part.status() === "NoError" && part.numTri() === 0) {
+      if (!created.includes(part)) disposeManifold(part);
+      continue;
+    }
     if (!part || part.status() !== "NoError" || part.numTri() < 1) {
       // One listed in `created` is freed there; freeing it here as well would free it twice, which manifold refuses.
       if (part && !created.includes(part)) disposeManifold(part);
@@ -3634,7 +3639,7 @@ async function manifoldRuntimeIfAny() {
 }
 
 export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShape[], options: { painted?: boolean } = {}) {
-  const solids = visible.filter((shape) => !shape.hole && !isNonSolidShape(shape));
+  const candidateSolids = visible.filter((shape) => !shape.hole && !isNonSolidShape(shape));
   // A file that keeps colours (3MF, OBJ) takes a painted body cut along its paint (paintMesh.ts), the kernel loaded
   // first so the strokes are cut in rather than coloured on whole faces. An STL stays one colour and as it was.
   // The parts of a group that shows its parts' colours keep their paint too (multicolorExportSolids).
@@ -3642,8 +3647,17 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
   // job) a Skadis board, a Gridfinity bin, an arch or a box frame were otherwise built as their stand-ins, a board
   // without holes and a bin without walls (Antigravity round 34). Once loaded this is the same promise again.
   const runtime = await manifoldRuntimeIfAny();
-  const paintedMeshes = solids.map((shape) => (options.painted ? paintedWorldMesh(shape)?.mesh ?? paintCutGroupMesh(shape) : undefined));
-  const meshes = solids.map((shape, index) => paintedMeshes[index] ?? meshForShape(shape));
+  const candidatePainted = candidateSolids.map((shape) => (options.painted ? paintedWorldMesh(shape)?.mesh ?? paintCutGroupMesh(shape) : undefined));
+  const candidateMeshes = candidateSolids.map((shape, index) => candidatePainted[index] ?? meshForShape(shape));
+  const solids: WorkplaneShape[] = [];
+  const paintedMeshes: (MeshData | null | undefined)[] = [];
+  const meshes: MeshData[] = [];
+  candidateSolids.forEach((shape, index) => {
+    if (candidateMeshes[index].faces.length === 0) return;
+    solids.push(shape);
+    paintedMeshes.push(candidatePainted[index]);
+    meshes.push(candidateMeshes[index]);
+  });
   const holes = visible.filter((shape) => shape.hole && !isNonSolidShape(shape));
   const untouched = { solids, meshes, cut: solids.map(() => false), holeCutsFailed: 0 };
   if (holes.length === 0 || solids.length === 0) return untouched;
