@@ -437,7 +437,8 @@ export function findPaperCorners(pixels: RasterPixels): PaperCorners | null {
     });
   };
   const corners = refit(refit(rough, true), false);
-  return orderedCorners(corners);
+  const ordered = orderedCorners(corners);
+  return paperCornersUsable(ordered) ? ordered : null;
 }
 
 /**
@@ -463,9 +464,10 @@ export function fallbackPaperCorners({ width, height }: Pick<RasterPixels, "widt
  * them): corners dragged across each other would make a mirrored sheet and a mirrored tool.
  */
 export function paperCornersUsable(corners: PaperCorners) {
+  if (corners.length !== 4 || corners.some((corner) => !Number.isFinite(corner.x) || !Number.isFinite(corner.y))) return false;
   for (let index = 0; index < 4; index += 1) {
     const turn = cross(corners[index], corners[(index + 1) % 4], corners[(index + 2) % 4]);
-    if (turn < 1) return false;
+    if (!(turn >= 1)) return false;
   }
   return true;
 }
@@ -495,8 +497,24 @@ export function paperSizeInPicture(corners: PaperCorners, sides: PaperSides) {
 /** A projection of the plane, as the nine numbers of its matrix, row by row. */
 export type Projection = [number, number, number, number, number, number, number, number, number];
 
+function anyThreeInLine(points: readonly PaperPoint[]) {
+  if (points.length !== 4) return true;
+  for (const point of points) if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) return true;
+  for (const [i, j, k] of [[0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3]] as const) {
+    const a = points[i], b = points[j], c = points[k];
+    const longest = Math.max(
+      (b.x - a.x) ** 2 + (b.y - a.y) ** 2,
+      (c.x - b.x) ** 2 + (c.y - b.y) ** 2,
+      (a.x - c.x) ** 2 + (a.y - c.y) ** 2,
+    );
+    if (!(longest > 0) || !(Math.abs(cross(a, b, c)) > 1e-9 * longest)) return true;
+  }
+  return false;
+}
+
 /** The projection that maps four points onto four others, or null when three of either lie in a line. */
 export function projectionBetween(from: readonly PaperPoint[], to: readonly PaperPoint[]): Projection | null {
+  if (anyThreeInLine(from) || anyThreeInLine(to)) return null;
   // Eight equations for the eight unknowns of the matrix, its last number being one.
   const rows: number[][] = [];
   for (let index = 0; index < 4; index += 1) {
@@ -508,7 +526,7 @@ export function projectionBetween(from: readonly PaperPoint[], to: readonly Pape
   for (let column = 0; column < 8; column += 1) {
     let pivot = column;
     for (let row = column + 1; row < 8; row += 1) if (Math.abs(rows[row][column]) > Math.abs(rows[pivot][column])) pivot = row;
-    if (Math.abs(rows[pivot][column]) < 1e-10) return null;
+    if (!(Math.abs(rows[pivot][column]) >= 1e-10)) return null;
     [rows[column], rows[pivot]] = [rows[pivot], rows[column]];
     for (let row = 0; row < 8; row += 1) {
       if (row === column) continue;
@@ -518,6 +536,7 @@ export function projectionBetween(from: readonly PaperPoint[], to: readonly Pape
     }
   }
   const solved = rows.map((row, index) => row[8] / row[index]);
+  if (solved.some((value) => !Number.isFinite(value))) return null;
   return [solved[0], solved[1], solved[2], solved[3], solved[4], solved[5], solved[6], solved[7], 1];
 }
 
@@ -556,8 +575,10 @@ export const FLAT_PAPER_INSET = 3;
  */
 export function flatPaper(pixels: RasterPixels, corners: PaperCorners, size: { width: number; height: number }, inset = FLAT_PAPER_INSET): FlatPaper | null {
   if (!paperCornersUsable(corners)) return null;
+  if (!(pixels.width > 0 && pixels.height > 0) || !Number.isFinite(size.width) || !Number.isFinite(size.height) || !(size.width > 0 && size.height > 0) || !Number.isFinite(inset)) return null;
   const margin = Math.max(0, Math.min(inset, Math.min(size.width, size.height) / 4));
   const shown = { width: size.width - 2 * margin, height: size.height - 2 * margin };
+  if (!(shown.width > 0 && shown.height > 0)) return null;
   const matrix = projectionBetween(
     [{ x: 0, y: 0 }, { x: size.width, y: 0 }, { x: size.width, y: size.height }, { x: 0, y: size.height }],
     corners,
