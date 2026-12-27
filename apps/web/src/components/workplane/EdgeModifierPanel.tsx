@@ -473,7 +473,8 @@ export function EdgeModifierPanel({
       <div className="edge-modifier-header movable" title={t("panel.moveHint")} {...handleProps}>
         <div>
           <strong>{title}</strong>
-          <span>{edgeModifierSelectionStatus(prepared, selectedCount, availableCount)}</span>
+          {/* Failed to load: nothing is being prepared any more, the message below says what happened. */}
+          <span>{!prepared && error && !busy ? null : edgeModifierSelectionStatus(prepared, selectedCount, availableCount)}</span>
         </div>
         <div className="panel-header-actions">
           <GuideHelpLink section="edgeTreatment" />
@@ -492,7 +493,7 @@ export function EdgeModifierPanel({
       </div>
 
       <div className="edge-modifier-selection-help">
-        {!prepared ? t("edge.loading") : busy ? t("edge.previewBusy") : facePickMode ? t("edge.pickFaceHelp") : t("edge.selectionHelp")}
+        {!prepared ? (error && !busy ? null : t("edge.loading")) : busy ? t("edge.previewBusy") : facePickMode ? t("edge.pickFaceHelp") : t("edge.selectionHelp")}
       </div>
 
       <div className="edge-modifier-quick-actions" title={t("edge.quickAddHint")}>
