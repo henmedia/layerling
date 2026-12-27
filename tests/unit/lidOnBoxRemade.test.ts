@@ -4,7 +4,7 @@ import { remadeLidLooseParts, remadeLidLoosePartIds, remadeLidTurns } from "@/co
 import { projectShapesFingerprint } from "@/lib/editorHistory";
 import { boundsForShapes } from "@/lib/editorMeshCore";
 import { groupedShape, restoreGroupedChildren } from "@/lib/editorBooleans";
-import { lidGroupColours, lidGroupOwnParts, lidGroupWithBoxMetadata, lidPartsTurned, lidPlaceAgain, lidsAllOnTop } from "@/lib/lidGroup";
+import { lidGroupColours, lidGroupFlattened, lidGroupOwnParts, lidGroupWithBoxMetadata, lidPartsTurned, lidPlaceAgain, lidsAllOnTop } from "@/lib/lidGroup";
 import { createLocalId, localIdBase } from "@/lib/localIds";
 import { normalizeLidOptions, type LidOptions } from "@/lib/lidTool";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
@@ -45,7 +45,7 @@ async function remadeList(box: WorkplaneShape, list: WorkplaneShape[], how: Reco
         return { ok: true, id: made.lid.id };
       },
       projectShapesFingerprint, boundsForShapes, lidPlaceAgain, lidsAllOnTop, lidPartsTurned, normalizeLidOptions, remadeLidLooseParts, remadeLidLoosePartIds, remadeLidTurns,
-      lidGroupColours, lidGroupOwnParts, lidGroupWithBoxMetadata, restoreGroupedChildren, localizedThrownError: (error: Error) => error.message,
+      lidGroupColours, lidGroupFlattened, lidGroupOwnParts, lidGroupWithBoxMetadata, restoreGroupedChildren, localizedThrownError: (error: Error) => error.message,
       buildGroupedShapeOffThread: async (parts: WorkplaneShape[]) => (refuse ? { group: null, failureNotice: refuse } : { group: groupedShape(parts) }),
       workspaceSettingsRef: { current: { booleanTriangleLimit: 1 } }, geometryAbortRef: { current: null },
       carryPreservedShapeMetadata, canonicalizeShape, shapeWidth, shapeDepth,

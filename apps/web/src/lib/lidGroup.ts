@@ -324,6 +324,17 @@ export function lidGroupColours(group: WorkplaneShape): Partial<WorkplaneShape> 
   return { color: group.color, ...(group.multicolor !== undefined ? multicolorChoiceOf(group) : {}) };
 }
 
+/**
+ * Unwraps the temporary group of the box and the person's own parts inside `parts` after a lid added its own parts,
+ * unless multicolor grouping already flattened it (otherwise unwrapping a plain box would drop the box).
+ */
+export function lidGroupFlattened(parts: readonly WorkplaneShape[]): WorkplaneShape[] {
+  const nonLid = parts.filter((part) => !lidGroupPart(part));
+  return nonLid.length === 1 && nonLid[0].groupedShapes?.length
+    ? parts.flatMap((part) => (part === nonLid[0] ? restoreGroupedChildren(part) : [part]))
+    : [...parts];
+}
+
 /** A part of the person's own no thinner than this, in mm, where a smaller box would squeeze it between two walls. */
 const MIN_OWN = 0.5;
 
