@@ -19,6 +19,21 @@ const MOULDING_SETTINGS_KEY = "layerling.moulding.settings";
 
 export const clampMouldingSize = (value: number) => Math.min(MOULDING_SIZE.max, Math.max(MOULDING_SIZE.min, value));
 
+/** Refuses moulding sizes outside the tool's bounds and a non-boolean `otherFace`, for MCP input. */
+export function validateMouldingParams(params: Record<string, unknown>) {
+  for (const key of ["width", "height"] as const) {
+    const raw = params[key];
+    if (raw === undefined || raw === null) continue;
+    const value = typeof raw === "number" ? raw : Number(raw);
+    if (!Number.isFinite(value) || value < MOULDING_SIZE.min || value > MOULDING_SIZE.max) {
+      throw new Error(`${key} must be from ${MOULDING_SIZE.min} to ${MOULDING_SIZE.max} mm`);
+    }
+  }
+  if (params.otherFace !== undefined && typeof params.otherFace !== "boolean") {
+    throw new Error("otherFace must be true or false");
+  }
+}
+
 /** Settings the tool can take, anything else left at the defaults for a body whose smallest side is `smallest` mm. */
 export function normalizeMouldingSettings(value: unknown, smallest = 40): MouldingSettings {
   const stored = value && typeof value === "object" ? (value as Record<string, unknown>) : {};

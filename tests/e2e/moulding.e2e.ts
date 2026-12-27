@@ -163,6 +163,16 @@ describe("a moulding along picked edges", () => {
     expect([made.bodies, made.openCorners]).toEqual([2, 0]);
   });
 
+  it("runs along straight edges of a non-uniformly resized body", () => {
+    const stretched = cad.generalTransform(box(40, 30, 40), [1.5, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]);
+    const top = edgesOf(stretched, atHeight(30));
+    expect(top.every(({ edge }) => cad.curveData(edge).kind === "bspline")).toBe(true);
+    const profile = mouldingProfile("ogee", 5, 6), s = section(profile);
+    const made = lay(stretched, atHeight(30), profile);
+    about(made.volume, s.area * (200 + 8 * s.p));
+    expect([made.bodies, made.openCorners]).toEqual([1, 0]);
+  });
+
   it("refuses a size its corners would run into each other at, and other curves", () => {
     const slot = cad.cut(box(80, 50, 10), cad.translate(cad.makeBox(4, 25, 20), -2, 12, -10));
     const rim = (low: number[], high: number[]) => low[2] > 4.99 && low[0] > -3 && high[0] < 3 && low[1] > 11 && high[1] < 38;

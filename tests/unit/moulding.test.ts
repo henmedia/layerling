@@ -7,7 +7,7 @@ import { MOULDING_CURVE_MESSAGE, MOULDING_TOO_LARGE_MESSAGE } from "@/lib/cadMou
 import { cadModifierUserErrorMessage, cadPreviewSettings, cadPreviewStillWanted } from "@/lib/cadModifierRuntime";
 import { setLanguage } from "@/lib/i18n";
 import { MOULDING_PROFILES } from "@/lib/mouldingProfile";
-import { MOULDING_NO_SKETCH_MESSAGE, mouldingRequest, mouldingSketches, normalizeMouldingSettings, readMouldingSettings, writeMouldingSettings, type MouldingSettings } from "@/lib/mouldingSettings";
+import { MOULDING_NO_SKETCH_MESSAGE, mouldingRequest, mouldingSketches, normalizeMouldingSettings, readMouldingSettings, validateMouldingParams, writeMouldingSettings, type MouldingSettings } from "@/lib/mouldingSettings";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
 import { tools } from "../../scripts/layerling-mcp-tools.mjs";
@@ -102,9 +102,23 @@ describe("the fields of a moulding", () => {
 
 describe("layerling_add_moulding", () => {
   it("has the profiles and sizes the panel has", () => {
-    const tool = (tools as { name: string; inputSchema: { required: string[]; properties: Record<string, { enum?: string[] }> } }[]).find(({ name }) => name === "layerling_add_moulding")!;
+    const tool = (tools as { name: string; inputSchema: { required: string[]; properties: Record<string, { enum?: string[]; minimum?: number; maximum?: number }> } }[]).find(({ name }) => name === "layerling_add_moulding")!;
     expect(tool.inputSchema.required).toEqual(["id", "edgeIds"]);
     expect(tool.inputSchema.properties.profile.enum).toEqual([...MOULDING_PROFILES, "sketch"]);
     for (const key of ["width", "height", "otherFace", "sketchId"]) expect(tool.inputSchema.properties).toHaveProperty(key);
+    expect(tool.inputSchema.properties.width).toMatchObject({ minimum: 0.2, maximum: 200 });
+    expect(tool.inputSchema.properties.height).toMatchObject({ minimum: 0.2, maximum: 200 });
+  });
+
+  it("refuses sizes outside 0.2 to 200 mm and a non-boolean otherFace", () => {
+    expect(() => validateMouldingParams({ width: 0.2, height: 200, otherFace: true })).not.toThrow();
+    expect(() => validateMouldingParams({ otherFace: false })).not.toThrow();
+    expect(() => validateMouldingParams({})).not.toThrow();
+    for (const bad of [{ width: 0.19 }, { width: 200.1 }, { height: 0 }, { height: -2 }, { height: 500 }]) {
+      expect(() => validateMouldingParams(bad)).toThrow(/0\.2 to 200 mm/);
+    }
+    for (const bad of [{ otherFace: "true" }, { otherFace: 1 }, { otherFace: null }]) {
+      expect(() => validateMouldingParams(bad)).toThrow(/otherFace must be true or false/);
+    }
   });
 });

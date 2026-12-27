@@ -258,7 +258,7 @@ import { bodyOverhang, overhangBodies, overhangCover, overhangFiguresText, plate
 import { sectionMeasurement, sectionPointToWorld, snapSectionPoint } from "@/lib/sectionMeasure";
 import { DEFAULT_INFILL_PERCENT, DEFAULT_WALLS, PRINT_MATERIAL_DENSITY, PRINT_MATERIALS, FILAMENT_DIAMETER_MM, normalizePrintMaterial, printEstimate, printEstimateWithInfill, roundPrintEstimateValue } from "@/lib/printEstimate";
 import { edgesCarriedByResize, edgesCarriedByPose, hollowWallBands, matchingEdgeIds, sameNumberedEdgeIds, samePreparedPartKinds, sharpAngleForEdges } from "@/lib/edgeMatching";
-import { clampMouldingSize, mouldingRequest, mouldingSketches, normalizeMouldingSettings, readMouldingSettings, writeMouldingSettings, type MouldingSettings } from "@/lib/mouldingSettings";
+import { clampMouldingSize, mouldingRequest, mouldingSketches, normalizeMouldingSettings, readMouldingSettings, validateMouldingParams, writeMouldingSettings, type MouldingSettings } from "@/lib/mouldingSettings";
 import { MOULDING_PROFILES, type MouldingProfile } from "@/lib/mouldingProfile";
 import { readEdgeModifierSettings, rememberEdgeModifierSetting, startingEdgeModifierAmount, type EdgeModifierSettings } from "@/lib/edgeModifierMemory";
 import { getEditorProfile, profileBooleanValue, profileToolVisible } from "@/lib/editorProfile";
@@ -440,7 +440,7 @@ import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
 import { copiedSurfaceTexture, rememberSurfaceTexture, surfaceTextureClipboardKey, surfaceTexturePasteLayers } from "@/lib/surfaceTextureMemory";
 import { bodyWithLooseBricks } from "@/lib/editorLooseBricks";
-import { hasLooseBricks, openedRuinHouse, ruinedHouse, ruinPair, ruinPreview, ruinResult } from "@/lib/editorBrickRuin";
+import { hasLooseBricks, openedRuinHouse, punchSelectionStillMatches, ruinedHouse, ruinPair, ruinPreview, ruinResult } from "@/lib/editorBrickRuin";
 import { normalizeRuinSettings, RUIN_DEFAULTS, type RuinSettings } from "@/lib/brickRuin";
 import { LOOSE_BRICKS_MAX } from "@/lib/surfaceTextureLooseBricks";
 import { canChangeSurfaceTexture, canTextureSurface, isSurfacePatternBundle, laysLooseBricks, looseBricksChanged, offersSurfaceTexture, offersSurfaceTextureMask, rememberPatternColor, reopenedLooseBricks, sceneWithSurfaceBody, shapeUnderSurfaceTexture, surfaceTextureEntry, surfaceTextureGoldShape, surfacePatternLabel, surfacePatternPartOf, surfacePatternPartWay, surfaceTextureResultShape, SurfaceTextureMaskTooDenseError, surfaceTextureInput, surfaceTextureInputAsync, surfaceTextureInputReady, surfaceTextureMaskOf, surfaceTextureMasksFor, surfaceTextureLayersToMake, surfaceTextureLayerPlaced, mergedSurfaceTextureOutcome, releaseIdleSurfaceTextureWorker, textureSurfaceOffThread } from "@/lib/surfaceTextureShape";
@@ -12701,9 +12701,7 @@ export function LayerlingEditor({
   const addMouldingForMcp = useCallback(async (shape: WorkplaneShape, params: Record<string, unknown>) => {
     mcpCheckEnum(params.profile, [...MOULDING_PROFILES, "sketch"], "profile");
     mcpCheckFiniteNumbers(params, ["width", "height", "sharpAngle"]);
-    for (const key of ["width", "height"] as const) {
-      if (params[key] !== undefined && params[key] !== null && !(mcpNumber(params[key], 0) > 0)) throw new Error(`${key} must be greater than 0`);
-    }
+    validateMouldingParams(params);
     const sketchId = typeof params.sketchId === "string" ? params.sketchId : null;
     const settings = normalizeMouldingSettings({ ...params, sketchId, ...(sketchId ? { profile: "sketch" } : {}) }, Math.min(shapeWidth(shape), shapeDepth(shape), shape.height));
     const { profile: mouldingProfile } = mouldingRequest(settings, shapesRef.current);
@@ -13725,13 +13723,17 @@ export function LayerlingEditor({
   }, [commitShapes, droppedUnderHistory, punchShape, punchTool]);
 
   // The ruin as it would be, worked out a moment after the settings or one of the two bodies change.
-  const ruinSource = punchTool?.ruin ? { shape: shapes.find((shape) => shape.id === punchTool.punchId), house: shapes.find((shape) => shape.id === punchTool.targetId) } : null;
-  const ruinKey = punchTool?.ruin && ruinSource?.shape && ruinSource.house
-    ? JSON.stringify([projectShapesFingerprint([ruinSource.house]), projectShapesFingerprint([ruinSource.shape]), punchTool.ruin])
-    : null;
+  const ruinShape = punchTool?.ruin ? shapes.find((shape) => shape.id === punchTool.punchId) : undefined;
+  const ruinHouse = punchTool?.ruin ? shapes.find((shape) => shape.id === punchTool.targetId) : undefined;
+  const ruinHouseFingerprint = useMemo(() => (ruinHouse ? projectShapesFingerprint([ruinHouse]) : null), [ruinHouse]);
+  const ruinShapeFingerprint = useMemo(() => (ruinShape ? projectShapesFingerprint([ruinShape]) : null), [ruinShape]);
+  const ruinKey = useMemo(
+    () => (punchTool?.ruin && ruinHouseFingerprint && ruinShapeFingerprint ? JSON.stringify([ruinHouseFingerprint, ruinShapeFingerprint, punchTool.ruin]) : null),
+    [punchTool?.ruin, ruinHouseFingerprint, ruinShapeFingerprint],
+  );
   const ruinFoundRef = useRef<{ key: string; opened: ReturnType<typeof openedRuinHouse>; result: Awaited<ReturnType<typeof ruinResult>> } | null>(null);
   useEffect(() => {
-    const [house, shape, settings] = [ruinSource?.house, ruinSource?.shape, punchTool?.ruin];
+    const [house, shape, settings] = [ruinHouse, ruinShape, punchTool?.ruin];
     if (!ruinKey || !house || !shape || !settings) {
       ruinFoundRef.current = null;
       setRuinShown(null);
@@ -13788,7 +13790,7 @@ export function LayerlingEditor({
       || deleteFaceTool || edgeModifier || simplifyToolId || holePatternTool || faceTool || supportRibTool
       || stencilBridgeTool || paintTool || threadInsertTool || mateTool,
     );
-    setPunchTool((current) => current && !current.busy && (otherToolOpen || !(selectedIds.length === 2 && selectedIds.includes(current.punchId) && selectedIds.includes(current.targetId)) || toolTargetsGone([current.punchId, current.targetId], shapes, true)) ? null : current);
+    setPunchTool((current) => current && !current.busy && (otherToolOpen || !punchSelectionStillMatches(selectedIds, current.punchId, current.targetId, Boolean(current.ruin)) || toolTargetsGone([current.punchId, current.targetId], shapes, true)) ? null : current);
   }, [alignFramePickMode, alignMode, arrayTool, cableTool, adapterTool, cookieCutterTool, cutOutTool, deleteFaceTool, edgeModifier, faceTool, flexiTool, holePatternTool, layFlatPickMode, lidTool, mateTool, mirrorMode, moldTool, paintTool, pivotPickMode, punchTool?.busy, scalePercentTool, selectedIds, shapes, shellTool, simplifyToolId, splitSession, stencilBridgeTool, supportRibTool, threadInsertTool]);
 
   /**
@@ -16682,6 +16684,14 @@ export function LayerlingEditor({
     setEdgeModifier((current) => current?.busy ? { ...current, busy: false } : current);
   }, [clearCadModifierWatchdog]);
 
+  const mouldingSketchShape = edgeModifier?.moulding?.profile === "sketch" && edgeModifier.moulding.sketchId
+    ? shapes.find((shape) => shape.id === edgeModifier.moulding?.sketchId) ?? null
+    : null;
+  const mouldingSketchFingerprint = useMemo(
+    () => (mouldingSketchShape ? projectShapesFingerprint([mouldingSketchShape]) : null),
+    [mouldingSketchShape],
+  );
+
   useEffect(() => {
     if (!edgeModifier?.prepared) return;
     if (edgeModifier.selectedEdgeIds.length === 0) {
@@ -16721,7 +16731,7 @@ export function LayerlingEditor({
       });
     }, 120);
     return () => window.clearTimeout(timer);
-  }, [discardPendingCadPreviews, edgeModifier?.amount, edgeModifier?.chamferAngle, edgeModifier?.concave, edgeModifier?.endAmount, edgeModifier?.kind, edgeModifier?.moulding, edgeModifier?.outward, edgeModifier?.prepared, edgeModifier?.quality, edgeModifier?.selectedEdgeIds]);
+  }, [discardPendingCadPreviews, edgeModifier?.amount, edgeModifier?.chamferAngle, edgeModifier?.concave, edgeModifier?.endAmount, edgeModifier?.kind, edgeModifier?.moulding, edgeModifier?.outward, edgeModifier?.prepared, edgeModifier?.quality, edgeModifier?.selectedEdgeIds, mouldingSketchFingerprint]);
 
   const snapSelected = useCallback(() => {
     const { shapes, selectedIds, selected, selectedShapes } = liveSelection();
@@ -29251,9 +29261,11 @@ export function LayerlingEditor({
         const [house, cover] = pair;
         if (!house || !cover) throw new Error("Object not found: pass id, the body with loose bricks, and shapeId, the body that covers what has fallen");
         if (!hasLooseBricks(house)) throw new Error("id must be a body with loose bricks on it: lay them first with layerling_texture_surface (pattern bricks, patternPart and brickLoose true)");
+        const notSolid = mcpNonSolidRefusal([cover], "can't break bricks off");
+        if (notSolid) throw new Error(notSolid);
         if (!ruinPair([house, cover])) throw new Error("shapeId must be a single body without loose bricks of its own");
         if (bodyLocked(house)) throw new Error("Unlock the object before breaking its bricks off");
-        if (house.hidden) throw new Error("Show the object before breaking its bricks off");
+        if (house.hidden || cover.hidden) throw new Error("Show both objects before breaking the bricks off");
         mcpCheckFiniteNumbers(params, ["ragged", "seed"]);
         if (typeof params.ragged === "number" && (params.ragged < 0 || params.ragged > 1)) throw new Error("ragged must be from 0 to 1");
         if (params.wall !== undefined && typeof params.wall !== "boolean") throw new Error("wall must be true or false");
@@ -35807,7 +35819,7 @@ export function LayerlingEditor({
           error={edgeModifier.error}
           sizeRefused={edgeModifier.error !== null && edgeModifier.error === edgeModifier.sizeRefusedError}
           searchingLargest={edgeModifier.searchingLargest === true}
-          onFindLargest={() => void findLargestEdgeAmount()}
+          onFindLargest={edgeModifier.kind === "moulding" ? undefined : () => void findLargestEdgeAmount()}
           // The same value again changes nothing: dropping the preview for it left Apply
           // waiting on a computation nobody started (#204).
           onAmountChange={(value) => { keepEdgeSetting({ amount: value }); setEdgeModifier((current) => {

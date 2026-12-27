@@ -58,20 +58,29 @@ function normalAt(cad: OcctKernel, face: ShapeHandle, point: Vec3): Vec3 {
 
 function runAlong(cad: OcctKernel, { edge, faces }: MouldingEdge, otherFace: boolean, own: OwnShape): Run {
   const curve = cad.curveData(edge);
-  if (curve.kind !== "line" && curve.kind !== "circle") throw new Error(MOULDING_CURVE_MESSAGE);
   const { first, last } = cad.curveParameters(edge);
   const at = (share: number) => {
     const param = first + (last - first) * share;
     return { point: cad.curvePointAtParam(edge, param), tangent: unit(cad.curveTangent(edge, param)) };
   };
-  const middle = at(0.5);
+  const [start, middle, finish] = [at(0), at(0.5), at(1)];
+  const length = cad.curveLength(edge);
+  // A non-uniformly resized body turns straight edges into degree-1 splines; treat any straight curve as a line.
+  const straight = curve.kind === "line" || (
+    curve.kind !== "circle"
+    && Math.abs(length - distance(start.point, finish.point)) < 1e-4 * Math.max(1, length)
+    && dot(start.tangent, middle.tangent) > SMOOTH
+    && dot(middle.tangent, finish.tangent) > SMOOTH
+    && dot(start.tangent, finish.tangent) > SMOOTH
+  );
+  if (!straight && curve.kind !== "circle") throw new Error(MOULDING_CURVE_MESSAGE);
   const [wall, other] = wallFirst(cad, faces, middle.point, otherFace);
   const frameAt = ({ point, tangent }: { point: Vec3; tangent: Vec3 }): Frame => {
     const out = normalAt(cad, wall, point);
     return { point, out, away: unit(cross(out, tangent)) };
   };
   // Which of the two ways along the wall leads onto it, felt a hair beside the middle of the edge.
-  const hair = Math.min(1e-2, cad.curveLength(edge) / 100, curve.kind === "circle" ? curve.radius / 100 : Infinity);
+  const hair = Math.min(1e-2, length / 100, curve.kind === "circle" ? curve.radius / 100 : Infinity);
   const sideways = frameAt(middle).away;
   const [there, back] = [hair, -hair].map((step) => {
     const spot = add(middle.point, sideways, step);
@@ -86,13 +95,12 @@ function runAlong(cad: OcctKernel, { edge, faces }: MouldingEdge, otherFace: boo
     leans = true;
     return { point, out: add(out, along, slope), away: scaled(along, 1 / reach) };
   };
-  const [start, finish] = [at(0), at(1)];
   const end = (spot: typeof start, sign: 1 | -1): End => ({ ...leaning(frameAt(spot)), along: scaled(spot.tangent, sign), joined: null, mitre: null });
   const ends: Run["ends"] = [end(start, 1), end(finish, -1)];
-  if (curve.kind === "line") return { ends, round: null, closed: false, leans };
+  if (straight || curve.kind !== "circle") return { ends, round: null, closed: false, leans };
   const axis = unit(cross(add(start.point, curve.center, -1), start.tangent));
   const closed = distance(start.point, finish.point) < 1e-6 * Math.max(1, curve.radius);
-  return { ends, round: { centre: curve.center, axis, angle: closed ? 2 * Math.PI : cad.curveLength(edge) / curve.radius }, closed, leans };
+  return { ends, round: { centre: curve.center, axis, angle: closed ? 2 * Math.PI : length / curve.radius }, closed, leans };
 }
 
 const placed = (frame: Frame, [p, q]: MouldingPoint) => add(add(frame.point, frame.out, p), frame.away, q);

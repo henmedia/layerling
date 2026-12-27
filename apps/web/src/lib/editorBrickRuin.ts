@@ -9,7 +9,7 @@ import { createLocalId } from "@/lib/localIds";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { LOOSE_BRICK_NAME, LOOSE_PLASTER_NAME } from "@/lib/surfaceTextureLooseBricks";
 import { surfaceTextureInputAsync } from "@/lib/surfaceTextureShape";
-import { canonicalizeShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { canonicalizeShape, isNonSolidShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 type Vec3 = [number, number, number];
@@ -21,16 +21,25 @@ export const RUIN_NOTHING_LEFT_MESSAGE = "Nothing would be left of the wall";
 
 const isBrick = (part: WorkplaneShape) => part.name === LOOSE_BRICK_NAME && !part.hole;
 
-/** Whether this is a body with loose bricks on it: a bundle that has some, whether or not someone worked on them. */
+/** Whether this is a body with loose bricks on it: a bundle that has bricks and a wall (a non-brick part). */
 export function hasLooseBricks(shape: WorkplaneShape | null | undefined) {
-  return Boolean(shape?.groupOperation === "bundle" && shape.groupedShapes?.some(isBrick));
+  return Boolean(shape?.groupOperation === "bundle" && shape.groupedShapes?.some(isBrick) && shape.groupedShapes.some((part) => !isBrick(part)));
 }
 
-/** Which of two bodies breaks and which one shows where: the one with loose bricks, and the other. Null when it is not one of each. */
+/** Which of two bodies breaks and which one shows where: the one with loose bricks, and the other solid. Null when it is not one of each. */
 export function ruinPair(shapes: readonly WorkplaneShape[]): { house: WorkplaneShape; shape: WorkplaneShape } | null {
   if (shapes.length !== 2 || hasLooseBricks(shapes[0]) === hasLooseBricks(shapes[1])) return null;
   const [house, shape] = hasLooseBricks(shapes[0]) ? shapes : [shapes[1], shapes[0]];
-  return shape.groupOperation === "bundle" ? null : { house, shape };
+  return shape.groupOperation === "bundle" || isNonSolidShape(shape) ? null : { house, shape };
+}
+
+/**
+ * Whether the selection still belongs to the open Punch or Ruin panel: Punch keeps both bodies selected, while Ruin
+ * lets the person pick the covering shape (or the house) on its own so it can be moved, turned or resized.
+ */
+export function punchSelectionStillMatches(selectedIds: readonly string[], punchId: string, targetId: string, ruin: boolean): boolean {
+  if (selectedIds.length === 2) return selectedIds.includes(punchId) && selectedIds.includes(targetId);
+  return ruin && selectedIds.length === 1 && (selectedIds[0] === punchId || selectedIds[0] === targetId);
 }
 
 /** A brick as looseBricksBundle laid it, a box or its outline pulled out of the wall, wherever it stands now. */
@@ -49,6 +58,7 @@ export function openedRuinHouse(house: WorkplaneShape): RuinHouse {
   const parts = restoreGroupedChildren(house);
   if (parts.some((part) => part.name === LOOSE_PLASTER_NAME)) throw new Error(RUIN_PLASTER_MESSAGE);
   const [wall, ...rest] = parts.filter((part) => !isBrick(part));
+  if (!wall) throw new Error(RUIN_NOTHING_LEFT_MESSAGE);
   return { house, wall, bricks: parts.filter(isBrick), rest };
 }
 

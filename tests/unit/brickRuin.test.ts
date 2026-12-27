@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Manifold, ManifoldToplevel } from "manifold-3d";
 import { normalizeRuinSettings, ruinedBricks, type RuinSettings } from "@/lib/brickRuin";
-import { hasLooseBricks, openedRuinHouse, RUIN_MISS_MESSAGE, RUIN_NOTHING_LEFT_MESSAGE, RUIN_PLASTER_MESSAGE, ruinPair } from "@/lib/editorBrickRuin";
+import { hasLooseBricks, openedRuinHouse, punchSelectionStillMatches, RUIN_MISS_MESSAGE, RUIN_NOTHING_LEFT_MESSAGE, RUIN_PLASTER_MESSAGE, ruinPair } from "@/lib/editorBrickRuin";
 import { getManifoldRuntime, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { MESSAGES_EN } from "@/lib/messages.en";
 import { normalizeSurfaceTexture } from "@/lib/surfaceTexture";
@@ -127,6 +127,35 @@ describe("which two bodies make a ruin", () => {
 
   it("does not break bricks with plaster over them", () => {
     expect(() => openedRuinHouse(bundle(part("Wall"), part(LOOSE_PLASTER_NAME), part(LOOSE_BRICK_NAME)))).toThrow(RUIN_PLASTER_MESSAGE);
+  });
+
+  it("refuses a bundle of bricks alone without a wall", () => {
+    const bricksOnly = bundle(part(LOOSE_BRICK_NAME), part(LOOSE_BRICK_NAME, { id: "b2" }));
+    const sphere = part("Sphere");
+    expect(hasLooseBricks(bricksOnly)).toBe(false);
+    expect(ruinPair([bricksOnly, sphere])).toBeNull();
+    expect(() => openedRuinHouse(bricksOnly)).toThrow(RUIN_NOTHING_LEFT_MESSAGE);
+  });
+
+  it("refuses non-solid covering shapes such as reference images and rulers", () => {
+    const image = part("Photo", { imagePlate: { dataUrl: "data:image/png;base64,", width: 20, height: 20 } as WorkplaneShape["imagePlate"] });
+    const ruler = part("Ruler", { kind: "ruler" });
+    expect(ruinPair([bricked, image])).toBeNull();
+    expect(ruinPair([bricked, ruler])).toBeNull();
+  });
+
+  it("keeps Ruin open while either the pair, the cover or the house is selected, while Punch requires both", () => {
+    expect(punchSelectionStillMatches(["cover", "house"], "cover", "house", true)).toBe(true);
+    expect(punchSelectionStillMatches(["house", "cover"], "cover", "house", true)).toBe(true);
+    expect(punchSelectionStillMatches(["cover"], "cover", "house", true)).toBe(true);
+    expect(punchSelectionStillMatches(["house"], "cover", "house", true)).toBe(true);
+    for (const ids of [[], ["other"], ["cover", "other"], ["cover", "house", "other"]]) {
+      expect(punchSelectionStillMatches(ids, "cover", "house", true), JSON.stringify(ids)).toBe(false);
+    }
+    expect(punchSelectionStillMatches(["cover", "house"], "cover", "house", false)).toBe(true);
+    for (const ids of [[], ["cover"], ["house"], ["other"], ["cover", "other"]]) {
+      expect(punchSelectionStillMatches(ids, "cover", "house", false), JSON.stringify(ids)).toBe(false);
+    }
   });
 
   it.each([
