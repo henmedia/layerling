@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { boxFrameArcSteps, createBoxFrameGeometry, type BoxFrame } from "@/lib/boxFrame";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { weldFlatScaled } from "@/lib/gridWeld";
-import { freeManifold, loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
 
 /**
@@ -78,7 +78,8 @@ export function createBoxFrameWithEndsGeometry(width: number, height: number, de
     const creased = toCreasedNormals(geometry, THREE.MathUtils.degToRad(30));
     geometry.dispose();
     return creased;
-  } catch {
+  } catch (error) {
+    if (noteManifoldFault(error)) throw error;
     return createBoxFrameGeometry(width, height, depth, frame, roundedBoxQuality);
   } finally {
     for (const value of made) freeManifold(value);
