@@ -1678,9 +1678,9 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
   for (let index = 0; index < mesh.positions.length; index += 3) vertices.push([mesh.positions[index], mesh.positions[index + 1], mesh.positions[index + 2]]);
   const faces: [number, number, number][] = [];
   for (let index = 0; index < mesh.faces.length; index += 3) faces.push([mesh.faces[index], mesh.faces[index + 1], mesh.faces[index + 2]]);
-  // No stroke cut the mesh: it is as closeSeams left it. When that is a closed one, closeSeams would leave it as it is the
-  // next time too - every corner is alone on its place of the grid and in use, no face has shrunk to a line, no edge is open.
-  if (mesh.positions === shared.positions && shared.closed && faces.every(([a, b, c]) => a !== b && b !== c && c !== a)) sharedMeshes.set(vertices, faces);
+  // A closed mesh (either untouched from closeSeams or cut by cutAlong, which already ran closeSeams) is already welded
+  // and closed, so subsequent strokes (appendPaintStrokeOnMesh, second lasso) skip a redundant closeSeams pass.
+  if (closed && faces.every(([a, b, c]) => a !== b && b !== c && c !== a)) sharedMeshes.set(vertices, faces);
   return { vertices, faces, colors: mesh.colors, skipped, cuts, cut: cut && strokes.some(paintStrokeCuts), cutOk: cut || !strokes.some(paintStrokeCuts) };
 }
 
@@ -2233,14 +2233,44 @@ const SIGHT_CLEAR = 0.3;
 export function paintLassoStrokeInSight(shape: WorkplaneShape, view: PaintLassoView, outline: ReadonlyArray<[number, number]>, settings: PaintToolSettings, others: readonly PaintOccluder[]): PaintStroke | null {
   const body = sightBody(shape);
   const matrix = paintBodyMatrix(shape);
-  if (!body || !lassoMeetsBox(view, outline, body.box.clone().applyMatrix4(matrix))) return null;
+  const worldBox = body ? body.box.clone().applyMatrix4(matrix) : null;
+  if (!body || !worldBox || !lassoMeetsBox(view, outline, worldBox)) return null;
   const stroke = paintLassoStroke(shape, view, outline, settings);
   if (!stroke) return null;
   // The stroke laid alone, in a colour of its own, tells the faces it paints on the body by itself.
   const mark = "#010203";
   const laid = paintMeshWithStrokes(loadedManifoldRuntime(), body.mesh, [{ ...stroke, color: mark }], size3(shape));
   if (laid.skipped) return null;
-  const front = others.filter((other) => other.id !== shape.id);
+  const eye = view.perspective ? new THREE.Vector3(view.origin.x, view.origin.y, view.origin.z) : null;
+  const back = new THREE.Vector3(-view.forward.x, -view.forward.y, -view.forward.z).normalize();
+  const right = new THREE.Vector3(view.right.x, view.right.y, view.right.z).normalize();
+  const up = new THREE.Vector3(view.up.x, view.up.y, view.up.z).normalize();
+  // Pre-filter occluders in orthographic view to those whose screen-space and depth bounds can actually intersect a ray
+  // from this body (plus SIGHT_CLEAR margin) toward the eye, avoiding O(N^2) checks across hundreds of unrelated bodies.
+  const projectBox = (box: THREE.Box3) => {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (let i = 0; i < 8; i += 1) {
+      const cx = (i & 1 ? box.max.x : box.min.x) - view.origin.x;
+      const cy = (i & 2 ? box.max.y : box.min.y) - view.origin.y;
+      const cz = (i & 4 ? box.max.z : box.min.z) - view.origin.z;
+      const x = cx * right.x + cy * right.y + cz * right.z;
+      const y = cx * up.x + cy * up.y + cz * up.z;
+      const z = -(cx * back.x + cy * back.y + cz * back.z);
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+      if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+    }
+    return { minX, maxX, minY, maxY, minZ, maxZ };
+  };
+  const selfProj = !eye ? projectBox(worldBox) : null;
+  const front = others.filter((other) => {
+    if (other.id === shape.id) return false;
+    if (!selfProj) return true;
+    const op = projectBox(other.box);
+    return op.minZ <= selfProj.maxZ + 1e-2
+      && op.maxX >= selfProj.minX - SIGHT_CLEAR - 1e-2 && op.minX <= selfProj.maxX + SIGHT_CLEAR + 1e-2
+      && op.maxY >= selfProj.minY - SIGHT_CLEAR - 1e-2 && op.minY <= selfProj.maxY + SIGHT_CLEAR + 1e-2;
+  });
   if (view.cutAway || !front.length) return stroke;
   const mesh: WorkMesh = { positions: laid.vertices.flat(), faces: laid.faces.flat(), colors: laid.colors };
   const normals = faceNormals(mesh);
@@ -2248,10 +2278,6 @@ export function paintLassoStrokeInSight(shape: WorkplaneShape, view: PaintLassoV
   const neighbours = faceNeighbours(mesh);
   const same = oneSurface(normals, new THREE.Vector3(1, 1, 1));
   const done = new Uint8Array(region.length);
-  const eye = view.perspective ? new THREE.Vector3(view.origin.x, view.origin.y, view.origin.z) : null;
-  const back = new THREE.Vector3(-view.forward.x, -view.forward.y, -view.forward.z).normalize();
-  const right = new THREE.Vector3(view.right.x, view.right.y, view.right.z).normalize();
-  const up = new THREE.Vector3(view.up.x, view.up.y, view.up.z).normalize();
   const ray = new THREE.Ray();
   const local = new THREE.Ray();
   const entry = new THREE.Vector3();

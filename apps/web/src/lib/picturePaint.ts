@@ -88,6 +88,10 @@ function distanceTo(data: RasterPixels["data"], pixel: number, color: Rgb) {
   return Math.hypot(data[at] - color[0], data[at + 1] - color[1], data[at + 2] - color[2]);
 }
 
+const SAME_COLOR_SQ = SAME_COLOR * SAME_COLOR;
+const NEAR_COLOR_SQ = NEAR_COLOR * NEAR_COLOR;
+const EVEN_STEP_SQ = EVEN_STEP * EVEN_STEP;
+
 /**
  * The most common colours of these pixels, at most `limit`: the fullest cell of a coarse table of colours, the mean
  * of all pixels near it, then the same again without those pixels.
@@ -95,30 +99,44 @@ function distanceTo(data: RasterPixels["data"], pixel: number, color: Rgb) {
 function commonColors(data: RasterPixels["data"], pixels: readonly number[], limit: number): Rgb[] {
   const least = Math.max(1, pixels.length * LEAST_SHARE);
   const colors: Rgb[] = [];
+  const cells = new Uint32Array(4096);
   let left = pixels;
   while (colors.length < limit && left.length >= least) {
-    const cells = new Uint32Array(4096);
+    cells.fill(0);
     let fullest = 0;
-    for (const pixel of left) {
-      const at = pixel * 4;
+    let fullestCount = 0;
+    for (let i = 0; i < left.length; i += 1) {
+      const at = left[i] * 4;
       const cell = ((data[at] >> 4) << 8) | ((data[at + 1] >> 4) << 4) | (data[at + 2] >> 4);
-      cells[cell] += 1;
-      if (cells[cell] > cells[fullest]) fullest = cell;
+      const nextCount = cells[cell] + 1;
+      cells[cell] = nextCount;
+      if (nextCount > fullestCount) {
+        fullestCount = nextCount;
+        fullest = cell;
+      }
     }
-    const middle: Rgb = [((fullest >> 8) & 15) * 16 + 8, ((fullest >> 4) & 15) * 16 + 8, (fullest & 15) * 16 + 8];
-    const sum: Rgb = [0, 0, 0];
+    const mr = ((fullest >> 8) & 15) * 16 + 8;
+    const mg = ((fullest >> 4) & 15) * 16 + 8;
+    const mb = (fullest & 15) * 16 + 8;
+    let sum0 = 0, sum1 = 0, sum2 = 0;
     let count = 0;
     const rest: number[] = [];
-    for (const pixel of left) {
-      if (distanceTo(data, pixel, middle) > SAME_COLOR) {
+    for (let i = 0; i < left.length; i += 1) {
+      const pixel = left[i];
+      const at = pixel * 4;
+      const r = data[at], g = data[at + 1], b = data[at + 2];
+      const dr = r - mr, dg = g - mg, db = b - mb;
+      if (dr * dr + dg * dg + db * db > SAME_COLOR_SQ) {
         rest.push(pixel);
         continue;
       }
       count += 1;
-      for (let channel = 0; channel < 3; channel += 1) sum[channel] += data[pixel * 4 + channel];
+      sum0 += r;
+      sum1 += g;
+      sum2 += b;
     }
     left = rest;
-    const mean: Rgb = [sum[0] / count, sum[1] / count, sum[2] / count];
+    const mean: Rgb = [sum0 / count, sum1 / count, sum2 / count];
     // The rim of a colour found before, just outside its reach, is a shade of it and no new colour.
     const shade = colors.some((color) => Math.hypot(color[0] - mean[0], color[1] - mean[1], color[2] - mean[2]) < SAME_COLOR);
     if (count >= least && !shade) colors.push(mean);
@@ -187,13 +205,6 @@ export function pictureAreas(source: RasterPixels, settings: PicturePaintSetting
   const area = pixelArea * ((source.width * source.height) / (width * height));
   const count = width * height;
   const labels = new Int16Array(count).fill(UNKNOWN);
-  const eachNeighbour = (pixel: number, visit: (other: number) => void) => {
-    const x = pixel % width;
-    if (x > 0) visit(pixel - 1);
-    if (x < width - 1) visit(pixel + 1);
-    if (pixel >= width) visit(pixel - width);
-    if (pixel < count - width) visit(pixel + width);
-  };
   for (let pixel = 0; pixel < count; pixel += 1) if (data[pixel * 4 + 3] < 128) labels[pixel] = UNPAINTED;
 
   const border: number[] = [];
@@ -202,72 +213,159 @@ export function pictureAreas(source: RasterPixels, settings: PicturePaintSetting
   const ground = settings.background ? null : borderColor(pixels, border);
   if (ground) {
     // Only what is joined to the border: a white letter inside a badge on white is part of the picture.
-    const queue = border.filter((pixel) => labels[pixel] === UNKNOWN && distanceTo(data, pixel, ground) <= SAME_COLOR);
-    for (const pixel of queue) labels[pixel] = UNPAINTED;
+    const [gr, gg, gb] = ground;
+    const queue: number[] = [];
+    for (let i = 0; i < border.length; i += 1) {
+      const pixel = border[i];
+      if (labels[pixel] !== UNKNOWN) continue;
+      const at = pixel * 4;
+      const dr = data[at] - gr, dg = data[at + 1] - gg, db = data[at + 2] - gb;
+      if (dr * dr + dg * dg + db * db <= SAME_COLOR_SQ) {
+        labels[pixel] = UNPAINTED;
+        queue.push(pixel);
+      }
+    }
+    const tryGround = (other: number) => {
+      if (labels[other] !== UNKNOWN) return;
+      const at = other * 4;
+      const dr = data[at] - gr, dg = data[at + 1] - gg, db = data[at + 2] - gb;
+      if (dr * dr + dg * dg + db * db > SAME_COLOR_SQ) return;
+      labels[other] = UNPAINTED;
+      queue.push(other);
+    };
+    const lastRow = count - width;
     for (let at = 0; at < queue.length; at += 1) {
-      eachNeighbour(queue[at], (other) => {
-        if (labels[other] !== UNKNOWN || distanceTo(data, other, ground) > SAME_COLOR) return;
-        labels[other] = UNPAINTED;
-        queue.push(other);
-      });
+      const p = queue[at];
+      const x = p % width;
+      if (x > 0) tryGround(p - 1);
+      if (x < width - 1) tryGround(p + 1);
+      if (p >= width) tryGround(p - width);
+      if (p < lastRow) tryGround(p + width);
     }
   }
 
   const open: number[] = [];
-  for (let pixel = 0; pixel < count; pixel += 1) if (labels[pixel] === UNKNOWN) open.push(pixel);
-  const even = open.filter((pixel) => {
+  const even: number[] = [];
+  const isEven = new Uint8Array(count);
+  const lastRow = count - width;
+  for (let pixel = 0; pixel < count; pixel += 1) {
+    if (labels[pixel] !== UNKNOWN) continue;
+    open.push(pixel);
+    const at = pixel * 4;
+    const r = data[at], g = data[at + 1], b = data[at + 2];
+    const x = pixel % width;
     let calm = true;
-    eachNeighbour(pixel, (other) => {
-      const [at, to] = [pixel * 4, other * 4];
-      if (data[to + 3] < 128 || Math.hypot(data[at] - data[to], data[at + 1] - data[to + 1], data[at + 2] - data[to + 2]) > EVEN_STEP) calm = false;
-    });
-    return calm;
-  });
+    if (x > 0) {
+      const to = at - 4;
+      const dr = r - data[to], dg = g - data[to + 1], db = b - data[to + 2];
+      if (data[to + 3] < 128 || dr * dr + dg * dg + db * db > EVEN_STEP_SQ) calm = false;
+    }
+    if (calm && x < width - 1) {
+      const to = at + 4;
+      const dr = r - data[to], dg = g - data[to + 1], db = b - data[to + 2];
+      if (data[to + 3] < 128 || dr * dr + dg * dg + db * db > EVEN_STEP_SQ) calm = false;
+    }
+    if (calm && pixel >= width) {
+      const to = at - width * 4;
+      const dr = r - data[to], dg = g - data[to + 1], db = b - data[to + 2];
+      if (data[to + 3] < 128 || dr * dr + dg * dg + db * db > EVEN_STEP_SQ) calm = false;
+    }
+    if (calm && pixel < lastRow) {
+      const to = at + width * 4;
+      const dr = r - data[to], dg = g - data[to + 1], db = b - data[to + 2];
+      if (data[to + 3] < 128 || dr * dr + dg * dg + db * db > EVEN_STEP_SQ) calm = false;
+    }
+    if (calm) {
+      even.push(pixel);
+      isEven[pixel] = 1;
+    }
+  }
   // A tiny or very busy picture has hardly an even area: all of it counts then.
   const colors = commonColors(data, even.length >= open.length * 0.1 ? even : open, settings.colors);
   if (!colors.length) return { width, height, labels: labels.fill(UNPAINTED), palette: [] };
 
-  const nearest = (pixel: number) => {
+  const colorCount = colors.length;
+  const cR = new Float64Array(colorCount);
+  const cG = new Float64Array(colorCount);
+  const cB = new Float64Array(colorCount);
+  for (let i = 0; i < colorCount; i += 1) {
+    cR[i] = colors[i][0];
+    cG[i] = colors[i][1];
+    cB[i] = colors[i][2];
+  }
+  const nearestColor = (pixel: number) => {
+    const at = pixel * 4;
+    const r = data[at], g = data[at + 1], b = data[at + 2];
     let best = 0;
-    let bestDistance = Infinity;
-    colors.forEach((color, index) => {
-      const distance = distanceTo(data, pixel, color);
-      if (distance < bestDistance) [best, bestDistance] = [index, distance];
-    });
-    return { best, bestDistance };
+    let bestD2 = Infinity;
+    for (let i = 0; i < colorCount; i += 1) {
+      const dr = r - cR[i], dg = g - cG[i], db = b - cB[i];
+      const d2 = dr * dr + dg * dg + db * db;
+      if (d2 < bestD2) {
+        best = i;
+        bestD2 = d2;
+      }
+    }
+    return { best, bestD2 };
   };
-  const isEven = new Uint8Array(count);
-  for (const pixel of even) isEven[pixel] = 1;
-  for (const pixel of open) {
-    const { best, bestDistance } = nearest(pixel);
-    if (isEven[pixel] || bestDistance <= NEAR_COLOR) labels[pixel] = best;
+  let front: number[] = [];
+  for (let i = 0; i < open.length; i += 1) {
+    const pixel = open[i];
+    const { best, bestD2 } = nearestColor(pixel);
+    if (isEven[pixel] || bestD2 <= NEAR_COLOR_SQ) labels[pixel] = best;
+    else front.push(pixel);
   }
   // The soft edges between two areas, from both sides inwards: each pixel to the neighbour whose colour is nearer.
-  let front = open.filter((pixel) => labels[pixel] === UNKNOWN);
+  const gR = ground ? ground[0] : 0;
+  const gG = ground ? ground[1] : 0;
+  const gB = ground ? ground[2] : 0;
+  const hasGround = ground !== null;
   while (front.length) {
-    const settled: Array<[number, number]> = [];
+    const settledPx: number[] = [];
+    const settledLb: number[] = [];
     const waiting: number[] = [];
-    for (const pixel of front) {
+    for (let i = 0; i < front.length; i += 1) {
+      const pixel = front[i];
+      const at = pixel * 4;
+      const r = data[at], g = data[at + 1], b = data[at + 2];
+      const x = pixel % width;
       let label = UNKNOWN;
-      let bestDistance = Infinity;
-      eachNeighbour(pixel, (other) => {
+      let bestD2 = Infinity;
+      const checkNeighbor = (other: number) => {
         const next = labels[other];
-        const color = next >= 0 ? colors[next] : next === UNPAINTED ? ground : null;
-        if (!color) return;
-        const distance = distanceTo(data, pixel, color);
-        if (distance < bestDistance) [label, bestDistance] = [next, distance];
-      });
+        let nr: number, ng: number, nb: number;
+        if (next >= 0) {
+          nr = cR[next]; ng = cG[next]; nb = cB[next];
+        } else if (next === UNPAINTED && hasGround) {
+          nr = gR; ng = gG; nb = gB;
+        } else {
+          return;
+        }
+        const dr = r - nr, dg = g - ng, db = b - nb;
+        const d2 = dr * dr + dg * dg + db * db;
+        if (d2 < bestD2) {
+          bestD2 = d2;
+          label = next;
+        }
+      };
+      if (x > 0) checkNeighbor(pixel - 1);
+      if (x < width - 1) checkNeighbor(pixel + 1);
+      if (pixel >= width) checkNeighbor(pixel - width);
+      if (pixel < lastRow) checkNeighbor(pixel + width);
       if (label === UNKNOWN) waiting.push(pixel);
-      else settled.push([pixel, label]);
+      else {
+        settledPx.push(pixel);
+        settledLb.push(label);
+      }
     }
-    if (!settled.length) {
-      for (const pixel of waiting) labels[pixel] = nearest(pixel).best;
+    if (!settledPx.length) {
+      for (let i = 0; i < waiting.length; i += 1) labels[waiting[i]] = nearestColor(waiting[i]).best;
       break;
     }
-    for (const [pixel, label] of settled) labels[pixel] = label;
+    for (let i = 0; i < settledPx.length; i += 1) labels[settledPx[i]] = settledLb[i];
     front = waiting;
   }
-  if (area > 0) joinSpecks(labels, eachNeighbour, SPECK_AREA / area);
+  if (area > 0) joinSpecks(labels, width, SPECK_AREA / area);
 
   // The largest colour first: it is laid first, and the others over it.
   const sizes = colors.map(() => 0);
@@ -279,26 +377,66 @@ export function pictureAreas(source: RasterPixels, settings: PicturePaintSetting
 }
 
 /** Every patch of fewer than `least` pixels takes what lies round most of its rim. */
-function joinSpecks(labels: Int16Array, eachNeighbour: (pixel: number, visit: (other: number) => void) => void, least: number) {
-  const seen = new Uint8Array(labels.length);
-  for (let start = 0; start < labels.length; start += 1) {
+function joinSpecks(labels: Int16Array, width: number, least: number) {
+  const count = labels.length;
+  const lastRow = count - width;
+  const seen = new Uint8Array(count);
+  const patch = new Int32Array(count);
+  const rimKeys: number[] = [];
+  const rimCounts: number[] = [];
+  const addRim = (lbl: number) => {
+    for (let i = 0; i < rimKeys.length; i += 1) {
+      if (rimKeys[i] === lbl) {
+        rimCounts[i] += 1;
+        return;
+      }
+    }
+    rimKeys.push(lbl);
+    rimCounts.push(1);
+  };
+  for (let start = 0; start < count; start += 1) {
     if (seen[start]) continue;
     seen[start] = 1;
     const label = labels[start];
-    const patch = [start];
-    const rim = new Map<number, number>();
-    for (let at = 0; at < patch.length; at += 1) {
-      eachNeighbour(patch[at], (other) => {
-        if (labels[other] !== label) rim.set(labels[other], (rim.get(labels[other]) ?? 0) + 1);
-        else if (!seen[other]) {
-          seen[other] = 1;
-          patch.push(other);
-        }
-      });
+    patch[0] = start;
+    let patchLen = 1;
+    rimKeys.length = 0;
+    rimCounts.length = 0;
+    for (let at = 0; at < patchLen; at += 1) {
+      const p = patch[at];
+      const x = p % width;
+      if (x > 0) {
+        const other = p - 1;
+        const ol = labels[other];
+        if (ol !== label) addRim(ol);
+        else if (!seen[other]) { seen[other] = 1; patch[patchLen++] = other; }
+      }
+      if (x < width - 1) {
+        const other = p + 1;
+        const ol = labels[other];
+        if (ol !== label) addRim(ol);
+        else if (!seen[other]) { seen[other] = 1; patch[patchLen++] = other; }
+      }
+      if (p >= width) {
+        const other = p - width;
+        const ol = labels[other];
+        if (ol !== label) addRim(ol);
+        else if (!seen[other]) { seen[other] = 1; patch[patchLen++] = other; }
+      }
+      if (p < lastRow) {
+        const other = p + width;
+        const ol = labels[other];
+        if (ol !== label) addRim(ol);
+        else if (!seen[other]) { seen[other] = 1; patch[patchLen++] = other; }
+      }
     }
-    if (patch.length >= least || !rim.size) continue;
-    const [taken] = [...rim].reduce((most, entry) => (entry[1] > most[1] ? entry : most));
-    for (const pixel of patch) labels[pixel] = taken;
+    if (patchLen >= least || !rimKeys.length) continue;
+    let bestIdx = 0;
+    for (let i = 1; i < rimKeys.length; i += 1) {
+      if (rimCounts[i] > rimCounts[bestIdx]) bestIdx = i;
+    }
+    const taken = rimKeys[bestIdx];
+    for (let i = 0; i < patchLen; i += 1) labels[patch[i]] = taken;
   }
 }
 
@@ -346,49 +484,104 @@ export function preparePicturePaint(runtime: ManifoldToplevel, image: ReferenceI
   };
   const [halfWidth, halfDepth] = [shapeWidth(image) / 2, shapeDepth(image) / 2];
   const sheet = new runtime.CrossSection([[[-halfWidth, -halfDepth], [halfWidth, -halfDepth], [halfWidth, halfDepth], [-halfWidth, halfDepth]]]);
+  // Collect per-colour pixel bounds and indices in a single pass so each colour's blur and marching-squares trace
+  // operates only on its tight padded sub-grid rather than the full image.
+  const paletteCount = palette.length;
+  const cMinX = new Int32Array(paletteCount).fill(width);
+  const cMaxX = new Int32Array(paletteCount).fill(-1);
+  const cMinY = new Int32Array(paletteCount).fill(height);
+  const cMaxY = new Int32Array(paletteCount).fill(-1);
+  const colorPixels: number[][] = Array.from({ length: paletteCount }, () => []);
+  for (let y = 0; y < height; y += 1) {
+    const row = y * width;
+    for (let x = 0; x < width; x += 1) {
+      const lbl = labels[row + x];
+      if (lbl < 0 || lbl >= paletteCount) continue;
+      colorPixels[lbl].push(row + x);
+      if (x < cMinX[lbl]) cMinX[lbl] = x;
+      if (x > cMaxX[lbl]) cMaxX[lbl] = x;
+      if (y < cMinY[lbl]) cMinY[lbl] = y;
+      if (y > cMaxY[lbl]) cMaxY[lbl] = y;
+    }
+  }
+  const [fullGridWidth, fullGridHeight] = [width + 2 * PAST_EDGE + 2, height + 2 * PAST_EDGE + 2];
+  const inside = new Uint8Array(labels.length);
+  const lastRow = labels.length - width;
   try {
-    palette.forEach((color, index) => {
-      const inside = new Uint8Array(labels.length);
-      let rim: number[] = [];
-      labels.forEach((label, at) => {
-        if (label !== index) return;
-        inside[at] = 1;
-        rim.push(at);
-      });
+    for (let index = 0; index < paletteCount; index += 1) {
+      const color = palette[index];
+      const seed = colorPixels[index];
+      if (!seed.length) continue;
+      let rim = seed;
+      for (let i = 0; i < seed.length; i += 1) inside[seed[i]] = 1;
+      const marked: number[] = seed.slice();
       for (let step = 0; step < UNDERLAP; step += 1) {
         const next: number[] = [];
-        for (const at of rim) {
+        for (let i = 0; i < rim.length; i += 1) {
+          const at = rim[i];
           const x = at % width;
-          for (const [other, there] of [[at - 1, x > 0], [at + 1, x < width - 1], [at - width, at >= width], [at + width, at < labels.length - width]] as const) {
-            if (!there || inside[other] || labels[other] <= index) continue;
-            inside[other] = 1;
-            next.push(other);
+          if (x > 0) {
+            const o = at - 1;
+            if (!inside[o] && labels[o] > index) { inside[o] = 1; next.push(o); marked.push(o); }
+          }
+          if (x < width - 1) {
+            const o = at + 1;
+            if (!inside[o] && labels[o] > index) { inside[o] = 1; next.push(o); marked.push(o); }
+          }
+          if (at >= width) {
+            const o = at - width;
+            if (!inside[o] && labels[o] > index) { inside[o] = 1; next.push(o); marked.push(o); }
+          }
+          if (at < lastRow) {
+            const o = at + width;
+            if (!inside[o] && labels[o] > index) { inside[o] = 1; next.push(o); marked.push(o); }
           }
         }
         rim = next;
       }
-      // The rows and columns at the picture's edge go on past it and are cut off there, so its edges and corners stay sharp.
-      const [gridWidth, gridHeight] = [width + 2 * PAST_EDGE + 2, height + 2 * PAST_EDGE + 2];
-      const field = new Float32Array(gridWidth * gridHeight);
-      for (let y = 1; y < gridHeight - 1; y += 1) {
-        const row = Math.min(height - 1, Math.max(0, y - 1 - PAST_EDGE)) * width;
-        for (let x = 1; x < gridWidth - 1; x += 1) field[y * gridWidth + x] = inside[row + Math.min(width - 1, Math.max(0, x - 1 - PAST_EDGE))];
+      // Sub-grid bounds in fullGrid coordinates: include PAST_EDGE extension whenever the dilated region touches an image border,
+      // plus 3-pixel margin for two 3x3 softened passes + 1-pixel zero border so values are bit-identical to the full grid.
+      const ix0 = Math.max(0, cMinX[index] - UNDERLAP);
+      const ix1 = Math.min(width - 1, cMaxX[index] + UNDERLAP);
+      const iy0 = Math.max(0, cMinY[index] - UNDERLAP);
+      const iy1 = Math.min(height - 1, cMaxY[index] + UNDERLAP);
+      const gx0 = ix0 === 0 ? 0 : Math.max(0, ix0 + 1 + PAST_EDGE - 3);
+      const gx1 = ix1 === width - 1 ? fullGridWidth - 1 : Math.min(fullGridWidth - 1, ix1 + 1 + PAST_EDGE + 3);
+      const gy0 = iy0 === 0 ? 0 : Math.max(0, iy0 + 1 + PAST_EDGE - 3);
+      const gy1 = iy1 === height - 1 ? fullGridHeight - 1 : Math.min(fullGridHeight - 1, iy1 + 1 + PAST_EDGE + 3);
+      const subW = gx1 - gx0 + 1;
+      const subH = gy1 - gy0 + 1;
+      const field = new Float32Array(subW * subH);
+      const yFrom = Math.max(1, gy0);
+      const yTo = Math.min(fullGridHeight - 2, gy1);
+      const xFrom = Math.max(1, gx0);
+      const xTo = Math.min(fullGridWidth - 2, gx1);
+      for (let gy = yFrom; gy <= yTo; gy += 1) {
+        const srcRow = Math.min(height - 1, Math.max(0, gy - 1 - PAST_EDGE)) * width;
+        const dstRow = (gy - gy0) * subW;
+        for (let gx = xFrom; gx <= xTo; gx += 1) {
+          field[dstRow + (gx - gx0)] = inside[srcRow + Math.min(width - 1, Math.max(0, gx - 1 - PAST_EDGE))];
+        }
       }
+      for (let i = 0; i < marked.length; i += 1) inside[marked[i]] = 0;
       // Softened twice, the steps of the pixels become a smooth line.
-      const rings = fieldRings(softened(softened(field, gridWidth, gridHeight), gridWidth, gridHeight), gridWidth, gridHeight, 0.5)
+      const rings = fieldRings(softened(softened(field, subW, subH), subW, subH), subW, subH, 0.5)
         .map((ring) => plainRing(ring, OUTLINE_TOLERANCE))
         .filter((ring) => ring.length >= 3);
-      if (!rings.length) return;
+      if (!rings.length) continue;
       const traced = new runtime.CrossSection(
-        rings.map((ring) => ring.map(({ x, y }): [number, number] => [(x - PAST_EDGE - width / 2) * pixel[0] * flip, (height / 2 - y + PAST_EDGE) * pixel[1]])),
+        rings.map((ring) => ring.map(({ x, y }): [number, number] => [(x + gx0 - PAST_EDGE - width / 2) * pixel[0] * flip, (height / 2 - (y + gy0) + PAST_EDGE) * pixel[1]])),
         "EvenOdd",
       );
       try {
-        colors.push({ color, section: traced.intersect(sheet) });
+        const clipped = traced.intersect(sheet);
+        const { min, max } = clipped.bounds();
+        sectionBounds.set(clipped, { minX: min[0], maxX: max[0], minY: min[1], maxY: max[1] });
+        colors.push({ color, section: clipped });
       } finally {
         traced.delete();
       }
-    });
+    }
   } catch (error) {
     release();
     throw error;
@@ -411,6 +604,8 @@ type PictureBlocker =
 
 /** Per-picture blockers found by picturePaintTargets for each target body id, so covered parts stay unpainted. */
 const pictureBlockers = new WeakMap<PreparedPicturePaint, Map<string, PictureBlocker[]>>();
+/** Cached 2D bounds of each colour's CrossSection so picturePaintSteps skips non-overlapping colours without WASM calls. */
+const sectionBounds = new WeakMap<CrossSection, Box>();
 /** Extra WASM resources allocated during a picture paint run, released if a caller abandons a generator early. */
 const pictureOwned = new WeakMap<PreparedPicturePaint, Set<{ delete(): void }>>();
 
@@ -992,6 +1187,8 @@ export function* picturePaintSteps(runtime: ManifoldToplevel, picture: PreparedP
   if (cover) trackOwned(picture, cover);
   try {
     for (const { color, section } of picture.colors) {
+      const sb = sectionBounds.get(section);
+      if (sb && (sb.maxX < box.minX || sb.minX > box.maxX || sb.maxY < box.minY || sb.minY > box.maxY)) continue;
       const visible = cover ? section.subtract(cover) : section;
       let outlines: Array<Array<[number, number]>>;
       try {
