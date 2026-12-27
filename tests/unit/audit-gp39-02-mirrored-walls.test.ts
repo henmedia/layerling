@@ -70,6 +70,27 @@ describe("audit gp39-02: mirrored walls and right-handed cut frames", () => {
     }
   });
 
+  it("breaks the bricks of a mirrored or turned house inside their own outline", async () => {
+    const wall = makeShape("box", { id: "wall", name: "Wall", width: 60, depth: 12, size: 60, height: 30 });
+    const settings = normalizeSurfaceTexture({ pattern: "bricks", patternPart: true, brickLoose: true, spacing: 10, brickHeight: 5, brickJoint: 1, depth: 1 });
+    const { bricks } = looseBricks(runtime, surfaceTextureInput(wall), settings);
+    const house = (await looseBricksBundle(wall, bricks, settings, { color: "#b35b3a", name: LOOSE_BRICK_NAME }, null, async () => makeShape("box")))!;
+    const cover = makeShape("sphere", { id: "cover", x: 0, z: 0, elevation: 16, width: 26, depth: 26, size: 26, height: 26 });
+    for (const patch of [{}, { mirrorX: true }, { mirrorZ: true }, { mirrorX: true, mirrorZ: true }, { mirrorY: true }, { rotation: 35 }, { rotation: 35, mirrorX: true }]) {
+      const opened = openedRuinHouse(canonicalizeShape({ ...house, ...patch }));
+      const result = await ruinResult(opened, cover, normalizeRuinSettings({ ragged: 0, rough: 0.8 }));
+      expect(result.broken.length, JSON.stringify(patch)).toBeGreaterThan(2);
+      for (const { brick, body, piece } of result.broken) {
+        const whole = solidOf(surfaceTextureInput(opened.bricks[brick]));
+        const part = solidOf(body);
+        expect(det3(piece.u, piece.v, piece.n)).toBeGreaterThan(0.99);
+        expect(part.volume()).toBeGreaterThan(0);
+        expect(part.volume()).toBeLessThan(whole.volume());
+        expect(part.subtract(whole).volume(), JSON.stringify(patch)).toBeLessThan(0.02 * part.volume());
+      }
+    }
+  });
+
   it("handles mirrored extruded (non-box) bricks along mirrorY and mirrorZ", async () => {
     const wall = makeShape("box", { id: "wall", name: "Wall", width: 40, depth: 6, size: 40, height: 20 });
     const settings = normalizeSurfaceTexture({ pattern: "bricks", patternPart: true, brickLoose: true, spacing: 10, brickHeight: 5, brickJoint: 1, depth: 1 });

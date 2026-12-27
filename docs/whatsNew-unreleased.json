@@ -81,9 +81,9 @@
       "da": "Billede på legemer: kun det, du ser, bliver malet"
     },
     "body": {
-      "en": "When you paint a reference image onto bodies, the picture now ends where another body stands in front. Before, it was also painted on the hidden part behind it, and next to a post at the edge a plate could be left out altogether.\n\nPictures with very many small patches are ready much sooner.",
-      "de": "Malst du ein Referenzbild auf Körper, endet das Bild jetzt dort, wo ein anderer Körper davorsteht. Vorher wurde auch der verdeckte Teil dahinter bemalt, und neben einem Pfosten am Rand konnte eine Platte ganz leer ausgehen.\n\nBilder mit sehr vielen kleinen Flecken sind deutlich schneller fertig.",
-      "da": "Når du maler et referencebillede på legemer, slutter billedet nu dér, hvor et andet legeme står foran. Før blev den skjulte del bagved også malet, og ved siden af en stolpe i kanten kunne en plade blive helt sprunget over.\n\nBilleder med rigtig mange små pletter er færdige meget hurtigere."
+      "en": "When you paint a reference image onto bodies, the picture now ends where another body stands in front. Before, it was also painted on the hidden part behind it, and next to a post at the edge a plate could be left out altogether.\n\nPictures with many colours or very many small patches are ready much sooner, and so is another lasso over many bodies at once.",
+      "de": "Malst du ein Referenzbild auf Körper, endet das Bild jetzt dort, wo ein anderer Körper davorsteht. Vorher wurde auch der verdeckte Teil dahinter bemalt, und neben einem Pfosten am Rand konnte eine Platte ganz leer ausgehen.\n\nBilder mit vielen Farben oder sehr vielen kleinen Flecken sind deutlich schneller fertig, ebenso ein weiteres Lasso über viele Körper auf einmal.",
+      "da": "Når du maler et referencebillede på legemer, slutter billedet nu dér, hvor et andet legeme står foran. Før blev den skjulte del bagved også malet, og ved siden af en stolpe i kanten kunne en plade blive helt sprunget over.\n\nBilleder med mange farver eller rigtig mange små pletter er færdige meget hurtigere, og det samme er endnu en lasso over mange legemer på én gang."
     },
     "guide": {
       "section": "referenceImage"

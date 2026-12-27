@@ -520,7 +520,8 @@ function joinedParts(cad: OcctKernel, runs: Run[], parts: ShapeHandle[], volumes
         }
       }
     }
-    components.push(comp);
+    // In the order they were picked: the kernel's fuse can fail in one order and not in another.
+    components.push(comp.sort((a, b) => a - b));
   }
   const boxes = parts.map((part) => cad.getBoundingBox(part));
   let allSewnValidated = true;
@@ -565,7 +566,16 @@ export function mouldingSolid(cad: OcctKernel, edges: MouldingEdge[], { profile,
     const built = runs.map((run) => cachedRunSolid(cad, run, profile, profileKey, points, moments, own));
     const parts = built.map((entry) => entry.solid);
     const volumes = built.map((entry) => entry.volume);
-    const { body, validated } = parts.length > 1 ? joinedParts(cad, runs, parts, volumes, own) : { body: parts[0], validated: false };
+    const joined = () => {
+      try {
+        return joinedParts(cad, runs, parts, volumes, own);
+      } catch (error) {
+        if (isKernelMemoryFault(error)) throw error;
+        // Run by run it did not work out: all of them at once may still.
+        return { body: fuseParts(cad, parts, own), validated: false };
+      }
+    };
+    const { body, validated } = parts.length > 1 ? joined() : { body: parts[0], validated: false };
     const solids = cad.isSolid(body) ? [body] : cad.getSubShapes(body, "solid").map(own);
     if (solids.length === 0 || (!validated && (!cad.isValid(body) || !(cad.getVolume(body) > 0)))) throw new Error(MOULDING_FAILED_MESSAGE);
     return solids.length === 1 ? solids[0] : own(cad.makeCompound(solids));
