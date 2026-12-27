@@ -9707,6 +9707,7 @@ export function LayerlingEditor({
     // Another design opened: the merged group bodies of the one before go, those of groups it has as well are kept.
     // Here, before the new shapes are drawn, so no merge asked for by them is dropped.
     if (projectChanged) forgetGroupDisplayMeshes(incoming);
+    if (projectChanged) clearPaintedMeshCache();
     // A vase still being built or held was one of the design before.
     dropVases(true);
     if (!projectChanged) {

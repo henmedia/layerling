@@ -23,7 +23,7 @@ import { meshForShape, type MeshData } from "@/lib/editorMeshCore";
 import { isKeepShapeZone } from "@/lib/keepShapeZone";
 import { noteManifoldFault } from "@/lib/manifoldHandle";
 import { canPaintShape, DEFAULT_PAINT_TOOL, PAINT_MAX_OUTLINE_POINTS, PAINT_MAX_STROKES, type PaintStroke } from "@/lib/paint";
-import { paintBodyMatrix, paintedBodyMesh, paintLassoStroke, type PaintLassoView } from "@/lib/paintMesh";
+import { appendPaintStrokeOnMesh, paintBodyMatrix, paintedBodyMesh, paintLassoStroke, rememberPaintedBodyMesh, type PaintLassoView, type PaintedMesh } from "@/lib/paintMesh";
 import { fieldRings, shrinkRaster, softened, type RasterPixels } from "@/lib/rasterTrace";
 import { isNonSolidShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -978,7 +978,8 @@ export function* picturePaintSteps(runtime: ManifoldToplevel, picture: PreparedP
   // A little past the body, so its own edge is not cut a second time by the frame.
   const box: Box = { minX: across.minX - 0.5, maxX: across.maxX + 0.5, minY: across.minY - 0.5, maxY: across.maxY + 0.5 };
   let painted = shape;
-  let skipped = paintedBodyMesh(shape)?.skipped ?? 0;
+  let current: PaintedMesh | null = shape.paint?.length ? paintedBodyMesh(shape) : null;
+  let skipped = current?.skipped ?? 0;
   const cover = coverInFrontOf(runtime, picture, shape);
   if (cover) trackOwned(picture, cover);
   try {
@@ -995,16 +996,18 @@ export function* picturePaintSteps(runtime: ManifoldToplevel, picture: PreparedP
         if (!stroke) continue;
         yield;
         const next = { ...painted, paint: [...(painted.paint ?? []), stroke] };
-        const after = paintedBodyMesh(next)?.skipped ?? 0;
-        if (after > skipped) continue;
+        const added = appendPaintStrokeOnMesh(runtime, painted, current, stroke);
+        if (added.skipped > skipped) continue;
         painted = next;
-        skipped = after;
+        current = added;
+        skipped = added.skipped;
         if (painted.paint!.length > PAINT_MAX_STROKES) return painted;
       }
     }
   } finally {
     if (cover) releaseOwned(picture, cover);
   }
+  if (painted !== shape && current) rememberPaintedBodyMesh(painted, current);
   return painted === shape ? null : painted;
 }
 

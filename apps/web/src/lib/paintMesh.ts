@@ -1704,7 +1704,62 @@ function faceStrokeRegion(stroke: PaintStroke, baseOf: ArrayLike<number>, map?: 
 const MAX_PAINTED_MESHES = 600;
 /** The faces the kept painted meshes may hold together: 600 of a body up to 3,300 faces, fewer of a larger one. */
 const MAX_PAINTED_MESH_FACES = 2_000_000;
-const paintedMeshCache: Array<{ shape: WorkplaneShape; revision: number; fontState: string; painted: PaintedMesh }> = [];
+type PaintedCacheEntry = { shape: WorkplaneShape; revision: number; fontState: string; painted: PaintedMesh };
+const paintedMeshCache = new Set<PaintedCacheEntry>();
+const paintedByStrokes = new WeakMap<readonly PaintStroke[], PaintedCacheEntry>();
+let paintedMeshFaces = 0;
+
+function storePaintedCacheEntry(shape: WorkplaneShape, revision: number, fontState: string, painted: PaintedMesh) {
+  const entry: PaintedCacheEntry = { shape: { ...shape }, revision, fontState, painted };
+  paintedMeshCache.add(entry);
+  if (shape.paint) paintedByStrokes.set(shape.paint, entry);
+  paintedMeshFaces += painted.faces.length;
+  while (paintedMeshCache.size > MAX_PAINTED_MESHES || (paintedMeshCache.size > 2 && paintedMeshFaces > MAX_PAINTED_MESH_FACES)) {
+    const oldest = paintedMeshCache.values().next().value;
+    if (!oldest) break;
+    paintedMeshCache.delete(oldest);
+    paintedMeshFaces -= oldest.painted.faces.length;
+  }
+}
+
+/**
+ * Adds one stroke onto an already-painted mesh (or builds from the base mesh when `current` is null) without
+ * polluting paintedMeshCache with intermediate states; used by picturePaintSteps so a multi-colour run caches only
+ * each finished body instead of evicting earlier bodies with intermediate strokes.
+ */
+export function appendPaintStrokeOnMesh(runtime: ManifoldToplevel | null, shape: WorkplaneShape, current: PaintedMesh | null, stroke: PaintStroke): PaintedMesh {
+  const nextStrokes = [...(shape.paint ?? []), stroke];
+  const activeRuntime = runtime && !manifoldGaveUpOn(nextStrokes) ? runtime : null;
+  let result: PaintedMesh;
+  if (current) {
+    const added = paintMeshWithStrokes(activeRuntime, { name: shape.name, vertices: current.vertices, faces: current.faces }, [stroke], size3(shape), current.colors);
+    const cutOk = (current.cutOk ?? current.cut) && (added.cutOk ?? added.cut);
+    result = {
+      ...added,
+      skipped: current.skipped + added.skipped,
+      cuts: (current.cuts ?? 0) + (added.cuts ?? 0),
+      cutOk,
+      cut: cutOk && nextStrokes.some(paintStrokeCuts),
+    };
+  } else {
+    let base: MeshData;
+    try {
+      base = paintBaseMesh(shape);
+    } catch (error) {
+      noteManifoldFault(error, nextStrokes);
+      throw error;
+    }
+    result = paintMeshWithStrokes(activeRuntime, base, [stroke], size3(shape));
+  }
+  if (activeRuntime && loadedManifoldRuntime() !== activeRuntime) manifoldBrokeOn(nextStrokes);
+  return result;
+}
+
+/** Stores a finished painted mesh in the cache (companion to appendPaintStrokeOnMesh). */
+export function rememberPaintedBodyMesh(shape: WorkplaneShape, painted: PaintedMesh) {
+  if (!shape.paint?.length || !canPaintShape(shape)) return;
+  storePaintedCacheEntry(shape, manifoldRevision(), paintFontState(shape), painted);
+}
 
 /**
  * What a painted text or a bin with letters was built from besides its fields: whether the fonts were there and which of
@@ -1736,11 +1791,19 @@ export function paintedBodyMesh(shape: WorkplaneShape): PaintedMesh | null {
   const runtime = loaded && !manifoldGaveUpOn(shape.paint) ? loaded : null;
   const revision = manifoldRevision();
   const fontState = paintFontState(shape);
-  const index = paintedMeshCache.findIndex((entry) => entry.revision === revision && entry.fontState === fontState && entry.shape.paint === shape.paint && sameShapeApartFromPlacement(entry.shape, shape));
-  if (index >= 0) {
-    const [entry] = paintedMeshCache.splice(index, 1);
-    paintedMeshCache.push(entry);
-    return entry.painted;
+  const fast = paintedByStrokes.get(shape.paint);
+  if (fast && paintedMeshCache.has(fast) && fast.revision === revision && fast.fontState === fontState && fast.shape.paint === shape.paint && sameShapeApartFromPlacement(fast.shape, shape)) {
+    paintedMeshCache.delete(fast);
+    paintedMeshCache.add(fast);
+    return fast.painted;
+  }
+  for (const entry of paintedMeshCache) {
+    if (entry.revision === revision && entry.fontState === fontState && entry.shape.paint === shape.paint && sameShapeApartFromPlacement(entry.shape, shape)) {
+      paintedMeshCache.delete(entry);
+      paintedMeshCache.add(entry);
+      paintedByStrokes.set(shape.paint, entry);
+      return entry.painted;
+    }
   }
   // A stroke added to strokes laid already (the paint tool adds one at a time): only the new ones are laid, onto the mesh
   // as those left it, instead of every stroke again - on a large body each takes a cut of the whole mesh.
@@ -1786,12 +1849,7 @@ export function paintedBodyMesh(shape: WorkplaneShape): PaintedMesh | null {
   }
   // Kept under the lost kernel's revision: with the fresh one the strokes are laid again.
   if (runtime && loadedManifoldRuntime() !== runtime) manifoldBrokeOn(strokes);
-  paintedMeshCache.push({ shape: { ...shape }, revision, fontState, painted });
-  while (paintedMeshCache.length > MAX_PAINTED_MESHES) paintedMeshCache.shift();
-  // On a large body every stroke keeps a whole mesh: the oldest go once the faces kept pass the budget, the last two
-  // (this stroke and the one before, for an undo) always stay (Antigravity round 40, point 9).
-  let kept = paintedMeshCache.reduce((sum, entry) => sum + entry.painted.faces.length, 0);
-  while (paintedMeshCache.length > 2 && kept > MAX_PAINTED_MESH_FACES) kept -= paintedMeshCache.shift()!.painted.faces.length;
+  storePaintedCacheEntry(shape, revision, fontState, painted);
   return painted;
 }
 
@@ -1808,11 +1866,13 @@ export function paintColoursWholeFaces(shape: WorkplaneShape) {
   }
 }
 
-/** Forget the painted meshes kept: in tests, and when the editor closes (Antigravity round 40, point 9). */
+/** Forget the painted meshes kept: in tests, on design switch, and when the editor closes (Antigravity round 40, point 9). */
 export function clearPaintedMeshCache() {
-  paintedMeshCache.length = 0;
+  paintedMeshCache.clear();
+  paintedMeshFaces = 0;
   for (const entry of sightBodies) entry.geometry.dispose();
-  sightBodies.length = 0;
+  sightBodies.clear();
+  sightBodyFaces = 0;
 }
 
 /** The export meshes paintedWorldMesh made, with the colours of their faces, while they are in use. */
@@ -2025,7 +2085,11 @@ function colorsOfFacesBelow<T>(mesh: MeshData, painted: MeshData, colors: readon
 
 type SightBody = { shape: WorkplaneShape; revision: number; fontState: string; mesh: MeshData; bvh: MeshBVH; box: THREE.Box3; geometry: THREE.BufferGeometry };
 /** The bodies looked past last, each with a tree over its own mesh: the next lasso over the same bodies builds none. */
-const sightBodies: SightBody[] = [];
+const sightBodies = new Set<SightBody>();
+const sightBodyByShape = new WeakMap<WorkplaneShape, SightBody>();
+let sightBodyFaces = 0;
+/** At most this many distinct sight bodies kept, matching MAX_PAINTED_MESHES so thousands of small boxes stay bounded. */
+const MAX_SIGHT_BODIES = MAX_PAINTED_MESHES;
 /** The faces the bodies kept may hold together. */
 const MAX_SIGHT_FACES = 2_000_000;
 
@@ -2033,26 +2097,48 @@ function sightBody(given: WorkplaneShape): SightBody | null {
   const shape = given.paint ? { ...given, paint: undefined } : given;
   const revision = manifoldRevision();
   const fontState = paintFontState(shape);
-  const index = sightBodies.findIndex((entry) => entry.revision === revision && entry.fontState === fontState && sameShapeApartFromPlacement(entry.shape, shape));
-  if (index >= 0) return sightBodies[index];
+  const fast = sightBodyByShape.get(given);
+  if (fast && sightBodies.has(fast) && fast.revision === revision && fast.fontState === fontState && sameShapeApartFromPlacement(fast.shape, shape)) {
+    sightBodies.delete(fast);
+    sightBodies.add(fast);
+    return fast;
+  }
+  for (const entry of sightBodies) {
+    if (entry.revision === revision && entry.fontState === fontState && sameShapeApartFromPlacement(entry.shape, shape)) {
+      sightBodies.delete(entry);
+      sightBodies.add(entry);
+      sightBodyByShape.set(given, entry);
+      return entry;
+    }
+  }
   const mesh = paintBaseMesh(shape);
   if (!mesh.faces.length) return null;
+  const positions = new Float32Array(mesh.vertices.length * 3);
+  for (let index = 0; index < mesh.vertices.length; index += 1) {
+    const [x, y, z] = mesh.vertices[index];
+    positions[index * 3] = x;
+    positions[index * 3 + 1] = y;
+    positions[index * 3 + 2] = z;
+  }
   const geometry = new THREE.BufferGeometry();
   let made: SightBody;
   try {
-    geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(mesh.vertices.flat()), 3));
-    geometry.setIndex(mesh.faces.flat());
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geometry.setIndex(new THREE.BufferAttribute(flatFaceIndices(mesh.faces), 1));
     geometry.computeBoundingBox();
     made = { shape, revision, fontState, mesh, bvh: new MeshBVH(geometry), box: geometry.boundingBox!, geometry };
   } catch (error) {
     geometry.dispose();
     throw error;
   }
-  sightBodies.push(made);
-  let held = sightBodies.reduce((sum, entry) => sum + entry.mesh.faces.length, 0);
-  while (sightBodies.length > 1 && held > MAX_SIGHT_FACES) {
-    const dropped = sightBodies.shift()!;
-    held -= dropped.mesh.faces.length;
+  sightBodies.add(made);
+  sightBodyByShape.set(given, made);
+  sightBodyFaces += made.mesh.faces.length;
+  while (sightBodies.size > MAX_SIGHT_BODIES || (sightBodies.size > 1 && sightBodyFaces > MAX_SIGHT_FACES)) {
+    const dropped = sightBodies.values().next().value;
+    if (!dropped) break;
+    sightBodies.delete(dropped);
+    sightBodyFaces -= dropped.mesh.faces.length;
     dropped.geometry.dispose();
   }
   return made;
