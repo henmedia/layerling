@@ -76,7 +76,7 @@ Mehr dazu: [Zurückschauen: die Verlaufsansicht](chapter:select-and-arrange#zuru
 
 ### Können STL und 3MF direkt in meinen Projektordner? Und wie bekomme ich wieder einen Download?
 
-In Chrome und Edge fragt der erste Export eines Entwurfs, wohin er speichern soll, und spätere Exporte schreiben ohne Nachfrage in dieselbe Datei. Beim Entwurf selbst (LYL) ist es genauso, und [[Ctrl]]+[[S]] speichert wieder in seine Datei. Firefox und Safari laden immer herunter; in den Einstellungen des Browsers kannst du aber festlegen, dass er bei jeder Datei nach dem Speicherort fragt. Willst du jedes Mal einen Download, schalte in den Einstellungen für STL und 3MF {{ui:workspace.stlAsDownload}} und für den Entwurf {{ui:workspace.lylAsDownload}} ein.
+In Chrome und Edge fragt der erste Export eines Entwurfs, wohin er speichern soll, und spätere Exporte schreiben ohne Nachfrage in dieselbe Datei. Beim Entwurf selbst (LYL) ist es genauso, und [[Strg]]+[[S]] speichert wieder in seine Datei. Firefox und Safari laden immer herunter; in den Einstellungen des Browsers kannst du aber festlegen, dass er bei jeder Datei nach dem Speicherort fragt. Willst du jedes Mal einen Download, schalte in den Einstellungen für STL und 3MF {{ui:workspace.stlAsDownload}} und für den Entwurf {{ui:workspace.lylAsDownload}} ein.
 
 Mehr dazu: [Exportieren](chapter:files-and-saving#exportieren) und [Sichern und Weitergeben](chapter:files-and-saving#sichern-und-weitergeben)
 
