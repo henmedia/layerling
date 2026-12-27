@@ -825,7 +825,7 @@ const MCP_EDGE_PRESETS = new Set(["all", "top", "bottom", "vertical"]);
 
 /** Validates `edgeIds` before preparing the CAD kernel so wrong types, unknown presets, or non-integer ids fail cleanly. */
 function mcpValidateEdgeIds(value: unknown, allowOmitted = false) {
-  if (allowOmitted && (value === undefined || value === null)) return;
+  if (allowOmitted && (value === undefined || value === null || (Array.isArray(value) && value.length === 0))) return;
   if (typeof value === "string") {
     if (!MCP_EDGE_PRESETS.has(value)) throw new Error('edgeIds must be a list of integer edge ids, or "all", "top", "bottom" or "vertical"');
     return;
@@ -836,7 +836,7 @@ function mcpValidateEdgeIds(value: unknown, allowOmitted = false) {
 }
 
 /** The edges an MCP call names, among those sharp enough: by number, or as the edge panel's quick buttons pick them. */
-function mcpPickedEdgeIds(params: Record<string, unknown>, edges: CadModifierEdge[], sharpAngle: number) {
+export function mcpPickedEdgeIds(params: Record<string, unknown>, edges: CadModifierEdge[], sharpAngle: number) {
   mcpValidateEdgeIds(params.edgeIds, params.allEdges === true);
   const requestedIds = mcpNumberArray(params.edgeIds);
   const selectableIds = edges.filter((edge) => selectableCadModifierEdge(edge, sharpAngle)).map((edge) => edge.id);
