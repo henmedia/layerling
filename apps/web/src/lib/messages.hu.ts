@@ -3609,7 +3609,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "contextMenu.centreView": "Nézet közepe ide",
   "contextMenu.selectOtherLabel": "Testek a mutató alatt",
   "status.selectMultipleStart": "Több kijelölése: érintsd meg a testeket a hozzáadáshoz vagy elvételhez. Érints meg egy üres helyet, vagy nyomd meg az Esc-et a befejezéshez.",
-  "status.propertiesPinnedKept": "A kijelölés megmarad, mert a tulajdonságok rögzítve vannak. Válaszd le őket vagy nyomd meg az Esc billentyűt a törléshez.",
+  "status.propertiesPinnedKept": "A kijelölés megmarad, mert a tulajdonságok rögzítve vannak. Az Esc billentyűvel törölheted, vagy válaszd le őket, és kattints vagy koppints ismét üres helyre.",
   "status.selectMultipleEnd": "A többes kijelölés véget ért",
   "contextMenu.showHidden": "Minden elrejtett megjelenítése",
   "contextMenu.hideOthers": "A többi elrejtése",

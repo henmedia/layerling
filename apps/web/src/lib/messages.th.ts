@@ -3603,7 +3603,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "contextMenu.centreView": "จัดมุมมองไว้กึ่งกลางตรงนี้",
   "contextMenu.selectOtherLabel": "ชิ้นงานใต้ตัวชี้",
   "status.selectMultipleStart": "เลือกหลายชิ้น: แตะชิ้นงานเพื่อเพิ่มหรือเอาออก แตะที่ว่างหรือกด Esc เพื่อเสร็จสิ้น",
-  "status.propertiesPinnedKept": "คงการเลือกไว้เนื่องจากปักหมุดคุณสมบัติอยู่ เลิกปักหมุดหรือกด Esc เพื่อล้างการเลือก",
+  "status.propertiesPinnedKept": "คงการเลือกไว้เนื่องจากปักหมุดคุณสมบัติอยู่ กด Esc เพื่อล้าง หรือเลิกปักหมุดแล้วคลิกหรือแตะที่ว่างอีกครั้ง",
   "status.selectMultipleEnd": "เลือกหลายชิ้นเสร็จแล้ว",
   "contextMenu.showHidden": "แสดงที่ซ่อนทั้งหมด",
   "contextMenu.hideOthers": "ซ่อนชิ้นอื่น",

@@ -3685,7 +3685,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "contextMenu.centreView": "Centra la vista qui",
   "contextMenu.selectOtherLabel": "Corpi sotto il puntatore",
   "status.selectMultipleStart": "Seleziona più elementi: tocca i corpi per aggiungerli o toglierli. Tocca uno spazio vuoto o premi Esc per terminare.",
-  "status.propertiesPinnedKept": "La selezione resta attiva perché le proprietà sono fissate. Sbloccale o premi Esc per deselezionare.",
+  "status.propertiesPinnedKept": "La selezione resta attiva perché le proprietà sono fissate. Premi Esc per deselezionare, oppure sbloccale e fai clic o tocca di nuovo sullo spazio vuoto.",
   "status.selectMultipleEnd": "Selezione multipla terminata",
   "contextMenu.showHidden": "Mostra tutti gli elementi nascosti",
   "contextMenu.hideOthers": "Nascondi gli altri",

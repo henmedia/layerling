@@ -3603,7 +3603,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "contextMenu.centreView": "여기에 보기 중심 맞추기",
   "contextMenu.selectOtherLabel": "포인터 아래의 바디",
   "status.selectMultipleStart": "다중 선택: 바디를 탭하여 추가하거나 제거하세요. 빈 공간을 탭하거나 Esc 키를 누르면 완료됩니다.",
-  "status.propertiesPinnedKept": "속성 창이 고정되어 있어 선택이 유지됩니다. 선택을 해제하려면 고정을 풀거나 Esc 키를 누르세요.",
+  "status.propertiesPinnedKept": "속성 창이 고정되어 있어 선택이 유지됩니다. 선택을 해제하려면 Esc 키를 누르거나 고정을 푼 뒤 빈 공간을 다시 클릭하거나 탭하세요.",
   "status.selectMultipleEnd": "다중 선택을 완료했습니다",
   "contextMenu.showHidden": "숨긴 항목 모두 표시",
   "contextMenu.hideOthers": "나머지 숨기기",

@@ -3761,7 +3761,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "contextMenu.centreView": "מירכוז התצוגה כאן",
   "contextMenu.selectOtherLabel": "גופים מתחת לסמן",
   "status.selectMultipleStart": "בחירה מרובה: הקשה על גופים מוסיפה או מסירה אותם. הקשה בשטח ריק או Esc לסיום.",
-  "status.propertiesPinnedKept": "הבחירה נשמרת כי המאפיינים מוצמדים. בטלו את ההצמדה או לחצו על Esc לניקוי הבחירה.",
+  "status.propertiesPinnedKept": "הבחירה נשמרת כי המאפיינים מוצמדים. לחצו על Esc כדי לנקות אותה, או בטלו את ההצמדה ולחצו או הקישו שוב בשטח ריק.",
   "status.selectMultipleEnd": "הבחירה המרובה הסתיימה",
   "contextMenu.showHidden": "הצגת כל המוסתרים",
   "contextMenu.hideOthers": "הסתרת האחרים",

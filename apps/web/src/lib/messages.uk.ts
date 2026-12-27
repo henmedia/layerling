@@ -4027,7 +4027,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "contextMenu.centreView": "Центрувати вигляд тут",
   "contextMenu.selectOtherLabel": "Тіла під вказівником",
   "status.selectMultipleStart": "Вибір кількох: торкайтеся тіл, щоб додати їх або прибрати. Щоб завершити, торкніться порожнього місця або натисніть Esc.",
-  "status.propertiesPinnedKept": "Вибір зберігається, бо властивості закріплено. Відкріпіть їх або натисніть Esc, щоб зняти вибір.",
+  "status.propertiesPinnedKept": "Вибір зберігається, бо властивості закріплено. Натисніть Esc, щоб зняти його, або відкріпіть їх і знову клацніть чи торкніться порожнього місця.",
   "status.selectMultipleEnd": "Вибір кількох завершено",
   "contextMenu.showHidden": "Показати все сховане",
   "contextMenu.hideOthers": "Сховати інші",

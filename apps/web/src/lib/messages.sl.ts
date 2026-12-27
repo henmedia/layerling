@@ -2910,7 +2910,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "contextMenu.centreView": "Osredini pogled sem",
   "contextMenu.selectOtherLabel": "Telesa pod kazalcem",
   "status.selectMultipleStart": "Izbira več teles: dotakni se teles, da jih dodaš ali odstraniš. Dotakni se praznega prostora ali pritisni Esc za konec.",
-  "status.propertiesPinnedKept": "Izbor ostane, ker so lastnosti pripete. Odpni jih ali pritisni Esc, da izbor sprostiš.",
+  "status.propertiesPinnedKept": "Izbor ostane, ker so lastnosti pripete. Pritisni Esc, da ga sprostiš, ali jih odpni in znova klikni oziroma se dotakni praznega prostora.",
   "status.selectMultipleEnd": "Izbira več teles končana",
   "contextMenu.showHidden": "Pokaži vse skrito",
   "contextMenu.hideOthers": "Skrij ostale",

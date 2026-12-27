@@ -3887,7 +3887,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "contextMenu.centreView": "Vystředit pohled sem",
   "contextMenu.selectOtherLabel": "Tělesa pod ukazatelem",
   "status.selectMultipleStart": "Výběr více těles: dotykem těleso přidáte nebo odeberete. Dotekem na prázdné místo nebo klávesou Esc výběr ukončíte.",
-  "status.propertiesPinnedKept": "Výběr zůstává, protože jsou vlastnosti připnuté. Zrušíte ho uvolněním nebo klávesou Esc.",
+  "status.propertiesPinnedKept": "Výběr zůstává, protože jsou vlastnosti připnuté. Zrušíte ho klávesou Esc, nebo připínáček uvolněte a znovu klikněte či klepněte do prázdného prostoru.",
   "status.selectMultipleEnd": "Výběr více těles skončil",
   "contextMenu.showHidden": "Zobrazit všechny skryté objekty",
   "contextMenu.hideOthers": "Skrýt ostatní",

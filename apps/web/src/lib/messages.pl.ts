@@ -3868,7 +3868,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "contextMenu.centreView": "Wyśrodkuj widok tutaj",
   "contextMenu.selectOtherLabel": "Bryły pod wskaźnikiem",
   "status.selectMultipleStart": "Zaznaczanie kilku: dotknij brył, aby je dodać lub usunąć. Dotknij pustego miejsca lub naciśnij Esc, aby zakończyć.",
-  "status.propertiesPinnedKept": "Zaznaczenie pozostaje, ponieważ właściwości są przypięte. Odepnij je lub naciśnij Esc, aby je wyczyścić.",
+  "status.propertiesPinnedKept": "Zaznaczenie pozostaje, ponieważ właściwości są przypięte. Naciśnij Esc, aby je wyczyścić, lub odepnij je i ponownie kliknij albo stuknij pustą przestrzeń.",
   "status.selectMultipleEnd": "Zaznaczanie kilku zakończone",
   "contextMenu.showHidden": "Pokaż wszystkie ukryte",
   "contextMenu.hideOthers": "Ukryj pozostałe",

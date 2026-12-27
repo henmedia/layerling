@@ -3606,7 +3606,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "contextMenu.centreView": "Centrer la vue ici",
   "contextMenu.selectOtherLabel": "Corps sous le pointeur",
   "status.selectMultipleStart": "Sélectionner plusieurs : touchez des corps pour les ajouter ou les retirer. Touchez un espace vide ou appuyez sur Échap pour terminer.",
-  "status.propertiesPinnedKept": "La sélection reste active car les propriétés sont épinglées. Détachez-les ou appuyez sur Échap pour tout désélectionner.",
+  "status.propertiesPinnedKept": "La sélection reste active car les propriétés sont épinglées. Appuyez sur Échap pour tout désélectionner, ou détachez-les puis cliquez ou touchez à nouveau dans le vide.",
   "status.selectMultipleEnd": "Sélection multiple terminée",
   "contextMenu.showHidden": "Afficher tout ce qui est masqué",
   "contextMenu.hideOthers": "Masquer les autres",

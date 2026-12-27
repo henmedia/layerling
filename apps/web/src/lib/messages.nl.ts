@@ -3620,7 +3620,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "contextMenu.centreView": "Weergave hier centreren",
   "contextMenu.selectOtherLabel": "Lichamen onder de aanwijzer",
   "status.selectMultipleStart": "Meerdere selecteren: tik op lichamen om ze toe te voegen of weg te halen. Tik op een lege plek of druk op Esc om te stoppen.",
-  "status.propertiesPinnedKept": "De selectie blijft staan omdat de eigenschappen zijn vastgezet. Maak ze los of druk op Esc om de selectie op te heffen.",
+  "status.propertiesPinnedKept": "De selectie blijft staan omdat de eigenschappen zijn vastgezet. Druk op Esc om haar op te heffen, of maak ze los en klik of tik nog eens in lege ruimte.",
   "status.selectMultipleEnd": "Meerdere selecteren beëindigd",
   "contextMenu.showHidden": "Alle verborgen vormen tonen",
   "contextMenu.hideOthers": "Andere verbergen",

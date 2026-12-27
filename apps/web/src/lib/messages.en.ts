@@ -3620,7 +3620,7 @@ export const MESSAGES_EN = {
   "contextMenu.centreView": "Centre the view here",
   "contextMenu.selectOtherLabel": "Bodies under the pointer",
   "status.selectMultipleStart": "Select multiple: tap bodies to add or remove them. Tap empty space or press Esc to finish.",
-  "status.propertiesPinnedKept": "Selection kept because the properties are pinned. Unpin them or press Esc to clear.",
+  "status.propertiesPinnedKept": "Selection kept: the properties are pinned. Press Esc to clear it, or unpin and click or tap empty space again.",
   "status.selectMultipleEnd": "Select multiple finished",
   "contextMenu.showHidden": "Show all hidden",
   "contextMenu.hideOthers": "Hide others",

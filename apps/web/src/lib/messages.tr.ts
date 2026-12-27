@@ -3603,7 +3603,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "contextMenu.centreView": "Görünümü buraya ortala",
   "contextMenu.selectOtherLabel": "İşaretçinin altındaki cisimler",
   "status.selectMultipleStart": "Çoklu seç: eklemek veya çıkarmak için gövdelere dokunun. Bitirmek için boş alana dokunun veya Esc'ye basın.",
-  "status.propertiesPinnedKept": "Özellikler sabitlendiği için seçim korunuyor. Temizlemek için sabitlemeyi kaldırın veya Esc tuşuna basın.",
+  "status.propertiesPinnedKept": "Özellikler sabitlendiği için seçim korunuyor. Temizlemek için Esc tuşuna basın ya da sabitlemeyi kaldırıp boş alana tekrar tıklayın veya dokunun.",
   "status.selectMultipleEnd": "Çoklu seçim bitti",
   "contextMenu.showHidden": "Tüm gizlileri göster",
   "contextMenu.hideOthers": "Diğerlerini gizle",

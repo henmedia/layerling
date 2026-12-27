@@ -3609,7 +3609,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "contextMenu.centreView": "Centralizar a vista aqui",
   "contextMenu.selectOtherLabel": "Formas sob o ponteiro",
   "status.selectMultipleStart": "Selecionar vários: toque nos sólidos para adicioná-los ou removê-los. Toque num espaço vazio ou pressione Esc para terminar.",
-  "status.propertiesPinnedKept": "A seleção continua ativa porque as propriedades estão fixadas. Desafixe ou pressione Esc para limpar.",
+  "status.propertiesPinnedKept": "A seleção continua ativa porque as propriedades estão fixadas. Pressione Esc para limpar, ou desafixe e clique ou toque novamente no espaço vazio.",
   "status.selectMultipleEnd": "Selecionar vários concluído",
   "contextMenu.showHidden": "Mostrar todos os ocultos",
   "contextMenu.hideOthers": "Ocultar outros",

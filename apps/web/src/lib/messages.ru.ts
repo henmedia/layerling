@@ -4039,7 +4039,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "contextMenu.centreView": "Центрировать вид здесь",
   "contextMenu.selectOtherLabel": "Тела под указателем",
   "status.selectMultipleStart": "Выбор нескольких: касайтесь тел, чтобы добавить или убрать их. Коснитесь пустого места или нажмите Esc, чтобы закончить.",
-  "status.propertiesPinnedKept": "Выделение сохраняется, потому что свойства закреплены. Открепите их или нажмите Esc, чтобы снять выделение.",
+  "status.propertiesPinnedKept": "Выделение сохраняется, потому что свойства закреплены. Нажмите Esc, чтобы снять его, или открепите их и снова щёлкните или коснитесь пустого места.",
   "status.selectMultipleEnd": "Выбор нескольких завершён",
   "contextMenu.showHidden": "Показать всё скрытое",
   "contextMenu.hideOthers": "Скрыть остальные",

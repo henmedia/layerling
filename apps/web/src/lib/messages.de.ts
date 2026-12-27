@@ -3619,7 +3619,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "contextMenu.centreView": "Ansicht hierher zentrieren",
   "contextMenu.selectOtherLabel": "Körper unter dem Zeiger",
   "status.selectMultipleStart": "Mehrere auswählen: Tippe auf Körper, um sie hinzuzunehmen oder wegzunehmen. Tippe auf die leere Fläche oder drücke Esc zum Beenden.",
-  "status.propertiesPinnedKept": "Die Auswahl bleibt, weil die Eigenschaften angeheftet sind. Zum Aufheben wieder lösen oder Esc drücken.",
+  "status.propertiesPinnedKept": "Die Auswahl bleibt, weil die Eigenschaften angeheftet sind. Esc hebt sie auf, oder du löst den Pin und klickst oder tippst noch einmal daneben.",
   "status.selectMultipleEnd": "Mehrfachauswahl beendet",
   "contextMenu.showHidden": "Alle einblenden",
   "contextMenu.hideOthers": "Andere ausblenden",

@@ -3571,7 +3571,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "contextMenu.centreView": "將視圖置中於此處",
   "contextMenu.selectOtherLabel": "指標下的實體",
   "status.selectMultipleStart": "多選：點按實體即可加入或移除。點按空白處或按 Esc 完成。",
-  "status.propertiesPinnedKept": "由於屬性已釘選，已保留選取。取消釘選或按 Esc 即可清除選取。",
+  "status.propertiesPinnedKept": "由於屬性已釘選，已保留選取。按 Esc 即可清除選取，或取消釘選後再次點擊或輕觸空白處。",
   "status.selectMultipleEnd": "多選完成",
   "contextMenu.showHidden": "顯示所有隱藏項目",
   "contextMenu.hideOthers": "隱藏其他",

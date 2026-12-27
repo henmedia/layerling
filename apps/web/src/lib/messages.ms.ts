@@ -3603,7 +3603,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "contextMenu.centreView": "Pusatkan paparan di sini",
   "contextMenu.selectOtherLabel": "Objek di bawah penunjuk",
   "status.selectMultipleStart": "Pilih berbilang: ketik objek untuk menambah atau membuangnya. Ketik ruang kosong atau tekan Esc untuk selesai.",
-  "status.propertiesPinnedKept": "Pilihan dikekalkan kerana sifat dipinkan. Nyahpin atau tekan Esc untuk membatalkan pilihan.",
+  "status.propertiesPinnedKept": "Pilihan dikekalkan kerana sifat dipinkan. Tekan Esc untuk membatalkannya, atau nyahpin dan klik atau ketik ruang kosong sekali lagi.",
   "status.selectMultipleEnd": "Pemilihan berbilang selesai",
   "contextMenu.showHidden": "Paparkan semua yang tersembunyi",
   "contextMenu.hideOthers": "Sembunyikan yang lain",

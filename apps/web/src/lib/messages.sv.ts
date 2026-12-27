@@ -3692,7 +3692,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "contextMenu.centreView": "Centrera vyn här",
   "contextMenu.selectOtherLabel": "Kroppar under pekaren",
   "status.selectMultipleStart": "Markera flera: tryck på kroppar för att lägga till eller ta bort dem. Tryck på tomt utrymme eller tryck på Esc för att avsluta.",
-  "status.propertiesPinnedKept": "Markeringen behålls eftersom egenskaperna är nålade. Lossa nålen eller tryck Esc för att släppa den.",
+  "status.propertiesPinnedKept": "Markeringen behålls eftersom egenskaperna är nålade. Tryck Esc för att släppa den, eller lossa nålen och klicka eller tryck i tom yta igen.",
   "status.selectMultipleEnd": "Markera flera avslutat",
   "contextMenu.showHidden": "Visa alla dolda",
   "contextMenu.hideOthers": "Dölj övriga",

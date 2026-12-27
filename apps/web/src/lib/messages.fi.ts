@@ -3603,7 +3603,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "contextMenu.centreView": "Keskitä näkymä tähän",
   "contextMenu.selectOtherLabel": "Kappaleet osoittimen alla",
   "status.selectMultipleStart": "Monivalinta: napauta kappaleita lisätäksesi tai poistaaksesi ne. Napauta tyhjää tilaa tai paina Esc lopettaaksesi.",
-  "status.propertiesPinnedKept": "Valinta säilyy, koska ominaisuudet on kiinnitetty. Poista valinta irrottamalla kiinnitys tai painamalla Esc.",
+  "status.propertiesPinnedKept": "Valinta säilyy, koska ominaisuudet on kiinnitetty. Poista se painamalla Esc tai irrota kiinnitys ja napsauta tai napauta tyhjää tilaa uudelleen.",
   "status.selectMultipleEnd": "Monivalinta valmis",
   "contextMenu.showHidden": "Näytä kaikki piilotetut",
   "contextMenu.hideOthers": "Piilota muut",

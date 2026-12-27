@@ -4131,7 +4131,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "contextMenu.centreView": "توسيط العرض هنا",
   "contextMenu.selectOtherLabel": "الأجسام تحت المؤشر",
   "status.selectMultipleStart": "تحديد عدة أجسام: المس الأجسام لإضافتها أو إزالتها. المس مساحة فارغة أو اضغط Esc للإنهاء.",
-  "status.propertiesPinnedKept": "يبقى التحديد لأن الخصائص مثبّتة. فكّ التثبيت أو اضغط Esc لإلغاء التحديد.",
+  "status.propertiesPinnedKept": "يبقى التحديد لأن الخصائص مثبّتة. اضغط Esc لإلغائه، أو فكّ التثبيت ثم انقر أو المس مساحة فارغة مرة أخرى.",
   "status.selectMultipleEnd": "انتهى تحديد عدة أجسام",
   "contextMenu.showHidden": "إظهار كل المخفي",
   "contextMenu.hideOthers": "إخفاء البقية",

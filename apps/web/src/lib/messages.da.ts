@@ -4341,7 +4341,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "contextMenu.centreView": "Centrér visningen her",
   "contextMenu.selectOtherLabel": "Former under markøren",
   "status.selectMultipleStart": "Vælg flere: tryk på legemer for at tilføje eller fjerne dem. Tryk på tomt område eller tryk Esc for at afslutte.",
-  "status.propertiesPinnedKept": "Markeringen bevares, fordi egenskaberne er fastgjort. Løsn dem eller tryk på Esc for at rydde den.",
+  "status.propertiesPinnedKept": "Markeringen bevares, fordi egenskaberne er fastgjort. Tryk på Esc for at rydde den, eller løsn nålen og klik eller tryk i tomt rum igen.",
   "status.selectMultipleEnd": "Vælg flere er afsluttet",
   "contextMenu.showHidden": "Vis alle skjulte",
   "contextMenu.hideOthers": "Skjul andre",

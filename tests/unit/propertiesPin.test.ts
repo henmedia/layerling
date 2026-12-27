@@ -92,4 +92,37 @@ describe("properties pin wiring", () => {
     const matches = inspector.match(/data-testid="inspector-pin-button"/g) ?? [];
     expect(matches.length).toBe(2);
   });
+
+  it("keeps selectionToolOpen in sync with the other-tool-open checks in LayerlingEditor", () => {
+    const editor = readFileSync(path.resolve("apps/web/src/components/LayerlingEditor.tsx"), "utf8");
+
+    // Collect every tool state variable referenced in the existing `const otherToolOpen = Boolean(...)` checks
+    // (including `otherForArray` / `otherForScale`). Taking their union captures every tool (since each tool's
+    // own check omits itself, while the other checks include it).
+    const otherChecks = [...editor.matchAll(/const (?:otherToolOpen|otherForArray|otherForScale) = Boolean\(([\s\S]*?)\);/g)];
+    expect(otherChecks.length).toBeGreaterThanOrEqual(5);
+
+    const otherTools = new Set<string>();
+    for (const match of otherChecks) {
+      for (const token of match[1].match(/\b[a-z][A-Za-z0-9]*\b/g) ?? []) {
+        otherTools.add(token);
+      }
+    }
+
+    // Extract the `selectionToolOpen={Boolean(...)}` expression passed to WorkplaneViewport.
+    const pinPropMatch = editor.match(/selectionToolOpen=\{Boolean\(([\s\S]*?)\)\}/);
+    expect(pinPropMatch).not.toBeNull();
+    const selectionTools = new Set<string>(pinPropMatch![1].match(/\b[a-z][A-Za-z0-9]*\b/g) ?? []);
+
+    // Named exceptions:
+    // - alignMode, mirrorMode: exited on empty-space click via onExitAlignOrMirror while keeping selection
+    // - splitSession, edgeModifier (incl. Moulding): hide the properties panel, so inspectorShown is false
+    const NAMED_EXCEPTIONS = new Set(["alignMode", "mirrorMode", "splitSession", "edgeModifier"]);
+    for (const exception of NAMED_EXCEPTIONS) {
+      expect(otherTools.has(exception)).toBe(true);
+    }
+
+    const missing = [...otherTools].filter((tool) => !NAMED_EXCEPTIONS.has(tool) && !selectionTools.has(tool)).sort();
+    expect(missing).toEqual([]);
+  });
 });

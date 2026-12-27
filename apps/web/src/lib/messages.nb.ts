@@ -3603,7 +3603,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "contextMenu.centreView": "Sentrer visningen her",
   "contextMenu.selectOtherLabel": "Legemer under pekeren",
   "status.selectMultipleStart": "Velg flere: trykk på legemer for å legge dem til eller fjerne dem. Trykk på et tomt område eller på Esc for å avslutte.",
-  "status.propertiesPinnedKept": "Utvalget beholdes fordi egenskapene er festet. Løsne dem eller trykk Esc for å fjerne utvalget.",
+  "status.propertiesPinnedKept": "Utvalget beholdes fordi egenskapene er festet. Trykk Esc for å fjerne det, eller løsne nålen og klikk eller trykk på tom plass igjen.",
   "status.selectMultipleEnd": "Flervalg avsluttet",
   "contextMenu.showHidden": "Vis alle skjulte",
   "contextMenu.hideOthers": "Skjul andre",

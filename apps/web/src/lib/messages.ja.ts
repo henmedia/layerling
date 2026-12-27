@@ -3611,7 +3611,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "contextMenu.centreView": "ここを中央に表示",
   "contextMenu.selectOtherLabel": "ポインターの下にある形",
   "status.selectMultipleStart": "まとめて選ぶ: ボディをタップして、選んだり、はずしたりします。何もないところをタップするか、Escで終わります。",
-  "status.propertiesPinnedKept": "プロパティがピン留めされているため選択を保ちます。解除するにはピンをはずすか Esc を押してください。",
+  "status.propertiesPinnedKept": "プロパティがピン留めされているため選択を保ちます。解除するには Esc を押すか、ピンをはずしてから空の場所をもう一度クリックまたはタップしてください。",
   "status.selectMultipleEnd": "まとめて選ぶのを終わりました",
   "contextMenu.showHidden": "非表示をすべて表示",
   "contextMenu.hideOthers": "ほかをかくす",

@@ -3767,7 +3767,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "contextMenu.centreView": "Centrează vizualizarea aici",
   "contextMenu.selectOtherLabel": "Corpuri de sub cursor",
   "status.selectMultipleStart": "Selectează mai multe: atinge corpurile pentru a le adăuga sau a le scoate. Atinge spațiul gol sau apasă Esc pentru a termina.",
-  "status.propertiesPinnedKept": "Selecția rămâne activă deoarece proprietățile sunt fixate. Desprinde-le sau apasă Esc pentru a o goli.",
+  "status.propertiesPinnedKept": "Selecția rămâne activă deoarece proprietățile sunt fixate. Apasă Esc pentru a o goli, sau desprinde-le și fă clic ori atinge din nou spațiul gol.",
   "status.selectMultipleEnd": "Selectarea multiplă s-a încheiat",
   "contextMenu.showHidden": "Arată tot ce e ascuns",
   "contextMenu.hideOthers": "Ascunde celelalte",
