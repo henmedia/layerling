@@ -1113,11 +1113,7 @@ function same_origin(): bool
     if ($given === null) {
         return false;
     }
-    $forwardedHostRaw = $_SERVER['HTTP_X_FORWARDED_HOST'] ?? null;
-    $forwardedHost = is_string($forwardedHostRaw) ? trim(explode(',', $forwardedHostRaw)[0]) : '';
-    if (is_string($forwardedHostRaw) && $forwardedHost === '' && strpos($forwardedHostRaw, ',') !== false) {
-        return false;
-    }
+    $forwardedHost = isset($_SERVER['HTTP_X_FORWARDED_HOST']) ? trim(explode(',', $_SERVER['HTTP_X_FORWARDED_HOST'])[0]) : '';
     $forwardedProto = isset($_SERVER['HTTP_X_FORWARDED_PROTO']) ? strtolower(trim(explode(',', $_SERVER['HTTP_X_FORWARDED_PROTO'])[0])) : '';
     $host = trim($forwardedHost !== '' ? $forwardedHost : ($_SERVER['HTTP_HOST'] ?? ''));
     if ($forwardedProto !== '') {
@@ -1132,15 +1128,14 @@ function same_origin(): bool
     }
     if ($host !== '') {
         $expected = normalize_origin($scheme . '://' . $host, false);
-        if ($expected === null) {
-            return false;
-        }
-        if ($given === $expected) {
-            return true;
-        }
-        // A proxy that closes HTTPS but does not say so: an https Origin on the very same host is this site.
-        if ($forwardedProto === '' && strpos($given, 'https://') === 0 && $given === normalize_origin('https://' . $host, false)) {
-            return true;
+        if ($expected !== null) {
+            if ($given === $expected) {
+                return true;
+            }
+            // A proxy that closes HTTPS but does not say so: an https Origin on the very same host is this site.
+            if ($forwardedProto === '' && strpos($given, 'https://') === 0 && $given === normalize_origin('https://' . $host, false)) {
+                return true;
+            }
         }
     }
     // LAYERLING_ALLOWED_ORIGINS: full origins or bare hosts, for a proxy that rewrites the host.

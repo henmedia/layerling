@@ -12,8 +12,9 @@ export function allowedOrigins(env: Environment = process.env) {
     .filter(Boolean);
 }
 
-function parseBareHttpOrigin(raw: string): URL | null {
-  const value = raw.trim();
+function parseBareHttpOrigin(raw: string, allowTrailingSlash = false): URL | null {
+  const trimmed = raw.trim();
+  const value = allowTrailingSlash && trimmed.endsWith("/") ? trimmed.slice(0, -1) : trimmed;
   if (!/^https?:\/\/[^/?#@\s\\]+$/i.test(value) || value.endsWith(":")) return null;
   try {
     const parsed = new URL(value);
@@ -51,19 +52,18 @@ export function originMatchesRequest(request: Request, env: Environment = proces
   }
   try {
     const requestUrl = new URL(request.url);
-    const forwardedHostHeader = request.headers.get("x-forwarded-host");
-    const forwardedHost = forwardedHostHeader !== null ? (forwardedHostHeader.split(",")[0]?.trim() ?? "") : "";
-    if (forwardedHostHeader !== null && !forwardedHost && forwardedHostHeader.includes(",")) return false;
+    const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
     const forwardedProtocol = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
     const host = (forwardedHost || request.headers.get("host") || requestUrl.host).trim().toLowerCase();
     const protocol = forwardedProtocol || requestUrl.protocol.replace(/:$/, "");
     if (protocol !== "http" && protocol !== "https") return false;
-    const given = parseBareHttpOrigin(origin);
+    const given = parseBareHttpOrigin(origin, true);
     if (!given) return false;
     const expectedOrigin = parseCleanHostOrigin(protocol, host);
-    if (!expectedOrigin) return false;
-    if (given.origin === expectedOrigin) return true;
-    if (!forwardedProtocol && given.protocol === "https:" && given.origin === parseCleanHostOrigin("https", host)) return true;
+    if (expectedOrigin !== null) {
+      if (given.origin === expectedOrigin) return true;
+      if (!forwardedProtocol && given.protocol === "https:" && given.origin === parseCleanHostOrigin("https", host)) return true;
+    }
     const allowed = allowedOrigins(env);
     if (allowed.includes(given.origin.toLowerCase()) || allowed.includes(given.host.toLowerCase())) return true;
     console.warn(`layerling: refused a write from origin ${given.origin}; the app sees ${protocol}://${host}. Pass the original Host and X-Forwarded-Proto from the proxy, or list the origin in LAYERLING_ALLOWED_ORIGINS.`);

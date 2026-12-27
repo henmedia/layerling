@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { POST as mcpPost } from "@/app/api/layerling-mcp/route";
 import { POST as thumbPost } from "@/app/api/project-thumbnail/route";
 import { parseHostOrigins } from "@/lib/embedHost";
@@ -36,42 +36,68 @@ describe("audit gp38-06: bare http(s) origin and clean host validation", () => {
     else process.env.LAYERLING_MCP_TOKEN = previousToken;
   });
 
-  it("matches same_origin in store.php and originMatchesRequest in Node on valid and malformed headers", () => {
+  it("matches same_origin in store.php and originMatchesRequest in Node on valid, malformed, and fallback headers", () => {
     const cases: Array<{
       label: string;
-      expected: boolean;
+      expectedNode: boolean;
+      expectedPhp: boolean;
       origin?: string;
       host?: string;
       xfh?: string;
       xfp?: string;
       allowed?: string;
     }> = [
-      { label: "plain-match", expected: true, origin: "http://localhost:3000", host: "localhost:3000" },
-      { label: "default-port-https", expected: true, origin: "https://example.com:443", host: "example.com", xfp: "https" },
-      { label: "default-port-http", expected: true, origin: "http://example.com:80", host: "example.com" },
-      { label: "ipv6-canonical", expected: true, origin: "http://[::1]:3000", host: "[0:0:0:0:0:0:0:1]:3000" },
-      { label: "allowed-bare-host", expected: true, origin: "https://example.com:8443", host: "localhost:3000", allowed: "example.com:8443" },
-      { label: "origin-trailing-slash", expected: false, origin: "http://localhost:3000/", host: "localhost:3000" },
-      { label: "origin-path", expected: false, origin: "http://localhost:3000/extra", host: "localhost:3000" },
-      { label: "origin-userinfo", expected: false, origin: "http://user:pass@localhost:3000", host: "localhost:3000" },
-      { label: "origin-query", expected: false, origin: "http://localhost:3000?a=1", host: "localhost:3000" },
-      { label: "origin-hash", expected: false, origin: "http://localhost:3000#a", host: "localhost:3000" },
-      { label: "origin-empty-port", expected: false, origin: "http://localhost:", host: "localhost" },
-      { label: "xfh-userinfo", expected: false, origin: "http://other.example", host: "localhost:3000", xfh: "u@other.example" },
-      { label: "xfh-path", expected: false, origin: "http://other.example", host: "localhost:3000", xfh: "other.example/path" },
-      { label: "xfh-empty-first", expected: false, origin: "http://localhost:3000", host: "localhost:3000", xfh: ", other.example" },
-      { label: "allowed-origin-with-path", expected: false, origin: "https://example.com/extra", host: "localhost:3000", allowed: "https://example.com" },
+      { label: "plain-match", expectedNode: true, expectedPhp: true, origin: "http://localhost:3000", host: "localhost:3000" },
+      { label: "default-port-https", expectedNode: true, expectedPhp: true, origin: "https://example.com:443", host: "example.com", xfp: "https" },
+      { label: "default-port-http", expectedNode: true, expectedPhp: true, origin: "http://example.com:80", host: "example.com" },
+      { label: "ipv6-canonical", expectedNode: true, expectedPhp: true, origin: "http://[::1]:3000", host: "[0:0:0:0:0:0:0:1]:3000" },
+      { label: "allowed-bare-host", expectedNode: true, expectedPhp: true, origin: "https://example.com:8443", host: "localhost:3000", allowed: "example.com:8443" },
+      // Node accepted a single trailing slash on Origin in 1.215.0 (scripts); store.php stayed strict.
+      { label: "origin-trailing-slash", expectedNode: true, expectedPhp: false, origin: "http://localhost:3000/", host: "localhost:3000" },
+      { label: "origin-double-slash", expectedNode: false, expectedPhp: false, origin: "http://localhost:3000//", host: "localhost:3000" },
+      { label: "origin-path", expectedNode: false, expectedPhp: false, origin: "http://localhost:3000/extra", host: "localhost:3000" },
+      { label: "origin-userinfo", expectedNode: false, expectedPhp: false, origin: "http://user:pass@localhost:3000", host: "localhost:3000" },
+      { label: "origin-query", expectedNode: false, expectedPhp: false, origin: "http://localhost:3000?a=1", host: "localhost:3000" },
+      { label: "origin-empty-query", expectedNode: false, expectedPhp: false, origin: "http://localhost:3000/?", host: "localhost:3000" },
+      { label: "origin-hash", expectedNode: false, expectedPhp: false, origin: "http://localhost:3000#a", host: "localhost:3000" },
+      { label: "origin-empty-port", expectedNode: false, expectedPhp: false, origin: "http://localhost:", host: "localhost" },
+      { label: "origin-empty-port-slash", expectedNode: false, expectedPhp: false, origin: "http://localhost:/", host: "localhost" },
+      { label: "xfh-userinfo", expectedNode: false, expectedPhp: false, origin: "http://other.example", host: "localhost:3000", xfh: "u@other.example" },
+      { label: "xfh-path", expectedNode: false, expectedPhp: false, origin: "http://other.example", host: "localhost:3000", xfh: "other.example/path" },
+      // Empty first entry in X-Forwarded-Host falls back to Host as in 1.215.0.
+      { label: "xfh-empty-first", expectedNode: true, expectedPhp: true, origin: "http://localhost:3000", host: "localhost:3000", xfh: ", other.example" },
+      // LAYERLING_ALLOWED_ORIGINS still helps when the forwarded/expected host cannot be parsed.
+      { label: "allowed-over-xfh-scheme", expectedNode: true, expectedPhp: true, origin: "https://a.example.org", host: "localhost:3000", xfh: "https://a.example.org", allowed: "https://a.example.org" },
+      { label: "allowed-over-xfh-path", expectedNode: true, expectedPhp: true, origin: "https://a.example.org", host: "localhost:3000", xfh: "a.example.org/cad", allowed: "https://a.example.org" },
+      { label: "allowed-over-host-colon", expectedNode: true, expectedPhp: true, origin: "http://a.example.org", host: "a.example.org:", allowed: "a.example.org" },
+      { label: "allowed-over-xfh-empty-bad-host", expectedNode: true, expectedPhp: true, origin: "https://a.example.org", host: "a.example.org:", xfh: ", a.example.org", allowed: "https://a.example.org" },
+      { label: "unlisted-with-xfh-scheme", expectedNode: false, expectedPhp: false, origin: "https://a.example.org", host: "localhost:3000", xfh: "https://a.example.org" },
+      { label: "unlisted-with-host-colon", expectedNode: false, expectedPhp: false, origin: "http://a.example.org", host: "a.example.org:" },
+      { label: "allowed-origin-with-path", expectedNode: false, expectedPhp: false, origin: "https://example.com/extra", host: "localhost:3000", allowed: "https://example.com" },
     ];
 
-    for (const entry of cases) {
-      const headers: Record<string, string> = {};
-      if (entry.origin !== undefined) headers.origin = entry.origin;
-      if (entry.host !== undefined) headers.host = entry.host;
-      if (entry.xfh !== undefined) headers["x-forwarded-host"] = entry.xfh;
-      if (entry.xfp !== undefined) headers["x-forwarded-proto"] = entry.xfp;
-      const req = new Request("http://localhost:3000/api/shared-projects", { method: "POST", headers });
-      const env = entry.allowed ? { LAYERLING_ALLOWED_ORIGINS: entry.allowed } : {};
-      expect([entry.label, originMatchesRequest(req, env)]).toEqual([entry.label, entry.expected]);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      for (const entry of cases) {
+        const headers: Record<string, string> = {};
+        if (entry.origin !== undefined) headers.origin = entry.origin;
+        if (entry.host !== undefined) headers.host = entry.host;
+        if (entry.xfh !== undefined) headers["x-forwarded-host"] = entry.xfh;
+        if (entry.xfp !== undefined) headers["x-forwarded-proto"] = entry.xfp;
+        const req = new Request("http://localhost:3000/api/shared-projects", { method: "POST", headers });
+        const env = entry.allowed ? { LAYERLING_ALLOWED_ORIGINS: entry.allowed } : {};
+        expect([entry.label, originMatchesRequest(req, env)]).toEqual([entry.label, entry.expectedNode]);
+      }
+      // Unreadable host without matching LAYERLING_ALLOWED_ORIGINS still emits the hint warning in Node.
+      warn.mockClear();
+      const badHostReq = new Request("http://localhost:3000/api/shared-projects", {
+        method: "POST",
+        headers: { origin: "https://a.example.org", host: "localhost:3000", "x-forwarded-host": "https://a.example.org" },
+      });
+      expect(originMatchesRequest(badHostReq, {})).toBe(false);
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("LAYERLING_ALLOWED_ORIGINS"));
+    } finally {
+      warn.mockRestore();
     }
 
     if (!hasPhp) return;
@@ -91,7 +117,7 @@ describe("audit gp38-06: bare http(s) origin and clean host validation", () => {
     `) as Record<string, boolean>;
 
     for (const entry of cases) {
-      expect([entry.label, phpResults[entry.label]]).toEqual([entry.label, entry.expected]);
+      expect([entry.label, phpResults[entry.label]]).toEqual([entry.label, entry.expectedPhp]);
     }
   });
 
@@ -146,13 +172,23 @@ describe("audit gp38-06: bare http(s) origin and clean host validation", () => {
     for (const headers of [
       { host: "nas.local:3000", origin: "http://user:pass@nas.local:3000" },
       { host: "nas.local:3000", origin: "http://nas.local:3000/extra" },
-      { host: "nas.local:3000", origin: "http://nas.local:3000/" },
+      { host: "nas.local:3000", origin: "http://nas.local:3000//" },
       { host: "nas.local:3000", origin: "http://nas.local:3000?a=1" },
+      { host: "nas.local:3000", origin: "http://nas.local:3000/?" },
       { host: "nas.local:3000", origin: "http://nas.local:3000#a" },
-      { host: "nas.local:3000", "x-forwarded-host": ", other.example", origin: "http://nas.local:3000" },
+      { host: "nas.local:3000", origin: "http://nas.local:/" },
     ]) {
       const req = new Request("http://localhost:3000/api/layerling-mcp", { method: "POST", headers });
       expect(authorizeRemoteRequest(req, "editor", settings)).toMatchObject({ ok: false, status: 403 });
+    }
+
+    // Trailing slash on Origin and empty first X-Forwarded-Host (falling back to Host) worked in 1.215.0.
+    for (const headers of [
+      { host: "nas.local:3000", origin: "http://nas.local:3000/" },
+      { host: "nas.local:3000", "x-forwarded-host": ", other.example", origin: "http://nas.local:3000" },
+    ]) {
+      const req = new Request("http://localhost:3000/api/layerling-mcp", { method: "POST", headers });
+      expect(authorizeRemoteRequest(req, "editor", settings)).toEqual({ ok: true });
     }
 
     process.env.LAYERLING_MCP_REMOTE = "true";
@@ -183,9 +219,11 @@ describe("audit gp38-06: bare http(s) origin and clean host validation", () => {
       "ftp://localhost:3000",
       "http://user:pass@localhost:3000",
       "http://localhost:3000/extra",
+      "http://localhost:3000//",
       "http://localhost:3000?a=1",
+      "http://localhost:3000/?",
       "http://localhost:3000#a",
-      "http://localhost:3000/",
+      "http://localhost:/",
     ]) {
       expect(isLocalRequest(new Request("http://localhost:3000/api/layerling-mcp", {
         method: "POST",
@@ -193,10 +231,12 @@ describe("audit gp38-06: bare http(s) origin and clean host validation", () => {
       })), origin).toBe(false);
     }
 
-    expect(isLocalRequest(new Request("http://localhost:3000/api/layerling-mcp", {
-      method: "POST",
-      headers: { host: "localhost:3000", origin: "http://127.0.0.1:3000" },
-    }))).toBe(true);
+    for (const origin of ["http://127.0.0.1:3000", "http://localhost:3000/"]) {
+      expect(isLocalRequest(new Request("http://localhost:3000/api/layerling-mcp", {
+        method: "POST",
+        headers: { host: "localhost:3000", origin },
+      })), origin).toBe(true);
+    }
 
     const thumbRes = await thumbPost(new Request("https://projects.example.test/api/project-thumbnail", {
       method: "POST",

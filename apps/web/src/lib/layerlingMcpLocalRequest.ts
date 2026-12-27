@@ -56,11 +56,12 @@ export function isLocalRequest(request: Request) {
   const origin = request.headers.get("origin");
   if (origin) {
     const trimmedOrigin = origin.trim();
-    if (!/^https?:\/\/[^/?#@\s\\]+$/i.test(trimmedOrigin) || trimmedOrigin.endsWith(":")) {
+    const originWithoutSlash = trimmedOrigin.endsWith("/") ? trimmedOrigin.slice(0, -1) : trimmedOrigin;
+    if (!/^https?:\/\/[^/?#@\s\\]+$/i.test(originWithoutSlash) || originWithoutSlash.endsWith(":")) {
       return false;
     }
     try {
-      const originUrl = new URL(trimmedOrigin);
+      const originUrl = new URL(originWithoutSlash);
       // Compare the port, not the whole origin: Next's dev server reports
       // request.url as "localhost" even when the browser actually connected
       // over 127.0.0.1 (or [::1]), so a page opened at that address always
