@@ -195,6 +195,15 @@ function stopWorker() {
 function passOverCalledOff() {
   const atWork = givenToWorker[0];
   if (!atWork?.stopAtWork || pending.has(atWork.requestId)) return;
+  replaceWorker();
+}
+
+/**
+ * Stops a worker that is stuck or whose kernel is lost; what waited in it goes to a new one, in its order. It ran on
+ * the page before: a second Group pressed while a large mesh was cut froze the editor for minutes once the first ran
+ * out of time (Discussion #3090).
+ */
+function replaceWorker() {
   stopWorker();
   Array.from(pending.values()).forEach((entry) => entry.handOverAgain());
 }
@@ -272,14 +281,14 @@ function startWorker(): Promise<Worker | null> {
         } catch (error) {
           entry.reject(error instanceof Error ? error : new Error(String(error)));
         }
-        if (response.kernelLost) dropWorker(false);
+        if (response.kernelLost) replaceWorker();
         return;
       }
       const error = new Error(response.message);
       error.name = response.name;
       // Out of memory in the kernel: what it holds is not to be trusted any more, so the next task gets a fresh worker.
       // By name too: a loading that was "aborted" leaves the kernels sound.
-      if (response.kernelLost || (/^(?:WebAssembly\.)?RuntimeError$|^OcctError$/.test(error.name) && isKernelMemoryFault(error))) dropWorker(false);
+      if (response.kernelLost || (/^(?:WebAssembly\.)?RuntimeError$|^OcctError$/.test(error.name) && isKernelMemoryFault(error))) replaceWorker();
       entry.reject(error);
     };
     const crash = () => {
@@ -332,8 +341,8 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
     const startTimer = () => setTimeout(() => {
       const entry = settle(requestId);
       if (!entry) return;
-      // A stuck worker cannot be talked to; it goes, and the next request starts a fresh one.
-      dropWorker(false);
+      // A stuck worker cannot be talked to; it goes, and what waits or comes next gets a fresh one.
+      replaceWorker();
       try {
         resolve(timedOut());
       } catch (error) {
@@ -426,7 +435,8 @@ export function buildGroupedShapeOffThread(selected: WorkplaneShape[], triangleL
     hasHole: false,
     hasImportedMesh: false,
     consumed: false,
-    failureNotice: t("status.computeTimedOut"),
+    // A hole need not be grouped, and an export cuts it out of each body on its own, which is far quicker (Discussion #3090).
+    failureNotice: t(selected.some((shape) => shape.hole) ? "status.cutTimedOut" : "status.computeTimedOut"),
   }), signal);
 }
 

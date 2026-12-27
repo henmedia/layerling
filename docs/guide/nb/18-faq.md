@@ -284,6 +284,8 @@ Mer: [Forenkle et importert nett](chapter:files-and-saving#simplifying-an-import
 
 Nei. De 250 000 trekantene er bare standarden for å skjære i importerte nett, slik at tregere datamaskiner ikke henger seg opp. Lagre designet, og klikk så på knappen i meldingen som øker grensen; etter en gruppering grupperer den straks på nytt. Du kan også stille inn {{ui:workspace.booleanTriangleLimit}} selv, i innstillingene under {{ui:workspace.appearance}}, opptil 5 millioner. På en rask datamaskin tar et hull i et nett med 600 000 trekanter noen få sekunder; med 2 millioner kan det bli 20 sekunder eller mer og flere GB minne. Er det for mye for datamaskinen din, reduser nettet først med {{ui:editor.tool.simplify}}.
 
+Ofte trenger du ikke å gruppere i det hele tatt: et hull du lar være ugruppert, skjæres ut av hvert legeme for seg når du eksporterer. Det går raskere, og en flerfarget modell som en litofani beholder fargelagene sine, som en gruppering ville slått sammen til ett legeme. Tar eksporten fortsatt lang tid, og legemene bare berører hverandre, huker du av for {{ui:export.keepOverlaps}} i eksportvinduet.
+
 Mer: [Forenkle et importert nett](chapter:files-and-saving#simplifying-an-imported-mesh)
 
 ### Hvorfor mislykkes en utskjæring, eller hvorfor er nettet mitt «ikke vanntett»?

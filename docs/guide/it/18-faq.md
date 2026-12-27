@@ -284,6 +284,8 @@ Per saperne di più: [Semplificare una mesh importata](chapter:files-and-saving#
 
 No. I 250.000 triangoli sono solo il valore predefinito per tagliare le mesh importate, così i computer più lenti non si bloccano. Salva il progetto, poi fai clic nel messaggio sul pulsante che alza il limite; dopo un raggruppamento, raggruppa subito di nuovo. Puoi anche impostare tu {{ui:workspace.booleanTriangleLimit}}, nelle impostazioni sotto {{ui:workspace.appearance}}, fino a 5 milioni. Su un computer veloce un foro in una mesh da 600.000 triangoli richiede pochi secondi; con 2 milioni possono servire 20 secondi o più e diversi GB di memoria. Se è troppo per il tuo computer, riduci prima la mesh con {{ui:editor.tool.simplify}}.
 
+Spesso non serve affatto raggruppare: un foro lasciato non raggruppato viene sottratto da ogni corpo separatamente quando esporti. È più veloce, e un modello a più colori come una litofania conserva i suoi strati di colore, che il raggruppamento unirebbe in un solo corpo. Se l’esportazione richiede ancora molto tempo e i corpi si toccano soltanto, spunta {{ui:export.keepOverlaps}} nella finestra di esportazione.
+
 Per saperne di più: [Semplificare una mesh importata](chapter:files-and-saving#semplificare-una-mesh-importata)
 
 ### Perché un taglio non riesce, o perché la mia mesh «non è a tenuta stagna»?

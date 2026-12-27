@@ -19286,6 +19286,8 @@ export function LayerlingEditor({
     if (stopped.at === undefined && notice === stopped.message) stopped.at = noticeAt;
     else if (stopped.at !== noticeAt || notice !== stopped.message) groupAtLimitRef.current = null;
   }, [notice, noticeAt]);
+  // What Group is working on: pressed again meanwhile, the same parts are not worked out a second time (Discussion #3090).
+  const groupUnderWayRef = useRef<{ what: string; signal: AbortSignal | undefined } | null>(null);
   const groupSelected = useCallback(async () => {
     const { selectedIds, selectedShapes } = liveSelection();
     // A locked part says why it stays out of a group, and the way round it, in place of the bare "Object locked".
@@ -19309,6 +19311,13 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
+    // With the signal: a grouping called off never answers, and the design opened again may be grouped as before.
+    const underWay = {
+      what: JSON.stringify([sourceProjectId, sourceHistoryJump, sourceFingerprint, workspaceSettingsRef.current.booleanTriangleLimit, selectedIds]),
+      signal: geometryAbortRef.current?.signal,
+    };
+    if (groupUnderWayRef.current?.what === underWay.what && groupUnderWayRef.current.signal === underWay.signal) return;
+    groupUnderWayRef.current = underWay;
     let result: Awaited<ReturnType<typeof buildGroupedShapeOffThread>>;
     try {
       result = await buildGroupedShapeOffThread(selectedShapes, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
@@ -19316,6 +19325,8 @@ export function LayerlingEditor({
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
       setNotice(localizedThrownError(error));
       return;
+    } finally {
+      if (groupUnderWayRef.current === underWay) groupUnderWayRef.current = null;
     }
     if (droppedUnderHistory(sourceProjectId)) return;
     if (geometryAbortRef.current?.signal.aborted) return;
