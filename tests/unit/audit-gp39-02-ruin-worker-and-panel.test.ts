@@ -109,7 +109,7 @@ describe("audit gp39-02: overlapping brickRuin worker runs and Ruin panel guards
     const effectEnd = src.indexOf("const applyRuin = useCallback", effectStart);
     const effectBlock = src.slice(effectStart, effectEnd);
     expect(effectBlock).toContain("new AbortController()");
-    expect(effectBlock).toContain("ruinResult(opened, shape, settings, controller.signal)");
+    expect(effectBlock).toContain("await ruinRunRef.current;");
     expect(effectBlock).toContain("controller.abort()");
     expect(effectBlock).toContain("ruinFoundRef.current = null");
 

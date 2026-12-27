@@ -13752,6 +13752,7 @@ export function LayerlingEditor({
     () => (punchTool?.ruin && ruinHouseFingerprint && ruinShapeFingerprint ? JSON.stringify([ruinHouseFingerprint, ruinShapeFingerprint, punchTool.ruin]) : null),
     [punchTool?.ruin, ruinHouseFingerprint, ruinShapeFingerprint],
   );
+  const ruinRunRef = useRef<Promise<unknown>>(Promise.resolve());
   const ruinFoundRef = useRef<{ key: string; opened: ReturnType<typeof openedRuinHouse>; result: Awaited<ReturnType<typeof ruinResult>> } | null>(null);
   useEffect(() => {
     const [house, shape, settings] = [ruinHouse, ruinShape, punchTool?.ruin];
@@ -13763,8 +13764,14 @@ export function LayerlingEditor({
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       void (async () => {
+        // One run at a time: what was asked for while it went is not even begun, but the newest. Not called off in the
+        // worker, which would be stopped for it and take longer to start again than most walls take to break.
+        await ruinRunRef.current;
+        if (controller.signal.aborted) return;
         const opened = madeToKeep(() => openedRuinHouse(house));
-        const result = await ruinResult(opened, shape, settings, controller.signal);
+        const run = ruinResult(opened, shape, settings);
+        ruinRunRef.current = run.catch(() => undefined);
+        const result = await run;
         if (controller.signal.aborted) return;
         ruinFoundRef.current = { key: ruinKey, opened, result };
         setRuinShown({ key: ruinKey, house, shape: ruinPreview(opened, result), fallen: result.gone.length, error: null });
