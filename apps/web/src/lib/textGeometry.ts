@@ -6,6 +6,7 @@ import { shapeText, textNeedsShaping } from "@/lib/arabicShaping";
 import { normalizeSketchStroke } from "@/lib/sketchStroke";
 import { customFontEntry, customFontRevision, ensureJapaneseGlyphs, textFont, textFontsLoaded } from "@/lib/textFonts";
 import { isCustomFontId } from "@/lib/customFonts";
+import { MAX_TEXT_RADIUS, MIN_TEXT_RADIUS } from "@/lib/letterSizeLimits";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { kernBetween, kernedFont } from "@/lib/textKerning";
 import { textLogoBridge, textLogoOf, textLogoShapes, textLogoSplit } from "@/lib/textLogo";
@@ -15,8 +16,7 @@ import type { FreeKeyring, TextKeyring, TextKeyringSide, TextPath, WorkplaneShap
 /** Font size the straight text is laid out at before it is fitted into its box. */
 const LAYOUT_SIZE = 20;
 export const DEFAULT_TEXT_SIZE = 10;
-export const MIN_TEXT_RADIUS = 5;
-export const MAX_TEXT_RADIUS = 500;
+export { MAX_TEXT_RADIUS, MIN_TEXT_RADIUS } from "@/lib/letterSizeLimits";
 /** Longest arc the lettering may take, as a share of the full circle - leaves a gap so the ends never meet. */
 const MAX_ARC_SHARE = 0.84;
 

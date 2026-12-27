@@ -1,6 +1,6 @@
 import { sliceStartSafe } from "@/lib/exportNames";
 import { MAX_BORE_CLEARANCE, MAX_BORE_TEETH, MIN_BORE_TEETH, normalizeBoreRotation } from "@/lib/shaftBore";
-import { MAX_LETTER_SIZE } from "@/lib/letterSizeLimits";
+import { MAX_LETTER_SIZE, MAX_TEXT_RADIUS, MIN_TEXT_RADIUS } from "@/lib/letterSizeLimits";
 import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle } from "@/lib/overhangLimits";
 import { latchShapeMeasures, MAX_LID_LATCH_GRIP as MAX_LATCH_GRIP, MAX_LID_LATCH_WIDTH as MAX_LATCH_WIDTH, MIN_LID_LATCH_GRIP as MIN_LATCH_GRIP, MIN_LID_LATCH_WIDTH as MIN_LATCH_WIDTH } from "@/lib/lidLatch";
 import {
@@ -1199,7 +1199,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.textFullCircle = typeof source.textFullCircle === "boolean" ? source.textFullCircle : fallbackEntry?.textFullCircle;
       entry.textStretch = typeof source.textStretch === "boolean" ? source.textStretch : fallbackEntry?.textStretch;
       entry.textEdge = source.textEdge === undefined ? fallbackEntry?.textEdge : normalizeTextEdge(source.textEdge) ?? fallbackEntry?.textEdge;
-      entry.textRadius = optionalShapeNumber(source.textRadius, fallbackEntry?.textRadius, 5, 500);
+      entry.textRadius = optionalShapeNumber(source.textRadius, fallbackEntry?.textRadius, MIN_TEXT_RADIUS, MAX_TEXT_RADIUS);
       entry.textSize = optionalShapeNumber(source.textSize, fallbackEntry?.textSize, 0.5, MAX_LETTER_SIZE);
     }
     if (kind === "spring") {

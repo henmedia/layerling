@@ -204,7 +204,7 @@ Vrei ca scrisul să nu meargă drept, ci să urmeze marginea unei monede, a unui
 
 Odată ce o activezi, textul merge de-a lungul cercului. Toate literele stau pe aceeași linie de bază, la fel de uniform ca la textul normal. Există cinci setări:
 
-- **{{ui:prop.textRadius}}** (5 până la 500 mm): Raza cercului pe care merge linia de bază a literelor. Literele rămân unde sunt; se schimbă doar curbura lor.
+- **{{ui:prop.textRadius}}** (5 până la 5000 mm): Raza cercului pe care merge linia de bază a literelor. Literele rămân unde sunt; se schimbă doar curbura lor. Cursorul merge până la 500 mm; valorile mai mari se tastează în câmp.
 - **{{ui:prop.textLetterWidth}}** (25 până la 400 %): Cât de lată este desenată fiecare literă, în procente din propria lățime. Sub 100 literele devin mai înguste, peste 100 mai late; înălțimea lor rămâne, iar arcul pe care îl ocupă crește sau scade odată cu ele. De exemplu pentru un scris înalt și îngust pe o monedă. La textul drept {{ui:prop.textStretch}} face asta prin cadru.
 - **{{ui:prop.textFullCircle}}:** Închide cercul: literele sunt răspândite uniform pe tot cercul, deci spațiul dintre ultima literă și prima este același ca între celelalte. Pentru un inel cu date („1 2 3 … 31”), un cadran sau o scală. Dacă textul are spații, și la îmbinare se află un spațiu. Îmbinarea se află în fața mijlocului textului; rotește textul ca s-o muți. Literele își păstrează mărimea, doar un text prea lung pentru cerc devine mai mic. Fără el, un text ocupă cel mult 84 % din cerc. Nu pentru {{ui:prop.textVertical}}.
 - **{{ui:prop.textInward}}:** Mută textul din partea de sus a cercului în partea de jos. Literele sunt atunci cu capul spre centru.

@@ -204,7 +204,7 @@ Yazının düz ilerlemesi yerine bir madeni paranın, kapağın veya yüzüğün
 
 Bu ayarı açtığınızda metin daire boyunca ilerler. Tüm harfler, normal metindeki gibi eşit aralıklarla aynı taban çizgisi üzerinde durur. Beş ayar vardır:
 
-- **{{ui:prop.textRadius}}** (5 ila 500 mm): Harflerin taban çizgisinin üzerinde ilerlediği dairenin yarıçapı. Harfler oldukları yerde kalır; yalnızca eğrilikleri değişir.
+- **{{ui:prop.textRadius}}** (5 ila 5000 mm): Harflerin taban çizgisinin üzerinde ilerlediği dairenin yarıçapı. Harfler oldukları yerde kalır; yalnızca eğrilikleri değişir. Kaydırıcı 500 mm'ye kadar gider; daha büyük değerler alana yazılır.
 - **{{ui:prop.textLetterWidth}}** (%25 ila %400): Her harfin kendi genişliğinin yüzdesi olarak ne kadar geniş çizileceği. 100'ün altında harfler daralır, üzerinde genişler; yükseklikleri aynı kalır ve kapladıkları yay onlarla birlikte büyür veya küçülür. Örneğin bir madeni para üzerinde uzun ve dar bir yazı için idealdir. Düz metinlerde bunu çerçeveyle {{ui:prop.textStretch}} ayarı yapar.
 - **{{ui:prop.textFullCircle}}:** Daireyi kapatır: harfler tüm çevre boyunca eşit olarak dağıtılır, böylece son harf ile ilk harf arasındaki boşluk diğerleri arasındakiyle aynı olur. Tarih halkası ("1 2 3 … 31"), kadran veya ölçek için kullanılır. Metinde boşluklar varsa birleşim yerinde de bir boşluk bulunur. Birleşim yeri metnin ortasının tam karşısındadır; yerini değiştirmek için metni döndürün. Harfler boyutlarını korur, yalnızca daire için çok uzun olan bir metin küçültülür. Bu seçenek olmadan metin dairenin en fazla %84'ünü kaplar. {{ui:prop.textVertical}} için geçerli değildir.
 - **{{ui:prop.textInward}}:** Metni dairenin üstünden altına taşır. Böylece harflerin üst kısımları merkeze bakar.
