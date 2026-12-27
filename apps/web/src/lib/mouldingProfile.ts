@@ -81,10 +81,12 @@ const CURVE_TOLERANCE = 0.01;
 const between = (from: MouldingPoint, to: MouldingPoint): MouldingPoint => [to[0] - from[0], to[1] - from[1]];
 const dot = (a: MouldingPoint, b: MouldingPoint) => a[0] * b[0] + a[1] * b[1];
 
-/** The arc that sets out from `from` along `heading` (of length 1) and ends at `to`; a line where it hardly bends. */
-function headedArc(from: MouldingPoint, heading: MouldingPoint, to: MouldingPoint): MouldingSide {
-  const chord = between(from, to), length = Math.hypot(...chord) || 1;
+/** The arc that sets out from `from` along `heading` (of length 1) and ends at `to`; a line where it hardly bends, null where degenerate or turning back past square. */
+function headedArc(from: MouldingPoint, heading: MouldingPoint, to: MouldingPoint): MouldingSide | null {
+  const chord = between(from, to), length = Math.hypot(...chord);
+  if (length < 1e-6) return null;
   const along = dot(heading, chord) / length, side = (chord[0] * heading[1] - chord[1] * heading[0]) / length;
+  if (along <= 1e-3) return null;
   const rise = (length / 2) * Math.tan(Math.atan2(side, along) / 2);
   if (Math.abs(rise) < 1e-5) return line(...to);
   return { kind: "arc", via: [(from[0] + to[0]) / 2 - (chord[1] / length) * rise, (from[1] + to[1]) / 2 + (chord[0] / length) * rise], to };
@@ -92,31 +94,40 @@ function headedArc(from: MouldingPoint, heading: MouldingPoint, to: MouldingPoin
 
 /** A sketched curve as arcs that run smoothly into each other: two for a piece, halved until they lie on it. */
 function curveAsArcs(p0: MouldingPoint, p1: MouldingPoint, p2: MouldingPoint, p3: MouldingPoint, depth = 0): MouldingSide[] {
+  const chord = between(p0, p3);
+  if (Math.hypot(...chord) < 1e-6 && Math.hypot(...between(p0, p1)) < 1e-6 && Math.hypot(...between(p0, p2)) < 1e-6) return [];
   const heading = (...ways: MouldingPoint[]) => {
     const way = ways.find((candidate) => Math.hypot(...candidate) > 1e-9) ?? [1, 0];
     return [way[0] / (Math.hypot(...way) || 1), way[1] / (Math.hypot(...way) || 1)] as MouldingPoint;
   };
-  const out = heading(between(p0, p1), between(p0, p2), between(p0, p3)), into = heading(between(p2, p3), between(p1, p3), between(p0, p3));
-  const chord = between(p0, p3), sum = dot(chord, out) + dot(chord, into), open = 2 * (1 - dot(out, into));
-  const reach = open > 1e-9 ? (Math.sqrt(sum * sum + open * dot(chord, chord)) - sum) / open : dot(chord, chord) / (4 * dot(chord, into) || 1);
-  const joint: MouldingPoint = [0, 1].map((k) => (p0[k] + p3[k] + reach * (out[k] - into[k])) / 2) as MouldingPoint;
-  // The second arc is laid from its end back to the joint.
-  const back = headedArc(p3, [-into[0], -into[1]], joint);
-  const arcs: MouldingSide[] = [headedArc(p0, out, joint), back.kind === "arc" ? { ...back, to: p3 } : line(...p3)];
+  const out = heading(between(p0, p1), between(p0, p2), chord), into = heading(between(p2, p3), between(p1, p3), chord);
+  const sum = dot(chord, out) + dot(chord, into), open = 2 * (1 - dot(out, into));
+  const proj = dot(chord, into);
+  const reach = open > 1e-9 ? (Math.sqrt(sum * sum + open * dot(chord, chord)) - sum) / open : proj > 1e-9 ? dot(chord, chord) / (4 * proj) : 0;
+  let arcs: MouldingSide[] | null = null;
+  if (reach > 0) {
+    const joint: MouldingPoint = [0, 1].map((k) => (p0[k] + p3[k] + reach * (out[k] - into[k])) / 2) as MouldingPoint;
+    // The second arc is laid from its end back to the joint.
+    const first = headedArc(p0, out, joint);
+    const back = headedArc(p3, [-into[0], -into[1]], joint);
+    if (first && back) arcs = [first, back.kind === "arc" ? { ...back, to: p3 } : line(...p3)];
+  }
   const mid = (a: MouldingPoint, b: MouldingPoint): MouldingPoint => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   const a = mid(p0, p1), b = mid(p1, p2), c = mid(p2, p3), d = mid(a, b), e = mid(b, c), half = mid(d, e);
-  const laid = [p0, ...mouldingProfilePoints({ start: p0, sides: arcs })];
-  const off = (point: MouldingPoint) => Math.min(...laid.slice(1).map((next, index) => {
-    const from = laid[index], way = between(from, next), size = dot(way, way) || 1;
-    const share = Math.min(1, Math.max(0, dot(between(from, point), way) / size));
-    return Math.hypot(point[0] - from[0] - way[0] * share, point[1] - from[1] - way[1] * share);
-  }));
-  const on = [0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875].every((t) => {
-    const s = 1 - t;
-    return off([0, 1].map((k) => s ** 3 * p0[k] + 3 * s * s * t * p1[k] + 3 * s * t * t * p2[k] + t ** 3 * p3[k]) as MouldingPoint) < CURVE_TOLERANCE;
-  });
-  if (reach > 0 && (on || depth === 5)) return arcs;
-  if (depth === 5) return [line(...p3)];
+  if (arcs) {
+    const laid = [p0, ...mouldingProfilePoints({ start: p0, sides: arcs })];
+    const off = (point: MouldingPoint) => Math.min(...laid.slice(1).map((next, index) => {
+      const from = laid[index], way = between(from, next), size = dot(way, way) || 1;
+      const share = Math.min(1, Math.max(0, dot(between(from, point), way) / size));
+      return Math.hypot(point[0] - from[0] - way[0] * share, point[1] - from[1] - way[1] * share);
+    }));
+    const on = [0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875].every((t) => {
+      const s = 1 - t;
+      return off([0, 1].map((k) => s ** 3 * p0[k] + 3 * s * s * t * p1[k] + 3 * s * t * t * p2[k] + t ** 3 * p3[k]) as MouldingPoint) < CURVE_TOLERANCE;
+    });
+    if (on || depth === 5) return arcs;
+  }
+  if (depth === 5) return Math.hypot(...chord) >= 1e-6 ? [line(...p3)] : [];
   return [...curveAsArcs(p0, a, d, half, depth + 1), ...curveAsArcs(half, e, c, p3, depth + 1)];
 }
 
@@ -133,17 +144,31 @@ export function mouldingProfileFromSketch(sketch: SketchProfile, width: number, 
     }
   })();
   if (steps.length < 2) throw new Error(MOULDING_NO_OUTLINE_MESSAGE);
-  const outline = (placed: (point: { x: number; z: number }) => MouldingPoint): MouldingProfile => ({
-    start: placed(steps[0].from),
-    sides: steps.flatMap(({ segment, from, to }) => {
+  const outline = (placed: (point: { x: number; z: number }) => MouldingPoint): MouldingProfile => {
+    const start = placed(steps[0].from);
+    const raw = steps.flatMap(({ segment, from, to }) => {
       const forward = segment.startId === from.id;
       const first = forward ? from.handleOut : from.handleIn;
       const second = forward ? to.handleIn : to.handleOut;
       if ((segment.kind ?? "line") === "line" || !first || !second) return [line(...placed(to))];
       return curveAsArcs(placed(from), placed(first), placed(second), placed(to));
-    }),
-  });
-  const points = mouldingProfilePoints(outline(({ x, z }) => [x, z]));
+    });
+    const sides: MouldingSide[] = [];
+    let prev = start;
+    for (const side of raw) {
+      if (Math.hypot(...between(prev, side.to)) < 1e-6) continue;
+      sides.push(side);
+      prev = side.to;
+    }
+    if (sides.length >= 2 && Math.hypot(...between(prev, start)) > 0 && Math.hypot(...between(prev, start)) < 1e-5) {
+      const last = sides[sides.length - 1];
+      sides[sides.length - 1] = { ...last, to: start };
+    }
+    return { start, sides };
+  };
+  const base = outline(({ x, z }) => [x, z]);
+  if (base.sides.length < 2) throw new Error(MOULDING_NO_OUTLINE_MESSAGE);
+  const points = mouldingProfilePoints(base);
   const low = [0, 1].map((axis) => Math.min(...points.map((point) => point[axis])));
   const size = [0, 1].map((axis) => Math.max(...points.map((point) => point[axis])) - low[axis]);
   if (!(size[0] > 1e-6) || !(size[1] > 1e-6)) throw new Error(MOULDING_NO_OUTLINE_MESSAGE);
