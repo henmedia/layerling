@@ -90,6 +90,24 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Offline copy and updates:** A tab left open over an update, or a connection that fails in the middle of one, can no longer end up with an engine for grouping and cutting made of an old and a new file. If a stored program file is damaged, importing and exporting models, STEP files, the pictures of backups and announcements now fetch it again instead of failing until the page is reloaded.
 
+- **When a part of the program cannot be loaded:** Where the engine for grouping, the CAD kernel, the Braille tables or a window of the program do not arrive (no connection, a server that answers with an error), a clear sentence says so in your language instead of raw technical English, and the same action works again without a reload once the connection is back.
+
+- **Edge tool on coarse imported cylinders:** Chamfering part of the rim of an imported boss of around 12 to 16 sides no longer fails just because the computer is busy at that moment.
+
+- **Designs in two tabs:** Deleting a design in one tab no longer leaves another tab asking about unsaved changes when you close it. A server design taken into the browser, or deleted, in one tab is no longer waited for by the others. Fonts of designs that are only looked at in passing stay out of the font list.
+
+- **Memory:** Measurements of turned bodies and replaced paint are let go when a design is closed or painted anew.
+
+- **Restoring a backup with the Server tab open:** Folders and designs come together into the open server folder, also when "New designs on the server" is off. What the server does not take stays in this browser, in its folder, and the message says so. Restoring the same backup again no longer adds another copy of a design that had to take a different name on the server.
+
+- **New design on the server:** One made right after loading, or while a student's folder is open, takes a name that is still free on the server instead of staying in the browser.
+
+- **STEP export of imported letters and other meshes:** On a busy or slow computer, the export could once in a while write a body without volume: it was handed on unchecked when the time ran out just before the last look at it. It is looked at now in any case.
+
+- **STEP export of texts when memory runs out:** The export says so instead of leaving out a widened, outlined or silhouette text, or a letter of a text with a rounded or bevelled edge.
+
+- **Resizing in proportion (Shift at a corner, or Keep proportions):** On a wall, a slope or the underside of a part, the body now stays on that surface and the opposite corner in its place; before, it slid along the wall or grew into the part. A tilted body keeps its opposite corner too. Dragging a size handle back to where it began, or letting go of Shift during the drag, no longer leaves the height from a moment ago. Eggs in two halves keep their proportions when they are resized together with other shapes, and hidden text selected along with a shape keeps its thickness.
+
 ## 1.215.0
 
 ### If you run your own server: please read
