@@ -1679,6 +1679,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "edge.revertShell": "Wydrążenie (ścianki {size})",
   "editor.tool.cutOut": "Wycięcie",
   "cutOut.title": "Wytnij jedną bryłę z drugiej",
+  "cutOut.titleMany": "Wytnij kilka brył z innej",
   "cutOut.subtitle": "Pierwsza bryła zostaje bez zmian, a druga dostaje jej kształt jako wnękę",
   "cutOut.help": "Odejmuje kopię pierwszej bryły od drugiej, żeby do siebie pasowały. Pierwsza bryła zostaje bez zmian.",
   "cutOut.part": "Zostaje bez zmian",

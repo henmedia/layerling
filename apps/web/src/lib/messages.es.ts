@@ -1753,6 +1753,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "edge.revertShell": "Vaciado (paredes de {size})",
   "editor.tool.cutOut": "Recortar",
   "cutOut.title": "Recortar un cuerpo de otro",
+  "cutOut.titleMany": "Recortar varios cuerpos de otro",
   "cutOut.subtitle": "El primer cuerpo se queda como está y el otro recibe su forma como cavidad",
   "cutOut.help": "Resta una copia del primer cuerpo del otro para que encajen. El primer cuerpo se queda como está.",
   "cutOut.part": "Se queda como está",

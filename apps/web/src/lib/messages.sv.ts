@@ -1745,6 +1745,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "edge.revertShell": "Urgröpning ({size} väggar)",
   "editor.tool.cutOut": "Skär ut",
   "cutOut.title": "Skär ut en kropp ur en annan",
+  "cutOut.titleMany": "Skär ut flera kroppar ur en annan",
   "cutOut.subtitle": "Den första kroppen förblir som den är, den andra får dess form som hålrum",
   "cutOut.help": "Subtraherar en kopia av den första kroppen från den andra så att de två passar ihop. Den första kroppen förblir som den är.",
   "cutOut.part": "Förblir som den är",

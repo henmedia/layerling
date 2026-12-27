@@ -1935,6 +1935,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "edge.revertShell": "Dutina (stěny {size})",
   "editor.tool.cutOut": "Vyříznout",
   "cutOut.title": "Vyříznout těleso z jiného",
+  "cutOut.titleMany": "Vyříznout více těles z jiného",
   "cutOut.subtitle": "První těleso zůstane beze změny, druhé dostane jeho tvar jako dutinu",
   "cutOut.help": "Odečte kopii prvního tělesa od druhého, aby k sobě pasovaly. První těleso zůstane beze změny.",
   "cutOut.part": "Zůstane, jak je",

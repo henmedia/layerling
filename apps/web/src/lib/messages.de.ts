@@ -1672,6 +1672,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "edge.revertShell": "Aushöhlung ({size} Wand)",
   "editor.tool.cutOut": "Passend ausschneiden",
   "cutOut.title": "Einen Körper aus einem anderen ausschneiden",
+  "cutOut.titleMany": "Mehrere Körper aus einem ausschneiden",
   "cutOut.subtitle": "Der erste Körper bleibt, wie er ist, der andere bekommt seine Form als Aussparung",
   "cutOut.help": "Zieht eine Kopie des ersten Körpers vom anderen ab, damit beide passen. Der erste Körper bleibt, wie er ist.",
   "cutOut.part": "Bleibt, wie er ist",

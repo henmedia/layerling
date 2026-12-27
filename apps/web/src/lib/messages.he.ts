@@ -1698,6 +1698,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "edge.revertShell": "חלול (דפנות {size})",
   "editor.tool.cutOut": "חיתוך צורה",
   "cutOut.title": "חיתוך גוף אחד מתוך אחר",
+  "cutOut.titleMany": "חיתוך כמה גופים מתוך אחר",
   "cutOut.subtitle": "הגוף הראשון נשאר כמו שהוא, והשני מקבל את צורתו כחלל",
   "cutOut.help": "מחסר עותק של הגוף הראשון מהשני, כך ששניהם מתאימים. הגוף הראשון נשאר כמו שהוא.",
   "cutOut.part": "נשאר כמו שהוא",

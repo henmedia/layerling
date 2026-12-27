@@ -1672,6 +1672,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "edge.revertShell": "Uitholling (wanden van {size})",
   "editor.tool.cutOut": "Uitsnijden",
   "cutOut.title": "Het ene lichaam uit het andere snijden",
+  "cutOut.titleMany": "Meerdere lichamen uit een ander snijden",
   "cutOut.subtitle": "Het eerste lichaam blijft zoals het is, het andere krijgt zijn vorm als holte",
   "cutOut.help": "Trekt een kopie van het eerste lichaam af van het andere, zodat de twee passen. Het eerste lichaam blijft zoals het is.",
   "cutOut.part": "Blijft zoals het is",

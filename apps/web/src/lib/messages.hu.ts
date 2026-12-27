@@ -1667,6 +1667,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "edge.revertShell": "Kiüregelés ({size} falak)",
   "editor.tool.cutOut": "Kivágás",
   "cutOut.title": "Egy test kivágása egy másikból",
+  "cutOut.titleMany": "Több test kivágása egy másikból",
   "cutOut.subtitle": "Az első test változatlan marad, a másik üregként kapja meg az alakját",
   "cutOut.help": "Az első test egy másolatát kivonja a másikból, így a kettő illeszkedik. Az első test változatlan marad.",
   "cutOut.part": "Változatlan marad",

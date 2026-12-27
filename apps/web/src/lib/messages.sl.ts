@@ -1380,6 +1380,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "edge.revertShell": "Dolbljenje (stene {size})",
   "editor.tool.cutOut": "Izreži",
   "cutOut.title": "Izreži eno telo iz drugega",
+  "cutOut.titleMany": "Izreži več teles iz drugega",
   "cutOut.subtitle": "Prvo telo ostane, kakršno je, drugo dobi njegovo obliko kot votlino",
   "cutOut.help": "Odšteje kopijo prvega telesa od drugega, da si ustrezata. Prvo telo ostane, kakršno je.",
   "cutOut.part": "Ostane, kakršno je",

@@ -1661,6 +1661,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "edge.revertShell": "Pengosongan ({size} dinding)",
   "editor.tool.cutOut": "Potong keluar",
   "cutOut.title": "Potong satu badan daripada badan yang lain",
+  "cutOut.titleMany": "Potong beberapa badan daripada badan yang lain",
   "cutOut.subtitle": "Badan pertama kekal seperti sedia ada, badan satu lagi mendapat bentuknya sebagai rongga",
   "cutOut.help": "Menolak salinan badan pertama daripada badan yang satu lagi supaya kedua-duanya saling muat. Badan pertama kekal seperti sedia ada.",
   "cutOut.part": "Kekal seperti sedia ada",

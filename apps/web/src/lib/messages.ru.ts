@@ -1733,6 +1733,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "edge.revertShell": "Оболочка (стенки {size})",
   "editor.tool.cutOut": "Вырезать",
   "cutOut.title": "Вырезать одно тело из другого",
+  "cutOut.titleMany": "Вырезать несколько тел из другого",
   "cutOut.subtitle": "Первое тело остаётся без изменений, второе получает его форму как полость",
   "cutOut.help": "Вычитает копию первого тела из второго, чтобы они подходили друг к другу. Первое тело остаётся как есть.",
   "cutOut.part": "Остаётся как есть",

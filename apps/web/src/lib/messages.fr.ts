@@ -1663,6 +1663,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "edge.revertShell": "Évidage (parois de {size})",
   "editor.tool.cutOut": "Découper",
   "cutOut.title": "Découper un corps dans un autre",
+  "cutOut.titleMany": "Découper plusieurs corps dans un autre",
   "cutOut.subtitle": "Le premier corps reste tel quel, l'autre reçoit sa forme comme cavité",
   "cutOut.help": "Soustrait une copie du premier corps de l'autre pour que les deux s'ajustent. Le premier corps reste tel quel.",
   "cutOut.part": "Reste tel quel",

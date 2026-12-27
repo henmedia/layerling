@@ -657,6 +657,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.lidRimRounded": "Kanten er afrundet eller affaset {depth} ned: låget går ud over den til den lige væg nedenunder.",
   "editor.tool.cutOut": "Skær ud",
   "cutOut.title": "Skær et legeme ud af et andet",
+  "cutOut.titleMany": "Skær flere legemer ud af et andet",
   "cutOut.subtitle": "Det første legeme forbliver som det er, det andet får dets form som hulrum",
   "cutOut.help": "Trækker en kopi af det første legeme fra det andet, så de to passer. Det første legeme forbliver som det er.",
   "cutOut.part": "Forbliver som det er",

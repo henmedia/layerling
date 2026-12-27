@@ -1667,6 +1667,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "edge.revertShell": "Vazado (paredes de {size})",
   "editor.tool.cutOut": "Recortar",
   "cutOut.title": "Recortar um sólido de outro",
+  "cutOut.titleMany": "Recortar vários sólidos de outro",
   "cutOut.subtitle": "O primeiro sólido fica como está e o outro recebe o formato dele como cavidade",
   "cutOut.help": "Subtrai uma cópia do primeiro sólido do outro, para que os dois se encaixem. O primeiro sólido fica como está.",
   "cutOut.part": "Fica como está",

@@ -1661,6 +1661,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "edge.revertShell": "Cavidade (paredes de {size})",
   "editor.tool.cutOut": "Recortar",
   "cutOut.title": "Recortar um sólido a partir de outro",
+  "cutOut.titleMany": "Recortar vários sólidos a partir de outro",
   "cutOut.subtitle": "O primeiro sólido mantém-se como está e o outro recebe a sua forma como cavidade",
   "cutOut.help": "Subtrai uma cópia do primeiro sólido ao outro, para que ambos encaixem. O primeiro sólido mantém-se como está.",
   "cutOut.part": "Mantém-se como está",

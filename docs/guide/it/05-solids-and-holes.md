@@ -100,7 +100,7 @@ Per parti che devono combaciare, un albero in un manicotto o una vite in un allo
 
 Con {{ui:cutOut.keepBoth}} la parte è solo una forma di taglio: il corpo esce in due pezzi al suo posto, quello con la cavità e il pezzo che stava dentro la forma di taglio, e la forma di taglio viene eliminata. Così una sezione esce da una fusoliera, o un coperchio da una scatola, in un solo passaggio. Qualsiasi solido può fare da forma di taglio, anche un gruppo o una mesh importata. Con un gioco il pezzo mantiene la sua misura e la cavità cresce, così tra i due resta spazio.
 
-Con tre o più solidi selezionati, layerling sceglie il corpo che si sovrappone al maggior numero degli altri per ricevere tutte le cavità in un solo passaggio; puoi sceglierne un altro sotto {{ui:cutOut.host}}. Le parti rimangono com'è, {{ui:cutOut.clearance}} vale per tutte e {{ui:editor.tool.ungroup}} restituisce ogni cavità singolarmente; {{ui:cutOut.keepBoth}} è disponibile solo per due corpi.
+Con tre o più solidi selezionati, layerling sceglie il corpo che si sovrappone al maggior numero degli altri per ricevere tutte le cavità in un solo passaggio; puoi sceglierne un altro sotto {{ui:cutOut.host}}. Le parti rimangono come sono, {{ui:cutOut.clearance}} vale per tutte e {{ui:editor.tool.ungroup}} restituisce ogni cavità singolarmente; {{ui:cutOut.keepBoth}} è disponibile solo per due corpi.
 
 ## Punzonare un contorno attraverso un corpo
 

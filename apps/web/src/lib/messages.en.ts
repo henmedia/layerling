@@ -1673,6 +1673,7 @@ export const MESSAGES_EN = {
   "edge.revertShell": "Hollowing ({size} walls)",
   "editor.tool.cutOut": "Cut out",
   "cutOut.title": "Cut one body out of another",
+  "cutOut.titleMany": "Cut bodies out of another",
   "cutOut.subtitle": "The first body stays as it is, the other gets its shape as a cavity",
   "cutOut.help": "Subtracts a copy of the first body from the other, so the two fit. The first body stays as it is.",
   "cutOut.part": "Stays as it is",

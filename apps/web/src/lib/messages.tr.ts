@@ -1661,6 +1661,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "edge.revertShell": "İçini boşaltma ({size} duvarlar)",
   "editor.tool.cutOut": "Kesip çıkar",
   "cutOut.title": "Bir gövdeyi diğerinden kesip çıkar",
+  "cutOut.titleMany": "Birden fazla gövdeyi diğerinden kesip çıkar",
   "cutOut.subtitle": "İlk gövde olduğu gibi kalır, diğeri onun şeklini oyuk olarak alır",
   "cutOut.help": "İkisinin birbirine oturması için ilk gövdenin bir kopyasını diğerinden çıkarır. İlk gövde olduğu gibi kalır.",
   "cutOut.part": "Olduğu gibi kalır",
