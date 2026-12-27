@@ -83,6 +83,7 @@ import type { GridfinityLabelTextControls, IconLayerPatch, IconTagControls, Refe
 import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_REFERENCE_IMAGE_BYTES, newImageSides, referenceImageOpacity, referenceImagePixelDistance, referenceImageShape } from "@/lib/referenceImage";
 import { alignCoordinate, alignReferenceBounds, alignedShapesForSelection, middleOnSideAlignmentState } from "@/lib/alignMiddleOnSide";
 import { effectiveMirrorAnchorId, mirroredShapesForSelection } from "@/lib/mirrorPivot";
+import { clashingPockets, correctedOutline, mcpToolInsertOutlines } from "@/lib/toolInsertOutline";
 import { regeneratedToolInsertShape, TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertOf, toolInsertShape, toolPhotoSheet } from "@/lib/editorToolInsert";
 import { MAX_PAPER_SIDE, MIN_PAPER_SIDE, PAPER_FORMAT_IDS, normalizePaperFormat, type PaperCorners } from "@/lib/paperPhoto";
 import {
@@ -27005,8 +27006,13 @@ export function LayerlingEditor({
           ...(typeof params.labelSize === "number" ? { labelSize: params.labelSize } : {}),
           ...(typeof params.labelDepth === "number" ? { labelDepth: params.labelDepth } : {}),
         });
-        const outline = pocketOutline(toolField(picture, draft.sensitivity), draft.clearance, draft.smoothing);
-        const order = numberedPockets(outline.rings);
+        const found = pocketOutline(toolField(picture, draft.sensitivity), draft.clearance, draft.smoothing);
+        // The pockets keep the numbers they were found with, also where a corrected outline reaches further left.
+        const order = numberedPockets(found.rings);
+        const corrections = params.outlines === undefined ? [] : mcpToolInsertOutlines(params.outlines, found.rings, order);
+        const outline = correctedOutline(found, corrections);
+        const clashing = clashingPockets(outline.rings, corrections).rings.map((ring) => order.indexOf(outline.rings.indexOf(ring)) + 1).sort((a, b) => a - b);
+        if (clashing.length) throw new Error(`outlines must not cross themselves or run into another pocket: see pocket ${clashing.join(", ")}`);
         const labels = params.labels === undefined ? [] : mcpToolInsertLabels(params.labels, outline.rings, order);
         const labelled = { ...draft, labels };
         await loadToolInsertLabelFonts(labels);

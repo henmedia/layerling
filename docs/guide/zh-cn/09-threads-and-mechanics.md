@@ -251,6 +251,8 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 如果把不是工具的东西（污点、阴影、纸上的记号）当成了工具，就在{{ui:toolInsert.clickMode}}中选择{{ui:toolInsert.clickMode.pocket}}，然后单击它的凹槽：凹槽会画成虚线，不会做进内衬。再次单击可恢复。图片右上角的按钮（{{ui:toolInsert.enlarge}}）会在编辑器上方放大显示图片，方便精确放置角点和指槽；同一个按钮或 Escape 可恢复小图。
 
+如果图片没有得到好的轮廓（带进了阴影，或缺少反光的部分），就在{{ui:toolInsert.clickMode}}中选择{{ui:toolInsert.clickMode.outline}}：每个轮廓都会显示它的点。拖动点可移动它，单击线条可添加新点，单击某个点可去掉它；在放大的图片中最方便。{{ui:toolInsert.outlineUndo}}撤销上一次改动，{{ui:toolInsert.outlineReset}}恢复所有轮廓。手动修正过的凹槽在更改{{ui:toolInsert.sensitivity}}、{{ui:toolInsert.clearance}}或{{ui:toolInsert.smoothing}}时保持不变，所以请先设置这些。移动纸张的角点或选择其他照片会丢掉修正。与自身交叉或伸进其他凹槽的轮廓会变红，改正后才能制作内衬。
+
 用 SVG 文件时，每个闭合轮廓就是一件工具，小于 12 mm² 的碎点除外。{{ui:toolInsert.drawingWidth}} 设定整个图形的宽度，单位为 mm；初始值是 SVG 自身的尺寸。
 
 其余设置对两者都一样：

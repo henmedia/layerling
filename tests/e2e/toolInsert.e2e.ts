@@ -9,6 +9,7 @@ import { GRIDFINITY_MAGNET_DEPTH, GRIDFINITY_MAGNET_DIAMETER } from "@/lib/gridf
 import { cadSketchRegions } from "@/lib/sketchCadProfile";
 import { pathWire } from "@/lib/sketchCadWire";
 import { pocketOutline, pocketSketchProfile, TOOL_INSERT_DEFAULTS, toolField, toolInsertPlan, type ToolInsertSettings, type ToolPicture } from "@/lib/toolInsert";
+import { clashingPockets, correctedOutline, outlineWithPointAdded, outlineWithPointAt, outlineSpotAt, withPocketCorrection } from "@/lib/toolInsertOutline";
 import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -82,6 +83,17 @@ function extent(shape: WorkplaneShape) {
     return max - min;
   };
   return { width: span(0), height: span(1), depth: span(2) };
+}
+
+/** The bar's pocket with the middle of its left side pulled `by` mm further left, as it is dragged in the window's picture. */
+function pulledBar(found: ReturnType<typeof outlineOf>, by: number) {
+  const hold = outlineSpotAt(found.rings, { x: 29, y: 35 }, 2)!;
+  const ring = hold.share === null ? hold.ring : outlineWithPointAdded(hold.ring, hold.index, hold.share);
+  const index = hold.share === null ? hold.index : hold.index + 1;
+  const corrections = withPocketCorrection([], hold.ring, outlineWithPointAt(ring, index, { x: hold.x - by, y: hold.y }));
+  const outline = correctedOutline(found, corrections);
+  expect(clashingPockets(outline.rings, corrections).rings).toEqual([]);
+  return outline;
 }
 
 describe("the tool insert as a group", () => {
@@ -318,6 +330,19 @@ describe("the tool insert as a group", () => {
     expect((next.groupedShapes ?? []).filter((part) => part.kind === "text").map((part) => part.text).sort()).toEqual(["PLIERS", "Tape"]);
   });
 
+  it("is as large as an outline corrected by hand needs, and keeps the correction when it is made anew (Discussion #2427)", async () => {
+    const found = outlineOf(sheet(180, 70, barAndRound), 1);
+    const outline = pulledBar(found, 12);
+    const set = settings({ clearance: 1, pocketDepth: 8, floor: 2, rim: 5, cornerRadius: 0 });
+    const [before, after] = [await toolInsertShape(found, set, LIMIT), await toolInsertShape(outline, set, LIMIT)];
+    // Pulled 12 mm to the left, where the bar's edge was the pockets' own.
+    expect(extent(after).width).toBeCloseTo(extent(before).width + 12, 0);
+    const kept = toolInsertOf(after)!;
+    expect(kept.pockets.rings).toEqual(outline.rings);
+    const next = await regeneratedToolInsertShape(after, kept.pockets, { ...kept.settings, pocketDepth: 12 }, LIMIT);
+    expect(extent(next).width).toBeCloseTo(extent(after).width, 3);
+  });
+
   it("never engraves deeper than the pockets, so the floor stays whole (Discussion #3084)", async () => {
     const outline = outlineOf(sheet(120, 70, bar), 1);
     const insert = await toolInsertShape(outline, settings({ clearance: 1, pocketDepth: 1, floor: 0.6, labelDepth: 5, labels: [{ id: "label-1", x: 60, y: 35, text: "Saw" }] }), LIMIT);
@@ -357,5 +382,18 @@ describe("the pockets' outline as an exact body", () => {
     // Where they lie on the sheet: the bar's left edge 29 mm from the left, the round's right edge at 141 mm.
     expect(Math.abs(solids[0].xmin - 29)).toBeLessThan(0.5);
     expect(Math.abs(solids[1].xmax - 141)).toBeLessThan(0.5);
+  });
+
+  it("is a valid solid as well where an outline was corrected by hand (Discussion #2427)", () => {
+    const outline = pulledBar(outlineOf(sheet(180, 70, barAndRound), 1), 12);
+    let id = 0;
+    const regions = cadSketchRegions(pocketSketchProfile(outline, { x: 0, y: 0 }, (prefix) => `${prefix}-${(id += 1)}`));
+    expect(regions).toHaveLength(2);
+    const boxes = regions.map((region) => {
+      const solid = cad.extrude(cad.makeFace(pathWire(cad, region.outer)), 0, 10, 0);
+      expect(cad.isValid(solid)).toBe(true);
+      return cad.getBoundingBox(solid);
+    });
+    expect(Math.min(...boxes.map((box) => box.xmin))).toBeCloseTo(17, 0);
   });
 });

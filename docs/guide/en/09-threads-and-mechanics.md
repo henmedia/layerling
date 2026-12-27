@@ -251,6 +251,8 @@ For a photo, lay the tools on a sheet of paper on a darker table, the way they s
 
 If something that is no tool was taken for one - a speck, a shadow, a mark on the paper - choose {{ui:toolInsert.clickMode.pocket}} under {{ui:toolInsert.clickMode}} and click in its pocket: it is drawn dashed and left out of the insert. A second click puts it back. The button at the picture's top right corner ({{ui:toolInsert.enlarge}}) shows the picture large over the editor, to set the corners and the grip recesses exactly; the same button or Escape makes it small again.
 
+Where the picture did not give an outline well - a shadow was taken along, a shiny part is missing - choose {{ui:toolInsert.clickMode.outline}} under {{ui:toolInsert.clickMode}}: every outline then shows its points. Drag a point to move it, click on the line to set a new one, and click a point to take it out; this is easiest in the large picture. {{ui:toolInsert.outlineUndo}} takes the last change back, and {{ui:toolInsert.outlineReset}} brings all outlines back. A pocket corrected by hand stays as you made it when you change {{ui:toolInsert.sensitivity}}, {{ui:toolInsert.clearance}} or {{ui:toolInsert.smoothing}}, so set those first. Moving the corners of the sheet or choosing another photo drops the corrections. An outline that crosses itself or runs into another pocket turns red, and the insert can only be made once that is put right.
+
 For an SVG file, every closed outline is a tool, except specks smaller than 12 mm². {{ui:toolInsert.drawingWidth}} sets how wide the whole drawing is in mm; it starts at the SVG's own size.
 
 The other settings are the same for both:

@@ -251,6 +251,8 @@ Kohdan {{ui:toolInsert.view}} valinta {{ui:toolInsert.view.sheet}} näyttää va
 
 Jos jokin, mikä ei ole työkalu, tulkittiin työkaluksi - tahra, varjo tai merkki paperissa -, valitse kohdassa {{ui:toolInsert.clickMode}} {{ui:toolInsert.clickMode.pocket}} ja napsauta sen taskua: se piirretään katkoviivalla eikä tule mukaan sisäosaan. Toinen napsautus palauttaa sen. Kuvan oikean yläkulman painike ({{ui:toolInsert.enlarge}}) näyttää kuvan suurena editorin päällä, jotta kulmat ja sormikolot voi asettaa tarkasti; sama painike tai Esc pienentää sen taas.
 
+Jos kuvasta ei saatu hyvää ääriviivaa - varjo tuli mukaan tai kiiltävä osa puuttuu -, valitse kohdassa {{ui:toolInsert.clickMode}} {{ui:toolInsert.clickMode.outline}}: silloin jokainen ääriviiva näyttää pisteensä. Siirrä pistettä vetämällä, lisää uusi napsauttamalla viivaa ja poista piste napsauttamalla sitä; helpointa se on suuressa kuvassa. {{ui:toolInsert.outlineUndo}} kumoaa viimeisimmän muutoksen, ja {{ui:toolInsert.outlineReset}} palauttaa kaikki ääriviivat. Käsin korjattu tasku pysyy sellaisena kuin sen teit, kun muutat asetuksia {{ui:toolInsert.sensitivity}}, {{ui:toolInsert.clearance}} tai {{ui:toolInsert.smoothing}}, joten säädä ne ensin. Arkin kulmien siirtäminen tai toisen kuvan valitseminen poistaa korjaukset. Ääriviiva, joka leikkaa itsensä tai osuu toiseen taskuun, muuttuu punaiseksi, ja sisäosan voi tehdä vasta, kun se on korjattu.
+
 SVG-tiedostossa jokainen suljettu ääriviiva on työkalu, lukuun ottamatta alle 12 mm²:n täpliä. Asetus {{ui:toolInsert.drawingWidth}} määrää koko piirroksen leveyden millimetreinä; aluksi se on SVG-tiedoston oma koko.
 
 Muut asetukset ovat samat molemmille:

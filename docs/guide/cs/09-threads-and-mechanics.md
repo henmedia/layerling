@@ -251,6 +251,8 @@ Pro fotografii položte nástroje na list papíru na tmavším stole tak, jak ma
 
 Pokud bylo za nástroj vzato něco, co nástrojem není - skvrna, stín, značka na papíře -, zvolte pod {{ui:toolInsert.clickMode}} možnost {{ui:toolInsert.clickMode.pocket}} a klikněte do jeho lůžka: vykreslí se čárkovaně a do vložky se nedostane. Druhé kliknutí ho vrátí. Tlačítko v pravém horním rohu obrázku ({{ui:toolInsert.enlarge}}) ukáže obrázek velký přes editor, abyste mohli přesně nastavit rohy a prohlubně pro prsty; totéž tlačítko nebo Escape ho opět zmenší.
 
+Kde obrázek nedal obrys dobře - přibral se stín, chybí lesklá část -, zvolte pod {{ui:toolInsert.clickMode}} možnost {{ui:toolInsert.clickMode.outline}}: každý obrys pak ukáže své body. Tažením bod posunete, kliknutím na čáru přidáte nový a kliknutím na bod ho odeberete; nejsnáze to jde ve velkém obrázku. {{ui:toolInsert.outlineUndo}} vrátí poslední změnu a {{ui:toolInsert.outlineReset}} vrátí všechny obrysy. Ručně opravené lůžko zůstane, jak jste ho udělali, i když změníte {{ui:toolInsert.sensitivity}}, {{ui:toolInsert.clearance}} nebo {{ui:toolInsert.smoothing}}, proto je nastavte nejdřív. Posunutím rohů listu nebo volbou jiné fotky se opravy ztratí. Obrys, který kříží sám sebe nebo zasahuje do jiného lůžka, zčervená a vložku lze vytvořit, až když to napravíte.
+
 U souboru SVG je každý uzavřený obrys jedním nástrojem, kromě drobných skvrn menších než 12 mm². {{ui:toolInsert.drawingWidth}} určuje, jak široká je celá kresba v mm; na začátku je tam vlastní velikost souboru SVG.
 
 Ostatní nastavení jsou pro obojí stejná:
