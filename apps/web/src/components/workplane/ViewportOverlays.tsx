@@ -43,6 +43,7 @@ import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { shapeDrillPointLength } from "@/lib/drillPoint";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { fontChangeCount } from "@/lib/textFonts";
+import { registerSessionCacheCleanup } from "@/lib/sessionCacheRelease";
 
 /** Light-blue chrome for origin-distance lines, matching `.origin-dimension-value`. */
 const ORIGIN_DIMENSION_LINE_COLOR = { light: "#6ec4e8", dark: "#8fd4f0" } as const;
@@ -3051,6 +3052,13 @@ function sameShapeApartFromPosition(a: WorkplaneShape, b: WorkplaneShape) {
   return true;
 }
 
+function shapeForProjectionBoundsCache(shape: WorkplaneShape): WorkplaneShape {
+  if (shape.paint === undefined) return shape;
+  const copy: WorkplaneShape = { ...shape };
+  delete copy.paint;
+  return copy;
+}
+
 function importedShapeProjectionBounds(
   shape: WorkplaneShape,
   xAxis: THREE.Vector3,
@@ -3072,7 +3080,7 @@ function importedShapeProjectionBounds(
   }
   let entry = meshCache.find((candidate) => sameShapeApartFromPosition(candidate.shape, shape));
   if (!entry) {
-    entry = { shape, byAxis: new Map() };
+    entry = { shape: shapeForProjectionBoundsCache(shape), byAxis: new Map() };
     meshCache.push(entry);
     if (meshCache.length > MAX_PROJECTION_BOUNDS_PER_MESH) meshCache.shift();
   }
@@ -3239,6 +3247,9 @@ const MAX_REACHES_PER_BODY = 16;
 /** Those measured last, newest last: a body that was only moved is a new one and takes its reach from here. */
 const measuredReaches: MeasuredReach[] = [];
 const MAX_MEASURED_REACHES = 256;
+registerSessionCacheCleanup(() => {
+  measuredReaches.length = 0;
+});
 
 /** Whether each of these axes runs along one of the body's own: turned by quarter turns against them, or not at all. */
 function standsAlongAxes(shape: WorkplaneShape, axes: readonly THREE.Vector3[]) {
@@ -3325,7 +3336,7 @@ export function measuredShapeExtent(shape: WorkplaneShape, xAxis: THREE.Vector3,
       });
     }
     if (![...min.toArray(), ...max.toArray()].every(Number.isFinite)) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
-    known = { shape, key, min, max };
+    known = { shape: shapeForProjectionBoundsCache(shape), key, min, max };
     measuredReaches.push(known);
     if (measuredReaches.length > MAX_MEASURED_REACHES) measuredReaches.shift();
   }
@@ -3539,6 +3550,7 @@ export function pruneUnusedSharedViewportResources() {
     materials += 1;
   }
   unusedSharedVerticesBound = 0;
+  measuredReaches.length = 0;
   return { geometries, materials };
 }
 
