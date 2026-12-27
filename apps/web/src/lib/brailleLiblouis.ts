@@ -126,9 +126,14 @@ async function loadInBrowser(attempt: number): Promise<LiblouisRuntime> {
     }>,
     Promise.all(
       LIBLOUIS_UEB_TABLES.map(async (name) => {
-        const res = await fetch(urls.tableUrl(name));
-        if (!res.ok) throw new Error(`Could not load liblouis table ${name} (${res.status})`);
-        return { name, bytes: new Uint8Array(await res.arrayBuffer()) };
+        try {
+          const res = await fetch(urls.tableUrl(name));
+          if (!res.ok) throw new Error(`Could not load liblouis table ${name} (${res.status})`);
+          return { name, bytes: new Uint8Array(await res.arrayBuffer()) };
+        } catch (error) {
+          if (error instanceof Error && error.message.startsWith("Could not load liblouis table ")) throw error;
+          throw new Error(`Could not load liblouis table ${name}`);
+        }
       }),
     ),
   ]);

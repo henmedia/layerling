@@ -122,6 +122,8 @@ export const IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT = 150000;
 export const COPLANAR_BOOLEAN_RESCUE_DEGREES = 0.02;
 
 let manifoldRuntimePromise: Promise<ManifoldToplevel> | null = null;
+let manifoldModuleFactory: { base: string; load: typeof manifoldModule } | null = null;
+let manifoldScriptAttempt = 0;
 
 /** Lets a real grouping action load the runtime again after an idle preload was interrupted. */
 export function resetManifoldRuntime() {
@@ -137,6 +139,7 @@ let manifoldAssetBaseOverride: string | null = null;
 
 export function setManifoldAssetBase(base: string) {
   manifoldAssetBaseOverride = base;
+  if (manifoldModuleFactory && manifoldModuleFactory.base !== base) manifoldModuleFactory = null;
 }
 
 export function getManifoldRuntime() {
@@ -145,8 +148,23 @@ export function getManifoldRuntime() {
   // Loaded or loading already: no new import of manifold.js on every boolean (Antigravity, round 20).
   if (manifoldRuntimePromise) return manifoldRuntimePromise;
   const assetBase = manifoldAssetBaseOverride ?? (typeof window === "undefined" ? "/" : new URL(".", window.location.href).href);
-  const manifoldScriptUrl = new URL("manifold.js", assetBase).href;
-  const runtimeModule = import(/* webpackIgnore: true */ manifoldScriptUrl).then((module) => (module as { default: typeof manifoldModule }).default);
+  // A failed dynamic import(url) stays poisoned in the browser's module map for that exact URL; appending ?retry=N
+  // on subsequent tries forces a fresh fetch while the service worker still matches PRECACHED on url.pathname.
+  const scriptName = manifoldScriptAttempt > 0 ? `manifold.js?retry=${manifoldScriptAttempt}` : "manifold.js";
+  const manifoldScriptUrl = new URL(scriptName, assetBase).href;
+  const runtimeModule = manifoldModuleFactory?.base === assetBase
+    ? Promise.resolve(manifoldModuleFactory.load)
+    : import(/* webpackIgnore: true */ manifoldScriptUrl).then(
+        (module) => {
+          const factory = (module as { default: typeof manifoldModule }).default;
+          manifoldModuleFactory = { base: assetBase, load: factory };
+          return factory;
+        },
+        (error) => {
+          manifoldScriptAttempt += 1;
+          throw error;
+        },
+      );
   // Drop a rejected attempt so a transient failure (e.g. a network blip
   // fetching the manifold wasm) can be retried on the next call instead of
   // poisoning every boolean operation for the rest of the session - same fix

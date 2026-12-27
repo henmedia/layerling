@@ -12,14 +12,22 @@ import { assertCadKernelRunnable } from "@/lib/wasmSupport";
 // OCCT_INDEX_URL is typed as string (not a literal) so TypeScript treats the
 // dynamic import as runtime-resolved rather than a module to resolve.
 const OCCT_INDEX_URL: string = `${CAD_MODIFIER_RUNTIME_BASE}/index.js`;
+const OCCT_MODULE_URL: string = `${CAD_MODIFIER_RUNTIME_BASE}/occt-wasm.js`;
 const OCCT_WASM_URL = `${CAD_MODIFIER_RUNTIME_BASE}/occt-wasm.wasm`;
 
 export type Brep = typeof import("brepjs");
 export type BrepSolid = ReturnType<Brep["box"]>;
 type OcctWasmModule = typeof import("occt-wasm");
+type OcctModuleFactory = OcctWasmModule["OcctKernel"] extends { init(options?: { createModule?: infer F }): unknown } ? NonNullable<F> : never;
 
 let brepReady: Promise<Brep> | null = null;
 let rawKernel: import("occt-wasm").OcctKernel | null = null;
+let occtIndexModule: OcctWasmModule | null = null;
+let occtIndexAttempt = 0;
+let occtModuleFactory: OcctModuleFactory | null = null;
+let occtModuleAttempt = 0;
+
+const retryUrl = (url: string, attempt: number) => (attempt > 0 ? `${url}?retry=${attempt}` : url);
 
 /** The kernel instance behind brepjs once loadBrepWithOcct has finished, for callers that build solids with the kernel's own calls. */
 export function occtKernel() {
@@ -50,8 +58,23 @@ export async function loadBrepWithOcct(): Promise<Brep> {
   // instead of poisoning STEP for the rest of the session.
   brepReady ??= (async () => {
     const brep = await loadRepairing(() => import("brepjs"));
-    const occt = (await import(/* webpackIgnore: true */ OCCT_INDEX_URL)) as unknown as OcctWasmModule;
-    const kernel = await occt.OcctKernel.init({ wasm: OCCT_WASM_URL });
+    // A failed dynamic import(url) stays poisoned in the browser's module map for that exact URL; loading both
+    // index.js and occt-wasm.js here with ?retry=N lets the next attempt recover once the server answers again,
+    // instead of OcctKernel.init's unretried dynamic load of occt-wasm.js failing for good.
+    const occt = occtIndexModule ?? (await import(/* webpackIgnore: true */ retryUrl(OCCT_INDEX_URL, occtIndexAttempt)).catch((error) => {
+      occtIndexAttempt += 1;
+      throw error;
+    })) as unknown as OcctWasmModule;
+    occtIndexModule = occt;
+    const createModule = occtModuleFactory ?? await (import(/* webpackIgnore: true */ retryUrl(OCCT_MODULE_URL, occtModuleAttempt)) as Promise<{ default: OcctModuleFactory }>).then(
+      (imported) => imported.default,
+      (error) => {
+        occtModuleAttempt += 1;
+        throw error;
+      },
+    );
+    occtModuleFactory = createModule;
+    const kernel = await occt.OcctKernel.init({ createModule, wasm: OCCT_WASM_URL });
     rawKernel = kernel;
     brep.registerKernel("occt-wasm", brep.OcctWasmAdapter.fromKernel(kernel));
     return brep;
