@@ -8,7 +8,7 @@ import type { RuinBrick, RuinCut, RuinResult, RuinSettings } from "@/lib/brickRu
 import { createLocalId } from "@/lib/localIds";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { LOOSE_BRICK_NAME, LOOSE_PLASTER_NAME } from "@/lib/surfaceTextureLooseBricks";
-import { surfaceTextureInputAsync } from "@/lib/surfaceTextureShape";
+import { surfaceTextureInput, surfaceTextureInputAsync } from "@/lib/surfaceTextureShape";
 import { canonicalizeShape, isNonSolidShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -48,7 +48,7 @@ function brickOf(part: WorkplaneShape): RuinBrick {
   const way = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyQuaternion(turn).toArray() as Vec3;
   const center: Vec3 = [part.x, (part.elevation ?? 0) + part.height / 2, part.z];
   if (part.kind === "box") return { center, u: way(1, 0, 0), v: way(0, 1, 0), n: way(0, 0, 1), size: [shapeWidth(part), part.height, shapeDepth(part)] };
-  return { center, u: way(1, 0, 0), v: way(0, 0, -1), n: way(0, 1, 0), size: [shapeWidth(part), shapeDepth(part), part.height], odd: true };
+  return { center, u: way(1, 0, 0), v: way(0, 0, -1), n: way(0, 1, 0), size: [shapeWidth(part), shapeDepth(part), part.height], body: surfaceTextureInput(part) };
 }
 
 /** A body with loose bricks taken apart: the wall, its bricks, and what else someone put into the bundle. */

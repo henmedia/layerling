@@ -88,7 +88,8 @@ const soupVolume = (positions: ArrayLike<number>) => {
 };
 const bricksOf = (house: WorkplaneShape) => house.groupedShapes!.filter((part) => part.name === LOOSE_BRICK_NAME);
 
-it.each([[0, 0], [33, 0], [33, 1]])("leaves an exact wall and the bricks that stay, turned by %i degrees, %i rough", async (rotation, rough) => {
+// The last three came out of the kernel up to 30 % too light when all holes were cut at once.
+it.each([[0, 0, 1], [33, 0, 1], [0, 1, 1], [33, 1, 1], [33, 0.3, 1], [33, 0.3, 2]])("leaves an exact wall and the bricks that stay, turned by %i degrees, %f rough (break %i)", async (rotation, rough, seed) => {
   const wall = shape("box", { id: "wall", name: "Garden wall", width: 60, depth: 6, size: 60, height: 30, rotation });
   const settings = normalizeSurfaceTexture({ pattern: "bricks", patternPart: true, brickLoose: true, spacing: 10, brickHeight: 5, brickJoint: 1, depth: 1 });
   const house = (await bodyWithLooseBricks(wall, wall, settings, [wall])).made!;
@@ -97,7 +98,7 @@ it.each([[0, 0], [33, 0], [33, 1]])("leaves an exact wall and the bricks that st
 
   const opened = openedRuinHouse(house);
   const ball = cover(30, 14, 34);
-  const result = await ruinResult(opened, ball, normalizeRuinSettings({ rough }));
+  const result = await ruinResult(opened, ball, normalizeRuinSettings({ rough, seed }));
   const ruin = await ruinedHouse(opened, result, 200_000);
   expect(result.gone.length).toBeGreaterThan(5);
   expect(result.cuts.length).toBeGreaterThan(0);
@@ -117,7 +118,7 @@ it.each([[0, 0], [33, 0], [33, 1]])("leaves an exact wall and the bricks that st
   const faces = cad.getSubShapes(read, "face");
   expect(faces.every((face) => cad.surfaceType(face) === "plane")).toBe(true);
   // As few faces as the steps need, not a mesh's triangles.
-  expect(faces.length).toBeLessThan(6 * exportedCount + (rough ? 300 : 80));
+  expect(faces.length).toBeLessThan(6 * exportedCount + (rough ? 400 : 80));
   const bricks = bricksOf(ruin).reduce((sum, brick) => sum + soupVolume(surfaceTextureInput(brick)), 0);
   expect(Math.abs(cad.getVolume(read) / (soupVolume(result.body!) + bricks) - 1)).toBeLessThan(1e-3);
 

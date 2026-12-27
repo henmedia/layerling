@@ -570,7 +570,7 @@ export type ExactExportBudget = {
   /** Memoizes openedPartDiffers per (group, part) within one export. */
   differsCache?: WeakMap<WorkplaneShape, WeakMap<WorkplaneShape, boolean>>;
   /** How the cut group being built takes the stretch of what it holds (buildOpenableGroupScope); unset outside of one. */
-  stretching?: { whole: boolean; parts: number };
+  stretching?: { whole: boolean; parts: number; /** Cut the holes one after another. */ oneByOne: boolean; /** Some cut was too large to be measured. */ unmeasured: boolean };
 };
 
 /**
@@ -1654,6 +1654,8 @@ const STRETCHED_VOLUME_TOLERANCE = 0.005;
  * The parts of a plain group as exact bodies. A cut group whose parts were stretched one by one is checked against its
  * drawn body: now and then the kernel cuts such free-form bodies wrongly, and then the group is built at its own size
  * and stretched as a whole. That is taken only where it mends the volume: it makes every face a free-form one.
+ * So is one whose holes have too many faces to be measured as they are cut: all at once the kernel now and then took a
+ * third of a wall with a ragged break along (Discussion #3107), and then they are cut one after another.
  */
 async function buildOpenableGroupScope(
   brep: Brep,
@@ -1663,12 +1665,12 @@ async function buildOpenableGroupScope(
   join?: GroupJoin,
 ): Promise<ScopePart[]> {
   if (budget.stretching || !shape.importedMesh) return buildGroupScopeOnce(brep, shape, skipped, budget, join);
-  const build = async (whole: boolean) => {
+  const build = async (whole: boolean, oneByOne = false) => {
     const left: SkippedShape[] = [];
-    budget.stretching = { whole, parts: 0 };
+    budget.stretching = { whole, parts: 0, oneByOne, unmeasured: false };
     try {
       const parts = await buildGroupScopeOnce(brep, shape, left, budget, join);
-      return { parts, left, stretched: budget.stretching.parts > 0 };
+      return { parts, left, stretched: budget.stretching.parts > 0, unmeasured: budget.stretching.unmeasured };
     } finally {
       budget.stretching = undefined;
     }
@@ -1677,7 +1679,7 @@ async function buildOpenableGroupScope(
   let best = await build(false);
   const took = performance.now() - started;
   // The second way takes about as long again; what else is in the design needs its time too.
-  if (best.stretched && budget.until - performance.now() > 2 * took + 2000) {
+  if ((best.stretched || best.unmeasured) && budget.until - performance.now() > 2 * took + 2000) {
     const drawn = Math.abs(meshMeasures(meshForShape(shape), [1, 1, 1]).volume);
     const volumeOf = ({ parts }: { parts: ScopePart[] }) => parts.reduce((total, part) => {
       return total + (volumeAlone(part.solid) ?? NaN);
@@ -1686,7 +1688,7 @@ async function buildOpenableGroupScope(
     const first = volumeOf(best);
     if (drawn > 0 && off(first) > STRETCHED_VOLUME_TOLERANCE) {
       try {
-        const whole = await build(true);
+        const whole = await build(best.stretched, !best.stretched);
         const second = volumeOf(whole);
         // Bodies that overlap count twice and a part left out is missing, so neither sum may meet the drawing: what
         // tells is which is clearly closer, or with a part left out, that they differ, as the first way is the frailer.
@@ -1959,7 +1961,9 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
         const onPlainUnsound = () => {
           for (const hole of overlapping) poisonedHoles.add(hole);
         };
-        const cut = overlapping.some((hole) => hole.madeFrom)
+        if (budget.stretching && !overlapping.some((hole) => hole.madeFrom) && !cutIsMeasured(part.solid, originals)) budget.stretching.unmeasured = true;
+        const oneByOne = budget.stretching?.oneByOne && !overlapping.some((hole) => hole.madeFrom) ? checkedCut(brep, getSpareBody(), getSpares()) : null;
+        const cut = oneByOne ? oneByOne : overlapping.some((hole) => hole.madeFrom)
           ? cutWithMeshHoles(brep, part.solid, overlapping, originals, getSpares, skipped, getSpareBody, onPlainUnsound)
           : cutExactHoles(brep, part.solid, originals, getSpares, getSpareBody, onPlainUnsound);
         if (cut) {
