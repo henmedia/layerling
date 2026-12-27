@@ -3,6 +3,7 @@ import { disposeManifold, targetsToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { t } from "@/lib/i18n";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
+import { isProgramLoadErrorMessage } from "@/lib/programLoadError";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import { createLocalId } from "@/lib/localIds";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
@@ -751,6 +752,7 @@ export function flexiErrorMessage(error: FlexiError, workspace: FlexiLengthWorks
     case "empty":
       return t("flexi.error.empty", { link: error.joint });
     default:
+      if (error.message && isProgramLoadErrorMessage(error.message)) return localizedErrorDetail(error.message);
       return error.message ? t("flexi.error.kernel", { message: localizedErrorDetail(error.message) }) : t("flexi.error.kernelUnknown");
   }
 }

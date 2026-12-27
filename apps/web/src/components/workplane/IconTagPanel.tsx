@@ -7,14 +7,14 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { DEFAULT_ICON_TAG_FINISHED_WIDTH, iconWidthForFinishedWidth, MAX_ICON_TAG_FINISHED_WIDTH, MIN_ICON_TAG_FINISHED_WIDTH } from "@/lib/iconTag";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
-import { localizedError } from "@/lib/userErrors";
+import { localizedThrownError } from "@/lib/userErrors";
 import { parseLengthInput } from "@/lib/measurementUnits";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT, pictureHasTransparency, tracedIconSource, type IconPart, type IconSource } from "@/lib/pictureIcon";
 import { useLanguage } from "@/lib/useLanguage";
 
 const PARTS: readonly IconPart[] = ["dark", "light", "whole"];
 
-const errorText = (reason: unknown) => (reason instanceof Error ? localizedError(reason.message) : String(reason));
+const errorText = (reason: unknown) => localizedThrownError(reason);
 
 /**
  * The icon tag window: the shape library's Icon tag opens it. Browse for an SVG, PNG or JPG file,

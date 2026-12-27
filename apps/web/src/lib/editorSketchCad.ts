@@ -3,6 +3,7 @@ import { flushSketchSolid } from "@/lib/flushSketch";
 import { t, tPlural } from "@/lib/i18n";
 import { isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
+import { isProgramLoadErrorMessage } from "@/lib/programLoadError";
 import { createKernelGate, isKernelStatusMessage, type KernelGate } from "@/lib/cadKernelGate";
 import { cloneSketchProfile } from "@/lib/sketchSmoothHandles";
 import { canonicalizeShape, cleanNearZero, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
@@ -385,7 +386,7 @@ export async function cadShapeFromSketchSweep(profile: SketchProfile, existing?:
     );
   }
   const response = await requestSketchCad({ type: "build", profile: cloneSketchProfile(profile), height: MIN_SHAPE_DIMENSION, sweep: true }, SKETCH_SWEEP_TIMEOUT_MS);
-  if (response.type === "error") throw new Error(t("sketch.sweepFailed"));
+  if (response.type === "error") throw new Error(isProgramLoadErrorMessage(response.message) ? response.message : t("sketch.sweepFailed"));
   const source = canonicalizeShape({
     ...(existing ?? {
       id: createLocalId("sketch-sweep"),

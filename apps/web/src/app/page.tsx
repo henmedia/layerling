@@ -63,7 +63,8 @@ import type { EditorHistoryEntry } from "@/lib/editorHistory";
 import { signatureFromSerialized } from "@/lib/resourceSignature";
 import { notesForHistoryIndex } from "@/lib/workplaneNotes";
 import { detectLanguage, getRequestedLanguage, numberLocale, setLanguage, t, tPlural, translate, type Language } from "@/lib/i18n";
-import { localizedError } from "@/lib/userErrors";
+import { isProgramLoadError } from "@/lib/programLoadError";
+import { localizedError, localizedThrownError } from "@/lib/userErrors";
 import { saveWithLessHistoryIfNeeded } from "@/lib/historyTrim";
 import { describeSaveError, probeBrowserStorage, saveFailureKind, retryQuotaWrite, storageWriteRefused, storageProbeText } from "@/lib/saveFailureDiagnosis";
 import type { UnsavedDesign } from "@/components/UnsavedDesignBanner";
@@ -6021,9 +6022,9 @@ export default function Home() {
       let modelImport: typeof import("@/lib/modelImport");
       try {
         modelImport = await loadRepairing(() => import("@/lib/modelImport"));
-      } catch {
+      } catch (error) {
         // The import code did not load (offline, a newer release on the server): a word instead of nothing at all.
-        setDashboardNotice(t("notice.importProjectFailed"));
+        setDashboardNotice(isProgramLoadError(error) ? localizedThrownError(error) : t("notice.importProjectFailed"));
         return;
       }
       const { importFailureReason, importFailureSummary, importModelFiles } = modelImport;
@@ -6558,8 +6559,8 @@ export default function Home() {
 
   /** What the server refused, said where the design is seen: the start page's line is not there while the editor is open. */
   const sayServerFailure = (projectId: string, error: unknown, fallback: string) => {
-    // A TypeError is fetch without a connection: its English words help nobody.
-    const text = error instanceof Error && error.message && !(error instanceof TypeError) ? localizedError(error.message) : fallback;
+    // A TypeError is fetch without a connection: its English words help nobody. A program chunk load error says so.
+    const text = error instanceof Error && error.message && (isProgramLoadError(error) || !(error instanceof TypeError)) ? localizedError(error.message) : fallback;
     if (viewRef.current === "editor" && activeProjectIdRef.current === projectId) setOpenedMessage({ projectId, text, wrong: true });
     else setDashboardNotice(text, true);
   };

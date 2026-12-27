@@ -6,7 +6,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { numberLocale, t } from "@/lib/i18n";
-import { localizedError } from "@/lib/userErrors";
+import { localizedThrownError } from "@/lib/userErrors";
 import { parseLengthInput } from "@/lib/measurementUnits";
 import {
   DEFAULT_QR_CODE_HEIGHT,
@@ -37,7 +37,7 @@ import { useLanguage } from "@/lib/useLanguage";
 /** How much of the code each level can lose and still be read, as the standard gives it. */
 const RECOVERY: Record<QrErrorCorrection, number> = { L: 7, M: 15, Q: 25, H: 30 };
 
-const errorText = (reason: unknown) => (reason instanceof Error ? localizedError(reason.message) : String(reason));
+const errorText = (reason: unknown) => localizedThrownError(reason);
 // In the app's language, not the browser's: the separator matches the rest of the editor's numbers.
 const formatMm = (value: number) => (Math.round(value * 100) / 100).toLocaleString(numberLocale(), { maximumFractionDigits: 2 });
 

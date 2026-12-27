@@ -6,6 +6,7 @@ import { SHELL_INSERT_RULE, shellInsertForSolids, type ShellInsertError, type Sh
 import type { ShellRailKind } from "@/lib/shellRailLimits";
 import { canonicalizeShape, shapeDepth } from "@/lib/workplaneShapes";
 import { noteManifoldFault } from "@/lib/manifoldHandle";
+import { isProgramLoadError } from "@/lib/programLoadError";
 import type { ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /** How far in front of its box a loose insert is laid, in mm. */
@@ -28,7 +29,7 @@ export function shellInsertRule(old: WorkplaneShape | undefined): number | undef
  * `rails` lays it on the rails the box has, and `front` puts a front before the box's face. `rule` (`shellInsertRule`) is
  * kept with it.
  */
-export async function shellInsertForShapes(divided: WorkplaneShape, smooth: WorkplaneShape, options: { play?: number; name: string; also?: WorkplaneShape; hardware?: WorkplaneShape[]; lidPosts?: boolean; edgeHinges?: readonly ShellSide[]; filledHinge?: number; wall?: number; lidRoom?: number; plain?: boolean; height?: number; seat?: number; knob?: ShellInsertKnobKind; knobSize?: number; rails?: ShellRailKind; railSize?: number; front?: ShellInsertFrontKind; rule: number | undefined }): Promise<{ insert: WorkplaneShape; height: number; plate: number; play: number } | { error: ShellInsertError | "kernel" }> {
+export async function shellInsertForShapes(divided: WorkplaneShape, smooth: WorkplaneShape, options: { play?: number; name: string; also?: WorkplaneShape; hardware?: WorkplaneShape[]; lidPosts?: boolean; edgeHinges?: readonly ShellSide[]; filledHinge?: number; wall?: number; lidRoom?: number; plain?: boolean; height?: number; seat?: number; knob?: ShellInsertKnobKind; knobSize?: number; rails?: ShellRailKind; railSize?: number; front?: ShellInsertFrontKind; rule: number | undefined }): Promise<{ insert: WorkplaneShape; height: number; plate: number; play: number } | { error: ShellInsertError | "kernel" | "load" }> {
   const created: ManifoldSolid[] = [];
   try {
     const runtime = await getManifoldRuntime();
@@ -59,6 +60,7 @@ export async function shellInsertForShapes(divided: WorkplaneShape, smooth: Work
     if (!shape) return { error: "tooSmall" };
     return { insert: canonicalizeShape({ ...shape, hidden: false, insertFor: { body: smooth.id, ...(options.rule !== undefined ? { rule: options.rule } : {}) } }), height: result.height, plate: result.plate, play: result.play };
   } catch (error) {
+    if (isProgramLoadError(error)) return { error: "load" };
     noteManifoldFault(error);
     return { error: "kernel" };
   } finally {

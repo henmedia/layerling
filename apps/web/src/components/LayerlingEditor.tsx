@@ -364,6 +364,8 @@ import { noticeReportsLastChange, showsNotice } from "@/lib/noticeTiming";
 import { onTheWorkplane, suppressHoverHints } from "@/lib/hoverHints";
 import { referencePointsForBox, unionReferenceBoxes, type ReferencePointSpot, type ReferencePosition } from "@/lib/referencePoints";
 import { normalizePlacementWorkplane, placementPatchForNewShape, restingPatchWithOwnTurn, placementWorkplaneCoordinates, placementWorkplaneFingerprint, placementWorkplaneHeight, placementWorkplaneFromSurface, placementWorkplaneIsBase, placementWorkplanePlateShift, placementWorkplanePoint, horizontalPlacementWorkplane, translationToWorkplaneOfPoints, type PlacementPoint, REVOLVE_REFERENCE_WORKPLANE, revolveBodyStandsUpright, revolveReferenceWorkplaneFor, type PlacementWorkplane } from "@/lib/placementWorkplane";
+import { MESSAGES_EN } from "@/lib/messages.en";
+import { isProgramLoadError } from "@/lib/programLoadError";
 import { localizedError, localizedErrorDetail, localizedThrownError } from "@/lib/userErrors";
 import { alignNaturalCenter } from "@/lib/alignCenter";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
@@ -11922,12 +11924,13 @@ export function LayerlingEditor({
       }
       if (outcome.status === "failed") {
         const { shape, error } = outcome;
+        const detail = localizedError(error);
         setSplitSession((current) => current ? {
           ...current,
           busy: false,
-          error: t(stretch === undefined ? "split.error.failed" : "split.error.stretchFailed", { name: displayShapeName(shape), detail: error }),
+          error: t(stretch === undefined ? "split.error.failed" : "split.error.stretchFailed", { name: displayShapeName(shape), detail }),
         } : current);
-        setNotice(t(stretch === undefined ? "status.splitFailed" : "status.stretchFailed", { name: displayShapeName(shape) }));
+        setNotice(detail === t("error.programPartLoadFailed") ? detail : t(stretch === undefined ? "status.splitFailed" : "status.stretchFailed", { name: displayShapeName(shape) }));
         return;
       }
       // Dowels that stand inside a neighbouring piece, hidden in it, move out to a free row (Discussion #2583).
@@ -13839,7 +13842,7 @@ export function LayerlingEditor({
         })
         : { error: "kernel" as const };
       if ("error" in made) {
-        insertFailed = t(made.error === "notOpen" ? "shell.insertError.notOpen" : made.error === "noDividers" ? "shell.insertError.noDividers" : made.error === "tooSmall" ? (plain ? "shell.insertError.trayTooSmall" : "shell.insertError.tooSmall") : made.error === "lipped" ? "shell.insertError.lipped" : made.error === "knobClosed" ? "shell.insertError.knobClosed" : made.error === "knobNoRoom" ? "shell.insertError.knobNoRoom" : made.error === "railNoRoom" ? "shell.errorRailsNoRoom" : made.error === "frontClosed" ? "shell.insertError.frontClosed" : "shell.insertError.kernel").replace(/[.。।]\s*$/, "");
+        insertFailed = t(made.error === "load" ? "error.programPartLoadFailed" : made.error === "notOpen" ? "shell.insertError.notOpen" : made.error === "noDividers" ? "shell.insertError.noDividers" : made.error === "tooSmall" ? (plain ? "shell.insertError.trayTooSmall" : "shell.insertError.tooSmall") : made.error === "lipped" ? "shell.insertError.lipped" : made.error === "knobClosed" ? "shell.insertError.knobClosed" : made.error === "knobNoRoom" ? "shell.insertError.knobNoRoom" : made.error === "railNoRoom" ? "shell.errorRailsNoRoom" : made.error === "frontClosed" ? "shell.insertError.frontClosed" : "shell.insertError.kernel").replace(/[.。।]\s*$/, "");
       } else {
         const box = boundsForShapes([standing]);
         const fresh = shellInsertLaid(made.insert, box);
@@ -14125,7 +14128,7 @@ export function LayerlingEditor({
     const singleBox = targets.length === 1 && !targets[0].hole && bodyTargets.length === 1 && !bodyTargets[0].hole && bodyTargets[0].id === targets[0].id;
     const grouped = await groupedWithMagnets(bodyTargets.map((shape) => (shape.pinnedSelections || (singleBox && shape.pinnedSizes) ? { ...shape, pinnedSizes: singleBox ? undefined : shape.pinnedSizes, pinnedSelections: undefined } : shape)), { posts: [...posts, ...(hinge ? [hinge.knuckles] : []), ...(latch ? [latch.body] : []), ...boltLabels, ...(screwThread ? [screwThread] : []), ...(bayonet ? [bayonet.lugs] : []), ...(tether ? [tether.bead] : []), ...(gasket?.rim ? [gasket.rim] : [])], pockets }, (shapes) => buildGroupedShapeOffThread(shapes, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal));
     if (changed()) return fail(t("lid.error.changed"));
-    if (!grouped.group) return fail(grouped.failureNotice || t(screw ? "lid.error.screwKernel" : bayonet ? "lid.error.bayonetKernel" : slide ? "lid.error.slideKernel" : hinge ? "lid.error.hingeKernel" : result.magnets ? "lid.error.magnetsKernel" : "lid.error.cutsKernel"));
+    if (!grouped.group) return fail(grouped.failureNotice ? localizedError(grouped.failureNotice) : t(screw ? "lid.error.screwKernel" : bayonet ? "lid.error.bayonetKernel" : slide ? "lid.error.slideKernel" : hinge ? "lid.error.hingeKernel" : result.magnets ? "lid.error.magnetsKernel" : "lid.error.cutsKernel"));
     const boxSource = targets.find((shape) => !shape.hole);
     const namedBody: WorkplaneShape = { ...grouped.group, groupOperation: "group", name: boxSource?.name ?? grouped.group.name };
     const rawBody = boxSource ? keepDefaultName(boxSource, namedBody) : namedBody;
@@ -15155,7 +15158,7 @@ export function LayerlingEditor({
       : String(error);
     // A body changed after its hollowing (by magnets, a hinge, a cut) cannot be hollowed again from its hollow walls.
     const changedAfter = (target.edgeTreatmentHistory ?? []).some((entry) => entry.feature.kind === "shell") && shellRebuildEntry(target) === null;
-    return changedAfter ? t("shell.errorChangedAfter") : message;
+    return changedAfter && !isProgramLoadError(error) ? t("shell.errorChangedAfter") : message;
   }, []);
 
   const applyShellTool = useCallback(() => {
@@ -15770,7 +15773,7 @@ export function LayerlingEditor({
             return;
           }
           leaveBody(rebuildLeftRef.current, stale, shapesRef.current, null);
-          setNotice(t("status.shellRebuildFailed"), true);
+          setNotice(isProgramLoadError(error) ? localizedThrownError(error) : t("status.shellRebuildFailed"), true);
         })
         .finally(() => {
           textureRebuildBusyRef.current = false;
@@ -15804,8 +15807,8 @@ export function LayerlingEditor({
         fitted = await rehollowedShape(fitted, target);
       } catch (error) {
         if (geometryAbortRef.current?.signal.aborted) return { ok: false as const, message: "" };
-        const message = error instanceof Error ? localizedError(error.message) : String(error);
-        return fail(/changed while/.test(message) ? t("lid.error.changed") : t("status.shellRebuildFailed"));
+        const message = localizedThrownError(error);
+        return fail(/changed while/.test(message) ? t("lid.error.changed") : isProgramLoadError(error) ? message : t("status.shellRebuildFailed"));
       }
       if (!fitted) return fail(t("status.shellRebuildFailed"));
     }
@@ -15945,9 +15948,9 @@ export function LayerlingEditor({
           .then((extrusion) => {
             replaceRebuiltShape(stale.id, fingerprint, placeSketchShape(extrusion, placementWorkplaneRef.current, stale));
           })
-          .catch(() => {
+          .catch((error) => {
             sketchRebuildFailedRef.current.add(fingerprint);
-            setNotice(t("status.sketchRebuildFailed"), true);
+            setNotice(isProgramLoadError(error) ? localizedThrownError(error) : t("status.sketchRebuildFailed"), true);
           })
           .finally(() => {
             sketchRebuildBusyRef.current = false;
@@ -15986,9 +15989,9 @@ export function LayerlingEditor({
           }
           replaceRebuiltShape(stale.id, fingerprint, placed);
         })
-        .catch(() => {
+        .catch((error) => {
           sketchRebuildFailedRef.current.add(fingerprint);
-          setNotice(t("status.sketchRebuildFailed"), true);
+          setNotice(isProgramLoadError(error) ? localizedThrownError(error) : t("status.sketchRebuildFailed"), true);
         })
         .finally(() => {
           sketchRebuildBusyRef.current = false;
@@ -18649,7 +18652,7 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
-    const built = await buildStencilBridgeGroup(sources as WorkplaneShape[], tool.settings).catch(() => ({ ok: false as const, reason: "failed" as const }));
+    const built = await buildStencilBridgeGroup(sources as WorkplaneShape[], tool.settings).catch((error) => ({ ok: false as const, reason: isProgramLoadError(error) ? "loadFailed" as const : "failed" as const }));
     // Closed meanwhile (Cancel, Escape, another selection): the bridges are not laid in (Antigravity round 28).
     if (droppedUnderHistory(sourceProjectId, stencilBridgeApplyRunRef, run)) return;
     if (stencilBridgeApplyRunRef.current !== run || geometryAbortRef.current?.signal.aborted) return;
@@ -18660,7 +18663,7 @@ export function LayerlingEditor({
     }
     if (!built.ok) {
       setStencilBridgeTool((current) => (current ? { ...current, busy: false } : current));
-      setNotice(t(`stencilBridges.reason.${built.reason}`));
+      setNotice(built.reason === "loadFailed" ? t("error.programPartLoadFailed") : t(`stencilBridges.reason.${built.reason}`));
       return;
     }
     setStencilBridgeTool(null);
@@ -19506,8 +19509,8 @@ export function LayerlingEditor({
       setClearanceTool((current) => current ? { ...current, result, running: false, error: null, checked: new Map(source.map((shape) => [shape.id, shape])), activeRow: null } : current);
     } catch (error) {
       if (clearanceAbortRef.current !== controller) return;
-      const message = error instanceof Error ? localizedError(error.message) : String(error);
-      setClearanceTool((current) => current ? { ...current, running: false, error: t("clearance.failed", { message }) } : current);
+      const message = localizedThrownError(error);
+      setClearanceTool((current) => current ? { ...current, running: false, error: isProgramLoadError(error) ? message : t("clearance.failed", { message }) } : current);
     }
   }, []);
 
@@ -19610,8 +19613,8 @@ export function LayerlingEditor({
       setPrintCheckTool((current) => current ? { ...current, result, running: false, error: null, checked: new Map(source.map((shape) => [shape.id, shape])), active: null, focus: null } : current);
     } catch (error) {
       if (printCheckAbortRef.current !== controller) return;
-      const message = error instanceof Error ? localizedError(error.message) : String(error);
-      setPrintCheckTool((current) => current ? { ...current, running: false, error: t("printCheck.failed", { message }) } : current);
+      const message = localizedThrownError(error);
+      setPrintCheckTool((current) => current ? { ...current, running: false, error: isProgramLoadError(error) ? message : t("printCheck.failed", { message }) } : current);
     }
   }, []);
 
@@ -19736,8 +19739,8 @@ export function LayerlingEditor({
       } : current);
     } catch (error) {
       if (layerCheckAbortRef.current !== controller) return;
-      const message = error instanceof Error ? localizedError(error.message) : String(error);
-      setLayerCheckTool((current) => current ? { ...current, running: false, error: t("layerCheck.failed", { message }) } : current);
+      const message = localizedThrownError(error);
+      setLayerCheckTool((current) => current ? { ...current, running: false, error: isProgramLoadError(error) ? message : t("layerCheck.failed", { message }) } : current);
     }
   }, []);
   /** Stops the check at once: the worker is let go, the last result (if any) stays, marked as stopped. */
@@ -28354,7 +28357,7 @@ export function LayerlingEditor({
           const asked = connectors.kind === "none" ? undefined : connectors;
           const outcome = await splitShapesIntoGrid(targets, splitFitPlaneGroups(plan.planes, asked ? splitFitConnectorReach(asked) : 0), plan.axes, (cutTargets, next) => splitShapesByPlaneOffThread(cutTargets, next, stillCurrent, geometryAbortRef.current?.signal, asked, undefined, rebuildStretchedGroupRef.current));
           if (outcome.status === "stale") throw new Error("The scene changed while splitting; run the command again");
-          if (outcome.status === "failed") throw new Error(t("split.error.failed", { name: displayShapeName(outcome.shape), detail: outcome.error }));
+          if (outcome.status === "failed") throw new Error(t("split.error.failed", { name: displayShapeName(outcome.shape), detail: localizedError(outcome.error) }));
           if (outcome.splitCount === 0) throw new Error("The planes do not cut through any of the objects");
           outcome.replacements = withLooseDowelsClear(outcome.replacements, currentShapes(), workspaceSettingsRef.current);
           const parts = [...outcome.replacements.values()].flat();
@@ -28422,7 +28425,7 @@ export function LayerlingEditor({
           ? await splitShapesIntoPieces(targets, swapSides ? [plane, ...plane.others].map(flipSplitPlaneSide).reverse() : [plane, ...plane.others], (cutTargets, next) => splitShapesByPlaneOffThread(cutTargets, next, stillCurrent, geometryAbortRef.current?.signal, asked, undefined, rebuildStretchedGroupRef.current))
           : await splitShapesByPlaneOffThread(targets, mcpStretchPlane, stillCurrent, geometryAbortRef.current?.signal, asked, stretch, rebuildStretchedGroupRef.current, mcpStretchOptions);
         if (outcome.status === "stale") throw new Error("The scene changed while splitting; run the command again");
-        if (outcome.status === "failed") throw new Error(t(stretch === undefined ? "split.error.failed" : "split.error.stretchFailed", { name: displayShapeName(outcome.shape), detail: outcome.error }));
+        if (outcome.status === "failed") throw new Error(t(stretch === undefined ? "split.error.failed" : "split.error.stretchFailed", { name: displayShapeName(outcome.shape), detail: localizedError(outcome.error) }));
         if (outcome.splitCount === 0) throw new Error("The plane does not cut through any of the objects - move it with position");
         outcome.replacements = withLooseDowelsClear(outcome.replacements, currentShapes(), workspaceSettingsRef.current);
         const parts = [...outcome.replacements.values()].flat();
@@ -30123,7 +30126,7 @@ export function LayerlingEditor({
 
       throw new Error(`Unknown MCP command: ${command.action}`);
     } catch (error) {
-      const message = error instanceof Error ? localizedError(error.message) : String(error);
+      const message = localizedThrownError(error);
       lastMcpErrorRef.current = message;
       reportErrorsRef.current = rememberBugReportEvent(reportErrorsRef.current, `MCP ${command.action}: ${message}`);
       setNotice(message);
@@ -30315,7 +30318,7 @@ export function LayerlingEditor({
               if (editorClosedRef.current) throw new Error("The editor was closed while the command was running");
               submitResult(command.id, true, data);
             } catch (error) {
-              submitResult(command.id, false, undefined, error instanceof Error ? localizedError(error.message) : String(error));
+              submitResult(command.id, false, undefined, localizedThrownError(error));
             }
           }
         } catch (error) {
@@ -32121,10 +32124,12 @@ export function LayerlingEditor({
     let modelImport: Awaited<ReturnType<typeof loadModelImport>>;
     try {
       modelImport = await loadModelImport();
-    } catch {
+    } catch (error) {
       // The reading of model files did not load (offline, a newer release on the server).
-      if (!geometryAbortRef.current?.signal.aborted && projectInfoRef.current.projectId === sourceProjectId) setNotice(t("lazyPanel.failed"), true);
-      return none;
+      if (!geometryAbortRef.current?.signal.aborted && projectInfoRef.current.projectId === sourceProjectId) {
+        setNotice(localizedThrownError(error, t("error.programPartLoadFailed")), true);
+      }
+      return { importedIds: [], failures: selected.map((file) => ({ fileName: file.name, reason: MESSAGES_EN["error.programPartLoadFailed"] })) };
     }
     if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) {
       if (!geometryAbortRef.current?.signal.aborted) setNotice(t("status.importCancelled", { count: selected.length }));

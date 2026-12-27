@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { projectExportFileName } from "@/lib/exportNames";
 import { t } from "@/lib/i18n";
+import { isProgramLoadError } from "@/lib/programLoadError";
 import { recordTurn, TurnCancelledError, TurnNoVideoError, turnVideoKind, type TurnFormat, type TurnVideoKind } from "@/lib/turnRecording";
+import { localizedThrownError } from "@/lib/userErrors";
 
 export type TurnSaveState =
   | { phase: "idle" }
@@ -121,8 +123,9 @@ export function useTurnRecording({ allowed, projectName, plateIds, download }: {
         throw new Error(t("viewMode.saveCancelled"));
       }
       const nothing = error instanceof Error && error.message === t("viewMode.saveNothing");
-      const known = nothing || error instanceof TurnNoVideoError;
-      const text = nothing ? error.message : t(known ? "viewMode.saveNoVideo" : "viewMode.saveFailed");
+      const loadFailed = isProgramLoadError(error);
+      const known = nothing || error instanceof TurnNoVideoError || loadFailed;
+      const text = nothing ? error.message : loadFailed ? localizedThrownError(error) : t(known ? "viewMode.saveNoVideo" : "viewMode.saveFailed");
       if (!known) console.error("Saving the turn failed", error);
       setState({ phase: "failed", text });
       throw new Error(text);

@@ -2,6 +2,7 @@ import type { ManifoldToplevel } from "manifold-3d";
 import { CustomFontError, typefaceFromFontFile, type CustomTypeface } from "@/lib/customFonts";
 import { storeCustomFont } from "@/lib/customFontStore";
 import { t } from "@/lib/i18n";
+import { isProgramLoadError } from "@/lib/programLoadError";
 import { localizedError } from "@/lib/userErrors";
 
 /* Adding a font of ones own, as the editor does it for a dropped file too: kept apart from FontManagerPanel.tsx, which loads when it is opened (Antigravity round 22). */
@@ -12,6 +13,7 @@ export function customFontErrorMessage(error: unknown) {
   const raw = error instanceof Error
     ? (error.name === "QuotaExceededError" && !/quota/i.test(error.message) ? `${error.name}: ${error.message}` : error.message || error.name)
     : String(error);
+  if (isProgramLoadError(error)) return localizedError(raw);
   return t("font.error.generic", { message: localizedError(raw) });
 }
 

@@ -1,6 +1,7 @@
 import type { WorkplaneShape } from "@/types/layerling";
 import type { StepAssemblyLevel } from "@/lib/stepAssemblyImport";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { isProgramLoadError } from "@/lib/programLoadError";
 import { loadRepairing } from "@/lib/programFileRepair";
 
 /**
@@ -17,6 +18,8 @@ export type StepFileImport = { shapes: WorkplaneShape[]; assembly: boolean; tree
  */
 export async function importedShapesFromStepFile(fileName: string, buffer: ArrayBuffer): Promise<StepFileImport> {
   const xcaf = await (await loadRepairing(() => import("@/lib/stepAssemblyImport"))).importedStepFileWithXcaf(fileName, buffer).catch(async (error: unknown) => {
+    // A kernel or chunk that could not be loaded fails the plain read the same way: report at once without a second doomed try.
+    if (isProgramLoadError(error)) throw error;
     // A kernel whose WebAssembly memory broke reading the structure is not read on: the plain read below starts a
     // fresh one, so it does not run on garbage (Antigravity).
     if (isKernelMemoryFault(error)) (await import("@/lib/brepKernel")).dropOcctKernel();

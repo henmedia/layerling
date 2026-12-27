@@ -5,6 +5,7 @@ import { numberLocale, t } from "@/lib/i18n";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
+import { isProgramLoadErrorMessage } from "@/lib/programLoadError";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import { createLocalId, localIdBase } from "@/lib/localIds";
 import { DEFAULT_SNAP_FIT_THICKNESS } from "@/lib/snapFit";
@@ -7473,6 +7474,7 @@ export function lidErrorMessage(error: LidError, workspace: WorkplaneWorkspaceSe
     default: {
       if (!error.message) return t("lid.error.kernelUnknown");
       const detail = localizedErrorDetail(error.message);
+      if (isProgramLoadErrorMessage(error.message)) return detail;
       return detail === t("lid.error.kernelUnknown") ? detail : t("lid.error.kernel", { message: detail });
     }
   }

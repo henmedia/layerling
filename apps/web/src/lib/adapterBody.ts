@@ -8,6 +8,7 @@ import { t } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { displayShapeName } from "@/lib/shapeCatalog";
+import { isProgramLoadErrorMessage } from "@/lib/programLoadError";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import { canonicalizeShape, withHoleMode } from "@/lib/workplaneShapes";
 import { freeManifold, noteManifoldFault } from "@/lib/manifoldHandle";
@@ -484,7 +485,7 @@ export function adapterErrorMessage(code: AdapterErrorCode, body = "", detail = 
     case "wallTooThick": return t("adapter.error.wallTooThick", { name: body });
     case "folds": return t("adapter.error.folds");
     case "passage": return t("adapter.error.passage");
-    case "kernel": return detail ? t("adapter.error.kernelDetail", { message: localizedErrorDetail(detail) }) : t("adapter.error.kernel");
+    case "kernel": return detail && isProgramLoadErrorMessage(detail) ? localizedErrorDetail(detail) : detail ? t("adapter.error.kernelDetail", { message: localizedErrorDetail(detail) }) : t("adapter.error.kernel");
   }
 }
 

@@ -6,6 +6,7 @@ import { boxAround, type Finding, type FindingLevel } from "@/lib/findings";
 import { targetsToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { numberLocale, t, tPlural } from "@/lib/i18n";
+import { isProgramLoadErrorMessage } from "@/lib/programLoadError";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import { createLocalId } from "@/lib/localIds";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
@@ -2866,7 +2867,7 @@ export function moldPartName(role: MoldPartRole, name: string, number?: number, 
 
 /** The message for why no mold could be made. */
 export function moldErrorMessage(error: "notClosed" | "tooSmall" | "empty" | "kernel" | "noHollow", message?: string) {
-  if (error === "kernel") return t("mold.error.kernel", { message: localizedErrorDetail(message ?? "") });
+  if (error === "kernel") return isProgramLoadErrorMessage(message ?? "") ? localizedErrorDetail(message ?? "") : t("mold.error.kernel", { message: localizedErrorDetail(message ?? "") });
   return t(`mold.error.${error}`);
 }
 

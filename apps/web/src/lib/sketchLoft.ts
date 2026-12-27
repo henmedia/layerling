@@ -13,6 +13,7 @@ import { withSharedSeeThrough } from "@/lib/selectionTransparency";
 import { sketchBodyStretch, stretchedSketchProfile } from "@/lib/sketchResize";
 import { strokedSketchProfile } from "@/lib/sketchStroke";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { localizedThrownError } from "@/lib/userErrors";
 import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -114,6 +115,6 @@ export async function buildSketchLoftFromSelection(shapes: readonly WorkplaneSha
     });
     return { group: withSharedSeeThrough(group, [lower, upper]) };
   } catch (error) {
-    return { group: null, failureNotice: error instanceof Error && error.message ? error.message : t("status.loftFailed") };
+    return { group: null, failureNotice: localizedThrownError(error, t("status.loftFailed")) };
   }
 }

@@ -50,7 +50,8 @@ import { loadProgramPart } from "@/lib/lazyPanel";
 import { dropBackupTarget, pickBackupTarget, writeBackupTarget } from "@/lib/lylFileAccess";
 import { CUSTOM_SHAPE_FOLDER_DEPTH, FOLDER_PATH_SEPARATOR, folderAncestry, folderPathName, joinFolderPath, parentFolderPath } from "@/lib/customShapeFolders";
 import { storeFolderNameProblem } from "@/lib/storeFolderName";
-import { localizedError } from "@/lib/userErrors";
+import { isProgramLoadError } from "@/lib/programLoadError";
+import { localizedError, localizedThrownError } from "@/lib/userErrors";
 import { NOTE_COUNT_LIMIT } from "@/lib/workplaneNotes";
 import type { ProjectAsset, WorkplaneNote, WorkplaneShape } from "@/types/layerling";
 
@@ -396,7 +397,7 @@ export function useCustomShapes(options: CustomShapesOptions) {
       // On some PCs the dialog hands back no file for any folder: the button makes the backup a download.
       setNotice(t("status.saveNothingChosen"), true, {
         label: t("status.saveAsDownload"),
-        run: () => void backUpMyShapes(true).catch((error) => setNotice(error instanceof Error ? localizedError(error.message) : String(error))),
+        run: () => void backUpMyShapes(true).catch((error) => setNotice(localizedThrownError(error))),
       });
       return;
     }
@@ -484,6 +485,10 @@ export function useCustomShapes(options: CustomShapesOptions) {
         } catch (error) {
           if (error instanceof Error && error.name === "BackupTooLargeError") {
             setNotice(error.message);
+            return;
+          }
+          if (isProgramLoadError(error)) {
+            setNotice(localizedThrownError(error));
             return;
           }
           failures.push({ name: file.name, error });

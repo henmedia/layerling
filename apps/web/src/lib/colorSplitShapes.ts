@@ -6,6 +6,7 @@ import { getManifoldRuntime, meshForShape, type Vec3 } from "@/lib/editorMeshCor
 import { groupShowsPartColors } from "@/lib/groupColors";
 import { t } from "@/lib/i18n";
 import { displayShapeName } from "@/lib/shapeCatalog";
+import { isProgramLoadErrorMessage } from "@/lib/programLoadError";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { canPaintShape } from "@/lib/paint";
@@ -120,6 +121,7 @@ export async function splitShapesByColors(targets: readonly WorkplaneShape[], de
   } catch (error) {
     noteManifoldFault(error);
     const message = error instanceof Error ? error.message : String(error ?? "");
+    if (isProgramLoadErrorMessage(message)) return { parts: null, error: localizedErrorDetail(message) };
     return { parts: null, error: message ? t("split.error.kernel", { message: localizedErrorDetail(message) }) : t("split.error.kernelUnknown") };
   } finally {
     // A handle that is both a result of one step and the input of the next is in the list once, and let go of once.

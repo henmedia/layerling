@@ -65,7 +65,7 @@ import {
 } from "@/lib/toolInsert";
 import { useLanguage } from "@/lib/useLanguage";
 import { useModalDialog } from "@/lib/useModalDialog";
-import { localizedError } from "@/lib/userErrors";
+import { localizedThrownError } from "@/lib/userErrors";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { capturePointer } from "@/lib/pointerCapture";
 
@@ -81,7 +81,7 @@ const OUTLINE_PAUSE = 90;
 /** A grip recess moved by less than this many pixels was clicked, not dragged: the click takes it out. */
 const CLICK_SLACK = 4;
 
-const errorText = (reason: unknown) => (reason instanceof Error ? localizedError(reason.message) : String(reason));
+const errorText = (reason: unknown) => localizedThrownError(reason);
 const formatMm = (value: number) => (Math.round(value * 100) / 100).toLocaleString(numberLocale(), { maximumFractionDigits: 2 });
 
 /** A picture's pixels as an address an image element shows; null where the browser draws no canvas. */

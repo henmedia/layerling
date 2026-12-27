@@ -12,6 +12,7 @@ import { edgePath, snapToEdge } from "@/lib/pictureEdgePath";
 import { preparePicture, type PreparedPicture } from "@/lib/pictureTrace";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { useLanguage } from "@/lib/useLanguage";
+import { localizedError, localizedThrownError } from "@/lib/userErrors";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 import type { VaseSettings } from "@/lib/vase/vase-geometry.mjs";
 import { profileEditor, sectionEditor, twistEditor, type VaseDrawingBoard, type VaseDrawingOptions, type VaseEdgeLasso } from "@/lib/vase/vase-editors.mjs";
@@ -34,9 +35,17 @@ const MODES: Array<{ mode: DrawingMode; label: MessageKey }> = [
  */
 async function readMeshTriangles(name: string, bytes: Uint8Array) {
   // The reading of model files loads when a file is read, not with the inspector (Antigravity round 22).
-  const { importModelFiles } = await loadProgramPart(() => import("@/lib/modelImport"));
-  const result = await importModelFiles([new File([bytes as BlobPart], name)]);
-  if (!result?.shapes.length) throw new Error(result?.failures[0]?.reason ?? t("status.importUnsupported"));
+  let result: Awaited<ReturnType<typeof import("@/lib/modelImport").importModelFiles>>;
+  try {
+    const { importModelFiles } = await loadProgramPart(() => import("@/lib/modelImport"));
+    result = await importModelFiles([new File([bytes as BlobPart], name)]);
+  } catch (error) {
+    throw new Error(localizedThrownError(error, t("status.importUnsupported")));
+  }
+  if (!result?.shapes.length) {
+    const reason = result?.failures[0]?.reason;
+    throw new Error(reason ? localizedError(reason) : t("status.importUnsupported"));
+  }
   const soup: number[] = [];
   for (const shape of result.shapes) {
     const positions = resizedImportedMeshPositions(shape);
