@@ -17,7 +17,7 @@ export const MAX_WORKSPACE_PROFILE_NAME = 40;
 export const WORKSPACE_PROFILES_CHANGED_EVENT = "layerling:workspace-profiles-changed";
 
 export function normalizeWorkspaceProfileName(value: unknown): string {
-  return typeof value === "string" ? Array.from(value.replace(/\s+/g, " ").trim()).slice(0, MAX_WORKSPACE_PROFILE_NAME).join("") : "";
+  return typeof value === "string" ? Array.from(value.replace(/\s+/g, " ").trim()).slice(0, MAX_WORKSPACE_PROFILE_NAME).join("").trim() : "";
 }
 
 function ownSettings(workspace: unknown): WorkplaneWorkspaceSettings {
