@@ -741,14 +741,13 @@ export function roundFaceNear(mesh: { vertices: readonly (readonly number[])[]; 
     if (tried[triangle]) continue;
     flatMiss.strip = null;
     const round = roundFaceFromGraph(graph, positions, triangle, marks, flatMiss);
-    // Only a round face the point belongs to: on its wall, inside it or on its axis, and along its length, not one elsewhere on the part.
-    if (round) {
-      const margin = Math.max(1, round.axis.radius * 0.5);
-      if (distanceToAxis(round.axis, point) <= round.axis.radius + margin) {
-        const axial = axialDistanceToRound(positions, round.triangles, round.axis, point);
-        if (axial <= 1e-3) return round.axis;
-        if (axial <= margin && (!fallback || axial < fallback.axial)) fallback = { axis: round.axis, axial };
-      }
+    // Only a round face the point belongs to: on its wall, inside it or on its axis, not one across the part. Of several on
+    // one axis (a counterbore) it is the one at the height of the point; past them all, the nearest: the middle of a
+    // countersunk hole at the top lies above the round part of it.
+    if (round && distanceToAxis(round.axis, point) <= round.axis.radius + Math.max(1, round.axis.radius * 0.5)) {
+      const axial = axialDistanceToRound(positions, round.triangles, round.axis, point);
+      if (axial <= 1e-3) return round.axis;
+      if (!fallback || axial < fallback.axial) fallback = { axis: round.axis, axial };
     }
     round?.triangles.forEach((member) => { tried[member] = 1; });
     // A flat face that leads nowhere from any of its triangles: a point on a large one flooded it for each of the 400 tries.

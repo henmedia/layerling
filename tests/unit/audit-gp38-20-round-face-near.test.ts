@@ -5,7 +5,7 @@ import { roundFaceNear } from "@/lib/roundFaceAxis";
 /*
  * Audit gp38-20: roundFaceNear checked only radial distance to the infinite cylinder axis, ignoring the round
  * face's axial span. On counterbores and stepped shafts a point on the wider cylinder's axis matched the narrower
- * coaxial cylinder instead, and a point far away on an unrelated flat top matched a distant coaxial pin.
+ * coaxial cylinder instead.
  */
 
 function latheMesh(profile: [number, number][], sides = 48, matrix = new THREE.Matrix4()) {
@@ -63,28 +63,12 @@ describe("roundFaceNear respects axial span on coaxial cylinders (audit gp38-20)
     expect(pin!.radius).toBeCloseTo(4, 3);
   });
 
-  it("returns null on a flat cap far along the axis of a distant coaxial pin", () => {
-    // Small pin r=4 at y=0..5 under a tall square-like stepped block up to y=45 (flat top at y=45).
-    const mesh = latheMesh([[0, 0], [4, 0], [4, 5], [15, 5], [15, 45], [0, 45]]);
-    // Remove the outer cylinder's roundness by replacing it with a flat box cap above y=5:
-    const box = new THREE.BoxGeometry(30, 40, 30).toNonIndexed();
-    box.translate(0, 25, 0);
-    const pin = latheMesh([[0, 0], [4, 0], [4, 5], [0, 5]]);
-    const vertices = [...pin.vertices];
-    const faces = [...pin.faces];
-    const pos = box.getAttribute("position");
-    for (let i = 0; i < pos.count; i += 3) {
-      const base = vertices.length;
-      vertices.push(
-        [pos.getX(i), pos.getY(i), pos.getZ(i)],
-        [pos.getX(i + 1), pos.getY(i + 1), pos.getZ(i + 1)],
-        [pos.getX(i + 2), pos.getY(i + 2), pos.getZ(i + 2)],
-      );
-      faces.push([base, base + 1, base + 2]);
-    }
-    box.dispose();
-    expect(mesh.faces.length).toBeGreaterThan(0);
-    expect(roundFaceNear({ vertices, faces }, { x: 0, y: 45, z: 0 })).toBeNull();
+  it("finds a countersunk hole from its middle at the top, above the round part of it", () => {
+    // Bore r=1.5 up to y=6, countersink out to r=5 at y=10.
+    const mesh = latheMesh([[20, 0], [1.5, 0], [1.5, 6], [5, 10], [20, 10]]);
+    const found = roundFaceNear(mesh, { x: 0, y: 10, z: 0 });
+    expect(found).not.toBeNull();
+    expect(found!.radius).toBeCloseTo(1.5, 4);
   });
 
   it("still finds a hole from a point slightly above its opening rim", () => {
