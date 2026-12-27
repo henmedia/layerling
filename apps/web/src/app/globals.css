@@ -21058,6 +21058,13 @@ html[data-theme="dark"] .color-recent {
   min-height: 0;
 }
 
+/* "Done" stays in view; the window's own gap is above it already. */
+.vase-drawing-window > .edge-modifier-footer {
+  flex: none;
+  margin-top: 0;
+  padding-top: 10px;
+}
+
 .vase-drawing-window-body > .cylinder-wrap-hint {
   margin: 0;
 }
