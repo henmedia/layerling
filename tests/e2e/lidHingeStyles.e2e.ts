@@ -479,19 +479,136 @@ describe("the pin's holes: tight in the body's part of the hinge, with the play 
 });
 
 describe("which hinge goes where", () => {
-  it("keeps magnets to the hinge outside, and a flush hinge and a pivot lid to straight sides", async () => {
+  it("keeps four magnets to the hinge outside and pivot pins without any, and a flush hinge and a pivot lid to straight sides", async () => {
     const kernel = await runtime();
     const created: Solid[] = [];
     try {
       const body = openBox(kernel, created);
       expect(lidForSolid(kernel, body, normalizeLidOptions({ ...HINGED, hingeStyle: "flush", magnets: true, thickness: 2.8 }))).toEqual({ error: { code: "hingeStyleMagnets" } });
       expect(lidForSolid(kernel, body, normalizeLidOptions({ ...HINGED, hingeStyle: "pivot", magnets: true, thickness: 2.8 }))).toEqual({ error: { code: "hingeStyleMagnets" } });
+      expect(lidForSolid(kernel, body, normalizeLidOptions({ ...HINGED, hingeStyle: "pivot", magnets: true, twoCorners: true, thickness: 2.8 }))).toEqual({ error: { code: "hingeStyleMagnets" } });
       const outer = kernel.Manifold.cylinder(30, 20, 20, 96).rotate([-90, 0, 0]);
       const cavity = kernel.Manifold.cylinder(30, 18, 18, 96).rotate([-90, 0, 0]).translate([0, 2, 0]);
       const pot = outer.subtract(cavity);
       created.push(outer, cavity, pot);
       expect(lidForSolid(kernel, pot, normalizeLidOptions({ ...HINGED, hingeStyle: "flush" }))).toEqual({ error: { code: "hingeStyleStraight" } });
       expect(lidForSolid(kernel, pot, normalizeLidOptions({ ...HINGED, hingeStyle: "pivot" }))).toEqual({ error: { code: "pivotNoSides" } });
+    } finally {
+      dispose(created);
+    }
+  });
+});
+
+describe("magnets in the two corners opposite a flush hinge (Discussion #3093)", () => {
+  const MAGNETS = { ...HINGED, hingeStyle: "flush", magnets: true, twoCorners: true, thickness: 2.8 } as const;
+
+  /** An open box `w` wide (x), `h` high and `d` deep (z) with 2 mm walls and floor, its back at -z. */
+  function boxOf(kernel: Kernel, created: Solid[], w: number, h: number, d: number) {
+    const outer = kernel.Manifold.cube([w, h, d], true).translate([0, h / 2, 0]);
+    const inner = kernel.Manifold.cube([w - 4, h, d - 4], true).translate([0, h / 2 + 2, 0]);
+    const body = outer.subtract(inner);
+    created.push(outer, inner, body);
+    return body;
+  }
+
+  /** The body as Make lid leaves it: with the magnets' posts and the hinge's knuckles, the pockets and slots cut out. */
+  function finished(kernel: Kernel, created: Solid[], body: Body, result: Exclude<ReturnType<typeof lidForSolid>, { error: unknown }>) {
+    let whole = body.add(result.hinge!.knuckles);
+    created.push(whole, result.lid, result.hinge!.knuckles, result.hinge!.cuts!);
+    for (const part of result.magnets!.postParts) {
+      const post = part.kind === "cylinder"
+        ? kernel.Manifold.cylinder(part.height, part.width / 2, part.width / 2, 48).rotate([-90, 0, 0]).translate([part.x, part.elevation, part.z])
+        : kernel.Manifold.cube([part.width, part.height, part.depth], true).rotate([0, part.rotation, 0]).translate([part.x, part.elevation + part.height / 2, part.z]);
+      whole = whole.add(post);
+      created.push(post, whole);
+    }
+    whole = whole.subtract(result.hinge!.cuts!);
+    created.push(whole);
+    for (const pocket of result.magnets!.pockets) {
+      const hole = kernel.Manifold.cylinder(pocket.height, pocket.diameter / 2, pocket.diameter / 2, 48).rotate([-90, 0, 0]).translate([pocket.x, pocket.elevation, pocket.z]);
+      whole = whole.subtract(hole);
+      created.push(hole, whole);
+    }
+    return whole;
+  }
+
+  /** The lid turned back over and laid on the rim at `rim` of a box standing round the middle, `d` deep. */
+  function closedLid(lid: Body, w: number, d: number, rim: number, created: Solid[]) {
+    const turned = lid.rotate([180, 0, 0]);
+    const box = turned.boundingBox();
+    const closed = turned.translate([-w / 2 - box.min[0], rim + 2.8 - box.max[1], d / 2 - box.max[2]]);
+    created.push(turned, closed);
+    return closed;
+  }
+
+  it("fits the box asked about, its hinge the one it has without magnets, and opens as wide", async () => {
+    const kernel = await runtime();
+    const created: Solid[] = [];
+    try {
+      const body = boxOf(kernel, created, 250, 46, 100);
+      const result = lidForSolid(kernel, body, normalizeLidOptions(MAGNETS));
+      const plain = lidForSolid(kernel, body, normalizeLidOptions({ ...MAGNETS, magnets: false }));
+      if ("error" in result) throw new Error(JSON.stringify(result.error));
+      if ("error" in plain) throw new Error(JSON.stringify(plain.error));
+      created.push(plain.lid, plain.hinge!.knuckles, plain.hinge!.cuts!);
+      // Two pockets, at the front, far from the hinge at the back (-z).
+      const places = result.magnets!.pockets.map(({ x, z }) => [x, z]).sort(([a], [b]) => a - b);
+      expect(places).toHaveLength(2);
+      expect(places[0][0]).toBeLessThan(-115);
+      expect(places[1][0]).toBeGreaterThan(115);
+      for (const [, z] of places) expect(z).toBeGreaterThan(40);
+      expect(result.hinge!.count).toBe(plain.hinge!.count);
+      expect(result.hinge!.knuckles.volume()).toBeCloseTo(plain.hinge!.knuckles.volume(), 3);
+      expect(result.hinge!.cuts!.volume()).toBeCloseTo(plain.hinge!.cuts!.volume(), 3);
+
+      const whole = finished(kernel, created, body, result);
+      expect(whole.decompose().length).toBe(1);
+      const size = whole.boundingBox();
+      expect(size.max[0] - size.min[0]).toBeCloseTo(250, 3);
+      expect(size.max[2] - size.min[2]).toBeCloseTo(100, 3);
+      // Laid on the rim the lid overlaps nothing, and each pocket in it lies right over the one in the body.
+      const closed = closedLid(result.lid, 250, 100, 46, created);
+      const overlap = closed.intersect(whole);
+      created.push(overlap);
+      expect(overlap.volume()).toBeLessThan(0.01);
+      for (const [x, z] of places) {
+        const magnets = kernel.Manifold.cylinder(4, 3, 3, 48).rotate([-90, 0, 0]).translate([x, 44, z]);
+        const both = closed.add(whole);
+        const hit = magnets.intersect(both);
+        created.push(magnets, both, hit);
+        expect(hit.volume()).toBeLessThan(0.01);
+      }
+      const y = 46 + 2.8 - RADIUS;
+      const z = -50 + RADIUS;
+      expect(widestOpening(closed, whole, y, z, created)).toBeGreaterThanOrEqual(130);
+    } finally {
+      dispose(created);
+    }
+  }, 60_000);
+
+  it("goes with end plugs, a thickened wall and every side, and says so where a shallow box has no room for both", async () => {
+    const kernel = await runtime();
+    const created: Solid[] = [];
+    try {
+      const body = boxOf(kernel, created, 60, 30, 40);
+      for (const [hingeSide, axis, sign] of [["back", "z", 1], ["front", "z", -1], ["left", "x", 1], ["right", "x", -1]] as const) {
+        const result = lidForSolid(kernel, body, normalizeLidOptions({ ...MAGNETS, hingeSide, hingeEndPlugs: true, hingeWallFill: true }));
+        if ("error" in result) throw new Error(`${hingeSide}: ${JSON.stringify(result.error)}`);
+        expect(result.magnets!.pockets, hingeSide).toHaveLength(2);
+        for (const pocket of result.magnets!.pockets) expect(Math.sign(pocket[axis]), hingeSide).toBe(sign);
+        const whole = finished(kernel, created, body, result);
+        expect(whole.decompose().length, hingeSide).toBe(1);
+      }
+      // 16 mm deep leaves the magnets' walls clear of the hinge's room; 12 mm does not, though the hinge alone still fits.
+      const shallow = (depth: number, magnets: boolean) => {
+        const result = lidForSolid(kernel, boxOf(kernel, created, 60, 30, depth), normalizeLidOptions({ ...MAGNETS, magnets }));
+        if ("error" in result) return result.error.code;
+        created.push(result.lid, result.hinge!.knuckles, result.hinge!.cuts!);
+        return "made";
+      };
+      expect(shallow(12, false)).toBe("made");
+      expect(shallow(12, true)).toBe("magnetsNoRoom");
+      expect(shallow(16, true)).toBe("made");
     } finally {
       dispose(created);
     }

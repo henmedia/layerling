@@ -74,7 +74,7 @@ import type { WorkplaneShape } from "@/types/layerling";
  * the lid's plate above it, countersunk for the screw's head or plain (see `cornerScrewPlan`).
  * With `twoCorners` (Discussion #2329), the magnets or screws go only into the two corners on the side the lid opens at:
  * opposite the hinge, or the front without one. Screws there go with a hinge outside the back wall, which holds the lid's
- * other side.
+ * other side; magnets there go with a flush hinge too (Discussion #3093), whose knuckles take the corners at its own side.
  * With click bumps (#1234), small round bumps on the lip's outer face (a cap: its rim's inner face) snap into dimples cut
  * into the body's wall at the same places; how far they reach into it is a setting (#1220): less for a small box or a
  * stiff lip, more for a firmer click. A handle (#1230) is a pull tab on the plate's front edge, or a finger notch in
@@ -5442,9 +5442,11 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     // A gasket's groove is in a rim that the lid's plate lies on, round an opening.
     if (options.gasket && !lidGasketFits(options)) return { error: { code: "gasketType" } };
     if (options.gasket && !hasOpening) return { error: { code: "notOpen" } };
-    // A flush hinge's slots and a pivot lid's pins go where magnets' pockets would sit, in the corners.
+    // A flush hinge's slots and a pivot lid's pins go where magnets' pockets would sit, in the corners. The two corners
+    // opposite a flush hinge stay clear of it, so magnets go there (Discussion #3093); a pivot lid lies in the opening,
+    // with none of its plate over the rim for a magnet to face.
     const style: LidHingeStyle = options.hinge ? options.hingeStyle : "outside";
-    if (style !== "outside" && options.magnets) return { error: { code: "hingeStyleMagnets" } };
+    if (options.magnets && (style === "pivot" || (style === "flush" && !options.twoCorners))) return { error: { code: "hingeStyleMagnets" } };
     // Click bumps stand on a lip or a rim; a pivot lid lies in the opening, with no edge for a tab or a finger to take.
     if (options.clickBumps && !lidClickBumpsFit(options)) return { error: { code: "clickBumpsNoLip" } };
     if (options.handle !== "none" && !lidHandleFits(options)) return { error: { code: "handlePivot" } };
@@ -5542,6 +5544,12 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const towards = options.twoCorners ? (options.hinge ? OPEN_SIDE_DIRECTION[options.hingeSide] : OPEN_SIDE_DIRECTION.back) : undefined;
       const places = magnetPlaces(polygons, reach, screws ? 2 * reach : 2 * pocketRadius + MAGNET_WALL, towards);
       if (!places) return { error: { code: noRoom } };
+      // On a shallow body the corners opposite a flush hinge can still reach the room round its knuckles, where the wall
+      // and the lid's plate are cut away.
+      if (plan && style === "flush") {
+        const hingeRoom = plan.axisY - plan.radius - options.hingeGap;
+        if (turnedPolygons([places.map(({ centre }) => centre)], turn).flat().some(([, y]) => y + reach > hingeRoom)) return { error: { code: noRoom } };
+      }
       magnetCentres = places.map(({ centre }) => centre);
       // Each post is the round wall of its pocket and the square from it to the corner, square to the box round the
       // body: a cylinder and a box, exact for the kernel, as long as they stay within the body.
