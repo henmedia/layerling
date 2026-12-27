@@ -317,6 +317,11 @@
     },
     "guide": {
       "section": "paint"
+    },
+    "image": {
+      "file": "paint-bodies.jpg",
+      "width": 1400,
+      "height": 491
     }
   }
 ]
