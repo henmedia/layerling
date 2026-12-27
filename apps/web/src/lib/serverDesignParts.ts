@@ -580,7 +580,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
     opened(theirs: DesignParts, file: OpenedServerFile) {
       arrived = null;
       arrivedFile = null;
-      latest = newOpening();
+      standing = latest = newOpening();
       refused = own.stopped = goneOwes = false;
       know(contentsOf(theirs, file.bodies, file.sides), file.revision, new Map([[file.storedAt, { turn: ++turn, same: file.copyBodies === file.bodies }]]));
       keep();
@@ -660,7 +660,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       if (to === null) {
         refused = own.stopped = goneOwes = false;
         // A left editor sends nothing any more; one that still has the design goes on, or it never saved to a file again.
-        if (!own.holds) latest = newOpening();
+        if (!own.holds) standing = latest = newOpening();
       }
       if (to === null || to === undefined || !kept?.base) return know(null, null);
       if (arrived || kept.base.revision !== to) return;
@@ -676,13 +676,13 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       drop();
       know(null, null);
       refused = own.stopped = goneOwes = false;
-      if (!own.holds) latest = newOpening();
+      if (!own.holds) standing = latest = newOpening();
     },
     /** Another state was put in the place of the browser's copy, from a backup: the record does not name it. */
     replaced() {
       know(null, null);
       goneOwes = false;
-      if (!own.holds) latest = newOpening();
+      if (!own.holds) standing = latest = newOpening();
       const kept = readKept(storage, key);
       if (kept) write({ ...kept, copies: [] });
     },
@@ -796,7 +796,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
      * state that waits is of an older file, and is merged as one nothing is known of.
      */
     sent(packed: { parts: DesignPartsList; opening?: ServerOpening | null; bodies?: string; sides?: DesignSides; turn?: number; over?: string | null; copy?: number }, file?: string) {
-      goneOwes = false;
+      if (packed.opening === undefined || packed.opening === latest) goneOwes = false;
       // What it really went over: a save sent before it may have written the file since it was packed.
       const over = packed.over === undefined ? null : own.savesOver(revision ?? "", { over: packed.over, turn: packed.turn ?? 0 });
       if (over && file) goesOnAs.set(over, { to: file, turn: ++turn });
