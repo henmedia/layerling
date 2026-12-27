@@ -41,7 +41,7 @@ class TableReader {
     this.at = this.tokens.indexOf(name, this.at);
     if (this.at < 0) throw new Error(`no ${name} table`);
   }
-  /** A curve in the plane (2 dimensions) or in space (3): its kind, and the numbers of a line or a circle. */
+  /** A curve in the plane (2 dimensions) or in space (3): its kind, and the numbers of a line or a circle; of one trimmed, what it is trimmed from. */
   curve = (dimensions: 2 | 3): { kind: number; values: number[] } => {
     const kind = this.number();
     // A line: a point and a direction. The conics: a centre and their axes, then one radius or two.
@@ -56,7 +56,7 @@ class TableReader {
       this.numbers(poles * (dimensions + (rational ? 1 : 0)) + knots * 2);
     } else if (kind === 8) {
       this.numbers(2);
-      this.curve(dimensions);
+      return this.curve(dimensions);
     } else if (kind === 9) {
       this.numbers(dimensions === 2 ? 1 : 4);
       this.curve(dimensions);
