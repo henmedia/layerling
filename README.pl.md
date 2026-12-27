@@ -258,7 +258,7 @@ samo, ze wszystkim, co w nim jest, i zostaje folderem na serwerze. Droga powrotn
 **Przenieś do tej przeglądarki** w menu projektu na serwerze albo przeciągnięcie jego karty na kartę Przeglądarka: projekt żyje wtedy
 tylko w tej przeglądarce i opuszcza folder na serwerze, także dla innych.
 
-Dwa przyciski na stronie startowej oszczędzają przenoszenia projektów po jednym: **Przenieś wszystkie na serwer** przenosi naraz każdy projekt tej przeglądarki do folderu na serwerze, w tych samych folderach, a zaznaczenie **Nowe projekty na serwerze** sprawia, że każdy nowy projekt zaczyna się w folderze na serwerze, więc zapisuje się tam od pierwszej zmiany. Projekt, którego nazwa jest już zajęta na serwerze, zostaje w przeglądarce.
+Dwa przyciski na stronie startowej oszczędzają przenoszenia projektów po jednym: **Przenieś wszystkie na serwer** przenosi naraz każdy projekt tej przeglądarki do folderu na serwerze, w tych samych folderach, a zaznaczenie **Nowe projekty na serwerze** sprawia, że każdy nowy projekt zaczyna się w folderze na serwerze, więc zapisuje się tam od pierwszej zmiany. Przy **Przenieś wszystkie na serwer** projekt, którego nazwa jest już zajęta na serwerze, zostaje w przeglądarce; nowy projekt dostaje nazwę, która jest jeszcze wolna.
 
 Pole wyszukiwania na górze przeszukuje cały folder na serwerze, a nie tylko ten, w którym stoisz. Każdy wynik mówi,
 który folder go zawiera, a ten folder jest przyciskiem: jedno kliknięcie i jesteś tam, z wyczyszczonym wyszukiwaniem. Foldery też
