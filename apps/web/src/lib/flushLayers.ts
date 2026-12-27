@@ -27,7 +27,7 @@ const round = (value: number) => Math.round(value * 1000) / 1000;
 /** How deep the layers are set in on a bottom layer this high: the depth asked for, kept within its limits and a floor under it. */
 export function flushDepthFor(depth: number, bottomHeight: number) {
   const wanted = Number.isFinite(depth) ? depth : DEFAULT_FLUSH_DEPTH;
-  const most = Math.max(MIN_FLUSH_DEPTH, Math.min(MAX_FLUSH_DEPTH, bottomHeight - MIN_FLUSH_FLOOR));
+  const most = Number.isNaN(bottomHeight) ? MAX_FLUSH_DEPTH : Math.max(MIN_FLUSH_DEPTH, Math.min(MAX_FLUSH_DEPTH, bottomHeight - MIN_FLUSH_FLOOR));
   return round(Math.min(most, Math.max(MIN_FLUSH_DEPTH, wanted)));
 }
 
@@ -37,8 +37,8 @@ const JOINS: readonly SketchStrokeJoin[] = ["miter", "round", "bevel"];
 export function normalizeFlushLayer(value: unknown): FlushLayer | undefined {
   if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
   const candidate = value as Record<string, unknown>;
-  const depth = Number(candidate.depth);
-  const height = Number(candidate.height);
+  const depth = round(Number(candidate.depth));
+  const height = round(Number(candidate.height));
   if (!Number.isFinite(depth) || depth <= 0 || !Number.isFinite(height) || height <= 0) return undefined;
   let pocket: FlushLayer["pocket"];
   if (candidate.pocket !== undefined) {
@@ -56,7 +56,7 @@ export function normalizeFlushLayer(value: unknown): FlushLayer | undefined {
       ...(raw.plate ? { plate: true } : {}),
     };
   }
-  return { depth: round(depth), height: round(height), ...(pocket ? { pocket } : {}) };
+  return { depth, height, ...(pocket ? { pocket } : {}) };
 }
 
 /**
