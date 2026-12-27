@@ -64,7 +64,7 @@ describe("GP39-10 completeness regressions", () => {
         .find((line) => line.includes("{{ui:referenceImage.paint}}") && !line.startsWith("#"));
       expect(paintPara, `${lang}/${ch10.file}: picture paint paragraph`).toBeDefined();
       if (lang === "en") {
-        expect(paintPara).toContain("whole bodies or covered parts of one");
+        expect(paintPara).toContain("covers only part of a body");
         expect(paintPara).toContain("multicolour groups");
       }
     }
