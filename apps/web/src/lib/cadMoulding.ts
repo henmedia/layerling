@@ -51,9 +51,21 @@ function wallFirst(cad: OcctKernel, faces: ShapeHandle[], middle: Vec3, otherFac
   return first === otherFace ? [faces[1], faces[0]] : faces;
 }
 
-function normalAt(cad: OcctKernel, face: ShapeHandle, point: Vec3): Vec3 {
+function rawNormalAt(cad: OcctKernel, face: ShapeHandle, point: Vec3): Vec3 {
   const { u, v } = cad.uvFromPoint(face, point);
-  return unit(cad.surfaceNormal(face, u, v));
+  return cad.surfaceNormal(face, u, v);
+}
+
+function normalAt(cad: OcctKernel, face: ShapeHandle, point: Vec3, fallback?: Vec3): Vec3 {
+  const n = rawNormalAt(cad, face, point);
+  const len = Math.hypot(n.x, n.y, n.z);
+  if (len > 1e-6) return scaled(n, 1 / len);
+  if (fallback) {
+    const fn = rawNormalAt(cad, face, fallback);
+    const flen = Math.hypot(fn.x, fn.y, fn.z);
+    if (flen > 1e-6) return scaled(fn, 1 / flen);
+  }
+  return { x: 0, y: 0, z: 0 };
 }
 
 function runAlong(cad: OcctKernel, { edge, faces }: MouldingEdge, otherFace: boolean, own: OwnShape): Run {
@@ -65,18 +77,25 @@ function runAlong(cad: OcctKernel, { edge, faces }: MouldingEdge, otherFace: boo
   };
   const [start, middle, finish] = [at(0), at(0.5), at(1)];
   const length = cad.curveLength(edge);
-  // A non-uniformly resized body turns straight edges into degree-1 splines; treat any straight curve as a line.
+  const chord = distance(start.point, finish.point);
+  // A non-uniformly resized body turns straight edges into degree-1 splines; treat only a truly straight curve as a line.
   const straight = curve.kind === "line" || (
     curve.kind !== "circle"
-    && Math.abs(length - distance(start.point, finish.point)) < 1e-4 * Math.max(1, length)
-    && dot(start.tangent, middle.tangent) > SMOOTH
-    && dot(middle.tangent, finish.tangent) > SMOOTH
-    && dot(start.tangent, finish.tangent) > SMOOTH
+    && chord > 1e-6
+    && Math.abs(length - chord) < 1e-4 * Math.max(1, length)
+    && (() => {
+      const dir = scaled(add(finish.point, start.point, -1), 1 / chord);
+      return [start, at(0.25), middle, at(0.75), finish].every(({ point, tangent }) => {
+        const off = add(point, start.point, -1);
+        const perp = add(off, dir, -dot(off, dir));
+        return Math.hypot(perp.x, perp.y, perp.z) < 1e-5 * Math.max(1, length) && dot(tangent, dir) > SMOOTH;
+      });
+    })()
   );
   if (!straight && curve.kind !== "circle") throw new Error(MOULDING_CURVE_MESSAGE);
   const [wall, other] = wallFirst(cad, faces, middle.point, otherFace);
-  const frameAt = ({ point, tangent }: { point: Vec3; tangent: Vec3 }): Frame => {
-    const out = normalAt(cad, wall, point);
+  const frameAt = ({ point, tangent }: { point: Vec3; tangent: Vec3 }, fallback?: Vec3): Frame => {
+    const out = normalAt(cad, wall, point, fallback);
     return { point, out, away: unit(cross(out, tangent)) };
   };
   // Which of the two ways along the wall leads onto it, felt a hair beside the middle of the edge.
@@ -87,16 +106,16 @@ function runAlong(cad: OcctKernel, { edge, faces }: MouldingEdge, otherFace: boo
     return cad.distanceBetween(wall, own(cad.makeVertex(spot.x, spot.y, spot.z)));
   });
   let leans = false;
-  const leaning = ({ point, out, away }: Frame): Frame => {
+  const leaning = ({ point, out, away }: Frame, fallback?: Vec3): Frame => {
     const along = there <= back ? away : scaled(away, -1);
-    const facing = normalAt(cad, other, point);
+    const facing = normalAt(cad, other, point, fallback);
     const reach = Math.abs(dot(facing, along)), slope = (-Math.sign(dot(facing, along)) * dot(facing, out)) / reach;
     if (reach < FLATTEST_EDGE || Math.abs(slope) < 1e-7) return { point, out, away: along };
     leans = true;
     return { point, out: add(out, along, slope), away: scaled(along, 1 / reach) };
   };
-  const end = (spot: typeof start, sign: 1 | -1): End => ({ ...leaning(frameAt(spot)), along: scaled(spot.tangent, sign), joined: null, mitre: null });
-  const ends: Run["ends"] = [end(start, 1), end(finish, -1)];
+  const end = (spot: typeof start, sign: 1 | -1, fallback: Vec3): End => ({ ...leaning(frameAt(spot, fallback), fallback), along: scaled(spot.tangent, sign), joined: null, mitre: null });
+  const ends: Run["ends"] = [end(start, 1, at(0.01).point), end(finish, -1, at(0.99).point)];
   if (straight || curve.kind !== "circle") return { ends, round: null, closed: false, leans };
   const axis = unit(cross(add(start.point, curve.center, -1), start.tangent));
   const closed = distance(start.point, finish.point) < 1e-6 * Math.max(1, curve.radius);
@@ -144,11 +163,18 @@ function joinRuns(runs: Run[], points: MouldingPoint[]) {
         if (two.end.joined || one.run === two.run) continue;
         const joint = jointOf(one.end, Boolean(one.run.round), two.end, Boolean(two.run.round), points);
         if (joint === false) continue;
+        if (joint) {
+          const crossJoint = cross(joint.out, joint.away);
+          const crossLen = Math.hypot(crossJoint.x, crossJoint.y, crossJoint.z);
+          const square = scaled(crossJoint, 1 / (crossLen || 1));
+          const signOne = Math.sign(dot(square, one.end.along));
+          const signTwo = Math.sign(dot(square, two.end.along));
+          if (!(crossLen > 1e-6) || !signOne || !signTwo) continue;
+          one.end.mitre = { ...joint, normal: scaled(square, signOne) };
+          two.end.mitre = { ...joint, normal: scaled(square, signTwo) };
+        }
         one.end.joined = two.run;
         two.end.joined = one.run;
-        if (!joint) continue;
-        const square = unit(cross(joint.out, joint.away));
-        for (const { end } of [one, two]) end.mitre = { ...joint, normal: scaled(square, Math.sign(dot(square, end.along))) };
       }
     }
     if (corner.length > 1 && corner.some(({ end }) => !end.joined)) open += 1;

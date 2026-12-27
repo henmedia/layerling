@@ -1,6 +1,6 @@
 import { OcctKernel, type ShapeHandle, type Vec3 } from "occt-wasm";
 import { beforeAll, describe, expect, it } from "vitest";
-import { mouldingSolid } from "@/lib/cadMoulding";
+import { MOULDING_CURVE_MESSAGE, mouldingSolid } from "@/lib/cadMoulding";
 import { mouldingProfile, type MouldingProfile } from "@/lib/mouldingProfile";
 
 let cad: OcctKernel;
@@ -92,5 +92,32 @@ describe("audit gp39-01: moulding kernel fixes", () => {
       cad.release(made.solid);
     }
     cad.release(house);
+  }, 60_000);
+
+  it("rejects curved B-splines whose end and midpoint tangents match, and handles a singular cone-apex normal", () => {
+    // Smooth bump B-spline (0.375 mm bulge over 100 mm) whose tangents at t=0, 0.5, 1 are all parallel to +X.
+    const bumpEdge = cad.makeBSplineEdge([0, 0, 0, 25, 0, 0, 50, 0, 1, 75, 0, 0, 100, 0, 0], [1, 1, 1, 1, 1], [0, 1], [5, 5], 4);
+    const bumpBody = cad.extrude(cad.makeFace(cad.makeWire([
+      bumpEdge,
+      cad.makeLineEdge(v([100, 0, 0]), v([100, 0, -20])),
+      cad.makeLineEdge(v([100, 0, -20]), v([0, 0, -20])),
+      cad.makeLineEdge(v([0, 0, -20]), v([0, 0, 0])),
+    ])), 0, 20, 0);
+    const topBump = edgesOf(bumpBody, (low, high) => Math.abs(low[1] - 20) < 1e-3 && Math.abs(high[1] - 20) < 1e-3 && high[2] > -1);
+    expect(() => mouldingSolid(cad, topBump, { profile: mouldingProfile("batten", 3, 4), otherFace: false })).toThrow(MOULDING_CURVE_MESSAGE);
+    cad.release(bumpBody);
+
+    // Half-cone slant edges meet at the singular apex where surfaceNormal returns ~0: fallback inside the edge keeps the true normal.
+    const cone = cad.rotate(cad.makeCone(25, 0, 30), { point: v([0, 0, 0]), direction: v([1, 0, 0]) }, -Math.PI / 2);
+    const halfCone = cad.common(cone, cad.translate(cad.makeBox(60, 60, 60), -30, -5, 0));
+    const slant = edgesOf(halfCone, (low, high) => Math.abs(low[2]) < 1e-3 && Math.abs(high[2]) < 1e-3 && high[1] > 29 && high[1] - low[1] > 1);
+    const made = mouldingSolid(cad, slant, { profile: mouldingProfile("batten", 3, 4), otherFace: true });
+    expect(made.openCorners).toBe(0);
+    expect(cad.isValid(made.solid)).toBe(true);
+    expect(cad.getVolume(cad.common(made.solid, halfCone))).toBeLessThan(1e-3);
+    expect(cad.getVolume(made.solid)).toBeGreaterThan(800);
+    cad.release(made.solid);
+    cad.release(halfCone);
+    cad.release(cone);
   }, 60_000);
 });
