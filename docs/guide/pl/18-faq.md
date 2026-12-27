@@ -536,7 +536,7 @@ Więcej: [Luz twojej drukarki: test pasowania](chapter:printing#luz-twojej-druka
 
 ### Moje klocki trzymają za mocno albo za luźno. Jak znaleźć właściwe pasowanie?
 
-Zaznacz klocek i kliknij {{ui:workspace.fitTestMake}} w jego ustawieniach. Na płycie pojawi się dwanaście małych klocków, każdy z innym pasowaniem i jego liczbą z przodu. Wydrukuj je i wypróbuj na klockach, które masz. Wpisz liczbę tego, który trzyma najlepiej, w polu {{ui:brick.play}} dowolnego klocka i kliknij {{ui:brick.playForAll}}: wszystkie klocki w projekcie dostaną to pasowanie, a nowe będą od niego zaczynać. Zablokowane klocki i klocki w grupach zachowują swoje. {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
+Zaznacz klocek i kliknij {{ui:workspace.fitTestMake}} w jego ustawieniach. Na płycie pojawi się dwanaście małych klocków, każdy z innym pasowaniem i jego liczbą z przodu. Wydrukuj je i wypróbuj na klockach, które masz. Wpisz liczbę tego, który trzyma najlepiej, w polu {{ui:brick.play}} dowolnego klocka i kliknij {{ui:brick.playForAll}}: wszystkie klocki w projekcie dostaną to pasowanie, a nowe będą od niego zaczynać. Zablokowane klocki i klocki w grupach zachowują swoje. Jeśli od spodu lepiej trzyma inna liczba, włącz {{ui:brick.playUnderOwn}} i wpisz ją w polu {{ui:brick.playUnder}}.
 
 Więcej: [Klocki](chapter:shapes#klocki)
 

@@ -536,7 +536,7 @@ Mer: [Skrivarens spel: passningstestet](chapter:printing#skrivarens-spel-passnin
 
 ### Mina byggklossar sitter för hårt eller för löst. Hur hittar jag rätt passning?
 
-Markera en kloss och klicka på {{ui:workspace.fitTestMake}} i dess inställningar. Då läggs tolv små klossar på plattan, var och en med sin passning och talet på framsidan. Skriv ut dem och prova dem på klossar du har. Ange talet från den som håller bäst under {{ui:brick.play}} på en kloss och klicka på {{ui:brick.playForAll}}: alla klossar i designen får den här passningen, och nya klossar börjar med den. Låsta klossar och klossar i grupper behåller sin. {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
+Markera en kloss och klicka på {{ui:workspace.fitTestMake}} i dess inställningar. Då läggs tolv små klossar på plattan, var och en med sin passning och talet på framsidan. Skriv ut dem och prova dem på klossar du har. Ange talet från den som håller bäst under {{ui:brick.play}} på en kloss och klicka på {{ui:brick.playForAll}}: alla klossar i designen får den här passningen, och nya klossar börjar med den. Låsta klossar och klossar i grupper behåller sin. Om ett annat tal håller bättre på undersidan slår du på {{ui:brick.playUnderOwn}} och anger det under {{ui:brick.playUnder}}.
 
 Mer: [Byggklossar](chapter:shapes#byggklossar)
 

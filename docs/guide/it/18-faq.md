@@ -536,7 +536,7 @@ Per saperne di più: [Il gioco della tua stampante: la prova di accoppiamento](c
 
 ### I miei mattoncini sono troppo stretti o troppo larghi. Come trovo il gioco giusto?
 
-Seleziona un mattoncino e fai clic su {{ui:workspace.fitTestMake}} nelle sue impostazioni. Sul piano compaiono dodici piccoli mattoncini, ognuno con un gioco diverso e il suo numero sul davanti. Stampali e provali su mattoncini che hai già. Inserisci il numero di quello che tiene meglio in {{ui:brick.play}} di un mattoncino e fai clic su {{ui:brick.playForAll}}: tutti i mattoncini del progetto prendono questo gioco e quelli nuovi partono con esso. I mattoncini bloccati e quelli nei gruppi mantengono il loro. {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
+Seleziona un mattoncino e fai clic su {{ui:workspace.fitTestMake}} nelle sue impostazioni. Sul piano compaiono dodici piccoli mattoncini, ognuno con un gioco diverso e il suo numero sul davanti. Stampali e provali su mattoncini che hai già. Inserisci il numero di quello che tiene meglio in {{ui:brick.play}} di un mattoncino e fai clic su {{ui:brick.playForAll}}: tutti i mattoncini del progetto prendono questo gioco e quelli nuovi partono con esso. I mattoncini bloccati e quelli nei gruppi mantengono il loro. Se sotto tiene meglio un altro numero, attiva {{ui:brick.playUnderOwn}} e inseriscilo in {{ui:brick.playUnder}}.
 
 Per saperne di più: [Mattoncini](chapter:shapes#mattoncini)
 
