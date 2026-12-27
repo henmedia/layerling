@@ -12,7 +12,7 @@ import { SnapGridMenuItems } from "@/components/workplane/SnapGridMenu";
 import { hasBrickShape, UnitsSwitch } from "@/components/workplane/UnitsSwitch";
 import { guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
 import { useInspectorCard } from "@/lib/inspectorCards";
-import { Info, Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, CopyCheck, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
+import { Info, Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, CopyCheck, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Paintbrush, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
 import { transparencySetting } from "@/lib/selectionTransparency";
 import { firstInnerShapeLocked, groupHeld, holdsShapeLock } from "@/lib/shapeLock";
 import { selectionTakesBaseline } from "@/lib/textBaselineAlign";
@@ -533,6 +533,7 @@ import { MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REAC
 import { DEFAULT_BACK_DEPTH, DEFAULT_BACK_FILL, DEFAULT_BACK_SIZE, MAX_BACK_LENGTH, MAX_BACK_SIZE, MIN_BACK_DEPTH, MIN_BACK_SIZE, normalizeTagBack, tagBackLines, tagBackMaxDepth } from "@/lib/tagBack";
 import { ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconTagFitCount, layersOnlyRecolored, MAX_ICON_TAG_WIDTH, MAX_ICON_TAGS, MIN_ICON_TAG_WIDTH, normalizeIconTagCount, type IconLayerStack } from "@/lib/iconTag";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT } from "@/lib/pictureIcon";
+import { PICTURE_PAINT_MAX_COLORS, PICTURE_PAINT_MIN_COLORS, type PicturePaintSettings } from "@/lib/picturePaint";
 import { DEFAULT_TEXT_LOGO_COLOR, MAX_TEXT_LOGO_SIZE, MIN_TEXT_LOGO_SIZE, TEXT_LOGO_PLACES, textTakesLogo } from "@/lib/textLogo";
 import { customFontList, textFontLabel } from "@/lib/textFonts";
 import { SURFACE_TEXT_FONTS } from "@/lib/surfaceTextOutline";
@@ -14046,6 +14047,11 @@ export type ReferenceImageControls = {
   onCalibrate: () => void;
   onCalibrateDistance: (distance: number) => void;
   onCancelCalibration: () => void;
+  /** Painting the picture onto the bodies it lies over (picturePaint.ts, Discussion #3096). */
+  paint: PicturePaintSettings;
+  painting: boolean;
+  onPaintSettings: (patch: Partial<PicturePaintSettings>) => void;
+  onPaint: () => void;
 };
 
 /**
@@ -14146,6 +14152,34 @@ function ReferenceImageCard({ shapeId, controls, workspace, locked, onInteractio
               </div>
             </>
           )}
+          {/* A locked picture paints too: it stays as it is, only the bodies change. */}
+          {!calibration ? (
+            <>
+              <RangeProperty
+                id="picturePaintColors"
+                label={t("referenceImage.paintColors")}
+                value={controls.paint.colors}
+                min={PICTURE_PAINT_MIN_COLORS}
+                max={PICTURE_PAINT_MAX_COLORS}
+                step={1}
+                workspace={workspace}
+                disabled={controls.painting}
+                onChange={(colors) => controls.onPaintSettings({ colors })}
+                onInteractionActiveChange={onInteractionActiveChange}
+              />
+              <ToggleProperty
+                label={t("referenceImage.paintBackground")}
+                value={controls.paint.background}
+                disabled={controls.painting}
+                onChange={(background) => controls.onPaintSettings({ background })}
+              />
+              <button className="inspector-action-button" type="button" disabled={controls.painting} data-testid="reference-image-paint" onClick={controls.onPaint}>
+                <Paintbrush size={17} strokeWidth={2.5} />
+                <span>{t("referenceImage.paint")}</span>
+              </button>
+              <p className="name-tag-hint">{t("referenceImage.paintHint")}</p>
+            </>
+          ) : null}
         </div>
       ) : null}
     </div>
