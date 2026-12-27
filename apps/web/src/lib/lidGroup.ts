@@ -158,6 +158,7 @@ export function drawerLidFacts(lids: readonly { magnets?: unknown; cornerScrews?
 export function lidGroupWithBoxMetadata(source: WorkplaneShape, group: WorkplaneShape): WorkplaneShape {
   const withMeta = carryPreservedShapeMetadata(source, {
     ...group,
+    ...(source.hidden ? { hidden: true } : {}),
     pinnedSizes: source.pinnedSizes,
     ...(source.formulas ? { formulas: source.formulas } : {}),
   });
@@ -332,7 +333,7 @@ export function lidGroupColours(group: WorkplaneShape): Partial<WorkplaneShape> 
 export function lidGroupFlattened(parts: readonly WorkplaneShape[]): WorkplaneShape[] {
   const nonLid = parts.filter((part) => !lidGroupPart(part));
   return nonLid.length === 1 && nonLid[0].groupedShapes?.length
-    ? parts.flatMap((part) => (part === nonLid[0] ? restoreGroupedChildren(part) : [part]))
+    ? parts.flatMap((part) => (part === nonLid[0] ? restoreGroupedChildren(part.hidden ? { ...part, hidden: false } : part) : [part]))
     : [...parts];
 }
 

@@ -14507,9 +14507,9 @@ export function LayerlingEditor({
     const withOwn = async (of: WorkplaneShape, parts: WorkplaneShape[]) => {
       const built = await buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
       if (!built.group) throw new Error(built.failureNotice || t("status.groupChanged"));
-      return canonicalizeShape({ ...lidGroupWithBoxMetadata(of, { ...built.group, groupOperation: "group", id: of.id, name: of.name }), pinnedSelections: of.pinnedSelections, ...lidGroupColours(source) });
+      return canonicalizeShape({ ...lidGroupWithBoxMetadata(source.hidden ? { ...of, hidden: true } : of, { ...built.group, groupOperation: "group", id: of.id, name: of.name }), pinnedSelections: of.pinnedSelections, ...lidGroupColours(source) });
     };
-    const alone = (of: WorkplaneShape): WorkplaneShape => ({ ...of, id: createLocalId(`${of.id}-body`), pinnedSizes: undefined, pinnedSelections: undefined });
+    const alone = (of: WorkplaneShape): WorkplaneShape => ({ ...of, id: createLocalId(`${of.id}-body`), hidden: false, pinnedSizes: undefined, pinnedSelections: undefined });
     // Whoever asked says what became of it; what is refused after this must not leave the line standing.
     const workDone = () => {
       if (lids.length && noticeRef.current === t("lid.working")) dismissNotice();
@@ -14547,7 +14547,7 @@ export function LayerlingEditor({
       const liveOldFingerprint = liveOld ? projectShapesFingerprint([liveOld]) : null;
       // Grouped with the lid's parts, the box inside the group has an id of its own.
       // Its pins stay on the group outside, not on the box in it (Discussion #2464).
-      const inner: WorkplaneShape = { ...body, id: createLocalId(`${body.id}-body`), pinnedSizes: undefined, pinnedSelections: undefined };
+      const inner: WorkplaneShape = { ...body, id: createLocalId(`${body.id}-body`), hidden: false, pinnedSizes: undefined, pinnedSelections: undefined };
       // Labels stay with their compartments where the box has other ones now; set anew in the panel, they are as set.
       const labels = Array.isArray(link.options.labels) ? link.options.labels.map((label) => (typeof label === "string" ? label : "")) : [];
       const rooms = !how.change && link.rooms?.length && labels.some(Boolean) ? await lidRoomsOffThread(await lidGeometryTargets([inner])) : null;
@@ -14600,7 +14600,7 @@ export function LayerlingEditor({
         pinnedSizes: old.pinnedSizes, pinnedSelections: old.pinnedSelections,
         lidFor: { ...plan.lid.lidFor!, body: body.id, parts: loose.map((part) => part.id) },
       }));
-      const grouped = plan.body ? canonicalizeShape({ ...plan.body, id: body.id, pinnedSizes: body.pinnedSizes ?? standing.pinnedSizes, pinnedSelections: body.pinnedSelections ?? standing.pinnedSelections }) : null;
+      const grouped = plan.body ? canonicalizeShape({ ...plan.body, id: body.id, ...(body.hidden ? { hidden: true } : {}), pinnedSizes: body.pinnedSizes ?? standing.pinnedSizes, pinnedSelections: body.pinnedSelections ?? standing.pinnedSelections }) : null;
       if (grouped) lidParts = true;
       const gone = new Set(link.parts ?? []);
       shapes = [
@@ -14615,7 +14615,7 @@ export function LayerlingEditor({
     if (remade && own.parts.length && (own.lidParts || lidParts)) {
       try {
         const made = shapes.find((shape) => shape.id === body.id) ?? body;
-        const parts = lidParts ? restoreGroupedChildren(made) : [alone(made)];
+        const parts = lidParts ? restoreGroupedChildren(made.hidden ? { ...made, hidden: false } : made) : [alone(made)];
         const again = await withOwn(made, own.lidParts ? [...parts, ...own.parts] : lidGroupFlattened(parts));
         shapes = shapes.map((shape) => (shape.id === body.id ? again : shape));
       } catch (error) {

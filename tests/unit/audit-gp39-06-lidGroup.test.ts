@@ -150,4 +150,57 @@ describe("Audit gp39-06: own parts in a lid's group (Discussion #3087)", () => {
     const [cBody, cLid] = cloneWorkplaneShapesWithFreshIds([orig, origLid, origPin], "copy");
     expect(cLid.lidFor?.body).toBe(cBody.id);
   });
+
+  it("preserves outer hidden state on a hidden lid group without permanently hiding its internal box and hinge children", async () => {
+    const box = part("case", 0, 0, 20, { color: "#cc0000" });
+    const hinge = part(createLocalId("case-hinge"), 0, -17, 6, { width: 39, depth: 6, elevation: 14 });
+    const handle = part("handle", 23, 0, 6, { width: 6, depth: 10, elevation: 7, color: "#0000ff" });
+    const oldLid: WorkplaneShape = { ...part("lid", 80, 0, 6), lidFor: { body: "box", options: normalizeLidOptions({ hinge: true }), parts: ["pin1"] } };
+    const oldPin = part("pin1", 80, 25, 2);
+
+    // 1. Hidden hinged group with own part -> remade with hinge and without hinge
+    for (const nextHinge of [true, false]) {
+      const hiddenHinged = canonicalizeShape({ ...groupedShape([box, hinge, handle])!, id: "box", groupOperation: "group", color: "#cc0000", hidden: true });
+      const bare = lidGroupBody(hiddenHinged, isBox)!;
+      expect(bare.hidden).toBe(true);
+      const next = await runWithLidsRemade(bare, [bare, oldLid, oldPin], { from: hiddenHinged, isBox }, {}, { hinge: nextHinge });
+      expect(next).toMatchObject({ remade: 1, failed: null });
+      const body = next.shapes.find((shape) => shape.id === "box")!;
+      expect(body.hidden).toBe(true);
+      expect(body.groupedShapes?.every((child) => !child.hidden)).toBe(true);
+    }
+
+    // 2. Hidden plain group [box, handle] -> adding a hinge keeps outer hidden: true and children visible
+    const hiddenPlain = canonicalizeShape({ ...groupedShape([box, handle])!, id: "box", groupOperation: "group", color: "#cc0000", hidden: true });
+    const barePlain = lidGroupBody(hiddenPlain, isBox)!;
+    const added = await runWithLidsRemade(barePlain, [barePlain, oldLid, oldPin], { from: hiddenPlain, isBox }, {}, { hinge: true });
+    const addedBody = added.shapes.find((shape) => shape.id === "box")!;
+    expect(addedBody.hidden).toBe(true);
+    expect(addedBody.groupedShapes?.every((child) => !child.hidden)).toBe(true);
+
+    // 3. Visible group with an individually hidden own part keeps that child hidden
+    const visibleWithHiddenHandle = canonicalizeShape({
+      ...groupedShape([box, hinge, { ...handle, hidden: true }])!,
+      id: "box",
+      groupOperation: "group",
+      color: "#cc0000",
+    });
+    const bareVis = lidGroupBody(visibleWithHiddenHandle, isBox)!;
+    const keptVis = await runWithLidsRemade(bareVis, [bareVis, oldLid, oldPin], { from: visibleWithHiddenHandle, isBox }, {}, { hinge: true });
+    const visBody = keptVis.shapes.find((shape) => shape.id === "box")!;
+    expect(visBody.hidden).toBeFalsy();
+    expect(visBody.groupedShapes?.find((child) => localIdBase(child.id) === "handle")?.hidden).toBe(true);
+    expect(visBody.groupedShapes?.filter((child) => localIdBase(child.id) !== "handle").every((child) => !child.hidden)).toBe(true);
+
+    // 4. Stretched hidden group preserves hidden on resized bare box
+    const stretchedHidden = canonicalizeShape({
+      ...groupedShape([box, hinge, handle])!,
+      id: "box",
+      groupOperation: "group",
+      hidden: true,
+      width: shapeWidth(groupedShape([box, hinge, handle])!) + 10,
+      size: resizedShapeSize(shapeWidth(groupedShape([box, hinge, handle])!) + 10, shapeDepth(groupedShape([box, hinge, handle])!)),
+    });
+    expect(lidGroupBodyResized(stretchedHidden, isBox)?.hidden).toBe(true);
+  });
 });
