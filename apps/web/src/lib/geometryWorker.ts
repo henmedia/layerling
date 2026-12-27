@@ -282,7 +282,13 @@ function startWorker(): Promise<Worker | null> {
       givenToWorker = givenToWorker.filter((given) => given.requestId !== response.requestId);
       const entry = settle(response.requestId);
       passOverCalledOff();
-      if (!entry) return;
+      const kernelFault = Boolean(response.kernelLost)
+        || (!response.ok && /^(?:WebAssembly\.)?RuntimeError$|^OcctError$/.test(response.name) && isKernelMemoryFault({ name: response.name, message: response.message }));
+      if (!entry) {
+        // Even a task called off can break the worker's kernel: replace it so waiting and later tasks get a fresh one.
+        if (kernelFault && worker === created) replaceWorker();
+        return;
+      }
       if (response.ok) {
         try {
           const result = unpackValue(response.payload, response.buffers, entry.sharedLists);
@@ -296,14 +302,14 @@ function startWorker(): Promise<Worker | null> {
           entry.reject(error instanceof Error ? error : new Error(String(error)));
         }
         // Not when passOverCalledOff has just done so.
-        if (response.kernelLost && worker === created) replaceWorker();
+        if (kernelFault && worker === created) replaceWorker();
         return;
       }
       const error = new Error(response.message);
       error.name = response.name;
       // Out of memory in the kernel: what it holds is not to be trusted any more, so the next task gets a fresh worker.
       // By name too: a loading that was "aborted" leaves the kernels sound.
-      if (worker === created && (response.kernelLost || (/^(?:WebAssembly\.)?RuntimeError$|^OcctError$/.test(error.name) && isKernelMemoryFault(error)))) replaceWorker();
+      if (kernelFault && worker === created) replaceWorker();
       entry.reject(error);
     };
     const crash = () => {
