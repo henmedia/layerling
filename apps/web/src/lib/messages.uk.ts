@@ -4639,6 +4639,8 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.type.steps": "Сходинки",
   "brick.type.figure": "Фігурка",
   "brick.figureNote": "Стоїть на двох шипах. Друкується стоячи, без підтримок.",
+  "brick.type.movingFigure": "Рухома фігурка",
+  "brick.movingFigureNote": "Друкуйте деталі так, як вони лежать, без підтримок, а потім надіньте голову й обидві руки до клацання.",
   "brick.warning.axleHoleTooSmall": "Отвори під вісь розташовані там, де сходяться чотири шипи, тому їм потрібно щонайменше 2 × 2 шипи; тут їх немає.",
   "library.section.bricksAdapter": "Цеглинки: для власних форм",
   "brick.type.studHoles": "Отвори під шипи",

@@ -220,7 +220,7 @@ import { marbleTrackSettingsPatch } from "@/lib/marbleTrackEdit";
 import { houseRoofSettingsPatch, type HouseRoofHouseChange } from "@/lib/houseRoofEdit";
 import { GRATING_PLATFORM_EDGES, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_RAIL_KEY, gratingPlatformLayout, normalizeGratingPlatformBarsAlong, normalizeGratingPlatformGrating, normalizeGratingPlatformNumber, normalizeGratingPlatformOpening, type GratingPlatformFields, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatform";
 import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
-import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, brickGearPlan, brickHasFixedHeight, brickFitIsUnder, brickHasGrip, brickHasNoStuds, brickIsAdapter, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickPlatesLimits, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickPlayUnder, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, BRICK_PITCH_LIMITS, brickFitTestScale, BRICK_SCALE_CHOICES, normalizeBrickPitch, type BrickFields, type BrickNumberKey, type BrickFixedScale } from "@/lib/brick";
+import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, brickGearPlan, brickHasFixedHeight, brickFitIsUnder, brickHasGrip, brickHasNoStuds, brickIsAdapter, brickIsFigure, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickPlatesLimits, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickPlayUnder, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, BRICK_PITCH_LIMITS, brickFitTestScale, BRICK_SCALE_CHOICES, normalizeBrickPitch, type BrickFields, type BrickNumberKey, type BrickFixedScale } from "@/lib/brick";
 import { brickSettingsPatch } from "@/lib/brickEdit";
 import { brickFitOf, type BrickFit } from "@/lib/brickFit";
 import { BRAILLE_GRADES, BRAILLE_ISO_DEFAULTS, BRAILLE_ISO_RANGES, BRAILLE_LIMITS, BRAILLE_MAX_TEXT_LENGTH, brailleIsIsoDefault, brailleIsoOutOfRangeKeys, brailleLayout, brailleSettings, normalizeBrailleGrade, normalizeBrailleNumber, normalizeBraillePlate, normalizeBrailleText, type BrailleFields, type BrailleGrade, type BrailleIsoKey } from "@/lib/braille";
@@ -3976,7 +3976,7 @@ function getShapePropertiesWithAppLimits(
     const round = type === "round" || type === "cone" || type === "gear" || type === "wheel";
     const oneWide = brickIsOneWide(type);
     const fixedHeight = brickHasFixedHeight(type);
-    const figure = type === "figure";
+    const figure = brickIsFigure(type);
     const platesLimits = brickPlatesLimits(type);
     const range = (key: BrickNumberKey, label: MessageKey, max: number, step = 1, hint?: string, showHint?: boolean): ShapePropertyConfig => ({
       id: key,
@@ -4012,6 +4012,7 @@ function getShapePropertiesWithAppLimits(
       angle > 0 ? t("brick.angle", { angle: plainNumber(Math.round(angle)) }) : "",
       type === "hinge" ? t("brick.hingeNote") : "",
       type === "figure" ? t("brick.figureNote") : "",
+      type === "movingFigure" ? t("brick.movingFigureNote") : "",
       type === "gear" ? t("brick.gearTeeth", { teeth: plainNumber(brickGearPlan(settings, brickMeasures(settings)).teeth) }) : "",
       // Of a free size it fits only bricks of the same size, which the hint under the size says.
       settings.brickScale === "free" ? "" : t("brick.compatHint"),

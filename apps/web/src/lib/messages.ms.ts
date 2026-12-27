@@ -4233,6 +4233,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "brick.type.steps": "Anak tangga",
   "brick.type.figure": "Patung orang",
   "brick.figureNote": "Berdiri di atas dua tonjolan. Cetak berdiri, tanpa sokongan.",
+  "brick.type.movingFigure": "Patung orang boleh gerak",
+  "brick.movingFigureNote": "Cetak bahagian seperti kedudukannya, tanpa sokongan, kemudian tekan kepala dan kedua-dua lengan sehingga berbunyi klik.",
   "brick.warning.axleHoleTooSmall": "Lubang gandar terletak di tempat empat tonjolan bertemu, jadi perlukan sekurang-kurangnya 2 × 2 tonjolan; yang ini tiada lubang.",
   "library.section.bricksAdapter": "Blok: untuk bentuk anda sendiri",
   "brick.type.studHoles": "Lubang untuk tonjolan",

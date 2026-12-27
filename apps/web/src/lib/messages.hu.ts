@@ -4239,6 +4239,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "brick.type.steps": "Lépcső",
   "brick.type.figure": "Figura",
   "brick.figureNote": "Két bütykön áll. Állva, támasz nélkül nyomtatható.",
+  "brick.type.movingFigure": "Mozgatható figura",
+  "brick.movingFigureNote": "A részeket úgy nyomtasd, ahogy fekszenek, támasz nélkül, majd nyomd fel a fejet és a két kart kattanásig.",
   "brick.warning.axleHoleTooSmall": "A tengelylyukak ott vannak, ahol négy bütyök találkozik, ezért legalább 2 × 2 bütyök kell; ebben nincs egy sem.",
   "library.section.bricksAdapter": "Kockák: saját formákhoz",
   "brick.type.studHoles": "Lyukak a bütyköknek",

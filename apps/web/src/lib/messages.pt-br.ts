@@ -4239,6 +4239,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "brick.type.steps": "Degraus",
   "brick.type.figure": "Boneco",
   "brick.figureNote": "Fica em pé sobre dois pinos. Imprima em pé, sem suportes.",
+  "brick.type.movingFigure": "Boneco articulado",
+  "brick.movingFigureNote": "Imprima as peças como estão, sem suportes, e depois encaixe a cabeça e os dois braços até ouvir um clique.",
   "brick.warning.axleHoleTooSmall": "Os furos para eixos ficam onde quatro pinos se encontram, então precisam de pelo menos 2 × 2 pinos; esta peça não tem nenhum.",
   "library.section.bricksAdapter": "Blocos: para suas próprias formas",
   "brick.type.studHoles": "Furos para pinos",

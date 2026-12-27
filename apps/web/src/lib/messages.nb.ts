@@ -4233,6 +4233,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "brick.type.steps": "Trappetrinn",
   "brick.type.figure": "Figur",
   "brick.figureNote": "Står på to knotter. Skriv den ut stående, uten støtte.",
+  "brick.type.movingFigure": "Bevegelig figur",
+  "brick.movingFigureNote": "Skriv ut delene slik de ligger, uten støtte, og trykk så på hodet og begge armene til de klikker.",
   "brick.warning.axleHoleTooSmall": "Akselhull sitter der fire knotter møtes, og krever minst 2 × 2 knotter; denne har ingen.",
   "library.section.bricksAdapter": "Klosser: til dine egne former",
   "brick.type.studHoles": "Hull til knotter",

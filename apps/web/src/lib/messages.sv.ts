@@ -4322,6 +4322,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "brick.type.steps": "Trappsteg",
   "brick.type.figure": "Figur",
   "brick.figureNote": "Står på två knoppar. Skriv ut den stående, utan stöd.",
+  "brick.type.movingFigure": "Rörlig figur",
+  "brick.movingFigureNote": "Skriv ut delarna som de ligger, utan stöd, och tryck sedan fast huvudet och båda armarna tills de klickar.",
   "brick.warning.axleHoleTooSmall": "Axelhål sitter där fyra knoppar möts och kräver minst 2 × 2 knoppar; den här har inga.",
   "library.section.bricksAdapter": "Klossar: för dina egna former",
   "brick.type.studHoles": "Hål för knoppar",

@@ -315,7 +315,7 @@ export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
     Object.entries(OWN_SHAPE_KEYWORDS).map(([id, words]) => [id, id.startsWith("archPart") ? [...words, ...archPartEntryPartNames(id)] : words]),
   ),
   // The building bricks: what people type who know them from the toy ("toy brick", "Klemmbaustein").
-  ...Object.fromEntries(BRICK_LIBRARY_ENTRIES.map((entry) => [entry.id, entry.id === "brick-figure" ? [...BRICK_SHAPE_KEYWORDS, ...BRICK_FIGURE_KEYWORDS] : BRICK_SHAPE_KEYWORDS])),
+  ...Object.fromEntries(BRICK_LIBRARY_ENTRIES.map((entry) => [entry.id, entry.id === "brick-figure" || entry.id === "brick-movingFigure" ? [...BRICK_SHAPE_KEYWORDS, ...BRICK_FIGURE_KEYWORDS] : BRICK_SHAPE_KEYWORDS])),
 };
 
 /** The keys that do what a toolbar button does, shown beside it in the command search. */

@@ -4233,6 +4233,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "brick.type.steps": "Portaat",
   "brick.type.figure": "Hahmo",
   "brick.figureNote": "Seisoo kahden nupin päällä. Tulosta pystyssä ilman tukia.",
+  "brick.type.movingFigure": "Liikkuva hahmo",
+  "brick.movingFigureNote": "Tulosta osat niin kuin ne ovat, ilman tukia, ja paina sitten pää ja molemmat kädet paikoilleen, kunnes ne naksahtavat.",
   "brick.warning.axleHoleTooSmall": "Akselireiät tulevat neljän nupin väliin, joten ne vaativat vähintään 2 × 2 nuppia; tässä ei ole yhtään.",
   "library.section.bricksAdapter": "Palikat: omille muodoillesi",
   "brick.type.studHoles": "Reiät nupeille",
