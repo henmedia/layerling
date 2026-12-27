@@ -68,6 +68,22 @@ Na grupie, na przykład walcu z otworem, obrobiona krawędź należy do gotowej 
 
 Część zaimportowana jako STEP też zachowuje geometrię CAD: fazowanie, zaokrąglanie i drążenie działają na bryle z pliku, niezależnie od tego, jak dokładnie część jest rysowana na ekranie. STL, OBJ i 3MF niosą tylko trójkąty, a dokładnie narysowana część może być dla narzędzia krawędzi zbyt gęsta. Jeśli część jest dostępna także jako STEP, zaimportuj STEP. {{ui:editor.tool.makeExact}} najpierw zamienia taką część w dokładną bryłę z prawdziwymi płaszczyznami i walcami, zobacz [Pliki, zapis i udostępnianie](chapter:files-and-saving), „Zamiana zaimportowanej siatki na dokładną bryłę”.
 
+## Listwy ozdobne wzdłuż krawędzi
+
+{{ui:editor.tool.moulding}}, obok {{ui:editor.tool.fillet}} i {{ui:editor.tool.chamfer}}, prowadzi profil wzdłuż krawędzi: gzyms pod krawędzią płaskiego dachu, listwę przypodłogową, ramę wokół okna.
+
+1. Zaznacz jedną bryłę i kliknij {{ui:editor.tool.moulding}}.
+2. Wybierz krawędzie tak jak przy zaokrąglaniu: klikaj je po kolei, użyj {{ui:edge.topEdges}} lub {{ui:edge.bottomEdges}} albo włącz {{ui:edge.pickFace}} i kliknij ścianę, aby wziąć wszystkie jej krawędzie.
+3. Wybierz profil, ustaw {{ui:moulding.width}}, czyli jak daleko listwa odstaje od ściany, oraz {{ui:moulding.height}}, czyli jej wysokość na ścianie. Podgląd zmienia się na bieżąco.
+4. Kliknij {{ui:edge.apply}}.
+
+Listwa jest osobną bryłą, więc może mieć własny kolor. Zgrupuj ją ze ścianą, jeśli chcesz mieć jeden element. To dokładna bryła: działa na niej zaokrąglanie i trafia do eksportu STEP.
+
+- **Która ściana:** na krawędzi spotykają się dwie ściany i listwa przylega do tej bardziej pionowej. Gdy obie stoją pionowo, jak wokół okna, wybierana jest większa. {{ui:moulding.otherFace}} przenosi listwę na drugą.
+- **Narożniki** między prostymi krawędziami są łączone na ucios. Listwa biegnie też po łukach okręgu, takich jak obrzeże walca czy rogi zaokrąglonej płyty. Tam, gdzie kończą się wybrane krawędzie, kończy się prostym cięciem, jak listwa przypodłogowa przy drzwiach.
+- {{ui:moulding.sketch}} bierze zewnętrzny obrys szkicu z twojego projektu. Narysuj go ze ścianą po lewej i krawędzią u góry; zostanie rozciągnięty do ustawionego rozmiaru.
+- **Pod spadzistym dachem** górna część listwy przechodzi w pochylenie dachu, więc biegnie od okapu w górę szczytu i przez kalenicę bez przerwy. Gdzie profile nie mogą się zejść, na przykład gdy łuk odgina się od prostej krawędzi, layerling o tym informuje, a listwa kończy się tam osobnymi odcinkami.
+
 ## Drążenie brył
 
 Pudełka, kubki, obudowy i pokrywki mają jedną cechę wspólną: w środku są puste, ze ściankami o równej grubości. Dokładnie to robi {{ui:editor.tool.hollow}}.

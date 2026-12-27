@@ -68,6 +68,22 @@ Su un gruppo, per esempio un cilindro con un foro, lo spigolo trattato appartien
 
 Anche una parte importata da STEP conserva la propria geometria CAD: smussi, raccordi e svuotamento agiscono sul corpo del file, indipendentemente dal livello di dettaglio con cui viene disegnato sullo schermo. I file STL, OBJ e 3MF contengono solo triangoli e, se la mesh è molto dettagliata, lo strumento per gli spigoli potrebbe non riuscire a elaborarla. Se la parte è disponibile anche in formato STEP, importa quel file. {{ui:editor.tool.makeExact}} trasforma prima un pezzo simile in un corpo esatto con piani e cilindri veri, vedi [File, salvataggio e condivisione](chapter:files-and-saving), «Rendere esatta una mesh importata».
 
+## Modanature lungo gli spigoli
+
+{{ui:editor.tool.moulding}}, accanto a {{ui:editor.tool.fillet}} e {{ui:editor.tool.chamfer}}, fa correre un profilo lungo gli spigoli: un cornicione sotto il bordo di un tetto piano, un battiscopa o una cornice attorno a una finestra.
+
+1. Seleziona un corpo e fai clic su {{ui:editor.tool.moulding}}.
+2. Scegli gli spigoli come per un arrotondamento: fai clic su di essi uno per uno, usa {{ui:edge.topEdges}} o {{ui:edge.bottomEdges}}, oppure attiva {{ui:edge.pickFace}} e fai clic su una faccia per prendere tutti i suoi spigoli.
+3. Scegli un profilo e imposta {{ui:moulding.width}}, quanto sporge dalla parete, e {{ui:moulding.height}}, la sua altezza lungo la parete. L'anteprima si aggiorna.
+4. Fai clic su {{ui:edge.apply}}.
+
+La modanatura è un corpo a sé, quindi può avere un colore proprio. Raggruppala con la parete quando vuoi un pezzo unico. È un corpo esatto: gli arrotondamenti funzionano e compare in un'esportazione STEP.
+
+- **Quale faccia:** in uno spigolo si incontrano due facce e la modanatura si appoggia a quella più verticale. Quando sono verticali entrambe, come attorno a una finestra, prende la più grande. {{ui:moulding.otherFace}} la sposta sull'altra.
+- **Gli angoli** tra spigoli diritti sono tagliati a quartabuono. La modanatura segue anche gli archi di cerchio, come il bordo di un cilindro o gli angoli di una piastra arrotondata. Termina con un taglio diritto dove finiscono gli spigoli scelti, come un battiscopa davanti a una porta.
+- {{ui:moulding.sketch}} usa il contorno esterno di uno schizzo del tuo progetto. Disegnalo con la parete a sinistra e lo spigolo in alto; viene stirato alla misura che imposti.
+- **Sotto un tetto inclinato** la parte superiore della modanatura prosegue con la pendenza del tetto, così sale dalla gronda lungo il timpano e supera il colmo senza interruzioni. Dove i profili non possono incontrarsi, per esempio dove un arco si allontana da uno spigolo diritto, layerling lo segnala e la modanatura termina lì in tratti separati.
+
 ## Svuotare i corpi
 
 Scatole, tazze, involucri e coperchi hanno una caratteristica in comune: sono vuoti all’interno e hanno pareti di spessore uniforme. È proprio quello che fa {{ui:editor.tool.hollow}}.

@@ -237,6 +237,7 @@ export type LayerlingMcpCommandName =
   | "list_edges"
   | "apply_edge_treatment"
   | "change_edge_treatment"
+  | "add_moulding"
   | "list_faces"
   | "delete_faces"
   | "hollow_object"

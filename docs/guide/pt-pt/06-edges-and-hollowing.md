@@ -68,6 +68,22 @@ Num grupo, por exemplo um cilindro com um furo, a aresta tratada pertence ao cor
 
 Uma peça importada como STEP também mantém a sua geometria CAD: chanfros, arredondamentos e criação de cavidade funcionam no corpo vindo do ficheiro, por muito finamente que a peça seja desenhada no ecrã. STL, OBJ e 3MF trazem apenas triângulos, e uma peça desenhada de forma muito fina pode ser demasiado densa para a ferramenta de arestas. Se uma peça também estiver disponível em STEP, importa esse ficheiro. {{ui:editor.tool.makeExact}} transforma primeiro uma peça dessas num corpo exato com planos e cilindros reais; consulta [Ficheiros, guardar e partilhar](chapter:files-and-saving), "Tornar exata uma malha importada".
 
+## Molduras ao longo das arestas
+
+{{ui:editor.tool.moulding}}, ao lado de {{ui:editor.tool.fillet}} e {{ui:editor.tool.chamfer}}, leva um perfil ao longo das arestas: uma cornija sob o bordo de um telhado plano, um rodapé, um caixilho à volta de uma janela.
+
+1. Seleciona um corpo e clica em {{ui:editor.tool.moulding}}.
+2. Escolhe as arestas como num arredondamento: clica nelas uma a uma, usa {{ui:edge.topEdges}} ou {{ui:edge.bottomEdges}}, ou ativa {{ui:edge.pickFace}} e clica numa face para apanhar todas as arestas dela.
+3. Escolhe um perfil e define {{ui:moulding.width}}, o quanto a moldura sai da parede, e {{ui:moulding.height}}, a altura dela na parede. A pré-visualização acompanha.
+4. Clica em {{ui:edge.apply}}.
+
+A moldura é um corpo próprio, por isso pode ter a sua cor. Agrupa-a com a parede quando quiseres uma só peça. É um corpo exato: os arredondamentos funcionam nela e entra na exportação STEP.
+
+- **Que face:** numa aresta encontram-se duas faces, e a moldura encosta à mais vertical. Quando as duas estão na vertical, como à volta de uma janela, fica na maior. {{ui:moulding.otherFace}} passa-a para a outra.
+- **Os cantos** entre arestas retas são unidos em meia-esquadria. A moldura também segue arcos de circunferência, como o rebordo de um cilindro ou os cantos de uma placa arredondada. Termina em corte reto onde acabam as arestas escolhidas, como um rodapé junto a uma porta.
+- {{ui:moulding.sketch}} usa o contorno exterior de um esboço do teu projeto. Desenha-o com a parede à esquerda e a aresta no topo; é esticado até ao tamanho que definires.
+- **Sob um telhado inclinado**, a parte de cima da moldura prolonga-se na inclinação do telhado, por isso sobe do beirado pela empena e passa a cumeeira sem falhas. Onde os perfis não se conseguem encontrar, como quando um arco se afasta de uma aresta reta, o layerling avisa e a moldura termina ali em troços separados.
+
 ## Esvaziar corpos
 
 Caixas, copos, estojos e tampas têm uma coisa em comum: são ocos por dentro, com paredes de igual espessura. É exatamente isso que {{ui:editor.tool.hollow}} faz.

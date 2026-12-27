@@ -138,6 +138,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_list_edges` | menyenaraikan tepi CAD sebenar bagi sesuatu objek |
 | `layerling_apply_edge_treatment` | menyerong (chamfer) atau membulatkan (fillet) tepi yang dipilih |
 | `layerling_change_edge_treatment` | menukar saiz serongan atau fillet yang sudah ada pada jasad; yang lebih baharu dipasang semula |
+| `layerling_add_moulding` | memasang kornis, papan skirting atau bingkai di sepanjang tepi yang dipilih, sebagai jasad tersendiri |
 | `layerling_hollow_object` | mengeronggakan jasad dengan dinding yang sekata |
 | `layerling_cut_out` | memotong satu pepejal keluar daripada pepejal lain supaya ia sepadan: bahagian itu kekal, salinan yang dibesarkan mengikut kelegaan ditolak daripada jasad lain; dengan `keepBoth` bahagian itu menjadi bentuk pemotong dan jasad dipotong kepada dua kepingan di tempatnya |
 | `layerling_punch` | menebuk garis luar satu pepejal, dilihat sepanjang paksi x, y atau z, menembusi terus pepejal lain; penebuk kekal dan tidak perlu menyentuhnya |

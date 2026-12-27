@@ -138,6 +138,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_list_edges` | bir nesnenin gerçek CAD kenarlarını listeler |
 | `layerling_apply_edge_treatment` | seçilen kenarlara pah kırar veya yuvarlatma uygular |
 | `layerling_change_edge_treatment` | gövdede zaten var olan bir pah veya yuvarlatmaya başka bir ölçü verir; daha yenileri yeniden uygulanır |
+| `layerling_add_moulding` | seçilen kenarlar boyunca ayrı bir gövde olarak korniş, süpürgelik veya çerçeve döşer |
 | `layerling_hollow_object` | bir gövdenin içini eşit duvar kalınlığıyla boşaltır |
 | `layerling_cut_out` | birbirine uyması için bir katıyı diğerinden kesip çıkarır: parça yerinde kalır, boşluk payı kadar büyütülmüş bir kopyası diğer gövdeden çıkarılır; `keepBoth` ile parça bir kesme şekli olur ve gövde yerinde iki parçaya kesilir |
 | `layerling_punch` | x, y veya z boyunca görülen bir katının dış hattını başka bir nesnenin içinden düz bir şekilde delip geçirir; zımba yerinde kalır ve ona değmesi gerekmez |

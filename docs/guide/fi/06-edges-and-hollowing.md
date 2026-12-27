@@ -68,6 +68,22 @@ Ryhmässä – esimerkiksi sylinterissä, jossa on reikä – käsitelty särmä
 
 STEP-muodossa tuotu osa säilyttää myös CAD-geometriansa: viisteet, pyöristykset ja ontoksi koverrus toimivat tiedostosta tuodulla kappaleella riippumatta siitä, kuinka tarkasti osa piirretään näytölle. STL, OBJ ja 3MF tuovat vain kolmioita, ja tiheästi piirretty osa voi olla liian tiheä särmätyökalulle. Jos osa on saatavilla myös STEP-tiedostona, tuo se. Työkalu {{ui:editor.tool.makeExact}} muuttaa tällaisen osan ensin tarkaksi kappaleeksi oikeine tasoineen ja sylintereineen, katso [Tiedostot, tallentaminen ja jakaminen](chapter:files-and-saving), ”Tuodun verkon muuttaminen tarkaksi”.
 
+## Listat särmiä pitkin
+
+{{ui:editor.tool.moulding}} työkalujen {{ui:editor.tool.fillet}} ja {{ui:editor.tool.chamfer}} vieressä vie profiilin särmiä pitkin: räystäslistan tasakaton reunan alle, jalkalistan tai kehyksen ikkunan ympärille.
+
+1. Valitse yksi kappale ja napsauta {{ui:editor.tool.moulding}}.
+2. Valitse särmät kuten pyöristyksessä: napsauta niitä yksi kerrallaan, käytä {{ui:edge.topEdges}} tai {{ui:edge.bottomEdges}} tai kytke päälle {{ui:edge.pickFace}} ja napsauta pintaa, niin saat kaikki sen särmät.
+3. Valitse profiili ja aseta {{ui:moulding.width}} eli kuinka paljon se ulkonee seinästä ja {{ui:moulding.height}} eli sen korkeus seinää pitkin. Esikatselu seuraa mukana.
+4. Napsauta {{ui:edge.apply}}.
+
+Lista on oma kappaleensa, joten sillä voi olla oma värinsä. Ryhmitä se seinän kanssa, kun haluat yhden kappaleen. Se on tarkka kappale: pyöristykset toimivat siinä, ja se on mukana STEP-viennissä.
+
+- **Kumpi pinta:** särmässä kohtaa kaksi pintaa, ja lista asettuu pystymmälle. Kun molemmat ovat pystyssä, kuten ikkunan ympärillä, se valitsee suuremman. {{ui:moulding.otherFace}} siirtää sen toiselle.
+- **Kulmat** suorien särmien välillä jiirataan. Lista seuraa myös ympyränkaaria, kuten lieriön reunaa tai pyöristetyn levyn kulmia. Se päättyy suoraan katkaistuna sinne, missä valitut särmät loppuvat, kuten jalkalista oven kohdalla.
+- {{ui:moulding.sketch}} käyttää mallissasi olevan luonnoksen ulkoääriviivaa. Piirrä se niin, että seinä on vasemmalla ja särmä ylhäällä; se venytetään asettamaasi kokoon.
+- **Vinon katon alla** listan yläpinta jatkuu katon kaltevuudessa, joten lista kulkee räystäältä päätyä ylös ja harjan yli ilman rakoa. Kun profiilit eivät voi kohdata, esimerkiksi kun kaari kääntyy pois suorasta särmästä, layerling ilmoittaa siitä ja lista päättyy siinä erillisiin osiin.
+
 ## Kappaleiden kovertaminen ontoksi
 
 Laatikoilla, kupeilla, koteloilla ja suojuksilla on yksi yhteinen piirre: ne ovat sisältä tyhjiä, ja niiden seinämät ovat tasapaksuiset. Juuri sen tekee työkalu {{ui:editor.tool.hollow}}.

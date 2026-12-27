@@ -138,6 +138,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_list_edges` | luettelee kohteen oikeat CAD-särmät |
 | `layerling_apply_edge_treatment` | viistää tai pyöristää valitut särmät |
 | `layerling_change_edge_treatment` | antaa kappaleessa jo olevalle viisteelle tai pyöristykselle uuden koon; uudemmat asetetaan uudelleen |
+| `layerling_add_moulding` | asettaa räystäslistan, jalkalistan tai kehyksen valittuja särmiä pitkin omaksi kappaleekseen |
 | `layerling_hollow_object` | kovertaa kappaleen ontoksi tasapaksuisella seinämällä |
 | `layerling_cut_out` | leikkaa yhden kiinteän kappaleen pois toisesta niin, että ne sopivat yhteen: osa jää paikalleen, ja välyksen verran kasvatettu kopio vähennetään toisesta kappaleesta; asetuksella `keepBoth` osa toimii leikkausmuotona ja kappale leikataan paikallaan kahteen osaan |
 | `layerling_punch` | lävistää yhden kiinteän kappaleen x-, y- tai z-suunnassa nähdyn ääriviivan suoraan toisen kappaleen läpi; lävistin jää paikalleen eikä sen tarvitse koskettaa toista kappaletta |

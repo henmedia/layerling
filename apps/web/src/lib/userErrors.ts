@@ -138,6 +138,12 @@ export const ERROR_RULES: ErrorRule[] = [
   // An outward fillet or chamfer (Discussion #2775, cadOutwardEdge.ts); the edge panel says the same (cadModifierRuntime).
   { pattern: /outward fillet or chamfer needs a flat face/i, key: "edge.outwardFlatFaceOnly" },
   { pattern: /outward fillet or chamfer cannot be built/i, key: "edge.outwardFailed" },
+  // A moulding along edges (Discussion #3106, cadMoulding.ts); the edge panel says the same (cadModifierRuntime).
+  { pattern: /moulding goes along straight edges and arcs/i, key: "moulding.errorCurve" },
+  { pattern: /moulding is too large for the picked edges/i, key: "moulding.errorTooLarge" },
+  { pattern: /moulding cannot be built along these edges/i, key: "moulding.errorFailed" },
+  { pattern: /sketch has no closed outline to use as a profile/i, key: "moulding.errorNoOutline" },
+  { pattern: /choose the sketch whose outline is the profile/i, key: "moulding.errorNoSketch" },
   // The kernel's concave fillet on curved edges (andymai/occt-wasm#540); the edge panel says the same (cadModifierRuntime).
   { pattern: /filletConcave: (the scoop would cross itself|the radius is too large)/i, key: "edge.concaveTooLarge" },
   { pattern: /filletConcave: (edge \d|an edge|the edges do not make one chain)/i, key: "edge.concaveEdgeNotSupported" },

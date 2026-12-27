@@ -138,6 +138,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_list_edges` | lister opp de ekte CAD-kantene på et objekt |
 | `layerling_apply_edge_treatment` | faser eller avrunder valgte kanter |
 | `layerling_change_edge_treatment` | gir en fas eller avrunding som legemet allerede har, en annen størrelse; de nyere legges på nytt |
+| `layerling_add_moulding` | legger en gesims, fotlist eller ramme langs valgte kanter, som et eget legeme |
 | `layerling_hollow_object` | huler ut et legeme med jevn veggtykkelse |
 | `layerling_cut_out` | skjærer en massiv form ut av en annen slik at de passer sammen: delen blir værende, og en kopi utvidet med klaringen trekkes fra det andre legemet; med `keepBoth` er delen en skjæreform, og legemet skjæres i to stykker på stedet |
 | `layerling_punch` | stanser omrisset av én massiv form, sett langs x, y eller z, rett gjennom en annen; stanseformen blir værende og trenger ikke berøre den |

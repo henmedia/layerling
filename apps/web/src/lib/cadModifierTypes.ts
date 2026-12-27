@@ -1,4 +1,6 @@
 import type { CadLidRequest } from "@/lib/cadLid";
+import type { MouldingProfile } from "@/lib/mouldingProfile";
+import type { MouldingSettings } from "@/lib/mouldingSettings";
 import type { ThreadOutlineTier } from "@/lib/threadOutline";
 import type { ThreadHead } from "@/types/layerling";
 import type { ThreadDriveOutline } from "@/lib/threadGeometry";
@@ -19,7 +21,7 @@ import type { ShapedCylinderSolidFields } from "@/lib/shapedCylinderSettings";
 import type { CagedLadderSolidFields, EntryStairsSolidFields, GratingPlatformSolidFields } from "@/lib/modelPartSolid";
 import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, GridfinityLabelCorner, GridfinityLabelOutside, GridfinityOpening, GridfinityOutlinePoint, GridfinityType, ShellEdges, ShellOpenings } from "@/types/layerling";
 
-export type CadModifierKind = "chamfer" | "chamfillet" | "fillet" | "shell" | "deleteFace" | "offset";
+export type CadModifierKind = "chamfer" | "chamfillet" | "fillet" | "shell" | "deleteFace" | "offset" | "moulding";
 
 export type CadModifierEdge = {
   id: number;
@@ -771,6 +773,9 @@ export type CadModifierWorkerRequest =
       faceIds?: number[];
       // Only for "lid" (#1154): the kind, sizes, pockets and place of the lid.
       lid?: CadLidRequest;
+      // Only for "moulding" (Discussion #3106): a new body along the picked edges, the prepared one stays as it is.
+      moulding?: MouldingSettings;
+      mouldingProfile?: MouldingProfile;
       // The finest deflection the shape's edge-treatment history has needed
       // so far, if any - a floor beneath this operation's own deflection.
       minDeflection?: CadModifierDeflection;
@@ -818,6 +823,8 @@ export type CadModifierWorkerResponse =
       cornerEdgeIds?: number[];
       /** Sharp inner corners at the ends of the picked edges, rounded or chamfered first at `amount` so they went through. */
       innerCorners?: { count: number; amount: number };
+      /** A moulding's corners where the profiles do not meet, so its runs end there each on their own (Discussion #3106). */
+      openCorners?: number;
     }
   | { type: "disposed"; requestId: number }
   // amount: the largest size that went through, null when none did; endAmount goes with it for a variable fillet.
