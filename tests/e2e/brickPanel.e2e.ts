@@ -131,7 +131,7 @@ describe("the building brick in the settings panel", () => {
     expect(hint(panel, "Height (plates)")).toBe("31.8 × 15.8 mm, 11.4 mm high with the studs. One plate is a third of a brick. Fits the studs of toy bricks you already have.");
     expect(selectNamed(panel, "Common size")!.value).toBe("4x2");
     expect([...selectNamed(panel, "Studs on top")!.options].map((option) => option.textContent)).toEqual(["All", "None (smooth tile)", "One in the middle"]);
-    expect(selectNamed(panel, "Type")!.options).toHaveLength(22);
+    expect(selectNamed(panel, "Type")!.options).toHaveLength(23);
   });
 
   it("shows the slope's angle, a diameter for round parts and the arm of a corner", () => {
@@ -238,6 +238,19 @@ describe("the building brick in the settings panel", () => {
     expect(patches.at(-1)).toMatchObject({ brickPlates: 15 });
     choose(selectNamed(panel, "Type")!, "block");
     expect(patches.at(-1)).toMatchObject({ brickType: "block", brickLength: 2, brickWidth: 1 });
+  });
+
+  it("offers the same settings for a figure in parts, and says how it is put together (Discussion #3085)", () => {
+    const patches: Partial<WorkplaneShape>[] = [];
+    const { panel } = mount("brick-movingFigure", {}, (patch) => patches.push(patch));
+    for (const label of ["Length (studs)", "Width (studs)"]) expect(rowNamed(panel, label), label).toBeUndefined();
+    for (const label of ["Common size", "Studs on top"]) expect(selectNamed(panel, label), label).toBeUndefined();
+    expect(panel.textContent).not.toContain("Hollow underneath");
+    expect(hint(panel, "Height (plates)")).toContain("push the head and both arms on until they click");
+    type(field(panel, "Height (plates)"), "30");
+    expect(patches.at(-1)).toMatchObject({ brickType: "movingFigure", brickPlates: 15 });
+    choose(selectNamed(panel, "Type")!, "figure");
+    expect(patches.at(-1)).toMatchObject({ brickType: "figure", brickPlates: 10, width: 15.8, depth: 7.8 });
   });
 
   it("warns about a window or door too small for its opening", () => {

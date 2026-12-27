@@ -10,12 +10,14 @@ import {
   brickCrossHoleOutline,
   brickCrossOutline,
   brickFencePlan,
+  brickFigureArmOutline,
   brickFigurePlan,
   brickFrameOpening,
   brickGearOutline,
   brickHingePlan,
   brickHollowGroups,
   brickIsAdapter,
+  brickIsFigure,
   brickIsMotionPart,
   brickWheelGroove,
   brickBodyHeight,
@@ -23,6 +25,7 @@ import {
   brickGridX,
   brickGridZ,
   brickMeasures,
+  brickMovingFigurePlan,
   brickPinHoles,
   brickPinSpots,
   brickRoundPlan,
@@ -67,7 +70,7 @@ export function brickPieceCount(fields: BrickFields): number {
   const spots = brickAdapterSpots(settings, m);
   if (spots) return spots.centres.length;
   // A figure is solid, on a hole for each of its two studs.
-  if (settings.brickType === "figure") return settings.brickLength;
+  if (brickIsFigure(settings.brickType)) return settings.brickLength;
   const grips = (settings.brickHollow || settings.brickType === "undersideHole") && !brickIsMotionPart(settings.brickType) ? brickTubeSpots(settings, cells).length + brickPinSpots(cells).length : 0;
   const beamHoles = settings.brickType === "beam" ? 3 * settings.brickLength : 0;
   return brickStudCentres(settings).length + grips + brickPinHoles(settings, m).xs.length + brickAxleHoleSpots(settings).length + beamHoles;
@@ -361,10 +364,8 @@ function figureTurn(cad: OcctKernel, own: OwnShape, { x, points }: BrickFigureTu
   return own(cad.revolve(face, { point: { x, y: 0, z: 0 }, direction: { x: 0, y: 0, z: 1 } }, angle));
 }
 
-/** A figure standing on two studs, as its mesh. */
-function figureBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: BrickMeasures): ShapeHandle {
-  const plan = brickFigurePlan(settings, m)!;
-  const { sole, trunk, nose } = plan;
+/** A figure's sole: two round ends side by side and what is between them. */
+function figureSole(cad: OcctKernel, own: OwnShape, sole: { reach: number; radius: number; height: number }): ShapeHandle {
   const p = (x: number, y: number): Vec3 => ({ x, y, z: 0 });
   const outline = [
     own(cad.makeLineEdge(p(-sole.reach, -sole.radius), p(sole.reach, -sole.radius))),
@@ -372,8 +373,11 @@ function figureBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: 
     own(cad.makeLineEdge(p(sole.reach, sole.radius), p(-sole.reach, sole.radius))),
     own(cad.makeArcEdge(p(-sole.reach, sole.radius), p(-sole.reach - sole.radius, 0), p(-sole.reach, -sole.radius))),
   ];
-  const foot = own(cad.extrude(own(cad.makeFace(own(cad.makeWire(outline)))), 0, 0, sole.height));
-  // The body: half a turn at each side and, between them, the same outline pushed along x. They meet in flat faces.
+  return own(cad.extrude(own(cad.makeFace(own(cad.makeWire(outline)))), 0, 0, sole.height));
+}
+
+/** A figure's body between hip and shoulders: half a turn at each side and, between them, the same outline pushed along x. They meet in flat faces. */
+function figureTrunk(cad: OcctKernel, own: OwnShape, trunk: { reach: number; radius: number; z0: number; z1: number }): ShapeHandle {
   const bend = trunk.z1 - trunk.radius;
   const side = own(figureTurn(cad, own, {
     x: trunk.reach,
@@ -388,10 +392,56 @@ function figureBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: 
   ]))));
   // The other side is the same half, turned round by 180°.
   const other = own(cad.transform(side, [-1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0]));
-  const body = own(cad.unifySameDomain(fuse(cad, own, own(cad.extrude(section, 2 * trunk.reach, 0, 0)), [side, other])));
+  return own(cad.unifySameDomain(fuse(cad, own, own(cad.extrude(section, 2 * trunk.reach, 0, 0)), [side, other])));
+}
+
+/** A figure standing on two studs, as its mesh. */
+function figureBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: BrickMeasures): ShapeHandle {
+  const plan = brickFigurePlan(settings, m)!;
+  const { sole, trunk, nose } = plan;
   const ball = own(cad.translate(own(cad.makeSphere(nose.radius)), 0, -nose.y, nose.z));
-  const whole = fuse(cad, own, foot, [body, ...plan.turns.map((turn) => figureTurn(cad, own, turn)), ball]);
+  const whole = fuse(cad, own, figureSole(cad, own, sole), [figureTrunk(cad, own, trunk), ...plan.turns.map((turn) => figureTurn(cad, own, turn)), ball]);
   return cut(cad, own, whole, [-sole.reach, sole.reach].map((x) => upright(cad, own, x, 0, sole.hole, -1, sole.holeDepth)));
+}
+
+/** The body, head and arms of the figure that moves, side by side, as its mesh. */
+function movingFigureParts(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: BrickMeasures): ShapeHandle {
+  const plan = brickMovingFigurePlan(settings, m)!;
+  const { sole, body, head, arm, at } = plan;
+  const peg = cut(cad, own, figureTurn(cad, own, plan.peg), [box(cad, own, -plan.slot / 2, -m.pitch, 0, plan.slot / 2, m.pitch, 2 * plan.pegLength)]);
+  const hole = figureTurn(cad, own, plan.hole);
+
+  const flanks = [
+    box(cad, own, -2 * m.pitch, -m.pitch, body.sideFrom, -body.side, m.pitch, body.collar),
+    box(cad, own, body.side, -m.pitch, body.sideFrom, 2 * m.pitch, m.pitch, body.collar),
+  ];
+  const standing = cut(cad, own, fuse(cad, own, figureTrunk(cad, own, body.trunk), body.turns.map((turn) => figureTurn(cad, own, turn))), flanks);
+  // Each arm's hole goes in from its side: the hole's own axis (z) turned onto -x or x.
+  const armHoles = [-1, 1].map((sign) => own(cad.transform(hole, [0, 0, -sign, sign * body.side, 0, 1, 0, 0, sign, 0, 0, body.pivot])));
+  const studHoles = [-sole.reach, sole.reach].map((x) => upright(cad, own, x, 0, sole.hole, -1, sole.holeDepth));
+  const whole = cut(cad, own, fuse(cad, own, figureSole(cad, own, sole), [standing, own(cad.translate(peg, 0, 0, body.collar))]), [...armHoles, ...studHoles]);
+
+  const nose = own(cad.translate(own(cad.makeSphere(head.nose.radius)), 0, -head.nose.y, head.nose.z));
+  const ball = cut(cad, own, fuse(cad, own, figureTurn(cad, own, head.turn), [nose]), [hole]);
+
+  const outline = (inset: number, z: number) => {
+    const { shoulder, hand } = brickFigureArmOutline(arm, inset);
+    const p = (x: number, y: number): Vec3 => ({ x, y, z });
+    return own(cad.makeWire([
+      own(cad.makeArcEdge(p(shoulder.x, shoulder.y), p(0, shoulder.top), p(-shoulder.x, shoulder.y))),
+      own(cad.makeLineEdge(p(-shoulder.x, shoulder.y), p(-hand.x, hand.y))),
+      own(cad.makeArcEdge(p(-hand.x, hand.y), p(0, hand.bottom), p(hand.x, hand.y))),
+      own(cad.makeLineEdge(p(hand.x, hand.y), p(shoulder.x, shoulder.y))),
+    ]));
+  };
+  const bevel = own(cad.loft([outline(arm.bevel, 0), outline(0, arm.bevel)], true, true));
+  const upper = own(cad.extrude(own(cad.makeFace(outline(0, arm.bevel))), 0, 0, arm.thickness - arm.bevel));
+  const limb = fuse(cad, own, bevel, [upper, own(cad.translate(peg, 0, 0, arm.thickness))]);
+  return own(cad.makeCompound([
+    own(cad.translate(whole, at.body, 0, 0)),
+    own(cad.translate(ball, at.head, 0, 0)),
+    ...at.arms.map((x) => own(cad.translate(limb, x, at.armY, 0))),
+  ]));
 }
 
 /** The cross hole of a gear or wheel, through a part this high. */
@@ -595,6 +645,8 @@ function buildBrickSolid(cad: OcctKernel, own: OwnShape, fields: BrickFields): S
       ? fenceBody(cad, own, settings, m)
     : type === "figure"
       ? figureBody(cad, own, settings, m)
+    : type === "movingFigure"
+      ? movingFigureParts(cad, own, settings, m)
       : type === "slope" || type === "invertedSlope" || type === "ridge"
     ? slopeBody(cad, own, settings, m)
     : type === "round" || type === "cone"

@@ -12,7 +12,7 @@ import { SnapGridMenuItems } from "@/components/workplane/SnapGridMenu";
 import { hasBrickShape, UnitsSwitch } from "@/components/workplane/UnitsSwitch";
 import { guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
 import { useInspectorCard } from "@/lib/inspectorCards";
-import { Info, Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, CopyCheck, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
+import { Info, Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, CopyCheck, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Paintbrush, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
 import { transparencySetting } from "@/lib/selectionTransparency";
 import { firstInnerShapeLocked, groupHeld, holdsShapeLock } from "@/lib/shapeLock";
 import { selectionTakesBaseline } from "@/lib/textBaselineAlign";
@@ -220,7 +220,7 @@ import { marbleTrackSettingsPatch } from "@/lib/marbleTrackEdit";
 import { houseRoofSettingsPatch, type HouseRoofHouseChange } from "@/lib/houseRoofEdit";
 import { GRATING_PLATFORM_EDGES, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_RAIL_KEY, gratingPlatformLayout, normalizeGratingPlatformBarsAlong, normalizeGratingPlatformGrating, normalizeGratingPlatformNumber, normalizeGratingPlatformOpening, type GratingPlatformFields, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatform";
 import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
-import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, brickGearPlan, brickHasFixedHeight, brickFitIsUnder, brickHasGrip, brickHasNoStuds, brickIsAdapter, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickPlatesLimits, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickPlayUnder, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, BRICK_PITCH_LIMITS, brickFitTestScale, BRICK_SCALE_CHOICES, normalizeBrickPitch, type BrickFields, type BrickNumberKey, type BrickFixedScale } from "@/lib/brick";
+import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, brickGearPlan, brickHasFixedHeight, brickFitIsUnder, brickHasGrip, brickHasNoStuds, brickIsAdapter, brickIsFigure, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickPlatesLimits, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickPlayUnder, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, BRICK_PITCH_LIMITS, brickFitTestScale, BRICK_SCALE_CHOICES, normalizeBrickPitch, type BrickFields, type BrickNumberKey, type BrickFixedScale } from "@/lib/brick";
 import { brickSettingsPatch } from "@/lib/brickEdit";
 import { brickFitOf, type BrickFit } from "@/lib/brickFit";
 import { BRAILLE_GRADES, BRAILLE_ISO_DEFAULTS, BRAILLE_ISO_RANGES, BRAILLE_LIMITS, BRAILLE_MAX_TEXT_LENGTH, brailleIsIsoDefault, brailleIsoOutOfRangeKeys, brailleLayout, brailleSettings, normalizeBrailleGrade, normalizeBrailleNumber, normalizeBraillePlate, normalizeBrailleText, type BrailleFields, type BrailleGrade, type BrailleIsoKey } from "@/lib/braille";
@@ -468,8 +468,8 @@ import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_EDGE,
 import { isTextEdgeSide, MAX_EDGED_TEXT_LENGTH, MAX_TEXT_EDGE, maxTextEdgeSize, MIN_TEXT_EDGE, normalizeTextEdge, SLOW_BOTH_EDGES_LENGTH, TEXT_EDGE_SIDES, textAllowsEdge, textEdgeBuildsSlowly, textEdgeSide, textHasEdge } from "@/lib/textEdge";
 import { lengthFieldWheelStep, wheelBaseStep, wheelNextValue, wheelTurn } from "@/lib/wheelValueStep";
 import { proportionsKeptOnce, withCenterKeptOnce, withProportionsKeptOnce } from "@/lib/keepProportions";
-import { textEdgeFootFloats, textHasFill } from "@/lib/textFill";
-import { TEXT_FILL_CHOICES, textFillChoice, textLineSettingsInView, textStrokeForChoice, textStrokeWider, type TextFillChoice } from "@/lib/textFillChoice";
+import { textEdgeFootFloats, textFillIsEmpty, textHasFill } from "@/lib/textFill";
+import { TEXT_FILL_CHOICES, textFillChoice, textStrokeForChoice, type TextFillChoice } from "@/lib/textFillChoice";
 import { apartAlong, MAX_TEXT_LAYERS, MAX_TEXT_LAYER_GROW, MIN_TEXT_LAYER_HEIGHT, nameTagKeyringAlongLimit, namesFromList, spreadSameSideKeyrings, type NameTagKeyring, type TagFlush, type TextLayer } from "@/lib/textLayers";
 import { DEFAULT_FLUSH_DEPTH, flushDepthFor, MAX_FLUSH_DEPTH, MIN_FLUSH_DEPTH, MIN_FLUSH_FLOOR } from "@/lib/flushLayers";
 import { iconKeyringAlongLimit } from "@/lib/sketchKeyring";
@@ -534,6 +534,7 @@ import { MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REAC
 import { DEFAULT_BACK_DEPTH, DEFAULT_BACK_FILL, DEFAULT_BACK_SIZE, MAX_BACK_LENGTH, MAX_BACK_SIZE, MIN_BACK_DEPTH, MIN_BACK_SIZE, normalizeTagBack, tagBackLines, tagBackMaxDepth } from "@/lib/tagBack";
 import { ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconTagFitCount, layersOnlyRecolored, MAX_ICON_TAG_WIDTH, MAX_ICON_TAGS, MIN_ICON_TAG_WIDTH, normalizeIconTagCount, type IconLayerStack } from "@/lib/iconTag";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT } from "@/lib/pictureIcon";
+import { PICTURE_PAINT_MAX_COLORS, PICTURE_PAINT_MIN_COLORS, type PicturePaintSettings } from "@/lib/picturePaint";
 import { DEFAULT_TEXT_LOGO_COLOR, MAX_TEXT_LOGO_SIZE, MIN_TEXT_LOGO_SIZE, TEXT_LOGO_PLACES, textTakesLogo } from "@/lib/textLogo";
 import { customFontList, textFontLabel } from "@/lib/textFonts";
 import { SURFACE_TEXT_FONTS } from "@/lib/surfaceTextOutline";
@@ -3976,7 +3977,7 @@ function getShapePropertiesWithAppLimits(
     const round = type === "round" || type === "cone" || type === "gear" || type === "wheel";
     const oneWide = brickIsOneWide(type);
     const fixedHeight = brickHasFixedHeight(type);
-    const figure = type === "figure";
+    const figure = brickIsFigure(type);
     const platesLimits = brickPlatesLimits(type);
     const range = (key: BrickNumberKey, label: MessageKey, max: number, step = 1, hint?: string, showHint?: boolean): ShapePropertyConfig => ({
       id: key,
@@ -4012,6 +4013,7 @@ function getShapePropertiesWithAppLimits(
       angle > 0 ? t("brick.angle", { angle: plainNumber(Math.round(angle)) }) : "",
       type === "hinge" ? t("brick.hingeNote") : "",
       type === "figure" ? t("brick.figureNote") : "",
+      type === "movingFigure" ? t("brick.movingFigureNote") : "",
       type === "gear" ? t("brick.gearTeeth", { teeth: plainNumber(brickGearPlan(settings, brickMeasures(settings)).teeth) }) : "",
       // Of a free size it fits only bricks of the same size, which the hint under the size says.
       settings.brickScale === "free" ? "" : t("brick.compatHint"),
@@ -9680,16 +9682,6 @@ function getShapePropertiesWithAppLimits(
 }
 
 /**
- * How a text is filled (#215), as similar tools list it: one list - filled, outline, outer line,
- * inner line - and, for a line, its width and corners right under it. The silhouette and "Wider"
- * (the filled letters grown by the line width, its corners beside it) are rarer and sit under
- * "More" (TEXT_FILL_MORE_IDS). The box follows the fill (textFillPatch), the letters stay as
- * they are.
- */
-const TEXT_FILL_MORE_IDS = new Set(["textWiderCorners", "textSilhouette", "textWider"]);
-const TEXT_FILL_IN_VIEW_IDS = new Set(["textFill", "textLineWidth", "textCorners"]);
-
-/**
  * The letters' edge, round or chamfered, how large (#499) and on which end: the top, as the name tag
  * has it, the bottom - for letters cut out of a body, whose chamfered floor prints without bridges -
  * or both.
@@ -9753,32 +9745,41 @@ function textEdgeProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdat
   ];
 }
 
+/**
+ * How a text is filled (#215), as similar tools list it and as a sketch body has it (Discussion #3097): one list -
+ * filled, outline, outer line, inner line, wider, narrower - with the width and the corners right under it for all but
+ * the filled letters, then the silhouette. The box follows the fill (textFillPatch), the letters stay as they are.
+ */
 function textFillProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig[] {
   const stroke = normalizeSketchStroke(shape.textStroke);
   const setStroke = (textStroke: SketchStroke | undefined) => onUpdate({ textStroke });
-  const wider = stroke?.align === "grow";
+  // "Wider" and "Narrower" go by the names, and the hints, a sketch body's fill has.
+  const label = (choice: TextFillChoice) => t(choice === "wider" ? "prop.sketchFill.grow" : choice === "narrower" ? "prop.sketchFill.shrink" : `prop.textFill.${choice}`);
+  const emptyFill = Boolean(stroke) && textFillIsEmpty(shape) === true;
   const fill: ShapePropertyConfig = {
     type: "select",
     id: "textFill",
     label: t("prop.textFill"),
     value: textFillChoice(stroke),
-    options: TEXT_FILL_CHOICES.map(({ choice }) => ({ value: choice, label: t(`prop.textFill.${choice}`) })),
-    hint: wider ? t("prop.sketchFill.growHint") : (stroke || shape.textSilhouette) && (shape.bevel ?? 0) > 0 ? t("prop.textFillHint") : undefined,
+    options: TEXT_FILL_CHOICES.map(({ choice }) => ({ value: choice, label: label(choice) })),
+    hint: [
+      stroke?.align === "grow" ? t("prop.sketchFill.growHint") : stroke?.align === "shrink" ? t("prop.sketchFill.shrinkHint") : null,
+      (stroke || shape.textSilhouette) && (shape.bevel ?? 0) > 0 ? t("prop.textFillHint") : null,
+    ].filter(Boolean).join(" ") || undefined,
+    warning: emptyFill ? t("prop.textFillEmpty") : undefined,
     onChange: (value) => setStroke(textStrokeForChoice(value as TextFillChoice, stroke)),
   };
-  const lineWidth: ShapePropertyConfig[] = stroke ? [{
+  const line: ShapePropertyConfig[] = stroke ? [{
     id: "textLineWidth",
-    label: t(wider ? "textLayers.grow" : "prop.sketchLineWidth"),
+    label: t("prop.sketchLineWidth"),
     value: stroke.width,
     min: MIN_SKETCH_STROKE_WIDTH,
     max: 50,
     step: 0.1,
     onChange: (width) => setStroke({ ...stroke, width: Math.min(MAX_SKETCH_STROKE_WIDTH, Math.max(MIN_SKETCH_STROKE_WIDTH, width)) }),
-  }] : [];
-  const corners: ShapePropertyConfig[] = stroke ? [{
+  }, {
     type: "select",
-    // A line's corners stand under the list; "Wider"'s go with its switch under "More".
-    id: textLineSettingsInView(stroke) ? "textCorners" : "textWiderCorners",
+    id: "textCorners",
     label: t("sketch.strokeJoin"),
     value: stroke.join,
     options: SKETCH_STROKE_JOINS.map((join) => ({ value: join, label: t(`sketch.strokeJoin.${join}`) })),
@@ -9786,8 +9787,7 @@ function textFillProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdat
   }] : [];
   return [
     fill,
-    ...lineWidth,
-    ...(wider ? [] : corners),
+    ...line,
     {
       type: "toggle",
       id: "textSilhouette",
@@ -9795,14 +9795,6 @@ function textFillProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdat
       value: Boolean(shape.textSilhouette),
       onChange: (value) => onUpdate({ textSilhouette: value || undefined }),
     },
-    {
-      type: "toggle",
-      id: "textWider",
-      label: t("prop.textWider"),
-      value: wider,
-      onChange: (value) => setStroke(textStrokeWider(value, stroke)),
-    },
-    ...(wider ? corners : []),
   ];
 }
 
@@ -10482,10 +10474,7 @@ export function ShapeInspector({
     ? properties.filter((property) => ["centerHole", "boreShaft", "boreForm", "boreTeeth", "boreFlat", "boreRotation", "boreClearance", "length", "width", "height"].includes(property.id))
     : isThread
       ? properties.filter((property) => ["threadSize", "diameter", "threadLength", "headHeight", "headDiameter", "nutSize", "wingWidth", "knobLobes", "knobNotch", "collarHeight", "collarDiameter", "driveBit", "driveSize", "driveDepth", "headChamfer"].includes(property.id))
-      : properties.filter((property) => shape.kind !== "text" || !TEXT_FILL_MORE_IDS.has(property.id));
-  // A text's fill (#215): the list and the line width in view, the rest under "More" right below them.
-  const textFillMore = shape.kind === "text" ? properties.filter((property) => TEXT_FILL_MORE_IDS.has(property.id)) : [];
-  const textFillEnd = primaryProperties.reduce((end, property, index) => (TEXT_FILL_IN_VIEW_IDS.has(property.id) ? index + 1 : end), 0);
+      : properties;
   // Keep proportions goes right under the last size slider it governs, not above the whole list.
   const showKeepProportions = !portInGroup && Boolean(onProportionLockChange) && primaryProperties.some((property) => ["height", "eggHeight", "bearingWidth"].includes(property.id)) && primaryProperties.some((property) => ["width", "length", "diameter", "outerDiameter", "starOuterSize", "eggWidth", "bearingOuterDiameter"].includes(property.id));
   // A counterbore's length below the head (#1670) is its height told another way, so it stays with Total length.
@@ -10853,7 +10842,6 @@ export function ShapeInspector({
   const movable = useMovablePanel<HTMLElement>(INSPECTOR_POSITION_KEY, INSPECTOR_PANEL);
   const inspectorRef = movable.panelRef;
   const [propertiesOpen, setPropertiesOpen] = useInspectorCard("properties", true);
-  const [textFillMoreOpen, setTextFillMoreOpen] = useState(false);
   const edges = positionFrom === "edge" && positionOpen ? positionBox : null;
   const atPivot = positionFrom === "pivot";
   // From the pivot: X, Y and Z are where the body's pivot (or its centre) stands, and a number typed in moves the body
@@ -11491,37 +11479,14 @@ export function ShapeInspector({
                 onChange={threadDriveProperty.onChange}
               />
             ) : null}
-            {textFillMore.length ? (
-              <>
-                <ShapePropertyRows formulas={shape.formulas} onFormula={noteFormula} properties={primaryProperties.slice(0, textFillEnd)} defaults={propertyDefaults?.main} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} />
-                {/* A text's rarer fill settings (#215) fold away under "More". */}
-                <button className="name-tag-more" type="button" aria-expanded={textFillMoreOpen} onClick={() => setTextFillMoreOpen((open) => !open)}>
-                  <ChevronDown className={textFillMoreOpen ? "open" : ""} size={15} strokeWidth={2.6} />
-                  <span>{t(textFillMoreOpen ? "inspector.less" : "inspector.more")}</span>
-                </button>
-                {textFillMoreOpen ? (
-                  <ShapePropertyRows formulas={shape.formulas} onFormula={noteFormula} properties={textFillMore} defaults={propertyDefaults?.main} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} />
-                ) : null}
-                <ShapePropertyRows formulas={shape.formulas} onFormula={noteFormula} properties={primaryProperties.slice(textFillEnd)} defaults={propertyDefaults?.main} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} />
-              </>
-            ) : (
-              <>
-                <ShapePropertyRows formulas={portInGroup ? undefined : shape.formulas} onFormula={portInGroup ? undefined : noteFormula} properties={showKeepProportions ? primaryProperties.slice(0, keepProportionsAfter) : primaryProperties} defaults={propertyDefaults?.main} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} />
-                {showKeepProportions ? (
-                  <>
-                    <ToggleProperty label={t("inspector.keepProportions")} value={proportionLock} disabled={frozen} onChange={onProportionLockChange!} />
-                    {onGrowFromCenterChange ? <ToggleProperty label={t("inspector.growFromCenter")} value={growFromCenter} disabled={frozen} onChange={onGrowFromCenterChange} /> : null}
-                    {keepProportionsAfter < primaryProperties.length ? (
-                      <ShapePropertyRows formulas={portInGroup ? undefined : shape.formulas} onFormula={portInGroup ? undefined : noteFormula} properties={primaryProperties.slice(keepProportionsAfter)} defaults={propertyDefaults?.main} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} />
-                    ) : null}
-                  </>
-                ) : null}
-              </>
-            )}
-            {textFillMore.length && showKeepProportions ? (
+            <ShapePropertyRows formulas={portInGroup ? undefined : shape.formulas} onFormula={portInGroup ? undefined : noteFormula} properties={showKeepProportions ? primaryProperties.slice(0, keepProportionsAfter) : primaryProperties} defaults={propertyDefaults?.main} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} />
+            {showKeepProportions ? (
               <>
                 <ToggleProperty label={t("inspector.keepProportions")} value={proportionLock} disabled={frozen} onChange={onProportionLockChange!} />
                 {onGrowFromCenterChange ? <ToggleProperty label={t("inspector.growFromCenter")} value={growFromCenter} disabled={frozen} onChange={onGrowFromCenterChange} /> : null}
+                {keepProportionsAfter < primaryProperties.length ? (
+                  <ShapePropertyRows formulas={portInGroup ? undefined : shape.formulas} onFormula={portInGroup ? undefined : noteFormula} properties={primaryProperties.slice(keepProportionsAfter)} defaults={propertyDefaults?.main} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} />
+                ) : null}
               </>
             ) : null}
             {/* The fields take more than millimetres (Facebook group, Car'OS): said in small print where the sizes are. */}
@@ -14092,6 +14057,11 @@ export type ReferenceImageControls = {
   onCalibrate: () => void;
   onCalibrateDistance: (distance: number) => void;
   onCancelCalibration: () => void;
+  /** Painting the picture onto the bodies it lies over (picturePaint.ts, Discussion #3096). */
+  paint: PicturePaintSettings;
+  painting: boolean;
+  onPaintSettings: (patch: Partial<PicturePaintSettings>) => void;
+  onPaint: () => void;
 };
 
 /**
@@ -14192,6 +14162,34 @@ function ReferenceImageCard({ shapeId, controls, workspace, locked, onInteractio
               </div>
             </>
           )}
+          {/* A locked picture paints too: it stays as it is, only the bodies change. */}
+          {!calibration ? (
+            <>
+              <RangeProperty
+                id="picturePaintColors"
+                label={t("referenceImage.paintColors")}
+                value={controls.paint.colors}
+                min={PICTURE_PAINT_MIN_COLORS}
+                max={PICTURE_PAINT_MAX_COLORS}
+                step={1}
+                workspace={workspace}
+                disabled={controls.painting}
+                onChange={(colors) => controls.onPaintSettings({ colors })}
+                onInteractionActiveChange={onInteractionActiveChange}
+              />
+              <ToggleProperty
+                label={t("referenceImage.paintBackground")}
+                value={controls.paint.background}
+                disabled={controls.painting}
+                onChange={(background) => controls.onPaintSettings({ background })}
+              />
+              <button className="inspector-action-button" type="button" disabled={controls.painting} data-testid="reference-image-paint" onClick={controls.onPaint}>
+                <Paintbrush size={17} strokeWidth={2.5} />
+                <span>{t("referenceImage.paint")}</span>
+              </button>
+              <p className="name-tag-hint">{t("referenceImage.paintHint")}</p>
+            </>
+          ) : null}
         </div>
       ) : null}
     </div>

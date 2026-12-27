@@ -18,13 +18,15 @@ describe("a greyed-out tool says what it waits for", () => {
   it("names the lock when it is all that is missing", () => {
     expect(missingForTool({ id: "fillet", enabled: false, needs: "oneBody" }, false, lockedBoxes(1))).toBe(MESSAGES_EN["editor.needs.locked"]);
     expect(missingForTool({ id: "group", enabled: false, needs: "twoBodies" }, false, lockedBoxes(3))).toBe(MESSAGES_EN["editor.needs.locked"]);
+    expect(missingForTool({ id: "cutOut", enabled: false, needs: "twoOrMoreSolids" }, false, lockedBoxes(3))).toBe(MESSAGES_EN["editor.needs.locked"]);
     expect(missingForTool({ id: "ungroup", enabled: false, needs: "group" }, false, { ...lockedBoxes(1), hasGroup: true })).toBe(MESSAGES_EN["editor.needs.locked"]);
   });
 
   it("names what else is missing, not the lock, when unlocking would not help", () => {
     expect(missingForTool({ id: "fillet", enabled: false, needs: "oneBody" }, false, lockedBoxes(3))).toBe(MESSAGES_EN["editor.needs.oneBody"]);
     expect(missingForTool({ id: "group", enabled: false, needs: "twoBodies" }, false, lockedBoxes(1))).toBe(MESSAGES_EN["editor.needs.twoBodies"]);
-    expect(missingForTool({ id: "cutOut", enabled: false, needs: "twoSolids" }, false, lockedBoxes(3))).toBe(MESSAGES_EN["editor.needs.twoSolids"]);
+    expect(missingForTool({ id: "cutOut", enabled: false, needs: "twoOrMoreSolids" }, false, lockedBoxes(1))).toBe(MESSAGES_EN["editor.needs.twoOrMoreSolids"]);
+    expect(missingForTool({ id: "punch", enabled: false, needs: "twoSolids" }, false, lockedBoxes(3))).toBe(MESSAGES_EN["editor.needs.twoSolids"]);
     expect(missingForTool({ id: "ungroup", enabled: false, needs: "group" }, false, lockedBoxes(1))).toBe(MESSAGES_EN["editor.needs.group"]);
     expect(missingForTool({ id: "simplify", enabled: false, needs: "mesh" }, false, lockedBoxes(1))).toBe(MESSAGES_EN["editor.needs.mesh"]);
     expect(missingForTool({ id: "loftSketches", enabled: false, needs: "loft" }, false, lockedBoxes(2))).toBe(MESSAGES_EN["status.loftNeedsSketches"]);

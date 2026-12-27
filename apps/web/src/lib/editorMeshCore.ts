@@ -486,7 +486,7 @@ function sphereMesh(shape: WorkplaneShape): MeshData {
 
 function bufferGeometryToMeshData(name: string, geometry: THREE.BufferGeometry): MeshData {
   const position = geometry.getAttribute("position");
-  if (!position || position.count === 0) {
+  if (!position || position.count === 0 || geometry.userData.emptyFill) {
     geometry.dispose();
     return { name, vertices: [], faces: [] };
   }

@@ -4,9 +4,9 @@ import { guideChapterForShape, guideHref, guideSectionForShape } from "@/lib/gui
 import { addTextLayer, MIN_NAME_TAG_LAYERS, NAME_TAG_GAP, NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, removeTextLayer, textBaselineKeepShift, textLetterSize, textLetterSizePatch, textShrinkPatch } from "@/lib/nameTag";
 import { libraryShapeAssets, nameTagAsset, parseDroppedShapeAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { textFillComponents, textHasFill } from "@/lib/textFill";
-import { TEXT_FILL_CHOICES, textFillChoice, textLineSettingsInView, textStrokeForChoice, textStrokeWider } from "@/lib/textFillChoice";
+import { DEFAULT_NARROWER_WIDTH, TEXT_FILL_CHOICES, textFillChoice, textOffsetAsFill, textStrokeForChoice, type TextFillChoice } from "@/lib/textFillChoice";
 import { loadTextFonts } from "@/lib/textFonts";
-import { createTextGeometry, textGlyphShapes } from "@/lib/textGeometry";
+import { createTextGeometry, textFillPatch, textGlyphShapes } from "@/lib/textGeometry";
 import { DEFAULT_TEXT_LAYERS, MAX_TEXT_LAYERS, nameTagOffsets, textLayerShapes, textLayersOf, type TextLayer } from "@/lib/textLayers";
 import type { SketchStroke, WorkplaneShape } from "@/types/layerling";
 
@@ -173,12 +173,14 @@ describe("+ and – (#215)", () => {
 describe("the fill list of a plain text, as the usual one (#215)", () => {
   const stroke = (align: SketchStroke["align"], width = 1.2): SketchStroke => ({ width, align, join: "round", cap: "flat" });
 
-  it("maps Filled, Outline, Outer line and Inner line onto area, centred, outside and inside", () => {
+  it("maps Filled, Outline, Outer line, Inner line, Wider and Narrower onto area, centred, outside, inside, grow and shrink", () => {
     expect(TEXT_FILL_CHOICES.map(({ choice, align }) => [choice, align])).toEqual([
       ["filled", null],
       ["outline", "center"],
       ["outer", "outside"],
       ["inner", "inside"],
+      ["wider", "grow"],
+      ["narrower", "shrink"],
     ]);
     expect(textStrokeForChoice("filled", stroke("outside"))).toBeUndefined();
     expect(textStrokeForChoice("outline", stroke("outside"))).toEqual(stroke("center"));
@@ -186,25 +188,51 @@ describe("the fill list of a plain text, as the usual one (#215)", () => {
     expect(textStrokeForChoice("inner", stroke("outside"))).toEqual(stroke("inside"));
     // From the filled letters a line starts with the default width.
     expect(textStrokeForChoice("outer", undefined)).toEqual({ width: 2, align: "outside", join: "miter", cap: "flat" });
+    expect(textStrokeForChoice("wider", undefined)).toEqual({ width: 2, align: "grow", join: "miter", cap: "flat" });
   });
 
-  it("reads each stroke back as its entry; Wider is filled letters and has its own switch", () => {
+  it("reads each stroke back as its entry (Discussion #3097)", () => {
     expect(textFillChoice(undefined)).toBe("filled");
     expect(textFillChoice(stroke("center"))).toBe("outline");
     expect(textFillChoice(stroke("outside"))).toBe("outer");
     expect(textFillChoice(stroke("inside"))).toBe("inner");
-    expect(textFillChoice(stroke("grow"))).toBe("filled");
-    expect(textStrokeWider(true, stroke("inside", 3))).toEqual(stroke("grow", 3));
-    expect(textStrokeWider(false, stroke("grow", 3))).toBeUndefined();
+    expect(textFillChoice(stroke("grow"))).toBe("wider");
+    expect(textFillChoice(stroke("shrink"))).toBe("narrower");
   });
 
-  it("shows a line's width and corners right under the list for the three line entries only", () => {
-    expect(textLineSettingsInView(textStrokeForChoice("filled", undefined))).toBe(false);
-    expect(textLineSettingsInView(textStrokeForChoice("outline", undefined))).toBe(true);
-    expect(textLineSettingsInView(textStrokeForChoice("outer", undefined))).toBe(true);
-    expect(textLineSettingsInView(textStrokeForChoice("inner", undefined))).toBe(true);
-    // "Wider" reads as filled: its corners go with its switch under "More".
-    expect(textLineSettingsInView(stroke("grow"))).toBe(false);
+  it("a text the Offset tool made smaller reads as Narrower, not as Filled", () => {
+    const smaller = textOffsetAsFill(text({ text: "HI", width: 30, depth: 20 }), 0.3, true, "sharp");
+    expect(smaller?.textStroke).toMatchObject({ align: "shrink", width: 0.3 });
+    expect(textFillChoice(smaller?.textStroke)).toBe("narrower");
+  });
+
+  it("Narrower starts with a clearance, so letters of the usual size are still there; a width of one's own stays", () => {
+    expect(textStrokeForChoice("narrower", undefined)).toEqual({ width: DEFAULT_NARROWER_WIDTH, align: "shrink", join: "miter", cap: "flat" });
+    // Also by way of an entry whose 2 mm nobody changed, and back.
+    const byWay = textStrokeForChoice("narrower", textStrokeForChoice("wider", undefined));
+    expect(byWay?.width).toBe(DEFAULT_NARROWER_WIDTH);
+    expect(textStrokeForChoice("outline", byWay)?.width).toBe(2);
+    expect(textStrokeForChoice("narrower", stroke("grow", 0.7))).toEqual(stroke("shrink", 0.7));
+    expect(textStrokeForChoice("outer", stroke("shrink", 0.7))).toEqual(stroke("outside", 0.7));
+
+    const made: CrossSection[] = [];
+    const letters = text({ text: "I", width: 6, depth: 20 });
+    const filled = bounds(outline(letters, made));
+    const narrower = bounds(outline({ ...letters, textStroke: textStrokeForChoice("narrower", undefined) }, made));
+    expect(filled.width - narrower.width).toBeCloseTo(2 * DEFAULT_NARROWER_WIDTH, 2);
+    made.forEach((section) => section.delete());
+  });
+
+  it("the letters keep their size through Filled, Wider, Narrower and back, and the box comes back with them", () => {
+    let shape = text({ text: "Ag", width: 40, depth: 22 });
+    const size = textLetterSize(shape);
+    for (const choice of ["wider", "narrower", "outline", "filled"] satisfies TextFillChoice[]) {
+      shape = { ...shape, ...textFillPatch(shape, { textStroke: textStrokeForChoice(choice, shape.textStroke) }) };
+      expect(textFillChoice(shape.textStroke), choice).toBe(choice);
+      expect(textLetterSize(shape), choice).toBeCloseTo(size, 6);
+    }
+    expect(shape.width).toBeCloseTo(40, 6);
+    expect(shape.depth).toBeCloseTo(22, 6);
   });
 
   it("each entry builds the outline it names: outer and centred lines reach past the letters, the inner one stays inside", () => {
@@ -264,8 +292,8 @@ describe("finding the name tag (#215)", () => {
     // seat (Discussion #2482), the Joiner and the Edge Joiner (Discussion #2533) and the Snap Peg (Discussion #2921) after the Nordic Hook and the Washer (Discussion #2556) the VESA plate for 100 mm after the one for 75, the Rope pulley and the Worm gear set (Discussion #2603) and the energy chain (Discussion #2032) are the library's twenty-seven entries
     // beyond the kinds, plus the thread
     // insert and magnet pocket tools and the roof (#1931), and the building parts' eight further styles. The double
-    // countersink is not listed on its own (#621): one entry less. The building bricks add thirty-four more sizes, types and parts (six fewer since Discussion #1865). The French cleat (Discussion #1625) is one more.
-    expect(libraryShapeAssets).toHaveLength(toolbarShapeAssets.length + 71);
+    // countersink is not listed on its own (#621): one entry less. The building bricks add thirty-five more sizes, types and parts (six fewer since Discussion #1865). The French cleat (Discussion #1625) is one more.
+    expect(libraryShapeAssets).toHaveLength(toolbarShapeAssets.length + 72);
     // The catalogue of kinds keeps one tile per kind.
     expect(toolbarShapeAssets.some((asset) => asset.id === "nameTag")).toBe(false);
     expect(parseDroppedShapeAsset(JSON.stringify(nameTagAsset))).toMatchObject({ id: "nameTag", kind: "text" });

@@ -156,7 +156,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_create_folding_handle` | vloží sklopné držadlo, jako {{ui:shape.foldingHandle}} v knihovně tvarů: vytištěné rovnou smontované s držáky a čepy, na ploše nebo zapuštěné ve vlastní misce |
 | `layerling_create_french_cleat` | vloží French cleat, jako {{ui:shape.frenchCleat}} v knihovně tvarů: lištu na zeď, lištu na předmět nebo obě, se šikminou a zahloubenými otvory pro šrouby |
 | `layerling_create_energy_chain` | vloží energetický řetěz, jako {{ui:shape.energyChain}} v knihovně tvarů: články ve spirále tištěné v jednom kuse, 10 × 15 nebo 15 × 20, na přání s koncovými díly a dvířky |
-| `layerling_reference_image` | přidá referenční obrázek z obrázku jako {{ui:import.referenceImage}}, nebo jeden posune, otočí, kalibruje (dva body obrázku a jejich skutečná vzdálenost), zprůhlední nebo zamkne - pomůcka, která se nikdy neexportuje ani netiskne; `trace` udělá z tmavé nebo světlé části těleso náčrtu, které na něm stojí |
+| `layerling_reference_image` | přidá referenční obrázek z obrázku jako {{ui:import.referenceImage}}, nebo jeden posune, otočí, kalibruje (dva body obrázku a jejich skutečná vzdálenost), zprůhlední nebo zamkne - pomůcka, která se nikdy neexportuje ani netiskne; `trace` udělá z tmavé nebo světlé části těleso náčrtu, které na něm stojí; s `paint` namaluje obrázek na tělesa |
 | `layerling_measure_section` | změří tloušťku stěny, mezeru či vůli v řezu mezi body přichycenými k obrysu |
 | `layerling_show_overhangs` | zapne šrafování převisů, nastaví úhel a oznámí plochu vyžadující podpěry pro každé těleso |
 | `layerling_estimate_print` | odhadne objem, hmotnost a délku filamentu výběru nebo projektu, pro plný tisk i přibližně se stěnami a výplní |

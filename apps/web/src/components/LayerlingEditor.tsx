@@ -25,6 +25,8 @@ import { SAVED_VIEW_KEYS } from "@/lib/designView";
 import * as THREE from "three";
 import type { AppThemePreference, ResolvedAppTheme } from "@/lib/appTheme";
 import { detailFlags, detailItems, detailSnapshot, isDetailLevel, isOwnDetail, setDetail, setDetailLevel, type DetailItem } from "@/lib/detailLevel";
+import { defaultCutOutHost } from "@/lib/cutOutHost";
+import { cutOutBodyLabels } from "@/lib/cutOutLabels";
 import { ADAPTER_DEFAULTS, adapterOptionsRefusal, adapterSideOfFace, adapterTargets, normalizeAdapterOptions, type AdapterOptions, type AdapterSide } from "@/lib/adapterOptions";
 import { getLanguage, numberLocale, shownNumber, t, tPlural, type MessageKey } from "@/lib/i18n";
 import { guideHref } from "@/lib/guideLinks";
@@ -68,7 +70,7 @@ import { LID_DEFAULTS, LID_TYPES, lidSlides, groupedWithMagnets, lidClickBumpsOn
 import { boltSplitFits, boltSplitStatus, type BoltSplitOptions } from "@/lib/boltSplit";
 import { MOLD_CAST_MATERIAL_DATA, MOLD_DEFAULTS, MOLD_SHEET_SETTINGS, moldSheetFor, moldOpeningAngles, moldOpeningAt, moldOpeningVector, moldPanelChange, moldPlateOf, moldPouredMaterial, type MoldSlipKept, normalizeMoldOpenings, normalizeMoldOptions, type MoldAnalysis, type MoldFigures, type MoldOpeningKind, type MoldOptions } from "@/lib/moldTool";
 import { readMoldSettings, writeMoldSettings } from "@/lib/moldSettings";
-import { slipReportForMcp } from "@/lib/slipMold";
+import { slipReportForMcp, slipSeamFaces, slipTurnTowards } from "@/lib/slipMold";
 import type { MoldOpeningPick, MoldPreview } from "./workplane/MoldPreviewOverlay";
 import { withArchPartScale } from "@/lib/archPartScaleMemory";
 import { FIT_TEST_CLEARANCES, getPrinterPlay, MAX_PRINTER_PLAY, MIN_PRINTER_PLAY, normalizePrinterPlay, PRINTER_PLAY_SETTINGS, printerPlayPrinter, printerPlaySource, printerPlayStart, setPrinterPlay, setPrinterPlayPrinter, withPrinterPlay } from "@/lib/printerPlay";
@@ -168,6 +170,7 @@ import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SHAPES, MAX_MAGNET_POCKET_DIAMETE
 import { checkMagnetPartner, findMagnetPartner, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHoles, readMagnetFace } from "@/lib/magnetPocketGeometry";
 import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintColoursWholeFaces, paintedBodyMesh, paintLassoStroke, paintLassoStrokeInSight, paintOccluders, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, withPaintFinished, withRebasedPaint, type PaintBrushSample, type PaintLassoView, type PaintOccluder } from "@/lib/paintMesh";
 import { canPaintShape, paintableBodies, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, paintStrokeCuts, PAINT_MAX_STROKES, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
+import { normalizePicturePaint, picturePaintSteps, picturePaintTargets, picturePassesThrough, pictureAreas, preparePicturePaint, PICTURE_PAINT_MAX_COLORS, PICTURE_PAINT_MIN_COLORS, PICTURE_PAINT_RASTER_SIDE, type PicturePaintSettings } from "@/lib/picturePaint";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { DEFAULT_FACE_TOOL, facesThickness, faceToolSettingsOn, normalizeFaceTool, sameFace, toggledFacePick, type FaceToolPick, type FaceToolSettings } from "@/lib/faceTool";
 import { buildSupportRib, normalizeSupportRib, readSupportRibSettings, supportRibFace, supportRibShape, writeSupportRibSettings, type SupportRibFace, type SupportRibPlan, type SupportRibSettings } from "@/lib/supportRib";
@@ -4787,8 +4790,8 @@ export function LayerlingEditor({
   const shellPreviewRunnerRef = useRef(createLatestJobRunner<WorkplaneShape>());
   // What the preview built last, with the key it was built for: kept in an instant when the tool is left (keepHollowing).
   const shellPreviewBuiltRef = useRef<{ key: string; shape: WorkplaneShape } | null>(null);
-  /** Cut out (#927): `partId` stays, a copy of it grown by `clearance` is cut out of `hostId`. */
-  const [cutOutTool, setCutOutTool] = useState<{ partId: string; hostId: string; clearance: number; keepBoth: boolean; busy: boolean; error: string | null; simplifyId?: string } | null>(null);
+  /** Cut out (#927, #3098): `hostId` gets cavities for all other bodies in `targetIds`, which stay as they are. */
+  const [cutOutTool, setCutOutTool] = useState<{ targetIds: string[]; hostId: string; clearance: number; keepBoth: boolean; busy: boolean; error: string | null; simplifyId?: string } | null>(null);
   const [punchTool, setPunchTool] = useState<{ punchId: string; targetId: string; axis: SectionPlaneAxis; clearance: number; busy: boolean; error: string | null } | null>(null);
   /** Flexi joints (Liane's mail, 29.10.2026): the bodies `targetIds` are cut into links with a joint at every cut. */
   const [flexiTool, setFlexiTool] = useState<(FlexiToolSettings & { targetIds: string[]; busy: boolean; error: string | null }) | null>(null);
@@ -13335,19 +13338,27 @@ export function LayerlingEditor({
    * With `keepBoth` (Facebook group, 30.11.2026) the part is only the cutting shape: what of `host` lay inside it comes
    * back as a piece of its own, without the clearance, and the caller drops the part, so the body is cut in two in place.
    */
-  const cutOutShape = useCallback(async (part: WorkplaneShape, host: WorkplaneShape, clearance: number, keepBoth = false) => {
-    for (const shape of [part, host]) {
-      if (bodyLocked(shape)) throw new Error("Unlock both objects before cutting one out of the other");
-      if (shape.hole || isNonSolidShape(shape)) throw new Error("Cutting out needs two solids");
+  const cutOutShape = useCallback(async (parts: WorkplaneShape[], host: WorkplaneShape, clearance: number, keepBoth = false, labels?: ReadonlyMap<string, string>) => {
+    if (parts.length === 0) throw new Error("Cutting out needs two or more solids");
+    if (parts.length > 1 && keepBoth) throw new Error("keepBoth is only available with one part");
+    const seen = new Set<string>([host.id]);
+    for (const part of parts) {
+      if (part.id === host.id) throw new Error("The part and the body to cut must be two different objects");
+      if (seen.has(part.id)) throw new Error("Duplicate part id");
+      seen.add(part.id);
+    }
+    for (const shape of [...parts, host]) {
+      if (bodyLocked(shape)) throw new Error(parts.length === 1 ? "Unlock both objects before cutting one out of the other" : "Unlock all objects before cutting them out");
+      if (shape.hole || isNonSolidShape(shape)) throw new Error(parts.length === 1 ? "Cutting out needs two solids" : "Cutting out needs two or more solids");
       if (shape.groupOperation === "bundle") throw new Error("A bundle is not one body; group it (layerling_group_objects) first");
     }
-    if (part.id === host.id) throw new Error("The part and the body to cut must be two different objects");
-    // Taken before the part is grown: the body to cut may change while that runs, too.
+    // Taken before any part is grown: the body to cut may change while that runs, too.
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
     let piece: WorkplaneShape | null = null;
     if (keepBoth) {
+      const part = parts[0];
       // Copies with ids of their own: the host also goes into the cut group, and no id may stand in two places.
       const shared = await wholeOnThePage(() => buildIntersectionShapeFromSelection(
         [cloneWorkplaneShapeTreeWithFreshIds(host, "cutpiece"), cloneWorkplaneShapeTreeWithFreshIds(part, "cutpiece")],
@@ -13357,21 +13368,32 @@ export function LayerlingEditor({
       if (!shared.group) throw new Error(shared.failureNotice);
       piece = canonicalizeShape({ ...shared.group, name: t("cutOut.pieceName", { name: displayShapeName(host) }), color: host.color, finish: host.finish, transparent: host.transparent, groupOperation: "intersection" });
     }
-    // A text, a sketch, an SVG or a group of them grows by the clearance through its outlines, at once: the kernel's
-    // offset of a script lettering ran past the CAD worker's time limit (Facebook group, 01.12.2026), and a longer one
-    // was refused for its many triangles (25.12.2026).
-    const outlineHole = clearance > 0.0001 ? await offsetThroughOutlines(cloneWorkplaneShapeTreeWithFreshIds(part, "cutout"), clearance, false, "round", joinOutlineParts) : null;
-    const hole = outlineHole
-      ? withHoleMode(outlineHole, true)
-      : clearance > 0.0001
-      ? (await offsetShape(part, clearance, false, "round", true).catch((error: unknown) => {
-          // The panel names the part in front of a failure to grow it: two bodies are selected (Discussion #2799).
-          throw Object.assign(error instanceof Error ? error : new Error(String(error)), { grownPart: true });
-        })).shape
-      : withHoleMode(cloneWorkplaneShapeTreeWithFreshIds(part, "cutout"), true);
-    // A part beside the body made it a group with a hole that cuts nothing, and the message said it was cut (GP34-80).
-    if (!madeToKeep(() => cutterReachesBody(host, hole))) throw new Error(t("status.intersectPreviewEmpty"));
-    const result = await buildGroupedShapeOffThread([host, hole], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+    const partLabels = parts.length > 1
+      ? (labels ?? cutOutBodyLabels([...parts, host], workspaceSettingsRef.current, displayShapeName))
+      : null;
+    const holes: WorkplaneShape[] = [];
+    for (const part of parts) {
+      // A text, a sketch, an SVG or a group of them grows by the clearance through its outlines, at once: the kernel's
+      // offset of a script lettering ran past the CAD worker's time limit (Facebook group, 01.12.2026), and a longer one
+      // was refused for its many triangles (25.12.2026).
+      const outlineHole = clearance > 0.0001 ? await offsetThroughOutlines(cloneWorkplaneShapeTreeWithFreshIds(part, "cutout"), clearance, false, "round", joinOutlineParts) : null;
+      const hole = outlineHole
+        ? withHoleMode(outlineHole, true)
+        : clearance > 0.0001
+        ? (await offsetShape(part, clearance, false, "round", true).catch((error: unknown) => {
+            // The panel names the part in front of a failure to grow it (Discussion #2799, #3098).
+            throw Object.assign(error instanceof Error ? error : new Error(String(error)), { grownPart: true, failedPartId: part.id });
+          })).shape
+        : withHoleMode(cloneWorkplaneShapeTreeWithFreshIds(part, "cutout"), true);
+      // A part beside the body made it a group with a hole that cuts nothing, and the message said it was cut (GP34-80).
+      if (!madeToKeep(() => cutterReachesBody(host, hole))) {
+        throw new Error(parts.length === 1
+          ? t("status.intersectPreviewEmpty")
+          : t("offset.errorBody", { name: partLabels?.get(part.id) ?? displayShapeName(part), message: t("status.intersectPreviewEmpty") }));
+      }
+      holes.push(hole);
+    }
+    const result = await buildGroupedShapeOffThread([host, ...holes], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
     if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
       throw new Error(t("status.cutOutChanged"));
     }
@@ -13394,8 +13416,7 @@ export function LayerlingEditor({
       return;
     }
     if (refuseBodyLockedSelection()) return;
-    const [first, second] = selectedShapes;
-    if (selectedShapes.length !== 2 || [first, second].some((shape) => shape.hole || isNonSolidShape(shape) || shape.groupOperation === "bundle")) {
+    if (selectedShapes.length < 2 || selectedShapes.some((shape) => shape.hole || shape.hidden || isNonSolidShape(shape) || shape.groupOperation === "bundle")) {
       setNotice(t("status.cutOutSelectTwo"));
       return;
     }
@@ -13403,9 +13424,9 @@ export function LayerlingEditor({
       setNotice(t("status.faceToolOtherTool"));
       return;
     }
-    // The smaller body is most likely the part that fits into the other.
-    const volume = (shape: WorkplaneShape) => shapeWidth(shape) * shapeDepth(shape) * shape.height;
-    const [part, host] = volume(first) <= volume(second) ? [first, second] : [second, first];
+    const host = defaultCutOutHost(selectedShapes);
+    if (!host) return;
+    const targetIds = selectedShapes.map((shape) => shape.id);
     if (edgeModifier) invalidateCadModifierSession();
     setSimplifyToolId(null);
     closeSplit();
@@ -13430,40 +13451,55 @@ export function LayerlingEditor({
     setThreadInsertTool(null);
     closeOtherBodyTools("cutOut");
     setDeleteFaceTool((current) => (current && !current.busy ? null : current));
-    setCutOutTool({ partId: part.id, hostId: host.id, clearance: 0, keepBoth: false, busy: false, error: null });
+    setCutOutTool({ targetIds, hostId: host.id, clearance: 0, keepBoth: false, busy: false, error: null });
   }, [adapterTool?.busy, cableTool?.busy, closeOtherBodyTools, closeSplit, cookieCutterTool?.busy, cutOutTool, deleteFaceTool?.busy, edgeModifier, faceTool?.busy, flexiTool?.busy, holePatternTool?.busy, invalidateCadModifierSession, lidTool?.busy, moldTool?.busy, punchTool?.busy, refuseLockedSelection, selectedShapes, shellTool?.busy, stencilBridgeTool?.busy, supportRibTool?.busy, threadInsertTool?.busy, refuseBodyLockedSelection, stopCruise]);
 
   const applyCutOutTool = useCallback(() => {
     if (!cutOutTool || cutOutTool.busy) return;
-    const part = shapesRef.current.find((shape) => shape.id === cutOutTool.partId);
     const host = shapesRef.current.find((shape) => shape.id === cutOutTool.hostId);
-    if (!part || !host) {
+    const partIds = cutOutTool.targetIds.filter((id) => id !== cutOutTool.hostId);
+    const parts = partIds.map((id) => shapesRef.current.find((shape) => shape.id === id)).filter((shape): shape is WorkplaneShape => Boolean(shape));
+    if (!host || parts.length !== partIds.length || parts.length === 0) {
       setCutOutTool(null);
       return;
     }
-    const { clearance, keepBoth } = cutOutTool;
+    const targetShapes = cutOutTool.targetIds
+      .map((id) => shapesRef.current.find((shape) => shape.id === id))
+      .filter((shape): shape is WorkplaneShape => Boolean(shape));
+    const labels = cutOutBodyLabels(targetShapes, workspaceSettingsRef.current, displayShapeName);
+    const { clearance } = cutOutTool;
+    const keepBoth = parts.length === 1 && cutOutTool.keepBoth;
     const sourceProjectId = projectInfoRef.current.projectId;
     const run = ++cutOutRunRef.current;
     setCutOutTool((current) => current ? { ...current, busy: true, error: null } : current);
-    void cutOutShape(part, host, clearance, keepBoth)
+    void cutOutShape(parts, host, clearance, keepBoth, labels)
       .then(({ group, piece, ...news }) => {
         if (droppedUnderHistory(sourceProjectId, cutOutRunRef, run)) return;
         if (cutOutRunRef.current !== run) return;
+        const singlePart = parts.length === 1 ? parts[0] : null;
         // Keep both pieces: the cutting shape has done its work and goes.
-        const remaining = shapesRef.current.filter((shape) => shape.id !== host.id && !(piece && shape.id === part.id));
+        const remaining = shapesRef.current.filter((shape) => shape.id !== host.id && !(piece && singlePart && shape.id === singlePart.id));
         const size = statusLength(clearance, workspaceSettingsRef.current);
-        const message = piece
-          ? clearance > 0.0001 ? t("status.cutOutKeptBothClearance", { part: displayShapeName(part), host: displayShapeName(host), size }) : t("status.cutOutKeptBoth", { part: displayShapeName(part), host: displayShapeName(host) })
-          : clearance > 0.0001 ? t("status.cutOutDoneClearance", { part: displayShapeName(part), host: displayShapeName(host), size }) : t("status.cutOutDone", { part: displayShapeName(part), host: displayShapeName(host) });
-        commitShapes([...remaining, ...(group ? [filedAs(group, host.listFolder)] : []), ...(piece ? [filedAs(piece, host.listFolder)] : [])], group ? group.id : piece ? piece.id : part.id, cutResultNotice(message, { group, ...news }));
+        const hostName = displayShapeName(host);
+        const message = piece && singlePart
+          ? clearance > 0.0001 ? t("status.cutOutKeptBothClearance", { part: displayShapeName(singlePart), host: hostName, size }) : t("status.cutOutKeptBoth", { part: displayShapeName(singlePart), host: hostName })
+          : singlePart
+            ? (clearance > 0.0001 ? t("status.cutOutDoneClearance", { part: displayShapeName(singlePart), host: hostName, size }) : t("status.cutOutDone", { part: displayShapeName(singlePart), host: hostName }))
+            : (clearance > 0.0001 ? tPlural(parts.length, "status.cutOutDoneManyClearance", "status.cutOutDoneManyClearance", { count: parts.length, host: hostName, size }) : tPlural(parts.length, "status.cutOutDoneMany", "status.cutOutDoneMany", { count: parts.length, host: hostName }));
+        commitShapes([...remaining, ...(group ? [filedAs(group, host.listFolder)] : []), ...(piece ? [filedAs(piece, host.listFolder)] : [])], group ? group.id : piece ? piece.id : parts[0].id, cutResultNotice(message, { group, ...news }));
         setCutOutTool(null);
       })
       .catch((error: unknown) => {
         if (droppedUnderHistory(sourceProjectId, cutOutRunRef, run)) return;
         if (cutOutRunRef.current !== run) return;
+        const failedPartId = error instanceof Error && "failedPartId" in error && typeof error.failedPartId === "string" ? error.failedPartId : parts[0].id;
+        const part = parts.find((candidate) => candidate.id === failedPartId) ?? parts[0];
+        const partLabel = labels.get(part.id) ?? displayShapeName(part);
         // Growing the part in the kernel that does not finish said only that the worker was restarted.
         const message = error instanceof Error
-          ? (error.message.includes("Timed out waiting for the CAD worker") ? t("cutOut.errorTooSlow") : "grownPart" in error ? t("offset.errorBody", { name: displayShapeName(part), message: localizedError(error.message) }) : localizedError(error.message))
+          ? (error.message.includes("Timed out waiting for the CAD worker")
+            ? (parts.length > 1 ? t("offset.errorBody", { name: partLabel, message: t("cutOut.errorTooSlow") }) : t("cutOut.errorTooSlow"))
+            : "grownPart" in error ? t("offset.errorBody", { name: partLabel, message: localizedError(error.message) }) : localizedError(error.message))
           : String(error);
         // Too many triangles: Simplify mesh is one click away, where the part has a mesh it can take.
         const simplifyId = error instanceof MeshTooDenseError && offersMeshSimplify(part) ? part.id : undefined;
@@ -13471,7 +13507,7 @@ export function LayerlingEditor({
       });
   }, [commitShapes, cutOutShape, cutOutTool, droppedUnderHistory]);
 
-  // The panel belongs to the two selected bodies; another selection or conflicting tool closes it.
+  // The panel belongs to the selected bodies; another selection or conflicting tool closes it.
   // Another selection, or a body hidden or locked meanwhile, closes it; a running step finishes first (Antigravity round 35).
   useEffect(() => {
     const otherToolOpen = Boolean(
@@ -13480,7 +13516,7 @@ export function LayerlingEditor({
       || deleteFaceTool || edgeModifier || simplifyToolId || holePatternTool || faceTool || supportRibTool
       || stencilBridgeTool || paintTool || threadInsertTool || mateTool,
     );
-    setCutOutTool((current) => current && !current.busy && (otherToolOpen || !(selectedIds.length === 2 && selectedIds.includes(current.partId) && selectedIds.includes(current.hostId)) || toolTargetsGone([current.partId, current.hostId], shapes, true)) ? null : current);
+    setCutOutTool((current) => current && !current.busy && (otherToolOpen || !(selectedIds.length === current.targetIds.length && current.targetIds.every((id) => selectedIds.includes(id))) || toolTargetsGone(current.targetIds, shapes, true)) ? null : current);
   }, [alignFramePickMode, alignMode, arrayTool, cableTool, adapterTool, cookieCutterTool, cutOutTool?.busy, deleteFaceTool, edgeModifier, faceTool, flexiTool, holePatternTool, layFlatPickMode, lidTool, mateTool, mirrorMode, moldTool, paintTool, pivotPickMode, punchTool, scalePercentTool, selectedIds, shapes, shellTool, simplifyToolId, splitSession, stencilBridgeTool, supportRibTool, threadInsertTool]);
 
   /**
@@ -14732,7 +14768,7 @@ export function LayerlingEditor({
       closeConflictingTools("mold");
       closeOtherBodyTools("mold");
       setSelectedIds([master.id]);
-      setMoldTool({ ...normalizeMoldOptions(moldPart.settings, { ...MOLD_DEFAULTS, slipThickBase: false }), targetIds: [master.id], busy: false, error: null, replaceGroup: moldPart.group, regenerateOf: displayShapeName(master) });
+      setMoldTool({ ...normalizeMoldOptions(moldPart.settings, { ...MOLD_DEFAULTS, slipThickBase: false, slipAuto: moldPart.settings.kind !== "slip" }), targetIds: [master.id], busy: false, error: null, replaceGroup: moldPart.group, regenerateOf: displayShapeName(master) });
       return;
     }
     const targets = selectedShapes.filter((shape) => !isNonSolidShape(shape));
@@ -14747,8 +14783,9 @@ export function LayerlingEditor({
     closeConflictingTools("mold");
     closeOtherBodyTools("mold");
     const remembered = readMoldSettings();
+    // Seams set by hand were for the vessel before: another one starts with its own found.
     // "Assembled" left from a two-part mold would act unseen on another kind, whose panel does not show it.
-    setMoldTool({ ...remembered, ...(remembered.kind !== "twoPart" ? { output: "print" as const } : {}), targetIds: targets.map((shape) => shape.id), busy: false, error: null });
+    setMoldTool({ ...remembered, ...(remembered.kind !== "twoPart" ? { output: "print" as const } : {}), slipAuto: true, targetIds: targets.map((shape) => shape.id), busy: false, error: null });
   }, [busyBodyPanel, closeConflictingTools, closeOtherBodyTools, moldTool, selectedShapes]);
 
   const applyMoldTool = useCallback(() => {
@@ -14854,7 +14891,15 @@ export function LayerlingEditor({
   );
   // With a free direction the arrow follows the settings at once (the drag handle), the rest the analysis when it comes.
   const moldFree = moldTool?.kind === "twoPart" && moldTool.direction === "free";
+  const moldSlip = moldTool?.kind === "slip" ? moldTool.figures?.slip ?? null : null;
   const moldPreview = useMemo<MoldPreview | null>(() => {
+    // A slip mold's seams on the model: set by hand they follow the settings at once, placed automatically the last check.
+    if (moldTool?.kind === "slip") {
+      if (!moldSlip?.guide || !moldSlip.used) return null;
+      const config = moldTool.slipAuto ? moldSlip.used : { sides: moldTool.slipSides, base: moldTool.slipBase, baseSeam: moldTool.slipBaseSeam, turn: moldTool.slipTurn };
+      const { faces, centre, up, reach } = slipSeamFaces(moldSlip.guide, config, moldSlip.scale);
+      return { partingCorners: [], seams: faces, highPoints: [], up, handle: config.sides > 1 ? { centre, reach: reach * 0.8, oneWay: true } : null };
+    }
     const analysis = moldTool?.kind === "twoPart" || moldTool?.kind === "halves" ? moldTool.analysis : null;
     if (!analysis) return null;
     // Poured standing through the seam, the sprue and the vents run up the seam, not the way the mold opens.
@@ -14867,7 +14912,7 @@ export function LayerlingEditor({
       partingCorners: analysis.partingCorners, highPoints, up, handle: moldFree ? { centre: analysis.centre, reach: analysis.reach } : null,
       openingPick: own && moldTool ? { ids: moldTool.targetIds } : null,
     };
-  }, [moldTool?.analysis, moldTool?.kind, moldFree, moldTool?.openTilt, moldTool?.openTurn, moldTool?.ownOpenings, moldTool?.pieces, moldTool?.pour, moldTool?.analysing, moldTool?.pendingOpenings, moldTool?.targetIds]);
+  }, [moldTool?.analysis, moldTool?.kind, moldFree, moldTool?.openTilt, moldTool?.openTurn, moldTool?.ownOpenings, moldTool?.pieces, moldTool?.pour, moldTool?.analysing, moldTool?.pendingOpenings, moldTool?.targetIds, moldSlip, moldTool?.slipAuto, moldTool?.slipSides, moldTool?.slipBase, moldTool?.slipBaseSeam, moldTool?.slipTurn]);
   /**
    * A click in the view while the openings are set by the user: on an opening's post it is taken away, on the master a new
    * one of the kind chosen in the panel is set there. The point becomes a place across the parting face (from the master's
@@ -14889,10 +14934,21 @@ export function LayerlingEditor({
     const { tilt, turn } = moldOpeningAngles(direction);
     setMoldTool((current) => current && (current.direction !== "free" || current.openTilt !== tilt || current.openTurn !== turn) ? { ...current, direction: "free", openTilt: tilt, openTurn: turn, error: null } : current);
   }, []);
+  /** The knob on a slip mold's first seam: turns the side seams, which are then set by hand. */
+  const dragSlipSeams = useCallback((direction: [number, number, number]) => {
+    setMoldTool((current) => {
+      const slip = current?.figures?.slip;
+      if (!current || current.busy || current.kind !== "slip" || !slip?.guide || !slip.used) return current;
+      const placed = current.slipAuto ? { slipSides: slip.used.sides, slipBase: slip.used.base, slipBaseSeam: slip.used.baseSeam } : {};
+      const turn = slipTurnTowards(direction, placed.slipSides ?? current.slipSides, slip.guide.sticksOut);
+      return current.slipAuto || current.slipTurn !== turn ? { ...current, ...placed, slipAuto: false, slipTurn: turn, error: null } : current;
+    });
+  }, []);
   const moldUndercutView = useMemo(() => {
+    if (moldSlip) return moldSlip.stuckPositions?.length ? { thin: moldSlip.stuckPositions, focus: null, request: 0 } : null;
     const analysis = moldTool?.kind === "twoPart" || moldTool?.kind === "halves" ? moldTool.analysis : null;
     return analysis?.undercutPositions.length ? { thin: analysis.undercutPositions, focus: null, request: 0 } : null;
-  }, [moldTool?.analysis, moldTool?.kind]);
+  }, [moldTool?.analysis, moldTool?.kind, moldSlip]);
 
   // The panel belongs to the bodies it was opened for; another selection or conflicting tool closes it.
   useEffect(() => {
@@ -23224,6 +23280,86 @@ export function LayerlingEditor({
     });
   }, []);
 
+  // Painting the picture onto the bodies under it (picturePaint.ts, Discussion #3096): the settings are kept from image to image.
+  const [picturePaintSettings, setPicturePaintSettings] = useState(() => normalizePicturePaint({}));
+  const [picturePainting, setPicturePainting] = useState(false);
+  const picturePaintRunRef = useRef(false);
+
+  /**
+   * Paints a reference image onto the bodies it reaches, or onto those of `ids` alone, as one step of the history.
+   * Colour by colour, with a breath in between, so the page stays alive on a wall of many bricks and on a large mesh.
+   * A body that changed or went meanwhile is left as it is. Null when the design was closed, a sketch was opened,
+   * a step was undone or redone, or another run is still under way.
+   */
+  const paintPicture = useCallback(async (imageId: string, settings: PicturePaintSettings, ids: readonly string[] | null = null) => {
+    const image = shapesRef.current.find((shape) => shape.id === imageId);
+    if (picturePaintRunRef.current || !isReferenceImage(image)) return null;
+    picturePaintRunRef.current = true;
+    setPicturePainting(true);
+    setNotice(t("status.picturePaintRunning"));
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
+    const gone = () => Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || historyJumpRef.current !== sourceHistoryJump || droppedUnderHistory(sourceProjectId);
+    let picture: ReturnType<typeof preparePicturePaint> | null = null;
+    try {
+      const [runtime, pixels] = await Promise.all([getManifoldRuntime(), picturePixels(image.imagePlate.dataUrl, PICTURE_PAINT_RASTER_SIDE)]);
+      if (gone()) return null;
+      const scene = shapesRef.current;
+      const areas = pictureAreas(pixels, settings, (shapeWidth(image) * shapeDepth(image)) / (pixels.width * pixels.height));
+      if (!areas.palette.length) {
+        setNotice(t("status.picturePaintEmpty"));
+        return { painted: [], leftOut: [], colors: [] };
+      }
+      picture = preparePicturePaint(runtime, image, areas);
+      const { targets, leftOut } = picturePaintTargets(picture, scene);
+      const wanted = (shape: WorkplaneShape) => !ids || ids.includes(shape.id);
+      const refused = leftOut.filter(wanted).map((shape) => shape.id);
+      // Asked for by name, a hole or a hidden body is left out with a word, not in silence.
+      if (ids) refused.push(...scene.filter((shape) => ids.includes(shape.id) && picturePassesThrough(shape)).map((shape) => shape.id));
+      const painted = new Map<string, { before: WorkplaneShape; after: WorkplaneShape }>();
+      let breath = 0;
+      for (const target of targets.filter(wanted)) {
+        const steps = picturePaintSteps(runtime, picture, target);
+        let after: WorkplaneShape | null = null;
+        for (;;) {
+          if (performance.now() - breath > 80) {
+            await new Promise((resolve) => window.setTimeout(resolve, 0));
+            if (gone()) return null;
+            breath = performance.now();
+          }
+          const step = steps.next();
+          if (!step.done) continue;
+          after = step.value;
+          break;
+        }
+        if (!after) continue;
+        if (after.paint!.length > PAINT_MAX_STROKES) refused.push(target.id);
+        else painted.set(target.id, { before: target, after });
+      }
+      const live = new Map(shapesRef.current.map((shape) => [shape.id, shape]));
+      for (const [id, { before }] of painted) {
+        if (live.get(id) === before) continue;
+        painted.delete(id);
+        refused.push(id);
+      }
+      const left = refused.length ? ` ${t("status.picturePaintLeftOut", { count: refused.length })}` : "";
+      if (!painted.size) {
+        setNotice(t("status.picturePaintNone") + left);
+        return { painted: [], leftOut: refused, colors: [] };
+      }
+      const done = commitShapes(
+        shapesRef.current.map((shape) => painted.get(shape.id)?.after ?? shape),
+        selectedIdsRef.current,
+        t("status.picturePaintDone", { count: painted.size }) + left,
+      );
+      return done ? { painted: [...painted.keys()], leftOut: refused, colors: areas.palette } : null;
+    } finally {
+      picture?.release();
+      picturePaintRunRef.current = false;
+      setPicturePainting(false);
+    }
+  }, [commitShapes, droppedUnderHistory]);
+
   const referenceImageControls = useMemo<ReferenceImageControls | null>(() => {
     const image = selectedReferenceImage;
     if (!image || historyViewState) return null;
@@ -23267,8 +23403,18 @@ export function LayerlingEditor({
         setImageCalibration(null);
         setNotice("");
       },
+      paint: picturePaintSettings,
+      painting: picturePainting,
+      onPaintSettings: (patch) => setPicturePaintSettings((current) => normalizePicturePaint({ ...current, ...patch })),
+      onPaint: () => {
+        const sourceProjectId = projectInfoRef.current.projectId;
+        paintPicture(image.id, picturePaintSettings).catch((error) => {
+          if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return;
+          setNotice(error instanceof Error ? localizedError(error.message) : t("status.picturePaintNone"));
+        });
+      },
     };
-  }, [commitShapes, historyViewState, imageCalibration, selectedReferenceImage, updateShape]);
+  }, [commitShapes, historyViewState, imageCalibration, paintPicture, picturePaintSettings, picturePainting, selectedReferenceImage, updateShape]);
 
   // The surface texture card, opened and closed by the button under "Modify" as by its own header. Unlike the other
   // cards it is not kept: it starts closed and closes when another body or none is chosen (surfaceTextureCardStaysOpen).
@@ -26906,6 +27052,7 @@ export function LayerlingEditor({
           }
           return [...live.filter((shape) => shape.id !== image.id), image];
         };
+        if (params.trace !== undefined && params.trace !== false && params.paint !== undefined && params.paint !== false) throw new Error("trace and paint do not go together; use one call for each");
         if (params.trace !== undefined) {
           // Tracing the picture (#1060), as the sketch's Trace does: its dark or light part becomes a sketch body standing on it.
           const trace = (params.trace === true ? {} : params.trace) as { part?: unknown; threshold?: unknown; height?: unknown } | null;
@@ -26934,6 +27081,26 @@ export function LayerlingEditor({
           });
           commitShapes([...buildWithImage(), body], body.id, t("status.mcpReferenceImageTraced", { outlines: traced.outlines, lines: traced.segments.length }));
           return { object: mcpShapeSummary(image), traced: mcpShapeSummary(body), outlines: traced.outlines, lines: traced.segments.length };
+        }
+        if (params.paint !== undefined && params.paint !== false) {
+          // Painting the picture onto the bodies it lies over (Discussion #3096), as the button in its card does.
+          const paint = (params.paint === true ? {} : params.paint) as { colors?: unknown; background?: unknown; ids?: unknown } | null;
+          if (!paint || typeof paint !== "object") throw new Error("paint must be true or { colors, background, ids }");
+          if (paint.colors !== undefined && !(Number.isInteger(paint.colors) && (paint.colors as number) >= PICTURE_PAINT_MIN_COLORS && (paint.colors as number) <= PICTURE_PAINT_MAX_COLORS)) {
+            throw new Error(`paint.colors must be a whole number from ${PICTURE_PAINT_MIN_COLORS} to ${PICTURE_PAINT_MAX_COLORS}`);
+          }
+          if (paint.background !== undefined && typeof paint.background !== "boolean") throw new Error("paint.background must be true or false");
+          const ids = paint.ids === undefined ? null : mcpObjectIds(paint.ids);
+          if (ids && !ids.length) throw new Error("paint.ids must name at least one object");
+          const unknown = ids?.filter((entry) => !currentShapes().some((shape) => shape.id === entry)) ?? [];
+          if (unknown.length) throw new Error(`No object with id ${unknown.join(", ")}`);
+          if (sketchActiveRef.current) throw new Error("A sketch is open in the editor: finish or cancel it first");
+          if (picturePaintRunRef.current) throw new Error("A picture is being painted already; run the command again when it is done");
+          // Only a new or changed picture is a step of its own.
+          if ((!id || projectShapesFingerprint([image]) !== targetFingerprint) && !commitShapes(buildWithImage(), image.id, status)) throw new Error("The reference image could not be placed");
+          const result = await paintPicture(image.id, normalizePicturePaint({ colors: paint.colors as number | undefined, background: paint.background as boolean | undefined }), ids);
+          if (!result) throw new Error("The design changed while the picture was being painted; run the command again");
+          return { object: mcpShapeSummary(image), ...result };
         }
         commitShapes(buildWithImage(), image.id, status);
         return { object: mcpShapeSummary(image) };
@@ -27513,6 +27680,8 @@ export function LayerlingEditor({
         const { ids: _ids, ...given } = params;
         // A parting height given means that height, unless the search is asked for too.
         if (given.parting !== undefined && given.autoParting === undefined) given.autoParting = false;
+        // A slip mold asked for without its pieces or seams has them placed for the vessel, as the panel does.
+        if (given.kind === "slip" && given.slipAuto === undefined) given.slipAuto = [given.slipSides, given.slipBase, given.slipBaseSeam, given.slipTurn].every((value) => value === undefined);
         // A casting material named without its figures brings its own shrinkage and density, as it does in the panel;
         // and what is poured (the cast, or the silicone or plaster of a mold) its usual mixing ratio.
         const named = typeof given.castMaterial === "string" && Object.hasOwn(MOLD_CAST_MATERIAL_DATA, given.castMaterial) ? MOLD_CAST_MATERIAL_DATA[given.castMaterial as keyof typeof MOLD_CAST_MATERIAL_DATA] : null;
@@ -28848,22 +29017,50 @@ export function LayerlingEditor({
       }
 
       if (command.action === "cut_out") {
-        const part = findShape(params.partId);
+        const hasPartId = params.partId !== undefined && params.partId !== null;
+        const hasPartIds = params.partIds !== undefined && params.partIds !== null;
+        if (hasPartId && hasPartIds) throw new Error("Pass either partId or partIds, not both");
+        if (!hasPartId && !hasPartIds) throw new Error("Pass partId or partIds");
         const host = findShape(params.hostId);
-        if (!part || !host) throw new Error("Object not found: pass partId and hostId of two solids");
-        if (part.hidden || host.hidden) throw new Error("Show both objects before cutting one out of the other");
+        if (!host) throw new Error("Object not found: pass hostId and partId or partIds of solids");
+        let requestedPartIds: string[];
+        if (hasPartIds) {
+          if (!Array.isArray(params.partIds) || params.partIds.length === 0 || params.partIds.some((id) => typeof id !== "string" || !id)) {
+            throw new Error("partIds must be a non-empty array of object ids");
+          }
+          requestedPartIds = params.partIds as string[];
+          if (new Set(requestedPartIds).size !== requestedPartIds.length) throw new Error("partIds must not contain duplicates");
+          if (requestedPartIds.includes(host.id)) throw new Error("hostId must not be in partIds");
+        } else {
+          if (typeof params.partId !== "string" || !params.partId) throw new Error("Object not found: pass partId and hostId of two solids");
+          requestedPartIds = [params.partId];
+        }
+        const parts = requestedPartIds.map((id) => findShape(id));
+        if (parts.some((part) => !part)) throw new Error(hasPartIds ? "Object not found: pass hostId and partIds of solids" : "Object not found: pass partId and hostId of two solids");
+        const resolvedParts = parts as WorkplaneShape[];
+        if (host.hidden || resolvedParts.some((part) => part.hidden)) throw new Error(hasPartIds ? "Show all objects before cutting them out" : "Show both objects before cutting one out of the other");
         mcpCheckFiniteNumbers(params, ["clearance"]);
         if (typeof params.clearance === "number" && (params.clearance < 0 || params.clearance > 10)) throw new Error("clearance must be from 0 to 10 mm");
         if (params.keepBoth !== undefined && params.keepBoth !== null && typeof params.keepBoth !== "boolean") throw new Error("keepBoth must be true or false");
         const clearance = Math.min(10, Math.max(0, mcpNumber(params.clearance, 0)));
         const keepBoth = params.keepBoth === true;
-        const { group, piece, ...news } = await cutOutShape(part, host, clearance, keepBoth);
+        if (keepBoth && resolvedParts.length > 1) throw new Error("keepBoth is only available with one part");
+        const { group, piece, ...news } = await cutOutShape(resolvedParts, host, clearance, keepBoth);
         const { closedHoles } = news;
         const warning = cutResultWarning({ group, ...news });
-        const remaining = shapesRef.current.filter((shape) => shape.id !== host.id && !(piece && shape.id === part.id));
-        commitShapes([...remaining, ...(group ? [filedAs(group, host.listFolder)] : []), ...(piece ? [filedAs(piece, host.listFolder)] : [])], group ? group.id : piece ? piece.id : part.id, cutResultNotice(t("status.cutOutMcp", { part: displayShapeName(part), host: displayShapeName(host) }), { group, ...news }));
+        const singlePart = resolvedParts.length === 1 ? resolvedParts[0] : null;
+        const remaining = shapesRef.current.filter((shape) => shape.id !== host.id && !(piece && singlePart && shape.id === singlePart.id));
+        const notice = singlePart
+          ? t("status.cutOutMcp", { part: displayShapeName(singlePart), host: displayShapeName(host) })
+          : tPlural(resolvedParts.length, "status.cutOutMcpMany", "status.cutOutMcpMany", { count: resolvedParts.length, host: displayShapeName(host) });
+        commitShapes([...remaining, ...(group ? [filedAs(group, host.listFolder)] : []), ...(piece ? [filedAs(piece, host.listFolder)] : [])], group ? group.id : piece ? piece.id : resolvedParts[0].id, cutResultNotice(notice, { group, ...news }));
         if (piece) return { ...(group ? { object: committedSummary(group) } : { consumed: true }), piece: committedSummary(piece), cutterRemoved: true, clearance, ...(warning ? { warning } : {}), ...(closedHoles ? { closedHoles } : {}) };
-        return group ? { object: committedSummary(group), part: committedSummary(part), clearance, ...(warning ? { warning } : {}), ...(closedHoles ? { closedHoles } : {}) } : { consumed: true, part: committedSummary(part), clearance };
+        if (hasPartIds) {
+          return group
+            ? { object: committedSummary(group), parts: resolvedParts.map(committedSummary), clearance, ...(warning ? { warning } : {}), ...(closedHoles ? { closedHoles } : {}) }
+            : { consumed: true, parts: resolvedParts.map(committedSummary), clearance };
+        }
+        return group ? { object: committedSummary(group), part: committedSummary(resolvedParts[0]), clearance, ...(warning ? { warning } : {}), ...(closedHoles ? { closedHoles } : {}) } : { consumed: true, part: committedSummary(resolvedParts[0]), clearance };
       }
 
       if (command.action === "punch") {
@@ -33408,6 +33605,10 @@ export function LayerlingEditor({
   // `stack`: every body under the pointer, front to back; `listing`: the menu shows them for "Select other" (#804).
   const [shapeContextMenu, setShapeContextMenu] = useState<{ x: number; y: number; onShape: boolean; shapeId?: string | null; stack: string[]; listing?: boolean; plateListing?: boolean; facePoint?: { x: number; y: number; z: number }; centreView?: () => void; pasteAt?: PasteSpot } | null>(null);
   const [menuHighlightIds, setMenuHighlightIds] = useState<string[]>([]);
+  const cutOutHostHighlightIds = useMemo(
+    () => (cutOutTool ? [cutOutTool.hostId] : null),
+    [cutOutTool?.hostId],
+  );
   const closeShapeContextMenu = useCallback(() => {
     setShapeContextMenu(null);
     setMenuHighlightIds([]);
@@ -33578,8 +33779,10 @@ export function LayerlingEditor({
         : { key: "hole", label: t("contextMenu.toHole"), shortcut: "H", separated: true, onSelect: () => setSelectionHoleMode(true) });
     }
     if (selectedShapes.length >= 2 && !selectionLocked && selectedShapes.every((shape) => !isNonSolidShape(shape))) items.push({ key: "group", label: t("contextMenu.group"), shortcut: "Ctrl+G", onSelect: () => void groupSelected() });
-    if (selectedShapes.length === 2 && !bodyHeld && selectedShapes.every((shape) => !shape.hole && !isNonSolidShape(shape) && shape.groupOperation !== "bundle")) {
+    if (selectedShapes.length >= 2 && !bodyHeld && selectedShapes.every((shape) => !shape.hole && !isNonSolidShape(shape) && shape.groupOperation !== "bundle")) {
       items.push({ key: "cutOut", label: t("editor.tool.cutOut"), onSelect: startCutOutTool });
+    }
+    if (selectedShapes.length === 2 && !bodyHeld && selectedShapes.every((shape) => !shape.hole && !isNonSolidShape(shape) && shape.groupOperation !== "bundle")) {
       items.push({ key: "punch", label: t("editor.tool.punch"), onSelect: startPunchTool });
     }
     const lockedGroupReason = selectionLocked ? t("editor.needs.locked") : t("status.shapeLockRefused");
@@ -33940,8 +34143,9 @@ export function LayerlingEditor({
         onOffset={startOffsetTool}
         offsetActive={shellTool?.mode === "offset"}
         onCutOut={startCutOutTool}
-        canCutOut={!selectionLocked && !selectionBodyLocked && selectedShapes.length === 2 && selectedShapes.every((shape) => !shape.hole && !shape.hidden && !isNonSolidShape(shape) && shape.groupOperation !== "bundle")}
+        canCutOut={!selectionLocked && !selectionBodyLocked && selectedShapes.length >= 2 && selectedShapes.every((shape) => !shape.hole && !shape.hidden && !isNonSolidShape(shape) && shape.groupOperation !== "bundle")}
         cutOutActive={Boolean(cutOutTool)}
+        canPunch={!selectionLocked && !selectionBodyLocked && selectedShapes.length === 2 && selectedShapes.every((shape) => !shape.hole && !shape.hidden && !isNonSolidShape(shape) && shape.groupOperation !== "bundle")}
         onPunch={startPunchTool}
         punchActive={Boolean(punchTool)}
         onDeleteFace={startDeleteFaceTool}
@@ -34314,14 +34518,14 @@ export function LayerlingEditor({
           onMirrorSelection={mirrorSelectionAcross}
           onSelectShape={selectShape}
           onShapeContextMenu={historyViewState || presentationOn ? undefined : openShapeContextMenu}
-          highlightIds={clearanceHighlightIds ?? menuHighlightIds}
+          highlightIds={clearanceHighlightIds ?? cutOutHostHighlightIds ?? menuHighlightIds}
           clearanceMark={clearanceMark}
           printCheckView={printCheckView ?? layerFocusView ?? moldUndercutView}
           layerView={layerView}
           moldPreview={moldPreview}
           lidPreview={lidTool ? lidPreview?.parts ?? null : adapterTool ? adapterPreview?.parts ?? null : null}
           lidPreviewFocus={lidPreviewFocus}
-          onMoldDirectionDrag={moldFree ? dragMoldDirection : undefined}
+          onMoldDirectionDrag={moldFree ? dragMoldDirection : moldSlip && moldPreview?.handle ? dragSlipSeams : undefined}
           onMoldOpeningPick={moldPreview?.openingPick ? pickMoldOpening : undefined}
           onSetPlacementWorkplane={setViewportPlacementWorkplane}
           onToggleWorkplaneTool={activateWorkplaneTool}
@@ -35085,25 +35289,44 @@ export function LayerlingEditor({
           onCancel={() => setCableTool(null)}
         />
       ) : null}
-      {cutOutTool ? (
-        <CutOutPanel
-          partName={shapeNameById(cutOutTool.partId)}
-          hostName={shapeNameById(cutOutTool.hostId)}
-          partColor={shapeColorById(cutOutTool.partId)}
-          hostColor={shapeColorById(cutOutTool.hostId)}
-          clearance={cutOutTool.clearance}
-          keepBoth={cutOutTool.keepBoth}
-          workspace={workspaceSettings}
-          busy={cutOutTool.busy}
-          error={cutOutTool.error}
-          onClearanceChange={(value) => setCutOutTool((current) => current ? { ...current, clearance: value, error: null } : current)}
-          onKeepBothChange={(keepBoth) => setCutOutTool((current) => current ? { ...current, keepBoth, error: null } : current)}
-          onSwap={() => setCutOutTool((current) => current ? { ...current, partId: current.hostId, hostId: current.partId, error: null } : current)}
-          onSimplify={cutOutTool.simplifyId ? () => openSimplifyFor(cutOutTool.simplifyId!, MESH_OFFSET_MAX_TRIANGLES) : undefined}
-          onApply={applyCutOutTool}
-          onCancel={() => { cutOutRunRef.current += 1; setCutOutTool(null); }}
-        />
-      ) : null}
+      {cutOutTool ? (() => {
+        const targetShapes = cutOutTool.targetIds
+          .map((id) => shapes.find((shape) => shape.id === id))
+          .filter((shape): shape is WorkplaneShape => Boolean(shape));
+        const labels = cutOutBodyLabels(targetShapes, workspaceSettings, displayShapeName);
+        const labelOf = (id: string) => labels.get(id) ?? shapeNameById(id);
+        const partIds = cutOutTool.targetIds.filter((id) => id !== cutOutTool.hostId);
+        const firstPartId = partIds[0] ?? "";
+        const options = cutOutTool.targetIds.map((id) => ({ id, name: labelOf(id), color: shapeColorById(id) }));
+        const parts = partIds.map((id) => ({ id, name: labelOf(id), color: shapeColorById(id) }));
+        return (
+          <CutOutPanel
+            partName={labelOf(firstPartId)}
+            hostName={labelOf(cutOutTool.hostId)}
+            partColor={shapeColorById(firstPartId)}
+            hostColor={shapeColorById(cutOutTool.hostId)}
+            parts={parts}
+            hostId={cutOutTool.hostId}
+            options={options}
+            clearance={cutOutTool.clearance}
+            keepBoth={parts.length === 1 && cutOutTool.keepBoth}
+            workspace={workspaceSettings}
+            busy={cutOutTool.busy}
+            error={cutOutTool.error}
+            onClearanceChange={(value) => setCutOutTool((current) => current ? { ...current, clearance: value, error: null } : current)}
+            onKeepBothChange={(keepBoth) => setCutOutTool((current) => current ? { ...current, keepBoth: current.targetIds.length === 2 && keepBoth, error: null } : current)}
+            onSwap={() => setCutOutTool((current) => {
+              if (!current) return current;
+              const otherId = current.targetIds.find((id) => id !== current.hostId);
+              return otherId ? { ...current, hostId: otherId, error: null, simplifyId: undefined } : current;
+            })}
+            onHostChange={(hostId) => setCutOutTool((current) => current && current.targetIds.includes(hostId) ? { ...current, hostId, keepBoth: false, error: null, simplifyId: undefined } : current)}
+            onSimplify={cutOutTool.simplifyId ? () => openSimplifyFor(cutOutTool.simplifyId!, MESH_OFFSET_MAX_TRIANGLES) : undefined}
+            onApply={applyCutOutTool}
+            onCancel={() => { cutOutRunRef.current += 1; setCutOutTool(null); }}
+          />
+        );
+      })() : null}
       {punchTool ? (
         <PunchPanel
           punchName={shapeNameById(punchTool.punchId)}

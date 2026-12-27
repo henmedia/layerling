@@ -106,10 +106,12 @@ layerling 无法读取 WOFF2 文件（几乎总能找到 TTF 或 OTF 版本）�
 - **{{ui:prop.textFill.outline}}：** 沿字母轮廓画线，一半在内、一半在外。
 - **{{ui:prop.textFill.outer}}：** 沿字母外侧画线。
 - **{{ui:prop.textFill.inner}}：** 沿字母内侧画线。
+- **{{ui:prop.sketchFill.grow}}：** 实心字母，沿四周按线宽加粗；相互接触的字母会连成一体。
+- **{{ui:prop.sketchFill.shrink}}：** 实心字母，沿四周按线宽变细，例如用作镶嵌件的间隙。
 
-选择线条后，列表正下方会出现两项设置：{{ui:prop.sketchLineWidth}} 设置线条的粗细，{{ui:sketch.strokeJoin}} 设置线条如何绕过拐角（{{ui:sketch.strokeJoin.round}}、{{ui:sketch.strokeJoin.bevel}} 或 {{ui:sketch.strokeJoin.miter}}）。较少用的设置位于 {{ui:inspector.more}} 下：{{ui:prop.sketchSilhouette}} 会略去 O、A 或 e 中的孔，{{ui:prop.textWider}} 让字母保持实心，并沿四周按线宽加粗；相互接触的字母会连成一体。
+选择 {{ui:prop.textFill.filled}} 以外的选项后，列表正下方会出现两项设置：{{ui:prop.sketchLineWidth}} 设置线条的粗细，或字母加宽、收窄的量；{{ui:sketch.strokeJoin}} 设置线条如何绕过拐角（{{ui:sketch.strokeJoin.round}}、{{ui:sketch.strokeJoin.bevel}} 或 {{ui:sketch.strokeJoin.miter}}）。再往下，{{ui:prop.sketchSilhouette}} 会略去 O、A 或 e 中的孔。
 
-使用外侧线、居中线条或“加宽”时，文字的外框会变大，而字母大小保持不变。{{ui:prop.bevel}} 和 {{ui:prop.segments}} 仅适用于实心字母。
+使用外侧线、居中线条或{{ui:prop.sketchFill.grow}}时，文字的外框会变大，而字母大小保持不变。{{ui:prop.bevel}} 和 {{ui:prop.segments}} 仅适用于实心字母。
 
 ## 分层与名牌
 

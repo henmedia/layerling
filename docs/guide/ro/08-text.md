@@ -106,10 +106,12 @@ Un text nu trebuie construit din litere pline. {{ui:prop.textFill}} din propriet
 - **{{ui:prop.textFill.outline}}:** o linie de-a lungul conturului literelor, pe jumătate în interior și pe jumătate în exterior.
 - **{{ui:prop.textFill.outer}}:** o linie în jurul exteriorului literelor.
 - **{{ui:prop.textFill.inner}}:** o linie în interiorul literelor.
+- **{{ui:prop.sketchFill.grow}}:** literele pline, îngroșate cu lățimea liniei peste tot în jur; literele care se ating se unesc într-o singură piesă.
+- **{{ui:prop.sketchFill.shrink}}:** literele pline, subțiate cu lățimea liniei peste tot în jur, de exemplu ca joc pentru o incrustație.
 
-Când este aleasă o linie, apar două setări chiar sub listă: {{ui:prop.sketchLineWidth}} stabilește cât de groasă este linia, {{ui:sketch.strokeJoin}} cum ocolește colțurile ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} sau {{ui:sketch.strokeJoin.miter}}). Setările mai rare sunt sub {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} omite găurile din O, A sau e, iar {{ui:prop.textWider}} păstrează literele pline și le îngroașă cu lățimea liniei peste tot în jur; literele care se ating se unesc într-o singură piesă.
+Cu orice altă alegere decât {{ui:prop.textFill.filled}}, apar două setări chiar sub listă: {{ui:prop.sketchLineWidth}} stabilește cât de groasă este linia sau cu cât se lățesc ori se îngustează literele, {{ui:sketch.strokeJoin}} cum ocolește colțurile ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} sau {{ui:sketch.strokeJoin.miter}}). Sub ele, {{ui:prop.sketchSilhouette}} omite găurile din O, A sau e.
 
-Cu o linie în exterior, o linie centrată sau „Wider”, caseta textului crește, în timp ce literele își păstrează mărimea. {{ui:prop.bevel}} și {{ui:prop.segments}} există doar pentru litere pline.
+Cu o linie în exterior, o linie centrată sau {{ui:prop.sketchFill.grow}}, caseta textului crește, în timp ce literele își păstrează mărimea. {{ui:prop.bevel}} și {{ui:prop.segments}} există doar pentru litere pline.
 
 ## Straturi și etichete cu nume
 

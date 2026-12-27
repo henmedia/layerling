@@ -106,10 +106,12 @@ Il testo non deve per forza essere composto da lettere piene. {{ui:prop.textFill
 - **{{ui:prop.textFill.outline}}:** una linea lungo il contorno delle lettere, per metà all’interno e per metà all’esterno.
 - **{{ui:prop.textFill.outer}}:** una linea attorno al contorno esterno delle lettere.
 - **{{ui:prop.textFill.inner}}:** una linea lungo il contorno interno delle lettere.
+- **{{ui:prop.sketchFill.grow}}:** le lettere piene, più spesse in ogni direzione della larghezza della linea; le lettere che si toccano si fondono in un unico pezzo.
+- **{{ui:prop.sketchFill.shrink}}:** le lettere piene, più sottili in ogni direzione della larghezza della linea, per esempio come gioco per un intarsio.
 
-Quando scegli una linea, subito sotto compaiono due impostazioni: {{ui:prop.sketchLineWidth}} determina lo spessore della linea e {{ui:sketch.strokeJoin}} la forma degli angoli ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} o {{ui:sketch.strokeJoin.miter}}). Le opzioni meno usate si trovano sotto {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} esclude i fori in lettere come O, A o e; {{ui:prop.textWider}} mantiene le lettere piene e le ispessisce in ogni direzione della larghezza della linea. Le lettere che si toccano si fondono in un unico pezzo.
+Con qualsiasi scelta diversa da {{ui:prop.textFill.filled}}, subito sotto compaiono due impostazioni: {{ui:prop.sketchLineWidth}} determina lo spessore della linea, o di quanto le lettere si allargano o si restringono, e {{ui:sketch.strokeJoin}} la forma degli angoli ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} o {{ui:sketch.strokeJoin.miter}}). Più in basso, {{ui:prop.sketchSilhouette}} esclude i fori in lettere come O, A o e.
 
-Con una linea esterna, centrata o con l’opzione “Più spesso”, il riquadro del testo si allarga, mentre le lettere mantengono la propria dimensione. {{ui:prop.bevel}} e {{ui:prop.segments}} sono disponibili solo per le lettere piene.
+Con una linea esterna, centrata o con l’opzione {{ui:prop.sketchFill.grow}}, il riquadro del testo si allarga, mentre le lettere mantengono la propria dimensione. {{ui:prop.bevel}} e {{ui:prop.segments}} sono disponibili solo per le lettere piene.
 
 ## Livelli e cartellini con nome
 

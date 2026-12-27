@@ -156,7 +156,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_create_folding_handle` | 放置一個折疊提把，就像形狀庫中的 {{ui:shape.foldingHandle}}：連同支座和銷軸一次列印組裝完成，可放在面上或嵌入自帶的托槽 |
 | `layerling_create_french_cleat` | 放置法式掛條，就像形狀庫中的 {{ui:shape.frenchCleat}}：牆面用一根、物品用一根，或兩根都要，帶斜面和沉頭螺絲孔 |
 | `layerling_create_energy_chain` | 放置拖鏈,如形狀庫中的 {{ui:shape.energyChain}}:鏈環呈螺旋一體列印,10 × 15 或 15 × 20,可選附端件和門 |
-| `layerling_reference_image` | 像 {{ui:import.referenceImage}} 一樣從圖片新增參考圖片，或移動、旋轉、校正（圖片上的兩個點及其實際距離）、淡化或鎖定參考圖片——這是一種永遠不會被匯出或列印的輔助參考；`trace` 將其暗部或亮部變為立在其上的草圖實體 |
+| `layerling_reference_image` | 像 {{ui:import.referenceImage}} 一樣從圖片新增參考圖片，或移動、旋轉、校正（圖片上的兩個點及其實際距離）、淡化或鎖定參考圖片——這是一種永遠不會被匯出或列印的輔助參考；`trace` 將其暗部或亮部變為立在其上的草圖實體；使用 `paint` 可把圖片繪製到實體上 |
 | `layerling_measure_section` | 在兩點之間的剖切平面上量測，兩點會吸附到輪廓——壁厚、間隙、配合 |
 | `layerling_show_overhangs` | 開啟或關閉懸垂剖面線、設定角度，並回報每個實體需要支撐的面積 |
 | `layerling_estimate_print` | 估算選取範圍或整個設計的體積、重量與線材用量：以實心實體計算，也像匯出視窗那樣以壁厚與填充做粗略估計 |

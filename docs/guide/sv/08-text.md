@@ -106,10 +106,12 @@ En text behöver inte byggas som ifyllda bokstäver. {{ui:prop.textFill}} i egen
 - **{{ui:prop.textFill.outline}}:** en linje längs bokstävernas kontur, hälften innanför och hälften utanför den.
 - **{{ui:prop.textFill.outer}}:** en linje runt utsidan av bokstäverna.
 - **{{ui:prop.textFill.inner}}:** en linje på insidan av bokstäverna.
+- **{{ui:prop.sketchFill.grow}}:** de ifyllda bokstäverna, tjockare med linjebredden runtom; bokstäver som nuddar varandra växer ihop till ett stycke.
+- **{{ui:prop.sketchFill.shrink}}:** de ifyllda bokstäverna, smalare med linjebredden runtom, till exempel som spel för ett inlägg.
 
-När en linje är vald visas två inställningar direkt under listan: {{ui:prop.sketchLineWidth}} anger hur tjock linjen är, och {{ui:sketch.strokeJoin}} hur den går runt hörn ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} eller {{ui:sketch.strokeJoin.miter}}). De mer sällsynta valen ligger under {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} tar bort hålen i O, A eller e, och {{ui:prop.textWider}} behåller bokstäverna ifyllda men gör dem tjockare med linjebredden runtom; bokstäver som nuddar varandra växer ihop till ett stycke.
+När något annat än {{ui:prop.textFill.filled}} är valt visas två inställningar direkt under listan: {{ui:prop.sketchLineWidth}} anger hur tjock linjen är, eller hur mycket bredare eller smalare bokstäverna blir, och {{ui:sketch.strokeJoin}} hur den går runt hörn ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} eller {{ui:sketch.strokeJoin.miter}}). Under dem tar {{ui:prop.sketchSilhouette}} bort hålen i O, A eller e.
 
-Med en linje på utsidan, en centrerad linje eller ”Bredare” växer textens ytterram medan bokstäverna behåller sin storlek. {{ui:prop.bevel}} och {{ui:prop.segments}} finns bara för ifyllda bokstäver.
+Med en linje på utsidan, en centrerad linje eller {{ui:prop.sketchFill.grow}} växer textens ytterram medan bokstäverna behåller sin storlek. {{ui:prop.bevel}} och {{ui:prop.segments}} finns bara för ifyllda bokstäver.
 
 ## Lager och namnskyltar
 

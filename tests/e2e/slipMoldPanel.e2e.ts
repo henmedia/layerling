@@ -86,4 +86,25 @@ describe("the slip cast mold's panel", () => {
     expect([...mount({ keys: true, slipBase: true, slipMake: "plaster" }).panel.querySelectorAll("label")].some((node) => node.textContent?.includes("Thicken base plate"))).toBe(false);
     expect([...mount({ keys: false, slipBase: true }).panel.querySelectorAll("label")].some((node) => node.textContent?.includes("Thicken base plate"))).toBe(false);
   });
+  it("shows tenths in Turn the side seams when needed, keeps slider step 1, and preserves typed tenths", () => {
+    const fieldOf = (panel: HTMLElement) => {
+      const row = [...panel.querySelectorAll("label")].find((node) => node.textContent?.includes("Turn the side seams"))!;
+      return {
+        text: row.querySelector<HTMLInputElement>("input[type=text]")!,
+        range: row.querySelector<HTMLInputElement>("input[type=range]")!,
+      };
+    };
+    const { panel, changes } = mount({ slipSides: 2, slipTurn: 151.5 });
+    const { text, range } = fieldOf(panel);
+    expect(text.value).toBe("151.5");
+    expect(range.step).toBe("1");
+    expect(range.max).toBe("359.9");
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    act(() => { text.focus(); });
+    act(() => { setter.call(text, "37.4"); text.dispatchEvent(new Event("input", { bubbles: true })); });
+    act(() => { text.blur(); });
+    expect(changes).toEqual([{ slipTurn: 37.4 }]);
+    expect(fieldOf(mount({ slipSides: 2, slipTurn: 37.4 }).panel).text.value).toBe("37.4");
+    expect(fieldOf(mount({ slipSides: 2, slipTurn: 37 }).panel).text.value).toBe("37");
+  });
 });

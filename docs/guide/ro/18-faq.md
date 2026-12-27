@@ -538,7 +538,7 @@ Mai mult: [Jocul imprimantei tale: testul de potrivire](chapter:printing#your-pr
 
 ### Cărămizile mele de construcție se prind prea strâns sau prea slab. Cum găsesc ajustajul potrivit?
 
-Selectează o cărămidă și dă clic pe {{ui:workspace.fitTestMake}} în setările ei. Pe placă apar douăsprezece cărămizi mici, fiecare cu alt ajustaj și cu numărul lui pe față. Tipărește-le și încearcă-le pe cărămizi pe care le ai. Introdu numărul celei care ține cel mai bine la {{ui:brick.play}} al unei cărămizi și dă clic pe {{ui:brick.playForAll}}: toate cărămizile din proiect primesc acest ajustaj, iar cele noi încep cu el. Cărămizile blocate și cele din grupuri îl păstrează pe al lor. {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
+Selectează o cărămidă și dă clic pe {{ui:workspace.fitTestMake}} în setările ei. Pe placă apar douăsprezece cărămizi mici, fiecare cu alt ajustaj și cu numărul lui pe față. Tipărește-le și încearcă-le pe cărămizi pe care le ai. Introdu numărul celei care ține cel mai bine la {{ui:brick.play}} al unei cărămizi și dă clic pe {{ui:brick.playForAll}}: toate cărămizile din proiect primesc acest ajustaj, iar cele noi încep cu el. Cărămizile blocate și cele din grupuri îl păstrează pe al lor. Dacă dedesubt ține mai bine alt număr, activează {{ui:brick.playUnderOwn}} și introdu-l la {{ui:brick.playUnder}}.
 
 Mai mult: [Cărămizi de construcție](chapter:shapes#caramizi-de-constructie)
 

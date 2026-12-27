@@ -3,7 +3,7 @@ import type { ManifoldToplevel } from "manifold-3d";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { freeManifold, noteManifoldFault } from "@/lib/manifoldHandle";
-import { textLetterOffset } from "@/lib/textGeometry";
+import { emptyTextGeometry, textLetterOffset } from "@/lib/textGeometry";
 import type { TagCable, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -123,7 +123,7 @@ function solidOf(runtime: ManifoldToplevel, geometry: THREE.BufferGeometry) {
  */
 export function withTagCableChannel(runtime: ManifoldToplevel | null, shape: WorkplaneShape, geometry: THREE.BufferGeometry): THREE.BufferGeometry {
   const cable = normalizeTagCable(shape.textCable);
-  if (!cable || !runtime || shape.textCurved || shape.textVertical) return geometry;
+  if (!cable || !runtime || shape.textCurved || shape.textVertical || geometry.userData.emptyFill) return geometry;
   geometry.computeBoundingBox();
   const box = geometry.boundingBox!;
   const length = box.max.x - box.min.x + 2;
@@ -146,12 +146,9 @@ export function withTagCableChannel(runtime: ManifoldToplevel | null, shape: Wor
     made.push(cut);
     if (cut.status() !== "NoError") return geometry;
     if (cut.numTri() < 1) {
-      // Back-text fill completely inside the channel opening is legitimately gone (matching STEP); do not return uncut fill.
-      if (!shape.textBackFill) return geometry;
+      // A clean cut that leaves zero triangles consumed the whole body (matching STEP); do not return the uncut mesh.
       geometry.dispose();
-      const empty = new THREE.BoxGeometry(0.001, 0.001, 0.001);
-      empty.computeBoundingBox();
-      return empty;
+      return emptyTextGeometry(0.001);
     }
     const mesh = cut.getMesh();
     const positions = new Float32Array(mesh.numVert * 3);

@@ -230,7 +230,7 @@ const modifySectionLabel = (section: string) => MODIFY_SECTIONS.find(([key]) => 
 
 /** What a greyed-out tool waits for; its tooltip says so. */
 export type ToolNeed =
-  | "selection" | "body" | "oneBody" | "oneSolid" | "solid" | "twoBodies" | "twoObjects" | "twoSolids"
+  | "selection" | "body" | "oneBody" | "oneSolid" | "solid" | "twoBodies" | "twoObjects" | "twoSolids" | "twoOrMoreSolids"
   | "intersect" | "group" | "visibleBodies" | "mesh" | "exactMesh" | "loft" | "adapter";
 const need = (key: ToolNeed) => key;
 const needText = (key: ToolNeed) => (key === "loft" ? t("status.loftNeedsSketches") : key === "adapter" ? t("adapter.error.needsTwo") : t(`editor.needs.${key}` as const));
@@ -259,7 +259,7 @@ function onlyLockMissing(key: ToolNeed, facts: SelectionFacts) {
   switch (key) {
     case "oneBody": case "oneSolid": case "exactMesh": return facts.count === 1;
     case "mesh": return facts.isMesh;
-    case "twoBodies": case "twoObjects": case "intersect": return facts.count >= 2;
+    case "twoBodies": case "twoObjects": case "intersect": case "twoOrMoreSolids": return facts.count >= 2;
     case "twoSolids": return facts.count === 2;
     case "loft": return facts.loftable;
     // An adapter leaves its two bodies as they are: a lock is never in its way.
@@ -445,6 +445,7 @@ export function SecondaryToolbar({
   onCutOut,
   canCutOut,
   cutOutActive,
+  canPunch,
   onPunch,
   punchActive,
   onDeleteFace,
@@ -685,7 +686,8 @@ export function SecondaryToolbar({
   onCutOut: () => void;
   canCutOut: boolean;
   cutOutActive: boolean;
-  /** Punch (#703): the first body's outline through the second; enabled like Cut out, for two solids. */
+  /** Punch (#703): the first body's outline through the second; needs exactly two solids. */
+  canPunch?: boolean;
   onPunch: () => void;
   punchActive: boolean;
   onDeleteFace: () => void;
@@ -1305,8 +1307,8 @@ export function SecondaryToolbar({
     { id: "bundle", label: t("editor.tool.bundle"), icon: ToolbarBundleIcon, action: onBundle, enabled: canGroup, needs: need("twoBodies") },
     { id: "ungroup", label: t("editor.tool.ungroup"), icon: ToolbarUngroupIcon, action: onUngroup, enabled: canUngroup, needs: need("group") },
     { id: "intersect", label: t("editor.tool.intersect"), icon: ToolbarIntersectionIcon, action: onIntersect, enabled: canIntersect || intersectPreviewActive, active: intersectPreviewActive, needs: need("intersect") },
-    { id: "cutOut", label: t("editor.tool.cutOut"), icon: ToolbarCutOutIcon, action: onCutOut, enabled: canCutOut || cutOutActive, active: cutOutActive, needs: need("twoSolids") },
-    { id: "punch", label: t("editor.tool.punch"), icon: ToolbarPunchIcon, action: onPunch, enabled: canCutOut || punchActive, active: punchActive, needs: need("twoSolids") },
+    { id: "cutOut", label: t("editor.tool.cutOut"), icon: ToolbarCutOutIcon, action: onCutOut, enabled: canCutOut || cutOutActive, active: cutOutActive, needs: need("twoOrMoreSolids") },
+    { id: "punch", label: t("editor.tool.punch"), icon: ToolbarPunchIcon, action: onPunch, enabled: (canPunch ?? false) || punchActive, active: punchActive, needs: need("twoSolids") },
     { id: "hull", label: t("editor.tool.hull"), icon: ToolbarHullIcon, action: onHull, enabled: canHull, needs: need("twoBodies") },
     { id: "blend", label: t("editor.tool.blend"), icon: ToolbarBlendIcon, action: onBlend, enabled: canBlend, needs: need("twoBodies") },
     { id: "adapter", label: t("editor.tool.adapter"), icon: ToolbarAdapterIcon, action: onAdapter, enabled: canAdapter || adapterActive, active: adapterActive, needs: need("adapter") },

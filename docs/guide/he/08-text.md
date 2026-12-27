@@ -106,10 +106,12 @@ layerling אינו יכול לקרוא קובצי WOFF2 (כמעט תמיד יש 
 - **{{ui:prop.textFill.outline}}:** קו לאורך קו המתאר של האותיות, חצי בפנים וחצי בחוץ.
 - **{{ui:prop.textFill.outer}}:** קו סביב החלק החיצוני של האותיות.
 - **{{ui:prop.textFill.inner}}:** קו בחלק הפנימי של האותיות.
+- **{{ui:prop.sketchFill.grow}}:** האותיות המלאות, עבות יותר ברוחב הקו מכל עבר; אותיות שנוגעות זו בזו מתאחדות לחלק אחד.
+- **{{ui:prop.sketchFill.shrink}}:** האותיות המלאות, דקות יותר ברוחב הקו מכל עבר, למשל כמרווח לשיבוץ.
 
-כשנבחר קו, מופיעות שתי הגדרות ממש מתחת לרשימה: {{ui:prop.sketchLineWidth}} קובע עד כמה הקו עבה, {{ui:sketch.strokeJoin}} קובע איך הוא עובר סביב הפינות ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} או {{ui:sketch.strokeJoin.miter}}). ההגדרות הנדירות יותר נמצאות תחת {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} משמיט את החורים ב-O, ב-A או ב-e, ו-{{ui:prop.textWider}} משאיר את האותיות מלאות והופך אותן עבות יותר ברוחב הקו מכל עבר; אותיות שנוגעות זו בזו גדלות לחלק אחד.
+בכל בחירה מלבד {{ui:prop.textFill.filled}} מופיעות שתי הגדרות ממש מתחת לרשימה: {{ui:prop.sketchLineWidth}} קובע עד כמה הקו עבה, או בכמה האותיות נעשות רחבות או צרות יותר, ו-{{ui:sketch.strokeJoin}} קובע איך הוא עובר סביב הפינות ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} או {{ui:sketch.strokeJoin.miter}}). מתחתיהן, {{ui:prop.sketchSilhouette}} משמיט את החורים ב-O, ב-A או ב-e.
 
-עם קו בחוץ, קו ממורכז או «Wider» תיבת הטקסט גדלה, בעוד שהאותיות שומרות על גודלן. {{ui:prop.bevel}} ו-{{ui:prop.segments}} קיימים רק לאותיות מלאות.
+עם קו בחוץ, קו ממורכז או {{ui:prop.sketchFill.grow}} תיבת הטקסט גדלה, בעוד שהאותיות שומרות על גודלן. {{ui:prop.bevel}} ו-{{ui:prop.segments}} קיימים רק לאותיות מלאות.
 
 ## שכבות ושלטי שם
 

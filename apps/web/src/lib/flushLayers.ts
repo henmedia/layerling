@@ -1,4 +1,5 @@
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
+import { t } from "@/lib/i18n";
 import { freeManifold } from "@/lib/manifoldHandle";
 import type { FlushLayer, SketchStrokeJoin } from "@/types/layerling";
 
@@ -62,7 +63,7 @@ export function normalizeFlushLayer(value: unknown): FlushLayer | undefined {
 /**
  * A layer with its pocket as one closed body, from the 2D kernel: `region` extruded `height` high, with `pocket` taken out of
  * its top `depth` deep. A pocket as deep as the layer is high leaves the outline round it, worked out flat. Positions with y
- * up (x, height, the region's second axis), ready for a mesh; null when nothing is left.
+ * up (x, height, the region's second axis), ready for a mesh; null when nothing is left, throws if the kernel reports an error status.
  */
 export function flushLayerSolid(runtime: ManifoldToplevel, region: CrossSection, pocket: CrossSection, height: number, depth: number): { positions: Float32Array; indices: Uint32Array } | null {
   const made: Array<{ delete(): void }> = [];
@@ -84,7 +85,8 @@ export function flushLayerSolid(runtime: ManifoldToplevel, region: CrossSection,
       const cut = keep(keep(pocket.extrude(depth + 0.01)).translate([0, 0, safeHeight - depth]));
       solid = keep(body.subtract(cut));
     }
-    if (solid.status() !== "NoError" || solid.isEmpty() || solid.numTri() < 1) return null;
+    if (solid.status() !== "NoError") throw new Error(t("error.solidNotValid"));
+    if (solid.isEmpty() || solid.numTri() < 1) return null;
     const mesh = solid.getMesh();
     const count = mesh.vertProperties.length / mesh.numProp;
     const positions = new Float32Array(count * 3);

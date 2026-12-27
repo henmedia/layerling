@@ -106,10 +106,12 @@ A text need not be built as filled letters. {{ui:prop.textFill}} in the properti
 - **{{ui:prop.textFill.outline}}:** a line along the outline of the letters, half inside and half outside it.
 - **{{ui:prop.textFill.outer}}:** a line round the outside of the letters.
 - **{{ui:prop.textFill.inner}}:** a line on the inside of the letters.
+- **{{ui:prop.sketchFill.grow}}:** the filled letters, thicker by the line width all round; letters that touch grow into one piece.
+- **{{ui:prop.sketchFill.shrink}}:** the filled letters, thinner by the line width all round, for example as the clearance of an inlay.
 
-With a line chosen, two settings appear right under the list: {{ui:prop.sketchLineWidth}} sets how thick the line is, {{ui:sketch.strokeJoin}} how it goes round the corners ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} or {{ui:sketch.strokeJoin.miter}}). The rarer settings are under {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} leaves out the holes in O, A or e, and {{ui:prop.textWider}} keeps the letters filled and makes them thicker by the line width all round; letters that touch grow into one piece.
+With anything but {{ui:prop.textFill.filled}} chosen, two settings appear right under the list: {{ui:prop.sketchLineWidth}} sets how thick the line is, or by how much the letters get wider or narrower, {{ui:sketch.strokeJoin}} how it goes round the corners ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} or {{ui:sketch.strokeJoin.miter}}). Below them, {{ui:prop.sketchSilhouette}} leaves out the holes in O, A or e.
 
-With a line outside, a centred line or "Wider" the box of the text grows, while the letters keep their size. {{ui:prop.bevel}} and {{ui:prop.segments}} exist for filled letters only.
+With a line outside, a centred line or {{ui:prop.sketchFill.grow}} the box of the text grows, while the letters keep their size. {{ui:prop.bevel}} and {{ui:prop.segments}} exist for filled letters only.
 
 ## Layers and name tags
 

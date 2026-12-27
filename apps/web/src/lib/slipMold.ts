@@ -41,6 +41,8 @@ const SPOUT_FOOT = 8;
 
 export type SlipConfig = { sides: number; base: boolean; baseSeam: number; turn: number };
 export type SlipOptions = SlipConfig & {
+  /** Place the seams for the vessel: the pieces given are kept where they come off, turned if need be; else the fewest that do. */
+  auto?: boolean;
   /** Clay body shrinkage wet to fired, %, and the plaster's setting expansion, %. */
   clayShrinkage: number;
   plasterExpansion: number;
@@ -84,8 +86,20 @@ export type SlipFlag =
   | { kind: "keysThin"; plaster: number; key: number }
   | { kind: "narrow"; degrees: number }
   | { kind: "noHollow" }
-  | { kind: "clipsThick"; mm: number };
+  | { kind: "clipsThick"; mm: number }
+  /** A part that sticks out (a handle, a spout) at `angle` degrees lies beside a seam and locks; `turn` lays a seam through it. */
+  | { kind: "offSeam"; angle: number; turn: number };
+/** An angle this near (degrees) to one that lays a seam through a part that sticks out is taken as that one. */
+const SNAP = 4;
+
+/** Where the seams run on the vessel as it stands (z up, mm, before it is made larger), for the guides on the model. */
+export type SlipGuide = { axis: [number, number]; bottom: number; top: number; reach: number; sticksOut: number[] };
 export type SlipReport = {
+  /** The pieces and seams the mold was made with: those asked for, or those `auto` found. */
+  used?: SlipConfig;
+  guide?: SlipGuide;
+  /** The faces that lock, as triangles on the vessel as it stands, in the scene's frame (y up), to mark on the model. */
+  stuckPositions?: number[];
   /** The scale the vessel was made larger by: 1 / ((1 - shrinkage) (1 + expansion)). */
   scale: number;
   pieces: SlipPieceReport[];
@@ -142,7 +156,127 @@ export function slipEnvelope(runtime: ManifoldToplevel, created: Kept, body: Man
   return { envelope: keep(created, runtime.Manifold.union([body, ...shutIn])), hollow: true };
 }
 
-type Face = { cx: number; cy: number; cz: number; nx: number; ny: number; nz: number; area: number };
+/** More parts than this standing out all round are the vessel's form (ribs, points), not handles. */
+const STICKS_OUT_MOST = 6;
+
+/**
+ * The vessel's own axis and the directions (degrees) of what sticks out of its body: handles, spouts, lugs. Seen from
+ * above, those are what goes when the outline is opened by a disc too large for them. The middle of the bounding box is
+ * the axis of a vessel without any; a handle pulls that middle off the body's, so the axis is then the middle the body is
+ * most nearly symmetric about: a seam even half a millimetre beside a round body's middle locks.
+ */
+export function slipAxis(runtime: ManifoldToplevel, created: Kept, vessel: ManifoldSolid): { axis: [number, number]; sticksOut: number[] } {
+  const box = vessel.boundingBox();
+  const boxAxis: [number, number] = [(box.min[0] + box.max[0]) / 2, (box.min[1] + box.max[1]) / 2];
+  const plan = keep(created, vessel.project());
+  const outlines = (plan.toPolygons() as unknown as [number, number][][]).filter((polygon) => {
+    let area = 0;
+    polygon.forEach((p, k) => { const q = polygon[(k + 1) % polygon.length]; area += p[0] * q[1] - q[0] * p[1]; });
+    return area > 0;
+  });
+  if (!outlines.length) return { axis: boxAxis, sticksOut: [] };
+  const outline = keep(created, new runtime.CrossSection(outlines, "NonZero"));
+  // The largest disc that fits in it.
+  let inner = 0;
+  let over = Math.min(box.max[0] - box.min[0], box.max[1] - box.min[1]) / 2 + 0.1;
+  for (let step = 0; step < 10; step += 1) {
+    const middle = (inner + over) / 2;
+    if (keep(created, outline.offset(-middle, "Round", 2, 64)).isEmpty()) over = middle;
+    else inner = middle;
+  }
+  const disc = inner * 0.4;
+  if (disc < 0.5) return { axis: boxAxis, sticksOut: [] };
+  const body = keep(created, keep(created, keep(created, outline.offset(-disc, "Round", 2, 64)).offset(disc, "Round", 2, 64)).simplify(0.005));
+  const around = keep(created, body.offset(Math.max(4, inner * 0.2), "Round", 2, 64));
+  const parts = keep(created, outline.subtract(body)).decompose().map((part) => keep(created, part))
+    .filter((part) => keep(created, part.subtract(around)).area() > 1);
+  if (!parts.length || parts.length > STICKS_OUT_MOST) return { axis: boxAxis, sticksOut: [] };
+  const shared = (x: number, y: number) => {
+    const turned = body.rotate(180);
+    const moved = turned.translate([2 * x, 2 * y]);
+    const both = body.intersect(moved);
+    const area = both.area();
+    [turned, moved, both].forEach((each) => each.delete());
+    return area;
+  };
+  const bounds = body.bounds();
+  let axis: [number, number] = [(bounds.min[0] + bounds.max[0]) / 2, (bounds.min[1] + bounds.max[1]) / 2];
+  let most = shared(axis[0], axis[1]);
+  for (let step = inner / 4; step > 0.004;) {
+    const next = ([[step, 0], [-step, 0], [0, step], [0, -step]] as const)
+      .map(([dx, dy]) => ({ at: [axis[0] + dx, axis[1] + dy] as [number, number], area: shared(axis[0] + dx, axis[1] + dy) }))
+      .reduce((a, b) => (b.area > a.area ? b : a));
+    if (next.area > most + 1e-6) {
+      most = next.area;
+      axis = next.at;
+    } else step /= 2;
+  }
+  const sticksOut = parts.map((part) => {
+    // Its middle, by area.
+    let area = 0;
+    let mx = 0;
+    let my = 0;
+    for (const polygon of part.toPolygons() as unknown as [number, number][][]) {
+      polygon.forEach((p, k) => {
+        const q = polygon[(k + 1) % polygon.length];
+        const [px, py, qx, qy] = [p[0] - axis[0], p[1] - axis[1], q[0] - axis[0], q[1] - axis[1]];
+        const cross = px * qy - qx * py;
+        area += cross / 2;
+        mx += ((px + qx) * cross) / 6;
+        my += ((py + qy) * cross) / 6;
+      });
+    }
+    return turnWithin((Math.atan2(my / area, mx / area) * 180) / Math.PI, 360);
+  });
+  return { axis, sticksOut };
+}
+
+/**
+ * The seams as faces in the scene (y up), for the view: one from the axis out along each seam between side pieces, and a
+ * level one at the base's seam. `up` points along the first seam, where the knob that turns them stands.
+ */
+export function slipSeamFaces(guide: SlipGuide, config: SlipConfig, scale: number) {
+  const { axis, bottom, top, reach } = guide;
+  const far = reach * 1.15;
+  const over = (top - bottom) * 0.08;
+  const at = (x: number, y: number, z: number): [number, number, number] => [x, z, -y];
+  const faces: [number, number, number][][] = [];
+  const way = (index: number) => {
+    const angle = ((config.turn + (index * 360) / config.sides) * Math.PI) / 180;
+    return [Math.cos(angle), Math.sin(angle)];
+  };
+  if (config.sides > 1) for (let index = 0; index < config.sides; index += 1) {
+    const [dx, dy] = way(index);
+    const [x, y] = [axis[0] + far * dx, axis[1] + far * dy];
+    faces.push([at(axis[0], axis[1], bottom), at(x, y, bottom), at(x, y, top + over), at(axis[0], axis[1], top + over)]);
+  }
+  if (config.base) {
+    // The seam is set on the vessel made larger; here it is on the vessel as it stands.
+    const z = Math.min(bottom + config.baseSeam / scale, top);
+    faces.push([at(axis[0] - far, axis[1] - far, z), at(axis[0] + far, axis[1] - far, z), at(axis[0] + far, axis[1] + far, z), at(axis[0] - far, axis[1] + far, z)]);
+  }
+  const [ux, uy] = way(0);
+  return { faces, centre: at(axis[0], axis[1], (bottom + top) / 2), up: at(ux, uy, 0), reach };
+}
+
+/** The turn of the side seams with the first one towards `direction` in the scene, caught by what sticks out near a seam. */
+export function slipTurnTowards(direction: readonly [number, number, number], sides: number, sticksOut: readonly number[]) {
+  const angle = ((Math.atan2(-direction[2], direction[0]) * 180) / Math.PI + 360) % 360;
+  const each = 360 / sides;
+  for (const out of sticksOut) {
+    const off = ((((out - angle) % each) + 1.5 * each) % each) - each / 2;
+    if (Math.abs(off) <= SNAP) return turnWithin(angle + off, 360);
+  }
+  return Math.round(angle) % 360;
+}
+
+/** An angle brought into 0 up to `span` degrees, to a tenth. */
+function turnWithin(angle: number, span: number) {
+  const turn = Math.round((((angle % span) + span) % span) * 10) / 10;
+  return turn >= span - 0.05 ? 0 : turn;
+}
+
+type Face = { cx: number; cy: number; cz: number; nx: number; ny: number; nz: number; area: number; corners: number };
 
 /** Which faces come free along a direction, worked out once per direction (rays through a tree of the faces). */
 function visibility(solid: ManifoldSolid) {
@@ -172,7 +306,7 @@ function visibility(solid: ManifoldSolid) {
     const cz = (corners[o + 2] + corners[o + 5] + corners[o + 8]) / 3;
     // The rim's level top is the opening the spare stands on: no plaster touches it.
     if (n.z > 0.99 && cz > top - 0.05) continue;
-    faces.push({ cx: (corners[o] + corners[o + 3] + corners[o + 6]) / 3, cy: (corners[o + 1] + corners[o + 4] + corners[o + 7]) / 3, cz, nx: n.x, ny: n.y, nz: n.z, area: length / 2 });
+    faces.push({ cx: (corners[o] + corners[o + 3] + corners[o + 6]) / 3, cy: (corners[o + 1] + corners[o + 4] + corners[o + 7]) / 3, cz, nx: n.x, ny: n.y, nz: n.z, area: length / 2, corners: o });
   }
   const ray = new THREE.Ray();
   const memo = new Map<string, Uint8Array>();
@@ -198,13 +332,13 @@ function visibility(solid: ManifoldSolid) {
     geometry.boundsTree = undefined;
     geometry.dispose();
   };
-  return { faces, free, dispose };
+  return { faces, free, dispose, corners };
 }
 
 type Seen = ReturnType<typeof visibility>;
 
 /** How a configuration does: what of the vessel each piece would lock on, and where. */
-function rate(seen: Seen, config: SlipConfig, centre: [number, number], bottom: number, seamCap = Infinity) {
+function rate(seen: Seen, config: SlipConfig, centre: [number, number], bottom: number, seamCap = Infinity, locked?: Face[]) {
   const { faces, free } = seen;
   const span = (2 * Math.PI) / config.sides;
   const turn = (config.turn * Math.PI) / 180;
@@ -251,6 +385,7 @@ function rate(seen: Seen, config: SlipConfig, centre: [number, number], bottom: 
       }
       return;
     }
+    locked?.push(face);
     entry.mm2 += face.area;
     entry.from = Math.min(entry.from, face.cz - bottom);
     entry.to = Math.max(entry.to, face.cz - bottom);
@@ -275,17 +410,45 @@ function footHeight(runtime: ManifoldToplevel, created: Kept, envelope: Manifold
   return 0;
 }
 
+const comesOff = (stuck: ReturnType<typeof rate>) => stuck.every((entry) => entry.mm2 < TRIFLE_MM2);
+
+/** The turns worth trying for `sides` pieces: a seam through each part that sticks out first, then all round in steps. */
+function turnsFor(sides: number, sticksOut: readonly number[]) {
+  if (sides < 2) return [0];
+  return [...new Set([...sticksOut.map((angle) => turnWithin(angle, 360 / sides)), ...Array.from({ length: Math.ceil(360 / sides / 15) }, (_, index) => index * 15)])];
+}
+
+/**
+ * The seams placed for the vessel: the pieces asked for as they are when they come off, else turned; else the fewest that
+ * do (`optimal`); and when none do, whichever of the pieces asked for and two halves locks on least.
+ */
+function placedConfig(seen: Seen, asked: SlipConfig, optimal: SlipConfig | null, axis: [number, number], bottom: number, seamCap: number, sticksOut: readonly number[]): SlipConfig {
+  let least = asked;
+  let leastMm2 = Infinity;
+  const comes = (config: SlipConfig) => {
+    const stuck = rate(seen, config, axis, bottom, seamCap);
+    const mm2 = stuck.reduce((sum, entry) => sum + entry.mm2, 0);
+    if (mm2 < leastMm2) [least, leastMm2] = [config, mm2];
+    return comesOff(stuck);
+  };
+  if (comes(asked)) return asked;
+  for (const turn of turnsFor(asked.sides, sticksOut)) if (comes({ ...asked, turn })) return { ...asked, turn };
+  if (optimal) return optimal;
+  for (const turn of turnsFor(2, sticksOut)) comes({ ...asked, sides: 2, turn });
+  return least;
+}
+
 /** The fewest pieces that come off the cast: no base before a base, the lowest base seam clear of the foot. */
-function bestConfig(seen: Seen, centre: [number, number], bottom: number, tall: number, foot: number, seamCap = Infinity): SlipConfig | null {
+function bestConfig(seen: Seen, centre: [number, number], bottom: number, tall: number, foot: number, seamCap = Infinity, sticksOut: readonly number[] = []): SlipConfig | null {
   for (let sides = 1; sides <= 6; sides += 1) {
     for (const base of [false, true]) {
       const seams = base
         ? Array.from({ length: 16 }, (_, index) => Math.round((foot + 1 + (index * tall) / 40) * 10) / 10).filter((s) => bottom + s <= seamCap + 1e-9)
         : [0];
-      const turns = sides > 1 ? Array.from({ length: Math.ceil(360 / sides / 15) }, (_, index) => index * 15) : [0];
+      const turns = turnsFor(sides, sticksOut);
       for (const turn of turns) for (const baseSeam of seams) {
         const config = { sides, base, baseSeam, turn };
-        if (rate(seen, config, centre, bottom, seamCap).every((entry) => entry.mm2 < TRIFLE_MM2)) return config;
+        if (comesOff(rate(seen, config, centre, bottom, seamCap))) return config;
       }
     }
   }
@@ -383,23 +546,26 @@ export function slipReportForMcp(report: SlipReport): SlipReport {
     if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, each]) => [key, round(each)])) as T;
     return value;
   };
-  return { ...round(report), scale: Number(report.scale.toFixed(4)) };
+  // The marks on the model (thousands of corners) are for the view, not for an answer in words.
+  const { stuckPositions: _marks, ...told } = report;
+  return { ...round(told), scale: Number(report.scale.toFixed(4)) };
 }
 
 export function slipMold(runtime: ManifoldToplevel, created: Kept, master: ManifoldSolid, options: SlipOptions) {
   const { envelope: outside, hollow } = slipEnvelope(runtime, created, master);
   const box0 = outside.boundingBox();
-  const centre: [number, number] = [(box0.min[0] + box0.max[0]) / 2, (box0.min[1] + box0.max[1]) / 2];
+  const boxCentre: [number, number] = [(box0.min[0] + box0.max[0]) / 2, (box0.min[1] + box0.max[1]) / 2];
+  const { axis, sticksOut } = slipAxis(runtime, created, outside);
   // Clay shrinks against its wet size, so the mold is the fired size over (1 - s); plaster grows a little as it sets,
   // which makes the cavity that much larger, so the vessel is made that much smaller again.
   const scale = 1 / ((1 - options.clayShrinkage / 100) * (1 + options.plasterExpansion / 100));
-  const vessel = keep(created, keep(created, keep(created, outside.translate([-centre[0], -centre[1], -box0.min[2]])).scale([scale, scale, scale])).translate([centre[0], centre[1], box0.min[2]]));
+  const vessel = keep(created, keep(created, keep(created, outside.translate([-axis[0], -axis[1], -box0.min[2]])).scale([scale, scale, scale])).translate([axis[0], axis[1], box0.min[2]]));
   const box = vessel.boundingBox();
   const bottom = box.min[2];
   const top = box.max[2];
   const tall = top - bottom;
   const foot = footHeight(runtime, created, vessel);
-  const config: SlipConfig = { sides: Math.round(options.sides), base: options.base, baseSeam: options.baseSeam, turn: options.turn };
+  let config: SlipConfig = { sides: Math.round(options.sides), base: options.base, baseSeam: options.baseSeam, turn: options.turn };
 
   const spout = options.spout ?? false;
   const spare = spout ? 0 : options.spare;
@@ -410,23 +576,39 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   let stuck: ReturnType<typeof rate>;
   let optimal: SlipConfig | null;
   let optimalOnRidges = false;
+  const stuckPositions: number[] = [];
   try {
-    stuck = rate(seen, config, centre, bottom, seamCap);
-    optimal = bestConfig(seen, centre, bottom, tall, foot, seamCap);
+    optimal = bestConfig(seen, axis, bottom, tall, foot, seamCap, sticksOut);
     // Of the turns that come off as well, the one that lays the seams on the vessel's ridges, if it has any.
-    if (optimal && optimal.sides > 1) {
-      for (const turn of ridgeTurns(vessel, centre, bottom, top, optimal.sides)) {
+    // A seam already laid through a handle stays there: the handle's end is no ridge to look for.
+    if (optimal && optimal.sides > 1 && !sticksOut.length) {
+      for (const turn of ridgeTurns(vessel, axis, bottom, top, optimal.sides)) {
         const tried = { ...optimal, turn };
-        if (rate(seen, tried, centre, bottom, seamCap).every((entry) => entry.mm2 < TRIFLE_MM2)) {
+        if (comesOff(rate(seen, tried, axis, bottom, seamCap))) {
           optimal = tried;
           optimalOnRidges = true;
           break;
         }
       }
     }
+    if (options.auto) config = placedConfig(seen, config, optimal, axis, bottom, seamCap, sticksOut);
+    const locked: Face[] = [];
+    stuck = rate(seen, config, axis, bottom, seamCap, locked);
+    // Back on the vessel as it stands, before it was made larger.
+    const from = [axis[0], axis[1], bottom];
+    if (!comesOff(stuck)) for (const face of locked) for (let k = 0; k < 9; k += 3) {
+      const [x, y, z] = from.map((at, n) => at + (seen.corners[face.corners + k + n] - at) / scale);
+      stuckPositions.push(x, z, -y);
+    }
   } finally {
     seen.dispose();
   }
+  // The middle of the plaster. Three and more side pieces meet at the vessel's axis; two halves meet along a whole line
+  // through it and a single piece has no seam, so those keep the plaster round the middle of all of it, handle included.
+  const line = [Math.cos((config.turn * Math.PI) / 180), Math.sin((config.turn * Math.PI) / 180)];
+  const along = (boxCentre[0] - axis[0]) * line[0] + (boxCentre[1] - axis[1]) * line[1];
+  const centre: [number, number] = config.sides === 1 ? boxCentre : config.sides === 2 ? [axis[0] + along * line[0], axis[1] + along * line[1]] : axis;
+  const aside = Math.hypot(centre[0] - axis[0], centre[1] - axis[1]);
 
   // The spare: the rim carried up, flared 5 degrees, the reservoir the mold is filled through and topped up from. It
   // stands 1 mm past the plaster's top, so the cut leaves the top open, not closed by a skin as thin as nothing.
@@ -435,7 +617,7 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   const radiusOf = (cut: CrossSection) => {
     if (cut.isEmpty()) return 0;
     const bounds = cut.bounds();
-    return Math.max(bounds.max[0] - centre[0], centre[0] - bounds.min[0], bounds.max[1] - centre[1], centre[1] - bounds.min[1]);
+    return Math.max(bounds.max[0] - axis[0], axis[0] - bounds.min[0], bounds.max[1] - axis[1], axis[1] - bounds.min[1]);
   };
   const rimRadius = Math.max(radiusOf(rimCut), radiusOf(topCut));
   // With a printed spout instead (or no spare at all), the plaster ends at the rim: the rim's outline carried 1 mm past
@@ -443,14 +625,14 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   // Clear the vessel's rim polygon (chord sagitta of a 96-gon + 0.05 mm) so the spare cylinder never grazes the wall.
   const spareRadius = rimRadius / Math.cos(Math.PI / 96) + 0.05;
   const cavity = spare > 0
-    ? keep(created, vessel.add(keep(created, keep(created, runtime.Manifold.cylinder(spare + 1.5, spareRadius, spareRadius + Math.tan((5 * Math.PI) / 180) * (spare + 1), 96)).translate([centre[0], centre[1], top - 0.5]))))
+    ? keep(created, vessel.add(keep(created, keep(created, runtime.Manifold.cylinder(spare + 1.5, spareRadius, spareRadius + Math.tan((5 * Math.PI) / 180) * (spare + 1), 96)).translate([axis[0], axis[1], top - 0.5]))))
     : keep(created, vessel.add(keep(created, keep(created, keep(created, rimCut.offset(0.02, "Round", 2, 64)).extrude(1.5)).translate([0, 0, top - 0.5]))));
   let reach = 0;
   const mesh = vessel.getMesh();
   for (let index = 0; index < mesh.vertProperties.length; index += mesh.numProp) {
     reach = Math.max(reach, Math.hypot(mesh.vertProperties[index] - centre[0], mesh.vertProperties[index + 1] - centre[1]));
   }
-  reach = Math.max(reach, (spare > 0 ? spareRadius : rimRadius) + Math.tan((5 * Math.PI) / 180) * spare);
+  reach = Math.max(reach, aside + (spare > 0 ? spareRadius : rimRadius) + Math.tan((5 * Math.PI) / 180) * spare);
   const outer = reach + options.plaster;
   const block = keep(created, keep(created, keep(created, runtime.Manifold.cylinder(high - low, outer, outer, 128)).translate([centre[0], centre[1], low])).subtract(cavity));
 
@@ -735,8 +917,19 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   if (config.base && foot > 0 && config.baseSeam < foot + 1) flags.push({ kind: "seamInFoot", seam: config.baseSeam, foot: foot + 1 });
   if (options.keys && options.plaster < options.keySize + KEY_ROOM) flags.push({ kind: "keysThin", plaster: options.plaster, key: options.keySize });
   if (config.sides > 1 && 360 / config.sides < 60) flags.push({ kind: "narrow", degrees: 360 / config.sides });
+  if (config.sides > 1) sticksOut.forEach((angle) => {
+    const each = 360 / config.sides;
+    const past = (((angle - config.turn) % 360) + 360) % 360;
+    const beside = Math.min(past % each, each - (past % each));
+    const piece = pieces[Math.min(config.sides - 1, Math.floor(past / each))];
+    if (beside > 0.5 && piece.stuckMm2 >= TRIFLE_MM2) flags.push({ kind: "offSeam", angle, turn: turnWithin(angle, each) });
+  });
   const volume = plaster.reduce((sum, part) => sum + part.solid.volume(), 0) / 1000;
-  const report: SlipReport = { scale, pieces, flags, ok: pieces.every((piece) => piece.stuckMm2 < TRIFLE_MM2), optimal, optimalOnRidges, foot, keys: keyCount, straps: strapCount };
+  const report: SlipReport = {
+    used: config, stuckPositions,
+    guide: { axis, bottom: box0.min[2], top: box0.max[2], reach: Math.hypot(box0.max[0] - box0.min[0], box0.max[1] - box0.min[1]) / 2 + Math.hypot(boxCentre[0] - axis[0], boxCentre[1] - axis[1]), sticksOut },
+    scale, pieces, flags, ok: pieces.every((piece) => piece.stuckMm2 < TRIFLE_MM2), optimal, optimalOnRidges, foot, keys: keyCount, straps: strapCount,
+  };
   // The printed spout: a funnel standing on the plaster's top round the opening, `SPOUT_LIP` wider than the rim all
   // round (the cast gets a lip there, easy to trim), on a flat ring to stand on and to glue down with a little slip.
   const spoutParts: SlipPart[] = [];
@@ -750,7 +943,7 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
       [inner, 0], [inner + w + SPOUT_FOOT, 0], [inner + w + SPOUT_FOOT, foot], [inner + w + foot * flare, foot],
       [inner + w + tall * flare, tall], [inner + tall * flare, tall],
     ]);
-    const funnel = keep(created, keep(created, profile.revolve(128)).translate([centre[0], centre[1], high]));
+    const funnel = keep(created, keep(created, profile.revolve(128)).translate([axis[0], axis[1], high]));
     spoutParts.push({ name: "spout", number: 1, solid: funnel, row: config.sides + (config.base ? 1 : 0) + 3 });
   }
   if ((options.make ?? "cases") === "plaster") return { parts: [...plaster, ...spoutParts], volume, report };

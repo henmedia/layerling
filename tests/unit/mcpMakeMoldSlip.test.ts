@@ -19,7 +19,7 @@ describe("layerling_make_mold and the slip cast mold", () => {
   });
 
   it("takes every slip setting, described, with the choices and ranges the editor keeps", () => {
-    const slipKeys = ["slipSides", "slipBase", "slipBaseSeam", "slipTurn", "plasterExpansion", "spare", "slipMake", "slipClips", "slipFitTest", "slipPlay", "slipStraps", "slipSpout", "slipThickBase"] as const;
+    const slipKeys = ["slipSides", "slipBase", "slipBaseSeam", "slipTurn", "plasterExpansion", "spare", "slipMake", "slipClips", "slipFitTest", "slipPlay", "slipStraps", "slipSpout", "slipThickBase", "slipAuto"] as const;
     for (const key of slipKeys) {
       expect(props[key], key).toBeDefined();
       expect(props[key].description, key).toMatch(/^slip/);
@@ -36,6 +36,8 @@ describe("layerling_make_mold and the slip cast mold", () => {
       expect(normalizeMoldOptions({ [key]: (minimum ?? 0) - 100 })[key], key).toBe(minimum);
       expect(normalizeMoldOptions({ [key]: (maximum ?? 0) + 100 })[key], key).toBe(maximum);
     }
+    expect(props.slipTurn.maximum).toBe(359.9);
+    expect(normalizeMoldOptions({ slipTurn: 359.6 }).slipTurn).toBe(359.6);
   });
 
   it("answers with the slip report, its figures rounded", () => {

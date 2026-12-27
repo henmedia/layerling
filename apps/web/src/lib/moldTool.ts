@@ -235,6 +235,8 @@ export type MoldOptions = {
   slipBase: boolean;
   slipBaseSeam: number;
   slipTurn: number;
+  /** slip: the seams placed for the vessel (through a handle, say): the pieces above are kept where they come off, else the fewest that do. */
+  slipAuto: boolean;
   /** slip: the plaster's setting expansion from its data sheet, %, and the spare's height above the rim, mm. */
   plasterExpansion: number;
   spare: number;
@@ -261,7 +263,7 @@ export const MOLD_DEFAULTS: MoldOptions = {
   ventsOff: [], sprueShiftX: 0, sprueShiftY: 0, output: "print", ownOpenings: false, openings: [],
   pieces: "two", pour: "top", wick: false, wickDiameter: 2, seal: false, boxShape: "rect", shellSplit: true, drain: false, drainDiameter: 8, moldMaterial: "silicone",
   allowance: 10, mixA: 100, mixB: 100, price: 0,
-  slipSides: 3, slipBase: true, slipBaseSeam: 8, slipTurn: 0, plasterExpansion: 0.21, spare: 30, slipMake: "cases", slipClips: "printed", slipFitTest: false, slipPlay: 0.25, slipStraps: true, slipSpout: false, slipThickBase: true, slipPlate: [256, 256, 0],
+  slipSides: 3, slipBase: true, slipBaseSeam: 8, slipTurn: 0, slipAuto: false, plasterExpansion: 0.21, spare: 30, slipMake: "cases", slipClips: "printed", slipFitTest: false, slipPlay: 0.25, slipStraps: true, slipSpout: false, slipThickBase: true, slipPlate: [256, 256, 0],
 };
 
 /** The ranges each setting is kept to, in mm (parting in %). */
@@ -269,7 +271,7 @@ export const MOLD_LIMITS = {
   wall: [2, 20], gap: [3, 50], parting: [5, 95], keySize: [4, 20], keyFit: [0, 0.6], sprueDiameter: [4, 20], ventDiameter: [1.5, 5],
   boltDiameter: [2, 8], floor: [1.2, 10], above: [3, 40], material: [0.1, 5], depth: [1, 30], base: [3, 15], pinDiameter: [3, 10],
   pinFit: [0, 0.6], rounding: [0, 5], shrinkage: [0, 20], density: [0.3, 4], draftLimit: [0, 10], screwDiameter: [2, 8], sprueShiftX: [-100, 100], sprueShiftY: [-100, 100],
-  openTilt: [0, 90], openTurn: [-180, 180], slipSides: [1, 6], slipBaseSeam: [0, 200], slipTurn: [0, 359], slipPlay: [0.05, 1], plasterExpansion: [0, 2], spare: [0, 80], wickDiameter: [1, 5], drainDiameter: [3, 30], allowance: [0, 50], mixA: [1, 1000], mixB: [0, 1000], price: [0, 100000],
+  openTilt: [0, 90], openTurn: [-180, 180], slipSides: [1, 6], slipBaseSeam: [0, 200], slipTurn: [0, 359.9], slipPlay: [0.05, 1], plasterExpansion: [0, 2], spare: [0, 80], wickDiameter: [1, 5], drainDiameter: [3, 30], allowance: [0, 50], mixA: [1, 1000], mixB: [0, 1000], price: [0, 100000],
 } as const;
 type Limited = keyof typeof MOLD_LIMITS;
 
@@ -389,6 +391,7 @@ export function normalizeMoldOptions(value?: Partial<Record<keyof MoldOptions, u
     prySlots: flag(raw.prySlots, defaults.prySlots),
     pins: flag(raw.pins, defaults.pins),
     slipBase: flag(raw.slipBase, defaults.slipBase),
+    slipAuto: flag(raw.slipAuto, defaults.slipAuto),
     slipSides: Math.round(numbers.slipSides),
     slipMake: pickOne(raw.slipMake, SLIP_MAKES, defaults.slipMake),
     slipClips: pickOne(raw.slipClips, SLIP_CLIPS, defaults.slipClips),
@@ -2572,7 +2575,7 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     } else if (options.kind === "slip") {
       // A plaster mold for slip casting in the pieces asked for (slipMold.ts): what is poured is the plaster.
       const made = slipMold(runtime, created, master, {
-        sides: options.slipSides, base: options.slipBase, baseSeam: options.slipBaseSeam, turn: options.slipTurn,
+        auto: options.slipAuto, sides: options.slipSides, base: options.slipBase, baseSeam: options.slipBaseSeam, turn: options.slipTurn,
         clayShrinkage: options.shrinkage, plasterExpansion: options.plasterExpansion, plaster: options.gap, spare: options.spare,
         keys: options.keys, keySize: options.keySize, keyFit: options.keyFit,
         make: options.slipMake, caseWall: options.wall, clips: options.slipClips, fitTest: options.slipFitTest, plate: options.slipPlate,
@@ -2928,7 +2931,7 @@ export function moldNotes(result: Extract<MoldResult, { parts: unknown }>, kind:
     const clearanceWs = { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy };
     notes.push(t("mold.note.clearance", { mm: formatLengthWithUnit(result.clearance, clearanceWs) }));
   }
-  for (const warning of result.warnings) notes.push(moldWarningText(warning, result.ownOpenings?.missed, result.rimCut, workspace));
+  for (const warning of result.warnings) notes.push(kind === "slip" && warning === "undercut" ? t("mold.slipStuck") : moldWarningText(warning, result.ownOpenings?.missed, result.rimCut, workspace));
   return notes;
 }
 
