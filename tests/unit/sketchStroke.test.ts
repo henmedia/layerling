@@ -1,7 +1,7 @@
 import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
 import { orderedCadSketchPaths } from "@/lib/sketchCadProfile";
-import { builtSketchStroke, normalizeSketchStroke, sampledPath, sketchLineKinds, steppedEdgeWall, strokeEdgeChamfer, strokedSketchProfile } from "@/lib/sketchStroke";
+import { builtSketchStroke, filledGrowPockets, normalizeSketchStroke, sampledPath, sketchLineKinds, steppedEdgeWall, strokeEdgeChamfer, strokedSketchProfile } from "@/lib/sketchStroke";
 import type { SketchProfile, SketchStroke } from "@/types/layerling";
 
 let runtime: ManifoldToplevel;
@@ -275,6 +275,13 @@ describe("sketchLineKinds: when the position of the stroke counts (#3115)", () =
     expect(strokeEdgeChamfer(builtSketchStroke(line), 10)).toBeCloseTo(0.8, 9);
     expect(line.stroke.align).toBe("grow");
     expect(strokeEdgeChamfer(builtSketchStroke({ ...polyline([[0, 0], [10, 0], [10, 10]], true), stroke }), 10)).toBe(0);
+  });
+
+  it("an open line that crosses itself keeps its opening, also kept as Wider and without holes", () => {
+    const stroke: SketchStroke = { width: 1, align: "grow", join: "miter", cap: "flat" };
+    const loop = { ...polyline([[0, 0], [20, 0], [20, 20], [10, 20], [10, -10]], false), stroke, silhouette: true };
+    if (sketchLineKinds(loop).closed) throw new Error("The crossing line counts as closed, so this test checks nothing");
+    expect(filledGrowPockets(runtime, loop)).toBeNull();
   });
 
   it("an empty sketch has neither, so its stroke can be set ahead", () => {

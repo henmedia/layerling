@@ -4,7 +4,7 @@ import { flushLayerSolid } from "@/lib/flushLayers";
 import { cachedBackInside, fittedBackInside, tagLayerSolid } from "@/lib/tagBack";
 import { orderedCadSketchPaths, silhouetteSketchProfile } from "@/lib/sketchCadProfile";
 import { keyringSketchProfile, sketchOutlineBounds } from "@/lib/sketchKeyring";
-import { sampledPath, strokedSketchProfile } from "@/lib/sketchStroke";
+import { builtSketchStroke, sampledPath, strokedSketchProfile } from "@/lib/sketchStroke";
 import { customFontRevision } from "@/lib/textFonts";
 import type { SketchProfile } from "@/types/layerling";
 
@@ -22,7 +22,7 @@ function filledOutline(runtime: ManifoldToplevel, profile: SketchProfile): Sketc
     if (!stroked) return null;
     // Only a "Wider" line fills what it closes (#215); a frame drawn inside, centred or outside keeps its inner wall,
     // as the sketch is built without a hole (sketchStroke.ts, editorSketchCad.ts; round 35, 5.3).
-    outline = profile.silhouette && profile.stroke.align === "grow" ? silhouetteSketchProfile(stroked) : stroked;
+    outline = profile.silhouette && builtSketchStroke(profile)?.align === "grow" ? silhouetteSketchProfile(stroked) : stroked;
   }
   return outline;
 }

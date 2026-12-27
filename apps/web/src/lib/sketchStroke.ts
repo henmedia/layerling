@@ -279,7 +279,7 @@ export function strokedSketchProfile(runtime: ManifoldToplevel, profile: SketchP
  * or when the line leaves nothing. `profile` is the sketch with its own holes already left out.
  */
 export function filledGrowPockets(runtime: ManifoldToplevel, profile: SketchProfile): SketchProfile | null {
-  if (profile.stroke?.align !== "grow") return null;
+  if (builtSketchStroke(profile)?.align !== "grow") return null;
   const stroked = strokedSketchProfile(runtime, profile);
   if (!stroked) return null;
   const filled = silhouetteSketchProfile(stroked);
