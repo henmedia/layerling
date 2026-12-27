@@ -19,7 +19,7 @@ describe("layerling_make_mold and the slip cast mold", () => {
   });
 
   it("takes every slip setting, described, with the choices and ranges the editor keeps", () => {
-    const slipKeys = ["slipSides", "slipBase", "slipBaseSeam", "slipTurn", "plasterExpansion", "spare", "slipMake", "slipClips", "slipFitTest", "slipPlay", "slipStraps", "slipSpout", "slipThickBase"] as const;
+    const slipKeys = ["slipSides", "slipBase", "slipBaseSeam", "slipTurn", "plasterExpansion", "spare", "slipMake", "slipClips", "slipFitTest", "slipPlay", "slipStraps", "slipSpout", "slipThickBase", "slipAuto"] as const;
     for (const key of slipKeys) {
       expect(props[key], key).toBeDefined();
       expect(props[key].description, key).toMatch(/^slip/);
