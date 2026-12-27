@@ -21053,7 +21053,7 @@ html[data-theme="dark"] .color-recent {
 
 .vase-drawing-window .vz {
   flex: 1;
-  grid-template-rows: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
   min-height: 0;
 }
 
@@ -21061,9 +21061,47 @@ html[data-theme="dark"] .color-recent {
   min-height: 0;
 }
 
-.vase-drawing-window .vz svg {
+.vase-drawing-window .vz-board > svg {
   height: 100%;
   min-height: 220px;
+}
+
+/* The settings beside the board are the editor's own rows and folding groups (Discussion #3091); their buttons share
+   the column's width. */
+.vase-drawing-window .vz-group:first-child {
+  border-top: 0;
+}
+
+.vase-drawing-window .vz-group .vz-row {
+  gap: 8px;
+}
+
+.vase-drawing-window .vz-group .vz-num + .vz-num {
+  margin-top: 6px;
+}
+
+.vase-drawing-window .vz-group .vz-row > button {
+  flex: 1 1 auto;
+}
+
+/* A number that is only shown (opacity, Trace's settings) stands where a number field's would. */
+.vase-drawing-window .vz-group .range-value-control output {
+  flex: 1;
+  color: #57432f;
+  font: 750 14px/1 var(--font-ui);
+  text-align: right;
+}
+
+html[data-theme="dark"] .vase-drawing-window .vz-group .range-value-control output {
+  color: #f1e9dc;
+}
+
+html[data-theme="dark"] .vase-drawing-window .range-control input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, #d27009 0 var(--slider-pos), #5a4a3a var(--slider-pos) 100%);
+}
+
+html[data-theme="dark"] .vase-drawing-window .range-control input[type="range"]::-moz-range-track {
+  background: #5a4a3a;
 }
 
 /* Wide: the board on the left, the settings in a column on the right. The column scrolls on its own when the
@@ -21074,7 +21112,8 @@ html[data-theme="dark"] .color-recent {
     column-gap: 14px;
   }
 
-  .vase-drawing-window .vz > .vz-board {
+  .vase-drawing-window .vz > .vz-board,
+  .vase-drawing-window .vz > .vz-hint {
     grid-column: 1;
   }
 
@@ -21083,6 +21122,7 @@ html[data-theme="dark"] .color-recent {
     flex-direction: column;
     gap: 8px;
     grid-column: 2;
+    grid-row: 1 / span 2;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -21121,7 +21161,7 @@ html[data-theme="dark"] .color-recent {
     grid-template-rows: none;
   }
 
-  .vase-drawing-window .vz svg {
+  .vase-drawing-window .vz-board > svg {
     height: min(62dvh, 520px);
   }
 }

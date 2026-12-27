@@ -20,11 +20,15 @@ describe("the drawing window's side column (Discussion #1186)", () => {
   it("holds every row beside the board in one column, the board first", () => {
     for (const editor of [profileEditor, sectionEditor, twistEditor]) {
       const el = board(editor);
-      expect([...el.children].map((child) => child.className)).toEqual(["vz-board", "vz-side"]);
+      expect([...el.children].map((child) => child.className)).toEqual(["vz-board", "vz-hint", "vz-side"]);
       const side = el.querySelector(".vz-side")!;
-      expect(side.querySelector(".vz-hint")).not.toBeNull();
-      expect(side.querySelectorAll(":scope > .vz-row").length).toBe(5);
-      expect(side.querySelector(".vz-board, svg")).toBeNull();
+      // Only the body form takes a photo; the other two boards have no group for it.
+      const groups = [...side.querySelectorAll(":scope > .vz-group")];
+      expect(groups.map((group) => group.querySelector(".property-section-header")!.textContent)).toEqual(
+        ["vaseDraw.groupPoint", "vaseDraw.groupDrawing", ...(editor === profileEditor ? ["vaseDraw.groupPhoto"] : [])],
+      );
+      expect(groups.map((group) => group.querySelectorAll(".vz-row").length)).toEqual(editor === profileEditor ? [2, 1, 2] : [2, 1]);
+      expect(side.querySelector(".vz-board")).toBeNull();
     }
   });
 
@@ -34,8 +38,9 @@ describe("the drawing window's side column (Discussion #1186)", () => {
     expect(rule).toContain("overflow-y: auto;");
     expect(rule).toContain("min-height: 0;");
     expect(rule).toContain("grid-column: 2;");
-    // The board and the column share the one row the window gives them, so the column is no taller than the board.
-    expect(css).toMatch(/\.vase-drawing-window \.vz \{\n  flex: 1;\n  grid-template-rows: minmax\(0, 1fr\);/);
+    expect(rule).toContain("grid-row: 1 / span 2;");
+    // The column stands beside the board and its hint, which share the height the window gives them, so it is no taller than they are.
+    expect(css).toMatch(/\.vase-drawing-window \.vz \{\n  flex: 1;\n  grid-template-rows: minmax\(0, 1fr\) auto;/);
     const injected = readFileSync(path.resolve(__dirname, "../../apps/web/src/lib/vase/vase-editors.mjs"), "utf8");
     expect(injected).toContain(".vz-side { display: contents; }");
   });

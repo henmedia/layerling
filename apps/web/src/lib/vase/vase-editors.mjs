@@ -1,8 +1,9 @@
 /**
  * Drawing boards for vases, both in millimetres: top view (cross-section at the widest place,
- * base piece + symmetry) and side view (body form, right side, mirrored on the left). Grid in
+ * base piece + symmetry) and side view (body form, left of the axis as in the sketch's revolve, mirrored on the right). Grid in
  * mm, zooming (wheel, two fingers, buttons), panning (drag the background), fitting, snapping
- * to 1 mm. The selected point has number fields (position and angle) and a handle line that
+ * to 1 mm. The selected point has rows as in the editor's properties (position and angle: name,
+ * number, a slider under them) and a handle line that
  * drags the angle of the curve.
  *
  *   sectionEditor({ get, set }) / profileEditor({ get, set }) / twistEditor({ get, set }) -> { el, render, fit, dispose }
@@ -45,6 +46,8 @@ function svgEl(name, attrs = {}, parent) {
 }
 const pathOf = (pts, closed) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(3)} ${y.toFixed(3)}`).join('') + (closed ? 'Z' : '')
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
+/** The far end of a slider for a measure of `v` mm: the next round one with some room to grow, within `limit`. */
+const sliderEnd = (v, limit) => Math.min(limit, [25, 50, 75, 100, 150, 200, 300].find((end) => end >= v * 1.25) ?? limit)
 /** Captures a pointer for a drag; a pointer already gone (a touch lifted before the handler ran) throws, and the drag then follows it without. */
 function capturePointer(element, pointerId) {
   try {
@@ -56,7 +59,8 @@ function capturePointer(element, pointerId) {
 
 /** Number format of the language the drawing boards show right now (every drawing board sets it when it is created). */
 let numberLocale = 'de-DE'
-const nf = (v, digits = 1) => v.toLocaleString(numberLocale, { minimumFractionDigits: 0, maximumFractionDigits: digits })
+// (Adding 0 after rounding turns a -0 into 0: an upright curve read "-0".)
+const nf = (v, digits = 1) => (Number(v.toFixed(digits)) + 0).toLocaleString(numberLocale, { minimumFractionDigits: 0, maximumFractionDigits: digits })
 /** A number from a text field: comma or point, spaces do not matter. */
 const parseNum = (raw) => {
   const s = String(raw).trim().replace(/\s/g, '')
@@ -74,10 +78,10 @@ function injectStyle() {
     --vz-grid: var(--grid, #e6d6b0); --vz-major: var(--grid-major, #c9a45a); --vz-label: var(--label, #8a7a66); --vz-edge: var(--field-edge, #e1d6c6); }
   .vz-board { position: relative; }
   .vz-side { display: contents; }
-  .vz svg { display: block; width: 100%; height: var(--vz-height, 320px); background: var(--vz-bg); border: 1px solid var(--vz-edge);
+  .vz-board > svg { display: block; width: 100%; height: var(--vz-height, 320px); background: var(--vz-bg); border: 1px solid var(--vz-edge);
     border-radius: 8px; touch-action: none; user-select: none; cursor: grab; outline: none; }
-  .vz svg:focus-visible { box-shadow: 0 0 0 2px var(--vz-accent); }
-  .vz svg.vz-panning { cursor: grabbing; }
+  .vz-board > svg:focus-visible { box-shadow: 0 0 0 2px var(--vz-accent); }
+  .vz-board > svg.vz-panning { cursor: grabbing; }
   .vz .vz-g-minor { fill: none; stroke: var(--vz-grid); stroke-width: 1px; vector-effect: non-scaling-stroke; opacity: .55; }
   .vz .vz-g-major { fill: none; stroke: var(--vz-major); stroke-width: 1px; vector-effect: non-scaling-stroke; opacity: .55; }
   .vz .vz-g-label { fill: var(--vz-label); font-family: Arial, sans-serif; font-weight: 600; }
@@ -98,7 +102,7 @@ function injectStyle() {
   .vz .vz-lasso.vz-lasso-done { fill: #0b72b9; fill-opacity: .06; stroke-dasharray: 6 4; }
   .vz .vz-lasso-knob { fill: #fff; stroke: #0b72b9; stroke-width: 2px; vector-effect: non-scaling-stroke; pointer-events: none; }
   .vz .vz-lasso-knob.vz-first { fill: #0b72b9; }
-  .vz svg.vz-lassoing { cursor: crosshair; }
+  .vz-board > svg.vz-lassoing { cursor: crosshair; }
   .vz .vz-tknob { fill: var(--vz-bg); stroke: var(--vz-accent); stroke-width: 1.5px; vector-effect: non-scaling-stroke; pointer-events: none; }
   .vz .vz-readonly { position: absolute; inset: auto 10px 10px 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
     padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--vz-bg) 88%, transparent); border: 1px solid var(--vz-edge); font-size: 12.5px; }
@@ -109,12 +113,78 @@ function injectStyle() {
   .vz button[aria-pressed="true"] { border-color: var(--vz-accent); color: var(--vz-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--vz-accent) 22%, transparent); }
   .vz button:disabled { opacity: .45; cursor: default; }
   .vz .vz-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .vz .vz-num { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--vz-label); font-weight: 700; }
-  .vz .vz-num input { width: 74px; min-height: 30px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--vz-edge); background: var(--vz-bg);
-    font: 700 13px/1 var(--font-ui, system-ui, sans-serif); color: inherit; text-align: right; }
+  .vz .vz-num { flex: 1 1 100%; min-width: 0; }
   .vz .vz-hint { margin: 0; color: var(--vz-label); font-size: 12.5px; }
   `
   document.head.append(style)
+}
+
+/**
+ * One row as the editor's properties have it (ShapeInspector's range row, in its classes): the name on the left, the
+ * number with its unit on the right, and with `range` a slider under them. Without `input` the number is only shown.
+ */
+function measureRow(label, { input, unit = '', range } = {}) {
+  const wrap = document.createElement('label')
+  wrap.className = 'range-property vz-num'
+  const head = document.createElement('span')
+  head.className = 'range-property-header'
+  const name = document.createElement('span')
+  name.className = 'range-property-name'
+  name.textContent = label
+  const value = document.createElement('span')
+  value.className = 'range-value-control'
+  const shown = input ?? document.createElement('output')
+  value.append(shown)
+  if (unit) {
+    const unitEl = document.createElement('span')
+    unitEl.className = `range-value-unit${unit === '°' ? ' degree' : ''}`
+    unitEl.textContent = unit
+    value.append(unitEl)
+  }
+  head.append(name, value)
+  wrap.append(head)
+  if (!range) return { wrap, shown, place() {} }
+  const bar = document.createElement('span')
+  bar.className = 'range-control'
+  range.type = 'range'
+  if (!range.hasAttribute('aria-label')) range.setAttribute('aria-label', label)
+  // As in the editor, Tab goes from number to number; a row without a number field keeps its slider in reach.
+  if (input) range.tabIndex = -1
+  bar.append(range)
+  wrap.append(bar)
+  /** Colours the bar up to the knob. */
+  const place = () => {
+    const min = Number(range.min), max = Number(range.max)
+    wrap.style.setProperty('--slider-pos', `${max > min ? ((Number(range.value) - min) / (max - min)) * 100 : 0}%`)
+  }
+  range.addEventListener('input', place)
+  return { wrap, shown, place }
+}
+
+/** A group of rows under a header that folds it, as in the editor's properties (ShapeInspector's PropertySection); open to begin with. */
+function rowGroup(title, ...rows) {
+  const group = document.createElement('div')
+  group.className = 'property-section vz-group'
+  const header = document.createElement('button')
+  header.type = 'button'
+  header.className = 'property-section-header'
+  header.setAttribute('aria-expanded', 'true')
+  const name = document.createElement('span')
+  name.textContent = title
+  const arrow = svgEl('svg', { class: 'vz-arrow', viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', 'stroke-width': 2.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })
+  svgEl('path', { d: 'm18 15-6-6-6 6' }, arrow)
+  header.append(name, arrow)
+  const body = document.createElement('div')
+  body.className = 'property-section-body'
+  body.append(...rows)
+  header.addEventListener('click', () => {
+    const open = group.classList.contains('collapsed')
+    group.classList.toggle('collapsed', !open)
+    arrow.classList.toggle('collapsed', !open)
+    header.setAttribute('aria-expanded', String(open))
+  })
+  group.append(header, body)
+  return group
 }
 
 /**
@@ -156,17 +226,20 @@ function drawingBoard(api) {
   hint.textContent = api.hint
   const photoRow = document.createElement('div')
   photoRow.className = 'vz-row'
-  photoRow.hidden = !api.photo
   // Trace's settings, under the photo's row while it is on.
   const traceRow = document.createElement('div')
   traceRow.className = 'vz-row'
   traceRow.hidden = true
+  // The hint stands under the board, not at the end of the rows: it also says what the photo's tools wait for, and
+  // there it would be scrolled out of sight.
   // The rows beside the board, together: in the drawing window they are its right column, which scrolls on its own
   // when the window is lower than they are (Discussion #1186). Elsewhere they stand under the board as before.
   const side = document.createElement('div')
   side.className = 'vz-side'
-  side.append(pointRow, numRow, editRow, photoRow, traceRow, hint)
-  el.append(wrap, side)
+  const pointGroup = rowGroup(tr('vaseDraw.groupPoint'), pointRow, numRow)
+  side.append(pointGroup, rowGroup(tr('vaseDraw.groupDrawing'), editRow))
+  if (api.photo) side.append(rowGroup(tr('vaseDraw.groupPhoto'), photoRow, traceRow))
+  el.append(wrap, hint, side)
 
   const button = (parent, text, title, fn) => {
     const b = document.createElement('button')
@@ -336,15 +409,13 @@ function drawingBoard(api) {
   let photoPixels = null // its pixels, { width, height, data }, to search it again with another threshold (Trace)
   // Measures of the object: filled in from the vase until one enters them oneself.
   const sizeField = (label, key, title) => {
-    const wrapS = document.createElement('label')
-    wrapS.className = 'vz-num'
-    wrapS.title = title
     const input = document.createElement('input')
     input.type = 'text'
     input.inputMode = 'decimal'
     input.autocomplete = 'off'
     input.dataset.key = key
-    wrapS.append(`${label} `, input, ' mm')
+    const { wrap: wrapS } = measureRow(label, { input, unit: 'mm' })
+    wrapS.title = title
     return { wrap: wrapS, input, edited: false }
   }
   const sizeH = sizeField(tr('vaseDraw.objectHeight'), 'height', tr('vaseDraw.objectHeightTitle'))
@@ -386,14 +457,14 @@ function drawingBoard(api) {
   opacity.value = '0.5'
   opacity.title = tr('vaseDraw.photoOpacity')
   opacity.setAttribute('aria-label', tr('vaseDraw.photoOpacity'))
-  const opacityWrap = document.createElement('label')
-  opacityWrap.className = 'vz-num'
-  const distWrap = document.createElement('label')
-  distWrap.className = 'vz-num'
+  const { wrap: opacityWrap, shown: opacityShown, place: placeOpacity } = measureRow(tr('vaseDraw.opacity'), { range: opacity })
+  const showOpacity = () => { opacityShown.textContent = `${nf(Number(opacity.value) * 100, 0)} %` }
+  showOpacity()
+  placeOpacity()
   const dist = document.createElement('input')
   dist.type = 'text'
   dist.inputMode = 'decimal'
-  distWrap.append(`${tr('vaseDraw.distance')} `, dist, ' mm')
+  const { wrap: distWrap } = measureRow(tr('vaseDraw.distance'), { input: dist, unit: 'mm' })
   distWrap.hidden = true
   let photoBtn = null, calibBtn = null, applyBtn = null, offBtn = null, outlineBtn = null, traceBtn = null
   const photoHint = (text) => { hint.textContent = text }
@@ -448,21 +519,16 @@ function drawingBoard(api) {
   let lasso = null // null | { anchors, draft, hover, spot, frame }
   let lassoBtn = null, lassoOffBtn = null
   function traceSlider(label, min, max, step, show, onChange) {
-    const wrapT = document.createElement('label')
-    wrapT.className = 'vz-num'
     const input = document.createElement('input')
     input.type = 'range'
     input.min = String(min)
     input.max = String(max)
     input.step = String(step)
-    input.style.cssText = 'width:110px;min-width:0;flex:0 0 auto'
-    const value = document.createElement('span')
-    value.style.cssText = 'min-width:44px;display:inline-block'
-    wrapT.append(`${label} `, input, ' ', value)
+    const { wrap: wrapT, shown: value, place } = measureRow(label, { range: input })
     traceRow.append(wrapT)
     const slider = {
       wrap: wrapT,
-      set(v) { input.value = String(v); value.textContent = show(v) },
+      set(v) { input.value = String(v); value.textContent = show(v); place() },
     }
     input.addEventListener('input', () => {
       if (!trace) return
@@ -623,7 +689,7 @@ function drawingBoard(api) {
       svgEl('circle', { class: `vz-lasso-knob${i ? '' : ' vz-first'}`, cx: x, cy: y, r: (i ? 4 : 5.5) / ppm }, traceG)
     })
   }
-  /** Trace's outline over the photo: the body form both sides of the axis, its points - corners square. */
+  /** Trace's outline over the photo: the body form both sides of the axis, its points on the drawn side - corners square. */
   function drawTrace(ppm) {
     traceG.replaceChildren()
     drawLasso(ppm)
@@ -639,7 +705,7 @@ function drawingBoard(api) {
     svgEl('path', { class: 'vz-trace', d: pathOf([...right, ...right.slice().reverse().map(([x, y]) => [-x, y])], true) }, traceG)
     const s = 5 / ppm
     for (const pt of pts) {
-      const x = (pt[1] * R) / maxR
+      const x = (-pt[1] * R) / maxR
       const y = pt[0] * H
       if (pt[2] === PROFILE_CORNER) svgEl('rect', { class: 'vz-trace-knob', x: x - s, y: y - s, width: 2 * s, height: 2 * s }, traceG)
       else svgEl('circle', { class: 'vz-trace-knob', cx: x, cy: y, r: s }, traceG)
@@ -756,9 +822,7 @@ function drawingBoard(api) {
       fit()
       photoHint(tr('vaseDraw.calibrated', { distance: nf(real, 1) }))
     })
-    opacity.addEventListener('input', () => { if (photo) { photo.opacity = Number(opacity.value); drawPhoto() } })
-    opacity.style.cssText = 'width:110px;min-width:0;flex:0 0 auto'
-    opacityWrap.append(`${tr('vaseDraw.opacity')} `, opacity)
+    opacity.addEventListener('input', () => { showOpacity(); if (photo) { photo.opacity = Number(opacity.value); drawPhoto() } })
     photoRow.append(opacityWrap)
     offBtn = button(photoRow, tr('vaseDraw.photoOff'), tr('vaseDraw.photoOffTitle'), () => {
       photoLoad += 1
@@ -792,30 +856,62 @@ function drawingBoard(api) {
     return true
   }
 
-  // Number fields: position (two values) and angle; input with comma or point.
-  const field = (label, unit, onSet) => {
-    const wrapF = document.createElement('label')
-    wrapF.className = 'vz-num'
+  // Position (two values) and angle: a number field (comma or point) and a slider. The slider is one drag, like a
+  // point's: rough while it moves, fine once it is let go. Its ends stay put until then, though the vase grows with it.
+  let sliding = null
+  let slideWhole = false
+  const endSlide = () => {
+    if (!sliding || disposed) return
+    sliding = null
+    const whole = slideWhole
+    api.finish()
+    if (whole && !shapeInView()) fit()
+    else render()
+  }
+  const field = (label, unit, onSet, snaps) => {
     const input = document.createElement('input')
     input.type = 'text'
     input.inputMode = 'decimal'
     input.autocomplete = 'off'
-    wrapF.append(`${label} `, input, ` ${unit}`)
+    const range = document.createElement('input')
+    range.step = '0.1'
+    const { wrap: wrapF, place } = measureRow(label, { input, unit, range })
     const commit = () => {
       const n = parseNum(input.value)
-      if (n !== null && selected !== null) onSet(n)
+      if (n !== null && selected !== null) onSet(n, false)
       render()
     }
     input.addEventListener('change', commit)
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); commit() } })
+    range.addEventListener('input', () => {
+      if (selected === null) return
+      if (!sliding) slideWhole = shapeInView()
+      sliding = range
+      const n = Number(range.value)
+      onSet(snaps && snap ? Math.round(n) : n, true)
+    })
+    // 'change' does not come when the slider is let go where it was taken: the release ends the drag as well.
+    for (const type of ['change', 'pointerup', 'pointercancel', 'lostpointercapture', 'blur']) range.addEventListener(type, endSlide)
     numRow.append(wrapF)
-    return { wrap: wrapF, input }
+    /** Shows a value (null: no point) between the slider's ends; the slider being dragged is left alone. */
+    const show = (v, ends, off) => {
+      if (document.activeElement !== input) input.value = v === null ? '' : nf(v, 1)
+      input.disabled = off
+      range.disabled = off
+      if (sliding === range) return
+      const [lo, hi] = v === null || !ends ? [0, 1] : [Math.min(ends[0], v), Math.max(ends[1], v)]
+      range.min = String(Math.ceil(lo * 10) / 10)
+      range.max = String(Math.max(Math.ceil(lo * 10), Math.floor(hi * 10)) / 10)
+      range.value = v === null ? range.min : String(v)
+      place()
+    }
+    return { wrap: wrapF, input, show }
   }
   const [la, lb, lc] = api.fieldLabels
   const [ua, ub] = api.fieldUnits ?? ['mm', 'mm']
-  const fA = field(la, ua, (n) => api.setCoord(selected, 0, n))
-  const fB = field(lb, ub, (n) => api.setCoord(selected, 1, n))
-  const fAngle = field(lc, '°', (n) => api.setAngle(selected, n))
+  const fA = field(la, ua, (n, draft) => api.setCoord(selected, 0, n, draft), true)
+  const fB = field(lb, ub, (n, draft) => api.setCoord(selected, 1, n, draft), true)
+  const fAngle = field(lc, '°', (n, draft) => api.setAngle(selected, n, draft), false)
 
   /* ---------- Drawing ---------- */
   function drawGrid() {
@@ -921,18 +1017,15 @@ function drawingBoard(api) {
       b.disabled = !sel || (kind === 'ecke' && sel.noCorner)
       b.setAttribute('aria-pressed', String(Boolean(sel) && sel.kind === kind))
     }
-    for (const f of [fA, fB, fAngle]) f.input.disabled = !sel
-    if (document.activeElement !== fA.input) fA.input.value = sel ? nf(api.coord(sel, 0), 1) : ''
-    if (document.activeElement !== fB.input) fB.input.value = sel ? nf(api.coord(sel, 1), 1) : ''
+    const ends = sel ? api.sliderEnds(selected) : []
+    fA.show(sel ? api.coord(sel, 0) : null, ends[0], !sel || Boolean(sel.lockA))
+    fB.show(sel ? api.coord(sel, 1) : null, ends[1], !sel || Boolean(sel.lockB))
     const angle = sel ? api.angle(selected) : null
     fAngle.wrap.hidden = !sel || angle === null
-    if (document.activeElement !== fAngle.input) fAngle.input.value = angle === null ? '' : nf(angle, 1)
-    fA.input.disabled = !sel || sel.lockA
-    fB.input.disabled = !sel || sel.lockB
+    fAngle.show(angle, api.angleEnds, angle === null)
     addBtn.disabled = ro || pts.length >= api.maxPoints
     delBtn.disabled = !sel || !api.canDelete(selected)
-    pointRow.hidden = Boolean(ro)
-    numRow.hidden = Boolean(ro)
+    pointGroup.hidden = Boolean(ro)
     editRow.querySelectorAll('button').forEach((b) => { if (b !== addBtn && b !== delBtn && b !== svgBtn && b !== meshBtn) b.disabled = Boolean(ro) })
   }
 
@@ -1133,6 +1226,11 @@ export function sectionEditor({ get, set, notify, tr = (key) => key, note = (tex
     },
     hint: tr('vaseDraw.sectionHint'),
     fieldLabels: ['X', 'Y', tr('vaseDraw.angle')],
+    sliderEnds() {
+      const end = sliderEnd(R(), LIMITS.diameter[1] / 2)
+      return [[-end, end], [-end, end]]
+    },
+    angleEnds: [-180, 180],
     bounds() {
       const r = R() * 1.1
       return [-r, -r, r, r]
@@ -1212,9 +1310,9 @@ export function sectionEditor({ get, set, notify, tr = (key) => key, note = (tex
       }))
     },
     coord: (pt, k) => (k === 0 ? pt.x : pt.y),
-    setCoord(i, k, v) {
+    setCoord(i, k, v, draft = false) {
       const p = this.pointsMm()[i]
-      this.movePoint(i, k === 0 ? [v, p.y] : [p.x, v], false)
+      this.movePoint(i, k === 0 ? [v, p.y] : [p.x, v], draft)
     },
     movePoint(i, mm, draft) {
       const pts = base()
@@ -1258,7 +1356,7 @@ export function sectionEditor({ get, set, notify, tr = (key) => key, note = (tex
       const [tx, ty] = pt.tx !== undefined ? [pt.tx, pt.ty] : autoTangent(pts, i)
       return (Math.atan2(ty, tx) * 180) / Math.PI
     },
-    setAngle(i, deg) {
+    setAngle(i, deg, draft = false) {
       const pts = base()
       const pt = pts[i]
       if (!pt || pt.corner) return
@@ -1271,7 +1369,7 @@ export function sectionEditor({ get, set, notify, tr = (key) => key, note = (tex
       if (axis === 'x') nx = 0
       const { ix, iy, ...rest } = pt
       pts[i] = { ...rest, tx: nx, ty: ny }
-      commit(pts, false)
+      commit(pts, draft)
     },
     setKind(i, kind) {
       const pts = base()
@@ -1336,7 +1434,11 @@ export function sectionEditor({ get, set, notify, tr = (key) => key, note = (tex
 /* Side view: body form                                                */
 /* ------------------------------------------------------------------ */
 
-/** Drawing the body form: right side in mm (radius, height), mirrored on the left; axis of rotation at x = 0. */
+/**
+ * Drawing the body form, in mm; axis of rotation at x = 0. One draws on the left of the axis, as in the sketch's
+ * revolve (Discussion #3091), and the right is its mirror image. Only the board has it on the left: the points
+ * are kept as radius and height as before, so a vase drawn earlier stays as it is.
+ */
 export function profileEditor({ get, set, notify, tr = (key) => key, note = (text) => text, locale, readMesh, edgeLasso }) {
   if (locale) numberLocale = locale
   const drawn = () => get().profile === 'gezeichnet'
@@ -1351,7 +1453,7 @@ export function profileEditor({ get, set, notify, tr = (key) => key, note = (tex
     const maxR = Math.max(...pts.map((pt) => pt[1]))
     return { H: get().height, R: get().diameter / 2, maxR }
   }
-  /** Normalised -> mm: x = radius, y = height. Slope in mm: radius per height. */
+  /** Normalised -> mm: x = radius (on the board it lies at -x), y = height. Slope in mm: radius per height. */
   const toMm = (pt) => {
     const { H, R, maxR } = scale()
     return { x: (pt[1] * R) / maxR, y: pt[0] * H, kind: pt[2] === PROFILE_CORNER ? 'ecke' : pt[2] === PROFILE_HANDLE ? 'anfasser' : 'rund', slope: pt[2] === PROFILE_HANDLE ? (pt[3] * R) / maxR / H : null }
@@ -1385,6 +1487,14 @@ export function profileEditor({ get, set, notify, tr = (key) => key, note = (tex
     set({ profile: 'gezeichnet', profilePoints, height: H, diameter: 2 * maxR }, { draft })
   }
   const current = () => normPts().map(toMm)
+  /** The curve up the height as [radius, height] in mm, 240 steps. */
+  const radiusCurve = () => {
+    const { H, R, maxR } = scale()
+    const f = profileFunction(normPts())
+    const out = []
+    for (let k = 0; k <= 240; k++) out.push([(Math.max(0.02, f(k / 240)) * R) / maxR, (k / 240) * H])
+    return out
+  }
   /** Takes an imported body form (SVG or mesh): the points, plus height and diameter if they fit. */
   function takeProfile(r, source) {
     if (!r.ok) return tr('vaseDraw.profileNotTaken', { notes: r.notes.map(note).join(' ') })
@@ -1427,43 +1537,44 @@ export function profileEditor({ get, set, notify, tr = (key) => key, note = (tex
     } : undefined,
     hint: tr('vaseDraw.profileHint'),
     fieldLabels: [tr('vaseDraw.radius'), tr('vaseDraw.height'), tr('vaseDraw.angle')],
+    /** The radius with room to grow; the height between the neighbours, the top point's with room to grow. */
+    sliderEnds(i) {
+      const pts = current()
+      const { H, R } = scale()
+      const top = i === pts.length - 1 ? sliderEnd(H, LIMITS.height[1]) : pts[i + 1].y - 0.5
+      return [[0.5, sliderEnd(R, LIMITS.diameter[1] / 2)], i === 0 ? [0, 1] : [i === pts.length - 1 ? Math.max(LIMITS.height[0], pts[i - 1].y + 0.5) : pts[i - 1].y + 0.5, top]]
+    },
+    angleEnds: [-88, 88],
     bounds() {
       const { H, R } = scale()
       return [-R * 1.05, -H * 0.04, R * 1.05, H * 1.04]
     },
     drawShape(g, ctx) {
       const { H } = scale()
-      const right = this.editCurve()
-      const outline = [...right, ...right.slice().reverse().map(([x, y]) => [-x, y])]
+      const drawnSide = this.editCurve()
+      const outline = [...drawnSide, ...drawnSide.slice().reverse().map(([x, y]) => [-x, y])]
       svgEl('path', { class: 'vz-shape', d: pathOf(outline, true) }, g)
-      svgEl('path', { class: 'vz-edit', d: pathOf(right, false) }, g)
+      svgEl('path', { class: 'vz-edit', d: pathOf(drawnSide, false) }, g)
       // Axis of rotation and print bed.
       svgEl('line', { class: 'vz-axis', x1: 0, y1: -H * 0.03, x2: 0, y2: H * 1.03 }, g)
       svgEl('line', { class: 'vz-axis', x1: -scale().R * 1.3, y1: 0, x2: scale().R * 1.3, y2: 0 }, g)
       const t = svgEl('text', { class: 'vz-axis-label', x: 4 / ctx.ppm, y: -(H * 1.03 - 4 / ctx.ppm), 'font-size': 10 / ctx.ppm }, ctx.labelG)
       t.textContent = tr('vaseDraw.axis')
     },
-    editCurve() {
-      const pts = normPts()
-      const { H, R, maxR } = scale()
-      const f = profileFunction(pts)
-      const out = []
-      for (let k = 0; k <= 240; k++) out.push([(Math.max(0.02, f(k / 240)) * R) / maxR, (k / 240) * H])
-      return out
-    },
+    editCurve: () => radiusCurve().map(([x, y]) => [-x, y]),
     pointsMm() {
       // The lowest point stays on the print bed (height fixed).
-      return current().map((p, i) => ({ ...p, lockB: i === 0 }))
+      return current().map((p, i) => ({ ...p, x: -p.x, lockB: i === 0 }))
     },
-    coord: (pt, k) => (k === 0 ? pt.x : pt.y),
-    setCoord(i, k, v) {
+    coord: (pt, k) => (k === 0 ? -pt.x : pt.y),
+    setCoord(i, k, v, draft = false) {
       const p = this.pointsMm()[i]
-      this.movePoint(i, k === 0 ? [v, p.y] : [p.x, v], false)
+      this.movePoint(i, k === 0 ? [-v, p.y] : [p.x, v], draft)
     },
-    movePoint(i, [x, y], draft) {
+    movePoint(i, [boardX, y], draft) {
       const pts = current()
       const n = pts.length
-      x = Math.max(0.5, x)
+      const x = Math.max(0.5, -boardX)
       if (i === 0) y = 0
       else if (i === n - 1) y = Math.max(pts[n - 2].y + 0.5, y)
       else y = clamp(y, pts[i - 1].y + 0.5, pts[i + 1].y - 0.5)
@@ -1474,15 +1585,15 @@ export function profileEditor({ get, set, notify, tr = (key) => key, note = (tex
       const pts = current()
       if (!pts[i] || pts[i].kind === 'ecke') return null
       const s = slopeAt(i)
-      // Direction (radius, height) = (s, 1), 40 px long on screen.
+      // Direction (radius, height) = (s, 1), the radius to the left, 40 px long on screen.
       const len = Math.hypot(s, 1)
       const L = 40 / ppm
-      return [(s / len) * L, (1 / len) * L]
+      return [(-s / len) * L, (1 / len) * L]
     },
     moveTangent(i, [x, y], sign, ppm, draft) {
       const pts = current()
       const p = pts[i]
-      let dx = (x - p.x) * sign, dy = (y - p.y) * sign
+      let dx = (-x - p.x) * sign, dy = (y - p.y) * sign
       // Never overhanging: the line always points up (at most nearly horizontal).
       if (dy < 0) { dx = -dx; dy = -dy }
       dy = Math.max(dy, Math.abs(dx) / 40)
@@ -1494,11 +1605,11 @@ export function profileEditor({ get, set, notify, tr = (key) => key, note = (tex
       if (!pts[i] || pts[i].kind === 'ecke') return null
       return (Math.atan(slopeAt(i)) * 180) / Math.PI
     },
-    setAngle(i, deg) {
+    setAngle(i, deg, draft = false) {
       const pts = current()
       if (!pts[i] || pts[i].kind === 'ecke') return
       pts[i] = { ...pts[i], kind: 'anfasser', slope: Math.tan((clamp(deg, -88, 88) * Math.PI) / 180) }
-      commit(pts, false)
+      commit(pts, draft)
     },
     setKind(i, kind) {
       const pts = current()
@@ -1512,8 +1623,7 @@ export function profileEditor({ get, set, notify, tr = (key) => key, note = (tex
       if (b >= pts.length) { a -= 1; b -= 1 }
       if (a < 0 || pts[b].y - pts[a].y < 2 || pts.length >= MAX_PROFILE_POINTS) return null
       const y = (pts[a].y + pts[b].y) / 2
-      const curve = this.editCurve()
-      const x = curve[Math.round((y / scale().H) * 240)][0]
+      const x = radiusCurve()[Math.round((y / scale().H) * 240)][0]
       pts.splice(b, 0, { x, y, kind: 'rund', slope: null })
       commit(pts, false)
       return b
@@ -1523,7 +1633,7 @@ export function profileEditor({ get, set, notify, tr = (key) => key, note = (tex
       if (pts.length >= MAX_PROFILE_POINTS) return null
       const b = pts.findIndex((p) => p.y > y)
       if (b <= 0 || y - pts[b - 1].y < 1 || pts[b].y - y < 1) return null
-      const x = this.editCurve()[Math.round((y / scale().H) * 240)][0]
+      const x = radiusCurve()[Math.round((y / scale().H) * 240)][0]
       pts.splice(b, 0, { x, y, kind: 'rund', slope: null })
       commit(pts, false)
       return b
@@ -1581,6 +1691,12 @@ export function twistEditor({ get, set, notify, tr = (key) => key, note = (text)
     hint: tr('vaseDraw.twistHint'),
     fieldLabels: [tr('vaseDraw.angle'), tr('vaseDraw.height'), tr('vaseDraw.tilt')],
     fieldUnits: ['°', 'mm'],
+    sliderEnds(i) {
+      const pts = current()
+      const far = Math.max(...pts.map((p) => Math.abs(p.x / xs())))
+      const end = Math.min(MAX_TWIST_ANGLE, [180, 360, 720].find((e) => e >= far * 1.25) ?? MAX_TWIST_ANGLE)
+      return [[-end, end], i === 0 || i === pts.length - 1 ? [0, H()] : [pts[i - 1].y + 0.5, pts[i + 1].y - 0.5]]
+    },
     maxPoints: MAX_POINTS_TWIST,
     notify,
     xScale: xs,
@@ -1622,9 +1738,9 @@ export function twistEditor({ get, set, notify, tr = (key) => key, note = (text)
       return pts.map((p, i) => ({ ...p, lockB: i === 0 || i === pts.length - 1 }))
     },
     coord: (pt, k) => (k === 0 ? pt.x / xs() : pt.y),
-    setCoord(i, k, v) {
+    setCoord(i, k, v, draft = false) {
       const p = this.pointsMm()[i]
-      this.movePoint(i, k === 0 ? [v * xs(), p.y] : [p.x, v], false)
+      this.movePoint(i, k === 0 ? [v * xs(), p.y] : [p.x, v], draft)
     },
     movePoint(i, [x, y], draft) {
       const pts = current()
