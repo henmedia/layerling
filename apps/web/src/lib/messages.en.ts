@@ -2578,7 +2578,6 @@ export const MESSAGES_EN = {
   "paint.done": "Done",
   "status.paintStart": "Paint: choose a colour, then click the body or draw round an area.",
   "status.paintClosed": "Paint tool closed",
-  "status.paintSelectOne": "Select exactly one body to paint.",
   "status.paintNeedsSolid": "Only a single solid body can be painted, not a hole, a group or a sketch. Ungroup a group to paint its parts.",
   "status.paintOtherTool": "Finish the other tool first.",
   "status.paintMissed": "That was not the body you are painting.",

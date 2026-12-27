@@ -2577,7 +2577,6 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "paint.done": "Fertig",
   "status.paintStart": "Bemalen: Farbe wählen, dann auf den Körper klicken oder einen Bereich umfahren.",
   "status.paintClosed": "Bemalen geschlossen",
-  "status.paintSelectOne": "Wähle genau einen Körper zum Bemalen aus.",
   "status.paintNeedsSolid": "Bemalen lässt sich nur ein einzelner fester Körper, keine Aussparung, keine Gruppe und keine Skizze. Löse eine Gruppe auf, um ihre Teile zu bemalen.",
   "status.paintOtherTool": "Schließe zuerst das andere Werkzeug.",
   "status.paintMissed": "Das war nicht der Körper, den du bemalst.",

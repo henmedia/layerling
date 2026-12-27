@@ -2567,7 +2567,6 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "paint.done": "Terminé",
   "status.paintStart": "Peindre : choisissez une couleur, puis cliquez sur le corps ou entourez une zone.",
   "status.paintClosed": "Outil Peindre fermé",
-  "status.paintSelectOne": "Sélectionnez exactement un corps à peindre.",
   "status.paintNeedsSolid": "Seul un corps plein isolé peut être peint, pas un trou, un groupe ni une esquisse. Dissociez un groupe pour peindre ses parties.",
   "status.paintOtherTool": "Terminez d'abord l'autre outil.",
   "status.paintMissed": "Ce n'était pas le corps que vous peignez.",

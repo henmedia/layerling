@@ -2565,7 +2565,6 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "paint.done": "เสร็จ",
   "status.paintStart": "ระบายสี: เลือกสี แล้วคลิกชิ้นงานหรือวาดรอบพื้นที่",
   "status.paintClosed": "ปิดเครื่องมือระบายสีแล้ว",
-  "status.paintSelectOne": "เลือกชิ้นงาน 1 ชิ้นพอดีเพื่อระบายสี",
   "status.paintNeedsSolid": "ระบายสีได้เฉพาะชิ้นงานตันชิ้นเดียว ไม่ใช่รู กลุ่ม หรือสเก็ตช์ แยกกลุ่มก่อนเพื่อระบายสีชิ้นส่วนของกลุ่ม",
   "status.paintOtherTool": "ทำเครื่องมืออื่นให้เสร็จก่อน",
   "status.paintMissed": "นั่นไม่ใช่ชิ้นงานที่คุณกำลังระบายสี",

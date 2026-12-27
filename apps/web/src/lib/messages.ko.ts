@@ -2565,7 +2565,6 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "paint.done": "완료",
   "status.paintStart": "페인트: 색상을 선택한 다음 바디를 클릭하거나 영역을 둘러 그리세요.",
   "status.paintClosed": "페인트 도구를 닫았습니다",
-  "status.paintSelectOne": "칠할 바디를 정확히 1개만 선택하세요.",
   "status.paintNeedsSolid": "구멍, 그룹 또는 스케치가 아니라 단일 솔리드 바디만 칠할 수 있습니다. 그룹의 부품을 칠하려면 먼저 그룹을 해제하세요.",
   "status.paintOtherTool": "먼저 다른 도구를 완료하세요.",
   "status.paintMissed": "현재 칠하고 있는 바디가 아닙니다.",

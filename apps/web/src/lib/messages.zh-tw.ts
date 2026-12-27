@@ -2533,7 +2533,6 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "paint.done": "完成",
   "status.paintStart": "上色：選擇顏色，然後點擊實體或圈出區域。",
   "status.paintClosed": "已關閉上色工具",
-  "status.paintSelectOne": "請只選取一個實體來上色。",
   "status.paintNeedsSolid": "只能為單一實心實體上色，孔、群組和草圖都不行。要為群組的部件上色，請先取消群組。",
   "status.paintOtherTool": "請先完成其他工具的操作。",
   "status.paintMissed": "那不是正在上色的實體。",

@@ -2658,7 +2658,6 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "paint.done": "Listo",
   "status.paintStart": "Pintar: elige un color y luego haz clic en el cuerpo o rodea una zona.",
   "status.paintClosed": "Herramienta Pintar cerrada",
-  "status.paintSelectOne": "Selecciona exactamente un cuerpo para pintar.",
   "status.paintNeedsSolid": "Solo se puede pintar un cuerpo sólido suelto, no un orificio, un grupo ni un boceto. Desagrupa un grupo para pintar sus partes.",
   "status.paintOtherTool": "Termina primero con la otra herramienta.",
   "status.paintMissed": "Ese no era el cuerpo que estás pintando.",

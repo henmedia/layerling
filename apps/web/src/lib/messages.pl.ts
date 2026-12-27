@@ -2632,7 +2632,6 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "paint.done": "Gotowe",
   "status.paintStart": "Malowanie: wybierz kolor, a potem kliknij bryłę lub obrysuj obszar.",
   "status.paintClosed": "Zamknięto malowanie",
-  "status.paintSelectOne": "Zaznacz dokładnie jedną bryłę do malowania.",
   "status.paintNeedsSolid": "Można pomalować tylko pojedynczą pełną bryłę, nie otwór, grupę ani szkic. Rozgrupuj grupę, aby pomalować jej części.",
   "status.paintOtherTool": "Najpierw zakończ pracę innym narzędziem.",
   "status.paintMissed": "To nie była bryła, którą malujesz.",

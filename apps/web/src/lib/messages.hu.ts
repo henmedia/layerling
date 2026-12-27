@@ -2571,7 +2571,6 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "paint.done": "Kész",
   "status.paintStart": "Festés: válassz színt, aztán kattints a testre, vagy rajzolj körbe egy területet.",
   "status.paintClosed": "A festés eszköz bezárult",
-  "status.paintSelectOne": "Pontosan egy testet jelölj ki a festéshez.",
   "status.paintNeedsSolid": "Csak egyetlen tömör test festhető, nem lyuk, csoport vagy vázlat. Bontsd fel a csoportot, hogy a részeit festhesd.",
   "status.paintOtherTool": "Előbb fejezd be a másik eszközt.",
   "status.paintMissed": "Ez nem az a test, amelyet festesz.",

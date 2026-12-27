@@ -2577,7 +2577,6 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "paint.done": "Klaar",
   "status.paintStart": "Beschilderen: kies een kleur en klik dan op het lichaam of omcirkel een gebied.",
   "status.paintClosed": "Beschilderen gesloten",
-  "status.paintSelectOne": "Selecteer precies één lichaam om te beschilderen.",
   "status.paintNeedsSolid": "Alleen één massief lichaam kan worden beschilderd, geen gat, geen groep en geen schets. Hef een groep op om de delen te beschilderen.",
   "status.paintOtherTool": "Rond eerst het andere gereedschap af.",
   "status.paintMissed": "Dat was niet het lichaam dat je beschildert.",

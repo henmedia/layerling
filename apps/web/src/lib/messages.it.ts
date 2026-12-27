@@ -2647,7 +2647,6 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "paint.done": "Fatto",
   "status.paintStart": "Dipingi: scegli un colore, poi fai clic sul solido o contorna un'area.",
   "status.paintClosed": "Strumento Dipingi chiuso",
-  "status.paintSelectOne": "Seleziona esattamente un solido da dipingere.",
   "status.paintNeedsSolid": "Si può dipingere solo un singolo solido pieno, non un foro, un gruppo o uno schizzo. Separa un gruppo per dipingerne le parti.",
   "status.paintOtherTool": "Prima termina l'altro strumento.",
   "status.paintMissed": "Quello non era il solido che stai dipingendo.",

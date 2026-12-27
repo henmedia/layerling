@@ -2571,7 +2571,6 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "paint.done": "Concluído",
   "status.paintStart": "Pintar: escolha uma cor, depois clique no sólido ou contorne uma área.",
   "status.paintClosed": "Ferramenta Pintar fechada",
-  "status.paintSelectOne": "Selecione exatamente um sólido para pintar.",
   "status.paintNeedsSolid": "Só um sólido único pode ser pintado, não um buraco, um grupo ou um esboço. Desagrupe um grupo para pintar as peças dele.",
   "status.paintOtherTool": "Termine primeiro a outra ferramenta.",
   "status.paintMissed": "Esse não era o sólido que você está pintando.",

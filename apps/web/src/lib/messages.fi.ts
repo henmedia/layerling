@@ -2565,7 +2565,6 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "paint.done": "Valmis",
   "status.paintStart": "Maalaus: valitse väri ja klikkaa kappaletta tai piirrä alueen ympäri.",
   "status.paintClosed": "Maalaustyökalu suljettu",
-  "status.paintSelectOne": "Valitse tasan yksi kappale maalattavaksi.",
   "status.paintNeedsSolid": "Vain yksittäisen kiinteän kappaleen voi maalata – ei reikää, ryhmää eikä luonnosta. Pura ryhmä, jos haluat maalata sen osia.",
   "status.paintOtherTool": "Viimeistele ensin toinen työkalu.",
   "status.paintMissed": "Klikattu kohta ei ollut maalattava kappale.",

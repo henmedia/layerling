@@ -2565,7 +2565,6 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "paint.done": "Bitti",
   "status.paintStart": "Boya: bir renk seçin, ardından gövdeye tıklayın veya bir alanın etrafını çizin.",
   "status.paintClosed": "Boyama aracı kapatıldı",
-  "status.paintSelectOne": "Boyamak için tam olarak bir gövde seçin.",
   "status.paintNeedsSolid": "Yalnızca tek bir katı gövde boyanabilir; delik, grup veya eskiz boyanamaz. Parçalarını boyamak için grubu çözün.",
   "status.paintOtherTool": "Önce diğer aracı tamamlayın.",
   "status.paintMissed": "Bu, boyadığınız gövde değildi.",

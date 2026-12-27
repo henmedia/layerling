@@ -8388,7 +8388,6 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "paint.done": "Končano",
   "status.paintStart": "Barvanje: izberi barvo, nato klikni telo ali obkroži območje.",
   "status.paintClosed": "Barvanje zaprto",
-  "status.paintSelectOne": "Izberi natanko eno telo za barvanje.",
   "status.paintNeedsSolid": "Pobarvati se da le eno samostojno polno telo, ne luknje, skupine ali skice. Razdruži skupino, da pobarvaš njene dele.",
   "status.paintOtherTool": "Najprej dokončaj drugo orodje.",
   "status.paintMissed": "To ni bilo telo, ki ga barvaš.",

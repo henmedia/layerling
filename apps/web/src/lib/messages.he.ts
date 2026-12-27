@@ -2622,7 +2622,6 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "paint.done": "סיום",
   "status.paintStart": "צביעה: יש לבחור צבע, ואז ללחוץ על הגוף או לצייר סביב אזור.",
   "status.paintClosed": "כלי הצביעה נסגר",
-  "status.paintSelectOne": "יש לבחור בדיוק גוף אחד לצביעה.",
   "status.paintNeedsSolid": "אפשר לצבוע רק גוף מלא יחיד, לא חור, קבוצה או סקיצה. יש לפרק קבוצה כדי לצבוע את חלקיה.",
   "status.paintOtherTool": "יש לסיים קודם את הכלי האחר.",
   "status.paintMissed": "זה לא היה הגוף שנצבע.",

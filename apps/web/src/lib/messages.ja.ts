@@ -2573,7 +2573,6 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "paint.done": "完了",
   "status.paintStart": "ペイント：色を選んで、ボディをクリックするか範囲を囲んでください。",
   "status.paintClosed": "ペイントツールを閉じました",
-  "status.paintSelectOne": "ぬるボディを1つだけ選んでください。",
   "status.paintNeedsSolid": "ぬれるのは1つのソリッドのボディだけです。穴、グループ、スケッチはぬれません。グループのパーツをぬるには、グループを解除してください。",
   "status.paintOtherTool": "先にほかのツールを終えてください。",
   "status.paintMissed": "そこはぬっているボディではありません。",

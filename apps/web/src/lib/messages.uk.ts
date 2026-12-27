@@ -2686,7 +2686,6 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "paint.done": "Готово",
   "status.paintStart": "Розфарбування: виберіть колір, а потім клацніть тіло або обведіть ділянку.",
   "status.paintClosed": "Інструмент розфарбування закрито",
-  "status.paintSelectOne": "Виберіть рівно одне тіло, щоб розфарбувати його.",
   "status.paintNeedsSolid": "Розфарбувати можна лише одне суцільне тіло, а не отвір, групу чи ескіз. Розгрупуйте групу, щоб розфарбувати її частини.",
   "status.paintOtherTool": "Спершу завершіть роботу з іншим інструментом.",
   "status.paintMissed": "Це не те тіло, яке ви розфарбовуєте.",

@@ -2854,7 +2854,6 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "paint.done": "Hotovo",
   "status.paintStart": "Malování: vyberte barvu, pak klikněte na těleso nebo obtáhněte oblast.",
   "status.paintClosed": "Malování zavřeno",
-  "status.paintSelectOne": "Vyberte právě jedno těleso k malování.",
   "status.paintNeedsSolid": "Malovat lze jen jedno samostatné plné těleso, ne otvor, skupinu ani náčrt. Skupinu rozdělte, chcete-li malovat její části.",
   "status.paintOtherTool": "Nejprve dokončete jiný nástroj.",
   "status.paintMissed": "To nebylo těleso, které malujete.",

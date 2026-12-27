@@ -2697,7 +2697,6 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "paint.done": "Готово",
   "status.paintStart": "Раскраска: выберите цвет, затем щёлкните по телу или обведите область.",
   "status.paintClosed": "Раскраска закрыта",
-  "status.paintSelectOne": "Выберите ровно одно тело для раскраски.",
   "status.paintNeedsSolid": "Раскрасить можно только отдельное сплошное тело, а не отверстие, группу или эскиз. Разгруппируйте группу, чтобы раскрасить её части.",
   "status.paintOtherTool": "Сначала завершите работу другим инструментом.",
   "status.paintMissed": "Это не то тело, которое вы раскрашиваете.",

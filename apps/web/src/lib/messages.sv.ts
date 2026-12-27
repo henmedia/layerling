@@ -2650,7 +2650,6 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "paint.done": "Klar",
   "status.paintStart": "Måla: välj en färg och klicka sedan på kroppen eller rita runt ett område.",
   "status.paintClosed": "Målningsverktyget stängt",
-  "status.paintSelectOne": "Markera exakt en kropp att måla.",
   "status.paintNeedsSolid": "Bara en enskild solid kropp kan målas, inte ett hål, en grupp eller en skiss. Dela upp en grupp för att måla dess delar.",
   "status.paintOtherTool": "Slutför det andra verktyget först.",
   "status.paintMissed": "Det var inte kroppen du målar.",

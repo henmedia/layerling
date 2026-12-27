@@ -147,7 +147,8 @@ export function moldHandleDirection(state: ThreeState, clientX: number, clientY:
   const middle = new THREE.Vector3(...handle.centre);
   const sphere = new THREE.Sphere(middle, Math.max(handle.reach, 5) * HANDLE_REACH);
   // A slip mold's knob runs round the level ring (y = middle.y); intersecting the sphere would hit its near side first and jump off the cursor on the far half.
-  const point = (handle.oneWay ? ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -middle.y), new THREE.Vector3()) : null)
+  // Looked at from the side the level plane is met anywhere between the camera and far behind, so there the sphere stays.
+  const point = (handle.oneWay && Math.abs(ray.direction.y) > 0.15 ? ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -middle.y), new THREE.Vector3()) : null)
     ?? ray.intersectSphere(sphere, new THREE.Vector3())
     ?? ray.closestPointToPoint(middle, new THREE.Vector3());
   const direction = point.sub(middle);

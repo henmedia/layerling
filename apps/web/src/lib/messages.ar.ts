@@ -2794,7 +2794,6 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "paint.done": "تم",
   "status.paintStart": "التلوين: اختر لونًا، ثم انقر على الجسم أو ارسم حول منطقة.",
   "status.paintClosed": "أُغلقت أداة التلوين",
-  "status.paintSelectOne": "حدد جسمًا واحدًا بالضبط لتلوينه.",
   "status.paintNeedsSolid": "لا يمكن تلوين إلا جسم صلب منفرد، لا ثقب ولا مجموعة ولا رسم. فك تجميع المجموعة لتلوين أجزائها.",
   "status.paintOtherTool": "أنهِ الأداة الأخرى أولًا.",
   "status.paintMissed": "لم يكن ذلك الجسم الذي تلوّنه.",

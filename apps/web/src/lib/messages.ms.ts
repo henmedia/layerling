@@ -2565,7 +2565,6 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "paint.done": "Selesai",
   "status.paintStart": "Cat: pilih warna, kemudian klik badan atau lukis mengelilingi kawasan.",
   "status.paintClosed": "Alat cat ditutup",
-  "status.paintSelectOne": "Pilih tepat satu badan untuk dicat.",
   "status.paintNeedsSolid": "Hanya satu badan pepejal boleh dicat, bukan lubang, kumpulan atau lakaran. Pisahkan kumpulan untuk mengecat bahagiannya.",
   "status.paintOtherTool": "Selesaikan alat lain dahulu.",
   "status.paintMissed": "Itu bukan badan yang sedang anda cat.",

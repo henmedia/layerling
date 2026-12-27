@@ -8468,7 +8468,6 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "paint.done": "Færdig",
   "status.paintStart": "Mal: vælg en farve, og klik så på legemet, eller tegn rundt om et område.",
   "status.paintClosed": "Maleværktøjet lukket",
-  "status.paintSelectOne": "Vælg præcis ét legeme at male.",
   "status.paintNeedsSolid": "Kun et enkelt massivt legeme kan males, ikke et hul, en gruppe eller en skitse. Opdel en gruppe for at male dens dele.",
   "status.paintOtherTool": "Afslut det andet værktøj først.",
   "status.paintMissed": "Det var ikke det legeme, du maler.",

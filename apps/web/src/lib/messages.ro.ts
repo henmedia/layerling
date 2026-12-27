@@ -2616,7 +2616,6 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "paint.done": "Gata",
   "status.paintStart": "Colorare: alege o culoare, apoi fă clic pe corp sau desenează în jurul unei zone.",
   "status.paintClosed": "Instrumentul de colorare a fost închis",
-  "status.paintSelectOne": "Selectează exact un corp de colorat.",
   "status.paintNeedsSolid": "Se poate colora doar un singur corp solid, nu o gaură, un grup sau o schiță. Degrupează un grup pentru a-i colora părțile.",
   "status.paintOtherTool": "Termină mai întâi celălalt instrument.",
   "status.paintMissed": "Acesta nu era corpul pe care îl colorezi.",
