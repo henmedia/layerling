@@ -1,5 +1,5 @@
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
-import { copyFileSync, promises as fs } from "node:fs";
+import { copyFileSync, promises as fs, readFileSync } from "node:fs";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -58,7 +58,7 @@ function killTree(proc: ChildProcess | null) {
   }
 }
 
-describe("audit gp38-06: store folder walks and user roots require real directories", () => {
+describe("audit gp38-06: store folder walks, user roots, and parallel folder creation", () => {
   const ENV_KEYS = ["LAYERLING_SHARED_PROJECTS_DIR", "LAYERLING_USER_HEADER"] as const;
   const previousEnv: Partial<Record<(typeof ENV_KEYS)[number], string | undefined>> = {};
   let base = "";
@@ -123,7 +123,10 @@ describe("audit gp38-06: store folder walks and user roots require real director
     await fs.rm(base, { recursive: true, force: true }).catch(() => undefined);
   });
 
-  it("omits linked folders from listings, searches, and full backups while keeping real folders", async () => {
+  // Note: for store.php this regression only failed on Windows before the fix, where PHP's
+  // is_dir() && !is_link() treated directory junctions as ordinary folders (POSIX symlinks were
+  // already skipped by is_link()).
+  it("omits linked folders from listings, searches, and full backups while keeping real folders (PHP fix is Windows-specific)", async () => {
     const nodeLink = path.join(nodeStore, ".users", "alice", "Linked");
     const phpLink = path.join(phpStore, ".users", "alice", "Linked");
     const createdNode = await makeDirLink(nodeLink, externalDir);
@@ -167,25 +170,75 @@ describe("audit gp38-06: store folder walks and user roots require real director
     }
   });
 
-  it("refuses a linked user folder under .users in both Node and store.php", async () => {
+  it("keeps linked user folders under .users working in store.php while Node stays unchanged", async () => {
     const nodeUserLink = path.join(nodeStore, ".users", "linkeduser");
     const phpUserLink = path.join(phpStore, ".users", "linkeduser");
     const createdNode = await makeDirLink(nodeUserLink, externalDir);
     const createdPhp = hasPhp ? await makeDirLink(phpUserLink, externalDir) : false;
     try {
       if (createdNode) {
+        // Node behavior unchanged from 1.215.0 (ensureSharedRoot rejects non-directory links under .users).
         const nodeRes = await GET(new Request("http://127.0.0.1/api/shared-projects", { headers: { "x-user": "linkeduser" } }));
         expect(nodeRes.status).toBe(500);
       }
       if (hasPhp && createdPhp) {
+        // An operator-placed link at .users/<user> worked in store.php 1.215.0 and must continue to work.
         const phpRes = await fetch(`http://127.0.0.1:${phpPort}/store.php`, { headers: { "X-User": "linkeduser" } });
-        expect(phpRes.status).toBe(500);
-        const body = await phpRes.json() as { projects?: unknown[] };
-        expect(body.projects ?? []).toEqual([]);
+        expect(phpRes.status).toBe(200);
+        const body = await phpRes.json() as { projects?: Array<{ name: string }> };
+        expect((body.projects ?? []).map((p) => p.name)).toEqual(["Outside"]);
       }
     } finally {
       await removeDirLink(nodeUserLink);
       await removeDirLink(phpUserLink);
+    }
+  });
+
+  it("creates new user roots without race failures across parallel PHP processes", async () => {
+    if (!hasPhp) return;
+    const raceBase = path.join(base, "php-race");
+    await fs.mkdir(raceBase, { recursive: true });
+    const src = readFileSync(path.join(process.cwd(), "apps/web/public/store.php"), "utf8");
+    const cut = src.indexOf("// --------------------------------------------------------------------- entry");
+    const runner = path.join(base, "race-runner.php");
+    await fs.writeFile(
+      runner,
+      `${src.slice(0, cut)}
+$base = $argv[1];
+$startAt = (float) $argv[2];
+$count = (int) $argv[3];
+putenv('LAYERLING_SHARED_PROJECTS_DIR=' . $base);
+putenv('LAYERLING_USER_HEADER=X-User');
+while (microtime(true) < $startAt) { usleep(500); }
+$rootFails = 0;
+for ($i = 0; $i < $count; $i++) {
+    $_SERVER['HTTP_X_USER'] = 'parallel-user-' . $i;
+    if (store_root() === null) {
+        $rootFails++;
+    }
+}
+echo json_encode(['rootFails' => $rootFails]);
+`,
+    );
+
+    const phpBin = execFileSync("php", ["-r", "echo PHP_BINARY;"], { encoding: "utf8" });
+    const startAt = (Date.now() / 1000) + 0.3;
+    const workerCount = 4;
+    const userCount = 120;
+    const results = await Promise.all(
+      Array.from({ length: workerCount }, () => new Promise<{ code: number | null; out: string }>((resolve) => {
+        const proc = spawn(phpBin, ["-n", runner, raceBase, String(startAt), String(userCount)], {
+          stdio: ["ignore", "pipe", "pipe"],
+        });
+        let out = "";
+        proc.stdout.on("data", (chunk: Buffer) => { out += chunk.toString("utf8"); });
+        proc.on("close", (code) => resolve({ code, out: out.trim() }));
+      })),
+    );
+
+    for (const res of results) {
+      expect(res.code).toBe(0);
+      expect(JSON.parse(res.out)).toEqual({ rootFails: 0 });
     }
   });
 });

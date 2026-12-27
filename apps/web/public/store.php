@@ -504,16 +504,16 @@ function store_root(): ?string
         $usersBase = $base . DIRECTORY_SEPARATOR . '.users';
         $userRoot = $usersBase . DIRECTORY_SEPARATOR . $user['folder'];
         $created = false;
-        if (!is_own_folder($userRoot)) {
-            if (path_exists($userRoot)) {
-                return null;
-            }
+        if (!is_dir($userRoot)) {
             if (!is_dir($usersBase)) {
                 @mkdir($usersBase, 0775, true);
             }
             $created = @mkdir($userRoot, 0775, false);
-            if (!$created && !is_own_folder($userRoot)) {
-                return null;
+            if (!$created) {
+                clearstatcache(true, $userRoot);
+                if (!is_dir($userRoot)) {
+                    return null;
+                }
             }
         }
         if ($created && $user['legacyFolder'] !== null && $user['legacyFolder'] !== $user['folder']) {
@@ -526,12 +526,9 @@ function store_root(): ?string
                 );
             }
         }
-        $usersReal = realpath($usersBase);
+        clearstatcache(true, $userRoot);
         $resolved = realpath($userRoot);
-        if ($usersReal === false || $resolved === false || strpos($resolved, $usersReal . DIRECTORY_SEPARATOR) !== 0) {
-            return null;
-        }
-        return $resolved;
+        return $resolved === false ? null : $resolved;
     }
 
     // 2. Unauthenticated: Preserve default behavior (shared /store/ directory)
@@ -718,10 +715,30 @@ function regular_file_stat(string $path): ?array
 {
     clearstatcache(true, $path);
     $stat = @lstat($path);
-    if ($stat === false || ($stat['mode'] & 0170000) !== 0100000) {
+    if ($stat !== false) {
+        $type = $stat['mode'] & 0170000;
+        if ($type === 0100000) {
+            return ['size' => (int) $stat['size'], 'mtime' => (int) $stat['mtime']];
+        }
+        // On Windows, non-link reparse points (OneDrive placeholders, deduplicated files) report file type 0 in lstat().
+        if ($type !== 0) {
+            return null;
+        }
+    } elseif (DIRECTORY_SEPARATOR === '/') {
         return null;
     }
-    return ['size' => (int) $stat['size'], 'mtime' => (int) $stat['mtime']];
+    if (is_link($path)) {
+        return null;
+    }
+    clearstatcache(true, $path);
+    if (!is_file($path)) {
+        return null;
+    }
+    $resolved = @stat($path);
+    if ($resolved === false || ($resolved['mode'] & 0170000) !== 0100000) {
+        return null;
+    }
+    return ['size' => (int) $resolved['size'], 'mtime' => (int) $resolved['mtime']];
 }
 
 /** Whether anything already occupies `$path` on disk, including a directory or a broken symbolic link. */
