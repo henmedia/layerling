@@ -218,5 +218,20 @@
     "guide": {
       "section": "lid"
     }
+  },
+  {
+    "title": {
+      "en": "Smoother with many bodies, faster server lists",
+      "de": "Flüssiger mit vielen Körpern, schnellere Serverlisten",
+      "da": "Mere flydende med mange legemer, hurtigere serverlister"
+    },
+    "body": {
+      "en": "Moving hundreds of turned bodies at once no longer stutters. With 300 turned cylinders, each step of the drag used to take about a quarter of a second; now it takes a few thousandths.\n\nIf layerling runs on your own web server with PHP and holds many designs, the start page answers faster too: with 1,000 designs, the list takes about half as long and a search about a third.",
+      "de": "Verschiebst du Hunderte gedrehte Körper auf einmal, ruckelt es nicht mehr. Bei 300 gedrehten Zylindern dauerte jeder Schritt beim Ziehen bisher etwa eine Viertelsekunde, jetzt sind es wenige Tausendstel.\n\nLäuft layerling auf deinem eigenen Webserver mit PHP und liegen dort viele Entwürfe, antwortet auch die Startseite schneller: Bei 1.000 Entwürfen braucht die Liste etwa die Hälfte der Zeit und die Suche etwa ein Drittel.",
+      "da": "Når du flytter hundredvis af drejede legemer på én gang, hakker det ikke længere. Med 300 drejede cylindre tog hvert trin under trækket før cirka et kvart sekund, nu tager det få tusindedele.\n\nKører layerling på din egen webserver med PHP, og ligger der mange designs, svarer startsiden også hurtigere: med 1.000 designs tager listen cirka halvt så lang tid og en søgning cirka en tredjedel."
+    },
+    "guide": {
+      "chapter": "select"
+    }
   }
 ]

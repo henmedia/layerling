@@ -108,6 +108,28 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Resizing in proportion (Shift at a corner, or Keep proportions):** On a wall, a slope or the underside of a part, the body now stays on that surface and the opposite corner in its place; before, it slid along the wall or grew into the part. A tilted body keeps its opposite corner too. Dragging a size handle back to where it began, or letting go of Shift during the drag, no longer leaves the height from a moment ago. Eggs in two halves keep their proportions when they are resized together with other shapes, and hidden text selected along with a shape keeps its thickness.
 
+- **Head: wider than deep:** A head by itself that is wider than it is deep is a valid body in STEP files now, and most of its edges take a fillet or a chamfer, which failed before. In a group it stays as it was, so that saved fillets keep their edges.
+
+- **Editing a fillet or a chamfer after resizing:** The tool opens with the edges the fillet was made on also where the body is built in another way since then (a part turned inside a group, "Keep edge size"). Before, it could open with other edges selected.
+
+- **Guide and quick guide:** Several bodies resized on a wall or a slope, restoring a backup with the Server tab open, and how large an imported mesh may be for the STEP file (200,000 triangles, 20 seconds each) are described in all languages. The folder `Custom shapes` on the server has its real name everywhere.
+
+- **Faster with many bodies:** Moving more than 256 turned bodies at once no longer stutters: with 300 turned cylinders, each step of the drag took about a quarter of a second and now takes a few thousandths.
+
+- **Faster lists on a PHP server:** With 1,000 designs in the server folder, the start page's list comes in about half the time (226 to 118 ms on the test computer), and a search in a third of it (176 to 60 ms).
+
+- **Imported cones after resizing (STEP):** The round rims of an imported cone or a countersunk hole can be chamfered after the body was resized as well, not only at its original size.
+
+- **Push/Pull on an older sketch body that was stretched:** The top and bottom face are taken at the size you see, not at the size of the sketch.
+
+- **AI bridge, `layerling_mate_faces` with `concentric`:** On a counterbore or a stepped shaft, the round face at the height of the given point is taken, not the narrowest one on the same axis.
+
+- **Server designs:** An editor that was closed while its save was being tried again can no longer write its older state over newer changes once the design is open again.
+
+- **Restoring a backup on the server:** Restoring the same backup again adds no further copy of a design with a very long name either.
+
+- **Texts with an edge or an outline:** When the geometry engine runs out of memory, the letters are drawn plain instead of the view failing.
+
 ## 1.215.0
 
 ### If you run your own server: please read
