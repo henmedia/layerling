@@ -286,7 +286,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "welcome.includedModelTitle": "งานโมเดล",
   "welcome.includedModelBody": "ประตู หน้าต่าง หลังคา บันได และกำแพงอิฐ",
   "welcome.includedDecorTitle": "ของตกแต่งและป้าย",
-  "welcome.includedDecorBody": "แจกัน โคมไฟ กรอบรูป พื้นผิว ป้ายชื่อ คิวอาร์โค้ด อักษรเบรลล์",
+  "welcome.includedDecorBody": "แจกัน โคมไฟ กรอบรูป ลวดลายพื้นผิว ป้ายชื่อ คิวอาร์โค้ด อักษรเบรลล์",
   "welcome.groupsTitle": "สิ่งที่คุณทำได้",
   "welcome.groupBuildTitle": "เริ่มจากรูปทรงง่าย ๆ",
   "welcome.groupBuildBody": "ลากรูปทรงไปวางบนแท่น เปลี่ยนให้เป็นรู จัดกลุ่ม จัดแนว จับยึดกับชิ้นส่วนอื่น และกด Alt แล้วลากเพื่อทำสำเนา พิมพ์ขนาดและตำแหน่งที่แม่นยำเมื่อต้องการ วางระนาบทำงานบนหน้าใดก็ได้ และวางรูปทรงลงบนหน้าที่เอียง",

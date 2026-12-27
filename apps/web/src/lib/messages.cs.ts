@@ -531,7 +531,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "dashboard.searchEmptyHint": "Vašemu hledání neodpovídá žádný projekt ani složka.",
   "welcome.teaserTitle": "Vítejte v layerlingu",
   "welcome.teaserHint": "Stručný průvodce pro začátek, bez předchozích znalostí",
-  "welcome.lead": "Layerling je snadno naučitelný CAD pro 3D tisk přímo v prohlížeči. Nepotřebujete žádné zkušenosti: pracujete přímo s tělesy, spojujete je, vyřezáváte do nich otvory a hned vidíte výsledek. Mnoho věcí je už hotových, od závitů a dílů krabiček až po boxy Gridfinity, a pro vlastní nápady jsou tu skici, zaoblení a další. Zdarma, bez účtu a instalace. Vaše modely zůstávají na tomto zařízení (nebo, pokud si ho hostujete sami, na vlastním serveru).",
+  "welcome.lead": "Layerling je snadno naučitelný CAD pro 3D tisk přímo v prohlížeči. Nepotřebujete žádné zkušenosti: pracujete přímo s tělesy, spojujete je, vyřezáváte do nich otvory a hned vidíte výsledek. Mnoho věcí je už hotových, od závitů a dílů krabiček až po boxy Gridfinity, a pro vlastní nápady jsou tu náčrty, zaoblení a další. Zdarma, bez účtu a instalace. Vaše modely zůstávají na tomto zařízení (nebo, pokud si ho hostujete sami, na vlastním serveru).",
   "welcome.switchTitle": "Znáte Tinkercad?",
   "welcome.switchBody": "Pak se rychle zorientujete: přetáhněte tvary na pracovní rovinu, slučujte je s výřezy, zarovnávejte, zrcadlete, svazujte nebo vytvořte kopii tažením s Alt. V Nastavení → Vzhled lze jedním kliknutím přizpůsobit i vzhled pracovní plochy.",
   "welcome.switchImport": "Můžete si přenést i své návrhy z Tinkercadu: bezplatný nástroj od komunity, který není součástí layerlingu, netestovali jsme ho a neneseme za něj žádnou odpovědnost, je převede na soubory layerlingu.",
