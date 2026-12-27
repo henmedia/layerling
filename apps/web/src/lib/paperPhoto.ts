@@ -451,19 +451,22 @@ function meeting(a: PaperPoint, b: PaperPoint, c: PaperPoint, d: PaperPoint): Pa
   return { x: (first * (c.x - d.x) - (a.x - b.x) * second) / denominator, y: (first * (c.y - d.y) - (a.y - b.y) * second) / denominator };
 }
 
-/**
- * The smallest four-sided outline round a convex one: its shortest-lived side is taken out again and again -
- * the two sides next to it are run on until they meet - always the side whose removal adds the least area,
- * until four are left. Null when the outline has fewer than four corners or its sides never meet.
- */
-export function fourSided(outline: readonly PaperPoint[]): PaperPoint[] | null {
+function reduceToFour(outline: readonly PaperPoint[], bounds?: { width: number; height: number }): PaperPoint[] | null {
   const corners = [...outline];
   if (corners.length < 4) return null;
+  const onBorder = bounds
+    ? (from: PaperPoint, to: PaperPoint) =>
+      (from.x <= 0 && to.x <= 0)
+      || (from.x >= bounds.width && to.x >= bounds.width)
+      || (from.y <= 0 && to.y <= 0)
+      || (from.y >= bounds.height && to.y >= bounds.height)
+    : null;
   while (corners.length > 4) {
     const count = corners.length;
     let best = -1;
     let bestArea = Infinity;
     let bestPoint: PaperPoint | null = null;
+    let bestIsBorder = false;
     for (let index = 0; index < count; index += 1) {
       const before = corners[(index + count - 1) % count];
       const from = corners[index];
@@ -476,7 +479,15 @@ export function fourSided(outline: readonly PaperPoint[]): PaperPoint[] | null {
       const beyond = (point.x - to.x) * (to.x - after.x) + (point.y - to.y) * (to.y - after.y);
       if (ahead < 0 || beyond < 0) continue;
       const area = Math.abs(cross(from, point, to)) / 2;
-      if (area < bestArea) {
+      // A segment along the photo's border is a cropped corner, not a real paper edge: drop it before a real side
+      // as long as the reconstructed corner stays within one photo length of the frame.
+      const isBorder = Boolean(
+        onBorder?.(from, to)
+        && point.x >= -bounds!.width && point.x <= 2 * bounds!.width
+        && point.y >= -bounds!.height && point.y <= 2 * bounds!.height,
+      );
+      if ((isBorder && !bestIsBorder) || (isBorder === bestIsBorder && area < bestArea)) {
+        bestIsBorder = isBorder;
         bestArea = area;
         best = index;
         bestPoint = point;
@@ -488,6 +499,15 @@ export function fourSided(outline: readonly PaperPoint[]): PaperPoint[] | null {
     corners.splice(next, 1);
   }
   return corners;
+}
+
+/**
+ * The smallest four-sided outline round a convex one: its shortest-lived side is taken out again and again -
+ * the two sides next to it are run on until they meet - always the side whose removal adds the least area,
+ * until four are left. Null when the outline has fewer than four corners or its sides never meet.
+ */
+export function fourSided(outline: readonly PaperPoint[]): PaperPoint[] | null {
+  return reduceToFour(outline);
 }
 
 /** The line that fits some points best, as a point on it and its direction; twice, the second time without the points that stray most. */
@@ -550,7 +570,7 @@ export function findPaperCorners(pixels: RasterPixels): PaperCorners | null {
   const { patch, size } = largestPatch(withoutThinStrokes(light, width, height, stroke), width, height);
   if (size < MIN_PAPER_SHARE * width * height) return null;
   const edge = edgePoints(patch, pixels, level);
-  const rough = fourSided(convexOutline(edge));
+  const rough = reduceToFour(convexOutline(edge), { width, height });
   if (!rough) return null;
   // Each side again, through the edge points that lie along it: the outline's corners follow single pixels.
   // Twice, the second time along the sides found the first time: a bump on the outline (where a mat's grid line
@@ -564,9 +584,10 @@ export function findPaperCorners(pixels: RasterPixels): PaperCorners | null {
       const along = { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
       const reach = Math.max(2, 0.01 * length, wide ? Math.min(0.1 * length, 2 * stroke) : 0);
       const near = edge.filter((point) => {
+        // A side that lies on the picture's border is not the sheet's edge: it stays as the outline has it.
+        if (point.x <= 0 || point.x >= width || point.y <= 0 || point.y >= height) return false;
         const run = (point.x - from.x) * along.x + (point.y - from.y) * along.y;
         const off = Math.abs((point.x - from.x) * along.y - (point.y - from.y) * along.x);
-        // A side that lies on the picture's border is not the sheet's edge: it stays as the outline has it.
         return off <= reach && run >= SIDE_END_SHARE * length && run <= (1 - SIDE_END_SHARE) * length;
       });
       return fittedLine(near);
