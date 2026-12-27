@@ -474,7 +474,11 @@ function strokeOpenPathOneSided(runtime: ManifoldToplevel, keep: Keep, points: V
       let dB = Math.hypot(vBx, vBz);
       if (dA < 1e-12 || dB < 1e-12) continue;
       const cross = vAx * vBz - vAz * vBx;
-      if (Math.abs(cross) <= 1e-12 * dA * dB) continue;
+      // Collinear segment (origin on segment j's line, e.g. a 180-deg foldback return segment with a cap origin
+      // 1e-6 along the start/end segment): compare |cross|/segLens[j] against coordinate-scaled float64 noise too,
+      // otherwise rounding in bj - origin makes a nearly-opposite pair cast a half-plane shadow over the cap.
+      const coordScale = Math.max(1, Math.abs(origin.x), Math.abs(origin.z), Math.abs(aj.x), Math.abs(aj.z), Math.abs(bj.x), Math.abs(bj.z));
+      if (Math.abs(cross) <= Math.max(1e-12 * dA * dB, 1e-11 * segLens[j] * coordScale)) continue;
 
       // Weld adjacent monotonic radial shadows at shared interior vertices so Clipper2 leaves no 1e-7 needle slits.
       const RADIAL_WELD = 1e-5;
