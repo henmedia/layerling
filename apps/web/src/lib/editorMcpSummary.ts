@@ -16,7 +16,8 @@ import { offersGroupResize } from "@/lib/groupScale";
 import { drawnBlendRadius } from "@/lib/blendLimits";
 import { shapePivotWorld, type PivotPoint } from "@/lib/rotationPivot";
 import { MCP_SHAPE_SETTING_KEYS, mcpThreadSizeName } from "@/lib/mcpShapeSettings";
-import { DEFAULT_SKETCH_STROKE, normalizeSketchStroke } from "@/lib/sketchStroke";
+import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, SKETCH_STROKE_ALIGNS, SKETCH_STROKE_CAPS, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
+import { DEFAULT_NARROWER_WIDTH } from "@/lib/textFillChoice";
 import { surfaceTextureEntry } from "@/lib/surfaceTextureShape";
 import { type LayerlingMcpShapeSummary } from "@/lib/layerlingMcpProtocol";
 import { vaseSettingsWithoutPictureData } from "@/lib/vaseRelief";
@@ -27,7 +28,7 @@ import { pictureFrameTurnLayout } from "@/lib/pictureFrame/frameHolders";
 import { pictureFramePair } from "@/lib/pictureFrame/framePair";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { GRIDFINITY_LABEL_FONTS, gridfinityOutlinePoints } from "@/lib/gridfinityGeometry";
-import type { ShapeKind, SketchProfile, WorkplaneShape } from "@/types/layerling";
+import type { ShapeKind, SketchProfile, SketchStroke, WorkplaneShape } from "@/types/layerling";
 
 export function debugShapeSummary(shape: WorkplaneShape): Record<string, unknown> {
   return {
@@ -339,11 +340,66 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
 }
 
 /**
+ * Validates and merges an MCP `stroke` object for sketch or text bodies: refuses non-objects, unknown align/join/cap
+ * words, and non-finite or out-of-range widths/edges; treats null subfields as omitted (edge: null or 0 clears edge).
+ */
+export function mcpStrokeParam(
+  value: unknown,
+  base: SketchStroke | undefined,
+  options?: { requireWidth?: boolean; textNarrowerDefault?: boolean },
+): SketchStroke {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error("stroke must be an object with width, align, join or cap, or null for filled");
+  }
+  const raw = value as Record<string, unknown>;
+  if (raw.align !== undefined && raw.align !== null && (typeof raw.align !== "string" || !(SKETCH_STROKE_ALIGNS as readonly string[]).includes(raw.align))) {
+    throw new Error(`stroke.align must be one of ${SKETCH_STROKE_ALIGNS.join(", ")}`);
+  }
+  if (raw.join !== undefined && raw.join !== null && (typeof raw.join !== "string" || !(SKETCH_STROKE_JOINS as readonly string[]).includes(raw.join))) {
+    throw new Error(`stroke.join must be one of ${SKETCH_STROKE_JOINS.join(", ")}`);
+  }
+  if (raw.cap !== undefined && raw.cap !== null && (typeof raw.cap !== "string" || !(SKETCH_STROKE_CAPS as readonly string[]).includes(raw.cap))) {
+    throw new Error(`stroke.cap must be one of ${SKETCH_STROKE_CAPS.join(", ")}`);
+  }
+  if (raw.width !== undefined && raw.width !== null) {
+    if (typeof raw.width !== "number" || !Number.isFinite(raw.width) || raw.width < MIN_SKETCH_STROKE_WIDTH || raw.width > MAX_SKETCH_STROKE_WIDTH) {
+      throw new Error(`stroke.width must be a number from ${MIN_SKETCH_STROKE_WIDTH} to ${MAX_SKETCH_STROKE_WIDTH} mm`);
+    }
+  } else if (options?.requireWidth && !base) {
+    throw new Error(`stroke.width must be a number from ${MIN_SKETCH_STROKE_WIDTH} to ${MAX_SKETCH_STROKE_WIDTH} mm`);
+  }
+  if (raw.edge !== undefined && raw.edge !== null) {
+    if (typeof raw.edge !== "number" || !Number.isFinite(raw.edge) || raw.edge < 0 || raw.edge > MAX_SKETCH_STROKE_WIDTH) {
+      throw new Error(`stroke.edge must be a number from 0 to ${MAX_SKETCH_STROKE_WIDTH} mm`);
+    }
+  }
+  const nextAlign = (raw.align ?? base?.align ?? DEFAULT_SKETCH_STROKE.align) as SketchStroke["align"];
+  const defaultWidth = options?.textNarrowerDefault && !base && nextAlign === "shrink" ? DEFAULT_NARROWER_WIDTH : DEFAULT_SKETCH_STROKE.width;
+  const merged: Record<string, unknown> = {
+    ...DEFAULT_SKETCH_STROKE,
+    width: defaultWidth,
+    ...base,
+    ...(raw.width !== undefined && raw.width !== null ? { width: raw.width } : {}),
+    ...(raw.align !== undefined && raw.align !== null ? { align: raw.align } : {}),
+    ...(raw.join !== undefined && raw.join !== null ? { join: raw.join } : {}),
+    ...(raw.cap !== undefined && raw.cap !== null ? { cap: raw.cap } : {}),
+  };
+  if (raw.edge === null || raw.edge === 0) delete merged.edge;
+  else if (typeof raw.edge === "number") merged.edge = raw.edge;
+  const stroke = normalizeSketchStroke(merged);
+  if (!stroke) throw new Error(`stroke.width must be a number from ${MIN_SKETCH_STROKE_WIDTH} to ${MAX_SKETCH_STROKE_WIDTH} mm`);
+  return stroke;
+}
+
+/**
  * The sketch with the fill an MCP command asks for (#197), or null when it asks for none:
  * `stroke` as an object sets the stroke (missing values keep the current ones), null or false
  * makes it an area again; `silhouette` leaves the holes out or brings them back.
  */
 export function mcpSketchFillProfile(profile: SketchProfile, params: Record<string, unknown>): SketchProfile | null {
+  if (params.silhouette !== undefined && params.silhouette !== null && typeof params.silhouette !== "boolean") {
+    throw new Error("silhouette must be true or false");
+  }
   const strokeRequested = params.stroke !== undefined;
   const silhouetteRequested = typeof params.silhouette === "boolean";
   if (!strokeRequested && !silhouetteRequested) return null;
@@ -352,9 +408,7 @@ export function mcpSketchFillProfile(profile: SketchProfile, params: Record<stri
     if (params.stroke === null || params.stroke === false) {
       delete next.stroke;
     } else {
-      const stroke = normalizeSketchStroke({ ...DEFAULT_SKETCH_STROKE, ...profile.stroke, ...(params.stroke as object) });
-      if (!stroke) throw new Error("stroke needs a width above 0, or null for an area");
-      next.stroke = stroke;
+      next.stroke = mcpStrokeParam(params.stroke, profile.stroke);
     }
   }
   if (silhouetteRequested) {

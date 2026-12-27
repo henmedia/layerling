@@ -495,7 +495,7 @@ import { handleSketchEditorKey } from "@/lib/sketchEditorKeys";
 import { sketchToolAfterInsert } from "@/lib/sketchInsertTool";
 import { sketchEscapeAction } from "@/lib/sketchEscape";
 import { booleanAutomationScene } from "@/lib/editorAutomation";
-import { debugShapeSummary, mcpFacePoint, mcpPivotRequest, mcpPushFaceTargets, compactShapeSummary, mcpGridfinityLabelFont, mcpShapeSummary, mcpSketchFillProfile, mcpTextFont, type McpFacePoint } from "@/lib/editorMcpSummary";
+import { debugShapeSummary, mcpFacePoint, mcpPivotRequest, mcpPushFaceTargets, compactShapeSummary, mcpGridfinityLabelFont, mcpShapeSummary, mcpSketchFillProfile, mcpStrokeParam, mcpTextFont, type McpFacePoint } from "@/lib/editorMcpSummary";
 import { sweepAnchorFromParams, sweepEndSizeFromParams, sweepPathFromParams, sweepSectionFromParams, sweepSketchProfile } from "@/lib/sweepSketch";
 import { emptySketchProfile, cadShapeFromSketchProfile, cadShapeFromSketchSweep, releaseIdleSketchCadWorker, revolveBuildProfile, shapeFromRevolvedSketchProfile, shapeFromCadMesh, sketchBodyAsOperation, sketchBodyOperation, sketchProfileLeftOfAxis, sketchReferencePictureOnWorkplane, sketchReferenceShapeOnWorkplane, defaultMcpSketchProfile, type SketchMirrorAbout, type SketchReferencePicture } from "@/lib/editorSketchCad";
 import { parseMcpSketchProfile } from "@/lib/mcpSketchProfile";
@@ -24724,9 +24724,11 @@ export function LayerlingEditor({
         if (kind === "sketch") {
           const sourceProjectId = projectInfoRef.current.projectId;
           // A stroke builds the outline as a frame, as the editor's Stroke does (#154).
+          if (params.silhouette !== undefined && params.silhouette !== null && typeof params.silhouette !== "boolean") {
+            throw new Error("silhouette must be true or false");
+          }
           const strokeRequested = params.stroke !== undefined && params.stroke !== null && params.stroke !== false;
-          const stroke = strokeRequested ? normalizeSketchStroke(params.stroke) : undefined;
-          if (strokeRequested && !stroke) throw new Error("stroke needs a width above 0, or leave it out for a filled area");
+          const stroke = strokeRequested ? mcpStrokeParam(params.stroke, undefined, { requireWidth: true }) : undefined;
           const baseProfile = params.sketchProfile !== undefined
             ? parseMcpSketchProfile(params.sketchProfile, { allowOpen: Boolean(stroke) })
             : defaultMcpSketchProfile(width, depth);
@@ -24931,15 +24933,18 @@ export function LayerlingEditor({
           }
           // A text's fill (#215) when it is made, with the same words as update_object: the schema offers stroke and
           // silhouette for kind text, and create_shape left them out. The box follows the fill in curvedTextPatch.
-          if (shape.kind === "text" && ((params.stroke !== undefined && params.stroke !== null && params.stroke !== false) || typeof params.silhouette === "boolean")) {
-            const fill: Partial<WorkplaneShape> = {};
-            if (params.stroke !== undefined && params.stroke !== null && params.stroke !== false) {
-              const stroke = normalizeSketchStroke({ ...DEFAULT_SKETCH_STROKE, ...(params.stroke as object) });
-              if (!stroke) throw new Error("stroke needs a width above 0, or leave it out for the filled letters");
-              fill.textStroke = stroke;
+          if (shape.kind === "text") {
+            if (params.silhouette !== undefined && params.silhouette !== null && typeof params.silhouette !== "boolean") {
+              throw new Error("silhouette must be true or false");
             }
-            if (typeof params.silhouette === "boolean") fill.textSilhouette = params.silhouette || undefined;
-            shape = { ...shape, ...curvedTextPatch(shape, fill) };
+            if ((params.stroke !== undefined && params.stroke !== null && params.stroke !== false) || typeof params.silhouette === "boolean") {
+              const fill: Partial<WorkplaneShape> = {};
+              if (params.stroke !== undefined && params.stroke !== null && params.stroke !== false) {
+                fill.textStroke = mcpStrokeParam(params.stroke, undefined, { requireWidth: true });
+              }
+              if (typeof params.silhouette === "boolean") fill.textSilhouette = params.silhouette || undefined;
+              shape = { ...shape, ...curvedTextPatch(shape, fill) };
+            }
           }
         } else {
           throw new Error(`MCP create_shape does not know a shape called "${rawKind}"`);
@@ -25629,13 +25634,14 @@ export function LayerlingEditor({
         // A text's fill (#215) takes the same words as a sketch body's: `stroke` as an object or
         // null, `silhouette` true or false. The box follows the fill in curvedTextPatch.
         if (target.kind === "text") {
+          if (params.silhouette !== undefined && params.silhouette !== null && typeof params.silhouette !== "boolean") {
+            throw new Error("silhouette must be true or false");
+          }
           if (params.stroke !== undefined) {
             if (params.stroke === null || params.stroke === false) {
               patch.textStroke = undefined;
             } else {
-              const stroke = normalizeSketchStroke({ ...DEFAULT_SKETCH_STROKE, ...target.textStroke, ...(params.stroke as object) });
-              if (!stroke) throw new Error("stroke needs a width above 0, or null for the filled letters");
-              patch.textStroke = stroke;
+              patch.textStroke = mcpStrokeParam(params.stroke, target.textStroke, { textNarrowerDefault: true });
             }
           }
           if (typeof params.silhouette === "boolean") patch.textSilhouette = params.silhouette || undefined;
@@ -25756,13 +25762,14 @@ export function LayerlingEditor({
           }
           const targetOperation = operationParam ?? sketchBodyOperation(target);
           let nextStroke = target.sketchProfile.stroke;
+          if (params.silhouette !== undefined && params.silhouette !== null && typeof params.silhouette !== "boolean") {
+            throw new Error("silhouette must be true or false");
+          }
           if (params.stroke !== undefined) {
             if (params.stroke === null || params.stroke === false) {
               nextStroke = undefined;
             } else {
-              const normalized = normalizeSketchStroke({ ...DEFAULT_SKETCH_STROKE, ...target.sketchProfile.stroke, ...(params.stroke as object) });
-              if (!normalized) throw new Error("stroke needs a width above 0, or null for an area");
-              nextStroke = normalized;
+              nextStroke = mcpStrokeParam(params.stroke, target.sketchProfile.stroke);
             }
           }
           const nextSilhouette = typeof params.silhouette === "boolean" ? (params.silhouette || undefined) : target.sketchProfile.silhouette;
