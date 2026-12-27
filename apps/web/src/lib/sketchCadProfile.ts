@@ -599,3 +599,159 @@ export function cadSketchRegions(profile: SketchProfile, across?: Array<{ inner:
   }
   return regions;
 }
+
+/**
+ * Orients an open path in the direction of the segment that comes first in `segments` (the first drawn, #3115).
+ * When `segments` is omitted, uses the path's first step as the anchor.
+ */
+export function orientedOpenPath(path: OrderedCadSketchPath, segments?: readonly SketchSegment[]): OrderedCadSketchPath {
+  if (path.closed || path.steps.length === 0) return path;
+  let anchor = path.steps[0];
+  if (segments) {
+    const order = new Map<string, number>();
+    segments.forEach((segment, index) => order.set(segment.id, index));
+    let bestIndex = order.get(anchor.segment.id) ?? Number.POSITIVE_INFINITY;
+    for (let i = 1; i < path.steps.length; i += 1) {
+      const step = path.steps[i];
+      const idx = order.get(step.segment.id) ?? Number.POSITIVE_INFINITY;
+      if (idx < bestIndex) {
+        bestIndex = idx;
+        anchor = step;
+      }
+    }
+  }
+  const reverse = anchor.segment.startId !== anchor.from.id;
+  if (!reverse) return path;
+  return {
+    ...path,
+    points: [...path.points].reverse(),
+    steps: [...path.steps].reverse().map((step) => ({ segment: step.segment, from: step.to, to: step.from })),
+  };
+}
+
+/**
+ * Keeps the orientation of remaining open lines unchanged when an edit removes or replaces the first-drawn segment
+ * (#3115). If a remaining open path's new first segment was drawn opposite to the path's previous direction, either
+ * swaps it with another segment of that path that already runs the right way, or turns a straight segment (or an
+ * unlocked free-handled curve) around, changing as little as possible.
+ */
+export function preserveOpenPathDirections(before: SketchProfile, after: SketchProfile): SketchProfile {
+  if (before.segments.length === 0 || after.segments.length === 0) return after;
+  const beforeOpen = orderedCadSketchPaths(before).filter((path) => !path.closed);
+  if (beforeOpen.length === 0) return after;
+
+  const beforeDir = new Map<string, { fromId: string; toId: string }>();
+  for (const path of beforeOpen) {
+    const oriented = orientedOpenPath(path, before.segments);
+    for (const step of oriented.steps) {
+      beforeDir.set(step.segment.id, { fromId: step.from.id, toId: step.to.id });
+    }
+  }
+
+  const afterOpen = orderedCadSketchPaths(after).filter((path) => !path.closed);
+  if (afterOpen.length === 0) return after;
+
+  const afterOrder = new Map<string, number>();
+  after.segments.forEach((segment, index) => afterOrder.set(segment.id, index));
+
+  let nextSegments: SketchSegment[] | null = null;
+  let nextPoints: SketchPoint[] | null = null;
+  const ensureSegments = () => (nextSegments ??= after.segments.map((segment) => ({ ...segment })));
+  const ensurePoints = () => (nextPoints ??= after.points.map((point) => ({ ...point })));
+
+  for (const path of afterOpen) {
+    if (path.steps.length === 0) continue;
+    let anchorStep = path.steps[0];
+    let anchorIdx = afterOrder.get(anchorStep.segment.id) ?? Number.POSITIVE_INFINITY;
+    for (let i = 1; i < path.steps.length; i += 1) {
+      const idx = afterOrder.get(path.steps[i].segment.id) ?? Number.POSITIVE_INFINITY;
+      if (idx < anchorIdx) {
+        anchorIdx = idx;
+        anchorStep = path.steps[i];
+      }
+    }
+    if (!Number.isFinite(anchorIdx)) continue;
+    const expected = beforeDir.get(anchorStep.segment.id);
+    if (!expected) continue;
+    const seg = (nextSegments ?? after.segments)[anchorIdx];
+    // Already running in the same direction as before.
+    if (seg.startId === expected.fromId && seg.endId === expected.toId) continue;
+    if (seg.startId !== expected.toId || seg.endId !== expected.fromId) continue;
+
+    // 1. Prefer swapping with another segment in this path that already runs in the old path direction (zero geometry/handle edits).
+    let matchingIdx = -1;
+    for (const step of path.steps) {
+      if (step.segment.id === seg.id) continue;
+      const dir = beforeDir.get(step.segment.id);
+      const idx = afterOrder.get(step.segment.id);
+      if (dir && idx !== undefined && step.segment.startId === dir.fromId && step.segment.endId === dir.toId) {
+        matchingIdx = idx;
+        break;
+      }
+    }
+    if (matchingIdx >= 0) {
+      const segs = ensureSegments();
+      const tmp = segs[anchorIdx];
+      segs[anchorIdx] = segs[matchingIdx];
+      segs[matchingIdx] = tmp;
+      afterOrder.set(segs[anchorIdx].id, anchorIdx);
+      afterOrder.set(segs[matchingIdx].id, matchingIdx);
+      continue;
+    }
+
+    // 2. Otherwise flip a straight line (anchor itself if straight, or another straight line swapped into anchor position).
+    let lineIdx = (seg.kind ?? "line") === "line" ? anchorIdx : -1;
+    if (lineIdx < 0) {
+      for (const step of path.steps) {
+        const idx = afterOrder.get(step.segment.id);
+        const dir = beforeDir.get(step.segment.id);
+        if (idx !== undefined && dir && (step.segment.kind ?? "line") === "line" && step.segment.startId === dir.toId && step.segment.endId === dir.fromId) {
+          lineIdx = idx;
+          break;
+        }
+      }
+    }
+    if (lineIdx >= 0) {
+      const segs = ensureSegments();
+      segs[lineIdx] = { ...segs[lineIdx], startId: segs[lineIdx].endId, endId: segs[lineIdx].startId };
+      if (lineIdx !== anchorIdx) {
+        const tmp = segs[anchorIdx];
+        segs[anchorIdx] = segs[lineIdx];
+        segs[lineIdx] = tmp;
+        afterOrder.set(segs[anchorIdx].id, anchorIdx);
+        afterOrder.set(segs[lineIdx].id, lineIdx);
+      }
+      continue;
+    }
+
+    // 3. All remaining segments in this path are curves: turn the anchor curve only if its endpoints are unlocked and the target handle slots are free.
+    const currentSegs = nextSegments ?? after.segments;
+    const currentPoints = nextPoints ?? after.points;
+    const startPt = currentPoints.find((point) => point.id === seg.startId);
+    const endPt = currentPoints.find((point) => point.id === seg.endId);
+    if (!startPt || !endPt || startPt.id === endPt.id || startPt.locked || endPt.locked) continue;
+    const slotUsed = (pointId: string, slot: "handleOut" | "handleIn") => currentSegs.some((entry) =>
+      entry.id !== seg.id && (entry.kind ?? "line") !== "line" && (slot === "handleOut" ? entry.startId === pointId : entry.endId === pointId));
+    if (slotUsed(startPt.id, "handleIn") || slotUsed(endPt.id, "handleOut")) continue;
+    const segs = ensureSegments();
+    const pts = ensurePoints();
+    const sPt = pts.find((point) => point.id === seg.startId)!;
+    const ePt = pts.find((point) => point.id === seg.endId)!;
+    const oldStartOut = sPt.handleOut;
+    const oldEndIn = ePt.handleIn;
+    delete sPt.handleOut;
+    if (oldStartOut) sPt.handleIn = oldStartOut;
+    else delete sPt.handleIn;
+    delete ePt.handleIn;
+    if (oldEndIn) ePt.handleOut = oldEndIn;
+    else delete ePt.handleOut;
+    segs[anchorIdx] = { ...segs[anchorIdx], startId: seg.endId, endId: seg.startId };
+  }
+
+  if (!nextSegments && !nextPoints) return after;
+  return {
+    ...after,
+    ...(nextPoints ? { points: nextPoints } : {}),
+    ...(nextSegments ? { segments: nextSegments } : {}),
+  };
+}

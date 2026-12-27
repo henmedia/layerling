@@ -4,8 +4,14 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { orderedCadSketchPaths } from "@/lib/sketchCadProfile";
+import { copySketchSelection, pasteSketchClipboard } from "@/lib/sketchClipboard";
+import { applySketchFillet } from "@/lib/sketchFilletChamfer";
 import { mirrorSketchSelection, SKETCH_MIRROR_VERTICAL } from "@/lib/sketchMirror";
+import { joinOpenEnds } from "@/lib/sketchPointJoin";
+import { splitSketchSegment } from "@/lib/sketchPointRefinement";
+import { sketchProfileWithoutPoint } from "@/lib/sketchPointRemoval";
 import { stretchedSketchProfile } from "@/lib/sketchResize";
+import { removeSketchSegments } from "@/lib/sketchSegmentCurve";
 import { builtSketchStroke, filledGrowPockets, flippedSketchStrokeSide, normalizeSketchStroke, orientedOpenPath, sampledPath, sketchLineKinds, steppedEdgeWall, strokeEdgeChamfer, strokedSketchProfile } from "@/lib/sketchStroke";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { sketchStrokesEqual } from "@/lib/workplaneShapes";
@@ -450,33 +456,125 @@ describe("one-sided open sketch stroke (#3115)", () => {
     expect(area(strokedSketchProfile(runtime, { ...v, stroke: { width: 2, align: "center", join: "miter", cap: "flat", side: "right" } }))).toBeGreaterThan(area(centered));
   });
 
-  it("settles open-line direction stably across point moves, segment reordering, end extensions, ties, and multiple lines", () => {
-    const base: SketchProfile = {
-      points: [{ id: "a", x: 0, z: 0 }, { id: "b", x: 10, z: 0 }, { id: "c", x: 20, z: 0 }],
-      segments: [{ id: "s1", startId: "a", endId: "b", kind: "line" }, { id: "s2", startId: "b", endId: "c", kind: "line" }],
-    };
-    const reordered: SketchProfile = { ...base, segments: [...base.segments].reverse() };
-    const moved: SketchProfile = { ...base, points: [{ id: "a", x: 0, z: 5 }, { id: "b", x: 10, z: -2 }, { id: "c", x: 20, z: 3 }] };
-    const extendedEnd: SketchProfile = {
-      points: [...base.points, { id: "d", x: 30, z: 0 }],
-      segments: [...base.segments, { id: "s3", startId: "c", endId: "d", kind: "line" }],
-    };
-    const extendedStart: SketchProfile = {
-      points: [...base.points, { id: "z", x: -10, z: 0 }],
-      segments: [...base.segments, { id: "s0", startId: "a", endId: "z", kind: "line" }],
-    };
-    expect(orientedOpenPath(orderedCadSketchPaths(base)[0]).points.map((p) => p.id)).toEqual(["a", "b", "c"]);
-    expect(orientedOpenPath(orderedCadSketchPaths(reordered)[0]).points.map((p) => p.id)).toEqual(["a", "b", "c"]);
-    expect(orientedOpenPath(orderedCadSketchPaths(moved)[0]).points.map((p) => p.id)).toEqual(["a", "b", "c"]);
-    expect(orientedOpenPath(orderedCadSketchPaths(extendedEnd)[0]).points.map((p) => p.id)).toEqual(["a", "b", "c", "d"]);
-    expect(orientedOpenPath(orderedCadSketchPaths(extendedStart)[0]).points.map((p) => p.id)).toEqual(["z", "a", "b", "c"]);
+  it("follows the first-drawn segment in profile.segments and keeps side stable across ordinary edits", () => {
+    const leftStroke: SketchStroke = { width: 2, align: "center", join: "miter", cap: "flat", side: "left" };
+    let seq = 0;
+    const nextId = (prefix: string) => `${prefix}-${++seq}`;
 
-    // Lines drawn towards each other (tie): smallest segment id (`s1`) decides direction.
-    const towards: SketchProfile = {
-      points: [{ id: "a", x: 0, z: 0 }, { id: "b", x: 10, z: 0 }, { id: "c", x: 20, z: 0 }],
-      segments: [{ id: "s2", startId: "c", endId: "b", kind: "line" }, { id: "s1", startId: "a", endId: "b", kind: "line" }],
+    // Start with a -> b (UUID-like id that sorts AFTER later ids); left is z in [-2, 0].
+    const lineAB: SketchProfile = {
+      points: [{ id: "a", x: 0, z: 0 }, { id: "b", x: 10, z: 0 }],
+      segments: [{ id: "zzz-first", startId: "a", endId: "b", kind: "line" }],
+      stroke: leftStroke,
     };
-    expect(orientedOpenPath(orderedCadSketchPaths(towards)[0]).points.map((p) => p.id)).toEqual(["a", "b", "c"]);
+    const b0 = boundsOf(strokedSketchProfile(runtime, lineAB))!;
+    expect(b0.minZ).toBeCloseTo(-2, 6);
+    expect(b0.maxZ).toBeCloseTo(0, 6);
+
+    // Extend front twice (a -> c, then c -> d, as the Line tool does from the first point): side must stay z in [-2, 0].
+    const extendedFront1: SketchProfile = {
+      ...lineAB,
+      points: [...lineAB.points, { id: "c", x: -10, z: 0 }],
+      segments: [...lineAB.segments, { id: "aaa-second", startId: "a", endId: "c", kind: "line" }],
+    };
+    const extendedFront2: SketchProfile = {
+      ...extendedFront1,
+      points: [...extendedFront1.points, { id: "d", x: -20, z: 0 }],
+      segments: [...extendedFront1.segments, { id: "000-third", startId: "c", endId: "d", kind: "line" }],
+    };
+    for (const extended of [extendedFront1, extendedFront2]) {
+      const b = boundsOf(strokedSketchProfile(runtime, extended))!;
+      expect(b.minZ).toBeCloseTo(-2, 6);
+      expect(b.maxZ).toBeCloseTo(0, 6);
+    }
+    expect(orientedOpenPath(orderedCadSketchPaths(extendedFront2)[0], extendedFront2.segments).points.map((p) => p.id)).toEqual(["d", "c", "a", "b"]);
+
+    // Extend back (b -> e, or even e -> b): side stays z in [-2, 0].
+    const extendedBack: SketchProfile = {
+      ...lineAB,
+      points: [...lineAB.points, { id: "e", x: 20, z: 0 }],
+      segments: [...lineAB.segments, { id: "000-back", startId: "e", endId: "b", kind: "line" }],
+    };
+    const bBack = boundsOf(strokedSketchProfile(runtime, extendedBack))!;
+    expect(bBack.minZ).toBeCloseTo(-2, 6);
+    expect(bBack.maxZ).toBeCloseTo(0, 6);
+
+    // Split first segment: side stays z in [-2, 0].
+    const split = splitSketchSegment(extendedFront2, "zzz-first", 0.5, nextId);
+    expect(split.inserted).toBe(true);
+    const bSplit = boundsOf(strokedSketchProfile(runtime, split.profile))!;
+    expect(bSplit.minZ).toBeCloseTo(-2, 6);
+    expect(bSplit.maxZ).toBeCloseTo(0, 6);
+
+    // Remove first point (endpoint of first segment) when remaining segments were drawn backwards: side stays z in [-2, 0].
+    const withoutB = sketchProfileWithoutPoint(extendedFront2, "b");
+    const bWithoutB = boundsOf(strokedSketchProfile(runtime, withoutB))!;
+    expect(bWithoutB.minZ).toBeCloseTo(-2, 6);
+    expect(bWithoutB.maxZ).toBeCloseTo(0, 6);
+
+    // Remove interior point `a` bridging `a->b` and `a->c`: side stays z in [-2, 0].
+    const withoutA = sketchProfileWithoutPoint(extendedFront2, "a");
+    const bWithoutA = boundsOf(strokedSketchProfile(runtime, withoutA))!;
+    expect(bWithoutA.minZ).toBeCloseTo(-2, 6);
+    expect(bWithoutA.maxZ).toBeCloseTo(0, 6);
+
+    // Delete first segment directly (and cut/copy sub-part): remaining line keeps z in [-2, 0].
+    const deletedFirst = removeSketchSegments(extendedFront2, ["zzz-first"]);
+    const bDeleted = boundsOf(strokedSketchProfile(runtime, deletedFirst))!;
+    expect(bDeleted.minZ).toBeCloseTo(-2, 6);
+    expect(bDeleted.maxZ).toBeCloseTo(0, 6);
+
+    // Copy & paste sub-part (only c->d) keeps z in [-2, 0].
+    const clip = copySketchSelection(extendedFront2, { kind: "segment", id: "000-third" })!;
+    const pasted = pasteSketchClipboard({ points: [], segments: [], stroke: leftStroke }, clip, { x: 0, z: 0 }, nextId);
+    const bPasted = boundsOf(strokedSketchProfile(runtime, pasted.profile))!;
+    expect(bPasted.minZ).toBeCloseTo(-2, 6);
+    expect(bPasted.maxZ).toBeCloseTo(0, 6);
+
+    // Fillet the first corner (both normal a->b->c and front-extended c<-a->b): side stays on the same side.
+    const cornerL: SketchProfile = {
+      points: [{ id: "a", x: 0, z: 0 }, { id: "b", x: 10, z: 0 }, { id: "c", x: 10, z: 10 }],
+      segments: [{ id: "s1", startId: "a", endId: "b", kind: "line" }, { id: "s2", startId: "b", endId: "c", kind: "line" }],
+      stroke: leftStroke,
+    };
+    const filletedL = applySketchFillet(cornerL, "b", 2, nextId)!.profile;
+    expect(boundsOf(strokedSketchProfile(runtime, filletedL))!.minZ).toBeCloseTo(-2, 5);
+    expect(boundsOf(strokedSketchProfile(runtime, filletedL))!.maxX).toBeCloseTo(12, 5);
+
+    const frontCornerL: SketchProfile = {
+      points: [{ id: "a", x: 10, z: 0 }, { id: "b", x: 10, z: 10 }, { id: "c", x: 0, z: 0 }],
+      segments: [{ id: "s1", startId: "a", endId: "b", kind: "line" }, { id: "s2", startId: "a", endId: "c", kind: "line" }],
+      stroke: leftStroke,
+    };
+    const filletedFront = applySketchFillet(frontCornerL, "a", 2, nextId)!.profile;
+    expect(boundsOf(strokedSketchProfile(runtime, filletedFront))!.minZ).toBeCloseTo(-2, 5);
+    expect(boundsOf(strokedSketchProfile(runtime, filletedFront))!.maxX).toBeCloseTo(12, 5);
+
+    // Move points: side stays on the same side (left of a->b is above/negative z).
+    const moved: SketchProfile = {
+      ...extendedFront2,
+      points: extendedFront2.points.map((p) => (p.id === "b" ? { ...p, x: 15, z: 0 } : p)),
+    };
+    const bMoved = boundsOf(strokedSketchProfile(runtime, moved))!;
+    expect(bMoved.minZ).toBeCloseTo(-2, 6);
+    expect(bMoved.maxZ).toBeCloseTo(0, 6);
+
+    // Join open ends when dragging the earlier line's start onto a later line's start: earlier line keeps its direction.
+    const twoJoin: SketchProfile = {
+      points: [
+        { id: "a", x: 0, z: 0 }, { id: "b", x: 10, z: 0 },
+        { id: "c", x: 0, z: 0 }, { id: "d", x: -10, z: 0 },
+      ],
+      segments: [
+        { id: "s1", startId: "a", endId: "b", kind: "line" },
+        { id: "s2", startId: "c", endId: "d", kind: "line" },
+      ],
+      stroke: leftStroke,
+    };
+    const joined = joinOpenEnds(twoJoin, "a")!;
+    const bJoined = boundsOf(strokedSketchProfile(runtime, joined))!;
+    expect(bJoined.minZ).toBeCloseTo(-2, 6);
+    expect(bJoined.maxZ).toBeCloseTo(0, 6);
 
     // Two separate open lines drawn in opposite directions each use their own direction.
     const twoLines: SketchProfile = {
@@ -488,7 +586,7 @@ describe("one-sided open sketch stroke (#3115)", () => {
         { id: "sa", startId: "a0", endId: "a1", kind: "line" },
         { id: "sb", startId: "b0", endId: "b1", kind: "line" },
       ],
-      stroke: { width: 2, align: "center", join: "miter", cap: "flat", side: "left" },
+      stroke: leftStroke,
     };
     const both = strokedSketchProfile(runtime, twoLines)!;
     // Top line goes +x -> left is z in [-2, 0]; bottom line goes -x -> left is z in [20, 22].
@@ -497,18 +595,28 @@ describe("one-sided open sketch stroke (#3115)", () => {
     expect(b.maxZ).toBeCloseTo(22, 6);
   });
 
-  it("handles mirroring in sketch and negative stretch, keeping left/right mirror-symmetric", () => {
+  it("handles mirroring in sketch (before or after setting side) and negative stretch, keeping left/right mirror-symmetric", () => {
     let seq = 0;
     const nextId = (prefix: string) => `${prefix}-${++seq}`;
-    const v: SketchProfile = {
+    const vNoSide: SketchProfile = {
       points: [{ id: "p0", x: 5, z: 0 }, { id: "p1", x: 10, z: 10 }, { id: "p2", x: 15, z: 0 }],
       segments: [{ id: "s0", startId: "p0", endId: "p1", kind: "line" }, { id: "s1", startId: "p1", endId: "p2", kind: "line" }],
-      stroke: { width: 2, align: "center", join: "miter", cap: "flat", side: "left" },
     };
-    const mirrored = mirrorSketchSelection(v, { kind: "multiple", pointIds: ["p0", "p1", "p2"], segmentIds: ["s0", "s1"] }, SKETCH_MIRROR_VERTICAL, nextId)!;
+    const leftStroke: SketchStroke = { width: 2, align: "center", join: "miter", cap: "flat", side: "left" };
+    const v: SketchProfile = { ...vNoSide, stroke: leftStroke };
     const origArea = area(strokedSketchProfile(runtime, v));
-    const bothArea = area(strokedSketchProfile(runtime, mirrored.profile));
-    expect(bothArea).toBeCloseTo(origArea * 2, 5);
+
+    // Mirror with `side` already set.
+    const mirroredWithSide = mirrorSketchSelection(v, { kind: "multiple", pointIds: ["p0", "p1", "p2"], segmentIds: ["s0", "s1"] }, SKETCH_MIRROR_VERTICAL, nextId)!;
+    expect(area(strokedSketchProfile(runtime, mirroredWithSide.profile))).toBeCloseTo(origArea * 2, 5);
+
+    // Mirror BEFORE `side` is set, then set `side` afterwards: the two halves are still exact mirror images.
+    const mirroredBeforeSide = mirrorSketchSelection(vNoSide, { kind: "multiple", pointIds: ["p0", "p1", "p2"], segmentIds: ["s0", "s1"] }, SKETCH_MIRROR_VERTICAL, nextId)!;
+    const strokedAfterSide = strokedSketchProfile(runtime, { ...mirroredBeforeSide.profile, stroke: leftStroke })!;
+    expect(area(strokedAfterSide)).toBeCloseTo(origArea * 2, 5);
+    const sb = boundsOf(strokedAfterSide)!;
+    expect(sb.minX).toBeCloseTo(-sb.maxX, 5);
+
     // Negative stretch swaps side; positive stretch keeps it.
     expect(stretchedSketchProfile(v, -1, 1).stroke?.side).toBe("right");
     expect(stretchedSketchProfile(v, 2, 2).stroke?.side).toBe("left");
@@ -556,6 +664,17 @@ describe("one-sided open sketch stroke (#3115)", () => {
     const loadedNoSide = await importLylProject(noSideBytes);
     expect(loadedNoSide.shapes[0].sketchProfile?.stroke).toEqual({ width: 2, align: "outside", join: "miter", cap: "flat" });
     expect("side" in loadedNoSide.shapes[0].sketchProfile!.stroke!).toBe(false);
+
+    // Older or newer files with stroke width 0 or an unknown future stroke.side value still open cleanly.
+    const zeroWidthBytes = await exportLylProject(makeInput({ width: 0, align: "center", join: "miter", cap: "flat" }));
+    const loadedZero = await importLylProject(zeroWidthBytes);
+    expect(loadedZero.shapes).toHaveLength(1);
+    expect(normalizeSketchStroke(loadedZero.shapes[0].sketchProfile?.stroke)).toBeUndefined();
+
+    const futureSideBytes = await exportLylProject(makeInput({ width: 2, align: "center", join: "miter", cap: "flat", side: "future-side" as never }));
+    const loadedFuture = await importLylProject(futureSideBytes);
+    expect(loadedFuture.shapes).toHaveLength(1);
+    expect(normalizeSketchStroke(loadedFuture.shapes[0].sketchProfile?.stroke)).toEqual({ width: 2, align: "center", join: "miter", cap: "flat" });
   });
 
   it("wires Left / Centred / Right choices in SketchStrokePanel and ShapeInspector Fill", () => {

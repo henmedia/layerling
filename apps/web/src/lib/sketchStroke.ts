@@ -1,7 +1,9 @@
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
 import { freeManifold } from "@/lib/manifoldHandle";
-import { orderedCadSketchPaths, silhouetteSketchProfile, type OrderedCadSketchPath } from "@/lib/sketchCadProfile";
+import { orderedCadSketchPaths, orientedOpenPath, silhouetteSketchProfile, type OrderedCadSketchPath } from "@/lib/sketchCadProfile";
 import type { SketchProfile, SketchStroke, SketchStrokeAlign, SketchStrokeCap, SketchStrokeJoin, SketchStrokeSide } from "@/types/layerling";
+
+export { orientedOpenPath };
 
 /**
  * Stroke for sketches (#154): instead of filling its outlines, a sketch can be drawn as a line of
@@ -153,32 +155,6 @@ function ccw(points: Vec[]) {
   return area < 0 ? [...points].reverse() : points;
 }
 
-/**
- * Orients an open path in the direction its segments were drawn (#3115): majority of segments running startId -> endId;
- * on a tie (e.g. two lines drawn towards each other), follows the drawn direction of the segment with the smallest id.
- * Stable when points move, segments are reordered, or a segment is added at either end.
- */
-export function orientedOpenPath(path: OrderedCadSketchPath): OrderedCadSketchPath {
-  if (path.closed || path.steps.length === 0) return path;
-  let forward = 0;
-  let backward = 0;
-  let anchor = path.steps[0];
-  for (const step of path.steps) {
-    if (step.segment.startId === step.from.id) forward += 1;
-    else backward += 1;
-    if (step.segment.id < anchor.segment.id) anchor = step;
-  }
-  const reverse = forward !== backward
-    ? backward > forward
-    : anchor.segment.startId !== anchor.from.id;
-  if (!reverse) return path;
-  return {
-    ...path,
-    points: [...path.points].reverse(),
-    steps: [...path.steps].reverse().map((step) => ({ segment: step.segment, from: step.to, to: step.from })),
-  };
-}
-
 /** Sutherland-Hodgman clip of a polygon to the closed half-plane `(p - origin) . normal >= 0`. */
 function clipPolygonByHalfPlane(poly: Vec[], origin: Vec, normal: Vec): Vec[] {
   if (poly.length < 3) return [];
@@ -314,11 +290,61 @@ function strokeOpenPathOneSided(runtime: ManifoldToplevel, keep: Keep, points: V
     else if (turn * sideSign > 1e-9) isInner[i] = true;
   }
 
+  // Precompute segment bounding boxes sorted along the wider axis (with prefix max) so crossing detection
+  // and forbidden-side hit lookup stay near-linear instead of quadratic on long polylines (#3115).
+  const segMinX = new Float64Array(segCount);
+  const segMaxX = new Float64Array(segCount);
+  const segMinZ = new Float64Array(segCount);
+  const segMaxZ = new Float64Array(segCount);
+  let totalMinX = Infinity;
+  let totalMaxX = -Infinity;
+  let totalMinZ = Infinity;
+  let totalMaxZ = -Infinity;
+  for (let i = 0; i < segCount; i += 1) {
+    const a = points[i];
+    const b = points[i + 1];
+    const minX = a.x < b.x ? a.x : b.x;
+    const maxX = a.x > b.x ? a.x : b.x;
+    const minZ = a.z < b.z ? a.z : b.z;
+    const maxZ = a.z > b.z ? a.z : b.z;
+    segMinX[i] = minX;
+    segMaxX[i] = maxX;
+    segMinZ[i] = minZ;
+    segMaxZ[i] = maxZ;
+    if (minX < totalMinX) totalMinX = minX;
+    if (maxX > totalMaxX) totalMaxX = maxX;
+    if (minZ < totalMinZ) totalMinZ = minZ;
+    if (maxZ > totalMaxZ) totalMaxZ = maxZ;
+  }
+  const sweepX = (totalMaxX - totalMinX) >= (totalMaxZ - totalMinZ);
+  const pMin = sweepX ? segMinX : segMinZ;
+  const pMax = sweepX ? segMaxX : segMaxZ;
+  const sMin = sweepX ? segMinZ : segMinX;
+  const sMax = sweepX ? segMaxZ : segMaxX;
+  const sortedSegs = Array.from({ length: segCount }, (_, i) => i).sort((a, b) => pMin[a] - pMin[b]);
+  const sortedMin = new Float64Array(segCount);
+  const prefixMax = new Float64Array(segCount);
+  let runningMax = -Infinity;
+  for (let k = 0; k < segCount; k += 1) {
+    const idx = sortedSegs[k];
+    sortedMin[k] = pMin[idx];
+    if (pMax[idx] > runningMax) runningMax = pMax[idx];
+    prefixMax[k] = runningMax;
+  }
+
   // Track self-crossing segment pairs so a line crossing itself stays a union as today.
   const crossingPairs = new Set<string>();
   const pairKey = (i: number, j: number) => (i < j ? `${i}:${j}` : `${j}:${i}`);
-  for (let i = 0; i < segCount; i += 1) {
-    for (let j = i + 2; j < segCount; j += 1) {
+  for (let a = 0; a < segCount; a += 1) {
+    const i = sortedSegs[a];
+    const maxPrimary = pMax[i];
+    const minSecondary = sMin[i];
+    const maxSecondary = sMax[i];
+    for (let b = a + 1; b < segCount; b += 1) {
+      if (sortedMin[b] > maxPrimary) break;
+      const j = sortedSegs[b];
+      if (Math.abs(i - j) < 2) continue;
+      if (sMax[j] < minSecondary || sMin[j] > maxSecondary) continue;
       if (segmentsProperlyCross(points[i], points[i + 1], points[j], points[j + 1])) {
         crossingPairs.add(pairKey(i, j));
       }
@@ -355,31 +381,66 @@ function strokeOpenPathOneSided(runtime: ManifoldToplevel, keep: Keep, points: V
     return cached;
   };
 
-  const clipPiece = (rawPoly: Vec[], ownerSegments: readonly number[], adjacentInnerSegments: readonly number[]): CrossSection | null => {
+  const clipPiece = (rawPoly: Vec[], ownerA: number, ownerB: number, adjA: number, adjB: number): CrossSection | null => {
     let poly = rawPoly;
-    for (const k of adjacentInnerSegments) {
-      poly = clipPolygonByHalfPlane(poly, points[k], normals[k]);
+    if (adjA >= 0) {
+      poly = clipPolygonByHalfPlane(poly, points[adjA], normals[adjA]);
       if (poly.length < 3) return null;
     }
-    const ordered = ccw(poly);
-    let section = keep(new runtime.CrossSection([toPolygon(ordered)]));
-    if (section.isEmpty() || section.area() <= 1e-12) return null;
+    if (adjB >= 0) {
+      poly = clipPolygonByHalfPlane(poly, points[adjB], normals[adjB]);
+      if (poly.length < 3) return null;
+    }
+    let area2 = 0;
+    let polyMinP = Infinity;
+    let polyMaxP = -Infinity;
+    let polyMinS = Infinity;
+    let polyMaxS = -Infinity;
+    for (let i = 0; i < poly.length; i += 1) {
+      const pt = poly[i];
+      const next = poly[(i + 1) % poly.length];
+      area2 += pt.x * next.z - next.x * pt.z;
+      const pv = sweepX ? pt.x : pt.z;
+      const sv = sweepX ? pt.z : pt.x;
+      if (pv < polyMinP) polyMinP = pv;
+      if (pv > polyMaxP) polyMaxP = pv;
+      if (sv < polyMinS) polyMinS = sv;
+      if (sv > polyMaxS) polyMaxS = sv;
+    }
+    if (Math.abs(area2) * 0.5 <= 1e-12) return null;
+    const ordered = area2 < 0 ? [...poly].reverse() : poly;
 
-    const hitSegments = new Set<number>();
-    for (let j = 0; j < segCount; j += 1) {
-      if (ownerSegments.includes(j) || adjacentInnerSegments.includes(j)) continue;
-      if (ownerSegments.some((owner) => crossingPairs.has(pairKey(owner, j)))) continue;
+    // Binary search upper bound where sortedMin[k] <= polyMaxP, then scan backwards while prefixMax[k] >= polyMinP.
+    let lo = 0;
+    let hi = segCount;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (sortedMin[mid] <= polyMaxP) lo = mid + 1;
+      else hi = mid;
+    }
+    const hitSegments: number[] = [];
+    const hasCrossings = crossingPairs.size > 0;
+    for (let k = lo - 1; k >= 0; k -= 1) {
+      if (prefixMax[k] < polyMinP) break;
+      const j = sortedSegs[k];
+      if (pMax[j] < polyMinP || sMax[j] < polyMinS || sMin[j] > polyMaxS) continue;
+      if (j === ownerA || j === ownerB || j === adjA || j === adjB) continue;
+      if (hasCrossings && ((ownerA >= 0 && crossingPairs.has(pairKey(ownerA, j))) || (ownerB >= 0 && crossingPairs.has(pairKey(ownerB, j))))) continue;
       if (segmentIntersectsConvexPoly(points[j], points[j + 1], ordered)) {
-        hitSegments.add(j);
+        hitSegments.push(j);
       }
     }
-    if (hitSegments.size > 0) {
+
+    let section = keep(new runtime.CrossSection([toPolygon(ordered)]));
+    if (hitSegments.length > 0) {
+      if (hitSegments.length > 1) hitSegments.sort((a, b) => a - b);
       const barriers: CrossSection[] = [];
       const addedSegs = new Set<number>();
       const addedCorners = new Set<number>();
       const addSeg = (j: number) => {
         if (j < 0 || j >= segCount || addedSegs.has(j)) return;
-        if (ownerSegments.includes(j) || ownerSegments.some((owner) => crossingPairs.has(pairKey(owner, j)))) return;
+        if (j === ownerA || j === ownerB) return;
+        if (hasCrossings && ((ownerA >= 0 && crossingPairs.has(pairKey(ownerA, j))) || (ownerB >= 0 && crossingPairs.has(pairKey(ownerB, j))))) return;
         addedSegs.add(j);
         barriers.push(forbiddenSegmentBarrier(j));
       };
@@ -413,15 +474,14 @@ function strokeOpenPathOneSided(runtime: ManifoldToplevel, keep: Keep, points: V
     const a = ends[i];
     const b = ends[i + 1];
     const n = { x: normals[i].x * w, z: normals[i].z * w };
-    const adjInner: number[] = [];
-    if (i > 0 && isInner[i]) adjInner.push(i - 1);
-    if (i + 1 < segCount && isInner[i + 1]) adjInner.push(i + 1);
+    const adjA = i > 0 && isInner[i] ? i - 1 : -1;
+    const adjB = i + 1 < segCount && isInner[i + 1] ? i + 1 : -1;
     const piece = clipPiece([
       a,
       b,
       { x: b.x + n.x, z: b.z + n.z },
       { x: a.x + n.x, z: a.z + n.z },
-    ], [i], adjInner);
+    ], i, -1, adjA, adjB);
     if (piece) pieces.push(piece);
   }
 
@@ -446,7 +506,7 @@ function strokeOpenPathOneSided(runtime: ManifoldToplevel, keep: Keep, points: V
         }
       }
     }
-    const piece = clipPiece(joinPoly, [i - 1, i], []);
+    const piece = clipPiece(joinPoly, i - 1, i, -1, -1);
     if (piece) pieces.push(piece);
   }
 
@@ -454,16 +514,20 @@ function strokeOpenPathOneSided(runtime: ManifoldToplevel, keep: Keep, points: V
     const startEdgeEnd = { x: points[0].x + normals[0].x * w, z: points[0].z + normals[0].z * w };
     const startCap = clipPiece(
       semicircleCapPolygon(points[0], startEdgeEnd, { x: -dirs[0].x, z: -dirs[0].z }, half),
-      [0],
-      segCount > 1 && isInner[1] ? [1] : [],
+      0,
+      -1,
+      segCount > 1 && isInner[1] ? 1 : -1,
+      -1,
     );
     if (startCap) pieces.push(startCap);
     const last = points.length - 1;
     const endEdgeEnd = { x: points[last].x + normals[segCount - 1].x * w, z: points[last].z + normals[segCount - 1].z * w };
     const endCap = clipPiece(
       semicircleCapPolygon(points[last], endEdgeEnd, dirs[segCount - 1], half),
-      [segCount - 1],
-      segCount > 1 && isInner[last - 1] ? [segCount - 2] : [],
+      segCount - 1,
+      -1,
+      segCount > 1 && isInner[last - 1] ? segCount - 2 : -1,
+      -1,
     );
     if (endCap) pieces.push(endCap);
   }
@@ -568,7 +632,7 @@ export function strokedSketchProfile(runtime: ManifoldToplevel, profile: SketchP
   if (!stroke) return null;
   const paths = orderedCadSketchPaths(profile);
   const closed = paths.filter((path) => path.closed).map(sampledPath).filter((loop) => loop.length >= 3);
-  const open = paths.filter((path) => !path.closed).map((path) => sampledPath(stroke.side ? orientedOpenPath(path) : path)).filter((line) => line.length >= 2);
+  const open = paths.filter((path) => !path.closed).map((path) => sampledPath(stroke.side ? orientedOpenPath(path, profile.segments) : path)).filter((line) => line.length >= 2);
   const made: CrossSection[] = [];
   const keep: Keep = (section) => {
     made.push(section);

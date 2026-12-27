@@ -1,3 +1,4 @@
+import { preserveOpenPathDirections } from "@/lib/sketchCadProfile";
 import { changesLockedOutline } from "@/lib/sketchLock";
 import { addLineIntersectionPoints } from "@/lib/sketchPointRefinement";
 import { removeSketchSegments } from "@/lib/sketchSegmentCurve";
@@ -52,7 +53,8 @@ export function copySketchSelection(profile: SketchProfile, selection: SketchCli
   const pointIds = new Set(copied.points.map((point) => point.id));
   const leftBehind = profile.segments.filter((segment) => pointIds.has(segment.startId) !== pointIds.has(segment.endId));
   if (!leftBehind.length) return copied;
-  const { points, segments } = removeSketchSegments({ points: copied.points.map(({ locked: _locked, ...point }) => point), segments: [...copied.segments, ...leftBehind] }, leftBehind.map((segment) => segment.id));
+  const cleaned = removeSketchSegments({ points: copied.points.map(({ locked: _locked, ...point }) => point), segments: [...copied.segments, ...leftBehind] }, leftBehind.map((segment) => segment.id));
+  const { points, segments } = preserveOpenPathDirections(profile, cleaned);
   return { ...copied, points, segments };
 }
 

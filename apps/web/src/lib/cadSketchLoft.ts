@@ -88,9 +88,8 @@ function movedWire(cad: OcctKernel, wire: ShapeHandle, delta: number, join: numb
 /** The loops of one end in the sketch's plane: its outline and holes, or the two sides of its line. */
 function sectionLoops(cad: OcctKernel, profile: SketchProfile, stroke: SketchStroke | undefined, own: OwnShape): Section {
   if (stroke) {
-    const allPaths = orderedCadSketchPaths(profile);
-    const paths = allPaths.filter((path) => path.closed);
-    if (allPaths.some((path) => !path.closed) || paths.length !== 1 || stroke.join === "bevel" || !(stroke.align === "outside" || stroke.align === "inside" || stroke.align === "center")) {
+    const paths = orderedCadSketchPaths(profile).filter((path) => path.closed);
+    if (paths.length !== 1 || stroke.join === "bevel" || !(stroke.align === "outside" || stroke.align === "inside" || stroke.align === "center")) {
       throw new Error(SKETCH_LOFT_STROKE_UNSUPPORTED);
     }
     const base = own(pathWire(cad, paths[0]));
