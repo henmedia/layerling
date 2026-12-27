@@ -66,8 +66,13 @@ function facesAcross(own: Float64Array) {
   // The sides at each edge, as a list linked through the sides: `last` names the one met last, `before` the one before it.
   const last = new Map<number, number>();
   const before = new Int32Array(ids.length).fill(-1);
-  const edges = Float64Array.from(ids, (from, side) => Math.min(from, ids[next(side)]) * count + Math.max(from, ids[next(side)]));
+  const edges = Float64Array.from(ids, (from, side) => {
+    const to = ids[next(side)];
+    // A collapsed zero-length edge has no direction and must not bridge unrelated triangles sharing a single corner.
+    return from === to ? -1 : Math.min(from, to) * count + Math.max(from, to);
+  });
   edges.forEach((edge, side) => {
+    if (edge < 0) return;
     before[side] = last.get(edge) ?? -1;
     last.set(edge, side);
   });
@@ -77,11 +82,14 @@ function facesAcross(own: Float64Array) {
     return Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) > 1e-9 * Math.hypot(ux, uy, uz) * Math.hypot(vx, vy, vz);
   };
   return Int32Array.from(edges, (edge, side) => {
+    if (edge < 0) return -1;
     let best = -1;
+    let bestTurn = Infinity;
     let found = 0;
     for (let other = last.get(edge)!; other >= 0; other = before[other]) {
       if (other === side || ids[other] !== ids[next(side)]) continue;
-      if (best < 0 || turnThrough(own, side, other) < turnThrough(own, side, best)) best = other;
+      const turn = turnThrough(own, side, other);
+      if (best < 0 || turn < bestTurn) { best = other; bestTurn = turn; }
       found += 1;
     }
     // A face without an area has no inside to go round through: among several it joins none.
@@ -197,8 +205,26 @@ export function recolourOpenscadCutFaces(positions: ArrayLike<number>, triangles
     }
     if (volume > 0) bodies.push(shell);
     else if (keys[triangles[start]] === cutKey) {
-      const corners = [0, 3, 6].map((corner) => slanted(own[start * 9 + corner], own[start * 9 + corner + 1], own[start * 9 + corner + 2]));
-      const [x, y, z] = [0, 1, 2].map((axis) => (corners[0][axis] + corners[1][axis] + corners[2][axis]) / 3);
+      // Sample just behind the largest non-degenerate face, into the enclosing material (as paintedColourBodies does),
+      // so a degenerate first triangle or a second body sitting flush inside the hollow does not steal its colour.
+      let largest = start;
+      let most = -1;
+      let bestNx = 0, bestNy = 0, bestNz = 0;
+      for (const face of shell) {
+        const at = face * 9;
+        const ux = own[at + 3] - own[at], uy = own[at + 4] - own[at + 1], uz = own[at + 5] - own[at + 2];
+        const vx = own[at + 6] - own[at], vy = own[at + 7] - own[at + 1], vz = own[at + 8] - own[at + 2];
+        const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+        const area = Math.hypot(nx, ny, nz);
+        if (area > most) { largest = face; most = area; bestNx = nx; bestNy = ny; bestNz = nz; }
+      }
+      const at = largest * 9;
+      const behind = most > 0 ? Math.min(1e-4, Math.sqrt(most) / 100) / most : 0;
+      const [x, y, z] = slanted(
+        (own[at] + own[at + 3] + own[at + 6]) / 3 - bestNx * behind,
+        (own[at + 1] + own[at + 4] + own[at + 7]) / 3 - bestNy * behind,
+        (own[at + 2] + own[at + 5] + own[at + 8]) / 3 - bestNz * behind,
+      );
       hollows.push({ shell, x, y, z, distance: Infinity, key: first });
     }
   }
