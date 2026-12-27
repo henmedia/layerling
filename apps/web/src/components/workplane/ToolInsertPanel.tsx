@@ -567,6 +567,12 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
     setCorrections(outlineDrag.corrections);
     change({ labels: outlineDrag.labels });
   };
+  // A second finger lifted or taken by the browser leaves the first one's drag alone.
+  const cancelPictureDrag = (event: React.PointerEvent) => {
+    if (event.isPrimary === false) return;
+    setGripDrag(null);
+    cancelOutline();
+  };
   const setAllCorrections = (next: PocketCorrection[]) => {
     change({ labels: labelsOfChangedCorrections(settings.labels, corrections, next) });
     setCorrections(next);
@@ -693,7 +699,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
       onPointerMove={moveGrip}
       onPointerLeave={() => setHover(null)}
       onPointerUp={dropGrip}
-      onPointerCancel={(event) => { if (event.isPrimary === false) return; setGripDrag(null); cancelOutline(); }}
+      onPointerCancel={cancelPictureDrag}
       onLostPointerCapture={() => setGripDrag(null)}
     >
       <rect className="tool-insert-ground" x={frame.left} y={frame.top} width={frame.width} height={frame.height} onPointerDown={addGrip} onLostPointerCapture={() => dropOutline()} />
