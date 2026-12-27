@@ -12191,8 +12191,8 @@ export function ShapeInspector({
           </button>
           {taperOpen ? (
             <div className="property-list" id={`taper-${shape.id}`}>
-              <ShapePropertyRows formulas={shape.formulas} onFormula={noteFormula} properties={taperProperties} defaults={propertyDefaults?.taper} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} />
               {partsTapered ? <p className="cylinder-wrap-hint" data-testid="parts-own-taper">{partsOwnDeformHint}</p> : null}
+              <ShapePropertyRows formulas={shape.formulas} onFormula={noteFormula} properties={taperProperties} defaults={propertyDefaults?.taper} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} />
               {deformZones > 0 && onDeformKeepingZones && hasZoneDeform(shape) ? (
                 <div className="keep-shape-zone-deform">
                   <p className="cylinder-wrap-hint">{t("inspector.deformZonesHint", { count: deformZones })}</p>
@@ -12219,8 +12219,8 @@ export function ShapeInspector({
           </button>
           {twistOpen ? (
             <div className="property-list" id={`twist-${shape.id}`}>
-              <ShapePropertyRows formulas={shape.formulas} onFormula={noteFormula} properties={twistProperties} defaults={propertyDefaults?.twist} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} />
               {partsTwisted ? <p className="cylinder-wrap-hint" data-testid="parts-own-twist">{partsOwnDeformHint}</p> : null}
+              <ShapePropertyRows formulas={shape.formulas} onFormula={noteFormula} properties={twistProperties} defaults={propertyDefaults?.twist} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} />
               {deformZones > 0 && onDeformKeepingZones && hasZoneDeform(shape) ? (
                 <div className="keep-shape-zone-deform">
                   <p className="cylinder-wrap-hint">{t("inspector.deformZonesHint", { count: deformZones })}</p>
