@@ -124,6 +124,12 @@ In Chrome o Edge apri le impostazioni, fai clic sotto {{ui:workspace.controls}} 
 
 Per saperne di più: [Muoversi nella scena](chapter:view-and-workplane#moving-around)
 
+### Mentre sposto la vista il progetto si chiude e compare la pagina iniziale. Perché?
+
+Un mouse con rotellina inclinabile può inviare «Indietro» al browser se premi la rotellina un po’ di lato. Finché tieni premuto il pulsante centrale, layerling ignora Indietro. Se un’inclinazione o un pulsante laterale ti fa uscire comunque, apri le impostazioni e in {{ui:workspace.controls}} disattiva {{ui:workspace.browserBackLeaves}}.
+
+Per saperne di più: [Muoversi nella scena](chapter:view-and-workplane#moving-around)
+
 ### Un clic su Alto del cubo di vista fa girare tutto il mio progetto. Perché?
 
 Alto gira sempre la vista in modo che il fronte del piatto stia in basso. Se prima guardavi da dietro o di lato, il progetto ruota per arrivarci. Per lasciare la vista ruotata com'è, apri le impostazioni e in {{ui:workspace.appearance}} attiva {{ui:workspace.viewCubeKeepsTurn}}: Alto e Basso, e i tasti [[5]] e [[6]], guardano allora dritto in basso o in alto e mantengono la rotazione, arrotondata al quarto di giro più vicino.

@@ -124,6 +124,12 @@ Chrome 또는 Edge에서 설정을 열고 {{ui:workspace.controls}} 항목 아�
 
 자세히 보기: [화면 이동하기](chapter:view-and-workplane#moving-around)
 
+### 보기를 옮기는 중에 디자인이 닫히고 시작 페이지가 나타납니다. 왜 그런가요?
+
+틸트 휠 마우스는 휠을 약간 비스듬히 누르면 브라우저에 ‘뒤로’를 보낼 수 있습니다. 가운데 버튼을 누르고 있는 동안 layerling은 뒤로를 무시합니다. 그래도 기울임이나 측면 버튼 때문에 나가게 되면 설정을 열고 {{ui:workspace.controls}}에서 {{ui:workspace.browserBackLeaves}} 항목을 끄세요.
+
+자세히 보기: [화면 이동하기](chapter:view-and-workplane#moving-around)
+
 ### 뷰 큐브에서 위(Top)를 클릭하면 디자인 전체가 빙글 돌아갑니다. 왜 그런가요?
 
 위(Top) 보기는 항상 빌드 플레이트의 앞쪽이 화면 아래로 오도록 뷰를 회전시키기 때문입니다. 뒤쪽이나 옆쪽에서 보고 있었다면 그 방향에 맞추기 위해 디자인이 돌아갑니다. 현재 회전 각도를 유지한 채 위에서 보려면 설정을 열고 {{ui:workspace.appearance}} 항목 아래에서 {{ui:workspace.viewCubeKeepsTurn}} 옵션을 켜세요. 그러면 위·아래 보기와 [[5]] 및 [[6]] 키를 눌렀을 때 가장 가까운 90도 회전 각도를 유지한 채 수직 위나 아래로 바라보게 됩니다.

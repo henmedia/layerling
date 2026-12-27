@@ -124,6 +124,12 @@ W Chrome lub Edge otwórz ustawienia, w sekcji {{ui:workspace.controls}} kliknij
 
 Więcej: [Poruszanie się](chapter:view-and-workplane#moving-around)
 
+### Gdy przesuwam widok, projekt się zamyka i pojawia się strona startowa. Dlaczego?
+
+Mysz z przechylanym kółkiem może wysłać do przeglądarki „Wstecz”, gdy naciśniesz kółko lekko w bok. Dopóki trzymasz środkowy przycisk, layerling ignoruje Wstecz. Jeśli przechylenie lub boczny przycisk nadal wyrzuca Cię z projektu, otwórz ustawienia i w {{ui:workspace.controls}} wyłącz {{ui:workspace.browserBackLeaves}}.
+
+Więcej: [Poruszanie się](chapter:view-and-workplane#moving-around)
+
 ### Kliknięcie Góra na kostce widoku obraca cały mój projekt. Dlaczego?
 
 Góra zawsze obraca widok tak, żeby przód płyty był na dole. Jeśli wcześniej patrzyłeś z tyłu albo z boku, projekt obraca się, żeby tam dojść. Aby widok został obrócony tak, jak stoi, otwórz ustawienia i w sekcji {{ui:workspace.appearance}} włącz {{ui:workspace.viewCubeKeepsTurn}}: Góra i Dół oraz klawisze [[5]] i [[6]] patrzą wtedy prosto w dół lub w górę i zachowują obrót, zaokrąglony do najbliższej ćwiartki obrotu.

@@ -124,6 +124,12 @@ In Chrome or Edge, open the settings and under {{ui:workspace.controls}} click {
 
 More: [Moving around](chapter:view-and-workplane#moving-around)
 
+### My design closes and the start page appears while I move the view. Why?
+
+A mouse whose wheel tilts can send the browser's Back when you push the wheel slightly sideways. layerling ignores Back while you hold the middle button. If a tilt or a side button still throws you out, open the settings and under {{ui:workspace.controls}} switch off {{ui:workspace.browserBackLeaves}}.
+
+More: [Moving around](chapter:view-and-workplane#moving-around)
+
 ### Clicking Top on the view cube spins my whole design. Why?
 
 Top always turns the view so the front of the plate is at the bottom. If you were looking from the back or a side, the design swings round to get there. To keep the view turned as it stands, open the settings and under {{ui:workspace.appearance}} switch on {{ui:workspace.viewCubeKeepsTurn}}: Top and Bottom, and the keys [[5]] and [[6]], then look straight down or up and keep the turn, rounded to the nearest quarter turn.

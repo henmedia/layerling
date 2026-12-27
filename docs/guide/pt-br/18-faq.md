@@ -124,6 +124,12 @@ No Chrome ou no Edge, abra as configurações, clique em {{ui:workspace.spaceMou
 
 Saiba mais: [Moving around](chapter:view-and-workplane#moving-around)
 
+### Meu projeto fecha e a página inicial aparece enquanto movo a vista. Por quê?
+
+Um mouse com roda inclinável pode enviar “Voltar” ao navegador quando você aperta a roda um pouco de lado. Enquanto você segura o botão do meio, o layerling ignora o Voltar. Se uma inclinação ou um botão lateral ainda tirar você, abra as configurações e, em {{ui:workspace.controls}}, desative {{ui:workspace.browserBackLeaves}}.
+
+Saiba mais: [Moving around](chapter:view-and-workplane#moving-around)
+
 ### Clicar em Cima no cubo de visualização gira todo o meu projeto. Por quê?
 
 Cima sempre gira a vista para que a frente da mesa fique embaixo. Se você estava olhando de trás ou de lado, o projeto dá a volta para chegar lá. Para manter a vista girada como está, abra as configurações e em {{ui:workspace.appearance}} ative {{ui:workspace.viewCubeKeepsTurn}}: Cima e Baixo, e as teclas [[5]] e [[6]], passam a olhar direto para baixo ou para cima e mantêm o giro, arredondado para o quarto de volta mais próximo.

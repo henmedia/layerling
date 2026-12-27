@@ -124,6 +124,12 @@ I Chrome eller Edge åpner du innstillingene, klikker på {{ui:workspace.spaceMo
 
 Mer: [Bevege seg rundt](chapter:view-and-workplane#moving-around)
 
+### Designet lukkes og startsiden vises mens jeg flytter visningen. Hvorfor?
+
+En mus med vippehjul kan sende «Tilbake» til nettleseren når du trykker hjulet litt skjevt. Så lenge du holder midtknappen, ignorerer layerling Tilbake. Kaster et vipp eller en sideknapp deg likevel ut, åpne innstillingene og slå av {{ui:workspace.browserBackLeaves}} under {{ui:workspace.controls}}.
+
+Mer: [Bevege seg rundt](chapter:view-and-workplane#moving-around)
+
 ### Når jeg klikker på Topp på visningskuben, snur hele designet seg. Hvorfor?
 
 Topp dreier alltid visningen slik at forsiden av platen ligger nederst. Hvis du så bakfra eller fra en side, svinger designet rundt for å komme dit. For å beholde visningen dreid slik den står, åpner du innstillingene og slår på {{ui:workspace.viewCubeKeepsTurn}} under {{ui:workspace.appearance}}: Topp og Bunn, og tastene [[5]] og [[6]], ser da rett ned eller opp og beholder dreiningen, avrundet til nærmeste kvart omdreining.

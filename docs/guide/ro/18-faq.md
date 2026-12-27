@@ -124,6 +124,12 @@ Mai mult: [Bara de vizualizare](chapter:view-and-workplane#the-view-bar)
 
 Mai mult: [Deplasarea prin scenă](chapter:view-and-workplane#moving-around)
 
+### Când mut vederea, proiectul se închide și apare pagina de start. De ce?
+
+Un mouse cu rotiță care se înclină poate trimite „Înapoi” browserului când apeși rotița puțin într-o parte. Cât timp ții apăsat butonul din mijloc, layerling ignoră Înapoi. Dacă o înclinare sau un buton lateral te scoate totuși, deschide setările și dezactivează {{ui:workspace.browserBackLeaves}} la {{ui:workspace.controls}}.
+
+Mai mult: [Deplasarea prin scenă](chapter:view-and-workplane#moving-around)
+
 ### Un clic pe Sus la cubul de vizualizare rotește tot proiectul meu. De ce?
 
 Sus rotește întotdeauna vederea astfel încât partea din față a platformei să fie jos. Dacă te uitai din spate sau dintr-o parte, proiectul se rotește ca să ajungă acolo. Ca să păstrezi vederea rotită așa cum este, deschide setările și, la {{ui:workspace.appearance}}, activează {{ui:workspace.viewCubeKeepsTurn}}: Sus și Jos, precum și tastele [[5]] și [[6]], privesc atunci drept în jos sau în sus și păstrează rotația, rotunjită la cel mai apropiat sfert de tură.

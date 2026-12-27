@@ -124,6 +124,12 @@ No Chrome ou no Edge, abre as definições, clica em {{ui:workspace.spaceMouseCo
 
 Mais informações: [Navegar pela cena](chapter:view-and-workplane#moving-around)
 
+### O meu projeto fecha e aparece a página inicial enquanto movo a vista. Porquê?
+
+Um rato com roda inclinável pode enviar “Retroceder” ao navegador quando carregas na roda um pouco de lado. Enquanto manténs premido o botão do meio, o layerling ignora o Retroceder. Se uma inclinação ou um botão lateral ainda te tirar, abre as definições e, em {{ui:workspace.controls}}, desativa {{ui:workspace.browserBackLeaves}}.
+
+Mais informações: [Navegar pela cena](chapter:view-and-workplane#moving-around)
+
 ### Um clique em Cima no cubo de vista faz rodar todo o meu projeto. Porquê?
 
 Cima roda sempre a vista para que a frente da base fique em baixo. Se estava a olhar de trás ou de lado, o projeto dá a volta para lá chegar. Para manter a vista rodada como está, abra as definições e em {{ui:workspace.appearance}} ative {{ui:workspace.viewCubeKeepsTurn}}: Cima e Baixo, e as teclas [[5]] e [[6]], passam a olhar a direito para baixo ou para cima e mantêm a rotação, arredondada ao quarto de volta mais próximo.

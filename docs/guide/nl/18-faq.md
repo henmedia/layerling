@@ -124,6 +124,12 @@ Open in Chrome of Edge de instellingen, klik onder {{ui:workspace.controls}} op 
 
 Meer: [Rondkijken](chapter:view-and-workplane#rondkijken)
 
+### Mijn ontwerp sluit en de startpagina verschijnt terwijl ik het beeld verschuif. Waarom?
+
+Een muis met een kantelend wiel kan ‘Terug’ naar de browser sturen als je het wiel iets schuin indrukt. Zolang je de middelste knop ingedrukt houdt, negeert layerling Terug. Gooit een kanteling of zijknop je er toch uit, open dan de instellingen en zet onder {{ui:workspace.controls}} {{ui:workspace.browserBackLeaves}} uit.
+
+Meer: [Rondkijken](chapter:view-and-workplane#rondkijken)
+
 ### Een klik op Boven van de weergavekubus draait mijn hele ontwerp rond. Waarom?
 
 Boven draait de weergave altijd zo dat de voorkant van de plaat onderaan ligt. Keek je eerst van achteren of van opzij, dan zwaait het ontwerp daarvoor rond. Wil je de weergave gedraaid houden zoals ze staat, open dan de instellingen en zet onder {{ui:workspace.appearance}} {{ui:workspace.viewCubeKeepsTurn}} aan: Boven en Onder, en de toetsen [[5]] en [[6]], kijken dan recht omlaag of omhoog en houden de draaiing, afgerond op de dichtstbijzijnde kwartslag.

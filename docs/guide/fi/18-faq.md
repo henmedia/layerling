@@ -124,6 +124,12 @@ Avaa Chromessa tai Edgessä asetukset, napsauta kohdassa {{ui:workspace.controls
 
 Lisätietoja: [Liikkuminen näkymässä](chapter:view-and-workplane#moving-around)
 
+### Suunnitelmani sulkeutuu ja aloitussivu tulee näkyviin, kun siirrän näkymää. Miksi?
+
+Kallistuvalla rullalla varustettu hiiri voi lähettää selaimelle Takaisin-komennon, kun painat rullaa hieman vinoon. Kun pidät keskipainiketta pohjassa, layerling ohittaa Takaisin-komennon. Jos kallistus tai sivupainike silti heittää sinut ulos, avaa asetukset ja kytke kohdassa {{ui:workspace.controls}} pois {{ui:workspace.browserBackLeaves}}.
+
+Lisätietoja: [Liikkuminen näkymässä](chapter:view-and-workplane#moving-around)
+
 ### Näkymäkuution yläpinnan napsauttaminen pyöräyttää koko suunnitelman. Miksi?
 
 Ylä-näkymä kääntää katselusuunnan aina niin, että tulostusalustan etureuna on alhaalla. Jos katsoit takaa tai sivulta, suunnitelma kääntyy sen mukana. Jos haluat säilyttää näkymän nykyisen kierron, avaa asetukset ja ota kohdassa {{ui:workspace.appearance}} käyttöön asetus {{ui:workspace.viewCubeKeepsTurn}}: silloin Ylä- ja Alanäkymä sekä näppäimet [[5]] ja [[6]] katsovat suoraan alas tai ylös säilyttäen kierron lähimpään neljänneskierrokseen pyöristettynä.

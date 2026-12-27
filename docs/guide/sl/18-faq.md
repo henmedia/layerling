@@ -124,6 +124,12 @@ V Chromu ali Edgeu odpri nastavitve, pod {{ui:workspace.controls}} klikni {{ui:w
 
 Več: [Premikanje](chapter:view-and-workplane#premikanje)
 
+### Med premikanjem pogleda se moj osnutek zapre in pokaže se začetna stran. Zakaj?
+
+Miška z nagibnim koleščkom lahko brskalniku pošlje ukaz Nazaj, če kolešček pritisneš nekoliko postrani. Dokler držiš srednji gumb, layerling ukaz Nazaj prezre. Če te nagib ali stranski gumb vseeno vrže ven, odpri nastavitve in pod {{ui:workspace.controls}} izklopi {{ui:workspace.browserBackLeaves}}.
+
+Več: [Premikanje](chapter:view-and-workplane#premikanje)
+
 ### Klik na Zgoraj na kocki pogleda zavrti ves moj načrt. Zakaj?
 
 Zgoraj pogled vedno zavrti tako, da je sprednja stran plošče spodaj. Če si prej gledal od zadaj ali od strani, se načrt zato zavrti naokrog. Če želiš, da pogled ostane zavrten, kot je, odpri nastavitve in pod {{ui:workspace.appearance}} vklopi {{ui:workspace.viewCubeKeepsTurn}}: Zgoraj in Spodaj ter tipki [[5]] in [[6]] potem pogledajo naravnost navzdol ali navzgor in obdržijo zasuk, zaokrožen na najbližjo četrtino obrata.

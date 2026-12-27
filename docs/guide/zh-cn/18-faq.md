@@ -124,6 +124,12 @@ layerling 从浏览器中安装：安装后它有自己的图标和窗口，没�
 
 更多：[移动视图](chapter:view-and-workplane#moving-around)
 
+### 移动视图时设计被关闭并出现起始页，为什么？
+
+带可倾斜滚轮的鼠标，在滚轮稍微偏向一侧按下时，可能会向浏览器发送“后退”。按住中键时，layerling 会忽略后退。如果倾斜滚轮或侧键仍然让你退出，请打开设置，在{{ui:workspace.controls}}中关闭{{ui:workspace.browserBackLeaves}}。
+
+更多：[移动视图](chapter:view-and-workplane#moving-around)
+
 ### 点击视图立方体的顶面，整个设计都转了一圈，为什么？
 
 顶面总是把视图转到打印板正面朝下的方向。如果你之前是从后面或侧面看的，设计就会为此转过来。要让视图保持当前的旋转，请打开设置，在{{ui:workspace.appearance}}下开启{{ui:workspace.viewCubeKeepsTurn}}：之后顶面和底面以及 [[5]] 和 [[6]] 键会正对下方或上方，并保留旋转，取整到最近的四分之一圈。

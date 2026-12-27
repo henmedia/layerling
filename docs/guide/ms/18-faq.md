@@ -124,6 +124,12 @@ Dalam Chrome atau Edge, buka tetapan dan di bawah {{ui:workspace.controls}} klik
 
 Lagi: [Bergerak di sekitar paparan](chapter:view-and-workplane#moving-around)
 
+### Reka bentuk saya tertutup dan halaman permulaan muncul semasa saya menggerakkan paparan. Mengapa?
+
+Tetikus dengan roda yang boleh senget boleh menghantar “Kembali” kepada pelayar apabila anda menekan roda sedikit ke tepi. Semasa anda menekan butang tengah, layerling mengabaikan Kembali. Jika senget atau butang sisi masih mengeluarkan anda, buka tetapan dan di bawah {{ui:workspace.controls}} matikan {{ui:workspace.browserBackLeaves}}.
+
+Lagi: [Bergerak di sekitar paparan](chapter:view-and-workplane#moving-around)
+
 ### Mengklik Top pada kiub paparan memutarkan keseluruhan reka bentuk saya. Mengapa?
 
 Top sentiasa memutarkan paparan supaya bahagian hadapan plat berada di bahagian bawah. Jika anda melihat dari belakang atau sisi, reka bentuk akan berpusing untuk mencapai kedudukan itu. Untuk mengekalkan paparan berpusing seperti sedia ada, buka tetapan dan di bawah {{ui:workspace.appearance}} hidupkan {{ui:workspace.viewCubeKeepsTurn}}: Top dan Bottom, serta kekunci [[5]] dan [[6]], kemudian melihat terus ke bawah atau ke atas sambil mengekalkan putaran, dibundarkan kepada suku pusingan terdekat.

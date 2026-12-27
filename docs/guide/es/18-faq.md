@@ -124,6 +124,12 @@ En Chrome o Edge, abre los ajustes, haz clic dentro de {{ui:workspace.controls}}
 
 Más información: [Moverse por la escena](chapter:view-and-workplane#moving-around)
 
+### Al mover la vista, mi diseño se cierra y aparece la página de inicio. ¿Por qué?
+
+Un ratón con rueda basculante puede enviar «Atrás» al navegador si pulsas la rueda un poco de lado. Mientras mantienes pulsado el botón central, layerling ignora Atrás. Si una inclinación o un botón lateral aún te saca, abre los ajustes y en {{ui:workspace.controls}} desactiva {{ui:workspace.browserBackLeaves}}.
+
+Más información: [Moverse por la escena](chapter:view-and-workplane#moving-around)
+
 ### Al hacer clic en Superior en el cubo de vista, todo mi diseño gira. ¿Por qué?
 
 Superior siempre gira la vista para que el frente de la placa quede abajo. Si antes mirabas desde atrás o desde un lado, el diseño da la vuelta para llegar ahí. Para que la vista se quede girada como está, abre los ajustes y en {{ui:workspace.appearance}} activa {{ui:workspace.viewCubeKeepsTurn}}: Superior e Inferior, y las teclas [[5]] y [[6]], miran entonces recto hacia abajo o hacia arriba y mantienen el giro, redondeado al cuarto de vuelta más cercano.

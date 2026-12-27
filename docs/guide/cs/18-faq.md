@@ -124,6 +124,12 @@ V Chrome nebo Edge otevřete nastavení, v {{ui:workspace.controls}} klikněte n
 
 Více: [Pohyb ve scéně](chapter:view-and-workplane#moving-around)
 
+### Při posouvání pohledu se můj návrh zavře a objeví se úvodní stránka. Proč?
+
+Myš s naklápěcím kolečkem může prohlížeči poslat „Zpět“, když kolečko stisknete trochu do strany. Dokud držíte prostřední tlačítko, layerling Zpět ignoruje. Pokud vás naklonění nebo boční tlačítko přesto vyhodí, otevřete nastavení a v části {{ui:workspace.controls}} vypněte {{ui:workspace.browserBackLeaves}}.
+
+Více: [Pohyb ve scéně](chapter:view-and-workplane#moving-around)
+
 ### Klik na Shora na orientační krychli otočí celý můj návrh. Proč?
 
 Shora vždy otočí pohled tak, aby přední strana desky byla dole. Pokud jste se předtím dívali zezadu nebo z boku, návrh se kvůli tomu otočí. Chcete-li, aby pohled zůstal otočený, jak je, otevřete nastavení a v části {{ui:workspace.appearance}} zapněte {{ui:workspace.viewCubeKeepsTurn}}: Shora a Zdola i klávesy [[5]] a [[6]] se pak podívají přímo dolů nebo nahoru a ponechají otočení, zaokrouhlené na nejbližší čtvrtotáčku.

@@ -124,6 +124,12 @@ Chrome veya Edge'de ayarları açın ve {{ui:workspace.controls}} altında {{ui:
 
 Ayrıntılar: [Etrafta gezinme](chapter:view-and-workplane#moving-around)
 
+### Görünümü kaydırırken tasarımım kapanıyor ve başlangıç sayfası açılıyor. Neden?
+
+Tekerleği eğilebilen bir fare, tekerleğe hafif yandan bastığınızda tarayıcıya “Geri” gönderebilir. Orta düğmeyi basılı tuttuğunuz sürece layerling Geri komutunu yok sayar. Bir eğme veya yan düğme yine de sizi atıyorsa ayarları açın ve {{ui:workspace.controls}} altında {{ui:workspace.browserBackLeaves}} seçeneğini kapatın.
+
+Ayrıntılar: [Etrafta gezinme](chapter:view-and-workplane#moving-around)
+
 ### Görünüm küpünde Üst'e tıklamak tüm tasarımımı döndürüyor. Neden?
 
 Üst her zaman görünümü çalışma plakasının önü altta olacak şekilde çevirir. Arkadan veya yandan bakıyorsanız, tasarım oraya gelmek için döner. Görünümü bulunduğu dönüş açısında tutmak için ayarları açın ve {{ui:workspace.appearance}} altında {{ui:workspace.viewCubeKeepsTurn}} seçeneğini etkinleştirin: Üst ve Alt ile [[5]] ve [[6]] tuşları o zaman doğrudan aşağı veya yukarı bakar ve dönüşü en yakın çeyrek tura yuvarlayarak korur.

@@ -124,6 +124,12 @@ layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，�
 
 更多：[移動檢視](chapter:view-and-workplane#moving-around)
 
+### 移動檢視時設計被關閉並出現起始頁，為什麼？
+
+帶可傾斜滾輪的滑鼠，在滾輪稍微偏向一側按下時，可能會向瀏覽器傳送「上一頁」。按住中鍵時，layerling 會忽略上一頁。如果傾斜滾輪或側鍵仍然讓你離開，請開啟設定，在{{ui:workspace.controls}}中關閉{{ui:workspace.browserBackLeaves}}。
+
+更多：[移動檢視](chapter:view-and-workplane#moving-around)
+
 ### 點擊視圖立方體的頂面，整個設計都轉了一圈，為什麼？
 
 頂面總是把檢視轉到列印板正面朝下的方向。如果你之前是從後面或側面看的，設計就會為此轉過來。要讓檢視保持目前的旋轉，請開啟設定，在{{ui:workspace.appearance}}下開啟{{ui:workspace.viewCubeKeepsTurn}}：之後頂面和底面以及 [[5]] 和 [[6]] 鍵會正對下方或上方，並保留旋轉，取整到最近的四分之一圈。
