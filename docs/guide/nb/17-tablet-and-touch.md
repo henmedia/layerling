@@ -18,7 +18,7 @@ layerling kjører i nettleseren på et nettbrett, og som en app fra startskjerme
 | Dreie visningen | Én finger på et tomt område, eller dra i visningskuben. |
 | Zoome visningen | To fingre: spre dem for å komme nærmere, klyp sammen for å gå lenger unna. |
 | Flytte visningen | Dra to fingre sammen over skjermen. |
-| Fjerne utvalget | Trykk på et tomt område. Ikke mens bryteren {{ui:camera.touchRotate}} er på, for da dreier én finger visningen; og når valget {{ui:contextMenu.selectMultiple}} er på, avslutter det første trykket på et tomt område bare modusen og lar utvalget stå som det er – først det neste fjerner det. |
+| Fjerne utvalget | Trykk på et tomt område. Ikke mens bryteren {{ui:camera.touchRotate}} er på, for da dreier én finger visningen; og når valget {{ui:contextMenu.selectMultiple}} er på, avslutter det første trykket på et tomt område bare modusen og lar utvalget stå som det er – først det neste fjerner det. Når egenskapene er festet ({{ui:inspector.keepOpen}}), beholder et trykk på tom plass utvalget til du løsner dem. |
 
 ## Velge flere legemer
 

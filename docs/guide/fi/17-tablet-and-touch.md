@@ -18,7 +18,7 @@ layerling toimii tabletin selaimessa sekä sovelluksena sen aloitusnäytöltä. 
 | Kääntää näkymää | Yksi sormi tyhjässä tilassa, tai vedä näkymäkuutiosta. |
 | Zoomata näkymää | Kaksi sormea: levitä päästäksesi lähemmäs, nipistä mennäksesi kauemmas. |
 | Siirtää näkymää | Liu’uta kahta sormea yhdessä. |
-| Poistaa valinnan | Napauta tyhjää tilaa. Ei kuitenkaan silloin, kun asetus {{ui:camera.touchRotate}} on päällä, sillä silloin yksi sormi kääntää näkymää; ja tilassa {{ui:contextMenu.selectMultiple}} ensimmäinen tyhjän tilan napautus vain lopettaa tilan ja jättää valinnan ennalleen, vasta seuraava poistaa sen. |
+| Poistaa valinnan | Napauta tyhjää tilaa. Ei kuitenkaan silloin, kun asetus {{ui:camera.touchRotate}} on päällä, sillä silloin yksi sormi kääntää näkymää; ja tilassa {{ui:contextMenu.selectMultiple}} ensimmäinen tyhjän tilan napautus vain lopettaa tilan ja jättää valinnan ennalleen, vasta seuraava poistaa sen. Kun ominaisuudet on kiinnitetty ({{ui:inspector.keepOpen}}), tyhjän tilan napautus säilyttää valinnan, kunnes irrotat kiinnityksen. |
 
 ## Usean kappaleen valitseminen
 

@@ -11891,9 +11891,9 @@ html[data-theme="dark"] .letter-size-tag.editing {
 /* The title bar moves the inspector away from the edge. It looks exactly like
    the object list's title bar: same height, colours, buttons and icon sizes. */
 .shape-inspector-header.movable {
-  gap: 8px;
+  gap: 4px;
   height: auto;
-  padding: 10px 14px;
+  padding: 10px 10px;
   background: rgba(248, 246, 244, 0.98);
   border-bottom: 1px solid #ede6da;
   cursor: grab;
@@ -11904,6 +11904,10 @@ html[data-theme="dark"] .letter-size-tag.editing {
 .shape-inspector-header.movable strong.long-word {
   margin-right: 0;
   padding-left: 0;
+}
+
+.shape-inspector-header.movable strong.long-word {
+  font-size: 11.5px;
 }
 
 .shape-inspector-header.movable .inspector-name {
@@ -19213,7 +19217,7 @@ html[data-theme="dark"] .theme-check {
   }
 
   .workplane-stage:has(> .camera-controls[data-two-columns="true"]:not(.collapsed):not(.measure-bar):not([style*="left"])) > .shape-inspector:not(.floating) > .shape-inspector-header.movable > .inspector-header-actions {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
 
   .workplane-stage:has(> .camera-controls[data-two-columns="true"]:not(.collapsed):not(.measure-bar):not([style*="left"])) > .shape-inspector:not(.floating) > .inspector-snap-dock .snap-row {
