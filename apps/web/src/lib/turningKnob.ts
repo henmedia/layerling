@@ -954,7 +954,7 @@ export function turningKnobPlan(fields: TurningKnobFields = {}): TurningKnobPlan
       }
 
       if (!star) {
-        // Fallback when diameter is capped at TURNING_KNOB_MAX_DIAMETER.
+        // Fallback when diameter is capped at TURNING_KNOB_MAX_DIAMETER and minRoot left no feasible star.
         const fallback = findFeasibleNotch(R, Math.min(R - minRoot, Math.max(1.5, R * (1 - cosAlpha) + 0.5)));
         if (fallback) {
           notchDepth = round4(fallback.notch);
@@ -967,11 +967,17 @@ export function turningKnobPlan(fields: TurningKnobFields = {}): TurningKnobPlan
         }
       }
       if (!star) {
-        const nf = Math.max(0.5, Math.min(R - minRoot, R * (1 - cosAlpha) + 0.5));
-        notchDepth = round4(nf);
+        const safeNotch = Math.max(0.5, R * (1 - cosAlpha) + 0.5);
+        const nf = Math.max(0.5, Math.min(R - minRoot, safeNotch));
         tipRadius = TURNING_KNOB_MIN_TIP_RADIUS;
-        star = rawStarNotch(R, R - nf, lobes, tipRadius)!;
+        star = rawStarNotch(R, R - nf, lobes, tipRadius) ?? rawStarNotch(R, R - safeNotch, lobes, tipRadius)!;
+        notchDepth = round4(R - star.rootRadius);
+        minNotchDepth = notchDepth;
+        maxNotchDepth = notchDepth;
+        minTipRadius = tipRadius;
+        maxTipRadius = tipRadius;
       }
+      minDiameter = Math.min(minDiameter, TURNING_KNOB_MAX_DIAMETER);
 
       gripNarrowestDiameter = round4(2 * star.rootRadius);
       // Chamfer inset loop must keep tip radius >= 0.15 mm and lobe neck >= 0.5 mm.
@@ -1016,11 +1022,18 @@ export function turningKnobPlan(fields: TurningKnobFields = {}): TurningKnobPlan
       gripNarrowestDiameter = round4(diameter - 2 * fluteDepth);
       const wave = roundKnurlWave(diameter, flutes, fluteDepth, true);
       const arcs = roundToothArcs(wave, 0);
-      maxChamferFromOutline = Math.max(0, arcs.tooth.radius - 0.1);
+      // When a deep flute's convex ridge sweeps past 180 deg, the neighbouring concave gap arcs pinch
+      // the ridge neck as chamfer insets them outward (gapRadius + inset); cap chamfer so gap arcs stay >= 0.2 mm apart.
+      const fluteBeta = (arcs.tooth.end - arcs.tooth.start) / 2;
+      const fluteMaxFromNeck = fluteBeta >= Math.PI / 2
+        ? wave.gapCentre * Math.sin(Math.PI / flutes) - wave.gapRadius - 0.1
+        : Infinity;
+      maxChamferFromOutline = Math.max(0, Math.min(arcs.tooth.radius - 0.1, fluteMaxFromNeck));
+      minDiameter = Math.min(minDiameter, TURNING_KNOB_MAX_DIAMETER);
     }
 
     return {
-      minNeededRootDiameter,
+      minNeededRootDiameter: Math.min(minNeededRootDiameter, TURNING_KNOB_MAX_DIAMETER),
       diameter,
       notchDepth,
       tipRadius,
@@ -1049,10 +1062,19 @@ export function turningKnobPlan(fields: TurningKnobFields = {}): TurningKnobPlan
     };
   };
 
-  let resolvedGrip = resolveGripForChamfer(wantedChamfer);
-  if (collarHeight > 0 && wantedChamfer > resolvedGrip.maxChamferFromOutline + 1e-6) {
-    // Re-resolve with the geometrically achievable chamfer so the grip does not grow for an impossible chamfer.
-    resolvedGrip = resolveGripForChamfer(floor4(resolvedGrip.maxChamferFromOutline));
+  const maxChamferForDiameter = collarHeight > 0
+    ? Math.max(0, floor4((TURNING_KNOB_MAX_DIAMETER - (grip === "fluted" ? 2 * TURNING_KNOB_MIN_FLUTE_DEPTH : grip === "star" ? 2 : 0) - minCollar) / 2 - TURNING_KNOB_COLLAR_LEDGE))
+    : wantedChamfer;
+  let resolvedGrip = resolveGripForChamfer(Math.min(wantedChamfer, maxChamferForDiameter));
+  if (collarHeight > 0) {
+    const feasibleChamfer = Math.min(
+      resolvedGrip.maxChamferFromOutline,
+      Math.max(0, (resolvedGrip.gripNarrowestDiameter - minCollar) / 2 - TURNING_KNOB_COLLAR_LEDGE),
+    );
+    if (Math.min(wantedChamfer, maxChamferForDiameter) > feasibleChamfer + 1e-6) {
+      // Re-resolve with the geometrically achievable chamfer so the grip does not grow for an impossible chamfer.
+      resolvedGrip = resolveGripForChamfer(floor4(feasibleChamfer));
+    }
   }
 
   const {
