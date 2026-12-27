@@ -821,8 +821,23 @@ function mouldingOpenCornersNotice(count: number) {
   return tPlural(count, "status.mouldingOpenCorner", "status.mouldingOpenCorners");
 }
 
+const MCP_EDGE_PRESETS = new Set(["all", "top", "bottom", "vertical"]);
+
+/** Validates `edgeIds` before preparing the CAD kernel so wrong types, unknown presets, or non-integer ids fail cleanly. */
+function mcpValidateEdgeIds(value: unknown, allowOmitted = false) {
+  if (allowOmitted && (value === undefined || value === null)) return;
+  if (typeof value === "string") {
+    if (!MCP_EDGE_PRESETS.has(value)) throw new Error('edgeIds must be a list of integer edge ids, or "all", "top", "bottom" or "vertical"');
+    return;
+  }
+  if (!Array.isArray(value) || value.length === 0 || value.some((entry) => typeof entry !== "number" || !Number.isInteger(entry))) {
+    throw new Error('edgeIds must be a non-empty list of integer edge ids, or "all", "top", "bottom" or "vertical"');
+  }
+}
+
 /** The edges an MCP call names, among those sharp enough: by number, or as the edge panel's quick buttons pick them. */
 function mcpPickedEdgeIds(params: Record<string, unknown>, edges: CadModifierEdge[], sharpAngle: number) {
+  mcpValidateEdgeIds(params.edgeIds, params.allEdges === true);
   const requestedIds = mcpNumberArray(params.edgeIds);
   const selectableIds = edges.filter((edge) => selectableCadModifierEdge(edge, sharpAngle)).map((edge) => edge.id);
   const selectableIdSet = new Set(selectableIds);
@@ -12722,8 +12737,18 @@ export function LayerlingEditor({
   const addMouldingForMcp = useCallback(async (shape: WorkplaneShape, params: Record<string, unknown>) => {
     mcpCheckEnum(params.profile, [...MOULDING_PROFILES, "sketch"], "profile");
     mcpCheckFiniteNumbers(params, ["width", "height", "sharpAngle"]);
+    if (typeof params.sharpAngle === "number" && (params.sharpAngle < 1 || params.sharpAngle > CAD_MODIFIER_MAX_SHARP_ANGLE)) {
+      throw new Error(`sharpAngle must be from 1 to ${CAD_MODIFIER_MAX_SHARP_ANGLE} degrees`);
+    }
     validateMouldingParams(params);
+    mcpValidateEdgeIds(params.edgeIds);
+    if (params.sketchId !== undefined && params.sketchId !== null && (typeof params.sketchId !== "string" || !params.sketchId.trim())) {
+      throw new Error("sketchId must be the id of a sketch body");
+    }
     const sketchId = typeof params.sketchId === "string" ? params.sketchId : null;
+    if (sketchId && params.profile !== undefined && params.profile !== null && params.profile !== "sketch") {
+      throw new Error(`profile "${params.profile}" cannot be combined with sketchId; leave profile out or pass profile: "sketch"`);
+    }
     const settings = normalizeMouldingSettings({ ...params, sketchId, ...(sketchId ? { profile: "sketch" } : {}) }, Math.min(shapeWidth(shape), shapeDepth(shape), shape.height));
     const { profile: mouldingProfile } = mouldingRequest(settings, shapesRef.current);
     invalidateCadModifierSession();
@@ -29317,7 +29342,8 @@ export function LayerlingEditor({
         if (house.hidden || cover.hidden) throw new Error("Show both objects before breaking the bricks off");
         mcpCheckFiniteNumbers(params, ["ragged", "seed"]);
         if (typeof params.ragged === "number" && (params.ragged < 0 || params.ragged > 1)) throw new Error("ragged must be from 0 to 1");
-        if (params.wall !== undefined && typeof params.wall !== "boolean") throw new Error("wall must be true or false");
+        if (typeof params.seed === "number" && (!Number.isInteger(params.seed) || params.seed < 1 || params.seed > 999_999)) throw new Error("seed must be a whole number from 1 to 999999");
+        if (params.wall !== undefined && params.wall !== null && typeof params.wall !== "boolean") throw new Error("wall must be true or false");
         const settings = normalizeRuinSettings(params);
         const sourceProjectId = projectInfoRef.current.projectId;
         const sourceFingerprint = projectShapesFingerprint([house, cover]);

@@ -110,14 +110,15 @@ describe("layerling_add_moulding", () => {
     expect(tool.inputSchema.properties.height).toMatchObject({ minimum: 0.2, maximum: 200 });
   });
 
-  it("refuses sizes outside 0.2 to 200 mm and a non-boolean otherFace", () => {
+  it("refuses sizes outside 0.2 to 200 mm and a non-boolean otherFace, while treating null as omitted", () => {
     expect(() => validateMouldingParams({ width: 0.2, height: 200, otherFace: true })).not.toThrow();
     expect(() => validateMouldingParams({ otherFace: false })).not.toThrow();
+    expect(() => validateMouldingParams({ width: null, height: null, otherFace: null })).not.toThrow();
     expect(() => validateMouldingParams({})).not.toThrow();
-    for (const bad of [{ width: 0.19 }, { width: 200.1 }, { height: 0 }, { height: -2 }, { height: 500 }]) {
+    for (const bad of [{ width: 0.19 }, { width: 200.1 }, { width: "5" }, { width: true }, { height: 0 }, { height: -2 }, { height: 500 }, { height: "4" }, { height: true }]) {
       expect(() => validateMouldingParams(bad)).toThrow(/0\.2 to 200 mm/);
     }
-    for (const bad of [{ otherFace: "true" }, { otherFace: 1 }, { otherFace: null }]) {
+    for (const bad of [{ otherFace: "true" }, { otherFace: 1 }]) {
       expect(() => validateMouldingParams(bad)).toThrow(/otherFace must be true or false/);
     }
   });

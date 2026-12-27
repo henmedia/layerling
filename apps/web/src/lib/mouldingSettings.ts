@@ -24,12 +24,11 @@ export function validateMouldingParams(params: Record<string, unknown>) {
   for (const key of ["width", "height"] as const) {
     const raw = params[key];
     if (raw === undefined || raw === null) continue;
-    const value = typeof raw === "number" ? raw : Number(raw);
-    if (!Number.isFinite(value) || value < MOULDING_SIZE.min || value > MOULDING_SIZE.max) {
+    if (typeof raw !== "number" || !Number.isFinite(raw) || raw < MOULDING_SIZE.min || raw > MOULDING_SIZE.max) {
       throw new Error(`${key} must be from ${MOULDING_SIZE.min} to ${MOULDING_SIZE.max} mm`);
     }
   }
-  if (params.otherFace !== undefined && typeof params.otherFace !== "boolean") {
+  if (params.otherFace !== undefined && params.otherFace !== null && typeof params.otherFace !== "boolean") {
     throw new Error("otherFace must be true or false");
   }
 }
