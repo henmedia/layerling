@@ -76,9 +76,9 @@ Mere: [Se tilbage: historikvisningen](chapter:select-and-arrange#se-tilbage-hist
 
 ### Kan STL og 3MF gå direkte i min projektmappe? Og hvordan får jeg en download igen?
 
-I Chrome og Edge spørger den første eksport af et design, hvor der skal gemmes, og senere eksporter skriver i den samme fil uden at spørge. Firefox og Safari downloader altid. Vil du have en download hver gang, så slå {{ui:workspace.stlAsDownload}} til i indstillingerne.
+I Chrome og Edge spørger den første eksport af et design, hvor der skal gemmes, og senere eksporter skriver i den samme fil uden at spørge. Selve designet (LYL) virker på samme måde, og [[Ctrl]]+[[S]] gemmer i dets fil igen. Firefox og Safari downloader altid; i browserens indstillinger kan du dog vælge, at den spørger, hvor hver fil skal gemmes. Vil du have en download hver gang, så slå {{ui:workspace.stlAsDownload}} til for STL og 3MF og {{ui:workspace.lylAsDownload}} for designet i indstillingerne.
 
-Mere: [Eksport](chapter:files-and-saving#eksport)
+Mere: [Eksport](chapter:files-and-saving#eksport) og [Sikkerhedskopiér og giv videre](chapter:files-and-saving#sikkerhedskopier-og-giv-videre)
 
 ### Gem-dialogen lukkede, og der er ingen fil. Hvorfor?
 

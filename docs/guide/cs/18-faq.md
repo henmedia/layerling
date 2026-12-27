@@ -76,9 +76,9 @@ Více: [Prohlížení historie](chapter:select-and-arrange#prohlizeni-historie) 
 
 ### Mohou STL a 3MF jít přímo do složky mého projektu? A jak dostanu zase obyčejné stažení?
 
-V Chrome a Edge se první export návrhu zeptá, kam uložit, a další exporty zapisují bez ptaní do stejného souboru. Firefox a Safari vždy stahují. Chcete-li pokaždé stažení, zapněte v nastavení {{ui:workspace.stlAsDownload}}.
+V Chrome a Edge se první export návrhu zeptá, kam uložit, a další exporty zapisují bez ptaní do stejného souboru. Stejně je to se samotným návrhem (LYL) a [[Ctrl]]+[[S]] ukládá znovu do jeho souboru. Firefox a Safari vždy stahují; v nastavení prohlížeče ale můžete zvolit, aby se u každého souboru ptal, kam ho uložit. Chcete-li pokaždé stažení, zapněte v nastavení {{ui:workspace.stlAsDownload}} pro STL a 3MF a {{ui:workspace.lylAsDownload}} pro návrh.
 
-Více: [Export](chapter:files-and-saving#export)
+Více: [Export](chapter:files-and-saving#export) a [Zálohování a předávání](chapter:files-and-saving#zalohovani-a-predavani)
 
 ### Dialog pro uložení se zavřel a žádný soubor nevznikl. Proč?
 

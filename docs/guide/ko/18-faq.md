@@ -76,9 +76,9 @@ layerling에는 파일 앱에 보이는 것만 보입니다. iPad의 파일 창�
 
 ### STL과 3MF를 프로젝트 폴더로 바로 저장할 수 있나요? 다시 다운로드 방식으로 바꾸려면 어떻게 하나요?
 
-Chrome과 Edge에서는 디자인을 처음 내보낼 때 저장 위치를 묻고, 이후 내보내기에서는 묻지 않고 같은 파일에 덮어씁니다. Firefox와 Safari는 항상 다운로드 방식으로 저장합니다. 매번 다운로드로 받고 싶다면 설정에서 {{ui:workspace.stlAsDownload}} 옵션을 켜세요.
+Chrome과 Edge에서는 디자인을 처음 내보낼 때 저장 위치를 묻고, 이후 내보내기에서는 묻지 않고 같은 파일에 덮어씁니다. 디자인 자체(LYL)도 마찬가지이며 [[Ctrl]]+[[S]]를 누르면 다시 그 파일에 저장됩니다. Firefox와 Safari는 항상 다운로드 방식으로 저장하지만, 브라우저 설정에서 파일마다 저장 위치를 묻도록 할 수 있습니다. 매번 다운로드로 받고 싶다면 설정에서 STL과 3MF에는 {{ui:workspace.stlAsDownload}}, 디자인에는 {{ui:workspace.lylAsDownload}} 옵션을 켜세요.
 
-자세히 보기: [내보내기](chapter:files-and-saving#exporting)
+자세히 보기: [내보내기](chapter:files-and-saving#exporting) 및 [백업 및 전달](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### 저장 대화 상자가 닫혔는데 파일이 없습니다. 왜 그런가요?
 

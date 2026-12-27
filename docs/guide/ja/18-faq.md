@@ -76,9 +76,9 @@ layerling には、ファイル App に表示されるものだけが見えま�
 
 ### STL や 3MF を自分のプロジェクトフォルダーに直接保存できますか？また、もとのダウンロードにもどすにはどうしますか？
 
-Chrome と Edge では、あるデザインで最初にエクスポートするときだけ保存先をたずねられ、そのあとはたずねずに同じファイルへ書きこまれます。Firefox と Safari ではいつでもダウンロードになります。毎回ダウンロードにしたいときは、設定で{{ui:workspace.stlAsDownload}}をオンにしてください。
+Chrome と Edge では、あるデザインで最初にエクスポートするときだけ保存先をたずねられ、そのあとはたずねずに同じファイルへ書きこまれます。デザイン本体（LYL）も同じで、[[Ctrl]]+[[S]] を押すとそのファイルに保存されます。Firefox と Safari ではいつでもダウンロードになりますが、ブラウザーの設定で、ファイルごとに保存先をたずねるようにできます。毎回ダウンロードにしたいときは、設定で、STL と 3MF には{{ui:workspace.stlAsDownload}}を、デザインには{{ui:workspace.lylAsDownload}}をオンにしてください。
 
-くわしくは：[エクスポート](chapter:files-and-saving#exporting)
+くわしくは：[エクスポート](chapter:files-and-saving#exporting)・[バックアップと受け渡し](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### 保存のウィンドウが閉じたのに、ファイルがありません。なぜですか？
 

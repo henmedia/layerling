@@ -76,9 +76,9 @@ Meer: [Terugkijken: de geschiedenisweergave](chapter:select-and-arrange#terugkij
 
 ### Kunnen STL en 3MF rechtstreeks in mijn projectmap? En hoe krijg ik weer een download?
 
-In Chrome en Edge vraagt de eerste export van een ontwerp waar je wilt opslaan, en latere exports schrijven zonder te vragen naar datzelfde bestand. Firefox en Safari downloaden altijd. Wil je elke keer een download, zet dan {{ui:workspace.stlAsDownload}} aan in de instellingen.
+In Chrome en Edge vraagt de eerste export van een ontwerp waar je wilt opslaan, en latere exports schrijven zonder te vragen naar datzelfde bestand. Het ontwerp zelf (LYL) werkt net zo, en [[Ctrl]]+[[S]] slaat weer op in zijn bestand. Firefox en Safari downloaden altijd; in de instellingen van de browser kun je die wel bij elk bestand laten vragen waar het moet worden opgeslagen. Wil je elke keer een download, zet dan in de instellingen {{ui:workspace.stlAsDownload}} aan voor STL en 3MF, en {{ui:workspace.lylAsDownload}} voor het ontwerp.
 
-Meer: [Exporteren](chapter:files-and-saving#exporteren)
+Meer: [Exporteren](chapter:files-and-saving#exporteren) en [Back-up maken en doorgeven](chapter:files-and-saving#back-up-maken-en-doorgeven)
 
 ### Het opslagvenster ging dicht en er is geen bestand. Waarom?
 

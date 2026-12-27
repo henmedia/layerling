@@ -76,9 +76,9 @@ Bővebben: [Visszatekintés: az előzménynézet](chapter:select-and-arrange#vis
 
 ### Kerülhet az STL és a 3MF egyenesen a projektmappámba? És hogyan kapok megint letöltést?
 
-Chrome-ban és Edge-ben egy terv első exportja megkérdezi, hova mentsen, a későbbi exportok pedig kérdés nélkül ugyanabba a fájlba írnak. A Firefox és a Safari mindig letölt. Ha minden alkalommal letöltést szeretnél, kapcsold be a beállításokban ezt: {{ui:workspace.stlAsDownload}}.
+Chrome-ban és Edge-ben egy terv első exportja megkérdezi, hova mentsen, a későbbi exportok pedig kérdés nélkül ugyanabba a fájlba írnak. Maga a terv (LYL) ugyanígy működik, és a [[Ctrl]]+[[S]] újra a fájljába ment. A Firefox és a Safari mindig letölt; a böngésző beállításaiban viszont megadhatod, hogy minden fájlnál kérdezze meg a mentés helyét. Ha minden alkalommal letöltést szeretnél, kapcsold be a beállításokban STL-hez és 3MF-hez ezt: {{ui:workspace.stlAsDownload}}, a tervhez pedig ezt: {{ui:workspace.lylAsDownload}}.
 
-Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
+Bővebben: [Exportálás](chapter:files-and-saving#exportalas) és [Biztonsági mentés és továbbadás](chapter:files-and-saving#biztonsagi-mentes-es-tovabbadas)
 
 ### Bezárult a mentési ablak, de nincs fájl. Miért?
 
