@@ -1,4 +1,5 @@
 import { orderedPaths } from "@/lib/sketchPaths";
+import { preserveOpenPathDirections } from "@/lib/sketchCadProfile";
 import { cloneSketchProfile } from "@/lib/sketchSmoothHandles";
 import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
@@ -13,6 +14,9 @@ export type CurveStretch = { points: SketchPoint[]; segments: SketchSegment[]; c
 export function curveStretches(profile: SketchProfile, pointIds: readonly string[]): CurveStretch[] {
   const selected = new Set(pointIds);
   const stretches: CurveStretch[] = [];
+  const pushIfUnlocked = (stretch: CurveStretch) => {
+    if (!stretch.points.some((point) => point.locked)) stretches.push(stretch);
+  };
   orderedPaths(profile).forEach((path) => {
     const count = path.points.length;
     const indexes = path.points.flatMap((point, index) => (selected.has(point.id) ? [index] : []));
@@ -20,11 +24,11 @@ export function curveStretches(profile: SketchProfile, pointIds: readonly string
     if (!path.closed) {
       const first = indexes[0];
       const last = indexes[indexes.length - 1];
-      stretches.push({ points: path.points.slice(first, last + 1), segments: path.steps.slice(first, last).map((step) => step.segment), closed: false });
+      pushIfUnlocked({ points: path.points.slice(first, last + 1), segments: path.steps.slice(first, last).map((step) => step.segment), closed: false });
       return;
     }
     if (indexes.length === count) {
-      stretches.push({ points: path.points, segments: path.steps.map((step) => step.segment), closed: true });
+      pushIfUnlocked({ points: path.points, segments: path.steps.map((step) => step.segment), closed: true });
       return;
     }
     // The gap after indexes[widest] is the largest: the run starts after it and goes all the way round to it.
@@ -39,7 +43,7 @@ export function curveStretches(profile: SketchProfile, pointIds: readonly string
     });
     const start = indexes[(widest + 1) % indexes.length];
     const length = count - widestGap;
-    stretches.push({
+    pushIfUnlocked({
       points: Array.from({ length: length + 1 }, (_, offset) => path.points[(start + offset) % count]),
       segments: Array.from({ length }, (_, offset) => path.steps[(start + offset) % count].segment),
       closed: false,
@@ -48,12 +52,12 @@ export function curveStretches(profile: SketchProfile, pointIds: readonly string
   return stretches;
 }
 
-/** Which handle of the point a curved side outside the run uses, if any. */
-function outerHandle(profile: SketchProfile, point: SketchPoint, inner: ReadonlySet<string>): "in" | "out" | null {
-  const outer = profile.segments.find((segment) =>
-    !inner.has(segment.id) && (segment.kind ?? "line") !== "line" && (segment.startId === point.id || segment.endId === point.id));
-  if (!outer) return null;
-  return outer.startId === point.id ? "out" : "in";
+/** Whether any curved side outside the run uses this handle slot of `pointId`. */
+function outerUsesHandle(profile: SketchProfile, pointId: string, inner: ReadonlySet<string>, slot: "in" | "out"): boolean {
+  return profile.segments.some((segment) =>
+    !inner.has(segment.id)
+    && (segment.kind ?? "line") !== "line"
+    && (slot === "out" ? segment.startId === pointId : segment.endId === pointId));
 }
 
 /**
@@ -68,18 +72,42 @@ export function curveThroughPoints(profile: SketchProfile, pointIds: readonly st
   const next = cloneSketchProfile(profile);
   const points = new Map(next.points.map((point) => [point.id, point]));
   const segments = new Map(next.segments.map((segment) => [segment.id, segment]));
+  const segmentOrder = new Map(profile.segments.map((segment, index) => [segment.id, index]));
   let count = 0;
   stretches.forEach((stretch) => {
     const run = stretch.points.map((point) => points.get(point.id)!);
     const last = run.length - 1;
     const inner = new Set(stretch.segments.map((segment) => segment.id));
+    // Every point that receives both handles (all points of a closed run, interior points of an open one) must not
+    // share either handle slot with a curve outside the run.
+    const innerConflict = run.some((point, index) =>
+      (stretch.closed || (index > 0 && index < last))
+      && (outerUsesHandle(next, point.id, inner, "in") || outerUsesHandle(next, point.id, inner, "out")));
+    if (innerConflict) return;
     // A handle belongs to the side as it is stored: the out handle to the one starting at the point,
-    // the in handle to the one ending there. The run's sides are stored one way along it: the way
-    // most of them already run, unless that takes an end's handle that a curve beyond it uses.
+    // the in handle to the one ending there. For an open run, prefer the earliest-drawn segment's direction
+    // so one-sided stroked open lines (#3115) keep their side, unless that takes an end's handle that a curve
+    // beyond it uses. If both directions conflict with outer curves, leave this stretch untouched.
     const storedForward = stretch.segments.filter((segment, index) => segment.startId === run[index].id).length * 2 >= stretch.segments.length;
-    const forwardFree = outerHandle(next, run[0], inner) !== "out" && outerHandle(next, run[last], inner) !== "in";
-    const backwardFree = outerHandle(next, run[0], inner) !== "in" && outerHandle(next, run[last], inner) !== "out";
-    const forward = stretch.closed || forwardFree === backwardFree ? storedForward : forwardFree;
+    let preferredForward = storedForward;
+    if (!stretch.closed) {
+      let bestOrder = Number.POSITIVE_INFINITY;
+      let anchorRunIdx = -1;
+      stretch.segments.forEach((segment, index) => {
+        const order = segmentOrder.get(segment.id) ?? Number.POSITIVE_INFINITY;
+        if (order < bestOrder) {
+          bestOrder = order;
+          anchorRunIdx = index;
+        }
+      });
+      if (anchorRunIdx >= 0) {
+        preferredForward = stretch.segments[anchorRunIdx].startId === run[anchorRunIdx].id;
+      }
+    }
+    const forwardFree = !outerUsesHandle(next, run[0].id, inner, "out") && !outerUsesHandle(next, run[last].id, inner, "in");
+    const backwardFree = !outerUsesHandle(next, run[0].id, inner, "in") && !outerUsesHandle(next, run[last].id, inner, "out");
+    if (!stretch.closed && !forwardFree && !backwardFree) return;
+    const forward = stretch.closed || forwardFree === backwardFree ? preferredForward : forwardFree;
     // The tangent along the run at each point, a sixth of the way between its neighbours.
     const tangents = run.map((_point, index) => {
       const previous = stretch.closed ? run[(index - 1 + run.length) % run.length] : run[Math.max(0, index - 1)];
@@ -111,5 +139,6 @@ export function curveThroughPoints(profile: SketchProfile, pointIds: readonly st
     });
     count += run.length;
   });
-  return { profile: next, count };
+  if (count === 0) return null;
+  return { profile: preserveOpenPathDirections(profile, next), count };
 }
