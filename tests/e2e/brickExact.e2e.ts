@@ -219,6 +219,8 @@ describe("exact bodies of building bricks", () => {
     ["underside hollow 3 × 2", { brickType: "undersideHole", brickLength: 3, brickWidth: 2, brickPlates: 1 }],
     ["loose studs 2 × 2", { brickType: "looseStuds", brickLength: 2, brickWidth: 2 }],
     ["figure", { brickType: "figure", brickPlates: 10 }],
+    ["figure with an own fit underneath", { brickType: "figure", brickPlates: 10, brickPlayUnder: 0.3 }],
+    ["figure of a free size", { brickType: "figure", brickPlates: 10, brickScale: "free", brickPitch: 20 }],
   ];
 
   it.each(STEP_CASES)("goes into a STEP file, as a part and as a hole (%s)", async (_name, fields) => {
