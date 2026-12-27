@@ -59,25 +59,191 @@ function noise(a: number, b: number, c: number) {
   return (((h ^ (h >>> 16)) >>> 0) / 4294967296) * 2 - 1;
 }
 
-/** The distances at which a ray goes through a mesh; `in` tells those where it enters it. */
-function crossings(mesh: ArrayLike<number>, from: Vec3, way: Vec3) {
+/** Scalar Moller-Trumbore intersection of ray (from, way) with triangle at offset `t` in `mesh`. */
+function rayTriangleHit(
+  mesh: ArrayLike<number>,
+  t: number,
+  fx: number, fy: number, fz: number,
+  wx: number, wy: number, wz: number,
+): { at: number; in: boolean } | null {
+  const ax = mesh[t], ay = mesh[t + 1], az = mesh[t + 2];
+  const ex = mesh[t + 3] - ax, ey = mesh[t + 4] - ay, ez = mesh[t + 5] - az;
+  const gx = mesh[t + 6] - ax, gy = mesh[t + 7] - ay, gz = mesh[t + 8] - az;
+  const hx = wy * gz - wz * gy, hy = wz * gx - wx * gz, hz = wx * gy - wy * gx;
+  const det = ex * hx + ey * hy + ez * hz;
+  if (Math.abs(det) < 1e-12) return null;
+  const sx = fx - ax, sy = fy - ay, sz = fz - az;
+  const u = (sx * hx + sy * hy + sz * hz) / det;
+  if (u < 0 || u > 1) return null;
+  const qx = sy * ez - sz * ey, qy = sz * ex - sx * ez, qz = sx * ey - sy * ex;
+  const v = (wx * qx + wy * qy + wz * qz) / det;
+  if (v < 0 || u + v > 1) return null;
+  return { at: (gx * qx + gy * qy + gz * qz) / det, in: det > 0 };
+}
+
+/**
+ * 2D uniform grid over a triangle soup projected orthogonal to a fixed ray direction `way`: turns O(N*M) ray-mesh tests
+ * into O(M + N * k) while running the exact same scalar Moller-Trumbore test on every candidate triangle.
+ */
+type RayGrid = {
+  wx: number; wy: number; wz: number;
+  ux: number; uy: number; uz: number;
+  vx: number; vy: number; vz: number;
+  minU: number; maxU: number; minV: number; maxV: number; maxW: number;
+  invCellU: number; invCellV: number;
+  gridSize: number;
+  offsets: Int32Array;
+  tris: Int32Array;
+  mesh: ArrayLike<number>;
+};
+
+function buildRayGrid(mesh: ArrayLike<number>, way: Vec3): RayGrid | null {
+  const triCount = Math.floor(mesh.length / 9);
+  if (triCount < 64) return null;
+  const [wx, wy, wz] = way;
+  const wLen = Math.hypot(wx, wy, wz);
+  if (wLen < 1e-12) return null;
+  const nwx = wx / wLen, nwy = wy / wLen, nwz = wz / wLen;
+  // Pick an orthonormal basis (U, V) perpendicular to W.
+  const refX = Math.abs(nwx) < 0.8 ? 1 : 0;
+  const refY = Math.abs(nwx) < 0.8 ? 0 : 1;
+  let ux = nwy * 0 - nwz * refY;
+  let uy = nwz * refX - nwx * 0;
+  let uz = nwx * refY - nwy * refX;
+  const uLen = Math.hypot(ux, uy, uz) || 1;
+  ux /= uLen; uy /= uLen; uz /= uLen;
+  const vx = nwy * uz - nwz * uy;
+  const vy = nwz * ux - nwx * uz;
+  const vz = nwx * uy - nwy * ux;
+
+  const triBounds = new Float64Array(triCount * 4);
+  let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity, maxW = -Infinity;
+  for (let i = 0; i < triCount; i += 1) {
+    const t = i * 9;
+    const x0 = mesh[t], y0 = mesh[t + 1], z0 = mesh[t + 2];
+    const x1 = mesh[t + 3], y1 = mesh[t + 4], z1 = mesh[t + 5];
+    const x2 = mesh[t + 6], y2 = mesh[t + 7], z2 = mesh[t + 8];
+    const u0 = x0 * ux + y0 * uy + z0 * uz, u1 = x1 * ux + y1 * uy + z1 * uz, u2 = x2 * ux + y2 * uy + z2 * uz;
+    const v0 = x0 * vx + y0 * vy + z0 * vz, v1 = x1 * vx + y1 * vy + z1 * vz, v2 = x2 * vx + y2 * vy + z2 * vz;
+    const w0 = x0 * nwx + y0 * nwy + z0 * nwz, w1 = x1 * nwx + y1 * nwy + z1 * nwz, w2 = x2 * nwx + y2 * nwy + z2 * nwz;
+    const loU = Math.min(u0, u1, u2), hiU = Math.max(u0, u1, u2);
+    const loV = Math.min(v0, v1, v2), hiV = Math.max(v0, v1, v2);
+    const hiW = Math.max(w0, w1, w2);
+    triBounds[i * 4] = loU;
+    triBounds[i * 4 + 1] = hiU;
+    triBounds[i * 4 + 2] = loV;
+    triBounds[i * 4 + 3] = hiV;
+    if (loU < minU) minU = loU;
+    if (hiU > maxU) maxU = hiU;
+    if (loV < minV) minV = loV;
+    if (hiV > maxV) maxV = hiV;
+    if (hiW > maxW) maxW = hiW;
+  }
+  const spanU = maxU - minU;
+  const spanV = maxV - minV;
+  const pad = Math.max(1e-6, Math.max(spanU, spanV) * 1e-6);
+  minU -= pad; maxU += pad;
+  minV -= pad; maxV += pad;
+  const gridSize = Math.min(96, Math.max(8, Math.round(Math.sqrt(triCount / 4))));
+  const invCellU = gridSize / Math.max(1e-9, maxU - minU);
+  const invCellV = gridSize / Math.max(1e-9, maxV - minV);
+  const cellCount = gridSize * gridSize;
+  const counts = new Int32Array(cellCount);
+  const clampCell = (v: number) => (v < 0 ? 0 : v >= gridSize ? gridSize - 1 : v);
+
+  for (let i = 0; i < triCount; i += 1) {
+    const gx0 = clampCell(Math.floor((triBounds[i * 4] - pad - minU) * invCellU));
+    const gx1 = clampCell(Math.floor((triBounds[i * 4 + 1] + pad - minU) * invCellU));
+    const gy0 = clampCell(Math.floor((triBounds[i * 4 + 2] - pad - minV) * invCellV));
+    const gy1 = clampCell(Math.floor((triBounds[i * 4 + 3] + pad - minV) * invCellV));
+    for (let gy = gy0; gy <= gy1; gy += 1) {
+      const row = gy * gridSize;
+      for (let gx = gx0; gx <= gx1; gx += 1) counts[row + gx] += 1;
+    }
+  }
+  const offsets = new Int32Array(cellCount + 1);
+  for (let c = 0; c < cellCount; c += 1) offsets[c + 1] = offsets[c] + counts[c];
+  const tris = new Int32Array(offsets[cellCount]);
+  const writePos = offsets.slice(0, cellCount);
+  for (let i = 0; i < triCount; i += 1) {
+    const gx0 = clampCell(Math.floor((triBounds[i * 4] - pad - minU) * invCellU));
+    const gx1 = clampCell(Math.floor((triBounds[i * 4 + 1] + pad - minU) * invCellU));
+    const gy0 = clampCell(Math.floor((triBounds[i * 4 + 2] - pad - minV) * invCellV));
+    const gy1 = clampCell(Math.floor((triBounds[i * 4 + 3] + pad - minV) * invCellV));
+    const triOffset = i * 9;
+    for (let gy = gy0; gy <= gy1; gy += 1) {
+      const row = gy * gridSize;
+      for (let gx = gx0; gx <= gx1; gx += 1) {
+        const cell = row + gx;
+        tris[writePos[cell]++] = triOffset;
+      }
+    }
+  }
+  return { wx, wy, wz, ux, uy, uz, vx, vy, vz, minU, maxU, minV, maxV, maxW, invCellU, invCellV, gridSize, offsets, tris, mesh };
+}
+
+function crossingsInGrid(grid: RayGrid, from: Vec3) {
+  const [fx, fy, fz] = from;
+  const pu = fx * grid.ux + fy * grid.uy + fz * grid.uz;
+  const pv = fx * grid.vx + fy * grid.vy + fz * grid.vz;
+  if (pu < grid.minU || pu > grid.maxU || pv < grid.minV || pv > grid.maxV) return [];
+  const gx = Math.min(grid.gridSize - 1, Math.max(0, Math.floor((pu - grid.minU) * grid.invCellU)));
+  const gy = Math.min(grid.gridSize - 1, Math.max(0, Math.floor((pv - grid.minV) * grid.invCellV)));
+  const cell = gy * grid.gridSize + gx;
+  const start = grid.offsets[cell], end = grid.offsets[cell + 1];
   const found: { at: number; in: boolean }[] = [];
-  for (let t = 0; t + 8 < mesh.length; t += 9) {
-    const a: Vec3 = [mesh[t], mesh[t + 1], mesh[t + 2]];
-    const e: Vec3 = [mesh[t + 3] - a[0], mesh[t + 4] - a[1], mesh[t + 5] - a[2]], f: Vec3 = [mesh[t + 6] - a[0], mesh[t + 7] - a[1], mesh[t + 8] - a[2]];
-    const h = cross(way, f), det = dot(e, h);
-    if (Math.abs(det) < 1e-12) continue;
-    const s = along(from, a, -1), u = dot(s, h) / det;
-    if (u < 0 || u > 1) continue;
-    const q = cross(s, e), v = dot(way, q) / det;
-    if (v < 0 || u + v > 1) continue;
-    found.push({ at: dot(f, q) / det, in: det > 0 });
+  for (let idx = start; idx < end; idx += 1) {
+    const hit = rayTriangleHit(grid.mesh, grid.tris[idx], fx, fy, fz, grid.wx, grid.wy, grid.wz);
+    if (hit) found.push(hit);
   }
   return found.sort((a, b) => a.at - b.at);
 }
 
+/** The distances at which a ray goes through a mesh; `in` tells those where it enters it. */
+function crossings(mesh: ArrayLike<number>, from: Vec3, way: Vec3) {
+  const [fx, fy, fz] = from;
+  const [wx, wy, wz] = way;
+  const found: { at: number; in: boolean }[] = [];
+  for (let t = 0; t + 8 < mesh.length; t += 9) {
+    const hit = rayTriangleHit(mesh, t, fx, fy, fz, wx, wy, wz);
+    if (hit) found.push(hit);
+  }
+  return found.sort((a, b) => a.at - b.at);
+}
+
+const COVER_RAY: Vec3 = [0.5773, 0.5511, 0.6025];
+
 /** Whether a point lies in a closed mesh; the ray goes askew, so it does not run along an edge. */
-const covers = (mesh: ArrayLike<number>, point: Vec3) => crossings(mesh, point, [0.5773, 0.5511, 0.6025]).filter(({ at }) => at > 0).length % 2 === 1;
+function makeCoversTest(mesh: ArrayLike<number>) {
+  const grid = buildRayGrid(mesh, COVER_RAY);
+  if (!grid) {
+    return (point: Vec3) => {
+      const [fx, fy, fz] = point;
+      let count = 0;
+      for (let t = 0; t + 8 < mesh.length; t += 9) {
+        const hit = rayTriangleHit(mesh, t, fx, fy, fz, COVER_RAY[0], COVER_RAY[1], COVER_RAY[2]);
+        if (hit && hit.at > 0) count += 1;
+      }
+      return (count & 1) === 1;
+    };
+  }
+  return (point: Vec3) => {
+    const [fx, fy, fz] = point;
+    const pu = fx * grid.ux + fy * grid.uy + fz * grid.uz;
+    const pv = fx * grid.vx + fy * grid.vy + fz * grid.vz;
+    if (pu < grid.minU || pu > grid.maxU || pv < grid.minV || pv > grid.maxV) return false;
+    const gx = Math.min(grid.gridSize - 1, Math.max(0, Math.floor((pu - grid.minU) * grid.invCellU)));
+    const gy = Math.min(grid.gridSize - 1, Math.max(0, Math.floor((pv - grid.minV) * grid.invCellV)));
+    const cell = gy * grid.gridSize + gx;
+    const start = grid.offsets[cell], end = grid.offsets[cell + 1];
+    let count = 0;
+    for (let idx = start; idx < end; idx += 1) {
+      const hit = rayTriangleHit(grid.mesh, grid.tris[idx], fx, fy, fz, grid.wx, grid.wy, grid.wz);
+      if (hit && hit.at > 0) count += 1;
+    }
+    return (count & 1) === 1;
+  };
+}
 
 type Rect = [left: number, bottom: number, right: number, top: number];
 type Wall = { u: Vec3; v: Vec3; n: Vec3; /** Its face lies at this distance along n. */ d: number; thick: number; /** What a standing brick keeps behind it: the wall, or of a solid block one brick's length. */ skin: number; solid: boolean; cells: Cell[] };
@@ -100,8 +266,19 @@ function wallsOf(body: ArrayLike<number>, bricks: readonly RuinBrick[]): Wall[] 
   const walls: Wall[] = [];
   const depths = new Map<Wall, number[]>();
   const placed = new Map<Wall, { brick: number; center: Vec3; u: Vec3; v: Vec3; n: Vec3; width: number; height: number }[]>();
+  const bodyGrids = new Map<string, RayGrid | null>();
+  const bodyHits = (from: Vec3, way: Vec3) => {
+    if (body.length < 64 * 9) return crossings(body, from, way);
+    const key = `${way[0]},${way[1]},${way[2]}`;
+    let grid = bodyGrids.get(key);
+    if (grid === undefined) {
+      grid = buildRayGrid(body, way);
+      bodyGrids.set(key, grid);
+    }
+    return grid ? crossingsInGrid(grid, from) : crossings(body, from, way);
+  };
   bricks.forEach(({ center, u, v, n, size: [width, height, depth] }, brick) => {
-    const hits = crossings(body, along(center, n, depth / 2), [-n[0], -n[1], -n[2]]);
+    const hits = bodyHits(along(center, n, depth / 2), [-n[0], -n[1], -n[2]]);
     const face = hits.findIndex(({ at, in: enters }) => enters && at > -1e-3 && at < depth + 0.5);
     if (face < 0) return;
     const d = dot(center, n) + depth / 2 - hits[face].at;
@@ -185,11 +362,12 @@ export function ruinedBricks(runtime: ManifoldToplevel, body: ArrayLike<number>,
 
   // Half the raggedness is shared by bricks near each other, half is each brick's own.
   const reach = ragged * 1.5 * (middleOf(bricks.map(({ size }) => size[0])) || 0);
+  const coversShape = makeCoversTest(shape);
   const gone = new Set<number>();
   bricks.forEach(({ center }, index) => {
     const near = center.map((value) => Math.floor(value / Math.max(3, reach * 2)));
     const point = center.map((value, axis) => value + (reach / 2) * (noise(near[0] + axis * 31, near[1] * 57 + near[2], seed) + noise(index, axis, seed + 9))) as Vec3;
-    if (covers(shape, point)) gone.add(index);
+    if (coversShape(point)) gone.add(index);
   });
   if (!gone.size) return none("miss");
   const cells = walls.flatMap((wall) => wall.cells);
