@@ -391,9 +391,86 @@ describe("one-sided open sketch stroke (#3115)", () => {
       if (!isSimple(coords)) continue;
       const side = sides[trial % 2];
       const sideSign = side === "left" ? -1 : 1;
+      const rayCrosses = (ox: number, oz: number, qx: number, qz: number, ax: number, az: number, bx: number, bz: number) => {
+        const rdx = qx - ox, rdz = qz - oz, sdx = bx - ax, sdz = bz - az;
+        const denom = rdx * sdz - rdz * sdx;
+        if (Math.abs(denom) < 1e-12) return false;
+        const t = ((ax - ox) * sdz - (az - oz) * sdx) / denom;
+        const u = ((ax - ox) * rdz - (az - oz) * rdx) / denom;
+        return t > 1e-9 && t < 1 - 1e-9 && u >= -1e-9 && u <= 1 + 1e-9;
+      };
+      const reachedByRay = (px: number, pz: number, w: number, join: SketchStroke["join"], cap: SketchStroke["cap"]) => {
+        const segCount = coords.length - 1;
+        const dirs = [], normals = [], lens = [];
+        for (let k = 0; k < segCount; k += 1) {
+          const dx = coords[k + 1][0] - coords[k][0], dz = coords[k + 1][1] - coords[k][1];
+          const len = Math.hypot(dx, dz) || 1;
+          lens.push(Math.hypot(dx, dz));
+          dirs.push({ x: dx / len, z: dz / len });
+          normals.push({ x: -(dz / len) * sideSign, z: (dx / len) * sideSign });
+        }
+        const blocked = (ox: number, oz: number, skipA: number, skipB: number) => {
+          for (let j = 0; j < segCount; j += 1) {
+            if (j === skipA || j === skipB) continue;
+            if (rayCrosses(ox, oz, px, pz, coords[j][0], coords[j][1], coords[j + 1][0], coords[j + 1][1])) return true;
+          }
+          return false;
+        };
+        for (let k = 0; k < segCount; k += 1) {
+          const u = (px - coords[k][0]) * dirs[k].x + (pz - coords[k][1]) * dirs[k].z;
+          const v = (px - coords[k][0]) * normals[k].x + (pz - coords[k][1]) * normals[k].z;
+          if (u >= -1e-6 && u <= lens[k] + 1e-6 && v >= 0 && v <= w + 1e-4) {
+            const cu = Math.max(0, Math.min(lens[k], u));
+            if (!blocked(coords[k][0] + dirs[k].x * cu, coords[k][1] + dirs[k].z * cu, k, -1)) return true;
+          }
+        }
+        for (let k = 1; k + 1 < coords.length; k += 1) {
+          const turn = dirs[k - 1].x * dirs[k].z - dirs[k - 1].z * dirs[k].x;
+          if (turn * sideSign >= -1e-9) continue;
+          const cx = coords[k][0], cz = coords[k][1];
+          const dx = px - cx, dz = pz - cz;
+          if (join === "round") {
+            if (dx * dx + dz * dz <= (w + 1e-4) ** 2) {
+              const nA = normals[k - 1], nB = normals[k];
+              const cAB = nA.x * nB.z - nA.z * nB.x;
+              const cAP = nA.x * dz - nA.z * dx;
+              const cPB = dx * nB.z - dz * nB.x;
+              if ((cAB >= 0 ? (cAP >= -1e-9 && cPB >= -1e-9) : (cAP <= 1e-9 && cPB <= 1e-9)) && !blocked(cx, cz, k - 1, k)) return true;
+            }
+          } else {
+            const ob = { x: cx + normals[k - 1].x * w, z: cz + normals[k - 1].z * w };
+            const oa = { x: cx + normals[k].x * w, z: cz + normals[k].z * w };
+            const poly = [{ x: cx, z: cz }, ob, oa];
+            if (join === "miter") {
+              const bx = ob.x + oa.x - 2 * cx, bz = ob.z + oa.z - 2 * cz;
+              const bLen = Math.hypot(bx, bz);
+              const cosHalf = bLen / (2 * w);
+              const mLen = cosHalf > 1e-6 ? w / cosHalf : Infinity;
+              if (mLen <= w * 4 && bLen > 1e-9) poly.splice(2, 0, { x: cx + (bx / bLen) * mLen, z: cz + (bz / bLen) * mLen });
+            }
+            if (pointInLoops(px, pz, [poly]) && !blocked(cx, cz, k - 1, k)) return true;
+          }
+        }
+        if (cap === "square" || cap === "round") {
+          const half = w / 2;
+          const u0 = (px - coords[0][0]) * dirs[0].x + (pz - coords[0][1]) * dirs[0].z;
+          const v0 = (px - coords[0][0]) * normals[0].x + (pz - coords[0][1]) * normals[0].z;
+          const in0 = cap === "square" ? (u0 >= -half - 1e-4 && u0 <= 1e-4 && v0 >= 0 && v0 <= w + 1e-4) : (u0 <= 1e-4 && Math.hypot(u0, v0 - half) <= half + 1e-4);
+          if (in0 && !blocked(coords[0][0] + dirs[0].x * 1e-6, coords[0][1] + dirs[0].z * 1e-6, 0, -1)) return true;
+          const ls = segCount - 1, last = coords.length - 1;
+          const ue = (px - coords[last][0]) * dirs[ls].x + (pz - coords[last][1]) * dirs[ls].z;
+          const ve = (px - coords[last][0]) * normals[ls].x + (pz - coords[last][1]) * normals[ls].z;
+          const ine = cap === "square" ? (ue >= -1e-4 && ue <= half + 1e-4 && ve >= 0 && ve <= w + 1e-4) : (ue >= -1e-4 && Math.hypot(ue, ve - half) <= half + 1e-4);
+          if (ine && !blocked(coords[last][0] - dirs[ls].x * 1e-6, coords[last][1] - dirs[ls].z * 1e-6, ls, -1)) return true;
+        }
+        return false;
+      };
+      const width = 1 + rand() * 4;
+      const join = joins[trial % 3];
+      const cap = caps[trial % 3];
       const stroked = strokedSketchProfile(runtime, {
         ...polyline(coords, false),
-        stroke: { width: 1 + rand() * 4, align: "center", join: joins[trial % 3], cap: caps[trial % 3], side },
+        stroke: { width, align: "center", join, cap, side },
       });
       if (!stroked) continue;
       tested += 1;
@@ -414,7 +491,7 @@ describe("one-sided open sketch stroke (#3115)", () => {
               break;
             }
           }
-          if (!nearOther) expect(pointInLoops(px, pz, loops)).toBe(false);
+          if (!nearOther && !reachedByRay(px, pz, width, join, cap)) expect(pointInLoops(px, pz, loops)).toBe(false);
         }
       }
     }
@@ -719,9 +796,10 @@ describe("one-sided open sketch stroke (#3115)", () => {
     expect(bezStroked).not.toBeNull();
     const bezLoops = orderedCadSketchPaths(bezStroked).filter((p) => p.closed).map((p) => p.points.map((pt) => ({ x: pt.x, z: pt.z })));
     expect(bezLoops).toHaveLength(1);
-    const bezBounds = boundsOf(bezStroked)!;
-    expect(bezBounds.minX).toBeGreaterThanOrEqual(-0.02);
-    expect(bezBounds.maxX).toBeLessThanOrEqual(3.02);
+    // For z >= 0 (inside the U legs), every vertex stays strictly between the two legs.
+    const legPts = bezStroked.points.filter((p) => p.z >= 0);
+    expect(Math.min(...legPts.map((p) => p.x))).toBeGreaterThanOrEqual(-0.02);
+    expect(Math.max(...legPts.map((p) => p.x))).toBeLessThanOrEqual(3.02);
     expect(pointInLoops(1.5, 3, bezLoops)).toBe(true);
     expect(pointInLoops(-0.5, 3, bezLoops)).toBe(false);
     expect(pointInLoops(3.5, 3, bezLoops)).toBe(false);
@@ -900,5 +978,88 @@ describe("one-sided open sketch stroke (#3115)", () => {
       // Remove a point
       checkPreserved(sketchProfileWithoutPoint(base, points[0].id));
     }
+  });
+
+  it("follows the ray rule on spiral (w=2.5 and w=4), serpentine (w=2 and w=1), and findings 2 & 3 (#3115 r4)", () => {
+    const pointInLoops = (x: number, z: number, loops: Array<Array<{ x: number; z: number }>>) => {
+      let inside = false;
+      for (const loop of loops) {
+        for (let i = 0, j = loop.length - 1; i < loop.length; j = i, i += 1) {
+          const xi = loop[i].x, zi = loop[i].z, xj = loop[j].x, zj = loop[j].z;
+          if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+        }
+      }
+      return inside;
+    };
+    const loopsOf = (profile: SketchProfile | null) => (profile ? orderedCadSketchPaths(profile).filter((p) => p.closed).map((p) => p.points.map((pt) => ({ x: pt.x, z: pt.z }))) : []);
+    const ringArea = (loop: Array<{ x: number; z: number }>) => loop.reduce((sum, p, i) => {
+      const q = loop[(i + 1) % loop.length];
+      return sum + (p.x * q.z - q.x * p.z) * 0.5;
+    }, 0);
+
+    // 2-turn Archimedean spiral (pitch 3 mm, 80 chords) with width 2.5 (< pitch): 1 outer loop, full thickness, areas within 1%.
+    const spiral: Array<[number, number]> = Array.from({ length: 81 }, (_, i) => {
+      const t = (4 * Math.PI * i) / 80;
+      const r = 2 + (3 / (2 * Math.PI)) * t;
+      return [r * Math.cos(t), r * Math.sin(t)];
+    });
+    const spLeft = strokedSketchProfile(runtime, polyline(spiral, false, { width: 2.5, join: "round", cap: "flat", side: "left" }))!;
+    const spRight = strokedSketchProfile(runtime, polyline(spiral, false, { width: 2.5, join: "round", cap: "flat", side: "right" }))!;
+    expect(loopsOf(spLeft)).toHaveLength(1);
+    expect(loopsOf(spRight)).toHaveLength(1);
+    expect(Math.abs(area(spLeft) - 197.0) / 197.0).toBeLessThan(0.01);
+    expect(Math.abs(area(spRight) - 118.5) / 118.5).toBeLessThan(0.01);
+    // Full 2.5 mm thickness on inner turn outward (r=3.5 -> r=5.9 at t=pi) and outer turn inward (r=6.5 -> r=4.1 at t=3pi).
+    expect(pointInLoops(-5.9, 0, loopsOf(spLeft))).toBe(true);
+    expect(pointInLoops(-4.1, 0, loopsOf(spRight))).toBe(true);
+
+    // Spiral with width 4 (wider than pitch 3): welds cleanly with no hairline slits (1 outer loop + 1 inner hole).
+    for (const side of ["left", "right"] as const) {
+      const spWide = strokedSketchProfile(runtime, polyline(spiral, false, { width: 4, join: "round", cap: "flat", side }))!;
+      const wideLoops = loopsOf(spWide);
+      const outerLoops = wideLoops.filter((l) => ringArea(l) > 0);
+      expect(outerLoops).toHaveLength(1);
+      expect(wideLoops.length).toBeLessThanOrEqual(2);
+    }
+
+    // Serpentine with width 2 and width 1: 1 loop, full thickness on every leg.
+    const serp: Array<[number, number]> = [[0, 0], [40, 0], [40, 3], [0, 3], [0, 6], [40, 6]];
+    for (const side of ["left", "right"] as const) {
+      const s2 = strokedSketchProfile(runtime, polyline(serp, false, { width: 2, join: "round", cap: "flat", side }))!;
+      expect(loopsOf(s2)).toHaveLength(1);
+      expect(Math.abs(area(s2) - 212.283) / 212.283).toBeLessThan(0.01);
+      const s1 = strokedSketchProfile(runtime, polyline(serp, false, { width: 1, join: "round", cap: "flat", side }))!;
+      expect(loopsOf(s1)).toHaveLength(1);
+      expect(Math.abs(area(s1) - 125.571) / 125.571).toBeLessThan(0.01);
+    }
+
+    // Finding 2 trigger: vertex (6.25, 1) near 100 mm segment keeps vertex material and never leaks a detached miter spike.
+    const f2: Array<[number, number]> = [[0, 0], [100, 0], [100, 20], [0, 20], [6.25, 1], [15, 20]];
+    for (const join of ["round", "miter"] as const) {
+      const res = strokedSketchProfile(runtime, polyline(f2, false, { width: 6, join, cap: "flat", side: "left" }))!;
+      const loops = loopsOf(res);
+      expect(boundsOf(res)!.minZ).toBeGreaterThanOrEqual(-6 - 1e-4);
+      expect(pointInLoops(6.25, 0.6, loops)).toBe(true);
+      expect(pointInLoops(6.25, 0.9, loops)).toBe(true);
+      expect(pointInLoops(6.25, -12, loops)).toBe(false);
+    }
+
+    // Finding 3 triggers: open endpoint above segment 0 never gouges notches out of allowed strip.
+    const hook: Array<[number, number]> = [[0, 0], [20, 0], [20, 0.4], [10, 0.4]];
+    const hookStroked = strokedSketchProfile(runtime, polyline(hook, false, { width: 8, join: "round", cap: "flat", side: "right" }))!;
+    const hookLoops = loopsOf(hookStroked);
+    expect(pointInLoops(8, 4.5, hookLoops)).toBe(true);
+    expect(pointInLoops(7.5, 6, hookLoops)).toBe(true);
+    expect(pointInLoops(7, 7.5, hookLoops)).toBe(true);
+
+    const randTrig: Array<[number, number]> = [[0, 0], [3.89, 5.03], [-0.61, -1.32], [1.28, 0.78]];
+    const randStroked = strokedSketchProfile(runtime, polyline(randTrig, false, { width: 6.51, join: "round", cap: "flat", side: "right" }))!;
+    expect(pointInLoops(4.47, 0.46, loopsOf(randStroked))).toBe(true);
+
+    // S-bend and short chords (0.2 mm).
+    const sBend: Array<[number, number]> = [[0, 0], [10, 0], [10, 4], [0, 4], [0, 8], [10, 8]];
+    expect(loopsOf(strokedSketchProfile(runtime, polyline(sBend, false, { width: 3, join: "round", cap: "flat", side: "left" })))).toHaveLength(1);
+    const shortChords: Array<[number, number]> = Array.from({ length: 20 }, (_, i) => [i * 0.2, Math.sin(i * 0.4) * 0.6]);
+    expect(loopsOf(strokedSketchProfile(runtime, polyline(shortChords, false, { width: 2, join: "round", cap: "flat", side: "left" })))).toHaveLength(1);
   });
 });

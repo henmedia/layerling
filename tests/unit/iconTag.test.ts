@@ -82,6 +82,16 @@ describe("icon tag", () => {
   it("reads the icon without a layer's Wider line or silhouette, but keeps a line that draws it", () => {
     expect(iconSourceProfile({ ...square, stroke: { width: 2, align: "grow", join: "round", cap: "flat" }, silhouette: true })).toEqual({ points: square.points, segments: square.segments });
     expect(iconSourceProfile({ ...square, stroke: { width: 0.8, align: "center", join: "miter", cap: "flat" } }).stroke).toEqual({ width: 0.8, align: "center", join: "miter", cap: "flat" });
+    // An open-line sketch with stored align "grow" and side builds as a centred one-sided line, so iconSourceProfile keeps it (#3115).
+    const openLine: SketchProfile = {
+      points: [{ id: "o0", x: 0, z: 0 }, { id: "o1", x: 20, z: 0 }, { id: "o2", x: 20, z: 10 }],
+      segments: [
+        { id: "os0", startId: "o0", endId: "o1", kind: "line" },
+        { id: "os1", startId: "o1", endId: "o2", kind: "line" },
+      ],
+      stroke: { width: 4, align: "grow", join: "miter", cap: "flat", side: "left" },
+    };
+    expect(iconSourceProfile(openLine).stroke).toEqual({ width: 4, align: "center", join: "miter", cap: "flat", side: "left" });
   });
 
   it("reads a stack back from its layers, top to bottom, in any order", () => {

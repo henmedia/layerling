@@ -155,29 +155,6 @@ function ccw(points: Vec[]) {
   return area < 0 ? [...points].reverse() : points;
 }
 
-/** Sutherland-Hodgman clip of a polygon to the closed half-plane `(p - origin) . normal >= 0`. */
-function clipPolygonByHalfPlane(poly: Vec[], origin: Vec, normal: Vec): Vec[] {
-  if (poly.length < 3) return [];
-  const out: Vec[] = [];
-  const signed = (p: Vec) => (p.x - origin.x) * normal.x + (p.z - origin.z) * normal.z;
-  let prev = poly[poly.length - 1];
-  let prevDist = signed(prev);
-  for (const curr of poly) {
-    const currDist = signed(curr);
-    const prevIn = prevDist >= -1e-12;
-    const currIn = currDist >= -1e-12;
-    if (currIn !== prevIn) {
-      const denom = prevDist - currDist;
-      const t = Math.abs(denom) > 1e-15 ? Math.max(0, Math.min(1, prevDist / denom)) : 0.5;
-      out.push({ x: prev.x + (curr.x - prev.x) * t, z: prev.z + (curr.z - prev.z) * t });
-    }
-    if (currIn) out.push(curr);
-    prev = curr;
-    prevDist = currDist;
-  }
-  return out;
-}
-
 /** Whether two non-adjacent segments properly cross each other (self-crossing open line). */
 function segmentsProperlyCross(a1: Vec, a2: Vec, b1: Vec, b2: Vec): boolean {
   const cross = (p: Vec, q: Vec, r: Vec) => (q.x - p.x) * (r.z - p.z) - (q.z - p.z) * (r.x - p.x);
@@ -187,34 +164,6 @@ function segmentsProperlyCross(a1: Vec, a2: Vec, b1: Vec, b2: Vec): boolean {
   const o4 = cross(b1, b2, a2);
   return ((o1 > 1e-9 && o2 < -1e-9) || (o1 < -1e-9 && o2 > 1e-9))
     && ((o3 > 1e-9 && o4 < -1e-9) || (o3 < -1e-9 && o4 > 1e-9));
-}
-
-/** Unsigned area of a simple polygon. */
-function polyAreaAbs(poly: Vec[]): number {
-  if (poly.length < 3) return 0;
-  let sum = 0;
-  for (let i = 0; i < poly.length; i += 1) {
-    const a = poly[i];
-    const b = poly[(i + 1) % poly.length];
-    sum += a.x * b.z - b.x * a.z;
-  }
-  return Math.abs(sum) * 0.5;
-}
-
-/** Clip convex polygon `subject` against the interior of CCW convex polygon `clipper`. */
-function clipConvexByConvex(subject: Vec[], clipper: Vec[]): Vec[] {
-  let out = subject;
-  for (let i = 0; i < clipper.length && out.length >= 3; i += 1) {
-    const p = clipper[i];
-    const q = clipper[(i + 1) % clipper.length];
-    const ex = q.x - p.x;
-    const ez = q.z - p.z;
-    const len = Math.hypot(ex, ez);
-    if (len < 1e-12) continue;
-    // Inward normal for CCW polygon in (x, z) is (-ez, ex) / len.
-    out = clipPolygonByHalfPlane(out, p, { x: -ez / len, z: ex / len });
-  }
-  return out;
 }
 
 /** Squared distance from point (px, pz) to segment [a, b]. */
@@ -261,48 +210,49 @@ function semicircleCapPolygon(start: Vec, end: Vec, outDir: Vec, radius: number)
   return pts;
 }
 
-type PieceOwner =
-  | { kind: "strip"; seg: number }
-  | { kind: "join"; segA: number; segB: number; vertexIdx: number; vertex: Vec; reach: number }
-  | { kind: "cap"; seg: number; vertexIdx: number; vertex: Vec; baseEnd: Vec; reach: number };
-
 /**
  * An open line of `width` lying strictly on one side (`stroke.side`), with the drawn line as its edge (#3115).
- * Each piece (strip, outer corner join, or end cap) is clipped against the Voronoi-bounded forbidden regions of
- * all non-crossing segments, inner corners, and open endpoints within reach, keeping only components connected
- * to the piece's owner. Nothing leaks onto the opposite side or leaves floating islands even on tight U-curves,
- * short chords, touching ends, or acute corners.
+ * Ray rule: a point belongs to the stroke if a straight ray from its owner reaches it within the piece's normal
+ * extent on the chosen side without crossing another non-crossing segment of the line (along the normal for strips,
+ * radially from the vertex for joins and caps). Each piece subtracts only the shadow behind segments that hit it:
+ * starting `WELD` behind a segment hit from its forbidden side so pieces weld seamlessly to that segment's strip,
+ * or cutting exactly at the line when hit from its allowed side.
  */
 function strokeOpenPathOneSided(runtime: ManifoldToplevel, keep: Keep, points: Vec[], stroke: SketchStroke): CrossSection | null {
   if (points.length < 2 || !stroke.side) return null;
   const w = stroke.width;
   const half = w / 2;
+  const WELD = 1e-4;
   // In sketch coordinates (+x right, +z down): left of travel (dx, dz) is (dz, -dx); right is (-dz, dx).
   const sideSign = stroke.side === "left" ? -1 : 1;
-  const direction = (a: Vec, b: Vec) => {
-    const length = Math.hypot(b.x - a.x, b.z - a.z) || 1;
-    return { x: (b.x - a.x) / length, z: (b.z - a.z) / length };
-  };
   const segCount = points.length - 1;
+  const segLens = new Float64Array(segCount);
   const dirs: Vec[] = [];
   const normals: Vec[] = [];
   for (let i = 0; i < segCount; i += 1) {
-    const d = direction(points[i], points[i + 1]);
+    const dx = points[i + 1].x - points[i].x;
+    const dz = points[i + 1].z - points[i].z;
+    const len = Math.hypot(dx, dz) || 1;
+    segLens[i] = Math.hypot(dx, dz);
+    const d = { x: dx / len, z: dz / len };
     dirs.push(d);
     normals.push({ x: -d.z * sideSign, z: d.x * sideSign });
   }
   const isOuter = new Array<boolean>(points.length).fill(false);
-  const isInner = new Array<boolean>(points.length).fill(false);
   const isFoldback = new Array<boolean>(points.length).fill(false);
+  const isCollinear = new Array<boolean>(points.length).fill(false);
   for (let i = 1; i + 1 < points.length; i += 1) {
     const turn = dirs[i - 1].x * dirs[i].z - dirs[i - 1].z * dirs[i].x;
     if (turn * sideSign < -1e-9) isOuter[i] = true;
-    else if (turn * sideSign > 1e-9) isInner[i] = true;
-    else if (dirs[i - 1].x * dirs[i].x + dirs[i - 1].z * dirs[i].z < 0) isFoldback[i] = true;
+    else if (turn * sideSign <= 1e-9) {
+      const dot = dirs[i - 1].x * dirs[i].x + dirs[i - 1].z * dirs[i].z;
+      if (dot < 0) isFoldback[i] = true;
+      else isCollinear[i] = true;
+    }
   }
 
   // Precompute segment bounding boxes sorted along the wider axis (with prefix max) so crossing detection
-  // and nearby-barrier lookup stay near-linear instead of quadratic on long polylines (#3115).
+  // and nearby-segment lookup stay near-linear instead of quadratic on long polylines (#3115).
   const segMinX = new Float64Array(segCount);
   const segMaxX = new Float64Array(segCount);
   const segMinZ = new Float64Array(segCount);
@@ -362,107 +312,9 @@ function strokeOpenPathOneSided(runtime: ManifoldToplevel, keep: Keep, points: V
     }
   }
   const hasCrossings = crossingPairs.size > 0;
-  const ownerCrosses = (owner: PieceOwner, j: number): boolean => {
-    if (!hasCrossings) return false;
-    if (owner.kind === "join") return crossingPairs.has(pairKey(owner.segA, j)) || crossingPairs.has(pairKey(owner.segB, j));
-    return crossingPairs.has(pairKey(owner.seg, j));
-  };
+  const crosses = (a: number, b: number) => hasCrossings && crossingPairs.has(pairKey(a, b));
 
-  const clipVertexBarrier = (sector: Vec[], pb: Vec, owner: PieceOwner): Vec[] => {
-    if (owner.kind === "strip") {
-      const p0 = points[owner.seg];
-      const n0 = normals[owner.seg];
-      const t0 = dirs[owner.seg];
-      const h = (pb.x - p0.x) * n0.x + (pb.z - p0.z) * n0.z;
-      if (h <= 1e-9) return [];
-      const uF = (pb.x - p0.x) * t0.x + (pb.z - p0.z) * t0.z;
-      // Exact Voronoi region closer to vertex `pb` than to line `(p0, n0)` is the convex parabola
-      // y >= h/2 + (u - uF)^2 / (2h). Intersect `sector` with tangent half-planes of that parabola.
-      let out = sector;
-      for (const s of [-2.4, -1.2, -0.5, 0, 0.5, 1.2, 2.4]) {
-        if (out.length < 3) return [];
-        const du = s * h;
-        const u = uF + du;
-        const y = h * (0.5 + 0.5 * s * s);
-        const origin = { x: p0.x + t0.x * u + n0.x * y, z: p0.z + t0.z * u + n0.z * y };
-        const inv = 1 / Math.hypot(s, 1);
-        const normal = { x: (-s * t0.x + n0.x) * inv, z: (-s * t0.z + n0.z) * inv };
-        out = clipPolygonByHalfPlane(out, origin, normal);
-      }
-      return out;
-    }
-    const dx = pb.x - owner.vertex.x;
-    const dz = pb.z - owner.vertex.z;
-    const dist = Math.hypot(dx, dz);
-    if (dist < 1e-9) return [];
-    const mid = { x: (owner.vertex.x + pb.x) * 0.5, z: (owner.vertex.z + pb.z) * 0.5 };
-    return clipPolygonByHalfPlane(sector, mid, { x: dx / dist, z: dz / dist });
-  };
-
-  const componentTouchesOwner = (comp: CrossSection, owner: PieceOwner): boolean => {
-    const tolSq = 1e-6;
-    const rings = comp.toPolygons();
-    for (const ring of rings) {
-      for (const [x, z] of ring) {
-        if (owner.kind === "strip") {
-          if (distSqToSegment(x, z, points[owner.seg], points[owner.seg + 1]) <= tolSq) return true;
-        } else if (owner.kind === "join") {
-          const dx = x - owner.vertex.x;
-          const dz = z - owner.vertex.z;
-          if (dx * dx + dz * dz <= tolSq) return true;
-          if (distSqToSegment(x, z, points[owner.segA], points[owner.segA + 1]) <= tolSq) return true;
-          if (distSqToSegment(x, z, points[owner.segB], points[owner.segB + 1]) <= tolSq) return true;
-        } else {
-          if (distSqToSegment(x, z, owner.vertex, owner.baseEnd) <= tolSq) return true;
-        }
-      }
-    }
-    return false;
-  };
-
-  const clipPiece = (rawPoly: Vec[], owner: PieceOwner): CrossSection | null => {
-    let area2 = 0;
-    let polyMinX = Infinity;
-    let polyMaxX = -Infinity;
-    let polyMinZ = Infinity;
-    let polyMaxZ = -Infinity;
-    for (let i = 0; i < rawPoly.length; i += 1) {
-      const pt = rawPoly[i];
-      const next = rawPoly[(i + 1) % rawPoly.length];
-      area2 += pt.x * next.z - next.x * pt.z;
-      if (pt.x < polyMinX) polyMinX = pt.x;
-      if (pt.x > polyMaxX) polyMaxX = pt.x;
-      if (pt.z < polyMinZ) polyMinZ = pt.z;
-      if (pt.z > polyMaxZ) polyMaxZ = pt.z;
-    }
-    if (Math.abs(area2) * 0.5 <= 1e-12) return null;
-    const ordered = area2 < 0 ? [...rawPoly].reverse() : rawPoly;
-    const reach = (owner.kind === "strip" ? w : owner.reach) + 1e-4;
-    const polyMinP = sweepX ? polyMinX : polyMinZ;
-    const polyMaxP = sweepX ? polyMaxX : polyMaxZ;
-    const polyMinS = sweepX ? polyMinZ : polyMinX;
-    const polyMaxS = sweepX ? polyMaxZ : polyMaxX;
-    const queryMinP = polyMinP - reach;
-    const queryMaxP = polyMaxP + reach;
-    const queryMinS = polyMinS - reach;
-    const queryMaxS = polyMaxS + reach;
-
-    const polyOverlapsOrdered = (cand: Vec[]): boolean => {
-      if (cand.length < 3) return false;
-      let cMinX = Infinity, cMaxX = -Infinity, cMinZ = Infinity, cMaxZ = -Infinity;
-      for (const p of cand) {
-        if (p.x < cMinX) cMinX = p.x;
-        if (p.x > cMaxX) cMaxX = p.x;
-        if (p.z < cMinZ) cMinZ = p.z;
-        if (p.z > cMaxZ) cMaxZ = p.z;
-      }
-      if (cMaxX < polyMinX || cMinX > polyMaxX || cMaxZ < polyMinZ || cMinZ > polyMaxZ) return false;
-      if (polyAreaAbs(cand) <= 1e-12) return false;
-      if (ordered.length <= 8) return polyAreaAbs(clipConvexByConvex(cand, ordered)) > 1e-12;
-      return true;
-    };
-
-    // Binary search upper bound where sortedMin[k] <= queryMaxP, then scan backwards while prefixMax[k] >= queryMinP.
+  const upperBound = (queryMaxP: number): number => {
     let lo = 0;
     let hi = segCount;
     while (lo < hi) {
@@ -470,163 +322,236 @@ function strokeOpenPathOneSided(runtime: ManifoldToplevel, keep: Keep, points: V
       if (sortedMin[mid] <= queryMaxP) lo = mid + 1;
       else hi = mid;
     }
+    return lo;
+  };
 
-    const barriers: CrossSection[] = [];
-    const checkedCorners = new Set<number>();
-    const considerInnerCorner = (c: number) => {
-      if (c <= 0 || c >= points.length - 1 || !isInner[c] || checkedCorners.has(c)) return;
-      checkedCorners.add(c);
-      if (owner.kind === "join" && owner.vertexIdx === c) return;
-      if (ownerCrosses(owner, c - 1) || ownerCrosses(owner, c)) return;
-      const pc = points[c];
-      if (pc.x + reach < polyMinX || pc.x - reach > polyMaxX || pc.z + reach < polyMinZ || pc.z - reach > polyMaxZ) return;
-      const sector = clipVertexBarrier(
-        ccw(sectorPolygon(pc, { x: -normals[c - 1].x, z: -normals[c - 1].z }, { x: -normals[c].x, z: -normals[c].z }, reach, 24)),
-        pc,
-        owner,
-      );
-      if (polyOverlapsOrdered(sector)) {
-        barriers.push(keep(new runtime.CrossSection([toPolygon(ccw(sector))])));
-      }
-    };
+  const clipStrip = (i: number, uMin: number, uMax: number): CrossSection | null => {
+    const a = points[i];
+    const t = dirs[i];
+    const n = normals[i];
+    const pt = (u: number, v: number): Vec => ({ x: a.x + t.x * u + n.x * v, z: a.z + t.z * u + n.z * v });
+    const rawPoly = [pt(uMin, 0), pt(uMax, 0), pt(uMax, w), pt(uMin, w)];
+    let polyMinX = Infinity, polyMaxX = -Infinity, polyMinZ = Infinity, polyMaxZ = -Infinity;
+    for (const p of rawPoly) {
+      if (p.x < polyMinX) polyMinX = p.x;
+      if (p.x > polyMaxX) polyMaxX = p.x;
+      if (p.z < polyMinZ) polyMinZ = p.z;
+      if (p.z > polyMaxZ) polyMaxZ = p.z;
+    }
+    const queryMinP = (sweepX ? polyMinX : polyMinZ) - WELD;
+    const queryMaxP = (sweepX ? polyMaxX : polyMaxZ) + WELD;
+    const queryMinS = (sweepX ? polyMinZ : polyMinX) - WELD;
+    const queryMaxS = (sweepX ? polyMaxZ : polyMaxX) + WELD;
 
-    for (let k = lo - 1; k >= 0; k -= 1) {
+    const shadows: CrossSection[] = [];
+    for (let k = upperBound(queryMaxP) - 1; k >= 0; k -= 1) {
       if (prefixMax[k] < queryMinP) break;
       const j = sortedSegs[k];
-      if (pMax[j] < queryMinP || sMax[j] < queryMinS || sMin[j] > queryMaxS) continue;
-      if (owner.kind === "join" ? (j === owner.segA || j === owner.segB) : j === owner.seg) continue;
-      if (ownerCrosses(owner, j)) continue;
+      if (j === i || pMax[j] < queryMinP || sMax[j] < queryMinS || sMin[j] > queryMaxS) continue;
+      if (crosses(i, j)) continue;
 
-      if (isInner[j]) considerInnerCorner(j);
-      if (isInner[j + 1]) considerInnerCorner(j + 1);
-
-      // Fast pure-JS AABB check on forbidden quad of segment j before any array allocation.
-      const a = points[j];
-      const b = points[j + 1];
-      const nj = normals[j];
-      const fnx = -nj.x * reach;
-      const fnz = -nj.z * reach;
-      const x0 = a.x, x1 = b.x, x2 = b.x + fnx, x3 = a.x + fnx;
-      const z0 = a.z, z1 = b.z, z2 = b.z + fnz, z3 = a.z + fnz;
-      const bMinX = Math.min(x0, x1, x2, x3);
-      const bMaxX = Math.max(x0, x1, x2, x3);
-      if (bMaxX < polyMinX || bMinX > polyMaxX) continue;
-      const bMinZ = Math.min(z0, z1, z2, z3);
-      const bMaxZ = Math.max(z0, z1, z2, z3);
-      if (bMaxZ < polyMinZ || bMinZ > polyMaxZ) continue;
-
-      // Skip if every vertex of `ordered` lies on the allowed side of segment j.
-      let entersForbidden = false;
-      for (let v = 0; v < ordered.length; v += 1) {
-        if ((ordered[v].x - a.x) * nj.x + (ordered[v].z - a.z) * nj.z < -1e-9) {
-          entersForbidden = true;
-          break;
+      const aj = points[j];
+      const bj = points[j + 1];
+      let u1 = (aj.x - a.x) * t.x + (aj.z - a.z) * t.z;
+      let v1 = (aj.x - a.x) * n.x + (aj.z - a.z) * n.z;
+      let u2 = (bj.x - a.x) * t.x + (bj.z - a.z) * t.z;
+      let v2 = (bj.x - a.x) * n.x + (bj.z - a.z) * n.z;
+      let idx1 = j;
+      let idx2 = j + 1;
+      if (u1 > u2) {
+        const tu = u1; u1 = u2; u2 = tu;
+        const tv = v1; v1 = v2; v2 = tv;
+        const ti = idx1; idx1 = idx2; idx2 = ti;
+      }
+      if (u2 <= uMin + 1e-12 || u1 >= uMax - 1e-12 || u2 - u1 <= 1e-12) continue;
+      // Weld adjacent monotonic shadows at shared interior vertices and overhang strip edges slightly so Clipper2
+      // leaves no 1e-7 collinear needle slivers.
+      const SHADOW_WELD = 1e-5;
+      const EDGE_OVERHANG = 1e-4;
+      const slope = (v2 - v1) / (u2 - u1);
+      if (idx1 > 0 && idx1 < segCount) {
+        const other = idx1 === j ? points[j - 1] : points[j + 2];
+        const uOther = (other.x - a.x) * t.x + (other.z - a.z) * t.z;
+        if (uOther < u1 - 1e-12) {
+          const pad = Math.min(SHADOW_WELD, (u1 - uOther) * 0.25);
+          u1 -= pad;
+          v1 -= slope * pad;
         }
       }
-      if (!entersForbidden) continue;
-
-      let quad: Vec[] = ccw([a, b, { x: x2, z: z2 }, { x: x3, z: z3 }]);
-      if (owner.kind === "strip") {
-        const pi = points[owner.seg];
-        const ni = normals[owner.seg];
-        const bx = ni.x + nj.x;
-        const bz = ni.z + nj.z;
-        const rhs = pi.x * ni.x + pi.z * ni.z + a.x * nj.x + a.z * nj.z;
-        const bLen = Math.hypot(bx, bz);
-        if (bLen < 1e-9) {
-          // Anti-parallel normals: keep if separated (tight U), skip if coincident (180-deg foldback).
-          if (rhs >= -1e-9) continue;
-        } else {
-          const invLen2 = 1 / (bLen * bLen);
-          quad = clipPolygonByHalfPlane(quad, { x: bx * rhs * invLen2, z: bz * rhs * invLen2 }, { x: bx / bLen, z: bz / bLen });
-        }
-      } else {
-        const signed = (owner.vertex.x - a.x) * nj.x + (owner.vertex.z - a.z) * nj.z;
-        if (signed < -1e-9) {
-          // Exact Voronoi region closer to segment j than to `owner.vertex` (at depth h > 0 on j's forbidden side):
-          // depth y <= min(reach, h/2 + (u - uF)^2 / (2h)) along segment j.
-          const h = -signed;
-          const tj = dirs[j];
-          const segLen = Math.hypot(b.x - a.x, b.z - a.z);
-          const uF = (owner.vertex.x - a.x) * tj.x + (owner.vertex.z - a.z) * tj.z;
-          const samples = 8;
-          const poly: Vec[] = [a, b];
-          for (let s = samples; s >= 0; s -= 1) {
-            const u = (segLen * s) / samples;
-            const du = u - uF;
-            const depth = Math.min(reach, h * 0.5 + (du * du) / (2 * h));
-            poly.push({ x: a.x + tj.x * u - nj.x * depth, z: a.z + tj.z * u - nj.z * depth });
-          }
-          quad = ccw(poly);
+      if (idx2 > 0 && idx2 < segCount) {
+        const other = idx2 === j + 1 ? points[j + 2] : points[j - 1];
+        const uOther = (other.x - a.x) * t.x + (other.z - a.z) * t.z;
+        if (uOther > u2 + 1e-12) {
+          const pad = Math.min(SHADOW_WELD, (uOther - u2) * 0.25);
+          u2 += pad;
+          v2 += slope * pad;
         }
       }
-      if (polyOverlapsOrdered(quad)) {
-        barriers.push(keep(new runtime.CrossSection([toPolygon(ccw(quad))])));
+      const clipMin = uMin - EDGE_OVERHANG;
+      const clipMax = uMax + EDGE_OVERHANG;
+      if (u1 < clipMin) {
+        const f = (clipMin - u1) / (u2 - u1);
+        v1 += (v2 - v1) * f;
+        u1 = clipMin;
       }
+      if (u2 > clipMax) {
+        const f = (clipMax - u1) / (u2 - u1);
+        v2 = v1 + (v2 - v1) * f;
+        u2 = clipMax;
+      }
+      if (u2 - u1 <= 1e-12) continue;
+      if (v1 <= 1e-12 && v2 <= 1e-12) continue;
+      if (v1 < 0) {
+        const f = -v1 / (v2 - v1);
+        u1 += (u2 - u1) * f;
+        v1 = 0;
+      } else if (v2 < 0) {
+        const f = v1 / (v1 - v2);
+        u2 = u1 + (u2 - u1) * f;
+        v2 = 0;
+      }
+      if (u2 - u1 <= 1e-12) continue;
+
+      const hitFromForbidden = n.x * normals[j].x + n.z * normals[j].z > 0;
+      const vShift = hitFromForbidden ? WELD : 0;
+      const sv1 = v1 + vShift;
+      const sv2 = v2 + vShift;
+      if (sv1 >= w - 1e-12 && sv2 >= w - 1e-12) continue;
+
+      const farV = Math.max(w + 1, sv1 + 1, sv2 + 1);
+      const shadow = ccw([pt(u1, sv1), pt(u2, sv2), pt(u2, farV), pt(u1, farV)]);
+      shadows.push(keep(new runtime.CrossSection([toPolygon(shadow)])));
     }
 
-    // Forbidden back-quadrant barriers at the two open endpoints prevent tilted chords from poking behind open ends.
-    const lastIdx = points.length - 1;
-    const ownsStart = owner.kind === "join" ? owner.segA === 0 : owner.seg === 0;
-    if (!ownsStart && !ownerCrosses(owner, 0)) {
-      const p0 = points[0];
-      if (p0.x + reach >= polyMinX && p0.x - reach <= polyMaxX && p0.z + reach >= polyMinZ && p0.z - reach <= polyMaxZ) {
-        const ep = clipVertexBarrier(
-          ccw(sectorPolygon(p0, { x: -normals[0].x, z: -normals[0].z }, { x: -dirs[0].x, z: -dirs[0].z }, reach, 12)),
-          p0,
-          owner,
-        );
-        if (polyOverlapsOrdered(ep)) barriers.push(keep(new runtime.CrossSection([toPolygon(ccw(ep))])));
-      }
-    }
-    const ownsEnd = owner.kind === "join" ? owner.segB === segCount - 1 : owner.seg === segCount - 1;
-    if (!ownsEnd && !ownerCrosses(owner, segCount - 1)) {
-      const pe = points[lastIdx];
-      if (pe.x + reach >= polyMinX && pe.x - reach <= polyMaxX && pe.z + reach >= polyMinZ && pe.z - reach <= polyMaxZ) {
-        const ep = clipVertexBarrier(
-          ccw(sectorPolygon(pe, { x: -normals[segCount - 1].x, z: -normals[segCount - 1].z }, dirs[segCount - 1], reach, 12)),
-          pe,
-          owner,
-        );
-        if (polyOverlapsOrdered(ep)) barriers.push(keep(new runtime.CrossSection([toPolygon(ccw(ep))])));
-      }
-    }
-
-    let section = keep(new runtime.CrossSection([toPolygon(ordered)]));
-    if (barriers.length > 0) {
-      const barrier = barriers.length === 1 ? barriers[0] : keep(runtime.CrossSection.union(barriers));
-      section = keep(section.subtract(barrier));
+    let section = keep(new runtime.CrossSection([toPolygon(ccw(rawPoly))]));
+    if (shadows.length > 0) {
+      const shadowUnion = shadows.length === 1 ? shadows[0] : keep(runtime.CrossSection.union(shadows));
+      section = keep(section.subtract(shadowUnion));
       if (section.isEmpty() || section.area() <= 1e-12) return null;
-      const comps = section.decompose().map((comp) => keep(comp));
-      if (comps.length > 1) {
-        const attached = comps.filter((comp) => comp.area() > 1e-12 && componentTouchesOwner(comp, owner));
-        if (!attached.length) return null;
-        section = attached.length === 1 ? attached[0] : keep(runtime.CrossSection.union(attached));
-      }
     }
     return section;
   };
 
-  const maxDistFrom = (poly: Vec[], origin: Vec): number => {
-    let maxD = 0;
-    for (const p of poly) {
+  const clipRadial = (rawPoly: Vec[], origin: Vec, skipA: number, skipB: number): CrossSection | null => {
+    let area2 = 0;
+    let polyMinX = origin.x, polyMaxX = origin.x, polyMinZ = origin.z, polyMaxZ = origin.z;
+    let reach = 0;
+    for (let idx = 0; idx < rawPoly.length; idx += 1) {
+      const p = rawPoly[idx];
+      const next = rawPoly[(idx + 1) % rawPoly.length];
+      area2 += p.x * next.z - next.x * p.z;
+      if (p.x < polyMinX) polyMinX = p.x;
+      if (p.x > polyMaxX) polyMaxX = p.x;
+      if (p.z < polyMinZ) polyMinZ = p.z;
+      if (p.z > polyMaxZ) polyMaxZ = p.z;
       const d = Math.hypot(p.x - origin.x, p.z - origin.z);
-      if (d > maxD) maxD = d;
+      if (d > reach) reach = d;
     }
-    return maxD;
+    if (Math.abs(area2) * 0.5 <= 1e-12) return null;
+    const ordered = area2 < 0 ? [...rawPoly].reverse() : rawPoly;
+    const reachSq = (reach + WELD) * (reach + WELD);
+    const queryMinP = (sweepX ? polyMinX : polyMinZ) - WELD;
+    const queryMaxP = (sweepX ? polyMaxX : polyMaxZ) + WELD;
+    const queryMinS = (sweepX ? polyMinZ : polyMinX) - WELD;
+    const queryMaxS = (sweepX ? polyMaxZ : polyMaxX) + WELD;
+
+    const shadows: CrossSection[] = [];
+    for (let k = upperBound(queryMaxP) - 1; k >= 0; k -= 1) {
+      if (prefixMax[k] < queryMinP) break;
+      const j = sortedSegs[k];
+      if (j === skipA || j === skipB || pMax[j] < queryMinP || sMax[j] < queryMinS || sMin[j] > queryMaxS) continue;
+      if (crosses(skipA, j) || (skipB >= 0 && crosses(skipB, j))) continue;
+
+      let aj = points[j];
+      let bj = points[j + 1];
+      if (distSqToSegment(origin.x, origin.z, aj, bj) >= reachSq) continue;
+
+      let vAx = aj.x - origin.x;
+      let vAz = aj.z - origin.z;
+      let vBx = bj.x - origin.x;
+      let vBz = bj.z - origin.z;
+      let dA = Math.hypot(vAx, vAz);
+      let dB = Math.hypot(vBx, vBz);
+      if (dA < 1e-12 || dB < 1e-12) continue;
+      const cross = vAx * vBz - vAz * vBx;
+      if (Math.abs(cross) <= 1e-12 * dA * dB) continue;
+
+      // Weld adjacent monotonic radial shadows at shared interior vertices so Clipper2 leaves no 1e-7 needle slits.
+      const RADIAL_WELD = 1e-5;
+      if (j > 0) {
+        const prev = points[j - 1];
+        const prevCross = (prev.x - origin.x) * vAz - (prev.z - origin.z) * vAx;
+        if (prevCross * cross > 1e-12 * dA * dB) {
+          const pad = Math.min(RADIAL_WELD, segLens[j - 1] * 0.25);
+          aj = { x: aj.x - dirs[j].x * pad, z: aj.z - dirs[j].z * pad };
+          vAx = aj.x - origin.x;
+          vAz = aj.z - origin.z;
+          dA = Math.hypot(vAx, vAz);
+        }
+      }
+      if (j + 1 < segCount) {
+        const next = points[j + 2];
+        const nextCross = vBx * (next.z - origin.z) - vBz * (next.x - origin.x);
+        if (nextCross * cross > 1e-12 * dA * dB) {
+          const pad = Math.min(RADIAL_WELD, segLens[j + 1] * 0.25);
+          bj = { x: bj.x + dirs[j].x * pad, z: bj.z + dirs[j].z * pad };
+          vBx = bj.x - origin.x;
+          vBz = bj.z - origin.z;
+          dB = Math.hypot(vBx, vBz);
+        }
+      }
+      if (dA < 1e-12 || dB < 1e-12) continue;
+
+      const uAx = vAx / dA;
+      const uAz = vAz / dA;
+      const uBx = vBx / dB;
+      const uBz = vBz / dB;
+      const signedO = (origin.x - aj.x) * normals[j].x + (origin.z - aj.z) * normals[j].z;
+      const shift = signedO < 0 ? WELD : 0;
+      const sA = { x: aj.x + uAx * shift, z: aj.z + uAz * shift };
+      const sB = { x: bj.x + uBx * shift, z: bj.z + uBz * shift };
+      const farR = Math.max(reach * 2 + 10, dA + reach + 1, dB + reach + 1);
+      const farA = { x: origin.x + uAx * farR, z: origin.z + uAz * farR };
+      const farB = { x: origin.x + uBx * farR, z: origin.z + uBz * farR };
+
+      let shadowPoly: Vec[];
+      if (uAx * uBx + uAz * uBz > 0) {
+        shadowPoly = [sA, sB, farB, farA];
+      } else {
+        let bisX = uAx + uBx;
+        let bisZ = uAz + uBz;
+        const bisLen = Math.hypot(bisX, bisZ);
+        if (bisLen > 1e-6) {
+          bisX /= bisLen;
+          bisZ /= bisLen;
+        } else {
+          // Angle near pi: perpendicular to segment j pointing away from origin.
+          bisX = -dirs[j].z;
+          bisZ = dirs[j].x;
+          if (bisX * vAx + bisZ * vAz < 0) {
+            bisX = -bisX;
+            bisZ = -bisZ;
+          }
+        }
+        const farMid = { x: origin.x + bisX * (farR * 1.5), z: origin.z + bisZ * (farR * 1.5) };
+        shadowPoly = [sA, sB, farB, farMid, farA];
+      }
+      shadows.push(keep(new runtime.CrossSection([toPolygon(ccw(shadowPoly))])));
+    }
+
+    let section = keep(new runtime.CrossSection([toPolygon(ordered)]));
+    if (shadows.length > 0) {
+      const shadowUnion = shadows.length === 1 ? shadows[0] : keep(runtime.CrossSection.union(shadows));
+      section = keep(section.subtract(shadowUnion));
+      if (section.isEmpty() || section.area() <= 1e-12) return null;
+    }
+    return section;
   };
 
   const pieces: CrossSection[] = [];
   for (let i = 0; i < segCount; i += 1) {
-    const a = points[i];
-    const b = points[i + 1];
-    const n = { x: normals[i].x * w, z: normals[i].z * w };
-    const piece = clipPiece([
-      a,
-      b,
-      { x: b.x + n.x, z: b.z + n.z },
-      { x: a.x + n.x, z: a.z + n.z },
-    ], { kind: "strip", seg: i });
+    const uMin = i > 0 && isCollinear[i] ? -Math.min(WELD, segLens[i - 1] * 0.5) : 0;
+    const piece = clipStrip(i, uMin, segLens[i]);
     if (piece) pieces.push(piece);
   }
 
@@ -634,21 +559,30 @@ function strokeOpenPathOneSided(runtime: ManifoldToplevel, keep: Keep, points: V
     const corner = points[i];
     if (isFoldback[i]) {
       if (stroke.join !== "round") continue;
+      const ov = Math.min(WELD, segLens[i - 1] * 0.5, segLens[i] * 0.5);
       const start = { x: corner.x + normals[i - 1].x * w, z: corner.z + normals[i - 1].z * w };
       const end = { x: corner.x + normals[i].x * w, z: corner.z + normals[i].z * w };
       const foldPoly = semicircleCapPolygon(start, end, dirs[i - 1], w);
-      const piece = clipPiece(foldPoly, { kind: "join", segA: i - 1, segB: i, vertexIdx: i, vertex: corner, reach: w });
+      if (ov > 1e-9) {
+        foldPoly.push(
+          { x: end.x - dirs[i - 1].x * ov, z: end.z - dirs[i - 1].z * ov },
+          { x: start.x - dirs[i - 1].x * ov, z: start.z - dirs[i - 1].z * ov },
+        );
+      }
+      const piece = clipRadial(foldPoly, corner, i - 1, i);
       if (piece) pieces.push(piece);
       continue;
     }
     if (!isOuter[i]) continue;
-    let joinPoly: Vec[];
+    const ovA = Math.min(WELD, segLens[i - 1] * 0.5);
+    const ovB = Math.min(WELD, segLens[i] * 0.5);
+    const outerBefore = { x: corner.x + normals[i - 1].x * w, z: corner.z + normals[i - 1].z * w };
+    const outerAfter = { x: corner.x + normals[i].x * w, z: corner.z + normals[i].z * w };
+    let arcPts: Vec[];
     if (stroke.join === "round") {
-      joinPoly = sectorPolygon(corner, normals[i - 1], normals[i], w, 48);
+      arcPts = sectorPolygon(corner, normals[i - 1], normals[i], w, 48).slice(1);
     } else {
-      const outerBefore = { x: corner.x + normals[i - 1].x * w, z: corner.z + normals[i - 1].z * w };
-      const outerAfter = { x: corner.x + normals[i].x * w, z: corner.z + normals[i].z * w };
-      joinPoly = [corner, outerBefore, outerAfter];
+      arcPts = [outerBefore, outerAfter];
       if (stroke.join === "miter") {
         const bisector = { x: outerBefore.x + outerAfter.x - 2 * corner.x, z: outerBefore.z + outerAfter.z - 2 * corner.z };
         const bisectorLength = Math.hypot(bisector.x, bisector.z);
@@ -656,69 +590,81 @@ function strokeOpenPathOneSided(runtime: ManifoldToplevel, keep: Keep, points: V
         const miterLength = cosHalf > 1e-6 ? w / cosHalf : Number.POSITIVE_INFINITY;
         if (miterLength <= w * MITER_LIMIT && bisectorLength > 1e-9) {
           const tip = { x: corner.x + (bisector.x / bisectorLength) * miterLength, z: corner.z + (bisector.z / bisectorLength) * miterLength };
-          joinPoly.splice(2, 0, tip);
+          arcPts.splice(1, 0, tip);
         }
       }
     }
-    const piece = clipPiece(joinPoly, { kind: "join", segA: i - 1, segB: i, vertexIdx: i, vertex: corner, reach: maxDistFrom(joinPoly, corner) });
+    // Overlap the join by `WELD` into each adjacent strip along the strip, never across the drawn line.
+    const joinPoly: Vec[] = [corner];
+    if (ovA > 1e-9) {
+      joinPoly.push(
+        { x: corner.x - dirs[i - 1].x * ovA, z: corner.z - dirs[i - 1].z * ovA },
+        { x: outerBefore.x - dirs[i - 1].x * ovA, z: outerBefore.z - dirs[i - 1].z * ovA },
+      );
+    }
+    joinPoly.push(...arcPts);
+    if (ovB > 1e-9) {
+      joinPoly.push(
+        { x: outerAfter.x + dirs[i].x * ovB, z: outerAfter.z + dirs[i].z * ovB },
+        { x: corner.x + dirs[i].x * ovB, z: corner.z + dirs[i].z * ovB },
+      );
+    }
+    const piece = clipRadial(joinPoly, corner, i - 1, i);
     if (piece) pieces.push(piece);
   }
 
-  if (stroke.cap === "square") {
+  if (stroke.cap === "square" || stroke.cap === "round") {
+    const ovStart = Math.min(WELD, segLens[0] * 0.5);
+    const epsStart = Math.min(1e-6, segLens[0] * 0.25);
+    const startOrigin = { x: points[0].x + dirs[0].x * epsStart, z: points[0].z + dirs[0].z * epsStart };
     const startEdgeEnd = { x: points[0].x + normals[0].x * w, z: points[0].z + normals[0].z * w };
-    const startPoly: Vec[] = [
-      points[0],
-      startEdgeEnd,
-      { x: startEdgeEnd.x - dirs[0].x * half, z: startEdgeEnd.z - dirs[0].z * half },
-      { x: points[0].x - dirs[0].x * half, z: points[0].z - dirs[0].z * half },
-    ];
-    const startCap = clipPiece(startPoly, { kind: "cap", seg: 0, vertexIdx: 0, vertex: points[0], baseEnd: startEdgeEnd, reach: maxDistFrom(startPoly, points[0]) });
+    const startPoly: Vec[] = stroke.cap === "square"
+      ? [
+        { x: points[0].x + dirs[0].x * ovStart, z: points[0].z + dirs[0].z * ovStart },
+        { x: startEdgeEnd.x + dirs[0].x * ovStart, z: startEdgeEnd.z + dirs[0].z * ovStart },
+        { x: startEdgeEnd.x - dirs[0].x * half, z: startEdgeEnd.z - dirs[0].z * half },
+        { x: points[0].x - dirs[0].x * half, z: points[0].z - dirs[0].z * half },
+      ]
+      : [
+        ...semicircleCapPolygon(points[0], startEdgeEnd, { x: -dirs[0].x, z: -dirs[0].z }, half),
+        ...(ovStart > 1e-9
+          ? [
+            { x: startEdgeEnd.x + dirs[0].x * ovStart, z: startEdgeEnd.z + dirs[0].z * ovStart },
+            { x: points[0].x + dirs[0].x * ovStart, z: points[0].z + dirs[0].z * ovStart },
+          ]
+          : []),
+      ];
+    const startCap = clipRadial(startPoly, startOrigin, 0, -1);
     if (startCap) pieces.push(startCap);
+
     const last = points.length - 1;
-    const endEdgeEnd = { x: points[last].x + normals[segCount - 1].x * w, z: points[last].z + normals[segCount - 1].z * w };
-    const endPoly: Vec[] = [
-      points[last],
-      endEdgeEnd,
-      { x: endEdgeEnd.x + dirs[segCount - 1].x * half, z: endEdgeEnd.z + dirs[segCount - 1].z * half },
-      { x: points[last].x + dirs[segCount - 1].x * half, z: points[last].z + dirs[segCount - 1].z * half },
-    ];
-    const endCap = clipPiece(endPoly, { kind: "cap", seg: segCount - 1, vertexIdx: last, vertex: points[last], baseEnd: endEdgeEnd, reach: maxDistFrom(endPoly, points[last]) });
-    if (endCap) pieces.push(endCap);
-  } else if (stroke.cap === "round") {
-    const startEdgeEnd = { x: points[0].x + normals[0].x * w, z: points[0].z + normals[0].z * w };
-    const startPoly = semicircleCapPolygon(points[0], startEdgeEnd, { x: -dirs[0].x, z: -dirs[0].z }, half);
-    const startCap = clipPiece(startPoly, { kind: "cap", seg: 0, vertexIdx: 0, vertex: points[0], baseEnd: startEdgeEnd, reach: maxDistFrom(startPoly, points[0]) });
-    if (startCap) pieces.push(startCap);
-    const last = points.length - 1;
-    const endEdgeEnd = { x: points[last].x + normals[segCount - 1].x * w, z: points[last].z + normals[segCount - 1].z * w };
-    const endPoly = semicircleCapPolygon(points[last], endEdgeEnd, dirs[segCount - 1], half);
-    const endCap = clipPiece(endPoly, { kind: "cap", seg: segCount - 1, vertexIdx: last, vertex: points[last], baseEnd: endEdgeEnd, reach: maxDistFrom(endPoly, points[last]) });
+    const lastSeg = segCount - 1;
+    const ovEnd = Math.min(WELD, segLens[lastSeg] * 0.5);
+    const epsEnd = Math.min(1e-6, segLens[lastSeg] * 0.25);
+    const endOrigin = { x: points[last].x - dirs[lastSeg].x * epsEnd, z: points[last].z - dirs[lastSeg].z * epsEnd };
+    const endEdgeEnd = { x: points[last].x + normals[lastSeg].x * w, z: points[last].z + normals[lastSeg].z * w };
+    const endPoly: Vec[] = stroke.cap === "square"
+      ? [
+        { x: points[last].x - dirs[lastSeg].x * ovEnd, z: points[last].z - dirs[lastSeg].z * ovEnd },
+        { x: endEdgeEnd.x - dirs[lastSeg].x * ovEnd, z: endEdgeEnd.z - dirs[lastSeg].z * ovEnd },
+        { x: endEdgeEnd.x + dirs[lastSeg].x * half, z: endEdgeEnd.z + dirs[lastSeg].z * half },
+        { x: points[last].x + dirs[lastSeg].x * half, z: points[last].z + dirs[lastSeg].z * half },
+      ]
+      : [
+        ...semicircleCapPolygon(points[last], endEdgeEnd, dirs[lastSeg], half),
+        ...(ovEnd > 1e-9
+          ? [
+            { x: endEdgeEnd.x - dirs[lastSeg].x * ovEnd, z: endEdgeEnd.z - dirs[lastSeg].z * ovEnd },
+            { x: points[last].x - dirs[lastSeg].x * ovEnd, z: points[last].z - dirs[lastSeg].z * ovEnd },
+          ]
+          : []),
+      ];
+    const endCap = clipRadial(endPoly, endOrigin, lastSeg, -1);
     if (endCap) pieces.push(endCap);
   }
 
   if (!pieces.length) return null;
-  let result = keep(runtime.CrossSection.union(pieces));
-  if (!hasCrossings) {
-    const comps = result.decompose().map((comp) => keep(comp));
-    if (comps.length > 1) {
-      const tolSq = 1e-4;
-      const attached = comps.filter((comp) => {
-        if (comp.area() <= 1e-12) return false;
-        const rings = comp.toPolygons();
-        for (const ring of rings) {
-          for (const [x, z] of ring) {
-            for (let i = 0; i < segCount; i += 1) {
-              if (distSqToSegment(x, z, points[i], points[i + 1]) <= tolSq) return true;
-            }
-          }
-        }
-        return false;
-      });
-      if (!attached.length) return null;
-      result = attached.length === 1 ? attached[0] : keep(runtime.CrossSection.union(attached));
-    }
-  }
-  return result;
+  return keep(runtime.CrossSection.union(pieces));
 }
 
 /** An open line of `width`, centred on it or on one side: one bar per piece, the corners and ends filled as chosen. */
