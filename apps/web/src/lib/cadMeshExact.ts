@@ -382,8 +382,9 @@ function checkDeflection(cad: OcctKernel, solid: ShapeHandle) {
  * goes to the editor and the slicer (Discussion #2618).
  */
 function meshesWhole(cad: OcctKernel, solid: ShapeHandle, overdue: () => boolean, debug?: (message: string) => void) {
-  // Out of time, the solid is taken unchecked, as before the check: the time given is the user's to wait.
-  if (overdue()) return true;
+  // Out of time, never accept an unchecked solid: a timed-out partial rebuild can leave folded or empty faces
+  // that split into a zero-volume solid on STEP round-trip; callers either fall back or report timeout.
+  if (overdue()) return false;
   const mesh = cad.meshShape(solid, checkDeflection(cad, solid));
   const faces = cad.getSubShapes(solid, "face");
   const groups = mesh.faceGroups;
@@ -824,10 +825,13 @@ function buildSolid(cad: OcctKernel, seg: MeshSegmentation, topo: MeshTopology, 
       }
       // Joined, a face can also come out that the kernel does not mesh (a whole ring, no triangles at all): then the
       // pieces apart, if they mesh. A solid that meshes neither way goes back all the same, for its caller to judge.
+      if (overdue()) return { solid: null, failedRegions };
       const joined = unified && checked(unified, "unified");
       if (joined && meshesWhole(cad, joined, overdue, debug)) { keepSew = true; return { solid: joined, meshable: true, failedRegions }; }
+      if (overdue()) return { solid: null, failedRegions };
       const separate = checked(apart, "apart");
       if (separate && meshesWhole(cad, separate, overdue, debug)) { keepSew = true; return { solid: separate, meshable: true, failedRegions }; }
+      if (overdue()) return { solid: null, failedRegions };
       const done = joined ?? separate;
       if (done) { keepSew = true; return { solid: done, meshable: false, failedRegions }; }
     } catch (error) {
