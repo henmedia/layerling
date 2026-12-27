@@ -1266,7 +1266,7 @@ export function SecondaryToolbar({
   const profile = getEditorProfile();
   const availableInRibbon = (id: string) => profileToolVisible(profile, id, !simpleMode || simpleModeKeepsTool(id));
   const shownLayoutTools = <T extends { id: string }>(tools: T[]) => shownInRibbon(tools.filter(({ id }) => availableInRibbon(id)), ribbonHidden);
-  const shownShapeAssets = libraryShapeAssets.filter((shape) => profileToolVisible(profile, `shape-${shape.id}`, !simpleMode || simpleModeKeepsShape(shape.id)));
+  const shownShapeAssets = simpleMode ? libraryShapeAssets.filter((shape) => simpleModeKeepsShape(shape.id)) : libraryShapeAssets;
   const leftTools = [
     { id: "copy", label: t("editor.tool.copy"), icon: ToolbarCopyIcon, action: onCopy, enabled: hasSelection, needs: need("selection") },
     { id: "paste", label: t("editor.tool.paste"), icon: ToolbarPasteIcon, action: onPaste, enabled: hasClipboard, hint: hasClipboard ? null : t("editor.needs.clipboard") },
@@ -1776,8 +1776,7 @@ export function SecondaryToolbar({
   const clipboardTools = leftTools.slice(0, 4).filter(({ id }) => profileToolVisible(profile, id, true));
   const clipboardShown = shownInRibbon(ordered("clipboard", clipboardTools), ribbonHidden);
   const historyShown = shownLayoutTools(ordered("history", leftTools.slice(4)));
-  const visibilityToolsAvailable = visibilityTools.filter(({ id }) => profileToolVisible(profile, id, true));
-  const visibilityShown = shownInRibbon(ordered("visibility", visibilityToolsAvailable), ribbonHidden);
+  const visibilityShown = shownInRibbon(ordered("visibility", visibilityTools), ribbonHidden);
   const combineShown = shownLayoutTools(ordered("combine", combineTools));
   // Modify's four groups (#1551), each with the tools of its section.
   const modifyGroups = MODIFY_SECTIONS.map(([section, group, labelKey, priority]) => {
@@ -1788,14 +1787,14 @@ export function SecondaryToolbar({
   const printShown = shownLayoutTools(ordered("print", printTools));
   const fileToolsShipped = [
     ...(profileToolVisible(profile, "import", !simpleMode) ? [{ id: "import", label: t("editor.import") }] : []),
-    ...(profileToolVisible(profile, "export", true) ? [{ id: "export", label: t("editor.export") }] : []),
-    ...(profileToolVisible(profile, "attachments", true) ? [{ id: "attachments", label: t("editor.attachments") }] : []),
+    { id: "export", label: t("editor.export") },
+    { id: "attachments", label: t("editor.attachments") },
   ];
   const fileTools = ordered("manage", fileToolsShipped);
   const fileShown = shownInRibbon(fileTools, ribbonHidden);
   // Shapes is a group like the others (#1550): it moves and can be taken out. Taken out, its panel still opens from the
   // command search and its key, from the spot where the group would stand.
-  const shapesTools = profileToolVisible(profile, "shapes-panel", true) ? [{ id: "shapes-panel", label: t("editor.addShape") }] : [];
+  const shapesTools = [{ id: "shapes-panel", label: t("editor.addShape") }];
   const shapesInRibbon = ribbonGroupShown("shapes", ribbonHidden, shownInRibbon(shapesTools, ribbonHidden));
   // The File group's three buttons, in the order set for the group (#1519).
   const renderFileButton = (tool: { id: string }) => {
@@ -1845,7 +1844,7 @@ export function SecondaryToolbar({
     layoutGroup("clipboard", t("editor.group.clipboard"), clipboardTools, false),
     layoutGroup("history", t("editor.group.history"), leftTools.slice(4)),
     layoutGroup("shapes", t("editor.group.shapes"), shapesTools, false),
-    ...(simpleMode ? [] : [layoutGroup("visibility", t("editor.group.visibility"), visibilityToolsAvailable, false)]),
+    ...(simpleMode ? [] : [layoutGroup("visibility", t("editor.group.visibility"), visibilityTools, false)]),
     layoutGroup("combine", t("editor.group.combine"), combineTools),
     ...modifyGroups.map((entry) => layoutGroup(entry.group, entry.label, entry.tools)),
     layoutGroup("arrange", t("editor.group.arrange"), arrangeTools),
@@ -1881,7 +1880,7 @@ export function SecondaryToolbar({
   setFavoriteToolLabels(favoriteLabels);
   commandOfferedRef.current = (id: string) => {
     if (!profileToolVisible(profile, id, true)) return false;
-    if (id.startsWith("shape-")) return profileToolVisible(profile, id, !simpleMode || simpleModeKeepsShape(id.slice("shape-".length)));
+    if (id.startsWith("shape-")) return !simpleMode || simpleModeKeepsShape(id.slice("shape-".length));
     // Commands without a ribbon button of their own go with the one they belong to (Antigravity, round 30): Import as
     // the File group ships it, Sweep as its sketch button (not in the simple mode), the texture commands as the
     // Surface texture tool.
@@ -1896,8 +1895,8 @@ export function SecondaryToolbar({
     const source = favoriteSources.get(id);
     // As in their groups: Clipboard follows the profile, Visibility is there unless the simple mode hides the whole
     // group, File and Shapes are listed above as offered.
-    const shown = profileToolVisible(profile, id, true) && (availableInRibbon(id) || (source?.group === "clipboard" && profileToolVisible(profile, id, true))
-      || (source?.group === "visibility" && !simpleMode) || source?.group === "manage" || source?.group === "shapes");
+    const shown = availableInRibbon(id) || (source?.group === "clipboard" && profileToolVisible(profile, id, true))
+      || (source?.group === "visibility" && !simpleMode) || source?.group === "manage" || source?.group === "shapes";
     // The clip shows its dot here too while the design has attachments.
     const badge = id === "attachments" && attachmentCount > 0 ? { className: "has-attachments", node: <span className="attachments-indicator" aria-hidden="true" /> } : undefined;
     if (source) return shown ? [{ id, label: source.tool.label, group: source.group, node: toolButton(source.tool, false, true, badge) }] : [];
@@ -2231,7 +2230,6 @@ export function SecondaryToolbar({
               aria-label={t("editor.visibilityOptions")}
               style={visibilityMenuPosition}
             >
-              {profileToolVisible(profile, "outliner", true) ? (
               <button
                 className="visibility-dropdown-action"
                 type="button"
@@ -2244,7 +2242,6 @@ export function SecondaryToolbar({
                 <ListTree size={20} aria-hidden="true" />
                 <strong>{outlinerOpen ? t("visibility.hideOutliner") : t("visibility.showOutliner")}</strong>
               </button>
-              ) : null}
               <button
                 className="visibility-dropdown-action"
                 type="button"

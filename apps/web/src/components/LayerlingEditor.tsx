@@ -32622,7 +32622,7 @@ export function LayerlingEditor({
         } else if (shortcut && key === "e" && !event.shiftKey && !event.altKey) {
           // Export works in the history view, so its key does too.
           event.preventDefault();
-          if (!event.repeat && profileToolVisible(getEditorProfile(), "export", true)) setTopPanel((panel) => (panel === "export" ? null : "export"));
+          if (!event.repeat) setTopPanel((panel) => (panel === "export" ? null : "export"));
         } else if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
           event.preventDefault();
           stepHistoryView(-1);
@@ -32893,7 +32893,7 @@ export function LayerlingEditor({
           applyDeleteFaceTool();
           return;
         }
-        if (ribbonToolShownRef.current("delete")) deleteSelected();
+        deleteSelected();
         return;
       }
 
@@ -32902,22 +32902,22 @@ export function LayerlingEditor({
       if (shortcut && !event.altKey && key === "z") {
         event.preventDefault();
         if (event.shiftKey) {
-          if (ribbonToolShownRef.current("redo")) redo();
+          redo();
         } else {
-          if (ribbonToolShownRef.current("undo")) undo();
+          undo();
         }
         return;
       }
 
       if (shortcut && !event.altKey && !event.shiftKey && key === "y") {
         event.preventDefault();
-        if (ribbonToolShownRef.current("redo")) redo();
+        redo();
         return;
       }
 
       if (shortcut && !event.altKey && !event.shiftKey && key === "c") {
         event.preventDefault();
-        if (ribbonToolShownRef.current("copy")) copySelected();
+        copySelected();
         return;
       }
 
@@ -32939,15 +32939,11 @@ export function LayerlingEditor({
 
       if (shortcut && !event.altKey && !event.shiftKey && key === "x") {
         event.preventDefault();
-        if (ribbonToolShownRef.current("copy") && ribbonToolShownRef.current("delete")) cutSelected();
+        cutSelected();
         return;
       }
 
       if (shortcut && !event.altKey && key === "v") {
-        if (!ribbonToolShownRef.current("paste")) {
-          event.preventDefault();
-          return;
-        }
         // The browser's own paste follows the key and brings the system clipboard with it, unasked (#1548); the
         // paste listener below takes it. Should it not come, the paste runs as from the Paste button.
         const press = pasteKeyPressRef.current + 1;
@@ -32960,7 +32956,7 @@ export function LayerlingEditor({
           if (pasteKeyPendingRef.current !== press) return;
           pasteKeyPendingRef.current = 0;
           if (sketchOnScreenRef.current || historyViewStateRef.current) return;
-          if (ribbonToolShownRef.current("paste")) void pasteShapeRef.current(undefined, at);
+          void pasteShapeRef.current(undefined, at);
         }, PASTE_EVENT_WAIT_MS);
         return;
       }
@@ -32968,7 +32964,7 @@ export function LayerlingEditor({
       // Alt+C and Alt+V copy and paste a texture (Discussion #2333), like a format painter: click a body, press the key.
       // Alt+X takes the texture off the selected bodies.
       const textureKey = surfaceTextureClipboardKey(event);
-      if (textureKey && ribbonToolShownRef.current("surfaceTexture")) {
+      if (textureKey) {
         event.preventDefault();
         if (textureKey === "copy") copySelectedSurfaceTexture();
         else if (event.repeat) return;
@@ -32979,7 +32975,7 @@ export function LayerlingEditor({
 
       if (shortcut && !event.altKey && !event.shiftKey && key === "d") {
         event.preventDefault();
-        if (ribbonToolShownRef.current("duplicate")) duplicateSelected();
+        duplicateSelected();
         return;
       }
 
@@ -32994,16 +32990,16 @@ export function LayerlingEditor({
 
       if (shortcut && !event.altKey && key === "b" && !event.shiftKey) {
         event.preventDefault();
-        if (ribbonToolShownRef.current("bundle")) bundleSelected();
+        bundleSelected();
         return;
       }
 
       if (shortcut && !event.altKey && key === "g") {
         event.preventDefault();
         if (event.shiftKey) {
-          if (ribbonToolShownRef.current("ungroup")) ungroupSelected();
+          ungroupSelected();
         } else {
-          if (ribbonToolShownRef.current("group")) groupSelected();
+          groupSelected();
         }
         return;
       }
@@ -33036,13 +33032,13 @@ export function LayerlingEditor({
 
       if (shortcut && !event.altKey && (key === "o" || key === "O") && event.shiftKey) {
         event.preventDefault();
-        if (!simpleModeRef.current && profileToolVisible(getEditorProfile(), "outliner", true)) setOutlinerOpen((open) => !open);
+        if (ribbonToolShownRef.current("outliner")) setOutlinerOpen((open) => !open);
         return;
       }
 
       if (shortcut && key === "e" && !event.shiftKey && !event.altKey) {
         event.preventDefault();
-        if (profileToolVisible(getEditorProfile(), "export", true)) setTopPanel((panel) => (panel === "export" ? null : "export"));
+        setTopPanel((panel) => (panel === "export" ? null : "export"));
         return;
       }
 
@@ -33094,7 +33090,7 @@ export function LayerlingEditor({
         event.preventDefault();
         // Shift+D drops the top of the selection to the workplane, the body below it (#940); with Alt the selection
         // drops as one piece (#1509). The key code catches Alt+D on a Mac, where Option turns the key into another letter.
-        if (ribbonToolShownRef.current("drop")) dropSelectedToWorkplane({ shift: event.shiftKey, together: event.altKey });
+        dropSelectedToWorkplane({ shift: event.shiftKey, together: event.altKey });
       } else if (key === "h" && !shortcut && !event.altKey) {
         // The letters alone: with Ctrl or Alt they are not these tools (Ctrl+Shift+S made the selection a solid).
         event.preventDefault();
@@ -33111,10 +33107,10 @@ export function LayerlingEditor({
         toggleSelectionMulticolor();
       } else if (key === "m" && !event.shiftKey && !shortcut && !event.altKey) {
         event.preventDefault();
-        if (mirrorMode || ribbonToolShownRef.current("mirror")) toggleMirrorMode();
+        toggleMirrorMode();
       } else if (key === "l" && !shortcut && !event.altKey) {
         event.preventDefault();
-        if (alignMode || ribbonToolShownRef.current("align")) toggleAlignMode();
+        toggleAlignMode();
       } else if (key === "n" && !shortcut && !event.altKey) {
         event.preventDefault();
         toggleNoteTool();
@@ -33126,7 +33122,7 @@ export function LayerlingEditor({
         const kind = event.shiftKey ? "chamfer" : "fillet";
         event.preventDefault();
         if (edgeModifier?.kind === kind) cancelEdgeModifier();
-        else if (ribbonToolShownRef.current(kind)) startEdgeModifier(kind);
+        else startEdgeModifier(kind);
       }
     };
 
@@ -33348,11 +33344,10 @@ export function LayerlingEditor({
       ? [{ key: "centreView", label: t("contextMenu.centreView"), separated: true, onSelect: shapeContextMenu.centreView }]
       : [];
     if (!shapeContextMenu.onShape || !hasSelection) {
-      const canPaste = ribbonToolShownRef.current("paste");
       const items: ShapeContextMenuItem[] = [
-        ...(canPaste ? [{ key: "paste", label: t("contextMenu.paste"), shortcut: "Ctrl+V", onSelect: () => void pasteShape() }] : []),
+        { key: "paste", label: t("contextMenu.paste"), shortcut: "Ctrl+V", onSelect: () => void pasteShape() },
         // At the spot that was right-clicked, standing on the workplane (Discussion #2203).
-        ...(canPaste && shapeContextMenu.pasteAt ? [{ key: "pasteHere", label: t("contextMenu.pasteHere"), shortcut: "Ctrl+Shift+V", onSelect: () => void pasteShape(undefined, shapeContextMenu.pasteAt) }] : []),
+        ...(shapeContextMenu.pasteAt ? [{ key: "pasteHere", label: t("contextMenu.pasteHere"), shortcut: "Ctrl+Shift+V", onSelect: () => void pasteShape(undefined, shapeContextMenu.pasteAt) }] : []),
         { key: "selectAll", label: t("contextMenu.selectAll"), shortcut: "Ctrl+A", onSelect: selectAllVisible },
         // With parts selected and the menu opened beside them (Discussion #1472).
         ...(hasSelection ? [{ key: "invertSelection", label: t("contextMenu.invertSelection"), onSelect: () => { invertSelection(); } }] : []),
@@ -33376,11 +33371,11 @@ export function LayerlingEditor({
       { key: "duplicate", label: t("common.duplicate"), shortcut: "Ctrl+D", onSelect: duplicateSelected },
       { key: "copy", label: t("editor.tool.copy"), shortcut: "Ctrl+C", onSelect: copySelected },
       // A texture's format painter at the pointer (Discussion #2333): copy it from one body, paste it onto the selected ones.
-      ...(ribbonToolShownRef.current("surfaceTexture") && single?.surfaceTexture ? [{ key: "copyTexture", label: t("inspector.surfaceCopy"), shortcut: "Alt+C", onSelect: copySelectedSurfaceTexture }] : []),
-      ...(ribbonToolShownRef.current("surfaceTexture") && copiedSurfaceTexture() && !bodyHeld && selectedShapes.some((shape) => canChangeSurfaceTexture(shape) || canTextureSurface(shape))
+      ...(single?.surfaceTexture ? [{ key: "copyTexture", label: t("inspector.surfaceCopy"), shortcut: "Alt+C", onSelect: copySelectedSurfaceTexture }] : []),
+      ...(copiedSurfaceTexture() && !bodyHeld && selectedShapes.some((shape) => canChangeSurfaceTexture(shape) || canTextureSurface(shape))
         ? [{ key: "pasteTexture", label: t("inspector.surfacePaste"), shortcut: "Alt+V", onSelect: () => { void pasteSurfaceTextureOnSelection(); } }]
         : []),
-      ...(ribbonToolShownRef.current("surfaceTexture") && !bodyHeld && selectedShapes.some((shape) => surfaceTextureEntry(shape))
+      ...(!bodyHeld && selectedShapes.some((shape) => surfaceTextureEntry(shape))
         ? [{ key: "removeTexture", label: t("inspector.surfaceRemove"), shortcut: "Alt+X", onSelect: removeSelectedSurfaceTexture }]
         : []),
       { key: "invertSelection", label: t("contextMenu.invertSelection"), onSelect: () => { invertSelection(); } },
@@ -33407,7 +33402,7 @@ export function LayerlingEditor({
     if (single && (single.groupedShapes?.length || wasGroupBeforeEdgeTreatments(single))) {
       items.push({ key: "ungroup", label: t("contextMenu.ungroup"), shortcut: "Ctrl+Shift+G", disabled: groupsHeld, title: groupsHeld ? lockedGroupReason : undefined, onSelect: ungroupSelected });
     }
-    if (selectedShapes.some(hasGroupsInside) && ribbonToolShownRef.current("ungroup")) {
+    if (selectedShapes.some(hasGroupsInside)) {
       items.push({ key: "ungroupAll", label: t("contextMenu.ungroupAll"), disabled: groupsHeld, title: groupsHeld ? lockedGroupReason : undefined, onSelect: ungroupSelectedAllLevels });
     }
     if (canSeparateSelectedParts && !bodyHeld) items.push({ key: "separateParts", label: t("inspector.separateParts"), onSelect: separateSelectedParts });
