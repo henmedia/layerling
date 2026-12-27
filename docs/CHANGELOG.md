@@ -66,6 +66,20 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Guide:** New parts on the settings under "Saving and export" and three more under "Controls"; the question marks of both tabs lead there. "Letters on one line" and "Hole colour" are now in the overview of all 28 languages, and the lists of exact STEP shapes, lids and house parts are up to date. In Arabic, dates use the same digits as all other numbers.
 
+- **Turntable video and GIF:** Cancel now stops at every point, on the last picture too, and no file is written. Snap guides are no longer in the pictures, a name tag turned over to show its back is shown as it is, and the memory of the pictures is freed at once.
+
+- **Letter size beside a text:** The figure keeps clear of the size boxes and the angle near the edge of the view, and locking the text while you type ends the entry instead of resizing the locked text.
+
+- **AI bridge: profile bars:** A bar no longer keeps or reports a second cell, a bore or a slot its type does not have. A slot insert given a new neck and a new clearance at once takes both, and the same clearance sent again leaves its size alone.
+
+- **Sketch sweep over the AI bridge:** A path that runs backwards, or returns close to its start, no longer swaps its two ends, so the taper and the side stay where they were asked for.
+
+- **Lid on a turned box with a Gridfinity floor:** Whether magnets or corner screws leave the floor's cells free is now also worked out rightly when the box is turned.
+
+- **Gold in cracks (Kintsugi) at 0 mm depth:** The gold is a closed body now, also where two pieces of it meet along an edge. The exact body of a tight marble track curve just short of a full circle no longer has a notch at its other end.
+
+- **Sketch:** Switching to another browser tab with an arrow key, Z, Alt or Shift held no longer leaves that key held when you come back.
+
 ## 1.215.0
 
 ### If you run your own server: please read
