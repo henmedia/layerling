@@ -688,6 +688,22 @@ function distanceToAxis(axis: RoundFaceAxis, point: Vec) {
   return Math.hypot(dx - along * axis.direction.x, dy - along * axis.direction.y, dz - along * axis.direction.z);
 }
 
+function axialDistanceToRound(positions: ArrayLike<number>, triangles: readonly number[], axis: RoundFaceAxis, point: Vec) {
+  const { x: dx, y: dy, z: dz } = axis.direction;
+  const at = point.x * dx + point.y * dy + point.z * dz;
+  let min = Infinity;
+  let max = -Infinity;
+  for (const triangle of triangles) {
+    for (let corner = 0; corner < 9; corner += 3) {
+      const o = triangle * 9 + corner;
+      const along = positions[o] * dx + positions[o + 1] * dy + positions[o + 2] * dz;
+      if (along < min) min = along;
+      if (along > max) max = along;
+    }
+  }
+  return at < min ? min - at : at > max ? at - max : 0;
+}
+
 /** How many of the facets nearest a point are tried before giving up. */
 const NEAR_TRIES = 400;
 
@@ -720,17 +736,25 @@ export function roundFaceNear(mesh: { vertices: readonly (readonly number[])[]; 
   const graph = roundFaceGraph(positions);
   const marks: FloodMarks = { mark: new Int32Array(mesh.faces.length), stamp: 0 };
   const flatMiss: { strip: number[] | null } = { strip: null };
+  let fallback: { axis: RoundFaceAxis; axial: number } | null = null;
   for (const { triangle } of distances.slice(0, NEAR_TRIES)) {
     if (tried[triangle]) continue;
     flatMiss.strip = null;
     const round = roundFaceFromGraph(graph, positions, triangle, marks, flatMiss);
-    // Only a round face the point belongs to: on its wall, inside it or on its axis, not one across the part.
-    if (round && distanceToAxis(round.axis, point) <= round.axis.radius + Math.max(1, round.axis.radius * 0.5)) return round.axis;
+    // Only a round face the point belongs to: on its wall, inside it or on its axis, and along its length, not one elsewhere on the part.
+    if (round) {
+      const margin = Math.max(1, round.axis.radius * 0.5);
+      if (distanceToAxis(round.axis, point) <= round.axis.radius + margin) {
+        const axial = axialDistanceToRound(positions, round.triangles, round.axis, point);
+        if (axial <= 1e-3) return round.axis;
+        if (axial <= margin && (!fallback || axial < fallback.axial)) fallback = { axis: round.axis, axial };
+      }
+    }
     round?.triangles.forEach((member) => { tried[member] = 1; });
     // A flat face that leads nowhere from any of its triangles: a point on a large one flooded it for each of the 400 tries.
     const missed = flatMiss.strip as number[] | null;
     if (missed) for (const member of missed) tried[member] = 1;
     tried[triangle] = 1;
   }
-  return null;
+  return fallback?.axis ?? null;
 }
