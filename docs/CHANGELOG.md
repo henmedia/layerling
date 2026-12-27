@@ -18,6 +18,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Text on an arc: a radius up to 5000 mm (Discussion #3117, Marangony):** **Arc radius** ended at 500 mm (19 11/16 in), too tight for a word on a wide, slightly bent band. You can now type up to 5000 mm (about 197 in); the slider still goes to 500 mm, so it stays fine enough. The blue circle under a selected text is drawn finer at a large radius and stays on the letters' baseline. The AI bridge takes the larger radius too.
 
+- **New shape: Turning knob (Discussion #3116, HubbaHubbaHubba):** Knobs to turn and clamp things, for a bought bolt, nut, heat-set insert or shaft, without a printed thread. Under **Grip** you choose a star with 3 to 12 points, a wing, a pointer or a fluted knob. The centre takes a hex bolt or nut from M3 to M20 (or your own size), a heat-set insert, a round, D, double-D or splined shaft, a plain hole, or stays solid. A collar and a chamfer are included. If you choose a larger bolt, the collar and the grip grow with it so the walls hold, and the axis stays where it is. It prints without supports and is an exact CAD body. You find it under **Connections**; the thread shape still makes knobs with a printed thread.
+
+- **Knurl: few, shallow round grooves (found while building Discussion #3116):** A round knurl with few and shallow grooves, such as 12 grooves 1 mm deep on 60 mm, came out with a broken outline. Its grooves are now even waves. All other knurls keep their form.
+
 ## 1.216.0
 
 ### New tools, shapes and bricks
