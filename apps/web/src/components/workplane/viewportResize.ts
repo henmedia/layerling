@@ -1344,15 +1344,20 @@ export function resizeKeepingProportionsFromHeight(
       patch.elevation = cleanNearZero(clamp((patch.elevation ?? 0) + across.y, MIN_ELEVATION, MAX_ELEVATION), 0.0005);
     }
     // The halves of an egg are not as high as the factor makes the rest (their neck keeps its length): the face towards
-    // the side that stays is held, or the egg came off the face it shares with the others.
-    if (isParametricEgg(item.startShape) && eggHasHalves(item.startShape) && Math.abs(up.y) > 0.999) {
+    // the side that stays is held along the frame normal, on the plate as on walls and slopes.
+    if (isParametricEgg(item.startShape) && eggHasHalves(item.startShape)) {
       const past = nextFrameHeight < 0;
-      const fromTop = up.y > 0 === resizingFromBottom;
-      const before = worldBoxOfShapes([item.startShape]);
-      const built = worldBoxOfShapes([builtDraft(item.startShape, patch)]);
-      const wanted = anchor.y + ((fromTop ? before.max.y : before.min.y) - anchor.y) * (past ? -factor : factor);
-      const face = fromTop !== past ? built.max.y : built.min.y;
-      patch.elevation = cleanNearZero(clamp((patch.elevation ?? 0) + wanted - face, MIN_ELEVATION, MAX_ELEVATION), 0.0005);
+      const before = measuredShapesExtent([item.startShape], up, up, up, WORLD_ORIGIN);
+      const built = measuredShapesExtent([builtDraft(item.startShape, patch)], up, up, up, WORLD_ORIGIN);
+      const anchorAlong = anchor.dot(up);
+      const wanted = anchorAlong + ((resizingFromBottom ? before.max.x : before.min.x) - anchorAlong) * (past ? -factor : factor);
+      const face = resizingFromBottom !== past ? built.max.x : built.min.x;
+      const delta = wanted - face;
+      if (Math.abs(delta) > 1e-9) {
+        patch.x = cleanNearZero((patch.x ?? item.startShape.x) + up.x * delta, 0.0005);
+        patch.z = cleanNearZero((patch.z ?? item.startShape.z) + up.z * delta, 0.0005);
+        patch.elevation = cleanNearZero(clamp((patch.elevation ?? 0) + up.y * delta, MIN_ELEVATION, MAX_ELEVATION), 0.0005);
+      }
     }
     return { id: item.id, patch: hingeScaledPatch(item.startShape, patch) };
   }
@@ -1904,9 +1909,17 @@ export function companionsOfLoneResize(transform: Pick<TransformDragState, "star
   const nextZ = along(before.zAxis, signs.z, before.depth, after.depth);
   // Only the caller knows: a shaped cylinder with an opening changes its height for its wall, without the proportions kept too.
   const proportional = keepsProportions === undefined ? undefined : keepsProportions && Math.abs(upScale - 1) > 1e-6;
-  const patches = scaleCompanions(before, transform.companions, nextX, nextZ, upScale, center, heightAnchorY, undefined, proportional);
-  if (Math.abs(before.yAxis.y) > 1 - 1e-6) return patches;
-  // A leaning body grows along its leaning axes: the others go by their middles, for a bottom stands on no level there.
+  const heightFollows = keepsProportions && Boolean(signs.x) !== Boolean(signs.z)
+    ? (shape: WorkplaneShape) => keepsProportionsOnAxis(shape, "height") && !isParametricPipeClamp(shape)
+    : undefined;
+  const patches = scaleCompanions(before, transform.companions, nextX, nextZ, upScale, center, heightAnchorY, heightFollows, proportional);
+  if (before.yAxis.y > 1 - 1e-6) return patches;
+  // A leaning, wall, or underside body grows along its frame axes: anchor each companion along before.yAxis by its
+  // measured foot so hidden text/pipe clamps keep their fixed thickness/offset and split eggs stay flush.
+  const axis = before.yAxis.clone().normalize();
+  const beforeLow = before.center.dot(axis) + before.min.y;
+  const afterLow = after.center.dot(axis) + after.min.y;
+  const axisAnchor = Math.abs(upScale - 1) < 1e-6 ? beforeLow : (afterLow - upScale * beforeLow) / (1 - upScale);
   return patches.map(({ id, patch }, index) => {
     const { startShape, startCenter } = transform.companions![index];
     const at = frameLocalPoint(before, startCenter);
@@ -1915,7 +1928,23 @@ export function companionsOfLoneResize(transform: Pick<TransformDragState, "star
       .addScaledVector(before.yAxis, at.y * upScale)
       .addScaledVector(before.zAxis, at.z * nextZ.scale);
     const height = builtDraft(startShape, patch).height;
-    return { id, patch: { ...patch, x: cleanNearZero(middle.x, 0.0005), z: cleanNearZero(middle.z, 0.0005), elevation: cleanNearZero(clamp(middle.y - height / 2, MIN_ELEVATION, MAX_ELEVATION), 0.0005) } };
+    const placed = builtDraft(startShape, { ...patch, x: middle.x, z: middle.z, elevation: middle.y - height / 2 });
+    const ownHeightStays = Boolean(heightFollows && !heightFollows(startShape));
+    const ownUp = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(startShape));
+    const bottomScale = ownHeightStays && Math.abs(ownUp.dot(axis)) > 1 - 1e-6 ? 1 : upScale;
+    const beforeFoot = measuredShapesExtent([startShape], axis, axis, axis, WORLD_ORIGIN).min.x;
+    const builtFoot = measuredShapesExtent([placed], axis, axis, axis, WORLD_ORIGIN).min.x;
+    const wantedFoot = axisAnchor + (beforeFoot - axisAnchor) * bottomScale;
+    const finalCenter = middle.clone().addScaledVector(axis, wantedFoot - builtFoot);
+    return {
+      id,
+      patch: {
+        ...patch,
+        x: cleanNearZero(finalCenter.x, 0.0005),
+        z: cleanNearZero(finalCenter.z, 0.0005),
+        elevation: cleanNearZero(clamp(finalCenter.y - height / 2, MIN_ELEVATION, MAX_ELEVATION), 0.0005),
+      },
+    };
   });
 }
 
@@ -1971,8 +2000,8 @@ export function scaleSelectionItems(
     }
     if (
       isParametricEgg(item.startShape)
-      && Math.abs(Math.abs(nextX.scale) - Math.abs(nextZ.scale)) < 1e-6
-      && Math.abs(itemUniformScale - Math.abs(nextX.scale)) < 1e-6
+      && proportional
+      && !ownHeightStays
       && Math.abs(itemUniformScale - 1) > 1e-9
     ) {
       const eggScaled = eggScaledPatch(item.startShape, itemUniformScale);
@@ -2146,8 +2175,11 @@ export function turnedItemScalePatch(
   const actualScaleZ = depth / Math.max(MIN_SHAPE_SIZE, shapeDepth(shape));
   const actualScaleY = height / Math.max(MIN_SHAPE_SIZE, shape.height);
   // A GT2 pulley (Discussion #1319) takes the sizes as teeth and belt width; its bottom is set below from what they give.
-  // A parametric egg scaled uniformly in all directions scales its own width and height equally so halves spacing/neck never skew it.
-  const eggScaled = isParametricEgg(shape) && proportionalAll ? eggScaledPatch(shape, widthScale) : null;
+  // A parametric egg scaled proportionally scales its own width and height equally so halves spacing/neck never skew it,
+  // even when the snap grid rounds X and Z slightly apart (a single lying egg pre-computes its own box in resizeShapeFromFrameHandleBox).
+  const eggScaled = isParametricEgg(shape) && (proportionalAll || (!frame.lying && innerFollow && Math.abs(uniformScale - 1) > 1e-9))
+    ? eggScaledPatch(shape, proportionalAll ? widthScale : uniformScale)
+    : null;
   const patch: Partial<WorkplaneShape> = eggScaled
     ? {
         ...eggScaled,
@@ -2165,8 +2197,9 @@ export function turnedItemScalePatch(
       });
   const axis = heightHoldAxis(frame);
   const bottomOf = (body: WorkplaneShape) => (axis.y === 1 ? worldBoxOfShapes([body]).min.y : measuredShapesExtent([body], axis, axis, axis, new THREE.Vector3()).min.x);
-  // One that keeps its height while the others grow stays at its height as well, as on the plate (scaleSelectionItems).
-  const bottomScale = ownHeightStays && !shapeIsTurned(shape) && Math.abs(axis.y) > 1 - 1e-6 ? 1 : uniformScale;
+  // One that keeps its height while the others grow stays at its offset along the plane normal too, whether unrotated
+  // on the plate, turned about Y, or standing flat on a wall, underside, or slope.
+  const bottomScale = ownHeightStays && Math.abs(new THREE.Vector3(0, 1, 0).applyQuaternion(turn).dot(axis)) > 1 - 1e-6 ? 1 : uniformScale;
   const wantedBottom = heightAnchor + (bottomOf(shape) - heightAnchor) * bottomScale;
   const delta = wantedBottom - bottomOf(builtDraft(shape, { ...patch, x: center.x, z: center.z }));
   return {
