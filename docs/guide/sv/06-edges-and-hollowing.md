@@ -72,6 +72,8 @@ En del som importerats som STEP behåller sin CAD-geometri också: avrundning, f
 
 {{ui:editor.tool.moulding}}, bredvid {{ui:editor.tool.fillet}} och {{ui:editor.tool.chamfer}}, drar en profil längs kanter: en taklist under kanten på ett platt tak, en golvsockel, en ram runt ett fönster.
 
+![Verktyget List längs kanter på en låda med de fyra översta kanterna valda: förhandsgranskningen visar en gesims upptill, och fönstret har kantknapparna, profilerna, utskjut och Verkställ.](shot:moulding)
+
 1. Markera en kropp och klicka på {{ui:editor.tool.moulding}}.
 2. Välj kanterna som för en avrundning: klicka på dem en i taget, använd {{ui:edge.topEdges}} eller {{ui:edge.bottomEdges}}, eller slå på {{ui:edge.pickFace}} och klicka på en yta för att få alla dess kanter.
 3. Välj en profil och ställ in {{ui:moulding.width}}, hur långt listen sticker ut från väggen, och {{ui:moulding.height}}, hur hög den är längs väggen. Förhandsvisningen följer med.

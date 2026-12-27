@@ -72,6 +72,8 @@ summary: 对指定的边做倒角或圆角，为盒子、杯子和壳体抽出�
 
 {{ui:editor.tool.moulding}} 位于 {{ui:editor.tool.fillet}} 和 {{ui:editor.tool.chamfer}} 旁边，它让一个截面沿着边走：平屋顶边缘下的檐口、踢脚线、窗户周围的边框。
 
+![在选中四条上边的盒子上使用“线条”工具：预览显示顶部的檐口，窗口里有边按钮、截面、凸出量和“应用”。](shot:moulding)
+
 1. 选中一个实体，点击 {{ui:editor.tool.moulding}}。
 2. 像做圆角那样选边：逐条点击，使用 {{ui:edge.topEdges}} 或 {{ui:edge.bottomEdges}}，或者打开 {{ui:edge.pickFace}} 后点击一个面，选中它的所有边。
 3. 选择一个截面，用 {{ui:moulding.width}} 设置线条从墙面凸出多少，用 {{ui:moulding.height}} 设置它沿墙的高度。预览会随之更新。

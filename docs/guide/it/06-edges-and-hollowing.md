@@ -72,6 +72,8 @@ Anche una parte importata da STEP conserva la propria geometria CAD: smussi, rac
 
 {{ui:editor.tool.moulding}}, accanto a {{ui:editor.tool.fillet}} e {{ui:editor.tool.chamfer}}, fa correre un profilo lungo gli spigoli: un cornicione sotto il bordo di un tetto piano, un battiscopa o una cornice attorno a una finestra.
 
+![Lo strumento Modanatura su una scatola con i quattro spigoli superiori scelti: l'anteprima mostra un cornicione in alto e la finestra offre i pulsanti degli spigoli, i profili, la sporgenza e Applica.](shot:moulding)
+
 1. Seleziona un corpo e fai clic su {{ui:editor.tool.moulding}}.
 2. Scegli gli spigoli come per un arrotondamento: fai clic su di essi uno per uno, usa {{ui:edge.topEdges}} o {{ui:edge.bottomEdges}}, oppure attiva {{ui:edge.pickFace}} e fai clic su una faccia per prendere tutti i suoi spigoli.
 3. Scegli un profilo e imposta {{ui:moulding.width}}, quanto sporge dalla parete, e {{ui:moulding.height}}, la sua altezza lungo la parete. L'anteprima si aggiorna.

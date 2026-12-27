@@ -72,6 +72,8 @@ Une pièce importée en STEP conserve également sa géométrie CAO : chanfreins
 
 {{ui:editor.tool.moulding}}, à côté de {{ui:editor.tool.fillet}} et {{ui:editor.tool.chamfer}}, fait courir un profil le long d'arêtes : une corniche sous le bord d'un toit plat, une plinthe, un cadre autour d'une fenêtre.
 
+![L'outil Moulure sur une boîte dont les quatre arêtes supérieures sont choisies : l'aperçu montre une corniche en haut, et la fenêtre propose les boutons d'arêtes, les profils, la saillie et Appliquer.](shot:moulding)
+
 1. Sélectionnez un corps et cliquez sur {{ui:editor.tool.moulding}}.
 2. Choisissez les arêtes comme pour un congé : cliquez dessus une par une, prenez {{ui:edge.topEdges}} ou {{ui:edge.bottomEdges}}, ou activez {{ui:edge.pickFace}} et cliquez sur une face pour prendre toutes ses arêtes.
 3. Choisissez un profil, puis réglez {{ui:moulding.width}}, la distance dont il dépasse du mur, et {{ui:moulding.height}}, sa hauteur le long de celui-ci. L'aperçu suit.

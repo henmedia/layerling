@@ -72,6 +72,8 @@ En del som er importert som STEP, beholder også CAD-geometrien sin: faser, avru
 
 {{ui:editor.tool.moulding}}, ved siden av {{ui:editor.tool.fillet}} og {{ui:editor.tool.chamfer}}, fører en profil langs kanter: en gesims under kanten på et flatt tak, en fotlist eller en ramme rundt et vindu.
 
+![Verktøyet List langs kanter på en boks med de fire øverste kantene valgt: forhåndsvisningen viser en gesims øverst, og vinduet har kantknappene, profilene, utspring og Bruk.](shot:moulding)
+
 1. Velg ett legeme og klikk på {{ui:editor.tool.moulding}}.
 2. Velg kantene som for en avrunding: klikk på dem én og én, bruk {{ui:edge.topEdges}} eller {{ui:edge.bottomEdges}}, eller slå på {{ui:edge.pickFace}} og klikk på en flate for å få alle kantene dens.
 3. Velg en profil, og sett {{ui:moulding.width}} for hvor langt den stikker ut fra veggen og {{ui:moulding.height}} for høyden langs veggen. Forhåndsvisningen følger med.

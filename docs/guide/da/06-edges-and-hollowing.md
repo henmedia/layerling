@@ -72,6 +72,8 @@ En del importeret som STEP beholder også sin CAD-geometri: fas, rund og udhulin
 
 {{ui:editor.tool.moulding}}, ved siden af {{ui:editor.tool.fillet}} og {{ui:editor.tool.chamfer}}, fører en profil langs kanter: en gesims under kanten på et fladt tag, en fodliste eller en ramme om et vindue.
 
+![Værktøjet Liste langs kanter på en kasse med de fire øverste kanter valgt: forhåndsvisningen viser en gesims foroven, og vinduet har kantknapperne, profilerne, udspring og Anvend.](shot:moulding)
+
 1. Vælg ét legeme og klik på {{ui:editor.tool.moulding}}.
 2. Vælg kanterne som ved en runding: klik på dem én ad gangen, brug {{ui:edge.topEdges}} eller {{ui:edge.bottomEdges}}, eller slå {{ui:edge.pickFace}} til og klik på en flade for at få alle dens kanter.
 3. Vælg en profil, og indstil {{ui:moulding.width}} for, hvor langt den springer ud fra væggen, og {{ui:moulding.height}} for dens højde langs væggen. Forhåndsvisningen følger med.

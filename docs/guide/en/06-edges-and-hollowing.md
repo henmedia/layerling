@@ -72,6 +72,8 @@ A part imported as STEP keeps its CAD geometry too: chamfers, fillets and hollow
 
 {{ui:editor.tool.moulding}}, next to {{ui:editor.tool.fillet}} and {{ui:editor.tool.chamfer}}, runs a profile along edges: a cornice under the edge of a flat roof, a skirting board, a frame round a window.
 
+![The Moulding tool on a box with its four top edges picked: the preview shows a cornice along the top, and the window offers the edge buttons, the profiles, Stands out and Apply.](shot:moulding)
+
 1. Select one body and click {{ui:editor.tool.moulding}}.
 2. Pick the edges as for a fillet: click them one by one, take {{ui:edge.topEdges}} or {{ui:edge.bottomEdges}}, or switch on {{ui:edge.pickFace}} and click a face for all its edges.
 3. Choose a profile, and set {{ui:moulding.width}} for how far it stands out of the wall and {{ui:moulding.height}} for its height along it. The preview follows.

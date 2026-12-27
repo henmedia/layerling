@@ -1821,3 +1821,16 @@ scenes["ruin"] = async (ctx) => {
   await quiet(ctx, 1500);
   await ctx.shot("ruin");
 };
+// A box with the Moulding tool open and all its top edges taken, so the preview shows the cornice.
+scenes["moulding"] = async (ctx) => {
+  await freshEditor(ctx);
+  const wall = await create(ctx, { kind: "box", x: 0, z: 0, width: 50, depth: 40, height: 28, color: "#d9c7a8" });
+  await select(ctx, [wall]);
+  await ctx.wait(1500);
+  await ctx.click(ctx.t("editor.tool.moulding"));
+  await ctx.wait(2000);
+  await ctx.click(ctx.t("edge.topEdges"));
+  await ctx.wait(4000);
+  await quiet(ctx, 1500);
+  await ctx.shot("moulding");
+};

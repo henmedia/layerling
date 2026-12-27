@@ -72,6 +72,8 @@ STEP としてインポートしたパーツも CAD 形状を保っています�
 
 {{ui:editor.tool.fillet}}や{{ui:editor.tool.chamfer}}の隣にある{{ui:editor.tool.moulding}}は、エッジに沿って断面を走らせます。陸屋根の縁の下のコーニス、巾木、窓まわりの枠などに使えます。
 
+![上の4辺を選んだ箱に対する「モールディング」ツール。プレビューには上部の蛇腹が表示され、ウィンドウには辺のボタン、プロファイル、張り出し、適用があります。](shot:moulding)
+
 1. ボディを1つ選択し、{{ui:editor.tool.moulding}}をクリックします。
 2. フィレットと同じようにエッジを選びます。1本ずつクリックするか、{{ui:edge.topEdges}}や{{ui:edge.bottomEdges}}を使うか、{{ui:edge.pickFace}}をオンにして面をクリックし、その面のすべてのエッジを選びます。
 3. 断面を選び、壁からどれだけ出るかを{{ui:moulding.width}}で、壁に沿った高さを{{ui:moulding.height}}で設定します。プレビューはそれに合わせて更新されます。
