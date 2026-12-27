@@ -5,7 +5,7 @@ import { brickNaturalSize, brickSettings } from "@/lib/brick";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { PAINT_MAX_OUTLINE_POINTS } from "@/lib/paint";
 import { clearPaintedMeshCache, meshIsClosed, paintedBodyMesh, paintedWorldMesh } from "@/lib/paintMesh";
-import { joinedRings, normalizePicturePaint, picturePaintTargets, pictureAreas, preparePicturePaint, withPicturePaint, PICTURE_PAINT_MAX_COLORS, PICTURE_PAINT_MIN_COLORS, type PicturePaintSettings } from "@/lib/picturePaint";
+import { joinedRings, normalizePicturePaint, picturePaintSteps, picturePaintTargets, picturePassesThrough, pictureAreas, preparePicturePaint, withPicturePaint, PICTURE_PAINT_MAX_COLORS, PICTURE_PAINT_MIN_COLORS, type PicturePaintSettings } from "@/lib/picturePaint";
 import type { RasterPixels } from "@/lib/rasterTrace";
 import { referenceImageShape } from "@/lib/referenceImage";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -189,6 +189,28 @@ describe("a picture on bodies", () => {
     const { painted, leftOut } = paint(halves, image(halves, 60, { elevation: 1 }), shapes, { background: true });
     expect(painted.map((shape) => shape.id)).toEqual(["top"]);
     expect(leftOut.map((shape) => shape.id)).toEqual(["locked"]);
+  });
+
+  it("stops before each colour, so the page can breathe on a large mesh, and ends as in one go", () => {
+    const pixels = picture(40, 40, (x) => (x < 20 ? RED : BLUE));
+    const prepared = preparePicturePaint(kernel, image(pixels, 30, { elevation: 40 }), pictureAreas(pixels, settings({ background: true })));
+    try {
+      const steps = picturePaintSteps(kernel, prepared, box("a"));
+      let stops = 0;
+      let step = steps.next();
+      while (!step.done) {
+        stops += 1;
+        step = steps.next();
+      }
+      expect(stops).toBe(2);
+      expect(step.value?.paint).toEqual(withPicturePaint(kernel, prepared, box("a"))?.paint);
+    } finally {
+      prepared.release();
+    }
+  });
+
+  it("names what the picture passes through", () => {
+    expect([box("a"), box("b", { hole: true }), box("c", { hidden: true }), box("d", { locked: true })].map(picturePassesThrough)).toEqual([false, true, true, false]);
   });
 
   it("keeps a hole in the logo open and leaves no gap between two colours", () => {

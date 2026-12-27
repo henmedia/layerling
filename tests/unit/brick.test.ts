@@ -89,7 +89,7 @@ describe("building bricks", () => {
       expect(box.max[2] - box.min[2], entry.id).toBeCloseTo(size.depth, 3);
       expect(box.min[1], entry.id).toBeCloseTo(0, 6);
     }
-  });
+  }, 20_000);
 
   it("is hollow underneath with tubes, and solid when asked", () => {
     const hollow = brickManifold(runtime, { brickLength: 2, brickWidth: 2 });

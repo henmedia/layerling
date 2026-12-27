@@ -167,7 +167,7 @@ import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SHAPES, MAX_MAGNET_POCKET_DIAMETE
 import { checkMagnetPartner, findMagnetPartner, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHoles, readMagnetFace } from "@/lib/magnetPocketGeometry";
 import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintColoursWholeFaces, paintedBodyMesh, paintLassoStroke, paintLassoStrokeInSight, paintOccluders, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, withPaintFinished, withRebasedPaint, type PaintBrushSample, type PaintLassoView, type PaintOccluder } from "@/lib/paintMesh";
 import { canPaintShape, paintableBodies, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, paintStrokeCuts, PAINT_MAX_STROKES, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
-import { normalizePicturePaint, picturePaintTargets, pictureAreas, preparePicturePaint, withPicturePaint, PICTURE_PAINT_MAX_COLORS, PICTURE_PAINT_MIN_COLORS, PICTURE_PAINT_RASTER_SIDE, type PicturePaintSettings } from "@/lib/picturePaint";
+import { normalizePicturePaint, picturePaintSteps, picturePaintTargets, picturePassesThrough, pictureAreas, preparePicturePaint, PICTURE_PAINT_MAX_COLORS, PICTURE_PAINT_MIN_COLORS, PICTURE_PAINT_RASTER_SIDE, type PicturePaintSettings } from "@/lib/picturePaint";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { DEFAULT_FACE_TOOL, facesThickness, faceToolSettingsOn, normalizeFaceTool, sameFace, toggledFacePick, type FaceToolPick, type FaceToolSettings } from "@/lib/faceTool";
 import { buildSupportRib, normalizeSupportRib, readSupportRibSettings, supportRibFace, supportRibShape, writeSupportRibSettings, type SupportRibFace, type SupportRibPlan, type SupportRibSettings } from "@/lib/supportRib";
@@ -23231,8 +23231,9 @@ export function LayerlingEditor({
 
   /**
    * Paints a reference image onto the bodies it reaches, or onto those of `ids` alone, as one step of the history.
-   * Body by body, with a breath in between, so the page stays alive on a wall of many bricks. A body that changed
-   * or went meanwhile is left as it is. Null when the design was closed or another run is still under way.
+   * Colour by colour, with a breath in between, so the page stays alive on a wall of many bricks and on a large mesh.
+   * A body that changed or went meanwhile is left as it is. Null when the design was closed, a sketch was opened or
+   * another run is still under way.
    */
   const paintPicture = useCallback(async (imageId: string, settings: PicturePaintSettings, ids: readonly string[] | null = null) => {
     const image = shapesRef.current.find((shape) => shape.id === imageId);
@@ -23241,7 +23242,7 @@ export function LayerlingEditor({
     setPicturePainting(true);
     setNotice(t("status.picturePaintRunning"));
     const sourceProjectId = projectInfoRef.current.projectId;
-    const gone = () => Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId);
+    const gone = () => Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || droppedUnderHistory(sourceProjectId);
     let picture: ReturnType<typeof preparePicturePaint> | null = null;
     try {
       const [runtime, pixels] = await Promise.all([getManifoldRuntime(), picturePixels(image.imagePlate.dataUrl, PICTURE_PAINT_RASTER_SIDE)]);
@@ -23256,11 +23257,24 @@ export function LayerlingEditor({
       const { targets, leftOut } = picturePaintTargets(picture, scene);
       const wanted = (shape: WorkplaneShape) => !ids || ids.includes(shape.id);
       const refused = leftOut.filter(wanted).map((shape) => shape.id);
+      // Asked for by name, a hole or a hidden body is left out with a word, not in silence.
+      if (ids) refused.push(...scene.filter((shape) => ids.includes(shape.id) && picturePassesThrough(shape)).map((shape) => shape.id));
       const painted = new Map<string, { before: WorkplaneShape; after: WorkplaneShape }>();
+      let breath = 0;
       for (const target of targets.filter(wanted)) {
-        await new Promise((resolve) => window.setTimeout(resolve, 0));
-        if (gone()) return null;
-        const after = withPicturePaint(runtime, picture, target);
+        const steps = picturePaintSteps(runtime, picture, target);
+        let after: WorkplaneShape | null = null;
+        for (;;) {
+          if (performance.now() - breath > 80) {
+            await new Promise((resolve) => window.setTimeout(resolve, 0));
+            if (gone()) return null;
+            breath = performance.now();
+          }
+          const step = steps.next();
+          if (!step.done) continue;
+          after = step.value;
+          break;
+        }
         if (!after) continue;
         if (after.paint!.length > PAINT_MAX_STROKES) refused.push(target.id);
         else painted.set(target.id, { before: target, after });
@@ -27023,6 +27037,7 @@ export function LayerlingEditor({
           if (ids && !ids.length) throw new Error("paint.ids must name at least one object");
           const unknown = ids?.filter((entry) => !currentShapes().some((shape) => shape.id === entry)) ?? [];
           if (unknown.length) throw new Error(`No object with id ${unknown.join(", ")}`);
+          if (sketchActiveRef.current) throw new Error("A sketch is open in the editor: finish or cancel it first");
           if (picturePaintRunRef.current) throw new Error("A picture is being painted already; run the command again when it is done");
           // Only a new or changed picture is a step of its own.
           if ((!id || projectShapesFingerprint([image]) !== targetFingerprint) && !commitShapes(buildWithImage(), image.id, status)) throw new Error("The reference image could not be placed");

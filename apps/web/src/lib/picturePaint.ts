@@ -393,14 +393,11 @@ type Box = { minX: number; maxX: number; minY: number; maxY: number };
 /** A body's mesh as it stands in the world, and its box across the view. */
 type SeenBody = { shape: WorkplaneShape; box: Box; bvh: MeshBVH; geometry: THREE.BufferGeometry };
 
-function seenBody(shape: WorkplaneShape, view: PreparedPicturePaint["view"]): SeenBody | null {
-  const mesh = meshForShape(shape);
-  if (!mesh.faces.length) return null;
+/** Where a mesh lies across the view. */
+function boxAcross(mesh: ReturnType<typeof meshForShape>, view: PreparedPicturePaint["view"]): Box {
   const box: Box = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
   const point = new THREE.Vector3();
-  const positions = new Float32Array(mesh.vertices.length * 3);
-  mesh.vertices.forEach((vertex, index) => {
-    positions.set(vertex, index * 3);
+  mesh.vertices.forEach((vertex) => {
     point.set(...vertex).sub(view.origin);
     const [x, y] = [point.dot(view.right), point.dot(view.up)];
     box.minX = Math.min(box.minX, x);
@@ -408,6 +405,15 @@ function seenBody(shape: WorkplaneShape, view: PreparedPicturePaint["view"]): Se
     box.minY = Math.min(box.minY, y);
     box.maxY = Math.max(box.maxY, y);
   });
+  return box;
+}
+
+function seenBody(shape: WorkplaneShape, view: PreparedPicturePaint["view"]): SeenBody | null {
+  const mesh = meshForShape(shape);
+  if (!mesh.faces.length) return null;
+  const box = boxAcross(mesh, view);
+  const positions = new Float32Array(mesh.vertices.length * 3);
+  mesh.vertices.forEach((vertex, index) => positions.set(vertex, index * 3));
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   geometry.setIndex(mesh.faces.flat());
@@ -432,6 +438,11 @@ function paintedPlaces({ areas, pixel, flip }: PreparedPicturePaint, box: Box): 
   return Array.from({ length: SIGHT_SAMPLES }, (_, index) => places[Math.floor((index * places.length) / SIGHT_SAMPLES)]);
 }
 
+/** What the picture passes through: hidden bodies, holes, keep-size zones and what is no solid. */
+export function picturePassesThrough(shape: WorkplaneShape) {
+  return Boolean(shape.hidden || shape.hole) || isNonSolidShape(shape) || isKeepShapeZone(shape);
+}
+
 /**
  * The bodies the picture reaches first, of those that can be painted, and how many it reaches that cannot be: locked
  * ones, bundles and groups showing their parts' colours. Hidden bodies, holes and keep-size
@@ -440,7 +451,7 @@ function paintedPlaces({ areas, pixel, flip }: PreparedPicturePaint, box: Box): 
 export function picturePaintTargets(picture: PreparedPicturePaint, shapes: readonly WorkplaneShape[]): { targets: WorkplaneShape[]; leftOut: WorkplaneShape[] } {
   const { view } = picture;
   const bodies = shapes
-    .filter((shape) => !shape.hidden && !shape.hole && !isNonSolidShape(shape) && !isKeepShapeZone(shape))
+    .filter((shape) => !picturePassesThrough(shape))
     .map((shape) => seenBody(shape, view))
     .filter((body): body is SeenBody => body !== null);
   const targets: WorkplaneShape[] = [];
@@ -529,11 +540,11 @@ function outlinesIn(runtime: ManifoldToplevel, section: CrossSection, box: Box, 
 
 /** The strokes that would paint this body's share of the picture. */
 function picturePaintStrokes(runtime: ManifoldToplevel, picture: PreparedPicturePaint, shape: WorkplaneShape): PaintStroke[] {
-  const body = seenBody(shape, picture.view);
-  if (!body) return [];
-  body.geometry.dispose();
+  const mesh = meshForShape(shape);
+  if (!mesh.faces.length) return [];
+  const across = boxAcross(mesh, picture.view);
   // A little past the body, so its own edge is not cut a second time by the frame.
-  const box: Box = { minX: body.box.minX - 0.5, maxX: body.box.maxX + 0.5, minY: body.box.minY - 0.5, maxY: body.box.maxY + 0.5 };
+  const box: Box = { minX: across.minX - 0.5, maxX: across.maxX + 0.5, minY: across.minY - 0.5, maxY: across.maxY + 0.5 };
   return picture.colors.flatMap(({ color, section }) => outlinesIn(runtime, section, box)
     .map((outline) => paintLassoStroke(shape, picture.view, outline, { ...DEFAULT_PAINT_TOOL, mode: "lasso", color }))
     .filter((stroke): stroke is PaintStroke => stroke !== null));
@@ -542,11 +553,13 @@ function picturePaintStrokes(runtime: ManifoldToplevel, picture: PreparedPicture
 /**
  * The body with its share of the picture on it, over the paint it has already, or null when nothing of the picture
  * lands on it. A stroke that finds nothing on the body is left out, as in the paint tool: it would only sit in the file.
+ * It stops before every stroke, as one takes seconds on a large mesh: the page can breathe there, or the run be given up.
  */
-export function withPicturePaint(runtime: ManifoldToplevel, picture: PreparedPicturePaint, shape: WorkplaneShape): WorkplaneShape | null {
+export function* picturePaintSteps(runtime: ManifoldToplevel, picture: PreparedPicturePaint, shape: WorkplaneShape): Generator<void, WorkplaneShape | null, void> {
   let painted = shape;
   let skipped = paintedBodyMesh(shape)?.skipped ?? 0;
   for (const stroke of picturePaintStrokes(runtime, picture, shape)) {
+    yield;
     const next = { ...painted, paint: [...(painted.paint ?? []), stroke] };
     const after = paintedBodyMesh(next)?.skipped ?? 0;
     if (after > skipped) continue;
@@ -554,4 +567,13 @@ export function withPicturePaint(runtime: ManifoldToplevel, picture: PreparedPic
     skipped = after;
   }
   return painted === shape ? null : painted;
+}
+
+/** picturePaintSteps in one go. */
+export function withPicturePaint(runtime: ManifoldToplevel, picture: PreparedPicturePaint, shape: WorkplaneShape): WorkplaneShape | null {
+  const steps = picturePaintSteps(runtime, picture, shape);
+  for (;;) {
+    const step = steps.next();
+    if (step.done) return step.value;
+  }
 }
