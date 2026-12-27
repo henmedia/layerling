@@ -504,6 +504,7 @@ import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
 import { useTurnRecording } from "@/lib/useTurnRecording";
 import { isTurntableKey, nextViewMode, useViewMode, viewModeForKey, viewModeSpace, viewPickOnly, type ViewMode } from "@/lib/viewMode";
 import { ViewModeExit } from "@/components/workplane/ViewModeExit";
+import { getPresentationBackground, normalizePresentationBackground, setPresentationBackground } from "@/lib/presentationBackground";
 import { customShortcutRecording } from "@/lib/customShortcuts";
 import { DEFAULT_KEYRING_DIAMETER } from "@/lib/textGeometry";
 import type { TopPanel, DirectExportFormat, SvgExportView, DxfExportView, ViewImageOptions, LylHistoryLimit, LylExportTarget, ExportDestination } from "./workplane/TopActionPanel";
@@ -4582,6 +4583,8 @@ export function LayerlingEditor({
   const [turntable, setTurntable] = useState(false);
   const turntableRef = useRef(false);
   const turnEscapeRef = useRef<() => boolean>(() => false);
+  /** The colour window of the presentation's "Background" (Discussion #3092). */
+  const [presentationBackgroundOpen, setPresentationBackgroundOpen] = useState(false);
   turntableRef.current = turntable;
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -4615,6 +4618,8 @@ export function LayerlingEditor({
         }
         return;
       }
+      // In the window of "Background" they move the colour (Discussion #3092); it keeps them from the view by itself.
+      if (viewModeRef.current === "presentation" && event.key.startsWith("Arrow") && event.target instanceof Element && event.target.closest(".view-mode-background-menu")) return;
       // The arrow keys turn and slide the view here as well, whatever is selected: the presentation hides the selection
       // and moves nothing. Left to the browser, Alt+left would go back a page (Antigravity, #2996).
       if (viewModeRef.current === "presentation" && !sketchActiveRef.current && !isTypingTarget(event.target) && handleViewArrowKey(event, false)) {
@@ -4629,7 +4634,8 @@ export function LayerlingEditor({
         // the view only when nothing of that is left (the sketch's own escape below, Discussion #2954).
         if (sketchActiveRef.current && viewModeRef.current === "preview") return;
         event.preventDefault();
-        // The "Save" menu of the turntable closes first, and a film being made ends first (Discussion #3031).
+        // The "Save" menu of the turntable and the window of "Background" close first, and a film being made ends first
+        // (Discussions #3031 and #3092).
         if (turnEscapeRef.current()) {
           event.stopPropagation();
           return;
@@ -4666,7 +4672,9 @@ export function LayerlingEditor({
   // The selection stays, only the viewport is not given it, so it and an open tool come back afterwards; the editing keys
   // are held meanwhile (editorEditKeysHeld), so the hidden selection is neither deleted nor moved (audit gp17-08).
   useEffect(() => {
-    if (viewMode.mode !== "presentation") setTurntable(false);
+    if (viewMode.mode === "presentation") return;
+    setTurntable(false);
+    setPresentationBackgroundOpen(false);
   }, [viewMode.mode]);
   const turntableIds = () => (buildPlates.count > 1 ? shapesOnPlate(workspaceSettingsRef.current, shapesRef.current, buildPlates.active).map((shape) => shape.id) : undefined);
   const turnSaving = useTurnRecording({
@@ -4675,7 +4683,11 @@ export function LayerlingEditor({
     plateIds: turntableIds,
     download: downloadBlobFile,
   });
-  turnEscapeRef.current = turnSaving.escape;
+  turnEscapeRef.current = () => {
+    if (!presentationBackgroundOpen) return turnSaving.escape();
+    setPresentationBackgroundOpen(false);
+    return true;
+  };
   useEffect(() => {
     if (!turntable) return;
     // With several build plates the turn goes round the current one's parts, not all of them (#2974).
@@ -29499,6 +29511,9 @@ export function LayerlingEditor({
         if (askedMode !== null && askedMode !== viewModeRef.current && historyViewStateRef.current) throw new Error('The history view is open. Close it with layerling_set_history_view (open: false) before switching the preview or the presentation on; mode "off" works there.');
         if (params.turntable === true && sketchActiveRef.current) throw new Error("The turntable turns in the presentation of the 3D view only; a sketch is flat.");
         if (params.turntable === true && askedMode !== "presentation") throw new Error("The turntable turns in the presentation only: ask for mode presentation as well.");
+        const background = params.background === undefined ? undefined : params.background === "editor" ? "" : normalizePresentationBackground(params.background) || null;
+        if (background === null) throw new Error('background must be a colour such as "#8a949c", or "editor" for the editor\'s own');
+        if (background !== undefined && (sketchActiveRef.current || askedMode !== "presentation")) throw new Error("The background belongs to the presentation of the 3D view: ask for mode presentation as well.");
         const save = params.save;
         if (save !== undefined && save !== "video" && save !== "gif") throw new Error('save must be "video" or "gif"');
         if (save !== undefined && (sketchActiveRef.current || askedMode !== "presentation")) throw new Error("A turn is saved from the presentation of the 3D view only: ask for mode presentation as well.");
@@ -29509,12 +29524,14 @@ export function LayerlingEditor({
           turntableRef.current = turning;
           setTurntable(turning);
         }
-        if (save === undefined || mode !== "presentation") return { mode: mode ?? "off", turntable: turning };
+        if (background !== undefined && mode === "presentation") setPresentationBackground(background);
+        const backgroundNow = mode === "presentation" && !sketchActiveRef.current ? { background: getPresentationBackground() || "editor" } : {};
+        if (save === undefined || mode !== "presentation") return { mode: mode ?? "off", turntable: turning, ...backgroundNow };
         // The workplane and the selection go with the presentation's own drawing: a moment for it.
         if (asked !== undefined) await new Promise((resolve) => window.setTimeout(resolve, 100));
         // Left meanwhile, by hand or by another call.
         if (viewModeRef.current !== "presentation" || sketchActiveRef.current) throw new Error(t("viewMode.saveCancelled"));
-        return { mode, turntable: turning, saved: await turnSaving.save(save) };
+        return { mode, turntable: turning, ...backgroundNow, saved: await turnSaving.save(save) };
       }
 
       if (command.action === "focus_mode") {
@@ -34515,7 +34532,7 @@ export function LayerlingEditor({
           onClose={closeShapeContextMenu}
         />
       ) : null}
-      {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} turntable={turntable} onTurntable={sketchActive ? undefined : () => setTurntable((on) => !on)} saving={turnSaving} /> : null}
+      {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} turntable={turntable} onTurntable={sketchActive ? undefined : () => setTurntable((on) => !on)} saving={turnSaving} backgroundOpen={presentationBackgroundOpen} onBackgroundOpenChange={setPresentationBackgroundOpen} /> : null}
       <AppFooter variant="editor" showHoverHints={workspaceSettings.showHoverHints || workspaceSettings.hoverHintsOffOnWorkplaneOnly} hoverHintsSkip={workspaceSettings.showHoverHints ? undefined : onTheWorkplane} version={LYL_CREATED_WITH_VERSION} onBugReport={() => void saveBugReport()} memoryMeter={meterInFooter ? memoryMeter : null} />
       {historyViewState && toolbarMode === "geometry" ? (
         <HistoryViewOverlay

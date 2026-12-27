@@ -231,6 +231,8 @@ export function openTurnPictures(state: ThreeState, side: number, onlyIds?: read
   const start = new THREE.Spherical().setFromVector3(offset);
   start.phi = THREE.MathUtils.clamp(start.phi, 1e-3, Math.PI - 1e-3);
   camera.up.set(0, 1, 0);
+  // One background for the whole film, also when another colour is chosen while it is being made (Discussion #3092).
+  const background = state.scene.background;
 
   const draw = (degrees: number) => {
     if (state.renderer.getContext().isContextLost()) throw new Error("The graphics card lost the view");
@@ -244,7 +246,9 @@ export function openTurnPictures(state: ThreeState, side: number, onlyIds?: read
       const targetBefore = state.renderer.getRenderTarget();
       let showAids: (() => void) | null = null;
       let targetBound = false;
+      const backgroundBefore = state.scene.background;
       try {
+        state.scene.background = background;
         showAids = hideViewAids(state, camera, false);
         camera.add(head, head.target);
         state.scene.add(camera);
@@ -256,6 +260,7 @@ export function openTurnPictures(state: ThreeState, side: number, onlyIds?: read
           readTargetUpright(state.renderer, target, pixels, image.data);
         });
       } finally {
+        state.scene.background = backgroundBefore;
         state.scene.remove(camera);
         if (lightHome) lightHome.add(head, head.target);
         else camera.remove(head, head.target);

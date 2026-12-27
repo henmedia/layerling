@@ -544,6 +544,18 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   return state;
 }
 
+/**
+ * A background instead of the editor's, for the presentation (Discussion #3092); "" gives the editor's back. Kept in
+ * the view, so drawing the workplane anew (a theme, a setting) leaves it.
+ */
+export function setOwnBackground(state: ThreeState | null, color: string) {
+  if (!state || (state.ownBackground ?? "") === color) return;
+  state.ownBackground = color;
+  const shown = color || state.editorBackground;
+  if (shown) state.scene.background = new THREE.Color(shown);
+  state.needsRender = true;
+}
+
 export function rebuildWorkplane(
   state: ThreeState | null,
   workspace: WorkspaceSettings,
@@ -562,7 +574,8 @@ export function rebuildWorkplane(
 
   const palette = workplaneThemePalette(theme, workspace.background, workspace.gridColor, state.palette, workspace.surfaceColor);
   disposeChildren(state.workplaneLayer);
-  state.scene.background = new THREE.Color(palette.sceneBackground);
+  state.editorBackground = palette.sceneBackground;
+  state.scene.background = new THREE.Color(state.ownBackground || palette.sceneBackground);
   // Fast mode turns shadows, edge lines and camera inertia off together, and draws fewer pixels.
   const view = effectiveViewSettings(workspace);
   lastWorkspaceByState.set(state, workspace);

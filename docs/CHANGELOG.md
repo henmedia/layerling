@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Presentation: a background of its own (Discussion #3092, PabloJonesUK):** White and very light parts were hard to see in the presentation, and a darker background had to be set for the whole editor. **Background** beside **Turntable** now gives the presentation a colour of its own, in the dark themes too: one of seven ready colours, any colour from the colour field or a hex value. The video and the GIF of a turn are made on it as well. The choice is kept in the browser and in the settings file, and **As in the editor** takes it back. In the AI bridge: `background` in `layerling_view_mode`.
+
 - **Paint several bodies at once (Discussion #3096, dlguess):** **Paint** took one body at a time, so a picture across a wall of bricks had to be drawn brick by brick. Now you select them all and draw it once: **Lasso**, **Magnetic lasso**, **Brush** and **Height band** paint every selected body they reach, **Fill** and **Circle** the one you click. Each brick stays a body of its own, and one stroke over all of them is one step for **Undo**. Across several bodies the lasso leaves out what others hide: bodies standing behind, and the faces two bricks touch with. Clicks and brush strokes also go through a reference image in front, so you can paint after a logo placed there.
 
 - **Building bricks: a little figure (Discussion #3085, djr0728; PR #3101 by @marcus040473):** **Figure** under Building bricks is a small person of a design of its own, in one piece and without moving parts. It stands on two studs, and only its height is set, from 7 plates (a child) to 15 plates. It is shaped to print standing without supports.
