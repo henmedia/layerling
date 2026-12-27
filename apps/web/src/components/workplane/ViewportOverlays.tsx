@@ -95,6 +95,10 @@ export type ThreeState = {
   focusReach?: THREE.Box3 | null;
   /** Colour set on top of light/dark; only the canvas reads it. */
   palette?: AppThemePalette;
+  /** The background the settings and the theme give the view. */
+  editorBackground?: string;
+  /** The presentation's own background instead (Discussion #3092), "" for the editor's. */
+  ownBackground?: string;
   renderer: THREE.WebGLRenderer;
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera | THREE.OrthographicCamera;

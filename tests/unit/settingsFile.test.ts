@@ -55,6 +55,7 @@ describe("settings file (Discussion #1407)", () => {
       startCornerRulerPlace: "origin",
       fileBackupSettings: { snapshotMinutes: 10, reminderDays: 7 },
       surfaceTextureDefault: null,
+      presentationBackground: "",
     });
     const parsed = parseSettingsFile(settingsFileText(buildSettingsFile(workspace, "2.0 mm", browser, NOW)));
     expect(parsed).not.toBeNull();
@@ -88,6 +89,7 @@ describe("settings file (Discussion #1407)", () => {
       startCornerRulerPlace: "origin",
       fileBackupSettings: { snapshotMinutes: 10, reminderDays: 7 },
       surfaceTextureDefault: null,
+      presentationBackground: "",
     });
     expect(readBrowserSettings(null).shapeColors).toBe(true);
   });

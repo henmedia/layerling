@@ -19,7 +19,7 @@ describe("two strokes painted before the kernel is there (gp35-27)", () => {
     const add = between("const addPaintStroke = useCallback", "const paintAtPick = useCallback");
     const wait = add.indexOf("await getManifoldRuntime()");
     expect(wait).toBeGreaterThan(-1);
-    expect(add.slice(wait)).toContain("!sameButForPaint(before, source)");
+    expect(add.slice(wait)).toContain("sameButForPaint(before[index], source)");
   });
 
   it("still sees any other change of the body", () => {

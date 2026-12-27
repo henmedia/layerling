@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Presentation: choose the background",
+      "de": "Präsentation: Hintergrund wählen",
+      "da": "Præsentation: vælg baggrunden"
+    },
+    "body": {
+      "en": "White and light parts now stand out in the presentation: “Background” at the top right gives it a color of its own. Pick a ready one, any color from the color field or type a hex value. The editor keeps its background.\n\nA video or GIF of the turning model gets the same color. Start the presentation with Ctrl+Alt+F.",
+      "de": "Weiße und helle Teile heben sich in der Präsentation jetzt ab: „Hintergrund“ oben rechts gibt ihr eine eigene Farbe. Nimm eine der fertigen, eine beliebige aus dem Farbfeld oder tippe einen Hex-Wert ein. Der Editor behält seinen Hintergrund.\n\nEin Video oder GIF vom drehenden Modell bekommt dieselbe Farbe. Die Präsentation startest du mit Strg+Alt+F.",
+      "da": "Hvide og lyse dele træder nu frem i præsentationen: »Baggrund« øverst til højre giver den sin egen farve. Vælg en af de færdige, en vilkårlig fra farvefeltet, eller skriv en hex-værdi. Editoren beholder sin baggrund.\n\nEn video eller GIF af den drejende model får samme farve. Start præsentationen med Ctrl+Alt+F."
+    },
+    "guide": {
+      "section": "viewMode"
+    }
+  },
+  {
+    "title": {
       "en": "Holes in color",
       "de": "Löcher in Farbe",
       "da": "Huller i farve"
@@ -317,6 +332,26 @@
     },
     "guide": {
       "chapter": "select"
+    }
+  },
+  {
+    "title": {
+      "en": "Paint several bodies at once",
+      "de": "Mehrere Körper auf einmal bemalen",
+      "da": "Mal flere legemer på én gang"
+    },
+    "body": {
+      "en": "To paint a picture across a wall of bricks, select all the bricks, open Paint and draw it once with the lasso. Every brick takes its part of the colour and stays a body of its own; one Undo takes the whole stroke back.\n\nBrush and height band work across several bodies, too. What stands behind other bodies, and the faces two bricks touch with, stay unpainted by the lasso.",
+      "de": "Soll ein Bild über eine ganze Wand aus Steinen gehen, wähle alle Steine aus, öffne „Bemalen“ und umfahre es einmal mit dem Lasso. Jeder Stein bekommt seinen Teil der Farbe und bleibt ein eigener Körper; einmal Rückgängig nimmt den ganzen Strich zurück.\n\nAuch Pinsel und Höhenband gehen über mehrere Körper. Was hinter anderen Körpern steht, und die Flächen, mit denen sich zwei Steine berühren, lässt das Lasso frei.",
+      "da": "Skal et billede gå hen over en hel væg af klodser, så vælg alle klodserne, åbn Mal, og tegn det én gang med lassoen. Hver klods får sin del af farven og forbliver sit eget legeme; ét Fortryd tager hele strøget tilbage.\n\nPensel og højdebånd virker også over flere legemer. Det, der står bag andre legemer, og de flader, to klodser rører hinanden med, lader lassoen være umalet."
+    },
+    "guide": {
+      "section": "paint"
+    },
+    "image": {
+      "file": "paint-bodies.jpg",
+      "width": 1400,
+      "height": 491
     }
   }
 ]

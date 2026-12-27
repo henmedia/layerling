@@ -165,8 +165,8 @@ import { cornerSpotsApart, faceSpotsInCorners, faceWithSpotFromCorner, makeThrea
 import type { MagnetPartnerState } from "./workplane/MagnetPocketPanel";
 import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SHAPES, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_GAP, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_HEIGHT, magnetPocketMeasures, magnetSizeLabel, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { checkMagnetPartner, findMagnetPartner, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHoles, readMagnetFace } from "@/lib/magnetPocketGeometry";
-import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintColoursWholeFaces, paintedBodyMesh, paintLassoStroke, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, withPaintFinished, withRebasedPaint, type PaintBrushSample, type PaintLassoView } from "@/lib/paintMesh";
-import { canPaintShape, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, paintStrokeCuts, PAINT_MAX_STROKES, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
+import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintColoursWholeFaces, paintedBodyMesh, paintLassoStroke, paintLassoStrokeInSight, paintOccluders, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, withPaintFinished, withRebasedPaint, type PaintBrushSample, type PaintLassoView, type PaintOccluder } from "@/lib/paintMesh";
+import { canPaintShape, paintableBodies, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, paintStrokeCuts, PAINT_MAX_STROKES, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { DEFAULT_FACE_TOOL, facesThickness, faceToolSettingsOn, normalizeFaceTool, sameFace, toggledFacePick, type FaceToolPick, type FaceToolSettings } from "@/lib/faceTool";
 import { buildSupportRib, normalizeSupportRib, readSupportRibSettings, supportRibFace, supportRibShape, writeSupportRibSettings, type SupportRibFace, type SupportRibPlan, type SupportRibSettings } from "@/lib/supportRib";
@@ -504,6 +504,7 @@ import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
 import { useTurnRecording } from "@/lib/useTurnRecording";
 import { isTurntableKey, nextViewMode, useViewMode, viewModeForKey, viewModeSpace, viewPickOnly, type ViewMode } from "@/lib/viewMode";
 import { ViewModeExit } from "@/components/workplane/ViewModeExit";
+import { getPresentationBackground, normalizePresentationBackground, setPresentationBackground } from "@/lib/presentationBackground";
 import { customShortcutRecording } from "@/lib/customShortcuts";
 import { DEFAULT_KEYRING_DIAMETER } from "@/lib/textGeometry";
 import type { TopPanel, DirectExportFormat, SvgExportView, DxfExportView, ViewImageOptions, LylHistoryLimit, LylExportTarget, ExportDestination } from "./workplane/TopActionPanel";
@@ -4222,7 +4223,7 @@ export function LayerlingEditor({
   const [faceToolPreview, setFaceToolPreview] = useState<{ parts: WorkplaneShape[]; empty: number } | null>(null);
   // "Paint" (paint.ts): strokes of colour on the selected body, made in the view while the panel is open. The settings
   // stay as they were last used, for the next body in this session.
-  const [paintTool, setPaintTool] = useState<{ sourceId: string; settings: PaintToolSettings } | null>(null);
+  const [paintTool, setPaintTool] = useState<{ sourceIds: readonly string[]; settings: PaintToolSettings } | null>(null);
   const paintSettingsRef = useRef<PaintToolSettings>(DEFAULT_PAINT_TOOL);
   // Whether a colour was chosen in the panel this session: then a new body starts with it.
   const paintColorChosenRef = useRef(false);
@@ -4582,6 +4583,8 @@ export function LayerlingEditor({
   const [turntable, setTurntable] = useState(false);
   const turntableRef = useRef(false);
   const turnEscapeRef = useRef<() => boolean>(() => false);
+  /** The colour window of the presentation's "Background" (Discussion #3092). */
+  const [presentationBackgroundOpen, setPresentationBackgroundOpen] = useState(false);
   turntableRef.current = turntable;
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -4615,6 +4618,8 @@ export function LayerlingEditor({
         }
         return;
       }
+      // In the window of "Background" they move the colour (Discussion #3092); it keeps them from the view by itself.
+      if (viewModeRef.current === "presentation" && event.key.startsWith("Arrow") && event.target instanceof Element && event.target.closest(".view-mode-background-menu")) return;
       // The arrow keys turn and slide the view here as well, whatever is selected: the presentation hides the selection
       // and moves nothing. Left to the browser, Alt+left would go back a page (Antigravity, #2996).
       if (viewModeRef.current === "presentation" && !sketchActiveRef.current && !isTypingTarget(event.target) && handleViewArrowKey(event, false)) {
@@ -4629,7 +4634,8 @@ export function LayerlingEditor({
         // the view only when nothing of that is left (the sketch's own escape below, Discussion #2954).
         if (sketchActiveRef.current && viewModeRef.current === "preview") return;
         event.preventDefault();
-        // The "Save" menu of the turntable closes first, and a film being made ends first (Discussion #3031).
+        // The "Save" menu of the turntable and the window of "Background" close first, and a film being made ends first
+        // (Discussions #3031 and #3092).
         if (turnEscapeRef.current()) {
           event.stopPropagation();
           return;
@@ -4666,7 +4672,9 @@ export function LayerlingEditor({
   // The selection stays, only the viewport is not given it, so it and an open tool come back afterwards; the editing keys
   // are held meanwhile (editorEditKeysHeld), so the hidden selection is neither deleted nor moved (audit gp17-08).
   useEffect(() => {
-    if (viewMode.mode !== "presentation") setTurntable(false);
+    if (viewMode.mode === "presentation") return;
+    setTurntable(false);
+    setPresentationBackgroundOpen(false);
   }, [viewMode.mode]);
   const turntableIds = () => (buildPlates.count > 1 ? shapesOnPlate(workspaceSettingsRef.current, shapesRef.current, buildPlates.active).map((shape) => shape.id) : undefined);
   const turnSaving = useTurnRecording({
@@ -4675,7 +4683,11 @@ export function LayerlingEditor({
     plateIds: turntableIds,
     download: downloadBlobFile,
   });
-  turnEscapeRef.current = turnSaving.escape;
+  turnEscapeRef.current = () => {
+    if (!presentationBackgroundOpen) return turnSaving.escape();
+    setPresentationBackgroundOpen(false);
+    return true;
+  };
   useEffect(() => {
     if (!turntable) return;
     // With several build plates the turn goes round the current one's parts, not all of them (#2974).
@@ -17896,16 +17908,13 @@ export function LayerlingEditor({
       setNotice(t("status.paintClosed"));
       return;
     }
-    // Paint is the body's look, as its colour: a locked body refuses it, one of locked shape takes it.
-    if (refuseLockedSelection()) return;
-    // A hidden body is no body to paint: nothing shows where the strokes land (Antigravity round 39).
-    const source = selectedShapes.length === 1 && !selectedShapes[0]!.hidden ? selectedShapes[0] : null;
-    if (!source) {
-      setNotice(t("status.paintSelectOne"));
-      return;
-    }
-    if (!canPaintShape(source)) {
-      setNotice(t("status.paintNeedsSolid"));
+    // Paint is the body's look, as its colour: a locked body refuses it, one of locked shape takes it. Of several selected,
+    // those that can be painted are, all at once (Discussion #3096); a hidden body is none of them: nothing shows where the
+    // strokes land (Antigravity round 39).
+    const sources = paintableBodies(selectedShapes);
+    if (!sources.length) {
+      if (refuseLockedSelection()) return;
+      setNotice(selectedShapes.some((shape) => !shape.hidden) ? t("status.paintNeedsSolid") : t("editor.needs.solid"));
       return;
     }
     if (
@@ -17946,8 +17955,8 @@ export function LayerlingEditor({
     setPunchTool((current) => (current && !current.busy ? null : current));
     // The colour last painted with, unless it is hardly the body's own: then one that stands out against it.
     const last = paintSettingsRef.current;
-    const color = paintStartColor(source.color, designPaintColors(shapesRef.current), paintColorChosenRef.current ? last.color : null);
-    setPaintTool({ sourceId: source.id, settings: normalizePaintTool({ ...last, color }) });
+    const color = paintStartColor(sources[0].color, designPaintColors(shapesRef.current), paintColorChosenRef.current ? last.color : null);
+    setPaintTool({ sourceIds: sources.map((shape) => shape.id), settings: normalizePaintTool({ ...last, color }) });
     setNotice(t("status.paintStart"));
     // The kernel cuts circles and lassos in: asked for now, it is there by the first stroke.
     void getManifoldRuntime().catch(() => null);
@@ -17978,107 +17987,173 @@ export function LayerlingEditor({
   const paintToolRef = useRef(paintTool);
   paintToolRef.current = paintTool;
 
-  /** A stroke onto the painted body, as a step of the history; one that finds nothing on the body is not kept. */
-  const addPaintStroke = useCallback(async (stroke: PaintStroke | null) => {
+  /** The bodies being painted as they are now, in the order they were selected. */
+  const paintSourcesOf = useCallback((tool: { sourceIds: readonly string[] } | null) => {
+    if (!tool) return [];
+    const byId = new Map(shapesRef.current.map((shape) => [shape.id, shape]));
+    return tool.sourceIds.flatMap((id) => byId.get(id) ?? []);
+  }, []);
+
+  // A stroke laid onto many bodies gives the page room between them; the next one waits for it, or it would be laid on them as they were.
+  const paintRunRef = useRef<Promise<void>>(Promise.resolve());
+
+  /**
+   * A stroke onto the painted bodies `ids`, as one step of the history: `strokesOf` makes it for each of them. A body on
+   * which it finds nothing is left as it is.
+   */
+  const addPaintStroke = useCallback((ids: readonly string[], cuts: boolean, strokesOf: (source: WorkplaneShape, all: readonly WorkplaneShape[]) => ReadonlyArray<PaintStroke | null>) => {
     const tool = paintTool;
-    if (!tool || !stroke) return;
-    const before = shapesRef.current.find((shape) => shape.id === tool.sourceId);
-    if (!before || before.hidden) return;
+    if (!tool) return;
+    // As the bodies are when the stroke is drawn, not when its turn comes: one moved while it waits was not painted there.
+    const bodies = () => paintSourcesOf({ sourceIds: ids });
+    const before = bodies().filter((shape) => !shape.hidden);
+    if (!before.length) return;
     const sourceProjectId = projectInfoRef.current.projectId;
-    const sourceFingerprint = projectShapesFingerprint([before]);
-    // A circle or a lasso is cut in by the kernel; without it, it would colour whole faces, and a small one find none.
-    if (stroke.mode !== "fill" && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
-    if (geometryAbortRef.current?.signal.aborted) return;
-    if (projectInfoRef.current.projectId !== sourceProjectId || paintToolRef.current?.sourceId !== tool.sourceId) return;
-    const source = shapesRef.current.find((shape) => shape.id === tool.sourceId);
-    // Hidden or changed meanwhile: nothing is painted. A stroke that waited beside this one is no change (Audit gp35-27).
-    if (!source || source.hidden || (projectShapesFingerprint([source]) !== sourceFingerprint && !sameButForPaint(before, source))) return;
-    if (source.locked) {
-      refuseLockedSelection();
-      return;
-    }
-    const strokes = source.paint ?? [];
-    if (strokes.length >= PAINT_MAX_STROKES) {
-      setNotice(t("status.paintTooMany", { count: PAINT_MAX_STROKES }), true);
-      return;
-    }
-    const next = { ...source, paint: [...strokes, stroke] };
-    // Laid now, the painted mesh is ready for the view; a stroke that found nothing would only sit in the file.
-    if ((paintedBodyMesh(next)?.skipped ?? 0) > (paintedBodyMesh(source)?.skipped ?? 0)) {
-      setNotice(t("status.paintNothing"));
-      return;
-    }
-    commitShapes(shapesRef.current.map((shape) => (shape.id === source.id ? next : shape)), source.id, t(stroke.color ? "status.paintAdded" : "status.paintErased"));
-  }, [commitShapes, paintTool, refuseLockedSelection]);
+    const sourceFingerprint = projectShapesFingerprint(before);
+    const stillPainting = () => !geometryAbortRef.current?.signal.aborted
+      && projectInfoRef.current.projectId === sourceProjectId && paintToolRef.current?.sourceIds === tool.sourceIds;
+    const lay = async () => {
+      if (!stillPainting()) return;
+      // A circle or a lasso is cut in by the kernel; without it, it would colour whole faces, and a small one find none.
+      if (cuts && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
+      if (!stillPainting()) return;
+      const sources = bodies();
+      // Hidden or changed meanwhile: nothing is painted. A stroke that waited beside this one is no change (Audit gp35-27).
+      if (sources.length !== before.length || sources.some((source) => source.hidden)
+        || (projectShapesFingerprint(sources) !== sourceFingerprint && !sources.every((source, index) => sameButForPaint(before[index], source)))) return;
+      if (sources.some((source) => source.locked)) {
+        refuseLockedSelection();
+        return;
+      }
+      const all = shapesRef.current;
+      const painted = new Map<string, WorkplaneShape>();
+      let color: string | undefined;
+      let full = false;
+      let breath = performance.now();
+      for (const source of sources) {
+        if (performance.now() - breath > 80) {
+          await new Promise((resolve) => setTimeout(resolve, 0));
+          breath = performance.now();
+          // Anything done to the bodies in between wins; the stroke is dropped as a whole, not laid on some of them.
+          const now = new Set(shapesRef.current);
+          if (!stillPainting() || sources.some((entry) => !now.has(entry))) return;
+        }
+        let next = source;
+        for (const stroke of strokesOf(source, all)) {
+          if (!stroke) continue;
+          color ??= stroke.color;
+          const more = { ...next, paint: [...(next.paint ?? []), stroke] };
+          // Laid now, the painted mesh is ready for the view; a stroke that found nothing would only sit in the file.
+          if ((paintedBodyMesh(more)?.skipped ?? 0) > (paintedBodyMesh(next)?.skipped ?? 0)) continue;
+          if ((next.paint?.length ?? 0) >= PAINT_MAX_STROKES) full = true;
+          next = more;
+        }
+        if (next !== source) painted.set(source.id, next);
+      }
+      // One body that is full keeps the whole stroke off, or the picture painted over several would have a gap there.
+      if (full) {
+        setNotice(t("status.paintTooMany", { count: PAINT_MAX_STROKES }), true);
+        return;
+      }
+      if (!painted.size) {
+        setNotice(t("status.paintNothing"));
+        return;
+      }
+      commitShapes(shapesRef.current.map((shape) => painted.get(shape.id) ?? shape), selectedIdsRef.current, t(color ? "status.paintAdded" : "status.paintErased"));
+    };
+    const run = paintRunRef.current.then(lay);
+    paintRunRef.current = run.catch(() => undefined);
+    return run;
+  }, [commitShapes, paintSourcesOf, paintTool, refuseLockedSelection]);
 
   const paintAtPick = useCallback((pick: LayFlatPick | null) => {
     const tool = paintTool;
-    const source = tool ? shapesRef.current.find((shape) => shape.id === tool.sourceId) : null;
-    if (!tool || !source) return;
-    if (!pick || pick.shapeId !== source.id) {
+    if (!tool) return;
+    if (!pick || !tool.sourceIds.includes(pick.shapeId)) {
       setNotice(t("status.paintMissed"));
       return;
     }
-    void addPaintStroke(paintStrokeAt(source, pick.point, pick.normal, tool.settings));
+    // A band runs level round every body it meets at that height; a fill or a circle is the clicked body's own.
+    const ids = tool.settings.mode === "height" ? tool.sourceIds : [pick.shapeId];
+    void addPaintStroke(ids, tool.settings.mode !== "fill", (source) => [paintStrokeAt(source, pick.point, pick.normal, tool.settings)]);
   }, [addPaintStroke, paintTool]);
 
   const paintBrush = useCallback((samples: PaintBrushSample[]) => {
     const tool = paintTool;
-    const source = tool ? shapesRef.current.find((shape) => shape.id === tool.sourceId) : null;
-    if (!tool || !source) return;
-    void addPaintStroke(paintBrushStroke(source, samples, tool.settings));
+    if (!tool || !samples.length) return;
+    // A line drawn over several bodies is a line on each: one for every stretch it stayed on the body.
+    const runs: Array<{ id: string; samples: PaintBrushSample[] }> = [];
+    for (const sample of samples) {
+      const id = sample.shapeId ?? tool.sourceIds[0];
+      const last = runs[runs.length - 1];
+      if (last?.id === id) last.samples.push(sample);
+      else runs.push({ id, samples: [sample] });
+    }
+    void addPaintStroke(tool.sourceIds.filter((id) => runs.some((run) => run.id === id)), true, (source) =>
+      runs.filter((run) => run.id === source.id).map((run) => paintBrushStroke(source, run.samples, tool.settings)));
   }, [addPaintStroke, paintTool]);
 
   const paintLasso = useCallback((view: PaintLassoView, outline: Array<[number, number]>) => {
     const tool = paintTool;
-    const source = tool ? shapesRef.current.find((shape) => shape.id === tool.sourceId) : null;
-    if (!tool || !source) return;
-    void addPaintStroke(paintLassoStroke(source, view, outline, tool.settings));
+    if (!tool) return;
+    // Over several bodies at once, what one of them or another body hides stays unpainted (Discussion #3096).
+    let occluders: PaintOccluder[] | null = null;
+    void addPaintStroke(tool.sourceIds, true, (source, all) => [tool.sourceIds.length === 1
+      ? paintLassoStroke(source, view, outline, tool.settings)
+      : paintLassoStrokeInSight(source, view, outline, tool.settings, (occluders ??= paintOccluders(all)))]);
   }, [addPaintStroke, paintTool]);
 
-  /** Fill gaps: a stroke of its own, so Undo takes it back; none when no patch is that small. */
+  /** Fill gaps: a stroke of its own on every body that has such specks, so Undo takes it back; none when no patch is that small. */
   const fillPaintGaps = useCallback(() => {
     const tool = paintTool;
-    const source = tool ? shapesRef.current.find((shape) => shape.id === tool.sourceId) : null;
-    if (!tool || !source?.paint?.length || source.hidden) return;
-    if (source.locked) {
+    const sources = paintSourcesOf(tool).filter((source) => source.paint?.length && !source.hidden);
+    if (!tool || !sources.length) return;
+    if (sources.some((source) => source.locked)) {
       refuseLockedSelection();
       return;
     }
-    // One more stroke than a body may carry: the design would be saved, but not open again (Antigravity round 39).
-    if (source.paint.length >= PAINT_MAX_STROKES) {
-      setNotice(t("status.paintTooMany", { count: PAINT_MAX_STROKES }), true);
-      return;
+    const filled = new Map<string, WorkplaneShape>();
+    for (const source of sources) {
+      const stroke = normalizePaintStroke({ mode: "gaps", size: [shapeWidth(source), source.height, shapeDepth(source)], area: tool.settings.gapArea });
+      if (!stroke) continue;
+      const paint = source.paint ?? [];
+      const next = { ...source, paint: [...paint, stroke] };
+      const before = paintedBodyMesh(source)?.colors ?? [];
+      const after = paintedBodyMesh(next)?.colors ?? [];
+      if (before.length === after.length && before.every((color, index) => color === after[index])) continue;
+      // One more stroke than a body may carry: the design would be saved, but not open again (Antigravity round 39).
+      if (paint.length >= PAINT_MAX_STROKES) {
+        setNotice(t("status.paintTooMany", { count: PAINT_MAX_STROKES }), true);
+        return;
+      }
+      filled.set(source.id, next);
     }
-    const stroke = normalizePaintStroke({ mode: "gaps", size: [shapeWidth(source), source.height, shapeDepth(source)], area: tool.settings.gapArea });
-    if (!stroke) return;
-    const next = { ...source, paint: [...source.paint, stroke] };
-    const before = paintedBodyMesh(source)?.colors ?? [];
-    const after = paintedBodyMesh(next)?.colors ?? [];
-    if (before.length === after.length && before.every((color, index) => color === after[index])) {
+    if (!filled.size) {
       setNotice(t("status.paintNoGaps"));
       return;
     }
-    commitShapes(shapesRef.current.map((shape) => (shape.id === source.id ? next : shape)), source.id, t("status.paintGaps"));
-  }, [commitShapes, paintTool, refuseLockedSelection]);
+    commitShapes(shapesRef.current.map((shape) => filled.get(shape.id) ?? shape), selectedIdsRef.current, t("status.paintGaps"));
+  }, [commitShapes, paintSourcesOf, paintTool, refuseLockedSelection]);
 
   const clearPaint = useCallback(() => {
-    const source = paintTool ? shapesRef.current.find((shape) => shape.id === paintTool.sourceId) : null;
-    if (!source?.paint?.length || source.hidden) return;
-    if (source.locked) {
+    const sources = paintSourcesOf(paintTool).filter((source) => source.paint?.length && !source.hidden);
+    if (!sources.length) return;
+    if (sources.some((source) => source.locked)) {
       refuseLockedSelection();
       return;
     }
-    commitShapes(shapesRef.current.map((shape) => (shape.id === source.id ? { ...shape, paint: undefined } : shape)), source.id, t("status.paintCleared"));
-  }, [commitShapes, paintTool, refuseLockedSelection]);
+    const cleared = new Set(sources.map((source) => source.id));
+    commitShapes(shapesRef.current.map((shape) => (cleared.has(shape.id) ? { ...shape, paint: undefined } : shape)), selectedIdsRef.current,
+      paintTool!.sourceIds.length > 1 ? t("status.paintClearedMany") : t("status.paintCleared"));
+  }, [commitShapes, paintSourcesOf, paintTool, refuseLockedSelection]);
 
-  // The tool belongs to the body it was started for, and gives way to the tools that pick faces or open panels of their own.
+  // The tool belongs to the bodies it was started for, and gives way to the tools that pick faces or open panels of their own.
   useEffect(() => {
     if (!paintTool) return;
-    const source = shapes.find((shape) => shape.id === paintTool.sourceId);
+    const selected = new Set(selectedIds);
+    const paintable = new Set(paintableBodies(shapes.filter((shape) => selected.has(shape.id))).map((shape) => shape.id));
     if (
-      !source || !canPaintShape(source) || source.hidden || source.locked
-      || selectedIds.length !== 1 || selectedIds[0] !== paintTool.sourceId
+      paintable.size !== paintTool.sourceIds.length || paintTool.sourceIds.some((id) => !paintable.has(id))
       || mateTool || layFlatPickMode || alignMode || mirrorMode || alignFramePickMode || pivotPickMode || arrayTool || scalePercentTool
       || holePatternTool || faceTool || supportRibTool || stencilBridgeTool || threadInsertTool
       || shellTool || lidTool || moldTool || cookieCutterTool || adapterTool || cableTool || flexiTool || cutOutTool || punchTool
@@ -18087,6 +18162,12 @@ export function LayerlingEditor({
       setPaintTool(null);
     }
   }, [alignFramePickMode, alignMode, arrayTool, cableTool, adapterTool, cookieCutterTool, cutOutTool, deleteFaceTool, edgeModifier, faceTool, flexiTool, holePatternTool, layFlatPickMode, lidTool, mateTool, mirrorMode, moldTool, paintTool, pivotPickMode, punchTool, scalePercentTool, selectedIds, shapes, shellTool, simplifyToolId, splitSession, stencilBridgeTool, supportRibTool, threadInsertTool]);
+
+  const paintedBodies = useMemo(() => {
+    if (!paintTool) return [];
+    const ids = new Set(paintTool.sourceIds);
+    return shapes.filter((shape) => ids.has(shape.id));
+  }, [paintTool, shapes]);
 
   /** The colours the panel offers: those of the design's bodies and of their paint, the one chosen now included. */
   const paintPalette = useMemo(() => {
@@ -29430,6 +29511,9 @@ export function LayerlingEditor({
         if (askedMode !== null && askedMode !== viewModeRef.current && historyViewStateRef.current) throw new Error('The history view is open. Close it with layerling_set_history_view (open: false) before switching the preview or the presentation on; mode "off" works there.');
         if (params.turntable === true && sketchActiveRef.current) throw new Error("The turntable turns in the presentation of the 3D view only; a sketch is flat.");
         if (params.turntable === true && askedMode !== "presentation") throw new Error("The turntable turns in the presentation only: ask for mode presentation as well.");
+        const background = params.background === undefined ? undefined : params.background === "editor" ? "" : normalizePresentationBackground(params.background) || null;
+        if (background === null) throw new Error('background must be a colour such as "#8a949c", or "editor" for the editor\'s own');
+        if (background !== undefined && (sketchActiveRef.current || askedMode !== "presentation")) throw new Error("The background belongs to the presentation of the 3D view: ask for mode presentation as well.");
         const save = params.save;
         if (save !== undefined && save !== "video" && save !== "gif") throw new Error('save must be "video" or "gif"');
         if (save !== undefined && (sketchActiveRef.current || askedMode !== "presentation")) throw new Error("A turn is saved from the presentation of the 3D view only: ask for mode presentation as well.");
@@ -29440,12 +29524,14 @@ export function LayerlingEditor({
           turntableRef.current = turning;
           setTurntable(turning);
         }
-        if (save === undefined || mode !== "presentation") return { mode: mode ?? "off", turntable: turning };
+        if (background !== undefined && mode === "presentation") setPresentationBackground(background);
+        const backgroundNow = mode === "presentation" && !sketchActiveRef.current ? { background: getPresentationBackground() || "editor" } : {};
+        if (save === undefined || mode !== "presentation") return { mode: mode ?? "off", turntable: turning, ...backgroundNow };
         // The workplane and the selection go with the presentation's own drawing: a moment for it.
         if (asked !== undefined) await new Promise((resolve) => window.setTimeout(resolve, 100));
         // Left meanwhile, by hand or by another call.
         if (viewModeRef.current !== "presentation" || sketchActiveRef.current) throw new Error(t("viewMode.saveCancelled"));
-        return { mode, turntable: turning, saved: await turnSaving.save(save) };
+        return { mode, turntable: turning, ...backgroundNow, saved: await turnSaving.save(save) };
       }
 
       if (command.action === "focus_mode") {
@@ -33868,7 +33954,7 @@ export function LayerlingEditor({
         canRemoveSurfaceTexture={selectedShapes.some((shape) => surfaceTextureEntry(shape) && !bodyLocked(shape))}
         onRemoveSurfaceTexture={removeSelectedSurfaceTexture}
         surfaceTextureActive={canSurfaceTexture && surfaceTextureOpen}
-        canPaint={!selectionLocked && selectedShapes.length === 1 && !selectedShapes[0].hidden && canPaintShape(selectedShapes[0])}
+        canPaint={paintableBodies(selectedShapes).length > 0}
         onPaint={togglePaint}
         paintActive={Boolean(paintTool)}
         onMirror={toggleMirrorMode}
@@ -34373,7 +34459,7 @@ export function LayerlingEditor({
             : mateTool ? pickMateFace
             : (pick) => void pickHolePatternFace(pick)}
           paintPick={paintTool && !historyViewState ? {
-            shapeId: paintTool.sourceId,
+            shapeIds: paintTool.sourceIds,
             mode: paintTool.settings.mode,
             color: paintTool.settings.erase ? null : paintTool.settings.color,
             diameter: paintTool.settings.diameter,
@@ -34446,7 +34532,7 @@ export function LayerlingEditor({
           onClose={closeShapeContextMenu}
         />
       ) : null}
-      {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} turntable={turntable} onTurntable={sketchActive ? undefined : () => setTurntable((on) => !on)} saving={turnSaving} /> : null}
+      {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} turntable={turntable} onTurntable={sketchActive ? undefined : () => setTurntable((on) => !on)} saving={turnSaving} backgroundOpen={presentationBackgroundOpen} onBackgroundOpenChange={setPresentationBackgroundOpen} /> : null}
       <AppFooter variant="editor" showHoverHints={workspaceSettings.showHoverHints || workspaceSettings.hoverHintsOffOnWorkplaneOnly} hoverHintsSkip={workspaceSettings.showHoverHints ? undefined : onTheWorkplane} version={LYL_CREATED_WITH_VERSION} onBugReport={() => void saveBugReport()} memoryMeter={meterInFooter ? memoryMeter : null} />
       {historyViewState && toolbarMode === "geometry" ? (
         <HistoryViewOverlay
@@ -34764,13 +34850,14 @@ export function LayerlingEditor({
           }}
         />
       ) : null}
-      {paintTool && selectedShape?.id === paintTool.sourceId ? (
+      {paintTool && paintedBodies.length ? (
         <PaintPanel
-          targetName={displayShapeName(selectedShape)}
+          targetName={paintedBodies.length > 1 ? tPlural(paintedBodies.length, "historyView.objectsOne", "historyView.objectsMany") : displayShapeName(paintedBodies[0])}
+          bodies={paintedBodies.length}
           settings={paintTool.settings}
           colors={paintPalette}
-          strokes={selectedShape.paint?.length ?? 0}
-          wholeFaces={paintColoursWholeFaces(selectedShape)}
+          strokes={paintedBodies.reduce((sum, shape) => sum + (shape.paint?.length ?? 0), 0)}
+          wholeFaces={paintedBodies.some(paintColoursWholeFaces)}
           workspace={workspaceSettings}
           onChange={changePaintSettings}
           onClear={clearPaint}
