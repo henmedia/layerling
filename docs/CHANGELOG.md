@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Sketch: Extrude, Revolve and Sweep as three buttons (Discussion #3091, tomzehner1):** what the sketch becomes is now picked with three buttons at the top, one click apart, instead of a list. Switching keeps the sketch, as before.
+
 - **Moulding: a profile along picked edges (Discussion #3106; PR #3111 by @yoerin):** A new tool next to **Fillet** and **Chamfer** lays a cornice, a skirting board or a window frame along the edges you click. There are seven profiles (quarter round, cove, ogee, skirting board, bead, batten and chamfer), or you take the outline of a sketch in your design. **Stands out** and **Height** set the size, with a live preview. Straight edges are mitred where they meet, arcs of a circle are followed, and under a sloping roof the moulding runs from the eave up the gable without a gap. It is an exact body of its own, so it can have its own colour; grouped with the wall the two are one piece. In the AI bridge: `layerling_add_moulding`.
 
 - **Ruin: a brick wall breaks off where a shape covers it (Discussion #3107; PR #3112 by @yoerin):** Put any body, such as a sphere, over a wall with loose bricks, select both and click **Ruin**. The bricks inside the shape fall, and so do those that lose what they lay on. The wall behind breaks along the joints, in steps, and stays an exact body. **Ragged edge** sets how rough the break is, **Another break** lets other bricks fall, and without **Break the wall along** only the bricks come off. The preview is live while you move the shape. Bricks with plaster over them cannot be broken yet. In the AI bridge: `layerling_break_bricks`.
