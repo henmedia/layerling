@@ -22895,7 +22895,7 @@ export function LayerlingEditor({
     (scale: BrickScale) =>
       placeTestPiece(
         () => brickFitTestShape(workspaceSettingsRef.current.booleanTriangleLimit, scale),
-        t("status.brickFitTestAdded", { field: t("brick.play"), button: t("brick.playForAll") }),
+        t("status.brickFitTestAdded", { field: t("brick.play"), own: t("brick.playUnderOwn"), button: t("brick.playForAll") }),
       ),
     [placeTestPiece],
   );
@@ -24223,7 +24223,7 @@ export function LayerlingEditor({
                     ...shapeParams,
                   }
                   : shapeParams,
-              ), workspaceSettingsRef.current.shapeCustomizations), getPrinterPlay()),
+              ), workspaceSettingsRef.current.shapeCustomizations, shapeParams.brickPlayUnder === null), getPrinterPlay()),
               ...(kind === "skadis" ? mcpSkadisMarks(params) : {}),
               // The roof's mark is no shape default either (see update_object), so it is handed in here.
               ...(roof || (kind === "polygon" && params.polygonRoof === true) ? { sides: 3, polygonFlat: false, polygonRoof: true } : {}),
@@ -24912,6 +24912,8 @@ export function LayerlingEditor({
           // asked for becomes the whole studs and plates nearest to it, so the part is never stretched.
           // A gear's cross hole has no bore form to ask for: it can always be turned, and 0, left out above, turns it back (Discussion #2891).
           if (typeof params.boreRotation === "number" && Number.isFinite(params.boreRotation)) patch.boreRotation = normalizeBoreRotation(params.boreRotation) || undefined;
+          // The underside's own fit is taken away with null, so that it follows brickPlay again (Discussion #1865).
+          if (params.brickPlayUnder === null) patch.brickPlayUnder = undefined;
           Object.assign(patch, brickUpdatePatch(target, patch));
         }
         if (target.kind === "braille" && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length && (BRAILLE_KEYS.some((key) => params[key] !== undefined) || ["width", "depth", "height", "size"].some((key) => params[key] !== undefined))) {
@@ -27144,7 +27146,7 @@ export function LayerlingEditor({
         const pieces = made.shape.groupedShapes ?? [];
         return {
           object: mcpShapeSummary(made.shape),
-          bricks: brickFitTestBricks().map(({ fit, label }, index) => ({ id: pieces[index]?.id ?? null, brickPlay: fit, label })),
+          bricks: brickFitTestBricks().map(({ fit, label, width }, index) => ({ id: pieces[index]?.id ?? null, brickPlay: fit, brickWidth: width, label })),
         };
       }
 

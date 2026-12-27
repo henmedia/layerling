@@ -536,7 +536,7 @@ Lagi: [Kelonggaran pencetak anda: ujian padanan](chapter:printing#your-printer-s
 
 ### Blok binaan saya terlalu ketat atau terlalu longgar. Bagaimanakah saya mencari kesesuaian yang betul?
 
-Pilih satu blok dan klik {{ui:workspace.fitTestMake}} dalam tetapannya. Enam blok kecil diletakkan di atas plat, setiap satu dengan kesesuaian berbeza dan nombornya di bahagian hadapan. Cetak dan cuba pada blok yang anda ada. Masukkan nombor blok yang paling baik cengkamannya di bawah {{ui:brick.play}} pada satu blok dan klik {{ui:brick.playForAll}}: semua blok dalam reka bentuk mendapat kesesuaian ini, dan blok baharu bermula dengannya. Blok yang dikunci dan blok dalam kumpulan mengekalkan nilainya.
+Pilih satu blok dan klik {{ui:workspace.fitTestMake}} dalam tetapannya. Dua belas blok kecil diletakkan di atas plat, setiap satu dengan kesesuaian berbeza dan nombornya di bahagian hadapan. Cetak dan cuba pada blok yang anda ada. Masukkan nombor blok yang paling baik cengkamannya di bawah {{ui:brick.play}} pada satu blok dan klik {{ui:brick.playForAll}}: semua blok dalam reka bentuk mendapat kesesuaian ini, dan blok baharu bermula dengannya. Blok yang dikunci dan blok dalam kumpulan mengekalkan nilainya. {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
 
 Lagi: [Blok binaan](chapter:shapes#blok-binaan)
 

@@ -3244,6 +3244,12 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     }
     // A gear's turned cross hole (lib/shaftBore), as on the other gears; null reads as not set.
     if (definition.boreRotation !== undefined && definition.boreRotation !== null) finiteNumber(definition.boreRotation, `${label}.boreRotation`);
+    // The underside's own fit, within the limits of the fit; null reads as not set, so the underside follows brickPlay.
+    if (definition.brickPlayUnder !== undefined && definition.brickPlayUnder !== null) {
+      const { min, max } = BRICK_LIMITS.brickPlay;
+      const under = finiteNumber(definition.brickPlayUnder, `${label}.brickPlayUnder`);
+      if (under < min || under > max) throw new Error(`${label}.brickPlayUnder must be between ${min} and ${max}`);
+    }
     if (definition.brickV2 !== undefined && typeof definition.brickV2 !== "boolean") {
       throw new Error(`${label}.brickV2 must be true or false`);
     }

@@ -536,7 +536,7 @@ Mere: [Din printers spillerum: pasprøven](chapter:printing#din-printers-spiller
 
 ### Mine byggeklodser sidder for stramt eller for løst. Hvordan finder jeg den rigtige pasning?
 
-Vælg en klods, og klik på {{ui:workspace.fitTestMake}} i dens indstillinger. Det lægger seks små klodser på pladen, hver med sin pasning og tallet på forsiden. Print dem, og prøv dem på klodser, du har. Skriv tallet fra den, der holder bedst, under {{ui:brick.play}} på en klods, og klik på {{ui:brick.playForAll}}: alle klodser i designet får denne pasning, og nye klodser starter med den. Låste klodser og klodser i grupper beholder deres.
+Vælg en klods, og klik på {{ui:workspace.fitTestMake}} i dens indstillinger. Det lægger tolv små klodser på pladen, hver med sin pasning og tallet på forsiden. Print dem, og prøv dem på klodser, du har. Skriv tallet fra den, der holder bedst, under {{ui:brick.play}} på en klods, og klik på {{ui:brick.playForAll}}: alle klodser i designet får denne pasning, og nye klodser starter med den. Låste klodser og klodser i grupper beholder deres. {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
 
 Mere: [Byggeklodser](chapter:shapes#byggeklodser)
 

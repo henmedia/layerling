@@ -813,6 +813,8 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       // The turn of a gear's cross hole (Discussion #2891); the other types leave it out when they are built (brickSettings).
       const turned = typeof source.boreRotation === "number" && Number.isFinite(source.boreRotation) ? normalizeBoreRotation(source.boreRotation) : fallbackEntry?.boreRotation;
       entry.boreRotation = turned || undefined;
+      // The underside's own fit (Discussion #1865); null takes it away, so the underside follows the fit again.
+      entry.brickPlayUnder = source.brickPlayUnder === null ? undefined : optionalShapeNumber(source.brickPlayUnder, fallbackEntry?.brickPlayUnder, BRICK_LIMITS.brickPlay.min, BRICK_LIMITS.brickPlay.max);
     }
     if (kind === "braille") {
       for (const key of BRAILLE_KEYS) {
