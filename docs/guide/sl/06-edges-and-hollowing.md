@@ -108,6 +108,8 @@ Nekatera telesa iz trikotnikov, na primer adapter ali ovoj okoli zobnika, so za 
 
 **{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
 
+**{{ui:cutOut.clearance}}:** Z nastavitvijo {{ui:shell.direction.outward}} lahko med telesom in steno pustiš prostor, na primer za držalo, v katerega se del potisne in se iz njega spet izvleče. Ta prostor dobi vsaka zaprta stran razen spodnje, na kateri del stoji; odprta stran se konča tam, kjer se konča telo. Vrednost se začne pri {{ui:workspace.printerPlay}}, če jo imaš nastavljeno (glej [Tiskanje](chapter:printing)), sicer pri 0. Zračnost se shrani z izdolbljenjem: če spremeniš velikost držala ali njegove stene, prostor ostane enak. Označi {{ui:shell.keepOriginal}} in telo ostane na mestu, držalo okoli njega pa je samostojno telo.
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
 **{{ui:shell.extras}}:** {{ui:shell.extrasHint}} Razdelek je na začetku strnjen in navaja, kaj je v njem; ko ga enkrat razpreš, je razprt tudi naslednjič.

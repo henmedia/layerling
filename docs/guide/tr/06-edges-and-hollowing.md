@@ -108,6 +108,8 @@ Başlangıç ayarı olan {{ui:shell.direction.inward}} ile duvarlar içe doğru 
 
 **{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
 
+**{{ui:cutOut.clearance}}:** {{ui:shell.direction.outward}} seçiliyken gövde ile duvar arasında yer bırakabilirsiniz; örneğin parçanın girip çıktığı bir tutucu için. Parçanın üzerinde durduğu alt taraf dışında her kapalı taraf bu payı alır; açık taraf gövdenin bittiği yerde biter. Değer, ayarladıysanız {{ui:workspace.printerPlay}} değerinden (bkz. [Baskı](chapter:printing)), yoksa 0'dan başlar. Pay, içi boşaltma ile birlikte saklanır: tutucunun boyutunu veya duvarlarını değiştirdiğinizde aradaki yer aynı kalır. {{ui:shell.keepOriginal}} seçeneğini işaretlerseniz gövde yerinde kalır, tutucu da etrafında ayrı bir gövde olur.
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
 **{{ui:shell.extras}}:** {{ui:shell.extrasHint}} Bölüm başta kapalıdır ve içinde ne olduğunu gösterir; bir kez açarsanız bir sonraki seferde de açık olur.

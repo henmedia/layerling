@@ -214,6 +214,7 @@ describe("which settings follow the play, and how", () => {
       ["split.connectorClearance", "perSide"],
       ["bearing.clearance", "perSide"],
       ["egg.gap", "perSide"],
+      ["shell.clearance", "perSide"],
     ]);
   });
 

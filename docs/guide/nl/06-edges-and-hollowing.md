@@ -108,6 +108,8 @@ De {{ui:shell.edges}} doen er alleen toe waar de binnenwanden uit elkaar gaan: b
 
 **{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
 
+**{{ui:cutOut.clearance}}:** Met {{ui:shell.direction.outward}} kun je ruimte laten tussen het lichaam en de wand, voor een houder waar het onderdeel in en uit schuift. Elke gesloten zijde krijgt die ruimte, behalve de onderkant, waar het onderdeel op staat; een open zijde eindigt waar het lichaam eindigt. De speling begint bij {{ui:workspace.printerPlay}} als je die hebt ingesteld (zie [Printen](chapter:printing)), anders bij 0. Ze wordt bij het uithollen bewaard: verander je de maat van de houder of zijn wanden, dan blijft de ruimte gelijk. Zet {{ui:shell.keepOriginal}} aan en het lichaam blijft staan, met de houder eromheen als eigen lichaam.
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
 **{{ui:shell.extras}}:** {{ui:shell.extrasHint}} Het onderdeel is eerst ingeklapt en noemt wat erin zit; klap je het één keer uit, dan is het de volgende keer ook uitgeklapt.

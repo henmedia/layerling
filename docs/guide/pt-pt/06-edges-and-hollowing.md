@@ -108,6 +108,8 @@ A opção {{ui:shell.edges}} só tem efeito onde as paredes interiores se afasta
 
 **{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
 
+**{{ui:cutOut.clearance}}:** com {{ui:shell.direction.outward}} podes deixar espaço entre o corpo e a parede, para um suporte em que a peça entra e sai. Cada lado fechado recebe esse espaço, exceto o de baixo, onde a peça assenta; um lado aberto termina onde o corpo termina. O valor começa em {{ui:workspace.printerPlay}}, se a tiveres definido (vê [Impressão](chapter:printing)), ou em 0. A folga fica guardada com a cavidade: se mudares o tamanho do suporte ou as paredes, o espaço mantém-se igual. Assinala {{ui:shell.keepOriginal}} e o corpo fica no lugar, com o suporte à volta como um corpo próprio.
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
 **{{ui:shell.extras}}:** {{ui:shell.extrasHint}} A secção começa recolhida e indica o que contém; depois de aberta uma vez, também fica aberta da próxima vez.

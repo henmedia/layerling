@@ -108,6 +108,8 @@ Volba {{ui:shell.edges}} se projeví pouze tam, kde se vnitřní stěny rozestup
 
 **{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
 
+**{{ui:cutOut.clearance}}:** S nastavením {{ui:shell.direction.outward}} můžete mezi tělesem a stěnou nechat místo, třeba pro držák, do kterého se díl zasouvá a zase vysouvá. Toto místo dostane každá zavřená strana kromě spodní, na které díl stojí; otevřená strana končí tam, kde těleso. Hodnota začíná na {{ui:workspace.printerPlay}}, pokud jste ji nastavili (viz [Tisk](chapter:printing)), jinak na 0. Vůle se ukládá s dutinou: když změníte velikost držáku nebo jeho stěny, místo zůstane stejné. Zaškrtněte {{ui:shell.keepOriginal}} a těleso zůstane na svém místě, s držákem kolem jako samostatným tělesem.
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
 **{{ui:shell.extras}}:** {{ui:shell.extrasHint}} Část je na začátku sbalená a uvádí, co je uvnitř; jakmile ji jednou rozbalíte, zůstane rozbalená i příště.

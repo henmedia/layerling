@@ -108,6 +108,8 @@ Niektóre bryły z trójkątów, na przykład adapter albo otoczka wokół koła
 
 **{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
 
+**{{ui:cutOut.clearance}}:** Przy {{ui:shell.direction.outward}} możesz zostawić miejsce między bryłą a ścianką, na przykład w uchwycie, do którego część się wsuwa i z którego się wysuwa. To miejsce dostaje każda zamknięta strona oprócz dolnej, na której część stoi; otwarta strona kończy się tam, gdzie bryła. Wartość zaczyna się od {{ui:workspace.printerPlay}}, jeśli został ustawiony (zobacz [Drukowanie](chapter:printing)), w przeciwnym razie od 0. Luz jest zapisany razem z wydrążeniem: gdy zmienisz rozmiar uchwytu lub jego ścianki, miejsce pozostaje takie samo. Zaznacz {{ui:shell.keepOriginal}}, a bryła zostanie na miejscu, z uchwytem wokół niej jako osobną bryłą.
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
 **{{ui:shell.extras}}:** {{ui:shell.extrasHint}} Sekcja jest początkowo zwinięta i wymienia, co zawiera; gdy raz ją rozwiniesz, następnym razem też będzie rozwinięta.

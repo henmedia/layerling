@@ -108,6 +108,8 @@ Alcuni corpi fatti di triangoli, come un adattatore o un involucro attorno a un 
 
 **{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
 
+**{{ui:cutOut.clearance}}:** con {{ui:shell.direction.outward}} puoi lasciare spazio tra il corpo e la parete, per un supporto in cui il pezzo entra ed esce. Ogni lato chiuso riceve questo spazio tranne quello inferiore, su cui poggia il pezzo; un lato aperto finisce dove finisce il corpo. Parte da {{ui:workspace.printerPlay}} se l'hai impostato (vedi [Stampa](chapter:printing)), altrimenti da 0. Il gioco resta salvato con lo svuotamento: se cambi le dimensioni del supporto o le sue pareti, lo spazio resta uguale. Spunta {{ui:shell.keepOriginal}} e il corpo resta al suo posto, con il supporto attorno come corpo a sé.
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
 **{{ui:shell.extras}}:** {{ui:shell.extrasHint}} La sezione all'inizio è chiusa e indica che cosa contiene; se la apri una volta, resta aperta anche la volta successiva.

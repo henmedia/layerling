@@ -280,6 +280,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /The halves of this egg are hollow already/i, key: "shell.errorHalvesHollow", values: () => ({ field: t("prop.bentTubeWall") }) },
   { pattern: /The sketch is read otherwise than when this body was built/i, key: "status.revolveSettingsFailed" },
   { pattern: /The wall cannot be built outward on this body/i, key: "shell.errorOutward" },
+  { pattern: /The wall cannot be built round this body with this clearance/i, key: "shell.errorClearance" },
   { pattern: /The finger scoops could not be built on this body/i, key: "shell.errorScoopsFailed" },
   { pattern: /Drawer rails need a body hollowed with one side open/i, key: "shell.errorRailsNeedSide" },
   { pattern: /The drawer rails do not fit into this box/i, key: "shell.errorRailsNoRoom" },

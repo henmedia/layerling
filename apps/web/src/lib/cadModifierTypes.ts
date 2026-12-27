@@ -748,6 +748,8 @@ export type CadModifierWorkerRequest =
       shellFloor?: number;
       // Only for "shell" (Discussion #2753): the wall grown outward, the body itself the cavity.
       shellOutward?: boolean;
+      // Only with `shellOutward` (Discussion #3125): the room in mm between the body and the wall, on every closed side but the bottom.
+      shellClearance?: number;
       // With `shellOutward` on a name tag with a cable channel: the tag and the tag grown by the wall, each in parts to be
       // joined, made from its outlines (cableTagWallParts). The kernel's own offset is then not asked at all.
       shellTag?: { tag: CadModifierMeshPart[]; grown: CadModifierMeshPart[] };

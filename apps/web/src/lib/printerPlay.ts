@@ -85,7 +85,8 @@ export type PrinterPlaySettingId =
   | "split.connectorClearance"
   | "shaftBore.clearance"
   | "bearing.clearance"
-  | "egg.gap";
+  | "egg.gap"
+  | "shell.clearance";
 
 /** Where a shape keeps the setting (`key`) and what the inspector calls its row (`property`). */
 type PrinterPlayShapeField = { kind: ShapeKind; key: keyof ShapeCustomization; property: string };
@@ -159,6 +160,8 @@ export const PRINTER_PLAY_SETTINGS: readonly PrinterPlaySetting[] = [
   // The neck of a two-part egg in its other half (Discussion #3018), printed apart: screwed, slipped or clicked together, room per side.
   // Halves that slip together are held by friction: they start from half the play (eggGapStart), where a shape's parts are known.
   { id: "egg.gap", takes: "perSide", shape: { kind: "egg", key: "eggGap", property: "eggGap" } },
+  // Hollow outward (Discussion #3125): a holder printed round a body that goes in and out of it, room per side.
+  { id: "shell.clearance", takes: "perSide" },
 ];
 
 function settingOf(id: PrinterPlaySettingId) {

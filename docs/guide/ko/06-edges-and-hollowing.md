@@ -108,6 +108,8 @@ STEP으로 가져온 부품도 CAD 형상을 그대로 유지합니다. 화면�
 
 **{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
 
+**{{ui:cutOut.clearance}}:** {{ui:shell.direction.outward}} 설정에서는 바디와 벽 사이에 공간을 남길 수 있습니다. 부품을 넣고 빼는 홀더 등에 쓸 수 있습니다. 부품이 놓이는 바닥을 제외한 모든 닫힌 면에 이 공간이 생기고, 열린 면은 바디가 끝나는 곳에서 끝납니다. 값은 {{ui:workspace.printerPlay}} 값을 설정했다면 그 값에서([출력](chapter:printing) 참조), 아니면 0에서 시작합니다. 유격은 속 비우기와 함께 저장되므로, 홀더의 크기나 벽을 바꿔도 공간은 그대로입니다. {{ui:shell.keepOriginal}} 항목을 선택하면 바디는 제자리에 남고, 둘레의 홀더는 별도의 바디가 됩니다.
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
 **{{ui:shell.extras}}:** {{ui:shell.extrasHint}} 이 구역은 처음에는 접혀 있고 안에 무엇이 있는지 표시합니다. 한 번 펼치면 다음에도 펼쳐져 있습니다.

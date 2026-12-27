@@ -43,14 +43,40 @@ export const HALVES_HOLLOW_MESSAGE = "The halves of this egg are hollow already,
 /** The raw message of a wall that cannot be built outward; the editor words it for the person (cadModifierRuntime). */
 export const CANNOT_HOLLOW_OUTWARD_MESSAGE = "The wall cannot be built outward on this body.";
 
+/** The most room the Hollow tool leaves between the body and a wall grown outward (Discussion #3125), as in Cut out. */
+export const MAX_SHELL_CLEARANCE = 10;
+
+/** The raw message of a clearance that cannot be built; the editor words it for the person (cadModifierRuntime). */
+export const CANNOT_CLEARANCE_MESSAGE = "The wall cannot be built round this body with this clearance.";
+
+/** A clearance as it is kept with the hollowing: within its limits, 0 for none. */
+export function normalizeShellClearance(value: unknown) {
+  return typeof value === "number" && Number.isFinite(value) ? Math.min(MAX_SHELL_CLEARANCE, Math.max(0, value)) : 0;
+}
+
+/**
+ * Whether a side gets the clearance (Discussion #3125): every closed one but the bottom, so the body goes on standing on
+ * its floor. An open side stays where the body ends.
+ */
+export function shellSideHasClearance(side: ShellSide, open: readonly ShellSide[]) {
+  return side !== "bottom" && !open.includes(side);
+}
+
+/** The sides the clearance goes to with these sides open; none where only the bottom stays closed. */
+export function shellClearanceSides(openings: ShellOpenings): ShellSide[] {
+  const open = shellOpenSides(openings);
+  return SHELL_SIDES.filter((side) => shellSideHasClearance(side, open));
+}
+
 /**
  * How much wider, higher and deeper a wall grown outward makes a body's box, measured along the axes its sides are named
- * after: one wall for each side that stays closed. Nothing for a wall grown inward.
+ * after: one wall for each side that stays closed, and the clearance where that side has it. Nothing for a wall grown inward.
  */
-export function shellOutwardGrowth(feature: { amount: number; openings?: ShellOpenings; shellOutward?: boolean }) {
+export function shellOutwardGrowth(feature: { amount: number; openings?: ShellOpenings; shellOutward?: boolean; shellClearance?: number }) {
   if (!feature.shellOutward) return { x: 0, y: 0, z: 0 };
   const open = shellOpenSides(feature.openings ?? "top");
-  const walls = (a: ShellSide, b: ShellSide) => feature.amount * (2 - Number(open.includes(a)) - Number(open.includes(b)));
+  const wall = (side: ShellSide) => (open.includes(side) ? 0 : feature.amount) + (shellSideHasClearance(side, open) ? feature.shellClearance ?? 0 : 0);
+  const walls = (a: ShellSide, b: ShellSide) => wall(a) + wall(b);
   return { x: walls("left", "right"), y: walls("top", "bottom"), z: walls("front", "back") };
 }
 

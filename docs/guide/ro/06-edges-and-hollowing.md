@@ -108,6 +108,8 @@ Unele corpuri din triunghiuri, cum ar fi un adaptor sau un înveliș în jurul u
 
 **{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
 
+**{{ui:cutOut.clearance}}:** cu {{ui:shell.direction.outward}} poți lăsa spațiu între corp și perete, pentru un suport în care piesa intră și din care iese. Fiecare latură închisă primește acest spațiu, în afară de cea de jos, pe care stă piesa; o latură deschisă se termină unde se termină corpul. Valoarea pornește de la {{ui:workspace.printerPlay}}, dacă l-ai setat (vezi [Imprimare](chapter:printing)), altfel de la 0. Jocul se păstrează odată cu scobirea: dacă schimbi dimensiunea suportului sau pereții lui, spațiul rămâne același. Bifează {{ui:shell.keepOriginal}} și corpul rămâne la locul lui, cu suportul în jur ca un corp separat.
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
 **{{ui:shell.extras}}:** {{ui:shell.extrasHint}} Secțiunea este restrânsă la început și arată ce conține; dacă o deschizi o dată, rămâne deschisă și data viitoare.

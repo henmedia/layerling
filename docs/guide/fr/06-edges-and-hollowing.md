@@ -108,6 +108,8 @@ Le {{ui:shell.edges}} n'a d'importance que là où les parois intérieures s'éc
 
 **{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
 
+**{{ui:cutOut.clearance}} :** avec {{ui:shell.direction.outward}}, vous pouvez laisser de l’espace entre le corps et la paroi, pour un support dans lequel la pièce entre et ressort. Chaque côté fermé reçoit cet espace, sauf le bas, sur lequel la pièce repose ; un côté ouvert s’arrête où le corps s’arrête. La valeur part de {{ui:workspace.printerPlay}} si vous l’avez réglé (voir [Impression](chapter:printing)), sinon de 0. Elle est conservée avec l’évidement : si vous changez la taille du support ou ses parois, l’espace reste le même. Cochez {{ui:shell.keepOriginal}} et le corps reste en place, avec le support autour comme corps à part.
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
 **{{ui:shell.extras}}:** {{ui:shell.extrasHint}} La section est repliée au départ et nomme ce qu’elle contient ; une fois dépliée, elle le reste aussi la fois suivante.

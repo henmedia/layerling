@@ -108,6 +108,8 @@ Lo que elijas en {{ui:shell.edges}} solo importa donde las paredes interiores se
 
 **{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
 
+**{{ui:cutOut.clearance}}:** con {{ui:shell.direction.outward}} puedes dejar espacio entre el cuerpo y la pared, para un soporte en el que la pieza entra y sale. Cada lado cerrado recibe ese espacio salvo el de abajo, sobre el que descansa la pieza; un lado abierto termina donde termina el cuerpo. Empieza con {{ui:workspace.printerPlay}} si la has ajustado (véase [Impresión](chapter:printing)); si no, con 0. La holgura se guarda con el vaciado: si cambias el tamaño del soporte o sus paredes, el espacio sigue igual. Marca {{ui:shell.keepOriginal}} y el cuerpo se queda en su sitio, con el soporte alrededor como cuerpo propio.
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
 **{{ui:shell.extras}}:** {{ui:shell.extrasHint}} La sección empieza plegada y nombra lo que contiene; si la despliegas una vez, también estará desplegada la próxima vez.

@@ -108,6 +108,8 @@ Sesetengah badan daripada segi tiga, seperti penyesuai atau selaput di sekelilin
 
 **{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
 
+**{{ui:cutOut.clearance}}:** Dengan {{ui:shell.direction.outward}}, anda boleh meninggalkan ruang antara jasad dan dinding, untuk pemegang tempat bahagian itu masuk dan keluar. Setiap sisi tertutup mendapat ruang itu kecuali bahagian bawah, tempat bahagian itu berdiri; sisi terbuka berakhir di tempat jasad berakhir. Nilainya bermula daripada {{ui:workspace.printerPlay}} jika anda telah menetapkannya (lihat [Pencetakan](chapter:printing)), jika tidak daripada 0. Kelegaan disimpan bersama rongga: apabila anda mengubah saiz pemegang atau dindingnya, ruang itu kekal sama. Tandakan {{ui:shell.keepOriginal}} dan jasad kekal di tempatnya, dengan pemegang di sekelilingnya sebagai jasad tersendiri.
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
 **{{ui:shell.extras}}:** {{ui:shell.extrasHint}} Bahagian ini berlipat pada mulanya dan menyebut kandungannya; sekali dibuka, ia kekal terbuka pada kali seterusnya juga.

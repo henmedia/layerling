@@ -210,6 +210,7 @@ describe("audit gp35-49: makeLid with into ignores unrelated moves and hollow re
           partsRemadeNote: (m: string) => m,
           hollowedAsMesh: () => false,
           outwardHollowNote: () => "",
+          shellKeepsOriginal: () => false,
           commitShapes: (next: WorkplaneShape[]) => {
             shapesRef.current = next;
             committed.push(next);

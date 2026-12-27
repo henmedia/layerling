@@ -108,6 +108,8 @@ Vissa kroppar av trianglar, till exempel en adapter eller ett hölje runt ett ku
 
 **{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
 
+**{{ui:cutOut.clearance}}:** Med {{ui:shell.direction.outward}} kan du lämna plats mellan kroppen och väggen, för en hållare som delen glider in i och ut ur. Varje stängd sida får den platsen utom botten, som delen står på; en öppen sida slutar där kroppen slutar. Värdet börjar från {{ui:workspace.printerPlay}} om du har ställt in det (se [Utskrift](chapter:printing)), annars från 0. Spelrummet sparas med urgröpningen: ändrar du hållarens storlek eller väggar förblir platsen densamma. Kryssa i {{ui:shell.keepOriginal}} så står kroppen kvar, med hållaren runt om som en egen kropp.
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
 **{{ui:shell.extras}}:** {{ui:shell.extrasHint}} Avsnittet är hopfällt från början och anger vad som finns i det; fäller du ut det en gång är det utfällt även nästa gång.

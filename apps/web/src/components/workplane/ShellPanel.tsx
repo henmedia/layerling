@@ -9,6 +9,8 @@ import { Check, LoaderCircle, X } from "lucide-react";
 import { EdgeFeatureHistory, EdgeModifierSlider, type EdgeHistoryOption } from "@/components/workplane/EdgeModifierPanel";
 import { cadModifierUserErrorMessage } from "@/lib/cadModifierRuntime";
 import { t } from "@/lib/i18n";
+import { fromPrinterPlay } from "@/lib/printerPlay";
+import { usePrinterPlay } from "@/lib/usePrinterPlay";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import { shellStackRoom } from "@/lib/shellStackLimits";
@@ -18,12 +20,13 @@ import { MAX_SHELL_POCKETS, type ShellPocket, MAX_SHELL_SCOOP_RADIUS, MIN_SHELL_
 import { DEFAULT_SHELL_SHELF_SPACING, DEFAULT_SHELL_SHELF_WIDTH, SHELL_SHELF_MAX_SPACING, SHELL_SHELF_MIN_SPACING, SHELL_SHELF_STEP, clampShellShelfCount, shellShelfEntry, shellShelfMaxCount, SHELL_SHELF_MAX_HEIGHT, SHELL_SHELF_MAX_WIDTH, SHELL_SHELF_MIN_HEIGHT, SHELL_SHELF_MIN_WIDTH, shellShelfDrop } from "@/lib/shellShelfLimits";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELL, SHELL_OPEN_WALL_MAX_SEED, SHELL_OPEN_WALL_MAX_WEB, SHELL_OPEN_WALL_MIN_CELL, SHELL_OPEN_WALL_MIN_WEB, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { MIN_SHELL_RAIL_SIZE, SHELL_RAIL_KINDS, SHELL_RAIL_SIZE, shellDrawerMouth, shellRailMaxSize, shellRailSeat, type ShellRailKind } from "@/lib/shellRailLimits";
-import { MIN_SHELL_WALL, SHELL_SIDES, shellOpeningsFor, shellOpenSides } from "@/lib/shellLimits";
+import { MAX_SHELL_CLEARANCE, MIN_SHELL_WALL, SHELL_SIDES, shellClearanceSides, shellOpeningsFor, shellOpenSides } from "@/lib/shellLimits";
 import type { ShellEdges, ShellOpenings, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 const SHELL_EDGES: readonly ShellEdges[] = ["round", "sharp"];
 const MIN_WALL = MIN_SHELL_WALL;
 const WALL_STEP = 0.1;
+const CLEARANCE_STEP = 0.05;
 const EXTRAS_OPEN_KEY = "layerling.editor.hollowExtrasOpen";
 
 /** The box extras open the way they were last left by a click on their heading; folded away before the first one. */
@@ -71,6 +74,10 @@ export function ShellPanel({
   edges,
   outward = false,
   onOutwardChange,
+  clearance = 0,
+  onClearanceChange,
+  keepOriginal = false,
+  onKeepOriginalChange,
   stack,
   stackOffered,
   stackFoot = null,
@@ -141,6 +148,12 @@ export function ShellPanel({
   /** The walls grow outward round the body instead of inward (Discussion #2753). */
   outward?: boolean;
   onOutwardChange?: (value: boolean) => void;
+  /** With the wall outward: the room in mm between the body and the wall (Discussion #3125). */
+  clearance?: number;
+  onClearanceChange?: (value: number) => void;
+  /** With the wall outward: the body stays and the wall round it is a new body. Not offered for a body hollowed already. */
+  keepOriginal?: boolean;
+  onKeepOriginalChange?: (value: boolean) => void;
   /** The height in mm of the collar and the groove that let one box stand on the next; 0 for none. */
   stack: number;
   /** Stacking is offered only with the top as the one open side. */
@@ -231,6 +244,8 @@ export function ShellPanel({
     onDividersChange(next.manual || next.x + next.z > 0 || (next.scoops?.length ?? 0) > 0 || left.length > 0 ? next : null);
   };
   const openSides = shellOpenSides(openings);
+  const clearanceSides = shellClearanceSides(openings);
+  const printerPlay = usePrinterPlay();
   // Where the plates come in: from an open side every ledge keeps its width, so the count does not depend on it (#2188).
   const shelfEntry = shellShelfEntry(openSides) ?? "top";
   // A box open at one upright side, with the top open as well or closed: its loose tray closes that side and is a drawer
@@ -465,6 +480,22 @@ export function ShellPanel({
           disabled={busy}
           onChange={onThicknessChange}
         />
+
+        {outward && onClearanceChange && clearanceSides.length > 0 ? (<>
+          <EdgeModifierSlider
+            label={t("cutOut.clearance")}
+            value={clearance}
+            min={0}
+            max={MAX_SHELL_CLEARANCE}
+            step={CLEARANCE_STEP}
+            workspace={workspace}
+            length
+            disabled={busy}
+            onChange={onClearanceChange}
+          />
+          {fromPrinterPlay("shell.clearance", clearance, printerPlay) ? <span className="shell-openings-summary">{t("printerPlay.fromFitTest")}</span> : null}
+          <span className="shell-openings-summary">{t("shell.clearanceHint", { sides: clearanceSides.map((side) => t(`shell.side.${side}`)).join(", ") })}</span>
+        </>) : null}
 
         <div className="edge-modifier-field shell-openings" role="group" aria-label={t("shell.openings")}>
           <span>{t("shell.openings")}</span>
@@ -1188,6 +1219,13 @@ export function ShellPanel({
           <span className="shell-openings-summary">{t(outward ? "shell.outwardEdgesHint" : "shell.edgesHint")}</span>
         </div>
       </details>
+
+      {outward && onKeepOriginalChange ? (
+        <label className="edge-modifier-field offset-copy">
+          <input type="checkbox" checked={keepOriginal} disabled={busy} onChange={(event) => onKeepOriginalChange(event.target.checked)} />
+          <span>{t("shell.keepOriginal")}</span>
+        </label>
+      ) : null}
 
       {/* The usual next step for a box: straight on to its lid, the hollowing kept on the way. Above the message, which stands right before the buttons' row (#1869). */}
       {onMakeLid && openSides.includes("top") ? (

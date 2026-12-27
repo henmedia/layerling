@@ -21,6 +21,8 @@ export type ShellPreviewSettings = {
   edges: string;
   /** The wall grown outward instead of inward (Discussion #2753). */
   outward?: boolean;
+  /** With `outward`: the room between the body and the wall (Discussion #3125). */
+  clearance?: number;
   stack?: number;
   stackFoot?: unknown;
   gridCells?: number;
@@ -51,6 +53,7 @@ export function shellPreviewKey(fingerprint: string, settings: ShellPreviewSetti
     settings.openings,
     settings.edges,
     settings.outward === true,
+    settings.clearance ?? 0,
     settings.stack ?? 0,
     settings.stackFoot ?? null,
     settings.gridCells ?? 0,

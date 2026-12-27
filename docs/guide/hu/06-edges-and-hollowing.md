@@ -108,6 +108,8 @@ A {{ui:shell.edges}} csak ott számítanak, ahol a belső falak eltávolodnak eg
 
 **{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
 
+**{{ui:cutOut.clearance}}:** A(z) {{ui:shell.direction.outward}} beállítással helyet hagyhatsz a test és a fal között, például egy tartóhoz, amelybe az alkatrész becsúszik, és ki is vehető. Minden zárt oldal megkapja ezt a helyet, kivéve az alsót, amelyen az alkatrész áll; a nyitott oldal ott végződik, ahol a test. Az érték a(z) {{ui:workspace.printerPlay}} értékéről indul, ha beállítottad (lásd: [Nyomtatás](chapter:printing)), különben 0-ról. A hézag az üregeléssel együtt mentődik: ha megváltoztatod a tartó méretét vagy falait, a hely ugyanakkora marad. Jelöld be ezt: {{ui:shell.keepOriginal}}, és a test a helyén marad, körülötte a tartóval mint külön testtel.
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
 **{{ui:shell.extras}}:** {{ui:shell.extrasHint}} A szakasz kezdetben össze van csukva, és megnevezi, mi van benne; ha egyszer kinyitod, legközelebb is nyitva lesz.

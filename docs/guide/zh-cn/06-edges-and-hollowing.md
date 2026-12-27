@@ -108,6 +108,8 @@ summary: 对指定的边做倒角或圆角，为盒子、杯子和壳体抽出�
 
 **{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
 
+**{{ui:cutOut.clearance}}：** 使用{{ui:shell.direction.outward}}时，可以在实体与壁之间留出空间，例如制作零件可以放入和取出的支架。除零件所立的底面外，每个封闭面都会留出这段空间；开口面在实体结束处结束。如果已设置{{ui:workspace.printerPlay}}（参见[打印](chapter:printing)），数值从它开始，否则从 0 开始。间隙会随抽壳一起保存：更改支架的尺寸或壁厚时，空间保持不变。勾选“{{ui:shell.keepOriginal}}”后，实体留在原处，周围的支架成为单独的实体。
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
 **{{ui:shell.extras}}:** {{ui:shell.extrasHint}}该部分起初是折叠的，并列出其中的内容；展开一次后，下次也会保持展开。

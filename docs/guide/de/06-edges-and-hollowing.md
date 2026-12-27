@@ -108,6 +108,8 @@ Die {{ui:shell.edges}} wirken nur dort, wo die Innenwände auseinanderlaufen - a
 
 **{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
 
+**{{ui:cutOut.clearance}}:** Mit {{ui:shell.direction.outward}} kannst du Platz zwischen Körper und Wand lassen, für eine Halterung, in die das Teil hinein- und wieder herausgleitet. Jede geschlossene Seite bekommt diesen Platz, nur unten nicht, denn dort steht das Teil; eine offene Seite endet, wo der Körper endet. Der Wert beginnt mit {{ui:workspace.printerPlay}}, wenn du ihn eingestellt hast (siehe [Drucken](chapter:printing)), sonst mit 0. Er bleibt bei der Aushöhlung gespeichert: Änderst du die Größe der Halterung oder ihre Wände, bleibt der Platz gleich. Mit {{ui:shell.keepOriginal}} bleibt der Körper stehen, und die Halterung liegt als eigener Körper um ihn herum.
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
 **{{ui:shell.extras}}:** {{ui:shell.extrasHint}} Der Abschnitt ist zu Beginn zugeklappt und nennt, was darin steckt; klappst du ihn einmal auf, bleibt er auch beim nächsten Mal offen.
