@@ -1,4 +1,4 @@
-import { getLanguage, messageForms, numberLocale, type Language, type MessageKey } from "@/lib/i18n";
+import { getLanguage, messageForms, numberLocale, translate, type Language, type MessageKey } from "@/lib/i18n";
 import { BOOLEAN_TRIANGLE_LIMIT_PRESETS, MAX_BOOLEAN_TRIANGLE_LIMIT } from "@/lib/workplaneSettings";
 
 /**
@@ -43,6 +43,19 @@ function trianglesInMessage(message: string, language: Language): number | null 
     if (plain) return Number(plain);
   }
   return null;
+}
+
+/**
+ * Why Group did not cut its hole, with the way that needs no grouping: an export takes an ungrouped hole out of each
+ * body on its own, far quicker than joining the bodies first, and keeps their colours (Discussion #3090). Only for a cut
+ * too large for the limit, the time or the memory, and only for Group: tools that make their hole have none to leave.
+ */
+export function withLooseHoleHint(message: string, holds: boolean, language: Language = getLanguage()): string {
+  const tooLarge = message === translate(language, "status.computeTimedOut")
+    || message === translate(language, "error.outOfMemory")
+    || trianglesInMessage(message, language) !== null;
+  if (!holds || !tooLarge) return message;
+  return `${/[.!?。]$/.test(message) ? message : `${message}.`} ${translate(language, "status.holeMayStayLoose")}`;
 }
 
 /**

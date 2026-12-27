@@ -470,7 +470,7 @@ import { COLOR_SPLIT_DEPTH_MAX } from "@/lib/colorSplit";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenWall, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { HOLLOW_GRID_PLAIN_ONLY, HollowGridRefusal, notOnGrid } from "@/lib/hollowGridLimits";
 import { exactBehindMesh, hollowAskOf, hollowedAsMesh, KernelRefusals, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
-import { raisedTriangleLimit } from "@/lib/triangleLimitNotice";
+import { raisedTriangleLimit, withLooseHoleHint } from "@/lib/triangleLimitNotice";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
 import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker, wholeOnThePage } from "@/lib/geometryWorker";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
@@ -19346,7 +19346,7 @@ export function LayerlingEditor({
         commitShapes(shapesRef.current.filter((shape) => !selected.has(shape.id)), null, t("status.groupedHoleConsumed"));
         return;
       }
-      const message = localizedError(result.failureNotice);
+      const message = withLooseHoleHint(localizedError(result.failureNotice), result.hasHole || selectedShapes.some((shape) => shape.hole));
       // Stopped at the triangle limit: the message stays, and its button raises the limit and groups again (Discussion #3090).
       const raisable = raisedTriangleLimit(message, workspaceSettingsRef.current.booleanTriangleLimit) !== null;
       groupAtLimitRef.current = raisable ? { message, ids: selectedIds } : null;

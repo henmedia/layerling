@@ -262,7 +262,7 @@ describe("geometry worker on the page's side", () => {
     await vi.advanceTimersByTimeAsync(10_000);
     const second = buildGroupedShapeOffThread(solidAndHole, 1000);
     await vi.advanceTimersByTimeAsync(GEOMETRY_WORKER_TIMEOUT_MS - 10_000);
-    expect((await first).failureNotice).toMatch(/too long.*ungrouped/);
+    expect((await first).failureNotice).toMatch(/too long/);
     expect(FakeWorker.instances[0].terminated).toBe(true);
     const next = FakeWorker.instances[1];
     next.hello();

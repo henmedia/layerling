@@ -435,8 +435,7 @@ export function buildGroupedShapeOffThread(selected: WorkplaneShape[], triangleL
     hasHole: false,
     hasImportedMesh: false,
     consumed: false,
-    // A hole need not be grouped, and an export cuts it out of each body on its own, which is far quicker (Discussion #3090).
-    failureNotice: t(selected.some((shape) => shape.hole) ? "status.cutTimedOut" : "status.computeTimedOut"),
+    failureNotice: t("status.computeTimedOut"),
   }), signal);
 }
 
