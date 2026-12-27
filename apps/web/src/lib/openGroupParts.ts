@@ -17,8 +17,12 @@ export type OpenGroupLevel = {
   notes: WorkplaneNote[];
 };
 
-export function mcpOpenGroupSummary(level: OpenGroupLevel) {
-  return { groupId: level.original.id, name: displayShapeName(level.original), partIds: level.childIds };
+export function mcpOpenGroupSummary(level: OpenGroupLevel, presentIds?: ReadonlySet<string>) {
+  return {
+    groupId: level.original.id,
+    name: displayShapeName(level.original),
+    partIds: presentIds ? level.childIds.filter((id) => presentIds.has(id)) : level.childIds,
+  };
 }
 
 /**

@@ -23983,6 +23983,14 @@ export function LayerlingEditor({
       ? workspaceAcrossHistory(historyRef.current, historyIndexRef.current, view.index, workspaceSettingsRef.current)
       : workspaceSettingsRef.current;
     const workplane = view ? view.placementWorkplane : placementWorkplaneRef.current;
+    // In the History view the live open groups belong to the current design, not to the state shown; and live
+    // childIds keep replaced/deleted ids internally for undo/redo, so the snapshot exposes only ids present now.
+    const openGroupSummaries = view
+      ? []
+      : (() => {
+          const presentIds = new Set(currentShapes.map((shape) => shape.id));
+          return openGroupsRef.current.map((level) => mcpOpenGroupSummary(level, presentIds));
+        })();
     return {
       projectId: projectInfo.projectId,
       projectName: projectInfo.projectName,
@@ -23996,8 +24004,8 @@ export function LayerlingEditor({
         ? currentShapes.map((shape) => ({ ...mcpShapeSummary(shape), plate: plateOfShape(workspace, shape) + 1 }))
         : currentShapes.map(mcpShapeSummary),
       // The innermost level, as before nesting existed; openGroups has every level, outermost first.
-      openGroup: openGroupsRef.current.length ? mcpOpenGroupSummary(openGroupsRef.current.at(-1)!) : null,
-      openGroups: openGroupsRef.current.map(mcpOpenGroupSummary),
+      openGroup: openGroupSummaries.at(-1) ?? null,
+      openGroups: openGroupSummaries,
       workplane: {
         onBase: placementWorkplaneIsBase(workplane),
         hidden: workplaneHiddenRef.current && !placementWorkplaneIsBase(workplane),
