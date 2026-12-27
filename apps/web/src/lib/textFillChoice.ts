@@ -1,6 +1,7 @@
 import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke } from "@/lib/sketchStroke";
 import { normalizeTagCable } from "@/lib/tagCable";
 import { maxTextEdgeSize, MIN_TEXT_EDGE, normalizeTextEdge, textEdgeSide, textHasEdge } from "@/lib/textEdge";
+import { textFillIsEmpty } from "@/lib/textFill";
 import { textFillExtent, textFillPatch, textKeyringsOf, textTakesPlate } from "@/lib/textGeometry";
 import { textLogoOf } from "@/lib/textLogo";
 import { shapeHasShapeDeform } from "@/lib/workplaneShapes";
@@ -106,6 +107,8 @@ export function textOffsetAsFill(shape: WorkplaneShape, distance: number, shrink
     if (shrink && built - maxTextEdgeSize(height, side) > 0.58 * distance) return null;
     if (built < edge.size) clampedEdge = { ...edge, size: built };
   }
-  return { ...shape, ...textFillPatch(shape, { textStroke }), ...(clampedEdge ? { textEdge: clampedEdge } : {}), height, elevation: (shape.elevation ?? 0) + (shrink ? grownBy : -grownBy) };
+  const result: WorkplaneShape = { ...shape, ...textFillPatch(shape, { textStroke }), ...(clampedEdge ? { textEdge: clampedEdge } : {}), height, elevation: (shape.elevation ?? 0) + (shrink ? grownBy : -grownBy) };
+  if (shrink && textFillIsEmpty(result) === true) return null;
+  return result;
 }
 
