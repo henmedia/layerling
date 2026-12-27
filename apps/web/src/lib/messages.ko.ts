@@ -4216,6 +4216,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "brick.type.steps": "계단",
   "brick.type.figure": "인형",
   "brick.figureNote": "돌기 두 개 위에 섭니다. 세운 채로 서포트 없이 출력하세요.",
+  "brick.type.movingFigure": "움직이는 인형",
+  "brick.movingFigureNote": "부품을 놓인 그대로 서포트 없이 출력한 다음, 머리와 두 팔을 딸깍 소리가 날 때까지 끼우세요.",
   "brick.warning.axleHoleTooSmall": "축 구멍은 돌기 네 개가 만나는 곳에 뚫리므로 돌기가 최소 2 × 2개 필요합니다. 이 부품에는 구멍이 없습니다.",
   "library.section.bricksAdapter": "블록: 나만의 도형용",
   "brick.type.studHoles": "돌기용 구멍",

@@ -4184,6 +4184,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "brick.type.steps": "台阶",
   "brick.type.figure": "小人",
   "brick.figureNote": "站在两颗凸点上。直立打印，无需支撑。",
+  "brick.type.movingFigure": "可动小人",
+  "brick.movingFigureNote": "按摆放的样子打印各零件，无需支撑，然后把头和两只手臂按入，直到卡住。",
   "brick.warning.axleHoleTooSmall": "轴孔位于四个凸点之间，因此至少需要 2 × 2 个凸点；这块没有轴孔。",
   "library.section.bricksAdapter": "积木：用于自己的形状",
   "brick.type.studHoles": "凸点孔",

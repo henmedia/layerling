@@ -4233,6 +4233,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "brick.type.steps": "Traptreden",
   "brick.type.figure": "Poppetje",
   "brick.figureNote": "Staat op twee noppen. Print het staand, zonder ondersteuning.",
+  "brick.type.movingFigure": "Beweegbaar poppetje",
+  "brick.movingFigureNote": "Print de delen zoals ze liggen, zonder ondersteuning, en druk daarna het hoofd en beide armen vast tot ze klikken.",
   "brick.warning.axleHoleTooSmall": "Asgaten zitten waar vier noppen samenkomen en hebben minstens 2 × 2 noppen nodig; deze heeft er geen.",
   "library.section.bricksAdapter": "Bouwstenen: voor je eigen vormen",
   "brick.type.studHoles": "Gaten voor noppen",

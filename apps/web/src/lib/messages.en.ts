@@ -4233,6 +4233,8 @@ export const MESSAGES_EN = {
   "brick.type.steps": "Steps",
   "brick.type.figure": "Figure",
   "brick.figureNote": "Stands on two studs. Print it standing, without supports.",
+  "brick.type.movingFigure": "Movable figure",
+  "brick.movingFigureNote": "Print the parts as they lie, without supports, then push the head and both arms on until they click.",
   "brick.warning.axleHoleTooSmall": "Axle holes go where four studs meet, so they need at least 2 × 2 studs; this one has none.",
   "library.section.bricksAdapter": "Bricks: for your own shapes",
   "brick.type.studHoles": "Stud holes",

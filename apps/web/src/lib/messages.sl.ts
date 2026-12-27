@@ -3495,6 +3495,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.type.steps": "Stopnice",
   "brick.type.figure": "Figurica",
   "brick.figureNote": "Stoji na dveh čepkih. Tiskaj jo stoje, brez podpor.",
+  "brick.type.movingFigure": "Gibljiva figurica",
+  "brick.movingFigureNote": "Dele natisni tako, kot ležijo, brez podpor, nato natakni glavo in obe roki, da se zaskočijo.",
   "brick.warning.axleHoleTooSmall": "Luknje za osi so tam, kjer se srečajo štirje čepki, zato potrebujejo vsaj 2 × 2 čepka; ta gradnik jih nima.",
   "library.section.bricksAdapter": "Gradniki: za lastne oblike",
   "brick.type.studHoles": "Luknje za čepke",

@@ -125,7 +125,7 @@ describe("exact bodies of building bricks", () => {
     }
   });
 
-  it.each(VARIANTS)("builds $name as the mesh the editor draws: one solid (an adapter as many as its mesh), same volume and size", ({ name, shape: make }) => {
+  it.each(VARIANTS)("builds $name as the mesh the editor draws: one solid (an adapter and a figure in parts as many as the mesh), same volume and size", ({ name, shape: make }) => {
     const shape = make();
     const mark = cad.checkpoint();
     try {
@@ -136,7 +136,7 @@ describe("exact bodies of building bricks", () => {
       const solid = applyCadTransform(cad, enclosurePartSolid(cad, part!), part!.transform);
       const ms = Math.round(performance.now() - t0);
       const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid");
-      const pieces = brickIsAdapter(brickSettings(shape).brickType) ? brickManifold(loadedManifoldRuntime()!, shape).decompose().length : 1;
+      const pieces = brickIsAdapter(brickSettings(shape).brickType) || shape.brickType === "movingFigure" ? brickManifold(loadedManifoldRuntime()!, shape).decompose().length : 1;
       const disp = meshMetrics(meshForShape(shape));
       const vol = cad.getVolume(solid);
       const box = cad.getBoundingBox(solid, { precise: true });
@@ -182,6 +182,28 @@ describe("exact bodies of building bricks", () => {
     }
   }, 60_000);
 
+  it("builds the four parts of a figure that moves as its mesh, at every height, scale and play (Discussion #3085)", () => {
+    const heights = Array.from({ length: BRICK_FIGURE_MAX_PLATES - BRICK_FIGURE_MIN_PLATES + 1 }, (_, k): BrickFields => ({ brickPlates: BRICK_FIGURE_MIN_PLATES + k }));
+    for (const change of [...heights, { brickScale: "large" as const }, { brickScale: "mini" as const }, { brickPlay: -0.3 }, { brickPlay: 0.5 }]) {
+      const shape = brick({ brickType: "movingFigure", brickPlates: 10, ...change });
+      const name = JSON.stringify(change);
+      const mark = cad.checkpoint();
+      try {
+        const solid = brickSolid(cad, shape);
+        const mesh = meshMetrics(meshForShape(shape));
+        expect(cad.getSubShapes(solid, "solid"), name).toHaveLength(4);
+        expect(Math.abs(cad.getVolume(solid) - mesh.vol) / mesh.vol, name).toBeLessThan(0.01);
+        const box = cad.getBoundingBox(solid, { precise: true });
+        const size = brickNaturalSize(brickSettings(shape));
+        expect(box.xmax - box.xmin, name).toBeCloseTo(size.width, 2);
+        expect(box.ymax - box.ymin, name).toBeCloseTo(size.height, 2);
+        expect(box.zmax - box.zmin, name).toBeCloseTo(size.depth, 2);
+      } finally {
+        cad.releaseSince(mark);
+      }
+    }
+  }, 60_000);
+
   it("leaves a 48 × 48 baseplate to its mesh, and builds a 32 × 32 one in a few seconds", () => {
     expect(cadModifierEnclosureForShape(brick({ brickLength: 48, brickWidth: 48, brickPlates: 1, brickHollow: false }))).toBeNull();
     const mark = cad.checkpoint();
@@ -218,6 +240,7 @@ describe("exact bodies of building bricks", () => {
     ["underside hollow 3 × 2", { brickType: "undersideHole", brickLength: 3, brickWidth: 2, brickPlates: 1 }],
     ["loose studs 2 × 2", { brickType: "looseStuds", brickLength: 2, brickWidth: 2 }],
     ["figure", { brickType: "figure", brickPlates: 10 }],
+    ["movable figure", { brickType: "movingFigure", brickPlates: 10 }],
   ];
 
   it.each(STEP_CASES)("goes into a STEP file, as a part and as a hole (%s)", async (_name, fields) => {

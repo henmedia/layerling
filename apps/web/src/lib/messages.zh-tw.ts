@@ -4184,6 +4184,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "brick.type.steps": "台階",
   "brick.type.figure": "小人偶",
   "brick.figureNote": "站在兩顆凸點上。直立列印，無需支撐。",
+  "brick.type.movingFigure": "可動小人偶",
+  "brick.movingFigureNote": "依擺放的樣子列印各零件，無需支撐，然後把頭和兩隻手臂壓入，直到卡住。",
   "brick.warning.axleHoleTooSmall": "軸孔位於四個凸點之間，因此至少需要 2 × 2 個凸點；這塊沒有軸孔。",
   "library.section.bricksAdapter": "積木：用於自己的形狀",
   "brick.type.studHoles": "凸點孔",

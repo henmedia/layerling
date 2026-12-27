@@ -4810,6 +4810,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "brick.type.steps": "Trappetrin",
   "brick.type.figure": "Figur",
   "brick.figureNote": "Står på to knopper. Print den stående, uden støtte.",
+  "brick.type.movingFigure": "Bevægelig figur",
+  "brick.movingFigureNote": "Print delene, som de ligger, uden støtte, og tryk så hovedet og begge arme på, til de klikker.",
   "brick.warning.axleHoleTooSmall": "Akselhuller sidder, hvor fire knopper mødes, og kræver mindst 2 × 2 knopper; denne har ingen.",
   "library.section.bricksAdapter": "Klodser: til dine egne former",
   "brick.type.studHoles": "Huller til knopper",

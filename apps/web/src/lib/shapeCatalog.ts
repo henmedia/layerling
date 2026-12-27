@@ -383,6 +383,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   "brick-gutter": "brick.entry.gutter",
   "brick-steps": "brick.entry.steps",
   "brick-figure": "brick.type.figure",
+  "brick-movingFigure": "brick.type.movingFigure",
   "brick-studHoles": "brick.type.studHoles",
   "brick-undersideHole": "brick.type.undersideHole",
   "brick-looseStuds": "brick.type.looseStuds",
@@ -964,7 +965,7 @@ const BRICK_ENTRY_NAMES: Record<string, string> = {
   "brick-gear": "Gear, 16 teeth", "brick-gearMedium": "Gear, 24 teeth", "brick-gearLarge": "Gear, 40 teeth", "brick-wheel": "Wheel",
   "brick-hinge": "Hinge plate", "brick-hingeWide": "Wide hinge plate",
   "brick-axleHole": "Plate with axle hole",
-  "brick-gutter": "Gutter", "brick-steps": "Steps", "brick-figure": "Figure",
+  "brick-gutter": "Gutter", "brick-steps": "Steps", "brick-figure": "Figure", "brick-movingFigure": "Movable figure",
   "brick-studHoles": "Stud holes", "brick-undersideHole": "Underside hollow", "brick-looseStuds": "Studs only",
 };
 

@@ -4368,6 +4368,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.type.steps": "מדרגות",
   "brick.type.figure": "דמות",
   "brick.figureNote": "עומדת על שתי בליטות. מדפיסים אותה בעמידה, בלי תמיכות.",
+  "brick.type.movingFigure": "דמות עם חלקים נעים",
+  "brick.movingFigureNote": "מדפיסים את החלקים כפי שהם מונחים, בלי תמיכות, ואז לוחצים את הראש ואת שתי הזרועות עד לנקישה.",
   "brick.warning.axleHoleTooSmall": "חורי הציר נמצאים במקום שבו נפגשות ארבע בליטות, ולכן צריך לפחות 2 × 2 בליטות; בחלק זה אין חורים.",
   "library.section.bricksAdapter": "לבנים: לצורות משלכם",
   "brick.type.studHoles": "חורים לבליטות",

@@ -4219,6 +4219,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "brick.type.steps": "Marches",
   "brick.type.figure": "Personnage",
   "brick.figureNote": "Tient sur deux tenons. À imprimer debout, sans supports.",
+  "brick.type.movingFigure": "Personnage articulé",
+  "brick.movingFigureNote": "Imprimer les pièces comme elles sont posées, sans supports, puis enfoncer la tête et les deux bras jusqu'au clic.",
   "brick.warning.axleHoleTooSmall": "Les trous d'axe se placent là où quatre tenons se rejoignent : il faut au moins 2 × 2 tenons ; cette pièce n'en a pas.",
   "library.section.bricksAdapter": "Briques : pour vos propres formes",
   "brick.type.studHoles": "Trous pour tenons",

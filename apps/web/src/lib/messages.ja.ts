@@ -4224,6 +4224,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "brick.type.steps": "階段",
   "brick.type.figure": "人形",
   "brick.figureNote": "2つのポッチの上に立ちます。立てたまま、サポートなしで印刷できます。",
+  "brick.type.movingFigure": "動く人形",
+  "brick.movingFigureNote": "置かれた向きのまま、サポートなしで印刷し、頭と両腕をカチッと鳴るまで押し込みます。",
   "brick.warning.axleHoleTooSmall": "軸穴は4つのポッチが集まる所に開くため、2×2ポッチ以上が必要です。この部品には穴がありません。",
   "library.section.bricksAdapter": "ブロック：自分のシェイプ用",
   "brick.type.studHoles": "ポッチ用の穴",
