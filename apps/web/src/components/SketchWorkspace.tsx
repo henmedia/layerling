@@ -3943,7 +3943,16 @@ export function SketchWorkspace({
           {/* All three in view, one click apart (Discussion #3091). */}
           <div className="sketch-operation-switch" role="group" aria-label={t("sketch.operationHint")}>
             {(["extrude", "revolve", "sweep"] as const).map((kind) => (
-              <button key={kind} type="button" aria-pressed={operation === kind} onClick={() => onOperationChange(kind)}>
+              <button
+                key={kind}
+                type="button"
+                aria-pressed={operation === kind}
+                onClick={(event) => {
+                  // A mouse or finger hands the keys back, so Enter finishes the line and does not press this again.
+                  if (event.detail > 0) event.currentTarget.blur();
+                  onOperationChange(kind);
+                }}
+              >
                 {t(kind === "revolve" ? "sketch.modeBadgeRevolve" : kind === "sweep" ? "sketch.modeBadgeSweep" : "sketch.modeBadgeExtrude")}
               </button>
             ))}
