@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { companionItems, transformDragItem } from "@/components/workplane/transformPatches";
@@ -86,6 +87,11 @@ describe("Audit gp38-02: what a size handle did on the way does not stay", () =>
     expect(after.map(measures)).toEqual(drag(start, "near-right", [{ by: 1.5 }]).map(measures));
     expect(after[0].height).toBeCloseTo(start[0].height, 3);
     expect(after[0].width).toBeCloseTo(drag(start, "near-right", [{ by: 1.5 }])[0].width!, 3);
+  });
+
+  it("is what the viewport gives the shapes at every size handle, one body, several and hidden ones", () => {
+    const viewport = readFileSync(new URL("../../apps/web/src/components/WorkplaneViewport.tsx", import.meta.url), "utf8");
+    expect(viewport.match(/patchesFromDragStart\(transform, /g)).toHaveLength(4);
   });
 
   it("leaves a move that changes everything as it is", () => {
