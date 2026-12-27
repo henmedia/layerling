@@ -207,11 +207,6 @@ export function ruinedBricks(runtime: ManifoldToplevel, body: ArrayLike<number>,
   settle();
   if (!breaks || !walls.length) return { gone: [...gone], cuts: [], body: null, problem: null };
 
-  const made: { delete: () => void }[] = [];
-  const keep = <T extends { delete: () => void }>(item: T) => {
-    made.push(item);
-    return item;
-  };
   /** How deep a wall breaks: through, or in a solid block as deep as the shape goes. */
   const depthOf = (wall: Wall) => {
     if (!wall.solid) return wall.thick;
@@ -221,71 +216,164 @@ export function ruinedBricks(runtime: ManifoldToplevel, body: ArrayLike<number>,
   };
 
   /** What of each wall goes with its bricks, but for what has a standing brick of another wall before it. */
-  const cutsOf = (): RuinCut[] => walls.flatMap((wall) => {
-    const off = wall.cells.filter((cell) => gone.has(cell.brick));
-    const depth = off.length ? depthOf(wall) : 0;
-    if (depth <= 1e-3) return [];
-    const standing = wall.cells.filter((cell) => !gone.has(cell.brick)).map((cell) => box(cell.room));
-    for (const other of walls) {
-      if (other === wall || Math.abs(dot(other.n, wall.n)) > 0.99) continue;
-      for (const cell of other.cells) {
-        if (gone.has(cell.brick)) continue;
-        const [left, bottom, right, top] = cell.room;
-        const corners = [left, right].flatMap((u) => [bottom, top].flatMap((v) => [other.d, other.d - other.skin].map((n): Vec3 => along(along([other.u[0] * u, other.u[1] * u, other.u[2] * u], other.v, v), other.n, n))));
-        const out = corners.map((corner) => dot(corner, wall.n));
-        if (Math.max(...out) < wall.d - depth + 1e-3 || Math.min(...out) > wall.d - 1e-3) continue;
-        const [us, vs] = [wall.u, wall.v].map((way) => corners.map((corner) => dot(corner, way)));
-        standing.push(box([Math.min(...us), Math.min(...vs), Math.max(...us), Math.max(...vs)]));
-      }
+  const cutsOf = (): RuinCut[] => {
+    const temp: { delete: () => void }[] = [];
+    const track = <T extends { delete: () => void }>(item: T) => {
+      temp.push(item);
+      return item;
+    };
+    try {
+      return walls.flatMap((wall) => {
+        const off = wall.cells.filter((cell) => gone.has(cell.brick));
+        const depth = off.length ? depthOf(wall) : 0;
+        if (depth <= 1e-3) return [];
+        const standing = wall.cells.filter((cell) => !gone.has(cell.brick)).map((cell) => box(cell.room));
+        for (const other of walls) {
+          if (other === wall || Math.abs(dot(other.n, wall.n)) > 0.99) continue;
+          for (const cell of other.cells) {
+            if (gone.has(cell.brick)) continue;
+            const [left, bottom, right, top] = cell.room;
+            const corners = [left, right].flatMap((u) => [bottom, top].flatMap((v) => [other.d, other.d - other.skin].map((n): Vec3 => along(along([other.u[0] * u, other.u[1] * u, other.u[2] * u], other.v, v), other.n, n))));
+            const out = corners.map((corner) => dot(corner, wall.n));
+            if (Math.max(...out) < wall.d - depth + 1e-3 || Math.min(...out) > wall.d - 1e-3) continue;
+            const [us, vs] = [wall.u, wall.v].map((way) => corners.map((corner) => dot(corner, way)));
+            standing.push(box([Math.min(...us), Math.min(...vs), Math.max(...us), Math.max(...vs)]));
+          }
+        }
+        let section: CrossSection = track(new runtime.CrossSection(off.map((cell) => box(cell.room)), "NonZero"));
+        if (standing.length) section = track(section.subtract(track(new runtime.CrossSection(standing, "NonZero"))));
+        return section.decompose().map(track).filter((part) => part.area() > 1e-4)
+          .map((part) => ({ rings: track(part.simplify(1e-4)).toPolygons() as Vec2[][], u: wall.u, v: wall.v, n: wall.n, from: wall.d - depth - PAST, to: wall.d + PAST }));
+      });
+    } finally {
+      new Set(temp).forEach((item) => item.delete());
     }
-    let section: CrossSection = keep(new runtime.CrossSection(off.map((cell) => box(cell.room)), "NonZero"));
-    if (standing.length) section = keep(section.subtract(keep(new runtime.CrossSection(standing, "NonZero"))));
-    return section.decompose().map(keep).filter((part) => part.area() > 1e-4)
-      .map((part) => ({ rings: keep(part.simplify(1e-4)).toPolygons() as Vec2[][], u: wall.u, v: wall.v, n: wall.n, from: wall.d - depth - PAST, to: wall.d + PAST }));
-  });
-  const solid = ({ rings, u, v, n, from, to }: RuinCut) => keep(keep(keep(new runtime.CrossSection(rings, "EvenOdd")).extrude(to - from)).transform([...u, 0, ...v, 0, ...n, 0, ...n.map((value) => value * from), 1] as never));
+  };
+  const solid = ({ rings, u, v, n, from, to }: RuinCut) => {
+    const crossSection = new runtime.CrossSection(rings, "EvenOdd");
+    try {
+      const extruded = crossSection.extrude(to - from);
+      try {
+        return extruded.transform([...u, 0, ...v, 0, ...n, 0, ...n.map((value) => value * from), 1] as never);
+      } finally {
+        extruded.delete();
+      }
+    } finally {
+      crossSection.delete();
+    }
+  };
+  const subtractCuts = (whole: Manifold, list: readonly RuinCut[]) => {
+    const solids: Manifold[] = [];
+    try {
+      for (const cut of list) solids.push(solid(cut));
+      const merged = runtime.Manifold.union(solids);
+      try {
+        return whole.subtract(merged);
+      } finally {
+        merged.delete();
+      }
+    } finally {
+      solids.forEach((item) => item.delete());
+    }
+  };
 
+  let whole: Manifold | null = null;
+  let left: Manifold | null = null;
+  let unitProbe: Manifold | null = null;
   try {
     const soup = new runtime.Mesh({ numProp: 3, vertProperties: Float32Array.from(body), triVerts: Uint32Array.from({ length: body.length / 3 }, (_, index) => index) });
     soup.merge();
-    const whole: Manifold = keep(new runtime.Manifold(soup));
+    whole = new runtime.Manifold(soup);
+    unitProbe = runtime.Manifold.cube([0.05, 0.05, 0.05], true);
     const ground = whole.boundingBox().min[1];
     let cuts: RuinCut[] = [];
-    let left = whole;
+    left = whole;
     for (let round = 0; round < 12; round += 1) {
       settle();
       cuts = cutsOf();
       if (!cuts.length) break;
-      left = keep(whole.subtract(keep(runtime.Manifold.union(cuts.map(solid)))));
+      const nextLeft = subtractCuts(whole, cuts);
+      if (left && left !== whole) left.delete();
+      left = nextLeft;
       // What hangs loose of the part on the ground falls, and the bricks on it.
-      const pieces = left.decompose().map(keep);
-      const standing = pieces.filter((piece) => piece.boundingBox().min[1] < ground + 1e-3);
-      const loose = pieces.filter((piece) => !standing.includes(piece));
-      const before = gone.size;
-      for (const wall of walls) {
-        for (const { brick, own } of wall.cells) {
-          if (gone.has(brick)) continue;
-          const behind = along(along([wall.u[0] * (own[0] + own[2]) / 2, wall.u[1] * (own[0] + own[2]) / 2, wall.u[2] * (own[0] + own[2]) / 2], wall.v, (own[1] + own[3]) / 2), wall.n, wall.d - Math.min(0.1, wall.thick / 2));
-          const probe = keep(keep(runtime.Manifold.cube([0.05, 0.05, 0.05], true)).translate(behind));
-          if (!standing.some((piece) => keep(piece.intersect(probe)).volume() > 0)) gone.add(brick);
+      const pieces = left.decompose();
+      try {
+        const standing = pieces.filter((piece) => piece.boundingBox().min[1] < ground + 1e-3);
+        const standingBoxes = standing.map((piece) => ({ piece, box: piece.boundingBox() }));
+        const loose = pieces.filter((piece) => !standing.includes(piece));
+        const before = gone.size;
+        for (const wall of walls) {
+          for (const { brick, own } of wall.cells) {
+            if (gone.has(brick)) continue;
+            const behind = along(along([wall.u[0] * (own[0] + own[2]) / 2, wall.u[1] * (own[0] + own[2]) / 2, wall.u[2] * (own[0] + own[2]) / 2], wall.v, (own[1] + own[3]) / 2), wall.n, wall.d - Math.min(0.1, wall.thick / 2));
+            const nearby = standingBoxes.filter(({ box: { min, max } }) =>
+              behind[0] >= min[0] - 0.03 && behind[0] <= max[0] + 0.03
+              && behind[1] >= min[1] - 0.03 && behind[1] <= max[1] + 0.03
+              && behind[2] >= min[2] - 0.03 && behind[2] <= max[2] + 0.03,
+            );
+            let supported = false;
+            if (nearby.length) {
+              const probe = unitProbe.translate(behind);
+              try {
+                for (const { piece } of nearby) {
+                  const hit = piece.intersect(probe);
+                  try {
+                    if (hit.volume() > 0) {
+                      supported = true;
+                      break;
+                    }
+                  } finally {
+                    hit.delete();
+                  }
+                }
+              } finally {
+                probe.delete();
+              }
+            }
+            if (!supported) gone.add(brick);
+          }
         }
+        if (gone.size !== before) continue;
+        // Pieces no brick lies on go as they are, each as the block it fills on the wall it is a part of.
+        for (const piece of loose) {
+          if (piece.volume() < 1e-6) continue;
+          const wall = walls.reduce((best, other) => {
+            const depth = ({ n, d }: Wall) => { const { min, max } = piece.boundingBox(); return Math.abs(d - dot(n, [0, 1, 2].map((axis) => (min[axis] + max[axis]) / 2))); };
+            return depth(other) < depth(best) ? other : best;
+          });
+          const { u, v, n } = wall;
+          const laid = piece.transform([u[0], v[0], n[0], 0, u[1], v[1], n[1], 0, u[2], v[2], n[2], 0, 0, 0, 0, 1] as never);
+          try {
+            const { min, max } = laid.boundingBox();
+            const projected = laid.project();
+            try {
+              const outline = projected.offset(PAST, "Miter");
+              try {
+                const parts = outline.decompose();
+                try {
+                  cuts.push(...parts.map((part) => ({ rings: part.toPolygons() as Vec2[][], u, v, n, from: min[2] - PAST, to: max[2] + PAST })));
+                } finally {
+                  parts.forEach((part) => part.delete());
+                }
+              } finally {
+                outline.delete();
+              }
+            } finally {
+              projected.delete();
+            }
+          } finally {
+            laid.delete();
+          }
+        }
+        if (loose.length) {
+          const finalLeft = subtractCuts(whole, cuts);
+          if (left && left !== whole) left.delete();
+          left = finalLeft;
+        }
+        break;
+      } finally {
+        pieces.forEach((piece) => piece.delete());
       }
-      if (gone.size !== before) continue;
-      // Pieces no brick lies on go as they are, each as the block it fills on the wall it is a part of.
-      for (const piece of loose) {
-        if (piece.volume() < 1e-6) continue;
-        const wall = walls.reduce((best, other) => {
-          const depth = ({ n, d }: Wall) => { const { min, max } = piece.boundingBox(); return Math.abs(d - dot(n, [0, 1, 2].map((axis) => (min[axis] + max[axis]) / 2))); };
-          return depth(other) < depth(best) ? other : best;
-        });
-        const { u, v, n } = wall;
-        const laid = keep(piece.transform([u[0], v[0], n[0], 0, u[1], v[1], n[1], 0, u[2], v[2], n[2], 0, 0, 0, 0, 1] as never));
-        const { min, max } = laid.boundingBox();
-        const outline = keep(keep(laid.project()).offset(PAST, "Miter"));
-        cuts.push(...outline.decompose().map(keep).map((part) => ({ rings: part.toPolygons() as Vec2[][], u, v, n, from: min[2] - PAST, to: max[2] + PAST })));
-      }
-      if (loose.length) left = keep(whole.subtract(keep(runtime.Manifold.union(cuts.map(solid)))));
-      break;
     }
     if (left.volume() < 1e-3) return none("nothingLeft");
     const { triVerts, vertProperties, numProp } = left.getMesh();
@@ -293,6 +381,8 @@ export function ruinedBricks(runtime: ManifoldToplevel, body: ArrayLike<number>,
     triVerts.forEach((vertex, index) => positions.set(vertProperties.subarray(vertex * numProp, vertex * numProp + 3), index * 3));
     return { gone: [...gone], cuts, body: cuts.length ? positions : null, problem: null };
   } finally {
-    new Set(made).forEach((item) => item.delete());
+    if (left && left !== whole) left.delete();
+    whole?.delete();
+    unitProbe?.delete();
   }
 }
